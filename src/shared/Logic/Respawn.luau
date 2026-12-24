@@ -62,12 +62,17 @@ function Respawn.searchOffsets(radius: number): { { number } }
 end
 
 -- HUD R02 (hud.smierc P1, owner 2026-12-15): the place can be picked while the countdown runs; when it ends the
--- character rises at the pick (default the city), unless a cleric of the group can resurrect it and the player has
--- not picked yet: then the choice stays open (Config.DeathChoiceTimeout, the city after it) while the cleric can help.
+-- character rises at the pick (default the city), unless the choice stays open and the player has not picked yet: a
+-- cleric of the group can resurrect it, or (boss test 2026-12-24) the party has comebacks left in the boss fight it fell
+-- in. Then the city comes after Config.DeathChoiceTimeout.
 export type CountdownEnd = "rise" | "wait"
 
-function Respawn.atCountdownEnd(picked: boolean, reviverNear: boolean): CountdownEnd
-	if picked or not reviverNear then
+function Respawn.staysOpen(reviverNear: boolean, returnsLeft: number?): boolean
+	return reviverNear or (returnsLeft or 0) > 0
+end
+
+function Respawn.atCountdownEnd(picked: boolean, staysOpen: boolean): CountdownEnd
+	if picked or not staysOpen then
 		return "rise"
 	end
 	return "wait"

@@ -107,6 +107,16 @@ describe("Cave models: the data", function()
 		end
 	end)
 
+	it("names no mesh with more than 50 characters: Import 3D leaves such a mesh out", function()
+		for _, model in Data.models do
+			for _, mesh in model.meshes do
+				if #mesh.n > 50 then
+					error(`{mesh.n}: {#mesh.n} characters`)
+				end
+			end
+		end
+	end)
+
 	it("paints a rock's layers in the cave's colours, the rest in its own", function()
 		local map = Data.maps.meadows_cave
 		for _, place in map.place do

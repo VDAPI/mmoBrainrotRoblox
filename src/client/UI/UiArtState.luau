@@ -160,9 +160,10 @@ function UiArtState.sheet(use: Fusion.Use, file: string): string?
 	return if use(UiArtState.Loaded)[file] and use(IconState.Mode) == "art" then UiArt.idOf(file) else nil
 end
 
--- A cosmetic's picture; an older outfit remade on body B shows its new one as soon as that sheet is loaded (R11).
+-- A cosmetic's picture; a remade one (an older outfit on body B, UiArt.REDRAWN) shows its new one as soon as that sheet is
+-- loaded (R11).
 function UiArtState.cosmetic(use: Fusion.Use, id: string): string
-	local remade = UiArt.remadeOutfit(id)
+	local remade = UiArt.remade(id)
 	return if UiArtState.ready(use, remade) then remade else UiArt.cosmetic(id)
 end
 

@@ -108,7 +108,7 @@ MAPS = {
 # only what stands under that height (the galleries: their posts and stairs, the decks are decoration).
 SOLID = {
     'forge': (r'dark|stone|iron|steel|wood|brass',
-              r'vault|crucible|heartcore|bridge|bigchain|swag|seal|runs|road|castfloor|paving|hammers', 6),
+              r'vault|crucible|heartcore|bridge|bigchain|swag|seal|runs|road|castfloor|paving|hammers|spill', 6),
     'rocks': (r'skala', r'rubble|hang', 4),
     'smugglers': (r'bal|deska2?|siano', r'bridge|hub|garland|hang|moon|chandelier|ledger|floor|runner|rug', 8),
     'grotto': (r'ice|ice_d|rock|rock_d|wood',
@@ -118,7 +118,7 @@ SOLID = {
     'moss': (r'rock\w*|stem|bark\w*|stake|hide\w*|drum|bone',
              r'wall|curtain|stars|carpet|cocoons|web|amulet|shroomlets|lantern|bowls', 8),
     'lair': (r'bas\w*|crust|bone\w*|char\w*|plank|iron|burnt|shield',
-             r'causeway|gate|hang|litter|ribs|nest|sandfall|scales|shaft|sky|slag|wing', 6),
+             r'causeway|gate|hang|litter|ribs|nest|roost|sandfall|scales|shaft|sky|slag|wing', 6),
     'den': (r'rock\w*|moon|bark\w*|plank|canvas|stem',
             r'vault_|wolf|beam|litter|floorroots|ferns|wallroots|antlers|bed|comblet|beast', 8),
     'barrow': (r'stone\w*|king\w*|wood\w*|clay|bronze|iron|earth',
@@ -134,7 +134,34 @@ SOLID = {
 LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}
 # Boxes by hand: only the beast's skull is solid (it lies askew: three steps), not its ribs and tusks
 BOXES = {
-    'cave_den_beast_01': [(-21, -1, -1, -12.6, 5, 8), (-22.3, -5.5, -1, -14.8, -1, 8), (-23, -8.5, -1, -18, -5.5, 6)],
+    # the Crypt: the two wall piers of a rib (the arch over them is out of reach)
+    'cave_crypt_rib_02': [(-44.8, -2.8, -1, -39.4, 2.8, 14), (39.4, -2.8, -1, 44.8, 2.8, 14)],
+    # the king's shrine: its dais and the block with the shafts; the founder: the upper step, the tomb, four piers
+    'cave_crypt_kingbay_01': [(-17.2, -5.9, -1, 17.2, 13, 2.6), (-18.6, -4.6, -1, 18.6, 13, 14)],
+    'cave_crypt_canopy_01': [(-12.8, -9.4, -1, 12.8, 10.7, 2), (-8, -4, -1, 8, 4, 9)]
+    + [(x - 1.9, y - 1.9, -1, x + 1.9, y + 1.9, 14) for x in (-10.8, 10.8) for y in (-7.4, 7.4)],
+    # half a side of the Hall of Columns: the wall, three piers, the plinths of two guards; the antechamber's three piers
+    'cave_crypt_aisle_01': [(-20, 9, -1, 20, 13, 14)] + [(x - 4, -4, -1, x + 4, 4, 16) for x in (-31, 0, 31)]
+    + [(x - 7.5, -6.2, -1, x + 7.5, 6.2, 14) for x in (-15.5, 15.5)],
+    'cave_crypt_aisle_02': [(-20, 9, -1, 20, 13, 14)] + [(x - 4, -4, -1, x + 4, 4, 16) for x in (-31, 0, 31)]
+    + [(x - 7.5, -6.2, -1, x + 7.5, 6.2, 14) for x in (-15.5, 15.5)],
+    'cave_crypt_columns_01': [(x - 4, -4, -1, x + 4, 4, 16) for x in (-35, 0, 35)],
+    # the skull on its step (seen from the front, its back in the rock); the armoury: its wall, the racks, the leaning shields
+    'cave_crypt_crownskull_01': [(-10.5, -6.5, -1, 10.5, 8, 14)],
+    'cave_crypt_armory_01': [(-21.5, -2.2, -1, 21.5, 3, 14), (-20.5, -4.4, -1, -4.6, -2.2, 9), (4.6, -4.4, -1, 20.5, -2.2, 9)],
+    # the Smugglers' Hideout: the quay, its jetty and the crane's staging are walked on (0.95 over the floor); the goods on
+    # them, the lantern and mooring posts
+    'cave_smugglers_dock_01': [(-26.3, 0, -1, -9, 9, 0.95), (-18.7, 9, -1, -11.3, 31.4, 0.95), (17.2, 0.3, -1, 26.8, 9.7, 0.95),
+                               (-26.1, 0.5, -1, -20.2, 8.2, 9.7), (21.9, 0.3, -1, 24.8, 5.2, 3.95),
+                               (-17.2, 23.2, -1, -14.2, 29.2, 4.15), (-20.2, 5.2, -1, -17.2, 8.2, 3.75)],
+    # the lugger on its trestles, the mast on its blocks
+    'cave_smugglers_repair_01': [(-19.5, -5.8, -1, 18.5, 5.8, 13), (-22, -9.6, -1, 21.5, -7.6, 3)],
+    # the great gable; the stalls of the two wings in steps along the arc
+    'cave_smugglers_boarhouse_01': [(-12, -6.6, -1, 12, 8, 14), (-19.5, -6, -1, -12, 8, 12), (12, -6, -1, 19.5, 8, 12)]
+    + [(min(s * 19.5, s * 27.5), -9.8, -1, max(s * 19.5, s * 27.5), 6, 12) for s in (-1, 1)]
+    + [(min(s * 27.5, s * 33), -13, -1, max(s * 27.5, s * 33), 2, 12) for s in (-1, 1)]
+    + [(-18.6, -11.4, -1, -10.4, -7.4, 2)],
+    'cave_den_beast_01': [(-20.5, -1.5, -1, -13, 5.5, 9.5), (-23.5, -5.5, -1, -17.5, -1.5, 7), (-26.6, -8.2, -1, -21.5, -4.5, 6.5)],
     # the Abandoned Mine
     # the shaft's collar with its middle, the four legs, the two back stays
     'cave_mine_headframe_01': [(-11.2, -10, -1, 11.2, 10, 2.6)]
@@ -175,7 +202,7 @@ BOXES = {
     # the Ice Grotto: most models lean on a wall, their backs open in the rock: a wall of boxes, then what stands before it
     'cave_grotto_arch_01': [(-67, -8, -1, -53, 8, 20), (53, -8, -1, 67, 8, 20)],
     'cave_grotto_bivouac_01': [(-13.5, -1.5, -1, 12.5, 8.5, 12), (-9, -4, -1, 10, -1.5, 10)],
-    'cave_grotto_burrow_01': [(-11, -4, -1, 11, 7.5, 11)],
+    'cave_grotto_burrow_02': [(-12, -4, -1, 12, 7.5, 11)],
     # the sledge, the tent, the crates, the hide on its frame
     'cave_grotto_camp_01': [(-11.3, -6, -1, -8.4, 3, 3), (-13.9, -6, -1, -11.3, -3, 2.4), (-8.4, 0, -1, -5.4, 4.8, 3),
                             (-1, -3, -1, 9.6, 8.6, 9), (-5.4, 5.9, -1, -1, 8.4, 3.6), (12.8, -0.2, -1, 15.6, 2.4, 2.2)],
@@ -191,14 +218,15 @@ BOXES = {
     'cave_grotto_hump_01': [(-13, -2.8, -1, 14, 5, 12), (-10, -5, -1, 10, -2.8, 5)],
     'cave_grotto_mammoth_01': [(-30, -4, -1, 30, 6.5, 30), (-22, -8, -1, -14, -4, 7)],
     # the pack's wall: its holes are closed (the beds in them are only seen)
-    'cave_grotto_packden_01': [(-32, -4, -1, 32.5, 14, 30), (-2.5, -11.5, -1, 7.5, -4, 10), (-32, -7.5, -1, -23, -4, 9),
-                               (28, -7, -1, 32.5, -4, 9)],
+    'cave_grotto_packden_01': [(-39, -4, -1, 39.5, 14, 36), (13, -10.5, -1, 34, -4, 12), (7, -11.5, -1, 13, -4, 10),
+                               (-39, -7.5, -1, -31, -4, 9)],
     'cave_grotto_serac_01': [(-13, -2, -1, 15.5, 4.5, 14), (-12, -5, -1, -5, -2, 6), (1, -7.5, -1, 11, -2, 10)],
     'cave_grotto_serac_02': [(-12.5, -3, -1, 15, 5, 14), (-10.5, -6, -1, -4, -3, 5), (2, -6, -1, 12, -3, 6)],
     'cave_grotto_stone_01': [(-11, -3.5, -1, 10.5, 5.5, 14), (-5, -6.5, -1, 7, -3.5, 8)],
     # the heap in three ledges, the wall behind the seat; the tusks hold nobody
     'cave_grotto_throne_01': [(-11, -6.5, -1, 13, 5.5, 2.2), (-9, -3.5, -1, 8, 5.5, 4.4), (-6.5, -1, -1, 7.5, 5.5, 7.2),
                               (-17, 5.5, -1, 18.5, 9.7, 18)],
+    'cave_mine_buffer_01': [(-1.3, -4.3, -1, 6.2, 4.3, 5)],
     'cave_mine_rack_01': [(-8.8, -1.6, -1, 8.8, 1.7, 11)],
     'cave_mine_tent_01': [(x - 0.6, -5.6, -1, x + 0.6, -4.4, 10) for x in (-8.4, 0, 8.4)],
     'cave_mine_firepit_01': [(-3, -3, -1, 3, 3, 2.9)],
@@ -207,6 +235,12 @@ BOXES = {
     # the Wyvern Lair: a passage's two sides (its middle stays free), the tower of the stone wyvern, the crate of the cult
     'cave_lair_arch_01': [(-22, -5, -1, -12, 5, 20), (12, -5, -1, 22, 5, 20)],
     'cave_lair_sentinel_01': [(-7.6, -7.6, -1, 7.6, 7.6, 20)],
+    # the ledges: only their long columns by the wall reach the ground
+    'cave_lair_roost_01': [(-13.5, 4.5, -34, 13.5, 12, 0)],
+    'cave_lair_fallen_01': [(-12, -3.5, -1, 12, 5.5, 9)],
+    'cave_lair_brood_01': [(-10.5, -4.5, -1, 11, 7, 7)],
+    # the great fumarole: the spires, the cleft before them (the lava on the ground is flat)
+    'cave_lair_chimney_02': [(-17, -3.5, -1, 16, 9, 14), (-7, -11, -1, 8, -3.5, 7)],
     'cave_lair_harness_01': [(-3.1, -1.3, -1, 1.9, 2.3, 2.5)],
     'cave_lair_carcass_01': [(-11, -6, -1, 11, 5, 6)],
     # the great skeleton: its hip; the columns under the skull and the skull (askew: three steps); the wall of the nest
@@ -215,7 +249,8 @@ BOXES = {
                                  (21, -15, 7, 28, -8, 19)],
     'cave_lair_queennest_01': [(-13, -13, -1, 13, 13, 5)],
     # the Heart of the Glacier: nothing on the Dragon's Way (z = 0) lower than 14
-    'cave_heart_burrow_01': [(-13, -3, -1, -5, 5, 14), (5, -3, -1, 12, 5, 14)],
+    'cave_heart_burrow_01': [(-20, -1.5, -1, -11, 6, 14), (-11, -3, -1, 20, 6, 14)],
+    'cave_heart_shells_01': [(-12, -4, -1, 1.5, 9, 14), (3.5, -3, -1, 16, 9, 8), (-17.5, -7, -1, -11, -1.5, 5)],
     'cave_heart_claws_01': [(-52, -13, -1, -34, 3, 20), (34, -13, -1, 52, 3, 20)],
     'cave_heart_cliff_01': [(-21, -3.5, -1, 21, 8, 20)],
     'cave_heart_cliff_02': [(-21, -3.5, -1, 21, 8, 20)],
@@ -227,13 +262,13 @@ BOXES = {
     'cave_heart_cradle_01': [(-21, -3.5, -1, 19, 6.5, 20), (-17, -7.5, -1, 10.5, -3.5, 14)],
     'cave_heart_gnawed_01': [(-5.6, -4, -6, 5.6, 4, 20), (-3.6, -5.6, -6, 3.2, 5.6, 20)],
     'cave_heart_grove_01': [(-26, -3.2, -6, 24, 4.6, 14), (-22, -6, -6, -17, -3.2, 8), (19, -6, -6, 23.5, -3.2, 8)],
-    'cave_heart_hoard_01': [(-25, -7.5, -1, 24, 13, 14), (-19, -12, -1, -14, -7.5, 6), (6, -12, -1, 16, -7.5, 8),
-                            (-29, -2.5, -1, -25, 3, 10)],
+    'cave_heart_hoard_01': [(-18, -7, -1, 18, 15, 14), (-28, -8.5, -1, -8, -3, 6), (7, -9, -1, 27, -3, 6),
+                            (-30, -3, -1, -18, 8, 12), (18, -3, -1, 32, 8, 12)],
     # the ways in: 26 and 24 wide in the middle
     'cave_heart_mouth_01': [(-22, -3.7, -1, -13, 4.7, 20), (13, -3.7, -1, 22, 4.7, 20)],
     'cave_heart_mouth_02': [(-27, -4.5, -1, -11.5, 5, 20), (13, -5.2, -1, 25, 4.6, 20)],
     # (what stands on a slope by the wall reaches deeper)
-    'cave_heart_nest_01': [(-13, -6, -6, 12, 14, 14), (-8, -11, -6, 7, -6, 8), (-18, -5, -6, -13, -2, 10), (12, -6, -6, 17, 4, 11)],
+    'cave_heart_nest_01': [(-13, -6, -6, 12, 14, 14), (-8, -8.6, -6, 7, -6, 8), (-18, -5, -6, -13, -2, 10), (12, -6, -6, 17, 4, 11)],
     'cave_heart_nest_02': [(-7.5, -6, -1, 8.5, 10, 9), (-10.6, -6, -1, -7.5, 1.5, 6), (8.5, -4.3, -1, 11.1, 4.3, 5),
                            (-7.5, -10, -1, 4.5, -6, 4)],
     'cave_heart_organ_01': [(-26, -4.5, -1, 26, 6, 20), (-15, -10, -1, -5, -4.5, 14), (5, -10, -1, 10, -4.5, 14)],
@@ -315,6 +350,10 @@ BOXES = {
     'cave_forge_gantry_01': [(-16.2, -2.2, -1, -9.8, 4.2, 22), (9.8, -2.2, -1, 16.2, 4.2, 22)],
     'cave_forge_mould_01': [(-15, 0, -1, 15, 8.3, 28)],
     'cave_forge_shieldwall_01': [(-14.5, -2.5, -1, 14.5, 5.5, 22)],
+    # the fallen gallery: its wall in three steps, the pilaster, the drum and the fist; the leaves of a cleft; the giant in the lava
+    'cave_forge_ruin_01': [(-14.5, -3.8, -1, -7.5, 5, 20), (-7.5, -.8, -1, 5, 5, 14), (5, -.8, -1, 14.5, 5, 7), (-5, -8.5, -1, 1, -2.5, 4.5), (6.5, -7.6, -1, 12.5, -.8, 5)],
+    'cave_forge_cleft_01': [(-14.5, -2.8, -1, 14.5, 4, 14), (-7, -5.4, -1, 7, -2.8, 14)],
+    'cave_forge_colossus_01': [(-6, -4.2, 9, 6, 6, 30)],
     'cave_forge_pier_01': [(-6, -4.8, -1, 6, 4.8, 33)],
     'cave_forge_golem_01': [(-13.5, -8.5, -1, 13.5, 8.5, 1.4), (-8.5, -4, 1, 8.5, 6, 14)]
     + [(x - 0.7, y - 0.7, -1, x + 0.7, y + 0.7, 20) for x in (-19, 19) for y in (-8.6, 6.4)],
@@ -337,7 +376,7 @@ for n in ('armor', 'armorb', 'armorx'):
 # Transparency the importer drops, the behaviour (TownFx) of a mesh; keys = part names, or `<theme or model>:<part>`,
 # which wins (0 / '' = none)
 CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0.06,
-         'den:beam': 0.87, 'den:water': 0.25, 'barrow:frost': 0.45, 'crypt:veil': 0.8, 'crypt:beam': 0.98,
+         'den:beam': 0.87, 'den:water': 0.1, 'barrow:frost': 0.45, 'crypt:veil': 0.8, 'crypt:beam': 0.98,
          # the Abandoned Mine
          'cave_mine_shaftlight_01:beam': 0.965, 'cave_mine_airshaft_01:ray': 0.98,
          # the Wyvern Lair
@@ -345,12 +384,16 @@ CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0
          # Deepforge
          # the Frozen Hold: the clear ice before the Fallen
          'cave_hold_fallen_01:pane': 0.9,
-         # the Heart of the Glacier: thin ice before what sleeps in it, a wing's skin, the shed skin of a wyrm
-         'heart:skin': 0.88, 'heart:membrane': 0.58, 'heart:shed': 0.45, 'heart:shed2': 0.45,
+         # the Ice Grotto: the last clear ice before the mammoth
+         'cave_grotto_mammoth_01:pane': 0.93,
+         # the Heart of the Glacier: thin ice before what sleeps in it and a wing's skin
+         'heart:skin': 0.88, 'heart:membrane': 0.58,
          }
 FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_lair_queennest_01:egg': 'glow', 'cave_lair_queennest_01:egg_m': 'glow',
-      'den:water': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
+      'cave_lair_brood_01:egg': 'glow', 'cave_lair_chimney_02:egg': 'glow',
+      'moss:fall': 'waterfall',  # one narrow thread: the game lays its beam over the whole mesh
+      'den:water': '', 'den:fall': 'waterfall', 'den:fall2': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
       'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:violet': 'glow',
       'forge:hot': 'glow', 'forge:ember': 'glow', 'forge:rune': 'glow',
       'cave_barrow_menhirs_02:violet': 'glow', 'cave_barrow_floor_01:violet': 'glow',
@@ -401,8 +444,8 @@ LIFE = {
     # the Ice Grotto: the shaft stands at the rim of the hole, 57 over the floor
     'cave_grotto_shaft_01': [('snowBeam', 0, 0, -20, 11), ('dustBeam', 0, 0, -42, 9)],
     # the Wyvern Lair
-    'cave_lair_chimney_01': [('fumarole', 1.6, 1, 25, 1), ('fumarole', -7.8, -0.6, 20.5, 0.8), ('fumarole', 7.8, 0, 17, 0.8)],
-    'cave_lair_chimney_02': [('fumarole', -1.8, 0, 20, 0.8), ('fumarole', 6.6, 1.4, 17.6, 0.8)],
+    'cave_lair_chimney_01': [('fumarole', 1.6, 1, 25, 1), ('fumarole', -7.8, -0.6, 19, 0.8), ('fumarole', 7.8, 0, 14.5, 0.8)],
+    'cave_lair_chimney_02': [('fumarole', 1.8, 4, 42, 1), ('fumarole', -13, 3, 27, 0.8), ('fumarole', 12.8, 2.4, 20.5, 0.8)],
     # the Heart of the Glacier
     'cave_heart_heart_01': [('sparkle', 0, 0, 34, 12)],
     # the Frozen Hold
@@ -558,6 +601,11 @@ def holds(name):
 
 # --- the models ------------------------------------------------------------------------------------------------------
 
+def mesh_name(name):
+    """A mesh's name in its pack: Roblox takes no mesh named with more than 50 characters (Import 3D leaves it out)."""
+    return name[:50]
+
+
 def load(theme):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     models, objects = {}, []
@@ -571,7 +619,9 @@ def load(theme):
                 bpy.data.objects.remove(ob)  # an empty node (a rock with no dark layer)
                 continue
             assert re.fullmatch(re.escape(name) + r'_\w+__\w+', ob.name), f'{path}: node {ob.name}'
-            ob.data.name = ob.name
+            whole, short = ob.name, mesh_name(ob.name)
+            ob.name = ob.data.name = short
+            assert ob.name == short, f'{path}: two meshes named {short}'
             mw = np.array(ob.matrix_world)
             v = np.array([tuple(x.co) for x in ob.data.vertices])
             v = v @ mw[:3, :3].T + mw[:3, 3]
@@ -579,7 +629,7 @@ def load(theme):
             t = v[np.array([tuple(x.vertices) for x in ob.data.loop_triangles])]
             bsdf = next(n for n in ob.data.materials[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
             col = bsdf.inputs['Base Color'].default_value
-            part, material = ob.name[len(name) + 1:].rsplit('__', 1)
+            part, material = whole[len(name) + 1:].rsplit('__', 1)
             models[name].append({'name': ob.name, 'part': part, 'material': material, 'v': v, 't': t,
                                  'color': '#%02X%02X%02X' % tuple(srgb(c) for c in col[:3])})
             objects.append(ob)
@@ -673,6 +723,7 @@ def hang(lone, place):
 # fill light over the middle of every room (Logic/CaveModels.fills).
 AMBIENT, OUTDOOR, GROUND = 0.36, 0.24, 0.09
 FILL = {'frostpeak_cave': 0.8, 'frostpeak_grotto': 0.8}
+DARK = {'frostpeak_cave': 0.04}  # the ground stays darker here: the monsters are of the ice's own colour
 PALE = {'frostpeak_cave': 0.27, 'frostpeak_grotto': 0.27}  # ice and snow throw more of it back
 
 
@@ -733,7 +784,7 @@ def write_map(map_id, known):
     ambient = PALE.get(map_id, AMBIENT)
     light['ambient'] = lift(light['ambient'], ambient)
     light['outdoorAmbient'] = lift(light['outdoorAmbient'], ambient * OUTDOOR / AMBIENT)
-    light['colors'] = {k: lift(v, GROUND, True) for k, v in light['colors'].items()}
+    light['colors'] = {k: lift(v, DARK.get(map_id, GROUND), True) for k, v in light['colors'].items()}
     out.append(f'\tfill = {{ color = {quote(lift(light["ambient"], 0.6))}, brightness = {num(FILL.get(map_id, 1.1))} }},')
     a = light['atmosphere']
     out.append('\tlight = {')

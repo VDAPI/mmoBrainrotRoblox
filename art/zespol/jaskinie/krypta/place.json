@@ -11,7 +11,8 @@
 1.009,
 1,
 0.764
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_rib_01.glb",
@@ -25,7 +26,8 @@
 1.009,
 1,
 0.764
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_gateway_01.glb",
@@ -171,208 +173,36 @@
 "s": 1
 },
 {
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
-"p": [
--235,
-0,
--73
-],
-"rot": 0,
-"s": [
-1,
-1,
-1.07
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_aisle_01.glb",
 "p": [
 -204,
 0,
 -73
 ],
 "rot": 0,
-"s": [
-1,
-1,
-1.07
-]
+"s": 1
 },
 {
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
-"p": [
--173,
-0,
--73
-],
-"rot": 0,
-"s": [
-1,
-1,
-1.07
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
-"p": [
--124,
-0,
--73
-],
-"rot": 0,
-"s": [
-1,
-1,
-1.07
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_aisle_01.glb",
 "p": [
 -93,
 0,
 -73
 ],
 "rot": 0,
-"s": [
-1,
-1,
-1.07
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
-"p": [
--62,
-0,
--73
-],
-"rot": 0,
-"s": [
-1,
-1,
-1.07
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_knight_01.glb",
-"p": [
--219.5,
-0,
--73
-],
-"rot": 0,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_knight_01.glb",
-"p": [
--188.5,
-0,
--73
-],
-"rot": 0,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_knight_01.glb",
-"p": [
--108.5,
-0,
--73
-],
-"rot": 0,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_knight_01.glb",
-"p": [
--77.5,
-0,
--73
-],
-"rot": 0,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_gallery_01.glb",
-"p": [
--204,
-0,
--85.5
-],
-"rot": 0,
-"s": [
-1.1,
-1,
-1.08
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_gallery_01.glb",
-"p": [
--93,
-0,
--85.5
-],
-"rot": 0,
-"s": [
-1.1,
-1,
-1.08
-],
+"s": 1,
 "lights": [
 {
 "p": [
 0,
--9,
-21
+3.5,
+22.7
 ],
 "c": "#A8DCE8",
 "range": 38,
 "b": 2.3
 }
 ]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_arcade_01.glb",
-"p": [
--219.5,
-0,
--73
-],
-"rot": 0,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_arcade_01.glb",
-"p": [
--188.5,
-0,
--73
-],
-"rot": 0,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_arcade_01.glb",
-"p": [
--108.5,
-0,
--73
-],
-"rot": 0,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_arcade_01.glb",
-"p": [
--77.5,
-0,
--73
-],
-"rot": 0,
-"s": 1
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_bay_01.glb",
@@ -419,148 +249,20 @@
 "s": 1
 },
 {
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
-"p": [
--235,
-0,
-73
-],
-"rot": 0,
-"s": [
-1,
-1,
-1.07
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_aisle_02.glb",
 "p": [
 -204,
 0,
 73
 ],
-"rot": 0,
-"s": [
-1,
-1,
-1.07
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
-"p": [
--173,
-0,
-73
-],
-"rot": 0,
-"s": [
-1,
-1,
-1.07
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
-"p": [
--124,
-0,
-73
-],
-"rot": 0,
-"s": [
-1,
-1,
-1.07
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
-"p": [
--93,
-0,
-73
-],
-"rot": 0,
-"s": [
-1,
-1,
-1.07
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
-"p": [
--62,
-0,
-73
-],
-"rot": 0,
-"s": [
-1,
-1,
-1.07
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_knight_01.glb",
-"p": [
--219.5,
-0,
-73
-],
 "rot": -180,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_knight_02.glb",
-"p": [
--188.5,
-0,
-73
-],
-"rot": -180,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_knight_01.glb",
-"p": [
--108.5,
-0,
-73
-],
-"rot": -180,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_knight_01.glb",
-"p": [
--77.5,
-0,
-73
-],
-"rot": -180,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_gallery_01.glb",
-"p": [
--204,
-0,
-85.5
-],
-"rot": -180,
-"s": [
-1.1,
-1,
-1.08
-],
+"s": 1,
 "lights": [
 {
 "p": [
 0,
--9,
-21
+3.5,
+22.7
 ],
 "c": "#A8DCE8",
 "range": 38,
@@ -569,57 +271,13 @@
 ]
 },
 {
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_gallery_01.glb",
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_aisle_01.glb",
 "p": [
 -93,
 0,
-85.5
+73
 ],
 "rot": -180,
-"s": [
-1.1,
-1,
-1.08
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_arcade_01.glb",
-"p": [
--219.5,
-0,
-73
-],
-"rot": 0,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_arcade_01.glb",
-"p": [
--188.5,
-0,
-73
-],
-"rot": 0,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_arcade_01.glb",
-"p": [
--108.5,
-0,
-73
-],
-"rot": 0,
-"s": 1
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_arcade_01.glb",
-"p": [
--77.5,
-0,
-73
-],
-"rot": 0,
 "s": 1
 },
 {
@@ -668,7 +326,8 @@
 1.989,
 1,
 1.234
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_rib_01.glb",
@@ -682,7 +341,8 @@
 1.989,
 1,
 1.234
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_rib_01.glb",
@@ -696,7 +356,8 @@
 1.989,
 1,
 1.234
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_rib_01.glb",
@@ -710,7 +371,8 @@
 1.989,
 1,
 1.234
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_rib_01.glb",
@@ -724,7 +386,8 @@
 1.989,
 1,
 1.234
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_rib_01.glb",
@@ -738,7 +401,8 @@
 1.989,
 1,
 1.234
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_oculus_01.glb",
@@ -842,11 +506,11 @@
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_canopy_01.glb",
 "p": [
--214.5,
+-212.6,
 0,
--229.5
+-243.4
 ],
-"rot": 90,
+"rot": 52,
 "s": [
 1.05,
 1,
@@ -876,9 +540,9 @@
 ]
 },
 {
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_rib_01.glb",
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_rib_02.glb",
 "p": [
--176,
+-170,
 0,
 -229.5
 ],
@@ -886,13 +550,13 @@
 "s": [
 1.378,
 1,
-0.823
+1.116
 ]
 },
 {
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_rib_01.glb",
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_rib_02.glb",
 "p": [
--121,
+-128.5,
 0,
 -229.5
 ],
@@ -900,7 +564,7 @@
 "s": [
 1.378,
 1,
-0.823
+1.116
 ]
 },
 {
@@ -996,24 +660,38 @@
 ]
 },
 {
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_bay_01.glb",
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_kingbay_01.glb",
 "p": [
--170.18,
+-188,
 0,
--285.98
+-272
 ],
-"rot": 21.0,
-"s": 0.7,
+"rot": 34,
+"s": [
+1,
+0.95,
+0.96
+],
 "lights": [
 {
 "p": [
-9,
--13,
-20
+4,
+-15,
+25
 ],
 "c": "#A8DCE8",
-"range": 34,
-"b": 1.5
+"range": 40,
+"b": 2.4
+},
+{
+"p": [
+-5,
+-9,
+7
+],
+"c": "#FFB35C",
+"range": 26,
+"b": 1.3
 }
 ]
 },
@@ -1040,38 +718,80 @@
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_armory_01.glb",
 "p": [
--207,
+-148.5,
 0,
-229.5
+287.4
 ],
-"rot": 90,
+"rot": -180,
 "s": [
-1.2,
-1.1,
-1.12
+1.36,
+1.36,
+1.3
 ],
 "lights": [
 {
 "p": [
-0,
--9,
-17
+-3,
+-13,
+15
 ],
 "c": "#A8DCE8",
-"range": 34,
-"b": 1.8
+"range": 40,
+"b": 2.6
 }
 ]
 },
 {
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_banner_01.glb",
+"p": [
+-192.0,
+0,
+281
+],
+"rot": -180,
+"s": [
+1.45,
+1,
+0.84
+],
+"paint": {
+"cloth": [
+"#2F6266",
+"Fabric"
+]
+},
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_banner_01.glb",
+"p": [
+-105.0,
+0,
+281
+],
+"rot": -180,
+"s": [
+1.45,
+1,
+0.84
+],
+"paint": {
+"cloth": [
+"#2F6266",
+"Fabric"
+]
+},
+"lod": "fine"
+},
+{
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_brazier_01.glb",
 "p": [
--198,
+-185,
 0,
-256
+265
 ],
-"rot": 90,
-"s": 1.15,
+"rot": -180,
+"s": 1.25,
 "lights": [
 {
 "p": [
@@ -1080,15 +800,37 @@
 9.5
 ],
 "c": "#FFB35C",
-"range": 38,
-"b": 2.6
+"range": 40,
+"b": 2.2
 }
 ]
 },
 {
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_rib_01.glb",
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_brazier_01.glb",
 "p": [
--176,
+-111.5,
+0,
+265
+],
+"rot": -180,
+"s": 1.25,
+"lights": [
+{
+"p": [
+0,
+0,
+9.5
+],
+"c": "#FFB35C",
+"range": 40,
+"b": 2.2
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_rib_02.glb",
+"p": [
+-181.5,
 0,
 229.5
 ],
@@ -1096,13 +838,13 @@
 "s": [
 1.278,
 1,
-0.793
+0.911
 ]
 },
 {
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_rib_01.glb",
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_rib_02.glb",
 "p": [
--121,
+-115.5,
 0,
 229.5
 ],
@@ -1110,55 +852,55 @@
 "s": [
 1.278,
 1,
-0.793
+0.911
 ]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_bier_01.glb",
-"p": [
--196,
-0,
-279
-],
-"rot": -180,
-"s": 1,
-"lod": "fine"
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_bier_01.glb",
-"p": [
--196,
-0,
-180
-],
-"rot": 0,
-"s": 1,
-"lod": "fine"
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_bier_01.glb",
-"p": [
--100,
-0,
-279
-],
-"rot": -180,
-"s": 1,
-"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_loculi_01.glb",
 "p": [
--148.5,
+-208.5,
 0,
-285
+229.5
 ],
-"rot": -180,
+"rot": 90,
 "s": [
-1.3,
+1.25,
 1,
-1.02
+1.12
 ]
+},
+{
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_bier_01.glb",
+"p": [
+-202,
+0,
+263.5
+],
+"rot": 90,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_bier_01.glb",
+"p": [
+-202,
+0,
+195
+],
+"rot": 90,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_bier_01.glb",
+"p": [
+-95.5,
+0,
+265
+],
+"rot": -90,
+"s": 1,
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_gateway_01.glb",
@@ -1187,36 +929,6 @@
 1,
 0.84
 ]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_banner_01.glb",
-"p": [
--207,
-0,
-196.5
-],
-"rot": 90,
-"s": [
-1.2,
-1,
-0.8
-],
-"lod": "fine"
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_banner_01.glb",
-"p": [
--207,
-0,
-262.5
-],
-"rot": 90,
-"s": [
-1.2,
-1,
-0.8
-],
-"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_soulwell_01.glb",
@@ -1633,7 +1345,8 @@
 1.278,
 1,
 0.881
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_rib_01.glb",
@@ -1647,7 +1360,8 @@
 1.278,
 1,
 0.881
-]
+],
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_gallery_01.glb",
@@ -1878,28 +1592,35 @@
 ]
 },
 {
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_candles_01.glb",
+"p": [
+188.5,
+0,
+-50
+],
+"rot": -40,
+"s": 1.3,
+"lod": "fine"
+},
+{
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_crownskull_01.glb",
 "p": [
-202.5,
+204.5,
 0,
 -65.5
 ],
-"rot": 0,
-"s": [
-1.12,
-1,
-0.97
-],
+"rot": -30,
+"s": 1.08,
 "lights": [
 {
 "p": [
 0,
--14,
-12
+-15,
+14
 ],
-"c": "#4FE0D0",
-"range": 38,
-"b": 1.3
+"c": "#8FD3CC",
+"range": 32,
+"b": 0.65
 }
 ]
 },
@@ -1919,25 +1640,15 @@
 "lights": [
 {
 "p": [
-15,
--5.5,
-8.5
+17,
+-13,
+8
 ],
 "c": "#FFB35C",
-"range": 34,
-"b": 2.2
+"range": 22,
+"b": 1.1
 }
 ]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_mourner_02.glb",
-"p": [
-178.5,
-0,
--54
-],
-"rot": 12,
-"s": 1.2
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_mourner_02.glb",
@@ -2041,37 +1752,9 @@
 "lod": "fine"
 },
 {
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
-"p": [
-285,
-0,
--41
-],
-"rot": 0,
-"s": [
-1,
-1,
-1.13
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_columns_01.glb",
 "p": [
 320,
-0,
--41
-],
-"rot": 0,
-"s": [
-1,
-1,
-1.13
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
-"p": [
-355,
 0,
 -41
 ],
@@ -2143,37 +1826,9 @@
 ]
 },
 {
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
-"p": [
-285,
-0,
-41
-],
-"rot": 0,
-"s": [
-1,
-1,
-1.13
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_columns_01.glb",
 "p": [
 320,
-0,
-41
-],
-"rot": 0,
-"s": [
-1,
-1,
-1.13
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_column_01.glb",
-"p": [
-355,
 0,
 41
 ],

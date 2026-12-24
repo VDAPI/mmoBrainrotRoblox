@@ -58,6 +58,11 @@ TownFurniture.SCENES = table.freeze({
 	{ "herald", 250, -19, 90 },
 	{ "wagon", 138, 112, 0 },
 	{ "fruitStall", 112, 77, 270 },
+	-- miasto R28: the minstrel south of the Founder's monument, the flower shop north of it, the cider cart by the inn,
+	-- all facing the monument
+	{ "bard", 168, 76, 0 },
+	{ "flowerShop", 156, -14, 180 },
+	{ "ciderWagon", 210, 94, 90 },
 	{ "forgeYard", -190, -345, 180 },
 	{ "oreYard", -250, -350, 180 },
 	{ "ticketBooth", 288, -92, 90 },

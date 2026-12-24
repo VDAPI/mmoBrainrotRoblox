@@ -68,6 +68,8 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `Logic/WeaponFxMotion`, `Util/WeaponFxLook`, `CosmeticFxController`, rendery `tools/postac/bron`), `Util/AvatarBuild`; ciało B i jego
   stroje: `Util/BodyB`, `Data/OutfitsB` (generuje `tools/postac/roblox_b.py`); ich barwniki: `Data/OutfitDyes`, `Logic/OutfitDye`,
   `tools/postac/barwniki.py`, `tools/studio/import_dyes.luau`; kolor barwnika w sklepach: `UI/DyeLook`.
+- **Efekt awansu**: `Logic/LevelUpScene` (16 scen), `client/Vfx/LevelUpFx` (świat i garderoba), `EffectsController`, `tools/postac/awans/`
+- **Ślady z kształtem**: `Logic/TrailWalk`, `Logic/TrailPieces`, `client/Vfx/TrailFx`, `client/Vfx/PreviewTrail`, `client/Controllers/TrailController`, `tools/postac/slady/`
 - **Kreator i okno „Wygląd”**: `UI/Screens/CharacterSelect/Creator`, `UI/Screens/LookWindow` z tych samych części:
   `UI/Components/LookPicker/` (zakładki, kafelki, suwaki), `UI/Components/LookPreview` (rzutnia, kadry `Logic/LookShots`),
   układ `Logic/LookLayout`, miniatury `Data/LookTiles`; projekt `docs/zespol/kreator/okno/OKNO.md`.

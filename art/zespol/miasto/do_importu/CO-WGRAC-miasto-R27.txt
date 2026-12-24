@@ -1,4 +1,0 @@
-MIASTO R27 (24.12), 3 pliki. Import 3D, potem tools/studio/sort_imports do Kit.city. Wszystkie ZASTEPUJA modele o tych samych nazwach:
-city_yard_ore_01.glb
-city_fill_woz.glb
-city_bridge_mage_02.glb

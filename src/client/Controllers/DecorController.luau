@@ -817,7 +817,16 @@ THEMES.diggings = {
 -- 2026-12-24 (screenshots of the game): under the ground the bright litter read as white scraps of paper on the dark
 -- floors, the stalactites as plain blocks under the ceiling: neon crystals and candles lying about give way to pebbles, bones and stubs are old and dull.
 T.oldBone = item(Vector3.new(1.4, 0.25, 0.25), "#7D7462", Enum.Material.Slate, 0.12, true)
+-- (R05: the red caps read as drops of blood on the dark floors: brown ones)
+T.brownCap = {
+	size = Vector3.new(0.8, 0.5, 0.8),
+	color = rgb("#6B5236"),
+	material = Enum.Material.Sand,
+	shape = Enum.PartType.Ball,
+	lift = 0.2,
+}
 local UNDER_SWAP: { [string]: string } = {
+	mushroom = "brownCap",
 	crystal = "pebble",
 	stalactite = "pebble",
 	candle = "pebble",

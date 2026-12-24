@@ -876,14 +876,9 @@ do
 		buildMode = "generated",
 		worldMap = { x = cave.wx, y = cave.wy },
 		links = { cave.region },
-		-- S48: caves on the cave engine keep a server part budget (the Meadows' two: 700)
-		maxParts = if cave.region == "meadows" or cave.region == "duskwood"
-			then 700
-			elseif cave.id == "ashen_mine" then 750 -- S50
-			elseif cave.id == "ashen_lair" then 700
-			elseif cave.id == "frostpeak_grotto" then 650 -- S51
-			elseif cave.id == "frostpeak_hold" then 800
-			else nil,
+		-- S48: caves on the cave engine keep a server part budget; jaskinie-R05: with the Blender rooms (at most 335
+		-- meshes on the server, their collision and lights) the largest stood 901 parts in the game
+		maxParts = 1000,
 	})
 end
 

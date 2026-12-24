@@ -35,6 +35,19 @@ local WOOD = table.freeze({ Wood = true, WoodPlanks = true }) :: { [string]: boo
 local WOOD_LIFT = 1.45 -- times the brightness, less for lighter woods
 local WOOD_DARK = 0.42 -- the brightness (highest channel) from which wood stays as painted
 local CLOTH_SATURATION = 0.72
+-- Cool grey stone and iron under the city's blue sky light showed navy (game shots 2026-12-24: the Well of Mist's rock,
+-- the coal and tools of the forge's yard): such a grey keeps a third of its blue. Slate roofs stay as painted.
+local STONE = table.freeze({
+	Slate = true,
+	Marble = true,
+	Rock = true,
+	Basalt = true,
+	Concrete = true,
+	Cobblestone = true,
+	Metal = true,
+}) :: { [string]: boolean }
+local STONE_GREY = 0.24 -- the most (highest - lowest channel) / highest that still counts as grey
+local STONE_BLUE = 0.33
 
 -- The colour (0..1 channels) shown for `r, g, b` on `material`.
 function KitPaint.tone(r: number, g: number, b: number, material: string?): (number, number, number)
@@ -49,6 +62,12 @@ function KitPaint.tone(r: number, g: number, b: number, material: string?): (num
 		return grey + (r - grey) * CLOTH_SATURATION,
 			grey + (g - grey) * CLOTH_SATURATION,
 			grey + (b - grey) * CLOTH_SATURATION
+	elseif material and STONE[material] and b > r then
+		local v = math.max(r, g, b)
+		if (v - math.min(r, g, b)) / v <= STONE_GREY then
+			local grey = 0.3 * r + 0.59 * g + 0.11 * b
+			return grey + (r - grey) * STONE_BLUE, grey + (g - grey) * STONE_BLUE, grey + (b - grey) * STONE_BLUE
+		end
 	end
 	return r, g, b
 end

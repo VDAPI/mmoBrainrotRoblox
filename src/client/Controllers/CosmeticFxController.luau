@@ -61,29 +61,10 @@ local function isLow(): boolean
 	return Pool.isTouch() or State.Get({ "account", "settings", "quality" }) == "low"
 end
 
--- The character that carries `item`: the one a pet belongs to (OwnerId on its model), else the model with a root over it
--- (a weapon's own model is skipped).
-local function carrier(item: Instance): Instance?
-	local at = item.Parent
-	while at and at ~= Workspace do
-		if at:IsA("Model") then
-			local owner = at:GetAttribute("OwnerId")
-			if type(owner) == "number" then
-				local player = Players:GetPlayerByUserId(owner)
-				return if player and player.Character then player.Character else at
-			elseif at:FindFirstChild("HumanoidRootPart") then
-				return at
-			end
-		end
-		at = at.Parent
-	end
-	return nil
-end
-
 local function limitLights()
 	local byCarrier: { [Instance]: { PointLight } } = {}
 	for _, item in CollectionService:GetTagged(WornLight.TAG) do
-		local who = if item:IsA("PointLight") and item:IsDescendantOf(Workspace) then carrier(item) else nil
+		local who = if item:IsA("PointLight") and item:IsDescendantOf(Workspace) then WornLight.carrier(item) else nil
 		if who then
 			local list = byCarrier[who]
 			if not list then

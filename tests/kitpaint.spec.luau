@@ -20,6 +20,12 @@ T.describe("Logic/KitPaint", function()
 		T.expect(cr < 0.8 and cb > 0.2).toBe(true)
 		T.expect({ KitPaint.tone(0.1, 0.1, 0.1, "Slate") }).toEqual({ 0.1, 0.1, 0.1 })
 	end)
+	T.it("takes the blue out of grey stone, not out of roofs", function()
+		local r, _, b = KitPaint.tone(0.42, 0.44, 0.46, "Marble") -- the Well of Mist's robe
+		T.expect(b - r < 0.02 and b > r).toBe(true)
+		T.expect({ KitPaint.tone(0.2, 0.23, 0.28, "Slate") }).toEqual({ 0.2, 0.23, 0.28 })
+		T.expect({ KitPaint.tone(0.5, 0.48, 0.45, "Slate") }).toEqual({ 0.5, 0.48, 0.45 })
+	end)
 	T.it("tells window glass from lights", function()
 		for _, name in { "t3f_okna", "dach_okna", "okna_przygaszone" } do
 			T.expect(KitPaint.pane(name)).toBe(true)

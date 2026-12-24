@@ -18650,3 +18650,36 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `Data/PetModels`, `Data/PetRigs` (`pet_drake`, pole `breath`), `Logic/PetFrame.SPREAD`, `Util/CosmeticLook` (emiter), `client/Vfx/PetBreath`,
   `PetController`, `Anim/PetActor`, `Anim/PetRig`; `art/pets/pet_drake.glb`, `tools/anim/rigs/pet_drake.json`, `tools/pets/spec_dragon.py`,
   `petrigs.spec`, obrazek na wiki. Paczka: `garderoba/do_importu/R15-zwierzaki`. Bez Studio.
+## 2026-12-24 jaskinie R05: przebudowa sal po zrzutach z gry
+- Sztuka `art/zespol/jaskinie/{leze,krypta,mchy,kurhan,kuznia,grota,nora,serce}/` (`vgra_*.jpg`, `WPISY.md`); `tools/kit/cave_models.py`,
+  `Data/CaveModels`, `Data/CaveShapes` i fixture; 8 paczek + `CO-WGRAC-jaskinie-R05.txt` w `do_importu/` (import od nowa).
+- `Data/Maps` (`maxParts` jaskiń), `tools/maps/caveview.py` (woda), test `cavemodels.spec`. Bez Studio.
+
+## 2026-12-24 poprawki po teście walki z bossem
+- `UI/HudSlots.bind` (`keep`, `absorb`, `put`), `DeathService`, `Logic/Respawn`, `Hud/DeathScreen`, `DungeonService.leaveNow`; testy
+  `hudslots.spec`, `respawn.spec`.
+
+## 2026-12-24 miasto R28: życie na Rynku, nowa skała, mniej części, domy przy pustych ulicach
+- 7 modeli: grajek, kwiaciarnia, beczkowóz (`Logic/TownFurniture.SCENES`, `TownGen/Furniture`), skała zamkowa ×2 (`Data/Kit` `cliff:a/b`),
+  fontanna w niszy i sztandar na murach tarasu (`TownGen/Structures.wallDecor`, test `walldecor.spec`). Paczka i `CO-WGRAC-miasto-R28.txt`
+  w `art/zespol/miasto/do_importu/`.
+- `tools/kit/collide_merge.py` `loosen` + `Data/Town/Models/*`; `KitPaint.tone`; `docs/miasto/tools/plan.py` (`INFILL_LINES`, plac przed
+  Wielką Kuźnią), `Data/Town/*`. Bez Studio.
+## 2026-12-24 postac R14: awans, 16 scen w grze
+- `Logic/LevelUpScene`, `Vfx/LevelUpFx`, `EffectsController`, `Vfx/PreviewFx`, `Logic/PreviewFxPlan`, `Wardrobe/Preview`, `Util/WornLight` (`carrier`,
+  `shining`), `Data/VfxTextures` (25), `Data/VfxMeshes` (`lu_crystal`), `Data/Cosmetics`; `tools/vfx/levelup_textures.py`, `tools/vfx/lu_crystal.py`,
+  `tools/postac/awans`; testy `levelupscene.spec`, `cosmetics2.spec`. Bez Studio.
+
+## 2026-12-24 postac R14: 6 śladów z własnym kształtem w grze
+- `Logic/TrailWalk`, `Logic/TrailPieces`, `client/Vfx/TrailFx`, `client/Vfx/PreviewTrail`, `client/Controllers/TrailController`, `Data/CosmeticStyles`,
+  `Data/VfxTextures` (18), `Util/CosmeticLook`; `tools/vfx/trail_draw.py`, `tools/postac/slady`; test `trailwalk.spec`. Bez Studio.
+
+## 2026-12-24 postac R16: ikony i paczka obrazów
+- `art/ui/ui_shop_11.png`, `Logic/UiArt` (`REDRAWN`, `remade`), `Logic/UiArtKeys`, `UI/UiArtState`, `PetPreview`, `ArenaWindow/Shop`, `SeasonPass`,
+  `tools/icons/import_ui.py` (`--new-sheet`), `tools/studio/write_image_ids.py`. Paczka: `garderoba/do_importu/R16-obrazy` + `CO-WGRAC-R16-obrazy.txt`.
+
+## 2026-12-24 jaskinie R05b: Kopalnia, Kopiec, Kryjówka i nazwy siatek
+- Sztuka `art/zespol/jaskinie/{kopalnia,kopiec,kryjowka}/`; `Data/CaveModels`, `Data/CaveShapes` i fixture; paczki `mine`, `warren`, `smugglers`
+  i sale bossów `azgor`, `morvane`, `vaelgrath` (krótsze nazwy) do importu od nowa.
+- `tools/kit/{cave_models,boss_halls}.py` (`mesh_name`), `Logic/CaveRooms.within`, `AreaController` (nazwa sali po teleporcie), testy
+  `cavemodels.spec`, `caverooms.spec`. Bez Studio.
