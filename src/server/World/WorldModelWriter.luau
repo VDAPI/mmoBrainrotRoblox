@@ -29,6 +29,7 @@ local Shared = ReplicatedStorage.Shared
 local BlueprintBuild = require(Shared.Util.BlueprintBuild)
 local KitAssets = require(Shared.Util.KitAssets)
 local Log = require(Shared.Util.Log)
+local Steps = require(Shared.Logic.Steps)
 local TownModels = require(Shared.Util.TownModels)
 local TerrainLayers = require(Shared.Logic.TerrainLayers)
 local WorldModels = require(Shared.Logic.WorldModels)
@@ -53,11 +54,14 @@ local function frameOf(place: WorldModels.Place, base: number): CFrame
 end
 
 -- The terrain's top at (x, z) (water too when `water`), nil when there is no terrain under it.
-local function groundAt(x: number, z: number, water: boolean): number?
-	local params = RaycastParams.new()
+local dryRay, wetRay = RaycastParams.new(), RaycastParams.new()
+for _, params in { dryRay, wetRay } do
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { Workspace.Terrain }
-	params.IgnoreWater = not water
+end
+dryRay.IgnoreWater = true
+local function groundAt(x: number, z: number, water: boolean): number?
+	local params = if water then wetRay else dryRay
 	local hit = Workspace:Raycast(Vector3.new(x, RAY_TOP, z), Vector3.new(0, -RAY_DEPTH, 0), params)
 	return if hit then hit.Position.Y else nil
 end
@@ -112,6 +116,7 @@ local function fillGround(
 	local size = materials.Size
 	local lo = region.CFrame.Position - region.Size / 2
 	for i = 1, size.X do
+		Steps.pause()
 		local cx = lo.X + (i - 0.5) * VOXEL
 		for k = 1, size.Z do
 			local cz = lo.Z + (k - 0.5) * VOXEL
@@ -198,6 +203,7 @@ local function writeHole(hole: WorldModels.Hole, place: WorldModels.Place, base:
 	local size = materials.Size
 	local lo = region.CFrame.Position - region.Size / 2
 	for i = 1, size.X do
+		Steps.pause()
 		local cx = lo.X + (i - 0.5) * VOXEL
 		for k = 1, size.Z do
 			local cz = lo.Z + (k - 0.5) * VOXEL
@@ -401,18 +407,20 @@ local function placeOne(entry: any, root: Instance, parent: Instance): Model?
 		scale = (hi[3] - lo[3]) / height,
 		extent = height,
 		persistent = p.persistent,
-	}, parent)
+	}, nil :: any) -- 2026-12-24: into the world when it is whole
+	Steps.pause()
 	placed.Name = `WorldModel_{p.id}`
 	if geo.piece then
 		keepPiece(placed, geo.piece)
 	end
 	placed:SetAttribute("WorldModel", p.id)
 	dress(p.id, geo, frame, placed)
+	placed.Parent = parent
 	if #geo.collide > 0 then
 		local walls = Instance.new("Folder")
 		walls.Name = `WorldModelCollision_{p.id}`
-		walls.Parent = parent
 		TownModels.collide(geo :: any, frame, walls)
+		walls.Parent = parent
 	end
 	removeReplaced(root, p)
 	return placed

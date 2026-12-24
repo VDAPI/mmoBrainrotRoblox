@@ -12,6 +12,7 @@
 -- Signed distance `s`: negative inside the land, 0 on the edge, positive in the rim. Exact within REACH studs of the
 -- outline (a 32-stud grid of nearby segments), +-REACH further away.
 
+local Steps = require("./Steps")
 local TerrainLayers = require("./TerrainLayers")
 
 local MapRim = {}
@@ -49,6 +50,8 @@ export type Rim = {
 	half: number, -- half side of the smallest centred square holding the land (canyons included)
 	contour: (level: number, step: number?) -> { { number } },
 	walls: (step: number?) -> { { number } },
+	-- drops the distances the contours share (the map's build calls it once it has drawn them all)
+	forget: () -> (),
 }
 
 local smoothstep = TerrainLayers.smoothstep
@@ -557,7 +560,17 @@ function MapRim.new(config: Config): Rim
 
 	-- Contour polylines of `signed` at `level` (marching squares every `step` studs over the land bounds grown by the
 	-- level), chained and simplified (Douglas-Peucker, 2 studs). Each polyline is a flat list x1, z1, x2, z2, ...
+	-- 2026-12-24 (perf/budowa): a map's build draws the walls' contour (every 8 studs) and the bands of its sketch (every
+	-- 16): they share the distances at their common points (`forget` drops them), and a level the distance never passes
+	-- (it ends at REACH) has no line.
+	local known: { [number]: { [number]: number } } = {}
+	local function forget()
+		known = {}
+	end
 	local function contour(level: number, step: number?): { { number } }
+		if level >= R then
+			return {}
+		end
 		local st = step or 8
 		local pad = math.max(level, 0) + 3 * st + wob.amp
 		local ix0 = math.floor((landBounds.x1 - pad) / st)
@@ -570,7 +583,18 @@ function MapRim.new(config: Config): Rim
 			local key = (k - iz0) * NW + (i - ix0)
 			local val = vals[key]
 			if val == nil then
-				val = signed(i * st, k * st) - level
+				local x, z = i * st, k * st
+				local column = known[x]
+				if not column then
+					column = {}
+					known[x] = column
+				end
+				local s = column[z]
+				if not s then
+					s = signed(x, z)
+					column[z] = s
+				end
+				val = s - level
 				vals[key] = val
 			end
 			return val :: number
@@ -596,6 +620,7 @@ function MapRim.new(config: Config): Rim
 		end
 		for i = ix0, ix1 - 1 do
 			for k = iz0, iz1 - 1 do
+				Steps.pause()
 				local a, b, c, d = v(i, k), v(i + 1, k), v(i + 1, k + 1), v(i, k + 1)
 				local case = (if a > 0 then 1 else 0)
 					+ (if b > 0 then 2 else 0)
@@ -768,6 +793,7 @@ function MapRim.new(config: Config): Rim
 		half = half,
 		contour = contour,
 		walls = walls,
+		forget = forget,
 	}
 end
 

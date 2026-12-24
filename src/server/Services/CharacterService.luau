@@ -235,7 +235,7 @@ local function spawnModel(player: Player, at: CFrame?, mapId: string?, reason: s
 	if not at and WorldService.IsBuilding(map) then
 		-- S45: saved in a region still building in the background: wait for it (the loading screen is up)
 		Net.Fire(player, "MapTransition", map, reason)
-		WorldService.WaitBuilt(map, 45)
+		WorldService.WaitBuilt(map, 45, true)
 		if rt.spawnToken ~= token or player.Parent ~= Players then
 			return
 		end

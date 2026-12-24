@@ -30,6 +30,7 @@ local Kit = require("../WorldGen/Kit")
 local Maps = require("../../Data/Maps")
 local Props = require("./Props")
 local Rng = require("../Rng")
+local Steps = require("../Steps")
 
 local o = Kit.o
 
@@ -976,6 +977,7 @@ function Homes.plan(e: Env.Env): { Placement }
 			local made, tries = 0, 0
 			while made < count and tries < count * 400 do
 				tries += 1
+				Steps.pause()
 				local x, z = rng:float(rect[1], rect[3]), rng:float(rect[2], rect[4])
 				local close = not (hub and cluster) or (x - hub.x) ^ 2 + (z - hub.z) ^ 2 < cluster.r * cluster.r
 				if close and spotOk(e, rect, kind, x, z, r, off, out) then

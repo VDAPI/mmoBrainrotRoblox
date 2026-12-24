@@ -18715,3 +18715,14 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   `Data/PetModels`, `Data/PetRigs`, `Logic/PetMotion`, `Util/CosmeticLook`, `Data/Cosmetics` (kolory), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`,
   obrazek Duszka na wiki. Paczka: `garderoba/do_importu/R17-zbroje-duszek`. Bez Studio.
 - Lagi: `PetController`, `CosmeticFxController`, `TrailController` (rzadsza praca z daleka i na postoju).
+
+## 2026-12-24 perf/budowa: lżejsza i płynniejsza budowa świata w tle (ten sam świat co do bitu)
+- `Logic/Steps` (nowy): czyste generatory, ściany, kontury i bloki terenu oddają turę co 1 ms pracy (`Steps.pause()` w pętlach), `WorldBuilder` prowadzi
+  całą budowę mapy przez `Steps.run`. Najdłuższy odcinek bez pauzy w Lune (interpreter): Bór 3961 → 26 ms, Popioły 2450 → 9, miasto 1883 → 18,
+  Łąki 1743 → 15, Szczyt 1662 → 14. Narzędzie `tools/build_steps.luau`.
+- Mniej pracy: kontury szkicu (wspólne wartości, dwa puste pasy pominięte), bez drugiej budowy terenów krain dla gór między mapami, modele wchodzą
+  do świata gotowe. `Logic/BuildPace` + `Config.WorldBuild`: 25 / 5 / 12 ms na klatkę (nikt nie gra / ktoś gra / ktoś czeka), najpierw mapa,
+  na którą ktoś czeka, potem najbliższa graczowi.
+- `World/BuildGuard` + `Logic/BuiltEdge`: do czasu zbudowania krainy na jej skraju stoją niewidzialne ściany i komunikat `portal.closed`
+  (dotąd za bramą miasta była próżnia). `/rebuild` odmawia w trakcie budowy w tle. Węzły i postacie nowej mapy stawiane po trochu.
+- Log: „background <krok>: X s of work + Y s of waiting…” (`World/BuildClock`, `WorldPerf.workLine`). Testy `steps.spec`, `buildpace.spec`. Bez Studio.

@@ -15,7 +15,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 | `src/shared/Net/` | | `Definitions.luau` (każdy remote: typy, rate) + `init.luau` (`Net.On/Handle/Send/Invoke`, RequestGuard) |
 | `src/server/Services/` (~85) | ServerScriptService.Server | **1 plik = 1 serwis** (`XService`), loader znajduje sam |
 | `src/server/<Obszar>/` | | pomocnicze moduły dużych serwisów: `Arena`, `Tourney`, `Guild`, `Market`, `Leaderboard`, `BloodMoon`, `Social`, `Friends`, `Skills`, `Entities`, `Admin` |
-| `src/server/World/` | | budowa świata: `WorldBuilder`, `TerrainWriter`/`CaveTerrainWriter`/`TownTerrainWriter`, `Prefabs`, `Layouts/` (areny, lochy) |
+| `src/server/World/` | | budowa świata: `WorldBuilder` (tempo `Logic/BuildPace`, `Logic/Steps`; ściany niezbudowanych krain `BuildGuard`), `TerrainWriter`/`CaveTerrainWriter`/`TownTerrainWriter`, `Prefabs`, `Layouts/` (areny, lochy) |
 | `src/client/Controllers/` (~85) | StarterPlayerScripts.Client | **1 plik = 1 kontroler** (`XController`), np. walka/efekty, kamera, NPC, mapa |
 | `src/client/UI/` | | `Theme`, `State` (stan gracza jako Fusion Value), `Text`, `Scale`, `Notify` (jedyne drzwi komunikatów), `NetCall` (wołanie serwera + toast błędu) i drobne stany HUD |
 | `src/client/UI/Components/` | | wspólne klocki okien: `Button`, `Toast`, `InfoTip`, `Details`, `VendorShop`, `FoldRow`, `LookPreview`… |

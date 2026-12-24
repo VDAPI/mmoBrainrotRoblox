@@ -9,7 +9,8 @@
 --
 -- S45: maps with `buildLate = true` in Data/Maps (the shaped regions: Duskwood, later S46/S47; caves and dungeons
 -- may join when the start grows) are skipped by `build()` and built by `buildLate()` after every service started
--- (WorldService.Start), with a pause after every ~10 ms of work (ctx.pace). Until a map is done, `built[id]` is
+-- (WorldService.Start) in slices of work with a frame between them (ctx.pace; 2026-12-24: the pure generators and the
+-- terrain blocks pause inside too, Logic/Steps; slices and order Logic/BuildPace). Until a map is done, `built[id]` is
 -- false and its MapSketches.<id> missing: portals show "Soon", TravelService refuses, a character saved there
 -- waits (WorldService.WaitBuilt). `MapBuilt` fires (mapId) after every map built in the background or rebuilt;
 -- GatherService places that map's nodes on it.
@@ -17,10 +18,13 @@
 local HttpService = game:GetService("HttpService")
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
 local Stats = game:GetService("Stats")
 local Workspace = game:GetService("Workspace")
 
 local Build = require(script.Parent.Build)
+local BuildClock = require(script.Parent.BuildClock)
+local BuildGuard = require(script.Parent.BuildGuard)
 local FieldWatchPosts = require(script.Parent.FieldWatchPosts)
 local FillerWriter = require(script.Parent.FillerWriter)
 local LandWriter = require(script.Parent.LandWriter)
@@ -28,11 +32,14 @@ local PassWriter = require(script.Parent.PassWriter)
 local TunnelWriter = require(script.Parent.TunnelWriter)
 local WorldModelWriter = require(script.Parent.WorldModelWriter)
 local TerrainWriter = require(script.Parent.TerrainWriter)
+local BuildPace = require(ReplicatedStorage.Shared.Logic.BuildPace)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapLooks = require(ReplicatedStorage.Shared.Data.MapLooks)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local Steps = require(ReplicatedStorage.Shared.Logic.Steps)
+local WorldGen = require(ReplicatedStorage.Shared.Logic.WorldGen)
 local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldPerf = require(ReplicatedStorage.Shared.Logic.WorldPerf)
 
@@ -50,21 +57,40 @@ WorldBuilder.portals = {} :: { [string]: Portal }
 WorldBuilder.partCounts = {} :: { [string]: number } -- parts per built map (/perf, S20)
 WorldBuilder.late = {} :: { string } -- S45: maps waiting for the background build, in build order
 WorldBuilder.lateSeconds = {} :: { [string]: number } -- S45: wall-clock seconds of each background build
+WorldBuilder.waiting = {} :: { [string]: number } -- characters waiting to stand on a late map (WorldService.WaitBuilt)
 WorldBuilder.MapBuilt = Signal.new() -- S45: (mapId) after a background build or a rebuild
 -- 2026-12-08: the longest stretch a paced build ran without a pause, and the map it was in. Logged after the startup
 -- build; a live server kills the script past its limit (about 10 s there, often twice as slow as Studio).
 WorldBuilder.longestRun = { seconds = 0, map = "" }
--- Open world S1 measurement (Logic/WorldPerf, docs/zespol/swiat/S1-POMIAR.md): per-map wall seconds and terrain work
--- seconds of the last build, and the times of the startup and background builds, for one "[S1 pomiar]" log line.
-WorldBuilder.mapSeconds = {} :: { [string]: number }
-WorldBuilder.mapTerrain = {} :: { [string]: number }
-WorldBuilder.timing = { started = 0, startup = 0, late = 0, ready = 0 }
+-- Open world S1 measurement (Logic/WorldPerf, docs/zespol/swiat/S1-POMIAR.md): per map the work of its last build apart
+-- from its waiting for frames, and the times of the startup and background builds, for one "[S1 pomiar]" log line.
+WorldBuilder.mapWork = {} :: { [string]: WorldPerf.Work }
+WorldBuilder.timing = { started = 0, startup = 0, late = 0, lateWork = 0, ready = 0 }
 
--- Work slice of a background build before it yields a frame.
-local SLICE = 0.010
-local STARTUP_SLICE = 0.25 -- the startup build may hog the server longer per frame: nobody is playing yet
+local BUILD = Config.WorldBuild
 local LONG_RUN = 2 -- seconds without a pause that earn a warning in the log (a live server is about twice as slow)
-local building = "" -- the map being built (for longestRun)
+local building = "" -- the step being built (for longestRun)
+local stepLongest = 0 -- its longest run
+local busy = false -- the background build or a rebuild runs: one build at a time (the writers share their tables)
+
+-- Starts measuring a step; the function it gives back returns what the step cost.
+local function newMeter(name: string): () -> WorldPerf.Work
+	building, stepLongest = name, 0
+	local work, waited, pauses = BuildClock.now(), BuildClock.waited, BuildClock.pauses
+	local terrain = table.clone(TerrainWriter.totals)
+	return function(): WorldPerf.Work
+		local t = TerrainWriter.totals
+		return {
+			work = BuildClock.now() - work,
+			waited = BuildClock.waited - waited,
+			pauses = BuildClock.pauses - pauses,
+			longest = stepLongest,
+			terrain = t.seconds - terrain.seconds,
+			write = t.write - terrain.write,
+			blocks = t.blocks - terrain.blocks,
+		}
+	end
+end
 
 local function layoutModule(mapId: string): ModuleScript?
 	local folder = script.Parent:FindFirstChild("Layouts")
@@ -173,27 +199,30 @@ local function buildMap(map: Maps.MapDef, root: Instance, nodes: boolean, pace: 
 	if map.buildMode ~= "generated" or not module then
 		return false
 	end
-	local started = os.clock()
-	local terrainBefore = TerrainWriter.totals.seconds
-	building = map.id
+	local meter = newMeter(map.id)
 	local ctx = Build.new(map, root)
-	ctx.pace = pace
+	-- the whole layout runs in steps (Logic/Steps): its own ctx.pace calls and every Steps.pause under it give the turn
+	-- back here, where `pace` waits a frame once the slice is used
+	ctx.pace = if pace then Steps.pause else nil
+	ctx.built = WorldBuilder.built
 	local layout = (require :: any)(module) :: (Build.Context) -> ()
 	local ok, err = pcall(function()
-		layout(ctx)
+		Steps.run(function(): any
+			layout(ctx)
+			collect(ctx, nodes)
+			publishSketch(ctx)
+			return nil
+		end, pace)
 	end)
 	if not ok then
 		log:error("layout %s failed: %s", map.id, tostring(err))
 		return false
 	end
-	collect(ctx, nodes)
-	publishSketch(ctx)
 	WorldBuilder.built[map.id] = true
-	local seconds = os.clock() - started
-	log:info("built %s in %.2f s (%d parts, %d nodes)", map.id, seconds, ctx.parts, #ctx.nodes)
+	local w = meter()
+	log:info("built %s in %.2f s of work (%d parts, %d nodes)", map.id, w.work, ctx.parts, #ctx.nodes)
 	WorldBuilder.partCounts[map.id] = ctx.parts
-	WorldBuilder.mapSeconds[map.id] = seconds
-	WorldBuilder.mapTerrain[map.id] = TerrainWriter.totals.seconds - terrainBefore
+	WorldBuilder.mapWork[map.id] = w
 	local limit = map.maxParts or Config.MaxPartsPerMap
 	if ctx.parts > limit then
 		log:warn("map %s has %d parts (limit %d)", map.id, ctx.parts, limit)
@@ -239,18 +268,49 @@ local function stashWorkFolders()
 	end
 end
 
--- Pacer of a build: yields a frame once `slice` seconds (default SLICE) of work passed since the last pause.
+-- How many players stand in the world, and where.
+local function playing(): (number, { BuildPace.Point })
+	local points: { BuildPace.Point } = {}
+	for _, player in Players:GetPlayers() do
+		local model = player.Character
+		local rootPart = model and model:FindFirstChild("HumanoidRootPart")
+		if rootPart and rootPart:IsA("BasePart") then
+			table.insert(points, { x = rootPart.Position.X, z = rootPart.Position.Z })
+		end
+	end
+	return #points, points
+end
+
+-- The slice of the background build at this moment (Logic/BuildPace.mode).
+local function lateSlice(): number
+	local count, points = playing()
+	local near = false
+	for _, p in points do
+		near = near or BuildGuard.near(p.x, p.z, BUILD.near)
+	end
+	return BUILD.slice[BuildPace.mode(count, next(WorldBuilder.waiting) ~= nil, near)]
+end
+
+-- Pacer of a build: waits for the next frame once `slice` seconds of work passed since the last wait (none given: the
+-- background build's, asked again twice a second).
+local ASK = 0.5
 local function pacer(slice: number?): () -> ()
-	local limit = slice or SLICE
-	local last = os.clock()
+	local limit = slice or lateSlice()
+	local asked = os.clock()
+	local last = asked
 	return function()
 		local run = os.clock() - last
 		if run >= limit then
+			stepLongest = math.max(stepLongest, run)
 			if run > WorldBuilder.longestRun.seconds then
 				WorldBuilder.longestRun = { seconds = run, map = building }
 			end
-			task.wait()
+			BuildClock.rest(if slice then 1 else BuildPace.rest(run, limit, BUILD.maxRest))
 			last = os.clock()
+			if not slice and last - asked > ASK then
+				asked = last
+				limit = lateSlice()
+			end
 		end
 	end
 end
@@ -270,12 +330,13 @@ local MEMORY_TAGS = { "TerrainVoxels", "PhysicsParts", "PhysicsCollision", "Inst
 
 local function logSummary(mode: string)
 	local maps: { WorldPerf.MapRow } = {}
-	for id, seconds in WorldBuilder.mapSeconds do
+	for id, w in WorldBuilder.mapWork do
 		table.insert(maps, {
 			id = id,
-			seconds = seconds,
+			seconds = w.work,
+			waited = w.waited,
 			parts = WorldBuilder.partCounts[id] or 0,
-			terrain = WorldBuilder.mapTerrain[id] or 0,
+			terrain = w.terrain,
 			late = WorldBuilder.lateSeconds[id] ~= nil,
 		})
 	end
@@ -298,6 +359,7 @@ local function logSummary(mode: string)
 		mode = mode,
 		startup = t.startup,
 		late = t.late,
+		lateWork = t.lateWork,
 		ready = t.ready,
 		terrain = TerrainWriter.totals.seconds,
 		blocks = TerrainWriter.totals.blocks,
@@ -310,7 +372,7 @@ end
 
 -- Builds every map into Workspace.World (idempotent: rebuilds if already present).
 -- Live servers kill a script that runs without yielding for too long ("Script timeout: exhausted allowed
--- execution time", first publish 2026-10-14), so the startup build pauses for a frame every STARTUP_SLICE seconds.
+-- execution time", first publish 2026-10-14), so the startup build pauses for a frame every Config.WorldBuild.slice.startup seconds.
 -- S127: `mode` (Arena/ServerMode, default "world") picks the maps; servers of another mode build no late maps.
 function WorldBuilder.build(mode: string?): Folder
 	local serverMode = mode or "world"
@@ -335,7 +397,7 @@ function WorldBuilder.build(mode: string?): Folder
 	end
 	table.sort(ids)
 	table.clear(WorldBuilder.late)
-	local pace = pacer(STARTUP_SLICE)
+	local pace = pacer(BUILD.slice.startup)
 	local count = 0
 	for _, id in ids do
 		local map = Maps.get(id)
@@ -350,6 +412,26 @@ function WorldBuilder.build(mode: string?): Folder
 			end
 			pace()
 		end
+	end
+	if #WorldBuilder.late > 0 then
+		-- MonsterService asks these generators for their packs' routes when it starts: worked out here in steps, not in
+		-- one long stretch there
+		building = "packs"
+		for _, id in WorldBuilder.late do
+			local gen = WorldGen.get(id)
+			local plan = gen and gen.packPlan
+			if plan then
+				Steps.run(plan :: () -> any, pace)
+			end
+		end
+		building = "guard"
+		local standing = {}
+		for _, id in WorldLayout.PROTO_OPEN do
+			if WorldBuilder.built[id] then
+				table.insert(standing, id)
+			end
+		end
+		BuildGuard.raise(root, standing, WorldBuilder.late, pace)
 	end
 	log:info(
 		"world built for mode %s: %d maps in %.2f s (%d maps left for the background)",
@@ -372,87 +454,104 @@ function WorldBuilder.build(mode: string?): Folder
 	return root
 end
 
--- Builds the maps left by `build()` one after another, yielding between slices of work (S45). Called once from
--- WorldService.Start; returns when every late map is built.
+-- Builds the maps left by `build()` one after another, yielding between slices of work (S45; the slices and the maps'
+-- order: Logic/BuildPace, Config.WorldBuild). Called once from WorldService.Start; returns when every late map is built.
 function WorldBuilder.buildLate()
 	local root = Workspace:FindFirstChild("World")
 	if not root then
 		return
 	end
+	busy = true
 	local lateStarted = os.clock()
+	local lateWorkStarted = BuildClock.now()
+	WorldBuilder.longestRun = { seconds = 0, map = "" } -- (the startup build logged its own)
+	local pace = pacer()
+	-- one step of the background build: its work apart from its waiting in the log; true when it did not fail
+	local function step(name: string, body: () -> ()): boolean
+		local meter = newMeter(name)
+		local ok, err = pcall(function()
+			Steps.run(function(): any
+				body()
+				return nil
+			end, pace)
+		end)
+		if ok then
+			local w = meter()
+			WorldBuilder.lateSeconds[name] = w.work + w.waited
+			log:info("background %s", WorldPerf.workLine(name, w))
+		else
+			log:error("open world %s failed: %s", name, tostring(err))
+		end
+		return ok
+	end
 	-- open world S2: the filler mountains between the maps' squares and their walls (World/FillerWriter). First: they
 	-- keep every column that is not theirs, so the passes and the late maps write their own ground over them after
-	do
-		local started = os.clock()
-		building = "filler"
-		local ok, err = pcall(FillerWriter.writeAll, root, pacer())
-		if ok then
-			WorldBuilder.lateSeconds.filler = os.clock() - started
-		else
-			log:error("open world filler failed: %s", tostring(err))
-		end
-	end
+	step("filler", function()
+		FillerWriter.writeAll(root, Steps.pause)
+	end)
 	-- open world S1: the walked passes' strips between the maps, their walls, the city edge's gaps
 	-- (World/PassWriter; the strips need no map but the city's folder for the edge)
 	if WorldBuilder.built.city then
-		local started = os.clock()
-		building = "passes"
-		local ok, err = pcall(PassWriter.writeAll, root, pacer())
-		if ok then
-			WorldBuilder.lateSeconds.passes = os.clock() - started
-		else
-			log:error("open world passes failed: %s", tostring(err))
-		end
+		step("passes", function()
+			PassWriter.writeAll(root, Steps.pause)
+		end)
 	end
 	-- open world S4: the lands a map owns outside its square (World/LandWriter; Mill Vale behind the city's west and
 	-- south gates), after the filler and the passes so their ground wins over the filler's margin
-	do
-		local started = os.clock()
-		building = "lands"
-		local ok, err = pcall(LandWriter.writeAll, root, pacer())
-		if ok then
-			WorldBuilder.lateSeconds.lands = os.clock() - started
-		else
-			log:error("open world lands failed: %s", tostring(err))
+	step("lands", function()
+		LandWriter.writeAll(root, Steps.pause)
+	end)
+	BuildGuard.open(BuildGuard.STANDING) -- the ground past the city's gates stands
+	local rects: { [string]: BuildPace.Rect } = {}
+	for _, id in WorldBuilder.late do
+		local at, map = Maps.origin(id), Maps.get(id)
+		if at and map then
+			local hx, hz = map.size.x / 2, map.size.z / 2
+			rects[id] = { x1 = at.x - hx, z1 = at.z - hz, x2 = at.x + hx, z2 = at.z + hz }
 		end
 	end
-	for _, id in table.clone(WorldBuilder.late) do
+	local left = table.clone(WorldBuilder.late)
+	while #left > 0 do
+		-- the map somebody waits for, else the one nearest to a player (the finished world is the same in any order)
+		local _, points = playing()
+		local id = BuildPace.next(left, rects, WorldBuilder.waiting, points, { x = 0, z = 0 }) or left[1]
+		table.remove(left, table.find(left, id) or 1)
 		local map = Maps.get(id)
 		if map and not WorldBuilder.built[id] then
-			local started = os.clock()
-			if buildMap(map, root, true, pacer()) then
-				local seconds = os.clock() - started
-				WorldBuilder.lateSeconds[id] = seconds
-				log:info("background %s built in %.2f s", id, seconds)
+			local meter = newMeter(id)
+			if buildMap(map, root, true, pace) then
+				local w = meter()
+				WorldBuilder.lateSeconds[id] = w.work + w.waited
+				log:info("background %s", WorldPerf.workLine(id, w))
+				BuildGuard.open(id)
 				WorldBuilder.MapBuilt:Fire(id)
 			end
 		end
 	end
 	table.clear(WorldBuilder.late)
 	-- open world S5: the tunnel ways cut through what the maps and the filler wrote (World/TunnelWriter), so last
-	do
-		local started = os.clock()
-		building = "tunnels"
-		local ok, err = pcall(TunnelWriter.writeAll, root, pacer())
-		if ok then
-			WorldBuilder.lateSeconds.tunnels = os.clock() - started
-		else
-			log:error("open world tunnels failed: %s", tostring(err))
-		end
-	end
+	step("tunnels", function()
+		TunnelWriter.writeAll(root, Steps.pause)
+	end)
 	-- open world: the landmark models of the regions and passes (World/WorldModelWriter) once every terrain stands
-	do
-		building = "models"
-		local ok, err = pcall(WorldModelWriter.writeAll, root, pacer())
-		if not ok then
-			log:error("open world models failed: %s", tostring(err))
-		end
-	end
+	step("models", function()
+		WorldModelWriter.writeAll(root, Steps.pause)
+	end)
 	-- owner 2026-12-17 (PLAN §14 "Straż pól"): the field watch towers' placeholders where the Blender tower does not
 	-- stand yet (World/FieldWatchPosts; silent on any failure)
 	pcall(FieldWatchPosts.build, root)
+	busy = false
 	WorldBuilder.timing.late = os.clock() - lateStarted
+	WorldBuilder.timing.lateWork = BuildClock.now() - lateWorkStarted
 	WorldBuilder.timing.ready = os.clock() - WorldBuilder.timing.started
+	local run = WorldBuilder.longestRun
+	if run.seconds > BUILD.longRun then
+		log:warn(
+			"background build: longest run without a pause %.0f ms in %s (split that step: Logic/Steps.pause)",
+			run.seconds * 1000,
+			run.map
+		)
+	end
 	WorldBuilder.auditInvisible(root)
 	logSummary("world")
 end
@@ -502,18 +601,20 @@ function WorldBuilder.auditInvisible(root: Instance): { [string]: number }
 	return found
 end
 
--- Rebuilds one map in place (admin). Gathering nodes and NPCs are owned by their services and stay.
-function WorldBuilder.rebuild(mapId: string): boolean
-	local map = Maps.get(mapId)
-	local root = Workspace:FindFirstChild("World")
-	if not map or not root then
-		return false
-	end
+-- Builds a map again in place, then what its cleared square reached into.
+local function rebuildNow(map: Maps.MapDef, root: Instance): boolean
+	local mapId = map.id
 	local old = root:FindFirstChild(mapId)
 	if old then
 		old:Destroy()
 	end
 	clearTerrain(map)
+	local function again(name: string, write: (Instance, (() -> ())?) -> number): (boolean, any)
+		building = name
+		return pcall(Steps.run, function(): any
+			return write(root, Steps.pause)
+		end, pacer(BUILD.slice.rebuild))
+	end
 	local portals = {}
 	for id, portal in WorldBuilder.portals do
 		if portal.map ~= mapId then
@@ -525,28 +626,28 @@ function WorldBuilder.rebuild(mapId: string): boolean
 	local ok = buildMap(map, root, false)
 	if ok and PassWriter.touches(mapId) then
 		-- open world S1: the cleared square reached into a pass's strip; the city's edge wall stands uncut again
-		local done, err = pcall(PassWriter.writeAll, root, pacer())
+		local done, err = again("passes", PassWriter.writeAll)
 		if not done then
 			log:error("open world passes failed after rebuilding %s: %s", mapId, tostring(err))
 		end
 	end
 	if ok and LandWriter.touches(mapId) then
 		-- open world S4: the cleared square reached into a land (World/LandWriter)
-		local done, err = pcall(LandWriter.writeAll, root, pacer())
+		local done, err = again("lands", LandWriter.writeAll)
 		if not done then
 			log:error("open world lands failed after rebuilding %s: %s", mapId, tostring(err))
 		end
 	end
 	if ok and TunnelWriter.touches(mapId) then
 		-- open world S5: the map's terrain and walls came back whole over its tunnels
-		local done, err = pcall(TunnelWriter.writeAll, root, pacer())
+		local done, err = again("tunnels", TunnelWriter.writeAll)
 		if not done then
 			log:error("open world tunnels failed after rebuilding %s: %s", mapId, tostring(err))
 		end
 	end
 	if ok then
 		-- the landmark models' pads came back as the map's own ground (their base heights are kept)
-		local done, err = pcall(WorldModelWriter.writeAll, root, pacer())
+		local done, err = again("models", WorldModelWriter.writeAll)
 		if not done then
 			log:error("open world models failed after rebuilding %s: %s", mapId, tostring(err))
 		end
@@ -555,6 +656,27 @@ function WorldBuilder.rebuild(mapId: string): boolean
 		WorldBuilder.MapBuilt:Fire(mapId)
 	end
 	return ok
+end
+
+-- Rebuilds one map in place (admin). Gathering nodes and NPCs are owned by their services and stay.
+-- 2026-12-24: false while the background build runs (both would write through the same tables, and it is coming anyway).
+function WorldBuilder.rebuild(mapId: string): boolean
+	local map = Maps.get(mapId)
+	local root = Workspace:FindFirstChild("World")
+	if not map or not root then
+		return false
+	end
+	if busy then
+		log:warn("rebuild of %s refused: another build is running", mapId)
+		return false
+	end
+	busy = true
+	local ok, result = pcall(rebuildNow, map, root)
+	busy = false
+	if not ok then
+		log:error("rebuild of %s failed: %s", mapId, tostring(result))
+	end
+	return ok and result == true
 end
 
 return WorldBuilder

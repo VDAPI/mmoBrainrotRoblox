@@ -27,6 +27,7 @@ local Rng = require("./Rng")
 local SpawnTypes = require("../Data/Spawns/Types")
 local WorldBossData = require("../Data/WorldBoss")
 local WorldModels = require("./WorldModels")
+local Steps = require("./Steps")
 
 type Spawner = SpawnTypes.Spawner
 
@@ -352,6 +353,7 @@ function AreaSpawns.region(def: AreaTypes.MapAreas, size: { x: number, z: number
 		local tries = 0
 		while made < area.groups and tries < area.groups * 60 do
 			tries += 1
+			Steps.pause()
 			local x, z = rng:float(x1, x2), rng:float(z1, z2)
 			local ok = farFrom(placed, x, z, AreaSpawns.MIN_GROUP_DISTANCE) and groundOk(def, caves, lairs, x, z)
 			if ok then

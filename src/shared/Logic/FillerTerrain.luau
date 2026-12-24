@@ -15,6 +15,7 @@ local LandTerrain = require("./LandTerrain")
 local MeadowsTerrain = require("./MeadowsTerrain")
 local PassGap = require("./PassGap")
 local RegionTerrain = require("./RegionTerrain")
+local Steps = require("./Steps")
 local TerrainLayers = require("./TerrainLayers")
 local TownTerrain = require("./TownTerrain")
 local WorldFiller = require("./WorldFiller")
@@ -113,6 +114,7 @@ function FillerTerrain.get(on: boolean?): Filler
 	local gapSources: { Source } = {}
 	if layout then
 		for _, r in WorldFiller.written(layout) do
+			Steps.pause()
 			-- S4: a land of the open world (Data/Lands) has its own ground and square
 			local land = Lands.get(r.id)
 			local landGround = if land then LandTerrain.get(land.id) else nil
@@ -137,7 +139,10 @@ function FillerTerrain.get(on: boolean?): Filler
 				table.insert(sources, { rect = r, height = fn })
 			end
 		end
-		for _, gap in PassGap.all(layout) do
+		-- 2026-12-24: `on`, not `layout`: the running layout takes the regions' own terrains (Logic/RegionTerrain.get);
+		-- a layout asked for by name made every region between two passes a second time
+		for _, gap in PassGap.all(on) do
+			Steps.pause()
 			local g = gap.rect
 			local rect = { id = `pass:{gap.pass.id}`, x1 = g.x0, z1 = g.z0, x2 = g.x1, z2 = g.z1 }
 			table.insert(strips, rect)
@@ -239,6 +244,14 @@ function FillerTerrain.get(on: boolean?): Filler
 		return height(x, z), nil
 	end
 
+	-- (one function for every block: TerrainLayers.voxels takes the columns two blocks share by it)
+	local function paint(x: number, z: number, h: number, slope: number, _info: any): string
+		return material(x, z, h, slope)
+	end
+	local function dry(_x: number, _z: number, _h: number, _info: any): number?
+		return nil -- no water in the mountains
+	end
+
 	local function voxels(
 		x0: number,
 		z0: number,
@@ -248,11 +261,7 @@ function FillerTerrain.get(on: boolean?): Filler
 		ny: number,
 		palette: TerrainLayers.Palette?
 	)
-		return TerrainLayers.voxels(sample, function(x: number, z: number, h: number, slope: number, _info: any): string
-			return material(x, z, h, slope)
-		end, function(_x: number, _z: number, _h: number, _info: any): number?
-			return nil -- no water in the mountains
-		end, x0, z0, nx, nz, yBottom, ny, palette)
+		return TerrainLayers.voxels(sample, paint, dry, x0, z0, nx, nz, yBottom, ny, palette)
 	end
 
 	-- the highest ground on a 16-stud grid over a block (edges included) and 12 studs of headroom

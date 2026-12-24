@@ -8980,3 +8980,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (lagi): limity płynności i sposób pomiaru w `docs/PLYNNOSC.md`.
 - 2026-12-24 (właściciel: „mi nie chodzi o gotowe postacie tylko stroje, postacie se każdy tworzy”): zakładka „Postać” z gotowymi postaciami (`HeroLooks`) usunięta z kreatora;
   portretów `ui_heroes_*` nie wgrywamy. Zamiast niej przyjdą proste, darmowe stroje startowe klas.
+- 2026-12-24 (perf/budowa): budowa w tle bierze 5 ms na klatkę, gdy ktoś gra (12 ms, gdy ktoś czeka na krainę, 25 ms bez graczy; `Config.WorldBuild`); niezbudowaną krainę zamykają
+  niewidzialne ściany. Długa praca czystego kodu na serwerze: `Steps.pause()` w pętli, nigdy pamięć podręczna wpisana przed końcem liczenia.

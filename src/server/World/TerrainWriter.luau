@@ -3,12 +3,23 @@
 -- 4-stud voxels from a pure `voxels(x0, z0, nx, nz, yBottom, ny)` (Logic/TownTerrain, Logic/MeadowsTerrain), with
 -- water where the function says so. Returns the number of blocks and the time spent in WriteVoxels.
 
+local BuildClock = require(script.Parent.BuildClock)
+
 local TerrainWriter = {}
 
 TerrainWriter.BLOCK = 64 -- studs per block side (16 voxels)
 -- S1 open world measurement: work time of every terrain write since the server started (voxel generation and
 -- WriteVoxels, without the pauses between blocks) and the blocks written; WorldBuilder reads it per map.
 TerrainWriter.totals = { seconds = 0, write = 0, blocks = 0 }
+
+-- One block more: when its work started, when its WriteVoxels did and when that was done (BuildClock.now).
+function TerrainWriter.count(from: number, writing: number, done: number)
+	local totals = TerrainWriter.totals
+	totals.seconds += done - from
+	totals.write += done - writing
+	totals.blocks += 1
+end
+
 local VOXEL = 4
 
 -- `palette` (material name -> Enum.Material): the function writes its values into the block's cells itself
@@ -78,6 +89,7 @@ function TerrainWriter.writeRect(
 	for bx = x0, x1 - 1, B do
 		local w = math.min(B, x1 - bx)
 		for bz = z0, z1 - 1, B do
+			local blockStarted = BuildClock.now()
 			local d = math.min(B, z1 - bz)
 			local top = options.top
 			if options.topOf then
@@ -88,10 +100,12 @@ function TerrainWriter.writeRect(
 			local block = voxels(bx, bz, nx, nz, bottom, ny, enums)
 			local min = origin + Vector3.new(bx, bottom, bz)
 			local region = Region3.new(min, min + Vector3.new(w, ny * VOXEL, d))
-			local started = os.clock()
+			local started = BuildClock.now()
 			terrain:WriteVoxels(region, VOXEL, block.materials, block.occupancy)
-			writing += os.clock() - started
+			local done = BuildClock.now()
+			writing += done - started
 			count += 1
+			TerrainWriter.count(blockStarted, started, done)
 			if options.pace then
 				options.pace()
 			end
@@ -119,7 +133,7 @@ function TerrainWriter.write(
 	local writing = 0
 	for bx = from, to - 1, B do
 		for bz = from, to - 1, B do
-			local blockStarted = os.clock()
+			local blockStarted = BuildClock.now()
 			local x0, z0, nx, nz = bx, bz, n, n
 			if options.clip then
 				local x1, z1, x2, z2 = options.clip(bx, bz, B)
@@ -140,15 +154,12 @@ function TerrainWriter.write(
 			local block = voxels(x0, z0, nx, nz, bottom, ny, enums)
 			local min = origin + Vector3.new(x0, bottom, z0)
 			local region = Region3.new(min, min + Vector3.new(nx * VOXEL, ny * VOXEL, nz * VOXEL))
-			local started = os.clock()
+			local started = BuildClock.now()
 			terrain:WriteVoxels(region, VOXEL, block.materials, block.occupancy)
-			local done = os.clock()
+			local done = BuildClock.now()
 			writing += done - started
 			count += 1
-			local totals = TerrainWriter.totals
-			totals.seconds += done - blockStarted
-			totals.write += done - started
-			totals.blocks += 1
+			TerrainWriter.count(blockStarted, started, done)
 			if options.yields then
 				task.wait()
 			end

@@ -22,6 +22,7 @@ local Flora = require("./WorldGen/Flora")
 local LandTerrain = require("./LandTerrain")
 local Palette = require("./TownGen/Palette")
 local Scarecrow = require("./Scarecrow")
+local Steps = require("./Steps")
 local Structures = require("./WorldGen/Structures")
 local WorldKit = require("./WorldGen/Kit")
 
@@ -568,6 +569,8 @@ local GENERATORS: { [string]: () -> Gen } = {
 	foothills = LandGenRing.foothills :: any,
 }
 
+local jobs: { [string]: () -> Gen } = {} -- (Logic/Steps: a paced build makes them in short steps)
+
 -- The Builds of a land (nil for an id without a generator). Cached.
 function LandGen.get(id: string): Gen?
 	local cached = cache[id]
@@ -578,9 +581,16 @@ function LandGen.get(id: string): Gen?
 	if not fn then
 		return nil
 	end
-	local gen = fn()
-	cache[id] = gen
-	return gen
+	local job = jobs[id]
+	if not job then
+		job = Steps.job(function(): Gen
+			local gen = fn()
+			cache[id] = gen
+			return gen
+		end)
+		jobs[id] = job
+	end
+	return job()
 end
 
 return LandGen

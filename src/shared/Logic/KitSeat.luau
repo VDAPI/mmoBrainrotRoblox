@@ -12,6 +12,7 @@
 --     deep, a rock at a cliff's foot 7.9) anything whose footprint's ground rises more than DEEP over its model's foot.
 
 local Kit = require("../Data/Kit")
+local Steps = require("./Steps")
 local TerrainLayers = require("./TerrainLayers")
 
 local KitSeat = {}
@@ -188,6 +189,7 @@ function KitSeat.prune(builds: { any }, height: Height, trees: { any }?): number
 			local r = math.rad(b.at.rot or 0)
 			local c, s = math.cos(r), math.sin(r)
 			for i = #kits, 1, -1 do
+				Steps.pause()
 				local slot = kits[i]
 				local lx, lz = slot.p[1], slot.p[3]
 				local x, z = b.at.x + lx * c + lz * s, b.at.z - lx * s + lz * c

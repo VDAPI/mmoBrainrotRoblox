@@ -14,6 +14,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Build = require(script.Parent.Build)
+local BuildClock = require(script.Parent.BuildClock)
 local Prefabs = require(script.Parent.Prefabs)
 local TerrainWriter = require(script.Parent.TerrainWriter)
 
@@ -172,10 +173,10 @@ function LandWriter.writeAll(root: Instance, pace: (() -> ())?): number
 	local step = pace or function() end
 	local total = 0
 	for _, land in Lands.active() do
-		local started = os.clock()
+		local started = BuildClock.now()
 		local blocks, parts = writeLand(land, root, step)
 		total += blocks
-		log:info("%s: %d terrain blocks, %d parts in %.2f s", land.id, blocks, parts, os.clock() - started)
+		log:info("%s: %d terrain blocks, %d parts in %.2f s", land.id, blocks, parts, BuildClock.now() - started)
 	end
 	return total
 end

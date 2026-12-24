@@ -37,6 +37,7 @@ local Rng = require("./Rng")
 local RimScree = require("./WorldGen/RimScree")
 local Ruins = require("@self/Ruins")
 local Shapes = require("../Data/Terrain")
+local Steps = require("./Steps")
 local Structures = require("./WorldGen/Structures")
 local Tunnel = require("./WorldGen/Tunnel")
 local Swamp = require("@self/Swamp")
@@ -148,6 +149,7 @@ local function rocks(e: Env.Env, out: { Build })
 	local tries = 0
 	while tries < 5000 do
 		tries += 1
+		Steps.pause()
 		local x, z = rng:float(-770, 770), rng:float(-770, 770)
 		local theme = e.T.themeAt(x, z)
 		local want = wanted[theme]
@@ -240,10 +242,7 @@ local function terrainSketch(e: Env.Env)
 end
 
 -- Every Build of Duskwood in a fixed order (cached; identical on the server and every client).
-function DuskwoodGen.all(): { Build }
-	if cache then
-		return cache
-	end
+local function makeAll(): { Build }
 	local e = envOf()
 	table.clear(e.ctx.life)
 	table.clear(e.ctx.sketch)
@@ -327,6 +326,12 @@ function DuskwoodGen.all(): { Build }
 	treeCache = trees
 	cache = out
 	return out
+end
+
+-- (Logic/Steps: a paced build makes them in short steps)
+local allOnce = Steps.job(makeAll)
+function DuskwoodGen.all(): { Build }
+	return cache or allOnce()
 end
 
 -- exp-bor (2026-12-17): pieces, shell parts and scenes of the hunting grounds' homes per area (empty off the open
@@ -517,14 +522,11 @@ end
 
 -- Gathering node placements (fishing spots, herbs, ores), 24+ studs apart, on dry gentle ground away from roads,
 -- buildings and monster groups.
-function DuskwoodGen.nodes(): { NodePlacement }
-	if nodeCache then
-		return nodeCache
-	end
+local function makeNodes(): { NodePlacement }
 	DuskwoodGen.all()
 	local e = envOf()
 	local out: { NodePlacement } = {}
-	for _, spot in DuskwoodGen.fishingSpots() do
+	for _, spot in (DuskwoodGen :: any).fishingSpots() do
 		table.insert(out, { kind = "fishing_duskwood", x = spot.x, z = spot.z })
 	end
 	local map = Maps.get("duskwood")
@@ -535,6 +537,7 @@ function DuskwoodGen.nodes(): { NodePlacement }
 		local box = rule.box or { -770, -770, 770, 770 }
 		while placed < rule.count and tries < rule.count * 600 do
 			tries += 1
+			Steps.pause()
 			local x, z = rng:float(box[1], box[3]), rng:float(box[2], box[4])
 			local theme = e.T.themeAt(x, z)
 			local ok = rule.where(x, z, theme) and not blocked(e, x, z)
@@ -569,6 +572,12 @@ function DuskwoodGen.nodes(): { NodePlacement }
 	end
 	nodeCache = out
 	return out
+end
+
+-- (Logic/Steps: a paced build makes them in short steps)
+local nodesOnce = Steps.job(makeNodes)
+function DuskwoodGen.nodes(): { NodePlacement }
+	return nodeCache or nodesOnce()
 end
 
 -- Fishing spots (Logic/FishingSpots, studio review 2026-10-21: dry, gentle ground at the water's edge, no wall over
