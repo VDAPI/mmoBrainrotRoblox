@@ -135,6 +135,8 @@ export type AreaEntry = {
 	pillScale: UIScale,
 	name: TextLabel,
 	levels: TextLabel,
+	profile: ImageLabel, -- the hunting ground profile's picture before the name
+	profilePad: UIPadding,
 	star: ImageLabel, -- S119: "recommended" badge in the area's corner (the ★ leaves the name while it shows)
 	nameWidth: number, -- estimated screen width of the name line (set by refresh)
 }
@@ -220,6 +222,8 @@ end
 -- Colour of a category and the dark ringed plate of a symbol (UI/MapSymbol, shared with the minimap).
 Canvas.categoryColor = MapSymbol.color
 Canvas.plate = MapSymbol.plate
+
+local PROFILE_ART = Theme.TextSize.Caption + 2 -- the profile's picture on an area's name
 
 local function glyphLabel(parent: Instance, value: string, color: Color3, size: number, z: number): TextLabel
 	local l = Instance.new("TextLabel")
@@ -433,7 +437,7 @@ local function outpostIcons(cached: Cached, layers: { [string]: Frame })
 			marker.z,
 			MapSymbol.glyph("outpost"),
 			"outpost",
-			nil,
+			MapSymbol.art("outpost"),
 			outpostTint(marker.open)
 		)
 		entry.nameKey = marker.nameKey
@@ -509,7 +513,8 @@ local function expIcons(cached: Cached, layers: { [string]: Frame })
 	local data = Areas.byMap[cached.mapId]
 	for _, area in (if data then data.areas else {}) :: { Areas.Area } do
 		local x, z = AreaAdvice.centre(area)
-		local entry = icon(cached, layers.icons, "exp", area.id, x, z, "◆", "exp", nil)
+		local entry =
+			icon(cached, layers.icons, "exp", area.id, x, z, MapSymbol.glyph("exp"), "exp", MapSymbol.art("exp"))
 		entry.area = area
 	end
 end
@@ -530,7 +535,7 @@ local function buildingIcons(cached: Cached, layers: { [string]: Frame })
 			landmark.z,
 			MapSymbol.glyph("building"),
 			"building",
-			nil
+			landmark.art
 		)
 		entry.nameKey = landmark.nameKey
 		if landmark.major then
@@ -558,7 +563,7 @@ local function roomIcons(cached: Cached, layers: { [string]: Frame })
 			room.z,
 			if room.elite2 then "★★" else "",
 			"room",
-			nil
+			if room.elite2 then MapSymbol.art("room") else nil
 		)
 		entry.nameKey = room.nameKey
 		if not room.elite2 then
@@ -689,6 +694,17 @@ local function areaFrames(cached: Cached, layers: { [string]: Frame })
 		end
 		local name = line(1, Theme.TextSize.Caption, Theme.Fonts.BodyBold)
 		name.RichText = true -- S33: the profile icon in its colour
+		local profilePad = Instance.new("UIPadding")
+		profilePad.Parent = name
+		local profile = Instance.new("ImageLabel")
+		profile.Name = "Profile"
+		profile.AnchorPoint = Vector2.new(0, 0.5)
+		profile.Position = UDim2.new(0, -(PROFILE_ART + 3), 0.5, 0)
+		profile.Size = UDim2.fromOffset(PROFILE_ART, PROFILE_ART)
+		profile.BackgroundTransparency = 1
+		profile.ZIndex = 4
+		profile.Visible = false
+		profile.Parent = name
 		local levels = line(2, Theme.TextSize.Small, Theme.Fonts.Display)
 		pill.Parent = f
 		local star = Instance.new("ImageLabel")
@@ -709,6 +725,8 @@ local function areaFrames(cached: Cached, layers: { [string]: Frame })
 			pillScale = pillScale,
 			name = name,
 			levels = levels,
+			profile = profile,
+			profilePad = profilePad,
 			star = star,
 			nameWidth = 0,
 		})
@@ -998,7 +1016,17 @@ function Canvas.refresh(cached: Cached, level: number, view: View)
 		entry.stroke.Thickness = if highlighted then 4 else 2
 		entry.stroke.Transparency = if dim then 0.7 else 0
 		entry.pill.BackgroundTransparency = if dim then 0.75 else 0.15
-		local icon = if view.profiles ~= false then AreaProfileText.iconRich(area.profile, nil, "iron") else ""
+		-- the profile's picture left of the name, its sign in the name when the picture is not there
+		local withProfile = view.profiles ~= false and area.profile ~= nil
+		local profileKey = if withProfile then UiArt.profile(area.profile :: string) else nil
+		local profileLook = UiArtState.lookNow(profileKey)
+		entry.profile.Visible = profileLook ~= nil
+		entry.profilePad.PaddingLeft = UDim.new(0, if profileLook then PROFILE_ART + 3 else 0)
+		if profileLook then
+			UiArtState.apply(entry.profile, profileLook)
+			entry.profile.ImageTransparency = if dim then 0.6 else 0
+		end
+		local icon = if withProfile and not profileLook then AreaProfileText.iconRich(area.profile, nil, "iron") else ""
 		local starLook = if recommended then UiArtState.lookNow(UiArt.mapIcon("recommended")) else nil
 		entry.star.Visible = starLook ~= nil
 		if starLook then
@@ -1010,7 +1038,7 @@ function Canvas.refresh(cached: Cached, level: number, view: View)
 			.. (if recommended and not starLook then "★ " else "")
 			.. AreaProfileText.escape(plain)
 		entry.nameWidth = MapMarkers.textWidth(plain, Theme.TextSize.Caption)
-			+ (if icon ~= "" then Theme.TextSize.Caption + 4 else 0)
+			+ (if profileLook then PROFILE_ART + 3 elseif icon ~= "" then Theme.TextSize.Caption + 4 else 0)
 			+ (if recommended and not starLook then Theme.TextSize.Caption else 0)
 		entry.name.TextColor3 = color
 		entry.name.TextTransparency = if dim then 0.6 else 0
@@ -1034,7 +1062,12 @@ function Canvas.refresh(cached: Cached, level: number, view: View)
 		entry.plate.BackgroundTransparency = if dim then 0.6 else 0.08
 		entry.glyph.Text = if recommended then "★" else "◆"
 		entry.glyph.TextColor3 = color
-		entry.glyph.TextTransparency = if dim then 0.6 else 0
+		UiArtState.retarget(
+			entry.glyph,
+			if recommended then UiArt.mapIcon("recommended") else MapSymbol.art("exp"),
+			color
+		)
+		UiArtState.fade(entry.glyph, if dim then 0.6 else 0, 0.4)
 		local caption = entry.caption
 		if caption then
 			caption.Text = Text.now("worldmap.exp.lv", { min = area.lv[1], max = area.lv[2] })
@@ -1236,7 +1269,7 @@ local function passIcons(cached: Cached, layers: { [string]: Frame })
 			pass.z - origin.Y,
 			MapSymbol.glyph("pass"),
 			"pass",
-			nil
+			MapSymbol.art("pass")
 		)
 		entry.nameKey = `worldmap.pass.{pass.id}`
 	end

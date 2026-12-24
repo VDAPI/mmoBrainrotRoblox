@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local ArtIcon = require(script.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Components.Button)
 local Device = require(script.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -588,7 +589,8 @@ end
 -- after its moment (the countdown's "3" after "Walcz!"). Final UI review 2026-11-10 (UI-ZASADY §8: no TextScaled in
 -- texts; on a phone's M line the size jumped with the text's length): one size, Title on PC (the size TextScaled drew
 -- there: 28 characters fit the 640-px line) and Body on a phone, cut at the end.
-function Notify.alert(text: string, seconds: number?, color: Color3?): Handle?
+-- `art` (a Logic/UiArt key): a picture before the text, `glyph` its plain stand-in (alone: a sign without a picture).
+function Notify.alert(text: string, seconds: number?, color: Color3?, glyph: string?, art: string?): Handle?
 	local time = seconds or NoticeQueue.SECONDS.alert
 	return Notify.push({
 		class = "alert",
@@ -598,11 +600,13 @@ function Notify.alert(text: string, seconds: number?, color: Color3?): Handle?
 		deadline = time,
 		build = function(s: Scope, live: Live): Instance
 			local tint = color or Theme.Brass.Bright
+			local side = if live.phone then 24 else 34
+			local lead = if glyph then side + 4 else 0 -- as much room on both sides: the text stays in the middle
 			local parts: { Instance } = {
 				s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 				s:New("TextLabel")({
-					Size = UDim2.new(1, -16, 1, 0),
-					Position = UDim2.fromOffset(8, 0),
+					Size = UDim2.new(1, -16 - 2 * lead, 1, 0),
+					Position = UDim2.fromOffset(8 + lead, 0),
 					BackgroundTransparency = 1,
 					Text = text,
 					RichText = true,
@@ -614,6 +618,22 @@ function Notify.alert(text: string, seconds: number?, color: Color3?): Handle?
 					TextStrokeTransparency = 0.2,
 				}),
 			}
+			if glyph then
+				table.insert(
+					parts,
+					ArtIcon(s, {
+						Name = "Icon",
+						Key = art,
+						Glyph = glyph,
+						GlyphColor = if color then tint:Lerp(Theme.Plain, 0.35) else tint,
+						GlyphStroke = 0.2,
+						AnchorPoint = Vector2.new(0, 0.5),
+						Position = UDim2.new(0, 8, 0.5, 0),
+						Size = UDim2.fromOffset(side, side),
+						Label = { FontFace = Theme.Fonts.Display, TextSize = side - 6 },
+					})
+				)
+			end
 			if color then
 				-- a blow to dodge: on a dark plate with its telegraph's colour round it (Vfx/BossCastBar)
 				table.insert(
@@ -640,6 +660,8 @@ end
 export type Card = {
 	class: NoticeQueue.Class, -- bossReward | legendary | fightResult | betterItem
 	title: string, -- at most 40; on PC a long one takes a second line
+	art: string?, -- 2026-12-24: the picture before the title (a Logic/UiArt key) ...
+	glyph: string?, -- ... and its plain stand-in
 	short: string?, -- the title on a phone's one line (a boss without its epithet), else `title`
 	line: string?, -- one more (at most 40)
 	note: string?, -- a phone's card without a full view: one more line in its sheet (the better item's "instead of")
@@ -661,6 +683,55 @@ local function cardButton(s: Scope, order: number, text: string, primary: boolea
 		Size = UDim2.fromOffset(if primary then 120 else 104, Theme.Size.MinTouch),
 		TextSize = Theme.TextSize.Small,
 		OnClick = run,
+	})
+end
+
+local CARD_ICON = 24 -- the picture before a card's title (a phone's line: 18)
+local CARD_ICON_PHONE = 18
+local CARD_ICON_GAP = 6
+
+-- The card's picture (none without `art`), at the start of its title's first line.
+local function cardIcon(s: Scope, card: Card, side: number, position: UDim2): Instance?
+	if not card.art then
+		return nil
+	end
+	return ArtIcon(s, {
+		Name = "Icon",
+		Key = card.art,
+		Glyph = card.glyph or "◆",
+		GlyphColor = card.accent or Theme.Brass.Bright,
+		Position = position,
+		Size = UDim2.fromOffset(side, side),
+		Label = { FontFace = Theme.Fonts.Display, TextSize = side - 4 },
+	})
+end
+
+-- A wrapping title with the card's picture before it; without a picture the title itself. `right`: px kept free.
+local function cardTitle(s: Scope, card: Card, right: number, accent: Color3): Instance
+	local lead = if card.art then CARD_ICON + CARD_ICON_GAP else 0
+	return s:New("Frame")({
+		Name = "Head",
+		LayoutOrder = 1,
+		Size = UDim2.new(1, -right, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		[Children] = {
+			s:New("TextLabel")({
+				Name = "Title",
+				Position = UDim2.fromOffset(lead, 0),
+				Size = UDim2.new(1, -lead, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				Text = card.title,
+				RichText = true,
+				TextWrapped = true,
+				FontFace = Theme.Fonts.Display,
+				TextSize = Theme.TextSize.Body,
+				TextColor3 = accent,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
+			cardIcon(s, card, CARD_ICON, UDim2.fromOffset(0, -1)) :: any,
+		},
 	})
 end
 
@@ -697,7 +768,7 @@ local function cardSheet(card: Card): (Scope, () -> (), boolean) -> Instance
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, Theme.Padding.Small),
 			}),
-			text(1, card.title, Theme.Fonts.Display, Theme.TextSize.Body, accent),
+			cardTitle(s, card, 0, accent),
 		}
 		if card.line then
 			table.insert(parts, text(2, card.line, Theme.Fonts.BodyBold, Theme.TextSize.Small, Theme.Iron.Text))
@@ -792,6 +863,7 @@ function Notify.card(card: Card): Handle?
 					Notify.details(cardSheet(card))
 				end
 			end
+			local titleLead = if card.art then CARD_ICON_PHONE + CARD_ICON_GAP else 0
 			local textWidth = -(Theme.Padding.Small * 2 + Theme.Size.MinTouch + OPEN_MARK)
 			return s:New("Frame")({
 				Name = "Card",
@@ -812,8 +884,8 @@ function Notify.card(card: Card): Handle?
 						[Children] = {
 							s:New("TextLabel")({
 								Name = "Title",
-								Position = UDim2.fromOffset(Theme.Padding.Small, 2),
-								Size = UDim2.new(1, textWidth, if card.line then 0.5 else 1, -2),
+								Position = UDim2.fromOffset(Theme.Padding.Small + titleLead, 2),
+								Size = UDim2.new(1, textWidth - titleLead, if card.line then 0.5 else 1, -2),
 								BackgroundTransparency = 1,
 								Text = card.short or card.title,
 								RichText = true,
@@ -837,6 +909,17 @@ function Notify.card(card: Card): Handle?
 								TextXAlignment = Enum.TextXAlignment.Left,
 								TextTruncate = Enum.TextTruncate.AtEnd,
 							}),
+							cardIcon(
+								s,
+								card,
+								CARD_ICON_PHONE,
+								UDim2.new(
+									0,
+									Theme.Padding.Small,
+									if card.line then 0.25 else 0.5,
+									-CARD_ICON_PHONE / 2 + 1
+								)
+							) :: any,
 							s:New("TextLabel")({
 								Name = "Mark",
 								AnchorPoint = Vector2.new(1, 0.5),
@@ -887,20 +970,7 @@ function Notify.card(card: Card): Handle?
 							SortOrder = Enum.SortOrder.LayoutOrder,
 							Padding = UDim.new(0, 4),
 						}),
-						s:New("TextLabel")({
-							Name = "Title",
-							LayoutOrder = 1,
-							Size = UDim2.new(1, -Theme.Size.MinTouch, 0, 0),
-							AutomaticSize = Enum.AutomaticSize.Y,
-							BackgroundTransparency = 1,
-							Text = card.title,
-							RichText = true,
-							TextWrapped = true,
-							FontFace = Theme.Fonts.Display,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = accent,
-							TextXAlignment = Enum.TextXAlignment.Left,
-						}),
+						cardTitle(s, card, Theme.Size.MinTouch, accent),
 						s:New("TextLabel")({
 							Name = "Line",
 							LayoutOrder = 2,

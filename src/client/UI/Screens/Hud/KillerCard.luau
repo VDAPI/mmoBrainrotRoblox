@@ -8,6 +8,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -16,6 +17,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Skills = require(ReplicatedStorage.Shared.Data.Skills)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -46,7 +48,7 @@ local function KillerCard(scope: Scope, props: Props): Instance
 		local level = Text.get(use, "nameplate.level", { level = c.level })
 		return `{c.name} · {level} · {Text.get(use, `class.{c.class}.name`)}`
 	end)
-	-- the last blow ("⚔ Cleave · 412"), else the plain heading
+	-- the last blow ("Cleave · 412", the swords before it), else the plain heading
 	local blow = scope:Computed(function(use): string
 		local c: Types.PvpDeathCard? = use(card)
 		if not c or c.amount == nil then
@@ -54,7 +56,7 @@ local function KillerCard(scope: Scope, props: Props): Instance
 		end
 		local def = if c.skill then Skills.get(c.skill) else nil
 		local skill = if def then Text.get(use, def.nameKey) else Text.get(use, "bounty.card.basic")
-		return `⚔ {skill} · {Format.number(c.amount)}`
+		return `{skill} · {Format.number(c.amount)}`
 	end)
 	local remembered = scope:Computed(function(use): boolean
 		local c: Types.PvpDeathCard? = use(card)
@@ -115,16 +117,33 @@ local function KillerCard(scope: Scope, props: Props): Instance
 				TextColor3 = Theme.Iron.Text,
 				ZIndex = 53,
 			}),
-			InfoLine.new(scope, {
-				Name = "Blow",
+			scope:New("Frame")({
+				Name = "BlowRow",
 				LayoutOrder = 2,
 				Size = UDim2.new(1, 0, 0, 22),
-				Center = true,
-				Text = blow,
-				Info = Text.T(scope, "bounty.card.info"),
-				Surface = "iron",
-				Color = Theme.Iron.TextMuted,
+				BackgroundTransparency = 1,
 				ZIndex = 53,
+				[Children] = {
+					ArtIcon(scope, {
+						Key = UiArt.hudIcon("attack"),
+						Glyph = "×",
+						GlyphColor = Theme.Iron.TextMuted,
+						Size = UDim2.fromOffset(22, 22),
+						ZIndex = 53,
+						Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+					}) :: any,
+					InfoLine.new(scope, {
+						Name = "Blow",
+						Position = UDim2.fromOffset(24, 0),
+						Size = UDim2.new(1, -24, 1, 0),
+						Center = true,
+						Text = blow,
+						Info = Text.T(scope, "bounty.card.info"),
+						Surface = "iron",
+						Color = Theme.Iron.TextMuted,
+						ZIndex = 53,
+					}),
+				},
 			}),
 			scope:New("Frame")({
 				Name = "Buttons",

@@ -572,7 +572,7 @@ local function LookPreview(scope: Scope, props: Props): Instance
 					showAttack,
 					ArtIcon(scope, {
 						Key = UiArt.hudIcon("attack"),
-						Glyph = "⚔",
+						Glyph = "↑",
 						GlyphColor = Theme.Paper.Heading,
 						AnchorPoint = Vector2.new(0.5, 0.5),
 						Position = UDim2.fromScale(0.5, 0.5),

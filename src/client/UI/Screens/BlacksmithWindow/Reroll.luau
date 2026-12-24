@@ -28,6 +28,7 @@ local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Picker = require(script.Parent.Picker)
@@ -40,6 +41,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local TooltipModel = require(ReplicatedStorage.Shared.Logic.TooltipModel)
 local Types = require(ReplicatedStorage.Shared.Types)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -153,8 +155,26 @@ local function infoLine(
 	order: number,
 	text: Fusion.UsedAs<string>,
 	info: Fusion.UsedAs<string>,
-	color: Color3?
+	color: Color3?,
+	gold: boolean? -- a cost: the gold coin before it
 ): Instance
+	local words = scope:New("TextLabel")({
+		LayoutOrder = 1,
+		BackgroundTransparency = 1,
+		Size = UDim2.new(),
+		AutomaticSize = Enum.AutomaticSize.XY,
+		RichText = true,
+		TextWrapped = true,
+		Text = text,
+		FontFace = Theme.Fonts.BodyMedium,
+		TextSize = Theme.TextSize.Small,
+		TextColor3 = color or Theme.Paper.Text,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
+	})
+	if gold then
+		LeadIcon(scope, words, { Currency = "gold" })
+	end
 	return scope:New("Frame")({
 		LayoutOrder = order,
 		BackgroundTransparency = 1,
@@ -170,20 +190,7 @@ local function infoLine(
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, 6),
 			}),
-			scope:New("TextLabel")({
-				LayoutOrder = 1,
-				BackgroundTransparency = 1,
-				Size = UDim2.new(),
-				AutomaticSize = Enum.AutomaticSize.XY,
-				RichText = true,
-				TextWrapped = true,
-				Text = text,
-				FontFace = Theme.Fonts.BodyMedium,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = color or Theme.Paper.Text,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
-			}),
+			words,
 			InfoTip.new(scope, { Text = info, LayoutOrder = 2 }),
 		},
 	})
@@ -422,7 +429,7 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 		for order, bonus in linesOf(i) do
 			local at = bonus.at or 0
 			local canPick = (Reroll.canLine(i, at))
-			local mark = if locked == at then ` {TooltipModel.REROLL_MARK}` elseif not canPick then "  ■" else ""
+			local mark = if locked == at then ` {TooltipModel.REROLL_MARK}` else ""
 			table.insert(
 				rows,
 				s:New("TextButton")({
@@ -444,17 +451,25 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 					end,
 					[Children] = {
 						s:New("UICorner")({ CornerRadius = UDim.new(0, 6) }),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(8, 0),
-							Size = UDim2.new(1, -70, 1, 0),
-							BackgroundTransparency = 1,
-							Text = TooltipModel.bonusText(lang, bonus.id, bonus.v) .. mark,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Small,
-							TextColor3 = if canPick then Theme.Paper.Text else Theme.Paper.TextMuted,
-							TextXAlignment = Enum.TextXAlignment.Left,
-						}),
+						LeadIcon(
+							s,
+							s:New("TextLabel")({
+								Position = UDim2.fromOffset(8, 0),
+								Size = UDim2.new(1, -70, 1, 0),
+								BackgroundTransparency = 1,
+								Text = TooltipModel.bonusText(lang, bonus.id, bonus.v) .. mark,
+								TextTruncate = Enum.TextTruncate.AtEnd,
+								FontFace = Theme.Fonts.BodyBold,
+								TextSize = Theme.TextSize.Small,
+								TextColor3 = if canPick then Theme.Paper.Text else Theme.Paper.TextMuted,
+								TextXAlignment = Enum.TextXAlignment.Left,
+							}),
+							{
+								Key = if canPick or locked == at then nil else UiArt.hud("lock"),
+								Glyph = "■",
+								Color = Theme.Paper.TextMuted,
+							}
+						),
 						qualityBar(s, bonus.quality, UDim2.new(1, -8, 0.5, 0)),
 					},
 				})
@@ -538,7 +553,7 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 		end
 		local enoughGold = (use(gold) or 0) >= c.gold
 		local parts = {
-			`<font color="{if enoughGold then Theme.hex(Theme.Paper.Heading) else BAD}">◉ {Format.number(c.gold)}</font>`,
+			`<font color="{if enoughGold then Theme.hex(Theme.Paper.Heading) else BAD}">{Format.number(c.gold)}</font>`,
 		}
 		local inv = use(inventory)
 		-- S160k: every material with owned / needed (the essence, then the Stone of Bonus Transmutation)
@@ -559,7 +574,7 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 		return `{Text.get(use, "smith.reroll.count", { n = n + 1 })} · {Text.get(
 			use,
 			"smith.reroll.next",
-			{ gold = `◉ {Format.number(nextGold)}` }
+			{ gold = Format.number(nextGold) }
 		)}`
 	end)
 	local resultText = scope:Computed(function(use): string
@@ -613,7 +628,8 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 					SlotId = "smith:reroll",
 					Size = 84,
 					Item = item,
-					Placeholder = "⚒",
+					Placeholder = "◆",
+					PlaceholderArt = UiArt.hudIcon("craft"),
 					EmptyTooltip = Text.T(scope, "smith.reroll.pick"),
 				}),
 			}),
@@ -764,9 +780,11 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 				costText,
 				scope:Computed(function(use): string
 					return Text.get(use, "smith.reroll.stoneHint", { count = use(stones) })
-				end)
+				end),
+				nil,
+				true
 			),
-			label(scope, 10, countText, Theme.Paper.TextMuted),
+			LeadIcon(scope, label(scope, 10, countText, Theme.Paper.TextMuted), { Currency = "gold" }),
 		},
 	})
 	anvil = details

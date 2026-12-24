@@ -833,7 +833,8 @@ PLAZA = [
     dict(kind="planter", x=214, z=-8), dict(kind="planter", x=214, z=40),
     dict(kind="planter", x=256, z=-8), dict(kind="planter", x=256, z=40),
     dict(kind="planter", x=118, z=4), dict(kind="planter", x=118, z=34),
-    dict(kind="planter", x=118, z=122), dict(kind="planter", x=178, z=122),
+    # R32: the south pair (118, 122 and 178, 122) moved to the bare paving between the Monument and the start
+    dict(kind="planter", x=146, z=-2), dict(kind="planter", x=146, z=42),
     dict(kind="Cart", x=250, z=78, rot=90), dict(kind="Barrels", x=252, z=122, rot=0),
     dict(kind="Crates", x=222, z=118, rot=0),
     # 2026-12-24 (the critic: "a bare plain"): the inn's roofed tables and hucksters' goods in the south-east quarter,

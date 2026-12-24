@@ -8985,6 +8985,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Strój nosi się na koncie dla klasy (`classOutfits`), więc wybór w kreatorze zmienia go też innym postaciom tej klasy; kupionego kreator nie zdejmuje,
   póki gracz sam nie wybierze innego.
 
+## Brakujące ikony (2026-12-24)
+- Gracz nie widzi znaków z czcionki emoji: `tests/noemoji` pilnuje całego `src/client` i tekstów. Znak przy tekście = `UI/Components/IconLabel` albo `LeadIcon`, nie znak w napisie.
+- Wgrany arkusz, który się jeszcze wczytuje, zostawia puste miejsce (`UiArtState.waiting`); znak zapasowy tylko, gdy arkusz nie ma id albo się nie wczytał.
+- `GuildEmblem` (atrybut gracza) niesie id herbu, nie znak; obrazek z `UiArt.banner`.
+- Nowe ikony przedmiotów: `import_png.py --new-only` (nowe arkusze); pełny import przemalowałby wgrane arkusze.
+- Podpis game-icons.net (CC BY 3.0) stoi w stopce wiki (`Base.astro`, `ICON_AUTHORS`): nowy autor symbolu = dopisz go tam.
+
 ## 2026-12-24 miasto R31: życie na Rynku, przy drzwiach i na stokach
 - Krąg Kamieni (v3) stoi na płaskim Rynku bez własnego kopca. Przed domami jest pas przy ścianie: chaty i warsztaty mają ubitą ziemię, kamienice bruk
   (`LotPads.apron`, `TownTerrain.materialAt`).
@@ -8997,3 +9004,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`RECOLOUR` w tools/kit/town_models.py; bez nowego importu).
 - Teren miasta: chodniki (Pavement) jaśniejsze od bruku placów (Cobblestone) przez `terrainColors` w Data/MapLooks.
 - Głazy na stokach na widoku stoją w skupiskach (`TownSlopes.OUTCROP`), krzewy między nimi.
+- 2026-12-24 (jaskinie, elity przy wejściach): Elita i Elita II jaskini stoi tak, że do progu sali zostaje co najmniej `AreaSpawns.DOOR_MARGIN` (10) studów ponad zasięg jej ataku
+  (`CavePlan.doors`, `AreaSpawns.doorDistance`); przesunięcie po losowaniu, więc inne grupy zostają na miejscach.

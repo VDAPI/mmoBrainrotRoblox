@@ -27,6 +27,7 @@ local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Unlocks = require(ReplicatedStorage.Shared.Logic.Unlocks)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
 
@@ -88,7 +89,9 @@ local function card(e: Unlocks.Entry)
 	local useTouch = Locale.has(touchKey) and Fusion.peek(Device.Touch) == true
 	Notify.card({
 		class = "unlock",
-		title = `{e.icon}  {Text.now(if e.warn then "unlock.warnTitle" else "unlock.title", { name = name })}`,
+		title = Text.now(if e.warn then "unlock.warnTitle" else "unlock.title", { name = name }),
+		art = if e.art then UiArt.hudIcon(e.art) else nil,
+		glyph = e.icon,
 		line = Text.now(if useTouch then touchKey else e.textKey, args),
 		accent = if e.warn then Theme.Iron.Warning else Theme.Brass.Bright,
 		action = if e.show

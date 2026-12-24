@@ -39,6 +39,7 @@ local PreviewFxPlan = require(ReplicatedStorage.Shared.Logic.PreviewFxPlan)
 local PreviewRibbons = require(script.Parent.PreviewRibbons)
 local PreviewTrail = require(script.Parent.PreviewTrail)
 local RibbonLook = require(ReplicatedStorage.Shared.Util.RibbonLook)
+local TextureLoad = require(script.Parent.TextureLoad)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 local WeaponFx = require(ReplicatedStorage.Shared.Data.WeaponFx)
 local WeaponFxLook = require(ReplicatedStorage.Shared.Util.WeaponFxLook)
@@ -191,6 +192,7 @@ function PreviewFx.start(
 				local d = Instance.new("Decal")
 				d.Face = Enum.NormalId.Front
 				d.Texture = image
+				TextureLoad.hold(d, image)
 				d.Transparency = 1
 				d.Parent = part
 				decal = d
@@ -297,6 +299,7 @@ function PreviewFx.start(
 		local decal = Instance.new("Decal")
 		decal.Face = Enum.NormalId.Top
 		decal.Texture = image
+		TextureLoad.hold(decal, image)
 		decal.Color3 = color:Lerp(WHITE, 0.15 * (light or 1)) -- a dark one (no light) stays dark
 		decal.Transparency = 1
 		decal.Parent = part
@@ -427,7 +430,9 @@ function PreviewFx.start(
 		part.Transparency = 1
 		local decal = Instance.new("Decal")
 		decal.Face = Enum.NormalId.Front
-		decal.Texture = imageOf(texture) or ""
+		local image = imageOf(texture)
+		decal.Texture = image or ""
+		TextureLoad.hold(decal, image)
 		decal.Color3 = Color3.fromHex(color)
 		decal.Parent = part
 		part.Parent = folder

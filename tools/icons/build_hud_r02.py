@@ -2,7 +2,7 @@
 # (tools/icons/render_svg.sh, transparent background) and laid out with Pillow.
 #   python3 tools/icons/build_hud_r02.py [--out art/zespol/hud/_wgranie/R02] [--no-render] [--keep-uploaded]
 # --keep-uploaded: the sheets the owner already uploaded (UPLOADED_ICONS, frames, fx, loading) stay as they are in
-# --out (never redrawn, so their ids keep matching) and only the new icon sheets (03 ...) are rendered.
+# --out (never redrawn, so their ids keep matching) and only the new icon sheets (05 ...) are rendered.
 # Writes ui_hudicons_01.png, _02.png (8x8 cells of 128 px, the icons of art/zespol/hud/ikony/svg/A by name, 64 a
 # sheet), ui_hudframes_01.png
 # (frames, 9-slice plates, rarity and effect frames), ui_hudfx_01.png (cooldown half disc, rays, edge flash, vignette,
@@ -361,6 +361,9 @@ UPLOADED_ICONS = {
     3: ["achievements", "auto_potion", "bloodmoon", "crest_animal", "crest_beast", "crest_dragon", "crest_elemental",
         "crest_humanoid", "crest_undead", "emotes", "guide", "hunt", "layout", "md_arena", "md_boss", "md_event",
         "md_moon", "md_quests", "md_timers", "md_tourney", "menu"],
+    # 4: uploaded (R02b emoji -> ikony); the icons of 2026-12-24 go on ui_hudicons_05.png
+    4: ["book", "calendar", "crown", "cue_run", "cue_together", "dice", "fishing", "freeze", "gift", "medal_1",
+        "medal_2", "medal_3", "notice", "rest", "scroll", "search", "streak", "surrender", "title", "trash"],
 }
 
 

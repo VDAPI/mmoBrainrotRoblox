@@ -92,8 +92,8 @@ local function CastBar(scope: Scope): Instance
 				label = Text.get(use, if g.category == "ore" then "gather.mining" else "gather.picking"),
 				endsAt = g.endsAt,
 				duration = g.duration or 2,
-				art = nil,
-				glyph = if g.category == "ore" then "⚒" else "☘",
+				art = UiArt.hudIcon(if g.category == "ore" then "mining" else "herb"),
+				glyph = if g.category == "ore" then "◆" else "♧",
 			}
 		end
 		local c = use(skillChannel)

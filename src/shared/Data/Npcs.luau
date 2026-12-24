@@ -90,7 +90,7 @@ npc({
 	position = { x = -142, z = 50 },
 	facing = 0,
 	colors = { body = "#EADDBE", accent = "#C2352E" },
-	icon = "⚕",
+	icon = "♡",
 })
 npc({
 	id = "blacksmith",
@@ -102,7 +102,7 @@ npc({
 	position = { x = -100, z = -26 },
 	facing = 180,
 	colors = { body = "#5A4636", accent = "#8E8E93" },
-	icon = "⚒",
+	icon = "┳",
 })
 -- Owner 2026-12-15: the crafters of the Great Forge (Data/Crafting.CRAFTERS); Dorgan above only upgrades. The class
 -- vendors keep the Common items; these forge Unique .. Mythic from materials.
@@ -115,7 +115,7 @@ npc({
 	position = { x = -174, z = 32 },
 	facing = 0,
 	colors = { body = "#4A3A30", accent = "#B0B4BA" },
-	icon = "⚔",
+	icon = "⇔",
 })
 npc({
 	id = "armorer",
@@ -126,7 +126,7 @@ npc({
 	position = { x = -152, z = 24 },
 	facing = 0,
 	colors = { body = "#3A3E46", accent = "#9AA3AE" },
-	icon = "⚒",
+	icon = "┳",
 })
 npc({
 	id = "jeweler",
@@ -155,8 +155,8 @@ local function classVendor(id: string, colors: { body: string, accent: string },
 		icon = icon,
 	})
 end
-classVendor("vendor_warrior", { body = "#5A2E2E", accent = "#C9CED6" }, "⚔", -210, -205)
-classVendor("vendor_cleric", { body = "#E8E2D0", accent = "#C8A040" }, "☀", -110, -130)
+classVendor("vendor_warrior", { body = "#5A2E2E", accent = "#C9CED6" }, "⇔", -210, -205)
+classVendor("vendor_cleric", { body = "#E8E2D0", accent = "#C8A040" }, "⊙", -110, -130)
 classVendor("vendor_hunter", { body = "#3E5A34", accent = "#8A6A44" }, "↗", 262, 21)
 classVendor("vendor_mage", { body = "#2E3A6B", accent = "#8E7CC3" }, "❖", -246, -168)
 npc({
@@ -169,7 +169,7 @@ npc({
 	position = { x = -126, z = 33 },
 	facing = 0,
 	colors = { body = "#4A3A2E", accent = "#B89A6A" },
-	icon = "⚖",
+	icon = "$",
 })
 npc({
 	id = "alchemist",
@@ -180,7 +180,7 @@ npc({
 	position = { x = -190, z = -28 },
 	facing = 180,
 	colors = { body = "#3E5A3A", accent = "#7ACB3A" },
-	icon = "⚗",
+	icon = "◊",
 })
 -- ALCH-1 (alchemia wariant B, owner 2026-12-15): the two alchemists beside Ysolde (Data/Recipes.NPC_GROUPS): Fabian
 -- brews herbal potions, resistance elixirs and weapon oils, Orvel the everlasting stones, the Scroll of Protection and
@@ -195,7 +195,7 @@ npc({
 	position = { x = -192, z = 26 },
 	facing = 180,
 	colors = { body = "#5A3E2A", accent = "#D98A2E" },
-	icon = "⚗",
+	icon = "◊",
 })
 npc({
 	id = "alchemist_transmuter",
@@ -218,7 +218,7 @@ npc({
 	position = { x = 92, z = -48 },
 	facing = 180,
 	colors = { body = "#6B4A2B", accent = "#E8C25A" },
-	icon = "⚖",
+	icon = "$",
 })
 npc({
 	id = "backpacker",
@@ -275,7 +275,7 @@ npc({
 	position = { x = 185, z = -32 },
 	facing = 180,
 	colors = { body = "#2A3A5A", accent = "#4A8FE7" },
-	icon = "⚱",
+	icon = "▽",
 })
 -- Owner 2026-12-15 (audit R01 powtarzalne, SPOJNE §12): a notice board is a kind of NPC, not one place: every board
 -- (the city's and each outpost's, docs/swiat/PLAN.md §2) shows the notices and the hunting contracts and takes them
@@ -292,7 +292,7 @@ local function noticeBoard(id: string, map: string, position: { x: number, z: nu
 		position = position,
 		facing = facing,
 		colors = { body = "#6B4A2B", accent = "#EADDBE" },
-		icon = "✏",
+		icon = "¶",
 		body = "board",
 	})
 	table.insert(BOARDS, id)
@@ -358,16 +358,16 @@ local function townsfolk(id: string, colors: { body: string, accent: string }, i
 	})
 end
 
-townsfolk("granary_keeper", { body = "#8A7A52", accent = "#5A4A2E" }, "⚖")
-townsfolk("brother_anzelm", { body = "#5A4A3A", accent = "#2E2620" }, "☀")
+townsfolk("granary_keeper", { body = "#8A7A52", accent = "#5A4A2E" }, "$")
+townsfolk("brother_anzelm", { body = "#5A4A3A", accent = "#2E2620" }, "⊙")
 townsfolk("fishwife", { body = "#3E6B5A", accent = "#C9B98A" }, "≈")
 townsfolk("innkeeper", { body = "#7A3E2A", accent = "#E8D8B0" }, "♪", { gossip = true })
-townsfolk("miller_widow", { body = "#4A4A52", accent = "#1E1E22" }, "⚙")
+townsfolk("miller_widow", { body = "#4A4A52", accent = "#1E1E22" }, "⊕")
 -- open world S2 (Data/Outposts city_stable): the stablemaster also runs the wagons
 townsfolk("stablemaster", { body = "#6B4A2B", accent = "#3A2A1A" }, "»", { services = { "talk", "mounts", "wagon" } })
-townsfolk("sergeant", { body = "#8E96A3", accent = "#7A1F2B" }, "⚔")
+townsfolk("sergeant", { body = "#8E96A3", accent = "#7A1F2B" }, "⇔")
 -- S132 (DESIGN-17 §9a): the barber by the cloth stall on the market square: the paid look change (gold)
-townsfolk("barber", { body = "#4A3A5A", accent = "#C9B98A" }, "✂", { services = { "talk", "look" } })
+townsfolk("barber", { body = "#4A3A5A", accent = "#C9B98A" }, "≫", { services = { "talk", "look" } })
 
 -- Owner 2026-12-15 (pets variant A): the Trainer by the stables (Data/Town/npcExtra): Tracker's Rusks for gold, two a
 -- day per account (Data/PetTreats, Data/Shops.trainer); feeding and the pet's levels are in the pet window.
@@ -478,7 +478,7 @@ regionfolk(
 	"captain_maren",
 	"captain",
 	{ body = "#1E2A44", accent = "#C9A050" },
-	"⚓",
+	"∪",
 	{ services = { "talk", "voyage" } }
 )
 -- 2026-12-22 (PLAN §2, question 5): the port's merchants. The overseas trader's stock changes every week (Data/Shops
@@ -489,10 +489,10 @@ regionfolk(
 	"trader_idris",
 	"overseas",
 	{ body = "#5B4A6E", accent = "#C9A050" },
-	"⚖",
+	"$",
 	{ services = { "talk", "shop" }, shop = "overseas" }
 )
-regionfolk("coast", "shipwright_gniewko", "shipwright", { body = "#6E4A2E", accent = "#A8926A" }, "⚒")
+regionfolk("coast", "shipwright_gniewko", "shipwright", { body = "#6E4A2E", accent = "#A8926A" }, "┳")
 regionfolk(
 	"coast",
 	"fishmonger_dorota",
@@ -502,31 +502,31 @@ regionfolk(
 	{ services = { "talk", "shop" }, shop = "fishmonger" }
 )
 meadowsfolk("woodcutter_gerwazy", "woodcutter", { body = "#6B2F2A", accent = "#3A2A1A" }, "⊥")
-meadowsfolk("merchant_lucjan", "merchant", { body = "#2A3A5A", accent = "#C9A45C" }, "⚖")
+meadowsfolk("merchant_lucjan", "merchant", { body = "#2A3A5A", accent = "#C9A45C" }, "$")
 meadowsfolk(
 	"miner_dobromir",
 	"miner",
 	{ body = "#5A5650", accent = "#C9A45C" },
-	"⛏",
+	"⌒",
 	{ services = { "talk", "shop" }, shop = "miner" }
 )
 meadowsfolk("hunter_borys", "hunter", { body = "#4F5A2E", accent = "#6B4A2B" }, "↗")
 
 -- Story NPCs of Duskwood (S103, docs/FABULA.md §2.3), on the places of Areas/duskwood npcSpots.
 regionfolk("duskwood", "forester_radomir", "radomir", { body = "#4A5236", accent = "#6B4A2B" }, "♤")
-regionfolk("duskwood", "ghost_oswin", "oswin", { body = "#B8D4D0", accent = "#6E8C9A" }, "⚜", { ghost = true })
+regionfolk("duskwood", "ghost_oswin", "oswin", { body = "#B8D4D0", accent = "#6E8C9A" }, "❖", { ghost = true })
 regionfolk("duskwood", "defector_jorund", "jorund", { body = "#4A4A52", accent = "#7A4AA0" }, "◊")
 regionfolk("duskwood", "witch_ragna", "ragna", { body = "#3E4A36", accent = "#8A7A5A" }, "♧")
 
 -- S106: Duskwood side arc NPCs (Data/Quests/Side arcs K-R), on the places of Areas/duskwood npcSpots.
 regionfolk("duskwood", "huntress_wanda", "huntress", { body = "#3A4A5A", accent = "#7FB8FF" }, "◊")
 regionfolk("duskwood", "beekeeper_maciej", "beekeeper", { body = "#6B5A2E", accent = "#D8A43A" }, "※")
-regionfolk("duskwood", "gravedigger_bogumil", "gravedigger", { body = "#3A3A3E", accent = "#8A7A5E" }, "⚰")
+regionfolk("duskwood", "gravedigger_bogumil", "gravedigger", { body = "#3A3A3E", accent = "#8A7A5E" }, "∅")
 regionfolk("duskwood", "herbalist_dobrawa", "herbalist", { body = "#4A5A3A", accent = "#B8C08A" }, "♧")
 regionfolk("duskwood", "warden_zbyszko", "warden", { body = "#5A5650", accent = "#7A1F2B" }, "⬢")
 regionfolk("duskwood", "ferryman_oldrzych", "ferryman", { body = "#3E4A3A", accent = "#8A7A58" }, "≈")
 regionfolk("duskwood", "exorcist_kalina", "exorcist", { body = "#E8E2D0", accent = "#5A4A3A" }, "◊")
-regionfolk("duskwood", "mason_wojslaw", "mason", { body = "#6E6A64", accent = "#6E2F2A" }, "⚒")
+regionfolk("duskwood", "mason_wojslaw", "mason", { body = "#6E6A64", accent = "#6E2F2A" }, "┳")
 
 -- Story NPCs of the Ashen Wastes (S104, docs/FABULA.md §2.4), on the places of Areas/ashen npcSpots. Brokk reaches
 -- Kesra's camp with deadOasis, Ghasha the Hot Spring once freed in warcampCages (NpcDef.showFrom); Kaspar always stands
@@ -551,9 +551,9 @@ regionfolk("ashen", "hermit_kaspar", "hermit", { body = "#4A4236", accent = "#C9
 
 -- S107: Ashen side arc NPCs (Data/Quests/Side arcs S-Z), on the places of Areas/ashen npcSpots.
 regionfolk("ashen", "waterkeeper_orren", "waterkeeper", { body = "#5A6B7A", accent = "#C9B98A" }, "◊")
-regionfolk("ashen", "prospector_dragan", "prospector", { body = "#6B5A48", accent = "#C9A45C" }, "⚒")
+regionfolk("ashen", "prospector_dragan", "prospector", { body = "#6B5A48", accent = "#C9A45C" }, "┳")
 regionfolk("ashen", "wyvernhunter_wieslawa", "wyvernhunter", { body = "#6B3A2A", accent = "#B8C0C8" }, "↗")
-regionfolk("ashen", "tombwarden_ezra", "tombwarden", { body = "#B8A47A", accent = "#3A6B6B" }, "⚱")
+regionfolk("ashen", "tombwarden_ezra", "tombwarden", { body = "#B8A47A", accent = "#3A6B6B" }, "▽")
 regionfolk("ashen", "wagoner_bogna", "wagoner", { body = "#7A5A3A", accent = "#3A2A1A" }, "Ω")
 
 -- Story NPCs of the Frost Peaks (S105, docs/FABULA.md §2.5), on the places of Areas/frostpeak npcSpots. Both always
@@ -636,7 +636,7 @@ local WANDERER: NpcDef = {
 	position = { x = 8, z = -48 },
 	facing = 180,
 	colors = { body = "#7A3E5A", accent = "#D8A43A" }, -- a plum coat and a saffron hat, the colours of his canvas
-	icon = "⚖",
+	icon = "$",
 	lines = 3,
 	wiki = false,
 }

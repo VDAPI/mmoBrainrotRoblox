@@ -50,6 +50,8 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
+local IconLabel = require(script.Parent.Parent.Parent.Components.IconLabel)
 local AchievementView = require(ReplicatedStorage.Shared.Logic.AchievementView)
 local Bar = require(script.Parent.Parent.Parent.Components.Bar)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
@@ -88,6 +90,7 @@ local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local TrackerFold = require(ReplicatedStorage.Shared.Logic.TrackerFold)
 local TrackerPlan = require(ReplicatedStorage.Shared.Logic.TrackerPlan)
@@ -95,6 +98,8 @@ local TrackerPlan = require(ReplicatedStorage.Shared.Logic.TrackerPlan)
 local Children, OnChange, OnEvent = Fusion.Children, Fusion.OnChange, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
+
+local KIND = 18 -- the picture of an entry's kind
 
 local WIDTH = 300
 -- S156: the frame of the tracker around its scrolling body (PC; touch: `header` in the function)
@@ -183,20 +188,17 @@ local function deedRow(
 			end
 		end,
 		[Children] = {
-			s:New("TextLabel")({
+			IconLabel(s, {
 				Name = "Name",
 				Size = UDim2.new(1, -80, 0, 24),
-				BackgroundTransparency = 1,
-				Text = s:Computed(function(use): string
-					return `◆ {Text.get(use, `ach.{id}.name`)}`
-				end),
-				FontFace = Theme.Fonts.BodyMedium,
+				Key = UiArt.hudIcon("achievements"),
+				Glyph = "◆",
+				Icon = KIND,
+				Text = Text.T(s, `ach.{id}.name`),
+				Font = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Iron.Text,
-				TextStrokeTransparency = 0.5,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				TextTruncate = Enum.TextTruncate.AtEnd,
-			}),
+				Color = Theme.Iron.Text,
+			}) :: any,
 			s:New("TextLabel")({
 				Name = "Count",
 				AnchorPoint = Vector2.new(1, 0),
@@ -240,7 +242,9 @@ end
 -- to the quest (`focus`), the triangle unfolds it.
 export type Entry = {
 	key: string, -- its id (flash and unfolded state)
-	text: string, -- mark and name
+	text: string, -- its name
+	art: string?, -- 2026-12-24: the kind's picture before it (a Logic/UiArt key) and its plain sign
+	glyph: string?,
 	progress: string?,
 	color: Color3,
 	tip: string, -- the full text (tooltip: hover on PC, long press on touch)
@@ -852,7 +856,22 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						toggle()
 					end
 				end,
-				[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
+				[Children] = {
+					s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
+					s:New("UIPadding")({ PaddingLeft = UDim.new(0, if e.art then KIND + 4 else 0) }),
+					if e.art
+						then ArtIcon(s, {
+							Name = "Kind",
+							Key = e.art,
+							Glyph = e.glyph or "◆",
+							GlyphColor = e.color,
+							AnchorPoint = Vector2.new(0, 0.5),
+							Position = UDim2.new(0, -(KIND + 4), 0.5, 0),
+							Size = UDim2.fromOffset(KIND, KIND),
+							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+						}) :: any
+						else nil,
+				},
 			}) :: TextButton
 			Tooltip.attach(
 				s,
@@ -950,7 +969,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			local goal = QuestText.goalLine(use, sideQuest, progressEntry.progress, q)
 			return {
 				key = key,
-				text = `◆ {title}`,
+				art = UiArt.mapIcon("quest"),
+				glyph = "◆",
+				text = title,
 				progress = QuestRows.compact(rowList),
 				color = if rowList.complete then Theme.Mark.Ready else Theme.Mark.Side,
 				tip = table.concat(tip, "\n"),
@@ -986,7 +1007,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				focusable = true,
 				focused = isLed,
 				openFirst = isLed,
-				text = `◈ {QuestText.contractMonster(lookup, t.contract)}`,
+				art = UiArt.hudIcon("target"),
+				glyph = "◈",
+				text = QuestText.contractMonster(lookup, t.contract),
 				progress = QuestRows.compact(rowList),
 				color = if rowList.complete then Theme.Mark.Ready else Theme.Mark.Repeat,
 				tip = table.concat(tip, "\n"),
@@ -1032,7 +1055,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				local from = Text.get(use, "quest.tracker.from", { npc = npcName(nextQuest.giver) })
 				return {
 					key = `next:{nextQuest.id}`,
-					text = `! {title}`,
+					art = UiArt.hudIcon("st_new"),
+					glyph = "!",
+					text = title,
 					color = Theme.Mark.Story,
 					tip = `{title}\n{from}`,
 				}

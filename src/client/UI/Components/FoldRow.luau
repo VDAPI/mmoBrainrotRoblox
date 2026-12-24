@@ -37,7 +37,8 @@ export type Props = {
 	Locked: boolean?, -- "🔒 " before the name, the row dimmed
 	Selected: UsedAs<boolean>?, -- the brass frame (the portal's choice)
 	Stripe: Color3?, -- the level band's colour at the left
-	Marks: string?, -- rich text at the right of the name ("★", "◈")
+	Marks: string?, -- rich text at the right of the name
+	MarkArts: { { art: string, glyph: string } }?, -- 2026-12-24: pictures there instead (Logic/UiArt keys, at most 2)
 	LayoutOrder: number?,
 	Name: string?,
 }
@@ -51,6 +52,7 @@ local ARROW_ROOM = 34
 local ARROW = 18
 local LOCK = 18
 local MARKS_W = 64
+local MARK_ART = 22
 -- Under the body's last line.
 FoldRow.BOTTOM = 10
 -- Between the body's lines.
@@ -61,7 +63,26 @@ function FoldRow.new(scope: Scope, props: Props): Instance
 	local hover = scope:Value(false)
 	local selected: UsedAs<boolean> = props.Selected or false
 	local marks = props.Marks
-	local reserve = ARROW_ROOM + (if marks and marks ~= "" then MARKS_W else 0)
+	local arts: { { art: string, glyph: string } } = props.MarkArts or {}
+	local reserve = ARROW_ROOM
+		+ (if marks and marks ~= "" then MARKS_W else 0)
+		+ #arts * (MARK_ART + Theme.Padding.Tiny)
+	local artIcons: { Instance } = {}
+	for i, mark in ipairs(arts) do
+		table.insert(
+			artIcons,
+			ArtIcon(scope, {
+				Name = `Mark{i}`,
+				Key = mark.art,
+				Glyph = mark.glyph,
+				GlyphColor = Theme.Paper.Heading,
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -ARROW_ROOM - (#arts - i) * (MARK_ART + Theme.Padding.Tiny), 0.5, 0),
+				Size = UDim2.fromOffset(MARK_ART, MARK_ART),
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Body },
+			})
+		)
+	end
 	local lockRoom = if props.Locked then LOCK + Theme.Padding.Tiny else 0
 	return scope:New("Frame")({
 		Name = props.Name or "FoldRow",
@@ -153,6 +174,7 @@ function FoldRow.new(scope: Scope, props: Props): Instance
 							TextColor3 = Theme.Paper.Heading,
 						})
 						else nil :: any,
+					artIcons :: any,
 					Chevron(scope, {
 						Name = "Arrow",
 						Open = props.Open,

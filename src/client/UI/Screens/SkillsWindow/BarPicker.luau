@@ -18,6 +18,7 @@ local SkillPoints = require(ReplicatedStorage.Shared.Logic.SkillPoints)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -58,7 +59,10 @@ local function BarPicker(
 			local id = barOf(use)[tostring(index)]
 			return if id and SkillData.get(id) then UiArt.skill(id) else nil
 		end)
-		local artShown = ArtIcon.Shown(scope, artKey)
+		local artShown = scope:Computed(function(use): boolean -- drawn, or about to be
+			local key = use(artKey)
+			return UiArtState.ready(use, key) or UiArtState.waiting(use, key)
+		end)
 		table.insert(
 			cells,
 			scope:New("TextButton")({

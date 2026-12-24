@@ -174,7 +174,7 @@ local destroyer = {
 		}),
 		row(20, 6, "normal", {
 			-- ELEMENT: the Elemental Trail ground (areaLingering, the element's zone) plus the element's extra
-			node(D, "trace", "passive", "♨", 3, {
+			node(D, "trace", "passive", "▲", 3, {
 				values = { trace = 2, freezeAfter = 0, boltEvery = 0 },
 				passive = {
 					hooks = { areaLingering = "trace", traceFreeze = "freezeAfter", traceBolt = "boltEvery" },
@@ -187,7 +187,7 @@ local destroyer = {
 			}),
 		}),
 		row(24, 9, "choice", {
-			node(D, "mantle", "passive", "🛡", 3, {
+			node(D, "mantle", "passive", "⬢", 3, {
 				values = { mantle = 15 },
 				passive = { hooks = { vortexGuard = "mantle" } },
 			}),
@@ -198,11 +198,11 @@ local destroyer = {
 		}),
 		-- bridges of the other directions into the Destroyer's column
 		row(30, 0, "normal", {
-			bridge(D, "shards", A, "✳", {
+			bridge(D, "shards", A, "✽", {
 				values = { shardSplash = 30, shardsRadius = 6 }, -- not "shards" (a wiki-forbidden key, Leak)
 				passive = { hooks = { shards = "shardSplash", shardsRadius = "shardsRadius" } },
 			}),
-			bridge(D, "blastRunes", R, "☄", {
+			bridge(D, "blastRunes", R, "↘", {
 				values = { blastRunes = 2 },
 				-- Rune Burst's circle x blastRunes; the burst carries the rune's status (RuneService.fade)
 				passive = { hooks = { blastRunes = "blastRunes" } },
@@ -214,9 +214,9 @@ local destroyer = {
 			id = "doom",
 			nameKey = "path.destroyer.branch.doom.name",
 			descKey = "path.destroyer.branch.doom.desc",
-			glyph = "☄",
+			glyph = "↘",
 			rows = branchRows(
-				node(D, "burden", "passive", "⛰", 2, {
+				node(D, "burden", "passive", "△", 2, {
 					-- heavyCd: the text's number; the rule is Data/Paths/DestroyerRules.heavyCd
 					values = { burden = 30, burdenCast = 0.4, heavyCd = 20 },
 					passive = { hooks = { burden = "burden", burdenCast = "burdenCast" } },
@@ -226,7 +226,7 @@ local destroyer = {
 						values = { gravity = 2 },
 						passive = { hooks = { gravity = "gravity" } },
 					}),
-					node(D, "rift", "passive", "⛰", 2, {
+					node(D, "rift", "passive", "△", 2, {
 						values = { rift = 6 },
 						passive = { hooks = { rift = "rift" } },
 					}),
@@ -238,7 +238,7 @@ local destroyer = {
 				skill(D, "cataclysm", 2),
 				{
 					-- ELEMENT
-					node(D, "detonation", "passive", "✴", 3, {
+					node(D, "detonation", "passive", "✽", 3, {
 						values = { blast = 60, shatter = 0, jumps = 0 },
 						variants = elements(D, "detonation", {
 							fire = { blast = 60, shatter = 0, jumps = 0 },
@@ -258,7 +258,7 @@ local destroyer = {
 					values = { doomEcho = 2 },
 					passive = { hooks = { doomEcho = "doomEcho" } },
 				}),
-				node(D, "apocalypse", "keystone", "☄", 4, {
+				node(D, "apocalypse", "keystone", "↘", 4, {
 					values = { apocalypse = 1.5, apocalypseCap = 2.1, missiles = -50, lockout = 1.5 },
 					drawbackKey = "path.destroyer.apocalypse.drawback",
 					passive = {
@@ -270,7 +270,7 @@ local destroyer = {
 						},
 					},
 				}),
-				node(D, "skyfire", "modify", "🔥", 6, {
+				node(D, "skyfire", "modify", "▲", 6, {
 					values = { skyfire = 4, skyfirePct = 20 },
 					-- the field (bp lingering); the second pull half way: Skills/Tree/Destroyer
 					modify = {
@@ -295,7 +295,7 @@ local destroyer = {
 			id = "storm",
 			nameKey = "path.destroyer.branch.storm.name",
 			descKey = "path.destroyer.branch.storm.desc",
-			glyph = "⚡",
+			glyph = "※",
 			rows = branchRows(
 				-- ELEMENT
 				node(D, "chain", "passive", "↗", 2, {
@@ -317,19 +317,19 @@ local destroyer = {
 						passive = { hooks = { converge = "converge" } },
 					}),
 				},
-				node(D, "wrath", "modify", "⚡", 2, {
+				node(D, "wrath", "modify", "※", 2, {
 					values = { wrath = 0.5 },
 					modify = { skill = "elementalVortex", bp = { cdrPerTarget = { sec = ref("wrath"), max = 5 } } },
 					-- the other spells' hits shorten the Vortex too (Skills/Tree/Destroyer)
 					passive = { hooks = { wrath = "wrath" } },
 				}),
-				skill(D, "elementalBurst", 2, "✳"),
+				skill(D, "elementalBurst", 2, "✽"),
 				{
 					node(D, "leap", "passive", "»", 3, {
 						values = { leap = 40 },
 						passive = { hooks = { leap = "leap" } },
 					}),
-					node(D, "deluge", "passive", "✳", 3, {
+					node(D, "deluge", "passive", "✽", 3, {
 						values = { deluge = 5 },
 						-- Elemental Burst's charges (Skills/Tree/Destroyer, Logic/TreeDestroyer.burstMax)
 						passive = { hooks = { deluge = "deluge" } },
@@ -339,7 +339,7 @@ local destroyer = {
 					values = { cycloneEye = 1 },
 					passive = { hooks = { cycloneEye = "cycloneEye" } },
 				}),
-				node(D, "endlessStorm", "keystone", "⚡", 4, {
+				node(D, "endlessStorm", "keystone", "※", 4, {
 					values = { stormBurn = 2, stormGap = 2 },
 					drawbackKey = "path.destroyer.endlessStorm.drawback",
 					disables = { nodes = { "destroyer_cascade", "destroyer_tailwind" } },
@@ -350,7 +350,7 @@ local destroyer = {
 					passive = { hooks = { stormHeart = "stormHeart" } },
 				}),
 				{
-					node(D, "livingBolt", "passive", "⚡", 8, {
+					node(D, "livingBolt", "passive", "※", 8, {
 						values = { livingBolt = 6 },
 						passive = { hooks = { livingBolt = "livingBolt" } },
 					}),
@@ -405,11 +405,11 @@ local arcanist = {
 			}),
 		}),
 		row(16, 4, "choice", {
-			node(A, "resonance", "passive", "♒", 2, {
+			node(A, "resonance", "passive", "≈", 2, {
 				values = { resonance = 15 },
 				passive = { hooks = { resonance = "resonance" } },
 			}),
-			node(A, "overflow", "passive", "⚠", 2, {
+			node(A, "overflow", "passive", "!", 2, {
 				values = { overflowMax = 6, overflowCost = 4.3 },
 				-- up to overflowMax charges (SkillService's cap); the surcharge per charge doubles (chargeCost = +
 				-- Data/Skills ARCANE_CHARGES.cost)
@@ -442,17 +442,17 @@ local arcanist = {
 			}),
 		}),
 		row(24, 9, "choice", {
-			node(A, "arcaneWard", "passive", "🛡", 3, {
+			node(A, "arcaneWard", "passive", "⬢", 3, {
 				values = { arcaneWard = 20 },
 				passive = { hooks = { arcaneWard = "arcaneWard" } },
 			}),
-			node(A, "invocation", "modify", "☀", 3, {
+			node(A, "invocation", "modify", "⊙", 3, {
 				values = { invocation = 20 },
 				modify = { skill = "evocation", bp = { empower = { pct = ref("invocation"), uses = 3 } } },
 			}),
 		}),
 		row(30, 0, "normal", {
-			bridge(A, "shard", D, "✴", {
+			bridge(A, "shard", D, "✽", {
 				values = { shardMin = 3, shardRadius = 4, shardPct = 50 },
 				passive = { hooks = { shardMin = "shardMin", shardRadius = "shardRadius", shardPct = "shardPct" } },
 				-- QUESTION (owner): a Destroyer has no Arcane Discharge, so its charges only raise spell cost / damage
@@ -470,7 +470,7 @@ local arcanist = {
 			id = "duelist",
 			nameKey = "path.arcanist.branch.duelist.name",
 			descKey = "path.arcanist.branch.duelist.desc",
-			glyph = "⚔",
+			glyph = "⇔",
 			rows = branchRows(
 				node(A, "mirror", "passive", "◇", 2, {
 					-- PvP: the first spell within mirror s of your Mana Shield goes back to its caster (monster abilities
@@ -507,7 +507,7 @@ local arcanist = {
 					values = { counterCharges = 2, counterBlink = 3 },
 					passive = { hooks = { counterCharges = "counterCharges", counterBlink = "counterBlink" } },
 				}),
-				node(A, "duelOath", "keystone", "⚔", 4, {
+				node(A, "duelOath", "keystone", "⇔", 4, {
 					values = {
 						oathTime = 8,
 						oathDmg = 30,
@@ -531,17 +531,17 @@ local arcanist = {
 					},
 					drawbackKey = "path.arcanist.duelOath.drawback",
 				}),
-				node(A, "duelEnd", "passive", "👑", 6, {
+				node(A, "duelEnd", "passive", "❖", 6, {
 					-- the challenged dies: the challenge goes to the nearest monster within oathRange, duelEndMana % back
 					values = { duelEnd = 1, duelEndMana = 20 },
 					passive = { hooks = { duelEnd = "duelEnd", duelEndMana = "duelEndMana" } },
 				}),
 				{
-					node(A, "noEscape", "passive", "⛓", 8, {
+					node(A, "noEscape", "passive", "〓", 8, {
 						values = { noEscape = 2 },
 						passive = { hooks = { noEscape = "noEscape" } },
 					}),
-					node(A, "readMoves", "passive", "👁", 8, {
+					node(A, "readMoves", "passive", "◉", 8, {
 						-- a cue when the challenged starts a cast (Skills/Tree/Arcanist); the client's early icon over its
 						-- head (readMoves s) comes with the HUD work
 						values = { readMoves = 0.5 },
@@ -554,7 +554,7 @@ local arcanist = {
 			id = "executor",
 			nameKey = "path.arcanist.branch.executor.name",
 			descKey = "path.arcanist.branch.executor.desc",
-			glyph = "✴",
+			glyph = "✽",
 			rows = branchRows(
 				node(A, "manaWell", "modify", "∞", 2, {
 					values = { manaWell = 55, manaWellGuard = 1 }, -- balance 2026-12-16: 8 -> 55 (Last Drop lives on Evocation)
@@ -566,7 +566,7 @@ local arcanist = {
 						values = { stacking = 3, stackingMax = 30 },
 						passive = { hooks = { stacking = "stacking", stackingMax = "stackingMax" } },
 					}),
-					node(A, "execution", "modify", "☠", 2, {
+					node(A, "execution", "modify", "∅", 2, {
 						values = { executionHp = 30, executionMul = 1.5 },
 						modify = {
 							skill = "arcaneDischarge",
@@ -591,7 +591,7 @@ local arcanist = {
 						passive = { hooks = { split = "split" } },
 					}),
 				},
-				node(A, "fuel", "passive", "♨", 3, {
+				node(A, "fuel", "passive", "▲", 3, {
 					values = { fuel = 40, fuelWindow = 3 },
 					passive = { hooks = { fuel = "fuel", fuelWindow = "fuelWindow" } },
 				}),
@@ -607,11 +607,11 @@ local arcanist = {
 					passive = { hooks = { torrentEcho = "torrentEcho" } },
 				}),
 				{
-					node(A, "decay", "passive", "✴", 8, {
+					node(A, "decay", "passive", "✽", 8, {
 						values = { decay = 10, decayShare = 50 },
 						passive = { hooks = { decay = "decay", decayShare = "decayShare" } },
 					}),
-					node(A, "torrentGift", "passive", "♥", 8, {
+					node(A, "torrentGift", "passive", "♡", 8, {
 						values = { torrentGift = 10 },
 						passive = { hooks = { torrentGift = "torrentGift" } },
 					}),
@@ -656,7 +656,7 @@ local runist = {
 		row(10, 0, "skill", { skill(R, "weaveRune", 2, "◈") }),
 		row(13, 2, "normal", {
 			-- ELEMENT: the O1 of each pool (Ember Shield / Ice Barrier / Storm Armor) shares itself
-			node(R, "sharedShield", "modify", "🛡", 2, {
+			node(R, "sharedShield", "modify", "⬢", 2, {
 				variants = elements(R, "sharedShield", {
 					fire = { share = 50, sharedSolo = 50 },
 					ice = { share = 50, sharedSolo = 50 },
@@ -688,17 +688,17 @@ local runist = {
 			}),
 		}),
 		row(20, 6, "normal", {
-			node(R, "runeBurst", "passive", "✳", 3, {
+			node(R, "runeBurst", "passive", "✽", 3, {
 				values = { runeBurst = 30 },
 				passive = { hooks = { runeBurst = "runeBurst" } },
 			}),
 		}),
 		row(24, 9, "choice", {
-			node(R, "cleanse", "passive", "☘", 3, {
+			node(R, "cleanse", "passive", "♧", 3, {
 				values = { cleanse = 8 },
 				passive = { hooks = { cleanse = "cleanse" } },
 			}),
-			node(R, "anchor", "passive", "⛓", 3, {
+			node(R, "anchor", "passive", "〓", 3, {
 				values = { anchor = 30 },
 				passive = { hooks = { anchor = "anchor" } },
 			}),
@@ -720,7 +720,7 @@ local runist = {
 			id = "bastion",
 			nameKey = "path.runist.branch.bastion.name",
 			descKey = "path.runist.branch.bastion.desc",
-			glyph = "🛡",
+			glyph = "⬢",
 			rows = branchRows(
 				node(R, "transfer", "passive", "⇄", 2, {
 					-- Mana Shield with an ally selected: RUNE.transferPct % of your mana becomes its shield
@@ -728,7 +728,7 @@ local runist = {
 					passive = { hooks = { transfer = "transfer" } },
 				}),
 				{
-					node(R, "retort", "passive", "✴", 2, {
+					node(R, "retort", "passive", "✽", 2, {
 						values = { retort = 1 },
 						passive = { hooks = { retort = "retort" } },
 					}),
@@ -737,7 +737,7 @@ local runist = {
 						passive = { hooks = { manaGift = "manaGift" } },
 					}),
 				},
-				node(R, "battleBreath", "aura", "⚔", 2, {
+				node(R, "battleBreath", "aura", "⇔", 2, {
 					values = { battleBreath = 8 },
 					aura = {
 						category = "allyAttack",
@@ -745,7 +745,7 @@ local runist = {
 						radius = 20,
 					},
 				}),
-				skill(R, "wovenShields", 2, "🛡"),
+				skill(R, "wovenShields", 2, "⬢"),
 				{
 					node(R, "wall", "aura", "■", 3, {
 						values = { wall = 15 },
@@ -756,16 +756,16 @@ local runist = {
 						passive = { hooks = { wardField = "wardField" } },
 					}),
 				},
-				node(R, "lastBreath", "passive", "♥", 3, {
+				node(R, "lastBreath", "passive", "♡", 3, {
 					values = { lastBreathHp = 30, lastBreathCd = 40 },
 					passive = { hooks = { lastBreathHp = "lastBreathHp", lastBreathCd = "lastBreathCd" } },
 				}),
-				node(R, "warden", "keystone", "🛡", 4, {
+				node(R, "warden", "keystone", "⬢", 4, {
 					values = { warden = 2, wardenRadius = 30, wardenDmg = -35 },
 					drawbackKey = "path.runist.warden.drawback",
 					passive = { hooks = { warden = "warden", wardenRadius = "wardenRadius", wardenDmg = "wardenDmg" } },
 				}),
-				node(R, "unbrokenCircle", "passive", "❤", 6, {
+				node(R, "unbrokenCircle", "passive", "♡", 6, {
 					values = { unbrokenCircle = 90 },
 					passive = { hooks = { unbrokenCircle = "unbrokenCircle" } },
 				}),
@@ -774,7 +774,7 @@ local runist = {
 						values = { counterShield = 1 },
 						passive = { hooks = { counterShield = "counterShield" } },
 					}),
-					node(R, "greatShield", "passive", "👑", 8, {
+					node(R, "greatShield", "passive", "❖", 8, {
 						values = { greatShield = 60 },
 						-- a RUNE.greatPct % max HP shield more on every target (one boss blow)
 						passive = { hooks = { greatShield = "greatShield" } },
@@ -786,7 +786,7 @@ local runist = {
 			id = "bonds",
 			nameKey = "path.runist.branch.bonds.name",
 			descKey = "path.runist.branch.bonds.desc",
-			glyph = "⛓",
+			glyph = "〓",
 			rows = branchRows(
 				-- ELEMENT
 				node(R, "runeCircle", "passive", "◎", 2, {
@@ -813,11 +813,11 @@ local runist = {
 						modify = { skill = "weaveRune", bp = { pull = true } },
 					}),
 				},
-				node(R, "bonds", "passive", "⛓", 2, {
+				node(R, "bonds", "passive", "〓", 2, {
 					values = { bonds = 15 },
 					passive = { hooks = { bonds = "bonds" } },
 				}),
-				skill(R, "sealCage", 2, "⛓"),
+				skill(R, "sealCage", 2, "〓"),
 				{
 					node(R, "bondChain", "passive", "↗", 3, {
 						values = { bondChain = 1 },
@@ -832,7 +832,7 @@ local runist = {
 					values = { runeWeb = 1 },
 					passive = { hooks = { runeWeb = "runeWeb" } },
 				}),
-				node(R, "fieldLord", "keystone", "⛓", 4, {
+				node(R, "fieldLord", "keystone", "〓", 4, {
 					values = { fieldRunes = 6, fieldCc = 50, fieldDmg = -30 },
 					drawbackKey = "path.runist.fieldLord.drawback",
 					passive = { hooks = { fieldRunes = "fieldRunes", fieldCc = "fieldCc", fieldDmg = "fieldDmg" } },

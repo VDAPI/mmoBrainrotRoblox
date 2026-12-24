@@ -17,6 +17,7 @@ local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local SkillPoints = require(ReplicatedStorage.Shared.Logic.SkillPoints)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -75,7 +76,10 @@ function BarStrip.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, 
 			local skillId = use(id)
 			return if skillId then UiArt.skill(skillId) else nil
 		end)
-		local artShown = ArtIcon.Shown(scope, artKey)
+		local artShown = scope:Computed(function(use): boolean -- drawn, or about to be
+			local key = use(artKey)
+			return UiArtState.ready(use, key) or UiArtState.waiting(use, key)
+		end)
 		local isArmed = scope:Computed(function(use): boolean
 			return use(armed) == index
 		end)

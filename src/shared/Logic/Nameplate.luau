@@ -122,6 +122,14 @@ local MONSTER_ROLES: { [string]: MonsterRole } =
 -- the minimap, the world map card and the Elite II banner all read this.
 Nameplate.BADGES = table.freeze({ elite = "★", elite2 = "★★", boss = "❖" } :: { [string]: string })
 
+-- 2026-12-24 (no signs where an icon belongs): the same marks as pictures (hudicons names, UI/Components/VariantMark);
+-- BADGES stay for the places that are text only and as the pictures' stand-in.
+Nameplate.BADGE_ART = table.freeze({
+	elite = table.freeze({ "star" }),
+	elite2 = table.freeze({ "star", "star" }),
+	boss = table.freeze({ "crown" }),
+} :: { [string]: { string } })
+
 function Nameplate.badge(variant: string?): string?
 	return Nameplate.BADGES[variant or "normal"]
 end

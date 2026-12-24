@@ -18714,6 +18714,9 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24 lagi: pierwsze minuty po wejściu
 - Limit czasu budowania na klatkę i ekran wejścia do końca generowania map: `TownDetailController`, `MonsterViewController`, `ScreenController`. Bez Studio.
 
+## Brakujące ikony (2026-12-24, właściciel: „domyślna emotka, nie ikonka w naszym stylu”)
+Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysują obrazki; 36 ikon HUD, 13 sylwetek (herby gildii, bestiariusz), 6 znaków usług, 153 medale tytułów, 13 efektów, 53 kafle garderoby, 89 przedmiotów. Arkusze: `ui_emblems_02–04`, `ui_hud_02`, `ui_hudicons_05`, `ui_map_02`, `ui_shop_13`, `ui_status_02`, `items_20–21`. Źródła i skrypty: `art/zespol/ikony/`, `art/zespol/hud/ikony/`. Część symboli z game-icons.net (CC BY 3.0, autorzy w `mapa.json` i `ZRODLA*.md`): podpis w stopce wiki.
+
 ## 2026-12-24 miasto R31: Rynek, drzwi domów, stoki
 - 11 nowych modeli (`art/zespol/miasto/{rynek-zycie3,nabrzeze-arena,przy-drzwiach}`) i `krag-kamieni` v3; `Logic/TownFurniture` SCENES, `TownGen/{Furniture,Doors,Slopes}`,
   `Logic/TownSlopes`, `Data/Town/slopes` (`tools/town_slopes.luau`, na końcu `regen.sh`), krzaki w ogrodach z modeli; test `townslopes.spec`. Pliki
@@ -18726,3 +18729,5 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Katedra: mur tarasu zamiast zielonego wału (`plan.py` `cathedral_walls`, blend modelu 1.5), brukowany pas z drzewami i
   ławkami u stóp, chorągwie. Limity w tests/townperf.spec podniesione o ok. 1% (powody przy liczbach).
 - Start gracza obrócony o 18° ku Sukiennicom, druga barka na kanale (nabrzeże q6).
+- Narożniki tarasu katedry: model `city_retain_highpost_01` (R18, dotąd bez miejsca); dwie donice Rynku bliżej startu, lipa z ławką na trawniku Łowców.
+- Elity przy wejściach: 10 spawnerów przesuniętych (`Logic/AreaSpawns`, `Logic/CavePlan.doors`, test w `caveplan.spec`).

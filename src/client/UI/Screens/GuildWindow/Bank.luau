@@ -29,6 +29,7 @@ local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
+local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
@@ -504,15 +505,19 @@ local function Bank(scope: Scope): Instance
 			Size = UDim2.new(1, 0, 0, ROW),
 			BackgroundTransparency = 1,
 			[Children] = {
-				label(s, {
-					Size = UDim2.new(0, 150, 1, 0),
-					Text = s:Computed(function(use): string
-						return `◉ {Format.number(use(treasury))}`
-					end),
-					FontFace = Theme.Fonts.Display,
-					TextSize = Theme.TextSize.Body,
-					TextColor3 = Theme.Paper.Heading,
-				}),
+				LeadIcon(
+					s,
+					label(s, {
+						Size = UDim2.new(0, 150, 1, 0),
+						Text = s:Computed(function(use): string
+							return Format.number(use(treasury))
+						end),
+						FontFace = Theme.Fonts.Display,
+						TextSize = Theme.TextSize.Body,
+						TextColor3 = Theme.Paper.Heading,
+					}),
+					{ Currency = "gold" }
+				),
 				TextInput(s, {
 					Position = UDim2.fromOffset(156, 0),
 					Size = UDim2.new(1, -(156 + 2 * (120 + GAP)), 0, ROW),
@@ -558,7 +563,7 @@ local function Bank(scope: Scope): Instance
 		end
 		local parts = {}
 		for i, place in podium do
-			table.insert(parts, `{i}. {place.name} ◉ {Format.number(place.score)}`)
+			table.insert(parts, `{i}. {place.name} {Format.number(place.score)}`)
 		end
 		return Text.get(use, "guild.bank.patrons", { list = table.concat(parts, "  ·  ") })
 	end)
@@ -930,7 +935,7 @@ local function Bank(scope: Scope): Instance
 			end
 			local current = g.bankGoal
 			local level = tonumber(g.level) or 1
-			local function option(kind: string, id: string, text: string, selected: boolean)
+			local function option(kind: string, id: string, text: string, selected: boolean, price: number?)
 				table.insert(
 					list,
 					Button(inner, {
@@ -939,6 +944,7 @@ local function Bank(scope: Scope): Instance
 						TextSize = Theme.TextSize.Small,
 						Variant = if selected then "primary" else "secondary",
 						Text = text,
+						Price = if price then Format.number(price) else nil,
 						OnClick = function()
 							pick(kind, id)
 						end,
@@ -950,7 +956,7 @@ local function Bank(scope: Scope): Instance
 				local have = Guild.skillLevel(g.skills, def.id)
 				local cost = Guild.upgradeCost(def.id, have)
 				if cost then
-					local text = `{goalName(use, "skill", def.id, have + 1)}  ·  ◉ {Format.number(cost)}`
+					local text = `{goalName(use, "skill", def.id, have + 1)}`
 					local need = Guild.skillUnlock(have + 1)
 					if level < need then
 						text ..= `  ·  {Text.get(use, "guild.bank.goal.lockedAt", { level = need })}`
@@ -959,13 +965,13 @@ local function Bank(scope: Scope): Instance
 						and not current.auto
 						and current.kind == "skill"
 						and current.id == def.id
-					option("skill", def.id, text, selected)
+					option("skill", def.id, text, selected, cost)
 				end
 			end
 			for _, def in GuildSkills.feasts do
 				local cost = Guild.feastCost(def.id, tonumber(g.activeMembers) or 0)
 				if cost then
-					local text = `{goalName(use, "feast", def.id, nil)}  ·  ◉ {Format.number(cost)}`
+					local text = `{goalName(use, "feast", def.id, nil)}`
 					if level < def.guildLevel then
 						text ..= `  ·  {Text.get(use, "guild.bank.goal.lockedAt", { level = def.guildLevel })}`
 					end
@@ -973,7 +979,7 @@ local function Bank(scope: Scope): Instance
 						and not current.auto
 						and current.kind == "feast"
 						and current.id == def.id
-					option("feast", def.id, text, selected)
+					option("feast", def.id, text, selected, cost)
 				end
 			end
 			return list

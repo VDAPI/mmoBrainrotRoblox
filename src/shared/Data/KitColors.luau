@@ -1325,6 +1325,13 @@ return table.freeze({
 		opo_otwor = "#0B0B0B",
 		opo_zaciek_c = "#625E58",
 	}),
+	city_retain_highpost_01 = table.freeze({ -- mur-oporowy v3_naroznik_wysoki.glb
+		opo_fuga = "#3F3D3A",
+		opo_k_dark = "#5E5C59",
+		opo_k_light = "#8E8B85",
+		opo_k_mid = "#817E79",
+		opo_mech_c = "#36522E",
+	}),
 	city_retain_low_01 = table.freeze({ -- mur-oporowy v3_niski_22.glb
 		opo_fuga = "#3F3D3A",
 		opo_k_dark = "#5E5C59",

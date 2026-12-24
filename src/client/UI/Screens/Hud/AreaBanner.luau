@@ -12,11 +12,13 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local AreaState = require(script.Parent.Parent.Parent.AreaState)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Notify = require(script.Parent.Parent.Parent.Notify)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 
 local Children = Fusion.Children
@@ -26,9 +28,27 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 local ROOM_SECONDS = 2 -- audit 2026-12-15: a cave room's name, short
 local ROOM_W = 320
 
--- The banner's look: one line in the level difference colour.
-local function look(line: string, color: Color3): (Scope, Notify.Live) -> Instance
+-- The banner's look: one line in the level difference colour; `marks` stars before it (2026-12-24: pictures, not ★★).
+local MARK = 22
+local function look(line: string, color: Color3, marks: number): (Scope, Notify.Live) -> Instance
 	return function(s: Scope, live: Notify.Live): Instance
+		local lead = marks * MARK
+		local stars: { Instance } = {}
+		for i = 1, marks do
+			table.insert(
+				stars,
+				ArtIcon(s, {
+					Name = "Star",
+					Key = UiArt.hudIcon("star"),
+					Glyph = "★",
+					GlyphColor = color,
+					AnchorPoint = Vector2.new(0, 0.5),
+					Position = UDim2.new(0, Theme.Padding.Small + (i - 1) * MARK, 0.5, 0),
+					Size = UDim2.fromOffset(MARK - 2, MARK - 2),
+					Label = { FontFace = Theme.Fonts.Display, TextSize = Theme.TextSize.Body },
+				})
+			)
+		end
 		return s:New("Frame")({
 			Name = "AreaBanner",
 			Size = UDim2.fromScale(1, 1),
@@ -38,8 +58,9 @@ local function look(line: string, color: Color3): (Scope, Notify.Live) -> Instan
 				s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 				s:New("TextLabel")({
 					Name = "Label",
-					Position = UDim2.fromOffset(Theme.Padding.Small, 0),
-					Size = UDim2.new(1, -2 * Theme.Padding.Small, 1, 0),
+					Position = UDim2.fromOffset(Theme.Padding.Small + lead, 0),
+					-- as much room on the right: the name stays in the middle
+					Size = UDim2.new(1, -2 * (Theme.Padding.Small + lead), 1, 0),
 					BackgroundTransparency = 1,
 					Text = line,
 					FontFace = Theme.Fonts.Display,
@@ -49,6 +70,7 @@ local function look(line: string, color: Color3): (Scope, Notify.Live) -> Instan
 					TextStrokeTransparency = 0.3,
 					TextTruncate = Enum.TextTruncate.AtEnd,
 				}),
+				stars :: any,
 			},
 		})
 	end
@@ -61,7 +83,7 @@ local function AreaBanner(scope: Scope): Instance
 			handle.close()
 		end
 	end)
-	-- Audit "Jaskinie" P1 (2026-12-15): entering a cave room, its name for ROOM_SECONDS (★★ in an Elite II's room),
+	-- Audit "Jaskinie" P1 (2026-12-15): entering a cave room, its name for ROOM_SECONDS (two stars in an Elite II's room),
 	-- in the cave's colour
 	scope:Observer(AreaState.RoomBanner):onChange(function()
 		local banner = Fusion.peek(AreaState.RoomBanner)
@@ -69,20 +91,19 @@ local function AreaBanner(scope: Scope): Instance
 			return
 		end
 		local name = Text.now(banner.room.nameKey)
-		local line = if banner.room.elite2 then `★★ {name}` else name
 		if handle then
 			handle.close()
 		end
 		handle = Notify.push({
 			class = "banner",
 			tone = "area",
-			text = line,
+			text = name,
 			seconds = ROOM_SECONDS,
 			w = ROOM_W,
 			height = function(phone: boolean): number
 				return if phone then 36 else 40
 			end,
-			build = look(line, Theme.readable(UiPalette.map.catRoom, "iron")),
+			build = look(name, Theme.readable(UiPalette.map.catRoom, "iron"), if banner.room.elite2 then 2 else 0),
 		})
 	end)
 	return scope:New("Folder")({ Name = "AreaBanner" })

@@ -19,6 +19,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Actions = require(script.Parent.Actions)
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Context = require(script.Parent.Context)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -30,6 +31,7 @@ local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -367,7 +369,7 @@ function PathTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 				Size = UDim2.fromOffset(LEVEL_WIDTH, 24),
 				BackgroundColor3 = Theme.Paper.Sunken,
 				BackgroundTransparency = 0.3,
-				Text = if blocked then `⚠{row.level}` else tostring(row.level),
+				Text = tostring(row.level),
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = if blocked
@@ -381,7 +383,19 @@ function PathTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 						Color = if row.open then Theme.Paper.Rule else Theme.Paper.Border,
 						Thickness = 1,
 					}),
-				},
+					if blocked
+						then ArtIcon(s, {
+							Key = UiArt.hudIcon("st_warn"),
+							Glyph = "!",
+							GlyphColor = Theme.Paper.Warning,
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Position = UDim2.fromScale(1, 0),
+							Size = UDim2.fromOffset(18, 18),
+							ZIndex = 3,
+							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+						}) :: any
+						else nil,
+				} :: any,
 			})
 			Tooltip.attach(s, level :: GuiObject, rowText(use, row))
 			table.insert(parts, level)
