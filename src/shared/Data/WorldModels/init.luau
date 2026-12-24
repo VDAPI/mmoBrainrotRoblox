@@ -1655,7 +1655,7 @@ table.insert(PLACEMENTS, {
 		{ x = -49, y = -14, rx = 8, ry = 46, depth = 0.1, rect = true },
 		{ x = -38, y = 32, rx = 13, ry = 12, depth = 0.1, rect = true },
 		-- 2026-12-24: the fall's own basin, open to the pond (its water 0.8 under the base): the fall came down on the bank
-		{ x = -29.5, y = 27.5, rx = 8, ry = 7.5, depth = 4.5, edge = 0.4, water = -0.8 },
+		{ x = -29.5, y = 27.5, rx = 8, ry = 7.5, depth = 4.5, edge = 0.4, water = -0.8 } :: any,
 		{ x = -1, y = 48, rx = 14, ry = 12, depth = 0.1, rect = true },
 	},
 	clear = 84,
