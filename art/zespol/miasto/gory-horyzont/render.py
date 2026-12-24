@@ -72,7 +72,7 @@ def town():
         x = -330 + r.uniform(0, 20)
         while x < 330:
             w, d, h = r.uniform(20, 30), r.uniform(20, 26), r.uniform(15, 24)
-            if abs(x) > 13 or row > 4:
+            if abs(x + 9 * row) > 13 + 13 * row:      # the street opens into a square
                 box(x, y, 0, w, d, h, wall)
                 rh, o = r.uniform(12, 18), 2
                 mt = r.choice(roofs)
@@ -86,8 +86,8 @@ def town():
                     if r.random() < 0.6:
                         box(x + k * w, y - d / 2 - 0.1, h * r.choice((0.2, 0.62)), 2.6, 0.3, 4, win)
             x += w + r.uniform(6, 14)
-    box(-70, 330, 0, 22, 22, 66, stone)                    # the town hall's tower
-    solid('helm', [(-83, 317, 66), (-57, 317, 66), (-57, 343, 66), (-83, 343, 66), (-70, 330, 96)],
+    box(-150, 330, 0, 22, 22, 66, stone)                    # the town hall's tower
+    solid('helm', [(-163, 317, 66), (-137, 317, 66), (-137, 343, 66), (-163, 343, 66), (-150, 330, 96)],
           [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], roofs[0])
     box(0, 372, 0, 760, 8, 26, stone)
     for i in range(420):                                   # wooded foothills in front of the rock
@@ -119,7 +119,11 @@ def sky(top, low, strength):
 def shot(path, cam, look, fov, px, spp):
     sc = bpy.context.scene
     c = bpy.data.cameras.new('c')
-    c.angle, c.clip_end = math.radians(fov), 9000
+    c.clip_end = 9000
+    if fov:
+        c.angle = math.radians(fov)
+    else:
+        c.type, c.ortho_scale = 'ORTHO', 2100
     ob = bpy.data.objects.new('c', c)
     sc.collection.objects.link(ob)
     ob.location = cam
@@ -147,9 +151,9 @@ def sun(col, power, az, el):
         .to_track_quat('Z', 'Y').to_euler()
 
 
-def place(obs, x, y, turn=0.0):
+def place(obs, x, y, turn=0.0, z=0.0):
     for o in obs:
-        o.location, o.rotation_euler = (x, y, 0), (0, 0, turn)
+        o.location, o.rotation_euler = (x, y, z), (0, 0, turn)
 
 
 def fog(col, k):
@@ -160,21 +164,24 @@ def fog(col, k):
 
 def run(all_, px=1280, spp=96, out=None):
     out = out or build.HERE
-    # the four side by side, no haze, a little from above
+    # a sheet of the four seen square from the front (a and d above, b and c below), no haze
+    for n, x, z in (('a', -520, 590), ('d', 500, 590), ('b', -440, 0), ('c', 580, 0)):
+        place(all_[n], x, 2.5 * z, z=z)                      # the upper pair stands back: no shadow on the lower
+    sky('5B7CA6', 'C2CEDC', 0.75), sun('FFF1DC', 3.2, 60, 38)
+    shot(os.path.join(out, 'v2_3.png'), (0, -3000, 570), (0, 0, 570), 0, px, spp)
     grey = mat('tlo', '6F7B68')
     floor = solid('tlo', [(-9e3, -4e3, 0), (9e3, -4e3, 0), (9e3, 9e3, 0), (-9e3, 9e3, 0)], [(0, 1, 2, 3)], grey)
     for n, x, y in (('d', -1330, 60), ('a', -520, 160), ('b', 420, 0), ('c', 1290, 120)):
         place(all_[n], x, y)
-    sky('5B7CA6', 'C2CEDC', 0.75), sun('FFF1DC', 3.2, 60, 38)
-    shot(os.path.join(out, 'v1_3.png'), (0, -2350, 420), (0, 0, 170), 75, px, spp)
-    shot(os.path.join(out, 'v1_4.png'), (-1150, -950, 330), (-500, 160, 235), 56, px, spp)
+    shot(os.path.join(out, 'v2_4.png'), (-1150, -950, 330), (-500, 160, 235), 56, px, spp)
     bpy.data.objects.remove(floor)
     town()
-    for n, deg, dist in (('d', -39, 1500), ('a', -13, 1300), ('b', 14, 1650), ('c', 37, 1300)):
+    for n, deg, dist in (('d', -38, 1500), ('a', -14, 1300), ('b', 11, 1650), ('c', 31, 1300)):
         a = math.radians(deg)
         place(all_[n], dist * math.sin(a), dist * math.cos(a), -a)
     eye, look = (0, -40, 40), (0, 1000, 190)
     sky('16203A', '7C8CB0', 0.8), sun('FFAA78', 1.5, -75, 16), fog('6D7FA6', 0.00050)
-    shot(os.path.join(out, 'v1_1.png'), eye, look, 92, px, spp)
+    shot(os.path.join(out, 'v2_1.png'), eye, look, 92, px, spp)
     sky('4C7DB8', 'C4D4E4', 0.9), sun('FFF4E1', 3.0, 55, 42), fog('AFC3DA', 0.00050)
-    shot(os.path.join(out, 'v1_2.png'), eye, look, 92, px, spp)
+    shot(os.path.join(out, 'v2_2.png'), eye, look, 92, px, spp)
+    shot(os.path.join(out, 'v2_5.png'), (4, 62, 6), (-90, 1000, 250), 80, px, spp)

@@ -1,7 +1,8 @@
 """miasto.gory-horyzont (R25, prefix gora): four far massifs closing the town's horizon, seen from 900-1700 studs.
 
-    python3 build.py                     -> v1_a.glb .. v1_d.glb
-    python3 build.py render [px spp dir] -> v1_1.png (dusk), v1_2.png (day), v1_3.png (the four without haze), v1_4.png (a, close)
+    python3 build.py                     -> v2_a.glb .. v2_d.glb
+    python3 build.py render [px spp dir] -> v2_1.png (dusk), v2_2.png (day), v2_3.png (the four without haze),
+                                            v2_4.png (a, close), v2_5.png (from the street, 6 studs up, day)
 
 Axes: 1 unit = 1 stud, Z up, the seen face to -Y, pivot = centre of the base box, base z = 0, open underneath.
 A massif is a skeleton of ridges (a crest and the spurs running down from it, each with ribs of its own). The height
@@ -18,62 +19,57 @@ LIMIT = 900
 COL = {'skala': ('6C737C', 'Rock'), 'skala_ciemna': ('4B525C', 'Rock'), 'snieg': ('F2F5F8', 'Snow')}
 
 # crest: (x, y, z) from left to right; peaks and saddles never evenly spaced or equally high.
-# spurs: (crest point index, [(x, y, z), ...]) running down from that point; the front ones (y < 0) are seen.
-# steep = how hard the faces fall off; line = where the snow starts; tris = the collapse's target; w, d, h = the box.
-SPREAD = 1.22              # the spurs run this much further out than written below
+# spurs: (crest point index, [(x, y, z), ...]) running down from that point; the front ones (y < 0) are the big buttresses.
+# face, back = how hard the crest falls away to the front and to the back; along = the same past a crest point's ends.
+# tongues: (x, y) where a strip of snow starts; it runs down the gully from there to `to` of the height.
+# cut: (x, slope) of a steep plane that shears off the right side.
+# walls: (x0, x1, z0, z1) as seen from the front: bare rock above the snow line. w, d, h = the box.
 M = {
-    'a': dict(w=900, d=680, h=560, seed=11, tris=885, steep=1.0, line=0.45,
-              crest=[(-440, 60, 20), (-345, 25, 165), (-262, 45, 330), (-222, 40, 318), (-150, 5, 372), (-88, 24, 432),
-                     (-34, -8, 566), (-6, 10, 512), (28, 26, 498), (58, 44, 372), (118, 28, 346), (184, 6, 418), (204, 30, 322),
-                     (300, 60, 190), (380, 30, 110), (445, 50, 10)],
-              spurs=[(2, [(-285, -60, 215), (-335, -150, 95), (-350, -240, 0)]),
-                     (4, [(-172, -85, 250), (-150, -170, 130), (-190, -270, 0)]),
-                     (6, [(-62, -70, 430), (-28, -135, 285), (-58, -205, 160), (-20, -290, 0)]),
-                     (8, [(74, -62, 330), (92, -140, 180), (75, -225, 70), (112, -280, 0)]),
-                     (11, [(215, -70, 275), (250, -140, 150), (238, -230, 40), (270, -270, 0)]),
-                     (13, [(335, -60, 100), (380, -150, 0)]),
-                     (6, [(-60, 120, 330), (-20, 260, 20)]), (2, [(-290, 160, 150), (-300, 250, 0)]),
-                     (11, [(200, 140, 210), (240, 260, 0)])]),
-    'b': dict(w=1100, d=540, h=420, seed=23, tris=885, steep=1.0, line=0.45,
-              crest=[(-545, 20, 10), (-470, 45, 130), (-412, 12, 226), (-338, 18, 345), (-318, 28, 232), (-250, 48, 205),
-                     (-196, 24, 262), (-150, 0, 424), (-118, 16, 384), (-56, 30, 330), (-6, 40, 238), (62, 26, 250),
-                     (84, 4, 378), (128, 26, 318), (222, 52, 176), (272, 28, 206), (330, 8, 306), (350, 30, 200),
-                     (452, 40, 120), (548, 20, 5)],
-              spurs=[(3, [(-385, -70, 215), (-430, -150, 80), (-425, -215, 0)]),
-                     (5, [(-262, -50, 130), (-290, -140, 45), (-280, -190, 0)]),
-                     (7, [(-150, -65, 300), (-112, -140, 160), (-150, -235, 0)]),
-                     (9, [(-20, -60, 190), (12, -150, 70), (-10, -210, 0)]),
-                     (12, [(118, -60, 250), (162, -130, 125), (142, -225, 0)]),
-                     (15, [(268, -60, 130), (262, -150, 0)]),
-                     (16, [(358, -70, 190), (412, -150, 60), (420, -200, 0)]),
-                     (7, [(-130, 130, 220), (-100, 235, 0)]), (3, [(-350, 130, 160), (-380, 215, 0)]),
-                     (12, [(120, 130, 180), (130, 225, 0)]), (16, [(330, 120, 140), (340, 205, 0)])]),
-    'c': dict(w=800, d=650, h=480, seed=37, tris=885, steep=1.0, line=0.45,
-              crest=[(-395, 40, 5), (-318, 20, 120), (-240, 42, 205), (-196, 26, 268), (-146, 4, 392), (-98, -10, 438),
-                     (-62, 32, 296), (2, 42, 262), (50, 26, 330), (104, 28, 356), (128, -4, 486), (170, 18, 424),
-                     (222, 44, 236), (268, 30, 214), (330, 40, 96), (398, 30, 5)],
-              spurs=[(2, [(-275, -65, 120), (-300, -170, 0)]),
-                     (4, [(-158, -65, 320), (-178, -140, 170), (-150, -215, 75), (-190, -275, 0)]),
-                     (5, [(-62, -70, 250), (-50, -150, 120), (-72, -235, 0)]),
-                     (8, [(38, -55, 235), (60, -140, 110), (28, -240, 0)]),
-                     (10, [(172, -66, 340), (150, -138, 210), (192, -212, 85), (172, -280, 0)]),
-                     (12, [(268, -60, 135), (300, -170, 0)]),
-                     (4, [(-120, 130, 250), (-150, 260, 0)]), (10, [(140, 130, 260), (170, 260, 0)])]),
-    'd': dict(w=1000, d=600, h=300, seed=53, tris=885, steep=0.72, line=0.47,
-              crest=[(-495, 10, 5), (-405, 40, 88), (-322, 15, 176), (-282, 22, 160), (-205, 45, 128), (-122, 20, 212),
-                     (-62, 0, 252), (-28, 14, 240), (38, 32, 262), (92, 5, 304), (124, 20, 240), (205, 50, 168),
-                     (262, 30, 190), (300, 22, 150), (392, 45, 72), (498, 20, 5)],
-              spurs=[(2, [(-352, -70, 110), (-392, -160, 30), (-380, -210, 0)]),
-                     (4, [(-222, -60, 75), (-250, -160, 0)]),
-                     (6, [(-92, -75, 175), (-140, -150, 85), (-120, -250, 0)]),
-                     (8, [(18, -70, 160), (30, -160, 65), (-10, -240, 0)]),
-                     (9, [(140, -70, 205), (128, -140, 110), (182, -250, 0)]),
-                     (12, [(292, -70, 105), (330, -150, 25), (320, -210, 0)]),
-                     (6, [(-70, 130, 130), (-90, 250, 0)]), (9, [(110, 130, 150), (120, 250, 0)]),
-                     (2, [(-320, 130, 80), (-340, 220, 0)]), (12, [(270, 120, 80), (280, 220, 0)])]),
+    'a': dict(w=900, d=680, h=560, seed=11, face=1.55, back=1.9, along=2.6, line=0.45,
+              crest=[(-450, 60, 0), (-385, 40, 95), (-312, 35, 285), (-268, 30, 392), (-226, 42, 352), (-150, 20, 362),
+                     (-98, 14, 418), (-46, -8, 560), (-12, 8, 522), (52, 26, 462), (92, 44, 356), (138, 30, 344),
+                     (196, 6, 424), (222, 28, 334), (296, 50, 236), (372, 40, 118), (450, 50, 0)],
+              spurs=[(3, [(-300, -50, 330), (-322, -130, 235), (-300, -215, 95), (-330, -290, 0)]),
+                     (7, [(-72, -70, 445), (-34, -150, 330), (-76, -235, 190), (-40, -340, 0)]),
+                     (12, [(222, -60, 350), (204, -140, 262), (250, -225, 110), (236, -305, 0)]),
+                     (7, [(-60, 130, 330), (-20, 330, 0)])],
+              tongues=[(-160, -40), (70, -40), (296, 0)], to=0.27,
+              walls=[(-62, 60, 250, 430), (190, 262, 255, 410)]),
+    'b': dict(w=1100, d=540, h=420, seed=23, face=1.55, back=1.9, along=2.4, line=0.45,
+              crest=[(-550, 20, 0), (-486, 40, 92), (-428, 26, 205), (-372, 10, 318), (-342, 16, 346), (-300, 34, 308),
+                     (-222, 44, 300), (-176, 20, 330), (-136, 0, 420), (-104, 12, 388), (-40, 32, 312), (24, 42, 304),
+                     (70, 22, 336), (92, 4, 372), (140, 24, 318), (204, 48, 250), (262, 42, 246), (306, 16, 300),
+                     (326, 10, 312), (378, 28, 248), (446, 40, 150), (506, 30, 58), (550, 20, 0)],
+              spurs=[(4, [(-368, -60, 280), (-350, -130, 205), (-392, -240, 0)]),
+                     (6, [(-232, -50, 246), (-206, -120, 185), (-240, -190, 85), (-215, -262, 0)]),
+                     (10, [(-30, -45, 268), (-58, -120, 205), (-14, -195, 95), (-40, -270, 0)]),
+                     (13, [(122, -60, 296), (150, -130, 205), (128, -245, 0)]),
+                     (18, [(352, -55, 236), (330, -130, 150), (372, -235, 0)]),
+                     (8, [(-130, 130, 240), (-100, 260, 0)])],
+              tongues=[(-140, -40), (55, -30), (245, -10)], to=0.27,
+              walls=[(-400, -325, 190, 285), (84, 165, 200, 330)]),
+    'c': dict(w=800, d=650, h=480, seed=37, face=1.55, back=1.9, along=3.4, line=0.45,
+              crest=[(-400, 40, 0), (-318, 30, 62), (-236, 44, 126), (-150, 30, 186), (-66, 26, 250), (4, 12, 320),
+                     (52, 4, 340), (96, -4, 366), (116, 10, 316), (156, 30, 300), (190, 24, 350), (226, 2, 440), (246, -6, 482),
+                     (270, 4, 430), (300, 14, 330), (340, 22, 180), (400, 30, 0)],
+              spurs=[(3, [(-176, -60, 170), (-160, -140, 122), (-202, -270, 0)]),
+                     (6, [(20, -65, 296), (44, -140, 222), (0, -220, 115), (26, -318, 0)]),
+                     (12, [(222, -70, 372), (244, -150, 262), (208, -230, 140), (226, -325, 0)]),
+                     (12, [(225, 130, 270), (210, 310, 0)])],
+              tongues=[(146, -20), (-75, -10), (292, -20)], to=0.27, cut=(450, 2.4),
+              walls=[(188, 264, 230, 390), (0, 104, 220, 325)]),
+    'd': dict(w=1000, d=600, h=300, seed=53, face=0.98, back=1.3, along=1.6, line=0.47,
+              crest=[(-500, 10, 0), (-420, 40, 82), (-352, 15, 176), (-316, 18, 192), (-262, 34, 160), (-190, 40, 178),
+                     (-122, 20, 226), (-70, 2, 254), (-20, 20, 236), (40, 24, 262), (88, 4, 300), (118, 14, 262),
+                     (196, 40, 196), (262, 28, 206), (300, 20, 218), (350, 30, 142), (420, 40, 72), (500, 20, 0)],
+              spurs=[(3, [(-340, -70, 160), (-318, -150, 100), (-350, -250, 0)]),
+                     (7, [(-92, -70, 214), (-60, -160, 142), (-104, -285, 0)]),
+                     (10, [(120, -70, 246), (102, -150, 178), (150, -230, 82), (128, -300, 0)]),
+                     (14, [(322, -80, 156), (296, -160, 88), (330, -250, 0)]),
+                     (10, [(100, 130, 160), (110, 290, 0)])],
+              tongues=[(-200, -10), (30, -20), (215, -10)], to=0.28,
+              walls=[(-135, -50, 145, 225), (86, 170, 150, 250)]),
 }
-
-CREST = 2.0                # the fall beside the crest
 
 
 def fbm(x, y, s, seed, octaves=3):
@@ -81,36 +77,28 @@ def fbm(x, y, s, seed, octaves=3):
 
 
 def skeleton(m, r):
-    """Segments (p, q, fall): crest, spurs, and short ribs branching off the front spurs."""
+    """Segments (p, q, front fall, back fall, fall past the ends): the crest, the spurs, a rib or two off each spur."""
     seg = []
     crest = [Vector(p) for p in m['crest']]
     for a, b in zip(crest, crest[1:]):
-        seg.append((a, b, CREST))
+        seg.append((a, b, m['face'], m['back'], m['along']))
+    soft = min(m['face'] / 1.45, 1)
     for i, pts in m['spurs']:
-        line = [crest[i]] + [Vector((x, y * SPREAD, z)) for x, y, z in pts]
+        line = [crest[i]] + [Vector(p) for p in pts]
         front = pts[-1][1] < 0
-        for a, b in zip(line, line[1:]):
-            seg.append((a, b, 1.45 if front else 1.7))
-        if not front:
-            continue
         side = r.choice((-1, 1))
-        for a, b in zip(line, line[1:]):
-            if a.z < 90:
+        for n, (a, b) in enumerate(zip(line, line[1:])):
+            k = ((2.7, 2.35, 2.1, 1.95)[min(n, 3)] if front else 1.9) * soft
+            seg.append((a, b, k, k, k))
+            if not front or n == 0 or a.z < 0.3 * m['h']:
                 continue
-            p = a.lerp(b, r.uniform(0.35, 0.75))
+            p = a.lerp(b, r.uniform(0.1, 0.5))
             d = (b - a).to_2d().normalized()
-            d.rotate(Matrix.Rotation(side * r.uniform(0.75, 1.1), 2))
-            run = r.uniform(55, 95) * (0.6 + p.z / m['h'])
-            q = Vector((p.x + d.x * run, p.y + d.y * run, max(p.z - run * r.uniform(0.95, 1.3), 0)))
-            seg.append((p, q, 1.75))
+            d.rotate(Matrix.Rotation(side * r.uniform(0.7, 1.0), 2))
+            run = r.uniform(60, 90)
+            seg.append((p, Vector((p.x + d.x * run, p.y + d.y * run, max(p.z - run * r.uniform(1.0, 1.3) * soft, 0))),
+                        2 * soft, 2 * soft, 2 * soft))
             side = -side
-    # couloir ribs straight off the crest, between the spurs
-    for a, b in zip(crest, crest[1:]):
-        if min(a.z, b.z) < 0.35 * m['h'] or (b - a).length < 45:
-            continue
-        p = a.lerp(b, r.uniform(0.3, 0.7))
-        run = r.uniform(60, 100)
-        seg.append((p, Vector((p.x + r.uniform(-35, 35), p.y - run, p.z - run * r.uniform(1.0, 1.3))), 1.9))
     return seg
 
 
@@ -130,18 +118,20 @@ def field(m):
             rough[j, i] = fbm(x, y, 60, m['seed'] + 80, 2)
     px, py = X + wx, Y + wy
     Z = np.full_like(X, -400.0)
-    for a, b, k in seg:
+    for a, b, front, back, along in seg:
         dx, dy = b.x - a.x, b.y - a.y
         ln = max(math.hypot(dx, dy), 1e-3)
         s = ((px - a.x) * dx + (py - a.y) * dy) / ln
         t = np.clip(s / ln, 0, 1)
-        # past its ends a ridge drops faster than to its sides: the crest keeps its cliffs and notches
-        d = np.hypot((s - t * ln) * (1.7 if k == CREST else 1), ((px - a.x) * dy - (py - a.y) * dx) / ln)
-        # hollow profile: a third steeper by the ridge, easing further down
-        fall = m['steep'] * k * (0.88 * d + 26 * (1 - np.exp(-d / 50)))
-        Z = np.maximum(Z, a.z + t * (b.z - a.z) - fall)
+        off = ((px - a.x) * dy - (py - a.y) * dx) / ln           # > 0 in front of a crest running to +X
+        k = np.where(off > 0, front, back)
+        d = np.hypot((s - t * ln) * along, off * k)
+        # hollow profile: steeper by the ridge, easing further down
+        Z = np.maximum(Z, a.z + t * (b.z - a.z) - (0.9 * d + 24 * (1 - np.exp(-d / 60))))
+    if 'cut' in m:
+        Z = np.minimum(Z, (m['cut'][0] - px) * m['cut'][1])
     far = np.clip((m['h'] - Z) / m['h'], 0, 1)
-    Z += rough * (9 + 14 * far) * (Y < 60)
+    Z += rough * (6 + 14 * far) * (Y < 60)
     rim = max(Z[0].max(), Z[-1].max(), Z[:, 0].max(), Z[:, -1].max())
     assert rim < 0, f'the field is cut by its edge ({rim:.0f})'
     return X, Y, np.maximum(Z, -45)
@@ -166,11 +156,63 @@ def collapse(bm, target):
     mod = ob.modifiers.new('d', 'DECIMATE')
     mod.ratio = target / len(me.polygons)
     mod.use_collapse_triangulate = True
+    vg = ob.vertex_groups.new(name='keep')          # the back, which nobody sees, is collapsed first
+    for v in me.vertices:
+        vg.add([v.index], 1.0 if v.co.y > 45 else 0.25, 'REPLACE')
+    mod.vertex_group, mod.vertex_group_factor = 'keep', 1.0
     dg = bpy.context.evaluated_depsgraph_get()
     out = bmesh.new()
     out.from_mesh(ob.evaluated_get(dg).to_mesh())
     bpy.data.objects.remove(ob)
     return out
+
+
+def descent(m, X, Y, Z, x, y):
+    """The path of water from (x, y) down to `to` of the height, as at most four points."""
+    P = Z.copy()
+    for _ in range(3):
+        P[1:-1, 1:-1] = (P[1:-1, 1:-1] * 2 + P[:-2, 1:-1] + P[2:, 1:-1] + P[1:-1, :-2] + P[1:-1, 2:]) / 6
+    i, j = int(np.argmin(abs(X[0] - x))), int(np.argmin(abs(Y[:, 0] - y)))
+    path = [(i, j)]
+    while P[j, i] > m['to'] * m['h']:
+        i2, j2 = min(((i + a, j + b) for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0) if (a, b) != (0, 0)),
+                     key=lambda q: (P[q[1], q[0]] - P[j, i]) / math.hypot(q[0] - i, q[1] - j))
+        if P[j2, i2] >= P[j, i]:
+            break
+        i, j = i2, j2
+        path.append((i, j))
+    n = min(3, len(path) - 1)
+    return [Vector((X[0, path[round(q * (len(path) - 1) / n)][0]], Y[path[round(q * (len(path) - 1) / n)][1], 0]))
+            for q in range(n + 1)]
+
+
+def cut_tongue(bm, path):
+    """Cuts a narrowing strip along the path into the facets; returns its quads (2D) for the paint."""
+    n = len(path) - 1
+    side = []
+    for i, p in enumerate(path):
+        d = (path[min(i + 1, n)] - path[max(i - 1, 0)]).normalized()
+        half = 24 - 17 * i / n
+        side.append((p + Vector((-d.y, d.x)) * half, p + Vector((d.y, -d.x)) * half))
+    quads = []
+    for (a, b), (c, d) in zip(side, side[1:]):
+        quad = [a, c, d, b]
+        mid = sum(quad, Vector((0, 0))) / 4
+        reach = max((q - mid).length for q in quad)
+        for p, q in ((a, c), (b, d)):
+            near = [f for f in bm.faces if (f.calc_center_median().to_2d() - mid).length < reach + 14 and f.normal.y < 0.2]
+            no = Vector((-(q - p).y, (q - p).x, 0)).normalized()
+            geom = list({x for f in near for x in (f, *f.verts, *f.edges)})
+            bmesh.ops.bisect_plane(bm, geom=geom, plane_co=p.to_3d(), plane_no=no, dist=2)
+            bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+            bm.normal_update()
+        quads.append(quad)
+    return quads
+
+
+def inside(p, quad):
+    s = [(b - a).cross(p - a) for a, b in zip(quad, quad[1:] + quad[:1])]
+    return min(s) >= -20 or max(s) <= 20
 
 
 def massif(name):
@@ -193,7 +235,8 @@ def massif(name):
                 for f in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
                     src.faces.new(f)
     bmesh.ops.delete(src, geom=[v for v in src.verts if not v.link_faces], context='VERTS')
-    want = m['tris'] + 330
+    want = LIMIT + 250
+    paths = [descent(m, X, Y, Z, *t) for t in m['tongues']]
     while True:
         bm = collapse(src, want)
         bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0),
@@ -219,10 +262,15 @@ def massif(name):
         if sum(f.normal.z for f in bm.faces) < 0:
             bmesh.ops.reverse_faces(bm, faces=bm.faces)
             bm.normal_update()
+        strips = [q for path in paths for q in cut_tongue(bm, path)]
+        bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1.0)
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        bm.normal_update()
         # a face folded over by the collapse would be a hole in Roblox: take another target instead
-        if len(bm.faces) <= m['tris'] and all(f.normal.z > 0.01 for f in bm.faces):
+        if len(bm.faces) <= LIMIT - 5 and all(f.normal.z > 0.01 for f in bm.faces) \
+                and all(e.is_manifold or e.is_boundary for e in bm.edges):
             break
-        want -= 7
+        want -= 5
     for v in bm.verts:
         if v.is_boundary:
             v.co.z = 0
@@ -243,23 +291,24 @@ def massif(name):
         v.co.z = 0
     bm.normal_update()
     # paint
-    steep = {}
+    mat, fixed = {}, set()
     for f in bm.faces:
         c, g = paint[f]
-        steep[f] = f.normal.z + 0.10 * min(max(g / 12, -1), 1) - 0.10 * noise.noise(Vector((c.x / 70, c.y / 70, 9)))
-    high = sorted(steep[f] for f in bm.faces if f.calc_center_median().z > m['line'] * m['h'])
-    bare = high[int(len(high) * 0.27)]           # over a quarter of the high faces are too steep to hold snow
-    mat = {}
-    for f in bm.faces:
-        c, g = paint[f]
-        z = f.calc_center_median().z / m['h']
+        p = f.calc_center_median()
+        z = p.z / m['h']
         n = noise.noise(Vector((c.x / 85, c.y / 85, m['seed'])))
-        gully = min(max(g / 12, -1), 1)
-        line = m['line'] + 0.07 * n - 0.17 * max(gully, 0) + 0.05 * max(-gully, 0)
-        cliff = steep[f] < bare and z < 0.9 + 0.1 * n
-        if z > line and not cliff:
+        gully = min(max(g / 14, -1), 1)
+        shade = f.normal.x > 0.74 + 0.3 * n                          # faces turned from the light
+        wall = c.y < 40 and any(a < c.x < b and lo_ < p.z < hi_ for a, b, lo_, hi_ in m['walls'])
+        if z > 0.2 and any(inside(c.to_2d(), q) for q in strips) and not wall:
             mat[f] = 'snieg'
-        elif z < 0.13 + 0.09 * n + 0.08 * max(gully, 0) or (z < 0.8 and f.normal.x > 0.55 + 0.5 * n):
+            fixed.add(f)
+        elif wall:
+            mat[f] = 'skala_ciemna' if shade or gully > 0.5 else 'skala'
+            fixed.add(f)
+        elif z > m['line'] + 0.09 * n - 0.05 * max(gully, 0) and not (f.normal.z < 0.36 and z < 0.85):
+            mat[f] = 'snieg'
+        elif z < 0.25 + 0.10 * n or (gully > 0.6 and z < 0.42) or shade:
             mat[f] = 'skala_ciemna'
         else:
             mat[f] = 'skala'
@@ -267,7 +316,7 @@ def massif(name):
     for _ in range(2):
         for f in bm.faces:
             nb = [mat[g] for e in f.edges for g in e.link_faces if g is not f]
-            if nb and mat[f] not in nb:
+            if nb and mat[f] not in nb and f not in fixed:
                 mat[f] = max(set(nb), key=nb.count)
     return bm, mat
 
@@ -322,7 +371,7 @@ def main():
         bpy.ops.object.select_all(action='DESELECT')
         for o in obs:
             o.select_set(True)
-        bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, f'v1_{n}.glb'), use_selection=True, export_yup=True)
+        bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, f'v2_{n}.glb'), use_selection=True, export_yup=True)
     return all_
 
 
