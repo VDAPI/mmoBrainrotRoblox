@@ -366,6 +366,11 @@ byMap.meadows_cave = {
 		{ kind = "paint", points = { 60, 3, 92, -5, 126, 6, 158, -4, 188, 3 }, width = 9, material = "LeafyGrass" },
 		{ kind = "paint", points = { 192, 36, 224, 48, 262, 44, 282, 26 }, width = 12, material = "LeafyGrass" },
 		{ kind = "paint", points = { 192, -38, 226, -50, 262, -46, 284, -28 }, width = 12, material = "LeafyGrass" },
+		-- R05: the high bay of the spider hall's east wall, over the Elder (cave_moss_elder)
+		{ kind = "niche", x = 30, z = -203, r = 25, h = 40 },
+		-- the bay of the goblins' camp, opposite the way into the barracks
+		{ kind = "niche", x = -134, z = 181, r = 19, h = 21 },
+		{ kind = "niche", x = -166, z = 181, r = 19, h = 21 },
 	},
 }
 

@@ -50,3 +50,20 @@ Sekret W21 z QueenAltar (mroźny amulet, `laki.md` 4.5) ma nowy model `amulet` p
 - 420 MeshPart w jaskini, 321 bez ozdób `fine`: limit `lowParts` 290 dla `meadows_cave` w `tests/PerfBudgets` trzeba podnieść albo na
   niskiej grafice schować też `cocoons` i część skał.
 - Podgląd nie rysuje bramy bossa ani jej ramy: aleję w sali 8 (x 247–352) obejrzeć razem z bramą.
+
+## Po zrzutach z gry (R05, gałąź `mchy-gra`)
+- **Sala 6**: nowy model `elder` (grzyb 35 st. wysokości z korzeniami, półkami huby i młodymi grzybami) przy prawej ścianie, dwa światła,
+  oraz `verge` ×3 (kamienie, paprocie, drobne grzyby u stóp ścian). Zdjęty jeden `wall`.
+- **Sala 8**: aleja z z = ±25/27/29 na ±35/38/41, chorągwie z 22–23,5 na 16,4–17,4 st.; tkanina `red` / `red_d` z fałdami, dziurami,
+  strzępami i błotem u dołu, bęben i kosz mniejsze.
+- **Sala 2**: woda szersza o ok. 40 %, 7 st. bliżej, trzy jasne pasy (`foam`); model obrócony ku wejściu; `shrooms` przesunięte, `shrooms_02` z linii wzroku zdjęte.
+- **Sala 4**: jeden obóz naprzeciw wejścia (skala 1,5, było 1,15), ognisko ok. 6 st. przed namiotami, bez kolizji. Pod wieżą przejście do
+  żyły rudy, która stoi za palisadą. Drugi obóz zastąpiony przez `scouts`.
+- **Sala 3**: karpa pnia jako bryła ziemi z grubymi, rozwidlonymi korzeniami.
+- Grzyby: ciemny kapelusz z jaśniejszym, postrzępionym brzegiem, brodawki, blaszki na świecącym pasie, rowkowany trzon z mchem. `carpet`: pole
+  szumu z postrzępionym, ciemnym brzegiem. `wall`: brązowe korzenie zamiast turkusowych rur.
+- Wiszące modele 1,5 st. głębiej w stropie (`DEEP` w `place.py`).
+- `CaveShapes.byMap.meadows_cave`: trzy nisze na końcu listy (wysoka zatoka nad `elder`, zatoka obozu); `tests/fixtures/caveShapes.luau` odświeżone.
+- `DecorController`: pod ziemią czerwone kapelusze drobnicy są brązowe (`brownCap`); działa **we wszystkich jaskiniach**.
+- Liczby: 428 siatek (333 bez `fine`), 58,4 tys. trójkątów, światła do 40 st.
+- **Do importu**: `do_importu/cave_pack_moss_01.glb` od nowa (nowe `elder`, `verge`).

@@ -20,6 +20,8 @@ FINE = {'stars', 'carpet', 'wall'}
 PAINT = {k: [v['kolor'], v['material']] for k, v in json.load(open(os.path.join(HERE, '../skaly/palety.json')))['palety']['mech'].items()}
 ROOF = {'curtain': (12, 3), 'cocoons': (6, 3), 'rock_hang_01': (9, 9), 'rock_hang_02': (9, 9)}  # half width, half depth of the root
 
+DEEP = 1.5  # R05: every root this much further into the rock (the game draws the ceiling a little higher)
+
 
 def roof(x, z, rot, s, hw, hd):
     """a hanging model starts at the highest point of the ceiling over its root, so no edge of it hangs free"""
@@ -38,7 +40,7 @@ def put(glb, x, z, rot, s=1, lights=(), y=None, hang=False):
     name = glb if glb[-1].isdigit() else glb + '_01'
     path = f'art/zespol/jaskinie/skaly/cave_{glb}.glb' if rock else f'art/zespol/jaskinie/mchy/cave_moss_{name}.glb'
     if hang and glb in ROOF:
-        y = roof(x, z, rot, s, *ROOF[glb]) if y is None else y
+        y = roof(x, z, rot, s, *ROOF[glb]) + DEEP if y is None else y
     c = cell(x, z)
     y = y if y is not None else ((c[1] if hang else c[0]) if c else 0)
     if glb.startswith('rock_column'):  # the capital goes 2.5 into the ceiling
@@ -94,8 +96,8 @@ put('curtain', -314, 4, 80, [1.1, 1.2, .8], hang=True)
 ring('lantern', 1, 22, 46, s=1.2, lights=[((-2.4, -1.5, 6), WARM, 28, 1.6)])
 
 # 2 the Great Grotto ----------------------------------------------------------------------------------------------
-put('waterfall', 72, 97, 180 + 40, [1.3, 1.1, 1.12], [((0, -19, 9), TEAL, 40, 1.1), ((0, -3, 31), PALE, 34, 1.3)], y=-1.2)
-ring('shrooms', 2, 64, 99, turn=8, s=1.1, lights=[((-5, -8, 15), TEAL, 40, .9)])
+put('waterfall', 66.5, 91, 180 + 50, [1.46, 1.15, 1.12], [((0, -23, 9), PALE, 40, 1.2), ((0, -15, 25), TEAL, 40, 1.1)], y=-1.2)
+ring('shrooms', 2, 75, 98, turn=8, s=.88, lights=[((-5, -8, 15), TEAL, 40, .9)])
 ring('shrooms_02', 2, 335, 97, turn=-10, s=[.8, .8, .85])
 ring('shrooms_02', 2, 139, 99, turn=10, s=[1, 1, .98])
 ring('avenue', 2, 289, 92, s=[.8, .7, .85], lights=[((15, -4, 9), WARM, 40, 2.2)])
@@ -111,7 +113,7 @@ for b, d in ((55, 34), (215, 44)):
     ring('rock_hang_01', 2, b, d, turn=b, s=1.2, hang=True)
 for b, d, t, s in ((60, 52, 30, 1.7), (150, 44, 100, 1.7), (250, 48, 60, 1.6), (330, 42, 10, 1.5), (200, 12, 45, 1.2)):
     ring('carpet', 2, b, d, turn=t, s=[s, s, 1])
-ring('shrooms_02', 2, 27, 114, turn=-14, s=.85); ring('shroomlets', 2, 307, 100, s=1.4)
+ring('shroomlets', 2, 307, 100, s=1.4)
 
 # 3 the bear den ----------------------------------------------------------------------------------------------------
 ring('bearden', 3, 194, 57, s=1.0, dy=1, lights=[((-4, -7, 7), HONEY, 36, 2.0)])
@@ -123,10 +125,10 @@ for b, d in ((200, 26),):
 ring('carpet', 3, 30, 14, s=[1.4, 1.4, 1])
 
 # 4 the goblin barracks ---------------------------------------------------------------------------------------------
-ring('camp', 4, 129, 57, s=[1.15, 1.05, 1.3], dy=.6, lights=[((0, -7, 5), WARM, 40, 3.2), ((3, -7, 12), HONEY, 30, 1.0)])
-ring('camp', 4, 188, 58, s=[1.05, 1, 1.25], dy=.6, lights=[((0, -7, 5), WARM, 40, 3.0)])
-ring('avenue', 4, 72, 53, s=[.72, .6, .75], lights=[((15, -2, 9), WARM, 28, 1.6)])
-ring('rock_column_01', 4, 305, 57, s=[1, 1, .6]); None
+ring('camp', 4, 90, 55, s=[1.5, 1.2, 1.3], dy=.3, lights=[((0, -13, 5), WARM, 40, 3.2), ((-14, -9, 7), HONEY, 34, 1.8), ((14, -9, 7), HONEY, 34, 1.8)])
+ring('avenue', 4, 38, 50, s=[.72, .6, .85], lights=[((15, -2, 9), WARM, 28, 1.6)])
+ring('scouts', 4, 172, 52, s=1.15, lights=[((4.2, -4, 5), WARM, 30, 1.8)])
+ring('rock_column_01', 4, 305, 57, s=[1, 1, .6])
 walls(4, (330,), .9, 6); ring('curtain', 4, 160, 44, turn=20, s=[1.2, 1.2, .5], hang=True); ring('carpet', 4, 300, 22, s=[1.3, 1.3, 1])
 
 # 5 the Queen's nest --------------------------------------------------------------------------------------------------
@@ -143,7 +145,11 @@ ring('carpet', 5, 120, 20, turn=30, s=[1.4, 1.4, 1])
 ring('web', 6, 258, 86, s=1.05, lights=[((0, 5, 14), TEAL, 38, 1.7), ((0, -8, 6), '#B6E88A', 28, 1.1)])
 ring('web', 6, 182, 79, s=[.85, .85, .85], lights=[((0, 5, 14), TEAL, 34, 1.4)])
 ring('rock_column_01', 6, 222, 71, s=[1.2, 1.2, .85]); ring('rock_column_02', 6, 295, 71, s=[1.2, 1.2, .85])
-walls(6, (318, 22), 1.05, 4)
+walls(6, (318,), 1.05, 4)
+put('elder', 49, -276, -84, [.95, .95, .8], [((-10, -15, 25), TEAL, 40, 1.4), ((4, -17, 8), GREEN, 40, 1.1)], y=.4)
+for b, i, t, s in ((352, 12, 8, 1.1), (205, 9, 0, 1)):  # ferns and boulders at the foot of the walls
+    ring('verge', 6, b, inset=i, turn=t, s=s, dy=.6)
+put('verge', 51, -242, -88, .85, y=.4)
 ring('shrooms_02', 6, 332, 71, s=.62, lights=[((-3, -7, 13), TEAL, 34, .75)])
 for b, d, s in ((262, 38, 1.4), (190, 42, 1.3), (330, 40, 1.4)):
     ring('cocoons', 6, b, d, turn=b * 2, s=[s, s, .74], hang=True)
@@ -163,7 +169,7 @@ ring('carpet', 7, 100, 28, s=[1.6, 1.4, 1]); ring('carpet', 7, 240, 30, turn=60,
 # 8 the antechamber ---------------------------------------------------------------------------------------------------
 for k, x in enumerate((264, 299, 334)):
     for sgn in (-1, 1):
-        put('avenue', x, sgn * (25 + 2 * k), 0 if sgn < 0 else 180, 1, [((15, -2, 9), WARM, 38, 1.7)] if k != 1 else ())
+        put('avenue', x, sgn * (35 + 3 * k), 0 if sgn < 0 else 180, 1, [((15.6, -5, 9), WARM, 38, 1.4)] if k != 1 else ())
 walls(8, (50, 310), 1.25, 9)
 put('curtain', 300, 0, 90, [1.5, 1.2, .75], hang=True)
 
