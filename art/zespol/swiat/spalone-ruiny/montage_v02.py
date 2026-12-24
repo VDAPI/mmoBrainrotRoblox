@@ -8,7 +8,7 @@ TITLE, SUB = 'Spalone Ruiny  v02', 'Spalone Pustkowia (55–61) · skala w grze 
 LABELS = ('1  z drogi: ratusz w łuku bramy', '2  rynek', '3  miejsce Elity', '4  z góry')
 im = [Image.open(os.path.join(HERE, 'v02_%d.png' % i)).convert('RGB') for i in (1, 2, 3, 4)]
 M = Image.new('RGB', (1280, 1080), (16, 20, 34))
-M.paste(im[0].crop((0, 0, 1280, 768)), (0, 40))
+M.paste(im[0].crop((0, 32, 1280, 800)), (0, 40))
 for k in range(3):
     M.paste(im[k + 1].resize((436, 272), Image.LANCZOS).crop((5, 0, 431, 272)), (k * 427, 808))
 d = ImageDraw.Draw(M)
