@@ -18723,3 +18723,5 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Zdjęty ciemny pierścień bruku wokół pomnika; bruk do muru nabrzeża po zachodniej stronie Rynku (`APPROACHES`).
 - Domy na Łowieckiej i Karczemnej (`INFILL_LINES` flat 4), głazy pod katedrą w skupiskach (Logic/TownSlopes).
 - Modele: tablica łowów v3 (niskie ramy na skóry), kwiaty w skrzynkach kamienic (art okienne-kwiaty).
+- Katedra: mur tarasu zamiast zielonego wału (`plan.py` `cathedral_walls`, blend modelu 1.5), brukowany pas z drzewami i
+  ławkami u stóp, chorągwie. Limity w tests/townperf.spec podniesione o ok. 1% (powody przy liczbach).

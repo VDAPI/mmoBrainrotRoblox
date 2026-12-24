@@ -330,7 +330,9 @@ T.describe("Retaining walls (miasto R18)", function()
 		T.expect(builds[#plan + #posts + 1].name).toBe("Cliff")
 		for i, p in posts do
 			local bd = builds[#plan + i]
-			T.expect({ bd.at.x, bd.at.z, bd.bp.kits[1].key }).toEqual({ p.x, p.z, "retain:midPost" })
+			-- (R32: the cathedral's terrace is over 13 high)
+			local post = if p.x > -170 and p.x < -90 and p.z < -60 then "retain:highPost" else "retain:midPost"
+			T.expect({ bd.at.x, bd.at.z, bd.bp.kits[1].key }).toEqual({ p.x, p.z, post })
 			local v, w = walls[p.walls[1]], walls[p.walls[2]]
 			local function dir(q: any): (number, number)
 				local dx, dz = q.b[1] - q.a[1], q.b[2] - q.a[2]

@@ -820,6 +820,8 @@ APPROACHES = [
     # R32: cobbles to the parapet along the Rynek's river side (a strip of bright grass between the square and the wall)
     dict(mat="Cobblestone", poly=[(99.5, -41), (107, -41), (107, 48), (99.5, 48)], pavement=True),
     dict(mat="Cobblestone", poly=[(99.5, 64), (107, 64), (107, 121), (103, 121), (99.5, 112)], pavement=True),
+    # R32: the paved foot of the cathedral's terrace wall, for its trees and benches
+    dict(mat="Cobblestone", poly=[(-89, -52), (-80, -52), (-80, 10), (-89, 10)], court=True),
     # Kupiecka's pavements, 4 studs either side of the street between the houses' fronts
     dict(mat="Cobblestone", poly=[(262, 43), (340.4, 45), (433.7, 50), (432.3, 76), (339.6, 71), (262, 69)], pavement=True),
 ]
@@ -850,6 +852,9 @@ PLAZA = [
     dict(kind="AppleBasket", x=291, z=-103, rot=20),
     dict(kind="bench", x=268, z=-93, rot=0),
     dict(kind="planter", x=298, z=-133), dict(kind="planter", x=228, z=-133),
+    # R32: along the foot of the cathedral's terrace wall, between its banners
+    dict(kind="planter", x=-83.5, z=-28), dict(kind="planter", x=-83.5, z=0),
+    dict(kind="bench", x=-85, z=-14, rot=270), dict(kind="bench", x=-85, z=-46, rot=270),
 ]
 # 2026-12-23 (miasto R20, art/zespol/miasto/cmentarz v5): the graveyard takes the whole free ground by the cathedral, a
 # concave plot with an arm north between the houses; its gate stands in the middle of the edge on Katedralna. The lots,
@@ -1565,10 +1570,9 @@ def cathedral_walls():
     (a, b, top, parapet), the tops stepping down with the front's slope."""
     out = []
     for x in (-90.75, -165.25):
-        for z0, z1, top, parapet in ((-68.5, -52, 26.1, True), (-52, 9, 23.2, True), (9, 15, 20.3, False),
-                                     (15, 21, 18.7, False), (21, 27, 16.9, False)):
-            out.append(dict(kind="retaining", x1=x, z1=z0, x2=x, z2=z1, top=top, bottom=12, parapet=parapet))
-    out.append(dict(kind="retaining", x1=-164, z1=-67.25, x2=-92, z2=-67.25, top=28.3, bottom=12, parapet=True))
+        for z0, z1, top, parapet in ((-68.5, -52, 26.1, True), (-52, 9, 23.2, True), (9, 21, 20.3, False)):
+            out.append(dict(kind="retaining", x1=x, z1=z0, x2=x, z2=z1, top=top, bottom=10, parapet=parapet))
+    out.append(dict(kind="retaining", x1=-164, z1=-67.25, x2=-92, z2=-67.25, top=28.3, bottom=10, parapet=True))
     return out
 
 
