@@ -3,13 +3,15 @@
 -- turns the texture data into Enum values and instance properties. A texture is used only when it is enabled
 -- (Config.Vfx.textures, `/animlab vfx tex on|off`), has an uploaded id, did not fail Textures.check and the pieces do
 -- not go into a ViewportFrame (the skills-window preview draws no particles, beams or trails); otherwise every setter
--- returns false and leaves the instance as it was, and the caller keeps the old look.
+-- returns false and leaves the instance as it was, and the caller keeps the old look. 2026-12-24: what gets a texture that
+-- is still loading stays hidden until it is here (Vfx/TextureLoad), never a square.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Pool = require(script.Parent.Pool)
+local TextureLoad = require(script.Parent.TextureLoad)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 
 local Textures = {}
@@ -18,6 +20,12 @@ Textures.enabled = Config.Vfx.textures
 
 -- Keys whose image did not load (Textures.check): they fall back like an empty id.
 local failed: { [string]: boolean } = {}
+
+-- The uploaded id of a key, nil once its image could not be loaded.
+local function loadable(key: string): string?
+	local id = VfxTextures.idOf(key)
+	return if id and not TextureLoad.failed(id) then id else nil
+end
 
 local LAYOUTS: { [string]: Enum.ParticleFlipbookLayout } = {
 	["2x2"] = Enum.ParticleFlipbookLayout.Grid2x2,
@@ -39,7 +47,7 @@ function Textures.id(key: string): string?
 	if not Textures.enabled or failed[key] or Pool.inViewport() then
 		return nil
 	end
-	return VfxTextures.idOf(key)
+	return loadable(key)
 end
 
 -- 2026-12-09: the image of `key` for the skill window's preview sprites (Vfx/ViewportFx, ImageLabels over the
@@ -48,7 +56,7 @@ function Textures.imageId(key: string): string?
 	if not Textures.enabled or failed[key] then
 		return nil
 	end
-	return VfxTextures.idOf(key)
+	return loadable(key)
 end
 
 -- Texture, LightEmission (from the data unless `emission` is given), LightInfluence 0 for glowing textures, and the
@@ -60,6 +68,7 @@ function Textures.particle(e: ParticleEmitter, key: string, emission: number?): 
 		return false
 	end
 	e.Texture = id
+	TextureLoad.hold(e, id)
 	local glow = emission or def.emission or 1
 	e.LightEmission = glow
 	e.LightInfluence = if glow > 0 then 0 else 1
@@ -87,6 +96,7 @@ local PLAIN_PARTICLE = "rbxasset://textures/particles/sparkles_main.dds"
 -- Takes the effect texture off an emitter (a holder reused while textures are off or failed): the plain sparkle.
 function Textures.plainParticle(e: ParticleEmitter)
 	e.Texture = PLAIN_PARTICLE
+	TextureLoad.hold(e, nil)
 	e.FlipbookLayout = Enum.ParticleFlipbookLayout.None
 	e.LightInfluence = 0
 end
@@ -98,10 +108,12 @@ function Textures.beam(b: Beam, key: string, opts: { speed: number?, length: num
 	local id = Textures.id(key)
 	local def = VfxTextures.get(key)
 	if not id or not def then
+		TextureLoad.hold(b, nil)
 		return false
 	end
 	local o: { speed: number?, length: number? } = opts or {}
 	b.Texture = id
+	TextureLoad.hold(b, id)
 	-- Wrap repeats every TextureLength studs; Stretch repeats the texture TextureLength times over the whole beam
 	b.TextureMode = if def.wrap then Enum.TextureMode.Wrap else Enum.TextureMode.Stretch
 	b.TextureLength = if def.wrap then o.length or DEFAULT_BEAM_LENGTH else 1
@@ -114,9 +126,11 @@ end
 function Textures.trail(t: Trail, key: string): boolean
 	local id = Textures.id(key)
 	if not id then
+		TextureLoad.hold(t, nil)
 		return false
 	end
 	t.Texture = id
+	TextureLoad.hold(t, id)
 	t.TextureMode = Enum.TextureMode.Stretch
 	t.LightInfluence = 0
 	return true
@@ -221,6 +235,7 @@ end
 -- Forgets the failures of an earlier check (AnimLab `vfx tex on`).
 function Textures.clearFailed()
 	table.clear(failed)
+	TextureLoad.clearFailed()
 end
 
 return Textures

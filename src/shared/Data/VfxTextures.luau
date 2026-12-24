@@ -902,6 +902,9 @@ return table.freeze({
 		return list[key]
 	end,
 	idOf = idOf,
+	-- The tag of a worn effect with one of these textures (Util/CosmeticLook): off on every client until it has loaded
+	-- (client/Vfx/TextureLoad).
+	TAG = "VaelthornTextured",
 	-- The rune circle key of a class, magicCircle when it has none.
 	runeOf = function(class: string?): string
 		return if class and RUNE_OF_CLASS[class] then RUNE_OF_CLASS[class] else "magicCircle"

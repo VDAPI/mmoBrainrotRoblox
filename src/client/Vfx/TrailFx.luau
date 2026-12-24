@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
+local TextureLoad = require(script.Parent.TextureLoad)
 local TrailPieces = require(ReplicatedStorage.Shared.Logic.TrailPieces)
 local TrailWalk = require(ReplicatedStorage.Shared.Logic.TrailWalk)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
@@ -85,6 +86,13 @@ local function bare(name: string, size: Vector3): Part
 	part.CastShadow = false
 	part.Transparency = 1
 	return part
+end
+
+-- Gives a piece its picture: it stays hidden until that has loaded.
+local function picture(item: Beam | Trail | ParticleEmitter, key: string)
+	local id = VfxTextures.idOf(key);
+	(item :: any).Texture = id or ""
+	TextureLoad.hold(item, id)
 end
 
 local function v3(p: { x: number, y: number, z: number }): Vector3
@@ -204,6 +212,7 @@ function TrailFx.new(
 		local own = if color then Color3.fromHex(color) else nil
 		local e = CosmeticLook.emitterOf(l, own or c1, own or c2, "Burst")
 		e.Rate = 0
+		TextureLoad.hold(e, e.Texture)
 		e:SetAttribute("OwnRate", true) -- Controllers/SettingsController: only bursts, counted here
 		e.Parent = part
 		part.Parent = home
@@ -255,7 +264,7 @@ function TrailFx.new(
 			local e = Instance.new("ParticleEmitter")
 			e.Rate = 0
 			e:SetAttribute("OwnRate", true)
-			e.Texture = VfxTextures.idOf(part[1]) or ""
+			picture(e, part[1])
 			e.Lifetime = NumberRange.new(walk.life)
 			e.Speed = NumberRange.new(0)
 			e.LightEmission = 1
@@ -304,7 +313,7 @@ function TrailFx.new(
 		trail.FaceCamera = false
 		trail.Lifetime = spec.life
 		trail.MinLength = 0.05 -- a point every frame: its folds are round
-		trail.Texture = VfxTextures.idOf(spec.texture) or ""
+		picture(trail, spec.texture)
 		trail.TextureMode = Enum.TextureMode.Static -- the rays stay where they were lit
 		trail.TextureLength = spec.tile
 		trail.LightEmission = spec.light
@@ -330,7 +339,7 @@ function TrailFx.new(
 	local flying: { [TrailWalk.Spark]: Splinter } = {}
 	local function splinter(spec: TrailWalk.Sparks): Splinter
 		local l = line("splinter", function(beam: Beam)
-			beam.Texture = VfxTextures.idOf(spec.texture) or ""
+			picture(beam, spec.texture)
 			beam.TextureMode = Enum.TextureMode.Stretch
 			beam.TextureLength = 1
 			beam.FaceCamera = true
@@ -348,7 +357,7 @@ function TrailFx.new(
 		trail.FaceCamera = true
 		trail.Lifetime = spec.tail.life
 		trail.MinLength = 0.05
-		trail.Texture = VfxTextures.idOf("trailSoft") or ""
+		picture(trail, "trailSoft")
 		trail.LightEmission = 1
 		trail.LightInfluence = 0
 		trail.Color = ColorSequence.new(Color3.fromHex(spec.tail.color))
@@ -368,7 +377,7 @@ function TrailFx.new(
 	local drawn: { [TrailWalk.Step]: Drawn } = {}
 	local function dressPicture(texture: string): (Beam) -> ()
 		return function(beam: Beam)
-			beam.Texture = VfxTextures.idOf(texture) or ""
+			picture(beam, texture)
 			beam.TextureMode = Enum.TextureMode.Stretch
 			beam.TextureLength = 1
 			beam.FaceCamera = false
@@ -376,7 +385,7 @@ function TrailFx.new(
 	end
 	local function dressBand(band: TrailWalk.Band): (Beam) -> ()
 		return function(beam: Beam)
-			beam.Texture = VfxTextures.idOf(band.texture) or ""
+			picture(beam, band.texture)
 			beam.TextureMode = Enum.TextureMode.Wrap -- it is laid out as it grows, not stretched
 			beam.FaceCamera = false
 			beam.Segments = SEGMENTS
@@ -389,7 +398,7 @@ function TrailFx.new(
 	end
 	local function dressLine(links: TrailWalk.Links): (Beam) -> ()
 		return function(beam: Beam)
-			beam.Texture = VfxTextures.idOf(links.line.texture) or ""
+			picture(beam, links.line.texture)
 			beam.TextureMode = Enum.TextureMode.Stretch
 			beam.TextureLength = 1
 			beam.FaceCamera = true
@@ -456,7 +465,7 @@ function TrailFx.new(
 				local veil = links.veil
 				if veil then
 					d.veil = line("veil", function(beam: Beam)
-						beam.Texture = VfxTextures.idOf(veil.texture) or ""
+						picture(beam, veil.texture)
 						beam.TextureMode = Enum.TextureMode.Wrap
 						beam.TextureLength = veil.tile
 						beam.FaceCamera = false
