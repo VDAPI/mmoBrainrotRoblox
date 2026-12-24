@@ -43,16 +43,27 @@ def way(pts):
     for _ in range(30):
         out = [out[0]] + [tuple((out[i - 1][k] + 2 * out[i][k] + out[i + 1][k]) / 4 for k in (0, 1)) for i in range(1, len(out) - 1)] + [out[-1]]
     out = out[::4] + ([out[-1]] if (len(out) - 1) % 4 else [])
-    y = [floor(*p) for p in out]
-    for _ in range(3): y = [y[0]] + [(y[i - 1] + y[i] + y[i + 1]) / 3 for i in range(1, len(y) - 1)] + [y[-1]]
-    return [[round(p[0], 2), round(min(v for v in (floor(p[0] + a, p[1] + b) for a in (-2, 0, 2) for b in (-2, 0, 2)) if v is not None) - .2, 2), round(p[1], 2)] for p, h in zip(out, y)]
+    return lay(out)
+
+
+def lay(out):
+    """the rails on the floor: half way between the floor there and the lowest beside it (the slopes swallowed them in the game)"""
+    return [[round(p[0], 2), round((min(v for v in (floor(p[0] + a, p[1] + b) for a in (-2, 0, 2) for b in (-2, 0, 2)) if v is not None) + floor(*p)) / 2, 2), round(p[1], 2)] for p in out]
+
+
+def mill():
+    """from the way in of the Chief's Hall to the ore mill: the buffer stop stands beside it, just outside the fighting floor"""
+    P = [(118.5, 73.6), (124, 65), (128, 55), (134, 47.5), (140.5, 40.5), (146.5, 34), (152.4, 26.6)]
+    P = [tuple(P[i][k] + (P[i + 1][k] - P[i][k]) * j / 4 for k in (0, 1)) for i in range(len(P) - 1) for j in range(4)] + [P[-1]]
+    for _ in range(12): P = [P[0]] + [tuple((P[i - 1][k] + 2 * P[i][k] + P[i + 1][k]) / 4 for k in (0, 1)) for i in range(1, len(P) - 1)] + [P[-1]]
+    return lay(P[::2])
 
 
 HALL = (R[2]['x'], R[2]['z'])
 if sys.argv[2:] == ['lines']:
     a = math.radians
-    L = {1: {'pts': way([(-262, 0), (-250, 0), (HALL[0] - 10.4, HALL[1] + 2.7)])}, 2: {'pts': way([(HALL[0] + 8, HALL[1] + 6.6), (-14, 56), (22, 76), (60, 76), (112, 77), (190, 72)]), 'gone': [[172, 184]]},
-         3: {'pts': way([(HALL[0] + 10, HALL[1] - 3.2), (18, -78), (44, -100)]), 'gone': [[122, 130]]}, 4: {'pts': way([(HALL[0] + 10.4, HALL[1] + .8), (-76, -25)])}}
+    L = {1: {'pts': way([(-262, 0), (-250, 0), (HALL[0] - 10.4, HALL[1] + 2.7)])}, 2: {'pts': way([(HALL[0] + 8, HALL[1] + 6.6), (-14, 56), (22, 76), (60, 76), (110, 76.5)]) + mill()},
+         3: {'pts': way([(HALL[0] + 10, HALL[1] - 3.2), (18, -78), (47, -106), (54.2, -122), (54.2, -134)])}, 4: {'pts': way([(HALL[0] + 10.4, HALL[1] + .8), (-76, -25)])}}
     def seam(b0, b1, h0, h1, k=9):
         """points on the rock of the Chief's Hall from bearing b0, height h0 to b1, h1, and the way into the rock there"""
         pts, out = [], []
@@ -66,6 +77,7 @@ if sys.argv[2:] == ['lines']:
         for _ in range(2):
             pts = [pts[0]] + [[round((pts[i - 1][k] + 2 * pts[i][k] + pts[i + 1][k]) / 4, 2) for k in range(3)] for i in range(1, len(pts) - 1)] + [pts[-1]]
         return {'pts': pts, 'out': out}
+    for p in L[3]['pts'][-3:]: p[1] = max(p[1], -8.25)  # over the sill of the torn bulkhead
     L['veins'] = {1: seam(328, 315, 1, 21, 10), 2: seam(25, 42, 1, 16, 10)}
     json.dump(L, open(os.path.join(HERE, 'lines.json'), 'w')); print({k: len(v['pts']) for k, v in L.items() if k != 'veins'}); sys.exit()
 
@@ -120,6 +132,13 @@ def bay(glb, a, b, y=0, flip=False, s=1):
     put(glb, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, math.degrees(math.atan2(-(b[1] - a[1]), b[0] - a[0])), s, y=y)
 
 
+def rail(back):
+    """a place on the rails to the ore mill, `back` studs before their end: x, z, the turn of a model whose x runs along them, y"""
+    P = LINES['2']['pts'][::-1]; i = 0
+    while back > (L := math.dist(P[i], P[i + 1])): back -= L; i += 1
+    (x, y, z), (u, v, w) = P[i], P[i + 1]; t = back / L; return x + (u - x) * t, z + (w - z) * t, math.degrees(math.atan2(-(z - w), x - u)), y + (v - y) * t
+
+
 # 1 the Pithead ----------------------------------------------------------------------------------------------------
 mouth(1, 1, 46.3, 1, [((0, -12, 17), WARM, 46, 2.6)], 'tipple')
 # 2 the Lift Hall ---------------------------------------------------------------------------------------------------
@@ -134,7 +153,7 @@ bay('trestle_03', (-140.6, -85.4), PTS[-1])
 # 2, the walls: old workings, chocks of logs, rock ribs
 ring('adit', 2, 112, 57, s=1.1); ring('adit', 2, 208, 62, s=1.1); put('adit', -85.2, -84.2, -35.6, 1, [((-3, -4, 27), WARM, 40, 2.6)], y=0)
 ring('orepile', 2, 86, 57, s=1.1, fine=False); ring('wagon_02', 2, 130, 56, turn=20)
-mouth(2, 1, 54.2); mouth(2, 2, None); mouth(2, 5, None)
+mouth(2, 1, 54.2); mouth(2, 2, 66); mouth(2, 5, None)
 cribs(2, 132, 236, 256)
 for b, g, s in ((143, 'rock_buttress_02', 1.2), (75, 'rock_buttress_01', 1.2), (12, 'rock_buttress_02', 1.0), (276, 'rock_buttress_01', 1.25)): ring(g, 2, b, 65, s=s)
 put('wagon', -106, -83.75, -15, 1, y=19.35)
@@ -144,12 +163,12 @@ ring('adit', 1, 292, 46, s=[1, 1, .95]); ring('tent', 1, 222, 42, s=.9)
 cribs(1, 62, 270)
 for b, g in ((150, 'rock_buttress_01'), (205, 'rock_buttress_01'), (318, 'rock_buttress_02')): ring(g, 1, b, 52, s=1.05)
 # 3 the Camp in the Pump Chamber
-put('pump', 60, 114.5, -128, 1, [((0, -11, 7), FIRE, 40, 1.7), ((0, -18, 18), WARM, 42, 1.4)], y=-4.7)
-mouth(3, 2, None); mouth(3, 4, None); mouth(3, 3, None)
+put('pump', 58.6, 112.9, -128, 1.16, [((0, -11, 7), FIRE, 40, 1.7), ((0, -18, 18), WARM, 42, 1.4)], y=-4.7)
+mouth(3, 2, 57); mouth(3, 4, None); mouth(3, 3, None)
 for x, z, t, s in ((-9, 145, 155, 1.1), (11, 150, 180, 1.2), (30, 143, 212, 1.1)): put('tent', x, z, t, s)
 put('firepit', 10, 133.5, 180, 1.15, [((0, 0, 7.5), FIRE, 46, 3.6)])
-ring('pipes', 3, 335, 65); ring('adit', 3, 172, 60, s=[1, 1, .74]); ring('orepile', 3, 140, 60); ring('supplies', 3, 125, 62, fine=False)
-ring('wagon', 3, 195, 57, turn=80); ring('supplies', 3, 248, 62, s=1.1); ring('lamppost', 3, 206, 57, s=1.15, lights=[((0, -4.2, 9), WARM, 40, 2.6)])
+ring('pipes', 3, 335, 65); ring('orepile', 3, 140, 60); ring('supplies', 3, 125, 62, fine=False)
+ring('wagon', 3, 195, 57, turn=80); ring('supplies', 3, 248, 62, s=1.1); ring('lamppost', 3, 187, 55, s=1.15, lights=[((0, -4.2, 9), WARM, 40, 2.6)])
 cribs(3, 326, 157)
 for b, g in ((185, 'rock_buttress_01'), (302, 'rock_buttress_01'), (245, 'rock_buttress_02')): ring(g, 3, b, 68, s=1.05)
 # 4 the Chief's Hall
@@ -158,14 +177,14 @@ for i, v in LINES['veins'].items():
     (x, y, z), (c, q) = v['pts'][4], v['out'][4]; put(f'vein_{i}', 0, 0, 0, y=0, lights=[((x - c * 8, -z + q * 8, y), MITH, 30, 1.1)])
 ring('stamps', 4, 299, 58, turn=0, s=1.05, lights=[((-6, -15, 26), DAY, 46, 3.4)], y=-8)
 put('airshaft', 156.6, 35.1, 12, [.98, .98, 1.02], y=-8); put('airshaft', -153.9, -83.7, 0, [.58, .58, .85], y=0)
-mouth(4, 3, None); ring('orepile', 4, 56, 57, s=1.1); ring('adit', 4, 112, 55, s=[1, 1, .84]); ring('wagon', 4, 262, 52, turn=80); ring('wagon_02', 4, 135, 55); ring('pipes', 4, 228, 56); ring('lamppost', 4, 162, 53, s=1.15); ring('supplies', 4, 67, 57)
+mouth(4, 3, None); ring('orepile', 4, 56, 57, s=1.1); ring('adit', 4, 112, 51, s=[1, .6, .84]); x, z, t, y = rail(1.5); put('buffer', x, z, t, [1, 1.12, 1.35], y=round(y, 2)); ring('wagon_02', 4, 135, 52.3); ring('pipes', 4, 228, 56); ring('lamppost', 4, 162, 53, s=1.15); ring('supplies', 4, 67, 57)
 cribs(4, 48, 150)
 for b, g in ((215, 'rock_buttress_01'), (122, 'rock_buttress_02'), (92, 'rock_buttress_01')): ring(g, 4, b, 62, s=1.1)
 # 5 the Kennel
 put('bulkhead', 54.2, -136, N, 1, [((-6, 9, 8), FIRE, 50, 4)], y=-8.6)
 ring('pens', 5, 349, 58, s=1.2, lights=[((-5, -9, 8), WARM, 34, 2.0)]); ring('pens', 5, 65, 56, s=1.05); ring('pens', 5, 205, 58, s=1.2, lights=[((-5, -9, 8), WARM, 30, 1.6)])
-mouth(5, 5, None); mouth(5, 4, None)
-ring('orepile', 5, 235, 52, s=.9); ring('supplies', 5, 128, 50); ring('wagon_02', 5, 16, 50)
+mouth(5, 5, 45.6); mouth(5, 4, None)
+ring('orepile', 5, 235, 52, s=.9); ring('supplies', 5, 128, 50)
 cribs(5, 28)
 for b, g in ((38, 'rock_buttress_01'), (325, 'rock_buttress_02'), (236, 'rock_buttress_01')): ring(g, 5, b, 56, s=.95)
 # the backs of the halls, seen on the way out

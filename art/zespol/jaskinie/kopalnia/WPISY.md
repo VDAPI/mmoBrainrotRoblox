@@ -48,3 +48,12 @@ wokół portalu: jeśli łuk ma ją zachować, zostawić sam Adit (nic nowego ta
 - Kanał lin ma ok. 2 st. zapasu wokół lin: przy wokselu 4 st. sprawdzić w Studio; w razie styku podnieść `r` dwóch `chimney`.
 - `vein_1/2` i `track_*` są dopasowane do terenu z tej gałęzi: po każdej zmianie `CaveShapes.ashen_mine` przebudować (kolejność wyżej).
 - Pas żużla pod torami jest w podglądzie ząbkowany (siatka 2 st.); silnik miesza materiały łagodniej.
+
+## R05 (po zrzutach z gry): sale 2–5
+- Tory: bez przerw (urwany tor na zrzucie to była celowa luka 12 st. w obozie), szyny i podkłady ok. 0,1–0,2 st. wyżej, bo na pochyłościach ginęły w ziemi. W sali 4 tor
+  skręca do kruszarki i kończy się kozłem oporowym (`buffer`, nowy, 314 trójkątów, kolizja ręczna), w sali 5 wchodzi w pękniętą gródź.
+- Bramy przejść stały w skale, którą gra rysuje grubiej niż plan: 2→3 od strony hali (d 66), 3→2 (d 57), 5→2 (d 45,6) wysunięte do sali.
+- Pompa (rzecz główna sali 3) 1,16× i bliżej środka. Sale 2, 4, 5: rzecz główna bez zmian (wieża, siedziba herszta, gródź).
+- Zdjęte: sztolnia w sali 3 i przewrócony wagonik w sali 5 (tkwiły w skale), wagonik w sali 4 (miejsce kozła). Sztolnia sali 4 płytsza i przed skałą.
+- Gródź: kamień za lewym słupem, bez ciemnej szpary.
+- Do gry: ponowny import `cave_pack_mine_01.glb` razem z kodem. `CaveShapes` bez zmian. Zmiana `lines`: `place.py … lines` → `build.py track_1,track_2,track_3,track_4` → `place.py`.
