@@ -29,13 +29,11 @@ function Slopes.all(_city: any, ground: (x: number, z: number) -> number): { Bui
 				Parts.o({ c = "#6A6560", m = "Slate" }, "shell", { q = true })
 			)
 			bp:endKit()
-			for _, side in { { 4.2, 1.6, 2.6 }, { -2.4, -3.9, 1.9 } } do
-				local r = math.rad(item.rot)
-				local dx, dz = side[1] * s, side[2] * s
-				local x, z = item.x + dx * math.cos(r) + dz * math.sin(r), item.z - dx * math.sin(r) + dz * math.cos(r)
-				bp:beginKit("rock", dx, ground(x, z) - item.y - 0.3, dz, side[3] * s, "detail")
-				bp:endKit()
-			end
+			local r = math.rad(item.rot)
+			local dx, dz = 4.2 * s, 1.6 * s
+			local x, z = item.x + dx * math.cos(r) + dz * math.sin(r), item.z - dx * math.sin(r) + dz * math.cos(r)
+			bp:beginKit("rock", dx, ground(x, z) - item.y - 0.3, dz, 2.6 * s, "detail")
+			bp:endKit()
 		else
 			bp:beginKit("under:bush", 0, 0, 0, s, "detail")
 			bp:endKit()
