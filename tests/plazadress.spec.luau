@@ -62,12 +62,12 @@ describe("The Hall of Fame's pavilion (miasto R21)", function()
 			expect(p.k == nil).toBe(true)
 			expect(p.size).toEqual({ 2.6, 1.3, 0.12 })
 			expect((at[1] + at[2]) / 2).toBeNear(spot.x, 1e-6)
-			expect((at[5] + at[6]) / 2).toBeNear(spot.z + 1.46, 1e-6) -- its face to the square
+			expect((at[5] + at[6]) / 2).toBeNear(spot.z - 1.46, 1e-6) -- its face to the square
 			-- nothing of the stand-in hides the writing
 			for _, q in hall.bp.pieces do
 				if q ~= p and q.lod == "shell" then
 					local v = boxOf(hall, q)
-					local before = v[1] < at[2] and v[2] > at[1] and v[3] < at[4] and v[4] > at[3] and v[6] > at[6]
+					local before = v[1] < at[2] and v[2] > at[1] and v[3] < at[4] and v[4] > at[3] and v[5] < at[5]
 					expect({ i, before } :: any).toEqual({ i, false } :: any)
 				end
 			end
@@ -90,15 +90,15 @@ describe("The Hall of Fame's pavilion (miasto R21)", function()
 			-- the ground the model takes for level
 			expect(math.abs(TownTerrain.heightAt(spot.x, spot.z) - hall.at.y) < 0.05).toBe(true)
 		end
-		-- the model on the map: x 223.8..256.2, z -28.62..-13.8 (its front to the square)
+		-- the model on the map: x 123.8..156.2, z 109.8..124.6 (its front to the square)
 		for _, p in hall.bp.pieces do
 			if p.lod == "shell" then
 				local v = boxOf(hall, p)
 				local inside = v[1] >= fame.board.x - 16.25
 					and v[2] <= fame.board.x + 16.25
 					and v[4] <= hall.at.y + 22.75
-					and v[5] >= fame.board.z - 2.62
-					and v[6] <= fame.board.z + 12.25
+					and v[6] <= fame.board.z + 2.62
+					and v[5] >= fame.board.z - 12.25
 				expect(inside).toBe(true)
 			end
 		end
