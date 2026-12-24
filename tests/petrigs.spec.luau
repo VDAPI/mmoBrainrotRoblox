@@ -323,6 +323,7 @@ T.describe("Pets: their size in the game", function()
 			pet_owl = 1.5,
 			pet_nightowl = 1.5,
 			pet_wisp = 1.5,
+			pet_wraith = 1.5,
 			pet_cat = 1.4,
 			pet_dragon = 1.75,
 			pet_drake = 1.75,
@@ -467,20 +468,22 @@ T.describe("Pets: what the motions do", function()
 		T.expect(m.air).toBe(-1)
 	end)
 
-	T.it("the wisp's crystals orbit round its body", function()
-		local rig = rigOf("pet_wisp")
-		local m = makeMotion("pet_wisp", 6)
-		local first: number? = nil
-		local turned = 0
-		run(m, 3, 0, false, function(posed)
-			local at, tips = joints(rig, posed)
-			local a = math.atan2(tips.Mote1[1] - at.Mote1[1], tips.Mote1[3] - at.Mote1[3])
-			if first then
-				turned = math.max(turned, math.abs((a - first + math.pi) % (2 * math.pi) - math.pi))
-			else
-				first = a
-			end
-		end)
-		T.expect(turned > 1).toBe(true)
+	T.it("the wisps' crystals orbit round their bodies", function()
+		for _, model in { "pet_wisp", "pet_wraith" } do
+			local rig = rigOf(model)
+			local m = makeMotion(model, 6)
+			local first: number? = nil
+			local turned = 0
+			run(m, 3, 0, false, function(posed)
+				local at, tips = joints(rig, posed)
+				local a = math.atan2(tips.Mote1[1] - at.Mote1[1], tips.Mote1[3] - at.Mote1[3])
+				if first then
+					turned = math.max(turned, math.abs((a - first + math.pi) % (2 * math.pi) - math.pi))
+				else
+					first = a
+				end
+			end)
+			T.expect(turned > 1).toBe(true)
+		end
 	end)
 end)

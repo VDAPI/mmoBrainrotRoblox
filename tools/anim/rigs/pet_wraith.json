@@ -1,0 +1,251 @@
+{
+ "model": "pet_wraith",
+ "source": "tools/pets/build.py (Blender bpy, owner 2026-12-11 pet remake)",
+ "units": "studs",
+ "frame": "Blender->Roblox axes (Y up, Blender +Y front -> -Z); x, z from the pet__ref marker, y = 0 at the lowest vertex",
+ "size": [
+  1.053,
+  1.159,
+  1.078
+ ],
+ "bones": [
+  {
+   "name": "PetRoot",
+   "parent": null,
+   "head": [
+    0.0,
+    0.0253,
+    -0.0
+   ],
+   "tail": [
+    0.0,
+    0.0253,
+    -0.2333
+   ]
+  },
+  {
+   "name": "Body",
+   "parent": "PetRoot",
+   "head": [
+    0.0,
+    0.4387,
+    -0.0
+   ],
+   "tail": [
+    0.0,
+    0.5453,
+    -0.0
+   ]
+  },
+  {
+   "name": "Crown",
+   "parent": "Body",
+   "head": [
+    0.0,
+    0.732,
+    -0.0
+   ],
+   "tail": [
+    0.0,
+    0.9587,
+    -0.0
+   ]
+  },
+  {
+   "name": "Flame1",
+   "parent": "Crown",
+   "head": [
+    0.0,
+    0.9587,
+    0.16
+   ],
+   "tail": [
+    0.02,
+    1.0187,
+    0.2467
+   ]
+  },
+  {
+   "name": "Flame2",
+   "parent": "Flame1",
+   "head": [
+    0.02,
+    1.0187,
+    0.2467
+   ],
+   "tail": [
+    0.0533,
+    1.0787,
+    0.3133
+   ]
+  },
+  {
+   "name": "Flame3",
+   "parent": "Flame2",
+   "head": [
+    0.0533,
+    1.0787,
+    0.3133
+   ],
+   "tail": [
+    0.1333,
+    1.092,
+    0.38
+   ]
+  },
+  {
+   "name": "Tail1",
+   "parent": "Body",
+   "head": [
+    0.0,
+    0.492,
+    0.1067
+   ],
+   "tail": [
+    0.0,
+    0.2653,
+    0.2133
+   ]
+  },
+  {
+   "name": "Tail2",
+   "parent": "Tail1",
+   "head": [
+    0.0,
+    0.2653,
+    0.2133
+   ],
+   "tail": [
+    0.0,
+    0.0387,
+    0.3333
+   ]
+  },
+  {
+   "name": "LickL",
+   "parent": "Body",
+   "head": [
+    -0.1333,
+    0.4787,
+    -0.0133
+   ],
+   "tail": [
+    -0.2533,
+    0.1187,
+    -0.04
+   ]
+  },
+  {
+   "name": "LickR",
+   "parent": "Body",
+   "head": [
+    0.1333,
+    0.4787,
+    -0.0133
+   ],
+   "tail": [
+    0.2533,
+    0.1187,
+    -0.04
+   ]
+  },
+  {
+   "name": "ArmL",
+   "parent": "Body",
+   "head": [
+    -0.16,
+    0.6853,
+    -0.0
+   ],
+   "tail": [
+    -0.2733,
+    0.4587,
+    -0.2
+   ]
+  },
+  {
+   "name": "ArmR",
+   "parent": "Body",
+   "head": [
+    0.16,
+    0.6853,
+    -0.0
+   ],
+   "tail": [
+    0.2733,
+    0.4587,
+    -0.2
+   ]
+  },
+  {
+   "name": "LidL",
+   "parent": "Crown",
+   "head": [
+    -0.0701,
+    0.8518,
+    -0.1421
+   ],
+   "tail": [
+    -0.0178,
+    0.8518,
+    -0.1525
+   ]
+  },
+  {
+   "name": "LidR",
+   "parent": "Crown",
+   "head": [
+    0.0701,
+    0.8518,
+    -0.1421
+   ],
+   "tail": [
+    0.1224,
+    0.8518,
+    -0.1316
+   ]
+  },
+  {
+   "name": "Mote1",
+   "parent": "Body",
+   "head": [
+    0.0,
+    0.5453,
+    -0.0
+   ],
+   "tail": [
+    0.48,
+    0.2653,
+    -0.48
+   ]
+  },
+  {
+   "name": "Mote2",
+   "parent": "Body",
+   "head": [
+    0.0,
+    0.5453,
+    -0.0
+   ],
+   "tail": [
+    -0.4667,
+    0.4387,
+    0.44
+   ]
+  },
+  {
+   "name": "Mote3",
+   "parent": "Body",
+   "head": [
+    0.0,
+    0.5453,
+    -0.0
+   ],
+   "tail": [
+    0.4133,
+    1.0787,
+    0.5067
+   ]
+  }
+ ]
+}
