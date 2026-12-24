@@ -5,7 +5,7 @@ Budowa: `python3 build.py [--only bard,flowers,cider] [--render bard_1,bard_1d,.
 
 - **bard**: ośmiokątny podest ze starych desek (wys. 1.1, jeden stopień), namiotowy dach granat/kość słoniowa z falbaną na 4 słupach,
   rozsunięta kotara, lutnia na stojaku, stołek na dywanie, bęben, kosz ze zwojami, skrzynka z monetami, 4 lampiony (2 przy słupach, 2 na
-  brzegu podestu), półkole 4 ław, przejście środkiem 4.4 studa.
+  brzegu podestu), półkole 4 ław, przejście środkiem 4.1 studa.
 - **flowers**: trzy stopnie z 11 wiadrami i donicami (tulipany, łubiny, żółte gwiazdy, kremowe stokrotki; każdy kwiat na łodydze), wózek
   na dwóch kołach pełen kwiatów, 2 konewki, kosz ciętych kwiatów, markiza zieleń/kość, 2 lampiony przy słupach.
 - **cider**: leżąca beczka 6.4 studa na wozie z kranem nad ladą, złote jabłko (lada i oba dna), 3 beczki-stoliki z kuflami, 2 ławy, stos
@@ -42,7 +42,7 @@ podane bez niego. Przy eksporcie przez `tools/kit/town_models.py` znacznika nie 
 			{ -2.72, 4.47, 4.7, 0.6, 0.6, 7.2, 0 },
 			{ 2.72, 4.47, 4.7, 0.6, 0.6, 7.2, 0 },
 			{ 2, 0.75, 1.95, 1.9, 1.9, 1.7, 0 },
-			-- the listeners' benches: free ways of 4.4 in the middle and 1.5 between the pairs
+			-- the listeners' benches: free ways of 4.1 in the middle and 1.4 between the pairs
 			{ -7.09, -1.12, 0.74, 3.4, 1.15, 1.48, -68 },
 			{ -3.83, -4.88, 0.74, 3.4, 1.15, 1.48, -30 },
 			{ 3.83, -4.88, 0.74, 3.5, 1.15, 1.48, 30 },
