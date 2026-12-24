@@ -567,7 +567,7 @@ BRIDGES = [
     dict(id="mostMlynski", name="Most Młyński", kind="wood", x=34, z=260, rot=96, len=72, w=16, y1=5, y2=3),
     dict(id="mostSukienniczy", name="Most Sukienniczy", kind="stone", x=74, z=-66, rot=90, len=44, w=18, y1=4,
          y2=3),
-    dict(id="mostMaga", name="Most Maga", kind="stone", x=-152, z=-284, rot=90, len=66, w=7, y1=14, y2=22),
+    dict(id="mostMaga", name="Most Maga", kind="stone", x=-152, z=-284, rot=90, len=66, w=14, y1=14, y2=22),
 ]
 
 SQUARES = [

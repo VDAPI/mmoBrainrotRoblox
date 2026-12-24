@@ -28,7 +28,8 @@ export type Landmark = {
 	deg: number,
 	dist: number,
 	height: number, -- studs the model is scaled to
-	turn: number?, -- yaw in degrees
+	turn: number?, -- yaw in degrees (`far`: off facing the map's centre)
+	far: boolean?, -- a mountain drawn over a neighbour map too, in place of the `far` arcs once all of them are imported
 }
 
 export type Horizon = {
@@ -119,6 +120,21 @@ local Horizons: { [string]: Horizon } = {
 			},
 		},
 		landmarks = {
+			-- 2026-12-24: the Blender massifs (art miasto.gory-horyzont) in the place of the two far arcs above
+			{ model = "city_massif_01", deg = 270, dist = 1560, height = 600, turn = 0, far = true },
+			{ model = "city_massif_03", deg = 244, dist = 1500, height = 500, turn = 8, far = true },
+			{ model = "city_massif_02", deg = 218, dist = 1640, height = 460, turn = -6, far = true },
+			{ model = "city_massif_01", deg = 192, dist = 1580, height = 620, turn = -14, far = true },
+			{ model = "city_massif_03", deg = 168, dist = 1500, height = 470, turn = 0, far = true },
+			{ model = "city_massif_02", deg = 143, dist = 1580, height = 430, turn = 10, far = true },
+			{ model = "city_massif_04", deg = 117, dist = 1560, height = 330, turn = 0, far = true },
+			{ model = "city_massif_04", deg = 92, dist = 1640, height = 270, turn = -12, far = true },
+			{ model = "city_massif_02", deg = 66, dist = 1620, height = 300, turn = 6, far = true },
+			{ model = "city_massif_03", deg = 40, dist = 1540, height = 370, turn = -10, far = true },
+			{ model = "city_massif_02", deg = 14, dist = 1640, height = 380, turn = 0, far = true },
+			{ model = "city_massif_04", deg = 348, dist = 1560, height = 330, turn = 8, far = true },
+			{ model = "city_massif_03", deg = 322, dist = 1500, height = 440, turn = -6, far = true },
+			{ model = "city_massif_02", deg = 296, dist = 1620, height = 470, turn = 4, far = true },
 			{ model = "desert_landmark_01", deg = 272, dist = 1130, height = 300, turn = 90 },
 			{ model = "forest_horizon_01", deg = 352, dist = 920, height = 150 },
 		},

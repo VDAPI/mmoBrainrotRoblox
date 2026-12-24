@@ -8863,3 +8863,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   `far = true` (`Data/Horizons`, min. 1000 studów od środka) rysują się mimo to i znikają stopniowo przy przejściu granicy.
 - 2026-12-24 (miasto): Wyspa Sukiennic dostała kamienne nabrzeże jak pozostałe brzegi (`plan.py compute_quays(isle)`), a arena brukowany
   dziedziniec z flagami klas (bez poprzeczek, żeby nie było krzyża), koszami ognia i kramami (`PLAZA`, `Props` Flag*/Brazier).
+- 2026-12-24 (miasto): horyzont miasta to 14 masywów z 4 modeli (`landmarks` z `far`); dopóki brakuje choć jednego modelu, stoją za nie
+  masywy z klinów (`arcs` z `far`). Most Maga ma 12 studów jezdni i własny GLB z ręcznymi kolizjami (`v4_kolizje.txt`, łuki wolne dla
+  pływających). Ratusz: skrzydło rady po stronie +X; okna bez ślemienia (krzyże), zasada poprawiona w STYL.md.

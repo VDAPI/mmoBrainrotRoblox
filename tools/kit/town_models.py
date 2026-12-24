@@ -1312,16 +1312,19 @@ SPECS = {
     # inside (the owner: the Cloth Hall's interior too bright; WPISY's values). The banker behind the counter's
     # middle window, facing the door (WPISY's second spot: the hall is the bank).
     'city_townhall_01': {
-        'label': 'miasto.ratusz vA2', 'glb': 'vA2.glb', 'hide': [], 'cap': 14,
-        'ground': (-26, -28, 26, 26),
+        'label': 'miasto.ratusz v4', 'glb': 'v4.glb', 'hide': [], 'cap': 14,
+        'ground': (-26, -28, 44, 26),
         'groundfn': lambda x, y: -3.0, 'under': 0.3, 'walls': True,
         'interior': ((-18.2, -8.2, -1, 18.2, 19.6, 12), ['dach_']),
-        'add': [lambda deep: ramp((-11.0, 11.0), (-19.5, -15.0), (-3.0, 0), deep)],
-        'lights': [point((0, -20.1, 1.6), 18, 2), point((18.9, 6.5, 7.0), 18, 2), point((0, 4.1, 3.2), 8, 0.8),
+        'add': [lambda deep: ramp((-11.0, 11.0), (-19.5, -15.0), (-3.0, 0), deep),
+                lambda deep: ramp((24.3, 31.2), (-17.0, -12.5), (-3.0, 0), deep)],
+        'lights': [point((27.75, -6.5, 8.2), 20, 1.9),
+                   point((0, -20.1, 1.6), 18, 2), point((18.9, 6.5, 7.0), 18, 2),
                    point((0, -1.5, 8.5), 16, 1.4), point((0, 8.4, 8.3), 16, 1.4), point((0, -12.0, 9.0), 16, 1.6),
                    point((0, -10.9, 47.4), 30, 2.2), point((0, 15.6, 4.6), 10, 1.2, FIRE)],
         'npcs': {'banker': ((0, 5.6, 0), (0, -8.0))},
-        'core': [(-19.0, -15.6, 19.6, 19.6), (-11.6, -21.0, 11.6, -15.6)],
+        'core': [(-19.0, -15.6, 19.6, 19.6), (-11.6, -21.0, 11.6, -15.6),
+                 (19.6, -12.8, 38.0, 1.8), (22.6, -18.1, 32.9, -12.8)],
         'sign': (16.5, -22.5, -3.0), 'arrive': (0, -23.5, -3.0),
     },
     # The Stable under the Horseshoe (miasto.stajnia vA4): the hall, its yard (front, -Y) and the paddock (+X) on one
@@ -1683,7 +1686,10 @@ KIT = {
     # miasto R06 (2026-12-16): the five bridges of plan B (art miasto.mosty v02, one root empty each, its pivot the
     # bridge's middle on the water); their collision, deck, lights and the Mill's wheel: tools/kit/bridge_models.py.
     # R07: v03 (Most Kupiecki without its two stalls; the other four bridges as in v02)
-    **{'city_bridge_%s_01' % k: 'mosty v03.glb' for k in ('merchant', 'royal', 'castle', 'mill', 'mage')},
+    # 2026-12-24: the wide Mage's Bridge; the city's far mountains (Data/Horizons `far` landmarks)
+    'city_bridge_mage_02': 'most-maga v4.glb',
+    **{'city_massif_0%d' % (i + 1): 'gory-horyzont v2_%s.glb' % c for i, c in enumerate('abcd')},
+    **{'city_bridge_%s_01' % k: 'mosty v03.glb' for k in ('merchant', 'royal', 'castle', 'mill')},
     # miasto R10 (2026-12-18, owner 100/100): the houses (Data/Kit house:*) and the fillers (prop:fill*), several root
     # empties per file like the stalls; the names keep the art's (tools/studio/sort_imports routes city_townhouse_* and
     # city_fill_* to Kit.city)

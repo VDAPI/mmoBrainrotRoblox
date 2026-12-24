@@ -18615,3 +18615,5 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   wystają o 0,2 studa dalej w bok (linia światła bez przerwy).
 - Narzędzia: `tools/postac/bron` (modele, rendery, plansze), `tools/studio/import_weapon_fx.luau`. Paczka:
   `garderoba/do_importu/efekty-broni` + `CO-WGRAC-efekty-broni.txt`. Bez Studio.
+- Miasto, ciąg dalszy 2026-12-24: `city_massif_01..04`, `city_bridge_mage_02`, `city_townhall_01` v4 (art `gory-horyzont`, `most-maga`,
+  `ratusz`), `Data/Horizons`, `HorizonController`, `BridgeModels` (`tools/kit/bridge_models.py READY`), GLB w `do_importu`.

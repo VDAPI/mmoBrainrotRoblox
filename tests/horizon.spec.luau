@@ -54,6 +54,10 @@ describe("Horizon (W12)", function()
 				expect(`{mapId} {r + reach < room}`).toBe(`{mapId} true`)
 			end
 			for _, mark in def.landmarks do
+				-- (the massifs are up to 680 studs deep at 560 high)
+				if mark.far then
+					expect(mark.dist - mark.height * 0.65 > 1000).toBe(true)
+				end
 				expect(mark.dist > half and mark.dist + mark.height < room).toBe(true)
 			end
 		end

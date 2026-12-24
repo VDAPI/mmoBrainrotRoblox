@@ -2,6 +2,7 @@
 -- W02: the asset kit (Data/Kit, Logic/KitPick) and the kit slots of the generators (Logic/TownGen/Blueprint).
 
 local Blueprint = require("../src/shared/Logic/TownGen/Blueprint")
+local Horizons = require("../src/shared/Data/Horizons")
 local CauldronShape = require("../src/shared/Logic/CauldronShape")
 local Kit = require("../src/shared/Data/Kit")
 local KitColors = require("../src/shared/Data/KitColors")
@@ -131,6 +132,11 @@ describe("Blender kit models (miasto R03)", function()
 		-- R06 (2026-12-16): the Blender bridges are kit models placed by the plan (Data/Town/BridgeModels), not slots
 		for _, bridge in Town.bridgeModels do
 			used[bridge.model] = true
+		end
+		for _, h in Horizons.byMap do -- 2026-12-24: the horizon's mountains
+			for _, mark in h.landmarks do
+				used[mark.model] = true
+			end
 		end
 		used[CauldronShape.MODEL] = true -- miasto R22: World/Cauldron
 		used.city_signpost_04 = true -- miasto R23: World/Prefabs.signpost
