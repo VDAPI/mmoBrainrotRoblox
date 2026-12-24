@@ -8788,3 +8788,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   rzeźbionych fryzurach: wystają za kołnierz do 0,21, 0,07 i 0,23). Kapelusz Wędrowca: widać tylko krótką, kucyk i wojownika, dolną część.
 - Barwi się: Władca czerń munduru, peleryny i kołnierza, Wędrowiec indygo szaty i kamizeli. Ikony w `ui_shop_10.png` (pola 7 i 8), arkusz
   czeka na Gwiezdną Suknię.
+
+## 2026-12-24 kreator: podgląd bez nakrycia głowy
+- „Nowy bohater” i „Wygląd” zdejmują hełm, kaptur i kapelusz stroju (ciało B) na zakładkach Twarz, Włosy, Zarost, Ozdoby; na Sylwetce strój jest
+  cały (`LookShots.bareHead`). Zarost zostaje w podglądzie: gracz też go wybiera, a „Losuj” ma pokazać cały wynik.
