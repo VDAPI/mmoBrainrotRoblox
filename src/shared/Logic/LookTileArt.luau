@@ -1,8 +1,9 @@
 --!strict
--- The pictures of the look picker's tiles (Data/LookTiles): which layers a choice has, the part of them a tile of
+-- The pictures of the look picker's tiles (Data/LookTiles, the starting outfits of Data/StarterOutfits): which layers a choice has, the part of them a tile of
 -- another shape shows and the colour each layer is multiplied by (docs/zespol/kreator/okno/OKNO.md, "Miniatury").
 -- Colours are three numbers 0..1, pure (UI/Components/LookPicker/Tile makes a Color3 of them).
 
+local StarterOutfits = require("../Data/StarterOutfits")
 local LookTiles = require("../Data/LookTiles")
 
 local LookTileArt = {}
@@ -18,6 +19,10 @@ LookTileArt.HAIR_GREY = table.freeze({ 0.57, 0.57, 0.6 })
 
 -- Every layer of a choice from the bottom up, nil while the atlas has no picture of it.
 function LookTileArt.layers(id: string, data: any?): ({ Layer }?, number)
+	local starter = if data then nil else StarterOutfits.picture(id)
+	if starter then
+		return { starter }, 0
+	end
 	local source = data or LookTiles
 	local tile = source.tiles[id]
 	local frame = tile and source.frames[tile.frame]

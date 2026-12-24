@@ -641,7 +641,11 @@ function ScreenController.Start()
 					task.wait(0.1)
 				end
 				task.wait(0.2) -- the entry's MapTransition comes before its model; let it land
-				while waiting() and player:GetAttribute("VaelInTransit") == true do
+				-- 2026-12-24: ...and to the generation of the open maps' lists (TownDetailController's VaelWarming)
+				while
+					waiting()
+					and (player:GetAttribute("VaelInTransit") == true or player:GetAttribute("VaelWarming") == true)
+				do
 					task.wait(0.1)
 				end
 				task.wait(0.3) -- the first frames of the world draw under it

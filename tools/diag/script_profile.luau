@@ -23,14 +23,25 @@ local function report(side: string, json: string)
 		print(
 			string.format(
 				"[profile] %s %7.2f ms/s  %s  %s:%s",
-				side, (f.TotalDuration or 0) / 1000 / SECONDS, f.Name or "(anonymous)", f.Source or "?", tostring(f.Line or 0)
+				side,
+				(f.TotalDuration or 0) / 1000 / SECONDS,
+				f.Name or "(anonymous)",
+				f.Source or "?",
+				tostring(f.Line or 0)
 			)
 		)
 	end
 	for _, c in data.Categories or {} do
 		local node = (data.Nodes or {})[c.NodeId]
 		if node then
-			print(string.format("[profile] %s category %s %.2f ms/s", side, c.Name, (node.TotalDuration or 0) / 1000 / SECONDS))
+			print(
+				string.format(
+					"[profile] %s category %s %.2f ms/s",
+					side,
+					c.Name,
+					(node.TotalDuration or 0) / 1000 / SECONDS
+				)
+			)
 		end
 	end
 end

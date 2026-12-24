@@ -35,6 +35,7 @@
 --              choice is worn through the look. Made below from the choice lists, `unlock` = { field, choice }.
 
 local ClassLooks = require("./ClassLooks")
+local StarterOutfits = require("./StarterOutfits")
 
 export type Kind =
 	"outfit"
@@ -1515,6 +1516,27 @@ classOutfit("outfit_mage_autumn", "Mage", 500, "☘", {
 	wear("hood", "second"),
 	wear("sash", "trim"),
 }, { bodyB = "druid_jesieni" })
+
+-- Owner 2026-12-24: the simple starting outfits (Data/StarterOutfits), free for every account: the class's own outfit in
+-- another cut and colour. Until the body and the outfit are in the place the class's kit stands in.
+local STARTER_ICON: { [string]: string } = { Warrior = "⬢", Mage = "❖", Hunter = "♣", Cleric = "☆" }
+for _, classId in StarterOutfits.ROWS do
+	local class = assert(ClassLooks.get(classId))
+	for _, starter in StarterOutfits.of(classId) do
+		if starter.cosmetic and starter.cloth then
+			local spec = table.clone(class.outfit)
+			spec.colors = table.clone(spec.colors)
+			spec.colors.main = starter.cloth
+			spec.bodyB = starter.id
+			add(starter.cosmetic, "outfit", 0, STARTER_ICON[classId], starter.cloth, {
+				class = classId,
+				color2 = spec.colors.second,
+				free = true,
+				outfit = spec,
+			})
+		end
+	end
+end
 
 -- Owner 2026-12-16 (postac R01/R02, accepted at 100): the outfits made on body B (tools/postac/stroje, Data/OutfitsB):
 -- layered clothing with painted textures on the slim body, one per class. Until the body and the outfit are in the

@@ -1635,6 +1635,16 @@ def lua_vec(v):
     return "{ " + ", ".join(lua_num(c) for c in v) + " }"
 
 
+OUTFITS_HEAD = "local outfits: { [string]: Outfit } = {"
+
+
+def old_tail(path):
+    """What stands after the outfits, by hand: the free starting outfits cut from the class ones (Data/StarterOutfits)."""
+    with open(path, encoding="utf-8") as fh:
+        lines = fh.read().split("\n")
+    return lines[lines.index("}", lines.index(OUTFITS_HEAD)) + 1 :]
+
+
 def old_outfits(path):
     """The outfit entries of the file written before (their lines as they stand), in order: an outfit not rebuilt now
     keeps its entry (R03 built only its four; R02's stay as imported)."""
@@ -1642,12 +1652,12 @@ def old_outfits(path):
         return []
     with open(path, encoding="utf-8") as fh:
         lines = fh.read().split("\n")
-    head = "OutfitsB.outfits = table.freeze({"
+    head = OUTFITS_HEAD
     if head not in lines:
         return []
     blocks, cur, oid = [], None, None
     for ln in lines[lines.index(head) + 1 :]:
-        if ln.startswith("} :: { [string]: Outfit })"):
+        if ln == "}":
             break
         m = re.match(r"^\t(\w+) = \{$", ln)
         if m and cur is None:
@@ -1749,6 +1759,8 @@ def write_luau(path, body, rest, rigs, outfits):
         "\thair: (\"all\" | \"low\" | \"none\")?,",
         "}",
         "",
+        "local StarterOutfits = require(\"./StarterOutfits\")",
+        "",
         "local OutfitsB = {}",
         "",
         "-- the hip joint over the soles at scale 1 (the block body: 2.04)",
@@ -1764,14 +1776,14 @@ def write_luau(path, body, rest, rigs, outfits):
         for name in sorted(rigs[p]):
             lines.append(f"\t\t{name} = {lua_vec(rigs[p][name])},")
         lines.append("\t} :: { [string]: Vec }),")
-    lines += ["} :: { [string]: { [string]: Vec } })", "", "OutfitsB.outfits = table.freeze({"]
-    kept = old_outfits(path)
+    lines += ["} :: { [string]: { [string]: Vec } })", "", OUTFITS_HEAD]
+    kept, tail = old_outfits(path), old_tail(path)
     for oid, block in kept:
         lines.extend(outfit_lines(oid, outfits[oid], rest) if oid in outfits else block)
     for oid, o in outfits.items():
         if oid not in dict(kept):
             lines.extend(outfit_lines(oid, o, rest))
-    lines += ["} :: { [string]: Outfit })", "", "return table.freeze(OutfitsB)", ""]
+    lines += ["}"] + tail
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines))
 

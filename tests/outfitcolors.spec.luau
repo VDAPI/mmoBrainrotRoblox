@@ -32,7 +32,8 @@ describe("Wardrobe outfits", function()
 	it("two outfits on one kit never look the same", function()
 		local looks: { { id: string, kit: string, colors: { [string]: string } } } = {}
 		for _, def in Cosmetics.list do
-			if def.kind == "outfit" and def.class then
+			-- a free starting outfit is a cut of the class's own on body B; its kit only stands in for it
+			if def.kind == "outfit" and def.class and not def.free then
 				local spec: any =
 					CharacterLook.resolve({ classId = def.class, outfitId = def.id, robloxAvatar = false } :: any)
 				if spec.kit and spec.kitColors then

@@ -8,9 +8,21 @@ local serde = require("@lune/serde")
 
 local BodyLooks = require("../../../../src/shared/Data/BodyLooks")
 local ClassLooks = require("../../../../src/shared/Data/ClassLooks")
+local StarterOutfits = require("../../../../src/shared/Data/StarterOutfits")
 local LookLayout = require("../../../../src/shared/Logic/LookLayout")
+local LookShots = require("../../../../src/shared/Logic/LookShots")
 local TextCaps = require("../../../../src/shared/Logic/TextCaps")
 local WindowFrame = require("../../../../src/shared/Logic/WindowFrame")
+local pl = require("../../../../src/shared/Data/Localization/pl") :: { [string]: string }
+
+local outfits: { [string]: any } = {}
+for _, classId in StarterOutfits.ROWS do
+	local list = {}
+	for i, starter in StarterOutfits.of(classId) do
+		list[i] = { cell = StarterOutfits.picture(starter.id), name = pl[`look.outfit.{starter.id}`] }
+	end
+	outfits[classId] = list
+end
 
 local COUNTS: { [string]: number } = {
 	face = #ClassLooks.FACES,
@@ -24,6 +36,7 @@ local COUNTS: { [string]: number } = {
 	paint = #ClassLooks.PAINTS,
 	paintColor = #ClassLooks.PAINT_COLORS,
 	body = #BodyLooks.presets,
+	outfit = LookLayout.K.columnsOutfit,
 }
 
 local out: { [string]: any } = {}
@@ -59,10 +72,12 @@ do
 		pages[tab] = places
 	end
 	local words: { number } = {}
-	for i, word in { "Twarz", "Włosy", "Zarost", "Ozdoby", "Sylwetka" } do
-		words[i] = TextCaps.width(word, 17)
+	local art: { boolean } = {}
+	for i, tab in if case.creator then LookShots.CREATOR_TABS else LookShots.TABS do
+		words[i] = TextCaps.width(pl[`look.tab.{tab}`], 17)
+		art[i] = true
 	end
-	local widths, pad = LookLayout.tabWidths(window.tabs.right - window.tabs.left, words, true, case.phone)
+	local widths, pad = LookLayout.tabWidths(window.tabs.right - window.tabs.left, words, art, case.phone)
 	out[name] = {
 		window = window,
 		pages = pages,
@@ -74,4 +89,5 @@ do
 			else nil,
 	}
 end
+out.outfits = outfits
 fs.writeFile(process.args[1], `window.UKLAD = {serde.encode("json", out)};\n`)

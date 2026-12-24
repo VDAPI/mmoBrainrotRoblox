@@ -10,4 +10,5 @@ lune run tools/town_lamps.luau
 lune run tools/town_furniture.luau
 lune run tools/town_lamps.luau
 lune run tools/town_edges.luau # R30: last, off the lamps and the furniture
+lune run tools/town_slopes.luau # R31: the slopes' boulders and bushes, off everything else
 stylua src/shared/Data/Town

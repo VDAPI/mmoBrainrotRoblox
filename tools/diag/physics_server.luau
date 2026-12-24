@@ -17,7 +17,12 @@ local function measure(name: string)
 	print(
 		string.format(
 			"[physics server] %-24s avg %6.2f ms | %d frames, moving %d, contacts %d, monsters %d",
-			name, sum / n, n, Stats.MovingPrimitivesCount, Stats.ContactsCount, #workspace.Monsters:GetChildren()
+			name,
+			sum / n,
+			n,
+			Stats.MovingPrimitivesCount,
+			Stats.ContactsCount,
+			#workspace.Monsters:GetChildren()
 		)
 	)
 end
