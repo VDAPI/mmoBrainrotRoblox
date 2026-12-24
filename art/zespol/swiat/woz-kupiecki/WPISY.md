@@ -1,4 +1,16 @@
-# Wpisy do plików wspólnych: swiat.woz-kupiecki v02
+# Wpisy do plików wspólnych: swiat.woz-kupiecki v03
+
+v03 (2026-12-24, po ocenie krytyka 87). Zastępuje v02 pod tą samą nazwą `world_merchant_waystation_01`; układ bez zmian.
+
+- Sznur lampek od słupa przy ognisku kończy się na haku na narożnym słupie wykusza (`BAY_HOOK`), nie w oknie.
+- Proporce bramy: ostry koniec, złota listwa i złoty pierścień kupców, na obu stronach słupów.
+- Skrzydło stajenne: tablica ze złotą podkową zamiast pustej żółtej deski.
+- **Zmiana w danych ustawienia**: `sink` 0.1 → 0 (ubita ziemia leżała na równi z trawą i migotała: 1117 → 48 st. kw.).
+- 30 275 trójkątów, 22 obiekty.
+
+---
+
+# v02 (poprzednia wersja; punkty niewymienione wyżej nadal obowiązują)
 
 v02 (2026-12-24, po ocenie krytyków 67: „goły trawnik, brak bruku, brak bramy, pusty środek, zwykła karczma, gołe tyły
 kramów”). Zastępuje v01 pod tą samą nazwą `world_merchant_waystation_01`; **ten sam początek układu, skala 1, obrót,

@@ -1,5 +1,7 @@
-"""Postój Kupców v02 (swiat.woz-kupiecki): the merchants' waystation on the Kupiecki Trakt, Szepczące Łąki (lvl 1-20).
+"""Postój Kupców v03 (swiat.woz-kupiecki): the merchants' waystation on the Kupiecki Trakt, Szepczące Łąki (lvl 1-20).
 
+v03 (critics, 2026-12-24: 87): the lanterns' string ends on a hook of the bay's corner post, not in its window; pointed
+gate pennants with the merchants' gold ring; a gold horseshoe on the stable's board.
 v02 (critics, 2026-12-24: a bare lawn, no gate, a plain inn, bare stall backs): the yard is packed earth with worn
 cobbles in rings round the campfire, a strip of setts to the road and one to the inn. Over the pull-in stands a timber
 gate with a bowed shingled beam and a broad board with a covered wagon. The inn "Pod Złotym Kuflem" is a crooked house
@@ -14,7 +16,7 @@ Units: 1 Blender unit = 1 stud. Origin = centre of the yard at ground level. The
 One object per element group (postoj_<group>), each with its own material slots, object origin = bottom centre;
 the 1-stud marker cube `world_merchant_waystation_01__ref` sits at the scene origin.
 
-    /tmp/bpyenv/bin/python build.py --ver v02 [--no-render] [--samples 24] [--shots 1234] [--pct 100]
+    /tmp/bpyenv/bin/python build.py --ver v03 [--no-render] [--samples 24] [--shots 1234] [--pct 100]
 """
 import math
 import os
@@ -33,7 +35,7 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v02')
+VER = arg('--ver', 'v03')
 SAMPLES = int(arg('--samples', '24'))
 RENDER = '--no-render' not in argv
 REF = 'world_merchant_waystation_01'
@@ -904,6 +906,7 @@ WELL = (10.5, 12.0)
 FIRE = (-4.0, 2.0)
 LAMPS = [(-27.0, -43.5), (-20.0, -22.0), (14.0, -18.0), (-15.0, 14.0), (15.5, 23.0), (-37.0, -9.6), (47.0, -21.0), (-36.0, 7.5)]
 GATE = (1.0, -44.2, 13.0)        # middle x, y, half the opening
+BAY_HOOK = (-21.97, 26.68, 15.36)   # the hook on the inn's bay, its east corner post
 
 
 def tankard(M, s=1.0):
@@ -975,6 +978,8 @@ def inn():
             for sx in (-1, 1):
                 beam('belki', (sx * (bw / 2 - 0.4), -0.1, 14.0), (sx * 2.0, -0.1, 16.2), 0.4)
             tankard(mtx((0, -0.45, 18.6)), 1.0)
+        beam('metal', (x1 - 0.28, yb - 0.1, 15.3), (x1 - 0.28, yb - 0.75, 15.3), 0.16)     # BAY_HOOK
+        beam('metal', (x1 - 0.28, yb - 0.72, 15.24), (x1 - 0.28, yb - 0.72, 15.62), 0.14)
         for xx, rz in ((x0, -1), (x1, 1)):
             with place((xx, (yb - D / 2 - 1) / 2, 0), rz=rz * math.pi / 2):
                 posts(3.6, 8.1, 16.4, (), t=0.4)
@@ -1102,7 +1107,11 @@ def stable_wing():
         boxr('deski2', -W / 2, W / 2 + j, -D / 2 - j, D / 2, 7.6, 11.0)
         with side(W, D, 'f', j):
             posts(W, 7.6, 11.0, (-5.4, -2.0, 2.0, 5.4), t=0.45)
-            fbox('siano', -1.5, 1.5, -0.7, 0, 8.0, 9.8)
+            # the stable's board: a gold horseshoe, its heels up
+            prism2('belki', [(-1.45, 8.15), (1.45, 8.15), (1.6, 9.9), (0.9, 10.35), (-0.9, 10.35), (-1.6, 9.9)], 0.3, mtx((0, -0.5, 0)))
+            shoe = [math.radians(-235 + 290 * i / 8) for i in range(9)]
+            for a0, a1 in zip(shoe, shoe[1:]):
+                hull('zloto', [(q * math.cos(a), y_, 9.2 + 1.06 * q * math.sin(a)) for a in (a0, a1) for q in (0.44, 0.8) for y_ in (-0.78, -0.6)])
             win(-3.7, 1.6, 8.6, 10.2, 't')
             win(3.7, 1.6, 8.6, 10.2, 't')
         with side(W, D, 'r', j):
@@ -1171,8 +1180,11 @@ def gate():
             beam('belki', (x - sx * 0.4, 0, 10.0), (x - sx * 3.8, 0, 14.0), 0.6)
             boxr('belki', x - 0.35, x + 0.35, -2.0, -0.5, 9.2, 9.6)
             lantern((x, -1.6, 10.2), 1.0)
-            beam('p_nieb' if sx < 0 else 'p_czerw', (x, -0.72, 4.4), (x, -0.72, 8.6), 0.12, 1.5)
-            hull('p_nieb' if sx < 0 else 'p_czerw', [(x + dx, -0.72 + dy, z) for dy in (-0.06, 0.06) for dx, z in ((-0.75, 4.4), (0.75, 4.4), (-0.75, 3.6), (0.75, 3.6), (0, 4.4))])
+            for f in (0, math.pi):                       # a pennant on either face: a point below, the gold ring on it
+                with place((x, 0, 0), rz=f):
+                    prism2('p_nieb' if sx < 0 else 'p_czerw', [(-1.05, 8.9), (1.05, 8.9), (0.95, 5.2), (0, 3.3), (-0.95, 5.2)], 0.12, mtx((0, -0.8, 0)))
+                    prism2('zloto', [(-1.15, 8.6), (1.15, 8.6), (1.15, 8.95), (-1.15, 8.95)], 0.2, mtx((0, -0.84, 0)))
+                    ring_flat((0, -0.9, 6.7), 0.42, 0.72, 12, 'zloto')
         n = 6
         P = [Vector((-h - 1.6 + (2 * h + 3.2) * k / n, 0, 14.0 + 1.1 * math.sin(math.pi * k / n))) for k in range(n + 1)]
         rr = random.Random(8)
@@ -1359,7 +1371,7 @@ def bunting():
     string((-20.0, -22.0, 9.0), (GATE[0] - GATE[2], GATE[1], 14.0), 2.2, 7)
     string((GATE[0] + GATE[2], GATE[1], 14.0), (14.0, -18.0, 9.0), 2.2, 7)
     string((-20.0, -22.0, 9.0), (-37.0, -9.0, 9.0), 1.6, 5, light=False)
-    string((-15.0, 14.0, 9.0), (-26.4, 28.6, 13.0), 1.6, 5)
+    string((-15.0, 14.0, 9.0), BAY_HOOK, 1.4, 4)      # to the hook on the bay's corner post, clear of its window
 
 
 def inn_yard():
