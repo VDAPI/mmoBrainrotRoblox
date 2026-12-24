@@ -149,6 +149,18 @@ BOXES = {
     # the skull on its step (seen from the front, its back in the rock); the armoury: its wall, the racks, the leaning shields
     'cave_crypt_crownskull_01': [(-10.5, -6.5, -1, 10.5, 8, 14)],
     'cave_crypt_armory_01': [(-21.5, -2.2, -1, 21.5, 3, 14), (-20.5, -4.4, -1, -4.6, -2.2, 9), (4.6, -4.4, -1, 20.5, -2.2, 9)],
+    # the Smugglers' Hideout: the quay, its jetty and the crane's staging are walked on (0.95 over the floor); the goods on
+    # them, the lantern and mooring posts
+    'cave_smugglers_dock_01': [(-26.3, 0, -1, -9, 9, 0.95), (-18.7, 9, -1, -11.3, 31.4, 0.95), (17.2, 0.3, -1, 26.8, 9.7, 0.95),
+                               (-26.1, 0.5, -1, -20.2, 8.2, 9.7), (21.9, 0.3, -1, 24.8, 5.2, 3.95),
+                               (-17.2, 23.2, -1, -14.2, 29.2, 4.15), (-20.2, 5.2, -1, -17.2, 8.2, 3.75)],
+    # the lugger on its trestles, the mast on its blocks
+    'cave_smugglers_repair_01': [(-19.5, -5.8, -1, 18.5, 5.8, 13), (-22, -9.6, -1, 21.5, -7.6, 3)],
+    # the great gable; the stalls of the two wings in steps along the arc
+    'cave_smugglers_boarhouse_01': [(-12, -6.6, -1, 12, 8, 14), (-19.5, -6, -1, -12, 8, 12), (12, -6, -1, 19.5, 8, 12)]
+    + [(min(s * 19.5, s * 27.5), -9.8, -1, max(s * 19.5, s * 27.5), 6, 12) for s in (-1, 1)]
+    + [(min(s * 27.5, s * 33), -13, -1, max(s * 27.5, s * 33), 2, 12) for s in (-1, 1)]
+    + [(-18.6, -11.4, -1, -10.4, -7.4, 2)],
     'cave_den_beast_01': [(-20.5, -1.5, -1, -13, 5.5, 9.5), (-23.5, -5.5, -1, -17.5, -1.5, 7), (-26.6, -8.2, -1, -21.5, -4.5, 6.5)],
     # the Abandoned Mine
     # the shaft's collar with its middle, the four legs, the two back stays
@@ -214,6 +226,7 @@ BOXES = {
     # the heap in three ledges, the wall behind the seat; the tusks hold nobody
     'cave_grotto_throne_01': [(-11, -6.5, -1, 13, 5.5, 2.2), (-9, -3.5, -1, 8, 5.5, 4.4), (-6.5, -1, -1, 7.5, 5.5, 7.2),
                               (-17, 5.5, -1, 18.5, 9.7, 18)],
+    'cave_mine_buffer_01': [(-1.3, -4.3, -1, 6.2, 4.3, 5)],
     'cave_mine_rack_01': [(-8.8, -1.6, -1, 8.8, 1.7, 11)],
     'cave_mine_tent_01': [(x - 0.6, -5.6, -1, x + 0.6, -4.4, 10) for x in (-8.4, 0, 8.4)],
     'cave_mine_firepit_01': [(-3, -3, -1, 3, 3, 2.9)],
@@ -588,6 +601,11 @@ def holds(name):
 
 # --- the models ------------------------------------------------------------------------------------------------------
 
+def mesh_name(name):
+    """A mesh's name in its pack: Roblox takes no mesh named with more than 50 characters (Import 3D leaves it out)."""
+    return name[:50]
+
+
 def load(theme):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     models, objects = {}, []
@@ -601,7 +619,9 @@ def load(theme):
                 bpy.data.objects.remove(ob)  # an empty node (a rock with no dark layer)
                 continue
             assert re.fullmatch(re.escape(name) + r'_\w+__\w+', ob.name), f'{path}: node {ob.name}'
-            ob.data.name = ob.name
+            whole, short = ob.name, mesh_name(ob.name)
+            ob.name = ob.data.name = short
+            assert ob.name == short, f'{path}: two meshes named {short}'
             mw = np.array(ob.matrix_world)
             v = np.array([tuple(x.co) for x in ob.data.vertices])
             v = v @ mw[:3, :3].T + mw[:3, 3]
@@ -609,7 +629,7 @@ def load(theme):
             t = v[np.array([tuple(x.vertices) for x in ob.data.loop_triangles])]
             bsdf = next(n for n in ob.data.materials[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
             col = bsdf.inputs['Base Color'].default_value
-            part, material = ob.name[len(name) + 1:].rsplit('__', 1)
+            part, material = whole[len(name) + 1:].rsplit('__', 1)
             models[name].append({'name': ob.name, 'part': part, 'material': material, 'v': v, 't': t,
                                  'color': '#%02X%02X%02X' % tuple(srgb(c) for c in col[:3])})
             objects.append(ob)

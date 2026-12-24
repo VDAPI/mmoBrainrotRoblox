@@ -165,7 +165,7 @@ models.cave_azgor_lancuch_napiety_01 = {
 			t = 0.35,
 		} :: any,
 		{
-			n = "cave_azgor_lancuch_napiety_01_zelazo2__CorrodedMetal",
+			n = "cave_azgor_lancuch_napiety_01_zelazo2__CorrodedMet",
 			part = "zelazo2",
 			c = { 0, -12.825, 0 },
 			s = { 3.323, 30.396, 3.323 },
@@ -187,7 +187,7 @@ models.cave_azgor_lancuch_zerwany_01 = {
 			t = 0.35,
 		} :: any,
 		{
-			n = "cave_azgor_lancuch_zerwany_01_zelazo2__CorrodedMetal",
+			n = "cave_azgor_lancuch_zerwany_01_zelazo2__CorrodedMet",
 			part = "zelazo2",
 			c = { 1.065, -1.777, -11.586 },
 			s = { 5.454, 6.419, 27.84 },

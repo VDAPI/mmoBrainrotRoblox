@@ -124,11 +124,11 @@ end
 
 export type LevelUpLook = { style: string, color: string, color2: string }
 
--- The level-up effect of an equipped cosmetic; nothing equipped (or another kind) = the gold pillar of S22.
+-- The level-up effect of an equipped cosmetic; nothing equipped (or another kind) = the plain golden one.
 function CosmeticRules.levelUpStyle(def: Def?): LevelUpLook
 	local look = if def and def.kind == "levelup" then def.levelup else nil
 	if not look then
-		return { style = "pillar", color = GOLD_BRIGHT, color2 = GOLD }
+		return { style = "herald", color = GOLD_BRIGHT, color2 = GOLD }
 	end
 	return { style = look.style, color = look.color, color2 = look.color2 or look.color }
 end

@@ -84,6 +84,37 @@ models.cave_mine_airshaft_01 = {
 	},
 	collide = {},
 } :: any
+models.cave_mine_buffer_01 = {
+	meshes = {
+		{
+			n = "cave_mine_buffer_01_ore__Slate",
+			part = "ore",
+			c = { 3.254, 0.16, 2.1 },
+			s = { 4.398, 5.441, 4.6 },
+			color = "#3E3D44",
+			m = "Slate",
+		} :: any,
+		{
+			n = "cave_mine_buffer_01_rust__CorrodedMetal",
+			part = "rust",
+			c = { -0.345, 0, 3.925 },
+			s = { 1.91, 8.101, 2.06 },
+			color = "#85502F",
+			m = "CorrodedMetal",
+		} :: any,
+		{
+			n = "cave_mine_buffer_01_wood__Wood",
+			part = "wood",
+			c = { 2.75, 0, 2.6 },
+			s = { 6.9, 8.63, 5.608 },
+			color = "#7D5D42",
+			m = "Wood",
+		} :: any,
+	},
+	collide = {
+		{ -1.3, -4.3, -1, 6.2, 4.3, 5 },
+	},
+} :: any
 models.cave_mine_bulkhead_01 = {
 	meshes = {
 		{
@@ -137,8 +168,8 @@ models.cave_mine_bulkhead_01 = {
 		{
 			n = "cave_mine_bulkhead_01_stone__Slate",
 			part = "stone",
-			c = { 4.079, -1.978, 11.6 },
-			s = { 39.358, 11.302, 27.2 },
+			c = { 1.729, -0.242, 12.05 },
+			s = { 44.059, 14.772, 28.1 },
 			color = "#5C5B60",
 			m = "Slate",
 		} :: any,
@@ -1023,16 +1054,16 @@ models.cave_mine_track_1 = {
 		{
 			n = "cave_mine_track_1_steel__Metal",
 			part = "steel",
-			c = { -197.44, 14.816, -0.044 },
-			s = { 129.454, 33.832, 0.592 },
+			c = { -197.44, 14.816, 0.178 },
+			s = { 129.454, 33.832, 0.446 },
 			color = "#6F767E",
 			m = "Metal",
 		} :: any,
 		{
 			n = "cave_mine_track_1_wood__Wood",
 			part = "wood",
-			c = { -197.379, 14.511, -0.344 },
-			s = { 128.223, 34.447, 0.889 },
+			c = { -197.378, 14.529, -0.047 },
+			s = { 128.325, 34.488, 0.694 },
 			color = "#7D5D42",
 			m = "Wood",
 		} :: any,
@@ -1044,16 +1075,16 @@ models.cave_mine_track_2 = {
 		{
 			n = "cave_mine_track_2_steel__Metal",
 			part = "steel",
-			c = { 37.763, -25.157, -3.901 },
-			s = { 305.936, 105.887, 8.302 },
+			c = { 19.442, -25.16, -3.859 },
+			s = { 269.294, 105.893, 8.518 },
 			color = "#6F767E",
 			m = "Metal",
 		} :: any,
 		{
 			n = "cave_mine_track_2_wood__Wood",
 			part = "wood",
-			c = { 36.788, -25.585, -4.15 },
-			s = { 304.021, 107.815, 8.5 },
+			c = { 19.759, -25.569, -4.05 },
+			s = { 270.047, 107.838, 8.7 },
 			color = "#7D5D42",
 			m = "Wood",
 		} :: any,
@@ -1065,16 +1096,16 @@ models.cave_mine_track_3 = {
 		{
 			n = "cave_mine_track_3_steel__Metal",
 			part = "steel",
-			c = { -33.268, 67.715, -3.899 },
-			s = { 157.583, 67.632, 8.302 },
+			c = { -27.98, 84.08, -3.875 },
+			s = { 168.159, 100.362, 8.552 },
 			color = "#6F767E",
 			m = "Metal",
 		} :: any,
 		{
 			n = "cave_mine_track_3_wood__Wood",
 			part = "wood",
-			c = { -33.241, 66.786, -4.15 },
-			s = { 156.217, 68.202, 8.5 },
+			c = { -27.414, 81.883, -4.044 },
+			s = { 167.972, 98.396, 8.688 },
 			color = "#7D5D42",
 			m = "Wood",
 		} :: any,
@@ -1086,16 +1117,16 @@ models.cave_mine_track_4 = {
 		{
 			n = "cave_mine_track_4_steel__Metal",
 			part = "steel",
-			c = { -94.15, 27.967, 0.02 },
-			s = { 37.126, 12.094, 0.463 },
+			c = { -93.506, 29.111, 0.139 },
+			s = { 37.108, 9.979, 0.522 },
 			color = "#6F767E",
 			m = "Metal",
 		} :: any,
 		{
 			n = "cave_mine_track_4_wood__Wood",
 			part = "wood",
-			c = { -95.261, 27.885, -0.164 },
-			s = { 34.081, 13.413, 0.527 },
+			c = { -94.179, 29.826, 0.002 },
+			s = { 34.442, 10.757, 0.597 },
 			color = "#7D5D42",
 			m = "Wood",
 		} :: any,

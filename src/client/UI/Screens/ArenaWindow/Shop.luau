@@ -29,7 +29,7 @@ local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
-local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 local VendorShop = require(script.Parent.Parent.Parent.Components.VendorShop)
 
 local Children = Fusion.Children
@@ -84,7 +84,9 @@ local function shopIcon(entry: Entry): (s: Scope, size: number) -> Instance
 			return DyeLook.icon(s, def, size) -- in the colour it has on the worn outfit
 		end
 		return ArtIcon(s, {
-			Key = UiArt.cosmetic(entry.id),
+			Key = s:Computed(function(use): string?
+				return UiArtState.cosmetic(use, entry.id)
+			end),
 			Glyph = if def then def.icon else "?",
 			GlyphColor = if def then Theme.readable(def.color, "paper", 3) else Theme.Paper.Text,
 			Size = UDim2.fromOffset(size, size),

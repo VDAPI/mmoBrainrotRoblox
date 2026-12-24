@@ -7,8 +7,6 @@
 local fs = require("@lune/fs")
 
 local CosmeticStyles = require("../src/shared/Data/CosmeticStyles")
-local CosmeticRules = require("../src/shared/Logic/CosmeticRules")
-local Cosmetics = require("../src/shared/Data/Cosmetics")
 local PreviewFxPlan = require("../src/shared/Logic/PreviewFxPlan")
 local PreviewOrbit = require("../src/shared/Logic/PreviewOrbit")
 local Test = require("./Test")
@@ -185,32 +183,6 @@ describe("PreviewFxPlan", function()
 			local x1 = PreviewFxPlan.trailPoint(1, clock)
 			expect(x1 > p.bend - p.ripple - 1e-9).toBe(true)
 		end
-	end)
-
-	it("every level-up style plays the pieces of its effect in the world (EffectsController.levelUpFx)", function()
-		local seen = 0
-		for _, def in Cosmetics.list do
-			if def.kind == "levelup" then
-				seen += 1
-				local style = CosmeticRules.levelUpStyle(def).style
-				local b = PreviewFxPlan.burst(style)
-				expect(b.flash and b.stars).toBe(true)
-				if style == "rings" or style == "frost" then
-					expect(b.rings).toBe(4) -- the opening wave and three more
-					expect(b.pillar).toBe(false)
-					expect(b.shards).toBe(style == "frost")
-				else
-					expect(b.rings).toBe(1)
-					expect(b.pillar).toBe(true)
-					expect(b.circle).toBe(style == "runes")
-					expect(b.embers).toBe(style == "embers")
-				end
-			end
-		end
-		expect(seen > 0).toBe(true)
-		-- the gold pillar of a character without a level-up cosmetic
-		expect(PreviewFxPlan.burst(CosmeticRules.levelUpStyle(nil).style).pillar).toBe(true)
-		expect(PreviewFxPlan.REPEAT > 2.2).toBe(true) -- one burst ends before the next
 	end)
 end)
 

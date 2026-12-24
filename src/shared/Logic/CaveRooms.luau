@@ -73,6 +73,12 @@ function CaveRooms.at(cave: AreaTypes.Cave, x: number, z: number, margin: number
 	return best
 end
 
+-- Does the player still stand in `room` (inside `margin` studs past its radius)? Its own circle only: a teleport or the
+-- way back's rope goes from one room straight into another.
+function CaveRooms.within(room: Room, x: number, z: number, margin: number): boolean
+	return math.sqrt((room.x - x) ^ 2 + (room.z - z) ^ 2) <= room.r + margin
+end
+
 -- P4: the way back. A rope in the deepest fighting room (the one of Elite II A), by its wall beside the axis from
 -- the entrance (SHORTCUT_OUT of its radius), where the floor is open; it takes the player to the cave's respawn point
 -- by the entrance (one way). nil when no open floor was found.

@@ -3,7 +3,7 @@
 # the generated registry src/shared/Data/UiArt.luau, the state art/ui/ui_art.json and the id file
 # src/shared/Data/UiArtSheets.luau ("" for new and changed files). Only Pillow (+ Lune for the game ids).
 #   py -3 tools/icons/import_ui.py [--src <Graphics>] [--dry-run] [--prune] [--key FF00FF] [--ids ids.json]
-#                                  [--only <folder>] [--report] [--check-ids] [--selftest]
+#                                  [--only <folder>] [--new-sheet] [--report] [--check-ids] [--selftest]
 # Key = the BRAKI path without tylko_2d/ and .png (umiejetnosci/<class>/skill_<id>.png -> umiejetnosci/skill_<id>),
 # checked against the game (tools/icons/ids.luau, section "ui"); a file without a game id is rejected with a hint.
 # Styles: tile (skills, effects, elements, profiles, guild: square crop, rounded corners), medal (class emblems,
@@ -614,7 +614,7 @@ def key_of_braki(path):
 
 # ------------------------------------------------------------------------------------------------ main run
 
-def run(root, src, ids, dry_run=False, prune=False, key_color=None, only=None, quiet=False, blocks=None):
+def run(root, src, ids, dry_run=False, prune=False, key_color=None, only=None, quiet=False, blocks=None, new_sheet=False):
     """Imports `src` into art/ui of `root`. Returns a dict (changed files, mapping, report lines). `blocks`: content
     block list (content_block.load(); default: tools/icons/content_block.json): a blocked key is removed even without
     --prune."""
@@ -659,6 +659,8 @@ def run(root, src, ids, dry_run=False, prune=False, key_color=None, only=None, q
     for atlas in ATLASES:
         used = {c["i"] for c in cells.values() if c["atlas"] == atlas}
         nxt = max(used) + 1 if used else 0
+        if new_sheet:
+            nxt = -(-nxt // PER_SHEET) * PER_SHEET
         for key in sorted(k for k, (_, r) in mapped.items() if r[5] == atlas):
             img = pics[key]
             h = pixel_hash(img)
@@ -1111,6 +1113,8 @@ def main():
     ap.add_argument("--key", help="kolor tła bez alfy do usunięcia (sylwetki, medaliony, sklep): FF00FF albo magenta")
     ap.add_argument("--ids", help="plik JSON z tools/icons/ids.luau (bez niego narzędzie uruchamia Lune)")
     ap.add_argument("--only", help="tylko jeden folder tylko_2d (np. umiejetnosci, mapy, wiki)")
+    ap.add_argument("--new-sheet", action="store_true",
+                    help="nowe klucze zaczynają następny arkusz (ostatni jest już wgrany albo oddany do wgrania)")
     ap.add_argument("--report", action="store_true", help="raport pokrycia z art/ui (bez folderu grafik)")
     ap.add_argument("--check-ids", action="store_true", help="sprawdza Data/UiArtSheets.luau (nic nie pisze)")
     ap.add_argument("--selftest", action="store_true", help="sprawdza importer na sztucznym folderze w build/ui")
@@ -1149,7 +1153,8 @@ def main():
     if a.only and a.only not in FOLDERS + ["wiki"]:
         sys.exit(f"--only: nieznany folder {a.only} (dozwolone: {', '.join(FOLDERS + ['wiki'])})")
     try:
-        run(root, src, ids, dry_run=a.dry_run, prune=a.prune, key_color=import_png.parse_key(a.key), only=a.only)
+        run(root, src, ids, dry_run=a.dry_run, prune=a.prune, key_color=import_png.parse_key(a.key), only=a.only,
+            new_sheet=a.new_sheet)
     except (UiError, import_png.PackError) as e:
         sys.exit(f"Błąd:\n{e}")
 

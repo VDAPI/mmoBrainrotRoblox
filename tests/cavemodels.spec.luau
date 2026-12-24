@@ -107,16 +107,11 @@ describe("Cave models: the data", function()
 		end
 	end)
 
-	it("tells the meshes of a map apart by the 50 characters the 3D import leaves of a name", function()
-		for id, map in Data.maps do
-			local whole: { [string]: string } = {}
-			for _, place in map.place do
-				for _, mesh in CaveModels.model(place.model).meshes do
-					local short = string.sub(mesh.n, 1, 50)
-					if whole[short] and whole[short] ~= mesh.n then
-						error(`{id}: {mesh.n} and {whole[short]} are one name after the import`)
-					end
-					whole[short] = mesh.n
+	it("names no mesh with more than 50 characters: Import 3D leaves such a mesh out", function()
+		for _, model in Data.models do
+			for _, mesh in model.meshes do
+				if #mesh.n > 50 then
+					error(`{mesh.n}: {#mesh.n} characters`)
 				end
 			end
 		end

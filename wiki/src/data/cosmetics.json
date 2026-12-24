@@ -131,7 +131,7 @@
     {"color":"#3F5A34","color2":"#C9A45C","icon":"◐","id":"dye_huntgreen","kind":"dye","name":{"en":"Hunter's Green","pl":"Łowiecka Zieleń"}},
     {"color":"#8A6A3A","color2":"#E8D8A0","icon":"◐","id":"dye_trophybronze","kind":"dye","name":{"en":"Trophy Bronze","pl":"Brąz Trofeum"}},
     {"color":"#5C6E86","color2":"#E8E0CC","icon":"◐","id":"dye_falconblue","kind":"dye","name":{"en":"Falcon Blue","pl":"Sokoli Błękit"}},
-    {"color":"#E8C25A","color2":"#8FD18B","icon":"↗","id":"levelup_quarry","kind":"levelup","name":{"en":"Trophy Pillar","pl":"Słup Trofeum"}},
+    {"color":"#E8C25A","color2":"#8FD18B","icon":"↗","id":"levelup_quarry","kind":"levelup","name":{"en":"Hunter's Trophy","pl":"Trofeum Łowcy"}},
     {"color":"#8A6A3A","color2":"#FFC94D","icon":"❖","id":"frame_bountyseal","kind":"frame","name":{"en":"Bounty Hunter's Frame","pl":"Ramka Łowcy Nagród"}},
     {"color":"#C9B48A","icon":"✏","id":"title_firststeps","kind":"title","name":{"en":"Title: First Steps","pl":"Tytuł: Pierwsze Kroki"}},
     {"color":"#7FA36A","color2":"#D9C79A","icon":"≈","id":"trail_scout","kind":"trail","name":{"en":"Scout's Trail","pl":"Ślad Zwiadowcy"}},

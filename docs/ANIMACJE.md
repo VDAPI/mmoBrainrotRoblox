@@ -370,6 +370,8 @@ rysuje cząsteczek ani promieni) dają dawny wygląd z neonowych części.
 | `darkSpark` | `dark_spark.png` | cząsteczka | ciemna kropla (S113: trafienie w ciało) |
 | `foil`, `foilOne` | `foil.png` (flipbook 8×8, `oneShot`), `foil_one.png` | cząsteczka | płatki złotej folii (Złota Aura, 2026-12-23): jedyne malowane własnym kolorem (`painted`: złoto, cienie fałd, błysk; barwi je tylko kolor błysku); `foilOne` = płatek w garderobie. Do wgrania, zapas `iceShard` |
 | `shadowBody`, `shadowRim` | `shadow_body.png`, `shadow_rim.png` | smuga | połowa wstęgi aury: cała przy U = 0, w strzępach przy U = 1, dół obrazka = zewnętrzny brzeg (Aura Cienia). Do wgrania razem, zapas `trailSoft` |
+| 25 kluczy od `bandSoft` do `snowStreak` | `art/vfx/`, `tools/vfx/levelup_textures.py` | wiązka, obraz, koło na ziemi | sceny awansu (`Logic/LevelUpScene`, 2026-12-24); `painted` = własne kolory. Do wgrania, zapas w polu `stand` |
+| 18 kluczy od `paw` do `starThread` | `art/vfx/`, `tools/vfx/trail_draw.py` | wiązka | ślady z `walk` (2026-12-24): `paw`, `pawShade` łapa; `auroraCurtain`, `nightVeil`, `starThread` zorze; `hotStep`, `sparkShard` iskry; `melt*`, `spring*` roztopy; `mist*` mgła; `snow*` Zawieja (nie wgrywać, w przeróbce). Bez zapasu: do wgrania stare warstwy |
 
 **Wgranie (gdy trzeba ponownie):**
 1. Studio z miejscem gry, zalogowany jako właściciel gry (VDaPii; obrazki z innego konta mogą się nie wczytać).
