@@ -1,0 +1,7 @@
+MIASTO R30 (24.12), 4 pliki. Import 3D, potem tools/studio/sort_imports do Kit.city.
+NOWE:
+city_edge_tuft_01.glb
+city_edge_tuft_02.glb
+city_edge_tuft_03.glb
+ZASTEPUJE model o tej samej nazwie:
+city_pathsquare_01.glb

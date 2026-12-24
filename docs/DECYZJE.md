@@ -8970,3 +8970,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (oryginał liczył każdą co klatkę bez końca). Ta sama `fusionpatch.spec`.
 - 2026-12-24 (lagi): potwór stojący spokojnie dalej niż 25 studów od kamery liczy pozę 20 razy na sekundę; próg „za kamerą” 14 studów (boss 40).
 - 2026-12-24 (lagi): limity płynności i sposób pomiaru w `docs/PLYNNOSC.md`.
+- 2026-12-24 (miasto R30): kępy trawy i luźne kamienie na brzegach bruku stawia reguła `Logic/TownEdges` (dane `Data/Town/edges`,
+  `tools/town_edges.luau`, ostatni krok `regen.sh`), bez kolizji i tylko w bliskim promieniu. `maxParts` miasta 8800 → 10800:
+  to głównie siatki domów, a pomiar 2 nie pokazał wpływu na klatkę. Nowy żywopłot (zielen-miejska) odrzucony przez krytyka.

@@ -13,7 +13,7 @@ type Ground = (x: number, z: number) -> number
 local Edges = {}
 
 Edges.GROUP = 5 -- clumps in one Build
-Edges.SCALE = { A = 1.15, B = 1.1, C = 1.2 } :: { [string]: number }
+Edges.SCALE = { A = 1.5, B = 1.4, C = 1.55 } :: { [string]: number }
 
 function Edges.all(_city: any, ground: Ground): { Build }
 	local out: { Build } = {}

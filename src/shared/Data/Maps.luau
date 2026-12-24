@@ -539,7 +539,9 @@ map({
 	-- only (World/WorldBuilder), raised with ~8% headroom instead of thinning the city (docs/DECYZJE.md). R06 (plan B,
 	-- 2.2x the area): the generator's shell 5174 -> 6176 parts (sparse outskirts: meadows, orchards, fields), so ~8150
 	-- at start by the same rule; 8800 keeps the ~8% headroom (to be read off Studio at the first start).
-	maxParts = 8800,
+	-- miasto R30: 10012 in Studio after R28 (mostly the house models' meshes; the hidden collision boxes went down by
+	-- 4500 in the same round and the frame time stayed as it was, pomiar 2 of 2026-12-24), plus the same headroom
+	maxParts = 10800,
 	music = "",
 	buildMode = "generated",
 	worldMap = { x = 0.2, y = 0.5 },
