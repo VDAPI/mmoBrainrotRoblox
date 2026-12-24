@@ -8946,3 +8946,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (lagi): ruch potworów liczy się rzadziej tam, gdzie tego nie widać (`Config.MonsterLook.beat`): do 50 studów od kamery co klatkę,
   do 100 studów 30 razy, dalej 15 razy, za kamerą 8 razy na sekundę; bossowie zawsze co klatkę. `NpcPose.mul` rozpisane bez pętli, `mulInv`
   zamiast `mul(transpose(a), b)`, matematyka póz z `--!native` (ten sam wynik, ok. 20% szybciej w Lune).
+- 2026-12-24 (lagi): NPC na wysokiej grafice liczą pozę 30 razy na sekundę (było 60), 8 najbliższych nadal co klatkę, za kamerą 8 razy.
+  `tools/diag/physics_ab.luau` mierzy, co kosztuje krok fizyki przy grupie potworów (zmienia po jednej rzeczy u klienta i cofa).
