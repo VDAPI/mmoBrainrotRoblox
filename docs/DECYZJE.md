@@ -8759,9 +8759,20 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   efekt po użyciu), a w tym miejscu rośnie trawa terenu do pasa. Teraz: duży wilk na boku (model gry, bez ran) w lodzie, płat śniegu 9 studów.
 - Reguła: kotwica questa ma w pobliżu bryłę generatora, model krainy albo wpis w `Logic/QuestThings` (widok sprzed użycia, tylko dla gracza).
   Po przebudowie miejsca: `lune run tools/world_audit.luau <mapa> quests` ma pokazać 0 `BARE`.
+<<<<<<< HEAD
 - 2026-12-23 jaskinie R04 (gałąź, przed oceną właściciela): Grota i Serce to dwa osobne commity na wspólnym (tag światła, `heartSoft`);
   każdy wchodzi na `main` bez drugiego.
 - 2026-12-23 jaskinie R04: kryształy, jaja i żyły Serca biją jednym sercem (`heart`); duże świecące ściany za śpiącymi w kolosach
   słabiej (`heartSoft`, 18% zamiast 50%), światło dnia wcale.
 - 2026-12-23 jaskinie R04: cztery filary skalne Kryształowej Hali mają promień 0 (stoją tam modele); stare kryształy dostały rdzeń z lodu.
 - 2026-12-23 jaskinie R04: scena `grottoTrappers` stoi przy nowej ścianie z mamutem, kamera omija traperów z modelu.
+=======
+
+## 2026-12-24 questy: poprawki po obejrzeniu w Studio
+- Znak śnieżynki przy wilku widzi też postać, która `firstHunt` już oddała (stan po użyciu zostaje na stałe, jak wszędzie); przed użyciem go nie ma.
+- „Zielone sześciany” to kępki trawy z `DecorController` (stojące klocki, widoczne tam, gdzie teren nie ma własnej trawy): teraz cienkie,
+  pochylone kliny, na wszystkich mapach. Na łacie śniegu w Łąkach nic nie rośnie.
+- Ogier: polana na wyżynie nad jarem (578, 147) zamiast szczeliny pod skałą. Przed założeniem uprzęży koń bez siodła i uzdy, po założeniu z nimi;
+  koń bez rzędu to osobna siatka (`gear_mountskin_horse_bare`), bez jej importu zostaje osiodłany.
+- Trzecia tarcza Straży na północnym końcu muru (569, 528). Kryształ na jeziorze ciemnoniebieski z fioletowym sercem.
+>>>>>>> 9b39d8d79 (Quest things after the Studio look: a bare stallion on the highland, a real thorn, a dark crystal, no green cubes)

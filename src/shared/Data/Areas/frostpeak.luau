@@ -175,7 +175,7 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("fp_tusk_arch", 224, -476, 1, 252),
 	free("fp_watch_shield_1", 569, 538, 2, 270), -- the Ice Watch's outer west wall, north of the gate
 	free("fp_watch_shield_2", 569, 600, 2, 270), -- south of the gate
-	free("fp_watch_shield_3", 569, 620, 2, 270), -- further south
+	free("fp_watch_shield_3", 569, 528, 2, 270), -- the wall's north end (2026-12-24: from z 620, past its south tower)
 	free("fp_watch_gate", 567, 570, 1, 270), -- before the barred gate, where the lake road ends
 	free("fp_brood_1", 566, -707, 1, 30), -- before the mouths of the three wyrm burrows
 	free("fp_brood_2", 590, -691, 1, 50),

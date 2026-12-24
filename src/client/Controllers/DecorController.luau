@@ -143,14 +143,32 @@ local T: { [string]: Template } = {
 		tilt = true,
 	},
 	-- owner 2026-10-20: the grass hid the small monsters (tufts 1.1 / 1.2 -> 0.7 / 0.8 tall)
-	tuft = { size = Vector3.new(0.5, 0.7, 0.5), color = rgb("#5C8A3A"), material = Enum.Material.Grass, lift = 0.25 },
+	-- 2026-12-24: thin leaning wedges, pointed like blades (they were upright blocks: green cubes wherever the ground
+	-- grows no grass of its own)
+	tuft = {
+		size = Vector3.new(0.12, 0.9, 0.45),
+		color = rgb("#5C8A3A"),
+		material = Enum.Material.Grass,
+		shape = Enum.PartType.Wedge,
+		lift = 0.35,
+		tilt = true,
+	},
 	tuftDark = {
-		size = Vector3.new(0.5, 0.8, 0.5),
+		size = Vector3.new(0.12, 1, 0.5),
 		color = rgb("#34502A"),
 		material = Enum.Material.Grass,
-		lift = 0.3,
+		shape = Enum.PartType.Wedge,
+		lift = 0.4,
+		tilt = true,
 	},
-	tuftDry = { size = Vector3.new(0.5, 0.9, 0.5), color = rgb("#B8A060"), material = Enum.Material.Grass, lift = 0.35 },
+	tuftDry = {
+		size = Vector3.new(0.12, 1, 0.45),
+		color = rgb("#B8A060"),
+		material = Enum.Material.Grass,
+		shape = Enum.PartType.Wedge,
+		lift = 0.4,
+		tilt = true,
+	},
 	flowerY = {
 		size = Vector3.one * 0.6,
 		color = rgb("#F2E8A0"),
@@ -1054,6 +1072,10 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 		end
 		-- S46: nothing lies on lava
 		if hit.Material == Enum.Material.CrackedLava then
+			continue
+		end
+		-- 2026-12-24: the patch of snow round the frosted wolf in the summer Meadows stays bare
+		if map.biome == "grass" and hit.Material == Enum.Material.Snow then
 			continue
 		end
 		if inCity and hit.Material ~= Enum.Material.Grass and hit.Material ~= Enum.Material.LeafyGrass then
