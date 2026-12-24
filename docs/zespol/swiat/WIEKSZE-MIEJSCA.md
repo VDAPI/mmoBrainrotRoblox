@@ -130,7 +130,7 @@ Druga część: dwa dawne `landmark` są teraz obozami (`role = "camp"`), a pos�
 - `dragon_temple`: pole przed schodami wyrównane do drugiego tarasu (`flats`), smocze pomioty na wschód od ścieżki, Elita
   na zachód. Schody i kotwica zadania `temple_colossus` zostały w tym samym miejscu, model urósł od nich na północ.
 - `ice_watch`: przesunięta o 26 na południe, bo jej północny róg dotykałby kurhanu Hrimvalda. Rycerze stoją przed
-  zamarzniętym wodospadem, Elita za donżonem. Halgrim i giermek stoją ponad 60 studów od brzegu obu kół. Droga patrolu,
+  zamarzniętym wodospadem, Elita za donżonem. Halgrim i giermek stoją co najmniej 58 studów od brzegu obu kół. Droga patrolu,
   pochodnie, kotwice tarcz i miejsca NPC przeniesione razem z nią.
 - `giant_statues` ma rolę `pass`, więc skalę trzeba wpisać także w punkty 10 i 12 drogi (`Data/WorldWays`) oraz w
   `floor`, `hollows`, `levels`, `ledges`, `gap` (`Data/Terrain/Passes`). Drugie koło nie sięga 18: plac dzielą sosny modelu.
