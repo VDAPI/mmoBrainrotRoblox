@@ -107,16 +107,18 @@ local LIGHT = {
 	-- W28: a touch more moonlight in the shade between the street lamps (owner: the town was patchy at night)
 	-- 2026-12-24 (night test in the game): the squares, the market and the player were near black away from the lamps;
 	-- the shade is a readable moonlit blue now, also on a phone, where few lamps shine (with MapLooks.nightGrade)
+	-- (after the shots of the same day: still dim and the painted sky near black under a dark atmosphere, so the haze is
+	-- the lighter blue of a clear moonlit night and the moon is stronger; the lamps stay the brightest thing)
 	cityNight = lighting({
 		clockTime = 0,
-		brightness = 1.3,
-		ambient = "#5C688E",
-		outdoorAmbient = "#8491B8",
-		fogColor = "#1C2438",
-		fogEnd = 700,
-		atmosphere = { density = 0.3, haze = 1, glare = 0, color = "#2E3A58", decay = "#141A2C" },
+		brightness = 2,
+		ambient = "#6A78A2",
+		outdoorAmbient = "#98A6D0",
+		fogColor = "#2C3860",
+		fogEnd = 900,
+		atmosphere = { density = 0.3, haze = 1.6, glare = 0, color = "#4A5C8C", decay = "#2A3558" },
 		tint = "#DCE4FF",
-		saturation = -0.08,
+		saturation = -0.04,
 	}),
 	-- W01 (Studio): the golden late afternoon of Data/MapLooks: warm ambient and haze towards the sun, cool far away
 	meadows = lighting({

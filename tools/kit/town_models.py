@@ -1611,6 +1611,15 @@ def plac_ground(x, y):
     (Data/Town/models.luau, y 12.5 on the upper town): it eases to the upper town's level (PLAC_SITE) by r 52 (north)
     or r 46 (south), except down the Great Stairs, which keep the art's fall to the market. None on the stairs (their treads give
     the ground) and past the upper town's east edge (the plan's cliff and retaining walls stay)."""
+    # 2026-12-24 (Studio: the Great Stairs ended in a rock gully): beside the stairs' last flight the lawn falls with
+    # the steps through the gap of the terrace's retaining walls (x -10 .. 10, their line on y -61), not a 9 stud ridge
+    side = abs(x + 2.5)
+    if y < -51.0 and side >= 6.5:
+        if y < -60.0:
+            return -10.4 if side < 13.0 else None
+        if side < 26.0:
+            low = -8.6 + (y + 51.0) * 0.2
+            return low + (PLAC_SITE - low) * sstep(9.0, 26.0, side)
     r = max(math.hypot(x, y), 1e-6)
     if r < 30.0 or r > 53.0 or (abs(x + 2.5) < 8.5 and y < -28.0) or (y < 0 and x > 39.0 + 0.4 * y):
         return None

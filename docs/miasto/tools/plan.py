@@ -556,6 +556,10 @@ STREET = {s["id"]: s for s in STREETS}
 # greens (the ones in their way cut or dropped by extras.py), so the rest of the city stays as it was
 POST_STREETS = [
     dict(id="dojsciePlacuProby", name="Dojście", pts=[(-376, -104), (-360, -108), (-340, -119)], w=7, kind="alley"),
+    # 2026-12-24 (the game's shots: the Western Ramp ended in a lawn): Koszarowa, from its top past the House of
+    # Companies to Rycerska, with town houses (INFILL_LINES)
+    dict(id="koszarowa", name="Koszarowa", pts=[(-412, -28), (-410, -54), (-398, -70), (-352, -71.5), (-311, -80)], w=6,
+         kind="lane"),
 ]
 
 # Bridges (generator decks until the Blender bridges come): y1 / y2 = deck height at the local -Z / +Z end (west /
@@ -1117,13 +1121,22 @@ INFILL_LINES = [  # a -> b, the houses on the left of the way (x, z axes), half 
     dict(street="kupiecka", a=(340, 58), b=(433, 63), half=9.0, side=-1),
     dict(street="kupiecka", a=(262, 56), b=(340, 58), half=9.0, side=1),
     dict(street="kupiecka", a=(340, 58), b=(433, 63), half=9.0, side=1),
+    # 2026-12-24 (bare lawns round the Barracks and the Square of the Four Paths)
+    dict(street="rycerska", a=(-288, -60), b=(-320, -88), half=5.0, side=1),
+    dict(street="rycerska", a=(-320, -88), b=(-340, -120), half=5.0, side=1),
+    dict(street="rycerska", a=(-288, -60), b=(-320, -88), half=5.0, side=-1),
+    dict(street="rycerska", a=(-320, -88), b=(-340, -120), half=5.0, side=-1),
+    dict(street="koszarowa", a=(-398, -70), b=(-352, -71.5), half=3.0, side=1),
+    dict(street="koszarowa", a=(-398, -70), b=(-352, -71.5), half=3.0, side=-1),
+    dict(street="koszarowa", a=(-412, -37), b=(-410, -54), half=4.0, side=1),
+    dict(street="koszarowa", a=(-412, -37), b=(-410, -54), half=4.0, side=-1),
 ]
 INFILL_OUT = {"h001", "h002", "h028", "h032"}
 
 
 def _infill(lots):
     rng = random.Random(1224)
-    blocked = [street_poly(st, 1) for st in STREETS] + [WATER_POLY.buffer(4), BRIDGE_ZONE]
+    blocked = [street_poly(st, 1) for st in STREETS + POST_STREETS] + [WATER_POLY.buffer(4), BRIDGE_ZONE]
     blocked += [Polygon(sq["poly"]).buffer(0.5) for sq in SQUARES]
     blocked += [m["box_poly"].buffer(1.5) for m in MODELS]
     blocked += [Polygon(a["poly"]) if "poly" in a else LineString(a["pts"]).buffer(a["w"] / 2 + 1, cap_style=2)

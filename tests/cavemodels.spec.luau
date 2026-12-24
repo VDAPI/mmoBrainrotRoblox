@@ -134,6 +134,7 @@ describe("Cave models: the data", function()
 			"Barrow",
 			"Crypt",
 			"Heart",
+			"Hold",
 			"Mine",
 			"Lair",
 			"Forge",

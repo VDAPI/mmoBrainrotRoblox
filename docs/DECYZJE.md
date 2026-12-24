@@ -8867,3 +8867,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   masywy z klinów (`arcs` z `far`). Most Maga ma 12 studów jezdni i własny GLB z ręcznymi kolizjami (`v4_kolizje.txt`, łuki wolne dla
   pływających). Ratusz: skrzydło rady po stronie +X; okna bez ślemienia (krzyże), zasada poprawiona w STYL.md.
 - 2026-12-24 (miasto): Sala Sław przeszła spod ratusza (zasłaniała skrzydło) na południową stronę Rynku, na wprost startu, frontem na północ.
+- 2026-12-24 (miasto, zrzuty z gry): noc w mieście jaśniejsza (`Maps.cityNight`: księżyc 2, jaśniejsza niebieska mgła, żeby malowane niebo nie było czarne), latarnie `Config.LampLight` 24 / 2. Mocniej rozjaśniać dopiero po zrzutach zza postaci.
+- 2026-12-24 (miasto): gołe trawniki wokół dużych modeli wypełnia `extras.py` `lawns()` (ogrody `g9xx` w wolnej części pudła modelu); ulica Koszarowa (Rampa Zachodnia → Rycerska) z kamienicami w `INFILL_LINES`.
+- 2026-12-24 (jaskinie R04b, ocena 100; koszary poprawione po ocenie, bez nowej, za zgodą na nowy tryb): Zamarznięta Twierdza to osobny commit i osobna paczka; bez niej zostają stare
+  klocki. Grunt to kamień, więc światło domyślne (bez `PALE`). Modele, które teren gry krył bardziej niż plan, wysunięte o 1–3 st.
+  (`OUTWARD` w `twierdza/place.py`), nie przez zmianę terenu. Nazwa sali 4 („Kaplica”) zostaje.
