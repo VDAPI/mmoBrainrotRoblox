@@ -8911,3 +8911,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   #8A4A1C test uznaje za krew.
 - Zawieja (`trail_s1_snowdrift`) nie przeszła bramki: jej `snow*` w `VfxTextures` zostają bez ID, ikona bez zmian, gracz widzi stary ślad.
 - Tekstura kurtyny Śladu Zorzy to `auroraCurtain` / `aurora_curtain.png` (na gałęzi `aurora`): klucz `aurora` ma scena awansu, to inny obraz.
+## 2026-12-24 postac R16: jedna paczka obrazów garderoby
+- 28 nowych ikon (15 awansów, 6 śladów, 6 efektów broni, Smoczek) to jeden nowy arkusz `ui_shop_11.png`; `ui_shop_09` i `10` bez zmian
+  (`import_ui.py --new-sheet`). 14 rzeczy, które miały już obraz, dostaje pole `<id>_b` (`UiArt.REDRAWN`), więc do wgrania arkusza widać stary
+  obraz, a nie znaczek. Sezon, sklep areny i zwierzak czytają teraz `UiArtState.cosmetic` jak garderoba.
+- Numery wgranych obrazów wpisuje `tools/studio/write_image_ids.py` (`VfxTextures`, `UiArtSheets`, przypięcie w `uiart.spec`).

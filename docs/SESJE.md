@@ -18659,3 +18659,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24 postac R14: 6 śladów z własnym kształtem w grze
 - `Logic/TrailWalk`, `Logic/TrailPieces`, `client/Vfx/TrailFx`, `client/Vfx/PreviewTrail`, `client/Controllers/TrailController`, `Data/CosmeticStyles`,
   `Data/VfxTextures` (18), `Util/CosmeticLook`; `tools/vfx/trail_draw.py`, `tools/postac/slady`; test `trailwalk.spec`. Bez Studio.
+
+## 2026-12-24 postac R16: ikony i paczka obrazów
+- `art/ui/ui_shop_11.png`, `Logic/UiArt` (`REDRAWN`, `remade`), `Logic/UiArtKeys`, `UI/UiArtState`, `PetPreview`, `ArenaWindow/Shop`, `SeasonPass`,
+  `tools/icons/import_ui.py` (`--new-sheet`), `tools/studio/write_image_ids.py`. Paczka: `garderoba/do_importu/R16-obrazy` + `CO-WGRAC-R16-obrazy.txt`.

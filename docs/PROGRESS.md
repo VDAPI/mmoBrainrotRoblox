@@ -113,7 +113,7 @@
   czasu stary ślad. Zawieja w przeróbce (jej `snow*` bez ID). Nieobejrzane w Studio: jasny brzeg zorzy na dole (`BEAM_TOP`, `TOP_END` w
   `Vfx/TrailFx`), migotanie na zboczu, szwy pasów, kwiaty i zjawy głową do góry, bloom.
 - **Podpisy 6 efektów broni (postac, 2026-12-24):** w kodzie; do importu 6 plików `wfx_*.glb` (`garderoba/do_importu/efekty-broni`),
-  do wgrania `mist.png` (puste ID w `Data/VfxTextures`, zapas `dust`) i atlas ikon `shop`. Do tego czasu stary wygląd.
+  do wgrania `mist.png` (puste ID w `Data/VfxTextures`, zapas `dust`) i ikony w `ui_shop_11.png` (`R16-obrazy`). Do tego czasu stary wygląd.
   Nieobejrzane w Studio: obwódka `edge` i wielkość brył na prawdziwych modelach broni, bloom, kierunki wstęg, telefon.
 - Poświaty na ziemi wszystkich aur (`CosmeticStyles.FEET` = -2,85) wiszą ok. 0,3 studa nad podeszwami ciała B (-3,22).
 - **Ciało B i 4 stroje (postac R02, 2026-12-16):** wgrane i obejrzane w Studio (R02); poprawka

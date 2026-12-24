@@ -15,7 +15,6 @@ local PetFrame = require(ReplicatedStorage.Shared.Logic.PetFrame)
 local PreviewOrbit = require(ReplicatedStorage.Shared.Logic.PreviewOrbit)
 local PreviewTurn = require(script.Parent.PreviewTurn)
 local Theme = require(script.Parent.Parent.Theme)
-local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiArtState = require(script.Parent.Parent.UiArtState)
 
 local Children = Fusion.Children
@@ -51,13 +50,15 @@ local function PetPreview(scope: Scope, props: Props): Frame
 	end)
 	local asIcon = scope:Computed(function(use): boolean
 		local id = use(petId)
-		return id ~= nil and use(props.Icon) == true and UiArtState.ready(use, UiArt.cosmetic(id))
+		return id ~= nil and use(props.Icon) == true and UiArtState.ready(use, UiArtState.cosmetic(use, id))
 	end)
 
 	local function picture(s: Scope, id: string): Instance
 		local def = Cosmetics.get(id)
 		return ArtIcon(s, {
-			Key = UiArt.cosmetic(id),
+			Key = s:Computed(function(use): string?
+				return UiArtState.cosmetic(use, id)
+			end),
 			Glyph = if def then def.icon else "",
 			GlyphColor = props.GlyphColor or Theme.Paper.Heading,
 			Size = UDim2.fromScale(1, 1),
