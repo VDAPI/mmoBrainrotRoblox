@@ -1793,8 +1793,9 @@ table.insert(PLACEMENTS, {
 	role = "camp",
 	at = { x = 6, z = -16 },
 	rot = 180,
-	ground = { y = 7.1 }, -- the ground at its origin (6.92) and 0.18: its soil lies on the drawn ground, not in it
-	pads = {},
+	ground = { y = 7.2 }, -- the ground at its origin (6.92) and 0.28: its soil lies on the drawn ground, not in it
+	-- a dip where the way in begins
+	pads = { { x = -93, y = -2, rIn = 6, rOut = 9, h = -0.6, material = "Grass", keep = true } },
 	clears = {
 		{ 0, 0, 85 },
 		{ 50, -56, 75 },
@@ -1870,7 +1871,7 @@ table.insert(PLACEMENTS, {
 	role = "landmark",
 	at = { x = 6, z = -16 },
 	rot = 180,
-	ground = { y = 7.1 },
+	ground = { y = 7.2 },
 	pads = {},
 	persistent = false,
 	sites = { "crowOak" },
