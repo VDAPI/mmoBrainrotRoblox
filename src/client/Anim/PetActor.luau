@@ -3,6 +3,7 @@
 -- blinks, looks about, sits down after a few seconds, a flyer beats its wings (Anim/PetRig, Logic/PetMotion, the same
 -- motion as in the world, standing still). It never turns by itself: `turn` is the player's hand. Its bones rest while
 -- the viewport cannot be seen; `stop` ends it (its frame connection and its model).
+-- A pet that puffs (Data/PetRigs `breath`) does it here too, drawn as squares (Vfx/PetBreath).
 --   * UI/Components/PetPreview shows one alone (the pet window);
 --   * a window with its own viewport (the wardrobe) puts one beside its figure; PetActor.closeUp brings that window's
 --     camera to the pet and back.
@@ -12,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
+local PetBreath = require(script.Parent.Parent.Vfx.PetBreath)
 local PetFrame = require(ReplicatedStorage.Shared.Logic.PetFrame)
 local PetRig = require(script.Parent.PetRig)
 local Rng = require(ReplicatedStorage.Shared.Logic.Rng)
@@ -89,8 +91,11 @@ function PetActor.new(viewport: ViewportFrame, petId: string, at: CFrame?): Acto
 			warn(`[PetActor] {petId}: bones off ({err})`)
 		end
 	end
+	local breath: PetBreath.Breath? = nil
 	guarded(function()
-		rig = PetRig.new(model, Rng.seedOf(petId))
+		local made = PetRig.new(model, Rng.seedOf(petId))
+		rig = made
+		breath = if made then PetBreath.new(model, made, stage) else nil
 	end)
 
 	local clock, turned = 0, 0
@@ -120,6 +125,9 @@ function PetActor.new(viewport: ViewportFrame, petId: string, at: CFrame?): Acto
 		end
 		if flies then
 			put()
+		end
+		if breath and rig then
+			PetBreath.step(breath, clock, viewport.CurrentCamera)
 		end
 	end
 	put()

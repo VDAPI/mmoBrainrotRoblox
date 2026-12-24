@@ -1,0 +1,85 @@
+{
+ "trojkaty": 7755,
+ "limit_trojkatow": 8000,
+ "wariant": "a",
+ "czesci": {
+  "cialo": 2350,
+  "oczy": 120,
+  "powieki": 160,
+  "luski": 1808,
+  "plyty_brzucha": 336,
+  "glowa": 223,
+  "rogi_kolce_pazury": 654,
+  "blona": 912,
+  "zebra_skrzydel": 362,
+  "skora": 374,
+  "mosiadz": 412,
+  "zar": 44
+ },
+ "wymiary_studs_w_grze_szer_wys_dl": [
+  3.93,
+  2.46,
+  4.3
+ ],
+ "skala_w_grze": 1.75,
+ "kosci": 39,
+ "glb_KB": 2456,
+ "atlas": 1024,
+ "pozy": {
+  "spoczynek": {
+   "klatek": 1,
+   "szerokosc": 3.93,
+   "blona_w_ciele": "0/592, najglebiej 0.000",
+   "osprzet_w_ciele": "4/535, najglebiej 0.036",
+   "zebra_w_ciele": "0/152, najglebiej 0.000"
+  },
+  "fly": {
+   "klatek": 16,
+   "szerokosc": 4.47,
+   "blona_w_ciele": "4/592, najglebiej 0.026",
+   "osprzet_w_ciele": "5/535, najglebiej 0.036",
+   "zebra_w_ciele": "0/152, najglebiej 0.000"
+  },
+  "flyfast": {
+   "klatek": 16,
+   "szerokosc": 4.46,
+   "blona_w_ciele": "0/592, najglebiej 0.000",
+   "osprzet_w_ciele": "4/535, najglebiej 0.037",
+   "zebra_w_ciele": "0/152, najglebiej 0.000"
+  },
+  "run": {
+   "klatek": 16,
+   "szerokosc": 4.46,
+   "blona_w_ciele": "0/592, najglebiej 0.000",
+   "osprzet_w_ciele": "4/535, najglebiej 0.037",
+   "zebra_w_ciele": "0/152, najglebiej 0.000"
+  }
+ },
+ "wersja": "v3",
+ "jasnosc_na_zblizeniu_0_255": {
+  "brew": {
+   "v2": 105.5,
+   "v3": 63.3,
+   "zmiana_jasnosci_proc": -40,
+   "zmiana_swiatla_proc": -59
+  },
+  "policzek": {
+   "v2": 84.5,
+   "v3": 50.1,
+   "zmiana_jasnosci_proc": -41,
+   "zmiana_swiatla_proc": -65
+  },
+  "pysk": {
+   "v2": 59.5,
+   "v3": 118.5,
+   "zmiana_jasnosci_proc": 99,
+   "zmiana_swiatla_proc": 234
+  },
+  "gardlo": {
+   "v2": 78.7,
+   "v3": 88.2,
+   "zmiana_jasnosci_proc": 12,
+   "zmiana_swiatla_proc": 26
+  }
+ }
+}

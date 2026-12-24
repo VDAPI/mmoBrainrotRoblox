@@ -16,6 +16,7 @@ export type Vec = { number }
 PetFrame.WIDTH = 0.82
 PetFrame.HEIGHT = 0.6
 PetFrame.SAT = 1.8 -- a sitting quadruped lays its tail out: at least this many of its heights long
+PetFrame.SPREAD = 1.36 -- a long animal with wings beats them flat: this many of its resting widths (postac.pet_smok)
 PetFrame.BUST = 0.86 -- of the smaller side of a tile
 PetFrame.CREST = 0.36 -- a bust reaches at least this many of the pet's heights up from the head's joint (a dragon's
 -- horns are low and its snout long)
@@ -41,6 +42,9 @@ function PetFrame.aim(pet: Pet, view: View, fov: number, aspect: number): (Vec, 
 	local longest = math.max(size[1], size[3])
 	if size[3] > size[2] then
 		longest = math.max(longest, size[2] * PetFrame.SAT) -- a long animal sits down
+		if size[1] > size[2] then
+			longest = math.max(longest, size[1] * PetFrame.SPREAD)
+		end
 	end
 	local half = longest / 2
 	local tall = if view == "bust" then PetFrame.WIDTH else PetFrame.HEIGHT -- (a small tile has no room to spare)
