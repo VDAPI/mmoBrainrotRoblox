@@ -1686,12 +1686,12 @@
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_knight_01.glb",
 "p": [
-249.88,
+247.79,
 0,
-30.77
+29.41
 ],
 "rot": -123.0,
-"s": 0.92
+"s": 0.8
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_gateway_01.glb",

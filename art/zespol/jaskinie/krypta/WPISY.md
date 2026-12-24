@@ -83,3 +83,6 @@ Zostają: OreVeins (50), CryptGate (21, rama wyjścia), SealLintel (21) i brama 
   `tests/fixtures/caveShapes.luau` odświeżone. Kolizje `soulshrine` i `crownskull` ręcznie w `cave_models.py`.
 - `TINT` w `build.py`: własne kolory części jednego modelu (kość, wosk, płomień) bez zmiany nazw siatek.
 - Razem 395 siatek (było 400), bez `fine` 327 (było 335), 59,9 tys. unikalnych trójkątów (limit 60), 27 świateł. Import `cave_pack_crypt_01.glb` razem z kodem.
+- Drobna poprawka sal 5 i 8: `helm`: światło wizjera leży w szczelinie i kończy się przed bokiem hełmu (także `aisle`, `armory`). Strażnik w sali 8 stał głową w stropie (wystawał sam wizjer):
+  skala 0,92 → 0,8 i 2,5 st. bliżej sali, widać hełm z koroną. `mourner`: w kapturze pochylona kamienna twarz z nosem i brodą na ciemnym (nie czarnym) tle; także w `cortege` i `soulshrine`.
+  391 siatek, bez `fine` 323, 59 867 unikalnych trójkątów.
