@@ -1,0 +1,74 @@
+{
+ "id": "swiat-R21",
+ "tytul": "Otwarty świat: pięć miejsc zrobionych lepiej",
+ "obszar": "swiat",
+ "data": "2026-12-24",
+ "opis": "Obejrzałem krytycznie wszystkie miejsca w świecie. Te pięć wypadło najsłabiej, więc zrobiłem je od nowa lub mocno poprawiłem. Czerwona postać pokazuje tylko skalę.",
+ "karty": [
+  {
+   "id": "swiat.spalone-ruiny",
+   "dzial": "Świat",
+   "tytul": "Spalone Ruiny",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Każdy dom jest teraz inną spaloną budowlą z kikutami belek i zapadniętymi podłogami. Dwa razy wyższa dzwonnica góruje nad miastem i widać ją przez łuk bramy. Najsłabszy punkt: długie odcinki murów między basztami są dość jednostajne.",
+   "gdzie": "Spalone Pustkowia, poziomy 55–61.",
+   "obrazy": [
+    "spalone-ruiny.png"
+   ]
+  },
+  {
+   "id": "swiat.spalony-brod",
+   "dzial": "Świat",
+   "tytul": "Spalony Bród",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Nad drogą stoi wysoka, spalona i pochylona wieża rogatki, a za nią zwęglony most z żarem w filarach. Latarnie i kamienie nie wiszą już w powietrzu. Najsłabszy punkt: wschodnia strona drogi jest pusta.",
+   "gdzie": "Przejście z Mrocznego Boru na Spalone Pustkowia.",
+   "obrazy": [
+    "spalony-brod.png"
+   ]
+  },
+  {
+   "id": "swiat.cmentarzysko-mamutow",
+   "dzial": "Świat",
+   "tytul": "Cmentarzysko Mamutów",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Wielka czaszka i kły są wyrzeźbione od nowa, na kościach leży śnieg i wiszą sople, a łowcy mają przy ognisku miejsce pracy. Najsłabszy punkt: trzy mniejsze szkielety są prostsze i bardziej kanciaste.",
+   "gdzie": "Lodowe Szczyty, tundra, poziomy 82–89.",
+   "obrazy": [
+    "cmentarzysko-mamutow.png"
+   ]
+  },
+  {
+   "id": "swiat.posagi-olbrzymow",
+   "dzial": "Świat",
+   "tytul": "Posągi Olbrzymów",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Olbrzymy są wyrzeźbione od nowa, także z tyłu: płaszcz, futrzany kołnierz i tarcza. Na szczycie jest kamienny plac i sześć wielkich mis z ogniem. Najsłabszy punkt: twarze oglądane z dołu są dość kanciaste.",
+   "gdzie": "Szlak Olbrzymów, przejście na Lodowe Szczyty.",
+   "obrazy": [
+    "posagi-olbrzymow.png"
+   ]
+  },
+  {
+   "id": "swiat.lodowa-straznica",
+   "dzial": "Świat",
+   "tytul": "Lodowa Strażnica",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "wersja": "v2",
+   "opis": "Przy placu stoją zamarznięci rycerze, a tył donżonu, gdzie walczysz z elitą, ma portal, przypory i zimny ogień. Zniknęły strzelnice w kształcie krzyża. Najsłabszy punkt: boczne ściany skały są dość gładkie.",
+   "gdzie": "Lodowe Szczyty, poziomy 88–100.",
+   "obrazy": [
+    "lodowa-straznica.png"
+   ]
+  }
+ ]
+}
