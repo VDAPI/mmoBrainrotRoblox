@@ -1,7 +1,7 @@
-# miasto.mury-nisze v3: wpisy
+# miasto.mury-nisze v4: wpisy
 
-`python3 build.py` (4 GLB, `budzet.txt`), `python3 scene.py reyed,reye,rcamd,rclosed,rclose2d,rend,rjointd,niched,headd 20`, `python3 karta.py`
-(`v3_karta.jpg`, `/mnt/project-files/zespol/miasto/R28/v3_skala.jpg`). Kamień i mech jak `city_retain_*`.
+`python3 build.py` (4 GLB, `budzet.txt`), `python3 scene.py reyed,reye,rcamd,rtop1d,rtop2d,rjointd,rclosed 20`, `python3 check.py` (szpary pod gzymsem: 0), `python3 karta.py`
+(`v4_karta.jpg`, `/mnt/project-files/zespol/miasto/R28/v4_skala.jpg`). Kamień i mech jak `city_retain_*`.
 Front = Blender −Y, płaski tył y = 0, z 0 = grunt. Skala 1:1.
 Skała ma osie dzisiejszej (`skala-zamkowa`): y 0 = oś odcinka, z 0 = bottom, grunt na z 2, taras na z 18.
 
@@ -9,8 +9,8 @@ Skała ma osie dzisiejszej (`skala-zamkowa`): y 0 = oś odcinka, z 0 = bottom, g
 |---|---|---|---|---|
 | city_retain_niche_01 | 1795 | 1800 | 7 | −5,98..5,98; −4,42..0; −1,50..13,00 |
 | city_retain_banner_01 | 450 | 500 | 4 | −3,60..3,60; −1,36..0; 0,50..12,25 |
-| city_cliff_rock_01 | 1184 | 1200 | 4 | −13,77..14,55; −4,50..1,72; −1,50..20,50 |
-| city_cliff_rock_02 | 1173 | 1200 | 4 | −13,77..14,55; −4,50..1,72; −1,50..20,50 |
+| city_cliff_rock_01 | 1199 | 1200 | 4 | −13,77..14,55; −4,50..1,72; −1,50..20,50 |
+| city_cliff_rock_02 | 1181 | 1200 | 4 | −13,77..14,55; −4,50..1,72; −1,50..20,50 |
 
 ## Ustawianie
 - Tył na licu muru (oś odcinka − 1,25 × skala odcinka). Nisza mieści się między przyporami przy styku dwóch odcinków
@@ -36,7 +36,7 @@ Jedno na niszę: PointLight w (0; −5,2; 7,6), kolor 255,186,110, Brightness ok
 - city_retain_banner_01: mba_k_mid #817E79 (Slate), mba_granat #1E2A44, mba_brud #262734 (Fabric), mba_zloto #C9A050
   (SmoothPlastic). Nie ma już mba_k_dark.
 - city_cliff_rock_01, _02: mro_skala #6B6A67, mro_jasna #7F7A72 (parapet, półki i górne fasety), mro_ciemna #5E5C59 (przy ziemi, spękania, podcięcia)
-  (Slate), mro_mech #3B5B33 (Grass, jak na słupku). Nie ma już mro_skala_c i mro_szczelina.
+  (Slate), mro_mech #304A2A (Grass, 18% ciemniejszy niż #3B5B33 z v3 i na słupku). Nie ma już mro_skala_c i mro_szczelina.
 
 ## Podmiana skały w grze (`Data/Kit`, `Structures`)
 - Sloty cliff:a / b / c → dwa modele; `cliff:post` zostaje. Wysokość pudła 22, `sink` 1,5 / 22.

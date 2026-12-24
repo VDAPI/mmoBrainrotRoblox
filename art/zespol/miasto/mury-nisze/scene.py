@@ -1,6 +1,6 @@
 """Renders for miasto.mury-nisze (never exported). Helpers and the walls come from ../mur-oporowy.
 
-    python3 scene.py <shot,shot,...> [samples] [pct]   -> /tmp/mni_v3/<shot>.png   (a shot ending in "d" is by day)
+    python3 scene.py <shot,shot,...> [samples] [pct]   -> /tmp/mni_v4/<shot>.png   (a shot ending in "d" is by day)
 """
 import bpy, bmesh, importlib.util, math, os, random, sys
 from mathutils import Matrix, Vector, noise
@@ -17,7 +17,7 @@ SHOTS = {                  # eye, target, lens
     'head': ((-2.2, -8.6, 6.6), (0, -2, 6.0), 50), 'ban': ((15.5, -14.5, 5.5), (20.9, 0, 7.0), 27), 'banside': ((28.0, -6.5, 5.5), (20.9, -0.5, 6.5), 26),
     'nside': ((13.5, -6.5, 6.0), (0, -1.5, 6), 26), 'top': ((-8, -14, 19), (0, -1, 6), 26),
     'rock': ((RX - 16, -40, 6.5), (RX - 1, 0, 8.6), 19), 'rclose': ((RX - 22, -20, 5.6), (RX - 14, 0, 8.0), 22), 'rclose2': ((RX + 4, -20, 5.6), (RX + 12, 0, 8.0), 22),
-    'reye': ((RX - 6, -30, 6.5), (RX + 1, 0, 8.4), 19), 'rjoint': ((RX, -15, 5.6), (RX, 0, 7.5), 24), 'rtop': ((RX - 6, 16, 23), (RX + 6, 0, 17), 24), 'rend': ((RX + 58, -20, 5.6), (RX + 40, -2, 8.0), 22), 'rgame': ((RX - 6, -46, 30), (RX - 2, 0, 7), 22), 'rcam': ((RX + 10, -38, 15), (RX + 6, 0, 8), 24), 'old': ((RX, 62, 6), (RX, 100, 9), 24),
+    'reye': ((RX - 6, -30, 6.5), (RX + 1, 0, 8.4), 19), 'rjoint': ((RX, -15, 5.6), (RX, 0, 7.5), 24), 'rtop': ((RX - 6, 16, 23), (RX + 6, 0, 17), 24), 'rspot': ((RX - 3, -9, 9), (RX - 1.4, 0, 15.6), 40), 'rtop1': ((RX - 9, -15, 5.6), (RX - 5, 0, 15.2), 26), 'rtop2': ((RX + 15, -15, 5.6), (RX + 11, 0, 15.2), 26), 'rend': ((RX + 58, -20, 5.6), (RX + 40, -2, 8.0), 22), 'rgame': ((RX - 6, -46, 30), (RX - 2, 0, 7), 22), 'rcam': ((RX + 10, -38, 15), (RX + 6, 0, 8), 24), 'old': ((RX, 62, 6), (RX, 100, 9), 24),
 }
 
 
@@ -111,7 +111,7 @@ def main(shots, samples, pct):
         cam.location = eye
         cam.rotation_euler = (Vector(tgt) - Vector(eye)).to_track_quat('-Z', 'Y').to_euler()
         cam.data.lens = lens
-        sc.render.filepath = f'/tmp/mni_v3/{shot}.png'
+        sc.render.filepath = f'/tmp/mni_v4/{shot}.png'
         bpy.ops.render.render(write_still=True)
 
 

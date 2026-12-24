@@ -1,4 +1,4 @@
-"""miasto.mury-nisze (R28) v3: a fountain niche, a banner and the castle rock's two modules.
+"""miasto.mury-nisze (R28) v4: a fountain niche, a banner and the castle rock's two modules.
 
     python3 build.py   -> city_retain_niche_01.glb, city_retain_banner_01.glb, city_cliff_rock_01.glb,
                           city_cliff_rock_02.glb, budzet.txt
@@ -419,24 +419,24 @@ class Hull:
 # z 2 = the ground; the foot stays within 3.6, a head may climb over the parapet (17.6).
 FOOT, SKIRT = 3.6, 1.5
 SEAM = [(-1.5, 2.55), (1.2, 1.3), (4.6, 0.35), (7.4, 1.0), (10.4, -0.1), (13.6, 0.45), (16.4, -0.9), (17.7, -1.77), (20.0, -1.77)]
-SEAM_D = [(-1.5, 2.7), (4.2, 2.6), (4.8, 2.1), (10.0, 1.9), (10.6, 1.6), (20.0, 1.45)]         # one ragged edge for all ends
+SEAM_D = [(-1.5, 2.7), (4.2, 2.6), (4.8, 2.1), (10.0, 1.9), (10.6, 1.6), (16.4, 1.5), (17.3, 1.82), (20.0, 1.82)]         # one ragged edge for all ends
 ROCKS = {
-    1: dict(seed=5, dip=0.05,
+    1: dict(seed=5, dip=0.05, tris=612,
             masses=[(-20, -7.6, -0.1, 0.0, 0.62, 18.6), (-7.6, 0.6, 0.35, 0.7, 0.42, 18.6), (0.6, 4.4, -0.45, -0.5, 0.5, 18.6), (4.4, 20, 0.2, 0.3, 0.2, 18.6)],
             beds=[(4.4, 3.2, 0.5), (8.2, 2.75, 0.6), (9.3, 2.45, 0.15), (13.4, 2.5, 0.7), (14.4, 1.95, 0.15), (30, 2.1, 0.5)],
             steps={(0, 1): -0.5, (0, 2): -0.3, (1, 0): 0.2, (1, 3): -0.35, (1, 4): -0.3, (2, 0): 0.4, (2, 1): -0.25, (3, 1): 0.1, (3, 2): 0.2, (3, 3): -0.7, (3, 4): -0.3, (0, 5): 0.1, (1, 5): 0.05, (3, 5): -0.15},
             heads=[(-6.6, -1.4, 19.4, 2.65), (6.2, 8.6, 18.9, 2.4)],
-            cracks=[(-10.2, 8.0, 14.0, 0.4), (-3.6, 1.5, 5.2, 0.35), (8.2, 4.0, 8.4, 0.4), (-2.2, 9.6, 14.0, 0.3)],
+            cracks=[(-3.6, 1.5, 5.2, 0.35), (8.2, 4.0, 8.4, 0.4), (-2.2, 9.6, 14.0, 0.3)],
             moss=[(-11.4, -8.9, 4.0), (0.9, 4.2, 4.0), (5.1, 9.6, 9.3)],
             boulders=[(-10.6, -3.1, 1.5, 1.7, 'skala', 0.3), (-8.8, -3.75, 0.7, 0.75, 'skala', 1.0), (1.6, -3.1, 1.6, 1.8, 'skala', -0.35),
                       (9.4, -3.2, 1.3, 1.5, 'skala', 0.2)]),
     2: dict(seed=12, dip=-0.04,
             masses=[(-20, -9.0, 0.1, 0.4, 0.75, 18.6), (-9.0, -4.0, -0.4, -0.4, 0.5, 18.6), (-4.0, 6.0, 0.35, 0.3, 0.66, 18.6), (6.0, 20, -0.05, -0.6, 0.35, 18.6)],
-            beds=[(3.4, 3.2, 0.4), (4.5, 2.8, 0.15), (9.0, 2.85, 0.7), (12.0, 2.35, 0.5), (13.0, 2.3, 0.15), (30, 2.05, 0.5)],
+            beds=[(3.0, 3.2, 0.4), (3.9, 2.8, 0.15), (6.5, 2.85, 0.6), (11.4, 2.35, 0.7), (12.6, 2.3, 0.15), (30, 2.05, 0.5)],
             steps={(0, 3): -0.3, (1, 0): 0.4, (1, 1): 0.5, (1, 2): -0.4, (1, 3): 0.2, (2, 0): 0.1, (2, 1): 0.1, (2, 3): -0.5, (2, 4): -0.55, (3, 1): -0.3, (3, 2): -0.75, (3, 3): 0.1, (0, 5): -0.1, (2, 5): -0.1},
             heads=[(-11.2, -8.9, 18.8, 2.4), (0.6, 5.2, 19.5, 2.65)],
-            cracks=[(-0.6, 3.0, 9.4, 0.4), (2.6, 9.0, 14.0, 0.35), (9.4, 8.0, 14.0, 0.4), (-11.0, 1.5, 6.0, 0.3)],
-            moss=[(-8.6, -4.5, 4.2), (0.2, 5.0, 9.2)],
+            cracks=[(-0.6, 2.4, 6.2, 0.4), (2.6, 7.4, 11.2, 0.35), (9.4, 5.2, 9.6, 0.4), (-11.0, 1.5, 6.0, 0.3)],
+            moss=[(-8.6, -4.5, 4.2), (0.2, 5.0, 6.8)],
             boulders=[(-6.8, -3.1, 1.6, 2.0, 'skala', -0.3), (-5.0, -3.75, 0.7, 0.8, 'skala', 0.5), (5.8, -3.15, 1.4, 1.6, 'skala', 0.2),
                       (10.6, -3.4, 1.0, 1.1, 'skala', 0.3)]),
 }
@@ -479,8 +479,12 @@ def face(spec, r):
                 f = base + np.interp(x, px, pd) - batter * (zz - np.maximum(low, 2)) + tilt * (zz - zt)
                 if e > 0.2 and j < len(spec['beds']) - 1:
                     f = np.minimum(f, f - 0.75 * (zz - (t - e * (0.7 + 0.5 * np.sin(x * 1.3 + j * 2)))))
+                if j == len(spec['beds']) - 1:                               # a column's head goes up to the parapet, not back from it
+                    head = base + np.interp(x, px, pd) - batter * (17.3 - low) + tilt * (17.3 - zt)
+                    f = f + np.maximum(1.9 + 0.12 * np.sin(x * 1.1 + i) - head, 0) * np.clip((zz - low) / np.maximum(16.4 - low, 0.5), 0, 1)
                 out = np.where((which == i) & (zz > low) & (zz <= t), f, out)
                 low = t
+        out = np.where(z > 17.8, np.minimum(out, 1.2), out)                  # only the heads climb over the parapet
         for x0, x1, zt, d in spec['heads']:                                  # a boss of the rock that climbs over the parapet
             m = x0 + (x1 - x0) * 0.4
             f = np.minimum(d - 0.10 * np.maximum(m - x, 0) - 0.22 * np.maximum(x - m, 0), d + 0.05 - 0.05 * (zz - 15))
@@ -491,6 +495,7 @@ def face(spec, r):
         out = np.maximum(out - crack, np.minimum(out, 0.8))
         u = x - np.interp(z, *zip(*SEAM))                                    # both ends run down into the same cleft
         out = np.minimum(out, np.interp(zz, *zip(*SEAM_D)) + 1.1 * np.maximum(12 - np.abs(u), 0))
+        out = np.maximum(out, 1.82 - 0.5 * np.maximum(17.3 - z, 0))         # every column and cleft closes up under the parapet
         return np.where(z > 17.8, np.where(out < 1.9, np.minimum(out, 1.2), out), np.minimum(out, FOOT))
     return depth
 
@@ -527,7 +532,7 @@ def sheet(depth, tris):
     for k in {k for e, c in once.items() if c == 1 for k in e}:             # the collapse pulls the open ends in: back onto the seam
         q = ev.vertices[k].co
         off = q.x - float(np.interp(q.z, *zip(*SEAM)))
-        if abs(off) > 10.8 and -1.4 < q.z < 17.5:
+        if abs(off) > 10.8 and -1.4 < q.z < 17.72:
             ev.vertices[k].co = (q.x - off + math.copysign(12, off), -float(np.interp(q.z, *zip(*SEAM_D))), q.z)
     out = [[ev.vertices[k].co.copy() for k in p.vertices] for p in ev.polygons]
     bpy.data.objects.remove(o)
@@ -539,7 +544,7 @@ def rock(kind):
     import numpy as np
     spec = ROCKS[kind]
     g, r = kit.Geo('mro'), random.Random(spec['seed'])
-    kit.MATS['mech'] = ('3B5B33', 'Grass', 1.0)
+    kit.MATS['mech'] = ('304A2A', 'Grass', 1.0)
     U, GROUND = r.uniform, 2.0
     depth = face(spec, r)
     tri = sheet(depth, spec.get('tris', 624))
@@ -572,18 +577,21 @@ def rock(kind):
                 rows.append(None)
                 continue
             top = lambda y: next((h.z for h in [tree.ray_cast(Vector((x, -y, zl + 1.0)), Vector((0, 0, -1)))[0]] if h and h.z < zl + 0.3), zl)
-            drop = 0.12 if k in (0, n) else (0.36, 0.75, 0.5)[k % 3] * U(0.85, 1.15)
-            zb = top((lip + back) / 2) - drop
-            hit = tree.ray_cast(Vector((x, -6, zb)), Vector((0, 1, 0)))[0]
-            yb = hit.y if hit else -lip
-            m = lip - 0.3 * (lip - back)
+            drop = 0.25 if k in (0, n) else (0.6, 1.25, 0.85)[k % 3] * U(0.85, 1.15)
             if abs(zl - zs) > 0.8:
                 rows.append(None)
                 continue
-            rows.append([(x, -back + 0.12, top(back + 0.12) + 0.1 + fat * 0.8), (x, -m, top(m) + 0.05 + fat), (x, yb - 0.05 - fat * 0.45, zb + drop * 0.55), (x, yb + 0.05, zb)])
+            m = lip - 0.3 * (lip - back)
+            zt = top(m)
+
+            def skin(zq, off):                                               # a point laid on the rock's front at the height zq
+                hit = tree.ray_cast(Vector((x, -6, zq)), Vector((0, 1, 0)))[0]
+                return (x, (hit.y if hit else -lip) - off, zq)
+            rows.append([(x, -back + 0.12, top(back + 0.12) + 0.1 + fat * 0.7), (x, -m, zt + 0.05 + fat * 0.8),
+                         skin(zt - 0.2, 0.08 + fat * 0.35), skin(zt - 0.2 - drop * 0.55, 0.07 + fat * 0.2), skin(zt - 0.2 - drop, -0.04)])
         for p, q in zip(rows, rows[1:]):
             if p and q:
-                for a in range(3):
+                for a in range(4):
                     away(g, 'mech', [p[a], q[a], q[a + 1]], (p[a][0], 0.5, zs - 1.5))
                     away(g, 'mech', [p[a], q[a + 1], p[a + 1]], (p[a][0], 0.5, zs - 1.5))
 
@@ -601,7 +609,7 @@ def rock(kind):
     for b in spec['boulders']:
         boulder(*b)
 
-    # the parapet, as on the old modules: two courses of ashlar and a coping, flat from z 17.6 to 20.5
+    # the parapet, as on the old modules: two courses of ashlar and a coping, flat to z 20.5, its foot let down behind the rock
     def cuts(n, a=-12.0, b=12.0):
         w = (b - a) / n
         return [a] + [a + w * (i + U(-0.17, 0.17)) for i in range(1, n)] + [b]
@@ -609,7 +617,7 @@ def rock(kind):
     for back in (0, 1):
         m = kit.Geo('mro')
         y = -1.5 + 0.02 * back
-        for z0, z1, n in ((17.6, 18.8, 6 - back), (18.86, 19.95, 7 - back)):
+        for z0, z1, n in ((17.25, 18.8, 6 - back), (18.86, 19.95, 7 - back)):
             for a, b in zip((cc := cuts(n)), cc[1:]):
                 block(m, tone(), a + 0.03, b - 0.03, y - U(0.08, 0.16), z0, z1, -1.4, r, 0.07, 0.03, drop='b' if z0 < 18 else 't', ext='')
         m.poly('ciemna', [(-12, y, 17.5), (12, y, 17.5), (12, y, 19.97), (-12, y, 19.97)])
