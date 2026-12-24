@@ -486,8 +486,7 @@ def _spiral(turns, r0, n, ccw=1):
 # invented marks (no letters, no religious signs, nothing like a radio's waves): lines in a unit cell, x -0.5..0.5, z 0..1
 GLYPHS = [
     [_arc(0, 0.5, 0.42, 0, math.tau, 10), _arc(0, 0.5, 0.10, 0, math.tau, 5)],                                # a ring round a stone
-    [[(-0.5 + i * 0.125, 0.72 + 0.14 * math.sin(i * 1.57)) for i in range(9)],
-     [(-0.5 + i * 0.125, 0.28 + 0.14 * math.sin(i * 1.57)) for i in range(9)]],                               # two waves of the wind
+    [[(-0.6 + i * 0.075, 0.5 + 0.2 * math.sin(i * math.tau * 1.5 / 16)) for i in range(17)]],                 # one long wave of the wind (two would be a zodiac sign)
     [[(-0.5, 0.12), (-0.16, 0.92), (0.05, 0.5), (0.2, 0.72), (0.5, 0.12), (-0.5, 0.12)]],                         # two hills
     [[(0, 1.0), (0.34, 0.5), (0, 0.0), (-0.34, 0.5), (0, 1.0)], [(0, 0.42), (0, 0.58)]],                      # a seed
     [[(0.24 * math.sin(i * 0.95), 1.0 - i * 0.1) for i in range(11)]],                                        # a brook
@@ -795,9 +794,9 @@ def altar():
     cyl('kora', (x + 2.6, y + 1.2, st - 0.05), 0.6, 0.5, 8, 0.85)
     rock('kwiat_z', (x + 2.6, y + 1.2, st + 0.42), (0.7, 0.7, 0.16), 2300, 8)
     # laid at its foot: wreaths and a lantern on the step
-    wreath((x - 3.0, y - 3.7, TIER[1] + 0.02), 0.9, rr, 2050)
-    lantern((x - 6.3, y - 1.4, TIER[1] + 0.68), 1.0, True, 220)
-    for u, v, h in ((4.4, -3.4, 0.8), (4.9, -3.2, 0.5), (5.1, -3.6, 0.65)):
+    wreath((x - 3.0, y - 2.8, TIER[1] + 0.02), 0.62, rr, 2050)
+    lantern((x - 5.9, y - 1.3, TIER[1] + 0.68), 1.0, True, 220)
+    for u, v, h in ((3.8, -2.6, 0.8), (4.3, -2.4, 0.5), (4.1, -2.8, 0.65)):
         candle(x + u, y + v, TIER[1], h)
 
 
@@ -1035,7 +1034,7 @@ WALK = [walk_pt(i / 90) for i in range(91)]
 
 
 def meadow():
-    rr = random.Random(21)
+    rr, rb = random.Random(21), random.Random(22)
     for name, a, w, d, h, kind in STONES:
         for k in range(6):
             rad, ang = RING + rr.choice((-1, 1)) * rr.uniform(1.7, 2.9), a + rr.uniform(-0.13, 0.13)
@@ -1053,7 +1052,14 @@ def meadow():
         # the bank flowers most
         if r < 25 and rr.random() < 0.55:
             continue
-        (tuft if n % 5 < 2 else flower)(x, y, rr)
+        if n % 5 < 2:
+            # the plaza stays low: its tufts grow on the bank, out of the altar's view
+            while r < 25.8 or not off_the_walk(x, y) or (y < 0 and abs(x) < 8):
+                r, a = rb.uniform(25.8, 32.5), rb.uniform(0, math.tau)
+                x, y = r * math.cos(a), r * math.sin(a)
+            tuft(x, y, rr)
+        else:
+            flower(x, y, rr)
         n += 1
     # drifts of flowers along the avenue
     for k in range(120):

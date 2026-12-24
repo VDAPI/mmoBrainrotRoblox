@@ -887,6 +887,7 @@ def forecourt():
                 d = sum(worn(p[0], p[1]) for p in ps) / 3
                 poly('ziemia2' if d > 3.4 + 0.8 * math.sin(ps[0][0] * 0.8) else 'ziemia', ps)
     # tracks of the pack in it: a pad and four toes with claws, a hand's breadth longer than a player's foot
+    t_ = surface(['ziemia'])
     G = 'tropy'
     rr = random.Random(5)
     tracks = []
@@ -907,11 +908,10 @@ def forecourt():
     for x, y, a in tracks:
         if worn(x, y) < 2.0 or y > -2:
             continue
-        z = earth_z(x, y) + 0.07
         c, s_ = math.cos(a), math.sin(a)
         def T(u, v):
             px, py = x + u * c - v * s_, y + u * s_ + v * c
-            return (px, py, max(z, earth_z(px, py) + 0.06))
+            return (px, py, t_.ray_cast(Vector((px, py, 5)), Vector((0, 0, -1)), 9)[0].z + 0.045)   # pressed on the sheet itself
         poly('ciemny', [T(0.42 * math.cos(t) * 1.25, -0.25 + 0.42 * math.sin(t)) for t in [i * math.pi / 3 for i in range(6)]])
         for u, v in ((-0.62, 0.32), (-0.24, 0.66), (0.24, 0.66), (0.62, 0.32)):
             poly('ciemny', [T(u - 0.16, v - 0.16), T(u + 0.16, v - 0.16), T(u + 0.17, v + 0.16), T(u * 1.12, v + 0.52), T(u - 0.17, v + 0.16)])
@@ -1214,17 +1214,23 @@ def way_in():
     G = 'pale'
     rr = random.Random(9)
     for s in (-1, 1):
+        row = {}
         for k in range(9):
             x = s * (19.0 + k * 2.05)
             y = -66.0 + 0.030 * k * k * 2.0
             if (s, k) in ((-1, 3), (1, 5), (-1, 7)):
                 continue
             h = rr.uniform(6.0, 8.6) if k % 3 else rr.uniform(3.0, 4.4)
-            stake((x, y, 0), h, 0.55, (rr.uniform(-0.12, 0.12), -0.22 + rr.uniform(-0.1, 0.12)), 2000 + k + (s > 0) * 10)
+            lean = rr.uniform(-0.12, 0.12), -0.22 + rr.uniform(-0.1, 0.12)
+            stake((x, y, 0), h, 0.55, lean, 2000 + k + (s > 0) * 10)
+            row[k] = Vector((x, y, 0)), Vector((*lean, 1))
             solid_cyl(x, y - 0.6, 0.6, -0.4, h * 0.95)
             rock('zwir', (x, y, 0.1), (1.3, 1.1, 0.6), 2040 + k + (s > 0) * 10, 8)
-        # the binding rail, still tied to the outer three
-        beam('belki', (s * 28.6, -64.0 - 0.35, 3.1), (s * 34.4, -61.6 - 0.35, 3.0), 0.4, 0.5)
+        # the binding rail, still tied across the fronts of the outer stakes, from one to another
+        k0, k1 = (5, 8) if s < 0 else (4, 7)
+        a, c = (row[k][0] + row[k][1] * z + Vector((0, -0.62, 0)) for k, z in ((k0, 2.7), (k1, 2.5)))
+        u = (c - a).normalized() * 0.45
+        beam('belki', a - u, c + u, 0.5, 0.4)
 
 
 def mouth():
@@ -1240,11 +1246,6 @@ def mouth():
     G = 'ksiezyc'
     crystal_cluster((-18.6, -1.4, 0.0), 1.15, 1403)
     crystal_cluster((19.4, -0.6, 0.0), 1.0, 1404)
-    G = 'glowa_rysy'
-    # the maw's own scars: claws on the ruff and the jambs
-    t_ = surface(['glowa', 'skala_l', 'skala_p', 'skala_g'])
-    scratch(t_, (-22.5, -6, 9.0), (0.1, -1, 0.1), 8.0, 0.8, 66, gap=1.35, pale='skala_k')
-    scratch(t_, (24.0, -6, 10.0), (-0.1, -1, 0.1), 7.0, 0.75, 67, gap=1.3, slant=-0.4, pale='skala_k')
 
 
 def trophies():

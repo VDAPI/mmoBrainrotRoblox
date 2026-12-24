@@ -1,4 +1,4 @@
-# Montaż 1280x1080 z czterech renderów (karta odbioru): python3 montage.py v02 "26 411"
+# Montaż 1280x1080 z czterech renderów (karta odbioru): python3 montage.py v02 "26 365"
 import os
 import sys
 from PIL import Image, ImageDraw, ImageFont

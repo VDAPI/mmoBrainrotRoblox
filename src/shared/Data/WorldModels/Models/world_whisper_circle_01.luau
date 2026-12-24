@@ -100,7 +100,7 @@ return {
 	} :: { any },
 	lights = {
 		{ p = { 4, 4.3, 13.6 }, range = 18, brightness = 1.1, color = "#FFA857", lamp = true },
-		{ p = { -6.3, 2.1, 10.1 }, range = 18, brightness = 1.1, color = "#FFA857", lamp = true },
+		{ p = { -5.9, 2.2, 10.1 }, range = 18, brightness = 1.1, color = "#FFA857", lamp = true },
 		{ p = { -3.3, -105, 6.7 }, range = 18, brightness = 1.1, color = "#FFA857", lamp = true },
 		{ p = { 4.1, -94, 5.6 }, range = 18, brightness = 1.1, color = "#FFA857", lamp = true },
 		{ p = { -9.6, -78.5, 7.6 }, range = 18, brightness = 1.1, color = "#FFA857", lamp = true },

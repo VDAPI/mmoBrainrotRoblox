@@ -5,8 +5,8 @@
 
 return {
 	model = "world_cave_cliff_01",
-	box = { min = { -75.79, -83.57, -2.27 }, max = { 75.54, 33.16, 81 } },
-	tris = 26405,
+	box = { min = { -75.79, -83.57, -2.27 }, max = { 75.6, 33.16, 81 } },
+	tris = 26351,
 	meshMax = 3498,
 	colors = {
 		["urwisko_belki"] = "#3F352C",

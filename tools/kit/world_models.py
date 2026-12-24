@@ -374,7 +374,7 @@ SPECS = {
         'transparent': {'krag_runa': 0.2},
         'shadowless': ['krag_zdzblo', 'krag_zdzblo2', 'krag_kwiat_b', 'krag_kwiat_f', 'krag_kwiat_r', 'krag_kwiat_z',
                        'krag_wstazka_c', 'krag_wstazka_n', 'krag_wstazka_z', 'krag_runa', 'krag_porost', 'krag_ogien'],
-        'lights': [light(p, 18, 1.1) for p in ((4.0, 4.3, 13.6), (-6.3, 2.1, 10.1), (-3.3, -105.0, 6.7), (4.1, -94.0, 5.6),
+        'lights': [light(p, 18, 1.1) for p in ((4.0, 4.3, 13.6), (-5.9, 2.2, 10.1), (-3.3, -105.0, 6.7), (4.1, -94.0, 5.6),
                                               (-9.6, -78.5, 7.6), (-1.7, -64.0, 9.2), (-7.9, -50.5, 12.0), (5.6, -31.5, 11.8),
                                               (-5.6, -31.5, 11.8))] + [
             light(p, 8, 0.6) for p in ((-4.4, 3.0, 14.5), (12.3, -16.2, 9.6), (19.2, -6.8, 9.6), (-0.4, 20.4, 9.6), (-12.4, 16.2, 9.6))] + [

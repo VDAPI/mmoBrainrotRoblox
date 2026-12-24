@@ -11,7 +11,7 @@ szczyt 43,0 (w grze skala 1,5: 110 × 213 st., głóg ok. 49 st. nad podestem). 
   i latarnie stojące na kamiennych słupkach (bez ramion). Od bramy dwa łuki płyt idą dookoła ołtarza.
 - Rzeźba: wzgórze ma stary wał ziemny (ok. 1,5, przerwany przy bramie i leżącym kamieniu) i lekką kopułę. Plac przed ołtarzem
   i pola przy kręgu zostają puste.
-- Znaki (`krag_runa`) są wycięte na ścianach kamieni: spirala, pierścień, fale, wzgórza, nasiono, potok, kropla. Bez krzyży,
+- Znaki (`krag_runa`) są wycięte na ścianach kamieni: spirala, pierścień, jedna długa fala, wzgórza, nasiono, potok, kropla. Bez krzyży,
   liter, cyfr i symboli religijnych. Mech jest ułożony po kamieniu (rzut na ścianę), porost tylko na jednej ścianie.
 
 ## Import i gra

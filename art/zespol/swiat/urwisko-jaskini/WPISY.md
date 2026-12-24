@@ -1,11 +1,11 @@
 # Wpisy do plików wspólnych: swiat.urwisko-jaskini v02 (Wilcza Nora)
 
 v02 (2026-12-24, po ocenie krytyka 70: goły dziedziniec, pajęczyny mówią „pająki”, kamienie pod ziemią, śmietnik z desek).
-Plik `v02.glb`, **26 415 trójkątów**, 28 obiektów `urwisko_<element>` (największy 3 788) i znacznik `world_cave_cliff_01__ref`;
-w grze 26 403 (bez zasłony `urwisko_mrok`). Obrys x −75,8…75,6, y −83,6…33,2, wys. od −2,3 do 81. Montaż: `v02_montaz.png`.
+Plik `v02.glb`, **26 365 trójkątów**, 27 obiektów `urwisko_<element>` (największy 3 788) i znacznik `world_cave_cliff_01__ref`;
+w grze 26 351 (bez zasłony `urwisko_mrok`). Obrys x −75,8…75,6, y −83,6…33,2, wys. od −2,3 do 81. Montaż: `v02_montaz.png`.
 
 ## Co jest nowe
-- Skała nad wylotem to **wilczy łeb** (`glowa`, `glowa_rysy`, `szczeka`): uszy (jedno złamane), bursztynowe ślepia, kły wokół
+- Skała nad wylotem to **wilczy łeb** (`glowa`, `szczeka`): uszy (jedno złamane), bursztynowe ślepia, kły wokół
   wejścia. Sam wylot i korytarz bez zmian: **20 × 19,5 st. wolne**, początek układu i linia ściany jak w v01.
 - Podejście: dwa ogromne **podrapane pnie** z czaszkami łosi i strzępami sukna, złamane pale, zwalony pień z pazurami.
 - Dziedziniec: wydeptana ziemia ze śladami łap (`ziemia`, `tropy`), szkielet olbrzymiego łosia (`los`), **skała wycia** Alfy na
@@ -20,7 +20,7 @@ w grze 26 403 (bez zasłony `urwisko_mrok`). Obrys x −75,8…75,6, y −83,6�
 - `camp.plaza` { 17, −25, 16 } → { 18, −30, 16 } (dalej od dolnych kłów). **Tablica jaskini** stała w paszczy: `Data/Areas/duskwood`
   ma teraz przy wejściu `sign = { x = −21, z = −72 }` (przy podrapanych pniach), czyta to `Logic/SignSpots`.
 - Światła: 2 bursztynowe pod brwiami (22), 5 chłodnych przy kryształach (16), latarnia (14). Neon: `slepie`, `ksiezyc*`, `ogien`.
-- Render: `python build.py --samples 20`, montaż `python3 montage.py v02 "26 415"`.
+- Render: `python build.py --samples 20`, montaż `python3 montage.py v02 "26 365"`.
 
 ---
 # v01 (historia, już nie w grze)
