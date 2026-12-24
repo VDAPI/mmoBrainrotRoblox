@@ -9,7 +9,7 @@
 --                  -> ReplicatedStorage.Assets.FaceLooks    (2026-12-23, tools/postac/glowa, Data/HeadB: the sculpted
 --                     heads, their hairstyles, brows, beards and details; their textures stay, painted over the part's
 --                     colour: AlphaMode Overlay)
---   fx_*           -> ReplicatedStorage.Assets.Vfx          (the MeshPart itself)
+--   fx_*, lu_*     -> ReplicatedStorage.Assets.Vfx          (the MeshPart itself)
 --   vein_*, bush_* -> ReplicatedStorage.Assets.Gather
 --   loot_*         -> ReplicatedStorage.Assets.Loot         (the loot pouch and chest, 2026-12-09)
 --   gear_*         -> ReplicatedStorage.Assets.MountGear    (2026-12-13: skinned armour/banners of the mount looks,
@@ -61,6 +61,7 @@ local ROUTES: { { prefix: string, folder: string } } = {
 	{ prefix = "pet_", folder = "Pets" },
 	{ prefix = "face_", folder = "FaceLooks" },
 	{ prefix = "fx_", folder = "Vfx" },
+	{ prefix = "lu_", folder = "Vfx" }, -- the level-up scenes' crystal
 	{ prefix = "vein_", folder = "Gather" },
 	{ prefix = "bush_", folder = "Gather" },
 	{ prefix = "loot_", folder = "Loot" },

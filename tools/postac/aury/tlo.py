@@ -4,6 +4,7 @@ viewport (its own Ambient and LightDirection, no ground). No bloom.
 
     bpy-python -I tlo.py OUT_DIR JOBS.json
 JOBS: [{ "name", "glb", "hair": bool, "sky": "noc|dzien|garderoba", "view", "run": bool,
+         "ground": "#RRGGBB" (a colour of its own),
          "lamp": { "at": [x, y, z], "brightness", "range", "color": "#RRGGBB" } | null }]
 Writes NAME.npz: rgb (linear), depth (studs, inf = nothing), cam (matrix), focal (pixels).
 Root frame of the game -> Blender: x right -> -x, y up -> z + 1 (the root's centre on body B), z back -> +y.
@@ -35,6 +36,10 @@ VIEWS = {
     "gra": (180, 0.38, 35, 0.2, 1080 / (2 * 35 * math.tan(math.radians(35))), (300, 260)),
     # UI/Screens/Wardrobe: 330 x 370, field of view 40, 11 studs, three quarters
     "garderoba": (-math.degrees(0.5), math.atan(1.3 / 11), 11, 1.2, 370 / (2 * 11 * math.tan(math.radians(20))), (330, 370)),
+    # the level-up scenes (tools/postac/awans): the player's camera, 11 x 14 studs of it; the wardrobe with a level-up tried on
+    "awans": (180, 0.38, 35, 2.75, 56, (616, 784)),
+    "awans35": (180, math.radians(35), 35, 2.2, 56, (616, 784)),  # the same from 35 degrees up
+    "awans_garderoba": (-math.degrees(0.5), math.atan(1.3 / 11), 15.9, 3.17, 62, (576, 720)),
     "garderoba_tyl": (150, math.atan(1.3 / 11), 11, 1.2, 370 / (2 * 11 * math.tan(math.radians(20))), (330, 370)),
 }
 # a stride: bone -> degrees round the character's left-right axis (positive: forwards)
@@ -150,6 +155,8 @@ def scene(job, res):
     ground.use_nodes = True
     b = ground.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (0.05, 0.06, 0.06, 1) if night else (0.13, 0.17, 0.1, 1)
+    if job.get("ground"):
+        b.inputs["Base Color"].default_value = (*lin(job["ground"]), 1)
     b.inputs["Roughness"].default_value = 0.95
     bpy.context.object.data.materials.append(ground)
 

@@ -25,6 +25,7 @@ local NAMES = {
 	"fx_feather",
 	"fx_crack",
 	"fx_meteor",
+	"lu_crystal",
 }
 
 describe("VfxMesh", function()

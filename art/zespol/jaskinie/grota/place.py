@@ -67,11 +67,17 @@ def wall(glb, room, b, out=2, turn=0, s=1, lights=(), fine=False, front=None):
 
 
 def ice(room, b, d, v=1, s=1):
-    """icicles under the ceiling at (bearing, distance): never lower than 15 over the fight's floor"""
-    x, z, rot = polar(room, b, d); put(f'icicles_0{v}', x, z, b * 3, s, hang=True); e = OUT[-1]; e['s'] = [s, s, num(max(.35, min(s * 1.2, (e['p'][1] - cell(x, z)[0] - 15.5) / (19, 15)[v - 1])))]
+    """icicles under the ceiling at (bearing, distance): never lower than 15 over the fight's floor. Their root spreads over the rock: as low as the
+    vault allows with its rim still inside the rock all round"""
+    x, z, rot = polar(room, b, d); R_ = (15.4, 10.2)[v - 1] * s; q = [cell(x + math.cos(a * pi4) * k * R_, z + math.sin(a * pi4) * k * R_) for a in range(8) for k in (.35, .7, 1)]; c = [w[1] for w in q if w and w[1] < 150]
+    low = min(cell(x, z)[1] - .6, sum(c) / len(c)) - (.5 if room == 5 else 1.9); y = low; k = 1 + (.16, -.1, .06)[int(b + d) % 3]
+    for _ in range(12):  # flattened under a low vault, its top (6.4 of the model) still 1.2 over the highest rock at its rim
+        h = max(.29, min(s * 1.2, (y - cell(x, z)[0] - 15) / (21.4, 16)[v - 1])); y = max(low, max(c) + 1.2 - 6.4 * h)
+    put(f'icicles_0{v}', x, z, b * 3, s, y=y); OUT[-1]['s'] = [num(s * k), num(s / k), num(h)]; print(f'  icicles {room} at {b}: {max(c) - y:.1f} to the highest rock, {y + 6.4 * h - max(c):.1f} in it, y {y:.1f}, {h:.2f}')
 
 
-TEAL, WARM, SKY, DEEP = '#48BEDC', '#FFA24A', '#CFE2FF', '#5A9CD8'
+pi4 = math.pi / 4
+TEAL, WARM, SKY, DEEP, LAMP = '#48BEDC', '#FFA24A', '#CFE2FF', '#5A9CD8', '#FFE0BC'
 
 # 2 the Icefalls: three frozen waterfalls opposite the way in, a bridge of ice over the hall, the frozen lake ---------
 def toward(x, z, tx, tz):
@@ -81,11 +87,11 @@ def toward(x, z, tx, tz):
 VX, VZ = -160, 12  # where the falls look: the player on the way in
 for g, x, z, s, L in (('fall_great', -40, -24, 1, [((-6, -17, 8), TEAL, 40, 2.5), ((5, -16, 31), TEAL, 40, 2.3)]), ('fall_left', -72, -62, 1, [((0, -14, 13), TEAL, 38, 2.1)]), ('fall_right', -41, 8.5, 1, [((2, -14, 12), TEAL, 36, 1.9)])):
     put(g, x, z, toward(x, z, VX, VZ), s, L, y=-.8)
-put('arch', -97.5, 7, math.degrees(math.atan2(-(62 + 44), -76 + 123)) + 180, [1.085, 1, 1], y=0)
+put('arch', -97.5, 7, math.degrees(math.atan2(-(62 + 44), -76 + 123)) + 180, [1.085, 1, 1], [((-14, -13, 27), TEAL, 40, 1.7), ((26, 11, 25), DEEP, 40, 1.6)], y=0)
 put('icehole', -83, -38, toward(-83, -38, -115, 14), 1, [((7, -6, 4), WARM, 36, 2.6)], y=0)
 put('floe_01', -112, 8, 20, 1.1, y=.03); put('floe_02', -94, 2, 200, 1.1, y=.03); put('floe_03', -128, -8, 70, 1.0, y=.03); put('floe_03', -100, 24, 130, 1.1, y=.03)
 wall('serac_01', 2, 317, 3); wall('column', 2, 283, 7, s=1.0); wall('column', 2, 72, 10); wall('serac_02', 2, 84, 6, s=1.2); wall('curtain', 2, 162, 6, s=1.2); wall('column', 2, 214, 7, s=.9); wall('curtain', 2, 238, 5, s=1.1); wall('hump', 2, 262, 8, s=1.2); wall('serac_02', 2, 122, 6)
-for b, d, v in ((225, 48, 1), (120, 50, 1), (90, 44, 2), (285, 40, 2), (160, 40, 2), (30, 40, 2)):
+for b, d, v in ((225, 48, 2), (120, 50, 1), (90, 44, 2), (285, 40, 2), (160, 40, 2), (30, 40, 2)):
     ice(2, b, d, v)
 ring('shards', 2, 40, 61, turn=30); ring('shards', 2, 250, 63, turn=10); put('tracks', -150, 34, 60, 1.2, dy=.03)
 
@@ -131,23 +137,23 @@ put('floe_01', 20, 60, 10, 1.1, dy=.03); ring('shards', 3, 50, 67, turn=60); put
 
 # 4 the Yeti King's Den -----------------------------------------------------------------------------------------------
 put('throne', 241, -19, toward(241, -19, 120, 0), 1.12, [((-8, -8.5, 5), WARM, 38, 2.2), ((3, 2, 18), TEAL, 30, 1.4)], y=4)
-put('mammoth', 227, 34, toward(227, 34, 150, -10), 1.0, [((3, -1.5, 22), TEAL, 26, 1.6), ((-9, -13, 11), DEEP, 38, 2.0), ((18, -8, 3.4), WARM, 20, 1.6)], y=3.6)
+put('mammoth', 227, 34, toward(227, 34, 150, -10), 1.0, [((-5, -20, 15), LAMP, 40, 1.9), ((14, -9, 27), DEEP, 34, 1.1), ((18, -8, 3.4), WARM, 20, 1.6)], y=3.6)
 ring('furbed', 4, 283, 60, s=1.3); ring('furbed', 4, 120, 60, turn=40, s=1.1); ring('bones', 4, 296, 56, s=1.2); ring('bones', 4, 18, 57, turn=50, s=1.2)
 wall('serac_01', 4, 330, 3); wall('serac_02', 4, 262, 6); wall('column', 4, 296, 4, s=.9); wall('curtain', 4, 246, 5, s=1.1); wall('column', 4, 68, 5, s=.9); wall('hump', 4, 82, 6); wall('curtain', 4, 103, 4, s=1.1); wall('column', 4, 182, 8)
-for b, d, v in ((340, 42, 1), (280, 42, 1), (100, 42, 1), (15, 44, 2), (200, 42, 2)):
+for b, d, v in ((340, 42, 1), (280, 42, 1), (138, 46, 2), (15, 40, 2), (200, 42, 2)):
     ice(4, b, d, v)
-put('floe_02', 205, 17, 140, 1.1, dy=-.1); put('tracks', 140, 6, 100, 1.3, dy=.03); put('tracks', 201, -14, -100, 1.1, dy=-.05); ring('shards', 4, 62, 56)
+put('floe_02', 205, 17, 140, 1.1, dy=-.05); put('tracks', 140, 6, 100, 1.3, dy=.03); put('tracks', 201, -14, -100, 1.1, dy=-.05); ring('shards', 4, 62, 56)
 
 # 5 the Wolf Den ------------------------------------------------------------------------------------------------------
-ring('packden', 5, 268, 63, s=1, lights=[((-18.6, -9, 3), WARM, 26, 2.2), ((3, -12, 9), TEAL, 32, 1.4)])
-ring('burrow', 5, 322, 56, s=1.15); ring('burrow', 5, 3, 57, s=1.0, turn=-8); ring('burrow', 5, 205, 57, s=1.1); ring('burrow', 5, 143, 54, s=1.0, lights=[((0, -9, 8), DEEP, 34, 1.3)])
-wall('hump', 5, 307, 4); wall('hump', 5, 233, 4, s=[1.1, 1, 1.3]); wall('column', 5, 345, 4, s=.8, lights=[((0, -9, 10), DEEP, 34, 1.2)]); wall('curtain', 5, 170, 6); wall('column', 5, 120, 5, s=.8); wall('curtain', 5, 58, 3, s=.9)
-for b, d, v in ((0, 36, 2), (90, 30, 2), (180, 38, 2), (225, 36, 1), (300, 38, 1)):
+ring('packden', 5, 268, 63, s=1, lights=[((-15, -3, 6.5), WARM, 30, 2.4), ((15, -15, 18), TEAL, 30, 1.6)])  # the one great den; the others are low dens of rock
+ring('burrow_02', 5, 3, 57, s=1.0, turn=-8); ring('burrow_02', 5, 205, 57, s=[1.25, 1.1, .85], turn=-34); ring('burrow_02', 5, 143, 54, s=[.95, 1.05, 1.1], turn=-12, lights=[((0, -9, 8), DEEP, 34, 1.3)]); ring('hump', 5, 332, 57, s=[1, 1, .7])
+wall('stone', 5, 311, 2, turn=6, s=[.8, .7, .5]); wall('serac_02', 5, 226, 2, turn=-5, s=[1.0, .75, .95]); wall('column', 5, 345, 4, s=.8, lights=[((0, -9, 10), DEEP, 34, 1.2)]); wall('curtain', 5, 170, 6, s=[.8, 1, 1]); wall('column', 5, 120, 5, s=.8); wall('curtain', 5, 58, 3, s=.9)
+for b, d, v in ((0, 36, 2), (116, 33, 2), (180, 38, 2), (222, 38, 2), (318, 36, 2)):
     ice(5, b, d, v)
-ring('furbed', 5, 285, 49.5 + 6, s=.9); ring('bones', 5, 222, 51, s=1.1); ring('bones', 5, 330, 50, s=1.0, turn=80); put('floe_03', 26, -112, 110, 1, dy=.03); ring('shards', 5, 250, 51)
+ring('furbed', 5, 285, 49.5 + 6, s=.9); ring('bones', 5, 222, 50.5, s=1.1); ring('bones', 5, 330, 50, s=1.0, turn=80); put('floe_03', 26, -112, 110, 1, dy=.03); ring('shards', 5, 250, 51)
 
 for k in ('lake', 'brook', 'pond', 'path'):
-    put('ground_' + k, 0, 0, y=0, fine=True)
+    put('ground_' + k, 0, 0, y=-.1 if k == 'lake' else 0, fine=True)
 
 json.dump(OUT, open(os.path.join(HERE, 'place.json'), 'w'), indent=0)
 

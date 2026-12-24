@@ -25,7 +25,7 @@
 | Nowe | Zamiast |
 |---|---|
 | dragon_*, queennest, shaft, stash (sala 6) | QueenNest, QueenTreasure |
-| sentinel, perch, roostnest | WyvernNests, ClawPillar_1–3, RoomTorch_4 |
+| sentinel, roost, fallen | WyvernNests, ClawPillar_1–3, RoomTorch_4 |
 | ribs, sandnest, sandfall | WyvernSkeleton, ScorpionBurrows, SandFall |
 | harness | CultHarnesses |
 | wagon, carcass, stash (sala 5) | Larder_1–4 |
@@ -39,7 +39,8 @@ modelach**: skrzynia Brokka z wytłoczonym znakiem klanu, górą na okrągłej p
 (`harness`: jedna leży płasko na skrzyni, druga na płycie skalnej; u stóp piasku, na lewo od wielkiej dziury Grzęd).
 
 ## Kolizje
-- Pełne (Hull / Box na model): `organ_01–04`, `perch`, `wagon` (kolumny do 11 st.), `chimney_*`, `stash`, `ballista`, `carcass` (Box do 6 st.).
+- `roost`: Box tylko długich kolumn przy ścianie; `fallen`: Box stosu kolumn; `brood`: Box kopca; `chimney_02`: Box stożków i Box szczeliny.
+- Pełne (Hull / Box na model): `organ_01–04`, `wagon` (kolumny do 11 st.), `chimney_*`, `stash`, `ballista`, `carcass` (Box do 6 st.).
 - `arch`: dwa Boxy po bokach (model: |x| 12–22, y ±5, z do 20); środek wolny: ok. 21 × 17 st. przed skalą, ucięte kolumny wiszą wyżej. **Nie Hull całości.**
 - `gate`: bez kolizji (żebra przy |x| 12,6–16, głazy i kikuty kolumn przy |x| 12,5–20, do 4 st.; środek wolny 24 st.).
 - `causeway`: bez kolizji (głowice do 0,45 st. nad ziemią).
@@ -48,15 +49,26 @@ modelach**: skrzynia Brokka z wytłoczonym znakiem klanu, górą na okrągłej p
 - `dragon_body`: Box miednicy po lewej (x −33…−20, y 4…20, wys. 14); ogon leży na piasku wokół lawy od lewej do przodu (do 2–4 st. wys., bez kolizji); żebra i skrzydła bez kolizji.
 - `queennest`: Hull niskiego wału (wys. 5); jaj nie da się dosięgnąć, wyspa stoi w lawie.
 - `harness`: Box skrzyni (5 × 3,5 × 2,6).
-- Bez kolizji: `slag`, `hang`, `sky_*` (wieniec wisi ponad 25 st. nad ziemią), `shaft`, `sandfall` (sam strumień; stożek leży na wydmie), `sandnest`, `roostnest`, `ribs`, `harness`, `litter`, `scales`.
+- Bez kolizji: `slag`, `hang`, `sky_*` (wieniec wisi ponad 25 st. nad ziemią), `shaft`, `sandfall` (sam strumień; stożek leży na wydmie), `sandnest`, `ribs`, `harness`, `litter`, `scales`.
 
 ## Znaczniki
-- `beam`, `sky`, `egg`, `egg_m`, `egg_d` (pęknięcia jaj: jasne na dole, gasnące ku górze): Neon; `egg` i `egg_m` mogą dostać tag `glow` (powolne tętno).
-- **Para**: siatek `steam` już nie ma. Emiter pary u wylotów (osie modelu Blendera, x, y, z): `chimney_01` (1,6, 1, 25), (−7,8, −0,6, 20,5), (7,8, 0, 17);
-  `chimney_02` (−1,8, 0, 20), (6,6, 1,4, 17,6). Małe dysze (skala 0,36–0,5): jeden emiter na model, 1/3 wielkości. Szara, przezroczystość ≥ 0,85.
+- `beam`, `sky`, `egg`, `egg_m` (żar w pęknięciach jaj i lawa w szczelinie): Neon; `egg` i `egg_m` mogą dostać tag `glow` (powolne tętno).
+- **Para** (osie modelu Blendera): `LIFE` w `tools/kit/cave_models.py`; `chimney_02` to teraz wielki komin (wylot 42 st.).
 - `fall` można zastąpić emiterem piasku (`sandfall` z `Kit.life` już tam jest).
 
 ## Ryzyka
 - W grze przez dziury widać prawdziwe niebo: jeśli `sky_*` będzie się gryzło z nocą, wyłączyć je, światła i `shaft` zostawić.
 - `shaft` to 3 przezroczyste promienie w jednej siatce (Neon, krycie 0,006 na ścianę, w Studio Transparency ok. 0,98); jasną plamę robi światło nad gniazdem: przy słabym sprzęcie można go ukryć.
 - Fragment ogona i `slag` leżą na poziomie piasku z eksportu; po innym wygładzeniu terenu w grze mogą się zagłębić o ok. 0,5 st.
+
+## Poprawka po zrzutach z gry (R05, sale 2, 4, 6)
+- **Grzędy**: `perch` + `roostnest` → jeden `roost`: występ z uciętych kolumn wyrastający ze ściany, gniazda 27–31 st. (były 17–21, każde ok. 1,5 raza większe), wysokości 16, 18, 21, 22 i 29 st.
+  Nowy `fallen`: szkielet wywerny zwisający z kolumn (lewa strona). Kamienna wywerna ciemna (Slate), o 10–18 % większa, światła stoją za nią; brunatny „zaciek” był
+  błoną jej skrzydeł, teraz kolor sadzy. Zdjęte: kiść `hang` i dwa `organ_01`.
+- **Gniazdo Królowej**: jaja z ciemnych płyt skalnych z żarem w szczelinach (`egg()`), zwęglone pnie, słabsze lampy (kości się przepalały).
+  Nowy `brood` ×3 wzdłuż lewej ściany: kopiec bazaltu, trzy jaja, stare żebra.
+- **Kominy**: `chimney_02` to nowy wielki komin (44 st., było ok. 34) ze szczeliną lawy 14 × 15 st. spływającą do sadzawki; kominy z warstw o nierównych wargach, z ciemnymi pęknięciami.
+  `CaveShapes`: nisza lawy większa i wyższa (x −49, z −87, r 21, h 43); fixture odświeżony.
+- We wszystkich salach jaskini: głowice kolumn (`dust`) ciemniejsze, bo na zrzutach wyglądały jak jasne naklejone paski.
+- Liczby: 412 siatek, bez `fine` 329, 59 929 unikalnych trójkątów, światła ≤ 40. **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.**
+- Rendery `vgra_2/4/6.jpg` mają przyciemnione otoczenie, żeby były bliżej gry; to nadal Blender, nie zrzut.

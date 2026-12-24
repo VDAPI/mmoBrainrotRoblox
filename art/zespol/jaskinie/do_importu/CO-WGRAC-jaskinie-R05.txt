@@ -1,0 +1,20 @@
+Jaskinie R05: 8 przebudowanych jaskiń (8 plików GLB), import OD NOWA
+
+Te paczki już są w miejscu w starej wersji. Nowe mają te same nazwy, ale inne siatki, więc muszą zastąpić stare:
+stara paczka z nowym kodem gry oznacza brakujące modele.
+
+Jak: Import 3D w Studio (bez łączenia siatek w jedną), zostaw w Workspace, potem tools/studio/sort_imports.luau
+w Command Bar (-> ReplicatedStorage.Assets.Kit.cave). Sprawdź, że w Kit.cave jest po jednej paczce każdej nazwy
+i że to ta nowa (liczba siatek niżej), i zapisz miejsce.
+
+  cave_pack_lair_01.glb         Leże Wywerny (132 siatek)
+  cave_pack_crypt_01.glb        Krypta Zapomnianych (127 siatek)
+  cave_pack_moss_01.glb         Jaskinia Mchów (101 siatek)
+  cave_pack_barrow_01.glb       Kurhan Kultystów (133 siatek)
+  cave_pack_forge_01.glb        Kuźnia Głębin (141 siatek)
+  cave_pack_grotto_01.glb       Lodowa Grota (192 siatek)
+  cave_pack_den_01.glb          Wilcza Nora (116 siatek)
+  cave_pack_heart_01.glb        Serce Lodowca (205 siatek)
+
+Skały (cave_pack_rocks_01) i pozostałe jaskinie bez zmian, nie wgrywaj ich drugi raz.
+Modele w pliku leżą jeden na drugim: tak ma być, gra rozstawia je sama według danych.

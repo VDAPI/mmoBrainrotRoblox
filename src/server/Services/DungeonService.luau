@@ -1342,7 +1342,8 @@ local function leaveNow(player: Player): (boolean, string?)
 			return true, nil
 		end
 	end
-	return false, "error.wrongPhase"
+	-- during the fight the way out is the arena's exit portal (Data/Portals `<map>_exit`)
+	return false, if fightOf(player) then "dungeon.error.fightOn" else "error.wrongPhase"
 end
 
 -- S57 (ROZWOJ 2.7, 2.9, 2.10): at the entrance of some boss dungeon (on its cave map, within 52 studs of the gate's

@@ -7,6 +7,7 @@ local AccountSchema = require("../src/shared/Logic/AccountSchema")
 local CosmeticRules = require("../src/shared/Logic/CosmeticRules")
 local Cosmetics = require("../src/shared/Data/Cosmetics")
 local Emotes = require("../src/shared/Data/Emotes")
+local LevelUpScene = require("../src/shared/Logic/LevelUpScene")
 local Premium = require("../src/shared/Logic/Premium")
 local Products = require("../src/shared/Data/Products")
 local SkillMotions = require("../src/shared/Data/SkillMotions")
@@ -30,7 +31,6 @@ local RANGES: { [string]: { number } } = {
 	dye = { 30, 60 },
 	light = { 300, 800 },
 }
-local STYLES = { pillar = true, rings = true, runes = true, embers = true, frost = true }
 local HEX = "^#%x%x%x%x%x%x$"
 
 local function hex(value: any): boolean
@@ -87,7 +87,7 @@ T.describe("Cosmetics 2: kinds and groups (S123)", function()
 				T.expect({ def.id, Emotes.get(def.emote or "") ~= nil }).toEqual({ def.id, true })
 			elseif def.kind == "levelup" then
 				local l = def.levelup :: Cosmetics.LevelUp
-				T.expect({ def.id, STYLES[l.style] == true, hex(l.color) }).toEqual({ def.id, true, true })
+				T.expect({ def.id, LevelUpScene.has(l.style), hex(l.color) }).toEqual({ def.id, true, true })
 			elseif def.kind == "dye" then
 				local d = def.dye :: Cosmetics.Dye
 				T.expect({ def.id, hex(d.main), d.second == nil or hex(d.second) }).toEqual({ def.id, true, true })
@@ -300,12 +300,12 @@ T.describe("Cosmetics 2: dye and level-up (S123)", function()
 		T.expect({ CosmeticRules.dyed(azure, royal) }).toEqual({ nil, nil })
 	end)
 
-	T.it("level-up styles: the gold pillar by default", function()
+	T.it("level-up styles: the plain golden one by default", function()
 		local default = CosmeticRules.levelUpStyle(nil)
-		T.expect(default.style).toBe("pillar")
+		T.expect(default.style).toBe("herald")
 		T.expect(hex(default.color) and hex(default.color2)).toBe(true)
-		T.expect(CosmeticRules.levelUpStyle(Cosmetics.get("levelup_frost")).style).toBe("frost")
-		T.expect(CosmeticRules.levelUpStyle(Cosmetics.get("frame_royal")).style).toBe("pillar")
+		T.expect(CosmeticRules.levelUpStyle(Cosmetics.get("levelup_frost")).style).toBe("icecrown")
+		T.expect(CosmeticRules.levelUpStyle(Cosmetics.get("frame_royal")).style).toBe("herald")
 		T.expect(CosmeticRules.frameOf("frame_runic") ~= nil).toBe(true)
 		T.expect(CosmeticRules.frameOf("dye_gold")).toBeNil()
 	end)

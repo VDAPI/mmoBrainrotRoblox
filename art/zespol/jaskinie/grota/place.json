@@ -87,6 +87,28 @@
 1.085,
 1,
 1
+],
+"lights": [
+{
+"p": [
+-14,
+-13,
+27
+],
+"c": "#48BEDC",
+"range": 40,
+"b": 1.7
+},
+{
+"p": [
+26,
+11,
+25
+],
+"c": "#5A9CD8",
+"range": 40,
+"b": 1.6
+}
 ]
 },
 {
@@ -265,16 +287,16 @@
 "s": 1
 },
 {
-"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
 -148.94,
-42.55,
+36.75,
 -20.04
 ],
 "rot": -45,
 "s": [
-1,
-1,
+1.16,
+0.86,
 1.2
 ],
 "lod": "fine"
@@ -283,14 +305,14 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
 "p": [
 -140.0,
-44.09,
+39.22,
 57.2
 ],
 "rot": 0,
 "s": [
-1,
-1,
-1.2
+1.06,
+0.94,
+1.16
 ],
 "lod": "fine"
 },
@@ -298,13 +320,13 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
 -115.0,
-46.54,
+42.18,
 57.9
 ],
 "rot": -90,
 "s": [
-1,
-1,
+1.06,
+0.94,
 1.2
 ],
 "lod": "fine"
@@ -313,13 +335,13 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
 -104.65,
-45.01,
+40.3,
 -24.74
 ],
 "rot": 135,
 "s": [
-1,
-1,
+0.9,
+1.11,
 1.2
 ],
 "lod": "fine"
@@ -328,13 +350,13 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
 -152.59,
-46.79,
+42.76,
 27.58
 ],
 "rot": 120,
 "s": [
-1,
-1,
+1.06,
+0.94,
 1.2
 ],
 "lod": "fine"
@@ -343,13 +365,13 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
 -80.36,
-45.88,
+41.38,
 33.9
 ],
 "rot": 90,
 "s": [
-1,
-1,
+0.9,
+1.11,
 1.2
 ],
 "lod": "fine"
@@ -697,14 +719,14 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
 "p": [
 -234.75,
-25.85,
+24.28,
 25.98
 ],
 "rot": -180,
 "s": [
-0.9,
-0.9,
-0.54
+1.04,
+0.78,
+0.43
 ],
 "lod": "fine"
 },
@@ -712,14 +734,14 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
 "p": [
 -259.33,
-25.85,
+24.52,
 -26.31
 ],
 "rot": 30,
 "s": [
-0.9,
-0.9,
-0.49
+0.95,
+0.85,
+0.4
 ],
 "lod": "fine"
 },
@@ -727,14 +749,14 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
 -242.75,
-25.85,
+23.61,
 -12.12
 ],
 "rot": -180,
 "s": [
-1,
-1,
-0.69
+1.06,
+0.94,
+0.54
 ],
 "lod": "fine"
 },
@@ -742,14 +764,14 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
 -267.75,
-25.85,
+23.61,
 31.18
 ],
 "rot": 0,
 "s": [
-1,
-1,
-0.69
+1.16,
+0.86,
+0.54
 ],
 "lod": "fine"
 },
@@ -1052,13 +1074,13 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
 70.27,
-43.79,
+39.47,
 68.97
 ],
 "rot": 0,
 "s": [
-1,
-1,
+0.9,
+1.11,
 1.2
 ],
 "lod": "fine"
@@ -1067,14 +1089,14 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
 "p": [
 1.99,
-42.07,
+38.09,
 102.68
 ],
 "rot": 30,
 "s": [
-1,
-1,
-1.2
+1.16,
+0.86,
+1.08
 ],
 "lod": "fine"
 },
@@ -1082,14 +1104,14 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
 "p": [
 5.04,
-42.65,
+37.99,
 32.93
 ],
 "rot": -15,
 "s": [
-1,
-1,
-1.2
+1.16,
+0.86,
+1.07
 ],
 "lod": "fine"
 },
@@ -1097,14 +1119,14 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
 "p": [
 51.27,
-43.43,
+38.89,
 32.6
 ],
 "rot": -180,
 "s": [
-1,
-1,
-1.2
+1.16,
+0.86,
+1.12
 ],
 "lod": "fine"
 },
@@ -1112,13 +1134,13 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
 -9.73,
-44.46,
+40.0,
 68.97
 ],
 "rot": -180,
 "s": [
-1,
-1,
+0.9,
+1.11,
 1.2
 ],
 "lod": "fine"
@@ -1127,13 +1149,13 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
 42.18,
-43.06,
+38.79,
 113.4
 ],
 "rot": -135,
 "s": [
-1,
-1,
+0.9,
+1.11,
 1.2
 ],
 "lod": "fine"
@@ -1226,23 +1248,23 @@
 "lights": [
 {
 "p": [
-3,
--1.5,
-22
+-5,
+-20,
+15
 ],
-"c": "#48BEDC",
-"range": 26,
-"b": 1.6
+"c": "#FFE0BC",
+"range": 40,
+"b": 1.9
 },
 {
 "p": [
+14,
 -9,
--13,
-11
+27
 ],
 "c": "#5A9CD8",
-"range": 38,
-"b": 2.0
+"range": 34,
+"b": 1.1
 },
 {
 "p": [
@@ -1404,14 +1426,14 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
 "p": [
 213.93,
-41.86,
+40.38,
 -30.31
 ],
 "rot": -60,
 "s": [
-1,
-1,
-1.18
+0.9,
+1.11,
+1.0
 ],
 "lod": "fine"
 },
@@ -1419,43 +1441,43 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
 "p": [
 181.76,
-42.79,
+39.08,
 -57.31
 ],
 "rot": 120,
 "s": [
-1,
-1,
-1.2
-],
-"lod": "fine"
-},
-{
-"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
-"p": [
-167.17,
-42.2,
-25.42
-],
-"rot": -60,
-"s": [
-1,
-1,
-1.19
+0.9,
+1.11,
+0.94
 ],
 "lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
-216.97,
-43.87,
--4.56
+140.28,
+35.49,
+14.84
+],
+"rot": 54,
+"s": [
+0.9,
+1.11,
+1.03
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
+"p": [
+213.1,
+39.35,
+-5.59
 ],
 "rot": 45,
 "s": [
-1,
-1,
+0.9,
+1.11,
 1.2
 ],
 "lod": "fine"
@@ -1464,13 +1486,13 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
 135.0,
-43.34,
+38.44,
 -30.31
 ],
 "rot": -120,
 "s": [
-1,
-1,
+1.06,
+0.94,
 1.2
 ],
 "lod": "fine"
@@ -1530,38 +1552,28 @@
 "lights": [
 {
 "p": [
--18.6,
--9,
-3
+-15,
+-3,
+6.5
 ],
 "c": "#FFA24A",
-"range": 26,
-"b": 2.2
+"range": 30,
+"b": 2.4
 },
 {
 "p": [
-3,
--12,
-9
+15,
+-15,
+18
 ],
 "c": "#48BEDC",
-"range": 32,
-"b": 1.4
+"range": 30,
+"b": 1.6
 }
 ]
 },
 {
-"glb": "art/zespol/jaskinie/grota/cave_grotto_burrow_01.glb",
-"p": [
-70.97,
--2.56,
--124.27
-],
-"rot": -52.0,
-"s": 1.15
-},
-{
-"glb": "art/zespol/jaskinie/grota/cave_grotto_burrow_01.glb",
+"glb": "art/zespol/jaskinie/grota/cave_grotto_burrow_02.glb",
 "p": [
 83.76,
 -3.53,
@@ -1571,24 +1583,32 @@
 "s": 1.0
 },
 {
-"glb": "art/zespol/jaskinie/grota/cave_grotto_burrow_01.glb",
+"glb": "art/zespol/jaskinie/grota/cave_grotto_burrow_02.glb",
 "p": [
 -24.82,
 -2.93,
 -113.88
 ],
-"rot": 65.0,
-"s": 1.1
+"rot": 31.0,
+"s": [
+1.25,
+1.1,
+0.85
+]
 },
 {
-"glb": "art/zespol/jaskinie/grota/cave_grotto_burrow_01.glb",
+"glb": "art/zespol/jaskinie/grota/cave_grotto_burrow_02.glb",
 "p": [
 -16.29,
 -2.86,
 -57.29
 ],
-"rot": 127.0,
-"s": 1.0,
+"rot": 115.0,
+"s": [
+0.95,
+1.05,
+1.1
+],
 "lights": [
 {
 "p": [
@@ -1605,25 +1625,43 @@
 {
 "glb": "art/zespol/jaskinie/grota/cave_grotto_hump_01.glb",
 "p": [
-59.84,
--3.2,
--133.59
+77.17,
+-3.02,
+-116.55
 ],
-"rot": -37.0,
-"s": 1
+"rot": -62.0,
+"s": [
+1,
+1,
+0.7
+]
 },
 {
-"glb": "art/zespol/jaskinie/grota/cave_grotto_hump_01.glb",
+"glb": "art/zespol/jaskinie/grota/cave_grotto_stone_01.glb",
 "p": [
--6.16,
--2.24,
--133.59
+63.58,
+-3.09,
+-132.06
 ],
-"rot": 37.0,
+"rot": -35.0,
 "s": [
-1.1,
-1,
-1.3
+0.8,
+0.7,
+0.5
+]
+},
+{
+"glb": "art/zespol/jaskinie/grota/cave_grotto_serac_02.glb",
+"p": [
+-15.54,
+-3.25,
+-133.67
+],
+"rot": 39.0,
+"s": [
+1.0,
+0.75,
+0.95
 ]
 },
 {
@@ -1661,7 +1699,7 @@
 ],
 "rot": 100.0,
 "s": [
-1,
+0.8,
 1,
 0.67
 ]
@@ -1698,29 +1736,29 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
 62.84,
-21.73,
+19.87,
 -89.79
 ],
 "rot": 0,
 "s": [
-1,
-1,
-0.66
+1.16,
+0.86,
+0.53
 ],
 "lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
-26.84,
-22.54,
--59.79
+12.37,
+20.52,
+-60.13
 ],
-"rot": -90,
+"rot": -12,
 "s": [
-1,
-1,
-0.67
+1.06,
+0.94,
+0.53
 ],
 "lod": "fine"
 },
@@ -1728,44 +1766,44 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
 -11.16,
-22.24,
+20.34,
 -89.79
 ],
 "rot": -180,
 "s": [
-1,
-1,
-0.65
+1.06,
+0.94,
+0.52
 ],
 "lod": "fine"
 },
 {
-"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
-1.38,
-21.37,
--115.25
+-1.4,
+33.85,
+-115.22
 ],
-"rot": -45,
+"rot": -54,
 "s": [
-1,
-1,
-0.47
+1.06,
+0.94,
+1.2
 ],
 "lod": "fine"
 },
 {
-"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_01.glb",
+"glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
-45.84,
-21.06,
--122.7
+53.59,
+37.77,
+-113.88
 ],
-"rot": -180,
+"rot": -126,
 "s": [
-1,
-1,
-0.45
+1.16,
+0.86,
+1.2
 ],
 "lod": "fine"
 },
@@ -1783,9 +1821,9 @@
 {
 "glb": "art/zespol/jaskinie/grota/cave_grotto_bones_01.glb",
 "p": [
--11.06,
+-10.69,
 -3,
--123.92
+-123.58
 ],
 "rot": 48.0,
 "s": 1.1,
@@ -1795,7 +1833,7 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_bones_01.glb",
 "p": [
 70.14,
--3,
+-3.31,
 -114.79
 ],
 "rot": 20.0,

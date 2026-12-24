@@ -29,6 +29,7 @@
 -- Colour: 1 = the cosmetic's colour, 2 = its second one, 3 = from the first to the second over its life.
 
 local RibbonMotion = require("../Logic/RibbonMotion")
+local TrailWalk = require("../Logic/TrailWalk")
 
 local CosmeticStyles = {}
 
@@ -87,6 +88,10 @@ export type Style = {
 	run: boolean?, -- only while the character runs (trails)
 	-- bands that crawl round the feet (auras; Logic/RibbonMotion, drawn by Util/RibbonLook and Vfx/PreviewRibbons)
 	ribbons: RibbonMotion.Ribbons?,
+	-- 2026-12-23: a trail with a shape of its own: marks, sparks, a constellation or curtains of light left by the steps
+	-- (Logic/TrailWalk, drawn by Vfx/TrailFx and Vfx/PreviewTrail). `layers` over it = the look until its textures
+	-- (`needs`) are uploaded.
+	walk: TrailWalk.Walk?,
 }
 
 -- Heights over the root's centre (an R15 figure: the soles 3 studs under it, the head's top about 2.4 over it).
@@ -134,6 +139,40 @@ local function layer(t: { [string]: any }): Layer
 	return table.freeze(out) :: Layer
 end
 
+local function walkOf(t: { [string]: any }): TrailWalk.Walk
+	local out = table.clone(t)
+	local layers, bursts = {} :: { any }, {} :: { any }
+	for _, l in t.layers do
+		table.insert(layers, layer(l))
+	end
+	for _, burst in t.bursts or {} do
+		table.insert(
+			bursts,
+			table.freeze({
+				layer = layer(burst.layer),
+				count = burst.count,
+				at = burst.at,
+				back = burst.back or 0,
+				after = burst.after,
+				out = burst.out,
+				high = burst.high,
+				every = burst.every,
+				first = burst.first,
+				color = burst.color,
+			})
+		)
+	end
+	if t.sparks and t.sparks.hit then
+		out.sparks = table.clone(t.sparks)
+		out.sparks.hit = layer(t.sparks.hit)
+	end
+	out.layers, out.bursts = table.freeze(layers), table.freeze(bursts)
+	for _, list in { "marks", "bands", "stands", "curtains", "pack" } do
+		out[list] = table.freeze(out[list] or {})
+	end
+	return table.freeze(out) :: any
+end
+
 local function style(t: { [string]: any }): Style
 	local layers = {} :: { any }
 	for _, l in t.layers do
@@ -145,6 +184,7 @@ local function style(t: { [string]: any }): Style
 		glow = if t.glow then table.freeze(t.glow) else nil,
 		run = t.run,
 		ribbons = if t.ribbons then table.freeze(t.ribbons) else nil,
+		walk = if t.walk then walkOf(t.walk) else nil,
 	}) :: Style
 end
 
@@ -1061,6 +1101,111 @@ local STYLES: { [string]: Style } = {
 	-- sparks spraying from the steps and falling back, a few twinkles
 	trail_spark = style({
 		run = true,
+		walk = {
+			needs = { "hotStep", "sparkShard" },
+			life = 1.2,
+			side = 0.5,
+			loose = { least = 40, turn = 140, size = 0.15 }, -- no two breaks in a row lie the same way
+			-- the ground cracks white-hot, stays amber for most of its life and leaves a burn
+			marks = {
+				{
+					texture = "glow",
+					size = 2.7,
+					long = 1.3,
+					pop = 1,
+					colors = { "#14110D" },
+					alpha = 0.25,
+					light = 0,
+					fade = 0.72,
+					lift = 0.03,
+					soft = true,
+				},
+				{ -- the edges of the burn still glow as the amber goes out
+					texture = "hotStep",
+					size = 3.45,
+					long = 1.2,
+					pop = 1,
+					colors = { "#8A5720" },
+					alpha = 0.7,
+					light = 0.6,
+					fade = 0.9,
+					wake = 0.68,
+					lift = 0.045,
+				},
+				{
+					texture = "hotStep",
+					size = 3.15,
+					long = 1.2,
+					pop = 1.2,
+					colors = { "#120F0B" }, -- burnt earth: dark on grass and on stone
+					alpha = 0.05,
+					light = 0,
+					fade = 0.78,
+					lift = 0.05,
+				},
+				{
+					texture = "glow",
+					size = 2.8,
+					pop = 1.3,
+					colors = { "#FFB23A", "#F08A24" },
+					alpha = 0.5,
+					light = 0.9,
+					fade = 0.05,
+					gone = 0.7,
+					lift = 0.06,
+					soft = true,
+				},
+				{
+					texture = "hotStep",
+					size = 3,
+					long = 1.2,
+					pop = 1.2,
+					colors = { "#FFF6D8", "#FFC24E", "#FFA631", "#F58A1E", "#E8741A" }, -- white-hot, then amber
+					alpha = 0,
+					light = 0.55,
+					fade = 0.55,
+					gone = 0.86,
+					lift = 0.07,
+					flash = 1.8,
+				},
+			} :: { any },
+			sparks = {
+				count = 4,
+				low = 2,
+				up = { 5, 8.4 },
+				side = 5.4,
+				back = { -3.2, 4.8 },
+				gravity = 31,
+				bounce = 0.58,
+				keep = 0.7,
+				texture = "sparkShard",
+				size = { 0.31, 1.1 }, -- the splinter itself is under a half of the picture's height
+				colors = { "#FFFFFF", "#FFFFFF", "#FFD9A0", "#FFA23C" },
+				tail = { life = 0.24, width = 0.19, color = "#FF9A2A", alpha = 0.15 },
+				hit = {
+					at = "heels",
+					texture = "star",
+					life = { 0.16, 0.24 },
+					speed = 0.01,
+					size = { 0.7, 0.1 },
+					color = 1,
+				},
+			},
+			layers = {
+				{
+					at = "heels",
+					texture = "glow",
+					rate = 6,
+					life = { 0.5, 0.8 },
+					speed = 1,
+					dir = "up",
+					spread = 40,
+					size = { 0.16, 0 },
+					rise = 1,
+					color = 2,
+				},
+			} :: { any },
+		},
 		layers = {
 			{
 				at = "heels",
@@ -1088,6 +1233,134 @@ local STYLES: { [string]: Style } = {
 	-- a violet mist left in the steps, spreading and fading, a soft glow on the ground
 	trail_mist = style({
 		run = true,
+		walk = {
+			needs = { "mistPool", "mistRiver", "mistShade" },
+			life = 1.7,
+			side = 0.5,
+			loose = { turn = 7, size = 0.05 },
+			-- one river of mist along the ground, a bank that winds into itself at every step
+			bands = {
+				{
+					texture = "mistRiver",
+					width = 2.7,
+					colors = { "#E4DEFF", "#B8B0FF", "#6F63DC" },
+					alpha = 0.14,
+					light = 0.12, -- it covers: seen on grass by day
+					fade = 0.35,
+					lift = 0.05,
+					draw = 0.25,
+					ends = 0.22,
+					edge = 1.3,
+					tip = 0.4,
+				},
+			} :: { any },
+			marks = {
+				{
+					texture = "glow",
+					size = 3,
+					long = 2,
+					pop = 0.6,
+					settle = 0.35,
+					colors = { "#4A3FA8", "#2C2570" },
+					alpha = 0.45,
+					light = 0.35,
+					fade = 0.35,
+					lift = 0.03,
+					soft = true,
+				},
+				{
+					texture = "mistPool",
+					size = 2.25,
+					long = 1.5, -- 3.4 studs along the run
+					pop = 0.65,
+					settle = 0.45,
+					spin = 14, -- more would turn it across the river
+					colors = { "#E4DEFF", "#B8B0FF", "#6F63DC" },
+					alpha = 0.06,
+					light = 0.12,
+					fade = 0.35,
+					lift = 0.07,
+				},
+			} :: { any },
+			-- and out of it, on either side, a shade that glides after the runner with its hand held out
+			stands = {
+				{
+					texture = "mistShade",
+					width = 1.95,
+					height = 2.04,
+					vary = 0.25,
+					tilt = 14,
+					out = 0.95,
+					back = 1.6,
+					inwards = true,
+					every = 2,
+					first = 0,
+					delay = 0.16,
+					grow = 0.4,
+					over = 0.1,
+					sink = -0.15, -- drawn out as it goes
+					rise = 0.4,
+					follow = 2.4,
+					sway = 0.18,
+					colors = { "#FFFFFF", "#CFC8FF" },
+					alpha = 0,
+					light = 0.08,
+					fade = 0.45,
+				},
+				{
+					texture = "mistShade",
+					width = 1.75,
+					height = 1.95,
+					vary = 0.25,
+					tilt = 14,
+					out = 1.2,
+					back = 1.8,
+					inwards = true,
+					every = 2,
+					first = 1,
+					delay = 0.26,
+					grow = 0.4,
+					over = 0.1,
+					sink = -0.15,
+					rise = 0.5,
+					follow = 2,
+					sway = 0.18,
+					colors = { "#EDE8FF", "#B8B0FF" },
+					alpha = 0,
+					light = 0.08,
+					fade = 0.4,
+					soft = true,
+				},
+			} :: { any },
+			layers = {
+				{
+					at = "heels",
+					texture = "dust",
+					rate = 5,
+					life = { 1, 1.5 },
+					speed = 0.6,
+					dir = "up",
+					spread = 60,
+					size = { 0.8, 2 },
+					alpha = { 0.6, 1 },
+					light = 0.4,
+					rise = 0.3,
+					color = 1,
+				},
+				{
+					at = "heels",
+					texture = "spark",
+					rate = 5,
+					life = { 0.8, 1.3 },
+					speed = 0.9,
+					dir = "up",
+					spread = 40,
+					size = { 0.28, 0 },
+					rise = 0.8,
+					color = 1,
+				},
+			} :: { any },
+		},
 		layers = {
 			{
 				at = "heels",
@@ -1179,6 +1452,176 @@ local STYLES: { [string]: Style } = {
 	-- green leaves and little white flowers springing from the steps
 	trail_vip_thaw = style({
 		run = true,
+		walk = {
+			needs = { "meltPatch", "meltStream", "springDrops", "springCrocus" },
+			life = 1.6,
+			side = 0.55,
+			loose = { turn = 25, size = 0.08 },
+			-- the snow opens under the step: wet earth, melt water, grass
+			bands = { -- a trickle of melt water from step to step
+				{
+					texture = "meltStream",
+					width = 1.8,
+					colors = { "#FFFFFF" },
+					alpha = 0,
+					light = 0,
+					fade = 0.55,
+					lift = 0.065, -- the water cuts through the snow round a step
+					draw = 0.3,
+					ends = 0.2,
+					edge = 1.2,
+					tip = 0.3,
+					influence = 0.26,
+				},
+			} :: { any },
+			marks = {
+				{
+					texture = "glow",
+					size = 3.9,
+					pop = 0.5,
+					settle = 0.4,
+					colors = { "#12170F" }, -- wet ground round it, not a halo
+					alpha = 0.5,
+					light = 0,
+					fade = 0.3,
+					lift = 0.03,
+					soft = true,
+				},
+				{
+					texture = "meltPatch",
+					size = 3,
+					long = 1.2,
+					pop = 0.35,
+					settle = 0.32,
+					colors = { "#FFFFFF" },
+					alpha = 0,
+					light = 0,
+					fade = 0.62,
+					lift = 0.06,
+					influence = 0.26, -- a fifth darker by night
+				},
+			} :: { any },
+			stands = {
+				{
+					texture = "springCrocus",
+					width = 1.8,
+					height = 1.8,
+					vary = 0.08,
+					influence = 0.3,
+					out = 0.45,
+					back = 0.05,
+					every = 2,
+					first = 0,
+					delay = 0.1,
+					grow = 0.34,
+					over = 0.06,
+					sink = 0.5,
+					rise = 0,
+					follow = 0,
+					sway = 0.05,
+					colors = { "#FFFFFF" },
+					alpha = 0,
+					light = 0,
+					fade = 0.68,
+				},
+				{
+					texture = "springDrops",
+					width = 1.94,
+					height = 1.94,
+					vary = 0.08,
+					influence = 0.3,
+					out = 0.45,
+					back = 0.05,
+					every = 2,
+					first = 1,
+					delay = 0.1,
+					grow = 0.34,
+					over = 0.06,
+					sink = 0.5,
+					rise = 0,
+					follow = 0,
+					sway = 0.05,
+					colors = { "#FFFFFF" },
+					alpha = 0,
+					light = 0,
+					fade = 0.68,
+				},
+			} :: { any },
+			bursts = {
+				{
+					at = "step",
+					count = 1,
+					layer = { -- the ring that runs over the melt water
+						at = "heels",
+						flat = true,
+						texture = "ring",
+						life = { 0.6, 0.6 },
+						speed = 0.01,
+						dir = "up",
+						spread = 0,
+						size = { 0.4, 1.9 },
+						alpha = { 0.55, 1 },
+						color = 2,
+					},
+				},
+				{
+					at = "step",
+					count = 3,
+					layer = { -- drops
+						at = "heels",
+						texture = "glow",
+						life = { 0.4, 0.55 },
+						speed = 6,
+						dir = "up",
+						spread = 32,
+						size = { 0.24, 0.12 },
+						rise = -20,
+						color = 2,
+					},
+				},
+				{
+					at = "fade",
+					every = 2,
+					first = 0,
+					color = "#B79AE2", -- crocus
+					count = 3,
+					layer = {
+						at = "heels",
+						texture = "petal",
+						life = { 0.9, 1.3 },
+						speed = 2.2,
+						dir = "up",
+						spread = 45,
+						size = { 0.35, 0.28 },
+						rise = -1,
+						spin = 140,
+						light = 0.7,
+						color = 2,
+					},
+				},
+				{
+					at = "fade",
+					every = 2,
+					first = 1,
+					color = "#EEF4F2", -- snowdrop
+					count = 3,
+					layer = {
+						at = "heels",
+						texture = "petal",
+						life = { 0.9, 1.3 },
+						speed = 2.2,
+						dir = "up",
+						spread = 45,
+						size = { 0.35, 0.28 },
+						rise = -1,
+						spin = 140,
+						light = 0.7,
+						color = 2,
+					},
+				},
+			} :: { any },
+			layers = {},
+		},
 		layers = {
 			{
 				at = "heels",
@@ -1226,6 +1669,192 @@ local STYLES: { [string]: Style } = {
 	-- ice crystals sprayed from the steps, snow powder and frosty rings on the ground
 	trail_s1_snowdrift = style({
 		run = true,
+		walk = {
+			needs = { "snowTrack", "snowBand", "snowHook", "snowGust" },
+			life = 1.35,
+			side = 0.45,
+			loose = { turn = 7, size = 0.05 },
+			bands = {
+				{ -- low heaps, right and left in turn, a torn scatter between them: the ground shows through
+					texture = "snowBand",
+					width = 2.9,
+					tile = 2,
+					colors = { "#FFFFFF", "#E4EEFA" },
+					alpha = 0,
+					light = 0,
+					influence = 0.2,
+					fade = 0.45,
+					lift = 0.05,
+					draw = 0.1, -- there almost with the foot: no gap under the last print
+					ends = 0.16,
+					edge = 0.8,
+					tip = 0.5,
+				},
+			} :: { any },
+			marks = {
+				{ -- the print is the background, the crests are what is seen
+					texture = "snowTrack",
+					size = 2.2,
+					long = 1.5,
+					pop = 0.75,
+					settle = 0.16,
+					colors = { "#FFFFFF", "#E4EEFA" },
+					alpha = 0.2,
+					light = 0,
+					influence = 0.2,
+					fade = 0.5,
+					lift = 0.06,
+					front = 2.6,
+					soft = true,
+				},
+			} :: { any },
+			stands = {
+				{ -- a crest a step, to the side of its foot: from behind single hooks of snow, left and right in turn
+					texture = "snowHook",
+					width = 2.05,
+					height = 1.12,
+					out = 0.72,
+					back = 0.2,
+					lean = 0.6,
+					every = 1,
+					first = 0,
+					spare = { 9, 4 },
+					delay = 0.02,
+					grow = 0.2,
+					over = 0.05,
+					sink = 0.35,
+					rise = 0,
+					follow = 0,
+					sway = 0,
+					vary = 0.07,
+					tilt = 5,
+					colors = { "#FFFFFF", "#EEF4FC" },
+					alpha = 0,
+					light = 0,
+					influence = 0.15,
+					fade = 0.66,
+				},
+				{ -- every nine steps (2.5 s of a run) a crest half as long again: the wind tears it off
+					texture = "snowGust",
+					width = 3.4,
+					height = 1.2,
+					out = 1.3,
+					back = 0.2,
+					lean = 0.6,
+					every = 9,
+					first = 4,
+					delay = 0.02,
+					grow = 0.24,
+					over = 0.05,
+					sink = 0,
+					rise = 0,
+					follow = 0,
+					sway = 0,
+					colors = { "#FFFFFF" },
+					alpha = 0,
+					light = 0,
+					influence = 0.15,
+					fade = 0.42,
+					gone = 0.54,
+					fling = 1.1,
+				},
+			} :: { any },
+			bursts = {
+				{ -- the heel kicks up a little snow
+					at = "step",
+					back = 0.3,
+					count = 2,
+					color = "#DDE9F6",
+					layer = {
+						at = "heels",
+						texture = "dust",
+						life = { 0.35, 0.5 },
+						speed = 2,
+						dir = "up",
+						spread = 45,
+						size = { 0.6, 1.5 },
+						alpha = { 0.35, 1 },
+						light = 0.1,
+						color = 1,
+					},
+				},
+				{
+					at = "step",
+					back = 0.3,
+					count = 4,
+					color = "#F4F9FF",
+					layer = {
+						at = "heels",
+						texture = "glow",
+						life = { 0.35, 0.5 },
+						speed = 5,
+						dir = "back",
+						spread = 40,
+						size = { 0.28, 0.14 },
+						rise = -4,
+						light = 0.3,
+						color = 1,
+					},
+				},
+				{ -- the torn crest: big flakes ...
+					at = "step",
+					after = 0.6,
+					every = 9,
+					first = 4,
+					back = 0.35,
+					out = 1.9,
+					high = 1.15,
+					count = 5,
+					color = "#8CA8CE",
+					layer = {
+						at = "heels",
+						texture = "snowflake",
+						life = { 0.7, 0.95 },
+						speed = 14,
+						dir = "back",
+						spread = 38,
+						size = { 0.8, 0.6 },
+						vary = 0.12,
+						alpha = { 0, 1 },
+						hold = 0.6,
+						rise = -1.5,
+						drag = 4,
+						spin = 160,
+						light = 0,
+						influence = 0.15,
+						color = 1,
+					},
+				},
+				{ -- ... and clots of snow
+					at = "step",
+					after = 0.6,
+					every = 9,
+					first = 4,
+					back = 0.35,
+					out = 1.9,
+					high = 1.05,
+					count = 3,
+					color = "#BCD0EA",
+					layer = {
+						at = "heels",
+						texture = "glow",
+						life = { 0.55, 0.8 },
+						speed = 15,
+						dir = "back",
+						spread = 32,
+						size = { 0.65, 0.4 },
+						alpha = { 0, 1 },
+						hold = 0.6,
+						rise = -3,
+						drag = 3.5,
+						light = 0,
+						influence = 0.15,
+						color = 1,
+					},
+				},
+			} :: { any },
+			layers = {},
+		},
 		layers = {
 			{
 				at = "heels",
@@ -1886,6 +2515,73 @@ local STYLES: { [string]: Style } = {
 	-- aurora: a streak of green and violet light from the steps with sparks in it
 	trail_s1_aurora = style({
 		run = true,
+		walk = {
+			needs = { "auroraCurtain" },
+			life = 1,
+			side = 0.5,
+			curtains = {
+				{
+					side = -0.75,
+					low = 0.25,
+					height = 1.55,
+					behind = 0.7,
+					sway = 0.6,
+					wave = 9,
+					phase = 0,
+					texture = "auroraCurtain",
+					tile = 5,
+					colors = { "#B8FFD8", "#6CF2B4", "#5CC8F0" },
+					alpha = 0.05,
+					light = 0.6,
+					life = 1,
+					clear = 0.02,
+				},
+				{
+					side = 0.75,
+					low = 0.25,
+					height = 1.3,
+					behind = 0.7,
+					sway = 0.6,
+					wave = 7.6,
+					phase = 0.45,
+					texture = "auroraCurtain",
+					tile = 4,
+					colors = { "#C8F4FF", "#5FC0FF", "#5A7CFF" },
+					alpha = 0,
+					light = 0.35, -- it covers more: by day the blue was lost on the grass
+					life = 1,
+					clear = 0.02,
+				},
+			} :: { any },
+			layers = {
+				{
+					at = "heels",
+					texture = "star",
+					rate = 12,
+					life = { 0.6, 1 },
+					speed = 0.7,
+					dir = "up",
+					spread = 60,
+					size = { 0.34, 0 },
+					rise = 0.4,
+					spin = 60,
+					color = 1,
+				},
+				{
+					at = "heels",
+					texture = "snowflake",
+					rate = 5,
+					life = { 0.8, 1.2 },
+					speed = 0.8,
+					dir = "up",
+					spread = 60,
+					size = { 0.4, 0.2 },
+					rise = -0.4,
+					spin = 90,
+					color = 2,
+				},
+			} :: { any },
+		},
 		layers = {
 			{
 				at = "heels",
@@ -1917,6 +2613,90 @@ local STYLES: { [string]: Style } = {
 	-- wolf tracks: dust kicked from the paws and a print of dust left on the ground
 	trail_s2_pawprints = style({
 		run = true,
+		walk = {
+			needs = { "paw", "pawShade" },
+			life = 1.5,
+			side = 0.6,
+			loose = { turn = 8, size = 0.1 },
+			pack = {
+				{ side = -2.6, back = 1.2, after = 4, size = 0.8, seen = 0.62, dull = 0.72 },
+				{ side = 2.7, back = 2.4, after = 9, size = 0.8, seen = 0.62, dull = 0.72 },
+			},
+			marks = {
+				{
+					texture = "glow",
+					size = 3,
+					long = 1.2,
+					pop = 1.2,
+					colors = { "#8C74F0", "#5A48C0" },
+					alpha = 0.55,
+					light = 0.9,
+					fade = 0.2,
+					lift = 0.03,
+					soft = true,
+				},
+				{
+					texture = "pawShade",
+					size = 2.06,
+					long = 1.35,
+					pop = 1,
+					colors = { "#1A1430" },
+					alpha = 0.1,
+					light = 0,
+					fade = 0.55,
+					lift = 0.04,
+					soft = true,
+				},
+				{
+					texture = "paw",
+					size = 1.95,
+					long = 1.35,
+					pop = 1.35,
+					colors = { "#F2EEFF", "#BFB2FF", "#7A62E0" },
+					alpha = 0,
+					light = 0.5,
+					fade = 0.5,
+					lift = 0.07,
+					flash = 1.7,
+				},
+			} :: { any },
+			bursts = {
+				{
+					at = "step",
+					back = 0.9, -- behind the heel, never over the print
+					count = 2,
+					layer = {
+						at = "heels",
+						texture = "dust",
+						life = { 0.45, 0.7 },
+						speed = 2.6,
+						dir = "back",
+						spread = 28,
+						size = { 0.4, 1 },
+						alpha = { 0.45, 1 },
+						light = 0.1,
+						rise = 0.6,
+						color = 1,
+					},
+				},
+				{
+					at = "fade",
+					count = 2,
+					layer = {
+						at = "heels",
+						texture = "spark",
+						life = { 0.5, 0.8 },
+						speed = 0.5,
+						dir = "up",
+						spread = 30,
+						size = { 0.3, 0 },
+						rise = 1.2,
+						color = 1,
+					},
+				},
+			} :: { any },
+			layers = {},
+		},
 		layers = {
 			{
 				at = "heels",
@@ -1949,6 +2729,46 @@ local STYLES: { [string]: Style } = {
 	-- a night aurora: a soft ribbon behind the steps, stars falling out of it, a violet glow on the ground
 	trail_s2_aurora = style({
 		run = true,
+		walk = {
+			needs = { "nightVeil", "starThread" },
+			life = 1.5,
+			side = 0.5,
+			links = {
+				out = 0.45,
+				wander = 0.35,
+				high = 0.65,
+				line = { texture = "starThread", width = 0.2, color = "#FFFFFF", alpha = 0, light = 0.5 },
+				veil = {
+					texture = "nightVeil",
+					height = 1.5,
+					tile = 5.4,
+					color = "#E07CD8",
+					alpha = 0,
+					light = 0.22, -- it covers: seen on grass by day
+					bright = 1.15,
+				},
+				draw = 0.1,
+				branch = 3,
+				star = { size = 0.95, glow = 1.35, color = "#FFFFFF", glowColor = "#D08FE0" },
+				sizes = { 0.75, 1.3, 0.95, 1.15, 0.7 },
+				reach = 8,
+			},
+			layers = {
+				{
+					at = "heels",
+					texture = "star",
+					rate = 6,
+					life = { 0.7, 1.1 },
+					speed = 0.8,
+					dir = "up",
+					spread = 70,
+					size = { 0.45, 0 },
+					rise = -0.8,
+					spin = 120,
+					color = 1,
+				},
+			} :: { any },
+		},
 		layers = {
 			{
 				at = "heels",
@@ -2270,6 +3090,19 @@ function CosmeticStyles.get(id: string, kind: string): Style?
 	end
 	local fallback = FALLBACK[kind]
 	return if fallback then STYLES[fallback] else nil
+end
+
+-- The shape of a trail (`walk`) once every texture it needs is `uploaded`; nil until then: its `layers` are drawn.
+function CosmeticStyles.walkOf(style: Style, uploaded: (key: string) -> boolean): TrailWalk.Walk?
+	local walk = style.walk
+	if walk then
+		for _, key in walk.needs do
+			if not uploaded(key) then
+				return nil
+			end
+		end
+	end
+	return walk
 end
 
 function CosmeticStyles.has(id: string): boolean
