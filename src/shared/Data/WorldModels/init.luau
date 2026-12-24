@@ -327,6 +327,7 @@ local PLACEMENTS: { Placement } = {
 		},
 		persistent = false,
 		walk = 16,
+		deck = 1.9, -- the ford's flat stones, walked on
 		replaces = { folder = "Pass_spalony_brod", names = { "BurntPost", "BurntBeam" } },
 	},
 	{
@@ -1289,6 +1290,7 @@ table.insert(PLACEMENTS, {
 		"Detail_ChildCart",
 	},
 	throughRoad = 9,
+	deck = 0.5, -- the paving over the terrain: the bridge, the street, the market, the moat's apron
 	sites = { "ruinsGate", "ruinsSquare" },
 	camp = {
 		area = "ashen_burntruins",
