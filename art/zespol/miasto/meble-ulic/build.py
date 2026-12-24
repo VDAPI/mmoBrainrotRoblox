@@ -580,7 +580,8 @@ def v1_studnia():
 
 
 def v1_koryto():
-    """Plank trough with iron bands on two stone blocks, hand pump at one end, hitching rail with rings behind."""
+    """Plank trough with iron bands on two stone blocks, hand pump at one end, tie rings on its front (R26: the
+    hitching rail with its hanging rings read as a gallows)."""
     L, Wd, H = 6.2, 1.5, 1.15
     z0 = 0.45
     for x in (-2.2, 2.2):
@@ -606,17 +607,19 @@ def v1_koryto():
     beam('zelazo', (px + 0.3, py, 2.9), (px + 0.55, py + 0.1, 3.4), 0.1, 0.1, dirt=False)  # pivot bracket
     beam('zelazo', (px + 0.55, py + 0.1, 3.4), (px + 0.9, py - 1.2, 3.95), 0.1, 0.1, dirt=False)   # handle up
     beam('drewno', (px + 0.9, py - 1.2, 3.95), (px + 1.0, py - 1.6, 4.1), 0.16, 0.16, dirt=False)
-    # hitching rail (two posts + rail; rings)
-    ry = Wd / 2 + 1.15
-    for x in (-2.8, 1.0):
-        beam('belki', (x, ry, 0), (x + jit(0.06), ry + jit(0.06), 3.0), 0.34, 0.34)
-    beam('drewno_stare', (-3.15, ry, 2.72), (1.35, ry + 0.02, 2.64 + jit(0.04)), 0.22, 0.2)
-    for x in (-1.6, -0.2):
-        lathe('zelazo', (x, ry - 0.14, 2.42), [(0.16, -0.03), (0.2, 0.0), (0.16, 0.03)], 6, closed=True,
+    for _ in range(5):
+        jit(0.05)        # the rail's draws stay: everything after keeps its place
+    # tie rings lying on the front board, each on an iron staple; an old board across the end for buckets
+    for x in (-1.15, 1.15):
+        lathe('zelazo', (x, -Wd / 2 - 0.05, z0 + 0.62), [(0.17, -0.035), (0.22, 0.0), (0.17, 0.035)], 6, closed=True,
               rot=(math.pi / 2, 0, 0))
-    # wet cobbles and hay bits
-    put('blotko', [(-3.6, -1.6, 0.03), (-0.5, -1.9, 0.03), (2.8, -1.5, 0.03), (3.4, -0.9, 0.03), (-3.3, -0.9, 0.03)],
-        [[0, 1, 2, 3, 4]])
+        beam('zelazo', (x, -Wd / 2 + 0.02, z0 + 0.84), (x, -Wd / 2 - 0.12, z0 + 0.84), 0.16, 0.1, dirt=False)
+    beam('drewno_stare', (1.45, -Wd / 2 - 0.1, z0 + H + 0.05), (1.5, Wd / 2 + 0.08, z0 + H + 0.05), 0.55, 0.1)
+    # trodden wet earth all round the trough, its edge run down into the ground
+    rim = [(-3.6, -0.3), (-2.9, -1.55), (-0.6, -1.9), (2.0, -1.65), (3.4, -0.75), (3.25, 0.9), (2.5, 1.95), (0.4, 2.113),
+           (-1.9, 1.7), (-3.2, 0.95)]
+    put('blotko', [(x, y, -0.006) for x, y in rim] + [(x * 0.86, y * 0.86, 0.03) for x, y in rim],
+        [list(range(10, 20))] + [[i, (i + 1) % 10, 10 + (i + 1) % 10, 10 + i] for i in range(10)])
     for (x, y) in ((-1.4, -1.2), (0.6, -1.3), (2.0, -1.1)):
         tuft('siano', x, y, 0.35, 2, 0.03)
     moss(-2.6, -0.85, 0.35, 0.3)
