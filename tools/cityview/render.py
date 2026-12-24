@@ -325,7 +325,7 @@ for i, it in enumerate(CITY['models']):
     ob = bpy.data.objects.new('%d | %s | %s' % (i, it['build'], look['model']), me)
     ob.matrix_world = C @ m @ (CI if A.design and it.get('key') else KI)
     size = SIZES[look['model']]['size']
-    add(ob, pos.x, pos.z, max(size) * it['scale'] * max(1, it.get('stretch') or 1) / 2)
+    add(ob, pos.x, pos.z, 1e6 if it['build'] == 'Horizon' else max(size) * it['scale'] * max(1, it.get('stretch') or 1) / 2)
     if it.get('skirt'):
         # Util/KitAssets.addSkirt: the model's plinth copied downward, or a stone block under it
         ax = base.to_3x3().inverted() @ Vector(it['axis']) if it.get('axis') else Vector((0, 0, 0))

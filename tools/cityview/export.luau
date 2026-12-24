@@ -484,17 +484,18 @@ for _, it in parts do
 	})
 end
 -- the far vistas of the horizon (Data/Horizons `far`; the rest of the ring lies under the neighbour maps)
-for _, p in load(Shared.Logic.HorizonGen).pieces("city") do
-	if p.far then
-		local a = math.rad(p.yaw)
+local cityHorizon = load(Shared.Data.Horizons).get("city")
+for _, mark in cityHorizon.landmarks do
+	if mark.far then
+		table.insert(looks, { model = mark.model, colors = KitColors[mark.model], transparent = {}, flat = {} })
+		local a = math.rad((mark.turn or 0) - mark.deg)
 		local c, si = math.cos(a), math.sin(a)
-		table.insert(piecesOut, {
-			s = "wedge",
-			cf = { r4(p.x), r4(p.y), r4(p.z), r4(c), 0, r4(si), 0, 1, 0, r4(-si), 0, r4(c) },
-			size = { r4(p.sx), r4(p.sy), r4(p.sz) },
-			c = p.color,
-			m = p.material or "SmoothPlastic",
+		local x, z = load(Shared.Logic.HorizonGen).at(mark.deg, mark.dist)
+		table.insert(placedOut, {
+			look = #looks,
 			build = "Horizon",
+			cf = { r4(x), r4(cityHorizon.groundY - mark.height * 0.04), r4(z), r4(c), 0, r4(si), 0, 1, 0, r4(-si), 0, r4(c) },
+			scale = r4(mark.height / SIZES[mark.model].size[2]),
 		})
 	end
 end
