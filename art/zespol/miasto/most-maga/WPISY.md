@@ -1,3 +1,22 @@
+# miasto.most-maga v5 (R26, 2026-12-24): kryształy; reszta mostu jak w v4
+
+Źródło `build.py`, wynik `v5.glb` (pod nazwą z gry: `../okna/city_bridge_mage_02.glb`), kolizje `v5_kolizje.txt`.
+- Osiem słupów: pęk 4 ciętych kryształów (różna wysokość i kąt, skośnie ścięte końce) w ciemnej kamiennej oprawie z 4 pazurami
+  (`stone_dark` zamiast żelaza). Kryształy we wnękach filaru i przy rogach w tym samym kroju.
+- Kryształ nad drogą: 5,4 → 3,24 wysokości (-40%), dół z 33,5 na ok. 35,6, między końcami rogów i nad nimi, przekrzywiony, obok dwa
+  odłamki.
+- Neon w Roblox nie ma cieniowania, więc co druga ścianka kryształu jest w istniejącej siatce `rune`, a jej kolor ciemnieje.
+- Trójkąty 8570 → 9152 (+6,8%). Pudełko bez zmian: -33 / -11,47 / -3 .. 33 / 11,47 / 38,93. Siatki, materiały i pivot bez zmian.
+
+Do kodu:
+1. `Data/KitColors` `city_bridge_mage_02`: `city_bridge_mage_01_rune` `#7FB8FF` → `#4A7FC4`. Bez tego ścianki zleją się w jedną plamę.
+2. `Data/Town/BridgeModels` `mostMaga`: płyty i 47 pudełek kolizji bez zmian, zmieniają się tylko światła:
+   (29,4, 0, 34,6 → 36,9); (-2,5, -7,75, 28,32 → 28,35); (-2,5, 7,75, 28,46 → 28,42); (-30, -8,2, 26,95 → 26,71);
+   (-30, 8,2, 26,63 → 26,74).
+3. `tools/kit/bridge_models.py` `READY`: `v4_kolizje.txt` → `v5_kolizje.txt`, inaczej następne uruchomienie cofnie światła.
+
+# Historia: v4
+
 # miasto.most-maga v4 (R25, 2026-12-24): wpisy do plików wspólnych
 
 Źródło `build.py`, wynik `v4.glb`, kolizje `v4_kolizje.txt` (`build.py --collide`), rendery `v4_1..4.png` (4 = z jezdni przy

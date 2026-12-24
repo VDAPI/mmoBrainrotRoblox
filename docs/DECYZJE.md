@@ -8880,3 +8880,14 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Pomnika z płyt (`Pavement`), Dolna ma chaty i warsztaty po obu stronach (`INFILL_LINES` styl `village`).
 - Okna miasta tylko z pionowymi słupkami; żuraw nabrzeża to domek z kołem (`Quays` crane). Budżet całego miasta
   2,72 mln trójkątów (było 2,69), limity w punktach widoku bez zmian.
+- 2026-12-24 (postac R15): `sort_imports.luau` przyjmuje też modele wstawione z zasobów (InsertService): usuwa `PackageLink` na każdym
+  poziomie i przenosi punkty warstwy (`BodyFront`…) z `RootPart` na siatkę, w tym samym miejscu w świecie. `*RigAttachment`, `Root` i ciało B bez zmian.
+- 2026-12-24 (miasto R27): place przed areną i koszarami (`APPROACHES` z `court=True`) wycinają ogrody; wysokie brzegi
+  rzeki są skałą (`TownTerrain.materialAt`), błoto tylko do 3 studów nad wodą; szyld kuźni obok schodów.
+- 2026-12-24 (postac R15): `outfit_lc_rose_starry` (Gwiezdna Suknia, 1300 -> 600) dostał `bodyB = "gwiezdna_suknia"`; id, nazwa i posiadacze bez
+  zmian, dawny wygląd zostaje zastępnikiem do wgrania modeli. Gorset leży nad trenem; żadna fryzura nie znika. Barwi się nocny granat.
+  `ui_shop_10.png` jest pełny (9 ikon R12–R15) i gotowy do wgrania. `import_ui.py` przestawia ramkę mapy miasta (800 -> 1200): cofnięte, bo
+  obraz mapy jest jeszcze stary.
+- 2026-12-24 (postac R15): nowy Smoczek ma własną nazwę modelu `pet_drake`, kosmetyk zostaje `pet_dragon`. Szkielet ma te same kości w innych miejscach,
+  więc wspólny wpis `PetRigs` krzywiłby powieki starego modelu do czasu importu; teraz stary stoi ze swoim wpisem (`PetModels.FALLBACK`), a import
+  sam włącza nowy, z dymkiem. Po imporcie można usunąć stary model i wpis.

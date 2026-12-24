@@ -364,7 +364,7 @@ def model_grid(m):
 # X, d along local Z, centred on `sx`, `sz` Blender), drawn while the model is not imported.
 MODELS = [
     dict(id="kuznia", model="city_greatforge_01", x=-220, z=-396, rot=180, blend=10, special=(30, 14, 0, 18),
-         sign=(11, -46), note="the Forge under the Mountain at the Water Gate (UKLAD §6: at the foot of the ridge, by the inflow)"),
+         sign=(14.5, -46), note="the Forge under the Mountain at the Water Gate (UKLAD §6: at the foot of the ridge, by the inflow)"),
     dict(id="donzon", model="city_barracks_01", x=-340, z=-184, rot=180, blend=10, special=(28, 28, 0, -1),
          note="the Courtyard of the Iron Oath with its training yard on the castle hill, its stairs south to the "
               "upper town"),
@@ -811,6 +811,9 @@ APPROACHES = [
     # the arena's forecourt: from its porch to the street and east of it, where the crowd waits (clears the greens)
     dict(mat="Cobblestone", poly=[(222, -147), (304, -147), (304, -98), (292, -90), (256, -90), (244, -98), (222, -104)],
          court=True),
+    # R26: the barracks' forecourt: from the foot of its stairs to Koszarowa and the Trial Yard's walk
+    dict(mat="Cobblestone", poly=[(-366, -129.5), (-315, -129.5), (-315, -125.5), (-331, -117), (-338, -112), (-362, -112)],
+         court=True),
     # Kupiecka's pavements, 4 studs either side of the street between the houses' fronts
     dict(mat="Cobblestone", poly=[(262, 43), (340.4, 45), (433.7, 50), (432.3, 76), (339.6, 71), (262, 69)], pavement=True),
 ]
@@ -832,6 +835,8 @@ PLAZA = [
     dict(kind="Barrels", x=114, z=112, rot=90),
     # 2026-12-24 (the critic: the arena stood in a meadow of ball bushes): its forecourt: two rows of the four classes'
     # flags to the porch with fire bowls at their ends, hucksters and benches for the crowd on the east side
+    dict(kind="FlagWarrior", x=-355.5, z=-125.5), dict(kind="FlagWarrior", x=-320, z=-124.5),
+    dict(kind="Brazier", x=-349, z=-125.5),
     dict(kind="FlagWarrior", x=243, z=-117), dict(kind="FlagMage", x=277, z=-117),
     dict(kind="FlagHunter", x=233, z=-117), dict(kind="FlagCleric", x=287, z=-117),
     dict(kind="Brazier", x=250, z=-119), dict(kind="Brazier", x=270, z=-119),
@@ -1206,7 +1211,7 @@ for _l in INFILL:  # a corner house's roof reaches past the lot on the neighbour
 LOTS += INFILL
 _INFILL_ZONE = unary_union([rect_poly(l["x"], l["z"], l["w"] + 2, l["d"] + 2, l["rot"]) for l in INFILL])
 _CLIP_ZONE = _CLIP_ZONE.union(_INFILL_ZONE).union(
-    unary_union([Polygon(p["poly"]).buffer(1) for p in PAVING if p.get("court")]))
+    unary_union([Polygon(p["poly"]).buffer(1) for p in APPROACHES if p.get("court")]))
 _POST_ZONE = _POST_ZONE.union(_CLIP_ZONE)
 
 

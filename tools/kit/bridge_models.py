@@ -88,7 +88,7 @@ BRIDGES = [
 ]
 # 2026-12-24: the Mage's Bridge v4 (12 wide, city_bridge_mage_02) is its own GLB; its entry, with collision laid by hand
 # (build.py --collide: the arches stay open for swimmers), is copied from here
-READY = [os.path.join(HERE, '..', '..', 'art', 'zespol', 'miasto', 'most-maga', 'v4_kolizje.txt')]
+READY = [os.path.join(HERE, '..', '..', 'art', 'zespol', 'miasto', 'most-maga', 'v5_kolizje.txt')]
 # 2026-12-17 (owner: the Cloth Hall's back door led to nothing): the Cloth Bridge from the Isle's tip to Zamkowa is
 # the Merchants' Bridge again (same span 44, width 18, ends 4 / 3), sharing its model
 ALIASES = [('mostSukienniczy', 'mostKupiecki')]

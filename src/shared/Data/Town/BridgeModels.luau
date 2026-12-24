@@ -953,11 +953,11 @@ local models: { [string]: Types.TownBridgeModel } = {
 		},
 		wheel = nil,
 		lights = {
-			{ p = { -2.5, -7.75, 28.32 }, range = 20, brightness = 1.3, color = "#7FB8FF" },
-			{ p = { -30, -8.2, 26.95 }, range = 20, brightness = 1.3, color = "#7FB8FF" },
-			{ p = { -2.5, 7.75, 28.46 }, range = 20, brightness = 1.3, color = "#7FB8FF" },
-			{ p = { -30, 8.2, 26.63 }, range = 20, brightness = 1.3, color = "#7FB8FF" },
-			{ p = { 29.4, 0, 34.6 }, range = 20, brightness = 1.3, color = "#7FB8FF" },
+			{ p = { -2.5, -7.75, 28.35 }, range = 20, brightness = 1.3, color = "#7FB8FF" },
+			{ p = { -30, -8.2, 26.71 }, range = 20, brightness = 1.3, color = "#7FB8FF" },
+			{ p = { -2.5, 7.75, 28.42 }, range = 20, brightness = 1.3, color = "#7FB8FF" },
+			{ p = { -30, 8.2, 26.74 }, range = 20, brightness = 1.3, color = "#7FB8FF" },
+			{ p = { 29.4, 0, 36.9 }, range = 20, brightness = 1.3, color = "#7FB8FF" },
 			{ p = { -30, 0, 20 }, range = 20, brightness = 1.6, color = "#FFB35C" },
 		},
 		collide = {

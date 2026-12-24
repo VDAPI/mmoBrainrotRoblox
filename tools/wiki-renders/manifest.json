@@ -1318,7 +1318,7 @@
     },
     "pet_dragon": {
       "asset": false,
-      "bytes": 50150,
+      "bytes": 60082,
       "hash": "0564f47c4ce8fe64c5fe3c65b36659612f4ff809d29dcc0a438b058336ca4318",
       "id": "pet_dragon",
       "kind": "pet",

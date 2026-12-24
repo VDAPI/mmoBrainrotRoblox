@@ -1696,7 +1696,7 @@ KIT = {
     # bridge's middle on the water); their collision, deck, lights and the Mill's wheel: tools/kit/bridge_models.py.
     # R07: v03 (Most Kupiecki without its two stalls; the other four bridges as in v02)
     # 2026-12-24: the wide Mage's Bridge; the city's far mountains (Data/Horizons `far` landmarks)
-    'city_bridge_mage_02': 'most-maga v4.glb',
+    'city_bridge_mage_02': 'most-maga v5.glb',
     **{'city_massif_0%d' % (i + 1): 'gory-horyzont v2_%s.glb' % c for i, c in enumerate('abcd')},
     **{'city_bridge_%s_01' % k: 'mosty v03.glb' for k in ('merchant', 'royal', 'castle', 'mill')},
     # miasto R10 (2026-12-18, owner 100/100): the houses (Data/Kit house:*) and the fillers (prop:fill*), several root
@@ -1758,7 +1758,7 @@ KIT = {
     'city_rynek_wagon_01': 'rynek-zycie v2_woz.glb',
     'city_rynek_fruit_01': 'rynek-zycie v2_owoce.glb',
     'city_yard_forge_01': 'przedpola v3_forge.glb',
-    'city_yard_ore_01': 'przedpola v2_ore.glb',
+    'city_yard_ore_01': 'przedpola v4_ore.glb',
     'city_yard_archery_01': 'przedpola v3_archery.glb',
     'city_yard_arena_01': 'przedpola v3_arena.glb',
     # miasto R14 (2026-12-22, owner 100/100): the carved signs on the ridges of four market stalls (art miasto.szyldy v3,
