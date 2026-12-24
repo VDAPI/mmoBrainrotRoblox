@@ -81,3 +81,32 @@ Latarenki w arkadzie / loggii i okna to tylko Neon.
 - 2026-12-17 R07 miasto.ratusz: Ratusz ze Skarbcem (ratusz + bank) zastępuje generatorowy `townHall`; dwa warianty
   bryły do wyboru przez właściciela (A flamandzki z dzwonnicą, B twierdza z kopułą skarbca), wspólne wnętrze sali
   bankowej z ladą, żyrandolami i okrągłymi drzwiami skarbca.
+
+## v3 (R25: A2 + skrzydło rady od strony +X)
+`python3 build.py A3` → `v3.glb`; `python3 build.py A3 render 1|2|3` → `v3_1..3.png`. Korpus, wieża, wnętrze, schody,
+drzwi i 8 świateł bez zmian (te same części i kolory).
+- Skrzydło: x 18.02..37, ściana frontowa y −9, tył parteru y 0.9, tył piętra (na wspornikach) y 1.5. Taras z balustradą
+  i balkon sięgają do y −12.5 / −11.95, czyli 1.5–2 za licem arkady korpusu (y −14). Ściana jest cofnięta o 5, a nie
+  2–3, bo wschodni łuk arkady korpusu (y −12.6..−9.4) inaczej trafiałby w filar; teraz wychodzi się nim na taras.
+- Głębokość 10.5, nie 24: dalej są drzwi skarbca (y 1.7..5.3) z latarnią i światłem nr 2, które miały zostać.
+- Parter: 4 ostrołuki (światło 3.4 × 8.9), podcień 5.2 głęb., łuk na wschód z murkiem, 2 drzwi atrapy, tablica z
+  edyktami, ławki. Własne schody 5 × 0.6 (x 24.3..31.2, y −17..−12.5).
+- Piętro (z 12..20): wysokie okna z jednym słupkiem rozwidlonym w łuku (bez ślemienia = bez krzyża), balkon ogłoszeń na
+  3 wspornikach z pulpitem, 3 chorągwie (klucz, wieża, klucz), 2 maszty z flagami.
+- Dach: kalenica z 27.5 (wysokość 7.5 = połowa korpusu), schodkowy szczyt, 3 lukarny, sygnaturka z dzwonkiem (z 37).
+- Trójkąty 29 614 → 39 278 (+32.6%), siatki 63 → 65.
+- Nowe części: `skrzydlo_pokrycie__Slate` #343B47, `skrzydlo_listwy__Slate` #252A33 (bez `dach_`, zostają w środku).
+- Pudło: przed min (−18.8, −20.85, −3.3) max (19.42, 19.46, 74.62); po min (−18.8, −20.85, −3.3) max (37.9, 19.46, 74.62).
+
+### `tools/kit/town_models.py`, wpis `city_townhall_01` (sprawdzone na kopii: 302 klocki kolizji)
+- `'label': 'miasto.ratusz v3', 'glb': 'v3.glb'`, `'ground': (-26, -28, 44, 26)`; `interior` i `hide` bez zmian.
+- `'add'`: dołożyć `lambda deep: ramp((24.3, 31.2), (-17.0, -12.5), (-3.0, 0), deep)`.
+- `'lights'`: dołożyć `point((23.4, -5.0, 8.2), 16, 1.6), point((32.1, -5.0, 8.2), 16, 1.6)`.
+- `'core'`: dołożyć `(19.6, -12.8, 38.0, 1.8), (22.6, -18.1, 32.9, -12.8)`.
+- Bryły skrzydła (gdyby robić ręcznie; x, y, z): taras 18.8..37.9 / −12.7..1.7 / −3.3..0; zamknięte pokoje 18..37 /
+  −2.6..0.9 / 0..12; ściana przy korpusie 18..18.6 / −9..−2.6 / 0..12; filary y −9..−7.8, z 0..12: x 18..19.54,
+  22.94..23.88, 27.28..28.22, 31.62..32.56, 35.96..37; ściana wschodnia x 35.8..37: y −7.8..−6.8 i −3.6..−2.6 (z 0..12),
+  murek −6.8..−3.6 (z 0..2.6); balustrady wys. 2.5: x 20.4..23.75 i 31.75..37.35 przy y −12.15, x 37.35 dla y −12..−9.4.
+- Plan miasta (`Logic/ModelFrame`, rot 180): model +X = świat +X, więc skrzydło stoi na x 244..264, z −59.8..−45.3, a
+  jego schody na x 248.5..259, z −46..−40. `special` 36 × 28 go nie obejmuje: zostawić to miejsce wolne (latarnia l021
+  (260, −37.8) stoi tuż przed schodami, nie koliduje).
