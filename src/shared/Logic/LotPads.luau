@@ -44,7 +44,7 @@ LotPads.BANK = 1
 -- before the front (the full width and APRON_SIDE more), before the door a path further out, and a strip round the rest
 LotPads.APRON_FRONT = 6
 LotPads.APRON_PATH = 10
-LotPads.APRON_SIDE = 2
+LotPads.APRON_SIDE = 2.5
 
 type Lot = {
 	x: number,
