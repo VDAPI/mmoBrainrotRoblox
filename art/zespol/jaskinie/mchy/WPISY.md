@@ -78,3 +78,19 @@ Sekret W21 z QueenAltar (mroźny amulet, `laki.md` 4.5) ma nowy model `amulet` p
 - **Sala 4**: zdjęta zasłona z świetlikami; `scouts` bliżej wejścia (żyła). **Sala 6**: stalaktyty terenu w promieniu 50 (było 64), żaden nad `elder`.
 - Liczby: 425 siatek (330 bez `fine`), 58,9 tys. trójkątów, światła do 40 st. `tests/fixtures/caveShapes.luau` odświeżone.
 - **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb` (zmienione `waterfall`, `bearden`).
+
+## Trzecia poprawka po zrzutach (R06, gałąź `mchy-gra3`)
+- **Tył siatki jest w grze niewidoczny** (Roblox rysuje jedną stronę trójkąta, Blender obie). Dlatego trzy strugi `waterfall`, piana i welon
+  `web` nigdy nie były widać w grze (patrzyły w skałę), a płachty tylko od tyłu: eksport wyrzuca drugą ścianę na tych samych punktach.
+  Poprawione tutaj; `sheet(..., flip=True)` odwraca, druga strona musi mieć własne punkty.
+- **Totemy** (`avenue`): gruby pal, duża czaszka, rogi wygięte w górę, płachta związana trzema sznurami wzdłuż pala; bez belki. Bęben mniejszy.
+  Znak kłów (też w `camp`) bez poziomej kreski.
+- **Sala 8**: sześć stanowisk przy ścianach, od tunelu do bramy (z = 0) nic nie stoi; zasłona mchu zdjęta z osi.
+- **Sala 2**: szerokie strugi, `fall` (tag `waterfall`) to teraz ostatni próg głównej strugi (6–11 st. zamiast 1), nowa siatka `sheen` (smugi
+  światła na jeziorze, Neon), większa mgła i światło u podstawy.
+- **Sala 6**: jedna wielka sieć (ok. 94 × 45 st.) naprzeciw wejścia, nisza z wyższym stropem (`CaveShapes`, ostatnia na liście); mniejsza sieć z boku.
+- **Lampa sal** (`FILL` w `cave_models.py`) to jedna liczba na jaskinię: 1,1 → 0,66 dla sali 6; pozostałe sale dostają różnicę własnymi światłami
+  (wpisy bez `glb` w `place.json`, zasięg 40).
+- **`carpet`**: ok. 300 osobnych poduszek mchu z postrzępionym brzegiem (0,15–0,35 st.) zamiast jednej płyty.
+- Liczby: 423 siatki (328 bez `fine`), 59,2 tys. trójkątów, światła do 40 st. (wypełnienie sal 60). `tests/fixtures/caveShapes.luau` odświeżone (tylko `meadows_cave`), żyły rudy bez zmian.
+- **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb` (zmienione `avenue`, `camp`, `carpet`, `waterfall`, `web`).
