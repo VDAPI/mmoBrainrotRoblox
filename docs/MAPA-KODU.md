@@ -123,3 +123,14 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 - Folder projektu (`/mnt/project-files/`): paczki do wgrania, plany, notatki z nocy.
 - Głowa B: `Data/HeadB`, `Logic/HeadPieces`, `Util/AvatarBuild` („Head B”), modele `ReplicatedStorage.Assets.FaceLooks`.
 
+## Przegląd miasta (render w chmurze, bez Studio)
+`tools/cityview/`: miasto z prawdziwego kodu gry (`Util/KitAssets`, `Util/TownModels`, `Util/BlueprintBuild` w Lune) i z tych samych GLB,
+render Cycles (`bpy`) z wysokości oczu gracza. Kopie modeli i pliki pośrednie: `/home/user/cache/kit/` (poza repo).
+1. `python3 tools/cityview/glb_cache.py`: zbiera GLB (źródło każdego: `sources.json`); po nowej paczce modeli.
+2. `python3 tools/cityview/library.py`: `kit.blend` i wymiary `sizes.json` (ok. 4 min); po kroku 1.
+3. `lune run tools/cityview/export.luau [plik] [godzina]`: układ miasta do `city.json` (7 s); po każdej zmianie danych miasta. Drukuje modele,
+   których brak (stoją za nie klocki generatora).
+4. `python3 tools/cityview/render.py [kadr ...]`: 1600x900, ok. 80 s na kadr; kadry w `shots.json` (`--list`), domyślnie wszystkie, do
+   `/mnt/project-files/zespol/miasto/przeglad/` (`--out`). `--quick` podgląd 10 s, `--eye X Z --look X Z` dowolne miejsce, `--plan X Z SZER`
+   widok z góry, `--day` dzień, `--design` modele zestawu przodem tak, jak zakłada `Data/Kit` (bez obrotu o 180, który robi Import 3D).
+Nie rysuje: napisów na szyldach, traw `DecorController`, dymu, posągów mistrzów, gór na horyzoncie. Ściany są jednostronne jak w Roblox.

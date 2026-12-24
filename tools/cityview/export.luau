@@ -158,26 +158,29 @@ local function load(ref: any): any
 		loaded[path] = (require :: any)(`../../{path}`)
 		return loaded[path]
 	end
-	local chunk = luau.load(source, {
-		debugName = path,
-		environment = {
-			game = game,
-			workspace = workspace,
-			script = at(path),
-			require = load,
-			Instance = Instance,
-			Vector3 = Vector3,
-			CFrame = CFrame,
-			Color3 = Color3,
-			Enum = Enum,
-			ColorSequence = { new = function() end },
-			NumberSequence = { new = function() end },
-			typeof = typeof,
-			warn = function() end,
-			task = { wait = function() end },
-		},
-		injectGlobals = true,
-	} :: any)
+	local chunk = luau.load(
+		source,
+		{
+			debugName = path,
+			environment = {
+				game = game,
+				workspace = workspace,
+				script = at(path),
+				require = load,
+				Instance = Instance,
+				Vector3 = Vector3,
+				CFrame = CFrame,
+				Color3 = Color3,
+				Enum = Enum,
+				ColorSequence = { new = function() end },
+				NumberSequence = { new = function() end },
+				typeof = typeof,
+				warn = function() end,
+				task = { wait = function() end },
+			},
+			injectGlobals = true,
+		} :: any
+	)
 	loaded[path] = chunk()
 	return loaded[path]
 end
@@ -325,8 +328,11 @@ for _, entry in WorldModels.active() do
 	local function pos(q: { number }): any
 		return Vector3.new(-q[1], q[3], q[2])
 	end
-	local frame = CFrame.new(place.x, TownTerrain.heightAt(place.x, place.z) - (p.ground and p.ground.sink or 0), place.z)
-		* CFrame.Angles(0, math.rad(place.rot), 0)
+	local frame = CFrame.new(
+		place.x,
+		TownTerrain.heightAt(place.x, place.z) - (p.ground and p.ground.sink or 0),
+		place.z
+	) * CFrame.Angles(0, math.rad(place.rot), 0)
 	local pivot = CFrame.new(pos({ (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, lo[3] }))
 	if geo.piece and geo.origin then
 		local o = geo.origin
@@ -455,7 +461,11 @@ for _, it in parts do
 		else mesh
 	local material = it.Material and it.Material.Name or "Plastic"
 	local color = it.Color and hexOf(it.Color) or "#A3A2A5"
-	if night and fx == "window" and DayCycle.windowLit(it.CFrame.Position.X, it.CFrame.Position.Y, it.CFrame.Position.Z, MapLooks.windows.share) then
+	if
+		night
+		and fx == "window"
+		and DayCycle.windowLit(it.CFrame.Position.X, it.CFrame.Position.Y, it.CFrame.Position.Z, MapLooks.windows.share)
+	then
 		material, color = "Neon", MapLooks.windows.color
 	elseif fx == "lamp" then
 		material = if night then "Neon" else "Glass"
@@ -560,7 +570,8 @@ end
 out.npcs = npcs
 
 local map = Maps.get("city")
-out.light = { day = map.lighting, night = map.nightLighting, sun = MapLooks.sunAt(HOUR), nightness = DayCycle.nightness(HOUR) }
+out.light =
+	{ day = map.lighting, night = map.nightLighting, sun = MapLooks.sunAt(HOUR), nightness = DayCycle.nightness(HOUR) }
 local without = {}
 for _, row in lost do
 	table.insert(without, row)
