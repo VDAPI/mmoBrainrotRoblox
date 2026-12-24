@@ -594,7 +594,7 @@ local Config = {
 		low = 12,
 		mid = 16,
 		high = 24,
-		player = { range = 26, brightness = 0.8, color = "#FFD9A8" },
+		player = { range = 32, brightness = 1.3, color = "#FFE2BC" },
 	},
 	-- Day and night on maps with `dayNight` (S21): one full day in real seconds; night (19:00-6:00) takes
 	-- DayNightShare of it.

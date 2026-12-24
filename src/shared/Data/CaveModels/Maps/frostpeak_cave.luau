@@ -25,16 +25,17 @@ return {
 	life = {
 		{ kind = "sparkle", x = -135, y = 34, z = 0, r = 12 },
 	},
+	fill = { color = "#A9CAFF", brightness = 0.8 },
 	light = {
-		ambient = "#4E5F88",
-		outdoorAmbient = "#3E4D70",
+		ambient = "#758DC7",
+		outdoorAmbient = "#5F75A7",
 		fogColor = "#0C1830",
 		tint = "#EAF4FF",
 		fogEnd = 460,
 		saturation = 0.08,
 		atmosphere = { density = 0.24, haze = 0.3, glare = 0, color = "#0F2142", decay = "#0A1024" },
 	},
-	terrainColors = { Glacier = "#1B4069", Ice = "#2A6284", Snow = "#A9BCD4", Slate = "#2A3E5C", Salt = "#235280" },
+	terrainColors = { Glacier = "#234E7F", Ice = "#2A6284", Snow = "#A9BCD4", Slate = "#354D71", Salt = "#255585" },
 	paints = {},
 	posts = {},
 	place = {

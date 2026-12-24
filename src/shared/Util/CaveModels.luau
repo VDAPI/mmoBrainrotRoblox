@@ -114,6 +114,7 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 		end
 	end
 	local made, missing = 0, 0
+	local names: { string } = {}
 	for i, place in map.place do
 		if (place.fine == true) ~= fine then
 			continue
@@ -136,6 +137,9 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 			local template = source[mesh.n]
 			if not template then
 				missing += 1
+				if missing <= 5 then
+					table.insert(names, mesh.n)
+				end
 				continue
 			end
 			local part = template:Clone()
@@ -184,9 +188,29 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 		end
 	end
 	if missing > 0 then
-		warn(`[CaveModels] {mapId}: {missing} meshes missing in the packs of Assets.Kit.cave (import them again)`)
+		warn(
+			`[CaveModels] {mapId}: {missing} meshes missing in the packs of Assets.Kit.cave, e.g. {table.concat(names, ", ")} (import them again)`
+		)
 	end
 	if not fine then
+		local fills = {}
+		for _, l in Logic.fills(mapId) do
+			-- (the point in the lights' own frame: -x, z, y)
+			table.insert(fills, {
+				p = { -l.p[1], l.p[3], l.p[2] },
+				color = l.color,
+				range = l.range,
+				brightness = l.brightness,
+				tag = "light",
+			})
+		end
+		if #fills > 0 then
+			local model = Instance.new("Model")
+			model.Name = "RoomLights"
+			TownModels.lights({ lights = fills } :: any, CFrame.new(origin), model, "RoomLights")
+			model.Parent = parent
+			made += #fills
+		end
 		local walls = Instance.new("Folder")
 		walls.Name = "CaveModelCollision"
 		walls.Parent = parent

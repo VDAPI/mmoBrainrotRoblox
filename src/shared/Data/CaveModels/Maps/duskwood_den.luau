@@ -13,15 +13,16 @@ return {
 		"MoonTrophies",
 		"WetDen",
 	},
+	fill = { color = "#C3CAEC", brightness = 1.1 },
 	light = {
-		ambient = "#6C7084",
-		outdoorAmbient = "#565C70",
+		ambient = "#9BA1BC",
+		outdoorAmbient = "#7D86A2",
 		fogColor = "#131A28",
 		tint = "#ECEAF2",
 		saturation = 0.04,
 		atmosphere = { density = 0.3, haze = 0.3, glare = 0, color = "#1B2436", decay = "#0B111B" },
 	},
-	terrainColors = { Slate = "#47434A", Rock = "#494B58", Ground = "#574431", Mud = "#3A2D24", LeafyGrass = "#33463A" },
+	terrainColors = { Slate = "#524D55", Rock = "#4E515E", Ground = "#614C37", Mud = "#574538", LeafyGrass = "#3D5345" },
 	paints = {
 		{
 			ciemna = { color = "#262C3A", m = "Basalt" },
