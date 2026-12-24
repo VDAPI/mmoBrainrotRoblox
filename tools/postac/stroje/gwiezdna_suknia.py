@@ -189,7 +189,7 @@ def legs():
         p.measure()
     rows = [G.ring(Vector((0, 0, z)), a, b, 2.4, 16) for z, a, b in
             ((-0.42, 0.540, 0.260), (-0.27, 0.640, 0.338), (-0.08, 0.674, 0.394), (0.12, 0.674, 0.400), (0.42, 0.660, 0.398))]
-    for row, k in ((rows[0], 0.75), (rows[1], 0.50), (rows[2], 0.10)):  # the crotch: drawn in between the thighs
+    for row, k in ((rows[0], 0.45), (rows[1], 0.15), (rows[2], 0.0)):  # the crotch: drawn in between the thighs (more, and it showed skin in the saddle)
         for q in row:
             q.y *= 1 - k * math.exp(-(q.x / 0.17) ** 2)
     pcs.append(Piece("trousers_seat", L, "linen", "trousers_seat", U.w_trunk, rows=rows, closed=True))
@@ -350,7 +350,7 @@ def skirt_w(p):
 
 
 APRON_OFF = 0.065  # its lower third stands off the knee
-APRON = (0.24, 0.35, 0.10)  # how far the apron hangs from the hips instead of the thighs: over the thigh, between them, half width
+APRON = (0.28, 0.46, 0.10, 0.17)  # how far the apron hangs from the hips instead of the thighs: over the thigh, between them, half width, more at the hem
 
 
 def panel_w(p):
@@ -360,7 +360,9 @@ def panel_w(p):
     up = ss(0.32, 0.64, p.z)
     k = (1 - up) * ss(0.14, -0.40, p.z) * 0.99
     left = min(1.0, max(0.0, 0.5 + p.x / 0.27))
-    k *= 1 - lerp(APRON[0] - 0.09 * ss(0.20, 0.42, abs(p.x)), APRON[1], math.exp(-(p.x / APRON[2]) ** 2)) * ss(-0.15, -0.60, p.z)
+    low = ss(-0.55, -1.15, p.z)
+    side = APRON[0] + APRON[3] * low - 0.17 * ss(0.20, 0.42, abs(p.x)) * (1 - 0.6 * low)
+    k *= 1 - lerp(side, max(side, APRON[1]), math.exp(-(p.x / APRON[2]) ** 2)) * ss(-0.15, -0.60, p.z)
     return {b: v for b, v in {"UpperTorso": up, "LowerTorso": 1 - up - k, "LeftUpperLeg": k * left, "RightUpperLeg": k * (1 - left)}.items() if v > 1e-4}
 
 
@@ -1155,10 +1157,14 @@ def lay_turned_work(seed=83):
             cv.hgt = np.maximum(cv.hgt, 0.7 * on)
         r = random.Random(seed)
 
-        lie = N.Drape(N.SEWN["train"]).at
+        tr = N.SEWN["train"]
+        lie = N.Drape(tr).at
+
+        def wide(sv):
+            return float(np.interp(sv / cv.H, tr.row_v, tr.wide))
 
         def spot(sd, e, sv):
-            su = sd * (cv.half_at(min(max(sv, 0.0), cv.H)) - e)
+            su = sd * (cv.half_at(min(max(sv, 0.0), cv.H)) - e * wide(sv))
             return cv.px(su, sv), lie(su, sv)
 
         def star(dr, sd, e, sv, q, n, rot, col, inner=0.38):
@@ -1175,7 +1181,7 @@ def lay_turned_work(seed=83):
                 for j in range(int(cv.H / 0.17) + 1):
                     for i in range(7):
                         e, sv = 0.31 + 0.17 * (i + 0.5 * (j % 2)) + r.uniform(-.02, .02), 0.12 + 0.17 * j + r.uniform(-.02, .02)
-                        if e > cv.half_at(min(sv, cv.H)) * 0.7:
+                        if e * wide(sv) > cv.half_at(min(sv, cv.H)) * 0.7:
                             continue
                         if (i + j) % 2:
                             star(dr, sd, e, sv, r.uniform(0.050, 0.062), 4, r.uniform(0, 1.5), "#8F7DAE", 0.34)
@@ -1248,7 +1254,7 @@ def styles():
     st["lining"] = dict(sil, col=SKIRT_LINING, fold_amount=0.26, layers=[N.lay_damask(5, 0.30, 0.14), W.lay_road_dust(0.3, 0.14, 51, MUD), N.lay_hem_braid(0.05, GOLD, 9), cap])
     st["train_lining"] = dict(sil, col=TURNED, density=0.8, layers=[
         N.lay_true_edge("train"),
-        N.lay_damask(4, 0.24, 0.22, 0.2, 1.1), U.lay_linen_folds(0.30, 0.10), W.lay_road_dust(0.3, 0.18, 51, MUD), lay_turned_work(), N.lay_hem_braid(0.05, GOLD, 9, True), N.lay_threadbare(75, 0.07, 0.5, "#9A8BB0", True), lay_sheen(None, 0.10), cap])
+        N.lay_damask(4, 0.24, 0.22, 0.2, 1.1, on="train"), U.lay_linen_folds(0.30, 0.10), W.lay_road_dust(0.3, 0.18, 51, MUD), lay_turned_work(), N.lay_hem_braid(0.05, GOLD, 9, True), N.lay_threadbare(75, 0.07, 0.5, "#9A8BB0", True), lay_sheen(None, 0.10), cap])
     st["puff"] = dict(cloth, fold_amount=0.40, ridge=0.8, density=1.0, layers=[
         lay_nap(0.12, 21), U.lay_linen_folds(0.12, 0.06), N.lay_stars(63, 46, 1.0, 0.045, 0.016, 0.2, 60, 0, size_top=1.0), lay_panes(10), lay_sheen(), cap])
     st["band"] = dict(col=CORSET, weave=0.0, mottle=0.1, relief=0.5, density=1.0, layers=[
@@ -1400,7 +1406,14 @@ def off_legs(body, panel, legs_, poses, margin=0.028, most=0.17, tell=False):
         need = np.minimum(need, np.clip(most - moved, 0, None))
         if tell or need.max() < 1e-3:
             break
-        moved += need
+        want = moved + need
+        want = np.maximum(want, want[:, ::-1])  # the same on both sides, and in a soft swell: single points would crease it
+        for _ in range(3):
+            e = np.pad(want, 1, mode="edge")
+            want = np.maximum(want, (e[1:-1, :-2] + e[1:-1, 2:] + e[:-2, 1:-1] + e[2:, 1:-1]) / 4)
+        for j in range(R):  # at the waist it stays under the corset and the belt
+            want[j] = np.minimum(want[j], 0.05 * ss(0.44, 0.12, panel.rows[j][C // 2].z) + 9 * ss(0.10, -0.12, panel.rows[j][C // 2].z))
+        need, moved = np.maximum(want - moved, 0), np.maximum(want, moved)
         for j in range(R):
             for i in range(C):
                 panel.rows[j][i].y -= float(need[j, i])
@@ -1516,6 +1529,7 @@ SHOTS = {
     "zsitu": ("sit", 0, -0.35, 2.9, 0.8), "zsitl": ("sit", 60, -0.35, 2.9, 0.6), "zsitr": ("sit", -60, -0.35, 2.9, 0.6),
     "zsit": ("sit", 0, -0.35, 2.9, 0.35), "zsit3": ("sit", 40, -0.35, 2.9, 0.25), "zsit4": ("sit", -40, -0.35, 2.9, 0.45), "zsits": ("sit", 90, -0.35, 2.9, 0.1),
 }
+RUN_BEHIND = tuple(f"bieg {k}, {v}" for k in (1, 2) for v in ("tyl", "tyl z lewej", "tyl z prawej", "z gory"))
 SADDLE = ("siodlo, przod", "siodlo, 3/4", "siodlo, bok", "siodlo, tyl")
 
 
@@ -1854,6 +1868,10 @@ def build(variant, templates, out, a):
         json.dump(measurements(variant, result), fh, ensure_ascii=False, indent=2)
     if a.brief:
         return
+    for nm, names in (("siodlo", SADDLE), ("bieg_tyl", RUN_BEHIND)):
+        Q.strip_lights()
+        quick_shots(body, os.path.join(out, f"{variant}_{nm}.png"), names)
+        os.remove(os.path.join(out, f"{variant}_{nm}.png.t.png"))
     Q.strip_lights()
     K.setup_scene((440, 600), 12)
     K.player_render(body, out, f"{variant}_kamera_przod.png", -30.0, "kamera gracza: z przodu, 35 st., 35 studow, chod")

@@ -200,6 +200,9 @@ def lay_stars(seed=5, n=420, top=1.0, big=0.150, small=0.022, power=2.5, dust=26
                 sv = h0 + (h1 - h0) * t
                 pts.append(((fr + lean * t * t) * (cv.half_at(sv) - edge), sv))
             trails.append((pts, r.uniform(0.055, 0.100), r.choice((4, 5, 6)), r.choice((GOLD, CREAM)), r.uniform(-0.3, 0.3) - math.pi / 2))
+        if on:
+            low = [q for _, sv, q, *_ in stars if sv < 0.25 * cv.H]
+            print(f"  {on}: lowest quarter: {len(big_ones)} great stars, {len(low)} stars, {sum(q[1] < 0.25 * cv.H for q in dusty)} specks")
         o = max(2.0, 0.008 * cv.ppu)
 
         def shadow(d):
@@ -334,18 +337,31 @@ def lay_darn(a=0.0, v=0.5, size=0.10, turn=0.2, seed=3, col="#7E84B4", tack="#C9
     return f
 
 
-def lay_damask(seed=4, cell=0.34, amount=0.16, relief=0.0, off_edge=0.0):
+def lay_damask(seed=4, cell=0.34, amount=0.16, relief=0.0, off_edge=0.0, on=None):
     """Tone on tone: moons and sprigs woven into the violet lining, each a little different, set unevenly."""
     def f(cv):
         r = random.Random(seed)
         lay = Image.new("L", (cv.w, cv.h), 0)
         d = ImageDraw.Draw(lay)
+        dr = Drape(SEWN[on]) if on else None
         for j in range(int(cv.H / cell) + 2):
             for i in range(int(cv.W / cell) + 2):
-                x, y = cv.px(-cv.W / 2 + (i + 0.5 * (j % 2)) * cell + r.uniform(-.05, .05), j * cell + r.uniform(-.05, .05))
+                su, sv = -cv.W / 2 + (i + 0.5 * (j % 2)) * cell + r.uniform(-.05, .05), j * cell + r.uniform(-.05, .05)
+                x, y = cv.px(su, sv)
                 q = cell * r.uniform(0.17, 0.25) * cv.ppu
                 a = r.uniform(0, 360)
-                if (i + j) % 3:
+                if on:  # drawn true to the cloth: sparser where the painting is wider than the cloth
+                    if r.random() > dr.size(su, sv) * 1.15:
+                        continue
+                    m, a = dr.at(su, sv), math.radians(a)
+                    if (i + j) % 3:
+                        o = [m @ (q * math.cos(a + t * 0.41), q * math.sin(a + t * 0.41)) for t in range(11)]
+                        d.line([(x + k[0], y + k[1]) for k in o], fill=255, width=max(2, int(q * 0.30)))
+                    else:
+                        for k in range(4):
+                            e = m @ (math.cos(a + k * math.pi / 2) * q * 1.2, math.sin(a + k * math.pi / 2) * q * 1.2)
+                            d.line((x, y, x + e[0], y + e[1]), fill=255, width=max(2, int(q * 0.22)))
+                elif (i + j) % 3:
                     d.arc((x - q, y - q, x + q, y + q), a, a + 235, fill=255, width=max(2, int(q * 0.34)))
                 else:
                     for k in range(4):
