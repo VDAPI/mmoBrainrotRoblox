@@ -343,7 +343,7 @@ def crag(m, c, w, d, h, seed, lean=(0.0, 0.0), top=0.5, snow=True):
     step = max(max(w, d) / 26, h / 70, 0.42)
     m2 = {'skala': 'skala2', 'skala2': 'skala', 'skala3': 'skala'}.get(m, m)
     zones = [] if small or m[:2] == 'c_' else [(m2, lambda P: np.cos(P[:, 2] * 0.24 + 0.8 * rzb.noise(P, 0.10, seed)) + 0.35)]
-    sh = rzb.Shape(fn, lo, hi, step, 520 if h > 40 else 250 if h > 20 else 110)
+    sh = rzb.Shape(fn, lo, hi, step, 440 if h > 40 else 220 if h > 20 else 100)
     v, f, mats = rzb.paint(sh.v, sh.f, zones, m)
     with place(c):
         put(mats, v, f)
@@ -651,7 +651,7 @@ def shape(key, fn, lo, hi, step, tris, zones=(), base='granit'):
     return SHAPES[key]
 
 
-def head(c, k=1.0, rz=0.0, rx=0.0, ry=0.0, cap=True, tris=1000, key='glowa'):
+def head(c, k=1.0, rz=0.0, rx=0.0, ry=0.0, cap=True, tris=880, key='glowa'):
     """a giant's head, sculpted: origin under the chin, the face to -y"""
     zones = [('granit2', lambda P: np.minimum(head_parts(P)[1], head_parts(P)[2]) - 0.1 - np.maximum(0, 0.06 - (head_parts(P)[0] + 9) * 0)),
              ('twarz', lambda P: np.maximum(head_parts(P)[0] - 0.1, 0.16 - np.minimum(head_parts(P)[1], head_parts(P)[2]))),
@@ -694,7 +694,7 @@ def giant(s, seed):
         icicle_row((-7.8, -11.6, 2.0), (15.6, -11.6, 2.0), 8, seed + 1, 1.3, 0.22)
         icicle_row((-7.8, 8.5, 2.0), (15.6, 8.5, 2.0), 8, seed + 2, 1.5, 0.22)
         fld = (lambda P: body_field(P, k))
-        sh, v, f, mats = shape('cialo%d' % k, fld, (-15.4, -10, 2.8), (15.4, 10.2, 50.6), 0.45, 2750, zones)
+        sh, v, f, mats = shape('cialo%d' % k, fld, (-15.4, -10, 2.8), (15.4, 10.2, 50.6), 0.45, 2350, zones)
         put(mats, v, f)
         tree = sh.bvh()
         # cracks through the stone
@@ -860,7 +860,7 @@ def broken_giant():
         snow_pad((x, y, sz * 0.55), sz * 0.9, sz * 0.8, 0.5, 330 + i)
     # its torso lies on its back, the belt to the plinth it fell from, the shoulders to the giants
     with place((-50.0, 20.0, 0.0), rz=1.2 + math.pi):
-        sh, v, f, mats = shape('tulow', trunk, (-11.6, -6.6, 19.5), (11.6, 8.0, 38.4), 0.45, 800, zones)
+        sh, v, f, mats = shape('tulow', trunk, (-11.6, -6.6, 19.5), (11.6, 8.0, 38.4), 0.45, 680, zones)
         lay = (lambda q: np.stack([q[:, 2] - 28.6, -q[:, 0], 2.7 - q[:, 1]], 1))
         put(mats, lay(v), f)
 
@@ -872,7 +872,7 @@ def broken_giant():
         snow_pad((1.0, -10.5, 0.0), 6.5, 2.0, 1.1, 354)
     # the head by the road, sunk in the snow to the beard, gazing over the plaza
     _, v, f, mats = shape('glowa_zwalona', lambda P: np.maximum(head_field(P), -3.4 + 0.5 * rzb.noise(P, 0.9, 2) - P[..., 2]), (-5, -6.4, -4.6),
-                          (5, 7.4, 10), 0.3, 1150,
+                          (5, 7.4, 10), 0.3, 1000,
                           [('granit2', lambda P: np.minimum(head_parts(P)[1], head_parts(P)[2]) - 0.1), ('granit3', lambda P: head_parts(P)[3] - 0.12),
                            ('oczy', lambda P: np.maximum(rzb.ball(sym(P), (1.45, -3.75, 4.42), (1.0, 0.95, 0.42)), -3.62 - P[:, 1]))], 'twarz')
     with place((-19.5, 24.0, 2.0), rz=2.35, rx=-0.22, ry=0.30), scaled(1.3):

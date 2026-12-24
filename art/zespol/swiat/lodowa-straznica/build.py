@@ -109,6 +109,19 @@ def box(m, c, s, rot=(0, 0, 0)):
         b.faces.new([vs[i] for i in f])
 
 
+def block(m, c, s, back):
+    """a box without the face it leans on: back = its outward direction there (axis, sign)"""
+    ax, sg = back
+    h = [q / 2 for q in s]
+    P = [Vector((c[0] + a * h[0], c[1] + b * h[1], c[2] + d * h[2])) for a in (-1, 1) for b in (-1, 1) for d in (-1, 1)]
+    b_ = bmesh.new()
+    vs = [b_.verts.new(p) for p in P]
+    for k, f in (((0, -1), (0, 1, 3, 2)), ((0, 1), (4, 6, 7, 5)), ((1, -1), (0, 4, 5, 1)), ((1, 1), (2, 3, 7, 6)), ((2, -1), (0, 2, 6, 4)), ((2, 1), (1, 5, 7, 3))):
+        if k != (ax, sg):
+            b_.faces.new([vs[i] for i in f])
+    merge(b_, m)
+
+
 def boxr(m, x0, x1, y0, y1, z0, z1, rot=(0, 0, 0)):
     box(m, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), rot)
 
@@ -149,7 +162,7 @@ def cyl(m, c, r, h, n=8, r2=None, rot=(0, 0, 0)):
     hull(m, pts, mtx(c, rot))
 
 
-def prism(m, pts2, depth, M):
+def prism(m, pts2, depth, M, back=True):
     """Flat shape from a 2D outline in local XZ, depth along local Y (centred). Outline may be concave."""
     b = bmesh.new()
     vs = [b.verts.new((x, -depth / 2, z)) for x, z in pts2]
@@ -158,6 +171,8 @@ def prism(m, pts2, depth, M):
     nv = [g for g in r['geom'] if isinstance(g, bmesh.types.BMVert)]
     bmesh.ops.translate(b, verts=nv, vec=(0, depth, 0))
     bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    if not back:   # (what lies on a wall or a cloth)
+        bmesh.ops.delete(b, geom=[f for f in b.faces if all(v.co.y > depth / 2 - 1e-5 for v in f.verts)], context='FACES_ONLY')
     bmesh.ops.transform(b, matrix=M, verts=b.verts)
     merge(b, m)
 
@@ -186,7 +201,7 @@ def icicles(a, b, z, seed, n=None, lmax=3.2, out=None):
     rr = random.Random(seed)
     a, b = Vector((a[0], a[1], 0)), Vector((b[0], b[1], 0))
     L = (b - a).length
-    n = n or max(2, int(L / 1.3))
+    n = n or max(2, int(L / 1.55))
     for i in range(n):
         t = (i + rr.uniform(0.15, 0.85)) / n
         p = a + (b - a) * t
@@ -194,8 +209,11 @@ def icicles(a, b, z, seed, n=None, lmax=3.2, out=None):
             p += Vector((out[0], out[1], 0))
         ln = rr.uniform(0.6, lmax) * (1.0 if rr.random() < 0.8 else 0.5)
         r = rr.uniform(0.22, 0.42) * (0.6 + ln / lmax * 0.5)
-        hull('lod', [(p.x + r * math.cos(k * 2.1 + 0.3), p.y + r * math.sin(k * 2.1 + 0.3), z) for k in range(3)]
-                 + [(p.x, p.y, z - ln)])
+        b_ = bmesh.new()   # (three faces: the top hides in the ledge)
+        q = [b_.verts.new((p.x + r * math.cos(k * 2.1 + 0.3), p.y + r * math.sin(k * 2.1 + 0.3), z)) for k in range(3)] + [b_.verts.new((p.x, p.y, z - ln))]
+        for k in range(3):
+            b_.faces.new((q[(k + 1) % 3], q[k], q[3]))
+        merge(b_, 'lod')
 
 
 def snowcap(x0, x1, y0, y1, z, t=0.55, over=0.25, seed=0):
@@ -237,9 +255,9 @@ def masonry(axis, fixed, out, u0, u1, z0, z1, n, seed, skip=()):
         m = rr.choice(('k_light', 'k_light', 'k_v', 'k_dark'))
         d = rr.uniform(0.14, 0.26)
         if axis == 'x':
-            box(m, (u, fixed + out * d / 2, z), (w, d, hgt))
+            block(m, (u, fixed + out * d / 2, z), (w, d, hgt), (1, -out))
         else:
-            box(m, (fixed + out * d / 2, u, z), (d, w, hgt))
+            block(m, (fixed + out * d / 2, u, z), (d, w, hgt), (0, -out))
 
 
 def masonry_round(cx, cy, r, z0, z1, n, seed, a0=-math.pi, a1=0.3):
@@ -343,8 +361,8 @@ PEAKS = [(-0.5, -0.52), (-0.28, -0.32), (-0.14, -0.44), (0.05, -0.27), (0.24, -0
 
 def emblem(M, size, depth):
     S = M @ Matrix.Scale(size, 4)
-    prism('herb', BEAR, depth / size, S @ Matrix.Translation((0, 0, 0.12)))
-    prism('herb', PEAKS, depth / size, S @ Matrix.Translation((0, 0, 0.02)))
+    prism('herb', BEAR, depth / size, S @ Matrix.Translation((0, 0, 0.12)), False)
+    prism('herb', PEAKS, depth / size, S @ Matrix.Translation((0, 0, 0.02)), False)
 
 
 def banner(c, w, h, face_rot, seed, tatter=0.28):
@@ -455,10 +473,11 @@ KH = 44.0
 TI = (-27.0, 29.5, 8.2)   # intact tower centre + radius
 TC = (36.5, 6.0, 8.0)    # collapsed tower
 LAMPS = ((-19.0, -11.5), (30.5, -11.5))   # the lantern pillars
-# frozen knights: (x, y, yaw: 0 faces -y, pose, seed); round the plaza (68, -20), the way in from the west open, and
+# frozen knights: (x, y, yaw: 0 faces -y, pose, seed); between the plaza (68, -20) and the frozen fall, the way in from the
+# west and the patrol road round it (its other sides) open, and
 # at the edges of the ward behind the keep (-2, 78)
 KNIGHTS = ((52.6, -3.4, 0.75, 'stand', 1), (59.5, 1.4, 0.3, 'kneel', 2), (84.6, -5.2, -0.8, 'stride', 3),
-           (90.5, -23.5, -1.5, 'stand', 4), (70.0, -42.6, 3.05, 'stride', 6),
+           (74.3, 0.7, -0.2, 'stand', 4), (45.5, -9.0, 1.0, 'stride', 6),
            (-21.5, 67.0, 1.1, 'stride', 8), (18.5, 69.0, -1.2, 'kneel', 9))
 
 
@@ -533,12 +552,12 @@ def crag(m, c, w, d, h, seed, lean=(0.0, 0.0), top=0.5, snow=True):
     step = max(max(w, d) / 26, h / 70, 0.42)
     m2 = {'skala': 'skala2', 'skala2': 'skala'}[m]
     zones = [] if small or m[:2] == 'c_' else [(m2, lambda P: np.cos(P[:, 2] * 0.24 + 0.8 * rzb.noise(P, 0.10, seed)) + 0.35)]
-    sh = rzb.Shape(fn, lo, hi, step, 520 if h > 40 else 250 if h > 20 else 110)
+    sh = rzb.Shape(fn, lo, hi, step, 420 if h > 40 else 210 if h > 20 else 100)
     v, f, mats = rzb.paint(sh.v, sh.f, zones, m)
     M = Matrix.Translation(Vector(c))
     put(mats, v, f, M)
     if snow:
-        sv, sf = rzb.snow(fn, lo, (hi[0], hi[1], hi[2] + 1.6), step, 230 if h > 40 else 120 if h > 20 else 50, 1.7, 0.7, (), 0.6, 0.25, seed, 5.0)
+        sv, sf = rzb.snow(fn, lo, (hi[0], hi[1], hi[2] + 1.6), step, 180 if h > 40 else 100 if h > 20 else 44, 1.7, 0.7, (), 0.6, 0.25, seed, 5.0)
         put('snieg', sv, sf, M)
 
 
@@ -612,7 +631,7 @@ def knight_parts(P, pose):
 KN = {}
 
 
-def knight_shape(pose, tris=700):
+def knight_shape(pose, tris=510):
     if (pose, tris) not in KN:
         def fn(P):
             a, b, c, _ = knight_parts(P, pose)
@@ -650,7 +669,7 @@ def knight(c, yaw, pose, seed, k=1.15, stone=None, ice=True):
         for (a, b, h) in ((-0.3, -0.1, 0.5), (0.25, -0.1, 0.75)):
             hull('herb', [S @ Vector((a + q * 0.36, w, b - 0.1)) for q in (-1, 1) for w in (-0.18, 0.0)] + [S @ Vector((a, w, b + h)) for w in (-0.26, 0.0)])
     if not ice:
-        sv, sf = rzb.snow(fn, (-1.9, -1.7, 1.0), (1.9, 1.7, 5.6), 0.16, 70, 0.3, 0.19, (), 1.2, 0.03, seed, 0.15)
+        sv, sf = rzb.snow(fn, (-1.9, -1.7, 1.0), (1.9, 1.7, 5.6), 0.16, 42, 0.3, 0.19, (), 1.2, 0.03, seed, 0.15)
         put('snieg', sv, sf, M)
         return
     side = -1 if seed % 2 else 1
@@ -661,11 +680,11 @@ def knight(c, yaw, pose, seed, k=1.15, stone=None, ice=True):
         d = rzb.smin(d, rzb.chain(P, [(-side * 0.7, -0.4, 0.3), (-side * 0.75, -0.3, 1.3)], [0.6, 0.15]), 0.4)
         d = rzb.smin(d, rzb.cone(P, (0.1, 0.8, 0.2), (0.15, 0.95, 1.8), 0.7, 0.15), 0.4)
         return d + 0.14 * rzb.noise(P, 2.2, seed)
-    ci = rzb.Shape(crust, (-2.2, -2.0, -0.2), (2.2, 2.0, 3.2), 0.2, 110)
+    ci = rzb.Shape(crust, (-2.2, -2.0, -0.2), (2.2, 2.0, 3.2), 0.2, 72)
     put('lod', ci.v, ci.f, M)
-    crystal(M @ Vector((side * 1.5, 0.9, 0.1)), 2.6, seed * 7, 0.35, 3)
-    LIGHTS.append((M @ Vector((side * 0.8, -2.2, 2.2)), 260, (0.45, 0.8, 1.0)))
-    sv, sf = rzb.snow(fn, (-1.9, -1.7, 1.0), (1.9, 1.7, 5.6), 0.16, 70, 0.3, 0.19, (), 2.2, 0.03, seed, 0.15)
+    crystal(M @ Vector((side * 1.5, 0.9, 0.1)), 2.6, seed * 7, 0.35, 2)
+    LIGHTS.append((M @ Vector((side * 0.8, -2.2, 2.2)), 150, (0.45, 0.8, 1.0)))
+    sv, sf = rzb.snow(fn, (-1.9, -1.7, 1.0), (1.9, 1.7, 5.6), 0.16, 42, 0.3, 0.19, (), 2.2, 0.03, seed, 0.15)
     put('snieg', sv, sf, M)
     hull('snieg', [(c[0] + rr.uniform(2.2, 2.9) * math.cos(i * 0.785), c[1] + rr.uniform(1.9, 2.5) * math.sin(i * 0.785), c[2] - 0.2) for i in range(8)] +
          [(c[0] + 1.3 * math.cos(i * 1.57 + 0.4), c[1] + 1.2 * math.sin(i * 1.57 + 0.4), c[2] + 0.55) for i in range(4)])
@@ -681,7 +700,7 @@ def rear():
     broken roof, two bowls of cold fire."""
     x0, x1, _, Y = KEEP
     niches = ((-16.1, 2.7, 10.2), (-3.0, 4.0, 9.4), (10.1, 2.7, 10.2))   # middle, half width, spring
-    masonry('x', Y, 1, x0, x1, 0, KH, 60, 84, [(c - w - 1.5, c + w + 1.5, 0, 14.6) for c, w, _ in niches] + [(c - 2.6, c + 2.6, 17.5, 27) for c in (-16.1, -3.0, 10.1)])
+    masonry('x', Y, 1, x0, x1, 0, KH, 60, 56, [(c - w - 1.5, c + w + 1.5, 0, 14.6) for c, w, _ in niches] + [(c - 2.6, c + 2.6, 17.5, 27) for c in (-16.1, -3.0, 10.1)])
     for y in (33.0, 42.5):   # the right wall, over the fallen tower: arrow slits
         slit((x1, y, 23.0), (1, 0), 3.2)
     slit((x1, 37.8, 36.5), (1, 0), 3.2)
@@ -696,10 +715,10 @@ def rear():
                  [(u + sx * 1.3, Y + 0.4, zb + 1.9) for sx in (-1, 1)] + [(u + sx * 1.3, Y + d, zb + 0.6) for sx in (-1, 1)])
             for j in range(int((zb - max(za, 0)) / 3.4)):
                 z = max(za, 0) + 1.6 + j * 3.4
-                box('k_light' if (i + j) % 2 else 'k_dark', (u + (0.5 if j % 2 else -0.4), Y + d + 0.05, z), (1.7, 0.2, 1.2))
+                block('k_light' if (i + j) % 2 else 'k_dark', (u + (0.5 if j % 2 else -0.4), Y + d + 0.05, z), (1.7, 0.2, 1.2), (1, -1))
             icicles((u - 1.5, Y + d + 0.15), (u + 1.5, Y + d + 0.15), zb, 700 + i * 5 + int(zb), 3, 1.8)
     for k, (c, w, sp) in enumerate(niches):
-        n = 9
+        n = 9 if k == 1 else 7
         arc = [(c + w * math.cos(math.pi * i / 10), sp + w * math.sin(math.pi * i / 10)) for i in range(11)]
         prism('szczelina' if k != 1 else 'k_dark', [(x - c, z) for x, z in [(c + w, 0.0)] + arc + [(c - w, 0.0)]], 0.3, mtx((c, Y + 0.02, 0)))
         for sx in (-1, 1):
@@ -724,12 +743,12 @@ def rear():
     boxr('szczelina', c - 0.09, c + 0.09, Y + 0.45, Y + 0.6, 0, sp + w - 0.5)
     for sx in (-1, 1):
         cyl('metal', (c + sx * 0.75, Y + 0.6, 4.3), 0.42, 0.18, 8, None, (-math.pi / 2, 0, 0))
-    emblem(mtx((c, Y + 0.75, sp + 0.1), (0, 0, 0)), 4.6, 0.4)
+    emblem(mtx((c, Y + 0.75, sp + 0.1), (0, 0, math.pi)), 4.6, 0.4)
     for i in range(2):
         boxr('k_dark' if i else 'k_mid', c - w - 1.6 + i * 0.9, c + w + 1.6 - i * 0.9, Y, Y + 3.4 - i * 1.3, -0.4, 0.55 + i * 0.5)
     icefall([[(c - 3.6, Y + 0.7, 12.0, 0.35), (c - 3.4, Y + 0.9, 7.0, 0.5), (c - 3.0, Y + 1.2, 3.0, 0.7), (c - 3.2, Y + 2.0, 0.3, 1.0)],
              [(c - 2.6, Y + 0.7, 12.6, 0.3), (c - 2.4, Y + 0.8, 8.5, 0.35), (c - 2.0, Y + 1.1, 3.6, 0.55), (c - 1.4, Y + 2.2, 0.3, 0.9)],
-             [(c + 3.7, Y + 0.8, 10.0, 0.3), (c + 3.5, Y + 0.9, 6.0, 0.45), (c + 3.2, Y + 1.2, 2.4, 0.6), (c + 3.0, Y + 2.2, 0.3, 1.0)]], 300, 0.24, 31)
+             [(c + 3.7, Y + 0.8, 10.0, 0.3), (c + 3.5, Y + 0.9, 6.0, 0.45), (c + 3.2, Y + 1.2, 2.4, 0.6), (c + 3.0, Y + 2.2, 0.3, 1.0)]], 230, 0.24, 31)
     crystal((c - 5.4, Y + 3.0, 0.4), 4.6, 720, 0.4, 4)
     crystal((c + 5.0, Y + 3.2, 0.2), 3.2, 721, 0.45, 3)
     # lit windows over the string course, banners between them under the battlements
@@ -737,8 +756,8 @@ def rear():
         lit_window((u, Y + 0.02, 21.6), (0, 1), 2.4, 3.8, lamp=i != 1)
     for i, u in enumerate((-9.6, 3.6)):
         banner((u, Y + 0.9, 43.0), 5.4, 12.0, (0, 0, math.pi), 150 + i)
-    for i in range(14):
-        u = x0 + 0.8 + i * (x1 - x0 - 1.6) / 13
+    for i in range(11):
+        u = x0 + 0.8 + i * (x1 - x0 - 1.6) / 10
         box('k_dark', (u, Y + 0.5, KH - 0.6), (0.8, 0.8, 1.2))
     icicles((x0 - 0.8, Y + 0.9), (9.0, Y + 0.9), KH, 126, None, 3.0)
     merlons(x0 + 0.7, x1 - 0.7, Y - 0.6, Y + 0.8, KH + 1.0, 'x', 2.4, 1.6, 2.6, 127, broken=((8.0, 17.0),))
@@ -747,7 +766,7 @@ def rear():
     q = []
     for i, (u, zb) in enumerate(((10.4, 33.0), (11.8, 25.5), (13.2, 19.0), (14.4, 28.0), (15.6, 34.5))):
         q.append([(u, Y - 1.2, KH + 1.4, 0.8), (u, Y + 1.0, KH + 0.9, 0.85), (u + 0.1, Y + 1.15, (KH + zb) / 2, 0.75), (u + 0.2, Y + 0.75, zb, 0.12)])
-    icefall(q, 260, 0.4, 37)
+    icefall(q, 200, 0.4, 37)
     # bowls of cold fire on stone posts
     for sx in (-1, 1):
         x, y = c + sx * 9.8, Y + 8.0
@@ -916,7 +935,7 @@ def curtain():
     slit((-47.0, -2.0, 9.0), (0, -1), 2.6)
     slit((-50.0, 12.0, 9.0), (-1, 0), 2.6)
     # (v02) its inner face and its broken end, seen from the ward: blocks, a string with ice, drifts along the foot
-    masonry('y', -44.0, 1, 6.0, 40.0, 1, WALL_H - 3, 26, 50)
+    masonry('y', -44.0, 1, 6.0, 40.0, 1, WALL_H - 3, 17, 50)
     masonry('x', 40.0, 1, -50, -44, 1, WALL_H - 3, 6, 51)
     boxr('k_dark', -44.0, -43.4, 5.0, 40.0, WALL_H - 3.6, WALL_H - 2.8)
     snowcap(-44.0, -43.4, 5.0, 40.0, WALL_H - 2.8, 0.3, 0.05, 52)
@@ -958,8 +977,8 @@ def keep():
     win = [(-14.0, 21.5), (-3.0, 21.5), (8.0, 21.5), (-8.5, 36.0), (2.5, 36.0)]
     skip = [(u - 2.5, u + 2.5, z - 3, z + 3.5) for u, z in win] + [(-21, -15, 0, 9)]
     masonry('x', y0, -1, x0, x1, 0, KH, 44, 101, skip)
-    masonry('y', x1, 1, y0, y1, 0, KH, 24, 102)
-    masonry('y', x0, -1, y0, y1, 0, KH, 16, 103)
+    masonry('y', x1, 1, y0, y1, 0, KH, 14, 102)
+    masonry('y', x0, -1, y0, y1, 0, KH, 9, 103)
     for i, (u, z) in enumerate(win):
         lit_window((u, y0 - 0.02, z), (0, -1), 2.2, 3.4, lamp=i in (0, 3, 4))
         box('fuga', (u + 0.3, y0 - 0.07, z - 3.8), (0.5, 0.15, 2.2))   # meltwater stain below
@@ -1172,7 +1191,7 @@ def crag_and_falls():
     hull('lod2', [(fx + a * w, y, z) for (w, y, z) in ((6.6, fy - 3.6, 33.0), (7.0, fy - 4.4, 22.5)) for a in (-1, 1)] + [(fx + a * 7, fy + 4, z) for a in (-1, 1) for z in (22.5, 33.0)])
     hull('lod2', [(fx + a * w, y, z) for (w, y, z) in ((8.0, fy - 7.0, 21.0), (8.6, fy - 7.8, 11.0)) for a in (-1, 1)] + [(fx + a * 8, fy + 2, z) for a in (-1, 1) for z in (11.0, 21.0)])
     hull('lod2', [(fx + a * w, y, z) for (w, y, z) in ((9.6, fy - 10.4, 9.4), (10.4, fy - 11.6, -0.5)) for a in (-1, 1)] + [(fx + a * 9, fy - 2, z) for a in (-1, 1) for z in (-0.5, 9.4)])
-    icefall(strands, 1100, 0.52, 41, True, 130)
+    icefall(strands, 770, 0.52, 41, True, 130)
     for (z, w, y) in ((33.0, 6.2, fy - 6.4), (21.0, 7.8, fy - 10.0), (9.4, 9.4, fy - 13.6)):   # curtains under every step
         icicles((fx - w, y), (fx + w, y), z, 312 + int(z), int(w * 1.8), 5.5)
     # lip icicle curtain + pool + glow crystals at the foot
@@ -1235,7 +1254,6 @@ def gate_props():
         hull('k_mid', [(x + sx * 0.8, y + sy * 0.8, 1.0) for sx in (-1, 1) for sy in (-1, 1)] + [(x + sx * 0.62, y + sy * 0.62, 5.0) for sx in (-1, 1) for sy in (-1, 1)])
         boxr('k_light', x - 1.0, x + 1.0, y - 1.0, y + 1.0, 5.0, 5.6)
         snowcap(x - 1.0, x + 1.0, y - 1.0, y + 1.0, 5.6, 0.3, 0.05, 430)
-        emblem(mtx((x, y - 0.78, 3.3), (0, 0, 0)), 1.25, 0.16)
         lantern((x, y, 6.6), size=1.35)
 
 
@@ -1326,7 +1344,7 @@ def main():
 
 # ---------------------------------------------------------------- render-only context
 CTXBM = {}
-FIGS = [(-5.0, -29.0), (2.5, 78.0), (63.5, -13.0)]
+FIGS = [(-5.0, -29.0), (2.5, 78.0), (62.0, -15.0)]
 
 
 def road_z(y):
@@ -1572,7 +1590,7 @@ def render_all(model_objs):
     shots = [
         ((-13.0, -53.0, 8.5), (7.0, 6.0, 15.0), 21),      # (1) the road, a player's height
         ((9.0, 95.0, 9.0), (-3.5, 49.0, 16.0), 20),       # (2) the ward behind the keep (the Elite's place)
-        ((73.0, -24.0, 5.6), (57.0, 2.0, 6.6), 22),       # (3) the plaza with the frozen knights
+        ((66.0, -27.0, 5.6), (62.0, 2.0, 7.0), 21),       # (3) the plaza with the frozen knights
         ((96.0, -76.0, 66.0), (20.0, 10.0, 8.0), 25),   # (4) from above
     ]
     only = [int(c) for c in arg('--shots', '1234')]

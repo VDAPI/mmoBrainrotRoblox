@@ -7,8 +7,8 @@ Ten sam środek, obrót, skala w grze (1,4), brama, dziedziniec, wieże, wodospa
   obrośnięty lodem, dwa kamienne posągi rycerzy w niszach, świecące okna, gzymsy z soplami, sztandary, blanki, zamarznięty przelew
   z zapadniętego dachu, dwa kosze **zimnego ognia** (−12.8, 57) i (6.8, 57). Prawa ściana: strzelnice i ciosy. Mur boczny ma też
   lico od środka i schodkowo urwany koniec (y do 48,6).
-- **Zamarznięci rycerze** (`KNIGHTS`, rzeźba SDF z `../rzezba.py`, trzy pozy, włócznia, tarcza ze szczytami, lód na nogach): pięciu na
-  skraju placu (68, −20), dwóch na skraju miejsca elity; poza kręgami obozów i drogami.
+- **Zamarznięci rycerze** (`KNIGHTS`, rzeźba SDF z `../rzezba.py`, trzy pozy, włócznia, tarcza ze szczytami, lód na nogach): pięciu między
+  placem (68, −20) a wodospadem (od strony patrolowej drogi plac zostaje otwarty), dwóch na skraju miejsca elity; poza kręgami obozów i drogami.
 - **Latarnie** z ramieniem (wyglądały jak szubienica, jedna stała na skrzyżowaniu) zastąpione dwoma kamiennymi słupkami z latarnią
   na wierzchu, pod murem: (−19, −11.5), (30.5, −11.5) (`LAMPS`). Wycięcie `cut` w kicie niepotrzebne.
 - **Narożniki bramy**: czarne kwadraty na parapecie (dwie ściany w jednej płaszczyźnie) usunięte.
@@ -17,7 +17,7 @@ Ten sam środek, obrót, skala w grze (1,4), brama, dziedziniec, wieże, wodospa
 - Nowe materiały: `zbroja` #74839A, `zbroja2` #434E60 (Metal), `posag` #ADA99F (Slate). Światła zimnych koszy 24 / 1,6, #8FDCFF.
 - Kolizje: przypory, cokoły posągów, progi i lód portalu, słupki koszy, latarnie, rycerze (walec r 1,9, h 5,6), koniec muru, skały w dwóch
   piętrach, wodospad w trzech.
-- 37 195 trójkątów, 28 siatek (po materiale), największa `straz_lod` 4 381. `v02.glb`, `v02_1..4.png`, `v02_montaz.png`.
+- 31 915 trójkątów, 28 siatek (po materiale), największa `straz_k_light` ok. 4 000. `v02.glb`, `v02_1..4.png`, `v02_montaz.png`.
 
 ## Co to jest
 Punkt orientacyjny Lodowych Szczytów (lvl 70–100, PLAN §9): na wpół zrujnowana górska twierdza dawnej północnej straży
