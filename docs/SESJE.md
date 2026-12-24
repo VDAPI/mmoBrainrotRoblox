@@ -18705,3 +18705,6 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24 jaskinie R06: 30 sal w 8 jaskiniach po zrzutach z gry
 - Leże, Krypta, Mchy, Kurhan, Kuźnia, Nora, Serce, Twierdza: `art/zespol/jaskinie/<folder>` (WPISY.md), `Data/CaveModels`, `Data/CaveShapes`, 8 paczek
   w `do_importu` (`CO-WGRAC-jaskinie-R06.txt`). Wspólne: `Logic/CaveTerrain`, `Logic/CaveModels`, `World/CaveLayout`, `Data/Maps`, `tools/studio/sort_imports.luau`.
+
+## 2026-12-24 lagi: pierwsze minuty po wejściu
+- Limit czasu budowania na klatkę i ekran wejścia do końca generowania map: `TownDetailController`, `MonsterViewController`, `ScreenController`. Bez Studio.

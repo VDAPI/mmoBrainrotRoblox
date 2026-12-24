@@ -8976,3 +8976,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   wychodziła skała. Tkaniny (`__Fabric`) z paczek `cave_pack_*` sortownik ustawia jako dwustronne.
 - 2026-12-24 (jaskinie R06): światło tła ciemnych jaskiń podniesione (`Data/Maps`), bo tuż po teleporcie lampy Robloxa świecą z opóźnieniem; `CaveModels.tone`
   ściemnia od jasności 0,48; lina powrotna w `CaveLayout` luźna i ciemna.
+- 2026-12-24 (lagi, wejście do gry): `TownDetailController` i `MonsterViewController` budują najwyżej 4 ms na klatkę (30 ms pod ekranem wczytywania), bo modele
+  zestawu nie liczyły się do limitu części i całe miasto stawało w jednej klatce. Ekran wejścia czeka też na listy budynków otwartych map (`VaelWarming`).
