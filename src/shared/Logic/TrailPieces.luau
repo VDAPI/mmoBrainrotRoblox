@@ -10,7 +10,7 @@ local TrailPieces = {}
 type Point = { x: number, y: number, z: number }
 
 -- What the sheets need to turn a sail to their own camera (TrailWalk.sail).
-export type Sail = { band: TrailWalk.Band, foot: Point, right: Point }
+export type Sail = { band: TrailWalk.Band, foot: Point, right: Point, share: number }
 
 -- kind: ground = a picture lying round its middle `at`, `ax`..`az` = its side along U (whole), `bx`..`bz` = along V, `n` =
 -- the ground's normal; wall = the same standing upright; line = a band from `from` to `to` turned to the camera, `width`
@@ -217,6 +217,7 @@ local function bands(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Ste
 		local size, wide = 1 / math.max(1e-6, math.sqrt(bx * bx + by * by + bz * bz)), band.width
 		bx, by, bz = bx * size, by * size, bz * size
 		local sail: Sail? = nil
+		local from, to = 1, tip
 		if band.lean then
 			local foot = band.foot or 0
 			x, y, z = x + bx * foot, y + by * foot, z + bz * foot
@@ -225,15 +226,17 @@ local function bands(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Ste
 				local ex, ey, ez = eye.x - x, eye.y - y, eye.z - z
 				aside, up = ex * bx + ey * by + ez * bz, ex * nx + ey * ny + ez * nz
 			end
-			sail = { band = band, foot = { x = x, y = y, z = z }, right = { x = bx, y = by, z = bz } }
+			from, to = TrailWalk.swells(spec.life, old, age, reach)
+			sail = { band = band, foot = { x = x, y = y, z = z }, right = { x = bx, y = by, z = bz }, share = from }
 			local lean
 			lean, wide = TrailWalk.sail(band, aside, up)
+			wide *= from
 			local c, s = math.cos(lean), math.sin(lean)
 			local ux, uy, uz = bx * c + nx * s, by * c + ny * s, bz * c + nz * s
 			x, y, z = x + ux * wide / 2, y + uy * wide / 2, z + uz * wide / 2
 			bx, by, bz = -ux, -uy, -uz
 		end
-		local ran = age * (band.flow or 0)
+		local begin = TrailWalk.start(band, step, state.clock)
 		table.insert(out, {
 			kind = "ground" :: any,
 			sail = sail,
@@ -244,11 +247,12 @@ local function bands(out: { Piece }, state: TrailWalk.State, step: TrailWalk.Ste
 			a = { x = ax, y = ay, z = az },
 			b = { x = bx * wide, y = by * wide, z = bz * wide },
 			n = { x = nx, y = ny, z = nz },
-			u = { ran, ran + reach },
+			u = { begin, begin + reach / (band.tile or 1) },
 			width = wide,
 			over = { s0 / most, s1 / most },
 			rims = TrailPieces.ends(band, way, way * reach, tip),
-			taper = if sail then tip * TrailWalk.HEAD else tip,
+			taper = to / from,
+			front = if sail and age > TrailWalk.SAIL_FRONT[1] then TrailWalk.SAIL_FRONT[2] else nil,
 			influence = band.influence,
 			color = TrailPieces.tint(band.colors, (age + old) / 2 / spec.life),
 			seen = most * open,

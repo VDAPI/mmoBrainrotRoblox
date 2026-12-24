@@ -91,7 +91,7 @@ def shape(plate, piece):
         t = min(1, max(0, (75 - math.degrees(math.atan2(eye @ normal, eye @ right))) / 12))
         lean = math.radians(q["lean"] + (86 - q["lean"]) * t * t * (3 - 2 * t))
         up = right * math.cos(lean) + normal * math.sin(lean)
-        wide = min(q["width"], q["high"] / math.sin(lean))
+        wide = min(q["width"], q["high"] / math.sin(lean)) * q.get("share", 1)
         return foot + up * wide / 2, along, -up * wide, piece["u"], (0, 1)
     if kind == "quad":
         return world(piece["p"]), turn(piece["a"]), turn(piece["b"]), piece.get("u") or (0, 1), (0, 1)
@@ -128,6 +128,7 @@ def paint(plate, frame, only=None):
         made = shape(plate, piece)
         if made:
             low = piece["k"] == "ground" or (piece["k"] == "quad" and abs(turn(piece["b"])[2]) < 0.3 * np.linalg.norm(piece["b"]))
+            low = low and not piece.get("front")  # what comes nearer to the camera lies over the strips
             todo.append((0 if low else 1, (piece.get("front") or 0) - np.linalg.norm(made[0] - plate.eye), len(todo), piece, made))
     for low, _, _, piece, (mid, a, b, (u0, u1), (v0, v1)) in sorted(todo, key=lambda t: t[:3]):
         corners = np.array([mid - a / 2 - b / 2, mid + a / 2 - b / 2, mid + a / 2 + b / 2, mid - a / 2 + b / 2])

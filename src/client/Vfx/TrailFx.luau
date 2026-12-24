@@ -275,10 +275,6 @@ function TrailFx.new(
 		end
 		return { at = at, emitters = emitters }
 	end
-	local over = 0
-	for _, mark in walk.marks do
-		over = math.max(over, if mark.front then mark.front + mark.lift + 0.1 else 0)
-	end
 	-- one of every size: a burst has the size of its emitter
 	local starAt: { [number]: Star }, branchAt: { [number]: Star } = {}, {}
 	if walk.links then
@@ -389,7 +385,6 @@ function TrailFx.new(
 			beam.LightInfluence = band.influence or 0
 			beam.ZOffset = band.lift
 			beam.TextureSpeed = -(band.flow or 0)
-			beam:SetTextureOffset(0)
 		end
 	end
 	local function dressLine(links: TrailWalk.Links): (Beam) -> ()
@@ -446,7 +441,10 @@ function TrailFx.new(
 		if step.before then
 			for _, band in walk.bands do
 				if not (band.soft and lowNow) then
-					table.insert(d.bands, { band = band, line = line(band.texture, dressBand(band)) })
+					local l = line(band.texture, dressBand(band))
+					-- its picture goes on from the strip before; an offset runs the way of TextureSpeed, forwards
+					l.beam:SetTextureOffset(-TrailWalk.start(band, step, state.clock) % 1)
+					table.insert(d.bands, { band = band, line = l })
 				end
 			end
 		end
@@ -545,8 +543,8 @@ function TrailFx.new(
 				l.beam.Color = ColorSequence.new(colorOf(TrailPieces.tint(band.colors, tone)))
 			end
 			if band.lean then
-				-- as the pictures that stand (TrailWalk.front)
-				l.beam.ZOffset = if age > 0.25 then over else band.lift
+				-- over the strips on the ground, under the prints (TrailWalk.front)
+				l.beam.ZOffset = if age > TrailWalk.SAIL_FRONT[1] then TrailWalk.SAIL_FRONT[2] else band.lift
 			elseif reach == l.size then
 				continue
 			end
@@ -555,8 +553,8 @@ function TrailFx.new(
 			local across = along:Cross(normal).Unit
 			normal = across:Cross(along)
 			local frame = CFrame.fromMatrix(from + normal * band.lift, along, normal, across)
-			l.beam.TextureLength = way.Magnitude
-			local wide, sink = band.width, Vector3.zero
+			l.beam.TextureLength = way.Magnitude * (band.tile or 1)
+			local wide, far, sink = band.width, band.width * tip, Vector3.zero
 			if band.lean then
 				local foot = frame.Position + across * (band.foot or 0)
 				local camera = Workspace.CurrentCamera
@@ -565,13 +563,14 @@ function TrailFx.new(
 				lean, wide = TrailWalk.sail(band, eye:Dot(across), eye:Dot(normal))
 				local up = across * math.cos(lean) + normal * math.sin(lean)
 				local face = up:Cross(along) * BEAM_TOP
+				local shareNear, shareFar = TrailWalk.swells(walk.life, old, age, reach)
+				wide, far = wide * shareNear, wide * shareFar
 				frame = CFrame.fromMatrix(foot + up * wide / 2, along, face, along:Cross(face))
-				tip *= TrailWalk.HEAD
-				sink = up * wide * (1 - tip) / 2 -- its foot stays on the ground
+				sink = up * (wide - far) / 2 -- its foot stays on the ground
 			end
 			l.size = reach
-			if l.beam.Width0 ~= wide or l.beam.Width1 ~= wide * tip then
-				l.beam.Width0, l.beam.Width1 = wide, wide * tip
+			if l.beam.Width0 ~= wide or l.beam.Width1 ~= far then
+				l.beam.Width0, l.beam.Width1 = wide, far
 			end
 			l.a0.WorldCFrame = frame
 			l.a1.WorldCFrame = frame + way * math.max(0.01, reach) - sink
@@ -598,7 +597,6 @@ function TrailFx.new(
 			end
 			local size, tilt = TrailWalk.built(stand, step)
 			local x, y, z, ux, uz = TrailWalk.place(stand, walk.life, step, age)
-			l.beam.ZOffset = if age > 0.25 then over else 0 -- over the prints, which come nearer then (TrailWalk.front)
 			tall *= stand.height * size
 			local way = if right.X * ux + right.Z * uz < 0 then -right else right
 			local up = Vector3.yAxis * math.cos(tilt) + way * math.sin(tilt) -- it leans round its foot

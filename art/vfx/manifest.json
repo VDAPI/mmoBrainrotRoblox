@@ -527,18 +527,7 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "b4e3d2aa00152667",
-      "custom": false
-    },
-    {
-      "key": "snowCrest",
-      "file": "snow_crest.png",
-      "w": 512,
-      "h": 256,
-      "kind": "beam",
-      "grid": null,
-      "frames": null,
-      "hash": "4be9f665afa9047a",
+      "hash": "80b29d233b7e8f2b",
       "custom": false
     },
     {
@@ -604,18 +593,18 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "3d5674fefb6bf2b4",
+      "hash": "41a8ee23d2bdc746",
       "custom": false
     },
     {
       "key": "snowVeil",
       "file": "snow_veil.png",
-      "w": 512,
+      "w": 1024,
       "h": 256,
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "7b2e5879849ef6b5",
+      "hash": "e926443a7dc94f11",
       "custom": false
     },
     {

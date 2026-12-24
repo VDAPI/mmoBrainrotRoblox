@@ -65,7 +65,8 @@ export type Band = {
 	lean: number?,
 	foot: number?,
 	high: number?,
-	flow: number?, -- pictures a second that run backwards along it
+	flow: number?, -- pictures a second that run backwards along it, by the trail's own clock: every strip shows the same wind
+	tile: number?, -- steps one picture spans (1): it runs on from strip to strip
 	soft: boolean?, -- left out at low quality
 }
 
@@ -248,7 +249,8 @@ TrailWalk.RUN_SPEED = 3 -- studs per second (Data/CosmeticStyles.RUN_SPEED)
 TrailWalk.SETTLE = 0.14 -- seconds a mark takes to come down to its size
 TrailWalk.LAST = 0.6 -- share of a step's life at which its "fade" bursts go up
 TrailWalk.REST = 0.6 -- seconds of standing after which a run is a new one
-TrailWalk.HEAD = 0.8 -- a sail's height by the newer of its two steps, share of its full one: it swells up behind that
+TrailWalk.CLOSE = 10.4 -- studs a second a print comes nearer to the camera: less than the runner goes, so never over his feet
+TrailWalk.SAIL_FRONT = { 0.45, 2.3 } -- after so many seconds a sail is drawn so many studs nearer: over every strip on the ground
 TrailWalk.BAND = 12 -- studs between two steps at most for a band
 TrailWalk.STEEP = 0.5 -- the ground's normal under this: a wall, no marks
 local STRIDE = { 0.6, 0.235, 2.4, 9 } -- a step's length: at no speed, more per stud a second, the shortest, the longest
@@ -488,7 +490,7 @@ end
 
 -- How many studs nearer to the camera a mark `age` seconds old is drawn: never while the foot is on it.
 function TrailWalk.front(mark: Mark, age: number): number
-	return if mark.front and age > 0.25 then mark.front else 0
+	return if mark.front and age > 0.25 then math.min(mark.front, TrailWalk.CLOSE * age) else 0
 end
 
 -- How much of a band is seen at the end of a step `age` seconds old.
@@ -520,6 +522,23 @@ function TrailWalk.sail(band: Band, aside: number, over: number): (number, numbe
 	local lean = band.lean or 0
 	lean = math.rad(lean + (STAND - lean) * smooth((90 - SWING - eye) / 12))
 	return lean, math.min(band.width, (band.high or math.huge) / math.sin(lean))
+end
+
+-- A sail's height at a step `age` seconds old, share of its full one: the wind lifts it out of the snow, at last it sinks a
+-- little. By the step alone: two sails are the same height where they meet, so they are one veil.
+function TrailWalk.swell(life: number, age: number): number
+	return (0.3 + 0.7 * smooth(age / 0.42)) * (1 - 0.3 * smooth((age / life - 0.55) / 0.45))
+end
+
+-- The same at both ends of a sail to a step `age` seconds old from one `old` seconds old, `reach` of the way there.
+function TrailWalk.swells(life: number, old: number, age: number, reach: number): (number, number)
+	local from, to = TrailWalk.swell(life, old), TrailWalk.swell(life, age)
+	return from, math.max(0.05, from + (to - from) * reach)
+end
+
+-- Where in its picture (pictures along U) a strip to `step` begins at `clock`.
+function TrailWalk.start(band: Band, step: Step, clock: number): number
+	return clock * (band.flow or 0) + (step.n - 1) / (band.tile or 1)
 end
 
 -- The place in a list of colours spread evenly over a life, at `u` (0..1): the two round it and the share of the second.

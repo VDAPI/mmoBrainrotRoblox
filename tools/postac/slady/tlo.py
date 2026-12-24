@@ -3,7 +3,7 @@ distance of every pixel. The scene, the character and the stride are those of th
 ground is the busy one of tools/postac/aury/render.py (cobbles by night, grass by day). No bloom.
 
     bpy-python -I tlo.py OUT_DIR JOBS.json
-JOBS: [{ "name", "glb", "hair": bool, "sky": "noc|dzien|garderoba", "view": VIEWS, "foot": "L|R|" (which leg is ahead) }]
+JOBS: [{ "name", "glb", "hair": bool, "sky": "noc|dzien|snieg|garderoba", "view": VIEWS, "foot": "L|R|" (which leg is ahead) }]
 Writes NAME.npz: rgb (linear), depth (studs, inf = nothing), cam (matrix), focal (pixels).
 """
 import importlib.util
@@ -45,6 +45,27 @@ VIEWS = {
 SWAP = {"Left": "Right", "Right": "Left"}
 
 
+def snow():
+    """Trodden snow by day, blue in its hollows: the hardest ground for a white trail."""
+    m = bpy.data.materials.new("snow")
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Roughness"].default_value = 0.9
+    place, noise, ramp, bump = (nt.nodes.new(f"ShaderNode{n}") for n in ("TexCoord", "TexNoise", "ValToRGB", "Bump"))
+    noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = 0.55, 9
+    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.5, 0.35
+    nt.links.new(place.outputs["Object"], noise.inputs["Vector"])
+    nt.links.new(noise.outputs["Fac"], ramp.inputs[0])
+    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    nt.links.new(ramp.outputs[0], b.inputs["Base Color"])
+    ends = ramp.color_ramp.elements
+    ends[0].position, ends[1].position = 0.32, 0.68
+    ends[0].color, ends[1].color = (0.30, 0.38, 0.50, 1), (0.52, 0.58, 0.66, 1)
+    return m
+
+
 def main():
     out, jobs = sys.argv[1], json.load(open(sys.argv[2]))
     os.makedirs(out, exist_ok=True)
@@ -66,7 +87,7 @@ def main():
         for ob in bpy.data.objects:
             if ob.type == "MESH" and ob.name.startswith("Plane"):
                 ob.data.materials.clear()
-                ob.data.materials.append(old.ground(job["sky"] == "noc"))
+                ob.data.materials.append(snow() if job["sky"] == "snieg" else old.ground(job["sky"] == "noc"))
         a = math.radians(yaw)
         d = Vector((math.sin(a) * math.cos(rise), -math.cos(a) * math.cos(rise), math.sin(rise)))
         cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))

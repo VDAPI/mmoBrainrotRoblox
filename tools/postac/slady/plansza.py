@@ -1,8 +1,8 @@
 """The review sheets of the trails (round R14): before and after, the run frame by frame, near, the wardrobe, the icon.
 
-    python3 plansza.py PLATES_DIR FRAMES_DIR OUT_DIR
+    python3 plansza.py PLATES_DIR FRAMES_DIR OUT_DIR [TRAIL_ID ...]
 PLATES_DIR: plates of tlo.py. FRAMES_DIR: files of klatki.luau, <id>_<mode or variant>.json (see klatki.sh). Also writes
-v6_ikona_<id>.png, 512 px: the wardrobe's tile, painted from the same pieces.
+v7_ikona_<id>.png, 512 px: the wardrobe's tile, painted from the same pieces. With ids only those trails get their own sheets.
 Every name starts with PRE (the version): older sheets stay.
 """
 import json
@@ -15,10 +15,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from slad import Plate, paint  # noqa: E402
 
 plates, frames, out = sys.argv[1:4]
+picked = sys.argv[4:]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"
 BIG, MID, LOW = (ImageFont.truetype(FONT % f, n) for f, n in (("-Bold", 30), ("-Bold", 19), ("", 16)))
 BACK, INK, DIM = (24, 24, 30), (240, 236, 224), (176, 172, 164)
-PAD, PRE = 14, "v6_"
+PAD, PRE = 14, "v7_"
 TRAILS = {
     "trail_s2_pawprints": ("Wilczy Trop", "tropiciel", "samotny", 3, 1, 0, [
         "Srebrne odciski wilczych łap, lewa i prawa na zmianę, gasną po 1,5 s.",
@@ -38,7 +39,7 @@ TRAILS = {
         "A: same iskry (odrzucone: z daleka drobne kropki)", "B: pękająca ziemia i odłamki (wybrane)"),
     "trail_s1_snowdrift": ("Ślad Zawiei", "najemnik", "plaski", 3, 1, 5, [
         "Za biegnącym ciągnie się jedna wydma śniegu z jasnym grzbietem, niebieskim cieniem i odciskami butów.",
-        "Wiatr zrywa z całego grzbietu jedną zasłonę pyłu, która płynie do tyłu; przy każdym kroku podrywa się podmuch."],
+        "Wiatr zrywa z grzbietu jedną ciągłą zasłonę pyłu o zawiniętych grzywach; co drugi krok jedna sięga kolana."],
         "A: sama zaspa (odrzucona: płaska)", "B: zaspa i zrywany śnieg (wybrane)"),
     "trail_vip_thaw": ("Roztopy", "pielgrzym", "plaski", 3, 4, 4, [
         "Pod każdym krokiem topnieje śnieg: mokra ziemia, kałuża, trawa, a z nich wyrastają kwiaty.",
@@ -98,6 +99,9 @@ def main():
     near = (95, 75, 305, 395)  # the runner and the trail in the player's picture
     for id, (name, who, variant, pick, still, tile, lines, a, b) in TRAILS.items():
         new, old, other, low, room = (load(f"{id}_{m}") for m in ("nowy", "stary", variant, "niska", "garderoba"))
+        small += [(name, shot(who, "noc", "gra", new[pick], near, 1.8))]
+        if picked and id not in picked:
+            continue
         icon = shot(who, "", "ikona", new[tile])
         icon.save(f"{out}/{PRE}ikona_{id}.png")
         rows(f"{name}: przed i po", lines + ["Kamera gracza, 35 studów zza pleców, powiększenie 2x."], [
@@ -106,17 +110,17 @@ def main():
         ]).save(f"{out}/{PRE}{id}_1_przed_po.png")
         run = [(f"{i * 0.13:.2f} s".replace(".", ","), shot(who, "noc", "gra", f, near, 1.5)) for i, f in enumerate(new)]
         day = [("", shot(who, "dzien", "gra", f, near, 1.5)) for f in new]
-        rows(f"{name}: bieg", ["Sześć kolejnych klatek z kamery gracza, 1,5x."], [run, day]).save(f"{out}/{PRE}{id}_2_bieg.png")
+        snow = [[("", shot(who, "snieg", "gra", f, near, 1.5)) for f in new]] if id == "trail_s1_snowdrift" else []
+        rows(f"{name}: bieg", ["Sześć kolejnych klatek z kamery gracza, 1,5x."], [run, day, *snow]).save(f"{out}/{PRE}{id}_2_bieg.png")
         rows(f"{name}: z bliska", [], [
             [("17 studów, noc", shot(who, "noc", "blisko", new[still])), ("17 studów, dzień", shot(who, "dzien", "blisko", new[still]))],
             [("Z boku, 35 studów", shot(who, "noc", "bok", new[still])), ("Podgląd w garderobie", shot(who, "", "garderoba", room[2])),
              ("Ikona kafelka", icon.resize((370, 370), Image.LANCZOS)), ("Słaby telefon", shot(who, "noc", "gra", low[pick], (100, 60, 300, 430)))],
         ]).save(f"{out}/{PRE}{id}_3_zblizenie.png")
         pairs.append([(a, shot(who, "noc", "blisko", other[still])), (b, shot(who, "noc", "blisko", new[still]))])
-        small += [(name, shot(who, "noc", "gra", new[pick], near, 1.8))]
     rows("Dwa kierunki na każdy ślad", [], pairs).save(f"{out}/{PRE}kierunki.png")
     half = (len(small) + 1) // 2
-    rows("Nowe ślady", ["Kamera gracza, 35 studów, 1,8x. Każdy ma inny kształt, nie tylko kolor."], [small[:half], small[half:]]).save(f"{out}/razem_v6.png")
+    rows("Nowe ślady", ["Kamera gracza, 35 studów, 1,8x. Każdy ma inny kształt, nie tylko kolor."], [small[:half], small[half:]]).save(f"{out}/razem_v7.png")
 
 
 if __name__ == "__main__":

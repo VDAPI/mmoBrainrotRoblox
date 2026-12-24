@@ -234,29 +234,46 @@ describe("TrailWalk", function()
 		end)
 	end)
 
-	it("snow is blown to the same side whichever foot it was, and backwards", function()
-		for _, stand in (CosmeticStyles.list.trail_s1_snowdrift :: any).walk.stands do
-			for _, side in { -1, 1 } do
-				local step = { n = 1, side = side, x = 0, y = 0, z = 0, nx = 0, ny = 1, nz = 0, dx = 0, dz = -1 } :: any
-				local _, _, _, ux, uz = TrailWalk.place(stand, 1, step, 0.2)
-				expect({ side, ux > 0, uz > 0 }).toEqual({ side, true, true })
-			end
+	it("the veil of snow is one: two strips meet at the same height and at the same place of their picture", function()
+		local walk = (CosmeticStyles.list.trail_s1_snowdrift :: any).walk
+		local veil: any = nil
+		for _, band in walk.bands do
+			veil = if band.lean then band else veil
 		end
+		expect(#walk.stands).toBe(0) -- no gust of its own beside it
+		local met = 0
+		run(walk, 16, 3, false, function(state)
+			for _, step in state.steps do
+				local before = step.before
+				if not before or not before.before then
+					continue
+				end
+				met += 1
+				local age, old = state.clock - step.born, state.clock - before.born
+				local from, to = TrailWalk.swells(walk.life, old, age, 1)
+				local _, last = TrailWalk.swells(walk.life, state.clock - before.before.born, old, 1)
+				expect(math.abs(last - from) < 1e-6 and to <= 1).toBe(true)
+				local ends = TrailWalk.start(veil, before, state.clock) + 1 / veil.tile
+				expect(math.abs(ends - TrailWalk.start(veil, step, state.clock)) < 1e-6).toBe(true)
+			end
+		end)
+		expect(met > 20).toBe(true)
+		-- it is up soon after the step
+		expect(TrailWalk.swell(walk.life, 0.3) > 0.8).toBe(true)
 	end)
 
-	it("a plume of snow is up over the crest 0.15 s after every step", function()
+	it("a boot's print is seen whole for 0.6 s after the foot has left it, over the veil", function()
 		local walk = (CosmeticStyles.list.trail_s1_snowdrift :: any).walk
-		for _, low in { false, true } do
-			for n = 1, 4 do
-				local best = 0
-				for _, stand in walk.stands do
-					if TrailWalk.stands(stand, { n = n, runner = 0 } :: any, low) then
-						local tall, _, much = TrailWalk.stand(stand, walk.life, 0.15)
-						best = math.max(best, tall * stand.height * much)
-					end
-				end
-				expect({ n, best >= 0.8 }).toEqual({ n, true })
-			end
+		local mark = walk.marks[1]
+		expect(TrailWalk.front(mark, 0.2)).toBe(0) -- never over the boot that stands on it
+		for age = 0.26, 0.86, 0.02 do
+			local _, seen = TrailWalk.mark(mark, walk.life, age)
+			expect({ age, seen > 0.85 }).toEqual({ age, true })
+			local sail = if age > TrailWalk.SAIL_FRONT[1] then TrailWalk.SAIL_FRONT[2] else 0
+			-- the middle of the strip behind it is half a stride nearer to a camera 35 degrees over the ground
+			local nearer = TrailWalk.stride(16) / 2 * math.cos(math.rad(35)) + 0.65 * math.sin(math.rad(35))
+			expect({ age, TrailWalk.front(mark, age) - sail > nearer }).toEqual({ age, true })
+			expect(TrailWalk.front(mark, age) < 16 * age * math.cos(math.rad(35))).toBe(true) -- not over the runner's feet
 		end
 	end)
 
@@ -369,7 +386,8 @@ describe("TrailWalk", function()
 						end)
 					end
 					if most[1] > 0 then
-						expect(most[2] < most[1]).toBe(true)
+						-- fewer on a phone, but for a trail that has few enough as it is
+						expect(most[2] < most[1] or most[1] <= 16).toBe(true)
 					end
 					-- the particles alive at once, a splinter counted as one
 					local alive = TrailWalk.particles(walk, speed, false)

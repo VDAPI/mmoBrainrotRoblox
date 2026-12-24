@@ -199,6 +199,7 @@ local function draw()
 							lean = piece.sail.band.lean,
 							width = piece.sail.band.width,
 							high = piece.sail.band.high,
+							share = piece.sail.share,
 						}
 						else nil,
 					color = piece.color,
