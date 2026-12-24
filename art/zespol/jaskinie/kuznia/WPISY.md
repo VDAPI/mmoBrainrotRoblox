@@ -77,3 +77,5 @@
 - **`vault`, `vaultb`**: mosiężne obejmy leżą na jasnej belce (wisiały pod nią); zmiana widoczna we wszystkich salach ze sklepieniem.
 - **Sala 6**: zbroja przy [140; 193] w `steel` #454B55. **Sala 8**: kosze w ciemnym mosiądzu (`bowl`, `bowl_d`; także w salach 1 i 2), lampa kosza 6,6 st. wyżej.
 - **Do importu**: `do_importu/cave_pack_forge_01.glb` od nowa.
+- **Drobna poprawka sal 4 i 6**: druga zbroja od wejścia ([140; 212]) też w `steel` #454B55. `tiltpot`: metal w tyglu w dwóch tonach: ciemniejszy brzeg (`crust` #C4691B, Neon, świeci stale)
+  i jeden poszarpany żółty jęzor ku wylewowi. 388 siatek, bez `fine` 330, 56,4 tys. unikalnych trójkątów.

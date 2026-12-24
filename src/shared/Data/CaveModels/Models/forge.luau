@@ -1394,6 +1394,14 @@ models.cave_forge_tiltpot_01 = {
 			m = "Metal",
 		} :: any,
 		{
+			n = "cave_forge_tiltpot_01_crust__Neon",
+			part = "crust",
+			c = { 0, -1.258, 18.2 },
+			s = { 20.6, 17.286, 16.996 },
+			color = "#C4691B",
+			m = "Neon",
+		} :: any,
+		{
 			n = "cave_forge_tiltpot_01_dark__Basalt",
 			part = "dark",
 			c = { 0, -5.037, 13 },
@@ -1404,8 +1412,8 @@ models.cave_forge_tiltpot_01 = {
 		{
 			n = "cave_forge_tiltpot_01_hot__Neon",
 			part = "hot",
-			c = { 0, -5.078, 12.989 },
-			s = { 20.8, 24.03, 27.579 },
+			c = { -0.057, -11.998, 6.996 },
+			s = { 12.592, 10.189, 15.592 },
 			color = "#FF8A2E",
 			m = "Neon",
 		} :: any,
@@ -1420,8 +1428,8 @@ models.cave_forge_tiltpot_01 = {
 		{
 			n = "cave_forge_tiltpot_01_melt__Neon",
 			part = "melt",
-			c = { 1.187, -5.298, 11.422 },
-			s = { 16.266, 20.162, 24.444 },
+			c = { 0.4, -6.514, 9.981 },
+			s = { 12, 17.731, 21.562 },
 			color = "#E5A233",
 			m = "Neon",
 		} :: any,
