@@ -1921,7 +1921,21 @@ def mirrored(objs):
 # mage's spire
 RECOLOUR = {'city_bridge_mage_02': {'city_bridge_mage_01_crystal': '#5A8CD2'},
             # the wet foot of the pond's boulder read as a cut dark band on the slopes (Logic/TownSlopes)
-            'city_boulder_a_01': {'kwi_glaz_a_mokry': '#5F5B54'}}
+            'city_boulder_a_01': {'kwi_glaz_a_mokry': '#5F5B54'},
+            # R32: whole rows of red roofs, against docs/wyglad/STYL.md (slate, then dark brown): the tall houses in
+            # slate, the narrow ones in brown, the low ones in a faded tile; the corner towers' red caps in brown
+            'city_townhouse_3f': {'t3f_dachowka': '#3A424F', 't3f_dachowka_listwy': '#2A303A'},
+            'city_townhouse_3f_lt_01': {'t3f_dachowka': '#3A424F'},
+            'city_townhouse_narrow': {'tnw_dachowka': '#4B3A35', 'tnw_dachowka_listwy': '#362A26'},
+            'city_townhouse_narrow_lt_01': {'tnw_dachowka': '#4B3A35'},
+            'city_townhouse_2f': {'t2f_dachowka': '#5C3E36', 't2f_dachowka_listwy': '#432D27'},
+            'city_townhouse_2f_lt_01': {'t2f_dachowka': '#5C3E36'},
+            'city_corner_01': {'nar_dachowka': '#4B3A35', 'nar_dachowka_l': '#362A26'},
+            'city_corner_lt_01': {'nar_dachowka': '#4B3A35'},
+            'city_workshop_02': {'ws_dachowka': '#5C3E36', 'ws_dachowka_ciemna': '#432D27'},
+            'city_workshop_lt_01': {'ws_dachowka': '#5C3E36'},
+            'city_workshop_03': {'ws3_dachowka': '#4F3D37', 'ws3_dachowka_ciemna': '#3A2C28'},
+            'city_quay_crane_01': {'nabrz_zuraw_dachowka': '#4B3A35'}}
 
 
 def kit_models(pairs):

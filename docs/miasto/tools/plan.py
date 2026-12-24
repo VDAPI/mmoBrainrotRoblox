@@ -774,9 +774,6 @@ WELLS_MOVED = {(-380, -110): (-362, -118)}
 # 2026-12-24 (night tests in the game): Limestone reads as beach sand in Studio: the walks, the market and the
 # cathedral's and the Champions' squares are cobbled like the rest (the walks stay listed: the furniture keeps off them).
 PAVING = [
-    # R31 (the critic: "one even floor"): a dark ring round the Monument's flagstones
-    dict(mat="Slate", pts=[(round(176 + 32 * math.cos(k * math.pi / 18), 1), round(20 + 32 * math.sin(k * math.pi / 18), 1))
-                           for k in range(37)], w=4),
     # R26 (the critic: "the whole lower third is bare cobbles"): the walks and a ring round the Monument in the lanes'
     # flagstones, so the square reads as ways and quarters
     dict(mat="Pavement", pts=[(106, 56), (262, 56)], w=12),
@@ -820,6 +817,9 @@ APPROACHES = [
     # R28: the Great Forge's yard, from its porch to the street's bend (a flat lawn before)
     dict(mat="Cobblestone", poly=[(-262, -356), (-178, -356), (-178, -342), (-206, -333), (-236, -342), (-262, -335)],
          court=True),
+    # R32: cobbles to the parapet along the Rynek's river side (a strip of bright grass between the square and the wall)
+    dict(mat="Cobblestone", poly=[(99.5, -41), (107, -41), (107, 48), (99.5, 48)], pavement=True),
+    dict(mat="Cobblestone", poly=[(99.5, 64), (107, 64), (107, 121), (103, 121), (99.5, 112)], pavement=True),
     # Kupiecka's pavements, 4 studs either side of the street between the houses' fronts
     dict(mat="Cobblestone", poly=[(262, 43), (340.4, 45), (433.7, 50), (432.3, 76), (339.6, 71), (262, 69)], pavement=True),
 ]
@@ -1155,14 +1155,14 @@ INFILL_LINES = [  # a -> b, the houses on the left of the way (x, z axes), half 
     dict(street="bramna", a=(341, 45), b=(344, -30), half=5.0, side=-1, style="village", flat=2.0),
     dict(street="bramna", a=(344, -30), b=(380, -80), half=5.0, side=1, style="village", flat=2.0),
     dict(street="bramna", a=(344, -30), b=(380, -80), half=5.0, side=-1, style="village", flat=2.0),
-    dict(street="karczemna", a=(341, 72), b=(350, 150), half=5.0, side=1, style="village", flat=2.0),
-    dict(street="karczemna", a=(341, 72), b=(350, 150), half=5.0, side=-1, style="village", flat=2.0),
-    dict(street="karczemna", a=(350, 150), b=(420, 170), half=5.0, side=1, style="village", flat=2.0),
-    dict(street="karczemna", a=(350, 150), b=(420, 170), half=5.0, side=-1, style="village", flat=2.0),
-    dict(street="lowiecka", a=(262, 132), b=(266, 200), half=5.0, side=1, style="village", flat=2.0),
-    dict(street="lowiecka", a=(262, 132), b=(266, 200), half=5.0, side=-1, style="village", flat=2.0),
-    dict(street="lowiecka", a=(266, 200), b=(267, 232), half=5.0, side=1, style="village", flat=2.0),
-    dict(street="lowiecka", a=(266, 200), b=(267, 232), half=5.0, side=-1, style="village", flat=2.0),
+    dict(street="karczemna", a=(341, 72), b=(350, 150), half=5.0, side=1, style="village", flat=4.0),
+    dict(street="karczemna", a=(341, 72), b=(350, 150), half=5.0, side=-1, style="village", flat=4.0),
+    dict(street="karczemna", a=(350, 150), b=(420, 170), half=5.0, side=1, style="village", flat=4.0),
+    dict(street="karczemna", a=(350, 150), b=(420, 170), half=5.0, side=-1, style="village", flat=4.0),
+    dict(street="lowiecka", a=(262, 132), b=(266, 200), half=5.0, side=1, style="village", flat=4.0),
+    dict(street="lowiecka", a=(262, 132), b=(266, 200), half=5.0, side=-1, style="village", flat=4.0),
+    dict(street="lowiecka", a=(266, 200), b=(267, 232), half=5.0, side=1, style="village", flat=4.0),
+    dict(street="lowiecka", a=(266, 200), b=(267, 232), half=5.0, side=-1, style="village", flat=4.0),
     dict(street="spichrzowa", a=(198, 218), b=(200, 300), half=5.0, side=1, style="village", flat=2.0),
     dict(street="spichrzowa", a=(198, 218), b=(200, 300), half=5.0, side=-1, style="village", flat=2.0),
     # R31 (the critic: "the street ends after two houses, a bare wall on its axis"): on to the Rabbit Postern
