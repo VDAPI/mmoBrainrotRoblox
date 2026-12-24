@@ -42,6 +42,7 @@ PACKS = {
     'barrow': 'kurhan',
     'crypt': 'krypta',
     'heart': 'serce',
+    'hold': 'twierdza',
     'mine': 'kopalnia',
 }
 
@@ -91,6 +92,12 @@ MAPS = {
         'CrevasseThreshold', 'ColossalCrystal_*', 'GuardianBirth_*', 'DragonEggs_*', 'EggShells', 'IceOrgan', 'Icefall_*',
         'WyrmTraces', 'RoomTorch_*', 'IceHoard_*', 'DragonSkeleton', 'DragonSkull', 'YoungNest_*', 'VaelgrathTraces',
         'ClawGate', 'ColdBaskets', 'HeartVeins_*']),
+    # R04 (Frost Peaks). Left standing: the ore veins
+    'frostpeak_hold': ('twierdza', 'hold', [
+        'FrozenPortcullis', 'GuardNiches', 'GateGlacier', 'BlueTorch_*', 'GiantsFire', 'GiantsSeat', 'BreachGlacier',
+        'CourtyardArcades', 'FrostFlower', 'FrozenWell', 'ElementalCrystals_*', 'IceAltar', 'ChapelWindow_*',
+        'ChapelProps_*', 'Barracks_*', 'BarracksBreach', 'GiantFootprints', 'CommanderChair', 'WallOfTheFallen_*',
+        'FrozenFeast', 'BlueBasket_*']),
     # R03 (Ashen Wastes). Left standing: the exit's frame (Adit), the ore veins, the memorial and the crates of cold iron
     'ashen_mine': ('kopalnia', 'mine', [
         'OrcBarricade', 'HyenaStake_*', 'Rails_*', 'LiftHeadframe', 'LiftHall_*', 'OrcBanners', 'PumpWheel', 'OrcTents',
@@ -120,6 +127,8 @@ SOLID = {
               r'rib_|arcade|chandelier|banner|oculus|floorstrip|roundel|candles|brazier|spearhead', 8),
     'heart': (r'deep|mid|navy|light|violet|bone2?|wood|stone|gold|scale',
               r'heart_heart|beam|slit|spine|ribs_02|druse|icicles|ledge|shedskin|floes|crack|prints|spill|lantern|wing|scales', 6),
+    'hold': (r'slate|trim|dark|ice\d|deep|wood|timber|iron|steel|silver',
+             r'flower|roots|truss_|brow|hang|standards|pennant|crest|rosette|oathring|floe|lane|steps|snowfield|causeway|seam|torch', 6),
     'mine': (r'wood|old|ore|iron|rust|steel|dark', r'adit|airshaft|pipes|shaftlight|track|turntable|vein', 3),
 }
 LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}
@@ -237,6 +246,63 @@ BOXES = {
     'cave_heart_strata_01': [(-25, -5, -6, -14.5, 9, 14), (-14.5, -1.5, -6, 11, 9, 14), (11, -4, -6, 25, 9, 14)],
     'cave_heart_stumps_01': [(-60.8, -5.6, -1, -54, 3.8, 14), (54, -5.6, -1, 60.8, 3.8, 14)],
     'cave_heart_warden_01': [(-6.2, -3.3, -1, 6.5, 4, 12)],
+    # the Frozen Hold: a wall of boxes, then what stands before it; what hangs or leans over 14 holds nobody
+    # the arcades: four piers and the wall behind them (the gallery over them is only seen)
+    'cave_hold_arcade_01': [(-14.1, 7, -1, 14.1, 9.1, 14)]
+    + [(a, -2, -1, b, 2, 14) for a, b in ((-14.1, -11.2), (-6.5, -2.5), (2.6, 6.6), (11.2, 14.1))],
+    'cave_hold_arcadex_01': [(-14.1, 7, -1, 0, 9.1, 14), (-0.3, -4.6, -1, 14.2, 9.1, 14), (-14.1, -2, -1, -11.2, 2, 14),
+                             (-6.5, -2, -1, -2.5, 2, 14)],
+    'cave_hold_bigshield_01': [(-8.6, -3, -1, 9.6, 8.6, 20), (-12.5, -1, -1, -8.6, 3.5, 14)],
+    'cave_hold_bonfire_01': [(-7, -3, -1, 7, 3, 2.2), (-3, -7, -1, 3, 7, 2.2), (-5, -5, -1, 5, 5, 2.2),
+                             (-3.4, -3, -1, 3.6, 3, 8)],
+    # the wall with its hole (closed by the rubble), the two bunks thrown out of it
+    'cave_hold_breakout_01': [(-36, -9.5, -1, -14, -1.5, 20), (12, -9.5, -1, 36, -1.5, 20), (-14, -14, -1, 12, -1.5, 8),
+                              (-24, -1.5, -1, 24, 9, 14), (-32, -20, -1, -22, -9.5, 9), (14, -16.8, -1, 26, -9.5, 8.5)],
+    'cave_hold_bunks_01': [(-14.5, -1.2, -1, 13.5, 8, 14)],
+    'cave_hold_bunksx_01': [(-14.5, -1.2, -1, 13.5, 8, 14)],
+    'cave_hold_curtain_01': [(-21, -2.6, -1, 21, 6, 20)],
+    'cave_hold_curtainb_01': [(-21, -3, -1, 21, 6, 20)],
+    'cave_hold_curtainx_01': [(-21, -2.6, -1, 21, 6, 20), (-11, -8.5, -1, -5.5, -2.6, 2.2), (7, -9, -1, 13, -2.6, 2.4)],
+    'cave_hold_dado_01': [(-22.5, -3, -1, 22.1, 5, 14)],
+    'cave_hold_fallen_01': [(-46.5, -9.5, -1, 47, 12.8, 30)],
+    # the ways: 21 and 23 wide in the middle
+    'cave_hold_gate_01': [(-18.5, -4.4, -1, -10.6, 5.6, 20), (10.6, -4.4, -1, 18.5, 5.6, 20)],
+    'cave_hold_gatex_01': [(-20, -6.4, -1, -10.8, 5.6, 20), (10.8, -6.4, -1, 18.6, 5.6, 20), (11, -7.7, -1, 19.6, -6.4, 10),
+                           (18.6, -7.5, -1, 22.5, 2.6, 10)],
+    'cave_hold_portgate_01': [(-25, -5, -1, -11.5, 8, 20), (11.5, -5, -1, 25, 8, 20), (-11.5, 7.2, -1, 11.5, 10, 15)],
+    # the steps of the chair, the seat, its back; the frozen folds of the cloak, the staff
+    'cave_hold_highchair_01': [(-5.1, -4.2, -1, 4.9, -1, 5), (-5.1, -1, -1, 5, 1.5, 9), (-5.1, 1.5, -1, 12, 5.8, 18),
+                               (5, -3, -1, 11, 1.5, 7), (-9.1, -0.5, -1, -7.3, 1.7, 20)],
+    # the swallowed keep: its cliff of ice, the tower, the crags before them
+    'cave_hold_keep_01': [(-34, -2.5, -1, -6, 10, 12), (-8, -1, -1, 19, 20, 30), (19, 0, -1, 28, 8, 16), (26, -7, -1, 34, 0, 12),
+                          (18, -14, -1, 30, -7, 7), (-26, -13, -1, -20, -2.5, 8), (-20, -14, -1, -14, -8, 6), (-15, -8, -1, -8, -2.5, 8)],
+    'cave_hold_lantern_01': [(-3.6, -1.3, -1, -1.5, 1.2, 9)],
+    # the lean-to's back, the bed of furs, its two posts, the giant's club
+    'cave_hold_lean_01': [(-14, 2.5, -1, 14, 8, 8), (-10, -4.5, -1, 8, 0.5, 2.2), (-17.9, -10.2, -1, -10, -5.5, 14),
+                          (10, -10.2, -1, 16.3, -3.5, 3.2)],
+    'cave_hold_maptable_01': [(-9.9, -6.5, -1, 9.5, 6.5, 7), (-12.9, -3.5, -1, -9.9, -0.5, 6)],
+    'cave_hold_oathsword_01': [(-16.4, -6, -1, -6, 1, 8.5), (-6, -4.5, -1, 6, 1, 12), (6, -6.5, -1, 16, 1, 5.5),
+                               (-18.4, 1, -1, 18.3, 14, 14)],
+    'cave_hold_oathwin_01': [(-15.7, -2.6, -1, 14.3, 9.9, 20), (-15.7, -7, -1, -7, -2.6, 9), (4.5, -8, -1, 14.3, -2.6, 9)],
+    'cave_hold_oathwinb_01': [(-14.1, -2.6, -1, 14, 9.9, 20), (-14.1, -6.5, -1, -7, -2.6, 9), (6, -9, -1, 15, -2.6, 9)],
+    'cave_hold_pier_01': [(-24, -13.4, -1, -9, 5, 20), (-14, 5, -1, -9, 38, 8), (-14, 38, -1, -9, 42, 4)],
+    'cave_hold_rack_01': [(-8.5, -1.5, -1, 8.5, 1.7, 14)],
+    'cave_hold_seat_01': [(-23, -4, -1, -7, 4, 7), (-7, -7, -1, 11, 4, 8.6), (10, -6, -1, 17, 0, 5), (20.5, -8, -1, 26.7, 1.5, 3),
+                          (-13.5, 3, -1, -8, 6, 12), (0, 3, -1, 6, 6, 16)],
+    'cave_hold_sentinel_01': [(-7.6, -3.6, -1, 7.6, 5, 19)],
+    'cave_hold_towerx_01': [(-12, -5, -1, 12, 5, 20), (-5, -11, -1, 6, 13, 20), (-9.5, -9.5, -1, 9.5, 9.5, 20),
+                            (-13.5, -14.5, -1, -4, -10, 5), (8, -11, -1, 15, -7, 6)],
+    'cave_hold_tower_01': [(-13, -5, -1, 13, 5, 20), (-5, -13, -1, 5, 13, 20), (-9.5, -9.5, -1, 9.5, 9.5, 20)],
+    # the roof beams: only their piers
+    'cave_hold_trussb_01': [(44.5, -3, -1, 53, 3, 15)],
+    'cave_hold_trussc_01': [(-53, -3, -1, -44.5, 3, 15), (44.5, -3, -1, 53, 3, 15)],
+    # the frozen wave: its body in the breach with a foot of ice, the tongue at the right, the torn walls at both sides
+    'cave_hold_wave_01': [(-46, -2, -1, 47.5, 15.8, 20), (-46, -16, -1, -24, -2, 20), (-24, -9, -1, 6, -2, 14), (-33, -12, -1, 6, -9, 4.5),
+                          (-50, -33, -1, -37, -19, 20), (18.5, -30, -1, 24.5, -2, 9), (32, -26, -1, 47, -10, 18), (6, -6, -1, 18.5, -2, 14)],
+    'cave_hold_well_01': [(-3.8, -5.1, -1, 4.2, 3, 9), (-6.8, -4, -1, 6, 4, 2), (-4, -7, -1, 4, 6, 2)],
+    # the rubble of the fallen wall, the stump of the turret, the crag behind the vein of ore
+    'cave_hold_wreck_01': [(-38, -8.5, -1, -24, 7, 11), (-38.9, -11.2, -1, -26, -8.5, 4), (-24, -10, -1, -20.5, -3, 3),
+                           (-18, 7, -1, -1, 14.5, 20), (-13.5, 2.3, -1, -5.5, 19.2, 20), (-16, 4.5, -1, -3.5, 17, 20), (0, 17, -1, 12.5, 24.5, 9)],
     # Deepforge
     # Deepforge: the giants' plinths and legs, the frames of the ways (clear 21 and 30 wide), the cheeks of the hearths
     'cave_forge_kneeler_01': [(-8.5, -8, -1, 8.5, 8, 1.4), (-7, -6.5, 1, 7, 7.5, 14)],
@@ -276,6 +342,8 @@ CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0
          # the Wyvern Lair
          'cave_lair_shaft_01:beam': 0.98,
          # Deepforge
+         # the Frozen Hold: the clear ice before the Fallen
+         'cave_hold_fallen_01:pane': 0.9,
          # the Heart of the Glacier: thin ice before what sleeps in it, a wing's skin, the shed skin of a wyrm
          'heart:skin': 0.88, 'heart:membrane': 0.58, 'heart:shed': 0.45, 'heart:shed2': 0.45,
          }
@@ -297,6 +365,8 @@ FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_heart_nest_02:vglow': 'heart', 'cave_heart_nest_02:vhot': 'heart',
       'cave_heart_cradle_01:vglow': 'heart', 'cave_heart_crack_01:glow': 'heart', 'cave_heart_spine_01:glow': 'heart',
       'cave_heart_cliff_01:dim': 'heart', 'cave_heart_cliff_02:dim': 'heart', 'cave_heart_slashes_01:glow': 'heart',
+      # the Frozen Hold: the Frost Flower breathes, the Guard's blue flames
+      'cave_hold_flower_01:glow': 'glow', 'cave_hold_flower_01:core': 'glow', 'cave_hold_brazier_01:blue': 'fire',
       'cave_mine_vein_1:mith': 'glow', 'cave_mine_vein_2:mith': 'glow', 'cave_mine_pump_01:fire': 'glow'}
 # The behaviour of a model's lights (TownFx; else by their colour, Logic/TownModels.lightTag); daylight never beats
 LIGHT_FX = {
@@ -321,6 +391,8 @@ STILL = {
     'ashen_cave': ['ForgeBay_*', 'SmelterChimney', 'Armoury_*'],
     # the Heart of the Glacier: the glints go to the hanging heart
     'frostpeak_cave': ['ColossalCrystal_*'],
+    # the Frozen Hold: the smoke and the sparks go with the giants' fire
+    'frostpeak_hold': ['GiantsFire'],
 }
 LIFE = {
     # the Abandoned Mine
@@ -332,12 +404,15 @@ LIFE = {
     'cave_lair_chimney_02': [('fumarole', -1.8, 0, 20, 0.8), ('fumarole', 6.6, 1.4, 17.6, 0.8)],
     # the Heart of the Glacier
     'cave_heart_heart_01': [('sparkle', 0, 0, 34, 12)],
+    # the Frozen Hold
+    'cave_hold_bonfire_01': [('embers', 0, 0, 3, 2), ('smoke', 0, 0, 10, 2)],
     # Deepforge
 }
 # Where a flame's particles rise (model points); a small `fire` mesh gets its own
 FIRES = {
     'cave_warren_cauldron_01': [(0, -1, 2)],
     'cave_forge_brazier_01': [(0, 0, 8.2)],
+    'cave_hold_bonfire_01': [(0, 0, 3), (-1.6, 1, 2.4), (1.6, -1, 2.4)],
     'cave_warren_throne_01': [(-7, -5, 4), (7, -5, 4)],
     'cave_smugglers_banners_01': [(0, -3, 6)],
     'cave_mine_office_01': [(-15.4, -11.8, 3)],

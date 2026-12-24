@@ -1,0 +1,12 @@
+Jaskinie R04b (Mroźne Szczyty): Zamarznięta Twierdza (1 plik GLB)
+
+Jak: Import 3D w Studio (bez łączenia siatek w jedną), zostaw w Workspace, potem
+tools/studio/sort_imports.luau w Command Bar (-> ReplicatedStorage.Assets.Kit.cave) i zapisz miejsce.
+
+  cave_pack_hold_01.glb         Zamarznięta Twierdza (240 siatek)
+
+Potrzebny jest też cave_pack_rocks_01.glb z rundy R01 (wspólne skały). Jeśli już jest w miejscu, nie wgrywaj go drugi raz.
+
+Modele w pliku leżą jeden na drugim: tak ma być, gra rozstawia je sama według danych. Przezroczystość tafli przed Ścianą
+Poległych też ustawia gra. Jaskinia zmienia się dopiero, gdy są w miejscu skały i jej własna paczka. Do tego czasu zostają
+stare klocki i stare światło.
