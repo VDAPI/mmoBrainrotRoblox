@@ -236,7 +236,8 @@ BOXES = {
                                  (21, -15, 7, 28, -8, 19)],
     'cave_lair_queennest_01': [(-13, -13, -1, 13, 13, 5)],
     # the Heart of the Glacier: nothing on the Dragon's Way (z = 0) lower than 14
-    'cave_heart_burrow_01': [(-13, -3, -1, -5, 5, 14), (5, -3, -1, 12, 5, 14)],
+    'cave_heart_burrow_01': [(-20, -1.5, -1, -11, 6, 14), (-11, -3, -1, 20, 6, 14)],
+    'cave_heart_shells_01': [(-12, -4, -1, 1.5, 9, 14), (3.5, -3, -1, 16, 9, 8), (-17.5, -7, -1, -11, -1.5, 5)],
     'cave_heart_claws_01': [(-52, -13, -1, -34, 3, 20), (34, -13, -1, 52, 3, 20)],
     'cave_heart_cliff_01': [(-21, -3.5, -1, 21, 8, 20)],
     'cave_heart_cliff_02': [(-21, -3.5, -1, 21, 8, 20)],
@@ -248,13 +249,13 @@ BOXES = {
     'cave_heart_cradle_01': [(-21, -3.5, -1, 19, 6.5, 20), (-17, -7.5, -1, 10.5, -3.5, 14)],
     'cave_heart_gnawed_01': [(-5.6, -4, -6, 5.6, 4, 20), (-3.6, -5.6, -6, 3.2, 5.6, 20)],
     'cave_heart_grove_01': [(-26, -3.2, -6, 24, 4.6, 14), (-22, -6, -6, -17, -3.2, 8), (19, -6, -6, 23.5, -3.2, 8)],
-    'cave_heart_hoard_01': [(-25, -7.5, -1, 24, 13, 14), (-19, -12, -1, -14, -7.5, 6), (6, -12, -1, 16, -7.5, 8),
-                            (-29, -2.5, -1, -25, 3, 10)],
+    'cave_heart_hoard_01': [(-18, -7, -1, 18, 15, 14), (-28, -8.5, -1, -8, -3, 6), (7, -9, -1, 27, -3, 6),
+                            (-30, -3, -1, -18, 8, 12), (18, -3, -1, 32, 8, 12)],
     # the ways in: 26 and 24 wide in the middle
     'cave_heart_mouth_01': [(-22, -3.7, -1, -13, 4.7, 20), (13, -3.7, -1, 22, 4.7, 20)],
     'cave_heart_mouth_02': [(-27, -4.5, -1, -11.5, 5, 20), (13, -5.2, -1, 25, 4.6, 20)],
     # (what stands on a slope by the wall reaches deeper)
-    'cave_heart_nest_01': [(-13, -6, -6, 12, 14, 14), (-8, -11, -6, 7, -6, 8), (-18, -5, -6, -13, -2, 10), (12, -6, -6, 17, 4, 11)],
+    'cave_heart_nest_01': [(-13, -6, -6, 12, 14, 14), (-8, -8.6, -6, 7, -6, 8), (-18, -5, -6, -13, -2, 10), (12, -6, -6, 17, 4, 11)],
     'cave_heart_nest_02': [(-7.5, -6, -1, 8.5, 10, 9), (-10.6, -6, -1, -7.5, 1.5, 6), (8.5, -4.3, -1, 11.1, 4.3, 5),
                            (-7.5, -10, -1, 4.5, -6, 4)],
     'cave_heart_organ_01': [(-26, -4.5, -1, 26, 6, 20), (-15, -10, -1, -5, -4.5, 14), (5, -10, -1, 10, -4.5, 14)],
@@ -370,10 +371,10 @@ CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0
          # Deepforge
          # the Frozen Hold: the clear ice before the Fallen
          'cave_hold_fallen_01:pane': 0.9,
-         # the Heart of the Glacier: thin ice before what sleeps in it, a wing's skin, the shed skin of a wyrm
          # the Ice Grotto: the last clear ice before the mammoth
          'cave_grotto_mammoth_01:pane': 0.93,
-         'heart:skin': 0.88, 'heart:membrane': 0.58, 'heart:shed': 0.45, 'heart:shed2': 0.45,
+         # the Heart of the Glacier: thin ice before what sleeps in it and a wing's skin
+         'heart:skin': 0.88, 'heart:membrane': 0.58,
          }
 FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_lair_queennest_01:egg': 'glow', 'cave_lair_queennest_01:egg_m': 'glow',
@@ -702,6 +703,7 @@ def hang(lone, place):
 # fill light over the middle of every room (Logic/CaveModels.fills).
 AMBIENT, OUTDOOR, GROUND = 0.36, 0.24, 0.09
 FILL = {'frostpeak_cave': 0.8, 'frostpeak_grotto': 0.8}
+DARK = {'frostpeak_cave': 0.04}  # the ground stays darker here: the monsters are of the ice's own colour
 PALE = {'frostpeak_cave': 0.27, 'frostpeak_grotto': 0.27}  # ice and snow throw more of it back
 
 
@@ -762,7 +764,7 @@ def write_map(map_id, known):
     ambient = PALE.get(map_id, AMBIENT)
     light['ambient'] = lift(light['ambient'], ambient)
     light['outdoorAmbient'] = lift(light['outdoorAmbient'], ambient * OUTDOOR / AMBIENT)
-    light['colors'] = {k: lift(v, GROUND, True) for k, v in light['colors'].items()}
+    light['colors'] = {k: lift(v, DARK.get(map_id, GROUND), True) for k, v in light['colors'].items()}
     out.append(f'\tfill = {{ color = {quote(lift(light["ambient"], 0.6))}, brightness = {num(FILL.get(map_id, 1.1))} }},')
     a = light['atmosphere']
     out.append('\tlight = {')
