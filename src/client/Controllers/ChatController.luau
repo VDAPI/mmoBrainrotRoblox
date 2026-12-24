@@ -5,7 +5,7 @@
 -- Channels: RBXGeneral (server), Trade (ChatService), party (PartyService), guild (GuildService),
 -- whispers: S133 private channels per pair by character name (SocialService, "/w <character name>").
 -- S17: the tab labels of the trade and party channels are renamed locally to the player's language (the
--- server names are "⚖ Trade" and "VaelthornParty_<id>"); the tab follows TextChannel.Name.
+-- server names are "Trade" and "VaelthornParty_<id>"); the tab follows TextChannel.Name.
 -- The chat frame cosmetics (S123) were removed by the owner on 2026-12-12: no glyphs around names, default bubbles.
 -- HUD R02 czat (P8, owner 2026-12-15): on a PC the chat is our own panel (UI/Screens/Hud/ChatPanel) and this
 -- controller is its transport, never a transport of its own:
