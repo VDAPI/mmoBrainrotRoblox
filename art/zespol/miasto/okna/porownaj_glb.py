@@ -24,6 +24,8 @@ def read(path):
             tris += g['accessors'][p['indices']]['count'] // 3
             lo = [min(u, v + w) for u, v, w in zip(lo, a['min'], t)]
             hi = [max(u, v + w) for u, v, w in zip(hi, a['max'], t)]
+            if 'material' not in p:      # the marker cube of tools/kit/town_models.py
+                continue
             m = g['materials'][p['material']]
             col.append((m['name'], tuple(round(c, 3) for c in m['pbrMetallicRoughness'].get('baseColorFactor', [1] * 4))))
         out[x['name']] = (tris, lo, hi, col)

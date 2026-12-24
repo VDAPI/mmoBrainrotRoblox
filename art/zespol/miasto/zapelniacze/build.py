@@ -35,6 +35,8 @@ VAR = arg('--variant', '1')
 RENDERS = [s for s in (arg('--render', '') or '').split(',') if s]
 SAMPLES = int(arg('--samples', '24'))
 VERSION = 'v' + VAR
+BEAMS_OK = '--beams-ok' in argv     # beams right side out (R26)
+OUT = arg('--out', HERE)
 V3 = VAR == '3'     # v3: the best 8 of v1 + v2 with the critic's fixes (irregular ground patches, dirt band, ...)
 EXPORT = '--no-glb' not in argv
 rng = random.Random(9100 + int(VAR))
@@ -198,6 +200,8 @@ def beam(m, p0, p1, w, d=None, up=(0, 0, 1), ends=True):
         u = Vector((0, 1, 0)) if abs(t.y) < 0.9 else Vector((1, 0, 0))
     s = t.cross(u).normalized()
     n = s.cross(t).normalized()
+    if BEAMS_OK:       # the frame above is left-handed: these beams came out inside out (black in the game)
+        s = -s
     R = Matrix((s, n, t)).transposed().to_4x4()
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
@@ -1498,7 +1502,7 @@ for name, (p, note) in LIGHTS.items():
 if EXPORT:
     for o in bpy.data.objects:
         o.select_set(o.users_collection and o.users_collection[0] == col_exp)
-    out = os.path.join(HERE, VERSION + '.glb')
+    out = os.path.join(OUT, VERSION + '.glb')
     bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', use_selection=True, export_yup=True,
                               export_apply=True, export_materials='EXPORT')
     print('GLB', out, os.path.getsize(out))

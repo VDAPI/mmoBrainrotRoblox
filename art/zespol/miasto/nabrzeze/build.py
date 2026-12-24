@@ -44,6 +44,8 @@ V6P = VAR in ('6', '7', '8')     # v7 keeps v6's crates, scene, lighting and cam
 RENDERS = [s for s in (arg('--render', '') or '').split(',') if s]
 SAMPLES = int(arg('--samples', '20'))
 VERSION = 'v' + VAR
+BEAMS_OK = '--beams-ok' in argv or VAR == '8'     # beams right side out (R26)
+OUT = arg('--out', HERE)
 EXPORT = '--no-glb' not in argv
 LIMIT = 2500
 rng = random.Random(1100 + int(VAR))
@@ -211,7 +213,7 @@ def beam(m, p0, p1, w, d=None, up=(0, 0, 1), ends=True):
         u = Vector((0, 1, 0)) if abs(t.y) < 0.9 else Vector((1, 0, 0))
     s = t.cross(u).normalized()
     n = s.cross(t).normalized()
-    if VAR == '8':      # the frame above is left-handed: the beams of v1-v7 came out inside out (black in the game)
+    if BEAMS_OK:       # the frame above is left-handed: the beams of v1-v7 came out inside out (black in the game)
         s = -s
     R = Matrix((s, n, t)).transposed().to_4x4()
     bm = bmesh.new()
@@ -256,7 +258,7 @@ def path_tube(m, pts, r, segs=5, side=None):
         a = Vector(side) if side else Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))
         s = d.cross(a).normalized()
         n = s.cross(d).normalized()
-        if VAR == '8':      # see beam(): inside out before
+        if BEAMS_OK:        # see beam(): inside out before
             s = -s
         rings.append([p + (s * math.cos(2 * math.pi * k / segs) + n * math.sin(2 * math.pi * k / segs)) * r
                       for k in range(segs)])
@@ -638,7 +640,7 @@ def hull(stations, outer_bands, inner_m='deski_ciemne', thick=0.13, cap_bow=Fals
                 for side, A, B in (('l', la, lb), ('r', ra, rb)):
                     q = [(A[k][0], ya, A[k][1]), (B[k][0], yb, B[k][1]), (B[k + 1][0], yb, B[k + 1][1]),
                          (A[k + 1][0], ya, A[k + 1][1])]
-                    if side == 'r':
+                    if (side == 'r') != BEAMS_OK:     # both skins' sides faced each other (the boat without sides)
                         q = q[::-1]
                     quads.append((k, q))
             for key, q in quads:
@@ -657,7 +659,7 @@ def hull(stations, outer_bands, inner_m='deski_ciemne', thick=0.13, cap_bow=Fals
             b0, b1 = So[i + 1][idx][-1], Si[i + 1][idx][-1]
             ya, yb = So[i][0], So[i + 1][0]
             q = [(a0[0], ya, a0[1] + 0.06), (b0[0], yb, b0[1] + 0.06), (b1[0], yb, b1[1] + 0.06), (a1[0], ya, a1[1] + 0.06)]
-            if idx == 2:
+            if (idx == 2) != BEAMS_OK:     # validate() keeps one of the two faces: the upper one
                 q = q[::-1]
             put('belki', q, [[0, 1, 2, 3], [3, 2, 1, 0]])
     # transoms
@@ -669,7 +671,7 @@ def hull(stations, outer_bands, inner_m='deski_ciemne', thick=0.13, cap_bow=Fals
     for i, s in ends:
         y, l, r, bw, zb2 = So[i]
         poly = [(x, y, z) for (x, z) in l[::-1]] + [(x, y, z) for (x, z) in r]
-        poly = poly if s > 0 else poly[::-1]
+        poly = poly if (s > 0) != BEAMS_OK else poly[::-1]
         put('deski_ciemne', poly, [list(range(len(poly)))])
         put('deski_ciemne', [(x, y - s * 0.12, z) for (x, y, z) in poly], [list(range(len(poly)))[::-1]])
     return So, Si
@@ -3234,7 +3236,7 @@ if EXPORT:
         PARENTS[name].location = (0, 0, 0)
         PARENTS[name].rotation_euler = (0, 0, 0)
         select_only([PARENTS[name]] + OBJS[name])
-        out = os.path.join(HERE, '%s_%s.glb' % (VERSION, name))
+        out = os.path.join(OUT, '%s_%s.glb' % (VERSION, name))
         bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', use_selection=True, export_yup=True,
                                   export_apply=True, export_materials='EXPORT')
         print('GLB', out, os.path.getsize(out))
@@ -3245,7 +3247,7 @@ for name, (x, y, z, yaw) in LAYOUT.items():
 
 if EXPORT:
     select_only([o for o in col_exp.objects])
-    out = os.path.join(HERE, VERSION + '.glb')
+    out = os.path.join(OUT, VERSION + '.glb')
     bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', use_selection=True, export_yup=True,
                               export_apply=True, export_materials='EXPORT')
     print('GLB', out, os.path.getsize(out))

@@ -6,10 +6,11 @@ Pliki do importu (nazwy z gry, mają znacznik `<nazwa>__ref`; siatki, materiały
 |---|---|---|---|
 | `city_patrician_lt_01` | `dom-patrycjusza/build.py --ver v4`, potem `lzejsze/domy.py patrycjusz` | 10 | 3294 → 3268 |
 | `city_corner_lt_01` | jw., `domy.py narozny` | 10 | 2484 → 2466 |
-| `city_cathedral_01` | `swiatynia/build.py --variant A --version v04` | 39 | 34924 → 34456 |
+| `city_cathedral_01` | `swiatynia/build.py --variant A --version v04` | 39 | 34924 → 34456 (runda 2: bez zmian) |
 | `city_quay_crane_01` | `nabrzeze/build.py --variant 8` | 16 | 1266 → 2500 |
 | `city_tavern_01` | `karczma/build.py` (v03) | 61 | 23705 → 23613 |
-| `city_pawnshop_01` | `lombard/build.py --variant A3` | 65 | 14870 → 14820 |
+| `city_pawnshop_01` | `lombard/build.py --variant A3` | 65 | 14870 → 14484 |
+| `city_townhouse_2f_lt_01` | `kamienice/build.py v4`, potem `lzejsze/domy.py 2f` | 11 | 1886 → 1873 |
 
 Pakowanie: `okna/pakuj.py <zbudowany.glb> <nazwa z gry>`. Porównanie liczbowe: `okna/porownaj_glb.py stary.glb nowy.glb`.
 Stare wersje odbudowane tymi samymi skryptami wyszły identyczne z plikami z gry. Źródła katedry i karczmy pochodzą
@@ -34,7 +35,50 @@ z gałęzi `swiatynia-v1` i `karczma-v2` (nie było ich na main).
 - `tools/kit/town_models.py`: etykiety wersji (`dom-patrycjusza v4`, `nabrzeze v8_zuraw`, `swiatynia v04`, `karczma v03`,
   `lombard vA3`).
 
+## Runda 2 (v2)
+- Katedra: słupki kończą się na granicy ciepłego szkła, sześcioboczne oczko samo w błękitnym polu, na osi okna.
+- Lombard: bez wyciągu (belka, wspornik, koło); po jednym zastrzale na pole na bokach i z tyłu (parter i piętro), szeroka
+  tylna ściana dostała dwa słupki. Siatki `dach_drewno_jasne` i `dach_lina` zostają: deska i zwój liny na parapecie
+  okna szczytu.
+- Kamienica 2p: lukarna bez środkowego słupka, wąskie ościeża przy oknach, szczytowe okienko w jednym kawałku.
+  `city_townhouse_3f_lt_01` i `city_townhouse_narrow_lt_01` nie mają takiego krzyża: odbudowane wyszły identyczne co do
+  bajtu, plików nie ma w folderze.
+- Belki odwrócone na lewą stronę: 24 modele poniżej, przepis `okna/belki.sh` (`build.py --beams-ok`, potem
+  `tools/kit/town_models.py`; stare modele tą samą drogą = pliki z gry). Same obrócone ściany: nazwy, pudełka, pivot,
+  kolory (`Data/KitColors`) i liczba trójkątów bez zmian. Przy okazji: burty barki, liny (tak samo odwrócone) i jasne pola
+  na deskach drogowskazu, których gra nie pokazywała.
+- Bez odwróconych belek, nie ruszane: `city_quay_stairs_01`, `city_street_bench_01`, `city_street_postercolumn_01`,
+  `city_garden_flowerbed_01`, `city_garden_hedge_01` / `_lt_01`.
+- Sprawdzanie: `sprawdz_belki.py` (bryły na lewej stronie), `roznica_scian.py` (ile ścian obrócono), `plecy.py` (ile
+  promieni z oczu gracza trafia w tył ściany).
+
+| GLB | trójkąty przed = po (bez znacznika) | obrócone |
+|---|---|---|
+| `city_fill_drewno` | 1208 | 236 |
+| `city_fill_golebnik` | 796 | 120 |
+| `city_fill_kurnik` | 1381 | 724 |
+| `city_fill_ogrodek` | 1494 | 612 |
+| `city_fill_pranie` | 1018 | 284 |
+| `city_fill_studnia` | 753 | 172 |
+| `city_fill_warsztat` | 1028 | 656 |
+| `city_fill_woz` | 1210 | 688 |
+| `city_garden_appletree_01` | 1776 | 48 |
+| `city_garden_beds_01` | 1990 | 12 |
+| `city_garden_compost_01` | 899 | 128 |
+| `city_garden_pergola_01` | 1820 | 380 |
+| `city_quay_barge_01` | 1542 | 832 |
+| `city_quay_bollards_01` | 1421 | 548 |
+| `city_quay_pier_01` | 2000 | 456 |
+| `city_stallsign_backpack_01` | 1142 | 84 |
+| `city_stallsign_barber_01` | 1176 | 144 |
+| `city_stallsign_fish_01` | 1176 | 156 |
+| `city_stallsign_purse_01` | 1140 | 84 |
+| `city_street_peddlercart_01` | 1215 | 316 |
+| `city_street_rainbarrels_01` | 1048 | 340 |
+| `city_street_signpost_01` | 404 | 104 |
+| `city_street_trough_01` | 348 | 160 |
+| `city_street_well_01` | 1218 | 204 |
+
 ## Zostało
-- Ukośne X z belek na bokach i tyle lombardu (sprzed tej rundy).
-- Ten sam błąd odwróconych belek (`beam()` z `R = Matrix((s, n, t))`, `recalc=False`) jest w skryptach `nabrzeze` v1–v7
-  (pomost, schody, barka), `meble-ulic`, `ogrody`, `szyldy`, `zapelniacze`; GLB tych czterech ostatnich niesprawdzone.
+- Żywopłot (`city_garden_hedge_lt_01`): rant darni u dołu odwrócony (nie z `beam()`), nie ruszany.
+- Kamienica 3p: na szczycie nadal wyciąg z liną i hakiem.

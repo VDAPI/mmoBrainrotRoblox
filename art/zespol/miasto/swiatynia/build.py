@@ -400,10 +400,10 @@ def lancet(cx, z0, hw, zs, glass2=True, frame_w=0.5, frame_t=0.45, mull=True, si
     else:
         slab(glass, lancet_poly(cx, z0, hw, zs, c, n), 'xz', -0.14, 0.05)
     if mull:
-        # tracery (v04): two mullions right up into the arch (three lights), a hexagonal eye between them in the head,
+        # tracery (v04): two mullions as tall as the warm glass (three lights), a hexagonal eye alone in the cool head,
         # no transoms, dark stone / iron
         yy, um = -0.2, hw * 0.4
-        ztop = zs if inner else zs + math.sqrt((hw * (1 + c)) ** 2 - (um + c * hw) ** 2)
+        ztop = zs
         for k in (-1, 1):
             box('maswerk', (cx + k * um, yy, (z0 + ztop) / 2), (0.22, 0.3, ztop - z0))
         if not inner:
