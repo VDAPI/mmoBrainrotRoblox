@@ -55,7 +55,7 @@ PAL = {
     # basalt: near-black blue-grey columns in three tones, a warm rust tone near the lava, slag
     'bazalt': '#3A373F', 'bazalt2': '#49454F', 'bazalt3': '#2D2B32', 'bazalt_r': '#553A32', 'zuzel': '#1A1716',
     # ash: pale dust on column tops and drifts, the trodden path, the mesa top
-    'popiol': '#8E8780', 'popiol2': '#6E6862', 'sciezka': '#7C736A', 'spalone': '#4B4542', 'spalone2': '#3B3634', 'rysa': '#1B1819', 'siarka': '#A89448',
+    'popiol': '#8E8780', 'popiol2': '#6E6862', 'sciezka': '#7C736A', 'spalone': '#594F48', 'spalone2': '#443C38', 'rysa': '#1B1819', 'siarka': '#A89448',
     # lava glow
     'lawa': '#FF5A14', 'zar': '#FF8A2A',
     # nests: charred branches, charcoal, singed straw lining
@@ -452,6 +452,14 @@ def drift(c, rx, ry, h, seed, rz=None, m='popiol'):
     rock(m, c, (rx, ry, h), seed, 12, flat=0.05, rz=rz)
 
 
+# the two circles where the fights are (Data/WorldModels camp: the plaza, the Elite's place): nothing stands in them
+FREE = [(29.0, -40.5, 15.6), (-4.0, -40.8, 20.0)]
+
+
+def free(x, y, r=0.0):
+    return any(math.hypot(x - a, y - b) < q + r for a, b, q in FREE)
+
+
 def crag(name, x, y, H, R, seed, z0=0.0, lean=(0.0, 0.0), flat=0.0, rc=2.0, asp=1.0, cracks=3):
     """A basalt crag: a bundle of hexagonal columns on a hex grid, tallest in the middle, falling off to the edge,
     joints every 8-13 studs, some tops broken at a slant, ash on the flat tops; lava glowing in the seams at the foot,
@@ -527,6 +535,8 @@ def crag(name, x, y, H, R, seed, z0=0.0, lean=(0.0, 0.0), flat=0.0, rc=2.0, asp=
             a = rr.uniform(0, 6.28)
             d = R + rr.uniform(0.8, 4.0)
             px, py = x + d * math.cos(a), y + d * math.sin(a)
+            if free(px, py, 3.0):
+                continue
             if rr.random() < 0.55:
                 L = rr.uniform(3, 6)
                 b = rr.uniform(0, 6.28)
@@ -541,7 +551,7 @@ def crag(name, x, y, H, R, seed, z0=0.0, lean=(0.0, 0.0), flat=0.0, rc=2.0, asp=
         for k in range(2):
             a = rr.uniform(0, 6.28)
             drift((x + (R + 1.5) * math.cos(a), y + (R + 1.5) * math.sin(a), 0.0), R * 0.55, R * 0.32, 1.2,
-                  seed * 5 + k, a)
+                  seed * 5 + k, a, 'popiol2')
     return top
 
 
@@ -774,8 +784,8 @@ def plateau():
                    top=rr.choice(('bazalt2', 'bazalt')))
     # burnt ground and gouges where the mother lands, before her nest
     K.scorch((3.0, 9.5, PTOP), 4.4, 801, 'spalone', 'spalone2', 1.35, 0.5)
-    K.claws((-5.5, 6.5, PTOP), 1.2, 6.0, 802, 'rysa', 'popiol2', 4, 1.0)
-    K.claws((9.5, 12.5, PTOP), 2.0, 5.0, 803, 'rysa', 'popiol2', 3, 1.0)
+    K.claws((-5.5, 6.5, PTOP), 1.2, 6.0, 802, 'spalone2', 'popiol2', 4, 1.0)
+    K.claws((9.5, 12.5, PTOP), 2.0, 5.0, 803, 'spalone2', 'popiol2', 3, 1.0)
     # ash blown against the back edge, fallen drums
     for k, (x, y) in enumerate(((-16, 30.0), (3, 31.0), (18, 28), (19.5, 9))):
         drift((x, y, PTOP - 0.1), 3.2, 1.9, 0.9, 700 + k)
@@ -818,10 +828,12 @@ def ramp():
                 if z > 13.5:
                     h = min(h, PTOP - 0.1)
             elif d <= W + 2.0:
+                if free(p.x, p.y, 0.6):
+                    continue
                 # the brink: broken lower, level or standing up as a kerb
                 h, kind = z + rr.choice((-1.6, -0.9, -0.5, 0.35, 0.8, 1.25)), 'edge'
             else:
-                if rr.random() < 0.6:
+                if rr.random() < 0.6 or free(p.x, p.y, 0.8):
                     continue
                 h, kind = z * rr.uniform(0.3, 0.72), 'edge'
             if h < 0.45:
@@ -835,7 +847,7 @@ def ramp():
         tilt = (rr.uniform(-0.035, 0.035), rr.uniform(-0.035, 0.035)) if kind == 'walk' else (rr.uniform(-0.2, 0.2), rr.uniform(-0.2, 0.2)) \
             if rr.random() < 0.5 else (0.0, 0.0)
         tone = rr.choice(('bazalt', 'bazalt2', 'bazalt3', 'bazalt') if h > 2.5 or kind == 'walk' else ('bazalt_r', 'bazalt', 'bazalt3'))
-        top = rr.choice(('sciezka', 'sciezka', 'sciezka', 'popiol', 'popiol2')) if kind == 'walk' else ('popiol2' if rr.random() < 0.12 else tone)
+        top = rr.choice(('sciezka', 'sciezka', 'sciezka', 'popiol2', 'popiol2')) if kind == 'walk' else ('popiol2' if rr.random() < 0.12 else tone)
         foot = max(-0.6, low - 0.9) if low > 0.5 else -0.6
         if h - foot > 7 and kind == 'edge':
             stacked(p.x, p.y, 0.0, h, r, ro, (0, 0), rr, tone, tilt=tilt, top=top, worn=0.25, hide=max(0.0, foot))
@@ -991,7 +1003,7 @@ def camp():
         a = rr.uniform(0, 6.28)
         d = rr.uniform(3, 11)
         scale_((cx - 1 + d * math.cos(a), cy + 1 + d * math.sin(a), 0.03), rr.uniform(0, 6.28), rr.uniform(0.9, 1.4))
-    K.claws((cx + 9.5, cy + 1.6, 0.0), -0.9, 6.5, 811, 'rysa', 'popiol2', 4, 1.0)
+    K.claws((cx + 9.5, cy + 1.6, 0.0), -0.9, 6.5, 811, 'spalone2', 'popiol2', 4, 1.0)
 
 
 def stumps(items, seed):
@@ -1007,19 +1019,19 @@ def base_props():
     global GROUP
     GROUP = 'kosci'
     # the Elite's place (-4, -40.8, r 18.4) and the plaza (29, -40.5, r 14) stay free; the things stand on their rims
-    K.ribs((-12.5, -62.6, 0.0), 0.28, 13.0, 6.4, 61, pairs=7, broken=(2,))
-    K.drake_skull((-0.6, -60.9, 0.0), 2.35, 1.75)
-    K.ribs((42.6, -61.0, 0.0), 1.9, 9.0, 5.2, 62, pairs=5, broken=(1,))
-    K.drake_skull((39.5, -53.9, 0.0), -0.5, 1.15)
+    K.ribs((-12.5, -64.4, 0.0), 0.22, 13.0, 6.4, 61, pairs=7, broken=(2,))
+    K.drake_skull((-0.4, -63.2, 0.0), 2.2, 1.75)
+    K.ribs((41.5, -63.0, 0.0), 1.95, 12.0, 7.4, 62, pairs=6, broken=(1,))
+    K.drake_skull((42.2, -53.6, 0.0), -0.9, 1.35)
     bone_pile((-42.0, -20.0, 0.0), 4, 65)
     GROUP = 'rekwizyty'
     rr = random.Random(77)
     s = 3.35
     stumps([(-29.5, -51.0, 5.2), (-29.5 + s * 0.97, -51.0 - s * 0.6, 3.4), (-29.5 + s * 0.05, -51.0 - s * 1.05, 6.8), (-33.2, -52.6, 2.4),
             (-25.6, -55.9, 1.5)], 821)
-    stumps([(54.0, -57.5, 12.5), (54.0 + s * 0.97, -57.5 - s * 0.6, 9.0), (54.0 + s * 0.05, -57.5 - s * 1.05, 10.2),
-            (54.0 + s * 0.92, -57.5 + s * 0.45, 7.4), (54.0 - s * 0.05, -57.5 + s * 1.02, 6.0), (54.0 - s * 0.95, -57.5 + s * 0.55, 3.6),
-            (54.0 - s * 0.92, -57.5 - s * 0.5, 7.0), (54.0 - s * 0.9, -57.5 - s * 1.5, 3.0), (54.0 - s * 1.9, -57.5, 1.8)], 822)
+    stumps([(54.0, -57.5, 17.5), (54.0 + s * 0.97, -57.5 - s * 0.6, 12.5), (54.0 + s * 0.05, -57.5 - s * 1.05, 14.5),
+            (54.0 + s * 0.92, -57.5 + s * 0.45, 9.5), (54.0 - s * 0.05, -57.5 + s * 1.02, 6.8), (54.0 - s * 0.95, -57.5 + s * 0.55, 3.6),
+            (54.0 - s * 0.92, -57.5 - s * 0.5, 8.6), (54.0 - s * 0.9, -57.5 - s * 1.5, 3.0), (54.0 - s * 1.9, -57.5, 1.8)], 822)
     pole('bazalt_r', (-24.0, -58.5, 0.9), (-21.6, -55.8, 1.0), 1.25, 6, roll=0.52)
     # burnt ground and gouges of the fight, flat under the feet
     for k in range(16):
@@ -1033,7 +1045,7 @@ def base_props():
     K.scorch((-2.5, -55.5, 0.0), 3.4, 834, 'spalone', None, 1.5, 0.1)
     for k, (x, y, a, L, n) in enumerate(((3.0, -45.5, 0.55, 8.0, 4), (-14.0, -36.0, -0.5, 6.5, 3), (24.0, -36.5, 2.3, 7.0, 4),
                                          (36.5, -36.5, 0.9, 5.5, 3), (-3.5, -51.5, 0.1, 6.0, 3))):
-        K.claws((x, y, 0.0), a, L, 840 + k, 'rysa', 'popiol2', n, 1.05)
+        K.claws((x, y, 0.0), a, L, 840 + k, 'spalone2', 'popiol2', n, 1.05)
     # shed scales over the base and the mesa (they fall when the wyverns dive)
     for k in range(22):
         if k < 15:
@@ -1044,8 +1056,8 @@ def base_props():
             x, y, z = px * rr.uniform(0, 1), PCY + py * rr.uniform(0, 1), PTOP + 0.03
         scale_((x, y, z), rr.uniform(0, 6.28), rr.uniform(0.9, 1.5))
     # ash drifts along the edges of the base (the middle stays open)
-    for k, (x, y, a) in enumerate(((-44, -50, 0.3), (-62, -26, 1.2), (64, -26, 1.8), (30, -28.5, 2.2), (-36, -56, 0.5))):
-        drift((x, y, 0.0), rr.uniform(4, 6), rr.uniform(2.2, 3.0), rr.uniform(0.8, 1.2), 1400 + k, a)
+    for k, (x, y, a) in enumerate(((-44, -50, 0.3), (-62, -26, 1.2), (64, -26, 1.8), (-36, -56, 0.5))):
+        drift((x, y, 0.0), rr.uniform(4, 6), rr.uniform(2.2, 3.0), rr.uniform(0.8, 1.2), 1400 + k, a, 'popiol2')
     # a few long glowing cracks across the open base (they lead the eye to the ramp)
     crack((-12.0, -40.0), 0.25, 14, 1501, 0.5)
     crack((14.0, -48.0), 1.9, 12, 1502, 0.45)

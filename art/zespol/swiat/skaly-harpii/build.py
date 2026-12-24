@@ -1029,7 +1029,7 @@ def ramp():
     run = lambda pts, z: [(p.x, p.y) for p in pts]
     rnd = random.Random(56)
     for k, (z0, z1) in enumerate(zip(BEDS, BEDS[1:])):
-        o = (0.75, 0.0)[k % 2] + (5 - k) * 0.12
+        o = (0.5, -0.1)[k % 2] + (5 - k) * 0.07
         bed(run(offset(-W - 0.15 - o), 0), z0, z1 if k < 5 else 15.0, rnd, k, depth=1.2 + o, top=level, ice=0.25,
             snow=0.0, wide=(3.0, 6.5) if k % 2 == 0 else (2.4, 4.6))
     inner = [(p.x, p.y) for p in offset(W + 0.9)][:2]
@@ -1040,7 +1040,7 @@ def ramp():
         p = at(l, 0)
         boulder(('skala', 'skala3', 'skala2')[k % 3], (p.x, p.y, height(l) + 0.1), (s * 1.2, s * 0.85, s), 950 + k, 0.25, 10)
     low = offset(-W - 3.6)
-    for k, (i, t, s) in enumerate(((0, 0.45, 1.5), (0, 0.6, 0.9), (1, 0.1, 2.0), (1, 0.24, 1.1), (1, 0.85, 1.7), (2, 0.5, 2.2), (2, 0.75, 1.2),
+    for k, (i, t, s) in enumerate(((0, 0.45, 1.5), (0, 0.6, 0.9), (1, 0.72, 1.1), (1, 0.85, 1.8), (2, 0.2, 1.0), (2, 0.5, 2.2), (2, 0.75, 1.2),
                                    (3, 0.4, 1.9), (4, 0.3, 1.3), (4, 0.55, 2.0))):
         p = low[i].lerp(low[i + 1], t)
         boulder(('skala', 'skala3', 'skala2')[k % 3], (p.x, p.y, s * 0.35), (s * 1.35, s, s * 0.95), 900 + k, 0.3)
@@ -1281,7 +1281,7 @@ def layout():
     nest('gniazdo_polka_1', l1, 3.0, 109, eggs=1, loot=0, bones=1, rags=1, strands=3, under=0.4)
     nest('gniazdo_polka_5', l5, 3.0, 110, eggs=0, loot=1, bones=1, rags=1, strands=3, under=0.4)
     nest('gniazdo_dol', (-31.5, -44.0, 0.0), 5.4, 111, eggs=2, loot=2, bones=3, rags=3, under=0.2, strands=5)
-    nest('gniazdo_plaskowyz', (17.0, 5.6, PTOP + 0.45), 4.2, 112, eggs=0, loot=2, bones=2, rags=2, under=0.2, strands=5)
+    nest('gniazdo_plaskowyz', (14.5, 4.0, PTOP + 0.45), 4.2, 112, eggs=0, loot=2, bones=2, rags=2, under=0.2, strands=5)
     base_props()
     fissures()
 

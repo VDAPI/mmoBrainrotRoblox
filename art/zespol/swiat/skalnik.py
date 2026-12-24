@@ -282,13 +282,13 @@ class Kit:
             l0 = L * (1.0 - 0.18 * abs(k - (n - 1) / 2)) * rr.uniform(0.92, 1.05)
             f = 1.0 + 0.25 * (k % 2)
             for side in (-1, 1):
-                a = [P(-l0 / 2, v0 * 0.8, 0.0), P(-l0 * 0.1, v0 + side * 0.28 * f, 0.13), P(l0 / 2, v0 * 1.3, 0.02)]
+                a = [P(-l0 / 2, v0 * 0.8, 0.0), P(-l0 * 0.1, v0 + side * 0.22 * f, 0.13), P(l0 / 2, v0 * 1.3, 0.02)]
                 b = [P(-l0 / 2, v0 * 0.8, 0.0), P(-l0 * 0.12, v0 + side * 0.62 * f, -0.1), P(l0 / 2, v0 * 1.3, 0.0)]
                 t = P(-l0 * 0.1, v0 + side * 0.46 * f, 0.24)
                 fs = [[a[0], a[1], t], [a[1], a[2], t], [b[1], b[0], t], [b[2], b[1], t]]
                 for q in fs:
                     self.face(lip, q if side < 0 else list(reversed(q)))
-            self.face(m, [P(-l0 / 2, v0 * 0.8, 0.02), P(-l0 * 0.1, v0 - 0.30 * f, 0.14), P(l0 / 2, v0 * 1.3, 0.02), P(-l0 * 0.1, v0 + 0.30 * f, 0.14)])
+            self.face(m, [P(-l0 / 2, v0 * 0.8, 0.02), P(-l0 * 0.1, v0 - 0.24 * f, 0.14), P(l0 / 2, v0 * 1.3, 0.02), P(-l0 * 0.1, v0 + 0.24 * f, 0.14)])
 
     def fissure(self, m, tree, start, into, down, length, seed, w=0.22, steps=6, wob=0.45, lift=0.06):
         """a dark crack drawn down a rock face: a zigzag strip laid on the mesh `tree` (BVHTree), pinching out below.
