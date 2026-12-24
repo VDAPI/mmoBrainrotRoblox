@@ -178,7 +178,13 @@ MARKER = {'city_fencepost_04': (0.4, 0.5), 'city_lilies_01': (0.3, 0.2), 'city_f
           'city_fieldgate_01': (0.6, 0.5)}
 
 
+# 2026-12-24 (tools/cityview): models whose paving is lone sheets turned face down (Roblox draws one side only)
+FLIP_TILES = {'city_pathsquare_01', 'city_barracks_01'}
+
+
 def export(objs, name, path):
+    if name in FLIP_TILES:
+        flip_lone_tiles(objs)
     side, mid = MARKER.get(name, (1.0, 0.5))
     cube = bpy.data.meshes.new(name + '__ref')
     bm = bmesh.new()

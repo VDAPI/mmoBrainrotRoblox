@@ -1,0 +1,5 @@
+MIASTO, poprawki 2026-12-24 (2 pliki, zastępują modele o tych samych nazwach w Assets.Kit.city)
+Import 3D jak zwykle, potem sort_imports.luau (sam podmienia stary model).
+
+city_pathsquare_01.glb  Plac Czterech Ścieżek: widać cały bruk (wcześniej w grze brakowało ok. 2/3 płyt)
+city_barracks_01.glb    Koszary: widać całą ziemię dziedzińca

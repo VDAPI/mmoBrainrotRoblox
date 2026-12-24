@@ -8788,3 +8788,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   rzeźbionych fryzurach: wystają za kołnierz do 0,21, 0,07 i 0,23). Kapelusz Wędrowca: widać tylko krótką, kucyk i wojownika, dolną część.
 - Barwi się: Władca czerń munduru, peleryny i kołnierza, Wędrowiec indygo szaty i kamizeli. Ikony w `ui_shop_10.png` (pola 7 i 8), arkusz
   czeka na Gwiezdną Suknię.
+
+## 2026-12-24 miasto: poprawki po nocnych testach w grze
+- Klient przygotowuje otwarte mapy po jednej na klatkę (`TownDetailController.warmOpenWorld`): sześć naraz przekraczało limit czasu skryptu.
+  `TownTerrain` pomija płaskowyże, rampy i wodę poza zasięgiem punktu, `TownGen.all` liczy każdy punkt raz: te same liczby co do bitu, 4x szybciej.
+  Serwer robi pauzę po każdym modelu miasta (`TownModels.place` / `placeBridges` z `pace`).
+- Szablony modeli Blendera miasta w `Data/Kit` (`city_*` z wpisem w `KitColors`) dostają pół obrotu (`Kit.importTurned`): Import 3D kładzie
+  przód GLB na -Z, a wpisy (`turn`, `anchor`) zakładały +Z. Wpisów nie przepisujemy; nowe piszemy dalej dla przodu +Z.
+- Noc w mieście: jaśniejszy `cityNight`, `MapLooks.nightGrade` (kontrast dnia dusił cienie do czerni), latarnia uliczna 30 / 1,8, każde
+  światło „lamp” co najmniej `Config.LampLight` (18 / 1,4), światło przy każdym straganie i latarni cmentarza.
+- `LightBudget.Arrived`: światło, które przy streamingu dotarło po znaczniku, też wchodzi do budżetu i do cyklu nocy.

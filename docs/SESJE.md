@@ -18577,3 +18577,9 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `Data/Cosmetics` (`bodyB`, ceny), `HeadB.OUTFIT_STYLES` + `HeadPieces.hidesHair` + `AvatarBuild`, testy `headb.spec` i `wardrobeshelf.spec`,
   2 pola w `ui_shop_10.png`, barwniki (`barwniki.py`, `Data/OutfitDyes`, `dyes_9.fbx`). Paczka: `garderoba/do_importu/R14-stroje` +
   `CO-WGRAC-R14-stroje.txt`. Bez Studio.
+
+## 2026-12-24 miasto: poprawki po nocnych testach w grze
+- `TownDetailController`, `TownTerrain`, `TownGen`, `TownModels`, `Layouts/city` (limit czasu, czas budowy); `KitAssets`, `Data/Kit` (obrót);
+  `Maps`, `MapLooks`, `LightBlend`, `WorldController`, `BlueprintBuild`, `LightBudget`, `RegionLightController`, `TownFxController`, `Structures`,
+  `Props`, `Graveyard` (noc); `city_arena_01` (kolory posągów pod nazwami siatek), `tools/kit/town_models.py` (`FLIP_TILES`).
+- Do importu ponownie `city_pathsquare_01` i `city_barracks_01`. Nie widziane jeszcze w Studio.
