@@ -1,21 +1,22 @@
-# Wpisy do plików wspólnych: postac.awans_uklady v4
+# Wpisy do plików wspólnych: postac.awans_uklady v5
 
 ## Wgranie (właściciel albo operator-studio)
-Komplet leży w `/mnt/project-files/zespol/postac/R14/awans_uklady/v4_do_wgrania/` (zastępuje foldery v1–v3; żaden plik z nich
+Komplet leży w `/mnt/project-files/zespol/postac/R14/awans_uklady/v5_do_wgrania/` (zastępuje foldery v1–v4; żaden plik z nich
 nie był wgrany). Źródła: `art/vfx/`, `art/zespol/postac/awans_uklady/`.
-1. 20 tekstur według `docs/ANIMACJE.md` §8 „Wgranie”, ID do `src/shared/Data/VfxTextures.luau` (`id = "rbxassetid://…"`):
+1. 21 tekstur według `docs/ANIMACJE.md` §8 „Wgranie”, ID do `src/shared/Data/VfxTextures.luau` (`id = "rbxassetid://…"`):
    `band_soft` → `bandSoft`, `aurora` → `aurora`, `rune_sign` → `runeSign`, `rune_sign_b` → `runeSignB`, `rune_sign_c` → `runeSignC`,
    `frost_star` → `frostStar`, `frost_arm` → `frostArm`, `rime` → `rime`, `light_shaft` → `lightShaft`, `voice_arc` → `voiceArc`,
    `wreath` → `wreath`, `moon_crescent` → `moonCrescent`, `moon_half` → `moonHalf`, `moon_full` → `moonFull`, `wolf_howl` → `wolfHowl`,
    `fire_tongue` → `fireTongue`, `corona` → `corona`, `flower_petal` → `flowerPetal`,
-   `scorch` → `scorch`, `aurora_ground` → `auroraGround`.
+   `scorch` → `scorch`, `aurora_ground` → `auroraGround`, `oath_ring` → `oathRing`.
+   Nowe w v5: tylko `oath_ring` (krąg z podziałką i 12 nierównymi promieniami, awans bez kosmetyku); reszta bez zmian od v4.
    Nowe w v4: `scorch` (wypalony krąg z żarem), `aurora_ground` (odbicie zorzy). Przerysowane w v4: `rime` (gałązki na brzegu),
    `fire_tongue` (dolna trzecia pusta).
    Nowe w v3: `rune_sign_b`, `rune_sign_c`, `frost_arm`, `rime`, `light_shaft`, `voice_arc`, `wreath`. Przerysowane: `wolf_howl`
    (zamknięty pysk), `fire_tongue` (wygaszony dół). Znaki run są własne: celowo nie przypominają odala ani sig (zakaz Roblox).
 2. `lu_crystal.fbx` → `ReplicatedStorage.Assets.Vfx.lu_crystal` (jeden MeshPart, 46 trójkątów, bez tekstury). Używa go Mroźny krąg
    (kryształy i odłamki) i Żarzące iskry (bryły lawy).
-3. Ikony `ikony/*.png` (15 × 512, wszystkie nowe; w v4 zmienione 9, Śnieżyca pokazuje lej wstęg) → `tylko_2d/kosmetyki`, `import_ui.py --only kosmetyki`, wgranie atlasu `shop`.
+3. Ikony `ikony/*.png` (15 × 512, wszystkie nowe; w v5 zmieniony tylko Awans Wycia i lekko Śnieżyca) → `tylko_2d/kosmetyki`, `import_ui.py --only kosmetyki`, wgranie atlasu `shop`.
 
 ## Zapas przed wgraniem
 - Bez swoich obrazów trzy style grają **stary efekt** sprzed 2026-12-23 (`LevelUpScene.NEEDS`, funkcja `before`): Awans Wycia
@@ -24,13 +25,13 @@ nie był wgrany). Źródła: `art/vfx/`, `art/zespol/postac/awans_uklady/`.
 - Reszta gra nową scenę od razu, a brakujący obraz zastępuje pole `stand` (np. `frostArm` → `snowflake`, `wreath` i `rime` →
   `dustRing`, `runeSign*` → `star`, `lightShaft` → `glow`). Płomień Serii ma do wgrania `scorch` ciemny krąg pyłu z żarem, Awans Zorzy bez
   `auroraGround` dwie plamy światła jak w v3, Żarzące iskry bez `fireTongue` stare położenie języków ognia. Księżycowy Ogień ma wtedy gładką czarną kulę zamiast tarczy z kraterami.
-  Bez `lu_crystal` kryształy i lawa to pary klinów. Podgląd: `v4_04_przed_wgraniem_tekstur.png`.
+  Bez `lu_crystal` kryształy i lawa to pary klinów. Awans bez kosmetyku nie czeka na nic: miecz jest z części, a krąg zastępuje wgrany `runeWarrior` (trzy miecze). Podgląd: `v5_04_przed_wgraniem_tekstur.png`.
 
 ## Zmienione pliki wspólne (już na gałęzi)
 - `Data/Cosmetics.luau`: `LevelUpStyle` ma 16 układów zamiast 5, każdy kosmetyk `levelup_*` ma własny. Ceny i kolory bez zmian.
 - v4: `Data/Localization/pl.luau` i `en.luau`: `cosmetic.levelup_quarry` = „Trofeum Łowcy” / „Hunter's Trophy” (id bez zmian);
   `wiki/src/data`, `docs/PRZEDMIOTY.md` przeliczone.
-- `Data/VfxTextures.luau` (20 wpisów; `petal` i `flame` bez zbędnego `stand`), `Data/VfxMeshes.luau` (`lu_crystal`), `Logic/CosmeticRules.luau` (domyślny `herald`).
+- `Data/VfxTextures.luau` (21 wpisów; `petal` i `flame` bez zbędnego `stand`), `Data/VfxMeshes.luau` (`lu_crystal`), `Logic/CosmeticRules.luau` (domyślny `herald`).
 
 ## docs/DECYZJE.md
 - 2026-12-23 postac Awans: każdy z 15 stylów i awans bez kosmetyku to osobna scena w `Logic/LevelUpScene` (aktorzy = czyste
@@ -46,13 +47,16 @@ nie był wgrany). Źródła: `art/vfx/`, `art/zespol/postac/awans_uklady/`.
   każda inna scena ma własny ślad na ziemi. Nowe pola aktora: `half` (jeden klin szpica) i `tip` (koniec wstęgi gaśnie).
 - v4: fala światła na ziemi już tylko w 2 scenach (bez kosmetyku, Awans Wycia), limit w teście 3. Śnieżyca: 7 płatków z jednej
   tekstury (wielki i wieniec 6), drobne to cząsteczki; przed postacią wstęgi mają 30% krycia.
+- v5: awans bez kosmetyku to wzniesiony miecz (zamiast grotu): wychodzi z kręgu na ziemi, w 0,80 s błysk na ostrzu i fala światła
+  od stóp razem, wszystko gaśnie jednym ruchem do 1,77 s. Śnieżyca: 7 płatków w trzech rozmiarach (1 / 1,6 / 2,4) jedzie po łuku
+  wiru zamiast wieńca; pole `turning` wstęgi = pętla wokół postaci, w garderobie rysowana miękkimi plamami (bez uciętych końców).
 
 ## docs/SESJE.md
-- postac.awans_uklady v4: `Logic/LevelUpScene`, `Vfx/LevelUpFx`, `EffectsController`, `Vfx/PreviewFx`, `Logic/PreviewFxPlan`,
+- postac.awans_uklady v5: `Logic/LevelUpScene`, `Vfx/LevelUpFx`, `EffectsController`, `Vfx/PreviewFx`, `Logic/PreviewFxPlan`,
   `Wardrobe/Preview`, `tests/levelupscene.spec`, `tools/vfx/levelup_textures.py`, `tools/vfx/lu_crystal.py`, `tools/postac/awans`.
 
 ## docs/PROGRESS.md
-- Awans: czeka na wgranie 20 tekstur, bryły `lu_crystal` i 15 ikon; w Studio niesprawdzony (góra/dół obrazu zorzy na wiązce, bloom, ostre promienie z wiązek o `CurveSize` 0, jasność złotego grota z części Neon).
+- Awans: czeka na wgranie 21 tekstur, bryły `lu_crystal` i 15 ikon; w Studio niesprawdzony (góra/dół obrazu zorzy na wiązce, bloom, ostre promienie z wiązek o `CurveSize` 0, jasność miecza z części Neon).
 
 ## docs/JAK-DODAC.md
 - **Styl awansu**: scena w `Logic/LevelUpScene.scenes`, jej nazwa w `STYLES` i w `Cosmetics.LevelUpStyle`, `levelup.style` kosmetyku.

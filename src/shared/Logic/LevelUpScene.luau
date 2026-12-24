@@ -317,7 +317,7 @@ scenes.herald = function(c1, c2)
 		stay = true,
 		pose = function(t)
 			local strike = out(UP, UP + 0.12, t)
-			local d = 7.6 * (0.2 + 0.8 * out(STRUCK, 0.55, t)) + 1.9 * strike
+			local d = 7.6 * (0.2 + 0.8 * out(STRUCK, 0.55, t)) + 0.9 * strike
 			return 0,
 				0.06,
 				0,
@@ -330,7 +330,7 @@ scenes.herald = function(c1, c2)
 				mix(0.62, 1, strike) * line(STRUCK, STRUCK + 0.08, t) * left(t)
 		end,
 	})
-	wave(s, "#FFE3A0", 12, UP - 0.08, 0.75)
+	wave(s, "#FFE3A0", 12, UP - 0.1, 0.75)
 	shine(s, c1, 7, UP - 0.1, END, 0.55, true)
 
 	-- the sword: metal in flat tones, the light side and the dark one of a blade with a ridge, a pale edge round it, a
@@ -1685,17 +1685,16 @@ scenes.blizzard = function(c1, c2)
 		table.insert(s.actors, {
 			kind = "image",
 			texture = "frostStar",
-			-- what flies behind is a shade bluer
-			color = if row[3] == BIG then WHITE elseif i % 2 == 1 then "#DDEEFC" else "#B9DBF6",
+			color = if n % 2 == 0 then WHITE else "#C4E2FA",
 			pose = function(t)
 				local open = burst(t)
 				local free = math.max(0, t - BURST)
 				local a0 = n * 2.4 + 9 * math.min(t, BURST)
-				local high = (0.8 + 1.1 * n) * ease(0, 0.6, t)
+				local high = (0.8 + 1.3 * n) * ease(0, 0.6, t)
 				local x0, y0, z0 = funnel(a0, high, math.min(t, BURST))
 				local a = a0 + 2.6 * (1 - math.exp(-3 * free))
 				local z = cos(a) * row[1]
-				local d = mix(0.9, row[3], open)
+				local d = mix(0.9075, row[3], open)
 				local tilt = open * (row[4] + 0.15 * sin(4 * free + n))
 				-- one that is still low before the figure waits for the burst to be seen again
 				local first = if i == 7 then line(BURST - 0.05, BURST + 0.1, t) else 1
