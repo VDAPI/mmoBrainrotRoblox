@@ -85,7 +85,7 @@ return table.freeze({
 		city_bridge_castle_01_stone_wet = "#45474A",
 	}),
 	city_bridge_mage_02 = table.freeze({ -- most-maga v5.glb
-		city_bridge_mage_01_crystal = "#7FB8FF",
+		city_bridge_mage_01_crystal = "#5A8CD2",
 		city_bridge_mage_01_joint = "#4A4846",
 		city_bridge_mage_01_lantern = "#FFB35C",
 		city_bridge_mage_01_metal = "#1E1E22",
