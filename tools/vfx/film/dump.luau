@@ -4,7 +4,7 @@
 -- same "SkillFx" events the server sends (the event lists below follow server/Skills/Types/* and SkillService), the
 -- figure moves by Data/SkillMotions through Logic/SkillPose like Controllers/AnimationController.
 --   lune run tools/vfx/film/dump.luau OUT_DIR [--dist N] [--hits N] [--rank N] [--low] [--extras] [--weapon type]
---       [--motion file.luau] [--seed N] [--el element|none] [--party N] -- id [id...]
+--       [--motion file.luau] [--seed N] [--el element|none] [--party N] [--window] -- id [id...]
 -- Writes OUT_DIR/<id>.rec.json per skill (read by render.mjs). One Lune process films one skill at a time with a fresh
 -- pool, so nothing leaks from one skill into the next: film.sh runs one process per skill.
 
@@ -39,7 +39,7 @@ do
 			rest = true
 		elseif rest then
 			table.insert(ids, a)
-		elseif a == "--low" or a == "--extras" or a == "--ally" or a == "--full" then
+		elseif a == "--low" or a == "--extras" or a == "--ally" or a == "--full" or a == "--window" then
 			opt[string.sub(a, 3)] = true
 		elseif string.sub(a, 1, 2) == "--" then
 			i += 1
@@ -717,6 +717,28 @@ local function tracePoints()
 	end
 end
 
+-- The 2D sprites over the window's viewport (Vfx/ViewportFx), in the order they are drawn.
+local function sampleSprites(frame, viewport)
+	frame.sprites = {}
+	local layer = viewport:FindFirstChild("VaelthornFx")
+	for _, l in if layer then layer:GetChildren() else {} do
+		if l:IsA("ImageLabel") and l.Visible and l.ImageTransparency < 0.995 then
+			local rect, from = l.ImageRectSize, l.ImageRectOffset
+			table.insert(frame.sprites, {
+				num(l.Position.X.Offset),
+				num(l.Position.Y.Offset),
+				num(l.Size.X.Offset),
+				num(l.Size.Y.Offset),
+				num(l.Rotation),
+				tex(l.Image),
+				col(l.ImageColor3),
+				round(1 - l.ImageTransparency),
+				{ num(from.X), num(from.Y), num(rect.X), num(rect.Y) },
+			})
+		end
+	end
+end
+
 local function sampleFigures(frame)
 	frame.figures = {}
 	for i, f in figures do
@@ -738,6 +760,35 @@ end
 -- The server's part: which SkillFx events a cast sends and when --------------------------------------------------------
 
 local ROOT_Y = HIP + ROOT_UP
+local WINDOW_EYE, WINDOW_AT = Vector3.new(9.5, 11, -14), Vector3.new(-0.6, 2.9, 2.2) -- (Preview.luau EYE, AT)
+local WINDOW_FAR_EYE, WINDOW_FAR_AT = Vector3.new(14, 19, -19), Vector3.new(-0.6, 1.5, 3.5) -- (FAR_EYE, FAR_AT, FAR)
+local WINDOW_FAR = {
+	advanceOrder = true,
+	battleCry = true,
+	divineIntervention = true,
+	duel = true,
+	guardianAngel = true,
+	hammerOfHeaven = true,
+	lastBastion = true,
+	meteor = true,
+	meteorStorm = true,
+	snarefield = true,
+	warBanner = true,
+	wheelOfFortune = true,
+}
+local WINDOW_DUMMIES = { { 0, 6.5 }, { 4, 9.5 }, { -3, 11.5 } } -- (DUMMIES, STRIKES)
+local WINDOW_STRIKES = {
+	beam = true,
+	chain = true,
+	charge = true,
+	circleSelf = true,
+	circleTarget = true,
+	cone = true,
+	debuff = true,
+	line = true,
+	projectile = true,
+	target = true,
+}
 local REACH = { circleSelf = 5, groupHeal = 5, groupBuff = 6, shout = 6 }
 local SUPPORT = {
 	buff = true,
@@ -789,7 +840,26 @@ local function run(skillId)
 	monsters.Parent = M.workspace
 	local origin = Vector3.new(0, ROOT_Y, 0)
 	local front = Vector3.new(0, ROOT_Y, -dist)
-	local caster = figure("Caster", class, origin, front, M.workspace, "p1")
+	-- --window: the skill window's preview (UI/Screens/SkillsWindow/Preview: the same camera, a copy looking along +Z)
+	local windowWorld, windowFrame, windowCamera = nil, nil, nil
+	local windowEye, windowAt = WINDOW_EYE, WINDOW_AT
+	if opt.window then
+		if WINDOW_FAR[skillId] then
+			windowEye, windowAt = WINDOW_FAR_EYE, WINDOW_FAR_AT
+		end
+		windowFrame = M.new("ViewportFrame", "Preview")
+		windowFrame._p.AbsoluteSize = roblox.Vector2.new(675, 425)
+		windowCamera = M.new("Camera", "Camera")
+		windowCamera.FieldOfView = 42
+		windowCamera.CFrame = CFrame.lookAt(windowEye, windowAt)
+		windowCamera.Parent = windowFrame
+		windowFrame.CurrentCamera = windowCamera
+		windowWorld = M.new("WorldModel", "World")
+		windowWorld.Parent = windowFrame
+		windowFrame.Parent = M.workspace
+		front = Vector3.new(0, ROOT_Y, dist)
+	end
+	local caster = figure("Caster", class, origin, front, windowWorld or M.workspace, if windowWorld then nil else "p1")
 	hold(caster, weapon, true)
 	if poolOf[skillId] == "onehand" and string.sub(weapon, -2) == "1h" then
 		hold(caster, "shield", false)
@@ -805,14 +875,22 @@ local function run(skillId)
 		table.insert(dummies, d)
 		return d
 	end
-	if kind == "heal" or kind == "hot" or kind == "shield" or kind == "guard" or kind == "resurrect" then
+	if windowWorld then
+		for i, at in if WINDOW_STRIKES[kind] then WINDOW_DUMMIES else {} do
+			if i == 1 or kind == "chain" then
+				local d = figure(`Post{i}`, "dummy", Vector3.new(at[1], ROOT_Y, at[2]), origin, windowWorld, nil)
+				d.model:SetAttribute("PreviewDummy", true)
+				table.insert(dummies, d)
+			end
+		end
+	elseif kind == "heal" or kind == "hot" or kind == "shield" or kind == "guard" or kind == "resurrect" then
 		if opt.ally or kind == "guard" or kind == "resurrect" then
 			local d = math.min(dist, 9)
 			allyTarget = figure("Ally", "ally", Vector3.new(0, ROOT_Y, -d), origin, M.workspace, "p2")
 			hold(allyTarget, "sword1h", true)
 			M.addPlayer("Sojusznik", allyTarget.model, false)
 		end
-	elseif not support then
+	elseif not support and not windowWorld then
 		-- (a trap's prey starts outside it and walks in: HANDLE.trap)
 		dummy(0, if kind == "trap" then -(if skill.target == "point" then dist else 0) - radius - 6 else -dist)
 		if kind == "chain" then
@@ -1365,7 +1443,7 @@ local function run(skillId)
 			fx({ v = "falconEnd" })
 		end)
 	end
-	if kind == "companion" then
+	if kind == "companion" and not windowWorld then
 		dummy(0, -10)
 		target = dummies[1]
 		animate(target)
@@ -1411,8 +1489,19 @@ local function run(skillId)
 	if not HANDLE[kind] then
 		error(`{skillId}: no event list for the type {kind} (dump.luau HANDLE)`, 0)
 	end
-	M.task.delay(PRE, cast)
-	if skillId == "falconDive" then
+	if windowWorld then
+		Pool.setOverride(windowWorld)
+		M.task.delay(PRE, function()
+			mark("cast", "START")
+			VfxController.Preview(caster.model, skillId, target and target.model)
+			M.task.delay(castTime + hitDelay, function()
+				mark("impact", "CIOS")
+			end)
+		end)
+	else
+		M.task.delay(PRE, cast)
+	end
+	if skillId == "falconDive" and not windowWorld then
 		-- the Falconer's own bird is already circling (Dive needs one)
 		fx({ v = "falconCircle", d = 3 })
 	end
@@ -1462,6 +1551,11 @@ local function run(skillId)
 		},
 	}
 
+	if windowWorld then
+		rec.window = true
+		rec.cameras = { { eye = vec(windowEye), at = vec(windowAt), fov = 42 } }
+	end
+
 	-- run
 	local peak = { emitters = 0, beams = 0, lights = 0, ground = 0, parts = 0, effects = 0 }
 	local Clock = M.require("Vfx/Clock")
@@ -1485,10 +1579,13 @@ local function run(skillId)
 		if frameIndex % EVERY == 0 then
 			local frame = sample()
 			sampleFigures(frame)
+			if windowFrame then
+				sampleSprites(frame, windowFrame)
+			end
 			peak.lights = math.max(peak.lights, #frame.lights)
 			peak.parts = math.max(peak.parts, #frame.parts)
 			table.insert(rec.frames, frame)
-			local busy = #frame.beams + #frame.images + #frame.lights + #frame.parts + #frame.streams
+			local busy = #frame.beams + #frame.images + #frame.lights + #frame.parts + #frame.streams + #(frame.sprites or {})
 			for _, tr in frame.trails do
 				_ = tr
 				busy += 1
@@ -1519,8 +1616,9 @@ local function run(skillId)
 		left.light = Pool.lightCount()
 	end
 	for _, child in Pool.folder():GetChildren() do
-		left["part"] = (left["part"] or 0) + 1
-		_ = child
+		if child ~= caster.model and not child:GetAttribute("PreviewDummy") then
+			left["part"] = (left["part"] or 0) + 1
+		end
 	end
 	for _, row in effects do
 		_ = row

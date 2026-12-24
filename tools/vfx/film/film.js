@@ -243,6 +243,7 @@ function wedge() {
 }
 
 // All textures as layers of one array: particles of every texture sort and draw together
+const images = {}; // the plain pictures, for the window's 2D sprites
 async function loadTextures(list) {
   const names = Object.keys(list);
   const tex = gl.createTexture();
@@ -262,6 +263,7 @@ async function loadTextures(list) {
     g.drawImage(img, 0, 0, LAYER, LAYER);
     put(i);
     layers[names[i]] = i;
+    images[names[i]] = img;
   }
   // Roblox's default particle: a small soft sparkle
   g.clearRect(0, 0, LAYER, LAYER);
@@ -526,10 +528,10 @@ function trailQuads(tr, t, cam, out) {
 function drawView(rec, sim, index, view, x) {
   const f = rec.frames[index], cam0 = rec.cameras[view], shake = view === 0 ? f.shake : [0, 0, 0];
   const cam = camera(add(cam0.eye, shake), add(cam0.at, shake), cam0.fov, W / H);
-  const lights = f.lights.slice().sort((a, b) => b.b * b.r - a.b * a.r).slice(0, 8);
+  const lights = rec.window ? [] : f.lights.slice().sort((a, b) => b.b * b.r - a.b * a.r).slice(0, 8);
   gl.bindFramebuffer(gl.FRAMEBUFFER, target.ms);
   gl.viewport(0, 0, W, H);
-  gl.clearColor(...look.sky, 1);
+  gl.clearColor(...(rec.window ? hex("#2A2C31") : look.sky), 1);
   gl.depthMask(true);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);
@@ -541,7 +543,7 @@ function drawView(rec, sim, index, view, x) {
   gl.uniform3fv(P.ground.u.gA, hex(look.gA)); gl.uniform3fv(P.ground.u.gB, hex(look.gB));
   lightUniforms(P.ground.u, lights);
   gl.bindVertexArray(mesh.quad.vao);
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  if (!rec.window) gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
   // shadows on the floor (each floor pixel darkened once), then the figures and stones
   gl.useProgram(P.solid.p);
@@ -555,7 +557,9 @@ function drawView(rec, sim, index, view, x) {
     now.parts.forEach((cf, k) => solids.push(["Figure", cf, rec.stage.partSizes[k], hex(fig.colors[k]), 0]));
     now.weapons.forEach((cf, k) => fig.weapons[k].forEach((p) => solids.push([p.shape === "Ball" ? "Ball" : p.shape === "Cylinder" ? "Cylinder" : "Block", cfMul(cf, p.offset), p.size, hex(p.color), p.glow ? 1 : 0])));
   });
+  if (rec.window) solids.push(["Cylinder", [0, -0.22, 2, 0, -1, 0, 1, 0, 0, 0, 0, 1], [0.4, 34, 34], hex("#373A40"), 0]);
   ROCKS.forEach(([rx, rz, r], i) => {
+    if (rec.window) return;
     if (view === 1 && rx > 0) return; // between the side camera and the scene
     const a = i * 1.7, c = Math.cos(a), s = Math.sin(a);
     solids.push(["Figure", [rx, r * 0.35, rz, c, 0, s, 0, 1, 0, -s, 0, c], [r * 2, r * 1.3, r * 1.5], hex("#7E7B74"), 0]);
@@ -567,7 +571,7 @@ function drawView(rec, sim, index, view, x) {
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.depthMask(false);
   const flat = norm(look.sun);
-  for (const s of solids) drawSolid(s[0], s[1], s[2], s[3], 0.42, 3, flat);
+  if (!rec.window) for (const s of solids) drawSolid(s[0], s[1], s[2], s[3], 0.42, 3, flat);
   gl.disable(gl.STENCIL_TEST);
   gl.disable(gl.BLEND);
   gl.depthMask(true);
@@ -630,9 +634,45 @@ function drawView(rec, sim, index, view, x) {
   }
   pass(P.final, target.one, null, (u) => {
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, bloomA.tex); gl.uniform1i(u.glow, 1); gl.activeTexture(gl.TEXTURE0);
-    gl.uniform1f(u.k, rec.low ? 0 : look.bloom * 1.6);
+    gl.uniform1f(u.k, rec.low || rec.window ? 0 : look.bloom * 1.6);
   });
   screen2d.drawImage(screen, x, 0);
+  if (rec.window) drawSprites(f.sprites);
+}
+
+// The skill window's sprites (Vfx/ViewportFx): ImageLabels over the viewport, a plain cover and no added light.
+const tinted = new Map();
+function tint(name, c, r) {
+  const q = c.map((v) => Math.round(v * 15) * 17), key = `${name}|${q}|${r}`;
+  let out = tinted.get(key);
+  if (out) return out;
+  const img = images[name];
+  if (!img) return null;
+  const w = r[2] || img.width, h = r[3] || img.height;
+  out = document.createElement("canvas");
+  out.width = Math.min(256, Math.max(1, Math.round(w))); out.height = Math.min(256, Math.max(1, Math.round(h)));
+  const g = out.getContext("2d");
+  const put = () => g.drawImage(img, r[0], r[1], w, h, 0, 0, out.width, out.height);
+  put();
+  g.globalCompositeOperation = "multiply";
+  g.fillStyle = `rgb(${q})`; g.fillRect(0, 0, out.width, out.height);
+  g.globalCompositeOperation = "destination-in";
+  put();
+  tinted.set(key, out);
+  return out;
+}
+function drawSprites(list) {
+  const g = screen2d;
+  for (const [px, py, w, h, rot, name, c, a, r] of list || []) {
+    const img = tint(name, c, r);
+    if (!img) continue;
+    g.save();
+    g.beginPath(); g.rect(0, 0, W, H); g.clip();
+    g.translate(px, py); g.rotate(rot * DEG);
+    g.globalAlpha = a;
+    g.drawImage(img, -w / 2, -h / 2, w, h);
+    g.restore();
+  }
 }
 
 function flush(cam) {
@@ -676,37 +716,42 @@ window.open_ = (rec) => {
   for (const e of rec.events) if (e.name === "extra") want.push(at(e.t) + 2, at(e.t + 0.25));
   const picks = [];
   for (let i of want) { while (picks.includes(i) && i < last) i++; picks.push(i); }
+  if (rec.window) { // the window has no blow on anybody: even steps after the hit, two rows of cells one over another
+    picks.length = 0;
+    for (const t of [-0.12, 0.04, 0.1, 0.18, 0.28, 0.4, 0.6, 0.85, 1.2, 1.7]) picks.push(at(impact + t));
+  }
   picks.sort((a, b) => a - b);
+  const rows = rec.window ? 1 : 2;
   const sheet = document.createElement("canvas"), cw = Math.round(W * 0.66), ch = Math.round(H * 0.66);
-  sheet.width = COLS * (cw + 4); sheet.height = Math.ceil(picks.length / COLS) * (2 * ch + HEAD + 4);
+  sheet.width = COLS * (cw + 4); sheet.height = Math.ceil(picks.length / COLS) * (rows * ch + HEAD + 4);
   const g = sheet.getContext("2d");
   g.fillStyle = "#14161e"; g.fillRect(0, 0, sheet.width, sheet.height);
-  film = { rec, sim, picks, sheet, g, cw, ch, hitFrame: at(hit), last };
+  film = { rows, rec, sim, picks, sheet, g, cw, ch, hitFrame: at(hit), last };
   return { frames: rec.frames.length, peak: sim.peak, peakAt: sim.peakAt, cut: sim.cut, emitted: sim.emitted };
 };
 
 window.shoot = (from, to, all) => {
-  const { rec, sim, picks, sheet, g, cw, ch } = film, out = [];
+  const { rows, rec, sim, picks, sheet, g, cw, ch } = film, out = [];
   void sheet;
   for (let i = from; i < to; i++) {
     if (!all && !picks.includes(i)) continue;
     const f = rec.frames[i];
     drawView(rec, sim, i, 0, 0);
-    drawView(rec, sim, i, 1, W);
+    if (!rec.window) drawView(rec, sim, i, 1, W);
     const now = rec.events.filter((e) => f.t >= e.t - 1e-3 && f.t < e.t + 1 / rec.fps - 1e-3);
     const shown = rec.events.filter((e) => f.t >= e.t - 1e-3 && f.t < e.t + 0.22 && e.name !== "cast");
     const label = shown.length ? shown[shown.length - 1].label : "";
     const n = picks.indexOf(i);
     if (n >= 0) {
-      const x = (n % COLS) * (cw + 4), y = Math.floor(n / COLS) * (2 * ch + HEAD + 4);
+      const x = (n % COLS) * (cw + 4), y = Math.floor(n / COLS) * (rows * ch + HEAD + 4);
       g.imageSmoothingQuality = "high";
       g.drawImage(screen2d.canvas, 0, 0, W, H, x, y + HEAD, cw, ch);
-      g.drawImage(screen2d.canvas, W, 0, W, H, x, y + HEAD + ch, cw, ch);
+      if (rows > 1) g.drawImage(screen2d.canvas, W, 0, W, H, x, y + HEAD + ch, cw, ch);
       const strong = i === film.hitFrame || now.some((e) => e.name !== "cast");
       g.font = "bold 16px DejaVu Sans, sans-serif";
       g.fillStyle = strong ? "#f0c85a" : "#d7dce6";
       g.fillText(`${f.t.toFixed(2)} s  ${i === film.hitFrame && !now.length ? "TRAFIENIE" : now.map((e) => e.label).join(" + ")}`, x + 6, y + 19);
-      if (strong) { g.strokeStyle = "#e6b43c"; g.lineWidth = 3; g.strokeRect(x + 1.5, y + HEAD + 1.5, cw - 3, 2 * ch - 3); }
+      if (strong) { g.strokeStyle = "#e6b43c"; g.lineWidth = 3; g.strokeRect(x + 1.5, y + HEAD + 1.5, cw - 3, rows * ch - 3); }
     }
     if (all) {
       const s = screen2d;

@@ -38,6 +38,7 @@ local MonsterBox = require(script.Parent.Parent.Util.MonsterBox)
 local Pool = require(script.Parent.Pool)
 local State = require(script.Parent.Parent.UI.State)
 local Textures = require(script.Parent.Textures)
+local ViewportFx = require(script.Parent.ViewportFx)
 local VfxMesh = require(ReplicatedStorage.Shared.Logic.VfxMesh)
 local VfxMeshes = require(ReplicatedStorage.Shared.Data.VfxMeshes)
 
@@ -1651,6 +1652,10 @@ function Library.telegraph(at: Vector3, radius: number, color: Color3)
 		tween(holder, 0.14, { Size = Vector3.new(size, 0.05, size) })
 		tween(image, 0.3, { ImageTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 		Pool.holderLater(holder, 0.35)
+		return
+	end
+	-- (2026-12-24: the skills window drew the part ring below, a white wheel over the skill's own pieces)
+	if ViewportFx.disc(base, "ring", pale, size * 0.54, size * 0.5, 0.35, 0.4, 0.55, 0, nil, 0.02) then
 		return
 	end
 	local count = 16

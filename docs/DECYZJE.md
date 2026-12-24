@@ -8789,6 +8789,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Barwi się: Władca czerń munduru, peleryny i kołnierza, Wędrowiec indygo szaty i kamizeli. Ikony w `ui_shop_10.png` (pola 7 i 8), arkusz
   czeka na Gwiezdną Suknię.
 
+- 2026-12-24 (okno umiejętności): podgląd w oknie ma podłogę, szerszy kadr (`FAR` w `SkillsWindow/Preview`) i słomiany manekin, w który trafia cios; gięte wiązki rysuje `ViewportFx.strip`. Manekin bez ramion (słup z poprzeczką czyta się jak krzyż).
+- 2026-12-24 (Pole Sideł): leżące wnyki są z brązu, z bursztynową płytką (bez Neonu, pilnuje tego sgvfx.spec) i cienkim drutem do następnego, dopóki leżą. Wyładowanie Arkanów: wir zamiast `runeMage` (trójkąty w kole).
 ## 2026-12-24 miasto: poprawki po nocnych testach w grze
 - Klient przygotowuje otwarte mapy po jednej na klatkę (`TownDetailController.warmOpenWorld`): sześć naraz przekraczało limit czasu skryptu.
   `TownTerrain` pomija płaskowyże, rampy i wodę poza zasięgiem punktu, `TownGen.all` liczy każdy punkt raz: te same liczby co do bitu, 4x szybciej.
@@ -8807,3 +8809,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   cały (`LookShots.bareHead`). Zarost zostaje w podglądzie: gracz też go wybiera, a „Losuj” ma pokazać cały wynik.
 - Strój na ciele B zawsze oddaje włosy do `AvatarBuild` (`CharacterLook.resolve`, `hooded`), nawet gdy jego zapasowy kit ma kaptur: Cień był łysy
   w oknie „Wygląd”. Uszy za kołnierzem Najemnika Północy to część futra płaszcza, nie nakrycie głowy, więc zostają.
+
+
+## 2026-12-24 questy: drugie obejrzenie w Studio
+- Kryształ `crystal_garden` jest fioletowy, wyższy i pulsuje (reszta Kryształowego Serca jest niebieska), 9 studów przed blokami lodu (306, 612).
+- Kępka trawy w `DecorController` to 4–6 źdźbeł z jednego korzenia (`blades`); zielona trawa i kwiaty rosną tylko na Grass / LeafyGrass
+  (`grows`), nie na piasku i kamieniu przy ścieżkach. Na Grass kępek nie ma: zasłania je trawa terenu.
+- Lód przy wilku: 4 spiczaste sople za grzbietem zamiast 9 słupków. Cierń z krótkich, okrągłych odcinków.

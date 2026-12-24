@@ -10,6 +10,7 @@ local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local MountLook = require(ReplicatedStorage.Shared.Util.MountLook)
 local Pool = require(script.Parent.Parent.Parent.Parent.Vfx.Pool)
+local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 
@@ -18,6 +19,72 @@ local Children = Fusion.Children
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local Preview = {}
+
+local EYE, AT = Vector3.new(9.5, 11, -14), Vector3.new(-0.6, 2.9, 2.2)
+local FAR_EYE, FAR_AT = Vector3.new(14, 19, -19), Vector3.new(-0.6, 1.5, 3.5)
+-- 2026-12-24: who the blow lands on: without a body in front the skills that strike somebody showed half their pieces
+-- (no stream, no chain, marks on nothing). A stuffed training post, no arms (a post with a bar reads as a cross).
+local DUMMIES = { Vector3.new(0, 0, 6.5), Vector3.new(4, 0, 9.5), Vector3.new(-3, 0, 11.5) }
+local STRIKES: { [string]: boolean } = {
+	beam = true,
+	chain = true,
+	charge = true,
+	circleSelf = true,
+	circleTarget = true,
+	cone = true,
+	debuff = true,
+	line = true,
+	projectile = true,
+	target = true,
+}
+
+local function dummy(feet: Vector3): Model
+	local model = Instance.new("Model")
+	model.Name = "Dummy"
+	model:SetAttribute("PreviewDummy", true)
+	local function part(name: string, shape: Enum.PartType, size: Vector3, at: CFrame, color: string): Part
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Shape = shape
+		p.Anchored = true
+		p.CanCollide = false
+		p.Size = size
+		p.CFrame = CFrame.new(feet) * at
+		p.Color = Color3.fromHex(color)
+		p.Material = Enum.Material.Fabric
+		p.Parent = model
+		return p
+	end
+	local up = CFrame.Angles(0, 0, math.rad(90)) -- (a cylinder lies along X)
+	-- (its root as high over the feet as Library's floor expects of a body without a humanoid)
+	local root = part("HumanoidRootPart", Enum.PartType.Block, Vector3.new(2, 2, 1), CFrame.new(0, 3, 0), "#8A7350")
+	root.Transparency = 1
+	model.PrimaryPart = root
+	part("Foot", Enum.PartType.Cylinder, Vector3.new(0.3, 2.2, 2.2), CFrame.new(0, 0.15, 0) * up, "#4A3826")
+	part("Post", Enum.PartType.Cylinder, Vector3.new(1.8, 0.5, 0.5), CFrame.new(0, 1, 0) * up, "#5E4630")
+	part("Sack", Enum.PartType.Cylinder, Vector3.new(2.4, 1.7, 1.7), CFrame.new(0, 2.9, 0) * up, "#A08658")
+	part("Rope", Enum.PartType.Cylinder, Vector3.new(0.22, 1.85, 1.85), CFrame.new(0, 2.9, 0) * up, "#5E4630")
+	part("Head", Enum.PartType.Ball, Vector3.one * 1.35, CFrame.new(0, 4.7, 0), "#B39A6A")
+	return model
+end
+
+-- The skills whose picture is wider than the near frame (tools/vfx/film `--window` shows it)
+local FAR: { [string]: boolean } = {
+	advanceOrder = true,
+	battleCry = true,
+	divineIntervention = true,
+	duel = true,
+	guardianAngel = true,
+	hammerOfHeaven = true,
+	lastBastion = true,
+	meteor = true,
+	meteorStorm = true,
+	snarefield = true,
+	warBanner = true,
+	wheelOfFortune = true,
+}
+local FLOOR_WIDE, FLOOR_THICK = 34, 0.4
+local PLAY_SECONDS = 3.5 -- how long new pieces go into the window
 
 -- A still copy of the local character for the preview viewport (scripts and plates removed, root anchored).
 local function mannequin(): Model?
@@ -57,21 +124,22 @@ end
 -- button in the corner (PC; the phone sheet has its own).
 function Preview.new(
 	scope: Scope,
-	preview: ((model: Model, skillId: string) -> ())?,
+	preview: ((model: Model, skillId: string, target: Model?) -> ())?,
 	skillId: Fusion.UsedAs<string?>,
 	height: number?,
 	withButton: boolean
 ): (Instance, () -> ())
 	local world = scope:New("WorldModel")({}) :: WorldModel
-	-- (Studio review 2026-12-09, round 4: from the old spot, chest high and 11 studs out, a landing a few studs in
-	-- front of the copy fell under the bottom edge and rings on the ground were seen edge-on, a thin line at head
-	-- height) Higher, looking down about 35 degrees like the game's camera, past the copy at the ground in front of
-	-- it: the copy, a landing 6 studs out and a ring of 8 studs round the copy all fit.
+	-- (2026-12-24) Over the copy's right shoulder like the game's camera, at the point between the copy and a landing 6
+	-- studs ahead (looking behind the copy, as before, cut every landing off at the top and left the lower half empty).
 	local camera = scope:New("Camera")({
 		FieldOfView = 42,
-		CFrame = CFrame.lookAt(Vector3.new(8, 11, -13), Vector3.new(0, 1.5, -2.5)),
+		CFrame = CFrame.lookAt(EYE, AT),
 	}) :: Camera
 	local copy: Model? = nil
+	local floor: Part? = nil
+	local plays = 0
+	local posts: { Model } = {}
 	local function play()
 		local id = Fusion.peek(skillId)
 		if not id or not preview then
@@ -86,10 +154,45 @@ function Preview.new(
 			return
 		end
 		model.Parent = world
+		-- 2026-12-24: a floor under the copy (what comes out of the ground showed its whole length under his feet)
+		local root = model:FindFirstChild("HumanoidRootPart")
+		local humanoid = model:FindFirstChildOfClass("Humanoid")
+		if not floor and root and root:IsA("BasePart") and humanoid then
+			local disc = Instance.new("Part")
+			disc.Name = "Floor"
+			disc.Shape = Enum.PartType.Cylinder
+			disc.Anchored = true
+			disc.Size = Vector3.new(FLOOR_THICK, FLOOR_WIDE, FLOOR_WIDE)
+			disc.Color = Theme.Iron.Surface:Lerp(Color3.new(1, 1, 1), 0.06)
+			disc.Material = Enum.Material.SmoothPlastic
+			local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
+			disc.CFrame = CFrame.new(0, feet - FLOOR_THICK / 2 - 0.02, 2) * CFrame.Angles(0, 0, math.rad(90))
+			disc.Parent = world
+			floor = disc
+		end
+		local far = FAR[id] == true
+		for _, post in posts do
+			post:Destroy()
+		end
+		table.clear(posts)
+		local def = SkillData.get(id)
+		if def and STRIKES[def.type] and floor then
+			local feet = floor.Position.Y + FLOOR_THICK / 2 + 0.02
+			for i = 1, if def.type == "chain" then #DUMMIES else 1 do
+				local post = dummy(DUMMIES[i] + Vector3.new(0, feet, 0))
+				post.Parent = world
+				posts[i] = post
+			end
+		end
+		camera.CFrame = CFrame.lookAt(if far then FAR_EYE else EYE, if far then FAR_AT else AT)
+		plays += 1
+		local mine = plays
 		Pool.setOverride(world)
-		preview(model, id)
-		task.delay(2.5, function()
-			Pool.setOverride(nil)
+		preview(model, id, posts[1])
+		task.delay(PLAY_SECONDS, function()
+			if plays == mine then
+				Pool.setOverride(nil)
+			end
 		end)
 	end
 	table.insert(scope, function()
