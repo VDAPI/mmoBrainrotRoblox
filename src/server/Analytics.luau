@@ -10,11 +10,16 @@
 
 local AnalyticsService = game:GetService("AnalyticsService")
 
+local TestMode = require(script.Parent.TestMode)
+
 local Analytics = {}
 
 local service: any = AnalyticsService
 
 local function call(fn: () -> ())
+	if TestMode.active() then
+		return
+	end
 	task.spawn(function()
 		pcall(fn)
 	end)

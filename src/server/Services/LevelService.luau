@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
+local TestMode = require(script.Parent.Parent.TestMode)
 
 local Clock = require(Shared.Util.Clock)
 local Config = require(Shared.Config)
@@ -99,7 +100,7 @@ end
 -- Grants EXP (before the character's EXP bonus). Returns levels gained.
 function LevelService.GiveExp(player: Player, amount: number, source: string?): number
 	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
-	if not character or amount <= 0 or amount ~= amount then
+	if not character or amount <= 0 or amount ~= amount or TestMode.active() then
 		return 0
 	end
 	-- Owner 2026-12-10: a frozen character (the Monk of Oblivion, Logic/ExpFreeze) gains nothing; the EXP is lost.

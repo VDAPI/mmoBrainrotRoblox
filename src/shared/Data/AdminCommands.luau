@@ -665,6 +665,8 @@ cmd("perf", "meadowsstats", {})
 cmd("perf", "regionstats", { enum("map", REGION_MAPS) })
 -- Open world S1 measurement (docs/zespol/swiat/S1-POMIAR.md): the walk sampler on the admin's client
 -- (Controllers/WalkPerfController); stop prints the summary to the client console
+-- Until Play stops: nothing is saved, no EXP, loot or boss attempts, no thorns (Logic/TestMode); for looking at fights
+cmd("perf", "testmode", {}, { studioOnly = true })
 cmd("perf", "walkperf", { enum("op", { "start", "stop" }) })
 -- Studio review 2026-10-21: the windows and an item's tooltip on the admin's client without mouse or keyboard
 -- (client/Controllers/UiDevController; the Studio MCP session calls its UiCall the same way)
