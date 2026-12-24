@@ -12,8 +12,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local DragDrop = require(script.Parent.Parent.Parent.DragDrop)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local IconLabel = require(script.Parent.Parent.Parent.Components.IconLabel)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -46,7 +49,8 @@ export type Props = {
 	Plus: boolean?, -- a rank can be bought now
 	Mark: Mark?, -- breakpoint mark, top right
 	Slot: string?, -- the bar slot, bottom right
-	Lock: string?, -- padlock text over the tile ("🔒 15")
+	Lock: string?, -- a padlock over the tile with this text ("15", "" = the padlock alone)
+	Warn: boolean?, -- a warning sign, top right (the weapon does not fit)
 	Caption: string, -- RichText
 	CaptionColor: Color3?,
 	Tooltip: string?, -- PC hover
@@ -84,7 +88,9 @@ function Tile.new(s: Scope, props: Props): Instance
 	local dim = props.Dim == true
 	local broken = props.Broken == true
 	local cornerRadius = if props.Round then Theme.Corner.Round else Theme.Corner.Medium
-	local artShown = ArtIcon.Shown(s, props.ArtKey)
+	local artShown = s:Computed(function(use): boolean -- drawn, or about to be (no glyph flashes first)
+		return UiArtState.ready(use, props.ArtKey) or UiArtState.waiting(use, props.ArtKey)
+	end)
 	local accent = props.Accent or Theme.Paper.Heading
 	local selected = props.Selected
 
@@ -112,22 +118,49 @@ function Tile.new(s: Scope, props: Props): Instance
 			}, 6)
 		)
 	end
+	if props.Warn then
+		table.insert(
+			overlays,
+			ArtIcon(s, {
+				Name = "Warn",
+				Key = UiArt.hudIcon("st_warn"),
+				Glyph = "!",
+				GlyphColor = Theme.Paper.Danger,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(1, 0),
+				Size = UDim2.fromOffset(Tile.MARK, Tile.MARK),
+				ZIndex = 6,
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+			})
+		)
+	end
 	if props.Lock then
 		table.insert(
 			overlays,
-			s:New("TextLabel")({
+			s:New("Frame")({
 				Name = "Lock",
 				AnchorPoint = Vector2.new(0.5, 1),
 				Position = UDim2.new(0.5, 0, 1, -2),
 				Size = UDim2.new(1, -4, 0, Tile.MARK),
 				BackgroundColor3 = Theme.Paper.Surface,
 				BackgroundTransparency = 0.15,
-				Text = props.Lock,
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Caption,
-				TextColor3 = Theme.Paper.TextMuted,
 				ZIndex = 6,
-				[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				[Children] = {
+					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any,
+					IconLabel(s, {
+						Key = UiArt.hudIcon("st_locked"),
+						Glyph = "■",
+						Text = props.Lock,
+						Color = Theme.Paper.TextMuted,
+						Font = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Caption,
+						Icon = Tile.MARK - 4,
+						Gap = if props.Lock == "" then 0 else 2,
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						ZIndex = 7,
+					}) :: any,
+				} :: any,
 			})
 		)
 	end
