@@ -30,7 +30,7 @@ MERGE = {
     'colossus': {'violet': 'navy', 'lilac': 'light', 'mid': 'light', 'snow': 'light', 'edge': 'light'}, 'beam': _X, 'druse': {**_X, 'hot': 'edge', 'glow': 'mid'}, 'cluster': {**_X, 'vhot': 'edge', 'vglow': 'mid'}, 'mouth': _X,
     'cluster_02': {'navy': 'violet', 'deep': 'violet', 'snow': 'edge', 'hot': 'edge', 'glow': 'lilac'}, 'grove': {'navy': 'deep', 'light': 'mid', 'snow': 'edge', 'lilac': 'violet', 'hot': 'edge', 'glow': 'mid'}, 'flow': {'light': 'mid', 'snow': 'edge', 'dim': 'deep'},
     'cliff': {'light': 'mid', 'glow2': 'dim', 'stone': 'navy'}, 'icicles': {'edge': 'light', 'mid': 'light'}, 'ribs': {'mid': 'light', 'edge': 'light', 'snow': 'light', 'navy': 'deep', 'violet': 'deep', 'lilac': 'light', 'bonel': 'tooth'},
-    'skull': {'navy': 'deep', 'deep': 'light', 'bonel': 'tooth'}, 'strata': {'light': 'mid', 'snow': 'edge', 'stone': 'navy'}, 'mouth_02': {'mid': 'deep', 'stone': 'navy'}, 'cradle': {'mid': 'light', 'navy': 'deep', 'vhot': 'vglow'}, 'gnawed': {'navy': 'deep', 'mid': 'deep'}, 'prow': {'navy': 'deep', 'mid': 'light', 'goldl': 'gold', 'silver': 'gold', 'goldd': 'leather'}, 'scales': {}, 'slit': {'mid': 'light'}, 'stumps': {}, 'wing': {'snow': 'light', 'horn': 'boned'}, 'spine': {'bonel': 'bone'}, 'shells': {'navy': 'violet', 'deep': 'violet', 'mid': 'light', 'lilac': 'light', 'edge': 'light', 'snow': 'light'},
+    'skull': {'navy': 'deep', 'deep': 'light', 'bonel': 'tooth'}, 'strata': {'light': 'mid', 'snow': 'edge', 'stone': 'navy'}, 'mouth_02': {}, 'cradle': {'mid': 'light', 'navy': 'deep', 'vhot': 'vglow'}, 'gnawed': {'navy': 'deep', 'mid': 'deep'}, 'prow': {'navy': 'deep', 'mid': 'light', 'goldl': 'gold', 'silver': 'gold', 'goldd': 'leather'}, 'scales': {}, 'slit': {'mid': 'light'}, 'stumps': {}, 'wing': {'snow': 'light', 'horn': 'boned'}, 'spine': {'bonel': 'bone'}, 'shells': {'navy': 'violet', 'deep': 'violet', 'mid': 'light', 'lilac': 'light', 'edge': 'light', 'snow': 'light'},
     'nest': {'navy': 'violet', 'deep': 'violet', 'mid': 'light', 'snow': 'light', 'edge': 'light', 'lilac': 'light', 'shadow': 'scale'}, 'burrow': {'mid': 'drift', 'edge': 'drift'},
     'organ': {}, 'pipes': {}, 'heart': {'vmid': 'vglow', 'navy': 'deep', 'light': 'mid', 'violet': 'deep', 'lilac': 'mid'},
     'hoard': {'navy': 'deep', 'violet': 'deep', 'light': 'mid', 'edge': 'mid', 'iron': 'goldd', 'leather': 'wood', 'ruby': 'wood'}, 'treasure': {'navy': 'deep', 'light': 'deep', 'mid': 'deep', 'edge': 'deep', 'iron': 'goldd', 'silver': 'goldl', 'ruby': 'wood'},
@@ -543,24 +543,33 @@ def strata():
 
 
 def mouth2():
-    """a way broken through the ice: upright slabs of unequal height on both sides, three wedges jammed between their tops; clear 25 wide, 20.5 high; whole 48 x 38.
-    No stacked blocks under a long overhang, no single stones in it: that read as the head of a beast with an eye"""
-    def R(P, cx, cz, y):  # a worn ridge down the face, off its middle: two or three planes that take the light differently
-        a, b = (sorted(P, key=lambda p: p[1] if P[0][1] < 0 else p[0])[k] for k in (0, -1)); return [(cx + (a[0] - cx) * .3 + .7, y, cz + (a[1] - cz) * .7), (cx + (b[0] - cx) * .5, y, cz + (b[1] - cz) * .62)]
+    """a way broken through the glacier: one mass of rock round a crooked arch, its rim buried in the wall, so the corner over each leg is full rock and never a bare beam;
+    left a stepped buttress of split slabs, right a frozen fall run down over the rock, three wedges jammed over the crown and sloping down to the legs; clear 25 wide, 20.5 high; whole 56 x 40.
+    One opening, no teeth or icicles under the arch, no single stones in it: those read as the head of a beast"""
+    R = random.Random(12)
+    I = [(-12.7, -4), (-13.1, 5), (-12.9, 12), (-11.4, 17.4), (-7.6, 21.6), (-2.2, 24.4), (3.4, 24), (8, 21.4), (11.6, 17), (13.4, 11), (13.6, 4.6), (12.9, -4)]
+    O = [(-28, -4), (-28.4, 8), (-27, 18.6), (-23.4, 27.4), (-16.6, 34), (-6.4, 37.4), (4.6, 37), (14.2, 33.4), (21, 26.6), (25, 17.4), (26.4, 7.4), (26, -4)]
+    K = ((0, 5, 0, 0), (0, -2.8, .5, .5), (.24, -4.7, .7, 1.1), (.62, -2.9, .8, 1.5), (1, 9, 0, 0))  # how far out, y, jitter
+    n = len(I); V, F, T = [], [], []
+    for k, y, j, jy in K:
+        for (a, b), (c, d) in zip(I, O):
+            V.append((a + (c - a) * k + R.uniform(-j, j) * (k > 0), y + R.uniform(-jy, jy), b + (d - b) * k + (R.uniform(-j, j) if b > 0 else 0)))
+    for i in range(len(K) - 1):
+        for j in range(n - 1):
+            a, b, c, d = i * n + j, i * n + j + 1, i * n + n + j, i * n + n + j + 1
+            for f in ((a, b, c), (b, d, c)) if (i + j) % 2 else ((a, b, d), (a, d, c)):
+                F.append(f); T.append('slate' if i == 0 or R.random() < .3 else 'cliffr' if R.random() < .62 else 'mid' if i == 2 and R.random() < .35 else 'slate')
+    add(T, V, F, False, None, flip=False)
 
-    def B(m, P, y0, y1, e=.8):
-        cx, cz = (sum(p[k] for p in P) / len(P) for k in (0, 1)); hull(m, [(x, y, z) for x, z in P for y in (y0 + e, y1)] + [(cx * .12 + x * .88, y0 + .45, cz * .12 + z * .88) for x, z in P] + R(P, cx, cz, y0 - .7))
-    B('navy', [(-28, -4), (-20.4, -4), (-21.6, 17), (-25.4, 13.6)], -2.2, 5, 1.2); B('deep', [(-22, -4), (-16.4, -4), (-15.4, 25), (-18.6, 31.6), (-21.4, 28)], -3.9, 4.6, 1.3); B('mid', [(-17, -4), (-12.8, -4), (-13.2, 20), (-15.6, 24.6)], -4.6, 3.6, 1)
-    B('mid', [(12.9, -4), (16.8, -4), (17.4, 21.8), (14, 23.6)], -4.2, 3.6, 1); B('navy', [(16.2, -4), (20.8, -4), (21.8, 27), (18.8, 34), (16.4, 29)], -3.2, 4.8, 1.2); B('deep', [(20.2, -4), (25, -4), (23.8, 12.6), (21, 16.4)], -4.6, 4.5, 1)
-    B('deep', [(-17, 21.6), (-7.6, 22.8), (-4.2, 29.8), (-15.4, 31)], -3, 4.4, 1); B('navy', [(-8.2, 22.2), (3.8, 21), (6.4, 32.6), (-3.6, 33.4)], -3.8, 4.6, 1.3); B('mid', [(3.2, 21.6), (17, 20.8), (18, 28), (6, 30)], -2.6, 4.4, 1)
-    for P in ([(-15.6, -4.8, -1), (-15.2, -4.7, 12), (-15.8, -3.6, 23.6)], [(14.4, -4.4, -1), (15.2, -4.3, 11), (15.4, -3.4, 22.4)], [(22.4, -4.8, 0), (22.2, -4.6, 13)], [(-6, -3.4, 23), (-2.6, -3.5, 32)]):  # frost up the worn ridges
-        tube('edge', P, [.34, .22, .08][:len(P)], 4, False, caps=False)
-    for i, (a, b, r) in enumerate((((-9, 0, 28), (-12.6, -3.6, 38), 1.9), ((-6, -.4, 29), (-5.4, -3.4, 36), 1.4), ((9.4, 0, 26), (12.4, -3.4, 34), 1.6), ((22, -1, 10), (26.4, -4, 19), 1.5))):  # spears on its back; no icicles under it: they read as fangs
-        crystal(a, b, r, 5, 120 + i, ('navy', 'deep'))
-    for i, (x, y, z, s) in enumerate(((-24, -4.2, .6, 2.1), (-20.4, -5, .4, 1.4), (18.4, -5, .5, 1.9), (24.6, -4.4, .4, 1.2))):  # stones the ice has let go of, on the ground
-        rock('stone', (x, y, z), (s * 1.2, s, s * .8), 80 + i, 8)
-    for x, w in ((-20, 7), (18.8, 6.2)):
-        rock('edge', (x, -1, -.8), (w, 5, 1.9), int(x) + 50, 11)
+    def slab(P, y0, y1, r):  # a split block: outline (x, z), front broken by a ridge off its middle and a chipped shoulder
+        cx, cz = (sum(p[k] for p in P) / len(P) for k in (0, 1)); hull('rim', [(x, y, z) for x, z in P for y in (y0 + 1.6, y1)] + [(cx + (x - cx) * (.45, .8)[i % 2] + r, y0 + .5 * (i % 2), cz + (z - cz) * (.55, .85)[i % 2]) for i, (x, z) in enumerate(P)])
+    slab([(-27, -4), (-18.6, -4), (-19.4, 13), (-22, 17.4), (-26, 14)], -5, 4, -.5); slab([(-20.6, -4), (-13.4, -4), (-13.6, 15), (-16.6, 21.6), (-20, 19)], -6.6, 3, .8)  # the buttress
+    slab([(-18.6, 17), (-12.6, 16.6), (-5, 24.2), (-7.4, 32), (-17, 28)], -6.4, 3, .6); slab([(-7, 24.4), (4.8, 24.2), (7.4, 33.6), (-1, 36), (-9.4, 32.6)], -7, 4, -.7); slab([(3.6, 24.2), (9.4, 20.8), (14.6, 15.6), (20, 22), (15.4, 29), (5.4, 32.6)], -6.6, 3, .5)  # the wedges
+    mottle('rim', lambda c, q: 'mid' if q.z > .72 and c.z > 12 else 'slate' if q.z < -.2 or q.x > .55 or noise.noise(c * .21) > .38 else 'cliffr')
+    for m, P, r in (('mid', [(15.6, 1, 28), (16.6, -4.2, 22), (15.4, -5.2, 12), (16.4, -5.8, 4), (15.8, -6.4, -3)], (1.2, 2.1, 1.7, 2.5, 3.8)), ('mid', [(20, 1, 25), (20.2, -4, 17.6), (19.8, -4.6, 8), (21, -5, -3)], (.9, 2.0, 1.6, 3.4)), ('slate', [(18, 1, 24), (18.2, -3.4, 12), (18.2, -4.6, -3)], (1.6, 2.2, 3.2))):  # the frozen fall
+        tube(m, P, r, 6, False, caps=False)
+    for x, y, s, m in ((-19.4, -7.4, 1.7, 'cliffr'), (-15.6, -7.6, 1.2, 'slate'), (24.4, -5, 2.1, 'cliffr')):  # what has fallen
+        rock(m, (x, y, s * .25), (s * 1.25, s, s * .85), int(x) + 60, 8)
 
 
 def cradle():
@@ -896,10 +905,10 @@ def burrow():
                 a, b, c, d = i * n + j, i * n + (j + 1) % n, i * n + n + j, i * n + n + (j + 1) % n
                 for f in ((a, b, c), (b, d, c)) if i % 2 == 0 else ((a, b, d), (a, d, c)):
                     F.append(f); q = rings[i][6]; k = q[R.randrange(len(q))]; low = sum(V[x][2] for x in f) / 3 < cz - r * .34 and rings[i][1] >= -1.6 and i > 3; T.append(('drift' if R.random() < .6 else W) if low else k)
-        F.append(tuple(range((len(rings) - 1) * n, len(rings) * n))); T.append(D)
+        F.append(tuple(range((len(rings) - 1) * n, len(rings) * n))); T.append(B)
         add(T, V, F, False, None, flip=False)
     hole(-2.5, 10.6, 10, 17, [(1.86, 6, .1, .5, 0, 0, (W, W, S)), (1.66, -.6, .1, 1.0, 0, 0, (W, S, W)), (1.45, -2.8, .09, 1.1, 0, 0, (W, S)), (1.27, -4.8, .11, .8, 0, 0, (S, D, D)),
-                             (1.2, -1.6, .07, .5, .2, 0, (W, S, S)), (1.0, -.9, .1, .5, .7, .2, (D, B)), (1.02, 3.0, .05, .4, 1.4, .3, (S, D, S)), (.78, 3.6, .1, .5, 2.4, .5, (D, B)), (.8, 7.2, .05, .4, 3.4, .6, (S, D)), (.55, 7.8, .1, .4, 4.7, .7, (S, D, D)), (.36, 11.5, .12, .5, 6.0, 1.2, (D, S))], 5, 1.06)
+                             (1.2, -1.6, .07, .5, .2, 0, (S, D, D)), (1.0, -.9, .1, .5, .7, .2, (D, B)), (1.02, 3.0, .05, .4, 1.4, .3, (D, B)), (.78, 3.6, .1, .5, 2.4, .5, (B,)), (.8, 7.2, .05, .4, 3.4, .6, (B,)), (.55, 7.8, .1, .4, 4.7, .7, (B,)), (.36, 11.5, .12, .5, 6.0, 1.2, (B,))], 5, 1.06)
     hole(17.6, 1.6, 2.6, 9, [(2.2, 6, .12, .5, 0, 0, (S, W)), (1.7, -.4, .12, .8, 0, 0, (W, S)), (1.05, -2.6, .16, .5, 0, 0, (S, D)), (.8, .6, .1, .3, .5, 0, (D, B)), (.45, 2.6, .1, .2, 1.0, 0, (D, S))], 9, 1.5, .16)
     for a, L, w in ((.35, 5.4, 2.0), (.95, 4.2, 1.7), (1.5, 6, 2.3), (2.1, 4.6, 1.8), (2.75, 6.4, 2.2), (3.4, 4, 1.6)):  # slabs broken outwards round the hole: they lean over it like the splinters of a shot board
         c, z = math.cos(a), math.sin(a); p = Vector((-2.5 + c * 14, -1.6, 9.6 + z * 13)); q = Vector((-2.5 + c * 9.6, -4.6 - L * .5, 9.6 + z * 9.2)); s = Vector((-z, 0, c)) * w
@@ -1014,7 +1023,7 @@ def organ():
 
 def pipes():
     """a swell of the organ on a side wall, 24 wide, 36 high"""
-    R = random.Random(6); curtain(21, 28, 3.6, 8, ('dim', 'dim'), 5, 5)
+    R = random.Random(6); curtain(21, 28, 3.6, 8, ('mid', 'deep'), 5, 5)  # dark ice, no light of its own: flat bright patches between so few pipes
     for i, x in enumerate((-10.6, -8.2, -5.4, -2.6, -.6, 2.6, 5.2, 7.4, 10)):
         r = (1.1, 1.5, 1.0, 2.1, .9, 1.7, 1.1, 2.0, 1.0)[i]; pipe(('light', 'deep', 'mid')[i % 3], x, -1.6 + abs(x) * .16 - (r > 1.9), (6, 8.5, 12, -3, 9, 5, 11, -3, 9)[i], 37 - abs(x) * .45, r, i + 60, i in (3, 7))
     for i in range(6):
@@ -1054,7 +1063,7 @@ def flutes(prof, n, M, seq):
 
 
 def goblet(M, m='goldl'):
-    g = 'gold' if m == 'goldl' else m; flutes([(1, 0), (.22, .5), (.22, 1.5), (.8, 2), (1.15, 3.2), (.95, 3.2), (.02, 2.1)], 8, M, ((m,), (g,), ('goldd',), (m, g), (m,), ('goldd',)))
+    g = 'gold' if m == 'goldl' else m; flutes([(1, 0), (.22, .5), (.22, 1.5), (.8, 2), (1.15, 3.2), (.95, 3.2), (.02, 2.1)], 8, M, ((m,), (g,), (g,), (m, g), (m,), ('goldd',)))
 
 
 def chest(M, seed=0):
@@ -1127,7 +1136,7 @@ def warden():
 def treasure():
     """a smaller heap by a wall, 17 wide"""
     heap(8.6, 5.6, 4, 12, 12); chest(at(-1.6, -.6, 2.6, rz=14, ry=5)); goblet(at(4.4, -3, 1.6, rx=10)); goblet(at(-6.4, -4.4, .6, ry=80), 'silver'); bunch((0, 5, -2), 6, 7, 15, 44, .4)
-    flutes([(2.6, 0), (2.4, .5), (1.2, .5), (.02, 1.1)], 10, at(5, -4.6, 1.2, rx=50, rz=-20), (('goldl',), ('gold', 'goldd'), ('goldl', 'gold'))); crownm(at(2.6, -2, 3.6, rx=20, ry=12), 1.5)
+    flutes([(2.6, 0), (2.4, .5), (1.2, .5), (.02, 1.1)], 10, at(5, -4.6, 1.2, rx=50, rz=-20), (('goldl',), ('gold',), ('goldl', 'gold'))); crownm(at(2.6, -2, 3.6, rx=20, ry=12), 1.5)
 
 
 # ----------------------------------------------------------------------------------------- the antechamber, the gate

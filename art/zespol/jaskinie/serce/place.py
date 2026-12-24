@@ -85,7 +85,7 @@ ring('strata', 4, 218, 61); ring('pipes', 4, 322, 62, s=[1.2, 1, .95])
 put('floes', -170, 262, 0, 1.2); put('floes', -126, 250, 100, 1.1)
 
 # 5 the Wyrm Burrows ----------------------------------------------------------------------------------------------------
-ring('burrow', 5, 353, 57, 0, [2.2, 1.62, 1.88], [((4, -11, 13), VIOLET, 40, 2.6), ((1.5, 5.6, 11), DEEP, 28, 2)])  # one great hole: never two of a size side by side; a faint light deep in it
+ring('burrow', 5, 353, 57, 0, [2.2, 1.62, 1.88], [((4, -11, 13), VIOLET, 40, 2.6), ((1.5, 5.6, 11), DEEP, 28, 1.1)])  # one great hole: never two of a size side by side; a faint light deep in it
 ring('burrow', 5, 221, 64, 24, [.78, .8, .66], [((0, -16, 13), TEAL, 34, 1.5)]); ring('cluster', 5, 221, 59.5, 10, [1.25, 1, .8], side=-1)  # the lesser one is choked with ice
 ring('shedskin', 5, 353, 54, s=1.25, y=.05, lights=[((-20, -22, 14), DAY, 36, 1.2)]); ring('cluster_02', 5, 40, 61, s=1.3)
 put('mouth_02', 22, -209, W, [1.06, 1, 1.02]); put('mouth', 82, -139, -153.4, [1.06, 1, 1.02])
@@ -95,7 +95,7 @@ ring('strata', 5, 130, 62, s=[.95, 1, .95]); ring('gnawed', 5, 289, 60, s=.98)
 ring('hoard', 6, 50, 72, s=[1.65, 1.4, 1.75], lights=[((0, -19, 16), WARM, 40, 2.1)])  # seen from both ways in: from the Ribs left of the middle, from the Organ right of it
 ring('warden', 6, 100, 60, s=1.1, lights=[((0, -8, 9), TEAL, 28, 1.5)])
 ring('treasure', 6, 14, 61, -14, 1.5); ring('treasure', 6, 340, 60, 10, 1.2); ring('prow', 6, 134, 65, s=1.12, lights=[((-6, -15, 9), WARM, 34, 1.1)])
-put('mouth', 27, 209, W, [1.06, 1, 1.02]); put('mouth_02', 82, 139, -26.6, [1.06, 1, 1.02])
+put('mouth', 27, 209, W, [1.06, 1, 1.02]); put('mouth_02', 79.3, 144.4, -5, [1.06, 1, 1.02])
 ring('strata', 6, 228, 62, s=[1, 1, .95])
 ring('spill', 6, 50, 52, s=[1.7, 1.1, 1], y=.05); put('floes', 62, 192, 30, 1.2); put('floes', 100, 212, 100, 1.0)
 
