@@ -108,7 +108,7 @@ MAPS = {
 # only what stands under that height (the galleries: their posts and stairs, the decks are decoration).
 SOLID = {
     'forge': (r'dark|stone|iron|steel|wood|brass',
-              r'vault|crucible|heartcore|bridge|bigchain|swag|seal|runs|road|castfloor|paving|hammers', 6),
+              r'vault|crucible|heartcore|bridge|bigchain|swag|seal|runs|road|castfloor|paving|hammers|spill', 6),
     'rocks': (r'skala', r'rubble|hang', 4),
     'smugglers': (r'bal|deska2?|siano', r'bridge|hub|garland|hang|moon|chandelier|ledger|floor|runner|rug', 8),
     'grotto': (r'ice|ice_d|rock|rock_d|wood',
@@ -336,6 +336,10 @@ BOXES = {
     'cave_forge_gantry_01': [(-16.2, -2.2, -1, -9.8, 4.2, 22), (9.8, -2.2, -1, 16.2, 4.2, 22)],
     'cave_forge_mould_01': [(-15, 0, -1, 15, 8.3, 28)],
     'cave_forge_shieldwall_01': [(-14.5, -2.5, -1, 14.5, 5.5, 22)],
+    # the fallen gallery: its wall in three steps, the pilaster, the drum and the fist; the leaves of a cleft; the giant in the lava
+    'cave_forge_ruin_01': [(-14.5, -3.8, -1, -7.5, 5, 20), (-7.5, -.8, -1, 5, 5, 14), (5, -.8, -1, 14.5, 5, 7), (-5, -8.5, -1, 1, -2.5, 4.5), (6.5, -7.6, -1, 12.5, -.8, 5)],
+    'cave_forge_cleft_01': [(-14.5, -2.8, -1, 14.5, 4, 14), (-7, -5.4, -1, 7, -2.8, 14)],
+    'cave_forge_colossus_01': [(-6, -4.2, 9, 6, 6, 30)],
     'cave_forge_pier_01': [(-6, -4.8, -1, 6, 4.8, 33)],
     'cave_forge_golem_01': [(-13.5, -8.5, -1, 13.5, 8.5, 1.4), (-8.5, -4, 1, 8.5, 6, 14)]
     + [(x - 0.7, y - 0.7, -1, x + 0.7, y + 0.7, 20) for x in (-19, 19) for y in (-8.6, 6.4)],
