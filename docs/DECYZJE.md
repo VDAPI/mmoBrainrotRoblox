@@ -8981,3 +8981,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Nowe 4 na klasę to strój klasy bez części warstw i z własną mapą koloru (`tools/postac/starty.py`): żadnych nowych siatek, barwniki działają.
 - Strój nosi się na koncie dla klasy (`classOutfits`), więc wybór w kreatorze zmienia go też innym postaciom tej klasy; kupionego kreator nie zdejmuje,
   póki gracz sam nie wybierze innego.
+
+## Brakujące ikony (2026-12-24)
+- Gracz nie widzi znaków z czcionki emoji: `tests/noemoji` pilnuje całego `src/client` i tekstów. Znak przy tekście = `UI/Components/IconLabel` albo `LeadIcon`, nie znak w napisie.
+- Wgrany arkusz, który się jeszcze wczytuje, zostawia puste miejsce (`UiArtState.waiting`); znak zapasowy tylko, gdy arkusz nie ma id albo się nie wczytał.
+- `GuildEmblem` (atrybut gracza) niesie id herbu, nie znak; obrazek z `UiArt.banner`.
+- Nowe ikony przedmiotów: `import_png.py --new-only` (nowe arkusze); pełny import przemalowałby wgrane arkusze.

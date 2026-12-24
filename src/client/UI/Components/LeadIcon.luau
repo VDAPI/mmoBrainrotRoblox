@@ -62,6 +62,7 @@ local function LeadIcon(scope: Scope, target: Instance, props: Props): any
 	end
 
 	local position: UsedAs<UDim2>
+	local visible: UsedAs<boolean> = shown
 	if align == Enum.TextXAlignment.Left then
 		position = UDim2.new(0, -(side + gap), 0.5, 0)
 	else
@@ -103,6 +104,18 @@ local function LeadIcon(scope: Scope, target: Instance, props: Props): any
 			end
 			return UDim2.new(0.5, -width / 2 - side - gap, 0.5, 0)
 		end)
+		if padded and align == Enum.TextXAlignment.Center then
+			-- no room was made for it: a text that fills the button goes without the picture (it would hang outside)
+			visible = scope:Computed(function(use): boolean
+				local plain = string.gsub(use(text), "<[^<>]->", "")
+				local unit = use(Scale.Value)
+				if not use(shown) or plain == "" or unit <= 0 then
+					return use(shown)
+				end
+				local width = TextMeasure.width(use, plain, label.FontFace, use(size)) - TextMeasure.SLACK
+				return width + 2 * (side + gap) <= use(box) / unit
+			end)
+		end
 	end
 
 	if props.Currency then
@@ -114,7 +127,7 @@ local function LeadIcon(scope: Scope, target: Instance, props: Props): any
 			AnchorPoint = Vector2.new(0, 0.5),
 			Position = position,
 			Size = UDim2.fromOffset(side, side),
-			Visible = shown,
+			Visible = visible,
 			ZIndex = label.ZIndex,
 			[Fusion.Children] = CurrencyIcon(scope, {
 				Currency = props.Currency,
@@ -133,7 +146,7 @@ local function LeadIcon(scope: Scope, target: Instance, props: Props): any
 			AnchorPoint = Vector2.new(0, 0.5),
 			Position = position,
 			Size = UDim2.fromOffset(side, side),
-			Visible = shown,
+			Visible = visible,
 			ZIndex = label.ZIndex,
 			Label = { FontFace = Theme.Fonts.BodyBold, TextSize = math.floor(label.TextSize) },
 		})

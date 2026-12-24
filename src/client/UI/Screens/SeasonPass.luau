@@ -792,7 +792,7 @@ local function preview(scope: Scope, ctx: Ctx, sheet: boolean): Instance
 				Button(s, {
 					Name = "Action",
 					LayoutOrder = 6,
-					Size = UDim2.new(1, -20, 0, Theme.Size.MinTouch),
+					Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch), -- the whole 240: the label and its price
 					Variant = if st == "claimable" then "primary" else "secondary",
 					TextSize = Theme.TextSize.Small,
 					Text = Text.get(use, if st == "claimable" then "season.cell.claim" else "season.unlock"),

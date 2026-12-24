@@ -504,6 +504,14 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 	local ring = scope:Computed(function(use): Color3
 		return RING_COLORS[use(rank)] or Theme.Brass.Line
 	end)
+	local aggroText = scope:Computed(function(use): string
+		local i = use(info)
+		local aggro = if i then i.aggro else nil
+		if aggro == nil or use(compact) == true then
+			return ""
+		end
+		return if aggro == "" then Text.get(use, "target.aggro.you") else aggro
+	end)
 	-- a low frame's cast line lies over its name row
 	local nameRow = scope:Computed(function(use): boolean
 		return not (use(layout).low and use(cast) ~= nil)
@@ -837,13 +845,11 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					Glyph = "×",
 					Icon = AGGRO_ICON,
 					Gap = 3,
-					Text = scope:Computed(function(use): string
-						local i = use(info)
-						local aggro = if i then i.aggro else nil
-						if aggro == nil or use(compact) == true then
-							return ""
-						end
-						return if aggro == "" then Text.get(use, "target.aggro.you") else aggro
+					Text = aggroText,
+					-- as wide as the name, at most the row (a longer one ends in "…")
+					Size = scope:Computed(function(use): UDim2
+						local text = TextMeasure.width(use, use(aggroText), Theme.Fonts.BodyBold, Theme.TextSize.Tiny)
+						return UDim2.fromOffset(math.min(AGGRO_ICON + 3 + text, use(layout).cast.w), AGGRO_ICON)
 					end),
 					Font = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Tiny,

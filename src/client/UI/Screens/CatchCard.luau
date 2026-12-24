@@ -350,6 +350,10 @@ function CatchCard.new(scope: Scope, props: Props): Instance
 						LayoutOrder = -1,
 						Size = UDim2.fromOffset(22, 30),
 						Surface = "iron",
+						Visible = scope:Computed(function(use): boolean
+							local c = use(props.Card)
+							return c ~= nil and (c.gold or 0) > 0
+						end),
 					}),
 					scope:New("TextLabel")({
 						LayoutOrder = 0,

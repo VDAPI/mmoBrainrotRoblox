@@ -35,7 +35,8 @@ local function look(title: string, sub: string): (Scope, Notify.Live) -> Instanc
 			return s:New("TextLabel")({
 				Name = name,
 				Position = UDim2.new(0, Theme.Padding.Small + ICON, y, 0),
-				Size = UDim2.new(1, -2 * (Theme.Padding.Small + ICON), h, 0),
+				-- as much room on the right on PC; a phone's narrow strip gives it to the text
+				Size = UDim2.new(1, -2 * Theme.Padding.Small - (if live.phone then ICON else 2 * ICON), h, 0),
 				BackgroundTransparency = 1,
 				Text = text,
 				FontFace = if name == "Title" then Theme.Fonts.Display else Theme.Fonts.BodyMedium,

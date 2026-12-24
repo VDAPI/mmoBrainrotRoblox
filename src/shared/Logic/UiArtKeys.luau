@@ -264,7 +264,10 @@ function UiArtKeys.byCategory(): { [string]: { string } }
 		add("shop", `sklep/{k}`)
 	end
 	for _, k in ids.cosmetics do
-		add("shop", UiArt.cosmetic(k))
+		-- a title without a shop picture shows its own medal (UiArt.cosmetic), a key of the emblems
+		if string.sub(UiArt.cosmetic(k), 1, 7) ~= "tytuly/" then
+			add("shop", UiArt.cosmetic(k))
+		end
 	end
 	for _, k in ids.bosses do
 		add("boss", UiArt.boss(k))

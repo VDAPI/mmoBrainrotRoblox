@@ -209,9 +209,7 @@ local function cosmeticLine(s: Scope, order: number, card: StoryRewards.Card): I
 	return IconLabel(s, {
 		Name = "Cosmetic",
 		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, 24),
-		Align = Enum.HorizontalAlignment.Center,
-		Icon = 22,
+		Icon = 22, -- no Size: as wide as its text, so the card's list centres it
 		Key = UiArt.cosmetic(cosmetic.id),
 		Glyph = cosmetic.icon,
 		Text = s:Computed(function(use): string
