@@ -141,8 +141,8 @@ class Dragon(Quad):
     SCLERA = '#2A1208'
     # colours
     GREEN = '#2F5A3E'
-    DARK = '#17302A'
-    EDGE = '#0E1D19'
+    DARK = '#1A3324'
+    EDGE = '#101D15'
     MOSS = '#6E8A4E'
     GOLD = '#A8843C'
     PALE = '#D6B468'
@@ -563,17 +563,19 @@ class Dragon(Quad):
             a, b = rib(panel, v), rib(panel + 1, v)
             sag = 0.16 * math.sin(math.pi * u) * v * np.linalg.norm(a - b)
             p = a + (b - a) * u - UP * sag
-            near = min(1.0, 0.25 + v)
+            near = 1 - (1 - min(1.0, 0.25 + v)) * min(1.0, 5 * u * (1 - u))  # beside a rib the skin is the rib's: no gap in flight
             wt = {f'WingF{panel}{t}': (1 - u) * near, f'WingF{panel + 1}{t}': u * near, f'WingA2{t}': 1 - near}
         else:
             a = rib(3, v)
             b = w['elbow'] + (w['back'] - w['elbow']) * v
             top = w['wrist'] + (w['elbow'] - w['wrist']) * u
             low = rib(3, 1.0) + (w['back'] - rib(3, 1.0)) * u
-            p = (a + (b - a) * u) * 0.5 + (top + (low - top) * v) * 0.5
+            flat = (w['wrist'] * (1 - v) + rib(3, 1.0) * v) * (1 - u) + (w['elbow'] * (1 - v) + w['back'] * v) * u
+            p = a + (b - a) * u + top + (low - top) * v - flat  # (a Coons patch: its edge is the bowed rib itself)
             p = p - UP * 0.1 * math.sin(math.pi * u) * math.sin(math.pi * min(v, 1) * 0.8)
             body = tx.smooth(0.75, 1.0, V([u]))[0] * tx.smooth(0.35, 1.0, V([v]))[0]
-            wt = {f'WingF3{t}': (1 - u) * v, f'WingA2{t}': (1 - u) * (1 - v), f'WingA1{t}': u * (1 - body), 'Chest': u * body * 0.75, 'Hips': u * body * 0.25}
+            near = 1 - (1 - min(1.0, 0.25 + v)) * min(1.0, 4 * u)
+            wt = {f'WingF3{t}': (1 - u) * near, f'WingA2{t}': (1 - u) * (1 - near), f'WingA1{t}': u * (1 - body), 'Chest': u * body * 0.75, 'Hips': u * body * 0.25}
         return p, wt
 
     def wings(self, s):
@@ -650,10 +652,11 @@ class Dragon(Quad):
         front = r + V((s * 0.0, 0.1, -0.03))
         mid = (front + wr) / 2 + V((-s * 0.02, -0.09, -0.02))
         half = (r + bk) / 2 + V((s * 0.0, 0, 0.02))
+        rim = [self.patch(s, 3, 1.0, v) for v in (0.0, 0.34, 0.62, 0.84, 1.0)]  # the flight skin's own edge: no gap in flight
         lots = (([front, mid, wr, e, r], [(0, 1, 4), (1, 3, 4), (1, 2, 3)],
                  [{'Chest': 0.8, a1: 0.2}, {a1: 0.6, a2: 0.4}, {a2: 1}, {a1: 0.5, a2: 0.5}, {'Chest': 0.6, a1: 0.4}], [0, 0.4, 1, 0.7, 0], 4),
-                ([r, e, bk, half, (e + bk) / 2], [(0, 1, 4), (0, 4, 3), (3, 4, 2)],
-                 [{'Chest': 0.6, a1: 0.4}, {a1: 0.5, a2: 0.5}, {'Chest': 0.75, 'Hips': 0.25}, {'Chest': 1}, {a1: 0.55, 'Chest': 0.45}], [0, 0.4, 1, 0.5, 0.7], 5))
+                ([r, half] + [p for p, _ in rim], [(0, 2, 3), (0, 3, 1), (1, 3, 4), (1, 4, 5), (1, 5, 6)],
+                 [{'Chest': 0.6, a1: 0.4}, {'Chest': 1}] + [x for _, x in rim], [0, 0.5, 0, 0.34, 0.62, 0.84, 1], 5))
         for vs, fs, ws, gv, panel in lots:
             for back in (0, 1):
                 d = -UP if back else UP
@@ -1038,6 +1041,9 @@ class Dragon(Quad):
         for f in bm.faces:
             v0 = f.verts[0]
             pt = v0[pl]
+            if pt == METAL and round(v0[L['gid']]) in (-4, -5) or pt == MOUTH:  # the signs and the embers: finer
+                for l in f.loops:
+                    l[uvl].uv *= 1.7
             if pt == SCALES:
                 g = round(v0[L['gid']])
                 sc = self.sc[g - 1]
@@ -1150,17 +1156,20 @@ class Dragon(Quad):
         ax = np.abs(sx)
         rim = np.minimum((1 - st) * 1.9, np.clip(1.15 - ax - np.clip(st - 0.5, 0, 1) * 1.6, 0, 1) * 1.5)
         coat = green * (0.62 + 0.62 * tx.smooth(0.05, 0.75, st))[:, None]
-        coat = tx.mix(coat, h(self.MOSS), tx.smooth(0.55, 0.85, st) * tx.smooth(0.2, 0.0, ax) * 0.3)  # the keel catches light
+        coat = tx.mix(coat, h(self.MOSS), tx.smooth(0.45, 0.8, st) * tx.smooth(0.3, 0.0, ax) * 0.5)  # the keel catches light
         coat = tx.mix(coat, h(self.EDGE), tx.smooth(0.24, 0.05, rim) * np.where(sc, 0.75, 0.9))
         col = coat.copy()
         # the skin between the plates of the throat glows
         q, ang = self.trunk.coords(P)
-        front = tx.smooth(2.2, 2.75, np.abs(ang)) * np.clip(ctx.w('Neck1', 'Neck2', 'Chest', 'Hips', 'Spine1') + ctx.group('Tail'), 0, 1)
+        front = tx.smooth(2.0, 2.6, np.abs(ang)) * np.clip(ctx.w('Neck1', 'Neck2', 'Chest', 'Hips', 'Spine1') + ctx.group('Tail'), 0, 1)
         gold = tile(self.GOLD) * (1 + 0.16 * n2)[:, None]
         col = np.where(body[:, None], tx.mix(col, gold * 0.6, front), col)
-        heat = tx.smooth(1.3, 1.75, P[:, 2]) * tx.smooth(2.02, 1.9, P[:, 2])
+        heat = tx.smooth(1.18, 1.62, P[:, 2]) * tx.smooth(2.04, 1.94, P[:, 2])
         glow = body * front * heat
-        col = tx.mix(col, self.ember(0.45 + 0.4 * heat + 0.15 * n2), np.clip(glow * 1.5, 0, 1))
+        side_ = body * heat * tx.smooth(1.5, 2.1, np.abs(ang)) * (1 - front)  # the scales beside it are charred, their joints lit
+        col = tx.mix(col, h('#120C0A'), side_ * 0.75)
+        col = tx.mix(col, self.ember(0.46 + 0.2 * n2), side_ * tx.smooth(0.2, 0.06, rim) * 0.9)
+        col = tx.mix(col, self.ember(0.3 + 0.3 * heat + 0.2 * n2), np.clip(glow * 2.0, 0, 1))
         # belly plates
         pl = part == PLATE
         e = np.abs(gu - 0.5) * 2
@@ -1168,8 +1177,11 @@ class Dragon(Quad):
         pc = tx.mix(pc, h('#5E4520'), tx.smooth(0.3, 0.02, gv) * 0.75)
         pc = tx.mix(pc, h('#4A3A1E'), tx.smooth(0.965, 1.0, gv) * 0.7 + tx.smooth(0.72, 1.0, e) * 0.5)
         pc = pc * (1 + 0.1 * tx.vnoise(np.stack([gu * 26, gv * 3, x], axis=1)))[:, None]
-        hp = tx.smooth(1.25, 1.75, P[:, 2]) * tx.smooth(0.55 + 0.42 * tx.smooth(1.35, 1.85, P[:, 2]), 0.35, gv + 0.08 * n2) * tx.smooth(1.05, 0.5, e)
-        pc = tx.mix(pc, self.ember(0.35 + 0.6 * hp), np.clip(hp * 1.5, 0, 1))
+        up_ = tx.smooth(1.2, 1.8, P[:, 2])  # hotter towards the jaw: the light wells from under each plate and round its sides
+        lick = np.maximum(tx.smooth(0.55 + 0.35 * up_, 0.1, gv + 0.14 * n2), tx.smooth(0.55, 1.0, e + 0.1 * n2) * 0.8)
+        hp = up_ * lick
+        pc = tx.mix(pc, h('#4A2410'), up_ * 0.6)  # scorched, so that the fire is the brightest thing on the neck
+        pc = tx.mix(pc, self.ember(0.22 + 0.62 * hp), np.clip(hp * 2.0, 0, 1))
         col = np.where(pl[:, None], pc, col)
         self.paint_head(ctx, col, n1, n2)
         # horns, spines, claws: near black at the root, old bone at the point
@@ -1200,6 +1212,33 @@ class Dragon(Quad):
         col = tx.mix(col, h('#2A0E06'), em * tx.smooth(0.012, 0.045, P[:, 2] - self.eyeball(1)[2]) * 0.75)
         return np.clip(col, 0, 1)
 
+    def eyes(self, ctx, col):
+        """A hunter's eye: gold at the slit burning out to deep orange, a dark rim, one small light."""
+        em = ctx.part == cr.PART_EYE
+        P, h = ctx.P[em], tx.hexc
+        out = np.zeros((len(P), 3))
+        for s in (-1, 1):
+            sel = np.sign(P[:, 0]) == s
+            g = unit(self.gaze(s))
+            sd = unit(np.cross(g, UP))
+            up = np.cross(sd, g)
+            v = P[sel] - self.eyeball(s)
+            v /= np.linalg.norm(v, axis=1)[:, None]
+            ang = np.degrees(np.arccos(np.clip(v @ g, -1, 1)))
+            u, w = v @ sd, v @ up
+            c = tx.mix(h(self.IRIS[0]), h(self.IRIS[1]), tx.smooth(6, 34, ang))
+            c = tx.mix(c, h('#A83A08'), tx.smooth(30, 52, ang))
+            ray = tx.vnoise(np.stack([np.arctan2(w, u) * 9, ang * 0.1, np.full(len(u), s * 3.0)], axis=1))
+            c = c * (1 + 0.16 * ray)[:, None]
+            c = tx.mix(c, h(self.IRIS[2]), tx.smooth(48, 58, ang))
+            c = tx.mix(c, h(self.SCLERA), tx.smooth(58, 64, ang))
+            pu = (u / self.PUPIL[0]) ** 2 + (w / self.PUPIL[1]) ** 2
+            c = tx.mix(c, h('#0A0503'), tx.smooth(1.2, 0.85, pu))
+            c = tx.mix(c, h('#FFF3D0'), tx.smooth(0.982, 0.992, v @ unit(g + V((0.3, 0.0, 0.32)))) * 0.85)
+            out[sel] = c
+        col[em] = out
+        return col
+
     def paint_head(self, ctx, col, n1, n2):
         P, N, h = ctx.P, ctx.N, tx.hexc
         m = ctx.part == HEAD
@@ -1224,9 +1263,11 @@ class Dragon(Quad):
             c = tx.mix(c, h('#160805'), tx.smooth(0.028, 0.016, dn))
         col[m] = c[m]
         m = ctx.part == MOUTH
-        back = tx.smooth(0.46, 0.1, rel[:, 1] + 0.05 * n2)
+        back = tx.smooth(0.5, 0.12, rel[:, 1] + 0.05 * n2)
         mid = tx.smooth(0.12, 0.02, np.abs(rel[:, 0]))
-        col[m] = self.ember(np.clip(0.16 + 0.62 * back + 0.24 * mid + 0.12 * n2, 0, 1))[m]
+        a, b = tx.worley(P, 15.0, seed=8)  # coals: dark crusts, the fire in their cracks, white hot down the throat
+        crack = tx.smooth(0.34, 0.02, b - a)
+        col[m] = self.ember(np.clip(0.04 + 0.7 * back ** 1.5 + (0.18 + 0.5 * back) * crack * (0.55 + 0.45 * mid) + 0.08 * n2, 0, 1))[m]
 
     def paint_wings(self, ctx, col, n1, n2, gid):
         P, h = ctx.P, tx.hexc
@@ -1265,10 +1306,12 @@ class Dragon(Quad):
 
     def flame(self, u, v):
         """The sign of the harness: a flame, 1 inside (u right, v up, about -1..1)."""
-        w = 0.46 * np.sqrt(np.clip(v + 0.62, 0, 2)) * np.clip(0.66 - v, 0, 2) ** 0.8
-        c = 0.12 * np.sin(v * 4.2)
-        a = tx.smooth(0.04, -0.04, np.abs(u - c) - w)
-        return np.where(v > -0.62, a, 0.0)
+        def drop(u, v):
+            low = np.sqrt(np.clip(0.44 ** 2 - (v + 0.2) ** 2, 0, 1))
+            w = np.where(v < -0.1, low, 0.428 * np.clip(1 - (v + 0.1) / 0.92, 0, 1) ** 1.25)
+            return tx.smooth(0.03, -0.03, np.abs(u - 0.16 * np.sin(np.clip(v + 0.1, 0, 1) * 5.0)) - w) * (v > -0.64) * (v < 0.82)
+
+        return drop(u, v) * (1 - drop(u / 0.42, (v + 0.34) / 0.42))
 
     def paint_gear(self, ctx, col, ao, gid):
         P, N, h = ctx.P, ctx.N, tx.hexc
@@ -1289,9 +1332,9 @@ class Dragon(Quad):
         c = tx.mix(c, h('#3A2A16'), tx.smooth(0.3, 0.65, n4 + 0.5 * n3) * 0.4)
         sign = np.isin(gid, (-4, -5))
         r = np.hypot(gu, gv)
-        c = tx.mix(c, h('#3A2010'), ((gid == -4) & (r < 0.74)) * 0.88)
+        c = tx.mix(c, h('#24130B'), ((gid == -4) & (r < 0.76)) * 0.94)
         c = tx.mix(c, h('#4A2C14'), (gid == -5) * tx.smooth(0.8, 0.74, np.maximum(np.abs(gu), np.where(gv < 0, -gv * 0.62 + np.abs(gu) * 0.55, gv))) * 0.6)
-        k = np.where(gid == -4, 1.12, 1.15)
+        k = np.where(gid == -4, 1.3, 1.15)
         c = tx.mix(c, h('#FFD98A'), sign * self.flame(gu * k, (gv + np.where(gid == -5, 0.25, 0.0)) * k) * (r < 1.2) * 0.95)
         m = ctx.part == METAL
         col[m] = (c * np.maximum(shade, 0.72))[m]
@@ -1299,7 +1342,7 @@ class Dragon(Quad):
     def metal_rough(self, ctx):
         out = np.zeros((ctx.n, 3))
         out[:, 1] = 0.66
-        for part, rough, metal in ((cr.PART_EYE, 0.12, 0), (HEAD, 0.72, 0), (RIB, 0.78, 0), (PLATE, 0.55, 0), (HORN, 0.6, 0), (SKINW, 0.85, 0), (LEATHER, 0.62, 0),
+        for part, rough, metal in ((cr.PART_EYE, 0.12, 0), (HEAD, 0.84, 0), (RIB, 0.9, 0), (PLATE, 0.66, 0), (HORN, 0.8, 0), (SKINW, 0.85, 0), (LEATHER, 0.62, 0),
                                    (METAL, 0.36, 0.4), (MOUTH, 0.9, 0)):
             out[ctx.part == part, 1] = rough
             out[ctx.part == part, 2] = metal

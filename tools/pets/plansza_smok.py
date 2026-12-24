@@ -118,9 +118,10 @@ def main():
         d.text((10, 8), a.title, font=f, fill='#E8E4D8')
         for k, (cr_, v) in enumerate(zip(crops, views)):
             x, y = (k % 2) * 640, 34 + (k // 2) * 360
-            im.paste(cr_.crop((580, 280, 740, 370) if k < 2 else (540, 275, 700, 365)).resize((640, 360), Image.LANCZOS), (x, y))
-            im.paste(cr_.resize((192, 108), Image.LANCZOS), (x + 440, y + 244))
-            d.rectangle((x + 439, y + 243, x + 632, y + 352), outline='#E8E4D8')
+            im.paste(cr_.crop((600, 300, 760, 390) if k < 2 else (520, 262, 680, 352)).resize((640, 360), Image.LANCZOS), (x, y))
+            im.paste(cr_.resize((192, 108), Image.LANCZOS), (x + (440 if k > 1 else 8), y + 26 if k > 1 else y + 244))
+            bx, by = (439, 25) if k > 1 else (7, 243)
+            d.rectangle((x + bx, y + by, x + bx + 193, y + by + 109), outline='#E8E4D8')
             d.text((x + 8, y + 6), v[2] + ' (wycinek x4, w rogu caly ekran)', font=f, fill='#FFFFFF')
         im.save(a.out)
         print('saved', a.out)
