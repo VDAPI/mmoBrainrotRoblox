@@ -1,0 +1,24 @@
+v01 tris=34927 objects=23 biggest=4309 materials=18 bbox x -138.8..127.9 y -121.8..136.6 z -16.0..156.3
+WyrmLair_czaszka 854
+WyrmLair_drapane 330
+WyrmLair_glazy 462
+WyrmLair_gniazda 3474
+WyrmLair_kamien_drogowy 300
+WyrmLair_klatka 392
+WyrmLair_krysztaly 1540
+WyrmLair_latarnie 448
+WyrmLair_luski 770
+WyrmLair_nory 1108
+WyrmLair_obelisk 662
+WyrmLair_ogon 4309
+WyrmLair_polka_czaszki 908
+WyrmLair_slady 340
+WyrmLair_szyja 2268
+WyrmLair_taras 1820
+WyrmLair_turnie_brama 2796
+WyrmLair_turnie_pd 2838
+WyrmLair_turnie_pn 1890
+WyrmLair_turnie_wsch 2844
+WyrmLair_zaspy 540
+WyrmLair_zebra 1888
+WyrmLair_znaki_smoczych 2146
