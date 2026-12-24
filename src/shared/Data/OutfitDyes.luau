@@ -7,6 +7,8 @@
 -- takes no dye (Util/BodyB.takesDye).
 -- `cloth`: the mean colour of the main cloth as painted (printed by the tool), for OutfitDye.same.
 
+local StarterOutfits = require("./StarterOutfits")
+
 local OutfitDyes = {}
 
 -- the prefix of the maps in Assets.BodyB
@@ -20,7 +22,7 @@ OutfitDyes.SAME = 9
 -- No two dyes may be nearer than this on a body B outfit (the same distance, tests/outfitdyes.spec).
 OutfitDyes.APART = 12
 
-OutfitDyes.cloth = table.freeze({
+local cloth: { [string]: string } = {
 	straznik_bramy = "#354248",
 	astrolog = "#202C48",
 	kaplan_switu = "#B8B1A2",
@@ -57,7 +59,13 @@ OutfitDyes.cloth = table.freeze({
 	wladca_nocy = "#363132",
 	wedrowiec_zmierzchu = "#2F3544",
 	gwiezdna_suknia = "#25274A",
-} :: { [string]: string })
+}
+for _, classId in StarterOutfits.ROWS do
+	for _, starter in StarterOutfits.of(classId) do
+		cloth[starter.id] = starter.cloth or cloth[starter.id] -- a cut's own colour is a tint of its map
+	end
+end
+OutfitDyes.cloth = table.freeze(cloth)
 -- The outfits whose dyed cloth hangs on the back (a wrap, a short cape): the wardrobe shows a tried dye from behind.
 OutfitDyes.back = table.freeze({ zimowe_swieto = true, baza_wojownik = true } :: { [string]: boolean })
 

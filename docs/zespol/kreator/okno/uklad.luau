@@ -8,20 +8,20 @@ local serde = require("@lune/serde")
 
 local BodyLooks = require("../../../../src/shared/Data/BodyLooks")
 local ClassLooks = require("../../../../src/shared/Data/ClassLooks")
-local HeroLooks = require("../../../../src/shared/Data/HeroLooks")
+local StarterOutfits = require("../../../../src/shared/Data/StarterOutfits")
 local LookLayout = require("../../../../src/shared/Logic/LookLayout")
 local LookShots = require("../../../../src/shared/Logic/LookShots")
 local TextCaps = require("../../../../src/shared/Logic/TextCaps")
 local WindowFrame = require("../../../../src/shared/Logic/WindowFrame")
 local pl = require("../../../../src/shared/Data/Localization/pl") :: { [string]: string }
 
-local heroes: { [string]: any } = {}
-for _, classId in HeroLooks.ROWS do
+local outfits: { [string]: any } = {}
+for _, classId in StarterOutfits.ROWS do
 	local list = {}
-	for i, hero in HeroLooks.of(classId) do
-		list[i] = { cell = HeroLooks.picture(hero.id), name = pl[`look.hero.{hero.id}`] }
+	for i, starter in StarterOutfits.of(classId) do
+		list[i] = { cell = StarterOutfits.picture(starter.id), name = pl[`look.outfit.{starter.id}`] }
 	end
-	heroes[classId] = list
+	outfits[classId] = list
 end
 
 local COUNTS: { [string]: number } = {
@@ -36,7 +36,7 @@ local COUNTS: { [string]: number } = {
 	paint = #ClassLooks.PAINTS,
 	paintColor = #ClassLooks.PAINT_COLORS,
 	body = #BodyLooks.presets,
-	hero = LookLayout.K.columnsHero,
+	outfit = LookLayout.K.columnsOutfit,
 }
 
 local out: { [string]: any } = {}
@@ -89,5 +89,5 @@ do
 			else nil,
 	}
 end
-out.heroes = heroes
+out.outfits = outfits
 fs.writeFile(process.args[1], `window.UKLAD = {serde.encode("json", out)};\n`)

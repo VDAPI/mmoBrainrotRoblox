@@ -31,7 +31,7 @@ export type Props = {
 	Position: UsedAs<UDim2>,
 	Size: Fusion.StateObject<UDim2>, -- in pixels
 	Disabled: UsedAs<boolean>?,
-	Caption: boolean?, -- the name stays at the foot of the picture (the heroes)
+	Caption: boolean?, -- the name stays at the foot of the picture (the outfits)
 }
 
 -- Which field and list a layer's tint comes from.

@@ -1,7 +1,7 @@
 --!strict
 -- The look picker (2026-12-23, docs/zespol/kreator/okno/OKNO.md): the right board of the character creator and of the
 -- appearance window. Tabs with a picture and a name in the wood over it (Face, Hair, Beard, Extras, Body; in the
--- creator the class's ready-made heroes before them, owner 2026-12-24); under them
+-- creator the class's starting outfits before them, owner 2026-12-24); under them
 -- the picked choice's name (with "Buy" while it costs something), the choices as pictures in a shelf that scrolls
 -- (LookPicker/Tile) and the colours (LookPicker/Swatches); the body has silhouettes and three sliders
 -- (LookPicker/Body). "Losuj" and "Cofnij" stand over the preview (LookPicker/Tools). Everything lies where
@@ -18,7 +18,6 @@ local Button = require(script.Parent.Button)
 local Device = require(script.Parent.Parent.Device)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local HeroLooks = require(ReplicatedStorage.Shared.Data.HeroLooks)
 local InfoTip = require(script.Parent.InfoTip)
 local LookLayout = require(ReplicatedStorage.Shared.Logic.LookLayout)
 local LookTiles = require(ReplicatedStorage.Shared.Data.LookTiles)
@@ -27,6 +26,7 @@ local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local RectPlace = require(script.Parent.Parent.RectPlace)
 local Scale = require(script.Parent.Parent.Scale)
 local Sounds = require(script.Parent.Parent.Sounds)
+local StarterOutfits = require(ReplicatedStorage.Shared.Data.StarterOutfits)
 local Swatches = require(script.Swatches)
 local Text = require(script.Parent.Parent.Text)
 local TextMeasure = require(script.Parent.Parent.TextMeasure)
@@ -54,8 +54,6 @@ export type Props = {
 local LookPicker = {}
 
 LookPicker.model = Model.new
-LookPicker.heroLook = Model.heroLook
-LookPicker.heroOf = Model.heroOf
 
 -- What both look windows need of Components/Window: the boards on the wood, the window's own scale on a small PC
 -- screen, and the layout from the content's measured size (`view`: its ruler goes into the content, `watch` it).
@@ -109,7 +107,7 @@ local BUY = 190 -- "Kup ◆ 450" on PC
 local function tabs(scope: Scope, props: Props): Instance
 	local m = props.Model
 	local layers: { [string]: LookTiles.Layer } = table.clone(LookTiles.tabs)
-	layers.hero = HeroLooks.TAB
+	layers.outfit = StarterOutfits.TAB
 	local loaded = scope:Computed(function(use): { boolean }
 		local out: { boolean } = {}
 		for i, tab in m.tabs do
@@ -277,8 +275,8 @@ local function nameRow(scope: Scope, props: Props, tab: string, page: Fusion.Sta
 		end
 		local field = m.shown(use, tab)
 		local id = m.value(use, field)
-		if field == "hero" and id == "" then
-			return Text.get(use, "look.heroOwn")
+		if field == "outfit" and id == "" then
+			return Text.get(use, "look.outfitOwn")
 		elseif field ~= "body" then
 			return m.nameOf(use, field, id)
 		elseif id == "" then
@@ -436,7 +434,7 @@ local function page(scope: Scope, props: Props, tab: string): { Instance }
 						Model = m,
 						Field = field,
 						Id = entry.id,
-						Caption = field == "hero",
+						Caption = field == "outfit",
 						Position = at,
 						Size = extent,
 						Disabled = if field == "body" then m.bodyLocked else nil,
@@ -546,7 +544,7 @@ local function page(scope: Scope, props: Props, tab: string): { Instance }
 			})
 		)
 	end
-	if tab == "hero" then
+	if tab == "outfit" then
 		local hintAt, hintSize = RectPlace.new(scope, function(use)
 			return use(layout).hint or { left = 0, top = 0, right = 0, bottom = 0 }
 		end)
@@ -560,7 +558,7 @@ local function page(scope: Scope, props: Props, tab: string): { Instance }
 				Visible = scope:Computed(function(use): boolean
 					return use(layout).hint ~= nil
 				end),
-				Text = Text.T(scope, "look.heroHint"),
+				Text = Text.T(scope, "look.outfitHint"),
 				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = Theme.Paper.TextMuted,
@@ -593,8 +591,8 @@ function LookPicker.new(scope: Scope, props: Props): { Instance }
 			ZIndex = 2,
 			[Children] = scope:Computed(function(use, inner: Scope): { Instance }
 				local tab = use(props.Model.tab)
-				if tab == "hero" then
-					props.Model.list(use, tab) -- another class: its own heroes
+				if tab == "outfit" then
+					props.Model.list(use, tab) -- another class: its own outfits
 				end
 				return page(inner, props, tab)
 			end) :: any,

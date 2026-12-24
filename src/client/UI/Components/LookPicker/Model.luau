@@ -17,7 +17,6 @@ local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local FaceKit = require(ReplicatedStorage.Shared.Data.FaceKit)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local HeroLooks = require(ReplicatedStorage.Shared.Data.HeroLooks)
 local LookHistory = require(ReplicatedStorage.Shared.Logic.LookHistory)
 local LookLayout = require(ReplicatedStorage.Shared.Logic.LookLayout)
 local LookShots = require(ReplicatedStorage.Shared.Logic.LookShots)
@@ -25,6 +24,7 @@ local LookTiles = require(ReplicatedStorage.Shared.Data.LookTiles)
 local PremiumConfirm = require(script.Parent.Parent.Parent.PremiumConfirm)
 local Rng = require(ReplicatedStorage.Shared.Logic.Rng)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
+local StarterOutfits = require(ReplicatedStorage.Shared.Data.StarterOutfits)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
@@ -37,12 +37,15 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 type UsedAs<T> = Fusion.UsedAs<T>
 export type Look = ClassLooks.Look
 export type Entry = { id: string, color: string? }
+type Step = { look: Look, outfit: string, class: string? }
 
 export type Props = {
 	Look: Fusion.Value<Look>,
 	Tab: Fusion.Value<string>?, -- the open tab (Logic/LookShots.TABS); the preview follows it
-	-- the creator's class: its ready-made heroes (Data/HeroLooks) are the picker's first tab
+	-- the creator's class and the outfit picked for it (Data/StarterOutfits id, "" = the one the account already wears
+	-- on that class): the class's starting outfits are the picker's first tab
 	ClassId: Fusion.StateObject<string>?,
+	Outfit: Fusion.Value<string>?,
 	Keep: UsedAs<any>?,
 	-- owner 2026-12-11: the Roblox avatar is worn, so the body's choices would not show
 	BodyLocked: UsedAs<boolean>?,
@@ -55,7 +58,7 @@ export type Model = {
 	canUndo: Fusion.Value<boolean>,
 	moved: Fusion.Value<number>, -- counts the looks that did not come from a tile (the shelf then shows the new choice)
 	tabs: { string },
-	list: (use: Fusion.Use, field: string) -> { Entry }, -- its choices ("body": the silhouettes, "hero": the heroes)
+	list: (use: Fusion.Use, field: string) -> { Entry }, -- its choices ("body": the silhouettes, "outfit": the outfits)
 	counts: { [string]: number },
 	value: (use: Fusion.Use, field: string) -> string,
 	pick: (field: string, id: string) -> (),
@@ -73,25 +76,6 @@ export type Model = {
 }
 
 local Model = {}
-
--- The whole look of a ready-made hero; a hairstyle the place cannot show falls back to the default one.
-function Model.heroLook(hero: HeroLooks.HeroLook): Look
-	local out = table.clone(hero.look) :: any
-	if not AvatarBuild.hairAvailable(out.hair) then
-		out.hair = nil
-	end
-	return CharacterLook.normalize(out)
-end
-
--- Which of the class's heroes a look is, nil once anything in it was changed.
-function Model.heroOf(classId: string, look: any): string?
-	for _, hero in HeroLooks.of(classId) do
-		if CharacterLook.same(Model.heroLook(hero), look) then
-			return hero.id
-		end
-	end
-	return nil
-end
 
 -- The silhouette whose notches these are ("" = the player's own).
 local presetOf: { [string]: string } = {}
@@ -123,7 +107,7 @@ function Model.new(scope: Scope, props: Props): Model
 	local tab: Fusion.Value<string> = props.Tab or scope:Value("face")
 	local owned = State.Value({ "account", "cosmetics", "owned" })
 	local shards = State.Value({ "account", "dragonShards" })
-	local history = LookHistory.new() :: LookHistory.History<Look>
+	local history = LookHistory.new() :: LookHistory.History<Step>
 	local canUndo = scope:Value(false)
 	local moved = scope:Value(0)
 	local lists = listsNow()
@@ -131,11 +115,9 @@ function Model.new(scope: Scope, props: Props): Model
 	for field, list in lists do
 		counts[field] = #list
 	end
-	counts.hero = LookLayout.K.columnsHero
+	counts.outfit = LookLayout.K.columnsOutfit
 	local classId = props.ClassId
-	local hero = scope:Computed(function(use): string
-		return if classId then Model.heroOf(use(classId), use(look)) or "" else ""
-	end)
+	local outfit: Fusion.Value<string> = props.Outfit or scope:Value("")
 	-- the hair colour the player picked last
 	local hairColor: string? = nil
 	-- the tile field pressed last on each tab
@@ -145,7 +127,7 @@ function Model.new(scope: Scope, props: Props): Model
 		UiArtState.ensure(file)
 	end
 	if classId then
-		for _, file in HeroLooks.SHEETS do
+		for _, file in StarterOutfits.SHEETS do
 			UiArtState.ensure(file)
 		end
 	end
@@ -153,10 +135,13 @@ function Model.new(scope: Scope, props: Props): Model
 	local function current(): any
 		return CharacterLook.normalize(peek(look))
 	end
+	local function step(before: Look): Step
+		return { look = before, outfit = peek(outfit), class = if classId then peek(classId) else nil }
+	end
 	-- a choice of the player's: one step back
 	local own = false
 	local function change(before: Look, after: Look, drag: string?)
-		LookHistory.keep(history, before, drag)
+		LookHistory.keep(history, step(before), drag)
 		canUndo:set(true)
 		own = true
 		look:set(after)
@@ -188,16 +173,16 @@ function Model.new(scope: Scope, props: Props): Model
 		moved = moved,
 		tabs = if classId then LookShots.CREATOR_TABS else LookShots.TABS,
 		list = function(use: Fusion.Use, field: string): { Entry }
-			if field == "hero" then
-				return if classId then HeroLooks.of(use(classId)) :: any else {}
+			if field == "outfit" then
+				return if classId then StarterOutfits.of(use(classId)) :: any else {}
 			end
 			return lists[field]
 		end,
 		counts = counts,
 
 		value = function(use: Fusion.Use, field: string): string
-			if field == "hero" then
-				return use(hero)
+			if field == "outfit" then
+				return use(outfit)
 			end
 			local now = CharacterLook.normalize(use(look)) :: any
 			return if field == "body" then presetOf[now.body] or "" else now[field]
@@ -212,12 +197,11 @@ function Model.new(scope: Scope, props: Props): Model
 					pressed:set(map)
 				end
 			end
-			if field == "hero" then
-				for _, entry in HeroLooks.of(if classId then peek(classId) else "") do
-					if entry.id == id and peek(hero) ~= id then
-						hairColor = nil
-						change(before, Model.heroLook(entry))
-					end
+			if field == "outfit" then
+				if peek(outfit) ~= id then
+					LookHistory.keep(history, step(before))
+					canUndo:set(true)
+					outfit:set(id)
 				end
 				return
 			end
@@ -264,7 +248,7 @@ function Model.new(scope: Scope, props: Props): Model
 
 		random = function()
 			local rng = Rng.new(math.floor(os.clock() * 1000) % 2147483647)
-			LookHistory.keep(history, current())
+			LookHistory.keep(history, step(current()))
 			canUndo:set(true)
 			look:set(CharacterLook.random(function()
 				return rng:next()
@@ -277,7 +261,11 @@ function Model.new(scope: Scope, props: Props): Model
 			local before = LookHistory.undo(history)
 			canUndo:set(#history.past > 0)
 			if before then
-				look:set(before)
+				-- an outfit of the class picked before stays off
+				if classId and before.class == peek(classId) then
+					outfit:set(before.outfit)
+				end
+				look:set(before.look)
 			end
 		end,
 

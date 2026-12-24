@@ -79,7 +79,7 @@ LookLayout.K = table.freeze({
 	heading = 24, -- the line over a second grid
 	columns = 6,
 	columnsFace = 4,
-	columnsHero = 5, -- every hero of the class in one row, never a scroll
+	columnsOutfit = 5, -- every outfit of the class in one row, never a scroll
 	hint = 24, -- the line over them (not on a phone)
 	tileMin = 92,
 	brows = 58,
@@ -97,7 +97,7 @@ LookLayout.K = table.freeze({
 
 -- Height over width of a tile.
 LookLayout.TALL = table.freeze({
-	hero = 2.35,
+	outfit = 2.35,
 	face = 0.89,
 	hair = 1.168,
 	beard = 1.168,
@@ -247,7 +247,7 @@ end
 -- A page of choices ------------------------------------------------------------------------------------------------
 
 export type Section = {
-	field: string, -- a field of the look, "body" = the silhouettes, "hero" = the ready-made heroes
+	field: string, -- a field of the look, "body" = the silhouettes, "outfit" = the starting outfits
 	kind: "tiles" | "strip" | "swatches",
 	label: Rect?, -- the row's name
 	left: number, -- the first cell
@@ -268,7 +268,7 @@ export type Page = {
 	-- sideways when their cells are wider than the page
 	pinned: Section?,
 	sliders: { Rect }, -- the body's three
-	hint: Rect?, -- the line over the heroes
+	hint: Rect?, -- the line over the outfits
 }
 
 export type PageOptions = {
@@ -282,7 +282,7 @@ export type PageOptions = {
 type Contents = { tiles: { string }, strip: string?, swatches: { string }, pinned: string? }
 
 local PAGES: { [string]: Contents } = {
-	hero = { tiles = { "hero" }, swatches = {} },
+	outfit = { tiles = { "outfit" }, swatches = {} },
 	face = { tiles = { "face" }, strip = "brows", swatches = { "eyes", "skin" } },
 	hair = { tiles = { "hair" }, swatches = {}, pinned = "hairColor" },
 	beard = { tiles = { "beard" }, swatches = {}, pinned = "hairColor" },
@@ -345,7 +345,7 @@ function LookLayout.page(size: Size, tab: string, opts: PageOptions): Page
 	if together then
 		nameH = hit
 	end
-	if compact and tab == "hero" then
+	if compact and tab == "outfit" then
 		nameH = 0 -- the names stand on the pictures
 	end
 	local beside = K.nameCompact + (if opts.buy then K.buyCompact + 6 else 0) + 6
@@ -353,7 +353,7 @@ function LookLayout.page(size: Size, tab: string, opts: PageOptions): Page
 	local top = nameH + (if compact then 2 else 10 - K.room)
 	local bottom = size.h
 	local hint: Rect? = nil
-	if tab == "hero" and not compact then
+	if tab == "outfit" and not compact then
 		hint = rect(0, nameH, size.w, nameH + K.hint)
 		top = nameH + K.hint + 4
 	end
@@ -437,8 +437,8 @@ function LookLayout.page(size: Size, tab: string, opts: PageOptions): Page
 	local natural = math.huge
 	for i, field in page.tiles do
 		local count = opts.counts[field] or 0
-		local most = if field == "face" then K.columnsFace elseif field == "hero" then K.columnsHero else K.columns
-		local fits = if field == "hero" then most else math.floor((inner + gap) / (K.tileMin + gap))
+		local most = if field == "face" then K.columnsFace elseif field == "outfit" then K.columnsOutfit else K.columns
+		local fits = if field == "outfit" then most else math.floor((inner + gap) / (K.tileMin + gap))
 		local columns = math.clamp(fits, 1, most)
 		local w = math.floor((inner - (columns - 1) * gap) / columns)
 		local count2 = math.ceil(count / columns)
@@ -486,7 +486,7 @@ function LookLayout.page(size: Size, tab: string, opts: PageOptions): Page
 	-- the tiles as high as they are at their best, lower when that saves a scroll, else a scroll with a part of the
 	-- next row in view
 	local h = math.min(natural, math.floor((room - fixed) / math.max(1, rows)))
-	if h < natural * K.shrink and tab ~= "hero" then
+	if h < natural * K.shrink and tab ~= "outfit" then
 		h = natural
 		if compact then
 			local view = room - K.room - (if #page.tiles > 1 then K.heading else 0)
@@ -495,7 +495,7 @@ function LookLayout.page(size: Size, tab: string, opts: PageOptions): Page
 		end
 	end
 	local y = K.room
-	if tab == "hero" then
+	if tab == "outfit" then
 		y += math.max(0, math.floor((room - fixed - h) / 2)) -- their one row in the middle of the board
 	end
 	for i, s in sections do

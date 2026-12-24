@@ -16,6 +16,7 @@ local CharacterFactory = require(Shared.Logic.CharacterFactory)
 local CharacterLook = require(Shared.Logic.CharacterLook)
 local Config = require(Shared.Config)
 local Classes = require(Shared.Data.Classes)
+local StarterOutfits = require(Shared.Data.StarterOutfits)
 local Log = require(Shared.Util.Log)
 local MapTerrain = require(Shared.Logic.MapTerrain)
 local Maps = require(Shared.Data.Maps)
@@ -420,7 +421,8 @@ local function createCharacter(
 	slot: number,
 	classId: string,
 	name: string,
-	look: { [string]: string? }?
+	look: { [string]: string? }?,
+	outfit: string? -- owner 2026-12-24: the class's starting outfit (Data/StarterOutfits id), nil keeps what the class wears
 ): (boolean, string?)
 	if PlayerStateService.GetPhase(player) ~= "select" then
 		return false, "error.wrongPhase"
@@ -441,6 +443,10 @@ local function createCharacter(
 	end
 	local class = Classes.get(classId)
 	if not class then
+		return false, "error.badRequest"
+	end
+	local starter = StarterOutfits.get(outfit)
+	if outfit ~= nil and (not starter or not table.find(StarterOutfits.of(class.id), starter)) then
 		return false, "error.badRequest"
 	end
 	-- owner 2026-12-07 (look shop): a premium choice needs its "look" cosmetic on the account
@@ -484,6 +490,9 @@ local function createCharacter(
 		now = os.time(),
 	}, look)
 	data.characters[slotKey] = character
+	if starter then
+		PlayerStateService.Set(player, { "account", "cosmetics", "classOutfits", class.id }, starter.cosmetic)
+	end
 	refreshSlot(player, slotKey)
 	log:info("%s created %s '%s' in slot %s", player.Name, class.id, name, slotKey)
 	return true, nil
@@ -732,8 +741,9 @@ function CharacterService.Start()
 			return false, "arena.net.error.notHere" -- S127: the arena server picks the character itself
 		end
 		local look = CharacterLook.fromWire({ ... })
+		local outfit = (select(#CharacterLook.WIRE + 1, ...)) :: string?
 		return withLock(player, function()
-			return createCharacter(player, slot, classId, name, look)
+			return createCharacter(player, slot, classId, name, look, outfit)
 		end)
 	end)
 	-- start-R02 kreator: the creator's "Roll a name" (P4) and its own-avatar preview (P6)

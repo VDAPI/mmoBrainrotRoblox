@@ -9,7 +9,7 @@ local BodyLooks = require("../src/shared/Data/BodyLooks")
 local CharacterLook = require("../src/shared/Logic/CharacterLook")
 local Config = require("../src/shared/Config")
 local Format = require("../src/shared/Util/Format")
-local HeroLooks = require("../src/shared/Data/HeroLooks")
+local StarterOutfits = require("../src/shared/Data/StarterOutfits")
 local LookLayout = require("../src/shared/Logic/LookLayout")
 local LookShots = require("../src/shared/Logic/LookShots")
 local PhoneHud = require("../src/shared/Logic/PhoneHud")
@@ -35,7 +35,7 @@ local COUNTS = {
 	paint = #ClassLooks.PAINTS,
 	paintColor = #ClassLooks.PAINT_COLORS,
 	body = #BodyLooks.presets,
-	hero = LookLayout.K.columnsHero,
+	outfit = LookLayout.K.columnsOutfit,
 }
 
 local function cases(): { Case }
@@ -250,13 +250,13 @@ T.describe("LookLayout", function()
 		end
 	)
 
-	T.it("the five heroes stand in one row without a scroll, their heads and names in view", function()
+	T.it("the five outfits stand in one row without a scroll, their heads and names in view", function()
 		for _, case in cases() do
 			if case.opts.creator then
 				local l = LookLayout.window(case.area, case.opts)
 				local p = LookLayout.page(
 					{ w = l.picker.right - l.picker.left, h = l.picker.bottom - l.picker.top },
-					"hero",
+					"outfit",
 					{ touch = case.opts.touch, compact = case.opts.compact, buy = false, counts = COUNTS }
 				)
 				local s = p.sections[1]
@@ -265,10 +265,11 @@ T.describe("LookLayout", function()
 				-- the head and the shoulders over the 30 px of the name
 				T.expect({ case.name, s.h - 30 >= 0.62 * s.w }).toEqual({ case.name, true })
 				for _, t in { pl, en } :: { { [string]: string } } do
-					for _, classId in HeroLooks.ROWS do
-						for _, hero in HeroLooks.of(classId) do
-							local width = TextCaps.width(t[`look.hero.{hero.id}`], 13)
-							T.expect({ case.name, hero.id, width <= s.w - 8 }).toEqual({ case.name, hero.id, true })
+					for _, classId in StarterOutfits.ROWS do
+						for _, starter in StarterOutfits.of(classId) do
+							local width = TextCaps.width(t[`look.outfit.{starter.id}`], 13)
+							T.expect({ case.name, starter.id, width <= s.w - 8 })
+								.toEqual({ case.name, starter.id, true })
 						end
 					end
 				end

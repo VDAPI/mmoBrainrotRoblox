@@ -6,19 +6,20 @@
 --     their (i) with how the class plays, its three bars and the description; "Strój gry | Mój awatar" (owner
 --     2026-12-11's switch, the account's setting robloxAvatar); the hero with the class's starting weapon
 --     (Components/LookPreview) with "Losuj", "Cofnij", the attack and the half turn over it;
---   * the right board: five ready-made heroes of the class (owner 2026-12-24, Data/HeroLooks), the face, the hair, the
+--   * the right board: five simple outfits of the class (owner 2026-12-24, Data/StarterOutfits), the face, the hair, the
 --     beard, the extras and the body (Components/LookPicker);
 --   * the wood under them: the name with its status inside the field (checking, free, the error), the dice (a free
 --     name rolled by the server, CharacterService "SuggestName") and "Utwórz i graj" (the new character enters the
 --     world at once: props.OnCreated). "‹ Wróć" stands in the title band.
--- Each class starts as the first of its heroes; a hero the player has not changed follows the class picked. A paid look
--- choice at "Utwórz i graj" asks "Remove the paid options and create?" [Yes] [Buy] (Buy shows the choice's tab, where
+-- Each class starts in its own look (Data/ClassIntro.look; a look the player has not touched follows the class picked)
+-- and in the outfit the account wears on that class. A paid look choice at "Utwórz i graj" asks "Remove the paid options and create?" [Yes] [Buy] (Buy shows the choice's tab, where
 -- its price stands).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
+local AvatarBuild = require(ReplicatedStorage.Shared.Util.AvatarBuild)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
 local ClassIntro = require(ReplicatedStorage.Shared.Data.ClassIntro)
@@ -26,7 +27,6 @@ local ClassLooks = require(ReplicatedStorage.Shared.Data.ClassLooks)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local HeroLooks = require(ReplicatedStorage.Shared.Data.HeroLooks)
 local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
 local LookLayout = require(ReplicatedStorage.Shared.Logic.LookLayout)
 local LookPicker = require(script.Parent.Parent.Parent.Components.LookPicker)
@@ -35,6 +35,7 @@ local NameRules = require(ReplicatedStorage.Shared.Logic.NameRules)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RectPlace = require(script.Parent.Parent.Parent.RectPlace)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
+local StarterOutfits = require(ReplicatedStorage.Shared.Data.StarterOutfits)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local TextInput = require(script.Parent.Parent.Parent.Components.TextInput)
@@ -70,9 +71,20 @@ local SWITCH, SWITCH_ON = 36, 30 -- the drawn switch and its lit half; the targe
 -- Name error messages carry the configured limits.
 local NAME_ARGS = { min = Config.CharacterName.MinLength, max = Config.CharacterName.MaxLength }
 
--- P9: the class's starting look, the first of its ready-made heroes.
+-- P9: the class's starting look (Data/ClassIntro over ClassLooks.DEFAULT_LOOK); a hairstyle the place cannot show
+-- falls back to the default one.
 local function classLook(classId: string): any
-	return LookPicker.heroLook(HeroLooks.of(classId)[1])
+	local intro = ClassIntro.get(classId)
+	local merged = table.clone(ClassLooks.DEFAULT_LOOK) :: any
+	if intro then
+		for field, id in intro.look do
+			merged[field] = id
+		end
+	end
+	if not AvatarBuild.hairAvailable(merged.hair) then
+		merged.hair = (ClassLooks.DEFAULT_LOOK :: any).hair
+	end
+	return CharacterLook.normalize(merged)
 end
 
 -- "■■■□□"
@@ -299,19 +311,34 @@ local function Creator(scope: Scope, props: Props): Instance
 	local busy = scope:Value(false)
 	local rolling = scope:Value(false)
 	local checkToken = 0
-	-- P9: the class's own starting look; a hero nobody changed yet follows the class picked
+	-- P9: the class's own starting look; it follows the class picked until the player changes it
 	local defaultLook = scope:Computed(function(use): any
 		return classLook(use(selected))
 	end)
 	local look = scope:Value(Fusion.peek(defaultLook))
-	local shownClass = Fusion.peek(selected)
+	local shownDefault = Fusion.peek(defaultLook)
+	-- owner 2026-12-24: the outfit. An outfit is worn by the account's whole class (CosmeticService), so it starts as what that
+	-- class wears now; "" = one that is not a starting outfit, left alone until the player picks another
+	local account = State.Value({ "account", "cosmetics" })
+	local function wornOutfit(classId: string): string?
+		return CharacterLook.outfitOf({ cosmetics = Fusion.peek(account) }, classId)
+	end
+	local function startOutfit(classId: string): string
+		local starter = StarterOutfits.byCosmetic(classId, wornOutfit(classId))
+		return if starter then starter.id else ""
+	end
+	local outfit = scope:Value(startOutfit(Fusion.peek(selected)))
 	scope:Observer(selected):onChange(function()
-		if LookPicker.heroOf(shownClass, Fusion.peek(look)) then
-			look:set(Fusion.peek(defaultLook))
-		end
-		shownClass = Fusion.peek(selected)
+		outfit:set(startOutfit(Fusion.peek(selected)))
 	end)
-	local tab = scope:Value("hero")
+	scope:Observer(defaultLook):onChange(function()
+		local now = Fusion.peek(defaultLook)
+		if CharacterLook.same(Fusion.peek(look), shownDefault) then
+			look:set(now)
+		end
+		shownDefault = now
+	end)
+	local tab = scope:Value("outfit")
 
 	-- P6 (owner 2026-12-11): the account's switch "my Roblox avatar / the game's outfit", shown at once (the server
 	-- confirms through the replicated setting)
@@ -432,7 +459,10 @@ local function Creator(scope: Scope, props: Props): Instance
 		busy:set(true)
 		task.spawn(function()
 			local picked = CharacterLook.normalize(Fusion.peek(look)) :: any
-			local wire = CharacterLook.toWire(picked)
+			local wire = CharacterLook.toWire(picked) :: any
+			local starter = StarterOutfits.get(Fusion.peek(outfit))
+			wire.n += 1
+			wire[wire.n] = if starter then starter.id else nil
 			local ok, err =
 				Net.Invoke("CreateCharacter", props.Slot, Fusion.peek(selected), text, table.unpack(wire, 1, wire.n))
 			if not alive then
@@ -553,6 +583,10 @@ local function Creator(scope: Scope, props: Props): Instance
 			Tab = tab,
 			ClassId = selected,
 			Look = look,
+			OutfitId = scope:Computed(function(use): string?
+				local starter = StarterOutfits.get(use(outfit))
+				return if starter then starter.cosmetic else wornOutfit(use(selected))
+			end),
 			Hero = { Avatar = avatarOn, AvatarFigure = avatarFigure, Preview = props.Preview },
 		})
 	)
@@ -562,6 +596,7 @@ local function Creator(scope: Scope, props: Props): Instance
 		Look = look,
 		Tab = tab,
 		ClassId = selected,
+		Outfit = outfit,
 		-- owner 2026-12-11: the body's choices are off while the account shows its Roblox avatar
 		BodyLocked = avatarOn,
 	})

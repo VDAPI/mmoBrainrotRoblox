@@ -25,7 +25,7 @@ T.describe("LookShots", function()
 	end)
 
 	T.it("takes the outfit's headwear off on every tab but the whole figure's", function()
-		for tab, bare in { face = true, hair = true, beard = true, extras = true, body = false, hero = false } do
+		for tab, bare in { face = true, hair = true, beard = true, extras = true, body = false, outfit = false } do
 			T.expect({ tab, LookShots.bareHead(tab) }).toEqual({ tab, bare })
 		end
 	end)

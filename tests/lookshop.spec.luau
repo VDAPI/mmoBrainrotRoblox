@@ -223,7 +223,7 @@ describe("Look shop: the wire and the remotes (owner 2026-12-07)", function()
 		for _, field in CharacterLook.FIELDS do
 			expect(`{field.key} {table.find(CharacterLook.WIRE, field.key) ~= nil}`).toBe(`{field.key} true`)
 		end
-		expect(#(Definitions :: any).CreateCharacter.args).toBe(3 + #CharacterLook.WIRE)
+		expect(#(Definitions :: any).CreateCharacter.args).toBe(3 + #CharacterLook.WIRE + 1) -- the last: the starting outfit
 		expect(#(Definitions :: any).SetCharacterLook.args).toBe(#CharacterLook.WIRE)
 		-- an old client without the last fields: nil
 		local short = CharacterLook.fromWire({ "face_calm", "skin_1", "hair_short" })
