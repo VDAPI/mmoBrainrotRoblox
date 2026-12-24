@@ -1,4 +1,4 @@
-v02 tris=35199 objects=30 biggest=3887 materials=21 bbox x -138.8..126.2 y -120.8..136.6 z -16.0..156.3
+v02 tris=35349 objects=30 biggest=3887 materials=21 bbox x -138.8..126.2 y -120.8..136.6 z -16.0..156.3
 WyrmLair_czaszka 721
 WyrmLair_drapane 330
 WyrmLair_fale_sniegu 434
@@ -14,7 +14,7 @@ WyrmLair_luski 770
 WyrmLair_nory 1157
 WyrmLair_obelisk 662
 WyrmLair_ogon 3887
-WyrmLair_polka_czaszki 878
+WyrmLair_polka_czaszki 1028
 WyrmLair_polki_scian 470
 WyrmLair_slady 340
 WyrmLair_sople_bramy 180
