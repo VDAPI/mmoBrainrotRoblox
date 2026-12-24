@@ -1629,7 +1629,7 @@ return {
 			small = { model = "city_arenacleric_lt_01", height = 11.83, centre = { 0.15, -0.81, -0.1 } },
 		},
 	},
-	statueColors = { braz = "#4F4536", zloto = "#C9A24A" },
+	statueColors = { posag_braz = "#4F4536", posag_zloto = "#C9A24A" },
 	statues = {
 		{ class = "warrior", p = { 64.7, -24.85, 5 }, rot = 90, height = 4.1 },
 		{ class = "hunter", p = { 64.7, -16.68, 5 }, rot = 90, height = 4.1 },

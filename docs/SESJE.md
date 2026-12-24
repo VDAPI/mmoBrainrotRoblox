@@ -18581,6 +18581,11 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24: podgląd umiejętności w oknie po pierwszych zrzutach ze Studio
 - `Vfx/ViewportFx` (`strip`), `Vfx/SgKit` (`windowStrip`, `brush` w oknie), `Vfx/Library.telegraph`, `VfxController.Preview` (żywioł, uderzenia burz, łańcuch po manekinach), `SkillsWindow/Preview` (podłoga, kadr, manekin), `SkillFx/snarefield`, `SkillFx/arcaneDischarge`.
 - `tools/vfx/film/film.sh OUT --window -- id`: klatki okna umiejętności w chmurze (113 bez błędów). W Studio jeszcze nie oglądane.
+## 2026-12-24 miasto: poprawki po nocnych testach w grze
+- `TownDetailController`, `TownTerrain`, `TownGen`, `TownModels`, `Layouts/city` (limit czasu, czas budowy); `KitAssets`, `Data/Kit` (obrót);
+  `Maps`, `MapLooks`, `LightBlend`, `WorldController`, `BlueprintBuild`, `LightBudget`, `RegionLightController`, `TownFxController`, `Structures`,
+  `Props`, `Graveyard` (noc); `city_arena_01` (kolory posągów pod nazwami siatek), `tools/kit/town_models.py` (`FLIP_TILES`).
+- Do importu ponownie `city_pathsquare_01` i `city_barracks_01`. Nie widziane jeszcze w Studio.
 ## 2026-12-24 tryb testowy Studia (`/testmode`)
 - `Logic/TestMode` (czyste), `server/TestMode`, `DataService`, bramki w `Level`, `Combat`, `Dungeon`, `WorldBoss`,
   `Monetization`, `Analytics`, `Market/Index`, komenda w `Admin/Perf`, test `testmode.spec`, użycie w `docs/ANIMACJE.md`.

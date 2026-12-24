@@ -105,11 +105,13 @@ local LIGHT = {
 	-- Night in the city (S21): cool moonlight, dark blue fog; windows, lamps and fires do the rest.
 	-- W01 (Studio): roofs and streets were black at 22:00; a brighter moonlit blue, the windows still stand out
 	-- W28: a touch more moonlight in the shade between the street lamps (owner: the town was patchy at night)
+	-- 2026-12-24 (night test in the game): the squares, the market and the player were near black away from the lamps;
+	-- the shade is a readable moonlit blue now, also on a phone, where few lamps shine (with MapLooks.nightGrade)
 	cityNight = lighting({
 		clockTime = 0,
-		brightness = 0.9,
-		ambient = "#424C6A",
-		outdoorAmbient = "#606C8E",
+		brightness = 1.3,
+		ambient = "#5C688E",
+		outdoorAmbient = "#8491B8",
 		fogColor = "#1C2438",
 		fogEnd = 700,
 		atmosphere = { density = 0.3, haze = 1, glare = 0, color = "#2E3A58", decay = "#141A2C" },

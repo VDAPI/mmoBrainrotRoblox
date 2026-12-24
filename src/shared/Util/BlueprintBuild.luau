@@ -12,6 +12,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Kit = require(ReplicatedStorage.Shared.Data.Kit)
 local KitAssets = require(script.Parent.KitAssets)
 local KitCollision = require(ReplicatedStorage.Shared.Logic.KitCollision)
@@ -356,8 +357,9 @@ function BlueprintBuild.build(
 		holder.CFrame = base * CFrame.new(light.p[1], light.p[2], light.p[3])
 		local point = Instance.new("PointLight")
 		point.Color = colorOf(light.color)
-		point.Range = light.range
-		point.Brightness = light.brightness
+		local lamp = light.tag == "lamp"
+		point.Range = if lamp then math.max(light.range, Config.LampLight.range) else light.range
+		point.Brightness = if lamp then math.max(light.brightness, Config.LampLight.brightness) else light.brightness
 		point.Shadows = false
 		point.Parent = holder
 		-- W29: every light holder is tagged (an untagged light is "light"), so the light budgets

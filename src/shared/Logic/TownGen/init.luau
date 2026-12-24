@@ -48,8 +48,23 @@ export type Ground = Structures.Ground
 -- bridges, lamps, special buildings, props, gardens, fillers (miasto R10), greens and quays (R11), street furniture (R13), outside, the shore (R23). Server and client call it with the same plan and
 -- TownTerrain.heightAt and get identical lists (same names, same pieces), so the client can build the detail
 -- levels of what the server built as shell.
-function TownGen.all(city: any, ground: Ground): { Build }
+function TownGen.all(city: any, plan: Ground): { Build }
 	local out: { any } = {}
+	-- 2026-12-24: the generators ask for the same points two or three times: each height is worked out once
+	local columns: { [number]: { [number]: number } } = {}
+	local function ground(x: number, z: number): number
+		local column = columns[x]
+		if not column then
+			column = {}
+			columns[x] = column
+		end
+		local h = column[z]
+		if not h then
+			h = plan(x, z)
+			column[z] = h
+		end
+		return h
+	end
 	for _, lot in city.lots do
 		local bp, at = Houses.build(lot, ground, true) -- 2026-10-20: one kit slot per ordinary house
 		table.insert(out, { name = lot.id, tag = "house", bp = bp, at = at })
