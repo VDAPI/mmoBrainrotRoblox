@@ -458,13 +458,13 @@ byMap.meadows_burrow = {
 		{ kind = "niche", x = 68, z = -40, r = 8, h = 10 },
 		{ kind = "stalactites", x = 96, z = 114, r = 50, spacing = 10, length = 4 },
 		-- 2026-12-23 (jaskinie R01): high alcoves for the big models: the village's huts, the kobolds' scaffold, the
-		-- chief's throne (behind the rooms' cores)
+		-- chief's throne (behind the rooms' cores; the throne's one moved on 2026-12-24 to where the way in sees it)
 		{ kind = "niche", x = -53.5, z = 101, r = 13, h = 27 },
 		{ kind = "chimney", x = -54, z = 92, r = 18.5, h = 28.9 },
 		{ kind = "niche", x = 37, z = -93.3, r = 13.3, h = 25.5 },
 		{ kind = "chimney", x = 34.1, z = -86.7, r = 19.3, h = 27.2 },
-		{ kind = "niche", x = 127.4, z = -45.9, r = 10.4, h = 23.8 },
-		{ kind = "chimney", x = 126.7, z = -40, r = 15.6, h = 25.5 },
+		{ kind = "niche", x = 160.2, z = -25.2, r = 10, h = 25.5 },
+		{ kind = "chimney", x = 157.2, z = -23.0, r = 14.5, h = 27.5 },
 		-- trodden paths between the rooms
 		{
 			kind = "paint",

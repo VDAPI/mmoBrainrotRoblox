@@ -30,6 +30,11 @@ def floor(x, z):
     return 0
 
 
+# only at high detail: flat or small things and what hangs, none with collision (cave_models.py checks it)
+FINE = {'rock:rubble_01', 'rock:hang_01', 'rock:hang_02', 'roots_hang', 'roots_wall', 'bones', 'mushrooms', 'track_24', 'boards',
+        'cage', 'cocoons', 'bridge_post', 'web_canopy'}
+
+
 def put(name, x, z, rot, y=None, s=1, lights=0, dy=0.0, paint='earth'):
     """lights: how many of the model's own lights burn (the first ones)"""
     rock = name.startswith('rock:')
@@ -37,6 +42,8 @@ def put(name, x, z, rot, y=None, s=1, lights=0, dy=0.0, paint='earth'):
          'p': [round(x, 1), round((floor(x, z) if y is None else y) + dy, 2), round(z, 1)], 'rot': round(rot), 's': s}
     if rock:
         e['paint'] = PAINT[paint]
+    if name in FINE:
+        e['lod'] = 'fine'
     if lights:
         e['lights'] = [dict(l) for l in LIB[name][:lights]]
     out.append(e)
@@ -58,8 +65,12 @@ def wall(name, room, deg, r, turn=0, **k):
 REACH = {'rock:hang_01': 8, 'rock:hang_02': 8, 'roots_hang': 4.4, 'cocoons': 4.4}  # half width of what touches the ceiling
 
 
-def hang(name, x, z, rot=0, up=.4, s=1, **k):
-    """origin on the highest ceiling under the model's outline, so that no edge of it hangs in the air"""
+UP = {'rock:hang_01': 4.6, 'rock:hang_02': 4.6, 'roots_hang': 2.0, 'cocoons': 1.9, 'cage': 1.9}  # how deep in the rock (R05: the game showed the slabs)
+
+
+def hang(name, x, z, rot=0, s=1, **k):
+    """origin over the highest ceiling under the model's outline, so that no edge of it hangs in the air"""
+    up = UP[name]
     if not cell(x, z):
         return
     r = REACH.get(name, 1) * (s if not isinstance(s, list) else max(s[:2]))
