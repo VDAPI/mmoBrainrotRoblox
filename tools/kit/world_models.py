@@ -372,7 +372,7 @@ SPECS = {
             {'kind': 'smoke', 'p': (8.6, 6.8, 27.6), 'color': '#B4CCA8'},  # the chimney (WPISY: greenish, wind +X)
             {'kind': 'fire', 'p': (-5.6, -15.5, 1.6)},  # under the cauldron
         ],
-        'shadowless': ['chata_trzcina', 'chata_palka', 'chata_ziola', 'chata_ziola2', 'chata_lawenda', 'chata_paproc', 'chata_runa',
+        'shadowless': ['chata_papier', 'chata_trzcina', 'chata_palka', 'chata_ziola', 'chata_ziola2', 'chata_lawenda', 'chata_paproc', 'chata_runa',
                        'chata_plomyk', 'chata_porost', 'chata_szklo', 'chata_plyn'],
         'collide': [
             box((-8.4, 8.4), (-6.6, 10.4), (5.4, 6.0)),  # the deck

@@ -642,7 +642,7 @@ def fence():
         rock('k_mid', (p.x, p.y, p.z + 0.1), (0.85, 0.8, 0.55), int(p.x * 10) + 77, 11, 0.5)
         beam('drewno', p - Vector((0, 0, 0.8)), p + Vector((0, 0, 4.3)), 0.62)
         box('deski', (p.x, p.y, p.z + 4.38), (0.95, 0.95, 0.2))
-        lantern((p.x, p.y, p.z + 5.1), 0.72)
+        lantern((p.x, p.y, p.z + 4.97), 0.72)
     # its leaf stands open into the yard, hung on the right post, its lower corner on the ground
     p = posts[-1] if posts[-1].x > posts[0].x else posts[0]
     e = p + Vector((1.5, 3.7, 0))
@@ -809,7 +809,7 @@ def lantern(c, size=1.0, light=True, energy=260):
 def gallery():
     """The reefing stage: a deck of radial boards on braced brackets, a railing with crossed slats between its posts."""
     z = B1
-    GR = BR + 1.7
+    GR = BR + 1.4                                     # (the turning sails pass 0.3 before its front)
     rr = random.Random(8)
     for i in range(8):
         a0, a1 = (i - 0.5) * math.pi / 4, (i + 0.5) * math.pi / 4
@@ -827,7 +827,7 @@ def gallery():
         beam('drewno', pts[i] - Vector((0, 0, 0.3)), pts[i] + Vector((0, 0, 2.55)), 0.4)
         hull('drewno', [pts[i] + Vector((sx * 0.3, sy * 0.3, 2.55)) for sx in (-1, 1) for sy in (-1, 1)] + [pts[i] + Vector((0, 0, 2.95))])
         p, q = pts[i], pts[(i + 1) % 8]
-        beam('deski', p + Vector((0, 0, 2.2)), q + Vector((0, 0, 2.2)), 0.28, 0.4)
+        beam('deski', p + Vector((0, 0, 2.2)), q + Vector((0, 0, 2.2)), 0.28, 0.34)
         beam('deski', p + Vector((0, 0, 0.55)), q + Vector((0, 0, 0.55)), 0.2, 0.28)
         beam('drewno', p * 1.02 + Vector((0, 0, -0.3)), q * 1.02 + Vector((0, 0, -0.3)), 0.36, 0.6)
         for k in range(1, 5):
@@ -839,7 +839,7 @@ def gallery():
         o = Vector((c.x, c.y, 0)).normalized()
         t = Vector((-o.y, o.x, 0))
         yaw = math.atan2(o.y, o.x)
-        cc = c + o * 0.34 + Vector((0, 0, 1.55))
+        cc = c + o * 0.3 + Vector((0, 0, 1.55))
         box('deski3', cc, (0.55, 2.6, 0.55), (0, 0, yaw))
         for k in range(5):
             q = cc + t * (-1.0 + 0.5 * k) + Vector((0, 0, 0.32))
@@ -955,7 +955,7 @@ def cap():
     for a, b_ in zip(R_, R_[1:]):
         beam('drewno', a, b_, 0.6, 0.55)
     for p, s in ((R_[0], -1), (R_[-1], 1)):
-        q = p + Vector((0, s * 0.85, 0.55))
+        q = p + Vector((0, 0.5 * s if s < 0 else 0.85, 0.55))         # (shorter over the sails)
         beam('drewno', p - Vector((0, s * 0.1, 0)), q, 0.52)
         beam('drewno', q - Vector((0, s * 0.1, 0.05)), q + Vector((0, s * 0.15, 0.75)), 0.42)
         rock('drewno', q + Vector((0, s * 0.05, 0.95)), (0.36, 0.42, 0.36), 5, 10)
@@ -1159,8 +1159,8 @@ def cart(c, rot):
         for dy in (-0.7, 0.7):
             beam('deski', T((sx * 1.35, -5.9, wz + 0.15)), T((sx * 1.6, -5.9 + dy, -0.15)), 0.2)
     bz = wz + 0.52
-    for p, r, lie, s in (((-0.75, 1.4, bz), 0.1, True, 0.95), ((0.8, 1.3, bz), 3.0, True, 0.95), ((-0.7, -0.05, bz), 0.25, True, 0.95),
-                         ((0.8, -0.1, bz), 3.3, True, 0.95), ((0.05, 0.7, bz + 0.98), 0.4, True, 0.95), ((-0.7, -1.6, bz), 0.4, False, 0.85),
+    for p, r, lie, s in (((-0.5, 1.45, bz), 0.1, True, 0.95), ((0.5, 1.3, bz), 3.0, True, 0.95), ((-0.5, -0.05, bz), 0.2, True, 0.95),
+                         ((0.5, -0.1, bz), 3.3, True, 0.95), ((0.05, 0.7, bz + 0.73), 0.4, True, 0.95), ((-0.7, -1.6, bz), 0.4, False, 0.85),
                          ((0.75, -1.65, bz), -0.3, False, 0.85)):
         sack(T(p), s, rot + r, lie, 'worek' if (p[0] + p[1]) > 0 else 'worek2')
 
@@ -1260,7 +1260,8 @@ def granary(c, rot):
     for s in (-1, 1):
         boxM('drewno', W, (0.18, s * 0.66, 0), (0.24, 0.22, 1.6))
         boxM('drewno', W, (0.2, 0, s * 0.76), (0.3, 1.6, 0.22))
-        beam('drewno', W @ Vector((0.24, -0.55, -s * 0.65)), W @ Vector((0.24, 0.55, s * 0.05)), 0.08)
+        for e in (-1, 1):                             # a lattice of slanted bars: a lozenge in the middle, no upright
+            beam('drewno', W @ Vector((0.24, -e * 0.55, -s * 0.65)), W @ Vector((0.24, e * 0.55, s * 0.05)), 0.08)
     LIGHTS.append((tuple(W @ Vector((1.0, 0, 0))), 60, 9))
     for k in range(3):
         boxM('deski2' if k % 2 else 'deski3', M, (-1.0, -hy - 0.75 - k * 0.78, zf - 0.32 - k * 0.62), (2.8, 0.84, 0.2))
@@ -1329,12 +1330,27 @@ def apple_tree(x, y, s, seed):
         rock('lisc' if k % 2 else 'lisc2', q, (r, r, r * 0.8), seed * 10 + k, 22)
         for j in range(2):                            # apples half in the leaves
             a, b_ = rr.uniform(0, 6.28), rr.uniform(-0.75, 0.05)
-            v = Vector((math.cos(a) * math.cos(b_), math.sin(a) * math.cos(b_), math.sin(b_) * 0.8)) * r * 0.86
+            v = Vector((math.cos(a) * math.cos(b_), math.sin(a) * math.cos(b_), math.sin(b_) * 0.8)) * r * 0.7
             rock('jablko', q + v, (0.28, 0.28, 0.28), seed * 50 + k * 5 + j, 8)
 
 
+SHORT = 0.9                  # the step of the wheat's short rows
+
+
 def wheat_patch(x0, x1, y0, y1, seed):
-    """A strip of ripe wheat: rows of clumps, their heads bent one way, on tilled soil the sheet draws."""
+    """A strip of ripe wheat: rows of clumps, their long thin ears bent one way, and between them shorter, denser rows of
+    single stalks, on tilled soil the sheet draws."""
+    def ear(top, tip, w_, full):
+        ax = (tip - top).normalized()
+        u = ax.cross(Vector((0, 0, 1))).normalized() * w_
+        w = u.cross(ax).normalized() * w_
+        if full:                                      # a slim spindle, seven times as long as broad: no lozenge
+            mid = top.lerp(tip, 0.36)
+            shell('zboze', (mid + u * 1.15 - w * 0.6, mid + w * 1.2, mid - u * 1.15 - w * 0.6, top - ax * 0.15, tip),
+                  ((0, 1, 4), (1, 2, 4), (2, 0, 4), (1, 0, 3), (2, 1, 3), (0, 2, 3)))
+            return
+        mid = top - ax * 0.1
+        shell('zboze', (mid + u * 1.15 - w * 0.6, mid + w * 1.2, mid - u * 1.15 - w * 0.6, tip), ((0, 1, 3), (1, 2, 3), (2, 0, 3), (2, 1, 0)))
     rr = random.Random(seed)
     y = y0
     while y < y1:
@@ -1353,14 +1369,19 @@ def wheat_patch(x0, x1, y0, y1, seed):
                     straw = 'siano' if (j + int(px * 3)) % 3 else 'siano2'
                     shell(straw, (foot - sd + out_, foot + sd + out_, top), ((0, 1, 2),), out_)
                     shell(straw, (foot - sd - out_, foot + sd - out_, top), ((0, 1, 2),), -out_)
-                    tip = top + Vector((0.32 + 0.2 * math.cos(a), 0.2 * math.sin(a), h * 0.2))
-                    ax = (tip - top).normalized()
-                    u = ax.cross(Vector((0, 0, 1))).normalized() * 0.17
-                    w = u.cross(ax).normalized() * 0.17
-                    mid = top.lerp(tip, 0.35)
-                    shell('zboze', (mid + u * 1.15 - w * 0.6, mid + w * 1.2, mid - u * 1.15 - w * 0.6, top - ax * 0.12, tip),
-                          ((0, 1, 4), (1, 2, 4), (2, 0, 4), (1, 0, 3), (2, 1, 3), (0, 2, 3)))
+                    ear(top, top + Vector((0.4 + 0.26 * math.cos(a), 0.26 * math.sin(a), h * 0.33)), 0.08, True)
             x += 1.75
+        x = x0 + rr.uniform(0, 0.4)
+        while x < x1:                                 # the short row between
+            px, py = x + rr.uniform(-0.15, 0.15), y + 0.87 + rr.uniform(-0.2, 0.2)
+            if field(px, py) > 0.35:
+                z, a, h = ground(px, py), rr.uniform(0, 6.28), rr.uniform(1.4, 1.9)
+                foot = Vector((px, py, z - 0.3))
+                top = foot + Vector((0.2 * math.cos(a) + 0.12, 0.2 * math.sin(a), 0.3 + h * 0.72))
+                for sg in (-1, 1):
+                    shell('siano2', (foot - Vector((0.13, 0, 0)), foot + Vector((0.13, 0, 0)), top), ((0, 1, 2),), Vector((0, sg * 0.003, 0)))
+                ear(top, top + Vector((0.3 + 0.18 * math.cos(a), 0.18 * math.sin(a), h * 0.4)), 0.062, False)
+            x += SHORT
         y += 1.75
 
 
@@ -1376,7 +1397,7 @@ def props():
     for y in (-8.3, -7.2, -6.2):
         boxr('drewno', 3.95, 7.75, y - 0.17, y + 0.17, gy - 0.1, gy + 0.2)
     for p, r, m in (((4.9, -8.0, 0.36), 1.5, 'worek'), ((6.2, -8.0, 0.36), 1.62, 'worek2'), ((4.95, -6.6, 0.36), 1.5, 'worek2'), ((6.6, -6.5, 0.36), 1.6, 'worek'),
-                    ((5.5, -7.9, 1.32), 1.45, 'worek'), ((5.6, -6.6, 1.32), 1.7, 'worek'), ((5.5, -7.2, 2.28), 0.2, 'worek2')):
+                    ((5.5, -7.9, 1.32), 1.45, 'worek'), ((5.6, -6.6, 1.32), 1.7, 'worek'), ((5.5, -7.2, 2.08), 0.2, 'worek2')):
         sack((p[0], p[1], gy + p[2]), 0.98, r, True, m)
     sack((3.6, -9.6, gy), 0.95, 0.2, False, 'worek2', True)
     sack((5.1, -9.9, gy), 0.85, 1.1, False, 'worek', True)
@@ -1454,7 +1475,7 @@ def props():
         rock('k_mid', (q.x, q.y, z + 0.15), (0.95, 0.85, 0.6), 340 + s, 11, 0.6)
         beam('drewno', (q.x, q.y, z - 1.0), (q.x, q.y, z + 4.9), 0.55)
         box('deski', (q.x, q.y, z + 4.98), (0.95, 0.95, 0.22))
-        lantern((q.x, q.y, z + 5.75), 0.82, True, 320)
+        lantern((q.x, q.y, z + 5.65), 0.82, True, 320)
         tuft(q.x + 0.9, q.y - 0.5, rr)
     p, d = path_at(PATH_L[-1] - 1.0)
     n = Vector((-d.y, d.x))

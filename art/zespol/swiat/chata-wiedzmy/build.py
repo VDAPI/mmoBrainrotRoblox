@@ -1059,6 +1059,9 @@ def pitcher(x, y, z, s, seed, m='dzbanek'):
         hull('paproc', [p, q + n, q - n, q + Vector((0, 0, 0.1)), r])
 
 
+BUCKLE_TO = Vector((-0.5, -0.86, 0))                 # the way the hat's buckle looks: between the gate and the islet
+
+
 def turret():
     """The witch's round tower at the hut's shoulder: a stone foot in the marsh, a leaning drum of planks and over it a
     roof like a crumpled witch's hat, a brim, a band and a tip that has fallen over."""
@@ -1112,11 +1115,18 @@ def turret():
     top = ax(z1 - 0.3)
     axis = [top + p for p in axis]
     n = 11
-    rings = []
+    side = Vector((1.5, 4.0, 0)).normalized()         # level, across the plane the hat bends in: never along its axis, so no
+    rings = []                                        # ring rolls against the next and the courses run straight up
     for i, (c, r) in enumerate(zip(axis, rad)):
         d = (axis[min(i + 1, len(axis) - 1)] - axis[max(i - 1, 0)]).normalized() if i > 1 else Vector((0, 0, 1))
-        q = d.to_track_quat('Z', 'Y')
-        rings.append([c + q @ Vector((r * math.cos(2 * math.pi * k / n) * (1 + 0.05 * math.sin(3 * k + i)), r * math.sin(2 * math.pi * k / n), (0.45 * math.sin(2 * math.pi * k / n * 2 + 0.6) if i == 0 else 0))) for k in range(n)])
+        v = (side - d * side.dot(d)).normalized()
+        u = v.cross(d)
+        ring = []
+        for k in range(n):
+            t = 2 * math.pi * k / n
+            q = r * (1 if i in (1, 2) else 1 + 0.05 * math.sin(3 * t))
+            ring.append(c + u * (q * math.cos(t)) + v * (q * math.sin(t)) + Vector((0, 0, 0.45 * math.sin(2 * t + 0.6) if i == 0 else 0)))
+        rings.append(ring)
     for i in range(len(rings) - 1):
         m = 'wstega' if i == 1 else ('hat' if i % 2 else 'hat2')
         steps = 2 if i in (2, 3) else 1
@@ -1129,15 +1139,25 @@ def turret():
                 k1 = min(k + e, n) % n
                 a0, a1, b0, b1 = A[k], A[k1], B[k], B[k1]
                 o = ((a0 + a1) / 2 - c)
-                o = o.normalized() * (0.16 + 0.1 * ((k + s) % 2)) if i != 1 else o.normalized() * 0.08
+                o = o.normalized() * (0.16 + 0.1 * ((k + s) % 2)) if i != 1 else o.normalized() * 0.12
                 mm = m if i == 1 else ('hat', 'hat2', 'hat3')[(k * 5 + i * 2 + s) % 3]
-                hull(mm, [a0 + o, a1 + o, b0 + o * 0.2, b1 + o * 0.2, a0.lerp(c, 0.12), a1.lerp(c, 0.12)])
-    # its buckle, over the front
-    c = (axis[1] + axis[2]) / 2
-    a = -1.75
-    M = Matrix.Translation(c + Vector((3.72 * math.cos(a), 3.72 * math.sin(a), 0))) @ Euler((-0.12, 0, a + math.pi / 2)).to_matrix().to_4x4()
-    for p, q in (((-1.0, -0.95), (1.0, -0.95)), ((1.0, -0.95), (1.0, 0.95)), ((1.0, 0.95), (-1.0, 0.95)), ((-1.0, 0.95), (-1.0, -0.95))):
-        beam('mosiadz', M @ Vector((p[0], -0.1, p[1])), M @ Vector((q[0], -0.1, q[1])), 0.3, 0.36)
+                w = 1.0 if i == 1 else 0.2
+                hull(mm, [a0 + o, a1 + o, b0 + o * w, b1 + o * w, a0.lerp(c, 0.12), a1.lerp(c, 0.12)])
+    # its buckle, sunk a little into the band's facet that looks to the plaza
+    best = None
+    for k in range(n):
+        a0, a1, b0, b1 = rings[1][k], rings[1][(k + 1) % n], rings[2][k], rings[2][(k + 1) % n]
+        o = ((a0 + a1) / 2 - (axis[1] + axis[2]) / 2).normalized() * 0.12
+        c = (a0 + a1 + b0 + b1) / 4 + o
+        nn = (a1 - a0).cross(b0 - a0).normalized()
+        nn = nn if nn.dot(o) > 0 else -nn
+        q = nn.dot(BUCKLE_TO)
+        if best is None or q > best[0]:
+            ux = (a1 - a0).normalized()
+            best = (q, c, nn, ux, nn.cross(ux))
+    _, c, nn, ux, uz = best
+    for x0_, x1_, z0_, z1_ in ((-1.0, 1.0, 0.68, 1.0), (-1.0, 1.0, -1.0, -0.68), (-1.0, -0.68, -0.7, 0.7), (0.68, 1.0, -0.7, 0.7)):
+        hull('mosiadz', [c + ux * x + uz * z + nn * y for x in (x0_, x1_) for z in (z0_, z1_) for y in (-0.05, 0.24)])
     for k in range(7):                                # moss on the brim, lichen hanging from it
         t = 2 * math.pi * k / 7 + 0.3
         i = int(t / (2 * math.pi) * n) % n
@@ -1209,6 +1229,11 @@ def gate_trees():
         yy = -29.5
         p = [Vector((x, y, G - 0.8)), Vector((x - 0.7, y - s * -1.6, G + 3.8)), Vector((x + 0.3, y + s * -0.4 * -1, G + 8.2)), Vector((x + 0.9, y + (yy - y) * 0.42, G + 11.9)), Vector((x + 0.5, yy + s * -1.6 * -1 * 0.2, G + 13.2)), Vector((x - 0.4, yy - (y - yy) * 0.3, G + 12.6))]
         limb('kora', p, [1.35, 1.0, 0.82, 0.62, 0.42, 0.2], 7)
+        for k, r in ((1, 1.15), (2, 0.95), (3, 0.72)):                 # a burl closes every elbow, moss over the lowest
+            ellipsoid('kora', p[k], (r, r, r), (0.3 * k, 0.2, s * k), 6, 4)
+            if k < 2:
+                o = (p[k] * 2 - p[k - 1] - p[k + 1]).normalized()                # (the outside of the bend)
+                blob('mech', p[k] + o * r * 0.4 + Vector((0, 0, 0.25 * r)), (r * 1.0, r * 1.0, r * 0.95), 610 + k + s, 14)
         rr = random.Random(5 + s)
         for k in range(5):
             a = 2 * math.pi * k / 5
@@ -1253,8 +1278,12 @@ def candle_stump(x, y, seed, z=G, lit=True):
         light((x, y, z + h + 1.6), 60, (1.0, 0.64, 0.32), 12)
 
 
+FLAGS = []
+
+
 def flag(c, r, rr, up=0.12, m=None, n=None):
     """A flat stone in the mud, its top `up` over the ground, its foot under it."""
+    FLAGS.append((c[0], c[1], r))
     n = n or rr.randrange(5, 7)
     a0 = rr.uniform(0, 6.28)
     pts = []
@@ -1532,6 +1561,8 @@ def vial_shelf(x, y, rot):
     for k in range(10):                               # the back
         xa = -W_ + 2 * W_ * k / 10
         hull(('deski2', 'deski', 'deski2')[k % 3], [P(xa + dx + 0.02 * z, 0.75 + dy, z) for dx in (0.04, 0.94) for dy in (0, 0.18) for z in (0.3, H - 0.4 + rr.uniform(-0.2, 0.2))])
+    # a dark sheet inside the planks' thickness closes the gaps between them, seen from either side
+    hull('ciemno', [P(x_ + 0.02 * z, y_, z) for x_ in (-W_ + 0.1, W_ - 0.1) for y_ in (0.81, 0.87) for z in (0.34, H - 0.5)])
     for i, z in enumerate((1.2, 3.1, 4.9, 6.6)):
         t = (0.12, -0.1, 0.14, -0.06)[i]
         beam('deski3', P(-W_ - 0.2, -0.05, z - t), P(W_ + 0.2, -0.05, z + t), 0.24, 1.75)
@@ -1611,7 +1642,7 @@ def bench(x, y, rot):
     for k, u in enumerate((3.55, 3.95)):
         w = P(u, 0.2 - 0.6 * k, z)
         vial(tuple(w), ELIX[1 + k], 2, None, 1.3)
-    w = P(-1.0, 0.45, z)
+    w = P(-1.55, 0.62, z)
     candle(w.x, w.y, w.z, 1.0, 9)
     light(tuple(P(-0.5, -1.0, z + 2.0)), 45, (1.0, 0.66, 0.36), 10)
     # the drying rail: two posts behind the bench, a sagging pole laid in their forks, bundles tied to it
@@ -1728,6 +1759,37 @@ def plaza_floor():
             q = r * (1 + 0.22 * math.sin(2 * a + x) + 0.12 * math.sin(3 * a))
             pts += [(x + q * math.cos(a), y + 0.8 * q * math.sin(a), G + 0.07), (x + q * 0.9 * math.cos(a), y + 0.72 * q * math.sin(a), G + 0.12), (x + q * math.cos(a), y + 0.8 * q * math.sin(a), G - 0.3)]
         hull(m, pts)
+    # the middle plain between the slabs: chalk drawings (made-up: the trade's signs, dashes and a curl leading from one to the
+    # next), old stains of spilt brews, leaves blown in from the marsh; each on its own height, all without collision
+    chalk = lambda x, y, yaw, h=0.06: Matrix.Translation((x, y, G + h)) @ Euler((0, 0, yaw)).to_matrix().to_4x4() @ Euler((-math.pi / 2, 0, 0)).to_matrix().to_4x4()
+    for a, r, k, s, yaw in ((112, 6.3, 0, 1.75, 0.3), (232, 6.2, 4, 1.7, -0.3), (318, 6.4, 6, 1.6, 0.5), (258, 13.6, 2, 1.9, 0.1), (138, 14.0, 5, 1.8, -0.4)):
+        x, y = on(PLAZA, a, r)
+        sign('papier', chalk(x, y, yaw), k, s, 0.0, 0.12)
+    for a0, a1, r0, r1 in ((133, 208, 6.4, 6.0), (252, 298, 6.6, 6.9), (338, 400, 13.2, 14.2), (200, 238, 13.4, 14.6)):
+        m = max(3, int((a1 - a0) * r0 / 57.3 / 1.5))
+        for k in range(m):                            # a dashed line, wandering
+            p = [on((0, 0), a0 + (a1 - a0) * (k + t) / m, r0 + (r1 - r0) * (k + t) / m + 0.35 * math.sin((k + t) * 1.3)) for t in (0.0, 0.32, 0.64)]
+            ribbon('papier', chalk(cx, cy, 0.0), [(x, -y) for x, y in p], 0.17)
+    for a, r, q0, m in ((60, 13.4, 1.7, 'atrament'), (205, 7.0, 1.2, 'dzbanek2'), (285, 14.2, 1.9, 'dzbanek'), (345, 7.4, 1.0, 'atrament'), (160, 12.4, 1.3, 'dzbanek2')):
+        x, y = on(PLAZA, a, r)
+        for dx, dy, q in ((0, 0, q0), (q0 * 1.25, q0 * 0.5, q0 * 0.24)):
+            rim = [(q * (1 + 0.16 * math.sin(2 * t + a) + 0.1 * math.sin(3 * t + r)), t) for t in [2 * math.pi * i / (10 if q == q0 else 6) for i in range(10 if q == q0 else 6)]]
+            hull(m, [(x + dx + f * w * math.cos(t), y + dy + 0.8 * f * w * math.sin(t), G + h) for w, t in rim for f, h in ((1.0, -0.1), (0.94, 0.035))])
+    for k in range(34):                               # leaves: a lozenge bent along its rib, one end up
+        a, r = rr.uniform(0, 360), 3.6 + 13.0 * rr.random() ** 0.8
+        if k % 4:                                     # (most of them lie in drifts)
+            a, r = ((25, 11.5), (170, 6.8), (300, 11.8))[k % 3][0] + rr.gauss(0, 13), ((25, 11.5), (170, 6.8), (300, 11.8))[k % 3][1] + rr.gauss(0, 1.3)
+        x, y = on(PLAZA, a, r)
+        t, w = rr.uniform(0, 6.28), rr.uniform(0.32, 0.5)
+        d, e = Vector((math.cos(t), math.sin(t), 0)), Vector((-math.sin(t), math.cos(t), 0))
+        c = Vector((x, y, G + (0.19 if any(math.hypot(x - q[0], y - q[1]) < q[2] + w for q in FLAGS) else 0.06)))
+        b = bm(('dynia2', 'ziola2', 'latka', 'rdza')[k % 4])
+        A, B = c - d * w, c + d * w + Vector((0, 0, 0.12))
+        for p in ((A, c - e * w * 0.5 + Vector((0, 0, 0.09)), B), (A, B, c + e * w * 0.5 + Vector((0, 0, 0.09)))):
+            f = b.faces.new([b.verts.new(q) for q in p])
+            f.normal_update()
+            if f.normal.z < 0:
+                f.normal_flip()
     # the rim: low stones, tufts of marsh grass, a few flat patches of moss that lie on the stones' backs
     for k in range(26):
         a = 360 * k / 26 + rr.uniform(-4, 4)

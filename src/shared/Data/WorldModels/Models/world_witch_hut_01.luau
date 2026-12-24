@@ -5,9 +5,9 @@
 
 return {
 	model = "world_witch_hut_01",
-	box = { min = { -59.59, -64.72, -3.07 }, max = { 47.94, 19.62, 33.45 } },
-	tris = 31133,
-	meshMax = 2318,
+	box = { min = { -59.59, -64.72, -3.07 }, max = { 47.94, 19.62, 33.41 } },
+	tris = 31874,
+	meshMax = 2322,
 	colors = {
 		["chata_aksolotl"] = "#EBC4C0",
 		["chata_atrament"] = "#4A3A5A",
@@ -100,6 +100,7 @@ return {
 	},
 	transparent = { ["chata_szklo"] = 0.6 },
 	shadowless = {
+		"chata_papier",
 		"chata_trzcina",
 		"chata_palka",
 		"chata_ziola",

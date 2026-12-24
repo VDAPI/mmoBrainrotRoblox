@@ -6,8 +6,8 @@
 return {
 	model = "world_windmill_01",
 	box = { min = { -33.7, -55.23, -0.9 }, max = { 43.35, 29.4, 45.43 } },
-	tris = 31068,
-	meshMax = 3724,
+	tris = 31907,
+	meshMax = 3748,
 	colors = {
 		["wiatrak_belki2"] = "#5E4630",
 		["wiatrak_dach"] = "#8A4632",
@@ -124,8 +124,8 @@ return {
 		{ kind = "box", x = { -10.25, -7.95 }, y = { -54.62, -53.62 }, z = { 1, 5.3 }, yaw = 34.4 },
 	} :: { any },
 	lights = {
-		{ p = { 5.06, -24.27, 9.7 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
-		{ p = { -1.76, -22.84, 9.83 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
+		{ p = { 5.06, -24.27, 9.57 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
+		{ p = { -1.76, -22.84, 9.7 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
 		{ p = { 5.84, 0, 9.4 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
 		{ p = { -5.84, 0, 9.4 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
 		{ p = { 0, 5.84, 9.4 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
@@ -137,8 +137,8 @@ return {
 		{ p = { -2.96, -2.96, 23.72 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
 		{ p = { 0, 5.45, 30.8 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
 		{ p = { 19.96, -10.19, 10.3 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
-		{ p = { -9.87, -42.88, 7.12 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
-		{ p = { -2.5, -43.53, 7.09 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
+		{ p = { -9.87, -42.88, 7.02 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
+		{ p = { -2.5, -43.53, 6.99 }, range = 16, brightness = 1.2, color = "#FFA857", lamp = true },
 	},
 	relief = {
 		x = -35,
