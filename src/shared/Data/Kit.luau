@@ -456,7 +456,7 @@ end
 -- 2026-12-23 (miasto R22, art/zespol/miasto/skala-zamkowa v3): a module of the castle rock's cliffs (Logic/TownGen/
 -- Structures cliffRuns), 1:1 in height, `height` its box, 1.5 of it under its z 0, 12 long and stretched to its share of
 -- the run; the front (Blender -Y) to the slot's -Z, `anchor` the run's axis off the box's middle.
-local function cliff(model: string, height: number, anchor: { number }, post: boolean?): Entry
+local function cliff(model: string, height: number, anchor: { number }, span: number?): Entry
 	return {
 		fit = "height",
 		size = height,
@@ -468,7 +468,7 @@ local function cliff(model: string, height: number, anchor: { number }, post: bo
 				yaw = false,
 				turn = 180,
 				sink = 1.5 / height,
-				span = if post then nil else 1,
+				span = span,
 				anchor = anchor,
 			},
 		},
@@ -974,6 +974,9 @@ Kit.slots = {
 	["prop:streetHerald"] = filler("city_rynek_herald_01", 15.55, { 0, 0.08 }, 0.0032),
 	["prop:streetWagon"] = filler("city_rynek_wagon_01", 7.65, { -0.435, 0.065 }, 0.0052),
 	["prop:streetFruitStall"] = filler("city_rynek_fruit_01", 10.42, { -0.04, 0.12 }, 0),
+	["prop:streetBard"] = filler("city_rynek_bard_01", 13.9, { 0.035, 0.28 }, 0),
+	["prop:streetFlowerShop"] = filler("city_rynek_flowers_01", 9.62, { 0.005, 0.04 }, 0.0019),
+	["prop:streetCiderWagon"] = filler("city_rynek_cider_01", 9.58, { -0.055, -0.105 }, 0),
 	["prop:streetForgeYard"] = filler("city_yard_forge_01", 9.63, { 0.015, 0.29 }, 0.0623),
 	["prop:streetOreYard"] = filler("city_yard_ore_01", 5.71, { 0.04, 0.025 }, 0.1051),
 	["prop:streetArcheryRange"] = filler("city_yard_archery_01", 6.75, { 0.035, 0.04 }, 0.0889),
@@ -1270,11 +1273,43 @@ Kit.slots = {
 	["retain:highLong"] = retain("city_retain_high_01", 18, -0.41),
 	["retain:highShort"] = retain("city_retain_high_02", 18, -0.41),
 	["retain:midPost"] = retain("city_retain_midpost_01", 12, -0.005, true),
-	-- 2026-12-23 (miasto R22): the castle rock (three modules in the runs' order) and its buttress
-	["cliff:a"] = cliff("city_cliff_a_01", 22, { 0, -1.277 }),
-	["cliff:b"] = cliff("city_cliff_b_01", 22, { 0, -1.45 }),
-	["cliff:c"] = cliff("city_cliff_c_01", 22.097, { 0, -1.402 }),
-	["cliff:post"] = cliff("city_cliff_post_01", 22.08, { -0.006, -1.09 }, true),
+	-- 2026-12-24 (miasto R28, art/zespol/miasto/mury-nisze v4): the castle rock, two modules 24 studs long in turn (their
+	-- stones reach past the module into the neighbour: `span`), and its buttress (R22)
+	["cliff:a"] = cliff("city_cliff_rock_01", 22, { -0.388, -1.39 }, 24 / 28.324),
+	["cliff:b"] = cliff("city_cliff_rock_02", 22.01, { -0.388, -1.39 }, 24 / 28.324),
+	["cliff:post"] = cliff("city_cliff_post_01", 22.08, { -0.006, -1.09 }),
+	-- the terraces' walls (same art): the ram's fountain in its niche and the long banner of the key, 1:1, backs on the
+	-- wall's face (Logic/TownGen/Structures WALL_DECOR)
+	["retain:niche"] = {
+		fit = "height",
+		size = 14.5,
+		city = {
+			{
+				model = "city_retain_niche_01",
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = 180,
+				sink = 1.5 / 14.5,
+				anchor = { 0, -2.21 },
+			},
+		},
+	},
+	["retain:banner"] = {
+		fit = "height",
+		size = 12.25,
+		city = {
+			{
+				model = "city_retain_banner_01",
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = 180,
+				sink = 0,
+				anchor = { 0, -0.68 },
+			},
+		},
+	},
 	-- 2026-12-23 (miasto R19, art/zespol/miasto/brama-wodna v3, owner 100/100): the water gate, one piece 32 long over
 	-- the river, its z 0 the water's level (the slot is 37.22 high from there), 8 more under it; no turn: the field
 	-- side (Blender +Y) is the slot's -Z. The generator's wall on a grate stands until it is imported.

@@ -63,7 +63,7 @@ return table.freeze({
 		city_bridge_castle_01_stone_v2 = "#6A6864",
 		city_bridge_castle_01_stone_wet = "#45474A",
 	}),
-	city_bridge_mage_02 = table.freeze({ -- most-maga v4.glb
+	city_bridge_mage_02 = table.freeze({ -- most-maga v5.glb
 		city_bridge_mage_01_crystal = "#7FB8FF",
 		city_bridge_mage_01_joint = "#4A4846",
 		city_bridge_mage_01_lantern = "#FFB35C",
@@ -184,6 +184,18 @@ return table.freeze({
 		skz_jasna = "#8C867D",
 		skz_mech = "#3B5B33",
 		skz_srednia = "#757068",
+	}),
+	city_cliff_rock_01 = table.freeze({ -- mury-nisze city_cliff_rock_01.glb
+		mro_ciemna = "#5E5C59",
+		mro_jasna = "#7F7A72",
+		mro_mech = "#304A2A",
+		mro_skala = "#6B6A67",
+	}),
+	city_cliff_rock_02 = table.freeze({ -- mury-nisze city_cliff_rock_02.glb
+		mro_ciemna = "#5E5C59",
+		mro_jasna = "#7F7A72",
+		mro_mech = "#304A2A",
+		mro_skala = "#6B6A67",
 	}),
 	city_corner_01 = table.freeze({ -- dom-patrycjusza v3.glb
 		nar_belki = "#3B2A1F",
@@ -1165,6 +1177,12 @@ return table.freeze({
 		kwi_trzciny_trzcina = "#74803F",
 		kwi_trzciny_trzcina_ciemna = "#4F6236",
 	}),
+	city_retain_banner_01 = table.freeze({ -- mury-nisze city_retain_banner_01.glb
+		mba_brud = "#262734",
+		mba_granat = "#1E2A44",
+		mba_k_mid = "#817E79",
+		mba_zloto = "#C9A050",
+	}),
 	city_retain_high_01 = table.freeze({ -- mur-oporowy v3_wysoki_22.glb
 		opo_fuga = "#3F3D3A",
 		opo_k_dark = "#5E5C59",
@@ -1231,6 +1249,45 @@ return table.freeze({
 		opo_k_light = "#8E8B85",
 		opo_k_mid = "#817E79",
 		opo_mech_c = "#36522E",
+	}),
+	city_retain_niche_01 = table.freeze({ -- mury-nisze city_retain_niche_01.glb
+		mni_fuga = "#3F3D3A",
+		mni_k_dark = "#5E5C59",
+		mni_k_light = "#8E8B85",
+		mni_k_mid = "#817E79",
+		mni_mech_c = "#36522E",
+		mni_ogien = "#FFB35C",
+		mni_woda = "#17585F",
+	}),
+	city_rynek_bard_01 = table.freeze({ -- rynek-zycie2 v2_bard.glb
+		ryz_bard_belki = "#3B2A1F",
+		ryz_bard_bordo = "#6C3830",
+		ryz_bard_deski = "#6A5139",
+		ryz_bard_deski_stare = "#4F3E2F",
+		ryz_bard_granat = "#1E2A44",
+		ryz_bard_okna = "#FFB35C",
+		ryz_bard_plotno = "#B9AC8E",
+		ryz_bard_zloto = "#C9A050",
+	}),
+	city_rynek_cider_01 = table.freeze({ -- rynek-zycie2 v2_cider.glb
+		ryz_cider_belki = "#3B2A1F",
+		ryz_cider_deski = "#6A5139",
+		ryz_cider_deski_stare = "#4F3E2F",
+		ryz_cider_ochra = "#8A6234",
+		ryz_cider_okna = "#FFB35C",
+		ryz_cider_plotno = "#B9AC8E",
+		ryz_cider_zelazo = "#1E1E22",
+		ryz_cider_zloto = "#C9A050",
+	}),
+	city_rynek_flowers_01 = table.freeze({ -- rynek-zycie2 v2_flowers.glb
+		ryz_flowers_belki = "#3B2A1F",
+		ryz_flowers_deski = "#6A5139",
+		ryz_flowers_glina = "#8E4438",
+		ryz_flowers_okna = "#FFB35C",
+		ryz_flowers_plotno = "#B9AC8E",
+		ryz_flowers_wrzos = "#604A74",
+		ryz_flowers_zielen = "#3A5638",
+		ryz_flowers_zolte = "#A28337",
 	}),
 	city_rynek_fruit_01 = table.freeze({ -- rynek-zycie v2_owoce.glb
 		ryz_owoce_belki = "#3B2A1F",
@@ -2055,7 +2112,7 @@ return table.freeze({
 		ws_okna = "#FFB35C",
 		ws_tynk = "#CFC7B6",
 	}),
-	city_yard_archery_01 = table.freeze({ -- przedpola v2_archery.glb
+	city_yard_archery_01 = table.freeze({ -- przedpola v3_archery.glb
 		prz_archery_belki = "#3B2A1F",
 		prz_archery_czern = "#1E1E22",
 		prz_archery_deski = "#6A5139",
@@ -2065,7 +2122,7 @@ return table.freeze({
 		prz_archery_tor = "#7A6A52",
 		prz_archery_ziemia_ciemna = "#463C32",
 	}),
-	city_yard_arena_01 = table.freeze({ -- przedpola v2_arena.glb
+	city_yard_arena_01 = table.freeze({ -- przedpola v3_arena.glb
 		prz_arena_belki = "#3B2A1F",
 		prz_arena_czerwien = "#6E342D",
 		prz_arena_dach = "#343B47",
@@ -2075,7 +2132,7 @@ return table.freeze({
 		prz_arena_zar = "#D8702C",
 		prz_arena_zloto = "#C9A050",
 	}),
-	city_yard_forge_01 = table.freeze({ -- przedpola v2_forge.glb
+	city_yard_forge_01 = table.freeze({ -- przedpola v3_forge.glb
 		prz_forge_belki = "#3B2A1F",
 		prz_forge_deski = "#6A5139",
 		prz_forge_gont = "#4B3A35",
@@ -2085,7 +2142,7 @@ return table.freeze({
 		prz_forge_zelazo = "#4C5561",
 		prz_forge_ziemia_ciemna = "#463C32",
 	}),
-	city_yard_ore_01 = table.freeze({ -- przedpola v2_ore.glb
+	city_yard_ore_01 = table.freeze({ -- przedpola v4_ore.glb
 		prz_ore_belki = "#3B2A1F",
 		prz_ore_deski = "#6A5139",
 		prz_ore_miedz = "#9A6E48",

@@ -1076,8 +1076,8 @@ function Structures.retainSteps(city: any): { [string]: number }
 end
 
 -- miasto R22 (2026-12-23, art/zespol/miasto/skala-zamkowa v3): the castle rock's cliffs. The plan's `cliff` pieces that
--- run on in one line are one run, split into modules of about CLIFF_MODULE studs (kit slots "cliff:a" / "b" / "c", three
--- looks in the art's order, each stretched alike) with a buttress ("cliff:post") on every bend and free end. The models
+-- run on in one line are one run, split into modules of about CLIFF_MODULE studs (kit slots "cliff:a" and "cliff:b" in
+-- turn, each stretched alike; miasto R28) with a buttress ("cliff:post") on every bend and free end. The models
 -- are 1:1 in height: their z 0 on the plan's `bottom`, their coping's top on its `top`, the parapet over the terrace as
 -- before. They have no backs under the parapet: a rock lining stands behind their faces. The collision is two plain
 -- boxes a run (the rock's face, the parapet), nothing to climb; the plain rock and its boulders are only the look until
@@ -1091,19 +1091,12 @@ export type CliffRun = {
 	ids: { string },
 }
 export type CliffPost = { x: number, z: number, rot: number, top: number, bottom: number }
-Structures.CLIFF_MODULE = 12
+Structures.CLIFF_MODULE = 24
 Structures.CLIFF_FACE = 3.6 -- the rock's face before the run's axis ...
 Structures.CLIFF_BACK = 1.5
 Structures.CLIFF_LEDGE = 2.9 -- ... up to this under its top, where the parapet's foot is
 Structures.CLIFF_POST = 2.5 -- half a buttress' width
--- the modules of each run (by its first piece's id) from `a` to `b`; another run repeats CLIFF_ANY
-Structures.CLIFF_ORDER = table.freeze({
-	rw001 = { "c", "a", "b" },
-	rw003 = { "c", "a", "b", "c" },
-	rw006 = { "b", "a", "c" },
-	rw008 = { "b", "c", "a", "b", "c" },
-}) :: { [string]: { string } }
-local CLIFF_ANY = { "c", "a", "b" }
+local CLIFF_ORDER = { "a", "b" }
 local CLIFF_ROCK: Swatch = { c = "#5C5752", m = "Rock" }
 
 -- The plan's cliff pieces joined into straight runs.
@@ -1188,12 +1181,12 @@ local function cliffs(city: any, ground: Ground): { Build }
 		local bp = Blueprint.new(hash(mx, mz))
 		local top, bottom = run.top, run.bottom
 		local h = top - bottom
-		local n = math.max(1, math.round(run.len / Structures.CLIFF_MODULE))
-		local order = Structures.CLIFF_ORDER[run.ids[1]] or CLIFF_ANY
+		-- rather a little short than long: a stretched rock shows it
+		local n = math.max(1, math.ceil(run.len / Structures.CLIFF_MODULE - 0.2))
 		local len = run.len / n
 		for k = 1, n do
 			local x = (k - 0.5) * len - run.len / 2
-			local kind = order[((if along then k else n + 1 - k) - 1) % #order + 1]
+			local kind = CLIFF_ORDER[((if along then k else n + 1 - k) - 1) % #CLIFF_ORDER + 1]
 			bp:beginKit(`cliff:{kind}`, x, bottom, 0, 1, "shell", len)
 			bp:box(len, h, 3, x, (top + bottom) / 2, 0, look)
 			for _ = 1, 2 do
@@ -1235,6 +1228,74 @@ local function cliffs(city: any, ground: Ground): { Build }
 			name = "CliffPost",
 			bp = bp,
 			at = { x = p.x, y = 0, z = p.z, rot = p.rot },
+			tag = "retaining",
+		})
+	end
+	return out
+end
+
+-- miasto R28 (2026-12-24, the critic's review: "two bare walls fill the frame"): the fountain niches and the banners on
+-- the upper terrace's walls, each on the seam at the end `b` of the plan's wall (between the models' buttresses, off
+-- their ivy), its foot on the ground before the wall, made smaller to end under the wall's coping.
+Structures.WALL_DECOR = table.freeze({
+	{ wall = "rw011", kind = "banner" },
+	{ wall = "rw015", kind = "niche" },
+	{ wall = "rw019", kind = "banner" },
+	{ wall = "rw021", kind = "niche" },
+	{ wall = "rw022", kind = "banner" },
+	{ wall = "rw024", kind = "banner" },
+}) :: { { wall: string, kind: string } }
+Structures.NICHE_HALF = 6
+Structures.NICHE_DEEP = 4.42
+
+function Structures.wallDecor(city: any, ground: Ground): { Build }
+	local out: { Build } = {}
+	local steps = Structures.retainSteps(city)
+	for _, d in Structures.WALL_DECOR do
+		local w: any = nil
+		for _, v in city.retaining do
+			if v.id == d.wall then
+				w = v
+			end
+		end
+		if not w then
+			continue
+		end
+		local ux, uz, nx, nz = retainFacing(w, ground)
+		local h = w.top - w.bottom
+		-- the wall's face before its axis (Blender y -1.25 at the model's own height)
+		local face = 1.25 * (h + Structures.RETAIN_CAP) / retainSize(h).height - (steps[w.id] or 0)
+		local x, z = w.b[1] + nx * face, w.b[2] + nz * face
+		local foot = ground(x + nx * 3, z + nz * 3)
+		local room = w.top + 0.3 - foot
+		local bp = Blueprint.new(hash(x, z))
+		if d.kind == "niche" then
+			local k = math.min(1, room / 13)
+			local function wall(width: number, height: number, deep: number, px: number, y: number, pz: number)
+				local look = o(WALL_STONE, "shell", { t = 1, tag = "barrier", jitter = 0 })
+				bp:box(width * k, height * k, deep * k, px * k, y * k, pz * k, look)
+			end
+			wall(8, 14.5, 1.6, 0, 5.75, -0.8)
+			wall(5, 4.5, 2.8, 0, 0.75, -2.9)
+			wall(1.95, 6.6, 3.1, -5, 1.8, -1.55)
+			wall(1.95, 6.6, 3.1, 5, 1.8, -1.55)
+			bp:beginKit("retain:niche", 0, 0, 0, k, "detail")
+			bp:box(8 * k, 12.5 * k, 1.6 * k, 0, 6.25 * k, -0.8 * k, o(WALL_STONE, "detail", { col = false }))
+			bp:box(5 * k, 3 * k, 2.8 * k, 0, 1.5 * k, -2.9 * k, o(WALL_CAP, "detail", { col = false }))
+			bp:endKit()
+			bp:light(0, 7.6 * k, -5.2 * k, "#FFBA6E", 16, 1.5, "lamp")
+		else
+			local rise = 0.8
+			local k = math.min(1, (room - rise) / 12.25)
+			bp:beginKit("retain:banner", 0, rise, 0, k, "detail")
+			local cloth = { c = "#1E2A44", m = "Fabric", lod = "detail", col = false }
+			bp:box(5 * k, 11 * k, 0.3, 0, rise + 6.1 * k, -0.4, cloth)
+			bp:endKit()
+		end
+		table.insert(out, {
+			name = if d.kind == "niche" then "WallNiche" else "WallBanner",
+			bp = bp,
+			at = { x = x, y = foot, z = z, rot = rotOf(ux, uz) },
 			tag = "retaining",
 		})
 	end

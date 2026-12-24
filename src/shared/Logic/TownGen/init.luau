@@ -69,7 +69,7 @@ function TownGen.all(city: any, plan: Ground): { Build }
 		local bp, at = Houses.build(lot, ground, true) -- 2026-10-20: one kit slot per ordinary house
 		table.insert(out, { name = lot.id, tag = "house", bp = bp, at = at })
 	end
-	for _, key in { "walls", "retaining", "ramps", "bridges", "lamps" } do
+	for _, key in { "walls", "retaining", "wallDecor", "ramps", "bridges", "lamps" } do
 		for _, b in (Structures :: any)[key](city, ground) do
 			table.insert(out, b)
 		end
