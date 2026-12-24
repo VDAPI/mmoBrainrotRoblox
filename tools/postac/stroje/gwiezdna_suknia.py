@@ -179,12 +179,10 @@ def legs():
         # they end in the boots' tops; close rings over the knee, so the bent leg of the run stays under the cloth
         prof = ((-1.36, 0.304), (-1.20, 0.330), (-1.08, 0.338), (-0.96, 0.332), (-0.82, 0.322), (-0.52, 0.322), (-0.32, 0.330), (-0.10, 0.285))
         p.rows = [G.ring(Vector((sx * 0.335, 0.0, z)), q, q, 2.15, 14) for z, q in prof]
-        for row in p.rows:  # in front and between the knees it stays close: a full leg came through the cream panel in the stride
+        for row in p.rows:  # between the knees it stays close: a full leg came through the cream panel in the stride
             for q in row:
-                k = 0.10 * ss(-0.50, -0.80, q.z) * ss(0.10, -0.06, q.y)
-                q.y *= 1 - k
                 if sx * q.x < 0.335:
-                    q.x = sx * 0.335 + (q.x - sx * 0.335) * (1 - 1.2 * k)
+                    q.x = sx * 0.335 + (q.x - sx * 0.335) * (1 - 0.06 * ss(-0.50, -0.80, q.z) * ss(0.10, -0.06, q.y))
         p.measure()
     rows = [G.ring(Vector((0, 0, z)), a, b, 2.4, 16) for z, a, b in
             ((-0.42, 0.540, 0.260), (-0.27, 0.640, 0.338), (-0.08, 0.674, 0.394), (0.12, 0.674, 0.400), (0.42, 0.660, 0.398))]
