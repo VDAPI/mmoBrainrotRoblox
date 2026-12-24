@@ -1,7 +1,7 @@
 # postac.kon_podroz (Kupiecki juk): wpięcie w grę
 
-Wersja: v2. Kosmetyk `mountskin_dapple` („Kupiecki juk”, wierzchowiec `mount_horse`). Barwy Łąk (`mountskin_meadow`) powstaną osobno.
-Źródło: `tools/mountgear/kon_kupiec.py --variant v2` (wspólna baza: `kon_baza.py`). Pliki: `/mnt/project-files/zespol/postac/R17/kon_kupiec/`.
+Wersja: v3. Kosmetyk `mountskin_dapple` („Kupiecki juk”, wierzchowiec `mount_horse`). Barwy Łąk (`mountskin_meadow`) powstaną osobno.
+Źródło: `tools/mountgear/kon_kupiec.py --variant v3` (wspólna baza: `kon_baza.py`). Pliki: `/mnt/project-files/zespol/postac/R17/kon_kupiec/`.
 
 ## Co importuje właściciel (Studio)
 Tylko folder `do_wgrania/` (kroki w `IMPORT.txt`). Cel: `ReplicatedStorage.Assets.MountGear`, model o nazwie dokładnie `gear_mountskin_dapple`.
@@ -21,6 +21,9 @@ Tylko folder `do_wgrania/` (kroki w `IMPORT.txt`). Cel: `ReplicatedStorage.Asset
 - v2: rulon spłaszczony pod peleryny, końce szerzej, latarnia o 28% większa z szybami pochylonymi ku górze (płomień widać z kamery), miedziany garnek z
   pokrywką, sakwa pod strzemieniem zamiast pancernej płyty, lina i bukłak, dzwonki na napierśniku, waga tłoczona na tybinkach, runo na siodle, niski
   drewniany łęk z wypalonym kołem.
+- v3: derka przy łopatce ułożona od nowa (zgina się tylko w jedną stronę, kolumny co równy krok po tkaninie: pasy pionowe i tej samej szerokości od
+  przedniego brzegu do boku), pasy o ok. 30% rzadsze i o ton ciemniejsze; rulon grubszy o 15%, środek wyżej o ok. 0,2 studa, miękki łuk na biodrach;
+  latarnia o 17% większa z jaśniejszą szybą; runo z nierównym brzegiem i kosmykami; zasłona od strony brzucha chowa stare strzemię w galopie.
 
 ## Zmiany wspólnej bazy (`kon_baza.py`), dotyczą następnych rzędów
 - Płyta boczna wisi na dwóch szytych paskach w 20% i 80% szerokości; między stopką a płytą jest prześwit 0,13 studa, za paskami gładka ciemna skóra.

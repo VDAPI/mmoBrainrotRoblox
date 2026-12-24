@@ -148,8 +148,10 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
    | 1.5 | 3.80 / 3.61 / . / . | . | 3.34 / 3.65 / 3.34 / 3.21 |
 
    So a tall load behind the saddle is impossible; what is seen past a cape is what hangs *below y 3.2 and outside |x| 1.3* at z 1.0.
-18. **A set without armour** overrides `skirt` (see `Merchant.skirt`): it reads the pocket `sk` as a surface and lays its cloth on it. Two hidden
-   curtains before and behind the old stirrup, a hem at y 1.88 that hangs straight below y 2.24 (tucked in, the lifted leg comes through it).
+18. **A set without armour** overrides `skirt` (see `Merchant.skirt`). Its cloth bends one way only: how far it stands out (`OUT_X`) depends on the
+   place along the horse, not on the height, and its columns stand at even steps along the cloth. Laid on the pocket `sk` (v2) the stripes went
+   zigzag and fanned out behind the stirrup. The lifted old stirrup needs |x| 1.16 for z -1.4..-0.95 at y 2.0-2.85. Three hidden curtains: before it,
+   behind it and on the belly's side (seen from under the far flank in the gallop); a hem at y 1.82.
    `GIRTH_OVER` lifts the girth over a cloth; `CANTLE`, `POMMEL`, `BOW_SLOT` shape and re-material the bows.
 19. What hangs free goes in `CFG["hangs"]`: `check` then counts its points inside the horse in every pose (`wiszace_w_koniu`). Hang it rigidly
    on one spot of the croup (`point_bind`), never on the skin's own weights.

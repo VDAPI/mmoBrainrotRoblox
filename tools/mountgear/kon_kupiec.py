@@ -4,7 +4,7 @@ hung from one, a lantern from the other. A woven travel blanket in broad stripes
 stirrups, the girth is pulled tight over it. Small things: a fleece on the saddle, a low wooden cantle, bells on the breast strap,
 a pair of scales tooled in the flaps, a rope, a bundle of tent poles.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_kupiec.py --variant v2 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_kupiec.py --variant v3 --out DIR [--only sheet,close,...] [--fast]
 
 Saddle, girth and stirrups come from kon_baza.py. Nothing here may stand higher than the riders' capes hang: their undersides
 are measured in README ("What hangs under a cape")."""
@@ -21,8 +21,9 @@ from kon_baza import BRASS, K, P, ZL, HorseSet, base_styles, lay_light_rim, lay_
 from kon_pogromca import lay_roll_folds, lay_spiral  # noqa: E402
 
 MADDER, OCHRE, CREAM, TEAL = "#6E3226", "#B4853F", "#CDBC98", "#2C4650"
+RUG_CREAM, RUG_OCHRE = "#A99A7A", "#8E662F"  # the blanket's: a tone under the canvas and the brass, which must stand out from it
 CANVAS, ROPE, WOOD = "#B8A27A", "#A58A5C", "#7A5636"
-VARIANT = "v2"
+VARIANT = "v3"
 
 for _s, _p in (("copper", (0.40, 0.85, 0.0, 0.0)), ("glass", (0.25, 0.0, 0.0, 0.0)), ("blackiron", (0.62, 0.55, 0.0, 0.0))):
     if _s not in K.SLOTS:
@@ -131,15 +132,15 @@ def lay_rust(seed=1, amount=0.45):
     return f
 
 
-def lay_rug(ends=("b",), period=0.74, border=0.15):
+def lay_rug(ends=("b",), period=1.02, border=0.15):
     """The travel blanket: broad woven stripes down the horse's sides, a darker border with diamonds along the free edges, worn
     threads, a darn. The stripes keep their place from piece to piece, so saddle rug and croup rug read as one."""
     def f(cv):
         n, m = noise(cv, 0.06, 11), noise(cv, 0.016, 12)
         s = (cv.sv if "t" in ends else cv.su) + 0.012 * n
         t = np.modf(s / period + 20)[0]
-        for a, b, c in ((0.00, 0.13, TEAL), (0.16, 0.20, OCHRE), (0.23, 0.27, OCHRE), (0.40, 0.56, CREAM), (0.445, 0.515, TEAL),
-                        (0.69, 0.73, OCHRE), (0.76, 0.80, OCHRE), (0.83, 1.0, TEAL)):
+        for a, b, c in ((0.00, 0.14, TEAL), (0.21, 0.27, RUG_OCHRE), (0.42, 0.58, RUG_CREAM), (0.465, 0.535, TEAL), (0.73, 0.79, RUG_OCHRE),
+                        (0.86, 1.0, TEAL)):
             k = smooth(a - 0.006, a + 0.006, t) * (1 - smooth(b - 0.006, b + 0.006, t))
             cv.img = L.mix(cv.img, c, k * (0.90 + 0.10 * m))
         d = np.full_like(cv.su, 9.0)
@@ -153,10 +154,10 @@ def lay_rug(ends=("b",), period=0.74, border=0.15):
         cv.img = L.mix(cv.img, "#22323A", on * 0.96)
         along = np.where((cv.edge < np.minimum(cv.sv if "b" in ends else 9, cv.H - cv.sv if "t" in ends else 9)), cv.sv, cv.su)
         q = np.abs(np.modf(along / 0.15 + 40)[0] - 0.5) * 2 + np.abs(d - border * 0.53) / 0.048
-        cv.img = L.mix(cv.img, CREAM, on * (1 - smooth(0.80, 0.92, q)))
+        cv.img = L.mix(cv.img, RUG_CREAM, on * (1 - smooth(0.80, 0.92, q)))
         cv.img = L.mix(cv.img, MADDER, on * (1 - smooth(0.32, 0.44, q)))
         for o in (0.022, border - 0.018):
-            cv.img = L.mix(cv.img, OCHRE, np.exp(-((d - o) / 0.0085) ** 2) * (d < 5) * 0.95)
+            cv.img = L.mix(cv.img, RUG_OCHRE, np.exp(-((d - o) / 0.0085) ** 2) * (d < 5) * 0.95)
         rib = 0.5 + 0.5 * np.sin((cv.su if "t" in ends else cv.sv) / 0.017 * 2 * math.pi * 0.5)
         cv.mul(0.88 + 0.16 * rib + 0.10 * m)
         cv.hgt = cv.hgt + 0.5 * rib - 0.4 * np.exp(-((d - border) / 0.01) ** 2)
@@ -261,10 +262,10 @@ def lay_lampglass():
         t = np.modf(cv.U * 6 + 60)[0] - 0.5
         q = np.hypot(t / 0.30, (cv.V - 0.42) / 0.36)
         n = noise(cv, 0.05, 9)
-        cv.img = np.broadcast_to(P.hexf("#C9762A"), cv.img.shape).copy()
-        cv.img = L.mix(cv.img, "#FFB64E", 1 - smooth(0.55, 1.35, q))
-        cv.img = L.mix(cv.img, "#FFF0C0", 1 - smooth(0.12, 0.62, q))
-        cv.img = L.mix(cv.img, "#7A4A20", smooth(0.72, 1.0, cv.V + 0.1 * n) * 0.6)
+        cv.img = np.broadcast_to(P.hexf("#E8983A"), cv.img.shape).copy()
+        cv.img = L.mix(cv.img, "#FFCB66", 1 - smooth(0.65, 1.45, q))
+        cv.img = L.mix(cv.img, "#FFF6D6", 1 - smooth(0.22, 0.85, q))
+        cv.img = L.mix(cv.img, "#A8692C", smooth(0.80, 1.0, cv.V + 0.1 * n) * 0.5)
         fr = np.maximum(smooth(0.39, 0.42, np.abs(t)), np.maximum(smooth(0.075, 0.05, cv.V), smooth(0.925, 0.95, cv.V)))
         cv.img = L.mix(cv.img, "#25211D", fr)
         cv.hgt = cv.hgt + 1.4 * fr
@@ -329,7 +330,7 @@ def scales_lines(d, at):
 # ---------------------------------------------------------------------------------------------------------- the set
 class Merchant(HorseSet):
     CANTLE, POMMEL, BOW_SLOT = (3.84, 0.54, 5), (3.92, 0.42, 10), "felt"
-    RUG_LOW = 1.88, 2.36  # the rug's lower edge ahead (over the old stirrup) and behind the girth
+    RUG_LOW = 1.82, 2.36  # the rug's lower edge ahead (over the old stirrup) and behind the girth
     GIRTH_OVER = 0.050, 2.36
     SK_FRONT, SK_AHEAD, SK_DOME = 2.81, 0.05, 0.12  # no plate here: the rug goes right up under the tread and hides more of the old stirrup
 
@@ -338,47 +339,78 @@ class Merchant(HorseSet):
         a, b = self.RUG_LOW
         return a + (b - a) * smooth(-0.95, 0.0, z) + 0.18 * smooth(-1.42, -1.82, z)  # (its front corner is cut round: the leg swings there)
 
+    # how far out the blanket hangs below the sole, along the horse: the room the old stirrup needs in the gallop. The same at every
+    # height, so the cloth bends one way only and its stripes hang straight whichever side they are seen from
+    OUT_Z = (-1.82, -1.72, -1.60, -1.48, -1.36, -1.00, -0.88, -0.74, -0.60)
+    OUT_X = (0.87, 0.98, 1.10, 1.185, 1.215, 1.215, 1.13, 0.99, 0.90)
+
+    def out(self, z):
+        """`OUT_X` at z, its corners rounded."""
+        q = np.linspace(-0.07, 0.07, 9)
+        return np.interp(np.asarray(z, float)[..., None] + q, self.OUT_Z, self.OUT_X).mean(-1)
+
+    def rug_col(self, zz, y0, fold):
+        """One thread of the blanket from the hem up, at one place along the horse: (x, y) of its ten points. Ahead of the flap it goes
+        down the shoulder, out over a shelf under the tread and straight down; behind it, out from under the flap."""
+        def sx(y):
+            hit = self.skin_bvh.ray_cast(L.Vector((2.5, y, zz)), L.Vector((-1, 0, 0)), 2.5)[0]
+            return hit[0] if hit else 0.45
+        ze = min(max(zz, -1.30), 0.40)
+        e = self.br(ze, self.flap_low(ze), self.flap_off(ze, 1.0))[0]
+        ahead = float(smooth(-1.20, -1.31, zz))
+        out = float(self.out(zz))
+        # (between the tread and the flap the lifted old stirrup comes up to 2.88: a shelf that high hides its last sliver, but stands
+        # there as a red wedge in every pose)
+        shelf = 2.79 + 0.045 * float(smooth(-1.46, -1.38, zz)) + 0.022 * float(smooth(-1.36, -1.30, zz))
+        # ahead: heights, how far out
+        ya = np.array([shelf - 0.16, shelf - 0.05, shelf, 2.81 + 0.055 * float(smooth(-1.37, -1.30, zz)), 2.94, 3.16, 3.42])
+        xa = np.array([out, out - 0.030, max(out - 0.10, sx(2.76) + 0.06), min(out - 0.14, sx(2.80) + 0.085), sx(2.93) + 0.05, sx(3.16) + 0.06,
+                       sx(3.42) + 0.06])
+        xa[3] = max(xa[3], sx(2.80) + 0.04)
+        # behind: from under the flap's edge
+        yb = e[1] + np.array([-0.17, -0.075, -0.015, 0.04, 0.10, 0.17, 0.24])
+        slack = 0.045 + 0.035 * math.exp(-((zz + 1.17) / 0.14) ** 2)  # (over the swell of its corner the flap is built of flats: more room)
+        fl = [self.flap(ze, max(y, e[1]))[0] - slack for y in yb]
+        hang = e[0] - slack
+        w = max(out - hang, 0) if zz < -0.60 else 0.0
+        xb = np.array([hang + w, hang + w * 0.86, hang + w * (0.10 + 0.50 * math.exp(-((zz + 1.25) / 0.06) ** 2)), *fl[3:]])
+        tight = math.exp(-((zz - 0.10) / 0.12) ** 2)
+        if zz >= -0.72:  # the flank: it hangs from the flap's edge, pulled in at the girth
+            k = float(smooth(-0.72, -0.62, zz))
+            for i in range(3):
+                xb[i] = xb[i] * (1 - k) + max(e[0] - 0.03 - 0.10 * max(0, e[1] - yb[i]), sx(yb[i]) + 0.035) * k
+        yt, xt = ya * ahead + yb * (1 - ahead), xa * ahead + xb * (1 - ahead)
+        # below: straight down, a little in
+        yl = np.array([y0, y0 + 0.16, (y0 + 0.16) * 0.5 + yt[0] * 0.5])
+        flank = float(smooth(-0.80, -0.60, zz))
+        xl = np.array([xt[0] * (1 - flank) + max(e[0] - 0.03 - 0.10 * max(0, e[1] - y), sx(y) + 0.035) * flank for y in yl])
+        y, x = np.concatenate([yl, yt]), np.concatenate([xl, xt])
+        for i in range(len(y)):
+            if tight > 0.02 and y[i] < e[1] + 0.05:
+                x[i] = x[i] * (1 - tight) + (sx(y[i]) + 0.040) * tight
+        down = smooth(e[1] + 0.02 if ahead < 0.5 else 2.70, y0, y) * (1 - 0.85 * tight) * (0.30 + 0.70 * float(smooth(-0.86, -0.55, zz)))
+        lim = np.array([self.flap(ze, max(q, e[1]))[0] - slack + 8.0 * max(0, e[1] - q) for q in y])
+        x = np.minimum(x + 0.075 * fold * down, lim + 0.9 * float(smooth(-1.26, -1.32, zz)))
+        return x, y, down, sx
+
     def skirt(self):
         """No armour: a woven travel blanket under the saddle hangs down to the horse's elbow. In front it swells over the old
-        stirrup (the pocket `sk` of the base, same place, same weights), at the girth it is pulled tight to the belly."""
-        from scipy.interpolate import LinearNDInterpolator
+        stirrup (`OUT_X`: the pocket `sk` of the base made a plain curtain), at the girth it is pulled tight to the belly. Its columns
+        stand at even steps *along the cloth*, so a stripe is as wide on the pocket's slanting front as on the flank."""
         st = self.st
-        g = self.sk(np.linspace(0, 1, 27)[:, None], np.linspace(-90, 90, 49)[None]).reshape(-1, 3)
-        leaf = LinearNDInterpolator(g[:, 1:], g[:, 0], fill_value=0.0)
-        t = np.radians(np.array([-84, -72, -60, -48, -36, -24, -12, 0, 12, 24, 36.0]))
-        z = np.concatenate([[-1.825], -1.265 + 0.56 * np.sin(t), np.linspace(-0.86, 0.42, 13)])
-        q = np.array([0, 0.07, 0.24, 0.45, 0.66, 0.80, 0.90, 1.0])
+        zz = np.linspace(-1.80, 0.42, 400)
+        s = np.concatenate([[0], np.cumsum(np.hypot(np.diff(zz), np.diff(np.where(zz < -0.6, self.out(zz), 0.90))))])
+        z = np.concatenate([[-1.825], np.interp(np.linspace(0, s[-1], 25), s, zz)])
         for sd in (-1, 1):
             r = np.random.default_rng(40 + sd)
-            ph = z * 15.0 + 0.9 * np.sin(z * 5 + sd) + r.uniform(0, 6)
-            fold = 0.5 + 0.5 * np.sin(ph)
-            P0, F = np.zeros((len(q) + 2, len(z), 3)), np.zeros((len(q) + 2, len(z)))
-            for i, zz in enumerate(z):
-                ze = min(max(zz, -1.30), 0.40)
-                low = self.flap_low(ze)
-                e = self.br(ze, low, self.flap_off(ze, 1.0))[0]
-                ahead = float(smooth(-1.24, -1.38, zz))
-                y1 = (e[1] + 0.10) * (1 - ahead) + 2.86 * ahead
-                y0 = float(self.rug_low(zz))
-                ys = np.append(y0 + (y1 - y0) * q, [(e[1] + k) * (1 - ahead) + t * ahead for k, t in ((0.17, 3.16), (0.24, 3.42))])
-                tight = math.exp(-((zz - 0.10) / 0.12) ** 2)
-                for j, y in enumerate(ys):
-                    hit = self.skin_bvh.ray_cast(L.Vector((2.5, y, zz)), L.Vector((-1, 0, 0)), 2.5)[0]
-                    sx = hit[0] if hit else 0.45
-                    pocket = float(np.nan_to_num(leaf(max(y, 2.24), zz)))  # (below that it hangs straight, outside the lifted leg)
-                    hang = e[0] - 0.03 - 0.10 * max(0, e[1] - y)  # behind the pocket it hangs from the flap's edge
-                    k = float(smooth(-1.05, -0.72, zz))
-                    x = max(pocket, sx + 0.035 + 0.03 * ahead * float(smooth(2.9, 3.1, y)), hang * k)
-                    x = x * (1 - tight) + (sx + 0.040) * tight
-                    down = float(smooth(e[1] + 0.02, y0, y)) * (1 - 0.85 * tight)
-                    x += 0.075 * fold[i] * down * (1 - 0.6 * ahead * (y > 2.55))
-                    if y > e[1] - 0.05:
-                        lim = self.flap(ze, max(y, e[1]))[0] - 0.045 + 4.0 * max(0, e[1] - y)
-                        x = min(x, lim + 0.6 * ahead)
-                    if i == 0:
-                        x = sx - 0.12  # the front edge goes in under the horse's elbow: no slot to look into
-                    P0[j, i] = x, y, zz
-                    F[j, i] = np.clip((fold[i] - 0.45) * 1.8 * down, -1, 1)
+            fold = 0.5 + 0.5 * np.sin(z * 15.0 + 0.9 * np.sin(z * 5 + sd) + r.uniform(0, 6))
+            P0, F = np.zeros((10, len(z), 3)), np.zeros((10, len(z)))
+            for i, zi in enumerate(z):
+                x, y, down, sx = self.rug_col(zi, float(self.rug_low(zi)), fold[i])
+                if i == 0:
+                    x = np.array([sx(q) for q in y]) - 0.12  # the front edge goes in under the horse's elbow: no slot to look into
+                P0[:, i] = np.stack([x, y, np.full(10, zi)], -1)
+                F[:, i] = np.clip((fold[i] - 0.45) * 1.8 * down, -1, 1)
             m = V(sd, 1, 1)
             N = L.grid_normals(P0, V(1, 0.1, 0))
             s = self.stir & (np.sign(st.m.pos[:, 0]) == sd)
@@ -392,6 +424,7 @@ class Merchant(HorseSet):
             bind.keep = self.b_saddle.keep
             st.grid(f"rug{sd}", (P0 * m)[:, ::sd], "felt", "rug", bind, "Derka", inside=V(0, 3.0, -0.7), fold=F[:, ::sd], uv="norm",
                     dens=1.15)
+            st.pieces[-1].vrow = True  # (the threads across run level, though the columns over the pocket are longer)
             p = np.zeros((10, len(z)), bool)
             p[:, 0] = True
             p[:3, z < -0.90] = True  # (the front hem swings free, as the cloth under the armour's plate does: `settle` leaves it alone)
@@ -409,23 +442,32 @@ class Merchant(HorseSet):
                 st.grid(f"curtain{sd}{e}", (cur * m)[:, ::sd], "felt", "rug", bind, "Derka", inside=V(0.8 * sd, 2.2, -1.2), uv="norm",
                         dens=0.3, share="curtain")
                 st.pieces[-1].turned = np.ones(6, bool)
+            # and a third along them on the belly's side: from behind the far girth a low camera saw the old stirrup drop in the gallop
+            cur = np.array([[(0.80, y, zz) for zz in (-1.42, -1.10, -0.80)] for y in (1.80, 2.32)])
+            st.grid(f"curtain{sd}2", (cur * m)[:, ::sd], "felt", "rug", bind, "Derka", inside=V(1.2 * sd, 2.1, -1.1), uv="norm", dens=0.3,
+                    share="curtain")
+            st.pieces[-1].turned = np.ones(6, bool)
             self.bag(sd, bind)
             self.tassels(f"rt{sd}", (P0 * m)[0, 1:], (N * m)[0, 1:], bind, "Derka", 0.150, seed=sd)
 
-    # the saddlebag on the rug: degrees round the pocket, heights of its lower and upper edge
-    BAG_A, BAG_Y = (-52, -38, -18, 2, 22, 38, 48), (2.13, 2.66)
+    # the saddlebag on the rug: its place along the horse, heights of its lower and upper edge
+    BAG_Z, BAG_Y = (-1.60, -1.53, -1.40, -1.23, -1.06, -0.93, -0.86), (2.13, 2.66)
 
     def bag(self, sd, bind):
         """A flat saddlebag over the place where the rug swells: the reason it swells. A flap with a curved edge, two straps
         with buckles, a gusset all round."""
         st, m = self.st, V(sd, 1, 1)
-        a = np.array(self.BAG_A, float)
+        a = np.array(self.BAG_Z, float)
+
+        def on(yy, zz, o):  # `o` off the blanket, straight out from its curve
+            t = float(self.out(zz + 0.03) - self.out(zz - 0.03)) / 0.06
+            return V(float(self.out(zz)), yy, zz) + unit(V(1, 0, -t)) * o
         y0, y1 = self.BAG_Y
         f = np.linspace(-1, 1, len(a))
         rows = []
         for q, o in ((0.0, 0.085), (0.22, 0.125), (0.62, 0.120), (1.0, 0.075)):
             y = y0 + (y1 - y0) * q + 0.07 * np.abs(f) ** 3 * (1 - 1.9 * q)  # round corners
-            rows.append(np.array([self.sk_y([yy], [aa], o - 0.03 * abs(ff) ** 3)[0] for yy, aa, ff in zip(y, a, f)]))
+            rows.append(np.array([on(yy, aa, o - 0.03 * abs(ff) ** 3) for yy, aa, ff in zip(y, a, f)]))
         P0 = np.array(rows)
         N = L.grid_normals(P0, V(1, 0.1, 0))
         st.plate(f"bag{sd}", (P0 * m)[:, ::sd], "hide", "bagc", bind, "Sakwa", (N * m)[:, ::sd], thick=0.11, dens=1.1, uv="norm")
@@ -434,14 +476,14 @@ class Merchant(HorseSet):
         for q, o in ((0.0, 0.150), (0.45, 0.152), (0.9, 0.118), (1.0, 0.045)):
             lo = y0 + (y1 - y0) * (0.40 + 0.22 * np.abs(f) ** 2.2)
             y = lo + (y1 + 0.02 - 0.06 * np.abs(f) ** 3 - lo) * q
-            rows.append(np.array([self.sk_y([yy], [aa], o - 0.02 * abs(ff) ** 3)[0] for yy, aa, ff in zip(y, a * 1.03, f)]))
+            rows.append(np.array([on(yy, aa, o - 0.02 * abs(ff) ** 3) for yy, aa, ff in zip(y, a * 1.03 - a.mean() * 0.03, f)]))
         P1 = np.array(rows)
         N = L.grid_normals(P1, V(1, 0.1, 0))
         st.plate(f"bagflap{sd}", (P1 * m)[:, ::sd], "hide", "bagflap", bind, "Sakwa", (N * m)[:, ::sd], thick=0.03, sides="blr", dens=1.2,
                  uv="norm")
         st.pieces[-1].turned[:] = True
-        for i, aa in enumerate((-22, 28)):
-            c = np.array([self.sk_y([y0 + (y1 - y0) * q], [aa], o)[0] for q, o in ((0.10, 0.135), (0.42, 0.172), (0.75, 0.172), (0.97, 0.125))])
+        for i, aa in enumerate((-1.42, -1.04)):
+            c = np.array([on(y0 + (y1 - y0) * q, aa, o) for q, o in ((0.10, 0.135), (0.42, 0.172), (0.75, 0.172), (0.97, 0.125))])
             P2 = np.stack([c - V(0, 0, 0.045), c + V(0, 0, 0.045)], 1)
             N = L.grid_normals(P2, V(1, 0.1, 0))
             st.plate(f"bagstrap{sd}{i}", (P2 * m)[:, ::sd], "hide", "strap", bind, "Sakwa", (N * m)[:, ::sd], thick=0.02, sides="blr",
@@ -493,19 +535,31 @@ class Merchant(HorseSet):
         pc = next(p for p in self.st.pieces if p.name == "seat")
         R = np.array([[L.br(np.array(tuple(q))[None])[0] for q in row] for row in pc.rows])[:, 1:-1]
         r = np.random.default_rng(12)
-        rows = []
-        n = R.shape[1]
-        for j in range(1, len(R) - 1):
-            for sub in (0.0, 0.5):
-                b = R[j] * (1 - sub) + R[j + 1] * sub if j + 1 < len(R) else R[j]
-                rows.append(b)
-        rows = np.array(rows)[:-1]
+        rows = np.array([R[j] * (1 - k) + R[j + 1] * k for j in range(1, len(R) - 1) for k in (0.0, 0.5)])[:-1]
         N = L.grid_normals(rows, V(0, 1, 0))
         P0 = rows + N * 0.045
-        del n
+        q = np.linspace(0, 1, len(P0))
         for e, s in ((0, 1), (-1, -1)):
+            # its hem: the hide's own slow line (longest over the thigh, short at the bows), not one tooth a row
             out = unit(P0[:, e] - P0[:, e + s])
-            P0[:, e] += out * r.uniform(0.02, 0.13, len(P0))[:, None]
+            low = 0.02 + 0.10 * np.sin(math.pi * q) ** 0.7 + 0.035 * np.sin(q * 11 + e * 2)
+            P0[:, e] += out * low[:, None]
+            # locks of wool of any length over it, some in pairs, with gaps between
+            w = unit(np.gradient(P0[:, e], axis=0))
+            x = 0.05
+            i = 0
+            while x < 0.95:
+                at = lambda A, x=x: np.array([np.interp(x, q, A[:, k]) for k in range(3)])  # noqa: E731
+                p, d, n, t = at(P0[:, e]), unit(at(out) + V(0, -0.35, 0)), unit(at(N[:, e])), at(w)
+                half, ln, lean = r.uniform(0.050, 0.095), r.choice([r.uniform(0.02, 0.05), r.uniform(0.06, 0.12)]), r.uniform(-0.05, 0.05)
+                g = [[p + d * y + t * (k * half * b + lean * max(y, 0) / 0.12) + n * (h + (0.012 if k == 0 else 0)) for k in (-1, 0, 1)]
+                     for y, b, h in ((ln, 0.12, -0.02), (ln * 0.25, 0.80, 0.010), (-0.10, 0.95, 0.002))]
+                self.st.grid(f"lock{e}{i}", np.array(g), "felt", "fleece", self.b_saddle, "Siodlo", inside=p - n * 3, uv="norm", dens=1.0,
+                             share=f"lock{i % 4}")
+                self.st.pieces[-1].soft = True
+                self.st.pieces[-1].turned = np.ones(9, bool)
+                x += half * r.uniform(1.1, 3.0) / max(np.linalg.norm(P0[-1, e] - P0[0, e]), 0.5)
+                i += 1
         self.st.plate("fleece", P0, "felt", "fleece", self.b_saddle, "Siodlo", N, thick=0.05, sides="tblr", uv="norm", dens=0.8)
 
     # ------------------------------------------------------------------------------------------------ the load
@@ -545,19 +599,29 @@ class Merchant(HorseSet):
             out.append((c, t, u, w, q))
         return out
 
+    ROLL_FLAT = 0.74, 0.74, 0.74, 0.72, 0.80, 0.94, 1.0, 1.0  # how far the canvas is pressed flat, from the middle out
+
     def yoke(self):
         """v1a: the tent rolled into one long sausage, slung over the croup like a yoke; its ends stand out past the flanks."""
         # it lies on the croup, pressed flat under the middle strap, and leaves it below the hip. Heights: README, "What hangs
         # under a cape"
-        z0 = 1.0
+        z0 = 0.89  # (its ends swing back to 1.0, clear of the flask and the rope)
         t = np.array([0, 0.17, 0.34, 0.50, 0.64])
         p, n = self.cr((z0 - 0.30) / 1.484, t, 0.0)
-        flat = np.array([0.42, 0.42, 0.48, 0.58, 0.74, 0.94, 1.0, 1.0])
-        rad = np.array([0.225, 0.225, 0.215, 0.205, 0.205, 0.205, 0.200, 0.185])
+        flat = np.array(self.ROLL_FLAT)
+        rad = np.array([0.260, 0.260, 0.250, 0.235, 0.225, 0.215, 0.205, 0.185])
         c = p + n * (0.045 + rad[:5] * flat[:5])[:, None]
         c = np.vstack([c, c[-1] + [0.24, -0.20, 0], c[-1] + [0.44, -0.32, 0], c[-1] + [0.60, -0.39, 0]])
         c[-1, 0] = min(c[-1, 0], 1.70)
-        c[:, 2] = z0 + 0.03 * np.sin(c[:, 0] * 4)
+        c[:, 2] = z0 + 0.13 * smooth(0.45, 1.05, c[:, 0]) + 0.03 * np.sin(c[:, 0] * 4)
+        # one soft line over the hip instead of eight straight pieces
+        from scipy.interpolate import make_smoothing_spline
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))])
+        full, u = np.vstack([c[:0:-1] * [-1, 1, 1], c]), np.concatenate([-s[:0:-1], s])
+        v = np.linspace(0, s[-1], 11)
+        c = np.stack([make_smoothing_spline(u, full[:, k], lam=0.0012)(v) for k in range(3)], -1)
+        c[0, 0] = 0
+        rad, flat = np.interp(v, s, rad), np.interp(v, s, flat)
         c = np.vstack([c[:0:-1] * [-1, 1, 1], c])
         two = lambda q: np.concatenate([q[:0:-1], q])  # noqa: E731
         b = self.b_load
@@ -568,7 +632,7 @@ class Merchant(HorseSet):
                 self.buckle(f"rb{i}", p + w * (q + 0.016) + u * 0.03, n, u, 0.15, b, "Juki")
         e = c[-1]
         self.pot(V(-1.46, e[1] - 0.66, 1.02), b, V(-1.46, e[1] - 0.17, 1.02))
-        self.lantern(V(1.50, e[1] - 0.72, 1.04), b, V(1.50, e[1] - 0.17, 1.04))
+        self.lantern(V(1.49, e[1] - 0.80, 1.04), b, V(1.49, e[1] - 0.17, 1.04))
         self.extras()
 
     def extras(self):
@@ -632,7 +696,7 @@ class Merchant(HorseSet):
         self.st.tube(name, [p + V(0, 0.10, 0), p + V(0, 0.02, 0.035), p + V(0, -0.045, 0.0), p + V(0, -0.02, -0.05), p + V(0, 0.03, -0.055)], 0.022,
                      "blackiron", "hook", b, part, sides=5, share="hookw")
 
-    LAMP = 1.28  # its size
+    LAMP = 1.50  # its size
 
     def lantern(self, c, b, hang):
         """An iron travelling lantern, its panes leaning in toward the top, so the flame shows from the camera above it: foot, six panes, a hood with a vent, a ring; brass bands at the foot and under the hood."""
@@ -697,7 +761,7 @@ class Merchant(HorseSet):
 
 
 CLOSE = [("zwiniety namiot, garnek, latarnia", 158, 26, (0, 3.2, 0.9), 4.2),
-         ("latarnia", 120, 14, (1.3, 2.45, 0.9), 2.2),
+         ("latarnia", 120, 14, (1.3, 2.30, 0.9), 2.4),
          ("garnek", 235, 14, (-1.3, 2.5, 0.9), 2.2),
          ("siodlo i waga na tybince", 76, 18, (0.3, 3.6, -0.4), 2.9),
          ("strzemie, derka, sakwa", 66, 12, (0.9, 2.65, -1.1), 2.6),
@@ -711,4 +775,4 @@ if __name__ == "__main__":
     B.NOT_WORN = (*B.NOT_WORN, "Garnek", "Latarnia", "Dzwonki", "Sprzet")
     if "--variant" in sys.argv:
         VARIANT = sys.argv[sys.argv.index("--variant") + 1]
-    run(Merchant, styles, "gear_mountskin_dapple", "Kupiecki juk", "art/mounts/gear/gear_mountskin_dapple.glb", "v2", **CFG)
+    run(Merchant, styles, "gear_mountskin_dapple", "Kupiecki juk", "art/mounts/gear/gear_mountskin_dapple.glb", "v3", **CFG)
