@@ -1,16 +1,16 @@
 # postac.kon_zbroja: wpięcie w grę
 
-Wersja: v8. Kosmetyk `mountskin_dragonslayer` („Barwy Pogromcy Smoka”, wierzchowiec `mount_horse`).
-Źródło: `tools/mountgear/kon_pogromca.py --variant v8` (wspólna baza siodła: `tools/mountgear/kon_baza.py`). Pliki: `/mnt/project-files/zespol/postac/R11/kon_zbroja/`.
+Wersja: v9. Kosmetyk `mountskin_dragonslayer` („Barwy Pogromcy Smoka”, wierzchowiec `mount_horse`).
+Źródło: `tools/mountgear/kon_pogromca.py --variant v9` (wspólna baza siodła: `tools/mountgear/kon_baza.py`). Pliki: `/mnt/project-files/zespol/postac/R11/kon_zbroja/`.
 Kod gry się nie zmienia: nazwa modelu, kości i materiał są takie, jakich oczekuje `Util/MountGear`.
 
 ## Co importuje właściciel (Studio)
 1. Usunąć (albo przenieść na bok) stary model `ReplicatedStorage.Assets.MountGear.gear_mountskin_dragonslayer`.
-2. File > Import 3D: `gear_mountskin_dragonslayer.glb`, ustawienia jak przy poprzednich rzędach. Skala bez zmian (1 = stud).
+2. File > Import 3D: `v9_gear_mountskin_dragonslayer.glb`, ustawienia jak przy poprzednich rzędach. Skala bez zmian (1 = stud).
 3. Model przenieść do `ReplicatedStorage.Assets.MountGear`, nazwa dokładnie `gear_mountskin_dragonslayer`.
-4. Mapy są w pliku GLB. Gdy import ich nie założy, na siatkę dać SurfaceAppearance: ColorMap `v8_atlas.png`,
-   NormalMap `v8_normal.png`; `v8_mr.png` ma szorstkość w kanale G i metal w B (rozdzielić na dwa obrazy).
-5. Ikona szafy: `v8_ikona.png` w miejsce klucza `kosmetyki/mountskin_dragonslayer`.
+4. Mapy są w pliku GLB. Gdy import ich nie założy, na siatkę dać SurfaceAppearance: ColorMap `v9_atlas.png`,
+   NormalMap `v9_normal.png`; `v9_mr.png` ma szorstkość w kanale G i metal w B (rozdzielić na dwa obrazy).
+5. Ikona szafy: `v9_ikona.png` w miejsce klucza `kosmetyki/mountskin_dragonslayer`.
 
 ## Co robi integrator (repo)
 - Skopiować GLB do `art/mounts/gear/gear_mountskin_dragonslayer.glb` (zastępuje stary, 17 893 trójkąty).
@@ -39,12 +39,15 @@ Kod gry się nie zmienia: nazwa modelu, kości i materiał są takie, jakich ocz
 - v8 (po ocenie 4,2): zamiast skórzanego fartucha boczna płyta ze stali z oknem z łuski (jak na napierśniku), wisząca na ciemnej skórze
   i spięta paskiem z popręgiem; pasek strzemienia obejmuje szczyt kabłąka i liczy się od `BALL`; trójkąt za stopką zszedł w cień;
   łęki ze szwem wzdłuż ramy i przetarciem na szczycie (atlas).
+- v9 (po ocenie 4,0): boczna płyta i strzemię wyglądały jak wiadro z pałąkiem. Płyta jest teraz tarczą zakończoną szpicem: dół w kształcie V
+  (szpic 0,13 niżej, końce 0,08 wyżej) schodzi do boku konia, góra wznosi się ku popręgowi aż pod tybinkę, środkiem biegnie stalowe żebro.
+  Stopka 0,03 wyżej i cieńsza, kabłąk 0,04 do przodu. Kształt w stałych `PLATE_*` w `kon_baza.py`.
 
 ## Uwagi
 - Oryginalna siatka konia zostaje w środku. Widać nadal ogłowie i wodze. Stare strzemiona zakrywa boczna płyta: widać 0% ich punktów w
-  staniu, do 1,3% w kłusie (limit 2%) i do 5,6% w galopie (limit 6%, bez zmian od v7), tuż za stopką.
-- Pomiar w 18 pozach, dwaj jeźdźcy, `v8_pomiary.json`: koń wychodzi przez rząd najwyżej o 0,027 studa. Rząd: 9852 trójkąty.
-- Strzemię przecina but: 1083 ściany w sumie po 18 pozach i obu jeźdźcach (v7: 1141), głównie w galopie, gdy stopa odchodzi od siodła.
+  staniu, do 0,5% w kłusie (limit 2%) i do 3,2% w galopie (limit 6%; v8: 5,6%).
+- Pomiar w 18 pozach, dwaj jeźdźcy, `v9_pomiary.json`: koń wychodzi przez rząd najwyżej o 0,027 studa. Rząd: 9852 trójkąty.
+- Strzemię przecina but: 1118 ścian w sumie po 18 pozach i obu jeźdźcach (v8: 1083), głównie w galopie, gdy stopa odchodzi od siodła.
 - Popręg: w galopie skóra konia nadgryza miejscami jego tylny brzeg pod brzuchem (widać tylko z kamery poniżej konia).
 - Napierśnik dotyka butów: 0 punktów w staniu i kłusie, 1–2 punkty w galop6 (obaj jeźdźcy) i 1 w galop7 (Tropiciel).
 - Peleryna Żelaznego Lorda: kolce 0 ścian; łuski 0–9 ścian w staniu i kłusie (v5: 33–44), 0 w galopie.

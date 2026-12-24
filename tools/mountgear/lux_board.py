@@ -321,23 +321,23 @@ def run(h, baked, paths, a, frames, info):
     if want("before"):
         cam = W.scene((800, 700), 14 if a.fast else 28)
         pose(h, baked, body, None)
-        views = ((38, 14, 6.7), (150, 26, 6.7))
+        views = ((38, 14, 6.7, mid), (150, 26, 6.7, mid), (52, 12, 2.6, (0.9, 2.85, -1.2)))
         new = []
-        for y, p, o in views:
-            W.aim(cam, mid, y, p, ortho=o)
+        for y, p, o, t in views:
+            W.aim(cam, t, y, p, ortho=o)
             new.append(W.shot(f("t"), "PO"))
         baked.ob.hide_render = True
         before = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=os.path.join(L.HERE, "..", "..", CFG["old"]))
         obs = [o for o in bpy.data.objects if o not in before]
         old = []
-        for y, p, o in views:
-            W.aim(cam, mid, y, p, ortho=o)
+        for y, p, o, t in views:
+            W.aim(cam, t, y, p, ortho=o)
             old.append(W.shot(f("t"), "PRZED"))
         for o in obs:
             bpy.data.objects.remove(o, do_unlink=True)
         baked.ob.hide_render = False
-        W.sheet([old[0], new[0], old[1], new[1]], 2, f("przed_po"))
+        W.sheet([x for q in zip(old, new) for x in q], 2, f("przed_po"))
     if want("icon"):
         cam = W.scene((512, 512), 48)
         bpy.context.scene.render.film_transparent = True

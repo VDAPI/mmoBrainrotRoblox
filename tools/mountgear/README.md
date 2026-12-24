@@ -71,7 +71,7 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
    an arc (54-57 degrees round the chest at foot height), only a tail below y 2.6 runs back under the sole; the straps
    go up under the ruff, not back through the shin. Goal of `check`: no `Buty/Napiersnik` standing and in the trot.
 10. **The stirrup is as wide as the boot, under the sole, and goes with the saddle.** The tread is the ball of the boot plus
-   0.05-0.08 a side (0.55 wide, turned out 15 degrees with the foot, centre x 1.0, z -1.65), its top at y 2.84; the bow stands
+   0.05-0.08 a side (0.55 wide, turned out 15 degrees with the foot, centre x 1.0, z -1.65), its top at y 2.855; the bow stands
    right at the boot, over the toes, in front of the shin. A wider one is a shelf that sticks out from every camera.
    Everything is on the saddle's bind: the rider moves with the saddle, not with the horse's shoulder.
    The horse's own stirrups are part of its mesh and are skinned to the upper leg: they turn round the elbow (y 2.3, z -1.5)
@@ -79,11 +79,15 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
    and opens slots. `skirt` is a still pocket on the saddle's bind, big enough for the whole swing (x to 1.2, z -1.8..-0.7,
    from 0.17 under the flap down to y 2.03), closed on the horse's side fore and aft with a hidden column 0.24 inside the horse.
    **It is a piece of armour, not a bag**: three versions of one leather leaf (plain, folded, patched) all read as a sack. Now
-   it is four things with a job each: a dark matt leather it hangs on (`skirt`, style `skirt`: no light on it, the upper corner
-   behind the tread must read as shade), a stiff plate with a rolled rim at even heights (`guard`, edges from `GUARD`), a buckled
+   it is five things with a job each: a dark matt leather it hangs on (`skirt`, style `skirt`: no light on it, the upper corner
+   behind the tread must read as shade), a stiff pointed plate with a rolled rim (`guard`, shape in `PLATE_*`; next point), the stirrup well clear of it, a buckled
    strap back to the girth (`guard_strap`), so plate, girth and breastplate make one belt of armour, and a burnt cloth behind
    the lower edge that closes the pocket from below (its ends go inside the horse; without them the old stirrup shows from
    under the belly in the trot).
+   **It is a shield, not a tub.** With level edges (v8) plate, dark leather and stirrup read as a bucket with a handle. What cured it:
+   the lower edge is a V (ends 2.25, point 1.92) that leans in 0.12 toward the horse, the upper edge climbs from 2.56 under the tread
+   to 2.69 right under the flap, a folded ridge with a steel rib (`lay_rib`) cuts the window in two, the leather over it has no pale
+   rub ("earth in a pot"), the tread is thinner and 0.03 higher and the bow 0.04 ahead. The trim and the cloth follow the V (`plate_low`).
    The leather passes from under the flap to under the sole over three columns (`ahead`), in a round shoulder (`SK_DOME`, `SK_AHEAD`);
    its rows h 0.08 and 0.21 and columns -21, -3, 15 carry that shoulder: without any one of them the old stirrups show in the gallop
    (up to 10%). The flap's front corner flares over the old stirrup (`FLARE`). Measure all poses after every change.
@@ -112,18 +116,19 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
 1. Copy `kon_pogromca.py`'s head and tail (imports, `run(...)`) to `kon_<name>.py`; `class X(HorseSet)` with an empty `signature`
    already builds, fits and renders: the saddle, girth, stirrups, skirt and pad. Run `--only measure` once: this is the zero.
 2. **Take as it is (no edits, no overrides of shape; the flank plate's *look* is yours, point 3h):** `saddle` with its flaps and bows, `stirrups`, `skirt` with its plate and strap, girth and buckles, the
-   pad, the weights (`b_saddle`, `b_barrel`, `b_chest`, `b_croup`, `b_head`, `rigid`), `flap_low`, `SK_*`, `GUARD`, `BALL`, `HALF`.
+   pad, the weights (`b_saddle`, `b_barrel`, `b_chest`, `b_croup`, `b_head`, `rigid`), `flap_low`, `SK_*`, `PLATE_*`, `BALL`, `HALF`.
    A fault there is fixed in `kon_baza.py` for all sets, never in one.
+   Only `PLATE_*` may get other values in a subclass (a longer or blunter point), and then `--only measure` must pass again.
 3. **What makes the set its own** (all in its file), in this order: (a) the silhouette past the rider: the ruff's wings or something else in the
    windows of rule 1; (b) the croup: cloth, hide, plates; (c) chamfron; (d) breastplate, inside the bounds of rule 9; (e) two or
    three small stories on the saddle (roll, satchel, trophy); (f) `skirt_trim` and the breastplate's lower edge in the same
    material; (g) the flap motif: `figure` and `cut` for `lay_tooled` (see `wyvern`); (h) the flank plate, style `guard`.
-   **The flank plate is set per set, never left at the default and never the same in two sets.** Its shape stays (it hides the old
-   stirrups); a set changes: its material and inlay (`st["guard"]`: here steel with a window of dragon scale, the same frame as on the
+   **The flank plate is set per set, never left at the default and never the same in two sets.** Its build stays (it hides the old
+   stirrups; only the `PLATE_*` numbers move); a set changes: its material and inlay (`st["guard"]`: here steel with a window of dragon scale, the same frame as on the
    breastplate; elsewhere cut leather with a pale rim and rivets, blued steel with an engraved band, bronze with a brand), the
    trim under it (`skirt_trim`: here scales; elsewhere mail, tassels, tatters, nothing), the cloth (`fringe`). Rules: the plate
    repeats the breastplate's material and frame, so the two read as one armour; its middle half (y 0.25-0.70 of the canvas) is the
-   window, the band above it carries the rivets (`where="top", offset=0.095`; less and the rim cuts them); keep the leather over it
+   window, `lay_rib()` is its last layer (the ridge down the middle), the band above it carries the rivets (`where="top", offset=0.095`; less and the rim cuts them); keep the leather over it
    dark, or the stirrup is lost against it. Do not paint patches, folds or a pale boot rub on that leather: it becomes a sack again.
 4. Styles: `st = base_styles(cloth, cloth_l, motif=..., guard=[layers])`, then your own; override `cantle`, `pommel`, `guard`, `lining` for the
    set's metal and colours. One dark main colour, one metal, pale accents (rule 12).

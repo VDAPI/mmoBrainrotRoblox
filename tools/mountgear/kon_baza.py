@@ -1,7 +1,15 @@
 """The ready base of every rich horse set (kon_pogromca.py was the first; recipe in README, "The next horse set"): the
 shells of the horse, the war saddle, girth, stirrups and flank skirt that hide the horse's own tack, their weights,
 their styles and the command line. All of it is fitted to the two riders and to the 18 poses of `lux_board`: a new set
-takes it as it is and adds only its signature (`HorseSet.signature`), its colours (`base_styles`) and its flap motif."""
+takes it as it is and adds only its signature (`HorseSet.signature`), its colours (`base_styles`) and its flap motif.
+
+How a set makes the base its own (all in its own file, see kon_pogromca.py):
+  colours    st = base_styles(cloth, cloth_l, motif=...); then replace any entry: st["cantle"], st["pommel"], st["lining"],
+             st["guard"] = steel(...) or leather(...). A replaced `guard` ends its layers with lay_rib(col=<its metal>).
+  plates     the flank plate's shape is the PLATE_* block of HorseSet, the stirrup's the BALL .. BOW_IN block; a subclass may
+             set its own values there (class X(HorseSet): PLATE_TIP = 1.98), then `--only measure` must pass again.
+  ornaments  signature() builds the set's own pieces; skirt_trim(sd, bind) hangs an edging under the flank plate: take its
+             points from self.plate_low(degrees, up, off), so it follows the pointed edge whatever the PLATE_* values are."""
 
 import argparse
 import json
@@ -54,8 +62,8 @@ def leather(col=HIDE, seed=1, layers=(), stitch=True, rub=0.35, rub_col="#8E6A48
 def base_styles(cloth="#1E2A44", cloth_l="#2A3650", motif=None, guard=None):
     """Styles of every piece of the base. A set starts from this dict and overrides what it wants to look its own
     (`cantle`, `pommel`, `lining`, `fringe`); `motif` = a painter layer tooled into both flaps (`lay_tooled`);
-    `guard` = painter layers of the flank plate under the stirrup, or override the whole style `guard` (never the same in
-    two sets)."""
+    `guard` = painter layers of the flank plate under the stirrup (its rib comes over them), or override the whole style
+    `guard` (never the same in two sets)."""
     st = {}
     st["cantle"] = steel(18, dents=5, wear=30, rivets=dict(where="top", offset=0.05, spacing=0.10, col=BRASS))
     st["pommel"] = steel(19, dents=3, wear=16, rivets=dict(where="top", offset=0.045, spacing=0.09, col=BRASS))
@@ -69,7 +77,7 @@ def base_styles(cloth="#1E2A44", cloth_l="#2A3650", motif=None, guard=None):
         lay = [L.lay_stitches((0.15,), seed=4)] + ([motif(-sd)] if motif else []) + [lay_calf(-sd), lay_light_rim()]
         st["flap%d" % sd] = leather("#4C2F20", 3, layers=lay, stitch=False, rub=0.30)
     st["skirt"] = leather(HIDE_D, 6, layers=[lay_hanger()], stitch=False, rub=0.0)
-    st["guard"] = steel(56, dents=4, rivets=dict(where="top", offset=0.095, spacing=0.13), layers=guard or ())
+    st["guard"] = steel(56, dents=4, rivets=dict(where="top", offset=0.095, spacing=0.13), layers=list(guard or ()) + [lay_rib()])
     st["strap"] = leather(HIDE_D, 4, rub=0.30)
     st["bowrim"] = leather(HIDE_D, 7, layers=[lay_bow_rim()], stitch=False, rub=0.0)
     st["lining"] = dict(kind="cloth", col=cloth, weave=0.09, weave_period=0.028, diag=True, mottle=0.12, slub=0.04,
@@ -142,7 +150,7 @@ def lay_hanger(col="#7E5A3E"):
         g = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.02), r)
         v = cv.sv / cv.H
         d = np.hypot(cv.su / cv.W / 0.34, (v - 0.38) / 0.16) + 0.3 * n
-        cv.img = L.mix(cv.img, col, (1 - smooth(0.4, 1.05, d)) * np.clip(0.36 + 0.22 * g, 0, 0.6))
+        cv.img = L.mix(cv.img, col, (1 - smooth(0.4, 1.05, d)) * np.clip(0.16 + 0.14 * g, 0, 0.3))
         cv.mul(1 - 0.90 * smooth(0.42, 0.62, v + 0.03 * n))
         cv.mul(1 - 0.45 * (1 - smooth(0.12, 0.30, v)))
     return f
@@ -216,6 +224,22 @@ def lay_flute_mid(width=0.045):
         d = np.abs(cv.su)
         cv.mul(1 + 0.30 * np.exp(-(d / (width * 0.4)) ** 2) - 0.22 * np.exp(-((d - width) / (width * 0.5)) ** 2))
         cv.hgt = cv.hgt + 0.9 * np.exp(-(d / (width * 0.6)) ** 2)
+    return f
+
+
+def lay_rib(width=0.055, col=STEEL, crest="#D3D9DE"):
+    """The ridge down the flank plate: a band of the plate's own metal over whatever is let into it, a worn bright crest, one
+    side in the light and one in the shade, a dark groove along both edges. (`skirt` keeps su 0 on the fold.)"""
+    def f(cv):
+        d = np.abs(cv.su)
+        n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.05), np.random.default_rng(71))
+        k = 1 - smooth(width - 0.008, width + 0.004, d)
+        cv.img = L.mix(cv.img, col, k)
+        cv.mul(1 + k * (0.10 * n - 0.16 * smooth(0, 0.02, d)))
+        cv.img = L.mix(cv.img, crest, np.exp(-(d / 0.011) ** 2) * np.clip(0.75 + 0.4 * n, 0, 1))
+        g = np.exp(-((d - width - 0.012) / 0.010) ** 2)
+        cv.mul(1 - 0.60 * g)
+        cv.hgt = cv.hgt * (1 - k) + k * 1.1 + 0.6 * np.exp(-(d / 0.014) ** 2) - 0.6 * g
     return f
 
 
@@ -562,9 +586,10 @@ class HorseSet:
         self.st.grid(name + "t", np.array(rows), "nail", "nail", bind, part, uv="norm", inside=p - n * 2, share="buckle")
 
     # the ball of the rider's boot (+X side) and how far the foot turns out
-    BALL, TURN, HALF = (1.0, 2.785, -1.65), 15, 0.275
+    BALL, TURN, HALF = (1.0, 2.815, -1.65), 15, 0.275
     TREAD_BACK = 0.23  # the tread's reach behind the ball
     BOW_TOP = 0.54  # the crown of the bow over the ball
+    BOW_AHEAD = 0.06  # how far the bow stands ahead of the ball
     BOW_IN = 0.09  # how far the bow's inner arm is bent out, off the horse's shoulder
 
     def stirrups(self):
@@ -579,13 +604,13 @@ class HorseSet:
             # tread: a flat dish just under the sole (2.87 standing)
             rows = [[(c + ac * w * k * x + fw * (0.19 if z > 0 else self.TREAD_BACK) * k * z + V(0, y, 0)) * m for x, z in
                      ((-1, 0.6), (-0.6, 1), (0.6, 1), (1, 0.6), (1, -0.6), (0.6, -1), (-0.6, -1), (-1, -0.6))]
-                    for k, y in ((0.80, -0.045), (1.0, -0.02), (1.0, 0.055), (0.84, 0.04))]
+                    for k, y in ((0.80, -0.045), (1.0, -0.02), (1.0, 0.040), (0.84, 0.025))]
             st.grid(f"tread{sd}", np.array(rows), "plate", "stirrup", b, "Strzemiona", closed=True, inside=c * m,
-                    caps=((c - V(0, 0.045, 0)) * m, (c + V(0, 0.04, 0)) * m), share="tread")
+                    caps=((c - V(0, 0.045, 0)) * m, (c + V(0, 0.025, 0)) * m), share="tread")
             # bow: close over the toes, in front of the shin
             t = np.linspace(0.0, math.pi, 9)[:, None]
             o = ac * np.cos(t) + V(0, 1, 0) * np.sin(t) * 0.8
-            path = c + ac * (w + 0.005) * np.cos(t) + V(0, 1, 0) * (0.02 + (self.BOW_TOP - 0.02) * np.sin(t) ** 0.72) + fw * 0.02
+            path = c + ac * (w + 0.005) * np.cos(t) + V(0, 1, 0) * (0.02 + (self.BOW_TOP - 0.02) * np.sin(t) ** 0.72) + fw * self.BOW_AHEAD
             # the inner arm stands clear of the horse's shoulder (|x| to 0.79 at the sole, 0.74 a quarter stud above it)
             path = path + ac * self.BOW_IN * smooth(0.0, -0.95, np.cos(t))
             rows = np.array([path - fw * 0.05, path - fw * 0.035 + o * 0.032, path + fw * 0.035 + o * 0.032, path + fw * 0.05])
@@ -594,7 +619,7 @@ class HorseSet:
             st.pieces[-1].tube_path = [L.vec(np.mean(r, 0)) for r in rows]
             # the leather: a loop round the bow's crown (counted from BALL, so it goes where the stirrup goes), then in to
             # the shoulder and back under the flap
-            crown = c + V(0, self.BOW_TOP, 0) + fw * 0.02
+            crown = c + V(0, self.BOW_TOP, 0) + fw * self.BOW_AHEAD
             p1, p2 = self.ch(3.62, 84, 0.04)[0], self.ch(3.84, 98, 0.02)[0]
             rows = [[crown + V(0, y, 0) + ac * x * a + fw * z * b for x, z in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
                     for y, a, b in ((-0.062, 0.050, 0.070), (0.052, 0.044, 0.074))]
@@ -658,18 +683,35 @@ class HorseSet:
                 out[i][0] = base - 0.24
         return out
 
-    @staticmethod
-    def GUARD(a):
+    # the flank plate, a pointed shield of steel hung from the flap (studs up; its place round the skirt runs -1 the front
+    # end .. 0 the ridge .. 1 the rear end, toward the girth):
+    PLATE_END, PLATE_TIP = 2.25, 1.92  # its lower edge: at both ends; the point in the middle
+    PLATE_TOP = 2.56, 2.69  # its upper edge at the front (low, clear of the tread) and at the rear (right under the flap)
+    PLATE_TUCK = 0.12  # how far the point leans in toward the horse: upright walls all round read as a tub
+    PLATE_RIDGE = 0.055  # how far the fold down its middle stands out
+    PLATE_COLS = (-95, -86, -62, -38, -15, 0, 15, 40, 66, 95)  # degrees round the skirt; the ridge needs 0 and both 15s
+
+    def GUARD(self, a):
         """The plate's lower edge, middle and upper edge (studs up), by degrees round the skirt."""
-        c = np.cos(np.radians(np.clip(a, -90, 90)))
-        lo, hi = 2.17 - 0.12 * c, 2.52 + 0.06 * c
-        return lo, lo * 0.55 + hi * 0.45, hi
+        t = np.sin(np.radians(np.clip(a, -90, 90)))
+        lo = self.PLATE_END - (self.PLATE_END - self.PLATE_TIP) * (1 - np.abs(t) ** 1.15)
+        hi = self.PLATE_TOP[0] + (self.PLATE_TOP[1] - self.PLATE_TOP[0]) * smooth(-0.95, 0.75, t)
+        return lo, lo * 0.42 + hi * 0.58, hi
+
+    def plate_low(self, a, up=0.0, off=0.0):
+        """Points of the plate's lower edge (+X side), `up` studs higher: what hangs from it (`skirt_trim`) starts here."""
+        a = np.asarray(a, float)
+        t = np.sin(np.radians(np.clip(a, -90, 90)))
+        return self.sk_y(self.GUARD(a)[0] + up, a, off - self.PLATE_TUCK * (1 - np.abs(t)))
 
     def sk_y(self, y, a, off=0.0):
-        """Flank skirt points at given heights y (not fractions of the leaf): its edges run even whatever the flap does."""
+        """Flank skirt points at given heights y (not fractions of the leaf): its edges run even whatever the flap does.
+        Below the leaf's own edge it goes on straight down."""
         h = np.linspace(0, 1, 15)
         g = self.sk(h[:, None], np.asarray(a)[None], off)
-        return np.array([[np.interp(-yy, -g[:, i, 1], g[:, i, k]) for k in range(3)] for i, yy in enumerate(y)])
+        p = np.array([[np.interp(-yy, -g[:, i, 1], g[:, i, k]) for k in range(3)] for i, yy in enumerate(y)])
+        p[:, 1] = np.minimum(p[:, 1], y)
+        return p
 
     def skirt(self):
         """The flank skirt between the breastplate and the girth: a second, lower leaf of the flap that hides the horse's own
@@ -694,7 +736,16 @@ class HorseSet:
             st.plate(f"skirt{sd}", (P0 * m)[:, ::sd], "felt", "skirt", bind, "Fartuch", (N * m)[:, ::sd], thick=0.03,
                      sides="", dens=0.8)
             st.pieces[-1].turned.reshape(-1, len(a))[:, [0, -1]] = True  # (these columns lie inside the horse on purpose)
-            P0 = np.array([self.sk_y(y, a, off) for y, off in zip(self.GUARD(a), (0.035, 0.030, 0.035))])
+            a = np.array(self.PLATE_COLS, float)
+            ridge = self.PLATE_RIDGE * np.exp(-(a / 9.0) ** 2)
+            _, mid, top = self.GUARD(a)
+            P0 = np.array([self.plate_low(a, 0.0, 0.035 + 0.8 * ridge), self.sk_y(mid, a, 0.030 + ridge),
+                           self.sk_y(top, a, 0.035 + 0.8 * ridge)])
+            for row in P0:  # the hidden ends reach into the horse just so far that the ridge is the middle of the canvas (`lay_rib`)
+                ln = np.linalg.norm(np.diff(row, axis=0), axis=1)
+                i = self.PLATE_COLS.index(0)
+                d = ln[:i].sum() - ln[i:].sum()
+                row[-1 if d > 0 else 0, 0] -= abs(d)
             N = L.grid_normals(P0, V(1, 0.1, 0))
             st.plate(f"guard{sd}", (P0 * m)[:, ::sd], "plate", "guard", bind, "Fartuch", (N * m)[:, ::sd], thick=0.05,
                      roll=0.014, sides="tb", dens=1.2)
@@ -702,8 +753,8 @@ class HorseSet:
             # a burnt cloth behind the lower edge: without it the old stirrup shows between the trim's scales in the trot
             r = np.random.default_rng(15 + sd)
             q = np.array([-95, -84, -58, -30, 0, 30, 58, 84, 95])
-            lo = self.sk_y(self.GUARD(q)[0] + 0.04, q, -0.02)
-            hem = lo * [1, 0, 1] + V(0, 1.86, 0) + r.uniform(-0.03, 0.03, len(q))[:, None] * V(0, 1, 0)
+            lo = self.plate_low(q, 0.04, -0.08)
+            hem = lo * [1, 0, 1] + (lo[:, 1] - 0.29)[:, None] * V(0, 1, 0) + r.uniform(-0.03, 0.03, len(q))[:, None] * V(0, 1, 0)
             st.grid(f"skirthem{sd}", (np.array([hem, lo]) * m)[:, ::sd], "felt", "fringe", bind, "Fartuch",
                     inside=V(0, 2, -1.2), uv="norm", dens=0.8)
             st.pieces[-1].turned = np.ones(2 * len(q), bool)  # (it swings free: `settle` leaves it alone)
@@ -779,10 +830,11 @@ def run(make, styles, gear, title, old, variant, **cfg):
     a.add_argument("--out", required=True)
     a.add_argument("--only", default="")
     a.add_argument("--fast", action="store_true")
+    a.add_argument("--old", default=old, help="the GLB on the left of the before / after board (e.g. the last version)")
     a = a.parse_args()
     os.makedirs(a.out, exist_ok=True)
     import lux_board as B
-    B.CFG.update(title=title, old=old, **cfg)
+    B.CFG.update(title=title, old=a.old, **cfg)
     MG.reset()
     h = make()
     st = h.build()
