@@ -251,8 +251,10 @@ def sigil(center, normal, up, scale, width=0.16, depth=0.35, mat='lod_blask'):
     n = normal.normalized()
     u = (up - n * up.dot(n)).normalized()
     w = u.cross(n)
+    no = 0
     for stroke in SIGIL:
         for (x0, y0), (x1, y1) in zip(stroke, stroke[1:]):
+            no += 1                                            # every stroke a hair higher: their faces never lie in one plane
             p0 = center + (x0 * w + y0 * u) * scale
             p1 = center + (x1 * w + y1 * u) * scale
             d = (p1 - p0)
@@ -264,7 +266,7 @@ def sigil(center, normal, up, scale, width=0.16, depth=0.35, mat='lod_blask'):
             vs = []
             for dd in (0, depth * scale):
                 for sa, ss in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-                    vs.append(mid + along * sa + side * ss + n * (dd - 0.05 * scale))
+                    vs.append(mid + along * sa + side * ss + n * (dd * (1 + .030 * (no % 7)) - 0.05 * scale))
             faces = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
             MODEL.add(vs, orient_out(vs, faces, mid + n * depth * scale * 0.4), mat)
 
@@ -744,6 +746,7 @@ def crags():
     group('polka_czaszki')
     chunk(-79, 55, 40, 37, -10, 33, .2, 41, (-.10, 0), .88, 15)
     chunk(-73, 60, 33, 33, 20, 61.0, .28, 42, (-.05, .06), .90, 14)
+    chunk(-62.5, 44.5, 13, 15, 50, 74.2, .31, 46, (-.23, .71), .88, 11, 1.4)      # the step the jaw lies on: its top has the slope of the jaw's underside
     chunk(-76, 80, 24, 24, 45, 77, .28, 43, (0, .05), .86, 12)
     chunk(-80, 90, 17, 15, 60, 97.0, .28, 44, (0, 0), .84, 9)
     chunk(-112, 56, 16, 19, -9, 90, .1, 45, (-.1, .12), .80)
@@ -970,6 +973,7 @@ def skull():
             up = (J(0, fz, 0) - J(0, fz, -6.8)).normalized()
             MODEL.add(*tube([b, b + up * (4.8, 6.6, 5.0, 4.0, 5.2, 4.2, 6.0, 4.6)[k]], [1.05], 4), 'kosc')
     MODEL.add(*hull([J(x, f, u) for x, f, u in ((4.8, 49, -6.4), (-4.8, 49, -6.4), (4.6, 49, -10), (-4.6, 49, -10), (2, 55, -7), (-2, 55, -7), (0, 54, -9.4))]), bone_mat)
+    print('JAW', [tuple(round(c, 1) for c in J(x, f, -11.3)) for x, f in ((0, 4), (0, 14), (0, 28), (0, 40), (0, 51), (9, 28), (-9, 28))])
     tree = bvh('czaszka')
     for f_, x in ((20, 1), (27, -1), (34, 1), (42, -1), (47, 1)):       # icicles rooted in the jaw's underside
         x *= 9.4 - (f_ - 4) / 48 * 5.0
@@ -1949,7 +1953,7 @@ def main():
             '4': (eye(10, 12), (72, 1, 17), 19), '5': (eye(17.5, -37), (27.5, -50, .5), 21),
             '6': (eye(-46, -232), (-34, 0, 52), 27), '7': ((0, 5, 420), (0, 5.1, 0), 45), '8': (eye(6, 58), (8, 108, 12), 18), '9': (eye(-4, 40), (-60, 90, 30), 16),
             'a': (eye(0, 20), (30, -60, 12), 18), 'b': ((-20, -40, 60), (-66, 50, 82), 24), 'c': (eye(-14, 44), (60, 70, 10), 18), 'd': ((40, -20, 100), (-66, 30, 85), 40),
-            'e': (eye(30, 72), (35, 104, 32), 26), 'f': (eye(60, -140), (62, -84, 28), 26), 'g': (eye(-30, 10), (-52, 34, 30), 24), 'h': ((-60, -230, 30), (-52, 20, 85), 50)}
+            'i': ((40, 90, 92), (-62, 34, 72), 40), 'j': ((-150, -40, 80), (-62, 34, 76), 40), 'e': (eye(30, 72), (35, 104, 32), 26), 'f': (eye(60, -140), (62, -84, 28), 26), 'g': (eye(-30, 10), (-52, 34, 30), 24), 'h': ((-60, -230, 30), (-52, 20, 85), 50)}
     for k in SHOTS:
         loc, tgt, lens = cams[k]
         render(camera('k' + k, loc, tgt, lens), os.path.join(OUT, '%s_%s.png' % (VER, k)))

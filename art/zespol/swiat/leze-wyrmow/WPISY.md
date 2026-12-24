@@ -6,10 +6,10 @@ Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawia
 ## Zmiany v02 (po ocenie v01: 76/100)
 - **Wnętrze**: zamiast podobnych iglic trzy szerokie masywy o różnych wysokościach (północ 82, wschód 136, południe 106) z półkami i grubym śniegiem; za placem elity wielka jaskinia lęgu
   (27 szer., 26 wys., 17 głęb., światło lodu w środku); pod ścianami stare żebra, czaszka mniejszego wyrma i zrzucona skóra; na dnie tafle lodu ze szczelinami i niskie fale śniegu.
-- **Czaszka**: półka schodzi trzema stopniami, między szczękami jest powietrze, żuchwa leży na krawędzi. Oczy to wąskie szczeliny z lodowym światłem pod łukami brwi.
+- **Czaszka**: półka schodzi stopniami, między szczękami jest powietrze, żuchwa leży na skośnym stopniu skały. Oczy to wąskie szczeliny z lodowym światłem pod łukami brwi.
 - **Kręgosłup**: kręgi na całą długość kroku, w stawach ciemne krążki albo lód; kolce całe, złamane, brakujące, ośnieżone i oblodzone.
 - **Lodospady**: płaskie płyty lodu zastąpiło sześć schodkowych lodospadów (4–5 nachodzących kolumn, sople na progach, rozlana stopa, świecące żyły). Płyta z wejścia nory usunięta.
-- **Osadzenie**: `build.py --seated` sprawdza każdy z 1542 osobnych kawałków, czy przecina grunt albo inny osadzony kawałek. Zostaje 40 płaskich szczelin światła 0.04 st. nad taflami lodu (celowo).
+- **Osadzenie**: `build.py --seated` sprawdza każdy z 1544 osobnych kawałków, czy przecina grunt albo inny osadzony kawałek. Zostaje 40 płaskich szczelin światła 0.04 st. nad taflami lodu (celowo).
 - **Taras**: środkowy kamień sztandaru podniesiony do 46. Nowe ujęcia: 4 = schody tarasu z oczu gracza, 5 = gniazdo z ok. 15 st. Niebieskich brył (wyrmów) na renderach już nie ma.
 
 ## Co to jest
@@ -26,7 +26,7 @@ olbrzymiego wyrma leży zwinięty wokół zagłębionej śnieżnej niecki międz
 - **Trzy wejścia**: zachód (brama), północ (do Kręgu Obrzędu), południowy wschód (rozpadlina).
 
 ## Kit / import
-- Plik `v02.glb` (Y w górę, 1 j. = 1 stud), **35 199 trójkątów** (limit 36 000, największa siatka 3 887), 30 obiektów `WyrmLair_<element>` + sześcian 1 stud
+- Plik `v02.glb` (Y w górę, 1 j. = 1 stud), **35 349 trójkątów** (limit 36 000, największa siatka 3 887), 30 obiektów `WyrmLair_<element>` + sześcian 1 stud
   `world_wyrm_lair_01__ref` w początku sceny (znacznik, nie renderować). Każdy obiekt ma własne sloty materiałów (kolor + chropowatość, bez tekstur), początek obiektu =
   środek dołu. Razem 21 materiałów; spis obiektów i trójkątów w `stats.txt`.
 - Rozmiar (Blender): x −138.8…126.2, y −120.8…136.6, z −16…156.3 = **265 × 257 st.**; stopy turni wkopane (południowe do −16, bo stoją na krawędzi płaskowyżu).
@@ -118,4 +118,4 @@ Najbardziej strome miejsce na przejściach ma 20.5°, stopnie tarasu po ok. 1.1 
 
 ## docs (PROGRESS / SESJE)
 - 2026-12-24 swiat: Leże Lodowych Wyrmów v01 (Blender, 34 927 trójkątów, 23 obiekty, 267 × 258 st., wys. 156), plac r 33, elita r 26, trzy wejścia; montaż `art/zespol/swiat/leze-wyrmow/v01_montaz.png`.
-- 2026-12-24 swiat: Leże Lodowych Wyrmów v02 (35 199 trójkątów, 30 obiektów, 265 × 257 st., wys. 156), plac r 38.6, elita r 26.6; masywy, jaskinia lęgu, lodospady, stare kości; montaż `v02_montaz.png`.
+- 2026-12-24 swiat: Leże Lodowych Wyrmów v02 (35 349 trójkątów, 30 obiektów, 265 × 257 st., wys. 156), plac r 38.6, elita r 26.6; masywy, jaskinia lęgu, lodospady, stare kości; montaż `v02_montaz.png`.
