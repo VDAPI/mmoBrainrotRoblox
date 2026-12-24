@@ -44,16 +44,19 @@ COL = {  # part: (Roblox material, colour, roughness); the town's own colours, a
     'belki': ('Wood', '#3B2A1F', 0.86),
     'deski': ('WoodPlanks', '#6A5139', 0.9),
     'dach': ('Slate', '#343B47', 0.82),
+    'gont': ('Slate', '#4B3A35', 0.9),
     'wegiel': ('Slate', '#1F2026', 0.6),
-    'zelazo': ('Metal', '#454C57', 0.5),
-    'ruda': ('Slate', '#75503C', 0.92),
-    'ruda_ciemna': ('Slate', '#4C3B35', 0.94),
-    'miedz': ('Slate', '#9C6B40', 0.6),
-    'sloma': ('Fabric', '#8C7A50', 0.98),
+    'zelazo': ('Metal', '#3B414B', 0.5),
+    'ruda': ('Slate', '#573D31', 0.92),
+    'ruda_ciemna': ('Slate', '#3A2E2A', 0.94),
+    'miedz': ('Slate', '#8F6A48', 0.7),
+    'ochra': ('Fabric', '#987A47', 0.96),
+    'czern': ('Fabric', '#1E1E22', 0.92),
+    'skora': ('Fabric', '#5A3A28', 0.85),
     'krem': ('Fabric', '#CFC7B6', 0.92),
-    'czerwien': ('Fabric', '#7C3A33', 0.92),
+    'czerwien': ('Fabric', '#6E342D', 0.92),
     'zloto': ('SmoothPlastic', '#C9A050', 0.45),
-    'zar': ('Neon', '#FF8A3A', 0.5),
+    'zar': ('Neon', '#D8702C', 0.5),
     'okna': ('Neon', '#FFB35C', 0.5),
 }
 
@@ -70,7 +73,7 @@ def material(name, hexc, rough, emit=0.0):
     return m
 
 
-MATS = {k: material(k, h, r, 2.6 if t == 'Neon' else 0) for k, (t, h, r) in COL.items()}
+MATS = {k: material(k, h, r, 0.42 if t == 'Neon' else 0) for k, (t, h, r) in COL.items()}
 
 # ------------------------------------------------------------------------------------------------ geometry
 GEO = {}
@@ -269,11 +272,15 @@ def lantern(x, y, z, s=1.0, metal='belki', glass='okna'):
     lathe(metal, 4, [(.6 * s, z + 1.0 * s), (.16 * s, z + 1.42 * s), (0, z + 1.75 * s)], x, y, None)
 
 
-def flame(m, x, y, z, s=1.0):
-    for dx, dy, h, r in ((0, 0, 1.5, .42), (.32, .1, .95, .3), (-.28, .16, 1.1, .3), (.02, -.3, .85, .28)):
-        v = [(x + (dx + r * math.cos(2 * PI * i / 4 + dx)) * s, y + (dy + r * math.sin(2 * PI * i / 4 + dx)) * s, z) for i in range(4)]
-        v.append((x + (dx * .6 + U(-.1, .1)) * s, y + dy * .6 * s, z + h * s))
-        solid(m, v, [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4], [0, 1, 2, 3]], down)
+def flame(x, y, z, s=1.0):
+    """Four leaning tongues: a deep orange foot, #FFB35C above it."""
+    for a, r, h, o in ((0, .44, 1.75, 0), (2.0, .3, 1.2, .3), (4.1, .28, 1.0, .32), (5.3, .22, .75, .34)):
+        cx, cy = x + o * s * math.cos(a), y + o * s * math.sin(a)
+        R = [[(cx + r * s * k * math.cos(2 * PI * i / 5 + a + tw) + dx * s, cy + r * s * k * math.sin(2 * PI * i / 5 + a + tw), z + h * s * q)
+              for i in range(5)] for k, q, tw, dx in ((.7, 0, 0, 0), (1, .3, .3, .02), (.55, .64, .7, .07))]
+        loft('zar', R[:2], ends)
+        v = R[1] + R[2] + [(cx + .02 * s, cy + .05 * s, z + h * s)]
+        solid('okna', v, [[i, (i + 1) % 5, 5 + (i + 1) % 5, 5 + i] for i in range(5)] + [[5 + i, 5 + (i + 1) % 5, 10] for i in range(5)] + [list(range(5))], down)
 
 
 def firebasket(x, y, h=3.0, metal='zelazo', glow='zar', coal=None):
@@ -283,7 +290,7 @@ def firebasket(x, y, h=3.0, metal='zelazo', glow='zar', coal=None):
         beam(metal, (x + c * 1.0, y + s * 1.0, 0.1), (x + c * .38, y + s * .38, h), .2, .2)
     lathe(metal, 8, [(.35, h - .5), (.95, h + .25), (1.12, h + .7), (.98, h + .78)], x, y, None)
     lathe(coal or metal, 6, [(.85, h + .7), (.5, h + 1.0)], x, y)
-    flame(glow, x, y, h + .75, 1.15)
+    flame(x, y, h + .85, 1.15)
 
 
 def wheel(m, hub, c, ax, r, w, n=10, spokes=True):
@@ -295,21 +302,23 @@ def wheel(m, hub, c, ax, r, w, n=10, spokes=True):
 
 # ======================================================================================================== forge
 def shed(x0, x1, y0, y1, zf, zb):
-    """One roof plane of overlapping boards from the eave y0 up to the ridge y1."""
+    """One roof plane of broad shingles from the eave y0 up to the ridge y1: every other course shifted by half a
+    shingle, their feet ragged."""
     n, k = 5, 4
     nz = Vector((0, -(zb - zf), abs(y1 - y0) * (1 if y1 > y0 else -1))).normalized()
     nz = nz if nz.z > 0 else -nz
     for i in range(n):
         a, b = i / n, (i + 1) / n
-        cuts = [x0 + (x1 - x0) * (j + (U(-.25, .25) if 0 < j < k else 0)) / k for j in range(k + 1)]
+        T = [0] + [(j + .5 * (i % 2 == 0) + U(-.1, .1)) / k for j in range(0 if i % 2 == 0 else 1, k)] + [1]
+        cuts = [x0 + (x1 - x0) * t for t in T]
         cuts[0] += U(-.1, .1)
         cuts[-1] += U(-.1, .1)
-        for j in range(k):
-            e = U(-.05, .0) if i else U(-.08, .02)
+        for j in range(len(cuts) - 1):
+            e = U(-.055, .0) if i else U(-.1, .02)
             P = lambda x, t: Vector((x, y0 + (y1 - y0) * t, zf + (zb - zf) * t))
             A, B, C, D = P(cuts[j], a + e), P(cuts[j + 1], a + e), P(cuts[j + 1], b), P(cuts[j], b)
-            up = U(.15, .24)
-            loft('belki' if (i * 3 + j * 2) % 7 == 0 else 'deski', [[A, B, C, D], [A + nz * up, B + nz * up, C + nz * .05, D + nz * .05]])
+            up = U(.15, .26)
+            loft('belki' if (i * 3 + j * 2) % 9 == 0 else 'gont', [[A, B, C, D], [A + nz * up, B + nz * up, C + nz * .05, D + nz * .05]])
 
 
 def shovel(p, q, m='deski', head='zelazo'):
@@ -397,7 +406,8 @@ def forge():
                         continue
                     ingot('zelazo', (i - (n - 1) / 2) * .68 + U(-.03, .03), y + U(-.05, .05), z)
             z += .42
-        ingot('zar', -.35, 1.15, z, 1.7)
+        with at(-.1, 1.2, .5 + 3 * .42, .22):       # the last one, lying flat on the rear half of the third layer
+            ingot('zelazo', 0, 0, 0, 1.7)
     # --- the ore cart on its short track
     with at(4.6, -2.7, .0, .14):
         for y in (-1.0, 1.0):
@@ -427,13 +437,14 @@ def forge():
             for x in (-1.15, 1.15):
                 for s in (-1, 1):
                     beam('zelazo', (x * .93, s * .9, 1.5), (x * 1.0, s * 1.33, 3.35), .2, .1, up=(0, 1, 0), drop=lambda n, c: abs(n.z) > .9)
-            box('ruda', -1.7, 1.7, -1.06, 1.06, 3.2, 3.3)
-            heap('ruda', 0, 0, 3.2, 1.72, 1.08, .85, n=8, rows=2, rough=.12, seed=2)
-            for x, y, z, r in ((-.7, -.35, 3.75, .5), (.5, -.5, 3.7, .48), (.1, .35, 4.0, .5), (1.1, .2, 3.55, .42), (-1.1, .4, 3.55, .4)):
-                lump('ruda', x, y, z, r)
+            box('gont', -1.7, 1.7, -1.06, 1.06, 3.2, 3.3)
+            heap('gont', 0, 0, 3.2, 1.72, 1.08, .8, n=8, rows=2, rough=.12, seed=2)
+            for x, y, z, r in ((-.75, -.3, 0, .46), (.5, -.42, 0, .46), (.05, .15, 0, .5), (1.05, .2, 0, .4), (-1.0, .35, 0, .38), (-.2, -.6, 0, .3)):
+                z = 3.2 + .8 * max(0, 1 - math.hypot(x / 1.72, y / 1.08)) + .02        # bedded in the heap's own slope
+                lump('kamien' if r == .4 else 'gont', x, y, z, r)
             beam('belki', (1.75, 0, 1.42), (2.75, 0, 1.5), .22, .22)
     for x, y, r in ((2.0, -4.6, .36), (3.1, -5.0, .28), (6.8, -4.9, .34), (1.6, -3.7, .22)):
-        lump('ruda', x, y, .28, r)
+        lump('gont', x, y, .28, r)
     # --- the anvil on its stump
     with at(-3.0, -2.2, 0, -.18):
         lathe('belki', 9, [(1.12, .1), (.95, .5), (.9, 1.75)], drop=down, jt=.05)
@@ -469,6 +480,20 @@ def forge():
 
 
 # ========================================================================================================== ore
+def spoked(c, r, w=.24, n=12, spokes=7):
+    """The barrow's wheel in its xz plane: an iron tyre, wooden felloes set back in it, seven spokes, an iron nave."""
+    with at(*c):
+        ring = lambda q, y: [(q * math.cos(2 * PI * i / n), y, q * math.sin(2 * PI * i / n)) for i in range(n)]
+        for m, ro, ri, h in (('zelazo', r, r - .07, w / 2), ('belki', r - .06, r - .19, w / 2 - .04)):
+            v = ring(ro, -h) + ring(ro, h) + ring(ri, h) + ring(ri, -h)
+            solid(m, v, [[k * n + i, k * n + (i + 1) % n, (k + 1) % 4 * n + (i + 1) % n, (k + 1) % 4 * n + i] for k in range(4) for i in range(n)])
+        for i in range(spokes):
+            a = 2 * PI * i / spokes + .2
+            beam('deski', (.1 * math.cos(a), 0, .1 * math.sin(a)), ((r - .15) * math.cos(a), 0, (r - .15) * math.sin(a)), .1, .12, up=(0, 1, 0), drop=None)
+        cyl('belki', (0, -.17, 0), (0, .17, 0), .19, 8)
+        cyl('zelazo', (0, -.27, 0), (0, .27, 0), .11, 6)
+
+
 def crate(x, y, z, w, d, h, yaw=0.0, open_=False, fill=None):
     """Lying boards between four corner posts; no diagonal and no middle batten."""
     with at(x, y, z, yaw):
@@ -500,26 +525,25 @@ def ore():
     boards('deski', .6, 3.1, -4.25, .1, (.62, .56, .66, .4), 'belki', 'y')
     heap('ruda', -1.9, 1.05, .1, 2.75, 2.35, 3.15, n=12, rows=5, rough=.13, seed=14, m2='ruda_ciemna', share=.3)
     for x, y, z, r, m in ((-2.9, -.55, .75, .6, 'ruda'), (-1.6, -.75, .8, .55, 'ruda_ciemna'), (-.4, -.3, .8, .5, 'ruda'), (-2.2, .15, 1.7, .55, 'miedz'),
-                          (-1.1, .2, 1.8, .5, 'ruda'), (-1.75, .8, 2.75, .5, 'ruda_ciemna'), (.3, .7, .75, .5, 'miedz'), (-3.5, .5, .9, .48, 'ruda_ciemna'),
-                          (-3.2, -1.6, .3, .38, 'ruda'), (-1.2, -1.75, .28, .3, 'ruda_ciemna'), (-.3, -1.4, .3, .4, 'ruda'), (.75, -.4, .3, .3, 'ruda'),
+                          (-1.1, .2, 1.8, .5, 'ruda'), (-1.75, .8, 2.75, .5, 'miedz'), (.3, .7, .75, .5, 'miedz'), (-3.5, .5, .9, .48, 'ruda_ciemna'),
+                          (-3.2, -1.6, .3, .38, 'ruda'), (-1.7, -1.35, .28, .3, 'ruda_ciemna'), (-.1, -.95, .3, .36, 'ruda'), (.75, -.4, .3, .3, 'ruda'),
                           (-2.4, -1.75, .28, .24, 'miedz'), (.9, 1.5, .4, .4, 'ruda'), (-2.6, .5, 2.05, .4, 'ruda')):
         lump(m, x, y, z, r)
     shovel((-3.05, -.35, 1.55), (-3.75, -1.55, 4.0))
     # the barrow
-    with at(1.7, -2.35, 0, -2.5):
-        cyl('belki', (0, -.14, .72), (0, .14, .72), .58, 10)
-        cyl('zelazo', (0, -.24, .72), (0, .24, .72), .18, 6)
+    with at(1.85, -2.3, 0, -2.95):
+        spoked((0, 0, .76), .6)
         for s in (-1, 1):
-            beam('belki', (-.1, s * .32, .72), (4.3, s * .82, 1.35), .18, .2)
-            beam('belki', (2.75, s * .62, 1.1), (2.9, s * .72, .12), .18, .2)
+            beam('belki', (-.12, s * .32, .76), (4.3, s * .82, 1.35), .18, .2)
+            beam('belki', (2.75, s * .62, 1.1), (2.9, s * .72, .06), .18, .2)
         R = lambda x0, x1, e, z: [(x0, -e, z), (x1, -e, z), (x1, e, z), (x0, e, z)]
         loft('deski', [R(.75, 2.75, .55, 1.05), R(.35, 3.0, .95, 2.05)], lambda n, c: n.z > .9)
         loft('belki', [R(.3, 3.05, 1.0, 1.95), R(.28, 3.07, 1.02, 2.12), R(.48, 2.88, .84, 2.12), R(.55, 2.8, .78, 1.8)], None, False, False)
         box('ruda', .5, 2.85, -.82, .82, 1.8, 1.9)
         heap('ruda', 1.7, 0, 1.75, 1.25, .85, .85, n=8, rows=2, rough=.1, seed=4)
-        lump('ruda_ciemna', 1.35, -.2, 2.35, .42)
-        lump('miedz', 2.1, .15, 2.3, .38)
-        lump('ruda', 1.6, .35, 2.4, .34)
+        lump('ruda_ciemna', 1.35, -.2, 2.3, .42)
+        lump('miedz', 2.15, .15, 2.2, .36)
+        lump('ruda_ciemna', 1.65, .38, 2.25, .32)
     # the tool rack: two slanted posts, the tools stand on their heads against the top rail
     with at(2.9, 2.55, 0, -.3):
         for x in (-1.75, 1.75):
@@ -541,7 +565,7 @@ def ore():
                     box('zelazo', -.3, .3, -.5, .5, 0, .58, drop=None)
     # crates: one shut, one open with sorted ore
     crate(3.95, -.55, .2, 1.75, 1.6, 1.4, .12)
-    crate(3.5, -2.45, .2, 1.8, 1.6, 1.15, .45, True, 'ruda')
+    crate(4.05, -2.5, .2, 1.7, 1.5, 1.15, .3, True, 'ruda')
     lump('ruda_ciemna', -4.2, -2.9, .15, .5)
     lump('ruda_ciemna', 4.6, 3.4, .15, .45)
 
@@ -552,7 +576,7 @@ def bow(x, y, z, h=4.3, yaw=0.0, lean=0.0, m='deski'):
     with at(x, y, z, yaw, lean):
         P = [(.95 - .95 * abs(t) ** 1.7 * 1.0 - (-.18 if abs(t) > .95 else 0), 0, h / 2 * (1 + t)) for t in (-1, -.62, -.2, .2, .62, 1)]
         tube(m, P, [.05, .09, .12, .12, .09, .05], 4)
-        beam('krem', (P[0][0], 0, .1), (P[-1][0], 0, h - .1), .04, .04, up=(0, 1, 0), drop=ends)
+        beam('ochra', (P[0][0], 0, .1), (P[-1][0], 0, h - .1), .04, .04, up=(0, 1, 0), drop=ends)
 
 
 def arrow_ends(x, y, z, n=4, s=.2):
@@ -561,27 +585,27 @@ def arrow_ends(x, y, z, n=4, s=.2):
         a = 2 * PI * i / n + .4
         px, py = x + s * math.cos(a), y + s * math.sin(a)
         beam('deski', (px, py, z - .1), (px, py, z + .45), .06, drop=ends)
-        box('czerwien' if i % 2 else 'krem', px - .035, px + .035, py - .12, py + .12, z + .35, z + .85, drop=None, taper=.02)
+        box('czern' if i % 2 else 'ochra', px - .035, px + .035, py - .12, py + .12, z + .35, z + .85, drop=None, taper=.02)
 
 
 def quiver(x, y, z, tilt=0.0, yaw=0.0):
     with at(x, y, z, yaw, tilt):
-        lathe('czerwien', 6, [(.22, 0), (.33, 1.75)], drop=down)
+        lathe('skora', 6, [(.22, 0), (.33, 1.75)], drop=down)
         lathe('belki', 6, [(.36, 1.55), (.37, 1.8)], drop=ends)
         arrow_ends(0, 0, 1.8)
 
 
-def bowrack(yaw_seed=0):
-    """A-frames at both ends, a top rail with pegs and a foot board; four bows and two quivers."""
+def bowrack():
+    """A-frames at both ends, a top rail and a foot board; four bows leaning on the rail, a quiver standing between
+    them, every one in its own free place."""
     for s in (-1, 1):
-        beam('belki', (s * 2.3, -.85, -.2), (s * 2.3, .0, 4.0), .26, .26, up=(1, 0, 0))
-        beam('belki', (s * 2.3, .85, -.2), (s * 2.3, .0, 4.0), .26, .26, up=(1, 0, 0))
-    beam('belki', (-2.75, 0, 4.05), (2.75, 0, 4.05), .34, .34)
-    box('belki', -2.3, 2.3, -.95, -.45, .35, .55, drop=None)
-    for i, x in enumerate((-2.0, -1.15, .55, 1.4)):
-        bow(x - .35, -.68, .55, 4.35 + .2 * (i % 2), 0, -.13, 'deski' if i % 3 else 'belki')
-    quiver(-.12, -.72, .55, -.16)
-    quiver(2.02, -.72, .55, -.16)
+        for q in (-1, 1):
+            beam('belki', (s * 2.5, q * .65, -.2), (s * 2.5, 0, 4.0), .26, .26, up=(1, 0, 0))
+    beam('belki', (-2.9, 0, 4.05), (2.9, 0, 4.05), .34, .34)
+    box('belki', -2.45, 2.45, -.92, -.38, .35, .55, drop=None)
+    for i, x in enumerate((-1.85, -.92, .92, 1.85)):
+        bow(x - .54, -.62, .55, 4.35 + .2 * (i % 2), 0, -.085, 'deski' if i % 3 else 'belki')
+    quiver(0, -.64, .55)
 
 
 def butt(x, y, s=1.0, arrows=3):
@@ -589,8 +613,8 @@ def butt(x, y, s=1.0, arrows=3):
     with at(x, y, .12, U(-.06, .06)):
         z = 0
         for i, h in enumerate((1.35, 1.3, 1.2)):
-            e = U(-.1, .1)
-            box('sloma', -1.75 + e, 1.75 + e, -.7, .75, z, z + h, drop=down if i == 2 else ends, jt=.05 if i == 2 else 0)
+            e = U(-.04, .04)
+            box('ochra', -1.75 + e, 1.75 + e, -.7, .75, z, z + h, drop=down if i == 2 else ends, jt=.05 if i == 2 else 0)
             if i:
                 box('ziemia_ciemna', -1.7 + e, 1.7 + e, -.66, .7, z - .04, z + .05, drop=ends)
             z += h
@@ -598,8 +622,8 @@ def butt(x, y, s=1.0, arrows=3):
             loft('ziemia_ciemna', [[(q - .06, y0, z0) for y0, z0 in ((-.76, .1), (.8, .1), (.8, z + .06), (-.76, z + .06))],
                             [(q + .06, y0, z0) for y0, z0 in ((-.76, .1), (.8, .1), (.8, z + .06), (-.76, z + .06))]], down)
         for sx in (-1, 1):
-            beam('belki', (sx * 1.98, .1, 0), (sx * 1.98, .1, z + .45), .28, .28, drop=down)
-        for r, m, d in ((1.45, 'krem', .86), (1.05, 'czerwien', .92), (.66, 'krem', .98), (.3, 'czerwien', 1.04)):
+            beam('belki', (sx * 1.94, .1, 0), (sx * 1.94, .1, z + .45), .28, .28, drop=down)
+        for r, m, d in ((1.45, 'czern', .86), (1.08, 'ochra', .92), (.68, 'czern', .98), (.3, 'ochra', 1.04)):
             cyl(m, (0, -.6, 2.05), (0, -d, 2.05), r, 12, cap0=False, drop=lambda n, c: abs(n.y) < .5 and False)
         for i in range(arrows):
             px, pz = U(-.8, .8), 2.05 + U(-.8, .8)
@@ -607,7 +631,7 @@ def butt(x, y, s=1.0, arrows=3):
             beam('deski', (px, -.95, pz), q, .07, drop=None)
             d = (q - Vector((px, -.95, pz))).normalized()
             for w, h in ((.05, .28),):
-                beam('krem' if i % 2 else 'czerwien', q - d * .45, q + d * .05, w, h)
+                beam('ochra' if i % 2 else 'czern', q - d * .45, q + d * .05, w, h)
 
 
 def pennant(m, x, y, z0, z1, l, h, trim=None, wave=.25, sg=1, tip=.30):
@@ -652,7 +676,7 @@ def archery():
         box('deski', x - .07, x + .07, ys[0], ys[-1], .1, .52, drop=down)
     # the shooting line: a hewn beam across all lanes, held by stakes
     beam('belki', (-6.9, -6.1, .42), (6.9, -6.1, .42), .55, .55, up=(0, 0, 1))
-    box('krem', -6.7, 6.7, -6.24, -5.96, .66, .72)
+    box('ochra', -6.7, 6.7, -6.24, -5.96, .66, .72)
     for x in (-6.0, -2.15, 2.15, 6.0):
         for y in (-6.5, -5.7):
             box('belki', x - .13, x + .13, y - .1, y + .1, .0, .92, jt=.04)
@@ -660,17 +684,17 @@ def archery():
         box('belki', x - .24, x + .24, y - .24, y + .24, 0, 4.4, drop=ends)
         lathe('belki', 4, [(.3, 4.1), (.55, 4.4)], x, y, None)
         lantern(x, y, 4.4, 1.0)
-        pennant('czerwien', x, y, 0, 3.95, 1.5 , 1.15, sg=1 if x < 0 else -1, wave=.12, tip=.62)
-    # stands and the bench
-    with at(-3.75, -9.0, .1, .1):
+        pennant('ochra', x, y, 0, 3.95, 1.5 , 1.15, sg=1 if x < 0 else -1, wave=.12, tip=.62)
+    # stands and, 1.5 off them, the bench
+    with at(-3.75, -8.45, .1, .05):
         bowrack()
-    with at(3.75, -9.0, .1, -.1):
+    with at(3.75, -8.45, .1, -.05):
         bowrack()
-    with at(0, -10.6, .12, .04):
-        box('deski', -1.95, 1.95, -.5, -.02, 1.3, 1.5, drop=None, jt=.03)
-        box('deski', -1.9, 2.0, .03, .5, 1.3, 1.5, drop=None, jt=.03)
+    with at(0, -11.4, .12, .0):
+        box('deski', -1.95, 1.95, -.44, -.02, 1.3, 1.5, drop=None, jt=.03)
+        box('deski', -1.9, 2.0, .03, .46, 1.3, 1.5, drop=None, jt=.03)
         for x in (-1.45, 1.45):
-            box('belki', x - .16, x + .16, -.42, .42, 0, 1.3, drop=ends)
+            box('belki', x - .16, x + .16, -.38, .4, -.35, 1.3, drop=ends)
         beam('belki', (-1.45, 0, .5), (1.45, 0, .5), .16, .24)
         quiver(.9, .05, 1.5, 0)
     # the butts, a backstop of boards behind them
@@ -728,10 +752,11 @@ def face_dir(m, pts, nrm):
 
 
 def barrier(pts, sag=.42):
-    """Turned posts with gilt knobs, a heavy rope sagging from one to the next."""
+    """Dark iron posts with gilt knobs, a heavy rope sagging from one to the next."""
     for x, y in pts:
-        lathe('kamien_ciemny', 6, [(.46, .1), (.36, .45)], x, y)
-        lathe('belki', 6, [(.17, .4), (.14, 2.75)], x, y, ends)
+        lathe('dach', 6, [(.44, .1), (.4, .36), (.2, .5)], x, y)
+        lathe('dach', 6, [(.15, .45), (.13, 2.75)], x, y, ends)
+        lathe('dach', 6, [(.21, 2.3), (.21, 2.62)], x, y, None)
         lathe('zloto', 6, [(.13, 2.72), (.25, 2.93), (0, 3.2)], x, y, None)
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         P = [(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 2.5 - sag * 4 * t * (1 - t)) for t in (0, .25, .5, .75, 1)]
@@ -739,7 +764,7 @@ def barrier(pts, sag=.42):
 
 
 def arena():
-    pad('kamien_ciemny', 7.3, 4.8, .14, n=22, seed=33, rough=.55, p=5)
+    pad('dach', 7.3, 4.8, .2, n=22, seed=33, rough=.55, p=5)
     # flags of the yard, worn, with the dark bed between them
     rr = random.Random(12)
     y = -4.0
@@ -753,14 +778,14 @@ def arena():
             corner = (max(abs(x), abs(x1)) / 6.9) ** 5 + (max(abs(y), abs(y + h)) / 4.6) ** 5
             hidden = x > -6.0 and x1 < -.2 and y > .3
             if x1 - x > .7 and corner < 1.25 and rr.random() > .06 and not hidden:
-                box('kamien', x + .06, x1 - .06, y + .06, y + h - .06, .08, .25 + rr.uniform(0, .05), taper=.05)
+                box('kamien', x + .06, x1 - .06, y + .06, y + h - .06, .08, .27 + rr.uniform(0, .03), taper=.05)
             x = x1
         y += h
         r += 1
     # --- the booth
     X0, X1, Y0, Y1 = -5.9, -.4, .3, 4.1
     box('kamien', X0 - .25, X1 + .25, Y0 - .25, Y1 + .25, .1, .75, taper=.03)
-    box('kamien_ciemny', X0 - .15, X1 + .15, Y0 - .15, Y1 + .15, .75, 1.5, taper=.06, drop=ends)
+    box('kamien', X0 - .15, X1 + .15, Y0 - .15, Y1 + .15, .75, 1.5, taper=.06, drop=ends)
     box('belki', X0 - .22, X1 + .22, Y0 - .22, Y1 + .22, 1.5, 1.85, drop=None)
     WX0, WX1, WZ0, WZ1 = -4.6, -1.7, 3.0, 5.3      # the window
     TOP = 6.5
@@ -832,30 +857,42 @@ def arena():
     beam('zloto', (ax0 - .05, -1.76, 5.55), (ax1 + .05, -1.76, 5.55), .12, .12)
     for x in (ax0 + .1, ax1 - .1):
         beam('belki', (x, Y0 - .05, 4.1), (x, -1.6, 5.42), .16, .18, up=(1, 0, 0))
-    # the sign: a coin on a gilt-edged shield, on a small dormer over the canopy
-    sh = lambda k, z=7.75: [(-3.15 + a * k, z + b * k) for a, b in ((-1, .75), (-1, -.35), (-.62, -.85), (0, -1.15), (.62, -.85), (1, -.35), (1, .75), (0, 1.05))]
-    prism('belki', [(-4.0, 6.9), (-2.3, 6.9), (-2.3, 8.5), (-3.15, 8.85), (-4.0, 8.5)], -.85, 1.2, lambda q, c: q.y > .9)
-    prism('zloto', sh(1.22), -1.05, -.83)
-    prism('dach', sh(1.04), -1.12, -.95)
-    cyl('zloto', (-3.15, -1.1, 7.75), (-3.15, -1.24, 7.75), .64, 10, cap0=False)
-    cyl('czerwien', (-3.15, -1.2, 7.75), (-3.15, -1.29, 7.75), .4, 10, cap0=False)
+    # the sign: a gilt laurel wreath, open at the top and tied below, on a dark board of the small dormer
+    prism('belki', [(-4.35, 6.9), (-1.95, 6.9), (-1.95, 8.75), (-3.15, 9.45), (-4.35, 8.75)], -.85, 1.2, lambda q, c: q.y > .9)
+    prism('dach', [(-4.12, 7.08), (-2.18, 7.08), (-2.18, 8.62), (-3.15, 9.17), (-4.12, 8.62)], -.92, -.8, lambda q, c: q.y > .9)
+    for s in (-1, 1):
+        beam('belki', (-3.15 + s * 1.5, -.72, 8.58), (-3.15, -.72, 9.5), .5, .2, up=(0, 1, 0))
+        P = lambda a, r=.72: Vector((-3.15 + s * r * math.sin(a), -1.0, 7.98 - r * math.cos(a)))
+        tube('zloto', [P(a) for a in (.05, .7, 1.4, 2.1, 2.6)], [.07, .07, .06, .05, .03], 4)
+        for k in range(6):
+            a = .42 + k * .42
+            for o in (-1, 1):       # a pair of leaves, laid along the ring and spread from it
+                p, d = P(a), (P(a + .1) - P(a)).normalized()
+                n_ = Vector((d.z, 0, -d.x)) * (o if s > 0 else -o)
+                l, tip = .4 - .025 * k, None
+                c = p + d * l * .5 + n_ * .17
+                tip = p + d * l * 1.05 + n_ * .27
+                w_ = (d * -.35 + n_).normalized() * .1
+                solid('zloto', [p, c + w_, tip, c - w_, c + Vector((0, -.1, 0))], [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4], [0, 1, 2, 3]], lambda q, c_: q.y > .9)
+        beam('czerwien', (-3.15, -1.02, 7.27), (-3.15 + s * .42, -1.02, 6.98), .2, .06, up=(0, 1, 0))
+    box('czerwien', -3.27, -3.03, -1.14, -.95, 7.17, 7.4, drop=None)
     # a lantern on the counter's end and a door at the back (the clerk's)
     lantern(WX1 + .32, -.42, 3.0, .62)
     box('belki', -2.6, -.85, Y1 + .02, Y1 + .16, 1.85, 5.7, drop=lambda q, c: q.y < -.9)
-    # --- the queue: in from the right, along the front, to the counter
-    barrier([(.75, -.75), (3.15, -.75), (5.55, -.75)])
-    barrier([(-6.2, -3.55), (-3.75, -3.55), (-1.3, -3.55), (1.15, -3.55), (3.6, -3.55)])
-    barrier([(-6.2, -3.55), (-6.2, -1.2)], .3)
+    # --- the queue: a gate 4.1 clear in the front row, between two tall posts, their flags meeting over it; then left to the counter
+    barrier([(-6.2, -1.2), (-6.2, -3.55), (-3.95, -3.55), (-1.7, -3.55), (.5, -3.55)])
+    barrier([(5.55, -3.55), (5.55, -.75), (3.15, -.75), (.75, -.75)])
+    for x, sg in ((.5, 1), (5.55, -1)):
+        lathe('dach', 6, [(.2, 2.6), (.15, 7.0)], x, -3.55, ends)
+        lathe('zloto', 6, [(.15, 6.95), (.3, 7.22), (0, 7.65)], x, -3.55, None)
+        pennant('czerwien', x, -3.55, 0, 6.85, 1.75, 1.2, sg=sg, wave=.12, tip=.62)
     # --- the fire basket and two flagpoles
     firebasket(2.0, 1.95, 2.9, 'dach', 'okna', 'belki')
     for x, y, h, m, t in ((4.4, 3.3, 11.2, 'czerwien', 'zloto'), (6.0, 1.1, 8.7, 'dach', 'zloto')):
-        lathe('kamien_ciemny', 6, [(.8, .05), (.72, .7), (.45, .95)], x, y)
+        lathe('kamien', 6, [(.8, .05), (.72, .6), (.42, .9)], x, y)
         lathe('belki', 6, [(.2, .9), (.13, h)], x, y, ends)
         lathe('zloto', 5, [(.12, h - .02), (.26, h + .25), (0, h + .85)], x, y, None)
         pennant(m, x - .1, y, 0, h - .3, 3.3, 2.2, t, sg=-1)
-    # a stone mounting block for the queue's end
-    box('kamien', 4.5, 5.9, -4.0, -3.25, -.1, 1.05, jt=.05, taper=.05)
-    box('kamien_ciemny', 4.35, 6.05, -4.15, -3.1, -.4, .33)
 
 
 # ====================================================================================================== objects
@@ -907,6 +944,6 @@ for name, fn in (('forge', forge), ('ore', ore), ('archery', archery), ('arena',
     fn()
     MODELS[name] = flush(name, 'city_yard_%s_01' % name)
     if '--no-glb' not in sys.argv:
-        export(MODELS[name], os.path.join(HERE, 'v1_%s.glb' % name))
+        export(MODELS[name], os.path.join(HERE, 'v2_%s.glb' % name))
 if SHOTS:
     exec(compile(open(os.path.join(HERE, 'scena.py')).read(), 'scena.py', 'exec'))
