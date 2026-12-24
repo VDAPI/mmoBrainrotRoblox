@@ -9,7 +9,6 @@ local BodyLooks = require("../src/shared/Data/BodyLooks")
 local CharacterLook = require("../src/shared/Logic/CharacterLook")
 local Config = require("../src/shared/Config")
 local Format = require("../src/shared/Util/Format")
-local HeroLooks = require("../src/shared/Data/HeroLooks")
 local LookLayout = require("../src/shared/Logic/LookLayout")
 local LookShots = require("../src/shared/Logic/LookShots")
 local PhoneHud = require("../src/shared/Logic/PhoneHud")
@@ -35,7 +34,6 @@ local COUNTS = {
 	paint = #ClassLooks.PAINTS,
 	paintColor = #ClassLooks.PAINT_COLORS,
 	body = #BodyLooks.presets,
-	hero = LookLayout.K.columnsHero,
 }
 
 local function cases(): { Case }
@@ -154,7 +152,7 @@ T.describe("LookLayout", function()
 		for _, case in cases() do
 			local l = LookLayout.window(case.area, case.opts)
 			local size = { w = l.picker.right - l.picker.left, h = l.picker.bottom - l.picker.top }
-			for _, tab in if case.opts.creator then LookShots.CREATOR_TABS else LookShots.TABS do
+			for _, tab in LookShots.TABS do
 				for _, buy in { false, true } do
 					local name = `{case.name} {tab}{if buy then " (paid)" else ""}`
 					local p = LookLayout.page(size, tab, {
@@ -249,32 +247,6 @@ T.describe("LookLayout", function()
 			end
 		end
 	)
-
-	T.it("the five heroes stand in one row without a scroll, their heads and names in view", function()
-		for _, case in cases() do
-			if case.opts.creator then
-				local l = LookLayout.window(case.area, case.opts)
-				local p = LookLayout.page(
-					{ w = l.picker.right - l.picker.left, h = l.picker.bottom - l.picker.top },
-					"hero",
-					{ touch = case.opts.touch, compact = case.opts.compact, buy = false, counts = COUNTS }
-				)
-				local s = p.sections[1]
-				T.expect({ case.name, s.columns, p.canvas.h <= p.shelf.bottom - p.shelf.top + 0.01 })
-					.toEqual({ case.name, 5, true })
-				-- the head and the shoulders over the 30 px of the name
-				T.expect({ case.name, s.h - 30 >= 0.62 * s.w }).toEqual({ case.name, true })
-				for _, t in { pl, en } :: { { [string]: string } } do
-					for _, classId in HeroLooks.ROWS do
-						for _, hero in HeroLooks.of(classId) do
-							local width = TextCaps.width(t[`look.hero.{hero.id}`], 13)
-							T.expect({ case.name, hero.id, width <= s.w - 8 }).toEqual({ case.name, hero.id, true })
-						end
-					end
-				end
-			end
-		end
-	end)
 
 	T.it("the switch and the buttons leave the figure most of its frame, a PC's all but the dais", function()
 		for _, case in cases() do
@@ -387,18 +359,16 @@ T.describe("LookLayout", function()
 		T.expect(bad).toEqual({})
 	end)
 
-	T.it("the tabs fit over the right board with their pictures", function()
+	T.it("the five tabs fit over the right board with their pictures", function()
 		local bad: { string } = {}
 		for _, case in cases() do
 			local l = LookLayout.window(case.area, case.opts)
 			for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
 				local words: { number } = {}
-				local art: { boolean } = {}
-				for i, tab in if case.opts.creator then LookShots.CREATOR_TABS else LookShots.TABS do
+				for i, tab in LookShots.TABS do
 					words[i] = TextCaps.width(t[`look.tab.{tab}`], 17)
-					art[i] = true
 				end
-				local widths, pad = LookLayout.tabWidths(l.tabs.right - l.tabs.left, words, art, case.opts.compact)
+				local widths, pad = LookLayout.tabWidths(l.tabs.right - l.tabs.left, words, true, case.opts.compact)
 				local total = (#widths - 1) * LookLayout.TAB.gap
 				for _, w in widths do
 					total += w

@@ -508,6 +508,7 @@ GearLayout.WARDROBE = table.freeze({
 	columns = 4,
 	tileMin = 132,
 	setMin = 88, -- the five sets of a phone stand in one row
+	setMax = 172, -- the tallest tile of a set there (the mock-up's)
 })
 
 -- The tiles of a shelf `width` wide: at most `columns` in a row, each at least `min` wide.
@@ -516,6 +517,12 @@ function GearLayout.wardrobeColumns(width: number, columns: number, min: number,
 	local inner = width - 2 * W.room - W.bar
 	local count = math.clamp(math.floor((inner + gap) / (min + gap)), 1, columns)
 	return count, math.floor((inner - (count - 1) * gap) / count)
+end
+
+-- The height of a phone's set tile when its row has `room`: up to the mock-up's tall tile, never under the shelf's own
+-- tile (`tile`; a PC's is taller than `setMax`, so this is no math.clamp: it throws when the least is over the most).
+function GearLayout.wardrobeSetHeight(room: number, tile: number): number
+	return math.max(tile, math.min(room, GearLayout.WARDROBE.setMax))
 end
 
 function GearLayout.wardrobe(area: Size, touch: boolean, compact: boolean): Wardrobe

@@ -8973,3 +8973,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (miasto R30): kępy trawy i luźne kamienie na brzegach bruku stawia reguła `Logic/TownEdges` (dane `Data/Town/edges`,
   `tools/town_edges.luau`, ostatni krok `regen.sh`), bez kolizji i tylko w bliskim promieniu. `maxParts` miasta 8800 → 10800:
   to głównie siatki domów, a pomiar 2 nie pokazał wpływu na klatkę. Nowy żywopłot (zielen-miejska) odrzucony przez krytyka.
+- 2026-12-24 (właściciel: „mi nie chodzi o gotowe postacie tylko stroje, postacie se każdy tworzy”): zakładka „Postać” z gotowymi postaciami (`HeroLooks`) usunięta z kreatora;
+  portretów `ui_heroes_*` nie wgrywamy. Zamiast niej przyjdą proste, darmowe stroje startowe klas.
