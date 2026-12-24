@@ -109,3 +109,5 @@ Pozostałe lampy (4 słupki na parapecie i półpiętrze schodów, 4 kamienne ku
 ## city.luau (teren-kompozytor, `miasto.uklad`)
 - Działka placu: koło r 30 + schody na południe do r 65, wyjścia E/W/N po 10 studów szerokości (biegi schodów
   do r 35-36). Kupcy klas zostają w swoich miejscach; plac nie ma NPC.
+
+Po krytyku (v05, 4,2): płomienie mis do ok. 12,6 (nie zlewają się z kosturem), wsporniki 1,0 zamiast 1,35, światła mis z 15; w grze tylko dwa południowe.

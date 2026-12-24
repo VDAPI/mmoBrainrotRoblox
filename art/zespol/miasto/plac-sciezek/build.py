@@ -1089,7 +1089,7 @@ def fire_bowl(deg):
     M = T(*polar(BOWL_R, deg, 0)) @ R(deg - 90, 'Z')  # local +Y = outwards
     # corbel: outline (outwards, z) extruded across
     C = M @ Matrix(((0, -1, 0, 0), (1, 0, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)))
-    prism([(-3.1, 6.7), (-1.9, 7.1), (-0.2, 8.6), (0.75, 9.0), (0.75, 9.35), (-3.1, 9.35)], 1.35, 'kamien', C)
+    prism([(-3.1, 6.7), (-1.9, 7.1), (-0.2, 8.6), (0.75, 9.0), (0.75, 9.35), (-3.1, 9.35)], 1.0, 'kamien', C)
     prism([(-3.1, 9.35), (0.95, 9.35), (0.95, BOWL_Z), (-3.1, BOWL_Z)], 1.75, 'kamien_jasny', C)
     n0 = len(bm.verts)
     LL.lathe(bm, [(0.62, BOWL_Z), (0.62, BOWL_Z + 0.14), (0.24, BOWL_Z + 0.28), (0.24, BOWL_Z + 0.5),
@@ -1107,14 +1107,14 @@ def fire_bowl(deg):
     for j in range(5):
         a = 90 * j + rng.uniform(-18, 18)
         c = polar(0.0 if j == 4 else 0.52, a, z)
-        h = 2.6 if j == 4 else rng.uniform(1.3, 1.85)
+        h = 1.7 if j == 4 else rng.uniform(0.9, 1.3)
         w = 0.6 if j == 4 else 0.43
         lean = polar(rng.uniform(0.05, 0.16), a + 90 if j < 4 else rng.uniform(0, 360))
         loft([(c.x, c.y, z, w * 0.75, w * 0.75), (c.x + lean.x * 0.4, c.y + lean.y * 0.4, z + h * 0.32, w, w),
               (c.x + lean.x * 1.6, c.y + lean.y * 1.6, z + h * 0.68, w * 0.5, w * 0.5),
               (c.x + lean.x * 0.8, c.y + lean.y * 0.8, z + h, 0.03, 0.03)], 'okna', M, n=5, smooth=False)
     # the light hangs outside its bowl, over the flame: from there it reaches the faces of both statues beside it
-    LIGHTS.append((polar(BOWL_R + 3.2, deg, 16.5), 1400, 'misa ognia'))
+    LIGHTS.append((polar(BOWL_R + 3.2, deg, 15.0), 1400, 'misa ognia'))
 
 
 def plinth():
