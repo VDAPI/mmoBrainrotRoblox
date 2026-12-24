@@ -35,7 +35,7 @@ każda poniżej limitu jednej siatki):
   world_goblin_camp_01.glb     Obóz Goblinów (Szepczące Łąki, brama i pułapki na zachód)
   world_troll_village_01.glb   Wioska Trolli na palach (Trolle Bagno, Mroczny Bór; kładka od grobli
                                z północy)
-  world_cult_village_01.glb    Osada Kultystów v03 pod Wieżą Oka, z drogą świec (Mroczny Bór)
+  world_cult_village_01.glb    Osada Kultystów v04 pod Wieżą Oka, z drogą świec (Mroczny Bór)
   world_orc_camp_01.glb        Obóz Orków (płaskowyż obozu wojennego, Spalone Pustkowia)
 
 Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Świat jest jeden:
@@ -207,10 +207,10 @@ materiale, każda poniżej limitu jednej siatki, bez dzielenia):
                                 spichlerz, kurnik i chlew, podwórze ze studnią, ogród z płotem,
                                 pola pszenicy i skoszona łąka, sad z pasieką, kąt szkód, dym
                                 z komina; 25 966 trójkątów, 72 siatki
-  world_merchant_waystation_01.glb  Postój Kupców v02 (Szepczące Łąki, Kupiecki Trakt): krzywa
+  world_merchant_waystation_01.glb  Postój Kupców v03 (Szepczące Łąki, Kupiecki Trakt): krzywa
                                 karczma o kilku szczytach z wieżyczką i skrzydłem stajennym,
                                 brukowany plac, brama z wozem na tablicy, studnia, skład kupców,
-                                dwa wozy, kramy, koniowiąz, zagroda, ognisko; 30 007 trójkątów,
+                                dwa wozy, kramy, koniowiąz, zagroda, ognisko; 30 275 trójkątów,
                                 93 siatki
 
 Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Świat jest jeden:

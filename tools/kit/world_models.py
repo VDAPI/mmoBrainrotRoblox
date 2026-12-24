@@ -1731,7 +1731,7 @@ def orc_towers():
 
 
 def cult_collision(objs, spec):
-    """The cultists' settlement by its build.py (v03): the barrow either side of its cut way in, the Tower of the Eye with
+    """The cultists' settlement by its build.py (v04): the barrow either side of its cut way in, the Tower of the Eye with
     its wing and stair turret on it, the houses at their places in HOUSES by kind (jettied, round, turf, hooded, on
     stilts with its stair, the open shed), the elder's double house and the assembly hall. No collision: the path's
     slabs and candles, the ritual mark, braziers, banners, racks, the garden."""
@@ -1900,12 +1900,12 @@ CAMPS = {
                              ('Wejscie', 'F', 'G', 'FB', 'A', 'C', 'AE', 'EC', 'B', 'BD', 'D')],
                    'gap': 3.5, 'seg': 6, 'half': 1.9}],
     },
-    # Mroczny Bór, Osada Kultystów (lvl 29-37 ground): the cultists' barrow village (v03); its own ground (raised round
+    # Mroczny Bór, Osada Kultystów (lvl 29-37 ground): the cultists' barrow village (v04); its own ground (raised round
     # the barrow), the gate (two marked stones and a cord of amulets) at -Y, side ways out west and east, the ritual
     # circle in the middle, the barrow with its portal behind. Open to the monsters: the yard between the gate and the
     # circle, both lanes and the ring round the circle.
     'world_cult_village_01': {
-        'art': 'osada-kultystow/v03.glb', 'source': 'swiat.osada-kultystow v03', 'prefix': 'kult',
+        'art': 'osada-kultystow/v04.glb', 'source': 'swiat.osada-kultystow v04', 'prefix': 'kult',
         'art_build': 'osada-kultystow/build.py',
         'drop': ['world_cult_village_01__ref'],
         'relief': {'names': ['kult_trawa$', 'kult_trawa2$', 'kult_mech', 'kult_ziemia'], 'least': -2.5, 'step': 3.0,
@@ -4137,7 +4137,7 @@ def farm_collision(objs, spec):
 
 
 def waystation_collision(objs, spec):
-    """The waystation by its build.py (v02): the inn (stone floor, jettied floor, the bay, the stair turret, the porch's
+    """The waystation by its build.py (v03): the inn (stone floor, jettied floor, the bay, the stair turret, the porch's
     deck and posts), the stable wing open under its loft, the store by the wagons, the gate's posts, the well and its
     trough, the low walls, the trestle tables, the handcart; the campfire's ring and its log benches, the two covered
     wagons and their unloaded goods, the stalls with their plank backs, the horse line's rail and trough, the
@@ -4309,7 +4309,7 @@ R13 = {
     # lantern posts round the yard; the road runs along its -Y side (its kerb on the verge). The origin is the yard's
     # middle at the ground's level.
     'world_merchant_waystation_01': {
-        'art': 'woz-kupiecki/v02.glb', 'source': 'swiat.woz-kupiecki v02', 'prefix': 'postoj',
+        'art': 'woz-kupiecki/v03.glb', 'source': 'swiat.woz-kupiecki v03', 'prefix': 'postoj',
         'art_build': 'woz-kupiecki/build.py',
         'drop': ['world_merchant_waystation_01__ref'],
         'mats': dict(R13_MATS, **dict({k + n: 'RoofShingles' for k in ('lupek', 'rdza', 'gont') for n in ('', '2', '3')}, **{
