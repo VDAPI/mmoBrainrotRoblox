@@ -49,8 +49,23 @@ local THIN = 0.05
 local SEE = 170 -- studs: pictures past this are not drawn
 local GLOW = 1.2 -- Brightness of the pictures and beams: more washes the colours out to white
 local SAME = 0.005
--- a `turning` band in a viewport: soft patches this much longer than their step, so no joint or cut end shows
-local PATCH = { cut = 10, long = 3.4, wide = 0.26, seen = 0.55 }
+-- a `turning` band in a viewport: soft patches turned to the eye, each this much longer than its step, so no joint or cut
+-- end shows: a wide blue haze of few patches, the thread of snow over it. Where the loop runs along the view the patches
+-- lie one over another, so they are thinner and fainter there by `thin` and `faint`
+local PATCHES = table.freeze({
+	{ cut = 4, long = 2.8, wide = 1.25, seen = 0.45, thin = 0.45, faint = 0.75, color = "#6F9CC8" },
+	{ cut = 7, long = 3.4, wide = 0.3, seen = 0.6, thin = 0.6, faint = 0.5 },
+} :: {
+	{
+		cut: number,
+		long: number,
+		wide: number,
+		seen: number,
+		thin: number,
+		faint: number,
+		color: string?,
+	}
+})
 local HALF_PI = math.pi / 2
 -- a part's own axes in the actor's frame: a cylinder lies along X; a wedge's thin edge (-Z) goes to the actor's +Y and
 -- its height (+Y) to one side or the other
@@ -301,6 +316,43 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 		return if side.Magnitude > 1e-4 then side.Unit else Vector3.yAxis
 	end
 
+	-- a `turning` band in a viewport (PATCHES)
+	local function loop(node: LevelUpScene.Node, count: number, c1: Color3, c2: Color3): Mover
+		local layers: { { { part: BasePart, decal: Decal } } } = {}
+		for k, look in PATCHES do
+			layers[k] = {}
+			local n = count * look.cut
+			for i = 1, n do
+				local color = if look.color then Color3.fromHex(look.color) else c1:Lerp(c2, (i - 0.5) / n)
+				local p, decals = sheet("glow", color, { Enum.NormalId.Front })
+				layers[k][i] = { part = p, decal = decals[1] }
+			end
+		end
+		return function(t, base, eye)
+			for k, look in PATCHES do
+				local patches = layers[k]
+				local x0, y0, z0, w0, s0 = node(t, 0)
+				local p0 = base * Vector3.new(x0, y0, z0)
+				for i, patch in patches do
+					local x1, y1, z1, w1, s1 = node(t, i / #patches)
+					local p1 = base * Vector3.new(x1, y1, z1)
+					local along, mid, seen = p1 - p0, (p0 + p1) / 2, (s0 + s1) / 2
+					if seen > 0.004 and along.Magnitude > 0.01 then
+						local up, x = across(base, Vector3.zero, along, mid, eye), along.Unit
+						local edge = math.clamp((math.abs(x:Dot((eye - mid).Unit)) - 0.5) / 0.4, 0, 1)
+						local wide = look.wide * (1 - look.thin * edge) * (w0 + w1) / 2
+						patch.part.Size = Vector3.new(along.Magnitude * look.long, math.max(THIN, wide), THIN)
+						patch.part.CFrame = CFrame.fromMatrix(mid, x, up, x:Cross(up))
+						patch.decal.Transparency = 1 - seen * look.seen * (1 - look.faint * edge)
+					else
+						patch.decal.Transparency = 1
+					end
+					p0, w0, s0 = p1, w1, s1
+				end
+			end
+		end
+	end
+
 	local function band(a: Actor): Mover?
 		local node = a.node
 		if not node then
@@ -309,12 +361,14 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 		local texture = a.texture
 		local c1, c2 = Color3.fromHex(a.color), Color3.fromHex(a.color2 or a.color)
 		local count = LevelUpScene.segments(a, reduced)
-		if view then
+		if view and a.turning then
+			return loop(node, count, c1, c2)
+		elseif view then
 			-- an even ribbon may be cut finer than in the world; a patterned one keeps a tile to a beam
-			local turning = a.turning == true
-			local n = if turning
-				then count * PATCH.cut
-				elseif texture == "aurora" or count == 1 or a.sharp then count
+			local n = if texture == "aurora"
+					or count == 1
+					or a.sharp
+				then count
 				elseif texture then count * 2
 				else count * 3
 			local tip = a.tip or 0
@@ -322,12 +376,7 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 			for i = 1, n do
 				local color = c1:Lerp(c2, (i - 0.5) / n)
 				if texture then
-					local p, decals = sheet(
-						if turning then "glow" else texture,
-						color,
-						-- a patch always turns its front to the eye
-						if turning then { Enum.NormalId.Front } else { Enum.NormalId.Front, Enum.NormalId.Back }
-					)
+					local p, decals = sheet(texture, color, { Enum.NormalId.Front, Enum.NormalId.Back })
 					plates[i] = { part = p, decals = decals }
 				elseif (a.point and i == n) or a.sharp then
 					local p, other = bare("Wedge"), bare("Wedge")
@@ -355,8 +404,7 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 					local mid = (p0 + p1) / 2
 					local on = seen > 0.004 and along.Magnitude > 0.01
 					if on then
-						local up =
-							across(base, if turning then Vector3.zero else Vector3.new(wx, wy, wz), along, mid, eye)
+						local up = across(base, Vector3.new(wx, wy, wz), along, mid, eye)
 						local x = along.Unit
 						local other = plate.other
 						if other then
@@ -371,13 +419,6 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 								resize(half, size)
 								half.CFrame = cf * CFrame.new((if k == 1 then 1 else -1) * broad / 4, 0, 0) * WEDGES[k]
 							end
-						elseif turning then
-							-- thin and faint where the loop runs along the view: patches lying one over another there
-							local edge = math.clamp((math.abs(x:Dot((eye - mid).Unit)) - 0.5) / 0.4, 0, 1)
-							seen *= PATCH.seen * (1 - 0.5 * edge)
-							local wide = PATCH.wide * (1 - 0.7 * edge) * (w0 + w1) / 2
-							plate.part.Size = Vector3.new(along.Magnitude * PATCH.long, math.max(THIN, wide), THIN)
-							plate.part.CFrame = CFrame.fromMatrix(mid, x, up, x:Cross(up))
 						else
 							plate.part.Size = Vector3.new(along.Magnitude * 1.03, math.max(THIN, (w0 + w1) / 2), THIN)
 							plate.part.CFrame = CFrame.fromMatrix(mid, x, up, x:Cross(up))
@@ -432,6 +473,8 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 		local widths, sights = table.create(count + 1, 0), table.create(count + 1, 0)
 		local sides = table.create(count + 1, Vector3.zero)
 		local whole = 1 - (a.tip or 0) -- where it starts to die away
+		-- how far a beam's handles reach, in its own length: more on a loop, whose beams are wide arcs of a circle
+		local hold = if a.turning then (if reduced then 0.4 else 0.37) else 1 / 3
 		return function(t, base)
 			for i = 0, count do
 				local x, y, z, w, seen, wx, wy, wz = node(t, i / count)
@@ -457,7 +500,7 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 				link.from.WorldCFrame = frame(p, t0, sides[i])
 				link.to.WorldCFrame = frame(q, t1, sides[i + 1])
 				-- the corners of a sharp band stay corners: straight beams cut along one line
-				local reach = if a.sharp then 0 else (q - p).Magnitude / 3
+				local reach = if a.sharp then 0 else (q - p).Magnitude * hold
 				link.beam.FaceCamera = sides[i].Magnitude < 0.01
 				link.beam.CurveSize0, link.beam.CurveSize1 = reach, reach
 				link.beam.Width0, link.beam.Width1 = widths[i], widths[i + 1]

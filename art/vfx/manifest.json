@@ -692,7 +692,51 @@
       "kind": "beam",
       "grid": null,
       "frames": null,
-      "hash": "a19ad3138f95a6b0",
+      "hash": "a81bf8bebfc24cbf",
+      "custom": false
+    },
+    {
+      "key": "snowWind",
+      "file": "snow_wind.png",
+      "w": 512,
+      "h": 128,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "bfcdc0351c383c8d",
+      "custom": false
+    },
+    {
+      "key": "snowWhirl",
+      "file": "snow_whirl.png",
+      "w": 512,
+      "h": 512,
+      "kind": "beam",
+      "grid": null,
+      "frames": null,
+      "hash": "9e7ac07261371a68",
+      "custom": false
+    },
+    {
+      "key": "stormFlake",
+      "file": "storm_flake.png",
+      "w": 512,
+      "h": 512,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "fcca2726ed70ba31",
+      "custom": false
+    },
+    {
+      "key": "snowStreak",
+      "file": "snow_streak.png",
+      "w": 256,
+      "h": 64,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "e61082a45013a343",
       "custom": false
     }
   ]

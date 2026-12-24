@@ -15,7 +15,7 @@ local LevelUpScene = require("../../../src/shared/Logic/LevelUpScene")
 local VfxTextures = require("../../../src/shared/Data/VfxTextures")
 local pl = require("../../../src/shared/Data/Localization/pl")
 
-local FINE = 10
+local FINE = 28
 local out = process.args[1]
 local wanted = process.args[2] or "all"
 local today = process.args[4] == "now"

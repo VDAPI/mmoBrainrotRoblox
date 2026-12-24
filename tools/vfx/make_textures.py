@@ -59,6 +59,10 @@ from levelup_textures import (  # noqa: E402
     draw_moon_full,
     draw_moon_half,
     draw_oath_ring,
+    draw_snow_streak,
+    draw_snow_whirl,
+    draw_snow_wind,
+    draw_storm_flake,
     draw_rime,
     draw_rune_sign,
     draw_rune_sign_b,
@@ -1409,6 +1413,10 @@ TEXTURES = [
     ("scorch", "scorch.png", 512, 512, "beam", None, None, False, draw_scorch),
     ("auroraGround", "aurora_ground.png", 512, 512, "beam", None, None, False, draw_aurora_ground),
     ("oathRing", "oath_ring.png", 512, 512, "beam", None, None, False, draw_oath_ring),
+    ("snowWind", "snow_wind.png", 512, 128, "beam", None, None, True, draw_snow_wind),
+    ("snowWhirl", "snow_whirl.png", 512, 512, "beam", None, None, False, draw_snow_whirl),
+    ("stormFlake", "storm_flake.png", 512, 512, "particle", None, None, False, draw_storm_flake),
+    ("snowStreak", "snow_streak.png", 256, 64, "particle", None, None, False, draw_snow_streak),
 ]
 
 

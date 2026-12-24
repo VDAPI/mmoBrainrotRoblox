@@ -3,7 +3,7 @@ A mask (L) is white with its alpha, tinted by the game; the moons and the wolf a
 and tinted over them (Data/VfxTextures `painted`). Pictures are described with x to the right and y up, 1 = a side."""
 import math
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from vfx_draw import (
     blur,
@@ -713,5 +713,148 @@ def draw_oath_ring(key, w, h):
     sharp = supersample(body, w, h)
     # the blades fade towards their points, light lies on the ground round the ring
     fade = field(w, h, lambda x, y: 1 - 0.75 * smoothstep(0.36, 0.49, math.hypot(x / w - 0.5, y / h - 0.5)))
-    halo = blur(sharp, w * 0.016).point(lambda v: int(v * 0.8))
-    return multiply(multiply(ImageChops.lighter(sharp, halo), fade), edge_window(w, h, 0.012, 0.02))
+    body_ = multiply(sharp, fade)
+    # v7: a dark edge under every line, so gold holds on bright grass; the tint makes it bronze
+    under = blur(sharp.filter(ImageFilter.MaxFilter(5)), 2.6).point(lambda v: min(255, int(v * 0.85)))
+    alpha = multiply(ImageChops.lighter(body_, multiply(under, fade)), edge_window(w, h, 0.012, 0.02))
+    out = Image.composite(Image.new("RGB", (w, h), (255, 255, 255)), Image.new("RGB", (w, h), (118, 96, 70)), blur(sharp, 0.6).point(lambda v: min(255, int(v * 1.3))))
+    out.putalpha(alpha)
+    return out
+
+
+# --- v7: the snowstorm ----------------------------------------------------------------------------------------------------
+SHADE = (0x4C / 255, 0x7C / 255, 0xBA / 255)  # the cold blue snow is edged with: white is lost on bright grass without it
+
+
+def snow(w, h, fn, shade=SHADE):
+    """A picture of snow from fn(x, y) -> (how white 0..1, alpha), drawn at twice its size."""
+    parts = [Image.new("L", (2 * w, 2 * h)) for _ in range(4)]
+    px = [p.load() for p in parts]
+    for j in range(2 * h):
+        for i in range(2 * w):
+            v, k = fn((i + 0.5) / 2, (j + 0.5) / 2)
+            v = clamp01(v)
+            for c in range(3):
+                px[c][i, j] = int(255 * (shade[c] + (1 - shade[c]) * v))
+            px[3][i, j] = int(255 * clamp01(k))
+    return Image.merge("RGBA", [p.resize((w, h), Image.Resampling.BOX) for p in parts])
+
+
+def reader(mask):
+    """A mask read at any place, its left and right sides joined."""
+    px, (w, h) = mask.load(), mask.size
+    return lambda x, y: px[int(x) % w, min(h - 1, max(0, int(y)))] / 255
+
+
+def draw_snow_wind(key, w, h):
+    """A gust full of snow, one tile along U: a bright thread with finer ones winding round it, grains torn off both
+    sides, all of it on an uneven blue shade."""
+    rng = rng_for(key)
+    drift = noise_sampler(value_noise(rng, w, h, 4, 4), w, h)
+
+    def grains(draw, img, k):  # specks and short dashes along the wind, denser by the thread
+        for _ in range(230):
+            x, y = rng.uniform(0, w), h * (0.5 + rng.gauss(0, 0.17))
+            size, long, light = rng.uniform(0.8, 2.1), rng.choice((0, 0, 4, 9)), rng.randint(120, 255)
+            for side in (-w, 0, w):
+                draw.line(((x + side) * k, y * k, (x + long + side) * k, y * k), fill=light, width=int(size * k))
+                draw.ellipse(((x + side - size / 2) * k, (y - size / 2) * k, (x + side + size / 2) * k, (y + size / 2) * k), fill=light)
+
+    grain = reader(blur(supersample(grains, w, h), 0.5))
+    threads = [(0.0, 0.05, 1, 0.13, 1.0)]
+    threads += [(rng.uniform(-0.42, 0.42), rng.uniform(0.05, 0.12), rng.randint(1, 2), rng.uniform(0.03, 0.075), rng.uniform(0.55, 0.95)) for _ in range(9)]
+    phases = [rng.uniform(0, TAU) for _ in threads]
+
+    def fn(x, y):
+        u, v = x / w, (y / h - 0.5) * 2
+        edge = 1 - smoothstep(0.6, 0.9, abs(v) + 0.22 * (drift(x, y) - 0.5))
+        white = 0.0
+        for (mid, sway, n, wide, light), p in zip(threads, phases):
+            d = (v - mid - sway * math.sin(TAU * n * u + p)) / wide
+            torn = 0.65 + 0.35 * math.sin(TAU * n * u + 2 * p) if mid else 1
+            white = max(white, light * torn * math.exp(-d * d))
+        white = max(white, 0.95 * grain(x, y) * (1 - smoothstep(0.55, 0.82, abs(v))))
+        haze = 0.66 * edge * (1 - 0.4 * smoothstep(0.25, 0.8, abs(v)))
+        return white ** 0.8, max(white, haze) * edge
+
+    return snow(w, h, fn)
+
+
+def draw_snow_whirl(key, w, h):
+    """Snow swept round over the ground: five uneven arms with a sharp windward side, breaking up outwards into drifting
+    streaks; no even edge anywhere."""
+    rng = rng_for(key)
+    rough = noise_sampler(value_noise(rng, w, h, 5, 4), w, h)
+    fine = noise_sampler(value_noise(rng, w, h, 20, 3), w, h)
+
+    def grains(draw, img, k):  # flakes and dashes torn off the arms, blown the way they turn
+        for _ in range(620):
+            r, a = 0.47 * math.sqrt(rng.uniform(0.06, 1)), rng.uniform(0, TAU)
+            x, y = w * (0.5 + r * math.sin(a)), h * (0.5 - r * math.cos(a))
+            if rough(x, y) < 0.47 - 0.1 * r:
+                continue
+            size, long, light = rng.uniform(0.9, 3.0) * rng.uniform(0.6, 1), rng.choice((0, 0, 5, 12)), rng.randint(110, 255)
+            c, s = math.cos(a + 0.45), math.sin(a + 0.45)
+            draw.line((x * k, y * k, (x + long * c) * k, (y + long * s) * k), fill=light, width=max(1, int(size * k)))
+            draw.ellipse(((x - size / 2) * k, (y - size / 2) * k, (x + size / 2) * k, (y + size / 2) * k), fill=light)
+
+    grain = reader(blur(supersample(grains, w, h), 0.5))
+    arms = [(i * TAU / 5 + rng.uniform(-0.22, 0.22), rng.uniform(0.38, 0.475), rng.uniform(0.75, 1.0), rng.uniform(0.75, 1.15)) for i in range(5)]
+
+    def fn(x, y):
+        dx, dy = x / w - 0.5, 0.5 - y / h
+        r = math.hypot(dx, dy) + 1e-6
+        a = math.atan2(dx, dy)
+        turn = (a - 2.1 * math.log(r / 0.5)) % TAU  # the same all along an arm
+        across, along = turn / TAU * w, math.log(r / 0.05) / 2.4 * h
+        streak = fine(across * 1.0, along * 0.35)
+        big = rough(x, y)
+        best, blue = 0.0, 0.0
+        for at, reach, light, wide in arms:
+            d = (turn - at + math.pi) % TAU - math.pi  # behind the edge: positive
+            d += 0.28 * (big - 0.5)
+            body = (smoothstep(-0.09, 0.03, d) * math.exp(-max(0, d) / (0.42 * wide)))
+            end = 1 - smoothstep(reach * 0.62, reach, r + 0.1 * (big - 0.5))
+            broken = smoothstep(0.12, 0.42, r)  # outwards only its streaks are left
+            body *= end * (1 - broken * (1 - smoothstep(0.4, 0.62, streak)))
+            best = max(best, light * body)
+            shade = smoothstep(-0.3, -0.05, d) * math.exp(-max(0, d) / (0.75 * wide)) * end
+            blue = max(blue, shade)
+        best *= 0.72 + 0.4 * streak
+        edge = 1 - smoothstep(0.4, 0.475, r)
+        best = max(best, 0.95 * grain(x, y) * edge) * smoothstep(0.03, 0.12, r)
+        return clamp01(best) ** 0.7, max(best, 0.6 * blue * smoothstep(0.03, 0.12, r)) * (1 - smoothstep(0.45, 0.48, r))
+
+    return snow(w, h, fn)
+
+
+def draw_storm_flake(key, w, h):
+    """The great snowflake of `frost_star` with its edge in a deep blue, so one picture is enough on any ground."""
+    star = draw_frost_star("frostStar", w, h)
+    small = star.resize((int(w * 0.94), int(h * 0.94)), Image.Resampling.LANCZOS)
+    body = Image.new("L", (w, h), 0)
+    body.paste(small, ((w - small.width) // 2, (h - small.height) // 2))
+    edge = blur(body.filter(ImageFilter.MaxFilter(9)), 2.2).point(lambda v: min(255, int(v * 1.15)))
+    edge = multiply(edge, edge_window(w, h, 0.01, 0.01))
+    deep = Image.new("RGB", (w, h), (0x2A, 0x68, 0xAE))
+    out = Image.composite(Image.new("RGB", (w, h), (255, 255, 255)), deep, body)
+    out.putalpha(ImageChops.lighter(edge, body))
+    return out
+
+
+def draw_snow_streak(key, w, h):
+    """A dash of snow driven by the wind: thick at its head, drawn out behind, blue underneath."""
+    rng = rng_for(key)
+    grain = noise_sampler(value_noise(rng, w, h, 40, 2), w, h)
+
+    def fn(x, y):
+        u, v = x / w, (y / h - 0.5) * 2
+        long = smoothstep(0.04, 0.6, u) * (1 - smoothstep(0.86, 0.965, u))
+        core = math.exp(-((v / (0.05 + 0.2 * long)) ** 2)) * long
+        core = max(core, 0.7 * math.exp(-(((v + 0.42) / 0.07) ** 2)) * smoothstep(0.1, 0.4, u) * (1 - smoothstep(0.5, 0.75, u)))
+        core = max(core, 0.6 * math.exp(-(((v - 0.45) / 0.06) ** 2)) * smoothstep(0.3, 0.55, u) * (1 - smoothstep(0.65, 0.9, u)))
+        core *= 0.75 + 0.5 * grain(x, y)
+        halo = 0.5 * long * math.exp(-((v / 0.5) ** 2) * 1.4) * (1 - smoothstep(0.7, 0.92, abs(v)))
+        return clamp01(core) ** 0.7, max(core, halo) * (1 - smoothstep(0.8, 0.94, abs(v)))
+
+    return snow(w, h, fn)

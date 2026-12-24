@@ -274,28 +274,30 @@ class Scene:
         return out
 
     def loop(self, a, nodes, pts):
-        """A `turning` band in a viewport: ten soft patches to a beam, facing the eye and lying
-        over one another, so no joint or cut end shows."""
-        step, out = self.d["fine"] // 10, []
-        n = len(nodes) - 1
+        """A `turning` band in a viewport: soft patches facing the eye and lying over one another
+        (LevelUpFx.PATCHES: a wide blue haze, the thread of snow over it), so no joint or cut end shows."""
+        out, n, count = [], len(nodes) - 1, a.get("count") or 1
         c1, c2 = srgb(rgb(a["color"])), srgb(rgb(a.get("color2") or a["color"]))
-        for i in range(0, n, step):
-            p, q, A, B = nodes[i], nodes[i + step], pts[i], pts[i + step]
-            along, mid = B - A, (A + B) / 2
-            to = self.p.eye - mid
-            size = np.linalg.norm(along)
-            if size < 0.01:
-                continue
-            edge = min(1, max(0, (abs(along @ to) / size / np.linalg.norm(to) - 0.5) / 0.4))
-            seen = (p[4] + q[4]) / 2 * 0.55 * (1 - 0.5 * edge)
-            if seen <= 0.002:
-                continue
-            side = np.cross(along, to)
-            side = side / (np.linalg.norm(side) + 1e-9) * max(0.05, 0.26 * (1 - 0.7 * edge) * (p[3] + q[3]) / 2) / 2
-            x = along * 1.7
-            col = self.tint(lin(c1 + (c2 - c1) * (i + step / 2) / n))
-            out += self.quad([mid - x - side, mid + x - side, mid + x + side, mid - x + side], ((0, 1), (1, 1), (1, 0), (0, 0)), "glow.png",
-                             [col] * 4, [seen] * 4, 0.0, self.far(mid))
+        for cut, long, wide, share, thin, faint, color in ((4, 2.8, 1.25, 0.45, 0.45, 0.75, "#6F9CC8"), (7, 3.4, 0.3, 0.6, 0.6, 0.5, None)):
+            m = count * cut
+            for i in range(m):
+                k0, k1 = round(i / m * n), round((i + 1) / m * n)
+                p, q, A, B = nodes[k0], nodes[k1], pts[k0], pts[k1]
+                along, mid = B - A, (A + B) / 2
+                to = self.p.eye - mid
+                size = np.linalg.norm(along)
+                if size < 0.01:
+                    continue
+                edge = min(1, max(0, (abs(along @ to) / size / np.linalg.norm(to) - 0.5) / 0.4))
+                seen = (p[4] + q[4]) / 2 * share * (1 - faint * edge)
+                if seen <= 0.002:
+                    continue
+                side = np.cross(along, to)
+                side = side / (np.linalg.norm(side) + 1e-9) * max(0.05, wide * (1 - thin * edge) * (p[3] + q[3]) / 2) / 2
+                x = along * long / 2
+                col = self.tint(rgb(color) if color else lin(c1 + (c2 - c1) * (i + 0.5) / m))
+                out += self.quad([mid - x - side, mid + x - side, mid + x + side, mid - x + side], ((0, 1), (1, 1), (1, 0), (0, 0)), "glow.png",
+                                 [col] * 4, [seen] * 4, 0.0, self.far(mid) + (0.02 if color else 0))
         return out
 
     def plates(self, a, nodes, pts):

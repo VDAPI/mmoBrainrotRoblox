@@ -606,6 +606,50 @@ local list: { [string]: Texture } = {
 		kind = "beam",
 		emission = 0,
 		stand = "runeWarrior",
+		painted = true,
+	}),
+	-- v7: the snowstorm's own snow, white with a blue edge of its own: a gust along a ribbon, the ground swept round, the
+	-- flake, a dash of snow
+	snowWind = t({
+		id = "",
+		file = "snow_wind.png",
+		w = 512,
+		h = 128,
+		kind = "beam",
+		emission = 0,
+		wrap = true,
+		stand = "beamHoly",
+		painted = true,
+	}),
+	snowWhirl = t({
+		id = "",
+		file = "snow_whirl.png",
+		w = 512,
+		h = 512,
+		kind = "beam",
+		emission = 0,
+		stand = "swirl",
+		painted = true,
+	}),
+	stormFlake = t({
+		id = "",
+		file = "storm_flake.png",
+		w = 512,
+		h = 512,
+		kind = "particle",
+		emission = 0,
+		stand = "snowflake",
+		painted = true,
+	}),
+	snowStreak = t({
+		id = "",
+		file = "snow_streak.png",
+		w = 256,
+		h = 64,
+		kind = "particle",
+		emission = 0,
+		stand = "glow",
+		painted = true,
 	}),
 }
 
@@ -674,6 +718,10 @@ local ORDER = {
 	"scorch",
 	"auroraGround",
 	"oathRing",
+	"snowWind",
+	"snowWhirl",
+	"stormFlake",
+	"snowStreak",
 }
 
 -- Rune circle of a class (Classes ids), magicCircle for anything else.
