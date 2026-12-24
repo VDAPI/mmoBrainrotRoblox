@@ -8740,3 +8740,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Transparency) w każdym `face_b_*`, także już zaimportowanym. Gra ostrzega w konsoli, gdy głowa nadal ma TextureID.
 - 429 przy „Failed to upload TexturePack” to limit Roblox na paczki PBR (nowe SurfaceAppearance naraz). Ponawia `tools/studio/retry_textures.luau`
   po 5 sztuk. Przed publikacją start Play po restarcie Studio musi być bez tych linii.
+
+## 2026-12-24 kreator: usta w pełnych brodach
+- 8 pełnych bród ma wokół warg wspólny gładki pierścień włosów (`zarost/_skorupa.mouth`), na którym leżą wąs i kosmyki: bez klinów gołej
+  skóry w kącikach (uwaga z testu w Studio). Podgląd: `podglad.py --views usta`. Miniatury bez zmian.

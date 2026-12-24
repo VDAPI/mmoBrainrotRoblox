@@ -3,7 +3,7 @@ same colour, three wide ones lapping over each other on the chin; the lips stay 
 import numpy as np
 
 import wlosy as w
-from zarost._skorupa import CHEEK, LIP_LO, LIP_UP, UNDER, shell, tuft
+from zarost._skorupa import CHEEK, LIP_LO, LIP_UP, UNDER, mouth, shell, tuft
 
 CORNER = 14.0
 COLS = (0, 5, 10, 14, 17.5, 24, 31, 40, 49, 57, 64, 70, 76, 82)
@@ -11,6 +11,7 @@ COLS = (0, 5, 10, 14, 17.5, 24, 31, 40, 49, 57, 64, 70, 76, 82)
 
 def build(seed=9):
     k = w.Kit(seed)
+    mouth(k, "hair")
     def thick(a, t):  # fuller on the chin, under its three locks
         return 0.022 + (0.010 + 0.016 * w.smooth((34 - np.abs(a)) / 16)) * w.smooth((t - 0.4) / 0.2)
 
