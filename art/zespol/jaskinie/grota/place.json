@@ -1552,38 +1552,28 @@
 "lights": [
 {
 "p": [
--18.6,
--9,
-3
+-15,
+-3,
+6.5
 ],
 "c": "#FFA24A",
-"range": 26,
-"b": 2.2
+"range": 30,
+"b": 2.4
 },
 {
 "p": [
-3,
--12,
-9
+15,
+-15,
+18
 ],
 "c": "#48BEDC",
-"range": 32,
-"b": 1.4
+"range": 30,
+"b": 1.6
 }
 ]
 },
 {
 "glb": "art/zespol/jaskinie/grota/cave_grotto_burrow_02.glb",
-"p": [
-70.97,
--2.56,
--124.27
-],
-"rot": -42.0,
-"s": 1.2
-},
-{
-"glb": "art/zespol/jaskinie/grota/cave_grotto_burrow_01.glb",
 "p": [
 83.76,
 -3.53,
@@ -1593,7 +1583,7 @@
 "s": 1.0
 },
 {
-"glb": "art/zespol/jaskinie/grota/cave_grotto_burrow_01.glb",
+"glb": "art/zespol/jaskinie/grota/cave_grotto_burrow_02.glb",
 "p": [
 -24.82,
 -2.93,
@@ -1601,9 +1591,9 @@
 ],
 "rot": 31.0,
 "s": [
-1.35,
+1.25,
 1.1,
-0.92
+0.85
 ]
 },
 {
@@ -1633,13 +1623,27 @@
 ]
 },
 {
+"glb": "art/zespol/jaskinie/grota/cave_grotto_hump_01.glb",
+"p": [
+77.17,
+-3.02,
+-116.55
+],
+"rot": -62.0,
+"s": [
+1,
+1,
+0.7
+]
+},
+{
 "glb": "art/zespol/jaskinie/grota/cave_grotto_stone_01.glb",
 "p": [
-55.63,
--3.24,
--132.47
+63.58,
+-3.09,
+-132.06
 ],
-"rot": -28.0,
+"rot": -35.0,
 "s": [
 0.8,
 0.7,
@@ -1649,11 +1653,11 @@
 {
 "glb": "art/zespol/jaskinie/grota/cave_grotto_serac_02.glb",
 "p": [
--5.06,
--2.74,
--132.12
+-15.54,
+-3.25,
+-133.67
 ],
-"rot": 32.0,
+"rot": 39.0,
 "s": [
 1.0,
 0.75,
@@ -1746,15 +1750,15 @@
 {
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
-26.84,
-20.57,
--59.79
+12.37,
+20.52,
+-60.13
 ],
-"rot": -90,
+"rot": -12,
 "s": [
-1.16,
-0.86,
-0.54
+1.06,
+0.94,
+0.53
 ],
 "lod": "fine"
 },
@@ -1776,30 +1780,30 @@
 {
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
-1.41,
-19.37,
--118.03
+-1.4,
+33.85,
+-115.22
 ],
-"rot": -36,
+"rot": -54,
 "s": [
 1.06,
 0.94,
-0.46
+1.2
 ],
 "lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/grota/cave_grotto_icicles_02.glb",
 "p": [
-45.84,
-19.47,
--122.7
+53.59,
+37.77,
+-113.88
 ],
-"rot": -180,
+"rot": -126,
 "s": [
-1.06,
-0.94,
-0.47
+1.16,
+0.86,
+1.2
 ],
 "lod": "fine"
 },
@@ -1817,9 +1821,9 @@
 {
 "glb": "art/zespol/jaskinie/grota/cave_grotto_bones_01.glb",
 "p": [
--11.06,
+-10.69,
 -3,
--123.92
+-123.58
 ],
 "rot": 48.0,
 "s": 1.1,
@@ -1829,7 +1833,7 @@
 "glb": "art/zespol/jaskinie/grota/cave_grotto_bones_01.glb",
 "p": [
 70.14,
--3,
+-3.31,
 -114.79
 ],
 "rot": 20.0,

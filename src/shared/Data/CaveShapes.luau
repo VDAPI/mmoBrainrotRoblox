@@ -1257,7 +1257,7 @@ byMap.frostpeak_grotto = {
 		{ kind = "niche", x = -36, z = 7, r = 10, h = 42 }, -- the right fall
 		{ kind = "niche", x = 66, z = 80, r = 18, h = 52 }, -- the shaft
 		{ kind = "niche", x = 162, z = 22, r = 14, h = 34, dy = 4 }, -- the wall with the mammoth
-		{ kind = "niche", x = 22, z = -110, r = 13, h = 22, dy = -3 }, -- the pack's great burrow
+		{ kind = "niche", x = 22, z = -103, r = 23, h = 44, dy = -3 }, -- the pack's great burrow
 		{ kind = "skyhole", x = 67, z = 79, r = 11 },
 		{
 			kind = "icefall",

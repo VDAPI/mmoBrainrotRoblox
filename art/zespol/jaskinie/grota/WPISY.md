@@ -44,13 +44,13 @@ Cały lód jest **nieprzezroczysty** (Transparency 0): nic nie kosztuje dodatkow
 | fall_great / left / right, icehole, floe, arch, ground_lake | Icefall_* (wszystkie), YetiIceHole |
 | needles, rift, crag, bivouac, shaft, stone | HarpyChimney, HarpyNests |
 | throne, mammoth, furbed, bones, ground_pond, ground_path | MountainThrone, MammothWindow, KingDen_1–3, RoomTorch |
-| packden, burrow, hump, ground_brook | WolfBurrows |
+| packden, burrow_02, hump, ground_brook | WolfBurrows |
 | camp, fangs, tracks, bankdrift | TrappersCamp, IcicleFangs, SnowTracks |
 
 Zostają: OreVeins, życie (`Kit.life`); płatki śniegu z HarpyChimney przenieść do dziury (90,5, 106,7) w studiach. Haki z tuszami z KingDen znikają i nie wracają.
 
 ## Kolizje
-- Pełne (Hull / Box na model): `serac_*`, `hump`, `stone`, `curtain`, `column` (walec r 4), `crag`, `bivouac` (tylko skały do 12 st.), `burrow`, `fall_*` (Box głębokości 10 st.).
+- Pełne (Hull / Box na model): `serac_*`, `hump`, `stone`, `curtain`, `column` (walec r 4), `crag`, `bivouac` (tylko skały do 12 st.), `burrow_02`, `fall_*` (Box głębokości 10 st.).
 - `packden`: Box całego wału o głębokości od y = −4 w tył, nory zamknięte (posłania w nich to tylko widok). `throne`: walec r 9 wys. 2,5 i r 7 wys. 7 oraz Box 34 × 5 × 18 za siedziskiem, kły bez kolizji.
 - `needles`: trzy walce (r 8, 6, 6); stoją na półce 12 st., na którą nie da się wejść. `rift`, `shaft`: bez kolizji. `mammoth`: Box 60 × 6 × 30.
 - `arch`: tylko stopy (dwa Boxy 12 × 12 × 14 przy x = ±60), łuk i sople bez kolizji, wolne nad głową 25+ st. `door`: dwa Boxy przy |x| 16–26, środek wolny 26 × 18.
@@ -72,3 +72,10 @@ Zostają: OreVeins, życie (`Kit.life`); płatki śniegu z HarpyChimney przenie�
 - Sala 2: światła lodospadów nie sięgały łuku (49 st. przy zasięgu 40), dodane dwa pod łukiem na wys. 25–27 st. (zasięg 40, strop 49).
 - Kadry `vgra_2..5.jpg` (`vgra_4b`: mamut z bliska): kamera z progu jak na zrzutach (pion 70°), podgląd z przygaszonym ambientem i światłem wypełniającym gry. Ostre „ząbki” plam to siatka podglądu 2 st., połysk na stropie to też podgląd.
 - 449 siatek, bez `fine` 292, unikalne trójkąty 59 978 (`fall_great` i `packden` lekko uproszczone), 25 świateł. Do gry: ponowny import `cave_pack_grotto_01.glb` razem z kodem.
+
+## R05, druga poprawka sali 5 (Wilcze Legowisko)
+- `packden` od nowa: 81 × 41 st. (było 66 × 36, a widać było ok. 24 st. wysokości), jedna nora 30 × 17 st. z kopcem skór w środku, po bokach poroża i kości, światło latarni w norze; obok lodospad,
+  na prawo półka z wyjącym wilkiem z lodu (`howler`, ok. 17 st.) przed ciemną wnęką. Kolizja: ściana i półka. Dwóch górnych małych nor już nie ma.
+- `burrow_01` usunięty: boczne nory to teraz trzy niskie `burrow_02` z ciemnej skały (cztery nory zamiast pięciu); w miejscu nory obok głównej stoi niski `hump`.
+- `CaveShapes`: nisza watahy (22, −103), r 23, h 44; wysokość sali zostaje 23, bo jej zmiana przestawia żyły rudy w innych salach. Trzy bryły sopli w sali 5 przesunięte, żeby nie zasłaniały nory.
+- 445 siatek, bez `fine` 288, unikalne trójkąty 59 714, 25 świateł. Do gry: ponowny import `cave_pack_grotto_01.glb` razem z kodem.

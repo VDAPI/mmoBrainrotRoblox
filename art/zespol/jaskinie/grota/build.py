@@ -33,7 +33,7 @@ MERGE = {  # close colours share one mesh: model -> {colour: the colour it is dr
     'camp': {'wood_d': 'wood', 'fur_d': 'fur', 'rope': 'fur_l', 'rock': 'iron', 'lamp': 'fire', 'canvas_d': 'canvas'},
     'icehole': {'wood_d': 'wood', 'crate': 'wood', 'rope': 'fur', 'fur_l': 'fur', 'fish_d': 'iron', 'ice_d': 'ice'}, 'needles': {'wood_d': 'wood', 'egg': 'feather_l', 'iron': 'rock_d', 'ice': 'ice_l', 'ice_d': 'ice_l', 'abyss': 'rock_d'},
     'crag': {'wood_d': 'wood', 'egg': 'feather_l', 'ice': 'ice_l', 'ice_d': 'ice_l', 'abyss': 'rock_d', 'feather': 'rock_d'}, 'bivouac': {'wood_d': 'wood', 'fur': 'canvas_d', 'fur_l': 'rope', 'iron': 'rock_d', 'ice': 'ice_l', 'ice_d': 'ice_l', 'abyss': 'rock_d'},
-    'throne': {'abyss': 'ice_d', 'glow_m': 'glow', 'glow_d': 'glow'}, 'mammoth': {'iron': 'hole', 'wood': 'mam_l'}, 'burrow_02': {'abyss': 'hole', 'fur_d': 'fur', 'fur_g': 'fur', 'ice': 'ice_l', 'ice_d': 'rock_d'}, 'rift': {'ice_l': 'ice', 'ice_d': 'ice', 'abyss': 'rock_d'}, 'shaft': {}, 'bones': {'hole': 'tusk_d'}, 'furbed': {'fur_d': 'fur'}, 'packden': {'glow_m': 'glow', 'glow_d': 'glow', 'bone': 'fur_l'}, 'burrow': {'ice_l': 'ice', 'fur_d': 'fur_g', 'abyss': 'hole'},
+    'throne': {'abyss': 'ice_d', 'glow_m': 'glow', 'glow_d': 'glow'}, 'mammoth': {'iron': 'hole', 'wood': 'mam_l'}, 'burrow_02': {'abyss': 'hole', 'fur_d': 'fur', 'fur_g': 'fur', 'ice': 'ice_l', 'ice_d': 'rock_d'}, 'rift': {'ice_l': 'ice', 'ice_d': 'ice', 'abyss': 'rock_d'}, 'shaft': {}, 'bones': {'hole': 'tusk_d'}, 'furbed': {'fur_d': 'fur'}, 'packden': {'glow_m': 'glow', 'glow_d': 'glow', 'iron': 'hole'},
 }
 
 
@@ -724,37 +724,63 @@ def tracks():
 
 
 def packden():
-    """the pack's great burrow: old ice bulges out of the wall and hangs over like a breaking wave; under it a deep dark hole full of hides, two more
-    mouths 11 and 14 up, a frozen stream falls between them. 62 wide, 34 high"""
-    q = random.Random(14); F = Field((-34, -13, -5), (34, 20, 35), .62, 14)
-    F.hull('ice', [(x, y, z) for x, y in ((-31, 4), (-25, -3), (-8, -5), (9, -5.4), (25, -3), (31, 4), (28, 18), (-28, 18)) for z in (-6, 12)] + [(x, y, z) for x, y in ((-27, 5), (-16, -.6), (0, -2), (17, -.4), (27, 5), (24, 18), (-24, 18)) for z in (24, 30)], 1, .8, warp=1.3, size=9)
-    for x, y, z, w, d in ((-22, -2.4, 24, 8, 5), (-10, -5.2, 26, 9, 6.4), (3, -6.8, 28.4, 8, 6.6), (14, -4.8, 25.4, 8, 6), (24, -1.6, 24, 7, 5)):  # the breaking wave under the ceiling
-        F.ball('ice', (x, y + 1.8, z + 2.6), (w, d, 5.2), 2.4, warp=.8, size=6); lip(F, x, y - .6, z - 1.2, w * .72, d * .6, q, 4, 9 if x < -4 or x > 8 else 5)
-    B = (((-13.6, -4, 1.0), 9.4, 9.4, 16), ((13.4, -4.4, 11.6), 5.0, 4.4, 10), ((23.4, -2, 14.2), 3.6, 3.4, 8), ((22, -3.6, .6), 4.2, 3.8, 9))  # sill, half width, height, depth
-    for (x, y, z), w, h, d in B:
-        F.put(lambda X, Y, Z, x=x, y=y, z=z, w=w, h=h, d=d: (np.sqrt(((X - x) / (w * np.clip(1 - (Y - y) / d * .35, .4, 1.1))) ** 2 + ((Z - z) / (h * np.where(Z > z, 1, .16))) ** 2 + (np.maximum(0, Y - y - d * .55) / (d * .45)) ** 2) - 1) * h * .8, (x - w * 1.15, y - 6, z - h * .3), (x + w * 1.15, y + d, z + h * 1.1), 'hole', .9, warp=.4, size=4, cut=True)
-    for x, r, m in ((-1.6, 1.4, 0), (1.2, 2.2, 1), (4.4, 1.7, 0), (6.8, 1.0, 1)):  # the stream
-        F.tube('ice', [(x * .8, -3, 29), (x * .8, -7, 25), (x * .7, -6.2, 19), (x * .9 + .5, -6.4, 11), (x * 1.1, -7.4, 4), (x * 1.5, -10.4, -4)], [r * .8, r, r * .8, r * .9, r * 1.2, r * 2], .7, warp=.3, size=4)
-    cleft(F, 2.8, -7.4, 5, 18, .7, 3, .5, 5); cleft(F, -.6, -7.2, 12, 23, .5, 2.6, -.4, 8)
-    for x, y, r, h in ((-28, -4.4, 7, 3), (5, -10, 5, 1), (15, -8, 6, 1.6), (31, -3, 6, 3)):
+    """the pack's great den: old ice bulges out of the wall and hangs over like a breaking wave; under it one great dark mouth, 30 wide and 17 high, with
+    the pack's bed of hides in it; a frozen stream falls beside it, and right of the stream a wolf of clear ice howls on a ledge. 78 wide, 40 high"""
+    q = random.Random(14); F = Field((-42, -14, -5), (42, 21, 43), .7, 14)
+    F.hull('ice', [(x, y, z) for x, y in ((-39, 4), (-32, -3), (-10, -5), (12, -5.4), (32, -3), (39, 4), (35, 19), (-35, 19)) for z in (-6, 14)] + [(x, y, z) for x, y, z in ((-33, 5, 25), (-21, -.6, 31), (-4, -2, 36), (20, -.4, 33), (35, 5, 33), (33, 19, 36), (-6, 19, 38), (-30, 19, 28))], 1, .8, warp=1.4, size=10)
+    for x, y, z, w, d in ((-29, -2, 24, 8, 5), (-17, -5, 28, 10, 6.4), (-3, -6.6, 31.4, 10, 6.8), (10, -5.6, 33, 8, 6), (21, -5, 34, 9, 6.6), (32, -1.6, 30, 7, 5)):  # the breaking wave under the ceiling
+        F.ball('ice', (x, y + 1.8, z + 2.6), (w, d, 5.4), 2.4, warp=.8, size=6); lip(F, x, y - .6, z - 1.2, w * .72, d * .6, q, 4 if x < 15 else 3, (9, 9, 6, 9, 4, 8)[(-29, -17, -3, 10, 21, 32).index(x)])
+    for x, y, z, w, h, d, m in ((-9, -4, .8, 15, 16.6, 19, 'hole'), (23.8, -4.6, 12.6, 13, 18, 12, 'hole')):  # the mouth; the hollow behind the wolf
+        F.put(lambda X, Y, Z: (np.sqrt(((X - x) / (w * np.clip(1 - (Y - y) / d * .35, .4, 1.1))) ** 2 + ((Z - z) / (h * np.where(Z > z, 1, .1))) ** 2 + (np.maximum(0, Y - y - d * .55) / (d * .45)) ** 2) - 1) * h * .8, (x - w * 1.15, y - 7, z - h * .2), (x + w * 1.15, y + d, z + h * 1.1), m, .9, warp=.5, size=5, cut=True)
+    F.hull('ice', [(x, y, z) for x, y in ((13.6, -5), (17, -9.6), (28, -10.4), (33.6, -5), (32, 2), (15, 2)) for z in (-5, 10.4)] + [(16, -8, 11.4), (31, -8.4, 11.2), (32, 1, 11.6), (15, 1, 11.8)], .9, .5, warp=.7, size=5)  # the ledge
+    for x, r in ((9.4, 1.5), (11.6, 2.2)):  # the stream
+        F.tube('ice', [(x, -4, 33), (x, -8, 28), (x - .4, -6.6, 20), (x + .4, -7, 11), (x + .2, -8, 4), (x, -10.8, -4)], [r * .8, r, r * .8, r * .9, r * 1.2, r * 2], .7, warp=.3, size=4)
+    cleft(F, 10.8, -7.9, 5, 24, .75, 3, .5, 5)
+    for x, y, r, h in ((-36, -4.4, 8, 3.4), (-26, -8, 5, 1.8), (9, -10.4, 5, 1), (24, -10.6, 9, 2.6), (37, -3, 7, 4)):
         drift(F, x, y, r, h)
-    F.snow((-20, 0, 12), (8, 6, 4), 1.2); DRIFT[0] = 0
-    deep = lambda T, c, n, op, th, near=None: np.where((T == 'hole') & (c[:, 1] < 1.0), 'abyss', ice_tone(T, c, n, op, th, near))
-    body(F, 2620, lambda x, y, z: (z > -3) & (y < 14) & (abs(x) < 33) & (z < 33), deep)
-    for k, ((x, y, z), w, h, d) in enumerate(B):
-        wolfbed((x, y - .8, z - .1), w * .88, 60 + k)
-    lantern((-19.6, -6.4, .9), 1.7); tube('bone', [(-8.6, -8.6, .5), (-6.6, -9.4, .6)], .3, 5)
+    F.snow((23.4, -5, 11.6), (9.6, 5.4, 2.6), .9); DRIFT[0] = 0
+    deep = lambda T, c, n, op, th, near=None: np.where((T == 'hole') & (c[:, 1] < np.where(c[:, 0] > 12, -3, 0)), 'abyss', ice_tone(T, c, n, op, th, near))
+    body(F, 2750, lambda x, y, z: (z > -3) & (y < 16) & (abs(x) < 40.5) & (z < 41), deep)
+    howler(at(23.4, -6.6, 11.2, rz=6, s=1))
+    # the bed: hides heaped up in the middle of the mouth, a ring of old antlers and bones round it
+    for k, (dx, dy, dz, rx, ry, rz, m, t, hair) in enumerate(((0, 4.4, 1.6, 11, 4.6, 5.4, 'fur', 0, 0), (-5.6, 1, 1.0, 6, 4, 4.4, 'fur_g', 14, 5), (5.8, .8, 1.0, 6.2, 4, 4.0, 'fur_l', -12, 5), (.2, -.8, 1.5, 6.0, 3.8, 3.0, 'fur', 8, 7), (-4.4, -3.6, .3, 5.2, 2.6, 1.3, 'fur_l', -10, 6), (5, -3.8, .2, 5, 2.4, 1.2, 'fur_g', 12, 6))):
+        pelt((-9 + dx, -3.4 + dy, dz), (rx, ry, rz), m, t, 5, 900 + k, 11, .3, hair)
+    antlers(at(-20.6, -9.4, .4, rz=24, s=1.25)); antlers(at(4, -10.2, .3, rz=-38, s=1.0)); bones_((-9, -10.6, .1), 6, 21, 5)
+    lantern((-22.4, -7.6, 1.4), 1.7)
 
 
-def burrow():
-    """a single burrow under a worn hump of ice, 20 wide, full of hides"""
-    F = Field((-13, -10, -4), (13, 12, 14), .5, 2)
-    F.ball('ice', (0, 3.6, 0), (10.6, 8, 11), 1, warp=.9, size=6); F.ball('ice', (-7.4, 0, 0), (4, 4, 5), 2); F.ball('ice', (7.6, .4, 0), (3.6, 4, 7), 2); F.ball('ice', (0, -1.8, 8), (6, 3, 2.2), 2, warp=.4)
-    F.put(lambda X, Y, Z: (np.sqrt((X / (4.8 * np.clip(1 - (Y + 4) / 26, .5, 1.1))) ** 2 + ((Z - .4) / np.where(Z > .4, 5, .8)) ** 2 + (np.maximum(0, Y - 2) / 6) ** 2) - 1) * 4, (-6, -9, -1), (6, 8, 6), 'hole', .8, warp=.3, size=3, cut=True)
-    for x, L in ((-4.4, 1.5), (-3, .9), (-.7, 2.1), (1.5, 1.1), (3.9, 1.9)):
-        F.hang.append(((x, -3.8 + abs(x) * .16, 6.6 - .06 * x * x), L, .42, (0, 0)))
-    F.snow((0, 3, 11), (8, 6, 3), 1.1); drift(F, -8, -4, 5, 1.6); drift(F, 8, -3.6, 5, 1.2)
-    body(F, 560, lambda x, y, z: (z > -2.4) & (y < 8)); wolfbed((0, -4.2, .2), 4.4, 9, ('fur_g', 'fur_l', 'fur'))
+def howler(M):
+    """a wolf of clear ice, howling (it looks to -X), 15 long and 16 high: drawn for its outline"""
+    F = Field((-12, -4.6, -1), (12, 4.6, 19), .42, 9); T = lambda P, R, k=.6, **a: F.tube('ice_l', P, R, k, **a)
+    T([(-3.4, 0, 8.6), (0, 0, 8.2), (3.8, 0, 8.0)], [2.8, 2.05, 2.0]); F.ball('ice_l', (-3.8, 0, 7.6), (2.7, 2.1, 3.3), .8)  # chest, belly, rump
+    T([(-3.0, 0, 9.4), (-4.7, 0, 11.6), (-5.7, 0, 13.6)], [2.8, 2.35, 1.75]); T([(-5.9, 0, 13.8), (-7.0, 0, 14.9), (-8.0, 0, 16.3), (-8.4, 0, 16.9)], [1.7, .95, .72, .4], .35)  # neck and mane, the muzzle to the sky
+    T([(-7.0, 0, 13.9), (-8.2, 0, 14.6), (-9.0, 0, 15.2)], [.8, .5, .3], .12)  # the open jaw
+    for y in (-.95, .95):
+        T([(-4.8, y, 14.6), (-3.5, y * 1.3, 16.0), (-2.5, y * 1.5, 16.9)], [.95, .62, .1], .2)  # ears laid back
+    for (x, z), (u, w), r in (((-2.3, 11.8), (-.4, 11.4), .9), ((-1.4, 10.4), (.8, 10.4), .8), ((-5.7, 10.0), (-7.0, 8.4), .9), ((-5.4, 8.2), (-6.4, 6.4), .8), ((-6.2, 11.8), (-7.4, 10.6), .75)):  # tufts of the mane and the chest
+        T([(x, 0, z), (u, 0, w)], [r, .08], .25)
+    for y, x in ((-1.2, -1.2), (1.2, .9)):  # forelegs, hind legs with the hock
+        T([(-3.9 + x * .5, y, 6.6), (-4 + x, y, 3.4), (-4.2 + x, y, .5), (-5.1 + x, y, .2)], [1.4, .85, .66, .62], .35)
+        T([(3.8 + x * .4, y, 7.2), (3.2 + x, y, 4.8), (5.2 + x, y, 2.9), (4.7 + x, y, .5), (3.8 + x, y, .2)], [2.0, 1.35, .72, .62, .6], .35)
+    T([(5.0, 0, 8.6), (7.2, 0, 7.4), (8.9, 0, 5.2), (9.6, 0, 2.4)], [.8, 1.35, 1.25, .1], .35)  # the tail
+    F.snow((1.4, 0, 10.2), (4.6, 2.6, 2), .85)
+
+    def tone(T, c, nn, op, th, near):
+        k = near(nn[:, 2] * .9 - nn[:, 0] * .35 + np.clip(op, 0, 1) * .3, 2); return np.where((T == 'snow') & (nn[:, 2] > .3), 'snow', np.where(k > -.02, 'ice_l', 'ice')).astype(object)
+    for m, (V, Q, N) in F.mesh(680, None, tone).items():
+        k = len(G.setdefault(m, ([], []))[0]); add(m, V, Q, True, M); R = M.to_3x3().normalized(); NR.setdefault(m, {}).update({k + i: R @ Vector(v) for i, v in enumerate(N)})
+    for x, z, a, L, w, y in ((-3.6, 14.2, -28, 2.6, .8, -1), (-2.7, 12.8, -36, 3, .9, -1), (-1.6, 11.4, -30, 3, .9, -1), (-6.9, 12.2, -118, 2.6, .8, -.8), (-6.4, 10.2, -122, 3, .9, -1.2), (-5.6, 7.4, -108, 2.4, .8, -1.4), (8.6, 6.4, -30, 2.2, .7, -.6), (9.2, 4.4, -44, 2.4, .7, -.6)):  # locks along the outline: the mane, the chest, the tail
+        t = math.radians(a); e = Vector((-math.sin(t), 0, math.cos(t))) * w; p = Vector((x, y, z)); b = p + Vector((math.cos(t) * L, -.1, math.sin(t) * L)); o = Vector((0, -.35, 0))
+        add('ice_l', [p + e, p - e, p + (b - p) * .3 + o, b], [(0, 2, 1), (0, 3, 2), (1, 2, 3), (0, 1, 3)], False, M)
+
+
+def antlers(M):
+    """a shed pair of great antlers and a long bone, heaped"""
+    for s in (-1, 1):
+        A = spline([(s * .5, 0, .4), (s * 2.2, .5, 1.6), (s * 3.4, .8, 3.8), (s * 3.0, .6, 6.4)], 2); tube('bone', A, [.42, .4, .38, .33, .28, .2, .05], 4, M=M)
+        for i, d in ((2, (.6, -1.4, 2.2)), (4, (1.8, -.5, 1.5)), (5, (-1.5, -.6, 1.5))):
+            tube('bone', [A[i], A[i] + Vector((s * d[0], d[1], d[2]))], [.3, .05], 4, M=M, caps=False)
+    tube('bone', [(-2.6, -1.2, .4), (2.8, -.7, .6)], .36, 4, M=M)
 
 
 def burrow_02():
@@ -946,7 +972,7 @@ def ground(name):
 MODELS = {k: globals()[k] for k in 'fall_great fall_left fall_right arch column curtain shards hump stone bankdrift'.split()}
 MODELS |= {f'icicles_0{v + 1}': (lambda v=v: icicles(v)) for v in (0, 1)} | {f'serac_0{v}': (lambda v=v: serac(v)) for v in (1, 2)} | {f'floe_0{v + 1}': (lambda v=v: floe(v)) for v in (0, 1, 2)}
 MODELS |= {f'ground_{k}': (lambda k=k: ground(k)) for k in ('lake', 'brook', 'pond', 'path')}
-MODELS |= {k: globals()[k] for k in 'camp fangs door icehole needles crag bivouac shaft rift throne mammoth furbed bones tracks packden burrow burrow_02'.split()}
+MODELS |= {k: globals()[k] for k in 'camp fangs door icehole needles crag bivouac shaft rift throne mammoth furbed bones tracks packden burrow_02'.split()}
 
 
 def lin(h):

@@ -145,12 +145,12 @@ for b, d, v in ((340, 42, 1), (280, 42, 1), (138, 46, 2), (15, 40, 2), (200, 42,
 put('floe_02', 205, 17, 140, 1.1, dy=-.05); put('tracks', 140, 6, 100, 1.3, dy=.03); put('tracks', 201, -14, -100, 1.1, dy=-.05); ring('shards', 4, 62, 56)
 
 # 5 the Wolf Den ------------------------------------------------------------------------------------------------------
-ring('packden', 5, 268, 63, s=1, lights=[((-18.6, -9, 3), WARM, 26, 2.2), ((3, -12, 9), TEAL, 32, 1.4)])
-ring('burrow_02', 5, 322, 56, s=1.2, turn=10); ring('burrow', 5, 3, 57, s=1.0, turn=-8); ring('burrow', 5, 205, 57, s=[1.35, 1.1, .92], turn=-34); ring('burrow_02', 5, 143, 54, s=[.95, 1.05, 1.1], turn=-12, lights=[((0, -9, 8), DEEP, 34, 1.3)])
-wall('stone', 5, 304, 2, turn=6, s=[.8, .7, .5]); wall('serac_02', 5, 233, 2, turn=-5, s=[1.0, .75, .95]); wall('column', 5, 345, 4, s=.8, lights=[((0, -9, 10), DEEP, 34, 1.2)]); wall('curtain', 5, 170, 6, s=[.8, 1, 1]); wall('column', 5, 120, 5, s=.8); wall('curtain', 5, 58, 3, s=.9)
-for b, d, v in ((0, 36, 2), (90, 30, 2), (180, 38, 2), (228, 38, 2), (300, 38, 2)):
+ring('packden', 5, 268, 63, s=1, lights=[((-15, -3, 6.5), WARM, 30, 2.4), ((15, -15, 18), TEAL, 30, 1.6)])  # the one great den; the others are low dens of rock
+ring('burrow_02', 5, 3, 57, s=1.0, turn=-8); ring('burrow_02', 5, 205, 57, s=[1.25, 1.1, .85], turn=-34); ring('burrow_02', 5, 143, 54, s=[.95, 1.05, 1.1], turn=-12, lights=[((0, -9, 8), DEEP, 34, 1.3)]); ring('hump', 5, 332, 57, s=[1, 1, .7])
+wall('stone', 5, 311, 2, turn=6, s=[.8, .7, .5]); wall('serac_02', 5, 226, 2, turn=-5, s=[1.0, .75, .95]); wall('column', 5, 345, 4, s=.8, lights=[((0, -9, 10), DEEP, 34, 1.2)]); wall('curtain', 5, 170, 6, s=[.8, 1, 1]); wall('column', 5, 120, 5, s=.8); wall('curtain', 5, 58, 3, s=.9)
+for b, d, v in ((0, 36, 2), (116, 33, 2), (180, 38, 2), (222, 38, 2), (318, 36, 2)):
     ice(5, b, d, v)
-ring('furbed', 5, 285, 49.5 + 6, s=.9); ring('bones', 5, 222, 51, s=1.1); ring('bones', 5, 330, 50, s=1.0, turn=80); put('floe_03', 26, -112, 110, 1, dy=.03); ring('shards', 5, 250, 51)
+ring('furbed', 5, 285, 49.5 + 6, s=.9); ring('bones', 5, 222, 50.5, s=1.1); ring('bones', 5, 330, 50, s=1.0, turn=80); put('floe_03', 26, -112, 110, 1, dy=.03); ring('shards', 5, 250, 51)
 
 for k in ('lake', 'brook', 'pond', 'path'):
     put('ground_' + k, 0, 0, y=-.1 if k == 'lake' else 0, fine=True)
