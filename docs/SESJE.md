@@ -18683,3 +18683,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   i sale bossów `azgor`, `morvane`, `vaelgrath` (krótsze nazwy) do importu od nowa.
 - `tools/kit/{cave_models,boss_halls}.py` (`mesh_name`), `Logic/CaveRooms.within`, `AreaController` (nazwa sali po teleporcie), testy
   `cavemodels.spec`, `caverooms.spec`. Bez Studio.
+
+## 2026-12-24 miasto R29: odmiany chat, sztandary klas, równy teren
+- 7 modeli (chaty-warianty v3, choragwie-uliczne v3): `Data/Kit`, `TownGen/Props` (flagi placów), `KitColors`; karczma bez muru z
+  tyłu (`city_tavern_01`, podmieniany plik) i bez pagórka, Stół Wojenny na płaskim bruku (`Data/Town/Models`). Paczka i
+  `CO-WGRAC-miasto-R29.txt` w `art/zespol/miasto/do_importu/`. Bez Studio.

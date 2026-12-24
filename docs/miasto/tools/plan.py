@@ -1175,6 +1175,7 @@ def _infill(lots):
                 for a in APPROACHES if not a.get("pavement")]
     blocked += [Point(x, z).buffer(4) for x, z in WELLS] + [Point(x, z).buffer(4) for x, z, _ in NPCS.values()]
     blocked.append(Point(325, 122).buffer(24))  # the knoll behind the inn (drawn by Logic/TownTerrain, not height_at)
+    blocked.append(Point(-257, 289).buffer(5))  # the alchemists' slope over Dolna (a house there stood in the ground)
     blocked.append(Point(298, 174).buffer(17))  # the shooting range (Logic/TownFurniture.SCENES)
     blocked = unary_union(blocked)
     inner = WALL_POLY.buffer(-16)
@@ -1193,10 +1194,12 @@ def _infill(lots):
             sizes = ([(15, 14), (14, 13), (12, 12)] if style == "cottage" else [(16, 16), (14, 15), (13, 15)]) if village \
                 else rng.sample([(16, 18), (15, 17), (14, 17)], 3) + [(13, 16), (12, 15), (12, 13)]
             for w, d in sizes:
-                off = ln_["half"] + (3.0 if village else 1.5) + d / 2
+                # R29: the village's houses stand a little back and askew, each its own way
+                back, turn = (rng.choice([0, 0.8, 1.6, 2.4]), rng.choice([-7, -4, -2, 2, 4, 7])) if village else (0, 0)
+                off = ln_["half"] + (3.0 if village else 1.5) + back + d / 2
                 x = round(ax + ux * (t + w / 2) + nx * off, 1)
                 z = round(az + uz * (t + w / 2) + nz * off, 1)
-                rot = rot_for_front(-nx, -nz)
+                rot = (rot_for_front(-nx, -nz) + turn) % 360
                 poly = rect_poly(x, z, w, d, rot)
                 if t + w > ln or not inner.contains(poly) or poly.intersects(blocked):
                     continue
