@@ -349,7 +349,7 @@ local M = {
 		["Data/DamageNumbers"] = "wygląd",
 		["Data/Elements"] = "wygląd",
 		-- prices of the older outfits remade on body B: 500 or 600, the remade ones are the cheaper ones (owner 2026-12-23);
-		-- R14: outfit_lc_nightlord_black 1400 -> 600, outfit_lc_wanderer_indigo 1100 -> 500
+		-- R14: outfit_lc_nightlord_black 1400 -> 600, outfit_lc_wanderer_indigo 1100 -> 500; R15: outfit_lc_rose_starry 1300 -> 600
 		["Data/Cosmetics"] = "wygląd",
 		["Data/CosmeticStyles"] = "wygląd", -- 2026-12-12: every aura, trail and weapon effect its own layers (world and wardrobe)
 		["Data/CosmeticLights"] = "wygląd", -- 2026-12-22: the pieces of the worn lights (wisps, a lantern)

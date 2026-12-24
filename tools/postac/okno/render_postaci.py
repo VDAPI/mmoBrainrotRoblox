@@ -43,6 +43,7 @@ GLB = {
     "wilcza_skora": "R11/wilcza_skora/v4", "czarnoksieznik": "R12/czarnoksieznik/v3", "gwiezdny_mag": "R12/gwiezdny_mag/v3",
     "druid_jesieni": "R13/druid_jesieni/v3", "cien": "R13/cien/v3", "hrabia": "R13/hrabia/v3",
     "wladca_nocy": "R13/wladca_nocy/v3", "wedrowiec_zmierzchu": "R13/wedrowiec_zmierzchu/v3",
+    "gwiezdna_suknia": "R13/gwiezdna_suknia/v7",
 }
 FROM_FBX = ("straznik_bramy", "astrolog")
 HIDES_HAIR = {"wyrocznia", "wydmowy_biegacz", "zelazny_lord", "mieszczanin", "wedrowiec", "pogromca", "gwiezdny_mag", "cien",
