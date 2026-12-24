@@ -8829,3 +8829,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (znaczniki ciosów w jaskiniach): w jaskiniach i kryptach pola ciosów rysują się o `Config.Telegraph.caveRaise` (0,4)
   wyżej, bo płaskie modele (tory, deski, mech, jezioro) sięgają 0,55 nad ziemię. Posadzki sal bossów muszą zostać pod
   `Config.Telegraph.lift`.
+
+- 2026-12-24 (miasto, przegląd krytyczny): kolory części modeli dobiera `Logic/KitPaint` po nazwie, także po początku i końcu nazwy (Import 3D
+  bierze czasem nazwę siatki); w modelach miasta ciemne drewno jest jaśniejsze, a tkaniny mniej nasycone. Szyby (`okna`) w dzień są ciemnym
+  szkłem, w nocy świecą (`TownFxController`).
+- 2026-12-24 (miasto, układ): zamiast wapienia bruk; `APPROACHES` w `plan.py` prowadzi bruk do 5 bram i wejść budynków, `INFILL` stawia 13
+  kamienic, które zamykają Rynek i ulicę Kupiecką (zniknęły chaty h001, h002, h028, h032).

@@ -18600,3 +18600,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 
 ## 2026-12-24 znaczniki ciosów nad podłogami jaskiń
 - `Vfx/GroundTelegraph` (`raise`), `Vfx/HazardFx`, `Config.Telegraph.caveRaise`, test posadzek w `tests/bosshalls.spec`.
+
+## 2026-12-24 miasto: pierzeje Rynku, bruk i kolory (po przeglądzie krytyka)
+- `Logic/KitPaint` + test, `Util/KitAssets`, `Util/TownModels`, `TownFxController`, `BlueprintBuild`; `docs/miasto/tools/plan.py`
+  (`APPROACHES`, `INFILL`, `PLAZA`), `Data/Town/city`, `tests/townterrain.spec`. Nie widziane jeszcze w Studio.
