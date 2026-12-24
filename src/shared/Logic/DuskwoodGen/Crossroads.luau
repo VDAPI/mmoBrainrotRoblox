@@ -166,7 +166,7 @@ local function yard(env: Env.Env, out: { Build })
 	end
 	for i, s in SCENES do
 		local kind = s[1]
-		local b = Kit.build(ctx, `CultYard_{i}_{kind}`, "hunthome", s[2], s[3], s[4])
+		local b = Kit.build(ctx, `CultYard_{i}_{kind}`, "traces", s[2], s[3], s[4])
 		Homes.KINDS[kind](b.bp, function(lx: number, lz: number): number
 			return Kit.gy(ctx, b, lx, lz)
 		end, Rng.new(Rng.seedOf(b.name)))

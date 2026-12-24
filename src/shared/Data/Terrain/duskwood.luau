@@ -294,8 +294,9 @@ local shape: Types.Shape = {
 			noise = 1.4,
 		},
 		-- the manor's rise
-		-- (2026-12-24: 126 x 102 for 92 x 74, under the enlarged ruins)
-		{ x = -130, z = -440, rx = 126, rz = 102, rot = 0, y = 13, cliff = 26, noise = 0.5 },
+		-- (2026-12-24: 126 x 102 for 92 x 74 in the open world, under the enlarged ruins)
+		{ x = -130, z = -440, rx = 126, rz = 102, rot = 0, y = 13, cliff = 26, noise = 0.5, layout = "open" },
+		{ x = -130, z = -440, rx = 92, rz = 74, rot = 0, y = 13, cliff = 26, noise = 0.5, layout = "closed" },
 	},
 	gorges = {
 		{
