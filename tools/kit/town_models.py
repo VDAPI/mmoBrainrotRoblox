@@ -1664,6 +1664,9 @@ KIT = {
     **{'city_retain_%s_%s' % (k, n): 'mur-oporowy v3_%s_%s.glb' % (pl, l)
        for k, pl in (('low', 'niski'), ('mid', 'sredni'), ('high', 'wysoki')) for n, l in (('01', '22'), ('02', '9'))},
     'city_retain_midpost_01': 'mur-oporowy v3_naroznik_sredni.glb',  # the low post has no corner in the plan
+    # miasto R33 (2026-12-25): the trades' signs on the townhouses (Data/Kit "prop:shop*")
+    **{'city_shopsign_%s_01' % k: 'szyldy-ulic v1_%s.glb' % pl for k, pl in
+       (('beer', 'piwo'), ('anvil', 'kowadlo'), ('herbs', 'ziola'), ('antlers', 'poroze'), ('bread', 'chleb'))},
     'city_retain_highpost_01': 'mur-oporowy v3_naroznik_wysoki.glb',  # R32: the cathedral's terrace
     # miasto R22 (2026-12-23): the castle rock's buttress (Data/Kit "cliff:post"; the modules are R28's below)
     'city_cliff_post_01': 'skala-zamkowa v3_naroznik.glb',
