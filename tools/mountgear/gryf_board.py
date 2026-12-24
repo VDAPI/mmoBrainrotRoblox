@@ -66,14 +66,15 @@ def faces(baked):
 
 
 def wings(h, baked, frames):
-    """Per pose and gear piece: faces that cross the wings (the armour of the wings themselves apart: how far a feather comes
-    out of its sheath; deeper than 0.12 is the far wall of the sheath, not a clash)."""
+    """Per pose and gear piece: faces that cross the wings (the red gusset does on purpose: it runs on inside the wing roots).
+    Apart: how far a feather comes out through the hoops, and out of its own blade."""
     m, tri = h.st.m, faces(baked)
     nm = np.array([p.name for p in baked.st.pieces])[baked.piece[tri[:, 0]]]
     part = np.array([p.part for p in baked.st.pieces])[baked.piece[tri[:, 0]]]
     wf = m.faces[h.wings[m.faces].all(1)]
     own = L.Clash(m, baked, h.wings)
-    own.tri, own.edge, own.part = own.tri[part == "Skrzydla"], own.edge[part == "Skrzydla"], own.part[part == "Skrzydla"]
+    k = np.char.startswith(nm.astype(str), "hoop")
+    own.tri, own.edge, own.part = own.tri[k], own.edge[k], own.part[k]
     out = {}
     for tag, f in frames:
         if tag not in ("stanie", "klus0", "galop3", "galop7", "lot_gora", "lot_dol", "szybowanie"):
@@ -86,6 +87,16 @@ def wings(h, baked, frames):
             c.setdefault(k, set()).add(q)
         deep = [x[1] for x in own.find(f, G0, reach=0.12) if not x[4]] if len(own.tri) else []
         out[tag] = {"sciany_rzedu_w_skrzydle": {k: len(v) for k, v in sorted(c.items())}, "pioro_przez_okucie_max": round(max(deep, default=0), 3), "probek": len(deep)}
+    blades = {}
+    for k, q in h.blades.items():  # how far each feather comes out of its own blade, up to the collar
+        g = baked.rest
+        bv = tree(g, tri[nm == k])
+        ring = g[np.unique(tri[nm == k.replace("sheath", "sheathring")])].mean(0)
+        far = np.linalg.norm(g[np.unique(tri[nm == k])] - ring, axis=1)
+        d = L.unit(g[np.unique(tri[nm == k])][far.argmax()] - ring)
+        q = q[(q - ring) @ d > 0.05]
+        blades[k] = [len(q), round(max([bv.find_nearest(Vector(x.tolist()))[3] for x in q if not L.parity_inside(bv, Vector(x.tolist()))], default=0.0), 3)]
+    out["pioro_poza_ostrzem"] = blades
     return out
 
 
@@ -154,7 +165,7 @@ def run(h, baked, paths, a, frames, info):
         info["skrzydla"] = wings(h, baked, frames)
         tri = faces(baked)
         info["granatowy_rzad_widoczny_proc"] = {t: LB.old_stirrups(h, baked, L.pose_points(m, x, baked.rest, baked.W) if x else baked.rest, tri, x)
-                                                for t, x in frames if t in ("stanie", "klus0", "klus3", "galop0", "galop3", "galop5", "galop7")}
+                                                for t, x in ride}
         rs = {n: rider(n) for n in BOTH}
         info["nogi_i_buty"] = LW.summary(LW.legs(h, baked, ride, rs))
         info["nogi_i_buty"] = json.loads(json.dumps(info["nogi_i_buty"]).replace("(sam lew)", "(sam gryf)"))
@@ -248,14 +259,23 @@ def run(h, baked, paths, a, frames, info):
         sh = [("PO", y, p, mid, 7.1, None, None) for y, p in ((38, 14), (90, 5), (150, 26))]
         new = views(None, (720, 660), 28, 2, sh)
         baked.ob.hide_render = True
-        before = set(bpy.data.objects)
-        bpy.ops.import_scene.gltf(filepath=os.path.join(L.HERE, "..", "..", CFG["old"]))
-        old = views(None, (720, 660), 28, 2, [("PRZED (w grze dzis)",) + x[1:] for x in sh])
-        for o in list(bpy.data.objects):
-            if o not in before:
-                bpy.data.objects.remove(o, do_unlink=True)
+        rows = []
+        for lab, glb in (("DZIS w grze", os.path.join(L.HERE, "..", "..", CFG["old"])), ("PRZED (poprzednia wersja)", a.prev)):
+            if not glb:
+                continue
+            before = set(bpy.data.objects)
+            bpy.ops.import_scene.gltf(filepath=glb)
+            rows += views(None, (720, 660), 28, 2, [(lab,) + x[1:] for x in sh])
+            for o in list(bpy.data.objects):
+                if o not in before:
+                    bpy.data.objects.remove(o, do_unlink=True)
         baked.ob.hide_render = False
-        W.sheet(old + new, 3, f("przed_po"), f"{CFG['title']}: u gory dzis, nizej {v}")
+        W.sheet(rows + new, 3, f("przed_po"), f"{CFG['title']}: u gory dzis w grze, na dole {v}")
+    if want("gaps"):  # where the old blue tack used to show: the wing roots and the gap behind the shoulder plate, at a full gallop
+        views("szczeliny", (640, 560), 20, 4, [(f"{g}: {lab}", y, p, t, o, by[g], None) for g in ("galop0", "galop4", "galop5") for lab, y, p, t, o in (
+            ("nasada skrzydel z gory", 168, 46, (0, 3.9, -0.5), 2.3), ("szczelina, bok", 90, 4, (0, 3.0, -0.85), 2.3),
+            ("szczelina, 3/4 przod", 50, 14, (0.6, 3.1, -0.85), 2.4), ("drugi bok, 3/4 tyl", 235, 18, (-0.6, 3.2, -0.8), 2.6))],
+              f"{CFG['title']} {v}: nasada skrzydel i szczelina za naramiennikiem w galopie")
     if want("capes"):
         views("peleryny", (560, 520), 16, 4, [(f"{nm.replace('_', ' ')}, {g}", y, 24, (0, 4.1, 0.7), 6.4, fr, nm) for nm in CAPES for g, fr in (("stoi", stand), ("galop", gal)) for y in (180, 145)],
               f"{CFG['title']} {v}: trzy najszersze i najdluzsze peleryny gry")

@@ -1,7 +1,7 @@
 # postac.gryf_czaprak: Złoty Gryf, wpięcie w grę
 
-Wersja: v2. Kosmetyk `mountskin_griffin_gold` („Złoty Gryf”, wierzchowiec `mount_royal`, 1100).
-Źródło: `tools/mountgear/gryf_zloty.py --variant v2`; wspólna baza gryfa: `gryf_baza.py`; plansze i pomiary: `gryf_board.py`.
+Wersja: v3. Kosmetyk `mountskin_griffin_gold` („Złoty Gryf”, wierzchowiec `mount_royal`, 1100).
+Źródło: `tools/mountgear/gryf_zloty.py --variant v3`; wspólna baza gryfa: `gryf_baza.py`; plansze i pomiary: `gryf_board.py`.
 Pliki: `/mnt/project-files/zespol/postac/R16/gryf_zloty/`. Kod gry się nie zmienia.
 
 ## Co importuje właściciel (Studio)
@@ -9,7 +9,7 @@ Pliki: `/mnt/project-files/zespol/postac/R16/gryf_zloty/`. Kod gry się nie zmie
 
 ## Co robi integrator (repo)
 - Skopiować GLB do `art/mounts/gear/gear_mountskin_griffin_gold.glb`, jeśli właściciel chce go w publicznym repo.
-- Ikona: `v2_ikona.png` w miejsce `kosmetyki/mountskin_griffin_gold`: `tools/icons/import_ui.py --only kosmetyki`
+- Ikona: `v3_ikona.png` w miejsce `kosmetyki/mountskin_griffin_gold`: `tools/icons/import_ui.py --only kosmetyki`
   (potem przywrócić MAP_FRAMES, `tools/mountgear/README.md`).
 - `src/shared/Data/Cosmetics.luau`, wpis `mountskin_griffin_gold`: `color` „#9E1B1B” -> „#5E1018”, `color2` „#D4AF37” -> „#C4922F”.
   Potem `npm run data` w `wiki/`.
@@ -22,6 +22,10 @@ Pliki: `/mnt/project-files/zespol/postac/R16/gryf_zloty/`. Kod gry się nie zmie
 - v2: gęste złote pióra na aksamitnym fartuchu, napierśnik z nitami i wgnieceniem, łańcuch z małym rubinem, siodło w rowku między nasadami
   skrzydeł, zakryty granatowy i złoty rząd modelu, obręcze na ogonie, ostrogi na nagolennikach,
   koniec starego paska ubrany w skórę ze złotym okuciem.
+
+- v3: ciemnoczerwony skórzany klin od klapy pod naramiennik i między nasadami skrzydeł (granat: 0% w staniu, najwyżej 0,9% w kłusie i galopie),
+  czaprak i klapa przycięte z przodu, proste ostrza wzdłuż osi piór, gładkie zamknięte blachy na zgięciu, strzemiona spod małej klapki na
+  siodle i dalej od naramiennika, mniejsza korona na klapie, spokojniejsze złoto. 8726 trójkątów z 10000.
 
 ## Uwagi
 - Gra nie rusza dziś skrzydłami gryfa (QuadRigs: „the folded wings stay”) i nie ma lotu; pozy skrzydeł na planszy są próbne.

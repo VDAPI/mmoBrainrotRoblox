@@ -2,9 +2,9 @@
 long feathers of both wings and gilt hoops on their bend, so the wings themselves are armed; the rider's cape never hides
 them. Crimson velvet in folds and gilt feathers over the croup, a breastplate under the hackle, a chain of office, a crown.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I gryf_zloty.py --variant v2 --out DIR [--only measure | sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I gryf_zloty.py --variant v3 --out DIR [--only measure | sheet,close,...] [--fast]
 
-Variants: v1a (chosen, grown into v2) = the armed wings; v1b = a second pair of gilt wings spread from the haunches. Saddle,
+Variants: v1a (chosen, grown into v3) = the armed wings; v1b = a second pair of gilt wings spread from the haunches. Saddle,
 cloth, girth, stirrups and the sheaths come from gryf_baza.py."""
 
 import math
@@ -24,8 +24,8 @@ RUBY = "#7E0A15"
 def styles():
     st = B.base_styles()
     for k in range(3):
-        st["plume%d" % k] = gold(60 + k, [lay_vane(10 + k, 0.8, 0.020)], None, 1, 8, dens=1.3, sheen=("v", 0.30, 0.14, 0.45))
-        st["hoop%d" % k] = gold(70 + k, [lay_enamel(0.44, 0.60, seed=k)] if k == 0 else [lay_vane(9, 0.5, 0.020)], dict(where="bottom", offset=0.05, spacing=0.11), 3, 16)
+        st["plume%d" % k] = gold(60 + k, [lay_vane(9 + k, 0.8, 0.020, 0.45, worn=0.5, seed=60 + k)], None, 1, 8, dens=1.3, sheen=("v", 0.30, 0.14, 0.45))
+        st["hoop%d" % k] = gold(70 + k, [lay_enamel(0.44, 0.60, seed=k)] if k == 0 else [lay_vane(7, 0.5, 0.020, 0.32, worn=0.85, seed=70 + k)], dict(where="bottom", offset=0.05, spacing=0.11), 3, 16)
         st["breast%d" % k] = gold(30 + k, [lay_scallop()] if k else [lay_flutes(), lay_blow()], dict(where="edges" if k == 0 else "bottom", offset=0.13 if k == 0 else 0.10, spacing=0.15, size=(0.020, 0.030)), 5, 30)
         st["pauld%d" % k] = gold(40 + k, [lay_flutes(9)] if k == 0 else [lay_scallop()], dict(where="bottom", offset=0.10, spacing=0.14, size=(0.018, 0.027)), 5, 24)
     st["mantle"] = dict(kind="cloth", col=CRIMSON, weave=0.05, weave_period=0.028, mottle=0.12, slub=0.03, fold_amount=0.75, layers=[
@@ -182,18 +182,30 @@ class GoldGriffin(GriffinSet):
             e2 = np.cross(ax, e1)
             th = np.radians(np.linspace(-120, 120, 40))
             d = (np.cos(th)[None, :, None] * e1[:, None] + np.sin(th)[None, :, None] * e2[:, None]) * m
-            sh = L.Shell(st.m, L.face_mask(st.m, self.wings), np.repeat((c * m)[:, None], 40, 1), d, reach=0.9, soft=1.8)
-            for k, (a, z, w) in enumerate(((0.02, 0.36, 72), (0.26, 0.60, 78), (0.50, 0.84, 74), (0.74, 1.0, 62))):
+            sh = L.Shell(st.m, L.face_mask(st.m, self.wings), np.repeat((c * m)[:, None], 40, 1), d, reach=0.9, soft=1.0)
+            # one smooth sheet over all the feathers of the bend: low waves round and along, lifted until nothing stands out
+            S, T = np.meshgrid(s, np.linspace(-120, 120, 40), indexing="ij")
+            basis = lambda a, b: np.stack([a ** i * f for i in range(4) for f in (1 + 0 * b, np.cos(np.radians(b)), np.sin(np.radians(b)), np.cos(np.radians(2 * b)), np.sin(np.radians(2 * b)))], -1)  # noqa: E731
+            on = np.abs(T) < 84
+            q = np.linalg.lstsq(basis(S[on], T[on]), sh.R[on], rcond=None)[0]
+            fit = basis(S, T) @ q
+            lift = np.array([max(0.0, (sh.R - fit)[max(0, i - 3):i + 4][on[max(0, i - 3):i + 4]].max()) for i in range(26)])
+            for _ in range(8):
+                lift[1:-1] = np.maximum(lift[1:-1], (lift[:-2] + lift[2:]) / 2)
+            sh.R = fit + lift[:, None]
+            for k, (a, z, w) in enumerate(self.HOOPS):
                 u = 0.5 + np.linspace(-w, w, 9) / 240
                 q = np.linspace(-1, 1, 9)
                 rows, nn = [], []
-                for f, off in ((1.0, 0.095), (0.5, 0.080), (0.0, 0.050)):
-                    v = a + (z - a) * f + 0.05 * f * (1 - q ** 2) - 0.03
-                    rows.append(sh.at(v, u, off + 0.012 * k))
+                for f, off in ((1.0, 0.075), (0.5, 0.045), (0.0, 0.012)):  # each start lies under the end of the one before
+                    v = a + (z - a) * f + 0.04 * (f - 0.0) * (1 - q ** 2)
+                    rows.append(sh.at(v, u, off))
                     nn.append(sh.n(v, u))
                 rows, nn = np.array(rows), np.array(nn)
-                st.plate(f"hoop{k}{sd}", rows[:, ::sd], "goldp", "hoop%d" % (k % 3), self.b_wing[sd], "Skrzydla", nn[:, ::sd], thick=0.05, roll=0.012, sides="blr",
+                st.plate(f"hoop{k}{sd}", rows[:, ::sd], "goldp", "hoop%d" % (k % 3), self.b_wing[sd], "Skrzydla", nn[:, ::sd], thick=0.04, roll=0.0, sides="tblr" if k == 0 else "blr",
                          uv="norm", share="hoop%d" % (k % 3) if k % 3 else "hoopa", dens=1.0)
+
+    HOOPS = ((0.03, 0.32, 72), (0.24, 0.56, 76), (0.48, 0.79, 74), (0.71, 0.97, 64))
 
     # ------------------------------------------------------------------------------------------------ chest and shoulders
     def breast(self):
@@ -239,6 +251,10 @@ class GoldGriffin(GriffinSet):
              (((2.58, 1.32, 1.12), (2.90, 1.27, 1.09), (3.22, 1.18, 1.00)), -2.12, -1.06),
              (((2.18, 1.31, 1.10), (2.50, 1.26, 1.10), (2.80, 1.18, 1.04)), -2.04, -1.07))
 
+    @staticmethod
+    def half(a, b, q):
+        return lambda pos: a(pos) * (1 - q) + b(pos).mean(0) * q
+
     def pauldrons(self):
         """Three lames a shoulder, one smooth dome: they cover the blue breast straps modelled into the griffin; the rear edge
         stays ahead of the rider's toes, the front one closes in on the hackle."""
@@ -250,11 +266,13 @@ class GoldGriffin(GriffinSet):
                 for i, (y, xm, xe) in enumerate(prof):
                     edge = np.where(q < 0, xe - (0.10 if k == 0 else 0.0), xe)  # the front closes in on the hackle
                     z = (z0 + z1) / 2 + (z1 - z0) / 2 * q * (0.80 if k == 0 and i == 3 else 1)
-                    dip = 0.16 * np.abs(q) ** 2.2 - 0.05 * np.exp(-(q / 0.25) ** 2) if i == 0 else -0.14 * np.abs(q) ** 2 * (i / 3) * (k == 0)
+                    dip = (0.24 if k == 0 else 0.16) * np.abs(q) ** 2.2 - 0.05 * np.exp(-(q / 0.25) ** 2) if i == 0 else -0.14 * np.abs(q) ** 2 * (i / 3) * (k == 0)
                     rows.append(np.stack([sd * (edge + (xm - edge) * (1 - np.abs(q) ** 2.8)), y + dip, z], -1))
                 rows = np.array(rows)
                 nn = L.grid_normals(rows, V(sd, 0.2, 0))
                 b = self.rigid(rows[1, 4] - nn[1, 4] * 0.1, self.shoulder_skin, 40) if k else self.b_strap[sd]
+                if k:  # and half with the plate above, so that a raised leg pushes no lame through the next
+                    b = self.half(b, self.b_strap[sd], (0, 0.75, 0.50)[k])
                 st.plate(f"lame{k}{sd}", rows[:, ::-sd], "goldp", "pauld%d" % k, b, "Naramienniki", nn[:, ::-sd], thick=0.055, roll=0.014, sides="tblr" if k == 0 else "blr", dens=1.1)
                 if k == 0:
                     p = rows[1, 4] + nn[1, 4] * 0.01
@@ -380,4 +398,4 @@ class GoldGriffin(GriffinSet):
 
 
 if __name__ == "__main__":
-    B.run(GoldGriffin, styles, "gear_mountskin_griffin_gold", "Zloty Gryf", "art/mounts/gear/gear_mountskin_griffin_gold.glb", "v2")
+    B.run(GoldGriffin, styles, "gear_mountskin_griffin_gold", "Zloty Gryf", "art/mounts/gear/gear_mountskin_griffin_gold.glb", "v3")

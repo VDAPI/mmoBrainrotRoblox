@@ -13,7 +13,10 @@ Facts every griffin set must respect (model space of the mount, studs, x 0 = the
   wings, the haunches and the tail;
 - the rider's thighs and shins (|x| 0.56-1.2, z -0.65..0.1) pass through the wings in the game's own seat, without any gear;
 - his boots fill |x| 0.63-1.47, y 3.08-4.3, z -0.87..0.12: shoulder armour ends at z -0.97;
-- the hackle hangs over the chest down to y 2.7: armour goes under it."""
+- the hackle hangs over the chest down to y 2.7: armour goes under it;
+- the old blue harness ahead of the saddle (z -1.1..-0.6) hangs on the neck and foreleg bones and swings away from any stiff
+  plate in a gallop: only pieces with its own weights hide it (`gusset`, `strap_ends`). In front of the girth the raised
+  foreleg sweeps back to z -0.5 below y 2.6: cloth and flap are cut back there."""
 
 import argparse
 import math
@@ -62,17 +65,22 @@ def gold(seed, layers=(), rivets=None, dents=4, wear=16, col=GOLD, patina=0.28, 
     return dict(kind="brass", col=col, patina=patina, density=dens, layers=lay)
 
 
-def lay_vane(rays=15, sweep=0.55, shaft=0.018, dark=0.55, tip=1):
-    """A feather beaten in sheet: a raised shaft down the middle (U 0.5), barbs sweeping toward the tip (V 0), a few splits."""
+def lay_vane(rays=15, sweep=0.55, shaft=0.018, dark=0.55, tip=1, worn=0.0, seed=11):
+    """A feather beaten in sheet: a raised shaft down the middle (U 0.5), barbs sweeping toward the tip (V 0), a few splits.
+    `worn`: how far the barbs are rubbed smooth in broad patches (0..1), so that they never read as even stripes."""
     def f(cv):
         a = np.abs(cv.su)
+        keep = 1.0
+        if worn:
+            q = P.value_noise(cv.h, cv.w, max(6, cv.ppu * 0.22), np.random.default_rng(seed))
+            keep = 1 - worn * smooth(-0.35, 0.25, q)
         ph = (cv.sv * tip + a * sweep * 2.0) / (cv.H / rays)
         g = np.abs(np.modf(ph + 50)[0] - 0.5) * 2
         r = np.sin(np.floor(ph) * 12.9898) * 43758.5
         split = (r - np.floor(r)) > 0.80
-        out = smooth(shaft * 1.5, shaft * 3.0, a)
+        out = smooth(shaft * 1.5, shaft * 3.0, a) * keep
         cv.mul(1 - out * dark * np.exp(-(g / np.where(split, 0.36, 0.20)) ** 2))
-        cv.img = L.mix(cv.img, GOLD_E, out * np.exp(-((g - 0.62) / 0.18) ** 2) * 0.30)
+        cv.img = L.mix(cv.img, GOLD_E, out * np.exp(-((g - 0.62) / 0.18) ** 2) * 0.30 * min(1.0, dark / 0.55))
         k = 1 - smooth(shaft * 0.7, shaft, a)
         cv.img = L.mix(cv.img, GOLD_E, k * 0.75)
         cv.mul(1 - 0.5 * np.exp(-((a - shaft * 1.6) / (shaft * 0.5)) ** 2))
@@ -152,7 +160,7 @@ def crown_cut(d, at):
 def base_styles(cloth=CRIMSON, hide=LEATHER, figure=(crown, crown_cut)):
     """Styles of every piece of the base; a set overrides what makes it its own."""
     st = {}
-    st["cantle"] = gold(18, [lay_vane(13, 0.9, 0.022)], dict(where="top", offset=0.05, spacing=0.10), 4, 22, sheen=("v", 0.55, 0.2, 0.4))
+    st["cantle"] = gold(18, [lay_vane(9, 0.9, 0.022, 0.28, worn=0.9, seed=18)], dict(where="top", offset=0.05, spacing=0.10), 4, 22, sheen=("v", 0.55, 0.2, 0.4))
     st["pommel"] = gold(19, [], None, 1, 10)
     st["stirrup"] = gold(20, [lay_enamel(0.16, 0.24, seed=6)], dict(where="edges", offset=0.035, spacing=0.09), 2, 14)
     st["tread"] = gold(21, [], None, 1, 20, col="#7D5A20", sheen=None)
@@ -160,7 +168,7 @@ def base_styles(cloth=CRIMSON, hide=LEATHER, figure=(crown, crown_cut)):
     st["padded"] = leather(hide, 2, layers=[lay_quilt()], rub_col="#96604A")
     for sd in (-1, 1):
         st["flap%d" % sd] = leather(hide, 3, layers=[
-            L.lay_stitches((0.15,), seed=4, col="#C9A45A"), lay_tooled(-sd, *figure, box=(-0.35, 0.07, 0.27, 0.76), ground="#1E0C0A", raised="#A07038"),
+            L.lay_stitches((0.15,), seed=4, col="#C9A45A"), lay_tooled(-sd, *figure, box=(-0.355, -0.04, 0.31, 0.68), ground="#1E0C0A", raised="#A07038"),
             lay_light_rim(col="#A6713F")], stitch=False, rub=0.28, rub_col="#8A4F3A")
     st["strap"] = leather(LEATHER_D, 4, rub=0.30)
     st["girth"] = leather("#3A1B14", 14, rub=0.25, stitch=False, layers=[lay_band()])
@@ -168,12 +176,12 @@ def base_styles(cloth=CRIMSON, hide=LEATHER, figure=(crown, crown_cut)):
     st["fender"] = leather(hide, 16, layers=[L.lay_stitches((0.045,), col="#C9A45A", seed=9), lay_light_rim(col="#A6713F")], stitch=False, rub=0.35)
     st["bowrim"] = leather(LEATHER_D, 7, layers=[lay_bow_rim()], stitch=False, rub=0.0)
     st["under"] = dict(kind="cloth", col=CRIMSON_D, weave=0.05, mottle=0.12, fold_amount=0.0, layers=[lay_velvet(8)])
-    st["withers"] = gold(25, [lay_enamel(0.30, 0.70, seed=8)], None, 1, 8)
+    st["gusset"] = leather("#43131A", 26, layers=[lay_light_rim(col="#7E2E34")], rub=0.30, rub_col="#8A3A3C")
     st["tonguepad"] = leather(hide, 5, layers=[lay_pads()], rub=0.3, rub_col="#96604A")
     st["cloth"] = dict(kind="cloth", col=cloth, weave=0.05, weave_period=0.028, mottle=0.12, slub=0.03, fold_amount=0.0, layers=[
         lay_velvet(8), lay_border(0.17), ZL.lay_wear(0.20, 0.10)])
     st["nail"] = gold(22, [], None, 0, 3, sheen=None)
-    st["sheath"] = gold(23, [lay_vane(11, 1.0, 0.016, 0.42)], None, 1, 10, sheen=None, dens=1.3)
+    st["sheath"] = gold(23, [lay_vane(9, 1.0, 0.016, 0.24, worn=0.8, seed=23)], None, 1, 10, sheen=None, dens=1.3)
     st["collar"] = gold(24, [lay_enamel(0.30, 0.70, seed=3)], None, 0, 6, sheen=None)
     st["tassel"] = dict(kind="cloth", col=GOLD, weave=0.0, mottle=0.10, fold_amount=0.0, edge_light=0.0, layers=[
         L.lay_grad([(0, "#7A5A22"), (0.45, "#D0A650"), (0.62, "#3A2410"), (0.70, CRIMSON), (1, CRIMSON)])])
@@ -182,16 +190,19 @@ def base_styles(cloth=CRIMSON, hide=LEATHER, figure=(crown, crown_cut)):
 
 # ---------------------------------------------------------------------------------------------------------- the griffin
 class GriffinSet(LionSet):
-    TREAD = V(1.055, 3.072, -0.415)  # the lion's stirrup under this rider's sole
+    TREAD = V(1.055, 3.072, -0.335)  # the lion's stirrup under this rider's sole
     BARREL = 184
     YC = 2.90
-    # the five long feathers of the +X wing: tip, how far back from it the sheath starts, how far past it the blade runs
+    # the five long feathers of the +X wing: tip, how far back from it the blade starts, how far past it the blade runs
     # (the two low ones stay short: the longest capes end just beside them)
-    FEATHERS = ((V(1.87, 5.02, 0.70), 0.46, 0.24), (V(2.10, 4.60, 1.39), 0.72, 0.28), (V(2.05, 4.25, 1.86), 0.76, 0.28),
-                (V(1.73, 3.84, 1.96), 0.74, 0.16), (V(1.28, 3.75, 1.51), 0.56, 0.12))
+    # and roughly how it lies
+    FEATHERS = ((V(1.87, 5.00, 0.70), 0.44, 0.40, (0.55, 0.05, 0.83)), (V(2.10, 4.63, 1.38), 0.52, 0.46, (0.56, -0.03, 0.83)),
+                (V(2.05, 4.29, 1.84), 0.52, 0.46, (0.42, -0.12, 0.90)), (V(1.75, 3.89, 1.95), 0.46, 0.24, (0.41, -0.33, 0.85)),
+                (V(1.31, 3.77, 1.50), 0.42, 0.18, (0.10, -0.50, 0.86)))
 
     def __init__(self):
         st = self.st = L.Set("mount_royal")
+        self.blades = {}  # blade -> the points of its feather (for the check)
         m = st.m
         p, gr = m.pos, m.vgroup
         x = p[:, 0]
@@ -249,9 +260,8 @@ class GriffinSet(LionSet):
             self.sides[sd] = shell(~self.wings & ~self.mane, org, np.broadcast_to(V(sd, 0, 0), (nv, nu, 3)), soft=1.2)
         self.shoulder_skin = main & np.isin(gr, ["neck", "limb", "torso"]) & (p[:, 2] < -0.8) & (p[:, 1] > 1.2) & (p[:, 1] < 3.6) & (np.abs(x) > 0.5)
 
-        def b_strap(sd):  # the top shoulder lame goes with the straps it hides: the mean of their weights
-            w = m.W[self.strap & (x * sd > 0.5) & (p[:, 1] > 3.1)].mean(0)
-            return lambda pos: np.repeat(w[None], len(pos), 0)
+        def b_strap(sd):  # the top shoulder lame goes with the straps it hides, bending a little: the mean of many
+            return L.surface_bind(st, self.strap & (x * sd > 0.5) & (p[:, 1] > 3.1), 220)
         self.b_strap = {sd: b_strap(sd) for sd in (-1, 1)}
         # chest from the front, under the hackle
         nv, nu = 36, 50
@@ -342,71 +352,76 @@ class GriffinSet(LionSet):
         return np.array(out).reshape(np.asarray(pts).shape[:-1])
 
     # ------------------------------------------------------------------------------------------------ wings
-    def feather(self, tip, back, sd):
-        """The run of one long feather, measured on the wing: (tip, direction toward the tip, across, normal, half width and
-        half thickness as functions of the distance back from the tip)."""
-        q = self.st.m.pos[self.wings]
-        q = q[q[:, 0] * sd > 0.5] * [sd, 1, 1]
-        i = np.argmin(((q - tip) ** 2).sum(1))
+    def _wing_graph(self):
+        if not hasattr(self, "_wg"):
+            from scipy.sparse import coo_matrix
+            m = self.st.m
+            u, inv = np.unique(np.round(m.pos * 500).astype(int), axis=0, return_inverse=True)
+            q, F = u / 500, inv.ravel()[m.faces[self.wings[m.faces].all(1)]]
+            e = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+            w = np.linalg.norm(q[e[:, 0]] - q[e[:, 1]], axis=1) + 1e-6
+            self._wg = q, coo_matrix((w, (e[:, 0], e[:, 1])), shape=(len(q),) * 2).tocsr(), np.unique(F)
+        return self._wg
+
+    def feather(self, tip, back, sd, lie=(0.42, -0.15, 0.88)):
+        """One long feather, followed over the wing's own mesh from its tip (never the feathers beside it): (tip, straight
+        direction toward the tip, across, normal, its points relative to the tip, their distance back from it)."""
+        from scipy.sparse.csgraph import dijkstra
+        q, A, on = self._wing_graph()
+        q = q * [sd, 1, 1]
+        i = on[np.argmin(((q[on] - tip) ** 2).sum(1))]
+        far = dijkstra(A, directed=False, indices=i, limit=back + 0.1)
+        near = np.isfinite(far) & (far > 0)
         tip = q[i]
-        d = unit(V(0.38, -0.25, 0.9))
-        for _ in range(6):
-            s = (tip - q) @ d
-            r = np.linalg.norm(q - tip + s[:, None] * d, axis=1)
-            on = (s > 0.05) & (s < back * 0.9) & (r < 0.15)
-            d = unit(tip - q[on].mean(0)) if on.sum() > 4 else d
-        s = (tip - q) @ d
-        w = q - tip + s[:, None] * d
-        on = (s > -0.01) & (s < back) & (np.linalg.norm(w, axis=1) < 0.17)
-        e = np.linalg.eigh(np.cov(w[on].T))[1]
+        w0, d = q[near] - tip, unit(V(*lie))
+        for _ in range(8):  # its own body only: what lies round its line (at the root the next feather is welded to it)
+            s = -(w0 @ d)
+            w = w0 + s[:, None] * d
+            on = np.linalg.norm(w, axis=1) < 0.17
+            k = on & (s > 0.10) & (s < 0.46)
+            mid = (w[k].max(0) + w[k].min(0)) / 2
+            d = unit(d - 0.5 * mid / s[k].mean())
+        w, s = w[on & (s < back + 0.05)], s[on & (s < back + 0.05)]
+        k = s > 0.08
+        e = np.linalg.eigh(np.cov(w[k].T))[1]
         ax = unit(e[:, 2] - d * (e[:, 2] @ d))
         n = unit(np.cross(d, ax))
         if n[0] + n[1] < 0:
             n = -n
-        ax = np.cross(n, d)
-        return tip, d, ax, n, w[on], s[on]
+        return tip, d, np.cross(n, d), n, w, s
+
+    # a blade's section: a flat hexagon, two sharp edges and a bevelled flat on each face
+    BLADE = np.array([(1, 0), (0.28, 1), (-0.28, 1), (-1, 0), (-0.28, -1), (0.28, -1)], float)
 
     def sheaths(self, slot="goldp", style="sheath"):
-        """A gilt blade slid over the end of every long feather: a flat four-edged sheath that runs on past the feather into a
-        point, a collar at its mouth. Moves with the wing."""
+        """A gilt blade slid over the end of every long feather: one straight, flat, bevelled blade along the feather's own axis,
+        just wide enough to hold all of its free end, that runs on past the tip into a point; a collar at its mouth. Moves
+        with the wing."""
         st = self.st
         for sd in (-1, 1):
             m = V(sd, 1, 1)
-            for i, (tip, back, reach) in enumerate(self.FEATHERS):
-                t, d, ax, n, w, s = self.feather(tip, back, sd)
-                hs = np.array([back, back * 0.72, back * 0.40, 0.10, -0.10, -reach])
-                rows, mids = [], []
-                # the feather's middle, half width and half thickness along it, each as one smooth line
-                hh, mx, mn, wx, wn = np.linspace(0.06, back, 9), [], [], [], []
-                for h in hh:
-                    on = np.abs(s - h) < 0.11
-                    pa, pn = (w[on] @ ax, w[on] @ n) if on.sum() > 2 else (np.zeros(1), np.zeros(1))
-                    mx.append((pa.max() + pa.min()) / 2)
-                    mn.append((pn.max() + pn.min()) / 2)
-                    wx.append(np.ptp(pa) / 2)
-                    wn.append(np.ptp(pn) / 2)
-                A = np.stack([hh, hh ** 2], 1)
-                cx, cn = np.linalg.lstsq(A, np.array(mx), rcond=None)[0], np.linalg.lstsq(A, np.array(mn), rcond=None)[0]
-                fx, fn = np.polyfit(hh, wx, 1), np.polyfit(hh, wn, 1)
-                for h in hs:
-                    k = np.clip((h + reach) / (reach + 0.12), 0, 1) ** 0.75
-                    q = max(h, 0.0)
-                    half = np.clip(np.polyval(fx, q) + 0.055, 0.100, 0.20) * (k if h < 0.12 else 1)
-                    thick = np.clip(np.polyval(fn, q) + 0.068, 0.070, 0.15) * (k if h < 0.12 else 1)
-                    mid_ = ax * (cx[0] * q + cx[1] * q * q) + n * (cn[0] * q + cn[1] * q * q)
-                    c = t - d * h + mid_ + n * 0.05 * (1 - k) * 1.2  # the free end turns out a little
-                    mids.append(c)
-                    if h == -reach:
-                        break
-                    rows.append([c + ax * half, c + n * thick, c - ax * half, c - n * thick])
+            for i, (tip, back, reach, lie) in enumerate(self.FEATHERS):
+                t, d, ax, n, w, s = self.feather(tip, back, sd, lie)
+                a, b = w @ ax, w @ n
+                ca, cb = (a.max() + a.min()) / 2 * 0.5, (b.max() + b.min()) / 2 * 0.5  # (half way: the tip stays inside too)
+                taper = lambda h: 0.82 + 0.18 * np.clip(h / back, 0, 1)  # noqa: E731
+                a, b, k = np.abs(a - ca) / taper(s), np.abs(b - cb) / taper(s), s < back + 0.02
+                thick = np.clip(b[k].max() + 0.045, 0.070, 0.135)
+                half = np.clip((a[k] / (1 - 0.72 * np.clip(b[k] / thick, 0, 0.95))).max() + 0.028, 0.110, 0.190)
+                rows = []
+                for h, g, f in ((back, 1.0, 1.0), (0.02, 0.82, 0.86), (-0.42 * reach, 0.50, 0.55)):
+                    c = t - d * h + ax * ca + n * cb
+                    rows.append([c + ax * half * g * x + n * thick * f * y for x, y in self.BLADE])
                 rows = np.array(rows)
+                point = t + d * reach + ax * ca + n * cb
                 st.grid(f"sheath{i}{sd}", rows * m, slot, style, self.b_wing[sd], "Skrzydla", closed=True, uv="norm",
-                        share="sheath%d" % (i % 3), inside=rows.reshape(-1, 3).mean(0) * m, caps=(None, mids[-1] * m), dens=1.25)
+                        share="sheath%d" % (i % 3), inside=rows.reshape(-1, 3).mean(0) * m, caps=(None, point * m), dens=1.25)
                 m0 = rows[0].mean(0)
                 r0 = rows[0] - m0
-                g = np.array([m0 - d * e + r0 * k for e, k in ((0.055, 1.02), (0.04, 1.20), (-0.045, 1.20), (-0.06, 1.0))])
+                g = np.array([m0 - d * e + r0 * k + unit(r0) * o for e, k, o in ((0.055, 0.9, -0.02), (0.045, 1, 0.022), (-0.045, 1, 0.022), (-0.055, 0.98, 0))])
                 st.grid(f"sheathring{i}{sd}", g * m, slot, "collar", self.b_wing[sd], "Skrzydla", closed=True, uv="norm", share="sheathring",
                         inside=g.reshape(-1, 3).mean(0) * m, dens=1.2)
+                self.blades[f"sheath{i}{sd}"] = (w + t) * m
 
     # ------------------------------------------------------------------------------------------------ saddle
     # half width of the seat along z: it lies in the V between the wing roots
@@ -416,45 +431,96 @@ class GriffinSet(LionSet):
     def flap_low(z):
         z = np.asarray(z, float)
         q = (z - 0.20) / 0.66
-        return 100 - 12 * np.clip(q, 0, 1.2) ** 3 - 6 * smooth(-0.30, -0.95, z)
+        return 100 - 12 * np.clip(q, 0, 1.2) ** 3 - 34 * smooth(-0.35, -1.05, z)  # (its front corner is cut off, clear of the elbow)
 
-    def cloth(self, z0=-1.05, z1=0.98):
+    def cloth(self, z0=-0.95, z1=0.98):
         """The saddle cloth: velvet with a laurel border, over all of the gold blanket modelled into the griffin."""
         for sd in (-1, 1):
-            z = np.linspace(z0, z1, 12)
-            q = (z - z0) / (z1 - z0)
-            low = np.interp(z, (-1.05, -0.6, -0.2, 0.2, 0.6, 0.98), (2.20, 2.20, 2.26, 2.50, 2.62, 2.72))  # above the elbow that swings back
-            swell = 0.065 * smooth(-0.45, -0.70, z)
+            q = np.linspace(0, 1, 12)
             h = np.linspace(0, 1, 6)
-            hang = np.array([self.at_y(z, low + (3.10 - low) * a, sd, 0.030 + 1.3 * swell + 0.022 * max(0, 1 - 2.5 * a) * np.cos(q * 5 * 2 * math.pi)) for a in h])
+            hang = []
+            for a in h:  # the front edge runs back toward the hem: the foreleg swings through where a corner would hang
+                z = z0 + 0.58 * (1 - a) ** 0.6 + (z1 - z0 - 0.58 * (1 - a) ** 0.6) * q
+                low = np.interp(z, (-1.05, -0.72, -0.45, -0.2, 0.2, 0.6, 0.98), (2.62, 2.40, 2.28, 2.28, 2.50, 2.62, 2.72))
+                swell = 0.065 * smooth(-0.45, -0.70, z)
+                hang.append(self.at_y(z, low + (3.10 - low) * a, sd, 0.030 + 1.3 * swell + 0.022 * max(0, 1 - 2.5 * a) * np.cos(q * 5 * 2 * math.pi)))
+            hang = np.array(hang)
             N = L.grid_normals(hang, V(sd, 0, 0))
             self.st.plate(f"shabrack{sd}", hang[:, ::sd], "velvet", "cloth", self.b_cloth, "Czaprak", N[:, ::sd], thick=0.035, sides="blr", dens=0.95)
 
+    def gusset(self):
+        """Dark red leather laid close over the whole of the old blue harness ahead of the saddle (buckles, girth strap, breast
+        strap, the band between the wing roots): from under the flaps to well under the shoulder plates, in one piece over the
+        withers. Every point takes the weights of what lies right under it, so no stride opens a gap."""
+        st, m = self.st, self.st.m
+        p = m.pos
+        under = (self.tack | (m.vgroup == "torso") | (m.vgroup == "limb")) & ~self.wings & ~self.mane & ~self.rosette
+        nv, nu = 56, 90
+        zz, th = np.linspace(-1.80, -0.05, nv), np.radians(np.linspace(-140, 140, nu))
+        org = np.stack([np.zeros((nv, nu)), np.full((nv, nu), 2.95), np.repeat(zz[:, None], nu, 1)], -1)
+        d = np.broadcast_to(np.stack([np.sin(th), np.cos(th), 0 * th], -1), (nv, nu, 3))
+        sh = L.Shell(m, L.face_mask(m, under), org, d, grow=3, soft=1.0, tight=1.0)
+        a = np.concatenate([-np.array(self.GUSSET_A)[::-1], self.GUSSET_A[1:]])
+        q = np.linspace(0, 1, 9)
+        front = np.interp(np.abs(a), (0, 30, 45, 66, 88, 115), (-1.28, -1.34, -1.66, -1.62, -1.22, -1.21))
+        back = np.interp(np.abs(a), (0, 18, 36, 46, 58, 85, 98, 115), (-0.12, -0.16, -0.40, -0.80, -0.62, -0.62, -0.62, -0.56))
+        z = front[None] + (back - front)[None] * q[:, None]
+        v, u = (z + 1.80) / 1.75, (a[None] + 140) / 280
+        P0, N = sh.at(v, u, 0.028 - 0.026 * smooth(0.6, 1.0, q)[:, None] * smooth(70, 90, np.abs(a))[None] - 0.018 * smooth(-1.15, -1.30, z)), sh.n(v, u)  # (its rear hem goes under the cloth)
+        near = under & (p[:, 2] < 0.2) & (p[:, 2] > -1.95) & (p[:, 1] > 1.9)
+        from scipy.spatial import cKDTree
+        near &= self.hidden | (cKDTree(p[self.hidden]).query(p)[0] > 0.26) & (p[:, 1] > 3.2)  # beside a strap: the strap's weights, not the leg's
+        st.plate("gusset", P0, "hide", "gusset", L.surface_bind(st, near, 3), "Czaprak", N, thick=0.02, sides="b", dens=0.6)
+
+    GUSSET_A = (0, 9, 18, 27, 36, 46, 56, 66, 77, 88, 98, 107, 115)
+
     def strap_ends(self):
-        """The old blue girth strap ends in a tip that swings with the elbow: it becomes a leather strap end with a gilt
-        chape, hung from under the cloth."""
-        st, p = self.st, self.st.m.pos
+        """The old blue girth strap runs back from the shoulder over a knot and ends in a tip that swings with the elbow. It
+        gets a leather skin of its very own shape, a little larger, point by point with its own weights: nothing else stays
+        round it in a gallop. A gilt chape on the tip."""
+        from scipy.spatial import cKDTree
+        st, m, p = self.st, self.st.m, self.st.m.pos
         for sd in (-1, 1):
-            old = self.hidden & (p[:, 0] * sd > 0.8) & (p[:, 1] < 2.45) & (p[:, 2] < -0.6) & (p[:, 2] > -0.95)
-            b = L.surface_bind(st, old, 3)
-            rows = []
-            for y in (2.30, 2.22, 2.14, 2.03, 1.87):
-                q = p[old & (np.abs(p[:, 1] - y) < 0.06)]
-                x0, x1 = np.sort([q[:, 0].min(), q[:, 0].max()])
-                z0, z1 = max(q[:, 2].min(), -0.80) - 0.04, min(q[:, 2].max(), -0.68) + 0.04
-                rows.append([V(x0 - 0.03, y, z0), V(x1 + 0.03, y, z0), V(x1 + 0.03, y, z1), V(x0 - 0.03, y, z1)])
-            rows = np.array(rows)
-            rows[0, :, 0] = sd * 0.90 + (rows[0, :, 0] - sd * 0.90) * 0.25  # tucked in behind the cloth
-            st.grid(f"strapend{sd}", rows, "hide", "strap", b, "Popreg", closed=True, uv="norm", inside=rows.reshape(-1, 3).mean(0), share="strapend")
-            m0 = rows[-1].mean(0)
-            g = np.array([m0 + V(0, dy, 0) + (rows[-1] - m0) * k for dy, k in ((0.14, 1.12), (0.13, 1.28), (0.0, 1.28), (-0.07, 0.7))])
-            st.grid(f"chape{sd}", g, "goldp", "collar", b, "Popreg", closed=True, uv="norm", inside=m0 + V(0, 0.03, 0), caps=(None, m0 - V(0, 0.09, 0)), share="chape", dens=1.2)
+            old = self.tack & (p[:, 0] * sd > 0.8) & (p[:, 1] < 2.65) & (p[:, 2] < -0.55) & (p[:, 2] > -1.15)
+            F = m.faces[old[m.faces].any(1)]
+            _, first, inv = np.unique(np.round(p[F.ravel()] * 500).astype(int), axis=0, return_index=True, return_inverse=True)
+            src, F = F.ravel()[first], inv.reshape(-1, 3)
+            q = p[src]
+            F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+            fn = unit(np.cross(q[F[:, 1]] - q[F[:, 0]], q[F[:, 2]] - q[F[:, 0]]))
+            n = np.zeros_like(q)
+            for i, f in enumerate(F):
+                for k in range(3):  # weighted by the corner's angle
+                    a, b = unit(q[f[k - 2]] - q[f[k]]), unit(q[f[k - 1]] - q[f[k]])
+                    n[f[k]] += fn[i] * math.acos(float(np.clip(a @ b, -1, 1)))
+            q = q + unit(n) * np.where(q[:, 1] < 2.34, 0.042, 0.026)[:, None]
+
+            def b(pos, tr=cKDTree(q), W=m.W[src]):
+                return W[tr.query(np.asarray(pos, float))[1]]
+            b.keep = old
+            st.solid(f"strapend{sd}", q, [tuple(int(i) for i in f) for f in F], "hide", "strap", b, "Popreg")
+            # the tip swings with the leg, the ring above it stays with the body: a rigid gilt chape on the one, a keeper on the other
+            y0 = p[old, 1].min()
+            near = old & (p[:, 1] < y0 + 0.17)
+            tip = near & (p[:, 1] < y0 + 0.05)
+            leg = m.W[tip].mean(0)
+            mine = np.abs(m.W - leg).sum(1) < 0.7
+            box = np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)], float)
+            for name, slot, style, on, up, down in (("chape", "goldp", "collar", near & mine, 0.035, 0.05), ("keeper", "hide", "strap", near & ~mine, 0.045, 0.035),
+                                                     ("knot", "goldp", "collar", old & (p[:, 1] > y0 + 0.31) & (p[:, 1] < y0 + 0.44) & (p[:, 2] > -0.80), 0.03, 0.03)):
+                lo, hi = p[on].min(0), p[on].max(0)
+                c, r = (lo + hi) / 2, (hi - lo) / 2 + 0.036
+                g = np.array([[V(c[0] + x * r[0] * k, y, c[2] + z * r[2] * k) for x, z in box] for y, k in ((hi[1] + up, 0.8), (hi[1] + up - 0.015, 1.0), (lo[1] - down + 0.03, 1.0), (lo[1] - down, 0.7))])
+                w = m.W[on].mean(0)
+                one = lambda pos, w=w: np.repeat(w[None], len(pos), 0)  # noqa: E731
+                st.grid(f"{name}{sd}", g, slot, style, one, "Popreg", closed=True, uv="norm", inside=c, caps=(g[0].mean(0), g[-1].mean(0) - V(0, 0.02 * (name == "chape"), 0)), share=name, dens=1.2)
 
     def saddle(self):
         """A narrow court saddle: a seat in the V of the wings, a gilt shell behind, a slim gilt horn in front, flaps that
         come out from under the wings."""
         st, b = self.st, self.b_saddle
         self.cloth()
+        self.gusset()
         self.strap_ends()
         for sd in (-1, 1):
             z = np.linspace(-1.07, 0.80, 11)
@@ -476,10 +542,9 @@ class GriffinSet(LionSet):
             P0, N = self.ov(zu[None], np.stack([lo, (lo + hi) / 2, hi]) * sd, 0.022)
             st.grid(f"under{sd}", P0[:, ::sd], "velvet", "under", self.b_flap, "Czaprak", inside=V(0, self.YC, 0), dens=0.6)
             # and on toward the seat, where the small feathers lie on the saddle: behind the wing roots only
-            zi = np.linspace(0.12, 0.80, 5)
-            P0, N = self.ov(zi[None], np.array([[34.0], [22.0], [10.0]]) * sd, 0.016)
+            zi = np.linspace(-0.24, 0.80, 7)
+            P0, N = self.ov(zi[None], np.array([[46.0], [34.0], [22.0], [8.0]]) * sd, 0.016)
             st.grid(f"underin{sd}", P0[:, ::sd], "velvet", "under", self.b_flap, "Czaprak", inside=V(0, self.YC, 0), dens=0.4)
-        self.withers()
         # a padded tongue from the seat to the hackle, in the V between the wing roots, over the old blue saddle bow
         zz, u = np.linspace(-1.08, -0.10, 10), np.linspace(-1, 1, 5)
         rows = []
@@ -518,6 +583,7 @@ class GriffinSet(LionSet):
         u, z = np.linspace(-1, 1, 11), np.linspace(-0.20, 1.03, 9)
         w = np.interp(z, *zip(*self.SEAT_W))
         crown_ = 4.20 + 0.10 * smooth(0.15, -0.2, z) + 0.16 * smooth(0.55, 1.03, z)
+        crown_ += 0.05 * smooth(0.25, 0.5, z)  # over the old seat, which is highest here
         low = 3.66 + 0.10 * smooth(0.3, -0.1, z)
         y = crown_[:, None] - (crown_ - low)[:, None] * np.abs(u)[None] ** 3.0
         for i in range(len(z)):  # drawn in, row by row, until it clears both wings
@@ -529,35 +595,17 @@ class GriffinSet(LionSet):
         st.plate("seat", rows, "hide", "seat", b, "Siodlo", L.grid_normals(rows, V(0, 1, 0)), thick=0.05, sides="b")
         # the lion's stirrups, fender and leather, on this back
         br = GriffinSet.br
-        self.br = lambda z, a, off=0.0: br(self, np.asarray(z) - 0.10, a, np.asarray(off) + 0.085)
+        self.br = lambda z, a, off=0.0: br(self, np.asarray(z) - 0.07, a, np.asarray(off) + 0.085)
         self.stirrups()
         del self.br
-        st.pieces = [q for q in st.pieces if not q.name.startswith("fender")]  # (here the flap reaches forward under the leather)
+        st.pieces = [q for q in st.pieces if not q.name.startswith("fender")]
+        for sd in (-1, 1):  # instead: a small skirt on the flap, up under the wing; the stirrup leather comes out from under it
+            z, u = np.linspace(-0.93, -0.42, 6), np.linspace(-1, 1, 6)
+            a = self.SKIRT[0] + (self.SKIRT[1] - 7 * np.abs(u)[None] ** 2.5 - self.SKIRT[0]) * np.linspace(1, 0, 4)[:, None]
+            P0, N = self.ov(z[None], a * sd, 0.165)
+            st.plate(f"skirt{sd}", P0[:, ::sd], "hide", "fender", self.b_flap, "Siodlo", N[:, ::sd], thick=0.05, dens=1.3)
 
-    def withers(self):
-        """A gilt strap across the withers, ahead of the wing roots, over the old blue one: from the tongue down under the
-        shoulder plates."""
-        st, m = self.st, self.st.m
-        old = self.tack & (m.pos[:, 1] > 2.9)
-        nv, nu = 14, 60
-        th = np.radians(np.linspace(-90, 90, nu))
-        org = np.stack([np.zeros((nv, nu)), np.full((nv, nu), 3.0), np.repeat(np.linspace(-1.36, -0.90, nv)[:, None], nu, 1)], -1)
-        d = np.broadcast_to(np.stack([np.sin(th), np.cos(th), 0 * th], -1), (nv, nu, 3))
-        sh = L.Shell(m, L.face_mask(m, old | (m.vgroup == "torso") & ~self.wings), org, d, soft=0.6, tight=1.0)
-        for sd in (-1, 1):
-            a = np.linspace(4, 72, 10)
-            rows = []
-            for z in (-1.28, -0.93):
-                o = np.full(10, 0.035)
-                v = (z + 1.36) / 0.46
-                p = sh.at(v, (a * sd + 90) / 180, o)
-                rows.append(p)
-            rows = np.array(rows)
-            for j in range(10):  # its rear edge stops at the wing root
-                while rows[1, j, 2] > -1.24 and not self.clear(rows[1, j][None], 0.035)[0]:
-                    rows[1, j, 2] -= 0.01
-            n = L.grid_normals(rows, V(0.4 * sd, 1, 0))
-            st.plate(f"withers{sd}", rows[:, ::sd], "goldp", "withers", L.surface_bind(st, old & (m.pos[:, 0] * sd > 0), 6), "Naramienniki", n[:, ::sd], thick=0.03, sides="tb", dens=0.9)
+    SKIRT = (26, 50)
 
     GIRTH_Z = -0.30
 
@@ -584,12 +632,30 @@ class GriffinSet(LionSet):
         """(the lion's; the griffin's own tack is under the cloth and the shoulder plates)"""
 
 
+RIGID = ("buckle", "tread", "wall", "eye", "sleeve", "coin", "tassel", "greave", "boss", "plume", "sheath", "hoop", "crown", "lame")
+
+
+def fit(h, baked, frames, rounds=6):
+    """Off the coat and off the old blue harness, in every pose."""
+    import gryf_board as B
+    f = [f for _, f in frames]
+    name = np.array([p.name for p in baked.st.pieces])
+    own = ("gusset", "strapend", "chape", "keeper", "knot")
+    for mask, on, most in ((h.coat & ~h.stride, lambda n: not n.startswith(own), 0.22),
+                           (h.hidden, lambda n: n.startswith("gusset"), 0.05)):  # these lie on the old harness only: a leg may pass over them
+        c = L.Clash(h.st.m, baked, mask, B.NOT_WORN)
+        k = np.array([on(n) for n in name[baked.piece[c.tri[:, 0]]]])
+        c.tri, c.part, c.edge = c.tri[k], c.part[k], c.edge[k]
+        L.settle(c, f, rounds=rounds, rigid=RIGID, most=most)
+
+
 def run(make, styles, gear, title, old, variant, close=None, boards=None):
     """Build, fit in every pose, paint, export, boards. `make(variant)` gives the set."""
     a = argparse.ArgumentParser()
     a.add_argument("--variant", default=variant)
     a.add_argument("--out", required=True)
     a.add_argument("--only", default="")
+    a.add_argument("--prev", default="")  # the GLB of the version before: a middle row on the board `before`
     a.add_argument("--fast", action="store_true")
     a = a.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -604,8 +670,7 @@ def run(make, styles, gear, title, old, variant, close=None, boards=None):
     if a.only == "tris":
         return None
     frames = B.poses(h, a.out)
-    L.settle(L.Clash(st.m, baked, h.coat & ~h.stride, B.NOT_WORN), [f for _, f in frames], rounds=2 if a.fast else 6,
-             rigid=("buckle", "tread", "wall", "eye", "sleeve", "coin", "tassel", "greave", "boss", "plume", "sheath", "hoop", "crown", "lame"))
+    fit(h, baked, frames, 2 if a.fast else 6)
     info = dict(trojkaty=baked.total(), wierzcholki=0, czesci=baked.tris, gestosc_px_na_stud=round(st.density, 1))
     if a.only == "measure":
         return B.run(h, baked, None, a, frames, info)
