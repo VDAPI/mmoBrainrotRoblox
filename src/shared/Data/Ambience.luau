@@ -1170,9 +1170,9 @@ local points: { [string]: { Point } } = {
 		{ x = -167, z = -19, radius = 30, sound = LANTERN_SWAY },
 	},
 	frostpeak_hold = {
-		{ x = -80, z = 66, radius = 50, sound = BIG_FIRE },
+		{ x = -95, z = 111, radius = 50, sound = BIG_FIRE },
 		{ x = 7, z = -5, radius = 50, sound = CRYSTAL_HUM },
-		{ x = 112, z = 100, radius = 40, sound = ICE_WHISPER },
+		{ x = 158, z = 140, radius = 40, sound = ICE_WHISPER },
 	},
 	frostpeak_cave = {
 		{ x = 80, z = 170, radius = 50, sound = COINS },

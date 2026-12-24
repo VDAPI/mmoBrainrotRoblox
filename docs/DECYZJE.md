@@ -8863,3 +8863,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   `far = true` (`Data/Horizons`, min. 1000 studów od środka) rysują się mimo to i znikają stopniowo przy przejściu granicy.
 - 2026-12-24 (miasto): Wyspa Sukiennic dostała kamienne nabrzeże jak pozostałe brzegi (`plan.py compute_quays(isle)`), a arena brukowany
   dziedziniec z flagami klas (bez poprzeczek, żeby nie było krzyża), koszami ognia i kramami (`PLAZA`, `Props` Flag*/Brazier).
+- 2026-12-24 (jaskinie R04b, gałąź, przed oceną właściciela): Zamarznięta Twierdza to osobny commit i osobna paczka; bez niej zostają stare
+  klocki. Grunt to kamień, więc światło domyślne (bez `PALE`). Modele, które teren gry krył bardziej niż plan, wysunięte o 1–3 st.
+  (`OUTWARD` w `twierdza/place.py`), nie przez zmianę terenu. Nazwa sali 4 („Kaplica”) zostaje.

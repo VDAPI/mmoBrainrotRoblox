@@ -18615,3 +18615,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   wystają o 0,2 studa dalej w bok (linia światła bez przerwy).
 - Narzędzia: `tools/postac/bron` (modele, rendery, plansze), `tools/studio/import_weapon_fx.luau`. Paczka:
   `garderoba/do_importu/efekty-broni` + `CO-WGRAC-efekty-broni.txt`. Bez Studio.
+## 2026-12-24 jaskinie R04b: wnętrze Zamarzniętej Twierdzy z Blendera (gałąź `zespol/jaskinie/twierdza-do-gry`, czeka na ocenę)
+- Sztuka `art/zespol/jaskinie/twierdza/` (v4, `WPISY.md`); `tools/kit/cave_models.py` (motyw `hold`) → GLB + `CO-WGRAC-jaskinie-R04b.txt` w
+  `do_importu/` i `Data/CaveModels/{Models/hold,Maps/frostpeak_hold}`.
+- `Data/CaveShapes.byMap.frostpeak_hold` i fixture, `Data/Ambience` (dwa dźwięki), test `cavemodels.spec`. Bez Studio.
