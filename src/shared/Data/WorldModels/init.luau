@@ -403,17 +403,25 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "whisper_circle",
+		-- 2026-12-24 (owner: too small): half as large again, room to fight all round the altar; the ridge's top is wide
+		-- enough for the plateau, its flanks fall as steeply as before
+		scale = 1.5,
+		-- the altar's slab and the hawthorn beside it, which the art's collision leaves out
+		fill = {
+			{ kind = "box", x = { -3.4, 3.4 }, y = { -2.3, 2.3 }, z = { 8, 11.2 } },
+			{ kind = "cyl", c = { 6, 4 }, r = 0.8, z = { 8, 14 } },
+		},
 		model = "world_whisper_circle_01",
 		map = "meadows",
 		role = "landmark",
 		at = { x = -345, z = -150 }, -- the ridge's top (plateau 25-27, the scarp east of x -322)
 		rot = 180, -- the gate and the path south down the ridge towards the merchant road
 		-- the plateau (8 .. 8.9 over the origin) on the ridge: the origin 8.4 under its lowest top
-		ground = { samples = { { 0, 0 }, { 0, -18 }, { 0, 18 }, { -14, 0 }, { 14, 0 } }, sink = 8.4 },
+		ground = { samples = { { 0, 0 }, { 0, -18 }, { 0, 18 } }, sink = 8.4 },
 		-- the ridge's top levelled with the plateau's grass (no collision of its own: feet stand on the terrain under it;
 		-- the model's own slope is cut at r 34)
 		pads = { { x = 0, y = 0, rIn = 34, rOut = 52, h = 8.6, material = "Grass" } },
-		clear = 40,
+		clear = 52, -- (to the levelled ground's edge: a tree keeps the height the map gave it)
 		persistent = false,
 		replacesBuilds = { "StoneCircle", "CircleLintel" },
 		sites = { "stonecircle" },

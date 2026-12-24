@@ -118,3 +118,21 @@ dlatego Elita stoi przed bramą. Punkty wydarzeń świata omijają teraz okolic�
 
 Koła 16 i 14 cmentarzyska leżały na zewnątrz jego wału. Przejście z placu do Elity II ma tam 9 studów (7 dla środka
 ciała): między prawym kłem a czaszką mamuta. Więcej wymagałoby skali ponad 2.
+
+## Szersze wejścia i Krąg Szeptów (2026-12-24)
+
+Wąskie wejście można poszerzyć bez zmiany skali: `pads` to widoczny teren, więc zaspa popiołu albo piasku zasypuje niski
+gruz, próg lub kłodę i idzie się po niej. Wysokość zaspy to wierzch kamienia, który ma zakryć. Kolizji sztuki nie ruszaj. Gdzie
+zaspa wchodzi w dziurę (`holes`), podziel dziurę: dziury są cięte po padach.
+
+| miejsce | skala | koła (największe / elita) | wejście przed → po | plac → elita przed → po |
+| --- | --- | --- | --- | --- |
+| `desert_tombs` | 1,48 bez zmian | 26,6 / 24,7, plac 20,2 | 8 → 23 | 8 → 18 (krótsza droga wprost na wschód: 11) |
+| `crab_cove` | 1,46 bez zmian | 33,4 (elita na łasze) / 18,1 (plac) | 6 → 16 | 27 → 27 |
+| `whisper_circle` | 1 → 1,5 | 12,8 → 18,0; w samym kręgu ok. 30 od środka do kamieni | 26 → 38 | – |
+
+- Grobowce: zaspa po zachodniej stronie końca alei (mur, cokół złamanego strażnika, niski gruz) i niska po wschodniej.
+  Aleja między posągami nadal wymaga skoku, wejściem jest zaspa.
+- Zatoka: wydma w wylocie wąwozu, na kłodzie i kopcu muszli. Wąwóz między skałami ma 16.
+- Krąg: między ołtarzem a bramą mieści się wolne koło 14, bo ołtarz stoi pośrodku. Koło 18 w tym miejscu wymagałoby
+  skali ok. 1,9, a wtedy nasyp sięga koryta strumienia pod wschodnim zboczem. `fill` daje kolizję ołtarzowi i pniu głogu.
