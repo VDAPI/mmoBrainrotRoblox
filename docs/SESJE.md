@@ -18549,3 +18549,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-23 kreator: kolor skóry na twarzy
 - Zgłoszenie właściciela: odcień skóry nie zmieniał twarzy. Przyczyna w imporcie (głowy, oczy, `beard_stubble` bez SurfaceAppearance).
   `tools/studio/sort_imports.luau` (`headTextures`), ostrzeżenie w `Util/AvatarBuild`, test `headb`. Wymaga uruchomienia `sort_imports`.
+
+## 2026-12-23 questy: niewidoczny wilk i inne puste miejsca
+- `Logic/QuestThings` (co i kiedy), `client/Util/QuestThings` (bryły), `QuestAnchorController` (`setThing`), łata `Snow` w `Data/Terrain/meadows`,
+  tryb `quests` w `tools/world_audit`, test `questthings`. Nowe rzeczy: wilk, dziki ogier, sieć, wspinacze pod śniegiem, kryształ na jeziorze,
+  3 wnyki, róg w lawinie, kamienie z runami przy kolosach, 3 tarcze Straży, ślady / krople oleju / róże z cierni celów `track`. Bez Studio.

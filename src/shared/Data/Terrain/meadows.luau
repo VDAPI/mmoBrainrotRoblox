@@ -461,6 +461,9 @@ return table.freeze({
 	-- Ground patches painted over the theme (first match wins).
 	patches = {
 		{ x = sites.wallow.x, z = sites.wallow.z, r = 18, material = "Mud" }, -- boar wallow
+		-- the frosted wolf of firstHunt (Data/Areas/meadows anchor frost_carcass, client/Util/QuestThings): snow in July,
+		-- seen from afar, and no waist-high terrain grass over the wolf
+		{ x = -640, z = 60, r = 9, material = "Snow" },
 		{ x = sites.banditCamp.x, z = sites.banditCamp.z, r = 72, material = "Ground" },
 		{ x = sites.goblinCamp.x, z = sites.goblinCamp.z, r = 76, material = "Ground" },
 		{ x = sites.hunterCamp.x, z = sites.hunterCamp.z, r = 10, material = "Ground" },

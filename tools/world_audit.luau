@@ -27,6 +27,8 @@
 -- (Data/WorldModels `scale`) divide by the scale for the art's. STEP: a step of it that was walked in the art's size and
 -- is over 2.2 now. tools/world_room.py reads a dump's free circles.
 -- cells' middles, a kit model may be a little smaller than its stand-in pieces.
+-- `quests` (2026-12-23): only the quest anchors: BARE = the player is told to use or read something at the anchor, but
+-- nothing is built within 10 studs of it and Logic/QuestThings has no thing for it (run it after a place is rebuilt).
 
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -66,7 +68,7 @@ local only: string? = nil
 local at: { number }? = nil
 local pit: { number }? = nil
 local shift = { 0, 0 }
-local deep, grid = false, false
+local deep, grid, questsOnly = false, false, false
 local dump: string? = nil
 local tunnelId: string? = nil
 local trace: { number }? = nil
@@ -86,6 +88,7 @@ for _, arg in process.args do
 		shift = { tonumber(sx) :: number, tonumber(sz) :: number }
 	end
 	deep = deep or arg == "deep"
+	questsOnly = questsOnly or arg == "quests"
 	local tx, ty, th = string.match(arg, "^trace=([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)$")
 	if tx and ty and th then
 		trace = { tonumber(tx) :: number, tonumber(ty) :: number, tonumber(th) :: number }
@@ -413,6 +416,55 @@ for _, land in Lands.list do
 	if gen then
 		addBuilds(gen.builds, land.x, land.z, land.id)
 	end
+end
+
+if questsOnly then
+	local REACH = 10
+	local function near(ax: number, az: number): boolean
+		local function close(x: number, z: number, r: { number }, hx: number, hy: number, hz: number): boolean
+			local ex = math.abs(r[1]) * hx + math.abs(r[2]) * hy + math.abs(r[3]) * hz
+			local ez = math.abs(r[7]) * hx + math.abs(r[8]) * hy + math.abs(r[9]) * hz
+			local dx, dz = math.max(0, math.abs(x - ax) - ex), math.max(0, math.abs(z - az) - ez)
+			return dx * dx + dz * dz < REACH * REACH
+		end
+		for _, p in buildPieces do
+			if p.tag ~= "trees" and close(p.x, p.z, p.r, p.size[1] / 2, p.size[2] / 2, p.size[3] / 2) then
+				return true
+			end
+		end
+		for _, list in modelSolids do
+			for _, s in list do
+				if close(s.c[1], s.c[3], s.r, s.half[1], s.half[2], s.half[3]) then
+					return true
+				end
+			end
+		end
+		return false
+	end
+	local QuestThings = require("../src/shared/Logic/QuestThings")
+	local Quests = require("../src/shared/Data/Quests")
+	local seen, bare = 0, 0
+	for _, list in { Quests.Main.list, Quests.Side.list } :: { any } do
+		for _, quest in list do
+			for _, o in quest.objectives do
+				if (o.type ~= "use" and o.type ~= "mechanic" and o.type ~= "track") or QuestThings.TRACES[o.action] then
+					continue
+				end
+				for _, id in o.anchors or { o.anchor } do
+					local a, map = Areas.anchorById(id)
+					if a and map == mapId then
+						seen += 1
+						if not QuestThings.THINGS[id] and not near(a.x + OX, a.z + OZ) then
+							bare += 1
+							print(`BARE {quest.id}: {id} ({a.x}, {a.z}) {o.action}`)
+						end
+					end
+				end
+			end
+		end
+	end
+	print(`{mapId}: {seen} quest objects, {bare} bare`)
+	process.exit(0)
 end
 
 -- Where the vertical line at (x, z) is inside the solid (grown sideways by `grow`): its low and high end.
