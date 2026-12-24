@@ -20,7 +20,7 @@ local models: { any } = {
 		rot = 180,
 		blend = 10,
 		special = { x = -220, z = -414, w = 30, d = 14 },
-		sign = { 16, -46 },
+		sign = { 14.5, -46 },
 		clear = {},
 	},
 	-- the Courtyard of the Iron Oath with its training yard on the castle hill, its stairs south to the upper town

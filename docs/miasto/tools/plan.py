@@ -811,6 +811,9 @@ APPROACHES = [
     # the arena's forecourt: from its porch to the street and east of it, where the crowd waits (clears the greens)
     dict(mat="Cobblestone", poly=[(222, -147), (304, -147), (304, -98), (292, -90), (256, -90), (244, -98), (222, -104)],
          court=True),
+    # R26: the barracks' forecourt: from the foot of its stairs to Koszarowa and the Trial Yard's walk
+    dict(mat="Cobblestone", poly=[(-366, -129.5), (-315, -129.5), (-315, -125.5), (-331, -117), (-338, -112), (-362, -112)],
+         court=True),
     # Kupiecka's pavements, 4 studs either side of the street between the houses' fronts
     dict(mat="Cobblestone", poly=[(262, 43), (340.4, 45), (433.7, 50), (432.3, 76), (339.6, 71), (262, 69)], pavement=True),
 ]
@@ -832,6 +835,8 @@ PLAZA = [
     dict(kind="Barrels", x=114, z=112, rot=90),
     # 2026-12-24 (the critic: the arena stood in a meadow of ball bushes): its forecourt: two rows of the four classes'
     # flags to the porch with fire bowls at their ends, hucksters and benches for the crowd on the east side
+    dict(kind="FlagWarrior", x=-359, z=-126), dict(kind="FlagWarrior", x=-319, z=-127),
+    dict(kind="Brazier", x=-349, z=-125.5), dict(kind="Brazier", x=-326, z=-124),
     dict(kind="FlagWarrior", x=243, z=-117), dict(kind="FlagMage", x=277, z=-117),
     dict(kind="FlagHunter", x=233, z=-117), dict(kind="FlagCleric", x=287, z=-117),
     dict(kind="Brazier", x=250, z=-119), dict(kind="Brazier", x=270, z=-119),
