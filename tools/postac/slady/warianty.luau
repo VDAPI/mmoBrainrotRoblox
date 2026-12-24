@@ -64,8 +64,7 @@ return {
 	boczny = function(walk: Any): Any
 		local list = {}
 		for i, stand in walk.stands do
-			list[i] =
-				with(stand, { across = stand.first % 2 == 1, sweep = if stand.every == 9 then stand.sweep else 25 })
+			list[i] = with(stand, { across = false, sweep = if stand.first == 4 then stand.sweep else 25 })
 		end
 		return with(walk, { stands = list })
 	end,

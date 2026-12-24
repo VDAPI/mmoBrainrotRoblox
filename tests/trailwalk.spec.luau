@@ -234,36 +234,58 @@ describe("TrailWalk", function()
 		end)
 	end)
 
-	it("the Blizzard blows a gust out to the side of every step, swept back, no two in a row alike", function()
-		local walk = (CosmeticStyles.list.trail_s1_snowdrift :: any).walk
-		local before = ""
-		run(walk, 16, 6, false, function(_, came)
-			for _, step in came do
-				local own, over, look = 0, 0, ""
-				for _, stand in walk.stands do
-					if TrailWalk.stands(stand, step, false) then
-						own += if stand.across then 0 else 1
-						over += if stand.across then 1 else 0
+	it(
+		"the Blizzard's gusts are swept back to no even beat: a step without one, two on one side, none as long",
+		function()
+			local walk = (CosmeticStyles.list.trail_s1_snowdrift :: any).walk
+			local look, ways, longs = {}, {}, {}
+			run(walk, 16, 6, false, function(_, came)
+				for _, step in came do
+					local own, small, side = 0, 0, 0
+					for _, stand in walk.stands do
+						if not TrailWalk.stands(stand, step, false) then
+							continue
+						end
 						local _, _, _, ux, uz = TrailWalk.place(stand, walk.life, step, 0.4)
 						expect(ux * step.side * (if stand.across then -1 else 1) > 0).toBe(true) -- outwards
 						local back = math.deg(math.asin(uz)) -- the run goes along -z
 						expect(back >= 10 and back <= 60).toBe(true)
-						look ..= if stand.across then "" else `{stand.texture}{stand.sweep}`
+						if stand.soft then
+							small += 1
+							expect(TrailWalk.stands(stand, step, true)).toBe(false) -- fewer of them on a phone
+							continue
+						end
+						own += 1
+						side = if ux > 0 then 1 else -1
+						if stand.first ~= 4 then
+							local high, _, long = TrailWalk.built(stand, step)
+							expect(math.abs(long - 1) <= 0.36 and math.abs(high - 1) <= 0.25).toBe(true)
+							table.insert(longs, long)
+							table.insert(ways, back)
+						end
 					end
+					expect(own).toBe(if step.n % 9 == 1 then 0 elseif step.n % 9 == 4 then 3 else 1)
+					expect(small <= 1).toBe(true)
+					look[step.n] = side
 				end
-				expect({ own == 1 or own == 3, over }).toEqual({ true, 1 })
-				expect(look == before).toBe(false)
-				before = look
-				expect(TrailWalk.stands(walk.stands[3], step, true)).toBe(false) -- half of them on a phone
+			end)
+			table.sort(ways)
+			table.sort(longs)
+			expect(ways[#ways] - ways[1] >= 18 and longs[#longs] - longs[1] >= 0.45).toBe(true)
+			-- never more than five turns from side to side in a row
+			local turns = 0
+			for n = 2, #look do
+				turns = if look[n] == -look[n - 1] and look[n] ~= 0 then turns + 1 else 0
+				expect(turns <= 5).toBe(true)
 			end
-		end)
-	end)
+		end
+	)
 
 	it("every 2 to 3 s a gust twice as long is torn off in 0.35 to 0.45 s, from its tip to its root", function()
 		local walk = (CosmeticStyles.list.trail_s1_snowdrift :: any).walk
 		local links: { any } = {}
 		for _, stand in walk.stands do
-			if stand.every == 9 then
+			if stand.first == 4 then
 				table.insert(links, stand)
 			end
 		end

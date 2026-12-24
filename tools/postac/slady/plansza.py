@@ -2,7 +2,7 @@
 
     python3 plansza.py PLATES_DIR FRAMES_DIR OUT_DIR [TRAIL_ID ...]
 PLATES_DIR: plates of tlo.py. FRAMES_DIR: files of klatki.luau, <id>_<mode or variant>.json (see klatki.sh). Also writes
-v9_ikona_<id>.png, 512 px: the wardrobe's tile, painted from the same pieces. With ids only those trails get their own sheets.
+v10_ikona_<id>.png, 512 px: the wardrobe's tile, painted from the same pieces. With ids only those trails get their own sheets.
 Every name starts with PRE (the version): older sheets stay.
 """
 import json
@@ -20,7 +20,7 @@ FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"
 BIG, MID, LOW = (ImageFont.truetype(FONT % f, n) for f, n in (("-Bold", 30), ("-Bold", 19), ("", 16)))
 BACK, INK, DIM = (24, 24, 30), (240, 236, 224), (176, 172, 164)
 ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../art/vfx")
-PAD, PRE = 14, "v9_"
+PAD, PRE = 14, "v10_"
 TRAILS = {
     "trail_s2_pawprints": ("Wilczy Trop", "tropiciel", "samotny", 3, 1, 0, [
         "Srebrne odciski wilczych łap, lewa i prawa na zmianę, gasną po 1,5 s.",
@@ -39,8 +39,8 @@ TRAILS = {
         "Pęknięcia żarzą się bursztynem, a potem zostaje po nich wypalona ziemia."],
         "A: same iskry (odrzucone: z daleka drobne kropki)", "B: pękająca ziemia i odłamki (wybrane)"),
     "trail_s1_snowdrift": ("Ślad Zawiei", "najemnik", "boczny", 3, 1, 5, [
-        "Za biegnącym wiatr pędzi nisko po ziemi sypki śnieg, a przy każdym kroku wyrywa z niego postrzępiony podmuch, zgięty do tyłu.",
-        "Co 2,5 s jeden dwa razy dłuższy podmuch urywa się od końca i rozpada na grudki śniegu i odłamki lodu."],
+        "Za biegnącym wiatr pędzi nisko po ziemi sypki śnieg, a spod kroków wyrywa z niego postrzępione podmuchy, zgięte do tyłu.",
+        "Co 2,5 s jeden dwa razy dłuższy podmuch urywa się od końca i rozpada na miękkie kłęby śniegu."],
         "A: wiatr z jednego boku (odrzucony)", "B: podmuchy na obie strony (wybrane)"),
     "trail_vip_thaw": ("Roztopy", "pielgrzym", "plaski", 3, 4, 4, [
         "Pod każdym krokiem topnieje śnieg: mokra ziemia, kałuża, trawa, a z nich wyrastają kwiaty.",

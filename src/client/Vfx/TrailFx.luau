@@ -33,6 +33,7 @@ local JUMP = 14 -- studs in a frame: a teleport
 local HOP = 3.5 -- studs under the soles the ground may be for a mark or a curtain on it (a rider, a step down)
 local LOOK = 0.1 -- seconds between two looks for that ground
 local SEGMENTS = 12 -- of a beam that is not evenly seen: its transparency is worked out at their ends only
+local LEANS = 1 / 30 - 0.002 -- seconds between two looks of a grown gust at the camera and the wind
 local PARTS = 3 -- places the flashes of the bounces take in turn
 
 type Line = {
@@ -589,6 +590,12 @@ function TrailFx.new(
 		local right = if camera then camera.CFrame.RightVector else Vector3.xAxis -- flat: a camera does not roll
 		for _, m in d.stands do
 			local stand, l = m.stand, m.line
+			if stand.sweep then
+				if age > stand.delay + stand.grow and age >= l.size and age - l.size < LEANS then
+					continue -- it lies still but for a slow drift: half the frames are enough
+				end
+				l.size = age
+			end
 			local tall, wide, much, float = TrailWalk.stand(stand, walk.life, age)
 			local whole, far = TrailWalk.torn(stand, walk.life, age)
 			if far and tall > 0.02 then
@@ -604,12 +611,12 @@ function TrailFx.new(
 				l.tone = tone
 				l.beam.Color = ColorSequence.new(colorOf(TrailPieces.tint(stand.colors, tone)))
 			end
-			local size, tilt = TrailWalk.built(stand, step)
+			local size, tilt, length = TrailWalk.built(stand, step)
 			local x, y, z, ux, uz = TrailWalk.place(stand, walk.life, step, age)
 			tall *= stand.height * size
 			if stand.sweep then
 				-- it lies in the wind, held by its root, and only leans up to the camera
-				local long = wide * stand.width * size
+				local long = wide * stand.width * length
 				local along, mid = Vector3.new(ux, 0, uz), Vector3.new(x + ux * long / 2, y + float, z + uz * long / 2)
 				local eye = (if camera then camera.CFrame.Position else mid + Vector3.yAxis) - mid
 				local high = Vector3.new(TrailPieces.lean(ux, uz, eye.X, eye.Y, eye.Z))
@@ -722,6 +729,15 @@ function TrailFx.new(
 		local came = TrailWalk.advance(state, dt, at.X, at.Z, v.X, v.Z, probe)
 		for _, step in came do
 			show(step)
+		end
+		if
+			#state.steps == 0
+			and #curtains == 0
+			and #state.sparks == 0
+			and next(drawn) == nil
+			and next(flying) == nil
+		then
+			return -- it stands and all it left has gone
 		end
 		local alive: { [TrailWalk.Step]: boolean } = {}
 		for _, step in state.steps do

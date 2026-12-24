@@ -257,14 +257,14 @@ local function stands(out: { Piece }, state: TrailWalk.State, step: TrailWalk.St
 		if tall <= 0.02 then
 			continue
 		end
-		local size, tilt = TrailWalk.built(stand, step)
+		local size, tilt, long = TrailWalk.built(stand, step)
 		local x, y, z, ux, uz = TrailWalk.place(stand, life, step, age)
 		local from, to = TrailWalk.torn(stand, life, age)
 		if to and to <= 0.02 then
 			continue
 		end
 		tall *= stand.height * size
-		wide *= stand.width * size
+		wide *= stand.width * long
 		if stand.sweep then -- it is held by its root
 			x, z = x + ux * wide / 2, z + uz * wide / 2
 		end

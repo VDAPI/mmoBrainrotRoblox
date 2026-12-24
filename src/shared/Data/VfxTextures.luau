@@ -684,7 +684,7 @@ local list: { [string]: Texture } = {
 	springCrocus = t({ id = "", file = "spring_crocus.png", w = 256, h = 256, kind = "beam", emission = 0 }),
 	mistPool = t({ id = "", file = "mist_pool.png", w = 256, h = 256, kind = "beam", emission = 0 }),
 	mistShade = t({ id = "", file = "mist_shade.png", w = 256, h = 256, kind = "beam", emission = 0 }),
-	-- (the four snow* of trail_s1_snowdrift wait for its redesign, 2026-12-24: do not upload them)
+	-- (the four snow* of trail_s1_snowdrift wait for its v10 to pass the review: do not upload them before)
 	-- v4: what lies between two steps (they tile along the run) and a splinter of hot stone, +U = the way it flies
 	snowBand = t({ id = "", file = "snow_band.png", w = 512, h = 256, kind = "beam", emission = 0, wrap = true }),
 	snowWisp = t({ id = "", file = "snow_wisp.png", w = 512, h = 256, kind = "beam", emission = 0 }),

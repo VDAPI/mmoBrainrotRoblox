@@ -274,7 +274,7 @@ def draw_snow_band(key, w, h):
     def fn(u, v):
         a, k = at(u, v)
         below = at(u + 0.004, v - 0.05)[0]
-        return over_shade(a, 0.62 + 1.7 * (k - 0.5) + 0.6 * (a - below), 0.68 * below)
+        return over_shade(a, 0.62 + 1.7 * (k - 0.5) + 0.6 * (a - below), 0.80 * below)
 
     out = painted(w, h, fn)
     out.putalpha(multiply(out.getchannel("A"), edge_window(w, h, 0, 0.08)))
@@ -289,9 +289,9 @@ WISP = (
     (((0.30, -0.02), (0.60, 0.08), (1.05, 0.12), (1.50, 0.10)), 0.16, 0.12, 0.9, 0.40),
 )
 GUST = (
-    (((0.10, -0.05), (0.36, 0.24), (0.74, 0.48), (1.20, 0.60), (1.90, 0.52)), 0.29, 0.20, 1.0, 0.62),
-    (((0.24, -0.05), (0.55, 0.12), (1.0, 0.18), (1.70, 0.14)), 0.20, 0.16, 1.0, 0.50),
-    (((0.15, 0.05), (0.28, 0.40), (0.58, 0.68), (1.05, 0.82), (1.55, 0.88)), 0.19, 0.14, 0.95, 0.45),
+    (((0.10, -0.05), (0.36, 0.24), (0.74, 0.48), (1.20, 0.60), (1.90, 0.52)), 0.29, 0.21, 1.0, 0.76),
+    (((0.24, -0.05), (0.55, 0.12), (1.0, 0.18), (1.70, 0.20)), 0.20, 0.17, 1.0, 0.62),
+    (((0.15, 0.05), (0.28, 0.40), (0.58, 0.68), (1.05, 0.82), (1.55, 0.86)), 0.19, 0.15, 0.95, 0.60),
 )
 
 
@@ -321,7 +321,7 @@ def blown(key, w, h, streamers, grains=130):
         x, y = u * 2, 1 - v
         much, light, total = 0.0, 0.0, 1e-6
         bend = min(1, 3 * x)
-        px, py = x + 0.10 * (lump(u, v) - 0.5) * bend, y + 0.13 * (lump(u + 0.31, v) - 0.5) * bend
+        px, py = x + 0.10 * (lump(u, v) - 0.5) * bend, y + 0.24 * (lump(u + 0.31, v) - 0.5) * bend
         fine = sand(u, v) - 0.5
         for (_, w0, w1, strong, breaks), line, comb, box in zip(streamers, lines, combs, boxes):
             if not (box[0] < x < box[1] and box[2] < y < box[3]):
@@ -337,10 +337,13 @@ def blown(key, w, h, streamers, grains=130):
             much = 1 - (1 - much) * (1 - a)
             light += a * (0.54 + 0.62 * side * aside + 0.9 * (k - 0.5) + 0.10 * t + 0.12 * fine)
             total += a
-        light = light / total - 0.40 * (1 - smoothstep(0.0, 0.50, y))
-        shade = 0.45 * math.exp(-(((x - 0.7) / 0.55) ** 2)) * smoothstep(0, 0.03, y)
-        shade *= 1 - smoothstep(0.02, 0.15, y + 0.05 * (lump(u, 0.3) - 0.5))
-        return over_shade(much, light, shade)
+        # its shade side is the middle of the body, not the ground; there it comes up out of nothing along an uneven line, so
+        # that no edge shows where the picture stands on the ground
+        belly = 0.42 + 0.30 * (lump(u, 0.7) - 0.5) + 0.06 * math.sin(5 * x)
+        deep = (0.10 + 0.50 * lump(u + 0.13, v)) * (1 - 0.75 * smoothstep(0.75, 1.5, x))  # a dark streamer is a twig on snow
+        light = light / total - deep * math.exp(-(((y - belly) / 0.27) ** 2))
+        hem = 0.02 + 0.22 * clamp01(2.2 * (lump(u * 1.3, 0.2 + 0.5 * v) - 0.5) + 0.5) + 0.12 * (clot(u + 0.2, v) - 0.5)
+        return much * smoothstep(hem, hem + 0.26, y), powder_tone(clamp01(light))
 
     out = painted(w, h, fn).resize((w * 2, h * 2), Image.Resampling.BICUBIC)
     draw = ImageDraw.Draw(out)
@@ -369,32 +372,23 @@ def draw_snow_gust(key, w, h):
 
 
 def draw_snow_clot(key, w, h):
-    """What a torn gust goes to: a few uneven clumps of powder and three splinters of ice."""
+    """What a torn gust goes to: a puff of powder with a few smaller ones by it, soft all round."""
     rng = rng_for("c1")
-    lump, sand = grain(rng, w, h, 8, 4), grain(rng, w, h, 60, 2)
-    clumps = ((0.42, 0.50, 0.23, 0.17, 0.3), (0.62, 0.38, 0.13, 0.10, -0.4), (0.70, 0.62, 0.10, 0.07, 0.2), (0.26, 0.30, 0.07, 0.05, 0.6),
-              (0.30, 0.74, 0.08, 0.055, -0.3))
+    lump, sand = grain(rng, w, h, 5, 3), grain(rng, w, h, 40, 2)
+    clumps = ((0.45, 0.52, 0.32, 0.24, 0.3), (0.66, 0.40, 0.20, 0.16, -0.4), (0.70, 0.66, 0.15, 0.11, 0.2), (0.25, 0.33, 0.13, 0.10, 0.6),
+              (0.30, 0.74, 0.12, 0.09, -0.3))
 
     def fn(u, v):
-        best = -9.0
+        thin = 1.0
         for x, y, a, b, turn in clumps:
             dx, dy = rotate_point(u - x, v - y, turn)
-            best = max(best, 1 - math.hypot(dx / a, dy / b))
+            thin *= 1 - 0.85 * math.exp(-1.6 * ((dx / a) ** 2 + (dy / b) ** 2))
         k = lump(u, v) - 0.5
-        a = 0.96 * smoothstep(0, 0.75, best + 1.1 * k + 0.5 * (sand(u, v) - 0.5))
-        return a, powder_tone(clamp01(0.53 + 1.5 * (0.5 - v) + 0.9 * k + 0.3 * best))
+        a = 0.9 * smoothstep(0.05, 1.15, 1 - thin + 0.5 * k + 0.12 * (sand(u, v) - 0.5))
+        return a, powder_tone(clamp01(0.68 + 0.9 * (0.5 - v) + 0.5 * k))
 
-    out = painted(w, h, fn).resize((w * K, h * K), Image.Resampling.BICUBIC)
-    draw = ImageDraw.Draw(out)
-    for x, y, turn, long, wide in ((0.80, 0.28, 0.7, 0.13, 0.035), (0.16, 0.56, -0.5, 0.11, 0.03), (0.56, 0.84, 0.2, 0.10, 0.03)):
-        corners = []
-        for a, b in ((-1, 0.1), (-0.2, -1), (1, -0.2), (0.35, 0.9)):
-            dx, dy = rotate_point(a * long, b * wide, turn)
-            corners.append(((x + dx) * w * K, (y + dy) * h * K))
-        draw.polygon(corners, fill=(*POWDER_COLD, 255))
-        draw.polygon(corners[:3], fill=(*POWDER_LIT, 255))
-    out = out.resize((w, h), Image.Resampling.LANCZOS)
-    out.putalpha(multiply(out.getchannel("A"), edge_window(w, h, 0.03, 0.03)))
+    out = painted(w, h, fn)
+    out.putalpha(multiply(out.getchannel("A"), edge_window(w, h, 0.08, 0.08)))
     return snowy(out)
 
 

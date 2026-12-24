@@ -189,17 +189,20 @@ local function style(t: { [string]: any }): Style
 	}) :: Style
 end
 
--- A gust of blown snow at a step of the Blizzard: `t` over what they all have.
+-- A gust of blown snow at a step of the Blizzard: `t` over what they all have. They go round every nine steps, `at` = the
+-- ones of them it comes at: at the 1st none, at the 4th the long one, at the 7th and 8th on the other side of the foot. So the
+-- sides go right, -, right, left, RIGHT, left, right, right, left and then turned over: no even herringbone.
 local function gust(t: { [string]: any }): { [string]: any }
 	local out: { [string]: any } = {
-		width = 3.1,
+		width = 3.3,
 		height = 1,
 		out = -0.5,
 		back = 0,
 		sweep = 38,
 		stretch = 0.3,
 		slump = 0.2,
-		spare = { 9, 4 },
+		every = 9,
+		first = -1, -- `at`
 		delay = 0,
 		grow = 0.12,
 		over = 0.06,
@@ -208,7 +211,8 @@ local function gust(t: { [string]: any }): { [string]: any }
 		follow = 0,
 		sway = 0,
 		vary = 0.2,
-		stray = 13,
+		uneven = 0.3,
+		stray = 12,
 		colors = { "#FFFFFF", "#EEF4FC" },
 		alpha = 0,
 		light = 0,
@@ -217,7 +221,7 @@ local function gust(t: { [string]: any }): { [string]: any }
 		tear = { 0.4, 1 },
 	}
 	for k, v in t do
-		out[k] = if v == false then nil else v
+		out[k] = v
 	end
 	return out
 end
@@ -228,13 +232,13 @@ local function squall(aside: number, behind: number, sweep: number, t: { [string
 	local out = gust(t)
 	out.sweep, out.out = sweep, aside / math.cos(math.rad(sweep))
 	out.back = behind - out.out * math.sin(math.rad(sweep))
-	out.every, out.first, out.spare = 9, 4, nil
-	out.vary, out.stray, out.stretch, out.slump = 0, 0, 0.12, 0.1
+	out.first = 4
+	out.vary, out.uneven, out.stray, out.stretch, out.slump = 0, 0, 0, 0.12, 0.1
 	out.over = 0.02
 	return out
 end
 
--- The clumps and splinters of ice it is broken into there, `after` seconds after its step.
+-- The soft clumps of powder it is broken into there, `after` seconds after its step.
 local function torn(after: number, aside: number, behind: number, count: number): { [string]: any }
 	return {
 		at = "step",
@@ -254,13 +258,13 @@ local function torn(after: number, aside: number, behind: number, count: number)
 			speed = 8,
 			dir = "back",
 			spread = 34,
-			size = { 0.7, 0.45 },
+			size = { 0.75, 1.15 },
 			vary = 0.2,
-			alpha = { 0, 1 },
-			hold = 0.45,
+			alpha = { 0.35, 1 },
+			hold = 0.15,
 			rise = -2,
 			drag = 2.5,
-			spin = 200,
+			spin = 60,
 			light = 0,
 			influence = 0.15,
 			color = 1,
@@ -1774,36 +1778,25 @@ local STYLES: { [string]: Style } = {
 			} :: { any },
 			marks = {},
 			stands = {
-				gust({ texture = "snowWisp", every = 2, first = 1 }),
-				gust({ texture = "snowGust", every = 2, first = 0 }),
-				-- a smaller one on the other side, half way to the step before
+				gust({ texture = "snowWisp", at = { 0, 3, 5 } }),
+				gust({ texture = "snowGust", at = { 2, 6 } }),
+				gust({ texture = "snowWisp", at = { 7 }, across = true }),
+				gust({ texture = "snowGust", at = { 8 }, across = true }),
+				-- a smaller one over against some of them, half way to the step before
 				gust({
 					texture = "snowGust",
-					every = 2,
-					first = 1,
+					at = { 0, 3, 5 },
 					across = true,
 					back = 2,
 					width = 2.7,
-					height = 1,
-					spare = false,
 					soft = true,
 				}),
-				gust({
-					texture = "snowWisp",
-					every = 2,
-					first = 0,
-					across = true,
-					back = 2,
-					width = 2.8,
-					height = 0.96,
-					spare = false,
-					soft = true,
-				}),
+				gust({ texture = "snowWisp", at = { 8 }, back = 2, width = 2.8, height = 0.96, soft = true }),
 				-- the long one: three in a row grow out of each other and are torn off from the last to the first
-				squall(-0.5, -0.1, 24, { texture = "snowWisp", width = 4, height = 1.24, tear = { 0.42, 0.66 } }),
-				squall(1.1, 0.6, 38, {
+				squall(-0.5, -0.1, 24, { texture = "snowWisp", width = 4.2, height = 1.24, tear = { 0.42, 0.66 } }),
+				squall(1, 0.53, 38, {
 					texture = "snowGust",
-					width = 4.4,
+					width = 4.9,
 					height = 1.08,
 					alpha = 0.1,
 					delay = 0.05,
@@ -1811,7 +1804,7 @@ local STYLES: { [string]: Style } = {
 				}),
 				squall(2.7, 1.9, 48, {
 					texture = "snowWisp",
-					width = 4.6,
+					width = 5.4,
 					height = 0.92,
 					alpha = 0.25,
 					delay = 0.1,
@@ -1819,26 +1812,7 @@ local STYLES: { [string]: Style } = {
 				}),
 			} :: { any },
 			bursts = {
-				{ -- the heel kicks up a little snow
-					at = "step",
-					back = 0.3,
-					count = 2,
-					color = "#E6EEF8",
-					layer = {
-						at = "heels",
-						texture = "dust",
-						life = { 0.5, 0.75 },
-						speed = 2.4,
-						dir = "up",
-						spread = 45,
-						size = { 0.7, 2.4 },
-						alpha = { 0.5, 1 },
-						light = 0,
-						influence = 0.15,
-						color = 1,
-					},
-				},
-				{ -- and grains of it hang in the air
+				{ -- the heel kicks up a few grains
 					at = "step",
 					back = 0.2,
 					high = 0.35,

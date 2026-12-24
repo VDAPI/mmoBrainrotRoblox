@@ -73,7 +73,7 @@ export type Stand = {
 	inwards: boolean?, -- its picture looks towards the run, not away from it
 	every: number, -- only every so many steps ...
 	first: number, -- ... of which this one (0 .. every - 1)
-	spare: { number }?, -- not at these: every so many steps, of which this one (another stand has them)
+	at: { number }?, -- ... or of which these, instead of `first`
 	delay: number, -- seconds after the step
 	grow: number, -- seconds it takes to come up
 	over: number, -- how far it comes up over its height first (share)
@@ -95,6 +95,7 @@ export type Stand = {
 	-- shares of its life between which it goes to pieces from its tip to its root (TrailWalk.torn)
 	tear: { number }?,
 	vary: number?, -- how much two of them differ in height (share, either way)
+	uneven: number?, -- ... and in length, on its own; without it a higher one is as much longer
 	tilt: number?, -- degrees one may lean to either side
 	influence: number?, -- LightInfluence
 	soft: boolean?, -- left out at low quality
@@ -561,10 +562,12 @@ function TrailWalk.sized(links: Links, step: Step, aside: boolean): number
 	return links.sizes[(step.n + if aside then 1 else 0) % #links.sizes + 1]
 end
 
--- What is a stand's own at a step: the share of its size and the radians it leans.
-function TrailWalk.built(stand: Stand, step: Step): (number, number)
-	return step.size * (1 + (stand.vary or 0) * TrailWalk.whim(step, 1)),
-		math.rad((stand.tilt or 0) * TrailWalk.whim(step, 2))
+-- What is a stand's own at a step: the share of its height, the radians it leans and the share of its length.
+function TrailWalk.built(stand: Stand, step: Step): (number, number, number)
+	local size = step.size * (1 + (stand.vary or 0) * TrailWalk.whim(step, 1))
+	return size,
+		math.rad((stand.tilt or 0) * TrailWalk.whim(step, 2)),
+		if stand.uneven then step.size * (1 + stand.uneven * TrailWalk.whim(step, 5)) else size
 end
 
 -- Whether `step` throws up `burst`.
@@ -601,11 +604,10 @@ end
 
 -- Whether `step` leaves `stand`.
 function TrailWalk.stands(stand: Stand, step: Step, low: boolean): boolean
-	local spare = stand.spare
-	if spare and step.n % spare[1] == spare[2] then
-		return false
-	end
-	return step.runner == 0 and step.n % stand.every == stand.first and not (stand.soft and low)
+	local at, on = stand.at, step.n % stand.every
+	return step.runner == 0
+		and (if at then table.find(at, on) ~= nil else on == stand.first)
+		and not (stand.soft and low)
 end
 
 -- A stand `age` seconds after its step: its height and width as shares of the full ones, how much of it is seen and how
