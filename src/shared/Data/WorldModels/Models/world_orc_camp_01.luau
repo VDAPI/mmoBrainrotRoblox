@@ -6,8 +6,8 @@
 return {
 	model = "world_orc_camp_01",
 	box = { min = { -63.55, -56.42, -1.09 }, max = { 63.89, 55.37, 33.44 } },
-	tris = 30564,
-	meshMax = 4997,
+	tris = 30516,
+	meshMax = 4964,
 	colors = {
 		["orki_bazalt"] = "#3E3D44",
 		["orki_bazalt2"] = "#55535C",

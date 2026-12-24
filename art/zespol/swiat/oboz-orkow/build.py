@@ -772,14 +772,13 @@ def chief_tent():
         o = Vector((math.cos(a), math.sin(a), 0))
         tube('kosc', [b, b + (o * 0.9 + Vector((0, 0, 0.8))) * S, b + (o * 1.4 + Vector((0, 0, 2.0))) * S,
                       b + (o * 1.1 + Vector((0, 0, 3.1))) * S], [0.4 * S, 0.34 * S, 0.2 * S, 0.0], 5)
-    # war-poles of the chief's guard at four points around the tent: a tall pole with an iron crossbar and a shield
+    # war-poles of the chief's guard at four points around the tent: a tall pole with a shield (no crossbar: it read as a cross)
     for k, a in enumerate((0.55, 2.6, 3.9, 5.55)):
         px, py = cx + 13.2 * S * math.cos(a), cy + 11.0 * S * math.sin(a)
         if py > 41:
             continue
         pole('pal2', (px, py, -0.3), (px, py, 9.5), 0.34, 5, 0.26)
         cyl('grot', (px, py, 9.5), 0.26, 1.2, 5, 0.0)
-        beam('zelazo', (px - 1.4, py, 7.8), (px + 1.4, py, 7.8), 0.18)
         shield_round((px, py - 0.4, 5.6), 10, 1.0, ('rdza', 'rdza2')[k % 2], True, 0.0, 0.1, front=True)
     # front porch: hide awning on two spears, horned skull over the door, two banners
     yd = cy - 8.6 * S
