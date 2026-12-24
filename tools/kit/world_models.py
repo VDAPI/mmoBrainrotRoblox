@@ -7027,3 +7027,172 @@ PREPARED['world_hrimvald_barrow_01'] = {
 for _name, _spec in PREPARED.items():
     if not ONLY or _name in ONLY:
         build_camp(_name, _spec)
+
+
+# ------------------------------------------------------------------------------------------------ the seats' props
+# swiat.ozdoby-siedzib v01 (2026-12-24): two sets of small props that dress the rims of the bare plazas and the Elites'
+# places, each one Import 3D file whose pieces the game places one by one (as the outposts' set): `wild` for the
+# Meadows, Duskwood, the coast and Ashen, `frost` for the Frost Peaks and the dragons. A piece is one art object
+# "<prefix>_<piece>" with its origin at its foot (no turn, front -Y); the collision below is in that frame and coarse: what
+# stops a body, nothing for ropes, horns, flames, chips and the skirts of the snow.
+SEAT_MATS = {
+    'kora2': 'Wood', 'martwe': 'Wood', 'martwe2': 'Wood', 'kosc2': 'SmoothPlastic', 'zweglone': 'SmoothPlastic', 'zweglone2': 'SmoothPlastic',
+    'runa2': 'Neon', 'urok': 'Neon', 'szklo_z': 'Glass', 'szklo_b': 'Glass', 'szklo_n': 'Glass', 'granat': 'Fabric', 'czerwien': 'Fabric',
+    'ochra': 'Fabric', 'fiolet': 'Fabric', 'bazalt3': 'Basalt', 'jajo2': 'SmoothPlastic', 'plamka': 'SmoothPlastic', 'piasek': 'Sand',
+    'muszla': 'SmoothPlastic', 'muszla2': 'SmoothPlastic', 'muszla3': 'SmoothPlastic', 'glon': 'Grass', 'glon2': 'Grass',
+    'koral': 'SmoothPlastic', 'jablko': 'SmoothPlastic', 'glina': 'SmoothPlastic',
+    'bryla': 'Glass', 'k_jasny': 'Slate', 'kamien': 'Slate', 'kamien2': 'Slate', 'k_dark': 'Slate', 'stal': 'Metal', 'stal2': 'Metal',
+    'zimny': 'Neon', 'zimny2': 'Neon', 'futro2': 'Fabric', 'futro3': 'Fabric', 'skala': 'Slate', 'skala2': 'Slate',
+}
+COLD = '#7FD4FF'
+WITCH = '#79F26A'
+
+
+def post_ring():
+    """The witch's crooked poles (ozdoby-siedzib/build_wild.py krag: seven on r 4.3, open to the front)."""
+    out = []
+    for k in range(7):
+        a = -math.pi / 2 + math.radians(38) + k * math.radians(284) / 6
+        out.append(cyl((round(4.3 * math.cos(a), 2), round(4.3 * math.sin(a), 2)), 0.45, (0, 9.0 if k == 3 else 5.2)))
+    return out
+
+
+SEAT_SETS = {
+    'world_seat_set_wild_01': {
+        'art': 'ozdoby-siedzib/world_seat_set_wild_01.glb', 'source': 'swiat.ozdoby-siedzib v01', 'prefix': 'dzikie',
+        'pieces': {
+            'slup': {'collide': [cyl((0.1, 0), 1.5, (0, 10.5))]},
+            'wilk': {'collide': [box((-2.3, 2.3), (-1.7, 1.7), (0, 2.35)), cyl((0.2, 0.1), 1.6, (2.35, 9.0))]},
+            'kosci': {'collide': [box((-1.5, 2.1), (-3.4, 0.6), (0, 3.2)), box((-3.4, 3.0), (-2.0, 1.9), (0, 1.2))]},
+            'palisada': {'collide': [
+                box((-6.9, -1.0), (-0.8, 1.0), (0, 7.4)), box((0.5, 2.1), (-0.8, 1.0), (0, 2.6)), box((2.1, 7.4), (-0.8, 1.0), (0, 7.4)),
+                rotated_box(-2.4, -3.35, 3.4, 0.6, (0, 1.05), 57.5), rotated_box(3.6, -2.25, 2.9, 0.6, (0, 1.4), 45.9)]},
+            'krag': {'collide': post_ring() + [cyl((0, 0.9), 1.4, (0, 1.65))],
+                     'lights': [light((0.05, 1.4, 5.8), 22, 1.6, WITCH), light((0, 0.9, 2.2), 9, 0.7, WITCH, lamp=False)]},
+            'stol': {'collide': [cyl((0, 0), 2.15, (0, 2.7)), cyl((-3.7, -1.3), 0.8, (0, 1.35)), cyl((3.1, -2.2), 0.8, (0, 1.2))],
+                     'lights': [light((1.1, 0.4, 3.6), 9, 0.7, WITCH, lamp=False)]},
+            'drzewo': {'collide': [cyl((0.35, 0), 1.45, (0, 6.5)), cyl((-0.6, 0.0), 1.1, (6.5, 11.0))]},
+            'runa1': {'collide': [box((-1.75, 1.8), (-0.95, 1.0), (0, 8.4))]},
+            'runa2': {'collide': [box((-2.5, 1.2), (-0.5, 1.5), (0, 5.0)), rotated_box(1.9, -2.6, 1.4, 1.7, (0, 1.2), -28)]},
+            'zarnik': {'collide': [cyl((0, 0), 2.75, (0, 0.6)), cyl((0, 0), 2.1, (0.6, 5.2))],
+                       'lights': [light((0, 0, 6.6), 26, 1.8, '#FF9147', lamp=False)], 'fx': [{'kind': 'fire', 'p': (0, 0, 5.3)}]},
+            'wywerna': {'collide': [
+                box((-4.0, 2.6), (-1.6, 2.4), (0, 3.4)), box((-7.6, -4.0), (-0.1, 1.4), (0, 0.9)), box((2.6, 6.2), (-2.2, 0.4), (0, 2.6)),
+                box((6.2, 9.6), (-2.8, -0.6), (0, 2.0))]},
+            'gniazdo': {'collide': [cyl((0, 0), 3.0, (0, 1.4)), cyl((0, 0), 1.7, (1.4, 2.7))]},
+            'zarzewie': {'collide': [cyl((0, 0), 4.3, (0, 0.8)), cyl((0, 0), 2.7, (0.8, 2.0)), cyl((0, 0), 1.9, (2.0, 4.2))],
+                         'lights': [light((0, 0, 2.6), 22, 1.6, '#FF6A26', lamp=False)],
+                         'fx': [{'kind': 'smoke', 'p': (0, 0, 3.6), 'color': '#6E655F'}]},
+            'bazalt': {'collide': [
+                box((-3.9, 3.9), (0.2, 3.7), (0, 5.0)), box((-1.8, 2.8), (0.5, 3.7), (5.0, 8.4)), box((-2.6, 5.6), (-1.1, 0.8), (0, 2.6)), box((-5.7, -3.9), (0.3, 2.4), (0, 2.4)),
+                rotated_box(-1.5, -3.3, 3.0, 0.85, (0, 1.55), -34), rotated_box(3.6, -2.4, 3.0, 0.85, (0, 1.6), -16)]},
+            'lup': {'collide': [
+                rotated_box(-1.2, -0.4, 1.8, 1.2, (0, 1.9), -12), box((0.75, 3.4), (0.15, 2.6), (0, 3.7)), cyl((-2.9, 1.9), 1.2, (0, 2.65)),
+                rotated_box(4.83, -1.8, 1.1, 0.95, (0, 1.95), -28), rotated_box(-1.0, 1.4, 1.8, 0.6, (0, 3.4), -12)],
+                'lights': [light((-2.9, 1.9, 3.4), 14, 1.1)]},
+            'muszla': {'collide': [rotated_box(-0.3, 0.3, 3.0, 1.4, (0, 5.6), -34), cyl((0.3, 0.3), 2.0, (0, 5.2))]},
+            'lodz': {'collide': [box((-6.0, 6.2), (-2.0, 2.7), (0, 3.6)), box((6.2, 8.0), (-0.6, 0.8), (0, 5.8)), rotated_box(-1.2, -3.7, 1.2, 0.95, (0, 1.9), -66)]},
+            'towary': {'collide': [box((-3.5, 3.4), (-1.8, 1.9), (0, 2.6)), box((-3.6, -0.7), (-0.8, 2.0), (2.6, 4.1)), box((-5.1, 0.1), (-3.5, -1.0), (0, 1.6)),
+                                   box((-0.5, 1.4), (-0.4, 1.9), (2.6, 3.1)), cyl((3.5, -0.8), 0.9, (0, 2.6))],
+                       'lights': [light((-2.0, 0.1, 4.9), 14, 1.1)]},
+            'studnia': {'collide': [cyl((0, 0), 2.35, (0, 2.45)), box((-2.25, -1.65), (-0.3, 0.3), (2.45, 6.5)), box((1.65, 2.25), (-0.3, 0.3), (2.45, 6.5)),
+                                    box((-2.8, 2.8), (-2.1, 2.1), (6.3, 8.3)), cyl((2.4, -2.3), 0.62, (0, 0.95))],
+                        'lights': [light((-1.95, -1.75, 5.3), 14, 1.1)]},
+            'wozek': {'collide': [box((-3.7, 3.2), (-2.7, 2.7), (0, 4.6)), box((3.2, 6.0), (-1.4, 1.4), (0, 1.5))]},
+            # 13.4 clear between the posts' footings; the sign's foot 8.2 over the road
+            'brama': {'collide': [box((-8.0, -6.8), (-0.6, 0.6), (0, 13)), box((6.8, 8.0), (-0.6, 0.6), (0, 13)), box((-9.1, 9.1), (-0.6, 0.6), (10.9, 13.4)),
+                                  box((8.6, 10.4), (-0.5, 1.3), (0, 1.5)), cyl((-9.4, 0.3), 0.9, (0, 1.95))],
+                      'lights': [light((s * 7.4, -1.8, 6.5), 18, 1.3) for s in (-1, 1)]},
+        }},
+    'world_seat_set_frost_01': {
+        'art': 'ozdoby-siedzib/world_seat_set_frost_01.glb', 'source': 'swiat.ozdoby-siedzib v01', 'prefix': 'mrozne',
+        'transparent': {'mrozne_rycerz1_bryla': 0.6, 'mrozne_rycerz2_bryla': 0.6},
+        'pieces': {
+            'rycerz1': {'collide': [cyl((0.1, 0), 2.45, (0, 7.6))], 'lights': [light((0.2, -2.6, 3.0), 9, 0.5, COLD, lamp=False)]},
+            'rycerz2': {'collide': [cyl((0, 0), 2.4, (0, 6.2))], 'lights': [light((0, -2.6, 2.6), 9, 0.5, COLD, lamp=False)]},
+            'oreze': {'collide': [box((-3.4, 4.0), (-1.4, 0.9), (0, 2.6))]},
+            'misa': {'collide': [cyl((0, 0), 2.35, (0, 0.5)), cyl((0, 0), 1.5, (0.5, 2.6)), cyl((0, 0), 2.2, (2.6, 5.0))],
+                     'lights': [light((0, 0, 6.2), 24, 1.7, COLD, lamp=False)]},
+            'barykada': {'collide': [box((-6.6, 1.4), (-1.6, 1.8), (0, 4.2)), box((2.6, 6.5), (-1.7, 1.8), (0, 3.4)), rotated_box(2.8, -3.45, 2.5, 0.45, (0, 0.85), -14)]},
+            # the spine over the head; the ribs one by one, so the cage can be walked through between them
+            'zebra': {'ribs': True},
+            'gniazdo': {'collide': [cyl((0, 0), 3.9, (0, 1.4)), cyl((-1.35, 0.75), 1.3, (1.4, 3.9)), cyl((1.55, 0.95), 1.2, (1.4, 3.6)), cyl((0.1, -1.15), 1.4, (1.4, 2.4)),
+                                    cyl((2.6, -4.5), 1.0, (0, 0.8))],
+                        'lights': [light((0.1, -1.2, 3.4), 20, 1.5, COLD, lamp=False)]},
+            'kolumna': {'collide': [box((-7.7, -3.5), (-1.8, 2.4), (0, 1.0)), cyl((-5.6, 0.3), 1.6, (1.0, 4.4)), rotated_box(-1.3, -1.45, 1.75, 1.4, (0, 2.65), -11.6),
+                                    rotated_box(2.75, -0.75, 1.65, 1.4, (0, 2.6), 16.2), rotated_box(5.8, 0.45, 1.5, 1.9, (0, 3.4), 24)]},
+            'dlon': {'collide': [box((-1.9, 2.0), (-1.2, 1.6), (0, 4.8)), box((-1.9, 2.1), (-0.8, 1.2), (4.8, 7.4)), rotated_box(3.7, -2.4, 1.4, 0.55, (0, 1.1), 33)]},
+            'glowa': {'collide': [cyl((-0.6, 0.6), 2.9, (0, 7.6)), box((-1.9, 2.4), (-3.0, 0.0), (0, 2.6))],
+                      'lights': [light((0, -3.6, 4.2), 9, 0.5, COLD, lamp=False)]},
+            'palenisko': {'collide': [cyl((0, 0), 4.1, (0, 0.65)), cyl((0, 0), 3.0, (0.65, 3.6)), cyl((0, 0), 3.8, (3.6, 5.9))],
+                          'lights': [light((0, 0, 8.4), 40, 2.2, '#FF9147', lamp=False)], 'fx': [{'kind': 'fire', 'p': (0, 0, 6.1)}]},
+            'sople': {'collide': [box((-4.0, -0.2), (-1.2, 2.1), (0, 5.2)), box((-0.2, 4.0), (-1.1, 2.1), (0, 4.6)), box((-3.9, 4.6), (-1.5, 2.2), (4.6, 7.6))]},
+            'stojak': {'collide': [box((-4.4, 4.4), (-1.3, 0.8), (0, 6.2)), box((-3.7, -1.3), (-3.4, -1.6), (0, 1.0)), cyl((2.6, -2.7), 0.75, (0, 1.15))]},
+            'drogowskaz': {'collide': [cyl((0, 0), 2.1, (0, 1.2)), box((-1.2, 1.2), (-0.9, 0.9), (1.2, 8.0))],
+                           'lights': [light((2.5, -0.1, 4.2), 16, 1.2), light((0, -1.6, 4.6), 9, 0.5, COLD, lamp=False)]},
+        }},
+}
+SEAT_GLOW = ('ogien', 'plomien', 'zar', 'runa', 'runa2', 'urok', 'zimny', 'zimny2', 'bryla', 'lina', 'plamka')
+
+
+def rib_collision(objs):
+    """The dragon's cage: one low post where each rib stands (the art's bone cut at 2.5 studs) and the spine's ends."""
+    pts = [p for ob in objs if ob.name.rsplit('_', 1)[1] in ('kosc', 'kosc2') for p in slice_points([ob], '', lambda p: p.z - 2.5)]
+    groups = []
+    for p in pts:
+        for g in groups:
+            if any((p.xy - q.xy).length < 0.75 for q in g):
+                g.append(p)
+                break
+        else:
+            groups.append([p])
+    out = []
+    for g in groups:
+        x, y = sum(p.x for p in g) / len(g), sum(p.y for p in g) / len(g)
+        if all(math.hypot(x - a, y - b) > 1.0 for a, b in out):
+            out.append((x, y))
+    return out
+
+
+def build_seat_set(name, spec):
+    objs = load(dict(spec, drop=[name + '__ref']))
+    prefix = spec['prefix']
+    origin = {ob.name[len(prefix) + 1:]: tuple(ob.matrix_world.translation) for ob in objs}
+    assert set(origin) == set(spec['pieces']), '%s: %s' % (name, set(origin) ^ set(spec['pieces']))
+    mats = dict(MAT, **SEAT_MATS)
+    objs = split_set(objs, prefix, lambda piece, c: piece)
+    colors, by_piece, glow = {}, {}, []
+    for ob in objs:
+        rest = ob.name[len(prefix) + 1:]
+        piece = next(p for p in origin if rest.startswith(p + '_'))
+        by_piece.setdefault(piece, []).append(ob)
+    pieces = {}
+    for piece, data in spec['pieces'].items():
+        o = Vector(origin[piece])
+        pobjs = by_piece[piece]
+        pts = [ob.matrix_world @ v.co - o for ob in pobjs for v in ob.data.vertices]
+        collide = data.get('collide')
+        if data.get('ribs'):
+            collide = [cyl((round(x - o.x, 2), round(y - o.y, 2)), 0.6, (0, 5.0)) for x, y in rib_collision(pobjs)]
+        pieces[piece] = {'mesh': '%s_%s_' % (prefix, piece), 'origin': origin[piece], 'yaw': 0,
+                         'box': ([min(p[i] for p in pts) for i in range(3)], [max(p[i] for p in pts) for i in range(3)]),
+                         'collide': collide, 'lights': data.get('lights', []), 'fx': data.get('fx')}
+        print('PIECE', piece, 'meshes', len(pobjs), 'collide', len(collide))
+    for ob in objs:
+        key = ob.data.materials[0].name
+        base = ob.name
+        colors[base] = tm.colour_of(ob)
+        if key in SEAT_GLOW:
+            glow.append(base)
+        ob.name = ob.data.name = '%s__%s' % (base, mats[key])
+    count = [sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs]
+    if GLB:
+        tm.export(objs, name, os.path.join(GLB, name + '.glb'))
+    write(name, dict(spec, shadowless=sorted(glow)), {'box': tm.bounds(objs), 'colors': colors, 'lights': [], 'tris': sum(count), 'mesh_max': max(count),
+                                                      'collide': [], 'pieces': pieces})
+    print('MODEL', name, 'tris', sum(count), 'meshes', len(objs), 'largest', max(count))
+
+
+for _name, _spec in SEAT_SETS.items():
+    if not ONLY or _name in ONLY:
+        build_seat_set(_name, _spec)
