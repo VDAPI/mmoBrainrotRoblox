@@ -1,0 +1,44 @@
+MIASTO R26 (24.12), 39 plikow. Import 3D, po 4-6 naraz, potem sortowanie (tools/studio/sort_imports) do Kit.city.
+
+NOWE (8):
+city_rynek_fruit_01.glb
+city_rynek_garden_01.glb
+city_rynek_herald_01.glb
+city_rynek_wagon_01.glb
+city_yard_archery_01.glb
+city_yard_arena_01.glb
+city_yard_forge_01.glb
+city_yard_ore_01.glb
+
+POPRAWIONE, TE SAME NAZWY (31): nowy model ma ZASTAPIC stary o tej samej nazwie w Kit.city:
+city_cathedral_01.glb
+city_corner_lt_01.glb
+city_fill_drewno.glb
+city_fill_golebnik.glb
+city_fill_kurnik.glb
+city_fill_ogrodek.glb
+city_fill_pranie.glb
+city_fill_studnia.glb
+city_fill_warsztat.glb
+city_fill_woz.glb
+city_garden_appletree_01.glb
+city_garden_beds_01.glb
+city_garden_compost_01.glb
+city_garden_pergola_01.glb
+city_patrician_lt_01.glb
+city_pawnshop_01.glb
+city_quay_barge_01.glb
+city_quay_bollards_01.glb
+city_quay_crane_01.glb
+city_quay_pier_01.glb
+city_stallsign_backpack_01.glb
+city_stallsign_barber_01.glb
+city_stallsign_fish_01.glb
+city_stallsign_purse_01.glb
+city_street_peddlercart_01.glb
+city_street_rainbarrels_01.glb
+city_street_signpost_01.glb
+city_street_trough_01.glb
+city_street_well_01.glb
+city_tavern_01.glb
+city_townhouse_2f_lt_01.glb

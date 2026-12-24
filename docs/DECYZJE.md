@@ -8875,3 +8875,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (jaskinie, przegląd 59 zrzutów z gry): barwa i faktura modeli dla silnika są liczone w `Logic/CaveModels` (`material`, `tone`), nie w
   paczkach, więc bez nowego importu; obejmują też sale bossów. Gruz pod ziemią: 40 % sztuk, jasność najwyżej 0,3. Sale o promieniu ≥ 70 mają trzy
   miękkie światła, a te światła mają pierwszeństwo przed świecami w limicie. Skrajne komórki terenu jaskini są zawsze skałą. Czarny niedźwiedź jest ciemnoszary.
+- 2026-12-24 (miasto R26, drugi przegląd krytyka: „mocne budynki, puste place”): osiem scen na placach to meble ulic ze
+  stałym miejscem (`TownFurniture.SCENES`, bryły i światła w `TownGen/Furniture` SCENES), alejki Rynku i krąg wokół
+  Pomnika z płyt (`Pavement`), Dolna ma chaty i warsztaty po obu stronach (`INFILL_LINES` styl `village`).
+- Okna miasta tylko z pionowymi słupkami; żuraw nabrzeża to domek z kołem (`Quays` crane). Budżet całego miasta
+  2,72 mln trójkątów (było 2,69), limity w punktach widoku bez zmian.

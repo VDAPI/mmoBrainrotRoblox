@@ -127,10 +127,9 @@ function Quays.build(q: any, i: number, ground: Ground, water: number): Build
 			m(-1.95, 1.95, -6, 6, -0.45, 0.9, o(HULL, "shell", { q = true }))
 			lamp(-1, 2.09, 4.75)
 		elseif p.kind == "crane" then
-			m(-1.2, 1.2, -1.2, 1.2, -0.5, 0.75, o(STONE, "shell", { q = true }))
-			m(-0.6, 0.6, -0.6, 0.6, 0.75, 10.7, o(POST, "shell", { q = true }))
-			-- the jib (40 degrees up over the water, no collision)
-			bp:add("box", 0.72, 0.72, 9.6, 0, 6 + 3.08, -0.15 - 3.68, 40, 0, 0, o(POST, "shell", { col = false }))
+			-- miasto R26 (art v8): the treadwheel's house on its stone base (the model's jib reaches over the water)
+			m(-2, 2.1, -4.85, 1.35, -0.5, 2.05, o(STONE, "shell", { q = true }))
+			m(-1.9, 2, -4.75, 1.25, 2.05, 6.35, o(POST, "shell", { q = true }))
 			lamp(-1.45, 2.36, -2.15)
 		elseif p.kind == "bollards" then
 			for _, bx in { -3.6, 0, 3.6 } do
