@@ -10,7 +10,7 @@ local STANDARD: LookShots.Figure = { head = 1.6, ground = -3, top = 2.46, scale 
 
 T.describe("LookShots", function()
 	T.it("has a shot for every tab, an unknown one falls back to the face", function()
-		for _, tab in LookShots.TABS do
+		for _, tab in LookShots.CREATOR_TABS do
 			T.expect({ tab, LookShots.SHOTS[tab] ~= nil }).toEqual({ tab, true })
 		end
 		T.expect(LookShots.get(nil)).toBe(LookShots.SHOTS.face)
@@ -25,13 +25,13 @@ T.describe("LookShots", function()
 	end)
 
 	T.it("takes the outfit's headwear off on every tab but the whole figure's", function()
-		for tab, bare in { face = true, hair = true, beard = true, extras = true, body = false } do
+		for tab, bare in { face = true, hair = true, beard = true, extras = true, body = false, hero = false } do
 			T.expect({ tab, LookShots.bareHead(tab) }).toEqual({ tab, bare })
 		end
 	end)
 
 	T.it("keeps the whole head in every head shot and the figure with its dais in the body shot", function()
-		for _, tab in LookShots.TABS do
+		for _, tab in LookShots.CREATOR_TABS do
 			local y, distance = LookShots.view(tab, STANDARD, 1)
 			local half = LookShots.shown(distance) / 2
 			T.expect({ tab, STANDARD.top + 0.02 <= y + half }).toEqual({ tab, true })
@@ -69,7 +69,7 @@ T.describe("LookShots", function()
 
 	T.it("keeps the hair and the soles clear of what stands over the frame (the phone's switch and buttons)", function()
 		local cover: LookShots.Cover = { top = 0.21, bottom = 0.21 }
-		for _, tab in LookShots.TABS do
+		for _, tab in LookShots.CREATOR_TABS do
 			local y, distance = LookShots.view(tab, STANDARD, 1, cover)
 			local shown = LookShots.shown(distance)
 			T.expect({ tab, STANDARD.top <= y + shown / 2 - cover.top * shown + 1e-6 }).toEqual({ tab, true })

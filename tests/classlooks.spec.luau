@@ -189,7 +189,7 @@ T.describe("Class looks: data (S132)", function()
 		for _, key in { "look.skin.n", "look.random", "look.undo", "look.bodyPicked", "look.bodyOwn" } do
 			bothLanguages(key)
 		end
-		for _, tab in LookShots.TABS do
+		for _, tab in LookShots.CREATOR_TABS do
 			bothLanguages(`look.tab.{tab}`)
 		end
 	end)

@@ -18683,3 +18683,7 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   i sale bossów `azgor`, `morvane`, `vaelgrath` (krótsze nazwy) do importu od nowa.
 - `tools/kit/{cave_models,boss_halls}.py` (`mesh_name`), `Logic/CaveRooms.within`, `AreaController` (nazwa sali po teleporcie), testy
   `cavemodels.spec`, `caverooms.spec`. Bez Studio.
+
+## 2026-12-24 kreator: gotowe postacie
+- `Data/HeroLooks`, `LookPicker/{init,Model,Tile,Swatches}`, `Creator`, `Logic/{LookLayout,LookShots,LookTileArt}`, `Data/ClassIntro`, teksty
+  `look.hero.*`; `tools/postac/glowa/bohaterowie.py`, `art/ui/ui_heroes_01.png` i `02`; test `herolooks.spec`; makieta `okno/uklad.*`. Bez Studio.

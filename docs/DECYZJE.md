@@ -8937,3 +8937,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-24 (barwniki): skrypt gry nie może czytać `SurfaceAppearance.ColorMap` (uprawnienie Plugin, rzuca błąd); `BodyB.dyeMap`
   sprawdza tylko, czy mapa jest w miejscu. `ui_shop_10.png` ma id.
+
+## 2026-12-24 kreator: gotowe postacie
+- Właściciel: „kilka postaci do wyboru na każdą profesję, 4–5”. 5 na klasę (`Data/HeroLooks`), tylko darmowe opcje, w klasie bez
+  powtórzeń twarzy, fryzury i skóry. Pierwsza = wygląd startowy klasy (`ClassIntro.look` usunięte). Nietknięta postać zmienia się z klasą.
+- Pierwsza zakładka kreatora „Postać” (nie w oknie „Wygląd”): 5 kafelków, każdy to jeden płaski obraz z Blendera w stroju klasy, bez 3D
+  (lagi po stronie procesora). Zmiana wyglądu postaci = nowy render (`tools/postac/glowa/bohaterowie.py`) i nowe wgranie arkusza.
+- Na najwęższym telefonie sześć zakładek stoi bez ikon (`LookLayout.tabWidths`).
