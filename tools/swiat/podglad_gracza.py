@@ -3,9 +3,9 @@
     lune run tools/world_audit.luau <map> dump=<folder>
     python (with bpy) tools/swiat/podglad_gracza.py <folder> <out folder> [placement ids...]
 
-With a dressing two views more, from the plaza and the Elite's circle to its pieces; `--bez-ozdob` draws the same
-views without them (before / after). One sheet per place: the way in, two views inside (the plaza, the Elite's circle, or the largest free floors), and one
-from above. The red figure is a player, 5 studs tall. The ground is the terrain of the dump, painted in the map's
+One sheet per place: the way in, two views inside (the plaza, the Elite's circle, or the largest free floors), and one
+from above; with a dressing also up to two from the plaza and the Elite's circle to its pieces (`--bez-ozdob` draws the
+same views without them: before / after). The red figure is a player, 5 studs tall. The ground is the terrain of the dump, painted in the map's
 colour, the place's dressing (Data/WorldModels/Dressing) with it; the generators' builds and trees are not shown."""
 import glob
 import json

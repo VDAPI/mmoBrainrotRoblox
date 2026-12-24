@@ -239,7 +239,7 @@ local DRESSING: { Dressing } = {
 		pieces = {
 			{ piece = "sople", at = { -30.8, -81.9 }, yaw = 175 },
 			{ piece = "rycerz1", at = { -53, -42.2 }, yaw = 70 },
-			{ piece = "oreze", at = { 6.3, -15.1 }, yaw = 15 },
+			{ piece = "oreze", at = { 43.9, -60.5 }, yaw = 245 },
 		},
 	},
 	{
