@@ -36,7 +36,8 @@ AreaSpawns.GROUP_SIZE_WEIGHTS = { [1] = 30, [2] = 30, [3] = 25, [4] = 15 }
 AreaSpawns.MIN_GROUP_DISTANCE = 45
 -- 2026-12-09 (owner: too few monsters): the server runs this many times more groups than the generated ones (the
 -- generated points stay as they are: the map, contracts and scenery read them; every group rolls its place anyway)
-AreaSpawns.EXTRA_GROUPS = 0.6
+-- 2026-12-23: 0.6 -> 1, with the longer respawn (Combat.respawn) a ground hunted by a few players stays full
+AreaSpawns.EXTRA_GROUPS = 1
 -- 2026-12-11 (owner: the server rolls members by the generated mix, so contracts and prey hunts match): every kind of
 -- an area keeps at least this part of an even share (1 / #kinds), so no kind a quest needs disappears.
 AreaSpawns.MIN_EVEN_SHARE = 0.5
@@ -47,8 +48,8 @@ AreaSpawns.CAVE_CLEARANCE = 45
 AreaSpawns.STREAM_CLEARANCE = 12 -- from a stream's water edge (S26)
 AreaSpawns.CLIFF_CLEARANCE = 10 -- radius of gentle, dry ground around a group (S26, maps with a height function)
 AreaSpawns.EDGE = 40
-AreaSpawns.RESPAWN = { min = 18, max = 28 } -- 2026-12-09: was 30-45 (owner: monsters barely come back)
-AreaSpawns.ELITE_RESPAWN = { min = 90, max = 150 }
+AreaSpawns.RESPAWN = Combat.respawn
+AreaSpawns.ELITE_RESPAWN = Combat.eliteRespawn
 AreaSpawns.THREE_GROUPS_RADIUS = 70 -- S134h: rooms this big (after the cave's scale) hold three normal groups
 AreaSpawns.ELITE2_SEPARATION = 140 -- S134h: least distance between the two Elite IIs of a cave (tests)
 AreaSpawns.LAIR_CLEARANCE = 30 -- S134i: area groups (and the events' points) stay this far outside a hideout's circle
@@ -118,9 +119,11 @@ local function inCircles(circles: { AreaTypes.Circle }, x: number, z: number, ex
 	return false
 end
 
+-- 2026-12-24: a point may carry its own least distance (p[3], Logic/SpawnPlaces.apart), used when it is the larger one.
 local function farFrom(points: { { number } }, x: number, z: number, distance: number): boolean
 	for _, p in points do
-		if (x - p[1]) ^ 2 + (z - p[2]) ^ 2 < distance * distance then
+		local d = math.max(distance, p[3] or 0)
+		if (x - p[1]) ^ 2 + (z - p[2]) ^ 2 < d * d then
 			return false
 		end
 	end
@@ -258,7 +261,8 @@ function AreaSpawns.randomSpot(
 	rng: Rng.Rng,
 	taken: { { number } },
 	gap: number,
-	tries: number?
+	tries: number?,
+	box: { number }? -- the rolled part of the area (x1, z1, x2, z2); nil = all of it
 ): (number?, number?)
 	local circles = CIRCLES[def]
 	if not circles then
@@ -269,6 +273,9 @@ function AreaSpawns.randomSpot(
 	local hx, hz = fx / 2 - AreaSpawns.EDGE, fz / 2 - AreaSpawns.EDGE
 	local x1, z1 = math.max(area.rect[1], -hx), math.max(area.rect[2], -hz)
 	local x2, z2 = math.min(area.rect[3], hx), math.min(area.rect[4], hz)
+	if box then
+		x1, z1, x2, z2 = math.max(x1, box[1]), math.max(z1, box[2]), math.min(x2, box[3]), math.min(z2, box[4])
+	end
 	if x1 >= x2 or z1 >= z2 then
 		return nil, nil
 	end
@@ -419,7 +426,7 @@ end
 
 -- 2026-12-23: the Elites with a place of their own in a monster camp (Data/WorldModels camp.elite, variant "elite"), one
 -- per camp: `{placement}_elite`, one Elite of the camp's kind standing at its post, at the top of its area's levels, back
--- as slowly as a pack leader (Combat.packLeader.respawn: a cave's Elites come back twice as often). Its Elite II
+-- like every Elite (Combat.eliteRespawn). Its Elite II
 -- ("elite2") is the area's hideout (AreaSpawns.lair), not a spawner more.
 function AreaSpawns.placeElites(def: AreaTypes.MapAreas): { Spawner }
 	local out: { Spawner } = {}
@@ -431,7 +438,6 @@ function AreaSpawns.placeElites(def: AreaTypes.MapAreas): { Spawner }
 			if area.id == place.area then
 				local top = levelRange(area.lv, { place.kind }).max
 				local x, z = math.floor(place.x + 0.5), math.floor(place.z + 0.5)
-				local back = Combat.packLeader.respawn
 				table.insert(out, {
 					id = `{place.placement}_elite`,
 					monster = place.kind,
@@ -441,7 +447,7 @@ function AreaSpawns.placeElites(def: AreaTypes.MapAreas): { Spawner }
 					position = { x = x, y = math.floor((MapTerrain.height(def.map, x, z) or 0) + 0.5), z = z },
 					radius = 3,
 					count = 1,
-					respawn = { min = back.min, max = back.max },
+					respawn = AreaSpawns.ELITE_RESPAWN,
 					areaId = area.id,
 					post = true,
 				})

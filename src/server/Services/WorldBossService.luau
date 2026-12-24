@@ -62,6 +62,7 @@ local Time = require(Shared.Logic.Time)
 local Transfer = require(script.Parent.Parent.Arena.Transfer)
 local Types = require(Shared.Types)
 local UseBlocks = require(Shared.Logic.UseBlocks)
+local TestMode = require(script.Parent.Parent.TestMode)
 local UseGuards = require(script.Parent.Parent.UseGuards)
 local WorldBoss = require(Shared.Logic.WorldBoss)
 local Gather = require(Shared.Logic.WorldBossGather)
@@ -875,6 +876,9 @@ end
 -- character at once, S149c: one gone by mail (mailAbsent). Returns the participants and the rewarded, and the items
 -- for the fight summary. Audit lochy R01 P3: `phase` set = the boss left in it (the consolation).
 local function rewardAll(f: Fight, phase: number?): (number, number, { [Player]: { any } })
+	if TestMode.active() then
+		return 0, 0, {}
+	end
 	local per, total = contributions(f)
 	local participants, rewarded = 0, 0
 	local drops: { [Player]: { any } } = {}
@@ -1045,6 +1049,7 @@ local function spawnBoss(f: Fight): boolean
 	local boss = Boss.new(def, CFrame.new(ground), services(f))
 	local monster = boss.monster
 	monster.leashRange = spot.r -- back to the centre when the target runs past the arena
+	monster.reengage = spot.r * Data.reengage -- kurhan R07: hit on that way he turns back this near the middle
 	monster.keepHp = true -- the open world: no healing on the way back (Entities/Monster.StartReturn)
 	monster.home = ground
 	f.boss = boss
@@ -1379,6 +1384,12 @@ function WorldBossService.Stop(): boolean
 	return true
 end
 
+-- /boss cast: the standing world boss, or nil.
+function WorldBossService.Standing(): Boss.Boss?
+	local boss = if current then current.boss else nil
+	return if boss and boss:IsAlive() then boss else nil
+end
+
 -- /worldboss hp <pct>: sets the boss's HP (1-100 % of the max).
 function WorldBossService.SetHp(pct: number): boolean
 	local f = current
@@ -1399,12 +1410,7 @@ function WorldBossService.SetPhase(phase: number): boolean
 	if not boss or not boss:IsAlive() then
 		return false
 	end
-	local thresholds = WorldBoss.def().phases
-	local fraction = if phase <= 1 then 1 elseif thresholds[phase - 1] then thresholds[phase - 1] - 0.01 else 0.3
-	local monster = boss.monster
-	monster.hp = math.max(1, math.floor(monster.stats.maxHp * fraction))
-	monster.model:SetAttribute("Hp", monster.hp)
-	boss:SetPhase(phase)
+	boss:ForcePhase(phase)
 	return true
 end
 
@@ -1492,8 +1498,8 @@ local function onArrival(player: Player)
 		return
 	end
 	local spot = WorldBoss.spot()
-	local a = Data.antechamber
-	local ground = WorldService.FloorAt(Data.map, spot.x, spot.z - (spot.r + a.d))
+	local x, z = WorldBoss.antechamberAt(spot)
+	local ground = WorldService.FloorAt(Data.map, x, z)
 	local centre = WorldService.FloorAt(Data.map, spot.x, spot.z)
 	local at = CFrame.lookAt(ground + Vector3.new(0, 3, 0), Vector3.new(centre.X, ground.Y + 3, centre.Z))
 	TravelService.TeleportToMap(player, Data.map, at)

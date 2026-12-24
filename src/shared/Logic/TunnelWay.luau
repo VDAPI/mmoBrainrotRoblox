@@ -1501,6 +1501,7 @@ function TunnelWay.spawners(mapId: string, on: boolean?): { any }
 				members[k] = g.kinds[(k - 1) % #g.kinds + 1]
 			end
 			local level = if elite then cfg.eliteLevel else cfg.level
+			local back = if elite then cfg.eliteRespawn else cfg.respawn
 			table.insert(out, {
 				id = `{t.id}_{i}`,
 				monster = g.kinds[1],
@@ -1510,7 +1511,7 @@ function TunnelWay.spawners(mapId: string, on: boolean?): { any }
 				position = { x = x - offset.x, y = y, z = z - offset.z },
 				radius = g.radius or 6,
 				count = count,
-				respawn = { min = cfg.respawn[1], max = cfg.respawn[2] },
+				respawn = { min = back[1], max = back[2] },
 				post = true,
 				under = true,
 				tunnel = t.id,

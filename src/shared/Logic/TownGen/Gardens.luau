@@ -75,7 +75,7 @@ local function scatter(c: Ctx, rng: any, spacing: number, margin: number): { Vec
 	return out
 end
 
--- R15 audit: every post on the plot's ground (Parts.fence `gy`)
+-- R15 audit: every post on the plot's ground; miasto R23: one loop of sides (Parts.fences)
 local function fenceAround(c: Ctx, kind: string, gap: boolean)
 	local poly = c.poly
 	local longest, best = 1, -1
@@ -86,6 +86,7 @@ local function fenceAround(c: Ctx, kind: string, gap: boolean)
 			best, longest = l, i
 		end
 	end
+	local sides: { { number } } = {}
 	for i, a in poly do
 		local b = poly[i % #poly + 1]
 		local ax, az, bx, bz = a[1], a[2], b[1], b[2]
@@ -95,12 +96,13 @@ local function fenceAround(c: Ctx, kind: string, gap: boolean)
 			local len = math.sqrt(best)
 			local ux, uz = (bx - ax) / len, (bz - az) / len
 			local ex, ez, fx, fz = mx - ux * 2, mz - uz * 2, mx + ux * 2, mz + uz * 2
-			Parts.fence(c.bp, ax, c.gy(ax, az), az, ex, c.gy(ex, ez), ez, kind, c.gy)
-			Parts.fence(c.bp, fx, c.gy(fx, fz), fz, bx, c.gy(bx, bz), bz, kind, c.gy)
+			table.insert(sides, { ax, az, ex, ez })
+			table.insert(sides, { fx, fz, bx, bz })
 		else
-			Parts.fence(c.bp, ax, c.gy(ax, az), az, bx, c.gy(bx, bz), bz, kind, c.gy)
+			table.insert(sides, { ax, az, bx, bz })
 		end
 	end
+	Parts.fences(c.bp, kind, c.gy, sides, c.clear)
 end
 
 -- A low bush with a few flowers of one colour.
@@ -256,7 +258,7 @@ local function vegetables(c: Ctx)
 		local p = pts[bp.rng:int(1, #pts)]
 		-- turned by its place (no extra draw)
 		local turn = (p[1] * 7 + p[2] * 13) % 360
-		Scarecrow.draw(bp, p[1], c.gy(p[1], p[2]), p[2], { yaw = turn, simple = true, mirror = turn > 180 })
+		Scarecrow.place(bp, p[1], c.gy(p[1], p[2]), p[2], { yaw = turn, simple = true, mirror = turn > 180 })
 	end
 	fenceAround(c, "wattle", true)
 end
@@ -708,6 +710,7 @@ local function trainingYard(c: Ctx)
 	fenceAround(c, "rail", true)
 end
 
+local MEADOW_BARE: { [number]: boolean } = { [5] = true, [10] = true }
 local function meadow(c: Ctx, pasture: boolean)
 	local bp = c.bp
 	local rng = bp.rng
@@ -733,14 +736,20 @@ local function meadow(c: Ctx, pasture: boolean)
 			0,
 			{ c = bp:jitter(if kind == "bush" then "#46662F" else "#6E8A3E", 0.1), m = "LeafyGrass", lod = "detail" }
 		)
-		bp:endKit()
-		-- R15 audit: the flower head in the clump's top (was y + 1.3: it hung 1.1 over the ground)
+		-- R15 audit: the flower head in the clump's top (was y + 1.3: it hung 1.1 over the ground); miasto R23: in the
+		-- slot, the models have flowers of their own
 		if kind ~= "bush" and rng:chance(0.3) then
 			bp:add("ball", 0.4, 0.4, 0.4, p[1] + 0.4, y + 0.8, p[2], 0, 0, 0, {
 				c = ({ "#E8E0D0", "#E0C050", "#C8505A", "#7A8AD0" })[rng:int(1, 4)],
 				m = "SmoothPlastic",
 				lod = "fine",
 			})
+		end
+		bp:endKit()
+		-- miasto R23: the new clumps are fuller: two spots of a plot's ten stay grass (the city's budget of triangles,
+		-- tests/townperf.spec); drawn first, so the plot's later draws do not change
+		if MEADOW_BARE[i] then
+			bp:dropKit(#bp.kits)
 		end
 	end
 	local pts = scatter(c, rng, 14, 4)

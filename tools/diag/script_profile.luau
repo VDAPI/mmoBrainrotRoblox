@@ -1,0 +1,76 @@
+-- Script time of a running Play by function, SERVER datamodel (Studio MCP execute_luau). Profiles the client, then the
+-- server, SECONDS each, and prints the costliest functions as "[profile]" lines: total ms per second of play (its own
+-- calls included). Read only.
+local ScriptProfiler = game:GetService("ScriptProfilerService")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local SECONDS, RATE, SHOWN = 10, 1000, 45
+
+local function report(side: string, json: string)
+	-- not ScriptProfiler:DeserializeJSON: it gave every duration as 0 (2026-12-24)
+	local data = HttpService:JSONDecode(json)
+	local list = {}
+	for _, f in data.Functions or {} do
+		table.insert(list, f)
+	end
+	table.sort(list, function(a, b)
+		return (a.TotalDuration or 0) > (b.TotalDuration or 0)
+	end)
+	print(`[profile] {side}: {#list} functions, {#json} bytes`)
+	for i = 1, math.min(#list, SHOWN) do
+		local f = list[i]
+		-- durations are in microseconds
+		print(
+			string.format(
+				"[profile] %s %7.2f ms/s  %s  %s:%s",
+				side, (f.TotalDuration or 0) / 1000 / SECONDS, f.Name or "(anonymous)", f.Source or "?", tostring(f.Line or 0)
+			)
+		)
+	end
+	for _, c in data.Categories or {} do
+		local node = (data.Nodes or {})[c.NodeId]
+		if node then
+			print(string.format("[profile] %s category %s %.2f ms/s", side, c.Name, (node.TotalDuration or 0) / 1000 / SECONDS))
+		end
+	end
+end
+
+local function run(side: string, start: () -> (), stop: () -> (), request: () -> ())
+	local got = false
+	local connection = ScriptProfiler.OnNewData:Connect(function(_, json: string)
+		if not got then
+			got = true
+			report(side, json)
+		end
+	end)
+	start()
+	task.wait(SECONDS)
+	stop()
+	request()
+	local waited = 0
+	while not got and waited < 15 do
+		waited += task.wait(0.2)
+	end
+	connection:Disconnect()
+	if not got then
+		print(`[profile] {side}: no data`)
+	end
+end
+
+local player = Players:GetPlayers()[1]
+if player then
+	run("client", function()
+		ScriptProfiler:ClientStart(player, RATE)
+	end, function()
+		ScriptProfiler:ClientStop(player)
+	end, function()
+		ScriptProfiler:ClientRequestData(player)
+	end)
+end
+run("server", function()
+	ScriptProfiler:ServerStart(RATE)
+end, function()
+	ScriptProfiler:ServerStop()
+end, function()
+	ScriptProfiler:ServerRequestData()
+end)

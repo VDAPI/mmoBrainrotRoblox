@@ -69,11 +69,28 @@ local flats: { Types.Flat } = {
 	site("boulderField", 16, 16),
 	site("mammothGraveyard", 150, 12), -- R11: the whole model (Data/WorldModels mammoth_graveyard)
 	site("huntingCamp", 26, 16),
-	site("sanctuary", 30, 8),
+	-- 2026-12-23: the enlarged Dragon Temple's field, level with the second terrace: a bay cut into the top terrace east of
+	-- it, a bastion over the lowest one west of it (Data/WorldModels dragon_temple)
+	{ x = 614, z = -152, r = 88, blend = 10, y = 42 },
+	{ x = 614, z = -92, r = 76, blend = 10, y = 42 },
 	site("offeringAltars", 18, 8),
-	site("keep", 138, 26),
+	-- the Ice Watch's knoll; 2026-12-23: and south of it, under the enlarged fortress (Data/WorldModels ice_watch)
+	{ x = 640, z = 570, r = 138, blend = 26 },
+	{ x = 632, z = 622, r = 136, blend = 22, y = 40.4 },
 	site("wyrmBones", 20, 14),
 	site("wyrmObelisk", 8, 10),
+	-- 2026-12-23: the floor of Hrimvald's barrow (Data/WorldBoss, Data/WorldModels hrimvald_barrow): level to the thrones'
+	-- feet, 0.4 under the model's slabs, cut out of the temple's lowest terraces and the mountains' foot
+	{ x = 680, z = 304, r = 150, blend = 62, y = 31.6 },
+	{ x = 654, z = 118, r = 10, blend = 22, y = 38 }, -- the banks of its northern way down (`ramps`)
+	-- the snow its kneeling kings and fire bowls stand on, over the ways in (the southern pair, the northern, the main)
+	{ x = 851, z = 472, r = 13, blend = 10, y = 48 },
+	{ x = 830, z = 460, r = 7, blend = 8, y = 43 },
+	{ x = 779, z = 523, r = 13, blend = 10, y = 48 },
+	{ x = 775, z = 499, r = 7, blend = 8, y = 44.5 },
+	{ x = 682, z = 75, r = 13, blend = 9, y = 57 },
+	{ x = 435, z = 298, r = 11, blend = 9, y = 34.5 },
+	{ x = 508, z = 478, r = 12, blend = 10, y = 36.5 },
 }
 for _, r in respawns do
 	table.insert(flats, { x = r.x, z = r.z, r = 10, blend = 12 })
@@ -181,9 +198,13 @@ local rim = {
 		{ 782, 45 },
 		-- east past the temple and the Ice Watch
 		{ 812, 110 },
-		{ 852, 210 },
-		{ 830, 320 },
-		{ 850, 420 },
+		-- 2026-12-23: the mountains' foot steps back in an arc behind the thrones of Hrimvald's barrow (680, 304)
+		{ 850, 160 },
+		{ 880, 203 },
+		{ 902, 262 },
+		{ 903, 335 },
+		{ 885, 400 },
+		{ 862, 455 },
 		{ 852, 520 },
 		{ 862, 630 },
 		{ 872, 760 },
@@ -228,6 +249,7 @@ local rim = {
 		{ -300, -752, 70, 6 },
 		{ 300, -752, 70, 6 },
 		{ 752, 0, 70, 6 },
+		{ 860, 290, 210, 8 }, -- Hrimvald's barrow: no spur of the edge into its thrones
 	},
 	moods = {
 		{ 740, -700, 260, 1.6, 1 },
@@ -273,6 +295,8 @@ local shape: Types.Shape = {
 		-- erratic swells on the tundra
 		{ x = 120, z = -420, rx = 30, rz = 22, rot = 30, h = 3, flat = 0 },
 		{ x = 380, z = -600, rx = 34, rz = 24, rot = 60, h = 3, flat = 0 },
+		-- the hill of Hrimvald's barrow behind its front (the chamber is cut out of it with the model)
+		{ x = 908, z = 212, rx = 137, rz = 112, rot = 112, h = 56, flat = 0.38 },
 	},
 	ridges = {
 		-- the North Ridge: steep wall south over the pass, gentle back north to the slopes and the tundra
@@ -302,11 +326,12 @@ local shape: Types.Shape = {
 				{ 82, 300, 58, 70 },
 				{ 150, 318, 60, 80 },
 				-- 2026-12-23: on to the east as a mountain behind the Frost Giants' Hold (Data/WorldModels giants_hold)
-				{ 210, 312, 84, 86 },
-				{ 266, 322, 116, 96 },
-				{ 322, 318, 76, 92 }, -- (short of the world boss's arena at 490, 360)
-				{ 372, 288, 34, 60 },
-				{ 404, 268, 10, 46 },
+				-- (its peak keeps its height; its east end slim, so the crown of Hrimvald's barrow shows from the lake road)
+				{ 210, 310, 84, 66 },
+				{ 262, 314, 116, 64 },
+				{ 316, 306, 60, 48 },
+				{ 352, 292, 20, 40 },
+				{ 378, 282, 6, 36 },
 			},
 			sharp = 1.35,
 			steep = 1,
@@ -328,6 +353,45 @@ local shape: Types.Shape = {
 			jag = { amp = 6, wave = 30 },
 			noGroups = true,
 		},
+		-- 2026-12-23: the snow banks behind the thrones of Hrimvald's barrow, open at its three ways in
+		{
+			pts = {
+				{ 458, 311, 12, 14 },
+				{ 469, 274, 13, 20 },
+				{ 480, 231, 13, 20 },
+				{ 499, 191, 13, 20 },
+				{ 527, 156, 11, 20 },
+				{ 558, 130, 2, 20 },
+			},
+			jag = { amp = 3, wave = 26 },
+			noGroups = true,
+		},
+		{
+			pts = {
+				{ 514, 454, 14, 14 },
+				{ 534, 472, 18, 20 },
+				{ 573, 488, 10, 20 },
+				{ 604, 503, 2, 20 },
+			},
+			jag = { amp = 3, wave = 26 },
+			noGroups = true,
+		},
+		-- (its hill goes on round the front's south side, down to the kneelers of the southern way in)
+		{
+			pts = {
+				{ 928, 290, 26, 44 },
+				{ 924, 335, 44, 50 },
+				{ 922, 368, 38, 46 },
+				{ 912, 410, 38, 44 },
+				{ 880, 439, 38, 32 },
+				{ 857, 454, 16, 22 },
+				{ 838, 468, 9, 16 },
+			},
+			jag = { amp = 4, wave = 30 },
+			noGroups = true,
+		},
+		{ pts = { { 762, 511, 12, 16 }, { 772, 520, 18, 18 } }, jag = { amp = 2, wave = 20 }, noGroups = true },
+		{ pts = { { 688, 76, 8, 14 }, { 700, 78, 12, 16 } }, jag = { amp = 2, wave = 20 }, noGroups = true },
 	},
 	plateaus = {},
 	gorges = {},
@@ -346,6 +410,10 @@ local shape: Types.Shape = {
 				{ -299, -712 },
 			},
 		},
+		-- the northern way down from the temple's top terrace (47) to the floor of Hrimvald's barrow
+		{ w = 10, pts = { { 668, 28 }, { 664, 44, 48.6 }, { 655, 101, 39.8 } } },
+		-- (as wide as the road's own shoulders: its grade is gentler and would leave banks across the floor's edge)
+		{ w = 30, pts = { { 655, 101, 39.8 }, { 661, 158, 32.2 }, { 663, 169, 31.6 } } },
 		-- the lake's steep shore on the way to the Crystal Heart (Data/WorldModels crystal_heart)
 		{ w = 12, pts = { { 306, 504 }, { 306, 514, 29.3 }, { 306, 552, 22 }, { 306, 560, 22 } } },
 	},

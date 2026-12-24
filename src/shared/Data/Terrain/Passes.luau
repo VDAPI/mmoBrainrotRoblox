@@ -153,6 +153,12 @@ local passes: { [string]: Pass } = {
 		-- across the hollow at point 7, out of the north-east wall into the south-west one
 		river = { pts = { { 694, -2342 }, { 671, -2304 }, { 642, -2270 } }, half = 7, below = 0.4, depth = 2.2 },
 		ford = { off = 11, width = 6 },
+		-- 2026-12-24: the river's banks at the height of the burnt bridge's abutments, lanterns and log steps
+		-- (Data/WorldModels burnt_ford), sloping to the ford between them
+		levels = {
+			{ at = { 7, 0 }, lo = -62.5, hi = -43.5, y = 9.7, ease = 16 },
+			{ at = { 7, 0 }, lo = 49.5, hi = 68.5, y = 9.7, ease = 16 },
+		},
 	},
 	-- Popielne Schody (PLAN §2 pass 6, lvl 70, the main road): from Ashen's mine road north through a canyon in the
 	-- rim behind the warcamp, then four switchbacks climbing the volcano's flank in treads and risers (ash below,
@@ -251,9 +257,9 @@ local passes: { [string]: Pass } = {
 		seed = 157,
 		-- points 1-6 on Duskwood's forest floor, 15-19 on Frostpeak's ground by the Harpy Tarn; the top at the Giants'
 		-- Statues (11)
-		-- R12: 10 at the model's carved stair's foot (68 -> 72), 12 past its summit plateau (74 -> 78: the descent
-		-- eases out of the plateau's level under 35 degrees)
-		floor = { 4.3, 4.1, 3.3, 4.4, 6, 8, 24, 40, 56, 72, 80, 78, 52, 26, 3.4, 3.3, 4, 1.5, 3.4 },
+		-- R12: 10 at the model's carved stair's foot (2026-12-23: the model 1.42 times the size), 12 past its summit
+		-- plateau (74 -> 78: the descent eases out of the plateau's level under 35 degrees)
+		floor = { 4.3, 4.1, 3.3, 4.4, 6, 8, 24, 40, 56, 69.2, 80, 78, 57, 29, 3.4, 3.3, 4, 1.5, 3.4 },
 		dish = 1,
 		cliff = { width = 12, h = 58, vary = 12, scale = 120 },
 		mountains = { rise = 0.5, max = 50, amp = 14, scale = 120 },
@@ -261,11 +267,11 @@ local passes: { [string]: Pass } = {
 		enter = { { 5, 0.3 }, { 6, 0.3 } },
 		leave = { { 14, 0.5 }, { 15, 0.5 } },
 		-- R12: the Giants' Statues (Data/WorldModels giant_statues, the model's origin at point 11, +y along the way):
-		-- the hollow as wide as its summit plate (x -65..65) from its forecourt (y -38) past the Schronisko (y 78), the
+		-- the hollow as wide as its summit plate (x -65..65 of the art) from its forecourt (y -38) past the Schronisko (y 78), the
 		-- floor level with the plate's top (80) from the cleft (y -48) to the hut, easing down the model's stair before
 		-- it and into the descent after it
-		hollows = { { at = { 11, 0.269 }, half = 72, len = 14, flat = 58 } },
-		levels = { { at = { 11, 0 }, lo = -48, hi = 74, y = 80, ease = 24 } },
+		hollows = { { at = { 11, 0.27 }, half = 102, len = 20, flat = 82 } },
+		levels = { { at = { 11, 0 }, lo = -68, hi = 105, y = 80, ease = 32 } },
 		narrows = {},
 		boulders = {},
 		walls = { from = { 6, 0.3 }, to = { 14, 0.5 }, gap = 6 },
@@ -274,7 +280,7 @@ local passes: { [string]: Pass } = {
 			frostpeak = { land = 15, out = 13, half = 8 },
 		},
 		-- the strip between Frostpeak's written square (to z -3196) and Duskwood's (from -2992)
-		gap = { lo = -256, hi = 320 },
+		gap = { lo = -288, hi = 320 },
 		look = { floor = "Ground", patch = "Rock", rock = "Slate", scree = "Ground", top = "Ground" },
 		turn = {
 			look = { floor = "Snow", patch = "Rock", rock = "Rock", scree = "Snow", top = "Snow" },
@@ -283,7 +289,7 @@ local passes: { [string]: Pass } = {
 		},
 		stairs = { { from = { 7, 0 }, to = { 10, 0 }, step = 2.5, riser = 0.6 } },
 		-- R12: ending before the model's stair (point 10: the stair's cheeks and crags past it)
-		ledges = { { from = { 8, 0.2 }, to = { 9, 0.9 }, side = 1, drop = 40, lip = 7 } },
+		ledges = { { from = { 8, 0.12 }, to = { 9, 0.8 }, side = 1, drop = 40, lip = 7 } },
 		-- at the walls' foot, clear of the walk (the ledge's side keeps none); R12: the top's cairn left to the Giants'
 		-- Statues' own seven
 		cairns = {
@@ -293,7 +299,7 @@ local passes: { [string]: Pass } = {
 			{ at = { 14, 0.35 }, off = 11, h = 12 },
 		},
 		-- R12: past the Giants' Statues' summit plate (y 66..78 of the model, beside its western pines)
-		hut = { at = { 11, 0.969 }, off = -15 },
+		hut = { at = { 11, 0.969 }, off = -21 },
 	},
 }
 

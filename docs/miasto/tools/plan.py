@@ -364,12 +364,12 @@ def model_grid(m):
 # X, d along local Z, centred on `sx`, `sz` Blender), drawn while the model is not imported.
 MODELS = [
     dict(id="kuznia", model="city_greatforge_01", x=-220, z=-396, rot=180, blend=10, special=(30, 14, 0, 18),
-         sign=(11, -46), note="the Forge under the Mountain at the Water Gate (UKLAD §6: at the foot of the ridge, by the inflow)"),
+         sign=(14.5, -46), note="the Forge under the Mountain at the Water Gate (UKLAD §6: at the foot of the ridge, by the inflow)"),
     dict(id="donzon", model="city_barracks_01", x=-340, z=-184, rot=180, blend=10, special=(28, 28, 0, -1),
          note="the Courtyard of the Iron Oath with its training yard on the castle hill, its stairs south to the "
               "upper town"),
     dict(id="arena", model="city_arena_01", x=260, z=-200, rot=270, blend=30, special=(80, 80, 0, 0),
-         arena=dict(x=260, z=-200, exit=(275, -116)),
+         arena=dict(x=260, z=-200, exit=(275, -108)),
          note="the Ristalle on its terrace in the north-east, the fighters' gates west and east, the way out south"),
     # 2026-12-17 (owner: "Sala Chwały schowana za areną, obok niej wyglądałoby ładniej"): R07 exedra on the arena's
     # west side, its colonnade's open front south on Północna, seen from Turniejowa on the way to the Ristalle
@@ -556,6 +556,10 @@ STREET = {s["id"]: s for s in STREETS}
 # greens (the ones in their way cut or dropped by extras.py), so the rest of the city stays as it was
 POST_STREETS = [
     dict(id="dojsciePlacuProby", name="Dojście", pts=[(-376, -104), (-360, -108), (-340, -119)], w=7, kind="alley"),
+    # 2026-12-24 (the game's shots: the Western Ramp ended in a lawn): Koszarowa, from its top past the House of
+    # Companies to Rycerska, with town houses (INFILL_LINES)
+    dict(id="koszarowa", name="Koszarowa", pts=[(-412, -28), (-410, -54), (-398, -70), (-352, -71.5), (-311, -80)], w=6,
+         kind="lane"),
 ]
 
 # Bridges (generator decks until the Blender bridges come): y1 / y2 = deck height at the local -Z / +Z end (west /
@@ -567,14 +571,14 @@ BRIDGES = [
     dict(id="mostMlynski", name="Most Młyński", kind="wood", x=34, z=260, rot=96, len=72, w=16, y1=5, y2=3),
     dict(id="mostSukienniczy", name="Most Sukienniczy", kind="stone", x=74, z=-66, rot=90, len=44, w=18, y1=4,
          y2=3),
-    dict(id="mostMaga", name="Most Maga", kind="stone", x=-152, z=-284, rot=90, len=66, w=7, y1=14, y2=22),
+    dict(id="mostMaga", name="Most Maga", kind="stone", x=-152, z=-284, rot=90, len=66, w=14, y1=14, y2=22),
 ]
 
 SQUARES = [
     dict(id="rynek", name="Rynek", poly=[(106, -40), (262, -40), (262, 130), (106, 130)], mat="Cobblestone"),
     dict(id="targ", name="Targ na Wyspie",
          poly=_clean([(-26, 42), (66, 42), (66, 120), (44, 150), (-4, 150), (-26, 120)], _WET.buffer(1)),
-         mat="Limestone"),
+         mat="Cobblestone"),
     # 2026-12-16 (Studio, plan B: the Cloth Hall's arcades looked on a strip of grass with a fence): a paved quay walk
     # along both long sides of the hall, from its walls to the quays' parapets
     dict(id="bulwarZachodni", name="Bulwar Sukienniczy Zachodni",
@@ -589,9 +593,9 @@ SQUARES = [
     dict(id="cyplSukienniczy", name="Cypel Sukienniczy",
          poly=_clean([(-50, -120), (90, -120), (90, -54), (-50, -54)], _WET.buffer(1)), mat="Cobblestone"),
     dict(id="placKatedralny", name="Plac Katedralny", poly=[(-160, 40), (-74, 40), (-74, 72), (-160, 72)],
-         mat="Limestone"),
+         mat="Cobblestone"),
     dict(id="placCzempionow", name="Plac Czempionów",
-         poly=[(213, -268), (302, -268), (296, -280), (285, -298), (246, -313), (213, -313)], mat="Limestone"),
+         poly=[(213, -268), (302, -268), (296, -280), (285, -298), (246, -313), (213, -313)], mat="Cobblestone"),
     dict(id="placBramyWschodniej", name="Plac Bramy Kupieckiej",
          poly=[(400, 50), (440, 50), (440, 74), (400, 74)], mat="Cobblestone"),
     dict(id="placBramyWawozu", name="Plac Bramy Wąwozu",
@@ -665,6 +669,8 @@ for _ri, (_rx, _rots, _zs) in enumerate(_STALL_ROWS):
             _st["npc"] = _kind
         STALLS.append(_st)
 STALL = {s["id"]: s for s in STALLS}
+# 2026-12-24: the south-east stall stood against the Isle's quay wall (diagonal there): its back along the wall, 7 off
+STALL["stall_cloth_2"].update(x=45, z=136.5, rot=46)
 
 
 def stall_front(st, dist=6.0):
@@ -729,7 +735,7 @@ FORGE_WHEEL = dict(x=-145.5, z=-438.6, rot=14, y=5.5, r=6.5)
 # the terrace to the quay, pouring into the chute over the wheel (R22: art gospodarstwo v3; Logic/TownGen/Props forgeRace). a / b = { x, z, trough floor y }
 FORGE_RACE = dict(a=(-173.5, -433.0, 20.2), b=(-146.1, -436.0, 13.8), w=2.3)
 
-ARENA = dict(x=260, z=-200, half=40, stands=14, exit=(275, -116), duel=((235, -200), (285, -200)))
+ARENA = dict(x=260, z=-200, half=40, stands=14, exit=(275, -108), duel=((235, -200), (285, -200)))
 SELECT_CAMERA = dict(eye=(240, 70, 170), look=(-60, 14, -20))
 
 # 2026-12-16: boulders in the pond round the Mage's Rock (Logic/TownGen/Props boulder): x, z, size; off the Mage's
@@ -765,10 +771,54 @@ WELLS_MOVED = {(-380, -110): (-362, -118)}
 # square's grey cobbles, a light walk from the Merchants' Bridge to Ulica Kupiecka and up to Turniejowa and Młyńska;
 # R09: the slabs round the fountain went, the Founder's Monument brings its own paving disc), read by TownTerrain.materialAt before the squares; and its furniture (PLAZA): trees in
 # stone planters, benches, a cart with barrels and crates, a well (WELLS), off the walks.
+# 2026-12-24 (night tests in the game): Limestone reads as beach sand in Studio: the walks, the market and the
+# cathedral's and the Champions' squares are cobbled like the rest (the walks stay listed: the furniture keeps off them).
 PAVING = [
-    dict(mat="Limestone", pts=[(106, 56), (262, 56)], w=12),
+    # R26 (the critic: "the whole lower third is bare cobbles"): the walks and a ring round the Monument in the lanes'
+    # flagstones, so the square reads as ways and quarters
+    dict(mat="Pavement", pts=[(106, 56), (262, 56)], w=12),
     # R09: bends east round the Founder's Monument's paving (r 22 with the compass rose's points)
-    dict(mat="Limestone", pts=[(196, -40), (204, -26), (204, 56), (160, 130)], w=10),
+    dict(mat="Pavement", pts=[(196, -40), (204, -26), (204, 56), (160, 130)], w=10),
+    dict(mat="Pavement", poly=[(round(176 + 30 * math.cos(k * math.pi / 12), 1),
+                                round(20 + 30 * math.sin(k * math.pi / 12), 1)) for k in range(24)]),
+]
+# 2026-12-24 (the critic's review): cobbles right up to the gates' passages and the first steps of the big buildings,
+# where the streets ended in grass or a dirt alley; exported after the paving, laid over everything (the lots and
+# gardens do not know them: tests/townterrain.spec checks that no lamp, house or bench stands on them).
+APPROACHES = [
+    dict(mat="Cobblestone", w=w, pts=pts) for w, pts in [
+        (22, [(436, 62), (466, 60)]),  # Brama Kupiecka
+        (22, [(-376, -276), (-408, -288.4)]),  # Brama Wąwozu
+        (22, [(-426, 40), (-459, 44.2)]),  # Brama Wilcza
+        (20, [(-57, 428), (-62.5, 460)]),  # Brama Młyńska
+        (9, [(268, 250), (290, 310), (332, 313), (357, 337)]),  # Furtka Królicza
+        (11, [(-217.5, -331), (-216, -338)]),  # the Great Forge's stairs
+        (12, [(424, 92), (424.5, 66)]),  # the stable
+        (10, [(2, 307), (-10, 310), (-22, 299)]),  # the mill
+        (13, [(300, 74), (300, 60)]),  # the inn
+        (13, [(278, 253), (266, 249)]),  # the Hunters' Lodge
+        (18, [(-310, 35), (-310.6, 48)]),  # the Company's banners
+        (10, [(-204, -125), (-206, -112), (-221, -112)]),  # the scriptorium
+        (14, [(385, 78), (385.5, 62)]),  # the wagon station
+        (11, [(-374, -104), (-360, -108), (-340, -119)]),  # the Trial Yard
+        (16, [(-199, -60), (-189, -60)]),  # the Square of Four Paths: east, north, west, south
+        (16, [(-236, -97), (-236, -118)]),
+        (16, [(-283, -60), (-291, -62)]),
+        (12, [(-236, 4), (-236, 41), (-268, 48)]),
+        (11, [(133, -132), (133, -120)]),  # the Hall of Fame
+    ]
+] + [
+    # the arena's forecourt: from its porch to the street and east of it, where the crowd waits (clears the greens)
+    dict(mat="Cobblestone", poly=[(222, -147), (304, -147), (304, -98), (292, -90), (256, -90), (244, -98), (222, -104)],
+         court=True),
+    # R26: the barracks' forecourt: from the foot of its stairs to Koszarowa and the Trial Yard's walk
+    dict(mat="Cobblestone", poly=[(-366, -129.5), (-315, -129.5), (-315, -125.5), (-331, -117), (-338, -112), (-362, -112)],
+         court=True),
+    # R28: the Great Forge's yard, from its porch to the street's bend (a flat lawn before)
+    dict(mat="Cobblestone", poly=[(-262, -356), (-178, -356), (-178, -342), (-206, -333), (-236, -342), (-262, -335)],
+         court=True),
+    # Kupiecka's pavements, 4 studs either side of the street between the houses' fronts
+    dict(mat="Cobblestone", poly=[(262, 43), (340.4, 45), (433.7, 50), (432.3, 76), (339.6, 71), (262, 69)], pavement=True),
 ]
 # kind: planter (a stone planter with a tree), bench (facing rot), Cart / Barrels / Crates (Data/Kit prop:market<Kind>)
 PLAZA = [
@@ -777,9 +827,26 @@ PLAZA = [
     dict(kind="planter", x=214, z=-8), dict(kind="planter", x=214, z=40),
     dict(kind="planter", x=256, z=-8), dict(kind="planter", x=256, z=40),
     dict(kind="planter", x=118, z=4), dict(kind="planter", x=118, z=34),
-    dict(kind="planter", x=118, z=122), dict(kind="planter", x=178, z=122), dict(kind="bench", x=128, z=122, rot=0),
-    dict(kind="Cart", x=250, z=78, rot=90), dict(kind="Barrels", x=252, z=118, rot=0),
+    dict(kind="planter", x=118, z=122), dict(kind="planter", x=178, z=122),
+    dict(kind="Cart", x=250, z=78, rot=90), dict(kind="Barrels", x=252, z=122, rot=0),
     dict(kind="Crates", x=222, z=118, rot=0),
+    # 2026-12-24 (the critic: "a bare plain"): the inn's roofed tables and hucksters' goods in the south-east quarter,
+    # a carter's corner by the river in the south-west
+    # (R26: the tables went, the inn's garden stands there: Logic/TownFurniture.SCENES)
+    dict(kind="BasketRack", x=205, z=115, rot=30), dict(kind="PriceBoard", x=212, z=84, rot=0),
+    dict(kind="Cart", x=116, z=102, rot=75),
+    dict(kind="Barrels", x=114, z=112, rot=90),
+    # 2026-12-24 (the critic: the arena stood in a meadow of ball bushes): its forecourt: two rows of the four classes'
+    # flags to the porch with fire bowls at their ends, hucksters and benches for the crowd on the east side
+    dict(kind="FlagWarrior", x=-355.5, z=-125.5), dict(kind="FlagWarrior", x=-320, z=-124.5),
+    dict(kind="Brazier", x=-349, z=-125.5),
+    dict(kind="FlagWarrior", x=243, z=-117), dict(kind="FlagMage", x=277, z=-117),
+    dict(kind="FlagHunter", x=233, z=-117), dict(kind="FlagCleric", x=287, z=-117),
+    dict(kind="Brazier", x=250, z=-119), dict(kind="Brazier", x=270, z=-119),
+    dict(kind="Cart", x=296, z=-108, rot=90), dict(kind="Barrels", x=297, z=-117, rot=0),
+    dict(kind="AppleBasket", x=291, z=-103, rot=20),
+    dict(kind="bench", x=268, z=-93, rot=0),
+    dict(kind="planter", x=298, z=-133), dict(kind="planter", x=228, z=-133),
 ]
 # 2026-12-23 (miasto R20, art/zespol/miasto/cmentarz v5): the graveyard takes the whole free ground by the cathedral, a
 # concave plot with an arm north between the houses; its gate stands in the middle of the edge on Katedralna. The lots,
@@ -1054,6 +1121,124 @@ for _l in LOTS:
         _l["x"] = round(_l["x"] - _side * _cut / 2 * math.cos(_r), 2)
         _l["z"] = round(_l["z"] + _side * _cut / 2 * math.sin(_r), 2)
 
+# 2026-12-24 (the critic's review of the game: "the Rynek has no walls, the street behind the main gate looks like a
+# village"): town houses close the Rynek's sides and Ulica Kupiecka. Laid on the finished plan with their own RNG: the
+# thatched cottages on Kupiecka go, every free front of the lines below takes a burgher house, wall to wall; gardens
+# are cut back round them, fillers and greens in their way dropped (_CLIP_ZONE), the rest of the city stays.
+INFILL_LINES = [  # a -> b, the houses on the left of the way (x, z axes), half the street's width
+    dict(street="rynek", a=(262, -40), b=(262, 130), half=0.0, side=-1),
+    dict(street="rynek", a=(262, 130), b=(106, 130), half=0.0, side=-1),
+    dict(street="rynek", a=(106, -40), b=(262, -40), half=0.0, side=-1),
+    dict(street="kupiecka", a=(262, 56), b=(340, 58), half=9.0, side=-1),
+    dict(street="kupiecka", a=(340, 58), b=(433, 63), half=9.0, side=-1),
+    dict(street="kupiecka", a=(262, 56), b=(340, 58), half=9.0, side=1),
+    dict(street="kupiecka", a=(340, 58), b=(433, 63), half=9.0, side=1),
+    # 2026-12-24 (bare lawns round the Barracks and the Square of the Four Paths)
+    dict(street="rycerska", a=(-288, -60), b=(-320, -88), half=5.0, side=1),
+    dict(street="rycerska", a=(-320, -88), b=(-340, -120), half=5.0, side=1),
+    dict(street="rycerska", a=(-288, -60), b=(-320, -88), half=5.0, side=-1),
+    dict(street="rycerska", a=(-320, -88), b=(-340, -120), half=5.0, side=-1),
+    dict(street="koszarowa", a=(-398, -70), b=(-352, -71.5), half=3.0, side=1),
+    dict(street="koszarowa", a=(-398, -70), b=(-352, -71.5), half=3.0, side=-1),
+    dict(street="koszarowa", a=(-412, -37), b=(-410, -54), half=4.0, side=1),
+    dict(street="koszarowa", a=(-412, -37), b=(-410, -54), half=4.0, side=-1),
+    # R26 (the critic: "a meadow with trees, not a street"): cottages and workshops on both sides of Dolna
+    dict(street="dolna", a=(-52, 339), b=(-160, 330), half=5.0, side=1, style="village"),
+    dict(street="dolna", a=(-52, 339), b=(-160, 330), half=5.0, side=-1, style="village"),
+    dict(street="dolna", a=(-160, 330), b=(-290, 300), half=5.0, side=1, style="village"),
+    dict(street="dolna", a=(-160, 330), b=(-290, 300), half=5.0, side=-1, style="village"),
+    # R28 (the critic: "meadows with trees" inside the East Gate and south of the Rynek): the lanes get their houses
+    dict(street="bramna", a=(341, 45), b=(344, -30), half=5.0, side=1, style="village", flat=2.0),
+    dict(street="bramna", a=(341, 45), b=(344, -30), half=5.0, side=-1, style="village", flat=2.0),
+    dict(street="bramna", a=(344, -30), b=(380, -80), half=5.0, side=1, style="village", flat=2.0),
+    dict(street="bramna", a=(344, -30), b=(380, -80), half=5.0, side=-1, style="village", flat=2.0),
+    dict(street="karczemna", a=(341, 72), b=(350, 150), half=5.0, side=1, style="village", flat=2.0),
+    dict(street="karczemna", a=(341, 72), b=(350, 150), half=5.0, side=-1, style="village", flat=2.0),
+    dict(street="karczemna", a=(350, 150), b=(420, 170), half=5.0, side=1, style="village", flat=2.0),
+    dict(street="karczemna", a=(350, 150), b=(420, 170), half=5.0, side=-1, style="village", flat=2.0),
+    dict(street="lowiecka", a=(262, 132), b=(266, 200), half=5.0, side=1, style="village", flat=2.0),
+    dict(street="lowiecka", a=(262, 132), b=(266, 200), half=5.0, side=-1, style="village", flat=2.0),
+    dict(street="lowiecka", a=(266, 200), b=(267, 232), half=5.0, side=1, style="village", flat=2.0),
+    dict(street="lowiecka", a=(266, 200), b=(267, 232), half=5.0, side=-1, style="village", flat=2.0),
+    dict(street="spichrzowa", a=(198, 218), b=(200, 300), half=5.0, side=1, style="village", flat=2.0),
+    dict(street="spichrzowa", a=(198, 218), b=(200, 300), half=5.0, side=-1, style="village", flat=2.0),
+]
+INFILL_OUT = {"h001", "h002", "h028", "h032"}
+
+
+def _infill(lots):
+    rng = random.Random(1224)
+    blocked = [street_poly(st, 1) for st in STREETS + POST_STREETS] + [WATER_POLY.buffer(4), BRIDGE_ZONE]
+    blocked += [Polygon(sq["poly"]).buffer(0.5) for sq in SQUARES]
+    blocked += [m["box_poly"].buffer(1.5) for m in MODELS]
+    blocked += [Polygon(a["poly"]) if "poly" in a else LineString(a["pts"]).buffer(a["w"] / 2 + 1, cap_style=2)
+                for a in APPROACHES if not a.get("pavement")]
+    blocked += [Point(x, z).buffer(4) for x, z in WELLS] + [Point(x, z).buffer(4) for x, z, _ in NPCS.values()]
+    blocked.append(Point(325, 122).buffer(24))  # the knoll behind the inn (drawn by Logic/TownTerrain, not height_at)
+    blocked.append(Point(298, 174).buffer(17))  # the shooting range (Logic/TownFurniture.SCENES)
+    blocked = unary_union(blocked)
+    inner = WALL_POLY.buffer(-16)
+    placed = [rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]) for l in lots]
+    out = []
+    for ln_ in INFILL_LINES:
+        (ax, az), (bx, bz) = ln_["a"], ln_["b"]
+        ln = math.hypot(bx - ax, bz - az)
+        ux, uz = (bx - ax) / ln, (bz - az) / ln
+        nx, nz = -uz * ln_["side"], ux * ln_["side"]
+        t = 0.0
+        while t < ln - 12:
+            done = False
+            village = ln_.get("style") == "village"
+            style = rng.choice(["cottage", "cottage", "craft"]) if village else "burgher"
+            sizes = ([(15, 14), (14, 13), (12, 12)] if style == "cottage" else [(16, 16), (14, 15), (13, 15)]) if village \
+                else rng.sample([(16, 18), (15, 17), (14, 17)], 3) + [(13, 16), (12, 15), (12, 13)]
+            for w, d in sizes:
+                off = ln_["half"] + (3.0 if village else 1.5) + d / 2
+                x = round(ax + ux * (t + w / 2) + nx * off, 1)
+                z = round(az + uz * (t + w / 2) + nz * off, 1)
+                rot = rot_for_front(-nx, -nz)
+                poly = rect_poly(x, z, w, d, rot)
+                if t + w > ln or not inner.contains(poly) or poly.intersects(blocked):
+                    continue
+                if any(poly.intersection(q).area > 0.05 for q in placed):
+                    continue
+                # the ground within its pad's reach (Logic/LotPads MARGIN and a voxel), not only its corners
+                hs = [height_at(px, pz) for px, pz in poly.exterior.coords] + [height_at(x, z)]
+                if "flat" in ln_:
+                    ring = poly.buffer(7).exterior
+                    hs += [height_at(*ring.interpolate(q / 24, True).coords[0]) for q in range(24)]
+                if max(hs) - min(hs) > ln_.get("flat", 4):
+                    continue
+                placed.append(poly)
+                out.append(dict(id=f"i{len(out) + 1:03d}",
+                                kind=dict(burgher="townhouse", cottage="cottage", craft="workshopHouse")[style],
+                                style=style, x=x, z=z, w=w, d=d, rot=rot,
+                                floors=rng.choice([1, 2] if village else [3, 3, 3, 2]), seed=rng.randrange(1, 99999), street=ln_["street"],
+                                arcade=False))
+                t += w + (rng.choice([5, 7, 9]) if village else 0)
+                done = True
+                break
+            if not done:
+                t += 1
+    return out
+
+
+LOTS = [l for l in LOTS if l["id"] not in INFILL_OUT]
+INFILL = _infill(LOTS)
+mark_corners(INFILL)
+for _l in INFILL:  # a corner house's roof reaches past the lot on the neighbour's side (LOT_TRIM)
+    if _l.get("corner"):
+        _side, _r = 1 if _l["corner"] == "R" else -1, math.radians(_l["rot"])
+        _l["w"] -= 1
+        _l["x"] = round(_l["x"] - _side / 2 * math.cos(_r), 2)
+        _l["z"] = round(_l["z"] + _side / 2 * math.sin(_r), 2)
+LOTS += INFILL
+_INFILL_ZONE = unary_union([rect_poly(l["x"], l["z"], l["w"] + 2, l["d"] + 2, l["rot"]) for l in INFILL])
+_CLIP_ZONE = _CLIP_ZONE.union(_INFILL_ZONE).union(
+    unary_union([Polygon(p["poly"]).buffer(1) for p in APPROACHES if p.get("court")]))
+_POST_ZONE = _POST_ZONE.union(_CLIP_ZONE)
+
+
 
 # ---------------------------------------------------------------- quays (miasto R11, 2026-12-22)
 # The quay sets of art/zespol/miasto/nabrzeze v7 (owner 100/100; Data/Kit "prop:quay<Part>", Logic/TownGen/Quays): a
@@ -1221,7 +1406,7 @@ def compute_retaining(off_streets=True):
                 else:
                     samples.append(None)
             walls += _merge_samples(samples, "retaining" if pl["edge"] == "wall" else "cliff")
-    walls += compute_quays(city_inner)
+    walls += compute_quays(city_inner, isle=False)
     for r in RAMPS:
         pts = r["pts"]
         # R15 audit (2026-12-22): a side wall stays out of the streets crossing or skirting the ramp (not its own): over
@@ -1272,20 +1457,23 @@ def compute_retaining(off_streets=True):
                     samples.append((sx, sz) + rest)
                     prev_in = inside
                 walls += _merge_samples(samples, "rampSide")
+    if off_streets:
+        walls += compute_quays(city_inner, isle=True)
     for i, w in enumerate(walls):
         w["id"] = f"rw{i + 1:03d}"
     return walls
 
 
-def compute_quays(city_inner):
+def compute_quays(city_inner, isle):
     """The quays (UKLAD §2: "bulwar jako mur oporowy wzdłuż wody", with a parapet): along every water edge inside the
     walls where the bank stands over the water, a stone wall on the edge (centre 1.25 into the water) up to a parapet
-    2.5 over the bank. Not round the Mage's Rock (its cliff), not on the bridges' ends, not by the mill."""
+    2.5 over the bank. Not round the Mage's Rock (its cliff), not on the bridges' ends, not by the mill. `isle`: the holes
+    of the water (2026-12-24: the Isle stood without its quay, a bare earth bank under the market), else its shores."""
     walls = []
     rings = []
     geoms = list(WATER_POLY.geoms) if hasattr(WATER_POLY, "geoms") else [WATER_POLY]
     for g in geoms:
-        rings.append(list(g.exterior.coords))
+        rings += [list(h.coords) for h in g.interiors] if isle else [list(g.exterior.coords)]
     for ring in rings:
         samples = []
         for i in range(len(ring) - 1):

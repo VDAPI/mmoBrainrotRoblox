@@ -61,16 +61,28 @@ local function shortcutRope(ctx: Build.Context, cave: Areas.Cave)
 		ctx.parts += 1
 		return p
 	end
-	local height = 40
-	local rope = part(
-		"Rope",
-		Vector3.new(height, 0.6, 0.6),
-		CFrame.new(floor + Vector3.new(0, height / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-		Enum.PartType.Cylinder
-	)
-	rope.CanQuery = true
-	for i = 1, 4 do
-		part("Knot", Vector3.new(1, 1, 1), CFrame.new(floor + Vector3.new(0, 1.5 + i * 2.2, 0)), Enum.PartType.Ball)
+	-- 2026-12-24: a slack rope with a knot every few studs (one straight rod read as a bare stick)
+	-- (up into the ceiling: at 40 studs its end hung in the air of the higher rooms)
+	local cavern = CaveTerrain.get(cave.id)
+	local column = cavern and cavern.column(spot.x, spot.z)
+	local height = if column and column.open then column.ceiling - column.floor + 3 else 40
+	local pieces = math.clamp(math.round(height / 5), 5, 14)
+	local function bend(k: number): Vector3
+		local y = height * k / pieces
+		return floor + Vector3.new(math.sin(k * 0.9) * 0.45, y, math.cos(k * 1.3) * 0.35)
+	end
+	local rope: Part? = nil
+	for k = 1, pieces do
+		local a, b = bend(k - 1), bend(k)
+		local piece = part(
+			"Rope",
+			Vector3.new((b - a).Magnitude + 0.1, 0.45, 0.45),
+			CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.rad(90), 0),
+			Enum.PartType.Cylinder
+		)
+		piece.CanQuery = true
+		part("Knot", Vector3.new(0.9, 0.9, 0.9), CFrame.new(b), Enum.PartType.Ball)
+		rope = rope or piece
 	end
 	part(
 		"Coil",

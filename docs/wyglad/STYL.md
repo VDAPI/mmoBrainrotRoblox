@@ -44,7 +44,7 @@ nasycone. Czerwień tylko w kwiatach i drobnych akcentach.
 ## Język brył
 - Budynki z prostych brył z wyraźnym konturem: ciemne belki na jasnym tynku, stromy ciemny dach z okapem 1.8 i listwami
   gontu, kamienna podmurówka, wysunięte piętro, komin z czapą. Skala: drzwi 3.6 x 6.4, parter 9, piętro 8.
-- Każde okno: rama, krzyż, okiennice, parapet; część okien świeci (ok. 50–60%). Latarenka przy każdych drzwiach.
+- Każde okno: rama, jeden pionowy słupek (NIGDY krzyż ze szczeblin: zakaz właściciela), okiennice, parapet; część okien świeci (ok. 50–60%). Latarenka przy każdych drzwiach.
 - Kamień: baszty z blankami, łuki z klińców (większy klucz), herb-romb, sztandary 5 x 12.
 - Faktura tylko tam, gdzie widać z bliska (tynk Plaster, dach Slate, ziemia). Bez szarych pudełek, bez płaskich ścian
   bez belek, bez dachów bez okapu.

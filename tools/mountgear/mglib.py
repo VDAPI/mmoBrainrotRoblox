@@ -631,9 +631,12 @@ def write_glb(path, m, pos, nrm, uv, joints, weights, tris, images, mesh_name):
         'skins': [{'joints': list(range(len(bones))), 'inverseBindMatrices': a_ibm, 'skeleton': roots[0]}],
         'materials': [{'name': mesh_name, 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicRoughnessTexture': {'index': 2}, 'metallicFactor': 1.0, 'roughnessFactor': 1.0}, 'normalTexture': {'index': 1}}],
         'textures': [{'source': 0}, {'source': 1}, {'source': 2}],
-        'images': [{'bufferView': img_idx[k], 'mimeType': 'image/png', 'name': f'{mesh_name}_{n}'} for k, n in enumerate(['color', 'normal', 'mr'])],
+        'images': [{'bufferView': img_idx[k], 'mimeType': 'image/png', 'name': f'{mesh_name}_{n}'} for k, n in enumerate(['color', 'normal', 'mr'][:len(img_idx)])],
         'buffers': [{'byteLength': sum(len(p) for p in bin_parts)}], 'bufferViews': views, 'accessors': accessors,
     }
+    if not images:  # no texture of its own (bare_horse.py: the game gives it the mount's)
+        del gl['textures'], gl['images']
+        gl['materials'] = [{'name': mesh_name, 'pbrMetallicRoughness': {'metallicFactor': 0.0, 'roughnessFactor': 1.0}}]
     js = json.dumps(gl, separators=(',', ':')).encode(); js += b' ' * ((-len(js)) % 4)
     binb = b''.join(bin_parts)
     out = struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(binb)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(binb), 0x004E4942) + binb

@@ -8,11 +8,13 @@
 -- keep the collision), its pivot moved to the bottom centre and its height and widest side measured. A missing model
 -- warns once per name and leaves the slot to the generator's pieces.
 
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Kit = require(ReplicatedStorage.Shared.Data.Kit)
 local KitColors = require(ReplicatedStorage.Shared.Data.KitColors)
+local KitPaint = require(ReplicatedStorage.Shared.Logic.KitPaint)
 local KitPick = require(ReplicatedStorage.Shared.Logic.KitPick)
 local KitSeat = require(ReplicatedStorage.Shared.Logic.KitSeat)
 local KitShadow = require(ReplicatedStorage.Shared.Logic.KitShadow)
@@ -20,6 +22,8 @@ local MapTerrain = require(ReplicatedStorage.Shared.Logic.MapTerrain)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 
 local KitAssets = {}
+
+KitAssets.FX_TAG = "TownFx" -- the tag of every piece with a client behaviour (Util/BlueprintBuild, TownFxController)
 
 export type Slot = {
 	key: string,
@@ -32,6 +36,9 @@ export type Slot = {
 	fx: boolean?,
 	tilt: number?, -- miasto R19: degrees about the slot's local Z (a ramp's paving on its slope)
 	room: number?, -- miasto R21: studs to the nearest building (a tree or a bush inside the city's walls)
+	roll: number?, -- miasto R24: degrees about the slot's local X after `tilt` (a field on its slope)
+	high: number?, -- miasto R24: the model's height and its width across the slot against the fit's scale
+	wide: number?,
 }
 export type Placement = {
 	template: Model,
@@ -43,6 +50,9 @@ export type Placement = {
 	-- 2026-10-20: stretched by `stretch` along `axis` (world) after the scale: a wall piece's length, a house's front
 	stretch: number?,
 	axis: Vector3?,
+	-- miasto R24: the model's height and its width across the slot against `scale`, and their axes (world)
+	grow: { up: Vector3, high: number, across: Vector3, wide: number }?,
+	colors: { [string]: string }?, -- miasto R24 (Data/Kit `colors`)
 	extent: number, -- W29: the template's larger side (height or width) before scaling
 	skirt: number?, -- 2026-10-31: depth of the stone skirt under the foot (a house on a slope)
 	plan: { w: number, d: number, floors: number, door: number }?, -- 2026-12-11: a whole house's plan (Data/Kit)
@@ -92,7 +102,8 @@ function KitAssets.paintNamed(
 	model: Instance,
 	colors: { [string]: string },
 	hide: { string }?,
-	transparent: { [string]: number }?
+	transparent: { [string]: number }?,
+	city: boolean? -- the city's own models: Logic/KitPaint's tone, the window panes marked for TownFxController
 )
 	for _, d in model:GetDescendants() do
 		if not d:IsA("MeshPart") then
@@ -121,7 +132,7 @@ function KitAssets.paintNamed(
 				d.Material = enum
 			end
 		end
-		local hex = colors[base]
+		local hex = KitPaint.color(colors, base)
 		if hex then
 			for _, sa in d:GetChildren() do
 				if sa:IsA("SurfaceAppearance") then
@@ -129,7 +140,15 @@ function KitAssets.paintNamed(
 				end
 			end
 			d.TextureID = ""
-			d.Color = Color3.fromHex(hex)
+			local color = Color3.fromHex(hex)
+			if city then
+				color = Color3.new(KitPaint.tone(color.R, color.G, color.B, material))
+			end
+			d.Color = color
+		end
+		if city and material == "Neon" and KitPaint.pane(base) then
+			d:SetAttribute("Fx", "pane")
+			CollectionService:AddTag(d, KitAssets.FX_TAG)
 		end
 		local t = transparent and transparent[base]
 		if t then
@@ -223,7 +242,7 @@ local function prepare(name: string): Template?
 	-- 2026-12-16: a Blender kit model coloured by its mesh names (tools/kit/town_models.py --kit)
 	local look = KitColors[name]
 	if look then
-		KitAssets.paintNamed(model, look, nil, Kit.TRANSPARENT)
+		KitAssets.paintNamed(model, look, nil, Kit.TRANSPARENT, string.sub(name, 1, 5) == "city_")
 	end
 	local box, size = model:GetBoundingBox()
 	model.WorldPivot = CFrame.new(box.Position - Vector3.new(0, size.Y / 2, 0))
@@ -321,7 +340,7 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 			houseStretch = fitStretch
 			back = fitBack
 		end
-		local drop = choice.sink * t.height * scale
+		local drop = choice.sink * t.height * scale * (slot.high or 1)
 		local reach = BASE[(string.split(slot.key, ":"))[1]]
 		if reach and ground then
 			local r = t.width * scale * reach
@@ -368,13 +387,16 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 		local frame = base.Rotation * CFrame.Angles(0, math.rad(slot.ry or 0), 0)
 		local tilt = slot.tilt
 		if tilt then
-			frame *= CFrame.Angles(0, 0, math.rad(tilt))
+			frame *= CFrame.Angles(0, 0, math.rad(tilt)) * CFrame.Angles(math.rad(slot.roll or 0), 0, 0)
 			cframe = CFrame.new(foot) * frame * CFrame.new(0, -drop, 0) * CFrame.Angles(0, math.rad(choice.yaw), 0)
 		end
 		local anchor = choice.variant.anchor
 		if anchor then
 			-- 2026-12-16: the model's anchor point (not its box centre) on the slot's foot
 			cframe = cframe * CFrame.new(-anchor[1] * scale, 0, -anchor[2] * scale)
+		end
+		if Kit.importTurned(t.model.Name) then
+			cframe *= CFrame.Angles(0, math.pi, 0)
 		end
 		return {
 			template = t.model,
@@ -386,6 +408,10 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 			stretch = stretch,
 			-- along the slot's own X: the build's, turned by a prop's frame (a bridge runs along the build's Z)
 			axis = if stretch then frame.XVector else nil,
+			grow = if slot.high or slot.wide
+				then { up = frame.YVector, high = slot.high or 1, across = frame.ZVector, wide = slot.wide or 1 }
+				else nil,
+			colors = choice.variant.colors,
 			extent = math.max(t.height, t.width),
 			skirt = slot.skirt,
 			plan = choice.variant.plan,
@@ -553,6 +579,47 @@ function KitAssets.closeHouse(model: Model, plan: { w: number, d: number, floors
 	)
 end
 
+-- Every part of `model` moves away from `origin` along `axis` and grows along its own side closest to the axis (the
+-- models are square to their slot).
+local function stretchAlong(model: Model, origin: Vector3, axis: Vector3, stretch: number)
+	if math.abs(stretch - 1) <= 1e-3 then
+		return
+	end
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			local part = d :: BasePart
+			local along = axis:Dot(part.Position - origin)
+			local cf = part.CFrame
+			local x = math.abs(cf.RightVector:Dot(axis))
+			local y = math.abs(cf.UpVector:Dot(axis))
+			local z = math.abs(cf.LookVector:Dot(axis))
+			local size = part.Size
+			if x >= y and x >= z then
+				size = Vector3.new(size.X * stretch, size.Y, size.Z)
+			elseif y >= z then
+				size = Vector3.new(size.X, size.Y * stretch, size.Z)
+			else
+				size = Vector3.new(size.X, size.Y, size.Z * stretch)
+			end
+			part.Size = size
+			part.CFrame = cf + axis * along * (stretch - 1)
+		end
+	end
+end
+
+-- miasto R24: the meshes `<...>_<word>__<Material>` in the variant's colours (one grain model, four crops)
+local function recolour(model: Model, colors: { [string]: string })
+	for _, d in model:GetDescendants() do
+		if d:IsA("MeshPart") then
+			local word = string.match(KitAssets.meshName(d), "([^_]+)__%a+$")
+			local hex = word and colors[word]
+			if hex then
+				d.Color = Color3.fromHex(hex)
+			end
+		end
+	end
+end
+
 -- A placed copy of a placement's model.
 function KitAssets.place(placement: Placement, parent: Instance): Model
 	local model = placement.template:Clone()
@@ -566,30 +633,18 @@ function KitAssets.place(placement: Placement, parent: Instance): Model
 	end
 	model:PivotTo(placement.cframe)
 	local stretch, axis = placement.stretch, placement.axis
-	if stretch and axis and math.abs(stretch - 1) > 1e-3 then
-		-- every part moves away from the pivot along the axis and grows along its own side closest to the axis (the
-		-- Tripo models are one mesh, square to the slot)
-		local origin = placement.cframe.Position
-		for _, d in model:GetDescendants() do
-			if d:IsA("BasePart") then
-				local part = d :: BasePart
-				local along = axis:Dot(part.Position - origin)
-				local cf = part.CFrame
-				local x = math.abs(cf.RightVector:Dot(axis))
-				local y = math.abs(cf.UpVector:Dot(axis))
-				local z = math.abs(cf.LookVector:Dot(axis))
-				local size = part.Size
-				if x >= y and x >= z then
-					size = Vector3.new(size.X * stretch, size.Y, size.Z)
-				elseif y >= z then
-					size = Vector3.new(size.X, size.Y * stretch, size.Z)
-				else
-					size = Vector3.new(size.X, size.Y, size.Z * stretch)
-				end
-				part.Size = size
-				part.CFrame = cf + axis * along * (stretch - 1)
-			end
-		end
+	local origin = placement.cframe.Position
+	if stretch and axis then
+		stretchAlong(model, origin, axis, stretch)
+	end
+	local grow = placement.grow
+	if grow then
+		stretchAlong(model, origin, grow.up, grow.high)
+		stretchAlong(model, origin, grow.across, grow.wide)
+	end
+	local colors = placement.colors
+	if colors then
+		recolour(model, colors)
 	end
 	local tint = placement.tint
 	if tint then

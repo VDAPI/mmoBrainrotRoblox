@@ -102,4 +102,8 @@ PREPARED.giants_hold = { flat = 110, bad = { 0, 90 } } -- its back and its west 
 PREPARED.giants_hold_keep = {} -- the second file of the same art, at the same origin
 -- (end twierdza-olbrzymow)
 
+-- prepared: kurhan-hrimvalda
+PREPARED.hrimvald_barrow = {} -- the world boss's place (tests/world_hrimvald_barrow.spec)
+-- (end kurhan-hrimvalda)
+
 return PREPARED

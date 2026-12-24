@@ -445,7 +445,8 @@ cmd("monsters", "mobdef", { ref("monster", "monster"), VARIANT, int("level", 1, 
 -- S134h: /e2 spawn [kind]: both Elite IIs of the cave or the one of that kind
 cmd("monsters", "e2", { enum("action", { "spawn" }), ref("kind", "monster", true) })
 cmd("monsters", "e2timer", {})
-cmd("monsters", "boss", { enum("action", { "reset", "spawn" }), ref("boss", "boss", true) })
+-- cast <boss> [id]: the living boss does that attack, pattern or event now (Logic/BossCasts); without an id: the ids
+cmd("monsters", "boss", { enum("action", { "reset", "spawn", "cast" }), ref("boss", "boss", true), str("id", true) })
 -- S134f: the ready check at a dungeon gate (the leader's pending check: everyone "yes" at once)
 cmd("monsters", "readycheck", { enum("action", { "skip" }) })
 cmd("monsters", "phase", { int("phase", 1, 3) })
@@ -664,6 +665,8 @@ cmd("perf", "meadowsstats", {})
 cmd("perf", "regionstats", { enum("map", REGION_MAPS) })
 -- Open world S1 measurement (docs/zespol/swiat/S1-POMIAR.md): the walk sampler on the admin's client
 -- (Controllers/WalkPerfController); stop prints the summary to the client console
+-- Until Play stops: nothing is saved, no EXP, loot or boss attempts, no thorns (Logic/TestMode); for looking at fights
+cmd("perf", "testmode", {}, { studioOnly = true })
 cmd("perf", "walkperf", { enum("op", { "start", "stop" }) })
 -- Studio review 2026-10-21: the windows and an item's tooltip on the admin's client without mouse or keyboard
 -- (client/Controllers/UiDevController; the Studio MCP session calls its UiCall the same way)

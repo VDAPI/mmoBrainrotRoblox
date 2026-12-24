@@ -61,6 +61,20 @@ local flats: { Types.Flat } = {
 	{ x = 560, z = -560, r = 62, blend = 26, layout = "closed" },
 	-- 2026-12-23: the enlarged cultists' village (Data/WorldModels cult_village), in the open world only
 	{ x = sites.cultVillage.x, z = sites.cultVillage.z, r = 95, blend = 26, layout = "open" },
+	-- 2026-12-24: the cult's yard behind the misty crossroads' stone ring (Data/WorldModels misty_crossroads camp): the
+	-- plaza, the Elite's circle, the ground between them and the way in from the main road
+	{ x = 472, z = -64, r = 30, blend = 14, y = 3, layout = "open" },
+	{ x = 444, z = -106, r = 21, blend = 8, y = 3, layout = "open" },
+	{ x = 452, z = -84, r = 16, blend = 10, y = 3, layout = "open" },
+	{ x = 478, z = -34, r = 12, blend = 12, y = 3, layout = "open" },
+	-- 2026-12-24: the witches' mud island (Data/WorldModels witch_hut, water at -1): the plaza, the Elite's circle, the
+	-- ground before the hut, the hut's own, the spit to the east shore
+	{ x = -36, z = 122, r = 28, blend = 7, y = 0.3, layout = "open" },
+	{ x = -128, z = 121.6, r = 22, blend = 7, y = 0.3, layout = "open" },
+	{ x = -84, z = 125, r = 17, blend = 6, y = 0.3, layout = "open" },
+	{ x = -83, z = 158, r = 21, blend = 12, y = 0.3, layout = "open" },
+	{ x = -2, z = 117, r = 12, blend = 6, y = 0.4, layout = "open" },
+	{ x = 16, z = 111, r = 11, blend = 8, y = 0.9, layout = "open" },
 	site("cultHall", 16, 14),
 	site("ritualCircle", 16, 14),
 	site("cemetery", 26, 18),
@@ -280,7 +294,9 @@ local shape: Types.Shape = {
 			noise = 1.4,
 		},
 		-- the manor's rise
-		{ x = -130, z = -440, rx = 92, rz = 74, rot = 0, y = 13, cliff = 26, noise = 0.5 },
+		-- (2026-12-24: 126 x 102 for 92 x 74 in the open world, under the enlarged ruins)
+		{ x = -130, z = -440, rx = 126, rz = 102, rot = 0, y = 13, cliff = 26, noise = 0.5, layout = "open" },
+		{ x = -130, z = -440, rx = 92, rz = 74, rot = 0, y = 13, cliff = 26, noise = 0.5, layout = "closed" },
 	},
 	gorges = {
 		{

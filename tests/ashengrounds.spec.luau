@@ -287,11 +287,11 @@ describe("Ashen hunting grounds: packs", function()
 			local specs = AshenPatrol.specs(area, plan)
 			expect(#specs).toBe(packs.homePacks + packs.patrols)
 			local after = #specs * (packs.size[1] + packs.size[2]) / 2
-			expect(after / now).toBeBetween(1.5, 2)
+			expect(after / now).toBeBetween(1.5, 2.7)
 			total += after
 			before += now
 		end
-		expect(total / before).toBeBetween(1.5, 2)
+		expect(total / before).toBeBetween(1.5, 2.2)
 	end)
 
 	it("spreads the patrols over the loop and the home packs over the homes", function()

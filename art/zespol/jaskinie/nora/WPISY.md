@@ -51,3 +51,29 @@ kamieniu przy źródle (część `bark` w `spring`).
 ## Ryzyka
 - `beam` to 3 przezroczyste stożki (0,13): przy słabym sprzęcie zostawić jeden.
 - `wallroots` i korzenie stropu wchodzą w skałę do 3 st.; w grze strop z wokseli jest grubszy o ok. 1–2 st., więc końce schowają się bardziej.
+
+# Poprawki po zrzutach z gry (2026-12-24)
+- **Skąd „świecący ekran”**: tag `waterfall` (`TownFx`) kładzie na całą siatkę jeden szeroki jasny pas zwrócony do kamery. Woda (`water`) nie ma już
+  tagu; płyną tylko dwa wąskie pasy (`fall`, `fall2`). Zmiana w `tools/kit/cave_models.py` (`FX`, `CLEAR`, tylko klucze `den:`).
+- **Sala 5**: `spring` od nowa: trzy progi z mokrych bloków, ciemna woda, jaśniejsze pasy, piana na progach, łuk z korzeni ok. 12 st. przed ścianą, skala
+  1,9 × 1,4 × 1,65; światła 2,6 / 1,4 → 1,5 / 0,8. Róg myśliwski (sekret W22) na kamieniu po prawej u stóp łuku. Zdjęte grzyby przy obu
+  wejściach, głazy przy południowo-zachodniej ścianie. `CaveShapes`: sala `h` 23 → 32, nisza źródła r 15 → 24, h 20 → 32, staw r 10 → 14.
+- **Sala 2**: `beast` od nowa: osobne kręgi, żebra jako klingi, dwa ułamane, trzy z przerwą, pęknięcia; kość `#847B66` (o 30 % ciemniej) + jaśniejsza i
+  ciemna, Limestone; światło 1,5 → 0,7. Nad salą (i nad salą 5) `crown`: spód pnia, z którego wychodzą korzenie stropu.
+- **Sala 4**: biała bryła to kapelusz `fungi_02` (skala 1,2) przy wejściu: przesunięty pod ścianę za plecy gracza. Kapelusze ciemne, z jasnym,
+  postrzępionym brzegiem i brodawkami. Wilk, snop i kamień bez zmian (kamień: tylko korzenie wokół niego).
+- **Korzenie** (`root()`): 3–5 skręconych włókien w 2 tonach, ciemne bruzdy. `wallroots` i korzenie stropu bez `top` mają cienki koniec głęboko w skale.
+- Liczby: 379 siatek (221 bez `fine`), 59 710 trójkątów unikalnych, światła ≤ 40. `tests/fixtures/caveShapes.luau` odświeżony.
+- **Do importu**: `do_importu/cave_pack_den_01.glb` od nowa.
+
+# Druga runda po uwagach krytyka (2026-12-24)
+- **Sala 5**: kaskada to jeden szeroki strumień i kilka cienkich, między nimi naga skała i głazy; pasma 1:4 zwężają się i zanikają; trzy bliskie
+  tony (`#2C5564`, `#416E7D`, `#578795`, różnica jasności o połowę mniejsza). `fall` i `fall2` (tag `waterfall`) to nadal po jednym wąskim paśmie. Na stawie
+  płaskie, postrzępione płaty piany. **Kratka na tafli była błędem podglądu**: `caveview.py` kładł kafle wody na zakładkę 1,2 st.; poprawione, w grze jej nie ma.
+- **Sala 3**: `nest` 2,05 × 1,6 × 1,85, 6 st. bliżej; nisza za nim r 17 → 30, h 27 → 40 (`CaveShapes`, `tests/fixtures/caveShapes.luau` odświeżony);
+  pień w stropie krótszy mniej więcej o połowę.
+- **Sala 2**: czaszka `beast` od nowa (drapieżnik: klinowy pysk, głębokie oczodoły, kły zamiast ciosów, bez „uszu”), bryły kolizji w
+  `tools/kit/cave_models.py` przesunięte (zastępują opis `beast` w „Kolizje”); szkielet dalej od korzenia. Pęki korzonków we wszystkich salach
+  wyrastają z najbliższego grubego korzenia.
+- **Sala 4**: wąski sierp, bez kraterów i bez korzenia nad kamieniem; dwa grube korzenie z prawej wyrastają ze słupa przy wilku. Wilk bez zmian.
+- Liczby: 378 siatek (220 bez `fine`), 59 302 trójkąty unikalne.

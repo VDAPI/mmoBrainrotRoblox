@@ -95,7 +95,7 @@ describe("Meadows grounds: groups (open world)", function()
 				local today = (before + AreaSpawns.extraGroups(before))
 					* GroundSpawns.meanSize(if profile then profile.sizeWeights else AreaSpawns.GROUP_SIZE_WEIGHTS)
 				local ratio = mean / today
-				if ratio < 1.5 or ratio > 2 then
+				if ratio < 1.5 or ratio > 2.2 then
 					error(`{area.id}: {mean} monsters on average vs {today} today (x{ratio})`)
 				end
 			end

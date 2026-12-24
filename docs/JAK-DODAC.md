@@ -19,6 +19,8 @@
   obrażenia/leczenie przez `ResourceService`.
 - **Komenda admina** (S23): wpis w `Data/AdminCommands.luau` (kategoria, schemat argumentów) + `run` w module kategorii
   `src/server/Admin/<Kategoria>.luau` + klucz `admin.usage.<nazwa>` (PL i EN). Panel (F8) pokaże ją sam.
+- **Zdarzenie bossa dla `/boss cast`**: ataki i wzory z `Data/Bosses` / `Data/BossTuning` są na liście same
+  (`Logic/BossCasts`); własne zdarzenie skryptu to wpis w tabeli `events` w `BossScripts/<boss>.luau`.
 - **Nowy potwór / boss** (S24): wpis w `Data/MonsterLooks.luau` (plan, kolory, części; wariant regionalny przez
   `inherit`); test pilnuje budżetu części i unikalności w regionie. Podgląd: `/mobviz <id>` albo
   `lune run tools/lookdump.luau out.json <id>` + `docs/miasto/tools/render3d.py`. Prawdziwy model: `docs/ASSETS.md`.
@@ -113,7 +115,7 @@
 - **Quest poboczny** (S27): wpis w `Data/Quests/Side.luau` (`side(...)`: giver, turnIn, arc, pages, requires,
   cele `use`/`deliver`/`kill` z `area`…) + teksty `quest.<id>.title/.p1..pN/.progress/.done` (PL i EN); nowy NPC w
   `Data/Npcs` (`townsfolk` / `meadowsfolk`, miejsce w mieście w `Data/Town/npcExtra`); interakcja = kotwica
-  `questAnchors` w `Data/Areas/<mapa>` + efekt w `QuestAnchorController`. Reguły w `Logic/SideQuests`, testy w
+  `questAnchors` w `Data/Areas/<mapa>` + efekt w `QuestAnchorController` (rzecz widoczna przed użyciem: `Logic/QuestThings`). Reguły w `Logic/SideQuests`, testy w
   `tests/sidequests.spec`. Admin: `/side`, `/anchor`, `/npc`.
 - **Umiejętność: animacja / efekt / przełom** (S28): animacja w `Data/SkillMotions` (klucze póz, `hit`, `lock`;
   podgląd bez Studio: `lune run tools/diag/posedump.luau out.json <skillId>` + `render3d.py`), wygląd w `Data/SkillVfx`
@@ -630,7 +632,9 @@
   `lb_<id>_<warstwa>.fbx` (≤ 4000 trójkątów, przerywa), `kb_<id>.fbx`, tekstury, `raport.json`. W grze: wpis
   `classOutfit(..., { bodyB = "<id>" })` w `Data/Cosmetics` + nazwa `cosmetic.<id>` pl/en; `Util/BodyB.ready` pilnuje,
   że ciało, zestaw i wszystkie warstwy są w miejscu (inaczej zestaw klasy). Import: Import 3D (ciało jako rig R15,
-  `lb_*` jako odzież warstwowa, `kb_*` zwykłe modele), potem `tools/studio/sort_imports.luau`. Szablonów Roblox ani
+  `lb_*` jako odzież warstwowa, `kb_*` zwykłe modele), potem `tools/studio/sort_imports.luau`. Model wstawiony z zasobów
+  (InsertService) zamiast Import 3D: ten sam skrypt odpina go od paczki (`PackageLink`) i przenosi punkty warstwy z `RootPart` na siatkę
+  (2026-12-24). Szablonów Roblox ani
   plików z ich siatek (głowa, klatki, FBX) nie commitujemy. R03 (2026-12-16): budowa tylko nowych strojów `--only
   <id,...>` (wpisy pozostałych w `OutfitsB` zostają); `fit = "strict"` (0 punktów poza klatką), `extract` (część
   sztywna wycięta z warstwy po kościach), część sztywna na własnej kości (latarnia, koniec chusty) z `swing` =
@@ -678,7 +682,8 @@
   `sitPose`, ogon i podwinięcie łap dopasowane do zrzutu), id kosmetyku → model w `Data/PetModels.MODEL`. QA:
   `lune run tools/pets/qa_motion.luau <model> <scenariusz> <czasy> > f.json`, potem `python tools/pets/qa_render.py
   <glb> f.json out.png` (podłoga łapie tylko cień: co jest pod ziemią, znika z obrazka, liczby sprawdza
-  `petrigs.spec`, kadr podglądu `petframe.spec`). Podgląd w oknie: `Components/PetPreview`, we własnym viewporcie
+  `petrigs.spec`, kadr podglądu `petframe.spec`). Oddech (dymek z nozdrzy): pole `breath` w `Data/PetRigs`, rysuje go
+  `client/Vfx/PetBreath`. Nowy model zwierzaka, który jest już w grze: nowa nazwa w `PetModels.MODEL`, stara w `FALLBACK`, oba wpisy w `PetRigs`. Podgląd w oknie: `Components/PetPreview`, we własnym viewporcie
   `Anim/PetActor`. Import: Studio Import 3D, potem `tools/studio/sort_imports.luau` (`Assets.Pets.<model>`). Obrazek
   na wiki: `python tools/pets/wiki_render.py wiki/public/img/mobs art/pets/pet_<id>.glb` i wpis `{ "fixed": true }`
   w `tools/wiki-renders/overrides.json` (wtedy `npm run renders` go nie nadpisuje), potem `npm run renders` (manifest).
@@ -797,6 +802,12 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
 - **Twarz / fryzura / broda na głowie B**: model w `tools/postac/glowa`, siatki `<id>-<rola>[_dol|_gora]` (id z
   `Data/ClassLooks`, role `HeadB.ROLES`), eksport do jednego z trzech plików `face_b_*`, Import 3D i `sort_imports`. Nowe
   id: wpis w `HeadB.nearest` (fryzura, broda) albo `HeadB.faces` (twarz); broda na ustach albo detal na oczach w
-  `HeadB.FOLLOWS`. Nakrycie głowy stroju: `hair` w `Data/OutfitsB`.
+  `HeadB.FOLLOWS`. Nakrycie głowy stroju: `hair` w `Data/OutfitsB`; pojedyncze fryzury, które
+  strój chowa w całości: `HeadB.OUTFIT_STYLES` (`never` albo `only`).
 - **Własny efekt ataku bossa**: funkcja `{ wind?, blow }` w `BossFx.pieces`, nazwa w `Data/BossMotions` (`fx` ataku albo
   `events`), wpis w `EVENTS` w `tests/bossfx.spec.luau`; podgląd: `tools/vfx/bossfx/dump.luau`, potem `render.py`.
+- **Styl awansu**: scena w `Logic/LevelUpScene.scenes`, jej nazwa w `STYLES` i w `Cosmetics.LevelUpStyle`, `levelup.style` kosmetyku.
+  Rzecz, po której styl się poznaje, nigdy nie jest `extra`. `tests/levelupscene.spec` sprawdza budżet, zasięg, początek i koniec;
+  klatki: `lune run tools/postac/awans/klatki.luau`, `tools/postac/awans/plansza.py`.
+- **Ślad z własnym kształtem**: `walk` w `Data/CosmeticStyles` (wzór: `trail_spark`), `layers` zostają jako wygląd do wgrania tekstur, `needs` = lista
+  ich kluczy. Limity pilnuje `tests/trailwalk.spec.luau`. Podgląd: `tools/postac/slady/klatki.sh`, potem `plansza.py` (tła: `tlo.py`).

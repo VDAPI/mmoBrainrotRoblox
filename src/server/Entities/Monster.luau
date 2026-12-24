@@ -1,6 +1,6 @@
 --!strict
 -- One monster: model, stats, threat table and AI (DESIGN §15.1).
---   idle   : wander within Combat.wanderRadius of the group centre, look for players in aggro range; out of
+--   idle   : wander within Combat.wanderRadius of the group centre (a member of a group: round its own place in it), look for players in aggro range; out of
 --            combat it slowly regains HP (S22, Logic/Leash.regen)
 --   chase  : follow the highest-threat valid target; goes home by Logic/Leash.shouldReturn (S22: soft leash
 --            while nobody hits the group, hard leash, lost target); S162e: evades when it cannot reach its target
@@ -9,7 +9,7 @@
 --            resolve options of Logic/BossMechanics). S134e: an Elite / Elite II has a kit (Data/MonsterAbilities.KITS:
 --            Crushing Blow, Pounce, the throw at a fleeing target; Heavy Blow), picked by Logic/MonsterCast
 --            together with its own ability; a target-centred area is frozen on the ground under the target
---   return : walk back to the group centre (S22: no healing, no invulnerability; a hit within the hard leash
+--   return : walk back to its place in the group, else the group centre (S22: no healing, no invulnerability; a hit within the hard leash
 --            turns it back into the fight), then to its own spot and idle. Bosses keep the old return: their
 --            arena centre, full HP and invulnerable on the way. S162e evade (`evading`): the same walk home, but
 --            immune, at full HP, with its damage record cleared, and no aggro by sight for a while once home.
@@ -177,6 +177,8 @@ export type Monster = typeof(setmetatable(
 		isBoss: boolean?,
 		-- S149: a world boss walks home at its current HP and stays hittable (the party may regroup in the open)
 		keepHp: boolean?,
+		-- kurhan R07: a boss going home takes up the fight again when hit within this many studs of home (nil: never)
+		reengage: number?,
 		-- Boss helpers (2026-10-10): no items and no gold when they die.
 		summoned: boolean?,
 		-- S149: the world boss's helpers: no EXP either (CombatService gives nothing)
@@ -232,6 +234,10 @@ export type Monster = typeof(setmetatable(
 		-- fight the member walks back to its pack's moving centre (`home`), not to its spawn point
 		packGoal: Vector3?,
 		packed: boolean,
+		-- 2026-12-24 (Logic/GroupSpots, MonsterService): its own place in its group and the studs it strolls round it: it
+		-- idles and comes home there, never where another member stands. nil = round `home` (a lone or event monster)
+		place: Vector3?,
+		placeRoom: number,
 		nextPackMove: number,
 		hold: boolean,
 		-- S162m: the pace mirrored as "Gait"; a cast's token (a stun or a new cast drops its dash); the running dash's
@@ -375,6 +381,7 @@ function Monster.new(
 		home = nil,
 		isBoss = nil,
 		keepHp = nil,
+		reengage = nil,
 		summoned = nil,
 		noReward = nil,
 		levelCap = nil,
@@ -407,6 +414,8 @@ function Monster.new(
 		nextPatrolMove = 0,
 		packGoal = nil,
 		packed = false,
+		place = nil,
+		placeRoom = 0,
 		nextPackMove = 0,
 		hold = false,
 		gait = MonsterMove.gaitOf("idle"),
@@ -862,9 +871,10 @@ function Monster.RefreshSpeed(self: Monster, factor: number)
 	end
 end
 
--- Where a returning monster walks to: the group centre (S22), or the own spawn point (bosses, lone monsters).
+-- Where a returning monster walks to: its own place in its group (2026-12-24: the members no longer meet in its middle),
+-- else the group centre (S22), or the own spawn point (bosses, lone monsters).
 local function returnPoint(self: Monster): Vector3
-	return if self.isBoss then self.spawnCFrame.Position else homeOf(self)
+	return if self.isBoss then self.spawnCFrame.Position else self.place or homeOf(self)
 end
 
 local function sinceHit(self: Monster, now: number): number
@@ -940,7 +950,8 @@ local function finishReturn(self: Monster)
 	-- Spread back to the own spot of the group. S101: a patrolling champion walks back to where the fight started,
 	-- then goes on to its next waypoint instead of the start of its route.
 	if not self.isBoss and not self.ctx.isRooted(self) then
-		self.humanoid:MoveTo(if self.patrol or self.packed then homeOf(self) else self.spawnCFrame.Position)
+		local rest = if self.patrol or self.packed then homeOf(self) else self.spawnCFrame.Position
+		self.humanoid:MoveTo(self.place or rest)
 	end
 end
 
@@ -948,6 +959,7 @@ end
 -- else the pack rests and `point` is only the centre it wanders round. Either way `point` is its leash centre.
 function Monster.SetPackGoal(self: Monster, point: Vector3, walking: boolean)
 	self.home = point
+	self.place = point
 	self.packed = true
 	self.packGoal = if walking then point else nil
 end
@@ -958,6 +970,7 @@ end
 function Monster.Follow(self: Monster, home: Vector3, at: Vector3)
 	self.packed = true
 	self.home = home
+	self.place = at
 	if self.state ~= "idle" or self.isBoss or self.ctx.isRooted(self) or self.patrol then
 		return
 	end
@@ -973,6 +986,7 @@ function Monster.SetPatrol(self: Monster, points: { Vector3 }, pause: number, pa
 		self.patrol = nil
 		return
 	end
+	self.place = nil -- it comes back to where the fight started
 	self.patrol = points
 	self.patrolIndex = 1
 	self.patrolWaitUntil = 0
@@ -1108,11 +1122,16 @@ local function engage(self: Monster, player: Player)
 		end
 	end
 	-- S22: a monster going home turns back when hit within the hard leash.
+	-- kurhan R07: a boss only within its own `reengage` (the world boss on his wide plaza)
+	local distHome = distanceFlat(self.root.Position, homeOf(self))
 	if
 		self.state == "return"
-		and not self.isBoss
 		and not self.evading -- S162e: an evading monster goes home whatever happens
-		and Leash.canReengage(distanceFlat(self.root.Position, homeOf(self)), Combat :: any)
+		and (
+			if self.isBoss
+				then self.reengage ~= nil and distHome <= self.reengage
+				else Leash.canReengage(distHome, Combat :: any)
+		)
 	then
 		self.state = "idle"
 		self.model:SetAttribute("Returning", nil)
@@ -1395,8 +1414,9 @@ local function stepIdle(self: Monster, now: number)
 	if now >= self.nextWander and not self.ctx.isRooted(self) then
 		self.nextWander = now + 4 + self.random:NextNumber() * 5
 		local angle = self.random:NextNumber() * math.pi * 2
-		local radius = self.random:NextNumber() * Combat.wanderRadius
-		local point = homeOf(self) + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+		local own = self.place
+		local radius = self.random:NextNumber() * (if own then self.placeRoom else Combat.wanderRadius)
+		local point = (own or homeOf(self)) + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
 		if not self.ctx.isSafePosition(point) then
 			self.humanoid:MoveTo(point)
 		end
@@ -2192,6 +2212,18 @@ function Monster.TakeDamage(self: Monster, amount: number, source: Player?): num
 		self.ctx.died(self)
 	end
 	return dealt
+end
+
+-- 2026-12-24 (/killall, /kill): dies now, whatever protects it: an evade, a boss phase, or the level lock, which let every
+-- hit of a developer over the monster's level cap pass as 0. A locked killer gets no credit (no source), as in a fight.
+-- Returns whether it died.
+function Monster.Slay(self: Monster, killer: Player?): boolean
+	self.invulnerable = false
+	if self.probe then
+		self.probe.immortal = false
+	end
+	self:TakeDamage(self.hp + 1, if killer and lockedFor(self, killer) then nil else killer)
+	return self.state == "dead"
 end
 
 -- Adds threat without damage (taunts, heals on allies in later sessions).

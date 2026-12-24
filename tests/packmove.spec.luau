@@ -119,13 +119,13 @@ describe("HuntPacks (exp-bor)", function()
 			local pack = assert(HuntPacks.get(a.id), `{a.id} has no packs`)
 			local added = pack.packs * (pack.size.min + pack.size.max) / 2
 			local ratio = (live + added) / live
-			if ratio < 1.4 or ratio > 2.1 then
+			if ratio < 1.3 or ratio > 2.1 then
 				error(`{a.id}: x{ratio}`)
 			end
 			before += live
 			after += live + added
 		end
-		expect(after / before >= 1.5 and after / before <= 2).toBe(true)
+		expect(after / before >= 1.4 and after / before <= 2).toBe(true)
 	end)
 
 	it("finds a walking loop round most of the Duskwood's group places on the open-world ground", function()

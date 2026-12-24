@@ -2,6 +2,7 @@
 -- W02: the asset kit (Data/Kit, Logic/KitPick) and the kit slots of the generators (Logic/TownGen/Blueprint).
 
 local Blueprint = require("../src/shared/Logic/TownGen/Blueprint")
+local Horizons = require("../src/shared/Data/Horizons")
 local CauldronShape = require("../src/shared/Logic/CauldronShape")
 local Kit = require("../src/shared/Data/Kit")
 local KitColors = require("../src/shared/Data/KitColors")
@@ -81,7 +82,7 @@ describe("Asset kit data (W02)", function()
 				expect(`{label} {biome == "default" or biome == "town" or FOLDERS[biome] == true}`).toBe(`{label} true`)
 				expect(`{label} {#list > 0}`).toBe(`{label} true`)
 				for _, v in list :: { Kit.Variant } do
-					local folder, prefab = string.match(v.model, "^(%l+)_([%l_]+)_%d%d$") -- R05: city_stall_bread_01
+					local folder, prefab = string.match(v.model, "^(%l+)_([%l_]+)_%d%db?$") -- R05: city_stall_bread_01, R23: 04b
 					if not folder then
 						-- miasto R10: the art's names (tools/studio/sort_imports routes them to Kit.city)
 						folder, prefab = string.match(v.model, "^(city)_(townhouse_[%w_]+)$")
@@ -96,7 +97,7 @@ describe("Asset kit data (W02)", function()
 						and v.scale[1] >= 0.5
 						and v.scale[2] <= 2
 						and v.scale[1] <= v.scale[2]
-						and (v.sink == nil or (v.sink >= 0 and v.sink < 0.6))
+						and (v.sink == nil or (v.sink > -0.1 and v.sink < 0.75)) -- R23: lilies afloat, boulders down to the pond's bed
 						and (v.tint == nil or string.match(v.tint, "^#%x%x%x%x%x%x$") ~= nil)
 					expect(`{label} {v.model} {ok}`).toBe(`{label} {v.model} true`)
 				end
@@ -132,7 +133,13 @@ describe("Blender kit models (miasto R03)", function()
 		for _, bridge in Town.bridgeModels do
 			used[bridge.model] = true
 		end
+		for _, h in Horizons.byMap do -- 2026-12-24: the horizon's mountains
+			for _, mark in h.landmarks do
+				used[mark.model] = true
+			end
+		end
 		used[CauldronShape.MODEL] = true -- miasto R22: World/Cauldron
+		used.city_signpost_04 = true -- miasto R23: World/Prefabs.signpost
 		for model, colors in KitColors do
 			expect(`{model} {used[model] == true}`).toBe(`{model} true`)
 			for part, hex in colors do
@@ -296,5 +303,16 @@ describe("Blender houses (miasto R10)", function()
 			end
 		end
 		expect(corners >= 4).toBe(true)
+	end)
+end)
+
+describe("Data/Kit.importTurned (2026-12-24)", function()
+	it("turns the city's Blender models, not the older packs with the turns read off the game", function()
+		for _, id in { "city_gate_03", "city_wall_03", "city_streetlamp_01", "city_townhouse_3f" } do
+			expect({ id, Kit.importTurned(id) }).toEqual({ id, true })
+		end
+		for _, id in { "city_house_01", "city_castle_01", "common_lantern_01", "common_spruce_01" } do
+			expect({ id, Kit.importTurned(id) }).toEqual({ id, false })
+		end
 	end)
 end)

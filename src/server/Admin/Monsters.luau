@@ -25,6 +25,7 @@ local MonsterStats = require(Shared.Logic.MonsterStats)
 local MountData = require(Shared.Data.Mounts)
 local Mounts = require(Shared.Logic.Mounts)
 
+local Boss = require(script.Parent.Parent.Entities.Boss)
 local ChaseRun = require(script.Parent.ChaseRun)
 local Context = require(script.Parent.Context)
 
@@ -39,6 +40,7 @@ local CombatService = Context.services.CombatService
 local EntityService = Context.services.EntityService
 local StatService = Context.services.StatService
 local DungeonService = Context.services.DungeonService
+local WorldBossService = Context.services.WorldBossService
 
 local commands: { [string]: (player: Player, args: { string }) -> ...any } = {}
 
@@ -117,11 +119,10 @@ commands.killall = function(player, args)
 				-- ends its event as a failure without rewards (WorldEventService), a wave monster counts as dead.
 				if monster.model:GetAttribute("WorldEvent") ~= nil then
 					MonsterService.Despawn(monster)
-				else
-					monster.invulnerable = false
-					monster:TakeDamage(monster.hp + 1, player)
+					count += 1
+				elseif monster:Slay(player) then
+					count += 1
 				end
-				count += 1
 			end
 		end
 		reply(player, "admin.killall.ok", { count = count })
@@ -253,7 +254,37 @@ commands.e2timer = function(player)
 	end
 end
 
+-- /boss cast <boss> [id]: the boss of the caller's dungeon run, or the world boss (Entities/Boss.AdminCast).
+local function bossCast(player: Player, bossId: string, id: string?): (boolean, string?)
+	local def = Bosses.get(bossId) :: Bosses.BossDef
+	local ids, entry = {}, nil
+	for _, e in Boss.CastList(def) do
+		table.insert(ids, e.id)
+		if e.id == id then
+			entry = e
+		end
+	end
+	local info = { boss = bossId, id = id or "", ids = table.concat(ids, ", ") }
+	if not id then
+		reply(player, "admin.boss.ids", info)
+		return true, nil
+	elseif not entry then
+		reply(player, "admin.boss.unknownId", info)
+		return false, "admin.boss.unknownId"
+	end
+	local boss = if def.world then WorldBossService.Standing() else DungeonService.BossOf(player, bossId)
+	local ok, err = false, "admin.boss.notAlive"
+	if boss then
+		ok, err = boss:AdminCast(entry)
+	end
+	reply(player, if ok then "admin.boss.cast" else err :: string, info)
+	return ok, err
+end
+
 commands.boss = function(player, args)
+	if args[1] == "cast" and args[2] then
+		return bossCast(player, args[2], args[3])
+	end
 	if args[1] == "reset" then
 		withCharacter(player, function()
 			DungeonService.ResetAll(player)

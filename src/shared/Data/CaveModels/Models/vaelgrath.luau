@@ -410,7 +410,7 @@ models.cave_vaelgrath_smialek_a_01 = {
 			t = 0.8,
 		} :: any,
 		{
-			n = "cave_vaelgrath_smialek_a_01_sylwetka__SmoothPlastic",
+			n = "cave_vaelgrath_smialek_a_01_sylwetka__SmoothPlasti",
 			part = "sylwetka",
 			c = { -0.416, 0.459, 15.936 },
 			s = { 8.056, 10.1, 19.342 },
@@ -450,7 +450,7 @@ models.cave_vaelgrath_smialek_b_01 = {
 			t = 0.8,
 		} :: any,
 		{
-			n = "cave_vaelgrath_smialek_b_01_sylwetka__SmoothPlastic",
+			n = "cave_vaelgrath_smialek_b_01_sylwetka__SmoothPlasti",
 			part = "sylwetka",
 			c = { -1.096, -0.826, 12.91 },
 			s = { 8.875, 6.61, 16.415 },
@@ -490,7 +490,7 @@ models.cave_vaelgrath_smialek_zakon_01 = {
 			t = 0.8,
 		} :: any,
 		{
-			n = "cave_vaelgrath_smialek_zakon_01_platek__SmoothPlastic",
+			n = "cave_vaelgrath_smialek_zakon_01_platek__SmoothPlas",
 			part = "platek",
 			c = { 1.044, -2.812, 9.477 },
 			s = { 6.488, 1.936, 8.957 },
@@ -498,7 +498,7 @@ models.cave_vaelgrath_smialek_zakon_01 = {
 			m = "SmoothPlastic",
 		} :: any,
 		{
-			n = "cave_vaelgrath_smialek_zakon_01_sylwetka__SmoothPlastic",
+			n = "cave_vaelgrath_smialek_zakon_01_sylwetka__SmoothPl",
 			part = "sylwetka",
 			c = { 0.742, 1.305, 11.01 },
 			s = { 7.813, 7.191, 11.472 },

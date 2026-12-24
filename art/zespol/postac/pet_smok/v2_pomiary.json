@@ -1,0 +1,58 @@
+{
+ "trojkaty": 7807,
+ "limit_trojkatow": 8000,
+ "wariant": "a",
+ "czesci": {
+  "cialo": 2350,
+  "oczy": 120,
+  "powieki": 160,
+  "luski": 1688,
+  "plyty_brzucha": 336,
+  "glowa": 223,
+  "rogi_kolce_pazury": 654,
+  "blona": 1084,
+  "zebra_skrzydel": 362,
+  "skora": 374,
+  "mosiadz": 412,
+  "zar": 44
+ },
+ "wymiary_studs_w_grze_szer_wys_dl": [
+  3.93,
+  2.46,
+  4.3
+ ],
+ "skala_w_grze": 1.75,
+ "kosci": 39,
+ "glb_KB": 2402,
+ "atlas": 1024,
+ "pozy": {
+  "spoczynek": {
+   "klatek": 1,
+   "szerokosc": 3.93,
+   "blona_w_ciele": "0/708, najglebiej 0.000",
+   "osprzet_w_ciele": "4/535, najglebiej 0.036",
+   "zebra_w_ciele": "0/152, najglebiej 0.000"
+  },
+  "fly": {
+   "klatek": 16,
+   "szerokosc": 4.47,
+   "blona_w_ciele": "4/708, najglebiej 0.026",
+   "osprzet_w_ciele": "5/535, najglebiej 0.036",
+   "zebra_w_ciele": "0/152, najglebiej 0.000"
+  },
+  "flyfast": {
+   "klatek": 16,
+   "szerokosc": 4.46,
+   "blona_w_ciele": "0/708, najglebiej 0.000",
+   "osprzet_w_ciele": "4/535, najglebiej 0.037",
+   "zebra_w_ciele": "0/152, najglebiej 0.000"
+  },
+  "run": {
+   "klatek": 16,
+   "szerokosc": 4.46,
+   "blona_w_ciele": "0/708, najglebiej 0.000",
+   "osprzet_w_ciele": "4/535, najglebiej 0.037",
+   "zebra_w_ciele": "0/152, najglebiej 0.000"
+  }
+ }
+}

@@ -279,7 +279,8 @@ T.describe("Retaining walls (miasto R18)", function()
 			end
 			T.expect(reach >= item.len / 2 - 0.01 and reach <= item.len / 2 + 0.75).toBe(true)
 		end
-		T.expect(plain).toBe(7)
+		-- 2026-12-24: 8 with the quay of the Isle
+		T.expect(plain).toBe(8)
 	end)
 
 	T.it("turns every front to the low side and closes every back with a lining under the coping", function()

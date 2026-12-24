@@ -1,0 +1,1737 @@
+[
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cliff_01.glb",
+"p": [
+-375,
+0,
+-25
+],
+"rot": -4,
+"s": [
+1.0,
+1,
+0.98
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cliff_02.glb",
+"p": [
+-337,
+0,
+-25
+],
+"rot": 0,
+"s": [
+1.0,
+1,
+1.03
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cliff_01.glb",
+"p": [
+-300,
+0,
+-25
+],
+"rot": 4,
+"s": [
+1.0,
+1,
+0.98
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cliff_02.glb",
+"p": [
+-375,
+0,
+25
+],
+"rot": -176,
+"s": [
+1.0,
+1,
+0.98
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cliff_01.glb",
+"p": [
+-337,
+0,
+25
+],
+"rot": -180,
+"s": [
+1.0,
+1,
+1.03
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cliff_02.glb",
+"p": [
+-300,
+0,
+25
+],
+"rot": 176,
+"s": [
+1.0,
+1,
+0.98
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_lantern_01.glb",
+"p": [
+-318,
+0,
+15.5
+],
+"rot": -180,
+"s": 1.25,
+"lights": [
+{
+"p": [
+0,
+-1.6,
+4
+],
+"c": "#FFB35C",
+"range": 30,
+"b": 1.7
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_slit_01.glb",
+"p": [
+-337,
+42.2,
+0
+],
+"rot": 0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_mouth_02.glb",
+"p": [
+-289,
+0,
+0
+],
+"rot": -90,
+"s": [
+1.1,
+1,
+1.12
+],
+"lights": [
+{
+"p": [
+-6,
+-14,
+26
+],
+"c": "#B8DCF2",
+"range": 46,
+"b": 1.7
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_icicles_01.glb",
+"p": [
+-350,
+43.8,
+-13
+],
+"rot": 5,
+"s": 0.8,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_icicles_01.glb",
+"p": [
+-322,
+43.8,
+13
+],
+"rot": 175,
+"s": 0.8,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_colossus_01.glb",
+"p": [
+-60.73,
+-0.01,
+55.97
+],
+"rot": -115.0,
+"s": 1.14,
+"lights": [
+{
+"p": [
+0,
+-25,
+15
+],
+"c": "#4FD6EC",
+"range": 54,
+"b": 2.2
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_colossus_02.glb",
+"p": [
+-60.73,
+0.51,
+-55.97
+],
+"rot": -65.0,
+"s": 1.14,
+"lights": [
+{
+"p": [
+0,
+-25,
+15
+],
+"c": "#4FD6EC",
+"range": 54,
+"b": 2.2
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_colossus_03.glb",
+"p": [
+-208.47,
+0.71,
+55.37
+],
+"rot": 123.0,
+"s": 1.14,
+"lights": [
+{
+"p": [
+0,
+-25,
+15
+],
+"c": "#8F66FF",
+"range": 54,
+"b": 2.2
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_colossus_04.glb",
+"p": [
+-207.68,
+-0.01,
+-54.77
+],
+"rot": 59.0,
+"s": 1.14,
+"lights": [
+{
+"p": [
+0,
+-25,
+15
+],
+"c": "#4FD6EC",
+"range": 54,
+"b": 2.2
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_heart_01.glb",
+"p": [
+-135,
+0,
+0
+],
+"rot": 0,
+"s": 1,
+"lights": [
+{
+"p": [
+0,
+-2,
+13
+],
+"c": "#8F66FF",
+"range": 60,
+"b": 2.4
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_mouth_01.glb",
+"p": [
+-47,
+0,
+0
+],
+"rot": -90,
+"s": [
+1.15,
+1,
+1.45
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_mouth_02.glb",
+"p": [
+-148.5,
+0,
+91
+],
+"rot": -180,
+"s": [
+1.13,
+1,
+1.02
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_mouth_01.glb",
+"p": [
+-148.5,
+0,
+-91
+],
+"rot": 0,
+"s": [
+1.06,
+1,
+1.02
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_mouth_02.glb",
+"p": [
+-229,
+0,
+0
+],
+"rot": 90,
+"s": [
+1.15,
+1,
+1.15
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_grove_01.glb",
+"p": [
+-109.27,
+1.77,
+84.15
+],
+"rot": -163.0,
+"s": 0.95
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_grove_01.glb",
+"p": [
+-112.22,
+2.59,
+-85.0
+],
+"rot": -15.0,
+"s": 0.92
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_strata_01.glb",
+"p": [
+-176.31,
+3.98,
+77.7
+],
+"rot": 152.0,
+"s": [
+0.62,
+1,
+1.1
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_strata_01.glb",
+"p": [
+-176.31,
+6.86,
+-77.7
+],
+"rot": 28.0,
+"s": [
+0.62,
+1,
+1.2
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cluster_02.glb",
+"p": [
+-48.49,
+4.1,
+24.81
+],
+"rot": -106.0,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cluster_01.glb",
+"p": [
+-48.49,
+0,
+-24.81
+],
+"rot": -74.0,
+"s": 1.3
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cluster_01.glb",
+"p": [
+-220.6,
+0.47,
+27.81
+],
+"rot": 108.0,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cluster_02.glb",
+"p": [
+-220.6,
+3.53,
+-27.81
+],
+"rot": 72.0,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_beam_01.glb",
+"p": [
+-102,
+43,
+36
+],
+"rot": 90,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_beam_01.glb",
+"p": [
+-166,
+43,
+-47
+],
+"rot": -90,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_druse_01.glb",
+"p": [
+-104,
+56.81,
+34
+],
+"rot": -104,
+"s": 1.35,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_druse_01.glb",
+"p": [
+-170,
+57.31,
+26
+],
+"rot": -170,
+"s": 1.35,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_crack_01.glb",
+"p": [
+-81.49,
+0.24,
+40.32
+],
+"rot": -105.0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_crack_01.glb",
+"p": [
+-188.51,
+0.24,
+40.32
+],
+"rot": 121.0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_crack_01.glb",
+"p": [
+-188.51,
+0.24,
+-40.32
+],
+"rot": 75.0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_crack_01.glb",
+"p": [
+-81.49,
+0.24,
+-40.32
+],
+"rot": -59.0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_floes_01.glb",
+"p": [
+-104,
+0,
+36
+],
+"rot": 20,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_floes_01.glb",
+"p": [
+-168,
+0,
+-30
+],
+"rot": 80,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_floes_01.glb",
+"p": [
+-98,
+0,
+-34
+],
+"rot": 140,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_floes_01.glb",
+"p": [
+-172,
+0,
+34
+],
+"rot": 10,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_nest_01.glb",
+"p": [
+-148.5,
+4,
+-306.5
+],
+"rot": 0,
+"s": [
+2.15,
+1.3,
+2.0
+],
+"lights": [
+{
+"p": [
+0,
+-13,
+9
+],
+"c": "#8F66FF",
+"range": 40,
+"b": 2.8
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_nest_02.glb",
+"p": [
+-210,
+-1.51,
+-275
+],
+"rot": 120,
+"s": 1.45,
+"lights": [
+{
+"p": [
+0,
+-8,
+7
+],
+"c": "#8F66FF",
+"range": 32,
+"b": 1.7
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_mouth_01.glb",
+"p": [
+-148.5,
+-2,
+-185
+],
+"rot": -180,
+"s": [
+1.13,
+1,
+1.02
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_mouth_02.glb",
+"p": [
+-90,
+-2,
+-229.5
+],
+"rot": -90,
+"s": [
+1.06,
+1,
+1.02
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_grove_01.glb",
+"p": [
+-188.03,
+0,
+-195.89
+],
+"rot": 140.0,
+"s": 0.95
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cradle_01.glb",
+"p": [
+-95.92,
+-2.1,
+-275.85
+],
+"rot": -58.0,
+"s": 1.15,
+"lights": [
+{
+"p": [
+0,
+-13,
+9
+],
+"c": "#8F66FF",
+"range": 36,
+"b": 1.9
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_shells_01.glb",
+"p": [
+-108.6,
+-1.18,
+-200.22
+],
+"rot": -137.0,
+"s": 0.9
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_shells_01.glb",
+"p": [
+-205.47,
+0.53,
+-241.01
+],
+"rot": 84.0,
+"s": 1.3,
+"lights": [
+{
+"p": [
+1,
+-14,
+11
+],
+"c": "#8F66FF",
+"range": 38,
+"b": 2.2
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_icicles_01.glb",
+"p": [
+-196.5,
+30.96,
+-243.0
+],
+"rot": 90.0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_druse_01.glb",
+"p": [
+-184,
+34.34,
+-236
+],
+"rot": 176,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_floes_01.glb",
+"p": [
+-166,
+-2,
+-250
+],
+"rot": 40,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_floes_01.glb",
+"p": [
+-128,
+-2,
+-262
+],
+"rot": 130,
+"s": 1.0,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_organ_01.glb",
+"p": [
+-148.5,
+-0.61,
+307
+],
+"rot": -180,
+"s": [
+1.08,
+1.05,
+1.08
+],
+"lights": [
+{
+"p": [
+-6,
+-17,
+15
+],
+"c": "#4FD6EC",
+"range": 54,
+"b": 2.8
+},
+{
+"p": [
+14,
+-13,
+6
+],
+"c": "#8F66FF",
+"range": 32,
+"b": 1.6
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_mouth_01.glb",
+"p": [
+-148.5,
+0,
+185
+],
+"rot": 0,
+"s": [
+1.06,
+1,
+1.02
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_mouth_02.glb",
+"p": [
+-88,
+0,
+229.5
+],
+"rot": -90,
+"s": [
+1.06,
+1,
+1.02
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_pipes_01.glb",
+"p": [
+-193.09,
+1.27,
+283.15
+],
+"rot": 132.0,
+"s": [
+1.15,
+1,
+1.05
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_pipes_01.glb",
+"p": [
+-103.91,
+-0.42,
+283.15
+],
+"rot": -132.0,
+"s": [
+1.15,
+1,
+1.05
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_pipes_01.glb",
+"p": [
+-208.5,
+5.35,
+243.0
+],
+"rot": 90.0,
+"s": [
+1.15,
+1,
+1.05
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cluster_02.glb",
+"p": [
+-178.5,
+2.46,
+294.96
+],
+"rot": 150.0,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cluster_01.glb",
+"p": [
+-93.69,
+0.17,
+267.4
+],
+"rot": -114.0,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_strata_01.glb",
+"p": [
+-196.57,
+5.31,
+205.44
+],
+"rot": 52.0,
+"s": 1
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_pipes_01.glb",
+"p": [
+-99.64,
+2.21,
+204.83
+],
+"rot": -52.0,
+"s": [
+1.2,
+1,
+0.95
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_floes_01.glb",
+"p": [
+-170,
+0,
+262
+],
+"rot": 0,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_floes_01.glb",
+"p": [
+-126,
+0,
+250
+],
+"rot": 100,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_burrow_01.glb",
+"p": [
+137.58,
+-0.42,
+-209.45
+],
+"rot": -83.0,
+"s": [
+2.2,
+1.62,
+1.88
+],
+"lights": [
+{
+"p": [
+4,
+-11,
+13
+],
+"c": "#8F66FF",
+"range": 40,
+"b": 2.6
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_burrow_01.glb",
+"p": [
+35.72,
+-0.37,
+-241.86
+],
+"rot": 49.0,
+"s": 1.15,
+"lights": [
+{
+"p": [
+0,
+-13,
+13
+],
+"c": "#4FD6EC",
+"range": 34,
+"b": 1.5
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_shedskin_01.glb",
+"p": [
+134.6,
+0.05,
+-209.08
+],
+"rot": -83.0,
+"s": 1.25,
+"lights": [
+{
+"p": [
+-20,
+-22,
+14
+],
+"c": "#B8DCF2",
+"range": 36,
+"b": 1.2
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cluster_02.glb",
+"p": [
+127.73,
+-0.09,
+-163.29
+],
+"rot": -130.0,
+"s": 1.3
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_mouth_02.glb",
+"p": [
+22,
+-0.01,
+-209
+],
+"rot": 90,
+"s": [
+1.06,
+1,
+1.02
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_mouth_01.glb",
+"p": [
+82,
+0,
+-139
+],
+"rot": -153.4,
+"s": [
+1.06,
+1,
+1.02
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_strata_01.glb",
+"p": [
+41.15,
+0.31,
+-155.01
+],
+"rot": 140.0,
+"s": [
+0.95,
+1,
+0.95
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_gnawed_01.glb",
+"p": [
+100.53,
+3.96,
+-259.23
+],
+"rot": -19.0,
+"s": 0.98
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_hoard_01.glb",
+"p": [
+151.68,
+0.18,
+188.76
+],
+"rot": -79.0,
+"s": [
+1.5,
+1.35,
+1.55
+],
+"lights": [
+{
+"p": [
+0,
+-19,
+17
+],
+"c": "#FFB35C",
+"range": 40,
+"b": 2.5
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_warden_01.glb",
+"p": [
+70.58,
+3.78,
+261.59
+],
+"rot": 170.0,
+"s": 1.1,
+"lights": [
+{
+"p": [
+0,
+-8,
+9
+],
+"c": "#4FD6EC",
+"range": 28,
+"b": 1.5
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_treasure_01.glb",
+"p": [
+134.46,
+3.99,
+229.74
+],
+"rot": -117.0,
+"s": 1.35,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_treasure_01.glb",
+"p": [
+120.36,
+4.34,
+157.22
+],
+"rot": -21.0,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_prow_01.glb",
+"p": [
+35.85,
+0.24,
+249.26
+],
+"rot": 136.0,
+"s": 1.12,
+"lights": [
+{
+"p": [
+-6,
+-15,
+9
+],
+"c": "#FFB35C",
+"range": 34,
+"b": 1.1
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_mouth_01.glb",
+"p": [
+27,
+-0.04,
+209
+],
+"rot": 90,
+"s": [
+1.06,
+1,
+1.02
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_mouth_02.glb",
+"p": [
+82,
+0,
+139
+],
+"rot": -26.6,
+"s": [
+1.06,
+1,
+1.02
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_strata_01.glb",
+"p": [
+39.51,
+-0.89,
+156.43
+],
+"rot": 42.0,
+"s": [
+1,
+1,
+0.95
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_spill_01.glb",
+"p": [
+132.04,
+0.05,
+192.58
+],
+"rot": -79.0,
+"s": [
+1.7,
+1.1,
+1
+],
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_floes_01.glb",
+"p": [
+62,
+0,
+192
+],
+"rot": 30,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_floes_01.glb",
+"p": [
+100,
+0,
+212
+],
+"rot": 100,
+"s": 1.0,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_spine_01.glb",
+"p": [
+148.5,
+2,
+0
+],
+"rot": 0,
+"s": [
+1.13,
+1,
+1.02
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_ribs_01.glb",
+"p": [
+105.5,
+-1.35,
+0
+],
+"rot": 90,
+"s": [
+0.86,
+1.1,
+1.02
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_ribs_02.glb",
+"p": [
+121.5,
+0.72,
+0
+],
+"rot": 90,
+"s": [
+0.95,
+1.1,
+1.02
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_ribs_02.glb",
+"p": [
+140.5,
+1.56,
+0
+],
+"rot": 90,
+"s": [
+1.03,
+1.1,
+1.02
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_ribs_01.glb",
+"p": [
+158.5,
+1.53,
+0
+],
+"rot": 90,
+"s": [
+1.02,
+1.1,
+1.02
+],
+"lights": [
+{
+"p": [
+0,
+-4,
+38
+],
+"c": "#B8DCF2",
+"range": 40,
+"b": 0.7
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_stumps_01.glb",
+"p": [
+171.5,
+1.02,
+0
+],
+"rot": 90,
+"s": [
+0.98,
+1.1,
+1.02
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_skull_01.glb",
+"p": [
+222,
+0,
+0
+],
+"rot": -90,
+"s": 1,
+"lights": [
+{
+"p": [
+-14,
+-70,
+25
+],
+"c": "#B8DCF2",
+"range": 40,
+"b": 0.75
+},
+{
+"p": [
+0,
+-9,
+14
+],
+"c": "#4FD6EC",
+"range": 40,
+"b": 1.9
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_wing_01.glb",
+"p": [
+162.9,
+5.11,
+-62.36
+],
+"rot": -13.0,
+"s": 1.05
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_wing_01.glb",
+"p": [
+166.69,
+2.19,
+63.44
+],
+"rot": -164.0,
+"s": 1.05,
+"lights": [
+{
+"p": [
+0,
+-12,
+20
+],
+"c": "#B8DCF2",
+"range": 40,
+"b": 0.9
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_mouth_01.glb",
+"p": [
+85,
+0,
+0
+],
+"rot": 90,
+"s": [
+1.15,
+1,
+1.45
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_grove_01.glb",
+"p": [
+202.01,
+4.37,
+48.18
+],
+"rot": -132.0,
+"s": 1.05
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_grove_01.glb",
+"p": [
+202.01,
+2.23,
+-48.18
+],
+"rot": -48.0,
+"s": 1.05
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cluster_01.glb",
+"p": [
+97.18,
+5.1,
+43.07
+],
+"rot": 130.0,
+"s": 1.15,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_cluster_02.glb",
+"p": [
+93.62,
+2.06,
+-38.43
+],
+"rot": 55.0,
+"s": 1.15,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_crack_01.glb",
+"p": [
+158.5,
+0.24,
+52
+],
+"rot": -180,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_crack_01.glb",
+"p": [
+168.5,
+0.24,
+-50
+],
+"rot": 0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_floes_01.glb",
+"p": [
+148.5,
+0,
+32
+],
+"rot": 10,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_floes_01.glb",
+"p": [
+164.5,
+0,
+-30
+],
+"rot": 100,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_claws_01.glb",
+"p": [
+390,
+0,
+0
+],
+"rot": -90,
+"s": [
+1.03,
+1.05,
+1
+],
+"lights": [
+{
+"p": [
+-24,
+-25,
+19
+],
+"c": "#4FD6EC",
+"range": 50,
+"b": 2.6
+},
+{
+"p": [
+24,
+-25,
+19
+],
+"c": "#8F66FF",
+"range": 46,
+"b": 2.6
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_sleeper_01.glb",
+"p": [
+330,
+0,
+45.5
+],
+"rot": -180,
+"s": [
+1.05,
+1,
+1
+],
+"lights": [
+{
+"p": [
+0,
+-12,
+13
+],
+"c": "#4FD6EC",
+"range": 40,
+"b": 1.8
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_slashes_01.glb",
+"p": [
+330,
+0,
+-49
+],
+"rot": 0,
+"s": [
+1.2,
+1,
+1.05
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_grove_01.glb",
+"p": [
+368,
+0,
+-48
+],
+"rot": -10,
+"s": 0.9
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_icicles_01.glb",
+"p": [
+314,
+39.89,
+-22
+],
+"rot": 0,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_grove_01.glb",
+"p": [
+368,
+0,
+48
+],
+"rot": -170,
+"s": 0.9
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_icicles_01.glb",
+"p": [
+314,
+39.89,
+22
+],
+"rot": 0,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_mouth_02.glb",
+"p": [
+268,
+0,
+0
+],
+"rot": 90,
+"s": [
+1.12,
+1,
+1.15
+]
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_strata_01.glb",
+"p": [
+289,
+0,
+-48
+],
+"rot": 12,
+"s": 0.95
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_scales_01.glb",
+"p": [
+292,
+0,
+42
+],
+"rot": 166,
+"s": 1.25,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_scales_01.glb",
+"p": [
+352,
+0,
+-40
+],
+"rot": -10,
+"s": 1.05,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_prints_01.glb",
+"p": [
+340,
+0,
+17
+],
+"rot": -90,
+"s": 1.2,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_floes_01.glb",
+"p": [
+318,
+0,
+-26
+],
+"rot": 20,
+"s": 1.1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_floes_01.glb",
+"p": [
+300,
+0,
+26
+],
+"rot": 120,
+"s": 1.0,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_ledge_01.glb",
+"p": [
+-109.04,
+34,
+79.89
+],
+"rot": -162.0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_ledge_01.glb",
+"p": [
+-109.04,
+33,
+-79.89
+],
+"rot": -18.0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_ledge_01.glb",
+"p": [
+-219.0,
+36,
+0.0
+],
+"rot": 90.0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_ledge_01.glb",
+"p": [
+-208.5,
+26,
+243.0
+],
+"rot": 90.0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_ledge_01.glb",
+"p": [
+181.5,
+33,
+57.16
+],
+"rot": -150.0,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/serce/cave_heart_ledge_01.glb",
+"p": [
+181.5,
+33,
+-57.16
+],
+"rot": -30.0,
+"s": 1,
+"lod": "fine"
+}
+]

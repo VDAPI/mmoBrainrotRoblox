@@ -20,7 +20,7 @@ local models: { any } = {
 		rot = 180,
 		blend = 10,
 		special = { x = -220, z = -414, w = 30, d = 14 },
-		sign = { 11, -46 },
+		sign = { 14.5, -46 },
 		clear = {},
 	},
 	-- the Courtyard of the Iron Oath with its training yard on the castle hill, its stairs south to the upper town
@@ -45,7 +45,7 @@ local models: { any } = {
 		rot = 270,
 		blend = 30,
 		special = { x = 260, z = -200, w = 80, d = 80 },
-		arena = { x = 260, z = -200, exit = { 275, -116 } },
+		arena = { x = 260, z = -200, exit = { 275, -108 } },
 		clear = {},
 	},
 	-- the Champions' Square beside the Ristalle, its exedra open south to Północna

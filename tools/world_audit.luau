@@ -27,6 +27,12 @@
 -- (Data/WorldModels `scale`) divide by the scale for the art's. STEP: a step of it that was walked in the art's size and
 -- is over 2.2 now. tools/world_room.py reads a dump's free circles.
 -- cells' middles, a kit model may be a little smaller than its stand-in pieces.
+-- `terrain=<folder>` (2026-12-24) writes only the ground under each model (the dump without `walked`) in seconds and ends:
+-- for tools/swiat/styk_z_terenem.py.
+-- `quests` (2026-12-23): only the quest anchors: BARE = the player is told to use or read something at the anchor, but
+-- nothing is built within 10 studs of it and Logic/QuestThings has no thing for it (run it after a place is rebuilt).
+-- `rooms=<file>` (2026-12-24): the free circle round each world point { x, z } of the json file and the way to it from the
+-- nearest road; the answers are written over the file. Called by tools/quest_room.luau, which explains the numbers.
 
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -66,8 +72,10 @@ local only: string? = nil
 local at: { number }? = nil
 local pit: { number }? = nil
 local shift = { 0, 0 }
-local deep, grid = false, false
+local deep, grid, questsOnly = false, false, false
 local dump: string? = nil
+local terrainDump: string? = nil
+local rooms: string? = nil
 local tunnelId: string? = nil
 local trace: { number }? = nil
 for _, arg in process.args do
@@ -86,12 +94,15 @@ for _, arg in process.args do
 		shift = { tonumber(sx) :: number, tonumber(sz) :: number }
 	end
 	deep = deep or arg == "deep"
+	questsOnly = questsOnly or arg == "quests"
 	local tx, ty, th = string.match(arg, "^trace=([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)$")
 	if tx and ty and th then
 		trace = { tonumber(tx) :: number, tonumber(ty) :: number, tonumber(th) :: number }
 	end
 	grid = grid or arg == "grid"
 	dump = string.match(arg, "^dump=(.+)$") or dump
+	terrainDump = string.match(arg, "^terrain=(.+)$") or terrainDump
+	rooms = string.match(arg, "^rooms=(.+)$") or rooms
 end
 local offset = assert(WorldLayout.offset(mapId, true), `no open map {mapId}`)
 local OX, OZ = offset.x, offset.z
@@ -178,13 +189,16 @@ for _, entry in entries do
 			end
 		end
 	end
-	for _, pad in p.pads do
-		each(pad.x, pad.y, pad.rOut, function(c, _x, _z, r)
-			if r <= pad.rOut then
-				c.h = WorldModels.padFill(pad, r, base :: number, c.h - LIFT) + LIFT
-			end
-		end)
+	local function pads(over: boolean)
+		for _, pad in WorldModels.padsOf(p, over) do
+			each(pad.x, pad.y, pad.rOut, function(c, _x, _z, r)
+				if r <= pad.rOut then
+					c.h = WorldModels.padFill(pad, r, base :: number, c.h - LIFT) + LIFT
+				end
+			end)
+		end
 	end
+	pads(false)
 	local relief = entry.geo.relief
 	if relief then
 		local w, d = (relief.nx - 1) * relief.step, (#relief.z // relief.nx - 1) * relief.step
@@ -195,12 +209,16 @@ for _, entry in entries do
 			end
 		end)
 	end
+	pads(true)
 	for _, hole in p.holes or {} do
 		each(hole.x, hole.y, math.max(hole.rx, hole.ry) * 1.5, function(c, x, z)
 			local bx, by = WorldModels.toLocal(place, x, z)
 			local fill = WorldModels.holeFill(hole, bx, by, base :: number)
 			if fill then
 				c.h = math.min(c.h, fill + LIFT)
+				if hole.water then
+					c.w = (base :: number) + hole.water
+				end
 			end
 		end)
 	end
@@ -413,6 +431,55 @@ for _, land in Lands.list do
 	if gen then
 		addBuilds(gen.builds, land.x, land.z, land.id)
 	end
+end
+
+if questsOnly then
+	local REACH = 10
+	local function near(ax: number, az: number): boolean
+		local function close(x: number, z: number, r: { number }, hx: number, hy: number, hz: number): boolean
+			local ex = math.abs(r[1]) * hx + math.abs(r[2]) * hy + math.abs(r[3]) * hz
+			local ez = math.abs(r[7]) * hx + math.abs(r[8]) * hy + math.abs(r[9]) * hz
+			local dx, dz = math.max(0, math.abs(x - ax) - ex), math.max(0, math.abs(z - az) - ez)
+			return dx * dx + dz * dz < REACH * REACH
+		end
+		for _, p in buildPieces do
+			if p.tag ~= "trees" and close(p.x, p.z, p.r, p.size[1] / 2, p.size[2] / 2, p.size[3] / 2) then
+				return true
+			end
+		end
+		for _, list in modelSolids do
+			for _, s in list do
+				if close(s.c[1], s.c[3], s.r, s.half[1], s.half[2], s.half[3]) then
+					return true
+				end
+			end
+		end
+		return false
+	end
+	local QuestThings = require("../src/shared/Logic/QuestThings")
+	local Quests = require("../src/shared/Data/Quests")
+	local seen, bare = 0, 0
+	for _, list in { Quests.Main.list, Quests.Side.list } :: { any } do
+		for _, quest in list do
+			for _, o in quest.objectives do
+				if (o.type ~= "use" and o.type ~= "mechanic" and o.type ~= "track") or QuestThings.TRACES[o.action] then
+					continue
+				end
+				for _, id in o.anchors or { o.anchor } do
+					local a, map = Areas.anchorById(id)
+					if a and map == mapId then
+						seen += 1
+						if not QuestThings.THINGS[id] and not near(a.x + OX, a.z + OZ) then
+							bare += 1
+							print(`BARE {quest.id}: {id} ({a.x}, {a.z}) {o.action}`)
+						end
+					end
+				end
+			end
+		end
+	end
+	print(`{mapId}: {seen} quest objects, {bare} bare`)
+	process.exit(0)
 end
 
 -- Where the vertical line at (x, z) is inside the solid (grown sideways by `grow`): its low and high end.
@@ -774,6 +841,268 @@ for _, way in WorldWays do
 	end
 end
 
+-- The rooms of single points (tools/quest_room.luau): cells a stud wide, their floors measured when first asked for.
+if rooms then
+	local NEAR, CLOSE, MOST, STEP_FIGHT, REACH, TRIES = 20, 8, 24, 1.6, 6, 60000
+	local SIDES = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
+	type Cell = { y: { number }, wet: boolean }
+	local cells: { [number]: Cell } = {}
+	local function cellAt(i: number, k: number): Cell
+		local key = i * 65536 + k
+		local c = cells[key]
+		if not c then
+			local x, z = i + 0.5, k + 0.5
+			local w = water(x, z)
+			local y = floors(x, z)
+			local wet = false
+			for n, h in y do
+				if w and h < w - CLIMB_OUT then
+					y[n], wet = w - CLIMB_OUT, true
+				end
+			end
+			c = { y = y, wet = wet }
+			cells[key] = c
+		end
+		return c
+	end
+	local roadCells: { [number]: { number } } = {}
+	for _, p in roadPoints do
+		for a = -1, 1 do
+			for b = -1, 1 do
+				roadCells[(p[1] // 1 + a) * 65536 + p[2] // 1 + b] = p
+			end
+		end
+	end
+	-- From the place back to the nearest road, the cells nearest to it first: the steps a body takes on its way there.
+	local function reaches(i0: number, k0: number, y0: number, up: number, fall: number, swims: boolean): boolean
+		local best, tx, tz = math.huge, 0, 0
+		for _, p in roadPoints do
+			local d = (p[1] - i0) ^ 2 + (p[2] - k0) ^ 2
+			if d < best then
+				best, tx, tz = d, p[1], p[2]
+			end
+		end
+		local heap: { { number } } = {}
+		local seen: { [number]: { number } } = {}
+		local function push(i: number, k: number, y: number)
+			local key = i * 65536 + k
+			local known = seen[key]
+			if known and table.find(known, y) then
+				return
+			end
+			if known then
+				table.insert(known, y)
+			else
+				seen[key] = { y }
+			end
+			local node = { math.sqrt((i - tx) ^ 2 + (k - tz) ^ 2), i, k, y }
+			local at_ = #heap + 1
+			while at_ > 1 and heap[at_ // 2][1] > node[1] do
+				heap[at_] = heap[at_ // 2]
+				at_ //= 2
+			end
+			heap[at_] = node
+		end
+		push(i0, k0, y0)
+		local tries = 0
+		while #heap > 0 and tries < TRIES do
+			tries += 1
+			local top, last = heap[1], table.remove(heap) :: { number }
+			if #heap > 0 then
+				local at_ = 1
+				while true do
+					local child = at_ * 2
+					if child > #heap then
+						break
+					end
+					if child < #heap and heap[child + 1][1] < heap[child][1] then
+						child += 1
+					end
+					if heap[child][1] >= last[1] then
+						break
+					end
+					heap[at_] = heap[child]
+					at_ = child
+				end
+				heap[at_] = last
+			end
+			local i, k, y = top[2], top[3], top[4]
+			local road = roadCells[i * 65536 + k]
+			if road and math.abs(y - (road[7] or ground(i + 0.5, k + 0.5))) < 3 then
+				return true
+			end
+			for _, d in SIDES do
+				local c = cellAt(i + d[1], k + d[2])
+				if c.wet and not swims then
+					continue
+				end
+				for _, h in c.y do
+					if y - h <= up and h - y <= fall then
+						push(i + d[1], k + d[2], h)
+					end
+				end
+			end
+		end
+		return false
+	end
+	local answers = {}
+	for _, p in serde.decode("json", fs.readFile(rooms)) :: { { x: number, z: number } } do
+		local ci, ck = p.x // 1, p.z // 1
+		local span = NEAR + MOST + 1
+		local width = 2 * span + 1
+		-- the largest floor that starts within arm's reach of the place, and its cell nearest to it
+		local taken: { [string]: boolean } = {}
+		local mark: { [number]: boolean }, size = {}, 0
+		local start: { number }? = nil
+		for a = -REACH, REACH do
+			for b = -REACH, REACH do
+				local d = a * a + b * b
+				for _, y in
+					if d <= REACH * REACH and not cellAt(ci + a, ck + b).wet then cellAt(ci + a, ck + b).y else {}
+				do
+					if taken[`{a},{b},{y}`] then
+						continue
+					end
+					taken[`{a},{b},{y}`] = true
+					local own: { [number]: boolean }, count = {}, 0
+					local first, firstD = { ci + a, ck + b, y }, d
+					local stack = { { a, b, y } }
+					while #stack > 0 do
+						local node = table.remove(stack) :: { number }
+						local key = (node[1] + span) * width + node[2] + span
+						if not own[key] then
+							own[key] = true
+							count += 1
+						end
+						local far = node[1] ^ 2 + node[2] ^ 2
+						if far < firstD then
+							first, firstD = { ci + node[1], ck + node[2], node[3] }, far
+						end
+						for _, s in SIDES do
+							local u, v = node[1] + s[1], node[2] + s[2]
+							if math.abs(u) > span or math.abs(v) > span then
+								continue
+							end
+							local c = cellAt(ci + u, ck + v)
+							for _, h in if c.wet then {} else c.y do
+								if math.abs(h - node[3]) <= STEP_FIGHT and not taken[`{u},{v},{h}`] then
+									taken[`{u},{v},{h}`] = true
+									table.insert(stack, { u, v, h })
+								end
+							end
+						end
+					end
+					if count > size then
+						mark, size, start = own, count, first
+					end
+				end
+			end
+		end
+		-- the cells beside that floor, which narrow its circles
+		local rim: { { number } } = {}
+		for a = -span, span do
+			for b = -span, span do
+				if not mark[(a + span) * width + b + span] then
+					for _, s in SIDES do
+						local u, v = a + s[1], b + s[2]
+						if math.abs(u) <= span and math.abs(v) <= span and mark[(u + span) * width + v + span] then
+							table.insert(rim, { a, b })
+							break
+						end
+					end
+				end
+			end
+		end
+		local r, rx, rz, close = 0, 0, 0, 0
+		for a = -NEAR, NEAR do
+			for b = -NEAR, NEAR do
+				local d = a * a + b * b
+				if d > NEAR * NEAR or not mark[(a + span) * width + b + span] then
+					continue
+				end
+				local free = MOST * MOST
+				for _, q in rim do
+					free = math.min(free, (q[1] - a) ^ 2 + (q[2] - b) ^ 2)
+					if free <= r * r and (free <= close * close or d > CLOSE * CLOSE) then
+						break
+					end
+				end
+				free = math.sqrt(free)
+				-- of circles as large the one nearest to the place
+				if free > r + 1e-6 or (free > r - 1e-6 and d < rx * rx + rz * rz) then
+					r, rx, rz = free, a, b
+				end
+				if d <= CLOSE * CLOSE then
+					close = math.max(close, free)
+				end
+			end
+		end
+		-- what stands round the circle
+		local counts: { [string]: number } = {}
+		for _, q in rim do
+			if math.sqrt((q[1] - rx) ^ 2 + (q[2] - rz) ^ 2) < r + 2 then
+				local x, z = ci + q[1] + 0.5, ck + q[2] + 0.5
+				local s = blocked(x, z, ground(x, z), RADIUS)
+				local name = if s then s.of elseif water(x, z) then "water" else "slope"
+				counts[name] = (counts[name] or 0) + 1
+			end
+		end
+		local walls: { string } = {}
+		for name in counts do
+			table.insert(walls, name)
+		end
+		table.sort(walls, function(a, b)
+			return if counts[a] == counts[b] then a < b else counts[a] > counts[b]
+		end)
+		local road = "none"
+		if start then
+			local i, k, y = start[1], start[2], start[3]
+			if reaches(i, k, y, STEP, 4, false) then
+				road = "walk"
+			elseif reaches(i, k, y, STEP, 4, true) then
+				road = "wade"
+			elseif reaches(i, k, y, JUMP, 60, true) then
+				road = "jump"
+			end
+		end
+		-- the surroundings, north up, a cell every 2 studs: `.` the measured floor (its height over the place's ground in
+		-- twos once it is off by 2), `,` another floor, `~` water, `#` solid; `+` the place, `o` the circle's middle
+		local drawn: { string } = {}
+		for b = if table.find(process.args, "draw") then -32 else 34, 32, 2 do
+			local row: { string } = {}
+			for a = -32, 32, 2 do
+				local c = cellAt(ci + a, ck + b)
+				local text = if c.wet or water(p.x + a, p.z + b) then "~" elseif #c.y > 0 then "," else "#"
+				if mark[(a + span) * width + b + span] and text ~= "~" then
+					local off = math.round((c.y[1] - ground(p.x, p.z)) / 2)
+					text = if off == 0 then "." elseif off > 0 then tostring(math.min(off, 9)) else "-"
+				end
+				if a == 0 and b == 0 then
+					text = "+"
+				elseif math.abs(a - rx) <= 1 and math.abs(b - rz) <= 1 then
+					text = "o"
+				end
+				table.insert(row, text)
+			end
+			table.insert(drawn, table.concat(row))
+		end
+		-- under a deck or a terrace is not in a wall: he stands on it
+		local stone = if #floors(p.x, p.z, 0.5) == 0 then blocked(p.x, p.z, ground(p.x, p.z), 0.5) else nil
+		table.insert(answers, {
+			r = r,
+			close = close,
+			x = ci + rx + 0.5,
+			z = ck + rz + 0.5,
+			road = road,
+			inside = if stone then stone.of else nil,
+			walls = table.move(walls, 1, 4, 1, {}),
+			drawn = drawn,
+		})
+	end
+	fs.writeFile(rooms, serde.encode("json", answers))
+	process.exit(0)
+end
+
 type Point = { name: string, x: number, z: number, reach: number }
 local points: { Point } = {}
 local function point(name: string, x: number, z: number, reach: number)
@@ -831,6 +1160,97 @@ end
 
 -- The walk ----------------------------------------------------------------------------------------------------------
 
+-- 2026-12-24: the frame of a model with the free circles of its camp lying beside it (the misty crossroads' yard, the
+-- witch's mud bank), 14 studs of ground round them.
+local function frameOf(e: any): ({ number }, { number })
+	local box, camp = e.geo.box, e.placement.camp
+	local lo, hi = { box.min[1], box.min[2] }, { box.max[1], box.max[2] }
+	local function circle(x: number, y: number, r: number)
+		for i, v in { x, y } do
+			if v - r < lo[i] or v + r > hi[i] then
+				lo[i], hi[i] = math.min(lo[i], v - r - 14), math.max(hi[i], v + r + 14)
+			end
+		end
+	end
+	if camp and not e.placement.piece then
+		for _, q in camp.plaza do
+			circle(q[1], q[2], q[3])
+		end
+		if camp.elite then
+			circle(camp.elite.x, camp.elite.y, camp.elite.r)
+		end
+	end
+	return lo, hi
+end
+
+-- The box a dump covers: the model's own (a set's piece: the piece's) and its camp's circles.
+local function dumpBox(e: any): ({ number }, { number })
+	local p = e.placement
+	local lo, hi = frameOf(e)
+	if p.piece then
+		local pieces = assert(WorldModelsData.geo[p.model].pieces, "a set's pieces")
+		lo, hi = pieces[p.piece].size.min, pieces[p.piece].size.max
+	end
+	-- the camp's circles too: a fighting ground before the model lies past its walls
+	local camp = p.camp
+	if camp then
+		lo, hi = table.clone(lo), table.clone(hi)
+		local circles = table.clone(camp.plaza)
+		if camp.elite then
+			table.insert(circles, { camp.elite.x, camp.elite.y, camp.elite.r })
+		end
+		for _, q in circles do
+			for a = 1, 2 do
+				lo[a] = math.min(lo[a], q[a] - q[3] - 6)
+				hi[a] = math.max(hi[a], q[a] + q[3] + 6)
+			end
+		end
+	end
+	return lo, hi
+end
+
+if terrainDump then
+	for _, e in entries do
+		local p = e.placement
+		if only and not string.find(p.id, only, 1, true) then
+			continue
+		end
+		local lo, hi = dumpBox(e)
+		local own = bases[p.id]
+		local bx, by = math.floor(lo[1]) - 2, math.floor(lo[2]) - 2
+		local rows, wet = {}, {}
+		for y = by, math.ceil(hi[2]) + 2 do
+			local row, pool = {}, {}
+			for x = bx, math.ceil(hi[1]) + 2 do
+				local wx, wz = WorldModels.point(e.place, x, y)
+				local w = water(wx, wz)
+				table.insert(row, math.floor((ground(wx, wz) - own) * 1000 + 0.5) / 1000)
+				table.insert(pool, if w then math.floor((w - own) * 100 + 0.5) / 100 else -999)
+			end
+			table.insert(rows, row)
+			table.insert(wet, pool)
+		end
+		fs.writeFile(
+			`{terrainDump}/{p.id}.json`,
+			serde.encode("json", {
+				map = p.map,
+				model = p.model,
+				piece = e.geo.piece or "",
+				origin = e.geo.origin or { 0, 0, 0 },
+				yaw = e.geo.yaw or 0,
+				scale = e.geo.scale or 1,
+				base = own,
+				camp = p.camp,
+				x = bx,
+				y = by,
+				rows = rows,
+				water = wet,
+			})
+		)
+	end
+	process.exit(0)
+end
+
 local function audit(list: { any })
 	local entry = list[1]
 	local place = entry.place
@@ -846,6 +1266,11 @@ local function audit(list: { any })
 			for _, pt in piece.pts do
 				take(pt[1], pt[2], MARGIN)
 			end
+		end
+		local lo, hi = frameOf(e)
+		for _, q in if e.placement.camp then { lo, hi, { lo[1], hi[2] }, { hi[1], lo[2] } } else {} do
+			local x, z = WorldModels.point(e.place, q[1], q[2])
+			take(x, z, 3)
 		end
 	end
 	-- the nearest road (from the camp's door, else the model's middle)
@@ -1059,7 +1484,7 @@ local function audit(list: { any })
 	local back = flood(home, JUMP, true, math.huge)
 
 	if grid then
-		local lo, hi = entry.geo.box.min, entry.geo.box.max
+		local lo, hi = frameOf(entry)
 		for pass = 1, 2 do
 			print(if pass == 1 then "  the ground over the base" else "  the lowest floor walked to")
 			for by = math.ceil(hi[2] / 3) * 3 + 6, lo[2] - 9, -3 do
@@ -1088,16 +1513,12 @@ local function audit(list: { any })
 
 	for _, e in if dump then list else {} do
 		local p = e.placement
-		local lo, hi = e.geo.box.min, e.geo.box.max
-		if p.piece then
-			local pieces = assert(WorldModelsData.geo[p.model].pieces, "a set's pieces")
-			lo, hi = pieces[p.piece].size.min, pieces[p.piece].size.max
-		end
+		local lo, hi = dumpBox(e)
 		local own = bases[p.id]
 		local bx, by = math.floor(lo[1]) - 2, math.floor(lo[2]) - 2
-		local rows, walked = {}, {}
+		local rows, walked, wet = {}, {}, {}
 		for y = by, math.ceil(hi[2]) + 2 do
-			local row, feet = {}, {}
+			local row, feet, pool = {}, {}, {}
 			for x = bx, math.ceil(hi[1]) + 2 do
 				local wx, wz = WorldModels.point(e.place, x, y)
 				table.insert(row, math.floor((ground(wx, wz) - own) * 100 + 0.5) / 100)
@@ -1111,9 +1532,12 @@ local function audit(list: { any })
 					end
 				end
 				table.insert(feet, here)
+				local w = water(wx, wz)
+				table.insert(pool, if w then math.floor((w - own) * 100 + 0.5) / 100 else -999)
 			end
 			table.insert(rows, row)
 			table.insert(walked, feet)
+			table.insert(wet, pool)
 		end
 		fs.writeFile(
 			`{dump}/{p.id}.json`,
@@ -1128,6 +1552,7 @@ local function audit(list: { any })
 				y = by,
 				rows = rows,
 				walked = walked,
+				water = wet, -- -999: dry
 			})
 		)
 	end

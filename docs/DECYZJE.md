@@ -8671,9 +8671,275 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Barwi się: Wilcza Skóra koszula i szarfa (szarfa ciemniejsza, inaczej zlewa się z koszulą), Czarnoksiężnik szata i rękawy, Gwiezdny Mag
   szata, kołnierz i kapelusz. Na dwóch magach plamy tkaniny osłabione (`calm`), bo jasna barwa je wyciągała.
 
+## 2026-12-23 miasto R23: podwórka, kwiaty i głazy (gałąź `r23-do-gry`, przed oceną)
+- Nowe modele tylko w mieście (lista `city` w slotach `Data/Kit`), inne mapy zostają przy `common_*` i `grass_*`; te same modele są zapasem do importu.
+- Płot: przęsła `prop:fence<Rodzaj>` i `…B` na zmianę po indeksie. Ogrody i zagrody rysuje `Parts.fences`: słupek tylko na końcu ciągu i przy przerwie
+  (na rogu daje go następny bok), na równym gruncie przęsła do 8 studów (1,48×, tyle co dotąd najdłuższe). Losowania ogrodu bez zmian.
+- Głazy: pole klocka `only` (`"plain"` / `"model"`): do importu koliduje dzisiejsza bryła, po imporcie pochylone bloki z `Props.BOULDER_BOXES`,
+  nigdy obie naraz; bloki obracają się ze slotem.
+- Drogowskaz w mieście: model `city_signpost_04` i jeden niewidzialny słup w środku; inne mapy mają dalej dwa.
+- Trzciny (32 kępy) i lilie (11) stoją z listy `Data/Town/shore`, tylko przy niskim brzegu; bez cienia i kolizji.
+- R23 ocenione 100 / 100 i w grze. Próg trójkątów całego miasta 2,36 → 2,42 mln (płoty i kwiaty liczyły się dotąd jako 0); z dziesięciu miejsc łąki dwa zostają trawą (1122 → 837 kęp, nowe są pełniejsze), a luźna główka
+  kwiatu należy do kępy. Wóz, stóg i drogowskaz mają promień dużych rzeczy, reszta `Kit.NEAR`.
+
 ## 2026-12-23 miasto: lżejsze domy (gałąź `miasto-lzejsze-domy`)
 - Siedem domów ma nowe modele `city_*_lt_01`: 8 siatek (warsztat), 10 (chata, patrycjusz, narożny, wąska) i 11 (dwie kamienice)
   zamiast 14, trójkąty −11 do −19%. Celu 6–8 siatek i −20% nie da się dotrzymać bez zmiany wyglądu: jedna siatka = jeden kolor, więc zieleń,
   kwiaty, ciemny cokół i zabrudzenia zostają osobno. Neon okien, dach i tynk też osobno.
 - Zapas jest teraz łańcuchem: lżejszy dom → dom z R10 → dom Quaterniusa (`Util/KitAssets.resolver` idzie po `fallback` do skutku).
 - W widoku 158–600 siatek mniej (targ 8546 → 7946), całe miasto 20 391 → 19 767. Progi `townperf.spec` obniżone.
+
+## 2026-12-23 bossy: Kurhan Hrimvalda w grze
+- Boss świata przeniesiony na (680, 304), promień 135; miejsce to model `world_hrimvald_barrow_01` (44 900 trójkątów, 23 siatki; wyjątek od 32 000
+  w `worldmodels.spec`, bo to jedno miejsce na 500 studów). Do importu stoją proste trony i zamknięta brama w tych samych punktach.
+- Ściana w bramie działa tylko na graczy: `players = true` w kolizji modelu, grupa `PlayerWalls` (`Data/BodyGroups`). Boss może wyjść z komory.
+- Trzy drogi (8, 13, 14) schodzą do posadzki. Dawny warunek „120 studów od każdej drogi” ich nie obejmuje; warunek krawędzi mapy liczy
+  się teraz od wolnego brzegu mapy, nie od dawnego kwadratu. Grań Południowa smuklejsza na wschodzie, szczyt za Twierdzą bez zmian.
+## 2026-12-23 bossy R07: walka z Hrimvaldem na placu 135 (gałąź `zespol/bossy/kurhan-walka`)
+- Plac 270 st. nie może być pusty: ciosy sięgają strzelców (47 st. od bossa) i dalej. Ściany lodowca 270 st. szerokie mają trzy przerwy po 20
+  (`gaps` też dla fal w `Logic/Hazards`), bo jedyna przerwa bywałaby 240 st. od gracza. Druga fala lawiny i drugi, słabszy pierścień tupnięcia do 90 st.
+  (`after`: gest bossa na nie nie czeka). Obrażenia jednego trafienia i limit jednego trafienia z rzutu bez zmian.
+- Reguła uników: z każdego miejsca placu da się wyjść chodem (16, bez sprintu) po 0,6 s stania (`tests/hrimvaldplaza.spec` szuka drogi na siatce).
+- Chód 16 (w fazie 3 19,2), nie więcej: między ciosami boss idzie najwyżej 2,2 s, więc zyskuje 7 st. i zostaje w zasięgu idącego wojownika.
+- Tupnięcie 24 zamiast 16: wojownik bije go z 18,7 st., więc dawny krąg go nie dosięgał. HP bez zmian, czas w modelu ten sam.
+- Boss wracający ze smyczy podejmuje walkę po ciosie, gdy jest bliżej niż 81 st. od środka (`WorldBoss.reengage`), inaczej szedłby 12 s bez ciosu.
+- Kierunek przedsionka to dana (`antechamber.dirX/dirZ`), liczy go `WorldBoss.antechamberAt`. Pomocnicy wstają 60 st. od środka co 60°.
+- 2026-12-23 jaskinie R03 (właściciel: 3 × 100): Kopalnia, Leże i Kuźnia to trzy osobne commity; jedną można cofnąć
+  bez konfliktów (tabele `cave_models.py` mają stały wiersz na każdą jaskinię).
+- 2026-12-23 jaskinie R03: znak Azgora nad bramą (kształt runy) znika także ze starych klocków, razem ze swoim światłem.
+- 2026-12-23 jaskinie R03: model może nieść własne cząstki (`LIFE`) i wyłączać je w starych budowlach (`STILL`), bo opary i dym muszą
+  wychodzić z komina nowego modelu.
+
+## 2026-12-23 miasto: chaty siół pod murami to domy z miasta
+- Sześć chat `ringHamlet*_Cottage` to jeden slot `house:cottage:<piętra>` (ocenione `city_cottage_lt_01`, zapas jak w mieście) zamiast 519 klocków.
+  Działka 8 × 8–9 → ok. 9,4–10,2 × 12,6–13,2, żeby dom stał w swojej skali; najbliższy sąsiad 16 studów, łan 2, miedza 7. Zagrody przy fosie i
+  krainy bez zmian. Jedna chata (`ringHamletE_Cottage2`) stoi na skarpie: przed progiem 1,2 studa kamiennej podmurówki.
+
+## 2026-12-23 miasto R24: pola uprawne za murami (gałąź `r24-do-gry`, przed oceną)
+- Tylko miasto (sloty `field:*` w `Data/Kit` mają samą listę `city`, zestaw `lean` ich nie rysuje); Mill Vale i inne krainy bez zmian co do klocka.
+- Nowy poziom klienta `far`: płyty łanów, żywopłoty i murki z daleka (`Config.TownFarRadius` 512, tyle co dotąd strumień serwera) rysuje klient i
+  zdejmuje je, gdy staną modele z poziomu `detail`. Szachownica pól widać z murów za 0 trójkątów modeli, nic nie stoi podwójnie. Bez importu zostają bryły.
+- Moduł leży na płaszczyźnie gruntu (pochylenie wzdłuż i w poprzek), wysokość `crop.h / 2.4`, szerokość do pasa. Dzielenie: pas do 25 studów na
+  moduł (0,72–1,25 długości), granica do 28. Kolory czterech zbóż: `Variant.colors` w `Data/Kit`, bez osobnych modeli.
+- Furtki i przełazy (3 + 2) są w `Data/Town/crossings`, ustawione ręcznie: wygenerowane granice nigdzie nie przecinają drogi. Tak jak żywopłot i
+  murek (dziś bez kolizji) niczego nie blokują.
+- Strach w polach i ogrodach miasta to model; odbicie to drugi plik (`_01b`), bo siatki nie da się odbić w Roblox.
+- Próg całego miasta: siatki 21,7 → 24,7 tys., trójkąty 2,42 → 2,69 mln; `low` i `high` bez zmian. Zagroda na telefonie +17 tys., brama wschodnia +5 tys.
+
+## 2026-12-23 postac R13: trzy stare stroje na ciele B (Druid Jesieni, Cień, Hrabia)
+- Id, źródło, posiadacze i nazwy bez zmian; `outfit_mage_autumn`, `outfit_lc_shade_night` i `outfit_lc_tailcoat_count` dostały `bodyB`,
+  dawny wygląd zostaje zastępnikiem do wgrania modeli. Cena 500 za każdy (było 1000, 1200, 1200).
+- Włosy: Cień chowa całą fryzurę (`hood`, `hair = "none"`), Druid i Hrabia z gołą głową (`all`).
+- Końce szala Cienia bujają się mniej niż inne (do ok. 20 stopni), bo broń na plecach zaczyna się 0,1 za nimi.
+- Liście Druida są jednostronne: `sort_imports.luau` włącza `DoubleSided` na każdej warstwie i w `kb_*`.
+- Barwi się: Druid szata (liście i mech zostają), Cień szal, owijki, szarfa i podszewka, Hrabia frak. Ikony w `ui_shop_10.png` (pola 4–6),
+  arkusz czeka na 3 ostatnie stroje.
+
+## 2026-12-23 (właściciel): respawn, losowe miejsca i skupiska potworów
+
+- Zwykła grupa wraca po 60 s, elita po 120 s, wszędzie (expowiska, przejścia, tunele, jaskinie): `Combat.respawn`, `Combat.eliteRespawn`.
+  Elita II bez zmian.
+- Grupa wraca co najmniej 45 studów od poprzedniego miejsca, także stada, patrole i zasadzki. Grupa z siedziby w 3 na 4 przypadkach
+  zajmuje siedzibę, inaczej wychodzi w teren (`Logic/SpawnPlaces`).
+- Na każdym expowisku jest jedno skupisko (do 5 grup w kole o promieniu 58), przeważnie przy siedzibie, co 4–7 minut w nowym miejscu.
+- Więcej grup (`AreaSpawns.EXTRA_GROUPS` 1, Łąki +3, Pustkowia +3, dwa stada na expowiskach wybrzeża). `tools/spawn_sim.luau`: solo tempo
+  bez zmian, 3 graczy ok. −4 %, 6 graczy ok. −25 % względem starych czasów przy tej samej liczbie grup.
+- Tabela 1–20: tempo expowisk z profilem zmienia się o kilka procent („lepszy drop” w górę, „szybki exp” w dół), bo wszystkie profile mają ten sam respawn.
+## 2026-12-23 kreator: kolor skóry na twarzy
+- Tekstura w `MeshPart.TextureID` zasłania kolor części. `sort_imports.luau` przenosi ją do SurfaceAppearance (Overlay; `beard_stubble`
+  Transparency) w każdym `face_b_*`, także już zaimportowanym. Gra ostrzega w konsoli, gdy głowa nadal ma TextureID.
+- 429 przy „Failed to upload TexturePack” to limit Roblox na paczki PBR (nowe SurfaceAppearance naraz). Ponawia `tools/studio/retry_textures.luau`
+  po 5 sztuk. Przed publikacją start Play po restarcie Studio musi być bez tych linii.
+
+## 2026-12-24 kreator: usta w pełnych brodach
+- 8 pełnych bród ma wokół warg wspólny gładki pierścień włosów (`zarost/_skorupa.mouth`), na którym leżą wąs i kosmyki: bez klinów gołej
+  skóry w kącikach (uwaga z testu w Studio). Podgląd: `podglad.py --views usta`. Miniatury bez zmian.
+## 2026-12-23 questy: rzecz, o której mówi tekst, stoi w świecie
+- Zgłoszenie właściciela: oszronionego wilka z `firstHunt` nie było widać. Kotwica `frost_carcass` nigdy nie miała modelu (tylko znacznik i
+  efekt po użyciu), a w tym miejscu rośnie trawa terenu do pasa. Teraz: duży wilk na boku (model gry, bez ran) w lodzie, płat śniegu 9 studów.
+- Reguła: kotwica questa ma w pobliżu bryłę generatora, model krainy albo wpis w `Logic/QuestThings` (widok sprzed użycia, tylko dla gracza).
+  Po przebudowie miejsca: `lune run tools/world_audit.luau <mapa> quests` ma pokazać 0 `BARE`.
+- 2026-12-23 jaskinie R04 (gałąź, przed oceną właściciela): Grota i Serce to dwa osobne commity na wspólnym (tag światła, `heartSoft`);
+  każdy wchodzi na `main` bez drugiego.
+- 2026-12-23 jaskinie R04: kryształy, jaja i żyły Serca biją jednym sercem (`heart`); duże świecące ściany za śpiącymi w kolosach
+  słabiej (`heartSoft`, 18% zamiast 50%), światło dnia wcale.
+- 2026-12-23 jaskinie R04: cztery filary skalne Kryształowej Hali mają promień 0 (stoją tam modele); stare kryształy dostały rdzeń z lodu.
+- 2026-12-23 jaskinie R04: scena `grottoTrappers` stoi przy nowej ścianie z mamutem, kamera omija traperów z modelu.
+
+### bossy: po nocnym teście w Studio (2026-12-24)
+- Silnik gasi lampy daleko od kamery, więc sale bossów muszą się czytać z samego `ambient` (jaśniejszy niż w podglądzie
+  z Blendera), a podłogę areny oświetlają dwie lampy nad nią (`fill` w `tools/kit/boss_halls.py`); limit lamp sali: 12.
+- Portal wyjścia stoi w z 90 (Morvane 82): kapliczka ma 21 studów głębokości i kamera przy wejściu stała w niej.
+- `/boss cast <boss> [id]` woła wybrany cios lub zdarzenie; w Studio bez klawiatury `ServerStorage.AdminCall`.
+
+## 2026-12-24 questy: poprawki po obejrzeniu w Studio
+- Znak śnieżynki przy wilku widzi też postać, która `firstHunt` już oddała (stan po użyciu zostaje na stałe, jak wszędzie); przed użyciem go nie ma.
+- „Zielone sześciany” to kępki trawy z `DecorController` (stojące klocki, widoczne tam, gdzie teren nie ma własnej trawy): teraz cienkie,
+  pochylone kliny, na wszystkich mapach. Na łacie śniegu w Łąkach nic nie rośnie.
+- Ogier: polana na wyżynie nad jarem (578, 147) zamiast szczeliny pod skałą. Przed założeniem uprzęży koń bez siodła i uzdy, po założeniu z nimi;
+  koń bez rzędu to osobna siatka (`gear_mountskin_horse_bare`), bez jej importu zostaje osiodłany.
+- Trzecia tarcza Straży na północnym końcu muru (569, 528). Kryształ na jeziorze ciemnoniebieski z fioletowym sercem.
+
+## 2026-12-23 postac R14: dwa stare stroje na ciele B (Władca Nocy, Wędrowiec Zmierzchu)
+- Id, źródło, posiadacze i nazwy bez zmian; `outfit_lc_nightlord_black` (1400 -> 600) i `outfit_lc_wanderer_indigo` (1100 -> 500) dostały
+  `bodyB`, dawny wygląd zostaje zastępnikiem do wgrania modeli.
+- Nowa reguła włosów na strój: `HeadB.OUTFIT_STYLES` (`never` / `only`), czyta ją `HeadPieces.hidesHair`. Fryzura z reguły znika cała
+  (głowa bez włosów), wybór gracza w zapisie zostaje. Sztywny kołnierz Władcy: `hair_sidetail`, `hair_twinbraids` i `hair_mane` (zmierzone na
+  rzeźbionych fryzurach: wystają za kołnierz do 0,21, 0,07 i 0,23). Kapelusz Wędrowca: widać tylko krótką, kucyk i wojownika, dolną część.
+- Barwi się: Władca czerń munduru, peleryny i kołnierza, Wędrowiec indygo szaty i kamizeli. Ikony w `ui_shop_10.png` (pola 7 i 8), arkusz
+  czeka na Gwiezdną Suknię.
+
+- 2026-12-24 (okno umiejętności): podgląd w oknie ma podłogę, szerszy kadr (`FAR` w `SkillsWindow/Preview`) i słomiany manekin, w który trafia cios; gięte wiązki rysuje `ViewportFx.strip`. Manekin bez ramion (słup z poprzeczką czyta się jak krzyż).
+- 2026-12-24 (Pole Sideł): leżące wnyki są z brązu, z bursztynową płytką (bez Neonu, pilnuje tego sgvfx.spec) i cienkim drutem do następnego, dopóki leżą. Wyładowanie Arkanów: wir zamiast `runeMage` (trójkąty w kole).
+## 2026-12-24 miasto: poprawki po nocnych testach w grze
+- Klient przygotowuje otwarte mapy po jednej na klatkę (`TownDetailController.warmOpenWorld`): sześć naraz przekraczało limit czasu skryptu.
+  `TownTerrain` pomija płaskowyże, rampy i wodę poza zasięgiem punktu, `TownGen.all` liczy każdy punkt raz: te same liczby co do bitu, 4x szybciej.
+  Serwer robi pauzę po każdym modelu miasta (`TownModels.place` / `placeBridges` z `pace`).
+- Szablony modeli Blendera miasta w `Data/Kit` (`city_*` z wpisem w `KitColors`) dostają pół obrotu (`Kit.importTurned`): Import 3D kładzie
+  przód GLB na -Z, a wpisy (`turn`, `anchor`) zakładały +Z. Wpisów nie przepisujemy; nowe piszemy dalej dla przodu +Z.
+- Noc w mieście: jaśniejszy `cityNight`, `MapLooks.nightGrade` (kontrast dnia dusił cienie do czerni), latarnia uliczna 30 / 1,8, każde
+  światło „lamp” co najmniej `Config.LampLight` (18 / 1,4), światło przy każdym straganie i latarni cmentarza.
+- `LightBudget.Arrived`: światło, które przy streamingu dotarło po znaczniku, też wchodzi do budżetu i do cyklu nocy.
+### testmode: tryb testowy Studia (2026-12-24)
+- `/testmode` (tylko Studio, do końca Play): `DataService` odpina dane od profilu, więc ProfileStore zapisuje kopię z chwili
+  włączenia, a `HasDataStoreAccess()` mówi „nie”, co przełącza pocztę, gildie, nazwy, aukcje i rankingi na pamięć.
+  Wyłączyć się nie da, bo powrót do zapisu musiałby cofać stan gry; kończy go Stop.
+## 2026-12-24 kreator: podgląd bez nakrycia głowy
+- „Nowy bohater” i „Wygląd” zdejmują hełm, kaptur i kapelusz stroju (ciało B) na zakładkach Twarz, Włosy, Zarost, Ozdoby; na Sylwetce strój jest
+  cały (`LookShots.bareHead`). Zarost zostaje w podglądzie: gracz też go wybiera, a „Losuj” ma pokazać cały wynik.
+- Strój na ciele B zawsze oddaje włosy do `AvatarBuild` (`CharacterLook.resolve`, `hooded`), nawet gdy jego zapasowy kit ma kaptur: Cień był łysy
+  w oknie „Wygląd”. Uszy za kołnierzem Najemnika Północy to część futra płaszcza, nie nakrycie głowy, więc zostają.
+
+
+## 2026-12-24 questy: drugie obejrzenie w Studio
+- Kryształ `crystal_garden` jest fioletowy, wyższy i pulsuje (reszta Kryształowego Serca jest niebieska), 9 studów przed blokami lodu (306, 612).
+- Kępka trawy w `DecorController` to 4–6 źdźbeł z jednego korzenia (`blades`); zielona trawa i kwiaty rosną tylko na Grass / LeafyGrass
+  (`grows`), nie na piasku i kamieniu przy ścieżkach. Na Grass kępek nie ma: zasłania je trawa terenu.
+- Lód przy wilku: 4 spiczaste sople za grzbietem zamiast 9 słupków. Cierń z krótkich, okrągłych odcinków.
+
+
+## 2026-12-24 obozy: małe grupy zamiast jednej dużej (Studio: jeden cios ściągał sześć wilków)
+- `Combat.pullLimit`: na expowisku do poziomu 20 grupa ma najwyżej 3 potwory, wyżej 4 (z Elitą przywódcą). `SpawnerPlan.divide` dzieli
+  większe grupy na osobne paczki, potworów na expowisku jest tyle samo lub trochę mniej. Całe zostają stada wędrowne Szczytów (5-8, poziom
+  70+), strażnicy przełęczy (5), kryjówki i jaskinie.
+- Odstęp paczek liczy `SpawnPlaces.apart` (zasięg zauważenia i wołania o pomoc), tłum mieści 7 paczek zamiast 5. Sprawdza `tools/pull_size.luau`.
+- `GroupSpots`: każdy członek grupy ma własne miejsce, długość ciała i spacer 2,5 st. od innych; tam stoi i tam wraca.
+- `/killall` i `/kill` omijają blokadę poziomu (`Monster.Slay`). Elita 6 poziomu przyjmuje obrażenia od postaci do poziomu 15, jak dotąd.
+
+- 2026-12-24 (jaskinie, zrzuty z gry): Roblox pokazuje wnętrza dużo ciemniej niż Blender. `tools/kit/cave_models.py` podnosi w
+  jedenastu jaskiniach światło otoczenia i kolory gruntu do minimum jasności (odcień zostaje), a nad środkiem każdej sali wisi
+  miękkie światło (`fill`, `Logic/CaveModels.fills`); światło gracza pod ziemią mocniejsze (`Config.CaveLights.player`).
+- 2026-12-24 (jaskinie i sale bossów): białe kwadraciki na podłogach to neonowe kryształki, świece i jasne kości z losowych
+  ozdób (`DecorController`); pod ziemią zastępują je kamyki i stare, matowe kości (`UNDER_SWAP`).
+- 2026-12-24 (teren jaskiń): `Logic/CaveTerrain.voxels` wypełnia podłogi, wodę, strop i ściany pół woksela (2 st.) za ich
+  planem, tak jak `TerrainLayers.LIFT` na innych mapach; bez tego płaskie modele leżały pod ziemią, a duże tkwiły w skale.
+  Lina powrotna stoi z boku osi wejścia.
+
+- 2026-12-24 (znaczniki ciosów w jaskiniach): w jaskiniach i kryptach pola ciosów rysują się o `Config.Telegraph.caveRaise` (0,4)
+  wyżej, bo płaskie modele (tory, deski, mech, jezioro) sięgają 0,55 nad ziemię. Posadzki sal bossów muszą zostać pod
+  `Config.Telegraph.lift`.
+
+- 2026-12-24 (miasto, przegląd krytyczny): kolory części modeli dobiera `Logic/KitPaint` po nazwie, także po początku i końcu nazwy (Import 3D
+  bierze czasem nazwę siatki); w modelach miasta ciemne drewno jest jaśniejsze, a tkaniny mniej nasycone. Szyby (`okna`) w dzień są ciemnym
+  szkłem, w nocy świecą (`TownFxController`).
+- 2026-12-24 (miasto, układ): zamiast wapienia bruk; `APPROACHES` w `plan.py` prowadzi bruk do 5 bram i wejść budynków, `INFILL` stawia 13
+  kamienic, które zamykają Rynek i ulicę Kupiecką (zniknęły chaty h001, h002, h028, h032).
+- 2026-12-24 (miasto, przeróbki po krytyku): Pomnik Założyciela 44 studów z czterema misami ognia, Plac Czterech Ścieżek v4 (pełna tarcza fugi,
+  figury 14), Koszary v6 (donżon 56, klęczący rycerz bez jelca, żeby nie było krzyża), Loża v6 (orzeł patrzy na bramę). Nazwy modeli bez zmian.
+
+- 2026-12-24 (postac, efekty broni): efekt broni może mieć podpis z brył (`Data/WeaponFx`), poruszany jedną funkcją
+  (`Logic/WeaponFxMotion`) w grze, garderobie i na renderach. Sześć efektów: Grot i Lodowe Ostrze właściciel ocenił na 100,
+  Święta, Gladiator, Zamarznięta i Lodowcowe weszły po krytyku (właściciel: drobne efekty nie czekają na jego ocenę).
+- 2026-12-24 (efekty broni): bez kompletu modeli danego efektu gra i garderoba rysują jego stary wygląd
+  (`CosmeticStyles.before`), osobno dla każdego efektu; pilnuje test na prawdziwych modułach (`tests/weaponfx.spec`).
+- 2026-12-24 (efekty broni): na efekt najwyżej 25 żywych cząsteczek i 15 części Neon, razem ze świecącymi kopiami broni
+  (`WeaponFx.MAX_ALIVE`, `MAX_NEON`, testy). Limit nie sumuje aury ani światła gracza.
+- 2026-12-24 (efekty broni): `Glow.edge` = rozgrzana obwódka (druga, nieprzezroczysta kopia Neon, cieńsza i szersza od
+  broni); `Glow.blade` = osobny kolor blasku mieczy i szabel (Lodowcowe: prawie biały; drzewce i trzonki zostają błękitne, bo
+  białe wyglądają jak świetlówki).
+- 2026-12-24 (efekty broni): smugę zamachu pod podpisem rysuje klient łukami Bezier (`WeaponFxMotion.arc`), nie Trail: jest
+  okrągła przy każdej liczbie klatek i kończy się tam, gdzie broń zawróciła. Kawałki odpadające lecą w świecie, nie za ręką.
+- 2026-12-24 (miasto, horyzont): pierścień miasta leżał cały na sąsiednich mapach otwartego świata i nic z niego nie było widać. Masywy
+  `far = true` (`Data/Horizons`, min. 1000 studów od środka) rysują się mimo to i znikają stopniowo przy przejściu granicy.
+- 2026-12-24 (miasto): Wyspa Sukiennic dostała kamienne nabrzeże jak pozostałe brzegi (`plan.py compute_quays(isle)`), a arena brukowany
+  dziedziniec z flagami klas (bez poprzeczek, żeby nie było krzyża), koszami ognia i kramami (`PLAZA`, `Props` Flag*/Brazier).
+- 2026-12-24 (miasto): horyzont miasta to 14 masywów z 4 modeli (`landmarks` z `far`); dopóki brakuje choć jednego modelu, stoją za nie
+  masywy z klinów (`arcs` z `far`). Most Maga ma 12 studów jezdni i własny GLB z ręcznymi kolizjami (`v4_kolizje.txt`, łuki wolne dla
+  pływających). Ratusz: skrzydło rady po stronie +X; okna bez ślemienia (krzyże), zasada poprawiona w STYL.md.
+- 2026-12-24 (miasto): Sala Sław przeszła spod ratusza (zasłaniała skrzydło) na południową stronę Rynku, na wprost startu, frontem na północ.
+- 2026-12-24 (miasto, zrzuty z gry): noc w mieście jaśniejsza (`Maps.cityNight`: księżyc 2, jaśniejsza niebieska mgła, żeby malowane niebo nie było czarne), latarnie `Config.LampLight` 24 / 2. Mocniej rozjaśniać dopiero po zrzutach zza postaci.
+- 2026-12-24 (miasto): gołe trawniki wokół dużych modeli wypełnia `extras.py` `lawns()` (ogrody `g9xx` w wolnej części pudła modelu); ulica Koszarowa (Rampa Zachodnia → Rycerska) z kamienicami w `INFILL_LINES`.
+- 2026-12-24 (jaskinie R04b, ocena 100; koszary poprawione po ocenie, bez nowej, za zgodą na nowy tryb): Zamarznięta Twierdza to osobny commit i osobna paczka; bez niej zostają stare
+  klocki. Grunt to kamień, więc światło domyślne (bez `PALE`). Modele, które teren gry krył bardziej niż plan, wysunięte o 1–3 st.
+  (`OUTWARD` w `twierdza/place.py`), nie przez zmianę terenu. Nazwa sali 4 („Kaplica”) zostaje.
+- 2026-12-24 (jaskinie, przegląd 59 zrzutów z gry): barwa i faktura modeli dla silnika są liczone w `Logic/CaveModels` (`material`, `tone`), nie w
+  paczkach, więc bez nowego importu; obejmują też sale bossów. Gruz pod ziemią: 40 % sztuk, jasność najwyżej 0,3. Sale o promieniu ≥ 70 mają trzy
+  miękkie światła, a te światła mają pierwszeństwo przed świecami w limicie. Skrajne komórki terenu jaskini są zawsze skałą. Czarny niedźwiedź jest ciemnoszary.
+- 2026-12-24 (miasto R26, drugi przegląd krytyka: „mocne budynki, puste place”): osiem scen na placach to meble ulic ze
+  stałym miejscem (`TownFurniture.SCENES`, bryły i światła w `TownGen/Furniture` SCENES), alejki Rynku i krąg wokół
+  Pomnika z płyt (`Pavement`), Dolna ma chaty i warsztaty po obu stronach (`INFILL_LINES` styl `village`).
+- Okna miasta tylko z pionowymi słupkami; żuraw nabrzeża to domek z kołem (`Quays` crane). Budżet całego miasta
+  2,72 mln trójkątów (było 2,69), limity w punktach widoku bez zmian.
+- 2026-12-24 (postac R15): `sort_imports.luau` przyjmuje też modele wstawione z zasobów (InsertService): usuwa `PackageLink` na każdym
+  poziomie i przenosi punkty warstwy (`BodyFront`…) z `RootPart` na siatkę, w tym samym miejscu w świecie. `*RigAttachment`, `Root` i ciało B bez zmian.
+- 2026-12-24 (miasto R27): place przed areną i koszarami (`APPROACHES` z `court=True`) wycinają ogrody; wysokie brzegi
+  rzeki są skałą (`TownTerrain.materialAt`), błoto tylko do 3 studów nad wodą; szyld kuźni obok schodów.
+- 2026-12-24 (postac R15): `outfit_lc_rose_starry` (Gwiezdna Suknia, 1300 -> 600) dostał `bodyB = "gwiezdna_suknia"`; id, nazwa i posiadacze bez
+  zmian, dawny wygląd zostaje zastępnikiem do wgrania modeli. Gorset leży nad trenem; żadna fryzura nie znika. Barwi się nocny granat.
+  `ui_shop_10.png` jest pełny (9 ikon R12–R15) i gotowy do wgrania. `import_ui.py` przestawia ramkę mapy miasta (800 -> 1200): cofnięte, bo
+  obraz mapy jest jeszcze stary.
+- 2026-12-24 (postac R15): nowy Smoczek ma własną nazwę modelu `pet_drake`, kosmetyk zostaje `pet_dragon`. Szkielet ma te same kości w innych miejscach,
+  więc wspólny wpis `PetRigs` krzywiłby powieki starego modelu do czasu importu; teraz stary stoi ze swoim wpisem (`PetModels.FALLBACK`), a import
+  sam włącza nowy, z dymkiem. Po imporcie można usunąć stary model i wpis.
+- 2026-12-24 (jaskinie R05, właściciel: „oceniaj sam”): 34 sale w 8 jaskiniach przebudowane po zrzutach z gry, ocenia krytyk zamiast strony
+  odbioru. Każda sala ma jedną dużą rzecz na wprost wejścia, zwykle siedzibę jej potworów.
+- 2026-12-24 (jaskinie R05): siatek z nazwą ponad 50 znaków Import 3D nie wczytuje (dziesięciu części Kopca i sal Azgora, Morvane i Vaelgratha
+  nie było w grze), więc generatory paczek skracają nazwy (`cave_models.mesh_name`), a test pilnuje limitu. Limit części jaskini 1000: 650–800
+  było sprzed modeli z Blendera.
+- 2026-12-24 (test bossa): Studio odkłada sygnały (deferred), więc flaga „to nasz zapis” w `HudSlots.bind` nie działała i element
+  HUD wracał na miejsce sprzed poznania rozmiaru ekranu (pasek bossa poza ekranem). Teraz wartość elementu poznaje się po tym, że
+  różni się od ostatnio zapisanej.
+- 2026-12-24 (śmierć): po liczniku bez wyboru jest miasto od razu, tak jak pokazuje ekran. Wybór czeka jeszcze 60 s tylko przy
+  Kleryku obok, przy powrotach do walki z bossem i po płatnym albo VIP pominięciu licznika (`Logic/Respawn.staysOpen`).
+- 2026-12-24 (sala bossa): w walce wychodzi się portalem przy wejściu na arenę; „Wyjdź teraz” jest tylko po wygranej.
+- 2026-12-24 (miasto R28): niewidzialne bryły kolizji budynków i mostów scala `tools/kit/collide_merge.py` `loosen` z tolerancją
+  (½ studa tam, gdzie gracz dojdzie, 1 stud gdzie indziej): około 4500 części mniej. Uruchamia się raz, przy generowaniu modelu, nigdy
+  na gotowych danych. Modele z `EXACT` (młyn, Dziedziniec Chorągwi) zostają dokładne, bo ich wnętrza i miejsca NPC są za ciasne.
+- 2026-12-24 (miasto R28): chłodne szarości kamienia i metalu tracą ⅔ niebieskiego (`KitPaint.tone`), bo w świetle gry wychodziły
+  granatowe. Kolory barwne bez zmian.
+- 2026-12-24 (miasto R28): limit trójkątów całego miasta 2 780 000 (domy przy Bramnej, Karczemnej, Łowieckiej i Spichrzowej); z
+  jednego miejsca gracz widzi najwyżej około 1,67 mln, jak dotąd.
+## 2026-12-24 postac R14: awans (16 scen)
+- Każdy z 15 stylów i awans bez kosmetyku to osobna scena w `Logic/LevelUpScene` (aktorzy = czyste funkcje czasu: zapowiedź, kulminacja,
+  wygaszenie; 1,8–2,5 s). Ten sam opis rysują świat, garderoba (`Vfx/LevelUpFx`) i klatki do oceny (`tools/postac/awans`). Zastępuje
+  „7 stylów zostaje na starych układach” (DODATKI D3.5). „Trofeum Łowcy” to nowa nazwa `levelup_quarry`; ceny bez zmian.
+- Budżet w `LevelUpScene.BUDGET` (test); telefon, niska jakość i cudzy awans = wersja bez `extra`. Naraz 5 cudzych scen (telefon 3), do 150
+  studów i 80% limitu wiązek, dalej jeden pierścień; własny awans zabiera miejsce cudzym. Bez słupa 80 studów i dysku Neon 26 studów.
+- Do wgrania obrazów trzy style (Wycie, Księżycowy Blask, Wschód Księżyca) grają stary efekt (`LevelUpScene.NEEDS`), reszta nową scenę z
+  zapasem `stand`; po wpisaniu ID nowa scena włącza się sama.
+- Integracja: miecz awansu bez kosmetyku ma 10 części Neon (było 14; złoto jelca i głowicy to `SmoothPlastic`). Limit świateł na gracza obejmuje
+  awans: kto już ma ich tyle, ile wolno (`Util/WornLight.shining`), awansuje bez dodatkowego `PointLight`. Limit 15 części Neon każda rzecz
+  (światło, broń, scena) trzyma osobno; przez 2 s awansu suma może go przekroczyć, bo gaszenie noszonych rzeczy byłoby widać.
+## 2026-12-24 postac R14: ślady z własnym kształtem
+- Ślad może mieć `walk` (`Data/CosmeticStyles`): kroki, znaki na ziemi, obrazy stojące (`stands`), pasy między krokami (`bands`), iskry,
+  gwiazdozbiór, kurtyny. Ruch liczy `Logic/TrailWalk`; świat, garderoba i rendery biorą te same liczby. Rysuje klient dla 8 najbliższych
+  (3 na słabym sprzęcie), serwer tylko znakuje postać. Limity (30 cząstek, 30 obrazów, 15 odłamków) pilnuje `trailwalk.spec`.
+- Dopóki choć jedna tekstura z `needs` nie ma ID, ślad rysuje stare `layers` (świat i garderoba), nigdy puste wiązki.
+- „Nic wyżej niż kolano” ma dwa wyjątki za biegnącym: zjawy Mglistego Śladu i kwiaty Roztopów. Żarząca krawędź iskier to #8A5720, bo
+  #8A4A1C test uznaje za krew.
+- Zawieja (`trail_s1_snowdrift`) nie przeszła bramki: jej `snow*` w `VfxTextures` zostają bez ID, ikona bez zmian, gracz widzi stary ślad.
+- Tekstura kurtyny Śladu Zorzy to `auroraCurtain` / `aurora_curtain.png` (na gałęzi `aurora`): klucz `aurora` ma scena awansu, to inny obraz.
+## 2026-12-24 postac R16: jedna paczka obrazów garderoby
+- 28 nowych ikon (15 awansów, 6 śladów, 6 efektów broni, Smoczek) to jeden nowy arkusz `ui_shop_11.png`; `ui_shop_09` i `10` bez zmian
+  (`import_ui.py --new-sheet`). 14 rzeczy, które miały już obraz, dostaje pole `<id>_b` (`UiArt.REDRAWN`), więc do wgrania arkusza widać stary
+  obraz, a nie znaczek. Sezon, sklep areny i zwierzak czytają teraz `UiArtState.cosmetic` jak garderoba.
+- Numery wgranych obrazów wpisuje `tools/studio/write_image_ids.py` (`VfxTextures`, `UiArtSheets`, przypięcie w `uiart.spec`).
+
+- 2026-12-24 (barwniki): skrypt gry nie może czytać `SurfaceAppearance.ColorMap` (uprawnienie Plugin, rzuca błąd); `BodyB.dyeMap`
+  sprawdza tylko, czy mapa jest w miejscu. `ui_shop_10.png` ma id.
+
+- 2026-12-24 (lagi): paczka Fusion ma jedną naszą łatkę: `Memory/whichLivesLonger` nie przeszukuje zakresów. To tylko ostrzeżenie dla
+  programisty („possiblyOutlives”), a brało ok. 430 z 616 ms skryptów klienta na sekundę gry. Błąd użycia zniszczonego obiektu zostaje.
+  `wally install` cofa łatkę, wtedy pada `fusionpatch.spec`; do szukania błędów zakresów: `CHECK_LIFETIMES = true` w tym pliku.
+- 2026-12-24 (lagi): zegary HUD stoją, gdy nie ma czego liczyć: rząd efektów bez efektów, medalion bez długich wzmocnień; koszt umiejętności
+  oddaje tę samą zamrożoną tabelę, dopóki się nie zmieni. W Fusion świeża tabela zawsze znaczy „zmiana” i przelicza wszystko, co z niej czyta.

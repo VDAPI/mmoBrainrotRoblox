@@ -8,7 +8,7 @@ w `art/vfx/`, id wpisać w `src/shared/Data/VfxTextures.luau`:
 | Plik | Klucz | Kto używa |
 | --- | --- | --- |
 | `paw.png` 256, `paw_shade.png` 128 | `paw`, `pawShade` | `trail_s2_pawprints` |
-| `aurora.png` 512x256 | `aurora` | `trail_s1_aurora` |
+| `aurora.png` 512x256 (w repo od integracji `aurora_curtain.png`) | `auroraCurtain` (było `aurora`; ten klucz ma awans) | `trail_s1_aurora` |
 | `night_veil.png` 512x256, `star_thread.png` 256x64 | `nightVeil`, `starThread` (nowe) | `trail_s2_aurora` |
 | `hot_step.png` 256, `spark_shard.png` 256x64 | `hotStep`, `sparkShard` (nowe) | `trail_spark` |
 | `snow_band.png`, `snow_wisp.png`, `snow_gust.png` 512x256, `snow_clot.png` 128 | `snowBand`, `snowWisp`, `snowGust`, `snowClot` (nowe) | `trail_s1_snowdrift` |
@@ -59,7 +59,7 @@ Ikony kafelków: `v9_ikona_trail_s1_snowdrift.png` (paczka v9) i `v6_ikona_<id>.
   i stojących razem, 15 odłamków). Podgląd: `tools/postac/slady/klatki.sh`, potem `plansza.py` (tła: `tlo.py`).
 
 ## docs/ANIMACJE.md (tabela tekstur efektów)
-- `paw` odcisk wilczej łapy, `hotStep` promieniste pęknięcia ziemi, `aurora` promienie zorzy (kafelkuje się wzdłuż U).
+- `paw` odcisk wilczej łapy, `hotStep` promieniste pęknięcia ziemi, `auroraCurtain` promienie zorzy (kafelkuje się wzdłuż U).
 - `pawShade` miękki cień łapy, `nightVeil` welon nocnej zorzy (kafelkuje się), `snowBand` sypki
   śnieg gnany po ziemi (kafelkuje się na dwa kroki), `snowWisp` i `snowGust` dwa podmuchy śniegu (+U = z wiatrem), `snowClot` grudki śniegu z odłamkami lodu, `meltStream` strużka (kafelkuje się),
   `mistRiver` rzeka mgły (kafelkuje się), `sparkShard` odłamek iskry, `starThread` nić między gwiazdami, `meltPatch` roztopiona polana, `springDrops` przebiśniegi, `springCrocus` krokusy, `mistPool` wir mgły,

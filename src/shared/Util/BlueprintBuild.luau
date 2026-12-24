@@ -12,6 +12,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Kit = require(ReplicatedStorage.Shared.Data.Kit)
 local KitAssets = require(script.Parent.KitAssets)
 local KitCollision = require(ReplicatedStorage.Shared.Logic.KitCollision)
@@ -22,10 +23,12 @@ local BlueprintBuild = {}
 -- ("window", "lamp", "fire", "smoke", "flag", "wheel", "wheelAxle", "sail", "sailAxle", "water", "portal") and the
 -- Build name in the "Build" attribute (rotating parts find their axle by it: the windmill's sails are split
 -- between the server shell and the client detail models).
-BlueprintBuild.FX_TAG = "TownFx"
+BlueprintBuild.FX_TAG = KitAssets.FX_TAG
 
 -- "near" (2026-12-23, miasto-plynnosc): the city's small kit slots (Data/Kit.NEAR), no pieces of its own.
-export type Lods = { shell: boolean?, detail: boolean?, near: boolean?, fine: boolean? }
+-- "far" (miasto R24): the farmland's plain look alone (built without `kit`); its pieces also come with "detail" in the
+-- slots that have no model.
+export type Lods = { shell: boolean?, detail: boolean?, near: boolean?, fine: boolean?, far: boolean? }
 
 export type Build = {
 	name: string,
@@ -203,13 +206,17 @@ function BlueprintBuild.build(
 		return model :: Model
 	end
 	for _, piece in bp.pieces do
-		if not (lods :: any)[piece.lod] then
+		local pieceLod: string = piece.lod
+		if not (lods :: any)[pieceLod] and not (pieceLod == "far" and lods.detail) then
 			continue
 		end
 		if piece.k ~= nil and dropped[piece.k] then
 			continue
 		end
 		local hidden = piece.k ~= nil and placed[piece.k] ~= nil
+		if piece.only ~= nil and (piece.only == "model") ~= hidden then
+			continue -- miasto R23: the collision of the model or of the generator's own look, never both
+		end
 		-- 2026-12-08: a prop's fire or lamp piece stays as the invisible anchor of its effect (Blueprint.beginProp)
 		local anchor = hidden
 			and piece.tag ~= nil
@@ -241,6 +248,8 @@ function BlueprintBuild.build(
 			part.CanQuery = false -- W02: the kit model's collision, never clicked
 			if solidModel[piece.k] then
 				part.CanCollide = false -- an effect anchor only
+			elseif part.CanCollide and piece.only == "model" then
+				part:SetAttribute("KitHidden", true) -- made for this model: nothing to check against its box
 			elseif part.CanCollide then
 				part:SetAttribute("KitHidden", true)
 				local list = hiddenSolid[piece.k]
@@ -348,8 +357,9 @@ function BlueprintBuild.build(
 		holder.CFrame = base * CFrame.new(light.p[1], light.p[2], light.p[3])
 		local point = Instance.new("PointLight")
 		point.Color = colorOf(light.color)
-		point.Range = light.range
-		point.Brightness = light.brightness
+		local lamp = light.tag == "lamp"
+		point.Range = if lamp then math.max(light.range, Config.LampLight.range) else light.range
+		point.Brightness = if lamp then math.max(light.brightness, Config.LampLight.brightness) else light.brightness
 		point.Shadows = false
 		point.Parent = holder
 		-- W29: every light holder is tagged (an untagged light is "light"), so the light budgets

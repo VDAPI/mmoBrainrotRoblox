@@ -103,8 +103,9 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	-- R08: before the totem (Logic/MeadowsGen/Camps GOBLIN_TOTEM), on the yard of the goblin camp's model
 	{ id = "totem_goblin", x = SITES.goblinCamp.x + 5.4, z = SITES.goblinCamp.z - 15.3, y = 2 },
 	{ id = "bear_den", x = 700, z = 470 },
-	-- S96: the stable arc: open grass at the edge of Bear Ravine where the wild stallion grazes
-	{ id = "wild_stallion", x = 560, z = 200 },
+	-- S96: the stable arc: the clearing on the highland above Bear Ravine where the wild stallion grazes (2026-12-24: from
+	-- (560, 200), the bottom of the cleft under the highland's rock wall)
+	{ id = "wild_stallion", x = 578, z = 147 },
 }
 -- S102 story (frostRuins): the frosted crest on the tower ruins
 table.insert(QUEST_ANCHORS, anchor("tower_crest", SITES.ruins, 8, 0, 2))
@@ -131,7 +132,7 @@ local function avoidSpots(): { Types.Circle }
 		{ x = SITES.jetty.x, z = SITES.jetty.z, r = 30 },
 		{ x = SITES.woodcutter.x, z = SITES.woodcutter.z, r = 36 },
 		{ x = SITES.ruins.x, z = SITES.ruins.z, r = 32 },
-		{ x = SITES.stonecircle.x, z = SITES.stonecircle.z, r = 22 },
+		{ x = SITES.stonecircle.x, z = SITES.stonecircle.z, r = 46 }, -- the ring's stones (Data/WorldModels whisper_circle)
 		{ x = SITES.mill.x, z = SITES.mill.z, r = 32 },
 		{ x = SITES.wagon.x, z = SITES.wagon.z, r = 26 },
 		-- R08: the camps' models (Data/WorldModels bandit_camp, goblin_camp) reach their circles' edges from their sites
@@ -425,6 +426,7 @@ local data: Types.MapAreas = {
 			profile = "exp", -- S33: wolf packs on open hills
 			arrive = { x = -454, z = 13 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.stonecircle.x, z = SITES.stonecircle.z },
+			foe = { x = -344, z = -104 }, -- before the ring's gate, on the ridge (inside, the altar leaves a circle of 14)
 			decor = "hills",
 		},
 		{

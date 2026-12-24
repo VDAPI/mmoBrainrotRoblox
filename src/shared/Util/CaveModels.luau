@@ -100,6 +100,13 @@ local function hidden(name: string, size: Vector3, cf: CFrame, solid: boolean): 
 	return part
 end
 
+-- 2026-12-24 (the game's screenshots): amber neon (lanterns, candles) burns out to lemon yellow; a third of white keeps
+-- it the warm light of the drawn cards.
+local function glow(color: Color3, material: string): Color3
+	local amber = material == "Neon" and color.R > 0.9 and color.G > 0.55 and color.G < 0.85 and color.B < 0.5
+	return if amber then color:Lerp(Color3.new(1, 1, 1), 0.33) else color
+end
+
 -- Stands the map's placements (`fine`: only the decoration of the clients, else everything but it) under `parent`.
 -- Returns the number of parts made.
 function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine: boolean, pace: (() -> ())?): number
@@ -114,6 +121,7 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 		end
 	end
 	local made, missing = 0, 0
+	local names: { string } = {}
 	for i, place in map.place do
 		if (place.fine == true) ~= fine then
 			continue
@@ -136,6 +144,9 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 			local template = source[mesh.n]
 			if not template then
 				missing += 1
+				if missing <= 5 then
+					table.insert(names, mesh.n)
+				end
 				continue
 			end
 			local part = template:Clone()
@@ -144,8 +155,10 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 			part.Name = mesh.n
 			part.Size = turned(rotation, Vector3.new(Logic.size(place, mesh)))
 			part.CFrame = at(mesh.c) * rotation
-			part.Color = Color3.fromHex(look.color)
-			part.Material = (Enum.Material :: any)[look.m]
+			local material = Logic.material(mesh.part, look.m)
+			local color = Color3.fromHex(look.color)
+			part.Color = glow(Color3.new(Logic.tone(color.R, color.G, color.B, material)), material)
+			part.Material = (Enum.Material :: any)[material]
 			part.Transparency = mesh.t or 0
 			if mesh.fx then
 				tag(part, mesh.fx, id)
@@ -184,9 +197,32 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 		end
 	end
 	if missing > 0 then
-		warn(`[CaveModels] {mapId}: {missing} meshes missing in the packs of Assets.Kit.cave (import them again)`)
+		warn(
+			`[CaveModels] {mapId}: {missing} meshes missing in the packs of Assets.Kit.cave, e.g. {table.concat(
+				names,
+				", "
+			)} (import them again)`
+		)
 	end
 	if not fine then
+		local fills = {}
+		for _, l in Logic.fills(mapId) do
+			-- (the point in the lights' own frame: -x, z, y)
+			table.insert(fills, {
+				p = { -l.p[1], l.p[3], l.p[2] },
+				color = l.color,
+				range = l.range,
+				brightness = l.brightness,
+				tag = "light",
+			})
+		end
+		if #fills > 0 then
+			local model = Instance.new("Model")
+			model.Name = "RoomLights"
+			TownModels.lights({ lights = fills } :: any, CFrame.new(origin), model, "RoomLights")
+			model.Parent = parent
+			made += #fills
+		end
 		local walls = Instance.new("Folder")
 		walls.Name = "CaveModelCollision"
 		walls.Parent = parent

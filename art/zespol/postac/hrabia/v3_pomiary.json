@@ -1,0 +1,104 @@
+{
+  "rzecz": "postac.hrabia",
+  "wersja": "v3",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnie": 680,
+    "L2_Kamizelka": 2013,
+    "L3_Frak": 2676,
+    "L4_Poly": 2770,
+    "L5_Buty": 1716
+  },
+  "trojkaty_razem": 9855,
+  "limity": {
+    "stroj": 12000,
+    "cel": "9000-11000",
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spodnie": "spodnie do kolan, plastron, bialy kolnierz koszuli",
+    "L2_Kamizelka": "czarna kamizelka ze zlotymi guzikami, zabot z czterech falban, brosza z granatem, zegarek z lancuszkiem i pieczatka",
+    "L3_Frak": "korpus fraka ze szwami, waskie rekawy, wywiniete mankiety, klapy, wysoki kolnierz, guziki",
+    "L4_Poly": "dwie dlugie poly z podszewka w drobny wzor, patka w talii z rzedem zlotych guzikow",
+    "L5_Buty": "wysokie buty z wywinieta cholewka i chwostem, koronka przy nadgarstkach, rekawiczki, sygnet"
+  },
+  "materialy": {
+    "bordowy aksamit (barwiony)": "#502A2B",
+    "czarny aksamit": "#2B2729",
+    "jedwab podszewki w drobny wzor": "#C4B89E",
+    "czarny brokat kamizelki": "#2B2729",
+    "bialy batyst i koronka": "#D3CCBC",
+    "welna spodni": "#827868",
+    "skora butow": "#2A2321",
+    "skora rekawiczek": "#A79C89",
+    "stare zloto": "#A8854B"
+  },
+  "akcesoria": [
+    "zegarek na lancuszku",
+    "pieczatka przy lancuszku",
+    "monokl na sznurku",
+    "brosza z granatem",
+    "sygnet",
+    "rekawiczki",
+    "chwosty przy butach",
+    "patka z 6 guzikami",
+    "koronki przy mankietach"
+  ],
+  "neon": "brak",
+  "pointlight": "brak",
+  "kosci_pol": [
+    "Cape1",
+    "Cape2",
+    "Cape3"
+  ],
+  "tekstury": {
+    "atlas": 1024,
+    "normal": 1024,
+    "mr": 512,
+    "maska": 1024,
+    "wykorzystanie_atlasu": 0.829
+  },
+  "gestosc_px_na_stud": 129.9,
+  "szerokosci_studs": {
+    "barki": 2.188,
+    "talia": 2.566,
+    "dol": 1.963
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 1.786,
+    "talia": 1.448,
+    "dol": 1.963
+  },
+  "przebicia": {
+    "metoda": "wierzcholki stroju w ciele glebiej niz 0.012; spoczynek, chod, bieg",
+    "rest": 8,
+    "walk": 6,
+    "run": 8,
+    "elementy": {
+      "rest:coat_torso>UpperTorso": 4,
+      "walk:coat_torso>UpperTorso": 4,
+      "run:coat_torso>UpperTorso": 4,
+      "rest:trousers_Left>LowerTorso": 2,
+      "rest:trousers_Right>LowerTorso": 2,
+      "run:trousers_Left>LowerTorso": 2,
+      "walk:trousers_Left>LowerTorso": 1,
+      "walk:trousers_Right>LowerTorso": 1,
+      "run:trousers_Right>LowerTorso": 1,
+      "run:tail_Right>RightFoot": 1
+    }
+  },
+  "warstwa_w_warstwe": {
+    "metoda": "pary przecinajacych sie trojkatow roznych czesci (bez zszytych i przypietych)",
+    "rest": 42,
+    "walk": 22,
+    "run": 22,
+    "pary": {
+      "rest:coat_torsoxcuff_Left": 10,
+      "rest:coat_torsoxcuff_Right": 10,
+      "rest:collarxshirt_collar": 22,
+      "walk:collarxshirt_collar": 22,
+      "run:collarxshirt_collar": 22
+    }
+  }
+}

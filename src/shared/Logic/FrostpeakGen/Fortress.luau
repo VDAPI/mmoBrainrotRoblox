@@ -178,17 +178,10 @@ local function keep(env: Env.Env, out: { Build })
 	table.insert(out, b)
 end
 
--- Torches of blue fire along the outer side of the patrol ring (Data/Areas/frostpeak: 92 studs from the keep).
+-- Torches of blue fire along the outer side of the patrol road round the fortress (Data/Areas/frostpeak).
 local function patrol(env: Env.Env, out: { Build })
 	local ctx = env.ctx
-	local k = env.sites.keep
-	local r = 99
-	local spots = {}
-	for _, t in { -46, 46 } do
-		table.insert(spots, { k.x + t, k.z - r })
-		table.insert(spots, { k.x + t, k.z + r })
-		table.insert(spots, { k.x + r, k.z + t })
-	end
+	local spots = { { 512, 650 }, { 530, 720 }, { 600, 744 }, { 665, 747 }, { 727, 726 }, { 755, 650 } }
 	for i, p in spots do
 		local b = Kit.build(ctx, `PatrolTorch_{i}`, "lamp", p[1], p[2], 0)
 		local bp = b.bp

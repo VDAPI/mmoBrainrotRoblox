@@ -121,8 +121,11 @@ function UiArtKeys.ids(): Ids
 	for _, def in Cosmetics.list do
 		cosmetics[def.id] = true
 		if def.outfit and def.outfit.bodyB and string.sub(def.id, 1, 9) ~= "outfit_b_" then
-			cosmetics[`{def.id}_b`] = true -- R11: UiArt.remadeOutfit
+			cosmetics[`{def.id}_b`] = true -- R11: UiArt.remade
 		end
+	end
+	for _, id in UiArt.REDRAWN do
+		cosmetics[`{id}_b`] = true
 	end
 	for id in classes do
 		cosmetics[`outfit_class_{id}`] = true -- R10: UiArt.classOutfit

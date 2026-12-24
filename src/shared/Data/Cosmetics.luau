@@ -100,7 +100,24 @@ export type Obtain = {
 -- frame: the stroke (a gradient from stroke to stroke2) `thickness` px at an 84 px portrait, an ornament glyph in the
 -- four corners and a soft second stroke (glow).
 export type Frame = { stroke: string, stroke2: string?, thickness: number, ornament: string?, glow: boolean? }
-export type LevelUpStyle = "pillar" | "rings" | "runes" | "embers" | "frost"
+-- 2026-12-23: every level-up is a scene of its own (Logic/LevelUpScene); "herald" = nothing worn
+export type LevelUpStyle =
+	"herald"
+	| "sunrise"
+	| "runes"
+	| "eruption"
+	| "icecrown"
+	| "antlers"
+	| "bloom"
+	| "flamewheel"
+	| "hoarfrost"
+	| "blizzard"
+	| "curtain"
+	| "arch"
+	| "phases"
+	| "eclipse"
+	| "howl"
+	| "moonrise"
 export type LevelUp = { style: LevelUpStyle, color: string, color2: string? }
 -- dye: the outfit's main colour and second colour (nil keeps the outfit's second colour). bodyB: the colour on a painted
 -- body B outfit (BODY_B_DYES below), nil = `main`.
@@ -459,7 +476,7 @@ add("emote_dance3", "emote", 150, "♬", "#B8FF8A", { weekly = true, emote = "da
 add("levelup_radiance", "levelup", 250, "✽", "#FFF6DC", {
 	weekly = true,
 	color2 = "#F4D98A",
-	levelup = { style = "pillar", color = "#FFF6DC", color2 = "#F4D98A" },
+	levelup = { style = "sunrise", color = "#FFF6DC", color2 = "#F4D98A" },
 })
 add("levelup_runes", "levelup", 350, "◈", "#7FB8FF", {
 	weekly = true,
@@ -469,12 +486,12 @@ add("levelup_runes", "levelup", 350, "◈", "#7FB8FF", {
 add("levelup_embers", "levelup", 400, "♨", "#FF7A2A", {
 	weekly = true,
 	color2 = "#FFD08A",
-	levelup = { style = "embers", color = "#FF7A2A", color2 = "#FFD08A" },
+	levelup = { style = "eruption", color = "#FF7A2A", color2 = "#FFD08A" },
 })
 add("levelup_frost", "levelup", 400, "❄", "#9ED8FF", {
 	weekly = true,
 	color2 = "#E4F6FF",
-	levelup = { style = "frost", color = "#9ED8FF", color2 = "#E4F6FF" },
+	levelup = { style = "icecrown", color = "#9ED8FF", color2 = "#E4F6FF" },
 })
 -- Dyes (the worn outfit's colours; kept for good, DECYZJE S123)
 add("dye_crimson", "dye", 30, "◐", "#7A1E22", { color2 = "#C9A45C", dye = { main = "#7A1E22", second = "#C9A45C" } })
@@ -615,7 +632,7 @@ add("dye_falconblue", "dye", 0, "◐", "#5C6E86", {
 add("levelup_quarry", "levelup", 0, "↗", "#E8C25A", {
 	color2 = "#8FD18B",
 	obtain = { hunt = "trophy" },
-	levelup = { style = "pillar", color = "#E8C25A", color2 = "#8FD18B" },
+	levelup = { style = "antlers", color = "#E8C25A", color2 = "#8FD18B" },
 })
 add("frame_bountyseal", "frame", 0, "❖", "#8A6A3A", {
 	color2 = "#FFC94D",
@@ -635,7 +652,7 @@ add("levelup_gatherer", "levelup", 0, "☘", "#8FD18B", {
 	color2 = "#E8D8A0",
 	obtain = { achievement = "gather3" },
 	wiki = false,
-	levelup = { style = "rings", color = "#8FD18B", color2 = "#E8D8A0" },
+	levelup = { style = "bloom", color = "#8FD18B", color2 = "#E8D8A0" },
 })
 add("aura_ancestorfrost", "aura", 0, "❄", "#7FE8D2", {
 	color2 = "#2F6F86",
@@ -653,7 +670,7 @@ add("levelup_streak", "levelup", 0, "★", "#FFC860", {
 	color2 = "#FF8A3A",
 	obtain = { achievement = "streak30" },
 	wiki = false,
-	levelup = { style = "embers", color = "#FFC860", color2 = "#FF8A3A" },
+	levelup = { style = "flamewheel", color = "#FFC860", color2 = "#FF8A3A" },
 })
 -- alchemia: kociol (2026-12-15): "Cauldron Vapours", every recipe of the Book of Alchemy found (achievement cauldron3)
 add("aura_cauldron", "aura", 0, "⚗", "#5AE0A8", {
@@ -683,7 +700,7 @@ add("levelup_s1_hoarfrost", "levelup", 0, "❄", "#BFE3FF", {
 	color2 = "#F4FAFF",
 	obtain = { season = "s1" },
 	wiki = false,
-	levelup = { style = "frost", color = "#BFE3FF", color2 = "#F4FAFF" },
+	levelup = { style = "hoarfrost", color = "#BFE3FF", color2 = "#F4FAFF" },
 })
 add(
 	"title_s1_veteran",
@@ -752,7 +769,7 @@ add("levelup_s1_aurora", "levelup", 0, "✽", "#8FE0D0", {
 	color2 = "#A8B8FF",
 	obtain = { season = "s1" },
 	wiki = false,
-	levelup = { style = "rings", color = "#8FE0D0", color2 = "#A8B8FF" },
+	levelup = { style = "curtain", color = "#8FE0D0", color2 = "#A8B8FF" },
 })
 add("aura_s1_winterheart", "aura", 0, "❄", "#CFE8FF", {
 	color2 = "#4A6FB0",
@@ -803,7 +820,7 @@ end
 -- Season 1: the free track's new tiers
 dye("dye_s1_icicle", "#DDEEFA", "#6F9CC8")
 frame("frame_s1_icicle", "❄", "#6F9CC8", "#EAF6FF", 3)
-levelup("levelup_s1_snowfall", "❄", "pillar", "#EAF6FF", "#6F9CC8")
+levelup("levelup_s1_snowfall", "❄", "blizzard", "#EAF6FF", "#6F9CC8")
 canine(
 	"pet_s1_snowpup",
 	"◆",
@@ -833,7 +850,7 @@ season("emote_s2_howl", "emote", "◆", "#B8B0D8", { emote = "howl" })
 frame("frame_s2_fang", "◐", "#4A3A6A", "#D8D4E8", 4)
 dye("dye_s2_dusk", "#5A4A7A", "#D8C8E8")
 seasonTitle("s2_tracker", "#B8A8D8")
-levelup("levelup_s2_moonglow", "◐", "rings", "#D8E0F8", "#8A7AC8")
+levelup("levelup_s2_moonglow", "◐", "phases", "#D8E0F8", "#8A7AC8")
 season("outfit_s2_tracker", "outfit", "◆", "#4A4A5A", { color2 = "#8A7A9A", parts = { "hood", "cape" } })
 season("trail_s2_pawprints", "trail", "≈", "#A89878", { color2 = "#5A4A7A" })
 canine(
@@ -855,10 +872,10 @@ season("emote_s2_wolfbow", "emote", "◆", "#8A7AC8", { emote = "wolfbow" })
 dye("dye_s2_mist", "#A8A0C8", "#3A3458")
 seasonTitle("s2_moonhunter", "#D8D4F0")
 frame("frame_s2_silver", "★", "#8A90A8", "#E8ECF4", 4)
-levelup("levelup_s2_moonfire", "◐", "embers", "#C8D0FF", "#6A5AC8")
+levelup("levelup_s2_moonfire", "◐", "eclipse", "#C8D0FF", "#6A5AC8")
 frame("frame_s2_stars", "★", "#1A1A30", "#FFE8A8", 4, true)
 dye("dye_s2_navy", "#1A2040", "#A8B0C8")
-levelup("levelup_s2_howl", "◆", "runes", "#B8A8E8", "#3A2E68")
+levelup("levelup_s2_howl", "◆", "howl", "#B8A8E8", "#3A2E68")
 frame("frame_s2_fireflies", "★", "#5A6A3A", "#E8F0A8", 4, true)
 seasonTitle("s2_nightwarden", "#A8A0E8")
 season(
@@ -872,7 +889,7 @@ dye("dye_s2_frostfur", "#DDE4F0", "#5A6A8A")
 season("weapon_s2_iceedge", "weapon", "❄", "#3FA8E0", { color2 = "#DDF2FF" })
 frame("frame_s2_crescent", "◐", "#3A2E58", "#E8D8A8", 4)
 dye("dye_s2_shadow", "#3A3458", "#1A1626")
-levelup("levelup_s2_moonrise", "◐", "pillar", "#E8E8FF", "#8A7AC8")
+levelup("levelup_s2_moonrise", "◐", "moonrise", "#E8E8FF", "#8A7AC8")
 seasonTitle("s2_packleader", "#C8B8F0")
 season("pet_s2_nightowl", "pet", "◆", "#4A4A6A", {
 	color2 = "#C8C0E0",
@@ -886,7 +903,7 @@ season("pet_s2_nightowl", "pet", "◆", "#4A4A6A", {
 dye("dye_s2_eclipse", "#14121E", "#C8A85A")
 frame("frame_s2_shadow", "◐", "#14121E", "#5A4A8A", 5)
 frame("frame_s2_wolfking", "❖", "#2A2440", "#E8C878", 6, true)
-levelup("levelup_s2_aurora", "★", "rings", "#8FE0D0", "#B8A8FF")
+levelup("levelup_s2_aurora", "★", "arch", "#8FE0D0", "#B8A8FF")
 season("outfit_s2_alpha", "outfit", "◆", "#1E1E2E", { color2 = "#C8C8D8", parts = { "pauldrons", "cape", "horns" } })
 season("trail_s2_aurora", "trail", "≈", "#D08FE0", { color2 = "#8FE0D0" })
 seasonTitle("s2_alpha", "#E8D8A8")
@@ -1116,7 +1133,7 @@ classOutfit("outfit_cleric_dawn", "Cleric", 700, "☀", {
 	wear("sash", "trim"),
 	wear("shoulder_mantle", "trim"),
 })
--- R11 and R12 (owner 2026-12-23, accepted at 100): older outfits remade on body B (`bodyB` on an entry that is not an
+-- R11 to R15 (owner 2026-12-23, accepted at 100): older outfits remade on body B (`bodyB` on an entry that is not an
 -- outfit_b_*): the ids and the owners stay, the price is 500 or 600 (the remade ones are the cheaper ones, 400-600).
 -- Their kits and garments stand in until the models are in.
 classOutfit("outfit_cleric_inquisitor", "Cleric", 600, "⚖", {
@@ -1486,7 +1503,7 @@ classOutfit("outfit_mage_druid", "Mage", 700, "☘", {
 	wear("hood", "second"),
 	wear("sash", "trim"),
 })
-classOutfit("outfit_mage_autumn", "Mage", 1000, "☘", {
+classOutfit("outfit_mage_autumn", "Mage", 500, "☘", {
 	main = "#7A3A1E",
 	second = "#5A3A22",
 	trim = "#D88A2A",
@@ -1497,7 +1514,7 @@ classOutfit("outfit_mage_autumn", "Mage", 1000, "☘", {
 	wear("robe_skirt", "main"),
 	wear("hood", "second"),
 	wear("sash", "trim"),
-})
+}, { bodyB = "druid_jesieni" })
 
 -- Owner 2026-12-16 (postac R01/R02, accepted at 100): the outfits made on body B (tools/postac/stroje, Data/OutfitsB):
 -- layered clothing with painted textures on the slim body, one per class. Until the body and the outfit are in the
@@ -2036,13 +2053,13 @@ sheetOutfit("outfit_lc_ranger_snow", "kit_lc_ranger", 1100, "❄", {
 }, nil, RANGER_GEAR)
 
 -- shadow's coat (kit_lc_shade: a deep hood up with a mask, a ragged shoulder cape)
-sheetOutfit("outfit_lc_shade_night", "kit_lc_shade", 1200, "◐", {
+sheetOutfit("outfit_lc_shade_night", "kit_lc_shade", 500, "◐", {
 	main = "#22222A",
 	second = "#4A3A5A",
 	trim = "#8A7AA0",
 	leather = "#3A2C20",
 	metal = "#8A8A94",
-}, ROBE_BODY, SHADE_GEAR)
+}, ROBE_BODY, SHADE_GEAR, "cien")
 sheetOutfit("outfit_lc_shade_ash", "kit_lc_shade", 1100, "◐", {
 	main = "#4A4A50",
 	second = "#2A2A2E",
@@ -2075,14 +2092,14 @@ sheetOutfit("outfit_lc_tailcoat_noir", "kit_lc_tailcoat", 1000, "❖", {
 	metal = "#8A8A94",
 	gilt = "#D4B25A",
 }, nil, TAILCOAT_GEAR)
-sheetOutfit("outfit_lc_tailcoat_count", "kit_lc_tailcoat", 1200, "❖", {
+sheetOutfit("outfit_lc_tailcoat_count", "kit_lc_tailcoat", 500, "❖", {
 	main = "#5A1420",
 	second = "#1E1A1E",
 	trim = "#EEEAE2",
 	leather = "#2A1A14",
 	metal = "#8A7A7A",
 	gilt = "#D4B25A",
-}, nil, TAILCOAT_GEAR)
+}, nil, TAILCOAT_GEAR, "hrabia")
 sheetOutfit("outfit_lc_tailcoat_royal", "kit_lc_tailcoat", 1100, "❖", {
 	main = "#23408A",
 	second = "#EEEAE2",
@@ -2093,14 +2110,14 @@ sheetOutfit("outfit_lc_tailcoat_royal", "kit_lc_tailcoat", 1100, "❖", {
 }, nil, TAILCOAT_GEAR)
 
 -- night lord's frock coat (kit_lc_nightlord: a high flared collar, fringed epaulettes, a lined cape)
-sheetOutfit("outfit_lc_nightlord_black", "kit_lc_nightlord", 1400, "◐", {
+sheetOutfit("outfit_lc_nightlord_black", "kit_lc_nightlord", 600, "◐", {
 	main = "#1C1A20",
 	second = "#8A1424",
 	trim = "#E0384A",
 	leather = "#2A1E18",
 	metal = "#8A8A94",
 	gilt = "#D4B25A",
-}, ROBE_BODY, NIGHTLORD_GEAR)
+}, ROBE_BODY, NIGHTLORD_GEAR, "wladca_nocy")
 sheetOutfit("outfit_lc_nightlord_ash", "kit_lc_nightlord", 1300, "◐", {
 	main = "#3A3A42",
 	second = "#1E1E24",
@@ -2126,13 +2143,13 @@ sheetOutfit("outfit_lc_wanderer_rust", "kit_lc_wanderer", 1000, "☀", {
 	leather = "#C8A060",
 	metal = "#8A7A6A",
 }, ROBE_BODY, WANDERER_GEAR)
-sheetOutfit("outfit_lc_wanderer_indigo", "kit_lc_wanderer", 1100, "☀", {
+sheetOutfit("outfit_lc_wanderer_indigo", "kit_lc_wanderer", 500, "☀", {
 	main = "#2A3A6A",
 	second = "#9A1E24",
 	trim = "#EEEAE2",
 	leather = "#D2B070",
 	metal = "#8A8A94",
-}, ROBE_BODY, WANDERER_GEAR)
+}, ROBE_BODY, WANDERER_GEAR, "wedrowiec_zmierzchu")
 sheetOutfit("outfit_lc_wanderer_moss", "kit_lc_wanderer", 1000, "☘", {
 	main = "#5A6A3A",
 	second = "#4A3020",
@@ -2166,14 +2183,14 @@ sheetOutfit("outfit_lc_rose_frost", "kit_lc_rose", 1200, "❄", {
 	metal = "#C8D4E0",
 	gilt = "#C9D6E3",
 }, ROBE_BODY, GOWN_GEAR)
-sheetOutfit("outfit_lc_rose_starry", "kit_lc_rose", 1300, "★", {
+sheetOutfit("outfit_lc_rose_starry", "kit_lc_rose", 600, "★", {
 	main = "#1E2A5A",
 	second = "#3A2A6A",
 	trim = "#E8D9A0",
 	leather = "#2A2030",
 	metal = "#8A8AA0",
 	gilt = "#E2C25A",
-}, ROBE_BODY, GOWN_GEAR)
+}, ROBE_BODY, GOWN_GEAR, "gwiezdna_suknia")
 
 -- Owner 2026-12-13 ("the first 5 outfits for sale under Shared are broken: nothing on them, only colours"): the outfits
 -- from before S132 (body colours and a part or two drawn from blocks) wear a sheet model each, in colours of their own

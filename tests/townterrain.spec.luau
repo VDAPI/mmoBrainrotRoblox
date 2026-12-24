@@ -67,7 +67,9 @@ T.describe("TownTerrain", function()
 		local function at(x: number, z: number): string
 			return TownTerrain.materialAt(x, z, TownTerrain.heightAt(x, z), 0)
 		end
-		T.expect(at(city.spawn.x, city.spawn.z)).toBe("Limestone")
+		-- miasto R26: the walks across the Rynek are flagstones, its quarters cobbles
+		T.expect(at(city.spawn.x, city.spawn.z)).toBe("Pavement")
+		T.expect(at(230, 80)).toBe("Cobblestone")
 		T.expect(at(city.arena.x, city.arena.z)).toBe("Sand")
 		local known = {}
 		for _, name in TownTerrain.MATERIALS do
@@ -141,6 +143,29 @@ T.describe("TownTerrain", function()
 			end
 		end
 		T.expect(hasWater).toBe(true)
+	end)
+
+	T.it("keeps the cobbled approaches to the gates and stairs clear", function()
+		local city = Town.city
+		for i, way in city.paving :: { any } do
+			if way.mat ~= "Cobblestone" or not way.pts then
+				continue
+			end
+			local function free(kind: string, x: number, z: number, r: number)
+				if TownGeom.lineDist(way.pts, x, z) < way.w / 2 - r then
+					T.expect(`{kind} {x}, {z} on paving {i}`).toBe("clear")
+				end
+			end
+			for _, lamp in city.lamps do
+				free("lamp", lamp.x, lamp.z, 1.5)
+			end
+			for _, lot in city.lots do
+				free("lot", lot.x, lot.z, 0)
+			end
+			for _, piece in city.furniture :: { any } do
+				free(piece.kind, piece.x, piece.z, 1)
+			end
+		end
 	end)
 
 	T.it("knows open ground for placing characters", function()

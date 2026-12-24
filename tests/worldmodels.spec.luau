@@ -260,8 +260,11 @@ describe("World models: placements", function()
 			-- one Import 3D file: under the MeshPart budget, the marker cube (0 .. 1 over the origin) inside the box
 			-- R08: a monster camp (~31 000 triangles) is over it as a whole, each of its meshes under it (R09: the
 			-- fisher's haven too, merged by material the same way)
+			-- 2026-12-23: Hrimvald's barrow, the world boss's place 500 across (the owner's 100 at 44 900 triangles; its
+			-- largest mesh 11 300)
 			if geo.meshMax then
-				expect(geo.tris <= 32000 and (geo.meshMax or math.huge) <= 20000).toBe(true)
+				local most = if p.id == "hrimvald_barrow" then 45000 else 32000
+				expect(geo.tris <= most and (geo.meshMax or math.huge) <= 20000).toBe(true)
 			else
 				expect(geo.tris <= 20000).toBe(true)
 			end
@@ -321,7 +324,10 @@ describe("World models: placements", function()
 					-- clear of the square's rim (its mountains take the outer ~200 studs); R13: the cave cliff is the
 					-- rim's own cliff at the Wolf Den's mouth (its back in the edge's rock, Data/Terrain/duskwood)
 					local rim = p.id == "cave_cliff" or (PREPARED[p.id] ~= nil and PREPARED[p.id].rim == true)
-					local margin = if rim then 100 else 200
+					-- 2026-12-23: Hrimvald's barrow stands in the foot of the eastern mountains, its king's back towards the
+					-- edge (the rim's outline runs round it, Data/Terrain/frostpeak): the last boulders of its hill lie behind the
+					-- free edge's wall, at the ring's end (992)
+					local margin = if p.id == "hrimvald_barrow" then -210 elseif rim then 100 else 200
 					expect(`{p.id} {reach < half - margin}`).toBe(`{p.id} true`)
 				elseif p.role == "outpost" then
 					-- R05: by the region's west entry, inside its square, on its outpost's map; 2026-12-22: or on the
@@ -369,6 +375,9 @@ describe("World models: placements", function()
 			for _, name in p.sites or {} do
 				own[name] = true
 			end
+			if p.id == "hrimvald_barrow" then
+				own.offeringAltars = true -- 2026-12-23: they stay, on the edge of its northern way in, a fire bowl beside them
+			end
 			local sites = (data.sites or {}) :: { [string]: any }
 			-- 2026-12-23: the circles round a place's own solid things (the Crows' Field's `keep`)
 			local ownKeep = WorldModels.keepOff(p.id)
@@ -387,6 +396,15 @@ describe("World models: placements", function()
 					local site = assert(sites[name], name)
 					if math.abs(site.x - c.x) < 1 and math.abs(site.z - c.z) < 1 then
 						return true
+					end
+				end
+				-- 2026-12-23: Hrimvald's barrow stands wall to wall with its neighbours (the owner's place for it): the
+				-- circles of the Ice Watch, the Giants' Hold, the respawn point and the altars reach its outer stones
+				if p.id == "hrimvald_barrow" then
+					for _, n in { { 640, 596 }, { 262, 150 }, { 690, 44 }, { 618, 104 } } do
+						if c.x == n[1] and c.z == n[2] then
+							return true
+						end
 					end
 				end
 				-- R09: the circle round an NPC place inside it (the fisher's haven: the fisher and the angler)
@@ -614,8 +632,9 @@ describe("World models: placements", function()
 		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 1 + 6 + 2 + 1 + 3 + 1 + prepared("meadows", nil, true))
 		-- the Heart of the Forest, R05: the Witch's Hut and the outpost's six pieces, R08: the trolls' and cultists',
 		-- R09: the haunted ruins, R12: the misty crossroads, R13: the cave cliff
+		-- (2026-12-24: the hut's mud island in eight circles, the crossroads' bowl and yard in four)
 		expect(#WorldModels.clearings("duskwood", true)).toBe(
-			1 + 1 + 6 + 2 + 1 + 1 + 1 + prepared("duskwood", nil, true)
+			1 + 8 + 6 + 2 + 1 + 4 + 1 + prepared("duskwood", nil, true)
 		)
 		expect(#WorldModels.clearings("meadows", false)).toBe(0)
 	end)
@@ -900,11 +919,11 @@ describe("World models: R08 monster camps", function()
 		return { x, z }
 	end
 
-	it("stand the camps (seventeen, the prepared) at their grounds, each for its generator's camp", function()
+	it("stand the camps (nineteen, the prepared) at their grounds, each for its generator's camp", function()
 		-- R08: five, R09: the haunted ruins, the dead oasis, the harpies' rocks, R10: the smugglers' wreck, the crab
 		-- cove, the wyvern crags, R11: the mammoth graveyard, the desert tombs, the lava forge, R12: the burnt ruins,
-		-- R13: the old quarry, the cave cliff
-		expect(#camps).toBe(17 + prepared(nil, "camp"))
+		-- R13: the old quarry, the cave cliff; 2026-12-23: the dragon temple and the ice watch (landmarks before)
+		expect(#camps).toBe(17 + 2 + prepared(nil, "camp"))
 		local areas: { [string]: boolean } = {}
 		for _, entry in camps do
 			local p = entry.placement
@@ -1155,7 +1174,10 @@ describe("World models: R08 monster camps", function()
 				end
 			end
 			-- one camp group (the warcamp: its home's two packs, as the drum yard's before it; CAMP_HOME)
-			expect(`{p.id} {home}`).toBe(`{p.id} {CAMP_HOME[p.id] or 1}`)
+			-- (2026-12-23: Ashen has more home packs than homes, the first homes are planned for two; the server gives a
+			-- pack an empty home or a roaming group's place, MonsterService.packOrigin)
+			local most = if p.map == "ashen" then 2 else CAMP_HOME[p.id] or 1
+			expect(`{p.id} {home >= (if p.map == "ashen" then 1 else most) and home <= most}`).toBe(`{p.id} true`)
 			-- the groups that roll a fresh spot (and the packs' loops) keep out of the area's avoid circles: those
 			-- cover every wall of the camp with room to spare (AshenGen/Grounds.walkOk: 6 studs)
 			local ox, oz = squareOf(p.map)
@@ -1627,7 +1649,7 @@ describe("World models: the Ruins of the Dragon Temple", function()
 		expect(temple ~= nil).toBe(true)
 		local p = temple.placement
 		expect(p.map).toBe("frostpeak")
-		expect(p.role).toBe("landmark")
+		expect(p.role).toBe("camp") -- 2026-12-23: the dragonspawn's seat
 		expect(table.find(p.replacesBuilds, "sanctuary") ~= nil).toBe(true)
 		local site = (Areas.byMap.frostpeak.sites :: any).sanctuary
 		local bx, by = WorldModels.toLocal(temple.place, site.x + ox, site.z + oz)
@@ -1635,8 +1657,8 @@ describe("World models: the Ruins of the Dragon Temple", function()
 		expect(bx > box.min[1] and bx < box.max[1] and by > box.min[2] and by < box.max[2]).toBe(true)
 		-- the path's end (Blender y -64) nearer the main road than the back wall, the road ahead of it
 		local road = Areas.byMap.frostpeak.roads[1]
-		local fx, fz = WorldModels.point(temple.place, 0, -64)
-		local bx2, bz2 = WorldModels.point(temple.place, 0, 36)
+		local fx, fz = WorldModels.artPoint(temple.place, 0, -64)
+		local bx2, bz2 = WorldModels.artPoint(temple.place, 0, 36)
 		local front = flatDist(road.points, fx - ox, fz - oz)
 		expect(front < flatDist(road.points, bx2 - ox, bz2 - oz)).toBe(true)
 		expect(front < 90).toBe(true)
@@ -1650,29 +1672,30 @@ describe("World models: the Ruins of the Dragon Temple", function()
 	end)
 
 	it("lets players climb the stairs onto the floor and keeps the dais reachable", function()
+		local s = temple.place.scale or 1 -- (2026-12-23: enlarged; the numbers below are the art's)
 		local floor, flight = 0, nil
 		for _, c in temple.geo.collide do
-			if c.kind == "box" and c.x[1] <= -30 and c.x[2] >= 30 then
+			if c.kind == "box" and c.x[1] <= -30 * s and c.x[2] >= 30 * s then
 				floor = c.z[2]
-			elseif c.kind == "ramp" and c.x[1] <= -10 and c.x[2] >= 10 then
+			elseif c.kind == "ramp" and c.x[1] <= -10 * s and c.x[2] >= 10 * s then
 				flight = c
 			end
 		end
-		expect(floor).toBe(9)
+		expect(floor).toBe(9 * s)
 		local f = assert(flight, "the stairs' flight")
 		expect(f.z[1]).toBe(0)
 		expect(f.z[2]).toBe(floor)
 		expect(math.abs(f.z[2] - f.z[1]) / math.abs(f.y[2] - f.y[1]) <= 0.5).toBe(true)
 		-- the aisle from the stairs' top to the dais's first step keeps its 6 studs free over the floor
 		for y = -16, 6, 1 do
-			local x, z = WorldModels.point(temple.place, 0, y)
-			expect(clearance(x, z, 9, 9 + 6) >= 3).toBe(true)
+			local x, z = WorldModels.artPoint(temple.place, 0, y)
+			expect(clearance(x, z, 9 * s, 9 * s + 6) >= 3 * s).toBe(true)
 		end
 	end)
 
 	it("keeps the colossus's quest place before the stairs, between the baskets of cold fire", function()
 		local anchor = assert(Areas.anchorById("temple_colossus"))
-		local bx, by = WorldModels.toLocal(temple.place, anchor.x + ox, anchor.z + oz)
+		local bx, by = WorldModels.artLocal(temple.place, anchor.x + ox, anchor.z + oz)
 		expect(math.abs(bx) < 8 and by < -34.75 and by > -42).toBe(true)
 		expect(clearance(anchor.x + ox, anchor.z + oz, 0, 8) >= 2).toBe(true)
 	end)
@@ -2084,14 +2107,15 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 			expect(math.abs(entry.place.x - b[1]) < 0.01 and math.abs(entry.place.z - b[2]) < 0.01).toBe(true)
 			local s11 = pass.at({ 11, 0 })
 			-- the floor level with the plate's top (80) from the cleft to past the hut, the hollow as wide as the plate
+			local scale = entry.place.scale or 1 -- (2026-12-23: enlarged; the numbers below are the art's)
 			for y = -48, 74, 2 do
-				expect(math.abs(pass.floorAt(s11 + y) - 80) < 0.01).toBe(true)
+				expect(math.abs(pass.floorAt(s11 + y * scale) - 80) < 0.01).toBe(true)
 			end
 			for y = -36, 66, 2 do
-				expect(pass.halfAt(s11 + y) >= 65).toBe(true)
+				expect(pass.halfAt(s11 + y * scale) >= 65 * scale).toBe(true)
 			end
 			-- the stair's foot at point 10 within a stud of the model's lowest step (-8.4)
-			expect(math.abs(pass.floorAt(s11 - 70) - (80 - 8.4)) < 1.2).toBe(true)
+			expect(math.abs(pass.floorAt(s11 - 70 * scale) - (80 - 8.4 * scale)) < 1.2).toBe(true)
 			-- the pass's own cairns and the hut keep off the model: none on its plate, the hut past it
 			local box = entry.geo.box
 			local hut = 0
@@ -2102,7 +2126,7 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 						expect(bx < box.min[1] or bx > box.max[1] or by < box.min[2] or by > box.max[2]).toBe(true)
 					elseif prop.kind == "log" or prop.kind == "roof" or prop.kind == "chimney" then
 						hut += 1
-						expect(by > 64).toBe(true)
+						expect(by > 64 * scale).toBe(true)
 						expect(offCollision(entry, pt[1], pt[3], 2)).toBe(true)
 					end
 				end
@@ -2116,7 +2140,7 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 					guards += 1
 					local x, z, dx, dz = TerrainLayers.pointAt(pass.line, pass.at(g.at))
 					x, z = x - dz * g.off, z + dx * g.off
-					local bx, by = WorldModels.toLocal(entry.place, x, z)
+					local bx, by = WorldModels.artLocal(entry.place, x, z)
 					expect(by > 21 and by < 64 and math.abs(bx) < 28).toBe(true)
 					expect(offCollision(entry, x, z, 4)).toBe(true)
 				end
@@ -2124,13 +2148,13 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 			expect(guards).toBe(2)
 			-- the stair's flight and the cleft open in the terrain under the model's own
 			local holes = assert(entry.placement.holes, "entry.placement.holes missing")
-			expect(WorldModels.holeDepth(holes[1], 0, -60) >= 8.6).toBe(true)
-			expect(WorldModels.holeDepth(holes[2], 0, -43) >= 16.5).toBe(true)
+			expect(WorldModels.holeDepth(holes[1], 0, -60 * scale) >= 8.6 * scale).toBe(true)
+			expect(WorldModels.holeDepth(holes[2], 0, -43 * scale) >= 16.5 * scale).toBe(true)
 			-- the cleft's way out: its floor climbs to the ground at one end, never steeper than about 55 degrees
-			local last = WorldModels.holeDepth(holes[2], 0, -43)
+			local last = WorldModels.holeDepth(holes[2], 0, -43 * scale)
 			for x = 1, 18 do
-				local depth = WorldModels.holeDepth(holes[2], x, -43)
-				expect(last - depth < 1.5).toBe(true)
+				local depth = WorldModels.holeDepth(holes[2], x * scale, -43 * scale)
+				expect(last - depth < 1.5 * scale).toBe(true)
 				last = depth
 			end
 			expect(last).toBe(0)
@@ -2138,7 +2162,7 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 			for _, prop in pass.props() do
 				local long = math.sqrt((prop.a[1] - prop.b[1]) ^ 2 + (prop.a[3] - prop.b[3]) ^ 2)
 				if prop.kind == "log" and long < 3.1 then
-					local ground = pass.floorAt(pass.at({ 11, 0 }) + 72)
+					local ground = pass.floorAt(pass.at({ 11, 0 }) + 72 * scale)
 					expect(prop.a[2] - (prop.h or prop.w) / 2 - ground > 5.2).toBe(true)
 				end
 			end

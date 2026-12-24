@@ -308,7 +308,8 @@ local Config = {
 		statusRefresh = 1800, -- seconds: safety re-check of the subscription status while in game
 		endWarnDays = 3, -- AUD-sklep (audit vip P5): a toast this many days before a non-renewing subscription ends
 	},
-	-- S22: after the countdown the player picks "city" or "here"; no pick in this many seconds = the city.
+	-- S22: where the choice stays open after the countdown (Logic/Respawn.staysOpen), no pick in this many seconds = the
+	-- city; elsewhere the city acts when the countdown ends.
 	DeathChoiceTimeout = 60,
 	-- S22: respawn protection (1 HP, no damage, monsters ignore, no PvP; ends early on any attack).
 	RespawnShieldSeconds = 10,
@@ -576,8 +577,14 @@ local Config = {
 	-- 2026-12-23 (miasto-plynnosc): the city's small props (flowers, fences, headstones, beds, barrels: Data/Kit.NEAR);
 	-- at these distances 3 studs are about 2 % of the screen's height. No other map has slots of this level.
 	TownNearRadius = { low = 80, mid = 140, high = 240 },
+	-- miasto R24: the plain look of the fields outside the walls (the "far" level), as far as the shell streams; it goes when
+	-- a furlong's models stand (the detail level)
+	TownFarRadius = 512,
 	TownDetailHysteresis = 40,
 	TownDetailPartsPerFrame = 400,
+	-- 2026-12-24: the least a lantern's or a lamp's light (tag "lamp") gives, so it lights the ground under it and not
+	-- only its own glass (Util/BlueprintBuild).
+	LampLight = { range = 24, brightness = 2 },
 	-- S46: lights of the region's lava (and later of the caves) on at once, nearest to the camera first, per
 	-- "World detail" setting (Controllers/RegionLightController).
 	RegionLights = { low = 4, mid = 8, high = 12 },
@@ -588,7 +595,7 @@ local Config = {
 		low = 12,
 		mid = 16,
 		high = 24,
-		player = { range = 26, brightness = 0.8, color = "#FFD9A8" },
+		player = { range = 32, brightness = 1.3, color = "#FFE2BC" },
 	},
 	-- Day and night on maps with `dayNight` (S21): one full day in real seconds; night (19:00-6:00) takes
 	-- DayNightShare of it.
@@ -680,6 +687,9 @@ local Config = {
 		safePulse = 0.3, -- seconds before the blow the safe centre of a ring pulses
 		shakeRange = 60, -- studs: players farther feel no boss shake
 		lift = 0.2, -- studs above the ground
+		-- on top of it in caves and crypts: their Blender floors (tracks, planks, moss, lake) reach 0.55 over the ground;
+		-- the boss halls' stay under `lift` (tests/bosshalls.spec)
+		caveRaise = 0.4,
 		edgeThick = 0.45, -- S160: studs of height of the rim parts of cones and lines (they poke out of grass)
 		lightRange = 1.1, -- S160: a big blow's ground light reaches this x its radius (dark dungeons), at most 40
 		-- S134 (bosses 2.0): a big blow to dodge has a thicker rim. Audit lochy R01 (owner 2026-12-15, WSPOLNE §4,
@@ -1523,7 +1533,8 @@ local Config = {
 			level = { 22, 26 },
 			eliteLevel = { 25, 27 },
 			size = 4,
-			respawn = { 150, 210 },
+			respawn = { 60, 60 },
+			eliteRespawn = { 120, 120 },
 			trapDamage = 0.12,
 			trapWarn = 0.8,
 			trapCooldown = 8,
@@ -1532,7 +1543,8 @@ local Config = {
 			level = { 47, 52 },
 			eliteLevel = { 50, 53 },
 			size = 4,
-			respawn = { 150, 210 },
+			respawn = { 60, 60 },
+			eliteRespawn = { 120, 120 },
 			trapDamage = 0.15,
 			trapWarn = 0.7,
 			trapCooldown = 8,

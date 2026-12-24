@@ -285,7 +285,8 @@ local function stall(st: any, ground: Ground): Build
 	bp:rbox(0.08, 1.2, 1.8, 4.6, 9.3, 6.5, 0, 0, 0, { c = st.color, m = "Fabric", lod = "detail", tag = "flag" })
 	-- hanging lantern
 	bp:box(0.8, 1, 0.8, 0, 6.3, -2.4, { c = "#FFD08A", m = "Neon", lod = "detail", t = 0.2, tag = "lamp" })
-	bp:light(0, 6.3, -2.4, "#FFB860", 12, 0.6, "lamp")
+	-- (2026-12-24: the market was near black at night: each stall lights its counter and the ground before it)
+	bp:light(0, 6.3, -3, "#FFB860", 22, 1.7, "lamp")
 	if key then
 		bp:endKit()
 	end
@@ -670,7 +671,33 @@ end
 -- 2026-12-16 (Studio, plan B: the Mage's Rock stood in the pond like a walled cylinder): a boulder in the water round
 -- the rock, its foot on the bed and its back 1..2 studs out of the water; one shell stone, a smaller one leaning on it
 -- (detail). `b` = { x, z, size }.
+-- miasto R23 (2026-12-23, art/zespol/miasto/kwiaty-glazy v3): the kit slots "prop:boulderA" / "B" / "C" at the water's level,
+-- the model at size / 3. The ball collides only while the model is not imported; with it tilted boxes do, one or two a
+-- stone, whose tops lie on the stones' (the ball's top is up to 1.6 studs under the model's).
+local WATER: number = (Town.city :: any).terrain.river.water
 local BOULDER = { c = "#6A6560", m = "Slate" }
+Props.BOULDER_KINDS = { "C", "A", "C", "B", "A", "B", "A", "C", "A" } -- the plan's nine, no two alike side by side
+Props.BOULDER_SIZE = 3 -- the size the models were made for
+-- { size, middle, turn (degrees, CFrame.Angles order) } at that size, in the slot's axes (the model turned half round),
+-- from the water's level (art kwiaty-glazy collide.py)
+Props.BOULDER_BOXES = {
+	A = {
+		{ 2.15, 5, 2.48, -1.33, 0.78, 1.96, -9, 20, 2 },
+		{ 2.11, 5, 3.21, -0.57, 0.68, 0.76, 139, 10, 156 },
+		{ 4.15, 5, 1.39, 1.32, -0.64, 0.44, -86, 63, 79 },
+		{ 1.98, 5, 2.28, -2.72, -1.56, -0.79, -4, 41, 8 },
+	},
+	B = {
+		{ 5.57, 5, 3.53, -0.1, -1.62, 0.67, -4, -7, 3 },
+		{ 3.83, 2.28, 2.56, 0.6, 0.96, 0.73, 16, -24, 19 },
+		{ 1.89, 5, 1.44, 2.68, -1.82, -1.33, -7, 40, 9 },
+	},
+	C = {
+		{ 3.92, 5, 2.95, 0.81, -1.63, 0.17, 18, 20, -11 },
+		{ 3.28, 5, 2.59, -1.46, -1.77, 0.28, -6, -13, 8 },
+		{ 2.46, 5, 1.76, -0.25, -2.2, -1.99, -176, -10, 177 },
+	},
+} :: { [string]: { { number } } }
 local function boulder(b: { number }, i: number, ground: Ground): Build
 	local x, z, s = b[1], b[2], b[3]
 	local bp = Blueprint.new(9100 + i)
@@ -680,6 +707,11 @@ local function boulder(b: { number }, i: number, ground: Ground): Build
 	local yaw = bp.rng:float(0, 180)
 	-- 2026-12-17 (Studio: the boxes read as grey cubes): the stone is a stretched sphere half under the bed (its top
 	-- at `top`, shell: seen from afar); a smaller stone leaning on it (detail)
+	local kind = Props.BOULDER_KINDS[(i - 1) % #Props.BOULDER_KINDS + 1]
+	local k = s / Props.BOULDER_SIZE
+	bp:push(0, WATER - bed, 0, 0, yaw, 0)
+	bp:beginProp("prop:boulder" .. kind, 0, 0, 0, k, "shell")
+	bp:pop()
 	bp:add(
 		"ball",
 		s * 2.1,
@@ -691,7 +723,7 @@ local function boulder(b: { number }, i: number, ground: Ground): Build
 		bp.rng:float(-6, 6),
 		yaw,
 		bp.rng:float(-6, 6),
-		o({ c = bp:jitter(BOULDER.c, 0.06), m = BOULDER.m }, "shell")
+		o({ c = bp:jitter(BOULDER.c, 0.06), m = BOULDER.m }, "shell", { only = "plain" })
 	)
 	local t = s * 0.9
 	bp:add(
@@ -707,6 +739,23 @@ local function boulder(b: { number }, i: number, ground: Ground): Build
 		bp.rng:float(-20, 20),
 		o({ c = bp:jitter(BOULDER.c, 0.08), m = "Rock" }, "detail")
 	)
+	bp:push(0, WATER - bed, 0, 0, yaw, 0)
+	for _, q in Props.BOULDER_BOXES[kind] do
+		bp:rbox(
+			q[1] * k,
+			q[2] * k,
+			q[3] * k,
+			q[4] * k,
+			q[5] * k,
+			q[6] * k,
+			q[7],
+			q[8],
+			q[9],
+			o(BOULDER, "shell", { only = "model" })
+		)
+	end
+	bp:pop()
+	bp:endKit()
 	return { name = `Boulder_{i}`, bp = bp, at = { x = x, y = bed, z = z, rot = 0 }, tag = "rocks" }
 end
 
@@ -715,6 +764,9 @@ end
 -- kit's, detail), the market set's cart (shell, it collides), barrels and crates (detail).
 Props.PLAZA_ROOM = 20 -- (at least: tests/town.spec keeps the furniture off the buildings)
 local PLANTER = { c = "#9A948A", m = "Cobblestone" }
+-- 2026-12-24: the flags of the arena's forecourt in the class colours: a tall flag along its pole (no crossbar over the
+-- pole: nothing on it may read as a cross), and a fire bowl.
+local PLAZA_FLAGS = { FlagWarrior = "#9A3A2C", FlagHunter = "#3E7A45", FlagMage = "#35609E", FlagCleric = "#B8963E" }
 local function plazaPiece(p: any, i: number, ground: Ground): Build
 	local bp = Blueprint.new(9300 + i)
 	local kind = p.kind
@@ -729,6 +781,19 @@ local function plazaPiece(p: any, i: number, ground: Ground): Build
 		bp:endKit()
 	elseif kind == "bench" then
 		Furniture.draw(bp, "bench", 0) -- 2026-12-23: the street furniture's stone bench, facing local -Z
+	elseif PLAZA_FLAGS[kind] then
+		local cloth = { c = PLAZA_FLAGS[kind], m = "Fabric" }
+		bp:box(1.8, 1.2, 1.8, 0, 0.6, 0, o({ c = "#6E6D69", m = "Slate" }, "shell"))
+		bp:add("cyl", 16, 0.4, 0.4, 0, 8, 0, 0, 0, 90, o(Palette.timber[1], "shell"))
+		bp:box(0.7, 0.7, 0.7, 0, 16.2, 0, o({ c = "#B08D55", m = "Metal" }, "detail"))
+		bp:box(3, 9, 0.12, 1.75, 11.2, 0, { c = cloth.c, m = cloth.m, lod = "shell", col = false, tag = "flag" })
+	elseif kind == "Brazier" then
+		bp:beginProp("prop:brazierBowl", 0, 0, 0, 1.3, "detail")
+		bp:add("cyl", 1.6, 0.7, 0.7, 0, 0.8, 0, 0, 0, 90, o(Palette.metal[1]))
+		bp:add("cyl", 0.9, 2.6, 2.6, 0, 1.9, 0, 0, 0, 90, o(Palette.metal[2]))
+		bp:box(1.5, 1, 1.5, 0, 2.7, 0, { c = "#FF8A2A", m = "Neon", lod = "detail", tag = "fire" })
+		bp:endKit()
+		bp:light(0, 3.8, 0, "#FF9A50", 24, 1.4, "fire")
 	else
 		Props.marketProp(bp, kind, 0, 0, 0, 0, if kind == "Cart" then "shell" else "detail")
 	end

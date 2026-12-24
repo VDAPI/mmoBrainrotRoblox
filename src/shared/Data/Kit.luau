@@ -59,6 +59,8 @@ export type Variant = {
 	-- the least studs to the nearest building the variant is picked for (Logic/KitPick, the slot's `room`)
 	reach: number?,
 	minRoom: number?,
+	-- 2026-12-23 (miasto R24): the colours of the meshes named `<...>_<word>__<Material>` by their word, over Data/KitColors
+	colors: { [string]: string }?,
 }
 
 export type Entry = {
@@ -66,6 +68,8 @@ export type Entry = {
 	size: number,
 	[string]: any, -- biome (or "town": the slots inside the city's walls, KitPick) -> { Variant }
 }
+
+local KitColors = require("./KitColors")
 
 local Kit = {}
 
@@ -332,6 +336,7 @@ Kit.KEEP_PIECES = table.freeze({
 	"prop:street", -- miasto R13: a well's curb, a signpost's post, a trough, a cart's box (the generator's boxes)
 	"outside:barn", -- miasto R22: a barn's walls and roof (the generator's), not its ladder and hay
 	"prop:forgeWheel", -- miasto R22: the wheel's stone pier alone (the generator's box)
+	"prop:boulder", -- miasto R23: tilted boxes on the stones (Logic/TownGen/Props BOULDER_BOXES)
 	"outside:drawbridge", -- miasto R21: a gate's drawbridge (the generator's deck, ramps, low walls and posts)
 	"landmark:meadowsGate",
 	"landmark:ribcage",
@@ -345,8 +350,11 @@ Kit.NEAR = table.freeze({
 	["under:wildflowers"] = true,
 	["prop:fencePost"] = true,
 	["prop:fenceRail"] = true,
+	["prop:fenceRailB"] = true,
 	["prop:fencePicket"] = true,
+	["prop:fencePicketB"] = true,
 	["prop:fenceWattle"] = true,
+	["prop:fenceWattleB"] = true,
 	["prop:graveA"] = true,
 	["prop:graveB"] = true,
 	["prop:graveC"] = true,
@@ -367,6 +375,8 @@ Kit.NEAR = table.freeze({
 	["prop:grindstone"] = true,
 	["prop:quenchTub"] = true,
 	["prop:quiver"] = true,
+	["prop:reeds"] = true,
+	["prop:lilies"] = true,
 }) :: { [string]: boolean }
 
 -- 2026-12-23 (miasto R22): the meshes of a slot's model the client turns round the Build's "wheelAxle" piece
@@ -446,7 +456,7 @@ end
 -- 2026-12-23 (miasto R22, art/zespol/miasto/skala-zamkowa v3): a module of the castle rock's cliffs (Logic/TownGen/
 -- Structures cliffRuns), 1:1 in height, `height` its box, 1.5 of it under its z 0, 12 long and stretched to its share of
 -- the run; the front (Blender -Y) to the slot's -Z, `anchor` the run's axis off the box's middle.
-local function cliff(model: string, height: number, anchor: { number }, post: boolean?): Entry
+local function cliff(model: string, height: number, anchor: { number }, span: number?): Entry
 	return {
 		fit = "height",
 		size = height,
@@ -458,7 +468,7 @@ local function cliff(model: string, height: number, anchor: { number }, post: bo
 				yaw = false,
 				turn = 180,
 				sink = 1.5 / height,
-				span = if post then nil else 1,
+				span = span,
 				anchor = anchor,
 			},
 		},
@@ -530,6 +540,76 @@ local function streetLamp(anchor: { number }): Variant
 	out.fallback = lamp("city_streetlamp_01")
 	return out
 end
+
+-- 2026-12-23 (miasto R23, art/zespol/miasto/podworka v3): the city's own fence, cart, woodpile and haystack: its list beside
+-- `default`, the older Blender prop, which the other maps keep and which stands in the city until the new one is
+-- imported (the same box, so the same fit and stretch).
+local function yard(model: string, before: Variant): { Variant }
+	local out = table.clone(before)
+	out.model = model
+	out.fallback = before
+	return { out }
+end
+-- miasto R23 (kwiaty-glazy v3): a clump of the city's meadows; `before` = the clump of the plant pack until its import
+local function clump(
+	model: string,
+	weight: number,
+	scale: { number },
+	sink: number,
+	anchor: { number },
+	before: Variant
+): Variant
+	return {
+		model = model,
+		weight = weight,
+		scale = scale,
+		yaw = true,
+		sink = sink,
+		anchor = anchor,
+		fallback = before,
+	}
+end
+
+-- 2026-12-23 (miasto R24, art/zespol/miasto/pola-uprawy and pola-granice v3): a module of the fields outside the walls
+-- (Logic/FarmBuild), 1:1 at slot scale 1: `height` its box, `sink` the share of it under its z 0, `anchor` its pivot off
+-- the box's middle, `pitch` the studs it covers along the slot's X out of its box's `long`. No `default`: the generator's
+-- slabs stay on every other map, and in the city until the import.
+local function field(
+	model: string,
+	height: number,
+	sink: number,
+	anchor: { number },
+	pitch: number?,
+	long: number?,
+	colors: { [string]: string }?
+): Entry
+	return {
+		fit = "height",
+		size = height,
+		city = {
+			{
+				model = model,
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = 0,
+				sink = sink,
+				anchor = anchor,
+				span = if pitch and long then pitch / long else nil,
+				colors = colors,
+			},
+		},
+	}
+end
+
+-- The standing grain: two modules in turn, one colour of the stalks (a fifth darker than Logic/Farmland.CROPS `c`) and one of
+-- the ears (its `top`) per crop.
+local GRAIN: { [string]: { lan: string, klosy: string } } = {
+	wheat = { lan = "#9E7D3A", klosy = "#DDB860" },
+	rye = { lan = "#8B774D", klosy = "#C9B07A" },
+	barley = { lan = "#A4945D", klosy = "#E2D08E" },
+	oats = { lan = "#828046", klosy = "#B9B46C" },
+}
 
 -- the kinds of the plan's fillers (docs/miasto/tools/extras.py FILLERS) and their models
 Kit.fillerModel = table.freeze({
@@ -813,7 +893,7 @@ Kit.slots = {
 	["prop:quayCrane"] = filler("city_quay_crane_01", 13.506, { -0.048, -2.201 }, 0.0026),
 	["prop:quayBollards"] = filler("city_quay_bollards_01", 2.509, { 0, -0.213 }, 0.3782),
 	-- the gardens' greens (Kit.greenModel, slot "prop:green" .. the kind with a capital); a hedge per 8-stud module
-	["prop:greenHedge"] = filler("city_garden_hedge_lt_01", 3, { 0, -0.028 }, 0, "city_garden_hedge_01"),
+	["prop:greenHedge"] = filler("city_garden_hedge_lt_01", 3, { 0, -0.028 }, 0.055, "city_garden_hedge_01"),
 	["prop:greenFlowerbed"] = filler("city_garden_flowerbed_01", 4.562, { -0.01, 0.008 }, 0),
 	["prop:greenPergola"] = filler("city_garden_pergola_01", 7.268, { -0.125, -0.19 }, 0),
 	["prop:greenAppletree"] = filler("city_garden_appletree_01", 9.033, { -0.117, -0.153 }, 0),
@@ -835,6 +915,53 @@ Kit.slots = {
 	["prop:plazaPlanterB"] = filler("city_planter_b_03", 8.3, { 0, 0 }, 0),
 	-- miasto R22 (gospodarstwo v3): the Forge's water wheel with its pier, trestle and chute, z 0 the water's level
 	["prop:forgeWheel"] = filler("city_forgewheel_01", 18.004, { -0.76, -0.208 }, 0.2279),
+	-- miasto R23 (kwiaty-glazy v3): the pond's boulders (Logic/TownGen/Props), the reeds and lilies along the low banks
+	-- (Logic/TownGen/Shore), 1:1 at slot scale 1, z 0 the water's level
+	["prop:boulderA"] = filler("city_boulder_a_01", 9.984, { -0.27, -0.03 }, 0.637),
+	["prop:boulderB"] = filler("city_boulder_b_01", 9.112, { 0.51, -0.15 }, 0.674),
+	["prop:boulderC"] = filler("city_boulder_c_01", 9.602, { 0.42, -0.02 }, 0.702),
+	["prop:reeds"] = filler("city_reeds_01", 6.3, { 0.22, -0.01 }, 0.349),
+	["prop:lilies"] = filler("city_lilies_01", 0.475, { -0.04, 0.13 }, -0.063),
+	-- miasto R24: the fields outside the walls (Logic/FarmBuild; the grain's keys are added below)
+	["field:green"] = field("city_youngcrop_01", 1.4, 0.2171, { 0.144, 0.004 }, 20, 20.59),
+	["field:furrows"] = field("city_furrows_01", 0.98, 0.4083, { 0, -0.039 }, 20, 20),
+	["field:stook"] = {
+		fit = "height",
+		size = 3,
+		city = {
+			{
+				model = "city_stook_01",
+				weight = 1,
+				scale = { 0.9, 1.05 },
+				yaw = true,
+				sink = 0.1,
+				anchor = { 0.05, 0 },
+			},
+		},
+	},
+	["field:bale"] = {
+		fit = "height",
+		size = 2.564,
+		city = {
+			{
+				model = "city_haybale_01",
+				weight = 1,
+				scale = { 0.95, 1.05 },
+				yaw = true,
+				sink = 0.04,
+				anchor = { 0, -0.03 },
+			},
+		},
+	},
+	["field:hedge"] = field("city_hedge_a_01", 4.6, 0.1739, { 0, 0.012 }, 24, 25.6),
+	["field:hedgeB"] = field("city_hedge_b_01", 4.6, 0.1739, { 0, 0.008 }, 24, 25.6),
+	["field:wall"] = field("city_fieldwall_a_01", 3, 0.2667, { 0, -0.674 }, 24, 24.7),
+	["field:wallB"] = field("city_fieldwall_b_01", 3.055, 0.2618, { 0, 0.036 }, 24, 24.7),
+	["field:gate"] = field("city_fieldgate_01", 5.258, 0.1724, { -0.011, -0.6 }),
+	["field:stile"] = field("city_stile_01", 4.231, 0.1933, { 0.044, -0.003 }),
+	-- the scarecrow (Logic/Scarecrow.place): leaning one way and, mirrored, the other
+	["field:scarecrow"] = filler("city_scarecrow_01", 7.052, { -0.303, 0.144 }, 0.1247),
+	["field:scarecrowB"] = filler("city_scarecrow_01b", 7.052, { 0.303, 0.144 }, 0.1247),
 	["prop:streetSignpost"] = filler("city_street_signpost_01", 10.46, { -0.24, -0.43 }, 0),
 	["prop:streetWell"] = filler("city_street_well_01", 7.4, { -0.035, -0.045 }, 0),
 	["prop:streetTrough"] = filler("city_street_trough_01", 4.19, { -0.015, 0.105 }, 0.0024),
@@ -842,6 +969,18 @@ Kit.slots = {
 	["prop:streetPostercolumn"] = filler("city_street_postercolumn_01", 8.98, { 0, 0 }, 0),
 	["prop:streetRainbarrels"] = filler("city_street_rainbarrels_01", 5.78, { -0.375, -0.275 }, 0.0104),
 	["prop:streetPeddlercart"] = filler("city_street_peddlercart_01", 5.33, { 0, -0.775 }, 0.0056),
+	-- miasto R26 (2026-12-24, art/zespol/miasto/rynek-zycie v2, przedpola v2): the scenes of the squares, 1:1 too
+	["prop:streetInnGarden"] = filler("city_rynek_garden_01", 12.95, { 0, 0.03 }, 0),
+	["prop:streetHerald"] = filler("city_rynek_herald_01", 15.55, { 0, 0.08 }, 0.0032),
+	["prop:streetWagon"] = filler("city_rynek_wagon_01", 7.65, { -0.435, 0.065 }, 0.0052),
+	["prop:streetFruitStall"] = filler("city_rynek_fruit_01", 10.42, { -0.04, 0.12 }, 0),
+	["prop:streetBard"] = filler("city_rynek_bard_01", 13.9, { 0.035, 0.28 }, 0),
+	["prop:streetFlowerShop"] = filler("city_rynek_flowers_01", 9.62, { 0.005, 0.04 }, 0.0019),
+	["prop:streetCiderWagon"] = filler("city_rynek_cider_01", 9.58, { -0.055, -0.105 }, 0),
+	["prop:streetForgeYard"] = filler("city_yard_forge_01", 9.63, { 0.015, 0.29 }, 0.0623),
+	["prop:streetOreYard"] = filler("city_yard_ore_01", 5.71, { 0.04, 0.025 }, 0.1051),
+	["prop:streetArcheryRange"] = filler("city_yard_archery_01", 6.75, { 0.035, 0.04 }, 0.0889),
+	["prop:streetTicketBooth"] = filler("city_yard_arena_01", 14.2, { -0.055, 0.305 }, 0.0423),
 	-- 2026-12-22 (miasto R14, art/zespol/miasto/szyldy v3, owner 100/100): the stall signs (Kit.stallSign), 1:1 like
 	-- the furniture, the pivot the ridge's apex (the saddle feet hang 0.51 under it), front (Blender -Y) to the stall's
 	-- counter; client detail, no collision
@@ -876,9 +1015,24 @@ Kit.slots = {
 	-- woodpile are stretched to their length along the slot's X, the haystack scales with its radius
 	["prop:bench"] = { fit = "height", size = 1.8, default = { fixed("common_bench_01", 0) } },
 	["prop:stoneBench"] = { fit = "width", size = 4.4, default = { fixed("common_stonebench_01", 0) } },
-	["prop:haystack"] = { fit = "width", size = 2.3, default = { v("common_haystack_01", 1, 0.95, 1.05) } },
-	["prop:cart"] = { fit = "width", size = 7.8, default = { fixed("common_cart_01", 180) } }, -- Studio 2026-12-08: shafts +Y in Blender = +Z
-	["prop:woodpile"] = { fit = "height", size = 3.2, default = { fixed("common_woodpile_01", 0) } },
+	["prop:haystack"] = {
+		fit = "width",
+		size = 2.3,
+		default = { v("common_haystack_01", 1, 0.95, 1.05) },
+		city = yard("city_haystack_04", v("common_haystack_01", 1, 0.95, 1.05)),
+	},
+	["prop:cart"] = {
+		fit = "width",
+		size = 7.8,
+		default = { fixed("common_cart_01", 180) },
+		city = yard("city_cart_04", fixed("common_cart_01", 180)),
+	}, -- Studio 2026-12-08: shafts +Y in Blender = +Z
+	["prop:woodpile"] = {
+		fit = "height",
+		size = 3.2,
+		default = { fixed("common_woodpile_01", 0) },
+		city = yard("city_woodpile_04", fixed("common_woodpile_01", 0)),
+	},
 	-- 2026-12-08: the hunters' lodge props (TownGen/ClassHalls); the target is the same from both faces, the hide rack is
 	-- stretched to its length along the slot's X (2026-12-12: the market's pillory went, it stood before the Hall of Fame)
 	["prop:archeryTarget"] = { fit = "height", size = 4.9, default = { fixed("common_archerytarget_01", 0) } },
@@ -911,10 +1065,49 @@ Kit.slots = {
 	},
 	-- 2026-12-08: fences (TownGen/Parts.fence): one span between two posts, its post at the span's -X end and the
 	-- posts a stud deep under the slot's foot; stretched to the span (4 to 8 studs); the last post of a fence alone
-	["prop:fenceRail"] = { fit = "height", size = 3.8, default = { fixed("common_fencerail_01", 0) } },
-	["prop:fencePicket"] = { fit = "height", size = 3.8, default = { fixed("common_fencepicket_01", 0) } },
-	["prop:fenceWattle"] = { fit = "height", size = 3.8, default = { fixed("common_fencewattle_01", 0) } },
-	["prop:fencePost"] = { fit = "height", size = 3.8, default = { fixed("common_fencepost_01", 0) } },
+	-- miasto R23: every other span is the "B" one (the same fence with other rails or boards)
+	["prop:fenceRail"] = {
+		fit = "height",
+		size = 3.8,
+		default = { fixed("common_fencerail_01", 0) },
+		city = yard("city_fencerail_04", fixed("common_fencerail_01", 0)),
+	},
+	["prop:fenceRailB"] = {
+		fit = "height",
+		size = 3.8,
+		default = { fixed("common_fencerail_01", 0) },
+		city = yard("city_fencerail_04b", fixed("common_fencerail_01", 0)),
+	},
+	["prop:fencePicket"] = {
+		fit = "height",
+		size = 3.8,
+		default = { fixed("common_fencepicket_01", 0) },
+		city = yard("city_fencepicket_04", fixed("common_fencepicket_01", 0)),
+	},
+	["prop:fencePicketB"] = {
+		fit = "height",
+		size = 3.8,
+		default = { fixed("common_fencepicket_01", 0) },
+		city = yard("city_fencepicket_04b", fixed("common_fencepicket_01", 0)),
+	},
+	["prop:fenceWattle"] = {
+		fit = "height",
+		size = 3.8,
+		default = { fixed("common_fencewattle_01", 0) },
+		city = yard("city_fencewattle_04", fixed("common_fencewattle_01", 0)),
+	},
+	["prop:fenceWattleB"] = {
+		fit = "height",
+		size = 3.8,
+		default = { fixed("common_fencewattle_01", 0) },
+		city = yard("city_fencewattle_04b", fixed("common_fencewattle_01", 0)),
+	},
+	["prop:fencePost"] = {
+		fit = "height",
+		size = 3.8,
+		default = { fixed("common_fencepost_01", 0) },
+		city = yard("city_fencepost_04", fixed("common_fencepost_01", 0)),
+	},
 	-- 2026-12-23 (miasto R20): the graveyard by the cathedral (Logic/TownGen/Graveyard): five graves, the lych gate, the
 	-- wall with its urn niches to the inside (its back, Blender +Y), the corner posts, the buildings, the oak, the fence
 	-- of the family plots and the raven on its pedestal
@@ -1080,11 +1273,43 @@ Kit.slots = {
 	["retain:highLong"] = retain("city_retain_high_01", 18, -0.41),
 	["retain:highShort"] = retain("city_retain_high_02", 18, -0.41),
 	["retain:midPost"] = retain("city_retain_midpost_01", 12, -0.005, true),
-	-- 2026-12-23 (miasto R22): the castle rock (three modules in the runs' order) and its buttress
-	["cliff:a"] = cliff("city_cliff_a_01", 22, { 0, -1.277 }),
-	["cliff:b"] = cliff("city_cliff_b_01", 22, { 0, -1.45 }),
-	["cliff:c"] = cliff("city_cliff_c_01", 22.097, { 0, -1.402 }),
-	["cliff:post"] = cliff("city_cliff_post_01", 22.08, { -0.006, -1.09 }, true),
+	-- 2026-12-24 (miasto R28, art/zespol/miasto/mury-nisze v4): the castle rock, two modules 24 studs long in turn (their
+	-- stones reach past the module into the neighbour: `span`), and its buttress (R22)
+	["cliff:a"] = cliff("city_cliff_rock_01", 22, { -0.388, -1.39 }, 24 / 28.324),
+	["cliff:b"] = cliff("city_cliff_rock_02", 22.01, { -0.388, -1.39 }, 24 / 28.324),
+	["cliff:post"] = cliff("city_cliff_post_01", 22.08, { -0.006, -1.09 }),
+	-- the terraces' walls (same art): the ram's fountain in its niche and the long banner of the key, 1:1, backs on the
+	-- wall's face (Logic/TownGen/Structures WALL_DECOR)
+	["retain:niche"] = {
+		fit = "height",
+		size = 14.5,
+		city = {
+			{
+				model = "city_retain_niche_01",
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = 180,
+				sink = 1.5 / 14.5,
+				anchor = { 0, -2.21 },
+			},
+		},
+	},
+	["retain:banner"] = {
+		fit = "height",
+		size = 12.25,
+		city = {
+			{
+				model = "city_retain_banner_01",
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = 180,
+				sink = 0,
+				anchor = { 0, -0.68 },
+			},
+		},
+	},
 	-- 2026-12-23 (miasto R19, art/zespol/miasto/brama-wodna v3, owner 100/100): the water gate, one piece 32 long over
 	-- the river, its z 0 the water's level (the slot is 37.22 high from there), 8 more under it; no turn: the field
 	-- side (Blender +Y) is the slot's -Z. The generator's wall on a grate stands until it is imported.
@@ -1288,7 +1513,28 @@ Kit.slots = {
 		fit = "height",
 		size = 1.4,
 		grass = { v("grass_flowers_02", 2, 0.8, 1.1), v("grass_flowers_01", 1, 0.8, 1.05) },
-		city = { v("grass_flowers_02", 2, 0.8, 1.1), v("grass_flowers_01", 1, 0.8, 1.05) },
+		-- miasto R23 (kwiaty-glazy v3): four flowers and an ear of grass
+		city = {
+			clump(
+				"city_flowers_white_01",
+				3,
+				{ 0.95, 1.2 },
+				0.097,
+				{ 0.08, -0.01 },
+				v("grass_flowers_02", 1, 0.8, 1.1)
+			),
+			clump("city_flowers_yellow_01", 3, { 0.9, 1.15 }, 0.1, { 0.12, 0.09 }, v("grass_flowers_02", 1, 0.8, 1.1)),
+			clump("city_flowers_violet_01", 2, { 1.05, 1.3 }, 0.086, { 0.03, 0 }, v("grass_flowers_02", 1, 0.8, 1.1)),
+			clump(
+				"city_flowers_poppy_01",
+				2,
+				{ 0.95, 1.2 },
+				0.089,
+				{ 0.04, -0.04 },
+				v("grass_flowers_01", 1, 0.8, 1.05)
+			),
+			clump("city_grass_ears_01", 4, { 1, 1.25 }, 0.089, { 0.08, 0.04 }, v("grass_flowers_01", 1, 0.8, 1.05)),
+		},
 	},
 	["under:mushrooms"] = {
 		fit = "height",
@@ -1362,5 +1608,22 @@ Kit.slots = {
 		snow = { painted(v("snow_deadtree_01", 1, 0.9, 1.15), "#7E8A96", "Wood") },
 	},
 } :: { [string]: Entry }
+
+-- miasto R24: the standing grain's two modules per crop
+for crop, colors in GRAIN do
+	Kit.slots[`field:{crop}`] =
+		field("city_grain_a_01", 3.745, 0.267, { -0.12, 0 }, 20, 20.62, colors :: { [string]: string })
+	Kit.slots[`field:{crop}B`] =
+		field("city_grain_b_01", 3.75, 0.2667, { -0.203, 0 }, 20, 20.58, colors :: { [string]: string })
+end
+
+-- 2026-12-24 (the game against tools/cityview): the entries of the Blender models (`turn`, `anchor`) are written for a
+-- template whose front (Blender -Y) looks along +Z, but Studio's Import 3D lays a GLB with its front along -Z (as
+-- Util/TownModels.placeGeo knows since 2026-12-16): houses, gates, walls and stalls stood back to front. The resolver
+-- (Util/KitAssets) turns these templates half round before the entry's own turn and anchor. They are the city's models
+-- coloured by Data/KitColors; the older packs (common_*, city_house_* ...) have their turns read off the game and stay.
+function Kit.importTurned(model: string): boolean
+	return string.sub(model, 1, 5) == "city_" and KitColors[model] ~= nil
+end
 
 return Kit

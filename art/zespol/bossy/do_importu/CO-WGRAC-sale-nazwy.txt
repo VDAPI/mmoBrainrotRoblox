@@ -1,0 +1,11 @@
+Sale bossów Azgora, Morvane i Vaelgratha (3 pliki GLB), import OD NOWA
+
+Modele są te same. Kilka siatek miało nazwy dłuższe niż 50 znaków i Import 3D ich nie wczytał; nazwy są teraz krótsze.
+Nowe paczki zastępują stare o tych samych nazwach. Grimroka to nie dotyczy.
+
+Jak: Import 3D w Studio (bez łączenia siatek w jedną), zostaw w Workspace, potem tools/studio/sort_imports.luau
+w Command Bar (-> ReplicatedStorage.Assets.Kit.cave). Sprawdź liczbę siatek (bez znacznika __ref) i zapisz miejsce.
+
+  cave_pack_azgor_01.glb        74 siatki
+  cave_pack_morvane_01.glb      69 siatek
+  cave_pack_vaelgrath_01.glb    62 siatki

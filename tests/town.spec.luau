@@ -507,7 +507,12 @@ T.describe("Town plan", function()
 			local w, d = TownTerrain.plazaSize(p.kind)
 			-- miasto R21: a planter's bench is an octagon (the model's corners 3.15 off its middle)
 			local reach = if p.kind == "planter" then 3.15 else math.sqrt(w * w + d * d) / 2
-			T.expect({ what, TownGeom.inPoly(rynek.poly, p.x, p.z) }).toEqual({ what, true })
+			-- (2026-12-24: or on the arena's paved forecourt)
+			local on = TownGeom.inPoly(rynek.poly, p.x, p.z)
+			for _, v in city.paving or {} do
+				on = on or (v.poly ~= nil and TownGeom.inPoly(v.poly, p.x, p.z))
+			end
+			T.expect({ what, on }).toEqual({ what, true })
 			T.expect({ what, TownModels.inCore(p.x, p.z, reach) }).toEqual({ what, false })
 			for _, v in city.paving or {} do
 				local pts, vw = v.pts, v.w
@@ -625,7 +630,7 @@ T.describe("Town plan", function()
 		end
 	end)
 
-	T.it("puts the Hall of Fame by the town hall on open market ground (S124)", function()
+	T.it("puts the Hall of Fame on the south side of the Rynek on open market ground (S124)", function()
 		local fame = Town.fame
 		local rynek
 		for _, q in city.squares do
@@ -684,9 +689,9 @@ T.describe("Town plan", function()
 				end
 			end
 		end
-		-- facing the market (from the north side, toward +z)
+		-- facing the market (from its south side, toward -z)
 		local fx, fz = TownGeom.front(b.facing)
-		T.expect(math.abs(fx) < 1e-6 and fz > 0.99).toBe(true)
+		T.expect(math.abs(fx) < 1e-6 and fz < -0.99).toBe(true)
 	end)
 
 	T.it("has sane gardens and retaining walls", function()

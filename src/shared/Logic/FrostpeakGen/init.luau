@@ -259,7 +259,7 @@ local function buildingSketch(e: Env.Env)
 	Kit.rect(ctx, "building", s.trapperCamp.x, s.trapperCamp.z + 4, 12, 10, s.trapperCamp.rot)
 	Kit.rect(ctx, "building", s.keep.x + 10, s.keep.z, 30, 26, 0)
 	Kit.ring(ctx, "wall", s.keep.x, s.keep.z, 64 * 1.41, 4, 4)
-	Kit.rect(ctx, "building", s.sanctuary.x, s.sanctuary.z, 40, 30, 0)
+	Kit.rect(ctx, "building", 614, -155, 102, 80, 0) -- the Dragon Temple (Data/WorldModels dragon_temple)
 	Kit.circle(ctx, "building", s.thrones.x, s.thrones.z, 6)
 	Kit.circle(ctx, "building", s.huntingCamp.x, s.huntingCamp.z, 6)
 	for k = 0, 3 do
@@ -337,13 +337,13 @@ function FrostpeakGen.all(): { Build }
 	for _, b in Lairs.all(e.ctx, e.areas) do
 		table.insert(out, b :: any)
 	end
-	-- S149b: the world boss's barrow on the Icewatch plateau, like a hideout: the rocks inside go, the trees keep out
-	WorldBossArena.prune("frostpeak", out, 4, function(b: Build): boolean
-		return b.tag ~= "rocks"
+	-- S149b: the world boss's barrow (2026-12-23: its whole footprint, Data/WorldModels hrimvald_barrow): what stood
+	-- there goes but the Offering Altars and the Ice Watch's walls at its edge, the trees keep out
+	WorldBossArena.prune("frostpeak", out, 0, function(b: Build): boolean
+		return b.tag == "landmark" or b.tag == "wall"
 	end)
-	local arenaSpot = WorldBossArena.spotOn("frostpeak")
-	if arenaSpot then
-		Env.clear(e, arenaSpot.x, arenaSpot.z, arenaSpot.r)
+	for _, c in WorldBossArena.clearings("frostpeak") do
+		Env.clear(e, c.x, c.z, c.r)
 	end
 	for _, b in WorldBossArena.all(e.ctx, "frostpeak") do
 		table.insert(out, b :: any)
@@ -491,7 +491,13 @@ local function nodeRules(e: Env.Env): { NodeRule }
 			end,
 		},
 		{ kind = "vein_mithril", count = 2, where = themeIs("giants"), box = { -120, -240, 200, -150 } },
-		{ kind = "vein_adamantite", count = 4, where = themeIs("dragontemple") },
+		-- (on the area's own ground: its temple covers much of it, 2026-12-23)
+		{
+			kind = "vein_adamantite",
+			count = 4,
+			where = themeIs("dragontemple"),
+			box = { 400, -300, 780, 320 },
+		},
 		{ kind = "vein_adamantite", count = 3, where = themeIs("wyrmpeak") },
 		{ kind = "vein_adamantite", count = 2, where = themeIs("icefort") },
 		{ kind = "vein_adamantite", count = 2, where = themeIs("tundra") },
@@ -618,7 +624,7 @@ function FrostpeakGen.nodes(): { NodePlacement }
 		table.insert(out, node)
 	end
 	-- S149b: no gathering node in the world boss's barrow (the fight needs the ground)
-	WorldBossArena.prune("frostpeak", out, 6, function(n: NodePlacement): boolean
+	WorldBossArena.prune("frostpeak", out, 0, function(n: NodePlacement): boolean
 		return string.sub(n.kind, 1, 8) == "fishing_"
 	end)
 	nodeCache = out

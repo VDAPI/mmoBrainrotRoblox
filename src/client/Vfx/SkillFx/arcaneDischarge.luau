@@ -207,7 +207,7 @@ pieces.arcaneDischarge_wheel = function(ctx: Fx.Ctx)
 			hold = 0.45,
 			to = c.ARC_VIOLET,
 		})
-		SgKit.standDisc(at - look * 1.1, "runeMage", r, c.ARC_VIOLET:Lerp(c.ARC_PALE, 0.25), {
+		SgKit.standDisc(at - look * 1.1, "swirl", r, c.ARC_VIOLET:Lerp(c.ARC_PALE, 0.25), {
 			normal = -look,
 			seconds = 0.6,
 			from = 0.3,

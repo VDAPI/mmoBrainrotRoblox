@@ -13,6 +13,10 @@ For each model this script
     split in two: the faces outside the hall go to `kuznia_dach_<part>__<Material>`, which the client hides while
     the player is inside the hall (TownInteriorController), so the top-down camera sees into it.
 
+2026-12-24 (critic's review, rework R25): `city_monument_01=art/zespol/miasto/pomnik` (v6.glb),
+`city_pathsquare_01=art/zespol/miasto/plac-sciezek` (v04.glb), `city_archery_01=art/zespol/miasto/strzelnica` (v06.glb),
+`--barracks art/zespol/miasto/koszary` (v06.glb); out dir art/zespol/miasto/do_importu.
+
 Coordinates in the data are Blender's (x right, y back, z up; the front of both buildings faces -Y). The game turns
 them into the map with the placement in Data/Town/models.luau (Logic/ModelFrame).
 
@@ -69,6 +73,10 @@ R21 C (2026-12-23): `city_fame_03`, `city_planter_a_03`, `city_planter_b_03` = a
 R22 A (2026-12-23): `city_cliff_a/b/c_01`, `city_cliff_post_01` = art/zespol/miasto/skala-zamkowa/v3_<...>.glb (kit).
 R22 B (2026-12-23): the gardens' six = art/zespol/miasto/ogrody-zamkowe/v3_<...>.glb (kit).
 R22 C (2026-12-23): `city_barn_01`, `city_forgewheel_01`, `city_alchemy_cauldron_01` = art/zespol/miasto/gospodarstwo/v3_<...>.glb (kit).
+R23 (2026-12-23): the yards' eleven = art/zespol/miasto/podworka/v3_<...>.glb, the flowers, boulders, reeds and lilies =
+art/zespol/miasto/kwiaty-glazy/v3_<...>.glb (kit; KIT below).
+R24 (2026-12-23): the fields outside the walls = art/zespol/miasto/pola-uprawy/v3_<...>.glb and pola-granice/v3_<...>.glb
+(kit; the scarecrow leaning the other way, `city_scarecrow_01b`, is mirrored here).
 """
 import math
 import os
@@ -168,14 +176,28 @@ def split(ob, keep, prefix, suffix_name):
     ob2.name = me2.name = '%sdach_%s__%s' % (prefix, part[len(prefix):], mat)
 
 
+# miasto R23: models thinner than the 1-stud marker cube: a cube that stays inside their box (side, height of its middle),
+# so the box is the model's own and Util/KitAssets drops the cube from every placed copy
+MARKER = {'city_fencepost_04': (0.4, 0.5), 'city_lilies_01': (0.3, 0.2), 'city_furrows_01': (0.9, 0.09),  # R24
+          'city_fieldgate_01': (0.6, 0.5)}
+
+
+# 2026-12-24 (tools/cityview): models whose paving is lone sheets turned face down (Roblox draws one side only)
+# (none today: the reworked Square v4 and barracks v6 face up in the art itself)
+FLIP_TILES = set()
+
+
 def export(objs, name, path):
+    if name in FLIP_TILES:
+        flip_lone_tiles(objs)
+    side, mid = MARKER.get(name, (1.0, 0.5))
     cube = bpy.data.meshes.new(name + '__ref')
     bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.create_cube(bm, size=side)
     bm.to_mesh(cube)
     bm.free()
     marker = bpy.data.objects.new(name + '__ref', cube)
-    marker.location = (0, 0, 0.5)
+    marker.location = (0, 0, mid)
     bpy.context.scene.collection.objects.link(marker)
     bpy.ops.object.select_all(action='DESELECT')
     for o in list(objs) + [marker]:
@@ -489,7 +511,7 @@ def barracks():
             return ZS + (y - yb2) / (LY0 - yb2) * (ZL - ZS) - 0.5
         return gfun(x, y)
 
-    objs = import_glb(os.path.join(BARRACKS, 'v04.glb'))
+    objs = import_glb(os.path.join(BARRACKS, 'v06.glb'))
     lo, hi = bounds(objs)
     colors = {base_name(o.name): colour_of(o) for o in objs}
     if GLB:
@@ -530,19 +552,25 @@ def barracks():
     col.append(box((g1, 30), (17, 25), (0, 16)))
     col.append(box((g0, g1), (17, 25), (8.2, 16)))
     col.append(ramp((g0, g1), (19.6, 25), (0, ZP), -1))
-    col.append(box((-9, 9), (17, 27), (0, 25)))
+    # the keep (v6: 56 high): trunk, the fighting gallery, the set-back top floor
+    col.append(box((-9, 9), (17, 27), (0, 36)))
+    col.append(box((-10.8, 10.8), (15.2, 28.8), (36, 38.4)))
+    col.append(box((-5.6, 5.6), (18.4, 25.6), (38.4, 48)))
     col.append(box((-9, 9), (-4, 16.6), (0, 3)))
-    col.append(box((-3.5, 3.5), (3, 10.5), (3, 18)))
+    # the kneeling knight (v6), the left fire basket's post
+    col.append(box((-5, 7), (-1, 10), (3, 23)))
+    col.append(box((-9.2, -5), (4, 10), (3, 6.2)))
+    col.append(box((-12.4, -10), (-26, -24.4), (0, 1.5)))
     col.append(box((18.2, 19.8), (-11.5, -2.5), (0, 3.7)))  # the vendor's counter
 
     orange, warm = '#FF9E52', '#FFBA6E'
     lights = [{'kind': 'point', 'p': p, 'range': r, 'brightness': b, 'color': c} for p, r, b, c in (
         ((-11.8, -0.5, 5.6), 18, 1.5, orange), ((11.8, -0.5, 5.6), 18, 1.5, orange),
-        ((-8.2, -26.3, 6.1), 18, 1.5, orange), ((8.2, -26.3, 6.1), 18, 1.5, orange),
+        ((-11.2, -25.45, 6.1), 18, 1.5, orange), ((8.2, -26.3, 6.1), 18, 1.5, orange),
         ((18, -7, 6.5), 14, 1.2, orange), ((2, -6, 9), 18, 1.5, warm),
         ((-4.2, 58, 8.6), 18, 1.5, orange), ((-22, 26.4, 6.6), 16, 1.5, warm))]
     info = {
-        'art': 'miasto.koszary v4',
+        'art': 'miasto.koszary v6',
         'box': (lo, hi),
         'hide': ['mech', 'ziemia'],
         'interior': None,
@@ -972,10 +1000,11 @@ def generic(name, art, spec):
     if name.startswith('city_'):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import collide_merge  # 2026-12-23 (miasto-plynnosc): the same solid in about half the boxes
-        col = collide_merge.merge(col)
     # R07: hand pieces over the meshes' boxes (the pawnshop's stair ramp: steps of 0.6 read as a wall to a Humanoid)
     for c in spec.get('add', ()):
         col.append(c(deep) if callable(c) else c)
+    if name.startswith('city_'):
+        col = (collide_merge.merge if name in collide_merge.EXACT else collide_merge.loosen)(col)  # 2026-12-24: exact where a figure gets to, roofs and spires in few boxes
 
     # the ground grid (nodes at 2 mod 4, over the whole model and a step round it)
     def node(v, up):
@@ -1121,7 +1150,7 @@ SPECS = {
         'sign': (8.0, -34.5, 0), 'arrive': (0, -36.0, 0),
     },
     'city_archery_01': {
-        'label': 'miasto.strzelnica v4', 'glb': 'v04.glb',
+        'label': 'miasto.strzelnica v6', 'glb': 'v06.glb',
         # 2026-12-17 (owner: the tree stands in the air): the terrace's top stays a mesh; as terrain it sank into a
         # pit between the terrace walls (the city terrain cannot hold a 15-stud step), the roots and stairs over it
         'hide': ['strzelnica_teren_grass', 'strzelnica_teren_earth'],
@@ -1185,12 +1214,12 @@ SPECS = {
     # in the GLB, so the ground there is the art's own `gout` fitted to the site (plac_ground below); the slabs past
     # the east and north exit stairs are cut (east: the upper town's edge; north: the hill would grow too wide).
     'city_pathsquare_01': {
-        'label': 'miasto.plac-sciezek v2', 'glb': 'v02.glb', 'hide': ['skala'], 'cap': 14,
+        'label': 'miasto.plac-sciezek v4', 'glb': 'v04.glb', 'hide': ['skala'], 'cap': 14,
         'cut': [(39.0, -12.0, 60.0, 14.0), (-12.0, 38.5, 8.0, 60.0)],
         'ground': (-54, -68, 38, 54),
         'groundfn': lambda x, y: plac_ground(x, y),
         'transparent': {'woda': 0.3, 'woda_spad': 0.6},
-        'lights': [point((0, 0, 10.5), 24, 2), point((-7.07, -29.0, 6.94), 20, 2.2), point((7.07, -29.0, 6.94), 20, 2.2),
+        'lights': [point((0, 0, 17.0), 24, 1.2), point((-7.07, -29.0, 6.94), 20, 2.2), point((7.07, -29.0, 6.94), 20, 2.2),
                    point((28.6, 7.0, 2.61), 16, 1.6), point((-28.6, -7.0, 2.61), 16, 1.6),
                    point((-5.47, 28.2, 6.94), 20, 2.2)],
         # the footprint is the fountain and the Great Stairs only: the paving round the fountain is a square to walk
@@ -1284,16 +1313,19 @@ SPECS = {
     # inside (the owner: the Cloth Hall's interior too bright; WPISY's values). The banker behind the counter's
     # middle window, facing the door (WPISY's second spot: the hall is the bank).
     'city_townhall_01': {
-        'label': 'miasto.ratusz vA2', 'glb': 'vA2.glb', 'hide': [], 'cap': 14,
-        'ground': (-26, -28, 26, 26),
+        'label': 'miasto.ratusz v4', 'glb': 'v4.glb', 'hide': [], 'cap': 14,
+        'ground': (-26, -28, 44, 26),
         'groundfn': lambda x, y: -3.0, 'under': 0.3, 'walls': True,
         'interior': ((-18.2, -8.2, -1, 18.2, 19.6, 12), ['dach_']),
-        'add': [lambda deep: ramp((-11.0, 11.0), (-19.5, -15.0), (-3.0, 0), deep)],
-        'lights': [point((0, -20.1, 1.6), 18, 2), point((18.9, 6.5, 7.0), 18, 2), point((0, 4.1, 3.2), 8, 0.8),
+        'add': [lambda deep: ramp((-11.0, 11.0), (-19.5, -15.0), (-3.0, 0), deep),
+                lambda deep: ramp((24.3, 31.2), (-17.0, -12.5), (-3.0, 0), deep)],
+        'lights': [point((27.75, -6.5, 8.2), 20, 1.9),
+                   point((0, -20.1, 1.6), 18, 2), point((18.9, 6.5, 7.0), 18, 2),
                    point((0, -1.5, 8.5), 16, 1.4), point((0, 8.4, 8.3), 16, 1.4), point((0, -12.0, 9.0), 16, 1.6),
                    point((0, -10.9, 47.4), 30, 2.2), point((0, 15.6, 4.6), 10, 1.2, FIRE)],
         'npcs': {'banker': ((0, 5.6, 0), (0, -8.0))},
-        'core': [(-19.0, -15.6, 19.6, 19.6), (-11.6, -21.0, 11.6, -15.6)],
+        'core': [(-19.0, -15.6, 19.6, 19.6), (-11.6, -21.0, 11.6, -15.6),
+                 (19.6, -12.8, 38.0, 1.8), (22.6, -18.1, 32.9, -12.8)],
         'sign': (16.5, -22.5, -3.0), 'arrive': (0, -23.5, -3.0),
     },
     # The Stable under the Horseshoe (miasto.stajnia vA4): the hall, its yard (front, -Y) and the paddock (+X) on one
@@ -1367,14 +1399,16 @@ SPECS = {
     # diagonals, two fire baskets on the rim by the main stairs (front, -Y). No collision for the water, the moss,
     # the soot streaks, the flames and the lights (WPISY: the water CanCollide false, transparency 0.35). No NPC.
     'city_monument_01': {
-        'label': 'miasto.pomnik vA2', 'glb': 'vA2.glb', 'hide': [], 'cap': 14,
+        'label': 'miasto.pomnik v6', 'glb': 'v6.glb', 'hide': [], 'cap': 14,
         'groundfn': lambda x, y: 0.0, 'under': 0.3,
         'nocollide': ('woda', 'sadza', 'ogien', 'swiatlo', 'plyty'),
         'transparent': {'woda_niecka': 0.35, 'woda_strugi': 0.35, 'woda_piana': 0.35},
         # WPISY A2: the lanterns light_1..4 behind the benches, the fire baskets light_5..6 by the main stairs
         'lights': [point((13.08, 13.08, 8.45), 18, 2), point((-13.08, 13.08, 8.45), 18, 2),
                    point((-13.08, -13.08, 8.45), 18, 2), point((13.08, -13.08, 8.45), 18, 2),
-                   point((-4.6, -12.45, 4.2), 14, 1.6, FIRE), point((4.6, -12.45, 4.2), 14, 1.6, FIRE)],
+                   point((-4.6, -12.45, 4.2), 14, 1.6, FIRE), point((4.6, -12.45, 4.2), 14, 1.6, FIRE)]
+        # v6: the four great fire bowls on the lower plinth's corners
+        + [point((x, y, 17.35), 24, 2.2, FIRE) for x in (-3.11, 3.11) for y in (-3.11, 3.11)],
         # the footprint is the basin with its rim only (like the Square of the Four Paths' fountain): the stairs, the
         # walk round the rim and the benches stay part of the square
         'core': [(-13.5, -13.5, 13.5, 13.5)],
@@ -1578,6 +1612,15 @@ def plac_ground(x, y):
     (Data/Town/models.luau, y 12.5 on the upper town): it eases to the upper town's level (PLAC_SITE) by r 52 (north)
     or r 46 (south), except down the Great Stairs, which keep the art's fall to the market. None on the stairs (their treads give
     the ground) and past the upper town's east edge (the plan's cliff and retaining walls stay)."""
+    # 2026-12-24 (Studio: the Great Stairs ended in a rock gully): beside the stairs' last flight the lawn falls with
+    # the steps through the gap of the terrace's retaining walls (x -10 .. 10, their line on y -61), not a 9 stud ridge
+    side = abs(x + 2.5)
+    if y < -51.0 and side >= 6.5:
+        if y < -60.0:
+            return -10.4 if side < 13.0 else None
+        if side < 26.0:
+            low = -8.6 + (y + 51.0) * 0.2
+            return low + (PLAC_SITE - low) * sstep(9.0, 26.0, side)
     r = max(math.hypot(x, y), 1e-6)
     if r < 30.0 or r > 53.0 or (abs(x + 2.5) < 8.5 and y < -28.0) or (y < 0 and x > 39.0 + 0.4 * y):
         return None
@@ -1612,9 +1655,8 @@ KIT = {
     **{'city_retain_%s_%s' % (k, n): 'mur-oporowy v3_%s_%s.glb' % (pl, l)
        for k, pl in (('low', 'niski'), ('mid', 'sredni'), ('high', 'wysoki')) for n, l in (('01', '22'), ('02', '9'))},
     'city_retain_midpost_01': 'mur-oporowy v3_naroznik_sredni.glb',  # the low and high posts have no corner in the plan
-    # miasto R22 (2026-12-23): the castle rock's cliff modules and their buttress (Data/Kit "cliff:*")
-    **{'city_cliff_%s_01' % k: 'skala-zamkowa v3_%s.glb' % pl
-       for k, pl in (('a', 'a'), ('b', 'b'), ('c', 'c'), ('post', 'naroznik'))},
+    # miasto R22 (2026-12-23): the castle rock's buttress (Data/Kit "cliff:post"; the modules are R28's below)
+    'city_cliff_post_01': 'skala-zamkowa v3_naroznik.glb',
     # miasto R19 (2026-12-23, owner 100/100): the water gate (Data/Kit "wall:watergate") and the ramps ("ramp:*")
     'city_watergate_01': 'brama-wodna v3.glb',
     'city_stairs_healer_01': 'zejscia v3_schody.glb',
@@ -1653,7 +1695,10 @@ KIT = {
     # miasto R06 (2026-12-16): the five bridges of plan B (art miasto.mosty v02, one root empty each, its pivot the
     # bridge's middle on the water); their collision, deck, lights and the Mill's wheel: tools/kit/bridge_models.py.
     # R07: v03 (Most Kupiecki without its two stalls; the other four bridges as in v02)
-    **{'city_bridge_%s_01' % k: 'mosty v03.glb' for k in ('merchant', 'royal', 'castle', 'mill', 'mage')},
+    # 2026-12-24: the wide Mage's Bridge; the city's far mountains (Data/Horizons `far` landmarks)
+    'city_bridge_mage_02': 'most-maga v5.glb',
+    **{'city_massif_0%d' % (i + 1): 'gory-horyzont v2_%s.glb' % c for i, c in enumerate('abcd')},
+    **{'city_bridge_%s_01' % k: 'mosty v03.glb' for k in ('merchant', 'royal', 'castle', 'mill')},
     # miasto R10 (2026-12-18, owner 100/100): the houses (Data/Kit house:*) and the fillers (prop:fill*), several root
     # empties per file like the stalls; the names keep the art's (tools/studio/sort_imports routes city_townhouse_* and
     # city_fill_* to Kit.city)
@@ -1707,9 +1752,44 @@ KIT = {
     'city_street_postercolumn_01': 'meble-ulic v3_slup.glb',
     'city_street_rainbarrels_01': 'meble-ulic v3_beczki.glb',
     'city_street_peddlercart_01': 'meble-ulic v3_wozek.glb',
+    # miasto R26 (2026-12-24): the scenes of the squares (Logic/TownGen/Furniture)
+    'city_rynek_garden_01': 'rynek-zycie v2_ogrodek.glb',
+    'city_rynek_herald_01': 'rynek-zycie v2_herold.glb',
+    'city_rynek_wagon_01': 'rynek-zycie v2_woz.glb',
+    'city_rynek_fruit_01': 'rynek-zycie v2_owoce.glb',
+    # miasto R28 (2026-12-24): three more scenes of the Rynek, the castle rock, the terraces' fountain and banner
+    'city_rynek_bard_01': 'rynek-zycie2 v2_bard.glb',
+    'city_rynek_flowers_01': 'rynek-zycie2 v2_flowers.glb',
+    'city_rynek_cider_01': 'rynek-zycie2 v2_cider.glb',
+    **{n: 'mury-nisze %s.glb' % n for n in ('city_cliff_rock_01', 'city_cliff_rock_02', 'city_retain_niche_01',
+                                             'city_retain_banner_01')},
+    'city_yard_forge_01': 'przedpola v3_forge.glb',
+    'city_yard_ore_01': 'przedpola v4_ore.glb',
+    'city_yard_archery_01': 'przedpola v3_archery.glb',
+    'city_yard_arena_01': 'przedpola v3_arena.glb',
     # miasto R14 (2026-12-22, owner 100/100): the carved signs on the ridges of four market stalls (art miasto.szyldy v3,
     # one root empty per file, its pivot the ridge's apex; Data/Kit "prop:stallSign<Kind>")
     **{'city_stallsign_%s_01' % k: 'szyldy v3_%s.glb' % k for k in ('purse', 'backpack', 'barber', 'fish')},
+    # miasto R23 (2026-12-23): the yards' fences, cart, woodpile, haystack and the service signpost (World/Prefabs)
+    **{'city_%s' % k: 'podworka v3_%s.glb' % pl
+       for k, pl in (('fencerail_04', 'plot_zerdzie_a'), ('fencerail_04b', 'plot_zerdzie_b'),
+                     ('fencepicket_04', 'plot_deski_a'), ('fencepicket_04b', 'plot_deski_b'),
+                     ('fencewattle_04', 'plot_wiklina_a'), ('fencewattle_04b', 'plot_wiklina_b'),
+                     ('fencepost_04', 'slupek'), ('cart_04', 'woz'), ('woodpile_04', 'drewno'),
+                     ('haystack_04', 'stog'), ('signpost_04', 'drogowskaz'))},
+    # miasto R24 (2026-12-23): the crops of the fields outside the walls and their bounds (Logic/FarmBuild)
+    **{'city_%s_01' % k: 'pola-uprawy v3_%s.glb' % pl
+       for k, pl in (('grain_a', 'zboze_a'), ('grain_b', 'zboze_b'), ('youngcrop', 'mlode'), ('stook', 'mendel'),
+                     ('haybale', 'bela'), ('furrows', 'bruzdy'))},
+    **{'city_%s' % k: 'pola-granice v3_%s.glb' % pl
+       for k, pl in (('hedge_a_01', 'zywoplot_a'), ('hedge_b_01', 'zywoplot_b'), ('fieldwall_a_01', 'murek_a'),
+                     ('fieldwall_b_01', 'murek_b'), ('scarecrow_01', 'strach'), ('scarecrow_01b', 'strach'),
+                     ('stile_01', 'przelaz'), ('fieldgate_01', 'furtka'))},
+    # miasto R23 (2026-12-23): the meadow flowers, the pond's boulders, reeds and lilies
+    **{'city_%s_01' % k: 'kwiaty-glazy v3_%s.glb' % pl
+       for k, pl in (('flowers_white', 'biale'), ('flowers_yellow', 'zolte'), ('flowers_violet', 'fiolet'),
+                     ('flowers_poppy', 'maki'), ('grass_ears', 'klosy'), ('boulder_a', 'glaz_a'),
+                     ('boulder_b', 'glaz_b'), ('boulder_c', 'glaz_c'), ('reeds', 'trzciny'), ('lilies', 'lilie'))},
 }
 KIT_DATA = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'shared', 'Data', 'KitColors.luau')
 
@@ -1802,12 +1882,23 @@ def kit_existing():
     return out
 
 
+def mirrored(objs):
+    """miasto R24: the model seen in a mirror (left and right swapped), its faces still looking outwards."""
+    for ob in objs:
+        ob.data = ob.data.copy()
+        ob.data.transform(Matrix.Scale(-1, 4, (1, 0, 0)) @ ob.matrix_world)
+        ob.matrix_world = Matrix.Identity(4)
+        ob.data.flip_normals()
+
+
 def kit_models(pairs):
     out = kit_existing()
     for name, path in pairs:
         objs = kit_node(name, import_glb(path))
         if name.startswith('city_garden_'):
             double_thin(objs)
+        if name == 'city_scarecrow_01b':
+            mirrored(objs)
         colours = {}
         for ob in objs:
             colours.setdefault(base_name(ob.name.split('.')[0]), colour_of(ob))

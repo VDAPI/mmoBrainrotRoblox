@@ -67,6 +67,7 @@ local Rarities = require(Shared.Data.Rarities)
 local ReadyCheck = require(Shared.Logic.ReadyCheck)
 local Rng = require(Shared.Logic.Rng)
 local Types = require(Shared.Types)
+local TestMode = require(script.Parent.Parent.TestMode)
 local UseGuards = require(script.Parent.Parent.UseGuards)
 
 local log = Log.new("DungeonService")
@@ -279,6 +280,9 @@ end
 -- A failed run (timeout or wipe) uses one of today's attempts of everyone who entered, without a kill (no bonus to
 -- the Legendary / Mythic chances).
 local function useAttempt(run: Run)
+	if TestMode.active() then
+		return
+	end
 	local now = Clock.now()
 	for _, member in run.members do
 		local char = member.Parent and character(member)
@@ -350,7 +354,7 @@ local function reward(run: Run): { [Player]: { any } }
 	local drops: { [Player]: { any } } = {}
 	local winners = present(run)
 	local n = #winners
-	if n == 0 then
+	if n == 0 or TestMode.active() then
 		return drops
 	end
 	local def = run.def
@@ -777,7 +781,7 @@ local function start(region: string, leader: Player, members: { Player }, forced
 					local char = character(member)
 					local seen = char and char.bossSeen
 					local first = not (type(seen) == "table" and seen[def.id] == true)
-					if char and first then
+					if char and first and not TestMode.active() then
 						PlayerStateService.Set(member, { "character", "bossSeen", def.id }, true)
 					end
 					Net.Fire(member, "BossIntro", region, centre, spawnAt, first)
@@ -1338,7 +1342,8 @@ local function leaveNow(player: Player): (boolean, string?)
 			return true, nil
 		end
 	end
-	return false, "error.wrongPhase"
+	-- during the fight the way out is the arena's exit portal (Data/Portals `<map>_exit`)
+	return false, if fightOf(player) then "dungeon.error.fightOn" else "error.wrongPhase"
 end
 
 -- S57 (ROZWOJ 2.7, 2.9, 2.10): at the entrance of some boss dungeon (on its cave map, within 52 studs of the gate's
@@ -1406,17 +1411,23 @@ function DungeonService.ReadySkip(player: Player): boolean
 	return false
 end
 
+-- /boss cast: the living boss `bossId` of the run the player is in, or nil.
+function DungeonService.BossOf(player: Player, bossId: string): Boss.Boss?
+	for _, run in runs do
+		local boss = run.boss
+		if boss and run.def.id == bossId and table.find(run.members, player) and boss:IsAlive() then
+			return boss
+		end
+	end
+	return nil
+end
+
 -- /phase <n>: forces the phase of the boss the player is fighting.
 function DungeonService.ForcePhase(player: Player, phase: number): boolean
 	for _, run in runs do
 		local boss = run.boss
 		if boss and table.find(run.members, player) then
-			local thresholds = run.def.phases
-			local fraction = if phase <= 1 then 1 elseif thresholds[phase - 1] then thresholds[phase - 1] - 0.01 else 0.3
-			local monster = boss.monster
-			monster.hp = math.max(1, math.floor(monster.stats.maxHp * fraction))
-			monster.model:SetAttribute("Hp", monster.hp)
-			boss:SetPhase(phase)
+			boss:ForcePhase(phase)
 			return true
 		end
 	end

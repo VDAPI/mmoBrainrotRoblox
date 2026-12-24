@@ -32,6 +32,7 @@ local RegionLightController = {
 -- Light holder tags (attribute Fx of the "Light" part) managed here.
 local TAGS: { [string]: boolean } = { lava = true, crystal = true } -- S47: crystals, runes, loopholes of the Peaks
 local EVERY = 0.3
+local FOCUS_REACH = 150
 
 local lights: { [BasePart]: PointLight } = {}
 -- S48: every light holder (fires, lamps, candles, crystals...) for the caves: there this controller owns all the
@@ -61,15 +62,16 @@ local function onAdded(instance: Instance)
 	if type(fx) ~= "string" then
 		return
 	end
-	local light = instance:FindFirstChildOfClass("PointLight")
-	if not light then
-		return
-	end
-	anyLights[instance] = light
-	if TAGS[fx] then
-		light.Enabled = false
-		lights[instance] = light
-	end
+	LightBudget.Arrived(instance, function(light: PointLight)
+		if not instance.Parent then
+			return
+		end
+		anyLights[instance] = light
+		if TAGS[fx] then
+			light.Enabled = false
+			lights[instance] = light
+		end
+	end)
 end
 
 local budgetOn: { [BasePart]: boolean } = {}
@@ -131,6 +133,7 @@ local function caveMap(): Maps.MapDef?
 end
 
 local caveOn: { [BasePart]: boolean } = {}
+local ROOM_FIRST = 30 -- studs by which the soft light of a room (Util/CaveModels RoomLights) goes before the candles
 
 -- S134h: the soft light of the local player underground (on the root part; rebuilt after a respawn).
 local TORCH = "CaveTorch"
@@ -169,6 +172,9 @@ local function updateCave(map: Maps.MapDef, at: Vector3)
 			local p = part.Position
 			if math.abs(p.X - o.x) < half and math.abs(p.Z - o.z) < half then
 				local d = (p - at).Magnitude - (if caveOn[part] then 10 else 0)
+				if part.Parent and part.Parent.Name == "RoomLights" then
+					d -= ROOM_FIRST
+				end
 				table.insert(list, { part = part, d = d })
 			end
 		end
@@ -191,7 +197,11 @@ local function update()
 	if not camera then
 		return
 	end
+	-- (a camera a script or a film moves leaves its focus behind: then where it stands)
 	local at = camera.Focus.Position
+	if (camera.CFrame.Position - at).Magnitude > FOCUS_REACH then
+		at = camera.CFrame.Position
+	end
 	local cave = caveMap()
 	setTorch(cave ~= nil)
 	if cave then

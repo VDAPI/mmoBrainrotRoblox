@@ -4,7 +4,7 @@
 --   * it stands still until the player turns it (owner 2026-12-09): a drag, the mouse wheel, the half-turn button
 --     (Components/PreviewTurn); a gesture or a level-up plays when tried and on "Play";
 --   * a pet or a mount stands alone and close on a wider dais, every paw on it; the pet is alive (Anim/PetActor);
---   * a high headgear, a mount, a circling light and the ribbons of an aura move the camera back (Logic/PreviewOrbit
+--   * a high headgear, a mount, a circling light and the ribbons of an aura or a level-up move the camera back (Logic/PreviewOrbit
 --     `stand`), nothing is cut;
 --   * a title shows over the head, a portrait frame round the class emblem as the HUD draws it;
 --   * another class's outfit shows on the mannequin with the character's face, skin and hair (S132).
@@ -24,6 +24,7 @@ local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
+local LevelUpScene = require(ReplicatedStorage.Shared.Logic.LevelUpScene)
 local LightLook = require(ReplicatedStorage.Shared.Util.LightLook)
 local Model = require(script.Parent.Model)
 local Motion = require(script.Parent.Parent.Parent.Motion)
@@ -406,6 +407,11 @@ local function Preview(scope: Scope, props: Props): Instance
 			then HALF_RIBBONS
 			elseif look.light and LightLook.ready(look.light) then HALF_LIGHT
 			else HALF
+		if def and def.kind == "levelup" then
+			-- a level-up reaches far over the head: the whole scene stays in the frame
+			local room = LevelUpScene.VIEW
+			aim.top, aim.half, aim.whole = GROUND + room.top, room.half, true
+		end
 		floor.set(DAIS, 1.15)
 		-- the figure turns only when this changes: after that it stays as the player turned it
 		local worn = if avatar then nil else CharacterLook.bodyBOf(outfitId, other or mine)

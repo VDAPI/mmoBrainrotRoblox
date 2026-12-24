@@ -1165,14 +1165,14 @@ local points: { [string]: { Point } } = {
 	-- S51
 	frostpeak_grotto = {
 		{ x = -205, z = 0, radius = 40, sound = BLIZZARD },
-		{ x = -90, z = -42, radius = 30, sound = UNDER_ICE },
-		{ x = 50, z = 80, radius = 50, sound = RAPTOR },
-		{ x = -160, z = 20, radius = 30, sound = LANTERN_SWAY },
+		{ x = -61, z = -28, radius = 30, sound = UNDER_ICE },
+		{ x = 67, z = 76, radius = 50, sound = RAPTOR },
+		{ x = -167, z = -19, radius = 30, sound = LANTERN_SWAY },
 	},
 	frostpeak_hold = {
-		{ x = -80, z = 66, radius = 50, sound = BIG_FIRE },
+		{ x = -95, z = 111, radius = 50, sound = BIG_FIRE },
 		{ x = 7, z = -5, radius = 50, sound = CRYSTAL_HUM },
-		{ x = 112, z = 100, radius = 40, sound = ICE_WHISPER },
+		{ x = 158, z = 140, radius = 40, sound = ICE_WHISPER },
 	},
 	frostpeak_cave = {
 		{ x = 80, z = 170, radius = 50, sound = COINS },
@@ -1187,7 +1187,7 @@ local points: { [string]: { Point } } = {
 	},
 	-- S50
 	ashen_mine = {
-		{ x = -114, z = -62, radius = 50, sound = CAGE_CHAIN },
+		{ x = -44, z = -17, radius = 50, sound = CAGE_CHAIN },
 		{ x = 6, z = 60, radius = 60, sound = CAMPFIRE },
 		{ x = 116, z = 26, radius = 50, sound = VULTURE },
 		{ x = 32, z = -116, radius = 40, sound = MAGMA_HISS },
@@ -1197,6 +1197,7 @@ local points: { [string]: { Point } } = {
 		{ x = 13, z = 116, radius = 50, sound = SAND_POUR },
 		{ x = 174, z = -14, radius = 70, sound = WIND_HOLE },
 		{ x = 202, z = -162, radius = 50, sound = EGG_THROB },
+		{ x = -96, z = -206, radius = 40, sound = WIND_HOLE }, -- R03: the hole over the Larder
 	},
 	ashen_cave = {
 		{ x = -100, z = 0, radius = 80, sound = ANVILS },
@@ -1287,7 +1288,7 @@ local points: { [string]: { Point } } = {
 			sound = s("deep glacier cracking loop (groaning ice, low booms)", 0.45, IDS.WOOD_CRACK),
 		},
 		-- S149b: the Forefather's Barrow (Data/WorldBoss.spots[1]): a faint choir over the wind, also while it stands empty
-		{ x = 490, z = 360, radius = 90, sound = CHOIR_FAINT },
+		{ x = 680, z = 304, radius = 170, sound = CHOIR_FAINT },
 	},
 }
 

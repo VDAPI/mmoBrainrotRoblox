@@ -50,6 +50,11 @@ R11 (2026-12-23), three older skins remade (their ids stay, Data/Cosmetics `body
 pogromca.py --variant v3, straz_switu.py --variant v4, built with `--only pan_choragwi,pogromca,straz_switu`.
 R12 (2026-12-23), three more: wilcza_skora.py --variant v4, czarnoksieznik.py --variant v3, gwiezdny_mag.py --variant v3,
 built with `--only wilcza_skora,czarnoksieznik,gwiezdny_mag`.
+R13 (2026-12-23), three more: druid_jesieni.py, cien.py and hrabia.py, all --variant v3, built with
+`--only druid_jesieni,cien,hrabia`.
+R14 (2026-12-23), two more: wladca_nocy.py and wedrowiec_zmierzchu.py, both --variant v3, built with
+`--only wladca_nocy,wedrowiec_zmierzchu`.
+R15 (2026-12-24), one more: gwiezdna_suknia.py --variant v7, built with `--only gwiezdna_suknia`.
 """
 
 import itertools
@@ -453,6 +458,76 @@ OUTFITS = {
         "rigid": ["L7_Kapelusz"],
         "hood": True,
         "hair": "low",
+    },
+    # postac R13 (owner 2026-12-23, all 100): outfit_mage_autumn, outfit_lc_shade_night and outfit_lc_tailcoat_count on
+    # body B.
+    "druid_jesieni": {
+        "glb": "v3_druid_jesieni.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Szata", "L6_Buty", "L5_Pas", "L3_Liscie", "L4_Barki"],
+        "loose": ["L2_Szata", "L3_Liscie"],
+        "fit": "strict",
+        "hair": "all",
+        "rigid": [],
+    },
+    "cien": {
+        "glb": "v3_cien.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Kurta", "L7_Owijki", "L5_Pasy", "L6_Pas", "L4_Szal"],
+        "loose": ["L2_Kurta"],
+        "fit": "strict",
+        # the hood: rigid on the head, no hair under it; the scarf's two ends hang from the knot, each one piece (they
+        # swing little: a weapon on the back starts 0.1 behind them)
+        "extract": {"L4_KoniecL": {"from": "L4_Szal", "bones": ["SzalL1", "SzalL2", "SzalL3"]},
+                    "L4_KoniecR": {"from": "L4_Szal", "bones": ["SzalR1", "SzalR2", "SzalR3"]}},
+        "rigid": ["L3_Kaptur", "L4_KoniecL", "L4_KoniecR"],
+        "swing": {"SzalL1": {"with": ["SzalL2", "SzalL3"], "amp": 0.75, "most": 0.34},
+                  "SzalR1": {"with": ["SzalR2", "SzalR3"], "amp": 0.85, "most": 0.36}},
+        "hood": True,
+        "hair": "none",
+    },
+    "hrabia": {
+        "glb": "v3_hrabia.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnie", "L2_Kamizelka", "L3_Frak", "L5_Buty", "L4_Poly"],
+        "loose": ["L4_Poly"],
+        "fit": "strict",
+        "hair": "all",
+        "rigid": [],
+    },
+    # postac R14 (owner 2026-12-23, both 100): outfit_lc_nightlord_black and outfit_lc_wanderer_indigo on body B.
+    "wladca_nocy": {
+        "glb": "v3_wladca_nocy.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnie", "L6_Buty", "L2_Mundur", "L5_Ozdoby", "L3_Peleryna"],
+        "loose": ["L3_Peleryna"],
+        "fit": "strict",
+        "rigid": ["L4_Kolnierz"],  # the high collar never bends; the hair it has no room for: Data/HeadB.OUTFIT_STYLES
+        "hair": "all",
+    },
+    "wedrowiec_zmierzchu": {
+        "glb": "v3_wedrowiec_zmierzchu.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L7_Nogi", "L2_Szata", "L3_Kamizela", "L4_Szarfa", "L9_Drobiazgi"],
+        "loose": ["L2_Szata", "L3_Kamizela"],
+        "fit": "strict",
+        # the straw hat is rigid on the head, the rolled mat on the back; the sash's hanging ends are one swinging piece
+        "rigid": ["L6_Mata", "L8_Kapelusz", "L5_Konce"],
+        "swing": {"PasTail": {"with": ["PasTailEnd"], "amp": 0.8, "most": 0.36}},
+        "hood": True,
+        "hair": "low",
+    },
+    # postac R15 (owner 2026-12-24)
+    "gwiezdna_suknia": {
+        "glb": "v7_gwiezdna_suknia.glb",
+        "maps": {"color": "v7_atlas.png", "normal": "v7_normal.png", "mr": "v7_mr.png"},
+        # the corset over the train: its bow and the back of its belt lie on it
+        "layers": ["L1_Spodnie", "L6_Buty", "L2_Stanik", "L3_Spodnica", "L4_Tren", "L5_Gorset"],
+        # the train on Cape1..Cape3, like the back of the skirt and the bow (-> UpperTorso)
+        "loose": ["L4_Tren"],
+        "fit": "strict",
+        "rigid": [],
+        "hair": "all",
     },
 }
 

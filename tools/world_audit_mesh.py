@@ -151,4 +151,5 @@ def main():
                     max(names, key=names.get)))
 
 
-main()
+if __name__ == '__main__':
+    main()

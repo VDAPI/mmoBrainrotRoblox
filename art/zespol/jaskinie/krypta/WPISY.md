@@ -48,3 +48,25 @@ Zostają: OreVeins (50), CryptGate (21, rama wyjścia), SealLintel (21) i brama 
 - Szyby `chimney` mają promień 7,6 st. przy wokselu 4 st.: w grze brzeg może wyjść grubszy niż w podglądzie, wieniec `oculus` go zakrywa do 10 st.
 - Podgląd nie rysuje bramy bossa: przedsionek obejrzeć razem z nią (rycerze stoją przy [378; ±30], brama wolna na ±14 st.).
 - Żyła żelaza [−61; 11] stoi tuż przed filarem portalu do Ossuarium: widać ją, ale zasłania ornament.
+
+## R05 (po zrzutach z gry): sale 3, 4, 8
+- Sala 4: apsyda naprzeciw wejścia (`CaveShapes`: `niche` [-110; 211], strop sali 27 → 31), w niej zbrojownia: 58 × 30 st. (było 44 × 26), po bokach
+  filary żeber i dwie chorągwie; dwa kosze z ogniem 9–10 st. od łóż; łoża wzdłuż ścian bocznych; nisze (`loculi`) w miejscu dawnej zbrojowni.
+  Mały `pit` pod cokołem zbrojowni tylko po to, żeby losowana żyła nie stanęła w regale: żyła żelaza [-123; 282] → [-103; 280].
+- Sala 8: `crownskull` od nowa (pole odległości → siatka): oczodoły w głąb, odprysk nad brwią, pęknięcia, trzy tony (`skullbone`, `underbone`, `pit`),
+  bez turkusowych płomieni; obrót 30° do wejścia; światło 1,3 → 0,65. Lewy żałobnik zdjęty (zasłaniał czaszkę). `library`: 6 półek drobnych książek,
+  czarne drewno, bez Neonu poza świecami; lampa z dala od ściany (2,2 → 1,1, zasięg 34 → 22).
+- `gateway`: pierścień i słupek za licem kamieni (spoiny nie prześwitują), zwornik w kolorze łuku; też w `bay`, `canopy`, `armory`.
+- `rib_02` (sale 3, 4): żebro 4 st. w stropie, na wsporniku i filarze przy ścianie (kolizja ręczna w `cave_models.py`). W sali 3 król w niszy przesunięty.
+- Oszczędność siatek bez zmiany wyglądu: `aisle_01/02` (trzy filary, dwa łuki, dwaj rycerze, ściana galerii w jednym), `columns_01` (sala 9); znikają osobne
+  `column`, `arcade`, `knight_02`. `rib` ma `fine`. Razem 398 siatek (było 465), bez `fine` 333 (było 423), unikalne trójkąty 53,2 tys. (było 38,4), 26 świateł.
+- Do gry: ponowny import `cave_pack_crypt_01.glb` razem z kodem (nowe nazwy siatek).
+
+## R05, poprawka sali 3 (po krytyku)
+- `kingbay` (nowy, 2722 trójkąty, 5 siatek): wielka nisza pierwszego króla, 38 × 44 st. (było 18 × 31), figura 28 st. (było 15), podwójne kolumny, znicze;
+  z progu rzecz główna. Zastępuje `bay` w sali 3 (`bay` zostaje w Sali Kolumn). Strop sali 28 → 38 w `CaveShapes` (w studach ok. 33 → 45).
+- `canopy` 14 st. dalej od progu i obrócony 38° do wejścia: widać całego leżącego króla. Apsyda założyciela przesunięta razem z nim.
+- `nameless` w tym samym miejscu; tabliczka ma jedną szeroką skuwkę zamiast kresek podobnych do pisma.
+- Żyły rudy są losowane po kolei, więc zwolnienie miejsca pod królem (mały `pit` pod cokołem) przesunęło 8 z 10 żył w całej krypcie; mały `pillar` w filarze
+  koszar odsuwa żyłę od filara. Kolizje `kingbay` i `canopy` ręcznie w `cave_models.py`; niski stopień z przodu bez kolizji.
+- Razem 400 siatek, bez `fine` 335 (równo limit), 55,7 tys. unikalnych trójkątów, 27 świateł. Import `cave_pack_crypt_01.glb` razem z kodem.

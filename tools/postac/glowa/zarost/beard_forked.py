@@ -11,6 +11,7 @@ import numpy as np
 import wlosy as w
 from fryzury.hair_long import spline
 from wlosy import V, smooth, unit
+from zarost._skorupa import mouth
 
 ELS = np.linspace(26, -72, 99)
 _col = {}
@@ -160,6 +161,7 @@ def layer(k, s):
 
 def build(seed=3):
     k = w.Kit(seed)
+    mouth(k)
     shell(k, bulk, n=21)
     for s in (1, -1):
         lay = layer(k, s)

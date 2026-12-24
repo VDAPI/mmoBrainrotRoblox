@@ -11,6 +11,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BlueprintBuild = require(ReplicatedStorage.Shared.Util.BlueprintBuild)
+local BodyGroups = require(ReplicatedStorage.Shared.Data.BodyGroups)
 local Config = require(ReplicatedStorage.Shared.Config)
 local KitAssets = require(ReplicatedStorage.Shared.Util.KitAssets)
 local KitColors = require(ReplicatedStorage.Shared.Data.KitColors)
@@ -134,12 +135,16 @@ local function collision(geo: Town.TownModelGeo, frame: CFrame, parent: Instance
 			local centre = pos({ (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2 })
 			-- Blender yaw (counter-clockwise from above, about +Z) is the same turn about the frame's +Y
 			local yaw = math.rad(c.yaw or 0)
-			solid(
+			local part = solid(
 				"Collide",
 				Vector3.new(x1 - x0, z1 - z0, y1 - y0),
 				frame * CFrame.new(centre) * CFrame.Angles(0, yaw, 0),
 				parent
 			)
+			-- 2026-12-23: a wall for player characters only (still found by rays: a dash stops at it)
+			if c.players then
+				part.CollisionGroup = BodyGroups.PLAYER_WALLS
+			end
 		elseif c.kind == "ramp" then
 			local x0, x1 = c.x[1], c.x[2]
 			local yLow, yHigh = c.y[1], c.y[2]
@@ -207,6 +212,10 @@ local function collision(geo: Town.TownModelGeo, frame: CFrame, parent: Instance
 				parent
 			) :: any
 			part.Shape = Enum.PartType.Cylinder
+			-- 2026-12-23: an unseen floor's colour as the drawn slabs' (Vfx/Library.groundColor picks the ground marks by it)
+			if c.color then
+				part.Color = Color3.fromHex(c.color)
+			end
 		end
 	end
 end
@@ -282,7 +291,7 @@ local function paint(
 	model: Model,
 	colors: { [string]: string }?
 )
-	KitAssets.paintNamed(model, colors or geo.colors, geo.hide, geo.transparent)
+	KitAssets.paintNamed(model, colors or geo.colors, geo.hide, geo.transparent, true)
 end
 
 -- 2026-12-16 (the arena): the statues of a model, cloned from one Blender model per class (Assets.Kit.city), each
@@ -474,11 +483,15 @@ end
 
 -- Places every present model of Town.models into `parent` (the city's map folder); `origin` is the map's origin.
 -- Returns the ids of the buildings whose model stands.
-function TownModels.place(origin: Vector3, parent: Instance): { [string]: boolean }
+-- `pace` (World/WorldBuilder): called after each model, so the server's build pauses between them.
+function TownModels.place(origin: Vector3, parent: Instance, pace: (() -> ())?): { [string]: boolean }
 	local placed: { [string]: boolean } = {}
 	for _, model in Town.models do
 		if TownModels.placeGeo(model.id, model.geo, frameOf(model, origin), parent, true) then
 			placed[model.id] = true
+		end
+		if pace then
+			pace()
 		end
 	end
 	return placed
@@ -531,7 +544,7 @@ end
 -- R06 (2026-12-16): the Blender bridges (Data/Town/BridgeModels) in place of the generator's (TownModels.skip leaves
 -- those out): each present model at its plan bridge, the pivot on the water, with its deck collision and lights.
 -- Returns the ids of the bridges whose model stands.
-function TownModels.placeBridges(origin: Vector3, parent: Instance): { [string]: boolean }
+function TownModels.placeBridges(origin: Vector3, parent: Instance, pace: (() -> ())?): { [string]: boolean }
 	local placed: { [string]: boolean } = {}
 	for _, bridge in Town.city.bridges do
 		local data = Town.bridgeModels[bridge.id]
@@ -562,6 +575,9 @@ function TownModels.placeBridges(origin: Vector3, parent: Instance): { [string]:
 			model.Name = `TownBridge_{bridge.id}`
 			dressBridge(bridge.id, data, frame, model)
 			placed[bridge.id] = true
+		end
+		if pace then
+			pace()
 		end
 	end
 	return placed

@@ -9,7 +9,7 @@
 --                  -> ReplicatedStorage.Assets.FaceLooks    (2026-12-23, tools/postac/glowa, Data/HeadB: the sculpted
 --                     heads, their hairstyles, brows, beards and details; their textures stay, painted over the part's
 --                     colour: AlphaMode Overlay)
---   fx_*           -> ReplicatedStorage.Assets.Vfx          (the MeshPart itself)
+--   fx_*, lu_*     -> ReplicatedStorage.Assets.Vfx          (the MeshPart itself)
 --   vein_*, bush_* -> ReplicatedStorage.Assets.Gather
 --   loot_*         -> ReplicatedStorage.Assets.Loot         (the loot pouch and chest, 2026-12-09)
 --   gear_*         -> ReplicatedStorage.Assets.MountGear    (2026-12-13: skinned armour/banners of the mount looks,
@@ -26,6 +26,10 @@
 --                  city_drawbridge_01/_02, city_fame_03, city_planter_a_03, city_planter_b_03;
 --                  R22 city_cliff_*_01, city_topiary_*_01, city_sundial_01, city_stag_01, city_vinerow_01, city_herbbed_01,
 --                  city_barn_01, city_forgewheel_01, city_alchemy_cauldron_01;
+--                  R23 city_fence*_04/_04b, city_cart_04, city_woodpile_04, city_haystack_04, city_signpost_04,
+--                  city_flowers_*_01, city_grass_ears_01, city_boulder_*_01, city_reeds_01, city_lilies_01;
+--                  R24 city_grain_a/b_01, city_youngcrop_01, city_stook_01, city_haybale_01, city_furrows_01,
+--                  city_hedge_a/b_01, city_fieldwall_a/b_01, city_scarecrow_01/_01b, city_stile_01, city_fieldgate_01;
 --                  city_garden_hedge_lt_01, city_streetlamp_lt_01, city_arena_lt_01, city_arena<class>_lt_01,
 --                  city_townhouse_<3f|2f|narrow>_lt_01, city_<cottage|workshop|patrician|corner>_lt_01)
 --                  -> ReplicatedStorage.Assets.Kit.<folder> (map props; a GLB
@@ -43,7 +47,9 @@
 -- Import 3D names the root of every .glb "Scene" (and wraps each piece in a "<piece>_Node" Model): such a model is
 -- named after its marker part (`ClericOracle__ref` -> kit_cleric_oracle, `NpcGuard__ref` -> npc_guard,
 -- `pet_cat__ref` -> pet_cat) or, for an effect, after its only MeshPart (fx_*). A model of the same name already in
--- the folder is replaced; scripts inside are removed. Anything else stays in Workspace and is listed. Then save the
+-- the folder is replaced; scripts inside are removed. 2026-12-24: also takes a model inserted as an asset
+-- (InsertService, the Asset Manager) instead of Import 3D: its PackageLinks go first, at any depth, so nothing in Assets
+-- stays linked to a package, and a layer's points that landed on its RootPart move to the mesh. Anything else stays in Workspace and is listed. Then save the
 -- place. One undo step (Ctrl+Z) reverts the whole move.
 
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
@@ -55,6 +61,7 @@ local ROUTES: { { prefix: string, folder: string } } = {
 	{ prefix = "pet_", folder = "Pets" },
 	{ prefix = "face_", folder = "FaceLooks" },
 	{ prefix = "fx_", folder = "Vfx" },
+	{ prefix = "lu_", folder = "Vfx" }, -- the level-up scenes' crystal
 	{ prefix = "vein_", folder = "Gather" },
 	{ prefix = "bush_", folder = "Gather" },
 	{ prefix = "loot_", folder = "Loot" },
@@ -69,6 +76,8 @@ local KIT_ALPHA = { grass_flowers_01 = true, grass_flowers_02 = true, forest_fer
 -- World models with single blades and leaves (Data/WorldModels): their meshes drawn from both sides, by the start of the
 -- mesh's name (2026-12-23: the Crows' Field's grain and weeds; the reeds of its ditches, the coins in its nests).
 local BOTH_SIDES: { [string]: { string } } = {
+	city_grain_a_01 = { "upr_zboze_a_lan", "upr_zboze_a_klosy" }, -- the city's grain (miasto R24): one-faced ears
+	city_grain_b_01 = { "upr_zboze_b_lan", "upr_zboze_b_klosy" },
 	world_crow_field_grain_01 = { "lany_" },
 	cave_pack_morvane_01 = { "cave_morvane_choragiew_01_tkanina" }, -- the banners of Vael (bossy-R06)
 	world_crow_field_01 = { "krucze_trzcina", "krucze_zloto", "krucze_srebro", "krucze_klejnot" },
@@ -86,6 +95,35 @@ local function isBodyB(item: Instance): boolean
 	end
 	local lower = item:FindFirstChild("LowerTorso", true) or item:FindFirstChild("LowerTorso_Geo", true)
 	return lower ~= nil and lower:FindFirstChildWhichIsA("WrapTarget") ~= nil
+end
+
+-- 2026-12-23 (owner: "the face's colour does not change"): Import 3D makes a SurfaceAppearance only for a mesh with a
+-- normal map; the heads, the eyes and the stubble came with their texture in TextureID, which hides the part's colour.
+-- Every textured mesh of a face_b_* model gets one, so the skin, eye or hair colour of the look shows through its
+-- half-transparent painting; the stubble alone is see-through hair on the skin (Data/HeadB.PER_FACE). Returns how many
+-- it made.
+local function headTextures(model: Instance): number
+	local made = 0
+	for _, d in model:GetDescendants() do
+		if not d:IsA("MeshPart") then
+			continue
+		end
+		local look: any = d:FindFirstChildOfClass("SurfaceAppearance")
+		if not look and d.TextureID ~= "" then
+			look = Instance.new("SurfaceAppearance")
+			look.ColorMap = d.TextureID
+			look.Parent = d
+			d.TextureID = ""
+			made += 1
+		end
+		if look then
+			local holder = if d.Parent then d.Parent.Name else ""
+			local stubble = string.find(d.Name, "^beard_stubble_") ~= nil
+				or string.find(holder, "^beard_stubble_") ~= nil
+			look.AlphaMode = if stubble then Enum.AlphaMode.Transparency else Enum.AlphaMode.Overlay
+		end
+	end
+	return made
 end
 
 local function folder(parent: Instance, name: string): Instance
@@ -107,7 +145,7 @@ local function route(name: string): string?
 	end
 	-- 2026-12-08: map props of the asset kit (docs/wyglad/BLENDER-MAPA.md): `common_barrel_01` -> Kit/common;
 	-- miasto R05: a prefab of several words too (`city_stall_bread_01`, `city_market_cart_01` -> Kit/city)
-	local kitFolder = string.match(name, "^(%l+)_[%l_]+_%d%d$")
+	local kitFolder = string.match(name, "^(%l+)_[%l_]+_%d%db?$") -- (`b`: miasto R23, the second look of a fence)
 		-- miasto R10 (2026-12-18): the townhouses and the fillers keep the art's names (`city_townhouse_3f`,
 		-- `city_fill_studnia`); miasto R11 (2026-12-22): the quays, the gardens' greens, the wall's stairs and guard
 		-- posts take the plain pattern above (`city_quay_pier_01`, `city_garden_hedge_01`, `city_wallstairs_01`)
@@ -209,6 +247,49 @@ local function place(dest: Instance, item: Instance, name: string)
 	item.Parent = dest
 end
 
+-- 2026-12-24: a model inserted as a package loses its links (only models this script sorts).
+local function unlinkPackages(item: Instance)
+	for _, d in item:GetDescendants() do
+		if d:IsA("PackageLink") then
+			d:Destroy()
+		end
+	end
+end
+
+-- The accessory points a layer may carry (tools/postac/roblox_b.py, tools/layered/lclib.py); never the rig's own
+-- (`*RigAttachment`) nor `Root`, which would match the body's HumanoidRootPart.
+local LAYER_POINTS = { "BodyFront", "BodyBack", "WaistCenter", "WaistFront", "WaistBack", "Neck" }
+
+-- 2026-12-24: in a layer inserted as an asset the points (`BodyFront`) are Attachments of its RootPart, not of the mesh:
+-- they move to the mesh, standing where they stood. A point the mesh already has stays as it is.
+local function rootPointsToHandle(item: Instance, handle: MeshPart)
+	for _, point in LAYER_POINTS do
+		local names = { point, point .. "_Att", point .. "Attachment" }
+		local has = false
+		for _, name in names do
+			has = has or handle:FindFirstChild(name) ~= nil
+		end
+		if has then
+			continue
+		end
+		for _, d in item:GetDescendants() do
+			local part = d.Parent
+			if
+				d.ClassName == "Attachment" -- (not a Bone)
+				and table.find(names, d.Name)
+				and part
+				and part ~= handle
+				and part:IsA("BasePart")
+			then
+				local at = part.CFrame * (d :: Attachment).CFrame
+				d.Parent = handle;
+				(d :: Attachment).CFrame = handle.CFrame:ToObjectSpace(at)
+				break
+			end
+		end
+	end
+end
+
 -- An Accessory "<id>" with the imported MeshPart as "Handle" (WrapLayer kept, rig leftovers dropped).
 local function toAccessory(item: Instance, id: string): Instance?
 	if item:IsA("Accessory") then
@@ -240,6 +321,7 @@ local function toAccessory(item: Instance, id: string): Instance?
 			attachment.Parent = handle
 		end
 	end
+	rootPointsToHandle(item, handle)
 	for _, c in handle:GetChildren() do
 		if not (c:IsA("WrapLayer") or c:IsA("SurfaceAppearance") or c:IsA("Attachment")) then
 			c:Destroy()
@@ -336,6 +418,7 @@ for _, item in workspace:GetChildren() do
 	if not target then
 		continue
 	end
+	unlinkPackages(item)
 	local dest = assets
 	for _, part in string.split(target, "/") do
 		dest = folder(dest, part)
@@ -440,14 +523,9 @@ for _, item in workspace:GetChildren() do
 					if d:IsA("MeshPart") then
 						d.DoubleSided = false
 					end
-				elseif d:IsA("SurfaceAppearance") then
-					-- the stubble alone is see-through hair on the skin (Data/HeadB.PER_FACE)
-					local holder = d.Parent
-					local stubble = holder and string.find(holder.Name, "^beard_stubble_") ~= nil
-					local alpha = if stubble then Enum.AlphaMode.Transparency else Enum.AlphaMode.Overlay;
-					(d :: any).AlphaMode = alpha
 				end
 			end
+			headTextures(item)
 		end
 		if KIT_ALPHA[name] then
 			for _, d in item:GetDescendants() do
@@ -465,6 +543,16 @@ local bodyFolder = assets:FindFirstChild("BodyB")
 local body = bodyFolder and bodyFolder:FindFirstChild("body_b")
 if body then
 	print(`[sort_imports] body_b: {fixBodyAttachments(body)} accessory attachments placed from Data/OutfitsB`)
+end
+-- the heads imported before the fix above
+local faceFolder = assets:FindFirstChild("FaceLooks")
+for _, model in if faceFolder then faceFolder:GetChildren() else {} do
+	if string.sub(model.Name, 1, 7) == "face_b_" then
+		local made = headTextures(model)
+		if made > 0 then
+			print(`[sort_imports] {model.Name}: {made} textures now let the look's colour through`)
+		end
+	end
 end
 if recording then
 	ChangeHistoryService:FinishRecording(recording, Enum.FinishRecordingOperation.Commit)

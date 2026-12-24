@@ -3,7 +3,7 @@
 -- collidable on the Dragon's Way (z = 0 from the respawn to the gate). The crystals' veins beat with one heart (tag
 -- "heart": Controllers/TownFxController, every 2.4 s), stronger towards the antechamber.
 --   1 the Crevasse: snow falling through the slit of sky, packed snow, scales and frozen bones on the threshold,
---   2 the Crystal Hall: four colossal crystals on the diagonals (prisms round the rock shafts), the "births" of the
+--   2 the Crystal Hall: four colossal crystals on the diagonals (prisms round a core of ice), the "births" of the
 --     guardians by the walls (clusters with half-formed torsos and arms, flat rune circles), shards,
 --   3 the Hatchery: dragons' eggs in crystal nests in the ice niches glowing with the heart, cracked shells, a nest of
 --     crushed ice,
@@ -186,16 +186,19 @@ end
 
 local function crystalHall(env: Env, out: { Build })
 	local r = env.T.rooms[2]
-	-- the four colossal crystals round the rock shafts
+	-- the four colossal crystals
 	for k, p0 in { { -60, -40 }, { -60, 40 }, { -140, -40 }, { -140, 40 } } do
 		local p = { Kit.at(env, p0[1]), Kit.at(env, p0[2]) } -- S134h: as drawn (the shafts grow with the cave)
-		-- the Build stands on the floor beside the rock shaft (towards the axis); the crystal wraps the shaft
+		-- the Build stands on the floor beside the crystal (towards the axis); a core of ice in it (jaskinie R04: the
+		-- rock shafts are gone from Data/CaveShapes, the Blender crystals stand in their place)
 		local sgn = if p[2] > 0 then 1 else -1
 		local off = Kit.at(env, 6) * sgn
 		local c = Kit.build(env, `ColossalCrystal_{k}`, "glow", p[1], p[2] - off, 0)
 		local ox, oz = 0, off
 		local y = Kit.gy(env, c, 0, 0)
 		local top = (Kit.ceil(env, p[1], p[2] - off) or 40) - c.at.y
+		local core = Kit.at(env, 7.4)
+		c.bp:add("cyl", top - y + 3, core, core, ox, (top + y) / 2, oz, 0, 0, 90, o(ICE, "shell", { q = false }))
 		for m = 0, 5 do
 			local a = m * math.pi / 3
 			c.bp:rbox(

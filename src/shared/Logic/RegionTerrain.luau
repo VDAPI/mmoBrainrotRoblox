@@ -437,7 +437,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	-- Plateaus
 	type PlateauData = { src: ShapeTypes.Plateau, box: { number }, maxCliff: number }
 	local plateaus: { PlateauData } = {}
-	for _, p in shape.plateaus do
+	for _, p in ofLayout(shape.plateaus :: any) :: { ShapeTypes.Plateau } do
 		local maxCliff = 0
 		if type(p.cliff) == "number" then
 			maxCliff = p.cliff

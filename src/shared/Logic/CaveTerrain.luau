@@ -42,6 +42,8 @@ CaveTerrain.HEADROOM = 12
 CaveTerrain.CORE_SCALE = 0.65 -- core radius = 0.65 r + 8 (the spawn area of Logic/AreaSpawns.cave plus a margin)
 CaveTerrain.CORE_PAD = 8
 
+local LIFT = TerrainLayers.LIFT
+local SIDES = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
 local SKY = 1e4 -- ceiling of a column open to the sky
 
 export type Room = {
@@ -1101,7 +1103,9 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 		return nil
 	end
 
-	-- Voxels of a block (TerrainLayers.Voxels: materials[x][y][z], occupancy), y layers from yBottom.
+	-- Voxels of a block (TerrainLayers.Voxels: materials[x][y][z], occupancy), y layers from yBottom. 2026-12-24 (the
+	-- game's screenshots: rugs, rails and floor rings of the caves lay under the ground): Roblox draws a filled cell
+	-- LIFT past its fill, so floors and water fill LIFT under their heights, ceilings and walls LIFT behind theirs.
 	function T.voxels(x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number): TerrainLayers.Voxels
 		local V = CaveTerrain.VOXEL
 		local materials: { { { string } } } = table.create(nx)
@@ -1114,18 +1118,33 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 			for k = 1, nz do
 				local x, z = x0 + V * (i - 0.5), z0 + V * (k - 0.5)
 				local c = column(x, z)
+				if math.max(math.abs(x), math.abs(z)) > HALF - V then
+					-- 2026-12-24: the outermost cells stay rock (the queen's niche of the lair opened into the void)
+					c = { open = false, floor = 0, ceiling = 0, floorMat = mats.wall, room = nil }
+				elseif not c.open then
+					-- the walls too: a rock cell is drawn LIFT into the room beside it, so the cells the room reaches stay air
+					for _, d in SIDES do
+						local beside = column(x + d[1] * LIFT, z + d[2] * LIFT)
+						-- (a wall thinner than a cell stays: the rooms on its two sides never join)
+						if beside.open and not column(x - d[1] * LIFT, z - d[2] * LIFT).open then
+							c = beside
+							break
+						end
+					end
+				end
 				for j = 1, ny do
 					local y = yBottom + V * (j - 1)
 					if not c.open then
 						mi[j][k], oi[j][k] = wallMat(x, y, z), 1
 					else
-						local low = math.clamp((c.floor - y) / V, 0, 1)
-						local high = math.clamp((y + V - c.ceiling) / V, 0, 1)
+						local low = math.clamp((c.floor - LIFT - y) / V, 0, 1)
+						local high = math.clamp((y + V - c.ceiling - LIFT) / V, 0, 1)
 						local liquid = c.liquid
+						local level = if liquid and liquid.kind == "water" then liquid.level - LIFT else nil
 						if low >= 0.5 then
 							mi[j][k], oi[j][k] = if y + V > c.floor - 3 then c.floorMat else wallMat(x, y, z), low
-						elseif liquid and liquid.kind == "water" and y < liquid.level then
-							mi[j][k], oi[j][k] = "Water", math.clamp((liquid.level - y) / V, 0, 1)
+						elseif level and y < level then
+							mi[j][k], oi[j][k] = "Water", math.clamp((level - y) / V, 0, 1)
 						elseif high > 0 then
 							mi[j][k], oi[j][k] = wallMat(x, y, z), high
 						elseif low > 0 then

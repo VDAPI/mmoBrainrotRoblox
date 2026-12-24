@@ -18503,8 +18503,183 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - `art/ui/ui_shop_09.png` z 5d216644d z id, nowy `ui_shop_10.png` (`ui_art.json`, `Data/UiArt`, `Data/UiArtSheets`, `UPLOADED` w `uiart.spec`).
 - 3 wpisy w `tools/postac/barwniki.py` i `Data/OutfitDyes`; paczka `garderoba/do_importu/barwniki/dyes_7.fbx`. Bez Studio.
 
+## 2026-12-23 miasto R23: podwórka, kwiaty i głazy w kodzie (gałąź `r23-do-gry`)
+- `TownGen/Parts` (`fences`, warianty `B`), `Gardens`, `Outside`, `Props` (`boulder`, `BOULDER_BOXES`), nowe `TownGen/Shore` i `Data/Town/shore`,
+  `Blueprint` / `BlueprintBuild` (`only`), `Data/Kit`, `KitColors`, `KitShadow`, `World/Prefabs.signpost`. Test `townyards.spec`.
+- `town_models.py` (znacznik mniejszy od cienkich modeli: `MARKER`), `model_costs`, `TownCells`, `sort_imports` (nazwy `_04b`).
+- Źródła `art/zespol/miasto/{podworka,kwiaty-glazy}`; import 21 GLB: `do_importu/CO-WGRAC-miasto-R23.txt`. Bez Studio.
+
 ## 2026-12-23 miasto: lżejsze domy
 - `art/zespol/miasto/lzejsze/domy.py` (z plików `v3.glb`: scala części, usuwa ściany niewidoczne z żadnej kamery i boki płaskich listew),
   `dom_*.glb`, `porownanie_dom_*_{przod,tyl}.png`. `Data/Kit` (`blenderHouse` z `before`), `KitColors`, `Util/KitAssets`,
   `town_models.py`, `sort_imports`, testy `kit`, `townaudit`, `homestead`, `townperf`.
 - Do importu: 7 plików, `CO-WGRAC-miasto-lzejsze-domy.txt`. Bez Studio.
+
+## 2026-12-23 bossy: Kurhan Hrimvalda w grze
+- Model: `tools/kit/world_models.py` (`kurhan_*`), `Data/WorldModels` (`hrimvald_barrow`, pole `top` w `Hole`), `WorldModelWriter`,
+  `TownModels.collide` (`players`, `color`), `Data/BodyGroups`. Luźne bryły opuszczone do gruntu gry (`KURHAN_SINK`).
+- Teren i drogi: `Data/Terrain/frostpeak`, `Data/Areas/frostpeak`; chór w `Data/Ambience`. Obrys pusty: `WorldBossArena.FOOT` / `prune` /
+  `clearings` (skały, żyły, drzewa, obóz kultu, pochodnie, domy potworów), szlak pielgrzymów obok (`Scenery`).
+- `WorldBossArena.build`: prosty zamiennik modelu. Testy: `world_hrimvald_barrow.spec` (nowy), `frostpeak`, `worldboss`, `worldmodels`.
+- Łowiska obok kurhanu mają inne grupy, więc lista zleceń łowieckich przeliczona (`tools/contracts_gen.luau`: L87–98, Świątynia i Strażnica).
+- Podgląd z danych gry w Blenderze: `tools/maps/placeview.luau` + `placeview.py`. Paczka: `CO-WGRAC-bossy-R04.txt`. Bez Studio.
+## 2026-12-23 bossy R07: walka z Hrimvaldem na placu 135
+- Dane: `HazardPatterns` (hv_*), `BossTuning`, `Bosses`, `WorldBoss` (`barReach` 80, `reengage`, `antechamber`), `Combat.bossFxRadius` 340,
+  powody w `balance_reasons`. Kod: `Hazards` (`gaps` fal, `waveBlocks`, `after`), `HazardGesture`, `HazardFx` (ściana z bloków dokładnie między
+  przerwami, gęstsze duże pierścienie, pełna linia oszczepów), `Monster.reengage`, `WorldBoss.antechamberAt`, `DuelSpot`, `WorldBossService`.
+- Teksty karty zagrożeń (pl, en), wiki (treść i `bosses.json`; reszta `npm run data` po scaleniu z terenem). Nowy `hrimvaldplaza.spec`. Bez Studio.
+## 2026-12-23 jaskinie R03: wnętrza trzech jaskiń Popielnych Pustkowi z Blendera
+- Sztuka `art/zespol/jaskinie/{kopalnia,leze,kuznia}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `mine`, `lair`, `forge`; `STILL`,
+  `LIFE`, światło bez modelu) → 3 GLB + `CO-WGRAC-jaskinie-R03.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
+- `Logic/CaveModels.life`, `CaveDress/Kit.lifeAt`, `WorldLifeController` (`fumarole`, `fumaroleSmall`), `Data/CaveShapes.byMap` trzech map
+  i fixture, `Data/Ambience` (łańcuch klatki, wietrzna dziura), `CaveDress/Mine` i `CaveDress/Forge` (stary ubiór na nowym terenie). Bez Studio.
+## 2026-12-23 miasto R24: pola uprawne za murami i chaty siół
+- `Logic/FarmBuild` (moduły `lay`, furtki i przełazy), `Logic/Scarecrow.place`, `Data/Town/crossings`, `Data/Kit` (`field:*`, `colors`), poziom `far` w
+  `TownGen/Blueprint`, `Util/BlueprintBuild` i `TownDetailController`, `Util/KitAssets` (`roll`, `high`, `wide`, `colors`), `KitShadow`.
+- Sztuka `art/zespol/miasto/{pola-uprawy,pola-granice}/` (v3 z poprawkami krytyka), `town_models.py`, 14 GLB i `CO-WGRAC-miasto-R24.txt`;
+  `sort_imports` (`BOTH_SIDES` dla zboża). Testy `townfields` (nowy), `townperf`. Chaty siół osobnym commitem. Bez Studio.
+
+
+## 2026-12-23 postac R13: Druid Jesieni, Cień, Hrabia w grze
+- Szlif modeli przed eksportem (`tools/postac/stroje/druid_jesieni.py`, `cien.py`, `hrabia.py`, wariant v3, każdy poniżej 11 000 trójkątów);
+  `roblox_b.py`: 3 wpisy, `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `v3_pomiary.json`.
+- `Data/Cosmetics` (`bodyB`, ceny), 3 pola w `ui_shop_10.png` (`ui_art.json`, `Data/UiArt`), `render_postaci.py`, test `wardrobeshelf.spec`,
+  barwniki (`barwniki.py`, `Data/OutfitDyes`, `dyes_8.fbx`). Paczka: `garderoba/do_importu/R13-stroje` + `CO-WGRAC-R13-stroje.txt`. Bez Studio.
+
+## 2026-12-23 kreator: kolor skóry na twarzy
+- Zgłoszenie właściciela: odcień skóry nie zmieniał twarzy. Przyczyna w imporcie (głowy, oczy, `beard_stubble` bez SurfaceAppearance).
+  `tools/studio/sort_imports.luau` (`headTextures`), ostrzeżenie w `Util/AvatarBuild`, test `headb`. Wymaga uruchomienia `sort_imports`.
+
+## 2026-12-23 questy: niewidoczny wilk i inne puste miejsca
+- `Logic/QuestThings` (co i kiedy), `client/Util/QuestThings` (bryły), `QuestAnchorController` (`setThing`), łata `Snow` w `Data/Terrain/meadows`,
+  tryb `quests` w `tools/world_audit`, test `questthings`. Nowe rzeczy: wilk, dziki ogier, sieć, wspinacze pod śniegiem, kryształ na jeziorze,
+  3 wnyki, róg w lawinie, kamienie z runami przy kolosach, 3 tarcze Straży, ślady / krople oleju / róże z cierni celów `track`. Bez Studio.
+## 2026-12-23 jaskinie R04: wnętrza Lodowej Groty i Serca Lodowca z Blendera (ocena 2 × 100)
+- Sztuka `art/zespol/jaskinie/{grota,serce}/` (v2, `WPISY.md`); `tools/kit/cave_models.py` (motywy `grotto`, `heart`; `LIGHT_FX`) → 2 GLB +
+  `CO-WGRAC-jaskinie-R04.txt` w `do_importu/` i `Data/CaveModels/{Models,Maps}`.
+- `Data/CaveModels` (`Light.tag`), `TownFxController` (`heartSoft`), `Data/CaveShapes.byMap` dwóch map i fixture, `Data/Ambience` (trzy
+  dźwięki Groty), `Data/Cutscenes` (`grottoTrappers`), `CaveDress/Heart` (rdzeń starych kryształów), `tools/PerfCells`. Bez Studio.
+
+## 2026-12-24 bossy: poprawki po nocnym teście w Studio
+- Światło i kolory podłóg czterech sal (`tools/kit/boss_halls.py` → `Data/CaveModels/Maps/dungeon_*`), przedsionek
+  Grimroka szerszy (`Data/CaveShapes`), portale wyjścia (`Data/Portals`).
+- Komenda ciosów: `Logic/BossCasts`, `Entities/Boss`, `BossScripts/*`, `Admin/Monsters`, `AdminService` (`AdminCall`
+  tylko w Studio), opis wywołania w `docs/ANIMACJE.md`, test `bosscasts.spec`.
+
+## 2026-12-24 questy: poprawki rzeczy misji po obejrzeniu w Studio
+- `client/Util/QuestThings` (cierń, kryształ, `untack`), `Logic/QuestThings` (`stallionTacked`, `taken` dla zadań pobocznych), `DecorController`
+  (kępki), kotwice `wild_stallion` i `fp_watch_shield_3`, `tools/mountgear/bare_horse.py` → `art/mounts/gear/gear_mountskin_horse_bare.glb`
+  (kopia w `art/zespol/questy/do_importu`, `CO-WGRAC-questy-kon.txt`). Czeka na import i drugie obejrzenie.
+
+## 2026-12-23 postac R14: Władca Nocy, Wędrowiec Zmierzchu w grze
+- Szlif modeli przed eksportem (`tools/postac/stroje/wladca_nocy.py`, `wedrowiec_zmierzchu.py`, wariant v3, 10 266 i 10 317 trójkątów);
+  `roblox_b.py`: 2 wpisy, `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `v3_pomiary.json`.
+- `Data/Cosmetics` (`bodyB`, ceny), `HeadB.OUTFIT_STYLES` + `HeadPieces.hidesHair` + `AvatarBuild`, testy `headb.spec` i `wardrobeshelf.spec`,
+  2 pola w `ui_shop_10.png`, barwniki (`barwniki.py`, `Data/OutfitDyes`, `dyes_9.fbx`). Paczka: `garderoba/do_importu/R14-stroje` +
+  `CO-WGRAC-R14-stroje.txt`. Bez Studio.
+
+## 2026-12-24: podgląd umiejętności w oknie po pierwszych zrzutach ze Studio
+- `Vfx/ViewportFx` (`strip`), `Vfx/SgKit` (`windowStrip`, `brush` w oknie), `Vfx/Library.telegraph`, `VfxController.Preview` (żywioł, uderzenia burz, łańcuch po manekinach), `SkillsWindow/Preview` (podłoga, kadr, manekin), `SkillFx/snarefield`, `SkillFx/arcaneDischarge`.
+- `tools/vfx/film/film.sh OUT --window -- id`: klatki okna umiejętności w chmurze (113 bez błędów). W Studio jeszcze nie oglądane.
+## 2026-12-24 miasto: poprawki po nocnych testach w grze
+- `TownDetailController`, `TownTerrain`, `TownGen`, `TownModels`, `Layouts/city` (limit czasu, czas budowy); `KitAssets`, `Data/Kit` (obrót);
+  `Maps`, `MapLooks`, `LightBlend`, `WorldController`, `BlueprintBuild`, `LightBudget`, `RegionLightController`, `TownFxController`, `Structures`,
+  `Props`, `Graveyard` (noc); `city_arena_01` (kolory posągów pod nazwami siatek), `tools/kit/town_models.py` (`FLIP_TILES`).
+- Do importu ponownie `city_pathsquare_01` i `city_barracks_01`. Nie widziane jeszcze w Studio.
+## 2026-12-24 tryb testowy Studia (`/testmode`)
+- `Logic/TestMode` (czyste), `server/TestMode`, `DataService`, bramki w `Level`, `Combat`, `Dungeon`, `WorldBoss`,
+  `Monetization`, `Analytics`, `Market/Index`, komenda w `Admin/Perf`, test `testmode.spec`, użycie w `docs/ANIMACJE.md`.
+
+## 2026-12-24 jaskinie: jaśniejsze sale i koniec białych kwadracików (po zrzutach z gry)
+- Światło: `tools/kit/cave_models.py` (`lift`, `fill`), `Data/CaveModels/Maps/*`, `Logic/CaveModels.fills`, `Util/CaveModels`,
+  `tools/PerfCells`, `Config.CaveLights.player`; test `tests/cavemodels.spec`. Ostrzeżenie o brakujących siatkach podaje nazwy.
+- Ozdoby podłogi: `DecorController` (`UNDER_SWAP`), także w salach bossów. Nieobejrzane ponownie w grze.
+- Teren i modele: `Logic/CaveTerrain` (`voxels`), `Logic/CaveRooms` (`shortcut`), `World/CaveLayout`
+  (zwis liny), `Util/CaveModels` (bursztynowy neon), `DecorController` (bez klockowych stalaktytów pod ziemią); audyt
+  `tools/maps/cavebury.luau` (ile modelu kryje teren); test w `tests/caveterrain.spec`.
+
+## 2026-12-24 znaczniki ciosów nad podłogami jaskiń
+- `Vfx/GroundTelegraph` (`raise`), `Vfx/HazardFx`, `Config.Telegraph.caveRaise`, test posadzek w `tests/bosshalls.spec`.
+
+## 2026-12-24 styk modeli świata z terenem
+- `tools/swiat/styk_z_terenem.py` (podłogi na równi, zakopane, wiszące), `terrain=` w `tools/world_audit.luau`, pady `over` i dziury z
+  wodą (`Logic/WorldModels`, `World/WorldModelWriter`), relief w `tools/kit/world_models.py`; opis w `docs/zespol/swiat/WIEKSZE-MIEJSCA.md`.
+
+## 2026-12-24 miasto: pierzeje Rynku, bruk i kolory (po przeglądzie krytyka)
+- `Logic/KitPaint` + test, `Util/KitAssets`, `Util/TownModels`, `TownFxController`, `BlueprintBuild`; `docs/miasto/tools/plan.py`
+  (`APPROACHES`, `INFILL`, `PLAZA`), `Data/Town/city`, `tests/townterrain.spec`. Nie widziane jeszcze w Studio.
+- Horyzont: `Logic/HorizonGen` (massif), `Data/Horizons`, `HorizonController`; nabrzeże Wyspy i dziedziniec areny: `plan.py`, `Props`.
+- Przeróbki modeli (R25): `art/zespol/miasto/{pomnik,plac-sciezek,koszary,strzelnica}`, `tools/kit/town_models.py`, `Data/Town/Models/*`;
+  4 pliki do ponownego importu w `art/zespol/miasto/do_importu`.
+
+## 2026-12-24 podpisy efektów broni (postac, `bron_podpis` v4)
+- `Data/WeaponFx`, `Logic/WeaponFxMotion`, `Util/WeaponFxLook`, `Util/CosmeticLook`, `CosmeticFxController`, `Vfx/PreviewFx`,
+  `Data/CosmeticStyles` (nowe style, `before`), `Data/VfxTextures.mist`; test `tests/weaponfx.spec`.
+- Szlif po krytyku, Lodowcowe Ostrze: biały rdzeń węższy o 1/3, klinga między otwartymi bryłami prawie biała, górne bryły
+  wystają o 0,2 studa dalej w bok (linia światła bez przerwy).
+- Narzędzia: `tools/postac/bron` (modele, rendery, plansze), `tools/studio/import_weapon_fx.luau`. Paczka:
+  `garderoba/do_importu/efekty-broni` + `CO-WGRAC-efekty-broni.txt`. Bez Studio.
+- Miasto, ciąg dalszy 2026-12-24: `city_massif_01..04`, `city_bridge_mage_02`, `city_townhall_01` v4 (art `gory-horyzont`, `most-maga`,
+  `ratusz`), `Data/Horizons`, `HorizonController`, `BridgeModels` (`tools/kit/bridge_models.py READY`), GLB w `do_importu`.
+
+## 2026-12-24: miasto, poprawki po zrzutach z gry
+- Noc (`Data/Maps`, `Config.LampLight`), teren przy Wielkich Schodach (`tools/kit/town_models.py` `plac_ground`), Koszarowa i domy (`docs/miasto/tools/plan.py`), ogrody przy Placu Czterech Ścieżek i Domu Kompanii (`extras.py`).
+## 2026-12-24 jaskinie R04b: wnętrze Zamarzniętej Twierdzy z Blendera (ocena 100)
+- Sztuka `art/zespol/jaskinie/twierdza/` (v4, koszary v5 z większym wyłomem, `WPISY.md`); `tools/kit/cave_models.py` (motyw `hold`) → GLB + `CO-WGRAC-jaskinie-R04b.txt` w
+  `do_importu/` i `Data/CaveModels/{Models/hold,Maps/frostpeak_hold}`.
+- `Data/CaveShapes.byMap.frostpeak_hold` i fixture, `Data/Ambience` (dwa dźwięki), test `cavemodels.spec`. Bez Studio.
+## 2026-12-24 jaskinie: poprawki wspólne po zrzutach z gry
+- `Logic/CaveModels` (`material`, `tone`, `fills`), `Util/CaveModels`, `DecorController` (`underKey`), `RegionLightController` (`ROOM_FIRST`),
+  `CaveLayout` (lina do stropu), `CaveTerrain.voxels` (brzeg mapy), `MonsterAssetVariants`, `tools/maps/cavehang.luau`, test `cavemodels.spec`. Bez Studio.
+
+## Miasto R26: życie na placach (2026-12-24)
+- Modele (`art/zespol/miasto/rynek-zycie` v2, `przedpola` v2): ogródek karczmy, podest herolda, wóz, stragan owoców,
+  skład kuźni, hałda rudy, strzelnica, kasa areny; `okna`: 33 poprawione GLB pod starymi nazwami (krzyże w oknach,
+  wyciąg lombardu, żuraw, odwrócone belki). Do importu: `art/zespol/miasto/do_importu`.
+- Kod: `TownGen/Furniture`, `TownFurniture`, `TownGen/Quays`, `Data/Kit`, `KitColors`, `docs/miasto/tools/plan.py`.
+
+## Miasto R27: poprawki po renderach (2026-12-24)
+- Hałda rudy v4, wóz z sianem v5, Most Maga v5 (cięte kryształy), plac przed koszarami; pliki: `docs/miasto/tools/plan.py`,
+  `Data/Town/BridgeModels`, `KitColors`, `TownGen/Furniture`, `TownTerrain`. Do importu 3 GLB (R27).
+## 2026-12-24 postac R15: Gwiezdna Suknia w grze, sort_imports dla modeli z zasobów
+- `tools/studio/sort_imports.luau`: `PackageLink` i punkty warstwy z `RootPart`. `roblox_b.py` + `Data/OutfitsB`, `Data/Cosmetics`,
+  `Data/OutfitDyes`, `barwniki.py` (`dyes_10.fbx`), `ui_shop_10.png`, `wardrobeshelf.spec`. Paczka: `garderoba/do_importu/R15-stroje` +
+  `CO-WGRAC-R15.txt`. Bez Studio.
+
+## 2026-12-24 postac R15: Smoczek v3 w grze
+- `Data/PetModels`, `Data/PetRigs` (`pet_drake`, pole `breath`), `Logic/PetFrame.SPREAD`, `Util/CosmeticLook` (emiter), `client/Vfx/PetBreath`,
+  `PetController`, `Anim/PetActor`, `Anim/PetRig`; `art/pets/pet_drake.glb`, `tools/anim/rigs/pet_drake.json`, `tools/pets/spec_dragon.py`,
+  `petrigs.spec`, obrazek na wiki. Paczka: `garderoba/do_importu/R15-zwierzaki`. Bez Studio.
+## 2026-12-24 jaskinie R05: przebudowa sal po zrzutach z gry
+- Sztuka `art/zespol/jaskinie/{leze,krypta,mchy,kurhan,kuznia,grota,nora,serce}/` (`vgra_*.jpg`, `WPISY.md`); `tools/kit/cave_models.py`,
+  `Data/CaveModels`, `Data/CaveShapes` i fixture; 8 paczek + `CO-WGRAC-jaskinie-R05.txt` w `do_importu/` (import od nowa).
+- `Data/Maps` (`maxParts` jaskiń), `tools/maps/caveview.py` (woda), test `cavemodels.spec`. Bez Studio.
+
+## 2026-12-24 poprawki po teście walki z bossem
+- `UI/HudSlots.bind` (`keep`, `absorb`, `put`), `DeathService`, `Logic/Respawn`, `Hud/DeathScreen`, `DungeonService.leaveNow`; testy
+  `hudslots.spec`, `respawn.spec`.
+
+## 2026-12-24 miasto R28: życie na Rynku, nowa skała, mniej części, domy przy pustych ulicach
+- 7 modeli: grajek, kwiaciarnia, beczkowóz (`Logic/TownFurniture.SCENES`, `TownGen/Furniture`), skała zamkowa ×2 (`Data/Kit` `cliff:a/b`),
+  fontanna w niszy i sztandar na murach tarasu (`TownGen/Structures.wallDecor`, test `walldecor.spec`). Paczka i `CO-WGRAC-miasto-R28.txt`
+  w `art/zespol/miasto/do_importu/`.
+- `tools/kit/collide_merge.py` `loosen` + `Data/Town/Models/*`; `KitPaint.tone`; `docs/miasto/tools/plan.py` (`INFILL_LINES`, plac przed
+  Wielką Kuźnią), `Data/Town/*`. Bez Studio.
+## 2026-12-24 postac R14: awans, 16 scen w grze
+- `Logic/LevelUpScene`, `Vfx/LevelUpFx`, `EffectsController`, `Vfx/PreviewFx`, `Logic/PreviewFxPlan`, `Wardrobe/Preview`, `Util/WornLight` (`carrier`,
+  `shining`), `Data/VfxTextures` (25), `Data/VfxMeshes` (`lu_crystal`), `Data/Cosmetics`; `tools/vfx/levelup_textures.py`, `tools/vfx/lu_crystal.py`,
+  `tools/postac/awans`; testy `levelupscene.spec`, `cosmetics2.spec`. Bez Studio.
+
+## 2026-12-24 postac R14: 6 śladów z własnym kształtem w grze
+- `Logic/TrailWalk`, `Logic/TrailPieces`, `client/Vfx/TrailFx`, `client/Vfx/PreviewTrail`, `client/Controllers/TrailController`, `Data/CosmeticStyles`,
+  `Data/VfxTextures` (18), `Util/CosmeticLook`; `tools/vfx/trail_draw.py`, `tools/postac/slady`; test `trailwalk.spec`. Bez Studio.
+
+## 2026-12-24 postac R16: ikony i paczka obrazów
+- `art/ui/ui_shop_11.png`, `Logic/UiArt` (`REDRAWN`, `remade`), `Logic/UiArtKeys`, `UI/UiArtState`, `PetPreview`, `ArenaWindow/Shop`, `SeasonPass`,
+  `tools/icons/import_ui.py` (`--new-sheet`), `tools/studio/write_image_ids.py`. Paczka: `garderoba/do_importu/R16-obrazy` + `CO-WGRAC-R16-obrazy.txt`.
+
+## 2026-12-24 jaskinie R05b: Kopalnia, Kopiec, Kryjówka i nazwy siatek
+- Sztuka `art/zespol/jaskinie/{kopalnia,kopiec,kryjowka}/`; `Data/CaveModels`, `Data/CaveShapes` i fixture; paczki `mine`, `warren`, `smugglers`
+  i sale bossów `azgor`, `morvane`, `vaelgrath` (krótsze nazwy) do importu od nowa.
+- `tools/kit/{cave_models,boss_halls}.py` (`mesh_name`), `Logic/CaveRooms.within`, `AreaController` (nazwa sali po teleporcie), testy
+  `cavemodels.spec`, `caverooms.spec`. Bez Studio.

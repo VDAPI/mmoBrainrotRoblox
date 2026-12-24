@@ -45,6 +45,33 @@ from vfx_draw import (  # noqa: E402
     wrap_blur,
 )
 
+from levelup_textures import (  # noqa: E402
+    draw_scorch,
+    draw_aurora_ground,
+    draw_aurora,
+    draw_band_soft,
+    draw_corona,
+    draw_fire_tongue,
+    draw_flower_petal,
+    draw_frost_arm,
+    draw_frost_star,
+    draw_light_shaft,
+    draw_moon_crescent,
+    draw_moon_full,
+    draw_moon_half,
+    draw_oath_ring,
+    draw_snow_streak,
+    draw_snow_whirl,
+    draw_snow_wind,
+    draw_storm_flake,
+    draw_rime,
+    draw_rune_sign,
+    draw_rune_sign_b,
+    draw_rune_sign_c,
+    draw_voice_arc,
+    draw_wolf_howl,
+    draw_wreath,
+)
 import trail_draw  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -1069,6 +1096,32 @@ SHADOW_STRANDS = (  # its middle at U = 0 and at its end, half its width, how fa
 )
 
 
+def draw_mist(key, w, h):
+    """Cold breath pouring down: torn strands hanging from a soft top, thinner and more ragged to the bottom."""
+    rng = rng_for(key)
+    torn = noise_sampler(value_noise(rng, w, h, 14, 3), w, h)
+    fine = noise_sampler(value_noise(rng, w, h, 34, 2), w, h)
+    # (centre at the top, at the bottom, half width, where it ends, density)
+    strands = [(0.5, 0.44, 0.13, 0.97, 0.8), (0.37, 0.24, 0.085, 0.8, 0.7), (0.64, 0.7, 0.095, 0.88, 0.75),
+               (0.45, 0.58, 0.07, 0.72, 0.6), (0.74, 0.86, 0.05, 0.62, 0.5), (0.28, 0.12, 0.045, 0.58, 0.5)]
+
+    def fn(x, y):
+        u, v, clear = x / w, y / h, 1.0
+        for i, (c0, c1, half, reach, dense) in enumerate(strands):
+            s = (v - 0.05) / (reach - 0.05)
+            if not 0 < s < 1:
+                continue
+            c = c0 + (c1 - c0) * s**1.3 + 0.03 * math.sin(6 * s + 1.9 * i) * s
+            wide = half * (0.5 + 0.9 * smoothstep(0, 0.35, s)) * (1 - s**2) ** 0.8
+            rag = (torn(x * 1.6 % w, (y * 0.45 + 60 * i) % h) - 0.5) * 0.16 * smoothstep(0.05, 0.6, s)
+            deep = wide + rag - abs(u - c)
+            hole = smoothstep(0.2, 0.55, fine(x, (y * 0.5 + 40 * i) % h) + 0.25 * (1 - s))
+            clear *= 1 - smoothstep(0, 0.07, deep) * dense * hole * smoothstep(0, 0.22, s) * (1 - 0.65 * s)
+        return 1 - clear
+
+    return multiply(blur(field(w, h, fn), 1.6), edge_window(w, h, 0.05, 0.03))
+
+
 def stretched(noise, times):
     """The noise drawn out along U `times` over, without its steps."""
 
@@ -1367,10 +1420,10 @@ def draw_paw_shade(key, w, h):
     return scale(blur(draw_paw("paw", w, h), w * 0.022), 1.35)
 
 
-def draw_aurora(key, w, h):
+def draw_aurora_curtain(key, w, h):
     """The curtain of an aurora, tiling along U: a sharp bright hem at the bottom, rays of light of uneven height rising
     from it and going out; the hem is white, the rays turn towards blue, so one tint gives two colours."""
-    rng = rng_for(key)
+    rng = rng_for("aurora")  # its key until 2026-12-24: the picture of the reviews
     waves = [(f, rng.uniform(0.5, 1) / f**0.35, rng.uniform(0, TAU)) for f in (2, 3, 5, 7, 11, 17, 23, 31)]
     slow = [(f, rng.uniform(0.6, 1), rng.uniform(0, TAU)) for f in (1, 2, 3, 5)]
 
@@ -1446,10 +1499,38 @@ TEXTURES = [
     # 2026-12-23 the Golden Aura: painted in its own colours (folds, glints), tinted only by the light of its flash
     ("foil", "foil.png", 1024, 1024, "particle", "8x8", 64, False, draw_foil),
     ("foilOne", "foil_one.png", 256, 256, "particle", None, None, False, draw_foil_one),
+    # 2026-12-23 the Ice Edge: mist pouring off the weapon
+    ("mist", "mist.png", 256, 256, "particle", None, None, False, draw_mist),
+    # 2026-12-23 the level-up scenes (Logic/LevelUpScene, levelup_textures.py)
+    ("bandSoft", "band_soft.png", 128, 64, "beam", None, None, True, draw_band_soft),
+    ("aurora", "aurora.png", 512, 256, "beam", None, None, True, draw_aurora),
+    ("runeSign", "rune_sign.png", 256, 256, "particle", None, None, False, draw_rune_sign),
+    ("frostStar", "frost_star.png", 512, 512, "particle", None, None, False, draw_frost_star),
+    ("moonCrescent", "moon_crescent.png", 512, 512, "particle", None, None, False, draw_moon_crescent),
+    ("moonHalf", "moon_half.png", 512, 512, "particle", None, None, False, draw_moon_half),
+    ("moonFull", "moon_full.png", 512, 512, "particle", None, None, False, draw_moon_full),
+    ("wolfHowl", "wolf_howl.png", 512, 512, "particle", None, None, False, draw_wolf_howl),
+    ("fireTongue", "fire_tongue.png", 256, 256, "particle", None, None, False, draw_fire_tongue),
+    ("corona", "corona.png", 512, 512, "beam", None, None, False, draw_corona),
+    ("flowerPetal", "flower_petal.png", 256, 512, "particle", None, None, False, draw_flower_petal),
+    ("runeSignB", "rune_sign_b.png", 256, 256, "particle", None, None, False, draw_rune_sign_b),
+    ("runeSignC", "rune_sign_c.png", 256, 256, "particle", None, None, False, draw_rune_sign_c),
+    ("frostArm", "frost_arm.png", 256, 512, "particle", None, None, False, draw_frost_arm),
+    ("rime", "rime.png", 512, 512, "beam", None, None, False, draw_rime),
+    ("lightShaft", "light_shaft.png", 256, 512, "particle", None, None, False, draw_light_shaft),
+    ("voiceArc", "voice_arc.png", 256, 256, "beam", None, None, False, draw_voice_arc),
+    ("wreath", "wreath.png", 512, 512, "beam", None, None, False, draw_wreath),
+    ("scorch", "scorch.png", 512, 512, "beam", None, None, False, draw_scorch),
+    ("auroraGround", "aurora_ground.png", 512, 512, "beam", None, None, False, draw_aurora_ground),
+    ("oathRing", "oath_ring.png", 512, 512, "beam", None, None, False, draw_oath_ring),
+    ("snowWind", "snow_wind.png", 512, 128, "beam", None, None, True, draw_snow_wind),
+    ("snowWhirl", "snow_whirl.png", 512, 512, "beam", None, None, False, draw_snow_whirl),
+    ("stormFlake", "storm_flake.png", 512, 512, "particle", None, None, False, draw_storm_flake),
+    ("snowStreak", "snow_streak.png", 256, 64, "particle", None, None, False, draw_snow_streak),
     # 2026-12-23 the trails (Data/CosmeticStyles `walk`)
     ("paw", "paw.png", 256, 256, "beam", None, None, False, draw_paw),
     ("hotStep", "hot_step.png", 256, 256, "beam", None, None, False, trail_draw.draw_hot_step),
-    ("aurora", "aurora.png", 512, 256, "beam", None, None, True, draw_aurora),
+    ("auroraCurtain", "aurora_curtain.png", 512, 256, "beam", None, None, True, draw_aurora_curtain),
     ("pawShade", "paw_shade.png", 128, 128, "beam", None, None, False, draw_paw_shade),
     ("nightVeil", "night_veil.png", 512, 256, "beam", None, None, True, trail_draw.draw_night_veil),
     ("snowClot", "snow_clot.png", 128, 128, "particle", None, None, False, trail_draw.draw_snow_clot),

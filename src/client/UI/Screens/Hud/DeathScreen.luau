@@ -561,8 +561,10 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		local d = use(death)
 		return if d and type(d.chosen) == "string" then d.chosen else nil
 	end)
-	local pick = scope:Computed(function(use): string
-		return use(chosen) or "city"
+	-- the marked tile: the pick, or the city while it acts at the countdown's end (not where the choice stays open)
+	local pick = scope:Computed(function(use): string?
+		local d = use(death)
+		return use(chosen) or (if d and d.stays ~= true then "city" else nil)
 	end)
 	-- walka-F: what "here" really is ("here" | "spawnPoint" | "entrance")
 	local place = scope:Computed(function(use): string

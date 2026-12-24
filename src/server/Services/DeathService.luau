@@ -14,7 +14,9 @@
 -- walka-F (audyt walka-smierc): the `death` branch carries `recap` (Logic/DeathRecap: who, the finishing blow, one tip,
 -- the last blows, from a small ring of the last Config.DeathRecap.hits blows fed by ResourceService.Damaged and the
 -- named blow of CombatService.CurrentBlow). One step: the place can be picked during the countdown (`chosen`) and acts
--- when it ends; no pick = the city at `deadline` as before. The city and the dungeon entrance give full health, only
+-- when it ends; no pick = the city then too (Logic/Respawn.atCountdownEnd, as the screen shows), or at `deadline` where
+-- the choice stays open (`stays`: a Cleric near the body, a boss fight one may return to, a paid or VIP skip).
+-- The city and the dungeon entrance give full health, only
 -- the paid death spot 1 HP; `place` tells what "here" really is. A party Cleric with Resurrection on the bar near the
 -- body = `cleric` (his name) and "Wait" (DeathWait: no auto return for Config.DeathRecap.waitSeconds). The body falls
 -- (CharacterService.PlayDeathFall). After a respawn the Player attribute "SpawnProtected" (true) marks the protection
@@ -86,6 +88,7 @@ type Pending = {
 	bloodMoon: boolean, -- S129: died on a Blood Moon map during the event
 	place: Respawn.Place, -- walka-F: what "here" really is ("here" | "spawnPoint" | "entrance")
 	chosen: Respawn.Choice?, -- walka-F: picked during the countdown, acts when it ends
+	stays: boolean, -- the choice stays open after the countdown (Logic/Respawn.staysOpen), else the city acts then
 	waiting: boolean, -- walka-F: waits for a Cleric (no auto return until `deadline`)
 	cleric: string?, -- walka-F: the party Cleric near the body (his name)
 }
@@ -362,6 +365,9 @@ local function onCountdown(player: Player, token: number)
 		return
 	end
 	local chosen: Respawn.Choice? = state.chosen
+	if not chosen and Respawn.atCountdownEnd(false, state.stays) == "rise" then
+		chosen = "city"
+	end
 	if chosen and not state.waiting then
 		local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
 		local price = if chosen == "here" and state.place == "here"
@@ -377,6 +383,8 @@ end
 -- Opens the choice now (paid respawn) and moves the deadline; walka-F: a place picked before acts at once.
 local function openChoice(player: Player, state: Pending)
 	local now = Workspace:GetServerTimeNow()
+	state.stays = true -- paid for (or the VIP's): time to choose
+	PlayerStateService.Set(player, { "death", "stays" }, true)
 	state.respawnAt = math.min(state.respawnAt, now)
 	state.deadline = now + Config.DeathChoiceTimeout
 	PlayerStateService.Set(player, { "death", "respawnAt" }, state.respawnAt)
@@ -410,6 +418,18 @@ local function clericNear(player: Player, state: Pending): string?
 	return nil
 end
 
+-- Whether the choice stays open after the countdown, kept current until it ends (the screen marks the city otherwise).
+local function setStays(player: Player, state: Pending)
+	if Workspace:GetServerTimeNow() >= state.respawnAt then
+		return
+	end
+	local stays = Respawn.staysOpen(state.cleric ~= nil, returnsLeft(player, state.mapId))
+	if stays ~= state.stays then
+		state.stays = stays
+		PlayerStateService.Set(player, { "death", "stays" }, stays)
+	end
+end
+
 -- walka-F: while dead, once a second: is a Cleric near? (party allies only, at most a few per dead player)
 local function watchCleric(player: Player, token: number)
 	while true do
@@ -422,6 +442,7 @@ local function watchCleric(player: Player, token: number)
 			state.cleric = name
 			PlayerStateService.Set(player, { "death", "cleric" }, name)
 		end
+		setStays(player, state)
 		task.wait(1)
 	end
 end
@@ -508,6 +529,7 @@ local function onDied(player: Player, source: string)
 		bloodMoon = blocked,
 		place = "here",
 		chosen = nil,
+		stays = false,
 		waiting = false,
 		cleric = nil,
 	}
@@ -515,6 +537,7 @@ local function onDied(player: Player, source: string)
 	local map = Maps.get(mapId)
 	state.place = if map and map.biome == "dungeon" then "entrance" else (placeHere(state))
 	state.cleric = clericNear(player, state)
+	state.stays = Respawn.staysOpen(state.cleric ~= nil, returnsLeft(player, mapId))
 	local recap = DeathRecap.build(rings[player] or {}, now, source, character.level, RECAP)
 	rings[player] = nil
 	pending[player] = state
@@ -528,6 +551,7 @@ local function onDied(player: Player, source: string)
 		bloodMoon = if blocked then true else nil,
 		place = state.place,
 		cleric = state.cleric,
+		stays = state.stays,
 		recap = recap,
 	})
 	log:info("%s died (%s), choice in %.1f s", player.Name, source, delay)

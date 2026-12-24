@@ -85,6 +85,15 @@ VfxMeshes.meshes = table.freeze({
 	fx_feather = { axis = "z", span = 1, anchor = "centre", material = "Neon", transparency = 0.2, timing = "hold" },
 	fx_crack = { axis = "x", span = 2, anchor = "centre", material = "Slate", transparency = 0, timing = "hold" },
 	fx_meteor = { axis = "x", span = 2, anchor = "centre", material = "Basalt", transparency = 0, timing = "hold" },
+	-- 2026-12-23 (tools/vfx/lu_crystal.py): a crystal of ice, its point at +Y; Vfx/LevelUpFx sizes it on every axis
+	lu_crystal = {
+		axis = "x",
+		span = 1,
+		anchor = "centre",
+		material = "SmoothPlastic",
+		transparency = 0.1,
+		timing = "hold",
+	},
 } :: { [string]: Spec })
 
 VfxMeshes.timing = table.freeze({

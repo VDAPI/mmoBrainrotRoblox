@@ -542,7 +542,7 @@ def main():
                 '\t\t\tsmall = { model = "%s", height = %s, centre = %s },' % (s['model'], tm.num(s['height']),
                                                                              tm.vec(s['centre'])), '\t\t},']
     add.append('\t},')
-    add.append('\tstatueColors = { braz = "#4F4536", zloto = "#C9A24A" },')
+    add.append('\tstatueColors = { posag_braz = "#4F4536", posag_zloto = "#C9A24A" },')
     add.append('\tstatues = {')
     for (cls, x, y, z, rot, h) in STATUES:
         add.append('\t\t{ class = "%s", p = %s, rot = %s, height = %s },' % (cls, tm.vec((x, y, z)), tm.num(rot % 360),

@@ -41,9 +41,13 @@ GLB = {
     "baza_kaplan": "R10/baza_kaplan/v5", "baza_lowca": "R10/baza_lowca/v3",
     "pan_choragwi": "R11/pan_choragwi/v3", "pogromca": "R11/pogromca/v3", "straz_switu": "R11/straz_switu/v4",
     "wilcza_skora": "R11/wilcza_skora/v4", "czarnoksieznik": "R12/czarnoksieznik/v3", "gwiezdny_mag": "R12/gwiezdny_mag/v3",
+    "druid_jesieni": "R13/druid_jesieni/v3", "cien": "R13/cien/v3", "hrabia": "R13/hrabia/v3",
+    "wladca_nocy": "R13/wladca_nocy/v3", "wedrowiec_zmierzchu": "R13/wedrowiec_zmierzchu/v3",
+    "gwiezdna_suknia": "R13/gwiezdna_suknia/v7",
 }
 FROM_FBX = ("straznik_bramy", "astrolog")
-HIDES_HAIR = {"wyrocznia", "wydmowy_biegacz", "zelazny_lord", "mieszczanin", "wedrowiec", "pogromca", "gwiezdny_mag"}
+HIDES_HAIR = {"wyrocznia", "wydmowy_biegacz", "zelazny_lord", "mieszczanin", "wedrowiec", "pogromca", "gwiezdny_mag", "cien",
+              "wedrowiec_zmierzchu"}
 TALL = {"gwiezdny_mag": 1.0}  # studs of hat over the usual picture: the camera steps back and up
 HAIR, FACE, HAIR_HEX, SKIN = "hair_short", "calm", "#6A4428", "#DDB08C"
 YAW = {"przod": 0, "34": -38, "tyl": 180, "gest": -25}  # gest: 3/4 with the greeting's raised arm (the Gestures tab)

@@ -696,6 +696,11 @@ boss({
 	look = { size = 2.8, aura = "#9FE0FF" },
 })
 
+-- kurhan R07: where Hrimvald's helpers rise, studs off the plaza's middle (Entities/Boss puts them 16 studs closer):
+-- the knights and the wolves in turn every 60 degrees round him
+local HRIMVALD_KNIGHTS: { { number } } = { { 0, -76 }, { 66, 38 }, { -66, 38 } }
+local HRIMVALD_WOLVES: { { number } } = { { 0, 76 }, { 66, -38 }, { -66, -38 } }
+
 -- S149: the world boss of the late game (Data/WorldBoss, WorldBossService): Hrimvald, the Forefather of Giants, wakes
 -- on the Frost Peaks at fixed times (Data/WorldBoss.schedule: 18:00 and 22:00 Polish time, 10:00 at the weekend too) for
 -- 10-20 players. No dungeon, no party scaling, no shield (an open-world boss is never
@@ -714,7 +719,8 @@ boss({
 	defMul = 1.4,
 	mresMul = 1.4,
 	speed = 0.8,
-	moveSpeed = 13,
+	-- kurhan R07 (plaza r 70 -> 135): 13 -> 16, a player's walk; in phase 3 (haste 1.2) 19.2, under the sprint (21.6)
+	moveSpeed = 16,
 	attack = "melee",
 	damageKind = "phys",
 	phases = { 0.7, 0.35 },
@@ -747,7 +753,7 @@ boss({
 			id = "glacierStomp",
 			shape = "circle",
 			target = "self",
-			radius = 16,
+			radius = 24, -- kurhan R07: a melee fighter hits him from up to 19 studs, 16 never reached them
 			windup = 2.2,
 			damage = 7.3,
 			cooldown = 22,
@@ -760,7 +766,7 @@ boss({
 			shape = "line",
 			target = "random",
 			count = 3,
-			length = 50,
+			length = 80,
 			width = 7,
 			windup = 2.0,
 			damage = 6.9,
@@ -828,11 +834,12 @@ boss({
 		},
 	},
 	summons = {
-		-- S149: helpers without a shield (an open-world boss is never invulnerable), no loot and no EXP
-		{ phase = 2, monster = "frozenKnight", level = 95, count = 3 },
-		{ phase = 2, monster = "iceWolf", level = 95, count = 3 },
-		{ phase = 3, monster = "frozenKnight", level = 95, count = 3 },
-		{ phase = 3, monster = "iceWolf", level = 95, count = 3 },
+		-- S149: helpers without a shield (an open-world boss is never invulnerable), no loot and no EXP; kurhan R07: they
+		-- rise half-way out (60 studs from the middle, HRIMVALD_*), behind the ranged fighters
+		{ phase = 2, monster = "frozenKnight", level = 95, count = 3, anchors = HRIMVALD_KNIGHTS },
+		{ phase = 2, monster = "iceWolf", level = 95, count = 3, anchors = HRIMVALD_WOLVES },
+		{ phase = 3, monster = "frozenKnight", level = 95, count = 3, anchors = HRIMVALD_KNIGHTS },
+		{ phase = 3, monster = "iceWolf", level = 95, count = 3, anchors = HRIMVALD_WOLVES },
 	},
 	haste = { [3] = 1.2 },
 	enrageAfter = 3600, -- owner 2026-10-20: 13 min -> 60 min (the boss stays up to 90 min, audit R01 P7)

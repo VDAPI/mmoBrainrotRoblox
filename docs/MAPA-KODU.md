@@ -58,15 +58,18 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   Pola wokół miasta (pierścień miasta i Dolina Młyńska): `Data/Farmland` (generuje `tools/maps/farmland_gen.luau`) →
   `Logic/Farmland` → `Logic/FarmBuild` (z `TownGen/Outside` i `LandGen`); podgląd `tools/maps/farmview.luau` + `farmtop.py`.
   Punkty orientacyjne otwartego świata (modele Blendera `world_*_01`): `Data/WorldModels` → `Logic/WorldModels` →
-  `server/World/WorldModelWriter` (generator danych `tools/kit/world_models.py`).
+  `server/World/WorldModelWriter` (generator danych `tools/kit/world_models.py`). Podgląd miejsca z danych gry: `tools/maps/placeview.luau` + `.py`.
 - **Wygląd postaci, garderoba**: `CosmeticService`, `CharacterService` → `UI/Screens/Wardrobe/` (`Model` = stan i
   czynności, reszta rysuje; kafelek `UI/Components/LookTile`, półka `Logic/WardrobeShelf`, układ `Logic/GearLayout.wardrobe`,
   projekt `docs/zespol/postac/OKNO.md`), `LookWindow` →
   `Data/ClassLooks`, `Data/LayeredOutfits`, `Data/Cosmetics`, `Data/CosmeticStyles` (wstęgi aur: `Logic/RibbonMotion`,
   `Util/RibbonLook`, `Controllers/RibbonController`, `Vfx/PreviewRibbons`), `Data/CosmeticLights` (światła:
-  `Logic/LightMotion`, `Util/LightLook`, limit `Logic/WornLights`), `Util/AvatarBuild`; ciało B i jego
+  `Logic/LightMotion`, `Util/LightLook`, limit `Logic/WornLights`), `Data/WeaponFx` (podpisy efektów broni:
+  `Logic/WeaponFxMotion`, `Util/WeaponFxLook`, `CosmeticFxController`, rendery `tools/postac/bron`), `Util/AvatarBuild`; ciało B i jego
   stroje: `Util/BodyB`, `Data/OutfitsB` (generuje `tools/postac/roblox_b.py`); ich barwniki: `Data/OutfitDyes`, `Logic/OutfitDye`,
   `tools/postac/barwniki.py`, `tools/studio/import_dyes.luau`; kolor barwnika w sklepach: `UI/DyeLook`.
+- **Efekt awansu**: `Logic/LevelUpScene` (16 scen), `client/Vfx/LevelUpFx` (świat i garderoba), `EffectsController`, `tools/postac/awans/`
+- **Ślady z kształtem**: `Logic/TrailWalk`, `Logic/TrailPieces`, `client/Vfx/TrailFx`, `client/Vfx/PreviewTrail`, `client/Controllers/TrailController`, `tools/postac/slady/`
 - **Kreator i okno „Wygląd”**: `UI/Screens/CharacterSelect/Creator`, `UI/Screens/LookWindow` z tych samych części:
   `UI/Components/LookPicker/` (zakładki, kafelki, suwaki), `UI/Components/LookPreview` (rzutnia, kadry `Logic/LookShots`),
   układ `Logic/LookLayout`, miniatury `Data/LookTiles`; projekt `docs/zespol/kreator/okno/OKNO.md`.
@@ -93,6 +96,8 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `paint/`, `vfx/`, `anim/` (klipy), `studio/` (skrypty do wklejenia w Studio), `audio/` (wgrywanie dźwięków), `wiki-renders/`.
 - **`maps/`**: podglądy map i jaskiń bez Studio (`regiondump`/`regionmap.py`, `regionview`, `cavedump`/`cavemap.py`)
   i generatory danych testów (`fixture_*.luau` → `tests/fixtures/`).
+- **`quest_room.luau`**: wolne koło, dojście od drogi i plac obozu dla każdego miejsca zadania
+  (`docs/zespol/swiat/MIEJSCA-MISJI.md`).
 - **`world_audit.luau`** + `world_audit_mesh.py`: sprawdzenie ustawionych modeli świata (dojście, grunt, nakładanie) po
   każdej zmianie w `Data/WorldModels` lub terenie; uruchamiane ręcznie (`TRAP`: pułapka bez wyjścia, `pit=x,z`: jedno miejsce).
 - **`diag/`**: jednorazowe diagnozy i zrzuty (`points_diag`, `boss_solo_diag`, `audit_first_hour`, `motionkeys`,

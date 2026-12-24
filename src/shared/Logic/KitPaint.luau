@@ -1,0 +1,81 @@
+--!strict
+-- How a Blender model of the city is painted (Util/KitAssets.paintNamed, 2026-12-24 after the night tests in the
+-- game): the colour of an imported mesh by its name, the tone the engine's materials need, the window panes. Pure.
+
+local KitPaint = {}
+
+-- The colour of the mesh `base` ("<part>" of "<part>__<Material>"). Import 3D names some parts after the GLB's mesh, not
+-- its object: the Rynek's planters came in as "ryn_lisc" for "ryn_donicab_lisc" and stood grey. Such a name keeps its
+-- first word and its ending, so without an exact entry the shortest one with both answers.
+function KitPaint.color(colors: { [string]: string }, base: string): string?
+	local exact = colors[base]
+	if exact then
+		return exact
+	end
+	local head, tail = string.match(base, "^([^_]+_)(.+)$")
+	if not head or not tail then
+		return nil
+	end
+	local best: string? = nil
+	for name in colors do
+		if
+			#name > #base
+			and string.sub(name, 1, #head) == head
+			and string.sub(name, -#tail - 1) == "_" .. tail
+			and (best == nil or #name < #best or (#name == #best and name < best))
+		then
+			best = name
+		end
+	end
+	return if best then colors[best] else nil
+end
+
+-- The city's tone: dark wood under the engine's Wood texture turned black at noon, dyed cloth glared.
+local WOOD = table.freeze({ Wood = true, WoodPlanks = true }) :: { [string]: boolean }
+local WOOD_LIFT = 1.45 -- times the brightness, less for lighter woods
+local WOOD_DARK = 0.42 -- the brightness (highest channel) from which wood stays as painted
+local CLOTH_SATURATION = 0.72
+-- Cool grey stone and iron under the city's blue sky light showed navy (game shots 2026-12-24: the Well of Mist's rock,
+-- the coal and tools of the forge's yard): such a grey keeps a third of its blue. Slate roofs stay as painted.
+local STONE = table.freeze({
+	Slate = true,
+	Marble = true,
+	Rock = true,
+	Basalt = true,
+	Concrete = true,
+	Cobblestone = true,
+	Metal = true,
+}) :: { [string]: boolean }
+local STONE_GREY = 0.24 -- the most (highest - lowest channel) / highest that still counts as grey
+local STONE_BLUE = 0.33
+
+-- The colour (0..1 channels) shown for `r, g, b` on `material`.
+function KitPaint.tone(r: number, g: number, b: number, material: string?): (number, number, number)
+	if material and WOOD[material] then
+		local v = math.max(r, g, b)
+		if v < WOOD_DARK then
+			local k = 1 + (WOOD_LIFT - 1) * math.min(1, (WOOD_DARK - v) / (WOOD_DARK * 0.4))
+			return r * k, g * k, b * k
+		end
+	elseif material == "Fabric" then
+		local grey = 0.3 * r + 0.59 * g + 0.11 * b
+		return grey + (r - grey) * CLOTH_SATURATION,
+			grey + (g - grey) * CLOTH_SATURATION,
+			grey + (b - grey) * CLOTH_SATURATION
+	elseif material and STONE[material] and b > r then
+		local v = math.max(r, g, b)
+		if (v - math.min(r, g, b)) / v <= STONE_GREY then
+			local grey = 0.3 * r + 0.59 * g + 0.11 * b
+			return grey + (r - grey) * STONE_BLUE, grey + (g - grey) * STONE_BLUE, grey + (b - grey) * STONE_BLUE
+		end
+	end
+	return r, g, b
+end
+
+-- Whether the glowing (Neon) mesh `base` is window glass ("t3f_okna", "dach_okna", "okna_przygaszone"): dark by day,
+-- warm at night (TownFxController "pane"). Lanterns, fires, runes and stained glass keep glowing.
+function KitPaint.pane(base: string): boolean
+	return string.find(base, "okna", 1, true) ~= nil
+end
+
+return KitPaint

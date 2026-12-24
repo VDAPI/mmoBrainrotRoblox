@@ -35,8 +35,8 @@ local WayDangers = {
 		-- guards are at the top of that, in bigger packs than the grounds' 1-4, with an Elite at each bridgehead
 		wiszacy_most = {
 			level = { 47, 52 },
-			respawn = { 30, 45 },
-			eliteRespawn = { 150, 240 },
+			respawn = { 60, 60 },
+			eliteRespawn = { 120, 120 },
 			guards = {
 				-- on the Blood Cliffs plateau before the canyon
 				{ at = { 3, 0.1 }, off = 0, kinds = { "wasteHyena", "salamander" }, count = 5 },
@@ -56,8 +56,8 @@ local WayDangers = {
 		-- a frost giant Elite by the Schronisko and a harpy Elite over the descent
 		szlak_olbrzymow = {
 			level = { 76, 82 },
-			respawn = { 30, 45 },
-			eliteRespawn = { 180, 270 },
+			respawn = { 60, 60 },
+			eliteRespawn = { 120, 120 },
 			guards = {
 				-- the canyon's mouth in Duskwood's north rim
 				{ at = { 6, 0.45 }, off = 0, kinds = { "snowLeopard" }, count = 4 },

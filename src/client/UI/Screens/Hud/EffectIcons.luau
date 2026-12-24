@@ -739,7 +739,11 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 				end
 				return
 			end
-			all:set(read(peek(props.Model), me))
+			local entries = read(peek(props.Model), me)
+			-- 2026-12-24 (lagi): nothing before and nothing now: the row's graph rests
+			if #entries > 0 or #peek(all) > 0 then
+				all:set(entries)
+			end
 			if openedAt > 0 and os.clock() - openedAt >= LIST_CLOSE then
 				openedAt = 0
 				listOpen:set(nil)

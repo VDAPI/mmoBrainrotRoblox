@@ -5,10 +5,12 @@ from wlosy import V
 
 from .beard_braided import band, plait
 from .beard_forked import bulk, cheeks, layer, moustache, shell
+from ._skorupa import mouth
 
 
 def build(seed=6):
     k = w.Kit(seed)
+    mouth(k)
     shell(k, bulk, n=15)
     for s in (1, -1):
         lay = layer(k, s)

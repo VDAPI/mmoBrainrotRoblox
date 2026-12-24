@@ -1390,7 +1390,8 @@ local supportedAt: { [Player]: number } = {}
 -- that window before dying. They get the EXP share and the quest credit, never gold or loot (owner's answer).
 function CombatService.ResolveKillCredit(monster: any): ({ Player }, { Player })
 	local top = monster:TopDamager()
-	if not top then
+	-- /testmode: a kill counts for nobody (required here: this file is at Luau's 200 locals)
+	if not top or require(script.Parent.Parent.TestMode).active() then
 		return {}, {}
 	end
 	local credit = { top }
@@ -1432,6 +1433,9 @@ end
 -- damage and is within credit.range, with their party members within range (alive). The level cap (S157) still applies.
 function CombatService.ResolveQuestCredit(monster: any, credit: { Player }): { Player }
 	local out: { Player } = table.clone(credit)
+	if require(script.Parent.Parent.TestMode).active() then
+		return out
+	end
 	local seen: { [Player]: boolean } = {}
 	for _, player in out do
 		seen[player] = true

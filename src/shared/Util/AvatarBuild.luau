@@ -1349,6 +1349,12 @@ local function placeHeadGroup(
 		end
 		local textured = part:FindFirstChildOfClass("SurfaceAppearance") ~= nil
 			or (part:IsA("MeshPart") and part.TextureID ~= "")
+		if part:IsA("MeshPart") and part.TextureID ~= "" then
+			warnOnce(
+				`texture:{entry.item.Name}`,
+				`{entry.item.Name}: its texture hides the look's colour, run tools/studio/sort_imports.luau`
+			)
+		end
 		part.Name = `Face_{group}`
 		part.Color = roleColor(role, hair, head.Color, eyes)
 		part.Material = if textured then Enum.Material.SmoothPlastic else roleMaterial(role.material, head)
@@ -2299,7 +2305,7 @@ end
 -- layers cut by body part. Each piece is welded where it stood on body B at rest, grown with its part (the sliders).
 -- The lit gem: a Neon ball with a PointLight (R04: Neon only when the glow has no light). `tint`: the dye on the main
 -- cloth (R11, BodyB.dye), the same on the layers and the pieces.
-local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean, tint: string?)
+local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean, tint: string?, bareHead: boolean?)
 	local def = OutfitsB.outfits[id]
 	local kit = BodyB.kit(id)
 	if not def or not kit then
@@ -2331,6 +2337,9 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean, tint: strin
 		warnOnce(`kitb:{id}`, `Assets.BodyB.{def.kit} has no __ref / __up / __fwd markers: no rigid pieces`)
 	end
 	for name, partName in def.pieces do
+		if bareHead and partName == "Head" then
+			continue
+		end
 		local to = ctx.part(partName)
 		local rest = OutfitsB.parts[partName]
 		local source = if frame and to and rest and (standIns or def.rigid[name]) then kitPiece(kit, name) else nil
@@ -2370,6 +2379,9 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean, tint: strin
 		table.insert(glows, def.glow)
 	end
 	for _, glow in glows do
+		if bareHead and glow.part == "Head" then
+			continue
+		end
 		local to = ctx.part(glow.part)
 		local rest = OutfitsB.parts[glow.part]
 		if not to or not rest then
@@ -2493,11 +2505,13 @@ end
 -- `rigid` (owner 2026-12-13, "another outfit on the statues' chest", the same in the wardrobe): the layered looks'
 -- rigid stand-ins instead of the layers, for a figure no layered clothing fits on: a ViewportFrame never fits one
 -- (the raw layers stood off the body in their rest pose) and neither does a statue without its Humanoid.
+-- `bareHead` (2026-12-24, the look windows): a body B outfit without what it wears on the head, all of the hair seen.
 function AvatarBuild.applyProcedural(
 	model: Model,
 	spec: CharacterLook.LookSpec,
 	preview: boolean?,
-	rigid: boolean?
+	rigid: boolean?,
+	bareHead: boolean?
 ): boolean
 	AvatarBuild.clearProcedural(model)
 	local blocky = BodyLooks.current().blocky -- Studio test 2026-11-01: a block head keeps its decal face
@@ -2590,16 +2604,19 @@ function AvatarBuild.applyProcedural(
 		placeLayered(ctx, layered, spec.kitColors)
 	end
 	if outfitB then
-		placeOutfitB(ctx, outfitB, preview == true or rigid == true, spec.bodyBTint)
+		placeOutfitB(ctx, outfitB, preview == true or rigid == true, spec.bodyBTint, bareHead)
 		kitWorn = true -- (the garments, shoes and catalog pieces it replaces stay off, as under a kit)
 	end
 	-- 2026-12-23 (head B): the hair under the headwear: a hairstyle cut at the hat's edge shows its lower part, the old
 	-- ones (no cut) hide under any
-	local hairMode: HeadB.HairMode = if outfitB
-		then HeadPieces.hairMode(outfitB)
+	local hairMode: HeadB.HairMode = if outfitB and bareHead
+		then "all"
+		elseif outfitB then HeadPieces.hairMode(outfitB)
 		elseif kitWorn and ClassKit.coversHair(spec.kit) then "none"
 		else "all"
 	local hatted = hairMode ~= "all"
+	-- postac R14: a hairstyle this outfit has no room for (Data/HeadB.OUTFIT_STYLES)
+	local unfit = outfitB ~= nil and not bareHead and spec.hair ~= nil and HeadPieces.hidesHair(outfitB, spec.hair.id)
 	local sculpted = wearsHeadB(ctx, spec)
 	-- owner 2026-11-01: and the look's catalog pieces (cape, pauldrons, hood), so a preview is the character in the game
 	if clothed then
@@ -2607,7 +2624,7 @@ function AvatarBuild.applyProcedural(
 		for _, item in spec.accessories do
 			local template = clothes and clothes:FindFirstChild(`a{item.id}`)
 			local covered = (kitWorn and spec.kitDrop ~= nil and spec.kitDrop[item.id] == true)
-				or (hatted and item.type == "Hair")
+				or ((hatted or unfit) and item.type == "Hair")
 			if template and template:IsA("Accessory") and not covered then
 				local worn = template:Clone()
 				worn:SetAttribute(ASSET_ATTRIBUTE, true)
@@ -2638,7 +2655,7 @@ function AvatarBuild.applyProcedural(
 	end
 	-- (f) hairstyle (owner 2026-12-07: not under a kit's hat or hood, ClassKit.coversHair); on the block head the face
 	-- kit's own (owner 2026-12-08 night), else the Roblox hair; on a sculpted head the hair made on it (Data/HeadB)
-	local bare = if sculpted then hairMode == "none" else hatted
+	local bare = unfit or (if sculpted then hairMode == "none" else hatted)
 	local hair = if bare or (spec.hair and spec.hair.hooded and not kitWorn) then nil else spec.hair
 	if hair and (hair.catalog == 0 or preview == true) then
 		ctx.color = Color3.fromHex(hair.color)

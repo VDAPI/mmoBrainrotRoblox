@@ -15,6 +15,7 @@ local Palette = require("@self/Palette")
 local Parts = require("@self/Parts")
 local Props = require("@self/Props")
 local Quays = require("@self/Quays")
+local Shore = require("@self/Shore")
 local Specials = require("@self/Specials")
 local Structures = require("@self/Structures")
 
@@ -33,6 +34,7 @@ TownGen.Palette = Palette
 TownGen.Parts = Parts
 TownGen.Props = Props
 TownGen.Quays = Quays
+TownGen.Shore = Shore
 TownGen.Specials = Specials
 TownGen.Structures = Structures
 
@@ -43,21 +45,36 @@ export type Build = Structures.Build
 export type Ground = Structures.Ground
 
 -- Every Build of the city in a fixed order: houses, walls (with towers and gatehouses), retaining walls, ramps,
--- bridges, lamps, special buildings, props, gardens, fillers (miasto R10), greens and quays (R11), street furniture (R13), outside. Server and client call it with the same plan and
+-- bridges, lamps, special buildings, props, gardens, fillers (miasto R10), greens and quays (R11), street furniture (R13), outside, the shore (R23). Server and client call it with the same plan and
 -- TownTerrain.heightAt and get identical lists (same names, same pieces), so the client can build the detail
 -- levels of what the server built as shell.
-function TownGen.all(city: any, ground: Ground): { Build }
+function TownGen.all(city: any, plan: Ground): { Build }
 	local out: { any } = {}
+	-- 2026-12-24: the generators ask for the same points two or three times: each height is worked out once
+	local columns: { [number]: { [number]: number } } = {}
+	local function ground(x: number, z: number): number
+		local column = columns[x]
+		if not column then
+			column = {}
+			columns[x] = column
+		end
+		local h = column[z]
+		if not h then
+			h = plan(x, z)
+			column[z] = h
+		end
+		return h
+	end
 	for _, lot in city.lots do
 		local bp, at = Houses.build(lot, ground, true) -- 2026-10-20: one kit slot per ordinary house
 		table.insert(out, { name = lot.id, tag = "house", bp = bp, at = at })
 	end
-	for _, key in { "walls", "retaining", "ramps", "bridges", "lamps" } do
+	for _, key in { "walls", "retaining", "wallDecor", "ramps", "bridges", "lamps" } do
 		for _, b in (Structures :: any)[key](city, ground) do
 			table.insert(out, b)
 		end
 	end
-	for _, mod in { Specials, Props, Gardens, Fillers, Greens, Quays, Furniture, Outside } :: { any } do
+	for _, mod in { Specials, Props, Gardens, Fillers, Greens, Quays, Furniture, Outside, Shore } :: { any } do
 		for _, b in mod.all(city, ground) do
 			table.insert(out, b)
 		end

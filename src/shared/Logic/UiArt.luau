@@ -351,10 +351,29 @@ function UiArt.cosmetic(id: string): string
 	return `kosmetyki/{id}`
 end
 
--- R11: an older outfit's picture on body B, next to its old one (which stays until the new sheet is uploaded).
-function UiArt.remadeOutfit(id: string): string
+-- R11: the new picture of a remade cosmetic (an older outfit on body B, REDRAWN), next to its old one, which stays until
+-- the new sheet is uploaded.
+function UiArt.remade(id: string): string
 	return UiArt.cosmetic(`{id}_b`)
 end
+
+-- R16: the cosmetics whose effect or model was remade and whose old picture is already in an uploaded sheet.
+UiArt.REDRAWN = table.freeze({
+	"levelup_embers",
+	"levelup_frost",
+	"levelup_gatherer",
+	"levelup_radiance",
+	"levelup_runes",
+	"levelup_s1_aurora",
+	"levelup_s1_hoarfrost",
+	"pet_dragon",
+	"trail_mist",
+	"trail_spark",
+	"trail_vip_thaw",
+	"weapon_frost",
+	"weapon_gladiator",
+	"weapon_holy",
+})
 
 -- R10: the class's own outfit (the wardrobe's "class outfit" tile).
 function UiArt.classOutfit(classId: string): string

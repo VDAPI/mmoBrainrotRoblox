@@ -45,10 +45,37 @@ end
 -- Smooth deterministic noise from sines, about 0..1 (S26: shared with the Meadows in Logic/TerrainLayers).
 TownTerrain.noise = TerrainLayers.sineNoise
 
+-- 2026-12-24 (the client's "Script timeout" on entering the world): how far (x, z) is from a point list's bounding box,
+-- a lower bound of its distance to the points' lines. The layers below skip a plateau, a ramp or the lake that is
+-- farther than its own reach; the heights are the same to the last bit (tests/townterrain.spec.luau).
+type Bounds = { x0: number, z0: number, x1: number, z1: number }
+local function boundsOf(pts: { { number } }): Bounds
+	local b = { x0 = math.huge, z0 = math.huge, x1 = -math.huge, z1 = -math.huge }
+	for _, p in pts do
+		b.x0, b.x1 = math.min(b.x0, p[1]), math.max(b.x1, p[1])
+		b.z0, b.z1 = math.min(b.z0, p[2]), math.max(b.z1, p[2])
+	end
+	return b
+end
+local function past(b: Bounds, x: number, z: number): number
+	return math.max(b.x0 - x, x - b.x1, b.z0 - z, z - b.z1)
+end
+local PLATEAU_BOUNDS: { Bounds } = {}
+for i, plateau in T.plateaus do
+	PLATEAU_BOUNDS[i] = boundsOf(plateau.poly :: any)
+end
+local RAMP_BOUNDS: { Bounds } = {}
+for i, ramp in T.ramps do
+	RAMP_BOUNDS[i] = boundsOf(ramp.pts :: any)
+end
+
 -- Road height and ramp at (x, z) when the point lies on a ramp band (nearest ramp wins), else nil.
 function TownTerrain.rampAt(x: number, z: number): (number?, any)
 	local bestD, bestY, bestRamp = math.huge, nil :: number?, nil :: any
-	for _, ramp in T.ramps do
+	for r, ramp in T.ramps do
+		if past(RAMP_BOUNDS[r], x, z) > ramp.w / 2 then
+			continue
+		end
 		local pts = ramp.pts
 		for i = 1, #pts - 1 do
 			local a, b = pts[i], pts[i + 1]
@@ -70,15 +97,24 @@ local ROCK: { { number } } = (RIVER.rock or {}) :: any
 local CHANNELS: { { pts: { { number } }, w: number } } = (
 	RIVER.channels or { { pts = RIVER.pts, w = RIVER.width } }
 ) :: any
-function TownTerrain.water(x: number, z: number): (number, number)
+local LAKE_BOUNDS = boundsOf(LAKE)
+local CHANNEL_BOUNDS: { Bounds } = {}
+for i, ch in CHANNELS do
+	CHANNEL_BOUNDS[i] = boundsOf(ch.pts)
+end
+-- `reach` (optional): the caller only needs values with e below it (or r below 1): a water farther away is left out.
+function TownTerrain.water(x: number, z: number, reach: number?): (number, number)
 	local e, r = math.huge, math.huge
-	for _, ch in CHANNELS do
+	for i, ch in CHANNELS do
+		if reach and past(CHANNEL_BOUNDS[i], x, z) > ch.w / 2 + reach then
+			continue
+		end
 		local d = TownGeom.lineDist(ch.pts, x, z)
 		local half = ch.w / 2
 		e = math.min(e, d - half)
 		r = math.min(r, d / half)
 	end
-	if #LAKE > 0 then
+	if #LAKE > 0 and not (reach and past(LAKE_BOUNDS, x, z) > reach) then
 		local inLake = TownGeom.inPoly(LAKE, x, z)
 		local inRock = #ROCK > 0 and TownGeom.inPoly(ROCK, x, z)
 		local el
@@ -185,8 +221,9 @@ local function plan(
 	local h = 0
 	local free = true
 	local wet = false
-	local dWall = TownGeom.edgeDist(city.wall, x, z)
 	local inside = TownGeom.inPoly(city.wall, x, z)
+	-- (only the ground outside the walls reads the distance to them)
+	local dWall = if inside then 0 else TownGeom.edgeDist(city.wall, x, z)
 	if not inside then
 		local o = T.outside
 		local rise = rimRise(x, z, open or OPEN_SIDES)
@@ -200,14 +237,17 @@ local function plan(
 	-- R15 audit (2026-12-22): outside, a plateau's fall-off sinks by up to WALL_FOOT at the wall's foot (gone 20 out,
 	-- where the moat has passed): the castle hill's bank stood 25-28 high before a wall topped at 30 (plan.py height_at)
 	local foot = if inside then 1 else 1 - TownTerrain.WALL_FOOT * (1 - smoothstep(dWall / 20))
-	for _, plateau in T.plateaus do
-		local d = if TownGeom.inPoly(plateau.poly, x, z) then 0 else TownGeom.edgeDist(plateau.poly, x, z)
+	for i, plateau in T.plateaus do
 		local blend = if inside then plateau.blend else math.max(plateau.blend, T.outside.fade)
 		local py = plateau.y
 		if northOpen and plateau.id == "ridge" then
 			py = TownTerrain.OPEN_RIDGE_Y
 			blend = math.max(blend, TownTerrain.OPEN_RIDGE_BLEND)
 		end
+		if past(PLATEAU_BOUNDS[i], x, z) > blend then
+			continue
+		end
+		local d = if TownGeom.inPoly(plateau.poly, x, z) then 0 else TownGeom.edgeDist(plateau.poly, x, z)
 		if d <= 0 then
 			h = math.max(h, py)
 		elseif d < blend then
@@ -250,7 +290,7 @@ local function plan(
 		end
 	end
 	local river = T.river
-	local e, ratio = TownTerrain.water(x, z)
+	local e, ratio = TownTerrain.water(x, z, river.bank)
 	local brim = river.water + 0.5
 	if ratio < 1 then
 		h = river.bed + (brim - river.bed) * ratio ^ 4
@@ -608,7 +648,8 @@ function TownTerrain.materialAt(
 		end
 	end
 	if (TownTerrain.water(x, z)) < river.bank then
-		return "Mud"
+		-- the critic, 2026-12-24: the high banks (the mage's isle) were brown slopes; above the wash they are bare rock
+		return if slope > STEEP and h > TownTerrain.WATER_LEVEL + 3 then "Rock" else "Mud"
 	end
 	if slope > STEEP then
 		return "Rock"

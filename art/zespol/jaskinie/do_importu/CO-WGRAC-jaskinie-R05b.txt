@@ -1,0 +1,10 @@
+Jaskinie R05b: Opuszczona Kopalnia, Gobliński Kopiec, Kryjówka Przemytników (3 pliki GLB), import OD NOWA
+
+Nowe paczki zastępują stare o tych samych nazwach (stara paczka z nowym kodem oznacza brakujące modele).
+
+Jak: Import 3D w Studio (bez łączenia siatek w jedną), zostaw w Workspace, potem tools/studio/sort_imports.luau
+w Command Bar (-> ReplicatedStorage.Assets.Kit.cave). Sprawdź liczbę siatek (bez znacznika __ref) i zapisz miejsce.
+
+  cave_pack_mine_01.glb         Opuszczona Kopalnia (siatki: 153)
+  cave_pack_warren_01.glb       Gobliński Kopiec (siatki: 171)
+  cave_pack_smugglers_01.glb    Kryjówka Przemytników (siatki: 166)

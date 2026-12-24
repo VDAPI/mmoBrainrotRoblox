@@ -114,6 +114,23 @@ local call = game:GetService("Players").LocalPlayer:WaitForChild("AnimLabCall", 
 return call:Invoke("freeze 0.21")
 ```
 
+**Komendy admina z MCP po stronie serwera:** `ServerStorage.AdminCall` (tylko Studio; `BindableFunction`, bo
+`execute_luau` ma własną kopię modułów): linia komendy (i opcjonalnie nazwa gracza, domyślnie pierwszy na serwerze) na
+wejściu, JSON `{ ok, error?, lines }` na wyjściu. Atak albo zdarzenie bossa: `boss cast <boss> [id]` (bez id: lista;
+czeka do 8 s na koniec trwającego ciosu, więc odpowiedź przychodzi z początkiem nowego).
+
+```lua
+-- execute_luau(datamodel_type = "Server")
+return game:GetService("ServerStorage").AdminCall:Invoke("boss cast vaelgrath flight")
+```
+
+**Tryb testowy (`testmode`, tylko Studio):** Play zapisuje prawdziwe postacie, więc przed oglądaniem walk, jaskiń czy
+umiejętności jako **pierwszą** komendę wywołaj `AdminCall:Invoke("testmode")`. Od tej chwili do końca Play: profile
+zapisują się takie, jakie były przy włączeniu, poczta, gildie, aukcje i rankingi działają w pamięci, nie ma EXP, łupu,
+`bossSeen` ani prób bossów, a ciernie, riposta i odbicia nie działają. Konsola serwera przypomina o tym co minutę
+(`[TestMode]`), `Workspace:GetAttribute("TestMode")` = true. Wyłącza go tylko zatrzymanie Play. Kod: `src/server/TestMode.luau`,
+`Logic/TestMode`; nowy zapis poza `DataService.HasDataStoreAccess` musi pytać `TestMode.active()`.
+
 Ta sama komenda w czacie (`user_keyboard_input`: `textInput = "/animlab freeze 0.21"`, potem `Return`) idzie przez
 serwer, ale nic nie zwraca. Zrzut: `/animlab cam <nazwa>` (albo `cam` przez `AnimLabCall`), potem `screen_capture` bez
 parametrów kamery; jeśli `screen_capture` w Play uwzględnia `camera_position`, można podać liczby z `cam` wprost.
@@ -353,6 +370,8 @@ rysuje cząsteczek ani promieni) dają dawny wygląd z neonowych części.
 | `darkSpark` | `dark_spark.png` | cząsteczka | ciemna kropla (S113: trafienie w ciało) |
 | `foil`, `foilOne` | `foil.png` (flipbook 8×8, `oneShot`), `foil_one.png` | cząsteczka | płatki złotej folii (Złota Aura, 2026-12-23): jedyne malowane własnym kolorem (`painted`: złoto, cienie fałd, błysk; barwi je tylko kolor błysku); `foilOne` = płatek w garderobie. Do wgrania, zapas `iceShard` |
 | `shadowBody`, `shadowRim` | `shadow_body.png`, `shadow_rim.png` | smuga | połowa wstęgi aury: cała przy U = 0, w strzępach przy U = 1, dół obrazka = zewnętrzny brzeg (Aura Cienia). Do wgrania razem, zapas `trailSoft` |
+| 25 kluczy od `bandSoft` do `snowStreak` | `art/vfx/`, `tools/vfx/levelup_textures.py` | wiązka, obraz, koło na ziemi | sceny awansu (`Logic/LevelUpScene`, 2026-12-24); `painted` = własne kolory. Do wgrania, zapas w polu `stand` |
+| 18 kluczy od `paw` do `starThread` | `art/vfx/`, `tools/vfx/trail_draw.py` | wiązka | ślady z `walk` (2026-12-24): `paw`, `pawShade` łapa; `auroraCurtain`, `nightVeil`, `starThread` zorze; `hotStep`, `sparkShard` iskry; `melt*`, `spring*` roztopy; `mist*` mgła; `snow*` Zawieja (nie wgrywać, w przeróbce). Bez zapasu: do wgrania stare warstwy |
 
 **Wgranie (gdy trzeba ponownie):**
 1. Studio z miejscem gry, zalogowany jako właściciel gry (VDaPii; obrazki z innego konta mogą się nie wczytać).

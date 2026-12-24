@@ -604,7 +604,7 @@ models.cave_morvane_sarkofag_straznika_01 = {
 			m = "Limestone",
 		} :: any,
 		{
-			n = "cave_morvane_sarkofag_straznika_01_zelazo__CorrodedMetal",
+			n = "cave_morvane_sarkofag_straznika_01_zelazo__Corrode",
 			part = "zelazo",
 			c = { 0, -2.405, 5.077 },
 			s = { 21.952, 12.275, 11.588 },

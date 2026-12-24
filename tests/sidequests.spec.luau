@@ -925,7 +925,7 @@ describe("Ashen side arcs (S107)", function()
 					end
 				end
 			end
-			-- the reach of the Avenue and the escort to the Buried King are the sites themselves (Areas/ashen SITES)
+			-- the reach of the Avenue and the escort to the Buried King are at the sites (Areas/ashen SITES)
 			local avenue = assert(Quests.Side.get("side_ash_avenue")).objectives[1]
 			expect(avenue.type).toBe("reach")
 			expect(avenue.x).toBe(sites.kingsAvenue.x)
@@ -933,8 +933,9 @@ describe("Ashen side arcs (S107)", function()
 			expect(avenue.place).toBe("place.kingsAvenue")
 			local king = assert(Quests.Side.get("side_ash_king")).objectives[1]
 			expect(king.type).toBe("escort")
-			expect(king.x).toBe(sites.buriedKing.x)
-			expect(king.z).toBe(sites.buriedKing.z)
+			-- 2026-12-24: at the foot of the king's dune, where Ezra comes from (its top is 18 studs up)
+			expect(king.x).toBe(sites.buriedKing.x - 22)
+			expect(king.z).toBe(sites.buriedKing.z - 26)
 			expect(king.place).toBe("place.buriedKing")
 			local wells = assert(Quests.Side.get("side_ash_wells")).objectives[1]
 			expect(wells.type).toBe("escort")

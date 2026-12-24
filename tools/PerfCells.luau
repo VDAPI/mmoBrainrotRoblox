@@ -144,7 +144,8 @@ function PerfCells.analyse(mapId: string, builds: { any }): Report
 		}
 		table.insert(summary, sum)
 		for _, piece in bp.pieces do
-			local lodKey = piece.lod :: string
+			-- miasto R24: the fields' plain look ("far", the client's) reaches as far as the shell and is counted with it
+			local lodKey = if piece.lod == "far" then "shell" else piece.lod :: string
 			if lodKey == "shell" or lodKey == "detail" or lodKey == "fine" then
 				(sum :: any)[lodKey] += 1
 			end
@@ -158,7 +159,7 @@ function PerfCells.analyse(mapId: string, builds: { any }): Report
 			end
 			local x, z = place(build.at, piece.p)
 			local cell = cellAt(x, z)
-			local lod = piece.lod :: string
+			local lod = lodKey
 			if lod == "shell" then
 				cell.shell += 1
 				totals.shell += 1
@@ -415,7 +416,7 @@ local function caveBuilds(mapId: string, builds: { any }): { any }
 		local lights, pieces, kits = {}, {}, {}
 		for _, l in place.lights or {} do
 			local x, y, z = CaveModels.point(place, l.p)
-			table.insert(lights, { p = { x, y, z }, range = l.range, tag = TownModels.lightTag(l.color) })
+			table.insert(lights, { p = { x, y, z }, range = l.range, tag = l.tag or TownModels.lightTag(l.color) })
 		end
 		for _, p in data.fires or {} :: { { number } } do
 			local x, y, z = CaveModels.point(place, p)
@@ -430,6 +431,14 @@ local function caveBuilds(mapId: string, builds: { any }): { any }
 			tag = "model",
 			at = { x = 0, y = 0, z = 0, rot = 0 },
 			bp = { pieces = pieces, lights = lights, kits = kits },
+		})
+	end
+	for i, l in CaveModels.fills(mapId) do
+		table.insert(out, {
+			name = `RoomLight_{i}`,
+			tag = "model",
+			at = { x = 0, y = 0, z = 0, rot = 0 },
+			bp = { pieces = {}, lights = { { p = l.p, range = l.range, tag = "light" } }, kits = {} },
 		})
 	end
 	return out

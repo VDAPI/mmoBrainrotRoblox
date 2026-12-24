@@ -32,6 +32,12 @@ OUT = os.path.join(ART, 'do_importu')
 WARM, COLD = '#FFBA75', '#B1D2FF'
 
 
+def fill(color, b):
+    """Two lamps high over the entry and the middle of the ring: the engine drops lamps far from the camera, so the floor
+    round the fighters needs its own light."""
+    return [(0, 30, 34, color, 60, b), (0, 34, -22, color, 60, b)]
+
+
 def steps(n, x, front, rise, run, back, top):
     """A flight of `n` steps of boxes as wide as x, each reaching back to `back`."""
     return [(-x, front + run * k, top - 6, x, back, top - rise * (n - 1 - k)) for k in range(n)]
@@ -70,13 +76,13 @@ HALLS = {
             'kly_wejscia': [(-24.6, -2.4, -1, -16.4, 2.4, 14), (16.4, -2.4, -1, 24.6, 2.4, 14)],
             'tron_cialo': 10, 'sciana_e': 12, 'sciana_w': 12, 'pomost': 4, 'wieza': 5, 'wieza_niska': 5, 'wieza_ruina': 4,
             'lup_skrzynie': 3, 'lup_woz': 3},
-        'lights': [(31, 12.5, -88, WARM, 60, 3), (-31, 12.5, -88, WARM, 60, 3), (70.98, 12.5, -42.35, WARM, 44, 2.2),
-                   (-72.82, 12.5, -37.95, WARM, 44, 2.2), (70.98, 12.5, 22.35, WARM, 44, 2.2), (-68.87, 12.5, 26.62, WARM, 44, 2.2),
-                   (95.5, 24.5, -33.5, WARM, 44, 2.2), (-95.5, 24.5, -33.5, WARM, 44, 2.2), (0, 34, -106, '#FFA861', 30, 1.6),
-                   (0, 56, -139, COLD, 60, 3)],
-        'light': {'ambient': '#666E80', 'outdoorAmbient': '#4C5466', 'fogColor': '#1A1F2A', 'tint': '#EEF0FA', 'fogEnd': 440,
+        'lights': [(31, 12.5, -88, WARM, 60, 1.1), (-31, 12.5, -88, WARM, 60, 1.1), (70.98, 12.5, -42.35, WARM, 48, 1.5),
+                   (-72.82, 12.5, -37.95, WARM, 48, 1.5), (70.98, 12.5, 22.35, WARM, 48, 1.5), (-68.87, 12.5, 26.62, WARM, 48, 1.5),
+                   (95.5, 24.5, -33.5, WARM, 44, 1.4), (-95.5, 24.5, -33.5, WARM, 44, 1.4), (0, 56, -139, COLD, 60, 1.6),
+                   *fill('#F0D2AC', 1.1)],
+        'light': {'ambient': '#9EA4B2', 'outdoorAmbient': '#7C8494', 'fogColor': '#1A1F2A', 'tint': '#EEF0FA', 'fogEnd': 440,
                   'saturation': 0, 'atmosphere': {'density': .24, 'haze': .25, 'glare': 0, 'color': '#242D3E', 'decay': '#12161E'},
-                  'colors': {'Rock': '#454C57', 'Slate': '#3E4450', 'Ground': '#39322B'}},
+                  'colors': {'Rock': '#5C6470', 'Slate': '#545B68', 'Ground': '#5E5244'}},
     },
     'morvane': {
         'map': 'dungeon_duskwood', 'art': 'sala-morvane/v2.glb', 'place': 'sala-morvane/rozmieszczenie.json', 'holder': 'medalion',
@@ -102,11 +108,12 @@ HALLS = {
             'portal': [(-13, -1.6, -1, -8, 3, 17), (8, -1.6, -1, 13, 3, 17)]},
         'lights': [(-20, 7, -96, '#FFB066', 26, .8), (20, 7, -96, '#FFB066', 26, .8), (60.9, 19, -64.9, '#FFB066', 36, 1.3),
                    (-60.9, 19, -64.9, '#FFB066', 36, 1.3), (76, 19, 20.7, '#FFB066', 36, 1.3), (-76, 19, 20.7, '#FFB066', 36, 1.3),
-                   (0, 11, -108, '#A9C8E8', 30, 1.6), (0, 34, -149, '#8FB0E0', 40, 2.4)],
+                   (0, 11, -108, '#A9C8E8', 30, 1.6), (0, 34, -149, '#8FB0E0', 40, 2.4),
+                   *fill('#BCC8EC', 1)],
         'spots': [((-11, 56, -111), (0, 33, -132), '#C4D8F6', 60, 5, 88)],
-        'light': {'ambient': '#727A9A', 'outdoorAmbient': '#5C6484', 'fogColor': '#141824', 'tint': '#E8EAFF', 'fogEnd': 440,
+        'light': {'ambient': '#989EBA', 'outdoorAmbient': '#787EA0', 'fogColor': '#141824', 'tint': '#E8EAFF', 'fogEnd': 440,
                   'saturation': -.04, 'atmosphere': {'density': .28, 'haze': .2, 'glare': 0, 'color': '#20263A', 'decay': '#10121E'},
-                  'colors': {'Slate': '#40424C', 'Basalt': '#18181E'}},
+                  'colors': {'Slate': '#565966', 'Basalt': '#3A3B46'}},
     },
     'azgor': {
         'map': 'dungeon_ashen', 'art': 'sala-azgor/v2a.glb', 'place': 'sala-azgor/v2a_ustawienie.json', 'holder': 'posadzka',
@@ -127,10 +134,10 @@ HALLS = {
         'lights': [(0, 20, -111, '#FF7A30', 36, 3), (0, 10, -90, '#FF8A48', 60, 2), (46, 9, -96, '#FF8A48', 34, 1.3),
                    (-46, 9, -96, '#FF8A48', 34, 1.3), (76, 34, -44, '#BCC8E0', 52, 1.5), (-76, 34, -44, '#BCC8E0', 52, 1.5),
                    (84, 32, 4, '#BCC8E0', 48, 1.4), (-84, 32, 4, '#BCC8E0', 48, 1.4), (26, 46, -74, '#A9BCE0', 46, 1.2),
-                   (-26, 46, -74, '#A9BCE0', 46, 1.2)],
-        'light': {'ambient': '#626C80', 'outdoorAmbient': '#50586A', 'fogColor': '#20222A', 'tint': '#ECF0F6', 'fogEnd': 480,
+                   (-26, 46, -74, '#A9BCE0', 46, 1.2), *fill('#E8CDB4', 1.2)],
+        'light': {'ambient': '#A2A8B6', 'outdoorAmbient': '#80889A', 'fogColor': '#20222A', 'tint': '#ECF0F6', 'fogEnd': 480,
                   'saturation': 0, 'atmosphere': {'density': .24, 'haze': .25, 'glare': 0, 'color': '#2C303C', 'decay': '#1A1A1E'},
-                  'colors': {'Basalt': '#2C2F38', 'Slate': '#33363F', 'CrackedLava': '#FF6A14'}},
+                  'colors': {'Basalt': '#4A4D58', 'Slate': '#545863', 'CrackedLava': '#FF6A14'}},
     },
     'vaelgrath': {
         'map': 'dungeon_frostpeak', 'art': 'sala-vaelgrath/v3a.glb', 'place': 'sala-vaelgrath/v3a_ustawienie.json', 'holder': 'tafla',
@@ -154,11 +161,11 @@ HALLS = {
             'zebro': 1, 'zebro_zlamane': 1, 'skarb_a': 1, 'skarb_b': 1, 'smialek_a': 1, 'smialek_b': 1, 'smialek_zakon': 1,
             'kolce_a': 2, 'kolce_b': 1, 'kaskada': 3, 'zuchwa': 3},
         'lights': [(0, 32, -126, '#4FC8D8', 40, 4), (25.5, 62, -121, '#58E8E8', 10, 1.2), (-25.5, 62, -121, '#58E8E8', 10, 1.2),
-                   (40, 42, -68, '#B4D0E8', 60, 2.2), (-40, 42, -68, '#B4D0E8', 60, 2.2)],
+                   (40, 42, -68, '#B4D0E8', 60, 2.2), (-40, 42, -68, '#B4D0E8', 60, 2.2), *fill('#BCD6EC', .9)],
         'spots': [((0, 74, -110), (0, 18, -104), '#C2F0EC', 60, 1.6, 50)],
-        'light': {'ambient': '#586478', 'outdoorAmbient': '#465064', 'fogColor': '#101822', 'tint': '#EAF2FA', 'fogEnd': 460,
+        'light': {'ambient': '#8492A8', 'outdoorAmbient': '#687488', 'fogColor': '#101822', 'tint': '#EAF2FA', 'fogEnd': 460,
                   'saturation': 0, 'atmosphere': {'density': .24, 'haze': .2, 'glare': 0, 'color': '#16222F', 'decay': '#0B1119'},
-                  'colors': {'Glacier': '#3E4E60', 'Ice': '#2A3744', 'Slate': '#344252'}},
+                  'colors': {'Glacier': '#506378', 'Ice': '#40536A', 'Slate': '#465668'}},
     },
 }
 
@@ -186,10 +193,11 @@ def load(boss, hall):
             slots.add(slot)
             used, index = np.unique(tri, return_inverse=True)
             points, tri = v[used], index.reshape(-1, 3)
-            part = f'{name}_{slot}__{hall["materials"][slot]}'
+            part = base.mesh_name(f'{name}_{slot}__{hall["materials"][slot]}')
             me = bpy.data.meshes.new(part)
             me.from_pydata(points.tolist(), [], tri.tolist())
             new = bpy.data.objects.new(part, me)
+            assert new.name == part, f'two meshes named {part}'
             me.materials.append(m)
             smooth = [p.use_smooth for p in ob.data.polygons if p.material_index == i]
             if len(smooth) == len(me.polygons):

@@ -20,6 +20,8 @@ local PetRigs = require("../Data/PetRigs")
 local RibbonLook = require("./RibbonLook")
 local TrailWalk = require("../Logic/TrailWalk")
 local VfxTextures = require("../Data/VfxTextures")
+local WeaponFx = require("../Data/WeaponFx")
+local WeaponFxLook = require("./WeaponFxLook")
 local WornLight = require("./WornLight")
 
 local CollectionService = game:GetService("CollectionService")
@@ -249,7 +251,7 @@ end
 local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, name: string): ParticleEmitter
 	local e = Instance.new("ParticleEmitter")
 	e.Name = name
-	e.Color = colorOf(l.color, c1, c2)
+	e.Color = if l.tone then ColorSequence.new(Color3.fromHex(l.tone)) else colorOf(l.color, c1, c2)
 	e.LightEmission = l.light
 	e.LightInfluence = l.influence or 1 - l.light
 	e.Rate = l.rate
@@ -283,7 +285,7 @@ local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, nam
 	e.Acceleration = Vector3.new(0, l.rise, 0)
 	e.Drag = l.drag or 0
 	e.LockedToPart = l.locked == true
-	e.Rotation = NumberRange.new(0, 360)
+	e.Rotation = if l.tilt then NumberRange.new(-l.tilt, l.tilt) else NumberRange.new(0, 360)
 	if l.spin then
 		e.RotSpeed = NumberRange.new(-l.spin, l.spin)
 	end
@@ -600,55 +602,101 @@ local function weaponParts(weapon: BasePart): { BasePart }
 	return out
 end
 
+-- A bare copy of a weapon's part: its shape only.
+local function plainCopy(source: BasePart): BasePart
+	local copy = source:Clone()
+	for _, child in copy:GetChildren() do
+		if not child:IsA("SpecialMesh") then
+			child:Destroy()
+		end
+	end
+	copy.Name = WEAPON_FX
+	copy.Anchored = false
+	copy.CanCollide = false
+	copy.CanQuery = false
+	copy.CanTouch = false
+	copy.Massless = true
+	copy.CastShadow = false
+	if copy:IsA("MeshPart") then
+		copy.TextureID = ""
+	end
+	local mesh = copy:FindFirstChildOfClass("SpecialMesh")
+	if mesh then
+		mesh.TextureId = ""
+	end
+	return copy
+end
+
+local function weldCopy(copy: BasePart, source: BasePart)
+	copy.CFrame = source.CFrame
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = source
+	w.Part1 = copy
+	w.Parent = copy
+	copy.Parent = source
+end
+
 -- 2026-12-12 (owner: "the weapon itself must glow a lot"): a copy of every part of `weapon` in the effect's glow
 -- (Data/CosmeticStyles Glow: material, colour, transparency, a little bigger), welded over it. The copies are named
 -- like the effect and parented to their part; with a pulse they carry GLOW_TAG and the attributes pulseGlow reads.
--- Returns {copy, its part} pairs (the wardrobe's preview places them itself: a viewport solves no welds).
+-- With an `edge` a second one shows its rim (Data/WeaponFx.EDGE). Returns {copy, its part} pairs (the wardrobe's preview places them itself: a viewport solves no welds).
 function CosmeticLook.glowWeapon(weapon: BasePart, def: any): { { BasePart } }
 	local out = {}
-	local style = CosmeticStyles.get(def.id, "weapon")
+	local style = WeaponFxLook.styleOf(def.id)
 	local glow = style and style.glow
 	if not glow then
 		return out
 	end
 	local c1, c2 = colorsOf(def)
+	local hold = if glow.edge or glow.blade then WeaponFxLook.hold(weapon) else nil
+	local tone = if glow.blade and hold and hold.seat.form == "blade" then glow.blade else glow.tone
+	if tone then
+		c1 = Color3.fromHex(tone)
+	end
 	local color = if glow.color == 2 then c2 else c1
 	local material = (Enum.Material :: any)[glow.material] or Enum.Material.Neon
+	local function edged(source: BasePart)
+		if not hold or not glow.edge then
+			return
+		end
+		local copy = plainCopy(source)
+		copy.Material = Enum.Material.Neon
+		copy.Color = Color3.fromHex(glow.edge)
+		copy.Transparency = 0 -- opaque: it never fights with the glow's copy over it
+		-- the weapon's axes in the part's own space
+		local frame = weapon.CFrame * hold.frame
+		local wide = source.CFrame:VectorToObjectSpace(frame.XVector):Abs()
+		local long = source.CFrame:VectorToObjectSpace(frame.YVector):Abs()
+		local deep = source.CFrame:VectorToObjectSpace(frame.ZVector):Abs()
+		local E = WeaponFx.EDGE
+		local more = wide * wide * (1 + math.min(E.most, E.out / math.max(0.05, wide:Dot(source.Size))))
+			+ long * long * (1 + E.tip / math.max(0.05, long:Dot(source.Size)))
+			+ deep * deep * E.thin
+		local mesh = copy:FindFirstChildOfClass("SpecialMesh")
+		if mesh then
+			mesh.Scale *= more
+		else
+			copy.Size = source.Size * more
+		end
+		weldCopy(copy, source)
+		table.insert(out, { copy, source })
+	end
 	for _, source in weaponParts(weapon) do
 		if source.Transparency >= 1 then
 			continue
 		end
-		local copy = source:Clone()
-		for _, child in copy:GetChildren() do
-			if not child:IsA("SpecialMesh") then
-				child:Destroy()
-			end
-		end
-		copy.Name = WEAPON_FX
-		copy.Anchored = false
-		copy.CanCollide = false
-		copy.CanQuery = false
-		copy.CanTouch = false
-		copy.Massless = true
-		copy.CastShadow = false
+		edged(source)
+		local copy = plainCopy(source)
 		copy.Material = material
 		copy.Color = color
 		copy.Transparency = glow.alpha
-		if copy:IsA("MeshPart") then
-			copy.TextureID = ""
-		end
 		local mesh = copy:FindFirstChildOfClass("SpecialMesh")
 		if mesh then
-			mesh.TextureId = ""
 			mesh.Scale *= glow.grow
 		else
 			copy.Size = source.Size * glow.grow
 		end
-		copy.CFrame = source.CFrame
-		local w = Instance.new("WeldConstraint")
-		w.Part0 = source
-		w.Part1 = copy
-		w.Parent = copy
+		weldCopy(copy, source)
 		if glow.pulse ~= "steady" then
 			copy:SetAttribute("GlowPulse", glow.pulse)
 			copy:SetAttribute("GlowAlpha", glow.alpha)
@@ -657,7 +705,6 @@ function CosmeticLook.glowWeapon(weapon: BasePart, def: any): { { BasePart } }
 			copy:SetAttribute("GlowColor2", c2)
 			CollectionService:AddTag(copy, CosmeticLook.GLOW_TAG)
 		end
-		copy.Parent = source
 		table.insert(out, { copy, source })
 	end
 	return out
@@ -700,15 +747,31 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 	if not def or def.kind ~= "weapon" or not weapon or not weapon:IsA("BasePart") then
 		return
 	end
-	local style = CosmeticStyles.get(def.id, "weapon")
+	local style = WeaponFxLook.styleOf(def.id)
 	if not style then
 		return
 	end
 	local c1, c2 = colorsOf(def)
 	CosmeticLook.glowWeapon(weapon, def)
+	-- 2026-12-23: the solid signature (Data/WeaponFx), and the layers born at its heart
+	WeaponFxLook.attach(weapon, def.id, WEAPON_FX)
+	local hold = WeaponFxLook.hold(weapon)
+	local at = if hold then WeaponFxLook.heart(def.id, hold) else nil
+	local heart: Attachment? = nil
 	for _, l in style.layers do
 		local e = layerEmitter(l, c1, c2, WEAPON_FX)
-		e.Parent = weapon
+		if l.sign and at then
+			if not heart then
+				local made = Instance.new("Attachment")
+				made.Name = WEAPON_FX
+				made.Position = at
+				made.Parent = weapon
+				heart = made
+			end
+			e.Parent = heart
+		else
+			e.Parent = weapon
+		end
 	end
 	local light = addLight(weapon, style, c1, c2, WEAPON_FX)
 	local glow = style.glow
@@ -719,14 +782,15 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 		light:SetAttribute("GlowColor2", c2)
 		CollectionService:AddTag(light, CosmeticLook.GLOW_TAG)
 	end
-	-- 2026-12-12: a swing trail along the blade (its longest side), in the effect's colours
+	-- 2026-12-12: a swing trail along the blade (its longest side), in the effect's colours;
+	-- a weapon with its signature on leaves curved ribbons instead (Controllers/CosmeticFxController)
 	local size = weapon.Size
 	local axis = if size.Y >= size.X and size.Y >= size.Z
 		then Vector3.yAxis
 		elseif size.X >= size.Z then Vector3.xAxis
 		else Vector3.zAxis
 	local length = math.max(size.X, size.Y, size.Z)
-	if length >= 1.2 then
+	if length >= 1.2 and not WeaponFxLook.ready(def.id) then
 		local tip = Instance.new("Attachment")
 		tip.Name = WEAPON_FX
 		tip.Position = axis * (length * 0.45)
@@ -992,6 +1056,35 @@ local function skinnedPet(template: Model, look: any, name: string): Model?
 				NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
 			e.Parent = at
 		end
+	end
+	-- a puff of breath: one emitter, silent until client/Vfx/PetBreath puts it at the pet's nose and bursts it
+	local breath = rig.breath
+	if breath then
+		local at = Instance.new("Attachment")
+		at.Name = "PetBreath"
+		at.Parent = root
+		local e = Instance.new("ParticleEmitter")
+		e.Name = "Puff"
+		e.Enabled = false
+		e.Rate = 0
+		e.Color = ColorSequence.new(Color3.fromHex(breath.color))
+		e.LightEmission = 0
+		e.LightInfluence = 1
+		e.Lifetime = NumberRange.new(breath.life[1], breath.life[2])
+		e.Speed = NumberRange.new(breath.speed[1], breath.speed[2])
+		e.SpreadAngle = Vector2.new(14, 14)
+		e.EmissionDirection = Enum.NormalId.Front
+		e.Acceleration = Vector3.new(0, breath.rise, 0)
+		e.Drag = 1
+		e.Rotation = NumberRange.new(0, 360)
+		e.Size = NumberSequence.new(breath.size[1], breath.size[2])
+		e.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.12, breath.alpha),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		setTexture(e, breath.texture)
+		e.Parent = at
 	end
 	clone:SetAttribute("PetModel", name)
 	clone:SetAttribute("PetScale", rig.scale)

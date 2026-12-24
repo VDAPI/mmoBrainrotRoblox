@@ -29,6 +29,9 @@ export type Look = {
 	-- ColorCorrection contrast and brightness added on top of the preset's tint and saturation.
 	contrast: number,
 	brightness: number,
+	-- 2026-12-24: the same two at full night on a map with the cycle (nil = as by day): the day's contrast pushes the
+	-- dark half of a night picture to black.
+	nightGrade: { contrast: number, brightness: number }?,
 	-- Terrain Clouds (nil = none; underground maps never).
 	clouds: Clouds?,
 	-- DepthOfField far blur (0 = none); only on the high graphics level on a computer.
@@ -123,6 +126,7 @@ local BY_MAP: { [string]: Look } = {
 		terrainColors = { LeafyGrass = "#5C7A3A" },
 		contrast = 0.14,
 		brightness = -0.03,
+		nightGrade = { contrast = 0.02, brightness = 0.02 },
 		clouds = { cover = 0.4, density = 0.55, color = "#F6EFE6" },
 		painted = "miastoDzien",
 		paintedNight = "miastoNoc",
@@ -263,6 +267,15 @@ MapLooks.paintedSkies = {
 } :: { [string]: PaintedSky }
 
 -- The night of the cycle for `paintedNight`: from 18.5 to 6.5 (the lamps' hours, the sky swaps in the twilight).
+-- The grading's contrast and brightness of a look at `t` of the night (0 day .. 1 night).
+function MapLooks.grade(look: Look, t: number): (number, number)
+	local g = look.nightGrade
+	if not g then
+		return look.contrast, look.brightness
+	end
+	return look.contrast + (g.contrast - look.contrast) * t, look.brightness + (g.brightness - look.brightness) * t
+end
+
 MapLooks.NIGHT = { from = 18.5, to = 6.5 }
 
 local function uploaded(sky: PaintedSky?): boolean
@@ -375,7 +388,7 @@ MapLooks.relief = table.freeze({
 })
 
 -- W12 (docs/wyglad/mapy/miasto.md A7): windows at night: about a third glow, a warm amber instead of the yellow neon.
-MapLooks.windows = { share = 0.35, color = "#F0A050" }
+MapLooks.windows = { share = 0.35, color = "#F0A050", day = "#2B3644" }
 
 -- W12: the sun's colour over the city's day (hour, colour), blended between the points; used on maps with the day and
 -- night cycle instead of `sunColor` (dawn warm orange, a creamy day, a deep evening gold).

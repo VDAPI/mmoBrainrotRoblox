@@ -59,7 +59,7 @@ export type Item = {
 	bx: number, -- its Build's centre and reach (the client's levels: TownDetailController)
 	bz: number,
 	reach: number,
-	lod: string, -- shell / detail / near / fine, "always" = a model streamed to every player
+	lod: string, -- shell / detail / near / fine / far, "always" = a model streamed to every player
 	slot: string?, -- its kit slot's key (GraphicsLevel.keepSlot)
 	parts: number, -- every BasePart, the invisible ones too
 	meshes: number, -- the drawn meshes of its kit model
@@ -242,14 +242,18 @@ function TownCells.items(): { Item }
 		for _, piece in bp.pieces do
 			local slot = piece.k and bp.kits[piece.k]
 			local under = piece.k and choices[piece.k] ~= nil
+			if piece.only ~= nil and (piece.only == "model") ~= (under == true) then
+				continue
+			end
 			local solid = under and slot.lod == "shell" and KitCollision.modelCollides(slot.key)
 			local anchor = under and piece.tag ~= nil and piece.tag ~= "barrier" and slot.fx == true
-			if under and not anchor and (solid or not (piece.col and piece.lod == "shell")) then
+			local far = piece.lod == "far" -- miasto R24: the fields' plain look, held where their models are not
+			if under and not far and not anchor and (solid or not (piece.col and piece.lod == "shell")) then
 				continue
 			end
 			local x, z = place(build.at, piece.p)
 			local item = add(x, z, piece.lod)
-			local seen = not under and (piece.t or 0) < 1
+			local seen = (far or not under) and (piece.t or 0) < 1
 			local collide = piece.col and not solid
 			item.parts = 1
 			item.collide = if collide then 1 else 0
@@ -338,6 +342,9 @@ function TownCells.held(item: Item, x: number, z: number, quality: string): bool
 			< PerfCells.STREAM_RADIUS
 	end
 	local d = math.sqrt((item.bx - x) ^ 2 + (item.bz - z) ^ 2) - item.reach
+	if item.lod == "far" then
+		return d < Config.TownFarRadius and d >= radiusOf("detail", GraphicsLevel.detail(quality, "mid"))
+	end
 	if d >= radiusOf(item.lod, GraphicsLevel.detail(quality, "mid")) then
 		return false
 	end
