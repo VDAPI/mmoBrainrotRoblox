@@ -79,3 +79,9 @@ Gdzie ta część mówi co innego niż wyżej, obowiązuje ta część.
 - Rzeczy wiszące (`hang=True`) o 1,5 st. wyżej.
 - **Liczby**: 125 ustawień, 422 siatki, bez `fine` 326, 59,9 tys. unikalnych trójkątów.
 - Eksport wiki (`npm run data`) nie był puszczany: zmienił się `CaveShapes`.
+
+### Druga poprawka sal 3 i 5 (po krytyku; ma pierwszeństwo przed punktami wyżej)
+- **3 Wylęgarnia**: `nest` ok. 1,6 raza większe w kadrze ([2,15; 1,3; 2,0], z = -306,5), środkowe jajo dodatkowo +24 %; nisza w `CaveShapes` r 16 → 27, h 30 → 44 (**scalać razem**). Druza nad gniazdem usunięta. `druse` (wszystkie sztuki) wyrasta teraz z garbu skały (`cliffr`, Glacier), nie z płasko ściętej bryły. `cradle` przesunięta na 328 st. Przednia skrzynka kolizji gniazda jest płytsza (`SOLID` w `tools/kit/cave_models.py`).
+- **5 Nory**: `burrow` to jeden duży otwór na osi wejścia: postrzępiony, trzy cofnięte pierścienie skały w ciemniejących tonach (`slate2`, `slate3`), tunel skręca w bok; obok tylko zasypana szpara przy posadzce. Druga duża nora z tego kadru zdjęta (dwie obok siebie wyglądały jak oczodoły), w jej miejscu `cluster_02`; druza stropu zdjęta, bo zasłaniała otwór. Nisze nor: (107, -156) r = 21, h = 36 i (24, -187) r = 10, h = 20.
+- `trail` usunięty (wyglądał jak krawężnik). `shedskin` od nowa: wylinka 75 st. wychodzi z otworu, pasy z ciemnymi fałdami, ogon z płetwą; materiał Fabric (`shed` / `shed2` / `shedl`), **nieprzezroczysta** (tabela materiałów wyżej jest w tym miejscu nieaktualna), bez kolizji.
+- **Liczby**: 121 ustawień, 418 siatek, bez `fine` 329, 59 980 unikalnych trójkątów, 26 świateł.

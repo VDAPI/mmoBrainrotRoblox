@@ -1412,7 +1412,7 @@ byMap.frostpeak_cave = {
 		{ kind = "pillar", x = -140, z = -40, r = 0 },
 		{ kind = "pillar", x = -140, z = 40, r = 0 },
 		-- the Hatchery: ice niches with the dragons' eggs
-		{ kind = "niche", x = -110, z = -226, r = 16, h = 30, dy = -2 },
+		{ kind = "niche", x = -110, z = -224, r = 27, h = 44, dy = -2 },
 		{ kind = "niche", x = -154, z = -202, r = 9, h = 14, dy = -2 },
 		{ kind = "niche", x = -68, z = -212, r = 9, h = 14, dy = -2 },
 		-- the Ice Organ: curtains of giant icicles and a frozen waterfall by the south wall
@@ -1423,8 +1423,8 @@ byMap.frostpeak_cave = {
 		-- the Wyrm Burrows: round blind burrows in the walls
 		{ kind = "niche", x = 60, z = -196, r = 5, h = 10 },
 		{ kind = "niche", x = 97, z = -121, r = 7, h = 14 },
-		{ kind = "niche", x = 107, z = -156, r = 11, h = 22 },
-		{ kind = "niche", x = 24, z = -187, r = 7, h = 15 },
+		{ kind = "niche", x = 107, z = -156, r = 21, h = 36 },
+		{ kind = "niche", x = 24, z = -187, r = 10, h = 20 },
 		-- the Ice Hoard: the bay of the great heap, on the axis of the way in from the Organ
 		{ kind = "niche", x = 105, z = 141, r = 23, h = 44 },
 		-- the Dragon's Ribs: room at both sides of the way for the skull's lower jaw

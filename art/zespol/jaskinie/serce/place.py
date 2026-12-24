@@ -3,7 +3,7 @@ import json, math, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(sys.argv[1])); half, st, F, C = D['half'], D['step'], D['floor'], D['ceiling']
 R = {r['i']: r for r in D['rooms']}
-FINE = {'floes', 'crack', 'prints', 'treasure', 'druse', 'icicles', 'spill', 'ledge', 'scales', 'trail'}  # low graphics leave them out (never a model with lights)
+FINE = {'floes', 'crack', 'prints', 'treasure', 'druse', 'icicles', 'spill', 'ledge', 'scales'}  # low graphics leave them out (never a model with lights)
 TEAL, VIOLET, DAY, WARM = '#4FD6EC', '#8F66FF', '#B8DCF2', '#FFB35C'
 OUT = []
 W, E, N, S = 90, -90, 0, 180  # rot of a model standing at that wall, facing the room (W = the wall with the smallest x)
@@ -66,12 +66,11 @@ for b in (37, 143, 217, 323):
 put('floes', -104, 36, 20, 1.2); put('floes', -168, -30, 80, 1.1, y=0); put('floes', -98, -34, 140, 1.1); put('floes', -172, 34, 10, 1.1)
 
 # 3 the Hatchery ----------------------------------------------------------------------------------------------------
-put('nest', -147.5, -312, N, 1.4, [((0, -13, 9), VIOLET, 52, 2.8)], y=5.5)
+put('nest', -148.5, -306.5, N, [2.15, 1.3, 2.0], [((0, -13, 9), VIOLET, 40, 2.8)], y=4)
 put('nest_02', -210, -275, W + 30, 1.45, [((0, -8, 7), VIOLET, 32, 1.7)])
 put('mouth', -148.5, -185, S, [1.13, 1, 1.02]); put('mouth_02', -90, -229.5, E, [1.06, 1, 1.02])
-ring('grove', 3, 130, 61.5, s=.95); ring('cradle', 3, 321, 62, s=1.15, lights=[((0, -13, 9), VIOLET, 36, 1.9)]); ring('shells', 3, 47, 58.5, s=.9); ring('shells', 3, 178, 57, -8, 1.3, [((1, -14, 11), VIOLET, 38, 2.2)]); ring('icicles', 3, 180, 48, hang=True)
-for x, z in ((-148, -262), (-184, -236)):
-    put('druse', x, z, x, 1.1, hang=True)
+ring('grove', 3, 130, 61.5, s=.95); ring('cradle', 3, 328, 62, s=1.15, lights=[((0, -13, 9), VIOLET, 36, 1.9)]); ring('shells', 3, 47, 58.5, s=.9); ring('shells', 3, 178, 57, -8, 1.3, [((1, -14, 11), VIOLET, 38, 2.2)]); ring('icicles', 3, 180, 48, hang=True)
+put('druse', -184, -236, -184, 1.1, hang=True)  # none over the great clutch
 put('floes', -166, -250, 40, 1.1); put('floes', -128, -262, 130, 1.0)
 
 # 4 the Ice Organ -----------------------------------------------------------------------------------------------------
@@ -85,13 +84,11 @@ ring('strata', 4, 218, 61); ring('pipes', 4, 322, 62, s=[1.2, 1, .95])
 put('floes', -170, 262, 0, 1.2); put('floes', -126, 250, 100, 1.1)
 
 # 5 the Wyrm Burrows ----------------------------------------------------------------------------------------------------
-ring('burrow', 5, 353, 56, 0, [1.9, 1.5, 1.45], [((-9, -17, 13), VIOLET, 40, 2.2)]); ring('trail', 5, 353, 44, 6, [1.35, 1.7, 1], y=.06)
-ring('burrow', 5, 38, 59, 0, [.9, 1.1, .8], [((3, -15, 12), TEAL, 36, 1.7)]); ring('trail', 5, 38, 49, 14, [.75, .9, 1], y=.04)
+ring('burrow', 5, 353, 57, 0, [2.2, 1.62, 1.88], [((4, -11, 13), VIOLET, 40, 2.6)])  # one great hole on the axis of the way in: never two side by side
 ring('burrow', 5, 221, 60, s=1.15, lights=[((0, -13, 13), TEAL, 34, 1.5)])
-ring('shedskin', 5, 240, 65.5, s=.95, y=.35, lights=[((6, -18, 15), VIOLET, 38, 1.7)])
+ring('shedskin', 5, 353, 54, s=1.25, y=.05, lights=[((-20, -22, 14), DAY, 36, 1.2)]); ring('cluster_02', 5, 40, 61, s=1.3)
 put('mouth_02', 22, -209, W, [1.06, 1, 1.02]); put('mouth', 82, -139, -153.4, [1.06, 1, 1.02])
-ring('strata', 5, 130, 62, s=[.95, 1, .95]); ring('gnawed', 5, 292, 60, s=.98)
-ring('druse', 5, 30, 28, hang=True, s=1.2)
+ring('strata', 5, 130, 62, s=[.95, 1, .95]); ring('gnawed', 5, 289, 60, s=.98)
 
 # 6 the Ice Hoard ----------------------------------------------------------------------------------------------------------
 ring('hoard', 6, 349, 72, s=[1.5, 1.35, 1.55], lights=[((0, -19, 17), WARM, 40, 2.5)])  # on the axis of the way in from the Organ

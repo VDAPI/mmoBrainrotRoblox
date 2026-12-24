@@ -14,9 +14,9 @@ C = {
     'sh1': ('#17346A', 'Neon', .5), 'sh2': ('#2C5C9C', 'Neon', .5), 'sh3': ('#214A86', 'Neon', .5), 'sh5': ('#3176BE', 'Neon', .5), 'sh4': ('#5CAEE4', 'Neon', .5), 'stone': ('#26303F', 'Slate'), 'sky': ('#5FB2E2', 'Neon', .55), 'day': ('#A6DCF6', 'Neon', .6),
     'violet': ('#5A41A8', 'Ice'), 'lilac': ('#A08AE0', 'Ice'),
     'glow': ('#22B8E6', 'Neon', .5), 'hot': ('#8BEAFA', 'Neon', .6), 'dim': ('#1668B4', 'Neon', .36), 'glow2': ('#1B8FD2', 'Neon', .42), 'vdim': ('#33359A', 'Neon', .4), 'vmid': ('#4E3FC4', 'Neon', .45), 'vglow': ('#6A48E8', 'Neon', .5), 'vhot': ('#A98CFF', 'Neon', .6),
-    'skin': ('#8FE3F0', 'Glass', 0, .12), 'membrane': ('#4FB9D6', 'Glass', 0, .42), 'shed': ('#C6B4E6', 'Glass', 0, .55), 'shed2': ('#7F6BC0', 'Glass', 0, .55),
+    'skin': ('#8FE3F0', 'Glass', 0, .12), 'membrane': ('#4FB9D6', 'Glass', 0, .42), 'shed': ('#B5AB9C', 'Fabric'), 'shed2': ('#4F4858', 'Fabric'), 'shedl': ('#D2C8B4', 'Fabric'),
     'bone': ('#8E8574', 'Limestone'), 'bonel': ('#AFA48E', 'Limestone'), 'boned': ('#655E52', 'Limestone'), 'bone2': ('#2E2B29', 'Slate'), 'tooth': ('#B5A98F', 'Limestone'), 'horn': ('#5A5248', 'Slate'),
-    'cliffr': ('#40607F', 'Glacier'), 'slate': ('#2C425B', 'Slate'), 'pit': ('#04080F', 'Neon', .006), 'drift': ('#8195AA', 'Snow'), 'track': ('#31475C', 'Snow'), 'shell': ('#A996DE', 'Limestone'), 'husk': ('#465C9E', 'Slate'), 'scale': ('#22406B', 'Slate'), 'pearl': ('#6E7FC0', 'Slate'),
+    'cliffr': ('#40607F', 'Glacier'), 'slate': ('#2C425B', 'Slate'), 'slate2': ('#1F3044', 'Slate'), 'slate3': ('#121C2A', 'Slate'), 'pit': ('#04080F', 'Neon', .006), 'drift': ('#8195AA', 'Snow'), 'shell': ('#A996DE', 'Limestone'), 'husk': ('#465C9E', 'Slate'), 'scale': ('#22406B', 'Slate'), 'pearl': ('#6E7FC0', 'Slate'),
     'gold': ('#AE822F', 'Pebble'), 'goldd': ('#4A3013', 'Pebble'), 'goldl': ('#E0AC48', 'Metal'), 'silver': ('#A9B9C9', 'Metal'), 'iron': ('#2B313C', 'Metal'), 'wood': ('#54392A', 'Wood'),
     'ruby': ('#C23A5E', 'Glass'), 'flame': ('#FFB040', 'Neon', .6), 'cloth': ('#2F3E66', 'Fabric'), 'leather': ('#6B4A30', 'Fabric'),
 }
@@ -442,9 +442,9 @@ def beam():
 
 
 def druse():
-    """the ceiling's answer: points hanging from one mass of ice that sits 3 studs up in the rock; 18 across, 16 long; the ceiling at 0"""
-    rock('navy', (0, 0, .6), (9.4, 8.2, 3.9), 12, 16); rock('deep', (2, -1.4, -1.4), (6, 5.4, 2.8), 14, 12)
-    bunch((0, 0, -2), 10, 6.6, 16.5, 12, .34, ('navy', 'deep', 'mid', 'light'), M=at(rx=180)); crystal((1, -1, 0), (2, -2, -11), 1.2, 5, 77, ('glow', 'hot'), 'hot')
+    """the ceiling's answer: points hanging from a boss of the cave's own rock that swells out of the vault; 24 across, 15 long; the ceiling at 0"""
+    rock('cliffr', (0, 0, 1.6), (12.5, 11, 5.2), 12, 20, lo=.9); rock('cliffr', (-2, -2, -2.6), (8.6, 8, 3.4), 14, 14, lo=.88)
+    bunch((0, 0, 1), 10, 6.2, 18.5, 12, .34, ('navy', 'deep', 'mid', 'light'), M=at(rx=180)); crystal((1, -1, -2), (2, -2, -13), 1.2, 5, 77, ('glow', 'hot'), 'hot')
 
 
 def grove():
@@ -859,7 +859,7 @@ def nest():
             if y < -.5:  # low in front: the eggs are seen
                 q *= .42; d = .5
             crystal((x * r0 * .8, y * r0 * .8, -2.4), (x * (r0 + q * d), y * (r0 + q * d), q), 1.75 - lay * .25, 5, 750 + lay * 20 + i, ('navy', 'violet', 'lilac') if (i + lay) % 3 == 0 else ('deep', 'mid', 'light'))
-    egg((-.2, 1.8, .4), 16.5, 1); egg((-5.2, -2.0, .2), 11, 2, tilt=-10); egg((4.8, -2.2, .2), 12, 3, tilt=9)
+    egg((-.2, 2.4, .4), 20.5, 1); egg((-6, -2.0, .2), 11, 2, tilt=-10); egg((5.6, -2.2, .2), 12, 3, tilt=9)
 
 
 def nest2():
@@ -872,57 +872,35 @@ def nest2():
 
 
 def burrow():
-    """a wyrm's hole torn through the rock of the wall: a ragged shelf of stone round a black throat, a smaller hole beside it, snow swept out over the sill; 36 wide, 27 high, stands 4 before the wall"""
-    R = random.Random(11)
+    """a wyrm's hole torn through the rock of the wall: a ragged shelf of stone, then a tunnel that goes back in three steps, each darker, and bends away to one side; a half choked crack at the floor beside it, snow swept out over the sill;
+    40 wide, 30 high, stands 4 before the wall and needs 13 of hollow behind it"""
 
-    def hole(cx, cz, r, n, rings, seed, sx=1.0, clip=None):
-        """rings: (radius factor, y, jitter of the radius, jitter of y, colours of the band to the next ring)"""
+    def hole(cx, cz, r, n, rings, seed, sx=1.0, wob=.1):
+        """rings: (radius factor, y, jitter of the radius, jitter of y, shift of the middle in x, z, colours of the band to the next ring)"""
         R = random.Random(seed); V, F, T = [], [], []; ph = R.uniform(0, 6)
-        for i, (k, y, jr, jy, _) in enumerate(rings):
+        for i, (k, y, jr, jy, dx, dz, _) in enumerate(rings):
             for j in range(n):
-                a = 2 * pi * (j + .5 * (i % 2)) / n + ph; q = r * k * (1 + R.uniform(-jr, jr)); x, z = cx + math.cos(a) * q * sx, cz + math.sin(a) * q; V.append((x, y + R.uniform(-jy, jy), max(z, -2.5)))
+                a = 2 * pi * (j + .5 * (i % 2)) / n + ph; q = r * k * (1 + wob * .3 * math.sin(2 * a - .8) + wob * math.sin(3 * a + 2.4) + wob * .5 * math.sin(5 * a) + R.uniform(-jr, jr)); V.append((cx + dx + math.cos(a) * q * sx, y + R.uniform(-jy, jy), max(cz + dz + math.sin(a) * q, -2.5 if y < 0 else -.6)))
         for i in range(len(rings) - 1):
             for j in range(n):
                 a, b, c, d = i * n + j, i * n + (j + 1) % n, i * n + n + j, i * n + n + (j + 1) % n
                 for f in ((a, b, c), (b, d, c)) if i % 2 == 0 else ((a, b, d), (a, d, c)):
-                    F.append(f); T.append(rings[i][4][R.randrange(len(rings[i][4]))])
-        F.append(tuple(range((len(rings) - 1) * n, len(rings) * n))); T.append('pit'); c = V[0]
+                    F.append(f); q = rings[i][6]; T.append(q[R.randrange(len(q))])
+        F.append(tuple(range((len(rings) - 1) * n, len(rings) * n))); T.append('pit')
         add(T, V, F, False, None, flip=False)
-    W, S, D = 'cliffr', 'slate', 'pit'
-    hole(-2.5, 9, 8, 17, [(2.15, 6, .1, .5, (W, W, S)), (1.75, -.6, .1, 1.0, (W, S, W)), (1.36, -2.4, .08, 1.1, (W, S)), (1.08, -4.6, .12, .7, (S, S, W)), (.92, -3.0, .1, .4, (S,)), (.8, -2.2, .07, .2, (D,)), (.6, -1.7, 0, 0, (D,))], 5, 1.06)
-    hole(14.6, 5, 3.7, 10, [(2.2, 6, .12, .5, (S, W)), (1.7, -.2, .12, .8, (W, S)), (1.15, -2.9, .12, .6, (S, W)), (.86, -2.1, .1, .2, (S, D)), (.7, -1.4, 0, 0, (D,))], 9, .95)
+    W, S, D, B, P = 'cliffr', 'slate', 'slate2', 'slate3', 'pit'
+    hole(-2.5, 10.6, 10, 17, [(1.86, 6, .1, .5, 0, 0, (W, W, S)), (1.66, -.6, .1, 1.0, 0, 0, (W, S, W)), (1.45, -2.8, .09, 1.1, 0, 0, (W, S)), (1.27, -4.8, .11, .8, 0, 0, (S, D, D)),
+                             (1.2, -1.6, .07, .5, .2, 0, (W, S, S)), (1.0, -.9, .1, .5, .7, .2, (D, B)), (1.02, 3.0, .05, .4, 1.4, .3, (S, D, S)), (.78, 3.6, .1, .5, 2.4, .5, (B,)), (.8, 7.2, .05, .4, 3.4, .6, (D, D, B)), (.55, 7.8, .1, .4, 4.7, .7, (P,)), (.5, 11.5, .05, .2, 6.4, .7, (P,))], 5, 1.06)
+    hole(17.6, 1.6, 2.6, 9, [(2.2, 6, .12, .5, 0, 0, (S, W)), (1.7, -.4, .12, .8, 0, 0, (W, S)), (1.05, -2.6, .16, .5, 0, 0, (S, D)), (.8, .6, .1, .3, .5, 0, (D, B)), (.45, 2.6, .1, .2, 1.0, 0, (P,))], 9, 1.5, .16)
     for a, L, w in ((.35, 5.4, 2.0), (.95, 4.2, 1.7), (1.5, 6, 2.3), (2.1, 4.6, 1.8), (2.75, 6.4, 2.2), (3.4, 4, 1.6)):  # slabs broken outwards round the hole: they lean over it like the splinters of a shot board
-        c, z = math.cos(a), math.sin(a); p = Vector((-2.5 + c * 12, -1.6, 9 + z * 11)); q = Vector((-2.5 + c * 8.2, -4.4 - L * .5, 9 + z * 7.6)); s = Vector((-z, 0, c)) * w
+        c, z = math.cos(a), math.sin(a); p = Vector((-2.5 + c * 14, -1.6, 9.6 + z * 13)); q = Vector((-2.5 + c * 9.6, -4.6 - L * .5, 9.6 + z * 9.2)); s = Vector((-z, 0, c)) * w
         hull(S if L > 5 else W, [p + s * 1.4, p - s * 1.2, p + s * 1.3 + Vector((0, 3, 0)), p - s + Vector((0, 3, 0)), q + s * .35, q - s * .2, q * .55 + p * .45 + Vector((0, -1.5, 0))])
-    for x, z, L in ((-6.8, 15.4, 5.6), (-4.9, 16.2, 2.4)):  # icicles at one side of the lip (never a row of teeth)
+    for x, z, L in ((-8.4, 17.0, 4.4), (-6.2, 18.2, 2.2)):  # icicles at one side of the lip (never a row of teeth)
         lathe('drift', [(.8, 1), (.5, -.4), (.03, -L)], 5, at(x, -4.8, z))
-    for x, y, z, sx, sy, sz, i in ((-2.6, -5.6, -.9, 9.6, 5.6, 1.9, 7), (14.6, -4, -.9, 4.6, 3.8, 1.5, 8), (-13, -2.6, -.6, 5, 3.4, 2.2, 9)):  # snow swept out over the sill
+    for x, y, z, sx, sy, sz, i in ((-2.6, -5.6, -.9, 10.6, 5.6, 1.9, 7), (17.6, -4, -.9, 4.6, 3.8, 1.7, 8), (-13, -2.6, -.6, 5, 3.4, 2.2, 9)):  # snow swept out over the sill
         rock('drift', (x, y, z), (sx, sy, sz), i, 13)
-    for x, y, s in ((-12.6, -6, 1.7), (-9, -9.2, 1.0), (6.4, -8.2, 1.3), (9, -5.4, 2.0), (18.6, -4.6, 1.5)):  # broken rock
+    for x, y, s in ((-12.6, -6, 1.7), (-9, -9.2, 1.0), (6.4, -8.2, 1.3), (10.6, -5.4, 2.2), (15.4, -4.4, 1.9), (20.4, -4.6, 1.5)):  # broken rock
         rock(S if s > 1.2 else W, (x, y, s * .3), (s * 1.2, s, s * .8), int(s * 50), 8)
-
-
-def trail():
-    """the track of a wyrm's belly in the frost, 46 long from the hole (y = 0) to the middle of the hall (-Y): a pressed furrow winding between two low broken banks, creased here and there by its scales; under half a stud"""
-    R = random.Random(4); n = 34; P = [Vector((7.5 * math.sin(i * .36) * min(1, i / 7), -46 * i / n, 0)) for i in range(n + 1)]; W = [2.3 * (1 - .8 * max(0, (i - 20) / 14) ** 1.5) * R.uniform(.9, 1.12) for i in range(n + 1)]
-
-    def up(m, V, F):
-        """every face looks up"""
-        add(m, V, [f if (V[f[1]] - V[f[0]]).cross(V[f[2]] - V[f[0]]).z > 0 else tuple(reversed(f)) for f in F], False, None, flip=False)
-    S = []
-    for i in range(n + 1):
-        d = (P[min(i + 1, n)] - P[max(i - 1, 0)]).normalized(); S.append(Vector((d.y, -d.x, 0)))
-    up('track', [P[i] + S[i] * W[i] * k * 1.1 + Vector((0, 0, .18)) for i in range(n + 1) for k in (-1, 1)], [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(n)])
-    for k in (-1, 1):  # the banks, broken here and there
-        o = [(0, .16), (.3, .46), (.9, .38), (2.2, .02)]; J = [R.uniform(.5, 1.5) * (1 - .5 * i / n) for i in range(n + 1)]; V = [P[i] + S[i] * k * (W[i] + w * J[i]) + Vector((0, 0, z)) for i in range(n + 1) for w, z in o]
-        up('drift', V, [(i * 4 + j, i * 4 + j + 1, i * 4 + j + 5, i * 4 + j + 4) for i in range(n) for j in range(3) if (i * 5 + (k > 0) * 3) % 8])
-    for i in range(1, n - 5):  # creases of the belly, bent back in the middle, worn away in places
-        if R.random() < .3:
-            continue
-        w = W[i] * R.uniform(.6, .95); d = Vector((-S[i].y, S[i].x, 0)); c = R.uniform(-.3, .3); V = []
-        for u, b, h in ((-1, 0, .02), (0, .8, .17), (1, 0, .02)):
-            V += [P[i] + S[i] * (u * w + c) + d * (b - h) + Vector((0, 0, .3)), P[i] + S[i] * (u * w + c) + d * (b + h) + Vector((0, 0, .3))]
-        up('drift', V, [(0, 1, 3, 2), (2, 3, 5, 4)])
 
 
 def shells():
@@ -958,29 +936,33 @@ def shells():
 
 
 def shedskin():
-    """the shed skin of a wyrm, thrown off along the wall, 56 long: out of the bore and flat on the ice, split along the back, torn through in places; one low bend, 5 high, lies over a hump of ice.
-    Origin = the floor of the hall (y = 0), not the bank at the wall"""
-    R = random.Random(8); Y = lambda x: -.0085 * x * x + 2
-    P = curve([(-27, 3, 4.6), (-22, -3, 2.6), (-16.6, -5.2, 1.6), (-10, -6.6, 1.5), (-4, -6.7, 2.3), (2, -7.2, 3.6), (7.4, -8.4, 2.3), (12, -9.8, 1.5), (18, -10.8, 1.5), (23.6, -9.8, 1.5)], 5); n = len(P); m = 11; V, F, T = [], [], []
-    hole = lambda i, j: (7 < i < 12 and 2 <= j <= 4) or (24 < i < 29 and 1 <= j <= 3 + i % 2) or (35 < i < 39 and 2 <= j <= 4) or (13 <= i <= 23 and j == 5) or (21 <= i <= 28 and j <= 2 - (i in (21, 28)))
-    for i, p in enumerate(P):  # a cut of the skin: wide and low, the top fallen in, the sides creased
-        t = (P[min(i + 1, n - 1)] - P[max(i - 1, 0)]).normalized(); s = Vector((t.y, -t.x, 0)).normalized(); w = (5.2 + .5 * math.sin(i * .8)) * min(1, .72 + i / 20) * (1 if i < n - 4 else .8); h = (3.6 if i < 6 else 3.1 + .7 * math.sin(i * .55)) * (1.05 if i % 2 else .9)
-        for j in range(m):
-            a = pi * (-.12 + 1.24 * j / (m - 1)); sag = .62 * math.exp(-((j - 4.6 + math.sin(i * .5)) / 1.5) ** 2); V.append(p + s * math.cos(a) * w * (1 + .07 * math.sin(i * 2 + j)) + Vector((0, 0, math.sin(a) * h * (1 - sag) + R.uniform(-.16, .16) - (.5 if j in (0, m - 1) else 0))))
-    for i in range(n - 1):
-        for j in range(m - 1):
-            a = i * m + j; q = (a, a + 1, a + m + 1, a + m)
-            if not hole(i, j):
-                F.append(q); T.append('shed')
-            elif any(not hole(i + d, j + e) for d, e in ((0, 1), (0, -1), (1, 0), (-1, 0))) and (i * 3 + j) % 2:  # torn rags at the holes
-                F.append(q[:3] if j % 2 else (q[0], q[1], q[3])); T.append('shed')
-    add(T, V, F, True, None, flip=False); add(['shed2'] * len(F), [v - Vector((0, 0, .09)) for v in V], [tuple(reversed(f)) for f in F], True, None, flip=False)
-    M = at(24.6, -10, .9, rz=72, rx=-3)  # the mask of the head, sunk to one side
-    ring = [((3.0, 1.8), 1.9), ((3.4, -1.2), 2.5), ((2.7, -4.4), 1.9), ((1.9, -7.6), 1.2), ((.6, -9.6), .5)]; V = [(k * x * (1.1 if k > 0 else .9), y, z) for (x, y), h in ring for k, z in ((-1, -.8), (-.8, h * .7), (-.2, h * .92 + (.3 if y > -3 else 0)), (.35, h * .5), (1, -.8))]
-    F = [(i * 5 + j, i * 5 + j + 1, i * 5 + j + 6, i * 5 + j + 5) for i in range(4) for j in range(4) if not (i == 1 and j in (0, 3))]; add(['shed'] * len(F), V, F, False, M, flip=False); add(['shed2'] * len(F), [(x, y, z - .08) for x, y, z in V], [tuple(reversed(f)) for f in F], False, M, flip=False)
-    for k, z in ((-1, 2.0), (1, 1.2)):
-        horn('shed2', [(k * 2, 1.4, z), (k * 3.6, 4, z + .6), (k * 3.4, 7, z - .6)], .7, 5, 2, M)
-    rock('mid', (1.6, -8.4, .2), (9.6, 6.2, 3.7), 17, 18); rock('mid', (-9.6, -11.4, -.2), (3.4, 2.2, 1.4), 18, 9)  # what holds it up: a broad pale hump, wider than the skin
+    """the shed skin of a wyrm, 60 long, dry and pale: thick and hollow it comes out of the hole (0, 0), winds along the wall (-X) in two low humps and thins to a tail with a fin;
+    belted all along: every belt starts in a dark fold and flares to its hem. Origin = the floor of the hall"""
+    K = [(2, 11, 0), (-.6, 3, 0), (-5, -4.4, 0), (-12, -8.6, 0), (-19, -8.2, 0), (-25, -12, 0), (-31, -16.6, 0), (-37.4, -16.2, 0), (-43, -18.6, 0), (-48, -18.4, 0)]
+    C = curve(K, 12); D = [0]
+    for a, b in zip(C, C[1:]):
+        D.append(D[-1] + (b - a).length)
+    L = D[-1]; n = 10; V, F, T = [], [], []; t = 0; N = 0
+    W = lambda u: 4.7 * (1 - u) ** .85 * (1 + .1 * math.sin(u * 11)) + .22
+
+    def on(t):
+        t = min(L - .01, max(0, t)); i = next(i for i in range(len(D) - 1) if D[i + 1] > t); u = t / L
+        return C[i].lerp(C[i + 1], (t - D[i]) / (D[i + 1] - D[i])) + Vector((0, 0, W(u) * .86 + 3.6 * math.exp(-((u - .47) / .085) ** 2) + 2.4 * math.exp(-((u - .76) / .06) ** 2)))
+    while t < L - 1:
+        w = W(t / L); step = max(1.1, w * .66)
+        for tt, k in ((t, .8), (t + step * .22, .93), (t + step * 1.1, 1.08)):
+            p = on(tt); d = (on(tt + .4) - on(tt - .4)).normalized(); s = d.cross(Vector((0, 0, 1))).normalized(); up = s.cross(d)
+            for j in range(n):
+                a = 2 * pi * (j + .5) / n; dent = 1 - .16 * math.exp(-((a - pi / 2 + .5 * math.sin(N * .9)) / .5) ** 2); V.append(p + (s * math.cos(a) + up * math.sin(a) * .9 * dent) * W(tt / L) * k)
+        for i in range(3 if t + step < L - 1 else 2):  # the fold, the belt, and the step in to the next fold
+            for j in range(n):
+                a, b = (N * 3 + i) * n + j, (N * 3 + i) * n + (j + 1) % n; F.append((a, b, b + n, a + n)); T.append('shed2' if i != 1 else 'shedl' if 1 <= j <= 3 else 'shed')
+        t += step; N += 1
+    add(T, V, F, False, None, flip=False)
+    a = V[:n]; add('shed2', [v + Vector((0, 0, .1)) for v in a], [tuple(range(n))], False, None, flip=False)
+    p = on(L - 1.4); d = (on(L) - on(L - 2)).normalized(); s = Vector((d.y, -d.x, 0))  # the fin of the tail, one half up in the air
+    for k, z in ((-1, .1), (1, 1.8)):
+        hull('shedl' if k > 0 else 'shed', [p - Vector((0, 0, .2)), p + Vector((0, 0, .4)), p + d * 2 + s * k * 2 + Vector((0, 0, z)), p + d * 6 + s * k * 2.6 + Vector((0, 0, z * 1.6)), p + d * 3.4])
 
 
 # --------------------------------------------------------------------------------------------------------- the organ
@@ -1243,7 +1225,7 @@ MODELS = {
     'colossus_03': lambda: colossus(3, sh_young, (4, -11), H=43, warm=True, through=False, friends=((1, 27, 4.8), (-1, 33, 5.2), (1, 14, 3))), 'colossus_04': lambda: colossus(4, None, (11, 7), H=40, through=False, friends=((-1, 30, 5.4), (1, 16, 3.6))),
     'heart': heart, 'beam': beam, 'grove': grove, 'cluster': cluster, 'cluster_02': cluster2, 'druse': druse,
     'icicles': icicles, 'ledge': ledge, 'mouth': mouth, 'mouth_02': mouth2, 'strata': strata, 'cradle': cradle, 'gnawed': gnawed, 'prow': prow, 'scales': scales, 'slit': slit, 'stumps': stumps, 'cliff': lambda: cliff(1), 'cliff_02': lambda: cliff(4),
-    'ribs': ribs, 'ribs_02': lambda: ribs(1), 'spine': spine, 'skull': skull, 'wing': wing, 'nest': nest, 'nest_02': nest2, 'burrow': burrow, 'trail': trail, 'shells': shells, 'shedskin': shedskin,
+    'ribs': ribs, 'ribs_02': lambda: ribs(1), 'spine': spine, 'skull': skull, 'wing': wing, 'nest': nest, 'nest_02': nest2, 'burrow': burrow, 'shells': shells, 'shedskin': shedskin,
     'organ': organ, 'pipes': pipes, 'hoard': hoard, 'warden': warden, 'spill': spill, 'treasure': treasure, 'sleeper': sleeper, 'slashes': slashes, 'claws': claws,
     'floes': floes, 'crack': crack, 'prints': prints, 'lantern': lantern,
 }
