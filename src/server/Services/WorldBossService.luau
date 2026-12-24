@@ -1380,6 +1380,12 @@ function WorldBossService.Stop(): boolean
 	return true
 end
 
+-- /boss cast: the standing world boss, or nil.
+function WorldBossService.Standing(): Boss.Boss?
+	local boss = if current then current.boss else nil
+	return if boss and boss:IsAlive() then boss else nil
+end
+
 -- /worldboss hp <pct>: sets the boss's HP (1-100 % of the max).
 function WorldBossService.SetHp(pct: number): boolean
 	local f = current
@@ -1400,12 +1406,7 @@ function WorldBossService.SetPhase(phase: number): boolean
 	if not boss or not boss:IsAlive() then
 		return false
 	end
-	local thresholds = WorldBoss.def().phases
-	local fraction = if phase <= 1 then 1 elseif thresholds[phase - 1] then thresholds[phase - 1] - 0.01 else 0.3
-	local monster = boss.monster
-	monster.hp = math.max(1, math.floor(monster.stats.maxHp * fraction))
-	monster.model:SetAttribute("Hp", monster.hp)
-	boss:SetPhase(phase)
+	boss:ForcePhase(phase)
 	return true
 end
 

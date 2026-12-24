@@ -357,6 +357,36 @@ function Azgor.onTick(boss: any, now: number): boolean?
 	return nil
 end
 
+-- Admin (/boss cast): the lava field, the Chains' runes (from phase 2) and Azgor bound by them.
+Azgor.events = {
+	lava = function(boss: any): boolean
+		if state(boss).lava then
+			return false
+		end
+		startLava(boss)
+		return true
+	end,
+	runes = function(boss: any, now: number): boolean
+		local st = state(boss)
+		if boss.phase < 2 or st.runes or st.bound or #boss.shielded > 0 then
+			return false
+		end
+		lightRunes(boss, now)
+		return true
+	end,
+	chains = function(boss: any, now: number): boolean
+		local st = state(boss)
+		if st.bound or #boss.shielded > 0 then
+			return false
+		end
+		if not st.runes then
+			lightRunes(boss, now)
+		end
+		bind(boss, now)
+		return true
+	end,
+}
+
 function Azgor.stats(boss: any): { [string]: number }
 	return { burns = state(boss).burns }
 end
