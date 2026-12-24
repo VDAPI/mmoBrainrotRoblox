@@ -440,6 +440,9 @@ function LevelUpFx.build(parent: Instance, scene: LevelUpScene.Scene, options: O
 				end
 			end
 		end
+		if texture and not Textures.id(texture) then
+			return nil -- a wide ribbon without its picture is a flat strip of colour
+		end
 		type Link = { beam: Beam, from: Attachment, to: Attachment }
 		local links: { Link } = {}
 		for i = 1, count do
