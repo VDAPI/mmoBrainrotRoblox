@@ -1246,9 +1246,10 @@ SPECS = {
         'sign': (8.0, 7.5, 0), 'arrive': (0, 9.0, 0),
     },
     # The Ring of the Waystones (miasto.krag-kamieni v2): Teodor on the dais behind the altar, its stairs to the road;
-    # the earth band behind the retaining wall is the city's ground (the slope the art cuts into)
+    # R31: v3 stands free on the flat Rynek (v2 was cut into a slope: a mound of paving with boulders behind it)
     'city_waystones_01': {
-        'label': 'miasto.krag-kamieni v2', 'glb': 'v02.glb', 'hide': ['ziemia'], 'cap': 14,
+        'label': 'miasto.krag-kamieni v3', 'glb': 'v03.glb', 'hide': [], 'cap': 14,
+        'groundfn': lambda x, y: 0.0,
         'nocollide': ('runa', 'kanal', 'znak', 'porost', 'rowek'),
         'transparent': {'runa': 0.35, 'runa_zew': 0.4, 'kanal': 0.5},
         'lights': [point((-5.9, -15.2, 6.0), 16, 1.4), point((5.9, -15.2, 6.0), 16, 1.4),
