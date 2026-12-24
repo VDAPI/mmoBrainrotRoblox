@@ -430,11 +430,6 @@ local PLACEMENTS: { Placement } = {
 		-- 2026-12-24 (owner: too small): half as large again, room to fight all round the altar; the ridge's top is wide
 		-- enough for the plateau, its flanks fall as steeply as before
 		scale = 1.5,
-		-- the altar's slab and the hawthorn beside it, which the art's collision leaves out
-		fill = {
-			{ kind = "box", x = { -3.4, 3.4 }, y = { -2.3, 2.3 }, z = { 8, 11.2 } },
-			{ kind = "box", x = { 5.3, 6.7 }, y = { 3.3, 4.7 }, z = { 8, 14 } },
-		},
 		model = "world_whisper_circle_01",
 		map = "meadows",
 		role = "landmark",
@@ -442,10 +437,12 @@ local PLACEMENTS: { Placement } = {
 		rot = 180, -- the gate and the path south down the ridge towards the merchant road
 		-- the plateau (8 .. 8.9 over the origin) on the ridge: the origin 8.4 under its lowest top
 		ground = { samples = { { 0, 0 }, { 0, -18 }, { 0, 18 } }, sink = 8.4 },
-		-- the ridge's top levelled with the plateau's grass (no collision of its own: feet stand on the terrain under it;
-		-- the model's own slope is cut at r 34)
+		-- the ridge's top levelled round the model's own hilltop (no collision of its own: feet stand on the terrain under
+		-- it, drawn along the art's grass, its bank and the avenue's bed: Geo.relief)
 		pads = { { x = 0, y = 0, rIn = 34, rOut = 52, h = 8.6, material = "Grass" } },
-		clear = 52, -- (to the levelled ground's edge: a tree keeps the height the map gave it)
+		-- (to the levelled ground's edge: a tree keeps the height the map gave it) and along the avenue down the ridge to
+		-- the merchant road (v02)
+		clears = { { 0, 0, 52 }, { -6, -62, 13 }, { -6, -74, 13 }, { -3, -87, 13 }, { 0.5, -100, 14 } },
 		persistent = false,
 		replacesBuilds = { "StoneCircle", "CircleLintel" },
 		sites = { "stonecircle" },
@@ -1430,7 +1427,7 @@ table.insert(PLACEMENTS, {
 		kind = "werewolf",
 		-- 2026-12-23 (owner: no room in the places): the model keeps the art's size (its mouth holds the den's walk-in
 		-- passage, 18 wide whatever the model: Data/CaveTunnels), the pack east of the road, the Elite's circle west of it
-		plaza = { { 17, -25, 16 } },
+		plaza = { { 18, -30, 16 } }, -- v02: off the lower jaw's fangs
 		gate = { 0, -62 },
 		door = { 0, -80 },
 		elite = { x = -14, y = -45, r = 18, variant = "elite" },
