@@ -1,4 +1,4 @@
-"""Leże Lodowych Wyrmów v01 (swiat.leze-wyrmow): the seat of the frost wyrms and the dragonspawn (frostpeak_wyrmspire, 94-100).
+"""Leże Lodowych Wyrmów v02 (swiat.leze-wyrmow): the seat of the frost wyrms and the dragonspawn (frostpeak_wyrmspire, 94-100).
 
 The clean old skeleton of a gigantic wyrm lies curled round a sunken bowl of snow between crags of warm grey rock and
 blue ice. The Bone Trail runs under its rib cage (the west gate, 40 wide, 36 high) into the bowl (the wyrms' plaza, floor
@@ -29,9 +29,9 @@ def arg(name, default=None):
     return ARGS[ARGS.index(name) + 1] if name in ARGS else default
 
 
-VER = arg('--ver', 'v01')
+VER = arg('--ver', 'v02')
 RENDER = '--no-render' not in ARGS
-SHOTS = arg('--shots', '1234')
+SHOTS = arg('--shots', '12345')
 PCT = int(arg('--pct', '100'))
 SAMPLES = int(arg('--samples', '24'))
 OUT = arg('--scratch', HERE)
@@ -334,9 +334,14 @@ MATDEF.update({
     'mrok': ('#14161C', 1.0, None, 0, 0),            # the burrows' dark
     'lod_skalny': ('#7FB9D6', 0.25, '#3E8FBE', 0.12, 0),   # blue ice in the crags (opaque)
     'jajo': ('#BFE4F2', 0.35, '#6CC4EC', 0.22, 0),
-    'udeptany': ('#BCC8D8', 0.85, None, 0, 0),       # trodden snow, tracks
+    'udeptany': ('#A3B4CB', 0.85, None, 0, 0),       # trodden snow, tracks
     't_box': ('#5F8FB0', 0.6, None, 0, 0),
     't_droga': ('#A9B2BF', 0.9, None, 0, 0),
+})
+MATDEF.update({
+    'lod_jasny': ('#A9D6E8', 0.25, '#5FB4DC', 0.10, 0),     # paler ice (the falls, the foot)
+    'oko': ('#5CC8F5', 0.3, '#2E9FE0', 2.6, 0),              # the skull's slit eyes
+    'skorka': ('#9FB6BE', 0.55, None, 0, 0),                # the shed skin
 })
 LIGHTS = []
 WARM, COLD = (1.0, 0.66, 0.34), (0.40, 0.80, 1.0)
@@ -481,8 +486,8 @@ def ice(p, L, w, d=(0, 0, 1), mat='lod_skalny'):
 def ice_bush(x, y, s, seed, glow=1):
     rr = random.Random(seed)
     z = ground(x, y) - 1
-    for k in range(5):
-        a = TAU * k / 5 + rr.uniform(-.3, .3)
+    for k in range(4):
+        a = TAU * k / 4 + rr.uniform(-.3, .3)
         t = 0.0 if k == 0 else rr.uniform(0.35, 0.65)
         ice((x + math.cos(a) * s * 1.2 * bool(k), y + math.sin(a) * s * 1.2 * bool(k), z), s * (6.5 if k == 0 else rr.uniform(3.0, 4.8)), s * 1.05,
             (math.cos(a) * t, math.sin(a) * t, 1), 'lod_blask' if k == 1 and glow else 'lod_skalny')
@@ -501,45 +506,230 @@ def rock(x, y, s, seed, z=None, mat=rock_mat, flat=0.8):
 
 
 def drift(x, y, L, W, h, rz):
-    """A low bank of snow against the rocks."""
-    z = ground(x, y) - 1.2
-    pts = []
-    for i in range(12):
-        a = TAU * i / 12
-        k = 1 + 0.12 * math.sin(i * 2.1 + x)
-        pts.append((L * math.cos(a) * k, W * math.sin(a) * k, 0))
-        pts.append((L * .62 * math.cos(a) * k, W * .6 * math.sin(a) * k + W * .1, (h + 1.2) * .72))
-    pts += [(-L * .25, W * .1, h + 1.2), (L * .2, W * .15, h + 1.0)]
+    """A low bank of snow: every corner of it is laid on the ground under it, the rim sunk into the snow (no floating ends)."""
     c, s = math.cos(rz), math.sin(rz)
-    MODEL.add(*hull([(x + px * c - py * s, y + px * s + py * c, z + pz) for px, py, pz in pts]), 'snieg')
+    n = 11
+    rings = []
+    for q, t in ((1.0, None), (.66, .62), (.28, 1.0)):
+        ring = []
+        for i in range(n):
+            a = TAU * i / n
+            k = q * (1 + 0.12 * math.sin(i * 2.1 + x))
+            px, py = L * k * math.cos(a), W * k * math.sin(a) + (W * .1 if t else 0)
+            wx, wy = x + px * c - py * s, y + px * s + py * c
+            ring.append(Vector((wx, wy, ground(wx, wy) + (-1.6 if t is None else h * t))))
+        rings.append(ring)
+    v, f = loft(rings)
+    f.append([2 * n + i for i in range(n)])
+    f.append([i for i in range(n)][::-1])
+    MODEL.add(v, f, 'snieg')
 
 
-SOUTH = [(95, -46, 78, 17), (108, -15, 98, 19), (108, 21, 86, 18), (101, 50, 66, 15), (106, 4, 54, 15), (106, 37, 48, 13)]
-NORTH = [(-100, 101, 110, 20), (-64, 112, 92, 19), (-29, 117, 76, 15), (-46, 117, 56, 13)]
-EAST = [(3, 120, 86, 16), (34, 119, 102, 17), (64, 118, 60, 13), (-14, 121, 48, 12), (19, 123, 54, 12), (50, 121, 48, 12)]
+# Great masses of rock: broad stepped blocks one on another, every top a ledge under a thick cap of snow.
+def chunk(cx, cy, rx, ry, z0, z1, rot=0.0, seed=0, tilt=(0, 0), top=0.80, n=11, cap=2.2, lean=(0, 0)):
+    """One block: a buttressed uneven body with narrow broken ledges, `tilt` = the slope of its top (dz/dx, dz/dy)."""
+    rr = random.Random(seed * 7 + 3)
+    H = z1 - z0
+    # buttresses and clefts: the plan is a star of blunt corners, never a round tower
+    f_ = [(1.09, .90, 1.02, .84)[(i + seed) % 4 if i < n - 1 else 2] * rr.uniform(.94, 1.06) for i in range(n)]
+    an = [TAU * (i + rr.uniform(-.30, .30)) / n for i in range(n)]
+    cr, sr = math.cos(rot), math.sin(rot)
+    dz_ = [rr.uniform(-1, 1) * min(3.6, H * .07) for i in range(n)]        # the broken upper edge
+    levels = [rr.uniform(.36, .52)] if H < 58 else [rr.uniform(.26, .36), rr.uniform(.60, .70)]
+
+    def ring(q, t, jit, end=0.0, dz=0.0, st=None, q2=None):
+        out = []
+        for i in range(n):
+            k = (q if q2 is None else q2[i]) * (1 + (f_[i] - 1) * (1 - .25 * t)) * (1 + rr.uniform(-jit, jit))
+            x, y = rx * k * math.cos(an[i]), ry * k * math.sin(an[i])
+            X, Y = x * cr - y * sr, x * sr + y * cr
+            z = z0 + H * (t + (st[i] if st else 0)) + (tilt[0] * X + tilt[1] * Y + dz_[i]) * end + dz
+            out.append(Vector((cx + X + lean[0] * t, cy + Y + lean[1] * t, z)))
+        return out
+    q = 1.04
+    R_ = [ring(q, 0, 0)]
+    slope = (1.04 - top) / (len(levels) + 1)
+    for m in levels:
+        st = [rr.uniform(-.09, .09) for i in range(n)]
+        inn = [q - slope * .30 - rr.choice((.02, .10, .15)) for i in range(n)]
+        R_.append(ring(q - slope * .30, m, .02, 0, 0, st))
+        R_.append(ring(0, m, .01, 0, 1.3, st, inn))
+        q -= slope
+    R_ += [ring(top + .02, .93, .02, .9), ring(top - .07, 1.0, 0, 1)]
+    v, f = loft(R_)
+    b = (len(R_) - 1) * n
+    f += [[b + i for i in range(n)]]
+    MODEL.add(v, f, rock_mat)
+    if cap:
+        lob = [top + rr.choice((-.13, -.05, .0, .0)) for i in range(n)]    # the snow keeps back from some corners
+        lip = [rr.uniform(-1.6, -.2) for i in range(n)]
+        C = [ring(0, 1.0, 0, 1, -.6, None, lob), ring(0, 1.0, 0, 1, cap * .45, None, [k - .02 for k in lob]), ring(0, 1.0, 0, 1, cap, None, [k * .72 for k in lob])]
+        for i in range(n):
+            C[0][i].z += lip[i] * (lob[i] >= top)
+        v, f = loft(C)
+        f += [[2 * n + i for i in range(n)]]
+        MODEL.add(v, f, 'snieg')
+
+
+def peak(cx, cy, rx, ry, z0, z1, rot=0.0, seed=0, n=9, way=0.0):
+    """The one sharp head of a mass: a broken slanting horn with snow on its shoulders."""
+    rr = random.Random(seed)
+    f_ = [rr.uniform(.82, 1.12) for i in range(n)]
+    cr, sr = math.cos(rot), math.sin(rot)
+    H = z1 - z0
+    R_ = []
+    for t, q in ((0, 1.0), (.30, .84), (.36, .66), (.66, .50), (.71, .34), (.95, .16)):
+        ring = []
+        for i in range(n):
+            a = TAU * i / n
+            k = f_[i] * q * rr.uniform(.93, 1.07)
+            x, y = rx * k * math.cos(a), ry * k * math.sin(a)
+            ring.append(Vector((cx + x * cr - y * sr + math.cos(way) * H * .10 * t, cy + x * sr + y * cr + math.sin(way) * H * .10 * t, z0 + H * (t + (math.sin(a * 2 + seed) * .05 + math.cos(a - way) * .05) * bool(t)))))
+        R_.append(ring)
+    v, f = loft(R_)
+    b = 5 * n
+    f += [[b + i for i in range(n)], list(range(n))[::-1]]
+    MODEL.add(v, f, rock_mat)
+
+
+# --- a ray against what stands already (to seat ice and icicles on it)
+def bvh(*groups_):
+    from mathutils.bvhtree import BVHTree
+    V, F = [], []
+    for g in groups_:
+        for m, (vs, fs) in MODEL.groups.get(g, {}).items():
+            b = len(V)
+            V += vs
+            F += [[i + b for i in f] for f in fs]
+    return BVHTree.FromPolygons(V, F)
+
+
+def hang(tree, x, y, z, L, w, sink=.6, mat='lod_skalny', reach=14):
+    """An icicle whose root is sunk into whatever is above the point; none when nothing is there."""
+    h = tree.ray_cast(Vector((x, y, z)), Z, reach)
+    if h[0] is None:
+        return
+    p = h[0] + Z * sink
+    v, f = tube([p, p - Z * L * .45, p - Z * L], [w, w * .62], 5)
+    MODEL.add(v, f, mat)
+
+
+def icefall(tree, x, y, face, width, z_top, seed, cols=4, foot=1.0):
+    """A frozen fall: overlapping columns that follow the rock down over its ledges, a bulging lip with icicles, a spread foot,
+    thin veins of light. (x, y) = the foot of the wall, `face` = the way the wall looks."""
+    rr = random.Random(seed)
+    d = Vector((math.cos(face), math.sin(face), 0))
+    w = Vector((-d.y, d.x, 0))
+    gz = ground(x, y)
+    order = sorted(range(cols), key=lambda k: abs(k - (cols - 1) / 2))
+    for c in range(cols):
+        o = (c - (cols - 1) / 2) * width / cols * 1.02 + rr.uniform(-.3, .3)
+        top = z_top - (order.index(c) * .09 + rr.uniform(0, .05)) * (z_top - gz)
+        r = width / cols * rr.uniform(.60, .74)
+        pts, zs = [], []
+        m = 6
+        for k in range(m + 1):
+            z = top + (gz - 1.2 - top) * (k / m) ** .92
+            h = tree.ray_cast(Vector((x, y, z)) + w * o + d * 30, -d, 60)
+            if h[0] is None:
+                continue
+            pts.append(h[0].copy())
+            zs.append(z)
+        if len(pts) < 3:
+            continue
+        for k in range(len(pts) - 2, -1, -1):                 # it only ever comes outwards on the way down (it runs over the ledges)
+            a, b = pts[k].dot(d), pts[k + 1].dot(d)
+            if b < a:
+                pts[k + 1] = pts[k + 1] + d * (a - b) * .75
+        rings = []
+        for k, p in enumerate(pts):
+            t = k / (len(pts) - 1)
+            q = r * (1.18 if k == 0 else .86 + .16 * math.sin(k * 2.3 + c * 1.7) + (.55 * foot if k == len(pts) - 1 else .15 if k == len(pts) - 2 else 0))
+            rings.append([p + w * math.cos(a) * q + d * (math.sin(a) * q * .95 + .15 * q) + Z * (rr.uniform(-.5, .5) if k else (-1.2 * math.sin(a))) for a in [TAU * i / 5 + .31 for i in range(5)]])
+        v, f = loft(rings)
+        f += [list(range(5))[::-1]]
+        mid = [sum(q, Vector()) / 5 for q in rings]
+        out = []
+        for g in f:
+            C = sum((v[i] for i in g), Vector()) / len(g)
+            if len(g) == 5:
+                ref = mid[1]
+            else:
+                j = min(g) // 5
+                ref = (mid[j] + mid[j + 1]) / 2
+            out.append(g if newell([v[i] for i in g]).dot(C - ref) > 0 else g[::-1])
+        MODEL.add(v, out, 'lod_skalny' if c % 2 == 0 else 'lod_jasny')
+        # the lip's icicles, outside the column, their roots in its bulge
+        for q in (-.55, .5):
+            p = rings[1][0].lerp(rings[1][2], .5) * 0 + mid[0] + w * q * r + d * r * .80 + Z * (-.4)
+            L = rr.uniform(3.5, 7.5) * (r / 2.4) ** .5
+            MODEL.add(*tube([p, p - Z * L * .5 + d * .1, p - Z * L + d * .1], [r * .27, r * .17], 5), 'lod_jasny')
+        if c % 2 == 1 or cols < 4:                               # a vein of light down the front
+            k0 = 1 + rr.randrange(2)
+            line = [rings[k][1].lerp(rings[k][0], .35 + .3 * (k % 2)) + d * .12 for k in range(k0, min(k0 + 4, len(rings) - 1))]
+            for a, b in zip(line, line[1:]):
+                MODEL.add(*beam(a, b, .34, .34, d), 'lod_blask')
+    # the foot: a low spread shield of ice on the snow
+    p = Vector((x, y, 0))
+    h = tree.ray_cast(Vector((x, y, gz + 2)) + d * 30, -d, 60)
+    if h[0] is not None:
+        p = h[0]
+    pts = []
+    for i in range(9):
+        a = math.pi * (i / 8 - .5)
+        q = p + d * math.cos(a) * width * .52 + w * math.sin(a) * width * .82 + d * .5
+        pts.append((q.x, q.y, ground(q.x, q.y) - .5))
+        q = p + d * math.cos(a) * width * .30 + w * math.sin(a) * width * .60
+        pts.append((q.x, q.y, ground(q.x, q.y) + 1.0 + .5 * (i % 2)))
+    MODEL.add(*hull(pts), 'lod_jasny')
 
 
 def crags():
+    # SOUTH: a long shelf the tail lies on, two broad heads behind it, falling away eastwards
     group('turnie_pd')
-    for i, (x, y, h, r) in enumerate(SOUTH):
-        crag(x, y, h, r, 11 + i, 1.0, 1.15, 0, (3, 0), foot=-16 if x > 90 else -10)
+    chunk(103, -40, 15, 16, -16, 45.5, 0, 1, (0, -.02), .84)
+    chunk(103, -13, 14, 16, -16, 43.0, .1, 2, (0, -.16), .84)
+    chunk(103, 16, 14, 15, -16, 31.5, -.1, 3, (0, -.50), .84)
+    chunk(105, 48, 15, 15, -16, 17, .3, 4, (.1, -.35), .80)
+    chunk(112, -24, 14, 22, -16, 74, .05, 5, (.10, .22), .76, 12)
+    peak(111, -27, 10, 14, 40, 104, .1, 6, 9, -1.2)
+    chunk(113, 14, 13, 15, -16, 57, .2, 7, (.05, -.35), .74)
+    chunk(111, 41, 11, 12, -16, 32, .5, 8, (.0, -.4), .76)
+    # NORTH: one broad low table, wide snow, two steps to the bowl
     group('turnie_pn')
-    for i, (x, y, h, r) in enumerate(NORTH):
-        crag(x, y, h, r, 31 + i, 1.1, 1.0, 0.3 * i, (-3, 2))
+    chunk(-88, 112, 24, 18, -9, 62, .1, 11, (-.06, .05), .82, 13)
+    chunk(-56, 116, 21, 15, -9, 47, -.1, 12, (.16, .05), .82, 12)
+    chunk(-74, 121, 17, 12, 40, 77, .2, 13, (.22, 0), .74)
+    chunk(-33, 118, 14, 12, -9, 27, .2, 14, (-.2, .1), .80)
+    chunk(-57, 103, 11, 8, -9, 15, .1, 15, (0, .15), .80, 9)
+    # EAST: the tallest, over the hero cave
     group('turnie_wsch')
-    for i, (x, y, h, r) in enumerate(EAST):
-        crag(x, y, h, r, 41 + i, 1.05, 0.98, 0, (0, 3))
+    chunk(-16, 118, 12.5, 14, -9, 48, .2, 21, (.35, 0), .80)
+    chunk(33.5, 119, 13, 15, -9, 64, -.1, 22, (-.2, 0), .80)
+    chunk(8, 124, 25, 11, 25, 82, .05, 23, (.16, .05), .80, 13)
+    chunk(3, 126, 13, 9.5, 74, 101, .1, 24, (.35, 0), .72)
+    peak(21, 126, 15, 10, 72, 136, .1, 25, 10, 2.8)
+    chunk(55, 119, 14, 13, -9, 37, .2, 26, (-.35, 0), .80)
+    chunk(73, 116, 10, 10, -9, 17, .4, 27, (-.25, 0), .78)
+    chunk(47, 108, 7, 6, -9, 10, .1, 28, (0, .2), .78, 8)
     group('turnie_brama')
-    crag(20, -91, 46, 22, 51, 1.15, 0.95, 0.0, top=0.42)        # the tail lies on these two
-    crag(58, -68, 47, 17, 52, 1.1, 1.0, 0.5, top=0.42)
-    crag(75, -58, 45, 12, 57, 1.0, 1.0, 0.2, top=0.42, shards=3)
-    crag(42, -100, 66, 14, 56, 1.0, 1.0, 0, (0, -3))
-    crag(-86, -68, 72, 17, 53, 1.0, 1.05, 0, (-2, -3))
-    crag(-94, -98, 34, 11, 54, 1.0, 1.0, 0, (0, -3), shards=3)
-    crag(-2, -112, 24, 9, 55, 1.0, 1.0, 0, shards=2)
+    chunk(20, -92, 21, 18, -9, 45.6, 0, 31, (0, 0), .84, 12)       # the tail lies on these
+    chunk(57, -69, 17, 15, -9, 46.5, .4, 32, (0, 0), .84, 12)
+    chunk(78, -55, 12, 12, -9, 45, .2, 33, (0, 0), .84, 9)
+    chunk(45, -100, 18, 15, -9, 42, .1, 34, (.12, -.1), .78, 12)
+    peak(44, -102, 11.5, 10, 20, 77, .1, 40, 9, .4)
+    chunk(27, -111, 10, 8, -9, 22, .4, 35, (.3, 0), .78, 8)
+    chunk(-90, -76, 18, 16, -9, 42, .1, 36, (0, -.2), .80, 12)
+    peak(-92, -79, 11.5, 11, 20, 82, .4, 37, 9, 2.6)
+    chunk(-95, -100, 11, 10, -9, 22, .2, 38, (-.1, .3), .78, 9)
+    chunk(-2, -112, 9, 8, -9, 17, .1, 39, (.25, 0), .74, 8)
+    # THE LEDGE: three steps down towards the gate, so the open jaw rests on the lowest one's edge with clear air in the mouth
     group('polka_czaszki')
-    crag(-78, 55, LEDGE, 40, 61, 1.0, 0.95, 0.2, top=0.72, n=20, shards=8, spread=1.12)
-    crag(-114, 40, 98, 15, 62, 1.0, 1.0, 0, (-4, 3), shards=3)
+    chunk(-79, 55, 40, 37, -10, 33, .2, 41, (-.10, 0), .88, 15)
+    chunk(-73, 60, 33, 33, 20, 61.0, .28, 42, (-.05, .06), .90, 14)
+    chunk(-76, 80, 24, 24, 45, 77, .28, 43, (0, .05), .86, 12)
+    chunk(-80, 90, 17, 15, 60, 97.0, .28, 44, (0, 0), .84, 9)
+    chunk(-112, 56, 16, 19, -9, 90, .1, 45, (-.1, .12), .80)
 
 
 # ---------------------------------------------------------------- the wyrm
@@ -566,22 +756,34 @@ def catmull(P, per=14):
     return out
 
 
-def vertebra(P, T, rad, spike, trans=1.7, mat=None):
+def vertebra(P, T, rad, spike, trans=1.7, mat=None, kind='full', step=None):
+    """A waisted body as long as the step (no sky between them), a spine on it (full / broken / missing / snow / ice), two side horns."""
     mat = mat or bone_mat
     S = T.cross(Z).normalized()
     U = S.cross(T).normalized()
-    L = rad * 1.3
-    pts = []
-    for e, q in ((-1, 0.76), (-0.2, 0.86), (1, 1.0)):
-        for i in range(6):
-            a = TAU * i / 6 + 0.3
-            pts.append(P + T * e * L / 2 + (S * math.cos(a) + U * math.sin(a)) * rad * q)
-    MODEL.add(*hull(pts), mat)
-    b = P + U * rad * 0.7
-    tip = P + U * rad * spike - T * rad * 1.0
-    pts = [b + T * L * .35 + S * rad * .28, b + T * L * .35 - S * rad * .28, b - T * L * .35 + S * rad * .28, b - T * L * .35 - S * rad * .28,
-           tip + S * rad * .1, tip - S * rad * .1]
-    MODEL.add(*hull(pts), mat)
+    L = (step or rad * 1.86) * .93
+    n = 6 if rad > 2.2 else 5
+    rings = [[P + T * e * L / 2 + (S * math.cos(a) + U * math.sin(a)) * rad * q for a in [TAU * i / n + .3 for i in range(n)]] for e, q in ((-1, .90), (0.05, .74), (1, 1.0))]
+    v, f = loft(rings)
+    f += [list(range(n)), [2 * n + i for i in range(n)]]
+    MODEL.add(v, orient_out(v, f, P), mat)
+    b = P + U * rad * .6
+    if kind != 'missing':
+        k = spike * (.50 if kind == 'broken' else 1)
+        tip = P + U * rad * k - T * rad * (.45 if kind == 'broken' else 1.0)
+        w_ = .24 if kind == 'broken' else .08
+        base = [b + T * L * .34 + S * rad * .30, b + T * L * .34 - S * rad * .30, b - T * L * .36 + S * rad * .26, b - T * L * .36 - S * rad * .26]
+        top = [tip + S * rad * w_, tip - S * rad * w_]
+        if kind == 'broken':
+            top += [tip + T * rad * .5 + U * rad * .35 + S * rad * .1, tip + T * rad * .5 + U * rad * .35 - S * rad * .1]
+        MODEL.add(*hull(base + top), bone_bare)
+        if kind == 'snow':                                       # snow lodged behind the spine's root
+            MODEL.add(*hull([b + U * rad * .1 + T * L * .5 + S * rad * q * .72 for q in (-1, 1)] + [b + U * rad * .1 - T * L * .1 + S * rad * q * .75 for q in (-1, 1)] + [b + U * rad * .95 + T * rad * .1 + S * rad * q * .2 for q in (-1, 1)]), 'snieg')
+        if kind == 'ice':
+            m = b.lerp(tip, .45)
+            for q in (-1, 1):
+                p = m + S * q * rad * .16
+                MODEL.add(*tube([p, p + S * q * rad * .12 - Z * rad * .8, p + S * q * rad * .12 - Z * rad * 1.7], [rad * .20, rad * .13], 4), 'lod_skalny')
     if trans:
         for s in (-1, 1):
             MODEL.add(*hull([P + S * s * rad * .6 + U * rad * .35 + T * q * rad * .35 for q in (-1, 1)] + [P + S * s * rad * .6 - U * rad * .25 + T * q * rad * .35 for q in (-1, 1)]
@@ -592,6 +794,9 @@ def spine_rad(u):
     """Radius along the spine, u = 0 at the tail's tip, 1 at the skull; the chest is the thickest."""
     chest = math.exp(-((u - 0.60) / 0.20) ** 2)
     return 0.9 + 2.2 * min(1, u / 0.45) + 1.1 * chest
+
+
+HANG = []
 
 
 def wyrm():
@@ -616,15 +821,22 @@ def wyrm():
         P = at(s)
         T = (at(s + 1) - at(s - 1)).normalized()
         V.append((P, T, rad, u))
-        s += rad * 1.86 + 0.35
+        s += rad * (1.86 if u > .3 else 2.25) + 0.35
     # which vertebrae carry the great ribs: those over the Bone Trail
     chest = [i for i, (P, T, rad, u) in enumerate(V) if P.x < -28 and -76.5 < P.y < -30 and T.y > 0.5]
     for i, (P, T, rad, u) in enumerate(V):
         inch = i in chest
         group('ogon' if i < chest[0] - 1 else 'klatka' if i <= chest[-1] else 'szyja')
-        vertebra(P, T, rad, 2.1 + 1.1 * min(1, u * 1.6) + (0.5 if inch else 0), 1.7 if u > 0.1 else 0)
+        kind = {3: 'broken', 7: 'missing', 10: 'broken', 5: 'snow', 12: 'ice', 1: 'snow'}.get((i * 5 + i // 13) % 14, 'full')
+        st = min((V[i + 1][0] - P).length, 9.0) if i + 1 < len(V) else rad * 1.9
+        vertebra(P, T, rad, (2.1 + 1.1 * min(1, u * 1.6) + (0.5 if inch else 0)) * (.82 + .36 * hashf(P)), (1.4 + .5 * hashf(P, 3)) if u > 0.28 and i % 7 != 4 else 0, None, kind, st)
+        if i + 1 < len(V):                                     # the dark disc / ice core that fills every joint
+            q = V[i + 1]
+            m, ax = (P + T * st * .465 + q[0] - q[1] * st * .465) / 2, (q[0] - P).normalized()
+            v, f = tube([m - ax * st * .13, m + ax * st * .13], [rad * .80, rad * .80], 6, tip=False)
+            MODEL.add(v, f, 'lod_skalny' if i % 5 == 2 else 'kosc_ciemna')
         S = T.cross(Z).normalized()
-        if not inch and u > 0.22 and i % 2 == 0:
+        if not inch and u > 0.24 and i % 3 == 0:
             # short floating ribs of the neck and the tail's root
             L = (9 if u < 0.6 else 12) * (0.6 + 0.4 * math.sin(i * 1.7) ** 2) * min(1, (u - .15) * 4)
             for q in (-1, 1):
@@ -650,7 +862,7 @@ def wyrm():
                 f = f + [list(range(6))[::-1], list(range(len(v) - 6, len(v)))]
                 MODEL.add(v, orient_ends(v, f), bone_mat)
                 if len(prof) < 8:
-                    ice(pts[-1] + Vector((0, 0, -1.5)), 5, 1.2, (0, 0, -1), 'lod_skalny')
+                    ice(pts[-1] + Vector((0, 0, .8)), 5, 1.2, (0, 0, -1), 'lod_skalny')
                     c = P + S * q * 29 * w
                     g = ground(c.x, c.y)
                     pts = [Vector((c.x + 2, c.y - 8, g + 0.6)), Vector((c.x + 4.5, c.y, g + 3.4)), Vector((c.x + 5.0, c.y + 9, g + 4.0)), Vector((c.x + 3, c.y + 17, g - .5))]
@@ -659,10 +871,10 @@ def wyrm():
                 else:
                     a = math.atan2(S.y * q, S.x * q)
                     e = pts[-1]
-                    drift(e.x + S.x * q * 2.0, e.y + S.y * q * 2.0, 5.6, 4.2, 1.7, a + 1.57)
+                    drift(e.x + S.x * q * 2.0, e.y + S.y * q * 2.0, 5.0, 3.2, 1.7, a + 1.57)
                 if k % 2 == 0:
-                    ice(pts[2] - Z * 1.5, 5 + 2 * (k % 3), 0.8, (0, 0, -1), 'lod_skalny')
-                    ice(pts[1] - Z * 1.6 + T * .4, 4, 0.7, (0, 0, -1), 'lod_skalny')
+                    HANG.append((pts[2].lerp(pts[1], .3) - Z * 9, 5 + 2 * (k % 3), 0.8))
+                    HANG.append((pts[1] - Z * 9, 4, 0.7))
 
 
 def orient_ends(v, faces):
@@ -703,11 +915,11 @@ def skull():
     sym([(1.6, 10, 9.6), (1.6, 48, 4.2), (0, 10, 13.4), (0, 30, 9.0), (0, 48, 6.0), (2.2, 10, 7), (2.2, 48, 2)])
     both([(1.5, 48.5, 4.0), (4.0, 48.5, 2.9), (1.7, 53.5, 3.1), (3.5, 53.5, 2.0), (2.5, 51, 1.0)], 'mrok')
     # sockets: a dark hollow, the ice's fire, a heavy brow, the cheekbone below
-    both([(8.6, 12.5, -2.6), (8.6, 12.5, 7.4), (8.0, 25, -2.4), (7.4, 25, 5.6), (11.6, 13.5, -1.4), (11.2, 13.5, 6.4), (10.0, 24, -1.2), (9.6, 24, 4.6)], 'mrok')
+    both([(8.2, 12.5, -2.6), (8.2, 12.5, 7.4), (6.6, 26, -2.4), (6.0, 26, 5.6), (11.4, 13.5, -1.4), (11.0, 13.5, 6.4), (8.9, 25, -1.2), (8.5, 25, 4.6)], 'mrok')
+    # the eyes: narrow slits of ice deep under the brow, slanting down to the snout
+    both([(11.0, 14.6, 4.0), (11.0, 14.6, 3.3), (11.15, 17.6, 4.3), (11.1, 17.6, 1.7), (10.45, 20.6, 3.0), (10.4, 20.6, .7), (9.75, 23.6, .9), (9.75, 23.6, .3), (9.0, 15, 3.5), (8.0, 23, .8)], 'oko')
     for s in (1, -1):
-        v, f = ellipsoid(W(s * 10.6, 18.5, 2.6), (3.2, 3.2, 2.6), nu=8, nv=5)
-        MODEL.add(v, f, 'lod_blask')
-        LIGHTS.append((W(s * 17, 22, 2), 3600, COLD, 30))
+        LIGHTS.append((W(s * 15, 24, 1), 700, COLD, 16))
     both([(4, 9, 13), (14.6, 8, 11), (15.2, 20, 8.2), (11, 28, 6.4), (5, 27, 8), (6, 9, 7.6), (15, 9, 6.6), (14.4, 20, 5.8), (9, 27.5, 5)])
     both([(12, 7, -1), (14.6, 14, -1.2), (13.2, 26, -2.0), (9.5, 33, -3), (11, 7, -6.5), (13.2, 15, -5.6), (11.6, 27, -5.6), (8.8, 33, -5.6)])
     for s in (1, -1):
@@ -741,17 +953,20 @@ def skull():
             up = (J(0, fz, 0) - J(0, fz, -6.8)).normalized()
             MODEL.add(*tube([b, b + up * (4.8, 6.6, 5.0, 4.0, 5.2, 4.2, 6.0, 4.6)[k]], [1.05], 4), 'kosc')
     MODEL.add(*hull([J(x, f, u) for x, f, u in ((4.8, 49, -6.4), (-4.8, 49, -6.4), (4.6, 49, -10), (-4.6, 49, -10), (2, 55, -7), (-2, 55, -7), (0, 54, -9.4))]), bone_mat)
-    for f_, x in ((22, 6), (30, -6.5), (38, 5), (45, -4)):
-        ice(J(x, f_, -10.6), 4 + (f_ % 5), .75, (0, 0, -1), 'lod_skalny')
+    tree = bvh('czaszka')
+    for f_, x in ((20, 1), (27, -1), (34, 1), (42, -1), (47, 1)):       # icicles rooted in the jaw's underside
+        x *= 9.4 - (f_ - 4) / 48 * 5.0
+        p = J(x, f_, -11.4)
+        hang(tree, p.x, p.y, p.z - 6, 4 + (f_ % 5), .75, .7)
 
 
 # ---------------------------------------------------------------- nests, eggs, scales, burrows
 def egg(c, s, tilt, seed):
-    v, f = ellipsoid(c, (2.0 * s, 2.0 * s, 2.9 * s), nu=9, nv=7)
+    v, f = ellipsoid(c, (2.0 * s, 2.0 * s, 2.9 * s), nu=8, nv=6)
     c = Vector(c)
     tx, ty = tilt
     v = [Vector((p.x + (p.z - c.z) * tx, p.y + (p.z - c.z) * ty, p.z)) for p in v]
-    MODEL.add(v, f, lambda fi, n, q: 'lod_blask' if hashf(q, seed) > 0.87 else 'jajo')
+    MODEL.add(v, f, lambda fi, n, q: 'lod_blask' if q.z < c.z - 1.75 * s else 'jajo')
 
 
 def scale(x, y, s, a, tilt=0.0, z=None):
@@ -785,7 +1000,8 @@ def nest(x, y, r, eggs, seed):
             p = Vector((x + math.cos(a) * q, y + math.sin(a) * q, z + 1.35 + lay * .75))
             t = Vector((-math.sin(a), math.cos(a), rr.uniform(-.16, .16)))
             L = r * rr.uniform(.55, .8)
-            MODEL.add(*tube([p - t * L / 2, p + Vector((math.cos(a), math.sin(a), 0)) * .5, p + t * L / 2], [.42, .5, .3], 4, tip=False), 'gniazdo' if (i + lay) % 4 else 'kosc')
+            out_ = Vector((math.cos(a), math.sin(a), 0))
+            MODEL.add(*tube([p - t * L / 2 + out_ * .3, p + out_ * .45, p + t * L * .66 + out_ * rr.uniform(.2, 1.5) + Z * rr.uniform(-.2, 1.1)], [.36, .50], 5), 'gniazdo' if (i + lay) % 4 else 'kosc')
     for i in range(7):
         a = TAU * i / 7 + seed
         scale(x + math.cos(a) * r * .50, y + math.sin(a) * r * .50, 1.5, a, .35, z + .5)
@@ -818,12 +1034,170 @@ def burrow(x, y, face, s, seed, eyes=False):
         pts = [P + w * a * s * k + Z * (b * s * k if b > 0 else b) + d * e for a, b in ((a0, b0), (a1, b1)) for k, e in ((1.0, 1.6 + rr.uniform(0, 1.0)), (o, .4), (o, -9.0), (1.0, -9.0))]
         MODEL.add(*hull(pts), rock_mat)
     MODEL.add(*hull([P + w * a * s * 1.35 + Z * b * s * 1.15 + d * e for a, b in arch for e in (-7.3, -8.6)] + [P + Z * 7 * s - d * 13]), rock_mat)
+    tree = bvh('nory')
     for a, L in ((-3.8, 2.6), (-1.6, 4.0), (1.0, 3.0), (3.4, 3.6)):
-        ice(P + w * a * s + Z * (12.2 - abs(a) * .42) * s + d * 1.4, L * s, .55 * s, (0, 0, -1), 'lod_skalny')
+        q = P + w * a * s + Z * 6 * s + d * .9
+        hang(tree, q.x, q.y, q.z, L * s, .5 * s, .5)
     if eyes:
         for q in (-1, 1):
             e = P + w * q * 1.7 + Z * 5.2 * s - d * 4.6
             MODEL.add(*hull([e + w * q * a + Z * b + d * t for a, b in ((-1.0, -.35), (1.0, .35), (.2, .5), (-.2, -.5)) for t in (0, .3)]), 'lod_blask')
+
+
+def hero_cave(x, y, seed):
+    """The brood mother's cave behind the elite's plaza: 27 wide, 26 high, 17 deep, lit cold from inside. It looks along -Y."""
+    rr = random.Random(seed)
+    z = ground(x, y)
+    P = Vector((x, y, z))
+    arch = [(13.6, -3), (14.4, 7), (12.6, 15), (8.2, 21.5), (1.5, 25), (-5.5, 23), (-11, 17), (-14.2, 8), (-13.4, -3)]
+    deep = [(0.0, 1.0), (6.0, .93), (11.5, .97), (17.5, .70)]
+    rings = []
+    for e, k in deep:
+        rings.append([P + Vector((a * k + rr.uniform(-.7, .7) * bool(e), e + rr.uniform(-.8, .8) * bool(e), b * (k if b > 0 else 1))) for a, b in arch])
+    v, f = loft(rings, closed=False)
+    f += [[27 + i for i in range(9)]]
+    c = P + Vector((0, 7, 9))
+    f = [q if newell([v[i] for i in q]).dot(c - sum((v[i] for i in q), Vector()) / len(q)) > 0 else q[::-1] for q in f]
+    MODEL.add(v, f, lambda fi, n, q: 'mrok' if fi == len(f) - 1 else ('lod_skalny' if hashf(q, 2.0) > .62 else 'skala_ciemna'))
+    for i in range(len(arch) - 1):                             # the mouth: huge uneven blocks
+        (a0, b0), (a1, b1) = arch[i], arch[i + 1]
+        o = 1.42 + rr.uniform(-.10, .16)
+        fr = 2.0 + rr.uniform(0, 2.4)
+        pts = [P + Vector((a * k, -e, b * k if b > 0 else b - 3)) for a, b in ((a0, b0), (a1, b1)) for k, e in ((1.0, fr), (o, fr * .4), (o, -9.0), (1.0, -9.0))]
+        MODEL.add(*hull(pts), rock_mat)
+    # snow on the brow
+    MODEL.add(*hull([P + Vector((a, b, c)) for a, b, c in ((-12, -1, 27), (12, -1, 29), (-12, 8, 27), (12, 8, 29), (-9, -2.6, 29), (8, -2.8, 31.5), (-9, 7, 31), (9, 7, 33.5), (0, -3.2, 32.4))]), 'snieg')
+    tree = bvh('nory')
+    for a, L, w in ((-9.5, 5, .9), (-7, 8.5, 1.2), (-4.2, 5.5, .9), (-1.0, 9.5, 1.3), (2.2, 6, 1.0), (5.2, 8, 1.15), (8.2, 5, .9)):
+        q = P + Vector((a, -1.3, 13))
+        hang(tree, q.x, q.y, q.z, L, w, .9, reach=20)
+    # inside: columns of ice along the walls, a glowing cluster at the back, frozen floor
+    for a, e, h, w in ((-10.6, 5, 9, 1.7), (-9.4, 10, 13, 2.0), (10.4, 6, 12, 1.9), (9.0, 11.5, 8, 1.7)):
+        ice((x + a, y + e, ground(x + a, y + e) - 1.2), h, w, (-a * .012, 0, 1), 'lod_skalny')
+    for a, e, h, w, t in ((-2.5, 14.0, 12, 1.7, -.10), (1.4, 14.6, 15.5, 2.0, .04), (4.6, 13.6, 9, 1.4, .22), (-5.4, 13.6, 7, 1.2, -.3)):
+        ice((x + a, y + e, ground(x + a, y + e) - 1), h, w, (t, -.10, 1), 'lod_blask' if a in (1.4, -5.4) else 'lod_jasny')
+    LIGHTS.append(((x, y + 8.5, z + 11), 2300, COLD, 40))
+    LIGHTS.append(((x, y - 3, z + 7), 500, COLD, 30))
+
+
+def big_bones(x, y, a, n, r, gap, seed):
+    """An older wyrm's ribs standing out of the snow along a wall, its spine half sunk between them."""
+    rr = random.Random(seed)
+    d = Vector((math.cos(a), math.sin(a), 0))
+    w = Vector((-d.y, d.x, 0))
+    for k in range(n):
+        p = Vector((x, y, 0)) + d * gap * k + w * math.sin(k * .7) * .8
+        q = 1 - .55 * abs(k / (n - 1) - .35)
+        g = ground(p.x, p.y)
+        for s in (-1, 1):
+            h = r * 1.75 * q * (.45 if (k + (s > 0)) % 4 == 3 else 1)
+            full = h > r * .95
+            prof = [(1.02, -1.5), (1.12, h * .40), (.92, h * .78), (.45, h * 1.02)] if full else [(1.02, -1.5), (1.10, h * .55), (1.06, h)]
+            P = [p + w * s * r * q * u + Z * (g + zz) + d * (zz * .10) for u, zz in prof]
+            b = max(.55, r * .15 * q)
+            if full:
+                MODEL.add(*tube(P, [b * 1.1, b, b * .8], 5), bone_bare)
+            else:
+                v, f = tube(P, [b * 1.1, b, b * .9], 6, tip=False)
+                MODEL.add(v, orient_ends(v, f + [list(range(6)), list(range(len(v) - 6, len(v)))]), bone_bare)
+        if k < n - 1:
+            c = p + d * gap * .5
+            vertebra(Vector((c.x, c.y, ground(c.x, c.y) + .1)), d, r * .30 * q + .3, 2.0, 0, bone_mat, 'broken' if k % 3 == 1 else 'full', gap * .7)
+
+
+def old_skull(x, y, a, s):
+    """A lesser wyrm's skull lying on its jaw in the snow, one horn snapped."""
+    d = Vector((math.cos(a), math.sin(a), 0))
+    w = Vector((-d.y, d.x, 0))
+    z = ground(x, y) - .7 * s
+    pit = (ground(x + d.x * 10 * s, y + d.y * 10 * s) - ground(x, y)) / (10 * s) - .05      # it lies on the slope, the snout in the snow
+
+    def Q(u, f, h):
+        return Vector((x, y, z)) + (w * u + d * f + Z * (h + .06 * u + pit * f)) * s
+
+    def sy(pts, mat=bone_mat):
+        MODEL.add(*hull([Q(*p) for p in pts] + [Q(-p[0], p[1], p[2]) for p in pts]), mat)
+    sy([(3.0, -3, 0), (3.2, -2.5, 4.2), (3.5, 1.4, 0), (3.0, 1.2, 5.0), (1.2, -4, 4.4), (0, 0, 5.8)])
+    sy([(2.8, 1, 0), (2.0, 1, 4.2), (2.3, 7, 0), (1.5, 7, 2.9), (1.4, 11, .3), (.8, 11, 1.8)])
+    sy([(1.4, 1.0, 5.6), (3.7, .8, 4.8), (3.4, 3.8, 3.9), (1.2, 4.4, 4.4), (3.6, .8, 3.9), (3.2, 3.6, 3.3)])
+    for q in (-1, 1):
+        MODEL.add(*hull([Q(q * u, f, h) for u, f, h in ((2.0, 1.4, 1.6), (3.25, 1.5, 1.7), (3.15, 1.5, 3.7), (2.0, 1.5, 3.8), (2.9, 4.1, 1.8), (2.6, 4.1, 3.1), (1.6, 4.4, 2.4))]), 'mrok')
+        for k in range(4):
+            t = Q(q * (2.35 - k * .28), 4 + k * 1.9, .6)
+            MODEL.add(*tube([t, t - Z * 1.1 * s + w * q * .5 * s], [.42 * s], 4), 'kosc')
+        hp = [Q(q * 2.4, -2, 4.6), Q(q * 4.4, -5, 6.6), Q(q * 6.4, -8.5, 6.2), Q(q * 7.4, -11, 3.2)]
+        if q > 0:
+            MODEL.add(*tube(hp, [1.2 * s, 1.0 * s, .7 * s], 6), bone_mat)
+        else:
+            v, f = tube(hp[:2], [1.2 * s, 1.0 * s], 6, tip=False)
+            MODEL.add(v, orient_out(v, f + [list(range(6)), list(range(6, 12))], (hp[0] + hp[1]) / 2), bone_mat)
+
+
+def shed_skin(path, r0, seed):
+    """A wyrm's cast skin along the foot of a wall: a sagging ringed sleeve of pale scales, torn open at the neck."""
+    rr = random.Random(seed)
+    pts = catmull([(x, y, 0) for x, y in path], 5)
+    n = 8
+    rings = []
+    m = len(pts)
+    for i, p in enumerate(pts):
+        T = (pts[min(i + 1, m - 1)] - pts[max(i - 1, 0)]).normalized()
+        S = Vector((T.y, -T.x, 0))
+        t = i / (m - 1)
+        r = r0 * (1 - .80 * t ** 1.4) * (1.12 if i % 2 else .86)
+        h = r * (.95 + .22 * math.sin(i * 1.3 + seed))              # it has sagged unevenly
+        ring = []
+        for k in range(n):
+            a = TAU * k / n + .39
+            q = p + S * math.cos(a) * r
+            ring.append(Vector((q.x, q.y, ground(q.x, q.y) + max(-.5, h * .55 + math.sin(a) * h * .78 - (.25 * h if k == 2 and i % 4 == 1 else 0)))))
+        rings.append(ring)
+    v, f = loft(rings)
+    out = []
+    mid = [sum(q, Vector()) / n for q in rings]
+    for g in f:
+        j = min(g) // n
+        C = sum((v[i] for i in g), Vector()) / 4
+        out.append(g if newell([v[i] for i in g]).dot(C - (mid[j] + mid[j + 1]) / 2) > 0 else g[::-1])
+    MODEL.add(v, out, lambda fi, nn, c: 'luska' if (nn.z > .55 and (fi // n) % 2) else 'skorka')
+    e = rings[-1]
+    MODEL.add(e, [list(range(n))] if newell(e).dot(pts[-1] - pts[-2]) > 0 else [list(range(n))[::-1]], 'skorka')
+    # the torn mouth: a dark throat inside a ragged collar
+    T = (pts[0] - pts[1]).normalized()
+    o = [q + T * (.3 + 1.6 * (k % 2)) + (q - mid[0]) * .16 for k, q in enumerate(rings[0])]
+    v = rings[0] + o
+    f = [[k, (k + 1) % n, n + (k + 1) % n, n + k] for k in range(n)]
+    f = [g if newell([v[i] for i in g]).dot(sum((v[i] for i in g), Vector()) / 4 - mid[0]) > 0 else g[::-1] for g in f]
+    MODEL.add(v, f + [g[::-1] for g in f], 'skorka')
+    MODEL.add(rings[0], [list(range(n))] if newell(rings[0]).dot(T) > 0 else [list(range(n))[::-1]], 'mrok')
+
+
+def ice_pool(x, y, rx, ry, a, seed, veins=3):
+    """A flat pane of blue ice in the trodden snow (0.1 over the ground) with cracks of light: floor, no obstacle."""
+    rr = random.Random(seed)
+    n = 13
+    c, s = math.cos(a), math.sin(a)
+
+    def G(u, v, h=.10):
+        X, Y = x + u * c - v * s, y + u * s + v * c
+        return Vector((X, Y, ground(X, Y) + h))
+    k = [rr.uniform(.72, 1.15) for i in range(n)]
+    rim = [G(rx * k[i] * math.cos(TAU * i / n), ry * k[i] * math.sin(TAU * i / n)) for i in range(n)]
+    o = [G(rx * k[i] * 1.16 * math.cos(TAU * i / n), ry * k[i] * 1.20 * math.sin(TAU * i / n), -.10) for i in range(n)]
+    MODEL.add([G(0, 0)] + rim, [[0, 1 + i, 1 + (i + 1) % n] for i in range(n)], lambda fi, nn, q: 'lod_jasny' if fi % 5 == 1 else 'lod_skalny')
+    MODEL.add(rim + o, [[i, n + i, n + (i + 1) % n, (i + 1) % n] for i in range(n)], 'udeptany')
+    for j in range(veins):
+        b = TAU * j / veins + rr.uniform(-.5, .5)
+        P = [(0.0, 0.0)] + [(rx * t * math.cos(b + rr.uniform(-.3, .3)), ry * t * math.sin(b + rr.uniform(-.3, .3))) for t in (.33, .64)]
+        for (u0, v0), (u1, v1) in zip(P, P[1:]):
+            q = Vector((u1 - u0, v1 - v0)).normalized() * .16
+            f = [G(u0 + q.y, v0 - q.x, .14), G(u1 + q.y * .5, v1 - q.x * .5, .14), G(u1 - q.y * .5, v1 + q.x * .5, .14), G(u0 - q.y, v0 + q.x, .14)]
+            MODEL.add(f, [[0, 1, 2, 3] if newell(f).z > 0 else [3, 2, 1, 0]], 'lod_blask')
+
+
+def hump(x, y, L, W, h, a):
+    """A wind ridge of snow, under 1 stud: walked over."""
+    drift(x, y, L, W, h, a)
 
 
 def gouged(x, y, s, face, seed):
@@ -849,14 +1223,40 @@ def lair():
     nest(27, -49, 8.4, 4, 5)
     nest(47, 51, 8.6, 3, 7)
     group('nory')
-    burrow(5, 105.5, -math.pi / 2 - .05, 1.10, 1, True)
+    hero_cave(8, 107, 1)
     burrow(-41, 38, -.35, 1.05, 2)
     burrow(84, 48, math.pi + .15, .85, 3)
     burrow(9, -70, math.pi / 2 + .25, .95, 4, True)
+    tree = bvh('zebra', 'klatka')
+    group('sople_bramy')
+    for p, L, w in HANG:
+        hang(tree, p.x, p.y, p.z, L, w, .6, reach=16)
     group('drapane')
     gouged(36, 36.5, 1.15, math.pi - .5, 1)
     gouged(-34, 104, .9, -1.2, 2)
     gouged(-62, -45, 1.0, .9, 3)
+    group('stare_kosci')
+    big_bones(-29, 48, 1.66, 4, 7.0, 5.8, 1)
+    big_bones(-3, -43, .04, 4, 6.0, 5.6, 5)
+    old_skull(47, 96, -2.55, 1.75)
+    big_bones(56, 101, .02, 4, 5.4, 5.6, 2)
+    group('zrzucona_skora')
+    shed_skin([(-16, -62), (0, -57), (16, -60), (32, -64), (43, -54), (44, -42)], 5.6, 2)
+    group('lodowe_plyty')
+    for i, (x, y, rx, ry, a) in enumerate(((7, 84, 13, 8, .1), (-6, 8, 12, 8, .5), (24, -14, 7, 4.5, 1.2), (-26, -14, 7, 4, -.5), (22, 62, 6, 4, .4), (-14, 34, 6, 4, 1.0))):
+        ice_pool(x, y, rx, ry, a, 20 + i, 5 if i < 2 else 3)
+    group('fale_sniegu')
+    for x, y, L, W, h, a in ((14, 20, 9, 2.6, .8, .5), (-20, 22, 8, 2.4, .8, -.4), (8, -22, 9, 2.6, .8, .2), (-22, 46, 8, 2.4, .8, .9), (24, 78, 8, 2.4, .8, 1.2), (-12, 70, 8, 2.4, .8, .3), (16, 44, 7, 2.2, .8, -.2)):
+        hump(x, y, L, W, h, a)
+    group('lodospady')
+    tree = bvh('turnie_pn', 'turnie_wsch', 'turnie_pd', 'turnie_brama', 'polka_czaszki')
+    icefall(tree, 34, 104, -math.pi / 2, 11, 60, 1, 5)
+    icefall(tree, -51, 100, -math.pi / 2 + .1, 12, 45, 2, 5)
+    icefall(tree, -48, 30, -.75, 9, 57, 3, 4)
+    icefall(tree, 40, -87, -math.pi / 2, 8, 0, 4, 4) if 0 else None
+    icefall(tree, 64, -84, -1.2, 10, 44, 5, 4)
+    icefall(tree, 88, -12, math.pi, 9, 41, 6, 4)
+    icefall(tree, -72, -62, .5, 8, 39, 7, 4)
     group('luski')
     rr = random.Random(9)
     for x, y, m in ((-33, 83, 5), (27, -49, 4), (47, 51, 4), (-40, 28, 5), (5, 98, 5), (-44, -34, 3), (62, 92, 4), (-68, -84, 2)):
@@ -867,13 +1267,13 @@ def lair():
     for x, y, a, s in ((34, 96, .1, 3.2), (-22, 101, -.4, 2.8), (30, -62, 3.0, 2.8)):      # big ones leaning on the rock
         scale(x, y, s, a, 1.1)
     group('krysztaly')
-    for i, (x, y, s) in enumerate(((-24, 97, 1.5), (22, 103, 1.7), (78, 60, 1.4), (-45, 24, 1.2), (14, -67, 1.6), (-68, -84, 1.7), (-72, -47, 1.3), (-8, -98, 1.5), (68, 104, 1.8), (46, -57, 1.4), (-97, 14, 1.6))):
+    for i, (x, y, s) in enumerate(((-24, 97, 1.5), (22, 103, 1.7), (78, 60, 1.4), (-45, 24, 1.2), (14, -67, 1.6), (-68, -84, 1.7), (-72, -47, 1.3), (-8, -98, 1.5), (68, 104, 1.8), (46, -57, 1.4), (-58, 6, 1.5))):
         ice_bush(x, y, s, 70 + i)
         if i % 2 == 0:
             LIGHTS.append(((x, y, ground(x, y) + 6), 700, COLD, 18))
     group('zaspy')
     for x, y, L, W, h, a in ((-40, 62, 13, 6, 3.2, 1.3), (22, 101, 12, 5, 2.6, 0), (-14, 103, 9, 4, 2.4, .1), (75, 38, 8, 5, 3, 1.4), (6, -68, 9, 5, 2.6, .3), (44, -60, 9, 5, 3, .8),
-                             (-74, -46, 9, 5, 2.6, .2), (-101, -78, 10, 7, 4, 1.4), (8, -114, 16, 7, 4, .1), (48, -90, 14, 7, 5, .7), (-104, 12, 11, 6, 4, .1), (88, 65, 9, 4, 2.6, .2), (56, 101, 10, 4.5, 2.6, .1)):
+                             (-74, -46, 9, 5, 2.6, .2), (-101, -78, 10, 7, 4, 1.4), (8, -114, 16, 7, 4, .1), (48, -90, 14, 7, 5, .7), (-106, 4, 9, 5, 3, .1), (88, 65, 9, 4, 2.6, .2), (56, 101, 10, 4.5, 2.6, .1)):
         drift(x, y, L, W, h, a)
     group('glazy')
     for i, (x, y, s) in enumerate(((-52, 26, 4.2), (-56, 12, 3.0), (-28, 100, 3.4), (20, 99, 2.6), (82, 64, 3.6), (94, 68, 3.6), (50, 104, 3.2), (78, 108, 5.0), (10, -64, 3.6), (40, -50, 3.0), (-66, -50, 3.4),
@@ -904,11 +1304,11 @@ def trod(pts, w):
         k = w * (1 + .22 * math.sin(i * 1.9)) * (0.35 if i in (0, len(q) - 1) else 1)
         for o in (-1, 1):
             e = p + S * o * k + S * math.sin(i * .8) * 1.0
-            (L if o < 0 else C).append(Vector((e.x, e.y, ground(e.x, e.y) + .07)))
+            (L if o < 0 else C).append(Vector((e.x, e.y, ground(e.x, e.y) - .12)))
     v = []
     for a, b in zip(L, C):
         m = (a + b) / 2
-        v += [a, Vector((m.x, m.y, ground(m.x, m.y) + .09)), b]
+        v += [a, Vector((m.x, m.y, ground(m.x, m.y) + .10)), b]
     f = [[i * 3 + k, i * 3 + k + 1, i * 3 + k + 4, i * 3 + k + 3] for i in range(len(L) - 1) for k in (0, 1)]
     f = [g if newell([v[i] for i in g]).z > 0 else g[::-1] for g in f]
     MODEL.add(v, f, 'udeptany')
@@ -1046,10 +1446,10 @@ def terrace():
         sigil(Vector((54 + s * 1.72, 0, 17)), Vector((s, 0, .03)), Z, 1.35, .22, .22)
     LIGHTS.append(((60, 0, 16), 900, COLD, 20))
     group('znaki_smoczych')
-    for y, h in ((-19.5, 27), (2, 32), (23.5, 27)):
-        banner_stone(84.6, y, h, math.pi, int(y), 9.6)
-    wyrm_pylon(42.8, -30.5, 17, math.pi)
-    wyrm_pylon(42.8, 34.5, 17, math.pi)
+    for y, h in ((-19.5, 30), (2, 46), (23.5, 30)):
+        banner_stone(84.6, y, h, math.pi, int(y), 9.6 if h < 40 else 12.5)
+    wyrm_pylon(42.8, -30.5, 21, math.pi)
+    wyrm_pylon(42.8, 34.5, 21, math.pi)
     for x, y in ((46.5, -21), (46.5, 25), (80.5, -9), (80.5, 13)):
         cold_bowl(x, y, TZ)
     # offerings of scales laid in a row before the middle banner
@@ -1408,12 +1808,6 @@ def backdrop():
         TLO.add(v, f, lambda fi, n, c: 't_daleki_snieg' if n.z > .55 or c.z > 150 else 't_daleka_skala')
     s = 2400
     TLO.add([Vector((-s, -s, -60)), Vector((s, -s, -60)), Vector((s, s, -60)), Vector((-s, s, -60))], [[0, 1, 2, 3]], 't_daleki_snieg')
-    # the game's own Rite Circle, only as a mark of its place
-    TLO.g = 'obrzed'
-    for k in range(6):
-        a = TAU * (k + .5) / 6
-        v, f = box((RITE[0] + 9 * math.cos(a), RITE[1] + 9 * math.sin(a), ground(*RITE) + 4), (1.6, 2.4, 9), a)
-        TLO.add(v, f, 't_box')
 
 
 def main():
@@ -1465,8 +1859,6 @@ def main():
     backdrop()
     for x, y in ((-43, -150), (-34, -96), (-30, -52), (-12, -28), (30, 66), (62, -9), (-70, -19)):
         human(x, y, TZ if x == 62 else None, x)
-    for x, y, a in ((10, 14, -2.2), (-18, 12, -1.4), (6, -14, 2.6), (8, 80, -1.7), (-6, 62, -.9)):
-        wyrm_box(x, y, a)
     tl = bpy.data.collections.new('Tlo')
     sc.collection.children.link(tl)
     realize(TLO, tl, 'Tlo_', False)
@@ -1482,9 +1874,11 @@ def main():
     sc.render.threads = 1
     sc.render.resolution_percentage = PCT
     sc.world.mist_settings.start, sc.world.mist_settings.depth = 260, 2600
-    cams = {'1': ((14, -262, 52), (-10, 0, 47), 27), '2': ((28, -14, ground(28, -14) + 7), (-22, 42, 34), 15), '3': ((-30, -190, 215), (0, 14, 6), 27),
-            '4': ((-46, -232, ground(-46, -232) + 5.4), (-34, 0, 52), 27), '5': ((14, -10, 2.5), (80, 6, 17), 20), '6': ((30, 30, 8), (-60, 20, 50), 16), '7': ((0, 0, 420), (0, 0.1, 0), 40),
-            '8': ((-12, 68, 3), (-36, 86, 1), 22), '9': ((28, 40, 3), (0, 100, 12), 18)}
+    eye = lambda x, y, h=5.2: (x, y, ground(x, y) + h)
+    cams = {'1': ((14, -262, 52), (-10, 0, 47), 27), '2': (eye(26, -20), (-18, 60, 26), 15), '3': ((-30, -190, 215), (0, 14, 6), 27),
+            '4': (eye(11, 19), (72, 1, 17), 19), '5': (eye(17.5, -37), (27.5, -50, .5), 21),
+            '6': (eye(-46, -232), (-34, 0, 52), 27), '7': ((0, 5, 420), (0, 5.1, 0), 45), '8': (eye(6, 58), (8, 108, 12), 18), '9': (eye(-4, 40), (-60, 90, 30), 16),
+            'a': (eye(0, 20), (30, -60, 12), 18), 'b': ((-20, -40, 60), (-66, 50, 82), 24), 'c': (eye(-14, 44), (60, 70, 10), 18), 'd': ((40, -20, 100), (-66, 30, 85), 40)}
     for k in SHOTS:
         loc, tgt, lens = cams[k]
         render(camera('k' + k, loc, tgt, lens), os.path.join(OUT, '%s_%s.png' % (VER, k)))
