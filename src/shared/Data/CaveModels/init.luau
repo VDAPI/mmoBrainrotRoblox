@@ -58,6 +58,8 @@ export type Map = {
 		saturation: number,
 		atmosphere: { density: number, haze: number, glare: number, color: string, decay: string },
 	},
+	-- the soft light over the middle of every room (Logic/CaveModels.fills); nil = none
+	fill: { color: string, brightness: number }?,
 	terrainColors: { [string]: string },
 	paints: { { [string]: { color: string, m: string } } }, -- by the end of a mesh's part name
 	posts: { { number } }, -- { x, z, r }: invisible pillars (map studs) inside models that hold up the vault

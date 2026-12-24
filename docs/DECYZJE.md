@@ -8816,3 +8816,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Kępka trawy w `DecorController` to 4–6 źdźbeł z jednego korzenia (`blades`); zielona trawa i kwiaty rosną tylko na Grass / LeafyGrass
   (`grows`), nie na piasku i kamieniu przy ścieżkach. Na Grass kępek nie ma: zasłania je trawa terenu.
 - Lód przy wilku: 4 spiczaste sople za grzbietem zamiast 9 słupków. Cierń z krótkich, okrągłych odcinków.
+
+- 2026-12-24 (jaskinie, zrzuty z gry): Roblox pokazuje wnętrza dużo ciemniej niż Blender. `tools/kit/cave_models.py` podnosi w
+  jedenastu jaskiniach światło otoczenia i kolory gruntu do minimum jasności (odcień zostaje), a nad środkiem każdej sali wisi
+  miękkie światło (`fill`, `Logic/CaveModels.fills`); światło gracza pod ziemią mocniejsze (`Config.CaveLights.player`).
+- 2026-12-24 (jaskinie i sale bossów): białe kwadraciki na podłogach to neonowe kryształki, świece i jasne kości z losowych
+  ozdób (`DecorController`); pod ziemią zastępują je kamyki i stare, matowe kości (`UNDER_SWAP`).

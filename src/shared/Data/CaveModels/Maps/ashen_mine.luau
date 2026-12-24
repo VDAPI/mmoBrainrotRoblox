@@ -23,16 +23,17 @@ return {
 	life = {
 		{ kind = "smoke", x = 10, y = 3.93, z = 133.5, r = 1.725 },
 	},
+	fill = { color = "#C2CCDD", brightness = 1.1 },
 	light = {
-		ambient = "#707680",
-		outdoorAmbient = "#555A62",
+		ambient = "#9AA2B0",
+		outdoorAmbient = "#808792",
 		fogColor = "#1A1B1E",
 		tint = "#F6F0E6",
 		fogEnd = 420,
 		saturation = 0.02,
 		atmosphere = { density = 0.24, haze = 0.3, glare = 0, color = "#2A2C31", decay = "#14110E" },
 	},
-	terrainColors = { Basalt = "#4A494D", Ground = "#5E5852", Slate = "#6A686A", Salt = "#75716C" },
+	terrainColors = { Basalt = "#515054", Ground = "#5E5852", Slate = "#6A686A", Salt = "#75716C" },
 	paints = {
 		{
 			ciemna = { color = "#2B2A2E", m = "Basalt" },

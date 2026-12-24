@@ -18589,3 +18589,8 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 ## 2026-12-24 tryb testowy Studia (`/testmode`)
 - `Logic/TestMode` (czyste), `server/TestMode`, `DataService`, bramki w `Level`, `Combat`, `Dungeon`, `WorldBoss`,
   `Monetization`, `Analytics`, `Market/Index`, komenda w `Admin/Perf`, test `testmode.spec`, użycie w `docs/ANIMACJE.md`.
+
+## 2026-12-24 jaskinie: jaśniejsze sale i koniec białych kwadracików (po zrzutach z gry)
+- Światło: `tools/kit/cave_models.py` (`lift`, `fill`), `Data/CaveModels/Maps/*`, `Logic/CaveModels.fills`, `Util/CaveModels`,
+  `tools/PerfCells`, `Config.CaveLights.player`; test `tests/cavemodels.spec`. Ostrzeżenie o brakujących siatkach podaje nazwy.
+- Ozdoby podłogi: `DecorController` (`UNDER_SWAP`), także w salach bossów. Nieobejrzane ponownie w grze.
