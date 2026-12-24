@@ -12,6 +12,8 @@ type Build = Structures.Build
 
 local Slopes = {}
 
+Slopes.ROOM = 12 -- a bush of the city's own models (Data/Kit `town`), in the open
+
 function Slopes.all(_city: any, ground: (x: number, z: number) -> number): { Build }
 	local out: { Build } = {}
 	for i, item in slopes do
@@ -37,6 +39,7 @@ function Slopes.all(_city: any, ground: (x: number, z: number) -> number): { Bui
 		else
 			bp:beginKit("under:bush", 0, 0, 0, s, "detail")
 			bp:endKit()
+			bp.kits[#bp.kits].room = Slopes.ROOM
 		end
 		table.insert(out, {
 			name = `Slope_{i}`,
