@@ -1142,7 +1142,7 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 						local liquid = c.liquid
 						local level = if liquid and liquid.kind == "water" then liquid.level - LIFT else nil
 						if low >= 0.5 then
-							mi[j][k], oi[j][k] = if y + V > c.floor - 3 then c.floorMat else wallMat(x, y, z), low
+							mi[j][k], oi[j][k] = if y + V > c.floor - 3 - V then c.floorMat else wallMat(x, y, z), low
 						elseif level and y < level then
 							mi[j][k], oi[j][k] = "Water", math.clamp((level - y) / V, 0, 1)
 						elseif high > 0 then

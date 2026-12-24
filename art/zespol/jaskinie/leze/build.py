@@ -14,9 +14,9 @@ C = {
     'bone': ('#C2B79E', 'SmoothPlastic'), 'bone_d': ('#857865', 'SmoothPlastic'), 'hole': ('#141114', 'SmoothPlastic'),
     'hide': ('#5E4A3C', 'Fabric'), 'hide_l': ('#93725A', 'Fabric'),
     'char': ('#40342D', 'Wood'), 'char_l': ('#84664A', 'Wood'), 'plank': ('#4B3B2F', 'WoodPlanks'),
-    'iron': ('#55575E', 'Metal'), 'shield': ('#2A2523', 'Wood'), 'brass': ('#8C7040', 'Metal'), 'cloth': ('#6E614E', 'Fabric'),
+    'iron': ('#55575E', 'Metal'), 'shield': ('#2A2523', 'Wood'), 'brass': ('#8C7040', 'Metal'), 'cloth': ('#6E614E', 'Fabric'), 'sack': ('#8A7654', 'Fabric'), 'dune': ('#FFD28B', 'Sand'),  # the game dims it to the ground's own #A98B5C (Logic/CaveModels.tone)
     'sand': ('#C2A06A', 'Sand'), 'egg': ('#FF8A28', 'Neon', 1.5), 'egg_m': ('#E2581A', 'Neon', .9), 'eggshell': ('#2B2A30', 'Basalt'), 'eggshell_d': ('#17171B', 'Slate'), 'pale': ('#CDBFA4', 'SmoothPlastic'), 'pale_d': ('#8F7C60', 'SmoothPlastic'),
-    'crust': ('#564F4D', 'Slate'), 'stone': ('#242329', 'Slate'), 'stone_d': ('#121115', 'Slate'), 'stone_w': ('#1A191D', 'Slate'),
+    'crust': ('#564F4D', 'Slate'), 'stone': ('#242329', 'Slate'), 'stone_d': ('#121115', 'Slate'), 'crust_d': ('#38302E', 'Basalt'), 'ember': ('#8E2409', 'Neon', .5), 'stone_w': ('#1A191D', 'Slate'),
     'scale': ('#4A504C', 'SmoothPlastic'), 'sulfur': ('#757060', 'Slate'), 'burnt': ('#25201F', 'Wood'), 'petal': ('#8B8A88', 'Slate'), 'soot': ('#3B3B40', 'Metal'), 'web': ('#3D3835', 'Fabric'), 'shell': ('#A3957B', 'Limestone'),
     'beam': ('#FFDDA2', 'Neon', 1.0, .006), 'sky': ('#EBD5A8', 'Neon', .95), 'sky_d': ('#7D7266', 'Basalt'), 'fall': ('#D8B478', 'Sand'),
 }
@@ -33,7 +33,7 @@ def ground(x, y, liquid=False):
 
 NOW = ['']
 # fewer meshes: a model's colour -> another one it has already
-MERGE = {'wagon': {'plank': 'char', 'char': 'burnt', 'char_l': 'plank', 'cloth': 'burnt'}, 'queennest': {'hide': 'eggshell_d', 'char': 'burnt', 'char_l': 'char', 'iron': 'eggshell', 'shield': 'eggshell'},
+MERGE = {'wagon': {'char': 'burnt', 'cloth': 'burnt'}, 'queennest': {'hide': 'eggshell_d', 'char': 'burnt', 'char_l': 'char', 'iron': 'eggshell', 'shield': 'eggshell'},
          'roost': {'bone': 'shell', 'pale': 'shell', 'pale_d': 'dust'}, 'fallen': {'hide_l': 'web', 'bone_d': 'bone', 'hole': 'web'},
          'brood': {'egg_m': 'egg', 'eggshell_d': 'bas_d', 'eggshell': 'bas_d'}, 'stash': {'iron': 'soot', 'brass': 'soot', 'char': 'shield', 'plank': 'char'}}
 
@@ -275,19 +275,27 @@ def roost():
             v[0][i] += Vector((0, -1.6, -.2))
 
 
-def hang():  # broken columns hanging out of the ceiling, a slanting curtain: long on one side; origin = the ceiling
-    q = random.Random(5); r = 1.6
-    for i in range(-6, 7):
-        for j in range(-3, 4):
-            x, y = i * r * 1.5, j * r * 1.732 + (r * .866 if i % 2 else 0); k = math.hypot(x / 13, y / 5.6)
+def hang():
+    """a cluster of broken columns hanging out of the ceiling, long in the middle, every one well clear of the rock (few and
+    thick: thin ones showed as stepped patches on the walls); every column split in three down its length, the thirds
+    broken off at their own heights: no broad flat undersides; origin = the lowest ceiling over it, the roots 9 higher"""
+    q = random.Random(5); r = 2.15
+    for i in range(-4, 5):
+        for j in range(-2, 3):
+            x, y = i * r * 1.5, j * r * 1.732 + (r * .866 if i % 2 else 0); k = math.hypot((x + 1.5) / 13, y / 6.2)
             if k < 1:
-                L = (15.5 * (1 - k) ** .8 + 1.2) * (1.12 - x / 30) * q.uniform(.62, 1.12)
-                hexcol(x, y, r * .985, 7, -max(1, L), q, 'bas_d', 'bas_d' if q.random() < .28 else 'bas', 0)
+                L = 3.2 + 14.5 * (1 - k) ** 1.1 * q.uniform(.75, 1.2) + q.uniform(-1, 1.4); dark = q.random() < .3; o = q.randint(0, 1)
+                cut = [q.uniform(0, .5), q.uniform(1.2, 2.3), q.uniform(2.8, 4.4)]; q.shuffle(cut)
+                P = [(x + math.cos(pi / 3 * a) * r * .985, y + math.sin(pi / 3 * a) * r * .985) for a in range(6)]
+                for t in range(3):  # a third of the hexagon: a rhombus at the axis, its broken end leans outwards
+                    R = [(x, y)] + [P[(o + 2 * t + a) % 6] for a in (0, 1, 2)]; z = -max(1.6, L - cut[t]); lean = q.uniform(.25, .95)
+                    V = [(*v, 9) for v in R] + [(*v, z + lean * (0, .6, 1, .4)[a]) for a, v in enumerate(R)]
+                    add('bas_d' if dark or q.random() < .15 else 'bas', V, [(a, a + 4, (a + 1) % 4 + 4, (a + 1) % 4) for a in range(4)]); add('bas_d' if q.random() < .5 else 'bas', V[4:], [(3, 2, 1, 0)])
 
 
 def arch():
-    """the mouth of a passage in the columns: whole ones at the sides, broken off over the way, all up into the rock;
-    free 20 x 17, the broken ends make a rough vault"""
+    """the mouth of a passage: whole columns at its sides, up into the rock, stumps before them; the way between them free
+    (R06: the broken ones over it stuck out of the sloping walls as stepped patches)"""
     q = random.Random(9); r = 1.95; dx, dy = r * 1.5, r * 1.732
     for i in range(-7, 8):
         for j in (-1, 0, 1):
@@ -296,9 +304,6 @@ def arch():
                 front = j == -1 or (j == 1 and i % 2 == 0)
                 h = 36 if not front else q.uniform(7, 21) - (a < 15) * 3
                 hexcol(x, y, r * .985, -3, h, q, m='bas_d' if q.random() < .25 else 'bas', cuts=1, base=-9)
-            else:
-                z = 18.6 + 3.6 * math.sqrt(max(0, 1 - (a / 13) ** 2)) - (2.6 if a > 10 else 0) + (q.uniform(0, 3.4) if j else q.uniform(-.8, 1.4))
-                hexcol(x, y, r * .985, 36, z, q, 'bas_d', 'bas_d' if q.random() < .3 else 'bas', 0)
 
 
 def gate():
@@ -803,13 +808,13 @@ def sentinel():
 
 def ribs():
     """the ribs of a buried giant, 40 long: they rise out of the dune, the back is under the sand on the right"""
-    V = along([(-35.5, -1, -3), (-32.5, -.4, 2.5), (-28, .4, 8.4), (-22, 1, 13.4), (-14, 2, 18.5), (-3, 2.5, 21.5), (8, 2, 19), (17, 1, 12), (23, 0, 4), (27, -1, -2)], 2.9)
+    V = along([(-35.5, -1, -3), (-32.5, -.4, 2.5), (-28, .4, 8.4), (-22, 1, 13.4), (-14, 2, 18.5), (-3, 2.5, 21.5), (8, 2, 19), (17, 1, 12), (23, 0, 4), (27, -1, -2)], 3.1)
     for i, (p, t, f) in enumerate(V):
         u, w = vertebra(p, t, 2.1 - .8 * max(0, f - .6), 2.6, 1.3, wing=.8)
         if .2 < f < .87 and i % 2 == 1:
             g = math.sin((f - .16) / .74 * pi); ribpair(p - u * .7, t, u, w, 5.4 + 4 * g, 2.6, .72, 0, i + 90, curl=.74, n=8, deep=2.6)
     for x, y, sx, sy, sz in ((-4, -1, 27, 9, 2.6), (14, 1, 14, 9, 4.6), (-20, 2, 10, 8, 3.4), (-30, -2, 7, 7, 5.2), (0, -7.4, 25, 3.4, 2.7), (16, -4, 8, 5, 3.6)):
-        ball('sand', (x, y + 1, -1), (sx, sy, sz), 14, 4)
+        ball('dune', (x, y + 1, -1), (sx, sy, sz), 12, 3)
 
 
 def sandfall():
@@ -820,6 +825,71 @@ def sandfall():
     prof = ((13, -1.4), (10, .6), (6.4, 3.4), (3.2, 6.0), (1.4, 7.1), (.05, 7.3)); m = 16
     vs = [(math.cos(2 * pi * j / m) * r * (1 + .07 * math.sin(3 * j + i)), math.sin(2 * pi * j / m) * r * (1 + .07 * math.cos(2 * j)), z + q.uniform(-.15, .15)) for i, (r, z) in enumerate(prof) for j in range(m)]
     add('sand', vs, [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(5) for j in range(m)], True)
+
+
+def drawn(x, z):
+    """height of the floor as the game draws it: between the heights at the middles of the 4-stud cells"""
+    u, v = (x - 2) / 4, (z - 2) / 4; a, b = math.floor(u), math.floor(v); s = n = 0
+    for i, j, w in ((a, b, (1 - u + a) * (1 - v + b)), (a + 1, b, (u - a) * (1 - v + b)), (a, b + 1, (1 - u + a) * (v - b)), (a + 1, b + 1, (u - a) * (v - b))):
+        k = lambda q: int(round((4 * q + 2 + half) / st)); h = FL[k(j)][k(i)]
+        if h is not False:
+            s += h * w; n += w
+    return s / n if n else 0
+
+
+FISSURE = (-165, -212)  # game x, z of the fissure's origin
+
+
+def fissure():
+    """the Larder's glowing crack, laid on the floor the game draws (origin FISSURE, rot 0, y 0; the line of the `crack` in
+    CaveShapes): a crooked thread of lava in three tones, at most 0.3 over the ground, narrow and wide by turns, under
+    broken plates of black crust"""
+    q = random.Random(8); ox, oz = FISSURE
+    main = spline([Vector(v) for v in ((-167.4, -195.5, 0), (-166.3, -200, 0), (-167.0, -205, 0), (-165.6, -210, 0), (-165.9, -215, 0), (-163.9, -220, 0), (-163.0, -225, 0), (-160.2, -230.5, 0))], 3)
+    side = spline([Vector(v) for v in ((-166.8, -203, 0), (-164.2, -205.2, 0), (-162.6, -208.8, 0))], 3)
+    P = lambda v, h: (v.x - ox, oz - v.y, drawn(v.x, v.y) + h)
+    for L, big in ((main, 1.0), (side, .55)):
+        n = len(L); N = [Vector((-(L[min(k + 1, n - 1)] - L[max(k - 1, 0)]).y, (L[min(k + 1, n - 1)] - L[max(k - 1, 0)]).x, 0)).normalized() for k in range(n)]
+        W = [big * (.12 + .88 * min(1, k / 3, (n - 1 - k) / 4) if L is main else 1 - .85 * k / (n - 1)) * q.uniform(.7, 1.3) for k in range(n)]
+        rows = [[P(L[k] + N[k] * W[k] * u, h) for u, h in ((-1.75, 0), (-.95, .1), (-.4, .16), (.4, .16), (.95, .1), (1.75, 0))] for k in range(n)]
+        for k in range(n - 1):
+            for i, m in enumerate(('ember', 'egg_m', 'egg', 'egg_m', 'ember')):
+                add('egg_m' if m == 'egg' and q.random() < .3 else m, [rows[k][i], rows[k + 1][i], rows[k + 1][i + 1], rows[k][i + 1]], [(3, 2, 1, 0)])
+        for e in (-1, 1):  # the crust: plates broken along the edge, each its own size, a second row outside
+            k = 0.0 if L is main else 1.5
+            while k < n - 1.2:
+                l = q.uniform(1.0, 1.9); i = min(n - 1, int(k + l / 2)); d = W[i] * 1.05
+                for row, (a0, a1) in enumerate(((d, d + q.uniform(1.1, 1.9)), (0, q.uniform(.9, 2.0)))):
+                    if row:
+                        if L is not main or q.random() < .8:
+                            continue
+                        a0 = d + 1.75; a1 = a0 + a1
+                    A, B = (Vector(L[int(t)]).lerp(L[min(n - 1, int(t) + 1)], t % 1) for t in (min(n - 1, k + .06), min(n - 1, k + l - .08))); M_ = N[i] * e; T = (B - A) * .16
+                    ring = [A + M_ * a0 + T * q.uniform(0, 1), (A + B) / 2 + M_ * (a0 - q.uniform(0, .3)), B + M_ * a0 - T * q.uniform(0, 1), B + M_ * (a1 * q.uniform(.75, 1)) - T, (A + B) / 2 + M_ * a1 * 1.06, A + M_ * (a1 * q.uniform(.7, 1)) + T]
+                    top_ = [Vector(P(v, (.52 if j < 3 else .3) * (1 if row == 0 else .62) * q.uniform(.75, 1.15))) for j, v in enumerate(ring)]; low = [Vector(P(v, -.5)) for v in ring]; f = [(j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j) for j in range(6)] + [tuple(range(6, 12))]
+                    add('stone' if q.random() < .6 or row else 'crust_d', low + top_, [t[::-1] for t in f] if (ring[2] - ring[0]).cross(ring[4] - ring[0]).z > 0 else f)
+                k += l
+    for i in (3, 6, 9, 12, 15, 18):  # plates that bridge the lava
+        c = main[i]; d = (main[i + 1] - main[i]).normalized(); w = Vector((-d.y, d.x, 0)); v = [c + d * q.uniform(.45, .8) * u + w * q.uniform(1.4, 1.9) * t for u, t in ((-1, -1), (-.8, 0), (-1, 1), (1, 1), (.7, 0), (1, -1))]
+        hull('crust_d' if i % 3 else 'stone', [P(k, .46 * q.uniform(.8, 1.1)) for k in v] + [P(k, -.4) for k in v])
+
+
+def backdrop():
+    """black columns along the back of the Queen's niche, from wall to wall behind the skeleton (origin of the dragon): two
+    tones darker than the rock, so that the bones stand out"""
+    q = random.Random(77); a = math.radians(NEST[2]); c, s_ = math.cos(a), math.sin(a); b = 2
+    def reach(t, ok):
+        d = 24
+        while d < 54:
+            x, y = math.cos(t) * d, math.sin(t) * d; i, j = int(round((NEST[0] + x * c - y * s_ + half) / st)), int(round((NEST[1] - x * s_ - y * c + half) / st))
+            if FL[j][i] is False or not ok(FL[j][i], CE[j][i]):
+                break
+            d += .5
+        return d
+    while b < 146:  # before the drawn wall (it steps in up to 6 before the plan's), leaning in with the vault
+        far = max(0, min(1, (40 - b) / 10)) * 5  # the skull and its horns stand out to 44 here
+        t = math.radians(b); r = q.uniform(2.1, 3.1); k = q.uniform(.4, 1.8); d0 = max(29.5, min(42.5 + far, reach(t, lambda f, e: f < 0 and e > 8)) - k); d1 = max(29, min(d0, 37.5 + far * 1.8 - k, reach(t, lambda f, e: e > 19) - k - .6)); b += math.degrees(r * 1.66 / d0)
+        hexcol(math.cos(t) * d0, math.sin(t) * d0, r, 0, 27 + 4 * math.sin(b * .09) + q.uniform(-4, 4), q, 'stone', 'stone' if q.random() < .7 else 'stone_d', 0, (math.cos(t) * (d1 - d0), math.sin(t) * (d1 - d0)), -3)
 
 
 def shaft():
@@ -846,8 +916,11 @@ def sky(name):
     q = lambda i: [((j + 1) % n + i * n, j + i * n, j + (i + 1) * n, (j + 1) % n + (i + 1) * n) for j in range(n)]
     Q = random.Random(int(r * 10)); w = 2.1 if r > 10 else 1.5; m = int(2 * pi * r / (w * 1.62))  # the rim: columns broken off all round the hole
     for i in range(m):
-        a = 2 * pi * i / m; z = max(lo[int(a / 2 / pi * n) % n], lo[(int(a / 2 / pi * n) + 1) % n]); d = r + 1.2 + Q.uniform(-.5, .5)
-        hexcol(math.cos(a) * d, math.sin(a) * d, w, z + 9, z - Q.uniform(.6, max(3, 1.6 + r * .16)), Q, 'bas', 'bas_d' if Q.random() < .3 else 'bas', 0)
+        a = 2 * pi * i / m
+        if name == 'sky_larder':  # from the room it only showed as steps in the niche's vault
+            break
+        z = max(lo[int(a / 2 / pi * n) % n], lo[(int(a / 2 / pi * n) + 1) % n]); d = r + 1.2 + Q.uniform(-.5, .5)
+        hexcol(math.cos(a) * d, math.sin(a) * d, w, z + 9, z - (Q.uniform(2.2, 8.5) if name == 'sky_nest' else Q.uniform(.6, max(3, 1.6 + r * .16))), Q, 'bas', 'bas_d' if Q.random() < .3 else 'bas', 0)
     add('sky_d', P, q(0)); add('sky', P, q(1) + [tuple(reversed(range(2 * n, 3 * n)))])
 
 
@@ -870,7 +943,7 @@ def oxskull(M):
 
 def carcass():
     """two oxen the wyverns brought: clean bones, one upright in the ash, one on its side; 22 wide"""
-    V = beastbones([(-9.5, 1, 1.0), (-8, 1, 4.6), (-4, 1.2, 6.6), (0, 1, 6.2), (3.4, .4, 6.0), (5.6, -.6, 4.4), (6.8, -1.8, 2.8)], .85, 1.05, (.38, .8), 100, 0, 2.3)
+    V = beastbones([(-9.5, 1, 1.0), (-8, 1, 4.6), (-4, 1.2, 6.6), (0, 1, 6.2), (3.4, .4, 6.0), (5.6, -.6, 4.4), (6.8, -1.8, 2.8)], .9, 1.2, (.38, .8), 100, 0, 2.3)
     oxskull(at(7.6, -4.4, .1, rz=-12, rx=5, s=1.9))
     for x, y in ((-7.2, -.4), (-6.8, 2.8), (2.8, -1.6), (3.4, 2.4)):
         longbone((x * .92, y * .7 + .3, 5.0), (x + .8, y, 2.6), .36); longbone((x + .8, y, 2.6), (x, y - .4, -1.2), .27)
@@ -897,19 +970,28 @@ def wheel(M, r=2.2, broken=False):
 
 
 def wagon():
-    """a burnt wagon dropped on the basalt: it hangs over a broken column, one wheel off; 20 wide, 17 high"""
-    q = random.Random(31); M = at(.2, -.4, 9.6, rz=16, ry=-20, rx=7); I = M.inverted()
-    under = lambda x, y: (M @ Vector((0, 0, -1.0))).z - ((M.to_3x3() @ Vector((0, 0, 1))).x * (x - .2) + (M.to_3x3() @ Vector((0, 0, 1))).y * (y + .4)) / (M.to_3x3() @ Vector((0, 0, 1))).z
-    for i in range(-3, 4):
-        for j in range(-1, 3):
-            x, y = i * 3.0, j * 3.45 + (1.72 if i % 2 else 0); k = math.hypot(x + 1, y - 1); l = I @ Vector((x, y, under(x, y)))
-            if k < 9:
-                h = max(1, 9.6 - k * .95 + q.uniform(-1.4, 1.0)); on = abs(l.x) < 7.6 and abs(l.y) < 4.6
-                if (i, j) in ((-1, 0), (1, 0), (2, 1), (0, 1)):  # the four it lies on
-                    h = under(x, y) + .1
-                elif on:
-                    h = min(h, under(x, y) - 1.6)
-                hexcol(x, y, 1.95, -3, max(.6, h), q, base=-6)
+    """a burnt wagon jammed between broken columns, its tail near the ground and its load spilled out under it; 34 wide, 20
+    high. Low stumps before it, tall columns at both ends and behind"""
+    q = random.Random(31); M = at(.4, -.6, 7.4, rz=12, ry=-17, rx=9, s=1.5); I = M.inverted(); N = M.to_3x3() @ Vector((0, 0, 1))
+    under = lambda x, y: (M @ Vector((0, 0, -1.0))).z - (N.x * (x - .4) + N.y * (y + .6)) / N.z
+    for i in range(-5, 6):
+        for j in range(-2, 4):
+            x, y = i * 3.0, j * 3.45 + (1.72 if i % 2 else 0); k = math.hypot((x - .5) / 1.35, y - 1.5); l = I @ Vector((x, y, under(x, y)))
+            if k > 10.6 or y < -4.4 and not 4 < abs(x) < 13:
+                continue
+            if abs(l.x) < 7.7 and abs(l.y) < 4.4:  # under it: the ones it lies on, by the back and at the right
+                h = under(x, y) + (.1 if y > 1 or x > 6 else -q.uniform(2.6, 4.6))
+                if h < .8 or y < -1 and x < 5:
+                    continue
+            elif y > 3:  # behind it, over its sides
+                h = 13.5 + abs(x) * .28 + q.uniform(-3, 3)
+            elif x > 9:  # the jaws at its ends
+                h = 15.5 - max(0, -y) * 1.7 + q.uniform(-1.5, 1)
+            elif x < -9:
+                h = 11.5 - max(0, -y) * 1.6 + q.uniform(-1.5, 1)
+            else:
+                h = 6.2 if x > 0 else 2.2
+            hexcol(x, y, 1.95, -3, h, q, cuts=1 if h > 11 else 0, base=-6)
     for k in range(6):  # floor boards, one gone, ends burnt short
         if k != 3:
             box('plank', (q.uniform(-.5, .5), -2.5 + k, 0), (13 + q.uniform(-2, .6), .9, .28), M)
@@ -921,14 +1003,18 @@ def wagon():
     for x in (-3.8, 4.2):
         box('char', (x, 0, -.6), (.7, 8, .7), M)
     wheel(M @ at(-3.8, -4.2, -.8), 2.4); wheel(M @ at(4.2, 4.2, -.8), 2.4); wheel(M @ at(-3.8, 4.2, -.8), 2.4)
-    wheel(at(9.4, -5.4, 1.4, rz=30, rx=-66), 2.4, True)
+    wheel(at(9.6, -9.0, 1.6, rz=30, rx=-66), 3.4, True)
     # Brokk's chest with the dwarven sign, fallen out at the foot of the columns (secret W23)
-    Q = at(-7.6, -7.2, 0, rz=-18); box('char_l', (0, 0, .7), (3, 2, 2.5), Q); box('iron', (0, 0, 2.05), (3.15, 2.1, .3), Q)
+    Q = at(-9.6, -9.2, 0, rz=-18, s=1.2); box('char_l', (0, 0, .7), (3, 2, 2.5), Q); box('iron', (0, 0, 2.05), (3.15, 2.1, .3), Q)
     for x in (-1.25, 1.25):
         box('iron', (x, 0, .95), (.3, 2.14, 1.9), Q)
     cyl('iron', (0, -1.0, 1.05), .62, .1, 8, M=Q, rot=(90, 0, 0)); hull('brass', [Q @ Vector((x, y, 1.05 + z)) for y, k in ((-1.1, 1), (-1.19, .8)) for x, z in ((-.42 * k, -.26), (.42 * k, -.26), (.08 * k, .34 * k), (-.1 * k, .34 * k))])  # the clan's mark: a mountain, stamped
     hull('cloth', [Q @ Vector(v) for v in ((-1.2, 1.4, 2.3), (2.6, 1.6, 2.2), (2.8, -.4, 2.1), (-.2, -.5, 2.35), (3.4, 1.2, .1), (3.6, -.6, .1))])
-    tube('char', [M @ Vector((6.4, 0, 0)), M @ Vector((10, .3, .4)), M @ Vector((13.4, 0, -.2))], [.42, .36, .2], 5)
+    # the load: casks, a crate and sacks that slid out over the tail
+    barrel(at(-4.4, -7.4, 1.5, rz=62, rx=84, s=1.25)); barrel(at(3.0, -8.6, 0, s=1.2)); box('char_l', (-.6, -4.2, 1.2), (3.4, 2.8, 2.6), rot=(0, 9, 24)); box('char_l', (5.6, -6.6, 1.1), (2.6, 2.6, 2.4), rot=(0, 0, -20))
+    for x, y, z, rz, s_ in ((-1.3, -8.0, .8, 20, 1.0), (.9, -6.2, .9, -50, 1.05), (-6.6, -5.0, 1.0, 80, 1.1), (-6.0, -5.4, 2.4, 30, .95), (.2, -10.0, .7, -15, .9)):
+        ball('sack', (x, y, z), (1.9 * s_, 1.25 * s_, 1.0 * s_), 7, 3, rz=rz)
+    tube('char', [M @ Vector((6.4, 0, 0)), M @ Vector((8.4, .2, .3)), M @ Vector((10.6, 0, 0))], [.42, .36, .2], 5)
     P = [[M @ Vector((x, y, z)) for y, z in ((-3.1, 2.6), (-3.2, 5.4), (0, 6.6), (3.2, 5.4), (3.1, 2.6))] for x in (-5, -1, 3)]
     for a in P[:2]:
         tube('char', spline(a, 2), .2, 4)
@@ -1028,7 +1114,7 @@ def scales():  # shed scales as big as shields, stuck in the ground and leaning
         onescale(at(x, y, z, rz=rz, rx=rx), s)
 
 
-NAMES = 'organ_01 organ_02 organ_03 organ_04 roost fallen brood hang arch causeway gate dragon_body dragon_head dragon_wing_01 dragon_wing_02 queennest slag sandnest sentinel ribs sandfall shaft carcass wagon stash harness ballista litter scales'
+NAMES = 'organ_01 organ_02 organ_03 organ_04 roost fallen brood hang arch causeway gate dragon_body dragon_head dragon_wing_01 dragon_wing_02 queennest slag sandnest sentinel ribs sandfall fissure backdrop shaft carcass wagon stash harness ballista litter scales'
 MODELS = {k: globals()[k] for k in NAMES.split()} | {'chimney_01': lambda: chimney(1), 'chimney_02': lambda: chimney(2)} | {k: (lambda k=k: sky(k)) for k in HOLES}
 
 
