@@ -190,7 +190,7 @@ BOXES = {
     # the Ice Grotto: most models lean on a wall, their backs open in the rock: a wall of boxes, then what stands before it
     'cave_grotto_arch_01': [(-67, -8, -1, -53, 8, 20), (53, -8, -1, 67, 8, 20)],
     'cave_grotto_bivouac_01': [(-13.5, -1.5, -1, 12.5, 8.5, 12), (-9, -4, -1, 10, -1.5, 10)],
-    'cave_grotto_burrow_01': [(-11, -4, -1, 11, 7.5, 11)],
+    'cave_grotto_burrow_02': [(-12, -4, -1, 12, 7.5, 11)],
     # the sledge, the tent, the crates, the hide on its frame
     'cave_grotto_camp_01': [(-11.3, -6, -1, -8.4, 3, 3), (-13.9, -6, -1, -11.3, -3, 2.4), (-8.4, 0, -1, -5.4, 4.8, 3),
                             (-1, -3, -1, 9.6, 8.6, 9), (-5.4, 5.9, -1, -1, 8.4, 3.6), (12.8, -0.2, -1, 15.6, 2.4, 2.2)],
@@ -206,8 +206,8 @@ BOXES = {
     'cave_grotto_hump_01': [(-13, -2.8, -1, 14, 5, 12), (-10, -5, -1, 10, -2.8, 5)],
     'cave_grotto_mammoth_01': [(-30, -4, -1, 30, 6.5, 30), (-22, -8, -1, -14, -4, 7)],
     # the pack's wall: its holes are closed (the beds in them are only seen)
-    'cave_grotto_packden_01': [(-32, -4, -1, 32.5, 14, 30), (-2.5, -11.5, -1, 7.5, -4, 10), (-32, -7.5, -1, -23, -4, 9),
-                               (28, -7, -1, 32.5, -4, 9)],
+    'cave_grotto_packden_01': [(-39, -4, -1, 39.5, 14, 36), (13, -10.5, -1, 34, -4, 12), (7, -11.5, -1, 13, -4, 10),
+                               (-39, -7.5, -1, -31, -4, 9)],
     'cave_grotto_serac_01': [(-13, -2, -1, 15.5, 4.5, 14), (-12, -5, -1, -5, -2, 6), (1, -7.5, -1, 11, -2, 10)],
     'cave_grotto_serac_02': [(-12.5, -3, -1, 15, 5, 14), (-10.5, -6, -1, -4, -3, 5), (2, -6, -1, 12, -3, 6)],
     'cave_grotto_stone_01': [(-11, -3.5, -1, 10.5, 5.5, 14), (-5, -6.5, -1, 7, -3.5, 8)],
@@ -371,6 +371,8 @@ CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0
          # the Frozen Hold: the clear ice before the Fallen
          'cave_hold_fallen_01:pane': 0.9,
          # the Heart of the Glacier: thin ice before what sleeps in it, a wing's skin, the shed skin of a wyrm
+         # the Ice Grotto: the last clear ice before the mammoth
+         'cave_grotto_mammoth_01:pane': 0.93,
          'heart:skin': 0.88, 'heart:membrane': 0.58, 'heart:shed': 0.45, 'heart:shed2': 0.45,
          }
 FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
