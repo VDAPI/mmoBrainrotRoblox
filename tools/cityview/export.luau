@@ -483,6 +483,21 @@ for _, it in parts do
 		tag = it.tag,
 	})
 end
+-- the far vistas of the horizon (Data/Horizons `far`; the rest of the ring lies under the neighbour maps)
+for _, p in load(Shared.Logic.HorizonGen).pieces("city") do
+	if p.far then
+		local a = math.rad(p.yaw)
+		local c, si = math.cos(a), math.sin(a)
+		table.insert(piecesOut, {
+			s = "wedge",
+			cf = { r4(p.x), r4(p.y), r4(p.z), r4(c), 0, r4(si), 0, 1, 0, r4(-si), 0, r4(c) },
+			size = { r4(p.sx), r4(p.sy), r4(p.sz) },
+			c = p.color,
+			m = p.material or "SmoothPlastic",
+			build = "Horizon",
+		})
+	end
+end
 out.pieces = piecesOut
 
 local lightsOut = {}

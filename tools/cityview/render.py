@@ -423,7 +423,7 @@ def add_piece(row):
         me = shape_mesh(row.get('s'), row['c'], row['m'], row.get('t') or 0)
     ob = bpy.data.objects.new('%d | %s | %s' % (len(items), row.get('build'), row.get('fx') or row.get('s') or 'piece'), me)
     ob.matrix_world = C @ m @ Matrix.Diagonal((*s, 1)) @ CI
-    add(ob, row['cf'][0], row['cf'][2], max(s) / 2)
+    add(ob, row['cf'][0], row['cf'][2], 1e6 if row.get('build') == 'Horizon' else max(s) / 2)
 
 
 for row in CITY['pieces']:
