@@ -9,6 +9,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
+local CurrencyIcon = require(script.Parent.Parent.Components.CurrencyIcon)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemIcon = require(script.Parent.Parent.Components.ItemIcon)
 local ItemText = require(script.Parent.Parent.ItemText)
@@ -18,6 +20,7 @@ local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local Scale = require(script.Parent.Parent.Scale)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -254,9 +257,24 @@ function CatchCard.new(scope: Scope, props: Props): Instance
 							return if c and c.fish then Items.get(c.fish) else nil
 						end),
 						Fallback = "▣",
+						Visible = scope:Computed(function(use): boolean
+							return not use(isChest)
+						end),
 						AnchorPoint = Vector2.new(0.5, 0.5),
 						Position = UDim2.fromScale(0.5, 0.5),
 						Size = UDim2.fromScale(0.66, 0.66),
+					}),
+					-- a chest from the water
+					ArtIcon(scope, {
+						Name = "Chest",
+						Key = UiArt.hudIcon("login"),
+						Glyph = "▣",
+						GlyphColor = Theme.Brass.Bright,
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromScale(0.7, 0.7),
+						Visible = isChest,
+						Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
 					}),
 				},
 			}),
@@ -327,13 +345,19 @@ function CatchCard.new(scope: Scope, props: Props): Instance
 						SortOrder = Enum.SortOrder.LayoutOrder,
 						Padding = UDim.new(0, 6),
 					}),
+					CurrencyIcon(scope, {
+						Currency = "gold",
+						LayoutOrder = -1,
+						Size = UDim2.fromOffset(22, 30),
+						Surface = "iron",
+					}),
 					scope:New("TextLabel")({
 						LayoutOrder = 0,
-						Size = UDim2.fromOffset(70, 30),
+						Size = UDim2.fromOffset(46, 30),
 						BackgroundTransparency = 1,
 						Text = scope:Computed(function(use): string
 							local c = use(props.Card)
-							return if c and (c.gold or 0) > 0 then `● {c.gold}` else ""
+							return if c and (c.gold or 0) > 0 then tostring(c.gold) else ""
 						end),
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Small,

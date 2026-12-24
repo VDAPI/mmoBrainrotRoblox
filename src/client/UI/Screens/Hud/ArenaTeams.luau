@@ -182,13 +182,13 @@ local function ArenaTeams(scope: Scope, _props: Props): Instance
 				if side == 1 then
 					table.insert(
 						dots,
-						s:New("TextLabel")({
+						ArtIcon(s, {
 							LayoutOrder = 9,
-							Size = UDim2.fromOffset(16, 14),
-							BackgroundTransparency = 1,
-							Text = "⚔",
-							TextColor3 = Theme.Iron.Heading,
-							TextSize = Theme.TextSize.Small,
+							Key = UiArt.hudIcon("attack"),
+							Glyph = "×",
+							GlyphColor = Theme.Iron.Heading,
+							Size = UDim2.fromOffset(16, 16),
+							Label = { TextSize = Theme.TextSize.Small },
 						})
 					)
 				end

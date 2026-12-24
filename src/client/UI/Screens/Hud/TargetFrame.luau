@@ -37,13 +37,13 @@ local Combat = require(ReplicatedStorage.Shared.Data.Combat)
 local EffectIcons = require(script.Parent.EffectIcons)
 local EliteInfo = require(ReplicatedStorage.Shared.Logic.EliteInfo)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local IconLabel = require(script.Parent.Parent.Parent.Components.IconLabel)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local Scale = require(script.Parent.Parent.Parent.Scale)
 local LevelLock = require(ReplicatedStorage.Shared.Logic.LevelLock)
 local Medallion = require(script.Parent.Parent.Parent.Components.Medallion)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
-local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local PvpRules = require(ReplicatedStorage.Shared.Logic.PvpRules)
@@ -54,6 +54,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local VariantMark = require(script.Parent.Parent.Parent.Components.VariantMark)
 
 local Children = Fusion.Children
 local peek = Fusion.peek
@@ -77,6 +78,8 @@ local TABLET_ICON = 26 -- a tablet's band row (HudZones.TARGET effects 236 x 40,
 local PHONE_ICON = 30
 local PHONE_SMALL = 24
 local TAG_H = 16
+local MARK = 15 -- the rank's picture before the name
+local AGGRO_ICON = 16
 local TAG_PAD = 5
 local GAP = 6
 
@@ -446,10 +449,15 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		if not i then
 			return ""
 		end
-		local name = if i.nameKey then Text.get(use, i.nameKey) else (i.name or "?")
-		-- elites audit 2026-12-15: one mark everywhere (Logic/Nameplate.badge: ★ / ★★ / the boss's crown)
-		local badge = Nameplate.badge(i.variant)
-		return if badge then `{badge} {name}` else name
+		return if i.nameKey then Text.get(use, i.nameKey) else (i.name or "?")
+	end)
+	-- elites audit 2026-12-15: one mark everywhere (one star / two stars / the boss's crown), pictures since 2026-12-24
+	local variant = scope:Computed(function(use): string?
+		local i = use(info)
+		return if i then i.variant else nil
+	end)
+	local markW = scope:Computed(function(use): number
+		return VariantMark.width(use(variant), false, MARK)
 	end)
 	-- the muted part after the name: a player's guild and class, a low frame's level
 	local suffix = scope:Computed(function(use): string
@@ -645,6 +653,22 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				TextTruncate = Enum.TextTruncate.AtEnd,
 				Visible = nameRow,
 				ZIndex = 2,
+				[Children] = {
+					scope:New("UIPadding")({
+						PaddingLeft = scope:Computed(function(use): UDim
+							return UDim.new(0, use(markW))
+						end),
+					}),
+					VariantMark(scope, {
+						Variant = variant,
+						Side = MARK,
+						AnchorPoint = Vector2.new(0, 0.5),
+						Position = scope:Computed(function(use): UDim2
+							return UDim2.new(0, -use(markW), 0.5, 0)
+						end),
+						ZIndex = 2,
+					}),
+				},
 			}),
 			-- the rank's plaque (or "max Lv N" muted), right on the name row
 			scope:New("TextLabel")({
@@ -795,8 +819,8 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				ZIndex = 3,
 			}),
 			-- walka-A (audit walka-cel P6, merged): who the monster fights, on the cast row while nothing is cast:
-			-- "⚔ You" (red: it hits you) or "⚔ <name>" (a phone: the ⚔ alone)
-			scope:New("TextLabel")({
+			-- the swords and "You" (red: it hits you) or the name (a phone: the swords alone)
+			scope:New("Frame")({
 				Name = "Aggro",
 				Position = at("cast"),
 				Size = sized("cast"),
@@ -805,27 +829,30 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					local i = use(info)
 					return i ~= nil and i.aggro ~= nil and use(cast) == nil and not use(layout).low
 				end),
-				Text = scope:Computed(function(use): string
-					local i = use(info)
-					local aggro = if i then i.aggro else nil
-					if aggro == nil then
-						return ""
-					end
-					if use(compact) == true then
-						return "⚔"
-					end
-					local who = if aggro == "" then Text.get(use, "target.aggro.you") else aggro
-					return `⚔ {who}`
-				end),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Tiny,
-				TextColor3 = scope:Computed(function(use): Color3
-					local i = use(info)
-					return if i and i.aggro == "" then Theme.Iron.Danger else Theme.Iron.Text
-				end),
-				TextXAlignment = Enum.TextXAlignment.Right,
-				TextTruncate = Enum.TextTruncate.AtEnd,
 				ZIndex = 3,
+				[Children] = IconLabel(scope, {
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.fromScale(1, 0.5),
+					Key = UiArt.hudIcon("attack"),
+					Glyph = "×",
+					Icon = AGGRO_ICON,
+					Gap = 3,
+					Text = scope:Computed(function(use): string
+						local i = use(info)
+						local aggro = if i then i.aggro else nil
+						if aggro == nil or use(compact) == true then
+							return ""
+						end
+						return if aggro == "" then Text.get(use, "target.aggro.you") else aggro
+					end),
+					Font = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Tiny,
+					Color = scope:Computed(function(use): Color3
+						local i = use(info)
+						return if i and i.aggro == "" then Theme.Iron.Danger else Theme.Iron.Text
+					end),
+					ZIndex = 3,
+				}),
 			}),
 			-- the player menu: "Actions" over the frame (PC) or right of it (tablet), the "⋯" (phone)
 			scope:New("TextButton")({

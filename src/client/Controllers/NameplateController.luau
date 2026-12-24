@@ -32,6 +32,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local ArtIcon = require(script.Parent.Parent.UI.Components.ArtIcon)
 local BlessingMark = require(ReplicatedStorage.Shared.Logic.BlessingMark)
 local Blessings = require(ReplicatedStorage.Shared.Data.Blessings)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
@@ -40,6 +41,7 @@ local FilmShots = require(ReplicatedStorage.Shared.Data.FilmShots)
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
 local ItemText = require(script.Parent.Parent.UI.ItemText)
 local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
+local GuildBanners = require(ReplicatedStorage.Shared.Data.GuildBanners)
 local Net = require(ReplicatedStorage.Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
@@ -48,6 +50,7 @@ local TitleText = require(script.Parent.Parent.UI.TitleText)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Theme = require(script.Parent.Parent.UI.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -114,6 +117,34 @@ local function attributeValue(scope: Scope, model: Model, name: string): Fusion.
 		end)
 	)
 	return value
+end
+
+-- 2026-12-24: the guild banner's emblem before the tag (GuildEmblem = its id), in the banner's colour. Built only for
+-- a member of a guild: most plates carry none.
+local function emblemIcon(scope: Scope, view: Fusion.Computed<Nameplate.View>, emblem: any, color: any): any
+	local shown = scope:Computed(function(use): string?
+		local id = use(emblem)
+		return if use(view).guildTag and type(id) == "string" then GuildBanners.emblem(id).id else nil
+	end)
+	return scope:Computed(function(use, inner: Scope): Instance?
+		local id = use(shown)
+		if not id then
+			return nil
+		end
+		return ArtIcon(inner, {
+			Name = "Emblem",
+			LayoutOrder = 0,
+			Key = UiArt.banner(id),
+			Glyph = GuildBanners.emblem(id).glyph,
+			GlyphColor = inner:Computed(function(use2): Color3
+				local hex = use2(color)
+				return if type(hex) == "string" then Theme.readable(hex, "hud") else Theme.Brass.Bright
+			end),
+			GlyphStroke = STROKE_ALPHA,
+			Size = UDim2.fromOffset(CFG.nameSize, CFG.nameSize),
+			Label = { FontFace = Theme.Fonts.BodyBold, TextSize = CFG.tagSize, TextStrokeColor3 = STROKE },
+		})
+	end)
 end
 
 -- The part a plate hangs on: the Head when the model has one, else the root (a Head still streaming in or being
@@ -390,25 +421,30 @@ local function build(model: Model, owner: Player?)
 								Padding = UDim.new(0, 3),
 							}),
 							-- P3 (2026-12-15): the killer's brand / the wanted poster
-							scope:New("TextLabel")(stroked({
+							ArtIcon(scope, {
 								Name = "Outlaw",
-								LayoutOrder = -1,
+								LayoutOrder = -2,
+								Key = UiArt.hud("dead"),
+								Glyph = "×",
+								GlyphStroke = STROKE_ALPHA,
 								Size = UDim2.fromOffset(CFG.nameSize + 2, CFG.nameSize + 2),
 								Visible = scope:Computed(function(use): boolean
 									local status = use(outlaw)
 									return status == "marked" or status == "wanted"
 								end),
-								Text = "☠",
-								FontFace = Theme.Fonts.BodyBold,
-								TextSize = CFG.nameSize + 2,
-								TextColor3 = scope:Computed(function(use): Color3
+								GlyphColor = scope:Computed(function(use): Color3
 									return if use(outlaw) == "wanted" then Theme.Brass.Bright else NAME_COLORS.hostile
 								end),
-							})),
+								Label = {
+									FontFace = Theme.Fonts.BodyBold,
+									TextSize = CFG.nameSize + 2,
+									TextStrokeColor3 = STROKE,
+								},
+							}),
 							-- Owner 2026-10-21: the level before the name ("Lv 37")
 							scope:New("TextLabel")(stroked({
 								Name = "Level",
-								LayoutOrder = 0,
+								LayoutOrder = -1,
 								Size = UDim2.fromScale(0, 1),
 								AutomaticSize = Enum.AutomaticSize.X,
 								Visible = scope:Computed(function(use): boolean
@@ -422,6 +458,8 @@ local function build(model: Model, owner: Player?)
 								TextSize = CFG.levelSize,
 								TextColor3 = LEVEL_COLOR,
 							})),
+							-- 2026-12-24: the guild banner's emblem before the tag, a silhouette in the banner's colour
+							emblemIcon(scope, view, guildEmblem, guildColor),
 							-- Another player's name is a button: the S133 player menu (left / right click, tap). Only
 							-- the text's own width catches input, so monsters behind a player stay clickable.
 							scope:New("TextButton")(stroked({
@@ -437,14 +475,12 @@ local function build(model: Model, owner: Player?)
 									local v = use(view)
 									local name = use(charName) or ""
 									if v.guildTag then
-										-- S159g: the banner's emblem and colour (readable on the HUD), brass before
+										-- S159g: the banner's colour (readable on the HUD), brass before
 										local hex = use(guildColor)
-										local glyph = use(guildEmblem)
 										local tagHex = if type(hex) == "string"
 											then Theme.readableHex(hex, "hud")
 											else TAG_HEX
-										local emblem = if type(glyph) == "string" then glyph else ""
-										return `<font size="{CFG.tagSize}" color="{tagHex}">[{emblem}{v.guildTag}]</font> {name}`
+										return `<font size="{CFG.tagSize}" color="{tagHex}">[{v.guildTag}]</font> {name}`
 									end
 									return name
 								end),
@@ -462,24 +498,29 @@ local function build(model: Model, owner: Player?)
 									end
 								end,
 							})),
-							scope:New("TextLabel")(stroked({
+							ArtIcon(scope, {
 								Name = "Blessing",
 								LayoutOrder = 2,
-								Size = UDim2.fromOffset(CFG.nameSize - 2, CFG.nameSize),
+								Key = UiArt.hudIcon("star"),
+								Glyph = "★",
+								GlyphStroke = STROKE_ALPHA,
+								Size = UDim2.fromOffset(CFG.nameSize, CFG.nameSize),
 								Visible = scope:Computed(function(use): boolean
 									return use(activeBlessing) ~= nil
 								end),
-								Text = "★",
-								FontFace = Theme.Fonts.BodyBold,
-								TextSize = CFG.nameSize - 2,
-								TextColor3 = scope:Computed(function(use): Color3
+								Label = {
+									FontFace = Theme.Fonts.BodyBold,
+									TextSize = CFG.nameSize - 2,
+									TextStrokeColor3 = STROKE,
+								},
+								GlyphColor = scope:Computed(function(use): Color3
 									local def = Blessings.get(use(activeBlessing) or "")
 									return if def then ItemText.rarityColor(def.rarity) else Theme.Brass.Bright
 								end),
-								TextTransparency = scope:Computed(function(use): number
+								Transparency = scope:Computed(function(use): number
 									return if use(blessingEnding) and not use(blinkOn) then 0.85 else 0
 								end),
-							})),
+							}),
 							-- Owner 2026-10-21: the gold VIP tag after the name
 							scope:New("TextLabel")({
 								Name = "Vip",

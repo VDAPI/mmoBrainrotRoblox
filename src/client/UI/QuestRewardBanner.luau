@@ -8,11 +8,13 @@
 -- reward there (Q-dialogi): QuestController does not call this then.
 
 local Fusion = require(game:GetService("ReplicatedStorage").Packages.Fusion)
+local IconLabel = require(script.Parent.Components.IconLabel)
 local Notify = require(script.Parent.Notify)
 local RewardSummary = require(script.Parent.Components.RewardSummary)
 local StoryRewards = require(game:GetService("ReplicatedStorage").Shared.Logic.StoryRewards)
 local Text = require(script.Parent.Text)
 local Theme = require(script.Parent.Theme)
+local UiArt = require(game:GetService("ReplicatedStorage").Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -25,6 +27,7 @@ QuestRewardBanner.H = 132
 QuestRewardBanner.PHONE_H = 58
 local SLOT = 34
 local BAR = 140
+local PHONE_ICON = 26
 
 local count = 0
 
@@ -92,15 +95,16 @@ function QuestRewardBanner.show(title: string, reward: StoryRewards.Summary)
 							PaddingLeft = UDim.new(0, Theme.Padding.Small),
 							PaddingRight = UDim.new(0, Theme.Padding.Small),
 						}),
-						s:New("TextLabel")({
+						IconLabel(s, {
 							Size = UDim2.fromScale(1, 1),
-							BackgroundTransparency = 1,
+							Key = UiArt.hudIcon("quests"),
+							Glyph = "✓",
+							Icon = PHONE_ICON,
+							Gap = 6,
 							RichText = true,
-							Text = if share then `✓ {title}  <b>{share}</b>` else `✓ {title}`,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Small,
-							TextColor3 = Theme.Iron.Text,
-							TextTruncate = Enum.TextTruncate.AtEnd,
+							Text = if share then `{title}  <b>{share}</b>` else title,
+							Font = Theme.Fonts.BodyBold,
+							Color = Theme.Iron.Text,
 						}),
 					},
 				})
@@ -111,15 +115,15 @@ function QuestRewardBanner.show(title: string, reward: StoryRewards.Summary)
 					HorizontalAlignment = Enum.HorizontalAlignment.Center,
 					Padding = UDim.new(0, 2),
 				}),
-				label(
-					s,
-					1,
-					Text.now("quest.banner.head"),
-					Theme.Fonts.BodyMedium,
-					Theme.TextSize.Small,
-					Theme.Iron.TextMuted,
-					20
-				),
+				IconLabel(s, {
+					LayoutOrder = 1,
+					Key = UiArt.hudIcon("quests"),
+					Glyph = "✓",
+					Icon = 20,
+					Text = Text.now("quest.banner.head"),
+					Font = Theme.Fonts.BodyMedium,
+					Color = Theme.Iron.TextMuted,
+				}),
 				label(s, 2, title, Theme.Fonts.Display, Theme.TextSize.Large, Theme.Brass.Bright, 30),
 			}
 			local line: { any } = {

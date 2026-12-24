@@ -24,6 +24,8 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 type UsedAs<T> = Fusion.UsedAs<T>
 type Scope = Fusion.Scope<typeof(Fusion)>
 
+local WORN = UiArt.hudIcon("star") -- the sign of the thing in use
+
 export type Sign = "worn" | "owned" | "locked"
 
 export type Look = {
@@ -222,12 +224,19 @@ local function LookTile(scope: Scope, props: Props): Instance
 						end),
 					}),
 					ArtIcon.Image(scope, {
-						Key = UiArt.hud("lock"),
-						Tint = Theme.Paper.Label,
+						-- the padlock, or the star of the one in use
+						Key = scope:Computed(function(use): string?
+							return if use(locked) then UiArt.hud("lock") else WORN
+						end),
+						Tint = scope:Computed(function(use): Color3?
+							return if use(locked) then Theme.Paper.Label else nil
+						end),
 						AnchorPoint = Vector2.new(0.5, 0.5),
 						Position = UDim2.fromScale(0.5, 0.5),
 						Size = UDim2.fromOffset(16, 16),
-						Visible = locked,
+						Visible = scope:Computed(function(use): boolean
+							return use(look).sign ~= "owned"
+						end),
 					}),
 					scope:New("TextLabel")({
 						Size = UDim2.fromScale(1, 1),
@@ -237,7 +246,10 @@ local function LookTile(scope: Scope, props: Props): Instance
 							if sign == "locked" then
 								return if UiArtState.ready(use, UiArt.hud("lock")) then "" else "■"
 							end
-							return if sign == "worn" then "★" else "✓"
+							if sign == "worn" then
+								return if UiArtState.ready(use, WORN) then "" else "★"
+							end
+							return "✓"
 						end),
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Small,

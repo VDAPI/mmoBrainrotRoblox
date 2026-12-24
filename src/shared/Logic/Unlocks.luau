@@ -108,7 +108,7 @@ local function sorted(list: { Entry }): { Entry }
 	-- with a gift that holds one
 	local first = firstBlessing()
 	if first > 0 then
-		table.insert(list, entry("blessing", first, { icon = "☆", window = "inventory" }))
+		table.insert(list, entry("blessing", first, { icon = "☆", art = "glory", window = "inventory" }))
 	end
 	table.sort(list, function(a: Entry, b: Entry): boolean
 		if a.level ~= b.level then
@@ -120,18 +120,18 @@ local function sorted(list: { Entry }): { Entry }
 end
 
 Unlocks.LIST = table.freeze(sorted({
-	entry("paths", Progression.pathPointsEvery, { icon = "★", window = "skills" }),
-	entry("mail", Config.PlayerMail.minLevel, { icon = "✉", window = "mail", mark = "mail" }),
-	entry("dungeon", dungeonLevel, { icon = "☠", show = "dungeon" }),
+	entry("paths", Progression.pathPointsEvery, { icon = "★", art = "star", window = "skills" }),
+	entry("mail", Config.PlayerMail.minLevel, { icon = "≡", art = "mail", window = "mail", mark = "mail" }),
+	entry("dungeon", dungeonLevel, { icon = "▼", art = "md_boss", show = "dungeon" }),
 	entry("guild", Config.Onboarding.hud.guild, { icon = "▲", art = "guild", window = "guild", mark = "guild" }),
-	entry("refund", Progression.freeRespecLevel - 1, { icon = "⚠", window = "skills", warn = true }),
+	entry("refund", Progression.freeRespecLevel - 1, { icon = "!", art = "st_warn", window = "skills", warn = true }),
 	entry(
 		"guildFound",
 		GuildSkills.Rules.createLevel,
 		{ icon = "▲", art = "guild", window = "guild", mark = "guild" }
 	),
 	entry("mounts", Config.Mount.minLevel, { icon = "»", art = "mount", window = "mounts", mark = "mounts" }),
-	entry("arena", Arena.MIN_LEVEL, { icon = "⚔", window = "arena", mark = "arena" }),
+	entry("arena", Arena.MIN_LEVEL, { icon = "×", art = "arena", window = "arena", mark = "arena" }),
 	entry("worldboss", WorldBoss.minLevel(), { icon = "❖", art = "crown", show = "worldboss" }),
 	entry("fishing", 0, { icon = "≈", art = "fishing", item = "fishing_rod" }),
 } :: { Entry }))
