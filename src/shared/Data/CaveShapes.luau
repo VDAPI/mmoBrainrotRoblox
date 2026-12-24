@@ -664,7 +664,7 @@ byMap.duskwood_den = {
 		room({ role = "feeding", decor = "den", dy = -2, h = 31 }),
 		room({ role = "bearden", decor = "den", h = 37 }),
 		room({ role = "moon", decor = "den", dy = 6, h = 46 }),
-		room({ role = "wetden", decor = "moss", dy = -4, h = 23 }),
+		room({ role = "wetden", decor = "moss", dy = -4, h = 32 }),
 	},
 	tunnelH = 16,
 	wiggle = 8,
@@ -680,12 +680,12 @@ byMap.duskwood_den = {
 		-- fight stays free)
 		{ kind = "skyhole", x = 181, z = -98, r = 12 },
 		-- the Wet Den: the spring pool in a niche behind the south wall
-		{ kind = "niche", x = -112, z = 118, r = 15, h = 20, dy = -4 },
-		{ kind = "pool", x = -112, z = 120, r = 10, level = -4.6, depth = 1.4, ragged = 1.5 },
+		{ kind = "niche", x = -112, z = 115, r = 24, h = 32, dy = -4 },
+		{ kind = "pool", x = -112, z = 115, r = 14, level = -4.6, depth = 1.4, ragged = 1.5 },
 		{ kind = "stalactites", x = 26, z = -6, r = 60, spacing = 11, length = 4 },
 		-- jaskinie R02, always last: a niche's noise seed is its index in this list
 		{ kind = "niche", x = 185, z = -101, r = 22, h = 46, dy = 6 }, -- the alcove of the moonstone
-		{ kind = "niche", x = 82, z = 10, r = 17, h = 27 }, -- behind the great nest
+		{ kind = "niche", x = 92, z = 9, r = 30, h = 40 }, -- behind the great nest
 		{ kind = "niche", x = 175, z = -94, r = 17, h = 48, dy = 6 }, -- its open mouth: the whole wolf in sight
 		{ kind = "niche", x = -101, z = -119, r = 22, h = 24, dy = -2 }, -- where the skeleton of the beast lies
 		-- shelves of earth by the walls (no more bowl)
