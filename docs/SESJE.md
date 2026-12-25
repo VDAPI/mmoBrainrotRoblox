@@ -18817,4 +18817,5 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Pliki: `art/zespol/miasto/okna/odwroc.py`, `art/zespol/miasto/rynek-zycie/build.py`, 6 GLB i `CO-WGRAC-miasto-R39.txt` w `art/zespol/miasto/do_importu`.
 
 ## Miasto R40 (2026-12-25): brzegi dróg za bramami
-- Kępy trawy i luźne kamienie biegną dalej wzdłuż brukowanych 42 studów przed każdą z pięciu bram (`TownEdges` + `TownTerrain.waysOut`, 63 sztuki w grupach), a przy bruku leżą płaty ziemi (`VERGES`). Dalej bruk przechodzi w drogę płatami przez 18 studów (`wornAt`), a bliżej bramy brakuje pojedynczych kamieni. Bez nowych modeli i bez importu. Limit `townperf` miasta: siatki +0,5%, trójkąty +0,2%.
+- Kępy trawy i luźne kamienie biegną dalej wzdłuż brukowanych 42 studów przed każdą z pięciu bram (`TownEdges` + `TownTerrain.waysOut`, 98 sztuk w grupach), a przy bruku leżą płaty ziemi (`VERGES`). Dalej bruk przechodzi w drogę płatami przez 18 studów (`wornAt`), a bliżej bramy brakuje pojedynczych kamieni. Bez nowych modeli i bez importu. Limit `townperf` miasta: siatki +0,8%, trójkąty +0,3%.
+- Krąg Kamieni: ręczna kolizja (`waystones_collide` w `tools/kit/town_models.py`) zamiast kolumn. Brzeg kręgu jest równy, schody to rampa, 37 brył zamiast 98; postać zacinała się na ząbkach brzegu od strony Rynku.
