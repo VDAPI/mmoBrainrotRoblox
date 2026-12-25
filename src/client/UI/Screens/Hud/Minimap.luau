@@ -150,7 +150,6 @@ local MONSTER_RANGE_MAX = 440
 local MONSTER_DOTS = 80
 local MAX_MARKS = 8
 local RING = 12 -- the iron rim, drawn over the disc's outer edge
-local CULL_STEP = 24 -- pixels the map moves before the pieces off the disc are looked over again
 local INNER = SIZE / 2 - RING -- the visible radius of the map inside the rim
 local EDGE = INNER - 8 -- pixels from the centre where the edge arrow sits
 local HINT_RADIUS = 12 -- hover: how close (pixels) the pointer must be to a symbol
@@ -777,59 +776,6 @@ local function Minimap(scope: Scope, props: Props): Instance
 		return painted, relief
 	end
 
-	-- 2026-12-25 (lagi): the city's sketch alone is ~1800 frames and the disc shows a quarter of them; the pieces of the
-	-- drawn lands (and the roads) that lie off the disc are hidden, looked over again once it has moved CULL_STEP pixels.
-	type Piece = { object: Frame, x: number, y: number, r: number, shown: boolean }
-	local pieces: { [Instance]: { Piece } } = {} -- by the layer they are drawn in
-	local culledAt: Vector2? = nil -- the canvas pixel of the last look (nil: look at the next frame)
-	-- Takes in the sketch frames right under `layer` (pictures, shades and symbols stay as they are).
-	local function watchPieces(layer: Instance)
-		local list: { Piece } = {}
-		for _, child in layer:GetChildren() do
-			if child:IsA("Frame") and child.Size.X.Scale == 0 and child.Size.X.Offset > 0 then
-				local size = Vector2.new(child.Size.X.Offset, child.Size.Y.Offset)
-				local at = Vector2.new(child.Position.X.Offset, child.Position.Y.Offset)
-					+ size * (Vector2.new(0.5, 0.5) - child.AnchorPoint)
-				table.insert(
-					list,
-					{ object = child, x = at.X, y = at.Y, r = size.Magnitude / 2, shown = child.Visible }
-				)
-			end
-		end
-		pieces[layer] = list
-		culledAt = nil
-	end
-	local function cull(at: Vector2)
-		local last = culledAt
-		if last and (at - last).Magnitude < CULL_STEP then
-			return
-		end
-		culledAt = at
-		for layer, list in pieces do
-			if not layer.Parent then
-				pieces[layer] = nil
-				continue
-			end
-			-- where the disc's centre is inside this layer
-			local ox, oy = at.X, at.Y
-			local object: Instance? = layer
-			while object and object ~= canvas and object:IsA("GuiObject") do
-				ox -= object.Position.X.Offset
-				oy -= object.Position.Y.Offset
-				object = object.Parent
-			end
-			for _, piece in list do
-				local reach = SIZE / 2 + CULL_STEP + 2 + piece.r
-				local dx, dy = piece.x - ox, piece.y - oy
-				local shown = dx * dx + dy * dy < reach * reach
-				if shown ~= piece.shown then
-					piece.shown = shown
-					piece.object.Visible = shown
-				end
-			end
-		end
-	end
-
 	-- S3 (audit R01 minimapa P1 / P7): the world layer. One land per open map in reach, built at the zoom and then only
 	-- moved with the layer when the map changes (no rebuild, no flash on a walk across a seam); a neighbour's land
 	-- under a shade, every land framed by a thin dashed line, the walked ways on top as bright roads.
@@ -897,7 +843,6 @@ local function Minimap(scope: Scope, props: Props): Instance
 		dashedLine(land, 0, 0, h, true)
 		dashedLine(land, w - DASH_WIDTH, 0, h, true)
 		lands[id] = { frame = land, dim = dim, painted = painted, relief = relief }
-		watchPieces(land)
 		return true
 	end
 	-- P7: the walked ways (Data/WorldWays, no kinds yet: all of them trade roads), a dark verge under a bright floor
@@ -935,7 +880,6 @@ local function Minimap(scope: Scope, props: Props): Instance
 				end
 			end
 		end
-		watchPieces(layer)
 	end
 	-- Places the layer for the current map, swaps the shades, builds the lands in reach of the world point (px, pz;
 	-- nil: round the current map's centre) that are missing: all of them when `all`, else one a call (the tick).
@@ -960,11 +904,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 			buildRoads()
 		end
 		local origin = MapSketch.toPixel(sketch, currentScale, -map.offset.x, -map.offset.z)
-		local place = UDim2.fromOffset(origin.X, origin.Y)
-		if world.Position ~= place then
-			world.Position = place
-			culledAt = nil
-		end
+		world.Position = UDim2.fromOffset(origin.X, origin.Y)
 		world.Visible = true
 		for id, land in lands do
 			land.dim.Visible = id ~= currentMap
@@ -1004,7 +944,6 @@ local function Minimap(scope: Scope, props: Props): Instance
 				child:Destroy()
 			end
 		end
-		pieces[canvas] = nil
 		currentMap, currentScale = id, s
 		table.clear(uprightFixed)
 		table.clear(fixedHints)
@@ -1027,7 +966,6 @@ local function Minimap(scope: Scope, props: Props): Instance
 				world.Visible = false
 			end
 			paintedShown, reliefShown = drawLand(canvas, id, sketch, s, true)
-			watchPieces(canvas)
 		end
 		-- Monster areas tinted by level difference (S20; S22: band of the nearest end of the range, ~30% fill,
 		-- level ranges at the closest zoom), under the icons.
@@ -1433,7 +1371,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 				local characterHeading = math.deg(math.atan2(facing.X, -facing.Z))
 				local turn = if Fusion.peek(rotating) == true then -heading else 0
 				holder.Rotation = turn
-				-- (whole degrees: a figure breathing on the spot must not redraw the disc every frame)
+				-- 2026-12-25 (lagi): whole degrees: a figure breathing on the spot must not turn it every frame
 				arrowRotation:set(math.floor(characterHeading + turn + 0.5))
 				-- the compass moves in whole degrees (no rim update for a camera that barely turns)
 				local rounded = math.floor(turn + 0.5)
@@ -1455,7 +1393,6 @@ local function Minimap(scope: Scope, props: Props): Instance
 				end
 			end
 			playerPixel = pixel
-			cull(pixel)
 			accumulator += dt
 			if accumulator < 0.4 then
 				return
