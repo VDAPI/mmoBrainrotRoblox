@@ -533,8 +533,9 @@ SPECS = {
             # the coiled dragons on their plinths (the plinth 13.2 square to 5.5, the coil over it)
             box((-29.4, -16.2), (-34.1, -20.9), (0, 5.5)),
             box((16.2, 29.4), (-34.1, -20.9), (0, 5.5)),
-            box((-27.3, -18.3), (-32, -23), (5.5, 22)),
-            box((18.3, 27.3), (-32, -23), (5.5, 12)),  # the headless one
+            box((-28.3, -17.3), (-33, -22), (5.5, 22)),
+            box((17.3, 28.3), (-33, -22), (5.5, 18.5)),  # the headless one
+            rotated_box(21.5, -40.8, 4.3, 1.8, (-0.5, 5.2), 63),  # its head in the snow, the muzzle towards the way
             # the waymark posts by the path and the baskets of cold fire at the stairs' foot
             box((-8.6, -6.4), (-51.1, -48.9), (0, 6.4)),
             box((6.4, 8.6), (-54.1, -51.9), (0, 6.4)),
@@ -589,8 +590,12 @@ SPECS = {
                 (0.5, 17, (-1, 4.3)), (17, 33.5, (-1, 4.3)), (-92, -74, (-1, 4.3)))],
             rotated_box(48.3, -55.1, 0.85, 1.9, (-1, 11), 17.6),  # the stele's shaft behind the east wall
             # the two great horns' feet behind the hall
-            *[box((sx * 29.5 - 3.2, sx * 29.5 + 3.2), (28.3, 34.7), (9, 13.2)) for sx in (-1, 1)],
-            *[cyl((sx * 32.0, 31.8), 3.0, (13.2, 24)) for sx in (-1, 1)],
+            *[box((sx * 29.5 - 4.5, sx * 29.5 + 4.5), (27.0, 36.0), (9, 13.3)) for sx in (-1, 1)],
+            *[cyl((sx * 30.6, 31.6), 3.2, (13.3, 24)) for sx in (-1, 1)],
+            # the east court's south-east edge (build.py nest_edge): the leaning stone with the sign and the broken rib by the
+            # walls' ends; the low spine in the snow between them is walked through, like the paving
+            rotated_box(35.6, -81.79, 2.3, 1.2, (-1, 10), 21),
+            cyl((49.97, -63.15), 1.3, (-1, 9)),
         ],
     },
 }
