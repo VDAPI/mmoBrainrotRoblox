@@ -283,3 +283,10 @@ The facts of the animal are in the head of `warg_baza.py`; discs, buckles and `s
    into the flap keeps to x -0.25..0.18 of its canvas: ahead of it lies the panel.
 10. The girth has two rows right over the edges of the red strap and a two-sided skin (`girthskin`) on its middle: between other rows its corners tear
    through in galop1 and 2. What `check` still lists as `girth (lokiec obok)` is the forearm folded up past the belly in galop1.
+11. Taken by the frost set (`warg_mroz.py`): ice on the haunches and the tail, fur mantle, woven blue cloth with a fur hem, three steel plates a shoulder.
+   Reusable from it: `crystal` (faceted, `foot` = grows out of another one), `lock` (a fur lock, 10 triangles), `lay_weave`, `lay_rime`, `icicle`, `drop` (the top of the animal at x, z).
+   **What rises beside a cape starts past |x| 1.55** (low, y under 2.8, then straight up): this way it is seen past every cape but Straznik Lasu's. On the tail
+   (z over 2.7) things stand upright: leaned back they point at the player's camera and shrink to dots. A pelt on the withers ends at yoke s -0.1 at the sides (knees).
+   Two cloths that meet on the spine open a slit over the red harness: sew a strap over it (`strip6`).
+   A shoulder plate ends above y 2.45 at z -1.65: lower or further back the toes of the boots go into it in galop2 and 7. `--only gallop,feet` takes the frames from
+   `gallop_shots` and `feet` (with `feet_at`, `feet_wide`) of the set's `run`.
