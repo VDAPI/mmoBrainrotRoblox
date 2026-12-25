@@ -12,12 +12,18 @@
 --   * every open gate's way leads walkable onto a land's road, and every land road is walkable,
 --   * the smugglers' tunnel keeps its rock cover where it runs under Podgórze, the builds fit their part budgets.
 
+local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
+local Areas = require("../src/shared/Data/Areas")
 local CityGround = require("../src/shared/Logic/CityGround")
+local Combat = require("../src/shared/Data/Combat")
+local Farmland = require("../src/shared/Logic/Farmland")
+local FieldWatch = require("../src/shared/Logic/FieldWatch")
 local LandGen = require("../src/shared/Logic/LandGen")
 local LandTerrain = require("../src/shared/Logic/LandTerrain")
 local Lands = require("../src/shared/Data/Lands")
 local Maps = require("../src/shared/Data/Maps")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
+local Spawns = require("../src/shared/Data/Spawns")
 local Test = require("./Test")
 local Town = require("../src/shared/Data/Town")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
@@ -383,7 +389,6 @@ describe("Szepczące Łąki round the city: every water has a sink", function()
 	end)
 
 	it("in the Meadows' own square", function()
-		local Areas = require("../src/shared/Data/Areas")
 		checkStreams("meadows", Areas.byMap.meadows, MHALF, MHALF)
 	end)
 
@@ -480,6 +485,60 @@ describe("Szepczące Łąki round the city: the gates and the roads", function()
 		local s, n = south[#south], north[#north]
 		expect(math.sqrt((s[1] - wolf[1]) ^ 2 + (s[2] - wolf[2]) ^ 2) < 40).toBe(true)
 		expect(math.sqrt((n[1] - valley[1]) ^ 2 + (n[2] - valley[2]) ^ 2) < 80).toBe(true)
+	end)
+end)
+
+describe("Owcze Pastwiska: monsters all along the west side of the city (2026-12-25)", function()
+	local sd = assert(Lands.get("sheepdowns"))
+	local own = LandTerrain.data("sheepdowns")
+	local area = own.areas.areas[1]
+	local at = MEADOWS
+
+	it("the ground runs from Duskwood's rim to the south hills, its groups with it", function()
+		expect(area.id).toBe("meadows_sheepdowns")
+		expect(area.rect[2] + sd.z < -880 and area.rect[4] + sd.z > 520).toBe(true)
+		-- every 250 studs of it, north to south, holds groups
+		local bands: { [number]: number } = {}
+		for _, s in Spawns.byMap.meadows do
+			if s.role and string.find(s.id, area.id, 1, true) then
+				local band = (s.position.z - (area.rect[2] + sd.z)) // 250
+				bands[band] = (bands[band] or 0) + 1
+			end
+		end
+		for band = 0, 5 do
+			expect({ band, (bands[band] or 0) >= 2 }).toEqual({ band, true })
+		end
+	end)
+
+	it("no place a group may come back to lies within its leash of a field, by the hamlet or the main roads", function()
+		local keep = Combat.leashMax + 20
+		local places = 0
+		local hamlet = own.sites.hamlet
+		for x = area.rect[1] + 2, area.rect[3], 12 do
+			for z = area.rect[2] + 2, area.rect[4], 12 do
+				local wx, wz = x + sd.x, z + sd.z
+				if AreaSpawns.placeOk(Areas.byMap.meadows, wx - at.x, wz - at.z) then
+					places += 1
+					expect({ wx, wz, FieldWatch.beltDistance(wx, wz, keep + 1) > keep }).toEqual({ wx, wz, true })
+					expect({ wx, wz, (x - hamlet.x) ^ 2 + (z - hamlet.z) ^ 2 > 130 ^ 2 }).toEqual({ wx, wz, true })
+					for i = 1, 3 do -- the Shepherds' Road, south to Mill Vale and north to Podgórze
+						local road = own.areas.roads[i]
+						local gap = AreaSpawns.nearRoad({ road }, x, z, 100)
+						expect({ wx, wz, i, gap }).toEqual({ wx, wz, i, false })
+					end
+				end
+			end
+		end
+		-- (about 144 square studs each: five times the ground of the wooded north alone)
+		expect(places > 3500).toBe(true)
+	end)
+
+	it("the city's fields stay a belt between the walls and the Shepherds' Road", function()
+		local strips = Farmland.strips("sheepdowns", true)
+		expect(#strips >= 50).toBe(true)
+		for _, s in strips do
+			expect({ s.x, s.z, s.x + sd.x > -720 }).toEqual({ s.x, s.z, true })
+		end
 	end)
 end)
 

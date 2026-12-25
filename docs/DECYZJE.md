@@ -9152,3 +9152,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   a z nim obóz bandytów, rozbity wóz i Lucjan. Handlowy Trakt idzie przez nią do Doliny Młyńskiej i tam łączy się z Nadmorskim Traktem, bo kwadrat
   wybrzeża jej nie dotyka. Osada nad kanionem nie ma potworów i ma tylko miejsce pod postój wozu. Północny zachód czeka na Żabie Oczko.
 - 2026-12-25 (większe Łąki, kwadrat wschodni): sześć dużych łowisk zamiast dziewięciu: Polana Królików (1–4) od drewnianej bramy po leśny strumień, Żabie Oczko (5–8) na całym południowym zachodzie, Stary Las (8–12, z bandytami) na północy i na dawnym Kruczym Polu, Gobliński Obóz na północnym wschodzie ze Starym Wyrobiskiem jako mniejszym łowiskiem pod nim, Niedźwiedzi Jar (15–20) na wschodzie i południu. Prostokąty stykają się; wolny zostaje tylko pas Kupieckiego Traktu z rzeką i postojem, żeby postać z poziomem 5 doszła do postoju. Nowy wąwóz `gullies` jest zagłębieniem o głębokości malejącej do zera na obu końcach, więc zawsze ma dwa wyjścia. Opuszczone miejsca: polany z zimnymi obozami, Olszowy Strumień, trzy boczne ścieżki.
+- 2026-12-25 (Owcze Pastwiska na cały zachód): ziemia `sheepdowns` jest o 296 studów szersza na zachód (x -1496..-600, środek -1048), a łowisko
+  2–6 idzie od skarpy Boru do południowych wzgórz (z -903..547). Pola zostały jako pas między murami a Pasterskim Traktem; 64 dalsze pasy
+  za traktem ustąpiły, bo pole trzyma łowisko 170 studów od siebie. Owczarnia, koszary i droga do nich mają spokój, od traktu do łowiska jest
+  ponad 100 studów. Nowe miejsca: Wysokie Koszary, Wilcza Czatownia, wodopój przy Owczym Stawie; Wilcze Głazy przeszły na zachód od strumienia.
+  `Data/Farmland` przycięty ręcznie, `farmland_gen` nie ma już obu pól za traktem.

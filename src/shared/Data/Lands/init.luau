@@ -40,14 +40,15 @@ local LIST: { Land } = {
 		hz = 800,
 		nameKey = "land.millvale.name",
 	}),
-	-- Owcze Pastwiska (the Sheep Downs): x -1200..-600, z -976..600, west of the city (its whole west edge, Brama
-	-- Wilcza), its north edge Duskwood's south edge, its south edge Mill Vale's north edge (x -1000..-600)
+	-- Owcze Pastwiska (the Sheep Downs): x -1496..-600, z -976..600, west of the city (its whole west edge, Brama
+	-- Wilcza), its north edge Duskwood's south edge (x -1376..-600), its south edge Mill Vale's north edge (x -1000..
+	-- -600). 2026-12-25: 296 studs wider to the west (x -1200 before), for its hunting ground
 	table.freeze({
 		id = "sheepdowns",
 		map = "meadows",
-		x = -900,
+		x = -1048,
 		z = -188,
-		hx = 300,
+		hx = 448,
 		hz = 788,
 		nameKey = "land.sheepdowns.name",
 	}),

@@ -1884,6 +1884,8 @@ return {
 	["zone.sheepdowns.crossroads"] = "Rozstaje pod Wiązem",
 	["zone.sheepdowns.pond"] = "Owczy Staw",
 	["zone.sheepdowns.hut"] = "Pasterska Chata",
+	["zone.sheepdowns.highfolds"] = "Wysokie Koszary",
+	["zone.sheepdowns.lookout"] = "Wilcza Czatownia",
 	["land.banditlands.name"] = "Zbójecki Kanion",
 	["zone.banditlands.canyon"] = "Zbójecki Kanion",
 	["zone.banditlands.settlement"] = "Osada nad Kanionem",

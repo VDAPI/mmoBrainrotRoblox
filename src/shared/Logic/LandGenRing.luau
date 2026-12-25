@@ -9,7 +9,8 @@
 --   * Podgórze: the White Cascade (Structures.waterfall from the brook's lip into the pool), a bench over the pool,
 --     the charcoal burner's hut with its smoking mound;
 --   * Owcze Pastwiska: the sheep folds by Owczarnia (wattle pens, the flock), the shepherd's hut on the western
---     hills, the elm's bench at the crossroads.
+--     hills, the elm's bench at the crossroads, the High Folds the wolves broke into, the watering place on the Sheep
+--     Pond, the Wolf's Lookout.
 -- Also the zones (name banners) and the name signs.
 
 local FarmBuild = require("./FarmBuild")
@@ -296,18 +297,54 @@ end
 
 -- Owcze Pastwiska -------------------------------------------------------------------------------------------------
 
+-- Sheep standing about a Build at its local points { x, z }.
+local function flock(K: LandKit.Kit, b: Build, spots: { { number } })
+	for k, p in spots do
+		local y = WorldKit.gy(K.ctx, b, p[1], p[2])
+		local yaw = (k * 47) % 360
+		b.bp:rbox(2.6, 1.8, 1.7, p[1], y + 1.5, p[2], 0, yaw, 0, o(SHEEP, "detail", { col = false }))
+		local hx, hz = p[1] - math.sin(math.rad(yaw)) * 1.6, p[2] - math.cos(math.rad(yaw)) * 1.6
+		b.bp:rbox(0.8, 0.9, 0.9, hx, y + 1.9, hz, 0, yaw, 0, o(SHEEP_FACE, "detail", { col = false }))
+	end
+end
+
+-- A dry-stone wall from local a to b of a Build: lengths of ~6 studs following the ground, uneven tops.
+local function drystone(K: LandKit.Kit, b: Build, ax: number, az: number, bx: number, bz: number)
+	local dx, dz = bx - ax, bz - az
+	local len = math.sqrt(dx * dx + dz * dz)
+	local n = math.max(1, math.floor(len / 6 + 0.5))
+	local yaw = math.deg(math.atan2(-dz, dx))
+	for k = 1, n do
+		local t = (k - 0.5) / n
+		local x, z = ax + dx * t, az + dz * t
+		local h = 2.8 + (k * 3 % 4) * 0.2
+		local stone = o(Palette.rubble[1], "shell", { q = true })
+		b.bp:rbox(len / n + 0.4, h + 1, 1.6, x, WorldKit.gy(K.ctx, b, x, z) + h / 2 - 0.5, z, 0, yaw, 0, stone)
+	end
+end
+
+-- A drinking trough hewn of planks (local place on a Build).
+local function trough(K: LandKit.Kit, b: Build, x: number, z: number)
+	local y = WorldKit.gy(K.ctx, b, x, z)
+	b.bp:box(2, 1.5, 8, x, y + 0.6, z, o(Palette.planks[1], "shell", { q = true }))
+	b.bp:box(1.4, 0.1, 7.2, x, y + 1.4, z, o({ c = "#4E6E7E", m = "SmoothPlastic" }, "detail", { col = false }))
+end
+
 local function sheepdowns(): Gen
 	return generate("sheepdowns", {
-		{ nameKey = "zone.sheepdowns.hamlet", rect = { -230, 200, -60, 430 } },
-		{ nameKey = "zone.sheepdowns.crossroads", rect = { 120, 200, 240, 300 } },
-		{ nameKey = "zone.sheepdowns.pond", rect = { -100, 480, 80, 640 } },
-		{ nameKey = "zone.sheepdowns.hut", rect = { -240, -330, -60, -170 } },
+		{ nameKey = "zone.sheepdowns.hamlet", rect = { -82, 200, 88, 430 } },
+		{ nameKey = "zone.sheepdowns.crossroads", rect = { 268, 200, 388, 300 } },
+		{ nameKey = "zone.sheepdowns.pond", rect = { 48, 480, 228, 640 } },
+		{ nameKey = "zone.sheepdowns.highfolds", rect = { -290, 0, -160, 130 } },
+		{ nameKey = "zone.sheepdowns.lookout", rect = { -370, 340, -200, 500 } },
+		{ nameKey = "zone.sheepdowns.hut", rect = { -92, -330, 88, -170 } },
 	}, function(K)
 		local S = LandTerrain.data("sheepdowns").sites
 		K.sign(S.crossroads.x + 20, S.crossroads.z - 20, "zone.sheepdowns.crossroads")
 		K.sign(S.hamlet.x + 50, S.hamlet.z - 20, "zone.sheepdowns.hamlet")
-		K.sign(-40, 470, "zone.sheepdowns.pond")
-		K.sign(-160, -200, "zone.sheepdowns.hut")
+		K.sign(108, 470, "zone.sheepdowns.pond")
+		K.sign(-12, -200, "zone.sheepdowns.hut")
+		K.sign(S.highFolds.x + 34, S.highFolds.z - 14, "zone.sheepdowns.highfolds")
 		bench(K, "ElmBench", S.crossroads.x - 14, S.crossroads.z - 14, 225)
 
 		-- the folds: two wattle pens side by side, a gate gap each, the flock inside and round them
@@ -320,15 +357,43 @@ local function sheepdowns(): Gen
 			K.fence(folds, cx + 12, 10, cx - 12, 10)
 			K.fence(folds, cx - 12, 10, cx - 12, 2)
 		end
-		for k, p in { { -18, -3 }, { -10, 4 }, { -15, 6 }, { 12, -4 }, { 18, 2 }, { 9, 5 }, { 30, -16 }, { -32, 14 } } do
-			local y = WorldKit.gy(K.ctx, folds, p[1], p[2])
-			local yaw = (k * 47) % 360
-			folds.bp:rbox(2.6, 1.8, 1.7, p[1], y + 1.5, p[2], 0, yaw, 0, o(SHEEP, "detail", { col = false }))
-			local hx, hz = p[1] - math.sin(math.rad(yaw)) * 1.6, p[2] - math.cos(math.rad(yaw)) * 1.6
-			folds.bp:rbox(0.8, 0.9, 0.9, hx, y + 1.9, hz, 0, yaw, 0, o(SHEEP_FACE, "detail", { col = false }))
-		end
+		flock(
+			K,
+			folds,
+			{ { -18, -3 }, { -10, 4 }, { -15, 6 }, { 12, -4 }, { 18, 2 }, { 9, 5 }, { 30, -16 }, { -32, 14 } }
+		)
 		table.insert(K.out, folds)
 		K.keep(F.x, F.z, 34)
+
+		-- Wysokie Koszary: the dry-stone fold of the summer pastures; the wolves came over its fallen north wall, a few
+		-- sheep are left in it and round the trough at the gate (front, towards the path from Owczarnia)
+		local W = S.highFolds
+		local high = WorldKit.build(K.ctx, "HighFolds", "village", W.x, W.z, W.rot)
+		drystone(K, high, -18, -13, -4, -13) -- the gate's gap in the front wall
+		drystone(K, high, 4, -13, 18, -13)
+		drystone(K, high, 18, -13, 18, 13)
+		drystone(K, high, 18, 13, 6, 13) -- the breach in the back wall
+		drystone(K, high, -8, 13, -18, 13)
+		drystone(K, high, -18, 13, -18, -13)
+		for _, p in { { -4, 15.5, 1.7 }, { 1, 14, 1.3 }, { 4, 17, 1.5 } } do
+			WorldKit.rock(high.bp, p[1], WorldKit.gy(K.ctx, high, p[1], p[2]) - 0.3, p[2], p[3])
+		end
+		K.fence(high, -18, 2, -8, 2)
+		trough(K, high, 10, -18)
+		flock(K, high, { { -13, -6 }, { -10, 7 }, { 11, -7 }, { 14, 4 }, { 5, -20 } })
+		table.insert(K.out, high)
+		K.keep(W.x, W.z, 28)
+
+		-- the watering place on the Sheep Pond: troughs over the trampled shore, the flock drinking
+		local P = S.watering
+		local water = WorldKit.build(K.ctx, "WateringPlace", "village", P.x, P.z, P.rot)
+		trough(K, water, -9, 2)
+		trough(K, water, 9, 4)
+		K.fence(water, -16, 10, -6, 12)
+		K.fence(water, 6, 12, 16, 10)
+		flock(K, water, { { -5, -4 }, { 2, -7 }, { 6, -3 }, { -12, 5 }, { 13, 0 }, { 0, 3 } })
+		table.insert(K.out, water)
+		K.keep(P.x, P.z, 20)
 
 		-- the shepherd's hut on the western hills, a bench and a campfire ring in front
 		local H = S.hut
@@ -337,27 +402,56 @@ local function sheepdowns(): Gen
 			bp:add("cyl", 0.6, 3, 3, 0, y + 0.2, -9, 0, 0, 90, o(WorldKit.mossyStone, "shell", { q = true }))
 		end)
 
-		lanterns(K, { { 190, 262 }, { 290, 262 }, { 160, 560 }, { -80, 256 } })
+		lanterns(K, { { 338, 262 }, { 438, 262 }, { 308, 560 }, { 68, 256 } })
 		rocks(K, {
-			{ -200, -560, 5 },
-			{ -210, -360, 4 },
-			{ -200, -60, 4.5 },
-			{ -190, 420, 4 },
-			{ 0, -660, 4.5 },
-			{ 200, -680, 5 },
+			{ -52, -560, 5 },
+			{ -62, -360, 4 },
+			{ -52, -60, 4.5 },
+			{ -42, 420, 4 },
+			{ 148, -660, 4.5 },
+			{ 348, -680, 5 },
+			{ -350, -420, 5 },
+			{ -340, -200, 4.5 },
+			{ -350, 20, 5 },
+			{ -346, 290, 4 },
+			{ -330, 560, 5 },
+			{ -120, 672, 4.5 },
+			{ -190, -200, 3 }, -- over the dry dell
+			{ -96, -110, 3.5 },
 		})
-		-- the hunting ground on the northern downs (Data/Lands/sheepdowns meadows_sheepdowns)
+		-- the hunting ground of the whole west side (Data/Lands/sheepdowns meadows_sheepdowns)
 		boulders(K, "WolfRocks", S.wolfRocks, 10)
+		boulders(K, "WolfLookout", S.wolfLookout, 9)
 		scenes(K, {
 			{ "den", S.wolfRocks.x, S.wolfRocks.z, S.wolfRocks.rot },
-			{ "boneHeap", 150, -560, 20 },
-			{ "boneHeap", -170, -480, 90 },
-			{ "boneHeap", 20, -500, 140 },
-			{ "warren", -30, -470, 0 },
-			{ "warren", 220, -650, 60 },
-			{ "clover", 110, -680, 0 },
-			{ "clover", -200, -640, 0 },
-			{ "clover", 0, -430, 0 },
+			{ "warren", -200, -640, 20 },
+			{ "boneHeap", 298, -560, 20 },
+			{ "boneHeap", -22, -480, 90 },
+			{ "boneHeap", 168, -500, 140 },
+			{ "warren", 118, -470, 0 },
+			{ "warren", 368, -650, 60 },
+			{ "clover", 258, -680, 0 },
+			{ "clover", -52, -640, 0 },
+			{ "clover", 148, -430, 0 },
+			-- the wide western downs: warrens in the clover, what the wolves left, the lookout over the flocks
+			{ "howlTree", S.wolfLookout.x - 26, S.wolfLookout.z - 20, 60 },
+			{ "boneHeap", S.wolfLookout.x + 24, S.wolfLookout.z + 22, 10 },
+			{ "carcass", -190, 96, 40 },
+			{ "brokenFence", -270, 20, 110 },
+			{ "warren", -200, -400, 30 },
+			{ "clover", -260, -380, 0 },
+			{ "boneHeap", -140, -160, 70 }, -- in the dry dell
+			{ "warren", -60, -80, 200 },
+			{ "clover", -110, -40, 0 },
+			{ "howlTree", -300, -290, 0 },
+			{ "warren", -170, 330, 90 },
+			{ "clover", -120, 380, 0 },
+			{ "boneHeap", -330, 160, 0 },
+			{ "warren", 10, 620, 0 },
+			{ "clover", 90, 680, 0 },
+			{ "brokenFence", -80, 560, 20 },
+			{ "clover", -200, 600, 0 },
+			{ "boneHeap", -260, 650, 45 },
 		})
 	end)
 end
