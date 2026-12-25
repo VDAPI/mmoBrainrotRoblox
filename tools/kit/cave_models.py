@@ -21,8 +21,8 @@ x, y, z. Logic/CaveModels turns both into the map.
 """
 import argparse, glob, json, math, os, re, sys
 
-import bmesh
 import bpy
+import bmesh  # after bpy, which brings it
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))

@@ -291,7 +291,7 @@ models.cave_moss_carpet_01 = {
 			part = "turf_d",
 			c = { -0.447, 2.67, 0.151 },
 			s = { 38.839, 21.163, 0.541 },
-			color = "#2C4227",
+			color = "#2C4628",
 			m = "LeafyGrass",
 		} :: any,
 		{
@@ -299,7 +299,7 @@ models.cave_moss_carpet_01 = {
 			part = "turf_l",
 			c = { 0.573, 2.181, 0.165 },
 			s = { 33.71, 15.102, 0.569 },
-			color = "#456B34",
+			color = "#3A5D30",
 			m = "LeafyGrass",
 		} :: any,
 	},
@@ -455,8 +455,8 @@ models.cave_moss_home_01 = {
 		{
 			n = "cave_moss_home_01_hide__Fabric",
 			part = "hide",
-			c = { -4.079, -9.646, 10.831 },
-			s = { 23.897, 10.581, 22.559 },
+			c = { -5.787, -9.646, 10.831 },
+			s = { 20.481, 10.581, 22.559 },
 			color = "#8A6E4A",
 			m = "Fabric",
 		} :: any,
