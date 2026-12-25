@@ -717,7 +717,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_valley",
-		objectives = { { type = "kill", n = 30, monster = "iceWolf", area = "frostpeak_valley" } },
+		objectives = { { type = "kill", n = 28, monster = "iceWolf", area = "frostpeak_valley" } },
 		reward = {
 			exp = 75392,
 			gold = 300,
@@ -731,7 +731,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_slopes",
-		objectives = { { type = "kill", n = 16, monster = "snowLeopard", area = "frostpeak_slopes" } },
+		objectives = { { type = "kill", n = 29, monster = "snowLeopard", area = "frostpeak_slopes" } },
 		reward = { exp = 77450, gold = 304, marks = 9 },
 	},
 	{
@@ -740,7 +740,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_valley",
-		objectives = { { type = "kill", n = 30, monster = "iceWolf", area = "frostpeak_valley" } },
+		objectives = { { type = "kill", n = 29, monster = "iceWolf", area = "frostpeak_valley" } },
 		reward = { exp = 79535, gold = 308, marks = 9 },
 	},
 	{
@@ -749,7 +749,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_slopes",
-		objectives = { { type = "kill", n = 17, monster = "yeti", area = "frostpeak_slopes" } },
+		objectives = { { type = "kill", n = 20, monster = "yeti", area = "frostpeak_slopes" } },
 		reward = { exp = 81646, gold = 312, marks = 9 },
 	},
 	{
@@ -758,7 +758,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_valley",
-		objectives = { { type = "kill", n = 20, monster = "snowLeopard", area = "frostpeak_valley" } },
+		objectives = { { type = "kill", n = 22, monster = "snowLeopard", area = "frostpeak_valley" } },
 		reward = { exp = 83783, gold = 316, marks = 9 },
 	},
 	{
@@ -767,7 +767,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_slopes",
-		objectives = { { type = "kill", n = 17, monster = "yeti", area = "frostpeak_slopes" } },
+		objectives = { { type = "kill", n = 21, monster = "yeti", area = "frostpeak_slopes" } },
 		reward = { exp = 85947, gold = 320, marks = 9 },
 	},
 	{
@@ -776,7 +776,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_harpyrocks",
-		objectives = { { type = "kill", n = 26, monster = "peakHarpy", area = "frostpeak_harpyrocks" } },
+		objectives = { { type = "kill", n = 40, monster = "peakHarpy", area = "frostpeak_harpyrocks" } },
 		reward = { exp = 88136, gold = 324, marks = 9 },
 	},
 	{
@@ -785,7 +785,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_slopes",
-		objectives = { { type = "kill", n = 17, monster = "iceWolf", area = "frostpeak_slopes" } },
+		objectives = { { type = "kill", n = 31, monster = "snowLeopard", area = "frostpeak_slopes" } },
 		reward = { exp = 90352, gold = 328, marks = 9 },
 	},
 	{
@@ -803,7 +803,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_harpyrocks",
-		objectives = { { type = "kill", n = 26, monster = "peakHarpy", area = "frostpeak_harpyrocks" } },
+		objectives = { { type = "kill", n = 40, monster = "peakHarpy", area = "frostpeak_harpyrocks" } },
 		reward = { exp = 94861, gold = 336, marks = 9 },
 	},
 	{
@@ -812,7 +812,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_slopes",
-		objectives = { { type = "kill", n = 18, monster = "snowLeopard", area = "frostpeak_slopes" } },
+		objectives = { { type = "kill", n = 21, monster = "yeti", area = "frostpeak_slopes" } },
 		reward = {
 			exp = 97155,
 			gold = 340,
@@ -844,7 +844,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_harpyrocks",
-		objectives = { { type = "kill", n = 27, monster = "peakHarpy", area = "frostpeak_harpyrocks" } },
+		objectives = { { type = "kill", n = 42, monster = "peakHarpy", area = "frostpeak_harpyrocks" } },
 		reward = { exp = 104191, gold = 352, marks = 10 },
 	},
 	{
