@@ -1697,6 +1697,14 @@ Kit.slots = {
 	},
 } :: { [string]: Entry }
 
+-- 2026-12-25: the Crows' Field's stubble (Logic/MeadowsGen/Landmarks): the young crop's module, straw-coloured, 1.1 tall
+do
+	local colors = { upr_mlode_zielen = "#9A8450", upr_mlode_zielen_jasna = "#C2A968" }
+	local stubble: Entry = field("city_youngcrop_01", 1.4, 0.2171, { 0.144, 0.004 }, 20, 20.59, colors)
+	stubble.grass, stubble.city = stubble.city, nil
+	Kit.slots["field:stubble"] = stubble
+end
+
 -- miasto R24: the standing grain's two modules per crop
 for crop, colors in GRAIN do
 	Kit.slots[`field:{crop}`] =

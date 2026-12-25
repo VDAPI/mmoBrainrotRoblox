@@ -19,6 +19,9 @@
 -- wyrmpeak); frozen reeds and ice shards on the shores of the frozen lakes' ice.
 -- W29: the graphics level (Logic/GraphicsLevel) keeps a share of each chunk's tries (low half) and low quality caps
 -- the radius at the "low" World detail.
+-- 2026-12-25 (owner: tall grass hid the mounts and the monsters): on the hunting grounds, in the camps and along the roads
+-- (Logic/LowCover) everything over 0.9 studs takes a low look of its own ("low_<key>", lowKey): reeds and ears a clump
+-- of short blades, taller tufts shorter ones; as many as before, no ray more.
 -- Night perf pass: one chunk every 1/8 s in place of two every 1/4 s (the same chunks per second, half the work in
 -- any one frame: a chunk is up to 44 raycasts plus the terrain theme lookups).
 
@@ -32,6 +35,7 @@ local CaveTerrain = require(ReplicatedStorage.Shared.Logic.CaveTerrain)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Config = require(ReplicatedStorage.Shared.Config)
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
+local LowCover = require(ReplicatedStorage.Shared.Logic.LowCover)
 local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Portals = require(ReplicatedStorage.Shared.Data.Portals)
@@ -55,6 +59,7 @@ type Template = {
 	tilt: boolean?, -- random tilt (leaves, ferns)
 	blades: number?, -- 2026-12-24: a clump of this many parts, fanned out from one root and of uneven height
 	blooms: number?, -- 2026-12-25: a flower of this many small heads, each on its own stem (`stem`) and at its own height
+	onGrass: boolean?, -- 2026-12-25: a clump that stands in the terrain's own grass too (the low reeds)
 	grows: boolean?, -- 2026-12-24: only on green ground (GREEN), never on the sand and stone beside paths
 	water: boolean?, -- only near water
 	onWater: boolean?, -- S26: floats on the water surface (lily pads)
@@ -873,8 +878,56 @@ local function underKey(key: string): string
 	return under
 end
 
+-- 2026-12-25: the low look of a template (Logic/LowCover.decor), the key itself when it is low already.
+local lowKeys: { [string]: string } = {}
+local function lowKey(key: string): string
+	local known = lowKeys[key]
+	if known then
+		return known
+	end
+	local template = T[key]
+	local size = template.size
+	local out = key
+	if not template.ceiling and not template.blooms then
+		local stalk = template.material == Enum.Material.Grass and math.max(size.X, size.Z) < size.Y / 3
+		local low = LowCover.decor(size.Y, template.lift, math.max(size.X, size.Z), template.blades, stalk)
+		if low then
+			local copy = table.clone(template)
+			copy.lift = low.lift
+			if low.blades then
+				copy.size = Vector3.new(0.09, low.height, low.width)
+				copy.shape = Enum.PartType.Wedge
+				copy.blades = low.blades
+				copy.onGrass = template.blades == nil
+				copy.tilt = nil
+			else
+				local k = low.width / math.max(size.X, size.Z)
+				copy.size = Vector3.new(size.X * k, low.height, size.Z * k)
+			end
+			out = "low_" .. key
+			T[out] = copy
+		end
+	end
+	lowKeys[key] = out
+	return out
+end
+
 local THEME_MAX = 44
 local THEME_JITTER = 40
+
+-- 2026-12-25: whether the terrain's own grass is cut short (Terrain.GrassLength, set in Studio; scripts only read it)
+local shortGrass: boolean? = nil
+local function grassShort(): boolean
+	local known = shortGrass
+	if known == nil then
+		local ok, length = pcall(function(): any
+			return (Workspace.Terrain :: any).GrassLength
+		end)
+		known = ok and type(length) == "number" and length <= Config.GrassLengthMax
+		shortGrass = known
+	end
+	return known == true
+end
 
 -- Share of the city biome's items kept inside the walls (the streets are busy; outside it grows freely).
 local CITY_INSIDE_SHARE = 0.4
@@ -1118,6 +1171,10 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 			end
 			key = underKey(key)
 		end
+		local low = LowCover.at(map.id, x, z)
+		if low then
+			key = lowKey(key)
+		end
 		local template = T[key]
 		if math.abs(x) > map.size.x / 2 - 4 or math.abs(z) > map.size.z / 2 - 4 then
 			continue
@@ -1163,7 +1220,7 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 		if template.grows and not GREEN[hit.Material] then
 			continue
 		end
-		if template.blades and hit.Material == Enum.Material.Grass then
+		if template.blades and hit.Material == Enum.Material.Grass and not template.onGrass then
 			continue
 		end
 		if inCity and hit.Material ~= Enum.Material.Grass and hit.Material ~= Enum.Material.LeafyGrass then
@@ -1188,7 +1245,7 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 					* CFrame.Angles(0, yaw + (k + out * 0.5) / blades * math.pi * 2, 0)
 					* CFrame.new(0, -0.05, -0.08)
 					* CFrame.Angles(-0.12 - out * 0.45, 0, 0)
-					* CFrame.new(0, template.size.Y / 2 - rng:NextNumber() * 0.4, 0)
+					* CFrame.new(0, template.size.Y / 2 - rng:NextNumber() * 0.4 * math.min(template.size.Y, 1), 0)
 				blade.Parent = folder
 				table.insert(parts, blade)
 			end
@@ -1196,19 +1253,25 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 		end
 		local blooms = template.blooms
 		if blooms then
-			-- the heads lean apart from one root; in the terrain's own tall grass they stand higher and need no stems
-			local tall = hit.Material == Enum.Material.Grass
+			-- the heads lean apart from one root; in the terrain's own tall grass they stand higher and need no stems;
+			-- 2026-12-25: low where monsters stand, and in the terrain's grass once it is short (Terrain.GrassLength)
+			local inGrass = hit.Material == Enum.Material.Grass
+			local short = low or grassShort()
+			local base = if not short
+				then template.lift + (if inGrass then 0.35 else 0)
+				elseif inGrass then 0.3
+				else 0.45
 			for k = 1, blooms do
 				local lean = 0.15 + rng:NextNumber() * 0.3
 				local root = CFrame.new(position)
 					* CFrame.Angles(0, yaw + k / blooms * math.pi * 2, 0)
 					* CFrame.Angles(-lean, 0, 0)
-				local high = template.lift + rng:NextNumber() * 0.25 + (if tall then 0.35 else 0)
+				local high = base + rng:NextNumber() * 0.25
 				local head = acquire(key)
 				head.CFrame = root * CFrame.new(0, high, 0)
 				head.Parent = folder
 				table.insert(parts, head)
-				if not tall then
+				if not inGrass then
 					local stem = acquire("stem")
 					stem.CFrame = root * CFrame.new(0, high - T.stem.size.Y / 2, 0)
 					stem.Parent = folder

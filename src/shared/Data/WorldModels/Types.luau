@@ -115,6 +115,9 @@ export type Placement = {
 	-- art/zespol/swiat/<model>/import, not in do_importu; counted apart in tests/worldmodels.spec
 	-- (tests/fixtures/preparedModels), so each such model can be dropped alone; the mark goes when the model is accepted (tools/swiat/wydaj_przygotowane.py)
 	prepared: boolean?,
+	-- 2026-12-25: meshes of the model left out where it stands (their names without "__<Material>"): plants that hide the
+	-- monsters (Logic/LowCover)
+	leave: { string }?,
 	at: { x: number, z: number }?,
 	world: { x: number, z: number }?,
 	way: { id: string, at: { number }?, river: boolean?, anchor: { number }? }?,

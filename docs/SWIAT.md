@@ -137,6 +137,9 @@ Nowe materiały (S19): **Gruba Skóra** (`thick_hide`), **Jad Ropuchy** (`toad_v
 
 Kolumna „Grupy” = liczba grup po 1–4 potwory (DESIGN §15.1). Wszystkie obszary: tylko zwykłe potwory.
 
+Na expowiskach, przy obozach i drogach rośnie tylko niskie podszycie (`Logic/LowCover`, zapas 20 studów); wysokie krzaki i trzciny
+stoją poza nimi albo przy pniach. Krucze Pole to ściernisko, nie łan.
+
 ### Profile expowisk (S33), lista obszarów wg kodu
 
 Źródło prawdy: `src/shared/Data/Areas/*` (pole `profile`) i `Data/AreaProfiles` (DESIGN §3.6). ⚡ szybki exp, ✦ lepszy

@@ -49,7 +49,8 @@ describe("the Crows' Field (world_crow_field_01, world_crow_field_grain_01)", fu
 	it("stands as one place: both files at the same point, the plants without collision or shadow", function()
 		expect(grain.place.x == entry.place.x and grain.place.z == entry.place.z).toBe(true)
 		expect(grain.place.rot).toBe(entry.place.rot)
-		expect(grain.placement.ground.y).toBe(entry.placement.ground.y)
+		-- (2026-12-25: the plants that stay stand 1.3 deeper, so they do not hide the crows)
+		expect(math.round((entry.placement.ground.y - grain.placement.ground.y) * 100)).toBe(130)
 		expect(#grain.geo.collide).toBe(0)
 		for name in grain.geo.colors do
 			expect(`{name} {table.find(grain.geo.shadowless, name) ~= nil}`).toBe(`{name} true`)
