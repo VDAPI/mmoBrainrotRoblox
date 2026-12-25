@@ -79,6 +79,8 @@ TownFurniture.SCENES = table.freeze({
 	{ "archeryRange", 298, 174, 90 },
 	-- R32: a tree with its bench on the hunters' bare lawn, off the line from the street to the Lodge's gate
 	{ "oldLinden", 293, 221, 90 },
+	-- R34 (the critic: "the Inn's street has no inn"): the inn's second garden on Karczemna's bare side
+	{ "innGarden", 333, 137, 270 },
 }) :: { any }
 
 local function round1(v: number): number
