@@ -3974,8 +3974,8 @@ R12 = {
         'art': 'mglisty-rozstaj/v02.glb', 'source': 'swiat.mglisty-rozstaj v02', 'prefix': 'rozstaj',
         'art_build': 'mglisty-rozstaj/build.py',
         'drop': ['world_misty_crossroads_01__ref'],
-        'mats': dict(R11_MAT, **dict(R12_MAT, zimne='Neon')),
-        'shadowless': ['rozstaj_ogien', 'rozstaj_plomien', 'rozstaj_plomien2', 'rozstaj_runa', 'rozstaj_grzyb_sw',
+        'mats': dict(R11_MAT, **dict(R12_MAT, zimne='Neon', linia='Slate')),
+        'shadowless': ['rozstaj_linia', 'rozstaj_ogien', 'rozstaj_plomien', 'rozstaj_plomien2', 'rozstaj_runa', 'rozstaj_grzyb_sw',
                        'rozstaj_oczy', 'rozstaj_lina', 'rozstaj_zimne'],
         # the cold lanterns: the Guide's, its palm and its rack, the posts, the yard; warm ones only at the shelter
         'lights': [light((3.7, -4.1, 42.5), 45, 2.2, COLD_LAMP, lamp=False),

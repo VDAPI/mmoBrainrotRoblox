@@ -573,7 +573,7 @@ CO WGRAĆ (2026-12-24: Mglisty Rozstaj v02, zastępuje model o tej samej nazwie)
 Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
   world_misty_crossroads_01.glb   Mglisty Rozstaj (Mroczny Bór): Kamienny Przewodnik z latarnią na kosturze, brukowane drogi
                                   z kamieniami milowymi, brukowane spiralą podwórze kultystów ze strażnikami, stos skradzionych
-                                  latarni, tron starszego i wrak karawany; 31 933 trójkątów, 53 siatki
+                                  latarni, tron starszego i wrak karawany; 31 938 trójkątów, 54 siatki
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już pod nowy model, a stare
 kamienie podwórza zniknęły z generatora, więc kod i plik wchodzą razem.
