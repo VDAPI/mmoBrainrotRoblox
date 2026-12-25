@@ -3765,16 +3765,19 @@ def burnt_ford_collision(objs, spec):
     return out
 
 
+COLD_LAMP = '#9ADDF0'
+
+
 def crossroads_collision(objs, spec):
     """The crossroads by WPISY (mglisty-rozstaj/build.py H, TX/TY, SHX/SHY): the bowl's ground over the pad (the
-    terrain 0.2 under its plaza) as columns over a 4-stud grid, each to the lowest of its cell's heights (rows of
+    terrain 0.2 under its plaza) as columns over a grid, each to between its middle's and its lowest height (rows of
     columns within 0.6 merged), the terrace and the tree's mound with it; the signpost's plinth and totem, the
     standing stones (by clusters, the fallen one too), the hearth, the stair's wedge up the terrace, the giant tree's
     trunk, the shelter's floor, back and side walls and posts (open to the north), the well and its trough, the
     lantern posts, the waystones and the rocks by clusters, the trees' trunks and the fallen log."""
     ns = art_namespace(spec['art_build'])
     H, RMAX, TX, TY, TERR = ns['H'], ns['RMAX'], ns['TX'], ns['TY'], ns['TERR']
-    step, tol = 4.0, 0.6
+    step, tol = 2.72, 0.7
     out = []
     y = -RMAX - step
     while y < RMAX:
@@ -3785,7 +3788,8 @@ def crossroads_collision(objs, spec):
             if math.hypot(x + step / 2, y + step / 2) > RMAX - 1.0:
                 row.append(None)
             else:
-                top = min(H(px, py) if math.hypot(px, py) <= RMAX else 0.0 for px, py in pts)
+                hs = [H(px, py) if math.hypot(px, py) <= RMAX else 0.0 for px, py in pts]
+                top = (hs[0] + min(hs)) / 2  # v02: finer and nearer the turf, so feet sink less on the bank
                 row.append((x, top) if top >= 0.5 else None)
             x += step
         i = 0
@@ -3796,13 +3800,50 @@ def crossroads_collision(objs, spec):
             j = i
             while j + 1 < len(row) and row[j + 1] is not None and abs(row[j + 1][1] - row[i][1]) < tol:
                 j += 1
-            top = min(c_[1] for c_ in row[i:j + 1])
+            top = sum(c_[1] for c_ in row[i:j + 1]) / (j + 1 - i)
             out.append(box((row[i][0], row[j][0] + step), (y, y + step), (-1.0, round(top, 1))))
             i = j + 1
         y += step
-    # the signpost: its plinth on the island and the totem over it
-    out.append(cyl((0.0, 0.0), 4.5, (-0.5, 2.7)))
-    out.append(cyl((0.0, 0.0), 1.2, (2.7, 29.0)))
+    # v02: the Stone Guide on the junction's island (its plinth, robe, cape and hood, the staff with the lantern) and the
+    # old owl signpost by the plaza
+    out.append(cyl((0.0, 0.0), 5.6, (-0.5, 1.5)))
+    out.append(cyl((0.0, 0.0), 5.1, (1.5, 2.6)))
+    out.append(cyl((0.3, 0.0), 4.2, (2.6, 35.0)))
+    out.append(cyl((3.7, -4.1), 0.7, (2.6, 47.0)))
+    px, py = ns['TOTEM']
+    out.append(cyl((px, py), 3.0, (-0.5, round(H(px, py) + 1.8, 1))))
+    out.append(cyl((px, py), 0.95, (1.8, 19.5)))
+    # v02: the cult's yard on the game's own ground (art: T): the watchers, the heap of stolen lanterns, the elder's
+    # seat, the caravan's wagon and its things, the trees behind
+    T = ns['T']
+    for (x, y, h, who) in ns['WATCHERS']:
+        z = T(x, y)
+        out.append(cyl((x, y), round(0.18 * h, 2), (round(z - 1.0, 1), round(z + h * (0.75 if who == 2 else 1.0), 1))))
+    x, y = ns['HEAP']
+    z = T(x, y)
+    for r, top in ((4.6, 1.5), (3.4, 3.0), (2.3, 4.6), (1.3, 9.0)):
+        out.append(cyl((x, y), r, (round(z - 1.0, 1), round(z + top, 1))))
+    x, y = ns['SEAT']
+    f = (x, y, math.atan2(ns['ELITE'][1] - y, ns['ELITE'][0] - x))
+    z = T(x, y)
+    out.append(frame_box(f, (-3.5, 4.6), (-4.9, 4.9), (z - 1.0, z + 0.95)))
+    out.append(frame_box(f, (-3.0, 2.2), (-3.2, 3.2), (z + 0.9, z + 3.9)))
+    for s in (-1, 1):
+        a, b = sorted((s * 3.1, s * 4.45))
+        out.append(frame_box(f, (-3.0, 2.5), (a, b), (z + 0.9, z + 6.5)))
+    out.append(frame_box(f, (-4.2, -2.3), (-4.2, 4.2), (z + 0.9, z + 12.5)))
+    x, y = ns['CARAVAN']
+    z = T(x, y)
+    out.append(frame_box((x, y, 2.75), (-4.6, 4.6), (-3.0, 3.0), (z - 1.0, z + 4.6)))
+    out.append(frame_box((x, y, 2.75), (-4.4, 3.2), (-2.4, 2.4), (z + 4.6, z + 7.0)))
+    for dx, dy, hx, hy, h, yaw in ((6.4, -5.4, 1.3, 0.8, 1.4, 0.5), (8.0, -1.6, 1.2, 0.75, 1.5, 1.9), (-2.6, -5.8, 1.1, 0.7, 1.3, -0.4),
+                                   (-5.6, -4.2, 1.05, 1.05, 2.0, 0.5), (6.6, 2.8, 1.2, 1.2, 1.7, 0.9)):
+        z = T(x + dx, y + dy)
+        out.append(rotated_box(round(x + dx, 2), round(y + dy, 2), hx, hy, (round(z - 0.6, 1), round(z + h, 1)),
+                               round(math.degrees(yaw) % 180.0, 1)))
+    for (x, y, h, dead) in ns['YARD_TREES']:
+        z = T(x, y) - 1.0
+        out.append(cyl((x, y), 1.2 if dead else 0.8, (round(z - 0.5, 1), round(z + h * (0.55 if dead else 0.35), 1))))
     # the ring of standing stones on the terrace (the hearth, the wall's stones and the steps left to their own)
     steps_a = math.atan2(-TY, -TX)
 
@@ -3839,21 +3880,19 @@ def crossroads_collision(objs, spec):
         out.append(box((round(x0, 2), round(x1, 2)), (round(sy0 + 0.6, 2), round(sy0 + 3.5, 2)),
                        (round(fz, 2), round(fz + 2.6, 2))))
         out.append(cyl((round(sx0 + s * 5.2, 2), round(sy0 + 3.2, 2)), 0.4, (round(fz, 2), round(fz + 6.0, 2))))
+    out.append(box((round(sx0 + 6.0, 2), round(sx0 + 8.6, 2)), (round(sy0 - 3.0, 2), round(sy0 + 1.4, 2)), (-1.0, round(fz + 2.9, 2))))
     # the well and its trough
     out.append(cyl((-18.5, -33.0), 3.1, (-0.5, round(H(-18.5, -33.0) + 2.5, 1))))
     out.append(rotated_box(-14.0, -35.6, 2.0, 0.8, (-0.5, round(H(-14.0, -35.6) + 1.0, 1)), round(math.degrees(0.5), 1)))
     # the lantern posts (the shelter's by its corner)
-    for (x, y) in ((-17, 6.0), (-44, -14.5), (17, 4.5), (43, -1.0), (-5.5, 17), (19, 40), (0.5, -24), (-10.5, -52),
-                   (sx0 - 6.5, sy0 + 5.1)):
+    for (x, y) in tuple(ns['POSTS']) + ((sx0 - 6.5, sy0 + 5.1),):
         out.append(cyl((round(x, 2), round(y, 2)), 0.45, (-0.5, round(H(x, y) + 7.0, 1))))
     out += cluster_boxes(objs, {'names': ['rozstaj_runy'], 'gap': 0.4, 'min': 1.0, 'minh': 1.0, 'z0': -0.5})
     out += cluster_boxes(objs, {'names': ['rozstaj_skaly'], 'gap': 0.4, 'min': 2.0, 'minh': 1.2, 'z0': -0.5})
     # the trees' trunks (firs, the old broadleaves, the dead snags) and the fallen log
-    for (x, y, h) in ((-58, 28, 22), (-62, -26, 20), (-40, -50, 19), (12, -63, 21), (44, -48, 18), (63, 6, 22),
-                      (56, 34, 19), (-30, 58, 21), (36, 58, 20), (-56, 46, 18), (2, 63, 17)):
+    for (x, y, h) in ns['FIRS']:
         out.append(cyl((x, y), 0.8, (-0.5, round(H(x, y) + h * 0.35, 1))))
-    for (x, y, h) in ((-46, -34, 15), (54, -24, 16), (-18, 58, 15), (60, 44, 14), (22, -58, 11), (-58, 4, 10),
-                      (40, 47, 9)):
+    for (x, y, h) in ns['OLD_TREES'] + ns['SNAGS']:
         out.append(cyl((x, y), 1.3, (-0.5, round(H(x, y) + h * 0.55, 1))))
     a_, b_ = (37.0 - 6.6, -24.0 - 2.4), (37.0 + 6.6, -24.0 + 2.4)
     out.append(seg_box(a_, b_, 1.2, (-0.5, round(max(H(*a_), H(*b_)) + 2.2, 1))))
@@ -3914,22 +3953,28 @@ R12 = {
         'collide_fn': burnt_ruins_collision,
     },
     # Mroczna Puszcza, the Misty Crossroads (duskwood_crossroads' landmark): the four roads meeting in a misty bowl
-    # in the forest, the owl-topped signpost totem on its island at the junction, the ring of standing stones on its
+    # in the forest, v02: the Stone Guide (a colossal hooded wayfarer, its staff's cold lantern over the trees) on the
+    # island at the junction, the owl signpost by the plaza, the cult's yard with its watchers behind the stone ring, the ring of standing stones on its
     # terrace with the rune hearth, the giant old tree on its mound, the travellers' shelter and the well, lantern
     # posts along the roads, waystones, rocks, firs and old trees on the bank, mushrooms and ferns. The origin is the
     # totem's foot at the roads' level; the bowl's own ground over the terrain (the pad 0.2 under it).
     'world_misty_crossroads_01': {
-        'art': 'mglisty-rozstaj/v01.glb', 'source': 'swiat.mglisty-rozstaj v01', 'prefix': 'rozstaj',
+        'art': 'mglisty-rozstaj/v02.glb', 'source': 'swiat.mglisty-rozstaj v02', 'prefix': 'rozstaj',
         'art_build': 'mglisty-rozstaj/build.py',
         'drop': ['world_misty_crossroads_01__ref'],
-        'mats': dict(R11_MAT, **R12_MAT),
+        'mats': dict(R11_MAT, **dict(R12_MAT, zimne='Neon')),
         'shadowless': ['rozstaj_ogien', 'rozstaj_plomien', 'rozstaj_plomien2', 'rozstaj_runa', 'rozstaj_grzyb_sw',
-                       'rozstaj_oczy', 'rozstaj_lina'],
-        'lights': [lamp(p, 16, 1.0) for p in [(-17.0, 6.0, 7.2), (-44.0, -14.5, 7.3), (17.0, 4.5, 7.3), (43.0, -1.0, 7.2),
-                                              (-5.5, 17.0, 7.3), (19.0, 40.0, 7.4), (0.5, -24.0, 7.2),
-                                              (-10.5, -52.0, 7.6)]] + [
+                       'rozstaj_oczy', 'rozstaj_lina', 'rozstaj_zimne'],
+        # the cold lanterns: the Guide's, its palm and its rack, the posts, the yard; warm ones only at the shelter
+        'lights': [light((3.7, -4.1, 42.5), 45, 2.2, COLD_LAMP, lamp=False),
+                   light((6.2, 2.2, 22.4), 16, 1.0, COLD_LAMP, lamp=False),
+                   light((-7.3, 0.8, 18.9), 14, 0.9, COLD_LAMP, lamp=False)] + [
+            light(p, 16, 1.0, COLD_LAMP) for p in [(-17.0, 6.0, 7.2), (-44.0, -14.5, 7.3), (17.0, 4.5, 7.3),
+                                                  (43.0, -1.0, 7.2), (-5.5, 17.0, 7.3), (19.0, 40.0, 7.4), (0.5, -24.0, 7.2),
+                                                  (-10.5, -52.0, 7.6)]] + [
+            light(p, 14, 0.9, COLD_LAMP, lamp=False) for p in [(95.5, 0.6, 9.9), (133.0, 2.6, 10.5), (89.8, 94.6, 11.4)]] + [
+            light((135.1, 37.0, 7.9), 22, 1.4, COLD_LAMP, lamp=False)] + [
             lamp(p, 10, 0.8) for p in [(-38.5, -15.4, 7.2), (-33.0, -23.4, 5.5)]] + [
-            lamp(p, 8, 0.6) for p in [(2.9, 2.5, 2.4), (0.7, -3.8, 2.4)]] + [
             light((34.0, 30.0, 4.2), 8, 0.5, '#8FE0D0', lamp=False)],
         'collide_fn': crossroads_collision,
     },

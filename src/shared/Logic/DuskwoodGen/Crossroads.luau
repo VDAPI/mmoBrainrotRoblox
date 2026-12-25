@@ -6,8 +6,8 @@
 --     model, Data/WorldModels misty_crossroads, stands for the shrine and the signpost),
 --   * serpent sheds in the reeds by the Black Stream,
 --   * 2026-12-24: the cult's yard behind the misty crossroads' stone ring, the seat of the ground's monsters (Data/
---     WorldModels misty_crossroads camp): leaning rune stones round its plaza and round the Elite's circle, two banners
---     at its way in from the main road, an altar, tents and a ritual ring at its edge. Pure.
+--     WorldModels misty_crossroads camp): the model's own yard (v02: hooded watchers, the heap of stolen lanterns), here
+--     the cult's tents, a ritual ring, a serpents' nest and a ghost light at its edge. Pure.
 
 local Env = require("./Env")
 local Homes = require("./Homes")
@@ -101,25 +101,9 @@ local function sheds(env: Env.Env, out: { Build })
 	end
 end
 
--- The yard's stones { x, z, height } and scenes { Homes kind, x, z, rot }: all outside the camp's plaza (472, -64, r 26) and
--- the Elite's circle (444, -106, r 19).
-local STONES = {
-	{ 500, -47, 7 },
-	{ 504, -56, 9 },
-	{ 503, -79, 10 },
-	{ 495, -87, 8 },
-	{ 484, -93, 6.5 },
-	{ 466, -114, 6 },
-	{ 457, -125, 8 },
-	{ 445, -128.5, 10 },
-	{ 433, -126, 8.5 },
-	{ 423.5, -116, 7 },
-	{ 421, -104, 9 },
-}
+-- The yard's scenes { Homes kind, x, z, rot }: all outside the camp's plaza (472, -64, r 26) and the Elite's circle
+-- (444, -106, r 19), clear of the model's own pieces.
 local SCENES: { { any } } = {
-	{ "bannerPole", 461, -34, 0 },
-	{ "bannerPole", 494, -35, 0 },
-	{ "cultAltar", 506, -68, 90 },
 	{ "cultTent", 511, -45, 70 },
 	{ "cultTent", 507, -96, 130 },
 	{ "ritualRing", 484, -108, 0 },
@@ -127,43 +111,8 @@ local SCENES: { { any } } = {
 	{ "ghostLight", 437, -47, 0 },
 }
 
-local function runeStone(
-	env: Env.Env,
-	out: { Build },
-	i: number,
-	x: number,
-	z: number,
-	h: number,
-	cx: number,
-	cz: number
-)
-	Env.clear(env, x, z, 3)
-	-- its rune face (local -Z) towards the middle of its circle
-	local rot = math.deg(math.atan2(x - cx, z - cz))
-	local b = Kit.build(env.ctx, `CultStone_{i}`, "traces", x, z, rot)
-	local bp = b.bp
-	local lean, tilt = bp.rng:float(-7, 3), bp.rng:float(-5, 5)
-	local gy = Kit.gy(env.ctx, b, 0, 0)
-	bp:push(0, gy - 1, 0, lean, 0, tilt)
-	bp:box(3, h, 1.7, 0, h / 2, 0, o(Kit.darkStone, "shell", { q = false }))
-	bp:rbox(2.3, 1.6, 1.5, 0.2, h + 0.3, 0, 0, 0, 14, o(Kit.darkStone, "detail", { col = false }))
-	bp:box(2.8, 0.5, 1.9, -0.1, h - 0.3, 0.1, o(Kit.moss, "fine"))
-	-- the rune: a staff and two arms
-	local rune: any = { c = Kit.VIOLET, m = "Neon", lod = "fine", col = false, jitter = 0 }
-	bp:box(0.22, h * 0.4, 0.08, 0, h * 0.55, -0.88, rune)
-	bp:rbox(0.2, 1.3, 0.08, 0.42, h * 0.62, -0.88, 0, 0, -42, rune)
-	bp:rbox(0.2, 1.3, 0.08, -0.42, h * 0.48, -0.88, 0, 0, -42, rune)
-	bp:pop()
-	Kit.rock(bp, 1.7, Kit.gy(env.ctx, b, 1.7, 0.4) - 0.2, 0.4, 1.3, Kit.mossyStone, "detail")
-	table.insert(out, b)
-end
-
 local function yard(env: Env.Env, out: { Build })
 	local ctx = env.ctx
-	for i, s in STONES do
-		local elite = i > 5
-		runeStone(env, out, i, s[1], s[2], s[3], if elite then 444 else 472, if elite then -106 else -64)
-	end
 	for i, s in SCENES do
 		local kind = s[1]
 		local b = Kit.build(ctx, `CultYard_{i}_{kind}`, "traces", s[2], s[3], s[4])
