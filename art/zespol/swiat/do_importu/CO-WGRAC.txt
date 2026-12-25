@@ -1,3 +1,13 @@
+CO WGRAĆ (2026-12-25: Serce Puszczy v03, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_heart_tree_01.glb         Serce Puszczy (Mroczna Puszcza): pusty pień z wielkim świecącym sercem, przez który się przechodzi,
+                                  brama i ścieżka od południa, schody i galeria wokół pnia; 31 921 trójkątów, 71 siatek
+                                  (największa 2 776)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowy model,
+więc kod i plik wchodzą razem.
+----------------------------------------------------------------------------------------------------
 CO WGRAĆ (2026-12-17, R05: posterunki i trzy miejsca krain, gałąź noc/modele-r05)
 
 7 modeli z R03/R04 (wiatrak, Serce Puszczy, wulkan, Iglica, wieża wąwozu, spalony most, Strażnicy)
@@ -567,3 +577,50 @@ Import 3D w Studio (najpierw usunąć stare z ReplicatedStorage.Assets.Kit.world
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowe modele
 (wiatrak ma własny teren podwórza), więc kod i oba pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25: Obóz Bandytów v03, zastępuje model o tej samej nazwie)
+
+  world_bandit_camp_01.glb        Obóz Bandytów (Szepczące Łąki): rekwizyty na miarę gracza, stoły z łupami i płachta z maską na środku,
+                                  ogrodzony dziedziniec Elity z podestem, pomost bojowy z drabiną przy bramie, otwarte namioty z brudnych
+                                  płócien, sterta skrzyń pod siatką i słup z tarczami; 31 962 trójkątów, 74 siatki (największa 3 800)
+
+Najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world, potem Import 3D (bez dzielenia i bez skalowania) i
+tools/studio/sort_imports.luau w Command Bar, zapis miejsca. Kolizje i światła w kodzie są już z v03: kod i plik wchodzą razem.
+----------------------------------------
+CO WGRAĆ (2026-12-24: Ruiny Smoczej Świątyni v02, zastępuje model o tej samej nazwie; dopiero PO ocenie właściciela)
+
+  world_dragon_temple_01.glb      Smocza Świątynia (Lodowe Szczyty): droga-kręgosłup od traktu do schodów, dwa brukowane place,
+                                  kamienny wyrm wokół miejsca Elity, strażnice i żebra nad drogą, wielkie rogi za salą;
+                                  30 097 trójkątów, 33 siatki (największa 4 151)
+
+Najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world, potem Import 3D (bez dzielenia i skalowania), sort_imports.luau
+i zapis miejsca. Kolizje, światła i wysokość w kodzie są już z v02, więc kod i plik wchodzą razem.
+----------------------------------------
+CO WGRAĆ (2026-12-24: Mglisty Rozstaj v02, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_misty_crossroads_01.glb   Mglisty Rozstaj (Mroczny Bór): Kamienny Przewodnik z latarnią na kosturze, brukowane drogi
+                                  z kamieniami milowymi, brukowane spiralą podwórze kultystów ze strażnikami, stos skradzionych
+                                  latarni, tron starszego i wrak karawany; 31 924 trójkąty, 54 siatki
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już pod nowy model, a stare
+kamienie podwórza zniknęły z generatora, więc kod i plik wchodzą razem.
+----------------------------------------
+CO WGRAĆ (2026-12-25: Przystań Rybaka v02, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_fisher_haven_01.glb       Przystań Rybaka (Żabi Staw, Szepczące Łąki): chata rybaka pod kadłubem starego statku z latarnią
+                                  przystani, wędzarnia, nabrzeże z sieciami, żaglówka i łodzie, podwórze z desek, otwarta wiata
+                                  wozu; 31 822 trójkąty, 66 siatek (największa 4 808)
+
+Potem sort_imports.luau i zapis miejsca, kod i plik wchodzą razem.
+----------------------------------------
+CO WGRAĆ (2026-12-25: Farma na Łąkach v02, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_meadow_farm_01.glb        Farma Bartosza (Szepczące Łąki): dom z gankiem przodem do wejścia, wysoki gołębnik z zającem,
+                                  czerwona stodoła, spichlerz, łuk z róż, pola, ogród, sad; 31 925 trójkątów, 87 siatek
+                                  (największa 4 241)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już z v02, więc kod i plik
+wchodzą razem.

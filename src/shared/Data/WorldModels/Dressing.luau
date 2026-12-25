@@ -13,10 +13,10 @@ local DRESSING: { Dressing } = {
 		place = "bandit_camp",
 		set = "wild",
 		pieces = {
-			{ piece = "palisada", at = { -87, -61.3 }, yaw = 100 },
-			{ piece = "lup", at = { -25.5, -56.3 }, yaw = 270 },
-			{ piece = "stol", at = { 1.7, -3.9 }, yaw = 110 },
-			{ piece = "towary", at = { 42.3, 33.7 }, yaw = 335 },
+			{ piece = "palisada", at = { 95, 27 }, yaw = 95 },
+			{ piece = "lup", at = { -41, 33.5 }, yaw = 20 },
+			{ piece = "stol", at = { -6.5, -13 }, yaw = 70 },
+			{ piece = "towary", at = { 68.5, -18.5 }, yaw = 195 },
 		},
 	},
 	{
@@ -67,16 +67,6 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "heart_tree",
-		set = "wild",
-		pieces = {
-			{ piece = "runa1", at = { 3, -42.4 }, yaw = 30 },
-			{ piece = "runa2", at = { 29.1, -48.1 }, yaw = 300 },
-			{ piece = "stol", at = { -7.7, -56.3 }, yaw = 85 },
-			{ piece = "drzewo", at = { -53.2, -56.6 }, yaw = 110 },
-		},
-	},
-	{
 		place = "troll_village",
 		set = "wild",
 		pieces = {
@@ -93,15 +83,6 @@ local DRESSING: { Dressing } = {
 			{ piece = "runa1", at = { -44.2, 2.2 }, yaw = 10 },
 			{ piece = "runa2", at = { 46.6, -63.9 }, yaw = 230 },
 			{ piece = "krag", at = { 39.1, -16.4 }, yaw = 330 },
-		},
-	},
-	{
-		place = "meadow_farm",
-		set = "wild",
-		pieces = {
-			{ piece = "wozek", at = { 27.6, -35 }, yaw = 270 },
-			{ piece = "towary", at = { 20.3, -6.4 }, yaw = 280 },
-			{ piece = "stol", at = { 18.5, 60.3 }, yaw = 115 },
 		},
 	},
 	{
@@ -199,10 +180,10 @@ local DRESSING: { Dressing } = {
 		place = "dragon_temple",
 		set = "frost",
 		pieces = {
-			{ piece = "zebra", at = { -67.6, -67.4 }, yaw = 45 },
+			{ piece = "zebra", at = { -66, -50 }, yaw = 80 },
 			{ piece = "misa", at = { -44.6, -122.3 }, yaw = 175 },
 			{ piece = "gniazdo", at = { 67.2, -67.8 }, yaw = 315 },
-			{ piece = "kolumna", at = { 42, -56.5 }, yaw = 0 },
+			{ piece = "kolumna", at = { 46, -56.5 }, yaw = 0 },
 			{ piece = "oreze", at = { 33.3, -125.3 }, yaw = 165 },
 		},
 	},

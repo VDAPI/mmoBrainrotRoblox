@@ -82,14 +82,14 @@ Zielone #79F26A: `krag` (zasięg 22), `stol` (9). Ogień #FF9147: `zarnik` 26, `
 | merchant_waystation | trawnik bez bramy, tyły straganów | `brama` nad wejściem, `studnia` na środku podwórza, `towary`, `wozek` |
 | port_mists_town | brak bramy, mały targ | `brama`, 2 × `towary` (różne obroty), `studnia`, `wozek` |
 | windmill | brak podwórza | `wozek`, `studnia`, `towary` |
-| mill_village, meadow_farm | pobocza ścieżek | `wozek`, `studnia` |
+| mill_village | pobocza ścieżek | `wozek`, `studnia` |
 | witch_hut | goły plac i krąg elity | `krag` za elitą, `stol`, `drzewo`, `kosci` |
 | cult_village | brak osi brama–ołtarz | 2 × `zarnik` po bokach drogi, `runa1`, `runa2` |
 | whisper_circle | płaski pusty krąg | `runa1`, `runa2` na skraju, `drzewo` |
 | cave_cliff, wolf_den | gołe podwórze, brak śladów wilków | `slup`, `wilk`, `kosci`, `drzewo` |
 | bear_hollow, bear_ravine | leże elity bez niczego | `slup`, `kosci` |
 | troll_village | goły brzeg elity | `kosci`, `slup`, `palisada` |
-| heart_tree | południe: same korzenie | `runa1`, `runa2`, `stol` |
+| heart_tree | południe: same korzenie | zdjęte 2026-12-25: model v03 ma własne wyposażenie z każdej strony |
 | haunted_ruins, rotting_grove, bat_cliffs | pusty plac | `drzewo`, `runa2`, `kosci`; bat_cliffs także `krag` |
 | toad_mire | elita na gołej ziemi | `drzewo`, `krag` |
 | crab_cove | goła łacha elity | `muszla`, `lodz` |

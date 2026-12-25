@@ -1,3 +1,28 @@
+# swiat.farma-lak v02 (2026-12-25, po ocenie krytyka 73)
+
+- `v02.glb` zastępuje `v01.glb` pod tą samą nazwą `world_meadow_farm_01`: 31 925 trójkątów, 87 siatek (jedna na materiał, `farma_<materiał>`,
+  największa 4 241), 128 × 125 studów, wys. 48. Początek układu, obrót (180) i skala (1) bez zmian.
+- **Układ (Blender):** wejście od −Y ścieżką z koleinami między pszenicą a skoszoną łąką z owcami, pod łukiem z pnących róż na
+  podwórze (4, −3), r ok. 19. Na wprost dom (8, 29) z gankiem i szczytem przodem do wejścia, kłos na szczycie; po lewej
+  ośmioboczny gołębnik (−21, 22), wys. 48, z biegnącym zającem na wietrzniku; po prawej czerwona stodoła (45, 17) z oświetlonym
+  sianem w łukowych wrotach i spichlerz na kamiennych grzybkach (54, −12). Ogród (zachód), kurnik, chlew, ule, sad i dąb za
+  domem, stratowane rzepy (−46, 34) z norami i kałużą.
+- **Zadania:** narożniki płotu ogrodu dalej na `fence_1..4`; gospodarz (6, −13) i skrzynka (12, −17) na wolnym podwórzu;
+  owce z `Kit.life("sheep")` przy (−36, −43) mają wolną łąkę; pole królików i wilków bez zmian.
+- **Grunt:** `sheet` rysuje podwórze, ścieżkę, pola i grządki jako cienką skórę, której brzeg schodzi pod trawę: bez ciętych krawędzi.
+  Dodatkowe `pads` z `Ground` pod podwórzem, pszenicą i rzepami (h 0), żeby źdźbła trawy Terrain nie przebijały skóry.
+- **Kolizje:** lista `SOLIDS` w `build.py` (124 bryły), czyta ją `tools/kit/world_models.py`. Bez kolizji: pszenica, grządki,
+  siano na pokosach, zwierzęta, nory.
+- **Światła i efekt:** 9 lamp w grze (łuk z róż, podwórze, ganek, gołębnik, stodoła), latarnie na szczytach słupów; dym z komina
+  (17,6, 31,7, 34,2).
+- **Ozdoby siedzib:** wpis `meadow_farm` w `Dressing.luau` usunięty (wóz, towary, stół): model ma własne; elementów jest teraz 92.
+- **Bez krzyży i szubienic:** okna z pionowymi szczeblami, zastrzały w jedną stronę, wrota z desek pionowych, strachy z opuszczonymi
+  rękami, wiatraczki z pięcioma deskami, wiadro stoi na cembrowinie, bez belki do wciągania.
+- **Propozycja (nie dodane):** droga w `roads` meadows od wylotu ścieżki, mapa (−653, −135), do Kupieckiego Traktu (z ≈ 0).
+- **Do sprawdzenia w Studio:** łączenie skór gruntu z trawą Terrain, liczba źródeł światła o zmierzchu.
+
+---
+
 # Wpisy do plików wspólnych: swiat.farma-lak v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu
