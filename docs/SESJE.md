@@ -18900,3 +18900,9 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `UI/Wood` (`ribbonArt`, `plaque`), `Components/Window` i `Components/Modal` (`PLAQUE_MARGIN` 6). Podgląd złożony poza grą z obrazka atlasu i fontu, bez Studio.
 ## Klik i WASD: bez powrotu do starego celu (2026-12-25)
 - `TargetController`: `steerStep` zamiast jednorazowego `haltArmed` (zużywała go klatka przerwy między klawiszami), `moveInput` ponawia szukanie `PlayerModule`. Bez Studio.
+
+## Jaskinie R09 (2026-12-25): druga strona sal
+- 11 jaskiń: puste ściany naprzeciw głównego widoku mają gospodarza, np. młyn młotowy i bateria pieców (Kuźnia), strażnica goblinów i spiżarnia pająka
+  (Mchy), archiwum imion (Krypta), dłoń króla (Kurhan), nora watahy i stary niedźwiedź (Nora), gniazdo i wylinka wywerny (Leże), trybuny (Kopiec,
+  Kryjówka), śpiący smok w lodzie (Serce), chodnik i rampa (Kopalnia), łódź yeti i drzewo harpii (Grota). Omszała Grota: jaśniejsze korzenie i pnącza.
+- Pliki: `art/zespol/jaskinie/*/build.py`, `place.py`, `WPISY.md`, `Data/CaveModels`, `Data/CaveShapes` (nisze), `tools/kit/cave_models.py`.
