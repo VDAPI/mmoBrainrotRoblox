@@ -80,9 +80,15 @@ function KitPaint.tone(r: number, g: number, b: number, material: string?): (num
 end
 
 -- Whether the glowing (Neon) mesh `base` is window glass ("t3f_okna", "dach_okna", "okna_przygaszone"): dark by day,
--- warm at night (TownFxController "pane"). Lanterns, fires, runes and stained glass keep glowing.
+-- warm at night (TownFxController "pane"). Lanterns, fires and runes keep glowing.
 function KitPaint.pane(base: string): boolean
 	return string.find(base, "okna", 1, true) ~= nil
+end
+
+-- 2026-12-25 (miasto R38): the Cathedral's stained glass: its own colours, but plain glass by day (TownFxController
+-- "stained"): as Neon at noon the lancets read as lemon and black stripes.
+function KitPaint.stained(base: string): boolean
+	return string.find(base, "swiatynia_szklo", 1, true) ~= nil
 end
 
 return KitPaint

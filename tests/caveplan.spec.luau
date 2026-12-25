@@ -133,4 +133,30 @@ describe("Cave plan (S134h)", function()
 			end
 		end
 	end)
+
+	it("puts /tpcave in a room's doorway, out of reach of its Elites", function()
+		for _, cave in Areas.caves.list do
+			local rooms = CavePlan.rooms(cave)
+			local T = assert(CaveTerrain.get(cave.id))
+			expect((CavePlan.threshold(cave, 1))).toBeNil()
+			for i = 2, #rooms do
+				local x, z = CavePlan.threshold(cave, i, function(px, pz)
+					return T.walkable(px, pz, 2)
+				end)
+				if not x or not z then
+					error(`{cave.id} room {i}: no doorway`)
+				end
+				expect(T.walkable(x, z, 2)).toBe(true)
+				for _, s in AreaSpawns.cave(cave) do
+					if s.variant == "elite" or s.variant == "elite2" then
+						local d = math.sqrt((s.position.x - x) ^ 2 + (s.position.z - z) ^ 2)
+						-- out of the rush itself: the doorway spot is a few studs nearer than the door
+						if d < AreaSpawns.doorDistance(s) - AreaSpawns.DOOR_MARGIN then
+							error(`{s.id}: {math.floor(d)} studs from room {i}'s doorway spot`)
+						end
+					end
+				end
+			end
+		end
+	end)
 end)

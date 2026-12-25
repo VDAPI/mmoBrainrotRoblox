@@ -7,6 +7,10 @@
 -- then the first frame for PREROLL seconds, the move (Logic/FilmPath: spline keys, follow or orbit), walking / riding
 -- to `to`, attacking and casts on time, HOLD seconds on the last frame and black again. At the end AdminRun "film end"
 -- and everything comes back. Damage numbers stay (CombatFxController's own ScreenGui). Escape or /film stop ends it.
+-- Scenes (/film <number>, 2026-12-25, Data/FilmScenes, client/Film/Stage): { scene, delay }: a black slate with the scene
+-- and take, "film set" (the server's half), the figures, then the takes one after another; the owner's own character is
+-- hidden on this client (and never dressed or changed). A `hud` scene keeps the interface and the owner's camera and runs
+-- its crowd until /film stop.
 -- Crew mode (/film crew, AdminClient "film" { crew }): the character fights the nearest boss by itself (stands round
 -- it, steps to another spot now and then, casts Data/FilmShots.crew skills of its class in turn) until "crewStop"; on
 -- the leader's client it waits while the camera plays a shot that is not a boss shot.
@@ -26,12 +30,15 @@ local Shared = ReplicatedStorage.Shared
 
 local Bosses = require(Shared.Data.Bosses)
 local FilmPath = require(Shared.Logic.FilmPath)
+local FilmScenes = require(Shared.Data.FilmScenes)
 local FilmShots = require(Shared.Data.FilmShots)
 local Log = require(Shared.Util.Log)
 local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
 local CameraShake = require(script.Parent.Parent.Vfx.CameraShake)
+local Stage = require(script.Parent.Parent.Film.Stage)
+local Text = require(script.Parent.Parent.UI.Text)
 
 local log = Log.new("FilmController")
 
@@ -143,7 +150,10 @@ local function hideGui(gui: Instance)
 	)
 end
 
+local interfaceHidden = false
+
 local function hideInterface()
+	interfaceHidden = true
 	UIController.SetHudHidden(true)
 	WindowManager.CloseAll()
 	hotkeysBefore = WindowManager.HotkeysEnabled()
@@ -208,6 +218,10 @@ local function hideInterface()
 end
 
 local function restoreInterface()
+	if not interfaceHidden then
+		return
+	end
+	interfaceHidden = false
 	for _, connection in hideConnections do
 		connection:Disconnect()
 	end
@@ -248,7 +262,9 @@ local function restoreInterface()
 end
 
 -- The black screen between shots (its own ScreenGui over everything).
-local function black(on: boolean)
+local slate: TextLabel? = nil
+
+local function black(on: boolean, title: string?)
 	if not overlay then
 		local playerGui = player:FindFirstChildOfClass("PlayerGui")
 		if not playerGui then
@@ -265,17 +281,32 @@ local function black(on: boolean)
 		frame.BackgroundColor3 = Color3.new(0, 0, 0)
 		frame.BorderSizePixel = 0
 		frame.Parent = gui
+		local label = Instance.new("TextLabel")
+		label.BackgroundTransparency = 1
+		label.AnchorPoint = Vector2.new(0.5, 0.5)
+		label.Position = UDim2.fromScale(0.5, 0.5)
+		label.Size = UDim2.fromScale(0.9, 0.12)
+		label.Font = Enum.Font.GothamBold
+		label.TextScaled = true
+		label.TextColor3 = Color3.new(1, 1, 1)
+		label.Text = ""
+		label.Parent = frame
+		slate = label
 		overlay = frame
 		gui.Parent = playerGui
 	end
 	local frame = overlay :: Frame
 	frame.BackgroundTransparency = if on then 0 else 1
+	if slate then
+		slate.Text = if on and title then title else ""
+	end
 end
 
 local function removeOverlay()
 	if overlay then
 		local gui = overlay.Parent
 		overlay = nil
+		slate = nil
 		if gui then
 			gui:Destroy()
 		end
@@ -540,6 +571,342 @@ local function play(run: Run, ids: { string }, delay: number)
 	end
 end
 
+-- A scene (Data/FilmScenes) -----------------------------------------------------------------------------------------
+
+local stage: Stage.Stage? = nil
+local SELF_STEP = "VaelthornFilmSelf"
+local LOOK_RATE = 9 -- per second: how fast a camera follows its focus in height (no bobbing)
+local BLOCK_CHECK = 0.5 -- seconds between two looks whether something stands before the camera
+
+-- The owner's character (and pet) is out of the picture on this client only: its parts are seen through every frame
+-- (Roblox's camera script writes the same property), its lights, trails and particles are off until the end.
+local selfHidden = false
+local selfOff: { [Instance]: boolean } = {}
+
+local function hideSelf()
+	if selfHidden then
+		return
+	end
+	selfHidden = true
+	local parts: { any } = {}
+	local age = math.huge
+	local function gather()
+		table.clear(parts)
+		local own: { Instance } = {}
+		if player.Character then
+			player.Character:SetAttribute("FilmHidden", true)
+			table.insert(own, player.Character)
+		end
+		local pets = Workspace:FindFirstChild("VaelthornPets")
+		for _, pet in if pets then pets:GetChildren() else {} do
+			if pet:GetAttribute("OwnerId") == player.UserId then
+				table.insert(own, pet)
+			end
+		end
+		for _, model in own do
+			for _, item in model:GetDescendants() do
+				if item:IsA("BasePart") or item:IsA("Decal") then
+					table.insert(parts, item)
+				elseif
+					item:IsA("ParticleEmitter")
+					or item:IsA("Beam")
+					or item:IsA("Trail")
+					or item:IsA("Light")
+					or item:IsA("Highlight")
+				then
+					local effect = item :: any
+					if effect.Enabled then
+						selfOff[item] = true
+						effect.Enabled = false
+					end
+				end
+			end
+		end
+	end
+	RunService:BindToRenderStep(SELF_STEP, Enum.RenderPriority.Last.Value, function(dt)
+		age += dt
+		if age > 0.5 then
+			age = 0
+			gather()
+		end
+		for _, part in parts do
+			part.LocalTransparencyModifier = 1
+		end
+	end)
+end
+
+local function showSelf()
+	if not selfHidden then
+		return
+	end
+	selfHidden = false
+	RunService:UnbindFromRenderStep(SELF_STEP)
+	for item in selfOff do
+		if item.Parent then
+			(item :: any).Enabled = true
+		end
+	end
+	table.clear(selfOff)
+	local own: { Instance } = {}
+	if player.Character then
+		player.Character:SetAttribute("FilmHidden", nil)
+		table.insert(own, player.Character)
+	end
+	local pets = Workspace:FindFirstChild("VaelthornPets")
+	for _, pet in if pets then pets:GetChildren() else {} do
+		if pet:GetAttribute("OwnerId") == player.UserId then
+			table.insert(own, pet)
+		end
+	end
+	for _, model in own do
+		for _, item in model:GetDescendants() do
+			if item:IsA("BasePart") or item:IsA("Decal") then
+				(item :: any).LocalTransparencyModifier = 0
+			end
+		end
+	end
+end
+
+local function dropStage()
+	showSelf()
+	if stage then
+		stage:Destroy()
+		stage = nil
+	end
+end
+
+-- The feet of the owner's character.
+local function ownFeet(): Vector3
+	local root, hum = rootPart(), humanoid()
+	if not root then
+		return Vector3.zero
+	end
+	return root.Position - Vector3.new(0, root.Size.Y / 2 + (if hum then hum.HipHeight else 2), 0)
+end
+
+-- One take: the camera of `take` over the stage's action from its second `from`.
+local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, take: FilmScenes.Take)
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local boss = if scene.boss then nearestBoss(ownFeet()) else nil
+	local from = take.from or 0
+	local owner = ownFeet()
+	set:Place(from, owner, boss)
+	local shot = take.camera
+	local orbit = shot.orbit
+	local bossFocus = shot.focus == "boss" and boss ~= nil
+	if bossFocus and orbit then
+		orbit = FilmPath.scaleOrbit(orbit, math.clamp((boss :: Model):GetExtentsSize().Y / BOSS_SIZE, 1, 4))
+	end
+	-- map-local keys; their heights are over the ground where the camera looks first
+	local function keys(source: { Vec }?): { Vec }?
+		local looks = shot.look
+		if not source or not looks or #looks == 0 then
+			return nil
+		end
+		local ground = set:Ground(looks[1].x, looks[1].z)
+		local out = {}
+		for _, k in source do
+			table.insert(out, { x = k.x + set.offset.X, y = k.y + ground, z = k.z + set.offset.Z })
+		end
+		return out
+	end
+	local posKeys, lookKeys = keys(shot.pos), keys(shot.look)
+	-- a boss turns and steps about: the camera keeps the side it chose, the boss's own bobbing stays out
+	local centre = if bossFocus then vecOf((boss :: Model):GetPivot().Position) else nil
+	local bossDir = if centre then FilmPath.flatDir(centre, vecOf(owner)) else nil
+	local smooth: Vec? = nil
+	local function frameAt(elapsed: number, dt: number): CFrame?
+		local p = FilmPath.phase(elapsed, FilmScenes.PREROLL, take.seconds)
+		local u = FilmPath.ease(take.ease, math.clamp(p, 0, 1))
+		local pos: Vec, look: Vec
+		if posKeys and lookKeys then
+			pos, look = FilmPath.sample(posKeys, u), FilmPath.sample(lookKeys, u)
+		else
+			local at: Vector3?, way = set:Focus()
+			if bossFocus then
+				at = if (boss :: Model).Parent then (boss :: Model):GetPivot().Position else nil
+				way = if bossDir then toVector(bossDir) else way
+			end
+			if not at and not smooth then
+				return nil
+			end
+			local target = if at then vecOf(at) else smooth :: Vec
+			local s = smooth or target
+			local ky = 1 - math.exp(-dt * LOOK_RATE)
+			local k = if bossFocus then 1 - math.exp(-dt * ORBIT_RATE) else 1
+			s = {
+				x = s.x + (target.x - s.x) * k,
+				y = s.y + (target.y - s.y) * ky,
+				z = s.z + (target.z - s.z) * k,
+			}
+			smooth = s
+			if shot.follow then
+				pos, look = FilmPath.follow(shot.follow, s, vecOf(way), u)
+			elseif orbit then
+				pos, look = FilmPath.orbit(orbit, s, vecOf(way), u)
+			else
+				return nil
+			end
+		end
+		-- never under the ground
+		local ground = Workspace:Raycast(toVector(pos) + Vector3.new(0, 12, 0), Vector3.new(0, -40, 0), set.params)
+		if ground and ground.Instance:IsA("Terrain") and pos.y < ground.Position.Y + 0.6 then
+			pos = { x = pos.x, y = ground.Position.Y + 0.6, z = pos.z }
+		end
+		camera.FieldOfView = FilmPath.blend(take.fov, u, FilmShots.DEFAULT_FOV)
+		return CFrame.lookAt(toVector(pos), toVector(look))
+	end
+
+	CameraController.Claim(LEASE, { lockMovement = true })
+	camera.CameraType = Enum.CameraType.Scriptable
+	local first = frameAt(0, 0)
+	if first then
+		camera.CFrame = first
+	end
+	-- the place streams in round the camera's first picture
+	pcall(function()
+		player:RequestStreamAroundAsync(camera.CFrame.Position, 3)
+	end)
+	if not pause(run, FilmScenes.SETTLE) then
+		return
+	end
+	Net.Invoke("AdminRun", "film", { "go", tostring(scene.n), tostring(from) })
+	if run.stop then
+		return
+	end
+	local total = FilmScenes.PREROLL + take.seconds + FilmScenes.HOLD
+	local elapsed, checked, blocked = 0, 0, 0
+	local done = false
+	local failure: string? = nil
+	local writer = RunService.RenderStepped:Connect(function(dt)
+		if done then
+			return
+		end
+		local ok, err = pcall(function()
+			set:Step(dt)
+			elapsed += dt
+			local at = frameAt(elapsed, dt)
+			local cam = Workspace.CurrentCamera
+			if at and cam and CameraController.Holder() == LEASE then
+				cam.CameraType = Enum.CameraType.Scriptable
+				cam.CFrame = at
+				-- a wall or a roof before the lens: said in the console, so a test run finds it
+				if elapsed - checked >= BLOCK_CHECK then
+					checked = elapsed
+					local focus = if posKeys and lookKeys
+						then at.Position + at.LookVector * 12
+						else toVector(smooth or vecOf(at.Position))
+					if Workspace:Raycast(at.Position, (focus - at.Position) * 0.95, set.params) then
+						blocked += 1
+					end
+				end
+			end
+		end)
+		if not ok then
+			failure = tostring(err)
+			done = true
+		end
+	end)
+	RunService.RenderStepped:Wait()
+	black(false)
+	while not run.stop and not done and elapsed < total do
+		task.wait()
+	end
+	black(true)
+	done = true
+	writer:Disconnect()
+	if failure then
+		error(failure, 0)
+	end
+	if blocked > 0 then
+		log:warn("scene %d (%s): something stood before the camera %d times", scene.n, scene.id, blocked)
+	end
+end
+
+-- The owner plays, the crowd and the monsters go on until /film stop.
+local function playHud(run: Run, scene: FilmScenes.Scene, set: Stage.Stage)
+	set:Place(0, ownFeet(), if scene.boss then nearestBoss(ownFeet()) else nil)
+	if not pause(run, FilmScenes.HUD_COUNT) then
+		return
+	end
+	removeOverlay()
+	local length = FilmScenes.length(scene)
+	local strolling = scene.crowd ~= nil and scene.crowd.plan == "stroll" -- walkers just walk on
+	local opened = false
+	while not run.stop do
+		-- the action over: the fighters start their casts again
+		if not opened or (set.time >= length and not strolling) then
+			set.time = 0
+			opened = true
+			Net.Invoke("AdminRun", "film", { "go", tostring(scene.n), "0" })
+		end
+		set:Step(RunService.RenderStepped:Wait())
+	end
+end
+
+local function playScene(run: Run, scene: FilmScenes.Scene, delay: number, lang: string?)
+	local function alive(): boolean
+		return not run.stop
+	end
+	WindowManager.CloseAll()
+	Text.setFilm(lang) -- behind the slate, so the interface has changed before the picture opens
+	local name = Text.now("film.slate", { n = scene.n })
+	if lang then
+		name ..= ` · {string.upper(lang)}`
+	end
+	if not scene.hud then
+		hideInterface()
+		WindowManager.SetEscapeOverride(function()
+			run.stop = true
+		end)
+	end
+	black(true, name)
+	if not pause(run, delay) then
+		return
+	end
+	if not scene.hud then
+		CameraController.Claim(LEASE, { lockMovement = true })
+	end
+	local function set(): boolean
+		local ok, err = Net.Invoke("AdminRun", "film", { "set", tostring(scene.n) })
+		if not ok then
+			log:warn("scene %d: %s", scene.n, tostring(err))
+		end
+		return ok == true and alive()
+	end
+	if not set() then
+		return
+	end
+	if not scene.hud then
+		hideSelf()
+	end
+	local made = Stage.new(scene, { VfxController = VfxController, AnimationController = AnimationController })
+	stage = made
+	made:Load(alive)
+	if run.stop then
+		return
+	end
+	if scene.hud then
+		playHud(run, scene, made)
+		return
+	end
+	for k, take in scene.takes do
+		-- the slate tells the edit which take follows
+		black(true, `{name} · {Text.now("film.slate.take", { k = k, of = #scene.takes })}`)
+		if (k > 1 and not set()) or not pause(run, FilmScenes.SLATE) then
+			return
+		end
+		black(true)
+		playTake(run, scene, made, take)
+		if run.stop then
+			return
+		end
+	end
+end
+
 local function finish(run: Run)
 	local function try(label: string, fn: () -> ())
 		local ok: boolean, err: any = pcall(fn)
@@ -561,6 +928,10 @@ local function finish(run: Run)
 		fovBefore = nil
 		CameraController.Release(LEASE)
 	end)
+	try("stage", dropStage)
+	try("language", function()
+		Text.setFilm(nil)
+	end)
 	try("interface", restoreInterface)
 	try("overlay", removeOverlay)
 	run.done = true
@@ -581,12 +952,12 @@ local function stopCurrent()
 	end
 end
 
-local function start(ids: { string }, delay: number)
+local function start(body: (Run) -> ())
 	stopCurrent()
 	local run: Run = { stop = false, done = false }
 	current = run
 	task.spawn(function()
-		local ok: boolean, err: any = pcall(play, run, ids, delay)
+		local ok: boolean, err: any = pcall(body, run)
 		if not ok then
 			log:warn("film failed: %s", tostring(err))
 		end
@@ -818,7 +1189,19 @@ function FilmController.Start()
 			end
 			return
 		end
-		if type(arg) ~= "table" or type(arg.ids) ~= "table" then
+		if type(arg) ~= "table" then
+			return
+		end
+		local scene = if type(arg.scene) == "number" then FilmScenes.get(arg.scene) else nil
+		if scene then
+			local wait = if type(arg.delay) == "number" then math.clamp(arg.delay, 0, FilmShots.MAX_DELAY) else 0
+			local lang = if type(arg.lang) == "string" then arg.lang else nil
+			task.spawn(start, function(run)
+				playScene(run, scene, wait, lang)
+			end)
+			return
+		end
+		if type(arg.ids) ~= "table" then
 			return
 		end
 		local ids: { string } = {}
@@ -829,7 +1212,9 @@ function FilmController.Start()
 		end
 		local delay = if type(arg.delay) == "number" then math.clamp(arg.delay, 0, FilmShots.MAX_DELAY) else 0
 		if #ids > 0 then
-			task.spawn(start, ids, delay)
+			task.spawn(start, function(run)
+				play(run, ids, delay)
+			end)
 		end
 	end)
 end

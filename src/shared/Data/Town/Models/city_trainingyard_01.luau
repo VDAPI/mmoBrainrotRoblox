@@ -11,7 +11,7 @@ return {
 	colors = {
 		["prb_belki"] = "#3B2A1F",
 		["prb_bloto"] = "#2F2821",
-		["prb_dachowka"] = "#8A3E2C",
+		["prb_dachowka"] = "#4B3A35",
 		["prb_deski"] = "#4D4136",
 		["prb_deski_ciemne"] = "#33271E",
 		["prb_drewno"] = "#4E3A2B",

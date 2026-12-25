@@ -16,4 +16,12 @@ Net.initServer()
 -- their map and must not yield). World servers return at once.
 local ServerMode = require(script:WaitForChild("Arena"):WaitForChild("ServerMode")) :: any
 ServerMode.resolve()
+-- 2026-12-25 (lagi): the models only the server uses go where no player downloads them
+local ServerOnly = require(script:WaitForChild("World"):WaitForChild("ServerOnly")) :: any
+local kept, saved = pcall(ServerOnly.apply)
+if kept then
+	print(`[ServerOnly] {saved} instances kept from the players`)
+else
+	warn(`[ServerOnly] {saved}`)
+end
 Loader.load(script:WaitForChild("Services"), "Server")

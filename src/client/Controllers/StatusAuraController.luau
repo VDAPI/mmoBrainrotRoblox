@@ -225,7 +225,7 @@ function StatusAuraController.Start()
 	end
 	Players.PlayerAdded:Connect(watchPlayer)
 	task.spawn(function()
-		local monsters = Workspace:WaitForChild("Monsters", 60)
+		local monsters = Workspace:WaitForChild("Monsters", Config.FolderWait)
 		if not monsters then
 			return
 		end

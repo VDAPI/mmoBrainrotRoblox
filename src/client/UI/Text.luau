@@ -32,8 +32,16 @@ end
 -- Language chosen in this session: applies instantly, before the server echoes the saved setting.
 local preferredLang = moduleScope:Value(nil :: string?)
 
+-- A film scene speaks its own language until it ends (FilmController, 2026-12-25): never saved, so leaving in the middle
+-- of a scene changes nothing.
+local filmLang = moduleScope:Value(nil :: string?)
+
 -- The effective UI language.
 Text.Lang = moduleScope:Computed(function(use): string
+	local film = use(filmLang)
+	if film then
+		return film
+	end
 	local preferred = use(preferredLang)
 	if preferred then
 		return preferred
@@ -53,6 +61,11 @@ function Text.setPreferred(lang: string)
 	if Locale.isSupported(lang) then
 		preferredLang:set(lang)
 	end
+end
+
+-- nil = the player's own language again.
+function Text.setFilm(lang: string?)
+	filmLang:set(if lang and Locale.isSupported(lang) then lang else nil)
 end
 
 export type ArgsIn = { [string]: any }

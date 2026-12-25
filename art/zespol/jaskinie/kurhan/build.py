@@ -11,7 +11,7 @@ C = {
     'stone': ('#6C707C', 'Slate'), 'stone_d': ('#41434F', 'Slate'), 'stone_l': ('#8D919C', 'Slate'), 'gap': ('#1D1C25', 'Slate'),
     'king': ('#848895', 'Slate'), 'king_d': ('#565965', 'Slate'), 'king_l': ('#A3A7B1', 'Slate'), 'void': ('#09080D', 'SmoothPlastic'),
     'root': ('#3A3530', 'Wood'), 'root_l': ('#4A443C', 'Wood'), 'wet': ('#33363F', 'Slate'), 'earth': ('#3E342F', 'Ground'),
-    'violet': ('#8A35F0', 'Neon', 1.35), 'violet_l': ('#C08CFF', 'Neon', 1.3), 'vein': ('#8438E8', 'Neon', 1.3),
+    'vein': ('#8438E8', 'Neon', 1.3),
     'cloth': ('#35254F', 'Fabric'), 'cloth_l': ('#54407A', 'Fabric'), 'robe': ('#292331', 'Fabric'), 'shroud': ('#A49C90', 'Fabric'),
     'wood': ('#46342A', 'Wood'), 'wood_l': ('#6B4F3A', 'WoodPlanks'), 'iron': ('#26262D', 'Metal'), 'bronze': ('#80633C', 'Metal'),
     'bone': ('#C9C0A6', 'SmoothPlastic'), 'hole': ('#141119', 'SmoothPlastic'), 'wax': ('#D8CDB0', 'SmoothPlastic'),
@@ -24,10 +24,14 @@ C = {
     # the great head: a paler, warmer stone than any other in the barrow
     'kingh': ('#CABBA0', 'Limestone'), 'kingh_d': ('#7A6D59', 'Limestone'), 'kingh_l': ('#EBDFC4', 'Limestone'),
     'bone_o': ('#7C7464', 'Limestone'), 'bone_k': ('#352F27', 'Limestone'), 'under': ('#292A34', 'Slate'), 'rope': ('#4F453B', 'Wood'),
+    # the game shows Neon three times as bright, and '#8A35F0' burnt out to flat pink: the signs and all violet flames start low
+    # in red (the flames' glow here = what the game shows, 3 x the colour)
+    'sign': ('#4C3E9C', 'Neon', 1.3), 'fire_d': ('#3E3089', 'Neon', 11.9), 'fire_m': ('#5C48B8', 'Neon', 6.3), 'fire_l': ('#9A90E2', 'Neon', 3.95),
+    'forged': ('#292832', 'Slate'), 'hoop': ('#41424E', 'Metal'), 'cage': ('#4B443F', 'Metal'),
     'fungus': ('#A8C45E', 'Neon', 1.4), 'reed': ('#5C5538', 'Fabric'), 'egg': ('#CFCBB4', 'SmoothPlastic'),
 }
 G = {}
-MERGE = {}  # model -> {colour: the colour it is drawn with}, so that no model has more than 7 meshes
+MERGE = {}  # model -> {colour: the colour it is drawn with}, so that no model has more than 8 meshes
 NOW = ['']
 
 
@@ -152,12 +156,14 @@ def bones(c, n, seed, r=2.5, M=None):
 
 def flame(c, s=1, warm=False, M=None, seed=0):
     """ragged tongues of different height, short bright ones low between them"""
-    a, b = ('warm', 'warm_l') if warm else ('violet', 'violet_l'); q = random.Random(seed)
+    a, b = ('warm', 'warm_l') if warm else ('fire_m', 'fire_l'); q = random.Random(seed)
     hs = (2.9, 1.5, 2.3, 1.2, 2.6, 1.7) if s > .7 else (2.8, 1.5, 2.1)
     for k, h in enumerate(hs):
         t = 2 * pi * k / len(hs) + q.uniform(-.25, .25); d = .5 * s; h *= q.uniform(.88, 1.12) * s; r = (.26 + .06 * h / s) * s; u, v = math.cos(t), math.sin(t); w = q.choice((-1, 1)) * .2 * s
-        tube(a, [(c[0] + u * d * e + w * f * -v, c[1] + v * d * e + w * f * u, c[2] + h * g) for e, f, g in ((.8, 0, 0), (1.3, .4, .22), (1.05, 1.3, .52), (.8, .2, .78), (.95, -1.1, 1))],
-             [r * .8, r * 1.15, r * .8, r * .4, .01], 4, False, M)
+        P = [(c[0] + u * d * e + w * f * -v, c[1] + v * d * e + w * f * u, c[2] + h * g) for e, f, g in ((.8, 0, 0), (1.3, .4, .22), (1.05, 1.3, .52), (.8, .2, .78), (.95, -1.1, 1))]
+        R = [r * .8, r * 1.15, r * .8, r * .4, .01]
+        for m, i, j in ((a, 0, 5),) if warm else ((a, 0, 3), ('fire_d', 2, 5)):  # a violet tongue darkens to its tip
+            tube(m, P[i:j], R[i:j], 4, False, M, **({} if warm else {'caps': False}))
     for k in range(3 if s > .7 else 0):
         t = 2 * pi * k / 3 - pi / 2 + q.uniform(-.2, .2); u, v = math.cos(t), math.sin(t); h = q.uniform(1, 1.6) * s
         tube(b, [(c[0] + u * d * s, c[1] + v * d * s, c[2] + h * g) for d, g in ((.6, 0), (1.0, .28), (.8, .62), (.86, 1))], [.16 * s, .26 * s, .15 * s, .01], 4, False, M)
@@ -180,7 +186,7 @@ def megalith(m, H, w, d, r, M=None, lean=0):
     hull(m, pts, M)
 
 
-def mark(kind, M, m='violet', r=.14):
+def mark(kind, M, m='sign', r=.14):
     """the barrow's own signs, no script: crown, eye, claw (about 2.4 wide, facing -Y)"""
     def line(p, close=False, k=1):
         p = [(x, 0, z) for x, z in p]; tube(m, p + p[:1] if close else p, r * k, 4, False, M)
@@ -347,11 +353,11 @@ def menhirs(alt=False):
     for x, y, H, w, rz, m, l in L:
         megalith(m, H, w, w * .62, r, at(x, y, 0, rz=rz), l)
     x, y, H, w, rz = L[0 if alt else 1][:5]
-    mark('claw' if alt else 'eye', at(x, y, H * .52, rz=rz) @ at(L[0 if alt else 1][6] * .5, -w * .36, 0, s=1.5), 'violet', .15)
+    mark('claw' if alt else 'eye', at(x, y, H * .52, rz=rz) @ at(L[0 if alt else 1][6] * .5, -w * .36, 0, s=1.4), 'sign', .1)
     for k in range(7):
         a = r.uniform(3.4, 6.0); d = r.uniform(6, 9.5); rock('stone_d' if k % 2 else 'stone', (math.cos(a) * d * 1.25, 1 + math.sin(a) * d * .45, .1), (r.uniform(.7, 1.5), r.uniform(.6, 1.2), r.uniform(.5, 1)), 40 + k, 9)
     if not alt:
-        candles((-3.6, -3.2, .1), 6, 4, 1.4, h=1.0, glow='violet_l')
+        candles((-3.6, -3.2, .1), 6, 4, 1.4, h=1.0, glow='fire_l')
 
 
 def curve(p, n=3):
@@ -612,17 +618,43 @@ def brazier():
     lathe('iron', [(1.15, 2.7), (1.3, 3), (1.15, 3.3)], 9, None, False); lathe('bronze', [(.5, 4.6), (1.7, 5.2), (2.2, 6.4), (1.9, 6.4), (.02, 5.8)], 10, None, False); flame((0, 0, 6), 1.05, seed=9)
 
 
+def fire3(c, s, seed):
+    """a flame of three tones, pale at the foot, dark at the tips: seven leaning tongues, the middle one highest and pale
+    almost to its tip (the camera stands lower than the bowl, its rim hides the feet)"""
+    q = random.Random(seed)
+    for k in range(7):
+        t = 2 * pi * k / 6 + q.uniform(-.2, .2); u, v = math.cos(t), math.sin(t); far = 0 if k == 6 else 1; h = s * (3.3 if k == 6 else (1.7, 2.5)[k % 2] * q.uniform(.9, 1.1)); w = q.choice((-1, 1)) * .3 * s
+        P = [(c[0] + u * d * far * s - v * w * e, c[1] + v * d * far * s + u * w * e, c[2] + h * g) for d, e, g in ((.7, 0, 0), (1.05, .3, .2), (.95, 1, .48), (.6, .3, .74), (.72, -.8, 1))]
+        R = [x * s * (1.25 if k == 6 else 1) for x in (.42, .5, .36, .2, .01)]
+        for m, i, j in (('fire_l', 0, 4), ('fire_m', 3, 5)) if k == 6 else (('fire_l', 0, 3), ('fire_m', 2, 4), ('fire_d', 3, 5)):
+            tube(m, P[i:j], R[i:j], 5, False, caps=False)
+
+
 def bowl():
-    """a great bronze bowl of violet fire on three chains (origin = the floor under it; the bowl from 17 up to 21)"""
-    lathe('bronze', [(.4, 16.6), (1.4, 17.2), (4, 18), (5.6, 20), (6.1, 20.8), (5.4, 20.8), (.02, 19)], 14, None, False); lathe('iron', [(6.0, 20.2), (6.6, 20.5), (6.6, 21.1), (6.0, 21.3)], 14, None, False)
-    for k in range(10):
-        a = 2 * pi * k / 10; hull('iron', [(math.cos(a) * 6.2 + d * -math.sin(a), math.sin(a) * 6.2 + d * math.cos(a), z) for d, z in ((-.7, 21), (.7, 21), (0, 22.8))] + [(math.cos(a) * 5.9, math.sin(a) * 5.9, 21)])
+    """a great forged bowl of violet fire on three chains (origin = the floor under it; the bowl from 15 up to 21): dark hammered
+    sides in steps, three hoops, nine straps down to a boss"""
+    q = random.Random(5); n = 18; prof = [(1.1, 16.3), (2.5, 16.8), (4.1, 17.8), (4.5, 18.5), (5.5, 19.5), (5.9, 20.8), (5.2, 20.8), (.02, 19.4)]; vs = []
+    for i, (r, z) in enumerate(prof):
+        for j in range(n):
+            a = 2 * pi * (j + .5 * (i % 2)) / n; k = 1 + (q.uniform(-.035, .035) if 0 < i < 5 else 0); vs.append((math.cos(a) * r * k, math.sin(a) * r * k, z + (q.uniform(-.12, .12) if 0 < i < 5 else 0)))
+    fs = []
+    for i in range(len(prof) - 1):
+        for j in range(n):
+            a, b, c, d = i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j
+            fs += [(a, b, d), (b, c, d)] if i % 2 == 0 else [(a, b, c), (a, c, d)]
+    add('forged', vs, fs)
+    for r, z, h, t in ((2.55, 16.5, .55, .35), (4.45, 17.8, .7, .4), (5.85, 20.1, 1.15, .6)):  # hoops
+        lathe('hoop', [(r - .3, z), (r + t, z + .12), (r + t, z + h - .12), (r - .3, z + h)], n, None, False)
+    lathe('hoop', [(.02, 14.7), (.55, 15.1), (.6, 15.6), (.4, 15.9), (1.3, 16.2), (1.3, 16.6)], 9, None, False)  # the boss under it
+    for k in range(9):
+        a = 2 * pi * k / 9; u, v = math.cos(a), math.sin(a)
+        tube('hoop', [(u * r, v * r, z) for r, z in ((1.2, 16.25), (2.75, 16.75), (4.45, 17.85), (5.72, 19.4), (6.1, 20.4))], .27, 4, False, caps=False)
     for k in range(3):
         a = 2 * pi * k / 3 + .4; p, e = Vector((math.cos(a) * 6.2, math.sin(a) * 6.2, 21)), Vector((math.cos(a) * 1.4, math.sin(a) * 1.4, 54)); n = 15
         for i in range(n):
             c = p + (e - p) * (i + .5) / n; w = .5; d = (e - p).normalized() * 1.3; u = Vector((-math.sin(a), math.cos(a), 0)) if i % 2 else Vector((math.cos(a), math.sin(a), .1))
             tube('iron', [c - d, c + u * w, c + d, c - u * w, c - d], .13, 3, False, caps=False)
-    flame((0, 0, 19.2), 2.6, seed=3); flame((1.6, .8, 19.4), 1.6, seed=6)
+    fire3((0, 0, 20.1), 2.4, 3)
 
 
 def book(c, s, rz, m, M=None, open_=False):
@@ -690,11 +722,11 @@ def cage(c, R, H, seed, M=None, bird=True):
 
 
 def cages():
-    """raven cages on a stand of old blocks; one bird sits free on the top (14 wide)"""
+    """raven cages standing on the ground beside a low block; one bird sits free on it (14 wide)"""
     r = random.Random(2)
-    stone('stone', (-3.4, .6, 1.2), (5.4, 4.6, 5), r); stone('stone_d', (2.6, .8, .2), (6, 4.6, 3), r); stone('stone_l', (6.6, -.2, -.4), (3, 3.4, 2.4), r)
-    cage((-3.4, .4, 3.7), 2.0, 6.4, 1); cage((2.6, .6, 1.7), 2.3, 7.4, 2); cage((6.9, -.6, .8), 1.4, 4.2, 4, bird=False); cage((-6.8, -2.0, -.1), 1.7, 5.2, 3)
-    raven((-5.4, -.6, 3.75), 1.25, 30); raven((2.6, .6, 9.0), 1.25, -24)
+    stone('stone', (6.6, .8, .5), (3.6, 3.4, 3), r); stone('stone_d', (-6.4, 1.4, -.1), (3, 2.6, 1.6), r)
+    cage((-3.2, .5, -.05), 2.1, 6.0, 1); cage((2.0, .7, -.05), 2.4, 7.0, 2); cage((4.6, -2.2, -.05), 1.4, 3.8, 4, bird=False); cage((-6.0, -2.0, -.05), 1.7, 4.6, 3)
+    raven((6.5, .5, 1.95), 1.25, 30); raven((2.0, .7, 6.9), 1.25, -24)
     for k in range(6):
         a = r.uniform(0, 6.2); x, y = r.uniform(-6, 8), r.uniform(-4, -2); hull('feather', [(x, y, .12), (x + math.cos(a) * .9, y + math.sin(a) * .9, .16), (x + math.cos(a + .5) * .5, y + math.sin(a + .5) * .5, .2), (x + .1, y, .2)])
 
@@ -709,7 +741,7 @@ def drape():
         sheet('cloth_l', lambda a, b: Vector(P(u + (a - .5) * .1, b * .95)) + Vector((0, -.14, 0)), 1, 6, both=False, smooth=False)
     for k in range(3):
         x = (k - 1) * W * .5; tube('iron', [(x, 3, top + .8), (x, -1.4, top + .2), (x, -1.9, top + 1)], [.28, .22, .05], 5, False)
-    mark('crown', at(0, -2.55, 15.2, s=1.7), 'violet', .14); mark('eye', at(0, -2.75, 11.6, s=1.7), 'violet', .13)
+    mark('crown', at(0, -2.55, 15.2, s=1.7), 'sign', .14); mark('eye', at(0, -2.75, 11.6, s=1.7), 'sign', .13)
 
 
 def boat(lit=True):
@@ -746,7 +778,7 @@ def tomb():
     box('hole', (0, 0, 3.2), (11, 4.4, .3)); q = at(.4, .7, 4.25, rz=7)
     stone('king_l', (0, 0, 0), (13, 5.8, 1), r, q); hull('king', [(x, y, z) for x, y, z in ((-3, -1.3, .4), (-3, 1.3, .4), (5, -.8, .4), (5, .8, .4), (-2.6, -.7, 1.6), (-2.6, .7, 1.6), (4.8, -.3, 1.1), (4.8, .3, 1.1))], q)
     ball('king', (-4.3, 0, .9), (1.0, .85, .75), 8, 4, q, False); crown(.95, 0, 1.1, 'king_l', r, q @ at(-5.0, 0, .9, ry=-90), 5, (), .3)
-    urn((-6.2, -3.2, .7), 1.1, 0, 'clay'); urn((5.8, -3.1, .7), .9, 1, 'clay_d'); candles((3.2, -3.3, .7), 5, 2, .9, h=.9, glow='violet_l')
+    urn((-6.2, -3.2, .7), 1.1, 0, 'clay'); urn((5.8, -3.1, .7), .9, 1, 'clay_d'); candles((3.2, -3.3, .7), 5, 2, .9, h=.9, glow='fire_l')
 
 
 def coffin():
@@ -884,10 +916,14 @@ def roots():
 
 
 def charms():
-    """bone charms on five cords, 8 wide: teeth, small bones, two great claws; they hang from a root as thick as an arm that comes
-    out of the ceiling (the origin) and goes back into it"""
+    """bone charms on five cords, 8 wide: teeth, small bones, two great claws; they hang from a loop of root: two boles, thick at the top,
+    come straight down out of the ceiling (the origin, 14 up in the rock) and meet"""
     r = random.Random(23)
-    p = curve([(-7.4, .6, 9), (-6.0, .3, 1.2), (-3.4, .1, -1.6), (.2, -.2, -2.2), (3.6, .1, -1.7), (6.0, -.2, .8), (7.6, .2, 9)], 2); tube('rope', p, [.95 - .03 * i for i in range(len(p))], 6, False)
+    p = curve([(-6.6, .5, 14), (-6.1, .3, 5), (-5.3, .2, .2), (-3.2, .1, -1.7), (.2, -.2, -2.2), (3.6, .1, -1.6), (5.6, -.1, .6), (6.3, .1, 5), (6.9, .3, 14)], 1); m = len(p) - 1
+    tube('rope', p, [.72 + 1.0 * abs(2 * i / m - 1) ** 1.6 for i in range(m + 1)], 6, False)
+    for x, w in ((-6, -1), (6.2, 1)):  # fingers of the boles spread along the ceiling
+        for u, v in ((w * 3.4, .8), (w * .6, 3), (w * .9, -3)):
+            tube('rope', [(x, .2, 1.1), (x + u * .5, .2 + v * .5, 2.3), (x + u, .2 + v, 4.2)], [.6, .5, .3], 4, False, caps=False)
     for x, w in ((-4.4, -1), (2.2, 1)):
         tube('rope', [(x, 0, -1.4), (x + w * 1.4, -.6, -2.6), (x + w * 2.0, -.4, -4.6)], [.36, .24, .03], 4, False)
     for k, (x, y, L) in enumerate(((-3.6, .4, 9), (-1.6, -.8, 13), (.6, .7, 7.6), (2.4, -.5, 11), (4.2, .5, 8.4))):
@@ -914,7 +950,7 @@ def floor():
             a0, a1 = 2 * pi * (k + .03) / n, 2 * pi * (k + .97) / n; h = r.uniform(.16, .3); o = r.uniform(-.2, .2)
             am = (a0 + a1) / 2; x, y = math.cos(am) * R0, math.sin(am) * R0; h -= .34 * max(0, min(1, (-y - 4) / 7)) * (abs(x) < 11)  # the cave floor sinks a little towards the crypt
             hull(m[k % 2], [(math.cos(a) * R, math.sin(a) * R, z) for a in (a0, a1) for R in (R0 + o, R1 + o) for z in (-.8, h)])
-    cyl('stone', (0, 0, -.8), 4.9, 1.0, 14); mark('crown', at(.1, 0, .2, rz=-90, rx=-90, s=2.3), 'violet', .07)
+    cyl('stone', (0, 0, -.8), 4.9, 1.0, 14); mark('crown', at(.1, 0, .2, rz=-90, rx=-90, s=2.3), 'sign', .07)
 
 
 def urns():
@@ -974,16 +1010,16 @@ def rib_arch(h, R, K=1 / math.cos(pi / 8), end=1.5):
 
 
 MERGE.update({
-    'wall': {'gap': 'stone_d'}, 'niches': {'bone': 'stone_l', 'hole': 'gap', 'clay_d': 'clay', 'stone_d': 'stone'}, 'menhirs': {'wax': 'stone', 'violet_l': 'violet', 'stone_l': 'stone'}, 'menhirs_02': {'stone_l': 'stone'},
+    'wall': {'gap': 'stone_d'}, 'niches': {'bone': 'stone_l', 'hole': 'gap', 'clay_d': 'clay', 'stone_d': 'stone'}, 'menhirs': {'wax': 'stone', 'fire_l': 'sign', 'stone_l': 'stone'}, 'menhirs_02': {'stone_l': 'stone'},
     'rib_02': {'stone_d': 'stone', 'stone_l': 'stone'}, 'rib_03': {'stone_d': 'stone', 'stone_l': 'stone'}, 'rib_04': {'stone_d': 'stone', 'stone_l': 'stone'}, 'rib_06': {'stone_d': 'stone', 'stone_l': 'stone'},
     'drape': {'iron': 'cloth_l'}, 'hoard': {'hole': 'earth'}, 'rootwall': {'root_l': 'root'}, 'boat_02': {'stone_l': 'wood_l', 'clay': 'wood_l'}, **{f'king_0{k}': {'king': 'kingr', 'king_d': 'kingr_d', 'king_l': 'kingr_l', 'king_f': 'kingr_l'} for k in (1, 3, 4)},
-    'king_02': {'king': 'kingr_l', 'king_d': 'kingr_d', 'king_l': 'kingr_f', 'king_f': 'kingr_f', 'violet_l': 'violet'},
+    'king_02': {'king': 'kingr_l', 'king_d': 'kingr_d', 'king_l': 'kingr_f', 'king_f': 'kingr_f'},
     'king_05': {'king': 'kingr', 'king_d': 'kingr_d', 'king_l': 'kingr_l', 'king_f': 'kingr_f', 'warm_l': 'warm'},
     'head': {'king': 'kingh', 'king_d': 'kingh_d', 'king_l': 'kingh_l'},
     'ribs': {'bone': 'bone_o', 'hole': 'bone_k'},
-    'altar': {'paper': 'wax', 'robe': 'cloth', 'warm_l': 'warm', 'gap': 'stone_d', 'violet_l': 'violet', 'stone_l': 'stone'}, 'brazier': {},
+    'altar': {'paper': 'wax', 'robe': 'cloth', 'warm_l': 'warm', 'gap': 'stone_d', 'stone_l': 'stone'}, 'brazier': {},
     'scribe': {'warm_l': 'warm', 'clay': 'cloth_l', 'robe': 'cloth', 'bone': 'paper', 'wax': 'paper', 'hole': 'cloth'},
-    'cages': {'stone_l': 'stone', 'stone_d': 'stone'}, 'boat': {'warm_l': 'warm', 'clay': 'wood_l'}, 'tomb': {'king_l': 'kingr', 'king': 'kingr', 'clay_d': 'clay', 'stone_l': 'kingr', 'wax': 'kingr', 'hole': 'stone_d'},
+    'cages': {'stone_l': 'stone', 'stone_d': 'stone', 'iron': 'cage'}, 'boat': {'warm_l': 'warm', 'clay': 'wood_l'}, 'tomb': {'king_l': 'kingr', 'king': 'kingr', 'clay_d': 'clay', 'stone_l': 'kingr', 'wax': 'kingr', 'hole': 'stone_d'},
     'coffin': {'stone_d': 'stone'}, 'burrow': {'wood': 'root', 'stone_d': 'stone', 'stone_l': 'stone', 'bone': 'bone_o'}, 'urns': {'clay_d': 'clay', 'stone_l': 'stone', 'bone': 'stone'}, 'reeds': {}, 'offering': {'warm_l': 'warm', 'stone_l': 'stone'},
     'lantern': {'shroud': 'wood_l', 'wood': 'wood_l'}, 'charms': {'bronze': 'bone'}, 'pier': {'stone_l': 'stone'}, 'gate': {'stone_l': 'stone'},
 })

@@ -31,9 +31,10 @@ local function column(w: number, h: number)
 			return 1
 		end,
 	}
+	local boss = s:Value(nil)
 	graph.stubs["src/client/UI/State"] = {
-		Value = function(): any
-			return s:Value(nil)
+		Value = function(path: { any }): any
+			return if path[1] == "boss" then boss else s:Value(nil)
 		end,
 	}
 	local HudSlots = graph.require("src/client/UI/HudSlots")
@@ -409,5 +410,29 @@ T.describe("HudSlots.bind with deferred signals (boss test 2026-12-24)", functio
 		HudSlots.Draft:set({})
 		flush()
 		T.expect(item.Visible).toBe(true)
+	end)
+end)
+
+T.describe("HudSlots and the boss's state (lags 2026-12-25)", function()
+	T.it("lays the HUD out when the boss bar comes or goes, not at every blow", function()
+		local graph, HudSlots = column(1920, 1000)
+		local boss = graph.stubs["src/client/UI/State"].Value({ "boss" })
+		local runs = 0
+		local seen = graph.scope:Computed(function(use): any
+			runs += 1
+			return use(HudSlots.Zones)
+		end)
+		graph.scope:Observer(seen):onChange(function() end)
+		T.expect(graph.Fusion.peek(seen).addFrame).toBe(nil)
+		boss:set({ hp = 100 })
+		T.expect(graph.Fusion.peek(seen).addFrame ~= nil).toBe(true)
+		local before = runs
+		for hp = 99, 90, -1 do
+			boss:set({ hp = hp })
+		end
+		T.expect(runs).toBe(before)
+		boss:set(nil)
+		T.expect(graph.Fusion.peek(seen).addFrame).toBe(nil)
+		T.expect(table.concat(graph.errors, " | ")).toBe("")
 	end)
 end)

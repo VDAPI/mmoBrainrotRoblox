@@ -1095,28 +1095,12 @@ table.insert(PLACEMENTS, {
 	at = { x = 500, z = 434 }, -- Data/Areas/coast sites.lighthouse: the middle of the cape's table
 	rot = 12, -- the land end (Blender -Y) north to the cape path's end, the tower and the tip south over the sea
 	ground = { y = 12 }, -- the terrain's rock table (Data/Terrain/coast: the cape's plateau)
-	-- the table's north-east corner under the model's own grass, which has no collision; and
-	-- the sea bed raised to the feet of the three stacks off the tip, which end 1-3 under the water (audit 2026-12-23)
+	-- the sea bed raised to the feet of the three stacks off the tip (audit 2026-12-23); v02 (2026-12-25): the model has no
+	-- turf of its own, the plateau is this terrain (Geo.relief), so no pads over its edges any more
 	pads = {
-		{ x = 27, y = -50, rIn = 6.5, rOut = 7.5, h = -0.1, material = "Grass" },
 		{ x = 24, y = 72, rIn = 5, rOut = 13, h = -14, material = "Rock" },
 		{ x = -22, y = 66, rIn = 5, rOut = 13, h = -14, material = "Rock" },
 		{ x = 32, y = 62, rIn = 5, rOut = 13, h = -15, material = "Rock" },
-		-- the cape's grass over the straight edge of the model's own turf at the way in, and the trodden earth over two
-		-- places where pieces of the model's path lie level with each other
-		{ x = -52, y = -61, rIn = 4, rOut = 9, h = 0.15, material = "Grass", over = true },
-		{ x = -44, y = -62, rIn = 5, rOut = 10, h = 0.15, material = "Grass", over = true },
-		{ x = -36, y = -62, rIn = 5, rOut = 9, h = 0.15, material = "Grass", over = true },
-		{ x = -28, y = -62, rIn = 5, rOut = 10, h = 0.15, material = "Grass", over = true },
-		{ x = -20, y = -62, rIn = 5, rOut = 9, h = 0.15, material = "Grass", over = true },
-		{ x = -12, y = -61, rIn = 4, rOut = 8, h = 0.15, material = "Grass", over = true },
-		{ x = -4.5, y = -57.5, rIn = 2.5, rOut = 4.5, h = 0.15, material = "Grass", over = true },
-		{ x = 4.5, y = -57, rIn = 2, rOut = 4, h = 0.15, material = "Ground", over = true },
-		{ x = 13, y = -62, rIn = 4, rOut = 7, h = 0.15, material = "Grass", over = true },
-		{ x = 20.5, y = -60, rIn = 3, rOut = 6, h = 0.15, material = "Grass", over = true },
-		{ x = 28, y = -60, rIn = 3, rOut = 6, h = 0.15, material = "Grass", over = true },
-		{ x = -4, y = -25, rIn = 3.5, rOut = 7, h = 0.12, material = "Ground", over = true },
-		{ x = 2, y = -45, rIn = 3.5, rOut = 7, h = 0.12, material = "Ground", over = true },
 	},
 	clear = 100,
 	persistent = false,
@@ -1213,11 +1197,10 @@ table.insert(PLACEMENTS, {
 })
 table.insert(PLACEMENTS, {
 	id = "lava_forge",
-	-- 2026-12-23 (owner: no room in the places): enlarged round its bridge, which stays on the Fire Vein; the Elite stands in
-	-- the yard's north-west corner. The area's Elite II keeps its own hideout: the road through the yard runs too near
+	-- 2026-12-23 (owner: no room in the places): enlarged round its bridge, which stays on the Fire Vein; the Elite stands on
+	-- the iron casting floor east of the road (model v02). The area's Elite II keeps its own hideout: the road through the
+	-- yard runs too near
 	scale = 1.22,
-	-- half a step up onto the east yard's platform, on the forecourt's side
-	fill = { { kind = "box", x = { 28.1, 29.2 }, y = { -28, -10 }, z = { 0, 0.7 } } },
 	model = "world_lava_forge_01",
 	map = "ashen",
 	role = "camp",
@@ -1241,7 +1224,7 @@ table.insert(PLACEMENTS, {
 		plaza = { { -2, -14, 20.2 } }, -- the courtyard round the bronze ring
 		elite = { x = 26, y = -38.5, r = 14.8, variant = "elite" },
 		gate = { 0, -40 },
-		door = { 0, -66 },
+		door = { 0, -78 }, -- outside the gate's pylons
 	},
 })
 
@@ -1985,11 +1968,6 @@ table.insert(PLACEMENTS, {
 	-- 2026-12-23 (owner: no room in the places): enlarged so an Elite has its own circle at the back of the hollow, clear
 	-- of the bears' plaza by the way in
 	scale = 1.7,
-	-- two hollows high in the rocks a jump does not lead out of at this size (world_audit TRAP): filled up
-	fill = {
-		{ kind = "box", x = { 57, 60 }, y = { 39, 42 }, z = { 17.5, 18.8 } },
-		{ kind = "box", x = { -28, -23.5 }, y = { 47.5, 52 }, z = { 16.2, 23.2 } },
-	},
 	model = "world_bear_hollow_01",
 	map = "duskwood",
 	role = "camp",
@@ -1998,8 +1976,8 @@ table.insert(PLACEMENTS, {
 	-- 2026-12-24: the floor's patches lie -0.17 .. 0.1 round its zero: over the ground, not level with it (it flickered)
 	-- on the gorge floor's flat (Data/Terrain/duskwood, the open world only)
 	ground = { samples = { { -2, -26 }, { 0, -48 }, { 0, 0 }, { 0, -10 } }, sink = -0.18 },
-	-- (the ground up to the foot of the spruce outside the rocks)
-	pads = { { x = 57, y = -54, rIn = 3, rOut = 10, h = 14.5, material = "Grass" } },
+	-- (2026-12-25, v02: the earth is the terrain itself, Geo.relief: the banks, the brook's bed)
+	pads = {},
 	clear = 88,
 	persistent = false,
 	sites = { "bearHollow" },

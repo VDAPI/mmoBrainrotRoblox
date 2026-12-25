@@ -13,6 +13,8 @@ C = {  # colour: hex, Roblox material, glow (Neon; .5 in the preview = the plain
     'vio': ('#46489C', 'Ice'), 'lil': ('#7F7CCB', 'Ice'), 'pane': ('#7CC6DC', 'Glass', None, .1),
     'sh1': ('#0E1E3A', 'Ice'), 'sh2': ('#1B3A5C', 'Ice'), 'sh3': ('#356A8C', 'Ice'),
     'glow': ('#3FA6DC', 'Neon', .5), 'glowd': ('#2263A6', 'Neon', .5), 'core': ('#8A7BFF', 'Neon', .5), 'blue': ('#4C7DFF', 'Neon', .5), 'blue2': ('#8FB4FF', 'Neon', .5),
+    'flame': ('#B02E08', 'Neon', .5), 'flame1': ('#EE5A0C', 'Neon', .5), 'flame2': ('#FF9226', 'Neon', .5),  # the bonfire: its tips, its body, its heart
+    'wood_d': ('#4A443D', 'Wood'), 'wood_g': ('#7A7367', 'Wood'), 'hide_d': ('#5C5046', 'Fabric'), 'hide_l': ('#8B8174', 'Fabric'),  # greyed: under the fire's light these read as wood and hide, not as orange
     'fire': ('#E0520E', 'Neon', .5), 'fire2': ('#FFBE5A', 'Neon', .5), 'lamp': ('#FFB35C', 'Neon', .5),
 }
 G = {}

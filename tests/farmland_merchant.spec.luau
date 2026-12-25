@@ -60,6 +60,29 @@ local function each(fault: (thing: { any }) -> any): { string }
 end
 
 describe("The meadow beyond the Merchant Gate (2026-12-24)", function()
+	it("light the paved way out from both its sides and hang the banners on the wall (miasto R37)", function()
+		local lamps, banners = 0, 0
+		for _, b in TownGen.all(Town.city, TownTerrain.heightAt) :: { any } do
+			if b.name == "GateBanner" then
+				banners += 1
+				expect(math.abs(TownGeom.edgeDist(Town.city.wall, b.at.x, b.at.z) - 3.45) < 0.1).toBe(true)
+				expect(TownGeom.inPoly(Town.city.wall, b.at.x, b.at.z)).toBe(false)
+			end
+			for _, l in Meadow.lamps do
+				if b.name == "Lamp" and b.at.x == l[1] and b.at.z == l[2] then
+					lamps += 1
+				end
+			end
+		end
+		expect(lamps).toBe(#Meadow.lamps)
+		expect(banners).toBe(#Meadow.banners)
+		for _, l in Meadow.lamps do
+			for _, road in Town.city.outside.roads do
+				expect(TownGeom.lineDist(road.pts, l[1], l[2]) > road.w / 2 + 2).toBe(true)
+			end
+		end
+	end)
+
 	it("adds its fields to the city's ring with the open world alone, their furlongs' numbers their own", function()
 		local on, off = #Farmland.strips("city", true), #Farmland.strips("city", false)
 		local open, live = 0, 0

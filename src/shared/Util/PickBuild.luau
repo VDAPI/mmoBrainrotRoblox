@@ -8,6 +8,8 @@
 -- (Logic/GatherPose); the point faces the way the blow goes (hand -Y).
 -- Frame of the pickaxe (its main part, the grip): +Y along the handle away from the hand, -Z the pick's side.
 
+local ArmFrames = require("./ArmFrames")
+
 local PickBuild = {}
 
 PickBuild.NAME = "VaelthornPickaxe"
@@ -101,8 +103,8 @@ function PickBuild.attach(model: Model): BasePart?
 	root.CanQuery = false
 	root.Massless = true
 	root.CastShadow = false
-	-- the palm of Util/WeaponBuild (the grip runs through the block hand), the handle out of the fist along hand -Z
-	local palm = CFrame.new(0, hand.Size.Y / 2, 0) * CFrame.Angles(math.rad(-90), 0, 0)
+	-- the palm of Util/WeaponBuild (Util/ArmFrames), the handle out of the fist along hand -Z
+	local palm = CFrame.new(ArmFrames.palm(hand)) * CFrame.Angles(math.rad(-90), 0, 0)
 	root.CFrame = hand.CFrame * palm
 
 	-- the handle: from the butt (a rounded knob) to the head
