@@ -100,7 +100,7 @@ return {
 			rot = -19,
 			s = { 0.8, 0.7, 0.85 },
 			lights = {
-				{ p = { 14, -13, 8 }, color = "#FF9A48", range = 40, brightness = 1.4 },
+				{ p = { 14, -13, 8 }, color = "#FF9A48", range = 40, brightness = 1.8 },
 				{ p = { 12.566, -57.591, 16.271 }, color = "#A4D5CB", range = 40, brightness = 0.6 },
 			},
 		} :: any,

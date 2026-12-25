@@ -111,3 +111,4 @@ Sekret W21 z QueenAltar (mroźny amulet, `laki.md` 4.5) ma nowy model `amulet` p
 - **Podłoga**: trzy lampki sali stoją teraz między lampami wypełnienia gry (nie pod nimi), 5 st. niżej, 0,5 → 0,6. `Ground` w `light.json` #59564A
   (w grze było #504D3F) i ciemna darń `turf_d` #2C4227: te dwa kolory działają **w całej jaskini**.
 - Liczby: 424 siatki (329 bez `fine`), 58,3 tys. trójkątów, światła do 40 st. **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb` (zmienione `waterfall`, `carpet`).
+- R07, po drugiej ocenie: lampa przy totemach w Omszałej Grocie 1,4 → 1,8 (w pierwszej wersji 2,2), żeby obóz znów był ciepłym punktem sali.
