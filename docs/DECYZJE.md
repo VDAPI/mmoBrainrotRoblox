@@ -9253,3 +9253,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 (właściciel: „przełącznik kobieta/mężczyzna”): `look.sex = "f"` (`Config.SexSwitch` włączony), brak pola = mężczyzna, stare postacie bez zmian. Twarze, brwi i fryzury każdej płci są osobne (`CharacterLook.choices`), kobieta nie ma brody; skóra, kolory, malunki, ozdoby i suwaki wspólne.
   Zmiana płci w oknie „Wygląd” kosztuje tyle co zmiana wyglądu. Przełącznik stoi w pasku tytułu okna nad zakładkami, bo na telefonie osobny rząd zabrałby miejsce kafelkom.
+- 2026-12-25 (większe Lodowe Szczyty, stary kwadrat): pięć łowisk przylega do siebie i pokrywa cały kwadrat: Dolina Lodowych Wilków 70–76 (zachód), Przełęcz Olbrzymów 78–89 (północ i środek, z tundrą
+  i tarasami po yeti), Zamarznięte Jezioro 82–92 (całe południe), Lodowa Strażnica 85–100 (wschód, ze świątynią), Iglica Wyrmów 94–100 (północny wschód). Poziomy rosną od dróg w głąb (`inward`). Mamucia Tundra i Ruiny Smoczej Świątyni
+  to teraz siedziby sąsiadów: stare id działają przez `Data/Areas/Absorbed`, miejsca mają swój nastrój, Elitę i grupę w domu. Yeti i harpie poszły na zachodnią ziemię (`Data/Lands/rimewilds`).
+- 2026-12-25 (stada Szczytów): `Data/Packs` ma `part`, część łowiska, której stado się trzyma (mamuty na tundrze, smokowce przy świątyni). Przy ścieżce do Stawu Harpii i na Szlaku Kości jest `peace`, bo następne łowisko jest o ponad 8 poziomów wyższe.
+- 2026-12-25 (Szronowa Dzicz, `Data/Lands/rimewilds`): zachodnia ziemia Lodowych Szczytów, mapa `frostpeak`. Zbocza Yeti 71–80 (północ, trzy ławy), Skały Harpii 76–83 (południe, wąwóz z zamarzniętym wodospadem, trzy wyjścia),
+  Lodowa Warownia 90–95 dla 2–4 osób (daleki zachód, brama od wschodu, dziedzińce na 40), Obóz Łowców bez potworów przy głównej drodze. Jaskinie Yeti, Skały Harpii, Eskil i punkty zadań przeszły tam z kwadratu.
+  Lista łowisk kwadratu to `Areas.square.frostpeak`, a `Areas.byMap.frostpeak` ma też łowiska ziemi. Uzdrowicielem w warowni jest na razie lodowy żywiołak, docelowo lodowa zjawa.

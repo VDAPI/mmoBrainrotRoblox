@@ -1139,7 +1139,6 @@ describe("Dialogue in story chapter IV and the finale (S105)", function()
 	local Locale = require("../src/shared/Util/Locale")
 	local Maps = require("../src/shared/Data/Maps")
 	local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
-	local T = assert(RegionTerrain.get("frostpeak"))
 	local function has(key: string): boolean
 		return Locale.has(key, "pl") and Locale.has(key, "en")
 	end
@@ -1174,9 +1173,12 @@ describe("Dialogue in story chapter IV and the finale (S105)", function()
 				if effect and effect.kind == "hint" then
 					local map = assert(Maps.get(effect.map))
 					expect(effect.map).toBe("frostpeak")
-					expect(math.abs(effect.x) <= map.size.x / 2 and math.abs(effect.z) <= map.size.z / 2).toBe(true)
-					expect(T.isWater(effect.x, effect.z)).toBe(false)
-					expect(`{id} {T.walkable(effect.x, effect.z)}`).toBe(`{id} true`)
+					-- (2026-12-25: on the square or on the Peaks' land in the west, where the harpies' rocks stand now)
+					local MapTerrain = require("../src/shared/Logic/MapTerrain")
+					local onSquare = math.abs(effect.x) <= map.size.x / 2 and math.abs(effect.z) <= map.size.z / 2
+					expect(`{id} {onSquare or id == "harpyRocks"}`).toBe(`{id} true`)
+					expect(MapTerrain.water("frostpeak", effect.x, effect.z)).toBeNil()
+					expect(`{id} {MapTerrain.walkable("frostpeak", effect.x, effect.z, 2)}`).toBe(`{id} true`)
 					expect(has(effect.place)).toBe(true)
 				elseif effect and effect.kind == "item" then
 					expect(Config.Dialogue.gifts[effect.id] ~= nil).toBe(true)

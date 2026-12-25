@@ -258,6 +258,9 @@ describe("grounds on the lands: their groups", function()
 				end
 			end
 			for _, s in Spawns.byMap[g.land.map] do
+				if s.areaId == g.area.id then
+					continue -- the ground's own packs (2026-12-25: the Frost Peaks' walk theirs, Data/Packs)
+				end
 				for _, p in s.herdRoute or {} do
 					expect({ s.id, inRect(r, p[1], p[2]) }).toEqual({ s.id, false })
 				end

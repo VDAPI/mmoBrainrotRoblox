@@ -19,6 +19,7 @@
 local AreaArrival = require("./AreaArrival")
 local AreaSpawns = require("./AreaSpawns")
 local AreaTypes = require("../Data/Areas/Types")
+local Areas = require("../Data/Areas")
 local MapTerrain = require("./MapTerrain")
 local PackTypes = require("../Data/Packs/Types")
 local Rng = require("./Rng")
@@ -78,6 +79,7 @@ function FrostPacks.ground(def: AreaTypes.MapAreas): Ground
 	local function common(x: number, z: number): boolean
 		return not inCircles(def.lakes, x, z, AreaSpawns.WATER_CLEARANCE * 0.5)
 			and not inCircles(def.avoid, x, z, 0)
+			and not inCircles(def.peace or {}, x, z, 0)
 			and not inCircles(caves, x, z, 0)
 			and not inCircles(reserved, x, z, 0)
 	end
@@ -139,18 +141,6 @@ local function loopLength(points: { { number } }): number
 	return total
 end
 
--- The rect of an area clipped to the square its groups are rolled in (Data/Areas `spawnFrame`, AreaSpawns.EDGE).
-local function frameRect(def: AreaTypes.MapAreas, area: AreaTypes.Area, size: { x: number, z: number }): { number }
-	local fx, fz = def.spawnFrame or size.x, def.spawnFrame or size.z
-	local hx, hz = fx / 2 - AreaSpawns.EDGE, fz / 2 - AreaSpawns.EDGE
-	return {
-		math.max(area.rect[1], -hx),
-		math.max(area.rect[2], -hz),
-		math.min(area.rect[3], hx),
-		math.min(area.rect[4], hz),
-	}
-end
-
 local function inRect(rect: { number }, x: number, z: number): boolean
 	return x >= rect[1] and x <= rect[3] and z >= rect[2] and z <= rect[4]
 end
@@ -163,11 +153,23 @@ function FrostPacks.route(seed: string, rect: { number }, pack: PackDef, g: Grou
 	local rng = Rng.new(Rng.seedOf(seed))
 	local n = math.max(1, math.floor(pack.points))
 	local best: Route? = nil
+	-- 2026-12-25: a pack with a part of its own in a large ground (Data/Packs `part`) keeps to it
+	local part = pack.part
+	if part then
+		rect = {
+			math.max(rect[1], part[1]),
+			math.max(rect[2], part[2]),
+			math.min(rect[3], part[3]),
+			math.min(rect[4], part[4]),
+		}
+	end
 	for _ = 1, FrostPacks.HOME_PICKS do
 		local hx, hz = nil :: number?, nil :: number?
 		for _ = 1, FrostPacks.HOME_TRIES do
 			Steps.pause()
-			local x, z = rng:float(rect[1], rect[3]), rng:float(rect[2], rect[4])
+			-- (whole studs, as the pack stands: 2026-12-25, rounded after the checks one stood off the ground's rules)
+			local x = math.floor(rng:float(rect[1], rect[3]) + 0.5)
+			local z = math.floor(rng:float(rect[2], rect[4]) + 0.5)
 			local free = true
 			for _, h in homes do
 				if (x - h[1]) ^ 2 + (z - h[2]) ^ 2 < (pack.reach * 0.5) ^ 2 then
@@ -190,11 +192,11 @@ function FrostPacks.route(seed: string, rect: { number }, pack: PackDef, g: Grou
 				Steps.pause()
 				local a = start + (k - 1) * 2 * math.pi / n + rng:float(-0.45, 0.45)
 				local d = pack.reach * rng:float(0.35, 1)
-				local x, z = hx + math.cos(a) * d, hz + math.sin(a) * d
+				local x, z = math.floor(hx + math.cos(a) * d + 0.5), math.floor(hz + math.sin(a) * d + 0.5)
 				local prev = points[#points]
 				local fromX, fromZ = if prev then prev[1] else hx, if prev then prev[2] else hz
 				if inRect(rect, x, z) and g.rest(x, z) and legOk(g, fromX, fromZ, x, z) then
-					table.insert(points, { math.floor(x + 0.5), math.floor(z + 0.5) })
+					table.insert(points, { x, z })
 					break
 				end
 			end
@@ -208,7 +210,7 @@ function FrostPacks.route(seed: string, rect: { number }, pack: PackDef, g: Grou
 			table.remove(points)
 		end
 		if #points < 2 then
-			points = { { math.floor(hx + 0.5), math.floor(hz + 0.5) } }
+			points = { { hx, hz } }
 		end
 		local route = { home = { hx, hz }, points = points, length = loopLength(points) }
 		if not best or #points > #best.points then
@@ -296,11 +298,6 @@ function FrostPacks.members(kinds: { string }, size: { number }, rng: Rng.Rng): 
 	return list
 end
 
--- Level range of a pack of `kinds` in an area of range `lv` (AreaSpawns.levelRange).
-local function levels(lv: { number }, kinds: { string }): { min: number, max: number }
-	return AreaSpawns.levelRange(lv, kinds)
-end
-
 -- Routes of every pack of a region map, area by area in the data's area order (id `{areaId}_pack{k}`). Cached per
 -- map data, pack data and size (Data/Spawns and the generator's homes read the same plan).
 export type PlannedPack = { id: string, area: AreaTypes.Area, pack: PackDef, route: Route }
@@ -321,7 +318,8 @@ function FrostPacks.routes(def: AreaTypes.MapAreas, data: RegionPacks, size: { x
 	if cached then
 		return cached
 	end
-	local g = FrostPacks.ground(def)
+	-- 2026-12-25: a ground on a land of the map walks by the land's own roads and waters (Areas.groundOf)
+	local grounds: { [AreaTypes.MapAreas]: Ground } = {}
 	local out = {}
 	local homes: { { number } } = {}
 	for _, area in def.areas do
@@ -329,7 +327,10 @@ function FrostPacks.routes(def: AreaTypes.MapAreas, data: RegionPacks, size: { x
 		if not packs then
 			continue
 		end
-		local rect = frameRect(def, area, size)
+		local record = Areas.groundOf(def, area)
+		local g = grounds[record] or FrostPacks.ground(record)
+		grounds[record] = g
+		local rect = { AreaSpawns.frame(record, area, size) }
 		for k, pack in packs do
 			local id = `{area.id}_pack{k}`
 			local route = FrostPacks.route(id, rect, pack, g, homes)
@@ -360,7 +361,8 @@ function FrostPacks.spawners(
 			monster = kinds[1],
 			members = kinds,
 			variant = "normal",
-			level = levels(r.area.lv, r.pack.kinds),
+			-- (2026-12-25: by the depth on a ground whose levels rise inwards, at the loop's first rest point)
+			level = AreaSpawns.levelAt(def, r.area, r.pack.kinds, first[1], first[2]),
 			position = {
 				x = first[1],
 				y = math.floor((MapTerrain.height(def.map, first[1], first[2]) or 0) + 0.5),

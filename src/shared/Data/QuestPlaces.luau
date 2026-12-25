@@ -166,7 +166,7 @@ local PLACES: { [string]: Place } = {
 	-- Frost Peaks ------------------------------------------------------------------------------------------------
 	["frostpeak.scoutPost"] = { map = "frostpeak", x = -684, z = -46 },
 	["frostpeak.trapperCamp"] = { map = "frostpeak", site = "trapperCamp" },
-	["frostpeak.harpyRocks"] = { map = "frostpeak", x = -464, z = 606 }, -- by the climbers' camp
+	["frostpeak.harpyRocks"] = { map = "frostpeak", anchor = "climbers_camp" }, -- on Szronowa Dzicz (Data/Lands/rimewilds)
 	["frostpeak.tundraStone"] = { map = "frostpeak", x = 277, z = -336 }, -- the tundra's map stone
 	["frostpeak.giantsBreach"] = { map = "frostpeak", site = "holdGate", dx = -2, dz = 55 },
 	["frostpeak.lakeGarden"] = { map = "frostpeak", anchor = "crystal_garden" },

@@ -42,9 +42,9 @@ local PRINTS: { [string]: string } = {
 	duskwood_barrow = "9e291007707bc29d",
 	duskwood_cave = "e868d262418d5097",
 	duskwood_den = "4e196c4fb1f701c6",
-	filler = "245388231bc398af", -- 2026-12-25: the world's filler ends at Stary Bór
+	filler = "4334d33ac3384a0b", -- 2026-12-25: open to Szronowa Dzicz west of the Frost Peaks
 	foothills = "11e3a57b1fe5dea2", -- 2026-12-25: the seam with the wider Owcze Pastwiska
-	frostpeak = "79ecb33fe88a9b6e",
+	frostpeak = "133afbb339684330", -- 2026-12-25: the west edge open onto rimewilds, the yeti's spur road gone
 	frostpeak_cave = "561cd2a0a1a7f68e",
 	frostpeak_grotto = "220d180c0493bf17",
 	frostpeak_hold = "0983cca2cce65f8a",
@@ -58,6 +58,7 @@ local PRINTS: { [string]: string } = {
 	["pass szlak_olbrzymow 4"] = "394428a0b2209aff",
 	["pass wiszacy_most 3"] = "6de9353f4691df5b",
 	oldwood = "7b5f7d086cc55f70", -- 2026-12-25: Stary Bór, the Duskwood's first land
+	rimewilds = "bdc829a068c40083", -- 2026-12-25: Szronowa Dzicz, the Frost Peaks' land
 	sheepdowns = "d7fb6f03aa5a013d", -- 2026-12-25: 296 studs wider, the western downs
 }
 

@@ -804,10 +804,10 @@ describe("Companions of story chapter IV and the finale (S105)", function()
 
 	it("frozenHold: Halvar's route across the tundra to the Giants' Breach is walkable, legs <= legMax", function()
 		local route = routeOk("frozenHold")
-		local tundra = assert(Areas.areaById("frostpeak_tundra"))
+		-- where the tundra road climbs onto the plateau (the Mammoth Tundra's arrival until it joined the pass, 2026-12-25)
 		local start = route[1]
-		expect(start.x).toBe(assert(tundra.arrive).x)
-		expect(start.z).toBe(assert(tundra.arrive).z)
+		expect(start.x).toBe(277)
+		expect(start.z).toBe(-336)
 		-- the goal lies on the road 55 studs before the Hold's gate
 		local gate = assert(Areas.byMap.frostpeak.sites).holdGate
 		local goal = route[#route]

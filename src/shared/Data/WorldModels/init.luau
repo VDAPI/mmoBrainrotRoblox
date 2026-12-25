@@ -79,7 +79,7 @@
 --     cliffs, stairs and jetty over the sea south of the terrain's rock table, the cape path from the wreck ending at
 --     its land edge; stands for the generator's lighthouse (its placeholder 42 studs north on the table), the deep
 --     water's fishing spot by the rocks moved to the jetty's head (two spots, CoastGen FISHING `model`);
---   * the Mammoth Graveyard (role "camp", frostpeak_tundra): the hollow of skeletons west of the tundra road (site
+--   * the Mammoth Graveyard (role "camp", frostpeak_pass): the hollow of skeletons west of the tundra road (site
 --     mammothGraveyard), its tusk gate east to the road with Gunnar between them; stands for the generated graveyard
 --     and the tusk arch over the road (the tusk quest's place by the gate's north cairn); the mammoths on the field
 --     inside the gate;
@@ -759,9 +759,11 @@ local PLACEMENTS: { Placement } = {
 		scale = 1.3,
 		model = "world_harpy_rocks_01",
 		map = "frostpeak",
+		-- 2026-12-25: in the bowl at the end of the ravine on the Frost Peaks' land Szronowa Dzicz (Data/Lands/rimewilds)
+		land = "rimewilds",
 		role = "camp",
-		at = { x = -434, z = 498 }, -- south of the Harpy Tarn, where the spire forest opens
-		rot = 180, -- the plaza and the ramp's foot north towards the tarn trail's end (-530, 548)
+		world = { x = -1254, z = -3592 },
+		rot = 295, -- the plaza and the ramp's foot towards the ravine
 		ground = {
 			samples = { { 0, -38 }, { -35, -45 }, { 35, -45 }, { 0, 14 }, { -20, 30 }, { 20, 30 } },
 			sink = 0.08,
@@ -848,7 +850,7 @@ local PLACEMENTS: { Placement } = {
 		replacesBuilds = { "sanctuary", "TerraceWall_2_-1", "TerraceWall_3_-1" },
 		sites = { "sanctuary" },
 		camp = {
-			area = "frostpeak_temple",
+			area = "frostpeak_icewatch", -- 2026-12-25: a second seat of the watch's larger ground
 			kind = "dragonspawn",
 			plaza = { { 28, -62, 17 } }, -- the snow before the east dragon's plinth
 			gate = { 0, -64 }, -- on the way, between its pairs of stone ribs
@@ -1150,7 +1152,7 @@ table.insert(PLACEMENTS, {
 	replacesBuilds = { "mammothGraveyard", "TuskArch" },
 	sites = { "mammothGraveyard" },
 	camp = {
-		area = "frostpeak_tundra",
+		area = "frostpeak_pass", -- 2026-12-25: a second seat of the giants' larger ground
 		kind = "iceMammoth",
 		plaza = { { 0.4, -10.6, 12 } }, -- between the great skull's tusks
 		gate = { 5, -50 }, -- (past the calf's skull in the gate's middle)
@@ -2167,9 +2169,11 @@ table.insert(PLACEMENTS, {
 	scale = 1.32,
 	model = "world_yeti_caves_01",
 	map = "frostpeak",
+	-- 2026-12-25: on the top bench of the Frost Peaks' land Szronowa Dzicz (Data/Lands/rimewilds sites.yetiDen)
+	land = "rimewilds",
 	role = "camp",
-	at = { x = -166, z = -702 }, -- Data/Areas/frostpeak sites.yetiDen: the snow bowl before the grotto
-	rot = 180, -- the bowl (Blender -Y) south, the cliff's back to the map's edge, the gate of ice west to the Grotto road
+	world = { x = -1064, z = -4997 },
+	rot = 180, -- the bowl (Blender -Y) south, the cliff's back to the land's edge, the gate of ice west to its road
 	ground = { samples = { { 0, -36 }, { -40, -44 }, { 30, -50 }, { 0, -10 }, { -60, -46 } }, sink = 0.2 },
 	pads = { { x = 0, y = -30, rIn = 58, rOut = 70, h = 0, material = "Snow" } },
 	clear = 92,
@@ -2282,7 +2286,7 @@ table.insert(PLACEMENTS, {
 		{ x = 0, y = -148, rIn = 20, rOut = 30, h = 0, material = "Snow" }, -- off the pass road before the gate
 		{ x = -138, y = 112, rIn = 14, rOut = 24, h = 0, material = "Snow" }, -- under the east rock shoulder's foot
 	},
-	throughRoad = 12, -- its own spur from the pass road up to the gate
+	throughRoad = 11, -- its own spur from the pass road up to the gate
 	clear = 205,
 	persistent = false,
 	replacesBuilds = {
@@ -2345,7 +2349,7 @@ table.insert(PLACEMENTS, {
 	clears = { { 0, 0, 225 }, { 0, 245, 90 }, { 0, -245, 85 }, { 225, 50, 60 }, { -207, 62, 46 } },
 	keep = { { 0, 0, 225 }, { -0.18, 215.78, 130 } }, -- (Data/Areas/frostpeak `avoid`)
 	-- the patrol road's end, the main way in and the northern one run down to the floor
-	throughRoads = { 8, 13, 14 },
+	throughRoads = { 8, 12, 13 },
 	persistent = false,
 	replacesBuilds = { "WorldBossArena_icewatchPlateau" },
 })

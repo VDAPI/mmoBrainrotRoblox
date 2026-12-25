@@ -5,8 +5,14 @@
 -- to every module. Pure.
 
 local AreaTypes = require("../../Data/Areas/Types")
+local AreaSpawns = require("../AreaSpawns")
 local Areas = require("../../Data/Areas/frostpeak")
+local AreasAll = require("../../Data/Areas")
+local FrostPacks = require("../FrostPacks")
 local Kit = require("../WorldGen/Kit")
+local LandTerrain = require("../LandTerrain")
+local Maps = require("../../Data/Maps")
+local Packs = require("../../Data/Packs")
 local RegionTerrain = require("../RegionTerrain")
 
 local Env = {}
@@ -19,6 +25,11 @@ export type Env = {
 	sites: { [string]: AreaTypes.Site },
 	areas: AreaTypes.MapAreas,
 	clearings: { Clear },
+	-- 2026-12-25 (Env.land; nil on the map's own square, where Homes plans them from `areas`): every spawn point and
+	-- pack rest point on the land, the homes of its packs by area id, the clearings of its models
+	spawns: { { number } }?,
+	packHomes: { [string]: { { number } } }?,
+	models: { { number } }?,
 }
 
 function Env.new(): Env
@@ -29,6 +40,58 @@ function Env.new(): Env
 		sites = assert(Areas.sites, "frostpeak sites"),
 		areas = Areas,
 		clearings = {},
+	}
+end
+
+-- 2026-12-25: the same state for a land of the Frost Peaks (Data/Lands), land-relative like its data: the modules that
+-- draw a place or a ground's scenes (Slopes, Harpy, SideCamps, Homes) serve the land with it (as DuskwoodGen/Env.land).
+-- `clear`: circles { x, z, r } kept so far; `models`: those of the monsters' camps' models.
+function Env.land(L: LandTerrain.Land, ctx: Kit.Ctx, clear: { { number } }, models: { { number } }): Env
+	local data = LandTerrain.data(L.land.id)
+	local T: any = table.clone(L.T :: any)
+	T.height, T.water, T.isWater = L.height, L.water, L.isWater
+	T.slope = L.slope
+	local map = assert(Maps.get(L.land.map), L.land.map)
+	local dx, dz = map.offset.x - L.land.x, map.offset.z - L.land.z
+	local whole = AreasAll.byMap[L.land.map]
+	local spawns: { { number } } = {}
+	local function spawn(x: number, z: number)
+		if math.abs(x + dx) <= L.hx and math.abs(z + dz) <= L.hz then
+			table.insert(spawns, { x + dx, z + dz })
+		end
+	end
+	for _, list in { AreaSpawns.region(whole, map.size), AreaSpawns.partyGrounds(whole), AreaSpawns.lairs(whole) } do
+		for _, s in list do
+			spawn(s.position.x, s.position.z)
+		end
+	end
+	local packHomes: { [string]: { { number } } } = {}
+	local packs = Packs.byMap[L.land.map]
+	if packs then
+		for _, r in FrostPacks.routes(whole, packs, map.size) do
+			if r.area.land == L.land.id then
+				for _, p in r.route.points do
+					spawn(p[1], p[2])
+				end
+				local list = packHomes[r.area.id] or {}
+				packHomes[r.area.id] = list
+				table.insert(list, { r.route.home[1] + dx, r.route.home[2] + dz })
+			end
+		end
+	end
+	local clearings: { Clear } = {}
+	for _, c in clear do
+		table.insert(clearings, { x = c[1], z = c[2], r = c[3] })
+	end
+	return {
+		ctx = ctx,
+		T = T,
+		sites = data.sites,
+		areas = data.areas,
+		clearings = clearings,
+		spawns = spawns,
+		packHomes = packHomes,
+		models = models,
 	}
 end
 
