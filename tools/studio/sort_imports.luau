@@ -5,7 +5,7 @@
 --   kit_*, npc_*   -> ReplicatedStorage.Assets.ClassLooks   (outfit kits of classes, shop and NPCs)
 --   pet_*          -> ReplicatedStorage.Assets.Pets
 --   face_kit       -> ReplicatedStorage.Assets.FaceLooks    (beards, head details and face masks, 2026-12-08)
---   face_b_heads, face_b_hair, face_b_beards
+--   face_b_heads, face_b_hair, face_b_beards, face_b_heads_k, face_b_hair_k (the women's)
 --                  -> ReplicatedStorage.Assets.FaceLooks    (2026-12-23, tools/postac/glowa, Data/HeadB: the sculpted
 --                     heads, their hairstyles, brows, beards and details; their textures stay, painted over the part's
 --                     colour: AlphaMode Overlay)

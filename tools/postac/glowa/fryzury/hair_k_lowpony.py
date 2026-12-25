@@ -11,7 +11,6 @@ import numpy as np
 
 import wlosy as w
 from fryzury.hair_bob import tress
-from fryzury.hair_k_chignon import Soft
 from fryzury.hair_long import spline
 from fryzury.hair_short import guide, strand
 from fryzury.hair_slicked import at, bends
@@ -20,6 +19,18 @@ from wlosy import V, smooth, unit
 LINE = w.Hairline({-180: -0.335, -150: -0.300, -124: -0.120, -110: 0.080, -96: 0.150, -84: 0.090, -76: 0.050, -68: 0.100,
                    -56: 0.215, -40: 0.325, -20: 0.392, 0: 0.390, 20: 0.375, 38: 0.330, 56: 0.215, 68: 0.100, 76: 0.050,
                    84: 0.090, 96: 0.150, 110: 0.080, 124: -0.120, 150: -0.300}, mirror=False)
+
+
+class Soft:
+    """The kit with a lighter underside for the locks: where one shows between two waves it is no black slit."""
+
+    def __init__(self, k):
+        self.k, self.rand = k, k.rand
+
+    def add(self, role, *a):
+        self.k.add("hair" if role == "hairdark" else role, *a)
+
+
 # the tail's middle line: out of the nape, through the band, down the back in a slow S
 TAIL = np.array([(0, -0.500, -0.160), (0, -0.585, -0.205), (0.000, -0.668, -0.290), (0.012, -0.735, -0.400), (0.050, -0.770, -0.540),
                  (0.095, -0.778, -0.720), (0.090, -0.790, -0.920), (0.030, -0.822, -1.110), (-0.050, -0.862, -1.290),

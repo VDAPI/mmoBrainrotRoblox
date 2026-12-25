@@ -1,6 +1,6 @@
 --!strict
 -- Head B (docs/zespol/kreator/KONTRAKT-GLOWA.md, owner 2026-12-23): the sculpted heads with their eyes, hairstyles,
--- brows, facial hair and head details that take the place of the block head's drawn face (Data/FaceKit). Three models of
+-- brows, facial hair and head details that take the place of the block head's drawn face (Data/FaceKit). Five models of
 -- tools/postac/glowa in ReplicatedStorage.Assets.FaceLooks (GLB through Import 3D, tools/studio/sort_imports.luau). A
 -- mesh is named `<group>-<role>[_dol|_gora]` (Logic/HeadPieces.parse): the group is the saved choice of
 -- Data/ClassLooks, so no save changes. Util/AvatarBuild welds them to the Head part, which stays (hitbox, cage,
@@ -15,7 +15,10 @@ HeadB.FOLDER = FaceKit.FOLDER
 HeadB.HEADS = "face_b_heads" -- heads and eyes
 HeadB.HAIR = "face_b_hair" -- hairstyles
 HeadB.BEARDS = "face_b_beards" -- brows, facial hair, head details
-HeadB.MODELS = table.freeze({ HeadB.HEADS, HeadB.HAIR, HeadB.BEARDS })
+-- the women's heads with their brows, and their hairstyles (owner 2026-12-25)
+HeadB.WOMEN_HEADS = "face_b_heads_k"
+HeadB.WOMEN_HAIR = "face_b_hair_k"
+HeadB.MODELS = table.freeze({ HeadB.HEADS, HeadB.HAIR, HeadB.BEARDS, HeadB.WOMEN_HEADS, HeadB.WOMEN_HAIR })
 
 -- The three markers of a model (Util/MarkerFrame), the same frame as the face kit's: the centre of the Head part.
 function HeadB.markers(model: string): { ref: string, up: string, fwd: string }
@@ -56,11 +59,11 @@ HeadB.faces = table.freeze({
 	face_bearded = { brow = { 0.005, -0.002, 1 }, mouth = { 0.002, -0.005, 1 }, chin = { 0.004, 0.004, 1.028 } },
 	face_freckled = { brow = { -0.005, 0.002, 1 }, mouth = { 0.001, -0.002, 1 }, chin = { 0.004, 0.009, 0.993 } },
 	face_sharp = { brow = { -0.003, 0.001, 1 }, mouth = { -0.001, 0.003, 1 }, chin = { -0.003, -0.003, 0.947 } },
-	-- the women's (owner 2026-12-25): not measured yet, zeros until eksport.py writes them
-	face_k_mila = { brow = { 0, 0, 1 }, mouth = { 0, 0, 1 }, chin = { 0, 0, 1 } },
-	face_k_vera = { brow = { 0, 0, 1 }, mouth = { 0, 0, 1 }, chin = { 0, 0, 1 } },
-	face_k_runa = { brow = { 0, 0, 1 }, mouth = { 0, 0, 1 }, chin = { 0, 0, 1 } },
-	face_k_sana = { brow = { 0, 0, 1 }, mouth = { 0, 0, 1 }, chin = { 0, 0, 1 } },
+	-- the women's (owner 2026-12-25)
+	face_k_mila = { brow = { -0.008, 0.002, 1 }, mouth = { 0.008, 0.003, 1 }, chin = { 0.008, -0.006, 0.973 } },
+	face_k_vera = { brow = { -0.006, 0.002, 1 }, mouth = { 0.005, 0.005, 1 }, chin = { 0.005, -0.008, 0.979 } },
+	face_k_runa = { brow = { -0.006, 0.002, 1 }, mouth = { 0.008, -0.003, 1 }, chin = { 0.007, -0.003, 0.995 } },
+	face_k_sana = { brow = { -0.005, 0.001, 1 }, mouth = { 0.004, 0.004, 1 }, chin = { 0.005, -0.019, 0.931 } },
 } :: { [string]: FaceShifts })
 
 -- Choices with a mesh of its own for every face (`<id>_<face>`), lying where that face lies: never moved. The stubble

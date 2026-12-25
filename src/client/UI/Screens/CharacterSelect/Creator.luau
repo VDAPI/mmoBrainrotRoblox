@@ -86,7 +86,9 @@ local function classLook(classId: string, sex: string?): any
 	if not AvatarBuild.hairAvailable(merged.hair) then
 		merged.hair = (ClassLooks.DEFAULT_LOOK :: any).hair
 	end
-	return if sex == "f" then CharacterLook.withSex(merged, sex) else CharacterLook.normalize(merged)
+	return if sex == "f"
+		then CharacterLook.withSex(merged, sex, if intro then intro.woman else nil)
+		else CharacterLook.normalize(merged)
 end
 
 -- "■■■□□"

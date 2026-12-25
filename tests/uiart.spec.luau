@@ -11,6 +11,7 @@ local PathData = require("../src/shared/Data/Paths")
 local Registry = require("../src/shared/Data/UiArt")
 local StarterOutfits = require("../src/shared/Data/StarterOutfits")
 local LookTiles = require("../src/shared/Data/LookTiles")
+local LookTilesK = require("../src/shared/Data/LookTilesK")
 local Sheets = require("../src/shared/Data/UiArtSheets")
 local T = require("./Test")
 local UiArt = require("../src/shared/Logic/UiArt")
@@ -142,7 +143,7 @@ T.describe("UiArt registry (S119)", function()
 				error(`{key}: {pathOf(single.file)} is {w}x{h}, registry {single.w}x{single.h}`)
 			end
 		end
-		for _, sheets in { LookTiles.SHEETS, StarterOutfits.SHEETS } do
+		for _, sheets in { LookTiles.SHEETS, LookTilesK.SHEETS, StarterOutfits.SHEETS, StarterOutfits.WOMEN_SHEETS } do
 			for _, file in sheets do
 				files[file] = true
 			end

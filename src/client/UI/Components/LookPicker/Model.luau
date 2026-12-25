@@ -23,6 +23,7 @@ local LookHistory = require(ReplicatedStorage.Shared.Logic.LookHistory)
 local LookLayout = require(ReplicatedStorage.Shared.Logic.LookLayout)
 local LookShots = require(ReplicatedStorage.Shared.Logic.LookShots)
 local LookTiles = require(ReplicatedStorage.Shared.Data.LookTiles)
+local LookTilesK = require(ReplicatedStorage.Shared.Data.LookTilesK)
 local PremiumConfirm = require(script.Parent.Parent.Parent.PremiumConfirm)
 local Rng = require(ReplicatedStorage.Shared.Logic.Rng)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
@@ -157,14 +158,24 @@ function Model.new(scope: Scope, props: Props): Model
 	-- the tile field pressed last on each tab
 	local pressed = scope:Value({} :: { [string]: string })
 
-	for _, file in LookTiles.SHEETS do
-		UiArtState.ensure(file)
-	end
-	if classId then
-		for _, file in StarterOutfits.SHEETS do
-			UiArtState.ensure(file)
+	-- the pictures of the sex on the switch; the tabs' own are on the men's sheets
+	local function ensure()
+		local woman = peek(sex) == "f"
+		local files = { LookTiles.SHEETS, if woman then LookTilesK.SHEETS else nil :: any }
+		if classId then
+			table.insert(files, StarterOutfits.SHEETS)
+			if woman then
+				table.insert(files, StarterOutfits.WOMEN_SHEETS)
+			end
+		end
+		for _, sheets in files do
+			for _, file in sheets do
+				UiArtState.ensure(file)
+			end
 		end
 	end
+	ensure()
+	scope:Observer(sex):onChange(ensure)
 
 	local function current(): any
 		return CharacterLook.normalize(peek(look))

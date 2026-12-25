@@ -32,6 +32,12 @@ T.describe("ClassIntro", function()
 				T.expect(`{field} {look[field]}`).toBe(`{field} {id}`)
 			end
 			T.expect(#CharacterLook.locked(look, {})).toBe(0)
+			-- the same class as a woman
+			local woman = CharacterLook.withSex(look, "f", intro.woman) :: any
+			for field, id in intro.woman do
+				T.expect(`{field} {woman[field]}`).toBe(`{field} {id}`)
+			end
+			T.expect(#CharacterLook.locked(woman, {})).toBe(0)
 			T.expect(ClassLooks.DEFAULT_LOOK ~= nil).toBe(true)
 			local weapon = nil
 			for _, id in Items.startingGear[classId] or {} do

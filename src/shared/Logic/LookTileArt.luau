@@ -5,6 +5,7 @@
 
 local StarterOutfits = require("../Data/StarterOutfits")
 local LookTiles = require("../Data/LookTiles")
+local LookTilesK = require("../Data/LookTilesK")
 
 local LookTileArt = {}
 
@@ -17,13 +18,13 @@ LookTileArt.BAKED = 0xDC / 0xFF
 LookTileArt.HAIR_SHARE = 0.72
 LookTileArt.HAIR_GREY = table.freeze({ 0.57, 0.57, 0.6 })
 
--- Every layer of a choice from the bottom up, nil while the atlas has no picture of it.
-function LookTileArt.layers(id: string, data: any?): ({ Layer }?, number)
-	local starter = if data then nil else StarterOutfits.picture(id)
+-- Every layer of a choice from the bottom up, on a man or a woman (`sex` = "f"), nil while the atlas has no picture of it.
+function LookTileArt.layers(id: string, sex: string?, data: any?): ({ Layer }?, number)
+	local starter = if data then nil else StarterOutfits.picture(id, sex)
 	if starter then
 		return { starter }, 0
 	end
-	local source = data or LookTiles
+	local source: any = data or if sex == "f" then LookTilesK else LookTiles
 	local tile = source.tiles[id]
 	local frame = tile and source.frames[tile.frame]
 	if not tile or not frame then

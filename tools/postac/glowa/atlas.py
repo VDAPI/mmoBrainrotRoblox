@@ -7,6 +7,8 @@ The contract: docs/zespol/kreator/okno/OKNO.md, "Miniatury"; the framing is the 
     python -I atlas.py --pack                               packs the buffer as it is
         [--out DIR]    everything goes there; default: the sheets to art/ui, LookTiles.luau to src/shared/Data, the
                        buffer to art/zespol/kreator/atlas. The buffer is DIR/warstwy/<id>__<n>_<kind>.png
+        [--women]      the women's own sheets: ui_looks_k_01.png ..., Data/LookTilesK.luau, the buffer warstwy_k (her
+                       faces, brows and hairstyles, the ornaments, paints and silhouettes on her)
         [--check PNG]  every tile put together from the finished sheets as the game does it, in two sets of colours
 
 A tile is flat pictures laid over each other, each multiplied by a colour. They are rendered apart, every one with holes
@@ -74,6 +76,32 @@ FRAME_OF = {**dict.fromkeys(FACES, "face"), **dict.fromkeys(HAIRS, "hair"), **di
             **dict.fromkeys(BROWS, "brows"), **dict.fromkeys(BODIES, "body"), **dict.fromkeys(DETAILS, "detail"),
             "detail_feather": "feather", **dict.fromkeys(PAINTS, "paint")}
 BASES = ["base_" + f for f in ("hair", "beard", "brows", "detail", "feather", "paint")]
+# what the figure wears where the tile is about something else: (face, brows, hair), the hair of the ornaments and paints
+PLAIN, OPEN = ("face_calm", "brows_1", "hair_short"), "hair_warrior"
+NAME, DATA, WARP = "ui_looks", "LookTiles", None
+
+
+def women():
+    """Turns the module to the women's set (Data/LookTilesK)."""
+    global HAIRS, BEARDS, BROWS, FACES, NONE, TABS, FRAME_OF, BASES, PLAIN, OPEN, NAME, DATA, WARP, FRAMES
+    sys.path.insert(0, os.path.dirname(HERE))
+    import cialo_k
+    HAIRS = ["hair_k_" + h for h in ("pixie bob curls waves fringe halfup highpony lowpony sidebraid twinbraids crown "
+                                     "chignon").split()]
+    BEARDS, TABS = [], {}
+    BROWS = [f"brows_k{i}" for i in range(1, 5)]
+    FACES = ["face_k_" + f for f in "mila vera runa sana".split()]
+    NONE = {k: v for k, v in NONE.items() if v in ("detail", "paint")}
+    FRAMES = {k: v for k, v in FRAMES.items() if k != "beard"}
+    FRAME_OF = {**dict.fromkeys(FACES, "face"), **dict.fromkeys(HAIRS, "hair"), **dict.fromkeys(BROWS, "brows"),
+                **{k: v for k, v in FRAME_OF.items() if v in ("body", "detail", "feather", "paint")}}
+    # the side braid hangs on her left: seen from there
+    FRAMES["hair_left"] = {**FRAMES["hair"], "az": -28, "view": (0.563, 0.510, 0.78)}
+    FRAME_OF["hair_k_sidebraid"] = "hair_left"
+    FRAMES["body"] = {**FRAMES["body"], "size": (114, 304)}  # so that two sheets hold it all
+    BASES = [b for b in BASES if b != "base_beard"] + ["base_hair_left"]
+    PLAIN, OPEN = ("face_k_vera", "brows_k2", "hair_k_crown"), "hair_k_crown"
+    NAME, DATA, WARP = "ui_looks_k", "LookTilesK", cialo_k.Warp("k3")
 
 
 # ---- the scene ----------------------------------------------------------------------------------------------------
@@ -88,7 +116,7 @@ def eye_paint(c):
 _now = {}
 
 
-def figure(face="face_calm", brow=None, hair=None, thing=None, paint=None):
+def figure(face=None, brow=None, hair=None, thing=None, paint=None):
     """The scene: {group: [objects]}. "skin" the head, "own" the eyes and the hair's rings, "hair" the brows and the
     hair, "thing" / "thing_hair" the choice's own meshes, "body" the body (skin and shirt in one). The next choice on
     the same head keeps the scene and changes only its meshes."""
@@ -96,6 +124,7 @@ def figure(face="face_calm", brow=None, hair=None, thing=None, paint=None):
     import rzezba as rz
     import scena
     import twarze
+    face = face or PLAIN[0]
     if _now.get("head") != (face, brow, hair):
         _now.clear()
         scena.clear()
@@ -109,7 +138,7 @@ def figure(face="face_calm", brow=None, hair=None, thing=None, paint=None):
             own, tinted = meshes(hair, face)
             g["own"] += own
             g["hair"] += tinted
-        b, root = scena.body(TEMPLATES, WHITE)
+        b, root = scena.body(TEMPLATES, WHITE, WARP)
         g["body"] = list(b.parts.values())
         _now.update(head=(face, brow, hair), g=g, root=root, skin=h["glowa"].data.materials[0], things=[])
     for ob in _now["things"]:
@@ -282,7 +311,7 @@ def body(name):
     import scena
     _now.clear()
     h, w, d, e, p = BODIES[name]
-    g, root = figure(brow="brows_1", hair="hair_short")
+    g, root = figure(brow=PLAIN[1], hair=PLAIN[2])
     _now.clear()  # its scales are not for the next one
     pr = 1 + p * 0.15 / 20
     h, w, d, e = 1 + h * 0.15 / 20, (1 + w * 0.2 / 20) * pr, (1 + d * 0.2 / 20) * pr, 1 + e * 0.15 / 20
@@ -317,26 +346,26 @@ def layers(i):
     feet = 0.0
     want = [("skin", "skin"), ("own", "own"), ("hair", "hair")]  # group, kind
     if frame == "face":
-        g, _ = figure(i, twarze.BROWS[i], "hair_short")
+        g, _ = figure(i, twarze.BROWS[i], PLAIN[2])
     elif frame == "body":
         g, feet = body(i)
-    elif i in ("base_hair", "base_beard"):
-        g, _ = figure(brow="brows_1", hair="hair_short" if frame == "beard" else None)
+    elif i in ("base_hair", "base_hair_left", "base_beard"):
+        g, _ = figure(brow=PLAIN[1], hair=PLAIN[2] if frame == "beard" else None)
     elif i in ("base_detail", "base_feather"):
-        g, _ = figure(brow="brows_1", hair="hair_short")
+        g, _ = figure(brow=PLAIN[1], hair=PLAIN[2])
     elif i == "base_paint":
-        g, _ = figure(brow="brows_1", hair="hair_warrior")
+        g, _ = figure(brow=PLAIN[1], hair=OPEN)
     elif i == "base_brows":
         g, _ = figure()
         want = want[:2]
-    elif frame in ("hair", "beard", "brows"):
+    elif frame in ("hair", "hair_left", "beard", "brows"):
         g, _ = figure(thing=i)
         want = [("thing_hair", "hair"), ("thing", "own")]
     elif frame in ("detail", "feather"):
-        g, _ = figure(brow="brows_1", hair="hair_short", thing=i)
+        g, _ = figure(brow=PLAIN[1], hair=PLAIN[2], thing=i)
         want = [("thing_hair", "hair"), ("thing", "own")]
     else:
-        g, _ = figure(brow="brows_1", hair="hair_warrior", paint=i)
+        g, _ = figure(brow=PLAIN[1], hair=OPEN, paint=i)
         want = [("paint", "paint")]
         g["paint"], g["skin"] = g["skin"], []
     raw = []
@@ -446,6 +475,19 @@ export type Tile = { frame: string, layers: { Layer } }
 local LookTiles = {}
 
 '''
+HEAD_K = '''--!strict
+-- The women's pictures of the look picker's tiles (Data/LookTiles has the men's and the shapes): her faces, brows and
+-- hairstyles, the ornaments, paints and silhouettes on her.
+-- GENERATED by tools/postac/glowa/atlas.py --women together with the sheets; do not edit.
+
+local Men = require("./LookTiles")
+
+type Frame = Men.Frame
+type Tile = Men.Tile
+
+local LookTiles = {}
+
+'''
 
 
 def entries(buffer):
@@ -460,19 +502,19 @@ def entries(buffer):
 def build(out, buffer, luau):
     have = entries(buffer)
     keys = {}  # (id, n) -> the picture; ids in a fixed order, so the same buffer gives the same sheets
-    for i in BASES + list(FRAME_OF) + ["tabs"]:
+    for i in BASES + list(FRAME_OF) + ["tabs"] * bool(TABS):
         for n, (kind, f) in enumerate(have[i]):
             keys[(i, n)] = Image.open(f)
     at, count = pack({k: im.size for k, im in keys.items()})
     if count > MOST:
         raise SystemExit(f"{count} sheets, {MOST} allowed: make the cells of FRAMES smaller")
-    names = [f"ui_looks_{s + 1:02}.png" for s in range(count)]
+    names = [f"{NAME}_{s + 1:02}.png" for s in range(count)]
     sheets = [np.zeros((SIDE, SIDE, 4), "uint8") for _ in names]
     for k, im in keys.items():
         s, x, y = at[k]
         sheets[s][y:y + im.height, x:x + im.width] = np.asarray(im)
     for f in os.listdir(out):
-        if re.fullmatch(r"ui_looks_\d\d\.png", f):
+        if re.fullmatch(NAME + r"_\d\d\.png", f):
             os.remove(os.path.join(out, f))
     for name, a in zip(names, sheets):
         Image.fromarray(a, "RGBA").save(os.path.join(out, name), optimize=True)
@@ -489,7 +531,7 @@ def build(out, buffer, luau):
         data["frames"][f] = dict(under=base[:cut], over=base[cut:], focus=v["focus"])
     for i, f in list(FRAME_OF.items()) + list(NONE.items()):
         data["tiles"][i] = dict(frame=f, layers=[layer(i, n) for n in range(len(have.get(i, [])))])
-    for n, (tab, _) in enumerate(have["tabs"]):
+    for n, (tab, _) in enumerate(have.get("tabs", [])):
         data["tabs"][tab] = {**layer("tabs", n), "tint": None}
     write(luau, buffer, data)
     used = sum(im.width * im.height for im in keys.values()) / (SIDE * SIDE * count)
@@ -508,7 +550,7 @@ def write(luau, buffer, data):
             return f"{tab}{name} = {{}},\n"
         return f"{tab}{name} = {{\n" + "".join(f"{tab}\t{row(v)},\n" for v in vs) + f"{tab}}},\n"
 
-    t = HEAD + "LookTiles.SHEETS = { " + ", ".join(f'"{n}"' for n in data["SHEETS"]) + " } :: { string }\n\n"
+    t = (HEAD if DATA == "LookTiles" else HEAD_K) + "LookTiles.SHEETS = { " + ", ".join(f'"{n}"' for n in data["SHEETS"]) + " } :: { string }\n\n"
     t += "LookTiles.frames = {\n"
     for f, v in data["frames"].items():
         t += f"\t{f} = {{\n" + rows("under", v["under"], "\t\t") + rows("over", v["over"], "\t\t")
@@ -517,10 +559,12 @@ def write(luau, buffer, data):
     t += "LookTiles.tiles = {\n"
     for i, v in data["tiles"].items():
         t += f'\t{i} = {{\n\t\tframe = "{v["frame"]}",\n' + rows("layers", v["layers"], "\t\t") + "\t},\n"
-    t += "} :: { [string]: Tile }\n\nLookTiles.tabs = {\n"
-    t += "".join(f"\t{k} = {row(v)},\n" for k, v in data["tabs"].items())
-    t += "} :: { [string]: Layer }\n\nreturn table.freeze(LookTiles)\n"
-    with open(os.path.join(luau, "LookTiles.luau"), "w", encoding="utf-8", newline="\n") as fh:
+    t += "} :: { [string]: Tile }\n\n"
+    if data["tabs"]:
+        t += "LookTiles.tabs = {\n" + "".join(f"\t{k} = {row(v)},\n" for k, v in data["tabs"].items())
+        t += "} :: { [string]: Layer }\n\n"
+    t += "return table.freeze(LookTiles)\n"
+    with open(os.path.join(luau, DATA + ".luau"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(t)
     with open(os.path.join(buffer, "uklad.json"), "w", encoding="utf-8") as fh:  # for check(), the same numbers
         json.dump(data, fh)
@@ -575,6 +619,9 @@ def check(out, buffer, path):
     """Two sets of colours beside each other, every tile at its size on a PC (Logic/LookLayout), then a phone's."""
     data = json.load(open(os.path.join(buffer, "uklad.json"), encoding="utf-8"))
     sheets = {n: np.asarray(Image.open(os.path.join(out, n)), float) / 255 for n in data["SHEETS"]}
+    if DATA == "LookTilesK":
+        check_women(data, sheets, path)
+        return
     beard, hair = ["beard_none"] + BEARDS, HAIRS + ["hair_shaved"]
     pc = [(FACES[:4], 189, 168), (FACES[4:], 189, 168), (BROWS, 112, 58)]
     pc += [(q[k:k + 6], 123, 143) for q in (hair, beard) for k in range(0, 16, 6)]
@@ -607,6 +654,22 @@ def check(out, buffer, path):
     print("KONTROLA", path, big.size)
 
 
+def check_women(data, sheets, path):
+    rows = [(FACES, 189, 168), (BROWS, 112, 58), (HAIRS[:6], 123, 143), (HAIRS[6:], 123, 143),
+            (["detail_none"] + DETAILS[:5], 123, 118), (DETAILS[5:], 123, 118), (["paint_none"] + PAINTS[:5], 123, 118),
+            (PAINTS[5:], 123, 118), (list(BODIES), 123, 328)]
+    gap = 7
+    big = Image.new("RGB", (1640, sum(h + gap for _, _, h in rows) + gap), (31, 36, 54))
+    for side, picked in enumerate(SETS):
+        y = gap
+        for ids, w, h in rows:
+            for n, i in enumerate(ids):
+                big.paste(draw(data, sheets, i, w, h, picked), (side * 820 + gap + n * (w + gap), y))
+            y += h + gap
+    big.save(path)
+    print("KONTROLA", path, big.size)
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--out")
@@ -614,11 +677,14 @@ def main():
     a.add_argument("--all", action="store_true")
     a.add_argument("--pack", action="store_true")
     a.add_argument("--check")
+    a.add_argument("--women", action="store_true")
     o = a.parse_args()
+    if o.women:
+        women()
     out, luau = o.out or os.path.join(REPO, "art/ui"), o.out or os.path.join(REPO, "src/shared/Data")
-    buffer = os.path.join(o.out or os.path.join(REPO, "art/zespol/kreator/atlas"), "warstwy")
+    buffer = os.path.join(o.out or os.path.join(REPO, "art/zespol/kreator/atlas"), "warstwy" + "_k" * o.women)
     os.makedirs(buffer, exist_ok=True)
-    every = BASES + list(FRAME_OF) + ["tabs"]
+    every = BASES + list(FRAME_OF) + ["tabs"] * bool(TABS)
     only = [i for i in o.only.split(",") if i]
     wrong = [i for i in only if i not in every]
     if wrong:

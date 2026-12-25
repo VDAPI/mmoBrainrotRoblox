@@ -947,7 +947,7 @@ local function faceKit(): FaceKitModel?
 	return made
 end
 
--- Head B (Data/HeadB, docs/zespol/kreator/KONTRAKT-GLOWA.md): the meshes of its three models by the choice they belong
+-- Head B (Data/HeadB, docs/zespol/kreator/KONTRAKT-GLOWA.md): the meshes of its models by the choice they belong
 -- to, each with its model's frame.
 type HeadPiece = { item: BasePart, piece: HeadPieces.Piece, frame: CFrame, scale: number }
 type HeadGroups = { [string]: { HeadPiece } }
@@ -1022,7 +1022,7 @@ end
 -- Whether the place has the sculpted head of `faceId` and hair to wear on it (without any the block head stays whole:
 -- its own hair fits nothing else).
 local function headReady(faceId: string): boolean
-	local face = headModel(HeadB.HEADS)[faceId]
+	local face = headGroup(faceId)
 	if not face or HeadPieces.pick(HAIR_IDS[1], headHas, HAIR_IDS) == nil then
 		return false
 	end
