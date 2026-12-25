@@ -19,12 +19,14 @@ Layers (one 1024 atlas):
 
 The cape and the collar are drawn in the woman's space (kit.inv), or her waist would pinch them.
 
-Versions:
-  v1a  the fan: petals of one height all round the back, a collar wide enough to hold the hair inside
-  v1b  the gate: two wings of petals, low in the middle, the cape close to the back (chosen: the V reads from 35 studs)
-  v2   v1b with wider wings and a brass rim on every petal, a calmer velvet, a wider seat for the forearms
+Versions (the code is the last one's; the earlier ones: git):
+  v1a  the fan: petals of one height all round the back
+  v1b  the gate: two wings of petals, low in the middle (chosen: the V reads from 35 studs)
+  v2   wider wings, a brass rim on every petal, a calmer velvet
+  v3   a wider gate, its tallest petals turned to the camera; a waist (narrower plate, belt, faulds, pauldrons), clear hands;
+       the diadem lies on the hair; an embroidered tower with the crown on its battlements; the cape bends in one arc
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/zelazna_pani.py --templates DIR --out DIR --variant v2
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/zelazna_pani.py --templates DIR --out DIR --variant v3
      [--shots front,back,...] quick views only  [--fast] [--no-render] [--hair hair_k_crown] [--lord GLB]
 """
 
@@ -42,7 +44,7 @@ if os.environ.get("GLOWA_LIB"):
     sys.path.append(os.environ["GLOWA_LIB"])
 
 import bpy  # noqa: E402,I001
-from mathutils import Vector  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 
 import numpy as np  # noqa: E402
@@ -62,7 +64,7 @@ from uczen_akademii import G, K, P, Piece, X, Y, Z, interp, lerp, ss, torso_w  #
 from wladca_nocy_kit import noise, strip, stud, tube  # noqa: E402
 
 ATLAS = K.ATLAS
-VARIANT = "v2"
+VARIANT = "v3"
 WINE, WINE_D, WINE_L = T.WINE, T.WINE_D, T.WINE_L
 main_override = None
 
@@ -75,11 +77,7 @@ for _s, _q in (("steel", (0.42, 0.72, 0.0, 0.0)), ("mail", (0.52, 0.60, 0.0, 0.0
 CAPE_CHAIN = [("Cape1", Vector((0.0, 0.62, 1.50)), Vector((0.0, 0.76, 0.55))),
               ("Cape2", Vector((0.0, 0.76, 0.55)), Vector((0.0, 0.88, -0.40))),
               ("Cape3", Vector((0.0, 0.88, -0.40)), Vector((0.0, 1.08, -1.90)))]
-CAPE_SWING = {"rest": (0.0, 0.0, 0.0), "walk": (9.0, 10.0, 9.0), "run": (21.0, 25.0, 16.0)}
-
-
-def fan():
-    return VARIANT == "v1a"
+CAPE_SWING = {"rest": (0.0, 0.0, 0.0), "walk": (9.0, 10.0, 9.0), "run": (21.0, 14.0, 12.0)}
 
 
 def pal():
@@ -87,6 +85,9 @@ def pal():
 
 
 U.pal = W.pal = pal
+# her waist: the profile that every layer of the trunk stands on (mail, plate, belt, faulds), 6-9 % narrower under the breast
+WAIST = {0.30: 0.690, 0.50: 0.640, 0.72: 0.656, 0.95: 0.758, 1.18: 0.868}
+C_.GP = [(q[0], WAIST.get(q[0], q[1]), *q[2:]) for q in C_.GP]
 FIX = U.w_fixed
 CHEST = FIX({"UpperTorso": 1.0})
 
@@ -102,6 +103,21 @@ def lined(thick=0.022, density=0.25, rim=False, style="steel_in", slot="steel"):
 def fit(body, p, parts, out_dir, reach, tol, poses=("rest", "walk", "run", "run2")):
     wt = p.weights if callable(p.weights) else FIX({p.weights: 1.0})
     print(f"  {p.name}: points moved", K.push_out_body(p.rows, K.pose_frames(body, parts, poses), wt, out_dir, reach=reach, tol=tol))
+
+
+def hip_pt(t, z, out=0.0):
+    """C_.low_pt with a nearer limit on both sides: the faulds and the tassets pass inside the hanging hands."""
+    q = C_.low_pt(t, z, out)
+    q.x = math.copysign(min(abs(q.x), 0.706 + 0.40 * out + 0.12 * ss(-0.02, -0.50, z)), q.x)
+    return q
+
+
+def cape_w(p):
+    """The torso, then Cape1..Cape3 in blends longer than a segment, so that the running cape bends in one arc; the corners of
+    the hem trail less than its middle."""
+    c1, c2 = ss(1.72, 0.55, p.z), ss(1.10, -0.55, p.z)
+    c3 = ss(0.25, -1.75, p.z) * (1 - 0.45 * min(1.0, abs(p.x) / 1.2) ** 2)
+    return {b: v for b, v in {"UpperTorso": 1 - c1, "Cape1": c1 * (1 - c2), "Cape2": c1 * c2 * (1 - c3), "Cape3": c1 * c2 * c3}.items() if v > 1e-4}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -121,6 +137,13 @@ def under(body):
             p.style, p.slot = "seat", "mail"
         else:
             p.style = "mail"
+            for row in p.rows:  # the woman's warp brings the narrowed mail a hair inside her waist
+                for q in row:
+                    q.x += math.copysign(0.016, q.x) * min(1.0, abs(q.x) / 0.4) * (q.z < 1.0)
+        if p.name == "hose_seat":
+            for row in p.rows:
+                for q in row:
+                    q.x *= 0.955
         if p.name.startswith("hose_"):
             x = 0.34 * (("Left" in p.name) - ("Right" in p.name))
             fit(body, p, ("LowerTorso", "LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg"), lambda q, x=x: Vector((q.x - x, q.y, 0)).normalized(), 0.12, 0.006)
@@ -177,7 +200,7 @@ def cuirass(body):
             for i in range(22):
                 t = 90 + 360 * i / 22
                 f = max(0.0, -math.sin(math.radians(t))) ** 6
-                q = C_.low_pt(t, z, out + o - 0.068 * abs(math.cos(math.radians(t))) ** 3)
+                q = hip_pt(t, z, out + o - 0.068 * abs(math.cos(math.radians(t))) ** 3)
                 q.z -= 0.06 * f * (z < z1)
                 row.append(q)
             rows.append(row)
@@ -198,7 +221,7 @@ def pauldron(sx):
     """Three leaves laid over each other down the arm, every edge drawn to a point on the outside; no spikes (those are his)."""
     L, side = "L2_Plyta", "Left" if sx > 0 else "Right"
     tc, pcs, N = (0.0 if sx > 0 else 180.0), [], 13
-    cx, cz, r0, rz = sx * 0.900, 1.34, 0.505, 0.530
+    cx, cz, r0, rz = sx * 0.890, 1.33, 0.440, 0.500
 
     def weights(share):
         def w(p):
@@ -206,9 +229,9 @@ def pauldron(sx):
             return {"UpperTorso": 1 - k, side + "UpperArm": k}
         return w
     for k, (zs, off, half, dip) in enumerate((
-            ((1.02, 1.045, 1.15, 1.28), (0.012, 0.028, 0.0, -0.010), 100.0, 0.12),
-            ((1.19, 1.215, 1.33, 1.47), (0.030, 0.046, 0.016, 0.004), 110.0, 0.13),
-            ((1.385, 1.41, 1.52, 1.64, 1.75, 1.83, 1.862), (0.044, 0.060, 0.034, 0.026, 0.018, 0.010, 0.0), 122.0, 0.15))):
+            ((1.02, 1.045, 1.15, 1.28), (0.006, 0.020, 0.0, -0.010), 100.0, 0.12),
+            ((1.19, 1.215, 1.33, 1.47), (0.020, 0.034, 0.012, 0.004), 110.0, 0.13),
+            ((1.385, 1.41, 1.52, 1.63, 1.73, 1.80, 1.822), (0.032, 0.046, 0.026, 0.020, 0.014, 0.008, 0.0), 122.0, 0.15))):
         rows = []
         for j, (z, o) in enumerate(zip(zs, off)):
             e = math.sqrt(max(0.004, 1.0 - ((z - cz) / rz) ** 2)) if z > cz else 1.0 - 0.16 * ss(1.30, 1.0, z)
@@ -231,7 +254,7 @@ def pauldron(sx):
 # L3 the war skirt
 
 TZ = [-1.30, -0.86, -0.56, -0.26, 0.02, 0.24, 0.42]
-TA = [0.980, 0.890, 0.835, 0.785, 0.748, 0.728, 0.712]
+TA = [0.970, 0.870, 0.805, 0.747, 0.712, 0.704, 0.700]
 TB = [0.755, 0.710, 0.680, 0.640, 0.575, 0.515, 0.470]
 TT = [-54.0, -60.0, -65.0, -71.0, -78.0, -84.0, -87.0]
 PANELS = 6
@@ -284,14 +307,14 @@ def splints(sk):
 def tassets():
     """Two petals on each side, the same leaf as the collar's, laid over each other from the front to the hip."""
     pcs = []
-    for k, (t0, half, ln) in enumerate(((-60.0, 20.0, 0.94), (-25.0, 20.0, 0.74))):
+    for k, (t0, half, ln) in enumerate(((-60.0, 20.0, 0.94), (-28.0, 18.0, 0.74))):
         rows = []
         for h, w in ((0.0, 0.05), (0.13, 0.50), (0.30, 0.86), (0.52, 1.0), (0.78, 0.96), (1.0, 0.86)):
             z = 0.10 - ln * (1 - h)
             row = []
             for i in range(5):
                 s = i / 2 - 1
-                q = C_.low_pt(t0 + s * half * w, z, 0.090 - 0.004 * (k == 1) + 0.026 * (1 - abs(s)) + 0.055 * (1 - h) ** 2)
+                q = hip_pt(t0 + s * half * w, z, 0.090 + 0.022 * (k == 1) + 0.026 * (1 - abs(s)) + 0.055 * (1 - h) ** 2)
                 row.append(q)
             rows.append(row)
         pcs.append(Piece(f"tasset_Left_{k}", "L3_Spodnica", "steel", "tasset", M.skirt_w, rows=rows, closed=False, inside=Vector((0, 0, -0.3)), share="tasset", double=lined(0.022, 0.2, rim=True)))
@@ -321,14 +344,13 @@ def cape_fold(u, z):
 def cape(body, under_):
     N, rows, F = 27, [], []
     bvh = K.grid_bvh(under_)
-    add = 0.10 if fan() else 0.0
     for v in CAPE_V:
         row, f2 = [], []
         for i in range(N):
             u = 2 * i / (N - 1) - 1
-            z = lerp(-2.03 + 0.10 * u * u, 1.83 - 0.02 * u * u, v)
+            z = lerp(-2.06 + 0.26 * u * u, 1.83 - 0.02 * u * u, v)
             f, low = cape_fold(u, z), ss(1.60, -0.2, z)
-            w, y = soft(z, CZ, CW), soft(z, CZ, CY) + add * ss(0.2, 1.6, z)
+            w, y = soft(z, CZ, CW), soft(z, CZ, CY)
             y += (0.022 + 0.100 * low) * f * ss(1.82, 1.45, z) - lerp(0.10, 0.27, ss(1.7, 0.3, z)) * abs(u) ** 2.6
             x = u * w - 0.030 * low * math.sin(2 * math.pi * 2.55 * u)
             q = KW.inv(Vector((x, y, z)))
@@ -343,7 +365,7 @@ def cape(body, under_):
         ys = [q.y for q in row]
         for i in range(1, N - 1):
             row[i].y = max(row[i].y, (ys[i - 1] + ys[i + 1]) / 2 - 0.05)
-    return Piece("cape", "L4_Peleryna", "linen", "cape", M.cape_w, rows=rows, closed=False, fold=F, inside=Vector((0, 0, 0.6)),
+    return Piece("cape", "L4_Peleryna", "linen", "cape", cape_w, rows=rows, closed=False, fold=F, inside=Vector((0, 0, 0.6)),
                  double={"thick": 0.028, "style": "cape_lining", "slot": "silk", "density": 0.42})
 
 
@@ -375,34 +397,30 @@ def seam(e, out=0.0, up=0.0):
     """The ring the petals stand on: round the nape, over the pauldrons, down to the collarbones."""
     t = math.radians(90 + e * 136)
     k = abs(e)
-    a, b = (0.660, 0.700) if fan() else (0.640, 0.560)
-    x, y = G.se(t, a + out, b + out, 2.2)
-    return Vector((x, y + 0.02, 1.805 + (0.175 if VARIANT == "v1b" else 0.185) * ss(0.26, 0.48, k) * (1 - ss(0.78, 0.96, k)) - 0.110 * ss(0.72, 1.0, k) + up))
+    x, y = G.se(t, 0.640 + out, 0.560 + out, 2.2)
+    return Vector((x, y + 0.02, 1.805 + 0.185 * ss(0.26, 0.48, k) * (1 - ss(0.78, 0.96, k)) - 0.110 * ss(0.72, 1.0, k) + up))
 
 
-def petals_cfg():
-    """(where, how tall, half width, how far it leans out)"""
-    if fan():
-        return [(0.0, 0.96, 0.205, 0.44), (0.18, 0.93, 0.205, 0.45), (0.36, 0.95, 0.205, 0.46), (0.54, 0.86, 0.200, 0.44), (0.72, 0.62, 0.180, 0.34), (0.89, 0.38, 0.145, 0.20)]
-    if VARIANT != "v1b":  # wider wings: from above the tips stand clear of any hair
-        return [(0.0, 0.22, 0.160, 0.08), (0.14, 0.38, 0.185, 0.14), (0.29, 1.00, 0.250, 0.56), (0.45, 1.27, 0.275, 0.84), (0.62, 1.02, 0.250, 0.78), (0.79, 0.64, 0.190, 0.48), (0.95, 0.33, 0.105, 0.10)]
-    return [(0.0, 0.22, 0.160, 0.08), (0.14, 0.44, 0.190, 0.20), (0.29, 0.98, 0.235, 0.46), (0.45, 1.22, 0.250, 0.66), (0.62, 0.98, 0.230, 0.62), (0.79, 0.62, 0.180, 0.40), (0.95, 0.33, 0.105, 0.10)]
+# (where, how tall, half width, how far it leans out, how far it turns to the back in degrees); hair falls over the first three
+PETALS = [(0.0, 0.20, 0.150, -0.03), (0.145, 0.25, 0.160, -0.03), (0.29, 0.34, 0.155, -0.03), (0.455, 1.14, 0.250, 0.74, 16.0),
+          (0.62, 1.24, 0.265, 0.86, 16.0), (0.785, 0.66, 0.190, 0.50), (0.95, 0.33, 0.105, 0.10)]
 
 
 LEAF = ((0.0, 0.66), (0.20, 0.84), (0.44, 1.0), (0.68, 0.88), (0.86, 0.52), (1.0, 0.03))
 
 
-def petal(e, H, w, lean, k):
+def petal(k, e, H, w, lean, turn=0.0):
     p0 = seam(e)
     d = Vector((p0.x / 0.66 ** 2, p0.y / 0.60 ** 2, 0)).normalized()
     tau = Z.cross(d)
+    face = Matrix.Rotation(math.radians(math.copysign(turn, p0.x)), 3, "Z")  # the leaf turned about its own axis, not its lean
     rows, n = [], 5 if H > 0.45 else 3
     for h, m in LEAF if n == 5 else (LEAF[0], LEAF[2], LEAF[4], LEAF[5]):
         row = []
         for i in range(n):
             s = 2 * i / (n - 1) - 1
-            q = p0 + Z * (H * h - 0.03 * (h == 0)) + d * (lean * (0.30 * h + 0.70 * h ** 1.9)) + tau * (s * w * m)
-            q -= d * (0.55 * (s * w * m) ** 2 + 0.030 * abs(s) * m)  # bent round the neck, a keel down the middle
+            q = p0 + Z * (H * h - 0.03 * (h == 0)) + d * (lean * (0.30 * h + 0.70 * h ** 1.9)) + face @ tau * (s * w * m)
+            q -= face @ d * (0.55 * (s * w * m) ** 2 + 0.030 * abs(s) * m)  # bent round the neck, a keel down the middle
             q += d * (0.022 * (k % 2) - 0.004)
             row.append(KW.inv(q))
         rows.append(row)
@@ -413,9 +431,9 @@ def petal(e, H, w, lean, k):
 
 def collar():
     pcs = []
-    for k, (e, H, w, lean) in enumerate(petals_cfg()):
+    for k, (e, *cfg) in enumerate(PETALS):
         for s in ((1,) if e == 0 else (1, -1)):
-            pcs.append(petal(s * e, H, w, lean, k))
+            pcs.append(petal(k, s * e, *cfg))
     rows = []
     for up, o in ((-0.050, 0.020), (-0.035, 0.050), (0.040, 0.056), (0.058, 0.026)):
         rows.append([KW.inv(seam(2 * i / 24 - 1, o, up)) for i in range(25)])
@@ -432,6 +450,37 @@ def collar():
 
 # ---------------------------------------------------------------------------------------------------------------
 # L6 plate legs, arms
+
+
+def cover_hand(body, p, side, tol=0.014):
+    """The glove let out where the hand (the thumb above all) would come through between its points."""
+    ob = body.parts[side + "Hand"]
+    vs = [ob.matrix_world @ v.co for v in ob.data.vertices]
+    pts = vs + [(vs[e.vertices[0]] + vs[e.vertices[1]]) / 2 for e in ob.data.edges]
+    n, moved = len(p.rows[0]), set()
+    zs = [sum(q.z for q in row) / n for row in p.rows]
+    mid = [sum(row, Vector()) / n for row in p.rows]
+    fs = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(p.rows) - 1) for i in range(n)]
+    for _ in range(40):
+        flat = [q for row in p.rows for q in row]
+        bvh, push = BVHTree.FromPolygons(flat, fs), {}
+        for q in pts:
+            if not zs[0] < q.z < zs[-1]:
+                continue
+            c = Vector((interp(q.z, zs, [m.x for m in mid]), interp(q.z, zs, [m.y for m in mid]), q.z))
+            d = q - c
+            h = bvh.ray_cast(c, d.normalized(), 1.0) if d.length > 1e-3 else (None,)
+            lack = d.length + tol - h[3] if h[0] is not None else 0
+            if lack > 0:
+                for i in fs[h[2]]:
+                    if lack > push.get(i, (0,))[0]:
+                        push[i] = (lack, d.normalized())
+        for i, (k, d) in push.items():
+            flat[i] += d * k * 0.6
+        moved |= set(push)
+        if not push:
+            break
+    print("  hand covered", side, len(moved), "left", len(push))
 
 
 def limbs(body):
@@ -455,8 +504,10 @@ def limbs(body):
                 c = sum(q.x for q in row) / len(row)
                 w = max(abs(q.x - c) for q in row)
                 for q in row:
-                    q.x += sx * 0.040 * max(0.0, -sx * (q.x - c) / w)
-            fit(body, p, (sd + "LowerArm", sd + "Hand", sd + "UpperArm"), Vector((-sx, 0, 0)), 0.08, 0.004)
+                    q.x += sx * (0.040 if p.name.startswith("vamb") else 0.0) * max(0.0, -sx * (q.x - c) / w)
+            fit(body, p, (sd + "LowerArm", sd + "Hand", sd + "UpperArm"), Vector((-sx, 0, 0)), 0.08, 0.004 if p.name.startswith("vamb") else 0.018)
+            if p.name.startswith("glove"):
+                cover_hand(body, p, sd)
         pcs.append(p)
     for side, sx in (("Left", 1.0), ("Right", -1.0)):  # cuisses: plates over the front of the thighs
         rows = []
@@ -477,7 +528,7 @@ def limbs(body):
 
 
 def belt_pt(t, out=0.0, dz=0.0):
-    p = C_.on_gam(t, 0.34, 0.096 - 0.036 * abs(math.cos(math.radians(t))) ** 3 + out)
+    p = C_.on_gam(t, 0.34, 0.096 - 0.052 * abs(math.cos(math.radians(t))) ** 3 + out)
     p.z = 0.375 + dz + 0.045 * math.sin(math.radians(t))
     return p
 
@@ -570,15 +621,20 @@ def ornaments(plates):
 # L8 the diadem
 
 
+# how far the band lies from the head's axis, by the angle from the brow: on the hair of every style, the ends curled into it
+DIADEM_AZ, DIADEM_R = [0, 15, 30, 45, 60, 75, 90, 101, 112], [0.525, 0.550, 0.585, 0.600, 0.605, 0.600, 0.585, 0.530, 0.440]
+
+
 def diadem():
     """A forged band over the brow with seven petals, the tallest in the middle; its ends go into the hair over the ears."""
     L, pcs = "L8_Diadem", []
 
     def at(az, up, out):
         a = math.radians(az)
-        x, y = math.sin(a) * (0.690 + out), -math.cos(a) * (0.622 + out)
+        g = interp(abs(az), DIADEM_AZ, DIADEM_R) + out
+        x, y = math.sin(a) * g, -math.cos(a) * g
         return Vector((x, y, 2.865 + 0.022 * math.cos(a) + up))
-    rows = [[at(az, up, o) for az in np.linspace(-104, 104, 15)] for up, o in ((-0.048, 0.0), (-0.030, 0.018), (0.030, 0.018), (0.048, 0.0))]
+    rows = [[at(az, up, o) for az in np.linspace(-112, 112, 17)] for up, o in ((-0.048, 0.0), (-0.030, 0.018), (0.030, 0.018), (0.044, -0.045))]  # the top lip leans onto the hair: no light behind the band
     pcs.append(Piece("diadem_band", L, "steel", "diadem_band", "Head", rows=rows, closed=False, inside=Vector((0, 0, 2.86)), double=lined(0.020, rim=True)))
     for k, (az, h, w) in enumerate(((0, 0.330, 0.098), (24, 0.235, 0.082), (45, 0.175, 0.074), (65, 0.125, 0.064))):
         for s in ((1,) if k == 0 else (1, -1)):
@@ -632,8 +688,8 @@ def styles():
     st["greave"] = fe(40, [T.rib(0.030, 0.28), gr((-0.62, -0.38, 0.38, 0.62), 0.12, 0.9), T.etched(T.top(0.085), 0.038, 0.028, 0.070, seed=41)], rim=0.026, rim_col=T.IRON_L)
     st["sabaton"] = fe(42, [T.rivets(T.low(0.055), 0.12, 0.015, seed=42)], rims="low", rim=0.028)
     st["shield"] = fe(44, [T.lay_tower(0.300, 0.34, T.BRASS_L, "#191A1E", "#15161A", thread=False, halo="#1A0B10", relief=0.6, crown_col=T.BRASS_L), T.rivets(T.side(1, 0.050), 0.12, 0.014, seed=44), T.rivets(T.side(-1, 0.050), 0.12, 0.014, seed=45)],
-                      col="#5A2029" if False else "#4B1822", rim=0.034, density=1.7, rim_col=T.IRON_L)
-    st["diadem_band"] = fe(46, [T.rivets(T.middle(0.5, 0.5), 9, 0.0), T.etched(lambda cv: [(q, cv.H * 0.5) for q in np.linspace(-cv.W / 2, cv.W / 2, 60)], 0.028, 0.022, 0.060, seed=47)], rim=0.014, density=1.4, rim_col=T.BRASS_L, col="#666D78")
+                      col="#4B1822", rim=0.034, density=1.7, rim_col=T.IRON_L)
+    st["diadem_band"] = fe(46, [T.etched(lambda cv: [(q, cv.H * 0.37) for q in np.linspace(-cv.W / 2, cv.W / 2, 60)], 0.028, 0.022, 0.060, seed=47)], rim=0.014, density=1.4, rim_col=T.BRASS_L, col="#666D78")
     st["diadem_petal"] = fe(48, [T.rib(0.022, 0.42, T.BRASS_L), T.veins(3, 0.007, 0.5)], rim=0.016, density=1.9, rim_col="#C2C8CE", col="#6E757F")
     st["cape_hem"] = fe(50, [T.etched(lambda cv: [(q, cv.H * 0.5) for q in np.linspace(-cv.W / 2, cv.W / 2, 120)], 0.046, 0.036, 0.085, seed=51), lay_links(0.21)], rims="all", rim=0.022, density=0.95, rim_col=T.IRON_L)
     st["cape_edge"] = fe(52, [lay_links(0.0, 0.24)], rim=0.016, density=0.85, rim_col=T.IRON_L)
@@ -656,7 +712,7 @@ def styles():
         T.lay_diaper(0.150, 0.46, 0.44, 0.24, (0.0, TOWER[0], 0.62, 0.90)), W.lay_road_dust(0.34, 0.22, 45, "#6E6058"),
         M.lay_vine(M.hem_path(0.305, -0.93, 0.93), 0.080, 0.130, T.BRASS, T.BRASS_D, seed=15, wear=0.20),
         M.lay_cords([[(-1, 0.106), (1, 0.106)], [(-1, 0.062), (1, 0.062)]], 0.0125, T.BRASS),
-        T.lay_tower(TOWER[0], TOWER[1], "#7F858E", "#1C080D", T.BRASS_L, halo="#22080F", lw=0.020), M.lay_sheen(None, 0.14), W.lay_edge_wear("#8A6B6E", 0.012, 0.18, 47), cap])
+        T.lay_tower(TOWER[0], TOWER[1], "#646469", "#16070C", T.BRASS, halo="#1E070E", lw=0.018, crown_col="#A98444"), M.lay_sheen(None, 0.14), W.lay_edge_wear("#8A6B6E", 0.012, 0.18, 47), cap])
     st["cape_lining"] = dict(col="#3A2A30", weave=0.0, mottle=0.08, fold_amount=0.44, ridge=0.45, edge_light=0.0, layers=[M.lay_silk(0.12, 7), M.lay_depth(-0.1, 0.4), W.lay_road_dust(0.4, 0.30, 53, "#6E6058"), cap])
     st["gambeson"] = dict(vel, fold_amount=0.26, density=1.05, layers=[T.lay_quilt(0.120, 0.34), M.lay_velvet(0, 0, 0.12, 31), cap])
     # leather
@@ -721,23 +777,23 @@ def outfit(body):
     sk = skirt()
     fit(body, sk, ("LowerTorso", "LeftUpperLeg", "LeftLowerLeg"), rad, 0.24, 0.030)
     back = lambda q: Vector((q.x * 0.35, 1.0, 0)).normalized() if q.y > 0.1 else rad(q)  # noqa: E731
-    fit(body, sk, ("LeftLowerLeg",), back, 0.40, 0.10, ("run", "run2"))
+    fit(body, sk, ("LeftLowerLeg",), back, 0.46, 0.14, ("run", "run2"))
     left = [sk] + splints(sk) + tassets()
     for p in left[1:]:
         if p.name.startswith("tasset"):
-            fit(body, p, ("LowerTorso", "LeftUpperLeg", "LeftHand", "LeftLowerArm"), rad, 0.16, 0.02, ("rest", "walk", "run", "run2"))
+            fit(body, p, ("LowerTorso", "LeftUpperLeg"), rad, 0.16, 0.02, ("rest", "walk", "run", "run2"))
     skirts = left + [M.mirror(p) for p in left]
     lb = limbs(body)
     al = {p.name: p for p in un + pl + pd + lb}
     cp = cape(body, [al["back"], al["gorget_0"], al["gorget_1"]] + [p for p in pd])
     fr = K.pose_frames(body, (), ("rest", "walk", "run", "run2"))
     for sd, sx in (("Left", 1.0), ("Right", -1.0)):
-        for nm, c, kw in (("mail_sleeve_", Vector((0.85, 0, 1.25)), dict(margin=0.05, reach=0.24)), ("vambrace_", Vector((0.80, -0.15, 0.40)), dict(margin=0.150, reach=0.50, z_min=-0.6)),
+        for nm, c, kw in (("mail_sleeve_", Vector((0.85, 0, 1.25)), dict(margin=0.05, reach=0.24)), ("vambrace_", Vector((0.80, -0.15, 0.40)), dict(margin=0.175, reach=0.50, z_min=-0.6)),
                           ("glove_", Vector((0.80, -0.15, 0.0)), dict(margin=0.080, reach=0.40, z_min=-0.9))):
             p = al[nm + sd]
             if not callable(p.weights):
                 p.weights = FIX({p.weights: 1.0})
-            print("  cape off", p.name, Q.clear_sleeve(cp, p, fr, sx, M.cape_w, c, **kw))
+            print("  cape off", p.name, Q.clear_sleeve(cp, p, fr, sx, cape_w, c, **kw))
     cp.measure()
     pcs = un + pl + pd + skirts + [cp] + cape_trim(cp) + collar() + lb + ornaments([al["breast"], al["plackart"], al["gorget_0"], al["gorget_1"]]) + diadem()
     for p in pcs:
@@ -749,7 +805,7 @@ def outfit(body):
 
 TITLES = {"v1a": "Zelazna Pani v1a - pelny wachlarz stalowych platkow dookola karku",
           "v1b": "Zelazna Pani v1b - kolnierz jak brama: dwa skrzydla platkow, niski srodek na wlosy",
-          "v2": "Zelazna Pani v2 - kolnierz jak brama, dluga peleryna z wieza rodu, grawerowana plyta"}
+          "v3": "Zelazna Pani v3 - szersza brama kolnierza, talia, diadem na wlosach, haftowana wieza pod korona"}
 LAYER_NAMES = {
     "L1_Spod": "pikowane rekawy z welwetu (barwione), kolczuga pod pachami, kolcze nogawice",
     "L2_Plyta": "obojczyk, dopasowany napiersnik z plakartem, plecy, folgi na biodrach, naramienniki z trzech lisci",
@@ -959,7 +1015,7 @@ def build(variant, templates, out, a):
     def on(k):
         return want is None or k in want
     if on("widoki"):
-        K.sheet_render(body, out, f"{variant}_widoki.png", TITLES.get(variant, TITLES["v2"]))
+        K.sheet_render(body, out, f"{variant}_widoki.png", TITLES.get(variant, TITLES["v3"]))
     K.setup_scene((340, 500), 28)
     if on("zblizenie"):
         ims = []
@@ -992,19 +1048,21 @@ def build(variant, templates, out, a):
     _ = scena
 
 
-HAIRS = (("hair_k_bob", "bob", "#2A2226"), ("hair_k_crown", "warkocz-korona", "#C49A5A"), ("hair_k_halfup", "półupięcie", "#3A2A26"), ("hair_k_highpony", "wysoka kitka", "#A8502C"), ("hair_k_waves", "fale", "#6E3E2C"))
+HAIRS = (("hair_k_bob", "bob", "#2A2226"), ("hair_k_crown", "warkocz-korona", "#C49A5A"), ("hair_k_halfup", "półupięcie", "#3A2A26"), ("hair_k_highpony", "wysoka kitka", "#A8502C"),
+         ("hair_k_chignon", "kok niski", "#4A3024"), ("hair_k_lowpony", "niska kitka", "#8A5A34"), ("hair_k_fringe", "grzywka", "#2A2226"), ("hair_k_pixie", "krótkie", "#C49A5A"),
+         ("hair_k_curls", "loki", "#5A2E1E"), ("hair_k_sidebraid", "warkocz z boku", "#A8502C"), ("hair_k_twinbraids", "dwa warkocze", "#4A3024"), ("hair_k_waves", "fale", "#6E3E2C"))
 
 
 def hair_board(body, objs, who, path):
-    """The five hairstyles from behind and from the side, what of them cuts the collar and the cape; a two-handed sword on the back."""
+    """The women's hairstyles from behind and from the side, what of them cuts the collar and the cape; a two-handed sword on the back."""
     for ob in who["hair"]:
         ob.hide_render = True
-    cam = K.setup_scene((360, 480), 24)
+    cam = K.setup_scene((300, 400), 24)
     cam.data.ortho_scale = 4.2
     f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 15)
-    sheet = Image.new("RGB", (360 * 5, 480 * 3 + 30), (34, 38, 48))
+    sheet = Image.new("RGB", (300 * 6, 400 * 5 + 30), (34, 38, 48))
     d = ImageDraw.Draw(sheet)
-    d.text((10, 6), "Żelazna Pani: fryzury kobiece z gry; dół: miecz dwuręczny 4,6 studa na plecach", font=f, fill=(230, 226, 214))
+    d.text((10, 6), "Żelazna Pani: fryzury kobiece z gry; dolny rząd: miecz dwuręczny 4,6 studa na plecach", font=f, fill=(230, 226, 214))
     trees = {}
     dg = bpy.context.evaluated_depsgraph_get()
     for ob in objs:
@@ -1015,11 +1073,12 @@ def hair_board(body, objs, who, path):
         for name, a, b in (r.split(",") for r in ob["piece_ranges"].split(";")):
             fam = name.split("_")[0]
             if fam in ("petal", "cape", "collar", "diadem", "pauldron", "gorget"):
-                trees.setdefault(fam, ([], vs))[0].extend(f_ for f_ in polys if int(a) <= f_[0] < int(b)) if False else trees.setdefault(name, BVHTree.FromPolygons(vs, [f_ for f_ in polys if int(a) <= f_[0] < int(b)]))
+                trees[name] = BVHTree.FromPolygons(vs, [f_ for f_ in polys if int(a) <= f_[0] < int(b)])
         ev.to_mesh_clear()
     sword = None
     for i, (hid, lab, col) in enumerate(HAIRS):
         hs = KW.put_hair(hid, col)
+        bpy.context.view_layer.update()
         n = {}
         for ob in hs:
             vs = [ob.matrix_world @ v.co for v in ob.data.vertices]
@@ -1030,6 +1089,9 @@ def hair_board(body, objs, who, path):
                     n[nm.split("_")[0]] = n.get(nm.split("_")[0], 0) + k
         print("  HAIR", hid, n or "none")
         for j, (yaw, pitch) in enumerate(((180, 0.30), (128, 0.18), (165, 0.45))):
+            if j == 2 and i > 5:
+                continue
+            at = (300 * (i % 6), 30 + 400 * (4 if j == 2 else 2 * (i // 6) + j))
             if j == 2 and sword is None:
                 sword = greatsword()
             for ob in sword or []:
@@ -1039,8 +1101,8 @@ def hair_board(body, objs, who, path):
             cam.location = Vector((0, 0.1, 1.55 if j < 2 else 0.9)) + v * 12
             cam.data.ortho_scale = 4.2 if j < 2 else 6.0
             cam.rotation_euler = (-v).to_track_quat("-Z", "Y").to_euler()
-            sheet.paste(K.render_to(path + ".t.png"), (360 * i, 30 + 480 * j))
-            d.text((360 * i + 8, 36 + 480 * j), lab, font=f, fill=(20, 22, 28))
+            sheet.paste(K.render_to(path + ".t.png"), at)
+            d.text((at[0] + 8, at[1] + 6), lab, font=f, fill=(20, 22, 28))
         for ob in hs:
             bpy.data.objects.remove(ob, do_unlink=True)
     for ob in sword or []:
@@ -1079,7 +1141,6 @@ def pair(body, objs, who, lord, path):
         if ob.name.startswith("Icosphere"):
             ob.hide_render = True
     scena, twarze, _, rz = KW.glowa()
-    from mathutils import Matrix
     s = rz.Sculpt(twarze.FACES["face_stern"][0])
     obs = list(scena.head(s, twarze.FACES["face_stern"][1], "#C68F63", "#4F6F8F").values()) + [scena.brows(s, "brows_2", "#2A2226")]
     for ob in obs:

@@ -182,16 +182,17 @@ def rivets(path, step=0.13, r_=0.018, col=BRASS_L, seed=1):
 
 
 def draw_tower(d, x, y, h, wall, dark, line, lw, crown=True, crown_col=None):
-    """Centre x, y; h: the full height. A footed keep with three merlons on corbels, an arched gate, two slits, courses of
+    """Centre x, y; h: the full height. A footed keep with five merlons on corbels, an arched gate, two slits, courses of
     stone; over it a small spiked crown (the Iron Lord's)."""
-    H = h * (0.74 if crown else 1.0)
+    H = h * (0.80 if crown else 1.0)
     b = y + h / 2
     w = H * 0.27
 
     def Q(a, c):
         return (x + a * H, b - c * H)
-    body = [(-0.36, 0), (-0.36, 0.07), (-0.27, 0.15), (-0.235, 0.62), (-0.35, 0.71), (-0.35, 1.0), (-0.20, 1.0), (-0.20, 0.87), (-0.085, 0.87),
-            (-0.085, 1.0), (0.085, 1.0), (0.085, 0.87), (0.20, 0.87), (0.20, 1.0), (0.35, 1.0), (0.35, 0.71), (0.235, 0.62), (0.27, 0.15), (0.36, 0.07), (0.36, 0)]
+    body = [(-0.36, 0), (-0.36, 0.07), (-0.27, 0.15), (-0.235, 0.62), (-0.35, 0.71), (-0.35, 1.0), (-0.26, 1.0), (-0.26, 0.86), (-0.1975, 0.86),
+            (-0.1975, 1.0), (-0.1075, 1.0), (-0.1075, 0.86), (-0.045, 0.86), (-0.045, 1.0), (0.045, 1.0), (0.045, 0.86), (0.1075, 0.86),
+            (0.1075, 1.0), (0.1975, 1.0), (0.1975, 0.86), (0.26, 0.86), (0.26, 1.0), (0.35, 1.0), (0.35, 0.71), (0.235, 0.62), (0.27, 0.15), (0.36, 0.07), (0.36, 0)]
     pts = [Q(*q) for q in body]
     d.polygon(pts, fill=wall)
     if dark:
@@ -212,17 +213,24 @@ def draw_tower(d, x, y, h, wall, dark, line, lw, crown=True, crown_col=None):
     if line:
         d.line(pts + [pts[0]], fill=line, width=lw, joint="curve")
     if crown:
-        cy, ch, cw = b - H * 1.0 - h * 0.155, h * 0.20, H * 0.60
-        n = 5
-        tips = (0.72, 0.86, 1.0, 0.86, 0.72)
-        q = [(x - cw / 2, cy + ch / 2), (x + cw / 2, cy + ch / 2)]
+        # its hoop sits on the battlements, wider than they are
+        foot, ch, cw, n = b - H * 0.955, h * 0.235, H * 0.77, 5
+        tips = (0.78, 0.86, 1.0, 0.86, 0.78)
+        q = [(x - cw / 2, foot), (x + cw / 2, foot), (x + cw / 2, foot - ch * 0.30)]
         for k in range(n - 1, -1, -1):
             cx = x - cw / 2 + cw * (k + 0.5) / n
-            q += [(cx + cw / n * 0.5, cy + ch * 0.15), (cx, cy + ch / 2 - ch * tips[k])]
-        q.append((x - cw / 2, cy + ch * 0.15))
+            lean = (k - 2) * cw * 0.030
+            q += [(cx + cw / n * 0.5 + lean * 0.5, foot - ch * 0.42), (cx + lean, foot - ch * tips[k])]
+        q += [(x - cw / 2 - cw * 0.03, foot - ch * 0.42), (x - cw / 2, foot - ch * 0.30)]
         d.polygon(q, fill=crown_col or wall)
         if line:
-            d.line(q + [q[0]], fill=line, width=max(1, int(lw * 0.8)), joint="curve")
+            t = max(1, int(lw * 0.8))
+            d.line(q + [q[0]], fill=line, width=t, joint="curve")
+            if dark:
+                d.line([(x - cw / 2, foot - ch * 0.29), (x + cw / 2, foot - ch * 0.29)], fill=dark, width=t)
+                for k in range(n):
+                    cx, r = x + cw * (k - 2) / n, ch * 0.055
+                    d.ellipse((cx - r, foot - ch * 0.15 - r, cx + r, foot - ch * 0.15 + r), fill=dark)
 
 
 def lay_tower(sv, h, wall=SILVER, dark="#1A0D11", line=BRASS, su=0.0, crown=True, thread=True, halo="#1C070D", lw=0.024, relief=0.85, crown_col=BRASS_L):
@@ -231,6 +239,7 @@ def lay_tower(sv, h, wall=SILVER, dark="#1A0D11", line=BRASS, su=0.0, crown=True
         x, y = cv.px(su, sv)
         hp = h * cv.ppu
         w = max(2, int(lw * h * cv.ppu))
+        lum = K.blur(cv.img.mean(axis=2), max(1.5, cv.ppu * 0.03))
         if halo:
             def back(d):
                 for t in range(12):
@@ -241,8 +250,20 @@ def lay_tower(sv, h, wall=SILVER, dark="#1A0D11", line=BRASS, su=0.0, crown=True
         cv.overlay(lambda d: draw_tower(d, x, y, hp, rgb(wall), rgb(dark), rgb(line), w, crown, rgb(crown_col)), relief=relief)
         m = (np.abs(cv.img - before).sum(axis=2) > 0.05).astype(np.float32)
         if thread:
+            # satin stitch: slanting threads laid in courses, each course ending at another place
             n = noise(cv, 0.09, 91)
-            cv.mul(1 + m * (0.11 * np.sin((cv.su * 0.35 + cv.sv) * 2 * math.pi / 0.020) + 0.16 * n))
+            c = cv.su / 0.085 + 0.18 * np.sin(cv.sv * 37)
+            slant = np.where(np.floor(c) % 2 > 0, 1.0, -1.0)
+            t = np.sin((cv.sv + slant * cv.su * 0.45) * 2 * math.pi / 0.026)
+            joint = np.exp(-(((c - np.floor(c)) - 0.5) / 0.10) ** 2)
+            cv.mul(1 + m * (0.17 * t + 0.15 * n - 0.20 * joint))
+            # a round keep, lit from the left; the folds of the velvet run through it, its foot is darker
+            r = np.clip((cv.su - su) / (h * 0.28), -1, 1)
+            q = np.clip(lum / max(1e-3, float(lum.mean())), 0.45, 1.35)
+            cv.mul(1 + m * (0.10 - 0.42 * np.clip(r + 0.25, 0, 1.25) ** 1.5 - 0.10 * np.clip(-r - 0.4, 0, 1)))
+            cv.mul(1 + m * (q - 1) * 0.95)
+            cv.mul(1 - m * 0.20 * np.clip(1 - (cv.sv - sv + h / 2) / (0.5 * h), 0, 1))
+            cv.hgt = cv.hgt + m * 0.12 * t
     return f
 
 
