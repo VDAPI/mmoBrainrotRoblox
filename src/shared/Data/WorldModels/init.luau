@@ -942,8 +942,7 @@ table.insert(PLACEMENTS, {
 	pads = {
 		{ x = 28, y = -36, rIn = 20, rOut = 28, h = 3, material = "Sand" },
 		{ x = -12, y = -34, rIn = 18, rOut = 26, h = 3, material = "Sand" },
-		-- (2026-12-23) the Elite's beach and the group's
-		{ x = -19, y = -31, rIn = 19, rOut = 25, h = 3, material = "Sand" },
+		-- (2026-12-23) the group's beach
 		{ x = 46, y = -35, rIn = 17, rOut = 25, h = 3, material = "Sand" },
 		-- the beach falls to the water between the hull's halves: their holds' floors stay over the sand (audit 2026-12-23)
 		{ x = 3, y = -15, rIn = 8, rOut = 13, h = 2.1, material = "Sand" },
@@ -951,6 +950,8 @@ table.insert(PLACEMENTS, {
 		{ x = 21, y = -9, rIn = 8, rOut = 12, h = 0.8, material = "Sand" },
 		{ x = 13, y = -4, rIn = 8, rOut = 13, h = 0, material = "Sand" },
 		{ x = -12, y = 1, rIn = 11, rOut = 18, h = 0.2, material = "Sand" },
+		-- the Elite's, last: level under all of its round of planks, also where the beach falls to the ships (2026-12-25)
+		{ x = -19, y = -31, rIn = 18.5, rOut = 25, h = 3, material = "Sand" },
 	},
 	clear = 100,
 	persistent = false,

@@ -1,4 +1,4 @@
-"""Wiszacy Most v01 (swiat.wiszacy-most): the Hanging Bridge, the mountain shortcut Mroczny Bor -> Spalone Pustkowia (lvl 45).
+"""Wiszacy Most v03 (swiat.wiszacy-most): the Hanging Bridge, the mountain shortcut Mroczny Bor -> Spalone Pustkowia (lvl 45).
 
 A great suspension bridge of whole trunks, planks and thick ropes over the real chasm of the way `wiszacy_most`
 (Data/Terrain/Passes: rims 29 studs either side of the stream, 48 deep). At the Duskwood end (-Y) the cables hang from
@@ -6,7 +6,8 @@ two leaning trunk towers carved as old forest watchers, among dark spruces, root
 end (+Y) from two leaning basalt spires among scorched rock, embers, charred trees and thorn bushes. The deck's planks
 turn from mossy through grey to charred along the crossing. Halfway a rock pinnacle rises out of the stream beside the
 deck, with a small fighting plateau, a lookout and two needles. Below: the older bridge torn in two, a wrecked cart on
-a ledge. On the Duskwood terrace the toll hut with its invented signs; warning bells, pennants, frayed ropes.
+a ledge. (v03, after a critic's 87: iron only where it carries the bridge, smooth bars for the rails and rods for the back
+stays; the fires of many tongues; no cap of a buried merlon peeping out of a needle.) On the Duskwood terrace the toll hut with its invented signs; warning bells, pennants, frayed ropes.
 
 Units: 1 Blender unit = 1 stud. Origin = where the way crosses the stream, at the deck ends' height (world y 45.4).
 +Y runs along the way towards Ashen, +X is right of the travel (world: south-east). Blender Z up, the GLB is Y up.
@@ -14,7 +15,7 @@ One object per element group (most_<group>), each with its own material slots, o
 1-stud marker cube `world_hanging_bridge_01__ref` sits at the scene origin. The renders' ground is the way's real height
 map with the wider terraces proposed in WPISY.md (teren.txt); it is not in the GLB.
 
-    /tmp/bpyenv/bin/python build.py --ver v01 [--no-render] [--samples 24] [--shots 1234] [--res 50]
+    /tmp/bpyenv/bin/python build.py --ver v03 [--no-render] [--samples 24] [--shots 1234] [--res 50]
 """
 import math
 import os
@@ -36,7 +37,7 @@ def arg(name, default=None):
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 import rzezba as R3  # noqa: E402
-VER = arg('--ver', 'v02')
+VER = arg('--ver', 'v03')
 SAMPLES = int(arg('--samples', '24'))
 RENDER = '--no-render' not in argv
 REF = 'world_hanging_bridge_01'
@@ -221,10 +222,33 @@ def blob(m, c, s, seed, n=10, rot=(0, 0, 0)):
     hull(m, pts, mtx(c, rot))
 
 
+def tongue(m, c, h, r, lean, seed, n=6):
+    """One lick of fire: rings drawn in, turned and bent towards the tip."""
+    rr = random.Random(seed)
+    a0 = rr.uniform(0, 6)
+    rings = []
+    for t, k in ((0.0, .55), (.18, 1.0), (.42, .74), (.7, .34), (1.0, .02)):
+        w = math.sin(t * 5 + a0) * .2 * r
+        rings.append([Vector((c[0] + lean[0] * t * t + w + k * r * math.cos(a0 + t * 1.4 + math.tau * i / n),
+                              c[1] + lean[1] * t * t + k * r * math.sin(a0 + t * 1.4 + math.tau * i / n), c[2] + h * t)) for i in range(n)])
+    loft((m,), rings)
+
+
 def flame(c, s=1.0):
+    """A watch fire: charred logs, a tall leaning tongue with a bright heart, lower ones licking up round it."""
     x, y, z = c
-    cyl('plomien', (x, y, z), 0.5 * s, 1.6 * s, 5, 0.0)
-    cyl('plomien2', (x, y, z), 0.28 * s, 1.0 * s, 4, 0.0, (0, 0, 0.6))
+    for k in range(4):
+        a = math.tau * k / 4 + .5
+        beam('wegiel', (x + .15 * s * math.cos(a), y + .15 * s * math.sin(a), z + .75 * s), (x + .85 * s * math.cos(a), y + .85 * s * math.sin(a), z + .05 * s), .28 * s)
+    sd = int(abs(x) * 10)
+    tongue('plomien', (x, y, z + .1 * s), 2.9 * s, .52 * s, (.42 * s, .2 * s), sd, 6)
+    for k in range(5):
+        a = math.tau * k / 5 + .3
+        tongue('plomien', (x + .42 * s * math.cos(a), y + .42 * s * math.sin(a), z + .1 * s), (1.35 + .28 * (k * 2 % 5) / 2) * s, .27 * s,
+               ((.28 * math.cos(a) + .16) * s, (.28 * math.sin(a) + .08) * s), sd + 3 + k, 5)
+    for k in range(3):       # the bright heart, seen between the tongues
+        a = math.tau * k / 3 + 1.0
+        tongue('plomien2', (x + .5 * s * math.cos(a), y + .5 * s * math.sin(a), z + .1 * s), 1.0 * s, .2 * s, (.1 * s, .05 * s), sd + 20 + k, 4)
 
 
 def lantern(c, size=1.0, light=True, hang=0.0):
@@ -662,6 +686,7 @@ def deck():
             b = HALF + .9
         rot = (deck_slope(y), rr.uniform(-.008, .008), rr.uniform(-.02, .02))
         if i in BROKEN:
+            b = max(b, HALF + .5) if BROKEN[i] > 4 else b      # (its short stub reaches the edge's cross trunk)
             # two stubs with splintered ends; the gap lies right over a trunk, less than a step wide (the collision under
             # it is the deck's own ramp, whole)
             m, xm = plank_mat(y), BROKEN[i]
@@ -784,7 +809,7 @@ def ropes():
         ya, yb = saddle(TOWERS, sx).y, saddle(SPIRES, sx).y
         # the forest's half of the great cable is a laid rope as thick as a man, the burnt land's half iron
         twisted('lina', [cable_pt(sx, ya + (.6 - ya) * i / 21) for i in range(22)], .66, .6)
-        ironchain('metal', [cable_pt(sx, 1.4 + (yb - 1.4) * i / 14) for i in range(15)], 4.4, 2.6, .34)
+        ironchain('metal', [cable_pt(sx, 1.4 + (yb - 1.4) * i / 14) for i in range(15)], 6.0, 2.3, .4)
         # the shackle they meet in: an iron clamp round the rope's bound end
         a, b = cable_pt(sx, -1.6), cable_pt(sx, 1.0)
         limb('metal', a, b, .95, .95, 7)
@@ -808,8 +833,12 @@ def ropes():
         coil('lina2', (A.x, A.y, .7), 2.0, 2, .35, .7, 8)
         T = saddle(SPIRES, sx)
         A = Vector((sx * 23.5, 63.0, 1.8))
-        ironchain('metal', sagged(T, A, 1.8, 10), 5.6, 2.3, .36, 4)
-    # rails: posts leaning out; the forest's of rope with short ties, the burnt land's of chain over an iron line
+        # (a forged rod in three lengths with an eye at each joint: chains only where they carry the deck)
+        pts = sagged(T, A, 1.2, 6)
+        rope('metal', pts, .3, 5)
+        for q, e in ((pts[2], pts[3]), (pts[4], pts[5])):
+            limb('metal', q - (e - q).normalized() * .9, q + (e - q).normalized() * .9, .55, .55, 6)
+    # rails: posts leaning out; the forest's of rope with short ties, the burnt land's of forged bars
     for sx in (-1, 1):
         ys = [-38.0, -31.0] + [-31 + 5.17 * i for i in range(1, 12)] + [31.0, 38.0]
         for i, y in enumerate(ys):
@@ -837,10 +866,10 @@ def ropes():
                 for t in (.33, .67):
                     rope('lina2', [at(t, 4.2), at(t, -.25, 0)], .11, 3)
             else:
-                ironchain('metal', [at(t, 4.1) for t in (0, .5, 1)], 3.0, 1.1, .17, 4)
-                rope('metal', [at(t, 1.9, .2) for t in (0, .5, 1)], .14, 3)
-                for t in (.33, .67):
-                    rope('metal', [at(t, 3.9), at(t, -.25, 0)], .1, 3)
+                # the burnt land's: a hand-thick bar, a thinner one under it, one stay between the posts
+                rope('metal', [at(t, 4.1, .2) for t in (0, .5, 1)], .24, 5)
+                rope('metal', [at(t, 2.0, .2) for t in (0, .5, 1)], .16, 4)
+                rope('metal', [at(.5, 4.0, .2), at(.5, -.25, 0)], .12, 3)
     # frayed ends hanging from the cables
     for k, (sx, y) in enumerate(((-1, -17), (1, -22))):
         p = cable_pt(sx, y)
@@ -929,7 +958,7 @@ def pinnacle():
     # the parapet: a low course and merlons on it, broken here and there; none where the needles close the rim, where
     # the steps climb and towards the deck; a low sill at the head of the ladder up from the stream
     for k, deg in enumerate(range(-139, 146, 11)):
-        if -78 < deg < 6:
+        if -78 < deg < 6 or 30 < deg < 44:      # (there the great needle's foot stands in the rim)
             continue
         a = math.radians(deg)
         if abs(deg - LADDER) < 6:
@@ -1597,10 +1626,9 @@ def chasm_floor():
         p = A.lerp(B, (i + .5) / 9)
         old_plank((p.x + rr.uniform(-.3, .3), p.y, p.z + .12), rr.uniform(6.4, 7.6), (slope, 0, rr.uniform(-.07, .07)), ('deski_m', 'deski2', 'deski_p')[i % 3])
     limb('lupek', (9.6, -13.4, -52), (9.4, -12.4, -40.0), 2.7, 2.0, 6)
-    # loose planks in the gravel, the old chain dropped over the trunk
+    # loose planks in the gravel
     for k, (x, y, rz) in enumerate(((-3.5, -9.0, .5), (-20, -9.6, 1.2), (12.0, -6.5, 2.2), (-28, -12.6, .3), (4.5, 8.0, 2.6))):
         old_plank((x, y, ground(x, y) + .15), 6.0, (.05, .06, rz), ('deski_p', 'deski2', 'deski_m')[k % 3])
-    ironchain('metal', [(-7.5, -4.0, -48.4), (-4.6, -5.4, -47.2), (-3.0, -5.2, -44.6), (-1.6, -5.4, -46.6), (1.8, -6.8, -48.4)], 2.8, 1.6, .26, 4)
     # the stream's boulders
     for k, (x, d, s) in enumerate(((-47, -9.5, 2.6), (-38, -10.5, 2.0), (-25, -11, 2.4), (-17, -9.5, 1.6), (34, -11, 2.6), (41, -9.6, 1.9), (47, -11, 2.8), (38, 9.0, 1.8), (48, 9.4, 2.2), (-31, 7.4, 1.5), (34, 6, 1.4))):
         y = .14 * x + d
@@ -1637,7 +1665,7 @@ def paving():
                     poly(m, [bot[k], bot[e], top[e], top[k]])
     # what lies about the terraces' edges, low: ash in drifts and moss between
     for k, (x, y, a, b) in enumerate(((-9.5, -52, 2.6, 1.6), (9.8, -58, 2.2, 3.0), (-10.5, -68, 3.0, 2.0), (9.6, -73, 2.4, 1.8), (9.8, 51, 2.4, 3.0), (-10.0, 60, 3.0, 2.2), (10.4, 66, 2.6, 2.6), (-9.6, 73, 2.0, 2.8))):
-        blob(('mech', 'mech2')[k % 2] if y < 0 else 'popiol', (x, y, ground(x, y) + .02), (a, b, .3), 960 + k, 9)
+        blob(('mech', 'mech2')[k % 2] if y < 0 else 'popiol', (x, y, min(ground(x + e * a * .7, y + f * b * .7) for e in (-1, 0, 1) for f in (-1, 0, 1)) - .04), (a, b, .24), 960 + k, 9)
 
 
 # ---------------------------------------------------------------- render-only context: the way's real ground

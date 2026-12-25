@@ -1,3 +1,16 @@
+# Wpisy do plików wspólnych: swiat.wieza-wawozu v04 (2026-12-25, po ocenie 85)
+
+- Lewy sztandar węższy i krótszy, cały na murze, z dala od skały.
+- Darń leży na narożnikach półek skalnych (wcześniej kępa wisiała w powietrzu).
+- Na drewnianych schodach zamiast pięciu tarcz jedna tarcza straży i jedna zdobyczna tarczka bandytów.
+- Ślady bandytów: strzały w murze, drzwiach, słupie markizy i baszcie, tablica z listami gończymi (20,2, −45,6), skośne pale
+  (12,3, −33,4), sterta odebranej broni ze sztandarem (17,4, −39,4). Mają pudła kolizji w `collision()`.
+
+27 654 trójkąty, 58 siatek (największa 2 160), obrys x −23,8…37,6, y −47,6…13,4, z −2,5…55,3. Dane ustawienia bez zmian.
+Rendery: `v03_gracz.jpg` (przed), `v04_gracz.jpg`, `v04_przed_po.jpg`.
+
+---
+
 # Wpisy do plików wspólnych: swiat.wieza-wawozu v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry.
