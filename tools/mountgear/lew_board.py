@@ -25,8 +25,8 @@ CLOSE = [("zad i zagiel", 150, 28, (0.1, 3.5, 1.5), 3.6), ("maska i monety", 35,
 
 
 def setup(title, old, close=None, **cfg):
-    LB.CFG.update(title=title, old=old, style="lion", saddle=(0, 3.6, 0.55), close=close or CLOSE, **cfg)
-    LB.NOT_WORN = NOT_WORN
+    LB.CFG.update({**dict(title=title, old=old, style="lion", saddle=(0, 3.6, 0.55), close=close or CLOSE), **cfg})
+    LB.NOT_WORN = cfg.get("not_worn", NOT_WORN)
     if getattr(W.Rider, "lion", False):
         return
     sit = W.Rider.sit
@@ -52,7 +52,7 @@ def capes(h, baked, frames, riders):
     me.loop_triangles.foreach_get("vertices", tri)
     tri = tri.reshape(-1, 3)
     part = np.array([p.part for p in baked.st.pieces])[baked.piece[tri[:, 0]]]
-    sail = np.isin(baked.piece, [i for i, p in enumerate(baked.st.pieces) if p.part in ("Zagiel", "Promienie") or p.name.startswith("tasselt")])
+    sail = np.isin(baked.piece, [i for i, p in enumerate(baked.st.pieces) if p.part in ("Zagiel", "Promienie", "Zebra") or p.name.startswith("tasselt")])
     out = {}
     for n, r in riders.items():
         res = out[n] = {"odstep_zagla": 9.0}
@@ -68,7 +68,7 @@ def capes(h, baked, frames, riders):
                 for q, _ in gear.overlap(bv):
                     cross.setdefault(str(part[q]), set()).add(q)
                 res[tag] = {k: len(x) for k, x in cross.items()}
-                near = min((bv.find_nearest(Vector(q.tolist()))[3] or 9.0) for q in G0[sail])
+                near = min((bv.find_nearest(Vector(q.tolist()))[3] or 9.0) for q in G0[sail]) if sail.any() else 9.0
                 res["odstep_zagla"] = round(min(res["odstep_zagla"], near), 3)
         r.show(False)
     return out
@@ -268,7 +268,7 @@ def run(h, baked, paths, a, frames, info):
             n.show(False)
         pose(h, baked, body, None)
         json.dump(info, open(os.path.join(out, f"{v}_pomiary.json"), "w"), ensure_ascii=False, indent=1)
-    mid = (0.05, 2.75, 0.0)
+    mid, wide = CFG.get("mid", (0.05, 2.75, 0.0)), CFG.get("wide", 6.9)  # (another animal sets its own)
     hi = 0.4 if a.fast else 1.0
 
     def views(name, res, samples, cols, shots, title=None):
@@ -291,9 +291,9 @@ def run(h, baked, paths, a, frames, info):
             W.sheet(ims, cols, f(name), title)
         return ims
     if want("sheet"):
-        views("widoki", (640, 600), 28, 3, [(lab, y, p, mid, 6.9, stand, None) for lab, y, p in (
+        views("widoki", (640, 600), 28, 3, [(lab, y, p, mid, wide, stand, None) for lab, y, p in (
             ("przod", 0, 8), ("bok", 90, 4), ("3/4 przod", 38, 14), ("tyl", 180, 14), ("3/4 tyl", 145, 24))]
-            + [("galop", 118, 12, (0, 2.7, 0), 7.6, gal[3], None)], f"{CFG['title']} {v}: {info['trojkaty']} trojkatow")
+            + [("galop", 118, 12, CFG.get("mid", (0, 2.7, 0)), wide + 0.7, gal[3], None)], f"{CFG['title']} {v}: {info['trojkaty']} trojkatow")
     if want("peek"):
         views("peek", (800, 680), 10, 3, [("", y, p, t, o, stand, None) for y, p, t, o in (
             (180, 32, (0, 3.4, 1.0), 4.4), (125, 20, (0, 3.2, 0.6), 4.6), (25, 10, (0, 3.2, -1.8), 4.6))]
@@ -325,7 +325,7 @@ def run(h, baked, paths, a, frames, info):
                 cam = W.scene((1280, 720), 16 if a.fast else 32, sky=(0.36, 0.42, 0.55), strength=0.7)
                 gr = W.ground()
                 for yaw in (158, 180):
-                    W.aim(cam, (0, 4.4, 0.3), yaw, 35, dist=35, fov=70)
+                    W.aim(cam, CFG.get("player", (0, 4.4, 0.3)), yaw, 35, dist=35, fov=70)
                     ims.append((nm, g, yaw, W.shot(f("t"))))
                 bpy.data.objects.remove(gr, do_unlink=True)
             r.show(False)
@@ -343,7 +343,7 @@ def run(h, baked, paths, a, frames, info):
         d.text((12, 10), f"{v}: kamera gracza 1:1, 35 studow, 35 stopni (nizej x2)", fill=(230, 226, 214), font=W.font(18))
         S.save(f("kamera_gracza"))
     if want("before"):
-        sh = [("PO", y, p, mid, 6.9, None, None) for y, p in ((38, 14), (150, 26))]
+        sh = [("PO", y, p, mid, wide, None, None) for y, p in ((38, 14), (150, 26))]
         new = views(None, (800, 700), 28, 2, sh)
         baked.ob.hide_render = True
         before = set(bpy.data.objects)
@@ -367,9 +367,9 @@ def run(h, baked, paths, a, frames, info):
         views("peleryny", (560, 520), 16, 4, sit, f"{CFG['title']} {v}: trzy najszersze i najdluzsze peleryny gry {CFG.get('beside', 'przy zaglach')}")
     if want("gaps"):  # what a gallop opens behind the shoulder plates and under the apron
         by = dict(frames)
-        views("szczeliny", (640, 560), 20, 4, [(f"{g}: {lab}", y, p, t, o, by[g], None) for g in ("galop0", "galop3", "galop5") for lab, y, p, t, o in (
+        views("szczeliny", (640, 560), 20, 4, [(f"{g}: {lab}", y, p, t, o, by[g], None) for g in ("galop0", "galop3", "galop5") for lab, y, p, t, o in CFG.get("gaps", (
             ("bok", 90, 4, (0, 3.0, -0.95), 2.5), ("3/4 przod", 50, 14, (0.6, 3.1, -1.0), 2.6),
-            ("drugi bok, 3/4 tyl", 235, 18, (-0.6, 3.2, -0.8), 2.8), ("z gory zza siodla", 160, 42, (0, 3.9, -0.6), 3.0))],
+            ("drugi bok, 3/4 tyl", 235, 18, (-0.6, 3.2, -0.8), 2.8), ("z gory zza siodla", 160, 42, (0, 3.9, -0.6), 3.0)))],
               f"{CFG['title']} {v}: szczeliny za naramiennikiem i pod fartuchem w galopie")
     if want("shoulder"):  # the shoulder plates in every frame of the gallop, from both sides
         views("naramiennik_galop", (480, 420), 14, 5, [(f"{t}, {lab}", y, 8, (0, 3.1, -1.2), 2.3, x, None) for lab, y in (("bok", 85), ("drugi bok", 275)) for t, x in frames if t.startswith("galop")],
@@ -379,7 +379,7 @@ def run(h, baked, paths, a, frames, info):
         sc = bpy.context.scene
         sc.render.film_transparent = True
         pose(h, baked, body, None)
-        W.aim(cam, (0.05, 2.75, 0.05), 40, 22, ortho=CFG.get("icon", 6.7))
+        W.aim(cam, CFG.get("icon_mid", (0.05, 2.75, 0.05)), 40, 22, ortho=CFG.get("icon", 6.7))
         sc.render.image_settings.color_mode = "RGBA"
         sc.render.filepath = f("ikona")
         bpy.ops.render.render(write_still=True)
