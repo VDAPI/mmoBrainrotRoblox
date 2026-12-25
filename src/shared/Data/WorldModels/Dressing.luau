@@ -202,7 +202,7 @@ local DRESSING: { Dressing } = {
 			{ piece = "zebra", at = { -66, -50 }, yaw = 80 },
 			{ piece = "misa", at = { -44.6, -122.3 }, yaw = 175 },
 			{ piece = "gniazdo", at = { 67.2, -67.8 }, yaw = 315 },
-			{ piece = "kolumna", at = { 42, -56.5 }, yaw = 0 },
+			{ piece = "kolumna", at = { 46, -56.5 }, yaw = 0 },
 			{ piece = "oreze", at = { 33.3, -125.3 }, yaw = 165 },
 		},
 	},

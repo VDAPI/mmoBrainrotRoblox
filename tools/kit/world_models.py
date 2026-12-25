@@ -535,7 +535,7 @@ SPECS = {
             box((16.2, 29.4), (-34.1, -20.9), (0, 5.5)),
             box((-28.3, -17.3), (-33, -22), (5.5, 22)),
             box((17.3, 28.3), (-33, -22), (5.5, 18.5)),  # the headless one
-            rotated_box(21.5, -40.8, 4.3, 1.8, (-0.5, 5.2), 63),  # its head in the snow, the muzzle towards the way
+            rotated_box(21.2, -41.4, 3.6, 1.7, (-0.5, 5.2), 63),  # its head in the snow, the muzzle towards the way
             # the waymark posts by the path and the baskets of cold fire at the stairs' foot
             box((-8.6, -6.4), (-51.1, -48.9), (0, 6.4)),
             box((6.4, 8.6), (-54.1, -51.9), (0, 6.4)),
@@ -594,8 +594,8 @@ SPECS = {
             *[cyl((sx * 30.6, 31.6), 3.2, (13.3, 24)) for sx in (-1, 1)],
             # the east court's south-east edge (build.py nest_edge): the leaning stone with the sign and the broken rib by the
             # walls' ends; the low spine in the snow between them is walked through, like the paving
-            rotated_box(35.6, -81.79, 2.3, 1.2, (-1, 10), 21),
-            cyl((49.97, -63.15), 1.3, (-1, 9)),
+            rotated_box(34.0, -81.1, 1.3, 0.7, (-1, 10), 20),
+            cyl((46.9, -63.5), 0.9, (-1, 9)),
         ],
     },
 }

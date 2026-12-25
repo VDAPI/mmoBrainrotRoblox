@@ -128,7 +128,7 @@ Druga część: dwa dawne `landmark` są teraz obozami (`role = "camp"`), a pos�
 | `ice_watch` | 1,4 | 17,5 / 14,3 | 37,5 / 36,2 | 25,2 / 21,0, Elita | 67 / 20 |
 | `giant_statues` | 1,42 | 17,1 / 11,7 | 24,2 / 16,4 | strażnicy szlaku (`WayDangers`) | 30 / – |
 
-- `dragon_temple` od v02 modelu (bruk, wyrm wokół Elity, żebra nad drogą): koła 25,7 / 24,8, wejście 27, plac do elity 18.
+- `dragon_temple` od v02 modelu (bruk, wyrm wokół Elity, żebra nad drogą): koła 25,6 / 24,8, wejście 27, plac do elity 18.
 - `dragon_temple`: pole przed schodami wyrównane do drugiego tarasu (`flats`), smocze pomioty na wschód od ścieżki, Elita
   na zachód. Schody i kotwica zadania `temple_colossus` zostały w tym samym miejscu, model urósł od nich na północ.
 - `ice_watch`: przesunięta o 26 na południe, bo jej północny róg dotykałby kurhanu Hrimvalda. Rycerze stoją przed
