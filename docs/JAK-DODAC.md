@@ -626,6 +626,8 @@
   wyłączony: własne wagi). Test `layeredlook.spec`.
 - **Stary strój przerobiony na ciało B** (R11): `{ bodyB = "<id>" }` przy tym samym wpisie w `Data/Cosmetics` (id i źródło bez zmian),
   wpis w `OutfitsB`, obraz kafelka `kosmetyki/<id kosmetyku>_b` w nowym arkuszu (stary obraz zostaje do jego wgrania).
+- **Strój męski albo kobiecy** (2026-12-25): id w tabeli `BODY` w `Data/Cosmetics` (brak = pasuje obu), odpowiednik dla drugiej płci w `PAIRS`
+  (męski → kobiecy; kupno jednego daje oba). Nowe wołanie `outfitOf` / `canEquip` / `applySet` dostaje `CharacterLook.fitOf(look)`.
 - **Podstawowy strój klasy** (R10): `bodyB` przy `kit` w `Data/ClassLooks`, wpis w `OutfitsB`, obraz kafelka `outfit_class_<klasa>`.
 - **Ciało B / strój warstwowy na ciele B** (postac R02, 2026-12-16): strój modelowany na `tools/postac/cialo_b.py`
   (moduł `tools/postac/stroje/<id>.py`, warstwy jako obiekty skórowane na kości R15, GLB + mapy kolor / normal / MR),

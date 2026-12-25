@@ -125,6 +125,9 @@ export type LevelUp = { style: LevelUpStyle, color: string, color2: string? }
 -- body B outfit (BODY_B_DYES below), nil = `main`.
 export type Dye = { main: string, second: string?, bodyB: string? }
 
+-- The character an outfit is cut for (character.look.sex; Logic/CharacterLook.fitOf).
+export type Sex = "m" | "f"
+
 export type Def = {
 	id: string,
 	kind: Kind,
@@ -159,6 +162,12 @@ export type Def = {
 	-- S132 (DESIGN-17 §9a): outfits only
 	class: string?, -- the class that may wear it (nil = every class)
 	outfit: ClassLooks.OutfitSpec?, -- the full look (nil: built from color / color2 / parts)
+	-- 2026-12-25, outfits only (set from the tables at the end): `body` = who it is cut for (nil: both), `pair` = the same
+	-- outfit for the other sex (owning one is owning both, Logic/CosmeticRules.ownsIn), `retiring` = an old block-body outfit
+	-- that will leave the game (data only: the shop still sells it)
+	body: Sex?,
+	pair: string?,
+	retiring: boolean?,
 	-- owner 2026-12-07: kind "look" only, the creator choice it unlocks (Logic/CharacterLook.FIELDS key, choice id)
 	unlock: { field: string, choice: string }?,
 }
@@ -2507,12 +2516,37 @@ local BODY_B_DYES: { [string]: string } = {
 	dye_caravan_teal = "#2A7E84",
 }
 
+-- 2026-12-25 (owner: a man / woman switch, outfits told apart): the outfits cut for one sex; the rest fit both.
+local BODY: { [string]: Sex } = {
+	outfit_b_zelazny_lord = "m",
+	outfit_b_najemnik_polnocy = "m",
+	outfit_b_mieszczanin = "m",
+	outfit_b_szlachcic = "m",
+	outfit_lc_tailcoat_count = "m",
+	outfit_lc_nightlord_black = "m",
+	outfit_lc_rose_starry = "f",
+}
+-- man's outfit -> woman's outfit
+local PAIRS: { [string]: string } = {
+	outfit_lc_tailcoat_count = "outfit_lc_rose_starry",
+}
+
 local byId: { [string]: Def } = {}
 for _, def in LIST do
+	if def.kind == "outfit" then
+		def.body = BODY[def.id]
+		local painted = def.outfit ~= nil and def.outfit.bodyB ~= nil
+		if def.price > 0 and def.obtain == nil and def.free ~= true and not painted then
+			def.retiring = true
+		end
+	end
 	if def.dye then
 		def.dye.bodyB = BODY_B_DYES[def.id]
 	end
 	byId[def.id] = def
+end
+for man, woman in PAIRS do
+	byId[man].pair, byId[woman].pair = woman, man
 end
 
 local KINDS: { Kind } = {

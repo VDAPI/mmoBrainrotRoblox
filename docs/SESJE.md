@@ -18938,3 +18938,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Widmowy jeleń i gargulec (2026-12-25)
 - Modele z Blendera, mapy kości i ruch: `Data/MonsterRigs`, `Data/MonsterStyles/Stag`, `Data/MonsterStyles/Gargoyle`, testy `stagmotion`, `gargoylemotion`, import `tools/studio/import_spectral_stag.luau` i `import_gargoyle.luau`. Gatunki są wyłączone do importu. Bez Studio.
+
+## Stroje męskie i kobiece (2026-12-25)
+- `Data/Cosmetics` (`BODY`, `PAIRS`, `retiring`), `Logic/CharacterLook` (`sexOf`, `fitOf`, `outfitBranch`, `allowed` / `outfitOf` / `resolve` z płcią), `CosmeticRules.ownsIn` (para), `Premium` (`canEquip`, `applySet`, `snapshotOutfit`), `WardrobeShelf.body`; `CosmeticService`, `CharacterService`, garderoba (cudzy strój szary z „Dla kobiety” / „Dla mężczyzny”), sklep, podglądy. Test `outfitsex.spec`. Bez Studio.

@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Cards = require(script.Parent.Cards)
+local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local CosmeticData = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
@@ -102,7 +103,12 @@ local function kindText(use: Fusion.Use, def: CosmeticData.Def): string
 	local kind = Text.get(use, `wardrobe.kind.{def.kind}`)
 	local class = if def.class then Classes.get(def.class) else nil
 	if class then
-		return `{kind} · {Text.get(use, "wardrobe.onlyFor", { class = Text.get(use, class.nameKey) })}`
+		kind = `{kind} · {Text.get(use, "wardrobe.onlyFor", { class = Text.get(use, class.nameKey) })}`
+	end
+	-- 2026-12-25: an outfit of the other sex says so before it is bought (a pair gives this character's one too)
+	local sex = CharacterLook.fitOf(use(State.Value({ "character", "look" })))
+	if sex and def.body and def.body ~= sex and not def.pair then
+		kind = `{kind} · {Text.get(use, `wardrobe.forBody.{def.body}`)}`
 	end
 	return kind
 end

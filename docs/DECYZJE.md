@@ -9204,3 +9204,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   dla Robloxa zakład; zamiast nich złoto) ani ekwipunek (bez pay to win), nic nie jest dostępne tylko ze skrzynki. Lista i szanse liczą się dla konkretnego gracza (bez rzeczy, które
   ma albo których nie założy), a serwer odmawia, gdy szanse zmieniły się od pokazania. Średnia wartość jest wyższa od ceny. Otwieranie bez bębna i bez „prawie wygranej”.
 - 2026-12-25 (potwory Boru): widmowy jeleń (`undead`, szarża, Ostępy i Niedźwiedzie Kotliny 20–29) i gargulec (`elemental`, pancerz, wolny, Krwawe Urwiska 38–45) mają modele i ruch. Do gry wchodzą razem z powiększonym Borem, po imporcie modeli (`art/zespol/potwory/<potwór>/WPISY.md`).
+
+- 2026-12-25 (stroje męskie i kobiece): `body`, `pair`, `retiring` w `Data/Cosmetics`. Bez `body` strój pasuje obu płciom; z pary wystarczy mieć jeden, drugi jest też twój i sklep go nie sprzeda. Dopóki `Config.SexSwitch` = false, nic się nie filtruje; włącza to wątek kreatora razem z przełącznikiem (`look.sex`).
+- 2026-12-25: strój noszony kobiety trzyma `cosmetics.classOutfitsF` (klasa → strój), mężczyzny dalej `classOutfits`; bez migracji (reconcile). `retiring` mają 64 stare stroje na sprzedaż bez modelu ciała B, na razie sama informacja, sklep je sprzedaje.
