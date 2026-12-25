@@ -3,7 +3,7 @@ Signature, seen past the rider: LOOT, not the same on both sides. On -X a round 
 its rim gone; on +X a leather sheath full of taken weapons (axe, sword, spear) that fan out and up beside the rider. Between them iron plates with
 spikes on the rump and long torn crimson war strips that stream over the haunches.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I warg_najezdzca.py --variant v2 --out DIR [--only raw,ride | tris | measure | ...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I warg_najezdzca.py --variant v3 --out DIR [--only raw,ride | tris | measure | ...] [--fast]
 
 Boards beside those of lew_board.py: `ride` = vN_widoki (with riders), `run` = vN_galop. Saddle, girth, stirrups, collar and apron come from
 warg_baza.py; `bar`, `sway`, `claws`, `spline` from warg_kosc.py; `spur` from lew_wojna.py. Crimson is cloth and dyed hide only, dry and matt,
@@ -25,7 +25,7 @@ from warg_kosc import BoneWarg, spline  # noqa: E402
 import lew_wojna as WL  # noqa: E402
 
 IRON, IRON_L, IRON_E, CREASE, SOOT = "#403F42", "#75787D", "#B4B8BC", "#0F0F11", "#1A1918"  # #151515 of Data/Cosmetics is its shade
-CRIMSON, BLACK, THREAD = "#781E1C", "#1D1A19", "#B99763"  # #7A1414 of Data/Cosmetics; brighter reads as fire or worse
+CRIMSON, BLACK, THREAD = "#691A18", "#1D1A19", "#B99763"  # #7A1414 of Data/Cosmetics; brighter reads as fire or worse
 OX, OX_D, OX_RUB = "#54211B", "#3E1814", "#94584A"  # the oxblood hide
 HIDE, HIDE_RUB, SEAM = "#2C221D", "#7C5F48", "#A8906A"
 SLATE, CHALK, WOOD, BRASS = "#465C6C", "#CBBB94", "#6B4C33", "#94733E"
@@ -34,6 +34,9 @@ SLATE, CHALK, WOOD, BRASS = "#465C6C", "#CBBB94", "#6B4C33", "#94733E"
 if "blackiron" not in K.SLOTS:
     K.SLOTS.append("blackiron")
 K.SLOT_PROPS["blackiron"] = (0.56, 0.50, 0.0, 0.0)
+if "whetted" not in K.SLOTS:
+    K.SLOTS.append("whetted")
+K.SLOT_PROPS["whetted"] = (0.48, 0.12, 0.0, 0.0)  # the loot's blades: ground steel that keeps its own light tone, a mirror takes the grey of the road
 
 
 # ---------------------------------------------------------------------------------------------------------- painters
@@ -67,9 +70,9 @@ def lay_thorn():
     def f(cv):
         n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.05), np.random.default_rng(3))
         g = np.abs(np.modf(cv.U * 4 + 0.5)[0] - 0.5) * 2
-        cv.img = (np.broadcast_to(P.hexf(IRON_L), cv.img.shape) * (0.92 + 0.12 * n)[..., None]).astype(np.float32)
+        cv.img = (np.broadcast_to(P.hexf(IRON_L), cv.img.shape) * (0.66 + 0.12 * n)[..., None]).astype(np.float32)
         cv.img = L.mix(cv.img, SOOT, 0.9 * smooth(0.55, 0.05, cv.V + 0.12 * n))
-        cv.img = L.mix(cv.img, "#E4E8EB", np.clip(0.70 * smooth(0.45, 1.0, cv.V) + 0.45 * smooth(0.72, 0.95, g) * smooth(0.1, 0.4, cv.V), 0, 0.95))
+        cv.img = L.mix(cv.img, "#A9AFB5", np.clip(0.25 * smooth(0.60, 1.0, cv.V) + 0.75 * smooth(0.72, 0.95, g) * smooth(0.1, 0.4, cv.V), 0, 0.95))
     return f
 
 
@@ -162,7 +165,7 @@ def lay_axe():
         n = P.value_noise(cv.h, cv.w, max(2, cv.ppu * 0.03), np.random.default_rng(44))
         k = smooth(0.52, 0.56, cv.V + 0.02 * n)
         cv.img = L.mix(cv.img, CREASE, np.exp(-((cv.V - 0.52) / 0.018) ** 2) * 0.7)
-        cv.img = L.mix(cv.img, "#A9AFB5", k * 0.92)
+        cv.img = L.mix(cv.img, "#D3D6D7", k * 0.96)
         cv.img = L.mix(cv.img, "#EDF1F3", smooth(0.90, 0.99, cv.V) * 0.9)
         cv.hgt = cv.hgt * (1 - k) - 0.4 * np.exp(-((cv.V - 0.52) / 0.02) ** 2)
     return f
@@ -229,15 +232,15 @@ def styles():
     st["round"] = iron(52, [lay_round()], rim=0.0, dents=0.4)
     st["boss"] = iron(58, [lay_round((0.55, 0.86), 8)], rim=0.0, dents=0.6)
     st["axe"] = iron(59, [lay_axe()], rim=0.0, dents=0.7, dens=1.2)
-    st["blade"] = dict(none, col="#9AA1A8", layers=[L.lay_grad([(0, "#5C6066"), (0.4, "#A4ABB1"), (1, "#E6EAED")]), WL.lay_edges()])
+    st["blade"] = dict(none, col="#9AA1A8", layers=[L.lay_grad([(0, "#8C9094"), (0.35, "#CDD0D1"), (1, "#F2F3F1")]), WL.lay_edges()])
     st["brass"] = dict(none, col=BRASS, layers=[L.lay_dents(3, 5, (0.03, 0.07), 0.25), L.lay_edge_wear("#D9BC7C", 0.6, 0.010, 4)])
-    st["haft"] = dict(none, col="#80603F", layers=[WL.lay_wood(3)])
+    st["haft"] = dict(none, col="#94704A", layers=[WL.lay_wood(3)])
     st["shield"] = dict(none, col=WOOD, layers=[lay_shield()])
     st["grip"] = leather("#4A2A20", 61, layers=[lay_wound(0.042)], stitch=False, rub=0.3)
     st["thong"] = leather(HIDE, 50, layers=[lay_light_rim(0.028, HIDE_RUB), L.lay_stitches((0.045,), ends=False, col=SEAM, seed=5)], stitch=False, rub=0.35, rub_col=HIDE_RUB)
     st["sheath"] = leather("#37281F", 62, layers=[lay_grain(0.05, 5, col=HIDE_RUB), lay_sheath()], stitch=False, rub=0.30, rub_col=HIDE_RUB)
     for k in range(3):
-        st["war%d" % k] = dict(kind="cloth", col=(CRIMSON, "#862622", "#6A1B19")[k], weave=0.07, weave_period=0.036, mottle=0.03, slub=0.03, fold_amount=0.0, edge_light=0.0, layers=[lay_strip(k)])
+        st["war%d" % k] = dict(kind="cloth", col=(CRIMSON, "#75211E", "#5D1816")[k], weave=0.07, weave_period=0.036, mottle=0.03, slub=0.03, fold_amount=0.0, edge_light=0.0, layers=[lay_strip(k)])
     # the oxblood hide over the old harness and the rump: matt grain, pale rubbed edges
     st["zad"] = leather(OX, 51, layers=[lay_grain(0.046, 1, col=OX_RUB), lay_light_rim(0.045, OX_RUB), L.lay_stitches((0.10,), col=SEAM, seed=6)], stitch=False, rub=0.30, rub_col=OX_RUB)
     st["collar"] = leather(OX, 52, layers=[lay_grain(0.046, 2, col=OX_RUB, tall=tall_collar), L.lay_stitches((0.075,), col=SEAM, seed=7)], stitch=False, rub=0.30, rub_col=OX_RUB)
@@ -300,7 +303,7 @@ class RaiderWarg(BoneWarg):
                       thick=thick, sides="tb", dens=1.0, share=style if style == "thong" else None)
         self.st.pieces[-1].turned = np.ones(self.st.pieces[-1].turned.shape, bool)
 
-    def rag(self, name, path, broad, w, style, bind, part="Pasy", thick=0.013, seed=0):
+    def rag(self, name, path, broad, w, style, bind, part="Pasy", thick=0.017, seed=0):
         """A torn strip of cloth with two real sides: a flat closed band, its end torn on the slant. broad = the way of its width per point."""
         path = np.asarray(path, float)
         n = len(path)
@@ -312,14 +315,21 @@ class RaiderWarg(BoneWarg):
         for i in range(n):
             x = unit(broad[i] - d[i] * (broad[i] @ d[i]))
             y = np.cross(d[i], x)
-            c = 0.018 * math.sin(i * 1.3 + seed)  # a soft trough down its middle
+            c = 0.018 * math.sin(8 * i / (n - 1) + seed)  # a soft trough down its middle
             rows.append([path[i] + x * w[i] * a + y * (c * (abs(a) < 0.5) + h * thick) for a, h in ((-1, 1), (0, 1), (1, 1), (1, -1), (0, -1), (-1, -1))])
         rows = np.array(rows)
+
+        def whole(pos, at=bind):
+            """Each row of the band moves as one, and evenly from the root to the end: weights read point by point let the leg fold one face
+            through the other."""
+            pos, w, u = np.asarray(pos, float), at(path), np.linspace(0, 1, n)[:, None]
+            w = w[:1] * (1 - 0.8 * u) + w[-3:].mean(0) * 0.8 * u
+            return w[np.linalg.norm(pos[:, None] - path[None], axis=2).argmin(1)]
         for a, dn in ((0, r.uniform(0.02, 0.14)), (1, r.uniform(-0.16, -0.05)), (2, r.uniform(0.0, 0.12))):  # torn: two tongues, a tear between them
             for j in (a, 5 - a):
                 rows[-1, j] += d[-1] * dn
         # U: 0.25 and 0.75 = the middles of the two faces
-        self.st.grid(name, rows, "canvas", style, bind, part, closed=True, uv="norm", share=style, dens=1.0, caps=(rows[0].mean(0), rows[-1].mean(0)))  # (closed at both ends: its volume tells the outer side; no `tube_path`, a band this thin has no middle to look from)
+        self.st.grid(name, rows, "canvas", style, whole, part, closed=True, uv="norm", share=style, dens=1.0, caps=(rows[0].mean(0), rows[-1].mean(0)))  # (closed at both ends: its volume tells the outer side; no `tube_path`, a band this thin has no middle to look from)
 
     # ------------------------------------------------------------------------------------------------ the rump
     def crupper(self):
@@ -348,29 +358,30 @@ class RaiderWarg(BoneWarg):
                 self.st.plate(f"rump{sd}{k}", rows[:, ::sd], "warsteel", "rump%d" % k, self.b_croup, "Zad", nn[:, ::sd], thick=0.055, roll=0.010, sides="blr", dens=1.05, share="rump%d" % k)
                 p, n = self.cr(v0 + ln * 0.66, (t0 + (t1 - t0) * 0.80) * sd, 0.14)
                 back = unit(self.cr(v0 + ln, (t0 + (t1 - t0) * 0.80) * sd, 0.14)[0] - p)
-                self.spur(f"r{sd}{k}", p, n + back * (0.95, 0.60, 0.80)[k] + V(sd * 0.50, 0, 0), (0.30, 0.42, 0.26)[k], (0.105, 0.110, 0.095)[k], self.rigid(p, self.croup_skin), f"rump{sd}{k}",
+                self.spur(f"r{sd}{k}", p, n + back * (0.95, 0.60, 0.80)[k] + V(sd * 0.50, 0, 0), (0.30, 0.42, 0.18 if sd < 0 else 0.26)[k], (0.105, 0.110, 0.095)[k], self.rigid(p, self.croup_skin), f"rump{sd}{k}",
                           up=back, snap=(sd, k) == (-1, 0), bend=0.16 if (sd, k) == (1, 1) else 0.0)
 
     # the strips: place along the croup, t of the root, length, half width, how far out / back its end flies, colour
-    WAR = ((0.05, 0.80, 1.00, 0.175, 0.30, 0.30, 0), (0.28, 0.80, 1.24, 0.190, 0.40, 0.44, 1), (0.52, 0.74, 1.04, 0.170, 0.44, 0.58, 2), (0.76, 0.54, 1.26, 0.165, 0.40, 0.62, 0))
+    WAR = ((0.08, 0.80, 1.04, 0.245, 0.32, 0.30, 0), (0.39, 0.79, 1.28, 0.260, 0.44, 0.46, 1), (0.72, 0.58, 1.18, 0.235, 0.44, 0.62, 2))
 
     def strips(self):
-        """Four long broad war strips a side, sewn under the hem of the hide; they turn from the flank to the wind, so the player behind sees them broad."""
+        """Three long broad war strips a side, sewn under the hem of the hide; they turn from the flank to the wind and 30 degrees on toward the side, so
+        they are broad for the player behind and for one who looks from aside."""
         r = np.random.default_rng(14)
         for sd in (-1, 1):
             for i, (v, t, ln, w, ox, oz, c) in enumerate(self.WAR):
                 if sd > 0:
-                    ln *= (1.08, 0.86, 1.14, 0.88)[i]
+                    ln *= (1.08, 0.86, 1.12)[i]
                 p, n = self.cr(v, t * sd, 0.085)
-                s = np.linspace(0, 1, 7)
+                s = np.linspace(0, 1, 12)  # (rows this close: with a stronger twist between two rows one face of the band cuts through the other)
                 wob = 0.05 * np.sin(s * 5 + i * 1.7 + sd) * s
                 path = np.array([p + V(sd * (ox * u ** 1.2 + 0.03 * math.sin(u * math.pi) + b), -ln * u, oz * u ** 1.6 + b) for u, b in zip(s, wob)])
-                k = smooth(0.0, 0.7, s)[:, None]
-                broad = V(0, 0, 1) * (1 - k) + V(sd * 0.92, 0.1, 0.38) * k
+                k = smooth(-0.1, 0.95, s)[:, None]
+                broad = V(0, 0, -1) * (1 - k) + V(sd * 0.87, 0.1, -0.50) * k
                 self.rag(f"war{sd}{i}", path, broad, w * (0.85 + 0.25 * s) * r.uniform(0.92, 1.08), "war%d" % c, L.surface_bind(self.st, self.croup_skin, 60), seed=i + 10 * (sd > 0))
 
     # ------------------------------------------------------------------------------------------------ the loot
-    SHIELD = V(-1.50, 2.44, 1.58), V(-0.36, 0.36, 0.86), 0.64  # its middle, where its face looks, radius
+    SHIELD = V(-1.84, 2.27, 1.64), V(-0.36, 0.36, 0.86), 0.78  # its middle, where its face looks, radius
 
     def shield(self):
         """A round shield of boards with an iron rim: a piece of the rim side is gone (`BITE`), the rim stands open there with one end bent out. It hangs
@@ -403,8 +414,8 @@ class RaiderWarg(BoneWarg):
         arc = np.array([c + way[i] * R * 1.0 + n * (bulge(1) - 0.020) for i in k])
         arc[-1] += way[k[-1]] * 0.09 + n * 0.10
         arc[-2] += way[k[-2]] * 0.02 + n * 0.02
-        st.tube("shieldrim", arc, 0.048, "warsteel", "ironbar", b, "Tarcza", sides=5)
-        self.disc("shieldboss", c + n * (bulge(0) - 0.045), n, 0.175, "boss", b, "Tarcza", dome=0.115, th=0.03)
+        st.tube("shieldrim", arc, 0.054, "warsteel", "ironbar", b, "Tarcza", sides=5)
+        self.disc("shieldboss", c + n * (bulge(0) - 0.045), n, 0.205, "boss", b, "Tarcza", dome=0.125, th=0.03)
         st.pieces[-1].slot = "warsteel"
         # how it hangs: chain from the cantle's corner to the rim, a strap from the arm grip to the rump
         top = c + u * R * 0.93 + x * -0.12 - n * 0.02
@@ -415,14 +426,16 @@ class RaiderWarg(BoneWarg):
         def bind(pos):
             k = np.clip((pos - a) @ (top - a) / ((top - a) @ (top - a)), 0, 1)[:, None]
             return self.b_saddle(pos) * (1 - k) + b(pos) * k
-        self.chainrun("s", [a, (a + top) / 2 + V(-0.02, -0.10, 0.02), top + V(0, 0.03, 0)], bind, a=0.095, b=0.058, wire=0.019)
+        self.chainrun("s", [a, (a + top) / 2 + V(-0.05, -0.14, 0.03), top + V(0, 0.03, 0)], bind, a=0.095, b=0.058, wire=0.019)
         q, m = self.cr(0.45, -0.60, 0.13)
         w = c - n * 0.07 + V(0, 0.1, 0)
         self.strap("holdl", [q + V(0.10, 0.10, 0), q + m * 0.06, (q + w) / 2 + V(0, 0.05, 0), w, w - u * 0.24], np.array([m, m, unit(u + m * 0.3), -n, -n]), 0.058, b, "Tarcza")
 
-    HOLD, HOLD_D = V(1.18, 2.16, 1.08), unit(V(0.42, 0.80, 0.40))  # the sheath's foot and its axis (+X side)
+    HOLD, HOLD_D = V(1.32, 2.16, 1.20), unit(V(0.46, 0.84, 0.20))  # the sheath's foot and its axis (+X side)
     # weapon: its foot from the sheath's axis (outward, along the animal), its own direction
-    AXE, SWORD, SPEAR = unit(V(0.20, 0.87, 0.44)), unit(V(0.46, 0.46, 0.76)), unit(V(0.14, 0.95, 0.20))
+    HEAD = 1.45  # the axe head and the spear point against life size: they have to read at 35 studs
+    AXE, SWORD, SPEAR = unit(V(0.58, 0.81, 0.05)), unit(V(0.40, 0.40, 0.82)), unit(V(0.40, 0.92, 0.00))
+    CAM = unit(V(0.15, 0.57, 0.80))  # where the player looks from: the axe cheek and the spear blade are turned square to it
 
     def sheath(self):
         """A stiff leather sheath on two straps from the saddle, mouth up and back; the weapons stand in it with their heads out."""
@@ -449,20 +462,22 @@ class RaiderWarg(BoneWarg):
         # -- the axe: long haft, a broad bearded head whose edge looks outward and back
         a = self.AXE
         f = mouth + x * 0.075 - y * 0.12
-        self.bar("axehaft", [f - a * 0.12, f + a * 0.30, f + a * 0.74, f + a * 1.06], 0.044, 0.036, "wax", "haft", b, "Bron", y, sides=6)
-        h = f + a * 0.80
-        e = unit(V(0.84, -0.25, 0.42) - a * (V(0.84, -0.25, 0.42) @ a))  # to the edge; its cheek faces the player behind
+        self.bar("axehaft", [f - a * 0.12, f + a * 0.30, f + a * 0.90, f + a * 1.32], 0.054, 0.046, "wax", "haft", b, "Bron", y, sides=6)
+        h = f + a * 1.00
+        e = unit(np.cross(a, self.CAM))  # to the edge; its cheek faces the player behind, straight on and from 22 degrees aside
         s = np.cross(a, e)
+        g = self.HEAD
         rows = []
         for z, hi, lo, th in ((-0.110, 0.110, -0.120, 0.058), (0.06, 0.105, -0.115, 0.066), (0.17, 0.125, -0.170, 0.044), (0.30, 0.230, -0.350, 0.028), (0.38, 0.300, -0.480, 0.015), (0.41, 0.325, -0.505, 0.002)):
-            bow = 0.045 * (z > 0.3)
+            z, hi, lo, th = z * g, hi * g, lo * g, th * 1.25
+            bow = 0.045 * g * (z > 0.3 * g)
             mid = (hi + lo) / 2
             rows.append([h + e * (z - bow) + a * hi + s * th, h + e * (z + bow) + a * mid + s * th, h + e * (z - bow) + a * lo + s * th,
                          h + e * (z - bow) + a * lo - s * th, h + e * (z + bow) + a * mid - s * th, h + e * (z - bow) + a * hi - s * th])
         rows = np.array(rows)
-        st.grid("axehead", rows, "warsteel", "axe", b, "Bron", closed=True, uv="norm", inside=h + e * 0.12, caps=(rows[0].mean(0), None))
+        st.grid("axehead", rows, "warsteel", "axe", b, "Bron", closed=True, uv="norm", inside=h + e * 0.12 * g, caps=(rows[0].mean(0), None))
         st.pieces[-1].flat = True
-        self.bar("axewrap", [f + a * 0.49, f + a * 0.61], 0.060, 0.052, "wax", "grip", b, "Bron", y, sides=6, share="wrap", caps=False)
+        self.bar("axewrap", [f + a * 0.54, f + a * 0.69], 0.072, 0.064, "wax", "grip", b, "Bron", y, sides=6, share="wrap", caps=False)
 
         # -- a knight's sword, hilt up: the one bit of brass
         a = self.SWORD
@@ -477,23 +492,23 @@ class RaiderWarg(BoneWarg):
         # -- a boar spear: leaf head, two lugs, a crimson rag under it
         a = self.SPEAR
         f = mouth + x * 0.02 - y * 0.02
-        self.bar("spearhaft", [f - a * 0.12, f + a * 0.5, f + a * 0.92], 0.040, 0.040, "wax", "haft", b, "Bron", x, sides=6, share="haft2")
-        h = f + a * 0.90
-        w = unit(V(0.80, -0.55, 0.05) - a * (V(0.80, -0.55, 0.05) @ a))
-        self.bar("spearsocket", [h - a * 0.10, h + a * 0.10], (0.060, 0.050), (0.060, 0.046), "warsteel", "ironbar", b, "Bron", w, sides=6, share="socket", caps=False)
-        self.bar("spearlug", [h - w * 0.22 + a * 0.08, h, h + w * 0.22 + a * 0.08], (0.022, 0.042, 0.022), (0.020, 0.034, 0.020), "warsteel", "ironbar", b, "Bron", a, sides=4, share="lug")
-        self.bar("spearhead", [h + a * 0.08, h + a * 0.20, h + a * 0.32, h + a * 0.54, h + a * 0.76], (0.036, 0.145, 0.155, 0.090, 0.010), (0.030, 0.038, 0.038, 0.026, 0.007), "warsteel", "blade", b, "Bron", w, sides=4)
+        self.bar("spearhaft", [f - a * 0.12, f + a * 0.8, f + a * 1.47], 0.050, 0.050, "wax", "haft", b, "Bron", x, sides=6, share="haft2")
+        h = f + a * 1.45
+        w = unit(np.cross(a, self.CAM))
+        self.bar("spearsocket", [h - a * 0.10, h + a * 0.10], (0.075, 0.064), (0.072, 0.058), "warsteel", "ironbar", b, "Bron", w, sides=6, share="socket", caps=False)
+        self.bar("spearlug", [h - w * 0.27 + a * 0.08, h, h + w * 0.27 + a * 0.08], (0.028, 0.050, 0.028), (0.026, 0.042, 0.026), "warsteel", "ironbar", b, "Bron", a, sides=4, share="lug")
+        self.bar("spearhead", [h + a * 0.08, h + a * 0.26, h + a * 0.44, h + a * 0.77, h + a * 1.09], (0.050, 0.210, 0.225, 0.130, 0.012), (0.040, 0.052, 0.052, 0.036, 0.008), "warsteel", "blade", b, "Bron", w, sides=4)
         st.pieces[-1].flat = True
-        k = np.linspace(0, 1, 6)
-        path = np.array([h - a * 0.14 + V(-0.05 - 0.14 * u, -0.08 * u - 0.30 * u ** 2, 0.05 + 0.34 * u) for u in k])
+        k = np.linspace(0, 1, 9)
+        path = np.array([h - a * 0.14 + V(-0.05 - 0.20 * u, -0.08 * u - 0.28 * u ** 2, 0.05 + 0.26 * u) for u in k])
         self.rag("warspear", path, np.array([V(0, 1, 0) * (1 - u) + V(0.8, 0.5, -0.2) * u for u in k]), 0.095 + 0.03 * k, "war1", b, seed=31)
 
     # ------------------------------------------------------------------------------------------------ shoulders, chest, head
     # top, lower edge, z from .. to
-    PAULD = ((3.66, 3.13, -1.80, -1.235), (3.30, 2.73, -1.93, -1.240), (2.90, 2.30, -1.96, -1.310))
+    PAULD = ((3.66, 3.13, -1.80, -1.235), (3.30, 2.73, -1.93, -1.240), (2.90, 2.30, -1.99, -1.430))
 
     def pauldrons(self):
-        """Three black plates a shoulder, the upper over the lower, each cut to one point below, one great spike on the top one and two on the next."""
+        """Three black plates a shoulder, the upper over the lower, each cut to one point below, one great spike on the top one."""
         for sd in (-1, 1):
             q = np.linspace(-1, 1, 9)
             for k, (yt, yl, z0, z1) in enumerate(self.PAULD):
@@ -502,7 +517,8 @@ class RaiderWarg(BoneWarg):
                 rows = []
                 for a, off in ((0.0, 0.150), (0.5, 0.150), (1.0, 0.075)):
                     y = yl + (yt - 0.10 * q ** 2 - yl) * a + (1 - a) * tooth * 1.1
-                    p, _ = self.sh(sd, y, z, off + 0.030 * (k == 2) + 0.03 * (k == 0))
+                    back = (k == 2) * (1 - a) * smooth(-0.6, 1.0, q)  # the lowest plate's rear corner is cut away: the rider's toe comes there in the gallop
+                    p, _ = self.sh(sd, y + 0.07 * back, z - 0.17 * back, off + 0.030 * (k == 2) + 0.03 * (k == 0))
                     x = np.polyval(np.polyfit(q, p[:, 0] * sd, 2), q)
                     p[:, 0] = sd * (x + 0.8 * max(0, (p[:, 0] * sd - x).max()))
                     rows.append(p)
@@ -513,9 +529,9 @@ class RaiderWarg(BoneWarg):
                 b = lambda pos, wt=wt: np.repeat(wt[None], len(pos), 0)  # noqa: E731
                 b.keep = self.shoulder_skin
                 self.st.plate(f"lame{sd}{k}", rows[:, ::-sd], "warsteel", "pauld%d" % k, b, "Naramienniki", nn[:, ::-sd], thick=0.055, roll=0.012, sides="tblr", dens=1.1)
-                for j, (i, h, r) in enumerate((((4, 0.50, 0.125), (1, 0.26, 0.080)), ((2, 0.32, 0.090), (6, 0.32, 0.090)), ())[k]):
+                for j, (i, h, r) in enumerate((((4, 0.64, 0.170),), (), ())[k]):
                     p, m = rows[1, i] * 0.8 + rows[0, i] * 0.2, nn[1, i]
-                    self.spur(f"s{sd}{k}{j}", p, m + V(0, (0.55, 0.20)[k], -0.12), h, r, b, f"lame{sd}{k}", bend=-0.16 if (sd, k, j) == (-1, 1, 0) else 0.0)
+                    self.spur(f"s{sd}{k}{j}", p, m + V(0, 0.55, -0.12), h, r, b, f"lame{sd}{k}", bend=-0.16 if (sd, k, j) == (-1, 1, 0) else 0.0)
 
     def breast(self):
         """The ram: a bevelled plate low on the chest with a keel, one long spike and four short ones; a heavy chain from shoulder to shoulder under it."""
@@ -536,7 +552,7 @@ class RaiderWarg(BoneWarg):
         for j, (i, h, r) in enumerate(((5, 0.50, 0.120), (3, 0.30, 0.090), (7, 0.30, 0.090), (1, 0.22, 0.075), (9, 0.22, 0.075))):
             p, n = rows[1, i], nn[1, i]
             self.spur(f"b{j}", p, n + V(0, 0.18, -0.25), h, r, b, "bossbreast", up=V(0, 1, 0))
-        g = np.linspace(127, 233, 13)
+        g = np.linspace(135, 225, 13)
         u = np.linspace(-1, 1, 13)
         path, _ = self.yk(-0.16, np.where(g > 180, g - 360, g), 0.13)
         path = path + V(0, -1, 0) * (0.14 * (1 - u ** 2))[:, None] + V(0, 0, -0.06)
@@ -608,14 +624,16 @@ class RaiderWarg(BoneWarg):
                 p.slot = "warsteel"
             elif p.slot in ("hide", "sinew", "horn", "wood"):
                 p.slot = "wax"
-            if p.slot == "warsteel" and not p.name.startswith(("axehead", "swordblade", "spearhead")):
+            if p.name.startswith(("axehead", "swordblade", "spearhead")):
+                p.slot = "whetted"
+            elif p.slot == "warsteel":
                 p.slot = "blackiron"  # (his own gear is burnt black in oil; the loot is bright)
         return st
 
 
 NOT_WORN = ("Tarcza", "Bron", "Pasy", "Lancuchy", "Kolce", "Maska", "Strzemiona", "Pazury", "Napiersnik")  # (the fit would push the whole ram off the chest)
 lew_board.NOT_WORN = NOT_WORN + lew_board.NOT_WORN
-CLOSE = [("lup: tarcza", 205, 16, (-1.35, 2.7, 1.5), 2.4), ("lup: bron", 150, 14, (1.45, 3.1, 1.5), 2.8), ("zad z tylu", 180, 34, (0, 3.0, 1.3), 4.2), ("naramiennik", 70, 10, (0.9, 2.95, -1.5), 2.3),
+CLOSE = [("lup: tarcza", 205, 16, (-1.6, 2.6, 1.5), 2.8), ("lup: bron", 160, 20, (2.0, 3.4, 1.3), 3.8), ("zad z tylu", 180, 34, (0, 3.0, 1.3), 4.2), ("naramiennik", 70, 10, (0.9, 2.95, -1.5), 2.3),
          ("siodlo i strzemie", 90, 14, (0.6, 3.1, 0.1), 2.8), ("napiersnik i lancuch", 14, 2, (0, 2.5, -2.2), 2.4), ("czolo", 36, 16, (0, 4.3, -2.9), 2.0), ("pasy", 110, 8, (1.0, 2.2, 1.4), 2.6)]
 
 
@@ -659,11 +677,11 @@ def rides(h, baked, paths, a, frames, info, plain=lew_board.run):
             ("3/4 przod", 325, 12, "tropiciel"), ("drugi bok, tarcza", 270, 5, "tropiciel"), ("3/4 tyl, tarcza, dluga peleryna", 212, 20, "zelazny_lord"))], lead)
     if "run" in only:
         board("galop", (640, 600), 4, [(f"{g}", y, p, mid, wide + 0.4, g, rn) for g, y, p, rn in (
-            ("galop1", 90, 6, "tropiciel"), ("galop3", 90, 6, "tropiciel"), ("galop6", 90, 6, "tropiciel"), ("galop8", 90, 6, "tropiciel"),
+            ("galop1", 90, 6, "tropiciel"), ("galop2", 90, 6, "tropiciel"), ("galop4", 90, 6, "tropiciel"), ("galop7", 270, 6, "tropiciel"),
             ("galop1", 215, 20, "zelazny_lord"), ("galop3", 150, 20, "zelazny_lord"), ("galop6", 215, 20, "tropiciel"), ("klus0", 150, 20, "tropiciel"))], lead + ", galop i klus")
 
 
 lew_board.run = rides
 
 if __name__ == "__main__":
-    B.run(RaiderWarg, styles, "gear_mountskin_warg_raider", "Warg Najezdzcy", "art/mounts/gear/gear_mountskin_warg_raider.glb", "v2", close=CLOSE, not_worn=NOT_WORN, beside="przy tarczy i broni")
+    B.run(RaiderWarg, styles, "gear_mountskin_warg_raider", "Warg Najezdzcy", "art/mounts/gear/gear_mountskin_warg_raider.glb", "v3", close=CLOSE, hangs=("Tarcza", "Bron", "Pasy", "Lancuchy"), not_worn=NOT_WORN, beside="przy tarczy i broni")
