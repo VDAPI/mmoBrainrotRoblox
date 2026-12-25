@@ -468,11 +468,12 @@ local function textSize(mark: Mark, tier: number): number
 	return 15
 end
 
--- Where a land's name reads best (studs from its map's middle): open ground, off its mountains and its places.
+-- Where a land's name reads best (studs from its middle): open ground, off its mountains and its places.
 local TITLES: { [string]: { { number } } } = table.freeze({
 	meadows = { { -1000, 640 }, { -760, -640 }, { 80, -700 } },
 	frostpeak = { { -330, -640 } },
 	coast = { { 60, 700 } },
+	oldwood = { { 0, 200 } },
 }) :: any
 
 local CITY_WALLS = 1000 -- studs: the square a name keeps out of (its walls' ring is 1120 across, with free corners)
@@ -610,7 +611,7 @@ function WorldAtlas.layout(
 				local tx, ty = screen(mark.x + title[1], mark.z + title[2])
 				table.insert(spots, { tx, ty })
 			end
-			if mark.kind == "sub" then
+			if mark.kind == "sub" and #spots == 0 then
 				spots = { { x, y } } -- a small land's name has one place only
 			end
 			for _, spot in (if mark.kind == "sub" then {} else GROUND_SPOTS) :: { { number } } do

@@ -18,22 +18,25 @@ import numba as nb
 import numpy as np
 from scipy.spatial import cKDTree
 
-# The picture's frame in world studs (west, north, width, height); src/shared/Data/WorldPicture.luau holds the same.
-WORLD = (-2422, -5890, 6144, 10240)
+
+
+def frame():
+    """The picture's frame in world studs (west, north, width, height), as src/shared/Data/WorldPicture.luau has it."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    text = open(os.path.join(here, "../../src/shared/Data/WorldPicture.luau")).read()
+    line = re.search(r"local FRAME = \{(.*?)\}", text).group(1)
+    return tuple(int(v) for v in re.findall(r"-?\d+", line))
+
+
+WORLD = frame()
 FRAME = WORLD  # what is drawn now: the world, or a part of it (--part, a sharper picture of the city)
 CELL = np.dtype([("h", "<f4"), ("w", "<f4"), ("rim", "<f4"), ("m", "u1"), ("p", "u1")])
 
-# centre x, z, half size of every land (Data/WorldLayout, Data/Lands): which climate paints a point
-CLIMATES = {
-    "green": [(1608, 0, 1008, 1008), (0, 0, 600, 600), (-200, 1400, 800, 800), (-900, -188, 300, 788), (0, -788, 600, 188)],
-    "dusk": [(-400, -1952, 976, 976)],
-    "ash": [(1700, -2100, 976, 976)],
-    "frost": [(600, -4252, 992, 992)],
-    "coast": [(-200, 2952, 752, 752)],
-}
+# which climate paints a map and its lands (things.json `lands`)
+CLIMATE = {"meadows": "green", "city": "green", "duskwood": "dusk", "ashen": "ash", "frostpeak": "frost", "coast": "coast"}
 SEA = "#22393F"  # the far sea round the picture; the map window's ground has the same colour
 LEAN = 0.75  # how far a wild place's heights are pushed north: its walls and towers show
-ROSE = (3060, 3330, 260)  # the compass on the sea: x, z, radius
+ROSE = (3500, 3330, 260)  # the compass on the sea: x, z, radius
 BACKDROPS = ("volcano", "wyrm_spire")  # skyline models past the edge, not places
 PAINT = {
     "green": dict(grass="#7C9150", leaf="#587843", ground="#97895C", mud="#76714C", rock="#85877F", sand="#C6B586",
@@ -268,6 +271,9 @@ class Painter:
         z = FRAME[1] + (np.arange(self.H, dtype=np.float32) + 0.5) * scale
         self.X, self.Z = np.meshgrid(x, z)
         self.things = json.load(open(os.path.join(folder, "things.json")))
+        self.climates = {name: [] for name in PAINT}  # centre x, z, half sides of every land
+        for a in self.things["lands"]:
+            self.climates[CLIMATE[a["map"]]].append((a["x"], a["z"], a["hx"], a["hz"]))
         self.read(folder)
         self.shape()
 
@@ -364,14 +370,16 @@ class Painter:
         self.ground = land * (1 - k) + self.mount + 6 * k
 
     def w0(self, name):
-        x, z, hx, hz = CLIMATES[name][0]
-        return ((np.abs(self.X - x) < hx + 40) & (np.abs(self.Z - z) < hz + 40)).astype(np.float32)
+        near = np.zeros(self.X.shape, bool)
+        for x, z, hx, hz in self.climates[name]:
+            near |= (np.abs(self.X - x) < hx + 40) & (np.abs(self.Z - z) < hz + 40)
+        return near.astype(np.float32)
 
     def weights(self):
         X = self.X + 190 * noise(self.X, self.Z, 300, 41, 4)
         Z = self.Z + 190 * noise(self.X, self.Z, 300, 42, 4)
         w = {}
-        for name, rects in CLIMATES.items():
+        for name, rects in self.climates.items():
             d = np.full(X.shape, 1e9, np.float32)
             for cx, cz, hx, hz in rects:
                 qx, qz = np.abs(X - cx) - hx, np.abs(Z - cz) - hz

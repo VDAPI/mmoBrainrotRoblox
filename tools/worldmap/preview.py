@@ -144,7 +144,7 @@ def view(painting, scale_img, result, extra):
                 d.ellipse(((x - 2.2) * K, (y - 2.2) * K, (x + 2.2) * K, (y + 2.2) * K), fill=hexa("#FFD45A"))
     for m in reversed(result["shown"]):
         if m.get("icon"):
-            colour = BAND[m["band"]] if m["kind"] == "area" and m.get("band") else (m.get("color") or "#F2E8C9")
+            colour = BAND[m["band"]] if m["kind"] == "area" and m.get("band") and not m.get("party") else (m.get("color") or "#F2E8C9")
             ground = (26, 19, 14, 255)
             if m["kind"] == "npc" and colour != "#FFC83D":
                 colour = "#F2E8C9"

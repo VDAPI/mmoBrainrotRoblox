@@ -163,5 +163,15 @@ for _, model in require("../../src/shared/Data/Town/models") :: any do
 	end
 end
 
-fs.writeFile(out, serde.encode("json", { trees = trees, roads = roads, roofs = roofs, models = models }))
+-- every land's rectangle and the map it belongs to: which climate paints it (each map's own square comes first)
+local lands = {}
+for _, id in WorldLayout.PROTO_OPEN do
+	local at, size = assert(Maps.origin(id)), assert(Maps.byId[id]).size
+	table.insert(lands, { map = id, x = at.x, z = at.z, hx = size.x / 2, hz = size.z / 2 })
+end
+for _, land in Lands.active(true) do
+	table.insert(lands, { map = land.map, x = land.x, z = land.z, hx = land.hx, hz = land.hz })
+end
+
+fs.writeFile(out, serde.encode("json", { trees = trees, roads = roads, roofs = roofs, models = models, lands = lands }))
 print(`{#trees} trees, {#roads} roads, {#roofs} roofs -> {out}`)

@@ -4,8 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 DIR="$1"; STEP="${2:-4}"
-# the frame of the map, world studs (kept in step with Data/WorldMapArt.FRAME)
-X0=-1720; Z0=-5600; W=4736; H=9600
+# the ground read, world studs: every land with its mountains, inside Data/WorldPicture.FRAME (past it paint.py has the
+# sea). Room for the lands planned on 2026-12-25 (oldwood in the west, emberlands in the east up to x 4100)
+X0=-3104; Z0=-5600; W=7520; H=9600
 COLS=$((W / STEP)); ROWS=$((H / STEP)); JOBS=4; PART=$(((ROWS + JOBS * 6 - 1) / (JOBS * 6)))
 mkdir -p "$DIR"
 seq 0 $((JOBS * 6 - 1)) | xargs -P "$JOBS" -I{} sh -c \

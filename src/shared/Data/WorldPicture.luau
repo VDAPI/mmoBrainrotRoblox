@@ -1,7 +1,7 @@
 --!strict
 -- The painted picture of the one world for the map window (owner 2026-12-25: "mapa to takie powklejane lokacje"):
 -- where it lies and its uploaded images. The only place with the frame: change it here together with the pictures
--- (tools/worldmap/paint.py paints the same one, WORLD). World studs, `x` / `z` = the west and north edge.
+-- (tools/worldmap/paint.py reads it from here). World studs, `x` / `z` = the west and north edge.
 --   overview  the whole frame in one image, under everything at every zoom
 --   tiles     COLUMNS x ROWS squares of TILE studs, row by row from the north-west: shown from the middle zoom on,
 --             only those the view touches (Logic/WorldMapView.tiles)
@@ -10,18 +10,18 @@
 
 export type Tile = { id: string, x: number, z: number, w: number, h: number }
 
-local FRAME = { x = -2422, z = -5890, w = 6144, h = 10240 }
+local FRAME = { x = -3446, z = -5890, w = 8192, h = 10240 }
 local TILE = 2048
-local COLUMNS, ROWS = 3, 5
+local COLUMNS, ROWS = 4, 5
 
 local OVERVIEW = ""
 -- stylua: ignore
 local TILES = {
-	"", "", "",
-	"", "", "",
-	"", "", "",
-	"", "", "",
-	"", "", "",
+	"", "", "", "",
+	"", "", "", "",
+	"", "", "", "",
+	"", "", "", "",
+	"", "", "", "",
 }
 local CITY: Tile = { id = "", x = -700, z = -700, w = 1536, h = 1536 }
 

@@ -4,6 +4,7 @@
 local Maps = require("../src/shared/Data/Maps")
 local T = require("./Test")
 local WorldLayout = require("../src/shared/Data/WorldLayout")
+local Lands = require("../src/shared/Data/Lands")
 local WorldPicture = require("../src/shared/Data/WorldPicture")
 local WorldWays = require("../src/shared/Data/WorldWays")
 local WorldMapView = require("../src/shared/Logic/WorldMapView")
@@ -64,13 +65,24 @@ T.describe("WorldMapView", function()
 		T.expect(city.x >= b.x0 and city.x + city.w <= b.x1 and city.z >= b.z0 and city.z + city.h <= b.z1).toBe(true)
 	end)
 
+	T.it("has every land on the picture, with room for its mountains", function()
+		local b = WorldMapView.bounds()
+		for _, land in Lands.list do
+			local inside = land.x - land.hx - 300 >= b.x0
+				and land.x + land.hx + 300 <= b.x1
+				and land.z - land.hz - 300 >= b.z0
+				and land.z + land.hz + 300 <= b.z1
+			T.expect({ land.id, inside }).toEqual({ land.id, true })
+		end
+	end)
+
 	T.it("shows only the tiles the view touches, from the middle zoom on", function()
 		local far, farCity = WorldMapView.tiles(0, 0, 0.08, 1120, 700)
 		T.expect(next(far)).toBe(nil)
 		T.expect(farCity).toBe(false)
 		-- the city from close by: one tile (the frame's second column, third row) and the city's own
-		local near, nearCity = WorldMapView.tiles(600, -700, 1, 800, 600)
-		T.expect(near[8]).toBe(true)
+		local near, nearCity = WorldMapView.tiles(100, -700, 1, 800, 600)
+		T.expect(near[10]).toBe(true)
 		local n = 0
 		for _ in near do
 			n += 1
