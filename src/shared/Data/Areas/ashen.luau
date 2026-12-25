@@ -303,6 +303,20 @@ local data: Types.MapAreas = {
 		-- prepared: salamander_springs
 		-- 2026-12-23 (prepared): from the town's road to the Salamander Springs (Data/WorldModels salamander_springs)
 		{ points = { -637, 81, -634.2, 94.4 }, width = 8, material = "Ground" },
+		-- 2026-12-25: the two ways out to the land east of the square (Data/Lands/emberlands roads 1 and 3), over its edge at
+		-- x 976 on that land's own lines: the main road south of the Forge Mountain ...
+		{
+			-- stylua: ignore
+			points = { 600, 0, 632, 84, 686, 156, 760, 212, 860, 236, 976, 236, 1040, 236 },
+			width = 14,
+			material = "Pavement",
+		},
+		-- ... and the old royal road north of it, on east from where it ends in the crags
+		{
+			points = { 590, -310, 664, -272, 770, -254, 880, -276, 976, -300, 1040, -304 },
+			width = 14,
+			material = "Pavement",
+		},
 	},
 	lakes = {
 		{ x = -560, z = 612, r = 24 }, -- the last pond of the oasis

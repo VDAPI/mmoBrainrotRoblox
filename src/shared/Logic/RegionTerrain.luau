@@ -889,7 +889,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 				return { m.x - m.rx * 1.6, m.z - m.rz * 1.6, m.x + m.rx * 1.6, m.z + m.rz * 1.6 }
 			end),
 			dunes = pick(DUNES, false, cx, cz, function(d: any): { number }
-				return grown(d.rect, d.blend)
+				return grown(d.rect, d.blend + (d.ragged or 0))
 			end),
 			mesas = boxes(mesaBoxes),
 			spires = pick(SPIRES, true, cx, cz, function(sp: any): { number }
@@ -1222,7 +1222,12 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	-- Dune field: height added, the field's weight and its material.
 	local function dunesAt(cell: Cell, x: number, z: number): (number, number, string)
 		for _, d in cell.dunes do
-			local w = softRect(d.rect, d.blend, x, z)
+			local ex, ez, ragged = x, z, d.ragged
+			if ragged then
+				ex += ragged * (fbm(x, z, 90, SEED + 54, 2) - 0.5) * 2
+				ez += ragged * (fbm(x, z, 90, SEED + 55, 2) - 0.5) * 2
+			end
+			local w = softRect(d.rect, d.blend, ex, ez)
 			if w > 0 then
 				local b = math.rad(d.wind)
 				local along = x * math.sin(b) - z * math.cos(b) + d.wander * (fbm(x, z, 170, SEED + 50, 2) - 0.5) * 2
