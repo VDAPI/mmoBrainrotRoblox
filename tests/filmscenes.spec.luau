@@ -11,6 +11,7 @@ local FilmScenes = require("../src/shared/Data/FilmScenes")
 local FilmShots = require("../src/shared/Data/FilmShots")
 local FilmStage = require("../src/shared/Logic/FilmStage")
 local MapTerrain = require("../src/shared/Logic/MapTerrain")
+local HeadB = require("../src/shared/Data/HeadB")
 local Maps = require("../src/shared/Data/Maps")
 local Monsters = require("../src/shared/Data/Monsters")
 local Mounts = require("../src/shared/Data/Mounts")
@@ -70,6 +71,29 @@ T.describe("FilmScenes", function()
 		end
 		T.expect(FilmScenes.get("0")).toBe(nil)
 		T.expect(FilmScenes.get("world")).toBe(nil)
+	end)
+
+	T.it("plays a hud scene in Polish, then in English, a camera scene once", function()
+		local played = {}
+		local n, lang = 0, nil :: string?
+		for _ = 1, 18 do
+			local scene, l = FilmScenes.after(n, lang)
+			n, lang = scene.n, l
+			table.insert(played, `{n}{l or ""}`)
+		end
+		T.expect(table.concat(played, " ")).toBe("1 2 3 4 5 6 7 8 9 10 11 12 13pl 13en 14pl 14en 15pl 15en")
+		T.expect((FilmScenes.after(15, "en")).n).toBe(1)
+	end)
+
+	T.it("plays every crowd scene also without its crowd", function()
+		for _, scene in FilmScenes.list do
+			local solo = FilmScenes.solo(scene)
+			T.expect(FilmScenes.get(solo.id)).toBe(solo)
+			T.expect(solo.n).toBe(scene.n)
+			T.expect(#FilmStage.figures(solo)).toBe(#scene.heroes)
+			T.expect(#solo.takes).toBe(#scene.takes)
+			T.expect(FilmScenes.solo(solo)).toBe(solo)
+		end
 	end)
 
 	T.it("names only what the game has", function()
@@ -145,6 +169,26 @@ T.describe("FilmStage", function()
 						seen[key] = true
 					end
 				end
+			end
+		end
+	end)
+
+	T.it("gives everyone a whole face the game has, and no two of a scene the same", function()
+		for i in FilmScenes.LOOKS do
+			local look = FilmScenes.look(i) :: any
+			local clean = CharacterLook.normalize(look) :: any
+			for _, field in CharacterLook.FIELDS do
+				if field.key ~= "body" and field.key ~= "build" and clean[field.key] ~= look[field.key] then
+					error(`look {i}: {field.key} {tostring(look[field.key])}`)
+				end
+			end
+			T.expect(HeadB.faces[look.face] ~= nil).toBe(true)
+		end
+		for _, scene in FilmScenes.list do
+			for i, figure in FilmStage.figures(scene) do
+				local face = figure.kit.face
+				T.expect(face ~= nil and FilmScenes.LOOKS[face] ~= nil).toBe(true)
+				T.expect((face :: number <= FilmScenes.HERO_LOOKS) == (i <= #scene.heroes)).toBe(true)
 			end
 		end
 	end)

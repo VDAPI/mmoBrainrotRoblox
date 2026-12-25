@@ -434,6 +434,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.meadows_toadmire",
 			lv = { 4, 8 },
 			kinds = { "swampToad", "lynx" },
+			mix = { swampToad = 0.6, lynx = 0.4 },
 			rect = { -760, 360, -200, 780 },
 			groups = 6,
 			profile = "loot", -- S33: the bog swallowed many travellers' gear
@@ -482,6 +483,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.meadows_diggings",
 			lv = { 11, 15 },
 			kinds = { "koboldMiner", "goblinScout" },
+			mix = { koboldMiner = 0.6, goblinScout = 0.4 },
 			rect = { 260, -330, 780, 60 },
 			groups = 6,
 			profile = "loot", -- S33: ores and the miners' chests
@@ -494,6 +496,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.meadows_goblincamp",
 			lv = { 13, 18 },
 			kinds = { "goblinScout", "koboldMiner" },
+			mix = { goblinScout = 0.65, koboldMiner = 0.35 },
 			rect = { 420, -780, 780, -340 },
 			groups = 6,
 			profile = "exp", -- S33: a crowded camp
@@ -506,6 +509,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.meadows_bearridge",
 			lv = { 16, 20 },
 			kinds = { "brownBear", "goblinScout" },
+			mix = { brownBear = 0.65, goblinScout = 0.35 },
 			rect = { 480, 100, 780, 780 },
 			groups = 6,
 			profile = "loot", -- S33: bears guard the remains of hunters

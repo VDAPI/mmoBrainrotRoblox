@@ -10,13 +10,15 @@
         [--solids]              draw the invisible collision boxes too
         [--drop A,B]            leave out the dressing's Builds whose name starts with A or B
         [--light preset.json]   another light preset (keys of Data/Maps `lighting`, `lampGain`, `colors`)
+        [--backs]               no pictures: the meshes of the packs a player sees from behind (the game does not draw
+                                those sides: a hole), by rays from the middle and four other places of every room
         [--size 960x540] [--samples 16] [--no-ceiling] [--clip r]
 
 Game studs (x, y, z) = Blender (x, -z, y). Roblox light is imitated: every surface glows with the map's Ambient (times
 ambient occlusion), PointLights fall off to their range, the Atmosphere is a mix towards its colour with distance. Not
 a pixel match of Studio; good for composition, density, colour and scale.
 """
-import argparse, json, math, os
+import argparse, json, math, os, re
 
 import bpy
 import numpy as np
@@ -27,7 +29,7 @@ ap.add_argument('--cam', action='append', default=[])
 ap.add_argument('--pack'); ap.add_argument('--solids', action='store_true'); ap.add_argument('--room'); ap.add_argument('--place'); ap.add_argument('--drop'); ap.add_argument('--light')
 ap.add_argument('--size', default='960x540'); ap.add_argument('--samples', type=int, default=16)
 ap.add_argument('--no-ceiling', action='store_true')
-ap.add_argument('--clip', type=float, default=260)
+ap.add_argument('--clip', type=float, default=260); ap.add_argument('--backs', action='store_true')
 ap.add_argument('--blend'); ap.add_argument('--no-figure', action='store_true')
 a = ap.parse_args()
 D = json.load(open(a.view))
@@ -80,8 +82,17 @@ TINT = lin(L.get('tint', '#FFFFFF'))
 cache = {}
 
 
-def shader(name, color, rough=0.9, metal=0.0, emit=0.0, alpha=1.0, noise=0.0, scale=0.2, bump=0.0):
-    key = (name, tuple(round(c, 4) for c in color), rough, metal, emit, alpha, noise, scale, bump)
+SHEETS = tuple(re.findall(r'^\t\t"(cave_\w+)"', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../studio/sort_imports.luau')).read(), re.M))
+
+
+def both(name):
+    """Drawn from both sides in the game: cloth, and the open sheets listed in tools/studio/sort_imports.luau (BOTH_SIDES)."""
+    return '__Fabric' in name or name.startswith(SHEETS)
+
+
+def shader(name, color, rough=0.9, metal=0.0, emit=0.0, alpha=1.0, noise=0.0, scale=0.2, bump=0.0, front=False):
+    """front: only the front of a triangle is drawn, as in the game"""
+    key = (name, tuple(round(c, 4) for c in color), rough, metal, emit, alpha, noise, scale, bump, front)
     if key in cache:
         return cache[key]
     m = bpy.data.materials.new(name); m.use_nodes = True
@@ -137,6 +148,9 @@ def shader(name, color, rough=0.9, metal=0.0, emit=0.0, alpha=1.0, noise=0.0, sc
         tr = n.new('ShaderNodeBsdfTransparent'); mx = n.new('ShaderNodeMixShader')
         mx.inputs[0].default_value = alpha
         k.new(tr.outputs[0], mx.inputs[1]); k.new(surf, mx.inputs[2]); surf = mx.outputs[0]
+    if front:
+        geo = n.new('ShaderNodeNewGeometry'); tr = n.new('ShaderNodeBsdfTransparent'); mx = n.new('ShaderNodeMixShader')
+        k.new(geo.outputs['Backfacing'], mx.inputs[0]); k.new(surf, mx.inputs[1]); k.new(tr.outputs[0], mx.inputs[2]); surf = mx.outputs[0]
     k.new(surf, out.inputs[0])
     cache[key] = m
     return m
@@ -185,7 +199,8 @@ def surface(name, grid, mats, sky=False):
             if sky and any(op(*p) and grid[p[1]][p[0]] >= 200 for p in q):
                 continue
             faces.append([vert(*p) for p in q])
-            mm = mats[q[o.index(True)][1]][q[o.index(True)][0]]
+            # the rim climbs the wall half way up: the wall's stone, not the floor's
+            mm = (mats if all(o) else D['wallMat'])[q[o.index(True)][1]][q[o.index(True)][0]]
             if mm not in slots:
                 slots[mm] = len(slots)
             fm.append(slots[mm])
@@ -335,13 +350,15 @@ if a.pack:
         M = Matrix.Translation((p['p'][0], -p['p'][2], p['p'][1])) @ Matrix.Rotation(math.radians(p['rot']), 4, 'Z')
         M = M @ Matrix.Diagonal((*p['s'], 1))
         for q in p['meshes']:
-            me = byname[q['n']]
-            if not me.get('painted'):
+            # one copy per colour: a placement may repaint a mesh
+            key = (q['n'], q['c'], q['m'], q.get('t') or 0)
+            if key not in painted:
                 r, mt = ROUGH.get(q['m'], (0.95, 0)); neon = q['m'] == 'Neon'
-                me.materials.clear()
+                me = byname[q['n']].copy(); me.materials.clear()
                 me.materials.append(shader('m', lin(q['c']), r, mt, emit=1.6 if neon else 0, alpha=1 - (q.get('t') or 0),
-                                           noise=0 if neon else 0.2, scale=0.6, bump=0 if neon else 0.35))
-                me['painted'] = True
+                                           noise=0 if neon else 0.2, scale=0.6, bump=0 if neon else 0.35, front=not both(q['n'])))
+                me['mesh'] = q['n']; painted[key] = me
+            me = painted[key]
             o = bpy.data.objects.new('x', me); o.matrix_world = M; S.collection.objects.link(o)
         for l in p.get('lights') or []:
             at = M @ Vector(l['p'])
@@ -358,6 +375,41 @@ if a.solids:
         o.matrix_world = Matrix.Translation((b['x'], -b['z'], b['y'])) @ Matrix.Rotation(math.radians(b['rot']), 4, 'Z') @ Matrix.Diagonal((b['sx'], b['sz'], b['sy'], 1))
         o.data.materials.append(shader('solid', (.9, .1, .5), alpha=.45))
 
+if a.backs:
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); seen = {}
+    for i, r in enumerate(D['rooms'], 1):
+        for k in range(9 if r.get('role') else 0):  # niches and tunnels have no role
+            d = 0 if k == 0 else r['r'] * (0.3 if k > 4 else 0.6); an = math.radians(45 + 90 * k + (45 if k > 4 else 0))
+            x, z = r['x'] + math.cos(an) * d, r['z'] + math.sin(an) * d
+            y = F[int(round((z + half) / st))][int(round((x + half) / st))]
+            if y is False or y is None:
+                continue
+            eye = Vector((x, -z, y + 9)); got = []; close = 0
+            for j in range(12000):  # an even sphere of rays
+                up = 1 - 2 * (j + 0.5) / 12000; ro = math.sqrt(1 - up * up); th = j * 2.399963
+                v = Vector((ro * math.cos(th), ro * math.sin(th), up)); o = eye; far = 0
+                for _ in range(8):  # a side the game does not draw is looked through
+                    hit, at, nor, _, ob, _ = S.ray_cast(dg, o, v)
+                    if not hit:
+                        break
+                    name = ob.data.get('mesh'); far += (at - o).length
+                    if not name:
+                        break
+                    back = nor.dot(v) > 0.02
+                    got.append((name, back)); close += back and far < 6
+                    if not back:
+                        break
+                    o = at + v * 0.02; far += 0.02
+            if close > 60:  # the eye stands inside a model
+                continue
+            for name, back in got:
+                s_ = seen.setdefault(name, {}).setdefault(i, [0, 0]); s_[0] += 1; s_[1] += back
+    for name, by in sorted(seen.items(), key=lambda e: -max(v[1] for v in e[1].values())):
+        i, (n_, back) = max(by.items(), key=lambda e: e[1][1])
+        # the ray goes on behind a back, so a closed body counts once per side it lacks
+        if back >= 12 and back > 0.12 * n_ and not both(name):
+            print(f'BACK {name}: room {i}, {back} of {n_} hits')
+    raise SystemExit
 # --------------------------------------------------------------------------------------------------------- cameras
 cams = []
 for c in a.cam:

@@ -50,8 +50,17 @@ local STONE_GREY = 0.24 -- the most (highest - lowest channel) / highest that st
 local STONE_BLUE = 0.33
 -- Warm lights in Neon: the engine shows a Neon part about 1.6 times brighter, red stays at its top and only green grows,
 -- so fires painted #FF9A40 and lanterns #FFB35C burned lemon yellow, day and night (game shots 2026-12-25: 245 245 20).
--- With less green they show the painted orange and amber. Gold glass, violet, blue and green lights stay.
+-- With less green they show the painted orange and amber. Violet, blue and green lights stay. R41 (game shots of the
+-- Cathedral): gold glass (red from 0.65) burned lemon too, and embers that were orange already went flat red, so the
+-- green never drops below WARM_FLOOR.
 local WARM_GREEN = 0.65
+local WARM_RED = 0.65 -- the least red of a warm light
+local WARM_FLOOR = 0.42
+-- R41: leaves, grass and moss under the city's warm grade glared lime (painted #667F47, seen #87AF3F): they lose a part of
+-- their colour and a little light. Verdigris copper (blue near its green) is no leaf.
+local LEAF = table.freeze({ Grass = true, LeafyGrass = true, SmoothPlastic = true }) :: { [string]: boolean }
+local LEAF_SATURATION = 0.68
+local LEAF_LIGHT = 0.88
 
 -- The colour (0..1 channels) shown for `r, g, b` on `material`.
 function KitPaint.tone(r: number, g: number, b: number, material: string?): (number, number, number)
@@ -73,8 +82,14 @@ function KitPaint.tone(r: number, g: number, b: number, material: string?): (num
 			return grey + (r - grey) * STONE_BLUE, grey + (g - grey) * STONE_BLUE, grey + (b - grey) * STONE_BLUE
 		end
 	end
-	if material == "Neon" and r >= 0.9 and g < 0.9 and g > b and b <= 0.6 then
-		return r, g * WARM_GREEN, b
+	if material and LEAF[material] and g > r and g > b * 1.15 then
+		local grey = 0.3 * r + 0.59 * g + 0.11 * b
+		return (grey + (r - grey) * LEAF_SATURATION) * LEAF_LIGHT,
+			(grey + (g - grey) * LEAF_SATURATION) * LEAF_LIGHT,
+			(grey + (b - grey) * LEAF_SATURATION) * LEAF_LIGHT
+	end
+	if material == "Neon" and r >= WARM_RED and g < 0.9 and r > g and g > b and b <= 0.6 then
+		return r, math.min(g, math.max(g * WARM_GREEN, WARM_FLOOR * r)), b
 	end
 	return r, g, b
 end

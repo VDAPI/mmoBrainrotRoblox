@@ -751,13 +751,13 @@ def woz():
                     y, z = arc(PI * j / N, k)
                     if j in (0, N):
                         z = zb - 0.42 + (0.1 if i % 2 else 0)
-                        y = math.copysign(W * 1.13, y) if i else y
+                        y = math.copysign(W * (1.13 if side else 1.06), y) if i else y
                     V.append((x, y, z))
             w = N + 1
             for i in range(len(xs) - 1):
                 for j in range(N):
                     f = [i * w + j, (i + 1) * w + j, (i + 1) * w + j + 1, i * w + j + 1]
-                    f = f if side else f[::-1]
+                    f = f[::-1] if side else f     # R39: the outer cloth looks out
                     F.append(f)
             # the hem: weathered dark by the road, its upper edge uneven
             keep, low = [], []

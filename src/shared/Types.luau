@@ -44,9 +44,6 @@ export type ItemInstance = {
 	bl: boolean?,
 	-- Owner 2026-12-11: made at the smith (BlacksmithService); dismantling it gives no Legend Core back (Logic/Dismantle)
 	cr: boolean?,
-	-- S154: the look worn (Logic/Transmog key; absent = the item's own look). Only the look: read through
-	-- Transmog.current / displayDef, never by stats, requirements or the weapon pool
-	tm: string?,
 	-- Owner 2026-11-01, an everlasting stone: the map it is set to for good (the Everlasting Map Stone, TravelService) and
 	-- when it is ready again (os.time, 30 minutes after each use, each stone its own)
 	at: string?,
@@ -772,8 +769,6 @@ export type AccountData = {
 	seasonPrev: SeasonState?,
 	-- S153: the returning player's bonus and the last "What has changed" entry read (Logic/Returning; reconcile)
 	returning: ReturningState,
-	-- S154: the collection of item looks (Logic/Transmog; read through Transmog.sanitize; reconcile, no migration)
-	transmog: { looks: { [string]: boolean }, scanned: boolean },
 	-- S159: the streak of full daily sets and the shards of the set bonuses (Logic/Dailies; read through sanitize)
 	dailies: { streak: number, last: number, shardDay: number, shardWeek: number },
 	-- 2026-12-15: one account-wide streak of days (Logic/DayStreak; read through DayStreak.sanitize)

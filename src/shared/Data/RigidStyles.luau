@@ -1322,6 +1322,73 @@ local SCORPION: Style = {
 	},
 }
 
+---------------------------------------------------------------- crab (shoreCrab, 2026-12-25)
+
+-- Low on its eight legs, the pincers held before it: short quick steps, the shell nearly level.
+local CRAB_STANCE: Pose = { y = -0.02, rear = deg(3) }
+
+local CRAB: Style = {
+	fly = false,
+	order = { "scuttle" },
+	thresholds = {},
+	band = 0.3,
+	gaits = {
+		scuttle = gait({
+			stride = 0.3,
+			maxRate = 5,
+			bumps = 2,
+			bob = 0.035,
+			sharp = 0.8,
+			roll = deg(3.5), -- the shell rocks from side to side
+			yaw = deg(2.5),
+			yawLag = 0.25,
+			pitch = deg(-2),
+		}),
+	},
+	burst = { hz = 0.9, bob = 0.25, surge = 0.015 },
+	start = 0.05,
+	stop = { over = 0.012, wobble = deg(1.5) },
+	turn = { omega = 13, bank = 0.03, bankMax = deg(5) },
+	idle = { breath = 0.01, rate = 0.45, sway = deg(0.6), shift = 0, crouch = -0.015, look = deg(6) },
+	stance = CRAB_STANCE,
+	calm = { rear = 0 },
+	flinch = { push = 0.025, tilt = deg(8), drop = -0.03, squash = -0.04 },
+	stun = { roll = deg(6), pitch = deg(3), hz = 1, drop = -0.04, twitch = deg(5) },
+	basic = { "pincer", "clasp" },
+	abilities = { cleave = "sweep", heavyBlow = "heavy", crush = "crush", pounce = "pounce" },
+	throw = "spit",
+	death = { { name = "deathFlip", weight = 0.7 }, { name = "deathCurl", weight = 0.3 } },
+	aggro = "alert",
+	spawn = "spawn",
+	summon = "summon",
+	fidgets = { "twitch", "settle", "taste" },
+	fidgetEvery = { 3, 7 },
+	rate = 0.04,
+	lunge = { min = 0.08, max = 0.3 },
+	flightPitch = { deg(20), deg(25) },
+	footprint = 0.85,
+	wigPivot = 0,
+	actions = {
+		alert = alert(CRAB_STANCE, { rear = deg(14), shiver = deg(1), thump = -0.02, legs = true }),
+		pincer = pincer(CRAB_STANCE),
+		clasp = grab(CRAB_STANCE, { legs = true }),
+		-- the great pincer wound to one side and swept across
+		sweep = heavy(CRAB_STANCE, { rear = deg(10), weave = deg(9), slam = deg(6), sweep = deg(50), legs = true }),
+		heavy = heavy(CRAB_STANCE, { rear = deg(18), weave = deg(6), slam = deg(10), sweep = deg(25), legs = true }),
+		crush = crush(CRAB_STANCE, { rear = deg(22), slam = deg(12), legs = true }),
+		pounce = pounce(CRAB_STANCE, { crouch = -0.06, dip = deg(4), wiggle = deg(4), arc = 0.8, legs = true }),
+		spit = throw(CRAB_STANCE, { rear = deg(12), legs = true }),
+		spawn = spawn(CRAB_STANCE, { legs = true }),
+		summon = summon(CRAB_STANCE, { legs = true }),
+		deathFlip = deathFlip({ arc = 0.3, legs = true }),
+		deathCurl = deathCurl({ tip = deg(70), legs = true }),
+		twitch = fidget({ yaw = deg(5) }, 0.8),
+		settle = fidget({ y = -0.03, sq = -0.04 }, 0.2, { strike = 0.1, last = { y = 0.004 } }),
+		-- a pincer waved
+		taste = fidget({ rear = deg(6), y = 0.01, raise = 0.4, wave = 0.6 }, 0.7, { strike = 0.2 }),
+	},
+}
+
 ---------------------------------------------------------------- lizard (basilisk, salamander)
 
 local LIZARD_STANCE: Pose = { y = -0.01, rear = deg(4) }
@@ -2175,6 +2242,7 @@ local CAT: Style = {
 local STYLES: { [string]: Style } = {
 	spider = SPIDER,
 	scorpion = SCORPION,
+	crab = CRAB,
 	lizard = LIZARD,
 	serpent = SERPENT,
 	crow = CROW,

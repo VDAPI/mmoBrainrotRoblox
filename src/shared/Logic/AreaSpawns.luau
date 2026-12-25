@@ -18,6 +18,7 @@
 
 local AreaProfiles = require("../Data/AreaProfiles")
 local AreaTypes = require("../Data/Areas/Types")
+local Areas = require("../Data/Areas")
 local CavePlan = require("./CavePlan")
 local Combat = require("../Data/Combat")
 local GroupSpots = require("./GroupSpots")
@@ -806,7 +807,12 @@ end
 
 -- S134k: the share of every monster kind among the normal members of an area's groups (the spawners of `spawners`
 -- with `areaId` and variant "normal"; hideout groups carry the hideout id). Empty when the area has no group.
+-- (2026-12-25: an area with `mix` has those shares.)
 function AreaSpawns.kindShares(spawners: { Spawner }, areaId: string): { [string]: number }
+	local own = Areas.areaById(areaId)
+	if own and own.mix then
+		return own.mix
+	end
 	local counts: { [string]: number } = {}
 	local total = 0
 	for _, spawner in spawners do

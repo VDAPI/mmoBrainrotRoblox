@@ -281,3 +281,16 @@ T.describe("HeadBudget: client/Anim/MeshHead", function()
 		T.expect(has("if h.shared.holders[h] and not h.mesh:IsDescendantOf(game) then")).toBe(true)
 	end)
 end)
+
+T.describe("GraphicsLevel.npcFar (lags 2026-12-25)", function()
+	T.it("leaves out only the NPCs past the level's distance, and they come back a little nearer", function()
+		for _, quality in { "low", "medium", "high" } do
+			local level = GraphicsLevel.get(quality)
+			T.expect(level.npcDraw > level.npcRadius).toBe(true) -- a moving NPC is always drawn
+			T.expect(GraphicsLevel.npcFar(quality, false, level.npcDraw - 1)).toBe(false)
+			T.expect(GraphicsLevel.npcFar(quality, false, level.npcDraw + 1)).toBe(true)
+			T.expect(GraphicsLevel.npcFar(quality, true, level.npcDraw - 1)).toBe(true)
+			T.expect(GraphicsLevel.npcFar(quality, true, level.npcDraw * 0.9)).toBe(false)
+		end
+	end)
+end)

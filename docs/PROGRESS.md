@@ -23,7 +23,7 @@
 - Walka i balans 1–100: wzory w `Logic`, model `tests/Balance.luau`, raport `docs/BALANS.md` (generowany), księga
   powodów `tools/balance_reasons.luau`; bossowie lochów z harmonogramem (`Logic/BossSchedule`), boss świata (S149).
 - Przedmioty: rzadkości do Mitycznych, linie premii, cechy i efekty przedmiotów (S62–S68, S134g), ulepszanie +0..+9,
-  przemiana linii (S134j), transmog (S154), łup Elity II (S134h), rzemiosło w Wielkiej Kuźni (Mistrz Oręża, Zbrojmistrzyni, Jubiler; Dorgan tylko ulepsza).
+  przemiana linii (S134j), łup Elity II (S134h), rzemiosło w Wielkiej Kuźni (Mistrz Oręża, Zbrojmistrzyni, Jubiler; Dorgan tylko ulepsza).
 - Treść: fabuła z przerywnikami (S102–S105), questy poboczne regionów (S106–S108), rozmowy i towarzysze (S101b),
   zlecenia łowieckie i sklep Łowczego (S99, S134k), budżet EXP questów (S98, S109), wydarzenia świata i Inwazja (S101),
   Krwawy Księżyc (S129), nagroda za logowanie (S100), osiągnięcia (S151; od 2026-12-09 wstrzymane, okno to księga
@@ -58,6 +58,8 @@
 
 ## Niedokończone (kod)
 
+- **Skład potworów (2026-12-25):** `mix` łowisk, więcej stad, krab skalny i przemytnik na Wybrzeżu; nieobejrzane w Studio, model
+  kraba w robocie (`art/zespol/potwory/shoreCrab`).
 - **Ruch potworów (2026-12-23):** nowe szkielety 7 modeli i ruchy 14 potworów są w kodzie (`docs/zespol/potwory/WYBOR.md`), nieobejrzane w
   Studio. Czeka import 7 FBX (tam lista i kroki); do tego czasu te modele grają po staremu.
 - **Kurhan Hrimvalda (bossy R04, 2026-12-23):** miejsce bossa świata na (680, 304) w kodzie; do importu
@@ -150,6 +152,9 @@
 - **Barwy Łąk, Grzywa Słońca, Gryf Niebios (postac R19, 2026-12-25):** w kodzie, 3 modele czekają na import
   (`garderoba/do_importu/R19-laki-slonce-niebo`), do tego czasu stare. Ikony w `ui_shop_12.png` (bez id, jeszcze nie wgrywać). Nieobejrzane w
   Studio: strzemiona w galopie, kosze i zioła konia, tarcza promieni lwa, proporce gryfa, sierść pod naramiennikiem gryfa.
+- **Lew Wojenny, Dziki Gryf, Kościany Warg (postac R20, 2026-12-25):** w kodzie, 3 modele czekają na import
+  (`garderoba/do_importu/R20-lew-gryf-warg`), do tego czasu stare. Ikony w `ui_shop_12.png` (bez id, jeszcze nie wgrywać). Nieobejrzane w
+  Studio: strzemiona w galopie, czy chorągwie lwa nie migoczą z daleka (dwie strony sukna 0,022 studa od siebie), poroże gryfa, żebra warga.
 - **Nowy Smoczek (postac R15, 2026-12-24):** w kodzie, model `pet_drake` czeka na import (`R15-zwierzaki`); do tego czasu stary Smoczek bez zmian,
   bez dymka. Ikona w sklepie nadal stara. Nieobejrzane w Studio: dymek w świecie i w podglądzie, powieki, skrzydła w ciasnych miejscach.
 - **Gwiezdna Suknia na ciele B (postac R15, 2026-12-24):** 600, w kodzie; paczka `garderoba/do_importu/R15-stroje` czeka na wgranie, razem z
@@ -513,13 +518,6 @@
   łup, nagroda za logowanie po samouczku, „!” nowych funkcji i punktów statystyk) bez przeglądu w grze: słup światła
   i okno odsłonięcia Heroicznej broni, toasty awansu na 10. / 20.
 
-- **Transmogryfikacja (S154):** wiki czeka na odświeżenie wiki (właściciel 17.10): rekord `Transmog` w
-  `tools/WikiData` (koszt z `Config.Transmog` dla L 20 / 45 / 70 / 100 według rzadkości, liczba wyglądów na typ i z
-  bossów, bez listy modeli niewydanych przedmiotów) i akapit „Wygląd przedmiotu” w artykule kowala / `kosmetyki.mdx`
-  (PL, EN). Zakładka garderoby to przegląd ikon bez podglądu 3D (podgląd jest u kowala). Zbroja i biżuteria dopiero z
-  warstwami zbroi (`ClassLooks.layers`). Duszek przeciągania pokazuje ikonę przedmiotu, nie wyglądu. Bez przeglądu w
-  grze (zakładka u kowala na PC i telefonie, podgląd modelu w `ViewportFrame`, ↺ w slocie, toasty, broń w dłoni u innych).
-
 - **Premia powrotu i list „Co się zmieniło” (S153):** wiki czeka na odświeżenie wiki (właściciel 17.10): akapit
   „Premia powrotu” w `doswiadczenie.mdx` (PL, EN) z liczbami `Config.Returning` z eksportu. Odliczanie nie stoi
   podczas przerywnika (serwer go nie zna; liczy „postać w świecie”). Grafika ikony premii w `UiArt` (dziś znak »).
@@ -612,8 +610,8 @@
   bossa między łapami).
 - **Jaskinie R04b** (2026-12-24): modele Zamarzniętej Twierdzy (ocena 100, potem poprawione koszary) czekają na import paczki (i skał z R01) oraz przegląd
   w Studio (tafla `Glass` przed Ścianą Poległych, płaskie bruki i kry 0,2–0,5 st. nad gruntem, górne krawędzie wnęk, kolizja z prostych brył).
-- **Jaskinie R07** (2026-12-25): 6 paczek (`CO-WGRAC-jaskinie-R07.txt`) czeka na ponowny import i przegląd w grze. Omszała Grota: strona naprzeciw
-  wodospadu bez głównego widoku. Obrazy map Nory, Kopca i Kryjówki do odświeżenia.
+- **Jaskinie R08** (2026-12-25): 6 paczek (`CO-WGRAC-jaskinie-R08.txt`) czeka na ponowny import; R07 zaimportowane, sale z obu rund do przeglądu
+  w grze. Obrazy map Nory, Kopca i Kryjówki do odświeżenia.
 - **Jaskinie R05, R05b** (2026-12-24): paczki `mine`, `warren`, `smugglers` oraz sale `azgor`, `morvane`, `vaelgrath` zaimportowane, czekają
   na zrzuty z gry; minimapa Kopca i Kryjówki do odświeżenia. Otwarte: dziura w Kopalni 5, uwagi krytyka „na później” (WPISY).
 - **S134h:** jaskinie 1,35 × większe i jaśniejsze bez przeglądu w grze (ubiór na rozciągniętym planie: stałe punkty przez

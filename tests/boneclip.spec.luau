@@ -44,7 +44,7 @@ T.describe("BoneClip", function()
 
 	T.it("every model with rig bones has clips", function()
 		for id, entry in MonsterAssets do
-			T.expect({ id, entry.rig ~= "bones" or MonsterClips.get(id) ~= nil }).toEqual({ id, true })
+			T.expect({ id, entry.rig ~= "bones" or MonsterClips.get(entry.from or id) ~= nil }).toEqual({ id, true })
 		end
 	end)
 

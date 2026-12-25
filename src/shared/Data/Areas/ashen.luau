@@ -384,6 +384,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.ashen_warcamp",
 			lv = { 48, 56 },
 			kinds = { "ashOrc", "ashVulture" },
+			mix = { ashOrc = 0.65, ashVulture = 0.35 },
 			rect = { -460, -780, -20, -340 },
 			groups = 7,
 			arrive = { x = -207, z = -356 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
@@ -396,6 +397,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.ashen_golemfields",
 			lv = { 52, 60 },
 			kinds = { "fireGolem", "fireImp" },
+			mix = { fireGolem = 0.5, fireImp = 0.5 },
 			rect = { -260, -40, 330, 390 },
 			groups = 7,
 			arrive = { x = -43, z = -24 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
@@ -439,6 +441,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.ashen_crags",
 			lv = { 58, 66 },
 			kinds = { "wyvern", "basilisk" },
+			mix = { wyvern = 0.65, basilisk = 0.35 },
 			rect = { 300, -780, 780, -300 },
 			groups = 6,
 			profile = "exp", -- S33: wyvern flocks
@@ -452,6 +455,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.ashen_ashroad",
 			lv = { 61, 69 }, -- S93: 67 -> 69 (a second hunting ground on 68-69)
 			kinds = { "basilisk", "wyvern" },
+			mix = { basilisk = 0.6, wyvern = 0.4 },
 			rect = { 0, -300, 500, -80 },
 			groups = 4,
 			profile = "gold", -- S33: robbed caravans along the road
@@ -465,6 +469,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.ashen_tombs",
 			lv = { 66, 70 },
 			kinds = { "desertMummy", "basilisk" },
+			mix = { desertMummy = 0.65, basilisk = 0.35 },
 			-- (2026-12-23: from 40 north to the edge of the ash road's ground: the enlarged tombs' model takes a third of it)
 			rect = { 340, -76, 780, 280 },
 			groups = 5,

@@ -164,9 +164,8 @@ local data: Types.MapAreas = {
 			id = "coast_crabcove",
 			nameKey = "area.coast_crabcove",
 			lv = { 10, 16 },
-			-- TODO(swiat): no crab kind exists yet; the cove's toads and gulls (carrion crows) stand in until a crab
-			-- monster (Data/Monsters) is made
-			kinds = { "swampToad", "carrionCrow" },
+			kinds = { "shoreCrab", "carrionCrow" }, -- (the crows are its gulls)
+			mix = { shoreCrab = 0.75, carrionCrow = 0.25 },
 			rect = { -640, -60, -290, 150 },
 			groups = 5,
 			arrive = { x = -304, z = 94 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
@@ -177,8 +176,8 @@ local data: Types.MapAreas = {
 			id = "coast_wreck",
 			nameKey = "area.coast_wreck",
 			lv = { 14, 20 },
-			-- TODO(swiat): smugglers of their own; the Meadows' bandits and goblin scouts stand in
-			kinds = { "bandit", "goblinScout" },
+			kinds = { "smuggler", "goblinScout" },
+			mix = { smuggler = 0.7, goblinScout = 0.3 },
 			rect = { 200, 100, 470, 352 }, -- R10: the wreck's model stands at its south-east (sites.smugglerWreck)
 			groups = 5,
 			arrive = { x = 244, z = 195 }, -- S22: portal / map stone arrival (Logic/AreaArrival; R10: regenerated)

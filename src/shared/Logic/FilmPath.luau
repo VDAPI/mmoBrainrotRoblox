@@ -155,4 +155,9 @@ function FilmPath.phase(elapsed: number, preroll: number, seconds: number): numb
 	return (elapsed - preroll) / math.max(seconds, 0.01)
 end
 
+-- The (vertical) field of view that shows `share` of the height: a closer lens from the same place.
+function FilmPath.lens(fov: number, share: number): number
+	return math.deg(2 * math.atan(math.tan(math.rad(fov) / 2) * share))
+end
+
 return FilmPath

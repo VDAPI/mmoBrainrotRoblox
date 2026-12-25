@@ -345,9 +345,6 @@
   (28 pól to 4 × ten rytm), kosmetyk na polu 7/14/21/28 w `milestones` (`cosmetic` albo rotująca `pool` istniejących
   wyglądów; tytuł = kosmetyk `obtain.login` + wpis w `Data/Titles` z `rarity`); płomień w `flame`. Logika tylko w
   `Logic/LoginReward`, serię dni zapisuje tylko `LoginRewardService.TouchStreak` (`Logic/DayStreak`).
-- **Wygląd przedmiotu (transmog)** (S154): klucz wyglądu z `Transmog.lookOf(def)` (model progu z `ArtTiers` albo własny
-  model bossa), wygląd dla typu tylko z wpisem w `WeaponLooks`; nowy wygląd z bossa = model w `WeaponLooks.assets` pod id
-  przedmiotu.
 - **Krok samouczka / lejek onboardingu** (S155): krok w `Logic/Tutorial.STEPS` (warunek `server` albo `client` z białej
   listy) + `tutorial.<id>.pc/.touch` (PL, EN); numer kroku lejka tylko z `Tutorial.FUNNEL`.
 - **Boss świata** (S149): wpis w `Data/Bosses` z `world = true` + `Data/WorldBoss` (terminy, miejsce, udział, nagroda);
@@ -594,7 +591,7 @@
   `lune run tests/run.luau` (`cavetunnel.spec`: skała nad stropem, próg, wolne przejście, schody) i `npm run data`.
 - **Scena do filmu** (2026-12-25, `/film <numer>`): wpis na końcu `Data/FilmScenes.list` (`n` po kolei; `map`, `stand`, `face` i ścieżki
   we współrzędnych mapy albo `boss`; `heroes`, `crowd` z planem `stroll` / `column` / `ring` / `hunt`, `packs`, `takes` z kamerą `orbit` /
-  `follow` / `pos` + `look`; `hud = true` = gra właściciel, bez ujęć) i nazwa `film.scene.<n>` w obu językach. `filmscenes.spec` sprawdza
+  `follow` / `pos` + `look`; `hud = true` = gra właściciel, bez ujęć, raz po polsku i raz po angielsku; dopisek `solo` odgrywa scenę bez tłumu) i nazwa `film.scene.<n>` w obu językach. `filmscenes.spec` sprawdza
   nazwy, sprzęt klas, przejścia między budynkami i czy tłum się nie powtarza.
 - **Ujęcie do filmu promocyjnego** (2026-12-10, `/film`): wpis w `Data/FilmShots.list` (`map`, `stand` i `face` we
   współrzędnych mapy, `hour`, `seconds`, kamera: `pos` + `look` (klucze, y bezwzględne) albo `follow` (jazda / marsz do

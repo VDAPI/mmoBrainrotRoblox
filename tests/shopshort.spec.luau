@@ -24,12 +24,10 @@ local SHORT: { [string]: string } = {
 	["premium.mounts.short"] = "premium.mounts.desc",
 	["smith.effect.intro.short"] = "smith.effect.intro",
 	["smith.reroll.all.hint.short"] = "smith.reroll.all.hint",
-	["smith.transmog.note.short"] = "smith.transmog.note",
 	["portalshop.intro.short"] = "portalshop.intro",
 	["shop.vendor.otherClass.short"] = "shop.vendor.otherClass",
 	["auction.sell.rules.short"] = "auction.sell.rules",
 	["worldboss.rewardCard.share.short"] = "worldboss.rewardCard.share",
-	["wardrobe.transmog.hint.short"] = "wardrobe.transmog.hint",
 	["look.avatarOn.short"] = "look.avatarOn",
 }
 

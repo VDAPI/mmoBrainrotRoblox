@@ -96,6 +96,7 @@ local mouseBefore = true
 local musicBefore: number? = nil
 local hotkeysBefore = true
 local fovBefore: number? = nil
+local zoomBefore: number? = nil -- studs the owner's camera stood off before the scene
 
 local function rootPart(): BasePart?
 	local character = player.Character
@@ -132,7 +133,8 @@ local function hideGui(gui: Instance)
 	if hidden[gui] ~= nil or kept(gui) then
 		return
 	end
-	if not (gui:IsA("ScreenGui") or gui:IsA("BillboardGui")) then
+	local outline = gui:IsA("Highlight") and string.find(gui.Name, "Vaelthorn_", 1, true) == 1 -- target, hover
+	if not (gui:IsA("ScreenGui") or gui:IsA("BillboardGui") or outline) then
 		return
 	end
 	local g = gui :: any
@@ -756,7 +758,9 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 		if ground and ground.Instance:IsA("Terrain") and pos.y < ground.Position.Y + 0.6 then
 			pos = { x = pos.x, y = ground.Position.Y + 0.6, z = pos.z }
 		end
-		camera.FieldOfView = FilmPath.blend(take.fov, u, FilmShots.DEFAULT_FOV)
+		local fov = FilmPath.blend(take.fov, u, FilmShots.DEFAULT_FOV)
+		local size = camera.ViewportSize
+		camera.FieldOfView = if size.X > size.Y and not bossFocus then FilmPath.lens(fov, FilmScenes.WIDE_LENS) else fov
 		return CFrame.lookAt(toVector(pos), toVector(look))
 	end
 
@@ -773,7 +777,7 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 	if not pause(run, FilmScenes.SETTLE) then
 		return
 	end
-	Net.Invoke("AdminRun", "film", { "go", tostring(scene.n), tostring(from) })
+	Net.Invoke("AdminRun", "film", { "go", scene.id, tostring(from) })
 	if run.stop then
 		return
 	end
@@ -832,6 +836,9 @@ local function playHud(run: Run, scene: FilmScenes.Scene, set: Stage.Stage)
 	if not pause(run, FilmScenes.HUD_COUNT) then
 		return
 	end
+	if scene.zoom then
+		CameraController.SetZoom(scene.zoom)
+	end
 	removeOverlay()
 	local length = FilmScenes.length(scene)
 	local strolling = scene.crowd ~= nil and scene.crowd.plan == "stroll" -- walkers just walk on
@@ -841,18 +848,26 @@ local function playHud(run: Run, scene: FilmScenes.Scene, set: Stage.Stage)
 		if not opened or (set.time >= length and not strolling) then
 			set.time = 0
 			opened = true
-			Net.Invoke("AdminRun", "film", { "go", tostring(scene.n), "0" })
+			Net.Invoke("AdminRun", "film", { "go", scene.id, "0" })
 		end
 		set:Step(RunService.RenderStepped:Wait())
 	end
 end
 
-local function playScene(run: Run, scene: FilmScenes.Scene, delay: number)
+local function playScene(run: Run, scene: FilmScenes.Scene, delay: number, lang: string?)
 	local function alive(): boolean
 		return not run.stop
 	end
-	local name = Text.now("film.slate", { n = scene.n })
+	local view, own = Workspace.CurrentCamera, rootPart()
+	if view and own then
+		zoomBefore = math.clamp((view.CFrame.Position - own.Position).Magnitude, 10, 40)
+	end
 	WindowManager.CloseAll()
+	Text.setFilm(lang) -- behind the slate, so the interface has changed before the picture opens
+	local name = Text.now("film.slate", { n = scene.n })
+	if lang then
+		name ..= ` · {string.upper(lang)}`
+	end
 	if not scene.hud then
 		hideInterface()
 		WindowManager.SetEscapeOverride(function()
@@ -867,7 +882,7 @@ local function playScene(run: Run, scene: FilmScenes.Scene, delay: number)
 		CameraController.Claim(LEASE, { lockMovement = true })
 	end
 	local function set(): boolean
-		local ok, err = Net.Invoke("AdminRun", "film", { "set", tostring(scene.n) })
+		local ok, err = Net.Invoke("AdminRun", "film", { "set", scene.id })
 		if not ok then
 			log:warn("scene %d: %s", scene.n, tostring(err))
 		end
@@ -923,8 +938,15 @@ local function finish(run: Run)
 		end
 		fovBefore = nil
 		CameraController.Release(LEASE)
+		if zoomBefore then
+			CameraController.SetZoom(zoomBefore)
+		end
+		zoomBefore = nil
 	end)
 	try("stage", dropStage)
+	try("language", function()
+		Text.setFilm(nil)
+	end)
 	try("interface", restoreInterface)
 	try("overlay", removeOverlay)
 	run.done = true
@@ -1185,11 +1207,12 @@ function FilmController.Start()
 		if type(arg) ~= "table" then
 			return
 		end
-		local scene = if type(arg.scene) == "number" then FilmScenes.get(arg.scene) else nil
+		local scene = if type(arg.scene) == "string" then FilmScenes.get(arg.scene) else nil
 		if scene then
 			local wait = if type(arg.delay) == "number" then math.clamp(arg.delay, 0, FilmShots.MAX_DELAY) else 0
+			local lang = if type(arg.lang) == "string" then arg.lang else nil
 			task.spawn(start, function(run)
-				playScene(run, scene, wait)
+				playScene(run, scene, wait, lang)
 			end)
 			return
 		end

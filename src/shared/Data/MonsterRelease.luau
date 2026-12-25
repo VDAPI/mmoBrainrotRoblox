@@ -25,6 +25,7 @@ local PLANS: { [string]: Release } = {
 local KINDS: { [string]: Entry } = {
 	-- F1 humanoids, brutes, golems, ghosts on Mixamo rigs; bosses
 	bandit = "biped",
+	smuggler = "biped",
 	goblinScout = "biped",
 	goblinShaman = "biped",
 	koboldMiner = "biped",
@@ -79,6 +80,7 @@ local KINDS: { [string]: Entry } = {
 	salamander = "crawler",
 	swampToad = { plan = "crawler", up = 0.5, fwd = 0.38 },
 	desertScorpion = "crawler",
+	shoreCrab = "crawler",
 	bogSerpent = "serpent",
 	frostWyrm = "serpent",
 	specter = "float",

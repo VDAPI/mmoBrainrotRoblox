@@ -1,13 +1,13 @@
 --!strict
--- Forge window (DESIGN §6–§8): Crafting / Upgrading / Dismantling tabs; S134j: Transmute (bonus reroll, §6a); S154:
--- Appearance (item looks, §6b); S160k: Effect ("Change effect" of a Legendary / Mythic skill effect, §6a).
+-- Forge window (DESIGN §6–§8): Crafting / Upgrading / Dismantling tabs; S134j: Transmute (bonus reroll, §6a); S160k:
+-- Effect ("Change effect" of a Legendary / Mythic skill effect, §6a).
 -- Adoption stage (UI package D after C, 2026-11-10; owner 2026-11-10: "too much text, things covering each other,
 -- nothing folds"): every tab's main actions stand in the window's Footer, pinned under the content outside its scroll
--- ("Ulepsz" under the anvil, the dismantle buttons, the craft filters, the transmute / effect / look buttons), so on a
+-- ("Ulepsz" under the anvil, the dismantle buttons, the craft filters, the transmute / effect buttons), so on a
 -- phone they never sit under the comparison, the chance and the Scroll of Protection. A tab gives its view and its
 -- footer row (View); the content starts under the scrolling tab strip (Logic/GearLayout.tabsTop(true)).
 -- Owner 2026-12-15: the forge is four NPCs, one window each built here by `Mode`: "smith" (Dorgan: Upgrading,
--- Transmute, Effect, Appearance, Dismantling) or a crafter of Data/Crafting.CRAFTERS ("weaponsmith", "armorer",
+-- Transmute, Effect, Dismantling) or a crafter of Data/Crafting.CRAFTERS ("weaponsmith", "armorer",
 -- "jeweler": Crafting of its slots, Dismantling).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,7 +20,6 @@ local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local Reroll = require(script.Reroll)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
-local Transmog = require(script.Transmog)
 local Upgrade = require(script.Upgrade)
 local Window = require(script.Parent.Parent.Components.Window)
 
@@ -32,8 +31,6 @@ export type Props = {
 	UpgradeTarget: Fusion.Value<Upgrade.Target?>,
 	-- S134j: the Transmute tab's item (its own target; dropping on that tab's anvil sets it)
 	RerollTarget: Fusion.Value<Upgrade.Target?>,
-	-- S154: the Appearance tab's item (its own target; dropping on that tab's anvil sets it)
-	TransmogTarget: Fusion.Value<Upgrade.Target?>,
 	-- S160k: the Effect tab's item (its own target; dropping on that tab's anvil sets it)
 	EffectTarget: Fusion.Value<Upgrade.Target?>,
 	ShowModal: (spec: any) -> (),
@@ -43,7 +40,7 @@ export type Props = {
 	Mode: string,
 }
 
-local SMITH_TABS: { string } = { "upgrade", "reroll", "effect", "transmog", "dismantle" }
+local SMITH_TABS: { string } = { "upgrade", "reroll", "effect", "dismantle" }
 local CRAFTER_TABS: { string } = { "craft", "dismantle" }
 
 -- A tab's view and the row it puts in the window's footer.
@@ -63,8 +60,6 @@ local function BlacksmithWindow(scope: Scope, props: Props): Window.Parts
 			return Reroll(s, { Target = props.RerollTarget, ShowModal = props.ShowModal })
 		elseif tab == "effect" then
 			return Effect(s, { Target = props.EffectTarget, ShowModal = props.ShowModal })
-		elseif tab == "transmog" then
-			return Transmog(s, { Target = props.TransmogTarget, ShowModal = props.ShowModal })
 		elseif tab == "dismantle" then
 			return Dismantle(s, props.ShowModal)
 		end
@@ -78,7 +73,7 @@ local function BlacksmithWindow(scope: Scope, props: Props): Window.Parts
 	local content = {
 		Tabs(scope, {
 			Selected = props.Tab,
-			Scroll = true, -- S154: five tabs, S160k six (a phone scrolls them sideways)
+			Scroll = true, -- four tabs (a phone scrolls them sideways)
 			Tabs = tabs,
 		}),
 		scope:New("Frame")({

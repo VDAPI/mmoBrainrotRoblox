@@ -18793,6 +18793,10 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `art/mounts/gear` (3 pliki), `tools/mountgear` (`kon_laki.py`, `lew_slonce.py`, `gryf_niebo.py`, bazy lwa i gryfa), `Data/Cosmetics` (zieleń Barw
   Łąk), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`. Paczka: `garderoba/do_importu/R19-laki-slonce-niebo`. Bez Studio.
 
+## 2026-12-25 postac R20: trzy rzędy wierzchowców w grze
+- `art/mounts/gear` (3 pliki), `tools/mountgear` (`lew_wojna.py`, `gryf_dziki.py`, `warg_baza.py`, `warg_kosc.py`), `Logic/UiArt` (`REDRAWN`),
+  `ui_shop_12.png`. Paczka: `garderoba/do_importu/R20-lew-gryf-warg`. Bez Studio.
+
 ## Jaskinie R07 (2026-12-25): sześć sal po zrzutach z wersji 822
 - Kominy (Leże), Kryształowa Hala (Serce), Krąg Rytuału (Kurhan), Wielka Kuźnia, Omszała Grota (Mchy), Wyłom (Twierdza): opisy w
   `art/zespol/jaskinie/<folder>/WPISY.md`. Serce i Kuźnia mają nowe światło całej jaskini, Serce teren bez pasów Salt. Bez Studio.
@@ -18805,9 +18809,41 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Kwiaty klienta (`DecorController`): kępki po 3 małe główki na łodygach zamiast pojedynczych kul („różowe jajka”).
 - Katedra: witraże gasną w dzień (`TownFxController` "stained"), twarze posągów, jaśniejszy taras. Szyld kuźni: czytelne kowadło.
 - 16 modeli z belkami na lewej stronie obróconych (`okna/odwroc.py`), daszek wartowni na murze naprawiony; wymagają importu.
-- Po 29 kadrach z gry: modele stały tyłem (`IMPORT_YAW` = 180, krawędź w dół dłoni), tarcza głębiej na przedramieniu, spoczynek mieczy i młotów dwuręcznych niżej, `tools/diag/grip_row.luau` z obrotem i bez interfejsu. Drugie kadry w kolejce.
+- Po 29 kadrach z gry: modele stały tyłem (`IMPORT_YAW` = 180, krawędź w dół dłoni), tarcza głębiej na przedramieniu, spoczynek mieczy i młotów dwuręcznych niżej, `tools/diag/grip_row.luau` z obrotem i bez interfejsu.
+- Drugie kadry (37) i krytyk: włócznia w spoczynku do przodu zamiast w bok, łuk odwrócony od przedramienia, kusza dalej od tułowia, tarcza niżej i bardziej na zewnątrz; `grip_row.luau` trzyma kolejność i chowa resztę rzędu.
 
 ## Sceny do filmów (2026-12-25)
 - `Data/FilmScenes`, `Logic/FilmStage`, `Admin/FilmStage`, `Admin/FilmFigure` (wydzielone z `FilmActors`), `client/Film/Stage`, `FilmController`, `DungeonService.ForceStop`, `PetController` i `AnimationController` (figury), `CombatFxController` (bez napisów nad ukrytą postacią). Test `filmscenes.spec`. Bez Studio.
 - Po krytyku: posągi strażników w kapturach bez złotego kręgu, domknięte naroża dachów bram, brązowe daszki Placu Próby. Limity
   trójkątów miasta (`townperf`) w górę o mniej niż 0,1% (nowe twarze i dłonie posągów, naroża dachów).
+
+## Miasto R39 (2026-12-25)
+- Przegląd budynków z góry, z tyłu i od dołu, z jednostronnymi ścianami jak w Roblox. Cofnięte pięć błędnych odwróceń z R38; plandeka wozu na Rynku patrzy na zewnątrz, a jej wnętrze nie przebija przy brzegu.
+- Pliki: `art/zespol/miasto/okna/odwroc.py`, `art/zespol/miasto/rynek-zycie/build.py`, 6 GLB i `CO-WGRAC-miasto-R39.txt` w `art/zespol/miasto/do_importu`.
+
+## 2026-12-25 postac: bez wyglądów broni
+- Usunięte: `Logic/Transmog`, `TransmogService`, `WardrobeTransmog`, `BlacksmithWindow/Transmog`, remote `TransmogApply`, `Config.Transmog`,
+  `/transmog`, `/transmoglooks`, 41 tekstów, znak ◊ w slocie, linia opisu, `transmog.spec`. Kowal ma cztery zakładki, dział „Strój” trzy rodzaje.
+- `AccountSchema.dropItemLooks`, test starego zapisu w `character.spec`. Bez przeglądu w Studio.
+
+## Jaskinie R08 (2026-12-25): dom w grzybie i modele na właściwej stronie
+- Omszała Grota: naprzeciw wodospadu dom goblinów w starym grzybie (`home`), wodospad w trzech tonach, mech w zwartych kępach, grubsze huby (`wall`).
+- `tools/maps/caveview.py` rysuje siatki paczek jak gra (tylko przód) i ma `--backs` (co gracz widzi od tyłu, wypisane na salę).
+- `cave_models.py` odwraca zamknięte bryły (24 siatki w 6 paczkach); 73 otwarte płaty rysowane z obu stron przez `sort_imports.luau`.
+## Miasto R40 (2026-12-25): brzegi dróg za bramami
+- Kępy trawy i luźne kamienie biegną dalej wzdłuż brukowanych 42 studów przed każdą z pięciu bram (`TownEdges` + `TownTerrain.waysOut`, 165 sztuk w skupiskach po obu stronach, coraz rzadszych ku łąkom), a przy bruku leżą płaty ziemi (`VERGES`). Dalej bruk przechodzi w drogę podłużnymi płatami przez 18 studów (`wornAt`), a bliżej bramy brakuje pojedynczych kamieni. Bez nowych modeli i bez importu. Limit `townperf` miasta: siatki +1,6%, trójkąty +0,6%.
+- Krąg Kamieni: ręczna kolizja (`waystones_collide` w `tools/kit/town_models.py`) zamiast kolumn. Brzeg kręgu jest równy, schody to rampa, 37 brył zamiast 98; postać zacinała się na ząbkach brzegu od strony Rynku.
+
+## Miasto R41 (2026-12-25): kolory po kadrach z wersji 834
+- `Logic/KitPaint`: liście, trawa i mech modeli miasta mniej nasycone i ciemniejsze (w grze wychodziły limonkowe), złote szyby Katedry bursztynowe zamiast cytrynowych, żar pomarańczowy zamiast czerwonego. Test `kitpaint.spec`.
+- Katedra: światła przed portalem 1,8 → 1,0; teren pod przednim tarasem o ok. 2 study niżej, bo przebijał płyty (`groundtop` w `town_models.py`, siatka w `city_cathedral_01.luau` poprawiona ręcznie). Bez importu.
+- Zostaje: malowane nocne niebo jest w grze prawie czarne (silnik je przyciemnia), potrzebna próba w Studio.
+
+## Filmy: poprawki po próbie scen (2026-12-25)
+- Głowy, broń w dłoni, twarze i stroje figur (`Admin/FilmFigure`, `Util/RigJoints`, `Logic/HeadPieces.seen`, `Data/FilmScenes.LOOKS`); czekanie na siatki do 25 s.
+- Kamery scen 1, 2, 4–11 wyżej lub bliżej; sceny 13–15 otwierają się z oddaloną kamerą (`CameraController.SetZoom`), po scenie wraca poprzedni zoom; obrys celu ukryty.
+- Testy: `rigjoints.spec`, `filmscenes.spec`.
+
+## Skład i liczba potworów (2026-12-25)
+- 16 łowisk dostało `mix` (wioska kultu miała 67% węży, wąwóz niedźwiedzi 58% goblinów, urwiska wywern 79% bazyliszków). Dodatkowe stada: 5 łowisk Boru, 2 Wybrzeża, 4 Mroźnych Szczytów (`Data/HuntPacks`, `Data/Packs/frostpeak`). Najwięcej potworów w zasięgu 300 studów bez zmian (Łąki, 120).
+- Nowe rodzaje `shoreCrab` i `smuggler`: statystyki, łup, opis, styl ruchu `crab`. Do importu modelu krab ma wygląd z generatora. Bez Studio.
