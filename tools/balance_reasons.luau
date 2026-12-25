@@ -28,6 +28,8 @@ local WALKA_E_EXP: { Reason } = {
 local M = {
 	BALANCE_MODULES = {
 		{ path = "Data/AreaProfiles" },
+		-- 2026-12-25: party hunting grounds (groups, the healer's cast, the window of the Elite)
+		{ path = "Data/PartyGrounds" },
 		-- owner 2026-12-15: fishing rods (prices, levels, fishing numbers, upgrade steps)
 		{ path = "Data/Rods" },
 		-- owner 2026-12-16 (round lowienie-R02): fish sizes, the atlas's titles, the angler's daily orders
@@ -14195,6 +14197,14 @@ do
 	add(
 		"Packs/frostpeak:*",
 		"one pack more on Harpy Rocks, the Lake, Ice Watch and Wyrm Spire (three players found 40-48% of the monsters alive, now 43-50%, tools/spawn_sim.luau)"
+	)
+	add(
+		"PartyGrounds:*",
+		"new module (owner: grounds for 2-4 players with roles): groups of 5-6 of a healer, two defenders and shooters; the heal, 20% of an ally's HP every 14.5 s at most, is under a tenth of the damage of two players of the level, so it never makes a group unkillable; 15 minutes to clear the courtyards (8 groups take two players of the level ~8, one 8 levels above ~9)"
+	)
+	add(
+		"AreaProfiles:PARTY.*",
+		"new record (owner: x2 HP, own drop for everyone, rarer items, more EXP together): x1.6 EXP is the kills' time at x2 HP (kindReward gives x1.68), so 2-4 players gain more than on an ordinary ground and one of the level does not; everyone rolls its own drop, hence chance and materials x0.4 and gold x0.8 (per player-hour near an ordinary ground for two, below a gold ground's x1.5 for four), the top rarity x2.5"
 	)
 end
 

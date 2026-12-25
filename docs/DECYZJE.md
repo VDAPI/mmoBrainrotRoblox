@@ -9119,3 +9119,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 („Idź do” po ścieżkach, właściciel): każdy marsz idzie po sieci dróg świata (`Logic/RoadNet`), także w obrębie jednej mapy. Skrót tylko, gdy ścieżka jest ponad 2,2× dłuższa (`RoadNet.OFF_ROAD`; właściciel: „2,5× czy ileś, ustal sensownie”; w danych połowa par miejsc ma 1,3×, 3% ponad 1,9×), cel do 700 studów i da się przejść z ominięciem wody, skarp i budynków; teren potworów powyżej poziomu postaci liczy się podwójnie. Cel do 45 studów bez przeszkód: prosto.
 - 2026-12-25: skróty przełęczami i tunelami ważą 4× zamiast 3× (`MapRoute.SHORTCUT_COST`), bo drogi do przełęczy liczą się teraz naprawdę, a nie po prostej.
+
+- 2026-12-25 (łowiska dla drużyny): całe łowisko robi pole `party` w `Data/Areas`; żadne żywe jeszcze go nie ma (Twierdza Kultu czeka na
+  teren). Mnożniki to rekord `AreaProfiles.PARTY` w istniejącym systemie profili, stałe grupy idą drogą kryjówek (`lair` spawnera = id
+  łowiska). Życie x2, EXP x1,6 (bez niego 2–3 osoby miałyby mniej EXP niż na zwykłym), złoto x0,8, szansa i materiały x0,4, bo każdy
+  z drużyny losuje łup osobno; najwyższa rzadkość x2,5. Pula drużynowa bez zmian. Bez Auto Polowania i poleceń w portalu.

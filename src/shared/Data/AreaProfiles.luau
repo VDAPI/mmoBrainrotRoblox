@@ -107,6 +107,29 @@ local NEUTRAL: Mods = table.freeze({
 	materialMul = 1,
 })
 
+-- 2026-12-25: a party hunting ground (Areas.Party) runs on this record in place of a profile. It is not in `byId`: it is
+-- no choice of ground beside exp / loot / gold (the map's legend, the advice), an area gets it with its `party`. The
+-- HP asks for a party; the party's EXP and gold pool stays Data/Progression's; every credited player rolls the drop for
+-- itself (LootService), so the chance and the amounts per roll are lower and the top rarity more likely.
+local PARTY: Profile = {
+	id = "party",
+	icon = "▲",
+	color = "#D96A4A",
+	nameKey = "area.party.warn",
+	descKey = "area.party.warn",
+	sizeWeights = { [5] = 1, [6] = 1 }, -- PartyGrounds.GROUPS
+	respawn = { min = 240, max = 300 },
+	hpMul = 2,
+	atkMul = 1,
+	expMul = 1.6,
+	goldMul = 0.8,
+	itemChanceMul = 0.4,
+	topTierMul = 2.5,
+	materialMul = 0.4,
+}
+table.freeze(PARTY.sizeWeights)
+table.freeze(PARTY)
+
 for _, profile in byId do
 	table.freeze(profile.sizeWeights)
 	table.freeze(profile)
@@ -123,7 +146,7 @@ local function ofArea(areaId: string?): Profile?
 	end
 	local area = Areas.areaById(areaId)
 	if area then
-		return get(area.profile)
+		return if area.party then PARTY else get(area.profile)
 	end
 	local cave = Areas.caves.get(areaId)
 	return if cave then get(cave.profile) else nil
@@ -138,6 +161,7 @@ return table.freeze({
 	byId = byId,
 	order = ORDER,
 	NEUTRAL = NEUTRAL,
+	PARTY = PARTY,
 	get = get,
 	ofArea = ofArea,
 	modsOf = modsOf,

@@ -39,6 +39,10 @@ for mapId, data in Areas.byMap do
 			table.insert(list, spawner)
 		end
 		list = GroundSpawns.apply(data, list)
+		-- 2026-12-25: the party hunting grounds' groups and Elites
+		for _, spawner in AreaSpawns.partyGrounds(data) do
+			table.insert(list, spawner)
+		end
 		for _, spawner in herds(mapId) do
 			table.insert(list, spawner)
 		end
