@@ -260,6 +260,16 @@ local function roadLine(road: any, ox: number, oz: number): { { number } }
 	return pts
 end
 
+-- The camp of a placement as its ground sees it (2026-12-25: a ground may have several, Data/Areas/Absorbed).
+local function campOf(entry: any): WorldModels.Camp?
+	for _, camp in WorldModels.camps(entry.placement.camp.area) do
+		if camp.entry.placement.id == entry.placement.id then
+			return camp
+		end
+	end
+	return nil
+end
+
 local function squareOf(mapId: string): (number, number, number)
 	local offset = assert(WorldLayout.offset(mapId, true), mapId)
 	local map = assert(Maps.get(mapId), mapId)
@@ -1011,8 +1021,13 @@ describe("World models: R08 monster camps", function()
 		for _, entry in camps do
 			local p = entry.placement
 			local camp = assert(p.camp, p.id)
-			expect(areas[camp.area]).toBeNil()
-			areas[camp.area] = true
+			-- 2026-12-25: one main seat a ground, any other in a place the ground took in (Data/Areas/Absorbed)
+			local square = assert(WorldLayout.offset(p.map))
+			local absorbed = Areas.seatAt(p.map, entry.place.x - square.x, entry.place.z - square.z)
+			if not absorbed then
+				expect(areas[camp.area]).toBeNil()
+				areas[camp.area] = true
+			end
 			local area: any = nil
 			for _, a in Areas.byMap[p.map].areas do
 				if a.id == camp.area then
@@ -1034,7 +1049,10 @@ describe("World models: R08 monster camps", function()
 			-- 2026-12-25: nor does a camp on a land (its generator draws none: Logic/LandGenCanyon)
 			free = free or p.land ~= nil
 			expect((#(p.replacesBuilds or {}) > 0 or free) and #(p.sites or {}) > 0).toBe(true)
-			expect(WorldModels.camp(camp.area).entry.placement.id).toBe(p.id)
+			expect(campOf(entry) ~= nil).toBe(true)
+			if not absorbed then
+				expect(WorldModels.camp(camp.area).entry.placement.id).toBe(p.id)
+			end
 			-- the ground under the walls: a flat site (the trolls' village stands over the swamp's water on stilts;
 			-- 2026-12-23: the later models' ground is judged as the server draws it, in the next spec)
 			if not p.ground.y and not ready then
@@ -1246,7 +1264,7 @@ describe("World models: R08 monster camps", function()
 	it("keep the camp group in the plaza and every other group off the walls", function()
 		for _, entry in camps do
 			local p = entry.placement
-			local camp = assert(WorldModels.camp(p.camp.area))
+			local camp = assert(campOf(entry))
 			local plaza = camp.plazas[1]
 			local home = 0
 			for _, e in SpawnerPlan.map(p.map, Spawns.byMap[p.map] or {}) do
@@ -1320,7 +1338,7 @@ describe("World models: R08 monster camps", function()
 			for _, check in checks do
 				local entry = assert(byId[check[1]], check[1])
 				local ox, oz = squareOf(check[2])
-				local camp = assert(WorldModels.camp(entry.placement.camp.area))
+				local camp = assert(campOf(entry))
 				local plaza = camp.plazas[1]
 				for _, id in check[3] do
 					local a = assert(Areas.anchorById(id), id)
@@ -1396,7 +1414,7 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 	it("stand the three camps at their grounds and the haven on Toad Pond, standing for their places", function()
 		local want = {
 			haunted_ruins = { "duskwood", "camp", "duskwood_ruins" },
-			dead_oasis = { "ashen", "camp", "ashen_oasis" },
+			dead_oasis = { "ashen", "camp", "ashen_flats" },
 			harpy_rocks = { "frostpeak", "camp", "frostpeak_harpyrocks" },
 			fisher_haven = { "meadows", "landmark", nil },
 		}
@@ -1575,7 +1593,7 @@ describe("World models: R09 hunting grounds and the fisher's haven", function()
 		-- field, the rocks' plaza A (WPISY; its west side)
 		for id, q in { haunted_ruins = { -26, -24 }, dead_oasis = { 6, -36 }, harpy_rocks = { -7.5, -37.4 } } do
 			local entry = byId[id]
-			local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
+			local camp = assert(campOf(entry), id)
 			local x, z = WorldModels.artPoint(entry.place, q[1], q[2])
 			local ox, oz = squareOf(entry.placement.map)
 			expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
@@ -1862,7 +1880,7 @@ describe("World models: R10 (the smugglers' wreck, the crab cove, the trappers' 
 		-- the wreck's beach before the bow, the sand by the cove's west burrow, the crags' foot plaza
 		for id, q in { smuggler_wreck = { 46, -35 }, crab_cove = { -28.7, -27.4 }, wyvern_crags = { 29, -40.5 } } do
 			local entry = byId[id]
-			local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
+			local camp = assert(campOf(entry), id)
 			local x, z = WorldModels.artPoint(entry.place, q[1], q[2])
 			local ox, oz = squareOf(entry.placement.map)
 			expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
@@ -1966,7 +1984,7 @@ describe(
 			-- -5, -30, holds a circle of 8 at most), the tombs' forecourt, the forge's courtyard
 			for id, q in { mammoth_graveyard = { 0.4, -10.6 }, desert_tombs = { 0, 0 }, lava_forge = { -2, -14 } } do
 				local entry = byId[id]
-				local camp = assert(WorldModels.camp(entry.placement.camp.area), id)
+				local camp = assert(campOf(entry), id)
 				local x, z = WorldModels.artPoint(entry.place, q[1], q[2])
 				local ox, oz = squareOf(entry.placement.map)
 				expect(math.abs(camp.plazas[1][1] + ox - x) < 0.01 and math.abs(camp.plazas[1][2] + oz - z) < 0.01).toBe(
