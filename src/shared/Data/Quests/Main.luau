@@ -383,7 +383,7 @@ q({
 	turnIn = "scout_meadows",
 	pages = 3,
 	objectives = {
-		-- from Mira's place by the gate past the wayside shrine and across the Wolf Hills' south slope (gentle ground,
+		-- from Mira's place by the gate past the wayside shrine and over the hills' south slope (gentle ground,
 		-- no water; every leg under Config.Companion.legMax)
 		Talk.escortAt("scout_meadows", "meadows.towerRuins", 25, "place.towerRuins", "meadows.route.shrineToRuins"),
 		use("tower_crest", "quest.use.crest", 2, "frost"),

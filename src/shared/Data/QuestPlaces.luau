@@ -63,7 +63,7 @@ local PLACES: { [string]: Place } = {
 	-- before the way in to the Toads' Mire, on its dry causeway (Data/WorldModels toad_mire: the toads' home, their
 	-- king's hall)
 	["meadows.toadHall"] = { map = "meadows", site = "toadHall", dx = -80 },
-	-- from Mira's place by the gate past the wayside shrine and across the Wolf Hills' south slope
+	-- from Mira's place by the gate past the wayside shrine and over the hills' south slope
 	-- Q-zasadzki: the merchants' wagon (banditRoad): from the map stone of the Merchant Road east past the bandit
 	-- crossroads (via 6, the ambush) to the road below Bear Ravine
 	["meadows.mapStoneRoad"] = { map = "meadows", x = -40, z = 128 },

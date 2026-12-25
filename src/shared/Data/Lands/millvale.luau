@@ -215,7 +215,7 @@ local areas: AreaTypes.MapAreas = {
 			lv = { 4, 8 },
 			kinds = { "wolf", "lynx", "boar" },
 			mix = { wolf = 0.55, lynx = 0.25, boar = 0.2 },
-			rect = { -745, -455, -300, 690 },
+			rect = { -745, -455, -370, 690 },
 			groups = 16,
 			profile = "exp", -- S33: wolf packs on open hills
 			arrive = { x = -440, z = -188 },
@@ -230,7 +230,7 @@ local areas: AreaTypes.MapAreas = {
 			-- (a few of the band that burnt the mill hang about it still: side_mill's arsonist)
 			kinds = { "carrionCrow", "boar", "bandit" },
 			mix = { carrionCrow = 0.52, boar = 0.36, bandit = 0.12 },
-			rect = { -230, -260, 700, 690 },
+			rect = { -230, -165, 700, 690 },
 			groups = 20,
 			profile = "gold", -- S33: old battlefield, crows carry off trinkets
 			arrive = { x = 380, z = 185 },
@@ -451,9 +451,8 @@ local shape: ShapeTypes.Shape = {
 		{ x = -8, z = -628, r = 24, blend = 18 },
 		{ x = -500, z = -700, r = 22, blend = 18 },
 		{ x = 230, z = -710, r = 22, blend = 16 },
-		-- two strips by the Wolf Hills' edge, where the crops lie low (Logic/LowCover)
-		{ x = -464, z = -460, r = 28, blend = 18 },
-		{ x = -339, z = -410, r = 12, blend = 14 },
+		-- a strip by the Wolf Hills' edge, where the crops lie low (Logic/LowCover)
+		{ x = -450, z = -448, r = 26, blend = 24 },
 	},
 	-- the Crows' Field's own relief, the mill's rise with it
 	stamps = {

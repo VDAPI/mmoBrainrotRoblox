@@ -95,9 +95,9 @@ function Nature.tree(bp: Kit.BP, kind: TreeKind, x: number, y: number, z: number
 			)
 		end
 		-- a crow on the main branch near its tip, marked in the frame the tree is drawn in (a forest tile's or a
-		-- Build's); MeadowsGen.all puts it in the world and leaves it out on Crow Field (inCrowField). 2026-11-01:
+		-- Build's); MeadowsGen.all puts it in the world. 2026-11-01:
 		-- it was a life point in that frame's own coordinates, so every dead tree's crow hung in the air round the
-		-- map's middle, on Crow Field, and x, z here are not the world's.
+		-- map's middle, and x, z here are not the world's.
 		local px, py, pz =
 			Blueprint.beamTop(x, y + h * 0.6, z, x + 4 * s, y + h * 0.95, z + 1 * s, 0.6 * s, Kit.PERCH_AT)
 		bp:mark("perch", px, py + Kit.SIT, pz)

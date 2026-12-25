@@ -12,12 +12,14 @@
 --   * Krucze Pole: the burnt mill, the stubble and the abandoned cart (Logic/LandCrows) round the Crows' Field's model
 --     (crow_field), the ruined watchtower on the south hill, the woodcutter's hut in the oak grove, the fisher's hut and
 --     jetty on Młyński Staw;
+--   * the hunting grounds' bones, fences and sheaves (Logic/LandDress);
 --   * bridges and the ford where the roads cross the river and the Wolf Brook (Logic/WorldGen/Structures), the trees
 --     of the shape's flora (Logic/WorldGen/Flora; clear of the buildings, the bridges and the seam with the city).
 -- Also the land's zones (name banners), name signs and respawn points for the writer.
 
 local FarmBuild = require("./FarmBuild")
 local LandCrows = require("./LandCrows")
+local LandDress = require("./LandDress")
 local LandGenRing = require("./LandGenRing")
 local LandKit = require("./LandKit")
 local Farmland = require("./Farmland")
@@ -479,6 +481,8 @@ local function millvale(): Gen
 	for _, site in Farmland.sites("millvale", true) do
 		keep(site.x, site.z, if site.kind == "hamlet" then 52 else 40)
 	end
+
+	LandDress.all(K, data.areas)
 
 	-- trees ------------------------------------------------------------------------------------------------------
 	local half = math.max(L.hx, L.hz)

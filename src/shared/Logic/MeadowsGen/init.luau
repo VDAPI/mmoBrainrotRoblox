@@ -4,10 +4,10 @@
 -- each client builds "detail" and "fine" near its camera from the same list (TownDetailController).
 --
 --   * Homes: gate, shrine and old oak, farmstead, fisherman's hut and jetty, woodcutter, hunter's camp, warrens,
---   * Landmarks: burnt mill and withered fields, forest ruin, stone circle, wolf and bear dens, wallow, wagon wreck,
+--   * Landmarks: forest ruin, bear dens, wallow, wagon wreck,
 --     milestones,
 --   * Camps: bandits and goblins, Quarry: the Old Quarry, Water: bridges, the ford, the waterfall, brook stones,
---   * Dressing (W13-W14): the frosted tower stump, the fallen lintel, the upper falls, the hunting grounds' props and
+--   * Dressing (W13-W14): the frosted tower stump, the upper falls, the hunting grounds' props and
 --     the road's rests,
 --   * Grounds (open world only, PLAN §10): each hunting ground dressed as its monsters' home (MeadowsGen/GroundProps),
 --   * Nature: rock outcrops and tree tiles (trees last: they keep clear of everything above).
@@ -132,7 +132,7 @@ function MeadowsGen.trees(): { Nature.TreeInfo }
 	return treeCache
 end
 
--- Points the client brings to life: "perch" (crows; none on Crow Field), "sheep", "ducks", "mist", "butterflies".
+-- Points the client brings to life: "perch" (birds), "sheep", "ducks", "mist", "butterflies".
 function MeadowsGen.life(): { Life }
 	MeadowsGen.all()
 	return Kit.lifePoints

@@ -379,13 +379,13 @@ SPECS = {
         # the turret, the tea table, the plaza's rim, the gate of roots, the ring's stones: the art's own list
         'collide_fn': lambda objs, spec: art_scene_solids('chata-wiedzmy/build.py'),
     },
-    # Szepczące Łąki, Wilcze Wzgórza: the Whispering Circle (v01) on the ridge's top. The ridge is its hill: the model
-    # sinks so its plateau (8 .. 8.9) lies on the ridge and what lies past r 34 (its own slope, the path's foot and
+    # Dolina Młyńska, Wilcze Wzgórza: the Whispering Circle on its hill's top (Data/Lands/millvale). The hill is its own: the
+    # model sinks so its plateau (8 .. 8.9) lies on it and what lies past r 34 (its own slope, the path's foot and
     # lantern) stays out; the stones collide box by box, the gate (trilith) keeps its 5-stud passage.
     'world_whisper_circle_01': {
         'art': 'krag-kamieni/v02.glb', 'source': 'swiat.krag-kamieni v02',
         'rename': prefixed('krag'),
-        # the hilltop with its bank and the avenue's bed down the ridge: the terrain follows both
+        # the hilltop with its bank and the avenue's bed down the hill: the terrain follows both
         'relief': {'names': ['krag_trawa', 'krag_ziemia'], 'step': 2.5, 'down': 0.2, 'skirt': 2},
         'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'plyta': 'Cobblestone', 'plyta2': 'Cobblestone',
                  'plyta3': 'Cobblestone', 'glog2': 'Grass'},
@@ -4756,7 +4756,7 @@ def near_path(points, margin):
 
 
 # prepared: wilcze-legowisko
-# Szepczące Łąki, the Wolves' Lair (meadows_wolfhills, 3-7): a tor of leaning fins on the southern knoll of the Wolf Hills,
+# Szepczące Łąki, the Wolves' Lair (meadows_wolfhills, 4-8, on Mill Vale): a tor of leaning fins in the Wolf Hills,
 # three dens under tilted slabs, the Howling Rock reached by a natural ramp of rock beds, the spring and its pool, the lone
 # pine on the crest, the pack's trodden plaza between grassy banks, two leaning stones as its gate. The origin is the
 # plaza's bowl at the ground's level, the way in at -Y.
@@ -7003,8 +7003,8 @@ PREPARED['world_crystal_heart_01'] = {
 # (end krysztaly-jeziora)
 
 # prepared: krucze-pole
-# Szepczące Łąki, the Crows' Field (meadows_crowfield, 8-12), v02: not a set but a landscape of ~280 x 225 laid over the
-# map's own ground (Data/WorldModels crow_field: rot 180, a fixed base, no pads): thirteen ragged fields, cart tracks,
+# Szepczące Łąki, the Crows' Field (meadows_crowfield, 7-11, on Mill Vale), v02: not a set but a landscape of ~280 x 225 laid over the
+# map's own ground (Data/WorldModels crow_field: a fixed base, no pads; the ground: Data/Lands/CrowGround): thirteen ragged fields, cart tracks,
 # ditches, the dead oak on its rock with the ramp up to it, the leaning tower's stump, the fallen barn, scarecrows,
 # haystacks, dead trees. Two Import 3D files under the 32 000 budget, both at the same origin: the ground with everything
 # that stands on it, and the plants (stalks, stubble, weeds, dry grass: no collision, no shadow, both sides drawn by

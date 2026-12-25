@@ -6,14 +6,12 @@
 
 local Areas = require("../../Data/Areas/meadows")
 local AreaTypes = require("../../Data/Areas/Types")
-local FarmBuild = require("../FarmBuild")
 local Kit = require("./Kit")
 local MeadowsTerrain = require("../MeadowsTerrain")
 local Nature = require("./Nature")
 local Outside = require("../TownGen/Outside")
 local Palette = require("../TownGen/Palette")
 local Parts = require("../TownGen/Parts")
-local Scarecrow = require("../Scarecrow")
 local Shape = require("../../Data/Terrain/meadows")
 local TerrainLayers = require("../TerrainLayers")
 
