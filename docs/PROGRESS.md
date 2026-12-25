@@ -147,6 +147,9 @@
 - **Złoty Gryf, Kupiecki juk, ślady bez kwadratów (postac R18, 2026-12-24):** w kodzie, 2 modele czekają na import
   (`garderoba/do_importu/R18-gryf-kupiec`), do tego czasu stare. Nieobejrzane w Studio: strzemiona gryfa w galopie, światło latarni, pierwsze założenie
   śladu, aury i efektu broni w nowej sesji (bez kwadratów), pierwszy awans, jasny brzeg śladu Zorzy na dole (`TOP_END` w `Vfx/TrailFx`).
+- **Barwy Łąk, Grzywa Słońca, Gryf Niebios (postac R19, 2026-12-25):** w kodzie, 3 modele czekają na import
+  (`garderoba/do_importu/R19-laki-slonce-niebo`), do tego czasu stare. Ikony w `ui_shop_12.png` (bez id, jeszcze nie wgrywać). Nieobejrzane w
+  Studio: strzemiona w galopie, kosze i zioła konia, tarcza promieni lwa, proporce gryfa, sierść pod naramiennikiem gryfa.
 - **Nowy Smoczek (postac R15, 2026-12-24):** w kodzie, model `pet_drake` czeka na import (`R15-zwierzaki`); do tego czasu stary Smoczek bez zmian,
   bez dymka. Ikona w sklepie nadal stara. Nieobejrzane w Studio: dymek w świecie i w podglądzie, powieki, skrzydła w ciasnych miejscach.
 - **Gwiezdna Suknia na ciele B (postac R15, 2026-12-24):** 600, w kodzie; paczka `garderoba/do_importu/R15-stroje` czeka na wgranie, razem z
@@ -607,7 +610,8 @@
   bossa między łapami).
 - **Jaskinie R04b** (2026-12-24): modele Zamarzniętej Twierdzy (ocena 100, potem poprawione koszary) czekają na import paczki (i skał z R01) oraz przegląd
   w Studio (tafla `Glass` przed Ścianą Poległych, płaskie bruki i kry 0,2–0,5 st. nad gruntem, górne krawędzie wnęk, kolizja z prostych brył).
-- **Jaskinie R06** (2026-12-24): 8 paczek (`CO-WGRAC-jaskinie-R06.txt`) czeka na ponowny import i przegląd w grze; obrazy map Nory, Kopca i Kryjówki do odświeżenia.
+- **Jaskinie R07** (2026-12-25): 6 paczek (`CO-WGRAC-jaskinie-R07.txt`) czeka na ponowny import i przegląd w grze. Omszała Grota: strona naprzeciw
+  wodospadu bez głównego widoku. Obrazy map Nory, Kopca i Kryjówki do odświeżenia.
 - **Jaskinie R05, R05b** (2026-12-24): paczki `mine`, `warren`, `smugglers` oraz sale `azgor`, `morvane`, `vaelgrath` zaimportowane, czekają
   na zrzuty z gry; minimapa Kopca i Kryjówki do odświeżenia. Otwarte: dziura w Kopalni 5, uwagi krytyka „na później” (WPISY).
 - **S134h:** jaskinie 1,35 × większe i jaśniejsze bez przeglądu w grze (ubiór na rozciągniętym planie: stałe punkty przez

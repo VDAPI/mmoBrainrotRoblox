@@ -816,7 +816,12 @@ local rooms: { [string]: { [number]: Mood } } = {
 	},
 	frostpeak_cave = {
 		room({ tint = "#DCF0FF", tintMix = 0.25, sounds = { day = { BLIZZARD, GLACIER_DEEP }, night = {} } }),
-		room({ tint = "#C8F4FF", tintMix = 0.35, sounds = { day = { CRYSTAL_CHIME, HEARTBEAT }, night = {} } }),
+		room({
+			saturation = -0.1,
+			tint = "#E6EEF8",
+			tintMix = 0.35,
+			sounds = { day = { CRYSTAL_CHIME, HEARTBEAT }, night = {} },
+		}),
 		room({ tint = "#CCF2FF", tintMix = 0.35, sounds = { day = { HEARTBEAT, GLACIER_DEEP }, night = {} } }),
 		room({ tint = "#D0ECFF", tintMix = 0.3, sounds = { day = { ICE_ORGAN, HEARTBEAT }, night = {} } }),
 		room({

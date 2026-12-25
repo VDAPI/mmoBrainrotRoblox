@@ -99,3 +99,11 @@ Gdzie ta część mówi co innego niż wyżej, obowiązuje ta część.
 - **4 Organy**: kurtyna za `pipes` (5 sztuk, też sala 3) z ciemnego lodu `deep` / `mid` zamiast Neonu `dim`: nie ma płaskich jasnych plam, o 5 siatek mniej. Światło w lodzie zostaje tylko w dużych organach.
 - **5 Nory**: głąb nory w najciemniejszych tonach (`slate2`, `slate3`), światło w głębi 2 → 1,1. **6 Skarbiec**: talerz i kielichy w `treasure` i `hoard` bez ciemnych pasów.
 - **Liczby**: 123 ustawienia, 418 siatek, bez `fine` 326, 59438 unikalnych trójkątów, 27 świateł. `CaveShapes` bez zmian.
+
+### Piąta poprawka: sala 2 (gałąź `zespol/jaskinie/serce-r07`; ma pierwszeństwo przed punktami wyżej)
+- **Smugi na stropie** to był materiał terenu: poziome pasy `accent` (Salt) co 9 st., na prawie płaskim stropie rozlane w plamy jak chmury. `CaveShapes.byMap.frostpeak_cave.materials.accent` = Glacier (w całej jaskini). **Scalać razem z modelami.**
+- Nowy `vault`: dziewięć żeber skalnych i pierścień wokół serca, wpuszczone w strop (wysokości z terenu w `VAULT`), 1 siatka, 720 trójkątów, bez kolizji. Po zmianie stropu sali przeliczyć `VAULT`.
+- **Kolor**: światło ogólne, mgła i teren szarobłękitne (`light.json`, cała jaskinia), nie ciemniejsze niż były; sala 2 w `Ambience`: nasycenie -0,1, prawie biały odcień. Modele wspólne z innymi salami mają w sali 2 własne kolory przez `paint` (`HALL`, przy progu ciemniejsze `NEAR`, posadzka `FLOOR` w `place.py`), inne sale bez zmian.
+- **Kolosy**: wnętrze z ciemnego lodu zamiast Neonu (`CALM` w `build.py`); wij i smok narysowane od nowa (głowa z rogami i paszczą, kolce, rozpostarte skrzydło), jasny kamień z cienką świecącą obwódką. Światła 40 st. zamiast 54, blade.
+- **Serce**: jaśniejszy fiolet, pęknięcia świecą.
+- **Liczby**: 124 ustawienia, 418 siatek, bez `fine` 326, 59464 unikalnych trójkątów, 27 świateł. Paczkę `cave_pack_heart_01.glb` trzeba wgrać od nowa. Wiki nie eksportowana.

@@ -6,6 +6,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArmFrames = require("./ArmFrames")
 local ArtTiers = require("../Logic/ArtTiers")
 local Items = require("../Data/Items")
 local LookBuild = require("./LookBuild")
@@ -25,19 +26,32 @@ local function vector(values: { number }): Vector3
 	return Vector3.new(values[1], values[2], values[3])
 end
 
--- Grip frame of a look (WeaponLooks): palm of the hand, or the centre of the upper torso for "back".
-local function anchorFor(model: Model, hand: string): (BasePart?, CFrame)
-	if hand == "back" then
+-- Grip frame of a look (WeaponLooks): where the mount's frame starts on the body. A hand: the palm, the weapon slanted in the
+-- fist by the mount's `fist` (Logic/HandFit turns the wrist back); "forearm": the outside of the lower arm (a shield);
+-- the back: the middle of the torso's back.
+local function anchorFor(model: Model, look: WeaponLooks.Look, itemType: string): (BasePart?, CFrame)
+	local mount = WeaponLooks.MOUNTS[itemType]
+	if look.hand == "back" then
 		local torso = model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso")
-		return if torso and torso:IsA("BasePart") then torso else nil, CFrame.identity
+		if not torso or not torso:IsA("BasePart") then
+			return nil, CFrame.identity
+		end
+		return torso, CFrame.new(0, 0, torso.Size.Z / 2 + 0.06)
 	end
-	local side = if hand == "left" then "Left" else "Right"
+	local side = if look.hand == "left" then "Left" else "Right"
+	if mount and mount.on == "forearm" then
+		local arm = model:FindFirstChild(`{side}LowerArm`)
+		if arm and arm:IsA("BasePart") then
+			local out = arm.Size.X / 2 + 0.04
+			return arm, CFrame.new(if side == "Left" then -out else out, 0, 0)
+		end
+	end
 	local part = model:FindFirstChild(`{side}Hand`) or model:FindFirstChild(`{side} Arm`)
 	if not part or not part:IsA("BasePart") then
 		return nil, CFrame.identity
 	end
-	-- (owner 2026-11-01, the block body: its flat hand left the grip hanging under the fist; the grip runs through it)
-	return part, CFrame.new(0, part.Size.Y / 2, 0)
+	local fist = if mount then mount.fist else nil
+	return part, CFrame.new(ArmFrames.palm(part)) * CFrame.Angles(math.rad(fist or 0), 0, 0)
 end
 
 -- Farthest point of a look from the palm (studs, weapon frame): the blade tip / staff head (S22 trails and
@@ -168,9 +182,20 @@ local function buildFromModel(
 	local size = part.Size
 	local along = math.abs(up.X) * size.X + math.abs(up.Y) * size.Y + math.abs(up.Z) * size.Z
 	part.Size = size * (asset.length / math.max(0.01, along))
+	-- a shield or a quiver lies on the arm or the back by its own thickness (Studio 2026-12-25: shields 0.46 to 1.02
+	-- studs thick sank into the forearm)
+	local mount = WeaponLooks.MOUNTS[itemType]
+	local out = Vector3.zero
+	if mount and mount.deep then
+		local face = turn:VectorToObjectSpace(Vector3.xAxis)
+		local thick = (math.abs(face.X) * part.Size.X + math.abs(face.Y) * part.Size.Y + math.abs(face.Z) * part.Size.Z)
+			/ 2
+		local away = if mount.on == "forearm" then Vector3.new(math.sign(grip.X), 0, 0) else Vector3.zAxis
+		out = away * math.max(0, thick - mount.deep)
+	end
 	local hold = asset.hold or { 0, 0 }
 	local centre = CFrame.new(-hold[1] * asset.length, (0.5 - asset.grip) * asset.length, -hold[2] * asset.length)
-	local offset = grip * mountFrame(itemType) * centre * turn
+	local offset = grip * CFrame.new(out) * mountFrame(itemType) * centre * turn
 	part.Name = name
 	part.Anchored = false
 	part.CanCollide = false
@@ -268,7 +293,7 @@ function WeaponBuild.attach(
 	if not look then
 		return nil
 	end
-	local anchor, grip = anchorFor(model, look.hand)
+	local anchor, grip = anchorFor(model, look, weaponType)
 	if not anchor then
 		return nil
 	end

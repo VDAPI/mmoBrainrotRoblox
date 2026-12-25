@@ -9,7 +9,7 @@
 --   /terraininfo              the ground under the caller: height, material, theme, water / lava, slope (S46)
 --   /worldfx <effect> <mode>  switch a world effect on the caller's client (S46; S47 snow, drift, aurora, plume, eagles,
 --                             avalanche, glow)
---   /tpcave <cave> [room]     teleport into a cave on the cave engine, to a room by index or role (S48)
+--   /tpcave <cave> [room]     teleport into a cave on the cave engine, into the doorway of a room by index or role (S48)
 --   /cavestats [cave|all]    S51: `all` lists every cave and chamber on the engine
 --   /caveinfo                 the cave under the caller: room, role, floor, ceiling, liquid, mood, lights (S48), the
 --                             distance to the nearest lava (S50)
@@ -21,6 +21,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Ambience = require(Shared.Data.Ambience)
 local AreaSpawns = require(Shared.Logic.AreaSpawns)
 local Areas = require(Shared.Data.Areas)
+local CavePlan = require(Shared.Logic.CavePlan)
 local CaveShapes = require(Shared.Data.CaveShapes)
 local CaveTerrain = require(Shared.Logic.CaveTerrain)
 local MapTerrain = require(Shared.Logic.MapTerrain)
@@ -381,6 +382,7 @@ commands.tpcave = function(player, args)
 		return false, "admin.usage.tpcave"
 	end
 	local x, z = map.spawn.x, map.spawn.z
+	local look: Vector3? = nil
 	-- S50: the bridges over the River of Fire (`bridge-n` = the northern one, `bridge-s` = the southern one)
 	if roomArg == "bridge-n" or roomArg == "bridge-s" then
 		local best: { [string]: any }? = nil
@@ -416,13 +418,29 @@ commands.tpcave = function(player, args)
 			return false, "admin.usage.tpcave"
 		end
 		x, z = room.x, room.z
+		-- 2026-12-25: in the door the player walks in by, facing the room: its middle is often an Elite's place
+		local cave = Areas.caves.get(caveId)
+		local doorX, doorZ = nil :: number?, nil :: number?
+		if cave then
+			local terrain = CaveTerrain.get(caveId)
+			doorX, doorZ = CavePlan.threshold(cave, index :: number, terrain and function(px: number, pz: number)
+				return terrain.walkable(px, pz, 2)
+			end or nil)
+		end
+		if doorX and doorZ then
+			look = Vector3.new(map.offset.x + x, 0, map.offset.z + z)
+			x, z = doorX, doorZ
+		end
 	end
 	if not WorldService.IsBuilt(caveId) then
 		reply(player, "admin.maps.notBuilt", { map = caveId })
 		return false, "portal.closed"
 	end
 	withCharacter(player, function()
-		task.spawn(TravelService.TeleportToMap, player, caveId, (WorldService.SafeSpot(caveId, x, z)))
+		local at = if look
+			then (WorldService.SafeSpotFacing(caveId, x, z, look))
+			else (WorldService.SafeSpot(caveId, x, z))
+		task.spawn(TravelService.TeleportToMap, player, caveId, at)
 		reply(
 			player,
 			"admin.tpcave.ok",

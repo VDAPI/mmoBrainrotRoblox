@@ -337,10 +337,10 @@ add("mountskin_cinder", "mountskin", 0, "▲", "#6A6460", {
 	},
 })
 add("mountskin_meadow", "mountskin", 0, "♧", "#8A4A26", {
-	color2 = "#4E7A34",
+	color2 = "#50633A",
 	obtain = { quest = "side_stable_ride" },
 	skin = {
-		colors = { base = "#8A4A26", accent = "#5A2E18", cloth = "#4E7A34" },
+		colors = { base = "#8A4A26", accent = "#5A2E18", cloth = "#50633A" },
 		parts = { "caparison", "wreath" },
 	},
 })

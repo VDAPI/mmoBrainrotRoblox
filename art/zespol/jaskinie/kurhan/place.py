@@ -67,7 +67,7 @@ put('lantern', -287, 19, 120, 1.15, [((-.3, -.6, 3.4), WARM, 30, 1.9)])
 put('drape', -204, 26, -90, [1, 1, 1]); put('drape', -204, -26, -90, [1, 1, 1])
 
 # 2 the rite circle: ribs of the corbelled vault, the hanging bowl, standing stones, the scribes' corner ---------------------
-put('floor', R[2]['x'], R[2]['z'], 0, [1.05, 1.05, .8], y=-.04); put('bowl', R[2]['x'], R[2]['z'], 0, [1.1, 1.1, 1], [((0, 0, 7), '#B78CFF', 40, 2.6), ((0, -3, 13), '#B78CFF', 40, 1.6)])
+put('floor', R[2]['x'], R[2]['z'], 0, [1.05, 1.05, .8], y=-.04); put('bowl', R[2]['x'], R[2]['z'], 0, [1.1, 1.1, 1], [((0, 0, 7), '#B78CFF', 40, 2.6), ((0, -8, 10), '#B78CFF', 40, 1.6)])
 for k in range(8):
     b = 22.5 + 45 * k; ring('rib_02', 2, b, 73.06, y=0)
     if k not in (3,):
@@ -77,9 +77,7 @@ for b in (45, 135, 225, 315):
 ring('scribe', 2, 315, 62.6, s=[1, .9, 1], lights=[((0, -3, 7), WARM, 40, 1.5)])
 ring('menhirs', 2, 222, 60, s=[1, .9, 1.02]); ring('menhirs_02', 2, 135, 60.5, s=[1.05, .9, 1.1]); ring('menhirs', 2, 48, 60, s=[1, .9, .95])
 gate(2, 2, 66.5, [1.1, 1, 1]); gate(4, 2, 67.5); gate(1, 2, 67)
-ring('drape', 2, 289, 63.5, turn=-14, s=[1, 1, 1.05]); ring('urns', 2, 338, 63, s=1); ring('cages', 2, 236, 62, turn=-6, s=[.9, .9, .9])
-for b, d in ((315, 40), (110, 38)):
-    ring('charms', 2, b, d, turn=b, s=[1.3, 1.3, 1.05], hang=True)
+ring('drape', 2, 289, 63.5, turn=-14, s=[1, 1, 1.05]); ring('urns', 2, 338, 63, s=1); ring('cages', 2, 119, 59.5, turn=4, s=[.9, .9, .9])  # on the ground, away from the wall's roots
 
 # 3 the burial chamber: walls of niches, the lord of the chamber on his dais by the way on ------------------------------------
 for x in (6, 37.5, 69):
