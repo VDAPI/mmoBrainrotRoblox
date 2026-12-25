@@ -636,3 +636,15 @@ Import 3D w Studio (podmienia dawny model o tej samej nazwie):
 Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Do wgrania stoi stary model;
 kolizje, światła i teren są już z nowego, więc plik trzeba wgrać przy tej samej aktualizacji. Cztery ozdoby
 z zestawu (drzewo, dwa głazy, krąg) znikają: nowy model ma własne.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25, Latarnia na Cyplu v02, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_cape_lighthouse_01.glb Latarnia na Cyplu (Wybrzeże Mgieł): brama ze szczęk wieloryba nad schodami, brukowana
+                               ścieżka i plac, wieża na granitowej baszcie ze schodami na balkon, chata latarnika
+                               z warsztatem lamp, podwórze, skład oliwy, dzwon, schody do pomostu; 31 927 trójkątów,
+                               64 siatki (największa 3 711)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już z v02 (model nie ma
+własnej trawy), więc kod i plik wchodzą razem. Trzy ozdoby z zestawu (skrzynia, muszla, wręgi) znikają.
