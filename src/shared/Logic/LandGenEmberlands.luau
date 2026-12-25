@@ -556,7 +556,7 @@ local THEMES: { [string]: { string } } = {
 local APART = 105 -- studs between two scenes
 
 local function scenes(K: LandKit.Kit, env: Env.Env)
-	local groups = env.groups or {}
+	local groups = (env.groups or {}) :: { any }
 	local homes: { AshenPatrol.Home } = {}
 	for _, area in env.areas.areas do
 		local themes = THEMES[area.id]
@@ -602,7 +602,7 @@ local function scenes(K: LandKit.Kit, env: Env.Env)
 		table.insert(nodes, { x = n.x, z = n.z })
 	end
 	for _, b in Grounds.dress(env, homes, { trees = {}, nodes = nodes, spawns = spawns }) do
-		table.insert(K.out, b)
+		table.insert(K.out, b :: any)
 		K.keep(b.at.x, b.at.z, 7)
 	end
 end
