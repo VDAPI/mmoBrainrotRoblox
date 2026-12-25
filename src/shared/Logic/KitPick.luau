@@ -40,8 +40,8 @@ function KitPick.hash(key: string, x: number, z: number, salt: number?): number
 end
 
 -- The paints run in slanted stripes over the ground, about a house wide, so neighbours along a street get different
--- ones (slopes found by trying: 3 pairs alike of the city's neighbours, a hash left 17).
-KitPick.PAINT_X, KitPick.PAINT_Z = 0.1, 0.11
+-- ones, mostly across it too (slopes found by trying: 6 pairs alike of the 119 nearest, a hash left 17).
+KitPick.PAINT_X, KitPick.PAINT_Z = 0.075, -0.085
 
 -- The colours of `variant` standing at (x, z): its `paints` shared out by the place, the same on server and clients.
 function KitPick.paint(variant: Kit.Variant, x: number, z: number): { [string]: string }?

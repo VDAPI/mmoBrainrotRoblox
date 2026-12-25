@@ -145,7 +145,7 @@ type BlenderHouse = {
 	fallback: Variant,
 }
 -- 2026-12-25 (miasto R45, the critic: "three identical houses in a row"): the city houses' paints, by the last word of
--- the mesh's name: plaster and its dirty foot, roof tiles (thatch stays), shutters. The empty one = the model's own.
+-- the mesh's name: plaster and its dirty foot, roof tiles (thatch stays), shutters.
 -- Thatch and its ridge weather differently too; the moss on it (`rosliny`) is dull, a fresh green read as a cut-out.
 local function housePaint(
 	plaster: string,
@@ -170,7 +170,8 @@ local function housePaint(
 	}) :: { [string]: string }
 end
 local HOUSE_PAINTS: { { [string]: string } } = {
-	table.freeze({ rosliny = "#5C5A3E" }) :: { [string]: string },
+	-- honey ochre, the model's own roof and shutters
+	table.freeze({ tynk = "#CDA96F", brud = "#A6895A", rosliny = "#5C5A3E" }) :: { [string]: string },
 	housePaint("#C4A08A", "#9F826E", "#3F4650", "#2B3038", "#5A6E45", "#77736A", "#4C4943"), -- faded rose, slate, moss
 	housePaint("#A9AD93", "#888C75", "#5C3E36", "#432D27", "#3F5A73", "#A08A5C", "#66573D"), -- sage, red-brown, blue
 	housePaint("#DDD5C2", "#B4AD9C", "#4B3A35", "#362A26", "#7A3A35", "#5E4F3C", "#3C3226"), -- lime white, umber, wine
