@@ -128,7 +128,7 @@ SOLID = {
     'heart': (r'deep|mid|navy|light|violet|bone2?|wood|stone|gold|scale',
               r'heart_heart|beam|slit|spine|ribs_02|druse|icicles|ledge|shedskin|floes|crack|prints|spill|lantern|wing|scales', 6),
     'hold': (r'slate|trim|dark|ice\d|deep|wood|timber|iron|steel|silver',
-             r'flower|roots|truss_|brow|hang|hoar|standards|pennant|crest|rosette|oathring|floe|lane|steps|snowfield|causeway|seam|torch', 6),
+             r'flower|roots|truss_|brow|gapwall|hang|hoar|standards|pennant|crest|rosette|oathring|floe|lane|steps|snowfield|causeway|seam|torch', 6),
     'mine': (r'wood|old|ore|iron|rust|steel|dark', r'adit|airshaft|pipes|shaftlight|track|turntable|vein', 3),
 }
 LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}

@@ -86,3 +86,14 @@ Zostają: OreVeins, portal, `Kit.life`.
 - `wreck`: ze strzelnicy pod pasem kikuta wieży robił się znak podobny do runy; w jej miejscu jedno nieregularne pęknięcie przez pas i trzy pojedyncze kamienie.
   Pod wysokim końcem zwalonego muru, za szałasem, osyp z dziesięciu kamieni w trzech tonach i ze śniegiem (te same siatki, bez kolizji: nad szałasem i za nim). Wsporników ganku 7 zamiast 12.
 - 448 siatek, bez `fine` 330, 59 993 unikalnych trójkątów (limit 60 000). Import `cave_pack_hold_01.glb` od nowa.
+
+## Wyłom po zrzucie z gry, R07 (2026-12-25, `vgra_2`)
+- **Wiszące bryły**: (1) między Wyłomem a Dziedzińcem teren zostawia nad bramą szczelinę (x −57, z 17–21, wys. 27–40), przez którą było widać kawałki Lodowego Kwiatu i `roots`; zasłania ją nowy
+  `gapwall` (urwany filar muru od blanek w sklepienie, bez kolizji, zaczyna się 13 st. nad podłogą). (2) Przejście do Koszar (`gatex` 2 → 5) siedziało w skale i wystawał z niej sam lód; wysunięte o 3 st.
+- **Ogień** (`bonfire`): siedem języków w kształcie S w trzech tonach (`flame`, `flame1`, `flame2`; bez #FFBE5A, które gra przepalała na biało). **Szałas** (`lean`): własne, poszarzałe kolory
+  (`wood_d`, `wood_g`, `hide_d`, `hide_l`), słupy z jasną i ciemną stroną, łaty skór; jedna beczka zamiast dwóch.
+- **Światło** (dalej 5 lamp w sali, 26 w jaskini, zasięg 40): zimna lampa spod grzbietu fali (świeciła w pusty strop) i ciepła [−105; 8; 123] stoją teraz po lewej: [−82; 15; 46] i [−128; 14; 41].
+  Lampa przy szałasie dalej od niego i mniej pomarańczowa [−141; 13; 126].
+- **Prosta krawędź za falą** (brzeg wnęki): `lip()` w `wave`, sześć brył skały ze szronem nad brzegiem i siedem kamieni muru w dół prawego narożnika.
+- Zdjęte: zaspa `snowfieldc` [−61; 78]. **Liczby**: 450 siatek (limit 450), bez `fine` 333 (≤ 335), 59 825 unikalnych trójkątów. `cavespots.py --check` zgłasza też `gapwall` (nad przejściem, bez kolizji).
+  Import `cave_pack_hold_01.glb` od nowa.
