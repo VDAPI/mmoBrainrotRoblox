@@ -20,6 +20,7 @@
 local FarmBuild = require("./FarmBuild")
 local LandCrows = require("./LandCrows")
 local LandDress = require("./LandDress")
+local LandGenCanyon = require("./LandGenCanyon")
 local LandGenRing = require("./LandGenRing")
 local LandKit = require("./LandKit")
 local Farmland = require("./Farmland")
@@ -557,6 +558,7 @@ local GENERATORS: { [string]: () -> Gen } = {
 	-- owner 2026-12-17: the lands that close the ring round the city (Logic/LandGenRing)
 	sheepdowns = LandGenRing.sheepdowns :: any,
 	foothills = LandGenRing.foothills :: any,
+	banditlands = LandGenCanyon.banditlands :: any, -- 2026-12-25: Zbójecki Kanion
 }
 
 local jobs: { [string]: () -> Gen } = {} -- (Logic/Steps: a paced build makes them in short steps)

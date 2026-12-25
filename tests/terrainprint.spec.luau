@@ -32,6 +32,7 @@ local PRINTS: { [string]: string } = {
 	ashen_lair = "33b1572d9126496d",
 	ashen_mine = "ad8349670255a682",
 	city = "61050ef721e45218", -- 2026-12-25: the plaza's ways; the postern's path to the larger Meadows
+	banditlands = "263409c6ce6668b6",
 	coast = "cc7e69053493b97a",
 	dungeon_ashen = "a24a5c427875ab34",
 	dungeon_duskwood = "7d943f2e7ff690d4",

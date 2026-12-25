@@ -23,11 +23,9 @@ local SITES: { [string]: Site } = {
 	woodcutter = { x = 104, z = -452, rot = 90 }, -- woodcutter's hut on a clearing by the forest path
 	ruins = { x = -150, z = -380, rot = 20 },
 	wallow = { x = -205, z = -560, rot = 0 }, -- boar wallow in the forest
-	wagon = { x = 172, z = 262, rot = 30 }, -- wrecked merchant wagon by the merchant road
 	-- R13: the Merchants' Waystation (Data/WorldModels merchant_waystation): the yard's middle by the campfire, the inn
 	-- north-west of it, the merchant road along its south-east kerb
 	waystation = { x = 111, z = 311, rot = 322 },
-	banditCamp = { x = 350, z = 470, rot = 0 },
 	quarry = { x = 560, z = -120, rot = 0 }, -- centre of the Old Quarry pit (R13: of its model's floor and horseshoe)
 	minerShed = { x = 462, z = -206, rot = 50 }, -- miner's shed on the quarry rim
 	goblinCamp = { x = 665, z = -410, rot = 0 },
@@ -60,7 +58,6 @@ local NPC_SPOTS: { [string]: Types.NpcSpot } = {
 	-- owner 2026-12-15: the Master Angler waits by Wit's hut until Port Mgieł is built (plan świata §12), then moves
 	angler = { x = -517, z = 432, facing = 180 },
 	woodcutter = spot(SITES.woodcutter, 11, 0, 90),
-	merchant = spot(SITES.wagon, 9, 90, 120),
 	miner = spot(SITES.minerShed, 9, 0, 70),
 	hunter = spot(SITES.hunterCamp, 9, 0, 330),
 	shrine = spot(SITES.shrine, 9, 0, 200),
@@ -87,7 +84,6 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	{ id = "logpile_3", x = -70, z = -560 },
 	{ id = "logpile_4", x = -250, z = -470 },
 	{ id = "logpile_5", x = 150, z = -640 },
-	anchor("wagon_goods", SITES.wagon, 6, 180, 1),
 	-- boarded tunnels in the wall between the first and the second terrace of the quarry (World/Meadows)
 	-- R13: in the old quarry model's floor (Data/WorldModels old_quarry): the first before its adit (Blender (4.3, 30)),
 	-- the other two boarded mouths against its lowest face west and east of it (Logic/MeadowsGen/Quarry)
@@ -126,9 +122,7 @@ local function avoidSpots(): { Types.Circle }
 		{ x = SITES.jetty.x, z = SITES.jetty.z, r = 30 },
 		{ x = SITES.woodcutter.x, z = SITES.woodcutter.z, r = 36 },
 		{ x = SITES.ruins.x, z = SITES.ruins.z, r = 32 },
-		{ x = SITES.wagon.x, z = SITES.wagon.z, r = 26 },
-		-- R08: the camps' models (Data/WorldModels bandit_camp, goblin_camp) reach their circles' edges from their sites
-		{ x = SITES.banditCamp.x, z = SITES.banditCamp.z, r = 120 },
+		-- R08: the goblins' camp model (Data/WorldModels goblin_camp) reaches its circle's edge from its site
 		{ x = SITES.minerShed.x, z = SITES.minerShed.z, r = 26 },
 		-- R13: the old quarry's model (Data/WorldModels old_quarry, the diggings' camp): its horseshoe and the mouth
 		{ x = SITES.quarry.x, z = SITES.quarry.z, r = 86 },
@@ -157,7 +151,7 @@ end
 local data: Types.MapAreas = {
 	map = "meadows",
 	roads = {
-		-- the merchant road: city portal -> stone bridge -> bandit crossroads -> Bear Ravine
+		-- the merchant road: city portal -> stone bridge -> the crossroads -> Bear Ravine
 		{
 			points = {
 				-878, -- 2026-12-08: from the city portal at the end of the canyon (Data/Terrain/meadows)
@@ -214,7 +208,7 @@ local data: Types.MapAreas = {
 			width = 10,
 			material = "Ground",
 		},
-		-- from the bandit crossroads north past the quarry to the goblin camp and the Duskwood portal
+		-- from the crossroads north past the quarry to the goblin camp and the Duskwood portal
 		{
 			points = {
 				300,
@@ -264,6 +258,9 @@ local data: Types.MapAreas = {
 		-- prepared: rabbit_glade
 		-- from the merchant road by the gate to the Rabbits' Glade (Data/WorldModels rabbit_glade)
 		{ points = { -620, 4, -617, 30, -615, 60, -620, 94 }, width = 8, material = "Ground" },
+		-- 2026-12-25 (the larger Meadows): Handlowy Trakt, off the smugglers' road past their rock over the south edge into
+		-- Zbójecki Kanion (Data/Lands/banditlands road 1)
+		{ points = { 180, 560, 214, 640, 236, 740, 246, 860, 242, 964, 236, 1030 }, width = 12, material = "Ground" },
 		-- S26: from the merchant road south to the jetty on Toad Pond (R09: to the Fisher's Haven's wagon stop)
 		{ points = { -520, 6, -506, 140, -492, 270, -546, 364 }, width = 8, material = "Ground" },
 	},
@@ -431,18 +428,6 @@ local data: Types.MapAreas = {
 			decor = "forest",
 		},
 
-		{
-			id = "meadows_banditroad",
-			nameKey = "area.meadows_banditroad",
-			lv = { 9, 14 },
-			kinds = { "bandit", "koboldMiner" },
-			rect = { -150, 120, 450, 780 },
-			groups = 8,
-			profile = "gold", -- S33: bandits with purses
-			arrive = { x = -40, z = 128 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
-			landmark = { x = SITES.banditCamp.x, z = SITES.banditCamp.z },
-			decor = "road",
-		},
 		{
 			id = "meadows_diggings",
 			nameKey = "area.meadows_diggings",

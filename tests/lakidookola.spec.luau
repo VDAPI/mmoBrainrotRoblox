@@ -122,7 +122,7 @@ describe("Szepczące Łąki round the city: the lands", function()
 
 	it("no land overlaps a map's square or another land, and each one touches the city's square", function()
 		local lands = Lands.active(true)
-		expect(#lands).toBe(3)
+		expect(#lands).toBe(4)
 		for i, land in lands do
 			for id, def in Maps.byId do
 				local at = WorldLayout.offset(id, true) or { x = def.offset.x, z = def.offset.z }
@@ -140,6 +140,8 @@ describe("Szepczące Łąki round the city: the lands", function()
 			end
 			local touches = math.abs(math.abs(land.x) - land.hx - CITY_HALF) < 1e-6
 				or math.abs(math.abs(land.z) - land.hz - CITY_HALF) < 1e-6
+				-- (2026-12-25: Zbójecki Kanion lies south of the Meadows' own square: tests/banditlands.spec)
+				or land.id == "banditlands"
 			expect({ land.id, touches }).toEqual({ land.id, true })
 			expect(Lands.mapOf(land.id)).toBe("meadows")
 		end

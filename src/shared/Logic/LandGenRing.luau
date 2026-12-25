@@ -362,6 +362,7 @@ local function sheepdowns(): Gen
 	end)
 end
 
+LandGenRing.generate = generate
 LandGenRing.foothills = foothills
 LandGenRing.sheepdowns = sheepdowns
 

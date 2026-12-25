@@ -9145,3 +9145,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   przy polu dla zadania „Spalony młyn”. Wieś, drogi i pola mają spokój (potwory co najmniej 170 studów od upraw). Zadanie wozu ze Wsi
   Młyńskiej prowadzi teraz na Wilcze Wzgórza. Z Bramy Młyńskiej do Wilczych Wzgórz jest ok. 1200 studów drogą, do Kruczego Pola ok. 1100.
 - 2026-12-25 (potwory, przed publikacją): przemytnik ma kolory bandyty, bez przebarwienia (malowało całą postać na bladoniebiesko). Tekstury, której silnik nie umie zabarwić, wariant już nie traci; płaski kolor zostaje tylko u czarnego niedźwiedzia (`flat`).
+- 2026-12-25 (Zbójecki Kanion): `meadows_banditroad` (10–15) dostał własną ziemię `banditlands` na południe od Łąk i na wschód od Doliny Młyńskiej,
+  a z nim obóz bandytów, rozbity wóz i Lucjan. Handlowy Trakt idzie przez nią do Doliny Młyńskiej i tam łączy się z Nadmorskim Traktem, bo kwadrat
+  wybrzeża jej nie dotyka. Osada nad kanionem nie ma potworów i ma tylko miejsce pod postój wozu. Północny zachód czeka na Żabie Oczko.

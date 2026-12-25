@@ -62,6 +62,18 @@ local LIST: { Land } = {
 		hz = 188,
 		nameKey = "land.foothills.name",
 	}),
+	-- 2026-12-25 (the larger Meadows): Zbójecki Kanion, x 600..2616, z 1008..2200: its north edge the Meadows' south edge,
+	-- its west edge Mill Vale's east edge (z 1008..2200); the bandits' canyon and camp, the trade road to Mill Vale's
+	-- coast road, a small settlement, Żabie Oczko's southern part
+	table.freeze({
+		id = "banditlands",
+		map = "meadows",
+		x = 1608,
+		z = 1604,
+		hx = 1008,
+		hz = 596,
+		nameKey = "land.banditlands.name",
+	}),
 }
 
 local Lands = {}

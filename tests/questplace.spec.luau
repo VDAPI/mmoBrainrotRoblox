@@ -79,9 +79,10 @@ local BEFORE: { [string]: { any } } = {
 	["meadows.stonecircle"] = { "meadows", -2428, 988 }, -- 2026-12-25: moved to Mill Vale with the Wolf Hills
 	["meadows.toadHall"] = { "meadows", -410, 636 }, -- 2026-12-23: before the Toads' Mire (its model 1.15 times: -400)
 	["meadows.toadmire"] = { "meadows", -630, 430 },
-	-- Q-zasadzki: the merchants' wagon of banditRoad (new places, bare x / z of the road)
-	["meadows.mapStoneRoad"] = { "meadows", -40, 128 },
-	["meadows.ravineRoad"] = { "meadows", 500, 302 },
+	-- Q-zasadzki: the merchants' wagon of banditRoad (2026-12-25: on Handlowy Trakt of Zbójecki Kanion, the Meadows'
+	-- land; before: the merchant road, -40, 128 and 500, 302)
+	["meadows.mapStoneRoad"] = { "meadows", 222, 1068 },
+	["meadows.canyonRoad"] = { "meadows", -26, 1814 },
 	["meadows.towerRuins"] = { "meadows", -150, -380 },
 }
 

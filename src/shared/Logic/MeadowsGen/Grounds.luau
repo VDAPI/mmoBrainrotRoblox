@@ -81,14 +81,6 @@ Grounds.SCENES = {
 		scene("acorns", 3, 5, "area"),
 	},
 
-	meadows_banditroad = {
-		scene("cover", 4, 4, "cover"),
-		scene("lootPile", 6, 1, "fixed", { site = "banditCamp", at = { { -4, -35, 0 } } }),
-		scene("captive", 4, 1, "fixed", { site = "banditCamp", at = { { 9, -15, 20 } } }),
-		scene("lootedWagon", 9, 1, "road", { band = { 3, 12 }, face = true }),
-		scene("lookout", 3, 1, "road", { band = { 6, 14 }, face = true }),
-		scene("spikedBarrier", 5, 3, "road", { band = { 1, 4 }, face = true }),
-	},
 	meadows_diggings = {
 		scene("collapsedShaft", 7, 1, "area"),
 		scene("rails", 9, 3, "area"),
