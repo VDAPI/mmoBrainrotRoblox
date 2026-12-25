@@ -9112,3 +9112,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (sprint): domyślnie lewy Shift zamiast Ctrl (właściciel: bardziej intuicyjne); własny klawisz z ustawień zostaje, a lewy
   Shift można przypisać każdej akcji (zastępuje S17). Shift Lock Robloxa wyłącza serwer (`Player.DevEnableMouseLock`, `StatService`).
   Shift w biegu nie jest modyfikatorem (`UI/Keybinds.shiftHeld`): Tab bierze następny cel, klik zaznacza; Shift+Tab i Shift+klik działają w miejscu.
+
+- 2026-12-25 (ramka gracza, właściciel): medalion HUD pokazuje popiersie własnej postaci zamiast godła klasy (`Hud/Bust`); godło to mały znaczek
+  na pierścieniu. Obraz stoi (składany raz, nic co klatkę), powstaje od nowa tylko po zmianie wyglądu, stroju, barwnika, klasy lub awatara Roblox.

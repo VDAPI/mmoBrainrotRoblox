@@ -18852,3 +18852,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `Data/Keybinds`, `UI/Keybinds.shiftHeld` (cel, przeciąganie), `StatService` (Shift Lock wyłączony), `MovementController` (utrata okna kończy sprint), `keybinds.spec`, dane wiki. Bez Studio.
 
 - Nowe rodzaje `shoreCrab` i `smuggler`: statystyki, łup, opis, styl ruchu `crab`. Krab jest wyłączony, dopóki nie ma modelu (Zatoka: ropuchy 60%, kruki 40%). Bez Studio.
+
+## Postać w ramce gracza (2026-12-25)
+- `UI/Screens/Hud/Bust.luau` (popiersie na manekinie serwera, kadr od ramion po czubek nakrycia głowy), `Hud/Portrait` (znaczek klasy), `UI/Components/OwnFigure.luau` (kopia postaci wycięta z `GearPreview`). Bez Studio.
