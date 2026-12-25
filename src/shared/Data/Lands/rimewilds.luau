@@ -5,7 +5,7 @@
 -- it is open to the Ice Wolf Valley over 1070 studs; its south-east corner is shut by the wall over Szlak Olbrzymów, the
 -- walked pass from the Duskwood, which stays on the square as it was. West, north and south its own mountains end it.
 --
---   * The road (road 1) comes from the valley through the hunters' camp (peace, warm lanterns, room for a wagon stop) and
+--   * The road (road 1) comes from the valley through the hunters' camp (peace, warm lanterns, a wagon stop) and
 --     climbs a broad apron to the gate of the ice hold. Its whole strip is kept free of groups.
 --   * North, Zbocza Yeti (frostpeak_slopes, 71-80): three benches of snow climbing to the yeti's caves (Data/WorldModels
 --     yeti_caves) under the north wall, a glacier tongue coming down west of them; a way up, a way down and a loop east.
@@ -28,7 +28,7 @@ local BOWL_Y = 8 -- the floor of their bowl
 
 local SITES: { [string]: Site } = {
 	peakHunters = { x = 330, z = -34, rot = 0 }, -- the fire of the hunters' camp, north of the road
-	peakWagon = { x = 424, z = 62, rot = 0 }, -- level ground kept for a wagon and its wagoner (no stop yet)
+	peakWagon = { x = 424, z = 62, rot = 0 }, -- level ground of the wagon stop (Data/Outposts hunters_camp)
 	-- the origin of the hold's models (Data/WorldModels ice_hold_*; 311 x 392); the gate's face at x -212
 	iceHold = { x = -398, z = -48, rot = 270 },
 	-- Zbocza Yeti
@@ -184,6 +184,8 @@ end
 local NPC_SPOTS: { [string]: AreaTypes.NpcSpot } = {
 	-- S108: Eskil on the yeti's lowest bench, beside the road up to their caves, facing it
 	horn = { x = 170, z = -300, facing = 90 },
+	huntsman = { x = 334, z = -18, facing = 180 }, -- by the camp's fire, to the road
+	furrier = { x = 311, z = -20, facing = 180 }, -- by the racks of pelts
 }
 
 local function atSite(name: string, lx: number, lz: number): (number, number)

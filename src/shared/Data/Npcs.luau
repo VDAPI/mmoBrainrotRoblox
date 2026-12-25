@@ -572,6 +572,16 @@ regionfolk("frostpeak", "bonecarver_gunnar", "bonecarver", { body = "#5A5046", a
 regionfolk("frostpeak", "squire_asmund", "squire", { body = "#5E6670", accent = "#7A1F2B" }, "⬢")
 regionfolk("frostpeak", "scholar_vigdis", "scholar", { body = "#2E3A5A", accent = "#C9A45C" }, "§")
 
+-- 2026-12-25: the people of the settlements on the larger regions' lands (Data/Lands npcSpots), beside their wagoners.
+meadowsfolk("settler_tomira", "settler", { body = "#6E5A4A", accent = "#B8923E" }, "♧")
+meadowsfolk("wheelwright_bolko", "wheelwright", { body = "#5A4A3A", accent = "#A8926A" }, "┳")
+regionfolk("duskwood", "forewoman_gniewka", "forewoman", { body = "#5A3A2E", accent = "#8A7A4A" }, "♤")
+regionfolk("duskwood", "sawyer_mscislaw", "sawyer", { body = "#4A5236", accent = "#A8743A" }, "⊥")
+regionfolk("ashen", "caravaneer_zahra", "caravaneer", { body = "#8A3E2E", accent = "#C9A25A" }, "$")
+regionfolk("ashen", "waterseller_harun", "waterseller", { body = "#4E6E6A", accent = "#D8C8A0" }, "≈")
+regionfolk("frostpeak", "huntsman_hakon", "huntsman", { body = "#4F565E", accent = "#8A5A3A" }, "↗")
+regionfolk("frostpeak", "furrier_solveig", "furrier", { body = "#6B5A44", accent = "#B8C0C8" }, "∵")
+
 -- Open world S2 (Data/Outposts): the wagoners of the new outposts. Every server and client knows them (`byId`, `get`)
 -- and they are in `list`: they stand in the world, show on the map and the wiki (2026-12-17: the one world is the game)
 -- and are placed by NpcService.

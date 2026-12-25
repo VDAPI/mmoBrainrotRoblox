@@ -5,8 +5,8 @@
 -- is open to the Wastes' square by two gaps, north and south of the Forge Mountain (Deepforge's gate is in its west
 -- wall, on the square); its other sides end in its own black cliffs and dunes.
 --
---   * The main road (road 1) comes from the square south of the mountain through the caravanserai behind it (peace, room
---     for a wagon stop) and climbs to the gate of the Lava Citadel. Its whole strip is kept free of groups.
+--   * The main road (road 1) comes from the square south of the mountain through the caravanserai behind it (peace, a
+--     wagon stop) and climbs to the gate of the Lava Citadel. Its whole strip is kept free of groups.
 --   * North-west, Szlak Popiołu (ashen_ashroad, 61-69): a black basalt upland split by a winding canyon with glowing
 --     cracks at the foot of its walls. The old royal road runs in from the square through the western breach (road 3),
 --     the caravans' road (road 2) through its southern mouth up to the basilisks' cauldron; a third way (road 4) climbs
@@ -29,7 +29,7 @@ local SCARP_Y = 15 -- top of the rock tombs' scarp
 
 local SITES: { [string]: Site } = {
 	emberInn = { x = -396, z = 22, rot = 180 }, -- the caravanserai's court, its gate south to the road
-	emberWagon = { x = -470, z = 60, rot = 0 }, -- level ground kept for a wagon and its wagoner (no stop yet)
+	emberWagon = { x = -470, z = 60, rot = 0 }, -- level ground of the wagon stop (Data/Outposts ember_caravanserai)
 	-- the origin of the citadel's models (Data/WorldModels lava_citadel_*; 311 x 392); the gate's face at z -184
 	lavaCitadel = { x = 172, z = -370, rot = 180 },
 	-- Szlak Popiołu
@@ -211,7 +211,10 @@ local areas: AreaTypes.MapAreas = {
 	caves = {},
 	areas = { ASH_ROAD, TOMBS, CITADEL },
 	sites = SITES,
-	npcSpots = {},
+	npcSpots = {
+		caravaneer = { x = -384, z = 66, facing = 180 }, -- before the caravanserai's gate, to the road
+		waterseller = { x = -396, z = 34, facing = 180 }, -- in the court, to the gate
+	},
 	questAnchors = {},
 	lairs = {
 		-- a fallen-in grave by the desert tombs' avenue (its circle is the model's: Data/WorldModels desert_tombs)
