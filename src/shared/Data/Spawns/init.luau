@@ -45,8 +45,15 @@ for mapId, data in Areas.byMap do
 		for _, spawner in AreaSpawns.partyGrounds(data) do
 			table.insert(list, spawner)
 		end
+		-- (2026-12-25: each begins its loop off the groups already standing, Logic/FrostPacks.apart)
+		local taken: { { number } } = {}
+		for _, spawner in list do
+			table.insert(taken, { spawner.position.x, spawner.position.z })
+		end
 		for _, spawner in herds(mapId) do
-			table.insert(list, spawner)
+			local pack = FrostPacks.apart(data, spawner, taken)
+			table.insert(taken, { pack.position.x, pack.position.z })
+			table.insert(list, pack)
 		end
 		-- 2026-12-23: the Elites with their own place in the monster camps' models (Data/WorldModels camp.elite)
 		for _, spawner in AreaSpawns.placeElites(data) do

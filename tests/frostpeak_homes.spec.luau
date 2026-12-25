@@ -157,6 +157,25 @@ describe("Frost Peaks packs (PLAN §11)", function()
 	end)
 end)
 
+describe("Frost Peaks packs beside the standing groups (2026-12-25)", function()
+	it("begin their loops START_GAP off every group, so one shout never brings two", function()
+		local list = Spawns.byMap.frostpeak
+		for i, s in list do
+			if s.herd == nil or s.areaId == nil then
+				continue
+			end
+			for k, o in list do
+				if k ~= i and (k < i or o.herd == nil) and o.variant ~= "elite" then
+					local d = math.sqrt((s.position.x - o.position.x) ^ 2 + (s.position.z - o.position.z) ^ 2)
+					if d < FrostPacks.START_GAP then
+						error(`{s.id} starts {math.floor(d)} studs from {o.id}`)
+					end
+				end
+			end
+		end
+	end)
+end)
+
 describe("FrostPacks (pure stepping)", function()
 	local route = FrostPacks.fromPoints({ { 0, 0 }, { 40, 0 }, { 40, 40 }, { 0, 40 } })
 

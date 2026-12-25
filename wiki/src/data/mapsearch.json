@@ -347,7 +347,7 @@
     {"id":"meadows_goblincamp","kind":"area","map":"meadows","texts":["Gobliński Obóz"],"x":680,"z":-567.5},
     {"id":"meadows_bearridge","kind":"area","map":"meadows","texts":["Niedźwiedzi Jar"],"x":580,"z":510},
     {"id":"duskwood_werethicket","kind":"area","map":"duskwood","texts":["Wilcze Ostępy"],"x":-638,"z":0},
-    {"id":"duskwood_bearhollow","kind":"area","map":"duskwood","texts":["Niedźwiedzi Jar"],"x":-952,"z":438},
+    {"id":"duskwood_bearhollow","kind":"area","map":"duskwood","texts":["Miodowy Jar"],"x":-952,"z":438},
     {"id":"duskwood_ruins","kind":"area","map":"duskwood","texts":["Nawiedzone Ruiny"],"x":-110,"z":-508},
     {"id":"duskwood_heart","kind":"area","map":"duskwood","texts":["Serce Puszczy"],"x":20,"z":588},
     {"id":"duskwood_cultvillage","kind":"area","map":"duskwood","texts":["Osada Kultystów"],"x":528,"z":-493},
