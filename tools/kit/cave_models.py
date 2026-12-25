@@ -399,13 +399,13 @@ FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_lair_brood_01:egg': 'glow', 'cave_lair_fissure_01:egg': 'glow', 'cave_lair_fissure_01:egg_m': 'glow', 'cave_lair_chimney_02:egg': 'glow',
       'moss:fall': 'waterfall',  # one narrow thread: the game lays its beam over the whole mesh
       'den:water': '', 'den:fall': 'waterfall', 'den:fall2': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
-      'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:violet': 'glow',
+      'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:sign': 'glow',
       'forge:hot': 'glow', 'forge:ember': 'glow', 'forge:rune': 'glow',
       # orange metal and coals that must not breathe: the dark half of the breath shows them red
       'cave_forge_tiltpot_01:hot': '', 'cave_forge_furnace_01:hot': '', 'cave_forge_moulds_01:hot': '', 'cave_forge_mould_01:hot': '', 'cave_forge_golem_01:hot': '',
       'cave_forge_brazier_01:hot': '',
-      'cave_barrow_menhirs_02:violet': 'glow', 'cave_barrow_floor_01:violet': 'glow',
-      'cave_barrow_brazier_01:violet': 'fire', 'cave_barrow_bowl_01:violet': 'fire',
+      'cave_barrow_menhirs_02:sign': 'glow', 'cave_barrow_floor_01:sign': 'glow',
+      'cave_barrow_brazier_01:violet': 'fire', 'cave_barrow_bowl_01:fire_m': 'fire',
       'cave_barrow_altar_01:violet': 'fire', 'cave_barrow_king_02:violet': 'fire',
       'crypt:soul': 'glow', 'crypt:ghost': 'glow', 'crypt:veil': 'glow', 'cave_crypt_brazier_01:flame': 'fire',
       # one heart beats in the whole glacier; the large glowing walls behind the sleepers beat softly

@@ -208,8 +208,8 @@
 {
 "p": [
 0,
--3,
-13
+-8,
+10
 ],
 "c": "#B78CFF",
 "range": 40,
@@ -582,11 +582,11 @@
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_cages_01.glb",
 "p": [
--151.09,
+-145.27,
 0,
--75.1
+28.34
 ],
-"rot": 28.0,
+"rot": 155.0,
 "s": [
 0.9,
 0.9,
@@ -597,26 +597,11 @@
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_charms_01.glb",
 "p": [
--88.14,
-37.84,
--51.99
+-116.42,
+34.8,
+18.3
 ],
-"rot": -90.0,
-"s": [
-1.3,
-1.3,
-1.05
-],
-"lod": "fine"
-},
-{
-"glb": "art/zespol/jaskinie/kurhan/cave_barrow_charms_01.glb",
-"p": [
--129.42,
-37.84,
-12.01
-],
-"rot": -90.0,
+"rot": 170.0,
 "s": [
 1.3,
 1.3,
