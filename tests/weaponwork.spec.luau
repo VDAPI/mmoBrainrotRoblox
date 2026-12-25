@@ -109,7 +109,12 @@ describe("WeaponWork", function()
 				local far = math.abs(place.at[2]) + place.size[2] / 2
 				expect({ kind, near >= WorkData.HAND - 1e-6 }).toEqual({ kind, true })
 				-- (on a weapon the pauldron hides a little past the tip)
-				local past = if seat.out then WorkData.HIDDEN.past else 0
+				local lead = WorkData.LEAD[seat.kind]
+				local past = if seat.out
+					then WorkData.HIDDEN.past
+					elseif place.only == "lead" then lead.past
+					elseif place.only == "prod" then 0.31
+					else 0
 				expect({ kind, far <= math.max(seat.to, seat.low) + past + 1e-6 }).toEqual({ kind, true })
 			end
 			local tip, foot = WeaponWork.sweep(seat)
@@ -284,6 +289,84 @@ describe("WeaponWork", function()
 			expect(WeaponWork.butt(seat)).toBe(0)
 		end
 		expect(WeaponWork.butt(WeaponWork.of("spear2h", box(6, 0.3, 0.5, 0.3))) > 0).toBe(true)
+	end)
+
+	local PLAIN = {
+		"weapon_flame",
+		"weapon_thorn_shaft",
+		"weapon_thorn_whole",
+		"weapon_s1_rime",
+		"weapon_arenastar",
+		"weapon_arena_grandmaster",
+		"weapon_vip_starlight",
+	}
+
+	it("a layer that leads is bigger and by the tip on a spear, a halberd and a sword, never over the limit", function()
+		local seats = {
+			WeaponWork.of("spear2h", box(6, 0.3, 0.5, 0.3)),
+			WeaponWork.of("spear2h", box(6.3, 0.34, 1.5, 0.4)),
+			WeaponWork.of("sword1h", box(3.9, 0.21, 0.9, 0.3)),
+		}
+		local led = 0
+		for _, seat in seats do
+			local places = WeaponWork.places(seat)
+			for _, id in PLAIN do
+				for _, l in (CosmeticStyles.get(id, "weapon") :: any).layers do
+					local on = WeaponWork.placesOf(places, l)
+					if not l.lead then
+						for _, i in on do
+							expect(places[i].only ~= "lead").toBe(true)
+						end
+						continue
+					end
+					led += 1
+					expect(#on).toBe(1)
+					expect(places[on[1]].at[2] > (seat.from + seat.to) / 2 + 0.1).toBe(true)
+					local own = WeaponWork.fitted(seat, l)
+					expect(math.max(own.size[1], own.size[2]) <= WorkData.LEAD_MOST).toBe(true)
+				end
+			end
+		end
+		expect(led).toBe(3 * 9)
+	end)
+
+	it("rime on a dagger is a few flakes on spots of their own, on a long blade as many as the style says", function()
+		local flake = (CosmeticStyles.get("weapon_s1_rime", "weapon") :: any).layers[1]
+		local dagger = WeaponWork.of("dagger", box(1.75, 0.24, 0.6, 0.3))
+		local on = WeaponWork.placesOf(WeaponWork.places(dagger), flake)
+		expect(#on).toBe(#WorkData.FEW)
+		local _, share = WeaponWork.motes(dagger)
+		local alive = WeaponWork.fitted(dagger, flake).rate * share * (flake.life[1] + flake.life[2]) / 2
+		expect(alive >= 3 and alive <= 5).toBe(true)
+		expect(WeaponWork.rate(WeaponWork.of("axe1h", box(2.6, 0.15, 1, 0.2)), flake)).toBe(flake.rate)
+	end)
+
+	it("only the ribbon of a short weapon ends before the helmet", function()
+		local dagger = WeaponWork.of("dagger", box(1.75, 0.24, 0.6, 0.3))
+		expect(WeaponWork.overHelmet(dagger, 0.5, 1.6)).toBe(true)
+		expect(WeaponWork.overHelmet(dagger, 0.5, 0)).toBe(false)
+		expect(WeaponWork.overHelmet(dagger, 2, 1.6)).toBe(false)
+		expect(WeaponWork.overHelmet(WeaponWork.of("sword1h", box(3.6, 0.19, 0.9, 0.3)), 0.5, 1.6)).toBe(false)
+	end)
+
+	it("every effect without a signature has at most 25 particles, on any weapon", function()
+		for kind in WeaponFx.SEATS do
+			local seat = WeaponWork.of(kind, box(if kind == "spear2h" then 6 else 3, 0.25, 0.6, 0.3))
+			local _, share = WeaponWork.motes(seat)
+			for _, id in PLAIN do
+				local alive = 0
+				for _, l in (CosmeticStyles.get(id, "weapon") :: any).layers do
+					alive += WeaponWork.rate(seat, l) * (if l.keep then 1 else share) * l.life[2]
+				end
+				expect({ kind, id, alive <= WeaponFx.MAX_ALIVE }).toEqual({ kind, id, true })
+			end
+		end
+	end)
+
+	it("two marks stand across from each other", function()
+		local spots = WeaponWork.spots(WeaponWork.of("shield", { -0.2, -1.1, -0.8 }, { 0.2, 1.1, 0.8 }), 2)
+		expect(#spots).toBe(2)
+		expect(spots[1].at[2] * spots[2].at[2] < 0 and spots[1].at[3] * spots[2].at[3] < 0).toBe(true)
 	end)
 
 	it("a glowing copy stands off by the same margin on every side", function()

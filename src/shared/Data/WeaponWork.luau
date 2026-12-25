@@ -120,17 +120,56 @@ WeaponWork.BEHIND = table.freeze({
 	spear2h = true,
 	halberd = true,
 } :: { [string]: boolean })
+-- The layers marked `lead` (Data/CosmeticStyles) carry an effect that has no solid pieces. From behind only the point of a
+-- spear and the outer half of a sword's blade are seen past the helmet, so there they are `more` times bigger again, no
+-- end of theirs over `most` studs, and born between the shares `from` and `to` of the working part, `past` studs nearer to
+-- the tip and `out` studs away from the body.
+local function lead(more: number, from: number, to: number, past: number, out: number): Lead
+	return table.freeze({ more = more, from = from, to = to, past = past, out = out })
+end
+export type Lead = { more: number, from: number, to: number, past: number, out: number }
+WeaponWork.LEAD = table.freeze({
+	spear2h = lead(1.5, 0.35, 1, 0.35, 0),
+	halberd = lead(1.5, 0.3, 1, 0.35, 0),
+	sword1h = lead(1.3, 0.5, 1, 0.1, 0.3),
+	saber1h = lead(1.3, 0.5, 1, 0.1, 0.3),
+} :: { [string]: Lead })
+WeaponWork.LEAD_MOST = 1.6
+-- The spots of a layer with `few` on a hidden weapon: from its tip in shares of its working part (of a stud at least), and
+-- studs away from the body. Where such a layer leads it keeps `FEW_LEAD` of that rate.
+WeaponWork.FEW = table.freeze({
+	table.freeze({ -0.6, 0.45 }),
+	table.freeze({ -0.15, 0 }),
+	table.freeze({ 0.2, 0.5 }),
+	table.freeze({ -0.3, 0.95 }),
+})
+WeaponWork.FEW_LEAD = 1.3
+-- The spots of a layer with `prod` on a crossbow: studs over the top, studs from the front end, the share of the prod's
+-- half; `rate` of its rate.
+WeaponWork.PROD = table.freeze({
+	rate = 0.7,
+	spots = table.freeze({
+		table.freeze({ 0.15, 0.25, -0.85 }),
+		table.freeze({ 0.4, -0.3, 0.45 }),
+		table.freeze({ -0.2, -0.3, 0.9 }),
+		table.freeze({ 0.25, -0.85, -0.3 }),
+	}),
+})
+-- The ribbon of a hidden weapon is not drawn where its tip is over the head: nearer than `side` studs to the body's middle
+-- and higher than `high` over the root's.
+WeaponWork.HELMET = table.freeze({ side = 1.25, high = 0.9 })
 -- The glow of a spear ends this many studs before its butt: from behind the lit end was a lamp on the wearer's cape.
 WeaponWork.BUTT = 0.7
 -- An off-hand joins the weapon's effect with a glow and `share` of its particles (the weapon keeps the rest); it has no
--- light, solid pieces or burning edge of its own. `veil` = how much of the glow is left on it. A shield glows on its rim
--- only, so its face stays to see: the copy is `out` studs wider on every side and `thin` of its thickness. An effect with
+-- light, solid pieces or burning edge of its own. `veil` = how much of the glow is left on it. A shield and a book glow
+-- on their rim only (a book on its clasps too), so the face stays to see: the copy is `out` studs wider on every side and
+-- `thin` of its thickness. An effect with
 -- `marks` (Data/CosmeticStyles) shows them there instead, on SPOTS places of the edge, under a stronger glow (`marked`).
 WeaponWork.OFFHAND = table.freeze({
 	share = 0.35,
-	veil = table.freeze({ shield = 0.7, book = 0.3, orb = 0.45 }),
-	marked = table.freeze({ shield = 1, book = 0.45, orb = 0.7 }),
-	rim = table.freeze({ out = 0.05, thin = 0.4 }),
+	veil = table.freeze({ shield = 0.7, book = 0.8, orb = 0.45 }),
+	marked = table.freeze({ shield = 1, book = 1, orb = 0.7 }),
+	rim = table.freeze({ out = 0.05, thin = table.freeze({ shield = 0.4, book = 0.9 }) }),
 })
 -- where those marks sit: degrees round the edge, and how fast each one beats against the others
 WeaponWork.SPOTS = table.freeze({

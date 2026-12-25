@@ -23,6 +23,9 @@ local WeaponFxLook = {}
 -- The tag of a piece's root part, with the attributes FxId and FxPiece (its number); its weld is named SEAT.
 WeaponFxLook.TAG = "VaelthornWeaponSign"
 WeaponFxLook.SEAT = "Seat"
+-- The tag of the mark (an Attachment with the attribute FxId) on a weapon whose effect has no signature: the clients draw
+-- its ribbon in a swing (Controllers/CosmeticFxController).
+WeaponFxLook.RIBBON = "VaelthornWeaponRibbon"
 
 -- Where a held weapon (or an off-hand) has its palm, its axes and its working part: `frame` = the weapon's frame
 -- (Data/WeaponFx) in the space of its main part.
@@ -266,6 +269,15 @@ function WeaponFxLook.attach(weapon: BasePart, id: string, name: string)
 		CollectionService:AddTag(piece.root, WeaponFxLook.TAG)
 		piece.root.Parent = weapon
 	end
+end
+
+-- Marks `weapon` for the ribbon of the effect `id`, which has no signature here.
+function WeaponFxLook.markRibbon(weapon: BasePart, id: string, name: string)
+	local mark = Instance.new("Attachment")
+	mark.Name = name
+	mark:SetAttribute("FxId", id)
+	CollectionService:AddTag(mark, WeaponFxLook.RIBBON)
+	mark.Parent = weapon
 end
 
 -- The piece of a tagged root part that came from the server.

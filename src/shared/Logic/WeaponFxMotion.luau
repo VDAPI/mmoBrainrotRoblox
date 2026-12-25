@@ -90,7 +90,7 @@ local function centre(sign: WeaponFx.Sign, seat: WeaponFx.Seat): (Vec, Vec)
 		if form == "bow" then
 			return { seat.wide + 0.3, 0, 0 }, { 1, 0, 0 }
 		elseif form == "head" then
-			return { 0, to + sign.over + sign.foot * headed(sign, seat), 0 }, tip
+			return { 0, to + sign.over - (sign.sunk[seat.kind] or 0) + sign.foot * headed(sign, seat), 0 }, tip
 		end
 		return { 0, to + sign.past * seat.size, 0 }, tip
 	elseif sign.kind == "wings" then
@@ -257,7 +257,7 @@ function WeaponFxMotion.spread(s: WeaponFx.Wings, t: number): number
 	return 1 + (rest - 1) * smooth((u - blow - wide) / 0.7)
 end
 
-local CROSSBOW_WINGS = 130 -- degrees the pair is turned round the stock
+local CROSSBOW_WINGS = 160 -- degrees the pair is turned round the stock
 
 local function feather(s: WeaponFx.Wings, seat: WeaponFx.Seat, i: number, t: number, swing: number, way: Vec): Pose
 	local n = #s.models
@@ -419,8 +419,13 @@ local function crescent(s: WeaponFx.Crescents, seat: WeaponFx.Seat, i: number, t
 	angle += if small then 55 - 180 * turned else 180 * turned
 	local out = turn({ side, 0, 0 }, axis, angle)
 	local wide = math.sqrt((out[1] * seat.wide) ^ 2 + (out[3] * seat.deep) ^ 2) * 0.7
-	local low = if small then math.max(-0.75 * seat.size, NEAR - at[2]) else 0
-	local place = add(add(at, axis, low + swing * 0.12 * seat.to), out, wide + off * size * (if small then 0.6 else 1))
+	local low = if small then math.max(-0.75 * seat.size, NEAR - at[2]) + (s.lift[seat.kind] or 0) else 0
+	local far = wide + off * size * (if small then 0.6 else 1)
+	if not small then
+		-- (never nearer than they come in the blow: they do not cut into a wide head)
+		far = math.max(far * (s.close[seat.kind] or 1), math.min(far, wide + s.touch * size))
+	end
+	local place = add(add(at, axis, low + swing * 0.12 * seat.to), out, far)
 	place = add(place, way, -swing * s.drag * size)
 	local face = cross({ -out[1], -out[2], -out[3] }, axis)
 	return { at = place, up = axis, face = face, size = size }

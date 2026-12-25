@@ -13,7 +13,7 @@ type Vec = { number }
 
 -- Where particles are born: a box (`up` = its Y) or, with `rim`, the edge of a disc square to `up`, or the skin of a ball.
 -- `only` = the layers it is for: "fire" the ones that flare, "rest" the others; "held" the ones that flare or are locked to
--- the weapon, "free" the others; nil = all.
+-- the weapon, "free" the others; "lead", "few" and "prod" the ones marked so, which have no other place then; nil = all.
 export type Place = { at: Vec, size: Vec, up: Vec, shape: string, only: string? } -- shape "box" | "rim" | "ball"
 
 local OFFHANDS: { [string]: string } = { shield = "shield", tome = "book", relic = "book", orb = "orb" }
@@ -197,7 +197,7 @@ end
 
 -- Where the particles of an effect are born on the working part: along the blade or the head, on both limbs of a bow, on
 -- the rim of a shield, round an orb.
-function WeaponWork.places(seat: WeaponFx.Seat): { Place }
+local function plainPlaces(seat: WeaponFx.Seat): { Place }
 	local tip: Vec = { 0, 1, 0 }
 	local long = seat.to - seat.from
 	local middle = (seat.from + seat.to) / 2
@@ -219,7 +219,7 @@ function WeaponWork.places(seat: WeaponFx.Seat): { Place }
 		end
 		return out
 	elseif seat.form == "crossbow" then
-		return {
+		local out: { Place } = {
 			{
 				at = { seat.wide * 0.5, middle, seat.z },
 				size = { 0.2, long, seat.deep * 1.9 },
@@ -227,6 +227,16 @@ function WeaponWork.places(seat: WeaponFx.Seat): { Place }
 				shape = "box",
 			},
 		}
+		for _, spot in Data.PROD.spots do
+			table.insert(out, {
+				at = { seat.wide + spot[1], seat.to + spot[2], seat.z + spot[3] * seat.deep },
+				size = { 0.1, 0.1, 0.1 },
+				up = tip,
+				shape = "box",
+				only = "prod",
+			})
+		end
+		return out
 	elseif seat.form == "shield" then
 		local at = { seat.x + seat.wide * 0.3, middle, seat.z }
 		return { { at = at, size = { long * 0.96, 0.1, seat.deep * 1.92 }, up = { 1, 0, 0 }, shape = "rim" } }
@@ -262,12 +272,13 @@ function WeaponWork.places(seat: WeaponFx.Seat): { Place }
 		edge(0, seat.to - 0.17 * long, 0.1, 0.3 * long)
 		return out
 	elseif seat.out then
+		local side = seat.out
 		-- behind the pauldron: past the tip and out from the body, the flames nearer to the metal
 		local H = Data.HIDDEN
 		whole.only = "held"
 		whole.at = { seat.x, middle + H.past / 2, seat.z + seat.out * H.out / 2 }
 		local from, to = seat.from + H.from * long, seat.to + H.past
-		return {
+		local out: { Place } = {
 			whole,
 			{
 				at = { seat.x, (from + to) / 2, seat.z + seat.out * H.out },
@@ -277,6 +288,16 @@ function WeaponWork.places(seat: WeaponFx.Seat): { Place }
 				only = "free",
 			},
 		}
+		for _, spot in Data.FEW do
+			table.insert(out, {
+				at = { seat.x, seat.to + spot[1] * math.max(1, long), seat.z + side * spot[2] },
+				size = { 0.1, 0.1, 0.1 },
+				up = tip,
+				shape = "box",
+				only = "few",
+			})
+		end
+		return out
 	elseif seat.form == "blade" then
 		-- fire in two halves, each with its share: from the guard to the tip, never all in one spot
 		whole.only = "rest"
@@ -295,34 +316,64 @@ function WeaponWork.places(seat: WeaponFx.Seat): { Place }
 	return { whole }
 end
 
+function WeaponWork.places(seat: WeaponFx.Seat): { Place }
+	local out = plainPlaces(seat)
+	local lead = if seat.out then nil else Data.LEAD[seat.kind]
+	if lead then
+		local long = seat.to - seat.from
+		local thick = if seat.form == "head" then 2.4 else 1.7
+		table.insert(out, {
+			at = {
+				if seat.form == "head" then 0 else seat.x,
+				seat.from + (lead.from + lead.to) / 2 * long + lead.past,
+				seat.z + lead.out,
+			},
+			size = { seat.wide * thick, (lead.to - lead.from) * long, seat.deep * 1.7 },
+			up = { 0, 1, 0 },
+			shape = "box",
+			only = "lead",
+		})
+	end
+	return out
+end
+
 -- Whether the layer `l` of an effect is born on `place`.
 function WeaponWork.takes(place: Place, l: CosmeticStyles.Layer): boolean
 	local fire = l.flare ~= nil
 	local held = fire or l.locked == true or l.hidden == 0
 	local only = place.only
 	return only == nil
+		or (only == "lead" and l.lead == true)
+		or (only == "few" and l.few ~= nil)
+		or (only == "prod" and l.prod ~= nil)
 		or (only == "fire" and fire)
 		or (only == "rest" and not fire)
 		or (only == "held" and held)
 		or (only == "free" and not held)
 end
 
+-- the places for the layers marked so alone
+local OWN: { [string]: boolean } = { lead = true, few = true, prod = true }
+
 -- The places of `places` for the layer `l`.
 function WeaponWork.placesOf(places: { Place }, l: CosmeticStyles.Layer): { number }
-	local out = {}
+	local out, own = {}, {}
 	for i, place in places do
 		if WeaponWork.takes(place, l) then
-			table.insert(out, i)
+			table.insert(if OWN[place.only or ""] then own else out, i)
 		end
 	end
-	return out
+	return if #own > 0 then own else out
 end
 
 -- Where the marks of an effect sit on the edge of an off-hand (Data/CosmeticStyles `marks`), and how fast each one beats.
-function WeaponWork.spots(seat: WeaponFx.Seat): { { at: Vec, beat: number } }
+-- `count` = how many of them (all without it; two stand across from each other).
+function WeaponWork.spots(seat: WeaponFx.Seat, count: number?): { { at: Vec, beat: number } }
 	local out = {}
+	local every = if count then math.max(1, #Data.SPOTS // count) else 1
 	local middle, half = (seat.from + seat.to) / 2, (seat.to - seat.from) / 2
-	for i, spot in Data.SPOTS do
+	for i = 1, #Data.SPOTS, every do
+		local spot = Data.SPOTS[i]
 		local a = math.rad(spot[1])
 		local c, s = math.cos(a), math.sin(a)
 		local at: Vec
@@ -337,7 +388,7 @@ function WeaponWork.spots(seat: WeaponFx.Seat): { { at: Vec, beat: number } }
 		else
 			at = { seat.x - 0.3 * seat.wide, middle + s * half, seat.z + c * seat.deep }
 		end
-		out[i] = { at = at, beat = spot[2] }
+		table.insert(out, { at = at, beat = spot[2] })
 	end
 	return out
 end
@@ -385,7 +436,33 @@ function WeaponWork.layer(seat: WeaponFx.Seat, l: CosmeticStyles.Layer): (number
 	elseif l.behind and Data.BEHIND[seat.kind] then
 		size *= l.behind
 	end
-	return size * (if seat.form == "bow" then l.bow or 1 else 1), 1, 0
+	local lead = if l.lead then Data.LEAD[seat.kind] else nil
+	if lead then
+		size *= lead.more
+	end
+	return size * (if seat.form == "bow" then l.bow or 1 elseif seat.form == "crossbow" then l.prod or 1 else 1), 1, 0
+end
+
+-- The size of the particles of `l` here at birth and at the end, `scale` (WeaponWork.layer) times the layer's. One that
+-- leads and would grow over the limit is born bigger instead.
+function WeaponWork.sizes(seat: WeaponFx.Seat, l: CosmeticStyles.Layer, scale: number): { number }
+	local from, to = l.size[1] * scale, l.size[2] * scale
+	if l.lead and Data.LEAD[seat.kind] then
+		local most = Data.LEAD_MOST
+		return { math.min(most, from + 0.35 * math.max(0, to - most)), math.min(most, to) }
+	end
+	return { from, to }
+end
+
+-- How many particles of `l` are born here a second, before the share of the length (WeaponWork.motes).
+function WeaponWork.rate(seat: WeaponFx.Seat, l: CosmeticStyles.Layer): number
+	if seat.out then
+		return l.few or l.rate
+	end
+	if l.prod and seat.form == "crossbow" then
+		return l.rate * Data.PROD.rate
+	end
+	return if l.few and l.lead and Data.LEAD[seat.kind] then l.few * Data.FEW_LEAD else l.rate
 end
 
 -- How far off upright its particles are born, degrees (nil = turned any way): flames stand up on a blade.
@@ -397,7 +474,8 @@ end
 function WeaponWork.fitted(seat: WeaponFx.Seat, l: CosmeticStyles.Layer): CosmeticStyles.Layer
 	local scale, high, lift = WeaponWork.layer(seat, l)
 	local own = table.clone(l) :: any
-	own.size, own.speed = { l.size[1] * scale, l.size[2] * scale }, l.speed * high
+	own.size, own.speed = WeaponWork.sizes(seat, l, scale), l.speed * high
+	own.rate = WeaponWork.rate(seat, l)
 	own.rise = l.rise + lift
 	own.tilt = WeaponWork.tilt(seat, l)
 	return own
@@ -438,6 +516,12 @@ function WeaponWork.sheet(seat: WeaponFx.Seat, usual: number): (Vec, number)
 	local back = math.min(0.7 * width, (tip[2] - foot[2]) / 2)
 	local k = back / math.max(0.01, tip[2] - foot[2])
 	return { tip[1] + (foot[1] - tip[1]) * k, tip[2] - back, tip[3] }, width
+end
+
+-- Whether a ribbon's end at `x` studs to the side and `y` studs over the middle of the wearer's root would lie over the
+-- helmet: only a weapon as short as a dagger swings that near to it.
+function WeaponWork.overHelmet(seat: WeaponFx.Seat, x: number, y: number): boolean
+	return seat.out ~= nil and math.abs(x) < Data.HELMET.side and y > Data.HELMET.high
 end
 
 -- How much bigger a glowing copy of a thing `size` studs along one side is, for a style that says `grow`.

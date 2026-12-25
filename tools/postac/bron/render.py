@@ -417,9 +417,10 @@ def draw(job, info, data, files, out, tools):
                 look = dict(emit=1.2, alpha=look["alpha"], fresnel=True)
             cover, (ol, oh) = shader("blaskdruga", color, **look), off["box"]
             om, og = [(a + b) / 2 for a, b in zip(ol, oh)], grown(ol, oh)
-            if off["weapon"] == "shield":
-                R = data["rim"]
-                og = [R["thin"], *(1 + 2 * R["out"] / (oh[i] - ol[i]) for i in (1, 2))]
+            if off["weapon"] != "orb":
+                R, book = data["rim"], off["weapon"] != "shield"
+                og = [1 + 2 * R["out"] / (oh[i] - ol[i]) for i in range(3)]
+                og[2 if book and oh[2] - ol[2] < oh[0] - ol[0] else 0] = R["thin"]["book" if book else "shield"]
             for k, ((v, f), _, _) in enumerate(held):
                 ghost(solid(f"blaskdruga{k}", [tuple(om[i] + (p[i] - om[i]) * og[i] for i in range(3)) for p in v], f, cover, ROOT @ spare))
         if glow.get("edge") and new:  # the burning edge (Util/CosmeticLook.glowWeapon)
@@ -432,15 +433,30 @@ def draw(job, info, data, files, out, tools):
             p = frame @ (Vector(row["work"]["places"][0]["at"]) if fit else Vector(mid))
             tlo.lamp({"at": list(p), "brightness": lamp["brightness"] * (0.4 + 0.6 * share if glow["pulse"] != "steady" else 1),
                       "range": lamp["range"], "color": entry["color2" if lamp["color"] == 2 else "color"]})
-        # the swing's ribbon (Util/CosmeticLook SWING): from 0.45 to -0.1 of the length round the weapon's middle
-        if blow is not None and not new:
+        if blow is not None and not new and fit:  # one curved ribbon (Controllers/CosmeticFxController)
+            swing, speeds = 0, [p[0] for p in path]
+            S, on, places = data["swing"], [], []
+            for v in speeds:  # Logic/WeaponFxMotion.swing
+                u = max(0, min(1, (v - S["from"]) / (S["full"] - S["from"])))
+                want = u * u * (3 - 2 * u)
+                swing += (want - swing) * (1 - math.exp(-(S["take"] if want > swing else S["letGo"]) * dt))
+                on.append(swing > S["tails"])
+            for k in range(min(len(frames), 14)):
+                q = frames[-1 - k] @ Vector(row["work"]["sheet"])
+                H = data["helmet"]
+                if row["work"]["seat"].get("out") and abs(q.x) < H["side"] and q.y > H["high"]:
+                    if places:
+                        break  # over the helmet: what was before is not joined to it
+                    continue
+                if on[-1 - k]:
+                    places.append(q)
+            if len(places) > 1 and on[-1]:
+                bands("wstega", [(places, row["work"]["sheetWidth"], style.get("swing") or entry["color"], data["ribbon"]["plain"]["alpha"])],
+                      view_dir(yaw, rise), dt, tools, data["ribbon"]["segments"], True)
+        elif blow is not None and not new:  # the flat trail of before 2026-12-25
             rows = []
             for k in range(0, min(len(frames), 14)):
                 g = frames[-1 - k]
-                if fit:
-                    a, b = row["work"]["sweep"]
-                    rows.append((g @ Vector(a), g @ Vector(b), k * dt / 0.22))
-                    continue
                 rows.append((g @ Vector((0, mid[1] + 0.45 * length, 0)), g @ Vector((0, mid[1] - 0.1 * length, 0)), k * dt / 0.22))
             if (rows[0][0] - rows[-1][0]).length > 0.3:
                 mean = "#%02X%02X%02X" % tuple(int(round((int(entry["color"][i:i + 2], 16) + int(entry["color2"][i:i + 2], 16)) / 2)) for i in (1, 3, 5))

@@ -408,7 +408,12 @@ describe("WeaponFx on a held weapon", function()
 		local model, weapon = armed()
 		CosmeticLook.applyWeapon(model, id)
 		expect({ id, countOf(weapon, "ParticleEmitter") }).toEqual({ id, #before.layers })
-		expect(countOf(weapon, "Trail")).toBe(1) -- the swing it had
+		expect(countOf(weapon, "Trail")).toBe(0)
+		local ribbons = 0 -- the mark for the client's one ribbon in a swing
+		for _, item in tagged do
+			ribbons += if item.ClassName == "Attachment" and item:GetAttribute("FxId") == id then 1 else 0
+		end
+		expect({ id, ribbons }).toEqual({ id, 1 })
 		expect(countOf(weapon, "MeshPart")).toBe(1) -- the glow's copy, no pieces and no burning edge
 		for _, item in tagged do
 			expect(item:GetAttribute("FxPiece") == nil).toBe(true)

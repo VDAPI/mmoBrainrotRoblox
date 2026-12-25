@@ -8,7 +8,8 @@
 --     their weld from Logic/LightMotion at the server's time, so everyone sees the same moment (Config.WornLights: the
 --     characters near the camera only, fewer and without tails on a phone or at low quality);
 --   * the signature of a weapon effect (Util/WeaponFxLook.TAG, 2026-12-23) moves round its weapon by Logic/WeaponFxMotion,
---     which feels how the weapon is swung, and leaves round ribbons in a swing (Data/WeaponFx.MOVING: the nearest only);
+--     which feels how the weapon is swung, and leaves round ribbons in a swing (Data/WeaponFx.MOVING: the nearest only); an
+--     effect without a signature leaves one such ribbon (WeaponFxLook.RIBBON);
 --   * an effect stays off until its texture has loaded (Vfx/TextureLoad.watch, 2026-12-24);
 --   * the limit of the PointLights one player carries, the pet's among them (Logic/WornLights).
 
@@ -223,15 +224,17 @@ type Band = {
 	trim: boolean?, -- ends where the weapon turned back (Data/WeaponFx.Tail)
 	width: number,
 	alpha: number,
-	color: Color3,
 	points: { { number } },
 	times: { number },
 	beams: { Beam },
 	shown: number,
+	cut: boolean?, -- it went over the helmet: what it leaves next is not joined to what was before
 }
--- A weapon with a signature: its pieces by number, its hold, and how it is swung now.
+-- A weapon with a signature (or, with `sign` nil, one that only leaves a ribbon): its pieces by number, its hold, and how it
+-- is swung now.
 type Signed = {
 	id: string,
+	sign: WeaponFx.Sign?,
 	hold: WeaponFxLook.Hold,
 	sheet: Vector3, -- where the weapon's own ribbon starts, in its frame
 	pieces: { [number]: WeaponFxLook.Piece },
@@ -241,33 +244,63 @@ type Signed = {
 	swing: number,
 	way: Vector3, -- in the weapon's frame
 	phase: number,
+	dropped: boolean?, -- its ribbons are gone: it was out of the nearest ones
 }
 local signed: { [BasePart]: Signed } = setmetatable({}, { __mode = "k" }) :: any
 local near: { BasePart } = {}
 local phases = Random.new()
 
-local function bandsOf(id: string, sheet: number): { Band }
-	local out: { Band } = {}
-	local sign, def = WeaponFx.get(id), Cosmetics.get(id)
-	if not sign then
-		return out
+local function newBeam(color: Color3): Beam
+	local terrain = Workspace.Terrain
+	local beam = Instance.new("Beam")
+	beam.Name = "WeaponRibbon"
+	beam.Enabled = false
+	beam.FaceCamera = true
+	beam.Segments = WeaponFx.RIBBON.segments
+	beam.LightEmission = WeaponFx.RIBBON.emission
+	beam.LightInfluence = 0
+	beam.Color = ColorSequence.new(color)
+	local ends: { Attachment } = {}
+	for i = 1, 2 do
+		local a = Instance.new("Attachment")
+		a.Name = "WeaponRibbon"
+		a.Parent = terrain
+		ends[i] = a
 	end
+	beam.Attachment0, beam.Attachment1 = ends[1], ends[2]
+	beam.Parent = terrain
+	return beam
+end
+
+-- The ribbons of the effect `id`, their beams made at once; `sheet` = how wide the weapon's own is here.
+local function bandsOf(id: string, sign: WeaponFx.Sign?, sheet: number): { Band }
+	local out: { Band } = {}
+	local def = Cosmetics.get(id)
 	local R = WeaponFx.RIBBON
-	local tail = sign.tail
 	local function band(piece: number?, at: number, width: number, alpha: number, color: string)
+		local tone = Color3.fromHex(color)
+		local beams = {}
+		for i = 1, R.beams do
+			beams[i] = newBeam(tone)
+		end
 		table.insert(out, {
 			piece = piece,
 			at = at,
-			trim = tail.trim,
+			trim = if sign then sign.tail.trim else true,
 			width = width,
 			alpha = alpha,
-			color = Color3.fromHex(color),
 			points = {},
 			times = {},
-			beams = {},
+			beams = beams,
 			shown = 0,
 		})
 	end
+	if not sign then
+		local style = CosmeticStyles.get(id, "weapon")
+		band(nil, 0, sheet, R.plain.alpha, (style and style.swing) or (if def then def.color else "#FFFFFF"))
+		return out
+	end
+	local tail = sign.tail
 	local own = tail.sheet or (if def then def.color else tail.color)
 	band(nil, 0, sheet, tail.sheetAlpha or R.sheet.alpha, own)
 	local tails: { number } = sign.tails
@@ -292,27 +325,6 @@ local function dropBands(bands: { Band })
 	end
 end
 
-local function newBeam(color: Color3): Beam
-	local terrain = Workspace.Terrain
-	local beam = Instance.new("Beam")
-	beam.Name = "WeaponRibbon"
-	beam.FaceCamera = true
-	beam.Segments = WeaponFx.RIBBON.segments
-	beam.LightEmission = WeaponFx.RIBBON.emission
-	beam.LightInfluence = 0
-	beam.Color = ColorSequence.new(color)
-	local ends: { Attachment } = {}
-	for i = 1, 2 do
-		local a = Instance.new("Attachment")
-		a.Name = "WeaponRibbon"
-		a.Parent = terrain
-		ends[i] = a
-	end
-	beam.Attachment0, beam.Attachment1 = ends[1], ends[2]
-	beam.Parent = terrain
-	return beam
-end
-
 local function vec(v: { number }): Vector3
 	return Vector3.new(v[1], v[2], v[3])
 end
@@ -334,6 +346,11 @@ local function drawBand(band: Band, place: Vector3?, now: number)
 		table.remove(points)
 	end
 	if place then
+		if band.cut then
+			table.clear(points)
+			table.clear(times)
+			band.cut = nil
+		end
 		table.insert(points, 1, { place.X, place.Y, place.Z })
 		table.insert(times, 1, now)
 	elseif #times == 0 and band.shown == 0 then
@@ -346,10 +363,6 @@ local function drawBand(band: Band, place: Vector3?, now: number)
 	local bows = WeaponFxMotion.arc(points, ages, R.life, R.beams, band.trim)
 	for i, bow in bows do
 		local beam = band.beams[i]
-		if not beam then
-			beam = newBeam(band.color)
-			band.beams[i] = beam
-		end
 		local a0, a1 = beam.Attachment0 :: Attachment, beam.Attachment1 :: Attachment
 		a0.WorldCFrame, a1.WorldCFrame = along(bow.a, bow.da), along(bow.b, bow.db)
 		beam.CurveSize0, beam.CurveSize1 = bow.reach, bow.reach
@@ -365,11 +378,18 @@ local function drawBand(band: Band, place: Vector3?, now: number)
 	band.shown = #bows
 end
 
--- The weapons whose signatures move now: the nearest ones to the camera.
+-- The weapons whose signatures move and the ones that leave a ribbon now: of both the nearest ones to the camera.
 local function pickSigned(low: boolean)
 	local camera = Workspace.CurrentCamera
 	local eye = if camera then camera.CFrame.Position else Vector3.zero
 	local byWeapon: { [BasePart]: { Part } } = {}
+	local plain: { [BasePart]: string } = {}
+	for _, mark in CollectionService:GetTagged(WeaponFxLook.RIBBON) do
+		local weapon, id = mark.Parent, mark:GetAttribute("FxId")
+		if weapon and weapon:IsA("BasePart") and type(id) == "string" and weapon:IsDescendantOf(Workspace) then
+			byWeapon[weapon], plain[weapon] = {}, id
+		end
+	end
 	for _, root in CollectionService:GetTagged(WeaponFxLook.TAG) do
 		local weapon = root.Parent
 		if weapon and weapon:IsA("BasePart") and root:IsA("Part") and weapon:IsDescendantOf(Workspace) then
@@ -388,22 +408,34 @@ local function pickSigned(low: boolean)
 	table.sort(near, function(a, b)
 		return (a.Position - eye).Magnitude < (b.Position - eye).Magnitude
 	end)
-	for i = #near, (if low then WeaponFx.MOVING.countLow else WeaponFx.MOVING.count) + 1, -1 do
-		table.remove(near, i)
+	local most = if low then WeaponFx.MOVING.countLow else WeaponFx.MOVING.count
+	local signs, ribbons, kept = 0, 0, {}
+	for _, weapon in near do
+		if plain[weapon] then
+			ribbons += 1
+		else
+			signs += 1
+		end
+		if (if plain[weapon] then ribbons else signs) <= most then
+			table.insert(kept, weapon)
+		end
 	end
+	near = kept
 	for _, weapon in before do
 		local old = signed[weapon]
 		if old and not table.find(near, weapon) then
 			dropBands(old.bands)
+			old.dropped = true
 		end
 	end
 	for i = #near, 1, -1 do
 		local weapon = near[i]
 		local roots = byWeapon[weapon]
 		local old = signed[weapon]
-		local id = roots[1]:GetAttribute("FxId")
+		local id: any = plain[weapon] or roots[1]:GetAttribute("FxId")
+		local sign = if plain[weapon] then nil else WeaponFx.get(id)
 		-- (another effect put on, or pieces that came later: read them again)
-		local fresh = not old or old.id ~= id
+		local fresh = not old or old.id ~= id or old.sign ~= sign or old.dropped == true
 		for _, root in roots do
 			local n = root:GetAttribute("FxPiece")
 			fresh = fresh or (type(n) == "number" and (not old.pieces[n] or old.pieces[n].root ~= root))
@@ -420,14 +452,16 @@ local function pickSigned(low: boolean)
 			table.remove(near, i)
 			continue
 		end
-		local sheet, wide = WeaponWork.sheet(hold.seat, WeaponFx.RIBBON.sheet.width)
+		local sheet, wide =
+			WeaponWork.sheet(hold.seat, (if sign then WeaponFx.RIBBON.sheet else WeaponFx.RIBBON.plain).width)
 		local entry: Signed = {
 			id = id,
+			sign = sign,
 			hold = hold,
 			sheet = vec(sheet),
 			pieces = {},
 			free = {},
-			bands = bandsOf(id, wide),
+			bands = bandsOf(id, sign, wide),
 			swing = 0,
 			way = Vector3.zero,
 			phase = if old then old.phase else phases:NextNumber(0, 60),
@@ -445,8 +479,7 @@ end
 local function moveSigned(dt: number, clock: number, low: boolean)
 	for _, weapon in near do
 		local s = signed[weapon]
-		local sign = if s then WeaponFx.get(s.id) else nil
-		if not s or not sign or not weapon:IsDescendantOf(Workspace) then
+		if not s or not weapon:IsDescendantOf(Workspace) then
 			continue
 		end
 		local frame = weapon.CFrame * s.hold.frame
@@ -463,10 +496,14 @@ local function moveSigned(dt: number, clock: number, low: boolean)
 		end
 		local way = { s.way.X, s.way.Y, s.way.Z }
 		local now = clock + s.phase
-		local fixed = WeaponFx.fixedOf(sign)
 		local on = s.swing > WeaponFx.SWING.tails
 		local ends: { [number]: Vector3 } = {}
+		local sign = s.sign
+		local fixed = if sign then WeaponFx.fixedOf(sign) else 0
 		for i, piece in s.pieces do
+			if not sign then
+				break
+			end
 			local seat = piece.root:FindFirstChild(WeaponFxLook.SEAT)
 			if not seat or not seat:IsA("Weld") then
 				continue
@@ -500,6 +537,12 @@ local function moveSigned(dt: number, clock: number, low: boolean)
 				place = if low then nil else ends[band.piece]
 			elseif on then
 				place = frame * s.sheet
+				if not sign and root and place then
+					local at = root.CFrame:PointToObjectSpace(place)
+					if WeaponWork.overHelmet(s.hold.seat, at.X, at.Y) then
+						place, band.cut = nil, true
+					end
+				end
 			end
 			drawBand(band, place, clock)
 		end

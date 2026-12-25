@@ -87,6 +87,7 @@ type Disc = {
 
 type Source = {
 	layer: CosmeticStyles.Layer,
+	rate: number, -- per second, on this weapon
 	c1: Color3,
 	c2: Color3,
 	carry: number,
@@ -414,11 +415,16 @@ function PreviewFx.start(
 				moveTrail = PreviewTrail.make(folder, walk)
 			end
 			local layers: { CosmeticStyles.Layer } = if walk then walk.layers else style.layers
+			local weapon = weaponPart()
+			local hold = if kind == "weapon" and weapon then holdOf(weapon) else nil
 			for _, l in layers do
-				table.insert(if style.run then trails else sources, { layer = l, c1 = c1, c2 = c2, carry = 0 })
+				local rate = if hold then WeaponWork.rate(hold.seat, l) else l.rate
+				table.insert(
+					if style.run then trails else sources,
+					{ layer = l, rate = rate, c1 = c1, c2 = c2, carry = 0 }
+				)
 			end
 			moveRibbons = moveRibbons or PreviewRibbons.make(folder, style, c1, c2)
-			local weapon = weaponPart()
 			if kind == "weapon" and weapon then
 				glows = CosmeticLook.glowWeapon(weapon, def)
 				signId, pieces = def.id, WeaponFxLook.build(def.id, "Sign")
@@ -498,7 +504,7 @@ function PreviewFx.start(
 		local cf = root.CFrame
 		local at: Vector3
 		local vel: Vector3
-		local big, lift = 1, 0 -- its size against the layer's and what it rises more, on a weapon
+		local ends, big, lift = l.size, 1, 0 -- its size against the layer's and what it rises more, on a weapon
 		local tilt = l.tilt
 		local speed = if l.even then l.speed else rng:NextNumber(l.speed * 0.5, l.speed)
 		if place then
@@ -554,6 +560,7 @@ function PreviewFx.start(
 			local high = 1
 			if hold then
 				big, high, lift = WeaponWork.layer(hold.seat, l)
+				ends, big = WeaponWork.sizes(hold.seat, l, big), 1
 				tilt = WeaponWork.tilt(hold.seat, l)
 			end
 			vel = direction(l, root) * speed * high
@@ -605,7 +612,7 @@ function PreviewFx.start(
 			vel,
 			accel,
 			life,
-			{ (l.size[1] + grow) * big, (l.size[2] + grow) * big },
+			{ (ends[1] + grow) * big, (ends[2] + grow) * big },
 			l.alpha,
 			if l.color == 3 or l.turns then source.c2 else nil,
 			l.spin,
@@ -641,7 +648,7 @@ function PreviewFx.start(
 		end
 		if root then
 			for _, source in sources do
-				local n, carry = PreviewFxPlan.count(source.carry, source.layer.rate, dt)
+				local n, carry = PreviewFxPlan.count(source.carry, source.rate, dt)
 				source.carry = carry
 				for _ = 1, n do
 					spawn(source, root)

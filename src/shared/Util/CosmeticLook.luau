@@ -118,8 +118,6 @@ end
 
 -- The lure cape's smoke (the cosmetic effects have their own layers, Data/CosmeticStyles).
 local LURE_FX = { light = 1, life = { 1, 1.6 }, alpha = { 0, 1 } }
--- The weapon's swing trail (seconds a point lasts, transparency at the blade and at the end).
-local SWING = table.freeze({ life = 0.22, alpha = table.freeze({ 0.3, 1 }) })
 
 local function emitter(color: Color3, rate: number, size: number, speed: number): ParticleEmitter
 	local fx = LURE_FX
@@ -652,7 +650,7 @@ end
 -- (Data/CosmeticStyles Glow: material, colour, transparency, a little bigger), welded over it. The copies are named
 -- like the effect and parented to their part; with a pulse they carry GLOW_TAG and the attributes pulseGlow reads.
 -- With an `edge` a second one shows its rim (Data/WeaponFx.EDGE). Returns {copy, its part} pairs (the wardrobe's preview places them itself: a viewport solves no welds).
--- `kind` = what an off-hand is (Logic/WeaponWork.offhand): a thinner glow, on a shield its rim only, and no edge;
+-- `kind` = what an off-hand is (Logic/WeaponWork.offhand): a thinner glow, on a shield and a book its rim only, and no edge;
 -- `soft` = a ForceField in place of Neon.
 function CosmeticLook.glowWeapon(weapon: BasePart, def: any, kind: string?, soft: boolean?): { { BasePart } }
 	local out = {}
@@ -662,7 +660,7 @@ function CosmeticLook.glowWeapon(weapon: BasePart, def: any, kind: string?, soft
 		return out
 	end
 	local c1, c2 = colorsOf(def)
-	local hold = if kind == "shield" or not kind then WeaponFxLook.hold(weapon) else nil
+	local hold = if kind ~= "orb" then WeaponFxLook.hold(weapon) else nil
 	local O = WorkData.OFFHAND
 	local veil = if kind
 		then (if style and style.marks then O.marked else O.veil)[kind] or 1
@@ -672,11 +670,15 @@ function CosmeticLook.glowWeapon(weapon: BasePart, def: any, kind: string?, soft
 	-- the same margin on every side: a long weapon does not outgrow its tip, a thin one is still covered
 	local function grown(source: BasePart): Vector3
 		local size = source.Size
-		if kind == "shield" and hold then
-			local face = source.CFrame:VectorToObjectSpace((weapon.CFrame * hold.frame).XVector):Abs()
-			local R = WorkData.OFFHAND.rim
+		local R = WorkData.OFFHAND.rim
+		local thin = if kind and hold then R.thin[kind] else nil
+		if hold and thin then
+			-- (a book is thinnest from cover to cover, a relic is a book held the other way)
+			local frame = weapon.CFrame * hold.frame
+			local through = if kind == "book" and hold.seat.deep < hold.seat.wide then frame.ZVector else frame.XVector
+			local face = source.CFrame:VectorToObjectSpace(through):Abs()
 			local out = Vector3.one + Vector3.new(2 * R.out / size.X, 2 * R.out / size.Y, 2 * R.out / size.Z)
-			return out * (Vector3.one - face) + face * R.thin
+			return out * (Vector3.one - face) + face * thin
 		end
 		return Vector3.new(
 			WeaponWork.cover(size.X, glow.grow),
@@ -854,10 +856,11 @@ local function markOffhand(
 	item: BasePart,
 	hold: WeaponFxLook.Hold,
 	marks: { CosmeticStyles.Layer },
+	count: number?,
 	c1: Color3,
 	c2: Color3
 )
-	for _, spot in WeaponWork.spots(hold.seat) do
+	for _, spot in WeaponWork.spots(hold.seat, count) do
 		local a = Instance.new("Attachment")
 		a.Name = WEAPON_FX
 		a.Position = hold.frame * Vector3.new(spot.at[1], spot.at[2], spot.at[3])
@@ -910,7 +913,7 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 			end
 			CosmeticLook.glowWeapon(second, def, kind, neon > WeaponFx.MAX_NEON)
 			if style.marks then
-				markOffhand(second, held, style.marks, c1, c2)
+				markOffhand(second, held, style.marks, style.spots, c1, c2)
 			else
 				dressWork(second, held, spread, c1, c2, WorkData.OFFHAND.share)
 			end
@@ -936,29 +939,9 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 		light:SetAttribute("GlowColor2", c2)
 		CollectionService:AddTag(light, CosmeticLook.GLOW_TAG)
 	end
-	-- 2026-12-12: a swing trail along the working part, in the effect's colours; a weapon with its signature on leaves
-	-- curved ribbons instead (Controllers/CosmeticFxController)
+	-- 2026-12-12: a swing leaves curved ribbons (Controllers/CosmeticFxController): a signature's own, or one of the weapon
 	if not WeaponFxLook.ready(def.id) then
-		local ends: { Attachment } = {}
-		for i, at in { WeaponWork.sweep(hold.seat) } do
-			local a = Instance.new("Attachment")
-			a.Name = WEAPON_FX
-			a.Position = hold.frame * Vector3.new(at[1], at[2], at[3])
-			a.Parent = weapon
-			ends[i] = a
-		end
-		local trail = Instance.new("Trail")
-		trail.Name = WEAPON_FX
-		trail.Attachment0, trail.Attachment1 = ends[1], ends[2]
-		trail.Lifetime = SWING.life
-		trail.LightEmission = 1
-		-- (a weapon that shifts between its two colours leaves the one between them)
-		trail.Color = if glow and glow.pulse == "shift"
-			then ColorSequence.new(c1:Lerp(c2, 0.5))
-			else ColorSequence.new(c1, c2)
-		trail.Transparency = NumberSequence.new(SWING.alpha[1], SWING.alpha[2])
-		trail.MinLength = 0.1
-		trail.Parent = weapon
+		WeaponFxLook.markRibbon(weapon, def.id, WEAPON_FX)
 	end
 end
 

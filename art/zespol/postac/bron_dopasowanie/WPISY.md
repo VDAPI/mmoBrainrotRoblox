@@ -29,6 +29,18 @@ Właściciel, 2026-12-25: „Aury itp muszą być dostosowane pod bronie”.
 - (v3) Smuga ciosu kostura i ukrytej broni leży 0,3 studa dalej i jest o 30% węższa (`PAST`, `NARROW`); efekt „shift” zostawia smugę koloru
   pośredniego. Poświata włóczni i halabardy kończy się 0,7 studa przed końcem drzewca (`BUTT`).
 - (v3) Wiersz `work` kuszy idący wzdłuż całego łoża (tak ma 8 kusz z kuźni) nie liczy się od dłoni: efekt siada na łęczysku.
+- (v4) Smuga ciosu 7 zwykłych efektów (Płonąca, Cierń: Drzewce, Cierń cały, Szron, Gwiazda Areny, Arcymistrz, Światło Gwiazd) to jedna zakrzywiona
+  wstęga jak przy efektach z bryłami (`WeaponFx.RIBBON.plain`: 0,5 studa, przezroczystość 0,4, zwęża się do zera); kolor `swing` w stylu
+  (Gwiazda Areny turkus), inaczej kolor kosmetyku. Serwer stawia tylko znak (`WeaponFxLook.RIBBON`), 6 belek robi klient raz przy założeniu;
+  16 najbliższych (5 na słabym sprzęcie), osobny limit od efektów z bryłami. Zwykły `Trail` broni znika.
+- (v4) Wstęga sztyletu, krótkiego miecza i różdżki urywa się, zanim czubek wejdzie nad hełm (`WeaponWork.HELMET`); tylko zwykłe efekty.
+- (v4) Warstwa z `lead` (Szron, Arcymistrz, Światło Gwiazd, Gwiazda Areny, Cierń: Drzewce) na włóczni i halabardzie jest 1,5 raza większa i 0,35 studa bliżej
+  czubka, na mieczu i szabli 1,3 raza większa, na górnej połowie ostrza, 0,3 studa od głowy (`WeaponWork.LEAD`); nigdy ponad 1,6 studa.
+- (v4) Cierń: Drzewce świeci (Neon, jaśniejsza zieleń) zamiast szkła, które przyciemniało broń; na kuszy 4 osobne miejsca liści (`PROD`).
+  Szron na ukrytej broni: 4 płatki w osobnych miejscach (`few`, `FEW`). Arcymistrz: bledsze wiry, 2 znaki na drugiej ręce (`spots`).
+- (v4) Gladiator: wielkie sierpy 25% bliżej na toporze 2H, młocie, włóczni i halabardzie (`close`), małe 0,3 studa wyżej na różdżce i toporze 1H (`lift`).
+  Grot Ciernia 0,3 studa niżej na toporze 2H i młocie (`sunk`). Skrzydła na kuszy obrócone o 30° (130 → 160).
+- (v4) Księga i relikwia świecą tylko brzegiem i klamrami (kopia cieńsza od okładki, `OFFHAND.rim.thin.book`).
 - Świecąca kopia broni rośnie o stały margines z każdej strony, nie o procent długości.
 
 ## docs/SESJE.md
@@ -47,9 +59,12 @@ Właściciel, 2026-12-25: „Aury itp muszą być dostosowane pod bronie”.
 - Nowe pole warstwy w `CosmeticStyles.Layer` trzeba przepisać też w funkcji `layer()` tego pliku, inaczej po cichu znika.
 
 ## docs/JAK-DODAC.md, wpis „Efekt broni” (v3)
+- Zwykły efekt (bez brył w `Data/WeaponFx`): kolor smugi `swing`; warstwa, którą ma być widać zza hełmu, dostaje `lead = true`; `few`, `prod`, `spots` opisane
+  w nagłówku `CosmeticStyles`. Test pilnuje 25 cząstek i 1,6 studa.
 - Efekt, który na tarczy, kuli i księdze byłby samym zabarwieniem, dostaje w stylu `marks = { warstwa }` (`rate` = na jeden z 4 znaków).
 - Zdjęcia kontrolne na prawdziwych modelach: `tools/postac/bron/render.py` z `BRON_MODELE` (pola `model`, `offmodel`, `share` w zadaniu).
 
 ## docs/PROGRESS.md (Niedokończone)
 - Dopasowanie efektów broni (2026-12-25): nieobejrzane w Studio na prawdziwych modelach; rant tarczy, cząstki na rancie
-  (emiter Disc / Surface) i na kuli, płynność znaków na drugiej ręce. Sztyletu i krótkiego miecza nie ma jeszcze wśród broni.
+  (emiter Disc / Surface) i na kuli, płynność znaków na drugiej ręce, wstęgi 7 zwykłych efektów (v4), jasność Neonu Drzewca z bloomem.
+  Wstęga efektów z bryłami na sztylecie dalej przechodzi przy hełmie. Sztyletu i krótkiego miecza nie ma jeszcze wśród broni.
