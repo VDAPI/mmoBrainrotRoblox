@@ -18787,11 +18787,16 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Podłoga Rynku (`TownGen/Floor`, art `rynek-podloga` v3, `city_rynek_floor_01`): pierścień z klepsydrami wokół pomnika, obrzeża dwóch dróg i płyta skrzyżowania jako jeden model (3 siatki), bez kolizji i cienia. Nowa rzecz na placu przy krawędzi drogi: dopisz ją do `THINGS` w `build.py`.
 - Bramy: pierwsze 42 study każdej drogi za murem brukowane (`TownTerrain` WAYS_OUT); przed Bramą Kupiecką 4 latarnie i 4 sztandary na murze (`Data/Town/merchantMeadow` `lamps`, `banners`, `Outside.merchantWay`).
 - Stoki przy schodach katedry: żywopłoty i krzewy w donicach (`TownGen/CathedralGarden`, dane w module).
+- `World/ServerOnly`, `Logic/ServerModels`, `Util/KitAssets` (najpierw `ServerStorage.ServerKit`), `tests/servermodels.spec`, sonda `tools/diag/assets_split.luau`.
 
 ## 2026-12-25 postac R19: trzy rzędy wierzchowców w grze
 - `art/mounts/gear` (3 pliki), `tools/mountgear` (`kon_laki.py`, `lew_slonce.py`, `gryf_niebo.py`, bazy lwa i gryfa), `Data/Cosmetics` (zieleń Barw
   Łąk), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`. Paczka: `garderoba/do_importu/R19-laki-slonce-niebo`. Bez Studio.
 
+## Jaskinie R07 (2026-12-25): sześć sal po zrzutach z wersji 822
+- Kominy (Leże), Kryształowa Hala (Serce), Krąg Rytuału (Kurhan), Wielka Kuźnia, Omszała Grota (Mchy), Wyłom (Twierdza): opisy w
+  `art/zespol/jaskinie/<folder>/WPISY.md`. Serce i Kuźnia mają nowe światło całej jaskini, Serce teren bez pasów Salt. Bez Studio.
+- `/tpcave <jaskinia> <sala>` w progu sali: `CavePlan.threshold`, `Admin/Terrain`, test w `caveplan.spec`.
 ## Chwyt broni w dłoni (2026-12-25)
 - `Logic/HandFit`, `Logic/TwoHands`, `Util/ArmFrames` (nowe), `Data/WeaponLooks` (`MOUNTS`, `REST_POSES`, `hold`), `Data/CharacterLife` (postawy, `SHIELD`), `Util/WeaponBuild`, `AnimationController`, `PreviewRig`, posągi, kilof, wędka. Test `handfit.spec`.
 - Obrazki wszystkich typów broni i umiejętności bez Studio: `tools/anim/grip/dump.luau` i `sheet.py`. Bez Studio.

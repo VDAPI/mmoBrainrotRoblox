@@ -514,6 +514,7 @@ export type Mount = {
 	second: number?,
 	lowered: boolean?, -- carried in one hand while nothing poses the arms
 	on: "forearm"?,
+	deep: number?, -- lies on the body: how much of its half thickness `at` allows for (a thicker model moves out)
 }
 
 local BLADE: Mount = { y = "-Z", x = "+Y", fist = -25 } -- one-handed weapons: tip forward, edge up
@@ -549,13 +550,13 @@ WeaponLooks.MOUNTS = {
 	crossbow = CROSSBOW,
 	heavycrossbow = CROSSBOW,
 	-- strapped to the outside of the forearm, its back on the arm, upright while the arm is bent before the body
-	shield = { y = "+Y", x = "-X", at = { -0.1, 0, 0 }, tilt = { -72, 0, 0 }, on = "forearm" },
+	shield = { y = "+Y", x = "-X", at = { -0.1, 0, 0 }, tilt = { -72, 0, 0 }, on = "forearm", deep = 0.15 },
 	-- standing on the fist of a bent arm, clasp / front away from the body
 	tome = { y = "-Z", x = "-Y", at = { 0, 0, -0.5 } },
 	orb = { y = "-Z", x = "-Y", at = { 0, 0, -0.62 } },
 	relic = { y = "-Z", x = "-Y", at = { 0, 0, -0.4 } },
 	-- on the back, strap side in, the top behind the right shoulder; `at` z is taken from the torso's back
-	quiver = { y = "+Y", x = "-Z", at = { 0.3, 0.2, 0.3 }, tilt = { 0, 0, -20 } },
+	quiver = { y = "+Y", x = "-Z", at = { 0.3, 0.2, 0.3 }, tilt = { 0, 0, -20 }, deep = 0.3 },
 } :: { [string]: Mount }
 
 -- Rest grips: how the arms carry what they hold while nothing else poses them (client AnimationController, the

@@ -35,6 +35,11 @@ def roof(x, z, rot, s, hw, hd):
     return max(top)
 
 
+# R07: stalactites in the colour the vault has in the game (the common rock paint shone out of the dark ceiling)
+PAINT_HANG = {'skala': ['#404C48', 'Slate'], 'ciemna': ['#36413E', 'Slate'], 'nalot': ['#33502C', 'Grass']}
+SINK = 2  # and deeper: their broken roots showed under the rock
+
+
 def put(glb, x, z, rot, s=1, lights=(), y=None, hang=False):
     rock = glb.startswith('rock_')
     name = glb if glb[-1].isdigit() else glb + '_01'
@@ -48,6 +53,8 @@ def put(glb, x, z, rot, s=1, lights=(), y=None, hang=False):
     e = {'glb': path, 'p': [rnum(x), rnum(y), rnum(z)], 'rot': rnum((rot + 180) % 360 - 180), 's': s}
     if rock:
         e['pal'] = 'mech'; e['paint'] = PAINT
+        if 'hang' in glb:
+            e['paint'] = PAINT_HANG; e['p'][1] = rnum(y + SINK)
     if glb in FINE:  # small ornaments: low graphics leave them out
         e['lod'] = 'fine'
     if lights:
@@ -96,11 +103,12 @@ put('curtain', -314, 4, 80, [1.1, 1.2, .8], hang=True)
 ring('lantern', 1, 22, 46, s=1.2, lights=[((-2.4, -1.5, 6), WARM, 28, 1.6)])
 
 # 2 the Great Grotto ----------------------------------------------------------------------------------------------
-put('waterfall', 57, 82, -122, [1.1, 1, 1], [((-22, -25, 16), PALE, 40, 1.3), ((22, -23, 26), PALE, 40, 1.3), ((-3, -21, 6), PALE, 34, 1.1)], y=-1.2)
+put('waterfall', 57, 82, -122, [1.1, 1, 1], [((-22, -25, 16), PALE, 40, 1.1), ((22, -23, 26), PALE, 40, 1.1), ((-3, -21, 6), PALE, 34, 1)], y=-1.2)
 ring('shrooms', 2, 84, 96, turn=8, s=.88, lights=[((-5, -8, 15), TEAL, 40, .9)])
 ring('shrooms_02', 2, 335, 97, turn=-10, s=[.8, .8, .85])
 ring('shrooms_02', 2, 139, 99, turn=10, s=[1, 1, .98])
-ring('avenue', 2, 289, 92, s=[.8, .7, .85], lights=[((15, -4, 9), WARM, 40, 2.2)])
+# the lamp stands off the wall: beside the torch it burnt a disc with a hard rim into the rock (R07)
+ring('avenue', 2, 289, 92, s=[.8, .7, .85], lights=[((14, -13, 8), WARM, 40, 1.8)])
 ring('shrooms', 2, 232, 98, turn=-10, s=1)
 ring('rock_column_01', 2, 310, 97, s=[2, 2, .98]); ring('rock_column_02', 2, 207, 96, s=[1.4, 1.4, .95])
 put('rock_arch_01', 74, 0, 90, [1.7, 1.3, 1.25])
@@ -179,8 +187,9 @@ put('curtain', 296, 40, 70, [1.5, 1.2, .75], hang=True)
 for i in (1, 2, 3, 4, 5, 7, 8):
     r = R[i]; great = r['r'] >= 70 and i != 6
     for k in range(3 if great else 1):
-        a = (k + 1) * 2 * math.pi / 3; d = r['r'] * .5 if great else 0; x, z = r['x'] + math.cos(a) * d, r['z'] + math.sin(a) * d
-        OUT.append({'p': [rnum(x), rnum(cell(x, z)[0] + 18), rnum(z)], 'lights': [{'p': [0, 0, 0], 'c': '#A4D5CB', 'range': 40, 'b': .5 if great else .6}]})
+        # R07: in the grotto they stand between the game's three fill lamps (same angles as here), the middle of its floor was black
+        a = (k + (.5 if i == 2 else 1)) * 2 * math.pi / 3; d = r['r'] * .5 if great else 0; x, z = r['x'] + math.cos(a) * d, r['z'] + math.sin(a) * d
+        OUT.append({'p': [rnum(x), rnum(cell(x, z)[0] + (13 if i == 2 else 18)), rnum(z)], 'lights': [{'p': [0, 0, 0], 'c': '#A4D5CB', 'range': 40, 'b': .5 if great and i != 2 else .6}]})
 
 for room, spots in ((1, ((0, 20),)), (2, ((30, 40), (100, 45), (170, 45), (250, 45), (0, 0))), (3, ((180, 18),)), (5, ((300, 22), (120, 22))), (6, ((90, 28), (270, 30))), (7, ((80, 30), (200, 38))), (8, ((0, 0),))):
     for k, (b, d) in enumerate(spots):

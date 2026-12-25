@@ -3,9 +3,12 @@ import json, math, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(sys.argv[1])); half, st, F, CE = D['half'], D['step'], D['floor'], D['ceiling']
 R = {r['i']: r for r in D['rooms']}
-PAL = {'skala': ['#4A4C55', 'Basalt'], 'ciemna': ['#26272D', 'Basalt'], 'nalot': ['#6C6F78', 'Slate']}
+PAL = {'skala': ['#4E4B49', 'Basalt'], 'ciemna': ['#292726', 'Basalt'], 'nalot': ['#716D69', 'Slate']}
+# the stone of the Great Forge, warm and smoked. Both tones in Slate: the game shows Basalt a third darker than Slate, and the giants fell apart in white and black patches
+STONE = {'stone': ['#625F5A', 'Slate'], 'dark': ['#43403C', 'Slate'], 'pale': ['#75716A', 'Slate']}
+COALS = dict(STONE, ember=['#FF8A2E', 'Neon'])
 FINE = {'seal', 'runs', 'road', 'ingots', 'hammers', 'bellows', 'swag', 'castfloor', 'paving', 'spill', 'rock_rubble_01'}  # low graphics leave them out
-WARM, HOT, COLD = '#FFB35C', '#FF7A2A', '#A9C2E6'
+WARM, HOT, COLD, FIRE = '#FFB35C', '#FF7A2A', '#A9C2E6', '#FF9444'
 OUT = []
 W, E, N, S = 90, -90, 0, 180  # rot of a model standing at that wall, facing the room (W = smallest x, N = smallest z)
 
@@ -49,21 +52,22 @@ for k in (-1, 1):
 put('road', -326, 0, 90); put('ingots', -340, -40, 14, 1.2); put('hammers', -326, -45, N, .95)
 
 # 2 the Great Forge -------------------------------------------------------------------------------------------------
+HALL2 = len(OUT)
 put('vault', -135, 0, E)  # (its two signs: over the way in and opposite)
 for b in range(8):
     ring('atlantb' if b % 2 else 'atlant', 2, 22.5 + 45 * b, 79.5)
-put('crucible', -135, 0, E, [.74, .74, .85], [((0, 0, 11), HOT, 40, 2.4), ((0, 0, 46), COLD, 40, 2.6)], y=6.6)
+put('crucible', -135, 0, E, [.74, .74, .85], [((0, 0, 11), HOT, 40, 2.4)], y=6.6)
 put('seal', -135, 0, E); put('runs', -135, 0, 0)
 for b in (45, 135, 225, 315):
-    ring('hearth', 2, b, 89 if b == 45 else 85.5, s=1.04)  # (45: a vein of ore stands before it)
+    ring('hearth', 2, b, 89 if b == 45 else 85.5, s=1.04, lights=[((0, -13, 7.5), FIRE, 40, 3.6)])  # (45: a vein of ore stands before it) the four fires light the eight giants
 put('gateway', -221, 0, W); put('gateway', -49, 0, E); put('gatewayb', -135, 86, S, [1.05, 1, 1.12]); put('gatewayb', -135, -86, N, [1.05, 1, 1.12])
 for b, k in ((45, 1), (225, 1)):
     ring('bellows', 2, b, 83.5, side=-21, s=.9, turn=20)
-for x, z in ((-66, -31), (-66, 31)):  # the cold light of the smoke hole on the two giants of the far wall
-    OUT.append({'p': [x - 14, 24, z], 'lights': [{'p': [0, 0, 0], 'c': COLD, 'range': 38, 'b': 3.2}]})
-
 for k in (-1, 1):  # the coals by the way to the Heart
-    put('brazier', -61, k * 15.5, 0, 1.15, [((0, 0, 11), WARM, 34, 2.0)] if k > 0 else ())
+    put('brazier', -61, k * 15.5, 0, 1.15)
+for e in OUT[HALL2:]:
+    n = e['glb'].split('cave_forge_')[1][:-7]
+    if n in ('vault', 'atlant', 'atlantb', 'gateway', 'gatewayb', 'hearth', 'brazier'): e['paint'] = COALS if n == 'hearth' else STONE
 
 # 3 the Gullet ------------------------------------------------------------------------------------------------------
 gx, gz = -140, -297

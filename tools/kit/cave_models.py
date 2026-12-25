@@ -126,9 +126,9 @@ SOLID = {
     'crypt': (r'stone|dark|pale|wood|bone|iron',
               r'rib_|arcade|chandelier|banner|oculus|floorstrip|roundel|candles|brazier|spearhead', 8),
     'heart': (r'deep|mid|navy|light|violet|bone2?|wood|stone|gold|scale',
-              r'heart_heart|beam|slit|spine|ribs_02|druse|icicles|ledge|shedskin|floes|crack|prints|spill|lantern|wing|scales', 6),
+              r'heart_heart|beam|slit|spine|ribs_02|druse|icicles|ledge|shedskin|floes|crack|prints|spill|lantern|wing|scales|vault', 6),
     'hold': (r'slate|trim|dark|ice\d|deep|wood|timber|iron|steel|silver',
-             r'flower|roots|truss_|brow|hang|hoar|standards|pennant|crest|rosette|oathring|floe|lane|steps|snowfield|causeway|seam|torch', 6),
+             r'flower|roots|truss_|brow|gapwall|hang|hoar|standards|pennant|crest|rosette|oathring|floe|lane|steps|snowfield|causeway|seam|torch', 6),
     'mine': (r'wood|old|ore|iron|rust|steel|dark', r'adit|airshaft|pipes|shaftlight|track|turntable|vein', 3),
 }
 LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}
@@ -242,8 +242,10 @@ BOXES = {
     'cave_lair_roost_01': [(-13.5, 4.5, -34, 13.5, 12, 0)],
     'cave_lair_fallen_01': [(-12, -3.5, -1, 12, 5.5, 9)],
     'cave_lair_brood_01': [(-10.5, -4.5, -1, 11, 7, 7)],
-    # the great fumarole: the spires, the cleft before them (the lava on the ground is flat)
-    'cave_lair_chimney_02': [(-17, -3.5, -1, 16, 9, 14), (-7, -11, -1, 8, -3.5, 7)],
+    # the great fumarole: the spires, the foot of the great one before them (the pool is flat)
+    'cave_lair_chimney_02': [(-17, -3.5, -1, 16, 9, 14), (-6, -6.5, -1, 6, -3.5, 9)],
+    # its rock with the silver streak: only the back half, the ore node before it stays free
+    'cave_lair_seam_01': [(-13, -5, -1, 11, 7, 14), (11, -2, -1, 16, 6, 13.8), (-16, 2, -1, -13, 6.3, 7.2), (14.2, -8.9, -1, 20, -6.4, 5)],
     'cave_lair_harness_01': [(-3.1, -1.3, -1, 1.9, 2.3, 2.5)],
     # the columns that hold the wagon, the load before them
     'cave_lair_wagon_01': [(-14, -4, -1, 15.5, 11, 11), (-7, -8.2, -1, 7, -4, 3)],
@@ -337,13 +339,16 @@ BOXES = {
     # the roof beams: only their piers
     'cave_hold_trussb_01': [(44.5, -3, -1, 53, 3, 15)],
     'cave_hold_trussc_01': [(-53, -3, -1, -44.5, 3, 15), (44.5, -3, -1, 53, 3, 15)],
-    # the frozen wave: its body in the breach with a foot of ice, the tongue at the right, the torn walls at both sides
-    'cave_hold_wave_01': [(-46, -2, -1, 47.5, 15.8, 20), (-46, -16, -1, -24, -2, 20), (-24, -9, -1, 6, -2, 14), (-33, -12, -1, 6, -9, 4.5),
-                          (-50, -33, -1, -37, -19, 20), (18.5, -30, -1, 24.5, -2, 9), (32, -26, -1, 47, -10, 18), (6, -6, -1, 18.5, -2, 14)],
+    # the frozen fall: its two upper blocks in the breach, the third, the foot; the torn walls at both sides
+    'cave_hold_wave_01': [(-32, -9, -1, 35, 10, 20), (-45, -27, -1, -24, -4, 20), (-24, -20, -1, -16.6, -4, 20), (-16.6, -17, -1, 15, -4, 14),
+                          (-52, -43, -1, -43.6, -30, 6), (-43.6, -37, -1, -37, -26, 10), (-37, -34, -1, -31.6, -26, 9), (-31.6, -26.5, -1, -18, -18, 6),
+                          (-18, -24, -1, -1.6, -16, 6), (-1.6, -25, -1, 21.4, -9, 11), (21.4, -25, -1, 34, -9, 7.5),
+                          (-52, -38, -1, -43, -29, 20), (-44, -32, -1, -36, -22, 20), (25, -28, -1, 52, -19, 20)],
     'cave_hold_well_01': [(-3.8, -5.1, -1, 4.2, 3, 9), (-6.8, -4, -1, 6, 4, 2), (-4, -7, -1, 4, 6, 2)],
-    # the rubble of the fallen wall, the stump of the turret, the crag behind the vein of ore
+    # the rubble of the fallen wall, the stump of the turret, the crag behind the vein of ore, the pier under the high end
     'cave_hold_wreck_01': [(-38, -8.5, -1, -24, 7, 11), (-38.9, -11.2, -1, -26, -8.5, 4), (-24, -10, -1, -20.5, -3, 3),
-                           (-18, 7, -1, -1, 14.5, 20), (-13.5, 2.3, -1, -5.5, 19.2, 20), (-16, 4.5, -1, -3.5, 17, 20), (0, 17, -1, 12.5, 24.5, 9)],
+                           (-18, 7, -1, -1, 14.5, 20), (-13.5, 2.3, -1, -5.5, 19.2, 20), (-16, 4.5, -1, -3.5, 17, 20), (0, 17, -1, 12.5, 24.5, 9),
+                           (35.5, -6, -1, 48.5, 3, 20)],
     # Deepforge
     # Deepforge: the giants' plinths and legs, the frames of the ways (clear 21 and 30 wide), the cheeks of the hearths
     'cave_forge_kneeler_01': [(-8.5, -8, -1, 8.5, 8, 1.4), (-7, -6.5, 1, 7, 7.5, 14)],
@@ -396,17 +401,17 @@ CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0
          }
 FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_lair_queennest_01:egg': 'glow', 'cave_lair_queennest_01:egg_m': 'glow',
-      'cave_lair_brood_01:egg': 'glow', 'cave_lair_fissure_01:egg': 'glow', 'cave_lair_fissure_01:egg_m': 'glow', 'cave_lair_chimney_02:egg': 'glow',
+      'cave_lair_brood_01:egg': 'glow', 'cave_lair_fissure_01:egg': 'glow', 'cave_lair_fissure_01:egg_m': 'glow', 'cave_lair_chimney_02:egg': 'glow', 'cave_lair_seam_01:egg_m': 'glow',
       'moss:fall': 'waterfall',  # one narrow thread: the game lays its beam over the whole mesh
       'den:water': '', 'den:fall': 'waterfall', 'den:fall2': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
-      'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:violet': 'glow',
+      'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:sign': 'glow',
       'forge:hot': 'glow', 'forge:ember': 'glow', 'forge:rune': 'glow',
       # orange metal and coals that must not breathe: the dark half of the breath shows them red
       'cave_forge_tiltpot_01:hot': '', 'cave_forge_furnace_01:hot': '', 'cave_forge_moulds_01:hot': '', 'cave_forge_mould_01:hot': '', 'cave_forge_golem_01:hot': '',
-      'cave_forge_brazier_01:hot': '',
-      'cave_barrow_menhirs_02:violet': 'glow', 'cave_barrow_floor_01:violet': 'glow',
-      'cave_barrow_brazier_01:violet': 'fire', 'cave_barrow_bowl_01:violet': 'fire',
-      'cave_barrow_altar_01:violet': 'fire', 'cave_barrow_king_02:violet': 'fire',
+      'cave_forge_brazier_01:hot': '', 'cave_forge_hearth_01:ember': '',
+      'cave_barrow_menhirs_02:sign': 'glow', 'cave_barrow_floor_01:sign': 'glow',
+      'cave_barrow_brazier_01:fire_m': 'fire', 'cave_barrow_bowl_01:fire_m': 'fire',
+      'cave_barrow_altar_01:fire_m': 'fire', 'cave_barrow_king_02:fire_m': 'fire',
       'crypt:soul': 'glow', 'crypt:ghost': 'glow', 'crypt:veil': 'glow', 'cave_crypt_brazier_01:flame': 'fire',
       # one heart beats in the whole glacier; the large glowing walls behind the sleepers beat softly
       'cave_heart_heart_01:vglow': 'heart', 'cave_heart_heart_01:vhot': 'heart', 'cave_heart_heart_01:vdim': 'heart',
@@ -463,7 +468,7 @@ LIFE = {
 # Where a flame's particles rise (model points); a small `fire` mesh gets its own
 FIRES = {
     'cave_warren_cauldron_01': [(0, -1, 2)],
-    'cave_forge_brazier_01': [(0, 0, 8.2)],
+    'cave_forge_brazier_01': [(0, 0, 8.2)], 'cave_forge_hearth_01': [(-2, -1, 5), (2.4, -1, 5)],
     'cave_hold_bonfire_01': [(0, 0, 3), (-1.6, 1, 2.4), (1.6, -1, 2.4)],
     'cave_warren_throne_01': [(-7, -5, 4), (7, -5, 4)],
     'cave_smugglers_banners_01': [(0, -3, 6)],

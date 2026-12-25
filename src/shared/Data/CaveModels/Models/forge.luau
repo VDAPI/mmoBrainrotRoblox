@@ -942,11 +942,10 @@ models.cave_forge_hearth_01 = {
 		{
 			n = "cave_forge_hearth_01_ember__Neon",
 			part = "ember",
-			c = { 0, 0.101, 2.88 },
-			s = { 12.4, 6.051, 1.981 },
+			c = { 0, 0.098, 5.686 },
+			s = { 13.2, 6.397, 7.439 },
 			color = "#F0601A",
 			m = "Neon",
-			fx = "glow",
 		} :: any,
 		{
 			n = "cave_forge_hearth_01_stone__Slate",
@@ -963,6 +962,7 @@ models.cave_forge_hearth_01 = {
 		{ -7, -3.5, -1, 7, 5.5, 14 },
 		{ 14.2, -8.6, -1, 19.2, -4.4, 5 },
 	},
+	fires = { { -2, -1, 5 }, { 2.4, -1, 5 } },
 } :: any
 models.cave_forge_ingots_01 = {
 	meshes = {

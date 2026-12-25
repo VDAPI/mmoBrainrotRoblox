@@ -9044,12 +9044,17 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (lagi, po pomiarze b4d0fb1e): Fusion co klatkę obchodzi tylko zegary odczytane od ostatniej zmiany (`ExternalTime._read` woła `Stopwatch`), nie wszystkie. Migotanie ognia i połysk wody w `TownFxController` idą 15 razy na sekundę. Potwór, którego nie widać w ruchu (`animated`), jest sprawdzany co 0,2 s.
 - Miasto R36: wykończone boki domów to +0,8% trójkątów miasta (2 884 000 -> 2 910 000), bez nowych siatek i cieni; limit w `townperf.spec` podniesiony o tyle, na targu o 0,2% (telefon) i 1,1% (komputer).
 - 2026-12-25 (lagi): Samodzielne Łowy nie startują na łowisku, którego wszystkie zwykłe grupy są dalej niż `Config.AutoGrind.levelGap` poziomów od postaci (`AutoGrind.inReach`, `autoGrind.error.level`); dotąd postać chodziła od grupy do grupy i po 60 s kończyła jako „stuck”, tracąc minutę z banku.
+- 2026-12-25 (lagi): modele, które kopiuje tylko serwer (całe budynki i mosty miasta, miejsca świata, `Logic/ServerModels`), nieużywane `Assets.Npcs` i `Workspace.RuchDoPublikacji` serwer przenosi przy starcie do `ServerStorage` (`World/ServerOnly`), żeby gracze ich nie pobierali. Miejsce w Studio bez zmian. Model kopiowany przez klienta musi być w `ServerModels.clients`.
 
 ## 2026-12-25 postac R19: Barwy Łąk, Grzywa Słońca, Gryf Niebios
 - Rzędy `mountskin_meadow` (v2), `mountskin_lion_sun` (v3) i `mountskin_griffin_sky` (v2) wchodzą jak w R17 i R18: te same nazwy modeli i kości, do
   importu stary rząd, bez kodu. W danych zmienia się tylko zieleń Barw Łąk (`#4E7A34` -> `#50633A`, wełna z nowej derki).
 - Ikony `<id>_b` w `ui_shop_12.png` (pola 6-8, arkusz nadal bez id). `import_ui.py` dokłada nowe klucze za ostatnim zajętym polem, czyli do
   wgranego `ui_shop_13.png`: pola 709-711 wpisane do `ui_art.json` przed importem, następne nowe ikony tak samo od 712, póki 12 nie ma id.
+- 2026-12-25 (jaskinie): `/tpcave <jaskinia> <sala>` stawia w progu sali (`CavePlan.threshold`), nie na jej środku: tam często
+  stoi elita. Graczy to nie dotyczy: portal i lina prowadzą do sali wejściowej, wyjście z lochu do przedsionka.
+- 2026-12-25 (jaskinie R07): gra rysuje tylko przód trójkąta, a `caveview.py` oba: front dużej bryły sprawdzać z ukrytymi tyłami (fala w
+  Wyłomie stała tyłem do sali). Neon w grze wychodzi ok. 3 razy jaśniejszy niż jego kolor: fiolet płomieni ma ciemne tony.
 
 ## 2026-12-25 chwyt broni
 - Pozy rąk mówią, dokąd celuje BROŃ; dłoń dopasowuje `Logic/HandFit` (skos w pięści `Mount.fist`, nadgarstek oddaje tyle samo), a drugą rękę na broni dwuręcznej i kuszy

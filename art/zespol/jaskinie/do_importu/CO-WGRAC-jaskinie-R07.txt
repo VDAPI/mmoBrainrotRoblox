@@ -1,0 +1,17 @@
+Jaskinie R07: 6 sal poprawionych po zrzutach z wersji 822 (6 plików GLB), import OD NOWA
+
+Nowe paczki zastępują stare o tych samych nazwach (stara paczka z nowym kodem oznacza brakujące modele).
+
+Jak: Import 3D w Studio (bez łączenia siatek w jedną), zostaw w Workspace, potem AKTUALNY tools/studio/sort_imports.luau
+w Command Bar (-> ReplicatedStorage.Assets.Kit.cave). Sprawdź liczbę siatek (bez znacznika __ref) i zapisz miejsce.
+
+  cave_pack_lair_01.glb         Leże Wywerny (siatki: 144)
+  cave_pack_heart_01.glb        Serce Lodowca (siatki: 203)
+  cave_pack_barrow_01.glb       Kurhan Kultystów (siatki: 136)
+  cave_pack_forge_01.glb        Kuźnia Głębin (siatki: 142)
+  cave_pack_moss_01.glb         Jaskinia Mchów (siatki: 103)
+  cave_pack_hold_01.glb         Zamarznięta Twierdza (siatki: 250)
+
+Kadry z progu po imporcie (/tpcave <jaskinia> <sala> stawia teraz w wejściu, twarzą do sali):
+ashen_lair 2, frostpeak_cave 2, duskwood_barrow ritual, ashen_cave 2, meadows_cave grotto, frostpeak_hold 2.
+Do sprawdzenia też: frostpeak_cave 1 i 3-8 (nowe światło całej jaskini) oraz ashen_cave 3-7 (cieplejsze światło).
