@@ -355,7 +355,7 @@ local data: Types.MapAreas = {
 			-- the whole west by the pass from the Duskwood, up to the Step and the benches' foot
 			rect = { -992, -992, -300, 400 },
 			inward = true,
-			groups = 13,
+			groups = 16,
 			roll = 2, -- (2026-12-25: none on the free edge's foot)
 			arrive = { x = -682, z = 7 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.trapperCamp.x, z = SITES.trapperCamp.z },

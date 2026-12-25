@@ -37,7 +37,7 @@ local MAX_SLOPE = math.tan(math.rad(15))
 local BRIEF = {
 	-- 2026-12-25 (the Frost Peaks twice as large): five large grounds; the tundra joined the pass, the temple the watch
 	-- (Data/Areas/Absorbed), the slopes and the harpies' rocks moved to the land in the west (Data/Lands/rimewilds)
-	{ "frostpeak_valley", { 70, 76 }, { "iceWolf", "snowLeopard" }, 13, nil },
+	{ "frostpeak_valley", { 70, 76 }, { "iceWolf", "snowLeopard" }, 16, nil },
 	{ "frostpeak_pass", { 78, 89 }, { "frostGiant", "iceMammoth", "peakHarpy" }, 16, "exp" },
 	{ "frostpeak_lake", { 82, 92 }, { "iceElemental", "iceMammoth" }, 13, "loot" },
 	{ "frostpeak_icewatch", { 85, 100 }, { "frozenKnight", "dragonspawn", "iceElemental" }, 15, "exp" },
@@ -91,7 +91,7 @@ local function standingPlaces(): { { name: string, x: number, z: number } }
 end
 
 describe("Frost Peaks: data", function()
-	it("keeps the areas of the brief (ids, levels, kinds, groups, profiles; 65 groups) without overlaps", function()
+	it("keeps the areas of the brief (ids, levels, kinds, groups, profiles; 68 groups) without overlaps", function()
 		expect(#DATA.areas).toBe(#BRIEF)
 		local total = 0
 		for i, b in BRIEF do
@@ -104,7 +104,7 @@ describe("Frost Peaks: data", function()
 			expect(a.profile).toBe(b[5])
 			total += a.groups
 		end
-		expect(total).toBe(65)
+		expect(total).toBe(68)
 		for i, a in DATA.areas do
 			for k, other in DATA.areas do
 				if k > i then
@@ -640,7 +640,13 @@ describe("Frost Peaks: generator", function()
 		"places gathering nodes by the areas' character (11 mithril, 11 adamantite, 26 frostleaf, 2 + 4 fishing)",
 		function()
 			local per: { [string]: number } = {}
-			local nodes = FrostpeakGen.nodes()
+			local nodes = {}
+			for _, n in FrostpeakGen.nodes() do
+				-- (2026-12-25: those of the land in the west stand by its grounds: Logic/LandNodes, tests/rimewilds.spec)
+				if n.x > -T.HALF then
+					table.insert(nodes, n)
+				end
+			end
 			for i, n in nodes do
 				-- S134i: a hideout's own nodes stand by the hideout, not by the areas' character (tests/lairs.spec)
 				local inLair = Lairs.at(DATA, n.x, n.z) ~= nil
@@ -1003,7 +1009,7 @@ describe("Frost Peaks: story places (S105)", function()
 		end
 	)
 
-	it("F-T4: the monster groups and the gathering nodes of S47 are unchanged (65 groups, 50 nodes)", function()
+	it("F-T4: the monster groups and the gathering nodes of S47 are unchanged (68 groups, 50 nodes)", function()
 		-- before S105 (build/s105_before.json): 57 groups, 50 nodes; the sums of their coordinates
 		-- S149b: the one adamantite vein that grew in the world boss's barrow grows outside it now (-4923, 738 before)
 		-- (studio review 2026-10-21: one fishing spot moved 4 studs west and 2 south, Logic/FishingSpots: -4773 / 814)
@@ -1035,14 +1041,16 @@ describe("Frost Peaks: story places (S105)", function()
 		-- anew, the temple's veins on its own ground: nodes -5577 / 2428, groups 3030 / -426 before)
 		-- 2026-12-24, the Frost Wyrms' Lair on the Spire's plateau: its circle moved the plateau's veins and the Spire's groups
 		-- (nodes -4990 / 3746, groups 3372 / -1001 before)
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -6065, 2919, 3216, -1362
+		-- 2026-12-25, the larger Frost Peaks: five grounds over the whole square, its west edge open onto Szronowa Dzicz
+		-- (nodes -6065 / 2919, groups 3216 / -1362 before)
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -4511, 2985, -280, 1378
 
 		local groups = AreaSpawns.region(DATA, MAP.size)
-		expect(#groups).toBe(65)
+		expect(#groups).toBe(68)
 		-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
 		local nodes = {}
 		for _, n in FrostpeakGen.nodes() do
-			if Lairs.at(DATA, n.x, n.z) == nil then
+			if Lairs.at(DATA, n.x, n.z) == nil and n.x > -T.HALF then -- (the square's: see above)
 				table.insert(nodes, n)
 			end
 		end
@@ -1260,58 +1268,55 @@ describe("Frost Peaks: side quest places (S108)", function()
 		end
 	)
 
-	it(
-		"F-T1/F-T3: the 25 fp_* anchors of the square: firm ground, in an avoid circle or 12+ studs from every group",
-		function()
-			local anchors = sideAnchors()
-			expect(#anchors).toBe(21) -- 2026-12-25: the horn and the boulders on the land in the west
-			local groups = AreaSpawns.region(DATA, MAP.size)
-			for _, a in anchors do
-				local tag = `{a.id} at {a.x}, {a.z}`
-				expect(`{tag} {groundProblem(a.x, a.z, 3)}`).toBe(`{tag} nil`)
-				if T.ice(a.x, a.z) ~= nil then
-					-- the lake's ice only, never the frozen brook's
-					expect(`{tag} lake ice {ON_LAKE_ICE[a.id] == true and T.streamDistance(a.x, a.z) > 30}`).toBe(
-						`{tag} lake ice true`
-					)
-				end
-				if not avoidOf(a.x, a.z) then
-					for _, g in groups do
-						local d = dist(a.x, a.z, g.position.x, g.position.z)
-						expect(`{tag} group {g.id} {d >= 12}`).toBe(`{tag} group {g.id} true`)
-					end
-				end
-				for _, lake in DATA.lakes do
-					expect(`{tag} hole {dist(a.x, a.z, lake.x, lake.z) >= lake.r + 4}`).toBe(`{tag} hole true`)
-				end
-				local found, mapId = Areas.anchorById(a.id)
-				expect(found).toBe(a)
-				expect(mapId).toBe("frostpeak")
-				expect(a.wiki).toBeNil() -- S109: published on the wiki
-				-- 6+ studs from the story's anchors of S105, 4+ from every other anchor
-				for _, other in assert(DATA.questAnchors, "questAnchors") do
-					if other ~= a then
-						local d = dist(a.x, a.z, other.x, other.z)
-						local least = if string.sub(other.id, 1, 3) == "fp_" then 4 else 6
-						expect(`{a.id}/{other.id} {d >= least}`).toBe(`{a.id}/{other.id} true`)
-					end
+	it("F-T1/F-T3: the 25 fp_* anchors of the square: firm ground, in an avoid circle or 12+ studs from every group", function()
+		local anchors = sideAnchors()
+		expect(#anchors).toBe(21) -- 2026-12-25: the horn and the boulders on the land in the west
+		local groups = AreaSpawns.region(DATA, MAP.size)
+		for _, a in anchors do
+			local tag = `{a.id} at {a.x}, {a.z}`
+			expect(`{tag} {groundProblem(a.x, a.z, 3)}`).toBe(`{tag} nil`)
+			if T.ice(a.x, a.z) ~= nil then
+				-- the lake's ice only, never the frozen brook's
+				expect(`{tag} lake ice {ON_LAKE_ICE[a.id] == true and T.streamDistance(a.x, a.z) > 30}`).toBe(
+					`{tag} lake ice true`
+				)
+			end
+			if not avoidOf(a.x, a.z) then
+				for _, g in groups do
+					local d = dist(a.x, a.z, g.position.x, g.position.z)
+					expect(`{tag} group {g.id} {d >= 12}`).toBe(`{tag} group {g.id} true`)
 				end
 			end
-			for _, group in SAME_OBJECTIVE do
-				for i, id in group do
-					for k = i + 1, #group do
-						local a, b = assert(Areas.anchorById(id)), assert(Areas.anchorById(group[k]))
-						expect(`{id}/{group[k]} {dist(a.x, a.z, b.x, b.z) >= 8}`).toBe(`{id}/{group[k]} true`)
-					end
+			for _, lake in DATA.lakes do
+				expect(`{tag} hole {dist(a.x, a.z, lake.x, lake.z) >= lake.r + 4}`).toBe(`{tag} hole true`)
+			end
+			local found, mapId = Areas.anchorById(a.id)
+			expect(found).toBe(a)
+			expect(mapId).toBe("frostpeak")
+			expect(a.wiki).toBeNil() -- S109: published on the wiki
+			-- 6+ studs from the story's anchors of S105, 4+ from every other anchor
+			for _, other in assert(DATA.questAnchors, "questAnchors") do
+				if other ~= a then
+					local d = dist(a.x, a.z, other.x, other.z)
+					local least = if string.sub(other.id, 1, 3) == "fp_" then 4 else 6
+					expect(`{a.id}/{other.id} {d >= least}`).toBe(`{a.id}/{other.id} true`)
 				end
 			end
-			-- no new avoid circle: the 38 of S105 (R09: and the Harpies' Rocks'; R10: and the trappers' camp's; R11: and
-			-- Gunnar's by the mammoth graveyard)
-			-- prepared: + the Ice Wolves' Valley's, + the barrow's two; 2026-12-23: + the Ice Watch's crag and plaza
-			-- 2026-12-24: + the Frost Wyrms' Lair's back and north-west crag
-			expect(#DATA.avoid).toBe(39 + 1 + 1 + 1 + 2 + 1 + 2 - 6 + 2) -- 2026-12-25: the yeti's and the harpies' six gone, two shelves of the edge
 		end
-	)
+		for _, group in SAME_OBJECTIVE do
+			for i, id in group do
+				for k = i + 1, #group do
+					local a, b = assert(Areas.anchorById(id)), assert(Areas.anchorById(group[k]))
+					expect(`{id}/{group[k]} {dist(a.x, a.z, b.x, b.z) >= 8}`).toBe(`{id}/{group[k]} true`)
+				end
+			end
+		end
+		-- no new avoid circle: the 38 of S105 (R09: and the Harpies' Rocks'; R10: and the trappers' camp's; R11: and
+		-- Gunnar's by the mammoth graveyard)
+		-- prepared: + the Ice Wolves' Valley's, + the barrow's two; 2026-12-23: + the Ice Watch's crag and plaza
+		-- 2026-12-24: + the Frost Wyrms' Lair's back and north-west crag
+		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1 + 2 + 1 + 2 - 6 + 2) -- 2026-12-25: the yeti's and the harpies' six gone, two shelves of the edge
+	end)
 
 	it("F-T4: NPC places and anchors keep out of the solid parts of every generator Build (the camps too)", function()
 		local spots = assert(DATA.npcSpots, "npcSpots")
@@ -1371,9 +1376,13 @@ describe("Frost Peaks: side quest places (S108)", function()
 			-- 2026-12-23, bigger places: the Ice Watch's patrol road goes round the larger fortress: its two torches
 			-- back, a line of poles and a tree tile more; a camp's traces fewer on the Dragon Temple's field
 			-- 2026-12-24, the Frost Wyrms' Lair: four fewer in its circles (tree tiles, a line of poles, rocks)
-			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3 - 4 - 3 - 1 - 2 - 6 - 1 - 6 + 3 - 4)
+			-- 2026-12-25, the west edge open onto Szronowa Dzicz and the yeti's and the harpies' places gone there: one fewer
+			expect(others).toBe(363 + 11 - 2 - 2 - 1 + 2 - 3 - 4 - 3 - 1 - 2 - 6 - 1 - 6 + 3 - 4 - 1)
 			expect(#SideCamps.keys()).toBe(7)
 			for _, key in SideCamps.keys() do
+				if key == "horn" then
+					continue -- 2026-12-25: Eskil's camp stands on the land in the west (Data/Lands/rimewilds)
+				end
 				expect(S108_SPOTS[key] ~= nil).toBe(true)
 				local b = assert(camps[key], key)
 				local spot = spots[key]
