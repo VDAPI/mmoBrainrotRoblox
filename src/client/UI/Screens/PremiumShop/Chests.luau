@@ -36,6 +36,9 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 local ChestsTab = {}
 
+-- the chest whose contents are open; kept while the window is closed (trying a thing on in the wardrobe)
+local chosen = Fusion.scoped(Fusion):Value(nil :: string?)
+
 local GAP = 8
 local PAD = 8
 local NOTE = 18
@@ -136,6 +139,7 @@ end
 
 type Offer = {
 	list: Fusion.Computed<{ ChestLogic.Outcome }>,
+	signature: Fusion.Computed<number>, -- changes only when the list does (riding rewrites the mounts all the time)
 	button: (scope: Scope, order: number, size: UDim2) -> Instance,
 	note: Fusion.Computed<string>,
 }
@@ -155,6 +159,9 @@ local function offerOf(scope: Scope, chest: Chests.Chest, l: Live, ctx: Cards.Ct
 	end
 	return {
 		list = list,
+		signature = scope:Computed(function(use): number
+			return ChestLogic.signature(use(list))
+		end),
 		note = scope:Computed(function(use): string
 			if use(err) == "premium.error.chestEmpty" then
 				return Text.get(use, "premium.chest.empty")
@@ -405,7 +412,8 @@ local function contents(scope: Scope, chest: Chests.Chest, l: Live, ctx: Cards.C
 		}),
 		-- rebuilt only when something leaves or joins the list
 		scope:Computed(function(use, s: Scope): { any }
-			local list = use(offer.list)
+			use(offer.signature)
+			local list = Fusion.peek(offer.list)
 			local out: { any } = {}
 			for g, group in chest.groups do
 				local tiles: { any } = { columns(s) }
@@ -471,7 +479,6 @@ end
 
 function ChestsTab.build(scope: Scope, ctx: Cards.Ctx): { any }
 	local l = live(scope)
-	local chosen = scope:Value(nil :: string?)
 	return {
 		scope:Computed(function(use, s: Scope): { any }
 			local key = use(chosen)

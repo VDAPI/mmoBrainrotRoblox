@@ -593,7 +593,7 @@ function LootShapes.trim(kind: string): { Prim }
 	if kind == "horns" then
 		-- a horn of tapering pieces on each end of the lid, sweeping out and up
 		local path = {
-			{ 0.93, 1.2, -0.05 },
+			{ 0.96, 1.2, -0.05 },
 			{ 1.12, 1.24, -0.12 },
 			{ 1.27, 1.38, -0.18 },
 			{ 1.32, 1.56, -0.2 },
@@ -625,13 +625,12 @@ function LootShapes.trim(kind: string): { Prim }
 					{ lid = true }
 				)
 			end
-			prim(
+			rod(
 				list,
 				"lidHornRing",
-				"ball",
-				{ 0.32, 0.32, 0.32 },
 				{ side * 0.96, 1.2, -0.05 },
-				nil,
+				{ side * 1.03, 1.215, -0.076 },
+				0.34,
 				"brass",
 				"Metal",
 				{ lid = true }
