@@ -1,0 +1,785 @@
+"""The painted map of the whole world, drawn from the game's own ground (raster.luau) and objects (things.luau).
+
+  python tools/worldmap/paint.py <dir of build.sh> <out.png> [--style painted|ink|hybrid] [--scale studs per pixel]
+
+Inside the playable edge everything is where the game has it: ground, water, roads, trees, roofs. Past the edge (the
+walls no player crosses) the picture has its own mountain chains, one per gap between two lands, and a coast round the
+world, so the lands read as one country instead of squares. Needs numpy, scipy, opencv, numba.
+"""
+import argparse
+import glob
+import json
+import os
+import re
+import struct
+
+import cv2
+import numba as nb
+import numpy as np
+
+# The picture's frame in world studs (west, north, width, height); src/shared/Data/WorldPicture.luau holds the same.
+FRAME = (-2422, -5890, 6144, 10240)
+CELL = np.dtype([("h", "<f4"), ("w", "<f4"), ("rim", "<f4"), ("m", "u1"), ("p", "u1")])
+
+# centre x, z, half size of every land (Data/WorldLayout, Data/Lands): which climate paints a point
+CLIMATES = {
+    "green": [(1608, 0, 1008, 1008), (0, 0, 600, 600), (-200, 1400, 800, 800), (-900, -188, 300, 788), (0, -788, 600, 188)],
+    "dusk": [(-400, -1952, 976, 976)],
+    "ash": [(1700, -2100, 976, 976)],
+    "frost": [(600, -4252, 992, 992)],
+    "coast": [(-200, 2952, 752, 752)],
+}
+BACKDROPS = ("volcano", "wyrm_spire")  # skyline models past the edge, not places
+PAINT = {
+    "green": dict(grass="#7C9150", leaf="#587843", ground="#97895C", mud="#76714C", rock="#85877F", sand="#C6B586",
+                  low="#5E7A48", peak="#7D8084", cap="#DDE3E8", tree=("#3F6238", "#547A40", "#6B8C48")),
+    "dusk": dict(grass="#4B6452", leaf="#34503F", ground="#5E5E4C", mud="#454E42", rock="#656C70", sand="#8C866C",
+                 low="#2F4A3E", peak="#5C6570", cap="#C2CEDA", tree=("#22392F", "#2D4A3A", "#3B5945")),
+    "ash": dict(grass="#8D7A5C", leaf="#6F6148", ground="#9C8264", mud="#6B5A4B", rock="#6C5F5A", sand="#BC9C6C",
+                low="#77614F", peak="#5A4C4B", cap="#83706A", tree=("#3E332E", "#54433A", "#6A5444")),
+    "frost": dict(grass="#C6D3DD", leaf="#AEC1CE", ground="#A9B3BA", mud="#8E9BA5", rock="#808E9C", sand="#BFC8CC",
+                  low="#A9BBC8", peak="#7E8DA0", cap="#F2F6FA", tree=("#38545A", "#4B6A70", "#6D8A90")),
+    "coast": dict(grass="#86955A", leaf="#5F7D4C", ground="#A59468", mud="#7F7853", rock="#8A8A82", sand="#D8C694",
+                  low="#67804E", peak="#82857F", cap="#DDE3E8", tree=("#41643C", "#587C44", "#728E4E")),
+}
+MATERIAL = {
+    "Grass": "grass", "LeafyGrass": "leaf", "Ground": "ground", "Mud": "mud", "Rock": "rock", "Slate": "rock",
+    "Basalt": "#4E474B", "Sand": "sand", "Snow": "#E6EDF3", "Glacier": "#B4D0E0", "Ice": "#C6DEEA", "Salt": "#A9A69A",
+    "Cobblestone": "#A59E8E", "Pavement": "#A39B8A", "Limestone": "#B0A78E", "Sandstone": "#A5684C",
+    "Asphalt": "ground", "Concrete": "#C0B8A4", "CrackedLava": "#E2703A", "Void": "low",
+}
+
+
+def rgb(h):
+    return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255
+
+
+def smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def blur(a, studs, s):
+    return cv2.GaussianBlur(a, (0, 0), max(studs / s, 0.3))
+
+
+def noise(X, Z, size, seed, octaves=4, ridged=False):
+    """Fractal value noise of world coordinates (so the same at every scale), about -1..1 (ridged: 0..1)."""
+    out = np.zeros(X.shape, np.float32)
+    amp, total = 1.0, 0.0
+    for o in range(octaves):
+        g = np.random.default_rng(seed * 31 + o).random((64, 64), np.float32) * 2 - 1
+        f = size / 2 ** o
+        u, v = (X / f) % 64, (Z / f) % 64
+        n = cv2.remap(np.pad(g, ((0, 3), (0, 3)), mode="wrap"), u.astype(np.float32), v.astype(np.float32),
+                      cv2.INTER_LINEAR)
+        out += amp * ((1 - np.abs(n) * 1.6) if ridged else n)
+        total += amp
+        amp *= 0.5
+    return out / total
+
+
+def load(folder):
+    fr = [int(v) for v in open(os.path.join(folder, "frame.txt")).read().split()]
+    names, bands = [], []
+    for f in sorted(glob.glob(os.path.join(folder, "band_*.bin"))):
+        a = np.fromfile(f, CELL).copy()
+        lut = np.zeros(256, np.uint8)
+        for i, n in enumerate(open(f + ".txt").read().split("\n")):
+            if n not in names:
+                names.append(n)
+            lut[i] = names.index(n)
+        a["m"] = lut[a["m"]]
+        bands.append(a)
+    return np.concatenate(bands).reshape(fr[3], fr[2]), names, fr
+
+
+@nb.njit(cache=True)
+def stand(col, lift, out, top):
+    """Draws the ground with every point pushed north by its lift (pixels): mountains stand up like on an old map."""
+    H, W = lift.shape
+    for x in range(W):
+        for y in range(H):  # north to south: nearer ground covers farther
+            y0 = y - lift[y, x]
+            y1 = (y + 1 - lift[y + 1, x]) if y + 1 < H else y0 + 1
+            a, b = int(np.floor(y0)), int(np.ceil(max(y1, y0 + 1)))
+            for t in range(max(a, 0), min(b, H)):
+                if y >= top[t, x]:
+                    top[t, x] = y
+                    out[t, x] = col[y, x]
+
+
+@nb.njit(cache=True, parallel=True)
+def kuwahara(img, r):
+    H, W, _ = img.shape
+    out = np.empty_like(img)
+    for y in nb.prange(H):
+        for x in range(W):
+            best = 1e9
+            for q in range(4):
+                sx = -r if q % 2 == 0 else 0
+                sy = -r if q < 2 else 0
+                m0 = m1 = m2 = v = 0.0
+                n = 0
+                for j in range(sy, sy + r + 1):
+                    yy = min(max(y + j, 0), H - 1)
+                    for i in range(sx, sx + r + 1):
+                        xx = min(max(x + i, 0), W - 1)
+                        a, b, c = img[yy, xx, 0], img[yy, xx, 1], img[yy, xx, 2]
+                        m0 += a
+                        m1 += b
+                        m2 += c
+                        v += a * a + b * b + c * c
+                        n += 1
+                m0 /= n
+                m1 /= n
+                m2 /= n
+                v = v / n - (m0 * m0 + m1 * m1 + m2 * m2)
+                if v < best:
+                    best = v
+                    out[y, x, 0], out[y, x, 1], out[y, x, 2] = m0, m1, m2
+    return out
+
+
+def art_of(model):
+    """The GLB a placed model was made from (the header of its generated geometry names it), or None."""
+    ready = "art/zespol/swiat/do_importu/%s.glb" % model
+    if os.path.exists(ready):
+        return ready
+    for folder in ("Town", "WorldModels"):
+        head = "src/shared/Data/%s/Models/%s.luau" % (folder, model)
+        if os.path.exists(head):
+            text = open(head).read(400).replace("\n-- ", " ")
+            m = re.search(r"\((art/\S+?\.glb)", text)
+            if m and os.path.exists(m[1]):
+                return m[1]
+            m = re.search(r"(v\w+\.glb) \(\w+\.([\w-]+)", text)
+            found = glob.glob("art/zespol/*/%s/%s" % (m[2], m[1])) if m else []
+            return found[0] if found else None
+    return None
+
+
+def glb(path, hide):
+    """Triangles of a GLB as (n, 3, 3) glTF points and (n, 3) sRGB paints."""
+    b = open(path, "rb").read()
+    n = struct.unpack("<I", b[12:16])[0]
+    j, data = json.loads(b[20:20 + n]), b[28 + n:]
+    kinds = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
+
+    def read(i):
+        a = j["accessors"][i]
+        v = j["bufferViews"][a["bufferView"]]
+        w = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
+        t = np.dtype(kinds[a["componentType"]])
+        at = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+        step = v.get("byteStride", t.itemsize * w)
+        raw = np.frombuffer(data, np.uint8, step * (a["count"] - 1) + t.itemsize * w, at)
+        rows = np.lib.stride_tricks.as_strided(raw, (a["count"], t.itemsize * w), (step, 1))
+        return np.ascontiguousarray(rows).view(t).reshape(a["count"], w)
+
+    tris, paints = [], []
+
+    def walk(i, M):
+        node = j["nodes"][i]
+        L = np.eye(4)
+        if "matrix" in node:
+            L = np.array(node["matrix"], float).reshape(4, 4).T
+        else:
+            x, y, z, w = node.get("rotation", (0, 0, 0, 1))
+            R = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                          [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                          [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+            L[:3, :3] = R * np.array(node.get("scale", (1, 1, 1)))
+            L[:3, 3] = node.get("translation", (0, 0, 0))
+        M = M @ L
+        name = node.get("name", "")
+        if "mesh" in node and "marker" not in name.lower() and not any(name.startswith(h) for h in hide):
+            for p in j["meshes"][node["mesh"]]["primitives"]:
+                pos = read(p["attributes"]["POSITION"]).astype(float) @ M[:3, :3].T + M[:3, 3]
+                idx = read(p["indices"])[:, 0] if "indices" in p else np.arange(len(pos))
+                mat = j["materials"][p["material"]] if "material" in p else {}
+                f = np.array(mat.get("pbrMetallicRoughness", {}).get("baseColorFactor", (0.3, 0.3, 0.3, 1))[:3])
+                f = np.where(f < 0.0031308, f * 12.92, 1.055 * f ** (1 / 2.4) - 0.055)
+                t = pos[idx.astype(int)].reshape(-1, 3, 3)
+                tris.append(t)
+                paints.append(np.repeat(f[None], len(t), 0))
+        for c in node.get("children", ()):
+            walk(c, M)
+
+    for i in j["scenes"][j.get("scene", 0)]["nodes"]:
+        walk(i, np.eye(4))
+    return np.concatenate(tris).astype(np.float32), np.concatenate(paints).astype(np.float32)
+
+
+@nb.njit(cache=True)
+def above(tri, paint, out, high):
+    """Draws triangles (x, y pixels, height) from above, the highest wins, lit from the north-west."""
+    H, W = high.shape
+    for k in range(len(tri)):
+        ax, ay, az = tri[k, 0]
+        bx, by, bz = tri[k, 1]
+        cx, cy, cz = tri[k, 2]
+        area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+        if abs(area) < 1e-6:
+            continue
+        ux, uy, uz, vx, vy, vz = bx - ax, by - ay, bz - az, cx - ax, cy - ay, cz - az
+        nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+        if nz < 0:
+            nx, ny, nz = -nx, -ny, -nz
+        q = (nx * nx + ny * ny + nz * nz) ** 0.5
+        light = 0.62 + 0.62 * max(0.0, (-0.5 * nx - 0.45 * ny + 0.74 * nz) / q)
+        for y in range(max(int(min(ay, by, cy)), 0), min(int(max(ay, by, cy)) + 1, H)):
+            for x in range(max(int(min(ax, bx, cx)), 0), min(int(max(ax, bx, cx)) + 1, W)):
+                px, py = x + 0.5, y + 0.5
+                w0 = ((bx - px) * (cy - py) - (by - py) * (cx - px)) / area
+                w1 = ((cx - px) * (ay - py) - (cy - py) * (ax - px)) / area
+                w2 = 1 - w0 - w1
+                if w0 < 0 or w1 < 0 or w2 < 0:
+                    continue
+                z = w0 * az + w1 * bz + w2 * cz
+                if z > high[y, x]:
+                    high[y, x] = z
+                    for i in range(3):
+                        out[y, x, i] = paint[k, i] * light
+
+
+class Painter:
+    def __init__(self, folder, scale, style):
+        self.s, self.style = scale, style
+        self.W, self.H = round(FRAME[2] / scale), round(FRAME[3] / scale)
+        x = FRAME[0] + (np.arange(self.W, dtype=np.float32) + 0.5) * scale
+        z = FRAME[1] + (np.arange(self.H, dtype=np.float32) + 0.5) * scale
+        self.X, self.Z = np.meshgrid(x, z)
+        self.things = json.load(open(os.path.join(folder, "things.json")))
+        self.read(folder)
+        self.shape()
+
+    def px(self, pts):
+        p = np.asarray(pts, np.float32)
+        return np.stack([(p[:, 0] - FRAME[0]) / self.s, (p[:, 1] - FRAME[1]) / self.s], 1)
+
+    def read(self, folder):
+        a, self.names, (fx, fz, _, _, step) = load(folder)
+        u = ((self.X - fx) / step - 0.5).astype(np.float32)
+        v = ((self.Z - fz) / step - 0.5).astype(np.float32)
+
+        def take(b, mode, border):
+            return cv2.remap(b, u, v, mode, borderMode=cv2.BORDER_CONSTANT, borderValue=border)
+
+        self.place = take(a["p"], cv2.INTER_NEAREST, 5)
+        # the paint of the ground wanders off its true place a little, so no square seam shows between two lands
+        far = smooth(560, 640, np.hypot(self.X, self.Z)) * 1.0
+        wu = far * (38 * noise(self.X, self.Z, 150, 51, 4) + 22 * noise(self.X, self.Z, 520, 52, 2)) * 1.6 / step
+        wv = far * (38 * noise(self.X, self.Z, 150, 53, 4) + 22 * noise(self.X, self.Z, 520, 54, 2)) * 1.6 / step
+        self.mat = cv2.remap(a["m"], u + wu, v + wv, cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT,
+                             borderValue=self.names.index("Void"))
+        grass, leaf = self.names.index("Grass"), self.names.index("LeafyGrass")
+        town = (np.abs(self.X) < 640) & (np.abs(self.Z) < 640)
+        self.mat[town & (self.mat == leaf)] = grass
+        self.h = take(a["h"], cv2.INTER_LINEAR, 0)
+        wet = (~np.isnan(a["w"])).astype(np.float32)
+        self.wet = take(wet, cv2.INTER_LINEAR, 0)
+        rim = np.nan_to_num(a["rim"], nan=0)
+        rim[np.isin(a["p"], [1, 3])] = -60  # the city and the ways between lands are open ground
+        rim[np.isin(a["p"], [4, 5])] = 90
+        self.rim = take(rim, cv2.INTER_LINEAR, 90)
+
+    def shape(self):
+        s, X, Z = self.s, self.X, self.Z
+        roads = np.zeros((self.H, self.W), np.uint8)
+        for r in self.things["roads"]:
+            if r["kind"] != "tunnel":
+                w = 2 if r["kind"] == "street" else 3
+                cv2.polylines(roads, [np.round(self.px(r["pts"]) * 8).astype(np.int32)], False, 255,
+                              max(1, round((r["w"] + 14 * (w == 3)) / s)), cv2.LINE_AA, 3)
+        self.rim = blur(self.rim + noise(X, Z, 90, 3) * 26, 8, s)
+        open_ = (self.rim < 4) | (roads > 128)
+        # wet cells past the edge in the south are the real sea
+        self.D = cv2.distanceTransform((~open_).astype(np.uint8), cv2.DIST_L2, 5) * s
+        self.open = open_
+        # the coast round the world: how far the land runs past the last playable ground
+        reach = np.interp(Z, [-5600, -5000, 1200, 2500, 3150, 3420], [330, 480, 560, 460, 260, -260]).astype(np.float32)
+        fill = blur(open_.astype(np.float32), 420, s) * 900 - 60  # bays between two lands fill up
+        capes = 420 * noise(X, Z, 900, 11, 2) + 190 * noise(X, Z, 300, 12, 5)
+        self.coast = reach + (capes + np.clip(fill, 0, 260)) * smooth(3500, 3000, Z) - self.D
+        real = (self.wet > 0.5) & open_
+        port = (Z > 3080) & (self.w0("coast") > 0.5)
+        past = port & (Z > 3440) & (self.h < 6)
+        south = (port & (self.wet > 0.5) & (cv2.blur(self.wet, (k3 := max(3, round(150 / s)), k3)) > 0.5)) | past
+        self.sea = ((self.coast < 0) & ~open_) | south
+        self.sea = cv2.morphologyEx(self.sea.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
+        self.river = real & ~self.sea
+        self.weights()
+        # the mountains
+        env = smooth(6, 120, self.D) * smooth(10, 330, self.coast)
+        big = noise(X, Z, 210, 21, 5, ridged=True)
+        bulk = 0.62 + 0.38 * noise(X, Z, 700, 5, 2)
+        outer = smooth(150, 420, self.D)
+        gentle = self.w["green"] * 0.35 + self.w["coast"] * 0.6
+        self.peak = np.clip(env * (0.25 + 0.95 * np.clip(big, 0, 1) ** 1.3) * bulk * (1 - gentle * (0.4 + 0.6 * outer)), 0, 1.3)
+        self.mount = blur(self.peak * 70, 10, s)
+        k = smooth(0, 50, self.D)
+        # the game's own walls round a land are the picture's mountains: near the edge the ground lies as inside it
+        inner = (self.rim < -22).astype(np.float32) + 1e-4
+        calm = blur(self.h * inner, 60, s) / blur(inner, 60, s)
+        t = smooth(-26, -6, self.rim) * (roads < 128)
+        land = blur(self.h * (1 - t) + calm * t, 5, s)
+        self.ground = land * (1 - k) + self.mount + 6 * k
+
+    def w0(self, name):
+        x, z, hx, hz = CLIMATES[name][0]
+        return ((np.abs(self.X - x) < hx + 40) & (np.abs(self.Z - z) < hz + 40)).astype(np.float32)
+
+    def weights(self):
+        X = self.X + 90 * noise(self.X, self.Z, 260, 41, 4)
+        Z = self.Z + 90 * noise(self.X, self.Z, 260, 42, 4)
+        w = {}
+        for name, rects in CLIMATES.items():
+            d = np.full(X.shape, 1e9, np.float32)
+            for cx, cz, hx, hz in rects:
+                qx, qz = np.abs(X - cx) - hx, np.abs(Z - cz) - hz
+                out = np.hypot(np.maximum(qx, 0), np.maximum(qz, 0)) + np.minimum(np.maximum(qx, qz), 0)
+                d = np.minimum(d, out)
+            w[name] = np.exp(-np.clip(d + 200, 0, 4000) / 70)
+        t = sum(w.values()) + 1e-20
+        self.w = {k: (v / t).astype(np.float32) for k, v in w.items()}
+
+    def mix(self, key):
+        """A paint of the climates, blended where two lands meet."""
+        return sum(self.w[c][..., None] * rgb(PAINT[c][key]) for c in PAINT)
+
+    def base(self):
+        s = self.s
+        col = np.zeros((self.H, self.W, 3), np.float32)
+        cache = {}
+        for i, n in enumerate(self.names):
+            m = self.mat == i
+            if not m.any():
+                continue
+            key = MATERIAL.get(n, "ground")
+            if key.startswith("#"):
+                col[m] = rgb(key)
+            else:
+                if key not in cache:
+                    cache[key] = self.mix(key)
+                col[m] = cache[key][m]
+        col = blur(col, 9, s)
+        # the walls' bare rock round a land goes: grass runs up to the drawn mountains
+        wall = blur(smooth(-46, -22, self.rim), 8, s)
+        k = np.maximum(wall, smooth(-6, 40, self.D) * ~self.open)[..., None]
+        low, peak, cap = self.mix("low"), self.mix("peak"), self.mix("cap")
+        p = self.peak + 0.10 * noise(self.X, self.Z, 60, 77, 3)
+        m = low + (peak - low) * 0.7 * smooth(0.10, 0.5, p)[..., None]
+        col = col * (1 - k) + m * k
+        col *= (1 + 0.07 * noise(self.X, self.Z, 130, 8, 4) + 0.04 * noise(self.X, self.Z, 24, 9, 2))[..., None]
+        return col
+
+    def light(self, col):
+        s = self.s
+        out = np.zeros(self.h.shape, np.float32)
+        for studs, amount in ((4, 0.8), (16, 0.8), (48, 0.5)):
+            g = blur(self.ground, studs, s)
+            gz, gx = np.gradient(g, s)
+            out += amount * np.tanh((gx * 0.75 + gz * 0.65) * 1.1)
+        shade = np.clip(out * 0.62, -1, 1)[..., None]
+        hollow = np.clip((blur(self.ground, 40, s) - self.ground) / 60, -0.4, 0.8)[..., None]
+        warm, cool = np.array([1.34, 1.22, 1.04]), np.array([0.44, 0.46, 0.60])
+        col = np.where(shade > 0, col * (1 + shade * (warm - 1)), col * (1 + shade * (1 - cool)))
+        return (col * (1 - 0.35 * hollow)).astype(np.float32)
+
+    def waters(self, col):
+        s = self.s
+        sea = self.sea
+        off = cv2.distanceTransform(sea.astype(np.uint8), cv2.DIST_L2, 5) * s
+        deep, mid, shallow = rgb("#1C3A4C"), rgb("#2F6070"), rgb("#5E9A98")
+        off2 = blur(off, 14, s)
+        w = shallow + (mid - shallow) * smooth(0, 110, off2)[..., None]
+        w += (deep - w) * smooth(90, 620, off2)[..., None]
+        w *= (1 + 0.05 * noise(self.X * 0.35, self.Z, 60, 15, 3))[..., None]
+        for k, d in enumerate((16, 40, 76)):  # the wave lines off the shore
+            band = np.exp(-(((off + 7 * noise(self.X, self.Z, 70, 60 + k, 3)) - d) / (2.2 + s * 0.35)) ** 2)
+            w += (rgb("#BFDAD2") - w) * (band * (0.42 - 0.12 * k))[..., None]
+        a = blur(sea.astype(np.float32), 2.5, s)[..., None]
+        edge = np.exp(-(cv2.distanceTransform((~sea).astype(np.uint8), cv2.DIST_L2, 5) * s / 15) ** 2)[..., None]
+        beach = np.where((self.w["frost"] > 0.5)[..., None], rgb("#DCE8EE"), rgb("#D2BE8C"))
+        col = col + (beach - col) * edge * 0.75 * (1 - a)
+        col = col * (1 - a) + w * a
+        r = blur(np.where(self.sea, 0, self.wet).astype(np.float32), 1.5 + s * 0.3, s)
+        bank = np.clip(blur(r, 7, s) * 1.6, 0, 1)[..., None]
+        col = col * (1 - 0.30 * bank)
+        inner = blur(r, 6, s)[..., None]
+        rc = rgb("#7FB4B4") + (rgb("#3B7286") - rgb("#7FB4B4")) * smooth(0.35, 0.95, inner)
+        r = smooth(0.25, 0.6, r)[..., None]
+        return (col * (1 - r) + rc * r).astype(np.float32)
+
+    def roads(self, col):
+        for kinds, extra, colour, alpha in (
+            (("road", "way"), 9, "#4A3B2C", 0.55), (("street",), 3, "#4A3B2C", 0.3),
+            (("street",), 0, "#CDBE9C", 0.8), (("road", "way"), 2, "#DCC592", 0.95)):
+            m = np.zeros((self.H, self.W), np.uint8)
+            for r in self.things["roads"]:
+                if r["kind"] in kinds:
+                    w = max(r["w"], 9) + extra
+                    cv2.polylines(m, [np.round(self.px(r["pts"]) * 16).astype(np.int32)], False, 255,
+                                  max(1, round(w / self.s)), cv2.LINE_AA, 4)
+            a = (m.astype(np.float32) / 255 * alpha)[..., None]
+            col = col * (1 - a) + rgb(colour) * a
+        return col
+
+    def roofs(self, col):
+        """Every built thing seen from above, lowest first, with its shadow to the south-east."""
+        s = self.s
+        shadow = np.zeros((self.H, self.W), np.uint8)
+        items = []
+        for r in self.things["roofs"]:
+            if r["tag"] in ("field", "ground", "outside", "retaining", "slope", "worldBossArena") or r.get("id") in self.drawn:
+                continue
+            p = self.px(r["pts"])
+            hull = cv2.convexHull(p)
+            if cv2.contourArea(hull) * s * s < 14:
+                continue
+            items.append((r.get("y", r["h"]), r, hull))
+        items.sort(key=lambda t: t[0])
+        for _, r, hull in items:
+            t = min(r["h"], 40) * 0.45 / s
+            both = cv2.convexHull(np.concatenate([hull, hull + np.float32([t, t * 0.8])]))
+            cv2.fillConvexPoly(shadow, np.round(both * 16).astype(np.int32), 255, cv2.LINE_AA, 4)
+        a = blur(shadow.astype(np.float32) / 255, 2, s)[..., None] * 0.5
+        col = (col * (1 - a) + col * rgb("#3A4468") * a).astype(np.float32)
+        for _, r, hull in items:
+            c = rgb(r["c"]) if r.get("c") else rgb("#8E7660")
+            lum = float(c @ np.array([0.3, 0.59, 0.11]))
+            c = np.clip(c * 1.15 + 0.10 + 0.05 * (lum < 0.3), 0, 1)
+            q = np.round(hull * 16).astype(np.int32)
+            cv2.fillConvexPoly(col, q, tuple(float(v) for v in c), cv2.LINE_AA, 4)
+        return col
+
+    def models(self, col):
+        """The placed Blender models drawn from above out of their own art. Returns the ids it drew."""
+        s, fine = self.s, 2
+        done, cache = set(), {}
+        for m in self.things["models"]:
+            path = art_of(m["model"])
+            if m["id"] in BACKDROPS:
+                done.add(m["id"])
+                continue
+            if not path:
+                continue
+            if m["model"] not in cache:
+                cache[m["model"]] = glb(path, m["hide"] if isinstance(m["hide"], list) else [])
+            tri, paint = cache[m["model"]]
+            r = np.radians(m["rot"])
+            c, n, k = np.cos(r), np.sin(r), m["scale"]
+            lx, lz, up = -tri[..., 0] * k, -tri[..., 2] * k, tri[..., 1] * k  # glTF (x, y, z) = Blender (x, z, -y)
+            q = np.stack([(m["x"] + lx * c + lz * n - FRAME[0]) / s, (m["z"] - lx * n + lz * c - FRAME[1]) / s, up / s], -1)
+            x0, y0 = np.floor(q[..., :2].min((0, 1))).astype(int) - 2
+            x1, y1 = np.ceil(q[..., :2].max((0, 1))).astype(int) + 14
+            if x0 < 0 or y0 < 0 or x1 >= self.W or y1 >= self.H:
+                continue
+            q = (q - np.array([x0, y0, 0])) * fine
+            out = np.zeros(((y1 - y0) * fine, (x1 - x0) * fine, 3), np.float32)
+            high = np.full(out.shape[:2], -1e9, np.float32)
+            above(q.astype(np.float32), paint, out, high)
+            a = (high > -1e8).astype(np.float32)
+            floor = np.percentile(high[a > 0], 12) if a.any() else 0
+            tall = np.where(a > 0, np.clip(high - floor, 0, 60 * fine / s), 0)
+            # shadow: the heights pushed to the south-east
+            shadow = np.zeros_like(a)
+            for t in range(1, max(2, int(40 / s) + 1)):
+                M = np.float32([[1, 0, t], [0, 1, t * 0.8]])
+                shadow = np.maximum(shadow, (cv2.warpAffine(tall, M, a.shape[::-1]) > tall + t * 1.4).astype(np.float32))
+            size = (x1 - x0, y1 - y0)
+            out[a > 0] *= (1 - 0.42 * shadow[a > 0])[:, None]
+            out = np.clip(0.06 + out * 1.12, 0, 1) * a[..., None]
+            C = cv2.resize(out, size, interpolation=cv2.INTER_AREA)
+            A = cv2.resize(a, size, interpolation=cv2.INTER_AREA)[..., None]
+            S = cv2.resize(shadow * (1 - a), size, interpolation=cv2.INTER_AREA)[..., None] * 0.42
+            at = col[y0:y1, x0:x1]
+            # the art's own colours, washed towards the ground they stand on
+            grey = C @ np.array([0.3, 0.59, 0.11], np.float32)
+            wash = blur(at.copy(), 60, s) * A
+            C = 0.62 * (0.72 * C + 0.28 * grey[..., None]) + 0.38 * wash * (0.55 + 1.1 * grey[..., None])
+            at[:] = (at * (1 - S) + at * rgb("#3A4468") * S) * (1 - A) + C
+            done.add(m["id"])
+        return done
+
+    def trees(self, col):
+        """The game's own trees as little painted crowns, plus woods on the hills past the edge."""
+        s = self.s
+        rng = np.random.default_rng(4)
+        T = [(t[0], t[1], t[2], 0) for t in self.things["trees"]]
+        n = 26000
+        xs = FRAME[0] + rng.random(n) * FRAME[2]
+        zs = FRAME[1] + rng.random(n) * FRAME[3]
+        ix, iz = ((xs - FRAME[0]) / s).astype(int), ((zs - FRAME[1]) / s).astype(int)
+        wood = noise(self.X, self.Z, 330, 91, 3)
+        ok = (self.D[iz, ix] > 34) & (self.coast[iz, ix] > 34) & (self.peak[iz, ix] < 0.26 + 0.12 * wood[iz, ix]) & ~self.sea[iz, ix]
+        ok &= (wood[iz, ix] > -0.25) & (self.w["ash"][iz, ix] < 0.4 + 0.4 * rng.random(n))
+        T += [(x, z, "any", 1) for x, z in zip(xs[ok], zs[ok])]
+        # woods: leafy ground inside the edge is a forest floor in the game
+        leaf = self.mat == self.names.index("LeafyGrass")
+        built = np.zeros((self.H, self.W), np.uint8)
+        for r in self.things["roads"]:
+            cv2.polylines(built, [np.round(self.px(r["pts"])).astype(np.int32)], False, 255, max(1, round((r["w"] + 34) / s)))
+        for r in self.things["roofs"]:
+            cv2.fillConvexPoly(built, cv2.convexHull(np.round(self.px(r["pts"])).astype(np.int32)), 255)
+        free = (cv2.dilate(built, np.ones((3, 3), np.uint8)) == 0) & (self.wet < 0.1)
+        thick = noise(self.X, self.Z, 170, 92, 3)
+        ok = leaf[iz, ix] & free[iz, ix] & self.open[iz, ix] & (thick[iz, ix] > 0.12)
+        T += [(x, z, "any", 1) for x, z in zip(xs[ok], zs[ok])]
+        T.sort(key=lambda t: t[1])
+        lift = self.lift
+        names = list(PAINT)
+        W = np.stack([self.w[c] for c in names], -1)
+        paint = {c: [rgb(h) for h in PAINT[c]["tree"]] for c in names}
+        shade = np.zeros((self.H, self.W), np.uint8)
+        spots = []
+        for x, z, kind, extra in T:
+            px, pz = (x - FRAME[0]) / s, (z - FRAME[1]) / s
+            i, j = int(px), int(pz)
+            if not (0 <= i < self.W and 0 <= j < self.H) or self.wet[j, i] > 0.5:
+                continue
+            c = names[int(np.argmax(W[j, i]))]
+            pine = "ine" in kind or kind == "any" and rng.random() < {"green": .25, "dusk": .8, "ash": .1, "frost": 1, "coast": .5}[c]
+            bare = kind in ("dead", "duskDead", "charredStump", "burntTree", "frozenDead", "blackDead", "deadPalm", "iceSpike") or (kind == "any" and c == "ash")
+            if kind == "charredStump":
+                continue
+            r = (13 if kind == "giantOak" else 9.5) * (0.8 + 0.45 * rng.random()) / s
+            pz -= lift[j, i]
+            spots.append((px, pz, r, c, pine, bare, rng.random()))
+            cv2.ellipse(shade, ((px + r * .55) , (pz + r * .35)) and (int((px + r * .5) * 16), int((pz + r * .3) * 16)),
+                        (int(r * 1.15 * 16), int(r * .6 * 16)), 0, 0, 360, 255, -1, cv2.LINE_AA, 4)
+        a = blur(shade.astype(np.float32) / 255, 2, s)[..., None] * 0.5
+        col = (col * (1 - a) + col * rgb("#323E60") * a).astype(np.float32)
+
+        def poly(pts, c):
+            cv2.fillConvexPoly(col, np.round(np.float32(pts) * 16).astype(np.int32), tuple(float(v) for v in np.clip(c, 0, 1)), cv2.LINE_AA, 4)
+
+        def disc(x, y, r, c):
+            cv2.circle(col, (int(x * 16), int(y * 16)), int(r * 16), tuple(float(v) for v in np.clip(c, 0, 1)), -1, cv2.LINE_AA, 4)
+
+        pen = rgb("#262A2C")
+        for x, y, r, c, pine, bare, q in spots:
+            dark, mid, lit = paint[c]
+            if pine:
+                poly([(x - r * .98, y + r * .12), (x + r * .98, y + r * .12), (x, y - r * 2.62)], pen)
+            elif not bare:
+                disc(x, y - r * .6, r * 1.04, pen)
+            v = 0.9 + 0.22 * q
+            if bare:
+                cv2.line(col, (int(x * 16), int(y * 16)), (int((x + (q - .5) * r) * 16), int((y - r * 1.5) * 16)),
+                         tuple(float(k) for k in dark), max(1, round(3 / s)), cv2.LINE_AA, 4)
+                disc(x, y - r * .9, r * .45, mid * v)
+            elif pine:
+                for k, (w, b, t) in enumerate(((.8, 0, 1.3), (.62, .7, 1.9), (.4, 1.35, 2.4))):
+                    poly([(x - r * w, y - r * b), (x + r * w, y - r * b), (x, y - r * t)], dark * v)
+                    poly([(x - r * w, y - r * b), (x - r * w * .1, y - r * b), (x, y - r * t)], lit * v if k else mid * v)
+            else:
+                disc(x, y - r * .6, r * .86, dark * v)
+                disc(x - r * .14, y - r * .76, r * .66, mid * v)
+                disc(x - r * .3, y - r * .95, r * .36, lit * v)
+        return col
+
+    def peaks(self, col):
+        """The mountains past the edge as single drawn peaks, like in an old book: a lit west face, a hatched east
+        one, snow by the climate. North to south, so the nearer peak stands before the farther."""
+        s, rng = self.s, np.random.default_rng(12)
+        score = blur(self.peak, 26, s)
+        near = cv2.distanceTransform((~self.sea).astype(np.uint8), cv2.DIST_L2, 5) * s
+        spots, grid = [], {}
+        n = 60000
+        xs, zs = FRAME[0] + rng.random(n) * FRAME[2], FRAME[1] + rng.random(n) * FRAME[3]
+        order = np.argsort(-score[((zs - FRAME[1]) / s).astype(int), ((xs - FRAME[0]) / s).astype(int)], kind="stable")
+        for i in order:
+            x, z = xs[i], zs[i]
+            c, r = int((x - FRAME[0]) / s), int((z - FRAME[1]) / s)
+            v = score[r, c]
+            if v < 0.13:
+                break
+            if self.D[r, c] < 26 or near[r, c] < 60:
+                continue
+            tall = (46 + 150 * min(v, 0.62) / 0.62) * (0.8 + 0.4 * rng.random())
+            # a peak never stands over open ground north of it: only as tall as the wall is deep, plus a little
+            up = max(r - int(tall * 0.75 / s), 0)
+            if self.open[up:r, c].any():
+                tall = min(tall, 70 + 26 * rng.random())
+                if self.open[max(r - int(tall * 0.6 / s), 0):r, c].any():
+                    continue
+            gap = tall * 0.50
+            cell = (int(x // 60), int(z // 60))
+            if any((x - a) ** 2 + ((z - b) * 1.5) ** 2 < ((gap + g) * 0.62) ** 2
+                   for i2 in range(-3, 4) for j2 in range(-3, 4) for a, b, g in grid.get((cell[0] + i2, cell[1] + j2), ())):
+                continue
+            grid.setdefault(cell, []).append((x, z, gap))
+            spots.append((z, x, tall, r, c))
+        spots.sort()
+        rock, cap, low = self.mix("peak"), self.mix("cap"), self.mix("low")
+        f = 3
+        pen = rgb("#2A2330")
+        for z, x, tall, r, c in spots:
+            h = tall / s * f
+            half = h * (0.56 + 0.14 * rng.random())
+            w, H = int(half * 2.5) + 8, int(h * 1.25) + 8
+            pic, a = np.zeros((H, w, 3), np.float32), np.zeros((H, w), np.float32)
+            cx, foot = w / 2, h * 1.12
+            peakx = cx + (rng.random() - 0.5) * half * 0.5
+            base = rock[r, c] * (0.92 + 0.16 * rng.random())
+            lit, dim = base * 1.22 + np.array([0.09, 0.06, 0.01]), base * 0.60 + np.array([0.0, 0.005, 0.035])
+
+            def side(sign, steps=5):
+                pts = []
+                for k in range(1, steps):
+                    t = k / steps
+                    pts.append((peakx + (cx + sign * half - peakx) * (t ** 0.86) + (rng.random() - 0.5) * half * 0.16,
+                                foot - h * (1 - t) + (rng.random() - 0.5) * h * 0.07))
+                return pts + [(cx + sign * half, foot)]
+
+            tip = (peakx, foot - h)
+            left, right = side(-1), side(1)
+            ridge = [tip]
+            for k in range(1, 5):
+                t = k / 4
+                ridge.append((peakx + half * (0.05 + 0.20 * t) + half * 0.13 * (-1) ** k * (1 - 0.3 * t), foot - h * (1 - t)))
+
+            def fill(img, pts, v):
+                cv2.fillPoly(img, [np.round(np.float32(pts) * 8).astype(np.int32)], v, cv2.LINE_AA, 3)
+
+            def stroke(pts, width, v=pen):
+                cv2.polylines(pic, [np.round(np.float32(pts) * 8).astype(np.int32)], False, tuple(float(q) for q in v),
+                              max(1, round(width * f / s)), cv2.LINE_AA, 3)
+
+            fill(a, [tip] + right + left[::-1], 1.0)
+            pic[:] = lit
+            fill(pic, [tip] + right + ridge[::-1], tuple(float(q) for q in dim))
+            snow = np.clip(0.30 + 0.5 * self.w["frost"][r, c] + 0.12 * self.w["dusk"][r, c] - 0.6 * self.w["ash"][r, c]
+                           - 0.25 * self.w["coast"][r, c], 0, 0.7) * (tall > 95 - 60 * self.w["frost"][r, c])
+            if snow > 0.05:
+                d = h * snow
+
+                def at(line, y):
+                    for (x0, y0), (x1, y1) in zip(line, line[1:]):
+                        if y0 <= y <= y1:
+                            return x0 + (x1 - x0) * (y - y0) / max(y1 - y0, 1e-3)
+                    return line[-1][0]
+                L, R = [tip] + left, [tip] + right
+                y = foot - h + d
+                mid = at(ridge, y)
+                xl, xr = at(L, y), at(R, y)
+                teeth = lambda u, v: [(u + (v - u) * t / 4, y + (d * 0.34 if t % 2 else -d * 0.12)) for t in range(5)]
+                cc = cap[r, c]
+                clipL = [p for p in L if p[1] < y]
+                clipR = [p for p in R if p[1] < y]
+                clipM = [p for p in ridge if p[1] < y]
+                fill(pic, clipL + teeth(xl - 4, mid) + clipM[::-1], tuple(float(q) for q in np.clip(cc * 1.04, 0, 1)))
+                fill(pic, clipM + teeth(mid, xr + 4) + clipR[::-1],
+                     tuple(float(q) for q in cc * np.array([0.70, 0.76, 0.88])))
+            for k in range(4):  # hatching down the dark face
+                t = 0.22 + 0.19 * k
+                i = min(int(t * 4), 3)
+                q = t * 4 - i
+                x0 = ridge[i][0] * (1 - q) + ridge[i + 1][0] * q
+                y0 = ridge[i][1] * (1 - q) + ridge[i + 1][1] * q
+                stroke([(x0 + h * .03, y0), (x0 + h * (.15 + .06 * rng.random()), y0 + h * .22)], 2.0, pen * 0.6 + dim * 0.4)
+            stroke(ridge[:4], 2.4, pen * 0.75 + dim * 0.25)
+            for k in range(2):
+                x0, y0 = left[1 + k][0] + half * (0.20 + .1 * k), left[1 + k][1] + h * 0.05
+                stroke([(x0, y0), (x0 - h * .07, y0 + h * .17)], 1.8, base * 0.72)
+            stroke([left[-1]] + left[-2::-1] + [tip] + right, 3.2)
+            fade = np.clip((foot + h * 0.02 - np.arange(H)) / (h * 0.26), 0, 1)[:, None]
+            a *= fade
+            # onto the picture
+            ox, oy = (x - FRAME[0]) / s * f - cx, (z - FRAME[1]) / s * f - foot
+            X0, Y0 = int(np.floor(ox / f)), int(np.floor(oy / f))
+            W2, H2 = w // f + 2, H // f + 2
+            M = np.float32([[1 / f, 0, ox / f - X0], [0, 1 / f, oy / f - Y0]])
+            A = cv2.warpAffine(cv2.GaussianBlur(a, (0, 0), f * 0.4), M, (W2, H2), flags=cv2.INTER_LINEAR)
+            C = cv2.warpAffine(cv2.GaussianBlur(pic * a[..., None], (0, 0), f * 0.4), M, (W2, H2), flags=cv2.INTER_LINEAR)
+            if X0 < 0 or Y0 < 0 or X0 + W2 > self.W or Y0 + H2 > self.H:
+                continue
+            at_ = col[Y0:Y0 + H2, X0:X0 + W2]
+            at_[:] = at_ * (1 - A[..., None]) + C
+            self.cover[Y0:Y0 + H2, X0:X0 + W2] = np.maximum(self.cover[Y0:Y0 + H2, X0:X0 + W2], A)
+        return col
+
+    def ink(self, col, amount):
+        """Dark pen along the ridges, the coast and the edge of the mountains."""
+        s = self.s
+        top = self.top.astype(np.float32)
+        jump = np.abs(np.diff(top, axis=0, prepend=top[:1]))
+        ridge = smooth(9 / s, 40 / s, jump)
+        sea = self.sea.astype(np.float32)
+        gy, gx = np.gradient(blur(sea, 1.5, s))
+        line = np.clip(np.hypot(gx, gy) * 2.6, 0, 1)
+        a = np.clip(np.maximum(blur(ridge, 1.2, s) * 1.1, line * .8), 0, 1)[..., None] * amount
+        return col * (1 - a) + rgb("#231F2B") * a
+
+    def paint(self):
+        s = self.s
+        flat = self.light(self.base())
+        flat = self.roads(self.waters(flat))
+        self.lift = np.where(self.sea, 0, self.mount * 0.62 / s).astype(np.float32)
+        out, self.top = flat.astype(np.float32).copy(), np.full(self.lift.shape, -1, np.int32)
+        stand(flat.astype(np.float32), self.lift, out, self.top)
+        col = kuwahara(out, max(1, round(5 / s)))
+        self.cover = np.zeros((self.H, self.W), np.float32)
+        col = self.ink(col, {"painted": 0.25, "hybrid": 0.6, "ink": 0.85}[self.style]).astype(np.float32)
+        col = np.ascontiguousarray(col)
+        self.drawn = self.models(col)
+        col = np.ascontiguousarray(self.roofs(col))
+        col = self.pen(col)
+        col = self.trees(col)
+        col = self.peaks(np.ascontiguousarray(col))
+        col = self.book(col)
+        if self.style == "ink":
+            col = self.parchment(col)
+        return self.grade(col)
+
+    def pen(self, col):
+        """A thin pen line round what is built, so houses read as drawn and not as photographed."""
+        grey = blur((col @ np.array([0.3, 0.59, 0.11], np.float32)).astype(np.float32), 2, self.s)
+        gz, gx = np.gradient(grey)
+        built = np.zeros((self.H, self.W), np.uint8)
+        for r in self.things["roofs"]:
+            if r["tag"] not in ("field", "ground", "outside", "retaining", "slope", "worldBossArena"):
+                cv2.fillConvexPoly(built, cv2.convexHull(np.round(self.px(r["pts"])).astype(np.int32)), 255)
+        mask = blur((built > 0).astype(np.float32), 5, self.s)
+        a = (np.clip(np.hypot(gx, gz) * 5 - 0.25, 0, 0.75) * np.clip(mask * 2, 0, 1))[..., None]
+        return (col * (1 - a) + rgb("#2A2330") * a).astype(np.float32)
+
+    def book(self, col):
+        """Paint on old paper: warmer, a little faded, the sheet's grain through it."""
+        grey = (col @ np.array([0.3, 0.59, 0.11], np.float32))[..., None]
+        col = 0.80 * col + 0.20 * grey
+        sheet = rgb("#F0DDB4")
+        col = col * (0.35 + 0.65 * sheet / sheet.max()) * 1.10
+        grain = 1 + 0.045 * noise(self.X, self.Z, 420, 70, 5) + 0.035 * noise(self.X, self.Z, 16, 71, 2)
+        return (col * grain[..., None]).astype(np.float32)
+
+    def parchment(self, col):
+        grey = (col @ np.array([0.3, 0.59, 0.11], np.float32))[..., None]
+        sheet = rgb("#D9C59A") * (1 + 0.06 * noise(self.X, self.Z, 300, 70, 5) + 0.03 * noise(self.X, self.Z, 14, 71, 2))[..., None]
+        wash = 0.45 * col + 0.55 * grey
+        k = np.clip(wash / 0.55, 0, 1.45)
+        return np.clip(sheet * (0.25 + 0.75 * k), 0, 1)
+
+    def grade(self, col):
+        s = self.s
+        # mist over the outer sea so the picture has no hard end
+        ex = np.minimum(self.X - FRAME[0], FRAME[0] + FRAME[2] - self.X)
+        ez = np.minimum(self.Z - FRAME[1], FRAME[1] + FRAME[3] - self.Z)
+        edge = np.minimum(ex, ez) + 60 * noise(self.X, self.Z, 300, 33, 4)
+        a = (1 - smooth(0, 420, edge))[..., None]
+        end = rgb("#1C3A4C") if self.style != "ink" else rgb("#C4AE80")
+        col = col * (1 - a) + end * a
+        return np.clip(col, 0, 1)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("folder")
+    p.add_argument("out")
+    p.add_argument("--style", default="hybrid")
+    p.add_argument("--scale", type=float, default=4)
+    o = p.parse_args()
+    img = Painter(o.folder, o.scale, o.style).paint()
+    cv2.imwrite(o.out, (img[..., ::-1] * 255 + 0.5).astype(np.uint8))
