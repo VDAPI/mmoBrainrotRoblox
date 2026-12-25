@@ -16,7 +16,7 @@ import lux_board as LB
 import lux_view as W
 from lux_board import make_rider, pose, poses  # noqa: F401
 
-NOT_WORN = ("Zagiel", "Fredzle", "Monety", "Dywany", "Strzemiona", "Dzwonki", "Maska", "Paski", "Nagolenniki")
+NOT_WORN = ("Zagiel", "Fredzle", "Monety", "Dywany", "Strzemiona", "Dzwonki", "Maska", "Paski", "Nagolenniki", "Promienie", "Slonca")
 HIPS = 30  # Data/Mounts BROAD_RIDE
 CLOSE = [("zad i zagiel", 150, 28, (0.1, 3.5, 1.5), 3.6), ("maska i monety", 35, 12, (0, 4.3, -2.3), 3.0),
          ("naramiennik", 75, 10, (1.0, 2.8, -1.5), 2.3), ("siodlo i strzemie", 90, 14, (0.6, 3.5, 0.2), 2.6),
@@ -52,7 +52,7 @@ def capes(h, baked, frames, riders):
     me.loop_triangles.foreach_get("vertices", tri)
     tri = tri.reshape(-1, 3)
     part = np.array([p.part for p in baked.st.pieces])[baked.piece[tri[:, 0]]]
-    sail = np.isin(baked.piece, [i for i, p in enumerate(baked.st.pieces) if p.part == "Zagiel" or p.name.startswith("tasselt")])
+    sail = np.isin(baked.piece, [i for i, p in enumerate(baked.st.pieces) if p.part in ("Zagiel", "Promienie") or p.name.startswith("tasselt")])
     out = {}
     for n, r in riders.items():
         res = out[n] = {"odstep_zagla": 9.0}
@@ -364,7 +364,13 @@ def run(h, baked, paths, a, frames, info):
     if want("capes"):  # the widest and the longest cape of the game beside the sails
         sit = [(f"{nm.replace('_', ' ')}, {g}", y, 24, (0, 3.9, 0.7), 6.2, fr, nm) for nm in CAPES for g, fr in (("stoi", stand), ("galop", gal[3])) for y in (180, 150)]
         LB.RIDERS.update(CAPES)
-        views("peleryny", (560, 520), 16, 4, sit, f"{CFG['title']} {v}: trzy najszersze i najdluzsze peleryny gry przy zaglach")
+        views("peleryny", (560, 520), 16, 4, sit, f"{CFG['title']} {v}: trzy najszersze i najdluzsze peleryny gry {CFG.get('beside', 'przy zaglach')}")
+    if want("gaps"):  # what a gallop opens behind the shoulder plates and under the apron
+        by = dict(frames)
+        views("szczeliny", (640, 560), 20, 4, [(f"{g}: {lab}", y, p, t, o, by[g], None) for g in ("galop0", "galop3", "galop5") for lab, y, p, t, o in (
+            ("bok", 90, 4, (0, 3.0, -0.95), 2.5), ("3/4 przod", 50, 14, (0.6, 3.1, -1.0), 2.6),
+            ("drugi bok, 3/4 tyl", 235, 18, (-0.6, 3.2, -0.8), 2.8), ("z gory zza siodla", 160, 42, (0, 3.9, -0.6), 3.0))],
+              f"{CFG['title']} {v}: szczeliny za naramiennikiem i pod fartuchem w galopie")
     if want("icon"):
         cam = W.scene((512, 512), 48)
         sc = bpy.context.scene

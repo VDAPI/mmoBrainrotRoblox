@@ -627,6 +627,8 @@ class LionSet:
 
     GIRTH_BACK, GIRTH_THIN, GIRTH_LOW = 0.20, 0.30, (2.40, 1.95)  # low on the sides: how far back the band goes, how much narrower
 
+    GIRTH_BUCKLE = (2.48, 0.22, 0.0)  # its height, its size, how deep it is let into the band (the sun set: lower and flat, off the boot)
+
     def girth(self):
         """One closed band over the lion's own strap, from flap to flap round the belly: flat on top, its long edges tucked down
         into the fur. Every point takes the weights of the strap right under it (`snug` then finishes them pose by pose):
@@ -671,8 +673,8 @@ class LionSet:
         st.pieces[-1].tube_path = [L.vec(V(CX, 2.75, z)) for z in np.linspace(-0.8, 0.2, 9)]  # the faces look away from the belly's axis
         mid = rows[2]
         for sd in (-1, 1):
-            i = min((k for k in range(len(a)) if way[k, 0] * sd > 0), key=lambda k: abs(mid[k, 1] - 2.48))
-            self.buckle(f"girthb{sd}", mid[i], way[i], V(0, 1, 0), 0.22, L.point_bind(st, mid[i], self.strap, 12), "Popreg")
+            i = min((k for k in range(len(a)) if way[k, 0] * sd > 0), key=lambda k: abs(mid[k, 1] - self.GIRTH_BUCKLE[0]))
+            self.buckle(f"girthb{sd}", mid[i] - way[i] * self.GIRTH_BUCKLE[2], way[i], V(0, 1, 0), self.GIRTH_BUCKLE[1], L.point_bind(st, mid[i], self.strap, 12), "Popreg")
 
     def snug(self, baked, frames, name="girth", rounds=40, lift=0.07, near=None):
         """Finishes the weights of a band that lies on badly torn skin: where a pose pushes the skin through a face, the
@@ -827,8 +829,8 @@ class LionSet:
         close to the body, so that nothing between the seat and the shoulder plates stands open. Its rear edge goes with the
         saddle, its front edge with the shoulders."""
         t = np.linspace(-1, 1, 13)
-        a = 73 * t
-        front = -0.735 + 0.24 * np.exp(-(a / 24) ** 2)
+        a = self.APRON_SPAN * t
+        front = self.APRON_FRONT + 0.24 * np.exp(-(a / 24) ** 2)
         s = np.linspace(0, 1, 5)[:, None]
         z = front[None] * (1 - s) - 0.19 * s
         off = np.interp(z, (-0.74, -0.55, -0.30, -0.19), self.APRON) - 0.02 * smooth(30, 0, np.abs(a))[None] * smooth(-0.35, -0.2, z)
@@ -843,6 +845,9 @@ class LionSet:
         self.st.plate("apron", P0, "hide", "apron", bind, "Fartuch", N, thick=0.05, sides="blr", dens=0.9)
 
     APRON = (0.045, 0.030, 0.028, 0.025)
+    APRON_SPAN, APRON_FRONT = 73, -0.735  # degrees down each side, how far forward
+
+    CHEST_RISE = 0.0  # how much higher the flap beside the breast strap goes up under the mane, toward the shoulder
 
     def harness(self):
         """Leather over the grey tack modelled into the lion: a flap beside the breast strap and a gusset behind the shoulder
@@ -851,7 +856,7 @@ class LionSet:
         for sd in (-1, 1):
             u, v = np.linspace(0, 1, 7), np.linspace(0, 1, 6)[:, None]
             low = 2.36 + 0.50 * ((34 + 48 * u) / 80) ** 1.5  # along the breast strap, its upper edge rising under the mane
-            y = low + v * (0.36 + 0.42 * smooth(0, 0.7, u) - 0.12 * u)
+            y = low + v * (0.36 + 0.42 * smooth(0, 0.7, u) - 0.12 * u + self.CHEST_RISE * smooth(0.3, 0.8, u))
             P0, N = self.ch(y, (34 + 48 * u[None]) * sd, 0.018 + 0.026 * np.minimum(1, 3 * v))
             st.plate(f"chestflap{sd}", P0[:, ::-sd], "hide", "harness", L.surface_bind(st, self.chest_skin, 4), "Napiersnik", N[:, ::-sd],
                      thick=0.06, sides="tlr", dens=1.0)
