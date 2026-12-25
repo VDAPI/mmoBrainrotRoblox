@@ -30,4 +30,6 @@ trójkątów każdy. Każdy motyw ma **inny** kolec: pazur, cierń, pióro, pło
 3. `--check` (kilkanaście sekund, bez obrazów) liczy wymiary i szuka ścian wywróconych na lewą stronę (Roblox rysuje je jako dziury) i kopii bez
    oryginału. Puszczaj go po każdej większej zmianie. Własna funkcja `warp`, która odbija kształt, potrzebuje na końcu `.flip()`.
 4. Na końcu całość bez `--only`: ma wypisać `0 problems`; obejrzyj `_plansza.jpg`.
+`move`, `turn` i `scale` zmieniają bryłę **w miejscu**: w `join(x.move(0, 0, D), x.copy().turn(y=180))` kopia jest już przesunięta, więc drugi
+`move` ustawi ją dwa razy za daleko (tak odstawały tylne okładki ksiąg). Szkice nie używają atlasu: smugi tekstury widać dopiero na `_plansza.jpg`.
 Powtarzane drobiazgi (pazury, chwyty, głowice) rób funkcjami z `@shared`, bo zajmują wtedy miejsce na teksturze tylko raz.

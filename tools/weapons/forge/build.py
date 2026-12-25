@@ -225,7 +225,7 @@ def to_object(name, m, places, d, size, shift, matlist, spread, weight=None):
                 x, y, w, h, t, a, b = places[c]
                 p, q = (u - a) * d * weight[c], (v - b) * d * weight[c]
                 if t:
-                    p, q = q, w - p
+                    p, q = q, h - p
                 uv.data[l].uv = ((x + min(max(p, 0), w)) / size + (shift if m.T[i] else 0), (y + min(max(q, 0), h)) / size)
             l += 1
     me.set_sharp_from_angle(angle=math.radians(42))
@@ -562,4 +562,5 @@ def main():
     print(f"{out}.glb {os.path.getsize(out + '.glb') // 1024} KB, {sum(m.tris() for m in ms)} triangles, {wrong} problems")
 
 
-main()
+if __name__ == "__main__":
+    main()

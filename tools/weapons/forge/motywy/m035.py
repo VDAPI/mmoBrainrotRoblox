@@ -864,11 +864,11 @@ def tome():
     # a snake's teeth stitched along the hinge
     teeth = copies(horn([(0, 0, 0), (0.05, 0.01, 0.035), (0.1, -0.03, 0.012)], 0.02, "kiel", sides=5, n=5), [dict(move=(-W + 0.045, y, D + 0.03)) for y in (-0.36, -0.2, -0.04, 0.12, 0.28)])
     return join(
-        board_.move(0, 0, D), board_.copy().turn(y=180).move(0, 0, -D),
+        board_.move(0, 0, D), board_.copy().turn(y=180),
         plate(box(-W + 0.03, -H + 0.035, W - 0.05, H - 0.035), D - 0.025, "kartki", bevel=0),
         sweep(line((-W, -H, 0), (-W, H, 0), 5), D + 0.032, "skora", sides=10, flat=1),
         copies(bands_(D + 0.034, 0, 0.1, "okucie", sides=10), [dict(move=(-W, y, 0)) for y in (-0.44, -0.15, 0.15, 0.44)]),
-        face.move(0, 0, D + 0.03), face.copy().turn(y=180).move(0, 0, -D - 0.03),
+        face.move(0, 0, D + 0.03), face.copy().turn(y=180),
         teeth, teeth.copy().scale(1, 1, -1),
         # the clasp: a strap with a thorned buckle
         plate(box(W - 0.1, -0.075, W + 0.05, 0.075), D + 0.05, "skora", bevel=0.02, sharp=False, rim=D + 0.03),

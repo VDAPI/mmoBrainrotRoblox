@@ -125,6 +125,15 @@ def measured(kind, m, given):
     s = dict(given)
     lo, hi = m.box()
     s["lo"], s["hi"] = v3(lo[0], given.get("low", lo[1]), lo[2]), hi
+    # the foot of a haft: where its middle is and, when it runs to a point, how high it is thick enough for a setting
+    low = s["lo"][1]
+    end = m.V[(m.V[:, 1] > low - 0.02) & (m.V[:, 1] < low + 0.05)]
+    s["foot"] = end[:, (0, 2)].mean(0) if len(end) else np.zeros(2)
+    s["point"] = None
+    if "low" not in given and len(end) and np.ptp(end[:, (0, 2)], axis=0).max() < 0.09:
+        far = np.linalg.norm(m.V[:, (0, 2)] - s["foot"], axis=1)
+        thick = m.V[(far > 0.8 * s.get("r", 0.1)) & (m.V[:, 1] < low + 0.6), 1]
+        s["point"] = float(thick.min()) if len(thick) else low + 0.15
     if "socket" in s:
         V = m.V[m.V[:, 1] > s["socket"] + 0.02]
         s["hlo"], s["hhi"] = V.min(0), V.max(0)
@@ -161,6 +170,15 @@ def work(kind, m, given):
 
 # ------------------------------------------------------------------------------------------------ the four steps by kind
 
+def foot(k, s, size):
+    """The stone at the end of a haft; a pointed end gets a ring of small ones above the point instead."""
+    x, z = s["foot"]
+    if s["point"] is None:
+        return k.gem(size).turn(x=90).move(x, s["lo"][1] + 0.01, z)
+    r = s.get("r", 0.1)
+    return join(k.collar(r, s["point"] + 0.03, 0.06), ring(k.gem(size * 0.6).turn(y=90).move(r * 1.2, s["point"] + 0.03, 0), 4, start=45)).move(x, 0, z)
+
+
 def blade_steps(k, kind, s):
     st = s["blade"]
     ys = [q[0] for q in st]
@@ -190,7 +208,7 @@ def blade_steps(k, kind, s):
     two = [
         both(k.gem(0.075 * big).move(0, 0, zg)).move(0, g, 0),
         k.collar(r, s.get("neck", g - 0.14 * big), 0.1), k.collar(r, low + 0.34 * big, 0.08),
-        k.gem(0.07 * big).turn(x=90).move(0, low + 0.01, 0),
+        foot(k, s, 0.07 * big),
         # a langet: a pointed fitting running up the blade
         on_blade(y0 + 0.14 * L, plate(poly([(-w * 0.62, -0.13 * L), (w * 0.62, -0.13 * L), (w * 0.4, 0.0), (0, 0.12 * L), (-w * 0.4, 0.0)]).difference(
             poly([(-w * 0.28, -0.1 * L), (w * 0.28, -0.1 * L), (0, 0.05 * L)])), 0.022, k.m["trim"], bevel=0.012, back=False), -0.012),
@@ -230,7 +248,7 @@ def head_steps(k, kind, s):
     two = [
         k.collar(rs, y - 0.05 * big, 0.12 * big), k.collar(rs, y - 0.3 * big, 0.08 * big),
         ring(k.gem(0.055 * big + 0.02).turn(y=90).move(rs * 1.2, y - 0.175 * big, 0), 4, start=0 if long_ else 45),
-        k.collar(rs, low + 0.22 * big, 0.08), k.gem(0.07 * big).turn(x=90).move(0, low + 0.01, 0),
+        k.collar(rs, low + 0.22 * big, 0.08), foot(k, s, 0.07 * big),
     ]
     three = [ring(k.spur(0.55 * big).turn(z=-58).move(rs, y - 0.05 * big, 0), 4, start=45)]
     room = y - 0.4 * big - s.get("hands", 0.42)
@@ -247,7 +265,8 @@ def head_steps(k, kind, s):
                  else join(k.fan(3, 0.6 * big, 4, -64, 0.65).move(-0.03, top - 0.2 * big, 0))]
         four += [both(k.gem(0.13 * big).move(float(np.clip(c[0], -0.1, 0.2)), c[1], s.get("cheek", (b[2] - a[2]) / 2 - 0.01)))]
     elif kind == "spear2h":
-        four += [mirror(k.fan(3, 0.78, 34, 92, 0.6).move(0.06, a[1] + 0.12, 0))]
+        # low and wide: the spearhead itself stays free
+        four += [mirror(k.fan(3, 0.66, 52, 108, 0.6).move(0.06, s.get("wing_y", a[1] + 0.06), 0))]
     elif kind == "flail1h":
         four += [ring(k.spur(0.42).turn(z=-90).move(R * 0.6, c[1], 0), 6, start=30).move(c[0], 0, c[2])]
     else:
@@ -398,7 +417,17 @@ def round_steps(k, kind, s, m):
     H = hi[1] - lo[1]
     y = s.get("rim", {"quiver": 0.7, "orb": -0.2, "relic": 0.02}[kind])
     ry = V[np.abs(V[:, 1] - y) < 0.08]
-    rx, rz = (float(np.quantile(np.abs(ry[:, 0]), s.get('sink', 0.88))), float(np.quantile(np.abs(ry[:, 2]), s.get('sink', 0.88)))) if len(ry) else (0.25, 0.25)
+    sink = s.get("sink", 0.88)
+    rx, rz = (float(np.quantile(np.abs(ry[:, 0]), sink)), float(np.quantile(np.abs(ry[:, 2]), sink))) if len(ry) else (0.25, 0.25)
+
+    def radii(h):
+        """Half widths at the height h: a quiver narrows to its foot, its lower ornaments must follow."""
+        if kind != "quiver" or h > y - 0.2:
+            return rx, rz
+        q = V[np.abs(V[:, 1] - h) < 0.12]
+        if len(q) < 6:
+            return rx, rz
+        return min(rx, float(np.quantile(np.abs(q[:, 0]), sink))), min(rz, float(np.quantile(np.abs(q[:, 2]), sink)))
     big = {"quiver": 0.8, "orb": 0.5, "relic": 0.5}[kind]
     # the quiver lies on the back: only its flanks and front may grow
     sides = (90, 270) if kind == "quiver" else (0, 72, 144, 216, 288)
@@ -406,7 +435,8 @@ def round_steps(k, kind, s, m):
     def at(a, piece, out=0.0, y_=y):
         """piece's +X points away from the axis (a = 90 is -Z)."""
         c, q = abs(math.cos(math.radians(a))), abs(math.sin(math.radians(a)))
-        return piece.move(rx * rz / max(1e-6, math.hypot(rz * c, rx * q)) + out, y_, 0).turn(y=a)
+        x, z = radii(y_)
+        return piece.move(x * z / max(1e-6, math.hypot(z * c, x * q)) + out, y_, 0).turn(y=a)
     two = [at(a, k.gem(0.12 * big).turn(y=90)) for a in sides]
     three = [at(a, k.spur(0.42 * big).turn(z=-42), -0.02, y + 0.06 * big) for a in (*sides, *((60, 120, 240, 300) if kind == "quiver" else ()))]
     if kind == "quiver":

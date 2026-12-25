@@ -636,7 +636,7 @@ def shield():
         # circles, moons and needles of witch-fire
         plate(disc(0.6, 36, hole=0.578), 0.014, "ogien", bevel=0, back=False).move(0, 0.08, z), plate(disc(0.4, 28, hole=0.383), 0.014, "ogien", bevel=0, back=False).move(0, 0.08, z),
         line_([(0, 0.98), (0.0, 0.84), (0.0, 0.3)], [0.004, 0.06, 0.02]).move(0, 0, z), line_([(0, -0.2), (0.0, -0.72), (0.0, -0.98)], [0.02, 0.05, 0.004]).move(0, 0, z),
-        moon_.move(0, 0.62, z), moon_.copy().turn(z=180).move(0, -0.42, z),
+        moon_.move(0, 0.62, z), moon_.copy().turn(z=180).move(0, 0.2, 0),
         copies(rune, [dict(move=(x, y, z)) for x, y in ((0.6, 0.08), (-0.6, 0.08), (0.42, 0.5), (-0.42, 0.5), (0.4, -0.36), (-0.4, -0.36))]),
         copies(plate(tooth([(0, 0.4), (0, 0.578)], 0.016), 0.014, "ogien", bevel=0, back=False), [dict(turn=(0, 0, a), move=(0, 0.08, z)) for a in range(30, 360, 60)]),
         turned([(0.3, 0), (0.29, 0.05), (0.24, 0.07), (0.22, 0.12), (0.13, 0.2), (0.0, 0.235)], "stal", sides=16).turn(x=90).move(0, 0.08, 0.04),
