@@ -6,7 +6,7 @@
 return {
 	model = "world_haunted_ruins_01",
 	box = { min = { -62.3, -61.67, -4.55 }, max = { 61.7, 57.33, 42.8 } },
-	tris = 31999,
+	tris = 31961,
 	meshMax = 4469,
 	colors = {
 		["ruiny_belki"] = "#3E332A",
@@ -47,7 +47,6 @@ return {
 		["ruiny_posag2"] = "#A2ACAE",
 		["ruiny_sztandar"] = "#33465C",
 		["ruiny_sztandar2"] = "#463A5C",
-		["ruiny_szyba2"] = "#8E867A",
 		["ruiny_trawa"] = "#3F5637",
 		["ruiny_trawa2"] = "#374D31",
 		["ruiny_trawa_k"] = "#56683C",
@@ -59,7 +58,7 @@ return {
 		["ruiny_ziemia2"] = "#3F382F",
 		["ruiny_znak"] = "#7FD8C4",
 	},
-	transparent = { ["ruiny_szyba2"] = 0.25, ["ruiny_woda"] = 0.15 },
+	transparent = { ["ruiny_woda"] = 0.15 },
 	shadowless = {
 		"ruiny_duch",
 		"ruiny_duch2",
@@ -69,7 +68,6 @@ return {
 		"ruiny_trawa_k",
 		"ruiny_sztandar",
 		"ruiny_sztandar2",
-		"ruiny_szyba2",
 		"ruiny_woda",
 		"ruiny_cyna",
 	},

@@ -2541,11 +2541,11 @@ R09 = {
                  'dachowka2': 'Slate', 'marmur': 'Slate', 'marmur2': 'Slate', 'posag': 'Slate', 'posag2': 'Slate',
                  'cyna': 'Metal', 'obraz': 'Fabric', 'bochen': 'SmoothPlastic', 'glina': 'SmoothPlastic',
                  'mosiadz': 'Metal', 'plachta': 'Fabric', 'plyty2': 'Slate',
-                 'wosk': 'SmoothPlastic', 'papier': 'SmoothPlastic', 'szyba2': 'Glass',
+                 'wosk': 'SmoothPlastic', 'papier': 'SmoothPlastic',
                  'lustro': 'SmoothPlastic', 'lustro2': 'SmoothPlastic', 'woda': 'Glass'},
-        'transparent': {'ruiny_woda': 0.15, 'ruiny_szyba2': 0.25},
+        'transparent': {'ruiny_woda': 0.15},
         'shadowless': ['ruiny_duch', 'ruiny_duch2', 'ruiny_znak', 'ruiny_bluszcz', 'ruiny_bluszcz2', 'ruiny_trawa_k',
-                       'ruiny_sztandar', 'ruiny_sztandar2', 'ruiny_szyba2', 'ruiny_woda', 'ruiny_cyna'],
+                       'ruiny_sztandar', 'ruiny_sztandar2', 'ruiny_woda', 'ruiny_cyna'],
         'lights': [
             fire((-17.8, 27, 3.0), 26, 1.4, '#6BFFD9'),  # the hall's cold hearth
             light((0, 25.5, 18.8), 34, 1.6, '#6BFFD9', lamp=False),  # the chandelier behind the great window
