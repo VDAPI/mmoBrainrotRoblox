@@ -9196,3 +9196,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   dla Robloxa zakład; zamiast nich złoto) ani ekwipunek (bez pay to win), nic nie jest dostępne tylko ze skrzynki. Lista i szanse liczą się dla konkretnego gracza (bez rzeczy, które
   ma albo których nie założy), a serwer odmawia, gdy szanse zmieniły się od pokazania. Średnia wartość jest wyższa od ceny. Otwieranie bez bębna i bez „prawie wygranej”.
 - 2026-12-25 (potwory Boru): widmowy jeleń (`undead`, szarża, Ostępy i Niedźwiedzie Kotliny 20–29) i gargulec (`elemental`, pancerz, wolny, Krwawe Urwiska 38–45) mają modele i ruch. Do gry wchodzą razem z powiększonym Borem, po imporcie modeli (`art/zespol/potwory/<potwór>/WPISY.md`).
+- Strój z własnym kołczanem (`lb_*_kolczan*`) chowa go, gdy na plecach jest kołczan z ekwipunku (`LookBuild.isQuiver`): dwa naraz dawały pęk strzał sterczący w bok. Bez kołczana w ekwipunku strój pokazuje swój.
