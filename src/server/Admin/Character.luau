@@ -319,6 +319,9 @@ commands.charlook = function(player, args)
 					return
 				end
 			end
+			-- owner 2026-12-25: the face says whether it is a man or a woman
+			local face = ClassLooks.faceById[look.face]
+			look.sex = if face then face.sex else nil
 			-- hair fixes 2026-10-31: a hairstyle with its own colour range takes the nearest colour it offers
 			look = CharacterLook.normalize(look)
 		end

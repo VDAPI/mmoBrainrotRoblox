@@ -66,7 +66,7 @@ function NpcLook.look(def: Def): ClassLooks.Look?
 		table.insert(skins, ClassLooks.SKINS[i].id)
 	end
 	local brows: { string } = {}
-	for _, choice in ClassLooks.BROWS do
+	for _, choice in CharacterLook.choices("brows") do -- (an NPC picks from the first set, whatever `female`)
 		table.insert(brows, choice.id)
 	end
 	local colors = if entry.old

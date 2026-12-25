@@ -349,7 +349,7 @@ export type CharacterData = {
 	guildAsks: { [string]: number }?,
 	guildHint: boolean?,
 	-- S132 (DESIGN-17 §9a): face, skin and hair of the creator (Data/ClassLooks ids) and the one free look change
-	look: { face: string, skin: string, hair: string },
+	look: { face: string, skin: string, hair: string, sex: string? },
 	lookFree: boolean,
 	-- Owner 2026-12-10: the Monk of Oblivion's EXP freeze (Logic/ExpFreeze; nil = off, no migration) and the unix time of
 	-- the last level down there (its cooldown; nil = never)

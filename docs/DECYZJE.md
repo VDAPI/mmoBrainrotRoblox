@@ -9148,3 +9148,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (właściciel: „dźwięk do odbierania nagród jest tragiczny”): odbiór nagrody ma własny klucz `ui.reward`, nie wspólny jingiel `ui.success`.
 - 2026-12-25 (właściciel: tytuł okna wychodził na ramkę, w każdym oknie): wstęga tytułu to trzy rozciągane kawałki obrazka, nie 9-slice (przy zerowym marginesie góra/dół Roblox rysował tylko górną połowę). Tabliczka jest wyższa (pasek mniej 6 px).
 - 2026-12-25 (właściciel: „postać jak się zatrzyma zacznie iść do miejsca, gdzie się kliknęło”): każde puszczenie WASD albo joysticka kasuje niedokończony marsz (`TargetController.steerStep`), bez względu na to, kto go zlecił.
+
+- 2026-12-25 (właściciel: „przełącznik kobieta/mężczyzna”): `look.sex = "f"`, brak pola = mężczyzna, stare postacie bez zmian. Twarze, brwi i fryzury każdej płci są osobne (`CharacterLook.choices`), kobieta nie ma brody; skóra, kolory, malunki, ozdoby i suwaki wspólne.
+  Zmiana płci w oknie „Wygląd” kosztuje tyle co zmiana wyglądu. Przełącznik stoi w pasku tytułu okna nad zakładkami, bo na telefonie osobny rząd zabrałby miejsce kafelkom.

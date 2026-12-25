@@ -5,7 +5,9 @@
 --   * a hairstyle with its own colour range (Logic/CharacterLook.hairColors) shows the nearest colour it offers; the
 --     colour picked last comes back on the next hairstyle that has it (hair fixes 2026-10-31);
 --   * a paid choice (Data/ClassLooks `paid`) the account does not own may be picked and seen on the figure; it shows
---     its price and "Buy" (owner 2026-12-07, the look shop). `Keep`: the look the character wears, never locked.
+--     its price and "Buy" (owner 2026-12-07, the look shop). `Keep`: the look the character wears, never locked;
+--   * the man / woman switch (owner 2026-12-25): each has its own faces, hairstyles and brows, a woman no beard
+--     (Logic/CharacterLook.choices); what was picked for one comes back with it while the window is open.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -49,6 +51,8 @@ export type Props = {
 	Keep: UsedAs<any>?,
 	-- owner 2026-12-11: the Roblox avatar is worn, so the body's choices would not show
 	BodyLocked: UsedAs<boolean>?,
+	-- the face, hairstyle, brows and beard a man (nil) or a woman ("f") starts with; nil = CharacterLook.defaultLook
+	Start: ((sex: string?) -> Look)?,
 }
 
 export type Model = {
@@ -59,7 +63,10 @@ export type Model = {
 	moved: Fusion.Value<number>, -- counts the looks that did not come from a tile (the shelf then shows the new choice)
 	tabs: { string },
 	list: (use: Fusion.Use, field: string) -> { Entry }, -- its choices ("body": the silhouettes, "outfit": the outfits)
-	counts: { [string]: number },
+	counts: (use: Fusion.Use) -> { [string]: number },
+	sex: Fusion.Computed<string?>, -- "f" = a woman
+	setSex: (sex: string?) -> (),
+	has: (use: Fusion.Use, tab: string) -> boolean, -- whether the tab is there for this sex
 	value: (use: Fusion.Use, field: string) -> string,
 	pick: (field: string, id: string) -> (),
 	body: (code: string, drag: string?) -> (),
@@ -83,13 +90,15 @@ for _, preset in BodyLooks.presets do
 	presetOf[CharacterLook.bodyCode(preset.notches)] = preset.id
 end
 
-local function listsNow(): { [string]: { Entry } }
+type Lists = { lists: { [string]: { Entry } }, counts: { [string]: number } }
+
+local function listsNow(sex: string?): Lists
 	local out: { [string]: { Entry } } = {}
 	for _, field in CharacterLook.FIELDS do
-		out[field.key] = field.list :: any
+		out[field.key] = CharacterLook.choices(field.key, sex) :: any
 	end
 	local hairs: { Entry } = {}
-	for _, hair in ClassLooks.HAIRS :: { any } do
+	for _, hair in CharacterLook.choices("hair", sex) do
 		if AvatarBuild.hairAvailable(hair.id) then
 			table.insert(hairs, hair)
 		end
@@ -99,6 +108,19 @@ local function listsNow(): { [string]: { Entry } }
 		out.brows = {}
 	end
 	out.body = BodyLooks.presets :: any
+	local counts: { [string]: number } = {}
+	for field, list in out do
+		counts[field] = #list
+	end
+	counts.outfit = LookLayout.K.columnsOutfit
+	return { lists = out, counts = counts }
+end
+
+local function picksOf(look: any): { [string]: any }
+	local out: { [string]: any } = {}
+	for _, key in CharacterLook.SEX_FIELDS do
+		out[key] = look[key]
+	end
 	return out
 end
 
@@ -110,12 +132,24 @@ function Model.new(scope: Scope, props: Props): Model
 	local history = LookHistory.new() :: LookHistory.History<Step>
 	local canUndo = scope:Value(false)
 	local moved = scope:Value(0)
-	local lists = listsNow()
-	local counts: { [string]: number } = {}
-	for field, list in lists do
-		counts[field] = #list
+	local men, women = listsNow(nil), listsNow("f")
+	local sex = scope:Computed(function(use): string?
+		return CharacterLook.sexOf(use(look))
+	end)
+	local function lists(use: Fusion.Use): Lists
+		return if use(sex) == "f" then women else men
 	end
-	counts.outfit = LookLayout.K.columnsOutfit
+	local function start(of: string?): Look
+		return if props.Start then props.Start(of) else CharacterLook.defaultLook(of)
+	end
+	-- what the player picked for the sex not shown now ("m", "f"); nothing = its start
+	local kept: { [string]: { [string]: any } } = {}
+	-- a woman has no beard tab, however she came (the switch, "Cofnij")
+	scope:Observer(sex):onChange(function()
+		if peek(sex) == "f" and peek(tab) == "beard" then
+			tab:set("face")
+		end
+	end)
 	local classId = props.ClassId
 	local outfit: Fusion.Value<string> = props.Outfit or scope:Value("")
 	-- the hair colour the player picked last
@@ -176,9 +210,33 @@ function Model.new(scope: Scope, props: Props): Model
 			if field == "outfit" then
 				return if classId then StarterOutfits.of(use(classId)) :: any else {}
 			end
-			return lists[field]
+			return lists(use).lists[field]
 		end,
-		counts = counts,
+		counts = function(use: Fusion.Use): { [string]: number }
+			return lists(use).counts
+		end,
+		sex = sex,
+
+		setSex = function(to: string?)
+			local before = current()
+			if before.sex == to then
+				return
+			end
+			-- an untouched start is not kept: it follows the class
+			local picks = picksOf(before)
+			local untouched = true
+			for key, id in picksOf(start(before.sex)) do
+				untouched = untouched and picks[key] == id
+			end
+			kept[before.sex or "m"] = if untouched then nil :: any else picks
+			local after = CharacterLook.withSex(before, to, kept[to or "m"] or picksOf(start(to))) :: any
+			after.hairColor = CharacterLook.fitHairColor(after.hair, hairColor or before.hairColor)
+			change(before, after)
+		end,
+
+		has = function(use: Fusion.Use, name: string): boolean
+			return name ~= "beard" or use(sex) ~= "f"
+		end,
 
 		value = function(use: Fusion.Use, field: string): string
 			if field == "outfit" then
@@ -254,7 +312,7 @@ function Model.new(scope: Scope, props: Props): Model
 				return rng:next()
 			end, function(field: string, id: string): boolean
 				return field ~= "hair" or AvatarBuild.hairAvailable(id)
-			end))
+			end, peek(sex)))
 		end,
 
 		undo = function()

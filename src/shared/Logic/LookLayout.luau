@@ -173,6 +173,11 @@ function LookLayout.window(area: Size, opts: Options): Window
 	}
 end
 
+-- "Mężczyzna | Kobieta" (owner 2026-12-25) stands over the tabs, in the title band at its right end (left of the game
+-- window's ×), so it takes no height from the choices: a phone has none to give. `pad`: beside each word, both sides
+-- together. tests/looklayout.spec keeps it clear of the title.
+LookLayout.SEX = table.freeze({ height = 44, pad = 44, padCompact = 14 })
+
 -- The parts of the preview's height that the clothes switch (a phone's) and the buttons stand over, for the camera
 -- (Logic/LookShots.view).
 function LookLayout.cover(window: Window): { top: number, bottom: number }

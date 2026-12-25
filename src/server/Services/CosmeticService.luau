@@ -277,7 +277,12 @@ local function applyLook(player: Player)
 		mounts.Dismount(player, "look")
 	end
 	-- S132: the class look (outfit and dye are in the spec), then the effects as before; never applyOutfit / applyDye
+	local hand = model:FindFirstChild("RightHand")
 	AvatarBuild.applyProcedural(model, spec)
+	-- 2026-12-25: another body (body B on or off, a man's or a woman's) took the held models with the old hands
+	if hand ~= model:FindFirstChild("RightHand") and player.Character == model then
+		equipmentService().RefreshHeld(player)
+	end
 	if riding and player.Character == model then
 		mounts.Ride(player, true)
 	end
@@ -680,7 +685,8 @@ local function setLook(player: Player, ...: string?): (boolean, string?)
 	local current = CharacterLook.normalize(char.look) :: any
 	local look: any = CharacterLook.fromWire({ ... })
 	for _, key in CharacterLook.WIRE do
-		if look[key] == nil then
+		-- (no sex = a man, owner 2026-12-25: never kept)
+		if look[key] == nil and key ~= "sex" then
 			look[key] = current[key]
 		end
 	end

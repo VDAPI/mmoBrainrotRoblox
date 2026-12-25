@@ -18900,3 +18900,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `UI/Wood` (`ribbonArt`, `plaque`), `Components/Window` i `Components/Modal` (`PLAQUE_MARGIN` 6). Podgląd złożony poza grą z obrazka atlasu i fontu, bez Studio.
 ## Klik i WASD: bez powrotu do starego celu (2026-12-25)
 - `TargetController`: `steerStep` zamiast jednorazowego `haltArmed` (zużywała go klatka przerwy między klawiszami), `moveInput` ponawia szukanie `PlayerModule`. Bez Studio.
+
+## Przełącznik mężczyzna / kobieta w kreatorze (2026-12-25)
+- Dane i zasady: `Data/ClassLooks` (4 twarze, 4 brwi, 12 fryzur, `DEFAULT_LOOK_F`), `Logic/CharacterLook` (`choices`, `withSex`, `WIRE` + `sex`), `Net/Definitions`, `CosmeticService`. Test `looksex.spec`.
+- Ciało: `BodyB.wear(model, sex)` zakłada `body_k` (`Data/BodyK`), a bez niego `body_b`; `AvatarBuild`, `HeadB.nearest` i `BodyLooks.womanStandIn` pokazują męski odpowiednik, dopóki brak siatek.
+- Okna: `Components/PillSwitch` (wspólny z „Strój gry | Mój awatar”), `Window` (`Scene.Switch`), `LookPicker` (`sexSwitch`, pamięć wyborów każdej płci). Bez Studio.

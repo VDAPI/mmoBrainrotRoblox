@@ -29,7 +29,9 @@
 --   Scene         a window that lays out everything under its title band itself (the wardrobe, mock-up R03): no padding
 --                 round the content, `Band` more wood over the board and `Rail` left of it for the content's own tabs
 --                 with `Boards` two boards instead of one, at these rectangles of the content (the look windows,
---                 Logic/LookLayout), planks round them and an upright between them, `Foot` wood under them
+--                 Logic/LookLayout), planks round them and an upright between them, `Foot` wood under them, `Switch`
+--                 in the title band's right corner, left of the × (its room is the scene's own reckoning:
+--                 LookLayout.SEX, the title keeps the middle)
 --   Zoom          the window's own scale over the UI scale on PC (Logic/WindowFrame.zoom)
 -- A window without OnClose is a screen of its own (the character creator): no ×, it stands still, and its layer starts
 -- under Roblox's top bar already.
@@ -67,6 +69,7 @@ export type Scene = {
 	Rail: UsedAs<number>?,
 	Boards: Fusion.StateObject<{ WindowFrame.Rect }>?, -- the left and the right one
 	Foot: UsedAs<number>?,
+	Switch: Instance?,
 }
 
 -- What a window's build function may return instead of its bare content: the content plus the optional parts, which
@@ -568,7 +571,9 @@ local function Window(scope: Scope, props: Props): Instance
 								HorizontalAlignment = Enum.HorizontalAlignment.Right,
 								VerticalAlignment = Enum.VerticalAlignment.Center,
 								SortOrder = Enum.SortOrder.LayoutOrder,
+								Padding = UDim.new(0, Theme.Padding.Small),
 							}),
+							(if scene and scene.Switch then scene.Switch else {}) :: any,
 							scope:New("UIPadding")({
 								PaddingRight = UDim.new(0, WindowFrame.CLOSE_INSET),
 							}),

@@ -74,6 +74,8 @@ export type ClassLook = {
 -- that unlocks it for the account (bought with Dragon Shards), `price` its shards, `weekly` = in the pool of the offer
 -- of the week. `paid(entry, price, weekly?)` below sets them; Data/Cosmetics makes the cosmetic from them. A choice
 -- without `cosmetic` is free.
+-- Owner 2026-12-25 (the man / woman switch): `sex` = "f" on a face, a hairstyle and brows of the women's set, none on
+-- the men's (every entry from before); the other lists serve both (Logic/CharacterLook.choices).
 export type Face = {
 	id: string,
 	catalog: number?,
@@ -82,6 +84,7 @@ export type Face = {
 	cosmetic: string?,
 	price: number?,
 	weekly: boolean?,
+	sex: string?,
 }
 export type Skin = { id: string, color: string, cosmetic: string?, price: number?, weekly: boolean? }
 -- W10: a hairstyle (the colour is its own choice, HAIR_COLORS); `style` = the procedural hairstyle drawn when the Roblox
@@ -94,9 +97,18 @@ export type Hair = {
 	cosmetic: string?,
 	price: number?,
 	weekly: boolean?,
+	sex: string?,
 }
 -- `top` (head details): worn on the crown of the head, not drawn under a hood or a helmet that covers the hair
-export type Choice = { id: string, color: string?, cosmetic: string?, price: number?, weekly: boolean?, top: boolean? }
+export type Choice = {
+	id: string,
+	color: string?,
+	cosmetic: string?,
+	price: number?,
+	weekly: boolean?,
+	top: boolean?,
+	sex: string?,
+}
 -- An owner's model: ReplicatedStorage.Assets.ClassLooks.<model>. An Accessory is put on with Humanoid:AddAccessory
 -- (server), a Model / MeshPart is welded to the part `attach` (default UpperTorso), moved by `offset` studs and scaled.
 export type Asset = { model: string, attach: string?, offset: { number }?, scale: number? }
@@ -120,6 +132,8 @@ export type Look = {
 	detail: string?,
 	-- owner 2026-12-08: the eye colour (EYE_COLORS); missing = "ec_brown"
 	eyes: string?,
+	-- owner 2026-12-25: "f" = a woman (her own faces, hairstyles and brows, no beard); missing = a man
+	sex: string?,
 }
 
 local CATALOG_TYPES: { [string]: CatalogType } = {
@@ -318,6 +332,12 @@ local function paid<T>(entry: T, price: number, weekly: boolean?): T
 	return entry
 end
 
+-- An entry of the women's set (owner 2026-12-25).
+local function woman<T>(entry: T): T
+	(entry :: any).sex = "f"
+	return entry
+end
+
 local function face(id: string, legacyBeard: string?, legacyPaint: string?): Face
 	return { id = id, catalog = 0, legacyBeard = legacyBeard, legacyPaint = legacyPaint }
 end
@@ -338,6 +358,11 @@ local FACES: { Face } = {
 	face("face_bearded", "beard_full"),
 	face("face_freckled", nil, "paint_freckles"),
 	face("face_sharp"),
+	-- the women's (owner 2026-12-25)
+	woman(face("face_k_mila")),
+	woman(face("face_k_vera")),
+	woman(face("face_k_runa")),
+	woman(face("face_k_sana")),
 }
 
 -- Light to dark, then the fantasy tones (W10: ashen, olive grey; owner 2026-12-07: two more natural tones, numbered
@@ -390,6 +415,19 @@ local HAIRS: { Hair } = {
 	hair("hair_warrior", "braid"),
 	hair("hair_bun", "topknot"),
 	hair("hair_shaved", "shaved"),
+	-- the women's (owner 2026-12-25; tools/postac/glowa/fryzury/hair_k_*.py), short to long, then the tied ones
+	woman(hair("hair_k_pixie", "short")),
+	woman(hair("hair_k_bob", "long")),
+	woman(hair("hair_k_curls", "long")),
+	woman(hair("hair_k_waves", "long")),
+	woman(hair("hair_k_fringe", "long")),
+	woman(hair("hair_k_halfup", "long")),
+	woman(hair("hair_k_highpony", "ponytail")),
+	woman(hair("hair_k_lowpony", "ponytail")),
+	woman(hair("hair_k_sidebraid", "braid")),
+	woman(hair("hair_k_twinbraids", "braid")),
+	woman(hair("hair_k_crown", "topknot")),
+	woman(hair("hair_k_chignon", "topknot")),
 }
 
 -- W10: the hair colour (hair, brows, beard).
@@ -416,6 +454,10 @@ local BROWS: { Choice } = {
 	{ id = "brows_4" },
 	{ id = "brows_5" },
 	{ id = "brows_6" },
+	woman({ id = "brows_k1" }),
+	woman({ id = "brows_k2" }),
+	woman({ id = "brows_k3" }),
+	woman({ id = "brows_k4" }),
 }
 
 -- W10: facial hair in the hair colour. Owner 2026-12-07: seven more (stubble and the chin strap free, the rest
@@ -560,6 +602,14 @@ local DEFAULT_LOOK: Look = table.freeze({
 	eyes = "ec_brown",
 })
 
+-- A woman's default look (owner 2026-12-25): her own face, hairstyle and brows, the rest as above.
+local DEFAULT_LOOK_F: Look = table.clone(DEFAULT_LOOK)
+DEFAULT_LOOK_F.sex = "f"
+DEFAULT_LOOK_F.face = "face_k_mila"
+DEFAULT_LOOK_F.hair = "hair_k_waves"
+DEFAULT_LOOK_F.brows = "brows_k1"
+table.freeze(DEFAULT_LOOK_F)
+
 -- The choice lists of a look (Logic/CharacterLook.FIELDS reads them; Data/Cosmetics makes the "look" cosmetics of
 -- their premium entries). `build` is the W10 field folded into the body (kept so old saves stay valid). A new field
 -- goes at the end (owner 2026-12-08: the eye colour).
@@ -604,6 +654,7 @@ return table.freeze({
 	eyeColorById = index(EYE_COLORS),
 	LEGACY_HAIRS = LEGACY_HAIRS,
 	DEFAULT_LOOK = DEFAULT_LOOK,
+	DEFAULT_LOOK_F = DEFAULT_LOOK_F,
 	BODY_ROLES = BODY_ROLES,
 	CATALOG_TYPES = table.freeze(CATALOG_TYPES),
 	DEFAULT_CATALOG_TYPE = "Hat", -- a bare `catalog = id`: a rigid accessory (before 2026-11-01 every item was one)
