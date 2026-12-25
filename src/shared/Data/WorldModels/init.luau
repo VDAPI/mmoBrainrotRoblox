@@ -2286,7 +2286,7 @@ table.insert(PLACEMENTS, {
 		{ x = 0, y = -148, rIn = 20, rOut = 30, h = 0, material = "Snow" }, -- off the pass road before the gate
 		{ x = -138, y = 112, rIn = 14, rOut = 24, h = 0, material = "Snow" }, -- under the east rock shoulder's foot
 	},
-	throughRoad = 12, -- its own spur from the pass road up to the gate
+	throughRoad = 11, -- its own spur from the pass road up to the gate
 	clear = 205,
 	persistent = false,
 	replacesBuilds = {
@@ -2349,7 +2349,7 @@ table.insert(PLACEMENTS, {
 	clears = { { 0, 0, 225 }, { 0, 245, 90 }, { 0, -245, 85 }, { 225, 50, 60 }, { -207, 62, 46 } },
 	keep = { { 0, 0, 225 }, { -0.18, 215.78, 130 } }, -- (Data/Areas/frostpeak `avoid`)
 	-- the patrol road's end, the main way in and the northern one run down to the floor
-	throughRoads = { 8, 13, 14 },
+	throughRoads = { 8, 12, 13 },
 	persistent = false,
 	replacesBuilds = { "WorldBossArena_icewatchPlateau" },
 })
