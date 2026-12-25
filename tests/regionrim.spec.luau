@@ -26,7 +26,7 @@ table.sort(MAPS)
 -- every point that must lie inside the land, with its margin and a label
 local function points(mapId: string): { { any } }
 	local out: { { any } } = {}
-	local areas = Areas.byMap[mapId]
+	local areas = Areas.square[mapId] -- (what stands on the map's lands: tests/lands, landgrounds and the lands' own specs)
 	local map = assert(Maps.get(mapId), mapId)
 	for _, g in AreaSpawns.region(areas, map.size) do
 		table.insert(out, { g.position.x, g.position.z, 8, `group {g.id or "?"}` })

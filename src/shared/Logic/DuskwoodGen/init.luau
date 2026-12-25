@@ -72,9 +72,7 @@ end
 
 -- Clearings that come from data: portals, cave mouths, respawn points, the scout, crossings, monster groups.
 local function dataClearings(e: Env.Env)
-	for _, p in { { -770, 0 }, { -770, 160 }, { 740, -740 } } do
-		Env.clear(e, p[1], p[2], 22)
-	end
+	Env.clear(e, 740, -740, 22)
 	-- 2026-12-08: the arches at the ends of the rim's canyons (Data/Terrain `portals`)
 	for _, p in (SHAPE.portals or {}) :: { [string]: { number } } do
 		Env.clear(e, p[1], p[2], 22)

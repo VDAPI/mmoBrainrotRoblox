@@ -26,6 +26,9 @@ export type Canyon = {
 
 export type Config = {
 	seed: number,
+	-- 2026-12-25: the map's half side when the outline runs out past its square into a land of the same map (Data/Lands):
+	-- the square keeps its size (nil: the smallest one holding the outline)
+	half: number?,
 	outline: { { number } }, -- closed list of control points { x, z } (either winding)
 	canyons: { Canyon }?,
 	calm: { { number } }?, -- { x, z, r, foot? }: the edge's noise fades out within r; `foot` narrows the foothill band

@@ -2,7 +2,7 @@
 -- Bear Hollow (21–27, better drop) (S45): a gorge full of roots and ferns.
 --   * the fallen giant: a colossal trunk lying across the gorge like a bridge (collides, walkable), its root plate
 --     on one rim and the broken crown on the other,
---   * the lost hunters' camp on the gorge floor (collapsed shelter, bedrolls, a rack of raw hides, a broken chest, a
+--   * the lost hunters' camp, on the floor of the new gorge on the land Stary Bór (`Hollow.lostCamp`; collapsed shelter, bedrolls, a rack of raw hides, a broken chest, a
 --     crossbow, scattered arrows, a lantern on a branch): the hollow's lure and its better drop,
 --   * bear dens under upturned root plates with fish bones and broken brush, the werewolf's trail of paw prints
 --     down from the thicket with grey fur on the roots. Pure.
@@ -249,15 +249,16 @@ end
 
 function Hollow.all(env: Env.Env, out: { Build })
 	fallenGiant(env, out)
-	lostCamp(env, out)
 	dens(env, out)
 	coffinFrost(env, out)
 	-- mist lies on the gorge floor
 	Kit.life(env.ctx, "mist", -520, -4.5, 560, 30)
 	Kit.life(env.ctx, "mist", -640, -6, 690, 30)
 	Kit.life(env.ctx, "mist", -420, -4, 510, 26)
-	-- 2026-12-23 (prepared): in the bears' gully at the gorge's end (Data/WorldModels bear_hollow)
 	Kit.life(env.ctx, "mist", -730, -6.5, 745, 30)
 end
+
+-- 2026-12-25: the camp stands in the new Niedźwiedzi Jar (Logic/LandGenOldwood).
+Hollow.lostCamp = lostCamp
 
 return Hollow

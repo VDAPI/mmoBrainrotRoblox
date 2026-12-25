@@ -603,11 +603,18 @@ end
 
 -- 2026-12-23: the Elite II hideout `lair` (a Data/Areas `lairs` record without x, z, r) standing in the place of the camp
 -- `placementId` (its camp.elite, variant "elite2"): the record with that circle and `place` = the camp, for which
--- Logic/WorldGen/Lairs builds no dressing (the model is its dressing).
-function WorldModels.hideout(mapId: string, placementId: string, lair: any): any
+-- Logic/WorldGen/Lairs builds no dressing (the model is its dressing). `landId` (2026-12-25): the place stands on that
+-- land of the map, the record comes back land-relative (Data/Lands/<land> `lairs`).
+function WorldModels.hideout(mapId: string, placementId: string, lair: any, landId: string?): any
 	for _, e in WorldModels.elites(mapId) do
 		if e.placement == placementId and e.variant == "elite2" then
-			return WorldModels.hideoutIn(e, lair)
+			local out = WorldModels.hideoutIn(e, lair)
+			local land, offset = if landId then Lands.get(landId) else nil, WorldLayout.offset(mapId)
+			if land and offset then
+				out.x += offset.x - land.x
+				out.z += offset.z - land.z
+			end
+			return out
 		end
 	end
 	error(`no elite2 place in {placementId} on {mapId}`)
@@ -960,6 +967,23 @@ function WorldModels.landClearings(landId: string, on: boolean?): { { number } }
 			if entry.placement.land == landId then
 				for _, c in clearingsOf(entry.placement, entry.place, origin) do
 					table.insert(out, c)
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- 2026-12-25: `WorldModels.views` of the models on a land, land-relative.
+function WorldModels.landViews(landId: string): { { number } }
+	local out: { { number } } = {}
+	local origin = Lands.get(landId)
+	if origin then
+		for _, entry in WorldModels.active() do
+			if entry.placement.land == landId then
+				for _, c in entry.placement.views or {} :: { { number } } do
+					local x, z = ModelFrame.point(entry.place, c[1], c[2])
+					table.insert(out, { x - origin.x, z - origin.z, c[3] })
 				end
 			end
 		end

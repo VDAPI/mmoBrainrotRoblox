@@ -75,6 +75,18 @@ local LIST: { Land } = {
 		hz = 596,
 		nameKey = "land.banditlands.name",
 	}),
+	-- 2026-12-25 (the larger Duskwood): Stary Bór, x -2800..-1376, z -3076..-1028, the Duskwood's own land: its east edge
+	-- is the west edge of the Duskwood's square (z -2928..-1028), open over most of it. Niedźwiedzi Jar, Krwawe Urwiska,
+	-- the cult's fortress, the foresters' hamlet on the road between them
+	table.freeze({
+		id = "oldwood",
+		map = "duskwood",
+		x = -2088,
+		z = -2052,
+		hx = 712,
+		hz = 1024,
+		nameKey = "land.oldwood.name",
+	}),
 }
 
 local Lands = {}

@@ -34,20 +34,16 @@ local respawns: { Types.Respawn } = {
 }
 
 local flats: { Types.Flat } = {
-	-- 2026-12-08: the portals at the ends of their ravines and gorge (`rim` below)
-	{ x = -900, z = 0, r = 18, blend = 24 }, -- Meadows portal
-	{ x = -900, z = 166, r = 18, blend = 24 }, -- city portal
+	-- 2026-12-08: the portal at the end of its gorge (`rim` below)
 	{ x = 856, z = -856, r = 18, blend = 24 }, -- Ashen portal
 	-- Wolf Den (R13: the cave cliff's courtyard before its mouth, Data/WorldModels cave_cliff: the model's floor level,
 	-- the mouth's old height)
 	{ x = -420, z = -712, r = 58, blend = 18, y = 9 },
 	{ x = 180, z = -745, r = 24, blend = 22 }, -- Cultists' Barrow
 	{ x = 742, z = 0, r = 28, blend = 14, y = CLIFF_Y }, -- Crypt of the Forgotten (courtyard on the plateau)
-	-- prepared: bat_cliffs
-	-- 2026-12-23 (prepared): the bat cliffs' model on the plateau, in the open world only (Data/WorldModels bat_cliffs)
+	-- 2026-12-25: the level north of the Crypt where the bat cliffs' model stood
 	{ x = 738, z = -146, r = 82, blend = 12, y = CLIFF_Y, layout = "open" },
-	-- prepared: bear_hollow
-	-- 2026-12-23 (prepared): the bears' gully in the gorge's blind end, in the open world only (bear_hollow)
+	-- the wide level floor of the old gorge's blind end (the bears' home stood there until 2026-12-25)
 	{ x = -736, z = 742, r = 106, blend = 14, y = -7.8, layout = "open" },
 	-- prepared: rotting_grove
 	-- 2026-12-23 (prepared): the rotting grove, in the open world only (rotting_grove)
@@ -56,7 +52,6 @@ local flats: { Types.Flat } = {
 	site("duskGate", 13, 16),
 	site("ravagedCamp", 18, 16),
 	site("moonstone", 20, 22),
-	site("lostCamp", 16, 10),
 	site("wayShrine", 9, 12), -- R12: on the misty crossroads' terrace (the gallows' flat gone with its site)
 	{ x = 560, z = -560, r = 62, blend = 26, layout = "closed" },
 	-- 2026-12-23: the enlarged cultists' village (Data/WorldModels cult_village), in the open world only
@@ -111,22 +106,22 @@ end
 -- spots { x, z, r, foot? }, moods { x, z, r, height, width } (Logic/MapRim Config).
 local rim = {
 	seed = 45,
+	half = 976, -- (the outline runs out into Stary Bór; the square stays)
 	outline = {
-		-- west, from the south: wooded ridges, two ravines with a rock rib between them
-		{ -870, 860 },
-		{ -860, 740 },
-		{ -850, 620 },
-		{ -835, 500 },
-		{ -860, 400 },
-		{ -875, 300 },
-		{ -820, 232 },
-		{ -770, 205 },
-		{ -762, 120 },
-		{ -758, 60 },
-		{ -770, -40 },
-		{ -795, -130 },
+		-- west: open onto the Duskwood's land Stary Bór (Data/Lands/oldwood, 2026-12-25) between the southern ridges and
+		-- the north-west shoulder: the outline runs out past the square's edge (x -976), and where it crosses it both
+		-- grounds have the same points and no noise, so their walls meet
+		{ -860, 842 },
+		{ -912, 836 },
+		{ -976, 836 },
+		{ -1040, 836 },
+		{ -1110, 836 },
+		{ -1110, -330 },
+		{ -1040, -330 },
+		{ -976, -330 },
+		{ -912, -330 },
 		-- NW: a craggy shoulder cuts the corner off
-		{ -770, -250 },
+		{ -840, -338 },
 		{ -705, -365 },
 		{ -610, -445 },
 		{ -525, -525 },
@@ -215,16 +210,12 @@ local rim = {
 		{ -740, 850 },
 	},
 	canyons = {
-		-- to the Meadows: a ravine west of the Dusk Gate
-		{ half = 15, pts = { { -720, 4 }, { -790, -4 }, { -850, 6 }, { -914, 0 } } },
-		-- to the city: its twin, behind a rock rib
-		{ half = 15, pts = { { -740, 140 }, { -790, 160 }, { -850, 160 }, { -914, 168 } } },
 		-- to the Ashen Wastes: a dark gorge up from the cult road
 		{ half = 14, pts = { { 726, -700 }, { 760, -752 }, { 806, -792 }, { 838, -830 }, { 866, -866 } } },
 	},
 	calm = {
-		{ -900, 0, 90 },
-		{ -900, 166, 90 },
+		{ -976, 836, 110 },
+		{ -976, -330, 110 },
 		{ 856, -856, 90 },
 		{ -420, -752, 100, 6 }, -- R13: round the cave cliff model's wings
 		{ 180, -752, 70, 6 },
@@ -247,8 +238,6 @@ local shape: Types.Shape = {
 	writer = { bottom = -24, top = 48, margin = 64 },
 	rim = rim,
 	portals = {
-		duskwood_meadows = { -900, 0 },
-		duskwood_city = { -900, 166 },
 		duskwood_ashen = { 856, -856 },
 	},
 	rimTrees = 70,
@@ -314,7 +303,6 @@ local shape: Types.Shape = {
 	basins = {
 		{ x = 150, z = 372, rx = 142, rz = 132, rot = 0, depth = 12, flat = 0.42 }, -- the Heart's hollow
 		{ x = 320, z = -110, rx = 176, rz = 112, rot = 8, depth = 3, flat = 0.3 }, -- Misty Crossroads
-		{ x = -606, z = 650, rx = 40, rz = 30, rot = 40, depth = 2, flat = 0.4 }, -- the gorge floor by the lost camp
 	},
 	-- exp-bor (2026-12-17, PLAN §12 "Mroczny Bór nigdy płaski"; open world only, Logic/RegionTerrain `open`): the
 	-- flattest hunting grounds get terraces (flat-topped knolls the groups roam on), hillocks and gullies, all 40+
@@ -441,7 +429,6 @@ local shape: Types.Shape = {
 		{ x = sites.manor.x, z = sites.manor.z, r = 30, material = "Cobblestone" },
 		{ x = 560, z = -560, r = 66, material = "Ground" },
 		{ x = sites.ravagedCamp.x, z = sites.ravagedCamp.z, r = 14, material = "Ground" },
-		{ x = sites.lostCamp.x, z = sites.lostCamp.z, r = 12, material = "Ground" },
 		{ x = 702, z = 612, r = 20, material = "Ground" },
 		{ x = sites.moonstone.x, z = sites.moonstone.z, r = 11, material = "Ground" },
 		{ x = 742, z = 0, r = 24, material = "Sandstone" }, -- the Crypt's courtyard

@@ -1067,7 +1067,13 @@ local function themeAt(map: Maps.MapDef, areas: any, x: number, z: number, rng: 
 	local ground, lx, lz = landAt(map, x, z)
 	if ground then
 		local theme = ground.T.themeAt(lx, lz)
-		return if THEMES[theme] then theme elseif theme == "woods" or theme == "copse" then "forest" else "meadow"
+		if THEMES[theme] then
+			return theme
+		elseif theme == "woods" or theme == "copse" then
+			return "forest"
+		end
+		-- (a theme without its own plants: the region's; a meadow only on the Meadows' lands)
+		return if map.id == "meadows" then "meadow" else ground.T.shape.defaultTheme
 	end
 	if area and area.decor then
 		-- the toad mire is a marsh only around the water; its drier edges look like a meadow
@@ -1094,7 +1100,7 @@ local function shore(map: Maps.MapDef, areas: any, x: number, z: number): boolea
 	local ground, lx, lz = landAt(map, x, z)
 	if ground then
 		local sd, ld = ground.T.streamDistance(lx, lz), ground.T.lakeDistance(lx, lz)
-		return (sd > -0.5 and sd < 5) or (ld > -1.5 and ld < 6)
+		return (sd > -0.5 and sd < 5) or (ld > -1.5 and ld < 6) or ground.T.marshWeight(lx, lz) > 0.55
 	end
 	if map.id == "meadows" then
 		local sd = MeadowsTerrain.streamDistance(x, z)
