@@ -8,6 +8,7 @@
 -- Pure; `on` nil = the one world (owner 2026-12-17; false = no placement, kept for the terrain generators' `on`).
 -- Requires no terrain module (Logic/PassTerrain requires this one).
 
+local Absorbed = require("../Data/Areas/Absorbed")
 local Lands = require("../Data/Lands")
 local ModelFrame = require("./ModelFrame")
 local Passes = require("../Data/Terrain/Passes")
@@ -635,13 +636,15 @@ export type Camp = {
 local campCache: { [string]: { Camp } } = {}
 
 -- R08: the monster camps standing for the hunting ground `areaId` (Data/Areas id), in the placements' order. 2026-12-25:
--- more than one on a ground that took in a neighbour (Data/Areas/Absorbed): the first is its main seat.
+-- more than one on a ground that took in a neighbour (Data/Areas/Absorbed): the first is its main seat, those in an
+-- absorbed place come after it.
 function WorldModels.camps(areaId: string): { Camp }
 	local cached = campCache[areaId]
 	if cached then
 		return cached
 	end
 	local found: { Camp } = {}
+	local seats: { Camp } = {}
 	for _, entry in WorldModels.active(true) do
 		local p = entry.placement
 		local c = p.camp
@@ -669,7 +672,8 @@ function WorldModels.camps(areaId: string): { Camp }
 					kind = c.upperKind or c.kind,
 				}
 			end
-			table.insert(found, {
+			local first = plazas[1]
+			table.insert(if Absorbed.at(p.map, first[1], first[2]) then seats else found, {
 				entry = entry,
 				area = c.area,
 				kind = c.kind,
@@ -679,6 +683,9 @@ function WorldModels.camps(areaId: string): { Camp }
 				upper = upper,
 			})
 		end
+	end
+	for _, camp in seats do
+		table.insert(found, camp)
 	end
 	campCache[areaId] = found
 	return found

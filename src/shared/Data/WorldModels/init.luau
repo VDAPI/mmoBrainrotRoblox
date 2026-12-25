@@ -744,7 +744,8 @@ local PLACEMENTS: { Placement } = {
 		replacesBuilds = { "caravanGrave" },
 		sites = { "caravanGrave", "caravanChest" },
 		camp = {
-			area = "ashen_oasis",
+			-- 2026-12-25: a second seat of the Flats' one large ground (the oasis's own before)
+			area = "ashen_flats",
 			kind = "wasteHyena",
 			plaza = { { 6, -36, 17 } },
 			elite = { x = 10, y = 52, r = 13.5, variant = "elite" },
@@ -1320,7 +1321,8 @@ table.insert(PLACEMENTS, {
 	deck = 0.5, -- the paving over the terrain: the bridge, the street, the market, the moat's apron
 	sites = { "ruinsGate", "ruinsSquare" },
 	camp = {
-		area = "ashen_burntruins",
+		-- 2026-12-25: a second seat of the Golem Fields' one large ground (the ruins' own before)
+		area = "ashen_golemfields",
 		kind = "fireImp",
 		plaza = { { 0, -23, 14.5 } }, -- the street's mouth into the market
 		elite = { x = 25.9, y = -1.8, r = 11, variant = "elite" }, -- the market's east side
@@ -2111,7 +2113,8 @@ table.insert(PLACEMENTS, {
 	replacesBuilds = { "basiliskDen", "Detail_StoneBeast_1", "Detail_StoneBeast_2", "Detail_StoneBeast_3" },
 	sites = { "basiliskDen", "basiliskJaw" },
 	camp = {
-		area = "ashen_ashroad",
+		-- 2026-12-25: a second seat of the Crags' one large ground (the Ash Road's before, whose ground moved east)
+		area = "ashen_crags",
 		kind = "basilisk",
 		plaza = { { 0, -48, 14.9 } },
 		elite = { x = 0, y = -16, r = 17, variant = "elite" },

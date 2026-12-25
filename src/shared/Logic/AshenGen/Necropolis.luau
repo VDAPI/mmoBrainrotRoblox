@@ -189,7 +189,6 @@ end
 function Necropolis.all(env: Env.Env, out: { Build })
 	pyramid(env, out)
 	procession(env, out)
-	courtyard(env, out, "courtyardWest")
 	courtyard(env, out, "courtyardEast")
 	rockTombs(env, out)
 	local d = env.T.shape.plateaus[2]

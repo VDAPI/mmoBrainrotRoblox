@@ -397,7 +397,7 @@ return {
 		{ 785, 55, 36.0996, false, "Basalt" },
 		{ 792, 137, 35.9774, false, "Basalt" },
 		{ 778, 219, 2.3714, false, "Sand" },
-		{ 785, 301, 12.7046, false, "Asphalt" },
+		{ 785, 301, 12.7046, false, "Sand" },
 		{ 792, 383, 16.1010, false, "Sand" },
 		{ 778, 465, 10.4366, false, "Sand" },
 		{ 785, 547, 10.7889, false, "Sand" },
