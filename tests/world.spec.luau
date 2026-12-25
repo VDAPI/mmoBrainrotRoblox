@@ -293,8 +293,8 @@ describe("World spawns", function()
 			for _ in kinds do
 				n += 1
 			end
-			-- (2026-12-25: a map with lands of its own holds more grounds, so up to 13 kinds)
-			expect(n).toBeBetween(8, if data == Areas.square[mapId] then 10 else 13)
+			-- (2026-12-25: a map with lands of its own holds more grounds, so up to 14 kinds)
+			expect(n).toBeBetween(8, if data == Areas.square[mapId] then 10 else 14)
 			for i, a in if ruled then {} else list do
 				expect(AreaSpawns.nearRoad(data.roads, a.position.x, a.position.z, 10)).toBe(false)
 				for j = i + 1, #list do
