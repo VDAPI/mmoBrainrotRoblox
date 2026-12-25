@@ -20,6 +20,7 @@ local BoarStyle = require("./MonsterStyles/Boar") :: any
 local FelidStyle = require("./MonsterStyles/Felid") :: any
 local HareStyle = require("./MonsterStyles/Hare") :: any
 local MammothStyle = require("./MonsterStyles/Mammoth") :: any
+local StagStyle = require("./MonsterStyles/Stag") :: any
 local ToadStyle = require("./MonsterStyles/Toad") :: any
 local Pace = require("../Util/Pace")
 
@@ -5971,7 +5972,13 @@ local STYLES: { [string]: Style } = {
 
 -- the kinds given a skeleton on 2026-12-23, a file each
 for id, made in
-	{ felid = FelidStyle, hopper = HareStyle, toadling = ToadStyle, basilisk = BasiliskStyle } :: { [string]: any }
+	{
+		felid = FelidStyle,
+		hopper = HareStyle,
+		toadling = ToadStyle,
+		basilisk = BasiliskStyle,
+		stag = StagStyle, -- (2026-12-25, spectralStag)
+	} :: { [string]: any }
 do
 	STYLES[id] = made
 end
