@@ -1,2 +1,3 @@
-MIASTO R45 (2026-12-25): Plac Czterech Sciezek. 1 plik, ta sama nazwa, podmienic w Kit.city:
-  city_pathsquare_01.glb   plac v7: drogowskaz osobno od latarni i z jasnymi tablicami, bez zielonych plyt na schodach i murkach (zastepuje v6)
+MIASTO R45 (2026-12-25): 2 pliki, te same nazwy, podmienic w Kit.city:
+  city_pathsquare_01.glb     Plac Czterech Sciezek v7: drogowskaz osobno od latarni i z jasnymi tablicami, bez zielonych plyt (zastepuje v6)
+  city_wagonstation_01.glb   Stacja Wozow: tablice drogowskazu maja znow jasne pola i napisy (byly odwrocone, w grze czarne)

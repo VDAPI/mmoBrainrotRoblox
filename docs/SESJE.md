@@ -18904,3 +18904,4 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## miasto R45 (2026-12-25): domy w pięciu zestawach kolorów, drogowskaz na Placu Czterech Ścieżek
 - `Data/Kit` HOUSE_PAINTS, `Logic/KitPick.paint`, `Util/KitAssets` (kolory z wyboru), test w `tests/kitpaint.spec`.
 - `art/zespol/miasto/plac-sciezek` v07b, dane `Data/Town/Models/city_pathsquare_01`, `Data/Town/floors`; plik do importu w `art/zespol/miasto/do_importu`.
+- `art/zespol/miasto/stacja-wozow` v3: jasne pola i napisy tablic drogowskazu były odwrócone (Roblox ich nie rysował); drugi plik do importu.
