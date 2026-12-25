@@ -241,6 +241,8 @@ class Baked:
         me.polygons.foreach_set("use_smooth", smooth_)
         at = me.attributes.new("slot", "INT", "FACE")
         at.data.foreach_set("value", slots)
+        two = np.array([float(getattr(p, "two_sided", False)) for p in st.pieces], np.float32)[self.piece]
+        me.attributes.new("two_sided", "FLOAT", "POINT").data.foreach_set("value", two)
         self.sharpen(me)
         self.ob = bpy.data.objects.new(name, me)
         bpy.context.scene.collection.objects.link(self.ob)
@@ -363,7 +365,13 @@ def pbr(name, paths, roblox=False):
     cut.use_clamp = True
     nt.links.new(geo.outputs["Backfacing"], cut.inputs[0])
     nt.links.new(ray.outputs["Is Shadow Ray"], cut.inputs[1])
-    nt.links.new(cut.outputs[0], mix.inputs[0])
+    # (a piece with an inner side of its own, `two_sided`, stays solid: its back face stands for that side, 0.008 behind it,
+    # which Cycles paints black through the clear face)
+    two, one = nt.nodes.new("ShaderNodeAttribute"), nt.nodes.new("ShaderNodeMath")
+    two.attribute_name, one.operation, one.use_clamp = "two_sided", "SUBTRACT", True
+    nt.links.new(cut.outputs[0], one.inputs[0])
+    nt.links.new(two.outputs["Fac"], one.inputs[1])
+    nt.links.new(one.outputs[0], mix.inputs[0])
     nt.links.new(b.outputs[0], mix.inputs[1])
     nt.links.new(tr.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], nt.nodes["Material Output"].inputs["Surface"])

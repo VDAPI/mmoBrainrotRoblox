@@ -361,17 +361,6 @@ class GoldGriffin(GriffinSet):
         self.gem("rubyn", q + m * 0.055, m, 0.07, b, "Lancuch")
 
     # ------------------------------------------------------------------------------------------------ legs and tail
-    def limb(self, sd, front):
-        m, p = self.st.m, self.st.m.pos
-        a, b = ((V(0.59, 0.42, -1.67), V(0.66, 1.42, -1.42)) if front else (V(1.09, 0.42, 1.64), V(0.90, 1.32, 1.86)))
-        a, b = a * [sd, 1, 1], b * [sd, 1, 1]
-        mask = (np.sign(p[:, 0]) == sd) & (p[:, 1] < 1.9) & ((p[:, 2] < 0) == front) & ~self.tail
-        nv, nu = 24, 32
-        s, t = np.linspace(0, 1, nv), np.linspace(0, 2 * math.pi, nu)
-        org = np.repeat((a + s[:, None] * (b - a))[:, None], nu, 1)
-        d = np.broadcast_to(np.stack([np.sin(t), 0 * t, -np.cos(t)], -1), (nv, nu, 3))
-        return L.Shell(m, L.face_mask(m, mask), org, d, reach=0.7, soft=1.4), mask & (p[:, 1] > 0.4)
-
     def greaves(self):
         """Fluted shin plates, open behind and closed by two straps, a gilt spur feather on the outer side."""
         st = self.st

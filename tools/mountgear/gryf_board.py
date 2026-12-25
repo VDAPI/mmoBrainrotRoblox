@@ -276,6 +276,10 @@ def run(h, baked, paths, a, frames, info):
             ("nasada skrzydel z gory", 168, 46, (0, 3.9, -0.5), 2.3), ("szczelina, bok", 90, 4, (0, 3.0, -0.85), 2.3),
             ("szczelina, 3/4 przod", 50, 14, (0.6, 3.1, -0.85), 2.4), ("drugi bok, 3/4 tyl", 235, 18, (-0.6, 3.2, -0.8), 2.6))],
               f"{CFG['title']} {v}: nasada skrzydel i szczelina za naramiennikiem w galopie")
+    if want("gallop"):  # the gap behind the shoulder plate in every frame of the gallop, from both sides
+        views("galop_klatki", (420, 380), 14, 10, [(f"{g}{lab}", y, p, t, 2.4, by[g], None) for lab, y, p, t in (
+            ("", 90, 4, (0, 3.0, -0.9)), (", drugi bok", 235, 18, (-0.6, 3.1, -0.85))) for g in [f"galop{i}" for i in range(10)]],
+              f"{CFG['title']} {v}: szczelina za naramiennikiem, wszystkie klatki galopu")
     if want("capes"):
         views("peleryny", (560, 520), 16, 4, [(f"{nm.replace('_', ' ')}, {g}", y, 24, (0, 4.1, 0.7), 6.4, fr, nm) for nm in CAPES for g, fr in (("stoi", stand), ("galop", gal)) for y in (180, 145)],
               f"{CFG['title']} {v}: trzy najszersze i najdluzsze peleryny gry")
