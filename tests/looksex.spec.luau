@@ -7,6 +7,7 @@ local CharacterFactory = require("../src/shared/Logic/CharacterFactory")
 local CharacterLook = require("../src/shared/Logic/CharacterLook")
 local ClassLooks = require("../src/shared/Data/ClassLooks")
 local OutfitsB = require("../src/shared/Data/OutfitsB")
+local OutfitsK = require("../src/shared/Data/OutfitsK")
 local Rng = require("../src/shared/Logic/Rng")
 local Test = require("./Test")
 
@@ -191,5 +192,19 @@ describe("Man and woman: the drawn look", function()
 				)
 			end
 		end
+	end)
+
+	it("has a woman's cut with the hinges and glows of the man's", function()
+		for id, cut in OutfitsK.outfits do
+			local def = OutfitsB.outfits[id]
+			expect(`{id} {def ~= nil}`).toBe(`{id} true`)
+			for name in def.swing or {} do
+				expect(`{name} {cut.swing ~= nil and cut.swing[name] ~= nil}`).toBe(`{name} true`)
+			end
+			expect(`{id} {cut.glow ~= nil}`).toBe(`{id} {def.glow ~= nil}`)
+			expect(`{id} {#(cut.glows or {})}`).toBe(`{id} {#(def.glows or {})}`)
+		end
+		expect(OutfitsK.of("baza_mag_skryba")).toBe(OutfitsK.outfits.baza_mag)
+		expect(OutfitsK.of("no_such_outfit")).toBe(nil)
 	end)
 end)

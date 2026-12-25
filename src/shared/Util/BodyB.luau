@@ -10,7 +10,8 @@
 -- model, so the look can go back to the block body; a model without them takes the mannequin's. Without the asset
 -- (or a part of it) nothing is swapped. Looks only.
 -- Owner 2026-12-25: a woman wears body_k (Data/BodyK, the same bones and heights, other widths), a man body_b; while
--- body_k is not in the place a woman wears body_b too. The outfits are sewn on body_b and grow with the parts.
+-- body_k is not in the place a woman wears body_b too. An outfit is sewn on body_b; on body_k it is worn in its woman's
+-- cut (Data/OutfitsK, lbk_* / kbk_*: a layer sewn on body_b hardly narrows on her cage), the man's when it has none.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -20,6 +21,7 @@ local BodyLooks = require("../Data/BodyLooks")
 local OutfitDye = require("../Logic/OutfitDye")
 local OutfitDyes = require("../Data/OutfitDyes")
 local OutfitsB = require("../Data/OutfitsB")
+local OutfitsK = require("../Data/OutfitsK")
 
 local BodyB = {}
 
@@ -184,6 +186,28 @@ function BodyB.layer(asset: string): Accessory?
 		return template
 	end
 	return nil
+end
+
+-- The name of a layer, a kit or a kit's piece in the woman's cut ("lb_x" -> "lbk_x", "kb_x" -> "kbk_x").
+function BodyB.womanName(name: string): string
+	return (string.gsub(name, "^([lk]b)_", "%1k_", 1))
+end
+
+-- The woman's kit of an outfit when all of her cut is in the place (nil: she wears the man's cut).
+function BodyB.womanKit(outfit: string): Instance?
+	local def = OutfitsB.outfits[outfit]
+	local f = folder()
+	local kit = if def and f and OutfitsK.of(outfit) then f:FindFirstChild(BodyB.womanName(def.kit)) else nil
+	if not def or not kit then
+		return nil
+	end
+	for _, asset in def.layers do
+		if not BodyB.layer(BodyB.womanName(asset)) then
+			warnOnce(`cut:{outfit}`, `no {BodyB.womanName(asset)}: a woman wears the man's cut of {outfit}`)
+			return nil
+		end
+	end
+	return kit
 end
 
 -- Whether a B outfit can be worn: the body, its kit and every layer in the place (a missing layer would leave the

@@ -341,6 +341,7 @@ local M = {
 		["Data/LowCover"] = "wygląd", -- 2026-12-25: where the plants stay low, so nothing hides the monsters
 		["Data/Locomotion"] = "wygląd", -- W08: base motion clips of player characters
 		["Data/BodyLooks"] = "wygląd", -- W09: the base body, its scale and the Roblox hairstyles
+		["Data/OutfitsK"] = "wygląd", -- owner 2026-12-25: the hinges and glows of the outfits' woman's cut
 		["Data/BodyK"] = "wygląd", -- owner 2026-12-25: the woman's body parts and attachments
 		["Data/Sfx"] = "wygląd", -- S111: sound effect keys (ids, volume, pitch, roll-off)
 		["Data/AudioIds"] = "wygląd", -- owner 2026-12-08: ids of the owner's own sound uploads

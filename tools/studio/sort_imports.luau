@@ -68,6 +68,7 @@ local ROUTES: { { prefix: string, folder: string } } = {
 	{ prefix = "loot_", folder = "Loot" },
 	{ prefix = "gear_", folder = "MountGear" },
 	{ prefix = "kb_", folder = "BodyB" },
+	{ prefix = "kbk_", folder = "BodyB" }, -- 2026-12-25: the woman's cut (tools/postac/roblox_k.py)
 	{ prefix = "body_b", folder = "BodyB" },
 	{ prefix = "body_k", folder = "BodyB" },
 }
@@ -238,7 +239,7 @@ end
 
 -- Layered clothing (Data/LayeredLooks): every layer's file is named lc_<look>[_<layer>].
 local function layered(name: string): boolean
-	return string.sub(name, 1, 3) == "lc_" or string.sub(name, 1, 3) == "lb_"
+	return string.match(name, "^l[cb]_") ~= nil or string.sub(name, 1, 4) == "lbk_"
 end
 
 -- 2026-12-16: body B as Import 3D makes it (a rig Model with a Humanoid; its parts carry WrapTargets)
@@ -556,6 +557,66 @@ local function fixBodyAttachments(model: Instance, from: string): number
 	return count
 end
 
+-- 2026-12-25: the woman's cut of an outfit (lbk_*, kbk_*: tools/postac/roblox_k.py) comes without maps: each piece takes a
+-- copy of the SurfaceAppearance of the man's piece of the same name. Run over the whole place, so the order of imports
+-- does not matter. Returns how many it dressed and the pieces whose man's piece (or its look) is not in the place.
+local function dressWomanCuts(): (number, { string })
+	local dressed, bare = 0, {}
+	local function base(part: Instance): string
+		return (string.gsub(string.gsub(part.Name, "%.%d+$", ""), "_Node$", ""))
+	end
+	local function dress(piece: MeshPart, man: Instance?, label: string)
+		local look = man and man:FindFirstChildOfClass("SurfaceAppearance")
+		if not look then
+			table.insert(bare, label)
+			return
+		end
+		for _, old in piece:GetChildren() do
+			if old:IsA("SurfaceAppearance") then
+				old:Destroy()
+			end
+		end
+		piece.TextureID = ""
+		look:Clone().Parent = piece
+		dressed += 1
+	end
+	local layers = assets:FindFirstChild("Layered")
+	for _, item in if layers then layers:GetChildren() else {} do
+		local piece = if string.sub(item.Name, 1, 4) == "lbk_" then item:FindFirstChild("Handle") else nil
+		if layers and piece and piece:IsA("MeshPart") then
+			local man = layers:FindFirstChild("lb_" .. string.sub(item.Name, 5))
+			dress(piece, man and man:FindFirstChild("Handle"), item.Name)
+		end
+	end
+	local kits = assets:FindFirstChild("BodyB")
+	for _, kit in if kits then kits:GetChildren() else {} do
+		if not kits or string.sub(kit.Name, 1, 4) ~= "kbk_" then
+			continue
+		end
+		-- Import 3D may keep a piece's name on the Model round it
+		local function pieces(of: Instance?): { [string]: MeshPart }
+			local out: { [string]: MeshPart } = {}
+			for _, d in if of then of:GetDescendants() else {} do
+				if d:IsA("MeshPart") then
+					out[base(d)] = d
+					local holder = d.Parent
+					if holder and holder ~= of and holder:IsA("Model") then
+						out[base(holder)] = d
+					end
+				end
+			end
+			return out
+		end
+		local men = pieces(kits:FindFirstChild("kb_" .. string.sub(kit.Name, 5)))
+		for name, piece in pieces(kit) do
+			if string.sub(name, 1, 4) == "lbk_" then
+				dress(piece, men["lb_" .. string.sub(name, 5)], name)
+			end
+		end
+	end
+	return dressed, bare
+end
+
 local moved: { [string]: { string } } = {}
 local left: { string } = {}
 for _, item in workspace:GetChildren() do
@@ -741,6 +802,15 @@ for _, model in if faceFolder then faceFolder:GetChildren() else {} do
 		if made > 0 then
 			print(`[sort_imports] {model.Name}: {made} textures now let the look's colour through`)
 		end
+	end
+end
+local okCuts, dressed, bare = pcall(dressWomanCuts)
+if not okCuts then
+	warn(`[sort_imports] the woman's cuts not dressed: {dressed}`)
+elseif dressed > 0 or #bare > 0 then
+	print(`[sort_imports] woman's cuts: {dressed} pieces took the look of the man's`)
+	if #bare > 0 then
+		warn(`[sort_imports] no look for: {table.concat(bare, ", ")}`)
 	end
 end
 if recording then

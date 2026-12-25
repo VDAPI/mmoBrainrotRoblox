@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollectionService = game:GetService("CollectionService")
 
 local BodyB = require("./BodyB")
+local BodyK = require("../Data/BodyK")
 local BodyLooks = require("../Data/BodyLooks")
 local CharacterLook = require("../Logic/CharacterLook")
 local ClassKit = require("../Logic/ClassKit")
@@ -28,6 +29,7 @@ local HeadPieces = require("../Logic/HeadPieces")
 local LookBuild = require("./LookBuild")
 local MarkerFrame = require("./MarkerFrame")
 local OutfitsB = require("../Data/OutfitsB")
+local OutfitsK = require("../Data/OutfitsK")
 local WornLight = require("./WornLight")
 
 local AvatarBuild = {}
@@ -2336,16 +2338,22 @@ end
 -- kit's rigid pieces; on a preview or a rigid figure (no layered clothing fits there) every piece of the kit, the
 -- layers cut by body part. Each piece is welded where it stood on body B at rest, grown with its part (the sliders).
 -- The lit gem: a Neon ball with a PointLight (R04: Neon only when the glow has no light). `tint`: the dye on the main
--- cloth (R11, BodyB.dye), the same on the layers and the pieces.
+-- cloth (R11, BodyB.dye), the same on the layers and the pieces. On the woman's body: her cut of it, when there is one.
 local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean, tint: string?, bareHead: boolean?)
 	local def = OutfitsB.outfits[id]
-	local kit = BodyB.kit(id)
+	local womanKit = if BodyB.wornModel(ctx.model) == BodyB.WOMAN then BodyB.womanKit(id) else nil
+	local kit = womanKit or BodyB.kit(id)
 	if not def or not kit then
 		return
 	end
+	local cut: OutfitsK.Outfit = (if womanKit then OutfitsK.of(id) else nil) or def
+	local parts = if womanKit then BodyK.parts else OutfitsB.parts
+	local function named(name: string): string
+		return if womanKit then BodyB.womanName(name) else name
+	end
 	if not standIns then
 		for k, asset in def.layers do
-			local template = BodyB.layer(asset)
+			local template = BodyB.layer(named(asset))
 			if template then
 				local clone = template:Clone()
 				LookBuild.stripScripts(clone)
@@ -2373,8 +2381,13 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean, tint: strin
 			continue
 		end
 		local to = ctx.part(partName)
-		local rest = OutfitsB.parts[partName]
-		local source = if frame and to and rest and (standIns or def.rigid[name]) then kitPiece(kit, name) else nil
+		local rest = parts[partName]
+		local source = if frame
+				and to
+				and rest
+				and (standIns or def.rigid[name])
+			then kitPiece(kit, named(name))
+			else nil
 		if not source or not frame or not to or not rest then
 			continue
 		end
@@ -2399,23 +2412,23 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean, tint: strin
 		item.Massless = true
 		item.Parent = ctx.folder
 		local seat = CFrame.new(offset.Position * grow) * offset.Rotation
-		local swing = def.swing and def.swing[name]
+		local swing = cut.swing and cut.swing[name]
 		if swing then
 			swingWeld(item, to, seat, swing, grow)
 		else
 			weld(item, to, seat)
 		end
 	end
-	local glows: { OutfitsB.Glow } = table.clone(def.glows or {})
-	if def.glow then
-		table.insert(glows, def.glow)
+	local glows: { OutfitsB.Glow } = table.clone(cut.glows or {})
+	if cut.glow then
+		table.insert(glows, cut.glow)
 	end
 	for _, glow in glows do
 		if bareHead and glow.part == "Head" then
 			continue
 		end
 		local to = ctx.part(glow.part)
-		local rest = OutfitsB.parts[glow.part]
+		local rest = parts[glow.part]
 		if not to or not rest then
 			continue
 		end
