@@ -24,6 +24,15 @@ v4 (R25, critic v3 = 3.8): the disc is cut straight behind the sills (its round 
 dark strip), narrow shallow joints on the approaches, the knight raises a guardless broadsword clear of the crowd, a
 30% larger censer at arm's length, boots for the huntress, a cooler green lane in small slabs, light 1 at z 17.
 
+v5 (R30, fourth review of the town): the statues' plinth is 35% taller (statues up by 2.63 with it, same size): two
+octagonal steps in the upper bowl, a shaft with the class emblems, a three-course cornice; four iron fire bowls on
+corbels at its corners between the statues; the slab at the foot of the Great Stairs is a flush threshold now.
+
+v6 (R34, critic 3.4: small from the street): statues 1.5 times bigger (21 studs) in paler stone, the plinth's top at
+15.6 (was 10.13) with a cornice flaring over the upper bowl, cloaks wrapped round the bodies so the four stand close
+without touching, bigger fire bowls; only the two southern bowls carry a light. Everything outside the basin's inner
+edge is v5 to the vertex (check_v06.py).
+
 Local frame (Blender, Z up; the GLB is Y up, Blender -Y becomes glTF +Z): plaza centre at the origin, paving z = 0.
 Exits: south (-Y) Great Stairs -> Hunter / rynek; east (+X) -> Priestess / Sanktuarium; north (+Y) -> Knight /
 koszary; west (-X) -> Mage / Iglica. One mesh per Roblox material: object names `<part>__<RobloxMaterial>`.
@@ -37,14 +46,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import lantern_lib as LL  # noqa: E402
 
-VER = 'v04'
+VER = 'v06'
 argv = sys.argv[1:]
 RENDER = '--no-render' not in argv
-SHOTS = [1, 2, 13, 14]
-SAMPLES = 32
-RES = (1280, 720)
+SHOTS = [16, 17]
+SAMPLES = 16
+RES = (1120, 630)
 OUT = HERE  # renders; checks go to --out
-SHOT_NO = {13: 3, 14: 4}  # v04_3 knight, v04_4 priestess
+SHOT_NO = {16: 1, 17: 2}  # from the paving, from the street 95 studs away
 if '--out' in argv:
     OUT = argv[argv.index('--out') + 1]
 if '--shots' in argv:
@@ -66,12 +75,12 @@ MATS = {
     'drewno': ('#3B2A1F', 0.88, 0.0, 0, 'Wood', 1),
     'metal': ('#1E1E22', 0.5, 0.6, 0, 'SmoothPlastic', 1),
     'zloto': ('#C9A050', 0.4, 0.85, 0, 'SmoothPlastic', 1),
-    'posag': ('#B7B2A6', 0.88, 0.0, 0, 'Slate', 1),  # pale statue stone
+    'posag': ('#C0BCB2', 0.88, 0.0, 0, 'Slate', 1),  # v6: 15% lighter than kamien_jasny, the lightest wall stone
     'braz': ('#B08D55', 0.45, 0.3, 0, 'Metal', 1),  # rubbed bronze: the class attributes, helm, belts, jugs
     'patyna': ('#6F9180', 0.88, 0.0, 0, 'Slate', 1),  # verdigris: cloaks, hoods, shield field
     'woda': ('#17585F', 0.06, 0.0, 0, 'Glass', 1),
     'woda_spad': ('#A9D2D4', 0.25, 0.0, 0, 'Glass', 0.32),
-    'okna': ('#FFB35C', 0.6, 0.0, 4.0, 'Neon', 1),
+    'okna': ('#FFB35C', 0.6, 0.0, 1.25, 'Neon', 1),
     'mech': ('#3F5B33', 1.0, 0.0, 0, 'Grass', 1),
     'trawa': ('#557A45', 1.0, 0.0, 0, 'Grass', 1),
     'ziemia': ('#5F5242', 1.0, 0.0, 0, 'Ground', 1),
@@ -705,6 +714,33 @@ def approach(deg, width, r0, rows, step, segs, zfun):
                   EXIT_MAT[deg] if mid else rng.choice(('plyty', 'plyty_jasne', 'kamien')))
 
 
+def apron(M, u0, u1, h, z):
+    """v5: threshold at the foot of the Great Stairs, one low riser under the last tread, level with the street. Its
+    edge is one course of solid stone 2.7 deep: no bed in sight, nothing juts out."""
+    rng = random.Random(33)
+    e = 1.1
+    block(M, u0, u1 - 0.3, z - 1.2, z - 0.06, -h + 0.3, h - 0.3, 'fuga', sides=False, back=False)
+    n = 6
+    for i in range(n):  # front course
+        a, b = -h + 2 * h * i / n, -h + 2 * h * (i + 1) / n
+        block(M, u1 - e, u1, z - 2.7, z, a + (0.03 if i else 0), b - (0.03 if i < n - 1 else 0),
+              ('kamien', 'kamien_jasny')[i % 2], back=True)
+    for s in (-1, 1):  # sides
+        w0, w1 = sorted((s * h, s * (h - e)))
+        um = u0 + (u1 - e - u0) * 0.52
+        for k, (a, b) in enumerate(((u0, um), (um + 0.05, u1 - e - 0.05))):
+            block(M, a, b, z - 2.7, z, w0, w1, ('kamien_jasny', 'kamien')[k], back=True)
+    rows = 3
+    st = (u1 - e - u0) / rows
+    hi = h - e - 0.06
+    for i in range(rows):
+        cols = [-hi, -4.0, -1.4, 1.4, 4.0, hi] if i % 2 else [-hi, -3.2, -1.4, 1.4, 3.2, hi]
+        for w0, w1 in zip(cols, cols[1:]):
+            mid = -1.5 < w0 and w1 < 1.5
+            block(M, u0 + i * st + 0.03, u0 + (i + 1) * st - 0.03, z - 0.2, z, w0 + 0.03, w1 - 0.03,
+                  'sciezka_zielona' if mid else rng.choice(('plyty', 'plyty_jasne', 'kamien')), back=True)
+
+
 def exits():
     # Great Stairs, south: 10 steps, landing, 10 steps (z 0 -> -5 -> -10)
     flight(-90, 14.0, 0.0, -5.0, R0 - 0.4, R0 + 11.6)
@@ -725,7 +761,7 @@ def exits():
         box((c.x, c.y, -3.0), (1.5, 1.5, 1.5), 'kamien_ciemny')
         bollard(c.x, c.y, -2.25)
     flight(-90, 14.0, -5.0, -10.0, R0 + 16.6, R0 + 28.6)
-    approach(-90.0, 14.0, R0 + 28.6, 4, 1.6, (2, 2), lambda x, y: -10.32)
+    apron(M, R0 + 28.6, R0 + 35.0, 7.7, -10.3)
     # east and west: down to the terrain; north: up to the hill terrace
     for d in (0.0, 180.0):
         g = gout(*polar(R0 + 5.5, d)[:2]) + 0.3
@@ -788,15 +824,21 @@ def emblem(kind, M, size, depth=0.08, mat='zloto'):
 
 # ------------------------------------------------------------------------------------------------------- statues
 
-H = 14.0  # statue height (studs), v3: 40% taller
-PED_R = 4.7  # statue pedestal centre distance from the fountain axis
-PED_TOP = 7.5
+H = 21.0  # statue height (studs), v6: 14 * 1.5
+PED_R = 6.1  # statue pedestal centre distance from the fountain axis
+PED_TOP = 15.6  # v5: 10.13
 CLASSES = [  # facing (deg) = its exit, side of the attribute arm (local x), kind
     ('hunter', -90.0, 1),
     ('cleric', 0.0, 1),
     ('warrior', 90.0, -1),
     ('mage', 180.0, 1),
 ]
+PARTS = {}  # name -> vertices: the pieces the check tests against each other
+
+
+def verts_from(old):
+    # not by index: bmesh reuses the slots of deleted vertices
+    return [v for v in bm.verts if v not in old]
 
 
 def cloak(W, z_top, z_end, w0, w1, y0=0.085, th=0.016, folds=7, nu=6, nv=4, mat='patyna'):
@@ -805,6 +847,7 @@ def cloak(W, z_top, z_end, w0, w1, y0=0.085, th=0.016, folds=7, nu=6, nv=4, mat=
         z = z_top - (z_top - z_end) * v
         y = y0 + 0.07 * v + 0.022 * math.sin(u * math.pi * folds) * (0.25 + v)
         y += 0.04 * math.sin(v * math.pi) * (1 - abs(u - 0.5) * 2)
+        y -= 0.09 * v * (2 * u - 1) ** 2  # v6: the sides wrap forwards, clear of the neighbours
         return W @ Vector((x, y, z))
     sheet(P, nu, nv, th, mat)
 
@@ -854,7 +897,7 @@ def statue(kind, face_deg, a):
             limb(p, q, r0, r1, PA, M=F, seg=8)
 
     if robe:  # pleated robe to the ground
-        k = 0.165 if kind == 'mage' else 0.155
+        k = 0.153 if kind == 'mage' else 0.147
         loft([(0, 0.01, 0.0, k, k * 0.95, 0.09), (0, 0.008, 0.03, k * 0.97, k * 0.92, 0.09),
               (0, 0.004, 0.25, 0.125, 0.112, 0.07), (0, 0, 0.45, 0.1, 0.085, 0.04), (0, 0, 0.585, 0.08, 0.064, 0.0)],
              ST, W, n=16, smooth=False)
@@ -961,7 +1004,7 @@ def statue(kind, face_deg, a):
         loft([(0, -0.1, 0.67, 0.006, 0.006), (0, -0.098, 0.75, 0.026, 0.018), (0, -0.075, 0.83, 0.04, 0.026),
               (0, -0.045, 0.888, 0.04, 0.026)], ST, W, n=8, smooth=False)  # beard
         # staff leaning outwards, a glowing orb in a crown of prongs
-        foot, top = V(a * 0.165, -0.085, 0.0), V(a * 0.315, -0.165, 1.2)
+        foot, top = V(a * 0.162, -0.08, -0.0125), V(a * 0.315, -0.165, 1.2)
         u = (top - foot).normalized()
         ha = foot + u * 0.72
         arm(sa, V(a * 0.215, -0.02, 0.65), ha, sleeve=True)
@@ -981,7 +1024,7 @@ def statue(kind, face_deg, a):
         arm(so, V(-a * 0.2, -0.05, 0.64), hb, sleeve=True)
         for j in range(4):
             limb(hb, hb + V((j - 1.5) * 0.022, -0.012, 0.062), 0.0095, 0.006, ST, M=W, seg=4)
-        limb((0, -0.082, 0.56), (0, -0.165, 0.03), 0.024, 0.036, PA, M=W, seg=6)  # stole down the front
+        limb((0, -0.082, 0.56), (0, -0.138, 0.03), 0.024, 0.03, PA, M=W, seg=6)  # stole down the front
         cloak(W, 0.8, 0.02, 0.24, 0.38, y0=0.09, nv=3)
     else:
         F = head()
@@ -1007,7 +1050,7 @@ def statue(kind, face_deg, a):
         for y in (-0.021, 0.021):
             box((0, y, 0), (0.138, 0.01, 0.18), BR, M=Mb)
         box((0, -0.028, 0), (0.07, 0.008, 0.1), PA, M=Mb)
-        limb((0, -0.08, 0.55), (0, -0.155, 0.03), 0.024, 0.034, PA, M=W, seg=6)
+        limb((0, -0.08, 0.55), (0, -0.133, 0.03), 0.024, 0.03, PA, M=W, seg=6)
         cloak(W, 0.81, 0.03, 0.23, 0.36, y0=0.09, nv=3)
 
 
@@ -1032,7 +1075,7 @@ def wind_rose():
 def jug_stream(face):
     """Bronze jug lying in the front of a statue's pedestal; its water arcs over the upper bowl into the basin."""
     a = face
-    M = T(*polar(PED_R + 2.35, a, 6.75)) @ R(a + 90, 'Z')  # local -Y = outwards; jug lies on the plinth corner
+    M = T(*polar(6.7, a, 6.15)) @ R(a + 90, 'Z')  # local -Y = outwards; jug lies on the upper step
     limb((0, 0.35, 0), (0, -0.2, 0), 0.32, 0.34, 'braz', M=M, seg=10)  # body
     ball((0, -0.05, 0), 0.42, 'braz', M=M, sc=(1, 0.9, 1), u=8, v=5)
     limb((0, -0.4, 0.0), (0, -0.75, 0.05), 0.22, 0.17, 'braz', M=M, seg=8)  # neck
@@ -1040,13 +1083,99 @@ def jug_stream(face):
     pts = []
     for i in range(6):
         t = i / 5
-        r = PED_R + 3.1 + 1.4 * t
-        z = 6.8 + 0.4 * t - 6.25 * t * t
+        r = 7.4 + 1.8 * t
+        z = 6.15 + 0.5 * t - 5.7 * t * t
         pts.append(polar(r, a, z))
     for i, (q0, q1) in enumerate(zip(pts, pts[1:])):
         limb(q0, q1, 0.2 + 0.024 * i, 0.224 + 0.024 * i, 'woda_spad', seg=6, smooth=True, caps=False)
     p = pts[-1]
     cyl((p.x, p.y, 0.93), 0.8, 0.5, 0.12, 'woda_spad', seg=10, smooth=True)  # splash
+
+
+OCT = 1 / math.cos(math.radians(22.5))  # apothem -> corner radius
+BOWL_R, BOWL_Z = 10.0, 15.0  # fire bowls: distance from the axis (on the diagonals), foot
+
+
+def fire_bowl(deg):
+    """Iron bowl on a stone corbel of the plinth: riveted rim, four claws, a flame of five faceted tongues."""
+    M = T(*polar(BOWL_R, deg, 0)) @ R(deg - 90, 'Z')  # local +Y = outwards
+    # corbel: outline (outwards, z) extruded across
+    C = M @ Matrix(((0, -1, 0, 0), (1, 0, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)))
+    prism([(-4.2, 9.6), (-3.4, 10.0), (-0.9, 13.1), (0.75, 13.9), (0.75, 14.5), (-4.2, 14.5)], 1.3, 'kamien', C)
+    prism([(-3.1, 14.5), (0.95, 14.5), (0.95, BOWL_Z), (-3.1, BOWL_Z)], 2.1, 'kamien_jasny', C)
+    old = set(bm.verts)
+    LL.lathe(bm, [(0.62, BOWL_Z), (0.62, BOWL_Z + 0.14), (0.24, BOWL_Z + 0.28), (0.24, BOWL_Z + 0.5),
+                  (0.75, BOWL_Z + 0.66), (1.12, BOWL_Z + 1.02), (1.2, BOWL_Z + 1.22), (1.32, BOWL_Z + 1.22),
+                  (1.32, BOWL_Z + 1.42), (1.08, BOWL_Z + 1.42), (0.9, BOWL_Z + 1.14)], n=8, cap0=True, cap1=True)
+    vs = verts_from(old)
+    bmesh.ops.transform(bm, matrix=T(*polar(BOWL_R, deg, 0)), verts=vs)
+    _paint(vs, 'metal')
+    for j in range(4):  # claws on the rim
+        c = polar(1.24, 90 * j + 45, BOWL_Z + 1.36)
+        limb(c, c + polar(0.16, 90 * j + 45, 0.48), 0.1, 0.02, 'metal', seg=4, M=M, smooth=False)
+    rng = random.Random(int(deg))
+    z = BOWL_Z + 1.12
+    for j in range(5):
+        a = 90 * j + rng.uniform(-18, 18)
+        c = polar(0.0 if j == 4 else 0.52, a, z)
+        h = 2.9 if j == 4 else rng.uniform(1.5, 2.1)
+        w = 0.68 if j == 4 else 0.5
+        lean = polar(rng.uniform(0.05, 0.16), a + 90 if j < 4 else rng.uniform(0, 360))
+        loft([(c.x, c.y, z, w * 0.75, w * 0.75), (c.x + lean.x * 0.4, c.y + lean.y * 0.4, z + h * 0.32, w, w),
+              (c.x + lean.x * 1.6, c.y + lean.y * 1.6, z + h * 0.68, w * 0.5, w * 0.5),
+              (c.x + lean.x * 0.8, c.y + lean.y * 0.8, z + h, 0.03, 0.03)], 'okna', M, n=5, smooth=False)
+    # v6: bowl and flame 1.2 times bigger, scaled from the foot
+    c = Vector(polar(BOWL_R, deg, BOWL_Z))
+    for v in verts_from(old):
+        v.co = c + (v.co - c) * 1.2
+    # one light per southern bowl (seven lights in all): just outside the flame, so it reaches both figures from below
+    if deg > 180:
+        LIGHTS.append((polar(BOWL_R + 3.6, deg, 20.0), 2300, 'misa ognia'))
+
+
+def plinth():
+    """v5: octagon (faces to the exits and to the diagonals) 35% taller than the old diamond: two steps in the bowl, a
+    shaft with a panel and the class emblem over each jug, a cornice in three courses."""
+    def ring(prof, mat):
+        # profile (apothem to the exits, apothem to the diagonals, z)
+        rows = []
+        for a, d, z in prof:
+            t = d * math.sqrt(2) - a
+            pts = [(a, -t), (a, t), (t, a), (-t, a), (-a, t), (-a, -t), (-t, -a), (t, -a)]
+            rows.append([bm.verts.new((x, y, z)) for x, y in pts])
+        fs = []
+        for p, q in zip(rows, rows[1:]):
+            for k in range(8):
+                fs.append(bm.faces.new((p[k], p[(k + 1) % 8], q[(k + 1) % 8], q[k])))
+        for f in fs:
+            c = f.calc_center_median()
+            f.normal_update()
+            n = f.normal
+            out(f, (c.x, c.y, 0) if abs(n.z) < 0.95 else (0, 0, 1 if f.verts[0].co.z > 0 and rows[0][0].co.z < c.z else -1), mat)
+        top = bm.faces.new(rows[-1])
+        out(top, (0, 0, 1), mat)
+        bot = bm.faces.new(rows[0])
+        out(bot, (0, 0, -1), mat)
+    ring([(6.95, 6.9, 4.2), (6.95, 6.9, 5.08), (6.85, 6.8, 5.16)], 'kamien_ciemny')  # wet lower step
+    ring([(6.6, 6.5, 5.1), (6.6, 6.5, 5.7), (6.5, 6.4, 5.78)], 'kamien')
+    ring([(6.35, 6.2, 5.7), (6.35, 6.2, 6.1), (6.1, 5.95, 6.4), (6.1, 5.95, 11.75)], 'kamien_jasny')
+    ring([(6.5, 6.35, 11.6), (6.5, 6.35, 12.1), (7.6, 7.2, 13.1)], 'kamien')  # the flare that carries the figures
+    ring([(7.9, 7.45, 13.05), (7.9, 7.45, 13.55), (9.05, 8.2, 14.4)], 'kamien')
+    ring([(9.3, 8.4, 14.35), (9.3, 8.4, 14.8)], 'kamien_ciemny')
+    ring([(9.75, 8.75, 14.78), (9.75, 8.75, 15.15), (9.6, 8.6, 15.3)], 'kamien_jasny')
+    for kind, face, _ in CLASSES:
+        p = polar(PED_R, face)
+        cyl((p.x, p.y, (15.25 + PED_TOP) / 2), 3.6, 3.5, PED_TOP - 15.25, 'kamien_ciemny', seg=14)
+        M = T(*polar(6.1, face, 9.1)) @ R(face + 90, 'Z') @ S(1.4, 1, 1.75)  # local -Y = outwards
+        prism([(-1.75, -1.12), (1.75, -1.12), (1.75, 1.12), (-1.75, 1.12)], 0.3, 'kamien', M, y0=-0.1)
+        prism([(-1.5, -0.95), (1.5, -0.95), (1.5, 0.95), (-1.5, 0.95)], 0.3, 'kamien_ciemny', M, y0=-0.14)
+        M = T(*polar(6.1, face, 9.1)) @ R(face + 90, 'Z')
+        emblem(kind, M @ T(0, -0.16, 0), 1.4, 0.14)
+        jug_stream(face)
+    for k in range(4):
+        old = set(bm.verts)
+        fire_bowl(45 + 90 * k)
+        PARTS['bowl%d' % (45 + 90 * k)] = verts_from(old)
 
 
 def fountain():
@@ -1076,7 +1205,7 @@ def fountain():
         out(f, (0, 0, 1), 'woda')
     wind_rose()
     # central column and upper bowl (no spill curtain: the water comes from the four jugs)
-    mk(LL.lathe, 'kamien', [(3.2, 0.9), (3.2, 1.3), (2.8, 1.6), (2.7, 3.4), (3.2, 3.6), (5.6, 4.0), (7.3, 4.3),
+    mk(LL.lathe, 'kamien', [(4.2, 0.9), (4.2, 1.3), (3.8, 1.6), (3.7, 3.4), (4.2, 3.6), (5.6, 4.0), (7.3, 4.3),
                             (7.7, 4.6), (7.35, 4.7)], n=8, rot=math.radians(22.5), cap0=False, cap1=False)
     ring_w = [bm.verts.new(polar(7.4, 45 * i + 22.5, 4.55)) for i in range(8)]
     c = bm.verts.new((0, 0, 4.55))
@@ -1084,21 +1213,7 @@ def fountain():
         bm.faces.new((c, ring_w[i], ring_w[(i + 1) % 8]))
     for f in _faces([c]):
         out(f, (0, 0, 1), 'woda')
-    # diamond plinth: corners point at the exits, one statue on each corner, back to back with open space between
-    cyl((0, 0, 3.9), 7.1, 6.9, 2.9, 'kamien_jasny', seg=4)
-    cyl((0, 0, 6.8), 7.3, 7.3, 0.22, 'kamien', seg=4)
-    cyl((0, 0, 3.95), 7.2, 7.2, 0.7, 'kamien_ciemny', seg=4)  # wet dark foot in the bowl
-    for kind, face, _ in CLASSES:
-        p = polar(PED_R, face)
-        cyl((p.x, p.y, 7.02), 2.6, 2.5, 0.48, 'kamien_ciemny', seg=10)
-        cyl((p.x, p.y, 7.36), 2.72, 2.72, 0.14, 'kamien_jasny', seg=10)
-        jug_stream(face)
-    for k in range(4):  # small Neon lamps in stone cups on the plinth between the statues, glowing at their feet
-        c = polar(3.5, 45 + 90 * k)
-        cyl((c.x, c.y, 7.02), 0.42, 0.5, 0.3, 'kamien_ciemny', seg=6)
-        cyl((c.x, c.y, 7.3), 0.3, 0.26, 0.42, 'okna', seg=6)
-    # render watts below the 1000 per Brightness of the lanterns: 2.5 studs from the cloaks inverse square burns them
-    LIGHTS.append((Vector((0, 0, 17.0)), 550, 'nad woda fontanny'))
+    plinth()
     # path discs with gold emblems at the foot of the basin, in front of each statue
     for kind, face, _ in CLASSES:
         p = polar(13.8, face, 0.0)
@@ -1158,7 +1273,9 @@ def build():
     paving()
     fountain()
     for kind, face, side in CLASSES:
+        old = set(bm.verts)
         statue(kind, face, side)
+        PARTS[kind] = verts_from(old)
     wall_ring()
     exits()
     terrain()
@@ -1297,6 +1414,8 @@ def scenery(sc):
         z = gout(x, y)
         d = math.hypot(x, y)
         z += 6.0 * _sstep(120.0, 260.0, d) * math.sin(x * 0.017 + 0.6) * math.cos(y * 0.015)
+        if y < -56.0 or (y < -48.0 and abs(x) < 9):  # the lower town's street, as in the game (tools/kit/town_models.py plac_ground)
+            z = z + (-10.45 - z) * (1 - _sstep(130.0, 220.0, d))
         return z
 
     g = bmesh.new()
@@ -1309,8 +1428,16 @@ def scenery(sc):
             j = (k + 1) % N
             g.faces.new((vv[i][k], vv[i][j], vv[i + 1][j], vv[i + 1][k]))
     # under the Great Stairs and its apron
-    bmesh.ops.create_grid(g, x_segments=1, y_segments=1, size=1, matrix=T(0, -48, -10.3) @ S(12, 18, 1))
+    bmesh.ops.create_grid(g, x_segments=1, y_segments=1, size=1, matrix=T(0, -48, -10.45) @ S(12, 18, 1))
     obj('terrain', g, haze_material('grass', '#3F5B36', 1.0, dist=900.0))
+    st = bmesh.new()  # the street from the stairs and the terrace walls beside them (render only)
+    bmesh.ops.create_grid(st, x_segments=1, y_segments=1, size=1, matrix=T(0, -90, -10.38) @ S(8, 26, 1))
+    obj('street', st, haze_material('street', '#6B6862', 0.95, dist=900.0))
+    tw = bmesh.new()
+    for s_ in (-1, 1):
+        bmesh.ops.create_cube(tw, size=1, matrix=T(s_ * 36, -61, -6) @ S(50, 2, 12))
+        bmesh.ops.create_cube(tw, size=1, matrix=T(s_ * 36, -61, 0.2) @ S(50.6, 2.8, 0.6))
+    obj('terrace', tw, haze_material('terrace', '#7E7B76', 0.95, dist=900.0))
     r = random.Random(4)
     # houses of the town around the plaza
     walls, roofs, wins, stone = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
@@ -1318,7 +1445,7 @@ def scenery(sc):
     for k in range(150):
         a = r.uniform(0, 360)
         d = r.uniform(85, 260)
-        if ang_dist(a, -90) < 9 and d < 100:
+        if ang_dist(a, -90) < 14 and d < 130:
             continue
         x, y = polar(d, a)[:2]
         if any((x - px) ** 2 + (y - py) ** 2 < 15 ** 2 for px, py in placed):
@@ -1356,7 +1483,7 @@ def scenery(sc):
         a = r.uniform(0, 360)
         d = 31.5 + r.expovariate(1 / 26.0)
         x, y = polar(d, a)[:2]
-        if d > 160 or in_exit(a, d, pad=1.5) or (abs(x) < 10 and y < -20) or \
+        if d > 160 or in_exit(a, d, pad=1.5) or (abs(x) < 10 and y < -20) or y < -58 or \
                 any((x - px) ** 2 + (y - py) ** 2 < 8 ** 2 for px, py in placed):
             continue
         z = far(x, y)
@@ -1484,7 +1611,12 @@ def render(sc):
     shots = {
         1: ((-3.0, -44.0, 1.2), (0.0, 0.0, 10.5), 24),  # on the landing of the Great Stairs, player's eyes
         2: ((40.0, -62.0, 44.0), (0.5, -8.0, 3.0), 29),  # game camera, ~35 deg down, from above the stairs
-        16: ((-15.0, -26.5, 6.0), (-0.5, 0.0, 13.0), 27),  # mage and huntress from the paving
+        17: ((0.0, -95.0, -4.4), (0.0, -20.0, 5.5), 24),  # from the street, 95 studs from the monument, eyes at 6
+        18: ((-14.0, -24.0, 6.0), (-0.3, 0.0, 16.6), 24),  # huntress and mage over the fire bowls
+        19: ((9.5, -72.0, -5.5), (2.0, -58.0, -9.8), 26),  # threshold at the foot of the stairs
+        20: ((11.0, 28.0, 6.0), (0.0, 0.0, 22.0), 15),  # knight and priestess over the fire bowls
+        21: ((0.0, -21.0, 6.0), (0.0, 0.0, 8.0), 30),  # plinth close up
+        16: ((-4.5, -30.0, 6.0), (0.0, 0.0, 20.5), 15),  # mage and huntress from the paving
         15: ((0.5, -62.0, -4.0), (0.0, -20.0, 0.0), 24),  # checks: foot of the Great Stairs
         5: ((58.0, -26.0, 14.0), (32.0, 0.0, -1.0), 28),  # east exit
         6: ((15.0, 26.5, 6.0), (0.5, 0.0, 13.0), 27),  # knight and priestess
@@ -1503,10 +1635,13 @@ def render(sc):
         cam_d.lens = lens
         cam_d.clip_end = 4000
         look_at(cam, tgt)
-        sc.render.filepath = os.path.join(OUT, '%s_%d.png' % (VER, SHOT_NO.get(k, k)))
+        sc.render.filepath = os.path.join(OUT, '%s_%d.jpg' % (VER, SHOT_NO.get(k, k)))
+        sc.render.image_settings.file_format = 'JPEG'
+        sc.render.image_settings.quality = 90
         t = time.time()
         bpy.ops.render.render(write_still=True)
         print('RENDER', k, round(time.time() - t, 1), 's')
 
 
-main()
+if __name__ == '__main__':
+    main()
