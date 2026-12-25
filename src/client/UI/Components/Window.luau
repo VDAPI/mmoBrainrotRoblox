@@ -116,7 +116,7 @@ local PLAQUE_GAP = 12
 -- HUD R02: the (?) disc's drawn diameter (the mock-up's 30 at ~85% of 1080p; its target is the ×'s 44).
 local HELP_SIZE = 30
 -- The plaque is the title band less this much (top and bottom together).
-local PLAQUE_MARGIN = 14
+local PLAQUE_MARGIN = 6
 
 -- A title bar button (a stone face, as wide as its one line of text).
 local function headerButton(scope: Scope, action: HeaderAction, compact: Fusion.StateObject<boolean>): Instance

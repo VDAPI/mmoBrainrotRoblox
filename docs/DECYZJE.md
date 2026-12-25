@@ -9146,3 +9146,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (potwory): krab skalny wchodzi do Zatoki Krabów (65%, reszta wrony), jego model jest w grze. Ropuchy z zatoki znikają.
 
 - 2026-12-25 (właściciel: „dźwięk do odbierania nagród jest tragiczny”): odbiór nagrody ma własny klucz `ui.reward`, nie wspólny jingiel `ui.success`.
+- 2026-12-25 (właściciel: tytuł okna wychodził na ramkę, w każdym oknie): wstęga tytułu to trzy rozciągane kawałki obrazka, nie 9-slice (przy zerowym marginesie góra/dół Roblox rysował tylko górną połowę). Tabliczka jest wyższa (pasek mniej 6 px).

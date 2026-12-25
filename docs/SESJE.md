@@ -18895,3 +18895,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Miasto R43 (2026-12-25)
 - `plan.py` (Rynek, ziemia pod Kuźnią), `TownSlopes.SCREE`, `TownFurniture.SCENES` (piekarz i ogródek), posadzka `city_rynek_floor_03` (do importu, art `rynek-podloga` v5). Podgląd w Blenderze, bez Studio.
+
+## Tytuły okien w ramce (2026-12-25)
+- `UI/Wood` (`ribbonArt`, `plaque`), `Components/Window` i `Components/Modal` (`PLAQUE_MARGIN` 6). Podgląd złożony poza grą z obrazka atlasu i fontu, bez Studio.
