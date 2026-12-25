@@ -9207,3 +9207,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   zostały osobno: dzieli je Trakt i Serce, a jeden prostokąt nie obejmie ich bez cudzej ziemi. Pas Traktu (z -40..40) jest niczyj.
 - 2026-12-25 (poziomy w głąb): łowisko z `inward` losuje przy drodze dolne 60% swoich poziomów, a 220 studów od niej górne (`AreaSpawns.levelAt`). `peace` w `Data/Areas` to miejsca wolne tylko od potworów.
 - 2026-12-25 (brakujące drogi): z Wilczego Wąwozu przez Serce i obok Drzewa Serca do Traktu w Wilczych Ostępach, ze Ścieżki Przemytników wschodnim brzegiem bagna do bagiennej ścieżki, ze Starej Sztolni doliną między wydmami do drogi wydm. Obie leśne mają 44 study spokoju.
+- Strój z własnym kołczanem (`lb_*_kolczan*`) chowa go, gdy na plecach jest kołczan z ekwipunku (`LookBuild.isQuiver`): dwa naraz dawały pęk strzał sterczący w bok. Bez kołczana w ekwipunku strój pokazuje swój.

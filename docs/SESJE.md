@@ -18934,3 +18934,5 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Widmowy jeleń i gargulec (2026-12-25)
 - Modele z Blendera, mapy kości i ruch: `Data/MonsterRigs`, `Data/MonsterStyles/Stag`, `Data/MonsterStyles/Gargoyle`, testy `stagmotion`, `gargoylemotion`, import `tools/studio/import_spectral_stag.luau` i `import_gargoyle.luau`. Gatunki są wyłączone do importu. Bez Studio.
+## Kołczan stroju i kołczan z ekwipunku (2026-12-25)
+- `Util/LookBuild.isQuiver`, `Util/AvatarBuild` (`placeOutfitB`), `Util/WeaponBuild.attach`. Miecz przed twarzą na kadrach `porownanie_wojownik` to sam klip biegu na figurze bez chwytu z gry, bez zmian w kodzie. Bez Studio.
