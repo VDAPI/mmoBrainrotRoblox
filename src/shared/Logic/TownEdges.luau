@@ -7,7 +7,9 @@
 
 local Furniture = require("./TownGen/Furniture")
 local Rng = require("./Rng")
+local MerchantMeadow = require("../Data/Town/merchantMeadow")
 local Town = require("../Data/Town")
+local TownGeom = require("./TownGeom")
 local TownSigns = require("./TownSigns")
 local TownTerrain = require("./TownTerrain")
 
@@ -17,6 +19,7 @@ local TownEdges = {}
 
 TownEdges.GAP = { 6, 18 } -- studs between two clumps of a run ...
 TownEdges.BREAK = { 28, 60 } -- ... and now and then a stretch without any
+TownEdges.OUT_GAP = { 5, 10 } -- on the ways out of the gates, the first sight of the city, without breaks
 TownEdges.HALF = 2.4 -- half a clump's length along the edge
 TownEdges.LEVEL = 0.4 -- the most the ground varies under it
 
@@ -42,10 +45,26 @@ function TownEdges.place(city: any): { { Clump } }
 	for _, lamp in city.lamps do
 		table.insert(points, { lamp.x, lamp.z, 3 })
 	end
+	for _, lamp in MerchantMeadow.lamps do
+		table.insert(points, { lamp[1], lamp[2], 3 })
+	end
 	for _, p in city.furniture do
 		table.insert(points, { p.x, p.z, Furniture.KINDS[p.kind].r + 2 })
 	end
-	local function fits(x: number, z: number, nx: number, nz: number): boolean
+	-- beyond the wall (TownTerrain.isOpen ends at it): off the wall's foot, the moat and the drawbridges
+	local function openOutside(x: number, z: number): boolean
+		if TownGeom.inPoly(city.wall, x, z) or TownGeom.edgeDist(city.wall, x, z) < 8 then
+			return false
+		end
+		for _, road in city.outside.roads do
+			local b = road.bridge
+			if (x - b.x) ^ 2 + (z - b.z) ^ 2 < (b.len / 2 + 2) ^ 2 then
+				return false
+			end
+		end
+		return true
+	end
+	local function fits(x: number, z: number, nx: number, nz: number, out: boolean): boolean
 		for _, p in points do
 			if (x - p[1]) ^ 2 + (z - p[2]) ^ 2 < p[3] ^ 2 then
 				return false
@@ -54,7 +73,7 @@ function TownEdges.place(city: any): { { Clump } }
 		local low, high = math.huge, -math.huge
 		for _, along in { -TownEdges.HALF, 0, TownEdges.HALF } do
 			local ax, az = x - nz * along, z + nx * along
-			if not TownTerrain.isOpen(ax, az, 0.8) then
+			if not (if out then openOutside(ax, az) else TownTerrain.isOpen(ax, az, 0.8)) then
 				return false
 			end
 			if not PAVED[surface(ax - nx * 0.9, az - nz * 0.9)] or surface(ax + nx, az + nz) ~= TownTerrain.LAWN then
@@ -68,8 +87,17 @@ function TownEdges.place(city: any): { { Clump } }
 		return high - low <= TownEdges.LEVEL
 	end
 
-	local runs: { { Clump } } = {}
+	-- miasto R40 (2026-12-25): the paved ways out of the gates too
+	local ways: { { id: string, pts: { { number } }, w: number, out: boolean } } = {}
 	for _, street in city.streets do
+		table.insert(ways, { id = street.id, pts = street.pts, w = street.w, out = false })
+	end
+	for i, way in TownTerrain.waysOut do
+		table.insert(ways, { id = `out{i}`, pts = way.pts :: any, w = way.half * 2, out = true })
+	end
+
+	local runs: { { Clump } } = {}
+	for _, street in ways do
 		for _, side in { 1, -1 } do
 			local rng = Rng.new(Rng.seedOf(`edge:{street.id}:{side}`))
 			local run: { Clump } = {}
@@ -87,7 +115,7 @@ function TownEdges.place(city: any): { { Clump } }
 					local off = street.w / 2 + Rng.float(rng, -0.1, 0.35)
 					local x = a[1] + dx * wait + nx * off
 					local z = a[2] + dz * wait + nz * off
-					if fits(x, z, nx, nz) then
+					if fits(x, z, nx, nz, street.out) then
 						local kind = if last == "B" or Rng.chance(rng, 0.7)
 							then (if Rng.chance(rng, 0.6) then "A" else "C")
 							else "B"
@@ -100,7 +128,9 @@ function TownEdges.place(city: any): { { Clump } }
 							z = round1(z),
 							rot = math.floor(rot + 0.5) % 360,
 						})
-						if Rng.chance(rng, 0.35) then
+						if street.out then
+							wait += Rng.float(rng, TownEdges.OUT_GAP[1], TownEdges.OUT_GAP[2])
+						elseif Rng.chance(rng, 0.35) then
 							wait += Rng.float(rng, TownEdges.BREAK[1], TownEdges.BREAK[2])
 						else
 							wait += Rng.float(rng, TownEdges.GAP[1], TownEdges.GAP[2])

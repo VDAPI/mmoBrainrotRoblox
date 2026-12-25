@@ -597,6 +597,7 @@ end)
 -- are paved too, a little wider than the dirt road they pass into
 local WAY_OUT = 42
 local WAYS_OUT: { Shape } = {}
+TownTerrain.waysOut = WAYS_OUT -- { pts, half }: Logic/TownEdges lines them
 for _, road in city.outside.roads :: { any } do
 	local line: { { number } } = road.pts
 	local pts: { { number } }, left, half = { line[1] }, WAY_OUT, road.w / 2 + 1
