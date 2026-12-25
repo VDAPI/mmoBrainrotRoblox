@@ -235,6 +235,9 @@ BOXES = {
     # the heap in three ledges, the wall behind the seat; the tusks hold nobody
     'cave_grotto_throne_01': [(-11, -6.5, -1, 13, 5.5, 2.2), (-9, -3.5, -1, 8, 5.5, 4.4), (-6.5, -1, -1, 7.5, 5.5, 7.2),
                               (-17, 5.5, -1, 18.5, 9.7, 18)],
+    # R09: the landing's bents (the hatch and the bucket between the last two), the loading stage: its wagons, the bin on its legs, under the skip way
+    'cave_mine_gallery_01': [(-15.6, -11.2, -1, -13.4, 0, 14), (-6, -11.2, -1, -4, 0, 14), (4.5, -11.2, -1, 6.5, 0, 14), (13.4, -11.2, -1, 15.6, 0, 14)],
+    'cave_mine_loader_01': [(3, -11.6, -1, 19, -7, 6.5), (1, -7, -1, 13.4, 3.6, 17), (-14.2, -5.8, -1, 1, 3, 14)],
     'cave_mine_buffer_01': [(-1.3, -4.3, -1, 6.2, 4.3, 5)],
     'cave_mine_rack_01': [(-8.8, -1.6, -1, 8.8, 1.7, 11)],
     'cave_mine_tent_01': [(x - 0.6, -5.6, -1, x + 0.6, -4.4, 10) for x in (-8.4, 0, 8.4)],

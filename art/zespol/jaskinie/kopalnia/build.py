@@ -22,7 +22,7 @@ MERGE = {
     'crib': {'grey': 'stone'}, 'rack': {'iron': 'steel', 'dark': 'wood'}, 'crib_02': {'grey': 'stone'}, 'adit': {'stone': 'ore', 'steel': 'ore', 'iron': 'ore', 'mith': 'ore', 'dark': 'wood'}, 'vein_1': {'stone': 'ore'}, 'vein_2': {'stone': 'ore'}, 'orepile': {'stone': 'ore', 'steel': 'ore'}, 'headframe': {}, 'gateway': {'dark': 'wood', 'steel': 'iron'}, 'tent': {'dark': 'wood', 'leather': 'cloth', 'iron': 'wood'}, 'firepit': {'dark': 'wood', 'stone': 'rust', 'steel': 'iron'},
     'supplies': {'leather': 'wood', 'iron': 'steel'}, 'pipes': {'wood': 'iron'}, 'wagon': {'stone': 'ore'}, 'wagon_02': {'stone': 'ore'}, 'trestle_03': {'stone': 'ore'}, 'props': {'iron': 'wood'}, 'buffer': {'mith': 'ore', 'stone': 'ore', 'iron': 'rust', 'steel': 'rust'}, 'lamppost': {'dark': 'wood', 'stone': 'iron'}, 'bulkhead': {'dark': 'wood'},
     'track_1': {'dark': 'wood'}, 'track_2': {'dark': 'wood'}, 'track_3': {'dark': 'wood'}, 'track_4': {'dark': 'wood'},
-    'stamps': {'stone': 'ore'}, 'tipple': {'stone': 'ore'}, 'pens': {'leather': 'rust', 'dark': 'wood', 'iron': 'steel'}, 'winder': {}, 'headframe': {},
+    'gallery': {'mith': 'ore', 'stone': 'ore', 'steel': 'iron', 'old': 'dark'}, 'loader': {'mith': 'ore', 'stone': 'ore', 'old': 'dark'}, 'stamps': {'stone': 'ore'}, 'tipple': {'stone': 'ore'}, 'pens': {'leather': 'rust', 'dark': 'wood', 'iron': 'steel'}, 'winder': {}, 'headframe': {},
 }
 NOW = ['']
 SH = [None]  # an extra move of everything drawn
@@ -988,6 +988,94 @@ def adit():
     heap('ore', (-4, -3.4, 20.1), 2.2, 1.6, 1.5, 3, None, 4, 1)
 
 
+def gallery():
+    """the old gallery of the Lift Hall (R09), 33 wide, 28 high: a mouth hewn in the rock 15 over the floor (the hole is in the terrain), two timber sets in it with a lamp far in; before it a long landing on four braced bents,
+    a wagon run out on its rails, a windlass over a hatch with the bucket on its rope half way up, a ladder"""
+    for x in (-14.5, -5, 5.5, 14.5):
+        for y0, y1 in ((-10.4, -9.8), (-1.4, -1.6)):
+            a, b = (x, y0, -2), (x, y1, 13.2); beam('wood', a, b, 1.35); band(a, b, (.2, .92) if y0 < -5 else (), 1.35)
+        beam('wood', (x, -11, 13.7), (x, 3, 13.7), 1.3, 1.1); beam('dark', (x + .8, -9.6, 4), (x + .8, -2.6, 12.6), .7); rock('stone', (x, -10.4, -.2), (1.9, 1.5, 1.2), int(x) + 80, 8)
+    for y in (-9.9, -1.6):
+        beam('dark', (-16.6, y, 14.6), (16.6, y, 14.6), .9, .9)
+    for x, k in ((-14.5, 1), (-5, -1), (-5, 1), (5.5, -1), (14.5, -1)):
+        beam('dark', (x, -10, 9.4), (x + k * 3.6, -10, 13.9), .8)
+    deck('wood', -16.4, 6.8, -10.9, 2.6, 15.3, 8, seed=31, gone=(6,)); deck('wood', -16, 6, 1, 2.6, 15.3, 1, seed=3); deck('wood', 6.8, 16.4, -3.4, 2.6, 15.3, 4, seed=32); deck('wood', 13.2, 16.4, -10.9, -3.4, 15.3, 2, along=False, seed=33)
+    railing((-10.4, -10.6, 15.4), (6.6, -10.6, 15.4), 3.2, 4); railing((-16.2, -10.4, 15.4), (-16.2, 1, 15.4), 3.2, 2); railing((16.2, -10.6, 15.4), (16.2, 1, 15.4), 3.2, 2); ladder((-13.2, -12, -1), (-13.2, -10.9, 18.6), 2.2)
+    # the mouth: two sets of timber, the hewn stone packed round the first
+    for y, w, h in ((1, 5.6, 26.4), (8, 5.0, 25.6)):
+        for k in (-1, 1):
+            a, b = (k * (w + .5), y, 14), (k * (w - .1), y, h - .6); beam('wood', a, b, 1.5); band(a, b, (.12, .88) if y < 5 else (), 1.5); beam('dark', (k * (w - .2), y, h - 4), (k * (w - 3), y, h - .4), .8)
+        beam('wood', (-w - 1.8, y, h), (w + 1.8, y, h + .2), 1.6, 1.4)
+    r = random.Random(9)
+    for k in (-1, 1):
+        z = 14
+        while z < 26:
+            h = r.uniform(2.6, 4.2); rock('stone', (k * (9.2 + r.uniform(-.7, .7)), 2.6 + r.uniform(-.6, .6), z + h / 2), (3.2, 3.2, h * .72), int(z * 10) + k + 5, 9); z += h
+    for x, z, s in ((-5.4, 29, 3.6), (1.2, 29.6, 4.2), (7.2, 28.6, 3.4)):
+        rock('stone', (x, 3, z), (s, 3.4, 2.5), int(x) + 60, 9)
+    q = at(0, 0, 15.75, rz=90); rails(-9.4, 12, 0, 0, q, step=2.7); tub(at(0, -4.8, 16.3, rz=90), True, 12, 6, 2); beam('wood', (-2.6, -9.2, 16.6), (2.6, -9.2, 16.6), 1.1, 1.3)
+    lantern((-3.6, .2, 25.6), 1.35); beam('iron', (-3.6, .8, 25.7), (-3.6, -.2, 25.7), .3); lantern((1.6, 8, 25), 1.2)
+    # the windlass, its rope and its bucket
+    for x in (7.4, 12.8):
+        beam('wood', (x, -10.6, 15), (x, -6.6, 21.4), .95); beam('wood', (x, -3.4, 15), (x, -7.2, 21.4), .95); beam('dark', (x, -9.2, 17.2), (x, -4.6, 17.2), .6)
+        beam('iron', (x + (1.2 if x > 9 else -1.2), -7, 20.6), (x + (1.2 if x > 9 else -1.2), -8.4, 18.4), .35); beam('iron', (x + (1.2 if x > 9 else -1.2), -8.4, 18.4), (x + (2.6 if x > 9 else -2.6), -8.4, 18.4), .4)
+    tube('dark', [(6, -7, 20.6), (14.2, -7, 20.6)], .75, 8, False); tube('old', [(8.6, -7, 20.6), (11.8, -7, 20.6)], 1.25, 8, False)
+    tube('old', [(10.1, -8.2, 20.4), (10.1, -8.2, 8.4)], .2, 4, False)
+    q = at(10.1, -8.2, 4.4, rz=20); lathe('wood', [(0, 0), (1.35, 0), (1.75, 2.7), (1.45, 2.7), (1.3, 1.9), (0, 1.9)], 9, q, False); heap('ore', (0, 0, 2.0), 1.4, 1.4, 1.3, 14, q, 4, 1)
+    for z, w in ((.5, 1.5), (2.2, 1.76)):
+        cyl('iron', (0, 0, z), w, .35, 9, None, q)
+    tube('iron', [(-1.7, 0, 2.4), (-1.1, 0, 3.6), (0, 0, 4.1), (1.1, 0, 3.6), (1.7, 0, 2.4)], .17, 4, False, q)
+    barrel((-13, -3.6, 15.6), 1.0); heap('ore', (9.6, -5.4, 0), 4.6, 3.4, 2.6, 22, None, 7, 2)
+
+
+def loader():
+    """the loading stage of the Chief's Hall (R09), 40 wide, 25 high: a steep skip way up to a landing with its winch, a plank bin under a board roof, its chute over a wagon on a siding, an empty one waiting"""
+    rails(-19, 18, -9.6, 0, step=2.7); tub(at(7, -9.6, .75), True, 5, 6, 2); tub(at(15.4, -9.6, .75), False)
+    # the skip way
+    L = 21.4; an = math.degrees(math.atan2(14.4, 15.8)); M = at(-20.4, -2.6, -.6, ry=-an)
+    for y in (-2, 2):
+        beam('wood', (0, y, -.9), (L, y, -.9), 1.0, 1.5, M)
+    rails(.6, L, 0, .1, M, step=2.7); tub(M @ at(11.6, 0, .85), True, 8, 5, 1)
+    tube('steel', [M @ Vector((15.2, 0, 3.0)), Vector((-2.0, -2.6, 17.2))], .17, 4, False)
+    for x, z in ((-13.4, 4.4), (-8, 9.4)):
+        for y in (-5, 0):
+            beam('wood', (x, y - (.6 if y < -1 else -.6), -2), (x, y, z), 1.1)
+        beam('dark', (x, -5.8, z - .4), (x, .8, z - .4), 1.0); beam('dark', (x + .6, -5.2, 1), (x + .6, -.2, z - 1), .6)
+    # the landing and the winch
+    for y in (-5.8, 2.4):
+        a, b = (-4.2, y, -2), (-4.2, y, 13); beam('wood', a, b, 1.3); band(a, b, (.2, .92), 1.3); beam('dark', (-5.4, y, 13.4), (3, y, 13.4), 1.0)
+    beam('dark', (-4.2, -5.6, 7), (.8, -5.9, 13), .8); deck('wood', -5.6, 1.4, -6.6, 3.4, 14.2, 6, seed=41); railing((-5.2, -6.4, 14.4), (.8, -6.4, 14.4), 3, 1)
+    for y in (-5, -.2):
+        plate('dark', [(-3.6, 14.4), (.2, 14.4), (-.9, 18.2), (-2.6, 18.2)], y - .3, y + .3)
+    cyl('old', (-1.7, -2.6, 16.8), 1.3, 4.2, 9, None, None, (90, 0, 0)); handwheel((-1.7, -5.7, 16.8), 1.9)
+    # the bin
+    lo = [(4.2, -5.6), (9.8, -5.6), (9.8, .6), (4.2, .6)]; hi = [(1.6, -7), (12.4, -7), (12.4, 3.4), (1.6, 3.4)]; n = 4; P = lambda i, t, e=0: Vector((lo[i % 4][0] + (hi[i % 4][0] - lo[i % 4][0]) * t + e * (.45 if i % 4 in (0, 3) else -.45), lo[i % 4][1] + (hi[i % 4][1] - lo[i % 4][1]) * t + e * (.45 if i % 4 < 2 else -.45), 9 + 7.6 * t))
+    for j in range(n):
+        for i in range(4):
+            a, b = j / n + .012, (j + 1) / n - .012; hull(('wood', 'dark')[(i + j) % 2], [P(i, a), P(i + 1, a), P(i, b), P(i + 1, b), P(i, a, 1), P(i + 1, a, 1), P(i, b, 1), P(i + 1, b, 1)])
+    for i in range(4):
+        beam('iron', P(i, 0), P(i, 1.02), .7)
+        beam('iron', P(i, 1.0), P(i + 1, 1.0), .55, .7)
+    for x in (4.6, 9.4):
+        beam('iron', (x, -5.8, 9), (x + (x - 7) * .25, -7.25, 16.6), .5, .35)
+    heap('ore', (7, -1.8, 15.6), 5.2, 4.9, 3.2, 31, None, 7, 3)
+    for x in (2, 12):
+        for y in (-6.4, 3):
+            a, b = (x + (x - 7) * .16, y, -2), (x, y, 22.4 if y < 0 else 20.6); beam('wood', a, b, 1.3); band(a, b, (.14, .44), 1.3); slab('stone', (x + (x - 7) * .16, y, -1.4), (2.8, 2.8, 2.6), b=.35)
+        beam('dark', (x, -6.4, 9.2), (x, 3, 9.2), 1.1); beam('dark', (x, -6, 3), (x, 2, 8.6), .7)
+    for y in (-6.4, 3):
+        beam('dark', (1, y, 8.4), (13, y, 8.4), 1.1, 1.2)
+    for k in (-1, 1):
+        beam('dark', (7 + k * 5, -6.5, 4.6), (7 + k * 2, -6.5, 8), .8)
+    beam('wood', (.6, -6.4, 22.6), (13.4, -6.4, 22.6), 1.0); beam('wood', (.6, 3, 20.8), (13.4, 3, 20.8), 1.0); q = at(7, -1.7, 22.3, rx=11); deck('old', -7.6, 7.6, -7, 6.4, .7, 9, q, .4, False, 44, (6,)); deck('dark', -7.4, 7.4, -7, 6.2, .35, 3, q, .3, True, 45)
+    # the chute: a trough of iron, its shutter up, a few lumps on the way down
+    a, b = Vector((7, -5, 9.6)), Vector((7, -9.4, 7.5)); add('rust', [p + Vector((x, 0, z)) for p in (a, b) for x, z in ((-1.9, 1.5), (-1.6, 0), (1.6, 0), (1.9, 1.5), (2.2, 1.5), (1.9, -.35), (-1.9, -.35), (-2.2, 1.5))], [(i, (i + 1) % 8, 8 + (i + 1) % 8, 8 + i) for i in range(8)] + [tuple(range(8)), tuple(range(8, 16))])
+    for i, t in enumerate((.15, .45, .8)):
+        rock('ore', a.lerp(b, t) + Vector(((i - 1) * .7, 0, .7)), (.95, .8, .6), 50 + i, 7)
+    plate('iron', [(5.2, 11), (8.8, 11), (8.8, 14.6), (5.2, 14.6)], -6.9, -6.5); beam('iron', (8.6, -7.1, 13.4), (13.6, -7.8, 11.4), .4)
+    lantern((2, -7.6, 21.6), 1.5); beam('iron', (2, -6.6, 21.7), (2, -8, 21.7), .35); heap('ore', (3, -1.6, 0), 4.6, 3.6, 3.2, 47, None, 5, 1); beam('old', (14.6, -5.8, 0), (13, -5.4, 7), .32); hull('steel', [(14.2, -6, 0), (15.6, -5.9, 0), (14, -6.4, 1.8), (15.2, -6.3, 1.9), (14.9, -6.2, -1)])
+
+
 def shaftlight():
     """the great shaft over the headframe: a ragged rim, a patch of day high up, a faint beam down to the floor"""
     lathe('void', [(15, 73), (12, 78), (.1, 79)], 12, None, False, .05, 2); lathe('day', [(11, 74.6), (.1, 75)], 12, None, False, .12, 4)
@@ -1045,7 +1133,7 @@ def track(i):
 
 LINES = json.load(open(os.path.join(HERE, 'lines.json'))) if os.path.exists(os.path.join(HERE, 'lines.json')) else {}
 MODELS = {f.__name__: f for f in (headframe, winder, trestle, trestle_02, trestle_03, wagon, wagon_02, gateway, props, tipple, pump, office, stamps, pens, bulkhead, tent, firepit,
-                                  lamppost, buffer, orepile, pipes, supplies, adit, rack, crib, crib_02, shaftlight, airshaft, turntable)}
+                                  lamppost, buffer, orepile, pipes, supplies, adit, rack, crib, crib_02, shaftlight, airshaft, turntable, gallery, loader)}
 MODELS.update({f'track_{i}': (lambda i=i: track(i)) for i in LINES if i != 'veins'}); MODELS.update({f'vein_{i}': (lambda i=i: vein(i)) for i in LINES.get('veins', {})})
 
 

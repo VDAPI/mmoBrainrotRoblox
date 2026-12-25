@@ -986,6 +986,10 @@ byMap.ashen_mine = {
 		{ kind = "chimney", x = -63, z = -57, r = 10, h = 37 },
 		-- headroom over the torn bulkhead
 		{ kind = "chimney", x = 42, z = -101, r = 13, h = 30 },
+		-- R09: the mouth of the old gallery over the landing in the Lift Hall (15 over the floor)
+		{ kind = "niche", x = -136, z = -43, r = 6.5, h = 10, dy = 14.8 },
+		-- R09: the loading stage's bay in the Chief's Hall, beside the rails to the ore mill
+		{ kind = "niche", x = 88, z = 26, r = 15, h = 24, dy = -8 },
 	},
 }
 

@@ -292,6 +292,64 @@ models.cave_mine_firepit_01 = {
 	},
 	fires = { { -0.172, 0.768, 3.45 } },
 } :: any
+models.cave_mine_gallery_01 = {
+	meshes = {
+		{
+			n = "cave_mine_gallery_01_dark__Wood",
+			part = "dark",
+			c = { 0, -1.887, 12.618 },
+			s = { 33.2, 20.575, 27.255 },
+			color = "#4A372B",
+			m = "Wood",
+		} :: any,
+		{
+			n = "cave_mine_gallery_01_iron__Metal",
+			part = "iron",
+			c = { 0.057, 0.463, 13.305 },
+			s = { 30.685, 23.074, 25.091 },
+			color = "#33373D",
+			m = "Metal",
+		} :: any,
+		{
+			n = "cave_mine_gallery_01_lamp__Neon",
+			part = "lamp",
+			c = { -1.039, 4.066, 23.594 },
+			s = { 6.526, 8.948, 1.987 },
+			color = "#FFB35C",
+			m = "Neon",
+		} :: any,
+		{
+			n = "cave_mine_gallery_01_ore__Slate",
+			part = "ore",
+			c = { -0.374, -2.904, 15.233 },
+			s = { 31.395, 17.967, 33.082 },
+			color = "#3E3D44",
+			m = "Slate",
+		} :: any,
+		{
+			n = "cave_mine_gallery_01_rust__CorrodedMetal",
+			part = "rust",
+			c = { 0, -4.8, 19.5 },
+			s = { 4.8, 6.6, 3.4 },
+			color = "#85502F",
+			m = "CorrodedMetal",
+		} :: any,
+		{
+			n = "cave_mine_gallery_01_wood__Wood",
+			part = "wood",
+			c = { -0.003, -0.579, 12.637 },
+			s = { 33.446, 23.001, 29.327 },
+			color = "#7D5D42",
+			m = "Wood",
+		} :: any,
+	},
+	collide = {
+		{ -15.6, -11.2, -1, -13.4, 0, 14 },
+		{ -6, -11.2, -1, -4, 0, 14 },
+		{ 4.5, -11.2, -1, 6.5, 0, 14 },
+		{ 13.4, -11.2, -1, 15.6, 0, 14 },
+	},
+} :: any
 models.cave_mine_gateway_01 = {
 	meshes = {
 		{
@@ -438,6 +496,71 @@ models.cave_mine_lamppost_01 = {
 	},
 	collide = {
 		{ -0.8, -0.8, -1, 0.8, 0.8, 11 },
+	},
+} :: any
+models.cave_mine_loader_01 = {
+	meshes = {
+		{
+			n = "cave_mine_loader_01_dark__Wood",
+			part = "dark",
+			c = { 0.429, -2.266, 12.194 },
+			s = { 28.658, 13.71, 24.478 },
+			color = "#4A372B",
+			m = "Wood",
+		} :: any,
+		{
+			n = "cave_mine_loader_01_iron__Metal",
+			part = "iron",
+			c = { 0.261, -4.163, 11.263 },
+			s = { 37.478, 16.173, 21.225 },
+			color = "#33373D",
+			m = "Metal",
+		} :: any,
+		{
+			n = "cave_mine_loader_01_lamp__Neon",
+			part = "lamp",
+			c = { 2, -7.6, 19.538 },
+			s = { 1.56, 1.351, 1.875 },
+			color = "#FFB35C",
+			m = "Neon",
+		} :: any,
+		{
+			n = "cave_mine_loader_01_ore__Slate",
+			part = "ore",
+			c = { -1.577, -3.503, 8.7 },
+			s = { 31.553, 15.805, 20.2 },
+			color = "#3E3D44",
+			m = "Slate",
+		} :: any,
+		{
+			n = "cave_mine_loader_01_rust__CorrodedMetal",
+			part = "rust",
+			c = { 0.281, -6.1, 10.429 },
+			s = { 36.839, 11.8, 16.357 },
+			color = "#85502F",
+			m = "CorrodedMetal",
+		} :: any,
+		{
+			n = "cave_mine_loader_01_steel__Metal",
+			part = "steel",
+			c = { -1.273, -6.1, 8.156 },
+			s = { 38.546, 11.18, 18.311 },
+			color = "#6F767E",
+			m = "Metal",
+		} :: any,
+		{
+			n = "cave_mine_loader_01_wood__Wood",
+			part = "wood",
+			c = { -1.636, -4.425, 10.524 },
+			s = { 37.326, 16.15, 25.151 },
+			color = "#7D5D42",
+			m = "Wood",
+		} :: any,
+	},
+	collide = {
+		{ 3, -11.6, -1, 19, -7, 6.5 },
+		{ 1, -7, -1, 13.4, 3.6, 17 },
+		{ -14.2, -5.8, -1, 1, 3, 14 },
 	},
 } :: any
 models.cave_mine_office_01 = {
