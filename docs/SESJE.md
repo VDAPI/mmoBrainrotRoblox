@@ -18734,3 +18734,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Miasto R33 (2026-12-25): szyldy na kamienicach
 - 5 modeli `city_shopsign_*_01` (art `szyldy-ulic` v1), `Logic/TownGen/HouseSigns` wiesza je na słupach fasad (26 sztuk, co najmniej 24 studów od siebie, poroże najpierw na Łowieckiej). Bez kolizji. Test w `tests/townslopes.spec`.
+
+## Miasto R34 (2026-12-25): pomnik Czterech Ścieżek i Karczemna
+- `city_pathsquare_01` v6: figury i cokół półtora raza wyższe (szczyt 45 studów nad placem), światła u misów. Drugi ogródek karczmy na Karczemnej (`TownFurniture.SCENES`).

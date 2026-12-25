@@ -1222,13 +1222,14 @@ SPECS = {
     # the east and north exit stairs are cut (east: the upper town's edge; north: the hill would grow too wide).
     'city_pathsquare_01': {
         # miasto R30: v5, the plinth a third taller with four fire bowls; a light by each southern bowl
-        'label': 'miasto.plac-sciezek v5', 'glb': 'v05.glb', 'hide': ['skala'], 'cap': 14,
+        # R34: v6, the four heroes and their plinth half as tall again; a light at the northern bowls for the knight
+        'label': 'miasto.plac-sciezek v6', 'glb': 'v06.glb', 'hide': ['skala'], 'cap': 14,
         'cut': [(39.0, -12.0, 60.0, 14.0), (-12.0, 38.5, 8.0, 60.0)],
         'ground': (-54, -68, 38, 54),
         'groundfn': lambda x, y: plac_ground(x, y),
         'transparent': {'woda': 0.3, 'woda_spad': 0.6},
-        'lights': [point((8.31, -8.31, 15.0), 22, 1.3), point((-8.31, -8.31, 15.0), 22, 1.3), point((-7.07, -29.0, 6.94), 20, 2.2), point((7.07, -29.0, 6.94), 20, 2.2),
-                   point((28.6, 7.0, 2.61), 16, 1.6), point((-28.6, -7.0, 2.61), 16, 1.6),
+        'lights': [point((9.62, -9.62, 20.0), 32, 1.8), point((-9.62, -9.62, 20.0), 32, 1.8), point((-7.07, -29.0, 6.94), 20, 2.2), point((7.07, -29.0, 6.94), 20, 2.2),
+                   point((0.0, 10.5, 20.0), 30, 1.6), point((-28.6, -7.0, 2.61), 16, 1.6),
                    point((-5.47, 28.2, 6.94), 20, 2.2)],
         # the footprint is the fountain and the Great Stairs only: the paving round the fountain is a square to walk
         # on (TownTerrain.isOpen, TownPlaces: the escort's way up, a /tp arrival)
