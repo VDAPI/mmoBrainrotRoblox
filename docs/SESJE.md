@@ -18920,3 +18920,5 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Bronie krain B01 (2026-12-25): Mroczny Bór, Spalone Pustkowia, Lodowe Szczyty
 - Kuźnia broni `tools/weapons/forge` (geometria, malowanie, ozdoby rzadkości, kontrola wymiarów i wywróconych ścian) i 16 motywów, progi 25–100 (384 modele, 1536 ozdób). Lista do importu: `art/zespol/bronie/do_importu`; same pliki GLB (ok. 190 MB) w plikach projektu, `bronie/do_importu`.
 - `Data/WeaponModels` (generowane przez `dane.py`), ozdoby w `Util/WeaponBuild.attach(..., rarity)`, łup na ziemi też je nosi, `/weaponpreview <typ> <próg> <rzadkość>`, `sort_imports.luau` zna `weapons_*`. Test `weaponmodels.spec`. Bez Studio.
+## Skrzynki w Smoczym Sklepie (2026-12-25)
+- `Data/Chests`, `Logic/Chests` (lista, szanse, losowanie), `PremiumShopService.openChest` (remote `PremiumChest`), zakładka `UI/Screens/PremiumShop/Chests`, `UI/ChestReveal`, `UI/ChestOutcome`, `Components/ChestFigure`, `LootModel.chest`, test `chests.spec`. Bez Studio.

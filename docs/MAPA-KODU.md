@@ -75,7 +75,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `UI/Components/LookPicker/` (zakładki, kafelki, suwaki), `UI/Components/LookPreview` (rzutnia, kadry `Logic/LookShots`),
   układ `Logic/LookLayout`, miniatury `Data/LookTiles`, stroje startowe `Data/StarterOutfits`; projekt `docs/zespol/kreator/okno/OKNO.md`.
 - **Sklep Robux, VIP, przepustka**: `MonetizationService`, `PremiumShopService`, `VipService`, `SeasonService` →
-  `PremiumController`, `UI/Screens/PremiumShop/` → `Data/Products` (id produktów: `docs/SKLEP-ID.md`).
+  `PremiumController`, `UI/Screens/PremiumShop/` → `Data/Products` (id produktów: `docs/SKLEP-ID.md`). Skrzynki: `Data/Chests`, `Logic/Chests`.
 - **Społeczne**: `PartyService`, `GuildService`, `TradeService`, `MailService`, `AuctionService`, `FriendService`.
 - **Arena, PvP, rankingi**: `ArenaService` + `src/server/Arena/`, `TourneyService`, `PvpService`, `LeaderboardService`.
 - **Grafiki i dźwięki (id Roblox)**: `Data/UiArt`, `Data/UiArtSheets`, `Data/ItemIconSheets`, `Data/AudioIds`, `Data/VfxTextures`.
