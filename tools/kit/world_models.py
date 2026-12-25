@@ -6088,8 +6088,8 @@ def gawra_collision(objs, spec):
     for (x, y, h, r, *_), _, _ in calls['clawed']:
         z = ground(x, y)
         out.append(cyl((x, y), round(r * 1.05, 2), (round(z - 1.0, 1), round(z + h * 0.75, 1))))
-    for (x, y, r, *_), _, _ in calls['boulder']:
-        z = ground(x, y)
+    for (x, y, r, *_), kw, _ in calls['boulder']:
+        z = kw.get('z', ground(x, y))
         out.append(cyl((x, y), round(r * 0.84, 2), (round(z - 1.0, 1), round(z + r * 1.0, 1))))
     out.append(seg_box((16.4, -14.3), (25.6, -10.9), 0.75, (0.0, 1.7)))
     out.append(cyl((9.5, 58.5), 5.6, (20.0, 55.0)))                    # the bole over the lair
