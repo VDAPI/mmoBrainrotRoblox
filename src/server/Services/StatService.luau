@@ -370,6 +370,15 @@ function StatService.Start()
 		sprinting[player] = nil
 		applyWalkSpeed(player)
 	end)
+	-- owner 2026-12-25: left Shift is the sprint key, and Roblox's Shift Lock (on by default, only a server script may
+	-- turn it off) would take the key and lock the camera
+	local function noShiftLock(player: Player)
+		player.DevEnableMouseLock = false
+	end
+	Players.PlayerAdded:Connect(noShiftLock)
+	for _, player in Players:GetPlayers() do
+		noShiftLock(player)
+	end
 	Net.On("SetSprint", function(player: Player, on: boolean)
 		StatService.SetSprint(player, on)
 	end)
