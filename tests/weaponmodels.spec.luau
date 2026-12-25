@@ -29,7 +29,10 @@ T.describe("WeaponModels", function()
 
 	T.it("rows reach WeaponLooks, with an ornament for every rarity above common", function()
 		for id, row in WeaponModels :: any do
-			T.expect(WeaponLooks.assets[id]).toBe(row)
+			local asset = WeaponLooks.assets[id]
+			T.expect(asset.ornaments).toBe(row.ornaments)
+			T.expect(asset.work).toBe(row.work)
+			T.expect(asset.length > 0 and asset.grip > 0).toBe(true)
 			T.expect(Items.get(id) ~= nil).toBe(true)
 			for rarity = Rarities.COMMON + 1, 5 do
 				local ornament = row.ornaments[rarity]
@@ -43,11 +46,15 @@ T.describe("WeaponModels", function()
 
 	T.it("the working part lies in the model", function()
 		for id, row in WeaponModels :: any do
-			local w = row.work
-			local low, high = -row.grip * row.length - 0.1, (1 - row.grip) * row.length + 0.1
+			local w, asset = row.work, WeaponLooks.assets[id]
+			local low, high = -asset.grip * asset.length - 0.1, (1 - asset.grip) * asset.length + 0.1
 			-- up the model, or across it for the prod of a crossbow
 			local up, across = w.to[2] - w.from[2], w.to[3] - w.from[3]
-			local runs = if string.find(id, "crossbow", 1, true) then across > 1 and up == 0 else up > 0
+			local def = Items.get(id) :: any
+			-- (the heavy crossbows of the Meadows have next to no prod: their working part is the muzzle)
+			local prod = string.find(def.type, "crossbow", 1, true)
+				and not (def.type == "heavycrossbow" and not row.model)
+			local runs = if prod then across > 1 and up == 0 else up > 0
 			if w.from[2] < low or w.to[2] > high or not runs or w.width <= 0 then
 				error(`{id}: work {w.from[2]}..{w.to[2]} outside {low}..{high}`)
 			end
