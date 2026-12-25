@@ -9233,3 +9233,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Strój z własnym kołczanem (`lb_*_kolczan*`) chowa go, gdy na plecach jest kołczan z ekwipunku (`LookBuild.isQuiver`): dwa naraz dawały pęk strzał sterczący w bok. Bez kołczana w ekwipunku strój pokazuje swój.
 - 2026-12-25 (potwory Pustkowi i Szczytów): skarabeusz grobowy (wydmy i grobowce 60–70) i lodowa zjawa (Lodowa Straż 85–100) mają modele i ruch. Do gry wchodzą razem z powiększonymi krainami, po imporcie (`art/zespol/potwory/<potwór>/WPISY.md`).
 - 2026-12-25 (bronie z Łąk): modele z Tripo zostają bez zmian, rzadkość dokłada osobna siatka dopasowana do obrysu zmierzonego w Studio. Łuki z Łąk nie mają świecącej cięciwy (nie wiadomo, którędy biegnie prawdziwa), a ciężkie kusze są zdobione u wylotu, bo ich modele prawie nie mają ramion.
+
+## 2026-12-25 Kraina Żaru (większe Pustkowia, część wschodnia)
+- Pustkowia dostały własną ziemię: `emberlands` (`Data/Lands/emberlands`, 1424 x 2048 studów na wschód od kwadratu). Krawędź jest otwarta w dwóch miejscach, na północ i południe od Kuźnianej Góry; brama Głębokiej Kuźni zostaje w jej zachodniej ścianie.
+- Przeprowadziły się Szlak Popiołu (61–69, czarny płaskowyż z kanionem) i Grobowce Pustyni (teraz 63–70, całe południe) razem z modelem grobowców i kryjówką Elity II. Na końcu traktu stoi Cytadela Lawy (62–68, 2–4 graczy).
+- Do kanionu prowadzą trzy drogi: od karawanseraju, starym królewskim szlakiem z kwadratu i górą przez Czarną Dolinę. Trakt do Cytadeli jest bez potworów na 60 studów w obie strony; Żarowy Karawanseraj ma wolny dziedziniec na postacie i miejsce na wóz (`emberWagon`), jeszcze bez postoju.
+- Na ziemiach krain `MapTerrain.walkable` odrzuca grunt za krawędzią i przy lawie, więc grupy i surowce nie trafiają na szczyty skał. Pole `ragged` wydm (`Data/Terrain/Types`) łamie proste brzegi pola piasku.

@@ -128,7 +128,7 @@ local ASH_ROAD: AreaTypes.Area = {
 	rect = { -700, -900, -24, -56 },
 	groups = 16,
 	profile = "gold", -- S33: robbed caravans along the road
-	arrive = { x = -338, z = -88 }, -- in the canyon's mouth
+	arrive = { x = -683, z = -309 }, -- (Logic/AreaArrival) on the old royal road, coming from the square
 	landmark = { x = SITES.basiliskCauldron.x, z = SITES.basiliskCauldron.z },
 	decor = "royalroad",
 }
@@ -141,7 +141,7 @@ local TOMBS: AreaTypes.Area = {
 	mix = { desertMummy = 0.65, basilisk = 0.35 },
 	rect = { -700, 120, 660, 920 },
 	groups = 24,
-	arrive = { x = 2, z = 128 }, -- on the tomb road
+	arrive = { x = -1, z = 135 }, -- on the tomb road
 	landmark = { x = SITES.greatTombs.x, z = SITES.greatTombs.z },
 	decor = "necropolis",
 }
@@ -154,7 +154,7 @@ local CITADEL: AreaTypes.Area = {
 	kinds = { "ashOrc", "fireImp", "darkCultist" },
 	rect = { -24, -620, 400, 20 },
 	groups = 0, -- the party record's own
-	arrive = { x = 172, z = -102 }, -- on the way up, well before the gate
+	arrive = { x = 172, z = -90 }, -- on the way up, well before the gate
 	landmark = { x = SITES.lavaCitadel.x, z = -190 },
 	decor = "warcamp",
 	party = {

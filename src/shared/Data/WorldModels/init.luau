@@ -2439,6 +2439,37 @@ GEO.world_cult_fortress_ritual_01 = require("@self/Models/world_cult_fortress_ri
 GEO.world_cult_fortress_keep_01 = require("@self/Models/world_cult_fortress_keep_01") :: any
 -- (end twierdza-kultu)
 
+-- prepared: cytadela-lawy
+-- 2026-12-25: the Lava Citadel (ashen_lavacitadel, a party's ground): one art in four files at one origin, on the
+-- axis of the way in at the courtyards' level; the gate (Blender -Y) south to the road (art/zespol/swiat/cytadela-lawy)
+for _, part in { "gate", "yard", "forge", "keep" } do
+	local model = `world_lava_citadel_{part}_01`
+	table.insert(PLACEMENTS, {
+		id = `lava_citadel_{part}`,
+		model = model,
+		map = "ashen",
+		land = "emberlands",
+		role = "landmark",
+		world = { x = 3560, z = -2470 },
+		rot = 180,
+		ground = { y = 24 },
+		-- the ground inside the Elite's terrace, 7 up (the Elite's place: party.elite.floor of the ground = the level + 7)
+		pads = if part == "keep" then { { x = 0, y = 129, rIn = 25, rOut = 29, h = 6.8, material = "Basalt" } } else {},
+		clear = if part == "gate" then 170 else nil,
+		clears = if part == "gate"
+			then { { 0, -100, 140 }, { 0, -20, 140 }, { 0, 70, 152 }, { 0, 150, 125 }, { 0, -200, 45 } }
+			else nil,
+		throughRoad = if part == "gate" then 1 else nil, -- the main road ends in the gate
+		persistent = false,
+		sites = { "lavaCitadel" },
+	})
+end
+GEO.world_lava_citadel_gate_01 = require("@self/Models/world_lava_citadel_gate_01") :: any
+GEO.world_lava_citadel_yard_01 = require("@self/Models/world_lava_citadel_yard_01") :: any
+GEO.world_lava_citadel_forge_01 = require("@self/Models/world_lava_citadel_forge_01") :: any
+GEO.world_lava_citadel_keep_01 = require("@self/Models/world_lava_citadel_keep_01") :: any
+-- (end cytadela-lawy)
+
 -- 2026-12-24: the seats' props (swiat.ozdoby-siedzib): two sets of small pieces for the rims of the bare plazas and the
 -- Elites' places, at the game's final size (their placements carry no `scale`, and `gateless = true`: the wild set has a
 -- piece named "brama"; art/zespol/swiat/ozdoby-siedzib/WPISY.md). Which pieces stand where: Dressing; last in the list, so
