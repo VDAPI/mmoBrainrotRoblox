@@ -93,6 +93,9 @@ function HudAnchors.outline(scope: Scope, rect: Fusion.UsedAs<Rect?>): Instance
 	table.insert(
 		scope,
 		RunService.Heartbeat:Connect(function()
+			if Fusion.peek(rect) == nil then
+				return -- hidden: nothing to pulse (2026-12-25, lagi)
+			end
 			pulse:set((math.sin(os.clock() * PULSE_SPEED) + 1) / 2)
 		end)
 	)
