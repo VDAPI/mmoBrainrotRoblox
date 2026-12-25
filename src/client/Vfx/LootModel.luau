@@ -329,7 +329,7 @@ end
 -- Weapon -------------------------------------------------------------------------------------------------------------
 
 -- The held model of `def` built on a stand-in hand at the origin: (its parts' holder, grip, tip) or nil.
-local function heldModel(def: any, itemType: string, accent: Color3): (Model?, Vector3, Vector3)
+local function heldModel(def: any, itemType: string, accent: Color3, rarity: number): (Model?, Vector3, Vector3)
 	local look = WeaponLooks.get(itemType)
 	if not look then
 		return nil, Vector3.zero, Vector3.zero
@@ -341,7 +341,7 @@ local function heldModel(def: any, itemType: string, accent: Color3): (Model?, V
 	anchor.Anchored = true
 	anchor.CFrame = CFrame.identity
 	anchor.Parent = holder
-	local held = WeaponBuild.attach(holder, itemType, accent, "LootWeapon", def)
+	local held = WeaponBuild.attach(holder, itemType, accent, "LootWeapon", def, rarity)
 	if not held then
 		holder:Destroy()
 		return nil, Vector3.zero, Vector3.zero
@@ -369,7 +369,7 @@ local function weapon(parent: Model, g: CFrame, look: LootLook.Look, accent: Col
 	if not def or not itemType then
 		return false
 	end
-	local holder, grip, tip = heldModel(def, itemType, accent)
+	local holder, grip, tip = heldModel(def, itemType, accent, look.rarity)
 	if not holder then
 		return false
 	end

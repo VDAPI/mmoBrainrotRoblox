@@ -255,7 +255,7 @@ cmd(
 )
 -- S52: real art (weapon models, picture icons): coverage and a look in the hand without an item.
 cmd("items", "artcoverage", {})
-cmd("items", "weaponpreview", { str("what"), int("tier", 1, MAX_LEVEL, true) })
+cmd("items", "weaponpreview", { str("what"), int("tier", 1, MAX_LEVEL, true), int("rarity", 1, 5, true) })
 cmd("items", "clearinv", {}, { danger = true })
 cmd("items", "bag", { enum("capacity", { "20", "30", "45", "60", "80", "100", "130", "160", "200" }) })
 cmd("items", "up", { str("where"), int("level", 0, 9) })
