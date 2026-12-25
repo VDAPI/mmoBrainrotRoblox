@@ -18967,3 +18967,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Okna: `Components/PillSwitch` (wspólny z „Strój gry | Mój awatar”), `Window` (`Scene.Switch`), `LookPicker` (`sexSwitch`, pamięć wyborów każdej płci). Bez Studio.
 - Modele do importu: `art/zespol/kreator/do_importu/face_b_heads_k.glb` i `face_b_hair_k.glb` (`glowa/eksport.py --only heads_k,hair_k`), w `HeadB.MODELS`. Kobiece kroje strojów klas (`lbk_*`, `kbk_*`): `tools/postac/roblox_k.py --outfits`, `Data/OutfitsK`; FBX z klatkami poza repo.
 - Miniatury: `atlas.py --women` (`ui_looks_k_01/02.png`, `Data/LookTilesK`), `kafle_startowe.py --women` (`ui_starters_k_01/02.png`). Początkowy wygląd kobiety każdej klasy: `ClassIntro.woman`. Teksty w `pl.luau` bez form rodzajowych tam, gdzie mowa do gracza.
+
+## Kobiecy krój gotowych strojów (2026-12-25)
+- `tools/postac/roblox_k.py --outfits` dla 29 strojów naraz (25 z garderoby i 4 startowe): `Data/OutfitsK`. Warstwy, części, trójkąty i UV zgodne z męskimi FBX (168 warstw, 25 `kbk_`). Bez Ucznia Akademii i 6 strojów tylko męskich.
+- Paczka do importu poza repo: pliki projektu, `garderoba/do_importu/K01-kobiecy-kroj` i `CO-WGRAC-K01.txt`. Bez Studio.

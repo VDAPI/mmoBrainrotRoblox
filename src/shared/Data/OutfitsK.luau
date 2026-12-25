@@ -10,6 +10,17 @@ export type Outfit = { swing: { [string]: OutfitsB.Swing }?, glow: OutfitsB.Glow
 local OutfitsK = {}
 
 OutfitsK.outfits = table.freeze({
+	astrolog = {
+		glow = {
+			part = "UpperTorso",
+			at = { 0, -0.14, -0.6812 },
+			color = "#FFB35C",
+			light = "#FFAD52",
+			size = 0.16,
+			range = 4,
+			brightness = 1.5,
+		},
+	},
 	baza_kaplan = {},
 	baza_lowca = {},
 	baza_mag = {
@@ -18,6 +29,134 @@ OutfitsK.outfits = table.freeze({
 		},
 	},
 	baza_wojownik = {},
+	cien = {
+		swing = {
+			lb_cien_koniecl__SzalL1 = { hinge = { -0.1296, 0.5, 0.6238 }, amp = 0.75, most = 0.34 },
+			lb_cien_koniecr__SzalR1 = { hinge = { -0.0486, 0.5, 0.6238 }, amp = 0.85, most = 0.36 },
+		},
+	},
+	czarnoksieznik = {},
+	druid_jesieni = {},
+	gwiezdna_suknia = {},
+	gwiezdny_mag = {},
+	kaplan_switu = {
+		glow = {
+			part = "UpperTorso",
+			at = { 0, 1.3648, 1.1626 },
+			color = "#FFB35C",
+			light = "#FFBE6E",
+			size = 0.2,
+			range = 6,
+			brightness = 1.2,
+		},
+	},
+	lowca_nocy = {
+		swing = {
+			lb_lowca_nocy_chusta__ScarfTailL = { hinge = { -0.21, -0.2771, 0.7717 }, amp = 1.6, most = 0.7 },
+			lb_lowca_nocy_chusta__ScarfTailR = { hinge = { -0.13, -0.3071, 0.7817 }, amp = 1.7, most = 0.7 },
+		},
+	},
+	mag_szronu = {
+		glows = {
+			{
+				part = "UpperTorso",
+				at = { -0.84, 0.92, 0.0807 },
+				color = "#4FB6FF",
+				light = "#9FD8FF",
+				size = 0.11,
+				range = 6,
+				brightness = 0.7,
+			},
+			{
+				part = "UpperTorso",
+				at = { 0.84, 0.92, 0.0807 },
+				color = "#4FB6FF",
+				light = "#9FD8FF",
+				size = 0.11,
+				range = 6,
+				brightness = 0.7,
+			},
+		},
+	},
+	pan_choragwi = {
+		swing = {
+			lb_pan_choragwi_choragiew__Banner = { hinge = { 1.04, 2.56, 0.7229 }, amp = 1.3, most = 0.45 },
+		},
+	},
+	pielgrzym = {
+		swing = {
+			lb_pielgrzym_ogon__HoodTail = { hinge = { 0.0578, -0.22, 0.6366 }, amp = 1.6, most = 0.6 },
+		},
+	},
+	pogromca = {},
+	popielny_arcymag = {
+		glows = {
+			{ part = "UpperTorso", at = { -0.3296, 0.03, -0.5187 }, color = "#FF8A3C", size = 0.14 },
+			{ part = "RightUpperLeg", at = { 0.9769, -0.577, 0.5961 }, color = "#FF8A3C", size = 0.16 },
+		},
+	},
+	rycerz_zmierzchu = {
+		swing = {
+			lb_rycerz_zmierzchu_latarnia__Cape1 = { hinge = { 0.1329, 0.56, 0.441 }, amp = 0.7, most = 0.35 },
+		},
+		glows = {
+			{
+				part = "UpperTorso",
+				at = { 0.1961, -0.26, 0.7994 },
+				color = "#FFD08A",
+				light = "#FFD08A",
+				size = 0.42,
+				range = 9,
+				brightness = 1.3,
+				swing = { hinge = { 0.1329, 0.56, 0.441 }, amp = 0.7, most = 0.35 },
+			},
+		},
+	},
+	straz_switu = {},
+	straznik_bramy = {},
+	straznik_lasu = {},
+	tropiciel = {},
+	wedrowiec = {},
+	wedrowiec_zmierzchu = {
+		swing = {
+			lb_wedrowiec_zmierzchu_konce__PasTail = { hinge = { 0, 0.22, 0.4896 }, amp = 0.8, most = 0.36 },
+		},
+	},
+	wilcza_skora = {
+		swing = {
+			lb_wilcza_skora_ogon__Tail = { hinge = { 0, -0.4187, 0.7046 }, amp = 1.1, most = 0.47 },
+		},
+	},
+	wydmowy_biegacz = {
+		swing = {
+			lb_wydmowy_biegacz_zawoj__TurbanTailL = { hinge = { -0.519, 0.1829, 0.775 }, amp = 1.6, most = 0.7 },
+		},
+	},
+	wyrocznia = {},
+	zakon_lampy = {
+		swing = {
+			lb_zakon_lampy_latarnia__Lantern = { hinge = { 0.864, 2.345, 0.6967 }, amp = 1.6, most = 0.6 },
+		},
+		glows = {
+			{
+				part = "UpperTorso",
+				at = { 0.864, 1.277, 0.6967 },
+				color = "#FFB35C",
+				light = "#FFB25C",
+				size = 0.22,
+				range = 10,
+				brightness = 1.6,
+				swing = { hinge = { 0.864, 2.345, 0.6967 }, amp = 1.6, most = 0.6 },
+			},
+		},
+	},
+	zimowe_swieto = {
+		glows = {
+			{ part = "UpperTorso", at = { -0.4331, -0.162, -0.4951 }, color = "#FFA23C", size = 0.145 },
+			{ part = "UpperTorso", at = { -0.7094, 0.051, -0.4003 }, color = "#FFA23C", size = 0.179 },
+			{ part = "UpperTorso", at = { -0.6317, -0.086, 0.819 }, color = "#FFA23C", size = 0.204 },
+		},
+	},
 } :: { [string]: Outfit })
 
 -- The woman's cut of a look: a starting outfit (Data/StarterOutfits) is worn from its class outfit's pieces.

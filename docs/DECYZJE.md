@@ -9253,6 +9253,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 (właściciel: „przełącznik kobieta/mężczyzna”): `look.sex = "f"` (`Config.SexSwitch` włączony), brak pola = mężczyzna, stare postacie bez zmian. Twarze, brwi i fryzury każdej płci są osobne (`CharacterLook.choices`), kobieta nie ma brody; skóra, kolory, malunki, ozdoby i suwaki wspólne.
   Zmiana płci w oknie „Wygląd” kosztuje tyle co zmiana wyglądu. Przełącznik stoi w pasku tytułu okna nad zakładkami, bo na telefonie osobny rząd zabrałby miejsce kafelkom.
+- 2026-12-25 (kobiecy krój strojów): 25 gotowych strojów, które kobieta może nosić, ma własny krój w `Data/OutfitsK` (z 4 startowymi 29). Uczeń Akademii zostaje w męskim: jego torbę wycina pole (`extract.box`) podane w miejscach męskiego ciała.
+- 2026-12-25 (kobiecy krój a głowa): głowa kobiety ma rozmiar głowy ciała B, więc wysoki kołnierz zwężony razem z tułowiem wchodził w jej tył. Kołnierze Astrologa, Kapłana Świtu i Popielnego Arcymaga wracają nad szyją na miejsce z ciała B, a aureola Kapłana stoi tam cała (`HEAD_ROOM` w `roblox_k.py`).
+
 ## 2026-12-25 Kraina Żaru (większe Pustkowia, część wschodnia)
 - Pustkowia dostały własną ziemię: `emberlands` (`Data/Lands/emberlands`, 1424 x 2048 studów na wschód od kwadratu). Krawędź jest otwarta w dwóch miejscach, na północ i południe od Kuźnianej Góry; brama Głębokiej Kuźni zostaje w jej zachodniej ścianie.
 - Przeprowadziły się Szlak Popiołu (61–69, czarny płaskowyż z kanionem) i Grobowce Pustyni (teraz 63–70, całe południe) razem z modelem grobowców i kryjówką Elity II. Na końcu traktu stoi Cytadela Lawy (62–68, 2–4 graczy).

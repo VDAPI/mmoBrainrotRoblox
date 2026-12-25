@@ -91,9 +91,30 @@ def write_data(path, shape, rest, rigs):
         fh.write("\n".join(lines))
 
 
-def warp_layers(warp, layers, heads):
+# The head keeps body B's size, the torso's warp goes on past the neck: a high collar closed in on the head until it came
+# through its back (renders 2026-12-25). (outfit, layer) -> the heights between which its torso points ease back to body B's
+# place; (0, 0) = the whole piece stays there (the halo stands behind the head, not on the back).
+HEAD_ROOM = {
+    ("astrolog", "L3_Wierzch"): (1.70, 1.92),
+    ("kaplan_switu", "L3_Wierzch"): (1.70, 1.92),
+    ("kaplan_switu", "L5_Aureola"): (0.0, 0.0),
+    ("popielny_arcymag", "L3_Plaszcz"): (1.70, 1.92),
+}
+
+
+def place(warp, part, p, room):
+    """The point under the warp, with room for the head (HEAD_ROOM)."""
+    at = warp.point(part, p)
+    if room is None or part != "UpperTorso" or p.z <= room[0]:
+        return at
+    t = 1.0 if p.z >= room[1] else (p.z - room[0]) / (room[1] - room[0])
+    return at.lerp(p, t * t * (3 - 2 * t))
+
+
+def warp_layers(warp, layers, heads, oid=""):
     """An outfit's layers under the warp, each point by the R15 parts it is skinned to; its own bones' heads too."""
-    for me, gnames in layers.values():
+    for lname, (me, gnames) in layers.items():
+        room = HEAD_ROOM.get((oid, lname))
         for v in me.vertices:
             acc = {}
             for g in v.groups:
@@ -102,7 +123,7 @@ def warp_layers(warp, layers, heads):
             total = sum(acc.values())
             if total > 0:
                 p = v.co.copy()
-                v.co = sum((warp.point(part, p) * w for part, w in acc.items()), Vector()) / total
+                v.co = sum((place(warp, part, p, room) * w for part, w in acc.items()), Vector()) / total
         me.update()
     return layers, {name: warp.point(R.r15(name), at) for name, at in heads.items()}
 
@@ -111,7 +132,7 @@ def export_outfits(body, warp, ids, src, out):
     """The woman's layers and kits of the outfits `ids` (roblox_b.OUTFITS)."""
     R.LAYER, R.KIT = "lbk_", "kbk_"
     load = R.import_layers
-    R.import_layers = lambda path: warp_layers(warp, *load(path))
+    R.import_layers = lambda path: warp_layers(warp, *load(path), oid=os.path.basename(os.path.dirname(path)))
     R.outfit_maps = lambda *_: {}
     R.outfit_material = lambda oid, _maps: bpy.data.materials.new(f"mat_{oid}")
     report, outfits = {}, {}
