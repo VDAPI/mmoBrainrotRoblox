@@ -80,6 +80,9 @@ local function npcModel(id: string): (Model?, number)
 	for _, part in clone:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = true
+			part.LocalTransparencyModifier = 0 -- the figure in the world may be too far to be drawn (NpcController)
+		elseif part:IsA("Decal") then
+			part.LocalTransparencyModifier = 0
 		end
 	end
 	local look = clone:GetPivot().LookVector
