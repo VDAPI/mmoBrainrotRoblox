@@ -18852,6 +18852,12 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
   właściwy rozmiar 16 modelom, `sort_imports.luau` zapisuje miejsce kostki w atrybucie `Mark`; `tests/kitmarks.spec.luau`.
 - **Plac Czterech Ścieżek**: ziemia dochodzi do końca wszystkich czterech zejść (`plac_ground`, siatka co 2 study).
 - Test: rampy, schody i mosty nie wchodzą w siebie ani w domy.
+## Świat (2026-12-25): Niedźwiedzia Kotlina i Spalony Bród po kadrach z gry
+- Gawra Czarnych: 7 świerków mniej i 4 niższe turnie w modelu, wejście i południe bez drzew generatora (`views`), dwa razy jaśniejsze ciepłe światła, miód
+  w bocznych gawrach. Do importu `world_bear_hollow_01.glb`.
+- Spalony Bród: model 1,3 raza większy, dolina i rzeka szersze, popielate dno, brązowa droga, żwir przy wodzie, bazaltowe zbocza (`zones`) i chłodne,
+  rzadsze powietrze (`air`, `LightBlend.air`). Bez importu.
+- Latarnia na przylądku: światło w laternie 5 → 2,2 (wybielało wieżę). Smocza Świątynia: zimny ogień i znaki niebieskie zamiast białych. Bez importu.
 ## Filmy: poprawki po próbie scen (2026-12-25)
 - Głowy, broń w dłoni, twarze i stroje figur (`Admin/FilmFigure`, `Util/RigJoints`, `Logic/HeadPieces.seen`, `Data/FilmScenes.LOOKS`); czekanie na siatki do 25 s.
 - Kamery scen 1, 2, 4–11 wyżej lub bliżej; sceny 13–15 otwierają się z oddaloną kamerą (`CameraController.SetZoom`), po scenie wraca poprzedni zoom; obrys celu ukryty.
@@ -18859,7 +18865,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Skład i liczba potworów (2026-12-25)
 - 16 łowisk dostało `mix` (wioska kultu miała 67% węży, wąwóz niedźwiedzi 58% goblinów, urwiska wywern 79% bazyliszków). Dodatkowe stada: 5 łowisk Boru, 2 Wybrzeża, 4 Mroźnych Szczytów (`Data/HuntPacks`, `Data/Packs/frostpeak`). Najwięcej potworów w zasięgu 300 studów bez zmian (Łąki, 120).
-- Nowe rodzaje `shoreCrab` i `smuggler`: statystyki, łup, opis, styl ruchu `crab`. Do importu modelu krab ma wygląd z generatora. Bez Studio.
 
 ## Sprint pod lewym Shiftem (2026-12-25)
 - `Data/Keybinds`, `UI/Keybinds.shiftHeld` (cel, przeciąganie), `StatService` (Shift Lock wyłączony), `MovementController` (utrata okna kończy sprint), `keybinds.spec`, dane wiki. Bez Studio.
@@ -18874,3 +18879,44 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `NavController`: plan trasy raz na cel (w kawałkach po 3 ms), marsz od zakrętu do zakrętu; zakręt nie do przejścia jest pomijany, potem nowy plan, dopiero potem „nie mogę dojść”. `AutoGrindController`: ta sama ścieżka co przewodnik i wychodzenie z zacięcia (`WalkStall`).
 - Testy: `roadnet.spec` (NPC, jaskinie, łowiska: trasa między wszystkimi w krainie). Bez Studio.
 - Braki w danych dróg (trasa idzie tam na przełaj): od wylotu Wilczego Wąwozu (−440, −1212) i Ścieżki Przemytników (392, −1160) do dróg Mrocznego Boru, od Starej Sztolni (2400, −1360) do dróg Pustkowi.
+
+## Łowiska dla drużyny: mechanika (2026-12-25)
+- `Areas.Party`, `Data/PartyGrounds`, `Logic/PartyGround` (dziedzińce, wybór leczonego), `AreaSpawns.partyGround`, leczenie w `Entities/Monster` (`ability.heal`),
+  Elita po dziedzińcach w `MonsterService`, osobny łup w `LootService`, czaszka przy nazwie (`VariantMark`), ostrzeżenie w `ZoneBanner`, `tools/party_rates.luau`. Test: `partyground.spec`. Bez Studio.
+
+## Dzikie stada (2026-12-25)
+- `Data/Wilds`, `Logic/WildHerds`, `tools/wilds_gen.luau` → `Data/WildRoutes`: 152 stada na Owczych Pastwiskach, Podgórzu, w Dolinie Młyńskiej i na Wybrzeżu, poziomy 1–20. Test `wilds.spec` mówi, kiedy po zmianie terenu puścić generator.
+- Rośliny przy stadach są niskie (`Logic/LowCover`), żeby nie zasłaniały potworów.
+- W zasięgu 300 studów od takiego stada stoi najwyżej 75 potworów, a najgęstsze miejsce świata się nie zmieniło. `MonsterBudget.plan` przy 30 graczach: 0,85 → 0,89 ms (Lune). Bez Studio.
+## Miasto: ścieżka od Furtki Króliczej na większe Łąki (2026-12-25, gałąź `miasto-furtka`)
+- Przejście `furtka_krolicza` (`Data/WorldWays`, `WorldLayout.PROTO_WAYS`): od furtki do styku (600, 480), wysokość 10,
+  szerokość 10, droga 6 (nowe pole `road`). Drogowskaz i 3 latarnie (`TownGen/Outside` `posternWay`), pola odsunięte
+  ręcznie w `Data/Farmland` (furlong 149 usunięty). Nowe `farmland_gen` musi znać to przejście (czyta `WorldWays`).
+- Wejdzie na main dopiero razem z Łąkami: za stykiem stoi dziś brzeg gór.
+
+
+
+## Miasto: rondo na Rynku (2026-12-25)
+- `docs/miasto/tools/plan.py` (`moved`, `RONDO_PAVING`, `finish`), art `rynek-podloga` v4 (`city_rynek_floor_02`, do importu), `TownGen/Floor`, `TownFurniture.SCENES`, `RoadNet` (ring i odejścia), `QuestPlaces` (eskorta do Katedry), `FilmScenes` (Rynek). Krąg Kamieni obrócony schodami do ronda. Podgląd tylko w Blenderze, bez Studio.
+## Wczytywanie w porcjach (2026-12-25)
+- `Util/Pace` (przerwy), `Util/Loader` (po każdym module i `Init`, liczy błędy, `Last`), `Pace.tick()` na końcu 11 modułów z najdłuższych łańcuchów `require` (lista `MODULES` w `tests/pace.spec`).
+- `client/init.client` daje ekranowi wczytywania znaki życia (atrybuty gracza), `first/Gate` ma przycisk (`setAction`), `first/Loading` komunikat i ponowne wejście. Bez Studio.
+
+## Chwyt broni, runda 3 (2026-12-25)
+- `Data/WeaponLooks`: włócznia w spoczynku skosem w górę przed sobą, kusze w obu rękach i prodem w dół (pole `lowered` usunięte), modele ciężkich kusz 3,4 zamiast 2,75. Sprawdzone w podglądzie `tools/anim/grip`, bez Studio.
+
+## Liczby potworów na nowych Łąkach (2026-12-25)
+- `Data/MeadowsGrounds`: więcej grup w Starym Wyrobisku (7 → 10), na Podgórzu (10 → 14), Owczych Pastwiskach (15 → 17), w Zbójeckim Kanionie (16 → 22, trzy pary zasadzek), Żabim Oczku (18 → 19) i Niedźwiedzim Jarze (18 → 21). Przy trzech graczach żyje 52–86% potworów (było 39–86%, `tools/spawn_sim.luau`).
+- `Data/Wilds`: tylko ziemie między łowiskami, 121 stad razem z Wybrzeżem (45 na zachodzie Zbójeckiego Kanionu). Zlecenia przeliczone.
+
+## Miasto R43 (2026-12-25)
+- `plan.py` (Rynek, ziemia pod Kuźnią), `TownSlopes.SCREE`, `TownFurniture.SCENES` (piekarz i ogródek), posadzka `city_rynek_floor_03` (do importu, art `rynek-podloga` v5). Podgląd w Blenderze, bez Studio.
+
+## Tytuły okien w ramce (2026-12-25)
+- `UI/Wood` (`ribbonArt`, `plaque`), `Components/Window` i `Components/Modal` (`PLAQUE_MARGIN` 6). Podgląd złożony poza grą z obrazka atlasu i fontu, bez Studio.
+## Klik i WASD: bez powrotu do starego celu (2026-12-25)
+- `TargetController`: `steerStep` zamiast jednorazowego `haltArmed` (zużywała go klatka przerwy między klawiszami), `moveInput` ponawia szukanie `PlayerModule`. Bez Studio.
+
+## Bronie krain B01 (2026-12-25): Mroczny Bór, Spalone Pustkowia, Lodowe Szczyty
+- Kuźnia broni `tools/weapons/forge` (geometria, malowanie, ozdoby rzadkości, kontrola wymiarów i wywróconych ścian) i 16 motywów, progi 25–100 (384 modele, 1536 ozdób). Lista do importu: `art/zespol/bronie/do_importu`; same pliki GLB (ok. 190 MB) w plikach projektu, `bronie/do_importu`.
+- `Data/WeaponModels` (generowane przez `dane.py`), ozdoby w `Util/WeaponBuild.attach(..., rarity)`, łup na ziemi też je nosi, `/weaponpreview <typ> <próg> <rzadkość>`, `sort_imports.luau` zna `weapons_*`. Test `weaponmodels.spec`. Bez Studio.

@@ -363,7 +363,7 @@ commands.artcoverage = function(player)
 	})
 end
 
--- S52: /weaponpreview <type|item id> [tier]: that look in the caller's hand (off-hands in the left hand or on the
+-- S52: /weaponpreview <type|item id> [tier] [rarity 1-5]: that look in the caller's hand (off-hands in the left hand or on the
 -- back) without an item, until the next equipment change or respawn; says which model the tier rule picked.
 commands.weaponpreview = function(player, args)
 	local what = args[1] or ""
@@ -379,7 +379,7 @@ commands.weaponpreview = function(player, args)
 		return
 	end
 	withCharacter(player, function()
-		local slot, model = EquipmentService.Preview(player, def :: Items.ItemDef)
+		local slot, model = EquipmentService.Preview(player, def :: Items.ItemDef, tonumber(args[3]))
 		if not slot then
 			reply(player, "admin.weaponpreview.unknown", { what = what })
 		elseif model then

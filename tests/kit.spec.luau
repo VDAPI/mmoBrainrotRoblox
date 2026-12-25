@@ -8,6 +8,8 @@ local Kit = require("../src/shared/Data/Kit")
 local KitColors = require("../src/shared/Data/KitColors")
 local KitPick = require("../src/shared/Logic/KitPick")
 local KitSeat = require("../src/shared/Logic/KitSeat")
+local LandGen = require("../src/shared/Logic/LandGen")
+local Lands = require("../src/shared/Data/Lands")
 local LotPads = require("../src/shared/Logic/LotPads")
 local Maps = require("../src/shared/Data/Maps")
 local Props = require("../src/shared/Logic/TownGen/Props")
@@ -62,6 +64,15 @@ for _, mapId in WorldGen.maps() do
 	end
 end
 
+-- 2026-12-25: the lands round the city (the Crows' Field and its stubble stand on Mill Vale)
+for _, land in Lands.list do
+	for _, b in assert(LandGen.get(land.id), land.id).builds do
+		for _, slot in (b.bp :: any).kits do
+			generated[slot.key] = (generated[slot.key] or 0) + 1
+		end
+	end
+end
+
 describe("Asset kit data (W02)", function()
 	it("names only slot keys the generators draw, fits and sizes in range", function()
 		for key, entry in Kit.slots do
@@ -69,7 +80,7 @@ describe("Asset kit data (W02)", function()
 			expect(`{key} {entry.fit == "height" or entry.fit == "width"}`).toBe(`{key} true`)
 			-- landmarks (W15: the Old Tree, 80) are the tallest models
 			-- (miasto R37: the Rynek's floor is one flat model of the whole square)
-			local most = if key == "prop:floorRynek" then 160 else 100
+			local most = if key == "prop:floorRynek" then 180 else 100
 			expect(`{key} {entry.size > 0 and entry.size <= most}`).toBe(`{key} true`)
 		end
 	end)

@@ -9,10 +9,10 @@
 | Poziom | Gdzie | Mapa |
 |---|---|---|
 | 1–3 | Polana Królików | Szepczące Łąki |
-| 2–6 | Wilcze Wzgórza | Szepczące Łąki |
+| 4–8 | Wilcze Wzgórza (Dolina Młyńska) | Szepczące Łąki |
 | 4–8 | Żabie Oczko | Szepczące Łąki |
 | 5–10 | Dębowy Las | Szepczące Łąki |
-| 6–11 | Krucze Pole | Szepczące Łąki |
+| 7–11 | Krucze Pole (Dolina Młyńska) | Szepczące Łąki |
 | 7–12 | **Kryjówka Przemytników** (jaskinia) | Szepczące Łąki |
 | 9–14 | Kupiecki Trakt, Obóz Bandytów | Szepczące Łąki |
 | 10–15 | Stare Wyrobisko | Szepczące Łąki |
@@ -137,6 +137,9 @@ Nowe materiały (S19): **Gruba Skóra** (`thick_hide`), **Jad Ropuchy** (`toad_v
 
 Kolumna „Grupy” = liczba grup po 1–4 potwory (DESIGN §15.1). Wszystkie obszary: tylko zwykłe potwory.
 
+Na expowiskach, przy obozach i drogach rośnie tylko niskie podszycie (`Logic/LowCover`, zapas 20 studów); wysokie krzaki i trzciny
+stoją poza nimi albo przy pniach. Krucze Pole to ściernisko, nie łan.
+
 ### Profile expowisk (S33), lista obszarów wg kodu
 
 Źródło prawdy: `src/shared/Data/Areas/*` (pole `profile`) i `Data/AreaProfiles` (DESIGN §3.6). ⚡ szybki exp, ✦ lepszy
@@ -148,10 +151,10 @@ grup bierz z tej tabeli. Tabele Łąk i (od S45) Boru niżej zgadzają się z ko
 |---|---|---|---|---|---|
 | **Szepczące Łąki** | | | | | |
 | Polana Królików (`meadows_rabbitfields`) | 1–4 | Dziki Królik Polny, Szary Wilk | 7 | 12 | — |
-| Wilcze Wzgórza (`meadows_wolfhills`) | 3–7 | Szary Wilk, Ryś Leśny | 7 | 25 | ⚡ |
+| Wilcze Wzgórza (`meadows_wolfhills`) | 4–8 | Szary Wilk, Ryś Leśny, Dzik Leśny | 16 | 25 | ⚡ |
 | Żabie Oczko (`meadows_toadmire`) | 4–8 | Bagienna Ropucha, Ryś Leśny | 6 | 14 | ✦ |
 | Stary Las (`meadows_oldforest`) | 6–11 | Dzik Leśny, Kruk Padlinożerca | 7 | 25 | ⚡ |
-| Krucze Pole (`meadows_crowfield`) | 8–12 | Kruk Padlinożerca, Dzik Leśny, Bandyta z Traktu | 5 | 13 | ⛁ |
+| Krucze Pole (`meadows_crowfield`) | 7–11 | Kruk Padlinożerca, Dzik Leśny, Bandyta z Traktu | 20 | 13 | ⛁ |
 | Kupiecki Trakt (`meadows_banditroad`) | 9–14 | Bandyta z Traktu, Kobold Górnik | 8 | 13 | ⛁ |
 | Stare Wyrobisko (`meadows_diggings`) | 11–15 | Kobold Górnik, Goblin Zwiadowca | 6 | 11 | ✦ |
 | Gobliński Obóz (`meadows_goblincamp`) | 13–18 | Goblin Zwiadowca, Kobold Górnik | 6 | 19 | ⚡ |
@@ -199,10 +202,10 @@ woda, budowle, miejsca NPC i kotwice questów S27), `Data/Terrain/meadows` (kszt
 | Obszar | Poziomy | Potwory | Grupy | Punkt charakterystyczny | Inne |
 |---|---|---|---|---|---|
 | Polana Królików / Rabbit Glade | 1–4 | Królik, Wilk | 7 | stary dąb z kapliczką | brama i portal z miasta, zagroda farmera (dom, stodoła, studnia, ogródek, ule, owce), norki królików · **NPC: farmer, kapliczka** |
-| Wilcze Wzgórza / Wolf Hills ⚡ | 3–7 | Wilk, Ryś | 7 | kamienny krąg na grzbiecie | wystające skały, jamy wilków (kości, wełna), jałowce, samotne sosny, Leśny Potok z mostem na trakcie |
+| Wilcze Wzgórza / Wolf Hills ⚡ | 4–8 | Wilk, Ryś, Dzik | 16 | kamienny krąg na szczycie | w Dolinie Młyńskiej na zachód od wsi i rzeki (od 2026-12-25): Wilcze Legowisko, wąwóz z trzema wyjściami, chata drwala |
 | Żabie Oczko / Toad Pond ✦ | 4–8 | Ropucha, Ryś | 6 | pomost z łódką | bagno z rozlewiskami, trzciny i grążele, wierzby i martwe drzewa, zarośla rysia od strony wzgórz, łowisko · **NPC: rybak** |
 | Stary Las / Old Forest ⚡ | 6–11 | Dzik, Kruk | 7 | chata drwala | gaje i polany, olbrzymie dęby, powalone drzewa, taplisko dzików, gniazda kruków, ruiny wieży, bród na Leśnym Potoku, stosy drewna · **NPC: drwal** |
-| Krucze Pole / Crow Field ⛁ | 8–12 | Kruk, Dzik, Bandyta | 5 | spalony młyn (dymi) | wyschnięte pola, strachy na wróble z krukami, porzucony wózek, wyblakłe barwy |
+| Krucze Pole / Crow Field ⛁ | 7–11 | Kruk, Dzik, Bandyta | 20 | spalony młyn (dymi) | w Dolinie Młyńskiej na wschód od rzeki (od 2026-12-25): ściernisko, martwy dąb, porzucony wózek, wyblakłe barwy |
 | Kupiecki Trakt / Merchant Road ⛁ | 9–14 | Bandyta, Kobold | 8 | Obóz Bandytów (palisada, wieża, namioty, listy gończe) | rozbity wóz kupiecki, kamienny most, kamienie milowe, staw z łowiskiem, **wejście: Kryjówka Przemytników** · **NPC: kupiec** |
 | Stare Wyrobisko / Old Quarry ✦ | 11–15 | Kobold, Goblin Zwiadowca | 6 | kamieniołom z 3 tarasami | rampy, rusztowania, tory z wózkami, hałdy rudy, zielone latarnie koboldów, sztolnie zabite deskami, najwięcej miedzi i żelaza · **NPC: górnik** |
 | Gobliński Obóz / Goblin Camp ⚡ | 13–18 | Goblin Zwiadowca, Kobold | 6 | totem plemienny | płot z pali z czaszkami, szałasy, bębny, kotły nad ogniem, kości, **wejście: Gobliński Kopiec**, portal do Mrocznego Boru |

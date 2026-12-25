@@ -270,9 +270,11 @@ local defs: { [string]: Def } = {
 		0,
 		{ ui = true, ids = { "rbxassetid://10066968815" } }
 	),
-	-- Owner 2026-12-08: a done action that is not a level (UI/Sounds "success": a look, a guild, a letter, a claim);
+	-- Owner 2026-12-08: a done action that is not a level (UI/Sounds "success": a look, a guild, a letter);
 	-- audit R01: purchases, crafts, potions, invites... have their own keys (EVENTS)
 	["ui.success"] = d("success short pleasant chime", 0.55, 0, { ui = true, ids = { "rbxassetid://12222253" } }),
+	-- Owner 2026-12-25: collecting a reward (login, season pass, mail, weekly ranking, guild goal, welcome gift)
+	["ui.reward"] = d("reward claimed coins pouch warm harp", 0.55, 0, { ui = true, pitch = { 0.98, 1.02 } }),
 	["ui.coin"] = d("coins pickup jingle", 0.45, 0, { ui = true, ids = { "rbxassetid://10066947742" } }),
 	["ui.click"] = d("ui button click soft", 0.4, 0, { ui = true, pitch = FLAT, ids = { "rbxassetid://15675032796" } }),
 	["ui.error"] = d("ui error buzz short", 0.5, 0, { ui = true, pitch = FLAT, ids = { "rbxassetid://15675075163" } }),
@@ -927,6 +929,7 @@ local UPLOADS: { [string]: { string } } = {
 	["ui.quest"] = { "vs_ui_quest_done_1" },
 	["ui.quest.accept"] = { "vs_ui_quest_accept_1" },
 	["ui.success"] = { "vs_ui_success_1" },
+	["ui.reward"] = { "vs_ui_reward_1" },
 	["ui.levelup"] = { "vs_ui_levelup_1" },
 	["ui.worldboss.spawn"] = { "vs_ui_worldboss_spawn_1" },
 	["ui.worldboss.victory"] = { "vs_ui_worldboss_victory_1" },
@@ -1095,6 +1098,7 @@ Sfx.FALLBACK = table.freeze({
 	["ui.loot.legendary"] = { from = "vs_ui_worldboss_victory_1" },
 	["ui.boss.danger"] = { from = "vs_boss_phase_1", pitch = { 0.86, 0.86 } },
 	["ui.buy"] = { from = "ui.coin" },
+	["ui.reward"] = { from = "ui.coin", pitch = { 0.95, 1 } },
 	["ui.craft"] = { from = "vs_hit_armor_1", pitch = { 1.1, 1.14 } },
 	["ui.craft.tick"] = { from = "vs_hit_armor_2", pitch = { 1.15, 1.15 } },
 	["ui.potion"] = { from = "vs_hit_slime_1", pitch = { 1.1, 1.15 } },
@@ -1158,6 +1162,7 @@ Sfx.EVENTS = table.freeze({
 	open = "ui.open",
 	close = "ui.close",
 	success = "ui.success", -- any other done action (a look, a guild, a letter, a sign-up)
+	reward = "ui.reward", -- collecting a reward that waited (login, season pass, mail, ranking, guild goal)
 	coin = "ui.coin", -- S120: a purchase for Dragon Currency
 	buy = "ui.buy", -- a purchase or a sale for gold or tokens (shops, the auction house, passes)
 	craft = "ui.craft", -- the smith: crafting, upgrading, rerolling, dismantling, unbinding

@@ -3148,8 +3148,9 @@ local function bossReach(monster: any): number?
 end
 
 local function telegraph(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: TelegraphOpts?)
-	local mechanic = if opts then opts.mechanic else nil
-	local moving = mechanic == "mark" or mechanic == "channel"
+	-- 2026-12-25: a heal (ability.heal) has no area to step out of: the clients show the cast alone
+	local mechanic = if ability.heal then "heal" elseif opts then opts.mechanic else nil
+	local moving = mechanic == "mark" or mechanic == "channel" or mechanic == "heal"
 	if not moving then
 		-- S134f: who stands in the area now (a dodge = aimed now, not hit when it lands)
 		local aimed: { Player } = {}
@@ -3744,6 +3745,14 @@ function CombatService.Init(registry)
 			local entity = monster.entity
 			if entity then
 				queueFx(monster:Position(), { k = "alert", e = entity.id })
+			end
+		end,
+		-- 2026-12-25 (ability.heal): the green number over the healed monster
+		healed = function(monster: any, ally: any, amount: number)
+			local entity = ally.entity
+			if entity then
+				local s = if monster.entity then monster.entity.id else nil
+				queueFx(ally:Position(), { k = "heal", e = entity.id, s = s, a = math.floor(amount) })
 			end
 		end,
 		-- walka-telegrafy P1: a stun broke the cast: the red zone goes (nothing lands) and the clients shatter the circle,

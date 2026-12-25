@@ -101,6 +101,7 @@ type Info = {
 	bossId: string?, -- a boss's portrait
 	family: string?, -- R02 ikony: monsters: Data/Families id, the crest hudicons/crest_<family> (the initial until loaded)
 	variant: string,
+	strong: boolean?, -- a strengthened monster of a party hunting ground
 	level: number,
 	hp: number,
 	maxHp: number,
@@ -241,6 +242,7 @@ local function read(model: Model): Info?
 			bossId = if variant == "boss" and Bosses.get(monsterId) then monsterId else nil,
 			family = if def then def.family :: string else nil,
 			variant = variant,
+			strong = VariantMark.strong(model),
 			level = attr(model, "Level") or 1,
 			hp = attr(model, "Hp") or 0,
 			maxHp = attr(model, "MaxHp") or 1,
@@ -457,8 +459,12 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		local i = use(info)
 		return if i then i.variant else nil
 	end)
+	local strong = scope:Computed(function(use): boolean
+		local i = use(info)
+		return i ~= nil and i.strong == true
+	end)
 	local markW = scope:Computed(function(use): number
-		return VariantMark.width(use(variant), false, MARK)
+		return VariantMark.width(use(variant), false, MARK, use(strong))
 	end)
 	-- the muted part after the name: a player's guild and class, a low frame's level
 	local suffix = scope:Computed(function(use): string
@@ -682,6 +688,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					}),
 					VariantMark(scope, {
 						Variant = variant,
+						Strong = strong,
 						Side = MARK,
 						AnchorPoint = Vector2.new(0, 0.5),
 						Position = scope:Computed(function(use): UDim2

@@ -22,13 +22,16 @@ local Areas = require("../Data/Areas")
 local CavePlan = require("./CavePlan")
 local Combat = require("../Data/Combat")
 local GroupSpots = require("./GroupSpots")
+local Lands = require("../Data/Lands")
 local LevelCurves = require("./LevelCurves")
 local MapTerrain = require("./MapTerrain")
 local MonsterMind = require("./MonsterMind")
 local Monsters = require("../Data/Monsters")
+local PartyGrounds = require("../Data/PartyGrounds")
 local Rng = require("./Rng")
 local SpawnTypes = require("../Data/Spawns/Types")
 local WorldBossData = require("../Data/WorldBoss")
+local WorldLayout = require("../Data/WorldLayout")
 local WorldModels = require("./WorldModels")
 local Steps = require("./Steps")
 
@@ -219,6 +222,7 @@ AreaSpawns.levelRange = levelRange
 
 -- Whether a map-relative point is a place for an area group: off roads, water, streams, the `avoid` circles, cave
 -- entrances (`caves`) and reserved places (`lairs`), on gentle dry ground.
+-- (`def`: the record round the point, Areas.groundOf: a land's ground has the land's roads and waters)
 local function groundOk(
 	def: AreaTypes.MapAreas,
 	caves: { AreaTypes.Circle },
@@ -243,9 +247,41 @@ local function caveCircles(def: AreaTypes.MapAreas): { AreaTypes.Circle }
 	return caves
 end
 
+local CIRCLES: { [any]: { { AreaTypes.Circle } } } = {}
+local function circlesOf(def: AreaTypes.MapAreas): { { AreaTypes.Circle } }
+	local circles = CIRCLES[def]
+	if not circles then
+		circles = { caveCircles(def), AreaSpawns.reservedCircles(def) }
+		CIRCLES[def] = circles
+	end
+	return circles
+end
+
+-- 2026-12-25: the part of an area's rectangle its groups are rolled in (x1, z1, x2, z2): off the edge of the map's square
+-- (its `spawnFrame`); a ground on a land (Data/Lands) off the land's edge, where the neighbour's ground begins.
+AreaSpawns.LAND_EDGE = 12
+function AreaSpawns.frame(
+	def: AreaTypes.MapAreas,
+	area: AreaTypes.Area,
+	size: { x: number, z: number }
+): (number, number, number, number)
+	local r = area.rect
+	local land = if area.land then Lands.get(area.land) else nil
+	local origin = if land then WorldLayout.offset(land.map) else nil
+	if land and origin then
+		local cx, cz = land.x - origin.x, land.z - origin.z
+		local hx, hz = land.hx - AreaSpawns.LAND_EDGE, land.hz - AreaSpawns.LAND_EDGE
+		return math.max(r[1], cx - hx), math.max(r[2], cz - hz), math.min(r[3], cx + hx), math.min(r[4], cz + hz)
+	end
+	local fx, fz = def.spawnFrame or size.x, def.spawnFrame or size.z
+	local hx, hz = fx / 2 - AreaSpawns.EDGE, fz / 2 - AreaSpawns.EDGE
+	return math.max(r[1], -hx), math.max(r[2], -hz), math.min(r[3], hx), math.min(r[4], hz)
+end
+
 -- Open world (Logic/GroundSpawns): `groundOk` for any point of a region map, with its own road clearance (studs past
 -- a road's edge; an ambush waits close to its road).
-function AreaSpawns.placeOk(def: AreaTypes.MapAreas, x: number, z: number, road: number?): boolean
+function AreaSpawns.placeOk(map: AreaTypes.MapAreas, x: number, z: number, road: number?): boolean
+	local def = Areas.groundAt(map, x, z)
 	return not AreaSpawns.nearRoad(def.roads, x, z, road or AreaSpawns.ROAD_CLEARANCE)
 		and not inCircles(def.lakes, x, z, AreaSpawns.WATER_CLEARANCE)
 		and not inCircles(def.avoid, x, z, 0)
@@ -259,9 +295,8 @@ end
 -- spawns, the server rolls a fresh place anywhere in its area (the same ground rules as the generated points, at least
 -- `gap` studs from the points in `taken`), a fresh size (the area profile's weights) and fresh members. The generated
 -- point stays the fallback (and what the map, contracts and events read). nil when no place was found in `tries`.
-local CIRCLES: { [any]: { { AreaTypes.Circle } } } = {}
 function AreaSpawns.randomSpot(
-	def: AreaTypes.MapAreas,
+	map: AreaTypes.MapAreas,
 	area: AreaTypes.Area,
 	size: { x: number, z: number },
 	rng: Rng.Rng,
@@ -270,15 +305,9 @@ function AreaSpawns.randomSpot(
 	tries: number?,
 	box: { number }? -- the rolled part of the area (x1, z1, x2, z2); nil = all of it
 ): (number?, number?)
-	local circles = CIRCLES[def]
-	if not circles then
-		circles = { caveCircles(def), AreaSpawns.reservedCircles(def) }
-		CIRCLES[def] = circles
-	end
-	local fx, fz = def.spawnFrame or size.x, def.spawnFrame or size.z
-	local hx, hz = fx / 2 - AreaSpawns.EDGE, fz / 2 - AreaSpawns.EDGE
-	local x1, z1 = math.max(area.rect[1], -hx), math.max(area.rect[2], -hz)
-	local x2, z2 = math.min(area.rect[3], hx), math.min(area.rect[4], hz)
+	local def = Areas.groundOf(map, area)
+	local circles = circlesOf(def)
+	local x1, z1, x2, z2 = AreaSpawns.frame(def, area, size)
 	if box then
 		x1, z1, x2, z2 = math.max(x1, box[1]), math.max(z1, box[2]), math.min(x2, box[3]), math.min(z2, box[4])
 	end
@@ -296,12 +325,9 @@ end
 
 -- exp-bor (2026-12-17, Logic/PackMove): whether a moving pack of the area may walk through a map-relative point: the
 -- group rules without the roads (a patrol crosses them: a fight on the way, PLAN §11), on dry walkable ground.
-function AreaSpawns.patrolOk(def: AreaTypes.MapAreas, x: number, z: number): boolean
-	local circles = CIRCLES[def]
-	if not circles then
-		circles = { caveCircles(def), AreaSpawns.reservedCircles(def) }
-		CIRCLES[def] = circles
-	end
+function AreaSpawns.patrolOk(map: AreaTypes.MapAreas, x: number, z: number): boolean
+	local def = Areas.groundAt(map, x, z)
+	local circles = circlesOf(def)
 	return not inCircles(def.lakes, x, z, AreaSpawns.WATER_CLEARANCE)
 		and not inCircles(def.avoid, x, z, 0)
 		and not inCircles(circles[1], x, z, 0)
@@ -343,24 +369,24 @@ end
 function AreaSpawns.region(def: AreaTypes.MapAreas, size: { x: number, z: number }): { Spawner }
 	local spawners: { Spawner } = {}
 	local placed: { { number } } = {}
-	local fx, fz = def.spawnFrame or size.x, def.spawnFrame or size.z
-	local hx, hz = fx / 2 - AreaSpawns.EDGE, fz / 2 - AreaSpawns.EDGE
-	local caves = caveCircles(def)
-	local lairs = AreaSpawns.reservedCircles(def) -- S149b: hideouts and the world boss's arena
 	for _, area in def.areas do
+		if area.party then
+			continue -- 2026-12-25: AreaSpawns.partyGround places its groups
+		end
 		local seed = if area.roll then `{area.id}#{area.roll}` else area.id
 		local rng = Rng.new(seedOf(seed))
 		local profile = AreaProfiles.get(area.profile)
 		local profileRng = Rng.new(seedOf(`{seed}#profile`))
-		local x1, z1 = math.max(area.rect[1], -hx), math.max(area.rect[2], -hz)
-		local x2, z2 = math.min(area.rect[3], hx), math.min(area.rect[4], hz)
+		local ground = Areas.groundOf(def, area)
+		local caves, lairs = circlesOf(ground)[1], circlesOf(ground)[2] -- S149b: hideouts and the world boss's arena
+		local x1, z1, x2, z2 = AreaSpawns.frame(ground, area, size)
 		local made = 0
 		local tries = 0
 		while made < area.groups and tries < area.groups * 60 do
 			tries += 1
 			Steps.pause()
 			local x, z = rng:float(x1, x2), rng:float(z1, z2)
-			local ok = farFrom(placed, x, z, AreaSpawns.MIN_GROUP_DISTANCE) and groundOk(def, caves, lairs, x, z)
+			local ok = farFrom(placed, x, z, AreaSpawns.MIN_GROUP_DISTANCE) and groundOk(ground, caves, lairs, x, z)
 			if ok then
 				made += 1
 				local u = rng:next()
@@ -420,6 +446,12 @@ function AreaSpawns.reservedCircles(def: AreaTypes.MapAreas): { AreaTypes.Circle
 	if def.map == WorldBossData.map then
 		for _, spot in WorldBossData.spots do
 			table.insert(out, { x = spot.x, z = spot.z, r = spot.r + AreaSpawns.LAIR_CLEARANCE })
+		end
+	end
+	-- 2026-12-25: the courtyards of the party grounds
+	for _, area in def.areas do
+		for _, c in (if area.party then area.party.courtyards else {}) :: { AreaTypes.Courtyard } do
+			table.insert(out, { x = c.x, z = c.z, r = c.r + AreaSpawns.LAIR_CLEARANCE })
 		end
 	end
 	-- 2026-12-23: the elites' places in the camps: their free circle alone (the camp's own groups stand beside it)
@@ -570,6 +602,83 @@ function AreaSpawns.lairs(def: AreaTypes.MapAreas): { Spawner }
 	local out: { Spawner } = {}
 	for _, lair in (def.lairs or {}) :: { AreaTypes.Lair } do
 		for _, s in AreaSpawns.lair(def.map, lair) do
+			table.insert(out, s)
+		end
+	end
+	return out
+end
+
+-- 2026-12-25: the spawners of a party hunting ground (Areas.Party), empty for any other area: the groups of every
+-- courtyard (`{area}_c{courtyard}_{n}`, whole and fixed: `lair` keeps the server from rolling, copying or dividing them),
+-- one in its middle or several on a ring PartyGrounds.GAP apart, turned until all stand on walkable ground; then the
+-- Elite (`{area}_elite`, court 0) on the area's top level, whose coming Logic/PartyGround decides.
+function AreaSpawns.partyGround(mapId: string, area: AreaTypes.Area): { Spawner }
+	local party = area.party
+	local out: { Spawner } = {}
+	if not party then
+		return out
+	end
+	local profile = AreaProfiles.PARTY
+	local function add(id: string, kinds: { string }, court: number, x: number, z: number)
+		local elite = court == 0
+		local level = levelRange(area.lv, kinds)
+		table.insert(out, {
+			id = id,
+			monster = kinds[1],
+			members = kinds,
+			variant = if elite then "elite" else "normal",
+			level = if elite then { min = level.max, max = level.max } else level,
+			position = {
+				x = math.floor(x + 0.5),
+				y = math.floor((MapTerrain.height(mapId, x, z) or 0) + 0.5),
+				z = math.floor(z + 0.5),
+			},
+			radius = 3,
+			count = #kinds,
+			respawn = if elite then { min = 0, max = 0 } else profile.respawn,
+			areaId = area.id,
+			lair = area.id,
+			court = court,
+			healer = if elite then nil else party.roles.healer,
+		})
+	end
+	local rng = Rng.new(seedOf(area.id))
+	for index, yard in party.courtyards do
+		local ring = if yard.groups > 1 then PartyGrounds.GAP / (2 * math.sin(math.pi / yard.groups)) else 0
+		local function at(n: number, turn: number): (number, number)
+			local angle = turn + n * 2 * math.pi / yard.groups
+			return yard.x + math.cos(angle) * ring, yard.z + math.sin(angle) * ring
+		end
+		local turn = rng:float(0, math.pi * 2)
+		for try = 0, 23 do
+			local ok = true
+			for n = 1, yard.groups do
+				local x, z = at(n, turn + try * math.pi / 12)
+				ok = ok and MapTerrain.walkable(mapId, x, z, AreaSpawns.CLIFF_CLEARANCE)
+			end
+			if ok then
+				turn += try * math.pi / 12
+				break
+			end
+		end
+		for n = 1, yard.groups do
+			local kinds: { string } = {}
+			for _, role in PartyGrounds.GROUPS[#out % #PartyGrounds.GROUPS + 1] do
+				table.insert(kinds, (party.roles :: any)[role])
+			end
+			local x, z = at(n, turn)
+			add(`{area.id}_c{index}_{n}`, kinds, index, x, z)
+		end
+	end
+	add(`{area.id}_elite`, { party.elite.kind }, 0, party.elite.x, party.elite.z)
+	return out
+end
+
+-- 2026-12-25: the spawners of every party hunting ground of a region map, in data order.
+function AreaSpawns.partyGrounds(def: AreaTypes.MapAreas): { Spawner }
+	local out: { Spawner } = {}
+	for _, area in def.areas do
+		for _, s in AreaSpawns.partyGround(def.map, area) do
 			table.insert(out, s)
 		end
 	end

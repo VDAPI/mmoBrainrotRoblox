@@ -13,6 +13,7 @@
 
 local CityGround = require("./CityGround")
 local Farmland = require("./Farmland")
+local LandDefs = require("../Data/LandDefs")
 local Lands = require("../Data/Lands")
 local Maps = require("../Data/Maps")
 local MeadowsTerrain = require("./MeadowsTerrain")
@@ -20,11 +21,7 @@ local RegionTerrain = require("./RegionTerrain")
 local TerrainLayers = require("./TerrainLayers")
 local WorldLayout = require("../Data/WorldLayout")
 
-local DATA: { [string]: any } = {
-	millvale = require("../Data/Lands/millvale"),
-	sheepdowns = require("../Data/Lands/sheepdowns"),
-	foothills = require("../Data/Lands/foothills"),
-}
+local DATA: { [string]: any } = LandDefs :: any
 
 local LandTerrain = {}
 

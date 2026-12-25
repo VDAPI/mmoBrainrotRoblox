@@ -10,6 +10,7 @@ local CavePlan = require("../Logic/CavePlan")
 local Town = require("./Town")
 local TownTerrain = require("../Logic/TownTerrain")
 local WorldLayout = require("./WorldLayout")
+local Pace = require("../Util/Pace")
 
 export type PvpZone = "green" | "yellow" | "red"
 
@@ -945,6 +946,8 @@ map({
 	serverModes = { "arena", "tournament" },
 	hidden = true,
 })
+
+Pace.tick()
 
 return table.freeze({
 	byId = Maps,

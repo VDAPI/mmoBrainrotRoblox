@@ -12,12 +12,20 @@
 --   * every open gate's way leads walkable onto a land's road, and every land road is walkable,
 --   * the smugglers' tunnel keeps its rock cover where it runs under Podgórze, the builds fit their part budgets.
 
+local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
+local Areas = require("../src/shared/Data/Areas")
 local CityGround = require("../src/shared/Logic/CityGround")
+local Combat = require("../src/shared/Data/Combat")
+local Farmland = require("../src/shared/Logic/Farmland")
+local FieldWatch = require("../src/shared/Logic/FieldWatch")
 local LandGen = require("../src/shared/Logic/LandGen")
 local LandTerrain = require("../src/shared/Logic/LandTerrain")
 local Lands = require("../src/shared/Data/Lands")
 local Maps = require("../src/shared/Data/Maps")
+local MapRim = require("../src/shared/Logic/MapRim")
+local MeadowsShape = require("../src/shared/Data/Terrain/meadows")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
+local Spawns = require("../src/shared/Data/Spawns")
 local Test = require("./Test")
 local Town = require("../src/shared/Data/Town")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
@@ -37,6 +45,7 @@ local CITY_HALF = assert(Maps.get("city")).size.x / 2
 local cityGround = CityGround.open()
 local MEADOWS = assert(WorldLayout.offset("meadows", true))
 local MHALF = MeadowsTerrain.HALF
+local MEADOWS_ROADS = require("../src/shared/Data/Areas/meadows").roads
 
 local function landAt(x: number, z: number): (Lands.Land?, LandTerrain.Land?)
 	local land = Lands.at(x, z, true)
@@ -55,6 +64,9 @@ local function floorAt(x: number, z: number): number?
 	end
 	if math.abs(x) <= CITY_HALF and math.abs(z) <= CITY_HALF then
 		return math.max(cityGround(x, z), TownTerrain.WATER_LEVEL)
+	end
+	if math.abs(x - MEADOWS.x) <= MHALF and math.abs(z - MEADOWS.z) <= MHALF then
+		return MeadowsTerrain.height(x - MEADOWS.x, z - MEADOWS.z)
 	end
 	return nil
 end
@@ -122,7 +134,7 @@ describe("Szepczące Łąki round the city: the lands", function()
 
 	it("no land overlaps a map's square or another land, and each one touches the city's square", function()
 		local lands = Lands.active(true)
-		expect(#lands).toBe(3)
+		expect(#lands).toBe(4)
 		for i, land in lands do
 			for id, def in Maps.byId do
 				local at = WorldLayout.offset(id, true) or { x = def.offset.x, z = def.offset.z }
@@ -140,6 +152,8 @@ describe("Szepczące Łąki round the city: the lands", function()
 			end
 			local touches = math.abs(math.abs(land.x) - land.hx - CITY_HALF) < 1e-6
 				or math.abs(math.abs(land.z) - land.hz - CITY_HALF) < 1e-6
+				-- (2026-12-25: Zbójecki Kanion lies south of the Meadows' own square: tests/banditlands.spec)
+				or land.id == "banditlands"
 			expect({ land.id, touches }).toEqual({ land.id, true })
 			expect(Lands.mapOf(land.id)).toBe("meadows")
 		end
@@ -381,7 +395,6 @@ describe("Szepczące Łąki round the city: every water has a sink", function()
 	end)
 
 	it("in the Meadows' own square", function()
-		local Areas = require("../src/shared/Data/Areas")
 		checkStreams("meadows", Areas.byMap.meadows, MHALF, MHALF)
 	end)
 
@@ -403,6 +416,7 @@ describe("Szepczące Łąki round the city: the gates and the roads", function()
 		brama_wilcza = { "sheepdowns", 1 },
 		brama_mlynska = { "millvale", 1 },
 	}
+	local meadowsRim = MapRim.new(MeadowsShape.rim)
 
 	it("every open gate's way leads walkable from past the drawbridge onto its land's road", function()
 		local gates = 0
@@ -436,9 +450,41 @@ describe("Szepczące Łąki round the city: the gates and the roads", function()
 			if problem then
 				error(problem)
 			end
-			local r = assert(ROADS[wy.id], wy.id)
-			local land = assert(Lands.get(r[1]))
-			local road = worldPts(LandTerrain.data(r[1]).areas.roads[r[2]].points, land)
+			local road
+			if wy.id == "furtka_krolicza" then
+				-- 2026-12-25: the postern's path runs onto the Meadows' own square: the road that starts at the seam
+				for _, list in MEADOWS_ROADS do
+					local p = list.points
+					if p[1] == -MHALF and p[2] == 480 - MEADOWS.z then
+						road = worldPts(p, MEADOWS :: any)
+					end
+				end
+				road = assert(road, "no road of the Meadows at the postern's seam")
+				local rest = slopeProblem(road, "the postern's path on the Meadows")
+				if rest then
+					error(rest)
+				end
+				-- through the open edge, dry, onto the Fisher's Haven's road (the last one)
+				for _, p in along(road, 4) do
+					local x, z = p[1] - MEADOWS.x, p[2] - MEADOWS.z
+					expect({ x, z, meadowsRim.signed(x, z) < -20, MeadowsTerrain.isWater(x, z) }).toEqual({
+						x,
+						z,
+						true,
+						false,
+					})
+				end
+				local haven = worldPts(MEADOWS_ROADS[#MEADOWS_ROADS].points, MEADOWS :: any)
+				local near, e = math.huge, road[#road]
+				for _, p in along(haven, 2) do
+					near = math.min(near, math.sqrt((p[1] - e[1]) ^ 2 + (p[2] - e[2]) ^ 2))
+				end
+				expect(near < 5).toBe(true)
+			else
+				local r = assert(ROADS[wy.id], wy.id)
+				local land = assert(Lands.get(r[1]))
+				road = worldPts(LandTerrain.data(r[1]).areas.roads[r[2]].points, land)
+			end
 			-- the land's road starts by the way's crossing of the city's edge
 			local near = math.huge
 			for _, p in along(pts, 4) do
@@ -448,7 +494,7 @@ describe("Szepczące Łąki round the city: the gates and the roads", function()
 			end
 			expect({ wy.id, near < wy.half + 30 }).toEqual({ wy.id, true })
 		end
-		expect(gates).toBe(4)
+		expect(gates).toBe(5)
 	end)
 
 	it("every road of every ring land is walkable", function()
@@ -478,6 +524,60 @@ describe("Szepczące Łąki round the city: the gates and the roads", function()
 		local s, n = south[#south], north[#north]
 		expect(math.sqrt((s[1] - wolf[1]) ^ 2 + (s[2] - wolf[2]) ^ 2) < 40).toBe(true)
 		expect(math.sqrt((n[1] - valley[1]) ^ 2 + (n[2] - valley[2]) ^ 2) < 80).toBe(true)
+	end)
+end)
+
+describe("Owcze Pastwiska: monsters all along the west side of the city (2026-12-25)", function()
+	local sd = assert(Lands.get("sheepdowns"))
+	local own = LandTerrain.data("sheepdowns")
+	local area = own.areas.areas[1]
+	local at = MEADOWS
+
+	it("the ground runs from Duskwood's rim to the south hills, its groups with it", function()
+		expect(area.id).toBe("meadows_sheepdowns")
+		expect(area.rect[2] + sd.z < -880 and area.rect[4] + sd.z > 520).toBe(true)
+		-- every 250 studs of it, north to south, holds groups
+		local bands: { [number]: number } = {}
+		for _, s in Spawns.byMap.meadows do
+			if s.role and string.find(s.id, area.id, 1, true) then
+				local band = (s.position.z - (area.rect[2] + sd.z)) // 250
+				bands[band] = (bands[band] or 0) + 1
+			end
+		end
+		for band = 0, 5 do
+			expect({ band, (bands[band] or 0) >= 2 }).toEqual({ band, true })
+		end
+	end)
+
+	it("no place a group may come back to lies within its leash of a field, by the hamlet or the main roads", function()
+		local keep = Combat.leashMax + 20
+		local places = 0
+		local hamlet = own.sites.hamlet
+		for x = area.rect[1] + 2, area.rect[3], 12 do
+			for z = area.rect[2] + 2, area.rect[4], 12 do
+				local wx, wz = x + sd.x, z + sd.z
+				if AreaSpawns.placeOk(Areas.byMap.meadows, wx - at.x, wz - at.z) then
+					places += 1
+					expect({ wx, wz, FieldWatch.beltDistance(wx, wz, keep + 1) > keep }).toEqual({ wx, wz, true })
+					expect({ wx, wz, (x - hamlet.x) ^ 2 + (z - hamlet.z) ^ 2 > 130 ^ 2 }).toEqual({ wx, wz, true })
+					for i = 1, 3 do -- the Shepherds' Road, south to Mill Vale and north to Podgórze
+						local road = own.areas.roads[i]
+						local gap = AreaSpawns.nearRoad({ road }, x, z, 100)
+						expect({ wx, wz, i, gap }).toEqual({ wx, wz, i, false })
+					end
+				end
+			end
+		end
+		-- (about 144 square studs each: five times the ground of the wooded north alone)
+		expect(places > 3500).toBe(true)
+	end)
+
+	it("the city's fields stay a belt between the walls and the Shepherds' Road", function()
+		local strips = Farmland.strips("sheepdowns", true)
+		expect(#strips >= 50).toBe(true)
+		for _, s in strips do
+			expect({ s.x, s.z, s.x + sd.x > -720 }).toEqual({ s.x, s.z, true })
+		end
 	end)
 end)
 

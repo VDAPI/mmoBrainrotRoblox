@@ -134,7 +134,7 @@ local function hangingTree(env: Env.Env, out: { Build })
 	for i = 0, 7 do
 		local a = i * math.pi / 4
 		local lx, lz = math.cos(a) * 10, math.sin(a) * 10
-		Flora.under.toadstools(bp, lx, Kit.gy(ctx, b, lx, lz), lz)
+		Flora.low(bp, "toadstools", lx, Kit.gy(ctx, b, lx, lz), lz)
 	end
 	table.insert(out, b)
 end
@@ -207,7 +207,7 @@ local function island(env: Env.Env, out: { Build })
 		Env.clear(env, p[1], p[2], 3)
 		local b = Kit.build(ctx, `WitchPole_{i}`, "traces", p[1], p[2], i * 40)
 		Props.skullCandle(b.bp, 0, Kit.gy(ctx, b, 0, 0), 0, p[3], Kit.GREEN)
-		Flora.under.toadstools(b.bp, 1.2, Kit.gy(ctx, b, 1.2, 0.8), 0.8)
+		Flora.low(b.bp, "toadstools", 1.2, Kit.gy(ctx, b, 1.2, 0.8), 0.8)
 		table.insert(out, b)
 	end
 	for i, s in SCENES do

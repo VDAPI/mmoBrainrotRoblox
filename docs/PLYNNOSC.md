@@ -11,6 +11,7 @@ To punkt startu z 2026-12-24; po poprawce, która je wyraźnie obniża, zmniejsz
 
 Zasady:
 - `Computed`, który oddaje świeżą tabelę, zawsze znaczy „zmiana”. Oddawaj liczbę, napis, kolor albo tę samą zamrożoną tabelę.
+- Moduł, który długo liczy przy wczytaniu (duże tabele, generator), woła `Pace.tick()` przed `return`, a w długiej pętli także w niej (`Util/Pace`).
 - Zegar w UI nie bije, gdy nie ma czego odliczać.
 - Ruch, którego nie widać (za kamerą, daleko), liczy się rzadziej: `Config.MonsterLook.beat`, `Config.Graphics.levels.*.npcRate`.
 - Fusion w `Packages/` ma trzy nasze łatki (`Memory/whichLivesLonger`, `Animation/Spring`, `Animation/ExternalTime` ze `Stopwatch`). Po `wally install` padnie `fusionpatch.spec`: przywróć je

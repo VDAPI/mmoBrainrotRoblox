@@ -23,24 +23,17 @@ local SITES: { [string]: Site } = {
 	woodcutter = { x = 104, z = -452, rot = 90 }, -- woodcutter's hut on a clearing by the forest path
 	ruins = { x = -150, z = -380, rot = 20 },
 	wallow = { x = -205, z = -560, rot = 0 }, -- boar wallow in the forest
-	stonecircle = { x = -340, z = -150, rot = 0 }, -- on the Wolf Hills ridge
-	mill = { x = 40, z = -150, rot = 200 }, -- burnt post mill on Crow Field
-	wagon = { x = 172, z = 262, rot = 30 }, -- wrecked merchant wagon by the merchant road
 	-- R13: the Merchants' Waystation (Data/WorldModels merchant_waystation): the yard's middle by the campfire, the inn
 	-- north-west of it, the merchant road along its south-east kerb
 	waystation = { x = 111, z = 311, rot = 322 },
-	banditCamp = { x = 350, z = 470, rot = 0 },
 	quarry = { x = 560, z = -120, rot = 0 }, -- centre of the Old Quarry pit (R13: of its model's floor and horseshoe)
 	minerShed = { x = 462, z = -206, rot = 50 }, -- miner's shed on the quarry rim
 	goblinCamp = { x = 665, z = -410, rot = 0 },
 	hunterCamp = { x = 618, z = 376, rot = 330 }, -- hunter's camp on the plateau south of Bear Ravine
 	waterfall = { x = 742, z = 270, rot = 0 }, -- pool under the waterfall (the lip is north-east of it)
-	-- prepared: wolf_den
-	wolfTor = { x = -365, z = 190, rot = 0 }, -- the Wolves' Lair (Data/WorldModels wolf_den): its trodden bowl's middle
 	-- prepared: bear_ravine
 	-- prepared: toad_mire
 	toadHall = { x = -330, z = 636, rot = 90 }, -- the Toads' Mire south-east of Toad Pond (Data/WorldModels toad_mire)
-	crowOak = { x = 6, z = -16, rot = 180 }, -- the Crows' Field (Data/WorldModels crow_field): the middle of its fields
 	-- prepared: old_oakwood
 	-- prepared: rabbit_glade
 	rabbitHill = { x = -625, z = 190, rot = 0 }, -- the Rabbits' Glade (Data/WorldModels rabbit_glade): the burrow hill
@@ -65,7 +58,6 @@ local NPC_SPOTS: { [string]: Types.NpcSpot } = {
 	-- owner 2026-12-15: the Master Angler waits by Wit's hut until Port Mgieł is built (plan świata §12), then moves
 	angler = { x = -517, z = 432, facing = 180 },
 	woodcutter = spot(SITES.woodcutter, 11, 0, 90),
-	merchant = spot(SITES.wagon, 9, 90, 120),
 	miner = spot(SITES.minerShed, 9, 0, 70),
 	hunter = spot(SITES.hunterCamp, 9, 0, 330),
 	shrine = spot(SITES.shrine, 9, 0, 200),
@@ -92,8 +84,6 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	{ id = "logpile_3", x = -70, z = -560 },
 	{ id = "logpile_4", x = -250, z = -470 },
 	{ id = "logpile_5", x = 150, z = -640 },
-	anchor("mill_ruin", SITES.mill, 9, 0, 1),
-	anchor("wagon_goods", SITES.wagon, 6, 180, 1),
 	-- boarded tunnels in the wall between the first and the second terrace of the quarry (World/Meadows)
 	-- R13: in the old quarry model's floor (Data/WorldModels old_quarry): the first before its adit (Blender (4.3, 30)),
 	-- the other two boarded mouths against its lowest face west and east of it (Logic/MeadowsGen/Quarry)
@@ -132,11 +122,7 @@ local function avoidSpots(): { Types.Circle }
 		{ x = SITES.jetty.x, z = SITES.jetty.z, r = 30 },
 		{ x = SITES.woodcutter.x, z = SITES.woodcutter.z, r = 36 },
 		{ x = SITES.ruins.x, z = SITES.ruins.z, r = 32 },
-		{ x = SITES.stonecircle.x, z = SITES.stonecircle.z, r = 46 }, -- the ring's stones (Data/WorldModels whisper_circle)
-		{ x = SITES.mill.x, z = SITES.mill.z, r = 32 },
-		{ x = SITES.wagon.x, z = SITES.wagon.z, r = 26 },
-		-- R08: the camps' models (Data/WorldModels bandit_camp, goblin_camp) reach their circles' edges from their sites
-		{ x = SITES.banditCamp.x, z = SITES.banditCamp.z, r = 120 },
+		-- R08: the goblins' camp model (Data/WorldModels goblin_camp) reaches its circle's edge from its site
 		{ x = SITES.minerShed.x, z = SITES.minerShed.z, r = 26 },
 		-- R13: the old quarry's model (Data/WorldModels old_quarry, the diggings' camp): its horseshoe and the mouth
 		{ x = SITES.quarry.x, z = SITES.quarry.z, r = 86 },
@@ -145,8 +131,14 @@ local function avoidSpots(): { Types.Circle }
 		{ x = SITES.goblinCamp.x, z = SITES.goblinCamp.z, r = 124 },
 		{ x = SITES.hunterCamp.x, z = SITES.hunterCamp.z, r = 28 },
 		{ x = SITES.waterfall.x, z = SITES.waterfall.z, r = 30 },
-		-- prepared: wolf_den
-		{ x = SITES.wolfTor.x, z = SITES.wolfTor.z, r = 117 },
+		-- 2026-12-25: the cold camps on the glades (Logic/MeadowsGen/Camps)
+		{ x = 112, z = -226, r = 22 },
+		{ x = -418, z = 118, r = 22 },
+		{ x = 478, z = 526, r = 22 },
+		-- 2026-12-25: the first stretch of the hare postern's path inside Żabie Oczko stays calm
+		{ x = -880, z = 482, r = 46 },
+		{ x = -838, z = 452, r = 46 },
+		{ x = -790, z = 426, r = 46 },
 		-- prepared: bear_ravine
 		{ x = 716, z = 300, r = 96 }, -- the Bears' Ravine's model (Data/WorldModels bear_ravine), the bowl round the waterfall
 		-- prepared: toad_mire
@@ -156,20 +148,18 @@ local function avoidSpots(): { Types.Circle }
 		-- prepared: rabbit_glade
 		{ x = SITES.rabbitHill.x, z = SITES.rabbitHill.z, r = 100 },
 	}
-	-- the Crows' Field (Data/WorldModels crow_field `keep`): only its solid things, so the groups roam its fields
-	for _, c in WorldModels.keepOff("crow_field") do
-		table.insert(list, c)
-	end
 	for _, s in NPC_SPOTS do
 		table.insert(list, { x = s.x, z = s.z, r = 22 })
 	end
 	return list
 end
 
+-- (2026-12-25: the Wolf Hills and Crow Field, their seats, the burnt mill and the stone circle lie on Mill Vale south of the
+-- city: Data/Lands/millvale)
 local data: Types.MapAreas = {
 	map = "meadows",
 	roads = {
-		-- the merchant road: city portal -> Wolf Hills saddle -> stone bridge -> bandit crossroads -> Bear Ravine
+		-- the merchant road: city portal -> stone bridge -> the crossroads -> Bear Ravine
 		{
 			points = {
 				-878, -- 2026-12-08: from the city portal at the end of the canyon (Data/Terrain/meadows)
@@ -226,7 +216,7 @@ local data: Types.MapAreas = {
 			width = 10,
 			material = "Ground",
 		},
-		-- from the bandit crossroads north past the quarry to the goblin camp and the Duskwood portal
+		-- from the crossroads north past the quarry to the goblin camp and the Duskwood portal
 		{
 			points = {
 				300,
@@ -276,6 +266,52 @@ local data: Types.MapAreas = {
 		-- prepared: rabbit_glade
 		-- from the merchant road by the gate to the Rabbits' Glade (Data/WorldModels rabbit_glade)
 		{ points = { -620, 4, -617, 30, -615, 60, -620, 94 }, width = 8, material = "Ground" },
+		-- 2026-12-25 (bigger Meadows), side paths into the larger grounds:
+		-- through the Old Forest from the Duskwood road to the forest path
+		{
+			points = { 411, -150, 345, -210, 290, -290, 180, -322, 60, -300, -50, -310 },
+			width = 8,
+			material = "Ground",
+		},
+		-- from the crossroads to the Bears' Dell's west mouth
+		{ points = { 300, 370, 330, 430, 362, 490, 420, 556, 462, 596 }, width = 8, material = "Ground" },
+		-- from the hideout's road round the south of Toad Pond to the Toads' Mire's causeway
+		{
+			points = { 100, 660, -20, 706, -170, 760, -310, 776, -410, 748, -440, 700, -448, 660 },
+			width = 8,
+			material = "Ground",
+		},
+		-- from the Toads' Mire's path over the south edge into Mokre Łęgi (Data/Lands/banditlands road 6)
+		{ points = { -310, 776, -322, 860, -318, 940, -312, 1008, -316, 1052 }, width = 8, material = "Ground" },
+		-- the hare postern's path (Data/WorldWays furtka_krolicza): from the seam with the city over the open west edge and
+		-- the low ridge onto the Fisher's Haven's road
+		{
+			points = {
+				-1008,
+				480,
+				-968,
+				508,
+				-900,
+				490,
+				-840,
+				452,
+				-770,
+				416,
+				-700,
+				392,
+				-630,
+				376,
+				-580,
+				352,
+				-519,
+				317,
+			},
+			width = 6,
+			material = "Ground",
+		},
+		-- 2026-12-25 (the larger Meadows): Handlowy Trakt, off the smugglers' road past their rock over the south edge into
+		-- Zbójecki Kanion (Data/Lands/banditlands road 1)
+		{ points = { 180, 560, 214, 640, 236, 740, 246, 860, 242, 964, 236, 1030 }, width = 12, material = "Ground" },
 		-- S26: from the merchant road south to the jetty on Toad Pond (R09: to the Fisher's Haven's wagon stop)
 		{ points = { -520, 6, -506, 140, -492, 270, -546, 364 }, width = 8, material = "Ground" },
 	},
@@ -397,6 +433,16 @@ local data: Types.MapAreas = {
 			into = "fall",
 			centreOnly = true,
 		},
+		{
+			-- 2026-12-25: through the Old Forest's east, where the crow field's edge was, into the Whispering Brook
+			id = "alderBrook",
+			points = { 250, -262, 234, -190, 208, -110, 192, -30, 172, 50, 144, 120, 127, 171 },
+			widths = { 5, 6, 7, 7, 8, 8, 9 },
+			bank = 4,
+			depth = 1.7,
+			into = "stream:1",
+			shallows = { { x = 200, z = -70, r = 20, depth = 0.7 }, { x = 158, z = 85, r = 18, depth = 0.7 } },
+		},
 	} :: { Types.Stream },
 	avoid = avoidSpots(),
 	caves = {
@@ -410,84 +456,56 @@ local data: Types.MapAreas = {
 			nameKey = "area.meadows_rabbitfields",
 			lv = { 1, 4 },
 			kinds = { "rabbit", "wolf" },
-			rect = { -760, -330, -480, 330 },
-			groups = 7,
+			-- 2026-12-25 (bigger Meadows): from the timber gate over the old wolf hills' room to the forest brook, the first
+			-- ground of a new player; the seat, the farm and the first quests stay by the gate
+			rect = { -840, -700, -265, 280 },
+			groups = 12,
 			arrive = { x = -672, z = 0 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.shrine.x, z = SITES.shrine.z },
 			decor = "meadow",
 		},
-		{
-			id = "meadows_wolfhills",
-			nameKey = "area.meadows_wolfhills",
-			lv = { 3, 7 },
-			kinds = { "wolf", "lynx" },
-			rect = { -470, -330, -200, 330 },
-			groups = 7,
-			profile = "exp", -- S33: wolf packs on open hills
-			arrive = { x = -454, z = 13 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
-			landmark = { x = SITES.stonecircle.x, z = SITES.stonecircle.z },
-			foe = { x = -344, z = -104 }, -- before the ring's gate, on the ridge (inside, the altar leaves a circle of 14)
-			decor = "hills",
-		},
+
 		{
 			id = "meadows_toadmire",
 			nameKey = "area.meadows_toadmire",
-			lv = { 4, 8 },
+			lv = { 5, 8 },
 			kinds = { "swampToad", "lynx" },
 			mix = { swampToad = 0.6, lynx = 0.4 },
-			rect = { -760, 360, -200, 780 },
-			groups = 6,
+			-- 2026-12-25: all the south-west and the south up to the hideout's road
+			rect = { -900, 280, 200, 960 },
+			groups = 11,
 			profile = "loot", -- S33: the bog swallowed many travellers' gear
-			arrive = { x = -456, z = 632 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = -506, z = 294 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.jetty.x, z = SITES.jetty.z },
 			decor = "marsh",
 		},
 		{
 			id = "meadows_oldforest",
 			nameKey = "area.meadows_oldforest",
-			lv = { 6, 11 },
-			kinds = { "boar", "carrionCrow" },
-			rect = { -320, -780, 220, -360 },
-			groups = 7,
+			lv = { 8, 12 },
+			kinds = { "boar", "carrionCrow", "bandit" },
+			mix = { boar = 0.45, carrionCrow = 0.35, bandit = 0.2 },
+			-- 2026-12-25: the north and the middle, over the old crow field, east to the Duskwood road; the merchant road's
+			-- belt south of it stays free of it (a level 5 walks there to the waystation)
+			rect = { -265, -940, 400, 60 },
+			groups = 12,
 			profile = "exp", -- S33: boars and crows everywhere
-			arrive = { x = -23, z = -376 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = -113, z = 44 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.woodcutter.x, z = SITES.woodcutter.z },
 			decor = "forest",
 		},
-		{
-			id = "meadows_crowfield",
-			nameKey = "area.meadows_crowfield",
-			lv = { 8, 12 },
-			kinds = { "carrionCrow", "boar", "bandit" },
-			rect = { -180, -330, 260, 105 }, -- 2026-12-23: from 40, over all the Crows' Field
-			groups = 7, -- (5 on the smaller ground)
-			profile = "gold", -- S33: old battlefield, crows carry off trinkets
-			arrive = { x = -164, z = 71 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
-			landmark = { x = SITES.mill.x, z = SITES.mill.z },
-			decor = "field",
-		},
-		{
-			id = "meadows_banditroad",
-			nameKey = "area.meadows_banditroad",
-			lv = { 9, 14 },
-			kinds = { "bandit", "koboldMiner" },
-			rect = { -150, 120, 450, 780 },
-			groups = 8,
-			profile = "gold", -- S33: bandits with purses
-			arrive = { x = -40, z = 128 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
-			landmark = { x = SITES.banditCamp.x, z = SITES.banditCamp.z },
-			decor = "road",
-		},
+
 		{
 			id = "meadows_diggings",
 			nameKey = "area.meadows_diggings",
 			lv = { 11, 15 },
 			kinds = { "koboldMiner", "goblinScout" },
 			mix = { koboldMiner = 0.6, goblinScout = 0.4 },
-			rect = { 260, -330, 780, 60 },
+			-- 2026-12-25: a smaller ground round the Old Quarry, the goblins' land north of it
+			rect = { 400, -235, 960, 60 },
 			groups = 6,
 			profile = "loot", -- S33: ores and the miners' chests
-			arrive = { x = 417, z = 44 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 426, z = -219 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.quarry.x, z = SITES.quarry.z },
 			decor = "quarry",
 		},
@@ -497,23 +515,26 @@ local data: Types.MapAreas = {
 			lv = { 13, 18 },
 			kinds = { "goblinScout", "koboldMiner" },
 			mix = { goblinScout = 0.65, koboldMiner = 0.35 },
-			rect = { 420, -780, 780, -340 },
-			groups = 6,
+			-- 2026-12-25: all the north-east, with the diggings' northern ground
+			rect = { 400, -900, 960, -235 },
+			groups = 11,
 			profile = "exp", -- S33: a crowded camp
-			arrive = { x = 519, z = -352 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 442, z = -249 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.goblinCamp.x, z = SITES.goblinCamp.z },
 			decor = "goblin",
 		},
 		{
 			id = "meadows_bearridge",
 			nameKey = "area.meadows_bearridge",
-			lv = { 16, 20 },
+			lv = { 15, 20 },
 			kinds = { "brownBear", "goblinScout" },
 			mix = { brownBear = 0.65, goblinScout = 0.35 },
-			rect = { 480, 100, 780, 780 },
-			groups = 6,
+			-- 2026-12-25: the east and the south-east, over the old bandit road's room; the Bears' Dell (Data/Terrain/meadows
+			-- `gullies`) cuts through its highland
+			rect = { 200, 60, 960, 960 },
+			groups = 13,
 			profile = "loot", -- S33: bears guard the remains of hunters
-			arrive = { x = 496, z = 302 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 214, z = 315 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.waterfall.x, z = SITES.waterfall.z },
 			decor = "ravine",
 		},
@@ -521,8 +542,6 @@ local data: Types.MapAreas = {
 	npcSpots = NPC_SPOTS,
 	questAnchors = QUEST_ANCHORS,
 	sites = SITES,
-	-- 2026-12-08: the groups keep the old 1600 square's draws (the land grew past it, Logic/MapRim)
-	spawnFrame = 1600,
 	-- S134i: Elite II hideouts, the poachers' camps (Logic/WorldGen/Lairs "poachers"); places picked off roads, water,
 	-- buildings and every area group (no group moved), facing the nearest road. Two, not three: the other open
 	-- Meadows kinds with Elites (wolf, lynx, brown bear) are too strong as an Elite II for the S32 targets (DECYZJE S134i).

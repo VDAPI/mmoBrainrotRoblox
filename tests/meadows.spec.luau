@@ -27,14 +27,19 @@ local Lairs = require("../src/shared/Logic/WorldGen/Lairs")
 -- The areas as the S26 brief lists them (ids and levels must not change: quests, maps and spawns use them).
 local EXPECTED: { [string]: { number } } = {
 	meadows_rabbitfields = { 1, 4 },
-	meadows_wolfhills = { 3, 7 },
-	meadows_toadmire = { 4, 8 },
-	meadows_oldforest = { 6, 11 },
-	meadows_crowfield = { 8, 12 },
-	meadows_banditroad = { 9, 14 },
+	-- 2026-12-25: moved to Mill Vale (Data/Lands/millvale), the owner's larger grounds and their levels
+	meadows_wolfhills = { 4, 8 },
+	meadows_toadmire = { 5, 8 },
+	meadows_oldforest = { 8, 12 },
+	meadows_crowfield = { 7, 11 },
+	meadows_banditroad = { 10, 15 }, -- 2026-12-25: Zbójecki Kanion, on its own land (9-14 before)
 	meadows_diggings = { 11, 15 },
 	meadows_goblincamp = { 13, 18 },
-	meadows_bearridge = { 16, 20 },
+	-- 2026-12-25: the grounds on the lands round the city (Data/Lands)
+	meadows_sheepdowns = { 2, 6 },
+	meadows_foothills = { 3, 7 },
+	meadows_wetmeads = { 6, 10 }, -- 2026-12-25: Mokre Łęgi, west of the canyon
+	meadows_bearridge = { 15, 20 },
 }
 
 local THEMES = {
@@ -78,7 +83,7 @@ describe("Meadows data (S26)", function()
 			expect(area.lv[2]).toBe(lv[2])
 			seen += 1
 		end
-		expect(seen).toBe(9)
+		expect(seen).toBe(12)
 	end)
 
 	it("gives every area a decoration theme and a mood with sounds to fill in", function()
@@ -101,6 +106,16 @@ describe("Meadows data (S26)", function()
 		for _, name in { "farmer", "fisher", "woodcutter", "merchant", "miner", "hunter", "shrine" } do
 			local s = spots[name]
 			expect(s ~= nil).toBe(true)
+			if Areas.groundAt(DATA, s.x, s.z) ~= DATA then
+				-- 2026-12-25: on a land of the Meadows (Lucjan by his wagon, Zbójecki Kanion): its ground, kept free
+				expect(MapTerrain.walkable("meadows", s.x, s.z)).toBe(true)
+				local free = false
+				for _, c in Areas.groundAt(DATA, s.x, s.z).avoid do
+					free = free or (s.x - c.x) ^ 2 + (s.z - c.z) ^ 2 < c.r * c.r
+				end
+				expect(free).toBe(true)
+				continue
+			end
 			expect(math.abs(s.x) <= 780 and math.abs(s.z) <= 780).toBe(true)
 			expect(not MeadowsTerrain.isWater(s.x, s.z)).toBe(true)
 			expect(not inSpawnRect(s.x, s.z) or inAvoid(s.x, s.z)).toBe(true)
@@ -163,11 +178,16 @@ describe("Meadows data (S26)", function()
 			if not a then
 				error(`missing anchor {id}`)
 			end
-			expect(math.abs(a.x) <= 780 and math.abs(a.z) <= 780).toBe(true)
-			if MeadowsTerrain.isWater(a.x, a.z) then
-				error(`anchor {id} is in the water`)
+			local onLand = Areas.groundAt(DATA, a.x, a.z) ~= DATA -- 2026-12-25: the merchant's goods in Zbójecki Kanion
+			if onLand then
+				expect(MapTerrain.walkable("meadows", a.x, a.z)).toBe(true)
+			else
+				expect(math.abs(a.x) <= 780 and math.abs(a.z) <= 780).toBe(true)
+				if MeadowsTerrain.isWater(a.x, a.z) then
+					error(`anchor {id} is in the water`)
+				end
 			end
-			if inSpawnRect(a.x, a.z) and not inAvoid(a.x, a.z) then
+			if inSpawnRect(a.x, a.z) and (onLand or not inAvoid(a.x, a.z)) then
 				-- quest objects in a monster area keep 10 studs from every group
 				for _, s in Spawns.byMap.meadows do
 					local d = math.sqrt((s.position.x - a.x) ^ 2 + (s.position.z - a.z) ^ 2)
@@ -188,7 +208,7 @@ describe("Meadows data (S26)", function()
 			if not MapTerrain.walkable("meadows", x, z, AreaSpawns.CLIFF_CLEARANCE) then
 				error(`group {s.id} at {x}, {z} is not on walkable ground`)
 			end
-			expect(math.abs(s.position.y - MeadowsTerrain.height(x, z)) <= 1).toBe(true)
+			expect(math.abs(s.position.y - (MapTerrain.height("meadows", x, z) or 0)) <= 1).toBe(true)
 			expect(AreaSpawns.nearStream(DATA.streams, x, z, AreaSpawns.STREAM_CLEARANCE)).toBe(false)
 		end
 	end)
@@ -321,7 +341,8 @@ describe("Meadows generator (S26)", function()
 		end
 		expect((shapes.building or 0) >= 8).toBe(true)
 		expect((shapes.bridge or 0) >= 3).toBe(true)
-		expect((shapes.field or 0) >= 3).toBe(true)
+		-- (2026-12-25: the Crows' Field's three fields went to Mill Vale; the farm's vegetable garden stays)
+		expect((shapes.garden or 0) >= 1).toBe(true)
 		expect(#MeadowsGen.trees() > 200).toBe(true)
 	end)
 end)

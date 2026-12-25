@@ -28,6 +28,8 @@ local WALKA_E_EXP: { Reason } = {
 local M = {
 	BALANCE_MODULES = {
 		{ path = "Data/AreaProfiles" },
+		-- 2026-12-25: party hunting grounds (groups, the healer's cast, the window of the Elite)
+		{ path = "Data/PartyGrounds" },
 		-- owner 2026-12-15: fishing rods (prices, levels, fishing numbers, upgrade steps)
 		{ path = "Data/Rods" },
 		-- owner 2026-12-16 (round lowienie-R02): fish sizes, the atlas's titles, the angler's daily orders
@@ -44,6 +46,8 @@ local M = {
 		{ path = "Data/Areas/meadows", pick = { "lv" } },
 		-- open world prototype (PLAN §11): packs and patrols per hunting ground (counts, sizes, reach, pace, respawn)
 		{ path = "Data/Packs/frostpeak" },
+		-- 2026-12-25: the loose herds of the open country (levels, sizes, cells, respawn); Data/WildRoutes is geometry
+		{ path = "Data/Wilds", omit = { "rect", "keep" } },
 		{ path = "Data/Blessings", omit = LOOKS },
 		{ path = "Data/Bonuses" },
 		-- 2026-12-15 pvp_list_gonczy: the killer's brand and the wanted poster (audit pvp_strefy P3)
@@ -234,6 +238,7 @@ local M = {
 		"MonsterBudget", -- S6: which groups live and think near the players (Logic/MonsterBudget)
 	},
 	NOT_BALANCE = {
+		["Data/WildRoutes"] = "geometry",
 		["Data/SkillKeys/*"] = "wygląd",
 		["Data/SkillFx/*"] = "wygląd", -- 2026-12-23: the look of one skill (entry, specs of its pieces)
 		["Data/SkillFxIndex"] = "wygląd",
@@ -268,6 +273,7 @@ local M = {
 		["Data/BossGates"] = "wygląd", -- 2026-12-13: the boss gates' themes, effects and arrival scene
 		["Data/WorldLayout"] = "wygląd", -- open world S1 prototype layout (docs/zespol/swiat/PLAN.md §6)
 		["Data/WorldWays"] = "wygląd", -- open world S1 walked ways (Data/WorldLayout)
+		["Data/LandDefs"] = "wygląd", -- 2026-12-25: the list of the lands' files
 		["Data/Lands/*"] = "wygląd", -- open world S4: lands a map owns outside its square (Mill Vale)
 		["Data/Town/*"] = "wygląd",
 		["Data/Town/Models/*"] = "generowane", -- 2026-12-16: whole Blender buildings (tools/kit/town_models.py)
@@ -323,6 +329,7 @@ local M = {
 		["Data/MotionFx"] = "wygląd", -- template animation: the effects the actions release (breath, nova, dust)
 		["Data/FlyerRigs"] = "wygląd", -- template animation: bone roles of the flyer models
 		["Data/WeaponLooks"] = "wygląd",
+		["Data/WeaponModels"] = "wygląd", -- themed held models of tiers 25+ (tools/weapons/forge)
 		["Data/SkillMotions"] = "wygląd",
 		["Data/SkillVfx"] = "wygląd",
 		["Data/SgVfxPieces"] = "wygląd", -- owner 2026-12-08: the skill signatures of every class (layer, phase, cost)
@@ -334,6 +341,8 @@ local M = {
 		["Data/Kit"] = "wygląd", -- W02: asset kit models for the generators' props
 		["Data/KitColors"] = "wygląd", -- miasto R03: colours of the Blender kit models (generated)
 		["Data/KitMarks"] = "wygląd", -- 2026-12-25: marker cubes of the Blender kit models (generated)
+		["Data/LandDefs"] = "wygląd", -- 2026-12-25: the list of the lands' data files (Data/Lands/*)
+		["Data/LowCover"] = "wygląd", -- 2026-12-25: where the plants stay low, so nothing hides the monsters
 		["Data/Locomotion"] = "wygląd", -- W08: base motion clips of player characters
 		["Data/BodyLooks"] = "wygląd", -- W09: the base body, its scale and the Roblox hairstyles
 		["Data/Sfx"] = "wygląd", -- S111: sound effect keys (ids, volume, pitch, roll-off)
@@ -14197,6 +14206,34 @@ do
 		"Packs/frostpeak:*",
 		"one pack more on Harpy Rocks, the Lake, Ice Watch and Wyrm Spire (three players found 40-48% of the monsters alive, now 43-50%, tools/spawn_sim.luau)"
 	)
+	add(
+		"PartyGrounds:*",
+		"new module (owner: grounds for 2-4 players with roles): groups of 5-6 of a healer, two defenders and shooters; the heal, 20% of an ally's HP every 14.5 s at most, is under a tenth of the damage of two players of the level, so it never makes a group unkillable; 15 minutes to clear the courtyards (8 groups take two players of the level ~8, one 8 levels above ~9)"
+	)
+	add(
+		"AreaProfiles:PARTY.*",
+		"new record (owner: x2 HP, own drop for everyone, rarer items, more EXP together): x1.6 EXP is the kills' time at x2 HP (kindReward gives x1.68), so 2-4 players gain more than on an ordinary ground and one of the level does not; everyone rolls its own drop, hence chance and materials x0.4 and gold x0.8 (per player-hour near an ordinary ground for two, below a gold ground's x1.5 for four), the top rarity x2.5"
+	)
+	add(
+		"Wilds:*",
+		"new table (owner 2026-12-25: monsters on every side and on most of the land, except where people live and trade): loose herds of 2-3 round the city, over Mill Vale and the coast, one per 90-140 studs square of free land, levels rising away from the gates (1-16, the coast 10-20), the hunting grounds' 60 s respawn; at most 70 within 300 studs"
+	)
+	add(
+		"Areas/meadows:areas[meadows_banditroad]*",
+		"the ground moved to its own land (Zbójecki Kanion, Data/Lands/banditlands): bandits and kobolds 10-15 instead of 9-14, the step between the Old Forest and the goblins"
+	)
+	local bigger = "bigger Meadows (owner 2026-12-25: fewer and larger grounds round the whole city): "
+	add(
+		"Areas/meadows:areas[meadows_toadmire].lv[*",
+		bigger .. "4-8 -> 5-8, the toads' level; level 4 has three other grounds"
+	)
+	add(
+		"Areas/meadows:areas[meadows_oldforest].lv[*",
+		bigger .. "6-11 -> 8-12, with the old crow field's room and its bandits"
+	)
+	add("Areas/meadows:areas[meadows_wolfhills]*", bigger .. "moved to Mill Vale (Data/Lands/millvale), 3-7 -> 4-8")
+	add("Areas/meadows:areas[meadows_crowfield]*", bigger .. "moved to Mill Vale (Data/Lands/millvale), 8-12 -> 7-11")
+	add("Areas/meadows:areas[meadows_bearridge].lv[*", bigger .. "16-20 -> 15-20, over the old bandit road's room")
 end
 
 return M

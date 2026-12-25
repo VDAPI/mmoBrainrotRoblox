@@ -29,41 +29,18 @@ type Allowed = { pattern: string, why: string }
 
 -- Paths relative to src/client.
 local ALLOWED: { [string]: { Allowed } } = {
-	["UI/Components/LookPreview.luau"] = {
-		{
-			pattern = "Ambient = Color3.fromRGB",
-			why = "3D viewport lighting of the look preview, not interface colour",
-		},
-		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the look preview" },
+	["UI/Components/FigureLight.luau"] = {
+		{ pattern = "FigureLight.AMBIENT = Color3.fromRGB", why = "3D viewport lighting of the character previews" },
+		{ pattern = "FigureLight.COLOR = Color3.fromRGB", why = "3D viewport lighting of the character previews" },
 	},
 	-- owner 2026-12-16: the HUD's mount button shows the character's mount in a small viewport
 	["UI/Screens/Hud/MountButton.luau"] = {
 		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the mount button's preview" },
 		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the mount button's preview" },
 	},
-	["UI/Screens/Hud/Bust.luau"] = {
-		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the HUD portrait's bust" },
-		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the HUD portrait's bust" },
-	},
 	["UI/Screens/MountWindow.luau"] = {
 		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the mount preview" },
 		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the mount preview" },
-	},
-	-- start-R02 kreator: the slot card's still figure is a 3D view
-	["UI/Screens/CharacterSelect/SlotCard.luau"] = {
-		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the slot card's hero figure" },
-		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the slot card's hero figure" },
-	},
-	["UI/Screens/Wardrobe/Preview.luau"] = {
-		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the wardrobe preview" },
-		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the wardrobe preview" },
-	},
-	["UI/Screens/CharacterWindow/GearPreview.luau"] = {
-		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the character in the equipment column" },
-		{
-			pattern = "LightColor = Color3.fromRGB",
-			why = "3D viewport lighting of the character in the equipment column",
-		},
 	},
 	["UI/Screens/WorldMap/Preview.luau"] = {
 		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the creature preview on a map card" },

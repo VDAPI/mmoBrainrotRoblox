@@ -293,7 +293,7 @@ local function berryTorn(bp: BP, g: Ground, rng: Rng.Rng)
 	for k = 0, 2 do
 		local a = k * 2.1
 		local lx, lz = math.cos(a) * 1.8, math.sin(a) * 1.8
-		bp:add("ball", 3, 2, 3, lx, g(lx, lz) + 0.8, lz, 0, 0, 0, o(FERN, "detail", { col = false }))
+		bp:add("ball", 3, 1.4, 3, lx, g(lx, lz) + 0.4, lz, 0, 0, 0, o(FERN, "detail", { col = false }))
 	end
 	for _k = 0, 7 do
 		local a = rng:float(0, math.pi * 2)
@@ -541,7 +541,7 @@ local function serpentNest(bp: BP, g: Ground, rng: Rng.Rng)
 			y + 0.1,
 			math.sin(a) * 1.6,
 			math.cos(a) * 2.2,
-			y + 1.6,
+			y + 1.1,
 			math.sin(a) * 2.2,
 			0.2,
 			o(REED, "fine")

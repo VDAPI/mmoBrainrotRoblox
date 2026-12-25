@@ -9,8 +9,10 @@ local Areas = require("../src/shared/Data/Areas")
 local GroundSpawns = require("../src/shared/Logic/GroundSpawns")
 local Grounds = require("../src/shared/Logic/MeadowsGen/Grounds")
 local Maps = require("../src/shared/Data/Maps")
+local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local MeadowsGen = require("../src/shared/Logic/MeadowsGen")
 local MeadowsGrounds = require("../src/shared/Data/MeadowsGrounds")
+local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local Monsters = require("../src/shared/Data/Monsters")
 local PerfBudgets = require("./PerfBudgets")
@@ -33,6 +35,12 @@ end
 
 local ON = GroundSpawns.apply(DATA, generated())
 
+-- 2026-12-25: the least distance of (x, z) from the roads and brooks round it, its land's or the square's.
+local function clearOf(x: number, z: number, d: number): boolean
+	local ground = Areas.groundAt(DATA, x, z)
+	return not AreaSpawns.nearRoad(ground.roads, x, z, d) and not AreaSpawns.nearStream(ground.streams, x, z, d)
+end
+
 local function areaOf(id: string): any
 	for _, a in DATA.areas do
 		if a.id == id then
@@ -54,11 +62,28 @@ local function distSeg(px: number, pz: number, ax: number, az: number, bx: numbe
 	return math.sqrt((px - ax - dx * t) ^ 2 + (pz - az - dz * t) ^ 2)
 end
 
+-- To the nearest road's edge, on the square or on the land under the point (Data/Lands).
+local function roadDistance(x: number, z: number): number
+	local def = Areas.groundAt(DATA, x, z)
+	if def == DATA then
+		return MeadowsTerrain.roadDistance(x, z)
+	end
+	local best = math.huge
+	for _, road in def.roads do
+		local p = road.points
+		for i = 1, #p - 3, 2 do
+			best = math.min(best, distSeg(x, z, p[i], p[i + 1], p[i + 2], p[i + 3]) - road.width / 2)
+		end
+	end
+	return best
+end
+
 describe("Meadows grounds: groups (open world)", function()
 	it("is the live list (one world, 2026-12-17): Data/Spawns holds the grounds' groups", function()
 		local n = 0
 		for _, s in Spawns.byMap.meadows do
-			if s.tunnel == nil then -- the tunnels' groups (tests/tunnelway)
+			-- the tunnels' groups (tests/tunnelway) and the wilds' herds (tests/wilds) are not the grounds'
+			if s.tunnel == nil and string.sub(s.id, 1, 5) ~= "wild_" then
 				n += 1
 			end
 		end
@@ -145,8 +170,9 @@ describe("Meadows grounds: groups (open world)", function()
 	it("walks the packs over dry ground inside their ground, off roads and water", function()
 		for _, s in ON do
 			local route = s.route
-			if route then
-				local area = areaOf((assert(s.areaId, "s.areaId missing")))
+			local area = areaOf((assert(s.areaId, "s.areaId missing")))
+			-- (2026-12-25: the packs on the lands walk their land's ground: tests/landgrounds.spec)
+			if route and not area.land then
 				expect(#route >= 3).toBe(true)
 				expect(s.kind ~= nil).toBe(true)
 				for i, p in route do
@@ -155,10 +181,10 @@ describe("Meadows grounds: groups (open world)", function()
 					local n = math.max(1, math.ceil(len / GroundSpawns.ROUTE_STEP))
 					for k = 0, n do
 						local x, z = p[1] + (q[1] - p[1]) * k / n, p[2] + (q[2] - p[2]) * k / n
-						if not inRect(area, x, z) or not MeadowsTerrain.walkable(x, z) then
+						if not inRect(area, x, z) or not MapTerrain.walkable("meadows", x, z) then
 							error(`{s.id}: leg {i} leaves dry ground at {x}, {z}`)
 						end
-						if MeadowsTerrain.roadDistance(x, z) < 2 or MeadowsTerrain.streamDistance(x, z) < 2 then
+						if not clearOf(x, z, 2) then
 							error(`{s.id}: leg {i} crosses a road or a brook at {x}, {z}`)
 						end
 					end
@@ -179,24 +205,25 @@ describe("Meadows grounds: groups (open world)", function()
 				expect(s.post).toBe(true)
 				local partner = byId[assert(s.partner, "s.partner missing")]
 				expect(partner.partner).toBe(s.id)
-				local d = MeadowsTerrain.roadDistance(s.position.x, s.position.z)
+				-- (2026-12-25: the bandits' trakt runs over their own land, Zbójecki Kanion)
+				local d = roadDistance(s.position.x, s.position.z)
 				expect(d > 4 and d < 20).toBe(true)
 				-- across the road: the line between the two crosses it
 				local mx, mz = (s.position.x + partner.position.x) / 2, (s.position.z + partner.position.z) / 2
-				expect(MeadowsTerrain.roadDistance(mx, mz) < 0).toBe(true)
-				expect(MeadowsTerrain.walkable(s.position.x, s.position.z)).toBe(true)
+				expect(roadDistance(mx, mz) < 0).toBe(true)
+				expect(MapTerrain.walkable("meadows", s.position.x, s.position.z)).toBe(true)
 				local arrive = areaOf((assert(s.areaId, "s.areaId missing"))).arrive
 				expect((s.position.x - arrive.x) ^ 2 + (s.position.z - arrive.z) ^ 2 > 60 * 60).toBe(true)
 			end
 		end
-		expect(n).toBe(4)
+		expect(n).toBe(6)
 	end)
 
 	it("waits at the camps on dry ground", function()
 		for _, s in ON do
 			if s.role == "camp" then
 				expect(s.post).toBe(true)
-				expect(MeadowsTerrain.walkable(s.position.x, s.position.z)).toBe(true)
+				expect(MapTerrain.walkable("meadows", s.position.x, s.position.z)).toBe(true)
 			end
 		end
 	end)
@@ -258,7 +285,8 @@ describe("Meadows grounds: set dressing (open world)", function()
 
 	it("dresses every ground, within its budget", function()
 		expect(#scenes).toBe(#plan.builds)
-		for _, area in DATA.areas do
+		-- (2026-12-25: a ground on a land is dressed with its land, Logic/LandGenRing, Logic/LandDress: tests/landgrounds.spec)
+		for _, area in Areas.square.meadows.areas do
 			local report = plan.report[area.id]
 			expect(report ~= nil).toBe(true)
 			expect(report.scenes >= 8).toBe(true)
@@ -331,6 +359,7 @@ describe("Meadows grounds: set dressing (open world)", function()
 	end)
 
 	it("adds no light and keeps the cover between each ambush and its road", function()
+		-- (2026-12-25: the bandits' ambushes and their covers stand on their land: tests/banditlands.spec)
 		local covers = 0
 		for _, b in scenes do
 			expect(#b.bp.lights).toBe(0)
@@ -339,6 +368,6 @@ describe("Meadows grounds: set dressing (open world)", function()
 				expect(MeadowsTerrain.roadDistance(b.at.x, b.at.z) > 0).toBe(true)
 			end
 		end
-		expect(covers).toBe(4)
+		expect(covers).toBe(0)
 	end)
 end)

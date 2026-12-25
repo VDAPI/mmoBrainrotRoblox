@@ -3,10 +3,13 @@
 -- star Elite, two Elite II, a crown a boss (Logic/Nameplate.BADGE_ART), and the arrow of a monster walking home. Used
 -- by the monster plate and the target frame. The pictures are built only for a monster that has a mark (most have
 -- none) and rebuilt only when the marks change.
---   VariantMark(scope, { Variant, Returning?, Side, ... }) -> Frame, VariantMark.width(variant, returning, side) px
+-- 2026-12-25: a skull before them for the strengthened monsters of a party hunting ground.
+--   VariantMark(scope, { Variant, Returning?, Strong?, Side, ... }) -> Frame, VariantMark.width(variant, returning,
+--   side, strong) px, VariantMark.strong(model)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local AreaProfiles = require(ReplicatedStorage.Shared.Data.AreaProfiles)
 local ArtIcon = require(script.Parent.ArtIcon)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
@@ -21,6 +24,7 @@ type UsedAs<T> = Fusion.UsedAs<T>
 export type Props = {
 	Variant: UsedAs<string?>,
 	Returning: UsedAs<boolean>?,
+	Strong: UsedAs<boolean>?, -- a monster of a party hunting ground (VariantMark.strong)
 	Side: number, -- a picture's side
 	Position: UsedAs<UDim2>?,
 	AnchorPoint: UsedAs<Vector2>?,
@@ -30,12 +34,16 @@ export type Props = {
 }
 
 local GAP = 1
-local GLYPH: { [string]: string } = { star = "★", crown = "❖", recall = "«" }
+local STRONG = "crest_undead" -- the skull of a lethal blow (Logic/TelegraphCue)
+local GLYPH: { [string]: string } = { star = "★", crown = "❖", recall = "«", [STRONG] = "▲" }
 
 local VariantMark = {}
 
-local function icons(variant: string?, returning: boolean?): { string }
+local function icons(variant: string?, returning: boolean?, strong: boolean?): { string }
 	local out: { string } = if returning then { "recall" } else {}
+	if strong then
+		table.insert(out, STRONG)
+	end
 	local badge: { string }? = Nameplate.BADGE_ART[variant or "normal"]
 	if badge then
 		for _, icon in badge do
@@ -45,9 +53,14 @@ local function icons(variant: string?, returning: boolean?): { string }
 	return out
 end
 
+-- 2026-12-25: whether a monster is a strengthened one of a party hunting ground (Entities/Monster's attribute).
+function VariantMark.strong(model: Model?): boolean
+	return model ~= nil and model:GetAttribute("AreaProfile") == AreaProfiles.PARTY.id
+end
+
 -- How much room the marks take, with a gap after them (0 without a mark).
-function VariantMark.width(variant: string?, returning: boolean?, side: number): number
-	local n = #icons(variant, returning)
+function VariantMark.width(variant: string?, returning: boolean?, side: number, strong: boolean?): number
+	local n = #icons(variant, returning, strong)
 	return if n > 0 then n * (side + GAP) + 3 else 0
 end
 
@@ -55,7 +68,7 @@ local function new(_: any, scope: Scope, props: Props): Frame
 	local side = props.Side
 	-- one string, so the pictures are not rebuilt while the monster only loses HP
 	local marks = scope:Computed(function(use): string
-		return table.concat(icons(use(props.Variant), use(props.Returning)), ",")
+		return table.concat(icons(use(props.Variant), use(props.Returning), use(props.Strong)), ",")
 	end)
 	return scope:New("Frame")({
 		Name = "VariantMark",

@@ -125,7 +125,7 @@ end
 local function claimGift(): boolean
 	local ok = NetCall.invoke("ClaimWelcome")
 	if ok then
-		Sounds.play("success")
+		Sounds.play("reward")
 	end
 	return ok
 end

@@ -821,3 +821,12 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
 - **Obraz mapy świata**: narysuj `tools/worldmap/paint.py`, wgraj, wpisz id w `Data/WorldPicture` (`overview`, `tiles`,
   `city`; ramka tylko tam). Puste `overview` = rysunek zastępczy z danych.
 - **Znak na mapie świata**: `Logic/WorldAtlas.marks` + wygląd w `WorldMap/Atlas.look`; `secret` = trzeba go odkryć.
+
+
+## Łowisko dla drużyny (2026-12-25)
+- Sam wpis w `Data/Areas`: `groups = 0`, `kinds` = trzy rodzaje ról i `party = { min, max, roles = { guard, shooter, healer }, courtyards =
+  { { x, z, r, groups }, ... }, elite = { kind, x, z } }`. Bez `profile`, `mix` i `packs`. Wzór: `FIXTURE` w `tests/partyground.spec`.
+- Dziedziniec: grupy stoją 42 studów od siebie, więc 1 grupa mieści się w `r` ok. 20, 2 w `r` 30, 3 w `r` 35; razem ok. 8 grup. Miejsca
+  płaskie i suche (10 studów wokół). `arrive` poza dziedzińcami. Ten sam test sprawdza każde żywe łowisko z `party`.
+- Liczby wspólne: `Data/PartyGrounds` (skład grup, leczenie, czas dziedzińców), `AreaProfiles.PARTY` (życie, EXP, złoto, łup, powrót).
+  Ile to daje na godzinę: `lune run tools/party_rates.luau [poziom] [obrońca strzelec leczący]`.

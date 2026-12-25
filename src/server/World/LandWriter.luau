@@ -23,6 +23,7 @@ local BlueprintBuild = require(Shared.Util.BlueprintBuild)
 local KitAssets = require(Shared.Util.KitAssets)
 local LandGen = require(Shared.Logic.LandGen)
 local LandTerrain = require(Shared.Logic.LandTerrain)
+local Areas = require(Shared.Data.Areas)
 local Lands = require(Shared.Data.Lands)
 local Log = require(Shared.Util.Log)
 local Maps = require(Shared.Data.Maps)
@@ -111,6 +112,7 @@ local function writeLand(land: Lands.Land, root: Instance, pace: () -> ()): (num
 	if rim then
 		Build.rimWalls(ctx, WorldSeam.clipWalls(land.id, rim.walls()))
 	end
+	Build.rimWalls(ctx, Lands.closingWalls(land.id))
 	local gen = LandGen.get(land.id)
 	pace()
 	local parts = 0
@@ -143,6 +145,16 @@ local function writeLand(land: Lands.Land, root: Instance, pace: () -> ()): (num
 			local r = zone.rect
 			Build.zone(ctx, "yellow", zone.nameKey, r[1], r[2], r[3], r[4])
 		end
+	end
+	-- 2026-12-25: the land's hunting grounds: the signs where its roads enter them, a landmark for one without its own
+	-- (World/Prefabs.areaFeatures, land-relative like every Build here), its quest objects
+	local own = LandTerrain.data(land.id).areas :: Areas.MapAreas
+	ctx.wet = function(x: number, z: number): boolean
+		return L.isWater(x, z) or L.T.streamDistance(x, z) < 5
+	end
+	Prefabs.areaFeatures(ctx, own)
+	for _, anchor in (own.questAnchors or {}) :: { Areas.QuestAnchor } do
+		Build.questAnchor(ctx, anchor.id, anchor.x, anchor.z, anchor.y)
 	end
 	for _, p in LandTerrain.data(land.id).shape.respawns or {} do
 		Build.spawnPoint(ctx, p.x, p.z, p.lookX, p.lookZ)

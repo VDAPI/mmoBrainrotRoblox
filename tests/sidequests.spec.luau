@@ -18,6 +18,7 @@ local Mounts = require("../src/shared/Data/Mounts")
 local NpcMarks = require("../src/shared/Logic/NpcMarks")
 local Npcs = require("../src/shared/Data/Npcs")
 local QuestLogic = require("../src/shared/Logic/QuestLogic")
+local QuestPlace = require("../src/shared/Logic/QuestPlace")
 local QuestBudget = require("../src/shared/Logic/QuestBudget")
 local QuestBudgetData = require("../src/shared/Data/QuestBudget")
 local Quests = require("../src/shared/Data/Quests")
@@ -563,8 +564,15 @@ describe("SideQuests rules", function()
 		local entry = SideQuests.newEntry(circle)
 		local rng = Rng.new(1)
 		expect(#SideQuests.advance(entry, circle, "reach", { map = "meadows" }, rng)).toBe(0)
-		expect(#SideQuests.advance(entry, circle, "reach", { map = "meadows", x = -100, z = -150 }, rng)).toBe(0)
-		expect(#SideQuests.advance(entry, circle, "reach", { map = "meadows", x = -335, z = -140 }, rng)).toBe(1)
+		-- (2026-12-25: the circle stands on Mill Vale; where it stood in the east nothing is reached)
+		local place = assert(QuestPlace.get("meadows.stonecircle"))
+		expect(#SideQuests.advance(entry, circle, "reach", { map = "meadows", x = -335, z = -140 }, rng)).toBe(0)
+		expect(#SideQuests.advance(entry, circle, "reach", { map = "meadows", x = place.x + 240, z = place.z }, rng)).toBe(
+			0
+		)
+		expect(#SideQuests.advance(entry, circle, "reach", { map = "meadows", x = place.x + 5, z = place.z + 10 }, rng)).toBe(
+			1
+		)
 	end)
 
 	it("marks: ! at a giver, ? at the turn-in NPC when done, grey ? while open", function()

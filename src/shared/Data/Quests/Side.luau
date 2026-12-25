@@ -28,6 +28,7 @@ local QuestBudgetData = require("../QuestBudget")
 local QuestPlace = require("../../Logic/QuestPlace")
 local Talk = require("./Talk")
 local Types = require("./Types")
+local Pace = require("../../Util/Pace")
 
 type SideQuest = Types.SideQuest
 type Objective = Types.Objective
@@ -383,7 +384,7 @@ side({
 	pages = 3,
 	requires = { "side_shrine" },
 	objectives = {
-		-- the stone circle on the Wolf Hills ridge (Areas/meadows sites.stonecircle)
+		-- the stone circle on the Wolf Hills' hilltop (Data/Lands/millvale sites.stonecircle)
 		reachAt("meadows.stonecircle", 28, "place.stonecircle"),
 		-- Q-poboczne: the old lynx that keeps the circle (was kill 8 lynxes)
 		miniboss("lynx", "circleLynx", { area = "meadows_wolfhills" }),
@@ -2424,6 +2425,8 @@ for _, quest in list do
 	end
 	table.insert(arc, quest)
 end
+
+Pace.tick()
 
 return table.freeze({
 	list = list,

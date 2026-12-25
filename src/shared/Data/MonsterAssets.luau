@@ -17,6 +17,7 @@ export type Entry = {
 	walkSpeed: number,
 	visual: number?, -- filled below: the drawn model's size over the hitbox (looks only)
 	from: string?, -- filled below for variants: the base kind whose model and clips this kind uses
+	flat: boolean?, -- filled below for variants (Data/MonsterAssetVariants)
 	tint: string?, -- filled below for variants: "#RRGGBB" multiply colour of the base model's textures
 	-- template animation (owner 2026-10-25): a Data/BipedStyles style that animates the bones (Logic/BipedMotion)
 	-- instead of the clips of Data/MonsterClips (a Data/QuadStyles one: Logic/QuadMotion; Data/FlyerStyles:
@@ -353,14 +354,14 @@ local MonsterAssets: { [string]: Entry } = {
 		motion = "scorpion",
 	},
 	-- 2026-12-25 (art/zespol/potwory/shoreCrab, made in Blender): eight legs and two pincers on bones
-	-- shoreCrab = {
-	-- 	rig = "static",
-	-- 	rootSize = { 2.60, 1.10, 2.00 },
-	-- 	hipHeight = 0.33,
-	-- 	height = 1.90,
-	-- 	walkSpeed = 4.4,
-	-- 	motion = "crab",
-	-- },
+	shoreCrab = {
+		rig = "static",
+		rootSize = { 2.60, 1.17, 2.00 }, -- the shell (its belly 0.58 to its crown 1.75), without the legs and pincers
+		hipHeight = 0.58,
+		height = 1.79,
+		walkSpeed = 4.4,
+		motion = "crab",
+	},
 	bloodBat = {
 		rig = "static",
 		rootSize = { 1.07, 1.29, 1.07 },
@@ -510,6 +511,7 @@ for id, variant in MonsterAssetVariants do
 			remodel = base.remodel,
 			from = variant.from,
 			tint = variant.tint,
+			flat = variant.flat,
 		}
 	end
 end

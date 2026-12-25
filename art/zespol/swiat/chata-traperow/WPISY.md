@@ -1,3 +1,57 @@
+# Wpisy do plików wspólnych: swiat.chata-traperow v03 (2026-12-25)
+
+## Co się zmieniło (krytyk v02: 85)
+- **Rakiety śnieżne** (oparte o słupy wyglądały jak trumny): jasna rama w kształcie łezki, otwarta siatka z rzemienia, wiązanie,
+  długi ogon; mniejsze, parami obok siebie na ścianach (chata od jeziora, chata A z przodu i od drogi), nieskrzyżowane.
+- **Ślady yeti** (`raid`): wielkie odciski stóp przez lód do stojaka z rybami i przez rozerwany tylny płot z lasu; słup bramy
+  z czterema bruzdami pazurów, drugi złamany; sanie przełamane na pół przy drodze; odcisk stopy narysowany na tablicy ogłoszeń.
+- **Zachodni domek wędkarski** odsunięty od przerębla w bok: (−35, 10), obrót −0,62 (`HUT`), widok z jeziora na chatę wolny.
+  Przeręble i stołki bez zmian.
+- `cull`: wycięte ścianki, których nie widać z żadnej strony (−5 307 trójkątów). Razem 28 407 trójkątów, 44 siatki.
+- Strony ścianek: `strony/strony.py` nie znalazł w v02 ani w v03 żadnej na lewej stronie.
+- Kolizje nowego domku, płotu, słupów i sań w `trapper_collision`; nowy kolor `slad` #7E95BC (Snow).
+
+---- v02 (historia) ----
+
+# Wpisy do plików wspólnych: swiat.chata-traperow v02 (2026-12-25)
+
+## Co się zmieniło (krytyk v01: 78)
+Najsłabsze miejsca v01 z oczu gracza: (1) z jeziora obóz był rozsypką drobnych rzeczy bez osi, a krąg ogniska wisiał nad
+niecką terenu; (2) wielka chata to jedna gładka połać dachu, wejście ginęło pod gankiem; (3) od drogi stał ślepy tył;
+(4) lód był pusty, bez domków wędkarskich. Do tego krzyże w szprosach okien, skrzyżowane wiatrownice, latarnie i znak
+na ramionach jak szubienice.
+
+v02 (31 974 trójkąty, 44 siatki po podziale na materiały, największa 4 430):
+- **wejście z lodu**: udeptany szlak między latarniami na kopczykach śniegu, szerokie schody z bali, **łuk ze zrzuconych poroży**;
+- **wielka chata**: wysoki szczyt z oknem i porożem łosia nad głębokim gankiem (futra, rakiety, ławy, szyld z łapą),
+  drwa pod okapem, komin z ciosów, skrzydło; śnieg na dachach nierówny, z gontem przy okapie; **od drogi drugi szczyt**
+  z tylnymi drzwiami, oknem i porożem;
+- **wspólne ognisko** z 4 ławami z połówek bali, futrami i kotłem na równym gruncie;
+- **futra**: długi stojak z całymi skórami, dwie skóry w ramach, bele na ławie; **psiarnia** z 4 boksami; 2 sanie
+  z belami i trzecie oparte o chatę A; stojak ryb w dwóch rzędach;
+- **lód**: 2 domki wędkarskie na płozach (otwarte, jasne w środku, z piecykiem), namiot ze skór z ogniem, wiatrochron,
+  łódź, spiętrzone kry; przeręble i stołki dokładnie jak w v01;
+- okna bez krzyży, rogi na kalenicach zamiast skrzyżowanych desek, latarnie na szczytach słupów, znak wozu między
+  dwoma słupami, wieża z jednym zastrzałem na kondygnację. Bez krwi, bez symboli religijnych.
+
+Początek, osie, poziomy (lód z 0, ląd z 2), nazwa `world_trapper_lodge_01__ref` i obrys jak w v01 (x −68…63, y −62…51).
+
+## Zmiany w danych (commit "wiring")
+- `Data/WorldModels/init.luau` trapper_camp: 5 nowych `pads` (brzeg pod ogniskiem, łukiem, futrami i rybami; zejście od
+  drogi). Pozycja, obrót, `clear`, `fishing` bez zmian.
+- `Dressing.luau`: wpis trapper_camp usunięty (stojak, sople, drogowskaz: −3 sztuki, −1 miejsce).
+- Kolizje, 17 świateł i 7 dymów: `tools/kit/world_models.py` (`trapper_collision`), lista świateł w `stats.txt`.
+- Wolne koła: przed 26,8 i 26,0; po 26,2 przy (−45, 28) i 18,9 przy (16, 36).
+- Nowe kolory: `snieg3` #B4C1D2 (Snow), `ryba2` #C08F6E (SmoothPlastic).
+
+## Miejsca
+Drzwi chaty (−16, −12,6); ognisko (1, −10,6), ławy: SPOT bench0–3; futra (−42,5, −7,2); wóz (40, −42); tablica (14, −34,5)
+czytana z obu stron; wieża (−53, −9), drabina od −Y; schody x −18…−12, y −5…0,3.
+
+Podgląd: `build.py --ver v02`, `montage.py v02` → `v02_montaz.png`.
+
+---- v01 (historia) ----
+
 # Wpisy do plików wspólnych: swiat.chata-traperow v01
 
 Nie edytowałem żadnego pliku wspólnego. Poniżej to, co trzeba dopisać przy wstawianiu do gry.

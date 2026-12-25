@@ -9,6 +9,9 @@
 -- phone's 15 fps (Studio's live capture) the palps never swing back and forth and no foot slides on the floor; at 60 fps
 -- (2026-11-01) the head of each leg's last bone keeps still while it is down, and no lifted joint jumps over a hitch; a
 -- palp turns at most 12 degrees a frame at 35 fps, a short pounce lands softly, the chelicerae never reach the ground.
+local fs = require("@lune/fs")
+local serde = require("@lune/serde")
+
 local AnimLab = require("../src/shared/Logic/AnimLab")
 local Combat = require("../src/shared/Data/Combat")
 local MonsterAbilities = require("../src/shared/Data/MonsterAbilities")
@@ -1195,6 +1198,189 @@ T.describe("OctoMotion in AnimLab", function()
 						end
 					end
 				end
+			end
+		end
+	end)
+end)
+
+-- shoreCrab (2026-12-25, art/zespol/potwory/shoreCrab): the Blender model's own skeleton under the `crab` recipe.
+T.describe("OctoMotion shore crab", function()
+	-- its walk, trot and chase speeds (Data/Monsters moveSpeed 12)
+	local SPEEDS = { { "walk", 4.8 }, { "trot", 8.4 }, { "run", 12 } } :: { { any } }
+
+	local function crab(): (OctoSim.Sim, OctoSim.Dump)
+		local dump = OctoSim.load("shoreCrab", 1)
+		return OctoSim.of(dump, "shoreCrab", "crab"), dump
+	end
+
+	-- The end of the pincer `i` (its virtual foot) in the ground frame.
+	local function claw(sim: OctoSim.Sim, i: number): (number, number, number)
+		local arm, f = sim.skel.arms[i], sim.octo.arms[i]
+		local x, y, z = OctoPose.foot(arm, f.psi, f.c)
+		local m = (sim.posed :: RigidMotion.Posed).m
+		return m[1] * x + m[2] * y + m[3] * z + m[10],
+			m[4] * x + m[5] * y + m[6] * z + m[11],
+			m[7] * x + m[8] * y + m[9] * z + m[12]
+	end
+
+	T.it("maps every bone of the model once, eight legs in two tetrads, each last bone ending at its foot", function()
+		local sim, dump = crab()
+		T.expect(#dump.names).toBe(30)
+		local rig = sim.skel.rig
+		local used: { [string]: number } = { [rig.body] = 1 }
+		local chains: { { string } } = {}
+		for _, leg in rig.legs do
+			table.insert(chains, leg.bones)
+		end
+		for _, list in { rig.fangs or {}, rig.arms or {} } do
+			for _, chain in list do
+				table.insert(chains, chain.bones)
+			end
+		end
+		for _, names in chains do
+			for i, name in names do
+				used[name] = (used[name] or 0) + 1
+				-- a chain goes down the skeleton without a gap
+				if i > 1 then
+					T.expect(dump.bones[name].parent).toBe(names[i - 1])
+				end
+			end
+		end
+		for _, name in dump.names do
+			T.expect({ name, used[name] }).toEqual({ name, 1 })
+		end
+		T.expect(#sim.skel.legs).toBe(8)
+		T.expect(#sim.skel.arms).toBe(2)
+		T.expect(#sim.skel.fangs).toBe(1)
+		local groups = { [0] = 0, [1] = 0 }
+		local raw = serde.decode("json", fs.readFile("tools/anim/rigs/shoreCrab.json"))
+		local tails: { [string]: { number } } = {}
+		for _, b in raw.bones do
+			tails[b.name] = b.tail
+		end
+		for _, leg in sim.skel.legs do
+			groups[leg.group] += 1
+			T.expect(leg.side).toBe(if string.sub(leg.name, 1, 1) == "L" then -1 else 1)
+			T.expect(leg.knee).toBe(2)
+			local tip = tails[leg.bones[leg.n]]
+			local off = math.abs(tip[1] - leg.foot[1]) + math.abs(tip[2] - leg.foot[2]) + math.abs(tip[3] - leg.foot[3])
+			T.expect(off < 0.01).toBe(true)
+		end
+		T.expect(groups[0]).toBe(4)
+		T.expect(groups[1]).toBe(4)
+		-- the other crawlers' models never take it, nor it theirs
+		T.expect(OctoRigs.find("shoreCrab", hasAll(OctoSim.load("caveSpider_v2"))) == nil).toBe(true)
+		T.expect(OctoRigs.find("caveSpider", hasAll(dump)) == nil).toBe(true)
+	end)
+
+	T.it(
+		"plants its feet at every pace and turning, three or more of them down (at a run but for a few frames)",
+		function()
+			for _, case in SPEEDS do
+				for _, yaw in { 0, 1.3 } do
+					local sim = crab()
+					local last: { [number]: { number } } = {}
+					local few, slide, miss, lifts = 0, 0, 0, 0
+					drive(sim, 300, { speed = case[2], gait = case[1], yawRate = yaw }, function(k)
+						local down = 0
+						for i, f in sim.octo.feet do
+							local wx, wz = OctoSim.world(sim, f.px, f.pz)
+							local was = last[i]
+							if f.down then
+								down += 1
+								if was and was[3] == 1 then
+									slide = math.max(slide, math.abs(wx - was[1]) + math.abs(wz - was[2]))
+								end
+								if k > 30 then
+									local x, y, z = OctoSim.foot(sim, i)
+									miss = math.max(miss, math.sqrt((x - f.px) ^ 2 + (y - f.py) ^ 2 + (z - f.pz) ^ 2))
+								end
+							elseif was and was[3] == 1 then
+								lifts += 1
+							end
+							last[i] = { wx, wz, if f.down then 1 else 0 }
+						end
+						if k > 60 and down < 3 then
+							few += 1
+						end
+					end)
+					local label =
+						`{case[1]} turning {yaw}: slide {slide}, miss {miss}, under three down {few} frames, lifts {lifts}`
+					if slide > 1e-6 or miss > 0.055 or few > (if case[1] == "run" then 18 else 0) or lifts < 20 then
+						error(label)
+					end
+				end
+			end
+		end
+	)
+
+	T.it("raises both pincers and opens the crusher in the wind-up, strikes ahead and shuts it on the hit", function()
+		for _, name in { "pincer", "sweep", "heavy", "crush" } do
+			local sim = crab()
+			drive(sim, 18, { combat = true })
+			local rest = {}
+			for i = 1, 2 do
+				local _, y, z = claw(sim, i)
+				rest[i] = { y, z }
+			end
+			local high, reach, open = { 0, 0 }, { 0, 0 }, 0
+			local shut = math.huge
+			local start = sim.now
+			local run = { name = name, start = start, hit = W, reach = { 0, 0, -2 } }
+			drive(sim, 60, { combat = true, action = run }, function()
+				local t = sim.now - start
+				for i = 1, 2 do
+					local _, y, z = claw(sim, i)
+					high[i] = math.max(high[i], y - rest[i][1])
+					if math.abs(t - W) < 0.03 then
+						reach[i] = math.max(reach[i], rest[i][2] - z)
+					end
+				end
+				if t < W then
+					open = math.max(open, sim.octo.fang)
+				elseif t < W + 0.05 then
+					shut = math.min(shut, sim.octo.fang)
+				end
+			end)
+			for i = 1, 2 do
+				if high[i] < 0.3 or reach[i] < 0.25 then
+					error(`{name}: pincer {i} rises {high[i]}, reaches {reach[i]}`)
+				end
+			end
+			if open < math.rad(14) or shut > 0 then
+				error(`{name}: the crusher opens {math.deg(open)} degrees, at the hit {math.deg(shut)}`)
+			end
+		end
+		-- opening lifts the finger's far end
+		local sim, dump = crab()
+		local fang = sim.skel.fangs[1]
+		local a, b = dump.bones.ClawR_Finger.pos, dump.bones.ClawR.pos
+		local tip = apply(axisAngle(fang.axis[1], 0.4), { a[1] - b[1], 0, a[3] - b[3] })
+		T.expect(tip[2] > 0.1).toBe(true)
+	end)
+
+	T.it("stays finite and out of the ground in every AnimLab state", function()
+		local style = RigidStyles.get("crab") :: RigidStyles.Style
+		for name, action in style.actions do
+			local sim = crab()
+			local low = math.huge
+			local hit = if action.hold then action.strike else W
+			drive(sim, 200, { combat = true, fold = 1, action = { name = name, start = 0, hit = hit } }, function()
+				for i, f in sim.octo.feet do
+					for j = 1, #f.c do
+						if not finite(f.c[j]) then
+							error(`{name}: not finite`)
+						end
+					end
+					if name ~= "spawn" and name ~= "summon" then -- (they climb out of the ground)
+						local _, y = OctoSim.foot(sim, i)
+						low = math.min(low, y)
+					end
+				end
+			end)
+			-- (the flip rolls over its knees before they have all folded in)
+			if low < (if name == "deathFlip" then -0.2 else -0.05) then
+				error(`{name}: a foot {low} under the ground`)
 			end
 		end
 	end)

@@ -9,6 +9,7 @@
 
 local Combat = require("../src/shared/Data/Combat")
 local Farmland = require("../src/shared/Logic/Farmland")
+local Wilds = require("../src/shared/Data/Wilds")
 local FieldWatch = require("../src/shared/Logic/FieldWatch")
 local LandGen = require("../src/shared/Logic/LandGen")
 local Lands = require("../src/shared/Data/Lands")
@@ -365,7 +366,9 @@ T.describe("Field watch: sleep and protection (owner 2026-12-17)", function()
 		-- every group's home (and a walking group's every route point) lies farther from the crops than the hard leash
 		-- (Data/Combat.leashMax) and the group's wander, so a monster in the fields is one chasing someone; the leash
 		-- (or the guards, near a site) sends it home
-		local margin = Combat.leashMax + 20
+		-- 2026-12-25 (owner: monsters on every side of the city): the wilds' herds walk nearer, past Wilds.keep.field: a
+		-- resting herd and its strolling members still never stand in the crops
+		local leashed = Combat.leashMax + 20
 		local checked = 0
 		for _, e in SpawnerPlan.all(Spawns.byMap) do
 			local pts: { { number } } = { { e.origin.x, e.origin.z } }
@@ -386,6 +389,7 @@ T.describe("Field watch: sleep and protection (owner 2026-12-17)", function()
 			end
 			for _, p in pts do
 				checked += 1
+				local margin = if string.sub(e.data.id, 1, 5) == "wild_" then Wilds.keep.field - 1 else leashed
 				local d = FieldWatch.beltDistance(p[1], p[2], margin + 1)
 				T.expect({ e.data.id, math.floor(p[1]), math.floor(p[2]), d > margin }).toEqual({
 					e.data.id,

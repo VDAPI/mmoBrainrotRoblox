@@ -4,10 +4,10 @@
 -- each client builds "detail" and "fine" near its camera from the same list (TownDetailController).
 --
 --   * Homes: gate, shrine and old oak, farmstead, fisherman's hut and jetty, woodcutter, hunter's camp, warrens,
---   * Landmarks: burnt mill and withered fields, forest ruin, stone circle, wolf and bear dens, wallow, wagon wreck,
+--   * Landmarks: forest ruin, bear dens, wallow, wagon wreck,
 --     milestones,
 --   * Camps: bandits and goblins, Quarry: the Old Quarry, Water: bridges, the ford, the waterfall, brook stones,
---   * Dressing (W13-W14): the frosted tower stump, the fallen lintel, the upper falls, the hunting grounds' props and
+--   * Dressing (W13-W14): the frosted tower stump, the upper falls, the hunting grounds' props and
 --     the road's rests,
 --   * Grounds (open world only, PLAN §10): each hunting ground dressed as its monsters' home (MeadowsGen/GroundProps),
 --   * Nature: rock outcrops and tree tiles (trees last: they keep clear of everything above).
@@ -24,6 +24,7 @@ local Grounds = require("@self/Grounds")
 local Homes = require("@self/Homes")
 local Kit = require("@self/Kit")
 local KitSeat = require("./KitSeat")
+local LowCover = require("./LowCover")
 local Lairs = require("./WorldGen/Lairs")
 local Landmarks = require("@self/Landmarks")
 local MeadowsTerrain = require("./MeadowsTerrain")
@@ -104,20 +105,14 @@ local function makeAll(): { Build }
 	end
 	-- 2026-11-01: no rock on a cliff's lip, no tree with a wall in its crown (Logic/KitSeat)
 	KitSeat.prune(out, MeadowsTerrain.height, trees)
+	LowCover.dropLoose("meadows", out, trees) -- 2026-12-25: the tall plants whose tree went
 	-- 2026-11-01: the points the Builds marked in their own frames (a dead tree's crow, Blueprint.mark) in the world,
-	-- after the prune (a left-out tree takes its mark with it); no decorative crow on Crow Field (Nature.inCrowField,
-	-- in world space: the dead trees' own check ran in their tiles' frames)
+	-- after the prune (a left-out tree takes its mark with it)
 	for _, b in out do
 		local at = b.at
 		for _, m in b.bp.marks do
 			local x, z = Kit.toWorld(at.x, at.z, at.rot, m.p[1], m.p[3])
 			Kit.life(m.kind, x, at.y + m.p[2], z, m.r)
-		end
-	end
-	for i = #Kit.lifePoints, 1, -1 do
-		local p = Kit.lifePoints[i]
-		if p.kind == "perch" and Nature.inCrowField(p.x, p.z) then
-			table.remove(Kit.lifePoints, i)
 		end
 	end
 	treeCache = trees
@@ -137,7 +132,7 @@ function MeadowsGen.trees(): { Nature.TreeInfo }
 	return treeCache
 end
 
--- Points the client brings to life: "perch" (crows; none on Crow Field), "sheep", "ducks", "mist", "butterflies".
+-- Points the client brings to life: "perch" (birds), "sheep", "ducks", "mist", "butterflies".
 function MeadowsGen.life(): { Life }
 	MeadowsGen.all()
 	return Kit.lifePoints

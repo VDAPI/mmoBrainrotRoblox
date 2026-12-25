@@ -116,7 +116,16 @@ local function column(i: number, k: number): Column
 	local c = columns[key]
 	if not c then
 		local x, z = i * 4 + 2 - OX, k * 4 + 2 - OZ
-		c = { h = MapTerrain.height(mapId, x, z) or 0, w = MapTerrain.water(mapId, x, z) }
+		-- 2026-12-25: past the map's edge on another map's land (the Wolf Gorge's tower stands in Podgórze, 14 studs before
+		-- Duskwood's square) the ground is that land's: the map's own height function draws its closed rim there
+		local land = Lands.at(x + OX, z + OZ)
+		if land and land.map ~= mapId then
+			local o = assert(WorldLayout.offset(land.map, true))
+			x, z = x + OX - o.x, z + OZ - o.z
+			c = { h = MapTerrain.height(land.map, x, z) or 0, w = MapTerrain.water(land.map, x, z) }
+		else
+			c = { h = MapTerrain.height(mapId, x, z) or 0, w = MapTerrain.water(mapId, x, z) }
+		end
 		columns[key] = c
 	end
 	return c
@@ -427,7 +436,12 @@ else
 	addBuilds(WorldGen.get(mapId).all(), OX, OZ)
 end
 for _, land in Lands.list do
-	local gen = if land.map == mapId and not tunnel then LandGen.get(land.id) else nil
+	-- (2026-12-25: and those of another map's land one of the models stands on)
+	local here = land.map == mapId
+	for _, entry in if tunnel or here then {} else entries do
+		here = here or Lands.at(entry.place.x, entry.place.z) == land
+	end
+	local gen = if here and not tunnel then LandGen.get(land.id) else nil
 	if gen then
 		addBuilds(gen.builds, land.x, land.z, land.id)
 	end

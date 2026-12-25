@@ -1016,12 +1016,12 @@ Kit.slots = {
 	-- the scarecrow (Logic/Scarecrow.place): leaning one way and, mirrored, the other
 	["field:scarecrow"] = filler("city_scarecrow_01", 7.052, { -0.303, 0.144 }, 0.1247),
 	["field:scarecrowB"] = filler("city_scarecrow_01b", 7.052, { 0.303, 0.144 }, 0.1247),
-	-- miasto R37 (Logic/TownGen/Floor): the Rynek's inlays, 1:1 (the box 156.35 deep), laid by the middle of its box
+	-- miasto R37 (Logic/TownGen/Floor): the Rynek's inlays, 1:1 (the box 174.144 deep), laid by the middle of its box; _03 (2026-12-25): the roundabout
 	["prop:floorRynek"] = {
 		fit = "width",
-		size = 156.35,
+		size = 174.144,
 		city = {
-			{ model = "city_rynek_floor_01", weight = 1, scale = { 1, 1 }, yaw = false, turn = 0, anchor = { 0, 0 } },
+			{ model = "city_rynek_floor_03", weight = 1, scale = { 1, 1 }, yaw = false, turn = 0, anchor = { 0, 0 } },
 		},
 	},
 	["prop:streetSignpost"] = filler("city_street_signpost_01", 10.46, { -0.24, -0.43 }, 0),
@@ -1227,7 +1227,7 @@ Kit.slots = {
 	["landmark:goblinTotem"] = { fit = "height", size = 21, grass = { fixed("grass_totem_01", 0) } },
 	["landmark:grimrokThrone"] = { fit = "height", size = 14, default = { fixed("dungeon_landmark_01", 0) } },
 	["landmark:caveMushrooms"] = { fit = "height", size = 4, default = { v("cave_landmark_02", 1, 0.9, 1.2) } },
-	-- W13: the burnt post mill on Crow Field; its top over the saddle of the Wolf Hills (rise 9 + 34 >= 41, laki.md Z2)
+	-- W13: the burnt post mill south of the Crows' Field (Logic/LandCrows; 2026-12-25 on Mill Vale)
 	["landmark:mill"] = { fit = "height", size = 34, grass = { fixed("grass_landmark_01", 0) } },
 	-- W19-20 (szczyty.md 1.2, 1.8): the Frost Peaks' Tripo landmarks to come (the generator's pieces until the models
 	-- are in Assets.Kit.snow): the intact colossus of the Giants' Gate, the Frozen Falls, the Ice Watch's corner towers
@@ -1696,6 +1696,14 @@ Kit.slots = {
 		snow = { painted(v("snow_deadtree_01", 1, 0.9, 1.15), "#7E8A96", "Wood") },
 	},
 } :: { [string]: Entry }
+
+-- 2026-12-25: the Crows' Field's stubble (Logic/LandCrows): the young crop's module, straw-coloured, 1.1 tall
+do
+	local colors = { upr_mlode_zielen = "#9A8450", upr_mlode_zielen_jasna = "#C2A968" }
+	local stubble: Entry = field("city_youngcrop_01", 1.4, 0.2171, { 0.144, 0.004 }, 20, 20.59, colors)
+	stubble.grass, stubble.city = stubble.city, nil
+	Kit.slots["field:stubble"] = stubble
+end
 
 -- miasto R24: the standing grain's two modules per crop
 for crop, colors in GRAIN do

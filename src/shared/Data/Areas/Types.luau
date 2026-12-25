@@ -72,9 +72,25 @@ export type Area = {
 	-- 2026-12-17 (PLAN §10-§11, open world layout only): the area's packs (Logic/AshenPatrol) instead of its roaming
 	-- groups; nil = roaming groups as before.
 	packs: Packs?,
-	-- owner 2026-12-25: a hunting ground for a group of this many (one per region, harder): a red skull on the maps
-	party: { min: number, max: number }?,
+	-- 2026-12-25: a party hunting ground (docs/JAK-DODAC "Łowisko dla drużyny"); nil = an ordinary one
+	party: Party?,
+	-- 2026-12-25: the land (Data/Lands) of the map the ground lies on; written by Data/Areas alone when it gives a land's
+	-- grounds to its map (every coordinate of the record is then map-relative); nil = on the map's own square
+	land: string?,
 }
+
+-- 2026-12-25 (owner: grounds for 2-4 players, marked as harder): the area runs on this record alone. Its groups stand in
+-- the `courtyards` (Logic/AreaSpawns.partyGround; the area's own `groups` is 0), each made of the three roles
+-- (Data/PartyGrounds.GROUPS); once every group of every courtyard fell within PartyGrounds.WINDOW the `elite` comes to
+-- its place (Logic/PartyGround). Multipliers and respawn: AreaProfiles.PARTY.
+export type Party = {
+	min: number, -- players the ground is meant for ("For a party of min-max"); nobody is kept out
+	max: number,
+	roles: { guard: string, shooter: string, healer: string }, -- monster kinds
+	courtyards: { Courtyard }, -- in the order the players meet them
+	elite: { kind: string, x: number, z: number },
+}
+export type Courtyard = { x: number, z: number, r: number, groups: number }
 
 -- 2026-12-17: `homePacks` packs rest at the homes the region generator dresses (round-robin), `patrols` walk its
 -- loops through them; every spawn rolls `size` ({ min, max }) members and a patrol rests `pause` ({ min, max }

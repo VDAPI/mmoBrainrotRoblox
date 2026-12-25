@@ -4,9 +4,10 @@
 -- tests/worldmodels.spec, its Elite's place by tests/biggerplaces.spec.
 
 local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
-local Areas = require("../src/shared/Data/Areas/meadows")
+local Areas = require("../src/shared/Data/Areas")
 local DrawnGround = require("./DrawnGround")
-local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
+local LandGen = require("../src/shared/Logic/LandGen")
+local LandTerrain = require("../src/shared/Logic/LandTerrain")
 local ModelFloor = require("./ModelFloor")
 local Spawns = require("../src/shared/Data/Spawns")
 local Test = require("./Test")
@@ -21,6 +22,9 @@ describe("the Crows' Field (world_crow_field_01, world_crow_field_grain_01)", fu
 	local geo, camp = entry.geo, entry.placement.camp
 	local offset = assert(WorldLayout.offset("meadows"), "the Meadows' place")
 	local _, drawn = DrawnGround.of(entry, offset.x, offset.z)
+	-- 2026-12-25: it stands on Mill Vale (Data/Lands/millvale)
+	local L = assert(LandTerrain.get("millvale"), "Mill Vale")
+	local own = Areas.lands.millvale
 
 	-- Map-relative point of a Blender point.
 	local function map(x: number, y: number): (number, number)
@@ -49,7 +53,8 @@ describe("the Crows' Field (world_crow_field_01, world_crow_field_grain_01)", fu
 	it("stands as one place: both files at the same point, the plants without collision or shadow", function()
 		expect(grain.place.x == entry.place.x and grain.place.z == entry.place.z).toBe(true)
 		expect(grain.place.rot).toBe(entry.place.rot)
-		expect(grain.placement.ground.y).toBe(entry.placement.ground.y)
+		-- (2026-12-25: the plants that stay stand 1.3 deeper, so they do not hide the crows)
+		expect(math.round((entry.placement.ground.y - grain.placement.ground.y) * 100)).toBe(130)
 		expect(#grain.geo.collide).toBe(0)
 		for name in grain.geo.colors do
 			expect(`{name} {table.find(grain.geo.shadowless, name) ~= nil}`).toBe(`{name} true`)
@@ -111,7 +116,7 @@ describe("the Crows' Field (world_crow_field_01, world_crow_field_grain_01)", fu
 	it("keeps every solid thing off the forest path (the art's tree stood on it)", function()
 		for _, piece in WorldModels.footprint(geo, entry.place) do
 			for _, pt in piece.pts do
-				expect(MeadowsTerrain.roadDistance(pt[1] - offset.x, pt[2] - offset.z) > 2).toBe(true)
+				expect(L.T.roadDistance(pt[1] - L.land.x, pt[2] - L.land.z) > 2).toBe(true)
 			end
 		end
 	end)
@@ -132,7 +137,7 @@ describe("the Crows' Field (world_crow_field_01, world_crow_field_grain_01)", fu
 			for k = 0, 40 do
 				local a, r = k * 2.4, c[3] * math.sqrt(k / 40)
 				local x, z = map(c[1] + r * math.cos(a), c[2] + r * math.sin(a))
-				local m = MeadowsTerrain.material(x, z)
+				local m = L.T.material(x + offset.x - L.land.x, z + offset.z - L.land.z)
 				all += 1
 				soil += if m == "Ground" or m == "Mud" then 1 else 0
 			end
@@ -148,17 +153,20 @@ describe("the Crows' Field (world_crow_field_01, world_crow_field_grain_01)", fu
 		end
 	end)
 
-	it("leaves the burnt mill, its quest place, the cart and the other fields as they are", function()
+	it("keeps the burnt mill, the stubble and the cart round it, none of them left in the east", function()
 		local names = {}
-		for _, b in assert(WorldGen.get("meadows"), "the Meadows' generator").all() do
+		for _, b in assert(LandGen.get("millvale"), "Mill Vale").builds do
 			names[b.name] = true
 		end
-		for _, name in
-			{ "BurntMill", "WitheredField_1", "WitheredField_2", "WitheredField_3", "WitheredField_4", "AbandonedCart" }
-		do
+		for _, name in { "BurntMill", "CrowStubble", "AbandonedCart" } do
 			expect(`{name} {names[name] == true}`).toBe(`{name} true`)
 		end
-		for _, a in assert(Areas.questAnchors, "quest anchors") do
+		for _, b in assert(WorldGen.get("meadows"), "the Meadows' generator").all() do
+			for _, word in { "BurntMill", "CrowStubble", "AbandonedCart", "WitheredField" } do
+				expect({ b.name, string.find(b.name, word, 1, true) }).toEqual({ b.name, nil })
+			end
+		end
+		for _, a in assert(own.questAnchors, "quest anchors") do
 			if a.id == "mill_ruin" then
 				for _, c in WorldModels.keepOff("crow_field") do
 					expect(math.sqrt((a.x - c.x) ^ 2 + (a.z - c.z) ^ 2) > c.r + 8).toBe(true)
@@ -171,7 +179,7 @@ describe("the Crows' Field (world_crow_field_01, world_crow_field_grain_01)", fu
 		"is full of its monsters: the flock, boars, bandits, the Elite crow, all in the ground that counts them",
 		function()
 			local area: any
-			for _, a in Areas.areas do
+			for _, a in own.areas do
 				if a.id == "meadows_crowfield" then
 					area = a
 				end
@@ -213,7 +221,7 @@ describe("the Crows' Field (world_crow_field_01, world_crow_field_grain_01)", fu
 		for x = -150, 150, 10 do
 			for y = -110, 110, 10 do
 				local mx, mz = map(x, y)
-				inside += if AreaSpawns.placeOk(Areas, mx, mz) then 1 else 0
+				inside += if AreaSpawns.placeOk(own, mx, mz) then 1 else 0
 			end
 		end
 		expect(inside > 200).toBe(true)

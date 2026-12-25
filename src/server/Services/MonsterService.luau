@@ -45,6 +45,8 @@ local Monsters = require(Shared.Data.Monsters)
 local MonsterStats = require(Shared.Logic.MonsterStats)
 local Net = require(Shared.Net)
 local PackMove = require(Shared.Logic.PackMove)
+local PartyGround = require(Shared.Logic.PartyGround)
+local PartyGrounds = require(Shared.Data.PartyGrounds)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -59,7 +61,14 @@ local log = Log.new("MonsterService")
 
 local MonsterService = {
 	Name = "MonsterService",
-	Deps = { "EntityService", "ZoneService", "ResourceService", "PlayerStateService", "StatusEffectService" },
+	Deps = {
+		"EntityService",
+		"ZoneService",
+		"ResourceService",
+		"PlayerStateService",
+		"StatusEffectService",
+		"WorldService",
+	},
 	-- (monster) after a monster appeared in the world.
 	Spawned = Signal.new(),
 }
@@ -83,6 +92,8 @@ export type Handlers = {
 	-- walka-ai P5: "!" over a monster that noticed `player`; walka-telegrafy P1: a stun broke a cast
 	alerted: ((monster: Monster.Monster, player: Player) -> ())?,
 	interrupted: ((monster: Monster.Monster, ability: MonsterAbilities.Ability, area: CFrame?) -> ())?,
+	-- 2026-12-25 (party grounds): `monster` healed `ally`
+	healed: ((monster: Monster.Monster, ally: Monster.Monster, amount: number) -> ())?,
 }
 
 type SpawnerRuntime = {
@@ -94,6 +105,7 @@ type SpawnerRuntime = {
 	spawned: boolean, -- the group has been populated since the last despawn
 	awake: boolean,
 	asleepSince: number,
+	grounded: boolean?, -- 2026-12-25: its ground is built (`grounded`)
 	-- 2026-12-09: the map offset (origin = offset + the generated point; a group of an area moves `origin` each spawn)
 	offset: Vector3,
 	-- 2026-12-09: the members and variant of the group as it last spawned (a refill brings back the missing ones)
@@ -155,6 +167,7 @@ local ZoneService: any
 local ResourceService: any
 local PlayerStateService: any
 local StatusEffectService: any
+local WorldService: any
 
 local handlers: Handlers? = nil
 local folder: Folder
@@ -163,6 +176,9 @@ local monsters: { Monster.Monster } = {}
 local nextTick: { [Monster.Monster]: number } = {}
 local spawnerOf: { [Monster.Monster]: SpawnerRuntime } = {}
 local spawnerById: { [string]: SpawnerRuntime } = {} -- open world: an ambush finds its partner across the road
+-- 2026-12-25: the party hunting grounds by area id: their courtyard groups' ids, their Elite and what is cleared
+type PartyRuntime = { ids: { string }, elite: SpawnerRuntime?, state: PartyGround.State }
+local partyGrounds: { [string]: PartyRuntime } = {}
 local random = Random.new()
 local rng = Rng.new(math.floor(os.clock() * 1000) % 2147483647 + 1)
 
@@ -466,6 +482,16 @@ local context: Monster.Context = {
 			alerted(monster, player)
 		end
 	end,
+	woundedAlly = function(monster, heal)
+		local spawner = spawnerOf[monster]
+		return if spawner then PartyGround.wounded(spawner.alive :: any, monster, heal) :: any else nil
+	end,
+	healed = function(monster, ally, amount)
+		local healed = handlers and handlers.healed
+		if healed then
+			healed(monster, ally, amount)
+		end
+	end,
 	interrupted = function(monster, ability, area)
 		local interrupted = handlers and handlers.interrupted
 		if interrupted then
@@ -667,6 +693,14 @@ function MonsterService.OnDied(monster: Monster.Monster)
 		local respawn = spawner.data.respawn
 		local delay = respawn.min + random:NextNumber() * (respawn.max - respawn.min)
 		spawner.respawnAt = os.clock() + delay
+		-- 2026-12-25: a courtyard's group counts as cleared only here, by a player's kill of its last member (a group put
+		-- to sleep or a lost member goes through Despawn)
+		local ground = if spawner.data.court then partyGrounds[spawner.data.areaId :: string] else nil
+		if ground and spawner == ground.elite then
+			PartyGround.reset(ground.state)
+		elseif ground and #spawner.alive == 0 and next(monster.damageBy) ~= nil then
+			PartyGround.killed(ground.state, spawner.data.id, os.clock())
+		end
 		if #spawner.alive == 0 and monster.variant == "elite2" then
 			startTimers(monster, spawner, delay)
 		end
@@ -1108,6 +1142,11 @@ local function spawnMember(
 		monster.place = at
 		monster.placeRoom = stroll
 	end
+	if monster and kind == data.healer then
+		monster:SetExtraAbilities({ PartyGrounds.MEND }, 0, function(): { Player }
+			return {}
+		end)
+	end
 	if monster and post then
 		monster.hold = true
 		local cfg = GroundSpawns.rules(spawner.mapId)
@@ -1409,6 +1448,11 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 			end
 		end
 	end
+	if data.court == 0 and spawner.alive[1] then
+		for _, player in EntityService.PlayersNear(spawner.origin, PartyGrounds.ANNOUNCE) do
+			Net.Fire(player, "SystemMessage", "combat.elite2Spawned", { name = "@" .. spawner.alive[1]:Name() })
+		end
+	end
 	refreshGroupSize(spawner)
 	if spawner.pack and variant == "normal" then
 		startPatrol(spawner)
@@ -1590,6 +1634,16 @@ local function adaptCap(now: number)
 	end
 end
 
+-- 2026-12-25: whether the ground of the group stands: a land's (and a late map's) terrain is written in the background
+-- after the start (World/LandWriter), and nothing wakes on ground that is not there yet. Once true it stays.
+local function grounded(spawner: SpawnerRuntime): boolean
+	if not spawner.grounded then
+		local at = spawner.data.position
+		spawner.grounded = not WorldService.IsBuildingAt(spawner.mapId, at.x, at.z)
+	end
+	return spawner.grounded == true
+end
+
 local function updateSpawners()
 	local now = os.clock()
 	adaptCap(now)
@@ -1600,7 +1654,7 @@ local function updateSpawners()
 		local alive = #spawner.alive
 		inGroups += alive
 		groups[i] = {
-			x = spawner.origin.X,
+			x = if grounded(spawner) then spawner.origin.X else math.huge, -- (far from everybody until it stands)
 			y = spawner.origin.Y,
 			z = spawner.origin.Z,
 			cost = costOf(spawner),
@@ -1649,6 +1703,13 @@ local function updateSpawners()
 			end
 		end
 	end
+	-- 2026-12-25: a party ground's Elite leaves when its call ran out with nobody fighting it
+	for _, ground in partyGrounds do
+		local elite = ground.elite
+		if elite and not PartyGround.step(ground.state, ground.ids, now, PartyGrounds.WINDOW, not groupIdle(elite)) then
+			despawnGroup(elite)
+		end
+	end
 	-- spawns: the most wanted groups first, while the cap (less the reserve) and this pass's share last
 	local live = #monsters
 	local left = BUDGET.spawnsPerTick
@@ -1658,6 +1719,9 @@ local function updateSpawners()
 			break
 		end
 		local spawner = spawners[i]
+		if spawner.data.court == 0 and not PartyGround.called(partyGrounds[spawner.data.areaId :: string].state) then
+			continue
+		end
 		local alive = #spawner.alive
 		local action: string? = nil
 		if spawner.respawnAt and spawner.respawnAt <= now then
@@ -1840,6 +1904,7 @@ function MonsterService.Init(registry)
 	ResourceService = registry.Get("ResourceService")
 	PlayerStateService = registry.Get("PlayerStateService")
 	StatusEffectService = registry.Get("StatusEffectService")
+	WorldService = registry.Get("WorldService")
 
 	folder = Instance.new("Folder")
 	folder.Name = "Monsters"
@@ -1887,6 +1952,17 @@ function MonsterService.Init(registry)
 		table.insert(spawners, spawner)
 		if e.indexed then
 			spawnerById[e.data.id] = spawner
+		end
+		local court = e.data.court
+		if court then
+			local areaId = e.data.areaId :: string
+			local ground: PartyRuntime = partyGrounds[areaId] or { ids = {}, elite = nil, state = PartyGround.new() }
+			partyGrounds[areaId] = ground
+			if court == 0 then
+				ground.elite = spawner
+			else
+				table.insert(ground.ids, e.data.id)
+			end
 		end
 	end
 end

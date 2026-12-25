@@ -58,6 +58,8 @@
 
 ## Niedokończone (kod)
 
+- **Łowiska dla drużyny (2026-12-25):** mechanika gotowa (pole `party` w `Data/Areas`), żadne żywe łowisko jej nie używa: Twierdza Kultu w Borze
+  (35–40) czeka na teren świata, wpis według `docs/JAK-DODAC.md`. Nieobejrzane w Studio.
 - **Skład potworów (2026-12-25):** `mix` łowisk, więcej stad, przemytnik na Wybrzeżu, krab skalny wyłączony do importu modelu; nieobejrzane w Studio, model
   kraba w robocie (`art/zespol/potwory/shoreCrab`).
 - **Ruch potworów (2026-12-23):** nowe szkielety 7 modeli i ruchy 14 potworów są w kodzie (`docs/zespol/potwory/WYBOR.md`), nieobejrzane w
