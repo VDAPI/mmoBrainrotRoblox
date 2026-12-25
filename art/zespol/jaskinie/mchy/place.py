@@ -18,7 +18,7 @@ def rnum(v):
 
 FINE = {'stars', 'carpet', 'wall'}
 PAINT = {k: [v['kolor'], v['material']] for k, v in json.load(open(os.path.join(HERE, '../skaly/palety.json')))['palety']['mech'].items()}
-ROOF = {'curtain': (12, 3), 'cocoons': (6, 3), 'rock_hang_01': (9, 9), 'rock_hang_02': (9, 9)}  # half width, half depth of the root
+ROOF = {'curtain': (12, 3), 'cocoons': (6, 3)}  # half width, half depth of the root
 
 DEEP = 1.5  # R05: every root this much further into the rock (the game draws the ceiling a little higher)
 
@@ -35,11 +35,6 @@ def roof(x, z, rot, s, hw, hd):
     return max(top)
 
 
-# R07: stalactites in the colour the vault has in the game (the common rock paint shone out of the dark ceiling)
-PAINT_HANG = {'skala': ['#404C48', 'Slate'], 'ciemna': ['#36413E', 'Slate'], 'nalot': ['#33502C', 'Grass']}
-SINK = 2  # and deeper: their broken roots showed under the rock
-
-
 def put(glb, x, z, rot, s=1, lights=(), y=None, hang=False):
     rock = glb.startswith('rock_')
     name = glb if glb[-1].isdigit() else glb + '_01'
@@ -53,8 +48,6 @@ def put(glb, x, z, rot, s=1, lights=(), y=None, hang=False):
     e = {'glb': path, 'p': [rnum(x), rnum(y), rnum(z)], 'rot': rnum((rot + 180) % 360 - 180), 's': s}
     if rock:
         e['pal'] = 'mech'; e['paint'] = PAINT
-        if 'hang' in glb:
-            e['paint'] = PAINT_HANG; e['p'][1] = rnum(y + SINK)
     if glb in FINE:  # small ornaments: low graphics leave them out
         e['lod'] = 'fine'
     if lights:
@@ -109,7 +102,7 @@ ring('shrooms_02', 2, 335, 97, turn=-10, s=[.8, .8, .85])
 ring('shrooms_02', 2, 139, 99, turn=10, s=[1, 1, .98])
 # the lamp stands off the wall: beside the torch it burnt a disc with a hard rim into the rock (R07)
 ring('avenue', 2, 289, 92, s=[.8, .7, .85], lights=[((14, -13, 8), WARM, 40, 1.8)])
-ring('shrooms', 2, 237, 98, turn=-10, s=1)
+ring('shrooms', 2, 237, 98, turn=-10, s=[1, 1, .86])  # R08: under the vault's cones, not in them
 ring('rock_column_01', 2, 310, 97, s=[2, 2, .98])
 # R08: the goblins' house in the oldest mushroom, across from the water (a bay with a higher vault: CaveShapes, last in the list). Its light
 # is the room's soft lamp of that side, moved before the house and made warm (no more lamps than before)
@@ -120,9 +113,7 @@ put('rock_boulders_02', 25.6, 56.4, 200, .8, y=-1.4); ring('rock_boulders_01', 2
 walls(2, (156, 250), 1.3, 9)
 for b, d, t, k in ((40, 66, 130, 1.15), (148, 62, 30, 1.1), (0, 14, 40, 1)):
     ring('curtain', 2, b, d, turn=t, s=[1.4, 1.5, k], hang=True)
-for b, d in ((55, 34), (256, 46)):  # none before the goblins' house
-    ring('rock_hang_01', 2, b, d, turn=b, s=1.2, hang=True)
-for b, d, t, s in ((60, 52, 30, 1.7), (150, 44, 100, 1.7), (250, 48, 60, 1.6), (330, 42, 10, 1.5), (200, 12, 45, 1.2)):
+for b, d, t, s in ((106, 60, 8, 1.6), (160, 60, -10, 1.6), (250, 58, 12, 1.7), (325, 58, -8, 1.7)):  # moss thickens towards the walls, the middle is free
     ring('carpet', 2, b, d, turn=t, s=[s, s, 1])
 
 # 3 the bear den ----------------------------------------------------------------------------------------------------

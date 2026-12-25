@@ -13,8 +13,8 @@ C = {
     'fern': ('#4B8A4A', 'Fabric'), 'vine': ('#2F4A2C', 'Fabric'),
     'cap': ('#174A4B', 'Sand'), 'cap2': ('#3A8069', 'Sand'), 'stem': ('#8C9C80', 'Fabric'),
     'gill': ('#1F7562', 'Neon', 1.5), 'spot': ('#63BA9C', 'Neon', 1.5), 'worm': ('#6FE0D0', 'Neon', 2.0),
-    'water': ('#315753', 'Ice', 0, 0.94), 'run': ('#4C7F78', 'Ice'), 'fall': ('#5E948C', 'Ice'), 'foam': ('#92C0B8', 'Ice'),
-    'sheen': ('#8FC4BC', 'Neon', .6), 'mist': ('#A9D2CA', 'SmoothPlastic', 0, 0.16), 'frost': ('#8CCBFF', 'Neon', 1.5),
+    'water': ('#2B4D4B', 'Ice', 0, 0.94), 'mid': ('#3C6B66', 'Ice'), 'run': ('#588E86', 'Ice'), 'fall': ('#5E948C', 'Ice'), 'foam': ('#92C0B8', 'Ice'),
+    'sheen': ('#5F9A92', 'Neon', .35), 'mist': ('#A9D2CA', 'SmoothPlastic', 0, 0.16), 'frost': ('#8CCBFF', 'Neon', 1.5),
     'bark': ('#4E3D2E', 'Wood'), 'bark_d': ('#2E251D', 'Wood'), 'wood_l': ('#A8845A', 'Wood'),
     'straw': ('#8E7646', 'Fabric'), 'hole': ('#0C1110', 'SmoothPlastic'), 'comb': ('#8F6326', 'Sand'),
     'honey': ('#B8741E', 'Neon', 1.1), 'bone': ('#CFC6A8', 'SmoothPlastic'), 'fur': ('#4A3526', 'Fabric'),
@@ -349,6 +349,8 @@ def old_cap(M, R, seg, seed, lift=.09):
     for i, (r, z) in enumerate(((.95, -.27), (.62, -.1), (.2, -.02))):  # the gills: folds, light on their edges, dark between
         for j in range(n):
             a = 2 * pi * j / n; s_ = (sag[j // 2] + sag[(j + 1) // 2 % seg]) / 2; ring.append((math.cos(a) * r * R * (W(a) if i == 0 else 1), math.sin(a) * r * R * (W(a) if i == 0 else 1), (z + (s_ if i == 0 else 0) - (.05 if j % 2 and i == 1 else 0)) * R))
+    for j in range(n):  # the gills start on the hem's own edge, no gap between them
+        ring[j] = tuple((Vector(vs[j // 2]) + Vector(vs[(j + 1) // 2 % seg])) / 2)
     for g, m in ((0, 'hem_o'), (1, 'cap_o')):
         add(m, ring, [(i * n + (j + 1) % n, i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n) for i in range(2) for j in range(n) if j % 2 == g], False, M)
     for i in range(6 if R > 12 else 3):  # broad warts, more of them towards the crown
@@ -399,7 +401,7 @@ def home():
         hull('lamp', [(x * w, y + d, z * h) for x, z in ((-1, 0), (1, 0), (1, .55), (.6, .9), (0, 1), (-.6, .9), (-1, .55)) for d in (0, 1.5)], M)
 
     def window(M, w, h, hood=True):
-        pane(M, w, h); arch(M, w, h, .38); box('stake', (0, -.8, -.45), (w * 2.8, 1.5, .5), M); box('bark_d', (.12 * w, -.45, h * .45), (.28, .3, h), M)
+        pane(M, w, h); arch(M, w, h, .38); box('stake', (0, -.8, -.45), (w * 2.8, 1.5, .5), M); [box('bark_d', (g * w * .36, -.45, h * .43), (.2 * w ** .5, .3, h * .9), M) for g in (-1, 1)]  # upright bars alone
         if hood:
             bracket(M @ at(0, .6, h * 1.25), w * 1.7, 5, 'hem_o', 5)
 
@@ -407,26 +409,28 @@ def home():
         """boards in a crooked frame; light falls out on the side it stands open"""
         pane(M, w, h, -.1); arch(M, w, h, .62)
         for k in range(4):
-            x = -w + (k + .5) * w * .43; box('stake', (x, -.7, h * (.44 + .03 * (k in (1, 2)))), (w * .4, .5, h * (.84 + .06 * (k in (1, 2)))), M, (0, 0, -6))
-        for z in (.24, .66) if w > 2 else (.45,):
+            x = -w + (k + .5) * w * .43; box('stake', (x, -.7, h * (.44 + .03 * (k in (1, 2)))), (w * .45, .5, h * (.84 + .06 * (k in (1, 2)))), M, (0, 0, -6))
+        for z in (.24, .66) if w > 2 else ():
             box('bark_d', (-w * .16, -1.02, h * z), (w * 1.6, .25, .55), M, (0, 0, -6))
         for k in range(2):  # two steps
             rock('trunk', (.3 * k, -2 - k * 1.6, .1 - .3 * k), (w * 1.25, 1.5, .7), 60 + k, 9, M=M)
     # the door, left of the middle, under a hood of fungus; the gallery with its lit doorway to the right and higher; a round window over it
     D = on(-112, 1, .1); door(D, 3.1, 8.6); bracket(D @ at(0, 1.5, 10.2), 5.4, 3, 'cap_o', 7)
     G0 = on(-62, 14.6, .1); pane(G0, 2.3, 6.8); arch(G0, 2.3, 6.8, .55)
-    sheet('hide', lambda u, v: (-2.3 + 2.1 * u * (1 - .25 * v), -.75 - .25 * math.sin(u * 9), 6.3 - 5.4 * v - .6 * math.sin(u * 7) * v), 5, 3, off=.15, M=G0)
+    sheet('hide', lambda u, v: (-2.3 + 1.6 * u * (1 - .25 * v), -.75 - .25 * math.sin(u * 9), 6.3 - 5.4 * v - .6 * math.sin(u * 7) * v), 5, 3, off=.15, M=G0)
     window(on(-104, 21.2, .05), 1.5, 3.2)
     window(on(-28, 6.6, .05), 1.6, 3.4)
+    # a blanket hung over the rail before that door: rails and posts drew a cross on its light
     # the gallery: boards round the trunk on struts, a rail
-    a0, a1, z = -96, 14, 14
+    a0, a1, z = -96, 14, 14; posts = (-93, -86, -54, -34, -12, 10)
     for k in range(12):
         a = a0 + (a1 - a0) * (k + .5) / 12; M = on(a, z); L = q.uniform(6.2, 7.2); box('stake', (0, .9 - L / 2, q.uniform(-.08, .08)), (2.3, L, .5), M)
     for k in range(6):
-        a = a0 + 4 + (a1 - a0 - 8) * k / 5; p = skin(math.radians(a), z, 5); e = skin(math.radians(a), z - 5.5, -.4)
+        a = posts[k]; p = skin(math.radians(a), z, 5); e = skin(math.radians(a), z - 5.5, -.4)
         tube('bark_d', [e, p + Vector((0, 0, -.2))], .42, 4, caps=False); tube('bark_d', [p + Vector((0, 0, -.6)), p + Vector((q.uniform(-.2, .2), 0, 3.7))], .3, 4, caps=False)
     for h, r in ((2, .16), (3.4, .24)):
-        tube('stake', [skin(math.radians(a0 + 4 + (a1 - a0 - 8) * k / 5 * 1), z, 5) + Vector((0, 0, h + .25 * math.sin(k * 2.2))) for k in range(6)], r, 3, False, caps=False)
+        tube('stake', [skin(math.radians(a), z, 5) + Vector((0, 0, h + .25 * math.sin(k * 2.2))) for k, a in enumerate(sorted(posts + (-75, -65)))], r, 3, False, caps=False)
+    sheet('hide', lambda u, v: skin(math.radians(-83 + 25 * u), z, 5.35 + .12 * math.sin(u * 11)) + Vector((0, 0, 3.75 - (3.5 + (0, -.15, .1, 0, .1, -.1)[round(u * 5)]) * v)), 5, 2, smooth=False, both=False, flip=True)
     # the ladder leans on the gallery's edge
     A = skin(math.radians(-42), 0, 0); p = skin(math.radians(-42), z, 5.3); o = Vector((math.cos(math.radians(-42)), math.sin(math.radians(-42)), 0)); w = Vector((-o.y, o.x, 0)) * 1.35; f = p + o * 3.6; f.z = -.6; t = p + Vector((0, 0, 3.2)) - o * .6
     for s_ in (-1, 1):
@@ -529,60 +533,70 @@ def waterfall():
     for m, fs in part.items():
         add(m, vs, fs)
 
-    def stream(cx, w0, w1, top, ph, tag=False):
-        """one stream: its own drift and torn edge; the body, light tongues of uneven width on it"""
+    def stream(cx, w0, w1, top, ph, threads):
+        """one stream with its own drift: the body, a few bright threads on it, foam in heaps at its foot"""
         def at_(z):
-            t = (top - z) / top; c = cx + .6 * math.sin(z * .11 + ph) + .8 * noise.noise((z * .16, ph, 1)); return c, (w0 + (w1 - w0) * max(0, t) ** .8) / 2 * (1 + .1 * math.sin(z * .45 + ph) + .06 * math.sin(z * 1.1))
+            t = (top - z) / top; c = cx + .6 * math.sin(z * .11 + ph) + .8 * noise.noise((z * .16, ph, 1)); return c, (w0 + (w1 - w0) * max(0, t) ** .9) / 2 * (1 + .13 * noise.noise((z * .09, ph, 6)))
 
         def surf(x, z, off):
             back = 5 * max(0, min(1, (z - top + 3) / 3))  # it wells out of the crack
             return min(face(x + d, z + e) for d in (-1.5, 1.5) for e in (-1.2, .8)) - 1.6 - off + .28 * math.sin(x * 1.3 + ph) + back
 
-        def lane(m, u0, k0, z0, z1, off, cols, rows, shape=None):
-            """shape: None = the body, torn on either side in its own way; 'run' = a thread, thin at both ends; 'foot' = thin at the top, broad below"""
+        # the body in three tones down the fall, dark under the vault and light at the foot: each runs up into the one above in long
+        # fingers two columns wide, so the change of tone draws the falling water (no loose chips on it)
+        tones = ('water', 'mid', 'run'); rows = 28; cols = 2 * max(2, round(w1 / 3.2)); n = cols + 1
+        us = [-1 + 2 * i / cols + (q.uniform(-.45, .45) / cols if 0 < i < cols else 0) for i in range(n)]
+
+        def body(u, z):
+            c, w = at_(z); x = c + u * w + (abs(u) ** 3) * 1.3 * noise.noise((z * .13, u * 3, ph)); return x, surf(x, z, 0) + .5 * u * u, z
+        zs = [top + (-2.5 - top) * j / rows for j in range(rows + 1)]; vs = [body(u, z) for z in zs for u in us]
+        row = lambda z: round((top - z) / (top + 2.5) * rows)
+        for f in range(cols // 2):
+            cut = [row(40 + (-9, 8, 0)[f % 3] + q.uniform(-4, 4)), row(19 + (9, -4, 3, -9)[f % 4] + q.uniform(-3, 3))]; cut[1] = max(cut[1], cut[0] + 5)
+            for i, g in ((2 * f, 1), (2 * f + 1, 0)):  # g: the finger's tip is on this side of the column
+                j = 0; tone = 0
+                while j < rows:
+                    if tone < 2 and j >= cut[tone] - 3 and j + 3 < rows:
+                        k = min(5, rows - j); a = [r * n + i for r in range(j, j + k + 1)]; b = [v + 1 for v in a]
+                        # the tip is a[0] or b[0], the finger's far side reaches k rows lower
+                        T, O = (b, a) if g else (a, b); up_ = [T[0]] + O[::-1]; low = T + [O[-1]]
+                        for m, poly in ((tones[tone], up_), (tones[tone + 1], low)):
+                            add(m, vs, [tuple(reversed(poly) if g else poly)], True)
+                        tone += 1; j += k
+                    else:
+                        add(tones[tone], vs, [(j * n + i, (j + 1) * n + i, (j + 1) * n + i + 1, j * n + i + 1)], True); j += 1
+
+        def thread(m, u0, z0, z1, b, off):
+            """one bright thread, thin at both ends, that bends with the stream"""
             def P(u, v):
-                z = z0 + (z1 - z0) * v; c, w = at_(z); e = 2 * u - 1
-                if shape:
-                    p = min(1, 3 * v + .05, 3 * (1 - v) + .05) if shape == 'run' else .06 + .94 * v ** .8
-                    d = 1 + .7 * noise.noise((z * .35, u0 * 9 + ph, e * 3)); x = c + (u0 + .05 * noise.noise((z * .2, u0 * 7, ph))) * w + e * k0 * w * p * d
-                else:
-                    x = c + e * k0 * w + abs(e) ** 3 * (2.2 * noise.noise((z * .42, e * 4, ph)) + 1.1 * noise.noise((z * 1.3, e * 4, ph + 5)))
-                return x, surf(x, z, off) - (0 if shape else -.5 * e * e), z
-            sheet(m, P, cols, rows, both=False, flip=True)
-        lane('water', 0, 1, top, -2.5, 0, max(3, round(w1 / 2)), 30)
-        n = max(3, round(w1 / 1.7))
-        for k in range(n):  # mid-tone threads of every length: the drawing of running water
-            u = -.86 + 1.72 * (k + q.uniform(.15, .85)) / n; z0 = q.uniform(26, top - 1) if k % 3 else top - 1; z1 = z0 - q.uniform(12, 34)
-            lane('run', u, q.uniform(.5, 1.25) / (w1 / 2), z0, max(-1.5, z1), .35, 1, 9 if z0 - z1 > 20 else 6, 'run')
-            if k % 2 == 0:
-                lane('run', u + q.uniform(-.1, .1), q.uniform(.6, 1.2) / (w1 / 2), q.uniform(13, 22), -1.5, .4, 1, 6, 'run')
-        for k in range(m := max(3, round(w1 / 1.6))):  # the foot of the fall turns white, in tongues of uneven height
-            u = -.92 + 1.84 * (k + q.uniform(.25, .75)) / m
-            lane('foam', u, q.uniform(.9, 1.5) / (w1 / 2), q.uniform(4, 10) + (4 if k % 3 == 1 else 0), -2, .75, 1, 5, 'foot')
-        for h in lips(cx)[:2 if w1 > 10 else 1]:  # a little white where it breaks over a lip
-            c, w = at_(h); m = max(2, round(w * .55))
-            for k in range(m):
-                dz = q.uniform(-1.5, 1.2); x0 = c - w * .9 + 1.8 * w * (k + q.uniform(.1, .9)) / m; L = q.uniform(2, 6); b = q.uniform(.3, .7)
-                sheet('foam' if k % 2 else 'run', lambda a, v: (x0 + (2 * a - 1) * b * (1 - v) ** .7 + .2 * math.sin(v * 5 + k), surf(x0, h + dz - L * v, .75), h + dz - L * v), 1, 3, both=False, flip=True)
+                z = z0 + (z1 - z0) * v; c, w = at_(z); x = c + (u0 + .1 * noise.noise((z * .07, u0 * 7, ph))) * w + (2 * u - 1) * b * math.sin(pi * min(1, .04 + .93 * v)) ** .7
+                return x, surf(x, z, off), z
+            sheet(m, P, 1, 8, both=False, flip=True)
+        for k in range(threads):  # uneven: a broad one, then thin ones, none like its neighbour
+            u = -.7 + 1.4 * (k + q.uniform(.2, .8)) / threads; z0 = q.uniform(42, top - 3) if k % 3 == 0 else q.uniform(26, 38); L = q.uniform(16, 27)
+            thread('mid' if z0 > 41 else 'run', u, z0, max(3, z0 - L), (.8, .3, .55)[k % 3] * q.uniform(.8, 1.2), .3)
         c, w = at_(0)
-        for k in range(round(w * 1.6) + 3):  # foam on the lake at its foot
-            x = c + q.uniform(-1.25, 1.25) * w; d = q.random() ** 1.5; ball('foam', (x, face(x, 0) - 3 - d * 6, .72), (q.uniform(.8, 1.9) * (1.2 - .6 * d), q.uniform(.6, 1.3), q.uniform(.35, .9) * (1.1 - d)), 6, 2)
+        for k in range(threads + 1):  # white water low on it, thin threads of uneven height
+            thread('foam', -.8 + 1.6 * (k + q.uniform(.2, .8)) / (threads + 1), (5, 13, 8, 4, 10)[k % 5] + q.uniform(-1, 2), -2.4, q.uniform(.35, .7), .5)
+        for k in range(round(w * 1.4) + 3):  # foam in two or three heaps of uneven height at its foot, open water between them
+            h = k % 3; x = c + (-.8, .1, .9)[h] * w + q.gauss(0, .17) * w; d = q.random() ** 1.6; r = q.uniform(.8, 2) * (1.2, .75, 1)[h]
+            ball('foam', (x, face(x, 0) - 2.4 - d * 5, .5), (r * 1.2, r * .9, r * (1.25 - .8 * d)), 7, 3)
         return at_
-    stream(-7, 11, 17.5, 55, 0); stream(12.5, 7.5, 11.5, 54, 2.1); stream(-20.6, 3.6, 5.6, 53.5, 4.4)
+    stream(-7, 11, 20, 55, 0, 6); stream(12.5, 5, 9, 54, 2.1, 3); stream(-20.6, 2.4, 4, 53.5, 4.4, 1)
     # the last drop of the great stream; the game lets water run down this mesh alone (TownFx "waterfall"):
     # a narrow one, its beams cover the mesh's whole box and a broad one stood there as a white square (R07)
     x = -7; y = min(face(x + d, 1) for d in (-4, 0, 4)) - 2.6; rock('rock', (23.6, face(23.6, 0) - 1.9, 12), (3, 2.6, 4), 77, 12, 'moss')
     sheet('fall', lambda u, v: (x + 1 + (u - .5) * (1.6 + 1.6 * v ** .7) + .3 * math.sin(v * 5), y - .4 * math.sin(u * pi) - .8 * v, 13.5 - 15 * v + 2.2 * math.sin(u * pi) * (1 - v)), 3, 8, both=False, flip=True)
     # light thrown back by the lake: broken streaks before every stream, wide by the foam, thin and short towards the shore
-    for cx, w, n in ((-7, 11, 34), (12.5, 7.5, 20), (-20.6, 4, 9)):
+    for cx, w, n in ((-7, 11, 11), (12.5, 6, 6), (-20.6, 3, 3)):
         for k in range(n):
-            d = (k + q.random()) / n; X = cx + q.uniform(-1, 1) * w * (1 - .35 * d); Y = face(cx, 0) - 4.5 - 15 * d; L = q.uniform(1.6, 5) * (1.15 - .7 * d); b = q.uniform(.5, 1.2) * (1.3 - .6 * d); t = q.uniform(-.3, .3)
+            d = (k + q.random()) / n; X = cx + q.uniform(-1, 1) * w * (1 - .35 * d); Y = face(cx, 0) - 6 - 14 * d; L = q.uniform(1, 3) * (1.15 - .7 * d); b = q.uniform(.5, 1.2) * (1.3 - .6 * d); t = q.uniform(-.3, .3)
             add('sheen', [(X - L, Y - t, 1.22), (X - L * .3, Y - b, 1.22), (X + L * .5, Y - b * .7 + t, 1.22), (X + L, Y + t, 1.22), (X + L * .2, Y + b, 1.22), (X - L * .5, Y + b * .8, 1.22)], [(0, 1, 2, 3, 4, 5)])
     for k, (x, y, r, h) in enumerate([(-19, -1, 7, 5), (-7, -2, 11, 8), (4, -1.4, 7, 4.6), (13, -1.5, 9, 7)]):
         ball('mist', (x, face(x, 0) - 3.5 + y, 1), (r, r * .3, h), 9, 4)
     # rock between the streams: broken ribs that the water runs round, not one of them the whole way up
     for k, (x, z, s, h) in enumerate([(3.6, 47, 2.2, 4.6), (2.6, 39.5, 2.9, 3), (4.3, 29, 2.3, 5), (3.4, 20, 3.2, 3), (4.8, 8, 2, 5), (4.2, 1, 3.6, 3), (-15.6, 49, 1.9, 4), (-16.4, 40, 2.6, 3), (-17, 30, 1.7, 5.5), (-17, 19.5, 2.4, 2.8), (-18, 7, 1.7, 5),
-                                      (20.4, 46, 3.2, 5), (21, 36, 4, 3.4), (20.6, 21, 3.4, 3), (-25.6, 45, 3, 5.5), (-26, 34, 4.2, 3.6), (-26.4, 20, 4, 4), (-9, 38, 1.5, 1.1), (15.4, 17.4, 1.5, 1.1), (-3, 17, 1.8, 1.2), (28, 19.5, 3.6, 2.4)]):
+                                      (20.4, 46, 3.2, 5), (21, 36, 4, 3.4), (20.6, 21, 3.4, 3), (-25.6, 45, 3, 5.5), (-26, 34, 4.2, 3.6), (-26.4, 20, 4, 4), (28, 19.5, 3.6, 2.4)]):
         rock('rock' if k % 3 else 'rock_d', (x, face(x, z) - 1.3, z), (s, 2.6 + s * .35, h), 40 + k, 12, 'moss' if k % 4 == 1 or z < 22 and k % 2 else None)
     # the brow over the crack, boulders at the foot and on the flanks
     for k, (x, y, z, s) in enumerate([(-19, -2, 59, 6.5), (-7, -3.4, 60, 7), (5, -2.6, 59.4, 6.4), (17, -2, 59.6, 7), (27, 0, 55, 5.6), (-29, 0, 54, 6), (-23.6, -13, 0, 5), (-32, -11, 1, 7.4), (-42, -4, 1, 8), (20.5, -12.6, 0, 4.4), (29.5, -10, 1, 7), (39, -5, 2, 8.4),
@@ -702,26 +716,27 @@ def bracket(M, R, seed, cap='cap2', n=6):
 
 
 def carpet():
-    """moss that spreads over the earth, 0.15-0.35 high, 38 x 26: no sheet but some 300 loose cushions with jagged edges, close and large on
-    uneven islands, small and scattered towards the rim, the ground between them (nothing for the engine to melt into one stepped plate)"""
-    q = random.Random(7); done = []
-
-    def field(x, y):
-        d = math.hypot(x / 18.5, y / 12.5)
-        return .92 - d + .6 * noise.noise((x * .12, y * .12, 4.2)) + .3 * noise.noise((x * .35, y * .35, 8.1))
-    for k in range(9000):
-        x, y = q.uniform(-21, 21), q.uniform(-15, 15); f = field(x, y)
-        if f < -.1 or len(done) >= 300:
-            continue
-        R = .34 + 1.25 * min(1, max(0, f + .06)) * q.uniform(.6, 1.2)
-        if any(math.hypot(x - a, y - b) < (R + r) * (.58 if f > .2 else .8) for a, b, r in done):
-            continue
-        done.append((x, y, R)); n = q.choice((7, 8, 9)) if R > .8 else 5; t0 = q.uniform(0, 6); st = q.uniform(.75, 1.3)
-        g = f + q.uniform(-.2, .2); m = 'turf_d' if g < .24 else 'turf' if g < .6 else 'turf_l'
-        rim = []
-        for i in range(n):  # long and short points in turn
-            a = t0 + 2 * pi * (i + q.uniform(-.25, .25)) / n; u = R * (q.uniform(1.0, 1.25) if i % 2 else q.uniform(.72, .95)); rim.append((x + math.cos(a) * u * st, y + math.sin(a) * u / st, -.05))
-        add(m, rim + [(x + q.uniform(-.2, .2) * R, y + q.uniform(-.2, .2) * R, .12 + .1 * R * q.uniform(.7, 1.1))], [(i, (i + 1) % n, n) for i in range(n)])
+    """moss on the earth, at most 0.45 high, 38 x 26: four close, bumpy clumps with a ragged rim, the large ones towards the wall (+Y), a few
+    loose tufts at their edges, bare ground between them. One skin to a clump: separate cushions looked like confetti or lily pads"""
+    q = random.Random(7); clumps = ((-9.5, 5.5, 8.6, 5.4), (9, 6.5, 7.8, 4.8), (-1.5, -3.6, 4.8, 3), (15, -3, 3, 2.1)); rings = (.3, .55, .76, .92, 1)
+    for cx, cy, w, d in clumps:
+        n = round(9 + 1.9 * w); a0 = q.uniform(0, 6); vs = [(cx, cy, .4)]
+        for k, e in enumerate(rings):
+            for i in range(n):
+                a = a0 + 2 * pi * (i + (k % 2) * .5 + q.uniform(-.2, .2)) / n; c, s = math.cos(a), math.sin(a)
+                u = e * (1 + .34 * noise.noise((c * 1.6 + cx, s * 1.6, 2)) * e) * (q.uniform(.9, 1.1) if e > .9 else 1); x, y = cx + c * u * w, cy + s * u * d
+                vs.append((x, y, -.12 if k == 4 else min(.45, (.36, .36, .33, .22)[k] + q.uniform(-.09, .09))))
+        fs = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)]
+        for k in range(4):
+            o, p = 1 + k * n, 1 + (k + 1) * n
+            for i in range(n):
+                j = (i + 1) % n; fs += [(o + i, p + i, p + j), (o + i, p + j, o + j)] if k % 2 else [(o + i, p + i, o + j), (o + j, p + i, p + j)]
+        for f in fs:
+            c = sum((Vector(vs[v]) for v in f), Vector()) / 3; g = 1 - math.hypot((c.x - cx) / w, (c.y - cy) / d) + .55 * noise.noise((c.x * .28, c.y * .4, 5))
+            add('turf_d' if g < .16 else 'turf' if g < .5 else 'turf_l', vs, [f], True)
+    for k in range(34):  # tufts close to a clump
+        cx, cy, w, d = clumps[k % 4]; a = q.uniform(0, 2 * pi); u = q.uniform(1.05, 1.35); R = q.uniform(.35, .8); x, y = cx + math.cos(a) * w * u, cy + math.sin(a) * d * u
+        rim = [(x + math.cos(i * pi / 3 + a) * R * q.uniform(.85, 1.15), y + math.sin(i * pi / 3 + a) * R, -.05) for i in range(6)]; add('turf_d', rim + [(x, y, .16)], [(i, (i + 1) % 6, 6) for i in range(6)], True)
 
 
 def bearden():
@@ -1149,9 +1164,8 @@ def scouts():
     rock('hide', (-4, 1.4, .15), (3, 1.5, .5), 3, 12); tube('red', [(-6.6, .6, .7), (-6.4, 2.3, .7)], .55, 7)
     campfire((4.2, -2.4, 0), 1, seed=8)
     tube('bark', [(.4, -4.0, .5), (2, -5.6, .5)], .5, 6); tube('bark', [(7.4, -4, .5), (8, -1.4, .5)], .5, 6)
-    for k in range(3):  # spears leaning together
-        a = 2 * pi * k / 3 + .4; x, y = 8 + math.cos(a) * 1.4, 2.4 + math.sin(a) * 1.4
-        e = Vector((8 - math.cos(a) * .5, 2.4 - math.sin(a) * .5, 8)); tube('stake', [(x, y, 0), e], .13, 4); tube('iron', [e, e + Vector((-math.cos(a) * .06, 0, .6)), e + Vector((-math.cos(a) * .2, 0, 1.6))], [.1, .34, .02], 4, smooth=False)
+    for k in range(3):  # spears laid against the lean-to, no taller than it by much (upright they drew a post under the slab of the arch)
+        f = Vector((-10.6 - .5 * k, -.6 + .8 * k, 0)); e = Vector((-7.4 + .3 * k, .3 + .2 * k, 5.9 + .3 * k)); d = (e - f).normalized(); tube('stake', [f, e], .13, 4); tube('iron', [e, e + d * .6, e + d * 1.6], [.1, .34, .02], 4, smooth=False)
     shield((6.2, 2.2, 1.4), 1.5, -18, 8); pack((2.4, 2, 0), 1, -15); lantern_at((-3.2, -.2, 5.5), 1.1)
     skull((-8.8, -1.6, 0), 1.1, -30); bones((3, -5.2, 0), 3, 4, 1)
 

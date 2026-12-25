@@ -122,3 +122,16 @@ Sekret W21 z QueenAltar (mroźny amulet, `laki.md` 4.5) ma nowy model `amulet` p
 - `CaveShapes.byMap.meadows_cave`: dwie nisze na końcu listy (zatoka domu i wyższy strop przed nią); fixture odświeżony, żyły rudy i miejsca potworów bez zmian.
 - Liczby: 436 siatek (329 bez `fine`), niecałe 60 tys. trójkątów (limit na styk), światła do 40 st. **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb`
   (nowe `home`, zmienione `wall`, brak `shroomlets`).
+
+### Po krytyku piątej poprawki (sala 2)
+- **`waterfall`**: trzy strumienie wyraźnie różnej szerokości (ok. 1 : 2 : 5), woda w trzech tonach wzdłuż spadku (`water` → nowa siatka `mid` → `run`)
+  z długimi palcami zamiast prostych granic, gładsze brzegi, kilka cienkich nitek. Bez białych skrawków na progach; piana w nierównych kupkach u stóp,
+  smug światła na jeziorze o dwie trzecie mniej i ciemniejszych.
+- **`carpet`** (wszystkie sale): cztery zwarte kępy z jednej, nierównej skóry (najwyżej 0,45 st.) i ok. 30 luźnych kępek zamiast 300. W sali 2 cztery sztuki
+  zamiast pięciu, 58–60 st. od środka; środek wolny.
+- **`home`**: okna mają same pionowe pręty; na balustradzie przed drzwiami balkonu wisi koc, a słupki stoją obok drzwi (poręcz ze słupkiem dawała krzyż na świetle);
+  drzwi małego domu bez poprzeczki. Blaszki kapelusza zaczynają się na jego brzegu (była szczelina).
+- **`scouts`** (sale 2 i 4): włócznie leżą skosem na szałasie; stojąc, łączyły się z płytą kamiennej bramy w szubienicę.
+- Oba `rock_hang` zdjęte z sali (odstawały od stropu), `shrooms` przy domu niższe (0,86), nie wchodzą w stożki stropu.
+- Liczby: 428 siatek (324 bez `fine`), 58 274 trójkąty, światła do 40 st. **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb`
+  (zmienione `waterfall`, `carpet`, `home`, `scouts`).
