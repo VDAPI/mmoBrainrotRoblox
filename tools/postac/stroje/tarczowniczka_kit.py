@@ -164,39 +164,59 @@ def lay_sides(dark=0.58, x0=0.45, x1=0.93):
     return f
 
 
-def lay_strapwork(period=0.27, width=0.030, strength=0.16, seed=2):
-    """Faint woven knotwork, tone on tone: straps that cross on the slant and pass over and under each other, worn away
-    here and there; stronger towards the hem, where the feathers leave the wool bare."""
+def lay_twill(period=0.052, strength=0.085, relief=0.5, seed=2):
+    """Heavy woven wool: herringbone twill in upright stripes, uneven yarn, soft folds that fall straight down and open
+    towards the hem. The relief is turned down to `relief`: wool, no carved stone."""
     def f(cv):
-        n = P.value_noise(cv.h, cv.w, max(6, cv.ppu * 0.30), np.random.default_rng(seed))
-        bend = 0.035 * np.sin(2 * math.pi * cv.sv / period)  # the straps swing, they are no trellis
-        a, b = (np.abs(cv.su) + cv.sv * 0.72 + bend) / period, (np.abs(cv.su) - cv.sv * 0.72 + bend) / period
-        ia, ib = np.round(a), np.round(b)
-        da, db = np.abs(a - ia) * period, np.abs(b - ib) * period
-        over = (ia + ib) % 2 == 0
-        fade = np.clip(0.62 + 0.30 * n, 0.15, 1) * (0.55 + 0.45 * np.clip(1.5 - cv.sv / 0.9, 0, 1))
-        k, h = np.ones_like(a), np.zeros_like(a)
-        for d, top in ((da, ~over), (db, over), (da, over & (db < width * 1.6)), (db, ~over & (da < width * 1.6))):
-            body, line = d < width, np.exp(-((d - width) / 0.009) ** 2)
-            on = body | (line > 0.2)
-            v = np.where(body, 1 + strength * (1 - 0.5 * (d / width) ** 2), 1.0) * (1 - 1.5 * strength * line)
-            hit = on & (top | (k == 1.0))
-            k, h = np.where(hit, v, k), np.where(hit, 0.45 * body - 0.35 * line, h)
-        m = cv.inside
-        cv.mul(np.where(m, 1 + (k - 1) * fade, 1))
-        cv.hgt = np.where(m, cv.hgt + h * fade, cv.hgt)
+        rg = np.random.default_rng(seed)
+        n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.06), rg)
+        stripe = 0.21
+        t = np.abs(((cv.su / stripe) % 1.0) - 0.5) * stripe * 2  # the slant turns round at every stripe
+        w = np.sin(2 * math.pi * (cv.sv + t * 1.1 + 0.004 * n) / period)
+        yarn = np.repeat(rg.normal(0, 1, (cv.h + 1) // 2), 2)[:cv.h, None] * 0.5
+        cv.mul(1 + strength * w * (0.8 + 0.4 * n) + 0.018 * yarn)
+        x = cv.su / (0.80 + 0.20 * np.clip(1.4 - cv.sv / 1.2, 0, 1))
+        sway = 0.25 * P.value_noise(cv.h, cv.w, max(8, cv.ppu * 0.9), rg)
+        fold = 0.62 * np.sin(2 * math.pi * x / 0.37 + sway + 0.6) + 0.38 * np.sin(2 * math.pi * x / 0.23 + 2.0 - sway)
+        cv.mul(1 + 0.13 * fold * (0.45 + 0.55 * np.clip(1.6 - cv.sv / 1.1, 0, 1)))
+        cv.hgt = (cv.hgt + 0.22 * w) * relief
     return f
 
 
-def lay_salt(at=0.46, col="#DAD5C9", strength=0.42, seed=6):
-    """Sea salt dried into the wool: two wandering tide lines over the hem and a pale bloom under them."""
+def lay_tooled(at=0.42, half=0.070, period=0.25):
+    """Leather tooled by hand: a chain of loops, two cut lines that cross over and under, on a beaten ground."""
+    def f(cv):
+        n = max(4, round(cv.W / period))
+        a = 2 * math.pi * n * (cv.su / cv.W + 0.5)
+        v = cv.sv - at
+        cut, up = np.zeros_like(v), np.zeros_like(v)
+        for sg in (1, -1):
+            c = sg * half * np.sin(a / 2)
+            d = np.abs(v - c) / np.sqrt(1 + (half * math.pi * n / cv.W * np.cos(a / 2)) ** 2)
+            strap = np.clip(1.5 - d / 0.017, 0, 1)
+            line = np.exp(-((d - 0.026) / 0.0085) ** 2)
+            over = np.cos(a / 2) * sg * np.where(np.sin(a / 4) > 0, 1, -1) > 0
+            cut = np.where(over, cut * (1 - strap), cut)
+            cut, up = np.maximum(cut, line * np.where(over, 1.0, 1 - up)), np.maximum(up, strap)
+        for q in (half + 0.050, -half - 0.050):
+            cut = np.maximum(cut, 0.8 * np.exp(-((v - q) / 0.006) ** 2))
+        inside = np.abs(v) < half + 0.045
+        cv.mul(np.where(inside & (up < 0.3), 0.84, 1.0))  # the ground beaten down
+        tint(cv, up * 0.45, "#8A6040")
+        tint(cv, cut * 0.80, PIT)
+        cv.hgt = cv.hgt + 0.35 * up - 0.6 * cut
+    return f
+
+
+def lay_salt(at=0.40, col="#DAD5C9", strength=0.42, seed=6):
+    """Sea salt dried into the wool: a pale bloom over the hem, its upper rim a little lighter."""
     def f(cv):
         rg = np.random.default_rng(seed)
         n = P.value_noise(cv.h, cv.w, max(6, cv.ppu * 0.32), rg) + 0.35 * P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.07), rg)
         g = np.clip(0.75 + 0.5 * P.value_noise(cv.h, cv.w, max(2, cv.ppu * 0.03), rg), 0, 1)
-        for z, k, w in ((at, 1.0, 0.016), (at - 0.11, 0.6, 0.022)):
-            tint(cv, np.exp(-((cv.sv - z - 0.075 * n) / w) ** 2) * strength * k * g, col)
-        tint(cv, np.clip((at + 0.075 * n - cv.sv) / 0.12, 0, 1) * 0.20 * g, col)
+        z = at + 0.075 * n - cv.sv
+        tint(cv, np.exp(-(z / 0.045) ** 2) * strength * 0.30 * g, col)
+        tint(cv, np.clip(z / 0.16, 0, 1) * strength * 0.70 * g, col)
     return f
 
 

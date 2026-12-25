@@ -1,6 +1,6 @@
 # postac.tarczowniczka: wpisy do plików wspólnych (dla dyrektora-tech przy integracji)
 
-Wersja do integracji: v3 (`v3_tarczowniczka.glb`, `v3_atlas.png`, `v3_normal.png`, `v3_mr.png`, `v3_maska.png`).
+Wersja do integracji: v4 (`v4_tarczowniczka.glb`, `v4_atlas.png`, `v4_normal.png`, `v4_mr.png`, `v4_maska.png`).
 Źródło: `tools/postac/stroje/tarczowniczka.py` + `tarczowniczka_kit.py`; uruchomienie w nagłówku pliku.
 
 ## Co to jest
@@ -15,26 +15,30 @@ gorset, kolczuga do uda, błękitna tunika z krajką, buty z futrem, opaska z br
 - v3: ta sama koncepcja po uwagach krytyka. Wagi jak w grze (bez kości Cape), długie pióra gładkie i zaokrąglone,
   jaśniejsze końce i brzegi, wnętrze skrzydeł jaśniejsze, cieńsze i niższe okucie z przodu, węższe barki, ciemne boki
   gorsetu, tkana plecionka i sól na płaszczu, klamra jako mała rdzawa tarcza (#A2442F, wspólny kolor z Najemnikiem).
+- v4: długie pióra w całości na `UpperTorso` (skrzydła stoją równo w chodzie i biegu), wewnętrzne krótsze o ok. 0,3 studa;
+  płaszcz i tył tuniki unoszą się ok. 30 % mniej, brzeg wyżej o 0,18 (w środku o 0,38), łydka go nie przecina; wełna w jodełkę
+  z miękkimi fałdami zamiast plecionki, sól tylko przy brzegu, wytłaczany karczek.
 
 ## Import (Roblox)
 - 8 warstw = 8 obiektów GLB, skin do szkieletu ciała B v3, wspólny atlas 1024 + normal 1024 + MR 512. GLB jest na
   ciele B, bez głowy; wersję na kobietę robi `roblox_k.py`. Bez `cage_skip` i wycinania „box”.
 - `L5_Plaszcz` (płaszcz, skrzydła, okucia, brosze) to jedna warstwa luźna: wpis w `OUTFITS[..]["loose"]`
-  (`tools/postac/roblox_b.py`). W GLB nie ma już kości `Cape`, `Cape2`: do bioder wagi `UpperTorso`, niżej płaszcz idzie
-  z udami (`LeftUpperLeg` / `RightUpperLeg`, trochę `LowerLeg`, `LowerTorso`), tak samo jak tył tuniki. Tych wag nie
-  zamieniać na sam `UpperTorso`: łydka w biegu wyszłaby przez płaszcz.
+  (`tools/postac/roblox_b.py`). Bez kości `Cape`: pióra mają `UpperTorso` (te na barku i z przodu częściowo `UpperArm`);
+  płaszcz do bioder `UpperTorso`, niżej w 70 % `LeftUpperLeg` / `RightUpperLeg`, z przejściem między udami w środkowej
+  jednej trzeciej. Tył tuniki i kolczugi ma te same wagi. Nie zamieniać płaszcza na sam `UpperTorso`: łydka w biegu
+  przeszłaby przez niego.
 - `L8_Opaska`: sztywna, waga `Head`; w grze najlepiej zwykły Accessory na `HatAttachment` / `FaceFrontAttachment`.
 - `L6_Pas`: klamra-tarcza, toporek, róg, tabliczki, sakiewka i łańcuszki z bursztynem mają wagi tułowia.
 - Światło i efekty: brak.
 
-## Farbowanie (`v3_maska.png`)
+## Farbowanie (`v4_maska.png`)
 - R: tunika z rękawami, kolor bazowy #5F7280. G: płaszcz, kolor bazowy #8F877A. Pióra, metal i skóra poza maską.
 
 ## Fryzury i broń
-- Działa z wszystkimi 10 fryzurami kobiecymi (liczby w `v3_pomiary.json`, obraz `v3_wlosy.png`). Najlepiej: korona, kok, niski kucyk.
+- Działa z wszystkimi 10 fryzurami kobiecymi (liczby w `v4_pomiary.json`, obraz `v4_wlosy.png`). Najlepiej: korona, kok, niski kucyk.
 - Uwaga przy długich rozpuszczonych: półupięcie i fale leżą na skrzydłach i zasłaniają ich górę (kilka punktów
   włosów wchodzi w pióra); warkocz boczny i dwa warkocze leżą na barkach i broszach.
-- Broń na plecach i w dłoni nie przecina stroju (`v3_bron.png`).
+- Broń na plecach i w dłoni nie przecina stroju (`v4_bron.png`).
 
 ## Rejestr strojów i Localization
 - Proponowane id: `outfit_b_tarczowniczka`, klasa Wojownik, wersja kobieca, para z Najemnikiem Północy.

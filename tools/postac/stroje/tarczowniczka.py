@@ -17,7 +17,7 @@ Layers (one mesh each, one 1024 atlas for all):
   L8_Opaska     the bronze circlet (rigid on the head)
 
 CLI: GLOWA_LIB=/tmp/r21py /tmp/bpyenv/bin/python -I tools/postac/stroje/tarczowniczka.py --templates DIR --out DIR
-     [--variant v3] [--shots front,back,... [--male]] [--fast] [--no-render]
+     [--variant v4] [--shots front,back,... [--male]] [--fast] [--no-render]
 """
 
 import argparse
@@ -64,29 +64,45 @@ LEATHER, LEATHER_L, LEATHER_D = "#5B3B26", "#8A6040", "#2E1E15"
 BRONZE, BRONZE_L, BRONZE_D = Q.BRONZE, Q.BRONZE_L, Q.BRONZE_D
 STRANDS = ("#A87A44", "#CDB68E", "#8A4F2C")
 
-TITLES = {"v3": TITLE + " v3 (wagi jak w grze)"}  # v1a, v1b and v2: commit d579b15aa
+TITLES = {"v4": TITLE + " v4 (piora z tulowiem, welna)"}  # v1a - v2: commit d579b15aa, v3: 83342a94f
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # weights
 
 
+HEM = -0.80  # the cloak's
+LIFT = 0.70  # how much of a thigh's swing the wool behind takes; the rest stays with the torso
+MID = 0.33  # half the middle third: there the wool goes over from one thigh to the other
+
+
+def thighs(p, k):
+    left = ss(-MID, MID, p.x)
+    return {b: v * k for b, v in (("LeftUpperLeg", left), ("RightUpperLeg", 1 - left)) if v * k > 1e-4}
+
+
 def cape_w(p):
-    """The cloak and everything on it, with the bones the game has (no Cape bones: those go to the UpperTorso): a board
-    with the torso to the hips; under them the wool goes with the thighs like the tunic's back, or a running calf
-    would come out through it."""
-    k = min(1.0, max(0.0, (0.20 - p.z) / 0.60))  # even between the cloak's rows: the feathers keep to the cloth
-    w = {"UpperTorso": 1 - k}
-    if k > 0:
-        for b, v in S.skirt_w(Vector((p.x, max(p.y, 0.5), min(p.z, -0.40)))).items():
-            w[b] = w.get(b, 0) + v * k
-    return {b: v for b, v in w.items() if v > 0}
+    """The cloak, with the bones the game has (no Cape bones: those go to the UpperTorso): a board with the torso to the
+    hips; under them the wool goes with the thighs, or a running calf would come out through it."""
+    k = LIFT * ss(0.02, -0.52, p.z)
+    return {"UpperTorso": 1 - k, **thighs(p, k)}
+
+
+def skirt_w(p):
+    """The tunic and the mail: in front as on the Dawn Guard, behind with the cloak that lies on them."""
+    f = ss(0.20, -0.40, p.y)
+    w = {b: v * f for b, v in S.skirt_w(p).items()}
+    up = ss(0.32, 0.64, p.z)
+    k = LIFT * ss(0.02, -0.52, p.z) * (1 - up)
+    for b, v in {"UpperTorso": up, "LowerTorso": 1 - up - k, **thighs(p, k)}.items():
+        w[b] = w.get(b, 0) + v * (1 - f)
+    return {b: v for b, v in w.items() if v > 1e-4}
 
 
 def wing_w(side):
-    """The feathers over the shoulder's side and front go partly with the arm."""
+    """The feathers go with the torso, tips and all; those over the shoulder's side and front partly with the arm."""
     def f(p):
-        w = cape_w(p)
+        w = {"UpperTorso": 1.0}
         k = ss(0.74, 1.12, abs(p.x)) * ss(1.72, 1.25, p.z) * ss(0.30, -0.02, p.y) * 0.60
         w = {b: v * (1 - k) for b, v in w.items() if v > 0}
         if k > 0:
@@ -119,10 +135,12 @@ def tunic(body):
         for e in (0, -1):
             T.round_corners(rows, (e,), 0.13, 0.34)
         if name == "back":  # shorter under the cloak: one hem behind, not two on each other
-            for row, k in zip(rows, (0.15, 0.11, 0.05)):
+            for row, k in zip(rows, (0.25, 0.18, 0.08)):
                 for q in row:
-                    q.z += k * ss(0.80, 0.45, abs(q.x))
-        W = S.clear_legs(rows, body, -1.0 if name == "front" else 1.0, extra=0.03)
+                    q.z += k * (1 + 0.7 * ss(0.70, 0.10, abs(q.x)))
+            for q in (q for row in rows for q in row):  # its corners stay behind the front's
+                q.x = math.copysign(min(abs(q.x), 0.86 + 0.25 * max(0.0, abs(q.x) - 0.86)), q.x)
+        W = S.clear_legs(rows, body, -1.0 if name == "front" else 1.0, [[skirt_w(q) for q in row] for row in rows], extra=0.03)
         p = Piece("tunic_" + name, "L2_Tunika", "wool", "tunic_" + name, S.blend_w(rows, W), rows=rows, closed=False,
                   fold=F, double={"thick": 0.020, "style": "lining", "slot": "wool", "density": 0.35},
                   inside=Vector((0, 0, -0.3)))
@@ -302,7 +320,7 @@ def back_of_arms(body):
 
 
 def cloak(body, arms):
-    zs = [-0.98, -0.86, -0.65, -0.40, -0.12, 0.20, 0.56, 0.94, 1.28, 1.54, 1.72, 1.80]
+    zs = [HEM, HEM + 0.10, HEM + 0.28, lerp(HEM, 0.20, 0.52), lerp(HEM, 0.20, 0.76), 0.20, 0.56, 0.94, 1.28, 1.54, 1.72, 1.80]
     A = [1.08, 1.06, 1.00, 0.93, 0.87, 0.82, 0.80, 0.84, 0.94, 0.90, 0.72, 0.52]
     B = [0.94, 0.91, 0.855, 0.805, 0.750, 0.735, 0.715, 0.665, 0.620, 0.565, 0.485, 0.400]
     span = [70, 68, 64, 59, 54, 51, 51, 54, 62, 74, 80, 78]
@@ -312,6 +330,9 @@ def cloak(body, arms):
     r = random.Random(5)
     for i, q in enumerate(rows[0]):
         q.z += 0.03 * F[0][i] + r.uniform(-0.02, 0.02)
+    for row, k in zip(rows, (1.0, 0.75, 0.40, 0.12)):  # a rider's hem, higher in the middle: over a running calf
+        for q in row:
+            q.z += 0.20 * k * ss(0.62, 0.05, abs(q.x))
     for e in (0, -1):
         T.round_corners(rows, (e,), 0.26, 0.48)
     for row, k in zip(rows, (0.12, 0.12, 0.08, 0.03)):  # room between the calves: the wool there hangs from both thighs
@@ -341,8 +362,8 @@ def wing_path():
 
 
 # the long feathers: (u of the root on the bone, tip); from the outside of the wing to the spine
-TIPS = [(0.57, (1.66, 0.70, 1.08)), (0.49, (1.56, 0.78, 0.68)), (0.41, (1.31, 0.84, 0.36)), (0.33, (1.00, 0.86, 0.08)),
-        (0.26, (0.77, 0.86, -0.14)), (0.19, (0.56, 0.85, -0.32)), (0.12, (0.36, 0.84, -0.46))]
+TIPS = [(0.57, (1.66, 0.70, 1.08)), (0.49, (1.56, 0.78, 0.68)), (0.41, (1.31, 0.84, 0.36)), (0.33, (1.00, 0.86, 0.22)),
+        (0.26, (0.77, 0.87, 0.08)), (0.19, (0.56, 0.90, -0.04)), (0.12, (0.36, 0.98, -0.12))]
 
 
 def wings(body, cl, arms):
@@ -455,11 +476,11 @@ def loose(bvh):
         h = bvh.ray_cast(Vector((p.x, 3.0, p.z)), Vector((0, -1, 0)), 3.0)
         return Vector((p.x, (h[0].y if h[0] is not None else 0.70) + off, p.z))
     us = [q[0] for q in TIPS][::-1]
-    for row, (ug, dn, w, off) in enumerate((((0.15, 0.20, 0.25, 0.305), 0.10, 0.27, 0.030), ((0.125, 0.18, 0.235, 0.285), 0.21, 0.23, 0.014))):
+    for row, (ug, dn, w, off) in enumerate((((0.15, 0.20, 0.25, 0.305), 0.10, 0.27, 0.042), ((0.125, 0.18, 0.235, 0.285), 0.21, 0.23, 0.028))):
         for k, u in enumerate(ug):
             c = Vector([interp(u, us, [q[1][j] for q in TIPS][::-1]) for j in range(3)])
             for sg in (1, -1):
-                x, z = sg * min(0.66, c.x) + r.uniform(-0.03, 0.03), c.z - dn + r.uniform(-0.05, 0.05)
+                x, z = sg * min(0.58, c.x) + r.uniform(-0.03, 0.03), c.z - dn + r.uniform(-0.05, 0.05)
                 a, e = Vector((x * 1.03, 0, z + 0.42)), Vector((x, 0, z))
                 pcs.append(Q.plume(f"loose{row}{k}{sg}", on(a, off), on((a + e) / 2, off + 0.03), on(e, off + 0.022), w,
                                    lambda p: Vector((0.2 * p.x, 1, 0)).normalized(), "loose_" + "ab"[row], cape_w, "L5_Plaszcz",
@@ -729,9 +750,8 @@ def styles():
         T.lay_uneven(BLUE_D, 0.26, 0.5), R.lay_linen_folds(0.26, 0.09), R.lay_creases(6, 0.4, 11, 0.16),
         Q.lay_braid("bottom", 0.105, 0.100, BLUE_D, STRANDS, "#C9A066", 0.17, 0.015, 0.27), cap])
     st["lining"] = dict(col="#3F4C58", weave=0.03, mottle=0.09, fold_amount=0.25, edge_light=0.0)
-    st["cloak"] = dict(wool, col=CLOAK, fold_amount=0.62, layers=[
-        T.lay_uneven(CLOAK_D, 0.40, 0.5), R.lay_linen_folds(0.40, 0.07), R.lay_creases(9, 0.55, 13, 0.14),
-        Q.lay_strapwork(), T.lay_mud(0.10, 0.25, 9), Q.lay_salt(),
+    st["cloak"] = dict(wool, col=CLOAK, weave=0.0, slub=0.03, mottle=0.05, fold_amount=0.70, ridge=0.45, layers=[
+        T.lay_uneven(CLOAK_D, 0.18, 0.7), Q.lay_twill(), T.lay_mud(0.10, 0.25, 9), Q.lay_salt(0.40),
         Q.lay_braid("mid", 0.165, 0.0, "#1C2536", ("#A06A33", "#C39A66", "#7E4A28"), "#A8733A", 0.27, 0.021, 0.30),
         R.lay_band("edges", 0.050, "#2A1D16", "#C98A3E", motif="dots", motif_col="#C98A3E", spacing=0.06, lines=2, motif_size=0.2),
         Q.lay_braid("bottom", 0.215, 0.030, "#1C2536", ("#A06A33", "#C39A66", "#7E4A28"), "#A8733A", 0.33, 0.025, 0.30), cap])
@@ -757,7 +777,7 @@ def styles():
     st["amber"] = dict(raw, density=1.2, layers=[Q.amber])
     for k in range(len(TIERS)):
         st[f"scales_{k}"] = dict(raw, density=1.1, layers=[Q.lay_scales(3 if k < 4 else 2, 0.122, seed=4 + k), Q.lay_sides()])
-    st["yoke"] = dict(kind="leather", col=LEATHER, layers=[Q.leather_plates((0.075,)), Q.lay_braid(
+    st["yoke"] = dict(kind="leather", col=LEATHER, layers=[Q.leather_plates((0.075,)), Q.lay_tooled(0.415), Q.lay_braid(
         "bottom", 0.10, 0.145, "#3A2417", ("#7E5534", "#94683F", "#6A4429"), "#3A2417", 0.26, 0.017, 0.30), R.lay_wear_spots([(0.3, 0.6, 0.2), (-0.4, 0.4, 0.2)], 0.14)])
     st["bracer"] = dict(kind="leather", col=LEATHER, layers=[
         Q.lay_braid("bottom", 0.075, 0.03, BRONZE_D, (BRONZE_L, BRONZE, BRONZE_L), BRONZE_L, 0.15, 0.013, 0.27),
@@ -960,8 +980,8 @@ def build(variant, templates, out, args):
     for m in mats.values():
         one_sided(m)  # Roblox draws one side of a face: the renders do too
     if args.shots:
-        T.SHOTS.update({"zr": ("rest", 165, 1.0, 2.2, 0.2), "zl": ("rest", 195, 1.0, 2.2, 0.2), "zcor": ("rest", -12, 0.75, 2.4, 0.15),
-                        "zch": ("rest", -5, 1.25, 0.9, 0.15), "zwalk": ("walk", 180, 0.3, 4.0, 0.3), "zrun": ("run", 180, 0.3, 4.4, 0.3), "zax": ("rest", -38, 0.4, 1.8, 0.16), "zin": ("rest", -8, 1.75, 2.9, 0.40), "ztop": ("rest", 180, 1.0, 3.2, 0.7)})
+        T.SHOTS.update({"zfr": ("rest", 0, -0.4, 2.6, 0.1), "zr": ("rest", 165, 1.0, 2.2, 0.2), "zl": ("rest", 195, 1.0, 2.2, 0.2), "zcor": ("rest", -12, 0.75, 2.4, 0.15),
+                        "zch": ("rest", -5, 1.25, 0.9, 0.15), "zwalk": ("walk", 180, 0.3, 4.0, 0.3), "zrun": ("run", 180, 0.3, 4.4, 0.3), "zax": ("rest", -38, 0.4, 1.8, 0.16), "zrunq": ("run", 150, 0.3, 4.4, 0.3), "zrunb": ("run", 90, 0.2, 4.4, 0.1), "zhem": ("rest", 185, -0.2, 2.6, 0.2), "zin": ("rest", -8, 1.75, 2.9, 0.40), "ztop": ("rest", 180, 1.0, 3.2, 0.7)})
         T.shots(body, path("dbg.png"), args.shots.split(","))
         if args.cam:
             K.player_render(body, out, f"{variant}_kamera_gracza.png", 180.0, "kamera gracza: zza plecow, 35 st., 35 studow")
@@ -1027,7 +1047,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v3", choices=sorted(TITLES))
+    ap.add_argument("--variant", default="v4", choices=sorted(TITLES))
     ap.add_argument("--hairstyle", default="hair_k_crown")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--fast", action="store_true")
