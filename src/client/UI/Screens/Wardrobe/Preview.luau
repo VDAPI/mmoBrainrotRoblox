@@ -21,6 +21,7 @@ local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
 local CosmeticStyles = require(ReplicatedStorage.Shared.Data.CosmeticStyles)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
+local FigureLight = require(script.Parent.Parent.Parent.Components.FigureLight)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
@@ -201,9 +202,8 @@ local function Preview(scope: Scope, props: Props): Instance
 		Name = "View",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		Ambient = Color3.fromRGB(160, 150, 140),
-		LightColor = Color3.fromRGB(255, 240, 220),
-		LightDirection = Vector3.new(-1, -1, -1),
+		Ambient = FigureLight.AMBIENT,
+		LightColor = FigureLight.COLOR,
 		Visible = scope:Computed(function(use): boolean
 			return use(m.kind) ~= "frame" or use(m.set) ~= nil
 		end),
@@ -667,6 +667,7 @@ local function Preview(scope: Scope, props: Props): Instance
 	turn = PreviewTurn(scope, {
 		Viewport = viewport,
 		Camera = camera,
+		Lit = true,
 		Parent = overlay,
 		Buttons = false,
 		Yaw = startYaw(),

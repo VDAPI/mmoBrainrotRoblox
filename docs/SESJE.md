@@ -18877,3 +18877,5 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Miasto: rondo na Rynku (2026-12-25)
 - `docs/miasto/tools/plan.py` (`moved`, `RONDO_PAVING`, `finish`), art `rynek-podloga` v4 (`city_rynek_floor_02`, do importu), `TownGen/Floor`, `TownFurniture.SCENES`, `RoadNet` (ring i odejścia), `QuestPlaces` (eskorta do Katedry), `FilmScenes` (Rynek). Krąg Kamieni obrócony schodami do ronda. Podgląd tylko w Blenderze, bez Studio.
+## Chwyt broni, runda 3 (2026-12-25)
+- `Data/WeaponLooks`: włócznia w spoczynku skosem w górę przed sobą, kusze w obu rękach i prodem w dół (pole `lowered` usunięte), modele ciężkich kusz 3,4 zamiast 2,75. Sprawdzone w podglądzie `tools/anim/grip`, bez Studio.
