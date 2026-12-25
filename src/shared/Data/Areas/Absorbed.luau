@@ -15,6 +15,10 @@ local seats: { [string]: Seat } = {
 	ashen_oasis = { ground = "ashen_flats", map = "ashen", x = -530, z = 612, r = 215 },
 	-- the Burnt Ruins: the town's knoll inside its walls and the drifts east of it
 	ashen_burntruins = { ground = "ashen_golemfields", map = "ashen", x = 40, z = 612, r = 235 },
+	-- the Mammoth Tundra: the graveyard's hollow and the plateau east of it
+	frostpeak_tundra = { ground = "frostpeak_pass", map = "frostpeak", x = 190, z = -540, r = 225 },
+	-- the Ruins of the Dragon Temple: the terraces up to the great glacier
+	frostpeak_temple = { ground = "frostpeak_icewatch", map = "frostpeak", x = 640, z = -80, r = 190 },
 }
 
 local Absorbed = {}

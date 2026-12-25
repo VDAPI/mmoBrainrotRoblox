@@ -10,15 +10,12 @@
 local Env = require("./Env")
 local Kit = require("../WorldGen/Kit")
 local Props = require("./Props")
-local Shapes = require("../../Data/Terrain")
 
 local o = Kit.o
 
 local Harpy = {}
 
 type Build = Kit.Build
-
-local SHAPE = Shapes.byMap.frostpeak
 
 -- A nest of branches on top of a spire (world x, z, top y), feathers and bones in it.
 local function nest(bp: Kit.BP, x: number, y: number, z: number, s: number, trinkets: boolean)
@@ -59,7 +56,7 @@ end
 
 local function queen(env: Env.Env, out: { Build })
 	local s = env.sites.harpyQueen
-	local spire = (SHAPE.spires :: { any })[1]
+	local spire = (env.T.shape.spires :: { any })[1]
 	Env.clear(env, s.x, s.z, 30)
 	local top = env.T.height(spire.x, spire.z)
 	local b = Kit.buildAt("harpyQueen", "landmark", spire.x, top, spire.z, s.rot)
@@ -88,7 +85,7 @@ local function queen(env: Env.Env, out: { Build })
 	table.insert(out, b)
 	-- nests on a few more spires (R09: the five tallest after the Queen's; the Harpies' Rocks model has its own)
 	for i = 2, 6 do
-		local sp = (SHAPE.spires :: { any })[i]
+		local sp = (env.T.shape.spires :: { any })[i]
 		if sp.h >= 30 then
 			local nb = Kit.buildAt(`HarpyNest_{i}`, "ice", sp.x, env.T.height(sp.x, sp.z), sp.z, 0)
 			nest(nb.bp, 0, -0.4, 0, 0.9, false)
@@ -137,7 +134,7 @@ local function climbersCamp(env: Env.Env, out: { Build })
 	bp:box(1.4, 0.3, 0.3, -2.6, ground(-3, -4) + 2.6, -4, o(Props.iron, "fine", { col = false }))
 	Kit.lantern(bp, 3, ground(3, 3), 3, "#9FC8E0", 3, "detail")
 	-- a rope ladder from a ledge of the spire, pitons
-	local sp = (SHAPE.spires :: { any })[1]
+	local sp = (env.T.shape.spires :: { any })[1]
 	local lx, lz = sp.x - b.at.x, sp.z - b.at.z
 	local d = math.sqrt(lx * lx + lz * lz)
 	local fx, fz = lx - lx / d * (sp.r * 0.8), lz - lz / d * (sp.r * 0.8)
@@ -179,9 +176,14 @@ local function tarn(env: Env.Env, out: { Build })
 	table.insert(out, b)
 end
 
-function Harpy.all(env: Env.Env, out: { Build })
+-- 2026-12-25: the harpies' ground is on the land in the west (Data/Lands/rimewilds, Logic/LandGenRimewilds: `rocks`); the
+-- tarn stays on the square.
+function Harpy.rocks(env: Env.Env, out: { Build })
 	queen(env, out)
 	climbersCamp(env, out)
+end
+
+function Harpy.all(env: Env.Env, out: { Build })
 	tarn(env, out)
 end
 

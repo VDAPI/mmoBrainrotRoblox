@@ -89,7 +89,7 @@ PREPARED.salamander_springs = { home = 2, replaces = false } -- no named build s
 -- (end rowniny-salamander)
 
 -- prepared: jaskinie-yeti
-PREPARED.yeti_caves = { flat = 100, bad = { 0, 40 } } -- its back in the slope behind the shelf
+PREPARED.yeti_caves = { flat = 100, bad = { 0, -60 } } -- its back in the slope behind the shelf
 -- (end jaskinie-yeti)
 
 -- prepared: dolina-wilkow

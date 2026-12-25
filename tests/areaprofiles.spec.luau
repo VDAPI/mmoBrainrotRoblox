@@ -97,9 +97,9 @@ T.describe("Area profiles: data", function()
 				{ "swamp", "cultvillage" }, -- 2026-12-25: the crossroads joined the cultists' ground
 				{ "swamp", "witchmarsh" },
 			},
-			-- 2026-12-25: the oasis and the ruins joined their neighbours
+			-- 2026-12-25: the oasis and the ruins joined their neighbours, so did the tundra and the temple
 			ashen = { { "crags", "dunes" }, { "crags", "ashroad" } },
-			frostpeak = { { "slopes", "harpyrocks" }, { "lake", "tundra" }, { "temple", "icewatch" } },
+			frostpeak = { { "slopes", "harpyrocks" }, { "lake", "pass" }, { "lake", "icewatch" } },
 		}
 		for region, list in byRegion do
 			for _, pair in list do

@@ -9267,3 +9267,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`AshenPatrol.search` szuka szerzej). Szczyty mes i półek bez wejścia mają koła `avoid`; pilnuje tego `tests/ashensquare.spec`.
 - 2026-12-25 (zadania po przeniesieniu): Ezra przy piramidzie i Bogna przy wozach zostają na kwadracie; ich bazyliszki, wywerny i ołtarz liczą się w Turniach i na Wydmach, a maski zbiera się z mumii Grobowców na nowej krainie. Tam, gdzie
   teksty nazywały drogę przy posągach „Szlakiem Popiołu”, jest teraz „Stary Trakt Królów”, bo Szlak Popiołu to łowisko na wschodzie.
+- 2026-12-25 (większe Lodowe Szczyty, stary kwadrat): pięć łowisk przylega do siebie i pokrywa cały kwadrat: Dolina Lodowych Wilków 70–76 (zachód), Przełęcz Olbrzymów 78–89 (północ i środek, z tundrą
+  i tarasami po yeti), Zamarznięte Jezioro 82–92 (całe południe), Lodowa Strażnica 85–100 (wschód, ze świątynią), Iglica Wyrmów 94–100 (północny wschód). Poziomy rosną od dróg w głąb (`inward`). Mamucia Tundra i Ruiny Smoczej Świątyni
+  to teraz siedziby sąsiadów: stare id działają przez `Data/Areas/Absorbed`, miejsca mają swój nastrój, Elitę i grupę w domu. Yeti i harpie poszły na zachodnią ziemię (`Data/Lands/rimewilds`).
+- 2026-12-25 (stada Szczytów): `Data/Packs` ma `part`, część łowiska, której stado się trzyma (mamuty na tundrze, smokowce przy świątyni). Przy ścieżce do Stawu Harpii i na Szlaku Kości jest `peace`, bo następne łowisko jest o ponad 8 poziomów wyższe.
+- 2026-12-25 (Szronowa Dzicz, `Data/Lands/rimewilds`): zachodnia ziemia Lodowych Szczytów, mapa `frostpeak`. Zbocza Yeti 71–80 (północ, trzy ławy), Skały Harpii 76–83 (południe, wąwóz z zamarzniętym wodospadem, trzy wyjścia),
+  Lodowa Warownia 90–95 dla 2–4 osób (daleki zachód, brama od wschodu, dziedzińce na 40), Obóz Łowców bez potworów przy głównej drodze. Jaskinie Yeti, Skały Harpii, Eskil i punkty zadań przeszły tam z kwadratu.
+  Lista łowisk kwadratu to `Areas.square.frostpeak`, a `Areas.byMap.frostpeak` ma też łowiska ziemi. Uzdrowicielem w warowni jest na razie lodowy żywiołak, docelowo lodowa zjawa.
+- 2026-12-25 (potwory większych Szczytów): Lodowa Strażnica ma rycerza (40 %), smokowca (35 %) i lodową zjawę (25 %); żywiołaki zostają nad Zamarzniętym Jeziorem, a quest „Ostrogi giermka” każe przegonić zjawy. Elitą Lodowej Warowni jest zjawa.

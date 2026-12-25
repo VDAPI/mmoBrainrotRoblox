@@ -1012,6 +1012,9 @@ describe("World models: R08 monster camps", function()
 		return { x, z }
 	end
 
+	-- the Frost Peaks' grounds with two seats (their own and an absorbed neighbour's)
+	local SEATS: { [string]: boolean } = { frostpeak_pass = true, frostpeak_icewatch = true }
+
 	it("stand the camps (nineteen, the prepared) at their grounds, each for its generator's camp", function()
 		-- R08: five, R09: the haunted ruins, the dead oasis, the harpies' rocks, R10: the smugglers' wreck, the crab
 		-- cove, the wyvern crags, R11: the mammoth graveyard, the desert tombs, the lava forge, R12: the burnt ruins,
@@ -1956,7 +1959,7 @@ describe(
 			for _, w in
 				{
 					{ "cape_lighthouse", "coast", "landmark", nil, "Lighthouse" },
-					{ "mammoth_graveyard", "frostpeak", "camp", "frostpeak_tundra", "mammothGraveyard" },
+					{ "mammoth_graveyard", "frostpeak", "camp", "frostpeak_pass", "mammothGraveyard" },
 					{ "desert_tombs", "ashen", "camp", "ashen_tombs", nil }, -- (2026-12-25: on a land, no generated build)
 					{ "lava_forge", "ashen", "camp", "ashen_golemfields", "Bridge_1_stone" },
 				} :: { { any } }

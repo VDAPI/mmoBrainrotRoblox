@@ -23,6 +23,7 @@ local LandDress = require("./LandDress")
 local LandGenCanyon = require("./LandGenCanyon")
 local LandGenEmberlands = require("./LandGenEmberlands")
 local LandGenOldwood = require("./LandGenOldwood")
+local LandGenRimewilds = require("./LandGenRimewilds")
 local LandGenRing = require("./LandGenRing")
 local LandKit = require("./LandKit")
 local Farmland = require("./Farmland")
@@ -563,6 +564,7 @@ local GENERATORS: { [string]: () -> Gen } = {
 	banditlands = LandGenCanyon.banditlands :: any, -- 2026-12-25: Zbójecki Kanion
 	oldwood = LandGenOldwood.oldwood :: any, -- 2026-12-25: Stary Bór, the Duskwood's land
 	emberlands = LandGenEmberlands.emberlands :: any, -- 2026-12-25: Kraina Żaru, the Ashen Wastes' land
+	rimewilds = LandGenRimewilds.rimewilds :: any, -- 2026-12-25: Szronowa Dzicz, the Frost Peaks' land
 }
 
 local jobs: { [string]: () -> Gen } = {} -- (Logic/Steps: a paced build makes them in short steps)
