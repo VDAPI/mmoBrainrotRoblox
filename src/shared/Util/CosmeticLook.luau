@@ -107,6 +107,7 @@ function CosmeticLook.applyOutfit(model: Model, id: string?, dyeId: string?)
 		classId = def.class or "",
 		look = nil,
 		outfitId = def.id,
+		sex = def.body,
 		dye = dyeId,
 		robloxAvatar = false,
 	})

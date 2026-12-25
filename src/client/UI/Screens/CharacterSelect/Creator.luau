@@ -321,7 +321,8 @@ local function Creator(scope: Scope, props: Props): Instance
 	-- class wears now; "" = one that is not a starting outfit, left alone until the player picks another
 	local account = State.Value({ "account", "cosmetics" })
 	local function wornOutfit(classId: string): string?
-		return CharacterLook.outfitOf({ cosmetics = Fusion.peek(account) }, classId)
+		local sex = CharacterLook.fitOf(Fusion.peek(look))
+		return CharacterLook.outfitOf({ cosmetics = Fusion.peek(account) }, classId, sex)
 	end
 	local function startOutfit(classId: string): string
 		local starter = StarterOutfits.byCosmetic(classId, wornOutfit(classId))

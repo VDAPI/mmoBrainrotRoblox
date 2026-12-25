@@ -276,6 +276,10 @@ local Config = {
 	StartingGold = 50,
 	StartingMap = "city",
 
+	-- Man / woman (character.look.sex): off until the creator has the switch. Off, every outfit fits everybody and
+	-- nothing is hidden (Logic/CharacterLook.fitOf); turned on in the same commit as the switch.
+	SexSwitch = false,
+
 	-- Languages supported by Locale. First one is the fallback.
 	Languages = { "en", "pl" },
 	DefaultLanguage = "en",

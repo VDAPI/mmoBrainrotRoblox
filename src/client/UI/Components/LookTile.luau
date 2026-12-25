@@ -39,6 +39,7 @@ export type Look = {
 	artScale: number?, -- a sign instead of a picture (the lock of a closed set): its part of the picture's room
 	icon: string, -- the glyph without a picture
 	color: string, -- hex
+	dim: boolean?, -- grey: owned, but not for this character
 	swatch: boolean?, -- without a picture: a plain disc of the colour (a dye), no glyph
 }
 
@@ -82,7 +83,8 @@ local function LookTile(scope: Scope, props: Props): Instance
 		return l.sign == "locked"
 	end)
 	local tint = of(function(l): Color3
-		return Theme.tint(l.color)
+		local color = Theme.tint(l.color)
+		return if l.dim then Theme.mix(color, Theme.Paper.Sunken, 0.7) else color
 	end)
 	local room = scope:Computed(function(use): number
 		local width: number = use(props.Width)
@@ -168,7 +170,10 @@ local function LookTile(scope: Scope, props: Props): Instance
 							return if scale then UDim2.fromScale(scale, scale) else UDim2.new(1, -8, 1, -4)
 						end),
 						ImageColor = scope:Computed(function(use): Color3?
-							return if use(locked) then Theme.mix(Theme.Plain, Theme.Shade, 0.25) else nil
+							return if use(look).dim
+								then Theme.mix(Theme.Plain, Theme.Shade, 0.6)
+								elseif use(locked) then Theme.mix(Theme.Plain, Theme.Shade, 0.25)
+								else nil
 						end),
 					}),
 					scope:New("TextLabel")({

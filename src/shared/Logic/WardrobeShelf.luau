@@ -12,7 +12,7 @@ export type Entry = {
 	state: State,
 	new: boolean?, -- an outfit made on body B: before every older one
 	shared: boolean?, -- for every class: after the class's own
-	other: boolean?, -- for another class: after the shared ones
+	other: boolean?, -- for another class or the other sex: after the shared ones
 }
 
 local RANK: { [string]: number } = { on = 1, owned = 2, offer = 3, shop = 4, earned = 5 }
@@ -36,6 +36,15 @@ end
 -- Whether an outfit of class `class` (nil: shared) shows under the filter "mine" ("all" shows every one).
 function WardrobeShelf.fits(class: string?, mine: string?, filter: string): boolean
 	return filter ~= "mine" or class == nil or class == mine
+end
+
+-- How an outfit cut for `body` stands on the shelf of a character of `sex` (Logic/CharacterLook.fitOf, nil: no sexes in
+-- the game): "fits", "other" (grey: owned, but for the other sex) or "hidden" (not owned; or its pair stands there).
+function WardrobeShelf.body(body: string?, sex: string?, owned: boolean, pair: string?): "fits" | "other" | "hidden"
+	if body == nil or sex == nil or body == sex then
+		return "fits"
+	end
+	return if owned and pair == nil then "other" else "hidden"
 end
 
 -- The order on the shelf: the worn one first, then the new outfits before the older ones, and in each of the two by

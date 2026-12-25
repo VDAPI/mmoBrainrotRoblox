@@ -69,6 +69,7 @@ export type Item = WardrobeShelf.Entry & {
 	price: number?, -- for sale: the week's price
 	full: number?, -- and the list price when the week's is lower
 	from: string?, -- won in the game: one word
+	forBody: Cosmetics.Sex?, -- grey: owned, but cut for the other sex
 }
 
 export type Action = {
@@ -166,6 +167,10 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 	local titleState = State.Value({ "character", "title" }) -- S123: bought titles are worn on the character
 	local classId = State.Value({ "character", "class" })
 	local charLook = State.Value({ "character", "look" })
+	-- 2026-12-25: the sex the outfits have to fit, nil while the game has no switch
+	local sex = scope:Computed(function(use): Cosmetics.Sex?
+		return CharacterLook.fitOf(use(charLook))
+	end)
 	local lookFree = State.Value({ "character", "lookFree" })
 	local mountState = State.Value({ "character", "mounts" })
 	local passes = State.Value({ "passes" })
@@ -212,7 +217,7 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 			if onAvatar(acc) then
 				return Model.AVATAR
 			end
-			return CharacterLook.outfitOf(acc, use(classId)) or Model.CLASS_DEFAULT
+			return CharacterLook.outfitOf(acc, use(classId), use(sex)) or Model.CLASS_DEFAULT
 		elseif k == "mountskin" then
 			local worn = acc.cosmetics.mountSkins
 			return if type(worn) == "table" then worn[use(mountShown)] else nil
@@ -363,6 +368,10 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 			elseif k == "outfit" and not WardrobeShelf.fits(def.class, mine, f) then
 				continue
 			end
+			local body = WardrobeShelf.body(def.body, use(sex), owned, def.pair)
+			if body == "hidden" then
+				continue
+			end
 			local price = WeeklyOffer.priceOf(def.id, now) or def.price
 			local state: WardrobeShelf.State =
 				WardrobeShelf.state(owned, worn == def.id, def.obtain ~= nil, table.find(offer.items, def.id) ~= nil)
@@ -372,7 +381,8 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 				state = state,
 				new = k ~= "outfit" or WardrobeShelf.isNew(def :: any),
 				shared = k == "outfit" and def.class == nil,
-				other = k == "outfit" and def.class ~= nil and def.class ~= mine,
+				other = body == "other" or (k == "outfit" and def.class ~= nil and def.class ~= mine),
+				forBody = if body == "other" then def.body else nil,
 				name = WardrobeShelf.tileName(nameOf(use, def)),
 				art = if onLook then nil else UiArtState.cosmetic(use, def.id),
 				icon = def.icon,
@@ -516,12 +526,15 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 		if def.kind == "outfit" and def.class ~= nil and def.class ~= mine then
 			warn = Text.get(use, "wardrobe.onlyFor", { class = className(use, def.class) })
 			wearable = false
+		elseif def.kind == "outfit" and not CharacterLook.allowed(def, mine, use(sex)) then
+			warn = Text.get(use, `wardrobe.forBody.{def.body}`)
+			wearable = false
 		end
 		local buyable = true
 		if
 			def.kind == "dye"
 			and not on
-			and not BodyB.takesDye(CharacterLook.bodyBOf(CharacterLook.outfitOf(acc, mine), mine))
+			and not BodyB.takesDye(CharacterLook.bodyBOf(CharacterLook.outfitOf(acc, mine, use(sex)), mine))
 		then
 			warn = Text.get(use, "wardrobe.error.noDye")
 			wearable, buyable = false, false
@@ -695,7 +708,9 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 			if k == "mountskin" then
 				continue
 			end
-			local now = if k == "outfit" then CharacterLook.outfitOf(acc, use(classId)) else acc.cosmetics.equipped[k]
+			local now = if k == "outfit"
+				then CharacterLook.outfitOf(acc, use(classId), use(sex))
+				else acc.cosmetics.equipped[k]
 			if entry.equipped[k] ~= now then
 				return false
 			end
@@ -813,7 +828,7 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 		local outfitName = Text.get(use, if outfit then outfit.nameKey else "wardrobe.try.worn")
 		local d = dye or (if type(acc) == "table" then Cosmetics.get(acc.cosmetics.equipped.dye or "") else nil)
 		local mine = use(classId)
-		local look = if outfit then outfit.id else CharacterLook.outfitOf(acc, mine)
+		local look = if outfit then outfit.id else CharacterLook.outfitOf(acc, mine, use(sex))
 		if
 			d
 			and not BodyB.takesDye(CharacterLook.bodyBOf(look, if outfit and outfit.class then outfit.class else mine))
@@ -858,6 +873,7 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 		shards = shards,
 		classId = classId,
 		charLook = charLook,
+		sex = sex,
 		lookFree = lookFree,
 		tried = tried,
 		keptOutfit = keptOutfit,

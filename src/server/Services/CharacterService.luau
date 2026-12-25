@@ -491,7 +491,8 @@ local function createCharacter(
 	}, look)
 	data.characters[slotKey] = character
 	if starter then
-		PlayerStateService.Set(player, { "account", "cosmetics", "classOutfits", class.id }, starter.cosmetic)
+		local branch = CharacterLook.outfitBranch(CharacterLook.fitOf(character.look))
+		PlayerStateService.Set(player, { "account", "cosmetics", branch, class.id }, starter.cosmetic)
 	end
 	refreshSlot(player, slotKey)
 	log:info("%s created %s '%s' in slot %s", player.Name, class.id, name, slotKey)

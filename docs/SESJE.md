@@ -18900,3 +18900,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `UI/Wood` (`ribbonArt`, `plaque`), `Components/Window` i `Components/Modal` (`PLAQUE_MARGIN` 6). Podgląd złożony poza grą z obrazka atlasu i fontu, bez Studio.
 ## Klik i WASD: bez powrotu do starego celu (2026-12-25)
 - `TargetController`: `steerStep` zamiast jednorazowego `haltArmed` (zużywała go klatka przerwy między klawiszami), `moveInput` ponawia szukanie `PlayerModule`. Bez Studio.
+
+## Stroje męskie i kobiece (2026-12-25)
+- `Data/Cosmetics` (`BODY`, `PAIRS`, `retiring`), `Logic/CharacterLook` (`sexOf`, `fitOf`, `outfitBranch`, `allowed` / `outfitOf` / `resolve` z płcią), `CosmeticRules.ownsIn` (para), `Premium` (`canEquip`, `applySet`, `snapshotOutfit`), `WardrobeShelf.body`; `CosmeticService`, `CharacterService`, garderoba (cudzy strój szary z „Dla kobiety” / „Dla mężczyzny”), sklep, podglądy. Test `outfitsex.spec`. Bez Studio.
