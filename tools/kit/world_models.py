@@ -1317,7 +1317,7 @@ CAMP_MAT = {
     'mul': 'SmoothPlastic', 'kupiec_czapka': 'Fabric', 'kupiec_kaftan': 'Fabric', 'kupiec_plaszcz': 'Fabric',
     'kupiec_spodnie': 'Fabric', 'lata': 'Fabric', 'lata2': 'Fabric', 'lisc': 'Grass', 'lisc2': 'Grass',
     'martwe': 'Wood', 'martwe2': 'Wood', 'obrecz': 'Metal', 'p_czerw': 'Fabric', 'p_krem': 'Fabric',
-    'p_musz': 'Fabric', 'p_nieb': 'Fabric', 'p_ziel': 'Fabric', 'pieczec': 'SmoothPlastic', 'pieczen': 'SmoothPlastic',
+    'p_musz': 'Fabric', 'p_ochra': 'Fabric', 'p_nieb': 'Fabric', 'p_ziel': 'Fabric', 'pieczec': 'SmoothPlastic', 'pieczen': 'SmoothPlastic',
     'pieczen2': 'SmoothPlastic', 'pioro': 'Fabric', 'pioro2': 'Fabric', 'plomien2': 'Neon', 'stal': 'Metal',
     'sukno_f': 'Fabric', 'sukno_s': 'Fabric', 'sukno_t': 'Fabric', 'swieca': 'SmoothPlastic', 'tarcza': 'WoodPlanks',
     'tusz': 'SmoothPlastic', 'woz2_farba': 'WoodPlanks', 'woz_farba': 'WoodPlanks', 'woz_kolo': 'Wood',
@@ -1841,6 +1841,8 @@ def bandit_solids():
     out += [box((-53.2, -52.8), (22.5, 37), (0, 2.5)), box((-53, -37), (22.4, 22.7), (0, 2.5)),
             box((-53, -37), (36.6, 37.1), (0, 5.0)), box((-37.2, -36.9), (22.5, 27.1), (0, 2.5)),
             box((-37.2, -36.9), (31.7, 37), (0, 2.5))]
+    # the plaza's west edge: the netted stack of crates, the trophy pole
+    out += [rotated_box(-18.4, 11.4, 2.2, 2.2, (0, 3.5), 20), rotated_box(-18.4, 11.4, 1.3, 1.3, (3.5, 6.6), 20), cyl((-12.6, 6.2), 0.8, (0, 9.6))]
     # barrels and stacked crates by the walls
     out += [cyl(p, 0.75, (0, 2.0)) for p in ((26.2, -15.6), (-4.2, -15.6), (-51.6, -6.6), (-50.8, -8.6), (51.8, 23.6),
                                              (30.2, 38.0), (-12.2, -14.8), (45.8, 12.6))]
@@ -1967,7 +1969,7 @@ CAMPS = {
         ] + [lamp((x, y, 4.4), 16, 1.2) for x, y in (
             (-0.6, -19.8), (14.6, -19.8), (-5.4, 14.7), (5.4, 14.7),  # the gate's torches, by the chief's flags
             (-51.4, -37.0), (-41.6, -50.2), (-27.6, -50.6), (-22.0, -21.0),  # the yard's
-            (-9.5, 17.5), (6.4, -11.8), (-22.0, -14.5), (33.6, 14.6), (-36.0, 13.0), (36.2, 3.4), (-30.0, 34.5),
+            (-9.5, 17.5), (-1.4, -16.6), (-22.0, -14.5), (33.6, 14.6), (-36.0, 13.0), (36.2, 3.4), (-30.0, 34.5),
             (25.6, -14.6), (48.4, 11.0))],
         'fx': [{'kind': 'fire', 'p': (0, 4, 0.6)}, {'kind': 'fire', 'p': (-35.5, 0.5, 0.4)},
                {'kind': 'fire', 'p': (-46.0, -46.9, 2.6)}, {'kind': 'fire', 'p': (-49.8, -41.2, 2.6)}],

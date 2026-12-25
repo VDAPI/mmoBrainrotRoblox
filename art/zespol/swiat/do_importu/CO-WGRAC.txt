@@ -572,7 +572,7 @@ CO WGRAĆ (2026-12-25: Obóz Bandytów v03, zastępuje model o tej samej nazwie)
 
   world_bandit_camp_01.glb        Obóz Bandytów (Szepczące Łąki): rekwizyty na miarę gracza, stoły z łupami i płachta z maską na środku,
                                   ogrodzony dziedziniec Elity z podestem, pomost bojowy z drabiną przy bramie, otwarte namioty z brudnych
-                                  płócien; 31 975 trójkątów, 73 siatki (największa 4 006)
+                                  płócien, sterta skrzyń pod siatką i słup z tarczami; 31 962 trójkątów, 74 siatki (największa 3 800)
 
 Najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world, potem Import 3D (bez dzielenia i bez skalowania) i
 tools/studio/sort_imports.luau w Command Bar, zapis miejsca. Kolizje i światła w kodzie są już z v03: kod i plik wchodzą razem.
