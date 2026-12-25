@@ -4,6 +4,7 @@
 -- "press a key" capture used by the options window. While capturing, Keybinds.is() is false for everything
 -- so no hotkey fires.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -53,6 +54,23 @@ function Keybinds.actionFor(keyCode: Enum.KeyCode): string?
 		return nil
 	end
 	return KeybindLogic.actionFor(current(), keyCode.Name)
+end
+
+-- True when Shift is held as a modifier (Shift + Tab, Shift + click). The sprint key held by a moving character is a
+-- run, not a modifier (owner 2026-12-25: sprint on left Shift), so Tab and clicks keep their plain meaning in a sprint.
+function Keybinds.shiftHeld(): boolean
+	if UserInputService:IsKeyDown(Enum.KeyCode.RightShift) then
+		return true
+	end
+	if not UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+		return false
+	end
+	if Keybinds.keyCode("sprint") ~= Enum.KeyCode.LeftShift then
+		return true
+	end
+	local character = Players.LocalPlayer.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	return humanoid == nil or humanoid.MoveDirection.Magnitude < 0.05
 end
 
 -- Reactive short label of an action's key, for HUD buttons.

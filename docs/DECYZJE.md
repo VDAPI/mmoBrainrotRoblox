@@ -9097,9 +9097,25 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 (ramka celu): „Więcej ›” Elity stoi po lewej w wierszu rzucania (`Logic/TargetHud.more`), a nie na procencie życia; znika,
   gdy Elita rzuca, i w niskiej ramce pod paskiem bossa, gdzie nie ma na nie wiersza.
+- 2026-12-25 (miasto): rozmiar modelu z Kit liczy się razem z kostką `__ref` z GLB, także gdy import jej nie ma (atrybut `Mark` albo `Data/KitMarks`). Po zmianie kolizji lub ziemi modelu miasta: `python3 tools/kit/town_floors.py <folder z GLB>`.
 
 - 2026-12-25 (sale bossów, dziury): gra rysuje tylko przód trójkąta; `caveview.py --backs` na czterech salach i promienie na Kurhanie
   wskazały części widziane od tyłu (mozaiki Morvane, bębny i ozdoby tronu Grimroka, broda paszczy Azgora, nisza bramy Kurhanu). Są w
   `BOTH_SIDES` (`tools/studio/sort_imports.luau`), bez ponownego importu; `boss_halls.py` odwraca też bryły przy następnym budowaniu.
 - Filmy (2026-12-25, po próbie): figury scen są sztywne (`RigJoints.freeze`: `WeldConstraint` poza Workspace gubi przesunięcie, stąd brak głów), wygląd zakładany przed bronią (ciało B wymienia dłonie), figura bez głowy nie wchodzi do sceny.
 - Twarze filmów z listy `FilmScenes.LOOKS` (ręcznie dobrane, 1–4 bohaterowie), tłum bez strojów startowych. Rajd wierzchowców po Trakcie Kupieckim (właściciel), scena 3: 34 osoby i czwarte ujęcie, całe miasto z góry (właściciel).
+
+
+- 2026-12-25 (potwory): łowisko może mieć własny skład (`mix` w `Data/Areas`, udziały sumują się do 1); bez niego działa stary losowy podział. Gospodarz miejsca ma 60–75%. Żaden rodzaj nie wypada, Łąki nie są gęstsze.
+- 2026-12-25 (potwory): Wybrzeże ma własne rodzaje: krab skalny (Zatoka Krabów, 10–16) i przemytnik (Wrak, 14–20, model bandyty w innym kolorze). Model balansu 1–20 liczy dalej na rodzajach Łąk (`tests/Balance.luau` COAST_ONLY).
+
+
+- 2026-12-25 (sprint): domyślnie lewy Shift zamiast Ctrl (właściciel: bardziej intuicyjne); własny klawisz z ustawień zostaje, a lewy
+  Shift można przypisać każdej akcji (zastępuje S17). Shift Lock Robloxa wyłącza serwer (`Player.DevEnableMouseLock`, `StatService`).
+  Shift w biegu nie jest modyfikatorem (`UI/Keybinds.shiftHeld`): Tab bierze następny cel, klik zaznacza; Shift+Tab i Shift+klik działają w miejscu.
+
+- 2026-12-25 (ramka gracza, właściciel): medalion HUD pokazuje popiersie własnej postaci zamiast godła klasy (`Hud/Bust`); godło to mały znaczek
+  na pierścieniu. Obraz stoi (składany raz, nic co klatkę), powstaje od nowa tylko po zmianie wyglądu, stroju, barwnika, klasy lub awatara Roblox.
+
+- 2026-12-25 („Idź do” po ścieżkach, właściciel): każdy marsz idzie po sieci dróg świata (`Logic/RoadNet`), także w obrębie jednej mapy. Skrót tylko, gdy ścieżka jest ponad 2,2× dłuższa (`RoadNet.OFF_ROAD`; właściciel: „2,5× czy ileś, ustal sensownie”; w danych połowa par miejsc ma 1,3×, 3% ponad 1,9×), cel do 700 studów i da się przejść z ominięciem wody, skarp i budynków; teren potworów powyżej poziomu postaci liczy się podwójnie. Cel do 45 studów bez przeszkód: prosto.
+- 2026-12-25: skróty przełęczami i tunelami ważą 4× zamiast 3× (`MapRoute.SHORTCUT_COST`), bo drogi do przełęczy liczą się teraz naprawdę, a nie po prostej.

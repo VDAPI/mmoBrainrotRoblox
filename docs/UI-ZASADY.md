@@ -15,7 +15,7 @@
     Karta questa (`Components/QuestCard`) nazywa ten nagłówek „Opowieść ▸” (tekst fabuły questa).
   - „▸ Tytuł”, `Section`: zwinięta część okna. Stan jest zapisany na koncie.
   - Alt na PC (klawisz „Szczegóły”, `item_details`, domyślnie lewy Alt): pełny dymek przedmiotu i umiejętności.
-    Shift steruje kamerą, nie szczegółami. Na dotyku: „Więcej ▸” w dymku albo dłuższe przytrzymanie.
+    Lewy Shift to sprint, nie szczegóły. Na dotyku: „Więcej ▸” w dymku albo dłuższe przytrzymanie.
   - „Szczegóły” na karcie: pełna tabela walki, wkład w bossa, pełne odkrycie przedmiotu (modal).
 - Zawsze na wierzchu: cena, ilość, stan (włączone, czas, postęp), błąd blokujący akcję, przycisk akcji.
 - Nic nie znika: tekst zdjęty z wierzchu ma swoje miejsce za jednym z tych wejść.

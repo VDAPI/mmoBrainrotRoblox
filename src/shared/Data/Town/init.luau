@@ -65,6 +65,26 @@ local GEO: { [string]: Types.TownModelGeo } = {
 	city_trainingyard_01 = require("@self/Models/city_trainingyard_01") :: any,
 }
 
+-- 2026-12-25 (owner fell into the Cathedral's terrace): the seen floors that had no solid of their own
+-- (tools/kit/town_floors.py), for the buildings and the bridges alike
+local floors: { [string]: { any } } = require("@self/floors") :: any
+local bridgeModels: { [string]: Types.TownBridgeModel } = require("@self/BridgeModels")
+local floored: { [any]: boolean } = {} -- two bridges share one model's data
+local function addFloors(name: string, collide: { any })
+	if not floored[collide] then
+		floored[collide] = true
+		for _, box in (floors[name] or {}) :: { any } do
+			table.insert(collide, box)
+		end
+	end
+end
+for name, geo in GEO do
+	addFloors(name, geo.collide)
+end
+for _, bridge in bridgeModels do
+	addFloors(bridge.model, bridge.collide)
+end
+
 -- 2026-12-16: the whole Blender buildings (Town/models): the plan's plots, gardens, streets, terraces and cliffs in
 -- their way go, the generator's building moves onto the site (the fallback without the model), the NPCs of the
 -- building take their spots in the model (Blender points turned into the map, Logic/ModelFrame).

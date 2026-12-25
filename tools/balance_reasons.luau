@@ -332,6 +332,7 @@ local M = {
 		["Data/Horizons"] = "wygląd", -- W12: the land beyond the edge of a map (client-built ring)
 		["Data/Kit"] = "wygląd", -- W02: asset kit models for the generators' props
 		["Data/KitColors"] = "wygląd", -- miasto R03: colours of the Blender kit models (generated)
+		["Data/KitMarks"] = "wygląd", -- 2026-12-25: marker cubes of the Blender kit models (generated)
 		["Data/Locomotion"] = "wygląd", -- W08: base motion clips of player characters
 		["Data/BodyLooks"] = "wygląd", -- W09: the base body, its scale and the Roblox hairstyles
 		["Data/Sfx"] = "wygląd", -- S111: sound effect keys (ids, volume, pitch, roll-off)
@@ -14173,5 +14174,28 @@ M.reasons["Combat:placeWander"] = {
 		why = "owner (Studio): the camp's wolves stood inside one another; a member strolls 2.5 studs round its own place (Logic/GroupSpots)",
 	},
 }
+
+-- 2026-12-25 (owner: monster kinds and numbers are ours to change, "zeby tylko gierka smigala lepiej")
+do
+	local function add(key: string, why: string)
+		local list = table.clone(M.reasons[key] or {})
+		table.insert(list, { session = "2026-12-25", why = why })
+		M.reasons[key] = list
+	end
+	local kinds =
+		"new kind for the coast, whose places had none of their own: the shore crab (cove, 10-16; hard shell x1.2 DEF, slower) and the smuggler (wreck, 14-20; the Meadows' bandits end at 14), drops of the region's existing parts"
+	for _, id in { "shoreCrab", "smuggler" } do
+		add(`Monsters:byId.{id}.*`, kinds)
+		add(`LootTables:byId.{id}.*`, kinds)
+	end
+	add(
+		"HuntPacks:*",
+		"one or two packs more on Bear Hollow, Ruins, Crossroads, Witch Marsh (4 packs of 4), Blood Cliffs, Crab Cove and the Wreck: with the 60 s respawn three players found 27-53% of the monsters alive (tools/spawn_sim.luau), now 38-55%"
+	)
+	add(
+		"Packs/frostpeak:*",
+		"one pack more on Harpy Rocks, the Lake, Ice Watch and Wyrm Spire (three players found 40-48% of the monsters alive, now 43-50%, tools/spawn_sim.luau)"
+	)
+end
 
 return M

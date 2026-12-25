@@ -48,6 +48,9 @@ export type Area = {
 	nameKey: string,
 	lv: { number }, -- { min, max }
 	kinds: { string }, -- normal monster kinds (2–3)
+	-- 2026-12-25: the kinds' shares of the ground's members (sum 1), so the ground's own monster is the one met most (the
+	-- cultists in their village); nil = as the generated groups came out (Logic/AreaSpawns.kindShares)
+	mix: { [string]: number }?,
 	rect: { number }, -- { x1, z1, x2, z2 }
 	groups: number,
 	-- 2026-12-23: another roll of the area's groups (Logic/AreaSpawns.region). A new avoid circle over one group rolls all

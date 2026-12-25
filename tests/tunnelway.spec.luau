@@ -267,7 +267,7 @@ describe("TunnelWay: the shortcuts", function()
 			expect(way).toBe(id)
 			expect((TunnelWay.darkAt(x, z, y + t.h + 40, true))).toBe(0)
 			local ox, oz = TerrainLayers.pointAt(t.line, 0)
-			expect((TunnelWay.darkAt(ox, oz, nil, true))).toBe(0)
+			expect((TunnelWay.darkAt(ox, oz))).toBe(0)
 		end
 	end)
 
@@ -419,7 +419,7 @@ describe("Open world S5: Go-to and the tunnels (Logic/MapRoute)", function()
 			local to = { map = way.to, x = b[1] - ob.x, z = b[2] - ob.z }
 			local keep = MapRoute.SHORTCUT_COST
 			MapRoute.SHORTCUT_COST = 1
-			local ok, route = pcall(MapRoute.route, from, to, nil, true)
+			local ok, route = pcall(MapRoute.route, from, to)
 			MapRoute.SHORTCUT_COST = keep
 			assert(ok, route)
 			local used = false
@@ -431,6 +431,6 @@ describe("Open world S5: Go-to and the tunnels (Logic/MapRoute)", function()
 			expect({ id, used }).toEqual({ id, true })
 		end
 		-- with the risk counted (the default) the guide keeps to the main roads from spawn to spawn
-		expect(MapRoute.path("meadows", "ashen", nil, true)).toEqual({ "meadows", "city", "duskwood", "ashen" })
+		expect(MapRoute.path("meadows", "ashen")).toEqual({ "meadows", "city", "duskwood", "ashen" })
 	end)
 end)

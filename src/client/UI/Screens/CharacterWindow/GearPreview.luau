@@ -14,9 +14,8 @@ local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local AvatarBuild = require(ReplicatedStorage.Shared.Util.AvatarBuild)
 local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
-local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local MountLook = require(ReplicatedStorage.Shared.Util.MountLook)
+local OwnFigure = require(script.Parent.Parent.Parent.Components.OwnFigure)
 local PreviewOrbit = require(ReplicatedStorage.Shared.Logic.PreviewOrbit)
 local PreviewRig = require(script.Parent.Parent.Parent.Parent.Anim.PreviewRig)
 local PreviewTurn = require(script.Parent.Parent.Parent.Components.PreviewTurn)
@@ -38,72 +37,6 @@ local MIN_WIDTH = 96 -- px: narrower, the class emblem stands here instead of th
 local REBUILD_AFTER = 0.25 -- s: an equipment change waits for the held models the server builds
 -- The held models EquipmentService puts on the character (HELD_NAMES there).
 local HELD = { VaelthornWeapon = true, VaelthornOffhand = true } :: { [string]: boolean }
-
--- What a character in the world carries that is no part of its look (the wardrobe's list).
-local NOT_LOOK_NAMES = {
-	VaelthornRespawnGlow = true,
-	VaelthornPickaxe = true,
-	VaelthornRod = true,
-	VaelthornAura = true,
-	VaelthornTrail = true,
-	VaelthornWeaponFx = true,
-	VaelthornLight = true,
-} :: { [string]: boolean }
-local NOT_LOOK_CLASSES = {
-	"LuaSourceContainer",
-	"BillboardGui",
-	"ProximityPrompt",
-	"ClickDetector",
-	"ForceField",
-	"Highlight",
-	"SelectionBox",
-	"ParticleEmitter",
-	"Trail",
-	"Beam",
-	"Fire",
-	"Smoke",
-	"Sparkles",
-	"Light",
-	"Sound",
-}
-
-local function notLook(item: Instance): boolean
-	if NOT_LOOK_NAMES[item.Name] then
-		return true
-	end
-	for _, class in NOT_LOOK_CLASSES do
-		if item:IsA(class) then
-			return true
-		end
-	end
-	return false
-end
-
--- A still copy of the local character (on foot, without the cloak of luring), every part anchored at the origin.
-local function cloneCharacter(): Model?
-	local character = Players.LocalPlayer.Character
-	if not character then
-		return nil
-	end
-	local archivable = character.Archivable
-	character.Archivable = true
-	local clone = character:Clone()
-	character.Archivable = archivable
-	if not clone then
-		return nil
-	end
-	MountLook.strip(clone)
-	CosmeticLook.applyLure(clone, false)
-	for _, d in clone:GetDescendants() do
-		if notLook(d) then
-			d:Destroy()
-		elseif d:IsA("BasePart") then
-			d.Anchored = true
-		end
-	end
-	clone:PivotTo(CFrame.new())
-	return clone
-end
 
 local function GearPreview(scope: Scope, props: Props): Instance
 	local classId = State.Value({ "character", "class" })
@@ -151,7 +84,7 @@ local function GearPreview(scope: Scope, props: Props): Instance
 		if not Fusion.peek(wide) then
 			return
 		end
-		local clone = cloneCharacter()
+		local clone = OwnFigure.clone()
 		if not clone then
 			return
 		end

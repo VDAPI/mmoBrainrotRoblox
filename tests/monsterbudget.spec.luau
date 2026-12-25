@@ -363,44 +363,49 @@ T.describe("Monster budget: the server", function()
 		end
 	end)
 
+	-- 2026-12-25: over 12 seeds (one lucky seed passed before) and to FILLED studs: ten spread players use the whole cap,
+	-- so on dense grounds the last ring before wakeRadius waits (before and after that day's packs alike: never < 259)
+	local FILLED = 250
 	T.it("fills a player's ground within 8 s of arriving while 9 others hunt elsewhere", function()
-		local server = newServer()
-		local rng = Rng.new(9)
-		local others = spreadPlayers(rng, 9)
-		for _ = 1, 60 do
-			pass(server, others)
-			hunt(server, 0.05)
-		end
-		-- a ground nobody hunts now (its groups wait on no respawn timer)
-		local me = spreadPlayers(rng, 1)[1]
-		local function lonely(p: SimPlayer): boolean
-			for _, o in others do
-				if MonsterBudget.nearest(p.x, p.y, p.z, { o }, math.huge) < RULES.wakeRadius + RULES.keepRadius then
-					return false
+		for seed = 9, 20 do
+			local server = newServer()
+			local rng = Rng.new(seed)
+			local others = spreadPlayers(rng, 9)
+			for _ = 1, 60 do
+				pass(server, others)
+				hunt(server, 0.05)
+			end
+			-- a ground nobody hunts now (its groups wait on no respawn timer)
+			local me = spreadPlayers(rng, 1)[1]
+			local function lonely(p: SimPlayer): boolean
+				for _, o in others do
+					if MonsterBudget.nearest(p.x, p.y, p.z, { o }, math.huge) < RULES.wakeRadius + RULES.keepRadius then
+						return false
+					end
+				end
+				return true
+			end
+			while not lonely(me) do
+				me = spreadPlayers(rng, 1)[1]
+			end
+			me.arrivedAt = server.now
+			local all = table.clone(others)
+			table.insert(all, me)
+			local full = false
+			for _ = 1, 8 do
+				pass(server, all)
+				full = true
+				for _, g in server.groups do
+					if within(g, me, FILLED) and (not g.spawned or g.alive < g.rolled) then
+						full = false
+					end
+				end
+				if full then
+					break
 				end
 			end
-			return true
+			T.expect({ seed, full }).toEqual({ seed, true })
 		end
-		while not lonely(me) do
-			me = spreadPlayers(rng, 1)[1]
-		end
-		me.arrivedAt = server.now
-		local all = table.clone(others)
-		table.insert(all, me)
-		local full = false
-		for _ = 1, 8 do
-			pass(server, all)
-			full = true
-			for _, g in server.groups do
-				if within(g, me, RULES.wakeRadius) and (not g.spawned or g.alive < g.rolled) then
-					full = false
-				end
-			end
-			if full then
-				break
-			end
-		end
-		T.expect(full).toBe(true)
 	end)
 
 	T.it("gives every one of 50 spread players its nearest groups first", function()

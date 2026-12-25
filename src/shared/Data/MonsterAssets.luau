@@ -352,6 +352,15 @@ local MonsterAssets: { [string]: Entry } = {
 		walkSpeed = 4.7,
 		motion = "scorpion",
 	},
+	-- 2026-12-25 (art/zespol/potwory/shoreCrab, made in Blender): eight legs and two pincers on bones
+	-- shoreCrab = {
+	-- 	rig = "static",
+	-- 	rootSize = { 2.60, 1.10, 2.00 },
+	-- 	hipHeight = 0.33,
+	-- 	height = 1.90,
+	-- 	walkSpeed = 4.4,
+	-- 	motion = "crab",
+	-- },
 	bloodBat = {
 		rig = "static",
 		rootSize = { 1.07, 1.29, 1.07 },
