@@ -6,8 +6,8 @@
 return {
 	model = "world_haunted_ruins_01",
 	box = { min = { -62.3, -61.67, -4.55 }, max = { 61.7, 57.33, 42.8 } },
-	tris = 31957,
-	meshMax = 4425,
+	tris = 31999,
+	meshMax = 4469,
 	colors = {
 		["ruiny_belki"] = "#3E332A",
 		["ruiny_belki2"] = "#57493B",
