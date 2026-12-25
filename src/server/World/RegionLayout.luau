@@ -82,7 +82,7 @@ function RegionLayout.build(ctx: Build.Context, options: Options)
 	-- 2026-12-08: a map with a free edge (Logic/MapRim) writes the square holding its land and its mountains
 	local half = if T.rim then T.HALF else ctx.map.size.x / 2
 	local gen = assert(WorldGen.get(mapId), `no generator for {mapId}`)
-	local areas = Areas.byMap[mapId]
+	local areas = Areas.square[mapId]
 	local pace = ctx.pace or function() end
 	local stats: BuildStats.Stats =
 		{ parts = 0, ms = 0, terrainMs = 0, writeMs = 0, blocks = 0, shellMs = 0, builds = 0, nodes = 0 }
