@@ -3,9 +3,9 @@ the back behind the saddle and its ribs grow out of them on both sides of the ru
 past the rider and any cape from the player's camera. The skull of a horned animal over the warg's brow, bone lamellae on the
 shoulders, strings of teeth, carved tokens, dark waxed leather.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I warg_kosc.py --variant v1 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I warg_kosc.py --variant v2 --out DIR [--only sheet,close,...] [--fast]
 
-v1a = a closed cage (ribs bulge out and hook down round the thighs); v1b = an open one (they sweep out low and rise beside
+v2, v1a = a closed cage (ribs bulge out and hook down round the thighs); v1b = an open one (they sweep out low and rise beside
 the rider). Saddle, girth, stirrups and the leather over the old red harness come from warg_baza.py."""
 
 import math
@@ -17,15 +17,14 @@ import lux as L  # noqa: E402,I001
 import numpy as np  # noqa: E402
 from lux import V, unit, smooth  # noqa: E402
 import warg_baza as B  # noqa: E402
-from warg_baza import CX, K, P, leather  # noqa: E402
-from gryf_baza import GriffinSet  # noqa: E402  (a skin of the animal's own shape)
+from warg_baza import CX, K, P, lay_grain, lay_panel, lay_seat_rim, leather, tall_collar  # noqa: E402
 from kon_baza import lay_light_rim, lay_pads, lay_quilt, lay_tooled  # noqa: E402
 
 BONE, BONE_D, BONE_E, MARROW = "#D9CAA2", "#7A5C36", "#F1E8CF", "#3A2616"  # (#E8DCC0 of Data/Cosmetics, yellowed with age)
 HIDE, HIDE_D, HIDE_L = "#4A3628", "#2A1D15", "#7A5A40"
 SINEW = "#94714A"
 
-for _s, _p in (("bone", (0.74, 0.0, 0.0, 0.0)), ("wax", (0.60, 0.0, 0.0, 0.0)), ("sinew", (0.62, 0.0, 0.0, 0.0))):
+for _s, _p in (("bone", (0.74, 0.0, 0.0, 0.0)), ("wax", (0.72, 0.0, 0.0, 0.0)), ("sinew", (0.62, 0.0, 0.0, 0.0)), ("horn", (0.46, 0.0, 0.0, 0.0))):
     if _s not in K.SLOTS:
         K.SLOTS.append(_s)
     K.SLOT_PROPS[_s] = _p
@@ -159,18 +158,6 @@ def spiral(r, turns=2.2, n=40, at=(0, 0), start=0.0, inner=0.12):
     return [(at[0] + math.cos(k) * r * (inner + (1 - inner) * q), at[1] + math.sin(k) * r * (inner + (1 - inner) * q)) for k, q in zip(a, t)]
 
 
-def lay_wax(seed=1, col=HIDE_L):
-    """Waxed hide: a soft sheen in the raised places, folds cracked pale."""
-    def f(cv):
-        r = np.random.default_rng(seed + 70)
-        n = P.value_noise(cv.h, cv.w, max(5, cv.ppu * 0.16), r)
-        q = P.value_noise(cv.h, cv.w, max(2, cv.ppu * 0.04), r)
-        cv.mul(1 + 0.16 * n + 0.06 * q)
-        cv.img = L.mix(cv.img, col, 0.45 * np.exp(-((n + 0.25 * q) / 0.05) ** 2) * (n + q > -0.6))
-        cv.hgt = cv.hgt + 0.10 * n + 0.06 * q
-    return f
-
-
 def beast_skull(d, at):
     """Tooled into the flap: the skull of a horned beast from the front, one bold picture."""
     half = [(0.50, 0.02), (0.60, 0.05), (0.62, 0.24), (0.68, 0.42), (0.74, 0.56), (0.66, 0.70), (0.72, 0.76), (0.86, 0.80), (0.97, 0.98), (0.99, 0.78), (0.88, 0.62), (0.76, 0.60)]
@@ -211,21 +198,38 @@ def styles():
     st["wrapd"] = dict(none, col="#5A4030", layers=[lay_coils(5)])
     st["cord"] = dict(none, col=SINEW, layers=[lay_coils(14)])
     st["thong"] = leather("#3A2A1F", 50, layers=[lay_light_rim(0.03, "#7E6044"), L.lay_stitches((0.05,), ends=False, col="#C2A878", seed=5)], stitch=False, rub=0.3)
-    st["zad"] = leather("#46332A", 51, layers=[lay_wax(1), lay_light_rim(0.045, "#8A6A4A"), L.lay_stitches((0.11,), col="#B89A6A", seed=6)], stitch=False, rub=0.30, rub_col="#8A6A4A")
-    st["collar"] = leather("#38281E", 52, layers=[lay_wax(2), L.lay_stitches((0.075,), col="#B89A6A", seed=7)], stitch=False, rub=0.35, rub_col="#7E6044")
-    st["apron"] = leather("#38281E", 53, layers=[lay_wax(3), L.lay_stitches((0.085,), col="#B89A6A", seed=8)], stitch=False, rub=0.35, rub_col="#7E6044")
+    st["zad"] = leather("#46332A", 51, layers=[lay_grain(0.042, 1), lay_light_rim(0.045, "#8A6A4A"), L.lay_stitches((0.11,), col="#B89A6A", seed=6)], stitch=False, rub=0.30, rub_col="#8A6A4A")
+    st["collar"] = leather("#38281E", 52, layers=[lay_grain(0.042, 2, tall=tall_collar), L.lay_stitches((0.075,), col="#B89A6A", seed=7)], stitch=False, rub=0.35, rub_col="#7E6044")
+    st["apron"] = leather("#38281E", 53, layers=[lay_grain(seed=3), L.lay_stitches((0.085,), col="#B89A6A", seed=8)], stitch=False, rub=0.35, rub_col="#7E6044")
     for sd in (-1, 1):
-        st["flap%d" % sd] = leather("#543C2B", 3, layers=[lay_wax(4), L.lay_stitches((0.15,), seed=4, col="#B89A6A"),
-                                    lay_tooled(-sd, beast_skull, beast_cut, box=(-0.36, 0.07, 0.26, 0.90), ground="#1E140D", raised="#A88660"), lay_light_rim(col="#8E6C4A")], stitch=False, rub=0.25)
+        st["flap%d" % sd] = leather("#543C2B", 3, layers=[lay_grain(seed=4), L.lay_stitches((0.15,), seed=4, col="#B89A6A"), lay_panel(-sd),
+                                    lay_tooled(-sd, beast_skull, beast_cut, box=(-0.250, 0.180, 0.26, 0.90), ground="#1E140D", raised="#A88660"), lay_light_rim(col="#8E6C4A")], stitch=False, rub=0.25)
     st["seat"] = leather("#3E2C20", 1, layers=[lay_pads()], rub=0.40, rub_col="#8A6A4A")
     st["padded"] = leather("#3E2C20", 2, layers=[lay_quilt()], rub_col="#8A6A4A")
     st["cantle"] = bone(60, [lay_carved([spiral(0.13, 2.2, at=(0, 0.02)), [(-0.40, -0.09), (-0.24, 0.02), (-0.16, 0.0)], [(0.40, -0.09), (0.24, 0.02), (0.16, 0.0)]]), lay_edge_worn(0.03)],
                         root=0.30, tip=0.0, pores=(0.2, 0.1), cracks=6)
     st["pommel"] = bone(61, root=0.35, tip=0.0, pores=(0.2, 0.30), cracks=2)
-    st["stirrup"] = bone(62, [lay_edge_worn(0.03)], root=0.20, tip=0.15, pores=(0.08, 0.05), cracks=3)
+    st["stirrup"] = dict(kind="cloth", col="#4C3A2A", weave=0.0, mottle=0.10, fold_amount=0.0, edge_light=0.0, layers=[lay_horn_bow()])
+    st["seatrim"] = leather("#33241A", 6, layers=[lay_seat_rim()], stitch=False, rub=0.0)
     st["tread"] = leather("#5A4030", 63, layers=[lay_coils(9)], stitch=False, rub=0.0)
-    st["nail"] = bone(64, root=0, pores=(0, 0), cracks=0)
+    for k in range(2):
+        st["stump%d" % k] = bone(70 + k, [lay_lace()], root=0.42, tip=0.12, pores=(0.34, 0.0), cracks=3, stain=0.5, dark=1.0)
     return st
+
+
+def lay_horn_bow():
+    """The stirrup bent from one dark horn: long grain, growth rings, the outer side of the bow polished by the boot."""
+    def f(cv):
+        fb = fibres(cv, 62, 0.012, 0.6)
+        n = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.10), np.random.default_rng(62))
+        cv.mul(0.92 + 0.16 * fb)
+        up = np.exp(-(np.sin((cv.U - 0.75) * math.pi) / 0.42) ** 2) + 0.55 * np.exp(-(np.sin((cv.U - 0.25) * math.pi) / 0.35) ** 2)
+        cv.img = L.mix(cv.img, "#A2835A", up * np.clip(0.62 + 0.35 * n + 0.2 * fb, 0.1, 0.9))
+        ring = np.exp(-((np.modf(cv.V * 17 + 0.35 * n + 5)[0] - 0.5) / 0.10) ** 2)
+        cv.mul(1 - 0.30 * ring)
+        cv.img = L.mix(cv.img, "#1E140C", smooth(0.10, 0.02, np.minimum(cv.V, 1 - cv.V)) * 0.7)
+        cv.hgt = cv.hgt + 0.2 * fb - 0.6 * ring
+    return f
 
 
 def lay_lace():
@@ -281,8 +285,6 @@ def spline(pts, n):
 
 
 class BoneWarg(B.WargSet):
-    skin_of = GriffinSet.skin_of
-
     def __init__(self, variant):
         super().__init__()
         self.variant = variant
@@ -343,9 +345,11 @@ class BoneWarg(B.WargSet):
 
     # ------------------------------------------------------------------------------------------------ the cage
     #  v of the vertebra, how far out, thickness, style
-    RIBS = ((0.06, 0.96, 0.92, 0), (0.25, 1.00, 1.00, 1), (0.43, 0.96, 0.96, 2), (0.61, 0.85, 0.88, 3), (0.80, 0.70, 0.78, 0))
+    RIBS = ((0.06, 0.96, 1.22, 0), (0.25, 1.00, 1.06, 1), (0.43, 0.96, 0.98, 2), (0.61, 0.85, 0.88, 3), (0.80, 0.70, 0.76, 0))
     # at their widest they stand further apart than at the spine (their place along the body: air between them). The crown of each arc
     # (height at |x| 1.1) stays under the lowest of three long capes there
+    # below its widest place each rib hooks back in under the haunch by TUCK: straight tips made a fan or a wing of them, not a cage
+    TUCK = 0.20
     OUT_Z, CROWN = (1.06, 1.38, 1.70, 2.02, 2.34), (3.24, 3.00, 2.70, 2.72, 2.50)
 
     def rib_path(self, sd, v, k):
@@ -356,7 +360,7 @@ class BoneWarg(B.WargSet):
             i = min(range(5), key=lambda q: abs(self.RIBS[q][0] - v))
             z2, top, R = self.OUT_Z[i], self.CROWN[i], 0.80 + 1.16 * k
             mid = 2.10 - 0.10 * (1 - k)  # where it is widest; from there it hooks in to the thigh
-            pts = [root, on(0.30, 0.13)] + [V(sd * (1.0 + (R - 1.0) * math.cos(a)), mid + (top - mid if a > 0 else 0.62 + 0.28 * k) * math.sin(a), z + (z2 - z) * (0.3 + 0.7 * math.cos(a) ** 0.5 if a > 0 else 1.0))
+            pts = [root, on(0.30, 0.13)] + [V(sd * (1.0 + (R - 1.0) * math.cos(a) - self.TUCK * min(0.0, math.sin(a) / 0.88) ** 2), mid + (top - mid if a > 0 else 0.62 + 0.28 * k) * math.sin(a), z + (z2 - z) * (0.3 + 0.7 * math.cos(a) ** 0.5 if a > 0 else 1.0))
                                             for a in np.radians((86, 60, 34, 8, -18, -42, -62))]
         else:
             pts = [root, on(0.30, 0.16), V(sd * 1.00, 2.92, z + 0.05), V(sd * (0.55 + 1.05 * k), 2.66, z + 0.12), V(sd * (0.70 + 1.38 * k), 2.98 - 0.2 * (1 - k), z + 0.22),
@@ -391,7 +395,7 @@ class BoneWarg(B.WargSet):
                 t = np.linspace(0, 1, n_)
                 wide = 0.092 * w * np.interp(t, (0, 0.08, 0.2, 0.6, 0.93, 1.0), (1.05, 0.75, 0.80, 1.0, 0.72 if not broken else 0.95, 0.42 if not broken else 0.92))
                 thick = 0.072 * w * np.interp(t, (0, 0.08, 0.6, 0.93, 1.0), (1.35, 1.0, 1.0, 0.75, 0.5 if not broken else 0.9))
-                self.bar(f"rib{sd}{i}", path, wide, thick, "bone", "rib%d" % sty, b, "Zebra", V(0, -0.25, 1), sides=8,
+                self.bar(f"rib{sd}{i}", path, wide, thick, "bone", "rib%d" % sty, b, "Zebra", V(0, -0.25, 1), sides=7,
                          share="rib%d" % sty if not broken else None, dens=1.0, caps=True if not broken else (path[0], path[-1]))
                 if broken:
                     d = unit(path[-1] - path[-2])
@@ -442,46 +446,84 @@ class BoneWarg(B.WargSet):
             self.st.plate(f"hide{sd}", P0[:, ::sd], "wax", "zad", self.b_croup, "Zad", N[:, ::sd], thick=0.035, sides="blr", share="zad", dens=1.0)
 
     # ------------------------------------------------------------------------------------------------ shoulders
-    LAMES = ((3.62, 0.50, -1.72, -1.06, 6), (3.24, 0.50, -1.92, -1.05, 7), (2.86, 0.52, -1.96, -1.07, 7))  # top, length, z from .. to, how many
+    LAMES = ((3.62, 0.50, -1.76, -1.23, 5), (3.24, 0.50, -1.92, -1.22, 6), (2.86, 0.50, -1.98, -1.24, 6))  # top, length, z from .. to, how many
+    GONE = ((1, 2, 1), (-1, 2, 3))  # torn off: (side, row, place from the front)
+    STUMP = ((1, 0, 3), (1, 1, 1), (-1, 0, 1), (-1, 1, 4))  # broken short
+
+    def sway(self, sd, q, k):
+        """How the shoulder carries a plate: q -1 the front one .. 1 the rear one, k = row. The front goes half with the leg, the rear mostly with the
+        body, so the rows open like a hand instead of turning as one board, and the rear never reaches the stirrup."""
+        w = self.rigid(V(sd, 2.4, -1.3), self.shoulder_skin, 60)(np.zeros((1, 3)))[0]
+        leg = np.zeros_like(w)
+        leg[w.argmax()] = 1
+        body = self.rigid(V(sd, 3.6, -1.3), self.shoulder_skin, 60)(np.zeros((1, 3)))[0] * (1 - leg)
+        a = np.clip(0.33 - 0.13 * np.asarray(q, float) + 0.03 * k, 0, 1)[..., None]
+        return body / body.sum() * (1 - a) + leg * a
 
     def lamellae(self):
-        """Three rows of flat bones a shoulder, each a bone of its own, laced to a thong, the upper row over the lower one."""
+        """Three rows of flat bones a shoulder, each a bone of its own, laced to a strap that follows the shoulder's round, the upper row over the
+        lower one. No two of one length; one is gone and two are broken a side."""
         st = self.st
         r = np.random.default_rng(8)
         for sd in (-1, 1):
-            # all three rows ride on one spot, half leg and half body: each on its own the lower rows swung up through the top one and over the stirrup leather
-            b = self.rigid(V(sd, 3.4, -1.4), self.shoulder_skin, 60)
             for k, (top, ln, z0, z1, n) in enumerate(self.LAMES):
-                zz = np.linspace(z0, z1, n)
-                w = (z1 - z0) / (n - 1) * 0.60
-                a, _ = self.sh(sd, np.full(n, top), zz, 0.080)
-                m, _ = self.sh(sd, np.full(n, top - ln * 0.5), zz, 0.110)
-                e, _ = self.sh(sd, np.full(n, top - ln), zz, 0.150 + 0.030 * (k == 2))
                 q = np.linspace(-1, 1, n)
+                zz = np.linspace(z0, z1, n)
+                yy = top - 0.085 * q ** 2 + 0.035 * q  # the strap falls to the chest and a little to the saddle
+                w = (z1 - z0) / (n - 1) * 0.60
+                a, _ = self.sh(sd, yy, zz, 0.080 + 0.040 * (k == 2))  # (the lowest row stands off: the leg rises under it in galop3, 4 and 9)
+                m, _ = self.sh(sd, yy - ln * 0.5, zz, 0.110 + (0.0, 0.015, 0.030)[k])
+                e, _ = self.sh(sd, yy - ln, zz, 0.150 + (0.0, 0.065, 0.040)[k])
+
                 def sm(A):  # one even row, whatever the body does
                     x = np.polyval(np.polyfit(q, A[:, 0] * sd, 2), q)
                     return sd * (x + 0.8 * max(0, (A[:, 0] * sd - x).max()))
                 xa, xm, xe = sm(a), sm(m), sm(e)
                 xe = sd * np.maximum(xe * sd, xm * sd + 0.01)
                 for i in range(n):
-                    d = r.uniform(-0.03, 0.05)
-                    c = [V(xa[i], top - 0.0, zz[i]), V(xm[i], top - ln * 0.5, zz[i]), V(xe[i], top - ln * 0.92 - d, zz[i]), V(xe[i] - sd * 0.01, top - ln - d, zz[i])]
+                    d = ln * (0.05 + 0.10 * r.uniform()) * (1 if (i + k) % 2 else -1)
+                    if (sd, k, i) in self.GONE:
+                        continue
+                    stump = (sd, k, i) in self.STUMP
+                    if stump:
+                        d = -ln * 0.40
+                    lean = 0.05 * min(q[i], 0.0) + r.uniform(-0.010, 0.010)  # the front ones hang a little forward
+                    y, end = yy[i], ln + d
+                    at = lambda t: np.interp(t, (0, ln * 0.5, ln), (xa[i], xm[i], xe[i]))  # noqa: E731,B023
+                    c = [V(at(t), y - t, zz[i] + lean * t / ln) for t in (0.0, end * 0.5, end * 0.93, end)]
+                    c[3][0] -= sd * 0.01
                     out = V(sd, 0.1, 0)
                     tilt = sd * 0.022 * (1 if i % 2 else -1)  # neighbours lap
                     rows = []
-                    for p, g, h in zip(c, (0.90, 0.76, 1.0, 0.62), (0.034, 0.036, 0.050, 0.030)):  # knuckled at both ends, like a split long bone
+                    for p, g, h in zip(c, (0.90, 0.76, 1.0 if not stump else 0.82, 0.62 if not stump else 0.74), (0.034, 0.036, 0.050 if not stump else 0.036, 0.030)):  # knuckled at both ends, like a split long bone
                         s = V(0, 0, 1) * w * g
                         rows.append([p - s + V(tilt, 0, 0), p - s * 0.55 + out * h, p + s * 0.55 + out * h, p + s - V(tilt, 0, 0), p - out * 0.018])
+                    if stump:  # snapped: a splinter stands down on one side
+                        rows[3] = [p + V(0, u, 0) for p, u in zip(rows[3], (-0.10, -0.03, 0.05, -0.02, 0.0))]
                     rows = np.array(rows)[::-1]
-                    st.grid(f"lame{sd}{k}{i}", rows if sd > 0 else rows[:, [3, 2, 1, 0, 4]], "bone", "lame%d" % ((i * 3 + k) % 4), b, "Naramienniki", closed=True, uv="norm",
-                            share="lame%d" % ((i * 3 + k) % 4), inside=rows[1:3].mean((0, 1)), caps=(rows[0].mean(0), None), dens=1.15)
+                    wt = self.sway(sd, q[i], k)
+                    b = lambda pos, wt=wt: np.repeat(wt[None], len(pos), 0)  # noqa: E731
+                    b.keep = self.shoulder_skin
+                    style = "stump%d" % (i % 2) if stump else "lame%d" % ((i * 3 + k) % 4)
+                    st.grid(f"lame{sd}{k}{i}", rows if sd > 0 else rows[:, [3, 2, 1, 0, 4]], "bone", style, b, "Naramienniki", closed=True, uv="norm",
+                            share=style, inside=rows[1:3].mean((0, 1)), caps=(rows[0].mean(0), None), dens=1.15)
                     st.pieces[-1].turned = np.array([[c == 4 or j == 0 for c in range(5)] for j in range(4)]).ravel()  # (the fur beside a foot is no clash)
                     st.pieces[-1].soft = True
-                # the thong they are laced to
-                zt = np.linspace(z0 - w * (1.1 if k == 0 else 0.7), z1 + w * 1.1, 6)
-                xt = np.interp(zt, zz, xa)
-                rows = np.array([[V(x + sd * (0.040 if k == 0 else 0.018), top + y - 0.02, z) for x, z in zip(xt, zt)] for y in (0.0, 0.075)])
-                st.plate(f"strip{sd}{k}", rows[:, ::-sd], "wax", "thong", b, "Naramienniki", V(sd, 0.1, 0), thick=0.06, sides="tblr", share="thong", dens=0.9)
+                # the strap they are laced to: round with the shoulder, both ends go in under the leather
+                t = np.array([*((-1.12, -1.03, -0.92) if k == 0 else (-1.22, -1.10, -0.94)), -0.5, 0.0, 0.5, 0.94, 1.08, 1.20])
+                zt = (z0 + z1) / 2 + t * (z1 - z0) / 2
+                yt = top - 0.085 * t ** 2 + 0.035 * t
+                skin, _ = self.sh(sd, yt, zt, 0.0)
+                over = np.interp(t, q, xa) * sd + (0.036, 0.016, 0.004)[k]
+                k_ = np.clip((np.abs(t) - np.abs(t[2])) / 0.22, 0, 1)  # 1 = gone under the leather, behind the last bone
+                xt = over * (1 - k_) + (skin[:, 0] * sd - 0.08) * k_
+                rows = np.array([[V(x * sd, y + h - 0.02, z) for x, y, z in zip(xt, yt, zt)] for h in (0.0, 0.085)])
+
+                def bind(pos, k=k, mid=(z0 + z1) / 2, half=(z1 - z0) / 2, sd=sd):
+                    return self.sway(sd, np.clip((pos[:, 2] - mid) / half, -1, 1), k)
+                bind.keep = self.shoulder_skin
+                st.plate(f"strip{sd}{k}", rows[:, ::-sd], "wax", "thong", bind, "Naramienniki", V(sd, 0.1, 0), thick=0.05, sides="tb", share="thong", dens=1.1)
+                st.pieces[-1].turned = np.ones(st.pieces[-1].turned.shape, bool)  # (it lies on the leather and its ends go through it on purpose)
 
     # ------------------------------------------------------------------------------------------------ chest and head
     def breast(self):
@@ -491,7 +533,7 @@ class BoneWarg(B.WargSet):
         self.disc("disc", p, n, 0.27, "disc", b, "Napiersnik", dome=0.05, th=0.05, dens=1.4)
         self.st.pieces[-1].slot = "bone"
         for j, (s0, sag, m) in enumerate(((0.12, 0.0, 15), (-0.06, 0.10, 12))):
-            f = np.linspace(112 + 10 * j, 248 - 10 * j, 15)
+            f = np.linspace(119 + 6 * j, 241 - 6 * j, 15)
             g = np.where(f > 180, f - 360, f)
             q = np.abs(np.linspace(-1, 1, 15))
             path, _ = self.yk(s0 - 0.0 * q, g, 0.115 + 0.035 * j)
@@ -560,15 +602,17 @@ class BoneWarg(B.WargSet):
             p.two_sided = False
 
     def fitted(self, baked, frames):
-        """The fit moved single lamellae (one went under its neighbours): a row moves outward as one."""
+        """The fit moved single lamellae (one went under its neighbours): a row moves outward as one, no row past the one above it."""
         names = [p.name for p in self.st.pieces]
         for sd in (-1, 1):
+            most = 0.09
             for k in range(len(self.LAMES)):
                 on = [baked.piece == i for i, n in enumerate(names) if n.startswith((f"lame{sd}{k}", f"strip{sd}{k}")) and len(n) <= len(f"strip{sd}{k}")]
                 out = max(((baked.rest[q] - self.start[q]).mean(0)[0] * sd for q in on), default=0)
+                most = float(np.clip(out, 0, most))
                 for q in on:
-                    baked.rest[q] = self.start[q] + V(sd * float(np.clip(out, 0, 0.09)), 0, 0)
-                print("row", sd, k, "pieces", len(on), "out", round(out, 3))
+                    baked.rest[q] = self.start[q] + V(sd * most, 0, 0)
+                print("row", sd, k, "pieces", len(on), "out", round(out, 3), "->", round(most, 3))
         L.set_points(baked.ob, baked.rest)
         baked.sharpen(baked.ob.data)
 
@@ -585,12 +629,14 @@ class BoneWarg(B.WargSet):
     def build(self):
         st = super().build()
         for p in st.pieces:
-            if p.style in ("cantle", "pommel", "stirrup", "nail"):
+            if p.style in ("cantle", "pommel"):
                 p.slot = "bone"
             elif p.slot == "hide":
                 p.slot = "wax"
             elif p.style == "tread":
                 p.slot = "wax"
+            elif p.style == "stirrup":
+                p.slot = "horn"
         return st
 
 
@@ -600,4 +646,4 @@ CLOSE = [("klatka z zeber", 150, 28, (0, 3.0, 1.5), 4.0), ("czaszka na czole", 3
          ("nasada zeber, kregi", 185, 48, (0, 3.3, 1.4), 2.4), ("ulamane zebro", 235, 14, (-1.2, 2.8, 1.5), 2.0)]
 
 if __name__ == "__main__":
-    B.run(BoneWarg, styles, "gear_mountskin_warg_bone", "Koscieny Warg", "art/mounts/gear/gear_mountskin_warg_bone.glb", "v1", close=CLOSE, not_worn=NOT_WORN, beside="przy zebrach")
+    B.run(BoneWarg, styles, "gear_mountskin_warg_bone", "Koscieny Warg", "art/mounts/gear/gear_mountskin_warg_bone.glb", "v2", close=CLOSE, not_worn=NOT_WORN, beside="przy zebrach")

@@ -82,7 +82,7 @@ def stirrup_gap(h, baked, frames):
     tri = np.zeros(len(me.loop_triangles) * 3, int)
     me.loop_triangles.foreach_get("vertices", tri)
     tri = tri.reshape(-1, 3)
-    plate = tri[[name[t].startswith(("lame", "boss")) for t in tri[:, 0]]]
+    plate = tri[[name[t].startswith(("lame", "strip", "boss")) for t in tri[:, 0]]]
     hung = tri[[name[t].startswith(("wall", "tread", "eye", "sleeve")) for t in tri[:, 0]]]
     if not len(plate) or not len(hung):
         return {}
