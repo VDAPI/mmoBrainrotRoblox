@@ -807,7 +807,7 @@ function NpcController.Start()
 	end
 	task.spawn(function()
 		local world = Workspace:WaitForChild("World")
-		local folder = world:WaitForChild("Npcs", 60)
+		local folder = world:WaitForChild("Npcs", Config.FolderWait)
 		if folder then
 			watch(folder)
 		end

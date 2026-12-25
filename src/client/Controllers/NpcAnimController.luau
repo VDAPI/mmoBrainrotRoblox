@@ -21,6 +21,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local Config = require(ReplicatedStorage.Shared.Config)
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
 local MapRoute = require(ReplicatedStorage.Shared.Logic.MapRoute)
 local MapSketch = require(script.Parent.Parent.UI.MapSketch)
@@ -328,7 +329,7 @@ function NpcAnimController.Start()
 	end
 	task.spawn(function()
 		local world = Workspace:WaitForChild("World")
-		local folder = world:WaitForChild("Npcs", 60)
+		local folder = world:WaitForChild("Npcs", Config.FolderWait)
 		if folder then
 			watch(folder)
 		end
