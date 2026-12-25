@@ -18874,3 +18874,5 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `NavController`: plan trasy raz na cel (w kawałkach po 3 ms), marsz od zakrętu do zakrętu; zakręt nie do przejścia jest pomijany, potem nowy plan, dopiero potem „nie mogę dojść”. `AutoGrindController`: ta sama ścieżka co przewodnik i wychodzenie z zacięcia (`WalkStall`).
 - Testy: `roadnet.spec` (NPC, jaskinie, łowiska: trasa między wszystkimi w krainie). Bez Studio.
 - Braki w danych dróg (trasa idzie tam na przełaj): od wylotu Wilczego Wąwozu (−440, −1212) i Ścieżki Przemytników (392, −1160) do dróg Mrocznego Boru, od Starej Sztolni (2400, −1360) do dróg Pustkowi.
+## Chwyt broni, runda 3 (2026-12-25)
+- `Data/WeaponLooks`: włócznia w spoczynku skosem w górę przed sobą, kusze w obu rękach i prodem w dół (pole `lowered` usunięte), modele ciężkich kusz 3,4 zamiast 2,75. Sprawdzone w podglądzie `tools/anim/grip`, bez Studio.
