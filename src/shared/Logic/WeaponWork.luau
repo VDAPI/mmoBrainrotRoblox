@@ -140,10 +140,12 @@ function WeaponWork.places(seat: WeaponFx.Seat): { Place }
 		local d = math.max(long, seat.deep * 2) * 1.15
 		return { { at = { seat.x, middle, seat.z }, size = { d, d, d }, up = tip, shape = "ball" } }
 	end
+	-- a thick head would hide what is born inside it: its box stands a little out of it
+	local round = if seat.form == "head" then 2.4 else 1.7
 	return {
 		{
 			at = { seat.x, middle, seat.z },
-			size = { seat.wide * 1.7, long * 0.94, seat.deep * 1.7 },
+			size = { seat.wide * round, long * 0.94, seat.deep * round },
 			up = tip,
 			shape = "box",
 		},
