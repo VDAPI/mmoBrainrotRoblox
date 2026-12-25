@@ -12,7 +12,9 @@ a merchant of 5). The palisade, the gate, the breach, the lookout tree and the o
   * the second critic (80, "a cheerful fair"): red stripes only on the chief's tent, weathered; two stolen awnings keep faded
     stripes, every other cloth is dirty canvas, hide or dark cloth with patches, one line of rags is left of four; the Elite's
     seat stands on a plank stage under spears, antlers and two tall banners; a fighting platform with a ladder and a barricade
-    by the gate; ruts, trodden mud and straw on the floors (their edges slope into the ground, nothing lies level with the ground).
+    by the gate; ruts, trodden mud and straw on the floors (their edges slope into the ground, nothing lies level with the ground);
+  * the third round (82): the chief's cream is dirty ochre, dark hides over the roof to the gate; floors of two broken earth
+    shades and interrupted furrows; a netted stack of crates and a trophy pole over the plaza's west edge.
 
 Units: 1 Blender unit = 1 stud of the art (1.55 in the game). Origin = the middle of the camp's floor, the front faces -Y.
 In the game the road runs at y about -72 (render-only context). One object per element (oboz_<element>), its origin at its
@@ -48,7 +50,7 @@ PAL = {
     # stolen market canvas (striped awnings) + patches
     'p_czerw': '#7E3C2E', 'p_krem': '#BBAB8A', 'p_nieb': '#536068', 'p_ziel': '#56645A', 'p_musz': '#99855F',
     # dirty canvas, hide, dark cloth; mud, straw, antler
-    'plotno2': '#93836A', 'skora3': '#66503A', 'skora_c': '#454039', 'bloto': '#46382A', 'bloto2': '#5A4936',
+    'plotno2': '#93836A', 'skora3': '#66503A', 'skora_c': '#454039', 'bloto': '#5E523A', 'bloto2': '#6E6346', 'p_ochra': '#776240',
     'sloma': '#B09A58', 'rog': '#CFC2A2',
     'lata': '#8A7350', 'lata2': '#6B5A44', 'plotno': '#D9CBA8', 'cien': '#1A1612',
     # rope, metal, goods
@@ -283,7 +285,7 @@ def coin_heap(c, r, h, m='zloto'):
 
 
 # ---------------------------------------------------------------- canvas
-STRIPES = {'czerw': ('p_czerw', 'p_krem'), 'nieb': ('p_nieb', 'p_krem'), 'ziel': ('p_ziel', 'p_musz'),
+STRIPES = {'czerw': ('p_czerw', 'p_ochra'), 'nieb': ('p_nieb', 'p_krem'), 'ziel': ('p_ziel', 'p_musz'),
            'musz': ('p_musz', 'p_krem')}
 
 
@@ -1005,10 +1007,11 @@ def crate(c, s=2.4, rz=0.0, rot=None, m='deski', fine=False):
     rot = rot or (0, 0, rz)
     M = mtx(c, rot)
     h = s / 2
-    hull(m, [(sx * h, sy * h, sz * h) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)], M)
+    faces(m, [([M @ Vector(p) for p in ((-h, q * h, -h), (h, q * h, -h), (h, q * h, h), (-h, q * h, h))], M.translation) for q in (-1, 1)] +
+          [([M @ Vector(p) for p in ((q * h, -h, -h), (q * h, h, -h), (q * h, h, h), (q * h, -h, h))], M.translation) for q in (-1, 1)])
     for sz in (-1, 1):
-        hull('belki', [(sx * (h + 0.06), sy * (h + 0.06), sz * (h + 0.05) + dz)
-                       for sx in (-1, 1) for sy in (-1, 1) for dz in (0, -sz * 0.36)], M)
+        o, i = [[M @ Vector((x * (h + 0.06), y * (h + 0.06), sz * (h + d))) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for d in (0.05, -0.31)]
+        faces('belki', [(o, M.translation)] + [([o[k], o[(k + 1) % 4], i[(k + 1) % 4], i[k]], M.translation) for k in range(4)])
     if fine:
         for sy in (-1, 1):
             for sx in (-1, 1):
@@ -1112,16 +1115,30 @@ def level(x, y):
     return 0.1 if math.hypot(x - 3, y + 4) < 38 else 0.17
 
 
-def mud(x, y, rx, ry, rz=0.0, seed=0, m='bloto', n=9):
-    """A trodden patch."""
-    h = level(x, y) if math.hypot(x - 3, y + 4) + max(rx, ry) < 38 else 0.17
+def sheet(x, y, rx, ry, rz, seed, m, n, lift=0.0):
+    """A low sheet of earth with a broken outline, its rim under the ground."""
+    h = (level(x, y) if math.hypot(x - 3, y + 4) + max(rx, ry) < 38 else 0.17) + lift
     rr = random.Random(seed * 7 + 3)
     with place((x, y, 0), rz=rz):
-        q = [(rx * k * math.cos(a), ry * k * math.sin(a))
-             for a, k in [(2 * math.pi * i / n + rr.uniform(-0.2, 0.2), rr.uniform(0.74, 1.2)) for i in range(n)]]
-        p, t = [(x_ * 1.12, y_ * 1.12, -0.08) for x_, y_ in q], [(x_, y_, h) for x_, y_ in q]
+        q = [(rx * k * math.cos(a), ry * k * math.sin(a)) for a, k in
+             [(2 * math.pi * (i + rr.uniform(-0.3, 0.3)) / n, rr.uniform(0.92, 1.14) if i % 2 else rr.uniform(0.7, 0.94)) for i in range(n)]]
+        p, t = [(x_ * 1.22 + 0.12 * math.copysign(1, x_), y_ * 1.22 + 0.12 * math.copysign(1, y_), -0.08) for x_, y_ in q], [(x_, y_, h) for x_, y_ in q]
         faces(m, [([p[i], p[(i + 1) % n], t[(i + 1) % n], t[i]], (0, 0, -5)) for i in range(n)] +
               [([(0, 0, h + 0.02), t[i], t[(i + 1) % n]], (0, 0, -5)) for i in range(n)])
+
+
+def mud(x, y, rx, ry, rz=0.0, seed=0):
+    """A trodden patch: worn earth close to the ground's colour, a darker wet middle off its centre, a crumb by the rim."""
+    rr = random.Random(seed + 500)
+    c, s = math.cos(rz), math.sin(rz)
+
+    def at_(u, v):
+        return x + u * c - v * s, y + u * s + v * c
+    sheet(x, y, rx, ry, rz, seed, 'bloto2', 11)
+    sheet(*at_(rx * rr.uniform(-0.3, 0.3), ry * rr.uniform(-0.25, 0.25)), rx * 0.52, ry * 0.5, rz + 0.3, seed + 60, 'bloto', 7, 0.06)
+    q = rr.choice((-1, 1))
+    if seed % 2 == 0:
+        sheet(*at_(q * rx * 1.45, ry * rr.uniform(-0.6, 0.6)), 0.75, 0.42, rr.uniform(0, 3), seed + 90, 'bloto2', 5)
 
 
 def straw(x, y, r, seed=0):
@@ -1133,45 +1150,57 @@ def straw(x, y, r, seed=0):
     faces('sloma', [([(x, y, 0.27), p[i], p[(i + 1) % n]], (x, y, -5)) for i in range(n)])
 
 
-def ruts(pts, gauge=4.2, half=0.74, m='bloto'):
-    """Two wheel tracks along a way: each a low dark band of churned mud, its edges under the ground."""
+def ruts(pts, gauge=4.2, half=0.42, seed=0):
+    """Two wheel tracks along a way: broken, uneven furrows of trodden earth, each piece running out into the ground."""
     pts = [Vector((x, y, 0)) for x, y in pts]
-    nrm = []
-    for i in range(len(pts)):
-        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
-        nrm.append(Vector((-d.y, d.x, 0)))
+    rr = random.Random(seed + 77)
+
+    def along(d):
+        for a, b in zip(pts, pts[1:]):
+            L = (b - a).length
+            if d <= L or b is pts[-1]:
+                return a.lerp(b, min(1.0, d / L)), Vector((-(b - a).y, (b - a).x, 0)) / L
+            d -= L
+    total = sum((b - a).length for a, b in zip(pts, pts[1:]))
     for s in (-1, 1):
-        line = [p + n * s * gauge / 2 for p, n in zip(pts, nrm)]
-        f = []
-        for i in range(len(pts) - 1):
-            row = [[line[k] + nrm[k] * half * w * (0.25 if k in (0, len(pts) - 1) else 0.72 + 0.5 * ((k * 3 + s) % 2)) + Vector((0, 0, level(line[k].x, line[k].y) if z is None else z)) for w, z in ((-1, -0.05), (-0.5, None), (0.5, None), (1, -0.05))]
-                   for k in (i, i + 1)]
-            for q in (0, 1, 2):
-                a, b, c, d = row[0][q], row[1][q], row[1][q + 1], row[0][q + 1]
-                f += [([a, b, c], (a.x, a.y, -5)), ([a, c, d], (a.x, a.y, -5))]
-        faces(m, f)
+        d = rr.uniform(0, 2.5)
+        while d < total - 2:
+            L = min(rr.uniform(7.0, 14.0), total - d)
+            rows = []
+            for t in (0.0, rr.uniform(0.1, 0.25), rr.uniform(0.4, 0.6), rr.uniform(0.72, 0.9), 1.0):
+                p, n = along(d + L * t)
+                p = p + n * (s * gauge / 2 + rr.uniform(-0.22, 0.22))
+                w, z = half * rr.uniform(0.7, 1.25), level(p.x, p.y)
+                rows.append([p - Vector((0, 0, 0.06))] if t in (0.0, 1.0) else
+                            [p + n * (w * u) + Vector((0, 0, z_)) for u, z_ in ((-1, -0.05), (-0.55, z), (0.6, z), (1, -0.05))])
+            f = []
+            for q in range(3):
+                f += [([rows[0][0], rows[1][q], rows[1][q + 1]], (p.x, p.y, -5)), ([rows[3][q], rows[4][0], rows[3][q + 1]], (p.x, p.y, -5))]
+                for u, v in ((rows[1], rows[2]), (rows[2], rows[3])):
+                    f += [([u[q], v[q], v[q + 1]], (p.x, p.y, -5)), ([u[q], v[q + 1], u[q + 1]], (p.x, p.y, -5))]
+            faces('bloto' if rr.random() < 0.35 else 'bloto2', f)
+            d += L + rr.uniform(-0.8, 1.6)
 
 
 def floors():
     """The ways and the edges of the floors: ruts from the road through the gate, mud where the band stands, straw."""
     global G
     G = 'podloga'
-    ruts([(7.8, -52.6), (7.0, -45), (6.4, -36), (7.0, -26), (7.0, -18), (8.4, -12.6), (13.0, -9.6), (20.0, -9.0), (27.0, -9.4), (32.5, -8.4)], m='bloto2')
-    ruts([(1.8, -34.2), (-1.5, -34.0), (-7.0, -33.4), (-14.0, -32.8), (-19.5, -32.9), (-23.6, -34.2)], m='bloto2')
-    for k, (x, y, rx, ry, rz, m) in enumerate((
-            (7.0, -21.5, 1.0, 3.2, 0.0, 'bloto'), (24.6, -14.4, 3.0, 1.2, 0.05, 'bloto'),        # the gate, the platform's foot
-            (-14.2, -10.2, 3.4, 2.0, 0.3, 'bloto'), (-0.4, 11.4, 4.4, 1.7, 0.1, 'bloto2'),        # the cage, the fire
-            (20.4, 18.6, 3.0, 1.7, -0.1, 'bloto'), (30.6, 17.6, 2.4, 1.5, -0.3, 'bloto2'),        # the tables
-            (45.6, -6.2, 1.7, 3.6, 0.0, 'bloto'), (-32.6, 6.2, 3.6, 2.0, 0.4, 'bloto'),           # the stall, the west tents
-            (-34.0, 29.4, 3.0, 2.6, 0.2, 'bloto'), (36.6, 20.6, 1.9, 2.6, 0.3, 'bloto'),          # the paddock's way in, the east tents
-            (52.4, 5.2, 2.6, 3.0, 0.2, 'bloto2'), (-27.6, -15.6, 3.2, 1.9, 0.0, 'bloto'),         # the breach; the yard: its way in,
-            (-33.6, -48.0, 4.6, 1.5, 0.05, 'bloto'), (-45.0, -42.2, 2.2, 2.8, 0.56, 'bloto'),     # the loot, the stage,
-            (-48.6, -31.0, 1.5, 3.2, 0.1, 'bloto2'), (-38.4, -23.6, 3.0, 1.5, 0.1, 'bloto2'))):   # the spears, the map
-        mud(x, y, rx, ry, rz, k, m)
-        if k in (2, 6, 7, 8, 10, 14, 15):       # a splash beside it
-            mud(x + math.cos(rz) * rx * 1.75, y + math.sin(rz) * rx * 1.75 + 0.8, 0.7, 0.5, k, 40 + k, m, 6)
+    ruts([(7.8, -52.6), (7.0, -45), (6.4, -36), (7.0, -26), (7.0, -18), (8.4, -12.6), (13.0, -9.6), (20.0, -9.0), (27.0, -9.4), (32.5, -8.4)], seed=1)
+    ruts([(1.8, -34.2), (-1.5, -34.0), (-7.0, -33.4), (-14.0, -32.8), (-19.5, -32.9), (-23.6, -34.2)], seed=2)
+    for k, (x, y, rx, ry, rz) in enumerate((
+            (7.0, -21.5, 1.0, 3.2, 0.0), (24.6, -14.4, 3.0, 1.2, 0.05),        # the gate, the platform's foot
+            (-14.2, -10.2, 3.4, 2.0, 0.3), (-0.4, 11.4, 4.4, 1.7, 0.1),        # the cage, the fire
+            (20.4, 18.6, 3.0, 1.7, -0.1), (30.6, 17.6, 2.4, 1.5, -0.3),        # the tables
+            (45.6, -6.2, 1.7, 3.6, 0.0), (-32.6, 6.2, 3.6, 2.0, 0.4),           # the stall, the west tents
+            (-34.0, 29.4, 3.0, 2.6, 0.2), (36.6, 20.6, 1.9, 2.6, 0.3),          # the paddock's way in, the east tents
+            (52.4, 5.2, 2.6, 3.0, 0.2), (-27.6, -15.6, 3.2, 1.9, 0.0),         # the breach; the yard: its way in,
+            (-33.6, -48.0, 4.6, 1.5, 0.05), (-45.0, -42.2, 2.2, 2.8, 0.56),     # the loot, the stage,
+            (-48.6, -31.0, 1.5, 3.2, 0.1), (-38.4, -23.6, 3.0, 1.5, 0.1))):   # the spears, the map
+        mud(x, y, rx, ry, rz, k)
     for k, (x, y, r) in enumerate(((-13.0, -3.4, 1.1), (-19.0, -9.2, 0.9), (30.8, -12.4, 1.3), (-37.8, 34.6, 1.2), (-39.6, 5.4, 0.8), (49.6, 21.6, 1.1),
-                                   (12.4, 29.4, 0.9), (-48.0, -26.6, 1.1), (-30.0, -47.6, 0.9), (-26.6, 6.6, 0.8))):
+                                   (12.4, 29.4, 0.9), (-48.0, -26.6, 1.1), (-30.0, -47.6, 0.9), (-26.6, 6.6, 0.8),
+                                   (1.6, 12.2, 0.8), (9.4, -21.8, 0.8), (22.6, 18.0, 0.9), (32.0, 17.2, 0.8), (-34.6, 7.2, 0.9), (-24.8, -16.2, 0.9), (-44.0, -40.6, 0.8))):
         straw(x, y, r, k)
     planks((-24.6, -34.6), (-30.4, -36.4), 5, 2.2, 8)      # boards from the yard's mouth and by the stall, the tables
     planks((43.8, -11.6), (45.0, -14.6), 4, 2.4, 9)
@@ -1420,6 +1449,28 @@ def spilled_cargo():
 
 
 # ---------------------------------------------------------------- the chief's pavilion
+def great_hide(angs, r, z0, Ht, n):
+    """Dark hides sewn together and thrown over the roof's side to the gate, a rope along their upper edge."""
+    def pt(i, u, v, off):
+        p, q = [Vector((r * math.cos(angs[i % n] + k * 2 * math.pi / n), r * math.sin(angs[i % n] + k * 2 * math.pi / n), z0)) for k in (0, 1)]
+        g = p.lerp(q, u)
+        return g.lerp(Vector((0, 0, Ht)), v) + Vector((g.x, g.y, r * 0.9)).normalized() * off
+    # panel: the upper edge's v at its two sides, the torn lower edge (u, v) from right to left
+    parts = ((9, 0.45, 0.60, 0.66, ((1, 0.17), (0.8, 0.12), (0.62, 0.25), (0.45, 0.31)), 'skora3'),
+             (10, 0.0, 0.66, 0.72, ((1, 0.12), (0.72, 0.09), (0.5, 0.17), (0.25, 0.06), (0, 0.17)), 'skora_c'),
+             (11, 0.0, 0.72, 0.67, ((1, 0.10), (0.6, 0.13), (0.3, 0.10), (0, 0.12)), 'skora_c'),
+             (0, 0.0, 0.67, 0.70, ((1, 0.21), (0.8, 0.10), (0.55, 0.16), (0.3, 0.03), (0, 0.10)), 'skora3'),
+             (1, 0.0, 0.70, 0.58, ((0.6, 0.36), (0.35, 0.24), (0.2, 0.30), (0, 0.21)), 'skora_c'))
+    for i, u0, v0, v1, low, m in parts:
+        u1 = low[0][0]
+        top = [pt(i, u0, v0, 0.14), pt(i, u1, v1, 0.14)]
+        faces(m, [(top + [pt(i, u, v, 0.14) for u, v in low], (0, 0, 2))] +
+              [([pt(i, *a, 0.14), pt(i, *b, 0.14), pt(i, *b, -0.02), pt(i, *a, -0.02)], pt(i, 0.5, 0.45, 0.0)) for a, b in zip(low, low[1:])])
+        beam('lina', pt(i, u0, v0 - 0.02, 0.18), pt(i, u1, v1 - 0.02, 0.18), 0.13)
+    for i, u, v, su, sv, m in ((10, 0.55, 0.38, 0.3, 0.09, 'lata2'), (11, 0.42, 0.27, 0.26, 0.07, 'skora3'), (0, 0.5, 0.42, 0.28, 0.08, 'skora_c')):
+        cloth_patch(m, lambda a, b: pt(i, a, b, 0.14), u, v, su, sv, i + 3, (0, 0, 4), 0.06)
+
+
 def pavilion(R_=7.4, Hw=5.2, Ht=14.0, n=12, stripes='czerw'):
     """The chief's tent, open: a door of 5.9 x 7 studs in the game, the light, the bed and the coffer inside."""
     a, b = STRIPES[stripes]
@@ -1451,10 +1502,11 @@ def pavilion(R_=7.4, Hw=5.2, Ht=14.0, n=12, stripes='czerw'):
     cyl('zloto_c', (0, 0, Ht + 2.5), 0.3, 0.45, 6, 0.0)
     hull('sztandar', [(0.15, y, z) for y in (0, 0.06) for z in (Ht + 2.4, Ht + 1.0)] + [(3.0, 0.2, Ht + 1.7)])
     # weathered: patches on the roof and the walls
-    for i, u, v, su, sv, pm in ((0, 0.45, 0.3, 0.26, 0.1, 'lata2'), (9, 0.5, 0.42, 0.3, 0.11, 'skora3'), (2, 0.5, 0.18, 0.24, 0.09, 'lata'),
-                                (7, 0.5, 0.25, 0.25, 0.1, 'lata2'), (10, 0.35, 0.16, 0.2, 0.08, 'lata2')):
+    for i, u, v, su, sv, pm in ((9, 0.5, 0.42, 0.3, 0.11, 'skora3'), (2, 0.5, 0.18, 0.24, 0.09, 'lata'),
+                                (7, 0.5, 0.25, 0.25, 0.1, 'lata2')):
         p, q = Vector(Q(angs[i], rr_, Hw - 0.3)), Vector(Q(angs[i] + 2 * math.pi / n, rr_, Hw - 0.3))
         cloth_patch(pm, lambda u_, v_: p.lerp(q, u_).lerp(Vector((0, 0, Ht)), v_), u, v, su, sv, i, (0, 0, 4), 0.06)
+    great_hide(angs, rr_, Hw - 0.3, Ht, n)
     # the awning over the seat: its back edge sewn along the roof just over the eave, narrower than the front, so both
     # corners lie on the roof; its sides on rafters, its front on two poles
     y1, hw, hb, ns = -R_ - 3.7, 4.2, 3.4, 7
@@ -1909,7 +1961,7 @@ def stall():
 
 
 # (x, y) of the torches, on the rims only: nothing stands in the open middle (the lights: tools/kit/world_models.py)
-TORCHES = [(-9.5, 17.5), (6.4, -11.8), (-22.0, -14.5), (33.6, 14.6), (-36.0, 13.0), (36.2, 3.4), (-30.0, 34.5), (25.6, -14.6),
+TORCHES = [(-9.5, 17.5), (-1.4, -16.6), (-22.0, -14.5), (33.6, 14.6), (-36.0, 13.0), (36.2, 3.4), (-30.0, 34.5), (25.6, -14.6),
            (48.4, 11.0)]
 
 
@@ -1967,6 +2019,58 @@ def props():
     for x, y in TORCHES:
         torch((x, y, 0), 3.5)
     planks((7.0, -17.0), (6.2, -8.0), 9, 2.8, 4)
+    netted_stack(-18.4, 11.4, 0.35)      # the plaza's west edge, over the low tents
+    trophy_pole(-12.6, 6.2, 1.4)
+
+
+def netted_stack(x, y, rz):
+    """Looted crates piled four high (10 studs in the game) under a cargo net pegged to the ground, a hide over the top."""
+    with place((x, y, 0), rz=rz):
+        for k, (cx, cy, z, s, a, m) in enumerate((
+                (-1.0, -1.0, 0.0, 1.9, 0.0, 'deski'), (1.0, -0.98, 0.0, 1.85, 0.05, 'beczka'), (-0.98, 1.0, 0.0, 1.85, 0.04, 'beczka'),
+                (1.0, 1.0, 0.0, 1.9, 0.0, 'deski'), (-0.76, -0.72, 1.95, 1.5, 0.06, 'beczka'), (0.78, -0.76, 1.95, 1.45, -0.05, 'woz_farba'),
+                (0.0, 0.8, 1.95, 1.5, 0.05, 'deski'), (0.0, 0.0, 3.5, 1.9, 0.12, 'deski'))):
+            crate((cx, cy, z + s / 2), s, a, m=m)
+        crate((0.05, 0.0, 5.95), 1.05, 0.5, m='beczka')
+        # the hide over the top crate
+        t = [(q * 0.72, w * 0.7, 6.62) for q, w in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        e = [(-1.25, -1.05, 5.55), (1.05, -1.2, 5.75), (1.2, 1.1, 5.5), (-1.05, 1.2, 5.8)]
+        faces('skora3', [(t, (0, 0, 0))] + [([t[k], t[(k + 1) % 4], e[(k + 1) % 4], e[k]], (0, 0, 5)) for k in range(4)])
+        H, b, c = 5.6, 2.45, 1.2        # the net: a sloped side each way, b wide at the ground, c at the top
+
+        def side(a, u, z):
+            w = b + (c - b) * z / H
+            return Matrix.Rotation(a, 3, 'Z') @ Vector((u * w, -w, z))
+        for k in range(4):
+            a, f = k * math.pi / 2, []
+            for u in (-0.97, -0.5, 0.0, 0.5):
+                f.append(([side(a, u - 0.028, 0), side(a, u + 0.028, 0), side(a, u + 0.045, H), side(a, u - 0.045, H)], (0, 0, 2)))
+            for z in (0.9, 1.95, 3.0, 4.05, 5.1):
+                f.append(([side(a, -1, z - 0.07), side(a, 1, z - 0.07), side(a, 1, z + 0.07), side(a, -1, z + 0.07)], (0, 0, 2)))
+            faces('lata', f)
+            p = side(a, -1, 0)
+            limb('belki', (p.x * 1.06, p.y * 1.06, -0.3), (p.x * 1.1, p.y * 1.1, 0.8), 0.13, 0.1, 4)
+
+
+def trophy_pole(x, y, rz):
+    """The shields of beaten guards strapped round a tall sharpened post, two of their spears (no arm)."""
+    with place((x, y, 0), rz=rz):
+        stake('kora', (0, 0, -0.5), (0.12, 0, 9.6), 0.36, 1.3, 6)
+        for z, r, a, u, tilt, m in ((2.7, 1.1, 0.0, -0.35, 0.16, 'tarcza'), (4.5, 0.85, 0.5, 0.4, 0.05, 'woz2_farba'),
+                                    (6.0, 1.05, -0.45, -0.3, 0.2, 'p_ochra'), (7.9, 0.8, 0.25, 0.3, 0.1, 'tarcza'),
+                                    (3.7, 1.0, math.pi - 0.3, 0.3, 0.12, 'p_ochra'), (6.6, 0.9, math.pi + 0.3, -0.3, 0.12, 'tarcza')):
+            with place((0, 0, 0), rz=a):
+                with place((u, -0.38, z), rx=math.pi / 2 - tilt):
+                    cyl(m, (0, 0, 0), r, 0.15, 8)
+                    cyl('metal', (0, 0, 0.15), r * 0.34, 0.16, 5, r * 0.2)
+        for z in (1.5, 5.3, 9.0):
+            cyl('lina', (0.05, 0, z), 0.44, 0.26, 6)
+        for q in (-1, 1):
+            beam('drewno', (q * 0.42, 0.1, -0.2), (q * 1.25, 0.1, 8.0 + q * 0.6), 0.15)
+            limb('stal', (q * 1.24, 0.1, 7.9 + q * 0.6), (q * 1.38, 0.1, 9.3 + q * 0.6), 0.22, 0.0, 4)
+        for k in range(5):
+            a = k * 1.257 + 0.3
+            rock('kamien' if k % 2 else 'kamien2', (0.8 * math.cos(a), 0.8 * math.sin(a), 0.2), (0.5, 0.42, 0.42), 210 + k, 7)
 
 
 # ---------------------------------------------------------------- render-only context
@@ -2086,12 +2190,18 @@ def material(name):
     return m
 
 
+UNSEEN = 0.45
+
+
 def build_group(g, items, coll):
     out = bmesh.new()
     mats = sorted(items)
     for mi, mname in enumerate(mats):
         b = items[mname]
         bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-4)
+        b.normal_update()
+        if g != 'ctx':      # what lies face down on the ground is never seen
+            bmesh.ops.delete(b, geom=[f for f in b.faces if f.normal.z < -0.95 and max(v.co.z for v in f.verts) < UNSEEN], context='FACES')
         mp = {v: out.verts.new(v.co) for v in b.verts}
         for f in b.faces:
             try:

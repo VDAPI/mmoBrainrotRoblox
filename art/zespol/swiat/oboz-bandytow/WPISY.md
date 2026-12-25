@@ -29,12 +29,21 @@ palisadą, czerwone strzępy jak krew). Pliki i rendery v01 i v02 zostają; skry
   wozu, skrzyń i zaostrzonych pali; kolczaste tarcze też na słupach bramy i na palisadzie.
 - **Markiza herszta.** Tylny brzeg jest węższy i leży na dachu tuż nad okapem, boki mają krokwie: narożnik już nie wystaje.
 
+## Trzecia runda (2026-12-25, krytyk: 82 pkt)
+- **Pochodnia** z osi bramy (6,4, −11,8) stoi teraz pod palisadą, na zachód od bramy: (−1,4, −16,6), razem ze światłem.
+- **Namiot herszta.** Kremowe pasy są brudną ochrą (nowy klucz `p_ochra`), a na dachu od strony bramy leżą zszyte ciemne
+  skóry z łatami, postrzępione u dołu, z liną wzdłuż górnego brzegu.
+- **Podłogi.** Błoto: dwa odcienie bliskie ziemi, jeden na drugim, łamane obrysy, więcej słomy. Koleiny węższe, nierówne, przerywane.
+- **Zachodni brzeg placu.** Sterta skrzyń pod siatką (−18,4, 11,4), 10 st. w grze, i słup z tarczami pokonanych strażników
+  (−12,6, 6,2), 17 st., bez poprzeczki. Oba poza wolnym kołem i poza drogą z placu do Elity.
+- Ścianki leżące spodem na ziemi i pod ramami skrzyń są usunięte (nie widać ich), stąd miejsce w limicie trójkątów.
+
 ## Kit / import
-- `v03.glb` (Y w górę), 31 975 trójkątów, 24 obiekty `oboz_<element>` (największy `dziedziniec` ok. 3,6 tys.) i znacznik
+- `v03.glb` (Y w górę), 31 962 trójkątów, 24 obiekty `oboz_<element>` (największy `dziedziniec` ok. 3,4 tys.) i znacznik
   `world_bandit_camp_01__ref`: `palisada`, `palisada_dziedzinca`, `brama`, `czatownia`, `woz`, `ladunek`, `woz2`,
   `woz_rozbierany`, `namiot_herszta`, `namioty`, `ognisko`, `ognisko2`, `tablica`, `klatka`, `lupy`, `sortownia`, `dziedziniec`,
   `stragan`, `stojak`, `drobiazgi`, `zagroda`, `podest` (pomost bojowy), `barykada`, `podloga`.
-- Nowe klucze materiałów: `plotno2`, `skora3`, `skora_c`, `bloto`, `bloto2`, `sloma`, `rog`; przygaszone barwy `p_*`, `tarcza`,
+- Nowe klucze materiałów: `plotno2`, `p_ochra`, `skora3`, `skora_c`, `bloto`, `bloto2`, `sloma`, `rog`; przygaszone barwy `p_*`, `tarcza`,
   `woz_farba`, `woz_kolo`.
 - Nazwa w grze bez zmian: `world_bandit_camp_01`. Te same klucze materiałów co w v02, nowe barwy: `sztandar` #2F2B3D,
   `dywan` i `pieczec` #51406B, `jablko` #9DB04A, `woz2_farba` #5C6B3A, `kupiec_czapka` #5B3A6E.
