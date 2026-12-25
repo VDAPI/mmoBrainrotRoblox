@@ -72,6 +72,18 @@ T.describe("FilmScenes", function()
 		T.expect(FilmScenes.get("world")).toBe(nil)
 	end)
 
+	T.it("plays a hud scene in Polish, then in English, a camera scene once", function()
+		local played = {}
+		local n, lang = 0, nil :: string?
+		for _ = 1, 18 do
+			local scene, l = FilmScenes.after(n, lang)
+			n, lang = scene.n, l
+			table.insert(played, `{n}{l or ""}`)
+		end
+		T.expect(table.concat(played, " ")).toBe("1 2 3 4 5 6 7 8 9 10 11 12 13pl 13en 14pl 14en 15pl 15en")
+		T.expect((FilmScenes.after(15, "en")).n).toBe(1)
+	end)
+
 	T.it("names only what the game has", function()
 		for _, scene in FilmScenes.list do
 			if scene.boss then

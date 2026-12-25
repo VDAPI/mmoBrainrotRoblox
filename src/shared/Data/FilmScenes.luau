@@ -971,6 +971,24 @@ function FilmScenes.next(n: number): Scene
 	return list[1]
 end
 
+-- The films come out in Polish and in English (owner 2026-12-25): a scene with the interface in the picture is played
+-- once in each language, a camera scene has no text and is recorded once.
+FilmScenes.LANGS = { "pl", "en" }
+
+-- What /film next plays after scene `n` in `lang`: the same hud scene in its next language, else the next scene. The
+-- second value is the language of a hud scene (nil: a camera scene).
+function FilmScenes.after(n: number, lang: string?): (Scene, string?)
+	local now = FilmScenes.get(n)
+	if now and now.hud and lang then
+		local following = FilmScenes.LANGS[(table.find(FilmScenes.LANGS, lang) or #FilmScenes.LANGS) + 1]
+		if following then
+			return now, following
+		end
+	end
+	local scene = FilmScenes.next(n)
+	return scene, if scene.hud then FilmScenes.LANGS[1] else nil
+end
+
 -- Seconds of the action a scene needs: its longest take (a hud scene: its own length).
 function FilmScenes.length(scene: Scene): number
 	local longest = scene.seconds or 0
