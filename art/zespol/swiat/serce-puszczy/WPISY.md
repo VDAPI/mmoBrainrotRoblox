@@ -1,3 +1,34 @@
+# swiat.serce-puszczy v03 (2026-12-25): żywe serce lasu i siedziba leśnego ludu
+
+## Co zmieniono i dlaczego (ocena krytyka 71: „od południa same gołe korzenie”)
+- **Serce**: pień jest pusty w środku i przechodzi się przez niego. Pośrodku, nad sadzawką, wisi wielkie świecące serce z soku,
+  trzymane przez korzenie; widać je z obu stron. Jego żyły idą po ścianach i po korze nad bramą.
+- **Południe**: ścieżka z kamieni pod łukiem z dwóch splecionych drzewek, para jeleni z żywego drewna na głazach, szkółka
+  sadzonek Drzewa, ule, brama w pniu spleciona z korzeni.
+- **Każda strona**: okrągłe drzwi leśnego ludu (trzy przy ziemi, dwoje na galerii), osiem okien, sześć dziupli (pięć z zimnym światłem),
+  huby, warstwy kory, mech, paprocie, muchomory, lampy z nasion i dzwonki pod łukami korzeni. Korzenie rozchodzą się na końcach.
+- **Schody i galeria**: szerokie na 5,6, na zachodniej stronie; galeria biegnie teraz wokół pnia od drzwi północnych przez wschód do
+  balkonu nad bramą serca.
+- **Błąd z v02**: część ścian korzeni i pnia była odwrócona (Import 3D rysuje tylko jedną stronę, więc w grze były dziury).
+  `settle()` w `build.py` obraca każdy arkusz ku graczowi i usuwa ściany, których nikt nie zobaczy.
+- Kto tu mieszka: w danych gry to miejsce nie ma obozu, potworów, NPC ani zadania (nie leży w żadnym obszarze łowieckim).
+  Mieszkańcy to leśny lud z v02. Zepsutym odpowiednikiem jest Prastare Drzewo w obszarze `duskwood_heart`.
+
+## Pliki i miary
+- `build.py --glb --out <ścieżka>/v03`, `montage.py v03 "30 357"`, `v03.glb`, `v03_1..4.png`, `v03_montaz.png`.
+- 30 357 trójkąty, 71 siatek (największa 2 654), 158 × 178 st., wysokość 121. Początek, kierunek i wysokość podstawy bez zmian.
+- Nazwy `<Grupa>_<Kolor>__<Materiał>`, grupy: Drzewo, Korzenie, Korona, Lud, Poszycie, Latarnie.
+- Kolizja z listy `SOLIDS` w `build.py` (199 brył): ściana komory, korzenie z przejściami pod łukami, rampy schodów, galeria z poręczą.
+
+## Zmiany w danych gry (commit „wiring”)
+- `Data/WorldModels`: drugi `pads` pod południową ścieżką (−4, 46), rIn 46, rOut 74.
+- `Data/WorldModels/Dressing`: cztery ozdoby `heart_tree` zdjęte (stały na nowej ścieżce i przed schodami).
+- `tools/swiat/podglad_gracza.py`: widok od południa. `tests/worldmodels.spec`: przejście przez pień, pod korzeniami, schody i galeria.
+- Ścieżka północna wchodzi na stok do drogi: wysokości stoku są w `NORTH` w `build.py`. Po zmianie terenu albo miejsca trzeba je
+  odczytać na nowo.
+
+---
+
 # swiat.serce-puszczy v2 — wpisy do plików wspólnych (do przeniesienia przez Producenta)
 
 ## v02: co zmieniono i dlaczego (ocena v1 = 40/100, „fix hard”)

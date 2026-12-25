@@ -270,7 +270,7 @@ def build_trunk():
     for i in range(NCOL):
         bi.faces.new((VI(INNER_TOP, (i + 1) % NCOL), VI(INNER_TOP, i), cc))
     # door jambs (bark-coloured, dark): bridge outer and inner along the hole border
-    bj = G('Pien_K', 'bruzda')
+    bj = G('Oscieza', 'bruzda')
     for j in range(len(ROWS) - 1):
         for i in range(NCOL):
             if not hole(j, i):
@@ -331,7 +331,13 @@ def tube(part, P, rfun, seg=8, n=18, moss_up=0.5, cap=True, gnarl=0.18, seed=0, 
             g = 1.0 + gnarl * noise.noise(Vector((math.cos(a) * 1.5 + seed, math.sin(a) * 1.5, u * 4.0 + seed * 3)))
             if ridges and s % 2 == 0:
                 g += 0.10
-            ring.append(pts[k] + (nrm * math.cos(a) + bi * math.sin(a)) * r * g)
+            v = pts[k] + (nrm * math.cos(a) + bi * math.sin(a)) * r * g
+            if part.startswith('Korzenie') and -2 < v.z < 36:      # never through the wall of the heart's chamber
+                c, q = lean(v.z), v - axis(v.z)
+                least = inner_r(v.z, math.atan2(q.y, q.x)) + 1.6
+                if q.length < least:
+                    v = c + q * (least / max(q.length, 0.1)) + Vector((0, 0, v.z))
+            ring.append(v)
         rings.append(ring)
     vs = {}
 
@@ -357,6 +363,10 @@ def tube(part, P, rfun, seg=8, n=18, moss_up=0.5, cap=True, gnarl=0.18, seed=0, 
             else:
                 mat = 'kora_j' if ridges and s % 5 < 2 else 'kora'
             G(part, mat).faces.new([V(mat, kk, ss) for kk, ss in ((k, s), (k, s2), (k + 1, s2), (k + 1, s))])
+    if part.startswith('Korzenie'):                                # (its upper end, seen from the gallery)
+        c = sum(rings[0], Vector()) / seg + Vector((0, 0, 0.8))
+        for s in range(seg):
+            G(part, 'kora').faces.new((V('kora', 0, s), V('kora', 0, (s + 1) % seg), G(part, 'kora').verts.new(c)))
     if cap:
         b = G(part, 'kora')
         tip = b.verts.new(pts[n] + tans[n] * (rfun(1.0) * 1.3))
@@ -397,7 +407,7 @@ def build_roots():
         print('  root %d clearance %.1f' % (k + 1, clear))
         ROOT_FRAMES.append(fr)
     # small side roots diving into the ground from the flare
-    for k, deg in enumerate((2, 62, 128, 167, 195, 224, -30, 140)):
+    for k, deg in enumerate((2, 62, 126, 167, 195, 224, -30, 144)):
         b = math.radians(deg + RNG.uniform(-6, 6))
         e = Vector((math.cos(b), math.sin(b), 0))
         zz = RNG.uniform(4, 8)
@@ -500,12 +510,12 @@ def build_crown():
         RL = r.uniform(17, 20)
         L = e + d * 4 + up * 7
         base = LEAF_BASES[k % 3]
-        C(L + up * RL * 0.55, 13.5, 3, 0.78, base)                       # crown of the mass
+        C(L + up * RL * 0.55, 13.5, 2, 0.78, base)                       # crown of the mass
         C(L + d * RL * 0.62 + up * RL * 0.05, 12.0, 2, 0.8, base)         # outer bulge
         C(L + sd * RL * 0.68 - up * 1.5, 11.0, 2, 0.8)                    # sides
         C(L - sd * RL * 0.68 - up * 1.5, 11.0, 2, 0.8)
         C(L - d * RL * 0.55 + up * RL * 0.35, 12.5, 2, 0.8, base)         # towards the centre
-        C(L + d * RL * 0.15 - up * RL * 0.4, 9.5, 2, 0.75)                # hanging under
+        C(L + d * RL * 0.15 - up * RL * 0.4, 9.5, 1, 0.75)                # hanging under
     top = axis(64) + up * 40
     for k in range(3):
         a = k * 2.094 + 0.5
@@ -916,6 +926,9 @@ def shelves_on(surf_of, w0, cnt, rr, rise=2.3, glow=True):
     """A stack of brackets climbing a surface: surf_of(k) -> (point, outward normal)."""
     for k in range(cnt):
         p, n = surf_of(k)
+        if n.z > 0.62:
+            continue
+        n = Vector((n.x, n.y, 0.1)).normalized()                    # (level, whatever the slope)
         shelf(frame_at(p - n * 0.4, n), w0 * (1 - 0.11 * k) * rr.uniform(0.85, 1.1), 'huba' if k % 2 else 'huba_c', glow and k % 2 == 0)
 
 
@@ -926,7 +939,7 @@ def ring_frame(part, mat, M, r, w, d, seg=10, squash=1.0, wob=0.0, rr=None):
         a = 2 * math.pi * s / seg + math.pi / seg
         q = 1 + (rr.uniform(-wob, wob) if rr else 0)
         c, s_ = math.cos(a) * q, math.sin(a) * q * squash
-        P.append([M @ Vector(v) for v in ((c * r, s_ * r, -0.5), (c * r, s_ * r, d), (c * (r + w), s_ * (r + w), d * 0.75), (c * (r + w * 1.1), s_ * (r + w * 1.1), -0.5))])
+        P.append([M @ Vector(v) for v in ((c * r, s_ * r, -0.5), (c * r, s_ * r, d), (c * (r + w), s_ * (r + w), d * 0.75), (c * (r + w * 1.1), s_ * (r + w * 1.1), -1.7))])
     b = G(part, mat)
     V = [[b.verts.new(p) for p in q] for q in P]
     for s in range(seg):
@@ -1099,7 +1112,7 @@ def build_south_gate():
                 p = trunk_pt(z, a, outer_r(z, a))
                 n = (p - axis(z)).normalized()
                 P.append(p + n * (0.75 + 0.75 * math.cos(z * 0.42 + q * 2.09)) + Vector((sg * max(0, 3 - z) * 0.35, max(0, 3 - z) * 0.5, 0)))
-            vine('Brama', ('kora_j', 'kora', 'mech')[q], P, 1.35 if q < 2 else 0.95, 0.5, 5, 13)
+            vine('Brama', ('kora_j', 'kora', 'mech')[q], P, 1.35 if q < 2 else 0.95, 0.5, 5, 10)
     # leaves breaking out of the braid's knot
     top = trunk_pt(27.0, math.pi / 2)
     for k in range(5):
@@ -1108,7 +1121,7 @@ def build_south_gate():
         fan('Brama', 'liscie_jasne' if k % 2 else 'liscie_b', [c + Vector((math.cos(j * 1.256) * 1.5, 0.3 * math.sin(j * 2), math.sin(j * 1.256) * 1.0)) for j in range(5)],
             c + Vector((0, 0.8, 0.2)))
     # the sill: flat stones from the hollow's floor down to the path
-    for (x, y, w, d, z) in ((-4.3, 21.0, 8.0, 5.0, 0.85), (4.2, 21.3, 8.2, 5.4, 0.8), (0.4, 25.9, 9.6, 4.0, 0.72), (-6.3, 26.0, 3.4, 3.4, 0.6),
+    for (x, y, w, d, z) in ((-4.3, 21.0, 8.0, 5.0, 0.85), (4.6, 21.3, 7.6, 5.4, 0.62), (0.4, 25.9, 9.6, 4.0, 0.72), (-6.3, 26.0, 3.4, 3.4, 0.6),
                             (7.0, 26.4, 3.2, 3.4, 0.6), (0.0, 29.6, 8.4, 2.8, 0.45)):
         slab(x, y, w / 2, d / 2, z, rr, 'kamien' if w > 4 else 'kamien_c')
     solid_box(0, 21.5, 7.6, 6.5, -2, 0.8)
@@ -1125,7 +1138,7 @@ def slab(x, y, hx, hy, top, rr, mat='kamien', part='Sciezka', yaw=0.0, n=7, moss
         e = 1 / max(abs(c), abs(s)) ** 0.6
         px, py = c * hx * q * e, s * hy * q * e
         R.append(Vector((x + px * 0.94, y + py * 0.94, top + rr.uniform(-0.04, 0.04))))
-        S.append(Vector((x + px * 1.05, y + py * 1.05, -0.6)))
+        S.append(Vector((x + px * 1.05, y + py * 1.05, top - 1.1)))
     b = G(part, mat)
     V, W = [b.verts.new(p) for p in R], [b.verts.new(p) for p in S]
     b.faces.new(V)
@@ -1138,6 +1151,32 @@ def slab(x, y, hx, hy, top, rr, mat='kamien', part='Sciezka', yaw=0.0, n=7, moss
 
 S_PATH = [(0.0, 30.0), (-0.5, 40.0), (1.5, 52.0), (5.0, 64.0), (7.5, 76.0), (6.5, 90.0)]
 N_PATH = [(0.0, -38.0), (-1.0, -50.0), (0.5, -64.0), (3.0, -78.0), (4.0, -88.0)]
+
+
+# the ground of the wood between the landing and the road (tools/world_audit.luau dump=): x -14 .. 18, y -88 .. -44, every 4
+NORTH = (
+    (2.9, 3.0, 3.0, 3.1, 3.3, 3.4, 3.5, 3.6, 3.7),
+    (3.2, 3.2, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.8),
+    (3.2, 3.2, 3.2, 3.3, 3.3, 3.3, 3.3, 3.4, 3.7),
+    (3.2, 3.1, 3.1, 3.1, 3.1, 3.0, 3.1, 3.2, 3.4),
+    (2.8, 2.8, 2.8, 2.8, 2.7, 2.7, 2.7, 2.8, 3.0),
+    (2.4, 2.3, 2.3, 2.1, 2, 2.0, 2.1, 2.3, 2.5),
+    (1.7, 1.6, 1.5, 1.3, 1.2, 1.2, 1.4, 1.6, 1.9),
+    (1.0, 0.9, 0.8, 0.6, 0.6, 0.6, 0.8, 1.0, 1.2),
+    (0.5, 0.3, 0.2, 0.2, 0.2, 0.2, 0.3, 0.4, 0.6),
+    (0.1, 0.0, 0, 0, 0, 0, 0.0, 0.1, 0.2),
+    (0, 0, 0, 0, 0, 0, 0, 0, 0.0),
+    (0, 0, 0, 0, 0, 0, 0, 0, 0),
+)
+
+
+def ground(x, y):
+    if y > -44:
+        return 0.0
+    u, v = min(max((x + 14) / 4, 0), 7.999), min(max((y + 88) / 4, 0), 10.999)
+    i, j = int(u), int(v)
+    a, b = (NORTH[j + q][i] * (1 - u + i) + NORTH[j + q][i + 1] * (u - i) for q in (0, 1))
+    return a * (1 - v + j) + b * (v - j)
 
 
 def path_pts(P, step):
@@ -1162,7 +1201,7 @@ def build_paths():
             e = Vector((-t.y, t.x, 0))
             w = w0 + (w1 - w0) * i / (len(pts) - 1)
             ql, qr = rr.uniform(0.85, 1.15) * w, rr.uniform(0.85, 1.15) * w
-            row = [b.verts.new(p + e * o + Vector((0, 0, z))) for o, z in ((-ql - 1.6, -0.7), (-ql, 0.2), (0, 0.28), (qr, 0.2), (qr + 1.6, -0.7))]
+            row = [b.verts.new(p + e * o + Vector((0, 0, z + ground(p.x + e.x * o, p.y + e.y * o)))) for o, z in ((-ql - 1.6, -0.7), (-ql, 0.3), (0, 0.36), (qr, 0.3), (qr + 1.6, -0.7))]
             if prev:
                 for k in range(4):
                     b.faces.new((prev[k], prev[k + 1], row[k + 1], row[k]))
@@ -1174,11 +1213,12 @@ def build_paths():
                 if rr.random() < 0.12:
                     continue
                 s = rr.uniform(1.15, 1.75)
-                slab(p.x + q + rr.uniform(-0.5, 0.5), p.y + rr.uniform(-0.6, 0.6), s, s * rr.uniform(0.7, 0.95), rr.uniform(0.42, 0.55), rr,
+                x, y = p.x + q + rr.uniform(-0.5, 0.5), p.y + rr.uniform(-0.6, 0.6)
+                slab(x, y, s, s * rr.uniform(0.7, 0.95), ground(x, y) + rr.uniform(0.42, 0.55), rr,
                      'kamien' if rr.random() < 0.65 else 'kamien_c', yaw=rr.uniform(0, 1), n=6, moss=rr.random() < 0.18)
     # two low roots lead along the path into the gate, the heart's veins in them
     for sg in (-1, 1):
-        P = [Vector((sg * 10.5, 25.0, 1.6)), Vector((sg * 11.5, 33.0, 0.9)), Vector((sg * 9.0 + 0.4, 43.0, 0.5)), Vector((sg * 10.0 + 3.0, 54.0, 0.35)), Vector((sg * 8.6 + 5.0, 64.0, -0.7))]
+        P = [Vector((sg * 10.5, 25.0, 1.6)), Vector((sg * 11.5, 33.0, 0.9)), Vector((sg * 9.0 + 0.4, 43.0, 0.5)), Vector((sg * 9.0 + 1.6, 48.0, 0.3)), Vector((sg * 9.6 + 2.0, 53.0, -0.9))]
         pts = vine('Brama', 'kora', P, 1.5, 0.5, 6, 12)
         vine('Zyly', 'zyla', [p + Vector((-sg * 0.25, 0, (1.5 - 1.0 * k / 12) + 0.02)) for k, p in enumerate(pts[1:11], 1)], 0.2, 0.08, 3, 8)
         for k in (2, 5, 8):
@@ -1206,7 +1246,7 @@ def stag(x, y, yaw, s=1.0, bow=0.0, seed=1):
         v.co.z = min(v.co.z, 1.55)
         v.co += Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), 0)) * 0.3
     # trunk of the body: haunch, belly, chest
-    T('kora_j', [(-3.0, 0, 5.4), (-2.2, 0, 6.0), (0, 0, 5.7), (2.0, 0, 6.2), (2.9, 0, 6.9)], 1.15, 1.35, 7, 6)
+    T('kora_j', [(-3.0, 0, 5.4), (-2.2, 0, 6.0), (0, 0, 5.8), (2.0, 0, 6.4), (3.1, 0, 7.6)], 1.35, 0.95, 7, 6)
     vine(P, 'kora', [V(-3.1, 0.2, 5.2), V(-1.4, 1.35, 6.4), V(0.4, 1.0, 5.0), V(2.6, 1.1, 6.9)], 0.42 * s, 0.34 * s, 4, 6)
     vine(P, 'kora', [V(-3.1, -0.2, 6.4), V(-1.2, -1.3, 5.2), V(0.6, -1.15, 6.5), V(2.8, -0.9, 6.0)], 0.42 * s, 0.34 * s, 4, 6)
     for (lx, ly, kn) in ((-2.4, 0.75, -0.7), (-2.2, -0.75, -0.35), (2.2, 0.7, 0.25), (2.5, -0.7, 0.75)):
@@ -1251,11 +1291,8 @@ def root_gate(x, y, half, h, yaw):
             a = yaw + k * 1.57 + 0.5
             f = P[0] + Vector((0, 0, 1.2))
             vine('Brama', 'kora', [f + Vector((0, 0, 2.2)), f + Vector((math.cos(a) * 2.2, math.sin(a) * 2.2, 0.7)), f + Vector((math.cos(a) * 4.0, math.sin(a) * 4.0, -0.8))], 0.75, 0.25, 4, 3)
-        for k in (5, 8):
-            q = pts[k]
-            fan('Mech_kepy', 'mech_j', [q + Vector((math.cos(j * 1.05) * 1.8, math.sin(j * 1.05) * 1.8, -0.5 if j % 2 else 0.1)) for j in range(6)], q + Vector((0, 0, 1.7)))
-        for (k, r_) in ((9, 2.3), (12, 2.6), (14, 2.0)):
-            clump(pts[k] + Vector((0, 0, 1.4)), r_, (1.25, 1.0, 0.75), 1, 300 + k + sg, 'liscie_b' if sg > 0 else 'liscie_a', 'Brama')
+        for (k, r_) in ((11, 2.2), (14, 2.5)):
+            clump(pts[k] + Vector((0, 0, 0.5)), r_, (1.25, 1.0, 0.75), 1, 300 + k + sg, 'liscie_b' if sg > 0 else 'liscie_a', 'Brama')
         for k, dr in ((8, 3.2), (10, 2.0)):
             hang_lamp(pts[k] - Vector((0, 0, 0.8)), dr, 1.0, 'grzyb')
         s = M @ Vector((sg * (half + 0.9), 0, 0))
@@ -1359,11 +1396,11 @@ def build_folk():
     """The homes and the work of the forest folk round the foot, the guardians, the way in from the south."""
     rr = random.Random(61)
     root_gate(6.6, 82.0, 9.5, 17.0, math.radians(6))
-    stag(-10.5, 66.0, math.radians(62), 1.0, 0.0, 1)
-    stag(23.5, 69.0, math.radians(112), 0.94, 1.6, 2)
-    nursery(23.0, 47.0, math.radians(100))
+    stag(-11.0, 56.0, math.radians(66), 1.0, 0.0, 1)
+    stag(18.5, 66.0, math.radians(108), 0.94, 1.6, 2)
+    nursery(22.5, 49.5, math.radians(100))
     # the round doors in the foot: by the heart's gate, on the east side and on the west one
-    for (deg, z, r, side) in ((118, 3.4, 2.9, -1), (194, 3.3, 2.7, 1), (-16, 3.2, 2.7, -1)):
+    for (deg, z, r, side) in ((130, 3.4, 2.9, -1), (194, 3.3, 2.7, 1), (-16, 3.2, 2.7, -1)):
         a = math.radians(deg)
         p = trunk_pt(z, a, max(outer_r(z + q, a + e) for q in (-1.5, 0) for e in (-0.05, 0, 0.05)) + 0.2)
         n = Vector((math.cos(a), math.sin(a), 0))
@@ -1372,7 +1409,7 @@ def build_folk():
         q = p + n * 4.0
         slab(q.x, q.y, 2.6, 1.8, 0.45, rr, 'kamien', yaw=a)
     # bees by the door on the south side
-    hives(-27.5, 36.5, math.radians(214))
+    hives(-13.0, 41.0, math.radians(196))
     # windows and hollows up the trunk, every side
     for deg, z, r in ((78, 37.0, 2.3), (118, 45.0, 1.5), (176, 36.5, 2.0), (212, 46.0, 1.4), (15, 40.0, 1.7), (-78, 36.0, 2.6), (-104, 49.0, 1.6), (-40, 45.0, 1.4)):
         a = math.radians(deg)
@@ -1394,20 +1431,23 @@ def porch(p, n, r):
 def build_bark():
     """Layers of torn bark on the trunk and the great roots, cushions of moss on what lies up, the brackets."""
     rr = random.Random(67)
-    doors = [(-90, 26.0, 13.0), (90, 28.0, 14.0), (118, 9.0, 8.0), (194, 9.0, 8.0), (-16, 9.0, 8.0)]
+    windows = [(78, 37), (118, 45), (176, 36.5), (212, 46), (15, 40), (-78, 36), (-104, 49), (-40, 45), (98, 53), (148, 41), (52, 33), (-8, 51), (-150, 42),
+               (-120, 12.5), (100, 31), (192, 31)]
+    doors = [(-90, 26.0, 13.0), (90, 28.0, 14.0), (130, 9.0, 8.0), (194, 9.0, 8.0), (-16, 9.0, 8.0)]
     for i in range(12):                                             # one column of slabs down every ridge
         c = math.radians(-90 + 30 * i)
         z = 3.0 + (i % 3) * 2.0
-        while z < 62:
+        while z < 52:
             h = rr.uniform(5.5, 9.0)
             a = c + twist(z + h / 2)
             deg = math.degrees(a)
             r = base_r(z)
             near = any(z < top and abs(math.remainder(deg - d, 360)) * math.pi / 180 * max(r, 18) < w for d, top, w in doors)
-            if not near and rr.random() < 0.9:
+            near = near or any(z - 3.5 < wz < z + h + 3 and abs(math.remainder(deg - d, 360)) < 17 for d, wz in windows)
+            if not near and rr.random() < 0.82:
                 plate('Kora', 'kora_j' if rr.random() < 0.6 else 'kora', trunk_surf(z, a + rr.uniform(-0.04, 0.04)), rr.uniform(1.6, 2.4) + r * 0.03, h, rr)
             z += h * rr.uniform(0.85, 1.2)
-    for z, deg, w in ((5, -40, 5), (4, 30, 5), (8, 168, 4), (6, 60, 5), (12, 100, 0), (9, -140, 4), (7, 135, 5), (14, 140, 4), (18, 52, 4), (20, 200, 4),
+    for z, deg, w in ((5, -40, 5), (4, 30, 5), (8, 168, 4), (6, 55, 3), (12, 100, 0), (9, -140, 4), (7, 135, 5), (14, 140, 4), (18, 52, 4), (20, 200, 4),
                       (12, 0, 4), (24, 128, 3), (39, 70, 3), (44, 160, 3), (34, -20, 3), (50, 20, 3), (5, 222, 5), (3, -65, 4)):
         if w:
             moss_mat(trunk_surf(z, math.radians(deg)), w, w * 0.62, rr, 4)
@@ -1427,6 +1467,25 @@ def build_bark():
             f = tube_surf(fr, int(k), 0.6 + q * 0.75 + j)
             P.append(f(0, 0, 0.15))
         vine('Kora', 'kora_j', P, 0.75, 0.3, 4, 14)
+        # toes: the foot parts into rootlets that grip the ground
+        p, _, _, _, r = fr[n - 2]
+        out_ = Vector((fr[n][0].x - fr[n - 5][0].x, fr[n][0].y - fr[n - 5][0].y, 0)).normalized()
+        for q, sp in enumerate((-1.25, -0.4, 0.45, 1.3)):
+            e = Matrix.Rotation(sp, 3, 'Z') @ out_
+            L = rr.uniform(6.0, 8.5) if j < 4 else 5.0
+            z0 = 4.6 + q % 2 * 1.4
+            f = min(fr, key=lambda t: abs(t[0].z - z0) + (99 if t[0].xy.length < 48 - (j == 4) * 10 else 0))[0]
+            vine('Korzenie_male', 'kora_j' if q % 2 else 'kora', [f + e * r * 0.3 + Vector((0, 0, 1.4)), f + e * (r + 1.2) + Vector((0, 0, 1.4 - z0 * 0.55)),
+                                                               Vector((f.x, f.y, 0.7)) + e * (r + L * 0.65), Vector((f.x, f.y, -1.4)) + e * (r + L)], 1.25, 0.35, 5, 5)
+        # brackets and moss on the outer slope, at a player's height and over it
+        k1 = n - 6
+
+        def on_foot(q, fr=fr, k1=k1, out_=out_):
+            s = tube_surf(fr, k1 + q, side_angle(fr, k1 + q, out_) + (0.35 if q % 2 else -0.3))
+            return s(0, 0, 0), (s(0, 0, 1) - s(0, 0, 0)).normalized()
+        shelves_on(on_foot, 2.3 if j < 4 else 1.7, 3, rr)
+        for q in (n - 8, n - 5):
+            moss_mat(tube_surf(fr, q, side_angle(fr, q, out_) + rr.uniform(0.5, 0.9) * (-1) ** q), 2.2, 2.6, rr, 3)
         # what hangs under the bow
         top = max(range(8, n), key=lambda k: fr[k][0].z)
         if j < 4:
@@ -1460,8 +1519,8 @@ def build_bark():
 def build_undergrowth():
     """Ferns, toadstools and moss where the roots meet the ground; the free places stay empty."""
     rr = random.Random(71)
-    spots = [(15, 34), (-13, 36), (31, 35), (14, 58), (-7, 58), (-33, 24), (-44, 26), (-31, 36), (36, 26), (47, 42), (39, 55), (-55, 14), (-47, 2), (-38, 6), (-50, -18),
-             (-41, -12), (-34, -24), (-24, -42), (-12, -42), (13, -41), (22, -34), (31, -22), (34, -12), (39, 4), (-58, 25), (-62, -2), (-56, -26), (16, 78), (-4, 77),
+    spots = [(15, 34), (-13, 36), (31, 35), (14, 58), (-7, 58), (-33, 24), (-44, 26), (-31, 36), (36, 26), (47, 42), (39, 55), (-47, 2), (-38, 6), (-50, -18),
+             (-41, -12), (-34, -24), (-24, -42), (-12, -42), (13, -41), (22, -34), (31, -22), (34, -12), (39, 4), (-58, 25), (-62, -2), (16, 78), (-4, 77),
              (15, -60), (-17, -57)]
     for i, (x, y) in enumerate(spots):
         fern(x + rr.uniform(-1, 1), y + rr.uniform(-1, 1), 0.0, rr.uniform(2.4, 3.8), rr, 6 if i % 2 else 5)
@@ -1472,7 +1531,7 @@ def build_undergrowth():
         mushroom(x, y, 0.0, h, h * 0.52, caps[i % 3], h > 2.5, (rr.uniform(-0.4, 0.4), rr.uniform(-0.4, 0.4)), h > 3.9)
     # cushions of moss on the ground along the foot
     for deg in range(0, 360, 15):
-        if min(abs(math.remainder(deg - d, 360)) for d in (-90, 90, 118, 194, -16)) < 17:
+        if min(abs(math.remainder(deg - d, 360)) for d in (-90, 90, 130, 194, -16)) < 17:
             continue
         a = math.radians(deg + rr.uniform(-4, 4))
         r = outer_r(0.6, a) + rr.uniform(-0.5, 1.5)
@@ -1504,7 +1563,7 @@ def build_stairs_gallery():
         deg = STAIR_A[0] + (STAIR_A[1] - STAIR_A[0]) * u
         z = 0.9 + (GAL_Z - 0.9) * u
         a = math.radians(deg)
-        r_in = max(max(outer_r(z, a + q) for q in (-0.1, -0.05, 0, 0.05, 0.1)) - 0.6, GAL_R0 + 1.0)
+        r_in = max(max(outer_r(z, a + q) for q in (-0.1, -0.05, 0, 0.05, 0.1)) + 0.2, GAL_R0 + 1.0)
         c = axis(z).lerp(Vector((c0.x, c0.y, z)), u)
         return c, radial(deg), z, r_in
 
@@ -1545,7 +1604,7 @@ def build_stairs_gallery():
         c = (a + b) / 2
         solid_box(c.x, c.y, 0.2, q, a.z + 3.4, b.z + 3.4, math.degrees(math.atan2(b.y - a.y, b.x - a.x)) - 90.0, 'ramp')
     # the gallery
-    n = 23
+    n = 21
     pts, prev = [], None
     for k in range(n + 1):
         deg = GAL_A[0] + (GAL_A[1] - GAL_A[0]) * k / n
@@ -1584,7 +1643,7 @@ def build_stairs_gallery():
         if k > 0:
             qo = c0 + pts[k - 1][1] * (pts[k - 1][2] - 0.25)
             beam('Galeria_K', 'belki', qo + Vector((0, 0, -0.7)), po + Vector((0, 0, -0.7)), 0.4, 0.55)
-        if k in (4, 8, 12, 16, 20):                                      # a lantern over the rail
+        if k in (3, 7, 11, 15, 19):                                      # a lantern over the rail
             box('Latarnie', 'metal', Matrix.Translation(po + Vector((0, 0, 4.4))), (0.14, 0.14, 1.6))
             lantern(po + Vector((0, 0, 6.2)), 0.8)
         elif k > 2 and k % 2:
@@ -1611,8 +1670,12 @@ def trunk_solids():
         if min(abs(math.remainder(m - d, 360)) for d in (-90, 90)) < 30:
             continue
         a = math.radians(m)
-        for z0, z1, zr, r0 in ((-4, 7.4, 3.4, 17.5), (7.4, 14.0, 8.6, 16.0), (14.0, 27.4, 17.0, 11.0)):
-            r = sum(outer_r(zr, a + q) for q in (-0.1, -0.05, 0, 0.05, 0.1)) / 5
+        bands = ((-4, 9.6, 3.4, 17.5), (9.6, 14.0, 9.6, 16.0), (14.0, 27.4, 17.0, 11.0))
+        if -60 < math.remainder(m, 360) < 30:                     # under the stair the flare in finer steps: no wall beside it
+            bands = ((-4, 3.2, 2.2, 17.5), (3.2, 6.4, 4.4, 17.5), (6.4, 10.0, 7.4, 17.0), (10.0, 14.0, 11.0, 16.0), bands[2])
+        for z0, z1, zr, r0 in bands:
+            r = [outer_r(zr, a + q) for q in (-0.1, -0.05, 0, 0.05, 0.1)]
+            r = min(r) if len(bands) > 3 else sum(r) / 5
             q = axis(zr)
             mx, my = q.x + math.cos(a) * (r + r0) / 2, q.y + math.sin(a) * (r + r0) / 2
             solid_box(mx, my, (r - r0) / 2, r * math.tan(math.radians(7.5)), z0, z1, m)
@@ -1642,6 +1705,7 @@ def root_solids():
 
 
 def deck_solids():
+    solid_cyl(-20.5, -10.0, 5.2, -3, 9.6)                          # the boulder that fills the nook between two roots
     solid_box(0, -24.5, 9.0, 8.5, -3, 1.3)
     solid_ramp((0, -37.4, 0.0), (0, -33.0, 1.3), 4.4)
     for x in (-8.3, 8.3):
@@ -1665,6 +1729,8 @@ def build_vines():
             p, t, nrm, bi, rad = fr[k]
             anchors.append((p - Vector((0, 0, rad * 0.85)), r.uniform(2.5, 5.0)))
     for k, (a0, L) in enumerate(anchors):
+        if k % 2 and L > 6:
+            continue
         n = 3 if L > 6 else 2
         w = 0.7
         prev = None
@@ -1691,7 +1757,7 @@ def build_stones():
     standing_stone(13.0, -58.0, 8.5, 2.4, (4, -95, 0), 2, 1)
     standing_stone(-30.0, -42.0, 7.0, 2.2, (0, -30, 0), 3, 2)
     # a few boulders at the stone feet
-    for (x, y, s, sd) in ((-14, -56, 1.6, 4), (13.5, -61.5, 1.3, 5), (-32, -39, 1.4, 6), (24, -40, 2.0, 7)):
+    for (x, y, s, sd) in ((-21, -11, 6.4, 9), (-14, -56, 1.6, 4), (13.5, -61.5, 1.3, 5), (-32, -39, 1.4, 6), (24, -40, 2.0, 7)):
         rr = random.Random(sd)
         vs = bmesh.ops.create_icosphere(G('Kamienie_K', 'kamien_c'), subdivisions=1, radius=s,
                                         matrix=Matrix.Translation((x, y, s * 0.3)) @ Matrix.Diagonal((1.3, 1, 0.7, 1)))['verts']
@@ -1732,6 +1798,10 @@ def settle(far=14.0):
     vs, ps = [], []
     for (part, mat), b in GEO.items():
         bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-4)
+        if part == 'Wnetrze':                                     # (the smooth wall needs few faces)
+            rim = {v for e in b.edges if len(e.link_faces) < 2 for v in e.verts}
+            bmesh.ops.dissolve_limit(b, angle_limit=math.radians(11), verts=[v for v in b.verts if v not in rim],
+                                     edges=[e for e in b.edges if not rim & set(e.verts)])
         bmesh.ops.triangulate(b, faces=b.faces[:])
         bmesh.ops.delete(b, geom=[f for f in b.faces if f.calc_area() < 1e-6], context='FACES')
         b.faces.index_update()
@@ -1777,7 +1847,7 @@ def settle(far=14.0):
             while stack:
                 f = stack.pop()
                 for lp in f.loops:
-                    if len(lp.edge.link_faces) == 2:
+                    if len(lp.edge.link_faces) == 2 and part != 'Oscieza':   # (the gates' jambs: each face for itself)
                         o = lp.link_loop_radial_next
                         if o.face.index not in sign:
                             sign[o.face.index] = sign[f.index] * (1 if o.vert != lp.vert else -1)
@@ -1805,6 +1875,25 @@ def settle(far=14.0):
 def mk_mat(name):
     hx, ro, em, rbx, _ = MATS[name]
     return kit.make_material('sp_' + name, hx, ro, 0.6 if name == 'metal' else 0.0, em)
+
+
+GROUPS = {                 # the parts merged into one mesh per colour (fewer MeshParts in the game)
+    'Drzewo': ('Pien_K', 'Oscieza', 'Kora', 'Konary_K', 'Konar_martwy_K', 'Wnetrze', 'Wnetrze_K', 'Rama_K', 'Dziuple', 'Serce', 'Zyly'),
+    'Korzenie': ('Korzenie_K', 'Korzenie_male', 'Brama', 'Straznicy'),
+    'Lud': ('Domki', 'Pomost_K', 'Schody_K', 'Galeria_K', 'Okna', 'Lampki', 'Sciezka', 'Kamienie_K', 'Kamienie_Runy'),
+    'Poszycie': ('Mech_kepy', 'Paprocie', 'Grzyby', 'Huby', 'Pnacza'),
+}
+
+
+def merge_parts():
+    for group, parts in GROUPS.items():
+        for part, mat in [k for k in GEO if k[0] in parts]:
+            src = GEO.pop((part, mat))
+            me = bpy.data.meshes.new('tmp')
+            src.to_mesh(me)
+            src.free()
+            G(group, mat).from_mesh(me)
+            bpy.data.meshes.remove(me)
 
 
 def objects(col):
@@ -1843,9 +1932,10 @@ def gnd(x, y):
     d = math.hypot(x, y)
     h = 7.0 * noise.noise(Vector((x * 0.004, y * 0.004, 0.5))) + 3.0 * noise.noise(Vector((x * 0.015, y * 0.015, 2)))
     h *= min(1.0, max(0.0, (d - 90) / 90))
-    if abs(x + 0.06 * y) < 14 and y < 0:  # trade road from the south
-        h *= 0.3
-    return h - 0.3
+    n = ground(x, y) * min(1.0, max(0.0, 1 - max(0.0, abs(x - 2) - 16) / 20)) if -95 < y < -44 else 0.0
+    if y <= -95:
+        n = 3.3 * max(0.0, 1 - (-95 - y) / 60)
+    return max(h * (0.3 if y < 0 and abs(x) < 20 else 1.0), n) - 0.02
 
 
 def scenery(sc):
@@ -1869,14 +1959,13 @@ def scenery(sc):
         for i in range(N):
             g.faces.new((vv[j][i], vv[j][i + 1], vv[j + 1][i + 1], vv[j + 1][i]))
     obj('teren', g, kit.haze_material('teren', '#4A6A3A', 1.0, dist=1400.0, haze=HAZE), smooth=True)
-    # dirt road up to the deck steps
+    # the main road before the north side
     g = bmesh.new()
     prev = None
-    for k in range(70):
-        y = -36 - k * 10
-        x = -0.06 * y
-        w = 5.5 + 0.6 * math.sin(k * 1.3)
-        q = (g.verts.new((x - w, y, gnd(x - w, y) + 0.12)), g.verts.new((x + w, y, gnd(x + w, y) + 0.12)))
+    for k in range(60):
+        x = -590 + k * 20
+        w = 6 + 0.6 * math.sin(k * 1.3)
+        q = (g.verts.new((x, -96 - w, gnd(x, -96 - w) + 0.15)), g.verts.new((x, -96 + w, gnd(x, -96 + w) + 0.15)))
         if prev:
             g.faces.new((prev[0], prev[1], q[1], q[0]))
         prev = q
@@ -1896,11 +1985,11 @@ def scenery(sc):
         d = math.hypot(x, y)
         if d < 108 + r.uniform(0, 30):
             continue
-        if y < 0 and abs(x + 0.06 * y) < 22 + r.uniform(0, 8):
+        if y > 0 and abs(x - 6) < 26 + r.uniform(0, 8) and d < 230:   # the way in from the south, the cameras' views
             continue
-        if -300 < y < -140 and -130 < x < 50:    # keep the wide camera's view open
+        if abs(y + 96) < 18 or (y < -90 and abs(x) < 60 and d < 190):
             continue
-        if x > 30 and y < -40 and d < 260:         # and the 3/4 camera's
+        if x > 20 and y > 20 and d < 210:
             continue
         if noise.noise(Vector((x * 0.01, y * 0.01, 7))) < -0.35:
             continue
@@ -1938,21 +2027,16 @@ def scenery(sc):
 
 
 def human(col, x, y, z, rot):
-    """5-stud stylised adventurer silhouette (scale reference only, render only)."""
+    """The red player, 5 studs tall (a scale for the renders only)."""
     b = bmesh.new()
     M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(rot, 4, 'Z')
-    for (cx, cy, cz, sx, sy, sz) in ((-0.32, 0, 1.05, 0.42, 0.45, 2.1), (0.32, 0, 1.05, 0.42, 0.45, 2.1),
-                                     (0, 0, 2.85, 1.25, 0.62, 1.7), (-0.82, 0, 2.7, 0.34, 0.36, 1.6),
-                                     (0.82, 0, 2.7, 0.34, 0.36, 1.6)):
-        bmesh.ops.create_cube(b, size=1.0, matrix=M @ Matrix.Translation((cx, cy, cz)) @ Matrix.Diagonal((sx, sy, sz, 1)))
-    bmesh.ops.create_icosphere(b, subdivisions=2, radius=0.48, matrix=M @ Matrix.Translation((0, 0, 4.25)))
-    bmesh.ops.create_cone(b, cap_ends=True, segments=8, radius1=0.95, radius2=0.55, depth=2.6,
-                          matrix=M @ Matrix.Translation((0, 0.22, 2.4)))  # cloak
-    me = bpy.data.meshes.new('czlowiek')
+    for (cx, cz, sx, sz) in ((-0.42, 1.0, 0.74, 2.0), (0.42, 1.0, 0.74, 2.0), (0, 2.95, 1.6, 1.95), (-1.12, 2.6, 0.55, 2.5), (1.12, 2.6, 0.55, 2.5), (0, 4.45, 1.0, 1.05)):
+        bmesh.ops.create_cube(b, size=1.0, matrix=M @ Matrix.Translation((cx, 0, cz)) @ Matrix.Diagonal((sx, 1, sz, 1)))
+    me = bpy.data.meshes.new('gracz')
     b.to_mesh(me)
     b.free()
-    me.materials.append(kit.make_material('czlowiek', '#4A4F60', 0.8, 0, 0))
-    o = bpy.data.objects.new('czlowiek_5studs', me)
+    me.materials.append(kit.make_material('gracz', '#C22A22', 0.6, 0, 0))
+    o = bpy.data.objects.new('gracz_5st', me)
     col.objects.link(o)
 
 
@@ -1977,13 +2061,14 @@ def render(sc, col, mats):
         pass
     sc.cycles.max_bounces = 4
     sc.render.threads_mode = 'FIXED'
-    sc.render.threads = 2
+    sc.render.threads = 1
     sc.render.resolution_x, sc.render.resolution_y = RES
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
-    sc.view_settings.exposure = 0.35
+    sc.view_settings.exposure = 0.6
     scenery(sc)
-    human(sc.collection, 1.5, -45.0, gnd(1.5, -45) + 0.1, math.radians(200))
+    for (x, y, z, r_) in ((4.5, 74.0, 0.3, 0.1), (7.8, -1.5, 0.8, 0.6), (5.5, -57.0, 0.4, 0.3), (-9.5, 24.5, GAL_Z, 0.4)):
+        human(sc.collection, x, y, z, r_)
     # low warm sun from the south-west, cool sky fill from the north-east
     sun_d = bpy.data.lights.new('sun', 'SUN')
     sun_d.energy = 2.6
@@ -1991,7 +2076,7 @@ def render(sc, col, mats):
     sun_d.color = (1.0, 0.6, 0.4)
     sun = bpy.data.objects.new('sun', sun_d)
     sc.collection.objects.link(sun)
-    elev, azim = math.radians(17), math.radians(-128)
+    elev, azim = math.radians(24), math.radians(118)
     dvec = Vector((math.cos(elev) * math.cos(azim), math.cos(elev) * math.sin(azim), math.sin(elev)))
     sun.rotation_euler = (-dvec).to_track_quat('-Z', 'Y').to_euler()
     fill_d = bpy.data.lights.new('fill', 'SUN')
@@ -1999,13 +2084,17 @@ def render(sc, col, mats):
     fill_d.color = (0.55, 0.65, 1.0)
     fill = bpy.data.objects.new('fill', fill_d)
     sc.collection.objects.link(fill)
-    fill.rotation_euler = (math.radians(40), 0, math.radians(140))
+    fill.rotation_euler = (math.radians(40), 0, math.radians(-30))
     warm = (1.0, 0.6, 0.3)
     cold = (0.45, 1.0, 0.9)
     for p in LANTERNS:
         point(sc, 'lantern', p + Vector((0, 0, -0.3)), 900, warm, 0.6)
-    point(sc, 'hollow', axis(0) + Vector((0, 0, 9)), 30000, warm, 3.0)
-    point(sc, 'hollow2', axis(0) + Vector((0, -8, 4)), 8000, warm, 2.0)
+    point(sc, 'hollow', axis(0) + Vector((0, -12, 9)), 3500, warm, 3.0)
+    point(sc, 'hollow2', axis(0) + Vector((9, -9, 4)), 1200, warm, 2.0)
+    point(sc, 'serce', HEART + Vector((0, 6.5, -3)), 5000, cold, 3.0)
+    point(sc, 'serce2', HEART + Vector((0, -7, -2)), 3500, cold, 3.0)
+    point(sc, 'prog', Vector((0, 30, 9)), 5000, cold, 3.0)
+    point(sc, 'drzwi', Vector((-24, 41, 6)), 1500, warm, 1.0)
     for p, e in COLD_LIGHTS:
         point(sc, 'chlod', p, e, cold, 2.0)
     for p in RUNE_LIGHTS:
@@ -2037,15 +2126,14 @@ def render(sc, col, mats):
     sc.collection.objects.link(cam)
     sc.camera = cam
     shots = {
-        1: ((-60.0, -245.0, 8.0), (0.0, 0.0, 64.0), 26),       # from the road, at distance
-        2: ((150.0, -185.0, 108.0), (0.0, -4.0, 60.0), 27),     # 3/4 from above (game camera ~35 deg)
-        3: ((-3.0, -82.0, 5.4), (0.0, -24.0, 17.0), 22),      # player eyes on the path, 5-stud figure ahead
+        1: ((11.0, 106.0, 7.6), (-0.5, 0.0, 22.0), 20),        # the way in from the south, through the gate of saplings
+        2: ((-3.0, -15.0, 6.4), (1.5, 9.0, 11.0), 15),         # inside, at the heart
+        3: ((-9.0, -88.0, 9.5), (1.0, 0.0, 20.0), 19),         # the north door, from the road
+        4: ((48.0, 112.0, 56.0), (-6.0, 14.0, 15.0), 22),       # from above, the south and the west side
     }
     for k in SHOTS:
         loc, tgt, lens = shots[k]
         cam.location = Vector(loc)
-        if k == 3:
-            cam.location.z = gnd(loc[0], loc[1]) + 5.4
         cam_d.lens = lens
         cam_d.clip_end = 8000
         cam_d.clip_start = 0.3
@@ -2064,6 +2152,7 @@ def main():
     col = bpy.data.collections.new('SercePuszczy')
     sc.collection.children.link(col)
     settle()
+    merge_parts()
     objs, mats = objects(col)
     if '--glb' in argv:
         bpy.ops.object.select_all(action='DESELECT')
