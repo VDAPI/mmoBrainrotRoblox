@@ -17,7 +17,15 @@ local OctoSim = {}
 -- Studs per FBX unit of the look in the game (the asset 5.06 studs wide x the kind's look scale, as tests/rigidmotion).
 OctoSim.SCALE = 7.3
 
-export type Dump = { bones: { [string]: OctoPose.Bone }, names: { string }, h: number, B: number, W: number }
+export type Dump = {
+	bones: { [string]: OctoPose.Bone },
+	names: { string },
+	h: number,
+	B: number,
+	W: number,
+	x0: number?, -- the box's middle (nil: over the root)
+	z0: number?,
+}
 
 -- The dump of `file` (tools/anim/rigs/<file>.json): bone heads scaled, identity rest frames (OctoPose reads positions).
 function OctoSim.load(file: string, scale: number?): Dump
@@ -32,14 +40,23 @@ function OctoSim.load(file: string, scale: number?): Dump
 		table.insert(names, b.name)
 	end
 	local size = raw.size or { 1, 1, 1 }
-	return { bones = bones, names = names, W = size[1] * k, h = size[2] * k, B = size[3] * k }
+	local mid = raw.centre or { 0, 0, 0 }
+	return {
+		bones = bones,
+		names = names,
+		W = size[1] * k,
+		h = size[2] * k,
+		B = size[3] * k,
+		x0 = mid[1] * k,
+		z0 = mid[3] * k,
+	}
 end
 
-function OctoSim.skeleton(dump: Dump): OctoPose.Skeleton
-	local rig = OctoRigs.find("caveSpider", function(name: string): boolean
+function OctoSim.skeleton(dump: Dump, model: string?): OctoPose.Skeleton
+	local rig = OctoRigs.find(model or "caveSpider", function(name: string): boolean
 		return dump.bones[name] ~= nil
 	end)
-	assert(rig, "no caveSpider map matches the dump")
+	assert(rig, `no {model or "caveSpider"} map matches the dump`)
 	return assert(OctoPose.skeleton(dump.bones, rig, 0), "no skeleton")
 end
 
@@ -56,10 +73,15 @@ export type Sim = {
 }
 
 function OctoSim.new(seed: number?): Sim
-	local dump = OctoSim.load("caveSpider_v2")
-	local skel = OctoSim.skeleton(dump)
-	local body: RigidMotion.Body = { h = dump.h, lift = 0, B = dump.B, W = dump.W, x0 = 0, z0 = 0, squash = false }
-	local rigid = assert(RigidMotion.new(body, "spider", seed or 7.3))
+	return OctoSim.of(OctoSim.load("caveSpider_v2"), "caveSpider", "spider", seed)
+end
+
+-- The look `model` of `dump` in the style `style`.
+function OctoSim.of(dump: Dump, model: string, style: string, seed: number?): Sim
+	local skel = OctoSim.skeleton(dump, model)
+	local x0, z0 = dump.x0 or 0, dump.z0 or 0
+	local body: RigidMotion.Body = { h = dump.h, lift = 0, B = dump.B, W = dump.W, x0 = x0, z0 = z0, squash = false }
+	local rigid = assert(RigidMotion.new(body, style, seed or 7.3))
 	local octo = OctoMotion.new(skel, seed or 7.3)
 	body.folds = OctoMotion.folds(octo, body)
 	return { rigid = rigid, octo = octo, skel = skel, posed = nil, x = 0, z = 0, yaw = 0, now = 0 }

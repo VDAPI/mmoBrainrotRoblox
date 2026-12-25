@@ -543,7 +543,7 @@ local MARKET_LANES: { Lane } = {
 	{ a = { 160, 94 }, b = { 160, 126 }, width = 5 },
 	{ a = { 124, 105 }, b = { 206, 105 }, width = 6 },
 	{ a = { 132, -2 }, b = { 132, 74 }, width = 3 },
-	{ a = { 220, 80 }, b = { 252, 110 }, width = 5 },
+	{ a = { 222, 82 }, b = { 247, 107 }, width = 5 },
 }
 local MARKET_SPOTS: { Point } = {
 	{ 138, 67 },

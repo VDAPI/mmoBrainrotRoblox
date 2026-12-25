@@ -22,9 +22,9 @@ function AreaAdvice.bandOf(area: Area, level: number): LevelBand.Band
 	return "white"
 end
 
--- Recommended: the player's level lies in [min - 1, max].
+-- Recommended: the player's level lies in [min - 1, max]. 2026-12-25: never a party ground (too hard alone).
 function AreaAdvice.isRecommended(area: Area, level: number): boolean
-	return level >= area.lv[1] - 1 and level <= area.lv[2]
+	return area.party == nil and level >= area.lv[1] - 1 and level <= area.lv[2]
 end
 
 -- Locked for the portal choice: the player is below the area's minimum level.

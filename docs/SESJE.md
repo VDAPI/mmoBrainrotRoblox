@@ -18859,7 +18859,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Skład i liczba potworów (2026-12-25)
 - 16 łowisk dostało `mix` (wioska kultu miała 67% węży, wąwóz niedźwiedzi 58% goblinów, urwiska wywern 79% bazyliszków). Dodatkowe stada: 5 łowisk Boru, 2 Wybrzeża, 4 Mroźnych Szczytów (`Data/HuntPacks`, `Data/Packs/frostpeak`). Najwięcej potworów w zasięgu 300 studów bez zmian (Łąki, 120).
-- Nowe rodzaje `shoreCrab` i `smuggler`: statystyki, łup, opis, styl ruchu `crab`. Do importu modelu krab ma wygląd z generatora. Bez Studio.
 
 ## Sprint pod lewym Shiftem (2026-12-25)
 - `Data/Keybinds`, `UI/Keybinds.shiftHeld` (cel, przeciąganie), `StatService` (Shift Lock wyłączony), `MovementController` (utrata okna kończy sprint), `keybinds.spec`, dane wiki. Bez Studio.
@@ -18874,6 +18873,16 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `NavController`: plan trasy raz na cel (w kawałkach po 3 ms), marsz od zakrętu do zakrętu; zakręt nie do przejścia jest pomijany, potem nowy plan, dopiero potem „nie mogę dojść”. `AutoGrindController`: ta sama ścieżka co przewodnik i wychodzenie z zacięcia (`WalkStall`).
 - Testy: `roadnet.spec` (NPC, jaskinie, łowiska: trasa między wszystkimi w krainie). Bez Studio.
 - Braki w danych dróg (trasa idzie tam na przełaj): od wylotu Wilczego Wąwozu (−440, −1212) i Ścieżki Przemytników (392, −1160) do dróg Mrocznego Boru, od Starej Sztolni (2400, −1360) do dróg Pustkowi.
+
+## Łowiska dla drużyny: mechanika (2026-12-25)
+- `Areas.Party`, `Data/PartyGrounds`, `Logic/PartyGround` (dziedzińce, wybór leczonego), `AreaSpawns.partyGround`, leczenie w `Entities/Monster` (`ability.heal`),
+  Elita po dziedzińcach w `MonsterService`, osobny łup w `LootService`, czaszka przy nazwie (`VariantMark`), ostrzeżenie w `ZoneBanner`, `tools/party_rates.luau`. Test: `partyground.spec`. Bez Studio.
+
+## Dzikie stada (2026-12-25)
+- `Data/Wilds`, `Logic/WildHerds`, `tools/wilds_gen.luau` → `Data/WildRoutes`: 152 stada na Owczych Pastwiskach, Podgórzu, w Dolinie Młyńskiej i na Wybrzeżu, poziomy 1–20. Test `wilds.spec` mówi, kiedy po zmianie terenu puścić generator.
+- Rośliny przy stadach są niskie (`Logic/LowCover`), żeby nie zasłaniały potworów.
+- W zasięgu 300 studów od takiego stada stoi najwyżej 75 potworów, a najgęstsze miejsce świata się nie zmieniło. `MonsterBudget.plan` przy 30 graczach: 0,85 → 0,89 ms (Lune). Bez Studio.
+
 
 ## Miasto: rondo na Rynku (2026-12-25)
 - `docs/miasto/tools/plan.py` (`moved`, `RONDO_PAVING`, `finish`), art `rynek-podloga` v4 (`city_rynek_floor_02`, do importu), `TownGen/Floor`, `TownFurniture.SCENES`, `RoadNet` (ring i odejścia), `QuestPlaces` (eskorta do Katedry), `FilmScenes` (Rynek). Krąg Kamieni obrócony schodami do ronda. Podgląd tylko w Blenderze, bez Studio.

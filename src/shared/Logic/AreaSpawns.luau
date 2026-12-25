@@ -26,6 +26,7 @@ local LevelCurves = require("./LevelCurves")
 local MapTerrain = require("./MapTerrain")
 local MonsterMind = require("./MonsterMind")
 local Monsters = require("../Data/Monsters")
+local PartyGrounds = require("../Data/PartyGrounds")
 local Rng = require("./Rng")
 local SpawnTypes = require("../Data/Spawns/Types")
 local WorldBossData = require("../Data/WorldBoss")
@@ -348,6 +349,9 @@ function AreaSpawns.region(def: AreaTypes.MapAreas, size: { x: number, z: number
 	local caves = caveCircles(def)
 	local lairs = AreaSpawns.reservedCircles(def) -- S149b: hideouts and the world boss's arena
 	for _, area in def.areas do
+		if area.party then
+			continue -- 2026-12-25: AreaSpawns.partyGround places its groups
+		end
 		local seed = if area.roll then `{area.id}#{area.roll}` else area.id
 		local rng = Rng.new(seedOf(seed))
 		local profile = AreaProfiles.get(area.profile)
@@ -420,6 +424,12 @@ function AreaSpawns.reservedCircles(def: AreaTypes.MapAreas): { AreaTypes.Circle
 	if def.map == WorldBossData.map then
 		for _, spot in WorldBossData.spots do
 			table.insert(out, { x = spot.x, z = spot.z, r = spot.r + AreaSpawns.LAIR_CLEARANCE })
+		end
+	end
+	-- 2026-12-25: the courtyards of the party grounds
+	for _, area in def.areas do
+		for _, c in (if area.party then area.party.courtyards else {}) :: { AreaTypes.Courtyard } do
+			table.insert(out, { x = c.x, z = c.z, r = c.r + AreaSpawns.LAIR_CLEARANCE })
 		end
 	end
 	-- 2026-12-23: the elites' places in the camps: their free circle alone (the camp's own groups stand beside it)
@@ -570,6 +580,83 @@ function AreaSpawns.lairs(def: AreaTypes.MapAreas): { Spawner }
 	local out: { Spawner } = {}
 	for _, lair in (def.lairs or {}) :: { AreaTypes.Lair } do
 		for _, s in AreaSpawns.lair(def.map, lair) do
+			table.insert(out, s)
+		end
+	end
+	return out
+end
+
+-- 2026-12-25: the spawners of a party hunting ground (Areas.Party), empty for any other area: the groups of every
+-- courtyard (`{area}_c{courtyard}_{n}`, whole and fixed: `lair` keeps the server from rolling, copying or dividing them),
+-- one in its middle or several on a ring PartyGrounds.GAP apart, turned until all stand on walkable ground; then the
+-- Elite (`{area}_elite`, court 0) on the area's top level, whose coming Logic/PartyGround decides.
+function AreaSpawns.partyGround(mapId: string, area: AreaTypes.Area): { Spawner }
+	local party = area.party
+	local out: { Spawner } = {}
+	if not party then
+		return out
+	end
+	local profile = AreaProfiles.PARTY
+	local function add(id: string, kinds: { string }, court: number, x: number, z: number)
+		local elite = court == 0
+		local level = levelRange(area.lv, kinds)
+		table.insert(out, {
+			id = id,
+			monster = kinds[1],
+			members = kinds,
+			variant = if elite then "elite" else "normal",
+			level = if elite then { min = level.max, max = level.max } else level,
+			position = {
+				x = math.floor(x + 0.5),
+				y = math.floor((MapTerrain.height(mapId, x, z) or 0) + 0.5),
+				z = math.floor(z + 0.5),
+			},
+			radius = 3,
+			count = #kinds,
+			respawn = if elite then { min = 0, max = 0 } else profile.respawn,
+			areaId = area.id,
+			lair = area.id,
+			court = court,
+			healer = if elite then nil else party.roles.healer,
+		})
+	end
+	local rng = Rng.new(seedOf(area.id))
+	for index, yard in party.courtyards do
+		local ring = if yard.groups > 1 then PartyGrounds.GAP / (2 * math.sin(math.pi / yard.groups)) else 0
+		local function at(n: number, turn: number): (number, number)
+			local angle = turn + n * 2 * math.pi / yard.groups
+			return yard.x + math.cos(angle) * ring, yard.z + math.sin(angle) * ring
+		end
+		local turn = rng:float(0, math.pi * 2)
+		for try = 0, 23 do
+			local ok = true
+			for n = 1, yard.groups do
+				local x, z = at(n, turn + try * math.pi / 12)
+				ok = ok and MapTerrain.walkable(mapId, x, z, AreaSpawns.CLIFF_CLEARANCE)
+			end
+			if ok then
+				turn += try * math.pi / 12
+				break
+			end
+		end
+		for n = 1, yard.groups do
+			local kinds: { string } = {}
+			for _, role in PartyGrounds.GROUPS[#out % #PartyGrounds.GROUPS + 1] do
+				table.insert(kinds, (party.roles :: any)[role])
+			end
+			local x, z = at(n, turn)
+			add(`{area.id}_c{index}_{n}`, kinds, index, x, z)
+		end
+	end
+	add(`{area.id}_elite`, { party.elite.kind }, 0, party.elite.x, party.elite.z)
+	return out
+end
+
+-- 2026-12-25: the spawners of every party hunting ground of a region map, in data order.
+function AreaSpawns.partyGrounds(def: AreaTypes.MapAreas): { Spawner }
+	local out: { Spawner } = {}
+	for _, area in def.areas do
+		for _, s in AreaSpawns.partyGround(def.map, area) do
 			table.insert(out, s)
 		end
 	end

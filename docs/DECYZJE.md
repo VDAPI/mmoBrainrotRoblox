@@ -9125,6 +9125,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 („Idź do” po ścieżkach, właściciel): każdy marsz idzie po sieci dróg świata (`Logic/RoadNet`), także w obrębie jednej mapy. Skrót tylko, gdy ścieżka jest ponad 2,2× dłuższa (`RoadNet.OFF_ROAD`; właściciel: „2,5× czy ileś, ustal sensownie”; w danych połowa par miejsc ma 1,3×, 3% ponad 1,9×), cel do 700 studów i da się przejść z ominięciem wody, skarp i budynków; teren potworów powyżej poziomu postaci liczy się podwójnie. Cel do 45 studów bez przeszkód: prosto.
 - 2026-12-25: skróty przełęczami i tunelami ważą 4× zamiast 3× (`MapRoute.SHORTCUT_COST`), bo drogi do przełęczy liczą się teraz naprawdę, a nie po prostej.
 
+- 2026-12-25 (łowiska dla drużyny): całe łowisko robi pole `party` w `Data/Areas`; żadne żywe jeszcze go nie ma (Twierdza Kultu czeka na
+  teren). Mnożniki to rekord `AreaProfiles.PARTY` w istniejącym systemie profili, stałe grupy idą drogą kryjówek (`lair` spawnera = id
+  łowiska). Życie x2, EXP x1,6 (bez niego 2–3 osoby miałyby mniej EXP niż na zwykłym), złoto x0,8, szansa i materiały x0,4, bo każdy
+  z drużyny losuje łup osobno; najwyższa rzadkość x2,5. Pula drużynowa bez zmian. Bez Auto Polowania i poleceń w portalu.
+- 2026-12-25 (potwory): właściciel chce potworów z każdej strony, poza terenami użytkowymi. Otwarty teren ma luźne stada po 2–3 (`Data/Wilds`), 44 study od pól; pola, wsie, NPC, postoje, drogi i łowiska są od nich wolne. Trasy są policzone z góry (`Data/WildRoutes`), więc start gry za nie nie płaci. Bór, Pustkowia i Szczyty czekają na powiększony teren.
+
+
 - 2026-12-25 (Rynek, właściciel: „główna fontanna na samym środku ścieżek, okrągłe rondo, czyste połączenie”): Pomnik Założyciela stoi na skrzyżowaniu
   (196, 56), wokół ring z płyt i 8 prostych odejść z krawężnikami. Domy i ogrody miasta zostają: `plan.py` układa je po staremu, a `finish()` przestawia Rynek na końcu.
   „Idź do” obchodzi fontannę po ringu (`RoadNet`).
@@ -9136,3 +9143,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (chyba że trwają ponad 2 s), a `StateController` na końcu (`Last`), żeby stan z serwera zastał wszystkich słuchaczy.
 - 2026-12-25: gdy klient padnie przy starcie, ekran wczytywania mówi o tym i daje „Wejdź ponownie” (`ReplicatedFirst/Gate/Stall`: 15 s po błędzie, 40 s bez znaku życia, 180 s ciszy serwera). Nie pokazuje się, gdy gra jest gotowa.
 - 2026-12-25 (R43, krytyk): każde odejście ronda dochodzi do ulicy albo budynku (południowo-wschodnie skręca do Łowieckiej); pod skałą Wielkiej Kuźni rumowisko (`TownSlopes.SCREE`) i ziemia zamiast trawnika.
+- 2026-12-25 (potwory): krab skalny wchodzi do Zatoki Krabów (65%, reszta wrony), jego model jest w grze. Ropuchy z zatoki znikają.
