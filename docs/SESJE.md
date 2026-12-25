@@ -18772,3 +18772,4 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Lagi, 2026-12-25: wyciek przy streamingu
 - `Util/Streamed` (`tests/streamed.spec`), `QuestAnchorController`, `BossGateController`, `FieldWatchController`, `NpcAnimController`, `GatherController`, `TownFxController`. Bez Studio.
+- Po pomiarze b4d0fb1e: `Animation/ExternalTime` i `Stopwatch` (paczka Fusion), `TownFxController.animateGlimmer`, `AnimationController.step` (`REST_EVERY`). Bez pomiaru w Studio.
