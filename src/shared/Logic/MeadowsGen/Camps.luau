@@ -8,8 +8,6 @@
 
 local Areas = require("../../Data/Areas/meadows")
 local Kit = require("./Kit")
-local Palette = require("../TownGen/Palette")
-local Parts = require("../TownGen/Parts")
 
 local o = Kit.o
 local sites = assert(Areas.sites, "meadows sites")
