@@ -134,7 +134,8 @@ describe("Szepczące Łąki round the city: the lands", function()
 
 	it("no land overlaps a map's square or another land, and each one touches the city's square", function()
 		local lands = Lands.active(true)
-		expect(#lands).toBe(5)
+		-- (2026-12-25: with the lands of the other maps, which touch their own squares)
+		expect(#lands).toBe(6)
 		for i, land in lands do
 			for id, def in Maps.byId do
 				local at = WorldLayout.offset(id, true) or { x = def.offset.x, z = def.offset.z }

@@ -39,6 +39,7 @@ local SITES: { [string]: Site } = {
 	-- before: `courtyardWest`)
 	greatTombs = { x = -62, z = 470, rot = 0 },
 	sunkenTemple = { x = 330, z = 500, rot = 0 }, -- the long hall of columns half under the sand
+	sunkenKing = { x = -436, z = 396, rot = 150 }, -- a colossus up to its chest in the western dunes, seen from the road
 	carvedTombs = { x = -430, z = 655, rot = 0 }, -- the facades in the scarp
 }
 
@@ -47,7 +48,7 @@ local ROADS: { AreaTypes.Road } = {
 	{
 		-- stylua: ignore
 		points = {
-			-776, 236, -712, 236, -640, 228, -566, 186, -490, 128, -396, 96, -300, 84, -200, 62, -100, 52, 10, 48,
+			-776, 227, -712, 236, -640, 228, -566, 186, -490, 128, -396, 96, -300, 84, -200, 62, -100, 52, 10, 48,
 			104, 34, 158, -4, 172, -56, 172, -120, 172, -190,
 		},
 		width = 14,
@@ -66,8 +67,8 @@ local ROADS: { AreaTypes.Road } = {
 	-- 3 the old royal road: from the square's crags over the black plain, by the western breach into the canyon
 	{
 		-- stylua: ignore
-		points = { -776, -300, -712, -300, -648, -320, -588, -372, -520, -424, -450, -446, -398, -446 },
-		width = 12,
+		points = { -776, -284, -712, -300, -648, -320, -588, -372, -520, -424, -450, -446, -398, -446 },
+		width = 14,
 		material = "Pavement",
 	},
 	-- 4 out of the canyon over the upland and down the Black Valley, back to the main road
@@ -124,10 +125,10 @@ local ASH_ROAD: AreaTypes.Area = {
 	lv = { 61, 69 }, -- S93: 67 -> 69 (a second hunting ground on 68-69)
 	kinds = { "basilisk", "wyvern" },
 	mix = { basilisk = 0.6, wyvern = 0.4 },
-	rect = { -700, -900, -24, 0 },
-	groups = 14,
+	rect = { -700, -900, -24, -56 },
+	groups = 16,
 	profile = "gold", -- S33: robbed caravans along the road
-	arrive = { x = -334, z = -20 }, -- before the canyon's mouth
+	arrive = { x = -683, z = -309 }, -- (Logic/AreaArrival) on the old royal road, coming from the square
 	landmark = { x = SITES.basiliskCauldron.x, z = SITES.basiliskCauldron.z },
 	decor = "royalroad",
 }
@@ -139,8 +140,8 @@ local TOMBS: AreaTypes.Area = {
 	kinds = { "desertMummy", "basilisk" },
 	mix = { desertMummy = 0.65, basilisk = 0.35 },
 	rect = { -700, 120, 660, 920 },
-	groups = 18,
-	arrive = { x = 2, z = 128 }, -- on the tomb road
+	groups = 24,
+	arrive = { x = -1, z = 135 }, -- on the tomb road
 	landmark = { x = SITES.greatTombs.x, z = SITES.greatTombs.z },
 	decor = "necropolis",
 }
@@ -150,10 +151,10 @@ local CITADEL: AreaTypes.Area = {
 	id = "ashen_lavacitadel",
 	nameKey = "area.ashen_lavacitadel",
 	lv = { 62, 68 },
-	kinds = { "ashOrc", "fireImp", "darkCultist", "magmaGolem" },
+	kinds = { "ashOrc", "fireImp", "darkCultist" },
 	rect = { -24, -620, 400, 20 },
 	groups = 0, -- the party record's own
-	arrive = { x = 172, z = -88 }, -- on the way up, well before the gate
+	arrive = { x = 172, z = -90 }, -- on the way up, well before the gate
 	landmark = { x = SITES.lavaCitadel.x, z = -190 },
 	decor = "warcamp",
 	party = {
@@ -176,7 +177,7 @@ do
 	local p = ROADS[1].points
 	for i = 1, #p - 3, 2 do
 		local ax, az, bx, bz = p[i], p[i + 1], p[i + 2], p[i + 3]
-		if az > -60 then
+		if az > -50 then
 			local n = math.ceil(math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2) / 40)
 			for k = 0, n - 1 do
 				local x, z = ax + (bx - ax) * k / n, az + (bz - az) * k / n
@@ -195,6 +196,7 @@ local areas: AreaTypes.MapAreas = {
 			{ x = SITES.emberInn.x, z = SITES.emberInn.z, r = 118 },
 			{ x = SITES.emberWagon.x, z = SITES.emberWagon.z, r = 60 },
 			{ x = SITES.greatTombs.x, z = SITES.greatTombs.z, r = 134 }, -- (Data/WorldModels desert_tombs)
+			{ x = SITES.sunkenKing.x, z = SITES.sunkenKing.z, r = 30 },
 			{ x = SITES.sunkenTemple.x, z = SITES.sunkenTemple.z - 34, r = 40 },
 			{ x = SITES.sunkenTemple.x, z = SITES.sunkenTemple.z + 34, r = 40 },
 			{ x = SITES.carvedTombs.x - 66, z = SITES.carvedTombs.z + 12, r = 34 },
@@ -476,11 +478,12 @@ local shape: ShapeTypes.Shape = {
 		{ minSlope = 20, theme = { "upland", "citadel", "ash" }, mat = "Slate" },
 		{ theme = "upland", gorge = true, minNoise = 0.55, mat = "Ground" },
 		{ theme = "upland", gorge = true, mat = "Asphalt" },
-		{ theme = "upland", minNoise = 0.6, mat = "Basalt" },
-		{ theme = "upland", maxNoise = 0.28, mat = "Slate" },
-		{ theme = "upland", mat = "Asphalt" },
-		{ theme = "citadel", minNoise = 0.52, mat = "Basalt" },
-		{ theme = "citadel", mat = "Asphalt" },
+		-- (black rock with ash in its hollows; the canyon's floor above stays the lighter ash, so its line shows)
+		{ theme = "upland", minNoise = 0.66, mat = "Asphalt" },
+		{ theme = "upland", maxNoise = 0.24, mat = "Slate" },
+		{ theme = "upland", mat = "Basalt" },
+		{ theme = "citadel", minNoise = 0.64, mat = "Asphalt" },
+		{ theme = "citadel", mat = "Basalt" },
 		{ theme = "ash", minNoise = 0.66, mat = "Ground" },
 		{ theme = "ash", maxNoise = 0.26, mat = "Basalt" },
 		{ theme = "ash", mat = "Asphalt" },
@@ -610,12 +613,12 @@ local shape: ShapeTypes.Shape = {
 	},
 	-- glowing cracks at the foot of the canyon's walls and on the climb, clear of the roads
 	cracks = {
-		{ points = { -372, -96, -368, -150, -374, -206, -382, -262 }, width = 6, depth = 2.5, glow = true },
-		{ points = { -304, -170, -314, -230, -320, -286, -344, -332 }, width = 6, depth = 2.5, glow = true },
-		{ points = { -426, -350, -430, -400, -438, -420 }, width = 6, depth = 2.5, glow = true },
+		{ points = { -370, -96, -366, -150, -368, -206, -374, -256 }, width = 6, depth = 2.5, glow = true },
+		{ points = { -310, -170, -322, -230, -332, -280, -346, -314 }, width = 6, depth = 2.5, glow = true },
+		{ points = { -418, -340, -424, -372, -420, -400 }, width = 6, depth = 2.5, glow = true },
 		{ points = { -376, -478, -354, -494, -362, -526 }, width = 5, depth = 2.5, glow = true },
-		{ points = { -310, -520, -286, -580, -270, -624, -274, -668 }, width = 6, depth = 2.5, glow = true },
-		{ points = { -330, -590, -334, -640, -346, -676, -366, -700 }, width = 6, depth = 2.5, glow = true },
+		{ points = { -312, -526, -294, -580, -280, -624, -284, -660 }, width = 6, depth = 2.5, glow = true },
+		{ points = { -330, -596, -332, -640, -342, -676, -358, -698 }, width = 6, depth = 2.5, glow = true },
 		{ points = { -252, -742, -262, -780, -292, -806, -330, -808 }, width = 6, depth = 2.5, glow = true },
 		{ points = { -372, -760, -364, -784, -340, -796 }, width = 5, depth = 2, glow = true },
 		-- over the black plain towards the breach

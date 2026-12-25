@@ -7659,6 +7659,34 @@ for _part in ('gate', 'yard', 'ritual', 'keep'):
 PREPARED['world_cult_fortress_ritual_01']['fx'] = [{'kind': 'fire', 'p': (0, -36, 2), 'color': '#A860FF'}]
 PREPARED['world_cult_fortress_keep_01']['fx'] = [{'kind': 'smoke', 'p': (103.6, 51.2, 36), 'color': '#4E4A58'}]
 # (end twierdza-kultu)
+# prepared: cytadela-lawy
+def citadel_piece(part):
+    """The Lava Citadel's four files: the art's own lists of what is solid and what gives light, as the cult's fortress."""
+    def f(objs, spec):
+        ns = art_namespace('cytadela-lawy/build.py')
+        ns['build_scene']()
+        spec['lights'] = [light(p, rng, bright, color, lamp=lantern) for p, rng, bright, color, _, lantern in ns['LAMPS'][part]]
+        return art_solids({'SOLIDS': ns['SOLIDS'][part]})
+    return f
+
+
+CITADEL_MATS = dict(
+    PREPARED_MATS, baz='Basalt', baz2='Basalt', baz3='Basalt', golem='Slate', golem2='Slate', plyta='Slate', plyta2='Slate', plyta3='Slate',
+    zel='Metal', zel2='Metal', rdza='CorrodedMetal', rdza2='CorrodedMetal', stal='Metal', skora='Fabric', skora2='Fabric', skora3='Fabric', drewno='Wood',
+    drewno2='Wood', sznur='Fabric', popiel='Fabric', popiel2='Fabric', znak='Fabric', kosc='SmoothPlastic', zuzel='Slate', mrok='SmoothPlastic',
+    lawa='Neon', lawa2='Neon', zar='Neon', okno='Neon')
+CITADEL_GLOW = ['cytadela_' + m for m in ('lawa', 'lawa2', 'zar', 'okno', 'znak', 'zuzel', 'sznur', 'mrok')]
+# Pustkowia, the orcs' and golems' Lava Citadel (ashen_lavacitadel, 62-68, a party ground), 2026-12-25: four files at one origin,
+# on the axis of the way in at the courtyards' level; the gate at -Y. Placed by art/zespol/swiat/cytadela-lawy/wstaw.py.
+for _part in ('gate', 'yard', 'forge', 'keep'):
+    PREPARED['world_lava_citadel_%s_01' % _part] = {
+        'art': 'cytadela-lawy/v01_%s.glb' % _part, 'source': 'swiat.cytadela-lawy v01', 'prefix': 'cytadela',
+        'drop': ['world_lava_citadel_%s_01__ref' % _part], 'mats': CITADEL_MATS, 'shadowless': CITADEL_GLOW,
+        'collide_fn': citadel_piece(_part),
+    }
+PREPARED['world_lava_citadel_forge_01']['fx'] = [{'kind': 'smoke', 'p': (-103, -41.5, 72), 'color': '#3E3638'}]
+PREPARED['world_lava_citadel_keep_01']['fx'] = [{'kind': 'smoke', 'p': (10, 193, 188), 'color': '#3E3638'}]
+# (end cytadela-lawy)
 
 for _name, _spec in PREPARED.items():
     if not ONLY or _name in ONLY:

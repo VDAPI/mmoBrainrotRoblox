@@ -121,4 +121,11 @@ PREPARED.cult_fortress_ritual = {}
 PREPARED.cult_fortress_keep = {}
 -- (end twierdza-kultu)
 
+-- prepared: cytadela-lawy
+PREPARED.lava_citadel_gate = {} -- four files of one art at one origin (tests/world_lava_citadel.spec)
+PREPARED.lava_citadel_yard = {}
+PREPARED.lava_citadel_forge = {}
+PREPARED.lava_citadel_keep = {}
+-- (end cytadela-lawy)
+
 return PREPARED
