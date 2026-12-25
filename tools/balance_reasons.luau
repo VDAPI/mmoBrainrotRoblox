@@ -338,6 +338,7 @@ local M = {
 		["Data/Kit"] = "wygląd", -- W02: asset kit models for the generators' props
 		["Data/KitColors"] = "wygląd", -- miasto R03: colours of the Blender kit models (generated)
 		["Data/KitMarks"] = "wygląd", -- 2026-12-25: marker cubes of the Blender kit models (generated)
+		["Data/LandDefs"] = "wygląd", -- 2026-12-25: the list of the lands' data files (Data/Lands/*)
 		["Data/LowCover"] = "wygląd", -- 2026-12-25: where the plants stay low, so nothing hides the monsters
 		["Data/Locomotion"] = "wygląd", -- W08: base motion clips of player characters
 		["Data/BodyLooks"] = "wygląd", -- W09: the base body, its scale and the Roblox hairstyles
@@ -14213,6 +14214,10 @@ do
 	add(
 		"Wilds:*",
 		"new table (owner 2026-12-25: monsters on every side and on most of the land, except where people live and trade): loose herds of 2-3 round the city, over Mill Vale and the coast, one per 90-140 studs square of free land, levels rising away from the gates (1-16, the coast 10-20), the hunting grounds' 60 s respawn; at most 70 within 300 studs"
+	)
+	add(
+		"Areas/meadows:areas[meadows_banditroad]*",
+		"the ground moved to its own land (Zbójecki Kanion, Data/Lands/banditlands): bandits and kobolds 10-15 instead of 9-14, the step between the Old Forest and the goblins"
 	)
 end
 

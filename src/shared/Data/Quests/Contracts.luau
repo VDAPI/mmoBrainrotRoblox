@@ -147,7 +147,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_banditroad",
-		objectives = { { type = "kill", n = 8, monster = "koboldMiner", area = "meadows_banditroad" } },
+		objectives = { { type = "kill", n = 9, monster = "koboldMiner", area = "meadows_banditroad" } },
 		reward = {
 			exp = 1903,
 			gold = 60,
@@ -196,8 +196,8 @@ local LIST: { Types.ContractQuest } = {
 		level = 15,
 		category = "contract",
 		map = "meadows",
-		area = "meadows_goblincamp",
-		objectives = { { type = "kill", n = 16, monster = "goblinScout", area = "meadows_goblincamp" } },
+		area = "meadows_banditroad",
+		objectives = { { type = "kill", n = 14, monster = "bandit", area = "meadows_banditroad" } },
 		reward = { exp = 4071, gold = 80, marks = 3 },
 	},
 	{
@@ -215,7 +215,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_goblincamp",
-		objectives = { { type = "kill", n = 9, monster = "koboldMiner", area = "meadows_goblincamp" } },
+		objectives = { { type = "kill", n = 18, monster = "goblinScout", area = "meadows_goblincamp" } },
 		reward = { exp = 5155, gold = 88, marks = 3 },
 	},
 	{

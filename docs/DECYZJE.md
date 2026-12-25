@@ -9136,3 +9136,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (łowiska na ziemiach wokół miasta): łowisko ziemi pisze się w `Data/Lands/<ziemia>` (`areas.areas`, współrzędne ziemi), a `Data/Areas`
   podaje je mapie w jej współrzędnych (`byMap`); teren i drogi czyta się z `Areas.square` / `Areas.groundAt`. Nową ziemię dopisuje się do
   `Data/LandDefs`. Grupy budzą się dopiero, gdy ich ziemia jest zbudowana. Jaskiń na ziemiach nie ma, siedziba bossa potrzebuje `place`.
+- 2026-12-25 (Zbójecki Kanion): `meadows_banditroad` (10–15) dostał własną ziemię `banditlands` na południe od Łąk i na wschód od Doliny Młyńskiej,
+  a z nim obóz bandytów, rozbity wóz i Lucjan. Handlowy Trakt idzie przez nią do Doliny Młyńskiej i tam łączy się z Nadmorskim Traktem, bo kwadrat
+  wybrzeża jej nie dotyka. Osada nad kanionem nie ma potworów i ma tylko miejsce pod postój wozu. Północny zachód czeka na Żabie Oczko.
