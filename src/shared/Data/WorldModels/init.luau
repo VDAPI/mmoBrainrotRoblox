@@ -311,11 +311,8 @@ local PLACEMENTS: { Placement } = {
 		role = "pass",
 		way = { id = "wilczy_wawoz", at = { 11, 0.3 } },
 		ground = { samples = { { 0, -6 }, { 0, 0 }, { 0, 6 } }, sink = 0.2 },
-		-- the tower's and the booth's feet cut level into the gorge's walls
-		pads = {
-			{ x = -18, y = 0, rIn = 9, rOut = 13, h = 0, material = "Rock" },
-			{ x = 20, y = -14.5, rIn = 7, rOut = 11, h = 0, material = "Rock" },
-		},
+		-- (v03: the tower on the gorge's level right side, the bastion and the stair let into its walls: no pads)
+		pads = {},
 		persistent = false,
 		gate = { width = 16, height = 14 },
 	},

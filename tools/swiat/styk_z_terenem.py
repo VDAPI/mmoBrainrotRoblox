@@ -32,7 +32,7 @@ from world_audit_mesh import ART, load  # noqa: E402
 
 # the first models, whose GLBs are not in do_importu, and what the game drops of them (tools/kit/world_models.py)
 EARLY = {'world_windmill_01': 'wiatrak/v01', 'world_heart_tree_01': 'serce-puszczy/v03',
-         'world_gorge_tower_01': 'wieza-wawozu/v02', 'world_burnt_ford_01': 'spalony-brod/v01',
+         'world_burnt_ford_01': 'spalony-brod/v01',
          'world_ash_guardians_01': 'posagi-schodow/v01'}
 DROPPED = ('schody_brama', 'Straz', 'straz_')
 AIRY = ('dym', 'mgla', 'mgie', 'para_', 'iskr', 'piana', 'nietoperz', 'kruk', 'ptak', 'pyl', 'cien', 'blask', 'ogien', 'plomien',

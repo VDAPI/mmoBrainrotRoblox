@@ -295,24 +295,23 @@ SPECS = {
         'transparent': {'Iglica_lod': 0.4},
         'collide': [],
     },
-    # Wilczy Wąwóz: the watchtower and the gate over the road (v02); the gate's passage 17.6 wide, wing walls into the
-    # gorge's walls so the gate is the only way through
+    # Wilczy Wąwóz: the guards' tower on the gorge's right side, the gate to the bastion in the left cliff (v03): the
+    # passage 17.6 wide; the stone stair, the guards' room, the gate's walk, the timber stair and the crown are walked
     'world_gorge_tower_01': {
-        'art': 'wieza-wawozu/v02.glb', 'source': 'swiat.wieza-wawozu v02',
+        'art': 'wieza-wawozu/v03.glb', 'source': 'swiat.wieza-wawozu v03',
         'rename': prefixed('wieza'),
-        'lamps': {'wieza_ogien': (16, 1.3), 'wieza_okno': (10, 0.8)},
-        'lights': [light((-22.5, -4.5, 48.0), 60, 2.5, '#FF8A3A')],  # the signal brazier
-        'collide': [
-            box((-24, -12), (-6, 6), (0, 44)),  # the tower
-            box((-12, -8.8), (-3.4, 3.4), (0, 17.4)),  # the left gate post against the tower
-            box((8.8, 13.8), (-4.4, 4.4), (0, 17.4)),  # the right post and pillar
-            box((-12, 13.8), (-5, 4.4), (16, 31)),  # the gatehouse storey over the passage (lintel 16)
-            box((-8.8, -8.2), (3.6, 12.5), (0, 14)),  # the open gate leaves along the passage walls
-            box((8.2, 8.8), (3.6, 12.5), (0, 14)),
-            box((16, 24), (-19, -10), (0, 14)),  # the guards' booth
-            box((-34, -24), (-3, 3), (0, 30)),  # wing walls into the gorge's sides
-            box((13.8, 34), (-3, 3), (0, 30)),
-        ],
+        'drop': ['world_gorge_tower_01__ref'],
+        'mats': dict([('%s%d' % (k, n), MAT[k]) for k in ('k_dark', 'k_light', 'k_mid', 'k_v', 'fuga') for n in range(2, 7)],
+                     sztandar2='Fabric', dach2='RoofShingles', skala='Rock', skala2='Rock', rzezba='Slate', woda='Glass',
+                     papier='Fabric', szczelina='Slate', siano='Grass'),
+        'lamps': {'wieza_ogien': (16, 1.3)},
+        'shadowless': ['wieza_ogien', 'wieza_plomien', 'wieza_zar', 'wieza_okno'],
+        'lights': [light((22.9, -1.7, 46.0), 60, 2.5, '#FF8A3A', lamp=False),  # the signal fire
+                   light((12.9, -18.6, 4.5), 24, 1.6, '#FF9950', lamp=False),  # the fire at the foot
+                   light((17.2, -2.4, 24.0), 18, 1.4, '#FF9950', lamp=False)],  # the hearth
+        'fx': [{'kind': 'smoke', 'p': (22.9, -1.7, 51.0), 'color': '#5A5A60'}],
+        'collide': [],
+        'collide_fn': lambda objs, spec: art_namespace('wieza-wawozu/build.py')['collision'](box, ramp, cyl),
     },
     # Spalony Bród: the burnt bridge beside the ford (v01); the road runs along the ford's stones (x 24 .. 28)
     # Popielne Schody: the two guardians flanking the stairs' foot (v01; the stair-and-gate set stays out)

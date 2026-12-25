@@ -7,6 +7,16 @@ Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już pod nowy model,
 więc kod i plik wchodzą razem. Kto nie wgrał jeszcze v02, wgrywa tylko ten plik (opis z v02 niżej).
 ----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25: Wieża straży Wilczego Wąwozu v03, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_gorge_tower_01.glb        Wieża straży (Wilczy Wąwóz, droga z miasta do Mrocznej Puszczy): wolno stojąca wieża z ogniem
+                                  sygnałowym, kamienna brama z gankiem i czatownią, schody na szczyt, izba straży, posterunek
+                                  z koniem u stóp; 29 137 trójkątów, 58 siatek (największa 2 408)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowy model,
+więc kod i plik wchodzą razem.
+----------------------------------------------------------------------------------------------------
 CO WGRAĆ (2026-12-25: Kuźnia przy Lawie v02, zastępuje model o tej samej nazwie)
 
 Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
