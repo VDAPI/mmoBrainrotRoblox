@@ -29,7 +29,7 @@ local T = assert(RegionTerrain.get("ashen"), "ashen terrain")
 local SHAPE = Shapes.byMap.ashen
 local DATA = Areas.byMap.ashen
 local Lairs = require("../src/shared/Logic/WorldGen/Lairs")
-local SITES = assert(DATA.sites, "ashen sites")
+local SITES = assert(Areas.square.ashen.sites, "ashen sites")
 local MAP = assert(Maps.get("ashen"))
 local MAX_SLOPE = math.tan(math.rad(15))
 local CLEAR = RegionTerrain.LAVA_CLEARANCE
@@ -53,7 +53,8 @@ local BRIEF = {
 }
 local GROUPS = 73
 -- the square's own grounds (the map's list goes on with those of its lands)
-local GROUNDS = Areas.square.ashen.areas
+local SQUARE = Areas.square.ashen
+local GROUNDS = SQUARE.areas
 
 local function inRect(r: { number }, x: number, z: number): boolean
 	return x >= r[1] and x <= r[3] and z >= r[2] and z <= r[4]
@@ -116,7 +117,7 @@ local function standingPlaces(): { { name: string, x: number, z: number, anchor:
 		table.insert(list, { name = `respawn {i}`, x = r.x, z = r.z })
 	end
 	table.insert(list, { name = "scout", x = -690, z = -36 })
-	for _, area in DATA.areas do
+	for _, area in GROUNDS do
 		local a = assert(area.arrive, area.id)
 		table.insert(list, { name = `arrive {area.id}`, x = a.x, z = a.z })
 	end
@@ -273,6 +274,17 @@ local function escortPoints(): { { name: string, x: number, z: number } }
 	return out
 end
 
+-- the gathering nodes on the square (2026-12-25: those of its land are appended after them, tests/emberlands)
+local function squareNodes(): { { kind: string, x: number, z: number } }
+	local out = {}
+	for _, n in AshenGen.nodes() do
+		if math.abs(n.x) <= T.HALF and math.abs(n.z) <= T.HALF then
+			table.insert(out, n)
+		end
+	end
+	return out
+end
+
 describe("Ashen Wastes: data", function()
 	it("keeps the areas of the brief (ids, levels, kinds, groups, profiles) without overlaps", function()
 		expect(#GROUNDS).toBe(#BRIEF)
@@ -320,7 +332,7 @@ describe("Ashen Wastes: data", function()
 	end)
 
 	it("gives every area a decoration theme, a landmark (its site) and a mood with sounds to fill in", function()
-		for _, a in DATA.areas do
+		for _, a in GROUNDS do
 			expect(type(a.decor)).toBe("string")
 			local mark = assert(a.landmark, `{a.id} landmark`)
 			expect(inRect(a.rect, mark.x, mark.z)).toBe(true)
@@ -553,7 +565,7 @@ describe("Ashen Wastes: terrain", function()
 	end)
 
 	it("leads a road into every area (no fallback arrivals)", function()
-		for _, area in DATA.areas do
+		for _, area in GROUNDS do
 			local found = false
 			for _, road in DATA.roads do
 				local p = road.points
@@ -717,7 +729,7 @@ describe("Ashen Wastes: terrain", function()
 				table.insert(targets, { name = `site {name}`, x = s.x, z = s.z })
 			end
 		end
-		for _, g in AreaSpawns.region(DATA, MAP.size) do
+		for _, g in AreaSpawns.region(SQUARE, MAP.size) do
 			table.insert(targets, { name = `group {g.id}`, x = g.position.x, z = g.position.z })
 		end
 		for _, t in targets do
@@ -731,7 +743,7 @@ end)
 describe("Ashen Wastes: monster groups", function()
 	it("places exactly every area's groups on dry, gentle ground, 12+ studs from lava, cracks and water", function()
 		local per: { [string]: number } = {}
-		for _, s in AreaSpawns.region(DATA, MAP.size) do
+		for _, s in AreaSpawns.region(SQUARE, MAP.size) do
 			per[s.areaId] = (per[s.areaId] or 0) + 1
 			local x, z = s.position.x, s.position.z
 			if not MapTerrain.walkable("ashen", x, z, AreaSpawns.CLIFF_CLEARANCE) then
@@ -750,7 +762,7 @@ describe("Ashen Wastes: monster groups", function()
 				end
 			end
 		end
-		for _, a in DATA.areas do
+		for _, a in GROUNDS do
 			expect(per[a.id]).toBe(a.groups)
 		end
 	end)
@@ -824,7 +836,7 @@ describe("Ashen Wastes: generator", function()
 
 	it("places gathering nodes by the areas' character (12 silver, 10 mithril, 26 fire bloom, 2 fishing)", function()
 		local per: { [string]: number } = {}
-		local nodes = AshenGen.nodes()
+		local nodes = squareNodes()
 		for i, n in nodes do
 			-- S134i: a hideout's own nodes stand by the hideout, not by the areas' character (tests/lairs.spec)
 			local inLair = Lairs.at(DATA, n.x, n.z) ~= nil
@@ -1002,7 +1014,7 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 			local sx, sz = 0, 0
 			-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
 			local nodes = {}
-			for _, n in AshenGen.nodes() do
+			for _, n in squareNodes() do
 				if Lairs.at(DATA, n.x, n.z) == nil then
 					table.insert(nodes, n)
 				end
@@ -1022,8 +1034,10 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 			-- ruinsSquare r 88: -12003 / 1008 before)
 			-- (2026-12-23, prepared: the Salamander Springs' circle: -11803 / 875 before)
 			-- (2026-12-23: the enlarged monster places' circles took 13 nodes' places, still 50: -11937 / 968 before)
-			expect(sx).toBe(-11548)
-			expect(sz).toBe(872)
+			-- (2026-12-25, the bigger Wastes: the five grounds' groups and the two roads east took places of some, still 50:
+			-- -11548 / 872 before)
+			expect(sx).toBe(-11391)
+			expect(sz).toBe(722)
 			local found: { [string]: boolean } = {}
 			for _, b in AshenGen.all() do
 				if b.name == "RunesmithCamp" or b.name == "ShamanRest" or b.name == "HermitThreshold" then

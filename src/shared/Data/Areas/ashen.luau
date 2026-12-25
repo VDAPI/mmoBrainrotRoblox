@@ -307,7 +307,7 @@ local data: Types.MapAreas = {
 		-- x 976 on that land's own lines: the main road south of the Forge Mountain ...
 		{
 			-- stylua: ignore
-			points = { 600, 0, 632, 84, 686, 156, 760, 212, 860, 236, 976, 236, 1040, 236 },
+			points = { 600, 0, 632, 84, 666, 140, 712, 165, 770, 176, 830, 198, 890, 224, 976, 236, 1040, 236 },
 			width = 14,
 			material = "Pavement",
 		},

@@ -134,7 +134,7 @@ describe("Stary Bór: a land of the Duskwood", function()
 			expect({ q.kind, q.x, q.z }).toEqual({ p.kind, p.x + DX, p.z + DZ })
 			expect(math.abs(q.y - L.height(p.x, p.z) - p.up) < 0.01).toBe(true)
 		end
-		expect(LandLife.with("ashen", mine) == mine).toBe(true)
+		expect(LandLife.with("coast", mine) == mine).toBe(true)
 	end)
 
 	it("meets the square's ground, open over most of the edge; the square keeps its size", function()
