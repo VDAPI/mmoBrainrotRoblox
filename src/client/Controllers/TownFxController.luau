@@ -236,8 +236,9 @@ local function addBubbles(part: BasePart)
 end
 
 local function addWater(part: BasePart)
+	shimmers[part] = part.Transparency
 	if part:FindFirstChild("TownWater") then
-		return
+		return -- streamed in again
 	end
 	emitter(part, {
 		Name = "TownWater",
@@ -252,7 +253,6 @@ local function addWater(part: BasePart)
 		LightInfluence = 1,
 		EmissionDirection = Enum.NormalId.Top,
 	})
-	shimmers[part] = part.Transparency
 end
 
 -- W30 (owner: "no falling water" at Bear Ravine): on the sheet tagged "waterfall" the water itself falls: one wide
@@ -343,8 +343,9 @@ local function addFallBeams(part: BasePart)
 end
 
 local function addWaterfall(part: BasePart)
+	shimmers[part] = part.Transparency
 	if part:FindFirstChild("TownFall") then
-		return
+		return -- streamed in again
 	end
 	addFallBeams(part)
 	-- drops spraying off the falling water
@@ -365,12 +366,12 @@ local function addWaterfall(part: BasePart)
 		LightInfluence = 1,
 		EmissionDirection = Enum.NormalId.Bottom,
 	})
-	shimmers[part] = part.Transparency
 end
 
 local function addFoam(part: BasePart)
+	shimmers[part] = part.Transparency
 	if part:FindFirstChild("TownMist") then
-		return
+		return -- streamed in again
 	end
 	emitter(part, {
 		Name = "TownMist",
@@ -403,7 +404,6 @@ local function addFoam(part: BasePart)
 		LightInfluence = 1,
 		EmissionDirection = Enum.NormalId.Top,
 	})
-	shimmers[part] = part.Transparency
 end
 
 -- S46 effects -----------------------------------------------------------------------------------------------------
@@ -461,8 +461,9 @@ local function addLava(part: BasePart)
 end
 
 local function addLavafall(part: BasePart)
+	pulses[part] = phaseOf(part)
 	if part:FindFirstChild("TownLavaFall") then
-		return
+		return -- streamed in again
 	end
 	emitter(part, {
 		Name = "TownLavaFall",
@@ -479,7 +480,6 @@ local function addLavafall(part: BasePart)
 		EmissionDirection = Enum.NormalId.Bottom,
 	})
 	sparks(part, "LavaSparks", 6, 12)
-	pulses[part] = phaseOf(part)
 end
 
 local function addEmber(part: BasePart)
