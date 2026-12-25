@@ -12,7 +12,7 @@ d = ImageDraw.Draw(M)
 fb = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 22)
 fs = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 16)
 d.text((14, 9), 'Lodowa Warownia  v01', font=fb, fill=(228, 240, 250))
-d.text((310, 14), 'Lodowe Szczyty, teren drużynowy 90–95 · ok. 307 × 390 st. · donżon 186 st. · 4 pliki, 69 029 trójkątów', font=fs, fill=(170, 196, 220))
+d.text((310, 14), 'Lodowe Szczyty, teren drużynowy 90–95 · ok. 307 × 400 st. · donżon 186 st. · 4 pliki, 69 029 trójkątów', font=fs, fill=(170, 196, 220))
 for i, (k, t) in enumerate(TILES):
     x, y = (i % 2) * W, 44 + (i // 2) * H
     M.paste(Image.open(os.path.join(HERE, 'v01_%s.png' % k)).convert('RGB').resize((W, H), Image.LANCZOS), (x, y))

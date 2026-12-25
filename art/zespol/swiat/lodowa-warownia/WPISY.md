@@ -72,7 +72,7 @@ Sprawdzone 2026-12-25 na próbnym połączeniu z `swiat/szczyty-zachod` (6e1c77e
 - `world_land_models`, `world_ice_hold`, `rimewilds`, `landgrounds`, `lakidookola`, `kitmarks`: zielone,
 - `worldmodels`: 72 zielone, **1 czerwony**: „landmarks well inside its square" (wiersz 366) chce 100 st. od krawędzi lądu, a tył donżonu
   (y 213) stoi 73 st. od zachodniej krawędzi (ląd: x −639, granica −612). To skutek ustalonego początku (−1530): twierdza tej długości nie
-  mieści się w 100 st. Do decyzji agenta lądu: przesunąć warownię, poziom i drogę o 28 st. na wschód (`--x -1502`) albo zmienić ten warunek.
+  mieści się w 100 st. Do decyzji agenta lądu: przesunąć warownię, poziom i drogę o 28 st. na wschód (`--x -1502`: wtedy `worldmodels` ma 73 zielone, 0 czerwonych) albo zmienić ten warunek.
 
 ## Kolizje i światła
 - Kolizje spisuje `build.py` (`SOLIDS`), proste kształty: mury i domy jako pudełka, wieże jako walce, taras walec r 30.7, schody i rampy jako pochylnie.
