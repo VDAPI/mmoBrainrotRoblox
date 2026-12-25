@@ -1222,10 +1222,20 @@ local function pincer(st: Pose): Action
 		follow = 0.18,
 		recover = 0.28,
 		keys = {
-			-- (with bones: the pincers raised and opened, snapped forward and down on the hit)
-			key("A", 1, "out", s({ dip = 0, rear = deg(10), z = 0.03, y = 0.03, shiver = deg(0.8), raise = 1 })),
-			key("S", 1, "in", s({ dip = deg(4), rear = 0, lunge = 1, y = 0, sq = -0.06, raise = 0, stab = 1 })),
-			key("F", 0.5, "out", s({ dip = deg(4), lunge = 1, shiver = deg(1.2), stab = 1 })),
+			-- (with bones: the pincers raised and opened (`fang`: a crab's hinged finger), snapped forward and down on the hit)
+			key(
+				"A",
+				1,
+				"out",
+				s({ dip = 0, rear = deg(10), z = 0.03, y = 0.03, shiver = deg(0.8), raise = 1, fang = 1 })
+			),
+			key(
+				"S",
+				1,
+				"in",
+				s({ dip = deg(4), rear = 0, lunge = 1, y = 0, sq = -0.06, raise = 0, stab = 1, fang = -0.3 })
+			),
+			key("F", 0.5, "out", s({ dip = deg(4), lunge = 1, shiver = deg(1.2), stab = 1, fang = -0.3 })),
 			key("F", 1, "inout", s({ dip = deg(3), lunge = 0.85, stab = 0.5 })),
 			key("R", 1, "inout", st),
 		},

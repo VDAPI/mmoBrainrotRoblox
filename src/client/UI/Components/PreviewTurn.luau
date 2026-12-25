@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Button = require(script.Parent.Button)
+local FigureLight = require(script.Parent.FigureLight)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local PreviewOrbit = require(ReplicatedStorage.Shared.Logic.PreviewOrbit)
 local Theme = require(script.Parent.Parent.Theme)
@@ -27,6 +28,7 @@ export type Props = {
 	Parent: GuiObject?,
 	Scrolling: boolean?, -- true: the preview sits in a scrolling list
 	Surface: Theme.SurfaceName?, -- the buttons' background
+	Lit: boolean?, -- true: a character's light, from the camera's side as it goes round (Components/FigureLight)
 	Pinch: boolean?, -- two fingers bring the camera nearer or further, as the wheel does
 	Buttons: boolean?, -- false: no ◀ ▶ (a tile too small for them; it still turns by a drag)
 	-- while it returns a function, the player's hand turns the model by it (radians round the up axis) and the camera
@@ -162,6 +164,9 @@ local function PreviewTurn(scope: Scope, props: Props): Turn
 			if cf ~= shot then
 				shot = cf
 				props.Camera.CFrame = cf
+				if props.Lit then
+					viewport.LightDirection = FigureLight.direction(cf)
+				end
 			end
 		end)
 	)

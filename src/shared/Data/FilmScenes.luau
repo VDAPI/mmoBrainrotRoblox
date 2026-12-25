@@ -506,7 +506,7 @@ local function rides(): { Figure }
 	return out
 end
 
-local FIT: Point = { 200, 62 }
+local FIT: Point = { 178, 108 }
 -- One pose, another outfit every beat pair (160 BPM: 0.75 s).
 local function outfits(): { Figure }
 	local out = {}
@@ -534,25 +534,27 @@ local function outfits(): { Figure }
 	return out
 end
 
--- The Market of the capital: three free lanes and the corners where people stand and talk.
+-- The Market of the capital: the ways to the roundabout, the lanes past it and the corners where people stand and talk.
 local MARKET_LANES: { Lane } = {
-	{ a = { 112, 56 }, b = { 262, 56 }, width = 10 },
-	{ a = { 201, -20 }, b = { 201, 108 }, width = 10 },
-	{ a = { 157, 0 }, b = { 157, 106 }, width = 5 },
-	{ a = { 124, 105 }, b = { 264, 105 }, width = 6 },
+	{ a = { 112, 56 }, b = { 162, 56 }, width = 10 },
+	{ a = { 230, 56 }, b = { 270, 56 }, width = 10 },
+	{ a = { 196, -20 }, b = { 196, 28 }, width = 8 },
+	{ a = { 196, 84 }, b = { 196, 124 }, width = 8 },
+	{ a = { 160, 94 }, b = { 160, 126 }, width = 5 },
+	{ a = { 124, 105 }, b = { 206, 105 }, width = 6 },
 	{ a = { 132, -2 }, b = { 132, 74 }, width = 3 },
-	{ a = { 164, 97 }, b = { 272, 97 }, width = 3 },
+	{ a = { 222, 82 }, b = { 247, 107 }, width = 5 },
 }
 local MARKET_SPOTS: { Point } = {
 	{ 138, 67 },
-	{ 217, 68 },
-	{ 186, 92 },
-	{ 166, 86 },
+	{ 219, 68 },
+	{ 188, 99 },
+	{ 170, 84 },
 	{ 215, 13 },
 	{ 266, 80 },
-	{ 238, 112 },
+	{ 240, 100 },
 	{ 168, 116 },
-	{ 150, 30 },
+	{ 169, 30 },
 }
 
 local list: { Scene } = {
@@ -640,7 +642,15 @@ local list: { Scene } = {
 		heroes = {
 			figure(
 				with(HEROES.Cleric, { mount = "mount_royal", skin = "mountskin_griffin_gold" }),
-				{ { 262, 60 }, { 116, 54 } },
+				{ -- round the fountain
+					{ 262, 58 },
+					{ 224, 50 },
+					{ 216, 36 },
+					{ 196, 28 },
+					{ 176, 36 },
+					{ 167, 52 },
+					{ 116, 56 },
+				},
 				{
 					hero = true,
 					speed = 15,
@@ -650,7 +660,7 @@ local list: { Scene } = {
 		crowd = {
 			plan = "stroll",
 			count = 34,
-			seed = 38,
+			seed = 46,
 			lanes = MARKET_LANES,
 			spots = MARKET_SPOTS,
 			idle = 0.4,
@@ -663,8 +673,8 @@ local list: { Scene } = {
 				seconds = 8,
 				fov = { 70 },
 				camera = {
-					pos = { v(258, 5.5, 50), v(228, 5, 60), v(204, 6, 66) },
-					look = { v(200, 6, 50), v(180, 7, 40), v(176, 9, 22) },
+					pos = { v(262, 5.5, 57), v(246, 5, 55), v(231, 6, 53) },
+					look = { v(196, 6, 56), v(196, 8, 56), v(196, 11, 56) },
 				},
 			},
 			-- beside the rider
@@ -681,8 +691,8 @@ local list: { Scene } = {
 				from = 2,
 				fov = { 64, 72 },
 				camera = {
-					pos = { v(200, 6, 84), v(204, 22, 108), v(212, 46, 150) },
-					look = { v(190, 6, 44), v(188, 6, 36), v(184, 6, 24) },
+					pos = { v(200, 6, 96), v(204, 22, 118), v(212, 46, 150) },
+					look = { v(196, 8, 56), v(196, 8, 54), v(194, 6, 50) },
 				},
 			},
 			-- and on up, the whole city below (owner 2026-12-25)
@@ -692,7 +702,7 @@ local list: { Scene } = {
 				fov = { 68, 74 },
 				camera = {
 					pos = { v(212, 46, 150), v(190, 120, 260), v(120, 215, 400), v(60, 270, 480) },
-					look = { v(184, 6, 24), v(150, 6, 0), v(70, 4, -20), v(10, 0, -30) },
+					look = { v(194, 6, 50), v(150, 6, 0), v(70, 4, -20), v(10, 0, -30) },
 				},
 			},
 		},

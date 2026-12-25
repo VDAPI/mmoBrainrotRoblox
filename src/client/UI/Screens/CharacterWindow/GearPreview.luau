@@ -14,6 +14,7 @@ local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local AvatarBuild = require(ReplicatedStorage.Shared.Util.AvatarBuild)
 local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local FigureLight = require(script.Parent.Parent.Parent.Components.FigureLight)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local OwnFigure = require(script.Parent.Parent.Parent.Components.OwnFigure)
 local PreviewOrbit = require(ReplicatedStorage.Shared.Logic.PreviewOrbit)
@@ -49,9 +50,8 @@ local function GearPreview(scope: Scope, props: Props): Instance
 		Name = "Figure",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = Theme.Paper.Sunken,
-		Ambient = Color3.fromRGB(160, 150, 140),
-		LightColor = Color3.fromRGB(255, 240, 220),
-		LightDirection = Vector3.new(-1, -1, -1),
+		Ambient = FigureLight.AMBIENT,
+		LightColor = FigureLight.COLOR,
 		Active = true, -- a drag here turns the figure, not the game's camera
 		Visible = wide,
 		[Children] = {
@@ -209,6 +209,7 @@ local function GearPreview(scope: Scope, props: Props): Instance
 	PreviewTurn(scope, {
 		Viewport = viewport,
 		Camera = camera,
+		Lit = true,
 		Yaw = PreviewOrbit.THREE_QUARTER,
 		Surface = "paper",
 		Aim = function(): (Vector3, number)

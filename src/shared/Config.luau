@@ -584,6 +584,9 @@ local Config = {
 		gearOnMount = 0.5,
 	},
 	-- Client decorations (S20, DESIGN §3.7): chunk size and radius per "World detail" setting (studs).
+	-- 2026-12-25: Workspace.Terrain.GrassLength is set by hand in Studio (0.2: the owner wants the monsters and mounts seen;
+	-- scripts read it, they cannot write it). Over this much the server warns at its start (World/WorldBuilder).
+	GrassLengthMax = 0.35,
 	DecorChunk = 128,
 	DecorRadius = { low = 250, mid = 400, high = 600 },
 	-- Starting city (S21, docs/miasto/MIASTO.md §5): the client builds the "detail" level of buildings within

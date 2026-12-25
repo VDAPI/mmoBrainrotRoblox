@@ -63,6 +63,7 @@ type Say = {
 	name: string?,
 	levels: string?,
 	levelColor: Color3?,
+	warn: string?, -- 2026-12-25: a party hunting ground's warning ("For a party of 2-4")
 	chip: string,
 	chipColor: Color3,
 	note: string?,
@@ -234,7 +235,10 @@ local function look(say: Say): (Scope, Notify.Live) -> Instance
 					})
 				)
 			end
-			table.insert(row, chip(s, 2, say.chip, say.chipColor, CHIP_SIZE, CHIP_H - 2))
+			if say.warn then
+				table.insert(row, chip(s, 2, say.warn, Theme.ZoneText.Red, CHIP_SIZE, CHIP_H - 2))
+			end
+			table.insert(row, chip(s, 3, say.chip, say.chipColor, CHIP_SIZE, CHIP_H - 2))
 		end
 		local parts: { Instance } = {
 			outlined(s, {
@@ -369,6 +373,7 @@ local function ZoneBanner(scope: Scope): Instance
 			name = name,
 			levels = Text.now("hud.entry.levels", { range = range }),
 			levelColor = Theme.readable((LevelBand.COLORS :: any)[band], "iron"),
+			warn = if area.party then Text.now("area.party.warn", area.party) else nil,
 			chip = chipText,
 			chipColor = chipColor,
 		}, `{name}|{range}`)

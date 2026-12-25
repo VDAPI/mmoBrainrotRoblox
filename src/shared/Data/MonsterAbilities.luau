@@ -74,6 +74,9 @@ export type Ability = {
 	dash: DashSpec?, -- S162m (see the header)
 	-- walka-ai P3 (2026-12-15): the light version of a normal monster or an Elite (Logic/MonsterMind.light)
 	light: boolean?,
+	-- 2026-12-25 (Data/PartyGrounds.MEND): no blow: at the end of the cast the most wounded ally of the caster's group
+	-- under `below` of its HP and within `range` studs gets `pct` of its max HP back
+	heal: { pct: number, below: number, range: number }?,
 }
 
 local ABILITIES: { [string]: Ability } = {

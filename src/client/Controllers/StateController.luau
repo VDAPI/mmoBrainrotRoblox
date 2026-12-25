@@ -11,6 +11,7 @@ local log = Log.new("StateController")
 
 local StateController = {
 	Name = "StateController",
+	Last = true, -- the snapshot comes in once every other controller listens (Util/Loader)
 }
 
 -- If no snapshot arrived by then (e.g. it was fired before we listened, or the server was still building the

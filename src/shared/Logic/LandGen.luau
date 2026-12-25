@@ -528,6 +528,7 @@ local function millvale(): Gen
 		inside = T.inside,
 	}
 	local tiles, trees = Flora.forest({
+		id = "millvale",
 		ctx = ctx,
 		ground = floraGround,
 		rules = data.shape.flora,

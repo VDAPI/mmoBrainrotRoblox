@@ -188,7 +188,7 @@ describe("Meadows data (S26)", function()
 			if not MapTerrain.walkable("meadows", x, z, AreaSpawns.CLIFF_CLEARANCE) then
 				error(`group {s.id} at {x}, {z} is not on walkable ground`)
 			end
-			expect(math.abs(s.position.y - MeadowsTerrain.height(x, z)) <= 1).toBe(true)
+			expect(math.abs(s.position.y - (MapTerrain.height("meadows", x, z) or 0)) <= 1).toBe(true)
 			expect(AreaSpawns.nearStream(DATA.streams, x, z, AreaSpawns.STREAM_CLEARANCE)).toBe(false)
 		end
 	end)

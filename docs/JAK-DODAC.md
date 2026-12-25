@@ -818,3 +818,12 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
   teksty `look.outfit.<id>` i `cosmetic.outfit_start_<nazwa>`; `starty.py maps`, `board` (przegląd), `pack` → Import 3D → `tools/studio/import_dyes.luau`;
   kafelek `tools/postac/kafle_startowe.py` i wgranie arkusza `ui_starters_*`.
 - **Droga / ścieżka świata** (2026-12-25): wpis w `roads` krainy (`Data/Areas/<mapa>`, `Data/Lands/<ziemia>`), ulicy (`Data/Town`) albo przejścia (`Data/WorldWays`). „Idź do” zobaczy ją samo (`Logic/RoadNet`); koniec drogi ma leżeć na innej drodze (do ok. 10 studów od jej brzegu), inaczej trasa dochodzi do niej na przełaj. `lune run tests/run.luau roadnet`.
+
+
+## Łowisko dla drużyny (2026-12-25)
+- Sam wpis w `Data/Areas`: `groups = 0`, `kinds` = trzy rodzaje ról i `party = { min, max, roles = { guard, shooter, healer }, courtyards =
+  { { x, z, r, groups }, ... }, elite = { kind, x, z } }`. Bez `profile`, `mix` i `packs`. Wzór: `FIXTURE` w `tests/partyground.spec`.
+- Dziedziniec: grupy stoją 42 studów od siebie, więc 1 grupa mieści się w `r` ok. 20, 2 w `r` 30, 3 w `r` 35; razem ok. 8 grup. Miejsca
+  płaskie i suche (10 studów wokół). `arrive` poza dziedzińcami. Ten sam test sprawdza każde żywe łowisko z `party`.
+- Liczby wspólne: `Data/PartyGrounds` (skład grup, leczenie, czas dziedzińców), `AreaProfiles.PARTY` (życie, EXP, złoto, łup, powrót).
+  Ile to daje na godzinę: `lune run tools/party_rates.luau [poziom] [obrońca strzelec leczący]`.

@@ -526,7 +526,6 @@ export type Mount = {
 	tilt: { number }?,
 	fist: number?,
 	second: number?,
-	lowered: boolean?, -- carried in one hand while nothing poses the arms
 	on: "forearm"?,
 	deep: number?, -- lies on the body: how much of its half thickness `at` allows for (a thicker model moves out)
 }
@@ -535,7 +534,7 @@ local BLADE: Mount = { y = "-Z", x = "-Y", fist = -25 } -- one-handed weapons: t
 local WAND: Mount = { y = "-Z", x = "+Y", fist = 0 }
 local STAFF: Mount = { y = "+Y", x = "-Z", fist = -45 } -- staffs: head up, ornament forward
 local BOW: Mount = { y = "+Y", x = "-Z", fist = -60 } -- bows: back towards the target
-local CROSSBOW: Mount = { y = "-Z", x = "+Y", fist = -25, second = -0.5, lowered = true } -- the other hand at the trigger
+local CROSSBOW: Mount = { y = "-Z", x = "+Y", fist = -25, second = -0.5 } -- the other hand at the trigger
 
 -- `second`: where the other hand takes the weapon, studs from the grip point towards the tip (Logic/TwoHands).
 local function twoHanded(second: number): Mount
@@ -585,14 +584,14 @@ WeaponLooks.REST_POSES = table.freeze({
 	heavy = { rShoulder = { 27, 59, 10 }, rElbow = { 64, 0, 0 }, rWrist = { -9, -70, 27 } },
 	-- axes and hammers: across the body, the head up at the left
 	haft = { rShoulder = { -15, 41, 16 }, rElbow = { 90, 0, 0 }, rWrist = { -36, 9, -21 } },
-	-- spears: at the hip, the point forward and a little up
-	spear = { rShoulder = { -20, 28, 13 }, rElbow = { 98, 0, 0 }, rWrist = { -64, -17, 4 } },
+	-- spears: in both hands before the chest, the point well up and forward (level, it stuck out into the neighbours)
+	spear = { rShoulder = { -10, 28, 13 }, rElbow = { 90, 0, 0 }, rWrist = { -30, -18, 8 } },
 	-- staffs: the hand before the hip, the shaft upright (tilted forward a little)
 	upright = { rShoulder = { 10, 0, 12 }, rElbow = { 50, 0, 0 }, rWrist = { -64, 0, 0 } },
 	-- bows: low at the side, the upper limb leaning forward, turned so the string passes beside the forearm
 	bow = { lShoulder = { 4, 0, -14 }, lElbow = { 34, 0, 0 }, lWrist = { -64, -77, 76 } },
-	-- crossbows: before the belt, the prod forward and down
-	crossbow = { lShoulder = { 28, -24, -8 }, lElbow = { 56, 0, 0 }, lWrist = { -88, 0, 0 } },
+	-- crossbows: in both hands before the belt, the prod forward and down
+	crossbow = { lShoulder = { 26, -20, -8 }, lElbow = { 34, 0, 0 }, lWrist = { -92, 0, 0 } },
 	-- off-hands: the shield before the left side; a book, an orb or a relic on the raised fist
 	shield = { lShoulder = { 2, -14, -10 }, lElbow = { 52, 0, 0 } },
 	carried = { lShoulder = { 6, 0, -10 }, lElbow = { 78, 0, 0 } },
@@ -770,11 +769,11 @@ WeaponLooks.assets = {
 	crossbow_15 = { model = "crossbow_15", length = 2.2, grip = 0.3, hold = { 0.1, -0.02 } },
 	crossbow_20 = { model = "crossbow_20", length = 2.2, grip = 0.3, hold = { 0.02, -0.05 } },
 	-- heavycrossbow
-	heavycrossbow_1 = { model = "heavycrossbow_1", length = 2.75, grip = 0.3, hold = { -0.03, 0 } },
-	heavycrossbow_5 = { model = "heavycrossbow_5", length = 2.75, grip = 0.3, hold = { 0.01, -0.01 } },
-	heavycrossbow_10 = { model = "heavycrossbow_10", length = 2.75, grip = 0.3, hold = { -0.04, -0.03 } },
-	heavycrossbow_15 = { model = "heavycrossbow_15", length = 2.75, grip = 0.3, hold = { -0.09, -0.03 } },
-	heavycrossbow_20 = { model = "heavycrossbow_20", length = 2.75, grip = 0.3, hold = { 0, -0.1 } },
+	heavycrossbow_1 = { model = "heavycrossbow_1", length = 3.4, grip = 0.3, hold = { -0.03, 0 } },
+	heavycrossbow_5 = { model = "heavycrossbow_5", length = 3.4, grip = 0.3, hold = { 0.01, -0.01 } },
+	heavycrossbow_10 = { model = "heavycrossbow_10", length = 3.4, grip = 0.3, hold = { -0.04, -0.03 } },
+	heavycrossbow_15 = { model = "heavycrossbow_15", length = 3.4, grip = 0.3, hold = { -0.09, -0.03 } },
+	heavycrossbow_20 = { model = "heavycrossbow_20", length = 3.4, grip = 0.3, hold = { 0, -0.1 } },
 	-- shield
 	shield_1 = { model = "shield_1", length = 2.2, grip = 0.5 },
 	shield_5 = { model = "shield_5", length = 2.2, grip = 0.5 },

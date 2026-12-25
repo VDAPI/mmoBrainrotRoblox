@@ -1870,6 +1870,17 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 		end
 		return
 	end
+	if mechanic == "heal" then
+		-- 2026-12-25 (Data/PartyGrounds.MEND): no area, the breakable cast over the healer in the heal's green
+		announceCast(caster, casterId, castName(nil, attackId, nil), windup, Theme.Resource.Heal, {
+			mechanic = "channel", -- the "interrupt it" sign on the bar, no banner
+			regular = true,
+		}, area.Position, nil, event.ip == true)
+		if caster then
+			Library.charge(caster, Theme.Resource.Heal, windup, casterSize(caster), farOrLow(area.Position))
+		end
+		return
+	end
 	local follow: Model? = nil
 	-- walka-telegrafy P1: a cast a stun can break is keyed by its caster and attack (its "teleCancel" `ip` drops it)
 	local interruptible = event.ip == true

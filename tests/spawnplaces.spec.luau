@@ -150,7 +150,9 @@ describe("Packs of a hunting ground (one hit, one pack)", function()
 				if not e.area and not e.data.herd then
 					continue -- hideouts, passes, tunnels: designed encounters off the grounds
 				end
-				if e.data.herd then
+				if string.sub(e.data.id, 1, 5) == "wild_" then
+					expect(e.maxSize <= 3).toBe(true) -- (2026-12-25: the wilds' herds, up to level 20)
+				elseif e.data.herd then
 					expect(mapId).toBe("frostpeak")
 					expect(e.data.level.min >= 70 and e.maxSize <= 8).toBe(true)
 				elseif e.maxSize > SpawnerPlan.limit(e.area) then

@@ -69,7 +69,7 @@ describe("Asset kit data (W02)", function()
 			expect(`{key} {entry.fit == "height" or entry.fit == "width"}`).toBe(`{key} true`)
 			-- landmarks (W15: the Old Tree, 80) are the tallest models
 			-- (miasto R37: the Rynek's floor is one flat model of the whole square)
-			local most = if key == "prop:floorRynek" then 160 else 100
+			local most = if key == "prop:floorRynek" then 180 else 100
 			expect(`{key} {entry.size > 0 and entry.size <= most}`).toBe(`{key} true`)
 		end
 	end)

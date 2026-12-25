@@ -145,8 +145,6 @@ Wood.ART = table.freeze({
 		size = Vector2.new(256, 256),
 		edge = 26,
 	} :: ArtSpec,
-	-- R02 ikony: the F0c ribbon (was "plaque", not in the atlas); its pointed ends take 44 of 256 px
-	plaque = { key = "hudframes/ribbon", slice = Vector2.new(44 / 256, 0), size = Vector2.new(256, 64), edge = 20 } :: ArtSpec,
 	corner = { key = "hudframes/corner", slice = Vector2.zero, size = Vector2.new(64, 64), edge = 0 } :: ArtSpec,
 })
 
@@ -607,6 +605,11 @@ export type PlaqueProps = {
 -- Padding inside the ribbon on each side of the title: the cut end, a gem, a gap.
 local PLAQUE_PAD = 30
 local PLAQUE_MIN = 140
+-- The ribbon picture inside its 256 x 64 atlas region: its opaque box, and the pointed end of each side.
+local RIBBON_KEY = "hudframes/ribbon"
+local RIBBON_BOX = { x = 4, y = 6, w = 248, h = 52 }
+local RIBBON_TIP = 40
+local TITLE_LIFT = 1 -- the display font sits low in its line: the title a pixel up, accents and tails both on the navy
 local GEM = 7
 local BRASS_EDGE = 2 -- the brass band round the navy ribbon
 
@@ -673,13 +676,70 @@ local function ribbon(
 	})
 end
 
+-- The ribbon picture in three stretched pieces (end, middle, end), the whole height of the plaque. Not a 9-slice: with
+-- no margin at the top and bottom Roblox drew only the picture's upper half, so the brass edge ran through the title
+-- (owner 2026-12-25).
+local function ribbonArt(
+	scope: Scope,
+	look: Fusion.Computed<UiArtState.Look?>,
+	height: UsedAs<number>,
+	zIndex: number?
+): { Instance }
+	local tipWidth = scope:Computed(function(use): number
+		local h: number = use(height)
+		return math.round(h * RIBBON_TIP / RIBBON_BOX.h)
+	end)
+	local function piece(name: string, anchor: number, x: number, w: number, size: UsedAs<UDim2>): Instance
+		return scope:New("ImageLabel")({
+			Name = name,
+			AnchorPoint = Vector2.new(anchor, 0),
+			Position = UDim2.fromScale(anchor, 0),
+			Size = size,
+			BackgroundTransparency = 1,
+			ZIndex = zIndex,
+			Visible = scope:Computed(function(use): boolean
+				return use(look) ~= nil
+			end),
+			Image = scope:Computed(function(use): string
+				local l = use(look)
+				return if l then l.image else ""
+			end),
+			ImageRectOffset = scope:Computed(function(use): Vector2
+				local l = use(look)
+				return if l then l.offset + Vector2.new(RIBBON_BOX.x + x, RIBBON_BOX.y) else Vector2.zero
+			end),
+			ImageRectSize = Vector2.new(w, RIBBON_BOX.h),
+			ScaleType = Enum.ScaleType.Stretch,
+		})
+	end
+	local tipSize = scope:Computed(function(use): UDim2
+		return UDim2.new(0, use(tipWidth), 1, 0)
+	end)
+	return {
+		-- a pixel under each end, so that rounding under the UI scale leaves no seam
+		piece(
+			"ArtMiddle",
+			0.5,
+			RIBBON_TIP,
+			RIBBON_BOX.w - 2 * RIBBON_TIP,
+			scope:Computed(function(use): UDim2
+				return UDim2.new(1, -2 * (use(tipWidth) - 1), 1, 0)
+			end)
+		),
+		piece("ArtLeft", 0, 0, RIBBON_TIP, tipSize),
+		piece("ArtRight", 1, RIBBON_BOX.w - RIBBON_TIP, RIBBON_TIP, tipSize),
+	}
+end
+
 -- The title on a navy ribbon in a brass band with cut ends, centred on its parent (the title band). As wide as its
 -- one line of text (UI/TextMeasure, not AutomaticSize, which under the UI scale cut a title to "…"), at least
 -- PLAQUE_MIN; a title wider than MaxWidth shrinks its text (down to MIN_TEXT) instead of ending in "…". Two amber gems
--- beside the title. The hudframes plaque picture replaces the drawn ribbon once uploaded.
+-- beside the title. The hudframes ribbon picture (with rivets of its own) replaces the drawn ribbon and gems.
 local MIN_TEXT = 15 -- Theme.TextSize.Caption
 function Wood.plaque(scope: Scope, props: PlaqueProps): Instance
-	local look = artLook(scope, Wood.ART.plaque)
+	local look = scope:Computed(function(use): UiArtState.Look?
+		return UiArtState.look(use, RIBBON_KEY)
+	end)
 	local drawn = scope:Computed(function(use): boolean
 		return use(look) == nil
 	end)
@@ -723,6 +783,7 @@ function Wood.plaque(scope: Scope, props: PlaqueProps): Instance
 			Size = UDim2.fromOffset(GEM, GEM),
 			BackgroundColor3 = T.Amber,
 			BorderSizePixel = 0,
+			Visible = drawn,
 			ZIndex = props.ZIndex,
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
@@ -740,13 +801,14 @@ function Wood.plaque(scope: Scope, props: PlaqueProps): Instance
 		BackgroundTransparency = 1,
 		ZIndex = props.ZIndex,
 		[Children] = {
-			artImage(scope, Wood.ART.plaque, look, props.ZIndex),
+			ribbonArt(scope, look, height, props.ZIndex) :: any,
 			ribbon(scope, "Band", width, height, true, drawn, props.ZIndex),
 			ribbon(scope, "Ribbon", innerWidth, innerHeight, false, drawn, props.ZIndex),
 			gem(false),
 			gem(true),
 			scope:New("TextLabel")({
 				Name = "Title",
+				Position = UDim2.fromOffset(0, -TITLE_LIFT),
 				Size = UDim2.fromScale(1, 1),
 				BackgroundTransparency = 1,
 				Text = props.Text,
