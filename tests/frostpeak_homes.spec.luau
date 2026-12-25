@@ -39,7 +39,17 @@ local function areaOf(id: string): any
 end
 
 describe("Frost Peaks packs (PLAN §11)", function()
-	local packs = Spawns.herds("frostpeak", true)
+	-- (2026-12-25: the square's own; the land's walk theirs, tests/landgrounds.spec, rimewilds.spec)
+	local function herds(): { any }
+		local out = {}
+		for _, s in Spawns.herds("frostpeak", true) do
+			if areaOf(s.areaId :: string) then
+				table.insert(out, s)
+			end
+		end
+		return out
+	end
+	local packs = herds()
 
 	it("gives every hunting ground 2-7 packs of 4-8 of its own kinds", function()
 		for _, area in DATA.areas do
@@ -125,7 +135,7 @@ describe("Frost Peaks packs (PLAN §11)", function()
 	end)
 
 	it("is deterministic and keeps the area groups as they are", function()
-		local again = Spawns.herds("frostpeak", true)
+		local again = herds()
 		expect(#again).toBe(#packs)
 		for i, s in packs do
 			expect(again[i].id).toBe(s.id)

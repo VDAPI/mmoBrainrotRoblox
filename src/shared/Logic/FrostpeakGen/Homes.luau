@@ -69,6 +69,8 @@ Homes.LARGE = table.freeze({
 	frostpeak_pass = true,
 	frostpeak_lake = true,
 	frostpeak_icewatch = true,
+	frostpeak_slopes = true,
+	frostpeak_harpyrocks = true,
 } :: { [string]: boolean })
 
 function Homes.budget(areaId: string): { shell: number, total: number, lights: number }
@@ -838,16 +840,18 @@ local THEMES: { [string]: { Entry } } = {
 		{ kind = "gnawedBones", n = 8, near = PACK, d = { 10, 60 } },
 		{ kind = "markingStone", n = 7 },
 	},
+	-- 2026-12-25: both on Szronowa Dzicz (Data/Lands/rimewilds), three times as large
 	frostpeak_slopes = {
-		{ kind = "yetiCave", n = 2, near = PACK, d = { 14, 40 } },
-		{ kind = "boneHoard", n = 3, near = PACK, d = { 10, 50 } },
-		{ kind = "fishPile", n = 3, near = PACK, d = { 10, 50 } },
-		{ kind = "snowballHeap", n = 3 },
+		{ kind = "yetiCave", n = 4, near = PACK, d = { 14, 40 } },
+		{ kind = "boneHoard", n = 5, near = PACK, d = { 10, 50 } },
+		{ kind = "fishPile", n = 4, near = PACK, d = { 10, 50 } },
+		{ kind = "leopardPerch", n = 4 },
+		{ kind = "snowballHeap", n = 5 },
 	},
 	frostpeak_harpyrocks = {
-		{ kind = "harpyNest", n = 4, near = PACK, d = { 12, 50 } },
-		{ kind = "shinyHoard", n = 3 },
-		{ kind = "featherDrift", n = 4 },
+		{ kind = "harpyNest", n = 8, near = PACK, d = { 12, 50 } },
+		{ kind = "shinyHoard", n = 5 },
+		{ kind = "featherDrift", n = 7 },
 	},
 	-- 2026-12-25: with the tundra (herd bones, tusks, rubbing stones) and the temple (sigils, banners, offerings)
 	frostpeak_pass = {

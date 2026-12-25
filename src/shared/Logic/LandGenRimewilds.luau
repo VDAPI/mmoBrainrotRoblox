@@ -130,9 +130,20 @@ local function camp(K: LandKit.Kit, x: number, z: number)
 end
 
 -- The way up to the hold: the order's banners and frozen knights in pairs, blue braziers at its head.
-local function approach(K: LandKit.Kit, z: number)
+local function approach(K: LandKit.Kit, road: { number })
 	local L = K.L
-	for i, x in { -60, -112, -164 } do
+	-- the road's middle at x (it runs west)
+	local function mid(x: number): number
+		for i = 1, #road - 3, 2 do
+			if road[i] >= x and road[i + 2] <= x then
+				local t = (road[i] - x) / math.max(1, road[i] - road[i + 2])
+				return road[i + 1] + (road[i + 3] - road[i + 1]) * t
+			end
+		end
+		return road[#road]
+	end
+	for i, x in { -92, -130, -164 } do
+		local z = mid(x)
 		for s, side in { -1, 1 } do
 			local b = WorldKit.build(
 				K.ctx,
@@ -168,9 +179,9 @@ local function approach(K: LandKit.Kit, z: number)
 			K.keep(x, z + side * 17, 5)
 		end
 	end
-	for i, x in { -86, -138 } do
+	for i, x in { -110, -188 } do
 		for s, side in { -1, 1 } do
-			local bz = z + side * 18
+			local bz = mid(x) + side * 18
 			local b = WorldKit.build(K.ctx, `HoldBanner_{i * 2 - 2 + s}`, "camp", x, bz, 90)
 			local y = WorldKit.gy(K.ctx, b, 0, 0)
 			b.bp:box(0.5, 11, 0.5, 0, y + 5.2, 0, o(Props.frozenWood, "shell", { q = false }))
@@ -183,8 +194,8 @@ local function approach(K: LandKit.Kit, z: number)
 	end
 	-- blocks of ice fallen beside the road
 	local ice = WorldKit.buildAt("HoldIce", "ice", 0, 0, 0, 0)
-	for i, p in { { -40, -32, 4 }, { -96, 30, 5 }, { -130, -34, 6 }, { -176, 32, 5 }, { -70, 34, 3.5 } } do
-		local x, bz = p[1], z + p[2]
+	for i, p in { { 6, -30, 4 }, { -150, 32, 5 }, { -130, -34, 6 }, { -184, 34, 5 }, { -196, -34, 3.5 } } do
+		local x, bz = p[1], mid(p[1]) + p[2]
 		ice.bp:rbox(
 			p[3],
 			p[3] * 1.4,
@@ -219,7 +230,7 @@ local function rimewilds(): LandGenRing.Gen
 				K.keep(c[1], c[2], c[3])
 			end
 		end
-		K.keep(S.hunterWagon.x, S.hunterWagon.z, 26)
+		K.keep(S.peakWagon.x, S.peakWagon.z, 26)
 		K.keep(S.tarn.x, S.tarn.z, 66)
 		for _, r in data.shape.respawns do
 			K.keep(r.x, r.z, 10)
@@ -241,8 +252,8 @@ local function rimewilds(): LandGenRing.Gen
 			end
 		end
 
-		camp(K, S.hunterCamp.x, S.hunterCamp.z)
-		approach(K, S.iceHold.z)
+		camp(K, S.peakHunters.x, S.peakHunters.z)
+		approach(K, data.areas.roads[1].points)
 
 		-- warm lanterns along the main road and where the ways part, snow poles up the benches and over the highlands
 		local posts = WorldKit.buildAt("RoadLanterns", "road", 0, 0, 0, 0)
