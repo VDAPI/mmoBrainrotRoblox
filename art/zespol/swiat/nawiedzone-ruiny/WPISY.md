@@ -18,7 +18,7 @@ widma: to dawna służba domu w fartuchach, z numerowanymi mosiężnymi żetonam
 
 ## Pliki
 - `build.py` (`--shots 1234 --samples 24 --threads 1`, `--no-render`), `v02.glb`, `v02_1..4.png`, `montage.py`, `v02_montaz.png`.
-- 31 999 trójkątów, 49 siatek `ruiny_<element>` (każda poniżej 5 tys.), znacznik `world_haunted_ruins_01__ref`.
+- 31 957 trójkątów (GLB do gry: 31 961, liczba waha się o kilka między przebiegami), 48 siatek `ruiny_<element>` (każda poniżej 5 tys.), znacznik `world_haunted_ruins_01__ref`.
 - Z ziemią: x −62,3…61,7; y −61,7…57,3; wys. 42,8 (komin sali; przed poprawką iglica 54,8; v01: 29,6); dno krypty −4,5.
   Przedni brzeg ziemi jest o ok. 4 dłuższy niż w v01.
 
@@ -51,3 +51,8 @@ przed eksportem (`drop_buried`).
 - **Okno:** dwa słupki zamiast krat (jeden ułamany), otwarta okiennica z desek i druga, wisząca na jednym zawiasie.
 - **Pani:** tępa broda, dłoń pod misą z płomieniem.
 - `drop_buried` usuwa też spody leżące tuż nad czymś pełnym (budżet trójkątów).
+
+## Trzecia runda krytyki (2026-12-25)
+- **Sztandary:** fioletowy wisiał obok ułamanego muru; teraz cały drążek i płótno są na murze między drzwiami a urwaną krawędzią
+  (x 5,2…8,3, drążek 10,4 nad posadzką). Granatowy zszedł o 1,4, żeby drążek nie wystawał nad skos szczytu.
+- **Okno:** usunięte odłamki szkła w rogach (siatka `ruiny_szyba2`), bo wyglądały jak okrągły otwór za prostokątną ramą.

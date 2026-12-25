@@ -72,7 +72,7 @@ PAL = {
     'sztandar': '#33465C', 'sztandar2': '#463A5C', 'plachta': '#B4BBBD', 'obraz': '#3A4038', 'wosk': '#CFCBB8', 'papier': '#BDB59B',
     'glina': '#7A5B45', 'bochen': '#8A6A44', 'lina': '#6E6248',
     # glass, water
-    'szyba2': '#8E867A', 'lustro': '#A9D3DC', 'lustro2': '#86B4C4', 'woda': '#16323A',
+    'lustro': '#A9D3DC', 'lustro2': '#86B4C4', 'woda': '#16323A',
     # glow: ghost fire, cold blue fire, the few signs still faintly alight
     'duch': '#6CFFD8', 'duch2': '#78C8FF', 'znak': '#7FD8C4',
 }
@@ -1098,13 +1098,11 @@ def hall():
         box('k_light', (sx * 3.95, yc, zf + 9.0), (1.8, t + 1.0, 0.5))
     boxr('k_light', -6.3, 6.3, y0 - 0.55, y0 + 0.3, zf + sill - 0.75, zf + sill)
     box('k_light', (-16.3, y0 + 0.1, zf + 4.45), (4.0, 0.9, 0.35))
-    # two mullions part it in three lights, one of them snapped off; a few warm grey shards left in the corners
+    # two mullions part it in three lights, one of them snapped off (no shards of glass: in the corners they
+    # read as a round opening behind the square frame)
     box('k_light', (-1.65, yc, zf + (sill + spring) / 2), (0.5, 0.6, spring - sill))
     hull('k_light', [(1.65 + sx * 0.25, yc + sy * 0.3, zf + z) for sx in (-1, 1) for sy in (-1, 1) for z in (sill - 0.05, sill + 1.5 + sx * 0.35)])
     hull('k_light', [(1.65 + sx * 0.25, yc + sy * 0.3, zf + z) for sx in (-1, 1) for sy in (-1, 1) for z in (spring + 0.05, spring - 0.8 + sx * 0.2)])
-    for pts in ([(-4.85, -0.02), (-3.1, -0.02), (-3.9, 1.0), (-4.85, 2.7)], [(3.15, -0.02), (4.85, -0.02), (4.85, 1.9), (4.1, 0.7)],
-                [(-1.95, 6.12), (-1.95, 4.6), (-2.5, 5.5), (-3.6, 6.12)]):
-        prism('szyba2', pts, 0.12, mtx((0, yc, zf + sill)))
 
     # its board shutters: the west one swung open, the east one hangs from its upper hinge, its foot caught on the ledge
     def shutter(M, boards):
@@ -1344,9 +1342,10 @@ def household(fl):
     yb = HALL[3] - 1.6 - 0.14
     picture((-11.0, yb, fl + 9.2), 0, 3.6, 5.0)
     picture((-1.2, yb, fl + 9.6), 0, 3.4, 4.6, empty=True, tilt=0.1)
-    # a long banner of the House either side of the front window, inside, and one outside
-    for x, y, L, m in ((-8.2, HALL[2] - 0.22, 8.5, 'sztandar'), (8.2, HALL[2] - 0.22, 5.5, 'sztandar2')):
-        banner(x, y, HF + (19.4 if x < 0 else 15.4), L, m)
+    # the House's banners on the front: a long one west of the window under the raking gable, a short one between the door
+    # and the wall's torn end (the masonry there: to x 8.4 up to 11 over the floor, only to 7.3 above that)
+    for x, z, L, m, w in ((-8.2, 18.0, 8.5, 'sztandar', 2.6), (6.75, 10.4, 5.5, 'sztandar2', 2.4)):
+        banner(x, HALL[2] - 0.12, HF + z, L, m, w)
 
 
 def banner(x, y, z, L, m, w=2.6, yaw=0.0):
@@ -2141,7 +2140,7 @@ def dressing():
         rubble((x, y), 1.4, 3, 1600 + k)
 
 
-SHEETS = ('bluszcz', 'bluszcz2', 'listowie', 'listowie2', 'trawa_k', 'sztandar', 'sztandar2', 'plachta', 'mosiadz', 'szyba2',
+SHEETS = ('bluszcz', 'bluszcz2', 'listowie', 'listowie2', 'trawa_k', 'sztandar', 'sztandar2', 'plachta', 'mosiadz',
           'lustro', 'lustro2', 'woda', 'duch', 'duch2', 'znak', 'mrok', 'obraz', 'papier', 'lina')
 
 
