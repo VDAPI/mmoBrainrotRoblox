@@ -109,6 +109,16 @@ def fur(layers=(), **kw):
     return dict(kind="cloth", col=SNOW, weave=0.0, mottle=0.0, fold_amount=0.0, edge_light=0.0, layers=[lay_fur(**kw)] + list(layers))
 
 
+def lay_bare_edge():
+    """The rear edge of the collar, behind the pelt, is the plain leather it is made of: white fur there lay on the brown apron in torn scraps."""
+    def f(cv):
+        n, q = noise(cv, 0.05, 71), noise(cv, 0.02, 72)
+        k = smooth(0.315, 0.295, np.abs(cv.U - 0.5) + 0.004 * n) * smooth(0.36, 0.30, cv.V + 0.04 * n)
+        c = P.hexf("#3F322A")[None, None] * (1 + 0.14 * n + 0.10 * q)[..., None]
+        cv.img = (cv.img * (1 - k[..., None]) + c * k[..., None]).astype(np.float32)
+    return f
+
+
 def lay_rime(width=0.10, sides=True, bottom=True, top=False, seed=1, k=0.95, start=0.0):
     """Hoarfrost on the edges of cold metal: thick and white on the rim, then needles that run in over the plate and thin out."""
     def f(cv):
@@ -249,7 +259,7 @@ def styles():
     st["frozen"] = ice(55, facets=4, foot=0.02)
     for k in range(3):
         st["lock%d" % k] = dict(kind="cloth", col=SNOW, weave=0.0, mottle=0.0, fold_amount=0.0, edge_light=0.0, layers=[lay_lock(k)])
-    st["collar"] = fur()
+    st["collar"] = fur([lay_bare_edge()])
     st["mantle"] = fur()
     st["hem"] = fur(along="u")
     st["zad"] = wool()
@@ -339,12 +349,12 @@ class FrostWarg(B.WargSet):
 
     # ------------------------------------------------------------------------------------------------ the ice
     # v, t on the croup; direction out, up, back; length; radius: every one is longer than the one before it, the last two fall off to the tail
-    CREST = ((0.12, 0.76, (0.94, 0.06, 0.10), 0.72, 0.130), (0.32, 0.84, (0.94, 0.10, 0.22), 0.98, 0.175), (0.50, 0.84, (0.92, 0.10, 0.34), 1.02, 0.205),
+    CREST = ((0.12, 0.78, (0.94, 0.03, 0.10), 0.72, 0.130), (0.32, 0.84, (0.94, 0.10, 0.22), 0.98, 0.175), (0.50, 0.86, (0.93, 0.05, 0.33), 1.12, 0.205),
              (0.70, 0.82, (0.76, -0.16, 0.66), 0.62, 0.150))
     # the comb itself rises from the big ones, past the cape: of which crystal, how far along it, direction, length, radius. From behind they
     # open like a fan, the tallest inside, so that each one stands alone against the ground
     BUDS = ((0, 0.72, (0.50, 0.84, 0.05), 0.52, 0.100), (1, 0.82, (0.14, 0.98, 0.06), 1.16, 0.165), (1, 0.94, (0.66, 0.70, 0.10), 0.46, 0.095),
-            (2, 0.95, (0.13, 0.95, 0.20), 1.66, 0.220), (2, 0.96, (0.46, 0.84, 0.26), 0.96, 0.150), (2, 0.40, (0.70, -0.55, 0.45), 0.46, 0.095))
+            (2, 0.95, (0.13, 0.95, 0.20), 1.66, 0.220), (2, 0.96, (0.36, 0.88, 0.28), 0.98, 0.150), (2, 0.40, (0.70, -0.55, 0.45), 0.46, 0.095))
 
     def crest(self):
         g = np.random.default_rng(5)
