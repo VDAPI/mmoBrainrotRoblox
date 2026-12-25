@@ -156,3 +156,16 @@ Sekret W21 z QueenAltar (mroźny amulet, `laki.md` 4.5) ma nowy model `amulet` p
 - Liczby: 431 siatek (332 bez `fine`), 58 683 trójkąty, światła do 40 st., liczba świateł w salach 4 i 5 bez zmian lub mniejsza.
 - **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb` (nowe `mouth`, `watch`, `lair`; zmienione prawie wszystkie pozostałe, więc cała paczka) i nowy
   `tools/studio/sort_imports.luau` (dwie siatki `mouth` rysowane z obu stron).
+
+### Po zrzucie z gry (sala 2, czarne smugi) i drugiej ocenie
+- **Przyczyna**: `wall` miał sześć cienkich pionowych korzeni w kolorze `bark_d` #2E251D, a `curtain` pnącza 0,2 st. i brody mchu w `moss_d` #294B30.
+  `CaveModels.tone` jasności nie zabiera (przycina dopiero powyżej 0,48), więc zmienione są tylko modele i kolory.
+- **`wall`** (sale 2, 3, 4, 5, 6, 7, 8): pięć korzeni zamiast sześciu, trzy główne ok. dwa razy grubsze, nowy kolor `root` #87693F. Wychodzą ze skały nad mchem, krzyżują się
+  i kończą palcami na ziemi, całe przed mchem; huby z boku korzenia. Mech w dwóch jaśniejszych zieleniach (bez `moss_d`).
+- **`curtain`** (sale 1, 2, 3, 7, 8): cztery pnącza zamiast sześciu, 0,5 → 0,1 st., oliwka `vine` #74803F; mech `moss_l`; nitki świetlików 0,06 st.
+- **Kora w całej jaskini**: `bark` #4E3D2E → #654E36, `bark_d` #2E251D → #4C3B29. W `bearden` 10 grubszych korzeni zamiast 18 cienkich, wnęka ma własny ciemny kolor (`hole`),
+  plastry idą razem ze słomą.
+- **`mouth`** (sala 1): ziemia rośnie tam w lewo i chowała dół lewych strug; stoją bliżej, każda kończy się w ziemi rozbryzgiem na jej wysokości.
+- **`cocoons`, `web`**: jeden ciągły oplot spiralą, jasny na ciemniejszym kokonie (jak w `lair`), zamiast odcinków pierścieni wyglądających jak oczy.
+- Liczby: 431 siatek (332 bez `fine`), 59 033 trójkąty; światła i rozstawienie bez zmian. **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb`
+  (zmienione `wall`, `curtain`, `bearden`, `home`, `mouth`, `watch`, `shrine`, `cocoons`, `web`).
