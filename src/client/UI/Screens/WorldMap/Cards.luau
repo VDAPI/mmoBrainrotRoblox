@@ -602,6 +602,14 @@ function Cards.area(ctx: Context, mapId: string, areaId: string): Spec?
 			color = AreaProfileText.color(profile),
 		})
 	end
+	if found.party then
+		table.insert(lines, 1, {
+			text = T("worldmap.place.party", { min = found.party.min, max = found.party.max }),
+			art = UiArt.mark("skull"),
+			color = Theme.Paper.Danger,
+			bold = true,
+		})
+	end
 	if AreaAdvice.isRecommended(found, ctx.level) then
 		table.insert(lines, 1, { text = T("worldmap.card.forYou"), color = Theme.Paper.Heading, bold = true })
 	end
@@ -891,11 +899,6 @@ function Cards.hint(kind: string, id: string, level: number, extra: any?): (stri
 		if landmark then
 			return T(landmark.nameKey), T("worldmap.cat.building")
 		end
-	elseif kind == "region" then
-		local map = Maps.get(id) -- S3: a region's name plate on the world view
-		if map then
-			return T(map.nameKey), T("worldmap.world.open")
-		end
 	elseif kind == "cave" then
 		local cave = Areas.caves.get(id)
 		if cave then
@@ -940,7 +943,12 @@ function Cards.hint(kind: string, id: string, level: number, extra: any?): (stri
 					local def = Monsters.get(k)
 					table.insert(names, if def then T(def.nameKeys.normal) else k)
 				end
-				return `{T(area.nameKey)} · {area.lv[1]}–{area.lv[2]}`, table.concat(names, ", ")
+				local party = area.party
+				local title = `{T(area.nameKey)} · {area.lv[1]}–{area.lv[2]}`
+				if party then
+					title ..= ` · {T("worldmap.place.party", { min = party.min, max = party.max })}`
+				end
+				return title, table.concat(names, ", ")
 			end
 		end
 	end

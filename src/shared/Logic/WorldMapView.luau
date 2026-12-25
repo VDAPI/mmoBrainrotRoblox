@@ -1,31 +1,25 @@
 --!strict
--- Open world map window (audit R01 mapa-okno P1, P3, P9; S3, owner 2026-12-17): the pure geometry of the one-world
--- view of the world map (UI/Screens/WorldMap). The window shows the one world (Data/WorldLayout) at three zoom
--- levels:
---   "world"  every open region on one canvas at its world place (WORLD: a pseudo map id), its relief, name and
---            levels, the walked ways as roads, the passes (with their level and a lock while the character is under
---            it) and the wagon outposts;
---   "region" one region's canvas (the old map view) with the neighbour regions dimmed round its edges;
---   "local"  the same canvas at the closer zooms.
--- The wheel and the pinch go on past the farthest zoom of a region into the world and past the world's closest
--- zoom into the region under the view's middle: `pickZoom` keeps the studs per pixel close across the switch.
--- P3 fog: a region the character has not been to (character.visitedMaps, written also when walked in since S2, or the
--- map it stands on) is under fog on the world view (its outline, name, levels and roads stay). The city never is.
+-- World map window (audit R01 mapa-okno; owner 2026-12-25: one map of the whole world, "po przyblizeniu widac co raz
+-- wiecej"): the pure geometry of the one-world view (UI/Screens/WorldMap). The world is one canvas in world studs at
+-- every zoom, from the whole world in the window (`farthest`) down to CLOSEST screen pixels a stud; its marks come from
+-- Logic/WorldAtlas, its picture from Data/WorldPicture (`tiles`: the pieces a view needs).
 -- Pure (Lune).
 
 local Maps = require("../Data/Maps")
 local WorldLayout = require("../Data/WorldLayout")
+local WorldPicture = require("../Data/WorldPicture")
 local WorldRegions = require("./WorldRegions")
 local WorldWays = require("../Data/WorldWays")
 
 local WorldMapView = {}
 
 WorldMapView.WORLD = "world" -- the pseudo map id of the world canvas (never a Data/Maps id)
-WorldMapView.MARGIN = 220 -- studs of dark ground round the outermost region squares
-WorldMapView.SWITCH = 1.12 -- a zoom switch between canvases moves the studs per pixel at least this much
-WorldMapView.INSET = 140 -- studs inside a neighbour's square where its name stands on a region's canvas
-
-export type Level = "world" | "region" | "local"
+WorldMapView.CLOSEST = 1.3 -- screen pixels per stud at the closest zoom
+WorldMapView.PHONE_FARTHEST = 0.09 -- a phone never zooms out past this: the names would not fit any more
+WorldMapView.OPEN = 0.34 -- where the window opens, on the player
+WorldMapView.TILES_FROM = 0.17 -- the sharper tiles from this zoom on (Logic/WorldAtlas.TIERS: the middle one)
+WorldMapView.CITY_FROM = 0.5 -- and the city's own tile
+WorldMapView.SLACK = 0.3 -- share of the view that may lie past the world's edge
 
 export type Region = {
 	id: string,
@@ -77,21 +71,19 @@ function WorldMapView.region(id: string): Region?
 	return nil
 end
 
--- World rectangle of the world canvas: every region's sketch square and MARGIN round them.
+-- World rectangle of the world's canvas: the picture's frame (Data/WorldPicture).
 function WorldMapView.bounds(): Bounds
-	local x0, z0, x1, z1 = math.huge, math.huge, -math.huge, -math.huge
-	for _, r in WorldMapView.regions() do
-		x0 = math.min(x0, r.cx - r.side / 2)
-		z0 = math.min(z0, r.cz - r.side / 2)
-		x1 = math.max(x1, r.cx + r.side / 2)
-		z1 = math.max(z1, r.cz + r.side / 2)
-	end
-	if x0 > x1 then
-		x0, z0, x1, z1 = 0, 0, 0, 0
-	end
-	x0, z0, x1, z1 =
-		x0 - WorldMapView.MARGIN, z0 - WorldMapView.MARGIN, x1 + WorldMapView.MARGIN, z1 + WorldMapView.MARGIN
-	return { x0 = x0, z0 = z0, x1 = x1, z1 = z1, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, h = z1 - z0 }
+	local f = WorldPicture.FRAME
+	return {
+		x0 = f.x,
+		z0 = f.z,
+		x1 = f.x + f.w,
+		z1 = f.z + f.h,
+		cx = f.x + f.w / 2,
+		cz = f.z + f.h / 2,
+		w = f.w,
+		h = f.h,
+	}
 end
 
 -- The walked ways as roads (world studs; Data/WorldWays).
@@ -129,14 +121,6 @@ function WorldMapView.locked(pass: Pass, level: number): boolean
 	return level < pass.level
 end
 
--- P3: whether a region lies under fog for a character on `here` at `level` that visited `visited`.
-function WorldMapView.fogged(regionId: string, visited: { [string]: boolean }?, here: string?, _level: number): boolean
-	if regionId == "city" or regionId == here or (visited ~= nil and visited[regionId] == true) then
-		return false
-	end
-	return Maps.get(regionId) ~= nil
-end
-
 -- Map-relative point of an open map -> world studs (nil for a map without a place).
 function WorldMapView.toWorld(mapId: string, x: number, z: number): (number?, number?)
 	local at = Maps.origin(mapId)
@@ -146,88 +130,110 @@ function WorldMapView.toWorld(mapId: string, x: number, z: number): (number?, nu
 	return x + at.x, z + at.z
 end
 
--- 2026-12-22: whether a map-relative point of an open map lies off its own canvas (in a land of the map, Data/Lands:
--- the Mill Village's wagon): only the world canvas shows it on its ground.
-function WorldMapView.offCanvas(mapId: string, x: number, z: number): boolean
-	local region = WorldMapView.region(mapId)
-	return region ~= nil and (math.abs(x) > region.side / 2 or math.abs(z) > region.side / 2)
-end
-
 -- The region whose square holds (or lies nearest to) the world point.
 function WorldMapView.regionAt(x: number, z: number): string
 	return WorldRegions.nearest(x, z)
 end
 
--- Whether a point on `mapId` can be drawn on the canvas of `canvasId` (the world, or another open region's canvas).
-function WorldMapView.shares(canvasId: string, mapId: string): boolean
-	if canvasId == mapId then
-		return true
-	end
-	if not WorldLayout.isOpen(mapId) then
-		return false
-	end
-	return canvasId == WorldMapView.WORLD or WorldLayout.isOpen(canvasId)
+-- Zoom ----------------------------------------------------------------------------------------------------------------
+-- A view: `x`, `z` the canvas point in its middle, `scale` screen pixels per stud, `w` x `h` screen pixels.
+
+-- The farthest zoom of a view: the whole world in it (a phone: not past PHONE_FARTHEST).
+function WorldMapView.farthest(w: number, h: number, phone: boolean): number
+	local b = WorldMapView.bounds()
+	local fit = WorldMapView.fit(b.w, b.h, w, h)
+	return if phone then math.max(fit, WorldMapView.PHONE_FARTHEST) else fit
 end
 
--- Where a neighbour's name stands on a region's canvas: the point of its square nearest to the region's centre,
--- INSET studs inside it (world studs).
-function WorldMapView.labelSpot(regionId: string, neighbourId: string): (number, number)
-	local here = WorldMapView.region(regionId)
-	local other = WorldMapView.region(neighbourId)
-	if not here or not other then
-		return 0, 0
-	end
-	local inset = math.min(WorldMapView.INSET, other.hx, other.hz)
-	local x = math.clamp(here.cx, other.cx - other.hx + inset, other.cx + other.hx - inset)
-	local z = math.clamp(here.cz, other.cz - other.hz + inset, other.cz + other.hz - inset)
-	return x, z
+-- The zoom at which `studsW` x `studsH` fill a view.
+function WorldMapView.fit(studsW: number, studsH: number, w: number, h: number): number
+	return math.clamp(math.min(w / math.max(studsW, 1), h / math.max(studsH, 1)), 0.01, WorldMapView.CLOSEST)
 end
 
--- The zoom level the window shows.
-function WorldMapView.levelOf(selected: string, zoomIndex: number, base: number): Level
-	if selected == WorldMapView.WORLD then
-		return "world"
-	end
-	return if zoomIndex <= base then "region" else "local"
-end
-
--- Zoom index on a canvas of `scale` pixels per stud (at zoom 1) for a switch from `current` pixels per stud:
--- `dir` > 0 (zooming in) the first index in lo..hi at least SWITCH times closer, else hi; `dir` < 0 the last index
--- at least SWITCH times farther, else lo.
-function WorldMapView.pickZoom(
-	zooms: { number },
+-- The new middle of a view after a zoom from `scale` to `next` that keeps the point under the pointer where it is
+-- (`dx`, `dy`: the pointer's screen pixels from the view's middle).
+function WorldMapView.zoomAt(
+	x: number,
+	z: number,
 	scale: number,
-	current: number,
-	dir: number,
-	lo: number?,
-	hi: number?
-): number
-	local first, last = lo or 1, hi or #zooms
-	if dir > 0 then
-		for i = first, last do
-			if zooms[i] * scale >= current * WorldMapView.SWITCH then
-				return i
+	next: number,
+	dx: number,
+	dy: number
+): (number, number)
+	return x + dx / scale - dx / next, z + dy / scale - dy / next
+end
+
+-- One axis of `clampMiddle`: a close view may pass the edge by SLACK of itself, less and less as it grows to the size
+-- of the world; one wider than the world stays on its middle.
+local function clampAxis(at: number, from: number, size: number, viewStuds: number): number
+	if viewStuds >= size then
+		return from + size / 2
+	end
+	local reach = viewStuds * (0.5 - WorldMapView.SLACK * math.min(1, 2 * (1 - viewStuds / size)))
+	return math.clamp(at, from + reach, from + size - reach)
+end
+
+-- Keeps a view's middle where the view still shows the world `box` (studs).
+function WorldMapView.clampMiddle(
+	x: number,
+	z: number,
+	scale: number,
+	w: number,
+	h: number,
+	box: Bounds?
+): (number, number)
+	local b = box or WorldMapView.bounds()
+	return clampAxis(x, b.x0, b.w, w / scale), clampAxis(z, b.z0, b.h, h / scale)
+end
+
+-- The picture's tiles a view needs: indices into WorldPicture.tiles, and whether the city's own tile too.
+function WorldMapView.tiles(x: number, z: number, scale: number, w: number, h: number): ({ [number]: boolean }, boolean)
+	local out: { [number]: boolean } = {}
+	local hw, hh = w / 2 / scale, h / 2 / scale
+	local function seen(tile: WorldPicture.Tile): boolean
+		return tile.x < x + hw and tile.x + tile.w > x - hw and tile.z < z + hh and tile.z + tile.h > z - hh
+	end
+	if scale >= WorldMapView.TILES_FROM then
+		for i, tile in WorldPicture.tiles do
+			if seen(tile) then
+				out[i] = true
 			end
 		end
-		return last
 	end
-	for i = last, first, -1 do
-		if zooms[i] * scale <= current / WorldMapView.SWITCH then
-			return i
-		end
-	end
-	return first
+	return out, scale >= WorldMapView.CITY_FROM and seen(WorldPicture.city)
 end
 
--- The closest zoom index (up to `hi`) at which content of w x h pixels (zoom 1) fits a view of vw x vh pixels.
-function WorldMapView.fitZoom(zooms: { number }, w: number, h: number, vw: number, vh: number, hi: number?): number
-	local best = 1
-	for i = 1, hi or #zooms do
-		if w * zooms[i] <= vw and h * zooms[i] <= vh then
-			best = i
+-- Points every `step` studs along a line of world points, those inside the rectangle only (the dots of a route on
+-- the map), at most `most`. The ends stay free: a dot starts one step after the first point.
+function WorldMapView.dots(
+	pts: { { number } },
+	step: number,
+	x0: number,
+	z0: number,
+	x1: number,
+	z1: number,
+	most: number
+): { { number } }
+	local out: { { number } } = {}
+	local left = step -- studs to the next dot
+	for i = 2, #pts do
+		local a, b = pts[i - 1], pts[i]
+		local dx, dz = b[1] - a[1], b[2] - a[2]
+		local length = math.sqrt(dx * dx + dz * dz)
+		local at = left
+		while at < length do
+			local x, z = a[1] + dx * at / length, a[2] + dz * at / length
+			if x >= x0 and x <= x1 and z >= z0 and z <= z1 then
+				if #out >= most then
+					return out
+				end
+				table.insert(out, { x, z })
+			end
+			at += step
 		end
+		left = at - length
 	end
-	return best
+	return out
 end
 
 return table.freeze(WorldMapView)

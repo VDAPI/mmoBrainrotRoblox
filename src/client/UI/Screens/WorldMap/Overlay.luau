@@ -6,9 +6,9 @@
 -- glyph (a label, not a button) with its time to the start / end under it. S101b: a target with a `place` (the hint
 -- of a dialogue answer) shows the place's name under the star.
 -- S119: player, quest, guide, party and own marks get the owner's silhouettes (UiArtState.decorate) once loaded.
--- S149b: the world boss over its barrow (Canvas draws the barrow): a brighter crown while it wakes (faded, with the
--- countdown), a pulsing ring and an HP bar while it fights, a cross for the marker's linger after the kill or the
--- leave; between the occurrences only the caption "Next: 14:00" (the player's own clock) under the barrow.
+-- S149b: the world boss over its barrow (the barrow is a mark of the world's map, WorldMap/Atlas): the countdown while
+-- it wakes, a pulsing ring and an HP bar while it fights, a cross for the marker's linger after the kill or the leave.
+-- Owner 2026-12-25: `blocks` tells the marks' layout which places on screen these markers take.
 -- S159w: the wandering merchant's caravan on its spot with the time he stays, faded with "in 4:12" before he comes.
 -- Owner 2026-10-20 "Mapa": every marker keeps one screen size at every zoom (a UIScale of 1 / zoom, offsets under a
 -- marker divided by the zoom); party members, own marks, the quest target and the world event sit on the same dark
@@ -25,7 +25,6 @@ local Workspace = game:GetService("Workspace")
 local Canvas = require(script.Parent.Canvas)
 local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
-local ClockText = require(script.Parent.Parent.Parent.ClockText)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local MapSymbol = require(script.Parent.Parent.Parent.MapSymbol)
 local MapMarks = require(ReplicatedStorage.Shared.Data.MapMarks)
@@ -146,6 +145,8 @@ export type Api = {
 	setZoom: (zoom: number) -> (),
 	showHint: (title: string, sub: string?, pixel: Vector2, zoom: number) -> (),
 	hideHint: () -> (),
+	-- What the shown markers cover: a canvas pixel in the middle and a size on screen.
+	blocks: () -> { { at: Vector2, w: number, h: number } },
 	refreshMarks: (cached: Canvas.Cached?, marks: any, hidden: { [string]: boolean }) -> (),
 	step: (
 		cached: Canvas.Cached,
@@ -213,10 +214,6 @@ function Overlay.new(scope: Scope): Api
 	counter(scales, shoalTime)
 	-- S149b: the world boss over its barrow
 	local bossColor = Theme.tint(UiPalette.map.worldBoss)
-	local bossMarker = label(frame, "◈", bossColor, Theme.TextSize.Large, 12)
-	bossMarker.Visible = false
-	counter(scales, bossMarker)
-	UiArtState.decorate(bossMarker, UiArt.mapIcon("worldboss"), { size = 26 })
 	-- owner 2026-12-09: × (Builder Sans' own, a smaller sign than the heavy cross the fonts lack, hence the size)
 	local bossCross = label(frame, "×", Theme.Iron.Danger, Theme.TextSize.Large + 8, 13)
 	bossCross.Visible = false
@@ -379,6 +376,31 @@ function Overlay.new(scope: Scope): Api
 	hintPadding.PaddingBottom = UDim.new(0, 6)
 	hintList.Padding = UDim.new(0, 2)
 
+	-- every marker of the layer with its room on screen (the marks' layout keeps off them)
+	local rooms: { { object: GuiObject, w: number, h: number } } = {}
+	local function room(object: GuiObject, w: number, h: number)
+		table.insert(rooms, { object = object, w = w, h = h })
+	end
+	room(player, MARKER_PLATE + 6, MARKER_PLATE + 10)
+	room(quest, MARKER_PLATE + 6, MARKER_PLATE + 10)
+	room(nav, MARKER_PLATE, MARKER_PLATE)
+	room(eventMarker, MARKER_PLATE, MARKER_PLATE)
+	room(shoalMarker, MARKER_PLATE, MARKER_PLATE)
+	room(merchantMarker, MARKER_PLATE, MARKER_PLATE)
+	for _, caption in { questPlace, eventTime, shoalTime, merchantCaption, bossCaption } do
+		room(caption, caption.Size.X.Offset, caption.Size.Y.Offset)
+	end
+	for _, m in partyMarkers do
+		room(m, MARKER_PLATE, MARKER_PLATE)
+	end
+	for _, m in markButtons do
+		room(m, MARKER_PLATE, MARKER_PLATE)
+	end
+	for _, m in pvpMarkers do
+		room(m.frame, MARKER_PLATE, MARKER_PLATE)
+		room(m.caption, m.caption.Size.X.Offset, m.caption.Size.Y.Offset)
+	end
+
 	local api: Api
 	api = {
 		frame = frame,
@@ -403,6 +425,16 @@ function Overlay.new(scope: Scope): Api
 		end,
 		hideHint = function()
 			hint.Visible = false
+		end,
+		blocks = function(): { { at: Vector2, w: number, h: number } }
+			local out: { { at: Vector2, w: number, h: number } } = {}
+			for _, entry in rooms do
+				if entry.object.Visible then
+					local p = entry.object.Position
+					table.insert(out, { at = Vector2.new(p.X.Offset, p.Y.Offset), w = entry.w, h = entry.h })
+				end
+			end
+			return out
 		end,
 		-- Own marks of the shown map (≤ 8 buttons, repositioned when the marks or the map change).
 		refreshMarks = function(cached: Canvas.Cached?, marks: any, hidden: { [string]: boolean })
@@ -521,20 +553,13 @@ function Overlay.new(scope: Scope): Api
 			local boss = WorldBoss.markerOf(State.Get({ "worldBoss" }), Clock.now())
 			local bossAt = Canvas.project(cached, boss.map, boss.x, boss.z)
 			local bossHere = bossAt ~= nil
-			local live = bossHere and WorldBoss.markerLive(boss)
-			bossMarker.Visible = live
+			local live = bossHere and not hidden.worldboss and WorldBoss.markerLive(boss)
 			bossCross.Visible = live and (boss.state == "slain" or boss.state == "left")
 			bossRing.Visible = live and boss.state == "active"
 			bossBar.Visible = live and boss.state == "active"
-			bossCaption.Visible = bossHere
-			if bossAt then
+			bossCaption.Visible = live
+			if bossAt and live then
 				local p = bossAt
-				bossMarker.Position = UDim2.fromOffset(p.X, p.Y)
-				UiArtState.fade(
-					bossMarker,
-					if boss.state == "warn" then 0.4 elseif boss.state == "active" then 0 else 0.5,
-					STROKE
-				)
 				bossCross.Position = UDim2.fromOffset(p.X, p.Y)
 				bossRing.Position = UDim2.fromOffset(p.X, p.Y)
 				bossBar.Position = UDim2.fromOffset(p.X, p.Y + 22 / z)
@@ -545,9 +570,7 @@ function Overlay.new(scope: Scope): Api
 				if clock - bossClock >= 0.5 then
 					bossClock = clock
 					local t = Clock.now()
-					if boss.state == "idle" then
-						bossCaption.Text = Text.now("worldboss.map.next", { time = ClockText.hhmm(boss.at or t) })
-					elseif boss.state == "warn" then
+					if boss.state == "warn" then
 						bossCaption.Text =
 							Text.now("worldboss.map.soon", { time = Time.format(Time.remaining(boss.at or t, t)) })
 					elseif boss.state == "active" then
