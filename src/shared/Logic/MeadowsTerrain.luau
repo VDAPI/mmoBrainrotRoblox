@@ -309,6 +309,42 @@ local function ravineAt(x: number, z: number): (number?, number, number)
 	return d, half, lerp(a.floor, b.floor, t)
 end
 
+-- 2026-12-25: the dells (Data/Terrain/meadows `gullies`): how far a point is lowered by them.
+type GullyLine = { line: TerrainLayers.Line, halves: { number }, depths: { number }, wall: number, box: { number } }
+local gullies: { GullyLine } = {}
+for _, g in Shape.gullies do
+	local pts: { { number } }, halves: { number }, depths: { number } = {}, {}, {}
+	local reach = 0
+	for _, p in g.pts do
+		table.insert(pts, { p.x, p.z })
+		table.insert(halves, p.half)
+		table.insert(depths, p.depth)
+		reach = math.max(reach, p.half + g.wall + 6)
+	end
+	local line = TerrainLayers.line(pts)
+	local b = line.box
+	table.insert(gullies, {
+		line = line,
+		halves = halves,
+		depths = depths,
+		wall = g.wall,
+		box = { b[1] - reach, b[2] - reach, b[3] + reach, b[4] + reach },
+	})
+end
+local function gullyCut(x: number, z: number): number
+	local cut = 0
+	for _, g in gullies do
+		local b = g.box
+		if x >= b[1] and x <= b[3] and z >= b[2] and z <= b[4] then
+			local d, _, si, t = TerrainLayers.nearest(g.line, x, z)
+			local half = TerrainLayers.atSegment(g.halves, si, t) + 6 * (fbm(x, z, 26, SEED + 51, 2) - 0.5)
+			local depth = TerrainLayers.atSegment(g.depths, si, t)
+			cut = math.max(cut, depth * (1 - smootherstep(math.clamp((d - half) / g.wall, 0, 1))))
+		end
+	end
+	return cut
+end
+
 -- R13: the quarry rim's height, fade and hold at the angle `a` (degrees), linear between its points round the circle.
 local RIM_FADE_MAX = 0
 for _, p in (Shape.quarry.rim or {}) :: { any } do
@@ -398,6 +434,7 @@ local function raw(x: number, z: number): number
 	if w > 0 then
 		h += hl.h * w
 	end
+	h -= gullyCut(x, z)
 	local d, half, floor = ravineAt(x, z)
 	lastRavine, lastRavineHalf = d, half
 	if d then
@@ -1038,6 +1075,9 @@ local THEME_GROUND: { [string]: (n: number) -> string } = {
 	end,
 	forest = function(n)
 		return if n > 0.76 then "Mud" elseif n < 0.24 then "Grass" else "LeafyGrass"
+	end,
+	grove = function(n)
+		return if n > 0.8 then "Mud" elseif n > 0.52 then "LeafyGrass" else "Grass"
 	end,
 	field = function(n)
 		return if n > 0.56 then "Ground" elseif n > 0.3 then "Grass" else "LeafyGrass"

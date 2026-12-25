@@ -57,10 +57,9 @@ wagon("wagon_meadows", "meadows_post", 3, { kill(8, "meadows_rabbitfields") }, "
 -- The Fisher's Haven (from the merchant post along the merchant road and south to Toad Pond): the pond's own grounds, where
 -- the haven's road comes down to the water.
 wagon("wagon_haven", "fisher_haven", 6, { kill(10, "meadows_toadmire") }, "meadows_toadmire")
--- The Mill Village (from the city stable through Brama Młyńska down the Mill Road): no monster lives in Mill Vale yet
--- (Data/Lands/millvale `areas`), so the nearest hunting ground on the wagon's road: the Rabbit Fields before the city's
--- Merchants' Gate, where the flour goes on to the merchant post. (Once Mill Vale has its own ground: move it there.)
-wagon("wagon_mill", "mill_village", 4, { kill(10, "meadows_rabbitfields") }, "meadows_rabbitfields")
+-- The Mill Village (from the city stable through Brama Młyńska down the Mill Road): the Wolf Hills west of the village
+-- (2026-12-25: the ground moved to Mill Vale, Data/Lands/millvale; before it the Rabbit Fields stood in for it).
+wagon("wagon_mill", "mill_village", 4, { kill(10, "meadows_wolfhills") }, "meadows_wolfhills")
 -- Duskwood (from the city through Wilczy Wąwóz into the south canyon and west to the Dusk Gate): Bear Hollow on the way
 -- down from the canyon, then the Werewolf Thicket round the settlement.
 wagon(

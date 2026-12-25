@@ -44,7 +44,7 @@ describe("Map rim (MapRim)", function()
 	end)
 
 	it("keeps every site, NPC spot and monster group of the Meadows on the land", function()
-		local data = Areas.byMap.meadows
+		local data = Areas.square.meadows -- (2026-12-25: a land round the city has its own edge)
 		for name, s in (data.sites or {}) :: any do
 			expect(`{name} {rim.inside(s.x, s.z, 20)}`).toBe(`{name} true`)
 		end

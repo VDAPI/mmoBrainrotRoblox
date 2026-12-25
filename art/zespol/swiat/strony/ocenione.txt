@@ -1,0 +1,29 @@
+world_bat_cliffs_01 --shells --only -
+world_cape_lighthouse_01 --only open:latarnia_siec,lined:latarnia_siec,open:latarnia_stare,lined:latarnia_deski
+world_crab_cove_01 --shells --only lined:kraby_deski,open:kraby_stare,lined:kraby_kelp,lined:kraby_kelp2,double:kraby_kelp,double:kraby_kelp2
+world_cult_village_01 --only open:kult_rygle,low:kult_rygle,open:kult_ziemia
+world_dead_oasis_01 --only double:oaza_szczelina,lined:oaza_dzban_c
+world_desert_tombs_01 --only closed:grob_sadza
+world_fisher_haven_01 --only open:przystan_stare,open:przystan_drewno,open:przystan_siec,lined:przystan_siec,double:przystan_siec,low:przystan_siec
+world_giant_statues_01 --only open:posagi_snieg,closed:posagi_skala2
+world_giants_hold_keep_01 --only low:twierdza_metal,open:twierdza_metal
+world_gorge_tower_01 --take lined:wieza_sztandar,lined:wieza_sztandar2
+world_hanging_bridge_01 --take low:most_bazalt3,lined:most_p_krem,lined:most_p_rdza,lined:most_p_ziel
+world_harpy_rocks_01 --only open:harpie_slomka2,lined:harpie_slomka2,double:harpie_slomka2,open:harpie_oczodol,lined:harpie_oczodol
+world_heart_tree_01 --only closed:Poszycie_Pnacza
+world_ice_watch_01 --only open:straz_snieg,lined:straz_snieg
+world_ice_wolf_valley_01 --only open:wilki_lod_g,open:wilki_udeptany,under:wilki_udeptany
+world_lava_forge_01 --take low:kuznia_skora2
+world_merchant_waystation_01 --only open:postoj_belki
+world_mill_village_01 --only open:wies_belki,low:wies_belki
+world_misty_crossroads_01 --only open:rozstaj_droga,lined:rozstaj_runa
+world_old_quarry_01 --only double:wyrob_ziemia
+world_orc_camp_01 --only open:orki_deski
+world_rotting_grove_01 --only open:gaj_kora_s
+world_scorpion_nests_01 --only open:skorp_pancerz3
+world_smuggler_wreck_01 --take lined:wrak_kadlub,lined:wrak_stare2,lined:wrak_stare,under:wrak_kadlub2,under:wrak_stare2
+world_troll_village_01 --only open:trolle_ryba,open:trolle_ryba_g,open:trolle_pletwa,under:trolle_ryba,under:trolle_ryba_g,under:trolle_pletwa,lined:trolle_ryba,lined:trolle_pletwa,lined:trolle_czolo,open:trolle_kora,open:trolle_kora2,open:trolle_skora,open:trolle_ziemia
+world_volcano_01 --take lined:Wulkan_Lawa,lined:Wulkan_Sciezka
+world_wyrm_spire_01 --only open:Iglica_skala,open:Iglica_skala_ciemna,open:Iglica_snieg,low:Iglica_skala_ciemna,low:Iglica_bruk
+world_wyvern_crags_01 --only open:wywerny_slomka2,lined:wywerny_slomka2,double:wywerny_slomka2,open:wywerny_oczodol,lined:wywerny_oczodol,open:wywerny_zar,lined:wywerny_zar
+world_yeti_caves_01 --take lined:yeti_sciezka,lined:yeti_slad

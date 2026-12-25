@@ -735,3 +735,21 @@ północnej ścieżki. Stada omijają tylko lite rzeczy (`keep`). Suche drzewo i
 eksporcie drzewo jest 11 studów na wschód, głaz 10 na zachód. Bez ozdobnych wron. Do sprawdzenia w Studio: trawa na skrajach
 pól i widoczność zboża z obu stron (włącza ją `tools/studio/sort_imports.luau`).
 <!-- (end krucze-pole v02) -->
+
+## Strony ścianek: sprawdzić każdy GLB świata przed wydaniem
+
+Roblox rysuje ściankę tylko z przodu, Blender z obu stron, więc odwróconej ścianki nie widać na zwykłym renderze, a w grze jest
+tam dziura. Po każdym eksporcie do `art/zespol/swiat/do_importu/` (także po ponownym: źródła i `build.py` starszych modeli
+nadal mają odwrócone ścianki, poprawione są tylko pliki GLB do importu):
+
+1. `python3 art/zespol/swiat/strony/strony.py --list plik.glb`: `closed` i `open` to błędy, pozostałe wiersze trzeba obejrzeć.
+2. `--out KATALOG` zapisuje poprawioną kopię, `--take` i `--only` dodają lub wybierają wiersze ocenione na obrazku. Opcje użyte
+   dla modeli z 2026-12-25: `art/zespol/swiat/strony/ocenione.txt`.
+3. `strony/porown.py KATALOG stary.glb nowy.glb` rysuje przed i po z ukrytymi tyłami (z góry, z boku, z wysokości oczu). Obejrzeć.
+4. `art/zespol/miasto/okna/porownaj_glb.py stary.glb nowy.glb`: nazwy, wymiary, trójkąty i materiały bez zmian.
+
+Nie odwracać spodu dachu, który leży tuż pod dachówką, ani wnętrz (gawra, szyb, wydrążony pień): są dobrze.
+`okna/sprawdz_belki.py` liczy tylko zamknięte bryły i na modelach świata często się myli, dlatego nie wystarcza.
+Pojedyncze kłosy, źdźbła i liście rysuje z obu stron `tools/studio/sort_imports.luau` (`BOTH_SIDES`).
+W nowym `build.py` uważać na `strip(m, A, B)`: przód zależy od tego, która krawędź jest pierwsza (udeptane ścieżki Yeti i
+Doliny Wilków leżały przodem w dół), oraz na boki płyt układanych w pierścień (Kuźnia Lawy).

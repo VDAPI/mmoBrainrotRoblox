@@ -156,11 +156,11 @@ local SITE_R: { [string]: { [string]: number } } = {
 		village = 82,
 		mill = 34,
 		shrine = 16,
-		stoneCircle = 22,
-		wolfDen = 18,
+		stonecircle = 60,
+		wolfTor = 80,
 		cairn = 16,
-		farm = 44,
-		scarecrow = 40,
+		burntMill = 30,
+		crowOak = 120,
 		watchtower = 24,
 		woodcutter = 24,
 		fisher = 26,
@@ -342,31 +342,10 @@ table.insert(zones, {
 	bounds = MV_BOUNDS,
 })
 
--- Owcze Pastwiska (west of the city): the downs between the Sheep Brook and the Shepherds' Road, and the strip
--- between the road and the city's west edge (strips north-south, along the road)
+-- Owcze Pastwiska (west of the city): the strip between the Shepherds' Road and the city's west edge (strips
+-- north-south, along the road). West of the road there are none (2026-12-25): the downs are the hunting ground
+-- meadows_sheepdowns, which a field keeps 170 studs off. (Data/Farmland's block was thinned by hand to this strip.)
 local SD_BOUNDS = { hedge = 40, wall = 40, none = 20 }
-table.insert(zones, {
-	land = "sheepdowns",
-	name = "westDownsNorth",
-	poly = lp({ { -930, -420 }, { -780, -420 }, { -770, 10 }, { -930, 10 } }, "sheepdowns"),
-	angle = 90,
-	seed = 8101,
-	width = { 12, 15 },
-	per = { 3, 5 },
-	len = { 60, 100 },
-	bounds = SD_BOUNDS,
-})
-table.insert(zones, {
-	land = "sheepdowns",
-	name = "westDownsSouth",
-	poly = lp({ { -920, 130 }, { -770, 130 }, { -780, 560 }, { -880, 560 } }, "sheepdowns"),
-	angle = 90,
-	seed = 8202,
-	width = { 12, 15 },
-	per = { 3, 5 },
-	len = { 60, 100 },
-	bounds = SD_BOUNDS,
-})
 table.insert(zones, {
 	land = "sheepdowns",
 	name = "byTheWalls",
@@ -378,8 +357,8 @@ table.insert(zones, {
 	len = { 60, 110 },
 	bounds = SD_BOUNDS,
 })
--- Podgórze (north of the city): Kamionka's fields east of the river and the meadow west of it, south of the valley
--- road (strips east-west, along the valley)
+-- Podgórze (north of the city): Kamionka's fields east of the river (strips east-west, along the valley). West of the
+-- river there are none: that meadow is the hunting ground meadows_foothills (2026-12-25), which a field keeps 170 studs off
 local FH_BOUNDS = { hedge = 50, wall = 35, none = 15 }
 table.insert(zones, {
 	land = "foothills",
@@ -387,17 +366,6 @@ table.insert(zones, {
 	poly = lp({ { 60, -745 }, { 420, -790 }, { 440, -612 }, { 70, -612 } }, "foothills"),
 	angle = 0,
 	seed = 9101,
-	width = { 12, 15 },
-	per = { 3, 5 },
-	len = { 60, 100 },
-	bounds = FH_BOUNDS,
-})
-table.insert(zones, {
-	land = "foothills",
-	name = "westMeadow",
-	poly = lp({ { -500, -758 }, { -220, -772 }, { -200, -612 }, { -500, -612 } }, "foothills"),
-	angle = 0,
-	seed = 9202,
 	width = { 12, 15 },
 	per = { 3, 5 },
 	len = { 60, 100 },
@@ -417,9 +385,9 @@ local SITES = {
 	-- Owcze Pastwiska: Owczarnia's cottages round its green, a farmstead by the Shepherds' Road
 	{ land = "sheepdowns", id = "owczarnia", kind = "hamlet", x = -1072, z = 80, rot = 270, n = 4, r = 36 },
 	{ land = "sheepdowns", id = "roadFarm", kind = "farm", x = -790, z = -200, rot = 270, n = 0, r = 34 },
-	-- Podgórze: Kamionka's cottages round its green, a farmstead on the meadow west of the river
+	-- Podgórze: Kamionka's cottages round its green, a farmstead on the hill east of it
 	{ land = "foothills", id = "kamionka", kind = "hamlet", x = 190, z = -802, rot = 180, n = 4, r = 36 },
-	{ land = "foothills", id = "westFarm", kind = "farm", x = -300, z = -690, rot = 0, n = 0, r = 34 },
+	{ land = "foothills", id = "hillFarm", kind = "farm", x = 278, z = -842, rot = 180, n = 0, r = 34 },
 }
 
 -- Generation -----------------------------------------------------------------------------------------------------------

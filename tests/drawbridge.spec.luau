@@ -89,7 +89,8 @@ describe("Drawbridges (miasto R21)", function()
 			end
 			walked += 1
 			local bridge, gate = builds["Drawbridge_" .. road.gate], builds["Gate_" .. road.gate]
-			for _, x in { -5.5, -3, 0, 3, 5.5 } do
+			-- the postern's bridge is 8 wide, the others 14
+			for _, x in if road.gate == "southeast" then { -2.4, -1.2, 0, 1.2, 2.4 } else { -5.5, -3, 0, 3, 5.5 } do
 				local y: number? = nil
 				for i = 0, 76 do
 					local z = -22 + i * 0.5 -- to 3 past the gate's axis
@@ -115,7 +116,7 @@ describe("Drawbridges (miasto R21)", function()
 				end
 			end
 		end
-		expect(walked).toBe(4)
+		expect(walked).toBe(5)
 	end)
 
 	it("the road leaves on the bridge's axis, on the plan and on the open world's way", function()

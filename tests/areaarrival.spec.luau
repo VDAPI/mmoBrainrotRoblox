@@ -19,6 +19,9 @@ describe("Area arrivals", function()
 				local a = assert(area.arrive, area.id)
 				local r = area.rect
 				expect(a.x >= r[1] and a.x <= r[3] and a.z >= r[2] and a.z <= r[4]).toBe(true)
+				if area.land then
+					continue -- on a land round the city, outside its map's square (tests/landgrounds.spec)
+				end
 				expect(math.abs(a.x) <= map.size.x / 2 - AreaArrival.EDGE).toBe(true)
 				expect(math.abs(a.z) <= map.size.z / 2 - AreaArrival.EDGE).toBe(true)
 			end

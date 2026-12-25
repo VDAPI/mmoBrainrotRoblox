@@ -18852,6 +18852,12 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
   właściwy rozmiar 16 modelom, `sort_imports.luau` zapisuje miejsce kostki w atrybucie `Mark`; `tests/kitmarks.spec.luau`.
 - **Plac Czterech Ścieżek**: ziemia dochodzi do końca wszystkich czterech zejść (`plac_ground`, siatka co 2 study).
 - Test: rampy, schody i mosty nie wchodzą w siebie ani w domy.
+## Świat (2026-12-25): Niedźwiedzia Kotlina i Spalony Bród po kadrach z gry
+- Gawra Czarnych: 7 świerków mniej i 4 niższe turnie w modelu, wejście i południe bez drzew generatora (`views`), dwa razy jaśniejsze ciepłe światła, miód
+  w bocznych gawrach. Do importu `world_bear_hollow_01.glb`.
+- Spalony Bród: model 1,3 raza większy, dolina i rzeka szersze, popielate dno, brązowa droga, żwir przy wodzie, bazaltowe zbocza (`zones`) i chłodne,
+  rzadsze powietrze (`air`, `LightBlend.air`). Bez importu.
+- Latarnia na przylądku: światło w laternie 5 → 2,2 (wybielało wieżę). Smocza Świątynia: zimny ogień i znaki niebieskie zamiast białych. Bez importu.
 ## Filmy: poprawki po próbie scen (2026-12-25)
 - Głowy, broń w dłoni, twarze i stroje figur (`Admin/FilmFigure`, `Util/RigJoints`, `Logic/HeadPieces.seen`, `Data/FilmScenes.LOOKS`); czekanie na siatki do 25 s.
 - Kamery scen 1, 2, 4–11 wyżej lub bliżej; sceny 13–15 otwierają się z oddaloną kamerą (`CameraController.SetZoom`), po scenie wraca poprzedni zoom; obrys celu ukryty.
@@ -18882,6 +18888,12 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `Data/Wilds`, `Logic/WildHerds`, `tools/wilds_gen.luau` → `Data/WildRoutes`: 152 stada na Owczych Pastwiskach, Podgórzu, w Dolinie Młyńskiej i na Wybrzeżu, poziomy 1–20. Test `wilds.spec` mówi, kiedy po zmianie terenu puścić generator.
 - Rośliny przy stadach są niskie (`Logic/LowCover`), żeby nie zasłaniały potworów.
 - W zasięgu 300 studów od takiego stada stoi najwyżej 75 potworów, a najgęstsze miejsce świata się nie zmieniło. `MonsterBudget.plan` przy 30 graczach: 0,85 → 0,89 ms (Lune). Bez Studio.
+## Miasto: ścieżka od Furtki Króliczej na większe Łąki (2026-12-25, gałąź `miasto-furtka`)
+- Przejście `furtka_krolicza` (`Data/WorldWays`, `WorldLayout.PROTO_WAYS`): od furtki do styku (600, 480), wysokość 10,
+  szerokość 10, droga 6 (nowe pole `road`). Drogowskaz i 3 latarnie (`TownGen/Outside` `posternWay`), pola odsunięte
+  ręcznie w `Data/Farmland` (furlong 149 usunięty). Nowe `farmland_gen` musi znać to przejście (czyta `WorldWays`).
+- Wejdzie na main dopiero razem z Łąkami: za stykiem stoi dziś brzeg gór.
+
 
 
 ## Miasto: rondo na Rynku (2026-12-25)
@@ -18892,6 +18904,10 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Chwyt broni, runda 3 (2026-12-25)
 - `Data/WeaponLooks`: włócznia w spoczynku skosem w górę przed sobą, kusze w obu rękach i prodem w dół (pole `lowered` usunięte), modele ciężkich kusz 3,4 zamiast 2,75. Sprawdzone w podglądzie `tools/anim/grip`, bez Studio.
+
+## Liczby potworów na nowych Łąkach (2026-12-25)
+- `Data/MeadowsGrounds`: więcej grup w Starym Wyrobisku (7 → 10), na Podgórzu (10 → 14), Owczych Pastwiskach (15 → 17), w Zbójeckim Kanionie (16 → 22, trzy pary zasadzek), Żabim Oczku (18 → 19) i Niedźwiedzim Jarze (18 → 21). Przy trzech graczach żyje 52–86% potworów (było 39–86%, `tools/spawn_sim.luau`).
+- `Data/Wilds`: tylko ziemie między łowiskami, 121 stad razem z Wybrzeżem (45 na zachodzie Zbójeckiego Kanionu). Zlecenia przeliczone.
 
 ## Miasto R43 (2026-12-25)
 - `plan.py` (Rynek, ziemia pod Kuźnią), `TownSlopes.SCREE`, `TownFurniture.SCENES` (piekarz i ogródek), posadzka `city_rynek_floor_03` (do importu, art `rynek-podloga` v5). Podgląd w Blenderze, bez Studio.
@@ -18908,3 +18924,5 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Bronie krain B01 (2026-12-25): Mroczny Bór, Spalone Pustkowia, Lodowe Szczyty
 - Kuźnia broni `tools/weapons/forge` (geometria, malowanie, ozdoby rzadkości, kontrola wymiarów i wywróconych ścian) i 16 motywów, progi 25–100 (384 modele, 1536 ozdób). Lista do importu: `art/zespol/bronie/do_importu`; same pliki GLB (ok. 190 MB) w plikach projektu, `bronie/do_importu`.
 - `Data/WeaponModels` (generowane przez `dane.py`), ozdoby w `Util/WeaponBuild.attach(..., rarity)`, łup na ziemi też je nosi, `/weaponpreview <typ> <próg> <rzadkość>`, `sort_imports.luau` zna `weapons_*`. Test `weaponmodels.spec`. Bez Studio.
+## Skrzynki w Smoczym Sklepie (2026-12-25)
+- `Data/Chests`, `Logic/Chests` (lista, szanse, losowanie), `PremiumShopService.openChest` (remote `PremiumChest`), zakładka `UI/Screens/PremiumShop/Chests`, `UI/ChestReveal`, `UI/ChestOutcome`, `Components/ChestFigure`, `LootModel.chest`, test `chests.spec`. Bez Studio.

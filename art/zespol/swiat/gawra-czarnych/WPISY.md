@@ -25,6 +25,14 @@ Przebudowa po krytyce (74 pkt). Opis v01 jest niżej; aktualne liczby, światła
 - Osadzone też drobiazgi, które wykazał test luźnych części: gałęzie i liście legowisk, świerczek na pniu, torba na ambonie,
   uchwyt latarni, jagody, kamyki, tropy, kępy trawy.
 
+## Poprawka po kadrze z gry (2026-12-25, ta sama wersja v02)
+- Kadr: gawry nie było widać zza jej własnych świerków i turni. Ubyło 7 świerków z 16 (`OPEN_RIM`: środek lewego brzegu, tył prawego,
+  jeden stał na rampie nad leżem), cztery turnie są niższe o 3–14 st.
+- Plastry miodu (`den_combs`) wiszą w obu bocznych gawrach, każde ze światłem; ciepłe światła mają jasność ok. 2–2,8 (było 0,8–1,4)
+  i większy zasięg.
+- Drzewa generatora: `views` w `Data/WorldModels` (kręgi bez drzew: dno wąwozu przed wejściem aż po zwalony pień i stok na południu).
+- **31 237 trójkątów**, 59 siatek (największa 2 184). Rendery `v02_*.png` są sprzed tej poprawki.
+
 ## Bez zmian (umiejscowienie zostaje ważne)
 Początek, obrót, podłoże, `scale = 1.7`, plac (−2, −28) r 15,5, brama (0, −48), próg (0, −66), koło Elity (7,7, 37,1) r 10,6, ambona,
 latarnia, prawa i lewa droga rampami. Prawa droga kończy się teraz nad leżem (33, 53, 23,4), nie na pniu.

@@ -372,8 +372,11 @@ describe("Monster areas (S20)", function()
 				end
 				local r = area.rect
 				expect(r[1] < r[3] and r[2] < r[4]).toBe(true)
-				expect(math.abs(r[1]) <= map.size.x / 2 and math.abs(r[3]) <= map.size.x / 2).toBe(true)
-				expect(math.abs(r[2]) <= map.size.z / 2 and math.abs(r[4]) <= map.size.z / 2).toBe(true)
+				-- (2026-12-25: a ground on a land round the city lies on its land, tests/landgrounds.spec)
+				if not area.land then
+					expect(math.abs(r[1]) <= map.size.x / 2 and math.abs(r[3]) <= map.size.x / 2).toBe(true)
+					expect(math.abs(r[2]) <= map.size.z / 2 and math.abs(r[4]) <= map.size.z / 2).toBe(true)
+				end
 				for j = i + 1, #data.areas do
 					local o = data.areas[j].rect
 					local overlap = r[1] < o[3] and o[1] < r[3] and r[2] < o[4] and o[2] < r[4]
@@ -388,7 +391,8 @@ describe("Monster areas (S20)", function()
 	it("find the area at a point", function()
 		local area = Areas.areaAt("meadows", -600, 0)
 		expect(area and area.id).toBe("meadows_rabbitfields")
-		expect(Areas.areaAt("meadows", -790, 790)).toBeNil()
+		-- 2026-12-25 (bigger Meadows): the toads' ground covers the old corner (-790, 790); the merchant road's belt is no one's
+		expect(Areas.areaAt("meadows", -190, 150)).toBeNil()
 	end)
 end)
 

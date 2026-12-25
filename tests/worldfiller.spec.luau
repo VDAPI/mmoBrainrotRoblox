@@ -104,8 +104,9 @@ describe("World filler: where", function()
 		end
 		-- S4: south of the city by the Meadows lies the Meadows' land (Data/Lands): its own ground
 		expect(WorldFiller.classify(300, 850, true)).toBe("map")
+		expect(WorldFiller.classify(1600, 1400, true)).toBe("map") -- 2026-12-25: Zbójecki Kanion (before: void)
 		-- the outside of the world stays void (each map's own rim stands there)
-		for _, p in { { -1300, 0 }, { 3000, -2000 }, { 600, -5600 }, { 1600, 1400 }, { -1700, -4000 } } do
+		for _, p in { { -1600, 0 }, { 3000, -2000 }, { 600, -5600 }, { 3000, 1400 }, { -1700, -4000 } } do
 			expect({ p[1], p[2], WorldFiller.classify(p[1], p[2], true) }).toEqual({ p[1], p[2], "void" })
 		end
 	end)
@@ -113,7 +114,7 @@ describe("World filler: where", function()
 	it("the horizon is never painted over the filler (WorldRegions.covered)", function()
 		expect(WorldRegions.covered(-700, -3100, "duskwood", 0, true)).toBe(true)
 		expect(WorldRegions.covered(300, 850, "city", 0, true)).toBe(true)
-		expect(WorldRegions.covered(-1300, 0, "city", 0, true)).toBe(false)
+		expect(WorldRegions.covered(-1600, 0, "city", 0, true)).toBe(false) -- (2026-12-25: past the wider Owcze Pastwiska, before -1300)
 	end)
 
 	it("walls stand between the filler and the ways' corridors, never across a way or in a square", function()

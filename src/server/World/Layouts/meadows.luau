@@ -1,6 +1,6 @@
 --!strict
 -- Whispering Meadows (1–20, yellow), rebuilt in S26. Everything comes from data and pure generators:
---   * terrain: Logic/MeadowsTerrain (hills, the Wolf Hills ridge, the Whispering Brook and its forest tributary,
+--   * terrain: Logic/MeadowsTerrain (hills, the Whispering Brook and its forest tributary,
 --     Toad Pond and its marsh, Bear Ravine with the waterfall, the Old Quarry terraces, flattened roads and building
 --     places) written by World/TerrainWriter; 2026-12-08 the cliffs and mountains of the free edge (Logic/MapRim)
 --     are terrain too, with invisible walls along them (Build.rimWalls),
@@ -35,7 +35,7 @@ local WorldSeam = require(Shared.Logic.WorldSeam)
 
 local log = Log.new("Meadows")
 
-local AREAS = Areas.byMap.meadows
+local AREAS = Areas.square.meadows -- (the grounds on the Meadows' lands: World/LandWriter)
 
 local function sketch(ctx: Build.Context)
 	-- 2026-12-08: the cliffs and mountains of the edge (Logic/MapRim) as broad bands past it

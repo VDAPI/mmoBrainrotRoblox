@@ -120,9 +120,11 @@ describe("Spawn places (owner 2026-12-23)", function()
 		local def = Areas.byMap.meadows
 		local spots = GroundSpawns.ambushSpots(def, "meadows_banditroad")
 		expect(#spots >= 6).toBe(true)
+		-- (2026-12-25: the trakt of the ground's own land)
+		local roads = Areas.groundOf(def, assert(Areas.areaById("meadows_banditroad"))).roads
 		for _, s in spots do
-			expect(AreaSpawns.nearRoad(def.roads, s.x1, s.z1, 14)).toBe(true)
-			expect(AreaSpawns.nearRoad(def.roads, s.x2, s.z2, 14)).toBe(true)
+			expect(AreaSpawns.nearRoad(roads, s.x1, s.z1, 14)).toBe(true)
+			expect(AreaSpawns.nearRoad(roads, s.x2, s.z2, 14)).toBe(true)
 		end
 	end)
 end)
@@ -205,13 +207,24 @@ describe("Packs of a hunting ground (one hit, one pack)", function()
 
 	it("keeps a camp's other packs beside its seat", function()
 		local n = 0
+		local seats: { [string]: { x: number, z: number } } = {}
+		for _, e in PullModel.plan("meadows") do
+			seats[e.data.id] = { x = e.data.position.x, z = e.data.position.z }
+		end
 		for _, e in PullModel.plan("meadows") do
 			local near = e.data.near
 			if near then
 				n += 1
 				expect(e.data.kind ~= nil and e.data.post == nil).toBe(true)
-				local camp = assert(WorldModels.camp(e.area.id))
-				expect(near).toEqual({ camp.door[1], camp.door[2] })
+				-- a camp's model names its door; a camp of the ground alone (the Old Willows, the Wolf's Lookout) has its seat
+				local camp = WorldModels.camp(e.area.id)
+				if camp then
+					expect(near).toEqual({ camp.door[1], camp.door[2] })
+				else
+					expect(e.area.id == "meadows_wetmeads" or e.area.id == "meadows_sheepdowns").toBe(true)
+					local seat = assert(seats[(string.gsub(e.data.id, "_s%d+$", ""))])
+					expect(near).toEqual({ seat.x, seat.z })
+				end
 			end
 		end
 		expect(n >= 9).toBe(true)
