@@ -7659,6 +7659,66 @@ for _part in ('gate', 'yard', 'ritual', 'keep'):
 PREPARED['world_cult_fortress_ritual_01']['fx'] = [{'kind': 'fire', 'p': (0, -36, 2), 'color': '#A860FF'}]
 PREPARED['world_cult_fortress_keep_01']['fx'] = [{'kind': 'smoke', 'p': (103.6, 51.2, 36), 'color': '#4E4A58'}]
 # (end twierdza-kultu)
+# prepared: cytadela-lawy
+def citadel_piece(part):
+    """The Lava Citadel's four files: the art's own lists of what is solid and what gives light, as the cult's fortress."""
+    def f(objs, spec):
+        ns = art_namespace('cytadela-lawy/build.py')
+        ns['build_scene']()
+        spec['lights'] = [light(p, rng, bright, color, lamp=lantern) for p, rng, bright, color, _, lantern in ns['LAMPS'][part]]
+        return art_solids({'SOLIDS': ns['SOLIDS'][part]})
+    return f
+
+
+CITADEL_MATS = dict(
+    PREPARED_MATS, baz='Basalt', baz2='Basalt', baz3='Basalt', golem='Slate', golem2='Slate', plyta='Slate', plyta2='Slate', plyta3='Slate',
+    zel='Metal', zel2='Metal', rdza='CorrodedMetal', rdza2='CorrodedMetal', stal='Metal', skora='Fabric', skora2='Fabric', skora3='Fabric', drewno='Wood',
+    drewno2='Wood', sznur='Fabric', popiel='Fabric', popiel2='Fabric', znak='Fabric', kosc='SmoothPlastic', zuzel='Slate', mrok='SmoothPlastic',
+    lawa='Neon', lawa2='Neon', zar='Neon', okno='Neon')
+CITADEL_GLOW = ['cytadela_' + m for m in ('lawa', 'lawa2', 'zar', 'okno', 'znak', 'zuzel', 'sznur', 'mrok')]
+# Pustkowia, the orcs' and golems' Lava Citadel (ashen_lavacitadel, 62-68, a party ground), 2026-12-25: four files at one origin,
+# on the axis of the way in at the courtyards' level; the gate at -Y. Placed by art/zespol/swiat/cytadela-lawy/wstaw.py.
+for _part in ('gate', 'yard', 'forge', 'keep'):
+    PREPARED['world_lava_citadel_%s_01' % _part] = {
+        'art': 'cytadela-lawy/v01_%s.glb' % _part, 'source': 'swiat.cytadela-lawy v01', 'prefix': 'cytadela',
+        'drop': ['world_lava_citadel_%s_01__ref' % _part], 'mats': CITADEL_MATS, 'shadowless': CITADEL_GLOW,
+        'collide_fn': citadel_piece(_part),
+    }
+PREPARED['world_lava_citadel_forge_01']['fx'] = [{'kind': 'smoke', 'p': (-103, -41.5, 72), 'color': '#3E3638'}]
+PREPARED['world_lava_citadel_keep_01']['fx'] = [{'kind': 'smoke', 'p': (10, 193, 188), 'color': '#3E3638'}]
+# (end cytadela-lawy)
+
+
+# prepared: lodowa-warownia
+def ice_hold_piece(part):
+    """As the cult's fortress: the art's own lists (build.py SOLIDS and LAMPS), all in the one frame of the four files."""
+    def f(objs, spec):
+        ns = art_namespace('lodowa-warownia/build.py')
+        ns['build_scene']()
+        spec['lights'] = [light(p, rng, bright, color, lamp=lantern) for p, rng, bright, color, _, lantern in ns['LAMPS'][part]]
+        return art_solids({'SOLIDS': ns['SOLIDS'][part]})
+    return f
+
+
+ICE_HOLD_MATS = dict(
+    PREPARED_MATS, kam='Limestone', kam2='Limestone', kam3='Slate', cokol='Slate', plyta='Slate', plyta2='Slate', plyta3='Slate', posag='Slate', posag2='Slate',
+    lod='Ice', lod2='Ice', lod3='Ice', lod4='Ice', bryla='Glass', blask='Neon', blask2='Neon', snieg='Snow', snieg2='Snow',
+    lupek='RoofShingles', lupek2='RoofShingles', lupek3='RoofShingles', belki='Wood', deski='WoodPlanks', drewno='Wood', stal='Metal', stal2='Metal',
+    metal='Metal', zloto='Metal', granat='Fabric', granat2='Fabric', znak='Fabric', sloma='Grass', futro='Fabric', igly='Grass', mrok='SmoothPlastic',
+    ogien='Neon', plomien='Neon', zar='Neon', okno='Neon')
+ICE_HOLD_GLOW = ['warownia_' + m for m in ('blask', 'blask2', 'ogien', 'plomien', 'zar', 'okno', 'znak', 'mrok', 'bryla', 'snieg2')]
+# Lodowe Szczyty, the frozen knights' hold (frostpeak_icehold, 90-95, a party ground), 2026-12-25: four files at one origin, on the
+# axis of the way in at the courtyards' level; the gate at -Y. Placed by art/zespol/swiat/lodowa-warownia/wstaw.py.
+for _part in ('gate', 'yard', 'hall', 'keep'):
+    PREPARED['world_ice_hold_%s_01' % _part] = {
+        'art': 'lodowa-warownia/v01_%s.glb' % _part, 'source': 'swiat.lodowa-warownia v01', 'prefix': 'warownia',
+        'drop': ['world_ice_hold_%s_01__ref' % _part], 'mats': ICE_HOLD_MATS, 'shadowless': ICE_HOLD_GLOW,
+        'transparent': {'warownia_bryla': 0.6}, 'collide_fn': ice_hold_piece(_part),
+    }
+PREPARED['world_ice_hold_gate_01'].pop('transparent')
+PREPARED['world_ice_hold_yard_01']['fx'] = [{'kind': 'fire', 'p': (-68, -121, 1)}]
+PREPARED['world_ice_hold_hall_01']['fx'] = [{'kind': 'fire', 'p': (-60.8, 47, 2)}]
+# (end lodowa-warownia)
 
 for _name, _spec in PREPARED.items():
     if not ONLY or _name in ONLY:

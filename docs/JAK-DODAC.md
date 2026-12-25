@@ -812,6 +812,11 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
   id: wpis w `HeadB.nearest` (fryzura, broda) albo `HeadB.faces` (twarz); broda na ustach albo detal na oczach w
   `HeadB.FOLLOWS`. Nakrycie głowy stroju: `hair` w `Data/OutfitsB`; pojedyncze fryzury, które
   strój chowa w całości: `HeadB.OUTFIT_STYLES` (`never` albo `only`).
+- **Kobieca fryzura (twarz, brwi)** (2026-12-25): wpis na końcu listy w `Data/ClassLooks`, `woman(hair("hair_k_x", styl))`
+  (albo `woman(...)` w `FACES` / `BROWS`), `look.hair.<id>` w obu językach, najbliższy męski odpowiednik w
+  `BodyLooks.womanStandIn` (głowa blokowa) i `HeadB.nearest` (rzeźbiona, dopóki brak siatek), siatki `hair_k_x-<rola>` w
+  `face_b_hair`; gdy strój ją chowa albo przebija, `HeadB.OUTFIT_STYLES`. Kreator i okno „Wygląd” biorą listę z
+  `CharacterLook.choices(pole, płeć)`. Testy: `looksex`, `classlooks`, `headb`, `wikidump` (liczby).
 - **Własny efekt ataku bossa**: funkcja `{ wind?, blow }` w `BossFx.pieces`, nazwa w `Data/BossMotions` (`fx` ataku albo
   `events`), wpis w `EVENTS` w `tests/bossfx.spec.luau`; podgląd: `tools/vfx/bossfx/dump.luau`, potem `render.py`.
 - **Styl awansu**: scena w `Logic/LevelUpScene.scenes`, jej nazwa w `STYLES` i w `Cosmetics.LevelUpStyle`, `levelup.style` kosmetyku.

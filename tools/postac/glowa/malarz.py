@@ -75,9 +75,13 @@ class Paint:
 
 
 def face_texture(s, look=None, size=SIZE):
-    """look: blush, lips (colour), lip_k, lash, liner, bags, folds, crow, forehead, freckles, stubble, scar, warm"""
+    """look: blush, lips (colour), lip_k, lash, liner, bags, folds, crow, forehead, freckles, stubble, scar, warm;
+    nose_ink (the nose's shade), bow (0..1: full lips with a cupid's bow), lashes (how many single upper lashes an eye),
+    lid (a warm shade on the lid), contour (shade under the cheekbone), line_k (the line between the lips)"""
     k = {"blush": 0.16, "lips": LIP, "lip_k": 0.42, "lash": 1.0, "liner": 0.0, "bags": 0.0, "folds": 0.0, "crow": 0.0,
-         "forehead": 0.0, "freckles": 0.0, "stubble": 0.0, "scar": None, "scar2": None, "smile": 0.004, "seed": 1}
+         "forehead": 0.0, "freckles": 0.0, "stubble": 0.0, "scar": None, "scar2": None, "smile": 0.004, "seed": 1,
+         # the women's (twarze.FACES_K); the defaults change nothing
+         "nose_ink": 1.0, "bow": 0.0, "lashes": 0, "lid": 0.0, "contour": 0.0, "line_k": 1.0}
     k.update(look or {})
     p = Paint(size)
     X, Z = p.X, p.Z
@@ -94,10 +98,15 @@ def face_texture(s, look=None, size=SIZE):
         p.lay(p.blob(sd * 0.080, ez + 0.02, 0.045, 0.085), SHADE, 0.12)  # beside the bridge
         p.lay(p.blob(sd * 0.325, -0.245 , 0.13, 0.12), SHADE, 0.10 - 0.8 * min(f.cheek_full, 0))
         p.lay(p.blob(sd * 0.290, -0.120, 0.135, 0.085), BLUSH, k["blush"])
-        p.lay(p.blob(sd * (0.060 + f.nose_w), nz - 0.012, 0.030, 0.034), SHADE, 0.30)
-        p.lay(p.blob(sd * (0.026 + 0.5 * f.nose_w), nz - 0.034, 0.017, 0.010, 0.2), INK, 0.62)  # nostrils
+        p.lay(p.blob(sd * (0.060 + f.nose_w) * f.nose_k, nz - 0.012, 0.030, 0.034), SHADE, 0.30 * k["nose_ink"])
+        p.lay(p.blob(sd * (0.026 + 0.5 * f.nose_w), nz - 0.034, 0.017 * f.nose_k, 0.010 * f.nose_k, 0.2), INK, 0.62 * k["nose_ink"])  # nostrils
+    if k["contour"] > 0:
+        for sd in (1, -1):
+            c = np.array([(0.400, -0.125), (0.330, -0.175), (0.255, -0.222), (0.205, -0.245)]) * [sd, 1]
+            p.lay(p.blur(p.stroke(c, [0.050, 0.060, 0.045, 0.010]), 0.020), SHADE, 0.34 * k["contour"])
+            p.lay(p.blob(sd * 0.265, -0.088, 0.085, 0.028), (255, 226, 200), 0.10 * k["contour"])
     p.lay(p.blob(0, nz + 0.010, 0.060, 0.045), BLUSH, k["blush"] * 1.1)
-    p.lay(p.blob(0, nz - 0.055, 0.070, 0.028), SHADE, 0.32)  # under the nose
+    p.lay(p.blob(0, nz - 0.055, 0.070, 0.028), SHADE, 0.32 * k["nose_ink"])  # under the nose
     p.lay(p.blob(0, mz - 0.080, 0.085, 0.026), SHADE, 0.34)  # under the lip
     p.lay(p.blob(0, -0.47 - f.chin_z, 0.10, 0.05), BLUSH, k["blush"] * 0.5)
     if k["stubble"] > 0:
@@ -119,12 +128,18 @@ def face_texture(s, look=None, size=SIZE):
     top = mid + (0.036 + 0.9 * f.lips) * env * (1 - 0.22 * np.exp(-(X / 0.022) ** 2))
     bot = mid - (0.046 + 1.2 * f.lips) * env ** 0.85
     inside = (np.abs(X) < w)
+    if k["bow"] > 0:  # two soft peaks beside the middle, a round lower lip, corners that run out thin
+        q = np.abs(u)
+        peaks = np.interp(q, np.linspace(0, 1, 11), (0.80, 0.90, 1.0, 0.97, 0.87, 0.74, 0.59, 0.43, 0.27, 0.12, 0.0))
+        low = np.clip(1 - q ** 2.1, 0, 1) ** 1.15
+        top = top * (1 - k["bow"]) + (mid + (0.036 + 0.9 * f.lips) * peaks) * k["bow"]
+        bot = bot * (1 - k["bow"]) + (mid - (0.046 + 1.2 * f.lips) * low) * k["bow"]
     upm = ss(-0.004, 0.004, top - Z) * ss(-0.002, 0.002, Z - mid) * inside
     lom = ss(-0.006, 0.006, Z - bot) * ss(-0.002, 0.002, mid - Z) * inside
     p.lay(p.blur(upm, 0.003), tuple(int(c * 0.86) for c in k["lips"]), k["lip_k"] * 1.15)
     p.lay(p.blur(lom, 0.004), k["lips"], k["lip_k"])
     p.lay(p.blob(0.012, mz - 0.026, 0.045, 0.010), (255, 226, 214), 0.20 * k["lip_k"] / 0.42)
-    p.lay(p.stroke(line, 0.0035 + 0.0065 * np.sqrt(np.clip(1 - t ** 2, 0, 1))), (62, 24, 24), 0.88)
+    p.lay(p.stroke(line, 0.0035 + 0.0065 * np.sqrt(np.clip(1 - t ** 2, 0, 1))), (62, 24, 24), 0.88 * k["line_k"])
     # eyes: the lash line, the crease, the lower lid
     for sd in (1, -1):
         tt = np.linspace(-0.02, 1.0, 26)
@@ -139,6 +154,14 @@ def face_texture(s, look=None, size=SIZE):
             fl = 0.026 * k["lash"]
             p.lay(p.stroke([up2[-4], o + [sd * 0.004, 0.002], o + [sd * fl, fl * 0.62]],
                            [lashw[-1], lashw[-1] * 0.9, 0.001]), INK, 0.95)
+        if k["lid"] > 0:
+            p.lay(p.blur(p.stroke(up2[4:] + [0, 0.016], 0.030), 0.008), (112, 58, 44), 0.55 * k["lid"])
+        for q in range(k["lashes"]):  # single lashes on the outer half, longer and leaning out towards the corner
+            q = 0.62 + 0.36 * q / max(k["lashes"] - 1, 1)
+            o = np.array([np.interp(q, tt, up2[:, 0]), np.interp(q, tt, up2[:, 1]) + 0.005])
+            le, lean = 0.012 + 0.040 * (q - 0.55), 0.55 + 1.6 * (q - 0.62)
+            e = o + [sd * le * math.sin(lean), le * math.cos(lean)]
+            p.lay(p.stroke([o, (o + e) / 2 + [sd * 0.002, -0.002], e], [0.0085, 0.0070, 0.0012]), INK, 0.94)
         cr = np.stack([x[2:], up[2:] + 0.030 + 0.006 * np.sin(np.linspace(0, math.pi, 24))], -1)
         p.lay(p.stroke(cr, 0.002 + 0.0045 * np.sin(np.linspace(0.1, math.pi, 24))), SHADE, 0.62)
         lo2 = np.stack([x, lo - 0.002], -1)

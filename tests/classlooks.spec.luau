@@ -120,11 +120,11 @@ T.describe("Class looks: data (S132)", function()
 	end)
 
 	T.it("2. the creator (W10): every choice list, its ids unique, its names in both languages", function()
-		T.expect(#ClassLooks.FACES).toBe(8)
+		T.expect(#ClassLooks.FACES).toBe(12) -- owner 2026-12-25: + four of the women's
 		T.expect(#ClassLooks.SKINS).toBe(16) -- owner 2026-12-07: + two natural, two premium fantasy
-		T.expect(#ClassLooks.HAIRS).toBe(16) -- owner 2026-12-08 night: + four modelled only in the face kit
+		T.expect(#ClassLooks.HAIRS).toBe(28) -- owner 2026-12-25: + twelve of the women's
 		T.expect(#ClassLooks.HAIR_COLORS).toBe(12)
-		T.expect(#ClassLooks.BROWS).toBe(6)
+		T.expect(#ClassLooks.BROWS).toBe(10) -- owner 2026-12-25: + four of the women's
 		T.expect(#ClassLooks.BEARDS).toBe(16) -- owner 2026-12-07: + seven; owner 2026-12-08: + three (face kit)
 		T.expect(#ClassLooks.BUILDS).toBe(3)
 		T.expect(#ClassLooks.PAINTS).toBe(10) -- owner 2026-12-07: + four drawn from parts

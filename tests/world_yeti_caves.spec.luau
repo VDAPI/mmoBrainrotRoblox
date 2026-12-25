@@ -1,7 +1,7 @@
 --!strict
 -- The Yeti Caves (Data/WorldModels yeti_caves; prepared 2026-12-23, the camp itself: tests/worldmodels.spec R08).
 
-local Areas = require("../src/shared/Data/Areas")
+local LandTerrain = require("../src/shared/Logic/LandTerrain")
 local ModelFloor = require("./ModelFloor")
 local ModelWalk = require("./ModelWalk")
 local Test = require("./Test")
@@ -50,12 +50,15 @@ describe("World models: the Yeti Caves", function()
 	end)
 
 	it("stand for the generated den, their gate at the end of its road spur", function()
-		local data = Areas.byMap.frostpeak
-		local site = assert(data.sites, "sites").yetiDen
-		expect(site.x == -166 and site.z == -702).toBe(true)
+		-- 2026-12-25: on the Frost Peaks' land in the west (Data/Lands/rimewilds; the square's site -166, -702 before)
+		local data = LandTerrain.data("rimewilds")
+		local site = data.sites.yetiDen
+		local place = ModelFloor.entry("yeti_caves").place
+		expect({ place.x + 1104, place.z + 4252, place.rot }).toEqual({ site.x, site.z, site.rot })
 		local spur = false
-		for _, road in data.roads do
-			spur = spur or (road.points[1] == -266 and road.points[2] == -648)
+		for _, road in data.areas.roads do
+			local n = #road.points
+			spur = spur or (road.points[n - 1] == -64 and road.points[n] == -684)
 		end
 		expect(spur).toBe(true)
 	end)

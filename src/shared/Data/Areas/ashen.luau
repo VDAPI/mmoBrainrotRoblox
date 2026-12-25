@@ -9,6 +9,10 @@
 -- the layout draws the roads from here; Logic/AreaSpawns places the groups. Lava is not water: it lives in
 -- Data/Terrain/ashen (`lava`), `lakes` holds only the two hot pools.
 
+-- 2026-12-25 (the bigger Wastes, docs/zespol/swiat/UKLAD-POTWOROW.md): five large grounds share the whole square; the Dead
+-- Oasis and the Burnt Ruins are seats of their neighbours (Data/Areas/Absorbed); the Ash Road's and the Desert Tombs'
+-- grounds lie on the land east of it (Data/Lands/emberlands).
+
 local Types = require("./Types")
 local WorldModels = require("../../Logic/WorldModels")
 
@@ -79,11 +83,8 @@ local SITES: { [string]: Site } = {
 	-- prepared: salamander_springs
 	-- the Salamander Springs (2026-12-23, prepared: Równiny Salamander, Data/WorldModels salamander_springs, open north)
 	salamanderSprings = { x = -618.5, z = 180, rot = 12 },
-	-- Desert Tombs
+	-- the pyramid field (the Scorpion Dunes' north; the Desert Tombs' own ground until 2026-12-25)
 	pyramid = { x = 610, z = 178, rot = 0 }, -- stepped pyramid with a turquoise entrance
-	-- sunken courtyard with sarcophagi (R11: Grobowce Pustyni, Data/WorldModels desert_tombs: the model's origin, the
-	-- forecourt; the sunken avenue's mouth west to the arrival, the great tomb east; 2026-12-23: enlarged, 450, 178 before)
-	courtyardWest = { x = 480, z = 163, rot = 90 },
 	courtyardEast = { x = 724, z = 214, rot = 0 }, -- sunken courtyard with altars
 	rockTombs = { x = 520, z = 286, rot = 0 }, -- tombs carved in the scarp under the dunes
 	-- 2026-12-23 (prepared): Gniazda Skorpionów (Data/WorldModels scorpion_nests), the way in to the north
@@ -302,6 +303,20 @@ local data: Types.MapAreas = {
 		-- prepared: salamander_springs
 		-- 2026-12-23 (prepared): from the town's road to the Salamander Springs (Data/WorldModels salamander_springs)
 		{ points = { -637, 81, -634.2, 94.4 }, width = 8, material = "Ground" },
+		-- 2026-12-25: the two ways out to the land east of the square (Data/Lands/emberlands roads 1 and 3), over its edge at
+		-- x 976 on that land's own lines: the main road south of the Forge Mountain ...
+		{
+			-- stylua: ignore
+			points = { 600, 0, 632, 84, 666, 140, 712, 165, 770, 176, 830, 198, 890, 224, 976, 236, 1040, 236 },
+			width = 14,
+			material = "Pavement",
+		},
+		-- ... and the old royal road north of it, on east from where it ends in the crags
+		{
+			points = { 590, -310, 664, -272, 770, -254, 880, -276, 976, -300, 1040, -304 },
+			width = 14,
+			material = "Pavement",
+		},
 	},
 	lakes = {
 		{ x = -560, z = 612, r = 24 }, -- the last pond of the oasis
@@ -320,6 +335,26 @@ local data: Types.MapAreas = {
 		{ x = 296, z = 250, r = 35 },
 		{ x = 470, z = -212, r = 35 },
 		{ x = 690, z = 44, r = 35 },
+		-- 2026-12-25: the flat tops of the mesas and ledges of the rim inside the larger grounds, with no way up
+		{ x = 796, z = 84, r = 64 },
+		{ x = 796, z = -84, r = 66 },
+		{ x = 772, z = -390, r = 62 },
+		{ x = -260, z = -770, r = 74 },
+		{ x = -436, z = -786, r = 34 },
+		{ x = -752, z = 468, r = 30 },
+		{ x = -784, z = 324, r = 44 },
+		{ x = 360, z = -776, r = 26 },
+		{ x = 500, z = -784, r = 18 },
+		-- the road to Kraina Żaru: free of groups, as on the land beyond (Data/Lands/emberlands)
+		{ x = 666, z = 140, r = 60 },
+		{ x = 704, z = 152, r = 60 },
+		{ x = 743, z = 164, r = 60 },
+		{ x = 782, z = 176, r = 60 },
+		{ x = 821, z = 188, r = 60 },
+		{ x = 859, z = 200, r = 60 },
+		{ x = 898, z = 212, r = 60 },
+		{ x = 937, z = 224, r = 60 },
+		{ x = 976, z = 236, r = 60 },
 		-- buildings and landmarks (the warcamp's single buildings, not the whole camp: the orcs stand in the yard)
 		at("ribcage", 30),
 		at("hyenaDen", 22),
@@ -365,8 +400,7 @@ local data: Types.MapAreas = {
 		at("salamanderSprings", 113), -- 2026-12-23 (prepared): the springs, the cone and the cliffs
 		-- prepared: basilisk_lair
 		at("basiliskDen", 107), -- 2026-12-23 (prepared): the lair's columns (30 round the old pit)
-		at("pyramid", 46), -- (its walls end 38 out; 2026-12-23: 56 before, the enlarged tombs reach to 47)
-		at("courtyardWest", 134), -- R11: the desert tombs' model (Data/WorldModels desert_tombs)
+		at("pyramid", 56), -- its walls end 38 out; Ezra stands before it
 		at("lavaBridge", 119), -- R11: the lava forge's model (Data/WorldModels lava_forge)
 		at("courtyardEast", 40),
 		at("rockTombs", 30),
@@ -380,137 +414,93 @@ local data: Types.MapAreas = {
 	sites = SITES,
 	npcSpots = NPC_SPOTS, -- S104
 	questAnchors = QUEST_ANCHORS, -- S104
+	-- 2026-12-25: the rects touch; only the junction of the main road and the warcamp's (x -280 .. 0, z -200 .. -100) is
+	-- nobody's. Every ground's levels rise from the roads into the wild (`inward`).
 	areas = {
 		{
 			id = "ashen_flats",
 			nameKey = "area.ashen_flats",
-			lv = { 45, 50 },
-			kinds = { "salamander", "wasteHyena" },
-			rect = { -760, -330, -420, 420 },
-			groups = 8,
+			lv = { 45, 52 },
+			kinds = { "salamander", "wasteHyena", "ashVulture" },
+			mix = { salamander = 0.4, wasteHyena = 0.4, ashVulture = 0.2 },
+			-- the whole west and south-west, with the Dead Oasis (its own ground until 2026-12-25; the vultures')
+			rect = { -976, -200, -280, 976 },
+			inward = true,
+			groups = 16,
 			profile = "exp", -- S33: salamanders and hyena packs
 			arrive = { x = -680, z = 0 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.ribcage.x, z = SITES.ribcage.z },
 			decor = "ash",
-			packs = { homePacks = 8, patrols = 5, size = { 5, 8 }, pause = { 6, 12 } }, -- PLAN §11
-		},
-		{
-			id = "ashen_oasis",
-			nameKey = "area.ashen_oasis",
-			lv = { 46, 52 },
-			kinds = { "wasteHyena", "ashVulture" },
-			rect = { -760, 440, -300, 780 },
-			groups = 6,
-			profile = "loot", -- S33: lost caravans' gear in the sand
-			arrive = { x = -541, z = 456 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
-			landmark = { x = SITES.strandedBoat.x, z = SITES.strandedBoat.z },
-			decor = "saltflat",
-			packs = { homePacks = 5, patrols = 4, size = { 4, 7 }, pause = { 6, 12 } }, -- PLAN §11
+			packs = { homePacks = 15, patrols = 9, size = { 5, 8 }, pause = { 6, 12 } }, -- PLAN §11
 		},
 		{
 			id = "ashen_warcamp",
 			nameKey = "area.ashen_warcamp",
-			lv = { 48, 56 },
+			lv = { 46, 56 },
 			kinds = { "ashOrc", "ashVulture" },
 			mix = { ashOrc = 0.65, ashVulture = 0.35 },
-			rect = { -460, -780, -20, -340 },
-			groups = 7,
-			arrive = { x = -207, z = -356 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			-- the whole north-west
+			rect = { -976, -976, 0, -200 },
+			inward = true,
+			groups = 13,
+			roll = 1, -- (none in the rim's last studs)
+			arrive = { x = -220, z = -239 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.bloodPit.x, z = SITES.bloodPit.z },
 			decor = "warcamp",
-			packs = { homePacks = 7, patrols = 4, size = { 4, 8 }, pause = { 6, 12 } }, -- PLAN §11
+			packs = { homePacks = 12, patrols = 7, size = { 4, 8 }, pause = { 6, 12 } }, -- PLAN §11
 		},
 		{
 			id = "ashen_golemfields",
 			nameKey = "area.ashen_golemfields",
-			lv = { 52, 60 },
-			kinds = { "fireGolem", "fireImp" },
-			mix = { fireGolem = 0.5, fireImp = 0.5 },
-			rect = { -260, -40, 330, 390 },
-			groups = 7,
-			arrive = { x = -43, z = -24 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			lv = { 52, 61 },
+			kinds = { "fireGolem", "fireImp", "desertScorpion" },
+			mix = { fireGolem = 0.45, fireImp = 0.4, desertScorpion = 0.15 },
+			-- the middle and the south, with the Burnt Ruins (their own ground until 2026-12-25; the scorpions of their drifts)
+			rect = { -280, -100, 340, 976 },
+			inward = true,
+			groups = 15,
+			arrive = { x = -237, z = -84 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.colossus.x, z = SITES.colossus.z },
 			decor = "lavafield",
-			packs = { homePacks = 7, patrols = 4, size = { 4, 8 }, pause = { 6, 12 } }, -- PLAN §11
-		},
-		{
-			id = "ashen_burntruins",
-			nameKey = "area.ashen_burntruins",
-			lv = { 55, 61 },
-			kinds = { "fireImp", "desertScorpion" },
-			rect = { -280, 440, 280, 780 },
-			groups = 6,
-			profile = "exp", -- S33: swarms of imps
-			arrive = { x = -58, z = 456 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
-			landmark = { x = SITES.belltower.x, z = SITES.belltower.z },
-			decor = "burnt",
-			packs = { homePacks = 6, patrols = 5, size = { 5, 8 }, pause = { 6, 12 } }, -- PLAN §11
+			packs = { homePacks = 14, patrols = 8, size = { 4, 8 }, pause = { 6, 12 } }, -- PLAN §11
 		},
 		{
 			id = "ashen_dunes",
 			nameKey = "area.ashen_dunes",
 			lv = { 55, 63 },
-			kinds = { "desertScorpion", "desertMummy" },
-			rect = { 330, 300, 780, 780 },
-			groups = 7,
-			-- prepared: gniazda-skorpionow
-			-- the nests' circle lies on the first group; without another roll 0.70 of the ground are mummies (0.33 before),
-			-- live and in the contracts
-			roll = 42,
-			-- (end gniazda-skorpionow)
+			kinds = { "desertScorpion", "tombScarab", "desertMummy" },
+			mix = { desertScorpion = 0.5, tombScarab = 0.25, desertMummy = 0.25 },
+			-- the south-east with the pyramid's field (the Desert Tombs' ground until 2026-12-25), up to the seam with the
+			-- land east of it
+			rect = { 340, -100, 976, 976 },
+			inward = true,
+			groups = 16,
 			profile = "gold", -- S33: mummies buried with their gold
-			arrive = { x = 401, z = 316 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 346, z = 185 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.buriedKing.x, z = SITES.buriedKing.z },
 			decor = "dunes",
-			packs = { homePacks = 7, patrols = 4, size = { 4, 8 }, pause = { 6, 12 } }, -- PLAN §11
+			packs = { homePacks = 15, patrols = 9, size = { 4, 8 }, pause = { 6, 12 } }, -- PLAN §11
 		},
 		{
 			id = "ashen_crags",
 			nameKey = "area.ashen_crags",
-			lv = { 58, 66 },
+			lv = { 58, 67 },
 			kinds = { "wyvern", "basilisk" },
-			mix = { wyvern = 0.65, basilisk = 0.35 },
-			rect = { 300, -780, 780, -300 },
-			groups = 6,
+			mix = { wyvern = 0.6, basilisk = 0.4 },
+			-- the whole north-east with the old royal road and the basilisks' lair by it (the Ash Road's ground until
+			-- 2026-12-25)
+			rect = { 0, -976, 976, -100 },
+			inward = true,
+			groups = 13,
 			profile = "exp", -- S33: wyvern flocks
-			arrive = { x = 583, z = -307 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 111, z = -107 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.wyvernStone.x, z = SITES.wyvernStone.z },
 			decor = "crags",
-			packs = { homePacks = 7, patrols = 4, size = { 5, 8 }, pause = { 6, 12 } }, -- PLAN §11
-		},
-		{
-			id = "ashen_ashroad",
-			nameKey = "area.ashen_ashroad",
-			lv = { 61, 69 }, -- S93: 67 -> 69 (a second hunting ground on 68-69)
-			kinds = { "basilisk", "wyvern" },
-			mix = { basilisk = 0.6, wyvern = 0.4 },
-			rect = { 0, -300, 500, -80 },
-			groups = 4,
-			profile = "gold", -- S33: robbed caravans along the road
-			arrive = { x = 63, z = -87 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
-			landmark = { x = SITES.kingsAvenue.x, z = SITES.kingsAvenue.z },
-			decor = "royalroad",
-			packs = { homePacks = 5, patrols = 3, size = { 4, 8 }, pause = { 6, 12 } }, -- PLAN §11
-		},
-		{
-			id = "ashen_tombs",
-			nameKey = "area.ashen_tombs",
-			lv = { 66, 70 },
-			kinds = { "desertMummy", "basilisk" },
-			mix = { desertMummy = 0.65, basilisk = 0.35 },
-			-- (2026-12-23: from 40 north to the edge of the ash road's ground: the enlarged tombs' model takes a third of it)
-			rect = { 340, -76, 780, 280 },
-			groups = 5,
-			arrive = { x = 346, z = 185 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
-			landmark = { x = SITES.pyramid.x, z = SITES.pyramid.z },
-			decor = "necropolis",
-			packs = { homePacks = 5, patrols = 3, size = { 5, 8 }, pause = { 6, 12 } }, -- PLAN §11
+			packs = { homePacks = 14, patrols = 8, size = { 5, 8 }, pause = { 6, 12 } }, -- PLAN §11
 		},
 	},
 	-- S134i: Elite II hideouts, the bone pits (Logic/WorldGen/Lairs "bonepit"); places picked off roads, lava, water,
 	-- buildings and every area group (no group moved), facing the nearest road.
-	-- 2026-12-08: the groups keep the old 1600 square's draws (the land grew past it, Logic/MapRim)
-	spawnFrame = 1600,
 	lairs = {
 		{
 			id = "ashen_bonepit", -- a cold patch between the golem fields' cracks, by the ash road
@@ -539,20 +529,6 @@ local data: Types.MapAreas = {
 			guards = { "basilisk", "wyvern" },
 			guardGroups = 3,
 			nodes = { "vein_mithril", "vein_silver", "bush_firebloom" },
-			theme = "bonepit",
-		}),
-		-- a fallen-in grave west of the pyramid (2026-12-23: moved into the desert tombs' model, its circle is the model's;
-		-- 546, 112 before)
-		WorldModels.hideout("ashen", "desert_tombs", {
-			id = "ashen_sunkengrave",
-			nameKey = "lair.ashen_sunkengrave.name",
-			area = "ashen_tombs",
-			rot = 275,
-			lv = { 67, 69 },
-			elite2 = "desertMummy",
-			guards = { "desertMummy", "basilisk" },
-			guardGroups = 3,
-			nodes = { "vein_mithril", "bush_firebloom" },
 			theme = "bonepit",
 		}),
 	},

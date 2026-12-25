@@ -2,7 +2,7 @@
 -- Desert Tombs (66–70) (S46): the necropolis on its terrace.
 --   * the stepped pyramid (the landmark) with an entrance glowing cold turquoise (#6BE0FF) and a stair up its face,
 --   * the procession road through an avenue of guardian statues with basilisk heads, obelisks,
---   * two sunken courtyards with sarcophagi, canopic urns and altars (faint lights and turquoise wisps at night),
+--   * the sunken courtyard with sarcophagi, canopic urns and its altar (faint lights and turquoise wisps at night),
 --   * tombs carved in the scarp under the dunes: rows of niches and doorways, linen strips in the wind. Pure.
 
 local Env = require("./Env")
@@ -76,6 +76,8 @@ local function guardian(bp: Kit.BP, x: number, y: number, z: number, yaw: number
 	bp:pop()
 end
 
+Necropolis.guardian = guardian -- (also on the Wastes' land, Logic/LandGenEmberlands)
+
 local function procession(env: Env.Env, out: { Build })
 	local ctx = env.ctx
 	local x, z = 603, 66
@@ -88,6 +90,9 @@ local function procession(env: Env.Env, out: { Build })
 	for k = -2, 2 do
 		local lz = k * 22
 		for _, side in { -1, 1 } do
+			if k == -1 and side == 1 then
+				continue -- (2026-12-25: the road to Kraina Żaru runs here)
+			end
 			local lx = side * 13
 			local wx, wz = x + lx, z + lz
 			Env.clear(env, wx, wz, 5)
@@ -189,7 +194,6 @@ end
 function Necropolis.all(env: Env.Env, out: { Build })
 	pyramid(env, out)
 	procession(env, out)
-	courtyard(env, out, "courtyardWest")
 	courtyard(env, out, "courtyardEast")
 	rockTombs(env, out)
 	local d = env.T.shape.plateaus[2]

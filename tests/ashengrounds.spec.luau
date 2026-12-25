@@ -24,7 +24,7 @@ local WorldModels = require("../src/shared/Logic/WorldModels")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
-local DATA = Areas.byMap.ashen
+local DATA = Areas.square.ashen -- (the lands' grounds: tests of their own)
 local T = assert(RegionTerrain.get("ashen"), "ashen terrain")
 local MAP = assert(Maps.get("ashen"))
 
@@ -61,7 +61,7 @@ end)
 describe("Ashen hunting grounds: homes", function()
 	local plan = AshenGen.packPlan()
 
-	it("gives every area 3-4 homes of its themes, apart, on the ground an area group may stand on", function()
+	it("gives every area 6-8 homes of its themes, apart, on the ground an area group may stand on", function()
 		for _, area in DATA.areas do
 			local themes = assert(Grounds.THEMES[area.id], area.id)
 			local own = {}
@@ -70,14 +70,15 @@ describe("Ashen hunting grounds: homes", function()
 					table.insert(own, h)
 				end
 			end
-			if #own < 3 then
+			if #own < 6 then
 				error(`{area.id}: {#own} homes`)
 			end
 			expect(#own <= #themes).toBe(true)
-			local camp = WorldModels.camp(area.id)
+			local camps = WorldModels.camps(area.id)
 			for i, h in own do
-				if camp and i == 1 then
-					-- R08: the camp's plaza, its patrol stop before the camp's gate
+				local camp = camps[i]
+				if camp then
+					-- R08: the camp's plaza (2026-12-25: every seat's of the ground), its patrol stop before the camp's gate
 					local plaza = camp.plazas[1]
 					expect(h.theme).toBe("camp")
 					expect(h.x == plaza[1] and h.z == plaza[2]).toBe(true)
@@ -254,7 +255,9 @@ describe("Ashen hunting grounds: packs", function()
 					stops += 1
 					local near = false
 					for _, h in plan.homes do
-						if h.area == area.id and math.sqrt((h.x - p[1]) ^ 2 + (h.z - p[2]) ^ 2) < 20 then
+						-- (a camp's stop lies before its gate)
+						local at = h.door or { h.x, h.z }
+						if h.area == area.id and math.sqrt((at[1] - p[1]) ^ 2 + (at[2] - p[2]) ^ 2) < 20 then
 							near = true
 						end
 					end

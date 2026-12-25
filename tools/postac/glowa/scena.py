@@ -157,13 +157,17 @@ def brows(sculpt, brow="brows_1", hair="#5A3A24"):
     return wear(mesh(brow, np.concatenate(v), q, None, np.concatenate(uv)), material("brwi", hair, rough=0.7))
 
 
-def body(templates, skin=None):
-    """Body B under the head (turned to headgeo's frame), its own block head left out; `skin` colours it."""
+def body(templates, skin=None, warp=None):
+    """Body B under the head (turned to headgeo's frame), its own block head left out; `skin` colours it, `warp`
+    (cialo_k.Warp) makes it the woman's."""
     sys.path.insert(0, os.path.dirname(HERE))
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "layered"))
     import cialo_b
     b = cialo_b.build(templates)
     b.parts["Head"].hide_render = True
+    if warp:
+        for part, ob in b.parts.items():
+            warp.mesh(ob, part)
     if skin:
         m = bpy.data.materials.get("B_Skin")
         m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*lin(skin), 1)

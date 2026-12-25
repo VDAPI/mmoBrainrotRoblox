@@ -1374,7 +1374,7 @@ side({
 		use({ "ash_stranded_boat" }, "quest.use.boat", 2, "search"),
 		use({ "ash_well_1", "ash_well_2", "ash_well_3" }, "quest.use.well", 3, "water"),
 	},
-	where = { map = "ashen", area = "ashen_oasis" },
+	where = { map = "ashen", area = "ashen_flats" },
 	barks = { accept = 1, half = 1, near = 1, done = 1, stuck = 1 },
 	choices = Talk.onPage(1, { Talk.answer("dead"), Talk.answer("boat"), Talk.answer("alone") }),
 	companion = Talk.lead("waterkeeper_orren", "ashen", { 1 }, { join = 1, wait = 2, arrive = 1, back = 1 }),
@@ -1390,10 +1390,10 @@ side({
 	objectives = {
 		-- Q-poboczne: the hyenas smell the fresh water at the dug-out wells (was kill 8 hyenas)
 		defend(2, "wasteHyena", "ash_well_1", "place.oasisWells"),
-		collect(4, "caravanSeal", "ashVulture", 0.6, "ashen_oasis"),
+		collect(4, "caravanSeal", "ashVulture", 0.6, "ashen_flats"),
 	},
 	final = true,
-	where = { map = "ashen", area = "ashen_oasis" },
+	where = { map = "ashen", area = "ashen_flats" },
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(2, { Talk.answer("families"), Talk.answer("wells", Talk.focus(1)) }),
 	recall = { p1 = "side_ash_wells" },
@@ -1534,10 +1534,10 @@ side({
 	pages = 3,
 	requires = { "burntTemple" },
 	objectives = {
-		kill(6, "fireImp", "ashen_burntruins"),
+		kill(6, "fireImp", "ashen_golemfields"),
 		use({ "ash_hearth_1", "ash_hearth_2", "ash_hearth_3" }, "quest.use.names", 2, "candles"),
 	},
-	where = { map = "ashen", area = "ashen_burntruins" },
+	where = { map = "ashen", area = "ashen_golemfields" },
 	barks = { accept = 1, half = 1, near = 1, done = 1 },
 	choices = Talk.onPage(1, { Talk.answer("why"), Talk.answer("knew"), Talk.answer("imps", Talk.focus(1)) }),
 })
@@ -1551,9 +1551,9 @@ side({
 	requires = { "side_ash_chimneys" },
 	objectives = {
 		use({ "ash_dry_fountain" }, "quest.use.fountain", 3, "search"),
-		collect(4, "heirloom", "desertScorpion", 0.6, "ashen_burntruins"),
+		collect(4, "heirloom", "desertScorpion", 0.6, "ashen_golemfields"),
 	},
-	where = { map = "ashen", area = "ashen_burntruins" },
+	where = { map = "ashen", area = "ashen_golemfields" },
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(1, { Talk.answer("water"), Talk.answer("drifts", Talk.focus(2)) }),
 })
@@ -1566,9 +1566,9 @@ side({
 	pages = 3,
 	requires = { "side_ash_heirlooms" },
 	-- Q-poboczne: the old scorpion of the ruins and its brood (was kill 8 scorpions)
-	objectives = { packLeader("desertScorpion", "ruinsScorpion", "ashen_burntruins", 3), deliver("kasparList") },
+	objectives = { packLeader("desertScorpion", "ruinsScorpion", "ashen_golemfields", 3), deliver("kasparList") },
 	final = true,
-	where = { map = "ashen", area = "ashen_burntruins" },
+	where = { map = "ashen", area = "ashen_golemfields" },
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(1, { Talk.answer("forge"), Talk.answer("anzelm") }),
 	recall = { p2 = "side_ash_chimneys" },
@@ -1681,7 +1681,7 @@ side({
 		use({ "ash_courtyard_altar" }, "quest.use.altar", 3, "incense"),
 		defend(2, "desertMummy", "ash_courtyard_altar", "place.courtyardAltar"),
 	},
-	where = { map = "ashen", area = "ashen_tombs" },
+	where = { map = "ashen", area = "ashen_dunes" },
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(1, { Talk.answer("priest"), Talk.answer("potions", Talk.gift("potion_hp_4", 2)) }),
 })
@@ -1715,9 +1715,9 @@ side({
 	pages = 3,
 	objectives = {
 		use({ "ash_wagon_1", "ash_wagon_2", "ash_wagon_3" }, "quest.use.wagon", 2, "crate"),
-		kill(5, "basilisk", "ashen_ashroad"),
+		kill(5, "basilisk", "ashen_crags"),
 	},
-	where = { map = "ashen", area = "ashen_ashroad" },
+	where = { map = "ashen", area = "ashen_crags" },
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(2, {
 		Talk.answer("oxen"),
@@ -1735,9 +1735,9 @@ side({
 	requires = { "side_ash_wagons" },
 	objectives = {
 		reachAt("ashen.kingsAvenue", 24, "place.kingsAvenue"),
-		collect(5, "tollCoin", "wyvern", 0.6, "ashen_ashroad"),
+		collect(5, "tollCoin", "wyvern", 0.6, "ashen_crags"),
 	},
-	where = { map = "ashen", area = "ashen_ashroad" },
+	where = { map = "ashen", area = "ashen_crags" },
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(1, { Talk.answer("kings"), Talk.answer("toll") }),
 })
@@ -1756,7 +1756,7 @@ side({
 		miniboss("basilisk", "basiliskMother", { anchor = "ash_basilisk_den" }),
 	},
 	final = true,
-	where = { map = "ashen", area = "ashen_ashroad" },
+	where = { map = "ashen", area = "ashen_crags" },
 	barks = { accept = 1, half = 1, near = 1, done = 1 },
 	choices = Talk.onPage(2, { Talk.answer("shield"), Talk.answer("faith") }),
 	recall = { done = "side_ash_wagons" },
@@ -2115,7 +2115,7 @@ side({
 	arc = "fp_bones",
 	pages = 3,
 	objectives = {
-		collect(5, "mammothTusk", "iceMammoth", 0.6, "frostpeak_tundra"),
+		collect(5, "mammothTusk", "iceMammoth", 0.6, "frostpeak_pass"),
 		use({ "fp_tusk_arch" }, "quest.use.tusks", 2, "tuskPost"),
 	},
 	barks = { accept = 1, half = 1, done = 1 },
@@ -2130,7 +2130,7 @@ side({
 	pages = 3,
 	requires = { "side_fp_tusks" },
 	objectives = {
-		kill(8, "iceMammoth", "frostpeak_tundra"),
+		kill(8, "iceMammoth", "frostpeak_pass"),
 		-- Q-typy-zadan (zabij.md: "the Old Bull and the drovers"): the herd's old drover, an Elite frost giant with three
 		-- maddened mammoths, waits on the tundra for whoever comes (was kill 6 frostGiant in frostpeak_tundra)
 		{
@@ -2139,7 +2139,7 @@ side({
 			monster = "frostGiant",
 			guard = "iceMammoth",
 			guards = 3,
-			area = "frostpeak_tundra",
+			area = "frostpeak_pass",
 			name = "quest.foe.oldDrover",
 		},
 	},
@@ -2222,7 +2222,7 @@ side({
 	requires = { "side_fp_watchNight" },
 	objectives = {
 		use({ "fp_watch_gate" }, "quest.use.spurs", 3, "candles"),
-		kill(6, "iceElemental", "frostpeak_icewatch"),
+		kill(6, "iceWraith", "frostpeak_icewatch"),
 	},
 	final = true,
 	barks = { accept = 1, near = 1, half = 1, done = 1 },

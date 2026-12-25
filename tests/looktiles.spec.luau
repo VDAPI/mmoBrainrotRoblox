@@ -93,16 +93,16 @@ T.describe("LookTiles", function()
 	}
 
 	T.it("lays the base under a choice and the short hair over it", function()
-		local layers, focus = LookTileArt.layers("beard_long", DATA)
+		local layers, focus = LookTileArt.layers("beard_long", nil, DATA)
 		local sheets = {}
 		for i, layer in layers or {} do
 			sheets[i] = `{layer.sheet}{layer.x}`
 		end
 		T.expect(sheets).toEqual({ "a0", "b0", "a146" })
 		T.expect(focus).toBe(1)
-		T.expect(#(LookTileArt.layers("beard_none", DATA) or {})).toBe(2)
-		T.expect((LookTileArt.layers("lost", DATA))).toBeNil()
-		T.expect((LookTileArt.layers("hair_mane", DATA))).toBeNil()
+		T.expect(#(LookTileArt.layers("beard_none", nil, DATA) or {})).toBe(2)
+		T.expect((LookTileArt.layers("lost", nil, DATA))).toBeNil()
+		T.expect((LookTileArt.layers("hair_mane", nil, DATA))).toBeNil()
 	end)
 
 	T.it("cuts a tile of another shape out of the picture without stretching it", function()

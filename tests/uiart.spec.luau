@@ -11,6 +11,7 @@ local PathData = require("../src/shared/Data/Paths")
 local Registry = require("../src/shared/Data/UiArt")
 local StarterOutfits = require("../src/shared/Data/StarterOutfits")
 local LookTiles = require("../src/shared/Data/LookTiles")
+local LookTilesK = require("../src/shared/Data/LookTilesK")
 local Sheets = require("../src/shared/Data/UiArtSheets")
 local T = require("./Test")
 local UiArt = require("../src/shared/Logic/UiArt")
@@ -142,7 +143,7 @@ T.describe("UiArt registry (S119)", function()
 				error(`{key}: {pathOf(single.file)} is {w}x{h}, registry {single.w}x{single.h}`)
 			end
 		end
-		for _, sheets in { LookTiles.SHEETS, StarterOutfits.SHEETS } do
+		for _, sheets in { LookTiles.SHEETS, LookTilesK.SHEETS, StarterOutfits.SHEETS, StarterOutfits.WOMEN_SHEETS } do
 			for _, file in sheets do
 				files[file] = true
 			end
@@ -487,6 +488,10 @@ local UPLOADED: { [string]: { id: string, sha: string } } = {
 	["ui_looks_03.png"] = { id = "rbxassetid://135606915759358", sha = "8e87115b0987ef91" },
 	["ui_starters_01.png"] = { id = "rbxassetid://110096187298174", sha = "832f87a7664c5f03" },
 	["ui_starters_02.png"] = { id = "rbxassetid://76669121048336", sha = "5b1732c43254b65e" },
+	["ui_looks_k_01.png"] = { id = "rbxassetid://121268215000933", sha = "024758a4f361f474" },
+	["ui_looks_k_02.png"] = { id = "rbxassetid://81153072015874", sha = "ead5c72bab9d3f36" },
+	["ui_starters_k_01.png"] = { id = "rbxassetid://115923827307781", sha = "f862ad7e4653dfb2" },
+	["ui_starters_k_02.png"] = { id = "rbxassetid://118555590124551", sha = "20f7da0e97ebb232" },
 	["ui_map_01.png"] = { id = "rbxassetid://112960563468152", sha = "b492a673666fe6de" },
 	["ui_shop_01.png"] = { id = "rbxassetid://83352094070325", sha = "eb443cfcd51f9e6b" },
 	["ui_shop_02.png"] = { id = "rbxassetid://98399049279845", sha = "4bfa8d825e29946e" },

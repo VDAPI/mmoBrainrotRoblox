@@ -64,6 +64,8 @@ local StarterOutfits = {}
 
 -- The tiles' sheets: two classes a sheet, a row each, their outfits in order from the left.
 StarterOutfits.SHEETS = table.freeze({ "ui_starters_01.png", "ui_starters_02.png" }) :: { string }
+-- the same cells with a woman in them (owner 2026-12-25)
+StarterOutfits.WOMEN_SHEETS = table.freeze({ "ui_starters_k_01.png", "ui_starters_k_02.png" }) :: { string }
 StarterOutfits.ROWS = table.freeze({ "Warrior", "Mage", "Hunter", "Cleric" }) :: { string }
 StarterOutfits.CELL = table.freeze({ w = 204, h = 480 })
 -- The picture of the creator's "Outfit" tab, under the first sheet's rows (docs/zespol/kreator/okno/ikony/stroj.svg).
@@ -71,16 +73,19 @@ StarterOutfits.TAB = table.freeze({ sheet = "ui_starters_01.png", x = 0, y = 960
 
 local byId: { [string]: Starter } = {}
 local pictures: { [string]: Picture } = {}
+local womenPictures: { [string]: Picture } = {}
 for i, classId in StarterOutfits.ROWS do
 	for n, entry in starters[classId :: Types.ClassId] do
 		byId[entry.id] = entry
-		pictures[entry.id] = {
-			sheet = StarterOutfits.SHEETS[(i - 1) // 2 + 1],
-			x = (n - 1) * StarterOutfits.CELL.w,
-			y = (i - 1) % 2 * StarterOutfits.CELL.h,
-			w = StarterOutfits.CELL.w,
-			h = StarterOutfits.CELL.h,
-		}
+		for sheets, list in { [StarterOutfits.SHEETS] = pictures, [StarterOutfits.WOMEN_SHEETS] = womenPictures } do
+			list[entry.id] = {
+				sheet = sheets[(i - 1) // 2 + 1],
+				x = (n - 1) * StarterOutfits.CELL.w,
+				y = (i - 1) % 2 * StarterOutfits.CELL.h,
+				w = StarterOutfits.CELL.w,
+				h = StarterOutfits.CELL.h,
+			}
+		end
 	end
 end
 
@@ -102,9 +107,9 @@ function StarterOutfits.byCosmetic(classId: string, cosmetic: string?): Starter?
 	return nil
 end
 
--- An outfit's cell on its sheet; its own colours, so no layer of it is tinted.
-function StarterOutfits.picture(id: string): Picture?
-	return pictures[id]
+-- An outfit's cell on its sheet, on a man or a woman ("f"); its own colours, so no layer of it is tinted.
+function StarterOutfits.picture(id: string, sex: string?): Picture?
+	return (if sex == "f" then womenPictures else pictures)[id]
 end
 
 return table.freeze(StarterOutfits)

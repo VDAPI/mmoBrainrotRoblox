@@ -8,6 +8,7 @@ local fs = require("@lune/fs")
 local serde = require("@lune/serde")
 
 local BodyLooks = require("../src/shared/Data/BodyLooks")
+local CharacterLook = require("../src/shared/Logic/CharacterLook")
 local ClassLooks = require("../src/shared/Data/ClassLooks")
 local FaceKit = require("../src/shared/Data/FaceKit")
 local FaceKitPieces = require("../src/shared/Data/FaceKitPieces")
@@ -70,7 +71,7 @@ describe("Face kit (owner 2026-12-08)", function()
 
 	it("owner 2026-12-08 night: has every hairstyle but the bare head, in the hair colours", function()
 		local have = groups()
-		for _, h in ClassLooks.HAIRS do
+		for _, h in CharacterLook.choices("hair") do
 			local want = h.id ~= "hair_shaved"
 			expect(`{h.id} {(have[h.id] or 0) > 0}`).toBe(`{h.id} {want}`)
 		end
@@ -161,7 +162,12 @@ describe("Face kit (owner 2026-12-08)", function()
 	it("draws every face from our own art with its iris image, the irises under the face (owner 2026-12-08)", function()
 		local classic = { 144080495, 7074749, 7317606, 7131482, 8329438, 83017053, 7699086, 31117192 }
 		local seen: { [number]: string } = {}
-		for _, f in ClassLooks.FACES do
+		-- (the women's, owner 2026-12-25, are sculpted only: the block head draws the nearest man's)
+		for _, f in CharacterLook.choices("face", "f") do
+			local near = BodyLooks.womanStandIn[f.id]
+			expect(`{f.id} {BodyLooks.blockFaces[f.id]}`).toBe(`{f.id} {BodyLooks.blockFaces[near]}`)
+		end
+		for _, f in CharacterLook.choices("face") do
 			local image, iris = BodyLooks.blockFaces[f.id], BodyLooks.irises[f.id]
 			expect(`{f.id} {type(image) == "number" and image > 0} {type(iris) == "number" and iris > 0}`).toBe(
 				`{f.id} true true`

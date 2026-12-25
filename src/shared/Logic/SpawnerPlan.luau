@@ -473,31 +473,32 @@ function SpawnerPlan.map(mapId: string, list: { Spawner }, warn: ((string) -> ()
 		local homed: { [string]: number } = {}
 		for _, e in out do
 			local area = e.area
-			local at = if area then homed[area.id] or 0 else 0
-			if
-				not area
-				or at >= math.max(2, #WorldModels.camps(area.id))
-				or not e.indexed
-				or e.patrol
-				or e.data.role ~= nil
-				or e.data.post
-			then
+			if not area or not e.indexed or e.patrol or e.data.role ~= nil or e.data.post then
 				continue
 			end
-			homed[area.id] = at + 1
-			-- 2026-12-25: a ground with more seats (Data/Areas/Absorbed) keeps one group more at home in each of them
-			local camps = WorldModels.camps(area.id)
-			local upper = camps[1] and camps[1].upper
-			local camp = if at == 1 and upper then camps[1] else camps[at + 1]
+			-- 2026-12-25: a ground with more seats (Data/Areas/Absorbed) keeps one group more at home in each of them: the
+			-- `at`th place of every camp's plaza and upper floor in turn
+			local left = homed[area.id] or 0
+			local camp: WorldModels.Camp? = nil
+			local upper = nil
+			for _, c in WorldModels.camps(area.id) do
+				local places = if c.upper then 2 else 1
+				if left < places then
+					camp, upper = c, if left == 1 then c.upper else nil
+					break
+				end
+				left -= places
+			end
 			if not camp then
 				continue
 			end
-			local plaza = if at == 1 and upper then { upper.x, upper.z, upper.r } else camp.plazas[1]
+			homed[area.id] = (homed[area.id] or 0) + 1
+			local plaza = if upper then { upper.x, upper.z, upper.r } else camp.plazas[1]
 			local data = table.clone(e.data)
 			data.post = true
-			local kind = if at == 1 and upper then upper.kind else camp.kind
+			local kind = if upper then upper.kind else camp.kind
 			data.kind = kind
-			if at == 1 and upper then
+			if upper then
 				data.under = true -- off the map's height function: MonsterService stands them on the floor under the point
 			end
 			data.monster = kind
@@ -505,9 +506,7 @@ function SpawnerPlan.map(mapId: string, list: { Spawner }, warn: ((string) -> ()
 			data.radius = math.max(2, plaza[3] - 2)
 			data.position = {
 				x = plaza[1],
-				y = if at == 1 and upper
-					then upper.y
-					else MapTerrain.height(mapId, plaza[1], plaza[2]) or data.position.y,
+				y = if upper then upper.y else MapTerrain.height(mapId, plaza[1], plaza[2]) or data.position.y,
 				z = plaza[2],
 			}
 			e.data = data

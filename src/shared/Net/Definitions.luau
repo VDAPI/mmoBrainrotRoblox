@@ -34,7 +34,8 @@ local Definitions: { [string]: Definition } = {
 	CheckName = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
 	-- (slot, classId, name, face?, skin?, hair?), S132 look; W10: (..., hairColor?, brows?, beard?, build?, paint?,
 	-- paintColor?); owner 2026-12-07: (..., body?) the body editor's code (Logic/CharacterLook.bodyValid), (..., detail?)
-	-- the head detail; owner 2026-12-08: (..., eyes?) the eye colour; the look in Logic/CharacterLook.WIRE order;
+	-- the head detail; owner 2026-12-08: (..., eyes?) the eye colour; owner 2026-12-25: (..., sex?) "f" = a
+	-- woman; the look in Logic/CharacterLook.WIRE order;
 	-- owner 2026-12-24: (..., outfit?) the class's starting outfit (Data/StarterOutfits id), nil keeps what it wears
 	CreateCharacter = {
 		kind = "function",
@@ -44,6 +45,7 @@ local Definitions: { [string]: Definition } = {
 			"integer",
 			"string",
 			"string",
+			"string?",
 			"string?",
 			"string?",
 			"string?",
@@ -519,7 +521,8 @@ local Definitions: { [string]: Definition } = {
 	-- (face, skin, hair), S132: free once, then gold at the barber (CosmeticService, Logic/CharacterLook.canChange)
 	-- W10: (face, skin, hair, hairColor?, brows?, beard?, build?, paint?, paintColor?): a missing field keeps its value;
 	-- owner 2026-12-07: (..., body?) the body editor's code, (..., detail?) the head detail; owner 2026-12-08: (...,
-	-- eyes?) the eye colour (Logic/CharacterLook.WIRE); a premium choice needs its "look" cosmetic (look.error.locked)
+	-- eyes?) the eye colour; owner 2026-12-25: (..., sex?) "f" = a woman, nothing = a man
+	-- (Logic/CharacterLook.WIRE); a premium choice needs its "look" cosmetic (look.error.locked)
 	SetCharacterLook = {
 		kind = "function",
 		dir = "c2s",
@@ -528,6 +531,7 @@ local Definitions: { [string]: Definition } = {
 			"string",
 			"string",
 			"string",
+			"string?",
 			"string?",
 			"string?",
 			"string?",

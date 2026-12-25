@@ -7,7 +7,8 @@
 --     2026-12-11's switch, the account's setting robloxAvatar); the hero with the class's starting weapon
 --     (Components/LookPreview) with "Losuj", "Cofnij", the attack and the half turn over it;
 --   * the right board: five simple outfits of the class (owner 2026-12-24, Data/StarterOutfits), the face, the hair, the
---     beard, the extras and the body (Components/LookPicker);
+--     beard, the extras and the body (Components/LookPicker), "Mężczyzna | Kobieta" over its tabs in the title band
+--     (owner 2026-12-25);
 --   * the wood under them: the name with its status inside the field (checking, free, the error), the dice (a free
 --     name rolled by the server, CharacterService "SuggestName") and "Utwórz i graj" (the new character enters the
 --     world at once: props.OnCreated). "‹ Wróć" stands in the title band.
@@ -34,6 +35,7 @@ local LookPreview = require(script.Parent.Parent.Parent.Components.LookPreview)
 local NameRules = require(ReplicatedStorage.Shared.Logic.NameRules)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RectPlace = require(script.Parent.Parent.Parent.RectPlace)
+local PillSwitch = require(script.Parent.Parent.Parent.Components.PillSwitch)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local StarterOutfits = require(ReplicatedStorage.Shared.Data.StarterOutfits)
 local State = require(script.Parent.Parent.Parent.State)
@@ -66,14 +68,14 @@ local CHECK_DELAY = 0.45
 local AVATAR_FOLDER = "VaelCreatorAvatars" -- CharacterService's figures of the players' own avatars
 local AVATAR_WAIT = 10 -- seconds the figure may take to replicate after the server built it
 local EMBLEM, EMBLEM_COMPACT = 40, 42
-local SWITCH, SWITCH_ON = 36, 30 -- the drawn switch and its lit half; the target is the layout's `hit`
 
 -- Name error messages carry the configured limits.
 local NAME_ARGS = { min = Config.CharacterName.MinLength, max = Config.CharacterName.MaxLength }
 
 -- P9: the class's starting look (Data/ClassIntro over ClassLooks.DEFAULT_LOOK); a hairstyle the place cannot show
--- falls back to the default one.
-local function classLook(classId: string): any
+-- falls back to the default one. A woman (owner 2026-12-25) has the class's colours and body with her own default face,
+-- hairstyle and brows.
+local function classLook(classId: string, sex: string?): any
 	local intro = ClassIntro.get(classId)
 	local merged = table.clone(ClassLooks.DEFAULT_LOOK) :: any
 	if intro then
@@ -84,7 +86,9 @@ local function classLook(classId: string): any
 	if not AvatarBuild.hairAvailable(merged.hair) then
 		merged.hair = (ClassLooks.DEFAULT_LOOK :: any).hair
 	end
-	return CharacterLook.normalize(merged)
+	return if sex == "f"
+		then CharacterLook.withSex(merged, sex, if intro then intro.woman else nil)
+		else CharacterLook.normalize(merged)
 end
 
 -- "■■■□□"
@@ -203,104 +207,6 @@ local function classButton(
 	return button
 end
 
--- "Strój gry | Mój awatar": one pill, a touch target round each half.
-local function avatarSwitch(
-	scope: Scope,
-	layout: Fusion.StateObject<LookLayout.Window>,
-	avatarOn: Fusion.Value<boolean>,
-	set: (on: boolean) -> ()
-): Instance
-	local at, extent = RectPlace.new(scope, function(use): Rect
-		return use(layout).switch :: Rect
-	end)
-	local keys = { "charSelect.create.outfitGame", "charSelect.create.outfitAvatar" }
-	local half = scope:Computed(function(use): number
-		local widest = 0
-		for _, key in keys do
-			local words = Text.get(use, key)
-			widest = math.max(widest, TextMeasure.width(use, words, Theme.Fonts.BodyBold, Theme.TextSize.Small))
-		end
-		return math.min(widest + 38, math.floor(use(extent).X.Offset / 2))
-	end)
-	local halves: { Instance } = {}
-	for i, key in keys do
-		local lit = scope:Computed(function(use): boolean
-			return use(avatarOn) == (i == 2)
-		end)
-		table.insert(
-			halves,
-			scope:New("TextButton")({
-				Name = if i == 1 then "GameOutfit" else "MyAvatar",
-				AnchorPoint = Vector2.new(if i == 1 then 1 else 0, 0),
-				Position = UDim2.fromScale(0.5, 0),
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(0, use(half), 1, 0)
-				end),
-				BackgroundTransparency = 1,
-				Text = "",
-				ZIndex = 2,
-				[OnEvent("Activated")] = function()
-					set(i == 2)
-				end,
-				[Children] = {
-					scope:New("TextLabel")({
-						Name = "Label",
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						Position = UDim2.fromScale(0.5, 0.5),
-						Size = UDim2.new(1, -6, 0, SWITCH_ON),
-						BackgroundColor3 = Theme.mix(Theme.Paper.Raised, Theme.Paper.Border, 0.3),
-						BackgroundTransparency = scope:Computed(function(use): number
-							return if use(lit) then 0 else 1
-						end),
-						Text = Text.T(scope, key),
-						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = scope:Computed(function(use): Color3
-							return if use(lit) then Theme.Paper.Heading else Theme.Paper.TextMuted
-						end),
-						TextTruncate = Enum.TextTruncate.AtEnd,
-						ZIndex = 2,
-						[Children] = {
-							scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-							scope:New("UIStroke")({
-								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-								Color = Theme.Accent.Top,
-								Transparency = scope:Computed(function(use): number
-									return if use(lit) then 0.4 else 1
-								end),
-							}),
-						},
-					}),
-				},
-			})
-		)
-	end
-	return scope:New("Frame")({
-		Name = "AvatarSwitch",
-		Position = at,
-		Size = extent,
-		BackgroundTransparency = 1,
-		ZIndex = 5,
-		[Children] = {
-			scope:New("Frame")({
-				Name = "Groove",
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(2 * use(half), SWITCH)
-				end),
-				BackgroundColor3 = Theme.Paper.Sunken,
-				ZIndex = 1,
-				[Children] = {
-					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-					scope:New("UIStroke")({ Color = Theme.Paper.Rule }),
-				},
-			}),
-			halves :: any,
-		},
-	})
-end
-
 local function Creator(scope: Scope, props: Props): Instance
 	local frame = LookPicker.frame(scope, true)
 	local layout = frame.layout
@@ -311,12 +217,10 @@ local function Creator(scope: Scope, props: Props): Instance
 	local busy = scope:Value(false)
 	local rolling = scope:Value(false)
 	local checkToken = 0
-	-- P9: the class's own starting look; it follows the class picked until the player changes it
-	local defaultLook = scope:Computed(function(use): any
-		return classLook(use(selected))
-	end)
-	local look = scope:Value(Fusion.peek(defaultLook))
-	local shownDefault = Fusion.peek(defaultLook)
+	-- P9: the class's own starting look; it follows the class picked until the player changes it (the man / woman switch
+	-- alone does not count: the other sex starts in the class's look too)
+	local shownClass = Fusion.peek(selected)
+	local look = scope:Value(classLook(shownClass))
 	-- owner 2026-12-24: the outfit. An outfit is worn by the account's whole class (CosmeticService), so it starts as what that
 	-- class wears now; "" = one that is not a starting outfit, left alone until the player picks another
 	local account = State.Value({ "account", "cosmetics" })
@@ -332,12 +236,31 @@ local function Creator(scope: Scope, props: Props): Instance
 	scope:Observer(selected):onChange(function()
 		outfit:set(startOutfit(Fusion.peek(selected)))
 	end)
-	scope:Observer(defaultLook):onChange(function()
-		local now = Fusion.peek(defaultLook)
-		if CharacterLook.same(Fusion.peek(look), shownDefault) then
-			look:set(now)
+	scope:Observer(selected):onChange(function()
+		local now = Fusion.peek(look)
+		local sex = CharacterLook.savedSex(now)
+		if CharacterLook.same(now, classLook(shownClass, sex)) then
+			look:set(classLook(Fusion.peek(selected), sex))
 		end
-		shownDefault = now
+		shownClass = Fusion.peek(selected)
+	end)
+	-- a man and a woman of a class each wear their own outfit: the switch shows hers unless the player picked one here
+	local startsWith = Fusion.peek(outfit)
+	scope:Observer(selected):onChange(function()
+		startsWith = Fusion.peek(outfit)
+	end)
+	local shownSex = CharacterLook.savedSex(Fusion.peek(look))
+	scope:Observer(look):onChange(function()
+		local sex = CharacterLook.savedSex(Fusion.peek(look))
+		if sex == shownSex then
+			return
+		end
+		shownSex = sex
+		local own = startOutfit(Fusion.peek(selected))
+		if Fusion.peek(outfit) == startsWith then
+			outfit:set(own)
+		end
+		startsWith = own
 	end)
 	local tab = scope:Value("outfit")
 
@@ -497,8 +420,9 @@ local function Creator(scope: Scope, props: Props): Instance
 			CancelText = Text.now("charSelect.create.paid.buy"),
 			OnConfirm = function(_text: string): (boolean, string?)
 				local stripped = table.clone(CharacterLook.normalize(Fusion.peek(look))) :: any
-				local base = Fusion.peek(defaultLook) :: any
-				local fallback = ClassLooks.DEFAULT_LOOK :: any
+				local sex = CharacterLook.savedSex(stripped)
+				local base = classLook(Fusion.peek(selected), sex)
+				local fallback = CharacterLook.defaultLook(sex) :: any
 				for _, lock in CharacterLook.locked(stripped, Fusion.peek(owned) or {}) do
 					stripped[lock.field] = base[lock.field] or fallback[lock.field]
 				end
@@ -552,7 +476,25 @@ local function Creator(scope: Scope, props: Props): Instance
 			end),
 		})
 	)
-	table.insert(parts, avatarSwitch(scope, layout, avatarOn, setAvatar))
+	-- "Strój gry | Mój awatar"
+	local switchAt, switchSize = RectPlace.new(scope, function(use): Rect
+		return use(layout).switch :: Rect
+	end)
+	table.insert(
+		parts,
+		PillSwitch(scope, {
+			Name = "AvatarSwitch",
+			Position = switchAt,
+			Size = switchSize,
+			Options = {
+				{ name = "GameOutfit", key = "charSelect.create.outfitGame" },
+				{ name = "MyAvatar", key = "charSelect.create.outfitAvatar" },
+			},
+			Second = avatarOn,
+			OnPick = setAvatar,
+			ZIndex = 5,
+		})
+	)
 	-- a phone's class buttons are pictures only: the picked one's name stands over the figure
 	table.insert(
 		parts,
@@ -600,7 +542,11 @@ local function Creator(scope: Scope, props: Props): Instance
 		Outfit = outfit,
 		-- owner 2026-12-11: the body's choices are off while the account shows its Roblox avatar
 		BodyLocked = avatarOn,
+		Start = function(sex: string?): any
+			return classLook(Fusion.peek(selected), sex)
+		end,
 	})
+	frame.scene.Switch = LookPicker.sexSwitch(scope, model)
 	for _, part in LookPicker.new(scope, { Model = model, Window = layout }) do
 		table.insert(parts, part)
 	end

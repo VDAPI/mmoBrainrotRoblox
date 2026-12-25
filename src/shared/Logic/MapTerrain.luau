@@ -162,6 +162,10 @@ function MapTerrain.walkable(mapId: string, x: number, z: number, radius: number
 	local land, lx, lz = landAt(mapId, x, z)
 	if land then
 		-- a land of the map (Data/Lands): its own ground, dry and not steep on the point and the ring
+		-- (2026-12-25: inside its free edge, away from its lava)
+		if not land.T.inside(lx, lz, 0) or land.T.lavaDistance(lx, lz) < RegionTerrain.LAVA_CLEARANCE then
+			return false
+		end
 		local r = radius or 4
 		for i = 0, 8 do
 			local a = i * math.pi / 4

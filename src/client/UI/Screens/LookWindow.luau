@@ -143,6 +143,7 @@ local function LookWindow(scope: Scope): Window.Parts
 		-- owner 2026-12-11: the body's choices are off while the Roblox avatar is worn
 		BodyLocked = avatar,
 	})
+	frame.scene.Switch = LookPicker.sexSwitch(scope, model) -- owner 2026-12-25, at the price of the change
 
 	-- the row on the wood: the avatar's note, the cost with the reason under it, the button
 	local rowAt, rowSize = RectPlace.new(scope, function(use): LookLayout.Rect

@@ -87,6 +87,30 @@ local LIST: { Land } = {
 		hz = 1024,
 		nameKey = "land.oldwood.name",
 	}),
+	-- 2026-12-25 (the larger Ashen Wastes): Kraina Żaru, x 2676..4100, z -3124..-1076, the Wastes' own land: its west edge
+	-- is the east edge of the Wastes' square, open north and south of the Forge Mountain. Szlak Popiołu's canyon,
+	-- Grobowce Pustyni, the Lava Citadel, the caravanserai on the road between them
+	table.freeze({
+		id = "emberlands",
+		map = "ashen",
+		x = 3388,
+		z = -2100,
+		hx = 712,
+		hz = 1024,
+		nameKey = "land.emberlands.name",
+	}),
+	-- 2026-12-25 (the larger Frost Peaks): Szronowa Dzicz, x -1816..-392, z -5244..-3260, the Frost Peaks' own land: its
+	-- east edge is the west edge of their square, open north of the walled pass from the Duskwood (Szlak Olbrzymów).
+	-- Zbocza Yeti, Skały Harpii, Lodowa Warownia, the hunters' camp on the road between them
+	table.freeze({
+		id = "rimewilds",
+		map = "frostpeak",
+		x = -1104,
+		z = -4252,
+		hx = 712,
+		hz = 992,
+		nameKey = "land.rimewilds.name",
+	}),
 }
 
 local Lands = {}

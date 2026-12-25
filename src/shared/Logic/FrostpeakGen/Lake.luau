@@ -198,6 +198,9 @@ local function trails(env: Env.Env, out: { Build })
 	table.insert(out, b)
 end
 
+-- 2026-12-25: the same frozen fall at a land's site `frozenFalls`, the cliff north of it (Logic/LandGenRimewilds).
+Lake.falls = falls
+
 function Lake.all(env: Env.Env, out: { Build })
 	boat(env, out)
 	falls(env, out)

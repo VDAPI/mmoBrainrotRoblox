@@ -266,6 +266,15 @@ local BOAR: { [string]: { Fx } } = {
 	deathR = { fx("dust", "body", "F1") },
 }
 
+local STAG: { [string]: { Fx } } = {
+	charge = { fx("dust", "feet", "S0.5", nil, { size = 0.8 }), fx("wisps", "front", "W") },
+	stomp = { fx("slam", "front", "W", nil, { size = 0.9 }) },
+	leap = { fx("dust", "feet", "W", nil, { size = 0.8 }) },
+	bell = { fx("wisps", "mouth", "W") },
+	deathL = { fx("dust", "body", "F1"), fx("wisps", "body", "R0.3") },
+	deathR = { fx("dust", "body", "F1"), fx("wisps", "body", "R0.3") },
+}
+
 local MAMMOTH: { [string]: { Fx } } = {
 	stomp = { fx("slam", "front", "W", nil, { size = 1.2 }), fx("snow", "front", "W") },
 	crush = { fx("slam", "front", "W", nil, { size = 1.5 }), fx("snow", "front", "W", nil, { size = 1.3 }) },
@@ -632,6 +641,7 @@ MotionFx.STYLES = table.freeze({
 	canine = freezeAll(CANINE),
 	bear = freezeAll(BEAR),
 	boar = freezeAll(BOAR),
+	stag = freezeAll(STAG),
 	mammoth = freezeAll(MAMMOTH),
 	spider = freezeAll(SPIDER),
 	scorpion = freezeAll(SCORPION),

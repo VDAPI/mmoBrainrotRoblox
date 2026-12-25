@@ -18951,6 +18951,19 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Skarabeusz grobowy i lodowa zjawa (2026-12-25)
 - Modele z Blendera i ruch: `Data/MonsterStyles/Scarab`, styl lodowej zjawy, testy `scarabmotion`, `icewraithmotion`, import `tools/studio/import_tomb_scarab.luau` i `import_ice_wraith.luau`. Nowe pola opcjonalne: `Rig.axes` (OctoRigs) i `spirit.trail.chains` (SpiritMotion). Gatunki są wyłączone. Bez Studio.
+
+## Potwory większego Mrocznego Boru (2026-12-25)
+- `spectralStag` i `gargoyle` włączone (Monsters, MonsterLooks, MonsterAssets, MonsterRelease, LootTables, MotionFx, Prefabs, Localization), składy w `Data/Areas/duskwood` i `Data/Lands/oldwood`, `Data/HuntPacks`, `Data/Wilds` + `WildRoutes`, zlecenia. Bez Studio.
+
+## Skarabeusz i lodowa zjawa w grze (2026-12-25)
+- Wpisy `tombScarab` i `iceWraith` (Monsters, MonsterLooks, MonsterAssets, MonsterRelease, LootTables, Prefabs, Localization), składy w `Data/Areas/ashen` i `frostpeak`, zlecenia. Modele wgrane (zapis 876). Bez Studio.
 ## Bronie bossów i bogatsze bronie z Łąk B02 (2026-12-25)
 - `tools/weapons/forge`: motywy `boss_*` (28 broni Grimroka, Morvane, Azgora, Vaelgratha i Hrimvalda) i `l001` .. `l020` (`laki.py`: same ozdoby rzadkości dla 121 broni z Łąk). `ozdoby.py` po kadrach z gry: odłamki mityczne wyrastają z broni, unikatowe okucia i kamienie są większe.
 - `tools/studio/measure_weapons.luau` (obrysy siatek z Łąk, tylko odczyt), `Data/WeaponModels` (generowane), `Data/WeaponLooks` (broń z Łąk bierze stamtąd `work` i `ornaments`), `weaponmodels.spec`. Lista importu: `art/zespol/bronie/do_importu`. Ozdoby na broniach z Łąk nieobejrzane w Studio.
+
+## Przełącznik mężczyzna / kobieta w kreatorze (2026-12-25)
+- Dane i zasady: `Data/ClassLooks` (4 twarze, 4 brwi, 12 fryzur, `DEFAULT_LOOK_F`), `Logic/CharacterLook` (`choices`, `withSex`, `WIRE` + `sex`), `Net/Definitions`, `CosmeticService`. Test `looksex.spec`.
+- Ciało: `BodyB.wear(model, sex)` zakłada `body_k` (`Data/BodyK`), a bez niego `body_b`; `AvatarBuild`, `HeadB.nearest` i `BodyLooks.womanStandIn` pokazują męski odpowiednik, dopóki brak siatek.
+- Okna: `Components/PillSwitch` (wspólny z „Strój gry | Mój awatar”), `Window` (`Scene.Switch`), `LookPicker` (`sexSwitch`, pamięć wyborów każdej płci). Bez Studio.
+- Modele do importu: `art/zespol/kreator/do_importu/face_b_heads_k.glb` i `face_b_hair_k.glb` (`glowa/eksport.py --only heads_k,hair_k`), w `HeadB.MODELS`. Kobiece kroje strojów klas (`lbk_*`, `kbk_*`): `tools/postac/roblox_k.py --outfits`, `Data/OutfitsK`; FBX z klatkami poza repo.
+- Miniatury: `atlas.py --women` (`ui_looks_k_01/02.png`, `Data/LookTilesK`), `kafle_startowe.py --women` (`ui_starters_k_01/02.png`). Początkowy wygląd kobiety każdej klasy: `ClassIntro.woman`. Teksty w `pl.luau` bez form rodzajowych tam, gdzie mowa do gracza.

@@ -39,11 +39,12 @@ local H = require("%(repo)s/src/shared/Data/StarterOutfits")
 local I = require("%(repo)s/src/shared/Data/ClassIntro")
 local C = require("%(repo)s/src/shared/Logic/CharacterLook")
 local L = require("%(repo)s/src/shared/Data/ClassLooks")
-local out = { cell = H.CELL, sheets = H.SHEETS, tab = H.TAB, outfits = {}, colors = {} }
+local out = { cell = H.CELL, sheets = H.SHEETS, women = H.WOMEN_SHEETS, tab = H.TAB, outfits = {}, colors = {} }
 for _, class in H.ROWS do
 	local look = C.normalize(I.get(class).look)
+	local woman = C.withSex(look, "f", I.get(class).woman)
 	for _, starter in H.of(class) do
-		table.insert(out.outfits, { id = starter.id, look = look, scales = C.bodyScales(look.body), cell = H.picture(starter.id) })
+		table.insert(out.outfits, { id = starter.id, look = look, woman = woman, scales = C.bodyScales(look.body), cell = H.picture(starter.id) })
 	end
 end
 for _, list in { L.SKINS, L.HAIR_COLORS, L.PAINT_COLORS, L.EYE_COLORS } do
@@ -60,11 +61,25 @@ FADE = 14  # px
 TOP = 0.42  # studs over the crown of the bare head
 
 
+WARP = None  # cialo_k.Warp: the woman's body
+
+
 def looks():
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, "dump.luau")
         open(p, "w").write(DUMP % {"repo": os.path.relpath(REPO, d)})
         return json.loads(subprocess.run(["lune", "run", p], check=True, capture_output=True, text=True).stdout)
+
+
+def women(data):
+    """The same outfits on each class's own woman, on sheets of their own."""
+    global WARP
+    import cialo_k
+    WARP = cialo_k.Warp("k3")
+    data["sheets"], own = data["women"], dict(zip(data["sheets"], data["women"]))
+    data["tab"] = None
+    for h in data["outfits"]:
+        h["look"], h["cell"]["sheet"] = h["woman"], own[h["cell"]["sheet"]]
 
 
 def build(entry, colors, src):
@@ -93,9 +108,9 @@ def build(entry, colors, src):
             if kind != "hair":
                 ob.data.transform(Matrix(dopasowanie.matrix(k["face"], dopasowanie.feature_of(name))))
     head = [ob for ob in set(bpy.data.objects) - before if ob.parent is None]
-    _, root = scena.body(podglad.TEMPLATES, skin)
+    _, root = scena.body(podglad.TEMPLATES, skin, WARP)
     before = set(bpy.data.objects)
-    podglad.load_glb(os.path.join(src, starty.base_of(entry["id"]) + ".glb"), root, skin)
+    podglad.load_glb(os.path.join(src, starty.base_of(entry["id"]) + ".glb"), root, skin, WARP)
     worn = [ob for ob in set(bpy.data.objects) - before if ob.type == "MESH"]
     layers = {ob.name.split(".")[0]: ob for ob in worn if not ob.name.startswith(("Body_", "Icosphere"))}
     b = entry["scales"]
@@ -151,8 +166,12 @@ def main():
     a.add_argument("--cells", default=os.path.join(REPO, "art/zespol/kreator/startowe"))
     a.add_argument("--out", default=os.path.join(REPO, "art/ui"))
     a.add_argument("--only")
+    a.add_argument("--women", action="store_true", help="ui_starters_k_01/02.png")
     o = a.parse_args()
     data = looks()
+    if o.women:
+        women(data)
+        o.cells += "_k"
     atlas.TABS = {"outfit": "stroj"}
     os.makedirs(o.cells, exist_ok=True)
     only = o.only.split(",") if o.only else None
@@ -170,7 +189,7 @@ def main():
             for h in data["outfits"]:
                 if h["cell"]["sheet"] == name:
                     sheet.paste(soft(Image.open(os.path.join(o.cells, h["id"] + ".png"))), (h["cell"]["x"], h["cell"]["y"]))
-            if name == data["tab"]["sheet"]:
+            if data["tab"] and name == data["tab"]["sheet"]:
                 icon = atlas.icons()["outfit"][atlas.GUARD:-atlas.GUARD, atlas.GUARD:-atlas.GUARD]
                 sheet.paste(Image.fromarray((atlas.bleed(icon) * 255).round().astype("uint8"), "RGBA"),
                             (data["tab"]["x"], data["tab"]["y"]))

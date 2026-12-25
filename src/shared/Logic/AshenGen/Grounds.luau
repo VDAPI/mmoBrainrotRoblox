@@ -1,6 +1,6 @@
 --!strict
 -- The hunting grounds as the homes of their monsters (docs/zespol/swiat/PLAN.md §10-§11, owner 2026-12-15; open
--- world layout only, Data/WorldLayout): every Ashen area gets 3-4 HOMES in its faction's style, each a free middle
+-- world layout only, Data/WorldLayout): every Ashen area gets 7-8 HOMES in its faction's style, each a free middle
 -- where a pack rests (Logic/AshenPatrol, MonsterService) ringed by its set dressing, and a patrol loop through them.
 --
 --   * Ash Orcs: a war-drum yard behind a spiked palisade arc, a forge pit with anvils and bellows, a trophy yard of
@@ -44,61 +44,61 @@ Grounds.RING = 22 -- outer reach of a home's dressing
 Grounds.HOME_GAP = 90 -- least distance between two homes
 Grounds.ROAD_GAP = 22 -- a home's middle from a road's edge
 Grounds.LAVA_GAP = 26 -- a home's middle from lava
-Grounds.EDGE = 735 -- |x|, |z| of a home (inside the spawn frame, Data/Areas spawnFrame 1600 less the edge)
-Grounds.CANDIDATES = 300 -- points tried per area
+Grounds.EDGE = 910 -- |x|, |z| of a home (inside the square less the groups' own edge, AreaSpawns.EDGE)
+Grounds.CANDIDATES = 700 -- points tried per area
 -- Part budget of one area's dressing (all levels) and of its server shell (tests/ashengrounds.spec).
-Grounds.BUDGET = { parts = 560, shell = 50 }
+-- 2026-12-25: 560 and 50 while the grounds were half as large; the pieces near one camera stay as they were.
+Grounds.BUDGET = { parts = 1000, shell = 84 }
 
--- Homes of every area, in the order they are placed (the first homes get the best ground): theme and leading kind.
+-- Homes of every area, in the order they are placed (the first homes get the best ground): theme and leading kind. The
+-- ground's camps (Logic/WorldModels.camps) stand for as many of the first ones.
 Grounds.THEMES = {
 	ashen_flats = {
 		{ "basking", "salamander" },
+		{ "vultureRoost", "ashVulture" },
 		{ "hyenaDen", "wasteHyena" },
+		{ "vultureRoost", "ashVulture" },
 		{ "basking", "salamander" },
 		{ "hyenaDen", "wasteHyena" },
-	},
-	ashen_oasis = {
-		{ "vultureRoost", "ashVulture" },
 		{ "hyenaDen", "wasteHyena" },
-		{ "vultureRoost", "ashVulture" },
+		{ "basking", "salamander" },
 	},
 	ashen_warcamp = {
 		{ "drumYard", "ashOrc" },
 		{ "forgePit", "ashOrc" },
 		{ "trophyYard", "ashOrc" },
 		{ "vultureRoost", "ashVulture" },
+		{ "drumYard", "ashOrc" },
+		{ "vultureRoost", "ashVulture" },
+		{ "forgePit", "ashOrc" },
 	},
 	ashen_golemfields = {
 		{ "golemStatue", "fireGolem" },
 		{ "impNest", "fireImp" },
 		{ "runeCircle", "fireGolem" },
-		{ "golemStatue", "fireGolem" },
-	},
-	ashen_burntruins = {
-		{ "impNest", "fireImp" },
 		{ "burrows", "desertScorpion" },
+		{ "golemStatue", "fireGolem" },
 		{ "impNest", "fireImp" },
+		{ "impNest", "fireImp" },
+		{ "golemStatue", "fireGolem" },
 	},
 	ashen_dunes = {
 		{ "burrows", "desertScorpion" },
 		{ "tombEntrance", "desertMummy" },
 		{ "burrows", "desertScorpion" },
+		{ "sarcophagi", "tombScarab" },
+		{ "burrows", "desertScorpion" },
 		{ "tombEntrance", "desertMummy" },
+		{ "burrows", "desertScorpion" },
+		{ "tombEntrance", "tombScarab" },
 	},
 	ashen_crags = {
 		{ "wyvernSpire", "wyvern" },
 		{ "basiliskLair", "basilisk" },
 		{ "wyvernSpire", "wyvern" },
 		{ "wyvernSpire", "wyvern" },
-	},
-	ashen_ashroad = {
 		{ "basiliskLair", "basilisk" },
 		{ "wyvernSpire", "wyvern" },
-		{ "basiliskLair", "basilisk" },
-	},
-	ashen_tombs = {
-		{ "tombEntrance", "desertMummy" },
-		{ "sarcophagi", "desertMummy" },
 		{ "basiliskLair", "basilisk" },
 	},
 } :: { [string]: { { string } } }
@@ -219,7 +219,7 @@ end
 -- already placed (at least HOME_GAP), up to the area's theme list.
 -- R08: an area whose monster camp stands (Data/WorldModels camp, the warcamp's orcs) has the camp's plaza for its first
 -- home (theme "camp": the model is its dressing; its patrol stop the point before the camp's gate), the other homes
--- round it as before.
+-- round it as before. 2026-12-25: a ground with several seats (Data/Areas/Absorbed) has every camp for a home first.
 function Grounds.homes(e: Env.Env, keep: Keep): { Home }
 	local out: { Home } = {}
 	for _, area in e.areas.areas do
@@ -227,12 +227,11 @@ function Grounds.homes(e: Env.Env, keep: Keep): { Home }
 		if not themes then
 			continue
 		end
-		local camp = WorldModels.camp(area.id)
-		local first = 1
-		if camp then
+		local camps = WorldModels.camps(area.id)
+		for i, camp in camps do
 			local plaza = camp.plazas[1]
 			table.insert(out, {
-				id = `{area.id}_home_1`,
+				id = `{area.id}_home_{i}`,
 				area = area.id,
 				theme = "camp",
 				kind = camp.kind,
@@ -241,7 +240,6 @@ function Grounds.homes(e: Env.Env, keep: Keep): { Home }
 				r = plaza[3],
 				door = { camp.door[1], camp.door[2] },
 			})
-			first = 2
 		end
 		local rng = Rng.new(Rng.seedOf(`grounds:{area.id}`))
 		local valid: { Point } = {}
@@ -255,11 +253,11 @@ function Grounds.homes(e: Env.Env, keep: Keep): { Home }
 			end
 		end
 		local placed: { Point } = {}
-		if camp then
-			table.insert(placed, { x = out[#out].x, z = out[#out].z })
+		for _, camp in camps do
+			table.insert(placed, { x = camp.plazas[1][1], z = camp.plazas[1][2] })
 		end
 		for i, theme in themes do
-			if i < first then
+			if i <= #camps then
 				continue
 			end
 			local best: Point? = nil
@@ -314,8 +312,8 @@ end
 -- leg samples every 6), off rocks, buildings, lakes and hideouts.
 function Grounds.walkOk(e: Env.Env, x: number, z: number): boolean
 	local T = e.T
-	return math.abs(x) < 770
-		and math.abs(z) < 770
+	return math.abs(x) < 960
+		and math.abs(z) < 960
 		and not inCircles(e.areas.avoid, x, z, -6)
 		and not inCircles(e.areas.lakes, x, z, 6)
 		and not inCircles(reserved(e), x, z, 0)

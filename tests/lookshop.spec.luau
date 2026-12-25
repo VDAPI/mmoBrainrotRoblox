@@ -213,8 +213,10 @@ describe("Look shop: the wire and the remotes (owner 2026-12-07)", function()
 		local wire = CharacterLook.toWire(look)
 		expect(wire.n).toBe(#CharacterLook.WIRE)
 		-- owner 2026-12-08: the eye colour went last, after the head detail
-		expect(wire[#CharacterLook.WIRE - 1]).toBe("detail_feather")
-		expect(wire[#CharacterLook.WIRE]).toBe("ec_green")
+		expect(wire[#CharacterLook.WIRE - 2]).toBe("detail_feather")
+		expect(wire[#CharacterLook.WIRE - 1]).toBe("ec_green")
+		expect(CharacterLook.WIRE[#CharacterLook.WIRE]).toBe("sex") -- owner 2026-12-25; a man sends none
+		expect(wire[#CharacterLook.WIRE]).toBe(nil)
 		local back = CharacterLook.fromWire(wire :: any)
 		for _, key in CharacterLook.WIRE do
 			expect(`{key} {back[key]}`).toBe(`{key} {look[key]}`)

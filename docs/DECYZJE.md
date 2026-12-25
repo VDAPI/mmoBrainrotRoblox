@@ -9238,4 +9238,46 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - Strój z własnym kołczanem (`lb_*_kolczan*`) chowa go, gdy na plecach jest kołczan z ekwipunku (`LookBuild.isQuiver`): dwa naraz dawały pęk strzał sterczący w bok. Bez kołczana w ekwipunku strój pokazuje swój.
 - 2026-12-25 (potwory Pustkowi i Szczytów): skarabeusz grobowy (wydmy i grobowce 60–70) i lodowa zjawa (Lodowa Straż 85–100) mają modele i ruch. Do gry wchodzą razem z powiększonymi krainami, po imporcie (`art/zespol/potwory/<potwór>/WPISY.md`).
+
+## 2026-12-25 Stary Bór (większy Bór, część zachodnia)
+- Mroczny Bór dostał pierwszą własną ziemię: `oldwood` (`Data/Lands/oldwood`, 1424 x 2048 studów na zachód od kwadratu, krawędź otwarta na ponad 1160 studach). Silnik ziem nie zakłada już Łąk: zestaw modeli, dekoracje klienta, sceny łowisk i punkty życia (`Logic/LandLife`) bierze z mapy, do której ziemia należy. Kwadrat Boru zostaje przy 1952 dzięki `half` w `Logic/MapRim`.
+- Przeprowadziły się Niedźwiedzi Jar (teraz 22–29) i Krwawe Urwiska (teraz 38–45) razem z modelami, obozem zaginionych, pszczelarzem, kamieniarzem, kotwicami zadań i kryjówką Elity II. Na końcu traktu stoi Twierdza Kultu (35–40, 2–4 graczy), na razie z prostej palisady; modele wejdą w jej miejsce.
+- Trakt przez Stary Bór jest bez potworów na 60 studów w obie strony, bo łączy łowiska o różnych poziomach. Zlecenie wozu w Osadzie Leśnej liczy same Wilcze Ostępy, a w Oazie same Równiny Salamander, bo Jar i Urwiska nie leżą już przy tych drogach.
+- 2026-12-25 (większy Mroczny Bór, stary kwadrat): łowiska stykają się: Wilcze Ostępy 20–27 (cały zachód, z wąwozem po niedźwiedziach), Nawiedzone Ruiny 24–31,
+  Serce Puszczy 26–33, Osada Kultystów 29–37 (cała północ i wschód do Głównego Traktu), Trolle Bagno 32–44. Mglisty Rozstaj wszedł do Osady Kultystów: stare id działa przez
+  `Data/Areas/Absorbed` (zapisy, zadania, zlecenia, kamień mapy, `/tparea`), a miejsce zostaje drugą siedzibą ze swoją Elitą i mgłą (`WorldModels.camps`). Ruiny i Serce oraz Bagno Wiedźm
+  zostały osobno: dzieli je Trakt i Serce, a jeden prostokąt nie obejmie ich bez cudzej ziemi. Pas Traktu (z -40..40) jest niczyj.
+- 2026-12-25 (poziomy w głąb): łowisko z `inward` losuje przy drodze dolne 60% swoich poziomów, a 220 studów od niej górne (`AreaSpawns.levelAt`). `peace` w `Data/Areas` to miejsca wolne tylko od potworów.
+- 2026-12-25 (brakujące drogi): z Wilczego Wąwozu przez Serce i obok Drzewa Serca do Traktu w Wilczych Ostępach, ze Ścieżki Przemytników wschodnim brzegiem bagna do bagiennej ścieżki, ze Starej Sztolni doliną między wydmami do drogi wydm. Obie leśne mają 44 study spokoju.
+- 2026-12-25 (potwory Mrocznego Boru): widmowy jeleń w Wilczych Ostępach (25 %) i Niedźwiedzim Jarze (40 %), gargulec w Krwawych Urwiskach zamiast wiedźmy (40 %), nietoperz od 38, Niedźwiedzi Jar 21–29 (drugi teren na poziom 21). Zjawa, widmo, nekromanta i wiedźma +2 % EXP.
+- 2026-12-25: 14 wędrujących stad w Starym Borze między osadą a Twierdzą (`Data/Wilds` `oldwood_middle`, 24–30); Bagno Wiedźm 6 stad zamiast 5.
+- 2026-12-25 (potwory Pustkowi i Szczytów): skarabeusz i lodowa zjawa wchodzą od razu na dzisiejsze łowiska: skarabeusz na Wydmach (25 %) i w Grobowcach (35 %, bazyliszek 15 %), zjawa w Lodowej Strażnicy (30 %). Zjawa bez premii `rewardMul`, imp +2 % EXP.
+- Strój z własnym kołczanem (`lb_*_kolczan*`) chowa go, gdy na plecach jest kołczan z ekwipunku (`LookBuild.isQuiver`): dwa naraz dawały pęk strzał sterczący w bok. Bez kołczana w ekwipunku strój pokazuje swój.
+- Strój z własnym kołczanem (`lb_*_kolczan*`) chowa go, gdy na plecach jest kołczan z ekwipunku (`LookBuild.isQuiver`): dwa naraz dawały pęk strzał sterczący w bok. Bez kołczana w ekwipunku strój pokazuje swój.
+- 2026-12-25 (potwory Pustkowi i Szczytów): skarabeusz grobowy (wydmy i grobowce 60–70) i lodowa zjawa (Lodowa Straż 85–100) mają modele i ruch. Do gry wchodzą razem z powiększonymi krainami, po imporcie (`art/zespol/potwory/<potwór>/WPISY.md`).
 - 2026-12-25 (bronie z Łąk): modele z Tripo zostają bez zmian, rzadkość dokłada osobna siatka dopasowana do obrysu zmierzonego w Studio. Łuki z Łąk nie mają świecącej cięciwy (nie wiadomo, którędy biegnie prawdziwa), a ciężkie kusze są zdobione u wylotu, bo ich modele prawie nie mają ramion.
+
+- 2026-12-25 (właściciel: „przełącznik kobieta/mężczyzna”): `look.sex = "f"` (`Config.SexSwitch` włączony), brak pola = mężczyzna, stare postacie bez zmian. Twarze, brwi i fryzury każdej płci są osobne (`CharacterLook.choices`), kobieta nie ma brody; skóra, kolory, malunki, ozdoby i suwaki wspólne.
+  Zmiana płci w oknie „Wygląd” kosztuje tyle co zmiana wyglądu. Przełącznik stoi w pasku tytułu okna nad zakładkami, bo na telefonie osobny rząd zabrałby miejsce kafelkom.
+## 2026-12-25 Kraina Żaru (większe Pustkowia, część wschodnia)
+- Pustkowia dostały własną ziemię: `emberlands` (`Data/Lands/emberlands`, 1424 x 2048 studów na wschód od kwadratu). Krawędź jest otwarta w dwóch miejscach, na północ i południe od Kuźnianej Góry; brama Głębokiej Kuźni zostaje w jej zachodniej ścianie.
+- Przeprowadziły się Szlak Popiołu (61–69, czarny płaskowyż z kanionem) i Grobowce Pustyni (teraz 63–70, całe południe) razem z modelem grobowców i kryjówką Elity II. Na końcu traktu stoi Cytadela Lawy (62–68, 2–4 graczy).
+- Do kanionu prowadzą trzy drogi: od karawanseraju, starym królewskim szlakiem z kwadratu i górą przez Czarną Dolinę. Trakt do Cytadeli jest bez potworów na 60 studów w obie strony; Żarowy Karawanseraj ma wolny dziedziniec na postacie i miejsce na wóz (`emberWagon`), jeszcze bez postoju.
+- Na ziemiach krain `MapTerrain.walkable` odrzuca grunt za krawędzią i przy lawie, więc grupy i surowce nie trafiają na szczyty skał. Pole `ragged` wydm (`Data/Terrain/Types`) łamie proste brzegi pola piasku.
+- 2026-12-25 (potwory większych Pustkowi): skarabeusz na Wydmach 25 % i w Grobowcach 35 %, dwie kolonie skarabeuszy zamiast mumii; Obóz Orków od 46 (drugi teren na 46–47). W Cytadeli Lawy zostają orkowie, impy i leczący wysłannik kultu, bo tak mówi fabuła.
+- 2026-12-25 (skrzynki): stroje w skrzynkach dobiera płeć postaci (`fitOf`), para męski/damski to jedna rzecz, a stroje `retiring` nie wypadają; ręczna lista w `Data/Chests` usunięta.
+- 2026-12-25 (większe Pustkowia, stary kwadrat): pięć stykających się łowisk: Równiny Salamander 45–52 (cały zachód i południowy zachód), Obóz Popielnych Orków 48–56 (północny zachód), Pola Golemów 52–61
+  (środek i południe), Wydmy Skorpionów 55–63 (południowy wschód z polem piramidy), Turnie Wywern 58–67 (północny wschód ze starym traktem królów). Niczyje jest tylko rozwidlenie Traktu z drogą do orków.
+  Martwa Oaza i Spalone Ruiny są siedzibami sąsiadów (`Data/Areas/Absorbed`), a Leże Bazyliszka drugą siedzibą Turni. Poziomy rosną w głąb (`inward`).
+- 2026-12-25 (siedziby na Pustkowiach): każdy obóz-model łowiska jest pierwszym domem stad (`WorldModels.camps`: siedziby z miejsc wchłoniętych na końcu), łowisko ma 7–8 domów i pętlę patrolu przez całość
+  (`AshenPatrol.search` szuka szerzej). Szczyty mes i półek bez wejścia mają koła `avoid`; pilnuje tego `tests/ashensquare.spec`.
+- 2026-12-25 (zadania po przeniesieniu): Ezra przy piramidzie i Bogna przy wozach zostają na kwadracie; ich bazyliszki, wywerny i ołtarz liczą się w Turniach i na Wydmach, a maski zbiera się z mumii Grobowców na nowej krainie. Tam, gdzie
+  teksty nazywały drogę przy posągach „Szlakiem Popiołu”, jest teraz „Stary Trakt Królów”, bo Szlak Popiołu to łowisko na wschodzie.
+- 2026-12-25 (większe Lodowe Szczyty, stary kwadrat): pięć łowisk przylega do siebie i pokrywa cały kwadrat: Dolina Lodowych Wilków 70–76 (zachód), Przełęcz Olbrzymów 78–89 (północ i środek, z tundrą
+  i tarasami po yeti), Zamarznięte Jezioro 82–92 (całe południe), Lodowa Strażnica 85–100 (wschód, ze świątynią), Iglica Wyrmów 94–100 (północny wschód). Poziomy rosną od dróg w głąb (`inward`). Mamucia Tundra i Ruiny Smoczej Świątyni
+  to teraz siedziby sąsiadów: stare id działają przez `Data/Areas/Absorbed`, miejsca mają swój nastrój, Elitę i grupę w domu. Yeti i harpie poszły na zachodnią ziemię (`Data/Lands/rimewilds`).
+- 2026-12-25 (stada Szczytów): `Data/Packs` ma `part`, część łowiska, której stado się trzyma (mamuty na tundrze, smokowce przy świątyni). Przy ścieżce do Stawu Harpii i na Szlaku Kości jest `peace`, bo następne łowisko jest o ponad 8 poziomów wyższe.
+- 2026-12-25 (Szronowa Dzicz, `Data/Lands/rimewilds`): zachodnia ziemia Lodowych Szczytów, mapa `frostpeak`. Zbocza Yeti 71–80 (północ, trzy ławy), Skały Harpii 76–83 (południe, wąwóz z zamarzniętym wodospadem, trzy wyjścia),
+  Lodowa Warownia 90–95 dla 2–4 osób (daleki zachód, brama od wschodu, dziedzińce na 40), Obóz Łowców bez potworów przy głównej drodze. Jaskinie Yeti, Skały Harpii, Eskil i punkty zadań przeszły tam z kwadratu.
+  Lista łowisk kwadratu to `Areas.square.frostpeak`, a `Areas.byMap.frostpeak` ma też łowiska ziemi. Uzdrowicielem w warowni jest na razie lodowy żywiołak, docelowo lodowa zjawa.
+- 2026-12-25 (potwory większych Szczytów): Lodowa Strażnica ma rycerza (40 %), smokowca (35 %) i lodową zjawę (25 %); żywiołaki zostają nad Zamarzniętym Jeziorem, a quest „Ostrogi giermka” każe przegonić zjawy. Elitą Lodowej Warowni jest zjawa.

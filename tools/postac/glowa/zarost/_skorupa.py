@@ -51,14 +51,14 @@ def grids():
         data = {k: z[k] for k in z.files}
     except (OSError, ValueError, zipfile.BadZipFile):
         data = {}
-        for f, (shape, _) in twarze.FACES.items():
+        for f, (shape, _) in twarze.MEN.items():
             v, n, uv, q, _ = rz.head_grid(rz.Sculpt(shape))
             data |= {f + ".v": v, f + ".n": n, f + ".uv": uv, f + ".q": np.array(q),
                      f + ".fit": np.array(dopasowanie.fit(f)[0]["chin"])}
         tmp = f"{path}.{os.getpid()}.npz"
         np.savez(tmp, **data)
         os.replace(tmp, path)
-    for f in twarze.FACES:
+    for f in twarze.MEN:
         _grids[f] = tuple(data[f"{f}.{k}"] for k in ("v", "n", "uv", "q", "fit"))
     return _grids
 
@@ -92,7 +92,7 @@ def trees():
 def depths(P, N, reach=0.15):
     """For each face, where the line P + t N meets its skin from inside (the crossing nearest to P)."""
     p, n = P.reshape(-1, 3).tolist(), N.reshape(-1, 3).tolist()
-    out = np.zeros((len(twarze.FACES), len(p)))
+    out = np.zeros((len(twarze.MEN), len(p)))
     for k, tree in enumerate(trees()):
         for i, (a, d) in enumerate(zip(p, n)):
             best, t = reach, -reach

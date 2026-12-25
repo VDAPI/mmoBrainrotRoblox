@@ -1477,6 +1477,9 @@ def piece_top(ob, band=0.03):
     return Vector((sum(v.x for v in near) / len(near), sum(v.y for v in near) / len(near), top))
 
 
+LAYER, KIT = "lb_", "kb_"  # the names' prefixes (roblox_k.py: the woman's, lbk_ / kbk_)
+
+
 def export_outfit(body, oid, cfg, src, out, report):
     maps = outfit_maps(oid, cfg, src, out)
     mat = outfit_material(oid, maps)
@@ -1493,7 +1496,7 @@ def export_outfit(body, oid, cfg, src, out, report):
     names, kit_objs, pieces, rep = [], [], {}, {"warstwy": {}}
     for lname in cfg["layers"]:
         me, gnames = layers[lname]
-        asset = f"lb_{oid}_{ascii_name(lname)}"
+        asset = f"{LAYER}{oid}_{ascii_name(lname)}"
         t = tris_of(me)
         if t > LAYER_LIMIT:
             raise SystemExit(f"{asset}: {t} triangles > {LAYER_LIMIT}")
@@ -1528,7 +1531,7 @@ def export_outfit(body, oid, cfg, src, out, report):
     swing_cfg = cfg.get("swing", {})
     for lname in cfg["rigid"]:
         me, gnames = layers[lname]
-        asset = f"lb_{oid}_{ascii_name(lname)}"
+        asset = f"{LAYER}{oid}_{ascii_name(lname)}"
         keys = bone_of_vertices(me, gnames, swing_keys(cfg))
         pin = cfg.get("pin", {}).get(lname)
         if pin:
@@ -1548,7 +1551,7 @@ def export_outfit(body, oid, cfg, src, out, report):
     missing = sorted(set(swing_cfg) - set(by_bone))
     if missing:
         raise SystemExit(f"{oid}: no rigid piece on the swinging bones {missing}")
-    kit = f"kb_{oid}"
+    kit = f"{KIT}{oid}"
     kit_objs.extend(markers(kit))
     glow = None
     g = cfg.get("glow")
@@ -1556,7 +1559,7 @@ def export_outfit(body, oid, cfg, src, out, report):
         at = g["at"]
         if isinstance(at, str):
             # the glow on the boss of the rigid piece of that layer (the halo, behind the head: +y)
-            prefix = f"lb_{oid}_{ascii_name(at)}__"
+            prefix = f"{LAYER}{oid}_{ascii_name(at)}__"
             cands = [o for o in kit_objs if o.name.startswith(prefix)]
             if not cands:
                 raise SystemExit(f"{oid}: no rigid piece {at} for the glow")

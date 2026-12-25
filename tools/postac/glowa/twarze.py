@@ -56,3 +56,48 @@ FACES = {
 # the brows each face wears on the review sheets and as its default in the creator
 BROWS = {"face_calm": "brows_1", "face_stern": "brows_2", "face_young": "brows_5", "face_weary": "brows_4",
          "face_scarred": "brows_1", "face_bearded": "brows_6", "face_freckled": "brows_4", "face_sharp": "brows_3"}
+
+# ---------------------------------------------------------------------------------------------------------------
+# the women's faces: a soft round jaw, a fine nose, lashes on the upper lid, full calm lips
+
+BERRY, ROSEWOOD, CORAL, MAUVE = (178, 62, 64), (152, 48, 46), (196, 80, 64), (162, 72, 68)
+
+FACES_K = {
+    # owner 2026-12-25: the first ones were "very pointed / bony": round soft jaws (oval), full cheeks, no sharp chin
+    # Mila: gentle and open, a soft round oval, full lips
+    "face_k_mila": (V(neck=0.13, oval=0.50, chin_soft=0.10, eye_under=-0.08, taper=0.09, jaw=-0.020, chin_w=0.030,
+                      chin_z=-0.008, chin_y=-0.042, cheek=-0.024, cheek_full=0.022, brow=-0.012,
+                      ridge_k=0.85, nose_k=0.90, nose_y=-0.012, nose_up=0.006, nose_w=-0.006, nose_len=0.000,
+                      eye_w=0.256, eye_top=0.071, eye_bot=0.046, eye_tilt=0.004, iris=0.072, look_z=0.004, lips=0.010,
+                      mouth_w=0.007, mound=0.010, ear=-0.10),
+                    dict(lash=0.95, lashes=3, lid=0.45, blush=0.26, bow=1.0, lip_k=0.62, lips=BERRY, smile=0.009,
+                         nose_ink=0.38, line_k=0.80)),
+    # Vera: the fighter, a firm but round jaw, a level, slanted look
+    "face_k_vera": (V(neck=0.13, oval=0.35, chin_soft=0.08, eye_under=-0.08, taper=0.07, jaw=-0.004, chin_w=0.026,
+                      chin_z=-0.002, chin_y=-0.030, cheek=0.000, cheek_full=0.004, brow=-0.010,
+                      ridge_k=0.90, nose_k=0.94, nose_y=-0.004, nose_w=-0.004, nose_len=0.002,
+                      eye_w=0.256, eye_top=0.067, eye_bot=0.040, eye_tilt=0.032, iris=0.071, lips=0.010, mouth_w=0.014,
+                      mound=0.008, ear=-0.08),
+                    dict(lash=1.15, lashes=3, lid=0.60, liner=0.18, blush=0.14, contour=0.25, bow=1.0, lip_k=0.55,
+                         lips=ROSEWOOD, smile=0.004, nose_ink=0.48, line_k=0.90)),
+    # Runa: a short, broad, sunny face: freckles, the roundest cheeks, a wide smile
+    "face_k_runa": (V(neck=0.13, oval=0.60, chin_soft=0.10, eye_under=-0.08, taper=0.085, jaw=-0.004, chin_w=0.036,
+                      chin_z=-0.018, chin_y=-0.046, cheek=-0.010, cheek_full=0.028, brow=-0.010,
+                      ridge_k=0.90, nose_k=0.92, nose_y=-0.010, nose_up=0.010, nose_w=0.004, nose_len=-0.002,
+                      eye_w=0.248, eye_top=0.073, eye_bot=0.036, eye_tilt=0.004, iris=0.072, look_z=0.004, lips=0.006,
+                      mouth_w=0.028, mound=0.004, ear=-0.04),
+                    dict(lash=0.80, lashes=2, lid=0.35, blush=0.24, bow=1.0, lip_k=0.58, lips=CORAL, smile=0.014,
+                         freckles=0.9, seed=4, folds=0.08, nose_ink=0.36, line_k=0.90)),
+    # Sana: about 45, a longer calm face, heavy lids, fine lines round the eyes and the mouth
+    "face_k_sana": (V(neck=0.13, oval=0.35, chin_soft=0.10, eye_under=-0.08, taper=0.14, jaw=-0.018, chin_w=0.022,
+                      chin_z=0.020, chin_y=-0.036, cheek=-0.006, cheek_full=0.004, brow=-0.008,
+                      ridge_k=0.92, nose_k=0.95, nose_y=0.000, nose_w=-0.002, nose_len=0.006, nose_bridge=0.003,
+                      eye_w=0.248, eye_top=0.068, eye_bot=0.040, eye_tilt=0.002, eye_hood=0.014, iris=0.069, lips=0.008,
+                      mouth_w=0.010, mound=0.006, ear=0.00),
+                    dict(lash=0.75, lashes=0, lid=0.65, blush=0.16, contour=0.10, bow=0.8, lip_k=0.60, lips=MAUVE,
+                         smile=0.010, folds=0.24, crow=0.70, forehead=0.20, bags=0.36, nose_ink=0.50, line_k=0.90)),
+}
+MEN = dict(FACES)  # beards, eye ornaments and the paints' clear zone are cut to these
+FACES.update(FACES_K)
+BROWS.update({"face_k_mila": "brows_k1", "face_k_vera": "brows_k2",
+              "face_k_runa": "brows_k3", "face_k_sana": "brows_k4"})

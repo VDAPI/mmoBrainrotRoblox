@@ -28,10 +28,16 @@ import wlosy  # noqa: E402
 TEMPLATES = "/mnt/project-files/stroje-warstwowe/szablony"
 
 
-def load_glb(path, root, skin):
-    """An outfit made on body B (its GLB, the figure facing -Y) under the head."""
+def load_glb(path, root, skin, warp=None):
+    """An outfit made on body B (its GLB, the figure facing -Y) under the head; `warp` (cialo_k.Warp) puts it on the woman's body."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
+    bpy.context.view_layer.update()
+    for ob in set(bpy.data.objects) - before if warp else ():
+        if ob.type == "MESH":
+            for mod in ob.modifiers:
+                mod.show_viewport = mod.show_render = False
+            warp.mesh(ob, ob.name.split(".")[0][5:] if ob.name.startswith("Body_") else None)
     for ob in set(bpy.data.objects) - before:
         if ob.parent is None:
             ob.parent = root
@@ -54,6 +60,7 @@ def main():
     a.add_argument("--skin", default="#D6A57C")
     a.add_argument("--eyes", default="#6B4A2E")
     a.add_argument("--outfit")
+    a.add_argument("--body", default="b", help="b, or a woman's shape of cialo_k.SHAPES (k3)")
     a.add_argument("--views", default="glowa")
     a.add_argument("--name")
     a.add_argument("--size", type=int, default=420)
@@ -98,9 +105,17 @@ def main():
         for n, m in skins.items():
             v, nor, uv, q = m.build_face(o.face)
             scena.wear(scena.mesh(n, v, q, nor, uv), m.material(color))
-        _, root = scena.body(TEMPLATES, skin)
+        warp = None
+        if o.body != "b":
+            sys.path.insert(0, os.path.dirname(HERE))
+            import cialo_k
+            warp = cialo_k.Warp(o.body)
+        b, root = scena.body(TEMPLATES, skin, warp)
         if o.outfit:
-            load_glb(o.outfit, root, skin)
+            load_glb(o.outfit, root, skin, warp)
+            if warp:  # the outfit's file brings the parts of the body it leaves bare
+                for ob in b.parts.values():
+                    ob.hide_render = True
         scena.studio(res=res, samples=samples)
 
     n = o.size
@@ -128,9 +143,14 @@ def main():
         scena.sheet([rows[:8], rows[8:]], f"{o.out}/{name}_usta.png")
     if o.views == "ozdoba":  # an ornament with three hairstyles on three faces: 5 views each
         rows = []
-        for f, h, c, sk in (("face_calm", "hair_short", "#5A3A24", "#D6A57C"),
-                            ("face_sharp", "hair_long", "#1C1A1E", "#F0CDB0"),
-                            ("face_stern", "hair_warrior", "#B98A4A", "#6E4630")):
+        men = (("face_calm", "hair_short", "#5A3A24", "#D6A57C"),
+               ("face_sharp", "hair_long", "#1C1A1E", "#F0CDB0"),
+               ("face_stern", "hair_warrior", "#B98A4A", "#6E4630"))
+        women = (("face_k_mila", "hair_k_waves", "#5A3A24", "#D6A57C"),
+                 ("face_k_runa", "hair_k_highpony", "#1C1A1E", "#F0CDB0"),
+                 ("face_k_vera", "hair_k_pixie", "#B98A4A", "#6E4630"),
+                 ("face_k_sana", "hair_k_chignon", "#C8C4BC", "#C68F63"))
+        for f, h, c, sk in women if o.body.startswith("k") else men:
             o.face = f
             for old in [k for k in kits if k.startswith("hair_")]:
                 del kits[old]
@@ -140,7 +160,13 @@ def main():
         scena.sheet(rows, f"{o.out}/{name}_ozdoba.png")
     if o.views == "malunek":  # a face paint on four faces, each skin with another paint colour
         rows = []
-        for f, c, sk, pc in (("face_calm", "#5A3A24", "#D6A57C", "#3A5E9A"),
+        if o.body.startswith("k"):
+            kits["hair_k_highpony"] = importlib.import_module("fryzury.hair_k_highpony").build()
+        for f, c, sk, pc in (("face_k_mila", "#5A3A24", "#D6A57C", "#3A5E9A"),
+                             ("face_k_runa", "#1C1A1E", "#6E4630", "#E6E0D2"),
+                             ("face_k_vera", "#9A4A22", "#F0CDB0", "#8A4A2A"),
+                             ("face_k_sana", "#C8C4BC", "#C68F63", "#1E1C1A")) if o.body.startswith("k") else (
+                             ("face_calm", "#5A3A24", "#D6A57C", "#3A5E9A"),
                              ("face_stern", "#1C1A1E", "#6E4630", "#E6E0D2"),
                              ("face_young", "#9A4A22", "#F0CDB0", "#8A4A2A"),
                              ("face_sharp", "#1C1A1E", "#C68F63", "#1E1C1A")):

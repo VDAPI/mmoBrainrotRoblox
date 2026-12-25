@@ -92,7 +92,7 @@ CharacterLook.FIELDS = ClassLooks.FIELDS
 
 -- Owner 2026-12-07: the order of the look's fields in the arguments of CreateCharacter (after slot, class, name) and
 -- SetCharacterLook (Net/Definitions): the W10 fields, the body code, the head detail, the eye colour (owner
--- 2026-12-08; a new field goes at the end).
+-- 2026-12-08), the sex (owner 2026-12-25; a new field goes at the end).
 CharacterLook.WIRE = table.freeze({
 	"face",
 	"skin",
@@ -106,6 +106,7 @@ CharacterLook.WIRE = table.freeze({
 	"body",
 	"detail",
 	"eyes",
+	"sex", -- owner 2026-12-25: "f", nothing for a man
 })
 
 -- The look's fields in WIRE order (a list of strings or nils, `n` = #WIRE) for Net.Invoke(..., table.unpack(t, 1, t.n)).
@@ -128,11 +129,49 @@ function CharacterLook.fromWire(args: { any }): { [string]: any }
 	return out
 end
 
-local function known(field: { key: string, list: { any } }, value: any): boolean
+-- Owner 2026-12-25, the man / woman switch ------------------------------------------------------------------------
+-- A look's sex is "f" (a woman) or nil (a man, every save from before). The two share nothing of these fields:
+CharacterLook.SEX_FIELDS = table.freeze({ "face", "hair", "brows", "beard" })
+
+function CharacterLook.savedSex(look: any): string?
+	return if type(look) == "table" and look.sex == "f" then "f" else nil
+end
+
+local function choicesOf(sex: string?): { [string]: { any } }
+	local out: { [string]: { any } } = {}
+	for _, field in ClassLooks.FIELDS do
+		if field.key == "beard" and sex == "f" then
+			out.beard = table.freeze({ ClassLooks.beardById.beard_none })
+		elseif table.find(CharacterLook.SEX_FIELDS, field.key) then
+			local list: { any } = {}
+			for _, entry in field.list do
+				if entry.sex == sex then
+					table.insert(list, entry)
+				end
+			end
+			out[field.key] = table.freeze(list)
+		else
+			out[field.key] = field.list
+		end
+	end
+	return table.freeze(out)
+end
+local MEN, WOMEN = choicesOf(nil), choicesOf("f")
+
+-- The choices of a field (CharacterLook.FIELDS key) for a man or a woman: the one list the game picks from.
+function CharacterLook.choices(field: string, sex: string?): { any }
+	return (if sex == "f" then WOMEN else MEN)[field] or {}
+end
+
+function CharacterLook.defaultLook(sex: string?): Look
+	return if sex == "f" then ClassLooks.DEFAULT_LOOK_F else ClassLooks.DEFAULT_LOOK
+end
+
+local function known(field: { key: string, list: { any } }, value: any, sex: string?): boolean
 	if type(value) ~= "string" then
 		return false
 	end
-	for _, entry in field.list do
+	for _, entry in CharacterLook.choices(field.key, sex) do
 		if entry.id == value then
 			return true
 		end
@@ -382,15 +421,17 @@ end
 -- set. W10: a save from before W10 has an S132 hair id (style and colour, Data/ClassLooks.LEGACY_HAIRS) and no
 -- beard / paint: the beard and the freckles of its face become those choices; nothing else changes. Hair fixes
 -- 2026-10-31: a removed or renamed hairstyle becomes its nearest one (LEGACY_HAIRS), and a hair colour the
--- hairstyle does not offer the nearest offered one (brows and beard follow it).
+-- hairstyle does not offer the nearest offered one (brows and beard follow it). Owner 2026-12-25: a face, a hairstyle,
+-- brows or a beard of the other sex becomes the default one of the look's sex.
 function CharacterLook.normalize(look: any): Look
-	local d = ClassLooks.DEFAULT_LOOK :: any
 	local src: any = if type(look) == "table" then look else {}
-	local out: any = {}
+	local sex = CharacterLook.savedSex(src)
+	local d = CharacterLook.defaultLook(sex) :: any
+	local out: any = { sex = sex }
 	for _, field in CharacterLook.FIELDS do
-		out[field.key] = if known(field, src[field.key]) then src[field.key] else d[field.key]
+		out[field.key] = if known(field, src[field.key], sex) then src[field.key] else d[field.key]
 	end
-	local legacy = if type(src.hair) == "string" then ClassLooks.LEGACY_HAIRS[src.hair] else nil
+	local legacy = if sex == nil and type(src.hair) == "string" then ClassLooks.LEGACY_HAIRS[src.hair] else nil
 	if legacy then
 		out.hair = legacy[1]
 		if src.hairColor == nil and legacy[2] then
@@ -411,14 +452,29 @@ function CharacterLook.normalize(look: any): Look
 	return out :: Look
 end
 
--- Whether a look sent by a client is valid: a table whose every field (CharacterLook.FIELDS) names an existing entry,
--- the hair colour one its hairstyle offers.
+-- `look` as a man or a woman: the choices the two do not share (SEX_FIELDS) are `picks`, else the default ones; the rest
+-- stays (owner 2026-12-25: the switch).
+function CharacterLook.withSex(look: any, sex: string?, picks: any?): Look
+	local out = table.clone(CharacterLook.normalize(look)) :: any
+	local from: any = if type(picks) == "table" then picks else CharacterLook.defaultLook(sex)
+	out.sex = if sex == "f" then "f" else nil
+	for _, key in CharacterLook.SEX_FIELDS do
+		out[key] = from[key]
+	end
+	return CharacterLook.normalize(out)
+end
+
+-- Whether a look sent by a client is valid: a table whose every field (CharacterLook.FIELDS) names an existing entry
+-- of the look's sex, the hair colour one its hairstyle offers.
 function CharacterLook.isValid(look: any): (boolean, string?)
 	if type(look) ~= "table" then
 		return false, "look.error.bad"
 	end
+	if look.sex ~= nil and look.sex ~= "f" then
+		return false, "look.error.bad"
+	end
 	for _, field in CharacterLook.FIELDS do
-		if not known(field, look[field.key]) then
+		if not known(field, look[field.key], look.sex) then
 			return false, "look.error.bad"
 		end
 	end
@@ -439,18 +495,18 @@ function CharacterLook.same(a: any, b: any): boolean
 			return false
 		end
 	end
-	return x.body == y.body
+	return x.body == y.body and x.sex == y.sex
 end
 
 -- W10: a random valid look (`roll()` in [0, 1), Logic/Rng in the game): a natural skin tone, a painted face one time
 -- in three.
 -- Owner 2026-12-07: only free choices (a premium one is bought first). `allow(field, id)` leaves out a choice the place
--- cannot show yet (the creator: Util/AvatarBuild.hairAvailable).
-function CharacterLook.random(roll: () -> number, allow: ((field: string, id: string) -> boolean)?): Look
-	local out: any = {}
+-- cannot show yet (the creator: Util/AvatarBuild.hairAvailable). Owner 2026-12-25: a man or a woman (`sex`).
+function CharacterLook.random(roll: () -> number, allow: ((field: string, id: string) -> boolean)?, sex: string?): Look
+	local out: any = { sex = sex }
 	for _, field in CharacterLook.FIELDS do
 		local list: { any } = {}
-		for i, entry in field.list do
+		for i, entry in CharacterLook.choices(field.key, sex) do
 			local free = entry.cosmetic == nil and (field.key ~= "skin" or i <= CharacterLook.NATURAL_SKINS)
 			if free and (allow == nil or allow(field.key, entry.id)) then
 				table.insert(list, entry)
@@ -515,7 +571,7 @@ end
 -- `look` (normalized) with every locked choice (CharacterLook.locked) set back to the default one.
 function CharacterLook.unlocked(look: any, owned: { [string]: boolean }?, keep: any?): Look
 	local out = table.clone(CharacterLook.normalize(look)) :: any
-	local d = ClassLooks.DEFAULT_LOOK :: any
+	local d = CharacterLook.defaultLook(CharacterLook.savedSex(out)) :: any
 	for _, lock in CharacterLook.locked(out, owned, keep) do
 		out[lock.field] = d[lock.field]
 	end
@@ -673,6 +729,7 @@ export type HairSpec = {
 export type GarmentSpec = { g: string, color: string, catalog: number, asset: string?, hidden: boolean? }
 export type LookSpec = {
 	mode: "class" | "avatar",
+	sex: string?, -- owner 2026-12-25: "f" = a woman, on the woman's body B (Util/BodyB); nil in avatar mode
 	skin: string?, -- hex; nil in avatar mode (the avatar keeps its own)
 	-- `hair` = the hair colour (a beard takes it)
 	face: FaceSpec?,
@@ -1098,6 +1155,7 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 	end
 	local out: LookSpec = {
 		mode = if avatar then "avatar" else "class",
+		sex = if avatar then nil else look.sex,
 		skin = skinHex,
 		face = face,
 		hair = hair,
@@ -1188,7 +1246,7 @@ function CharacterLook.hairOnly(character: any, newLook: any): boolean
 	end
 	local x = CharacterLook.normalize(if type(character) == "table" then character.look else nil) :: any
 	local y = CharacterLook.normalize(newLook) :: any
-	if x.body ~= y.body then
+	if x.body ~= y.body or x.sex ~= y.sex then
 		return false
 	end
 	local changed = false

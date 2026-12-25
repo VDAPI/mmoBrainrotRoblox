@@ -76,7 +76,8 @@ local function Tile(scope: Scope, props: Props): Instance
 		return m.nameOf(use, field, id)
 	end)
 
-	local layers, focus = LookTileArt.layers(id)
+	-- (the page is built again for the other sex)
+	local layers, focus = LookTileArt.layers(id, Fusion.peek(m.sex))
 	-- the picture shows once all of it is there
 	local drawn = scope:Computed(function(use): boolean
 		if not layers then

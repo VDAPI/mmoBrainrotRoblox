@@ -1,7 +1,9 @@
-KREATOR: ZAROST Z POPRAWIONYMI KACIKAMI UST (2026-12-24)
+KREATOR: KOBIETA (2026-12-25)
 
-Import 3D, zwykly model, jeden plik:
-1. face_b_beards.glb   15 zarostow i 7 ozdob glowy (75 siatek). ZASTEPUJE wczesniejszy plik o tej nazwie.
+Import 3D, zwykly model, dwa NOWE pliki (nic nie zastepuja):
+1. face_b_heads_k.glb   4 kobiece glowy z oczami i 4 pary brwi (12 siatek)
+2. face_b_hair_k.glb    12 kobiecych fryzur (75 siatek)
 
-Potem sort_imports z aktualnego main (podmienia stary model i zaklada SurfaceAppearance krotkiemu zarostowi).
-face_b_heads.glb i face_b_hair.glb sa juz zaimportowane bez zmian: nie wgrywaj ich drugi raz.
+Potem sort_imports z tej samej galezi co kod (trafiaja do Assets.FaceLooks, dostaja SurfaceAppearance).
+Wczesniejsze: face_b_beards.glb (24.12, poprawione kaciki ust). face_b_heads.glb i face_b_hair.glb sa juz w grze.
+Kobiece kroje strojow klas (lbk_*, kbk_*) i body_k sa w Studio od zapisu 870.

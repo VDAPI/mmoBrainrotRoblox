@@ -1,7 +1,8 @@
 """Head B for the game (docs/zespol/kreator/KONTRAKT-GLOWA.md): the heads, the hairstyles and the brows with the facial
-hair as three GLBs for Import 3D, their paint inside, and the numbers of Data/HeadB.faces.
+hair as three GLBs for Import 3D, their paint inside, and the numbers of Data/HeadB.faces. The women's (owner 2026-12-25)
+are two more, face_b_heads_k and face_b_hair_k, so the men's need no new import.
 
-    python -I eksport.py --out DIR [--only heads,hair,beards] [--skip ID,ID]
+    python -I eksport.py --out DIR [--only heads,hair,beards,heads_k,hair_k] [--skip ID,ID]
         -> DIR/face_b_heads.glb, face_b_hair.glb, face_b_beards.glb, DIR/<model>.json (triangles per mesh),
            DIR/headb_faces.luau (the rows of Data/HeadB.faces)
 
@@ -122,8 +123,8 @@ def kit_meshes(name, kit, cut):
                 add(f"{name}-{role}_{end}", *part, mat)
 
 
-def heads():
-    for face, (shape, look) in twarze.FACES.items():
+def heads(faces=twarze.MEN, women=False):
+    for face, (shape, look) in faces.items():
         s = rz.Sculpt(shape)
         obs = scena.head(s, look)
         obs["glowa"].name = obs["glowa"].data.name = f"{face}-skin"
@@ -134,13 +135,17 @@ def heads():
 
     s = dopasowanie.MIDDLE  # the brows: with the heads, so a face is whole before the facial hair is imported
     for b in rz.BROWS:
+        if b.startswith("brows_k") != women:
+            continue
         ob = scena.brows(s, b)
         ob.name = ob.data.name = f"{b}-hair"
         scena.wear(ob, strand_paint())
 
 
-def hair():
+def hair(women=False):
     for i in ids("fryzury"):
+        if i.startswith("hair_k_") != women:
+            continue
         kit_meshes(i, importlib.import_module(f"fryzury.{i}").build(), True)
 
 
@@ -148,7 +153,7 @@ def beards():
     for i in ids("zarost"):
         m = importlib.import_module(f"zarost.{i}")
         if hasattr(m, "build_face"):  # a see-through mesh for every face, lying where that face lies (not moved)
-            for face in twarze.FACES:
+            for face in twarze.MEN:
                 v, n, uv, f = m.build_face(face)
                 add(f"{i}_{face}-hairdark", v, n, uv, f, paint(i, m.texture(), rough=0.8))
         else:
@@ -165,7 +170,10 @@ def markers(model):
         ob.name = ob.data.name = model + suffix
 
 
-MODELS = {"heads": heads, "hair": hair, "beards": beards}
+MODELS = {
+    "heads": heads, "hair": hair, "beards": beards,
+    "heads_k": lambda: heads(twarze.FACES_K, True), "hair_k": lambda: hair(True),
+}
 
 
 def export(key, out):

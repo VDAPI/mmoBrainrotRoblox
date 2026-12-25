@@ -47,7 +47,7 @@ def clear_zone():
     p = malarz.Paint()
     ax = np.abs(p.X)
     m = np.zeros_like(p.a, bool)
-    for f, _ in twarze.FACES.values():
+    for f, _ in twarze.MEN.values():
         s = rz.Sculpt(f)
         x, up, lo = s.lids(np.linspace(0, 1, 60))
         m |= (ax > x[0]) & (ax < x[-1]) & (p.Z < np.interp(ax, x, up) + 0.006) & (p.Z > np.interp(ax, x, lo))

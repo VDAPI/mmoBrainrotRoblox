@@ -4,6 +4,8 @@
 
 local fs = require("@lune/fs")
 
+local BodyLooks = require("../src/shared/Data/BodyLooks")
+local CharacterLook = require("../src/shared/Logic/CharacterLook")
 local ClassLooks = require("../src/shared/Data/ClassLooks")
 local FaceKit = require("../src/shared/Data/FaceKit")
 local HeadB = require("../src/shared/Data/HeadB")
@@ -132,7 +134,7 @@ describe("Head B: hair under headwear", function()
 			end
 		end
 		table.sort(shown)
-		expect(table.concat(shown, " ")).toBe("hair_ponytail hair_short hair_warrior")
+		expect(table.concat(shown, " ")).toBe("hair_k_lowpony hair_k_pixie hair_ponytail hair_short hair_warrior")
 		expect(HeadPieces.hidesHair("wladca_nocy", "hair_sidetail")).toBe(true)
 		expect(HeadPieces.hidesHair("wladca_nocy", "hair_twinbraids")).toBe(true)
 		expect(HeadPieces.hidesHair("wladca_nocy", "hair_long")).toBe(false)
@@ -169,8 +171,29 @@ describe("Head B: stand-ins", function()
 			end
 		end
 		for id in HeadB.nearest do
-			local own = ClassLooks.hairById[id] ~= nil or table.find(ids(ClassLooks.BEARDS), id) ~= nil
+			local own = ClassLooks.hairById[id] ~= nil
+				or table.find(ids(ClassLooks.BEARDS), id) ~= nil
+				or BodyLooks.womanStandIn[id] ~= nil
 			expect(`{id} {own}`).toBe(`{id} true`)
+		end
+	end)
+end)
+
+describe("Head B: the women's set without its meshes (owner 2026-12-25)", function()
+	it("wears the closest man's of the same kind, the one the block head stands in with first", function()
+		local men: { [string]: { string } } = {
+			face = ids(CharacterLook.choices("face")),
+			hair = ids(CharacterLook.choices("hair")),
+			brows = ids(CharacterLook.choices("brows")),
+		}
+		for field, list in men do
+			for _, entry in CharacterLook.choices(field, "f") do
+				local stand = BodyLooks.womanStandIn[entry.id]
+				expect(`{entry.id} {table.find(list, stand) ~= nil}`).toBe(`{entry.id} true`)
+				-- as in a place with the men's meshes only
+				expect(`{entry.id} {HeadPieces.pick(entry.id, having(table.unpack(list)))}`).toBe(`{entry.id} {stand}`)
+				expect(HeadPieces.pick(entry.id, having(entry.id, table.unpack(list)))).toBe(entry.id)
+			end
 		end
 	end)
 end)

@@ -787,3 +787,27 @@ Import 3D w Studio (bez dzielenia i bez skalowania). Wszystkie cztery mają jede
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Modele pokażą się w grze dopiero po wstawieniu ich wpisów
 (art/zespol/swiat/twierdza-kultu/wstaw.py) na gałęzi większego Boru; wgrać można wcześniej.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25, Cytadela Lawy v01: cztery nowe modele, Pustkowia)
+
+Import 3D w Studio (bez dzielenia i bez skalowania). Wszystkie cztery mają jeden wspólny początek, więc wgrać je razem:
+  world_lava_citadel_gate_01.glb    brama z dwoma bazaltowymi olbrzymami i zębem wulkanu, front murów; 5 926 trójkątów, 21 siatek
+  world_lava_citadel_yard_01.glb    pierwszy dziedziniec: chaty, zagroda, balista, rynna z lawą; 12 098 trójkątów, 26 siatek
+  world_lava_citadel_forge_01.glb   drugi dziedziniec: olbrzymie kowadło, palenisko, tygiel; 10 002 trójkątów, 26 siatek
+  world_lava_citadel_keep_01.glb    trzeci dziedziniec z golemami, taras Elity i donżon-piec; 16 144 trójkątów, 24 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Modele pokażą się w grze dopiero po wstawieniu ich wpisów
+(art/zespol/swiat/cytadela-lawy/wstaw.py) na gałęzi większych Pustkowi; wgrać można wcześniej.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25, Lodowa Warownia v01: cztery nowe modele, Lodowe Szczyty)
+
+Import 3D w Studio (bez dzielenia i bez skalowania). Wszystkie cztery mają jeden wspólny początek, więc wgrać je razem:
+  world_ice_hold_gate_01.glb     brama z dwoma zamarzniętymi smokami, krata z lodu i front murów; 17 069 trójkątów, 30 siatek
+  world_ice_hold_yard_01.glb     pierwszy dziedziniec: ośnieżony plac ćwiczeń, balista, rycerze w lodzie; 13 347 trójkątów, 34 siatki
+  world_ice_hold_hall_01.glb     drugi dziedziniec z zamarzniętą fontanną i ruina wielkiej sali; 17 994 trójkąty, 33 siatki
+  world_ice_hold_keep_01.glb     boczne dziedzińce, taras Elity z lodowym tronem i donżon; 20 619 trójkątów, 33 siatki
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Modele pokażą się w grze dopiero po wstawieniu ich wpisów
+(art/zespol/swiat/lodowa-warownia/wstaw.py) na gałęzi większych Szczytów; wgrać można wcześniej.
