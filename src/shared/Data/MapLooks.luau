@@ -389,7 +389,7 @@ MapLooks.relief = table.freeze({
 })
 
 -- W12 (docs/wyglad/mapy/miasto.md A7): windows at night: about a third glow, a warm amber instead of the yellow neon.
-MapLooks.windows = { share = 0.35, color = "#F07A48", day = "#2B3644" }
+MapLooks.windows = { share = 0.35, color = "#F06A5A", day = "#2B3644" }
 
 -- W12: the sun's colour over the city's day (hour, colour), blended between the points; used on maps with the day and
 -- night cycle instead of `sunColor` (dawn warm orange, a creamy day, a deep evening gold).

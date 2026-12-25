@@ -202,6 +202,8 @@ T.describe("Level house pads (2026-10-31)", function()
 				for _, slot in b.bp.kits do
 					if slot.key == "prop:lamp" or slot.key == "prop:well" or b.tag == "well" then
 						n += 1
+						-- miasto R37: a street lamp's model is switched with the day (fx), or its glass burns at noon
+						T.expect(slot.key ~= "prop:lamp" or slot.fx == true).toBe(true)
 						local r = if slot.key == "prop:lamp" then KitSeat.LAMP else KitSeat.WELL
 						local rot = math.rad(b.at.rot)
 						local c, s = math.cos(rot), math.sin(rot)

@@ -9043,6 +9043,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (lagi, test pamięci na 815): instancja, która wychodzi ze streamingu, traci rodzica, a potem wraca ta sama, z tym, co klient do niej włożył. Kontroler, który ją zapomina, sprząta po sobie przez `client/Util/Streamed.untilGone`. `TownFxController` oddaje wtedy częściom ich własny wygląd, żeby po powrocie nie brał chwilowego koloru za podstawowy.
 - 2026-12-25 (lagi, po pomiarze b4d0fb1e): Fusion co klatkę obchodzi tylko zegary odczytane od ostatniej zmiany (`ExternalTime._read` woła `Stopwatch`), nie wszystkie. Migotanie ognia i połysk wody w `TownFxController` idą 15 razy na sekundę. Potwór, którego nie widać w ruchu (`animated`), jest sprawdzany co 0,2 s.
 - Miasto R36: wykończone boki domów to +0,8% trójkątów miasta (2 884 000 -> 2 910 000), bez nowych siatek i cieni; limit w `townperf.spec` podniesiony o tyle, na targu o 0,2% (telefon) i 1,1% (komputer).
+- 2026-12-25 (lagi): Samodzielne Łowy nie startują na łowisku, którego wszystkie zwykłe grupy są dalej niż `Config.AutoGrind.levelGap` poziomów od postaci (`AutoGrind.inReach`, `autoGrind.error.level`); dotąd postać chodziła od grupy do grupy i po 60 s kończyła jako „stuck”, tracąc minutę z banku.
 
 ## 2026-12-25 postac R19: Barwy Łąk, Grzywa Słońca, Gryf Niebios
 - Rzędy `mountskin_meadow` (v2), `mountskin_lion_sun` (v3) i `mountskin_griffin_sky` (v2) wchodzą jak w R17 i R18: te same nazwy modeli i kości, do

@@ -1840,10 +1840,12 @@ function Structures.lamps(city: any, ground: Ground): { Build }
 		-- W12: the post, the arm and the lantern are one asset kit slot (Data/Kit "prop:lamp": the painted street lamp);
 		-- the light stays
 		bp:beginKit("prop:lamp", 0, 0, 0, hgt / 9, "shell")
+		-- 2026-12-25 (miasto R37): the model's glass is a lamp too (as beginProp's), dark by day; it burned day and night
+		bp.kits[#bp.kits].fx = true
 		bp:box(1.4, 0.7, 1.4, 0, 0.35, 0, o(Palette.slate[1], "shell"))
 		bp:add("cyl", hgt, 0.5, 0.5, 0, hgt / 2, 0, 0, 0, 90, o(Palette.metal[1], "shell", { q = false }))
 		bp:box(2.4, 0.28, 0.28, 1.1, hgt - 0.3, 0, o(Palette.metal[1]))
-		bp:box(1, 1.4, 1, 2.1, hgt - 1.4, 0, { c = "#FFD08A", m = "Neon", lod = "detail", t = 0.15, tag = "lamp" })
+		bp:box(1, 1.4, 1, 2.1, hgt - 1.4, 0, { c = "#FFB35C", m = "Neon", lod = "detail", t = 0.15, tag = "lamp" })
 		bp:box(1.3, 0.3, 1.3, 2.1, hgt - 0.6, 0, o(Palette.metal[1]))
 		bp:endKit()
 		bp:light(2.1, hgt - 1.4, 0, "#FFB860", LAMP_RANGE, LAMP_BRIGHTNESS, "lamp")
