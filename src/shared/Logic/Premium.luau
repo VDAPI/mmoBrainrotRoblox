@@ -37,7 +37,7 @@ export type ShopAccount = {
 }
 
 -- Tabs of the shop window in order (texts premium.tab.<id>).
-Premium.TABS = table.freeze({ "currency", "passes", "items", "cosmetics", "mounts" })
+Premium.TABS = table.freeze({ "currency", "passes", "items", "chests", "cosmetics", "mounts" })
 
 local OLD_LIMIT_KEY = "scroll_protection"
 

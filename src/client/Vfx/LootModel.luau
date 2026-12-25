@@ -141,6 +141,8 @@ local function primPart(parent: Instance, g: CFrame, prim: LootShapes.Prim, acce
 	part.Color = colorOf(prim.color, accent)
 	part.Material = materialOf(prim.mat)
 	part.Transparency = prim.transparency or 0
+	part:SetAttribute("Key", prim.color)
+	part:SetAttribute("Lid", prim.lid == true)
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.BottomSurface = Enum.SurfaceType.Smooth
 	quiet(part, prim.shadow)
@@ -296,7 +298,9 @@ local function assetBody(
 			continue
 		end
 		local piece = part:GetAttribute("Piece") :: string?
-		if turn and piece and string.sub(piece, 1, 3) == "lid" then
+		local lid = piece ~= nil and string.sub(piece, 1, 3) == "lid"
+		part:SetAttribute("Lid", lid)
+		if turn and lid then
 			part.CFrame = turn * part.CFrame
 		end
 		if part:GetAttribute("Key") == "accent" then
@@ -324,6 +328,37 @@ local function chest(parent: Model, g: CFrame, accent: Color3, open: number, low
 	if not assetBody(ASSET_NAMES.chest, g, LootShapes.CHEST_HEIGHT, accent, open, parent) then
 		shapes(parent, g, LootShapes.chest(open), accent, low)
 	end
+end
+
+export type Chest = { model: Model, setOpen: (angle: number) -> () }
+
+-- 2026-12-25 (the Dragon Shop's chests): the same chest alone for a window's viewport, closed, standing on the origin
+-- with its front towards -Z. `paint` = its own colours by palette key; `setOpen` turns the lid (radians).
+function LootModel.chest(accent: Color3, paint: { [string]: string }): Chest
+	local model = Instance.new("Model")
+	chest(model, CFrame.identity, accent, 0, false)
+	local lids: { [BasePart]: CFrame } = {}
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			local hex = paint[part:GetAttribute("Key") :: string]
+			if hex then
+				part.Color = Color3.fromHex(hex)
+			end
+			if part:GetAttribute("Lid") == true then
+				lids[part] = part.CFrame
+			end
+		end
+	end
+	local hinge = CFrame.new(LootShapes.HINGE[1], LootShapes.HINGE[2], LootShapes.HINGE[3])
+	return {
+		model = model,
+		setOpen = function(angle: number)
+			local turn = hinge * CFrame.Angles(angle, 0, 0) * hinge:Inverse()
+			for part, closed in lids do
+				part.CFrame = turn * closed
+			end
+		end,
+	}
 end
 
 -- Weapon -------------------------------------------------------------------------------------------------------------

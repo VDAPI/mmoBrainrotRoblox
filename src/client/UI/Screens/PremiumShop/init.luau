@@ -1,7 +1,7 @@
 --!strict
 -- Dragon Shop (DESIGN §21, DESIGN-17 §1, S120): a header with the Dragon Currency balance and "Top up" (owner
 -- 2026-11-10: one title, the window's; the selected tab names the tab, so the header no longer repeats it),
--- five tabs (Logic/Premium.visibleTabs: Currency, Passes, Items, Cosmetics, Mounts only while a mount is on sale) as a
+-- six tabs (Logic/Premium.visibleTabs: Currency, Passes, Items, Chests, Cosmetics, Mounts only while a mount is on sale) as a
 -- column on the left on PC and a scrolling strip under the header on a phone, and the content of the selected tab.
 -- Each tab is its own module (Currency, Passes, Items, Cosmetics, Mounts: `build(scope, ctx)`); later sessions add to
 -- their tab, not here. Nothing here sells power: no EXP, stats or items with bonuses (tests/paywall.spec.luau).
@@ -14,6 +14,7 @@ local RunService = game:GetService("RunService")
 
 local Button = require(script.Parent.Parent.Components.Button)
 local Cards = require(script.Cards)
+local ChestsTab = require(script.Chests)
 local Cosmetics = require(script.Cosmetics)
 local Currency = require(script.Currency)
 local CurrencyIcon = require(script.Parent.Parent.Components.CurrencyIcon)
@@ -58,6 +59,7 @@ local BUILDERS: { [string]: (scope: Scope, ctx: Cards.Ctx) -> { any } } = {
 	currency = Currency.build,
 	passes = Passes.build,
 	items = Items.build,
+	chests = ChestsTab.build,
 	cosmetics = Cosmetics.build,
 	mounts = Mounts.build,
 }
