@@ -146,7 +146,7 @@ type BlenderHouse = {
 }
 -- 2026-12-25 (miasto R45, the critic: "three identical houses in a row"): the city houses' paints, by the last word of
 -- the mesh's name: plaster and its dirty foot, roof tiles (thatch stays), shutters.
--- Thatch and its ridge weather differently too; the moss on it (`rosliny`) is dull, a fresh green read as a cut-out.
+-- Thatch and its ridge weather differently too; the moss on it is a shade darker than its thatch, a fresh green read as a cut-out.
 local function housePaint(
 	plaster: string,
 	dirt: string,
@@ -154,7 +154,8 @@ local function housePaint(
 	ridge: string,
 	shutters: string,
 	thatch: string,
-	thatchRidge: string
+	thatchRidge: string,
+	moss: string
 )
 	return table.freeze({
 		tynk = plaster,
@@ -166,16 +167,16 @@ local function housePaint(
 		okiennice = shutters,
 		strzecha = thatch,
 		kalenica = thatchRidge,
-		rosliny = "#5C5A3E",
+		rosliny = moss,
 	}) :: { [string]: string }
 end
 local HOUSE_PAINTS: { { [string]: string } } = {
 	-- honey ochre, the model's own roof and shutters
-	table.freeze({ tynk = "#CDA96F", brud = "#A6895A", rosliny = "#5C5A3E" }) :: { [string]: string },
-	housePaint("#C4A08A", "#9F826E", "#3F4650", "#2B3038", "#5A6E45", "#77736A", "#4C4943"), -- faded rose, slate, moss
-	housePaint("#A9AD93", "#888C75", "#5C3E36", "#432D27", "#3F5A73", "#A08A5C", "#66573D"), -- sage, red-brown, blue
-	housePaint("#DDD5C2", "#B4AD9C", "#4B3A35", "#362A26", "#7A3A35", "#5E4F3C", "#3C3226"), -- lime white, umber, wine
-	housePaint("#A3ABB0", "#82898E", "#54433B", "#3C302A", "#8C7340", "#6E675C", "#45403A"), -- cool grey, clay, mustard
+	table.freeze({ tynk = "#CDA96F", brud = "#A6895A", rosliny = "#7A6A48" }) :: { [string]: string },
+	housePaint("#C4A08A", "#9F826E", "#3F4650", "#2B3038", "#5A6E45", "#77736A", "#4C4943", "#6A6A5C"), -- faded rose, slate, moss
+	housePaint("#A9AD93", "#888C75", "#5C3E36", "#432D27", "#3F5A73", "#A08A5C", "#66573D", "#8E7D52"), -- sage, red-brown, blue
+	housePaint("#DDD5C2", "#B4AD9C", "#4B3A35", "#362A26", "#7A3A35", "#5E4F3C", "#3C3226", "#544A37"), -- lime white, umber, wine
+	housePaint("#A3ABB0", "#82898E", "#54433B", "#3C302A", "#2F4652", "#6E675C", "#45403A", "#625D50"), -- cool grey, clay, teal
 }
 
 local function blenderHouse(spec: BlenderHouse): Variant
