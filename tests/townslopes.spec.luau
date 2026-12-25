@@ -35,7 +35,7 @@ T.describe("City slopes and door sets (miasto R31)", function()
 			kinds[set.kind] = (kinds[set.kind] or 0) + 1
 		end
 		T.expect(#sets >= 40).toBe(true)
-		for _, kind in { "bench", "wood", "pots", "barrel", "crates" } do
+		for _, kind in { "bench", "wood", "pots", "barrel", "crates", "cloth", "veg", "pottery", "spices" } do
 			T.expect((kinds[kind] or 0) >= 1).toBe(true)
 		end
 	end)

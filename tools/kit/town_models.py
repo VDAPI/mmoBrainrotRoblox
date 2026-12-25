@@ -1794,6 +1794,8 @@ KIT = {
     'city_door_pots_01': 'przy-drzwiach v3_pots.glb',
     'city_door_barrel_01': 'przy-drzwiach v3_barrel.glb',
     'city_door_crates_01': 'przy-drzwiach v3_crates.glb',
+    # miasto R35 (2026-12-25)
+    **{'city_wares_%s_01' % k: 'towary v2_%s.glb' % k for k in ('cloth', 'veg', 'pottery', 'spices')},
     'city_yard_forge_01': 'przedpola v3_forge.glb',
     'city_yard_ore_01': 'przedpola v4_ore.glb',
     'city_yard_archery_01': 'przedpola v3_archery.glb',

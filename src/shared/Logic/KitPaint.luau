@@ -48,6 +48,10 @@ local STONE = table.freeze({
 }) :: { [string]: boolean }
 local STONE_GREY = 0.24 -- the most (highest - lowest channel) / highest that still counts as grey
 local STONE_BLUE = 0.33
+-- Warm lights in Neon: the engine shows a Neon part about 1.6 times brighter, red stays at its top and only green grows,
+-- so fires painted #FF9A40 and lanterns #FFB35C burned lemon yellow, day and night (game shots 2026-12-25: 245 245 20).
+-- With less green they show the painted orange and amber. Gold glass, violet, blue and green lights stay.
+local WARM_GREEN = 0.65
 
 -- The colour (0..1 channels) shown for `r, g, b` on `material`.
 function KitPaint.tone(r: number, g: number, b: number, material: string?): (number, number, number)
@@ -68,6 +72,9 @@ function KitPaint.tone(r: number, g: number, b: number, material: string?): (num
 			local grey = 0.3 * r + 0.59 * g + 0.11 * b
 			return grey + (r - grey) * STONE_BLUE, grey + (g - grey) * STONE_BLUE, grey + (b - grey) * STONE_BLUE
 		end
+	end
+	if material == "Neon" and r >= 0.9 and g < 0.9 and g > b and b <= 0.6 then
+		return r, g * WARM_GREEN, b
 	end
 	return r, g, b
 end
