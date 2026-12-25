@@ -52,7 +52,7 @@ def capes(h, baked, frames, riders):
     me.loop_triangles.foreach_get("vertices", tri)
     tri = tri.reshape(-1, 3)
     part = np.array([p.part for p in baked.st.pieces])[baked.piece[tri[:, 0]]]
-    sail = np.isin(baked.piece, [i for i, p in enumerate(baked.st.pieces) if p.part in ("Zagiel", "Promienie") or p.name.startswith("tasselt")])
+    sail = np.isin(baked.piece, [i for i, p in enumerate(baked.st.pieces) if p.part in ("Zagiel", "Promienie", "Choragwie") or p.name.startswith("tasselt")])
     out = {}
     for n, r in riders.items():
         res = out[n] = {"odstep_zagla": 9.0}
