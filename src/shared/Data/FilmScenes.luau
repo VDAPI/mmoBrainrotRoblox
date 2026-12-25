@@ -537,13 +537,13 @@ end
 -- The Market of the capital: the ways to the roundabout, the lanes past it and the corners where people stand and talk.
 local MARKET_LANES: { Lane } = {
 	{ a = { 112, 56 }, b = { 162, 56 }, width = 10 },
-	{ a = { 230, 56 }, b = { 262, 56 }, width = 10 },
+	{ a = { 230, 56 }, b = { 270, 56 }, width = 10 },
 	{ a = { 196, -20 }, b = { 196, 28 }, width = 8 },
 	{ a = { 196, 84 }, b = { 196, 124 }, width = 8 },
 	{ a = { 160, 94 }, b = { 160, 126 }, width = 5 },
-	{ a = { 124, 105 }, b = { 264, 105 }, width = 6 },
+	{ a = { 124, 105 }, b = { 206, 105 }, width = 6 },
 	{ a = { 132, -2 }, b = { 132, 74 }, width = 3 },
-	{ a = { 164, 97 }, b = { 272, 97 }, width = 3 },
+	{ a = { 222, 82 }, b = { 247, 107 }, width = 5 },
 }
 local MARKET_SPOTS: { Point } = {
 	{ 138, 67 },
@@ -552,7 +552,7 @@ local MARKET_SPOTS: { Point } = {
 	{ 170, 84 },
 	{ 215, 13 },
 	{ 266, 80 },
-	{ 238, 112 },
+	{ 240, 100 },
 	{ 168, 116 },
 	{ 169, 30 },
 }
@@ -660,7 +660,7 @@ local list: { Scene } = {
 		crowd = {
 			plan = "stroll",
 			count = 34,
-			seed = 38,
+			seed = 46,
 			lanes = MARKET_LANES,
 			spots = MARKET_SPOTS,
 			idle = 0.4,

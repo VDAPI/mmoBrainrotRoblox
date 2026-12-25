@@ -1,2 +1,0 @@
-MIASTO R42 (2026-12-25): rondo na Rynku. 1 plik, nowa nazwa, do Kit.city:
-  city_rynek_floor_02.glb   posadzka Rynku z rondem (zastepuje city_rynek_floor_01, starej nie trzeba kasowac)

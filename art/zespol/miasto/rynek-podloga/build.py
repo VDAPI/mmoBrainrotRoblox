@@ -10,7 +10,7 @@ import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER, PI, DEEP = 'v4', math.pi, 0.4
+VER, PI, DEEP = 'v5', math.pi, 0.4
 arg = lambda n, d=None: sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
 rng = random.Random(37)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -22,7 +22,7 @@ MID = Vector((184, -45, 0))  # the floor's pivot: map x, -z
 FOUNT = (196, 56)           # map x, z: the Founder's Monument, the middle of the roundabout (v4, 2026-12-25)
 R_OUT = 30.0                # the round's outer edge; the kerb lies on it
 # the ways from the round (docs/miasto/tools/plan.py RONDO_PAVING): width, points from the monument outwards
-ARMS = [(12, [FOUNT, (262, 56)]), (8, [FOUNT, (228, 88)]), (10, [FOUNT, (196, 130)]), (8, [FOUNT, (160, 92), (160, 130)]),
+ARMS = [(12, [FOUNT, (274, 56)]), (8, [FOUNT, (246, 106), (262, 130)]), (10, [FOUNT, (196, 130)]), (8, [FOUNT, (160, 92), (160, 130)]),
         (12, [FOUNT, (106, 56)]), (8, [FOUNT, (132, -8)]), (10, [FOUNT, (196, -40)]), (8, [FOUNT, (223, 29)])]
 
 
@@ -273,7 +273,7 @@ if True:
     GEO.clear()
     print('KERBS', len(count))
     # the whole floor as one model: one mesh per colour (42 kerbs and 4 quarters apart were 141 meshes in the game)
-    root = bpy.data.objects.new('city_rynek_floor_02', None)
+    root = bpy.data.objects.new('city_rynek_floor_03', None)
     SC.collection.objects.link(root)
     total, box = 0, []
     for m in COL:
@@ -302,7 +302,7 @@ if True:
         lo, hi, [(a + b) / 2 for a, b in zip(lo, hi)], [b - a for a, b in zip(lo, hi)]))))
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.5))
     ref = bpy.context.active_object
-    ref.name = ref.data.name = 'city_rynek_floor_02__ref'
+    ref.name = ref.data.name = 'city_rynek_floor_03__ref'
     bpy.ops.object.select_all(action='DESELECT')
     for o in (root, *root.children, ref):
         o.select_set(True)

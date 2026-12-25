@@ -25,6 +25,16 @@ TownSlopes.THICK_BY = 1.6
 -- outcrops, the bushes between them: a patch of `OUTCROP` studs is rock where its noise is over `ROCKY`
 TownSlopes.OUTCROP, TownSlopes.ROCKY = 15, 0.56
 
+-- miasto R43 (the critic: "a cone on a lawn"): the scree at the foot of the Great Forge's rock: { x0, z0, x1, z1 }, boulders
+-- alone, on level ground too, the biggest sunk by a third
+TownSlopes.SCREE = { -270, -450, -168, -360 }
+TownSlopes.SCREE_SHARE = 0.3
+
+local function inScree(x: number, z: number): boolean
+	local r = TownSlopes.SCREE
+	return x >= r[1] and x <= r[3] and z >= r[2] and z <= r[4]
+end
+
 local function thick(x: number, z: number): number
 	for _, r in TownSlopes.THICK do
 		if x >= r[1] and x <= r[3] and z >= r[2] and z <= r[4] then
@@ -115,13 +125,21 @@ function TownSlopes.place(city: any, builds: { any }): { Item }
 			local x = i * step + Rng.float(rng, -1.4, 1.4)
 			local z = k * step + Rng.float(rng, -1.4, 1.4)
 			local roll, rot, size = Rng.float(rng, 0, 1), Rng.int(rng, 0, 359), Rng.float(rng, 0, 1)
+			local scree = inScree(x, z)
+			if scree then
+				roll = if roll < TownSlopes.SCREE_SHARE then 0 else 1
+			end
 			roll /= thick(x, z)
 			if roll > TownSlopes.BOULDER + TownSlopes.BUSH or not TownTerrain.insideWalls(x, z) then
 				continue
 			end
 			local steep = steepness(x, z)
 			local clear = TownSlopes.CLEAR
-			if steep < TownSlopes.STEEP or TownTerrain.rampAt(x, z) or not TownTerrain.isOpen(x, z, clear) then
+			if
+				(steep < TownSlopes.STEEP and not scree)
+				or TownTerrain.rampAt(x, z)
+				or not TownTerrain.isOpen(x, z, clear)
+			then
 				continue
 			end
 			local free = TownTerrain.water(x, z, 8) > 3 and not taken(x, z, clear)
@@ -146,8 +164,11 @@ function TownSlopes.place(city: any, builds: { any }): { Item }
 			end
 			-- the steeper, the bigger: a high bank reads as rock
 			local s = if boulder then 0.6 + size * 0.45 + math.clamp(steep - 0.6, 0, 1) * 0.6 else 1.35 + size * 0.75
+			if scree then
+				s *= 0.8 + size * size * 0.9
+			end
 			-- into the slope: the downhill side must not hang
-			local sink = math.min(steep, 1.2) * s * if boulder then 0.8 else 0.55
+			local sink = math.min(steep, 1.2) * s * (if boulder then 0.8 else 0.55) + (if scree then s * 0.6 else 0)
 			table.insert(out, {
 				kind = if boulder then "boulder" else "bush",
 				x = math.round(x * 10) / 10,

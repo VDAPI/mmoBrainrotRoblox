@@ -9163,4 +9163,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (chyba że trwają ponad 2 s), a `StateController` na końcu (`Last`), żeby stan z serwera zastał wszystkich słuchaczy.
 - 2026-12-25: gdy klient padnie przy starcie, ekran wczytywania mówi o tym i daje „Wejdź ponownie” (`ReplicatedFirst/Gate/Stall`: 15 s po błędzie, 40 s bez znaku życia, 180 s ciszy serwera). Nie pokazuje się, gdy gra jest gotowa.
 - 2026-12-25 (potwory, nowe Łąki): Stare Wyrobisko zostaje osobną nazwą, ale z Goblińskim Obozem tworzy jeden ciągły teren tych samych potworów (gobliny i koboldy, poziomy 11–18): ma własną siedzibę z Elitą, misję i zlecenia. Podgórze jest łowiskiem, więc stada z niego znikają; nowe chodzą po południowym wschodzie.
+- 2026-12-25 (R43, krytyk): każde odejście ronda dochodzi do ulicy albo budynku (południowo-wschodnie skręca do Łowieckiej); pod skałą Wielkiej Kuźni rumowisko (`TownSlopes.SCREE`) i ziemia zamiast trawnika.
 - 2026-12-25 (potwory): krab skalny wchodzi do Zatoki Krabów (65%, reszta wrony), jego model jest w grze. Ropuchy z zatoki znikają.
+
+- 2026-12-25 (właściciel: „dźwięk do odbierania nagród jest tragiczny”): odbiór nagrody ma własny klucz `ui.reward`, nie wspólny jingiel `ui.success`.
+- 2026-12-25 (właściciel: tytuł okna wychodził na ramkę, w każdym oknie): wstęga tytułu to trzy rozciągane kawałki obrazka, nie 9-slice (przy zerowym marginesie góra/dół Roblox rysował tylko górną połowę). Tabliczka jest wyższa (pasek mniej 6 px).

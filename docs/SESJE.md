@@ -18908,3 +18908,9 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Liczby potworów na nowych Łąkach (2026-12-25)
 - `Data/MeadowsGrounds`: więcej grup w Starym Wyrobisku (7 → 10), na Podgórzu (10 → 14), Owczych Pastwiskach (15 → 17), w Zbójeckim Kanionie (16 → 22, trzy pary zasadzek), Żabim Oczku (18 → 19) i Niedźwiedzim Jarze (18 → 21). Przy trzech graczach żyje 52–86% potworów (było 39–86%, `tools/spawn_sim.luau`).
 - `Data/Wilds`: tylko ziemie między łowiskami, 121 stad razem z Wybrzeżem (45 na zachodzie Zbójeckiego Kanionu). Zlecenia przeliczone.
+
+## Miasto R43 (2026-12-25)
+- `plan.py` (Rynek, ziemia pod Kuźnią), `TownSlopes.SCREE`, `TownFurniture.SCENES` (piekarz i ogródek), posadzka `city_rynek_floor_03` (do importu, art `rynek-podloga` v5). Podgląd w Blenderze, bez Studio.
+
+## Tytuły okien w ramce (2026-12-25)
+- `UI/Wood` (`ribbonArt`, `plaque`), `Components/Window` i `Components/Modal` (`PLAQUE_MARGIN` 6). Podgląd złożony poza grą z obrazka atlasu i fontu, bez Studio.

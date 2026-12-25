@@ -83,7 +83,7 @@ local DIM = 0.45 -- overlay transparency once the dialog is in place
 local SEAL = 56 -- HUD R02: the seal's diameter (the mock-up's medallion at ~85%)
 local GLOW = 8 -- a danger dialog's red glow past its frame
 local HOLD_DRAIN = 0.3 -- s: a hold let go early drains back in this long
-local PLAQUE_MARGIN = 14 -- the title plaque is its band less this much (owner 2026-12-09)
+local PLAQUE_MARGIN = 6 -- the title plaque is its band less this much (owner 2026-12-25: the title inside its brass edge)
 
 local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 	local text = scope:Value(if props.Input and props.Input.Initial then props.Input.Initial else "")
