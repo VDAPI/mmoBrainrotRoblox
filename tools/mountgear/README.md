@@ -288,3 +288,5 @@ The facts of the animal are in the head of `warg_baza.py`; discs, buckles and `s
    **What rises beside a cape starts past |x| 1.55** (low, y under 2.8, then straight up): this way it is seen past every cape but Straznik Lasu's. On the tail
    (z over 2.7) things stand upright: leaned back they point at the player's camera and shrink to dots. A pelt on the withers ends at yoke s -0.1 at the sides (knees).
    Two cloths that meet on the spine open a slit over the red harness: sew a strap over it (`strip6`).
+   A shoulder plate ends above y 2.45 at z -1.65: lower or further back the toes of the boots go into it in galop2 and 7. `--only gallop,feet` takes the frames from
+   `gallop_shots` and `feet` (with `feet_at`, `feet_wide`) of the set's `run`.

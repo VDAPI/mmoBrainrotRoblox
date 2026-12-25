@@ -3,7 +3,7 @@ faceted ice grow out of both haunches, backward and outward, each one longer tha
 over the root of the tail; they stand past the rider and any cape from the player's camera. A thick white fur mantle on the withers,
 pale rimed steel on shoulders and rump, blue woven cloth with a fur hem, icicles on the breast strap, the warg's own spikes frozen in.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I warg_mroz.py --variant v3 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I warg_mroz.py --variant v4 --out DIR [--only sheet,close,...] [--fast]
 
 Saddle, girth, stirrups and the leather over the old red harness come from warg_baza.py. The look keeps its `frost` effect on Spine_1."""
 
@@ -22,7 +22,7 @@ from kon_baza import lay_light_rim, lay_pads, lay_quilt  # noqa: E402
 
 SNOW, BLUE, NAVY = "#E6F0F7", "#47749F", "#1F3552"  # (#DCEBF5 and #6FA8DC of Data/Cosmetics, the cloth a shade deeper than the ice)
 STEEL, STEEL_D, STEEL_E = "#8FA3B4", "#46586A", "#DCE8F0"
-ICE = ("#123A66", "#2F74B0", "#7DBDE6", "#C9E9F8", "#F6FCFF")  # the heart of a crystal .. its lit edges
+ICE = ("#123A66", "#3B73A4", "#86BCE0", "#CBE7F5", "#F6FCFF")  # the heart of a crystal .. its lit edges
 HIDE, HIDE_D, HIDE_L = "#4B3C33", "#2C231E", "#86705C"
 
 for _s, _p in (("ice", (0.16, 0.0, 0.0, 0.0)), ("fur", (0.92, 0.0, 0.0, 0.0)), ("psteel", (0.50, 0.55, 0.0, 0.0)), ("wool", (0.90, 0.0, 0.0, 0.0)), ("rhide", (0.68, 0.0, 0.0, 0.0))):
@@ -59,6 +59,8 @@ def lay_ice(seed=1, facets=6, foot=0.10, icicle=False):
         s = np.linspace(0, 1, len(ICE))
         c = np.stack([np.interp(t, s, [P.hexf(h)[j] for h in ICE]) for j in range(3)], -1)
         cv.img = c.astype(np.float32)
+        clear = smooth(0.66, 0.95, v)  # the top quarter: thin ice, the light goes through it and the planes inside fade
+        cv.img = L.mix(cv.img, "#D9EEF8", clear * (0.62 + 0.10 * n - 0.12 * tone))
         w = min(0.11, 0.018 * facets / max(cv.W, 1e-3))  # the edges: about 0.02 studs wide whatever the size
         e = smooth(1 - 2.4 * w, 1 - 0.6 * w, u)
         cv.img = L.mix(cv.img, ICE[4], e * (0.55 + 0.45 * v))
@@ -78,25 +80,25 @@ def ice(seed, dens=1.0, **kw):
     return dict(kind="cloth", col=ICE[2], weave=0.0, mottle=0.0, fold_amount=0.0, edge_light=0.0, density=dens, layers=[lay_ice(seed, **kw)])
 
 
-def lay_lock(seed=1, root="#8194A8", mid="#CBD6DF", tip="#F8FBFD"):
-    """One lock of fur: V 0 the skin .. 1 the tip, fine strands along it, parted in two or three, lit on its crest."""
+def lay_lock(seed=1, root="#5F7186", mid="#A3B2C0", late="#CBD6DF", tip="#FAFCFE"):
+    """One lock of fur: V 0 the skin .. 1 the tip, fine strands along it, a grey-blue middle; only the last sixth of its length is white."""
     def f(cv):
         r = np.random.default_rng(seed + 60)
         n = noise(cv, 0.03, seed)
         x = cv.U - 0.5
         s = 0 * x
-        for _ in range(13):
-            a, w = r.uniform(-0.45, 0.45), r.uniform(0.012, 0.035)
+        for _ in range(17):
+            a, w = r.uniform(-0.45, 0.45), r.uniform(0.012, 0.030)
             s = s + r.choice((-1.0, 0.8)) * np.exp(-((x * (1 + 0.6 * cv.V) - a + 0.02 * n) / w) ** 2)
-        t = np.clip(0.05 + 1.10 * cv.V + 0.20 * s + 0.14 * (1 - np.abs(x) * 2) + 0.08 * n, 0, 1)
-        st = np.array([P.hexf(c) for c in (root, mid, tip)])
-        cv.img = np.stack([np.interp(t, (0, 0.5, 1), st[:, j]) for j in range(3)], -1).astype(np.float32)
-        cv.img = L.mix(cv.img, "#6E8196", smooth(0.40, 0.5, np.abs(x)) * smooth(0.9, 0.2, cv.V) * 0.6)
+        t = np.clip(cv.V + (0.13 * s + 0.05 * n) * (0.5 + cv.V) + 0.05 * (np.abs(x) * 2 - 0.5), 0, 1)
+        st = np.array([P.hexf(c) for c in (root, mid, late, tip)])
+        cv.img = np.stack([np.interp(t, (0.05, 0.45, 0.80, 0.96), st[:, j]) for j in range(3)], -1).astype(np.float32)
+        cv.img = L.mix(cv.img, "#54667A", smooth(0.38, 0.5, np.abs(x)) * smooth(0.9, 0.2, cv.V) * 0.6)
         cv.hgt = 0.5 * s
     return f
 
 
-def lay_fur(along="v", root="#8194A8", mid="#CBD6DF", tip="#F8FBFD"):
+def lay_fur(along="v", root="#6F8297", mid="#B3C1CE", tip="#E9F0F5"):
     """Snow fur without drawn leaves: clumps of strands, blue-grey between them."""
     def f(cv):
         cv.rng = np.random.default_rng(7)
@@ -178,6 +180,36 @@ def flake(x, y, r, arm=0.13, twig=0.62):
         s, o = p * 0.5 + q * 0.866, -p * 0.866 + q * 0.5
         m |= (np.abs(o) < arm * r * 0.45) & (s > 0) & (s < ln * r * twig * 1.6)
     return m
+
+
+def lay_rivets(at, r=0.024):
+    """Round heads at (fraction of the width from the middle, fraction of the height), each in its own shadow."""
+    def f(cv):
+        for x, y in at:
+            d = np.hypot(cv.su - x * cv.W, cv.sv - y * cv.H)
+            m = smooth(r, r * 0.8, d)
+            cv.img = L.mix(cv.img, "#26323E", np.exp(-((d - r * 1.15) / 0.009) ** 2) * 0.7)
+            cv.img = L.mix(cv.img, STEEL, m)
+            cv.img = L.mix(cv.img, STEEL_E, m * np.exp(-(d / (r * 0.6)) ** 2))
+            cv.hgt = cv.hgt + 1.4 * m
+    return f
+
+
+def lay_under(depth=0.13, k=0.55):
+    """The shade a plate gets from the one that lies over its upper edge."""
+    def f(cv):
+        cv.img = L.mix(cv.img, "#2B3947", smooth(depth, 0.0, cv.H - cv.sv - 0.16) * k)
+    return f
+
+
+def lay_lip(w=0.030, seed=8):
+    """The lower edge of a lame: a bright worn lip over a thin groove, frost only here and there on it."""
+    def f(cv):
+        q = noise(cv, 0.05, seed)
+        cv.img = L.mix(cv.img, "#1F2A36", np.exp(-((cv.sv - 1.7 * w) / (0.32 * w)) ** 2) * 0.85)
+        cv.img = L.mix(cv.img, "#F0F6FA", smooth(1.25 * w, 0.9 * w, cv.sv) * np.clip(0.78 + 0.35 * q, 0, 1))
+        cv.hgt = cv.hgt + 0.9 * smooth(1.5 * w, 0.8 * w, cv.sv)
+    return f
 
 
 def lay_flake(cx=0.0, cy=0.5, r=0.2, cut=True, col="#22303E", up=STEEL_E):
@@ -263,8 +295,9 @@ def styles():
     st["mantle"] = fur()
     st["hem"] = fur(along="u")
     st["zad"] = wool()
-    for k in range(3):
-        st["lame%d" % k] = psteel(30 + k, [lay_flake(0.0, 0.46, 0.115)] if k == 2 else [], line=0.085, rime=0.085, sides=False)
+    st["lame0"] = psteel(30, [lay_flake(0.0, 0.27, 0.125), lay_rivets(((-0.40, 0.34), (0.40, 0.34)))], line=0.075, rime=0.06, sides=False)
+    for k in (1, 2):  # they belong to the plate over them: no frame of their own, a rivet at each end, frost on the lower edge
+        st["lame%d" % k] = psteel(30 + k, [lay_under(), lay_lip(), lay_rivets(((-0.40, 0.42), (0.40, 0.42)))], line=0, rime=0)
     st["hip"] = psteel(40, [lay_flake(0.0, 0.5, 0.17)], rime=0.075, line=0.09, top=True)
     st["brow"] = psteel(41, [lay_flake(0.0, 0.72, 0.13)], rime=0.05, line=0.07, dens=1.2)
     st["disc"] = psteel(42, [lay_flake(0.0, 0.5, 0.19)], rime=0.0, line=0)
@@ -293,9 +326,10 @@ class FrostWarg(B.WargSet):
         self.b_mantle = L.surface_bind(self.st, self.yoke_skin, 16)
 
     # ------------------------------------------------------------------------------------------------ small parts
-    def crystal(self, name, root, d, ln, r, bind, style=None, sides=6, waist=True, bury=0.10, part="Lod", dens=1.0, flat=1.0, turn=None, foot=0.0):
+    def crystal(self, name, root, d, ln, r, bind, style=None, sides=6, waist=True, bury=0.10, part="Lod", dens=1.0, flat=1.0, turn=None, foot=0.0, blunt=0.0, broken=False):
         """A six-sided crystal: it widens a little out of its root, its shoulders are cut at uneven heights, its point stands off the axis.
-        Every face is flat. `flat` < 1 presses it to a blade; `foot` = it grows out of another crystal: its lower end tapers away inside that one."""
+        Every face is flat. `flat` < 1 presses it to a blade; `foot` = it grows out of another crystal: its lower end tapers away inside that one.
+        `blunt` = it keeps its width further out (what grows from its end hides its own foot in it); `broken` = the point has snapped off, askew."""
         g = np.random.default_rng(500 + self.count)
         self.count += 1
         d = unit(d)
@@ -303,30 +337,44 @@ class FrostWarg(B.WargSet):
         y = np.cross(d, x)
         a = np.linspace(0, 2 * math.pi, sides + 1)[:-1] + (g.uniform(0, 6.28) if turn is None else turn)
         w = np.array([(x * math.cos(t) + y * math.sin(t) * flat) for t in a]) * r * g.uniform(0.86, 1.14, sides)[:, None]
-        cut = ln * (0.74 + 0.10 * np.cos(a - g.uniform(0, 6.28)) + g.uniform(-0.03, 0.03, sides))
+        cut = ln * (0.74 + blunt + 0.10 * (1 - 3 * blunt) * np.cos(a - g.uniform(0, 6.28)) + g.uniform(-0.03, 0.03, sides))
         tip = root + d * ln + w[g.integers(sides)] * 0.35
-        rows = [root - d * bury + w * 0.80] if not foot else [root - d * foot + w * 0.22, root + d * foot * 0.35 + w * 0.92]
+        rows = [root - d * bury + w * 0.80] if not foot else [root - d * foot * 0.45 + w * 0.10, root + d * foot * 0.55 + w * 0.92]
         if waist:
             rows.append(root + d * ln * 0.30 + w * 1.06)
-        rows += [root + d * cut[:, None] + w * 0.84, np.repeat(tip[None], sides, 0)]
+        if broken:  # a slanting break across the shoulders, a splinter left standing on its high side
+            slant = np.cos(a - a[1])
+            top = root + d * (ln * (0.80 + 0.085 * slant))[:, None] + w * 0.80
+            rows += [root + d * (ln * (0.62 + 0.05 * slant))[:, None] + w * 0.97, top, np.repeat((top.mean(0) - d * r * 0.10 + w[1] * 0.25)[None], sides, 0)]
+        else:
+            rows += [root + d * cut[:, None] + w * 0.84, np.repeat(tip[None], sides, 0)]
         style = style or "ice%d" % (self.count % 4)
-        p = self.st.grid(name, np.array(rows), "ice", style, bind, part, closed=True, uv="norm", inside=root + d * ln * 0.4, share=style + ("w" if waist else "s") + ("f" if foot else ""), dens=dens)
+        p = self.st.grid(name, np.array(rows), "ice", style, bind, part, closed=True, uv="norm", inside=root + d * ln * 0.4, share=style + ("w" if waist else "s") + ("f" if foot else "") + ("x" if broken else ""), dens=dens)
         p.flat = True
         return tip
 
-    def lock(self, name, p, d, n, ln, w, bind, lift=0.35, part="Futro"):
-        """A lock of fur that leaves the skin at p along d, bows out along n and curls back in: two faces with a crest, ten triangles."""
+    def lock(self, name, p, d, n, ln, w, bind, lift=0.35, part="Futro", split=0.0):
+        """A lock of fur that leaves the skin at p along d, bows out along n and curls back in: two faces with a crest, ten triangles.
+        `split` = a second, shorter strand leaves the same root to one side (+ or -): the lock ends in two points."""
         d, n = unit(d), unit(n)
         n = unit(n - d * (n @ d))
         s = np.cross(d, n)
         self.count += 1
         rows = []
-        for t, k, up in ((0, 0.85, -0.02), (0.36, 0.95, 0.55), (0.72, 0.52, 0.78), (1.0, 0.0, 0.42)):
+        for t, k, up in ((0, 0.80, -0.02), (0.36, 0.95, 0.55), (0.74, 0.50, 0.72), (1.0, 0.0, 0.34)):
             c = p + d * ln * t + n * ln * lift * up
+            c = c - s * split * ln * 0.10 * t * t
             rows.append([c - s * w * k - n * w * 0.35 * k, c + n * w * 0.55 * k, c + s * w * k - n * w * 0.35 * k])
         style = "lock%d" % (self.count % 3)
         q = self.st.grid(name, np.array(rows), "fur", style, bind, part, uv="norm", inside=p + d * ln * 0.5 - n * 3, share=style, dens=1.3)
         q.soft = True
+        if split:
+            rows = []
+            for t, k, up in ((0.10, 0.60, 0.05), (0.42, 0.62, 0.50), (0.80, 0.0, 0.46)):
+                c = p + d * ln * t + n * ln * lift * up + s * split * (w * 0.35 + ln * 0.34 * t * t)
+                rows.append([c - s * w * k - n * w * 0.35 * k, c + n * w * 0.45 * k, c + s * w * k - n * w * 0.35 * k])
+            q = self.st.grid(name + "s", np.array(rows), "fur", style, bind, part, uv="norm", inside=p + d * ln * 0.5 - n * 3, share=style + "s", dens=1.3)
+            q.soft = True
 
     def icicle(self, name, p, ln, r, bind, dn=V(0, -1, 0), part="Sople"):
         """Water frozen as it ran: a thick root, a bead, a needle."""
@@ -356,6 +404,10 @@ class FrostWarg(B.WargSet):
     BUDS = ((0, 0.72, (0.50, 0.84, 0.05), 0.52, 0.100), (1, 0.82, (0.14, 0.98, 0.06), 1.16, 0.165), (1, 0.94, (0.66, 0.70, 0.10), 0.46, 0.095),
             (2, 0.95, (0.13, 0.95, 0.20), 1.66, 0.220), (2, 0.96, (0.36, 0.88, 0.28), 0.98, 0.150), (2, 0.40, (0.70, -0.55, 0.45), 0.46, 0.095))
 
+    # the two big ones a side are no pair: height, extra lean (out, up, back), broken
+    UNEVEN = {(1, 1): (0.90, (0.10, 0, 0.10), False), (-1, 1): (1.10, (-0.02, 0, -0.06), False),
+              (1, 3): (1.07, (0.02, 0, 0.12), False), (-1, 3): (0.93, (0.12, 0, -0.10), True)}
+
     def crest(self):
         g = np.random.default_rng(5)
         for sd in (-1, 1):
@@ -367,10 +419,14 @@ class FrostWarg(B.WargSet):
                 d = unit(V(*d) * m + g.uniform(-0.05, 0.05, 3))
                 ln = ln * g.uniform(0.94, 1.06)
                 roots.append((p, d, ln, b))
-                self.crystal(f"ice{sd}m{i}", p, d, ln, r, b, dens=1.0)
+                self.crystal(f"ice{sd}m{i}", p, d, ln, r, b, dens=1.0, blunt=(0, 0.10, 0.17, 0)[i])
             for i, (k, a, e, ln, r) in enumerate(self.BUDS):
                 p, d, big, b = roots[k]
-                self.crystal(f"ice{sd}b{i}", p + d * big * a, unit(V(*e)) * m, ln * g.uniform(0.95, 1.05), r, b, waist=ln > 0.9, foot=r * 0.85)
+                tall, lean, broken = self.UNEVEN.get((sd, i), (1.0, (0, 0, 0), False))
+                self.crystal(f"ice{sd}b{i}", p + d * big * a, unit(V(*e) + V(*lean)) * m, ln * tall * g.uniform(0.95, 1.05), r, b, waist=ln > 0.9, foot=r * 0.85, broken=broken)
+            p, d, big, b = roots[2]
+            for i, (a, e, ln, r) in enumerate(((0.80, (0.55, 0.30, -0.60), 0.32, 0.085), (0.90, (0.88, 0.22, 0.30), 0.30, 0.085))):  # round the foot of the tallest: seen from below in the gallop
+                self.crystal(f"ice{sd}u{i}", p + d * big * a - V(0, 0.05, 0), V(*e) * m, ln, r, b, waist=False, sides=5, bury=0.05)
             for i in range(7):  # small ones all round the roots, they lie flatter
                 k = i % 4
                 v, t = self.CREST[k][0] + g.uniform(-0.09, 0.09), self.CREST[k][1] + g.choice((-1, 1)) * g.uniform(0.10, 0.17)
@@ -429,12 +485,12 @@ class FrostWarg(B.WargSet):
             st.tube(f"hemroll{sd}", hem + nrm * 0.012, 0.062, "fur", "hem", self.b_croup, "Futro", sides=5, share="hem", dens=0.9)
             st.pieces[-1].turned = np.ones(len(hem) * 5 + 2, bool)
             fall = np.concatenate([P0[0] - P0[1], np.repeat(V(sd * 0.04, -0.08, 0.18)[None], 3, 0)])
-            s = np.linspace(0.15, len(hem) - 1.1, 24)
+            s = np.linspace(0.15, len(hem) - 1.1, 25)
             g = np.random.default_rng(31)
             for i, k in enumerate(s):
                 at = lambda A: np.array([np.interp(k, np.arange(len(hem)), A[:, j]) for j in range(3)])  # noqa: E731,B023
                 p, n = at(hem), unit(at(nrm))
-                self.lock(f"lockh{sd}{i}", p + n * 0.02, unit(at(fall)) + V(0, -0.5, 0.15) + g.uniform(-0.2, 0.2, 3), n, g.uniform(0.24, 0.36), g.uniform(0.052, 0.068), self.rigid(p, self.croup_skin, 8), lift=0.22)
+                self.lock(f"lockh{sd}{i}", p + n * 0.02, unit(at(fall)) + V(0, -0.5, 0.15) + g.uniform(-0.2, 0.2, 3), n, g.uniform(0.22, 0.38), g.uniform(0.038, 0.050), self.rigid(p, self.croup_skin, 8), lift=0.18, split=g.choice((-1, 1)))
 
     def hips(self):
         st = self.st
@@ -475,23 +531,31 @@ class FrostWarg(B.WargSet):
         P0, N = self.yk(bk + (fr - bk) * q, f[None], puff + 0.055 * smooth(0.6, 1.0, k))
         st.plate("mantle", P0, "fur", "mantle", self.b_mantle, "Futro", N, thick=0.05, dens=1.0)
         g = np.random.default_rng(3)
-        for r_, (s, n_, ln, w, w1) in enumerate(((0.02, 27, 0.42, 0.076, 0.0), (0.33, 23, 0.44, 0.078, 0.5), (0.64, 20, 0.42, 0.076, 0.0))):
+        for r_, (s, n_, ln, w) in enumerate(((0.02, 31, 0.42, 0.054), (0.33, 27, 0.45, 0.056), (0.64, 23, 0.44, 0.054))):
             for i, u in enumerate((np.arange(n_) + 0.5) / n_ * 2 - 1):
-                a = u * 82 + g.uniform(-1.5, 1.5)
+                a = u * 82 + g.uniform(-2.4, 2.4)
+                if r_ == 2 and abs(a) > 72:
+                    continue  # (its place is the pauldron's: the tips came out through the cap)
                 kk = abs(a) / 80
+                low = 1 - smooth(0.72, 0.92, kk)  # beside the pauldron they lie flat and short
+                sj = s + (g.uniform(-0.09, 0.09) if r_ else g.uniform(-0.01, 0.08))  # (no straight rows)
                 b0, b1 = BK(a), FR(a)
-                off = float(np.interp(s, q[:, 0], puff[:, 10])) * (1 - 0.35 * smooth(0.55, 1.0, kk)) + 0.055 * smooth(0.6, 1.0, kk)
-                p, n = self.yk(b0 + (b1 - b0) * s, a, off - 0.02)
-                e = self.yk(b0 + (b1 - b0) * s - 0.12, a, off)[0]
-                back = unit(e - p) + V(np.sign(a) * 0.35 * kk, -0.35 * kk, 0) + g.uniform(-0.18, 0.18, 3)
-                self.lock(f"lockm{r_}{i}", p, back, n, ln * g.uniform(0.85, 1.2) * np.interp(kk, (0, 0.2, 0.35, 0.9, 1), ((0.55, 0.52, 0.5, 0.5, 0.8), (0.72, 0.72, 0.8, 0.95, 1.0), (1, 1, 1, 1, 1))[r_]), w * g.uniform(0.9, 1.15), self.rigid(p, self.yoke_skin, 16), lift=0.30)
+                off = float(np.interp(sj, q[:, 0], puff[:, 10])) * (1 - 0.35 * smooth(0.55, 1.0, kk)) + 0.055 * smooth(0.6, 1.0, kk)
+                p, n = self.yk(b0 + (b1 - b0) * sj, a, off - 0.02)
+                e = self.yk(b0 + (b1 - b0) * sj - 0.12, a, off)[0]
+                sweep = 0.22 * math.sin(a * 0.11 + 2.1 * r_)  # whole tufts lie one way, then the other
+                back = unit(e - p) + V(np.sign(a) * 0.35 * kk + sweep * (1 - 0.6 * kk), -0.35 * kk, 0.5 * sweep * kk) + g.uniform(-0.16, 0.16, 3)
+                size = ln * g.uniform(0.72, 1.28) * np.interp(kk, (0, 0.2, 0.35, 0.9, 1), ((0.55, 0.52, 0.5, 0.5, 0.8), (0.72, 0.72, 0.8, 0.95, 1.0), (1, 1, 1, 1, 1))[r_]) * (0.62 + 0.38 * low)
+                self.lock(f"lockm{r_}{i}", p, back, n, size, w * g.uniform(0.8, 1.2), self.rigid(p, self.yoke_skin, 16), lift=g.uniform(0.16, 0.27) * (0.35 + 0.65 * low), split=g.choice((-1, 1)) * g.uniform(0.7, 1.2))
         for sd in (-1, 1):  # its two ends fall over the shoulder plates
-            for i, s in enumerate(np.linspace(0.02, 0.38, 5)):
-                p, n = self.yk(s, 78 * sd, 0.085)
-                self.lock(f"locke{sd}{i}", p, V(sd * 0.12, -1, 0.05) + g.uniform(-0.12, 0.12, 3), n, g.uniform(0.28, 0.42), 0.074, self.rigid(p, self.yoke_skin, 16), lift=0.18)
+            for i, s in enumerate(np.linspace(0.02, 0.38, 6)):
+                p, n = self.yk(s, 76 * sd, 0.085)
+                self.lock(f"locke{sd}{i}", p, V(sd * 0.12, -1, 0.05) + g.uniform(-0.18, 0.18, 3), n, g.uniform(0.17, 0.30), 0.050, self.rigid(p, self.yoke_skin, 16), lift=0.18, split=g.choice((-1, 1)))
 
     # ------------------------------------------------------------------------------------------------ shoulders
-    LAMES = ((3.52, 0.56, -1.88, -1.22, 0.10), (3.16, 0.52, -1.95, -1.22, 0.13), (2.80, 0.52, -1.93, -1.27, 0.16))  # top, length, z from .. to, point
+# one pauldron: a domed cap and two narrow lames that slide out from under it, all inside one outline that rounds to a blunt point.
+    # middle of the lower edge, how far its corners rise, middle z, half width, top, offset from the skin
+    LAMES = ((2.83, 0.20, -1.575, 0.375, 3.52, 0.125), (2.62, 0.20, -1.60, 0.315, 2.98, 0.108), (2.49, 0.16, -1.655, 0.215, 2.76, 0.102))
 
     def sway(self, sd, q, k):
         """As BoneWarg.sway: the front of a plate goes a third with the leg, its rear mostly with the body."""
@@ -503,46 +567,45 @@ class FrostWarg(B.WargSet):
         return body / body.sum() * (1 - a) + leg * a
 
     def pauldron(self):
-        """Three curved steel plates a shoulder, the upper one over the lower, riveted to a strap under them; rime and icicles on their edges."""
+        """A shoulder in one piece to the eye: the cap with the hunters' sign, two lames under it that follow its curve, one keel down all three.
+        It ends over the rider's toes, which come forward to it in galop2 and 7; frost on the lower edges, icicles on the front half."""
         st = self.st
         for sd in (-1, 1):
-            for k, (top, ln, z0, z1, point) in enumerate(self.LAMES):
-                n = 7
+            for k, (low, rise, mid, half, top, off) in enumerate(self.LAMES):
+                n = 9
                 q = np.linspace(-1, 1, n)
-                zz = (z0 + z1) / 2 + q * (z1 - z0) / 2
-                yy = top - 0.06 * q ** 2
-                off = 0.115 - 0.028 * k
+                zz = mid + q * half
 
-                def bind(pos, k=k, mid=(z0 + z1) / 2, half=(z1 - z0) / 2, sd=sd):
+                def bind(pos, k=k, mid=mid, half=half, sd=sd):
                     return self.sway(sd, np.clip((pos[:, 2] - mid) / half, -1, 1), k)
                 bind.keep = self.shoulder_skin
+                edge = low + rise * np.abs(q) ** 2.2
                 rows = []
-                for t in (1.0, 0.66, 0.33, 0.0):
-                    low = yy - ln * t - point * (1 - np.abs(q)) * t + 0.09 * q ** 4 * t  # (round corners)
-                    a = self.sh(sd, low, zz, 0.0)[0][:, 0] * sd
+                for t in ((1.0, 0.80, 0.52, 0.24, 0.0) if k == 0 else (1.0, 0.55, 0.0)):
+                    crown = top - (0.26 if k == 0 else 0.06) * np.abs(q) ** 3  # (round shoulders, no square corner beside the fur)
+                    y = crown + (edge - crown) * t
+                    z = mid + (zz - mid) * (1 - 0.10 * t ** 3 * (k == 0))
+                    a = self.sh(sd, y, z, 0.0)[0][:, 0] * sd
                     x = np.polyval(np.polyfit(q, a, 2), q)
-                    x = x + 0.7 * max(0, (a - x).max()) + off + 0.060 * (1 - q ** 2) - 0.03 * np.abs(q) ** 3 + 0.050 * t ** 2
-                    rows.append(np.stack([x * sd, low, zz], -1))
+                    dome = 0.075 * math.sin(math.pi * min(1, 0.15 + 0.75 * t)) if k == 0 else 0.020 * t
+                    x = x + 0.7 * max(0, (a - x).max()) + off + (0.085 - 0.012 * k + dome) * (1 - q ** 2) - 0.03 * np.abs(q) ** 3 + 0.022 * np.exp(-(q / 0.16) ** 2)
+                    rows.append(np.stack([x * sd, y, z], -1))
                 P0 = np.array(rows)
-                for j in (2, 1, 0):  # a plate never falls back in under its own top
-                    P0[j, :, 0] = sd * np.maximum(P0[j, :, 0] * sd, P0[j + 1, :, 0] * sd + 0.012)
                 N = L.grid_normals(P0, V(sd, 0.1, 0))
                 st.plate(f"lame{sd}{k}", P0[:, ::-sd], "psteel", "lame%d" % k, bind, "Naramienniki", N[:, ::-sd], thick=0.045, share="lame%d" % k, dens=1.15)
-                if k == 0:
-                    continue
                 g = np.random.default_rng(70 + k)
-                for i, u in enumerate((0.8, 1.9, 2.7, 3.6, 4.7) if k == 2 else (1.2, 2.3, 4.2)):
+                for i, u in enumerate(((2.0,), (1.4, 2.6), (1.3, 2.4, 3.6))[k]):
                     p = np.array([np.interp(u, np.arange(n), P0[0, :, c]) for c in range(3)])
-                    w = self.sway(sd, np.clip((p[2] - (z0 + z1) / 2) / ((z1 - z0) / 2), -1, 1), k)
+                    w = self.sway(sd, np.clip((p[2] - mid) / half, -1, 1), k)
                     b = lambda pos, w=w: np.repeat(np.reshape(w, (1, -1)), len(pos), 0)  # noqa: E731
                     b.keep = self.shoulder_skin
-                    self.icicle(f"icicles{sd}{k}{i}", p + V(-sd * 0.02, 0.01, 0), g.uniform(0.12, 0.24), 0.026, b)
+                    self.icicle(f"icicles{sd}{k}{i}", p + V(-sd * 0.02, 0.01, 0), g.uniform(0.12, 0.21), 0.024, b)
 
     # ------------------------------------------------------------------------------------------------ chest and head
     def breast(self):
         st = self.st
         b = L.surface_bind(st, self.yoke_skin, 60)
-        f = np.linspace(112, 248, 17)
+        f = np.linspace(100, 260, 17)  # (both ends go in under the shoulder plates)
         g = np.where(f > 180, f - 360, f)
         s0 = 0.10
         up, n = self.yk(s0 + 0.075, g, 0.075)
@@ -667,5 +730,5 @@ CLOSE = [("grzebien z lodu", 150, 28, (0, 3.0, 1.6), 4.0), ("czolo i futro", 32,
          ("nasada lodu, paski", 185, 48, (0, 3.3, 1.4), 2.4), ("futro na klebie", 140, 40, (0, 3.8, -1.2), 2.4)]
 
 if __name__ == "__main__":
-    B.run(FrostWarg, styles, "gear_mountskin_warg_frost", "Mrozny Warg", os.environ.get("MG_OLD", "art/mounts/gear/gear_mountskin_warg_frost.glb"), "v3", close=CLOSE, not_worn=NOT_WORN, beside="przy lodzie",
-          ride=(0, 3.3, 0.2), ride_wide=8.0)
+    B.run(FrostWarg, styles, "gear_mountskin_warg_frost", "Mrozny Warg", os.environ.get("MG_OLD", "art/mounts/gear/gear_mountskin_warg_frost.glb"), "v4", close=CLOSE, not_worn=NOT_WORN, beside="przy lodzie",
+          ride=(0, 3.3, 0.2), ride_wide=8.0, gallop_shots=(1, 2, 6, 7), feet=(2, 7), feet_at=(0.9, 2.8, -0.8), feet_wide=2.6)

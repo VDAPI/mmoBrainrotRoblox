@@ -1,11 +1,12 @@
 # postac.warg_frost: wpięcie w grę
 
-Wersja: v3. Kosmetyk `mountskin_warg_frost` („Mroźny Warg”, wierzchowiec `mount_grimrok`, 800 odłamków).
-Źródło: `tools/mountgear/warg_mroz.py --variant v3` na wspólnej bazie `warg_baza.py`; plansze i pomiary: `lew_board.py`.
+Wersja: v4. Kosmetyk `mountskin_warg_frost` („Mroźny Warg”, wierzchowiec `mount_grimrok`, 800 odłamków).
+Źródło: `tools/mountgear/warg_mroz.py --variant v4` na wspólnej bazie `warg_baza.py`; plansze i pomiary: `lew_board.py`.
 Pliki: `/mnt/project-files/zespol/postac/R21/warg_frost/`. Kod gry się nie zmienia.
 
 ## Co importuje właściciel (Studio)
 `art/mounts/gear/gear_mountskin_warg_frost.glb` do `ReplicatedStorage.Assets.MountGear` (ta sama nazwa, zastępuje stary model).
+Gotowy zestaw z instrukcją: `/mnt/project-files/zespol/postac/R21/warg_frost/do_wgrania/` (`IMPORT.txt`).
 
 ## Co robi integrator (repo)
 - GLB leży już w `art/mounts/gear/` na tej gałęzi (zastępuje stary plik).
@@ -19,10 +20,15 @@ Pliki: `/mnt/project-files/zespol/postac/R21/warg_frost/`. Kod gry się nie zmie
 - v2: grube kryształy, które wyrastają z niskich i idą w górę obok peleryny; grzebień na ogonie; futro cofnięte od kolan jeźdźca.
 - v3: pas na szwie derki (w v2 widać było przez niego czerwień), końce kryształów schowane w sobie, zamrożone kolce na zadzie,
   dopasowanie do peleryny Władcy Nocy.
+- v4: futro z węższych, rozdwojonych kosmyków w nierównych rzędach, białe tylko na końcach; największe kryształy różne po lewej i prawej,
+  jeden z ułamanym czubkiem, ich dolne końce schowane; lód mniej nasycony, jaśniejszy u góry; na barku jeden naramiennik (czapa z gwiazdą
+  i dwie wąskie blachy pod nią), krótszy, żeby czubek buta w galop2 i galop7 w niego nie wchodził.
 
 ## Uwagi
-- 8431 z 10000 trójkątów; zmierzone liczby i 18 póz: `v3_pomiary.json`. Nie sprawdzone w Studio.
+- 9443 z 10000 trójkątów; zmierzone liczby i 18 póz: `v4_pomiary.json`. Nie sprawdzone w Studio.
 - Płaszcz Strażnika Lasu przecina siodło, derkę i nasady kryształów (tak samo jak przy Kościanym Wargu: jego brzeg tnie też samego warga).
-- Dwa kryształy dotykają brzegu peleryny Władcy Nocy w staniu i kłusie (do 4 trójkątów); Żelazny Lord czysty poza jedną klatką.
+- Kryształ dotyka brzegu peleryny Władcy Nocy w czterech klatkach kłusa (do 3 trójkątów); Żelazny Lord czysty we wszystkich pozach.
+- Strzemię przecina podeszwę w galop2 i galop7 (182 trójkąty, w staniu 39): to wspólna baza, tak samo u Warga Najeźdźcy; na oko but stoi
+  w strzemieniu. Naramiennik i sople w bucie Tropiciela: 0 (w v3 było 33 i 22).
 - Skóra za sprzączką strzemienia w galop1 i galop6: baza bez zmian, marszczy się tak samo jak u Kościanego Warga.
-- Rozpiętość kryształów 4,4 studa (Kościany Warg: 3,99).
+- Rozpiętość kryształów 4,5 studa (Kościany Warg: 3,99).

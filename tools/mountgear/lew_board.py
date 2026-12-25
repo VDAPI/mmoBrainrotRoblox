@@ -313,8 +313,9 @@ def run(h, baked, paths, a, frames, info):
         views("widoki_jezdziec", (900, 860), 32, 3, [(f"{lab}{', dluga peleryna' if nm == both[1] else ''}", y, p, CFG.get("ride", mid), CFG.get("ride_wide", wide), stand, nm) for nm in both
                                                     for lab, y, p in (("3/4 przod", 38, 14), ("bok", 90, 5), ("3/4 tyl", 148, 24))], f"{CFG['title']} {v}: {info['trojkaty']} trojkatow")
     if want("gallop"):
+        gf = CFG.get("gallop_shots", (0, 1, 3, 6))  # (a set may ask for other frames)
         views("galop", (760, 640), 20, 4, [(t, y, p, CFG.get("ride", mid), CFG.get("ride_wide", wide), x, nm) for nm, y, p in ((both[0], 80, 8), (both[1], 150, 24)) for t, x in frames
-                                          if t in ("galop0", "galop1", "galop3", "galop6")], f"{CFG['title']} {v}: galop, klatki 0, 1, 3, 6, dwaj jezdzcy")
+                                          if t in ["galop%d" % i for i in gf]], f"{CFG['title']} {v}: galop, klatki {', '.join(map(str, gf))}, dwaj jezdzcy")
     if want("peek"):
         views("peek", (800, 680), 10, 3, [("", y, p, t, o, stand, None) for y, p, t, o in (
             (180, 32, (0, 3.4, 1.0), 4.4), (125, 20, (0, 3.2, 0.6), 4.6), (25, 10, (0, 3.2, -1.8), 4.6))]
@@ -331,8 +332,8 @@ def run(h, baked, paths, a, frames, info):
     if want("under"):
         views("spod", (700, 560), 12, 3, [(str(i), y, p, (0, 2.2, -0.6), 4.2, x, None) for i, x in ((0, stand), (5, gal[5]), (6, gal[6])) for y, p in ((90, -8), (60, 10))])
     if want("feet"):  # the boots in the stirrups, close
-        s = [(f"{nm.replace('_', ' ')}, {g}", y, p, (1.0 * (1 if y < 180 else -1), 3.2, -0.25), 2.0, fr, nm) for nm in both
-             for g, fr in (("stoi", stand), ("galop3", gal[3]), ("galop7", gal[7])) for y, p in ((75, 8), (20, 10))]
+        s = [(f"{nm.replace('_', ' ')}, {g}", y, p, CFG.get("feet_at", (1.0, 3.2, -0.25)), CFG.get("feet_wide", 2.0), fr, nm) for nm in both
+             for g, fr in [("stoi", stand)] + [("galop%d" % i, gal[i]) for i in CFG.get("feet", (3, 7))] for y, p in ((75, 8), (20, 10))]
         views("stopy", (560, 520), 16, 6, s, f"{CFG['title']} {v}: stopy w strzemionach")
     if want("rays"):  # the lowest blades beside the boots, in the frames of the gallop where they come closest
         by = dict(frames)
