@@ -88,6 +88,8 @@ VIEWS = {'windmill': {'door': (-5.6, -46.0), 'look': (4.0, -5.0), 'spots': [(-1.
          'cape_lighthouse': {'door': (1.4, -62.0), 'look': (4.0, 20.0), 'spots': [(3.5, -10.0), (-10.0, -15.0)], 'size': 120.0},
          # (from the south, up the path to the heart's gate; inside: the north landing's side)
          'heart_tree': {'door': (6.0, 101.0), 'look': (0.0, 2.0), 'spots': [(-1.0, 60.0), (0.0, -66.0)], 'size': 130.0},
+         # (up the road from Duskwood; the two terraces before the bridge's ends: both the Elites' places)
+         'hanging_bridge': {'door': (0.0, -78.0), 'look': (0.0, 0.0), 'spots': [(1.0, -60.0), (0.0, 60.0)], 'size': 112.0},
          'fisher_haven': {'door': (26.0, -72.0), 'look': (-2.0, -14.0), 'spots': [(6.0, -46.0), (-1.0, 24.0)], 'size': 92.0}}
 
 

@@ -1,4 +1,38 @@
-# Wpisy do plików wspólnych: swiat.wiszacy-most v01
+# Wpisy do plików wspólnych: swiat.wiszacy-most v02
+
+## v02 (2026-12-25, po krytyce 79 pkt)
+Wady z krytyki: kolumny na ścianach przepaści leżały luzem, dno było puste. Cztery własne, z oczu gracza:
+1. twarze na wieżach wyglądały jak z kreskówki, a tablica myta układała się w uśmiech;
+2. proporczyki jak na festynie i dzwony pod trójnogami;
+3. przyczółek Pustkowi bez rzeźby, oba tarasy z gołą ziemią;
+4. skalna iglica była pustym placem w kropki, bez żadnych umocnień.
+
+Zmiany:
+- **Ściany:** po stronie Pustkowi pionowe słupy bazaltu wyrastają ze stoku stopniami, po stronie Boru są ławice łupku z mchem.
+  Wszystko osadzone w prawdziwym terenie gry (`teren_gra.txt`, zrzut `world_audit` co 1 stud).
+- **Dno:** strumień lawy z trzech pęknięć w ścianie, kościec olbrzymiego żmija w potoku, wrak pierwszego mostu (pień, filar,
+  oparty pomost), głazy i łańcuch.
+- **Liny i łańcuchy:** po stronie Boru kręcona lina, po stronie Pustkowi żelazny łańcuch, w połowie spięte klamrą. Poręcze tak samo.
+- **Przyczółki:** cztery oblicza strażników (`warden`, rzeźba z `../rzezba.py`): dwa w pniach Boru, dwa z każdej strony iglic
+  bazaltu, jedno z utrąconą połową hełmu. Kamienna droga na obu tarasach. Zamiast dzwonów rogi ostrzegawcze na kamiennych łożach.
+- **Iglica:** bruk w dwóch kręgach, blanki, dwa filary bramy (na jednym ogień), kamienna wieżyczka strażnicza.
+- **Pokład:** sześć desek pękniętych w środku (szpara ok. 2 studów, zawsze nad pniem nośnym, kolizja pod spodem pełna), łaty z desek
+  i okuć. Nie da się wpaść.
+- **Wyjście z dna:** drabina na iglicy (kąt 120°), od potoku do niskiego progu w blankach (3 study nad placem). Wcześniej z dna nie
+  było wyjścia, chroniły tylko niewidzialne ściany. One zostają. Sprawdzone: z każdego miejsca dna w zrzucie da się dojść do drabiny.
+
+Liczby: **31 964 trójkątów**, 37 siatek po scaleniu, największa 4 146 (`most_metal`); obrys 117 × 162, z −52…61.
+Pokład, jego końce, wysokości, początek modelu i dane ustawienia bez zmian. Nowy kolor `kosc` #B7A98A (zastąpił `grzyb`),
+`p_ziel` #2C4A40, `p_krem` #9C907A, `p_rdza` #7E3A26; `p_nieb` usunięty.
+Światła: doszły ogień na filarze (10.6, −7, 7.2) i cztery żary lawy na dnie; ubyła latarnia na placu iglicy.
+Kości, lawa i luźne deski na dnie są bez kolizji (poza czaszką). Lawa nie rani.
+Kontrola luźnych części: `loose.py` na modelu z terenem gry, próg 0.06: żadnej grupy dalej niż 0.14 od reszty.
+
+Niżej opis v01. W mocy zostają miejsce, przepaść i kolizje pokładu; opisy dzwonów, twarzy, proporców i dna już nie obowiązują.
+
+---
+
+# v01
 
 Nie edytowałem plików wspólnych. Poniżej jest to, co trzeba dopisać przy wstawianiu do gry.
 

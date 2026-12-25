@@ -65,7 +65,7 @@ CTX = {'c_ground': '#5F5242', 'c_moss': '#465A36', 'c_slate': '#4E545B', 'c_slat
        'c_basalt2': '#2B2A2F', 'c_ash': '#5C5651', 'c_mud': '#3E362C', 'c_water': '#17585F', 'c_man': '#B3281F',
        'c_far': '#3A3F58', 'c_far2': '#4A4258', 'c_volc': '#2E2729', 'c_lava': '#FF6A1F'}
 EMIT.update({'c_lava': 3.0})
-ROUGH['c_water'] = 0.12
+ROUGH['c_water'] = 0.6
 ALLPAL = dict(PAL, **CTX)
 
 R = random.Random(20261223)
@@ -717,7 +717,7 @@ def on_plateau(y):
 
 
 # ---------------------------------------------------------------- cables, suspenders, rails, nets, stays, pennants
-CABLE_MID = 3.6
+CABLE_MID = 5.4     # (9 over the deck: out of the camera's way on to the landing)
 
 
 def cable_pt(sx, y):
@@ -1474,7 +1474,7 @@ def flow(pts, ws, level=False):
             ring.append((x, y, (z0 if level else ground(x, y) + .7) + h))
         if prev:
             for k in range(5):
-                poly('plomien' if k == 2 else 'zar', [prev[k], ring[k], ring[k + 1], prev[k + 1]][::-1])
+                poly('plomien' if k == 2 else ('bazalt3' if level and k in (0, 4) else 'zar'), [prev[k], ring[k], ring[k + 1], prev[k + 1]][::-1])
         prev = ring
 
 
@@ -1570,23 +1570,23 @@ def chasm_floor():
                 cut = (i, sx) in ((3, 1), (6, -1), (8, 1))       # snapped off
                 rib('kosc', full[:3] if cut else full, .62, .42 if cut else .12, 5, False)
     # the first bridge's pier under the forest's end: courses of great blocks, thrown down to a stump, its blocks about it
-    px, py = 1.5, -15.2
+    px, py = 1.0, -11.6
     for j, (w, d, z0_, h, yaw) in enumerate(((5.0, 3.6, -51.5, 5.6, .05), (4.5, 3.2, -46.0, 4.2, .0), (4.2, 3.0, -41.9, 3.8, .09))):
         with place((px + .3 * j, py - .4 * j, z0_), rz=yaw):
             for e in (-1, 1):
                 hull(('lupek', 'lupek3')[(j + (e > 0)) % 2], [(e * .06 + e * (w if q else 0), b * d, z) for q in (0, 1) for b in (-1, 1) for z in (0, h - (.0 if j < 2 else (1.6 if e > 0 else .2) * (1 if q else .4)))])
     hull('mech2', [(px + .6 + a, py - .8 + b, -38.6 + c) for a, b, c in ((-3.9, -2.6, .2), (-3.6, 2.4, .1), (.2, 2.5, -.2), (.1, -2.6, -.1), (-1.8, 0, .9))])
-    for k, (x, y, s) in enumerate(((-6.5, -9.8, 1.9), (9.8, -10.0, 1.6), (6.4, -8.0, 1.3), (-9.6, -12.2, 1.4))):
+    for k, (x, y, s) in enumerate(((-6.5, -9.8, 1.9), (14.6, -8.6, 1.6), (6.2, -5.6, 1.3), (-9.6, -12.2, 1.4))):
         with place((x, y, ground(x, y) + s * .5), rz=k * 1.1, rx=.3 * (-1) ** k, ry=.2):
             hull(('lupek3', 'lupek')[k % 2], [(a * s * 1.25, b * s * .9, c * s * .8) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)])
     # its trunk tower lying across the stream, broken in two, the deck's end still nailed together and leaning on the pier
-    limb('kora', (-8.0, -13.5, -45.6), (2.2, 5.0, -47.4), 1.75, 1.35, 9)
+    limb('kora', (-9.5, -13.0, -44.6), (2.2, 5.0, -47.4), 1.75, 1.35, 9)
     limb('kora2', (3.2, 5.6, -47.8), (9.0, 10.2, -46.4), 1.35, .9, 8)
     for k in range(5):
         a = 6.283 * k / 5
         o = Vector((.8 * math.cos(a), .3 * math.sin(a), .8 * math.sin(a)))
         limb('drewno', Vector((1.9, 4.6, -47.4)) + o, Vector((2.9, 6.4, -47.5)) + o * 1.2, .4, .05, 4)
-    A, B = Vector((8.6, -13.5, -38.9)), Vector((8.6, -.5, -48.6))
+    A, B = Vector((9.6, -11.6, -39.4)), Vector((9.6, .6, -48.4))
     d = (B - A).normalized()
     slope = math.atan2(d.z, d.y)
     for x in (-2.4, 2.4):
@@ -1596,7 +1596,7 @@ def chasm_floor():
             continue
         p = A.lerp(B, (i + .5) / 9)
         old_plank((p.x + rr.uniform(-.3, .3), p.y, p.z + .12), rr.uniform(6.4, 7.6), (slope, 0, rr.uniform(-.07, .07)), ('deski_m', 'deski2', 'deski_p')[i % 3])
-    limb('lupek', (8.6, -16.0, -52), (8.4, -14.2, -39.6), 2.6, 1.9, 6)
+    limb('lupek', (9.6, -13.4, -52), (9.4, -12.4, -40.0), 2.7, 2.0, 6)
     # loose planks in the gravel, the old chain dropped over the trunk
     for k, (x, y, rz) in enumerate(((-3.5, -9.0, .5), (-20, -9.6, 1.2), (12.0, -6.5, 2.2), (-28, -12.6, .3), (4.5, 8.0, 2.6))):
         old_plank((x, y, ground(x, y) + .15), 6.0, (.05, .06, rz), ('deski_p', 'deski2', 'deski_m')[k % 3])
@@ -1703,7 +1703,7 @@ def context_scene(g, top):
 
 
 TEREN = arg('--teren', os.path.join(HERE, 'teren.txt'))
-FIGS = [(.8, -60.0, .15, 0.0), (17.5, -1.0, PLAT, 1.0), (-1.5, 62.0, .15, 3.1), (-1.0, -17.0, deck_z(-17), 0.3), (-20.0, -5.4, -48.6, 1.2)]
+FIGS = [(.8, -60.0, .15, 0.0), (19.5, 1.0, PLAT, 1.0), (-1.5, 62.0, .15, 3.1), (-1.0, -17.0, deck_z(-17), 0.3), (-20.0, -5.4, -48.6, 1.2)]
 
 
 # ---------------------------------------------------------------- materials, objects, export, render
@@ -1912,9 +1912,9 @@ def render_all():
     shots = [
         ((1.5, -83.0, 8.5), (0.0, -10.0, 13.0), 19, 'PERSP'),        # (1) the road out of Duskwood: the wardens, the span
         ((-96.0, -40.0, 74.0), (0.0, 2.0, 0.0), 22, 'PERSP'),      # (2) 3/4 from above, the canyon's walls cut down
-        ((3.0, 1.0, 5.6), (30.0, 2.0, -1.5), 17, 'PERSP'),       # (3) from the deck on to the fortified landing
+        ((11.0, 5.4, 5.2), (30.0, .6, -1.8), 16, 'PERSP'),       # (3) from the deck on to the fortified landing
         ((-1.5, 80.0, 9.0), (1.0, 34.0, 11.0), 18, 'PERSP'),       # (4) the Ashen terrace (the Elite's place), its wardens
-        ((-9.4, -17.0, 3.0), (-22.0, 5.0, -44.0), 17, 'PERSP'),    # (5) over the rail down to the floor
+        ((-10.2, -7.9, 1.0), (-24.0, 6.0, -46.0), 17, 'PERSP'),    # (5) over the rail down to the floor
         ((-42.0, -9.0, -39.0), (0.0, 7.0, -36.0), 19, 'PERSP'),    # (6) the floor: the wyrm, the lava, the first bridge
         ((0.0, 0.0, 300.0), (0.0, 0.0001, 0.0), 0, 'ORTHO'),        # (7) top-down
     ]
