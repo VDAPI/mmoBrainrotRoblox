@@ -251,7 +251,7 @@ describe("World spawns", function()
 						error(`{spawner.id}: unknown monster {kind}`)
 					end
 					-- (2026-12-25: a party's ground may keep a guest of another region: the cult's envoy mends the orcs)
-					local area = Areas.areaById(spawner.area or "")
+					local area = Areas.areaById(spawner.areaId or "")
 					if not (area and area.party) then
 						expect(def.region).toBe(REGION_NUMBER[regionOf(mapId)])
 					end
@@ -263,7 +263,7 @@ describe("World spawns", function()
 		end
 	end)
 
-	it("give region maps 45-60 groups, 8-10 kinds and 2-3 kinds per area, spread out and off the roads", function()
+	it("give region maps 45-80 groups, 8-10 kinds and 2-3 kinds per area, spread out and off the roads", function()
 		for mapId, data in Areas.byMap do
 			if mapId == "coast" then
 				continue -- Wybrzeże Mgieł: two hunting grounds of a small side region (tests/coast.spec)

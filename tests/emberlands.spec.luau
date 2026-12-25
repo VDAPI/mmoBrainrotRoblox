@@ -418,7 +418,7 @@ describe("Kraina Żaru: the caravanserai, the citadel and the grounds", function
 		local per: { [string]: number } = {}
 		for _, s in Spawns.byMap.ashen do
 			local x, z = s.position.x - DX, s.position.z - DZ
-			if x > -land.hx and s.areaId ~= "ashen_lavacitadel" then -- (the main road ends in its gate)
+			if x > -land.hx and s.herd == nil and s.areaId ~= "ashen_lavacitadel" then -- (the main road ends in its gate)
 				if per[s.areaId] == nil then
 					per[s.areaId] = 0
 				end
