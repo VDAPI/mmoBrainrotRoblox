@@ -27,7 +27,7 @@ local BLOCK, N, BOTTOM, LAYERS = 64, 16, -24, 24
 local COLUMNS = 150
 
 local PRINTS: { [string]: string } = {
-	ashen = "8220945bf34a565a",
+	ashen = "e7bb19f15013c029", -- 2026-12-25: the road from the old adit
 	ashen_cave = "8cbcf78dcef3ad4b",
 	ashen_lair = "33b1572d9126496d",
 	ashen_mine = "ad8349670255a682",
@@ -38,7 +38,7 @@ local PRINTS: { [string]: string } = {
 	dungeon_duskwood = "7d943f2e7ff690d4",
 	dungeon_frostpeak = "63ff7a00a9dd2f5c",
 	dungeon_meadows = "7f92b0b032e7aec8",
-	duskwood = "a84847ae6e660f0e", -- 2026-12-25: the west rim opened onto Stary Bór, two grounds' places moved there
+	duskwood = "00e90ded6c5fca0f", -- 2026-12-25: the roads from Wolf Gorge and the smugglers' tunnel
 	duskwood_barrow = "9e291007707bc29d",
 	duskwood_cave = "e868d262418d5097",
 	duskwood_den = "4e196c4fb1f701c6",

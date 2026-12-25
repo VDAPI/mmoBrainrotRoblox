@@ -268,6 +268,34 @@ local data: Types.MapAreas = {
 		-- prepared: scorpion_nests
 		-- 2026-12-23 (prepared): from the dunes' road's end to the scorpions' nests (Data/WorldModels scorpion_nests)
 		{ points = { 420, 360, 413, 380, 404, 404.5 }, width = 10, material = "Sand" },
+		-- 2026-12-25: from the old adit's mouth (Data/WorldWays stara_sztolnia, its last point) up the valley between two
+		-- dunes and along the foot of the ash scarp to the dunes' road
+		{
+			points = {
+				700,
+				740,
+				668,
+				704,
+				650,
+				640,
+				650,
+				560,
+				650,
+				500,
+				632,
+				430,
+				598,
+				366,
+				540,
+				340,
+				478,
+				344,
+				420,
+				360,
+			},
+			width = 8,
+			material = "Sand",
+		},
 		-- prepared: basilisk_lair
 		-- 2026-12-23 (prepared): from the old royal road to the basilisks' lair (Data/WorldModels basilisk_lair)
 		{ points = { 166.8, -131, 156.3, -155.8 }, width = 10, material = "Ground" },

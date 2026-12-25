@@ -3,6 +3,7 @@
 -- completion, the next main quest, the daily contracts of a day and (S98) the weekly contracts and boss contract of a
 -- week.
 
+local Absorbed = require("../Data/Areas/Absorbed")
 local Bosses = require("../Data/Bosses")
 local BossScaling = require("./BossScaling")
 local Dailies = require("./Dailies")
@@ -39,8 +40,12 @@ function QuestLogic.amount(objective: Objective, kind: string, data: { [string]:
 			return 0
 		end
 		-- S27: only monsters of groups from that area (MonsterService tags them with AreaId).
-		if objective.area and objective.area ~= data.areaId then
-			return 0
+		-- (2026-12-25: by the grounds of today, Data/Areas/Absorbed)
+		if objective.area then
+			local at = data.areaId
+			if type(at) ~= "string" or Absorbed.idOf(objective.area) ~= Absorbed.idOf(at) then
+				return 0
+			end
 		end
 		if objective.region then
 			local def = Monsters.get(data.monsterId or "")

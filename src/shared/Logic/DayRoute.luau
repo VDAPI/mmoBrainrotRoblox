@@ -7,6 +7,7 @@
 -- open hunt / elites with `lvMin`) the ground's levels reach `lvMin` and start at or below the character's level.
 -- Cave goals (Elite II by region) and everything else (gathering, fishing, the smith, duels) match no ground.
 
+local Absorbed = require("../Data/Areas/Absorbed")
 local Contracts = require("./Contracts")
 local Dailies = require("./Dailies")
 local Quests = require("../Data/Quests")
@@ -75,7 +76,7 @@ local function fit(goal: Goal, ground: Prey.Ground, level: number): number
 	end
 	local area = ground.area
 	if o.area then
-		return if o.area == area.id then 2 else 0
+		return if Absorbed.idOf(o.area) == area.id then 2 else 0
 	end
 	if o.monster then
 		return if table.find(area.kinds, o.monster) then 2 else 0

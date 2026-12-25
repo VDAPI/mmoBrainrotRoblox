@@ -11,7 +11,8 @@
 --   * Heart of the Forest: rotten stumps with glowing fungi, rings of glowing mushrooms, upturned roots, ghoul pits,
 --   * Cultist Village: altars, banners and ritual rings marked with the cult's OWN sign (`sigil`: an open ring, a
 --     bar through its gap and three dots under it; invented, no real religious symbol), tents, serpent nests,
---   * Misty Crossroads: the cult's waymark banners, serpent nests, ghost lights, cairns with violet rags,
+--   * Misty Crossroads (2026-12-25: with the village's ground, its scenes spread from the barrow to the cliffs): the
+--     cult's waymark banners, serpent nests, ghost lights, cairns with violet rags,
 --   * Troll Swamp: troll huts on stilts in the shallows, fish drying racks, heaps of fish bones, serpent nests,
 --   * Witch Marsh: shelves of glowing vials, cauldrons, herb racks and cages with the witches' failed experiments (a
 --     man with a rabbit's head, a toad with antlers),
@@ -43,8 +44,21 @@ type Ground = (lx: number, lz: number) -> number
 export type Placement = { area: string, kind: string, x: number, z: number, rot: number, r: number, n: number }
 
 -- Part budget of one hunting ground: every piece the client builds near the camera, and the shell parts the server
--- builds (Data/Maps duskwood maxParts: 9 grounds x 16 = 144 at most over the shell before this pass).
+-- builds. 2026-12-25: the grounds that grew to about twice their size (LARGE) have twice the scenes and the budget for
+-- them, so the pieces near one camera stay as they were.
 Homes.BUDGET = table.freeze({ pieces = 340, shell = 16 })
+Homes.LARGE_BUDGET = table.freeze({ pieces = 640, shell = 26 })
+Homes.LARGE = table.freeze({
+	duskwood_werethicket = true,
+	duskwood_ruins = true,
+	duskwood_heart = true,
+	duskwood_cultvillage = true,
+	duskwood_swamp = true,
+} :: { [string]: boolean })
+
+function Homes.budget(areaId: string): { pieces: number, shell: number }
+	return if Homes.LARGE[areaId] then Homes.LARGE_BUDGET else Homes.BUDGET
+end
 
 -- Footprint radius (studs) of every scene kind: the planner keeps this ring clear and the trees keep off it.
 Homes.RADIUS = table.freeze({
@@ -83,27 +97,59 @@ Homes.RADIUS = table.freeze({
 	charmCairn = 4,
 } :: { [string]: number })
 
--- Scenes of every hunting ground (kind, count), drawn in this order (the budget drops the last ones first).
+-- Scenes of every hunting ground (kind, count), drawn in this order (the budget drops the last ones first). A third
+-- value `true`: spread over the whole ground though its other scenes gather in a settlement (CLUSTER).
 Homes.RECIPES = table.freeze({
-	duskwood_werethicket = { { "wolfDen", 3 }, { "howlRock", 1 }, { "boneHeap", 4 }, { "clawTrunk", 3 } },
+	duskwood_werethicket = {
+		{ "wolfDen", 5 },
+		{ "howlRock", 2 },
+		{ "boneHeap", 6 },
+		{ "clawTrunk", 6 },
+		{ "bearBed", 2 },
+		{ "berryTorn", 3 },
+	},
 	duskwood_bearhollow = { { "honeyStump", 3 }, { "bearBed", 3 }, { "scratchTrunk", 3 }, { "berryTorn", 2 } },
-	duskwood_ruins = { { "brokenWall", 4 }, { "ghostLight", 5 }, { "toppledTomb", 3 }, { "ghoulPit", 2 } },
-	duskwood_heart = { { "rotStump", 3 }, { "sporeRing", 3 }, { "uprooted", 2 }, { "ghoulPit", 2 } },
+	duskwood_ruins = {
+		{ "brokenWall", 6 },
+		{ "ghostLight", 7 },
+		{ "toppledTomb", 4 },
+		{ "ghoulPit", 3 },
+		{ "uprooted", 1 },
+	},
+	duskwood_heart = {
+		{ "rotStump", 5 },
+		{ "sporeRing", 6 },
+		{ "uprooted", 4 },
+		{ "ghoulPit", 4 },
+	},
 	duskwood_cultvillage = {
 		{ "cultAltar", 2 },
 		{ "ritualRing", 2 },
 		{ "bannerPole", 4 },
 		{ "cultTent", 2 },
 		{ "serpentNest", 2 },
+		{ "ghostLight", 4, true },
+		{ "cairn", 4, true },
+		{ "serpentNest", 3, true },
+		{ "bannerPole", 3, true },
+		{ "uprooted", 2, true },
+		{ "cultTent", 1, true },
 	},
-	duskwood_crossroads = { { "bannerPole", 2 }, { "ghostLight", 3 }, { "cairn", 2 }, { "serpentNest", 2 } },
-	duskwood_swamp = { { "stiltHut", 3 }, { "fishRack", 3 }, { "fishBones", 2 }, { "serpentNest", 2 } },
+	duskwood_swamp = {
+		{ "stiltHut", 4 },
+		{ "fishRack", 4 },
+		{ "fishBones", 5 },
+		{ "serpentNest", 4 },
+		{ "charmCairn", 3 },
+		{ "uprooted", 2 },
+	},
 	duskwood_witchmarsh = {
 		{ "cageRabbit", 1 },
 		{ "cageToad", 1 },
 		{ "vialShelf", 2 },
 		{ "cauldron", 2 },
-		{ "herbRack", 2 },
+		{ "herbRack", 3 },
+		{ "charmCairn", 2 },
 	},
 	duskwood_bloodcliffs = { { "batTree", 3 }, { "guanoRock", 2 }, { "drainedBones", 3 }, { "charmCairn", 2 } },
 } :: { [string]: { { any } } })
@@ -980,16 +1026,20 @@ function Homes.plan(e: Env.Env): { Placement }
 			while made < count and tries < count * 400 do
 				tries += 1
 				Steps.pause()
-				local x, z = rng:float(rect[1], rect[3]), rng:float(rect[2], rect[4])
-				local close = not (hub and cluster) or (x - hub.x) ^ 2 + (z - hub.z) ^ 2 < cluster.r * cluster.r
+				-- whole studs, as the scene stands (2026-12-25: rounded after the checks, one stood on a slope)
+				local x = math.floor(rng:float(rect[1], rect[3]) + 0.5)
+				local z = math.floor(rng:float(rect[2], rect[4]) + 0.5)
+				local close = step[3]
+					or not (hub and cluster)
+					or (x - hub.x) ^ 2 + (z - hub.z) ^ 2 < cluster.r * cluster.r
 				if close and spotOk(e, rect, kind, x, z, r, off, out) then
 					made += 1
 					n += 1
 					table.insert(out, {
 						area = area.id,
 						kind = kind,
-						x = math.floor(x + 0.5),
-						z = math.floor(z + 0.5),
+						x = x,
+						z = z,
 						rot = math.floor(rng:float(0, 360)),
 						r = r,
 						n = n,
@@ -1021,7 +1071,8 @@ function Homes.all(e: Env.Env, out: { Build }): { [string]: { pieces: number, sh
 		used[p.area] = u
 		local b = Homes.build(e, p)
 		local pieces, shell = #b.bp.pieces, b.bp.shell
-		if u.pieces + pieces <= Homes.BUDGET.pieces and u.shell + shell <= Homes.BUDGET.shell then
+		local budget = Homes.budget(p.area)
+		if u.pieces + pieces <= budget.pieces and u.shell + shell <= budget.shell then
 			u.pieces += pieces
 			u.shell += shell
 			u.scenes += 1

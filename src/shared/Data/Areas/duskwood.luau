@@ -198,6 +198,99 @@ local STREAMS: { Types.Stream } = {
 	},
 }
 
+-- 2026-12-25: narrow forest roads from the two ways that ended in the trees; monsters keep PEACE studs off them (their
+-- walkers are 20 and more, the grounds round them up to 44).
+-- From Wolf Gorge's canyon (Data/WorldWays wilczy_wawoz, its last point), past the way to the rotting grove, over the
+-- Heart's north-west and round the Heart Tree into the werewolves' thicket, the forest's lowest levels, onto the main road.
+local GORGE_ROAD: Types.Road = {
+	points = {
+		-40,
+		740,
+		-42,
+		694,
+		-10,
+		654,
+		10,
+		600,
+		12,
+		540,
+		22,
+		488,
+		-28,
+		442,
+		-98,
+		404,
+		-168,
+		364,
+		-238,
+		304,
+		-300,
+		262,
+		-360,
+		222,
+		-408,
+		162,
+		-424,
+		90,
+		-412,
+		40,
+		-408,
+		-3,
+	},
+	width = 8,
+	material = "Ground",
+}
+-- From the smugglers' tunnel (sciezka_przemytnikow) round the bog's firm east shore, behind the trolls' village, along the
+-- cliffs' foot to the swamp path.
+local BOG_ROAD: Types.Road = {
+	points = {
+		792,
+		792,
+		838,
+		728,
+		862,
+		650,
+		842,
+		566,
+		814,
+		486,
+		776,
+		414,
+		716,
+		350,
+		662,
+		300,
+		610,
+		258,
+		556,
+		222,
+		498,
+		198,
+		430,
+		202,
+		365,
+		221,
+	},
+	width = 8,
+	material = "Mud",
+}
+local PEACE = 44
+
+local function peaceOf(roads: { Types.Road }): { Types.Circle }
+	local out: { Types.Circle } = {}
+	for _, road in roads do
+		local p = road.points
+		for i = 1, #p - 3, 2 do
+			local dx, dz = p[i + 2] - p[i], p[i + 3] - p[i + 1]
+			local n = math.ceil(math.sqrt(dx * dx + dz * dz) / 40)
+			for k = 0, n do
+				table.insert(out, { x = p[i] + dx * k / n, z = p[i + 1] + dz * k / n, r = PEACE })
+			end
+		end
+	end
+	return out
+end
+
 local data: Types.MapAreas = {
 	map = "duskwood",
 	roads = {
@@ -270,6 +363,8 @@ local data: Types.MapAreas = {
 		-- prepared: rotting_grove
 		-- 2026-12-23 (prepared): a narrow path from the Elder Tree's hollow to the rotting grove (rotting_grove)
 		{ points = { 22, 488, 60, 470, 150, 500, 182, 535 }, width = 6, material = "Ground" },
+		GORGE_ROAD,
+		BOG_ROAD,
 	},
 	lakes = {
 		{ x = 604, z = 566, r = 42 }, -- open water of the Troll Swamp (jetty, sunken tower)
@@ -286,6 +381,10 @@ local data: Types.MapAreas = {
 		{ x = 400, z = -262, r = 35 },
 		{ x = 336, z = 140, r = 35 },
 		{ x = 684, z = 44, r = 35 },
+		-- 2026-12-25: the flat tops of the rocks by the two hanging ways, inside the larger grounds but with no way up
+		{ x = 674, z = 172, r = 48 },
+		{ x = 802, z = 100, r = 32 },
+		{ x = 540, z = -850, r = 34 },
 		-- buildings and landmarks
 		{ x = SITES.duskGate.x, z = SITES.duskGate.z, r = 30 },
 		{ x = SITES.ravagedCamp.x, z = SITES.ravagedCamp.z, r = 30 },
@@ -324,6 +423,7 @@ local data: Types.MapAreas = {
 		-- prepared: rotting_grove
 		{ x = SITES.rottingGrove.x, z = SITES.rottingGrove.z, r = 116 }, -- 2026-12-23 (prepared): the rotting grove
 	},
+	peace = peaceOf({ GORGE_ROAD, BOG_ROAD }),
 	caves = {
 		-- 2026-12-24: its sign out by the clawed trunks at the way in, not in the wolf's jaw
 		{ cave = "duskwood_den", x = -420, z = -745, rot = 180, sign = { x = -21, z = -72 } },
@@ -338,12 +438,15 @@ local data: Types.MapAreas = {
 		{
 			id = "duskwood_werethicket",
 			nameKey = "area.duskwood_werethicket",
-			lv = { 20, 25 },
+			lv = { 20, 27 },
 			kinds = { "werewolf", "blackBear" },
 			mix = { werewolf = 0.65, blackBear = 0.35 },
 			-- R13: north to the Wolf Den, its cave cliff's courtyard the werewolves' camp (Data/WorldModels cave_cliff)
-			rect = { -760, -780, -410, 400 },
-			groups = 8,
+			-- 2026-12-25 (Duskwood twice as large): the whole west of the square, over the gorge the bears left (a seat of the
+			-- werewolves), up to the seam with the new land
+			rect = { -976, -976, -300, 976 },
+			inward = true,
+			groups = 14,
 			profile = "exp", -- S33: werewolf packs
 			arrive = { x = -720, z = 5 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.moonstone.x, z = SITES.moonstone.z },
@@ -355,10 +458,12 @@ local data: Types.MapAreas = {
 			lv = { 24, 31 },
 			kinds = { "forestWraith", "ghoul" },
 			mix = { forestWraith = 0.6, ghoul = 0.4 },
-			rect = { -400, -780, 60, -150 },
-			groups = 7,
+			-- 2026-12-25: from the thicket to the crossroads, south to the main road
+			rect = { -300, -976, 80, -40 },
+			inward = true,
+			groups = 9,
 			profile = "gold", -- S33: wraiths of the old nobles keep their coin
-			arrive = { x = 53, z = -345 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 73, z = -384 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.manor.x, z = SITES.manor.z },
 			decor = "ruins",
 		},
@@ -367,10 +472,12 @@ local data: Types.MapAreas = {
 			nameKey = "area.duskwood_heart",
 			lv = { 26, 33 },
 			kinds = { "rotEnt", "ghoul" },
-			rect = { -250, 200, 300, 780 },
-			groups = 7,
+			-- 2026-12-25: the whole south between the thicket and the swamp, round the southern inlet
+			rect = { -300, 200, 340, 976 },
+			inward = true,
+			groups = 10,
 			profile = "exp", -- S33: ghouls swarm around the rotten heart
-			arrive = { x = 22, z = 488 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = -287, z = 271 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.elderTree.x, z = SITES.elderTree.z },
 			decor = "rot",
 		},
@@ -378,12 +485,15 @@ local data: Types.MapAreas = {
 			id = "duskwood_cultvillage",
 			nameKey = "area.duskwood_cultvillage",
 			lv = { 29, 37 },
-			kinds = { "darkCultist", "bogSerpent" },
-			mix = { darkCultist = 0.7, bogSerpent = 0.3 },
-			rect = { 300, -780, 780, -300 },
-			groups = 7,
+			kinds = { "darkCultist", "bogSerpent", "forestWraith" },
+			mix = { darkCultist = 0.6, bogSerpent = 0.3, forestWraith = 0.1 },
+			-- 2026-12-25: the whole north-east down to the main road: the village, the barrow, the crossroads (their own ground
+			-- before: `absorbed` in Data/Areas/Absorbed, its camp a second seat) and the cliffs' northern half
+			rect = { 80, -976, 976, -10 },
+			inward = true,
+			groups = 14,
 			profile = "gold", -- S33: the cult's tithes
-			arrive = { x = 442, z = -316 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 88, z = -415 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.ritualCircle.x, z = SITES.ritualCircle.z },
 			-- on the village's yard, between the cultists' plaza and the altar (the old ritual circle's site lies under the
 			-- roof of the model's hall: the Apostate stood on it, out of reach)
@@ -391,27 +501,17 @@ local data: Types.MapAreas = {
 			decor = "cult",
 		},
 		{
-			id = "duskwood_crossroads",
-			nameKey = "area.duskwood_crossroads",
-			lv = { 30, 36 },
-			kinds = { "bogSerpent", "darkCultist", "forestWraith" },
-			mix = { darkCultist = 0.5, bogSerpent = 0.35, forestWraith = 0.15 },
-			rect = { 80, -280, 515, -20 },
-			groups = 5,
-			profile = "exp", -- S33: everything passes the crossroads
-			arrive = { x = 416, z = -229 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
-			landmark = { x = SITES.wayShrine.x, z = SITES.wayShrine.z },
-			decor = "mist",
-		},
-		{
 			id = "duskwood_swamp",
 			nameKey = "area.duskwood_swamp",
-			lv = { 32, 40 },
+			lv = { 32, 44 },
 			kinds = { "swampTroll", "bogSerpent", "marshWitch" },
-			rect = { 305, 180, 780, 780 },
-			groups = 7,
+			-- 2026-12-25: from the main road over the cliffs' southern half and the Crypt's yard to the bog's far shore
+			rect = { 340, -10, 976, 976 },
+			inward = true,
+			groups = 14,
+			roll = 14, -- (2026-12-25: none on the rim's foot or by an arrival, the trolls the most)
 			profile = "exp", -- S33: trolls and serpents in numbers
-			arrive = { x = 363, z = 219 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 351, z = 205 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.sunkenTower.x, z = SITES.sunkenTower.z },
 			decor = "bog",
 		},
@@ -421,18 +521,19 @@ local data: Types.MapAreas = {
 			lv = { 36, 44 },
 			kinds = { "marshWitch", "swampTroll" },
 			mix = { marshWitch = 0.65, swampTroll = 0.35 },
-			rect = { -220, 20, 300, 195 },
-			groups = 4,
+			-- 2026-12-25: a ground of its own still (its levels are the Heart's neighbours' only here): the marsh with both
+			-- shores; the main road's belt north of it, z -40 .. 40, stays free of it
+			rect = { -300, 40, 340, 200 },
+			inward = true,
+			groups = 6,
 			profile = "loot", -- S33: witches' charms and trinkets
-			arrive = { x = 105, z = 34 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 328, z = 179 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.witchHut.x, z = SITES.witchHut.z },
 			decor = "witch",
 		},
 	},
 	-- S134i: Elite II hideouts, the rings of dead trees (Logic/WorldGen/Lairs "deadring"); places picked off roads, water,
 	-- buildings and every area group (no group moved), facing the nearest road.
-	-- 2026-12-08: the groups keep the old 1600 square's draws (the land grew past it, Logic/MapRim)
-	spawnFrame = 1600,
 	lairs = {
 		-- 2026-12-23: in the rotting grove (Data/WorldModels rotting_grove camp.elite; at the Heart's edge, (258, 228), before)
 		WorldModels.hideout("duskwood", "rotting_grove", {

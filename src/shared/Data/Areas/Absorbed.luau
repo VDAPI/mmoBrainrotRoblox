@@ -1,0 +1,36 @@
+--!strict
+-- 2026-12-25 (docs/zespol/swiat/UKLAD-POTWOROW.md): hunting grounds taken in by a larger neighbour. An absorbed id is no
+-- area any more, but it stays valid everywhere a player's save, a taken contract, a quest, a map stone or an admin
+-- command may still hold it: `idOf` gives the id of the ground it belongs to now (any other id unchanged), and
+-- Data/Areas.areaById, Logic/QuestLogic, Logic/StonePlaces and /tparea read ids through it. The place itself stays as a
+-- seat of the larger ground (map-relative circle): its own mood (Data/Ambience keeps the old id's), its monster camp
+-- (Data/WorldModels camp of the ground, the second of its Logic/WorldModels.camps).
+
+export type Seat = { ground: string, map: string, x: number, z: number, r: number }
+
+local seats: { [string]: Seat } = {
+	-- the Misty Crossroads: the bowl round the totem and the cult's yard
+	duskwood_crossroads = { ground = "duskwood_cultvillage", map = "duskwood", x = 340, z = -80, r = 170 },
+}
+
+local Absorbed = {}
+
+Absorbed.seats = table.freeze(seats)
+
+-- The id of the ground `id` stands for today.
+function Absorbed.idOf(id: string): string
+	local seat = seats[id]
+	return if seat then seat.ground else id
+end
+
+-- The absorbed place a map-relative point lies in (its old id), nil outside every one.
+function Absorbed.at(mapId: string, x: number, z: number): string?
+	for id, seat in seats do
+		if seat.map == mapId and (x - seat.x) ^ 2 + (z - seat.z) ^ 2 <= seat.r * seat.r then
+			return id
+		end
+	end
+	return nil
+end
+
+return table.freeze(Absorbed)

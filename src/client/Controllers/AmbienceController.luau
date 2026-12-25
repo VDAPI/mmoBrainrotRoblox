@@ -22,6 +22,7 @@ local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
 
 local Ambience = require(ReplicatedStorage.Shared.Data.Ambience)
+local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local AreaState = require(script.Parent.Parent.UI.AreaState)
 local CaveAmbience = require(ReplicatedStorage.Shared.Logic.CaveAmbience)
 local CaveTerrain = require(ReplicatedStorage.Shared.Logic.CaveTerrain)
@@ -331,6 +332,12 @@ local function step(dt: number)
 	elseif not forced then
 		local area = Fusion.peek(AreaState.Current)
 		areaId = if area then area.id else nil
+		-- 2026-12-25: a place its larger neighbour took in keeps its own mood (Data/Areas/Absorbed)
+		local root, def = rootPart(), if map then Maps.get(map) else nil
+		if areaId and map and root and def then
+			local seat = Areas.seatAt(map, root.Position.X - def.offset.x, root.Position.Z - def.offset.z)
+			areaId = seat or areaId
+		end
 	end
 	local mood = if map and forced ~= "off" then Ambience.moodOf(map, areaId) else nil
 	local season = if map == "city" and not forced then CitySeasonState.current() else nil

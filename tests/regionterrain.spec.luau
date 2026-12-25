@@ -319,6 +319,8 @@ describe("Duskwood terrain", function()
 			-- 614 / 701 on the swamp's south island, moved off the enlarged trolls' village)
 			-- (2026-12-25: five more, by at most 0.43: the opened west rim -773 / 40, -766 / 122 and -684 / 127, and where
 			-- the lost camp's and the bat cliffs' places stood before they moved to Stary Bór, -602 / 624 and 696 / -32)
+			-- (2026-12-25: four on or beside the roads from Wolf Gorge and the smugglers' tunnel: -370 / 209, -42 / 701,
+			-- 368 / 214, 532 / 204)
 			if not C.inside(p[1], p[2], 70) then
 				continue
 			end
