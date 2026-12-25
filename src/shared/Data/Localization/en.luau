@@ -7131,7 +7131,7 @@ return {
 	["quest.wyvernLair.bark.half1"] = "Half behind you. The wyverns in the lair already know why you came.",
 	["quest.wyvernLair.bark.done1"] = "A snowflake pierced by a thorn. Again.",
 	["quest.ashRoad.title"] = "The Stone Caravan",
-	["quest.ashRoad.p1"] = "The Grey Hand's tracks run along the old Kings' Road, past a caravan turned to stone: wagon, oxen, people. The basilisks guard it as their own.",
+	["quest.ashRoad.p1"] = "The Grey Hand's tracks follow the old Kings' Road, past a caravan turned to stone: wagon, oxen, people. The basilisks guard it as their own.",
 	["quest.ashRoad.p2"] = "The dwarven renegades used that road. Someone may have left by the wagon what they didn't manage to deliver.",
 	["quest.ashRoad.p3"] = "Search the wagon and chase the basilisks off the road.",
 	["quest.ashRoad.text"] = "The Grey Hand's tracks run past a caravan turned to stone. The wagon might hold something that says where they took Mira.",
