@@ -333,10 +333,20 @@ end
 export type Chest = { model: Model, setOpen: (angle: number) -> () }
 
 -- 2026-12-25 (the Dragon Shop's chests): the same chest alone for a window's viewport, closed, standing on the origin
--- with its front towards -Z. `paint` = its own colours by palette key; `setOpen` turns the lid (radians).
-function LootModel.chest(accent: Color3, paint: { [string]: string }): Chest
+-- with its front towards -Z. `paint` = its own colours by palette key; `trim` = what stands on its lid
+-- (LootShapes.trim), and then no gold in it or round it; `setOpen` turns the lid (radians).
+function LootModel.chest(accent: Color3, paint: { [string]: string }, trim: string?): Chest
 	local model = Instance.new("Model")
 	chest(model, CFrame.identity, accent, 0, false)
+	if trim then
+		for _, part in model:GetDescendants() do
+			local name = part:GetAttribute("Piece") or part.Name
+			if part:GetAttribute("Key") == "gold" or string.sub(name :: string, 1, 4) == "heap" then
+				part:Destroy()
+			end
+		end
+		shapes(model, CFrame.identity, LootShapes.trim(trim), accent, false)
+	end
 	local lids: { [BasePart]: CFrame } = {}
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then

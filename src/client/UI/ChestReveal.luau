@@ -26,6 +26,7 @@ local ChestReveal = {}
 
 local WIDTH = 460
 local FIGURE = 210
+local FIGURE_PHONE = 110
 local ICON = 88
 local WAIT = 0.45 -- s the chest stands closed
 local SHOW = 0.55 -- s from the lid's start until the thing appears
@@ -117,7 +118,7 @@ local function view(
 				Chest = chest,
 				Open = lid,
 				LayoutOrder = 1,
-				Size = UDim2.new(1, 0, 0, FIGURE),
+				Size = UDim2.new(1, 0, 0, if sheet then FIGURE_PHONE else FIGURE),
 			}),
 			scope:New("Frame")({
 				Name = "Prize",

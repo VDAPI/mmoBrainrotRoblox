@@ -205,10 +205,16 @@ function PremiumShop.build(scope: Scope, props: Props): Fusion.Child
 	for _, id in tabIds do
 		table.insert(tabs, { id = id, label = Text.T(scope, `premium.tab.{id}`) })
 	end
+	local list: ScrollingFrame? = nil
 	local ctx: Cards.Ctx = {
 		ShowModal = props.ShowModal,
 		OpenWardrobe = props.OpenWardrobe,
 		Select = props.Select or PremiumShop.select,
+		ScrollTop = function()
+			if list then
+				list.CanvasPosition = Vector2.zero
+			end
+		end,
 		OpenVip = props.OpenVip,
 		OpenSeason = props.OpenSeason,
 		BuySeason = props.BuySeason,
@@ -229,6 +235,36 @@ function PremiumShop.build(scope: Scope, props: Props): Fusion.Child
 		return builder(s, ctx)
 	end)
 	local touch = Device.Touch
+	local frame = scope:New("ScrollingFrame")({
+		Name = "Content",
+		Position = scope:Computed(function(use): UDim2
+			return if use(touch)
+				then UDim2.fromOffset(0, HEADER + STRIP + 12)
+				else UDim2.fromOffset(SIDE + 12, HEADER + 8)
+		end),
+		Size = scope:Computed(function(use): UDim2
+			return if use(touch)
+				then UDim2.new(1, 0, 1, -(HEADER + STRIP + 12))
+				else UDim2.new(1, -(SIDE + 12), 1, -(HEADER + 8))
+		end),
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 6,
+		[Children] = {
+			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }),
+			-- W28: room for the card strokes at the edges and for the scroll bar on the right
+			scope:New("UIPadding")({
+				PaddingTop = UDim.new(0, 2),
+				PaddingBottom = UDim.new(0, 8),
+				PaddingLeft = UDim.new(0, 2),
+				PaddingRight = UDim.new(0, 12),
+			}),
+			content :: any,
+		},
+	})
+	list = frame :: ScrollingFrame
 	return {
 		header(scope, selected),
 		-- PC: the tab column on the left.
@@ -255,35 +291,7 @@ function PremiumShop.build(scope: Scope, props: Props): Fusion.Child
 				Tabs(scope, { Tabs = tabs, Selected = selected, Scroll = true, Size = UDim2.fromScale(1, 1) }),
 			},
 		}),
-		scope:New("ScrollingFrame")({
-			Name = "Content",
-			Position = scope:Computed(function(use): UDim2
-				return if use(touch)
-					then UDim2.fromOffset(0, HEADER + STRIP + 12)
-					else UDim2.fromOffset(SIDE + 12, HEADER + 8)
-			end),
-			Size = scope:Computed(function(use): UDim2
-				return if use(touch)
-					then UDim2.new(1, 0, 1, -(HEADER + STRIP + 12))
-					else UDim2.new(1, -(SIDE + 12), 1, -(HEADER + 8))
-			end),
-			CanvasSize = UDim2.new(),
-			AutomaticCanvasSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			ScrollBarThickness = 6,
-			[Children] = {
-				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }),
-				-- W28: room for the card strokes at the edges and for the scroll bar on the right
-				scope:New("UIPadding")({
-					PaddingTop = UDim.new(0, 2),
-					PaddingBottom = UDim.new(0, 8),
-					PaddingLeft = UDim.new(0, 2),
-					PaddingRight = UDim.new(0, 12),
-				}),
-				content :: any,
-			},
-		}),
+		frame,
 	}
 end
 

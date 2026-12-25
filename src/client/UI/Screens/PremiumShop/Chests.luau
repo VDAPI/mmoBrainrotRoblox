@@ -28,6 +28,7 @@ local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -114,7 +115,12 @@ local function buy(chest: Chests.Chest, list: { ChestLogic.Outcome }, balance: n
 			local ok, err, id = Net.Invoke("PremiumChest", chest.key, ChestLogic.signature(list))
 			if not ok then
 				Sounds.play("error")
-				return false, Text.now(err or "error.internal")
+				local text = Text.now(err or "error.internal")
+				if err == "premium.error.oddsChanged" then
+					Toast.push(text, "error") -- the dialog closes: the new odds stand in the window behind it
+					return true, nil
+				end
+				return false, text
 			end
 			Sounds.play("coin")
 			for _, outcome in list do
@@ -473,6 +479,7 @@ function ChestsTab.build(scope: Scope, ctx: Cards.Ctx): { any }
 			if chest then
 				return contents(s, chest, l, ctx, function()
 					chosen:set(nil)
+					ctx.ScrollTop()
 				end)
 			end
 			local cards: { any } = {}
@@ -481,6 +488,7 @@ function ChestsTab.build(scope: Scope, ctx: Cards.Ctx): { any }
 					cards,
 					card(s, each, i, l, ctx, function()
 						chosen:set(each.key)
+						ctx.ScrollTop()
 					end)
 				)
 			end

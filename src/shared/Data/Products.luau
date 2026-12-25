@@ -191,7 +191,7 @@ local SHOP: { ShopEntry } = {
 	-- active character, x its level so every level gets the same share of its income. Small limits on purpose: at
 	-- level 70 the daily packs give ~28,000 gold (about 0.8 of one level's income, Data/ItemValue), the weekly ~70,000.
 	-- 2026-12-23 (owner: "gold too dear"): 50 / 100 / 300 -> 20 / 50 / 120 shards. Only the price fell: the gold and the
-	-- limits (4,500 x level a week, tests/paywall.spec) stay, so nobody can bring more gold into the game than before.
+	-- limits (4,500 x level a week, tests/paywall.spec) stay. 2026-12-25: chests add at most 1,400 x level a week (tests/chests.spec).
 	{ key = "gold_small", kind = "gold", cat = "gold", goldPerLevel = 100, price = 20, dailyLimit = 2 },
 	{ key = "gold_medium", kind = "gold", cat = "gold", goldPerLevel = 300, price = 50, dailyLimit = 1 },
 	{ key = "gold_large", kind = "gold", cat = "gold", goldPerLevel = 1000, price = 120, weeklyLimit = 1 },

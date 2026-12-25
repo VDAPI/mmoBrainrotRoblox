@@ -56,7 +56,12 @@ end
 
 function ChestOutcome.kindText(scope: Scope, outcome: ChestLogic.Outcome): Fusion.UsedAs<string>
 	local def = if outcome.kind == "cosmetic" then Cosmetics.get(outcome.id) else nil
-	return Text.T(scope, if def then `wardrobe.kind.{def.kind}` else `premium.chest.group.{outcome.group}`)
+	if def then
+		return Text.T(scope, `premium.chest.kind.{def.kind}`)
+	end
+	-- its clock starts at once: say so
+	local entry = Products.getShop(outcome.id)
+	return if entry and entry.kind == "autoPotion" then Text.T(scope, "premium.chest.running") else ""
 end
 
 -- The picture alone, centred in its parent, `size` px.

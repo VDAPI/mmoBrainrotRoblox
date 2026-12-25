@@ -332,8 +332,9 @@ local function openChest(player: Player, key: string, shown: number): (boolean, 
 		return false, "premium.error.oddsChanged"
 	end
 	-- room for whichever item may come, so the draw never fails after the payment
-	for _, item in ChestLogic.itemOutcomes(list) do
-		if not InventoryService.CanFit(player, { ItemRoll.makeStack(item.id, item.n, InventoryService.NewUid()) }) then
+	for _, each in list do
+		local goods = if each.kind == "shop" then Products.getShop(each.id) else nil
+		if goods and goods.kind == "item" and not InventoryService.CanFit(player, { shopItem(goods) }) then
 			return false, "inventory.full"
 		end
 	end

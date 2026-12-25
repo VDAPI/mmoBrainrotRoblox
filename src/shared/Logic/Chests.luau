@@ -3,14 +3,13 @@
 -- rule and the draw. The window and the server call the same `outcomes`, so the odds on the screen are the odds of the
 -- draw; `signature` of the list goes with the purchase and the server refuses it when the list changed meanwhile.
 -- Roblox's rules for paid random items kept here: a reward the player could not use is never in the list (an owned
--- cosmetic, another class's outfit, a look of a mount they do not have, Auto Potions time for who has it forever) and
--- the chances of the rest are raised in proportion.
+-- cosmetic, another class's outfit, a look of a mount they do not have, Auto Potions time for who has it forever), and a
+-- chest worth less than its price on average for this player is not sold to them.
 
 local CharacterLook = require("./CharacterLook")
 local Chests = require("../Data/Chests")
 local CosmeticRules = require("./CosmeticRules")
 local Cosmetics = require("../Data/Cosmetics")
-local Items = require("../Data/Items")
 local Premium = require("./Premium")
 local Products = require("../Data/Products")
 local Rng = require("./Rng")
@@ -47,7 +46,7 @@ function ChestLogic.usable(def: Cosmetics.Def, ctx: Context): boolean
 		return false
 	end
 	if def.kind == "outfit" then
-		return CharacterLook.allowed(def, ctx.classId)
+		return Chests.outfitStays(def.id) and CharacterLook.allowed(def, ctx.classId)
 	elseif def.kind == "mountskin" then
 		return def.mount ~= nil and ctx.mounts[def.mount] ~= nil
 	end
@@ -79,29 +78,39 @@ local function idsOf(group: Chests.Group, ctx: Context): ({ string }, "shop" | "
 	return out, "shop"
 end
 
--- Everything this player can draw from the chest now, in the order of its groups; the chances add up to 1. Empty when
+-- Everything this player can draw from the chest now, in the order of its groups; the chances add up to 1. The share of
+-- a group with nothing left goes to the nearest plainer one (to the first with something when there is none). Empty when
 -- nothing is left for them.
 function ChestLogic.outcomes(chest: Chests.Chest, ctx: Context): { Outcome }
-	local out: { Outcome } = {}
-	local total = 0
+	type Share = { group: Chests.Group, ids: { string }, kind: "shop" | "cosmetic", weight: number }
+	local shares: { Share } = {}
+	local loose = 0
 	for _, group in chest.groups do
 		local ids, kind = idsOf(group, ctx)
 		if #ids > 0 then
-			total += group.weight
-			for _, id in ids do
-				local outcome: Outcome = {
-					id = id,
-					kind = kind :: "shop" | "cosmetic",
-					group = group.id,
-					tier = group.tier,
-					chance = group.weight / #ids,
-				}
-				table.insert(out, outcome)
-			end
+			table.insert(
+				shares,
+				{ group = group, ids = ids, kind = kind :: "shop" | "cosmetic", weight = group.weight + loose }
+			)
+			loose = 0
+		elseif #shares > 0 then
+			shares[#shares].weight += group.weight
+		else
+			loose += group.weight
 		end
 	end
-	for _, outcome in out do
-		outcome.chance /= total
+	local out: { Outcome } = {}
+	for _, share in shares do
+		for _, id in share.ids do
+			local outcome: Outcome = {
+				id = id,
+				kind = share.kind,
+				group = share.group.id,
+				tier = share.group.tier,
+				chance = share.weight / #share.ids / 100,
+			}
+			table.insert(out, outcome)
+		end
 	end
 	return out
 end
@@ -127,6 +136,25 @@ function ChestLogic.entryOf(chest: Chests.Chest): Products.ShopEntry
 	}
 end
 
+-- What the outcome costs when bought directly (Dragon Shards).
+function ChestLogic.worth(outcome: Outcome): number
+	if outcome.kind == "cosmetic" then
+		local def = Cosmetics.get(outcome.id)
+		return if def then def.price else 0
+	end
+	local entry = Products.getShop(outcome.id)
+	return if entry then entry.price else 0
+end
+
+-- What a draw is worth on average.
+function ChestLogic.average(list: { Outcome }): number
+	local sum = 0
+	for _, outcome in list do
+		sum += outcome.chance * ChestLogic.worth(outcome)
+	end
+	return sum
+end
+
 function ChestLogic.canBuy(
 	chest: Chests.Chest,
 	account: Premium.ShopAccount,
@@ -134,7 +162,7 @@ function ChestLogic.canBuy(
 	randomRestricted: boolean,
 	list: { Outcome }
 ): (boolean, string?)
-	if #list == 0 then
+	if ChestLogic.average(list) < chest.price then
 		return false, "premium.error.chestEmpty"
 	end
 	return Premium.canBuy(ChestLogic.entryOf(chest), account, now, randomRestricted)
@@ -150,28 +178,6 @@ function ChestLogic.pick(list: { Outcome }, roll: number): Outcome?
 		end
 	end
 	return list[#list]
-end
-
--- What the outcome costs when bought directly (Dragon Shards).
-function ChestLogic.worth(outcome: Outcome): number
-	if outcome.kind == "cosmetic" then
-		local def = Cosmetics.get(outcome.id)
-		return if def then def.price else 0
-	end
-	local entry = Products.getShop(outcome.id)
-	return if entry then entry.price else 0
-end
-
--- The items the backpack must have room for, whichever outcome comes: { item id, n } of every item outcome.
-function ChestLogic.itemOutcomes(list: { Outcome }): { { id: string, n: number } }
-	local out = {}
-	for _, outcome in list do
-		local entry = if outcome.kind == "shop" then Products.getShop(outcome.id) else nil
-		if entry and entry.kind == "item" and entry.itemId and Items.get(entry.itemId) then
-			table.insert(out, { id = entry.itemId, n = entry.n or 1 })
-		end
-	end
-	return out
 end
 
 -- A chance as a percentage without "%": four more digits than its first one, as Roblox asks for long decimals

@@ -25,7 +25,10 @@ export type Props = {
 
 local FOV = 30
 local CENTRE = Vector3.new(0, 0.8, 0)
-local DISTANCE = 5.3
+local DISTANCE = 5.6
+-- farther when the lid opens: it swings up
+local OPEN_CENTRE = Vector3.new(0, 1.05, 0)
+local OPEN_DISTANCE = 6.8
 -- three quarters from the front (the chest's front looks at -Z)
 local YAW = math.pi + math.rad(28)
 local PITCH = math.rad(18)
@@ -41,7 +44,7 @@ local function ChestFigure(scope: Scope, props: Props): ViewportFrame
 		Ambient = FigureLight.AMBIENT,
 		LightColor = FigureLight.COLOR,
 	}) :: ViewportFrame
-	local built = LootModel.chest(Rarities.get(props.Chest.tier).color, props.Chest.paint)
+	local built = LootModel.chest(Rarities.get(props.Chest.tier).color, props.Chest.paint, props.Chest.trim)
 	built.model.Parent = viewport
 	local camera = Instance.new("Camera")
 	camera.FieldOfView = FOV
@@ -57,8 +60,10 @@ local function ChestFigure(scope: Scope, props: Props): ViewportFrame
 			built.setOpen(Fusion.peek(angle))
 		end)
 	end
-	local from = CFrame.fromEulerAnglesYXZ(-PITCH, YAW, 0):VectorToWorldSpace(Vector3.new(0, 0, DISTANCE))
-	camera.CFrame = CFrame.lookAt(CENTRE + from, CENTRE)
+	local from = CFrame.fromEulerAnglesYXZ(-PITCH, YAW, 0)
+		:VectorToWorldSpace(Vector3.new(0, 0, if open ~= nil then OPEN_DISTANCE else DISTANCE))
+	local centre = if open ~= nil then OPEN_CENTRE else CENTRE
+	camera.CFrame = CFrame.lookAt(centre + from, centre)
 	viewport.LightDirection = FigureLight.direction(camera.CFrame)
 	return viewport
 end

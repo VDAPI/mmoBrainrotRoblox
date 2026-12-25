@@ -40,6 +40,7 @@ export type Ctx = {
 	ShowModal: (spec: any) -> (),
 	OpenWardrobe: (start: { kind: string?, try: string? }?) -> (),
 	Select: (tab: string) -> (),
+	ScrollTop: () -> (), -- the tab shows other contents: back to its beginning
 	OpenVip: (() -> ())?, -- S121: the VIP window
 	OpenSeason: (() -> ())?, -- S152b: the season pass window
 	BuySeason: (() -> ())?, -- S152b: the purchase dialog of the season pass's premium track (UI/SeasonPassBuy)
