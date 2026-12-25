@@ -52,7 +52,7 @@ PAL = {
     'zeliwo': '#2E2C2C', 'zupa': '#7A7A3A', 'rzepa': '#D8C8B8', 'rzepa_l': '#5E8A3A', 'kamien': '#8E8C88',
     'kamien2': '#6E6C68', 'popiol': '#3A3532', 'skala': '#7A766C', 'skala2': '#68645B', 'mech': '#55713C',
     'ziemia': '#5E4C38', 'liscie': '#6E7A3A', 'liscie2': '#8A7A3A', 'ubranie_b': '#D9D0B8', 'plotno': '#B9AC8C', 'plotno2': '#9A8A68',
-    'bloto': '#66523C', 'bloto2': '#594733', 'sloma': '#B49A58', 'mech_c': '#4A6436',
+    'bloto': '#64513C', 'bloto2': '#5D4B37', 'sloma': '#B49A58', 'mech_c': '#4A6436',
     # light
     'ogien': '#FFB35C', 'plomien': '#FF7A1F', 'plomien2': '#FFD27A', 'ref': '#FF00FF',
 }
@@ -275,7 +275,7 @@ def crate(c, s=2.4, rz=0.0, rot=None, m='deski'):
 
 def sack(c, s=1.0, rot=(0, 0, 0), seed=0, m='worek'):
     x, y, z = c
-    blob(m, (x, y, z + 0.9 * s), (0.95 * s, 0.85 * s, 0.95 * s), seed, 12, rot)
+    blob(m, (x, y, z + 0.9 * s), (0.95 * s, 0.85 * s, 0.95 * s), seed, 10, rot)
     cyl(m, (x, y, z + 1.6 * s), 0.35 * s, 0.6 * s, 5, 0.5 * s, rot)
     cyl('lina', (x, y, z + 1.65 * s), 0.38 * s, 0.14 * s, 5, None, rot)
 
@@ -730,7 +730,7 @@ def fringe(p0s, mats, seed, drop=0.9, n=2):
 # ---------------------------------------------------------------- floors: thin, never on one plane with the ground
 def ground_z(x, y):
     """Just over the game's ground: level in the yard, a hair higher round it."""
-    return 0.15 if math.hypot(x, y + 5) < 27 else 0.23
+    return 0.15 if math.hypot(x, y + 5) < 27 else 0.2
 
 
 def yard_floor():
@@ -744,6 +744,8 @@ def yard_floor():
     for i in range(n):
         a = 2 * math.pi * i / n
         w = 0.88 + 0.06 * math.sin(5 * a + lump[0]) + 0.05 * math.sin(9 * a + lump[1]) + rr.uniform(-0.025, 0.025)
+        if abs(56 * math.cos(a)) < 11 and math.sin(a) < 0:
+            w = 0.9
         edge.append(Vector((56 * w * math.cos(a), -3 + 43 * w * math.sin(a))))
     pts = list(edge)
     for _ in range(4000):
@@ -756,19 +758,19 @@ def yard_floor():
         t = [v[k] for k in t]
         if (t[1] - t[0]).cross(t[2] - t[0]).z < 0:
             t.reverse()
-        face('ziemia' if rr.random() < 0.12 else 'bloto2' if rr.random() < 0.3 else 'bloto', [t])
+        face('bloto2' if rr.random() < 0.35 else 'bloto', [t])
     for a, b in zip(v[:n], v[1:n] + v[:1]):
         c = Vector((0, -3, 0))
         p, q = c + (a - c) * 1.03, c + (b - c) * 1.03
         face('bloto2', [(a, (p.x, p.y, -0.12), (q.x, q.y, -0.12), b)])
     # the way out to the road, laid on from the rim (its first row under the skin's)
-    rows = [(-38.0, 4.4), (-43.5, 4.6), (-48.5, 5.0), (-53.0, 4.2), (-57.5, 3.4)]
-    pts = [[Vector((u * w + rr.uniform(-0.5, 0.5), y + rr.uniform(-0.4, 0.4), z)) for u, z in ((-1.12, -0.1), (-0.9, 0.235), (0.05, 0.26), (0.92, 0.235), (1.14, -0.1))]
+    rows = [(-38.6, 4.2), (-43.6, 4.4), (-48.0, 5.2), (-52.6, 4.4), (-58.5, 2.6)]
+    pts = [[Vector((u * w + rr.uniform(-0.5, 0.5), y + rr.uniform(-0.4, 0.4), z)) for u, z in ((-1.4, 0.0), (-0.85, 0.17), (0.05, 0.21), (0.87, 0.17), (1.42, 0.0))]
            for y, w in rows]
     for v in pts[0]:
         v.z = -0.05
     for v in pts[-1]:
-        v.z = -0.1
+        v.z = 0.0
     for r0, r1 in zip(pts, pts[1:]):
         for i in range(4):
             face('bloto2' if rr.random() < 0.4 else 'bloto', [(r0[i], r1[i], r1[i + 1]), (r0[i], r1[i + 1], r0[i + 1])])
@@ -1015,7 +1017,7 @@ def disc(c, n, r=0.2, t=0.07, m='zloto', seed=0):
     face(m, [hi] + [(lo[i], lo[(i + 1) % k], hi[(i + 1) % k], hi[i]) for i in range(k)])
 
 
-def gold_heap(x, y, rx, ry, h, seed, coins=30, seg=14, rows=4, rz=0.0):
+def gold_heap(x, y, rx, ry, h, seed, coins=30, seg=14, rows=4, rz=0.0, mats=('zloto', 'zloto_c')):
     """A heap of coins: a lumpy hill of two golds, loose coins on its skin and at its foot."""
     rr = random.Random(seed)
     c, s = math.cos(rz), math.sin(rz)
@@ -1043,9 +1045,9 @@ def gold_heap(x, y, rx, ry, h, seed, coins=30, seg=14, rows=4, rz=0.0):
             else:
                 tr = [(a, b, g[j + 1][(i + 1) % seg]), (a, g[j + 1][(i + 1) % seg], g[j + 1][i])]
             for t in tr:
-                face('zloto' if rr.random() < 0.68 else 'zloto_c', [t])
+                face(mats[0] if rr.random() < 0.68 else mats[1], [t])
     for i in range(seg):
-        face('zloto' if i % 3 else 'zloto_c', [(g[-1][i], g[-1][(i + 1) % seg], top)])
+        face(mats[0] if i % 3 else mats[1], [(g[-1][i], g[-1][(i + 1) % seg], top)])
     for k in range(coins):
         a, q = rr.uniform(0, 6.28), rr.uniform(0.15, 1.12)
         if q >= 0.97:
@@ -1076,7 +1078,7 @@ def coin_sack(c, s=0.8, seed=0, open_=False, m='worek'):
     if not open_:
         sack(c, s, (0, 0, seed * 1.3), 700 + seed, m)
         return
-    blob(m, (x, y, z + 0.75 * s), (1.0 * s, 0.92 * s, 0.85 * s), 700 + seed, 12)
+    blob(m, (x, y, z + 0.75 * s), (1.0 * s, 0.92 * s, 0.85 * s), 700 + seed, 10)
     cyl(m, (x, y, z + 1.2 * s), 0.62 * s, 0.35 * s, 8, 0.78 * s)
     cyl('zloto', (x, y, z + 1.45 * s), 0.66 * s, 0.3 * s, 7, 0.2 * s)
 
@@ -1227,7 +1229,7 @@ def palisade():
             c = (a + b) / 2
             with place((c.x, c.y, 0), rz=math.atan2((b - a).y, (b - a).x)):
                 L = (b - a).length / 2 + 0.2
-                solid(-L, L, -0.6, 0.6, -0.5, 6.5)
+                solid(-L, L, -0.6, 0.6, -0.5, 9)
 
 
 # ---------------------------------------------------------------- the gate: a goblin's head made of a stolen boat
@@ -1472,10 +1474,10 @@ def throne():
                     blob('klejnot_n' if s < 0 else 'klejnot_z', (0, 0, 2.25), (0.32, 0.32, 0.34), 60 + s, 9)
             # the back: a door for a board, the wheel over it, rays of cutlery and oars round the wheel
             with place((0, 1.15, 0.6), rx=-0.07):
-                boxr('farba_f', -1.35, 1.35, -0.16, 0.16, 0, 5.0)
+                boxr('farba_f', -1.35, 1.35, -0.16, 0.16, 0, 3.9)
                 boxr('aksamit', -0.95, 0.95, -0.3, -0.15, 0.7, 3.4)
-                boxr('zloto_c', -1.5, -1.25, -0.22, 0.22, 0, 5.2)
-                boxr('zloto_c', 1.25, 1.5, -0.22, 0.22, 0, 5.2)
+                boxr('zloto_c', -1.5, -1.25, -0.22, 0.22, 0, 4.1)
+                boxr('zloto_c', 1.25, 1.5, -0.22, 0.22, 0, 4.1)
                 with place((0, 0.3, 5.0)):
                     with place((0, 0, 0), rx=math.pi / 2):
                         cartwheel(2.15, 'zloto_c', 9, 0.24)
@@ -1488,7 +1490,7 @@ def throne():
                         hull('cien', [(u - 0.13, y, -0.22 - 0.1 * (1 - (u / 0.5) ** 2)) for y in (-0.5, -0.4)] + [(u + 0.13, y, -0.22 - 0.1 * (1 - (u / 0.5) ** 2)) for y in (-0.5, -0.4)] +
                              [(u, y, -0.5 - 0.12 * (1 - (u / 0.5) ** 2)) for y in (-0.5, -0.4)])
                     for k in range(7):                                   # the rays: ladles, oars and pans by turns
-                        a = math.radians(0 + 30 * k)
+                        a = math.radians(12 + 26 * k)
                         c, s = math.cos(a), math.sin(a)
                         r1 = 3.6 if k % 2 else 4.2
                         beam(('srebro', 'zloto')[k % 2], (2.1 * c, 0, 2.1 * s), (r1 * c, 0, r1 * s), 0.12, 0.22)
@@ -1619,14 +1621,14 @@ def court():
     G = 'podloga'
     n = 12
     with place((cx + 0.3, cy + 0.2, 0), rz=0.2):
-        R_ = [(0.0, 'dywan'), (3.0, 'aksamit2'), (4.0, 'dywan2'), (4.7, None)]
+        R_ = [(0.0, 'dywan2'), (1.3, 'aksamit2'), (2.9, 'lata_r'), (3.7, 'aksamit2'), (4.7, None)]
         for (r0, m), (r1, _) in zip(R_, R_[1:]):
             for i in range(n):
                 p = [(q * math.cos(b * math.tau / n), q * math.sin(b * math.tau / n), 0.33) for q, b in ((r0, i), (r1, i), (r1, i + 1), (r0, i + 1))]
                 face(m, [p if r0 > 0 else [p[0], p[1], p[2]]])
         for i in range(n):
             a0, a1 = i * math.tau / n, (i + 1) * math.tau / n
-            face('dywan2', [((4.75 * math.cos(a0), 4.75 * math.sin(a0), -0.1), (4.75 * math.cos(a1), 4.75 * math.sin(a1), -0.1),
+            face('aksamit2', [((4.75 * math.cos(a0), 4.75 * math.sin(a0), -0.1), (4.75 * math.cos(a1), 4.75 * math.sin(a1), -0.1),
                             (4.7 * math.cos(a1), 4.7 * math.sin(a1), 0.33), (4.7 * math.cos(a0), 4.7 * math.sin(a0), 0.33))])
     for x, y, q in ((3.0, -12.0, 1), (18.0, -14.6, 2), (21.8, 2.0, 3), (2.6, 1.6, 4)):
         straw(x, y, 1.1, q)
@@ -1791,7 +1793,7 @@ def house_tower():
 
 def house_tent():
     """The washerwoman's whole line, sewn into one tent."""
-    mats = ('plotno2', 'lata_r', 'lata_z', 'plotno2', 'lata_z', 'lata_n')
+    mats = ('plotno2', 'lata_m', 'lata_z', 'plotno2', 'lata_n', 'lata_r')
     H, r = 8.6, 4.5
     cloth(lambda u, v: ((0.25 + r * v ** 1.1) * math.cos(-1.35 - u * (math.tau - 0.42)) + 0.5 * (1 - v), (0.25 + r * v ** 1.1) * math.sin(-1.35 - u * (math.tau - 0.42)),
                         H * (1 - v) ** 0.92 + (0.25 * math.cos(u * 44) if v > 0.95 else 0)), 10, 4, mats, 51, 0.14, False, True)
@@ -2051,7 +2053,7 @@ def den():
     for k, (x, y, a, b, h) in enumerate(ridge):
         boulder('skala' if k % 2 else 'skala2', (x, y, -0.4), (a, b, h), 900 + k)
     # the mouth: a vault of boulders, dark in its depth
-    for k, (x, y, z, a, b, h) in enumerate(((-7.3, 42.6, -0.4, 3.2, 3.4, 6.6), (7.4, 42.6, -0.4, 3.2, 3.4, 6.2), (0.0, 44.6, 8.0, 7.2, 3.6, 4.6))):
+    for k, (x, y, z, a, b, h) in enumerate(((-8.0, 43.2, -0.4, 4.0, 3.8, 10.6), (8.2, 43.4, -0.4, 4.0, 3.8, 10.0), (0.0, 44.8, 7.9, 8.6, 4.0, 5.4))):
         boulder('skala2' if k == 2 else 'skala', (x, y, z), (a, b, h), 930 + k)
     hull('cien', [(x, y, z) for x in (-5.4, 5.4) for y in (47.0, 48.6) for z in (-0.2, 9.0)])
     for s in (-1, 1):
@@ -2136,7 +2138,7 @@ def yard():
                  (18.4, 1.4), (6.4, -9.8), (25.6, 9.6), (0.6, -49.6), (2.0, -55.0)], 4)
     G = 'drobiazgi'
     # along the edges: chests, barrels, a pile of boots, a stack of chairs, wheels leaning on the fence
-    for x, y, rz, s in ((-23.2, 14.0, 0.8, 0.85), (-38.6, 2.4, 1.2, 0.8)):
+    for x, y, rz, s in ((-38.6, 2.4, 1.2, 0.8),):
         chest((x, y, 0), rz, s)
         solid(x - 0.9, x + 0.9, y - 0.9, y + 0.9, 0, 1.6)
     for x, y, h, r in ((-36.0, -26.6, 2.1, 0.8), (40.4, -27.4, 2.1, 0.8), (22.6, -39.0, 2.1, 0.8), (-26.0, -40.0, 2.1, 0.8), (42.0, 23.0, 2.1, 0.8),
@@ -2146,22 +2148,12 @@ def yard():
     for x, y, s, rz in ((-23.6, -40.6, 1.6, 0.3), (-24.8, -38.4, 1.3, 0.1), (24.6, -38.6, 1.6, 0.4), (-9.6, 36.4, 1.6, 0.4), (-8.4, 34.8, 1.3, 0.1)):
         crate((x, y, s / 2 - 0.02), s, rz)
         solid(x - s / 2 - 0.1, x + s / 2 + 0.1, y - s / 2 - 0.1, y + s / 2 + 0.1, 0, s)
-    with place((-24.6, 11.0, 0), rz=0.9):       # chairs stacked by somebody with no notion of chairs
-        chair('drewno', 'lata_n')
-        with place((0.2, 0.0, 1.3), rz=0.6, rx=0.12):
-            chair('farba_z', 'lata_m')
-        solid(-0.8, 0.8, -0.8, 0.8, 0, 3.0)
-    with place((-27.0, 19.6, 0), rz=0.5):       # the signpost of three villages, all of it stolen: shop signs up one post
+    with place((-28.4, 17.4, 0), rz=0.6):       # the signpost of three villages, all of it stolen: shop signs up one post
         limb('belki', (0, 0.2, -0.4), (0.25, 0.2, 7.4), 0.32, 0.26, 6)
         for k, (kind, m, z) in enumerate((('but', 'farba_n', 6.0), ('ryba', 'deski_c', 4.1), ('kufel', 'farba_z', 2.3))):
             with place((0.1 * (3 - k), -0.15, z), ry=(0.1, -0.12, 0.07)[k], rz=(0.15, -0.2, 0.1)[k]):
                 sign(kind, 2.5 - 0.2 * k, 1.5, m)
         solid_cyl(0, 0.2, 0.7, 0, 7)
-    with place((25.4, 26.0, 0), rz=-0.5):       # a pile of wheels
-        for k in range(4):
-            with place((0.15 * k, -0.1 * k, 0.16 + 0.3 * k), rx=0.04 * k):
-                cartwheel(1.6 - 0.12 * k, ('kolo', 'farba_n', 'kolo', 'farba_z')[k], 7, 0.24)
-        solid_cyl(0, 0, 1.6, 0, 1.3)
     for k, (x, y) in enumerate(((-10.8, -41.8), (10.6, -40.8), (-28.4, -25.0), (-28.6, 0.6), (-19.0, 9.6), (-29.4, 26.4), (-6.6, 38.0), (30.4, 19.4), (27.6, -22.6), (41.0, 5.6), (27.0, 33.0))):
         pole_lamp(x, y, 4.2 + 0.3 * (k % 3))
         solid_cyl(x, y, 0.3, 0, 4.4)
@@ -2169,6 +2161,37 @@ def yard():
     for k, (x, y, h, rz) in enumerate(((-7.4, 9.4, 11.0, 2.9), (27.6, 12.0, 10.0, 0.2), (-30.4, 32.6, 9.5, 0.5), (28.6, 36.0, 9.0, 2.6))):
         pennant(x, y, h, rz, (('lata_f', 'lata_m', 'lata_n'), ('lata_z', 'plotno', 'lata_m'), ('lata_n', 'plotno2', 'lata_f'), ('lata_m', 'lata_z', 'lata_n'))[k], 90 + k)
         solid_cyl(x, y, 0.3, 0, 9)
+
+
+def junk_hill():
+    """What nobody has found a use for yet: a hill of the Meadows' furniture, wheels and pots, higher than two men."""
+    global G
+    G = 'graty'
+    x, y = -25.4, 12.6
+    gold_heap(x, y, 4.8, 4.2, 3.4, 61, 0, 11, 3, 0.4, ('deski_c', 'worek2'))
+    with place((x - 0.6, y - 0.4, 2.7), rz=0.6, rx=-0.3, ry=0.22):
+        dresser(2.6, 1.4, 2.6, 'farba_z', 3, (0.3, 0.7, 0))
+    with place((x + 2.2, y - 2.2, 1.0), rz=0.35, rx=-0.55):
+        bed_end(3.0, 2.6, 'drewno', 'lata_f', 2)
+    with place((x - 2.9, y - 2.4, 1.45), rz=-0.5, rx=math.pi / 2 - 0.45):
+        cartwheel(1.7, 'kolo')
+    with place((x + 1.6, y + 0.4, 2.9), rz=1.2, rx=math.pi / 2 - 0.9):
+        cartwheel(1.25, 'farba_n')
+    with place((x + 0.5, y + 1.2, 3.2), rz=-0.4, ry=0.3):
+        chair('drewno', 'lata_m')
+    barrel((x + 3.4, y + 1.4, 0.75), 2.0, 0.78, (1.45, 0, 0.9))
+    with place((x - 3.0, y + 1.4, 1.2), rz=0.4, ry=-0.35):         # a still, its coil bent
+        blob('miedz', (0, 0, 0.8), (1.1, 1.1, 1.0), 88, 14)
+        limb('miedz', (0, 0, 1.6), (0.2, 0, 2.8), 0.4, 0.2, 7)
+        limb('miedz', (0.15, 0, 2.7), (-1.5, -0.4, 2.2), 0.19, 0.12, 6)
+    with place((x + 0.2, y - 3.4, 0.6), rz=0.2, rx=-0.7):
+        door(2.2, 4.0, 'farba_n')
+    with place((x - 0.9, y - 0.6, 5.35), ry=0.3, rz=0.5):
+        cyl('blacha', (0, 0, 0), 0.7, 0.75, 8, 0.85)
+    solid_cyl(x, y, 4.2, 0, 1.7)
+    solid_cyl(x - 0.2, y - 0.2, 2.7, 0, 3.4)
+    solid(x - 1.9, x + 0.9, y - 1.6, y + 1.0, 0, 5.2)
+    solid(x - 1.4, x + 3.8, y - 3.8, y - 1.6, 0, 2.6)
 
 
 def build_all():
@@ -2186,6 +2209,7 @@ def build_all():
     den()
     traps_v03()
     yard()
+    junk_hill()
 
 
 # ---------------------------------------------------------------- render-only stand-ins: goblins (not in the GLB)
@@ -2370,7 +2394,7 @@ def render_all():
     sc.render.resolution_percentage = int(arg('--pct', '100'))
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
-    sc.view_settings.exposure = float(arg('--exposure', '0.35'))
+    sc.view_settings.exposure = float(arg('--exposure', '0.85'))
     setup_world()
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
     sun.data.energy = 2.4
@@ -2395,10 +2419,10 @@ def render_all():
     sc.collection.objects.link(cam)
     sc.camera = cam
     shots = [
-        ((9.0, -100.0, 13.0), (-0.5, -20.0, 8.0), 31),      # (1) from the road: the gate's head, the canopy behind it
+        ((7.0, -86.0, 11.5), (-0.5, -20.0, 7.0), 30),      # (1) from the road: the gate's head, the canopy behind it
         ((-17.0, -39.0, 9.0), (6.0, 6.0, 6.2), 24),          # (2) inside: the yard, the court, the hoard
         ((0.5, -21.5, 8.0), (12.0, 8.0, 5.0), 24),           # (3) the Elite's place before the throne
-        ((40.0, -92.0, 84.0), (0.0, -1.0, 0.0), 33),         # (4) from above
+        ((30.0, -84.0, 82.0), (0.0, -3.0, 0.0), 33),         # (4) from above
     ]
     if arg('--view'):
         v = [[float(q) for q in p.split(',')] for p in arg('--view').split(';')]

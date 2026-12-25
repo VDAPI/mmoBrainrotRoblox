@@ -1,4 +1,49 @@
-# Wpisy do plików wspólnych: swiat.oboz-goblinow v02
+# Wpisy do plików wspólnych: swiat.oboz-goblinow v03
+
+v03 zastępuje v02 po przeglądzie krytyków (75 pkt). Pliki i rendery v01 i v02 zostają; skrypt v02 jest w historii gita tego
+pliku.
+
+## Cztery najsłabsze rzeczy w v02 (z podglądu z oczu gracza) i co jest zamiast nich
+1. **Skarb ginął**: dwa gładkie stożki i fotel na skrzyni. Teraz wzgórze złota (28 × 14 j.) z zegarem, harfą, lustrem, portretem,
+   popiersiem i wanną monet, schody z wysuniętych szuflad na tron ze skrzyni, drzwi i koła od wozu, nad tym łatana płachta
+   zszyta ze wszystkiego (szczyt ok. 27 st. w grze), widoczna znad bramy.
+2. **Dziesięć podobnych chat.** Teraz osiem różnych: beczka browarna, dom z samych drzwi, krzywa wieża z trzech pięter, łatany
+   namiot, wóz handlarza bez koła, nora w darni z obręczą koła, wiata pod blachą, chata na palach. Do tego kradziony stragan.
+3. **Pusty trawnik z wielkimi monetami.** Teraz wydeptana ziemia (jedna powierzchnia, bez warstw), dywany od bramy do tronu,
+   słoma, deski, góra gratów (−25, 13), wózek z nocnym łupem (18, −31), kuchnia z kanapą. Monety są mniejsze o jedną trzecią.
+4. **Brama jak szubienica z garnkami, Elita na środku placu.** Brama to głowa goblina z łodzi wiosłowej na szafie i na postawionym
+   wozie (zęby, tace jako oczy, uszy z łat). Elita ma własny krąg z ogrodzeniem z łóżek, burt, drzwi i kół, przed tronem.
+
+## Kit / import
+- `v03.glb` (Y w górę), 31 914 trójkątów, 26 obiektów `oboz_<element>` (największy ok. 2,7 tys.) i znacznik
+  `oboz_goblinow__ref`: `palisada`, `lupy_palisady`, `brama`, `czatownia`, `zloto`, `skarb`, `tron`, `baldachim`, `krag`,
+  `chata_tun`, `chata_doors`, `chata_tower`, `chata_tent`, `chata_wagon`, `chata_turf`, `chata_deski`, `stragan`, `woz`, `kociol`,
+  `kuchnia`, `nora`, `pulapki`, `podloga`, `graty`, `drobiazgi`, `choragwie`.
+- Ścianki, których nikt nie zobaczy (spody, wnętrza brył), usuwa `cull_hidden`.
+- Nazwa w grze bez zmian: `world_goblin_camp_01`. Nowe klucze: `farba_z`, `farba_f`, `plotno`, `plotno2`, `bloto`, `bloto2`,
+  `sloma`, `mech_c`. Zniknęły: `farba_c`, `ubranie_c` (czerwienie). Aksamit jest śliwkowy, klejnot `klejnot_r` bursztynowy.
+- Początek, zwrot i wysokość podstawy jak w v02. Obrys x −61,0…60,7, y −58,8…61,2, wys. 22,2.
+- Gra stawia model w skali 1,5, gracz (5 st.) ma tu 3,33 j. W grze: drzwi 6,4 st., beczka 3,1, skrzynia 2,4, płot kręgu 3,7.
+
+## Dane miejsca
+- `Data/WorldModels` (`goblin_camp`): bez zmian (skala, pady, `plaza`, `gate`, `door`, `elite`).
+- `Data/WorldModels/Dressing`: cztery ozdoby (`palisada`, `kosci`, `stol`, `drzewo`) usunięte, stały w nowym modelu; liczba
+  ozdób w `worldmodels_dressing.spec` 83 → 79.
+- Pomiar w grze: plac 25,0 (cel 24), krąg Elity 19,1 (cel 18), wejście 16, z placu do Elity 16.
+
+## Kolizje i światła
+- Kolizje zapisuje sam `build.py` podczas budowania (`solid`, `solid_cyl`, lista `SOLIDS`), a czyta je `goblin_solids()` w
+  `tools/kit/world_models.py`. Czatownie i ich drabiny: `goblin_lookouts()`, bez zmian (podłogi 14,36 i 11,05).
+- Światła: `goblin_lights()` (ogień kuchni, blask nad skarbem i w jaskini, 11 pochodni, latarnie, okna).
+
+## Rozgrywka
+- Brama (0, −45), przejście 11. Plac wokół (−10, −25). Krąg Elity (12, −5): wejście z placu od południowego zachodu, drugie od kuchni
+  na wschodzie, cała północ otwarta na tron. Tron herszta (10, 18): po szufladach da się wejść na podest 3,3 j.
+- Totem z generatora stoi jak dotąd w (−14, −2), kotwica `totem_goblin` przed nim jest wolna.
+- Jaskinia (0, 41), nory (−19,5, 40) i (21, 40), kuchnia (37, −10), stragan (−34, −9).
+- Gobliny i czerwony gracz są tylko na renderach.
+
+# (archiwum) v02
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. v02 zastępuje v01 (ocena 22:
 „Bardzo małe, większe i w środku potwory”).
