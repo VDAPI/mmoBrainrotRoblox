@@ -18811,3 +18811,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `Data/FilmScenes`, `Logic/FilmStage`, `Admin/FilmStage`, `Admin/FilmFigure` (wydzielone z `FilmActors`), `client/Film/Stage`, `FilmController`, `DungeonService.ForceStop`, `PetController` i `AnimationController` (figury), `CombatFxController` (bez napisów nad ukrytą postacią). Test `filmscenes.spec`. Bez Studio.
 - Po krytyku: posągi strażników w kapturach bez złotego kręgu, domknięte naroża dachów bram, brązowe daszki Placu Próby. Limity
   trójkątów miasta (`townperf`) w górę o mniej niż 0,1% (nowe twarze i dłonie posągów, naroża dachów).
+
+## Miasto R39 (2026-12-25)
+- Przegląd budynków z góry, z tyłu i od dołu, z jednostronnymi ścianami jak w Roblox. Cofnięte pięć błędnych odwróceń z R38; plandeka wozu na Rynku patrzy na zewnątrz, a jej wnętrze nie przebija przy brzegu.
+- Pliki: `art/zespol/miasto/okna/odwroc.py`, `art/zespol/miasto/rynek-zycie/build.py`, 6 GLB i `CO-WGRAC-miasto-R39.txt` w `art/zespol/miasto/do_importu`.

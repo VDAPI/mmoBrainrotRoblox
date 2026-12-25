@@ -1,0 +1,8 @@
+Miasto R39 (2026-12-25), 6 modeli, zwykly Import 3D, PODMIEN te same nazwy w Kit.city (stare usun).
+Piec pierwszych bylo juz w paczce R38 z bledem: jesli R38 jest wgrane, wgraj je jeszcze raz.
+city_tower_04.glb
+city_gate_04.glb
+city_guardhouse_01.glb
+city_trainingyard_01.glb
+city_fame_03.glb
+city_rynek_wagon_01.glb
