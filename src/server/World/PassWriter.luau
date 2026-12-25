@@ -17,6 +17,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BuildClock = require(script.Parent.BuildClock)
 local TerrainWriter = require(script.Parent.TerrainWriter)
 local TownTerrainWriter = require(script.Parent.TownTerrainWriter)
 
@@ -24,6 +25,7 @@ local Shared = ReplicatedStorage.Shared
 local Log = require(Shared.Util.Log)
 local PassGap = require(Shared.Logic.PassGap)
 local PassTerrain = require(Shared.Logic.PassTerrain)
+local Steps = require(Shared.Logic.Steps)
 local WorldLayout = require(Shared.Data.WorldLayout)
 local WorldSeam = require(Shared.Logic.WorldSeam)
 local WorldWays = require(Shared.Data.WorldWays)
@@ -163,7 +165,7 @@ function PassWriter.writeAll(root: Instance, pace: (() -> ())?): number
 		if not pass or not WorldLayout.isOpen(way.from) or not WorldLayout.isOpen(way.to) then
 			continue
 		end
-		local started = os.clock()
+		local started = BuildClock.now()
 		local blocks, writing = 0, 0
 		local gap = strips[pass.id]
 		if gap then
@@ -196,6 +198,7 @@ function PassWriter.writeAll(root: Instance, pace: (() -> ())?): number
 			end
 		end
 		for _, prop in pass.props() do
+			Steps.pause()
 			timber(folder, prop)
 		end
 		-- both maps' square-edge walls open between the pass's walls where they cross the squares' edges
@@ -219,7 +222,7 @@ function PassWriter.writeAll(root: Instance, pace: (() -> ())?): number
 			"pass %s: %d blocks in %.2f s (WriteVoxels %.2f s), %d walls, %d edge walls cut",
 			pass.id,
 			blocks,
-			os.clock() - started,
+			BuildClock.now() - started,
 			writing,
 			#walls,
 			cut

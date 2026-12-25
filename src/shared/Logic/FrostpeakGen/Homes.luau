@@ -41,6 +41,7 @@ local Props = require("./Props")
 local Rng = require("../Rng")
 local WorldBossArena = require("../WorldGen/WorldBossArena")
 local WorldModels = require("../WorldModels")
+local Steps = require("../Steps")
 
 local o = Kit.o
 
@@ -868,7 +869,7 @@ local THEMES: { [string]: { Entry } } = {
 		{ kind = "elementalRing", n = 1, near = PACK, d = { 12, 45 } },
 	},
 	frostpeak_wyrmspire = {
-		{ kind = "wyrmNest", n = 2, near = PACK, d = { 12, 45 } },
+		-- (the nests: in the Frost Wyrms' Lair, Data/WorldModels wyrm_lair)
 		{ kind = "clawGouge", n = 3 },
 		{ kind = "shedScales", n = 3 },
 		{ kind = "sigilStone", n = 2 },
@@ -902,6 +903,7 @@ local function addBox(grid: Grid, box: Box)
 end
 
 local function boxesOf(grid: Grid, b: Build)
+	Steps.pause()
 	local r = math.rad(b.at.rot)
 	local c, s = math.cos(r), math.sin(r)
 	-- the build's yaw: local (x, z) -> world (x c + z s, -x s + z c)
@@ -1101,6 +1103,7 @@ local function herdPaths(env: Env.Env, plan: Plan)
 		local step = Homes.HERD_STEP
 		local n = math.floor(r.route.length / step)
 		for i = 0, n - 1 do
+			Steps.pause()
 			if parts.shell + parts.detail + parts.fine + 2 > Homes.BUDGET.total then
 				break
 			end
@@ -1184,6 +1187,7 @@ function Homes.plan(env: Env.Env, builds: { Build }, on: boolean): Plan
 				end
 				local placed = false
 				for _ = 1, Homes.TRIES do
+					Steps.pause()
 					local x, z
 					if #anchors > 0 then
 						local a = anchors[(i - 1) % #anchors + 1]

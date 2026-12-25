@@ -1222,13 +1222,14 @@ SPECS = {
     # the east and north exit stairs are cut (east: the upper town's edge; north: the hill would grow too wide).
     'city_pathsquare_01': {
         # miasto R30: v5, the plinth a third taller with four fire bowls; a light by each southern bowl
-        'label': 'miasto.plac-sciezek v5', 'glb': 'v05.glb', 'hide': ['skala'], 'cap': 14,
+        # R34: v6, the four heroes and their plinth half as tall again; a light at the northern bowls for the knight
+        'label': 'miasto.plac-sciezek v6', 'glb': 'v06.glb', 'hide': ['skala'], 'cap': 14,
         'cut': [(39.0, -12.0, 60.0, 14.0), (-12.0, 38.5, 8.0, 60.0)],
         'ground': (-54, -68, 38, 54),
         'groundfn': lambda x, y: plac_ground(x, y),
         'transparent': {'woda': 0.3, 'woda_spad': 0.6},
-        'lights': [point((8.31, -8.31, 15.0), 22, 1.3), point((-8.31, -8.31, 15.0), 22, 1.3), point((-7.07, -29.0, 6.94), 20, 2.2), point((7.07, -29.0, 6.94), 20, 2.2),
-                   point((28.6, 7.0, 2.61), 16, 1.6), point((-28.6, -7.0, 2.61), 16, 1.6),
+        'lights': [point((9.62, -9.62, 20.0), 32, 1.8), point((-9.62, -9.62, 20.0), 32, 1.8), point((-7.07, -29.0, 6.94), 20, 2.2), point((7.07, -29.0, 6.94), 20, 2.2),
+                   point((0.0, 10.5, 20.0), 30, 1.6), point((-28.6, -7.0, 2.61), 16, 1.6),
                    point((-5.47, 28.2, 6.94), 20, 2.2)],
         # the footprint is the fountain and the Great Stairs only: the paving round the fountain is a square to walk
         # on (TownTerrain.isOpen, TownPlaces: the escort's way up, a /tp arrival)
@@ -1238,7 +1239,7 @@ SPECS = {
     # The Board under the Antlers (miasto.tablica v2): the whole place with Huntmaster Dalibor's spot, 1:1. Its front
     # (the notes, the lanterns, the steps) faces Blender +Y, so the placement turns it (rot 0 faces the board south).
     'city_huntboard_01': {
-        'label': 'miasto.tablica v2', 'glb': 'v02.glb', 'hide': [], 'cap': 9,
+        'label': 'miasto.tablica v3', 'glb': 'v03.glb', 'hide': [], 'cap': 9,
         'nocollide': ('kosc', 'gont', 'skora', 'trawa', 'pinezka', 'pieczec', 'rog', 'zloto'),
         'lights': [point((-5.15, 2.15, 8.05), 16, 1.4), point((5.15, 2.15, 8.05), 16, 1.4)],
         'npcs': {'questboard': ((0, 1.0, 1.5), (0, 8.0)), 'huntmaster': ((-12.0, 4.0, -0.61), (-8.0, 14.0))},
@@ -1663,7 +1664,11 @@ KIT = {
     # miasto R18 (2026-12-23): the retaining walls (Data/Kit "retain:*": _01 is 22 studs long, _02 9)
     **{'city_retain_%s_%s' % (k, n): 'mur-oporowy v3_%s_%s.glb' % (pl, l)
        for k, pl in (('low', 'niski'), ('mid', 'sredni'), ('high', 'wysoki')) for n, l in (('01', '22'), ('02', '9'))},
-    'city_retain_midpost_01': 'mur-oporowy v3_naroznik_sredni.glb',  # the low and high posts have no corner in the plan
+    'city_retain_midpost_01': 'mur-oporowy v3_naroznik_sredni.glb',  # the low post has no corner in the plan
+    # miasto R33 (2026-12-25): the trades' signs on the townhouses (Data/Kit "prop:shop*")
+    **{'city_shopsign_%s_01' % k: 'szyldy-ulic v1_%s.glb' % pl for k, pl in
+       (('beer', 'piwo'), ('anvil', 'kowadlo'), ('herbs', 'ziola'), ('antlers', 'poroze'), ('bread', 'chleb'))},
+    'city_retain_highpost_01': 'mur-oporowy v3_naroznik_wysoki.glb',  # R32: the cathedral's terrace
     # miasto R22 (2026-12-23): the castle rock's buttress (Data/Kit "cliff:post"; the modules are R28's below)
     'city_cliff_post_01': 'skala-zamkowa v3_naroznik.glb',
     # miasto R19 (2026-12-23, owner 100/100): the water gate (Data/Kit "wall:watergate") and the ramps ("ramp:*")
@@ -1921,7 +1926,21 @@ def mirrored(objs):
 # mage's spire
 RECOLOUR = {'city_bridge_mage_02': {'city_bridge_mage_01_crystal': '#5A8CD2'},
             # the wet foot of the pond's boulder read as a cut dark band on the slopes (Logic/TownSlopes)
-            'city_boulder_a_01': {'kwi_glaz_a_mokry': '#5F5B54'}}
+            'city_boulder_a_01': {'kwi_glaz_a_mokry': '#5F5B54'},
+            # R32: whole rows of red roofs, against docs/wyglad/STYL.md (slate, then dark brown): the tall houses in
+            # slate, the narrow ones in brown, the low ones in a faded tile; the corner towers' red caps in brown
+            'city_townhouse_3f': {'t3f_dachowka': '#3A424F', 't3f_dachowka_listwy': '#2A303A'},
+            'city_townhouse_3f_lt_01': {'t3f_dachowka': '#3A424F'},
+            'city_townhouse_narrow': {'tnw_dachowka': '#4B3A35', 'tnw_dachowka_listwy': '#362A26'},
+            'city_townhouse_narrow_lt_01': {'tnw_dachowka': '#4B3A35'},
+            'city_townhouse_2f': {'t2f_dachowka': '#5C3E36', 't2f_dachowka_listwy': '#432D27'},
+            'city_townhouse_2f_lt_01': {'t2f_dachowka': '#5C3E36'},
+            'city_corner_01': {'nar_dachowka': '#4B3A35', 'nar_dachowka_l': '#362A26'},
+            'city_corner_lt_01': {'nar_dachowka': '#4B3A35'},
+            'city_workshop_02': {'ws_dachowka': '#5C3E36', 'ws_dachowka_ciemna': '#432D27'},
+            'city_workshop_lt_01': {'ws_dachowka': '#5C3E36'},
+            'city_workshop_03': {'ws3_dachowka': '#4F3D37', 'ws3_dachowka_ciemna': '#3A2C28'},
+            'city_quay_crane_01': {'nabrz_zuraw_dachowka': '#4B3A35'}}
 
 
 def kit_models(pairs):

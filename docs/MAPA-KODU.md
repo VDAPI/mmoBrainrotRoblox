@@ -15,7 +15,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 | `src/shared/Net/` | | `Definitions.luau` (każdy remote: typy, rate) + `init.luau` (`Net.On/Handle/Send/Invoke`, RequestGuard) |
 | `src/server/Services/` (~85) | ServerScriptService.Server | **1 plik = 1 serwis** (`XService`), loader znajduje sam |
 | `src/server/<Obszar>/` | | pomocnicze moduły dużych serwisów: `Arena`, `Tourney`, `Guild`, `Market`, `Leaderboard`, `BloodMoon`, `Social`, `Friends`, `Skills`, `Entities`, `Admin` |
-| `src/server/World/` | | budowa świata: `WorldBuilder`, `TerrainWriter`/`CaveTerrainWriter`/`TownTerrainWriter`, `Prefabs`, `Layouts/` (areny, lochy) |
+| `src/server/World/` | | budowa świata: `WorldBuilder` (tempo `Logic/BuildPace`, `Logic/Steps`; ściany niezbudowanych krain `BuildGuard`), `TerrainWriter`/`CaveTerrainWriter`/`TownTerrainWriter`, `Prefabs`, `Layouts/` (areny, lochy) |
 | `src/client/Controllers/` (~85) | StarterPlayerScripts.Client | **1 plik = 1 kontroler** (`XController`), np. walka/efekty, kamera, NPC, mapa |
 | `src/client/UI/` | | `Theme`, `State` (stan gracza jako Fusion Value), `Text`, `Scale`, `Notify` (jedyne drzwi komunikatów), `NetCall` (wołanie serwera + toast błędu) i drobne stany HUD |
 | `src/client/UI/Components/` | | wspólne klocki okien: `Button`, `Toast`, `InfoTip`, `Details`, `VendorShop`, `FoldRow`, `LookPreview`… |
@@ -57,6 +57,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `UI/Screens/WorldMap/` → `Data/Maps`, `Data/Areas/`, `Data/Portals`, generatory `Logic/*Gen/`, `Logic/WorldGen/`.
   Pola wokół miasta (pierścień miasta i Dolina Młyńska): `Data/Farmland` (generuje `tools/maps/farmland_gen.luau`) →
   `Logic/Farmland` → `Logic/FarmBuild` (z `TownGen/Outside` i `LandGen`); podgląd `tools/maps/farmview.luau` + `farmtop.py`.
+  Łąka za Bramą Kupiecką (pola, drzewa, kwiaty wpisane ręcznie): `Data/Town/merchantMeadow`, sprawdza `farmland_merchant.spec`.
   Punkty orientacyjne otwartego świata (modele Blendera `world_*_01`): `Data/WorldModels` → `Logic/WorldModels` →
   `server/World/WorldModelWriter` (generator danych `tools/kit/world_models.py`). Podgląd miejsca z danych gry: `tools/maps/placeview.luau` + `.py`.
 - **Wygląd postaci, garderoba**: `CosmeticService`, `CharacterService` → `UI/Screens/Wardrobe/` (`Model` = stan i
@@ -88,7 +89,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 ## Narzędzia (`tools/`)
 - **W użyciu przez CI / testy**: `balance_report.luau`, `balance_reasons.luau`, `quest_budget.luau` + `QuestBudgetGen`,
   `wiki_keys_diff.luau`, `wikidump.luau` + `WikiData/`, `WikiMaps/`, `WikiLooks.luau`, `lookdump.luau`,
-  `rankings_fetch.luau` + `Rankings/`, `PerfCells.luau` + `perf_report.luau`, `TownCells.luau` + `town_perf.luau` (miasto), `fontcmap.luau`, `town_lamps.luau`,
+  `rankings_fetch.luau` + `Rankings/`, `PerfCells.luau` + `perf_report.luau`, `TownCells.luau` + `town_perf.luau` (miasto), `terrain_perf.luau` (czas i odcisk terenu każdej mapy), `fontcmap.luau`, `town_lamps.luau`,
   `arrivals.luau`, `contracts_gen.luau`, `shop_report.luau`.
 - **Grafika i modele** (Python/Blender, na PC właściciela; biblioteka grafik `D:\Dev\Graphics`, zmienna
   `VAELTHORN_GRAPHICS`): `icons/` (atlasy, `braki.luau` = brakujące grafiki), `layered/` (stroje warstwowe),

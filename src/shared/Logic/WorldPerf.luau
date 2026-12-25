@@ -33,17 +33,48 @@ end
 
 export type MapRow = {
 	id: string,
-	seconds: number, -- wall-clock seconds of the map's build (a background build includes its pauses)
+	seconds: number, -- seconds of work of the map's build
+	waited: number, -- seconds it waited for frames between its slices of work
 	parts: number,
 	terrain: number, -- terrain work seconds (World/TerrainWriter, without pauses)
 	late: boolean, -- built in the background (Data/Maps buildLate)
 }
+
+-- What one step of the build (a map, the filler, the passes...) cost.
+export type Work = {
+	work: number, -- seconds the server worked on it
+	waited: number, -- seconds the build waited for frames meanwhile
+	pauses: number,
+	longest: number, -- seconds of the longest run without a pause
+	terrain: number, -- of `work`: terrain blocks (voxels and WriteVoxels)
+	write: number, -- of `terrain`: WriteVoxels alone
+	blocks: number,
+}
+
+-- "duskwood: 21.30 s of work + 64.10 s of waiting = 85.40 s (249 ms of work per second; terrain ...)".
+function WorldPerf.workLine(name: string, w: Work): string
+	local all = w.work + w.waited
+	return string.format(
+		"%s: %s of work + %s of waiting = %s (%d ms of work per second; terrain %s, WriteVoxels %s of it, %d blocks; %d pauses, longest run %.0f ms)",
+		name,
+		s2(w.work),
+		s2(w.waited),
+		s2(all),
+		if all > 0 then math.floor(w.work / all * 1000 + 0.5) else 0,
+		s2(w.terrain),
+		s2(w.write),
+		w.blocks,
+		w.pauses,
+		w.longest * 1000
+	)
+end
 
 export type Startup = {
 	proto: boolean, -- the open world (always true since 2026-12-17; kept for the log line's shape)
 	mode: string, -- server mode (world, arena, ...)
 	startup: number, -- seconds of WorldBuilder.build (before the services start)
 	late: number, -- seconds of WorldBuilder.buildLate (in the background, pauses included)
+	lateWork: number, -- the work among them
 	ready: number, -- seconds from the start of build to the last map built
 	terrain: number, -- terrain work seconds of every map
 	blocks: number, -- terrain blocks written
@@ -69,10 +100,11 @@ function WorldPerf.startupLine(r: Startup): string
 		table.insert(
 			rows,
 			string.format(
-				"%s%s %.2f s %d p (terrain %.2f s)",
+				"%s%s %.2f s work + %.2f s wait %d p (terrain %.2f s)",
 				m.id,
 				if m.late then "*" else "",
 				m.seconds,
+				m.waited,
 				math.floor(m.parts),
 				m.terrain
 			)
@@ -87,12 +119,13 @@ function WorldPerf.startupLine(r: Startup): string
 		memory ..= ` ({table.concat(tags, ", ")})`
 	end
 	return string.format(
-		"%s proto=%s mode=%s | startup %s, background %s, all built %s after start | terrain %s in %d blocks | longest run %s (%s) | memory %s | %d maps, %d parts | %s",
+		"%s proto=%s mode=%s | startup %s, background %s (work %s), all built %s after start | terrain %s in %d blocks | longest run %s (%s) | memory %s | %d maps, %d parts | %s",
 		WorldPerf.PREFIX,
 		if r.proto then "on" else "off",
 		r.mode,
 		s2(r.startup),
 		s2(r.late),
+		s2(r.lateWork),
 		s2(r.ready),
 		s2(r.terrain),
 		math.floor(r.blocks),

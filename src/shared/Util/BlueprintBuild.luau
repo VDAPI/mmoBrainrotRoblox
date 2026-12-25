@@ -16,6 +16,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Kit = require(ReplicatedStorage.Shared.Data.Kit)
 local KitAssets = require(script.Parent.KitAssets)
 local KitCollision = require(ReplicatedStorage.Shared.Logic.KitCollision)
+local Steps = require(ReplicatedStorage.Shared.Logic.Steps)
 
 local BlueprintBuild = {}
 
@@ -206,6 +207,7 @@ function BlueprintBuild.build(
 		return model :: Model
 	end
 	for _, piece in bp.pieces do
+		Steps.pause() -- (a paced build of the server, World/WorldBuilder; the model joins the world whole)
 		local pieceLod: string = piece.lod
 		if not (lods :: any)[pieceLod] and not (pieceLod == "far" and lods.detail) then
 			continue
@@ -290,6 +292,7 @@ function BlueprintBuild.build(
 	end
 	-- W02: the kit models of the slots built on this level
 	for i, placement in placed do
+		Steps.pause()
 		if (lods :: any)[(slots :: any)[i].lod] then
 			local placedModel = KitAssets.place(placement, ensureModel())
 			result.parts += #placedModel:GetChildren()

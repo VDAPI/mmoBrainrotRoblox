@@ -151,7 +151,8 @@ describe("The first spring in Vaelthorn (S105 G-T2..G-T5)", function()
 			-- 2026-12-24: three more round the Square of the Four Paths and the House of Companies (extras.py lawns)
 			-- 2026-12-24: one off the arena forecourt
 			-- 2026-12-24 (R29): one more behind the village houses moved off the alchemists' slope
-			expect(orchards).toBe(47)
+			-- 2026-12-25 (R32): three slivers at the foot of the cathedral's new terrace wall went
+			expect(orchards).toBe(44)
 			for _, p in points do
 				expect(p.y > ground(p.x, p.z)).toBe(true)
 			end

@@ -122,6 +122,7 @@
 --   * the Merchants' Waystation (role "landmark"): on the merchant road (111, 311), its kerb along the road, the
 --     respawn point (120, 300) in its yard by the campfire.
 
+local Dressing = require("@self/Dressing")
 local Types = require("@self/Types")
 
 export type Placement = Types.Placement
@@ -258,9 +259,10 @@ local PLACEMENTS: { Placement } = {
 		at = { x = -468, z = -96 },
 		rot = 180, -- door, sails and path to the south: the merchant road
 		ground = { samples = { { 0, 0 }, { 0, -22 }, { 0, 22 }, { -22, 0 }, { 22, 0 } }, sink = 0.6 },
-		-- the knoll under the model's own grass (plateau 5 over r 11, foot at r 27): the terrain just under it
-		pads = { { x = 0, y = 0, rIn = 12, rOut = 30, h = 4.5, material = "Grass" } },
-		clear = 40,
+		-- 2026-12-24 (v02): the miller's yard (level at 5), its bank and the path's bed are the art's own ground, the terrain
+		-- drawn along them (Geo.relief); the path's end lies on the meadow 55 studs south
+		pads = {},
+		clear = 54,
 		persistent = false,
 	},
 	{
@@ -327,6 +329,7 @@ local PLACEMENTS: { Placement } = {
 		},
 		persistent = false,
 		walk = 16,
+		deck = 1.9, -- the ford's flat stones, walked on
 		replaces = { folder = "Pass_spalony_brod", names = { "BurntPost", "BurntBeam" } },
 	},
 	{
@@ -400,7 +403,7 @@ local PLACEMENTS: { Placement } = {
 			{ x = 0.5, y = -17, rIn = 7, rOut = 11, h = 0.93, material = "Mud" },
 			{ x = -5, y = -62, rIn = 4, rOut = 9, h = 1.0, material = "Mud" },
 		},
-		clear = 68,
+		clear = 72,
 		-- (the hut, its islet and boardwalk, the plaza, the Elite's circle, the spit)
 		clears = {
 			{ 0, 0, 17 },
@@ -412,8 +415,28 @@ local PLACEMENTS: { Placement } = {
 			{ -62, -31, 9 },
 			{ -76, -36, 9 },
 		},
+		-- v02: the things on the plaza's rim, the ring's stones and the gate of roots (Data/Areas/duskwood `avoid`)
+		keep = { { -33.7857, -25.7143, 22.857 }, { 31.9286, -25.7143, 17.143 }, { -60.9286, -30, 10 } },
 		persistent = false,
-		replacesBuilds = { "witchHut" },
+		-- (and the camp's own racks, cages, poles: the model brings its shelf, bench, plants and experiments)
+		replacesBuilds = {
+			"witchHut",
+			"WitchPole_1",
+			"WitchPole_2",
+			"WitchPole_3",
+			"WitchPole_4",
+			"WitchPole_5",
+			"WitchPole_6",
+			"WitchPole_7",
+			"WitchPole_8",
+			"WitchPole_9",
+			"WitchPole_10",
+			"WitchYard_1_vialShelf",
+			"WitchYard_2_cageToad",
+			"WitchYard_3_herbRack",
+			"WitchYard_4_cauldron",
+			"WitchYard_5_cageRabbit",
+		},
 		sites = { "witchHut" },
 		camp = {
 			area = "duskwood_witchmarsh",
@@ -429,11 +452,6 @@ local PLACEMENTS: { Placement } = {
 		-- 2026-12-24 (owner: too small): half as large again, room to fight all round the altar; the ridge's top is wide
 		-- enough for the plateau, its flanks fall as steeply as before
 		scale = 1.5,
-		-- the altar's slab and the hawthorn beside it, which the art's collision leaves out
-		fill = {
-			{ kind = "box", x = { -3.4, 3.4 }, y = { -2.3, 2.3 }, z = { 8, 11.2 } },
-			{ kind = "box", x = { 5.3, 6.7 }, y = { 3.3, 4.7 }, z = { 8, 14 } },
-		},
 		model = "world_whisper_circle_01",
 		map = "meadows",
 		role = "landmark",
@@ -441,10 +459,12 @@ local PLACEMENTS: { Placement } = {
 		rot = 180, -- the gate and the path south down the ridge towards the merchant road
 		-- the plateau (8 .. 8.9 over the origin) on the ridge: the origin 8.4 under its lowest top
 		ground = { samples = { { 0, 0 }, { 0, -18 }, { 0, 18 } }, sink = 8.4 },
-		-- the ridge's top levelled with the plateau's grass (no collision of its own: feet stand on the terrain under it;
-		-- the model's own slope is cut at r 34)
+		-- the ridge's top levelled round the model's own hilltop (no collision of its own: feet stand on the terrain under
+		-- it, drawn along the art's grass, its bank and the avenue's bed: Geo.relief)
 		pads = { { x = 0, y = 0, rIn = 34, rOut = 52, h = 8.6, material = "Grass" } },
-		clear = 52, -- (to the levelled ground's edge: a tree keeps the height the map gave it)
+		-- (to the levelled ground's edge: a tree keeps the height the map gave it) and along the avenue down the ridge to
+		-- the merchant road (v02)
+		clears = { { 0, 0, 52 }, { -6, -62, 13 }, { -6, -74, 13 }, { -3, -87, 13 }, { 0.5, -100, 14 } },
 		persistent = false,
 		replacesBuilds = { "StoneCircle", "CircleLintel" },
 		sites = { "stonecircle" },
@@ -888,7 +908,13 @@ table.insert(
 			{ x = 0, y = -50, rIn = 9, rOut = 12, h = 3, material = "Ground" },
 			{ x = 31, y = -50, rIn = 9, rOut = 12, h = 3, material = "Ground" },
 			{ x = 66, y = -50, rIn = 9, rOut = 12, h = 3, material = "Ground" },
+			-- v03 (2026-12-24): the street under the Port Gate and its toll lodge (both off the coast road and the
+			-- wagon stop's circle: the paving itself climbs the last studs to the road)
+			{ x = 0, y = -88, rIn = 7.5, rOut = 10.9, h = 3, material = "Ground" },
+			{ x = 17, y = -86, rIn = 6, rOut = 10, h = 3, material = "Ground" },
 		},
+		-- the walled town's far corners, past the circle round the harbour's origin
+		clears = { { 0, 0, 120 }, { -80, -78, 36 }, { 68, -78, 36 } },
 	})
 )
 
@@ -962,17 +988,19 @@ table.insert(PLACEMENTS, {
 		{ x = 8, y = 32, rIn = 5, rOut = 13, h = 0.4, material = "Sand" },
 		{ x = 12, y = 9, rIn = 5, rOut = 12, h = 0.6, material = "Sand" },
 		{ x = -28, y = 9, rIn = 3, rOut = 9, h = 0.3, material = "Sand" },
-		-- 2026-12-24: the wind's dune in the gully's mouth over the driftwood trunk and the shell mound, which left the way
-		-- in 6 wide: walked over now
-		{ x = -9, y = -45.5, rIn = 8, rOut = 15, h = 4.3, material = "Sand", over = true },
-		{ x = -13, y = -28.5, rIn = 4, rOut = 7, h = 3, material = "Sand", over = true }, -- against the shell mound
-		{ x = -14.3, y = -43.5, rIn = 3.5, rOut = 9, h = 5.25, material = "Sand", over = true },
-		{ x = -10.5, y = -37.5, rIn = 5, rOut = 9, h = 4.9, material = "Sand", over = true }, -- its tail over the last shells
 		-- the shallows' bed (the art's, 3.4 under the water) out under the stacks and the arch's far leg
 		{ x = -41, y = 33, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
 		{ x = -55, y = 44, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
 		{ x = 20, y = 43, rIn = 6, rOut = 12, h = -3.6, material = "Sand" },
 		{ x = 37, y = 40, rIn = 7, rOut = 13, h = -3.6, material = "Sand" },
+		-- v02 (2026-12-24): the shoal under the old wreck past the sandbar, the sand under the giant clam and the whelk
+		{ x = -16, y = 40, rIn = 5, rOut = 11, h = -1.7, material = "Sand" },
+		{ x = -5, y = 47, rIn = 6, rOut = 12, h = -1.8, material = "Sand" },
+		{ x = 7, y = 54.5, rIn = 6, rOut = 12, h = -1.8, material = "Sand" },
+		{ x = -13, y = 39.5, rIn = 3.5, rOut = 6, h = 0.3, material = "Sand" }, -- the wet spit under the rim's weed
+		{ x = -3, y = 39.5, rIn = 3.5, rOut = 6, h = 0.3, material = "Sand" },
+		{ x = -30.4, y = 14, rIn = 3, rOut = 8, h = 0.3, material = "Sand" },
+		{ x = 14.5, y = 27, rIn = 4, rOut = 8, h = 0.2, material = "Sand" },
 	},
 	clear = 80,
 	persistent = false,
@@ -981,11 +1009,11 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "coast_crabcove",
 		kind = "swampToad",
-		-- the open sand by the west burrow (WPISY's burrow (-41, -21), between plazas A and D), the walk out past the
-		-- shell mound (-13, -46) to the gully's mouth (WPISY's path (-6, -71) .. (0, -46))
+		-- the open sand by the west burrow (WPISY's burrow (-41, -21), between plazas A and D), the walk out between
+		-- the great empty shell and the driftwood trunk (-18, -48) to the gully's mouth (WPISY's path (-6, -71) .. (0, -46))
 		plaza = { { -28.7, -27.4, 12.3 } },
 		elite = { x = -8, y = 18, r = 17, variant = "elite" },
-		gate = { -28, -46 },
+		gate = { -12, -44 },
 		door = { -8, -56 },
 	},
 })
@@ -1032,14 +1060,7 @@ table.insert(PLACEMENTS, {
 		samples = { { 8, -40 }, { -30, -33 }, { 40, -30 }, { 8, -56 }, { 0, 16 }, { -40, 20 }, { 40, 20 } },
 		sink = 0, -- (2026-12-24: 0.7 buried the lava, the embers and the ash round the camp)
 	},
-	-- (2026-12-23: on its flat, Data/Terrain/ashen, the open world only); 2026-12-24: ash banked up against four low
-	-- heaps on the plaza, its way in and the Elite's circle, a step up as before
-	pads = {
-		{ x = 26.7, y = -38, rIn = 3.5, rOut = 8, h = 0.25, material = "Ground" },
-		{ x = -7.5, y = -32, rIn = 4, rOut = 9, h = 0.55, material = "Ground" },
-		{ x = -19.2, y = -36.2, rIn = 2.5, rOut = 7.5, h = 0.55, material = "Ground" },
-		{ x = 43.6, y = -40.3, rIn = 2.5, rOut = 7.5, h = 0.55, material = "Ground" },
-	},
+	pads = {}, -- (on its flat, Data/Terrain/ashen; v02: no low heap of the art left on the plaza to bank up against)
 	clear = 92,
 	persistent = false,
 	replacesBuilds = {},
@@ -1297,6 +1318,7 @@ table.insert(PLACEMENTS, {
 		"Detail_ChildCart",
 	},
 	throughRoad = 9,
+	deck = 0.5, -- the paving over the terrain: the bridge, the street, the market, the moat's apron
 	sites = { "ruinsGate", "ruinsSquare" },
 	camp = {
 		area = "ashen_burntruins",
@@ -1420,7 +1442,7 @@ table.insert(PLACEMENTS, {
 		kind = "werewolf",
 		-- 2026-12-23 (owner: no room in the places): the model keeps the art's size (its mouth holds the den's walk-in
 		-- passage, 18 wide whatever the model: Data/CaveTunnels), the pack east of the road, the Elite's circle west of it
-		plaza = { { 17, -25, 16 } },
+		plaza = { { 18, -30, 16 } }, -- v02: off the lower jaw's fangs
 		gate = { 0, -62 },
 		door = { 0, -80 },
 		elite = { x = -14, y = -45, r = 18, variant = "elite" },
@@ -1458,7 +1480,7 @@ table.insert(PLACEMENTS, {
 	-- road, the respawn point (120, 300) in the yard south of the campfire
 	at = { x = 111, z = 311 },
 	rot = 322,
-	ground = { samples = { { 0, 0 }, { -30, 38 }, { 30, -27 }, { 36, 34 }, { -45, -17 } }, sink = 0.3 },
+	ground = { samples = { { 0, 0 }, { -30, 38 }, { 30, -27 }, { 36, 34 }, { -45, -17 } }, sink = 0 }, -- (v02: its packed earth, 0.12 up, lies over the lawn)
 	-- the site's flat (Data/Terrain/meadows); the north-west corner's trees level with the yard
 	pads = { { x = -45, y = 40, rIn = 24, rOut = 34, h = 0, material = "Grass" } },
 	clear = 88, -- out to its corners (the inn's and the paddock's, ~86 from the yard's middle)
@@ -2280,11 +2302,85 @@ table.insert(PLACEMENTS, {
 })
 -- (end kurhan-hrimvalda)
 
+-- prepared: leze-wyrmow
+-- 2026-12-24 (owner 100): the Frost Wyrms' Lair, one art in two Import 3D files at the same origin: the crags, the brood
+-- mother's cave and the frozen falls; the old wyrm's skeleton (the Bone Trail runs in under its ribs), the nests and
+-- the dragonspawn's terrace. Its bowl is the terrain's own (Data/Terrain/frostpeak `flats`, 3.6 under the plateau).
+GEO.world_wyrm_lair_01 = require("@self/Models/world_wyrm_lair_01") :: any
+GEO.world_wyrm_lair_bones_01 = require("@self/Models/world_wyrm_lair_bones_01") :: any
+local LAIR_AT = { x = 650, z = -484 } -- the middle of the wyrms' plaza
+local LAIR_Y = 67.6 -- the plateau round it, one level for both files
+table.insert(PLACEMENTS, {
+	id = "wyrm_lair",
+	model = "world_wyrm_lair_01",
+	map = "frostpeak",
+	role = "camp",
+	at = LAIR_AT,
+	rot = 90, -- the gate (Blender -Y) west, to the Bone Trail
+	ground = { y = LAIR_Y },
+	pads = {},
+	throughRoad = 9, -- the Bone Trail ends under the gate's ribs
+	-- the bowl and its walls, their back, the north-west crag (not one wide circle: the area's arrival on the Bone Trail,
+	-- 516, -526, is 140 off the middle)
+	clears = { { 0, 0, 140 }, { -8, 40, 134 }, { -98, -98, 26 } },
+	keep = { { 0, 0, 140 }, { -8, 40, 134 }, { -98, -98, 26 } }, -- (Data/Areas/frostpeak `avoid`)
+	persistent = false,
+	replacesBuilds = { "wyrmBones", "wyrmObelisk" },
+	sites = { "wyrmBones", "wyrmObelisk", "summitRite" }, -- the Rite Circle, the game's own, in the northern way out
+	camp = {
+		area = "frostpeak_wyrmspire",
+		kind = "frostWyrm",
+		plaza = { { -12, 7, 28 } },
+		gate = { -36, -60 },
+		door = { -40, -112 },
+		elite = { x = 7, y = 73, r = 24, variant = "elite" }, -- the brood's bowl before the cave
+		upper = { 25.5, 3, 9, -3.6 }, -- the bowl's floor at the foot of the terrace's steps
+		upperKind = "dragonspawn",
+	},
+})
+table.insert(PLACEMENTS, {
+	id = "wyrm_lair_bones",
+	model = "world_wyrm_lair_bones_01",
+	map = "frostpeak",
+	role = "landmark",
+	at = LAIR_AT,
+	rot = 90,
+	ground = { y = LAIR_Y },
+	pads = {},
+	throughRoad = 9,
+	clears = { { 0, 0, 140 }, { -8, 40, 134 }, { -98, -98, 26 } }, -- the rock's own circles
+	keep = { { 0, 0, 140 }, { -8, 40, 134 }, { -98, -98, 26 } },
+	persistent = false,
+	sites = { "wyrmBones", "wyrmObelisk", "summitRite" },
+})
+-- (end leze-wyrmow)
+
 -- 2026-12-24: the seats' props (swiat.ozdoby-siedzib): two sets of small pieces for the rims of the bare plazas and the
 -- Elites' places, at the game's final size (their placements carry no `scale`, and `gateless = true`: the wild set has a
--- piece named "brama"). Their pieces only: no placement yet (art/zespol/swiat/ozdoby-siedzib/WPISY.md says where each fits)
+-- piece named "brama"; art/zespol/swiat/ozdoby-siedzib/WPISY.md). Which pieces stand where: Dressing; last in the list, so
+-- the pads, reliefs and holes of the places they dress are drawn before their ground is measured
 GEO.world_seat_set_wild_01 = require("@self/Models/world_seat_set_wild_01") :: any
 GEO.world_seat_set_frost_01 = require("@self/Models/world_seat_set_frost_01") :: any
+for _, d in Dressing do
+	local host: Placement? = nil
+	for _, p in PLACEMENTS do
+		host = if p.id == d.place then p else host
+	end
+	local at = assert(host, d.place)
+	table.insert(PLACEMENTS, {
+		id = `dressing_{d.place}`,
+		model = `world_seat_set_{d.set}_01`,
+		map = at.map,
+		land = at.land,
+		role = "dressing",
+		dresses = d.place,
+		gateless = true,
+		ground = { sink = 0.15 }, -- the pieces' feet reach 0.5 to 1 under their origin
+		pads = {},
+		persistent = false,
+		pieces = d.pieces,
+	})
+end
 
 return table.freeze({
 	placements = PLACEMENTS,

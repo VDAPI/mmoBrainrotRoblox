@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Ground height of the starting city (S21): one pure function shared by the terrain writer (server), the house
 -- generator, NPC placement and the Lune tests. It matches the Python reference in docs/miasto/tools/plan.py
 -- (tests/fixtures/cityHeights.luau holds reference values).
@@ -689,16 +691,28 @@ local function waterAt(_x: number, _z: number, h: number, _info: any): number?
 	return if h < TownTerrain.WATER_LEVEL then TownTerrain.WATER_LEVEL else nil
 end
 
+-- (one function for every block: TerrainLayers.voxels takes the columns two blocks share by it)
+local function sampleOf(x: number, z: number): (number, any)
+	return TownTerrain.heightAt(x, z), nil
+end
+local function paintOf(x: number, z: number, h: number, slope: number, _info: any): string
+	return TownTerrain.materialAt(x, z, h, slope)
+end
+
 -- Voxel block for Terrain:WriteVoxels (resolution 4): nx * ny * nz cells, cell [i][j][k] covers
 -- x0 + 4(i-1) .. x0 + 4i, yBottom + 4(j-1) .. yBottom + 4j, z0 + 4(k-1) .. z0 + 4k (map-relative studs).
 -- Ground fills each cell up to the height at its centre column; cells under the river/moat level are water.
 -- Material names are strings (see TownTerrain.MATERIALS); the writer converts them to Enum.Material.
-function TownTerrain.voxels(x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number): Voxels
-	return TerrainLayers.voxels(function(x: number, z: number): (number, any)
-		return TownTerrain.heightAt(x, z), nil
-	end, function(x: number, z: number, h: number, slope: number, _info: any): string
-		return TownTerrain.materialAt(x, z, h, slope)
-	end, waterAt, x0, z0, nx, nz, yBottom, ny)
+function TownTerrain.voxels(
+	x0: number,
+	z0: number,
+	nx: number,
+	nz: number,
+	yBottom: number,
+	ny: number,
+	palette: TerrainLayers.Palette?
+): Voxels
+	return TerrainLayers.voxels(sampleOf, paintOf, waterAt, x0, z0, nx, nz, yBottom, ny, palette)
 end
 
 return TownTerrain

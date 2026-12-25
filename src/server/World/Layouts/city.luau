@@ -14,6 +14,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Build = require(script.Parent.Parent.Build)
+local BuildClock = require(script.Parent.Parent.BuildClock)
 local ChampionSquare = require(script.Parent.Parent.ChampionSquare)
 local FameStatues = require(script.Parent.Parent.FameStatues)
 local Prefabs = require(script.Parent.Parent.Prefabs)
@@ -63,16 +64,16 @@ return function(ctx: Build.Context)
 	-- Terrain. Owner 2026-12-08 (live server: "Script timeout" in the startup build): the write and the shells pause a
 	-- frame whenever the build's time slice is used (ctx.pace from WorldBuilder.build).
 	local pace = ctx.pace or function() end
-	local started = os.clock()
+	local started = BuildClock.now()
 	local blocks = TownTerrainWriter.write(ctx.origin, half, false, ctx.pace)
-	log:info("terrain: %d blocks in %.2f s", blocks, os.clock() - started)
+	log:info("terrain: %d blocks in %.2f s", blocks, BuildClock.now() - started)
 	-- FIX 2026-10-14: props read the ground from the plan (as the buildings do), not by a ray. The voxels written a
 	-- moment ago do not take rays yet in this frame, so the ray missed and the service signs and the spawn point
 	-- stood at y = 0, under the market square (y = 4) and the upper town (12 / 20).
 	ctx.height = TownTerrain.heightAt
 
 	-- Building shells, grouped by tag (house, wall, tower, gate, special, ...).
-	started = os.clock()
+	started = BuildClock.now()
 	local town = Instance.new("Folder")
 	town.Name = "Town"
 	town.Parent = ctx.folder
@@ -110,7 +111,7 @@ return function(ctx: Build.Context)
 		pace()
 	end
 	ctx.parts += parts
-	log:info("shell: %d builds, %d parts in %.2f s", #builds, parts, os.clock() - started)
+	log:info("shell: %d builds, %d parts in %.2f s", #builds, parts, BuildClock.now() - started)
 
 	-- 2026-12-16: the whole Blender buildings (the forge, the barracks) with their collision and lights
 	local placed = TownModels.place(ctx.origin, ctx.folder, pace)

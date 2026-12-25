@@ -6550,7 +6550,6 @@
 - Zamrożenie: 40 × poziom złota (min 400), odmrożenie u mnicha za darmo. Zamrożony nie dostaje EXP z żadnego źródła (`LevelService.GiveExp` zwraca 0); EXP przepada, nie odkłada się. Złoto, łupy i reszta nagród bez zmian. Nie na 100.
 - Cofnięcie poziomu: 250 × poziom złota (min 2500), o 1 poziom (pasek 0), najniżej 10, raz na 20 h, nie w kolejce/meczu areny, bez założonych przedmiotów powyżej nowego poziomu (żeby nie wnosić ekwipunku z wyższego przedziału). Punkty, ścieżki i rangi przez `LevelService.SetLevel`.
 
-
 ## 2026-12-10 łowienie: wędka w ręce, spławik, łatwiejsza minigra (właściciel)
 - Wędkę trzeba wziąć do ręki („Użyj” w plecaku, `use.kind = "rod"`, drugi raz chowa). Broń i druga ręka znikają z rąk na ten czas (tylko wygląd, statystyki zostają). Atak (cel ataku na kliencie, trafienie, umiejętność), obrażenia, wierzchowiec i nowa postać chowają wędkę.
 - Zarzut: E przy tabliczce rzuca w wodę przed graczem (albo w stronę stawu, gdy stoi tyłem), klik/dotyk w wodę rzuca dokładnie tam (do 22 studs od gracza, do 20 od boi łowiska, serwer sprawdza, że to woda; inaczej środek stawu). Każdy klient rysuje zarzut, spławik na żyłce, branie i zwijanie z rybą w kolorze rzadkości (atrybuty postaci).
@@ -7031,7 +7030,6 @@
 - Tablica sezonu (i Galeria Sław) od 5. meczu rankingowego w trybie (`ArenaRules.onBoard`); Rankingi: jedna zakładka
   Arena z przełącznikiem 1 na 1 | 3 na 3, kolumna herbu, (i) z zasadami.
 - Koniec sezonu: karta (`character.arena.card`, `ArenaSeasonCardSeen`) zamiast toastu, raz na sezon.
-
 
 ## 2026-12-15 lochy: jeden złoty krąg i długość walki w drużynie (audyt lochów, właściciel zaakceptował)
 - Złoty krąg („razem”, każdy atak typu split: Grimrok, Azgor, Vaelgrath, Hrimvald, Rozkaz dowódcy Inwazji): każdy w kręgu
@@ -7759,7 +7757,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   przeliczone, `ALLOWED_1_20_DIFFS` z `quest_budget allowed`.
 - Q-integracja 3: `WorldEvents.reward.expKills` 8,6 → 8,1 (reguła S101 ≤ 3 % poziomu, najgorzej L9 Mag 2,97 %, bo
   `MONSTER_EXP_MUL` 7–9 spadł po Q-pierwsza-godzina); `wolfAlpha` daje Małe mikstury (Średnie od 10, walka-E).
-
 
 ### Łowca A P8: balans drzewka Łowcy i model (2026-12-16)
 - Model (`tests/SkillModel`, sekcja „Hunter A (P8)”) zna Skupienie, Pęd, Sidło Łowcy, stałego Sokoła i Nurkuj, Trofea,
@@ -8810,13 +8807,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Strój na ciele B zawsze oddaje włosy do `AvatarBuild` (`CharacterLook.resolve`, `hooded`), nawet gdy jego zapasowy kit ma kaptur: Cień był łysy
   w oknie „Wygląd”. Uszy za kołnierzem Najemnika Północy to część futra płaszcza, nie nakrycie głowy, więc zostają.
 
-
 ## 2026-12-24 questy: drugie obejrzenie w Studio
 - Kryształ `crystal_garden` jest fioletowy, wyższy i pulsuje (reszta Kryształowego Serca jest niebieska), 9 studów przed blokami lodu (306, 612).
 - Kępka trawy w `DecorController` to 4–6 źdźbeł z jednego korzenia (`blades`); zielona trawa i kwiaty rosną tylko na Grass / LeafyGrass
   (`grows`), nie na piasku i kamieniu przy ścieżkach. Na Grass kępek nie ma: zasłania je trawa terenu.
 - Lód przy wilku: 4 spiczaste sople za grzbietem zamiast 9 słupków. Cierń z krótkich, okrągłych odcinków.
-
 
 ## 2026-12-24 obozy: małe grupy zamiast jednej dużej (Studio: jeden cios ściągał sześć wilków)
 - `Combat.pullLimit`: na expowisku do poziomu 20 grupa ma najwyżej 3 potwory, wyżej 4 (z Elitą przywódcą). `SpawnerPlan.divide` dzieli
@@ -8882,6 +8877,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   2,72 mln trójkątów (było 2,69), limity w punktach widoku bez zmian.
 - 2026-12-24 (postac R15): `sort_imports.luau` przyjmuje też modele wstawione z zasobów (InsertService): usuwa `PackageLink` na każdym
   poziomie i przenosi punkty warstwy (`BodyFront`…) z `RootPart` na siatkę, w tym samym miejscu w świecie. `*RigAttachment`, `Root` i ciało B bez zmian.
+
+- 2026-12-24 (teren, start serwera): funkcje terenu mogą pomijać kształty daleko od kolumny (listy na kwadrat), pamiętać szum i rekordy kolumn, ale wynik musi być ten sam co
+  do bitu; pilnuje `tests/terrainprint.spec` (celowa zmiana terenu = nowe liczby w `PRINTS`), a całe mapy porównuje `tools/terrain_perf.luau hash`. Bez `--!native` (nie ma go nigdzie w repo).
 - 2026-12-24 (miasto R27): place przed areną i koszarami (`APPROACHES` z `court=True`) wycinają ogrody; wysokie brzegi
   rzeki są skałą (`TownTerrain.materialAt`), błoto tylko do 3 studów nad wodą; szyld kuźni obok schodów.
 - 2026-12-24 (postac R15): `outfit_lc_rose_starry` (Gwiezdna Suknia, 1300 -> 600) dostał `bodyB = "gwiezdna_suknia"`; id, nazwa i posiadacze bez
@@ -8962,6 +8960,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   cały zwierzak 12 razy na sekundę. Stojący szuka ziemi 4 razy na sekundę. Pulsowanie efektów broni do 90 studów co klatkę, do 220 10 razy na sekundę.
 - 2026-12-24 (lagi): NPC na wysokiej grafice liczą pozę 30 razy na sekundę (było 60), 8 najbliższych nadal co klatkę, za kamerą 8 razy.
   `tools/diag/physics_ab.luau` mierzy, co kosztuje krok fizyki przy grupie potworów (zmienia po jednej rzeczy u klienta i cofa).
+## 2026-12-24 świat: ozdoby siedzib i łąka za Bramą Kupiecką
+- Nowa rola `dressing` w `Data/WorldModels`: jeden zestaw elementów stoi w wielu miejscach (dotąd wolno było tylko placówkom i straży pól).
+  Dopuszczenie ma własny test, który sprawdza każdy element z osobna (`worldmodels_dressing.spec`); stare sprawdzenia bez zmian.
+- Pola za Bramą Kupiecką są wpisane ręcznie w `Data/Town/merchantMeadow`, nie w `Data/Farmland`: generator uruchomiony dziś daje inne pola
+  w całym pierścieniu (teren zmienił się od jego ostatniego użycia), więc przebudowałby cudze miejsca. `Logic/Farmland` czyta oba pliki.
 - 2026-12-24 (lagi): druga łatka Fusion, `Animation/Spring`: sprężyna w spoczynku śpi i budzi ją dopiero zmiana celu, prędkości albo tłumienia
   (oryginał liczył każdą co klatkę bez końca). Ta sama `fusionpatch.spec`.
 - 2026-12-24 (lagi): potwór stojący spokojnie dalej niż 25 studów od kamery liczy pozę 20 razy na sekundę; próg „za kamerą” 14 studów (boss 40).
@@ -8998,8 +9001,36 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Zestawy przy drzwiach (`TownGen/Doors`) i kamienie na stokach (`Logic/TownSlopes`) ustawia reguła, nie ręka: ustępują wszystkiemu, co już stoi.
   Im stromiej, tym większy głaz.
 - Budżety `townperf` podniesione o 1–3% (siatki, kolizje, światła) z powodem w teście.
+
+## Miasto R32 (2026-12-24, po siódmej ocenie krytyka 3,55)
+- Dachy domów wg STYL.md: wysokie kamienice łupek, wąskie i narożne ciemny brąz, niskie i warsztaty przygaszona dachówka
+  (`RECOLOUR` w tools/kit/town_models.py; bez nowego importu).
+- Teren miasta: chodniki (Pavement) jaśniejsze od bruku placów (Cobblestone) przez `terrainColors` w Data/MapLooks.
+- Głazy na stokach na widoku stoją w skupiskach (`TownSlopes.OUTCROP`), krzewy między nimi.
 - 2026-12-24 (jaskinie, elity przy wejściach): Elita i Elita II jaskini stoi tak, że do progu sali zostaje co najmniej `AreaSpawns.DOOR_MARGIN` (10) studów ponad zasięg jej ataku
   (`CavePlan.doors`, `AreaSpawns.doorDistance`); przesunięcie po losowaniu, więc inne grupy zostają na miejscach.
+- Góry miasta (`Data/Horizons.pull` = 0,7): z Rynku góry 1500+ studów dalej znikały albo zostawały z nich odłamki, więc stoją w 0,7 odległości od kamery,
+  w 0,7 rozmiaru i idą za nią. Obraz ten sam, bez dodatkowych części i bez zmiany mgły (przy `Atmosphere` `FogEnd` i tak nie działa).
+- 2026-12-24 (perf/budowa): budowa w tle bierze 5 ms na klatkę, gdy ktoś gra (12 ms, gdy ktoś czeka na krainę, 25 ms bez graczy; `Config.WorldBuild`); niezbudowaną krainę zamykają
+  niewidzialne ściany. Długa praca czystego kodu na serwerze: `Steps.pause()` w pętli, nigdy pamięć podręczna wpisana przed końcem liczenia.
+- 2026-12-24 (lagi, teren): moduły matematyki terenu (`RegionTerrain`, `TerrainLayers`, `MapRim`, `TunnelCover`, `PassTerrain`, `PassGap`, `MapTerrain`, `KitSeat`,
+  `TownGeom`, `TownTerrain`, `MeadowsTerrain`, `LotPads`) mają `--!native` i `--!optimize 2`. Wynik generatorów bez zmian (porównane sumy 5 krain i miasta).
+
+- 2026-12-24 (świat): limit trójkątów całego miasta 2 840 000 (było 2 830 000): łąka za Bramą Kupiecką (`Data/Town/merchantMeadow`).
+  Limity w punktach widoku bez zmian.
+- 2026-12-24 (świat): `TerrainLayers`, `RegionTerrain` i pozostałe moduły terenu mają `--!native` (wątek lagów); sumy kontrolne bez zmian.
+- Miasto R32–R34 połączone z paczką świata: limity `city.shell` 6050 -> 6070 i punktu targu na telefonie (siatki 9310, cienie 6810), bo obie paczki się sumują.
+
+## 2026-12-24 postac R18: Złoty Gryf, Kupiecki juk, ładowanie tekstur efektów
+- Rzędy `mountskin_griffin_gold` (v4) i `mountskin_dapple` (v3) wchodzą jak w R17: te same nazwy modeli i kości, do importu stary rząd, bez kodu.
+  Ikony `<id>_b` w `ui_shop_12.png` (nadal bez id, jeszcze nie wgrywać).
+- Kupiecki juk świeci: latarnia na prawym biodrze (`OLD_FX`); stary model też ma tam latarnię, więc światło pasuje przed importem i po nim. Światła
+  wszystkich rzędów liczą się do limitu świateł gracza (`WornLights`, miejsce `mount`, za zwierzakiem).
+- Tekstura efektu (Beam, Trail, ParticleEmitter) pokazuje się dopiero po załadowaniu: `client/Vfx/TextureLoad`. Własne instancje klienta: `hold`
+  (LocalTransparencyModifier). Efekty zakładane przez serwer: tag `VfxTextures.TAG` i `watch` (Enabled), bo kamera Robloxa pisze
+  LocalTransparencyModifier na postaci. Jedno ładowanie na obraz i sesję, przy błędzie 3 ponowienia, potem ukryte.
+- Ślad Zorzy: tekstura `aurora` zamiast `auroraCurtain`, kolory kryjące zamiast świecących.
+
 - 2026-12-24 (lagi): materiał stroju postaci za kamerą, dalej niż `Config.Cloth.hiddenFrom`, nie faluje. Plan nocnych pomiarów i ich skrypty: `docs/PLYNNOSC-NOC.md`.
 - 2026-12-25 (lagi, po pomiarze A3 na 809): czworonogi z przypiętymi stopami też chodzą na rytmie `Config.MonsterLook.beat` (bliżej niż 50 studów w ruchu nadal co klatkę); `QuadPose` liczy to samo mniejszą liczbą mnożeń.
 - 2026-12-25 (lagi): `SkillController` pamięta postać, umiejętności i haki pasywek do następnej zmiany stanu (`State.BuildVersion()`, bez życia, zasobów, EXP i złota; rośnie przed ustawieniem wartości, więc nic nie czyta starego wyniku); zapamiętanych definicji nie wolno zmieniać bez `table.clone`.

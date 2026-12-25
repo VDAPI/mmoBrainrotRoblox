@@ -1,3 +1,12 @@
+# Wpisy do plików wspólnych: swiat.oboz-orkow v03
+
+**v03 (2026-12-24).** Plik `v03.glb`, 30 564 trójkąty, 146 siatek; układ, kolizje i światła dokładnie jak w v02 (opis niżej).
+
+- Tarcze na stojakach z bronią: zamiast dwóch skrzyżowanych pasów (czytały się jak krzyż) jeden szewron.
+- Okrągłe tarcze na stojakach i przy słupach straży wodza: guz i pas są z przodu, od strony gracza (były z tyłu).
+
+---
+
 # Wpisy do plików wspólnych: swiat.oboz-orkow v02
 
 Nie edytowałem plików wspólnych. v02 zastępuje v01 (notatka właściciela do v01, ocena 28: „super ale troche powieksz”).

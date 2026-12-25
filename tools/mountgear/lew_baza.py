@@ -788,11 +788,7 @@ class LionSet:
             st.plate(f"fender{sd}", P0[:, ::sd], "hide", "fender", b, "Siodlo", N[:, ::sd], thick=0.06, dens=1.3)
             # the leather
             o = pt(ea, es, top)
-            low = self.br(-0.725, 38 * sd, 0.085)[0]  # where it leaves the shoulder
-            up = self.br(-0.67, 25 * sd, 0.050)[0]  # its end, under the lobe
-            c0, c1 = o + V(0, 0.055, 0) + fw * m * 0.015, (o + low) / 2 + V(sd * 0.045, 0.02, -0.055)
-            h = np.linspace(0, 1, 5)[:, None]
-            path = np.concatenate([(1 - h) ** 2 * c0 + 2 * h * (1 - h) * c1 + h ** 2 * low, [up]])
+            path = self.leather_path(sd, o, fw * m)
             rows, nn = [], []
             for i, q in enumerate(path):
                 d = unit(path[min(i + 1, 5)] - path[max(i - 1, 0)])
@@ -806,7 +802,7 @@ class LionSet:
             st.plate(f"sleeve{sd}", rows, "hide", "stirrupstrap", b, "Strzemiona", nn, thick=0.030, sides="lr", dens=1.9)
             st.grid(f"sleevein{sd}", rows - nn * 0.030, "hide", "strap", b, "Strzemiona", inside=(rows + nn * 3).reshape(-1, 3).mean(0), share="sleevein", dens=0.7)
             q = path[3]
-            self.buckle(f"sleeveb{sd}", q + nn[3, 0] * 0.012, nn[3, 0], path[4] - path[2], 0.165, b, "Strzemiona")
+            self.buckle(f"sleeveb{sd}", q + nn[3, 0] * 0.012, nn[3, 0], path[4] - path[2], self.BUCKLE, b, "Strzemiona")
             x = ac * m  # the loop round the eye
             f = fw * m
             rows = np.array([[o + V(0, y, 0) + x * a * self.LEATHER_W + f * e * h for a, e in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
@@ -814,7 +810,16 @@ class LionSet:
             st.grid(f"sleeveloop{sd}", rows, "hide", "stirrupstrap", b, "Strzemiona", closed=True, share="sleeveloop",
                     caps=(rows[0].mean(0), rows[-1].mean(0)), inside=o)
 
+    def leather_path(self, sd, o, fw):
+        """Six points of the stirrup leather's middle line, from the eye `o` up to where it is gone under the fender."""
+        low = self.br(-0.725, 38 * sd, 0.085)[0]  # where it leaves the shoulder
+        up = self.br(-0.67, 25 * sd, 0.050)[0]  # its end, under the lobe
+        c0, c1 = o + V(0, 0.055, 0) + fw * 0.015, (o + low) / 2 + V(sd * 0.045, 0.02, -0.055)
+        h = np.linspace(0, 1, 5)[:, None]
+        return np.concatenate([(1 - h) ** 2 * c0 + 2 * h * (1 - h) * c1 + h ** 2 * low, [up]])
+
     LEATHER_W = 0.066
+    BUCKLE = 0.165
     LOBE = (0.090, 0.066, 0.080)
 
     def apron(self):

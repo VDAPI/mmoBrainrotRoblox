@@ -431,7 +431,7 @@ MODELS = [
          sign=(11.5, -18.5), note="the Ring of the Waystones on the Rynek east of the fountain, its stairs west"),
     dict(id="hala", model="city_clothhall_01", x=20, z=-8, rot=270, blend=6, special=(58, 22, 0, 0), **{"raise": True},
          note="the Cloth Hall on the Isle, its arcade south to the market of the stalls"),
-    dict(id="swiatynia", model="city_cathedral_01", x=-128, z=-12, rot=180, blend=8, special=(34, 60, 0, 10.75),
+    dict(id="swiatynia", model="city_cathedral_01", x=-128, z=-12, rot=180, blend=1.5, special=(34, 60, 0, 10.75),
          # R15 audit: Anzelm on the nave floor slab, off the seam at (-5, 26) where he fell to the terrain
          sign=(17, -60), npcs={"brother_anzelm": dict(p=[-6, 26.7, 10], look=[0, 26.7])},
          note="the Cathedral of Dawn on the high bank over the Royal Bridge, its stairs south to Ulica Królewska"),
@@ -725,7 +725,8 @@ NPC_AT = {"merchant": "stall_merchant", "backpacker": "stall_backpacker"}
 _tx, _tz = model_point(MODEL["skryptorium"], -0.2, -9.0)
 NPCS["teacher"] = (round(_tx, 1), round(_tz, 1), 180)
 NPC_AT["teacher"] = "skryptorium"
-SPAWN = (130, 56, 90)  # on the market by the Merchants' Bridge, facing the Isle and the Cloth Hall
+# R32: turned 18 degrees north, the Cloth Hall in the middle of the first view, not the far end of the bridge
+SPAWN = (130, 56, 72)  # on the market by the Merchants' Bridge, facing the Isle and the Cloth Hall
 
 # The Forge's water wheel (R06 follow-up): against the west quay wall (rw132, top 16.5) below the forge's terrace by
 # the Water Gate, its axle (local X, rot 14 = the wall's normal) into the wall, the foot 1 under the water, the top 2
@@ -817,6 +818,11 @@ APPROACHES = [
     # R28: the Great Forge's yard, from its porch to the street's bend (a flat lawn before)
     dict(mat="Cobblestone", poly=[(-262, -356), (-178, -356), (-178, -342), (-206, -333), (-236, -342), (-262, -335)],
          court=True),
+    # R32: cobbles to the parapet along the Rynek's river side (a strip of bright grass between the square and the wall)
+    dict(mat="Cobblestone", poly=[(99.5, -41), (107, -41), (107, 48), (99.5, 48)], pavement=True),
+    dict(mat="Cobblestone", poly=[(99.5, 64), (107, 64), (107, 121), (103, 121), (99.5, 112)], pavement=True),
+    # R32: the paved foot of the cathedral's terrace wall, for its trees and benches
+    dict(mat="Cobblestone", poly=[(-89, -52), (-80, -52), (-80, 10), (-89, 10)], court=True),
     # Kupiecka's pavements, 4 studs either side of the street between the houses' fronts
     dict(mat="Cobblestone", poly=[(262, 43), (340.4, 45), (433.7, 50), (432.3, 76), (339.6, 71), (262, 69)], pavement=True),
 ]
@@ -827,7 +833,8 @@ PLAZA = [
     dict(kind="planter", x=214, z=-8), dict(kind="planter", x=214, z=40),
     dict(kind="planter", x=256, z=-8), dict(kind="planter", x=256, z=40),
     dict(kind="planter", x=118, z=4), dict(kind="planter", x=118, z=34),
-    dict(kind="planter", x=118, z=122), dict(kind="planter", x=178, z=122),
+    # R32: the south pair (118, 122 and 178, 122) moved to the bare paving between the Monument and the start
+    dict(kind="planter", x=146, z=-2), dict(kind="planter", x=146, z=42),
     dict(kind="Cart", x=250, z=78, rot=90), dict(kind="Barrels", x=252, z=122, rot=0),
     dict(kind="Crates", x=222, z=118, rot=0),
     # 2026-12-24 (the critic: "a bare plain"): the inn's roofed tables and hucksters' goods in the south-east quarter,
@@ -847,6 +854,9 @@ PLAZA = [
     dict(kind="AppleBasket", x=291, z=-103, rot=20),
     dict(kind="bench", x=268, z=-93, rot=0),
     dict(kind="planter", x=298, z=-133), dict(kind="planter", x=228, z=-133),
+    # R32: along the foot of the cathedral's terrace wall, between its banners
+    dict(kind="planter", x=-83.5, z=-28), dict(kind="planter", x=-83.5, z=0),
+    dict(kind="bench", x=-85, z=-14, rot=270),
 ]
 # 2026-12-23 (miasto R20, art/zespol/miasto/cmentarz v5): the graveyard takes the whole free ground by the cathedral, a
 # concave plot with an arm north between the houses; its gate stands in the middle of the edge on Katedralna. The lots,
@@ -1152,14 +1162,14 @@ INFILL_LINES = [  # a -> b, the houses on the left of the way (x, z axes), half 
     dict(street="bramna", a=(341, 45), b=(344, -30), half=5.0, side=-1, style="village", flat=2.0),
     dict(street="bramna", a=(344, -30), b=(380, -80), half=5.0, side=1, style="village", flat=2.0),
     dict(street="bramna", a=(344, -30), b=(380, -80), half=5.0, side=-1, style="village", flat=2.0),
-    dict(street="karczemna", a=(341, 72), b=(350, 150), half=5.0, side=1, style="village", flat=2.0),
-    dict(street="karczemna", a=(341, 72), b=(350, 150), half=5.0, side=-1, style="village", flat=2.0),
-    dict(street="karczemna", a=(350, 150), b=(420, 170), half=5.0, side=1, style="village", flat=2.0),
-    dict(street="karczemna", a=(350, 150), b=(420, 170), half=5.0, side=-1, style="village", flat=2.0),
-    dict(street="lowiecka", a=(262, 132), b=(266, 200), half=5.0, side=1, style="village", flat=2.0),
-    dict(street="lowiecka", a=(262, 132), b=(266, 200), half=5.0, side=-1, style="village", flat=2.0),
-    dict(street="lowiecka", a=(266, 200), b=(267, 232), half=5.0, side=1, style="village", flat=2.0),
-    dict(street="lowiecka", a=(266, 200), b=(267, 232), half=5.0, side=-1, style="village", flat=2.0),
+    dict(street="karczemna", a=(341, 72), b=(350, 150), half=5.0, side=1, style="village", flat=4.0),
+    dict(street="karczemna", a=(341, 72), b=(350, 150), half=5.0, side=-1, style="village", flat=4.0),
+    dict(street="karczemna", a=(350, 150), b=(420, 170), half=5.0, side=1, style="village", flat=4.0),
+    dict(street="karczemna", a=(350, 150), b=(420, 170), half=5.0, side=-1, style="village", flat=4.0),
+    dict(street="lowiecka", a=(262, 132), b=(266, 200), half=5.0, side=1, style="village", flat=4.0),
+    dict(street="lowiecka", a=(262, 132), b=(266, 200), half=5.0, side=-1, style="village", flat=4.0),
+    dict(street="lowiecka", a=(266, 200), b=(267, 232), half=5.0, side=1, style="village", flat=4.0),
+    dict(street="lowiecka", a=(266, 200), b=(267, 232), half=5.0, side=-1, style="village", flat=4.0),
     dict(street="spichrzowa", a=(198, 218), b=(200, 300), half=5.0, side=1, style="village", flat=2.0),
     dict(street="spichrzowa", a=(198, 218), b=(200, 300), half=5.0, side=-1, style="village", flat=2.0),
     # R31 (the critic: "the street ends after two houses, a bare wall on its axis"): on to the Rabbit Postern
@@ -1273,6 +1283,9 @@ QUAY_SPECS = [
          note="the north channel's east bank by the Castle Bridge"),
     dict(id="q5", at=(50, 378), parts=("stairs", "barge", "bollards"),
          note="the south channel's west bank"),
+    # R32 (the critic: "one boat in the whole canal")
+    dict(id="q6", at=(98, 92), parts=("barge",),
+         note="east arm by the Rynek, south of the Merchants' Bridge"),
 ]
 
 
@@ -1556,7 +1569,19 @@ def _flank(r, side, t0, t1, off, top, bottom, parapet):
                 top=math.floor(top * 10) / 10, bottom=bottom, parapet=parapet)
 
 
-RETAINING = ramp_flanks(compute_retaining())
+def cathedral_walls():
+    """miasto R32 (2026-12-24, the critic: "the main building stands on a smooth green bank with random bushes"): the
+    cathedral's hill ends at its model's grid (x -92 / -164, z -66; blend 1.5) and a terrace wall stands in front:
+    (a, b, top, parapet), the tops stepping down with the front's slope."""
+    out = []
+    for x in (-90.75, -165.25):
+        for z0, z1, top, parapet in ((-68.5, -52, 26.1, True), (-52, 9, 23.2, True), (9, 21, 20.3, False)):
+            out.append(dict(kind="retaining", x1=x, z1=z0, x2=x, z2=z1, top=top, bottom=10, parapet=parapet))
+    out.append(dict(kind="retaining", x1=-164, z1=-67.25, x2=-92, z2=-67.25, top=28.3, bottom=10, parapet=True))
+    return out
+
+
+RETAINING = ramp_flanks(compute_retaining()) + cathedral_walls()
 for _i, _w in enumerate(RETAINING):
     _w["id"] = f"rw{_i + 1:03d}"
 RETAINING_LAID = compute_retaining(False)  # R15: what the gardens were laid round (free.py)

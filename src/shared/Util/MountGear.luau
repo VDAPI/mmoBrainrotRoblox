@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Cosmetics = require("../Data/Cosmetics")
 local LookBuild = require("./LookBuild")
+local WornLight = require("./WornLight")
 
 local MountGear = {}
 
@@ -85,6 +86,7 @@ local function addFx(bone: Bone, fx: Cosmetics.MountFx)
 		light.Brightness = 1.6
 		light.Range = 9
 		light.Shadows = false
+		WornLight.mark(light, "mount")
 		light.Parent = bone
 		return
 	end

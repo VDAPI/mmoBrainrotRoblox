@@ -8,6 +8,7 @@
 -- ~150-450 parts and a few landmark clones), so the walk across a seam does not build it in one frame.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Horizons = require(ReplicatedStorage.Shared.Data.Horizons)
@@ -30,10 +31,41 @@ local CHECK_EVERY = 1
 local BUILD_BUDGET = 0.002
 local FADE = 2 -- seconds a far vista takes to come and go when a walk changes the map
 local FADE_STEPS = 16
+local PULL_STEP = 2 -- studs the camera moves before the pulled vistas follow it
 local COVER_PAD = 40 -- studs between a horizon piece and the neighbour's land or a way (open world S1)
 
 local function low(): boolean
 	return State.Get({ "account", "settings", "quality" }) == "low"
+end
+
+-- The vistas pulled toward the camera (Horizons `pull`): each part with its place for a camera at the world's origin.
+type Pulled = { root: Instance, share: number, parts: { BasePart }, home: { CFrame }, at: Vector3? }
+local pulled: { Pulled } = {}
+
+local function follow()
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local eye = camera.CFrame.Position
+	for i = #pulled, 1, -1 do
+		local vista = pulled[i]
+		if vista.root.Parent == nil then
+			table.remove(pulled, i)
+		elseif #vista.parts > 0 and (not vista.at or (vista.at - eye).Magnitude >= PULL_STEP) then
+			vista.at = eye
+			local shift = Vector3.new(
+				HorizonGen.pull(0, eye.X, vista.share),
+				HorizonGen.pull(0, eye.Y, vista.share),
+				HorizonGen.pull(0, eye.Z, vista.share)
+			)
+			local places = table.create(#vista.home)
+			for k, home in vista.home do
+				places[k] = home + shift
+			end
+			Workspace:BulkMoveTo(vista.parts, places, Enum.BulkMoveMode.FireCFrameChanged)
+		end
+	end
 end
 
 local function part(piece: HorizonGen.Piece, origin: Vector3): BasePart
@@ -187,6 +219,21 @@ local function build(mapId: string, isLow: boolean, key: string)
 	far.Name = "Far"
 	far.Parent = model
 	local massifs = farModels(def)
+	local share = def.pull or 1
+	local vista: Pulled = { root = far, share = share, parts = {}, home = {} }
+	local near: Pulled = { root = model, share = share, parts = {}, home = {} }
+	if share < 1 then
+		table.insert(pulled, vista)
+		table.insert(pulled, near)
+	end
+	-- a part already at `share` of its size, its place still to be moved with the camera
+	local function pull(set: Pulled, p: BasePart)
+		if share < 1 then
+			table.insert(set.parts, p)
+			table.insert(set.home, p.CFrame)
+			set.at = nil
+		end
+	end
 	for _, piece in HorizonGen.pieces(mapId, isLow) do
 		if piece.far and massifs then
 			continue
@@ -196,7 +243,10 @@ local function build(mapId: string, isLow: boolean, key: string)
 		if piece.far then
 			local p = part(piece, origin)
 			p.Transparency = 1
+			p.Size *= share
+			p.CFrame = p.CFrame.Rotation + p.Position * share
 			p.Parent = far
+			pull(vista, p)
 		elseif not WorldRegions.covered(origin.X + piece.x, origin.Z + piece.z, mapId, pad) then
 			part(piece, origin).Parent = model
 		end
@@ -208,11 +258,11 @@ local function build(mapId: string, isLow: boolean, key: string)
 		if mark.far and massifs then
 			local template, height = KitAssets.model(mark.model)
 			local copy = (template :: Model):Clone()
-			copy:ScaleTo(mark.height / height)
+			copy:ScaleTo(mark.height / height * share)
 			local x, z = HorizonGen.at(mark.deg, mark.dist)
 			-- the model's front (+Z) toward the map's centre
 			copy:PivotTo(
-				CFrame.new(origin + Vector3.new(x, def.groundY - mark.height * 0.04, z))
+				CFrame.new((origin + Vector3.new(x, def.groundY - mark.height * 0.04, z)) * share)
 					* CFrame.Angles(0, math.rad((mark.turn or 0) - mark.deg), 0)
 			)
 			for _, p in copy:GetDescendants() do
@@ -223,6 +273,7 @@ local function build(mapId: string, isLow: boolean, key: string)
 					p.CanTouch = false
 					p.CastShadow = false
 					p.Transparency = 1
+					pull(vista, p)
 				end
 			end
 			copy.Parent = far
@@ -245,12 +296,21 @@ local function build(mapId: string, isLow: boolean, key: string)
 		end
 		if template and height > 0 then
 			local copy = template:Clone()
-			copy:ScaleTo(mark.height / height)
+			local scale = if mark.vista then share else 1
+			copy:ScaleTo(mark.height / height * scale)
 			local x, z = HorizonGen.at(mark.deg, mark.dist)
 			copy:PivotTo(
-				CFrame.new(origin + Vector3.new(x, def.groundY - mark.height * 0.04, z))
+				CFrame.new((origin + Vector3.new(x, def.groundY - mark.height * 0.04, z)) * scale)
 					* CFrame.Angles(0, math.rad(mark.turn or 0), 0)
 			)
+			if mark.vista then
+				for _, p in copy:GetDescendants() do
+					if p:IsA("BasePart") then
+						p.Anchored = true
+						pull(near, p)
+					end
+				end
+			end
 			copy.Parent = model
 			if mark.smoke then
 				smoke(copy, isLow)
@@ -290,6 +350,7 @@ function HorizonController.Init(registry)
 end
 
 function HorizonController.Start()
+	RunService.PreRender:Connect(follow)
 	task.spawn(function()
 		while true do
 			local ok, err = pcall(function()

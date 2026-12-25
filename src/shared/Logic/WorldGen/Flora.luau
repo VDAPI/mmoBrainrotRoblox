@@ -13,6 +13,7 @@ local Blueprint = require("../TownGen/Blueprint")
 local Kit = require("./Kit")
 local Rng = require("../Rng")
 local ShapeTypes = require("../../Data/Terrain/Types")
+local Steps = require("../Steps")
 local TerrainLayers = require("../TerrainLayers")
 
 local o = Kit.o
@@ -877,6 +878,7 @@ function Flora.forest(opts: Options): ({ Kit.Build }, { TreeInfo })
 		while x < half do
 			local z = -half + step / 2
 			while z < half do
+				Steps.pause()
 				local px = x + rng:float(-0.42, 0.42) * step
 				local pz = z + rng:float(-0.42, 0.42) * step
 				local roll = rng:next()
@@ -923,6 +925,7 @@ function Flora.forest(opts: Options): ({ Kit.Build }, { TreeInfo })
 				local cx, cz = (tx + 0.5) * TILE, (tz + 0.5) * TILE
 				local rule = ruleOf(g.themeAt(cx, cz))
 				for _ = 1, rule.filler or 0 do
+					Steps.pause()
 					local px, pz = cx + rng:float(-TILE / 2, TILE / 2), cz + rng:float(-TILE / 2, TILE / 2)
 					local local_ = ruleOf(g.themeAt(px, pz))
 					local kinds = local_.fillerKinds or local_.kinds
@@ -943,6 +946,7 @@ function Flora.forest(opts: Options): ({ Kit.Build }, { TreeInfo })
 				local under = rule.under
 				if under then
 					for _ = 1, under.n do
+						Steps.pause()
 						local px, pz = cx + rng:float(-TILE / 2, TILE / 2), cz + rng:float(-TILE / 2, TILE / 2)
 						local spec = ruleOf(g.themeAt(px, pz)).under or under
 						local kind = rng:weighted(spec.kinds)

@@ -35,7 +35,7 @@ każda poniżej limitu jednej siatki):
   world_goblin_camp_01.glb     Obóz Goblinów (Szepczące Łąki, brama i pułapki na zachód)
   world_troll_village_01.glb   Wioska Trolli na palach (Trolle Bagno, Mroczny Bór; kładka od grobli
                                z północy)
-  world_cult_village_01.glb    Osada Kultystów z salą i kręgiem rytualnym (Mroczny Bór)
+  world_cult_village_01.glb    Osada Kultystów v04 pod Wieżą Oka, z drogą świec (Mroczny Bór)
   world_orc_camp_01.glb        Obóz Orków (płaskowyż obozu wojennego, Spalone Pustkowia)
 
 Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Świat jest jeden:
@@ -207,10 +207,11 @@ materiale, każda poniżej limitu jednej siatki, bez dzielenia):
                                 spichlerz, kurnik i chlew, podwórze ze studnią, ogród z płotem,
                                 pola pszenicy i skoszona łąka, sad z pasieką, kąt szkód, dym
                                 z komina; 25 966 trójkątów, 72 siatki
-  world_merchant_waystation_01.glb  Postój Kupców (Szepczące Łąki, Kupiecki Trakt): karczma
-                                z piętrem, drewutnia, dwa wozy kupców, kramy, koniowiąz z końmi,
-                                zagroda, ognisko, ławy i stoły, kamień milowy, drogowskaz,
-                                latarnie, dym z komina; 26 464 trójkąty, 74 siatki
+  world_merchant_waystation_01.glb  Postój Kupców v03 (Szepczące Łąki, Kupiecki Trakt): krzywa
+                                karczma o kilku szczytach z wieżyczką i skrzydłem stajennym,
+                                brukowany plac, brama z wozem na tablicy, studnia, skład kupców,
+                                dwa wozy, kramy, koniowiąz, zagroda, ognisko; 30 275 trójkątów,
+                                93 siatki
 
 Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Świat jest jeden:
 modele stoją od razu. Bez plików zostają zastępcze: rusztowania, tory, kupki rudy, latarnie
@@ -487,3 +488,82 @@ Import 3D w Studio (oba naraz, bez dzielenia i bez skalowania):
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Gra stawia elementy pojedynczo na skrajach placów;
 bez plików tych ozdób po prostu nie ma.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24, po ocenie właściciela 100: Leże Lodowych Wyrmów v03)
+
+Import 3D w Studio, OBA pliki (jeden model w dwóch częściach, stają w tym samym miejscu; bez dzielenia i skalowania):
+  world_wyrm_lair_01.glb          Leże Lodowych Wyrmów (Lodowe Szczyty, Iglica Wyrmów, 94-100): turnie, półka czaszki,
+                                  jaskinia lęgu, nory, lodospady, tafle lodu; 16 863 trójkąty, 9 siatek (największa 4 959)
+  world_wyrm_lair_bones_01.glb    to samo leże: szkielet wyrma z bramą z żeber i czaszką, gniazda, zrzucona skóra,
+                                  taras smoczych z obeliskiem; 18 761 trójkątów, 19 siatek (największa 5 592)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Bez plików stoją dawny szkielet i obelisk z gry.
+Teren (niecka 3,6 pod płaskowyżem, równy grunt pod tarasem) i koniec Kościanego Szlaku zmieniają się z plikami i bez.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24, nowe wersje trzech modeli Lodowych Szczytów; dopiero PO ocenie właściciela)
+
+Import 3D w Studio (te same nazwy co dotąd: najpierw usunąć stare z ReplicatedStorage.Assets.Kit.world):
+  world_mammoth_graveyard_01.glb  Cmentarzysko Mamutów v02: 30 511 trójkątów, 36 siatek (największa 6 715)
+  world_giant_statues_01.glb      Posągi Olbrzymów v02 (szczyt Szlaku Olbrzymów): 31 963 trójkątów, 26 siatek (największa 6 163)
+  world_ice_watch_01.glb          Lodowa Strażnica v02: 31 915 trójkątów, 28 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w grze są już z v02, więc pliki
+wgrać razem z tą wersją kodu (stara siatka z nowymi kolizjami nie pasuje).
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24: Port Mgieł v03 i Zatoka Krabów v02; dopiero PO ocenie właściciela)
+
+Import 3D w Studio (trzy pliki zastępują modele o tych samych nazwach; bez dzielenia i bez skalowania):
+  world_fog_harbor_town_01.glb    miasto Portu Mgieł: Brama Portowa pod rufą galeonu, mur, bruk, dwa tarasy z drugim
+                                  rzędem domów, rynek z wielką kotwicą, szara latarnia; 31 915 trójkątów, 55 siatek
+  world_fog_harbor_01.glb         port na wodzie: ten sam, tylko latarnie połączone z ramionami; 30 602 trójkąty, 47 siatek
+  world_crab_cove_01.glb          Zatoka Krabów: łuk skalny z głazów, popękane klify, wrak na płyciźnie, olbrzymie
+                                  muszle wokół łachy Elity; 29 920 trójkątów, 55 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i teren w kodzie są już pod nowe modele:
+stare modele z nowym kodem (albo odwrotnie) nie pasują do siebie, więc kod i wszystkie trzy pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24: Polna Wieża v02, zastępuje model o tej samej nazwie)
+
+  world_field_tower_01.glb        latarnie przy drodze stoją na szczycie słupów (bez ramion), nowe znaki na kamieniu
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24: Wilcza Nora v02 i Krąg Szeptów v02; po ocenie niezależnego krytyka)
+
+Import 3D w Studio (oba pliki zastępują modele o tych samych nazwach; bez dzielenia i bez skalowania):
+  world_cave_cliff_01.glb         Wilcza Nora (Mroczna Puszcza): skała w kształcie wilczego łba nad wejściem, podrapane pnie,
+                                  szkielet łosia, skała wycia; 26 351 trójkątów, 40 siatek (największa 3 498)
+  world_whisper_circle_01.glb     Krąg Szeptów (Szepczące Łąki): wielki głóg nad ołtarzem, aleja z kamieniami od drogi, wał
+                                  wokół kręgu; 25 240 trójkątów, 29 siatek (największa 2 392)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowe modele
+(aleja kręgu ma własny teren), więc kod i oba pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24: Turnie Wywern v02 i Skały Harpii v02, zastępują modele o tych samych nazwach)
+
+Import 3D w Studio (najpierw usunąć stare z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_wyvern_crags_01.glb       Turnie Wywern (Popielne Pustkowia): grobla z bazaltowych kolumn na płaskowyż, plecione
+                                  gniazda z cętkowanymi jajami, osmalone szkielety i ślady szponów wokół miejsca Elity;
+                                  31 203 trójkąty, 40 siatek (największa 4 762)
+  world_harpy_rocks_01.glb        Skały Harpii (Lodowe Szczyty): popękane warstwy skały, zamknięte kamienne schody na górę,
+                                  gniazda z piórami i skradzionym łupem; 31 493 trójkąty, 36 siatek (największa 4 654)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już z v02: stare modele
+z nowym kodem (albo odwrotnie) nie pasują do siebie, więc kod i oba pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24: Obóz Popielnych Orków v03, zastępuje model o tej samej nazwie)
+
+  world_orc_camp_01.glb           tarcze na stojakach z szewronem zamiast krzyża, guzy tarcz od przodu; reszta bez zmian;
+                                  30 564 trójkąty, 35 siatek (największa 4 997)
+
+Kolizje i światła są te same co w v02, więc plik można wgrać osobno, w dowolnej chwili.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24: Wiatrak v02 i Chata Wiedźmy v02, zastępują modele o tych samych nazwach)
+
+Import 3D w Studio (najpierw usunąć stare z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_windmill_01.glb           Wiatrak (Szepczące Łąki): podwórze młynarza ze spichlerzem, wozem i pszenicą, ścieżka ze stopniami
+                                  na cały stok, sześć skrzydeł z kraty i płótna (dalej się kręcą); 31 907 trójkątów, 54 siatki
+  world_witch_hut_01.glb          Chata Wiedźmy (Mroczny Bór): wieżyczka w kapeluszu, regał fiolek, nieudane eksperymenty
+                                  (człowiek z głową królika przy herbacie), krąg znaków wokół Elity; 31 874 trójkąty, 88 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowe modele
+(wiatrak ma własny teren podwórza), więc kod i oba pliki wchodzą razem.

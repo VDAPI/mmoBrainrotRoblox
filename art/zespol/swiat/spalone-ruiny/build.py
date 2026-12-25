@@ -477,6 +477,7 @@ def rubble(c, r, seed, n=8, beams=0, ms=('kamien', 'kamien2', 'kamien3'), h=1.0)
 # ---------------------------------------------------------------- dry moat and the half-collapsed bridge
 MOAT = (0.0, -58.0, 60.0)     # centre x, y and half length of the straight part
 MOAT_R, MOAT_D = 5.5, 3.5
+COPING = (2.0, 3.4)     # the rim stones' lengths
 
 
 def moat_bridge():
@@ -496,7 +497,7 @@ def moat_bridge():
     for side in (-1, 1):
         x = -L
         while x < L:
-            l = rr.uniform(2.0, 3.4)
+            l = rr.uniform(*COPING)
             if not (-5 < x + l / 2 < 5) and rr.random() > 0.12:
                 box('kamien3', (x + l / 2, cy + side * (MOAT_R + 0.3), 0.15), (l - 0.15, 1.1, 0.4), (0, 0, rr.uniform(-0.03, 0.03)))
             x += l
@@ -1429,7 +1430,7 @@ def render_all():
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
     sc.collection.objects.link(cam)
     sc.camera = cam
-    shots = [
+    shots = SHOTS if VER != 'v01' else [
         ((30.0, -122.0, 30.0), (0.0, -12.0, 3.0), 24, 'PERSP'),        # (1) approach from the south over the bridge
         ((-84.0, -92.0, 74.0), (2.0, -4.0, 0.0), 24, 'PERSP'),       # (2) 3/4 game camera
         ((112.0, 96.0, 78.0), (-2.0, -6.0, 0.0), 24, 'PERSP'),         # (3) from the north-east, over the walls
@@ -1456,8 +1457,7 @@ def render_all():
 
 
 
-def main():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+def model_v01():
     moat_bridge()
     gate()
     walls()
@@ -1467,6 +1467,16 @@ def main():
     market()
     chimney_stack()
     debris()
+
+
+if VER != 'v01':    # the later versions: their own kit and layout over the functions above
+    for part in ('mur.py', 'v02.py'):
+        exec(compile(open(os.path.join(HERE, part)).read(), os.path.join(HERE, part), 'exec'), globals())
+
+
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    (model_v01 if VER == 'v01' else model_v02)()
     sc = bpy.context.scene
     model = bpy.data.collections.new('spalone_ruiny')
     sc.collection.children.link(model)
@@ -1491,7 +1501,7 @@ def main():
                               export_format='GLB', export_materials='EXPORT')
     print('GLB', glb, os.path.getsize(glb))
     if RENDER:
-        context_scene()
+        context_scene() if VER == 'v01' else context_v02()
         ctxc = bpy.data.collections.new('scena')
         sc.collection.children.link(ctxc)
         build_group('ctx', BM['ctx'], ctxc)

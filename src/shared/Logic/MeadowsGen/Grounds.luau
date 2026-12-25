@@ -22,6 +22,7 @@ local MeadowsGrounds = require("../../Data/MeadowsGrounds")
 local MeadowsTerrain = require("../MeadowsTerrain")
 local Nature = require("./Nature")
 local Rng = require("../Rng")
+local Steps = require("../Steps")
 
 local sites = assert(Areas.sites, "meadows sites")
 
@@ -325,6 +326,7 @@ function Grounds.plan(on: boolean, before: { Build }?): Plan
 			local bestHigh: { number }? = nil
 			while made < sc.count and tries < 400 do
 				tries += 1
+				Steps.pause()
 				local x, z
 				if sc.where == "route" and #routePoints > 0 then
 					local p = routePoints[rng:int(1, #routePoints)]

@@ -13240,7 +13240,6 @@ Prośba właściciela: „Żeby ramki itemów uni itp. były grubsze i bardziej 
   `src/client/Controllers/DecorController.luau`, `tests/meadows.spec.luau`, `docs/SESJE.md`.
 - Bez przeglądu w Studio (brak MCP); modele `grass_tree_11` / `12` są już w miejscu (paczka Yasu).
 
-
 ### W28: szybkie klikanie bez „Nieprawidłowe żądanie”
 - **Przyczyna:** `Net.Handle` odpowiadał `error.badRequest` także na pełny kubełek limitu (remote'y z `rate` 0.5–2,
   np. `SetPvp`, `AutoGrind`, `LureToggle`, `MailRefresh`, `ArenaSpectate`, pozwalają na 2–4 wywołania naraz). Do tego
@@ -13355,7 +13354,6 @@ Pliki: `src/shared/Data/WorldEvents.luau`, `src/shared/Logic/WorldEvents.luau`, 
   głazy i nadproże rozsunięte wokół łuku (tylko serwer, poza testem wystroju).
 - Nieobejrzane w Studio: proporcje otworu malowanego modelu `common_portal_02` (dopasowanie pola liczone z jego
   pudełka).
-
 
 ### W28: Smoczy Sklep, błąd „Nieprawidłowe żądanie”, układ okna, zakupy w Studio, odrodzenie za walutę (właściciel 2026-10-20)
 
@@ -15757,8 +15755,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `Screens/QuestBoard.luau`, `Controllers/QuestController.luau`, `Localization/pl|en.luau`, `tests/TextScan.luau`,
   `tests/textcaps.spec.luau`, `docs/UI-ZASADY.md`.
 
-
-
 ## Poprawki właściciela 2026-12-07 (Mira w „Szron w środku lata” prowadzi, a nie goni gracza)
 
 - **Szron w środku lata** (`frostRuins`): Mira miała tryb `follow`, więc chodziła za graczem. Teraz cel 1 to
@@ -16559,7 +16555,6 @@ Zgłoszenia właściciela z gry na żywo.
 - `Logic/ExpFreeze` (ceny, checkFreeze, checkLevelDown, cooldownLeft), `Config.ExpFreeze` / `Config.LevelDown` (+ powody w `tools/balance_reasons`), `ExpFreezeService` (remote `ToggleExpFreeze`, `LevelDown`), pola `character.expFrozen` / `levelDownAt` (Types, AccountSchema, bez migracji), `LevelService.GiveExp` (0 przy zamrożeniu).
 - `Data/Npcs` oblivion_monk: usługi `expfreeze`, `leveldown`; `NpcController` (okna potwierdzeń), HUD: 🧊 nad paskiem EXP z podpowiedzią, `CombatFxController` (nagroda bez EXP przy zamrożeniu), MapMarkers/Cards, teksty pl/en; test `tests/expfreeze.spec`.
 
-
 ## 2026-12-10 Łowienie z wędką
 - `Util/RodBuild` (wędka z części na prawej dłoni, `VaelthornTip`), `Logic/FishPose` (pozy hold/cast/wait/bite/reel), `Data/Fish` (łatwiejsze liczby, MISSES, CAST_*/REEL_SECONDS, CAST_RANGE, POND_RANGE).
 - `FishingService`: wędka w ręce (UseHandlers.rod, `Stow`, remote `StowRod`), zarzut z `aim`, atrybuty postaci RodOut/FishPhase/FishAt/FishCatch; `EquipmentService.SetStowed`.
@@ -16725,7 +16720,6 @@ Zgłoszenia właściciela z gry na żywo.
 - `Data/PortalShop` (kamienie krain 500/1100/1700/2300), `Logic/Dismantle.drops` + `BlacksmithService` (`cr`), `Logic/Binding`
   (`LOCKED_SOURCES`, `bl`, `canUnbind`), `ScrollService` + `UnbindPicker` (błąd `scroll.unbind.locked`), `Types` (`bl`, `cr`),
   `Transmog.KEEP`. Testy: smith, binding, paywall (opis paczek złota).
-
 
 ## 2026-12-11 Sesja balansu pancerza (decyzja właściciela)
 - `Data/Combat`: `playerArmorMul` 2,2, `monsterAtkArmourComp` 1,15, `pvp.armor` 1. `Logic/Damage`: `Defender.physTaken`
@@ -17062,7 +17056,6 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   `CosmeticLook`, `Net/Definitions`, `ItemIcons`, `TooltipModel`, `WindowRules`, `UiWindows`, `Items/init`, `Items/Types`,
   Localization (blok „alchemia: kociol”), `balance_reasons`, dane wiki, `PRZEDMIOTY.md`.
 
-
 ## 2026-12-15 start-R02: pierwsza godzina gracza (6 paczek, notatki w docs/zespol/start/R02/)
 - Audyt `docs/zespol/start/R01/` (6 kart na stronie odbioru, przyjęte przez właściciela), wdrożenie w 6 gałęziach
   `zespol/start/*` scalonych na main: wczytywanie (`src/first/Gate/`), kreator (`ClassScene`, `Data/ClassIntro`,
@@ -17101,7 +17094,6 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   widoku. Decyzje właściciela: strażniki T-SK1/2/3 drzewek z odniesieniem o tej samej liczbie punktów
   (`SkillModel.guardRef`), T-SK4 Ostatniej Kropli z Inwokacji i Odzysku, odchyłki r9 / r1 / R4 / T1 / destroyer.single
   dostrojone liczbami. Otwarte: Łąki L13 eliteEncounter Maga z węzłami 1,254 (DECYZJE).
-
 
 ## 2026-12-15 Łowca A P4: Sokół Towarzysz + Nurkuj
 - Nowe: `Logic/Falcon`, `Services/HunterFalconService` (stały sokół, Oznaczenie i wada Władcy przez
@@ -18539,7 +18531,6 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Sztuka `art/zespol/miasto/{pola-uprawy,pola-granice}/` (v3 z poprawkami krytyka), `town_models.py`, 14 GLB i `CO-WGRAC-miasto-R24.txt`;
   `sort_imports` (`BOTH_SIDES` dla zboża). Testy `townfields` (nowy), `townperf`. Chaty siół osobnym commitem. Bez Studio.
 
-
 ## 2026-12-23 postac R13: Druid Jesieni, Cień, Hrabia w grze
 - Szlif modeli przed eksportem (`tools/postac/stroje/druid_jesieni.py`, `cien.py`, `hrabia.py`, wariant v3, każdy poniżej 11 000 trójkątów);
   `roblox_b.py`: 3 wpisy, `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `v3_pomiary.json`.
@@ -18638,6 +18629,10 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   wyciąg lombardu, żuraw, odwrócone belki). Do importu: `art/zespol/miasto/do_importu`.
 - Kod: `TownGen/Furniture`, `TownFurniture`, `TownGen/Quays`, `Data/Kit`, `KitColors`, `docs/miasto/tools/plan.py`.
 
+## 2026-12-24 perf/teren: szybsze budowanie terenu przy starcie serwera (ten sam teren co do bitu)
+- `Logic/TerrainLayers` (`fbm`, `voxels`), `MapRim`, `RegionTerrain`, `MeadowsTerrain`, `LandTerrain`, `PassTerrain`, `CaveTerrain`, `WorldFiller.fillsIn`, `World/TerrainWriter`, `FillerWriter`.
+- Narzędzie `tools/terrain_perf.luau` (`layers`, `hash`, `every=N`; `LUNE_LUAU_JIT=false` = jak Studio), test `terrainprint.spec`. Interpreter: Ashen 26,6 → 10,4 s,
+  Łąki 18,1 → 6,4 s, `ashen_cave` 4,3 → 0,7 s, góry między mapami 25,0 → 5,5 s. Czasu w Studio nie mierzono.
 ## Miasto R27: poprawki po renderach (2026-12-24)
 - Hałda rudy v4, wóz z sianem v5, Most Maga v5 (cięte kryształy), plac przed koszarami; pliki: `docs/miasto/tools/plan.py`,
   `Data/Town/BridgeModels`, `KitColors`, `TownGen/Furniture`, `TownTerrain`. Do importu 3 GLB (R27).
@@ -18693,6 +18688,16 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   zegary HUD (`EffectIcons`, `LongBuffs`, `CostBadge`), rzadszy ruch dalekich potworów (`AnimationController.beatOf`, `Config.MonsterLook.beat`),
   `NpcPose.mul` / `mulInv`. Wygląd ruchu potworów w oddali bez przeglądu w Studio.
 
+## 2026-12-24 perf/teren2: teren Mrocznego Boru i Mroźnego Szczytu jeszcze szybciej (te same woksele co do bitu)
+- `Logic/TerrainLayers` (szum liczony całym rzędem kolumn, komórki szumu biorą rogi od sąsiadów, blok bierze kolumny też od pasa na
+  zachód), `RegionTerrain` (reguły materiałów przesiane po nachyleniu i wysokości, motywy, strefy i podniesienia na kwadrat, puste
+  warstwy S46/S47 pomijane), `PassTerrain` (tylko odcinki drogi bliskie kwadratu), `MapRim`. `CaveTerrain` bez zmian.
+- Interpreter Lune, cała mapa: Bór 7,9 → 5,8 s, Szczyt 8,8 → 6,8 s, Popioły 8,0 → 5,9 s; kod sprzed perf/teren tym samym pomiarem: 17,9 / 20,2 / 19,1 s.
+  Bór nie jest wolniejszy od innych map ani w starym, ani w nowym kodzie. Czasu w Studio nie mierzono.
+- Czas w logu „terrain: … blocks in” zawiera pauzy budowy w tle (`WorldBuilder.SLICE` 10 ms: na wolnym komputerze klatka na blok, ok. 1060 bloków);
+  samą pracę podaje „[S1 pomiar] … (terrain …)”.
+- Testy: nowy `terrainrows.spec` (blok po sąsiadach = blok sam); `worldmodels.spec` ok. 530 → 56 s (ramki wokół kolizji, te same warunki).
+  W `terrainprint.spec` 8 liczb (miasto, 7 jaskiń) było nieaktualnych już na `main` po R27 i jaskiniach R05: nie zmienione tutaj.
 ## 2026-12-24 postac R17: zbroje wierzchowców i Duszek w grze
 - `art/mounts/gear` (2 pliki), `art/pets/pet_wraith.glb`, `tools/mountgear` (`lux*.py`, `kon_*.py`, `lew_*.py`), `tools/pets/spec_wisp.py`,
   `Data/PetModels`, `Data/PetRigs`, `Logic/PetMotion`, `Util/CosmeticLook`, `Data/Cosmetics` (kolory), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`,
@@ -18721,7 +18726,39 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - 11 nowych modeli (`art/zespol/miasto/{rynek-zycie3,nabrzeze-arena,przy-drzwiach}`) i `krag-kamieni` v3; `Logic/TownFurniture` SCENES, `TownGen/{Furniture,Doors,Slopes}`,
   `Logic/TownSlopes`, `Data/Town/slopes` (`tools/town_slopes.luau`, na końcu `regen.sh`), krzaki w ogrodach z modeli; test `townslopes.spec`. Pliki
   i `CO-WGRAC-miasto-R31.txt` w `art/zespol/miasto/do_importu/`. Bez Studio.
+
+## Miasto R32 (2026-12-24)
+- Zdjęty ciemny pierścień bruku wokół pomnika; bruk do muru nabrzeża po zachodniej stronie Rynku (`APPROACHES`).
+- Domy na Łowieckiej i Karczemnej (`INFILL_LINES` flat 4), głazy pod katedrą w skupiskach (Logic/TownSlopes).
+- Modele: tablica łowów v3 (niskie ramy na skóry), kwiaty w skrzynkach kamienic (art okienne-kwiaty).
+- Katedra: mur tarasu zamiast zielonego wału (`plan.py` `cathedral_walls`, blend modelu 1.5), brukowany pas z drzewami i
+  ławkami u stóp, chorągwie. Limity w tests/townperf.spec podniesione o ok. 1% (powody przy liczbach).
+- Start gracza obrócony o 18° ku Sukiennicom, druga barka na kanale (nabrzeże q6).
+- Narożniki tarasu katedry: model `city_retain_highpost_01` (R18, dotąd bez miejsca); dwie donice Rynku bliżej startu, lipa z ławką na trawniku Łowców.
 - Elity przy wejściach: 10 spawnerów przesuniętych (`Logic/AreaSpawns`, `Logic/CavePlan.doors`, test w `caveplan.spec`).
+
+## Miasto R33 (2026-12-25): szyldy na kamienicach
+- 5 modeli `city_shopsign_*_01` (art `szyldy-ulic` v1), `Logic/TownGen/HouseSigns` wiesza je na słupach fasad (26 sztuk, co najmniej 24 studów od siebie, poroże najpierw na Łowieckiej). Bez kolizji. Test w `tests/townslopes.spec`.
+
+## Miasto R34 (2026-12-25): pomnik Czterech Ścieżek i Karczemna
+- `city_pathsquare_01` v6: figury i cokół półtora raza wyższe (szczyt 45 studów nad placem), światła u misów. Drugi ogródek karczmy na Karczemnej (`TownFurniture.SCENES`).
+- Góry na horyzoncie bliżej kamery (`HorizonController`, `HorizonGen.pull`, test w `tests/horizon.spec`). Do sprawdzenia w Play z Rynku.
+## 2026-12-24 perf/budowa: lżejsza i płynniejsza budowa świata w tle (ten sam świat co do bitu)
+- `Logic/Steps` (nowy): czyste generatory, ściany, kontury i bloki terenu oddają turę co 1 ms pracy (`Steps.pause()` w pętlach), `WorldBuilder` prowadzi
+  całą budowę mapy przez `Steps.run`. Najdłuższy odcinek bez pauzy w Lune (interpreter): Bór 3961 → 26 ms, Popioły 2450 → 9, miasto 1883 → 18,
+  Łąki 1743 → 15, Szczyt 1662 → 14. Narzędzie `tools/build_steps.luau`.
+- Mniej pracy: kontury szkicu (wspólne wartości, dwa puste pasy pominięte), bez drugiej budowy terenów krain dla gór między mapami, modele wchodzą
+  do świata gotowe. `Logic/BuildPace` + `Config.WorldBuild`: 25 / 5 / 12 ms na klatkę (nikt nie gra / ktoś gra / ktoś czeka), najpierw mapa,
+  na którą ktoś czeka, potem najbliższa graczowi.
+- `World/BuildGuard` + `Logic/BuiltEdge`: do czasu zbudowania krainy na jej skraju stoją niewidzialne ściany i komunikat `portal.closed`
+  (dotąd za bramą miasta była próżnia). `/rebuild` odmawia w trakcie budowy w tle. Węzły i postacie nowej mapy stawiane po trochu.
+- Log: „background <krok>: X s of work + Y s of waiting…” (`World/BuildClock`, `WorldPerf.workLine`). Testy `steps.spec`, `buildpace.spec`. Bez Studio.
+
+## 2026-12-24 postac R18: Złoty Gryf i Kupiecki juk w grze, ślady bez kwadratów
+- `art/mounts/gear` (2 pliki), `tools/mountgear` (`gryf_*.py`, `kon_kupiec.py`, `kon_baza.py`, `lew_baza.py`: pasek strzemienia jako metoda),
+  `Data/Cosmetics` (kolory, światło latarni), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`, `Logic/WornLights`, `Util/{WornLight,MountGear}`.
+- `Vfx/TextureLoad` i jego użycie w `Vfx/*`, `CosmeticFxController`, `EffectsController`, `TrailController`; `Data/CosmeticStyles` (Zorza).
+  Paczka: `garderoba/do_importu/R18-gryf-kupiec`. Bez Studio.
 
 ## 2026-12-24 lagi: plan nocnych testów
 - `docs/PLYNNOSC-NOC.md`, `tools/diag` (`watch`, `memory_diff`, `render_ab`, `windows`, `crowd`), `ClothController`. Bez Studio.

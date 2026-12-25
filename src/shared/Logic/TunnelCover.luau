@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- The rock over a walk-in cave (Logic/CaveTunnel, owner 2026-12-08): the free edge's cliff behind a cave mouth is
 -- often lower than the passage and the hall need, so a map's height function (Logic/RegionTerrain,
 -- Logic/MeadowsTerrain) raises its ground over every tunnel to at least ROOF studs over the passage's roof and the

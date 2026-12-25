@@ -31,7 +31,7 @@
     {"color":"#9ED8FF","color2":"#FFFFFF","flies":true,"icon":"❖","id":"pet_wisp","kind":"pet","name":{"en":"Crystal Wisp","pl":"Kryształowy Duszek"}},
     {"color":"#4A4A52","color2":"#E8E4DA","flies":false,"icon":"◆","id":"pet_cat","kind":"pet","name":{"en":"Cat","pl":"Kotek"}},
     {"color":"#5EA83A","color2":"#E8D85A","flies":false,"icon":"◆","id":"pet_frog","kind":"pet","name":{"en":"Frog","pl":"Żaba"}},
-    {"color":"#B8B4AC","color2":"#5A3E24","icon":"»","id":"mountskin_dapple","kind":"mountskin","name":{"en":"Merchant's Pack","pl":"Kupiecki juk"}},
+    {"color":"#B8A27A","color2":"#6E3226","icon":"»","id":"mountskin_dapple","kind":"mountskin","name":{"en":"Merchant's Pack","pl":"Kupiecki juk"}},
     {"color":"#24222A","color2":"#C8CCD2","icon":"»","id":"mountskin_raven","kind":"mountskin","name":{"en":"Raven Black","pl":"Kruczy"}},
     {"color":"#E8E0CC","color2":"#6E1F2E","icon":"»","id":"mountskin_ivory","kind":"mountskin","name":{"en":"Ivory","pl":"Kość słoniowa"}},
     {"color":"#E8E4DA","color2":"#B0202A","icon":"»","id":"mountskin_herald","kind":"mountskin","name":{"en":"Herald's Colours","pl":"Barwy herolda"}},
@@ -278,7 +278,7 @@
     {"color":"#141418","color2":"#D4AF37","icon":"◆","id":"mountskin_drake_obsidian","kind":"mountskin","name":{"en":"Obsidian Drake","pl":"Obsydianowy Smok"}},
     {"color":"#203A5A","color2":"#7FE8FF","icon":"※","id":"mountskin_drake_storm","kind":"mountskin","name":{"en":"Storm Drake","pl":"Smok Burzy"}},
     {"color":"#2E6DB4","color2":"#E8EEF5","icon":"〜","id":"mountskin_griffin_sky","kind":"mountskin","name":{"en":"Sky Griffin","pl":"Gryf Niebios"}},
-    {"color":"#9E1B1B","color2":"#D4AF37","icon":"❖","id":"mountskin_griffin_gold","kind":"mountskin","name":{"en":"Golden Griffin","pl":"Złoty Gryf"}},
+    {"color":"#5E1018","color2":"#C4922F","icon":"❖","id":"mountskin_griffin_gold","kind":"mountskin","name":{"en":"Golden Griffin","pl":"Złoty Gryf"}},
     {"color":"#B08A5A","color2":"#C8553D","icon":"✽","id":"mountskin_griffin_wild","kind":"mountskin","name":{"en":"Wild Griffin","pl":"Dziki Gryf"}}
   ],
   "kinds": [

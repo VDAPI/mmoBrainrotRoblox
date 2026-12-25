@@ -13,6 +13,7 @@ local CaveTunnel = require(game:GetService("ReplicatedStorage").Shared.Logic.Cav
 local Areas = require(game:GetService("ReplicatedStorage").Shared.Data.Areas)
 local Maps = require(game:GetService("ReplicatedStorage").Shared.Data.Maps)
 local Rng = require(game:GetService("ReplicatedStorage").Shared.Logic.Rng)
+local Steps = require(game:GetService("ReplicatedStorage").Shared.Logic.Steps)
 local WorldSeam = require(game:GetService("ReplicatedStorage").Shared.Logic.WorldSeam)
 
 local Build = {}
@@ -45,6 +46,8 @@ export type Context = {
 	-- S45: set while a map builds in the background (WorldBuilder.buildLate): long loops call it, and it yields
 	-- once ~10 ms of work have passed since the last pause.
 	pace: (() -> ())?,
+	-- 2026-12-24: the maps standing already (WorldBuilder.built), for the columns two maps share (Logic/BuiltEdge.shared)
+	built: { [string]: boolean }?,
 }
 
 local terrain = Workspace.Terrain
@@ -214,6 +217,7 @@ end
 -- hall (Logic/CaveTunnel: the wall stands on the rock over it, the way in stays open), nil elsewhere.
 function Build.rimWalls(ctx: Context, segments: { { number } }, under: ((x: number, z: number) -> number?)?)
 	for _, seg in segments do
+		Steps.pause()
 		local ax, az, bx, bz = seg[1], seg[2], seg[3], seg[4]
 		local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
 		if len < 0.5 then
@@ -281,9 +285,11 @@ function Build.tunnel(ctx: Context, t: CaveTunnel.Tunnel, y0: number)
 		return Build.at(ctx, x, y0 + y, z)
 	end
 	for _, b in CaveTunnel.shell(t) do
+		Steps.pause()
 		terrain:FillBall(at(b.x, b.y, b.z), b.r, wall)
 	end
 	for _, b in CaveTunnel.air(t) do
+		Steps.pause()
 		terrain:FillBall(at(b.x, b.y, b.z), b.r, Enum.Material.Air)
 	end
 	-- the threshold: open from a stud over the ground (no cell of the ground's own is cleared) up to the passage's
@@ -299,6 +305,7 @@ function Build.tunnel(ctx: Context, t: CaveTunnel.Tunnel, y0: number)
 	local size = mats.Size
 	local min = region.CFrame.Position - region.Size / 2
 	for i = 1, size.X do
+		Steps.pause()
 		local x = min.X + TUNNEL_VOXEL * (i - 0.5) - ctx.origin.X
 		for k = 1, size.Z do
 			local z = min.Z + TUNNEL_VOXEL * (k - 0.5) - ctx.origin.Z

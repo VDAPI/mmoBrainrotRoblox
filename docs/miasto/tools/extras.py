@@ -850,3 +850,11 @@ for _g in GARDENS:
         _g["area"], _g["_p"] = round(_rest.area), _rest
         if _g["kind"] == "formal":  # too narrow now for a garden with a walk and benches
             _g["kind"] = "herbs"
+# R32: the slivers of fenced garden at the foot of the terrace wall (plan.py cathedral_walls) go: trees and benches stand
+# there; dropped by place, after everything that is laid by the gardens
+_FOOT = box(-160, -74, -76, 30)
+GARDENS = [g for g in GARDENS if not (Point(sum(p[0] for p in g["poly"]) / len(g["poly"]),
+                                            sum(p[1] for p in g["poly"]) / len(g["poly"])).within(_FOOT))]
+_ids = {g["id"] for g in GARDENS}
+FILLERS = [f for f in FILLERS if f["garden"] in _ids]
+GREENS = [g for g in GREENS if g["garden"] in _ids]

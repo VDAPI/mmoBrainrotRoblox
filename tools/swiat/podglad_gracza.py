@@ -4,8 +4,9 @@
     python (with bpy) tools/swiat/podglad_gracza.py <folder> <out folder> [placement ids...]
 
 One sheet per place: the way in, two views inside (the plaza, the Elite's circle, or the largest free floors), and one
-from above. The red figure is a player, 5 studs tall. The ground is the terrain of the dump, painted in the map's
-colour; the generators' builds and trees round the model are not shown."""
+from above; with a dressing also up to two from the plaza and the Elite's circle to its pieces (`--bez-ozdob` draws the
+same views without them: before / after). The red figure is a player, 5 studs tall. The ground is the terrain of the dump, painted in the map's
+colour, the place's dressing (Data/WorldModels/Dressing) with it; the generators' builds and trees are not shown."""
 import glob
 import json
 import math
@@ -15,17 +16,18 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.join(HERE, '..', '..', 'art', 'zespol', 'swiat', 'do_importu')
 W, H = 760, 470
 GROUND = {'meadows': '#6f8f4a', 'duskwood': '#4a5a3c', 'ashen': '#8a7560', 'frostpeak': '#dfe6ee', 'coast': '#8f9a62'}
 # the first models, whose GLBs are not in do_importu
-EARLY = {'world_windmill_01': 'wiatrak/v01', 'world_heart_tree_01': 'serce-puszczy/v02', 'world_volcano_01': 'wulkan/v02a',
-         'world_gorge_tower_01': 'wieza-wawozu/v02', 'world_burnt_ford_01': 'spalony-brod/v01',
+EARLY = {'world_heart_tree_01': 'serce-puszczy/v02', 'world_volcano_01': 'wulkan/v02a',
+         'world_gorge_tower_01': 'wieza-wawozu/v02',
          'world_ash_guardians_01': 'posagi-schodow/v01'}
-PAIRS = {'crow_field': ['crow_field_grain'], 'giants_hold': ['giants_hold_keep']}
+PAIRS = {'port_mists_town': ['port_mists'], 'crow_field': ['crow_field_grain'], 'giants_hold': ['giants_hold_keep'],
+         'wyrm_lair': ['wyrm_lair_bones']}
 
 
 def srgb(h):
@@ -73,6 +75,16 @@ def scene():
     return sc, cam
 
 
+# a walk-in passage the game cuts behind a model's mouth (Logic/CaveTunnel; Blender half width, from y, to y, height): the
+# dump's ground knows nothing of it and would fill the mouth with grass
+PASSAGES = {'cave_cliff': (9.0, 0.0, 34.0, 19.0)}
+
+# places without a camp whose way in is known (else the views stand on the widest free floors, wherever they are): the way's
+# foot, the middle looked at, two places inside, in the art's studs; `size`: the part shown from above
+VIEWS = {'windmill': {'door': (-5.6, -46.0), 'look': (4.0, -5.0), 'spots': [(-1.0, -15.5), (16.5, -17.0)], 'size': 74.0},
+         'whisper_circle': {'door': (0.8, -101.0), 'look': (0.0, 4.0), 'spots': [(3.5, -14.0), (-24.0, -26.0)], 'size': 92.0}}
+
+
 class Ground:
     def __init__(self, d):
         self.h = np.array(d['rows'], float).T  # [x][y] (the dump: [y][x]), a stud apart, world studs in the model's frame
@@ -90,6 +102,16 @@ class Ground:
         if 0 <= i < len(self.walked) and 0 <= k < len(self.walked[0]) and self.walked[i][k]:
             return self.walked[i][k][0]
         return self.at(x, y)
+
+    def passage(self, half, y0, y1, high):
+        i0, i1 = round(-half - 1 - self.x), round(half + 1 - self.x)
+        k0, k1 = round(y0 - self.y), round(y1 - self.y) + 1
+        self.h[i0:i1 + 1, k0:k1 + 1] = np.minimum(self.h[i0:i1 + 1, k0:k1 + 1], -0.1)
+        v = [(x, y, z) for y in (y0 + 11, y1) for x, z in ((-half, -0.05), (half, -0.05), (half, high), (-half, high))]
+        me = bpy.data.meshes.new('passage')
+        me.from_pydata(v, [], [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)])
+        me.materials.append(material('passage', '#2a2826'))
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new('passage', me))
 
     def mesh(self, colour):
         step, far = 2, 500
@@ -140,6 +162,39 @@ def see_through(sc, model):
                         b.inputs['Alpha'].default_value = 1 - float(t)
 
 
+def towards(spot, items):
+    """the turn (radians) from `spot` that has most of the pieces `items` in view (the camera sees 82 degrees)"""
+    turns = [math.atan2(i['y'] - spot[1], i['x'] - spot[0]) for i in items]
+
+    def seen(a):
+        return [d for d in ((t - a + math.pi) % math.tau - math.pi for t in turns) if abs(d) < math.radians(35)]
+    best = max((a + math.radians(k) for a in turns for k in range(-30, 31, 10)),
+               key=lambda a: (len(seen(a)), -abs(sum(seen(a)))))
+    return best
+
+
+def dressing(sc, items):
+    """the pieces of the seats' sets round the place (the dump's `dressing`), each under a `dressing` empty of its own"""
+    for i, item in enumerate(items):
+        old = set(sc.objects)
+        bpy.ops.import_scene.gltf(filepath=os.path.join(ART, item['model'] + '.glb'))
+        at = bpy.data.objects.new(f'dressing{i}', None)
+        sc.collection.objects.link(at)
+        at.location = (item['x'], item['y'], item['z'])
+        at.rotation_euler = (0, 0, math.radians(item['yaw']))
+        turn = Matrix.Rotation(-math.radians(item['artYaw']), 4, 'Z') @ Matrix.Translation(-Vector(item['origin']))
+        bpy.context.view_layer.update()
+        new = [o for o in sc.objects if o not in old and o is not at]
+        for o in new:
+            world = o.matrix_world.copy()
+            if o.type == 'MESH' and o.name.startswith(item['piece']):
+                o.parent = at
+                o.matrix_local = turn @ world
+        for o in new:
+            if o.parent is not at:
+                bpy.data.objects.remove(o)
+
+
 def free_spots(g, blocked):
     """middles of the widest walked floors, largest first (chamfer distance)"""
     nx, ny = len(g.walked), len(g.walked[0])
@@ -188,18 +243,20 @@ def sheet(folder, out, pid):
         if name in EARLY:
             path = os.path.join(ART, '..', EARLY[name] + '.glb')
         bpy.ops.import_scene.gltf(filepath=path)
+    pieces = d.get('dressing') or []
+    dressing(sc, [] if '--bez-ozdob' in sys.argv else pieces)
     lo, hi = np.full(3, 1e9), np.full(3, -1e9)
     root = bpy.data.objects.new('root', None)
     sc.collection.objects.link(root)
     for o in list(sc.objects):
         if o.type == 'MESH' and '__ref' in o.name:
             bpy.data.objects.remove(o)
-        elif o.parent is None and o not in (root, cam) and o.type in ('MESH', 'EMPTY'):
+        elif o.parent is None and o not in (root, cam) and not o.name.startswith('dressing') and o.type in ('MESH', 'EMPTY'):
             o.parent = root
     root.scale = (s, s, s)
     bpy.context.view_layer.update()
     for o in sc.objects:
-        if o.type == 'MESH':
+        if o.type == 'MESH' and not (o.parent and o.parent.name.startswith('dressing')):
             c = np.array([o.matrix_world @ Vector(b) for b in o.bound_box])
             lo, hi = np.minimum(lo, c.min(0)), np.maximum(hi, c.max(0))
     g = Ground(d)
@@ -211,6 +268,8 @@ def sheet(folder, out, pid):
             x, y = g.x + i, g.y + k
             hit = sc.ray_cast(dg, (x, y, g.floor(x, y) + 1.5), (0, 0, 1), distance=14)[0]
             blocked[i:i + 3, k:k + 3] = hit
+    if pid in PASSAGES:
+        g.passage(*PASSAGES[pid])
     g.mesh(GROUND[region])
     g.water(d.get('water') or [])
     see_through(sc, d['model'])
@@ -227,6 +286,11 @@ def sheet(folder, out, pid):
         side = side.normalized() if side.length > 4 else Vector((0, -1))
         r = max(hi[0] - lo[0], hi[1] - lo[1]) * 0.62
         door = (mid[0] + side.x * r, mid[1] + side.y * r)
+    view = VIEWS.get(pid)
+    if view:
+        door = tuple(v * s for v in view['door'])
+        spots = [tuple(v * s for v in p) for p in view['spots']]
+        mid = np.array([view['look'][0] * s, view['look'][1] * s, mid[2]])
     shots = []
 
     def third(px, py, tx, ty, label, back=15, up=8):
@@ -251,14 +315,21 @@ def sheet(folder, out, pid):
     a, b = spots
     third(a[0], a[1], mid[0] * 2 - a[0] if abs(mid[0] - a[0]) + abs(mid[1] - a[1]) > 12 else b[0],
           mid[1] * 2 - a[1] if abs(mid[0] - a[0]) + abs(mid[1] - a[1]) > 12 else b[1], '2 plac')
-    third(b[0], b[1], a[0], a[1], '3 miejsce elity' if camp.get('elite') else '3 drugi plac')
-    size = max(hi[0] - lo[0], hi[1] - lo[1])
+    third(b[0], b[1], *((mid[0], mid[1]) if view else (a[0], a[1])), '3 miejsce elity' if camp.get('elite') else '3 drugi plac')
+    near = {0: [], 1: []}
+    for item in pieces:
+        near[int(math.dist((item['x'], item['y']), b) < math.dist((item['x'], item['y']), a))].append(item)
+    for k, spot in enumerate((a, b)):
+        if near[k]:
+            t = towards(spot, near[k])
+            third(spot[0], spot[1], spot[0] + 30 * math.cos(t), spot[1] + 30 * math.sin(t), f'{5 + k} ozdoby')
+    size = view['size'] * s if view else max(hi[0] - lo[0], hi[1] - lo[1])
     v = Vector((door[0] - mid[0], door[1] - mid[1])).normalized()
     z = g.at(mid[0], mid[1])
     cam.data.angle = math.radians(50)
     aim(cam, (mid[0] + v.x * size * 0.85, mid[1] + v.y * size * 0.85, z + size * 0.75), (mid[0], mid[1], z + 5))
-    shots.append(('4 z gory', render(sc, out, pid, 3)))
-    im = Image.new('RGB', (W * 2, H * 2 + 26), '#101420')
+    shots.insert(3, ('4 z gory', render(sc, out, pid, 9)))
+    im = Image.new('RGB', (W * 2, H * ((len(shots) + 1) // 2) + 26), '#101420')
     draw = ImageDraw.Draw(im)
     font = ImageFont.load_default(12)
     draw.font = font
@@ -284,7 +355,7 @@ def render(sc, out, pid, i):
 if __name__ == '__main__':
     folder, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
-    ids = sys.argv[3:] or sorted(os.path.basename(f)[:-5] for f in glob.glob(folder + '/*.json'))
+    ids = [a for a in sys.argv[3:] if a != '--bez-ozdob'] or sorted(os.path.basename(f)[:-5] for f in glob.glob(folder + '/*.json'))
     for pid in ids:
         try:
             sheet(folder, out, pid)

@@ -6,6 +6,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BuildClock = require(script.Parent.BuildClock)
 local BuildStats = require(script.Parent.BuildStats)
 local TerrainWriter = require(script.Parent.TerrainWriter)
 
@@ -30,7 +31,7 @@ function CaveTerrainWriter.write(
 	options: { yields: boolean?, pace: (() -> ())? }?
 ): (number, number, number)
 	local T = assert(CaveTerrain.get(mapId), `no cave shape for {mapId}`)
-	local started = os.clock()
+	local started = BuildClock.now()
 	local blocks, writing = TerrainWriter.write(origin, T.HALF, T.voxels, T.MATERIALS, {
 		bottom = T.BOTTOM,
 		top = T.TOP,
@@ -38,7 +39,7 @@ function CaveTerrainWriter.write(
 		yields = options and options.yields,
 		pace = options and options.pace,
 	})
-	local seconds = os.clock() - started
+	local seconds = BuildClock.now() - started
 	Log.new(`Cave:{mapId}`):info("terrain: %d blocks in %.2f s (WriteVoxels %.2f s)", blocks, seconds, writing)
 	local stats: any = BuildStats[mapId] or {}
 	stats.terrainMs = seconds * 1000

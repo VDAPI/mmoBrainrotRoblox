@@ -43,6 +43,7 @@ local Scenery = require("@self/Scenery")
 local Shapes = require("../Data/Terrain")
 local SideCamps = require("@self/SideCamps")
 local Slopes = require("@self/Slopes")
+local Steps = require("./Steps")
 local Structures = require("./WorldGen/Structures")
 local Tunnel = require("./WorldGen/Tunnel")
 local Temple = require("@self/Temple")
@@ -162,6 +163,7 @@ local function rocks(e: Env.Env, out: { Build })
 	local tries = 0
 	while tries < 6000 do
 		tries += 1
+		Steps.pause()
 		local x, z = rng:float(-770, 770), rng:float(-770, 770)
 		local theme = e.T.themeAt(x, z)
 		local spec = ROCKS[theme]
@@ -274,10 +276,7 @@ local function buildingSketch(e: Env.Env)
 end
 
 -- Every Build of the Frost Peaks in a fixed order (cached; identical on the server and every client).
-function FrostpeakGen.all(): { Build }
-	if cache then
-		return cache
-	end
+local function makeAll(): { Build }
 	local e = envOf()
 	table.clear(e.ctx.life)
 	table.clear(e.ctx.sketch)
@@ -391,6 +390,12 @@ function FrostpeakGen.all(): { Build }
 	treeCache = trees
 	cache = out
 	return out
+end
+
+-- (Logic/Steps: a paced build makes them in short steps)
+local allOnce = Steps.job(makeAll)
+function FrostpeakGen.all(): { Build }
+	return cache or allOnce()
 end
 
 -- 2026-12-17 (one world): the monsters' homes `all` planned (Logic/FrostpeakGen/Homes), for the tests.
@@ -570,14 +575,11 @@ end
 
 -- Gathering node placements (fishing spots, herbs, ores), 24+ studs apart, on firm gentle ground away from roads,
 -- ice, crevasses, buildings and monster groups.
-function FrostpeakGen.nodes(): { NodePlacement }
-	if nodeCache then
-		return nodeCache
-	end
+local function makeNodes(): { NodePlacement }
 	FrostpeakGen.all()
 	local e = envOf()
 	local out: { NodePlacement } = {}
-	for _, spot in FrostpeakGen.fishingSpots() do
+	for _, spot in (FrostpeakGen :: any).fishingSpots() do
 		table.insert(out, { kind = "fishing_frostpeak", x = spot.x, z = spot.z })
 	end
 	local map = Maps.get("frostpeak")
@@ -588,6 +590,7 @@ function FrostpeakGen.nodes(): { NodePlacement }
 		local box = rule.box or { -770, -770, 770, 770 }
 		while placed < rule.count and tries < rule.count * 1500 do
 			tries += 1
+			Steps.pause()
 			local x, z = rng:float(box[1], box[3]), rng:float(box[2], box[4])
 			local theme = e.T.themeAt(x, z)
 			local ok = rule.where(x, z, theme) and not blocked(e, x, z)
@@ -629,6 +632,12 @@ function FrostpeakGen.nodes(): { NodePlacement }
 	end)
 	nodeCache = out
 	return out
+end
+
+-- (Logic/Steps: a paced build makes them in short steps)
+local nodesOnce = Steps.job(makeNodes)
+function FrostpeakGen.nodes(): { NodePlacement }
+	return nodeCache or nodesOnce()
 end
 
 -- Fishing spots: dry ice just north of each ice hole (Logic/FishingSpots, studio review 2026-10-21: no wall over it,

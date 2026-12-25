@@ -14,6 +14,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Build = require(script.Parent.Build)
+local BuildClock = require(script.Parent.BuildClock)
 local BuildStats = require(script.Parent.BuildStats)
 local CaveTerrainWriter = require(script.Parent.CaveTerrainWriter)
 
@@ -107,7 +108,7 @@ function CaveLayout.has(mapId: string): boolean
 end
 
 function CaveLayout.build(ctx: Build.Context)
-	local started = os.clock()
+	local started = BuildClock.now()
 	local mapId = ctx.map.id
 	local log = Log.new(`Cave:{mapId}`)
 	local T = assert(CaveTerrain.get(mapId), `no cave shape for {mapId}`)
@@ -124,7 +125,7 @@ function CaveLayout.build(ctx: Build.Context)
 	pace()
 
 	-- Shells of the dressing, grouped by tag.
-	local t0 = os.clock()
+	local t0 = BuildClock.now()
 	local root = Instance.new("Folder")
 	root.Name = "Cave"
 	root.Parent = ctx.folder
@@ -172,7 +173,7 @@ function CaveLayout.build(ctx: Build.Context)
 		shortcutRope(ctx, cave)
 	end
 	ctx.parts += shell
-	local shellSeconds = os.clock() - t0
+	local shellSeconds = BuildClock.now() - t0
 	log:info("shell: %d builds, %d parts in %.2f s", count, shell, shellSeconds)
 
 	-- The floor outline on the map sketch (under the dressing's shapes).
@@ -193,7 +194,7 @@ function CaveLayout.build(ctx: Build.Context)
 	stats.builds = count
 	stats.nodes = if gen then #gen.nodes() else 0
 	stats.lights = lights
-	stats.ms = (os.clock() - started) * 1000
+	stats.ms = (BuildClock.now() - started) * 1000
 	BuildStats[mapId] = stats
 	log:info("parts=%d ms=%d (terrain %d ms, shell %d ms)", ctx.parts, stats.ms, stats.terrainMs, stats.shellMs)
 end

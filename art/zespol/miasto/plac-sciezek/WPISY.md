@@ -1,3 +1,61 @@
+# miasto.plac-sciezek v6 (R34): wpisy do integracji
+
+- `v06.glb`: 25 siatek (te same nazwy), 24 633 trójkąty (v05: 24 557, +0,3%; limit +5%).
+- Pudło: min (-52, -65, -13), max (52, 52, 45.22); było max z 29.88 (x1,51). Oś i początek bez zmian.
+- Basen, bruk, schody, skarpy, lampy, ławki: trójkąt w trójkąt jak v05 (`check_v06.py`, tolerancja 0.01).
+
+| Wymiar (z nad posadzką) | v05 | v06 |
+|---|---|---|
+| wierzch cokołu = stopy figur | 10.13 | 15.6 |
+| wysokość figury (moduł H) | 14 | 21 (x1,5) |
+| głowy / czubek kostura | ok. 24 / 29.88 | ok. 36 / 45.22 |
+| oś figury od środka | 4.7 | 6.1 |
+| trzon cokołu (r do ściany) | 5.45 | 6.1 |
+| gzyms (r do ściany) | 7.05 | 9.75 do wyjść, 8.75 na przekątnych, na z 14.8–15.3 (nad górną misą) |
+| słup pod górną misą | r 2.8 | r 3.8; misa bez zmian (r 7.7), woda basenu odsłonięta od 7.7 do 9.75 |
+| dzbany | r 6.45, z 6.1 | r 6.7, z 6.15; woda spada w to samo miejsce (r 9.2) |
+
+- **Misy ognia (4):** środek (±7.07, ±7.07), stopa z 15.0, rant 16.7, płomień do 19.8, o 20% większe. Sięgają r 11.5,
+  czyli 0.2 nad obrzeże basenu, na wysokości 15 (nie zahaczają gracza).
+- **Światła (7, kolor 255,186,110):** dwa przy południowych misach: (-9.62, -9.62, 20.0) i (9.62, -9.62, 20.0),
+  Brightness 1.8, Range 32 (było (±8.31, -8.31, 15), 1.3 / 22; Range większy, bo do twarzy jest ok. 17 studów).
+  Pięć bez zmian: (-7.07, -29.0, 6.94), (7.07, -29.0, 6.94), (28.6, 7.0, 2.61), (-28.6, -7.0, 2.61), (-5.47, 28.2, 6.94).
+  Północne misy świecą tylko Neonem. Brightness to propozycja: rendery mają moc dobraną do Cycles.
+- `posag__Slate`: #C0BCB2 (było #B7B2A6), 15% jaśniej niż najjaśniejszy kamień muru `kamien_jasny` #A7A49D.
+- Płaszcze owinięte wokół ciał, szaty węższe o ok. 6%: przy rozstawie 6.1 figury, broń i misy nie przecinają się
+  nawzajem (`check_v06.py`). Postawy bez zmian.
+- Kod: `city_pathsquare_01`: `glb` v06.glb, etykieta v6, `lights` jak wyżej, siatka wysokości i kolizje środka do przeliczenia.
+- Rendery (Cycles, 1120x630, 16 próbek): 1 z placu, 2 z ulicy, 95 studów od pomnika, oczy 6. Mury tarasu i ulica to atrapa sceny.
+
+---
+
+# miasto.plac-sciezek v5 (R30 A): wpisy do integracji
+
+- `v05.glb`: 25 siatek (te same nazwy i kolory co v04), 24 557 trójkątów (v04: 22 529, +9,0%; limit +10%).
+- Pudło: min (-52, -65, -13), max (52, 52, 29.88); było max z 27.25. Obrys, posadzka, schody, wejścia, lampy, ławki bez zmian.
+
+| Wymiar (z nad posadzką) | v04 | v05 |
+|---|---|---|
+| wierzch cokołu = stopy posągów | 7.5 | 10.13 (+35%) |
+| posągi (ten sam rozmiar 14; czubek kostura) | do 27.25 | do 29.88 (+2.63) |
+| cokół | romb, naroże r 7.3 | ośmiokąt (ściany do wyjść i na przekątne): stopnie do z 5.16 i 5.78 (r do ściany 6.5 i 6.12), trzon 5.45, gzyms z 8.9–9.9 (r 7.05) |
+| dzbany | z 6.75, r 7.05 | z 6.1, r 6.45 (leżą na górnym stopniu); woda spada w to samo miejsce, r 9.2 |
+| próg u stóp schodów (y -58.6..-65) | wierzch -10.0, szer. 14 + krawężniki do -9.82 | wierzch -10.3 na całej szer. 15.4, bez krawężników; kamienny brzeg do z -13 |
+
+- Nowe z posągów: `PED_TOP` = 10.13. Małe kubki z Neonem między posągami usunięte. Na trzonie godła klas (`zloto`).
+- **Misy ognia (4):** na wspornikach na przekątnych, środek (±6.05, ±6.05), stopa z 9.75, rant 11.17, płomień do ok. 13.5.
+  Okucie w `metal__SmoothPlastic` (#1E1E22), płomień w `okna__Neon` (#FFB35C).
+- **Światło nr 1 (0, 0, 17) usunąć: paliło tylko plecy.** Zamiast niego cztery, z przodu i z boku twarzy:
+  (±8.31, ±8.31, 16.5), Brightness 1.3, Range 22, kolor 255,186,110. Razem 9 świateł zamiast 6. Gdy to za dużo, zostawić
+  tylko dwa południowe (y = -8.31): oświetlają widok ze schodów i z ulicy, razem 7. Pozostałe 5 świateł bez zmian.
+- Próg: gra ma tam teren na -10.4 (`plac_ground`, y < -60) i dolne miasto na -10.0. Próg wystaje 0.1 nad -10.4; gdyby teren
+  podnieść do -10.0, zakryje go trawa. Podstopień pod ostatnim stopniem ma 0.3 (inne 0.5).
+- Kod: `city_pathsquare_01`: `glb` v05.glb, etykieta v5, `lights` jak wyżej, siatka wysokości i kolizje do przeliczenia.
+- Rendery: 1 z ulicy (34 studów od schodów, oczy 6), 2 z półpiętra, 3 z góry, 4 posągi i misy, 5 próg. Mury tarasu i ulica na nich
+  to atrapa sceny, nie część GLB. Moc świateł mis i Neonu na renderach jest dobrana do Cycles.
+
+---
+
 # miasto.plac-sciezek v4 (R25, poprawki po ocenie v3): wpisy do integracji
 
 - `v04.glb`: 25 siatek (v03: 25), 22 529 trójkątów (v03: 22 461; limit 22 540). Nazwa siatki = nazwa obiektu.
@@ -82,3 +140,5 @@ Pozostałe lampy (4 słupki na parapecie i półpiętrze schodów, 4 kamienne ku
 ## city.luau (teren-kompozytor, `miasto.uklad`)
 - Działka placu: koło r 30 + schody na południe do r 65, wyjścia E/W/N po 10 studów szerokości (biegi schodów
   do r 35-36). Kupcy klas zostają w swoich miejscach; plac nie ma NPC.
+
+Po krytyku (v05, 4,2): płomienie mis do ok. 12,6 (nie zlewają się z kosturem), wsporniki 1,0 zamiast 1,35, światła mis z 15; w grze tylko dwa południowe.

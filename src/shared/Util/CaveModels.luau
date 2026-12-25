@@ -13,6 +13,7 @@ local BlueprintBuild = require(script.Parent.BlueprintBuild)
 local Config = require(ReplicatedStorage.Shared.Config)
 local KitAssets = require(script.Parent.KitAssets)
 local Logic = require(ReplicatedStorage.Shared.Logic.CaveModels)
+local Steps = require(ReplicatedStorage.Shared.Logic.Steps)
 local TownModels = require(script.Parent.TownModels)
 
 local CaveModels = {}
@@ -141,6 +142,7 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 			return CFrame.new(origin + Vector3.new(x, y, z)) * turn
 		end
 		for _, mesh in data.meshes do
+			Steps.pause()
 			local template = source[mesh.n]
 			if not template then
 				missing += 1
@@ -227,6 +229,7 @@ function CaveModels.place(mapId: string, origin: Vector3, parent: Instance, fine
 		walls.Name = "CaveModelCollision"
 		walls.Parent = parent
 		for _, box in Logic.solids(mapId) do
+			Steps.pause()
 			hidden(
 				"Collide",
 				Vector3.new(box.sx, box.sy, box.sz),
