@@ -833,7 +833,7 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 			end
 			claiming:set(false)
 			if ok and type(data) == "table" then
-				Sounds.play("success")
+				Sounds.play("reward")
 				Toast.push(
 					Text.now(
 						if data.mailed then "leaderboard.week.claimedMail" else "leaderboard.week.claimed",
