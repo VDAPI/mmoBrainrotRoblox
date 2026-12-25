@@ -410,6 +410,7 @@ function ClothController.Start()
 					local rate = if far > Config.Cloth.farFrom
 						then Config.Cloth.farRate
 						elseif far > Config.Cloth.midFrom then Config.Cloth.midRate
+						elseif root.AssemblyLinearVelocity.Magnitude < 0.5 then Config.Cloth.calmRate
 						else nil
 					if rate and spent + dt / 2 < 1 / rate then
 						waits[root] = spent

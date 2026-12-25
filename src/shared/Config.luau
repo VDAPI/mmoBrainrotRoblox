@@ -942,6 +942,7 @@ local Config = {
 		hiddenFrom = 14, -- studs: past it a figure behind the camera does not swing
 		midFrom = 25, -- studs: past them the cloth swings `midRate` times a second, past `farFrom` `farRate` times
 		midRate = 20,
+		calmRate = 30, -- near ones that stand still
 		farFrom = 55,
 		farRate = 12,
 		budget = 24,
