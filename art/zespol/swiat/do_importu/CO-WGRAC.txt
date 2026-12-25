@@ -567,3 +567,13 @@ Import 3D w Studio (najpierw usunąć stare z ReplicatedStorage.Assets.Kit.world
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowe modele
 (wiatrak ma własny teren podwórza), więc kod i oba pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25: Przystań Rybaka v02, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_fisher_haven_01.glb       Przystań Rybaka (Żabi Staw, Szepczące Łąki): chata rybaka pod kadłubem starego statku z latarnią
+                                  przystani, wędzarnia, nabrzeże z sieciami, żaglówka i łodzie, podwórze z desek, otwarta wiata
+                                  wozu; 31 780 trójkątów, 65 siatek (największa 4 834)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już z v02, więc kod i plik
+wchodzą razem.

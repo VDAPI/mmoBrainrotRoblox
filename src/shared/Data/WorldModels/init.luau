@@ -797,6 +797,12 @@ local PLACEMENTS: { Placement } = {
 			{ x = 8, y = -30, rIn = 22, rOut = 30, h = 3, material = "Grass" },
 			{ x = 40, y = -24, rIn = 18, rOut = 26, h = 3, material = "Grass" },
 			{ x = 26, y = -52, rIn = 12, rOut = 18, h = 3, material = "Ground" },
+			-- 2026-12-25 (v02): the trodden yard under the model's planks, on the same level: from the bay to the jetty's
+			-- root and before the ship house
+			{ x = 17.5, y = -39.5, rIn = 5, rOut = 6, h = 3, material = "Ground" },
+			{ x = 6.5, y = -30, rIn = 5, rOut = 6, h = 3, material = "Ground" },
+			{ x = 1.5, y = -19.5, rIn = 5, rOut = 6, h = 3, material = "Ground" },
+			{ x = -11, y = -38.5, rIn = 4, rOut = 5, h = 3, material = "Ground" },
 		},
 		clear = 72,
 		persistent = false,

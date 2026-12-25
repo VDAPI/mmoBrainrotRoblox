@@ -158,6 +158,10 @@ def walk_segment(a, b, half, top):
 WALKWAY = [(-5.0, -64.0), (-6.5, -50.0), (-1.5, -38.0), (0.8, -30.0), (0.5, -23.5)]
 
 
+# the Fisher's Haven's wagon stop (przystan-rybaka/build.py wagon_stop)
+HAVEN_STOP = (35.2, -49.0, -math.pi / 2 + 0.05)
+
+
 # ------------------------------------------------------------------------------------------------ the models
 # rename: (object name) -> (part base, material key) or None to keep the name as it is ("<part>__<Mat>" already)
 def prefixed(prefix):
@@ -2604,42 +2608,64 @@ R09 = {
     # smokehouse, three cottages, the jetty with its T-head and the four fishing places, the boat shed on piles, the
     # wagon stop's shelter. The origin is the water's level on the jetty's axis at the shore; the land 3 over it.
     'world_fisher_haven_01': {
-        'art': 'przystan-rybaka/v01.glb', 'source': 'swiat.przystan-rybaka v01', 'prefix': 'przystan',
+        'art': 'przystan-rybaka/v02.glb', 'source': 'swiat.przystan-rybaka v02', 'prefix': 'przystan',
         'drop': ['world_fisher_haven_01__ref'],
-        'mats': {'kamien': 'Slate', 'kamien2': 'Slate', 'strzecha': 'Grass', 'strzecha2': 'Grass', 'lisc': 'Grass',
-                 'lisc2': 'Grass', 'ryba': 'SmoothPlastic'},
+        'mats': {'kamien': 'Slate', 'kamien2': 'Slate', 'strzecha': 'Grass', 'strzecha2': 'Grass', 'strzecha3': 'Grass',
+                 'lisc': 'Grass', 'lisc2': 'Grass', 'ryba': 'SmoothPlastic', 'ryba2': 'SmoothPlastic',
+                 'ryba3': 'SmoothPlastic', 'smola': 'WoodPlanks', 'smola2': 'WoodPlanks', 'smola3': 'WoodPlanks',
+                 'podniebie': 'WoodPlanks', 'pas_c': 'WoodPlanks', 'deski_t': 'WoodPlanks', 'dachowka2': 'RoofShingles',
+                 'dach2': 'RoofShingles', 'zagiel': 'Fabric', 'ziemia2': 'Ground', 'trzcina3': 'Grass'},
         'transparent': {'przystan_woda': 0.3},
         'shadowless': ['przystan_ogien', 'przystan_okno', 'przystan_zar', 'przystan_siec', 'przystan_lina',
-                       'przystan_woda'],
-        'lights': [lamp(p, 18) for p in [(2.2, -4.1, 8.9), (-4.1, 10.0, 8.9), (4.1, 26.0, 8.9), (21.3, -40.0, 9.0),
-                                         (6.8, -26.0, 9.0), (-32.0, -10.3, 8.5), (42.0, -45.8, 8.1)]] + [
-            lamp(p, 14) for p in [(-13.2, 35.2, 6.4), (-0.7, 35.2, 6.4), (9.3, 35.2, 6.4), (8.6, 19.0, 6.4),
-                                  (-13.1, -16.8, 7.8), (-18.8, -14.9, 7.6), (-45.2, -32.5, 7.8), (-0.5, -49.6, 7.8),
-                                  (40.3, -26.5, 7.8), (34.4, -13.4, 7.8)]] + [
-            fire((-31.8, -17.2, 3.8), 10, 0.9, '#FF7A30')],
-        'fx': [{'kind': 'smoke', 'p': (-31.5, -21.0, 13.5), 'color': '#8C8C8C'}],
+                       'przystan_woda', 'przystan_ziemia', 'przystan_ziemia2'],
+        'lights': [lamp((-4.6, -26.0, 23.0), 34, 1.8)] + [
+            lamp(p, 18) for p in [(2.0, -6.4, 10.9), (-2.0, 9.6, 10.9), (2.0, 26.0, 10.9), (30.6, -42.0, 10.6),
+                                  (18.4, -46.0, 10.9), (10.4, -28.4, 10.9), (-17.2, -43.4, 10.9), (-29.5, -12.6, 10.6)]] + [
+            lamp(p, 14) for p in [(-11.4, -32.8, 8.2), (-16.5, -17.2, 8.2), (-13.2, 34.2, 8.1), (-0.7, 34.2, 8.1),
+                                  (9.3, 34.2, 8.1), (7.6, 19.0, 8.1), (-45.5, -32.9, 7.9), (-23.5, -53.0, 7.9),
+                                  (40.7, -26.5, 7.9), (34.5, -13.1, 8.1), (35.9, 11.1, 8.5), (25.3, -9.2, 5.4)]] + [
+            fire((-30.3, -23.4, 3.9), 10, 0.9, '#FF7A30')],
+        'fx': [{'kind': 'smoke', 'p': (-33.0, -20.5, 13.8), 'color': '#8C8C8C'},
+               {'kind': 'smoke', 'p': (-18.6, -22.5, 24.6), 'color': '#8C8C8C'}],
         'collide': [
-            # the jetty (its decks' tops at 3): the stem, the T-head, the side jetty, the boats' landing
+            # the jetty (its decks' tops at 3): the stem, the T-head, the side jetty, the boats' landing, the quay
             box((-2.6, 2.6), (-8, 28), (1.8, 3)), box((-15, 15), (28, 35), (1.8, 3)),
             box((2.6, 8.6), (13, 18.5), (1.8, 3)), box((-7, -2.6), (4, 8), (1.8, 3)),
+            box((-25.1, -2.6), (-9.9, -4.8), (1.6, 3)),
             # its three ladders out of the water
             ladder_truss((-7.0, 6.0, 0.0), -1.02, 0.0, -2.0, 3.0), ladder_truss((8.6, 15.7, 0.0), 1.02, 0.0, -2.0, 3.0),
             ladder_truss((-15.0, 31.5, 0.0), -1.02, 0.0, -2.0, 3.0),
-            # the boat shed: its side walls, the back wall either side of its door, the walkways inside
-            box((23.8, 24.3), (-12, 10), (0.8, 10.5)), box((35.8, 36.3), (-12, 10), (0.8, 10.5)),
-            box((23.8, 32.4), (-12.4, -11.8), (0.8, 10.5)),
+            # the boat shed: its side walls, the back wall with its closed doors, the walkways inside
+            box((23.8, 24.3), (-12, 10), (-0.6, 10.5)), box((35.8, 36.3), (-12, 10), (-0.6, 10.5)),
+            box((23.8, 36.3), (-12.6, -11.8), (0.8, 10.5)),
             box((24, 26.6), (-11.8, 10), (1.8, 3)), box((33.4, 36), (-11.8, 10), (1.8, 3)),
-            # the cottages (the fisher's, its porch towards the pond free), the smokehouse, the wagon stop's shelter
-            box((-21, -7), (-28, -18), (2.5, 10)),
-            box((-34.75, -28.25), (-24, -18), (2.5, 10)),
+            box((26.6, 33.4), (-11.8, -9.6), (1.8, 3)),
+            # the ship house (its porches free, the posts under the bow and the stern), its lamp tower
+            box((-21.2, -6.8), (-32.2, -18.0), (2.5, 19)),
+            box((-6.9, -2.3), (-28.3, -23.7), (2.5, 22.5)),
+            cyl((-18.4, -37.6), 0.4, (2.5, 11)), cyl((-9.6, -37.6), 0.4, (2.5, 11)),
+            cyl((-20.2, -13.9), 0.4, (2.5, 11)), cyl((-7.8, -13.9), 0.4, (2.5, 11)),
+            # the smokehouse, the three cottages
+            rotated_box(-33, -20.5, 3.25, 3.0, (2.5, 10), 43.0),
             rotated_box(-47, -38, 6, 4.5, (2.5, 10), 165.7),
-            rotated_box(-6, -50, 5.5, 4.25, (2.5, 10), 95.7),
+            rotated_box(-27.5, -50, 5.5, 4.25, (2.5, 10), 54.4),
             rotated_box(46, -26, 6, 4.5, (2.5, 10), -81.4),
-            rotated_box(40, -50, 5, 2.5, (2.5, 9.8), 92.9),
-            # the notice board, the signpost, the lantern posts
-            rotated_box(9, -14, 2.8, 0.4, (2.5, 10.6), -31.5),
-            cyl((16, -42), 0.6, (2.5, 12.4)),
-            cyl((23, -40), 0.4, (2.5, 10)), cyl((8.5, -26), 0.4, (2.5, 10)), cyl((-32, -12), 0.4, (2.5, 10)),
+            # the wagon stop's shelter, open to its bay: the floor, the back wall, the benches, the front posts
+            frame_box(HAVEN_STOP, (-5.4, 5.4), (-2.7, 2.7), (2.5, 3.35)),
+            frame_box(HAVEN_STOP, (-5.35, 5.35), (1.9, 2.65), (3, 9.8)),
+            frame_box(HAVEN_STOP, (-4.4, 4.1), (0.75, 1.9), (3, 4.95)),
+            *[frame_box(HAVEN_STOP, (x - 0.35, x + 0.35), (-2.65, -1.95), (3, 9.8)) for x in (-5, 0, 5)],
+            # the trough and its rail, the handcart, the notice board, the signpost, the lantern posts
+            rotated_box(17.9, -54.6, 3.3, 0.35, (2.5, 6.2), 54.4), frame_box((17.9, -54.6, 0.95), (-2.75, 2.75), (-1.85, -0.35), (2.5, 4.4)),
+            rotated_box(9.2, -40, 1.95, 2.3, (2.5, 5.9), 57.3),
+            rotated_box(10.4, -21, 2.9, 0.4, (2.5, 10.4), 28.6),
+            cyl((20.6, -36.4), 0.45, (2.5, 11.6)),
+            *[cyl(p, 0.4, (2.5, 10)) for p in ((30.6, -42), (18.4, -46), (10.4, -28.4), (-17.2, -43.4), (-29.5, -12.6))],
+            # the slipway beside the shed and the boat on it, the boat keel up on its trestles, the sailing boat
+            ramp((18.6, 22.8), (6.0, -9.5), (-0.65, 3.07), -1.5),
+            box((19.35, 22.05), (-9.2, -2.2), (0.6, 4.2)),
+            rotated_box(14.6, -14.6, 1.6, 3.4, (2.5, 6.5), 25.8),
+            box((-8.3, -3.9), (11.1, 23.3), (-0.8, 1.25)),
         ],
     },
     # Wybrzeże Mgieł, Port Mgieł (swiat.port-mgiel: the harbour v02, the town v03): two Import 3D files under the
