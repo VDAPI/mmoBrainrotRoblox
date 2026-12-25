@@ -751,5 +751,5 @@ nadal mają odwrócone ścianki, poprawione są tylko pliki GLB do importu):
 Nie odwracać spodu dachu, który leży tuż pod dachówką, ani wnętrz (gawra, szyb, wydrążony pień): są dobrze.
 `okna/sprawdz_belki.py` liczy tylko zamknięte bryły i na modelach świata często się myli, dlatego nie wystarcza.
 Pojedyncze kłosy, źdźbła i liście rysuje z obu stron `tools/studio/sort_imports.luau` (`BOTH_SIDES`).
-W nowym `build.py` najczęstsze źródła: wstęgi i ścieżki z listy punktów (kierunek zależy od kolejności lewej i prawej krawędzi),
-boki wyciąganych płyt i odbite lustrzanie części.
+W nowym `build.py` uważać na `strip(m, A, B)`: przód zależy od tego, która krawędź jest pierwsza (udeptane ścieżki Yeti i
+Doliny Wilków leżały przodem w dół), oraz na boki płyt układanych w pierścień (Kuźnia Lawy).
