@@ -68,7 +68,7 @@ MAPS = {
         'Icefall_*', 'YetiIceHole', 'HarpyChimney', 'HarpyNests', 'MountainThrone', 'MammothWindow', 'KingDen_*',
         'WolfBurrows', 'TrappersCamp', 'IcicleFangs', 'SnowTracks', 'RoomTorch_*']),
     'meadows_burrow': ('kopiec', 'warren', [
-        'JunkGate', 'JunkShack_*', 'VillageCauldron', 'VillageLadders', 'Diggings', 'DiggingsWebs', 'ChiefShaft',
+        'JunkDoorway', 'JunkGate', 'JunkShack_*', 'VillageCauldron', 'VillageLadders', 'Diggings', 'DiggingsWebs', 'ChiefShaft',
         'ChoppingStump', 'ScrapThrone', 'SpiderPit', 'RoomTorch_5']),
     'meadows_cave': ('mchy', 'moss', [
         'GrottoShore', 'GrottoFire', 'GoblinTent_*', 'BarracksDrum', 'BannerAvenue', 'BearDen', 'Barracks_*', 'QueenWeb',
@@ -164,6 +164,9 @@ BOXES = {
     'cave_crypt_archive_01': [(-21.5, -4.9, -1, 21.5, 0.6, 14), (-4.3, -8.4, -1, 4.3, -4.9, 7)],
     'cave_crypt_greatdoor_01': [(-10.6, 0.4, -1, 10.6, 2, 14)],
     'cave_crypt_armory_01': [(-21.5, -2.2, -1, 21.5, 3, 14), (-20.5, -4.4, -1, -4.6, -2.2, 9), (4.6, -4.4, -1, 20.5, -2.2, 9)],
+    # the goblins' court: its rows of benches in steps along the arc
+    'cave_warren_court_stand_01': [(-7, -8.4, -1, 7, 3, 9)]
+    + [(min(k * a, k * b), y, -1, max(k * a, k * b), y + 11, 9) for k in (-1, 1) for a, b, y in ((7, 13, -9), (13, 18.8, -10.2))],
     # the Smugglers' Hideout: the quay, its jetty and the crane's staging are walked on (0.95 over the floor); the goods on
     # them, the lantern and mooring posts
     'cave_smugglers_dock_01': [(-26.3, 0, -1, -9, 9, 0.95), (-18.7, 9, -1, -11.3, 31.4, 0.95), (17.2, 0.3, -1, 26.8, 9.7, 0.95),
@@ -505,6 +508,7 @@ FIRES = {
     'cave_forge_brazier_01': [(0, 0, 8.2)], 'cave_forge_hearth_01': [(-2, -1, 5), (2.4, -1, 5)],
     'cave_hold_bonfire_01': [(0, 0, 3), (-1.6, 1, 2.4), (1.6, -1, 2.4)],
     'cave_warren_throne_01': [(-7, -5, 4), (7, -5, 4)],
+    'cave_warren_palisade_01': [(-15.8, -6.4, 4)],
     'cave_smugglers_banners_01': [(0, -3, 6)],
     'cave_mine_office_01': [(-15.4, -11.8, 3)],
 }

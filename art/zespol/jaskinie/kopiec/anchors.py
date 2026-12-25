@@ -118,8 +118,8 @@ for e in place:
                 continue
             c = o + t * (u - 1.5)
             x = t.cross(Vector((.3, .2, 1)).normalized()).normalized(); y = t.cross(x)
-            for g in range(3):
-                f = (t + (x * math.cos(g * PI / 1.5 + .6) + y * math.sin(g * PI / 1.5 + .6)) * 1.15).normalized()
+            for g in range(2):
+                f = (t + (x * math.cos(g * PI + .6) + y * math.sin(g * PI + .6)) * 1.15).normalized()
                 v = 0.0
                 while v < 6 and not solid(c + f * v):
                     v += .2
