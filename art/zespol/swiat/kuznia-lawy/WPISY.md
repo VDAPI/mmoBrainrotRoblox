@@ -1,4 +1,50 @@
-# Wpisy do plików wspólnych: swiat.kuznia-lawy v01
+# Wpisy do plików wspólnych: swiat.kuznia-lawy v02 (2026-12-25)
+
+Nowy projekt w tym samym układzie co v01: ten sam początek, zwrot, wysokość gruntu, droga, kanał lawy, most, plac i miejsce
+Elity. Pliki `v01*` zostają obok, opis v01 jest niżej.
+
+## Co opowiada miejsce
+Krasnoludowie zbroili tu kamiennego kolosa. Znakiem kuźni jest twarz kowala (brwi, świecące oczy, wąsy, pleciona broda): wraca na
+pylonach bramy, wieżach, śluzie, tyglu i toporze.
+- **Wejście:** dwa pylony z twarzą, świecącą szczeliną, brązowymi obręczami i misą ognia, mur po bokach. Nic nad drogą.
+- **Dziedziniec:** bruk w kręgach, w środku kowadło odlane w brązie, dookoła rowek z żarem między brązowymi obręczami.
+- **Kuźnia:** otwarty plac zamiast hali. Wielkie kowadło z rozgrzaną klingą na tle Wielkiego Pieca: głowy kowala wielkości domu,
+  z ogniem w ustach i kominem na hełmie. Po bokach olbrzymie miechy, łańcuchy od pieca do wież, dach wschodni spalony.
+- **Tył pieca** (od strony drogi z północy): rozżarzone pęknięcia, okna, drzwi żużlowe z rynną i świeżą hałdą.
+- **Miejsce Elity:** żelazna odlewnia, siedem świecących szczelin i krąg żaru; od wschodu i południa opływa ją rynna z tygla, za nią
+  łańcuchy na słupkach oraz hełm, topór i klinga kolosa. Od strony placu i drogi otwarte. Tarcza stoi przy zachodnim murze.
+- **Kolos** na kołysce: hełm z twarzą, palenisko w piersi, łuskowy naramiennik po jednej stronie, ręka i noga czekają obok.
+- Dwie skrzynie formierskie (głowica topora, sztaby), wieża śluzy z kołem zasuwy, sztolnia, dwa wózki, hałdy, węglarnia, skład wzorów.
+
+## Pliki
+- `build.py` (`--shots 1234 --samples 24`, `--no-render`), `v02.glb`, `v02_1..4.png`, `montage.py`, `v02_montaz.png`, `stats.txt`.
+- 31 741 trójkątów, 25 obiektów `kuznia_<element>` (największy ok. 3 tys.), znacznik `world_lava_forge_01__ref`.
+  Plik do gry: 42 siatki po materiałach, największa 4 126 (przed bieżnikami buta kolosa).
+- Obrys x −67,9…77,8; y −74,0…80,6; wys. 57 (komin), dym do 72; lawa −2,0; dno −4,8.
+- Nowe materiały: `stal` #7C8088 (Metal), `popiol` #7A6756 (Slate). Skóra miechów jaśniejsza.
+- Kolizje: `SOLIDS` w `build.py` (`build_scene()`), czyta je `tools/kit/world_models.py`.
+
+## Zmiany w danych miejsca (osobny commit „wiring”)
+- `fill` usunięte (stopień wschodniego podwyższenia nie istnieje).
+- `camp.door` z (0, −66) na (0, −78): przed pylonami, nie między nimi. Reszta (`at`, `rot`, `scale`, `sink`, `holes`, plac, Elita,
+  brama) bez zmian.
+- Ozdoby siedzib (`Dressing.luau`): trzy elementy kuźni usunięte, model ma własne (83 → 80 elementów, 26 → 25 miejsc).
+
+## Miary (świat, `tools/world_room.py`, `tools/swiat/styk_z_terenem.py`)
+| | v01 | v02 |
+| --- | --- | --- |
+| największe wolne koło | 27,5 | 31,0 |
+| plac, wolny promień | 26,2 | 28,2 |
+| miejsce Elity, wolny promień | 19,0 | 18,7 |
+| wejście, szerokość | 16 | 18 |
+| posadzka pod terenem | 0 (830 przy dawnym `sink` 0,3) | 0 |
+
+## Kontrola treści
+- Bez krzyży: okna i szczeliny bez poprzeczek, klinga bez jelca, hełm bez pasa przez nosal, koło zasuwy i drzwi serca kolosa mają pięć
+  szprych, sztaby w formie zasila rynienka z boku. Bez dźwigów i belek nad głową; tygiel wisi na osi w połowie filarów.
+
+---
+# Opis v01 (historia)
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu
 duża (lekcja z obozów: małe 22–32, duże 100).
