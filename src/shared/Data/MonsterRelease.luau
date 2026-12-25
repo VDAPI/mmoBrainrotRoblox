@@ -80,7 +80,7 @@ local KINDS: { [string]: Entry } = {
 	salamander = "crawler",
 	swampToad = { plan = "crawler", up = 0.5, fwd = 0.38 },
 	desertScorpion = "crawler",
-	shoreCrab = "crawler",
+	-- shoreCrab = "crawler",
 	bogSerpent = "serpent",
 	frostWyrm = "serpent",
 	specter = "float",

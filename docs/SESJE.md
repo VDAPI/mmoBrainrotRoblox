@@ -18850,3 +18850,5 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Sprint pod lewym Shiftem (2026-12-25)
 - `Data/Keybinds`, `UI/Keybinds.shiftHeld` (cel, przeciąganie), `StatService` (Shift Lock wyłączony), `MovementController` (utrata okna kończy sprint), `keybinds.spec`, dane wiki. Bez Studio.
+
+- Nowe rodzaje `shoreCrab` i `smuggler`: statystyki, łup, opis, styl ruchu `crab`. Krab jest wyłączony, dopóki nie ma modelu (Zatoka: ropuchy 60%, kruki 40%). Bez Studio.
