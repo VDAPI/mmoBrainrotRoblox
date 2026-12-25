@@ -10,8 +10,6 @@ local serde = require("@lune/serde")
 local BipedPose = require("../src/shared/Logic/BipedPose")
 local BipedRigs = require("../src/shared/Data/BipedRigs")
 local BipedStyles = require("../src/shared/Data/BipedStyles")
-local MonsterAssets = require("../src/shared/Data/MonsterAssets")
-local Monsters = require("../src/shared/Data/Monsters")
 local SpiritMotion = require("../src/shared/Logic/SpiritMotion")
 local T = require("./Test")
 

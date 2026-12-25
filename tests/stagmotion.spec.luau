@@ -6,7 +6,6 @@
 
 local Combat = require("../src/shared/Data/Combat")
 local MonsterAbilities = require("../src/shared/Data/MonsterAbilities")
-local Monsters = require("../src/shared/Data/Monsters")
 local MotionTimeline = require("../src/shared/Logic/MotionTimeline")
 local QuadMotion = require("../src/shared/Logic/QuadMotion")
 local QuadPose = require("../src/shared/Logic/QuadPose")

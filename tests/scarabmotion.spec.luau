@@ -6,7 +6,6 @@
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
 
-local Monsters = require("../src/shared/Data/Monsters")
 local OctoPose = require("../src/shared/Logic/OctoPose")
 local OctoRigs = require("../src/shared/Data/OctoRigs")
 local OctoSim = require("./OctoSim")
