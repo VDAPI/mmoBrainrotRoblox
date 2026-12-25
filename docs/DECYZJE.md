@@ -9097,6 +9097,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 (ramka celu): „Więcej ›” Elity stoi po lewej w wierszu rzucania (`Logic/TargetHud.more`), a nie na procencie życia; znika,
   gdy Elita rzuca, i w niskiej ramce pod paskiem bossa, gdzie nie ma na nie wiersza.
+
+## 2026-12-25 trawa i krzaki nie zasłaniają potworów ani wierzchowców
+- Gdzie wszystko, co rośnie, jest niskie, mówi `Logic/LowCover.at(mapa, x, z)`: expowiska z `Data/Areas` (i `areas` krain) z zapasem 20 studów, place potworów z modeli miejsc, legowiska, strażnicy przełęczy, 20 studów od dróg i plany filmów. Liczby i miejsca filmów: `Data/LowCover`. Nowe expowisko lub obóz działa bez dopisywania.
+- Podszycie (`under:*`) wyższe niż 1,2 studa stoi tam tylko przy pniu (jedno na drzewo), reszta jest przygnieciona (`LowCover.press`), a nie usunięta: liczba roślin i układ drzew bez zmian. Nowy wysoki rodzaj trzeba dopisać do `Data/LowCover.KINDS`. Krzaków do zbierania to nie dotyczy.
+- Trawy i trzciny klienta (`DecorController`) mają tam niską wersję (`low_*`, do 0,9 studa), bez nowych promieni.
+- Krucze Pole: zboże z modelu miało 4-8 studów, więc nie jest stawiane (`Placement.leave`), a zamiast niego jest ściernisko (`field:stubble`). Pas uprawy, który sięga expowiska, jest zielony i niski (`FarmBuild.pressed`).
+- Trawę samego terenu skraca `Workspace.Terrain.GrassLength` = 0,2, ustawiane ręcznie w Studio (skrypt może ją tylko czytać). Serwer ostrzega przy starcie, gdy jest większa niż `Config.GrassLengthMax`.
 - 2026-12-25 (miasto): rozmiar modelu z Kit liczy się razem z kostką `__ref` z GLB, także gdy import jej nie ma (atrybut `Mark` albo `Data/KitMarks`). Po zmianie kolizji lub ziemi modelu miasta: `python3 tools/kit/town_floors.py <folder z GLB>`.
 
 - 2026-12-25 (sale bossów, dziury): gra rysuje tylko przód trójkąta; `caveview.py --backs` na czterech salach i promienie na Kurhanie

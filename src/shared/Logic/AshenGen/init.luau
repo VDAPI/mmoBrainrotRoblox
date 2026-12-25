@@ -30,6 +30,7 @@ local Flora = require("./WorldGen/Flora")
 local Grounds = require("@self/Grounds")
 local Kit = require("./WorldGen/Kit")
 local KitSeat = require("./KitSeat")
+local LowCover = require("./LowCover")
 local Lairs = require("./WorldGen/Lairs")
 local Lava = require("@self/Lava")
 local Maps = require("../Data/Maps")
@@ -316,6 +317,7 @@ local function makeBase(): { Build }
 		table.insert(out, b :: any)
 	end
 	local tiles, trees = Flora.forest({
+		id = "ashen",
 		ctx = e.ctx,
 		ground = e.T,
 		rules = SHAPE.flora,
@@ -340,6 +342,7 @@ local function makeBase(): { Build }
 	Finish.all(e, out)
 	-- 2026-11-01: no rock on a cliff's lip, no tree with a wall in its crown (Logic/KitSeat)
 	KitSeat.prune(out, e.T.height, trees)
+	LowCover.dropLoose("ashen", out, trees) -- 2026-12-25: the tall plants whose tree went
 	Kit.lifeOfMarks(e.ctx, out) -- 2026-11-01: the trees' perches in the world, after the prune
 	treeCache = trees
 	cache = out

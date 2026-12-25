@@ -374,8 +374,22 @@ end
 -- Live servers kill a script that runs without yielding for too long ("Script timeout: exhausted allowed
 -- execution time", first publish 2026-10-14), so the startup build pauses for a frame every Config.WorldBuild.slice.startup seconds.
 -- S127: `mode` (Arena/ServerMode, default "world") picks the maps; servers of another mode build no late maps.
+-- 2026-12-25: the terrain's own grass must stay short, or it hides the monsters and the mounts. The setting lives in the
+-- place file, out of the scripts' reach, so its loss is said aloud.
+local function checkGrass()
+	local ok, length = pcall(function(): any
+		return (Workspace.Terrain :: any).GrassLength
+	end)
+	if ok and type(length) == "number" and length > Config.GrassLengthMax then
+		warn(
+			`[WorldBuilder] Workspace.Terrain.GrassLength is {length}: tall grass hides monsters and mounts. Set it to 0.2 in Studio (Explorer > Workspace > Terrain) and save the place.`
+		)
+	end
+end
+
 function WorldBuilder.build(mode: string?): Folder
 	local serverMode = mode or "world"
+	checkGrass()
 	removeBaseplate()
 	stashWorkFolders()
 	local existing = Workspace:FindFirstChild("World")
