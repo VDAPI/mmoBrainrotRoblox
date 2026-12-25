@@ -567,3 +567,15 @@ Import 3D w Studio (najpierw usunąć stare z ReplicatedStorage.Assets.Kit.world
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowe modele
 (wiatrak ma własny teren podwórza), więc kod i oba pliki wchodzą razem.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25, Nawiedzone Ruiny v02: dwór rodu Vael)
+
+Import 3D w Studio (podmienia dawny model o tej samej nazwie):
+  world_haunted_ruins_01.glb   Nawiedzone Ruiny (Mroczny Bór): wysoka wieża z zimnym światłem, wielka sala
+                               z nakrytym stołem, posadzka taneczna Elity, kuchnia służby z mosiężnymi
+                               żetonami, cmentarz ze spiralami, zejście do krypty
+
+Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Do wgrania stoi stary model;
+kolizje, światła i teren są już z nowego, więc plik trzeba wgrać przy tej samej aktualizacji. Cztery ozdoby
+z zestawu (drzewo, dwa głazy, krąg) znikają: nowy model ma własne.
