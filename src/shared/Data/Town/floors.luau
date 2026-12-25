@@ -108,9 +108,9 @@ return {
 		{ kind = "box", x = { 5.5, 6.5 }, y = { 24.5, 25.5 }, z = { 2, 4.35 }, floor = true },
 	},
 	city_pathsquare_01 = {
+		{ kind = "box", x = { -22.5, -21.5 }, y = { 20.5, 21.5 }, z = { 0.5, 4.85 }, floor = true },
+		{ kind = "box", x = { -19.5, -18.5 }, y = { 23.5, 24.5 }, z = { 0.75, 5.85 }, floor = true },
 		{ kind = "box", x = { -18.5, -17.5 }, y = { 23.5, 24.5 }, z = { 0.5, 4.8 }, floor = true },
-		{ kind = "box", x = { 18.5, 19.5 }, y = { 23.5, 24.5 }, z = { 0.75, 4.8 }, floor = true },
-		{ kind = "box", x = { 10.5, 11.5 }, y = { 27.5, 28.5 }, z = { 0.5, 6 }, floor = true },
 	},
 	city_sanctuary_01 = {
 		{ kind = "box", x = { -6.5, -5.5 }, y = { -20.5, -19.5 }, z = { 2.5, 4.05 }, floor = true },

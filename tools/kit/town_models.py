@@ -1032,7 +1032,14 @@ def generic(name, art, spec):
     for c in spec.get('add', ()):
         col.append(c(deep) if callable(c) else c)
     if name.startswith('city_'):
-        col = (collide_merge.merge if name in collide_merge.EXACT else collide_merge.loosen)(col)  # 2026-12-24: exact where a figure gets to, roofs and spires in few boxes
+        # 2026-12-24: exact where a figure gets to, roofs and spires in few boxes; 2026-12-25: `exact` {x0, x1, y0, y1}, a
+        # part of the model that keeps its steps (loosened, the plaza's north flight was a wall)
+        part = spec.get('exact')
+        keep = [c for c in col if part and part[0] <= c['x'][0] and c['x'][1] <= part[1] and part[2] <= c['y'][0]
+                and c['y'][1] <= part[3]]
+        rest = [c for c in col if c not in keep]
+        col = (collide_merge.merge if name in collide_merge.EXACT else collide_merge.loosen)(rest)
+        col += collide_merge.merge(keep) if keep else []
     if spec.get('handmade'):  # R40: solids by hand in place of the columns (a round model)
         col = spec['handmade']()
 
@@ -1261,6 +1268,7 @@ SPECS = {
         'cut': [(39.0, -12.0, 60.0, 14.0), (-12.0, 38.5, 8.0, 60.0)],
         # 2026-12-25 (owner: no way down met the ground): each way's ground under its own slabs, `step` 2 for the steps
         'ground': (-54, -68, 46, 54), 'step': 2.0, 'under': 0.05,
+        'exact': (-8.0, 8.0, 26.0, 42.0),
         'groundfn': lambda x, y: plac_ground(x, y),
         'transparent': {'woda': 0.3, 'woda_spad': 0.6},
         'lights': [point((9.62, -9.62, 20.0), 32, 1.8), point((-9.62, -9.62, 20.0), 32, 1.8), point((-7.07, -29.0, 6.94), 20, 2.2), point((7.07, -29.0, 6.94), 20, 2.2),
