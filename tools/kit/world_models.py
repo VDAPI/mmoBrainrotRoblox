@@ -3816,9 +3816,17 @@ def crossroads_collision(objs, spec):
     # v02: the cult's yard on the game's own ground (art: T): the watchers, the heap of stolen lanterns, the elder's
     # seat, the caravan's wagon and its things, the trees behind
     T = ns['T']
-    for (x, y, h, who) in ns['WATCHERS']:
+    for (x, y, h, who, look) in ns['WATCHERS']:
         z = T(x, y)
-        out.append(cyl((x, y), round(0.18 * h, 2), (round(z - 1.0, 1), round(z + h * (0.75 if who == 2 else 1.0), 1))))
+        tall = {2: 0.75, 3: 0.72, 4: 0.46}.get(who, 1.0)
+        out.append(cyl((x, y), round((0.21 if who == 3 else 0.18) * h, 2), (round(z - 1.0, 1), round(z + h * tall, 1))))
+        if who == 4:  # its upper half lying beside it
+            rz = ns['facing'](x, y, look) + 2.3 + math.pi
+            c0, s0 = ns['facing'](x, y, look), h / 10.0
+            bx = x + s0 * (0.9 * math.cos(c0) + 2.0 * math.sin(c0)) + 2.4 * s0 * math.cos(rz)
+            by = y + s0 * (0.9 * math.sin(c0) - 2.0 * math.cos(c0)) + 2.4 * s0 * math.sin(rz)
+            out.append(rotated_box(round(bx, 2), round(by, 2), round(2.7 * s0, 2), round(1.1 * s0, 2), (round(z - 1.0, 1), round(z + 2.1 * s0, 1)),
+                                   round(math.degrees(rz) % 180.0, 1)))
     x, y = ns['HEAP']
     z = T(x, y)
     for r, top in ((4.6, 1.5), (3.4, 3.0), (2.3, 4.6), (1.3, 9.0)):
@@ -3826,12 +3834,16 @@ def crossroads_collision(objs, spec):
     x, y = ns['SEAT']
     f = (x, y, math.atan2(ns['ELITE'][1] - y, ns['ELITE'][0] - x))
     z = T(x, y)
-    out.append(frame_box(f, (-3.5, 4.6), (-4.9, 4.9), (z - 1.0, z + 0.95)))
-    out.append(frame_box(f, (-3.0, 2.2), (-3.2, 3.2), (z + 0.9, z + 3.9)))
-    for s in (-1, 1):
-        a, b = sorted((s * 3.1, s * 4.45))
-        out.append(frame_box(f, (-3.0, 2.5), (a, b), (z + 0.9, z + 6.5)))
-    out.append(frame_box(f, (-4.2, -2.3), (-4.2, 4.2), (z + 0.9, z + 12.5)))
+    out.append(frame_box(f, (-4.6, 4.2), (-5.6, 5.6), (z - 1.5, z + 0.55)))
+    out.append(frame_box(f, (-4.2, 2.8), (-4.8, 4.8), (z + 0.5, z + 1.15)))
+    out.append(frame_box(f, (-2.6, 2.0), (-2.4, 2.4), (z + 1.1, z + 4.5)))
+    for sgn, top in ((-1, 13.6), (1, 9.0)):
+        lo_, hi_ = sorted((sgn * 2.35, sgn * 3.6))
+        out.append(frame_box(f, (-2.6, 2.4), (lo_, hi_), (z + 1.1, z + 7.0)))
+        lo_, hi_ = sorted((sgn * 4.2, sgn * 6.0))
+        out.append(frame_box(f, (-4.1, -2.3), (lo_, hi_), (z + 0.5, z + top)))
+    out.append(frame_box(f, (-4.7, -1.4), (-3.8, 3.8), (z + 1.1, z + 15.6)))
+    out.append(frame_box(f, (-4.2, -0.2), (-2.0, 2.0), (z + 15.6, z + 27.5)))
     x, y = ns['CARAVAN']
     z = T(x, y)
     out.append(frame_box((x, y, 2.75), (-4.6, 4.6), (-3.0, 3.0), (z - 1.0, z + 4.6)))
@@ -3972,8 +3984,10 @@ R12 = {
             light(p, 16, 1.0, COLD_LAMP) for p in [(-17.0, 6.0, 7.2), (-44.0, -14.5, 7.3), (17.0, 4.5, 7.3),
                                                   (43.0, -1.0, 7.2), (-5.5, 17.0, 7.3), (19.0, 40.0, 7.4), (0.5, -24.0, 7.2),
                                                   (-10.5, -52.0, 7.6)]] + [
-            light(p, 14, 0.9, COLD_LAMP, lamp=False) for p in [(95.5, 0.6, 9.9), (133.0, 2.6, 10.5), (89.8, 94.6, 11.4)]] + [
-            light((135.1, 37.0, 7.9), 22, 1.4, COLD_LAMP, lamp=False)] + [
+            light(p, 14, 0.9, COLD_LAMP, lamp=False) for p in [(101.0, -1.1, 13.3), (128.8, 1.7, 11.5), (68.9, 88.1, 13.9)]] + [
+            light((135.1, 37.0, 7.9), 22, 1.4, COLD_LAMP, lamp=False),
+            # the throne's crown and the arms' lanterns
+            light((91.0, 100.6, 27.4), 28, 1.6, COLD_LAMP, lamp=False), light((88.9, 95.9, 10.7), 14, 0.9, COLD_LAMP, lamp=False)] + [
             lamp(p, 10, 0.8) for p in [(-38.5, -15.4, 7.2), (-33.0, -23.4, 5.5)]] + [
             light((34.0, 30.0, 4.2), 8, 0.5, '#8FE0D0', lamp=False)],
         'collide_fn': crossroads_collision,
