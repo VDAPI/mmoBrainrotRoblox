@@ -15,6 +15,7 @@ local Packs = require("./Packs")
 local PassDangers = require("../Logic/PassDangers")
 local TunnelWay = require("../Logic/TunnelWay")
 local Types = require("@self/Types")
+local WildHerds = require("../Logic/WildHerds")
 
 export type Spawner = Types.Spawner
 
@@ -56,6 +57,10 @@ for mapId, data in Areas.byMap do
 		end
 		-- S5: the groups waiting in the tunnel ways (Logic/TunnelWay; none when the open world is off)
 		for _, spawner in TunnelWay.spawners(mapId) do
+			table.insert(list, spawner)
+		end
+		-- 2026-12-25: the loose herds of the open country between the grounds and round the city (Data/Wilds)
+		for _, spawner in WildHerds.spawners(mapId) do
 			table.insert(list, spawner)
 		end
 		byMap[mapId] = list

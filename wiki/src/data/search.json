@@ -1055,7 +1055,7 @@
     {"id":"yeti_fur","key":"futro yeti yeti fur","level":1,"name":{"en":"Yeti Fur","pl":"Futro Yeti"},"rarity":"common","type":"item"},
     {"id":"rabbit","key":"dziki krolik polny wild field rabbit","level":1,"name":{"en":"Wild Field Rabbit","pl":"Dziki Królik Polny"},"type":"monster"},
     {"id":"wolf","key":"szary wilk grey wolf","level":1,"name":{"en":"Grey Wolf","pl":"Szary Wilk"},"type":"monster"},
-    {"id":"boar","key":"dzik lesny forest boar","level":6,"name":{"en":"Forest Boar","pl":"Dzik Leśny"},"type":"monster"},
+    {"id":"boar","key":"dzik lesny forest boar","level":5,"name":{"en":"Forest Boar","pl":"Dzik Leśny"},"type":"monster"},
     {"id":"bandit","key":"bandyta z traktu road bandit","level":7,"name":{"en":"Road Bandit","pl":"Bandyta z Traktu"},"type":"monster"},
     {"id":"goblinScout","key":"goblin zwiadowca goblin scout","level":11,"name":{"en":"Goblin Scout","pl":"Goblin Zwiadowca"},"type":"monster"},
     {"id":"caveSpider","key":"pajak jaskiniowy cave spider","level":13,"name":{"en":"Cave Spider","pl":"Pająk Jaskiniowy"},"type":"monster"},

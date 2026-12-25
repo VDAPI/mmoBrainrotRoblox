@@ -58,7 +58,8 @@ describe("Meadows grounds: groups (open world)", function()
 	it("is the live list (one world, 2026-12-17): Data/Spawns holds the grounds' groups", function()
 		local n = 0
 		for _, s in Spawns.byMap.meadows do
-			if s.tunnel == nil then -- the tunnels' groups (tests/tunnelway)
+			-- the tunnels' groups (tests/tunnelway) and the wilds' herds (tests/wilds) are not the grounds'
+			if s.tunnel == nil and string.sub(s.id, 1, 5) ~= "wild_" then
 				n += 1
 			end
 		end

@@ -183,7 +183,10 @@ T.describe("Area profiles: spawns", function()
 		for mapId in Areas.byMap do
 			local total = 0
 			for _, spawner in Spawns.byMap[mapId] do
-				total += spawner.count
+				-- (2026-12-25: the wilds' herds walk the lands round the city, up to 2,000 studs from the grounds)
+				if string.sub(spawner.id, 1, 5) ~= "wild_" then
+					total += spawner.count
+				end
 			end
 			T.expect({ mapId, total < 700 }).toEqual({ mapId, true })
 		end
