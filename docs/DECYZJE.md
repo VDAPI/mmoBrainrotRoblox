@@ -9051,6 +9051,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   importu stary rząd, bez kodu. W danych zmienia się tylko zieleń Barw Łąk (`#4E7A34` -> `#50633A`, wełna z nowej derki).
 - Ikony `<id>_b` w `ui_shop_12.png` (pola 6-8, arkusz nadal bez id). `import_ui.py` dokłada nowe klucze za ostatnim zajętym polem, czyli do
   wgranego `ui_shop_13.png`: pola 709-711 wpisane do `ui_art.json` przed importem, następne nowe ikony tak samo od 712, póki 12 nie ma id.
+
+## 2026-12-25 postac R20: Lew Wojenny, Dziki Gryf, Kościany Warg
+- Rzędy `mountskin_lion_war`, `mountskin_griffin_wild` i `mountskin_warg_bone` (każdy v2) wchodzą jak w R17-R19: te same nazwy modeli i kości, do
+  importu stary rząd, bez kodu i bez zmian w `Data/Cosmetics`.
+- Ikony `<id>_b` w `ui_shop_12.png` (pola 712-714, wpisane do `ui_art.json` przed importem; arkusz nadal bez id). Następne nowe od 715.
+- Warg ma wspólną bazę `tools/mountgear/warg_baza.py`: następne rzędy warga dziedziczą po niej.
+
 - 2026-12-25 (jaskinie): `/tpcave <jaskinia> <sala>` stawia w progu sali (`CavePlan.threshold`), nie na jej środku: tam często
   stoi elita. Graczy to nie dotyczy: portal i lina prowadzą do sali wejściowej, wyjście z lochu do przedsionka.
 - 2026-12-25 (jaskinie R07): gra rysuje tylko przód trójkąta, a `caveview.py` oba: front dużej bryły sprawdzać z ukrytymi tyłami (fala w
@@ -9074,6 +9081,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Ciosy figur pokazują tylko liczby (`CombatService.QueueFx`); potwory padają bez zabójcy: scena nie daje EXP, łupu ani nagród. W scenach z interfejsem (13-15) gra sam właściciel i to, co zabije, liczy się normalnie.
 - R39 (2026-12-25): `okna/odwroc.py` odwraca otwarte belki tylko wtedy, gdy ich ściany patrzą na siebie parami (`tube`); w R38 odwrócił też pięć pojedynczych powierzchni (spód dachu baszty i furtki, wnętrze dzwonnicy, sufit Sali Sław, tarcza na Placu Próby) i trzeba było je cofnąć.
 - 2026-12-25 (filmy): TikToki wychodzą po polsku i po angielsku. Sceny kamery są bez tekstu i nagrywa się je raz; sceny 13-15 gra się w obu językach (`/film 13 pl`, `/film 13 en`, `/film next` sam przechodzi z PL na EN). Język zmienia się tylko na czas sceny (`Text.setFilm`) i nie jest zapisywany.
+
+## 2026-12-25 postac: bez wyglądów broni
+- Właściciel usunął wyglądy przedmiotów (transmog S154: kowal, garderoba, kolekcja, komendy). Wpisy **S154** wyżej są nieaktualne; przedmiot
+  rysuje się zawsze własnym modelem. Zostają kosmetyki `weapon` (poświata, cząsteczki, sygnatury) i aury.
+- Stary zapis: `AccountSchema.migrate` przy każdym wczytaniu usuwa `account.transmog` i `tm` z przedmiotów (bez kroku schematu); `tm` z poczty
+  albo aukcji sprzed zmiany nikt nie czyta. Bez zwrotów (gra w testach).
+
 - 2026-12-25 (filmy): te same sceny `/film` nagrywa się też w poziomie (filmik strony gry): przy szerokim oknie kamera sama zwęża kadr (`FilmScenes.WIDE_LENS`), bez osobnych ujęć i komend; walka z bossem zostaje w pełnym kadrze.
 - 2026-12-25 (filmy): `/film <numer> solo` = scena bez tłumu, do filmiku strony gry na Roblox (Roblox odrzuca filmy, które pokazują co innego niż gra).
 
@@ -9087,3 +9101,17 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (widok miejsc): `views` w `Data/WorldModels` to kręgi bez drzew generatora przed miejscem (skały i rekwizyty zostają), `air` w
   `Data/WorldWays` to własne powietrze miejsca na drodze (bez niego działa samo przejście dwóch krain), `zones` w `Data/Terrain/Passes` własny
   grunt odcinka przełęczy. Na razie: Niedźwiedzi Jar i Spalony Bród.
+- 2026-12-25 (sale bossów, dziury): gra rysuje tylko przód trójkąta; `caveview.py --backs` na czterech salach i promienie na Kurhanie
+  wskazały części widziane od tyłu (mozaiki Morvane, bębny i ozdoby tronu Grimroka, broda paszczy Azgora, nisza bramy Kurhanu). Są w
+  `BOTH_SIDES` (`tools/studio/sort_imports.luau`), bez ponownego importu; `boss_halls.py` odwraca też bryły przy następnym budowaniu.
+- Filmy (2026-12-25, po próbie): figury scen są sztywne (`RigJoints.freeze`: `WeldConstraint` poza Workspace gubi przesunięcie, stąd brak głów), wygląd zakładany przed bronią (ciało B wymienia dłonie), figura bez głowy nie wchodzi do sceny.
+- Twarze filmów z listy `FilmScenes.LOOKS` (ręcznie dobrane, 1–4 bohaterowie), tłum bez strojów startowych. Rajd wierzchowców po Trakcie Kupieckim (właściciel), scena 3: 34 osoby i czwarte ujęcie, całe miasto z góry (właściciel).
+
+
+- 2026-12-25 (potwory): łowisko może mieć własny skład (`mix` w `Data/Areas`, udziały sumują się do 1); bez niego działa stary losowy podział. Gospodarz miejsca ma 60–75%. Żaden rodzaj nie wypada, Łąki nie są gęstsze.
+- 2026-12-25 (potwory): Wybrzeże ma własne rodzaje: krab skalny (Zatoka Krabów, 10–16) i przemytnik (Wrak, 14–20, model bandyty w innym kolorze). Model balansu 1–20 liczy dalej na rodzajach Łąk (`tests/Balance.luau` COAST_ONLY).
+
+
+- 2026-12-25 (sprint): domyślnie lewy Shift zamiast Ctrl (właściciel: bardziej intuicyjne); własny klawisz z ustawień zostaje, a lewy
+  Shift można przypisać każdej akcji (zastępuje S17). Shift Lock Robloxa wyłącza serwer (`Player.DevEnableMouseLock`, `StatService`).
+  Shift w biegu nie jest modyfikatorem (`UI/Keybinds.shiftHeld`): Tab bierze następny cel, klik zaznacza; Shift+Tab i Shift+klik działają w miejscu.

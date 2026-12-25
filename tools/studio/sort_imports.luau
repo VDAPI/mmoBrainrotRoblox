@@ -79,7 +79,35 @@ local BOTH_SIDES: { [string]: { string } } = {
 	city_grain_a_01 = { "upr_zboze_a_lan", "upr_zboze_a_klosy" }, -- the city's grain (miasto R24): one-faced ears
 	city_grain_b_01 = { "upr_zboze_b_lan", "upr_zboze_b_klosy" },
 	world_crow_field_grain_01 = { "lany_" },
-	cave_pack_morvane_01 = { "cave_morvane_choragiew_01_tkanina" }, -- the banners of Vael (bossy-R06)
+	-- boss halls (2026-12-25, the same check): the banners of Vael, floor mosaics, open stones and planks
+	cave_pack_grimrok_01 = {
+		"cave_grimrok_beben_01_belki",
+		"cave_grimrok_beben_01_drewno",
+		"cave_grimrok_beben_01_rdza",
+		"cave_grimrok_lup_woz_01_drewno2",
+		"cave_grimrok_tron_czaszka_01_pustka",
+		"cave_grimrok_tron_ozdoby_01_braz",
+		"cave_grimrok_tron_ozdoby_01_drewno",
+		"cave_grimrok_tron_ozdoby_01_patyna",
+		"cave_grimrok_tron_ozdoby_01_stal",
+		"cave_grimrok_tron_ozdoby_01_zelazo",
+	},
+	cave_pack_morvane_01 = {
+		"cave_morvane_choragiew_01_tkanina",
+		"cave_morvane_luk_absydy_01_kamien",
+		"cave_morvane_medalion_01_inkrust",
+		"cave_morvane_medalion_01_mozaika_b",
+		"cave_morvane_posadzka_01_mozaika_a",
+		"cave_morvane_posadzka_01_mozaika_b",
+		"cave_morvane_sarkofag_krolowej_01_srebro",
+		"cave_morvane_sarkofag_rycerza_01_kamien",
+		"cave_morvane_wneka_01_kamien",
+		"cave_morvane_zwornik_01_kamien",
+	},
+	world_hrimvald_barrow_01 = { "kurhan_wneka", "kurhan_blask_c" }, -- the gate's niche and its glow, seen from the ring
+	cave_pack_azgor_01 = {
+		"cave_azgor_paszcza_broda_01_twarz2",
+	},
 	world_crow_field_01 = { "krucze_trzcina", "krucze_zloto", "krucze_srebro", "krucze_klejnot" },
 	-- caves (jaskinie R08): open sheets whose back is seen from the rooms (tools/maps/caveview.py --backs)
 	cave_pack_barrow_01 = {
@@ -664,8 +692,14 @@ for _, item in workspace:GetChildren() do
 end
 local bodyFolder = assets:FindFirstChild("BodyB")
 local body = bodyFolder and bodyFolder:FindFirstChild("body_b")
-if body then
-	print(`[sort_imports] body_b: {fixBodyAttachments(body)} accessory attachments placed from Data/OutfitsB`)
+-- only after an import of the body itself; an error here must not stop the rest of the script (the open undo recording)
+if body and moved.BodyB and table.find(moved.BodyB, "body_b") then
+	local ok, count = pcall(fixBodyAttachments, body)
+	if ok then
+		print(`[sort_imports] body_b: {count} accessory attachments placed from Data/OutfitsB`)
+	else
+		warn(`[sort_imports] body_b attachments not placed: {count}`)
+	end
 end
 -- the packs imported before their meshes joined BOTH_SIDES: no new import needed
 local kit = assets:FindFirstChild("Kit")

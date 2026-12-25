@@ -78,8 +78,6 @@ NpcController.Items = nil :: any -- ItemController (not a Dep: it depends on thi
 NpcController.UpgradeTarget = scope:Value(nil :: any)
 -- S134j: target of the forge's Transmute tab, set by dropping an item on its anvil.
 NpcController.RerollTarget = scope:Value(nil :: any)
--- S154: target of the forge's Appearance tab (transmog), set by dropping an item on its anvil.
-NpcController.TransmogTarget = scope:Value(nil :: any)
 -- S160k: target of the forge's Effect tab ("Change effect"), set by dropping an item on its anvil.
 NpcController.EffectTarget = scope:Value(nil :: any)
 NpcController.SmithTab = scope:Value("upgrade")
@@ -96,7 +94,6 @@ local function crafterWindow(s: any, crafter: string): any
 	return BlacksmithWindow(s, {
 		UpgradeTarget = NpcController.UpgradeTarget,
 		RerollTarget = NpcController.RerollTarget,
-		TransmogTarget = NpcController.TransmogTarget,
 		EffectTarget = NpcController.EffectTarget,
 		ShowModal = WindowManager.ShowModal,
 		Tab = crafterTabs[crafter],
@@ -393,12 +390,6 @@ function NpcController.SetRerollTarget(location: string, key: string)
 	NpcController.SmithTab:set("reroll")
 end
 
--- S154: the Appearance tab with an item (drop on its anvil).
-function NpcController.SetTransmogTarget(location: string, key: string)
-	NpcController.TransmogTarget:set({ location = location, key = key })
-	NpcController.SmithTab:set("transmog")
-end
-
 -- S160k: the Effect tab with an item (drop on its anvil).
 function NpcController.SetEffectTarget(location: string, key: string)
 	NpcController.EffectTarget:set({ location = location, key = key })
@@ -663,7 +654,6 @@ local function registerWindows()
 			return BlacksmithWindow(s, {
 				UpgradeTarget = NpcController.UpgradeTarget,
 				RerollTarget = NpcController.RerollTarget,
-				TransmogTarget = NpcController.TransmogTarget,
 				EffectTarget = NpcController.EffectTarget,
 				ShowModal = WindowManager.ShowModal,
 				Tab = NpcController.SmithTab,

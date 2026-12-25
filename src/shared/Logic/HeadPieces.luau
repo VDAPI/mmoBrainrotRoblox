@@ -116,4 +116,19 @@ function HeadPieces.shift(faceId: string, group: string): (number, number, numbe
 	return shift[1] or 0, shift[2] or 0, shift[3] or 1
 end
 
+-- Whether a built figure shows a head: its Head part, or the skin of a sculpted head over it (`skinMark` = the
+-- attribute Util/AvatarBuild marks it with).
+function HeadPieces.seen(model: Instance, skinMark: string): boolean
+	for _, item in model:GetDescendants() do
+		if
+			item:IsA("BasePart")
+			and item.Transparency < 1
+			and (item.Name == "Head" or item:GetAttribute(skinMark) == true)
+		then
+			return true
+		end
+	end
+	return false
+end
+
 return HeadPieces

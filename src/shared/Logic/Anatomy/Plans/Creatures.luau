@@ -322,7 +322,10 @@ function Plans.scorpion(b: B)
 		{ tone = "detail", rot = { 180, 0, 0 }, parent = "Claw*" }
 	)
 	local prev = "Body"
-	local points = { { 0, 1.15, 1.1 }, { 0, 1.65, 1.45 }, { 0, 2.2, 1.55 }, { 0, 2.7, 1.3 }, { 0, 2.95, 0.85 } }
+	local tailed = b:get("tail", 1) > 0 -- (2026-12-25: 0 = a crab)
+	local points: { { number } } = if not tailed
+		then {}
+		else { { 0, 1.15, 1.1 }, { 0, 1.65, 1.45 }, { 0, 2.2, 1.55 }, { 0, 2.7, 1.3 }, { 0, 2.95, 0.85 } }
 	for i, p in points do
 		local k = 1 - i * 0.1
 		local seg = b:add(`Tail{i}`, "ball", { 0.55 * k, 0.55 * k, 0.6 * k }, p, {
@@ -333,13 +336,15 @@ function Plans.scorpion(b: B)
 		})
 		prev = seg.name
 	end
-	b:add(
-		"Sting",
-		"wedge",
-		{ 0.2, 0.3, 0.6 },
-		{ 0, 2.85, 0.45 },
-		{ tone = "accent", rot = { 150, 0, 0 }, parent = prev }
-	)
+	if tailed then
+		b:add(
+			"Sting",
+			"wedge",
+			{ 0.2, 0.3, 0.6 },
+			{ 0, 2.85, 0.45 },
+			{ tone = "accent", rot = { 150, 0, 0 }, parent = prev }
+		)
+	end
 	for i = 1, 3 do
 		local z = -0.35 + (i - 1) * 0.45
 		b:pair(`Leg{i}`, "cyl", { 1.1, 0.14, 0.14 }, { 1.05, 0.4, z }, {
@@ -351,7 +356,7 @@ function Plans.scorpion(b: B)
 	end
 	b:socket("Head", { 0, 1.25, -1.0 }, head.name)
 	b:socket("Back", { 0, 1.35, 0.4 }, "Body")
-	b:socket("Tail", { 0, 2.95, 0.85 }, prev)
+	b:socket("Tail", if tailed then { 0, 2.95, 0.85 } else { 0, 1.1, 1.0 }, prev)
 end
 
 -- Dragon: long neck, horned head with a jaw, wings (wing arms for wyverns), long tail with a spike.

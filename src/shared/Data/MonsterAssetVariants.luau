@@ -15,6 +15,7 @@ export type Variant = {
 local MonsterAssetVariants: { [string]: Variant } = {
 	iceWolf = { from = "wolf", tint = "#C4DCF6" }, -- pale icy blue over the grey wolf
 	snowLeopard = { from = "lynx", tint = "#D2D6DE" }, -- cool white-grey over the tawny lynx, the dark spots stay
+	smuggler = { from = "bandit", tint = "#7FA0B4" }, -- 2026-12-25: sea-blue cloth, bleached by salt, over the bandit's brown
 	blackBear = { from = "brownBear", tint = "#6E7486" }, -- cool dark grey over the brown bear (a darker one stood as a bare black shape)
 }
 

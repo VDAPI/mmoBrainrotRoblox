@@ -252,7 +252,7 @@
   (`UI/Components/Details`: nagłówek „Więcej ▸” / „Mniej ▾”, domyślnie zwinięte; `Key` pamięta stan do końca sesji,
   `Details.isOpen/setOpen`; `Build(s)` buduje treść dopiero po otwarciu) albo
   `Tooltip.attach(scope, obiekt, krótki, szczegóły?)` (dymek pokazuje krótki tekst i „Alt: szczegóły”; przytrzymany
-  klawisz `item_details`, domyślnie Alt, bo Shift ma kamera, albo dłuższe przytrzymanie na telefonie dokłada szczegóły;
+  klawisz `item_details`, domyślnie Alt, bo Shift to sprint, albo dłuższe przytrzymanie na telefonie dokłada szczegóły;
   ze szczegółami oba teksty są rich text; skład w czystym `Logic/TipText`, test `tests/tiptext.spec`). Tooltip
   przedmiotu: `TooltipModel.build(..., { view = "compact" | "more" | "full" })` (2026-12-09: skrócony pokazuje każdą
   statystykę ze zmianą, Alt / „Więcej ›” = `more`, czyli skrócony plus tylko to, czego mu brakuje, w miejscu: zakres
@@ -345,9 +345,6 @@
   (28 pól to 4 × ten rytm), kosmetyk na polu 7/14/21/28 w `milestones` (`cosmetic` albo rotująca `pool` istniejących
   wyglądów; tytuł = kosmetyk `obtain.login` + wpis w `Data/Titles` z `rarity`); płomień w `flame`. Logika tylko w
   `Logic/LoginReward`, serię dni zapisuje tylko `LoginRewardService.TouchStreak` (`Logic/DayStreak`).
-- **Wygląd przedmiotu (transmog)** (S154): klucz wyglądu z `Transmog.lookOf(def)` (model progu z `ArtTiers` albo własny
-  model bossa), wygląd dla typu tylko z wpisem w `WeaponLooks`; nowy wygląd z bossa = model w `WeaponLooks.assets` pod id
-  przedmiotu.
 - **Krok samouczka / lejek onboardingu** (S155): krok w `Logic/Tutorial.STEPS` (warunek `server` albo `client` z białej
   listy) + `tutorial.<id>.pc/.touch` (PL, EN); numer kroku lejka tylko z `Tutorial.FUNNEL`.
 - **Boss świata** (S149): wpis w `Data/Bosses` z `world = true` + `Data/WorldBoss` (terminy, miejsce, udział, nagroda);

@@ -13,7 +13,7 @@ export type Service =
 	"shop" -- buy / sell / buyback (shop id below)
 	| "heal" -- free full restore in the city
 	| "deposit"
-	| "blacksmith" -- owner 2026-12-15: upgrades, transmutes, effects, looks and dismantling (no crafting any more)
+	| "blacksmith" -- owner 2026-12-15: upgrades, transmutes, effects and dismantling (no crafting any more)
 	| "weaponsmith" -- owner 2026-12-15: forges weapons and off-hands (Data/Crafting.CRAFTERS), dismantles
 	| "armorer" -- owner 2026-12-15: forges helmets, chest armour, gloves and boots, dismantles
 	| "jeweler" -- owner 2026-12-15: forges necklaces, rings and talismans, dismantles

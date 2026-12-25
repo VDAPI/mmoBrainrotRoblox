@@ -962,7 +962,7 @@ table.insert(PLACEMENTS, {
 	sites = { "smugglerWreck", "wreckCliffSouth", "wreckCliffNorth" },
 	camp = {
 		area = "coast_wreck",
-		kind = "bandit",
+		kind = "smuggler",
 		plaza = { { 46, -35, 16 } },
 		elite = { x = -19, y = -31, r = 18, variant = "elite" },
 		gate = { 30, -48 },

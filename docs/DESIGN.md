@@ -398,8 +398,6 @@ Przedmioty **z kowala** mają rzadkość Zwykły i stałe statystyki dopasowane 
 ```
 - S134j: pole `rr = { i, n }` (przemiana premii, §6a): `i` = indeks jedynej linii `bonuses`, którą wolno przemieniać
   (ustawia go pierwsza przemiana), `n` = liczba przemian (koszt). Bez migracji; odczyt tylko `Logic/Reroll.state`.
-- S154: pole `tm` = klucz nałożonego wyglądu (§6b; brak = własny wygląd). Tylko wygląd, bez migracji; odczyt
-  `Logic/Transmog.current` / `displayDef`.
 - `ilvl` = poziom bazowy dropu − 0…2 (losowo, min 1; S32, `Data/LootRules`), nigdy wyżej niż poziom potwora, więc
   drop z potwora na poziomie gracza zawsze da się założyć (wcześniej ±2: 40% za wysoko). Poziom bazowy Elit i Elit II
   to poziom spawnera bez ich dodatkowych poziomów, przycięty do maksimum przedziału jaskini (nic z regionu 1 nie ma
@@ -584,30 +582,6 @@ podniesieniu**. Wygrywa najsilniejsza z: definicji (`bind`, inaczej kategoria), 
   efektów, które przedmiot już ma; każdy kandydat z równą szansą. Nazwane przedmioty z bossów nie. Koszt naraz: złoto
   ilvl × `k(ilvl)` × 3 (bez wzrostu), pył 4 / 6 (Legendarny / Mityczny) i **Kamień Przemiany Efektu** (`effect_stone`,
   sklep Smoczej Waluty 100, do 10 dziennie, związany z kontem).
-
-## 6b. Wygląd przedmiotu (transmog, kowal, S154)
-
-- Zakładka „Wygląd” w oknie kowala (`BlacksmithWindow/Transmog`, `Logic/Transmog`, remote `TransmogApply`): wygląd
-  jednego przedmiotu nakładany na inny **tego samego typu** (miecz na miecz, tarcza na tarczę). Tylko typy rysowane w
-  dłoni (broń i druga ręka z wyglądem w `Data/WeaponLooks`); zbroja i biżuteria dojdą z warstwami zbroi (S132), bez
-  zmiany kształtu danych.
-- **Klucz wyglądu** (`Transmog.lookOf`): przedmiot z własnym modelem (przedmioty bossów) = jego id, inaczej model progu
-  z `Logic/ArtTiers` (`<typ>_<próg>`), bez modelu jeden wygląd z brył na typ. Dziś: 24 typy, 120 wyglądów progów i 1
-  wygląd z bossa (Rozłupywacz Grimroka); kolejne modele bossów dochodzą same.
-- **Kolekcja konta** (`account.transmog.looks`): wygląd odblokowuje się, gdy przedmiot z nim trafia do plecaka albo
-  ekwipunku którejkolwiek postaci (łup, poczta, handel, aukcja, nagrody, kowal, depozyt); raz na konto skan plecaków,
-  ekwipunku i depozytu wszystkich postaci. Wygląd zostaje po sprzedaży i rozbiciu. Rzadkie wyglądy z bossów tylko przez
-  posiadanie przedmiotu z bossa.
-- **Koszt** (`Config.Transmog`): złoto ilvl × `k(ilvl)` × 1,5 (krzywa złota ulepszania) + esencja według rzadkości
-  przedmiotu, który dostaje wygląd (Unikat 2 pyłu, Heroiczny 1 odłamek, Legendarny i Mityczny 1 kryształ, Zwykły bez).
-  Zdjęcie wyglądu („Przywróć własny”) darmowe; wygląd z bossa bez dopłaty.
-- **Tylko wygląd:** statystyki, typ, rzadkość, poziom, linie, cecha, efekty, żywioł, wiązanie i pula umiejętności
-  broni zostają. W dłoni rysuje się wygląd z kolorem rzadkości i poświatą przedmiotu; w plecaku ikona wyglądu ze
-  znakiem ↺; opis mówi „Wygląd: …” pod poziomem przedmiotu, nazwa zostaje. Kosmetyki `weapon` działają na każdym
-  wyglądzie. Nałożony wygląd wędruje z przedmiotem; kupujący nie dostaje go do kolekcji (kolekcja liczy własny wygląd
-  przedmiotu), może zdjąć go za darmo.
-- Garderoba: zakładka „Wyglądy broni” (przegląd kolekcji według typów, wyglądy z bossów osobno, „Prowadź do kowala”).
-- Premium tylko kosmetyczne: wyglądów nie ma w sklepie Smoczej Waluty (`paywall.spec` 14).
 
 ## 7. Rozbijanie (kowal)
 
@@ -1942,7 +1916,7 @@ Stan po serii DESIGN-15 (S95–S109); szczegóły i liczby: `docs/DESIGN-15.md` 
   (ile zmieści limit, reszta „+N więcej”), cecha w jednej linii, efekty jedną linią samych nazw w kolorze stopnia (co robią:
   pełny widok; 2026-10-31), cena tylko w sklepie / u kupca, na końcu
   „Alt: szczegóły” (PC) albo „Więcej ▸” (dotyk). Przytrzymany klawisz szczegółów (`item_details`, domyślnie Alt; Shift
-  ma kamera) pokazuje pełny tooltip jak wyżej i przypina go (wskazanie linii otwiera jej panel), na dotyku „Więcej ▸” /
+  to sprint) pokazuje pełny tooltip jak wyżej i przypina go (wskazanie linii otwiera jej panel), na dotyku „Więcej ▸” /
   „Mniej ▾” przełącza, nowy przedmiot zaczyna skrócony; pełny widok nigdy nie jest wyższy niż miejsce na ekranie
   (`Popover.awayRoom`), jego linie się przewijają, a „Mniej ▾” stoi przypięte pod nimi (przegląd całego UI 2026-11-10).
   Tooltip umiejętności na pasku: nazwa i ranga, jedno zdanie, koszt · odnowienie · zasięg, wymagany żywioł; obszar,
@@ -2094,7 +2068,7 @@ Napisy złożone (nazwa obszaru z profilem, linia profilu gracza, czat) zostają
   czystym widokiem (na spawnie stolicy przez fontannę), kamera stoi za jej plecami.
 - **LPM / tap na wroga = cel i atak** już przy wciśnięciu (nie przy puszczeniu); wróg ma pierwszeństwo przed graczem pod kursorem, ale klik prosto w członka drużyny, gildii albo naszej strony meczu zaznacza go bez ataku (przegląd 2026-11-10). Każde kliknięcie wroga wznawia auto-atak, także gdy był już celem. Gdy atak jest niemożliwy (strefa bezpieczna, za daleko, ogłuszenie), krótki komunikat. Przytrzymanie LPM = po śmierci celu następny wróg przy kursorze. Opcja „automatyczny cel”: po zabiciu cel przechodzi na potwora, który nas atakuje (nie w ciągu 1.5 s po ręcznym ruchu); S134d: stojąca postać bez ataku sama bierze najbliższego bijącego ją potwora i oddaje mu **w miejscu, bez gonienia** (odwet; tylko potwory, nigdy PvP; ruch, kliknięcie, Tab albo umiejętność oddają sterowanie). Tab = następny najbliższy cel. **Q (zmienialne) lub klik w pustą ziemię = brak celu.**
 - Atak podstawowy: automatyczny, gdy cel wybrany i w zasięgu (wręcz 7 st., dystans 35 st.); jeśli poza zasięgiem, postać idzie do celu i go śledzi (MoveTo), stojąc przy celu obraca się do niego. **Ruch WASD/joystickiem przerywa podchodzenie i auto-atak** (cel zostaje zaznaczony, ale nie jest atakowany, dopóki gracz znów go nie kliknie albo nie użyje umiejętności), więc da się uciec.
-- **Sprint: przytrzymanie Ctrl** (zmienialne; na telefonie przycisk przełączający) = szybkość ruchu ×1.35. Bez kosztu; wyłącza się przy śmierci i przy rzucaniu kanałowanych umiejętności.
+- **Sprint: przytrzymanie lewego Shiftu** (zmienialne; na telefonie przycisk przełączający) = szybkość ruchu ×1.35. Bez kosztu; wyłącza się przy śmierci i przy rzucaniu kanałowanych umiejętności.
 - Nad potworami zawsze imię, poziom (kolor wg różnicy poziomów: szary/zielony/biały/żółty/czerwony) i pasek HP, **zawsze na wierzchu** (nie chowają się za modelem ani drzewami), widoczne do 130 st.; nad graczami kropka PvP, tytuł, imię, poziom i klasa oraz pasek HP po obrażeniach.
 - **Animacje ataku** (S22, proceduralne, bez assetów): każdy atak podstawowy ma ruch zgodny z bronią w ręce: cięcie znad barku ze smugą w kolorze rzadkości (miecz, topór, szabla), cięcie oburącz z góry, pchnięcie włócznią, uderzenie młotem z pyłem, łuk w lewej ręce naciągany prawą (strzała leci z łuku po łuku paraboli i na chwilę zostaje w celu), kusza podniesiona do ramienia (bełt po prostej), pchnięcie różdżką lub kosturem (pocisk z czubka w kolorze żywiołu), cios pięścią. Obrażenia serwer zadaje od razu; błysk i liczba pokazują się w chwili ciosu albo dolotu (najwyżej 0,5 s później). Trafiona postać lekko się odchyla.
   **S113:** kolejne ataki w ciągu 1,5 s grają serię 2–3 różnych ciosów (np. miecz: cięcie ukośne, cięcie odwrotne,

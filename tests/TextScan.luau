@@ -367,7 +367,6 @@ TextScan.OWNERS = table.freeze({
 			"BackpackShop",
 			"MountWindow",
 			"LookWindow",
-			"WardrobeTransmog",
 			"AlchemyWindow",
 			"ShopWindow",
 			"DepositWindow",
