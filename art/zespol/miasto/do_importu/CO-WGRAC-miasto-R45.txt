@@ -1,2 +1,2 @@
 MIASTO R45 (2026-12-25): Plac Czterech Sciezek. 1 plik, ta sama nazwa, podmienic w Kit.city:
-  city_pathsquare_01.glb   plac v7: drogowskaz osobno od latarni, bez zielonych plyt na schodach i murkach (zastepuje v6)
+  city_pathsquare_01.glb   plac v7: drogowskaz osobno od latarni i z jasnymi tablicami, bez zielonych plyt na schodach i murkach (zastepuje v6)

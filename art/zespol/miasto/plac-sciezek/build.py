@@ -46,7 +46,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import lantern_lib as LL  # noqa: E402
 
-VER = 'v07'  # R45: the signpost clear of the lantern, no green slabs in the copings and steps
+VER = 'v07b'  # R45: the signpost clear of the lantern, no green slabs in the copings and steps
 argv = sys.argv[1:]
 RENDER = '--no-render' not in argv
 SHOTS = [16, 17]
@@ -73,6 +73,7 @@ MATS = {
     'plyty': ('#7E7B76', 0.92, 0.0, 0, 'Slate', 1),
     'plyty_jasne': ('#8C8982', 0.9, 0.0, 0, 'Slate', 1),
     'drewno': ('#3B2A1F', 0.88, 0.0, 0, 'Wood', 1),
+    'drewno_jasne': ('#8A6E4E', 0.88, 0.0, 0, 'Wood', 1),  # the signpost's boards, dark emblems on them
     'metal': ('#1E1E22', 0.5, 0.6, 0, 'SmoothPlastic', 1),
     'zloto': ('#C9A050', 0.4, 0.85, 0, 'SmoothPlastic', 1),
     'posag': ('#C0BCB2', 0.88, 0.0, 0, 'Slate', 1),  # v6: 15% lighter than kamien_jasny, the lightest wall stone
@@ -1246,11 +1247,11 @@ def signpost(x, y):
     box((x, y, 0.4), (1.1, 1.1, 0.8), 'kamien_ciemny')
     ball((x, y, 9.55), 0.36, 'metal', u=6, v=4, smooth=False)
     for k, (kind, face, _) in enumerate(CLASSES):
-        z = 8.4 - 1.25 * k
+        z = 8.4 - 1.4 * k
         M = T(x, y, z) @ R(face, 'Z')
-        prism([(0.3, -0.5), (3.5, -0.5), (4.3, 0.0), (3.5, 0.5), (0.3, 0.5)], 0.24, 'drewno', M)
+        prism([(0.3, -0.6), (3.6, -0.6), (4.5, 0.0), (3.6, 0.6), (0.3, 0.6)], 0.24, 'drewno_jasne', M)
         s = -1 if math.cos(math.radians(face)) >= 0 else 1  # emblem on the face seen from the stairs
-        emblem(kind, M @ T(2.1, s * 0.15, 0), 0.34, 0.06)
+        emblem(kind, M @ T(2.1, s * 0.15, 0), 0.48, 0.06, 'metal')
 
 
 def furniture():
