@@ -79,3 +79,15 @@ Zostają: OreVeins, życie (`Kit.life`); płatki śniegu z HarpyChimney przenie�
 - `burrow_01` usunięty: boczne nory to teraz trzy niskie `burrow_02` z ciemnej skały (cztery nory zamiast pięciu); w miejscu nory obok głównej stoi niski `hump`.
 - `CaveShapes`: nisza watahy (22, −103), r 23, h 44; wysokość sali zostaje 23, bo jej zmiana przestawia żyły rudy w innych salach. Trzy bryły sopli w sali 5 przesunięte, żeby nie zasłaniały nory.
 - 445 siatek, bez `fine` 288, unikalne trójkąty 59 714, 25 świateł. Do gry: ponowny import `cave_pack_grotto_01.glb` razem z kodem.
+
+## Druga strona sal (R09, sale 3 i 4, bryła lodu we wszystkich)
+- **Sala 4, naprzeciw tronu (`boatden`)**: łódź rzeczna, którą przyniósł lodowiec, rufą wciąż w lodzie ze światłem w szczelinach; król wyrwał w burcie wejście, w środku skóry i latarnia,
+  dach ze starego żagla, przy dziobie wiosła i śnieżne kule. Mieszkają w niej młode yeti: prowadzą do niej małe ślady (`tracks` 0,6). Zamiast kolumny i jednej bryły sopli.
+- **Sala 3, naprzeciw komina (`roost`)**: sosna, którą wrzuciła lawina, oparta o skałę: dwa gniazda z jajami, a na gałęziach łup harpii (płachta namiotu, lina, latarnia). Zamiast `curtain`, kolumny i jednej bryły sopli.
+  `CaveShapes`: nowa nisza (3, 14), r 7,5, h 46, ostatnia na liście; żyły rudy i potwory stoją tam, gdzie stały; do Lodospadów zostaje 5 st. skały. Fixture i suma w `terrainprint` odświeżone.
+- **`curtain` od nowa, bez dziur**: `curtain_01` (jedna ściana z dwoma progami) i `curtain_02` (trzy schody, wysoka z lewej); 4 + 5 sztuk na przemian.
+- **Światła bez zmiany liczby (25)**: lampa łodzi zamiast niebieskiej `DEEP` nad mamutem (ledwie widoczna; gdyby jej brakowało: `((14, -9, 27), DEEP, 34, 1.1)` w `place.py`), lampa drzewa zamiast lampy `stone` 294.
+- **`seen.py`**: `build.py --seen view.json` wyrzuca ściany, których nie widać z żadnego miejsca w salach przy obecnym `place.json`. Po przestawieniu modelu: `build.py <model>`, `place.py`, `build.py --seen`.
+  Dwa eksporty: `place.py` z krokiem 2 (z krokiem 1 modele się przesuwają), `--seen` z krokiem 1. `icicles_02` straciło przy tym całą schowaną siatkę `ice` (17 siatek mniej).
+- **Paczkę `cave_pack_grotto_01.glb` trzeba zaimportować od nowa razem z kodem** (nowe siatki, środki i rozmiary siatek; `sort_imports.luau` bez zmian).
+- Liczby: 434 siatki, bez `fine` 298, 59 978 unikalnych trójkątów, 25 świateł, zasięg ≤ 40.
