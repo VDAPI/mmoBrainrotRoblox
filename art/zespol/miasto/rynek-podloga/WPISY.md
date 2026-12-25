@@ -54,3 +54,7 @@ To samo dla `city_rynek_kerb_01` (v1_kerb.glb) i `city_rynek_cross_01` (v1_cross
 `v2_floor.glb` (`city_rynek_floor_01`): 4 ćwiartki, 39 obrzeży i skrzyżowanie w trzech siatkach, 6352 trójkąty, zamiast 141 siatek w grze. Pivot (184, 45) mapy,
 środek pudełka (182, 50.475), szerokość 152,6. Kolory ciemniejsze: #9EA3AB, #838993, #6A707A. Bez odcinka (204,-26)-(196,-40), bo teren tam opada, i bez obrzeży
 pod rzeczami z listy `THINGS`. Tabela wyżej opisuje części (GLB części tylko z `--parts`).
+
+## v3 (2026-12-25, po krytyku)
+`v3_floor.glb`: cieplejszy, ciemniejszy kamień (#9A978F, #7F7C76, #5F5E5F), na każdym wolnym końcu obrzeża kamień z rombem, bez samotnych odcinków. Środek pudełka
+(182, 50.374), szerokość 156,35.

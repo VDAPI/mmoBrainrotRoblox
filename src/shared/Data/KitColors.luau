@@ -1418,10 +1418,10 @@ return table.freeze({
 		ryz_cider_zelazo = "#1E1E22",
 		ryz_cider_zloto = "#C9A050",
 	}),
-	city_rynek_floor_01 = table.freeze({ -- rynek-podloga v2_floor.glb
-		ryp_ornament = "#6A707A",
-		ryp_plyty = "#9EA3AB",
-		ryp_plyty_ciemne = "#838993",
+	city_rynek_floor_01 = table.freeze({ -- rynek-podloga v3_floor.glb
+		ryp_ornament = "#5F5E5F",
+		ryp_plyty = "#9A978F",
+		ryp_plyty_ciemne = "#7F7C76",
 	}),
 	city_rynek_flowers_01 = table.freeze({ -- rynek-zycie2 v2_flowers.glb
 		ryz_flowers_belki = "#3B2A1F",

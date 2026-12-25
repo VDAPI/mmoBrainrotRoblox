@@ -1014,10 +1014,10 @@ Kit.slots = {
 	-- the scarecrow (Logic/Scarecrow.place): leaning one way and, mirrored, the other
 	["field:scarecrow"] = filler("city_scarecrow_01", 7.052, { -0.303, 0.144 }, 0.1247),
 	["field:scarecrowB"] = filler("city_scarecrow_01b", 7.052, { 0.303, 0.144 }, 0.1247),
-	-- miasto R37 (Logic/TownGen/Floor): the Rynek's inlays, 1:1 (the box 152.6 deep), laid by the middle of its box
+	-- miasto R37 (Logic/TownGen/Floor): the Rynek's inlays, 1:1 (the box 156.35 deep), laid by the middle of its box
 	["prop:floorRynek"] = {
 		fit = "width",
-		size = 152.6,
+		size = 156.35,
 		city = {
 			{ model = "city_rynek_floor_01", weight = 1, scale = { 1, 1 }, yaw = false, turn = 0, anchor = { 0, 0 } },
 		},

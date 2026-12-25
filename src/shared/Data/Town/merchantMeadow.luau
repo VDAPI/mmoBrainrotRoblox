@@ -59,8 +59,8 @@ return table.freeze({
 	} :: { Tree },
 	-- miasto R37 (2026-12-25): street lamps either side of the paved way out of the gate (x, z, the arm's turn: over the
 	-- road) and the town's banners on the wall's outer face (their place along it, z)
-	lamps = { { 506.9, 60.4, 120.6 }, { 498.6, 46.4, -59.4 }, { 522.4, 51.3, 120.6 }, { 514.1, 37.3, -59.4 } },
-	banners = { -28, 16, 101, 124 },
+	lamps = { { 507.9, 62.1, 120.6 }, { 497.6, 44.7, -59.4 }, { 522.4, 51.3, 120.6 }, { 514.1, 37.3, -59.4 } },
+	banners = { -16, 16, 104, 128 },
 	ricks = { { 590, 95, 2.3 }, { 585, 100, 1.9 }, { 505, 84, 2.1 } }, -- x, z, half width
 	bushes = {
 		{ 508, 30 },

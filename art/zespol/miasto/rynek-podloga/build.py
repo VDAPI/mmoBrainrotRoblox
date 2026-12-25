@@ -10,14 +10,14 @@ import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER, PI, DEEP = 'v2', math.pi, 0.4
+VER, PI, DEEP = 'v3', math.pi, 0.4
 arg = lambda n, d=None: sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
 rng = random.Random(37)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 SC = bpy.context.scene
 
-COL = {'plyty': '#9EA3AB', 'plyty_ciemne': '#838993', 'ornament': '#6A707A'}  # v2: darker, the game's sun bleaches
-LIMIT = {'ring': 700, 'kerb': 120, 'cross': 500}
+COL = {'plyty': '#9A978F', 'plyty_ciemne': '#7F7C76', 'ornament': '#5F5E5F'}  # v3: STYL's warm grey, no road markings on the cobbles
+LIMIT = {'ring': 700, 'kerb': 120, 'cross': 500, 'end': 40}
 MID = Vector((184, -45, 0))  # the floor's pivot: map x, -z
 # what stands on the square (map x, z, radius): no kerb under it (Data/Town furniture, PLAZA; 2026-12-25)
 THINGS = [(212, 84, 1.6), (210, 94, 8.2), (205, 115, 2.4), (206, 128.4, 3.5), (180, 126.6, 2.4), (168, 76, 8.8), (222, 118, 2.6),
@@ -163,6 +163,12 @@ def cross():
             slab('ornament', [(u, s * 6), (v, s * 6), (v, s * (6 - F)), (u, s * (6 - F))])
 
 
+def end():
+    # the stone that closes a kerb's free end
+    slab('ornament', [(-0.95, -0.95), (0.95, -0.95), (0.95, 0.95), (-0.95, 0.95)], 0.2)
+    raw('plyty', [(0.5, 0, 0.235), (0, 0.5, 0.235), (-0.5, 0, 0.235), (0, -0.5, 0.235)], [[0, 1, 2, 3]])
+
+
 # ======================================================================================================= objects
 def flush(name):
     root = bpy.data.objects.new(name, None)
@@ -184,7 +190,7 @@ def flush(name):
 
 
 MODELS = {}
-for k_, fn in (('ring', ring), ('kerb', kerb), ('cross', cross)):
+for k_, fn in (('ring', ring), ('kerb', kerb), ('cross', cross), ('end', end)):
     rng.seed(37)
     fn()
     name_ = 'city_rynek_%s_01' % k_
@@ -233,7 +239,7 @@ if True:
     for i in range(4):
         put('ring', 176, 20, i * PI / 2)
     put('cross', 204, 56)
-    count = 0
+    count, ENDS = 0, []
 
     def near_road(p, a, b, w):
         d = b - a
@@ -246,17 +252,30 @@ if True:
         d = (b - a).normalized()
         n = Vector((-d.y, d.x))
         for s in (1, -1):       # from the crossing outwards
-            t = 6.0
+            t, runs = 6.0, []
             while t <= (b - a).length - 5.9:
                 p = a + d * t + n * s * (w / 2 + 0.8)
                 E = [p + d * u for u in (-6, -3, 0, 3, 6)]
                 if all((e - V2(176, 20)).length > 30.9 for e in E) and not any(near_road(e, u, v, ow / 2) for e in E for u, v in zip(other, other[1:])) and not any(
                         (e - V2(x, z)).length < q + 1 for e in E for x, z, q in THINGS):
-                    put('kerb', p.x, -p.y, math.atan2(d.y, d.x) + (0 if s > 0 else PI))
-                    count += 1
+                    if runs and abs(runs[-1][-1] + 12 - t) < 0.01:
+                        runs[-1].append(t)
+                    else:
+                        runs.append([t])
                     t += 12
                 else:
                     t += 0.25
+            at = lambda u: a + d * u + n * s * (w / 2 + 0.8)
+            for run in runs:
+                if len(run) < 2:
+                    continue        # a lone stone line reads as a mistake
+                for u in run:
+                    put('kerb', at(u).x, -at(u).y, math.atan2(d.y, d.x) + (0 if s > 0 else PI))
+                    count += 1
+                for u in (run[0] - 6.95, run[-1] + 6.95):
+                    if u > 0.5 and all((at(u) - e).length > 2.2 for e in ENDS):     # one stone where two kerbs meet
+                        ENDS.append(at(u))
+                        put('end', at(u).x, -at(u).y, math.atan2(d.y, d.x))
     print('KERBS', count)
     # the whole floor as one model: one mesh per colour (42 kerbs and 4 quarters apart were 141 meshes in the game)
     root = bpy.data.objects.new('city_rynek_floor_01', None)

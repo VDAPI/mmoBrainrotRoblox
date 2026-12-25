@@ -1798,7 +1798,7 @@ KIT = {
     **{'city_%s_lt_01' % k: 'domy-boki v3_city_%s_lt_01.glb' % k
        for k in ('corner', 'patrician', 'townhouse_2f', 'townhouse_3f', 'townhouse_narrow')},
     # miasto R37 (2026-12-25)
-    'city_rynek_floor_01': 'rynek-podloga v2_floor.glb',
+    'city_rynek_floor_01': 'rynek-podloga v3_floor.glb',
     # miasto R35 (2026-12-25)
     **{'city_wares_%s_01' % k: 'towary v2_%s.glb' % k for k in ('cloth', 'veg', 'pottery', 'spices')},
     'city_yard_forge_01': 'przedpola v3_forge.glb',
