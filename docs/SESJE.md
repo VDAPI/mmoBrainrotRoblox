@@ -18838,3 +18838,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `Logic/KitPaint`: liście, trawa i mech modeli miasta mniej nasycone i ciemniejsze (w grze wychodziły limonkowe), złote szyby Katedry bursztynowe zamiast cytrynowych, żar pomarańczowy zamiast czerwonego. Test `kitpaint.spec`.
 - Katedra: światła przed portalem 1,8 → 1,0; teren pod przednim tarasem o ok. 2 study niżej, bo przebijał płyty (`groundtop` w `town_models.py`, siatka w `city_cathedral_01.luau` poprawiona ręcznie). Bez importu.
 - Zostaje: malowane nocne niebo jest w grze prawie czarne (silnik je przyciemnia), potrzebna próba w Studio.
+
+## Filmy: poprawki po próbie scen (2026-12-25)
+- Głowy, broń w dłoni, twarze i stroje figur (`Admin/FilmFigure`, `Util/RigJoints`, `Logic/HeadPieces.seen`, `Data/FilmScenes.LOOKS`); czekanie na siatki do 25 s.
+- Kamery scen 1, 2, 4–11 wyżej lub bliżej; sceny 13–15 otwierają się z oddaloną kamerą (`CameraController.SetZoom`), po scenie wraca poprzedni zoom; obrys celu ukryty.
+- Testy: `rigjoints.spec`, `filmscenes.spec`.

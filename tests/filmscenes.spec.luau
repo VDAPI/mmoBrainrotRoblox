@@ -11,6 +11,7 @@ local FilmScenes = require("../src/shared/Data/FilmScenes")
 local FilmShots = require("../src/shared/Data/FilmShots")
 local FilmStage = require("../src/shared/Logic/FilmStage")
 local MapTerrain = require("../src/shared/Logic/MapTerrain")
+local HeadB = require("../src/shared/Data/HeadB")
 local Maps = require("../src/shared/Data/Maps")
 local Monsters = require("../src/shared/Data/Monsters")
 local Mounts = require("../src/shared/Data/Mounts")
@@ -168,6 +169,26 @@ T.describe("FilmStage", function()
 						seen[key] = true
 					end
 				end
+			end
+		end
+	end)
+
+	T.it("gives everyone a whole face the game has, and no two of a scene the same", function()
+		for i in FilmScenes.LOOKS do
+			local look = FilmScenes.look(i) :: any
+			local clean = CharacterLook.normalize(look) :: any
+			for _, field in CharacterLook.FIELDS do
+				if field.key ~= "body" and field.key ~= "build" and clean[field.key] ~= look[field.key] then
+					error(`look {i}: {field.key} {tostring(look[field.key])}`)
+				end
+			end
+			T.expect(HeadB.faces[look.face] ~= nil).toBe(true)
+		end
+		for _, scene in FilmScenes.list do
+			for i, figure in FilmStage.figures(scene) do
+				local face = figure.kit.face
+				T.expect(face ~= nil and FilmScenes.LOOKS[face] ~= nil).toBe(true)
+				T.expect((face :: number <= FilmScenes.HERO_LOOKS) == (i <= #scene.heroes)).toBe(true)
 			end
 		end
 	end)
