@@ -18881,3 +18881,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Dzikie stada (2026-12-25)
 - `Data/Wilds`, `Logic/WildHerds`, `tools/wilds_gen.luau` → `Data/WildRoutes`: 152 stada na Owczych Pastwiskach, Podgórzu, w Dolinie Młyńskiej i na Wybrzeżu, poziomy 1–20. Test `wilds.spec` mówi, kiedy po zmianie terenu puścić generator.
 - W zasięgu 300 studów od takiego stada stoi najwyżej 75 potworów, a najgęstsze miejsce świata się nie zmieniło. `MonsterBudget.plan` przy 30 graczach: 0,85 → 0,89 ms (Lune). Bez Studio.
+## Miasto: ścieżka od Furtki Króliczej na większe Łąki (2026-12-25, gałąź `miasto-furtka`)
+- Przejście `furtka_krolicza` (`Data/WorldWays`, `WorldLayout.PROTO_WAYS`): od furtki do styku (600, 480), wysokość 10,
+  szerokość 10, droga 6 (nowe pole `road`). Drogowskaz i 3 latarnie (`TownGen/Outside` `posternWay`), pola odsunięte
+  ręcznie w `Data/Farmland` (furlong 149 usunięty). Nowe `farmland_gen` musi znać to przejście (czyta `WorldWays`).
+- Wejdzie na main dopiero razem z Łąkami: za stykiem stoi dziś brzeg gór.

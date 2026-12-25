@@ -28,6 +28,7 @@ export type Way = {
 	-- S4 (Szepczące Łąki round the city): the way ends on this land of the `to` map (Data/Lands), not in the map's
 	-- own square. Such a way runs inside squares only (the city's, the land's): no pass, no strip, no filler corridor
 	land: string?,
+	road: number?, -- the width of the road painted along the city's cutting (Logic/TownWays.ROAD_W when nil)
 }
 
 local WorldWays: { Way } = {
@@ -342,6 +343,29 @@ local WorldWays: { Way } = {
 		half = 10,
 		blend = { 0.6, 0.95 },
 		seamY = 10,
+	},
+	{
+		-- Furtka Królicza (SE gate, 356, 336), 2026-12-25 with the larger Meadows (the world plan of that day): over the
+		-- postern's small drawbridge and down a narrow path through the outer hills to the seam at (600, 480), then on to
+		-- Żabie Oczko (the Meadows' side is the world thread's)
+		id = "furtka_krolicza",
+		minLevel = 1,
+		from = "city",
+		to = "meadows",
+		pts = {
+			{ 356, 336 },
+			{ 379.8, 358.9 }, -- on the drawbridge's axis
+			{ 408, 366 },
+			{ 440, 408 },
+			{ 500, 436 },
+			{ 552, 446 },
+			{ 600, 480 },
+			{ 640, 508 },
+		},
+		half = 5,
+		blend = { 0.6, 0.95 },
+		seamY = 10,
+		road = 6,
 	},
 	{
 		-- PLAN §2 pass 8, Nadmorski Trakt (Łąki -> Wybrzeże Mgieł, the main road to the port, no level limit): from Mill

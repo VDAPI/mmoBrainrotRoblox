@@ -52,6 +52,8 @@ WorldLayout.PROTO_WAYS = table.freeze({
 	-- S4: the city's west and south gates into Mill Vale, the Meadows' land south of the city (Data/Lands)
 	table.freeze({ id = "brama_wilcza", from = "city", to = "meadows", gate = "west" }),
 	table.freeze({ id = "brama_mlynska", from = "city", to = "meadows", gate = "south" }),
+	-- 2026-12-25: the postern's path to Żabie Oczko
+	table.freeze({ id = "furtka_krolicza", from = "city", to = "meadows", gate = "southeast" }),
 	-- PLAN §2 pass 8: from Mill Vale's Krucze Pole road over the south hills down to Port Mgieł (no level limit)
 	table.freeze({ id = "nadmorski_trakt", from = "meadows", to = "coast", gate = "" }),
 } :: { Way })

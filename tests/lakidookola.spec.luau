@@ -422,7 +422,7 @@ describe("Szepczące Łąki round the city: the gates and the roads", function()
 			end
 			local wy = assert(way, `gate {g.id}: no way`)
 			gates += 1
-			if wy.id == "city_meadows" then
+			if wy.id == "city_meadows" or wy.id == "furtka_krolicza" then
 				continue -- onto the Meadows' own square: tests/worldseam
 			end
 			local pts: { { number } } = {}
@@ -448,7 +448,7 @@ describe("Szepczące Łąki round the city: the gates and the roads", function()
 			end
 			expect({ wy.id, near < wy.half + 30 }).toEqual({ wy.id, true })
 		end
-		expect(gates).toBe(4)
+		expect(gates).toBe(5)
 	end)
 
 	it("every road of every ring land is walkable", function()
