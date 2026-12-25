@@ -9106,6 +9106,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Trawę samego terenu skraca `Workspace.Terrain.GrassLength` = 0,2, ustawiane ręcznie w Studio (skrypt może ją tylko czytać). Serwer ostrzega przy starcie, gdy jest większa niż `Config.GrassLengthMax`.
 - 2026-12-25 (miasto): rozmiar modelu z Kit liczy się razem z kostką `__ref` z GLB, także gdy import jej nie ma (atrybut `Mark` albo `Data/KitMarks`). Po zmianie kolizji lub ziemi modelu miasta: `python3 tools/kit/town_floors.py <folder z GLB>`.
 
+- 2026-12-25 (widok miejsc): `views` w `Data/WorldModels` to kręgi bez drzew generatora przed miejscem (skały i rekwizyty zostają), `air` w
+  `Data/WorldWays` to własne powietrze miejsca na drodze (bez niego działa samo przejście dwóch krain), `zones` w `Data/Terrain/Passes` własny
+  grunt odcinka przełęczy. Na razie: Niedźwiedzi Jar i Spalony Bród.
 - 2026-12-25 (sale bossów, dziury): gra rysuje tylko przód trójkąta; `caveview.py --backs` na czterech salach i promienie na Kurhanie
   wskazały części widziane od tyłu (mozaiki Morvane, bębny i ozdoby tronu Grimroka, broda paszczy Azgora, nisza bramy Kurhanu). Są w
   `BOTH_SIDES` (`tools/studio/sort_imports.luau`), bez ponownego importu; `boss_halls.py` odwraca też bryły przy następnym budowaniu.
@@ -9131,6 +9134,23 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   z drużyny losuje łup osobno; najwyższa rzadkość x2,5. Pula drużynowa bez zmian. Bez Auto Polowania i poleceń w portalu.
 - 2026-12-25 (potwory): właściciel chce potworów z każdej strony, poza terenami użytkowymi. Otwarty teren ma luźne stada po 2–3 (`Data/Wilds`), 44 study od pól; pola, wsie, NPC, postoje, drogi i łowiska są od nich wolne. Trasy są policzone z góry (`Data/WildRoutes`), więc start gry za nie nie płaci. Bór, Pustkowia i Szczyty czekają na powiększony teren.
 
+- 2026-12-25 (łowiska na ziemiach wokół miasta): łowisko ziemi pisze się w `Data/Lands/<ziemia>` (`areas.areas`, współrzędne ziemi), a `Data/Areas`
+  podaje je mapie w jej współrzędnych (`byMap`); teren i drogi czyta się z `Areas.square` / `Areas.groundAt`. Nową ziemię dopisuje się do
+  `Data/LandDefs`. Grupy budzą się dopiero, gdy ich ziemia jest zbudowana. Jaskiń na ziemiach nie ma, siedziba bossa potrzebuje `place`.
+- 2026-12-25 (Owcze Pastwiska 2–6, Podgórze 3–7): pierwsze dwa łowiska na ziemiach. Pastwiska: zalesiona północ, bo dalej na południe pola i
+  Owczarnia zostawiają pas 60 studów. Podgórze: łąka na zachód od rzeki; jej 24 pasy pól i zagroda ustąpiły (pole trzyma łowisko 170 studów
+  od siebie), zagroda stoi na wzgórzu za Kamionką, a strażnica pól przy moście. Limit 700 potworów na mapę liczy każdą ziemię osobno.
+- 2026-12-25 (Dolina Młyńska, łowiska): Wilcze Wzgórza (4–8, na zachód od rzeki) i Krucze Pole (7–11, na wschód) przeszły ze wschodniego
+  kwadratu do Doliny Młyńskiej razem z siedzibami (`wolf_den`, `whisper_circle`, `crow_field`), spalonym młynem i ich wystrojem (`Logic/LandDress`).
+  Krucze Pole stoi na własnym kawałku dawnego terenu (`Data/Lands/CrowGround`, stempel `stamps` w kształcie krainy). Kilku bandytów zostało
+  przy polu dla zadania „Spalony młyn”. Wieś, drogi i pola mają spokój (potwory co najmniej 170 studów od upraw). Zadanie wozu ze Wsi
+  Młyńskiej prowadzi teraz na Wilcze Wzgórza. Z Bramy Młyńskiej do Wilczych Wzgórz jest ok. 1200 studów drogą, do Kruczego Pola ok. 1100.
+- 2026-12-25 (potwory, przed publikacją): przemytnik ma kolory bandyty, bez przebarwienia (malowało całą postać na bladoniebiesko). Tekstury, której silnik nie umie zabarwić, wariant już nie traci; płaski kolor zostaje tylko u czarnego niedźwiedzia (`flat`).
+- 2026-12-25 (Zbójecki Kanion): `meadows_banditroad` (10–15) dostał własną ziemię `banditlands` na południe od Łąk i na wschód od Doliny Młyńskiej,
+  a z nim obóz bandytów, rozbity wóz i Lucjan. Handlowy Trakt idzie przez nią do Doliny Młyńskiej i tam łączy się z Nadmorskim Traktem, bo kwadrat
+  wybrzeża jej nie dotyka. Osada nad kanionem nie ma potworów i ma tylko miejsce pod postój wozu. Północny zachód czeka na Żabie Oczko.
+- 2026-12-25 (większe Łąki, kwadrat wschodni): sześć dużych łowisk zamiast dziewięciu: Polana Królików (1–4) od drewnianej bramy po leśny strumień, Żabie Oczko (5–8) na całym południowym zachodzie, Stary Las (8–12, z bandytami) na północy i na dawnym Kruczym Polu, Gobliński Obóz na północnym wschodzie ze Starym Wyrobiskiem jako mniejszym łowiskiem pod nim, Niedźwiedzi Jar (15–20) na wschodzie i południu. Prostokąty stykają się; wolny zostaje tylko pas Kupieckiego Traktu z rzeką i postojem, żeby postać z poziomem 5 doszła do postoju. Nowy wąwóz `gullies` jest zagłębieniem o głębokości malejącej do zera na obu końcach, więc zawsze ma dwa wyjścia. Opuszczone miejsca: polany z zimnymi obozami, Olszowy Strumień, trzy boczne ścieżki.
+
 
 - 2026-12-25 (Rynek, właściciel: „główna fontanna na samym środku ścieżek, okrągłe rondo, czyste połączenie”): Pomnik Założyciela stoi na skrzyżowaniu
   (196, 56), wokół ring z płyt i 8 prostych odejść z krawężnikami. Domy i ogrody miasta zostają: `plan.py` układa je po staremu, a `finish()` przestawia Rynek na końcu.
@@ -9142,13 +9162,35 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (wczytywanie w porcjach): start klienta i serwera oddaje klatkę co 50 ms pracy (`Util/Pace`), bo Roblox ubija skrypt, który za długo liczy bez przerwy (słaby laptop stanął na 95%). Same `Start` idą w jednej klatce
   (chyba że trwają ponad 2 s), a `StateController` na końcu (`Last`), żeby stan z serwera zastał wszystkich słuchaczy.
 - 2026-12-25: gdy klient padnie przy starcie, ekran wczytywania mówi o tym i daje „Wejdź ponownie” (`ReplicatedFirst/Gate/Stall`: 15 s po błędzie, 40 s bez znaku życia, 180 s ciszy serwera). Nie pokazuje się, gdy gra jest gotowa.
+- 2026-12-25 (potwory, nowe Łąki): Stare Wyrobisko zostaje osobną nazwą, ale z Goblińskim Obozem tworzy jeden ciągły teren tych samych potworów (gobliny i koboldy, poziomy 11–18): ma własną siedzibę z Elitą, misję i zlecenia. Podgórze jest łowiskiem, więc stada z niego znikają; nowe chodzą po południowym wschodzie.
 - 2026-12-25 (R43, krytyk): każde odejście ronda dochodzi do ulicy albo budynku (południowo-wschodnie skręca do Łowieckiej); pod skałą Wielkiej Kuźni rumowisko (`TownSlopes.SCREE`) i ziemia zamiast trawnika.
 - 2026-12-25 (potwory): krab skalny wchodzi do Zatoki Krabów (65%, reszta wrony), jego model jest w grze. Ropuchy z zatoki znikają.
 
 - 2026-12-25 (właściciel: „dźwięk do odbierania nagród jest tragiczny”): odbiór nagrody ma własny klucz `ui.reward`, nie wspólny jingiel `ui.success`.
 - 2026-12-25 (właściciel: tytuł okna wychodził na ramkę, w każdym oknie): wstęga tytułu to trzy rozciągane kawałki obrazka, nie 9-slice (przy zerowym marginesie góra/dół Roblox rysował tylko górną połowę). Tabliczka jest wyższa (pasek mniej 6 px).
+- 2026-12-25 (Owcze Pastwiska na cały zachód): ziemia `sheepdowns` jest o 296 studów szersza na zachód (x -1496..-600, środek -1048), a łowisko
+  2–6 idzie od skarpy Boru do południowych wzgórz (z -903..547). Pola zostały jako pas między murami a Pasterskim Traktem; 64 dalsze pasy
+  za traktem ustąpiły, bo pole trzyma łowisko 170 studów od siebie. Owczarnia, koszary i droga do nich mają spokój, od traktu do łowiska jest
+  ponad 100 studów. Nowe miejsca: Wysokie Koszary, Wilcza Czatownia, wodopój przy Owczym Stawie; Wilcze Głazy przeszły na zachód od strumienia.
+  `Data/Farmland` przycięty ręcznie, `farmland_gen` nie ma już obu pól za traktem.
+- 2026-12-25 (Mokre Łęgi 6–10, `meadows_wetmeads`): zachód ziemi `banditlands` między Kruczym Polem a kanionem to teraz podmokłe łąki: trzy stawy z trzciną, strumień
+  do przejścia w bród, cztery błotne tarzawiska dzików, zwalone wierzby. Siedziba to Stare Wierzby (`oldWillows`): miejsce na grupę ropuch i wolny krąg 20 studów na Elitę,
+  jeszcze bez Elity (liczby są po stronie potworów). Pas Handlowego Traktu ma 38 studów spokoju po obu stronach. Ścieżka przez Łęgi łączy trakt z Bagnem Ropuch w Żabim Oczku.
+- 2026-12-25 (Dolina Młyńska, północny wschód): Krucze Pole zostaje, gdzie było. Jego prostokąt przesunięty na północ objąłby Wieś Młyńską, a całe łowisko ma jeden zakres
+  poziomów, więc przy polach miasta stałyby potwory 7–11. Ten teren zajmują luźne stada: 1–6 na północy, 6–12 bliżej Kruczego Pola (`Data/Wilds`).
+- 2026-12-25 (Furtka Królicza): ścieżka od furtki (szerokość 6) idzie dalej przez otwarty zachodni brzeg Łąk do drogi Rybackiej Przystani; jej początek jest spokojny, poziom przejścia 5.
+- 2026-12-25 (trzy modele po krytyce): Wrak Przemytników v03 (smok wyrasta z dziobnicy, żagle z fałdami, wolne wejście, równy krąg Elity), Wieża Wilczego Wąwozu v04 (sztandar poza skałą, ślady bandytów), Wiszący Most v03 (żywy ogień, mniej łańcuchów). Krąg Elity na wraku nie ma własnej kolizji, dlatego jego pad jest ostatni i wyrównuje grunt.
+- 2026-12-25 (Obóz Traperów v03, niska trawa w obozach): obozowi zagraża yeti (ślady, rozerwany płot, pazury na słupie, złamane sanie). Trawa, trzciny i paprocie wbudowane w 8 modeli obozów potworów są obniżone w samych GLB (`strony/niska_trawa.py`): do 1,2 studa tam, gdzie stoją potwory, do 1,9 przy skałach i pniach; wysokie trzciny na brzegu Ropuszego Mokradła zostają.
 - 2026-12-25 (właściciel: „postać jak się zatrzyma zacznie iść do miejsca, gdzie się kliknęło”): każde puszczenie WASD albo joysticka kasuje niedokończony marsz (`TargetController.steerStep`), bez względu na to, kto go zlecił.
 
 - 2026-12-25 (jaskinie R09): gołe ramy przy wyjściach (`CryptGate`, `RootArch`, `JunkDoorway`, `SmugglersDoorway`, `IceShards`) zastępują modele z paczek;
   za portalem wyjścia zostaje wolny otwór ok. 22 st. Słupek jeńców z questa w Kuźni to teraz niski pachołek (z daleka czytał się jak krzyż).
 - Miejsce w budżecie jaskini daje usuwanie ścian, których nie widać z sal (`cull()` w `build.py`, `grota/seen.py`): po przestawieniu modelu buduje się go od nowa.
+## 2026-12-25 bronie pasujące do krain
+- Każdy próg przedmiotów od 25 do 100 ma własny motyw, wzięty z ikon (30 korzenie i mech, 35 kult węża, 40 kości, 45 wampir...): 24 rzeczy trzymane w ręku na próg. Modele powstają w `tools/weapons/forge` (jeden plik `motywy/mNNN.py`, zasady w `ZASADY.md`), jeden GLB i jedna tekstura 1024 na motyw. 121 broni z Łąk zostaje.
+- Rzadkość widać w kształcie (właściciel): Zwykły to sam model, Unikatowy, Heroiczny, Legendarny i Mityczny noszą ozdobę swojego poziomu. To jedna dodatkowa siatka „Ornament” (`<przedmiot>_r2` .. `_r5`) na tej samej teksturze, bez cząsteczek i światła: poświata i aury należą do garderoby.
+- Każdy nowy model podaje `work` (część robocza: głownia, głowica, ramiona łuku), żeby aury broni pasowały do jej kształtu.
+- 2026-12-25 (skrzynki w Smoczym Sklepie): cztery skrzynki za Odłamki, dane w `Data/Chests`. Nie wypadają z nich Odłamki (wygrana w walucie, którą się płaci, to
+  dla Robloxa zakład; zamiast nich złoto) ani ekwipunek (bez pay to win), nic nie jest dostępne tylko ze skrzynki. Lista i szanse liczą się dla konkretnego gracza (bez rzeczy, które
+  ma albo których nie założy), a serwer odmawia, gdy szanse zmieniły się od pokazania. Średnia wartość jest wyższa od ceny. Otwieranie bez bębna i bez „prawie wygranej”.
+- 2026-12-25 (potwory Boru): widmowy jeleń (`undead`, szarża, Ostępy i Niedźwiedzie Kotliny 20–29) i gargulec (`elemental`, pancerz, wolny, Krwawe Urwiska 38–45) mają modele i ruch. Do gry wchodzą razem z powiększonym Borem, po imporcie modeli (`art/zespol/potwory/<potwór>/WPISY.md`).

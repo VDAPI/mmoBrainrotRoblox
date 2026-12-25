@@ -148,15 +148,6 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "trapper_camp",
-		set = "frost",
-		pieces = {
-			{ piece = "stojak", at = { 0, 9.7 }, yaw = 0 },
-			{ piece = "sople", at = { -22.9, 3.2 }, yaw = 60 },
-			{ piece = "drogowskaz", at = { 32.6, -15.8 }, yaw = 260 },
-		},
-	},
-	{
 		place = "yeti_caves",
 		set = "frost",
 		pieces = {
@@ -190,15 +181,6 @@ local DRESSING: { Dressing } = {
 			{ piece = "dlon", at = { -42.8, -81.6 }, yaw = 110 },
 			{ piece = "palenisko", at = { 42.8, -85.9 }, yaw = 245 },
 			{ piece = "kolumna", at = { -41.5, -42 }, yaw = 60 },
-		},
-	},
-	{
-		place = "smuggler_wreck",
-		set = "wild",
-		pieces = {
-			{ piece = "lodz", at = { -33.1, -66.4 }, yaw = 160 },
-			{ piece = "muszla", at = { -43.2, -14.3 }, yaw = 45 },
-			{ piece = "lup", at = { 75.6, -56.2 }, yaw = 235 },
 		},
 	},
 	{

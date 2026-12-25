@@ -40,14 +40,15 @@ local LIST: { Land } = {
 		hz = 800,
 		nameKey = "land.millvale.name",
 	}),
-	-- Owcze Pastwiska (the Sheep Downs): x -1200..-600, z -976..600, west of the city (its whole west edge, Brama
-	-- Wilcza), its north edge Duskwood's south edge, its south edge Mill Vale's north edge (x -1000..-600)
+	-- Owcze Pastwiska (the Sheep Downs): x -1496..-600, z -976..600, west of the city (its whole west edge, Brama
+	-- Wilcza), its north edge Duskwood's south edge (x -1376..-600), its south edge Mill Vale's north edge (x -1000..
+	-- -600). 2026-12-25: 296 studs wider to the west (x -1200 before), for its hunting ground
 	table.freeze({
 		id = "sheepdowns",
 		map = "meadows",
-		x = -900,
+		x = -1048,
 		z = -188,
-		hx = 300,
+		hx = 448,
 		hz = 788,
 		nameKey = "land.sheepdowns.name",
 	}),
@@ -62,11 +63,53 @@ local LIST: { Land } = {
 		hz = 188,
 		nameKey = "land.foothills.name",
 	}),
+	-- 2026-12-25 (the larger Meadows): Zbójecki Kanion, x 600..2616, z 1008..2200: its north edge the Meadows' south edge,
+	-- its west edge Mill Vale's east edge (z 1008..2200); the bandits' canyon and camp, the trade road to Mill Vale's
+	-- coast road, a small settlement, Żabie Oczko's southern part
+	table.freeze({
+		id = "banditlands",
+		map = "meadows",
+		x = 1608,
+		z = 1604,
+		hx = 1008,
+		hz = 596,
+		nameKey = "land.banditlands.name",
+	}),
 }
 
 local Lands = {}
 
 Lands.list = table.freeze(LIST)
+
+-- 2026-12-25: invisible walls between the ends of two grounds' rim walls (world studs { ax, az, bx, bz }): where the
+-- rims of two neighbours end apart at a shared corner, one could climb out behind them. Written with the land `land`
+-- (server LandWriter); tests/lands.spec holds every end on a rim's wall.
+Lands.closing = table.freeze({
+	-- Owcze Pastwiska's south hills to Dolina Młyńska's west cliffs
+	{ land = "sheepdowns", points = { { -1006, 596 }, { -960, 600 } } },
+	-- Podgórze's east end to the Meadows' north-west mountains, past the city square's corner
+	{ land = "foothills", points = { { 530, -600 }, { 600, -546 } } },
+	-- Dolina Młyńska's east cliffs to the Meadows' south-west mountains, round the city square's corner
+	{ land = "millvale", points = { { 538, 600 }, { 601, 600 }, { 606, 712 } } },
+} :: { { land: string, points: { { number } } } })
+
+-- The closing walls written with a land, land-relative segments { ax, az, bx, bz }.
+function Lands.closingWalls(id: string): { { number } }
+	local land = Lands.get(id)
+	local out: { { number } } = {}
+	if not land then
+		return out
+	end
+	for _, c in Lands.closing do
+		if c.land == id then
+			for i = 1, #c.points - 1 do
+				local a, b = c.points[i], c.points[i + 1]
+				table.insert(out, { a[1] - land.x, a[2] - land.z, b[1] - land.x, b[2] - land.z })
+			end
+		end
+	end
+	return out
+end
 
 -- 2026-12-22: where a road runs from one land into the next (world studs on the shared edge): Go-to walks over it
 -- (Logic/MapRoute). Only lands a walked way ends on count there (Logic/WorldRegions.groundOf).

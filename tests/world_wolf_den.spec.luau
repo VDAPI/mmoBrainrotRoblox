@@ -1,18 +1,23 @@
 --!strict
--- Prepared 2026-12-23 (not rated by the owner yet): the Wolves' Lair of the Meadows (Data/WorldModels wolf_den) on the
--- southern knoll of the Wolf Hills. The common rules of a camp are checked by tests/worldmodels.spec.
+-- Prepared 2026-12-23 (not rated by the owner yet): the Wolves' Lair of the Meadows (Data/WorldModels wolf_den), since
+-- 2026-12-25 in the Wolf Hills on Mill Vale (Data/Lands/millvale). The common rules of a camp are checked by
+-- tests/worldmodels.spec.
 
-local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
+local LandGen = require("../src/shared/Logic/LandGen")
+local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local ModelFloor = require("./ModelFloor")
 local Spawns = require("../src/shared/Data/Spawns")
 local Test = require("./Test")
 local WorldGen = require("../src/shared/Logic/WorldGen")
+local WorldLayout = require("../src/shared/Data/WorldLayout")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
 describe("the Wolves' Lair (world_wolf_den_01, prepared)", function()
 	local entry = ModelFloor.entry("wolf_den")
-	local geo, at = entry.geo, entry.placement.at
+	local geo = entry.geo
+	local offset = assert(WorldLayout.offset("meadows"), "the Meadows' place")
+	local at = { x = entry.place.x - offset.x, z = entry.place.z - offset.z } -- map-relative
 	local SCALE = assert(entry.place.scale, "enlarged 2026-12-23")
 
 	it("lets a player up the natural ramp and out on the Howling Rock", function()
@@ -47,28 +52,20 @@ describe("the Wolves' Lair (world_wolf_den_01, prepared)", function()
 		end
 	end)
 
-	it("is the only lair here: no den, trail or howling tree of the generator inside it, one den elsewhere", function()
-		local gen = assert(WorldGen.get("meadows"), "the Meadows' generator")
-		local dens, trails = 0, 0
-		for _, b in gen.all() do
-			local d = math.sqrt((b.at.x - at.x) ^ 2 + (b.at.z - at.z) ^ 2)
-			if string.find(b.name, "howlTree", 1, true) then
-				error("a second howling tree")
-			end
-			if string.find(b.name, "WolfDen_", 1, true) and b.name ~= "WolfDen_3" then
+	it("is the only lair here: the land's simple stones give way to it, the old hills in the east hold none", function()
+		local dens = 0
+		for _, b in assert(LandGen.get("millvale"), "Mill Vale").builds do
+			if string.find(b.name, "WolfDen", 1, true) then
 				dens += 1
-				expect(d > 90).toBe(true)
-			end
-			if string.find(b.name, "WolfTrail_", 1, true) then
-				trails += 1
-				for _, piece in b.bp.pieces do
-					local x, z = b.at.x + piece.p[1] - at.x, b.at.z + piece.p[3] - at.z
-					expect(x * x + z * z > (62 * SCALE) ^ 2).toBe(true)
-				end
+				expect(table.find(entry.placement.replacesBuilds, b.name) ~= nil).toBe(true)
 			end
 		end
-		expect(dens).toBe(3)
-		expect(trails).toBe(3)
+		expect(dens).toBe(1)
+		for _, b in assert(WorldGen.get("meadows"), "the Meadows' generator").all() do
+			for _, word in { "howlTree", "WolfDen", "WolfTrail" } do
+				expect({ b.name, string.find(b.name, word, 1, true) }).toEqual({ b.name, nil })
+			end
+		end
 	end)
 
 	it("is home to the hunting ground's first group, the wolves in the bowl's gate", function()
@@ -85,12 +82,13 @@ describe("the Wolves' Lair (world_wolf_den_01, prepared)", function()
 		expect(n).toBe(1)
 	end)
 
-	it("stands on the cut knoll, its way to the merchant road dry and gentle", function()
-		expect(math.abs(MeadowsTerrain.height(at.x, at.z) - 14) < 0.5).toBe(true)
-		local last = MeadowsTerrain.height(at.x, 128)
-		for z = 128, 30, -2 do
-			expect(MeadowsTerrain.walkable(at.x, z)).toBe(true)
-			local h = MeadowsTerrain.height(at.x, z)
+	it("stands on its level, its way to the woodcutter's path dry and gentle", function()
+		expect(math.abs(assert(MapTerrain.height("meadows", at.x, at.z)) - 10) < 0.5).toBe(true)
+		local last = assert(MapTerrain.height("meadows", at.x, at.z - 118))
+		for d = 118, 40, -2 do
+			local z = at.z - d
+			expect(MapTerrain.walkable("meadows", at.x, z)).toBe(true)
+			local h = assert(MapTerrain.height("meadows", at.x, z))
 			expect(math.abs(h - last) < 2).toBe(true)
 			last = h
 		end

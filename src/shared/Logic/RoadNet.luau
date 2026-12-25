@@ -220,7 +220,7 @@ local function grounds(): { Ground }
 		end
 	end
 	for _, square in WorldRegions.squares() do
-		local def = Areas.byMap[square.id]
+		local def = Areas.square[square.id]
 		add(def and def.areas, square.cx, square.cz)
 	end
 	for _, land in Lands.list do
@@ -591,7 +591,7 @@ local function collect(pause: () -> ()): ({ Line }, { { { number } } })
 		add(walk.pts, walk.w, at.x, at.z)
 	end
 	for _, square in WorldRegions.squares() do
-		local def = Areas.byMap[square.id]
+		local def = Areas.square[square.id]
 		addFlat(def and def.roads, square.cx, square.cz)
 	end
 	for _, land in Lands.list do

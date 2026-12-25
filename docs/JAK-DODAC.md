@@ -827,3 +827,6 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
   płaskie i suche (10 studów wokół). `arrive` poza dziedzińcami. Ten sam test sprawdza każde żywe łowisko z `party`.
 - Liczby wspólne: `Data/PartyGrounds` (skład grup, leczenie, czas dziedzińców), `AreaProfiles.PARTY` (życie, EXP, złoto, łup, powrót).
   Ile to daje na godzinę: `lune run tools/party_rates.luau [poziom] [obrońca strzelec leczący]`.
+
+- **Skrzynka w Smoczym Sklepie** (2026-12-25): wpis w `Data/Chests` (grupy z wagami do 100: `rewards` = klucze z `Data/Products`, `pool` = ozdoby od–do ceny), teksty
+  `premium.chest.<klucz>`, `.short` i `premium.chest.group.<id>`. Nowy rodzaj nagrody: `SHOP_KINDS` w `Logic/Chests` i `give` w `PremiumShopService`. Zasad pilnuje `tests/chests.spec`.

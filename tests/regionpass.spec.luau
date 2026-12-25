@@ -507,6 +507,41 @@ describe("Spalony Bród: the ford", function()
 		expect(pass.halfAt(s) >= 30).toBe(true)
 	end)
 
+	it("has a pale floor between dark slopes, a worn road and gravel by the water", function()
+		local mid = assert(shape.zones, "shape.zones missing")[1]
+		local line = TerrainLayers.line(pass.way.pts)
+		local along = line.along[7]
+		local seen: { [string]: number } = {}
+		local steep: { [string]: number } = {}
+		for ds = -80, 80, 4 do
+			local x, z, dx, dz = TerrainLayers.pointAt(line, along + ds)
+			for off = -40, 40, 4 do
+				local px, pz = x - dz * off, z + dx * off
+				local d, s = pass.near(px, pz)
+				if d < pass.halfAt(s) - 4 then
+					local m = pass.material(px, pz, pass.height(px, pz), 0.05)
+					seen[m] = (seen[m] or 0) + 1
+				end
+			end
+			for side = -1, 1, 2 do
+				local wall = (pass.halfAt(along + ds) + 7) * side
+				local wx, wz = x - dz * wall, z + dx * wall
+				local d, s = pass.near(wx, wz)
+				if d > pass.halfAt(s) + 3 then -- (the inside of a bend is still floor there)
+					local m = pass.material(wx, wz, pass.height(wx, wz), 2)
+					steep[m] = (steep[m] or 0) + 1
+				end
+			end
+		end
+		for _, m in
+			{ mid.look.floor, assert(mid.trail, "trail").material, assert(mid.bank, "bank"), (assert(mid.bed, "bed")) }
+		do
+			expect((seen[m] or 0) > 10).toBe(true)
+		end
+		expect(steep[mid.look.floor]).toBeNil()
+		expect((steep[mid.look.rock] or 0) > 20).toBe(true)
+	end)
+
 	it("keeps the burnt bridge's timbers beside the ford, off the walk", function()
 		local props = pass.props()
 		local posts = 0

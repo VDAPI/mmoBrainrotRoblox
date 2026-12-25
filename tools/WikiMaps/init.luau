@@ -393,7 +393,7 @@ end
 
 local function region(ctx: Ctx, mapId: string): string
 	local map = ctx.maps[mapId]
-	local data = Areas.byMap[mapId]
+	local data = Areas.square[mapId] -- (a ground on a land lies outside its map's own picture)
 	local sx, sz = map.size.x, map.size.z
 	local out = header(sx, sz, -sx / 2, -sz / 2, mapId, sx / WikiMap.VIEW_PX, map.name)
 	-- 2026-12-09: a reshaped region shows its land like the game's world map: the relief picture of the terrain

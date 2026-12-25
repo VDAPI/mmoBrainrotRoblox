@@ -1227,7 +1227,7 @@ Kit.slots = {
 	["landmark:goblinTotem"] = { fit = "height", size = 21, grass = { fixed("grass_totem_01", 0) } },
 	["landmark:grimrokThrone"] = { fit = "height", size = 14, default = { fixed("dungeon_landmark_01", 0) } },
 	["landmark:caveMushrooms"] = { fit = "height", size = 4, default = { v("cave_landmark_02", 1, 0.9, 1.2) } },
-	-- W13: the burnt post mill on Crow Field; its top over the saddle of the Wolf Hills (rise 9 + 34 >= 41, laki.md Z2)
+	-- W13: the burnt post mill south of the Crows' Field (Logic/LandCrows; 2026-12-25 on Mill Vale)
 	["landmark:mill"] = { fit = "height", size = 34, grass = { fixed("grass_landmark_01", 0) } },
 	-- W19-20 (szczyty.md 1.2, 1.8): the Frost Peaks' Tripo landmarks to come (the generator's pieces until the models
 	-- are in Assets.Kit.snow): the intact colossus of the Giants' Gate, the Frozen Falls, the Ice Watch's corner towers
@@ -1697,7 +1697,7 @@ Kit.slots = {
 	},
 } :: { [string]: Entry }
 
--- 2026-12-25: the Crows' Field's stubble (Logic/MeadowsGen/Landmarks): the young crop's module, straw-coloured, 1.1 tall
+-- 2026-12-25: the Crows' Field's stubble (Logic/LandCrows): the young crop's module, straw-coloured, 1.1 tall
 do
 	local colors = { upr_mlode_zielen = "#9A8450", upr_mlode_zielen_jasna = "#C2A968" }
 	local stubble: Entry = field("city_youngcrop_01", 1.4, 0.2171, { 0.144, 0.004 }, 20, 20.59, colors)

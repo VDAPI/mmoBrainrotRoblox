@@ -61,7 +61,14 @@ local log = Log.new("MonsterService")
 
 local MonsterService = {
 	Name = "MonsterService",
-	Deps = { "EntityService", "ZoneService", "ResourceService", "PlayerStateService", "StatusEffectService" },
+	Deps = {
+		"EntityService",
+		"ZoneService",
+		"ResourceService",
+		"PlayerStateService",
+		"StatusEffectService",
+		"WorldService",
+	},
 	-- (monster) after a monster appeared in the world.
 	Spawned = Signal.new(),
 }
@@ -98,6 +105,7 @@ type SpawnerRuntime = {
 	spawned: boolean, -- the group has been populated since the last despawn
 	awake: boolean,
 	asleepSince: number,
+	grounded: boolean?, -- 2026-12-25: its ground is built (`grounded`)
 	-- 2026-12-09: the map offset (origin = offset + the generated point; a group of an area moves `origin` each spawn)
 	offset: Vector3,
 	-- 2026-12-09: the members and variant of the group as it last spawned (a refill brings back the missing ones)
@@ -159,6 +167,7 @@ local ZoneService: any
 local ResourceService: any
 local PlayerStateService: any
 local StatusEffectService: any
+local WorldService: any
 
 local handlers: Handlers? = nil
 local folder: Folder
@@ -1625,6 +1634,16 @@ local function adaptCap(now: number)
 	end
 end
 
+-- 2026-12-25: whether the ground of the group stands: a land's (and a late map's) terrain is written in the background
+-- after the start (World/LandWriter), and nothing wakes on ground that is not there yet. Once true it stays.
+local function grounded(spawner: SpawnerRuntime): boolean
+	if not spawner.grounded then
+		local at = spawner.data.position
+		spawner.grounded = not WorldService.IsBuildingAt(spawner.mapId, at.x, at.z)
+	end
+	return spawner.grounded == true
+end
+
 local function updateSpawners()
 	local now = os.clock()
 	adaptCap(now)
@@ -1635,7 +1654,7 @@ local function updateSpawners()
 		local alive = #spawner.alive
 		inGroups += alive
 		groups[i] = {
-			x = spawner.origin.X,
+			x = if grounded(spawner) then spawner.origin.X else math.huge, -- (far from everybody until it stands)
 			y = spawner.origin.Y,
 			z = spawner.origin.Z,
 			cost = costOf(spawner),
@@ -1885,6 +1904,7 @@ function MonsterService.Init(registry)
 	ResourceService = registry.Get("ResourceService")
 	PlayerStateService = registry.Get("PlayerStateService")
 	StatusEffectService = registry.Get("StatusEffectService")
+	WorldService = registry.Get("WorldService")
 
 	folder = Instance.new("Folder")
 	folder.Name = "Monsters"

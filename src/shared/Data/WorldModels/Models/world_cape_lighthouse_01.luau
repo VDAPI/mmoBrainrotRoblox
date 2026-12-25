@@ -283,7 +283,7 @@ return {
 		{ kind = "cyl", c = { 32, 62 }, r = 3, z = { -16, -8.6 } },
 	} :: { any },
 	lights = {
-		{ p = { 4, 36, 74 }, range = 60, brightness = 5, color = "#FFC773", lamp = false },
+		{ p = { 4, 36, 74 }, range = 60, brightness = 2.2, color = "#FFC773", lamp = false },
 		{ p = { 4, 24.4, 12.4 }, range = 18, brightness = 1, color = "#FFA857", lamp = true },
 		{ p = { -0.75, 9, 4.9 }, range = 14, brightness = 1, color = "#FFA857", lamp = true },
 		{ p = { 8.75, 9, 4.9 }, range = 14, brightness = 1, color = "#FFA857", lamp = true },

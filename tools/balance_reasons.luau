@@ -247,6 +247,7 @@ local M = {
 		["Data/AdminCommands"] = "sekret",
 		["Data/Codes"] = "sekret",
 		["Data/Products"] = "sekret",
+		["Data/Chests"] = "premium", -- 2026-12-25: Dragon Shop chests; own rules in tests/chests.spec
 		["Data/FilmScenes"] = "sekret", -- admin /film <number>: promo scenes (2026-12-25)
 		["Data/FilmShots"] = "sekret", -- admin /film camera shots for promo recordings (2026-12-10)
 		["Data/PortalShop"] = "premium", -- S160k: the Portal Master's teleport stones for Dragon Shards (convenience)
@@ -272,6 +273,7 @@ local M = {
 		["Data/BossGates"] = "wygląd", -- 2026-12-13: the boss gates' themes, effects and arrival scene
 		["Data/WorldLayout"] = "wygląd", -- open world S1 prototype layout (docs/zespol/swiat/PLAN.md §6)
 		["Data/WorldWays"] = "wygląd", -- open world S1 walked ways (Data/WorldLayout)
+		["Data/LandDefs"] = "wygląd", -- 2026-12-25: the list of the lands' files
 		["Data/Lands/*"] = "wygląd", -- open world S4: lands a map owns outside its square (Mill Vale)
 		["Data/Town/*"] = "wygląd",
 		["Data/Town/Models/*"] = "generowane", -- 2026-12-16: whole Blender buildings (tools/kit/town_models.py)
@@ -304,20 +306,24 @@ local M = {
 		["Data/QuadRigs"] = "wygląd", -- template animation: bone roles of the quadruped models
 		["Data/MonsterRigs/basilisk"] = "wygląd",
 		["Data/MonsterRigs/bogSerpent"] = "wygląd",
+		["Data/MonsterRigs/gargoyle"] = "wygląd",
 		["Data/MonsterRigs/lynx"] = "wygląd",
 		["Data/MonsterRigs/rabbit"] = "wygląd",
 		["Data/MonsterRigs/rotEnt"] = "wygląd",
 		["Data/MonsterRigs/salamander"] = "wygląd",
+		["Data/MonsterRigs/spectralStag"] = "wygląd",
 		["Data/MonsterRigs/swampToad"] = "wygląd",
 		["Data/MonsterStyles/Basilisk"] = "wygląd",
 		["Data/MonsterStyles/Bear"] = "wygląd",
 		["Data/MonsterStyles/Boar"] = "wygląd",
 		["Data/MonsterStyles/BogSerpent"] = "wygląd",
 		["Data/MonsterStyles/Felid"] = "wygląd",
+		["Data/MonsterStyles/Gargoyle"] = "wygląd",
 		["Data/MonsterStyles/Hare"] = "wygląd",
 		["Data/MonsterStyles/Mammoth"] = "wygląd",
 		["Data/MonsterStyles/RotEnt"] = "wygląd",
 		["Data/MonsterStyles/Salamander"] = "wygląd",
+		["Data/MonsterStyles/Stag"] = "wygląd",
 		["Data/MonsterStyles/Toad"] = "wygląd",
 		["Data/MonsterStyles/Wyvern"] = "wygląd",
 		["Data/RigidStyles"] = "wygląd", -- template animation: gaits and keyed actions of the rigid (boneless) models
@@ -327,6 +333,7 @@ local M = {
 		["Data/MotionFx"] = "wygląd", -- template animation: the effects the actions release (breath, nova, dust)
 		["Data/FlyerRigs"] = "wygląd", -- template animation: bone roles of the flyer models
 		["Data/WeaponLooks"] = "wygląd",
+		["Data/WeaponModels"] = "wygląd", -- themed held models of tiers 25+ (tools/weapons/forge)
 		["Data/SkillMotions"] = "wygląd",
 		["Data/SkillVfx"] = "wygląd",
 		["Data/SgVfxPieces"] = "wygląd", -- owner 2026-12-08: the skill signatures of every class (layer, phase, cost)
@@ -338,6 +345,7 @@ local M = {
 		["Data/Kit"] = "wygląd", -- W02: asset kit models for the generators' props
 		["Data/KitColors"] = "wygląd", -- miasto R03: colours of the Blender kit models (generated)
 		["Data/KitMarks"] = "wygląd", -- 2026-12-25: marker cubes of the Blender kit models (generated)
+		["Data/LandDefs"] = "wygląd", -- 2026-12-25: the list of the lands' data files (Data/Lands/*)
 		["Data/LowCover"] = "wygląd", -- 2026-12-25: where the plants stay low, so nothing hides the monsters
 		["Data/Locomotion"] = "wygląd", -- W08: base motion clips of player characters
 		["Data/BodyLooks"] = "wygląd", -- W09: the base body, its scale and the Roblox hairstyles
@@ -14214,6 +14222,22 @@ do
 		"Wilds:*",
 		"new table (owner 2026-12-25: monsters on every side and on most of the land, except where people live and trade): loose herds of 2-3 round the city, over Mill Vale and the coast, one per 90-140 studs square of free land, levels rising away from the gates (1-16, the coast 10-20), the hunting grounds' 60 s respawn; at most 70 within 300 studs"
 	)
+	add(
+		"Areas/meadows:areas[meadows_banditroad]*",
+		"the ground moved to its own land (Zbójecki Kanion, Data/Lands/banditlands): bandits and kobolds 10-15 instead of 9-14, the step between the Old Forest and the goblins"
+	)
+	local bigger = "bigger Meadows (owner 2026-12-25: fewer and larger grounds round the whole city): "
+	add(
+		"Areas/meadows:areas[meadows_toadmire].lv[*",
+		bigger .. "4-8 -> 5-8, the toads' level; level 4 has three other grounds"
+	)
+	add(
+		"Areas/meadows:areas[meadows_oldforest].lv[*",
+		bigger .. "6-11 -> 8-12, with the old crow field's room and its bandits"
+	)
+	add("Areas/meadows:areas[meadows_wolfhills]*", bigger .. "moved to Mill Vale (Data/Lands/millvale), 3-7 -> 4-8")
+	add("Areas/meadows:areas[meadows_crowfield]*", bigger .. "moved to Mill Vale (Data/Lands/millvale), 8-12 -> 7-11")
+	add("Areas/meadows:areas[meadows_bearridge].lv[*", bigger .. "16-20 -> 15-20, over the old bandit road's room")
 end
 
 return M

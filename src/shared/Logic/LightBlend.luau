@@ -9,6 +9,7 @@
 local DayCycle = require("./DayCycle")
 local MapLooks = require("../Data/MapLooks")
 local Maps = require("../Data/Maps")
+local WorldWays = require("../Data/WorldWays")
 
 local LightBlend = {}
 
@@ -50,6 +51,7 @@ export type Way = {
 	pts: { { number } },
 	half: number,
 	blend: { number },
+	air: WorldWays.Air?,
 }
 
 export type Hit = {
@@ -66,6 +68,9 @@ LightBlend.DIP = table.freeze({ density = 0.22, haze = 1.4, fog = 0.4 }) :: Dip
 
 -- Studs beyond a way's walkable half-width that still count as on the way (the slopes and rims of the canyon).
 LightBlend.MARGIN = 40
+
+-- Studs over which a way's own air fades past its `reach`.
+LightBlend.AIR_FADE = 30
 
 -- Weight hysteresis round 0.5 for the things that cannot blend (the sky, painted materials).
 LightBlend.SWITCH_BAND = 0.03
@@ -121,13 +126,26 @@ function LightBlend.weight(progress: number, blend: { number }): number
 	return LightBlend.smoothstep((progress - a) / (b - a))
 end
 
+-- How far (0..1) the way's own air (Data/WorldWays `air`) holds at a progress and a distance from its line.
+function LightBlend.airWeight(air: WorldWays.Air?, progress: number, distance: number): number
+	if not air or progress <= air.from or progress >= air.to then
+		return 0
+	end
+	local rise = LightBlend.smoothstep((progress - air.from) / math.max(air.full[1] - air.from, 1e-6))
+	local fall = LightBlend.smoothstep((air.to - progress) / math.max(air.to - air.full[2], 1e-6))
+	return math.min(rise, fall)
+		* LightBlend.smoothstep((air.reach + LightBlend.AIR_FADE - distance) / LightBlend.AIR_FADE)
+end
+
 -- The way the point stands on (nearest within its half-width + margin), nil when on none.
 function LightBlend.locate(ways: { Way }, x: number, z: number, margin: number?): Hit?
 	local extra = margin or LightBlend.MARGIN
 	local best: Hit? = nil
 	for _, way in ways do
 		local progress, distance = LightBlend.project(way.pts, x, z)
-		if distance <= way.half + extra and (best == nil or distance < best.distance) then
+		local air = way.air
+		local on = distance <= way.half + extra or LightBlend.airWeight(air, progress, distance) > 0
+		if on and (best == nil or distance < best.distance) then
 			best = {
 				way = way,
 				progress = progress,
@@ -283,6 +301,28 @@ function LightBlend.mix(a: State, b: State, w: number, dip: Dip?): State
 		out.density = math.min(1, out.density + dip.density * d)
 		out.haze = math.min(10, out.haze + dip.haze * d)
 		out.fogEnd *= 1 - dip.fog * d
+	end
+	return out
+end
+
+-- A state with the way's own air over it at weight `k` (LightBlend.airWeight).
+function LightBlend.air(s: State, air: WorldWays.Air?, k: number): State
+	if not air or k <= 0 then
+		return s
+	end
+	local out: any = table.clone(s)
+	for _, key in { "fogEnd", "density", "haze", "glare", "saturation" } do
+		local want: number? = (air :: any)[key]
+		if want then
+			out[key] = lerp(out[key], want, k)
+		end
+	end
+	local colors = { "ambient", "outdoorAmbient", "fogColor", "sun", "airColor", "decay", "tint", "cloudColor" }
+	for _, key in colors do
+		local want: string? = (air :: any)[key]
+		if want then
+			out[key] = mixRgb(out[key], LightBlend.rgb(want), k)
+		end
 	end
 	return out
 end

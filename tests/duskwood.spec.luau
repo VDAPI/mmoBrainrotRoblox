@@ -12,6 +12,7 @@ local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local Maps = require("../src/shared/Data/Maps")
 local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 local Test = require("./Test")
+local WorldModels = require("../src/shared/Logic/WorldModels")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
@@ -95,6 +96,19 @@ describe("Duskwood", function()
 			expect(per[a.id]).toBe(a.groups)
 		end
 	end)
+
+	it(
+		"lets the Bear Hollow be seen: no big tree in the views of the placed models (Data/WorldModels `views`)",
+		function()
+			local views = WorldModels.views("duskwood")
+			expect(#views > 0).toBe(true)
+			for _, tree in DuskwoodGen.trees() do
+				for _, c in views do
+					expect((tree.x - c[1]) ^ 2 + (tree.z - c[2]) ^ 2 >= c[3] ^ 2).toBe(true)
+				end
+			end
+		end
+	)
 
 	it("names its sites uniquely across all maps (/tparea finds them on any map)", function()
 		local seen: { [string]: string } = {}

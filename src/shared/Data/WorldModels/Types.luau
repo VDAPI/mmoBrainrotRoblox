@@ -141,6 +141,9 @@ export type Placement = {
 	-- 2026-12-23: a place of a crooked shape (the Crows' Field): these circles { x, y, r } (Blender) instead of the one
 	-- round its origin (Logic/WorldModels.clearings)
 	clears: { { number } }?,
+	-- 2026-12-25: circles { x, y, r } (art studs) no generated tree stands in, so the place is seen from its way in; rocks
+	-- and props may (Logic/WorldModels.views, read by Logic/DuskwoodGen)
+	views: { { number } }?,
 	-- 2026-12-23: a place monsters roam through between its solid things: a circle { x, y, r } (Blender) round each of
 	-- them, 6 studs and more past its walls, where no group spawns and no pack walks (Data/Areas `avoid` takes them:
 	-- Logic/WorldModels.keepOff) instead of one circle over the whole place

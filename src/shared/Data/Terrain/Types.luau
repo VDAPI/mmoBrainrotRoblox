@@ -100,6 +100,21 @@ export type Marsh = {
 -- the ground there).
 export type Flat = { x: number, z: number, r: number, blend: number, y: number?, layout: Layout? }
 
+-- 2026-12-25: a piece of measured relief laid over the ground (the soil a landmark model was drawn on, Data/Lands/CrowGround):
+-- `heights` over `y`, every `step` studs, `nx` a row, the first at (x + ox, z + oz) round the middle (x, z); inside the grid's
+-- edge it eases into the ground around over `blend` studs. After the flats, before the roads.
+export type Stamp = {
+	x: number,
+	z: number,
+	y: number,
+	ox: number,
+	oz: number,
+	step: number,
+	nx: number,
+	heights: { number },
+	blend: number,
+}
+
 -- Path with its own height: points { x, z, y? } (y = nil: the ground there before the ramp).
 export type Ramp = { w: number, pts: { { number } }, layout: Layout? }
 
@@ -107,7 +122,8 @@ export type Ramp = { w: number, pts: { { number } }, layout: Layout? }
 export type Crossing = { x: number, z: number, kind: "stone" | "wood" | "ford" }
 
 export type Theme = { rect: { number }, theme: string }
-export type Patch = { x: number, z: number, r: number, material: string }
+-- A painted circle, or with `x2`, `z2` a band `r` either side of the line from (x, z) to (x2, z2) with round ends.
+export type Patch = { x: number, z: number, r: number, material: string, x2: number?, z2: number? }
 
 -- Material rule (first match wins), after water beds, roads, ramps, banks and shores. Every condition is
 -- optional: the surface theme (one or a list), slope in degrees, absolute height, the theme noise 0..1 (scale 31),
@@ -377,6 +393,7 @@ export type Shape = {
 	openRelief: { hills: { Hill }?, basins: { Basin }? }?,
 	marshes: { Marsh },
 	flats: { Flat },
+	stamps: { Stamp }?, -- 2026-12-25
 	ramps: { Ramp },
 	crossings: { Crossing },
 	themes: { Theme },

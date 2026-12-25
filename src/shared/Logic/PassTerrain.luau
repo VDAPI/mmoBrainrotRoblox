@@ -39,7 +39,7 @@ local fbm = TerrainLayers.fbm
 
 PassTerrain.WALKABLE_SLOPE = math.tan(math.rad(35))
 -- every material `material` paints (and the river's water: the strip's writer needs it too)
-PassTerrain.MATERIALS = { "Ground", "Mud", "Rock", "LeafyGrass", "Slate", "Basalt", "Snow", "Water" }
+PassTerrain.MATERIALS = { "Ground", "Mud", "Rock", "LeafyGrass", "Slate", "Basalt", "Snow", "Water", "Asphalt", "Salt" }
 
 -- Wolf Gorge's look (the default): grey rock, brown ground, grass over the walls
 local DEFAULT_LOOK: Passes.Look =
@@ -508,18 +508,44 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 		end
 		return if fbm(x, z, 9, seed + 6, 2) < k then turn.look else look
 	end
+	-- 2026-12-25: the stretches with a ground of their own, dithered into the pass's look at both ends
+	local zones: { { s: number, zone: Passes.Zone } } = {}
+	for _, zone in shape.zones or {} :: { Passes.Zone } do
+		table.insert(zones, { s = at(zone.at), zone = zone })
+	end
+	local function zoneAt(x: number, z: number, s: number): Passes.Zone?
+		for _, item in zones do
+			local zone = item.zone
+			local k = 1 - smoothstep((math.abs(s - item.s) - zone.flat) / zone.ease)
+			if k >= 1 or (k > 0 and fbm(x, z, 9, seed + 7, 2) < k) then
+				return zone
+			end
+		end
+		return nil
+	end
 	local function material(x: number, z: number, h: number, slope: number): string
 		local d, s = near(x, z)
-		local L = lookAt(x, z, s)
+		local zone = zoneAt(x, z, s)
+		local L = if zone then zone.look else lookAt(x, z, s)
 		for _, b in boulders do
 			if (x - b.x) ^ 2 + (z - b.z) ^ 2 < (b.r * 0.95) ^ 2 and h > floorAt(b.s) + 1 then
 				return L.rock
 			end
 		end
 		if river and h < riverLevel + 0.3 and riverDist(x, z) < river.half + 1.5 then
-			return "Mud" -- the river's bed
+			return if zone and zone.bed then zone.bed else "Mud" -- the river's bed
 		end
 		local noise = fbm(x, z, 18, seed + 5, 2)
+		if zone and slope <= STEEP and d <= halfAt(s) + 1.5 then
+			-- (their edges ragged by the noise)
+			if zone.bank and river and riverDist(x, z) < river.half + (zone.bankWidth or 0) * (0.5 + noise) then
+				return zone.bank
+			end
+			local trail = zone.trail
+			if trail and d < trail.half * (0.6 + 0.8 * noise) then
+				return trail.material
+			end
+		end
 		if d <= halfAt(s) + 1.5 then
 			return if noise > 0.7 then L.patch else L.floor
 		end

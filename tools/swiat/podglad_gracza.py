@@ -24,7 +24,6 @@ W, H = 760, 470
 GROUND = {'meadows': '#6f8f4a', 'duskwood': '#4a5a3c', 'ashen': '#8a7560', 'frostpeak': '#dfe6ee', 'coast': '#8f9a62'}
 # the first models, whose GLBs are not in do_importu
 EARLY = {'world_volcano_01': 'wulkan/v02a',
-         'world_gorge_tower_01': 'wieza-wawozu/v02',
          'world_ash_guardians_01': 'posagi-schodow/v01'}
 PAIRS = {'port_mists_town': ['port_mists'], 'crow_field': ['crow_field_grain'], 'giants_hold': ['giants_hold_keep'],
          'wyrm_lair': ['wyrm_lair_bones']}
@@ -81,13 +80,19 @@ PASSAGES = {'cave_cliff': (9.0, 0.0, 34.0, 19.0)}
 
 # places without a camp whose way in is known (else the views stand on the widest free floors, wherever they are): the way's
 # foot, the middle looked at, two places inside, in the art's studs; `size`: the part shown from above
-VIEWS = {'windmill': {'door': (-5.6, -46.0), 'look': (4.0, -5.0), 'spots': [(-1.0, -15.5), (16.5, -17.0)], 'size': 74.0},
+VIEWS = {# (from the lake, up the beaten track to the antler arch; inside: before the fire, and coming down from the road's side)
+         'trapper_camp': {'door': (-13.0, 38.0), 'look': (-10.0, -24.0), 'spots': [(3.0, -3.4), (12.0, -49.0)], 'size': 100.0},
+         'windmill': {'door': (-5.6, -46.0), 'look': (4.0, -5.0), 'spots': [(-1.0, -15.5), (16.5, -17.0)], 'size': 74.0},
          'meadow_farm': {'door': (1.0, -66.0), 'look': (6.0, 20.0), 'spots': [(4.0, -10.0), (-46.0, 42.0)], 'size': 122.0},
          'whisper_circle': {'door': (0.8, -101.0), 'look': (0.0, 4.0), 'spots': [(3.5, -14.0), (-24.0, -26.0)], 'size': 92.0},
          # (from the coast road's cut, under the whale-jaw gate; inside: the ring plaza, the keeper's yard)
          'cape_lighthouse': {'door': (1.4, -62.0), 'look': (4.0, 20.0), 'spots': [(3.5, -10.0), (-10.0, -15.0)], 'size': 120.0},
          # (from the south, up the path to the heart's gate; inside: the north landing's side)
          'heart_tree': {'door': (6.0, 101.0), 'look': (0.0, 2.0), 'spots': [(-1.0, 60.0), (0.0, -66.0)], 'size': 130.0},
+         # (from the city, up the road; inside: at the tower's foot, and coming back from Duskwood)
+         'gorge_tower': {'door': (1.0, -84.0), 'look': (8.0, 0.0), 'spots': [(6.0, -44.0), (-2.0, 40.0)], 'size': 100.0},
+         # (up the road from Duskwood; the two terraces before the bridge's ends: both the Elites' places)
+         'hanging_bridge': {'door': (0.0, -78.0), 'look': (0.0, 0.0), 'spots': [(1.0, -60.0), (0.0, 60.0)], 'size': 112.0},
          'fisher_haven': {'door': (26.0, -72.0), 'look': (-2.0, -14.0), 'spots': [(6.0, -46.0), (-1.0, 24.0)], 'size': 92.0}}
 
 

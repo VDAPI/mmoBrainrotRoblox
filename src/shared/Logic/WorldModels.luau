@@ -8,6 +8,7 @@
 -- Pure; `on` nil = the one world (owner 2026-12-17; false = no placement, kept for the terrain generators' `on`).
 -- Requires no terrain module (Logic/PassTerrain requires this one).
 
+local Lands = require("../Data/Lands")
 local ModelFrame = require("./ModelFrame")
 local Passes = require("../Data/Terrain/Passes")
 local TerrainLayers = require("./TerrainLayers")
@@ -258,7 +259,7 @@ function WorldModels.scaledPlacement(p: Placement): Placement
 		end
 		return scaled
 	end
-	out.clears, out.keep = circles(p.clears), circles(p.keep)
+	out.clears, out.keep, out.views = circles(p.clears), circles(p.keep), circles(p.views)
 	if p.way then
 		local way = table.clone(p.way)
 		way.anchor = if way.anchor then times(way.anchor, s) else nil
@@ -760,6 +761,26 @@ local function clearingsOf(p: Placement, place: Place, offset: { x: number, z: n
 	return if p.clear then { { place.x - offset.x, place.z - offset.z, p.clear } } else {}
 end
 
+-- 2026-12-25: the circles { x, z, r } (map-relative) no generated tree of `mapId`'s square stands in: the views of its
+-- models (their `views`).
+function WorldModels.views(mapId: string): { { number } }
+	local out: { { number } } = {}
+	local offset = WorldLayout.offset(mapId)
+	if not offset then
+		return out
+	end
+	for _, entry in WorldModels.active() do
+		local p = entry.placement
+		if p.map == mapId and not p.land then
+			for _, c in p.views or {} :: { { number } } do
+				local x, z = ModelFrame.point(entry.place, c[1], c[2])
+				table.insert(out, { x - offset.x, z - offset.z, c[3] })
+			end
+		end
+	end
+	return out
+end
+
 -- 2026-12-23: the circles { x, z, r } (map-relative) round the solid things of the placement `id` (its `keep`), for its
 -- map's `avoid` list (Data/Areas).
 function WorldModels.keepOff(id: string): { { x: number, z: number, r: number } }
@@ -924,6 +945,22 @@ function WorldModels.clearings(mapId: string, on: boolean?): { { number } }
 		if p.map == mapId and not p.land then
 			for _, c in clearingsOf(p, entry.place, offset) do
 				table.insert(out, c)
+			end
+		end
+	end
+	return out
+end
+
+-- 2026-12-25: the same of the models standing on a land (Data/Lands), relative to the land.
+function WorldModels.landClearings(landId: string, on: boolean?): { { number } }
+	local out: { { number } } = {}
+	local origin = Lands.get(landId)
+	if origin then
+		for _, entry in WorldModels.active(on) do
+			if entry.placement.land == landId then
+				for _, c in clearingsOf(entry.placement, entry.place, origin) do
+					table.insert(out, c)
+				end
 			end
 		end
 	end
