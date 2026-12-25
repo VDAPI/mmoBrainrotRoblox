@@ -3929,7 +3929,7 @@ return {
 	["admin.daytime.ok"] = "Pora dnia ustawiona na {hour}:00 (zegar biegnie dalej).",
 	["admin.daytime.auto"] = "Pora dnia wraca do zwykłego cyklu.",
 	["admin.daytime.hold"] = "Pora dnia zatrzymana na {hour}:00 (/daytime auto puszcza zegar dalej).",
-	["admin.usage.film"] = "/film <numer sceny> [pl|en] | r (jeszcze raz) | next (następna) | stop: cała scena na jedną komendę; /film <ujęcie|zestaw> [opóźnienie s] | list | stop | crew [stop] | actors [ile|line|stop]: kamera sama prowadzi gotowe ujęcia do nagrań (Escape przerywa); crew: pozostali gracze serwera walczą sami z najbliższym bossem; actors: do 4 aktorów (postacie sterowane przez serwer) walczy z bossem obok ciebie, line ustawia wszystkich w rzędzie",
+	["admin.usage.film"] = "/film <numer sceny> [pl|en] [solo] | r (jeszcze raz) | next (następna) | stop: cała scena na jedną komendę; /film <ujęcie|zestaw> [opóźnienie s] | list | stop | crew [stop] | actors [ile|line|stop]: kamera sama prowadzi gotowe ujęcia do nagrań (Escape przerywa); crew: pozostali gracze serwera walczą sami z najbliższym bossem; actors: do 4 aktorów (postacie sterowane przez serwer) walczy z bossem obok ciebie, line ustawia wszystkich w rzędzie",
 	["admin.film.start"] = "Nagranie {id}: {shots} ujęć, około {seconds} s obrazu. Start za {delay} s.",
 	["admin.film.list"] = "Zestawy: {sets}. Ujęcia: {shots}.",
 	["admin.film.unknown"] = "Nie ma ujęcia ani zestawu {id} (/film list).",
