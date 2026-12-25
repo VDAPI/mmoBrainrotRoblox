@@ -118,8 +118,8 @@ end
 -- The way up to the gate: the cult's banners in pairs, bent stakes, dead trees leaning over the road.
 local function approach(K: LandKit.Kit, x: number)
 	for i, z in { -92, -138, -184 } do
-		scene(K, "bannerPole", `FortressBanner_{i * 2 - 1}`, x - 17, z, 180)
-		scene(K, "bannerPole", `FortressBanner_{i * 2}`, x + 17, z, 180)
+		scene(K, "bannerPole", `FortressBanner_{i * 2 - 1}`, x - 14, z, 180)
+		scene(K, "bannerPole", `FortressBanner_{i * 2}`, x + 14, z, 180)
 	end
 	local trees = WorldKit.buildAt("FortressDeadTrees", "landmark", 0, 0, 0, 0)
 	for _, p in { { -31, -74, 1.7 }, { 34, -112, 1.9 }, { -36, -150, 1.6 }, { 32, -166, 1.5 }, { 26, -56, 1.5 } } do
@@ -131,7 +131,7 @@ local function approach(K: LandKit.Kit, x: number)
 	local spikes = WorldKit.buildAt("FortressSpikes", "camp", 0, 0, 0, 0)
 	for i, z in { -114, -161, -205 } do
 		for _, side in { -1, 1 } do
-			local px = x + side * (15 + i % 2 * 2)
+			local px = x + side * (12 + i % 2 * 2)
 			local y = K.L.height(px, z)
 			for k = -1, 1 do
 				spikes.bp:rbox(

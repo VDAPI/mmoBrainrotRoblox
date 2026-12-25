@@ -6,7 +6,7 @@
 --
 --   * The road (road 1) comes from the square's Dusk Gate through the foresters' hamlet (peace, warm lanterns, room for a
 --     wagon stop) and ends before the gate of the cult's fortress on its rise. Its whole strip is kept free of groups.
---   * South, Niedźwiedzi Jar (duskwood_bearhollow, 22-29): high mossy woods cut by a winding gorge from the lost hunters'
+--   * South, Niedźwiedzi Jar (duskwood_bearhollow, 21-29): high mossy woods cut by a winding gorge from the lost hunters'
 --     camp down to the black bears' home (Data/WorldModels bear_hollow). Ways out of the gorge: its head (road 4), the
 --     western ramp (road 5) and the southern one into the back woods (road 6).
 --   * North-east, Krwawe Urwiska (duskwood_bloodcliffs, 38-45): a red scarp over the road, a ravine climbing through it
@@ -30,7 +30,7 @@ local SITES: { [string]: Site } = {
 	-- the origin of the fortress's models (Data/WorldModels cult_fortress_*; 311 x 392); the gate's face at z -230
 	cultFortress = { x = -272, z = -416, rot = 180 },
 	-- Niedźwiedzi Jar
-	lostCamp = { x = 306, z = 346, rot = 30 }, -- the lost hunters' camp at the head of the gorge
+	lostCamp = { x = 303, z = 342, rot = 30 }, -- the lost hunters' camp at the head of the gorge
 	bearHollow = { x = -240, z = 730, rot = 301.5 }, -- Data/WorldModels bear_hollow
 	-- Krwawe Urwiska
 	batRoost = { x = 352, z = -330, rot = 270 }, -- under the ravine's western wall, the bats' overhang over it
@@ -100,7 +100,7 @@ local ROADS: { AreaTypes.Road } = {
 local BEARS: AreaTypes.Area = {
 	id = "duskwood_bearhollow",
 	nameKey = "area.duskwood_bearhollow",
-	lv = { 22, 29 },
+	lv = { 21, 29 },
 	kinds = { "blackBear", "werewolf" },
 	rect = { -548, 176, 640, 900 },
 	groups = 18,
@@ -142,7 +142,7 @@ local FORTRESS: AreaTypes.Area = {
 			{ x = -272, z = -379, r = 36, groups = 3 },
 			{ x = -272, z = -463, r = 34, groups = 3 },
 		},
-		elite = { kind = "necromancer", x = -272, z = -545 },
+		elite = { kind = "necromancer", x = -272, z = -545, floor = FORT_Y + 7 },
 	},
 }
 
@@ -427,7 +427,7 @@ local shape: ShapeTypes.Shape = {
 	ramps = {
 		-- the approach of the fortress: broad, straight, up to the gate
 		{
-			w = 20,
+			w = 38,
 			pts = { { -270, -60 }, { -272, -100 }, { -272, -152, 13 }, { -272, -196, FORT_Y }, { -272, -250, FORT_Y } },
 		},
 		-- from the bats' plateau down the western scarp

@@ -429,12 +429,26 @@ describe("Stary Bór: the hamlet, the fortress and the grounds", function()
 			last = yard.z
 		end
 		expect(area.party.elite.z < last).toBe(true)
+		-- it stands on the terrace, not in the rock under it; the groups of two courtyards keep apart
+		local mapArea: any = nil
+		for _, a in Areas.byMap.duskwood.areas do
+			mapArea = if a.id == "duskwood_cultfortress" then a else mapArea
+		end
+		local groups = AreaSpawns.partyGround("duskwood", mapArea)
+		local elite = groups[#groups]
+		expect({ elite.position.y, elite.under }).toEqual({ 25, true })
+		for i, a in groups do
+			for j = i + 1, #groups do
+				local dx, dz = a.position.x - groups[j].position.x, a.position.z - groups[j].position.z
+				expect(dx * dx + dz * dz >= 41 * 41).toBe(true)
+			end
+		end
 		expect(area.lv).toEqual({ 35, 40 })
 		expect({ area.party.min, area.party.max }).toEqual({ 2, 4 })
 	end)
 
 	it("the grounds: their levels, no group within 50 studs of the main road", function()
-		expect(areaOf("duskwood_bearhollow").lv).toEqual({ 22, 29 })
+		expect(areaOf("duskwood_bearhollow").lv).toEqual({ 21, 29 })
 		expect(areaOf("duskwood_bloodcliffs").lv).toEqual({ 38, 45 })
 		local main = own.roads[1]
 		local per: { [string]: number } = {}

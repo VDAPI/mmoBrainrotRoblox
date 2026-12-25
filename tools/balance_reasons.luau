@@ -14251,6 +14251,12 @@ do
 		"Areas/duskwood:areas[duskwood_swamp].lv[*",
 		dusk .. "32-40 -> 32-44, over the cliffs' southern half; its witches are 36-44"
 	)
+	for _, id in { "bearhollow", "bloodcliffs" } do
+		add(
+			`Areas/duskwood:areas[duskwood_{id}]*`,
+			dusk .. "moved to the new land in the west (Data/Lands/oldwood): the bears 21-29, the bats 38-45"
+		)
+	end
 	add("HuntPacks:*", dusk .. "packs by the grounds' new room: the same monsters a stud as before")
 	add("Areas/meadows:areas[meadows_bearridge].lv[*", bigger .. "16-20 -> 15-20, over the old bandit road's room")
 end

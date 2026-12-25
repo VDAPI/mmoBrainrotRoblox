@@ -2418,8 +2418,8 @@ for _, part in { "gate", "yard", "ritual", "keep" } do
 		world = { x = -2360, z = -2468 },
 		rot = 180,
 		ground = { y = 18 },
-		-- the ground inside the Elite's terrace, 7 up: monsters take their height from it
-		pads = if part == "keep" then { { x = 0, y = 129, rIn = 25, rOut = 29, h = 6.8 } } else {},
+		-- the ground inside the Elite's terrace, 7 up (the Elite's place: party.elite.floor in Data/Lands/oldwood)
+		pads = if part == "keep" then { { x = 0, y = 129, rIn = 25, rOut = 29, h = 6.8, material = "Ground" } } else {},
 		clear = if part == "gate" then 170 else nil,
 		clears = if part == "gate"
 			then { { 0, -100, 140 }, { 0, -20, 140 }, { 0, 70, 152 }, { 0, 150, 125 }, { 0, -200, 45 } }

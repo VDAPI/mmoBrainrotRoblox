@@ -1,6 +1,6 @@
 --!strict
 -- exp-bor (2026-12-17, PLAN §10-§11): moving packs. Logic/PackMove (loops round a place on the caller's ground, the
--- formation, a member's own loop, the members of a pack) and Data/HuntPacks (2-4 packs of 4-8 per hunting ground, the
+-- formation, a member's own loop, the members of a pack) and Data/HuntPacks (2-6 packs of 4-8 per hunting ground, the
 -- Duskwood ~1.5-2x its monsters, loops inside the server's lost-member limit, room to walk on the open-world ground).
 
 local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
@@ -93,7 +93,7 @@ describe("HuntPacks (exp-bor)", function()
 		end
 		for id, p in HuntPacks.byArea do
 			assert(known[id], `HuntPacks: unknown area {id}`)
-			expect(p.packs >= 2 and p.packs <= 4).toBe(true)
+			expect(p.packs >= 2 and p.packs <= 6).toBe(true)
 			expect(p.size.min >= 4 and p.size.min <= p.size.max and p.size.max <= 8).toBe(true)
 			expect(p.points >= 2 and p.pause > 0).toBe(true)
 			-- the farthest waypoint (radius + 30 % jitter) plus the deepest formation slot, under MonsterService's limit

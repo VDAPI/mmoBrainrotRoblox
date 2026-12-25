@@ -255,8 +255,8 @@ local LIST: { Types.ContractQuest } = {
 		level = 21,
 		category = "contract",
 		map = "duskwood",
-		area = "duskwood_werethicket",
-		objectives = { { type = "kill", n = 20, monster = "werewolf", area = "duskwood_werethicket" } },
+		area = "duskwood_bearhollow",
+		objectives = { { type = "kill", n = 21, monster = "werewolf", area = "duskwood_bearhollow" } },
 		reward = { exp = 7685, gold = 104, marks = 4 },
 	},
 	{
@@ -264,8 +264,8 @@ local LIST: { Types.ContractQuest } = {
 		level = 22,
 		category = "contract",
 		map = "duskwood",
-		area = "duskwood_bearhollow",
-		objectives = { { type = "kill", n = 10, monster = "blackBear", area = "duskwood_bearhollow" } },
+		area = "duskwood_werethicket",
+		objectives = { { type = "kill", n = 11, monster = "blackBear", area = "duskwood_werethicket" } },
 		reward = { exp = 8392, gold = 108, marks = 4 },
 	},
 	{
@@ -273,8 +273,8 @@ local LIST: { Types.ContractQuest } = {
 		level = 23,
 		category = "contract",
 		map = "duskwood",
-		area = "duskwood_werethicket",
-		objectives = { { type = "kill", n = 20, monster = "werewolf", area = "duskwood_werethicket" } },
+		area = "duskwood_bearhollow",
+		objectives = { { type = "kill", n = 21, monster = "werewolf", area = "duskwood_bearhollow" } },
 		reward = { exp = 9128, gold = 112, marks = 4 },
 	},
 	{
@@ -291,8 +291,8 @@ local LIST: { Types.ContractQuest } = {
 		level = 25,
 		category = "contract",
 		map = "duskwood",
-		area = "duskwood_bearhollow",
-		objectives = { { type = "kill", n = 10, monster = "blackBear", area = "duskwood_bearhollow" } },
+		area = "duskwood_werethicket",
+		objectives = { { type = "kill", n = 11, monster = "blackBear", area = "duskwood_werethicket" } },
 		reward = { exp = 10689, gold = 120, marks = 4 },
 	},
 	{
