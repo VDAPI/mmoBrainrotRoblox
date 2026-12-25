@@ -36,6 +36,7 @@
 
 local ClassLooks = require("./ClassLooks")
 local StarterOutfits = require("./StarterOutfits")
+local Pace = require("../Util/Pace")
 
 export type Kind =
 	"outfit"
@@ -2544,6 +2545,8 @@ local GROUPS: { Group } = {
 -- server (seeded Logic/Rng, no messaging). The discounted price is rounded to `round` shards (never below it); `salt`
 -- moves the seed away from other weekly rolls.
 local WEEKLY = table.freeze({ size = 4, discount = 0.3, round = 5, salt = 1723 })
+
+Pace.tick()
 
 return table.freeze({
 	list = LIST,

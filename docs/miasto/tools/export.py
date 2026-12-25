@@ -7,6 +7,8 @@ import math, sys, json
 import plan as P
 import extras as E
 
+P.finish()
+
 
 def num(v):
     if isinstance(v, bool):

@@ -14,6 +14,7 @@
 --   setBackdrop(id?)             a picture id (nil: the plain dusk); shown once loaded, never a grey square
 --   setPanel(visible, status)    the bottom panel, with or without its status row (status text + percent)
 --   setStatus(text), setGoal(fn?), setProgress(x), progress()   the bar eases toward goal() each frame
+--   setAction(text?, fn?)        a button under the tip (joining again after a failed start), gone without a text
 --   setTip(text?), tipShown()    the one-line tip, faded in and out
 --   show(fade), hide(fade, done?), isShown()   an older hide never switches off a newer show
 --   mode()                       "game", "map" or "notice"
@@ -26,6 +27,7 @@ local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 
 local Data = require(script.Data)
+local Stall = require(script.Stall)
 
 export type Gate = {
 	gui: ScreenGui,
@@ -39,6 +41,7 @@ export type Gate = {
 	setGoal: (fn: (() -> number)?) -> (),
 	setProgress: (value: number) -> (),
 	progress: () -> number,
+	setAction: (text: string?, fn: (() -> ())?) -> (),
 	setTip: (text: string?) -> (),
 	tipShown: () -> boolean,
 	show: (fade: number) -> (),
@@ -49,6 +52,7 @@ export type Gate = {
 
 local Gate = {
 	Data = Data,
+	Stall = Stall,
 	join = nil :: Gate?,
 }
 
@@ -64,6 +68,7 @@ local BODY_BOLD = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.Fo
 
 local PAD_TOP, PAD_BOTTOM, PAD_SIDE = 14, 12, 22
 local STATUS_H, TRACK_H, TIP_H = 24, 12, 22
+local ACTION_W, ACTION_H = 240, 44
 local BOTTOM_MARGIN = 28
 local EMBERS = 36
 
@@ -356,6 +361,31 @@ function Gate.new(name: string, displayOrder: number): Gate
 	tip.TextXAlignment = Enum.TextXAlignment.Left
 	tip.TextTransparency = 1
 
+	local action = Instance.new("TextButton")
+	action.Name = "Action"
+	action.AnchorPoint = Vector2.new(0.5, 0)
+	action.BackgroundColor3 = COLOR.goldDeep
+	action.BorderSizePixel = 0
+	action.FontFace = BODY_BOLD
+	action.TextColor3 = COLOR.night
+	action.TextSize = SIZE.status
+	action.Visible = false
+	action.Parent = panel
+	local actionCorner = Instance.new("UICorner")
+	actionCorner.CornerRadius = UDim.new(0, 6)
+	actionCorner.Parent = action
+	local actionStroke = Instance.new("UIStroke")
+	actionStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	actionStroke.Color = COLOR.goldLight
+	actionStroke.Thickness = 1.5
+	actionStroke.Parent = action
+	local actionFn: (() -> ())? = nil
+	action.Activated:Connect(function()
+		if actionFn then
+			actionFn()
+		end
+	end)
+
 	-- Layout ---------------------------------------------------------------------------------------------------------
 	local statusOn = true
 	local mode = "game"
@@ -380,6 +410,11 @@ function Gate.new(name: string, displayOrder: number): Gate
 		tip.Position = UDim2.fromOffset(PAD_SIDE, y)
 		tip.Size = UDim2.new(1, -PAD_SIDE * 2, 0, TIP_H)
 		y += TIP_H + PAD_BOTTOM
+		if action.Visible then
+			action.Position = UDim2.new(0.5, 0, 0, y)
+			action.Size = UDim2.fromOffset(ACTION_W, ACTION_H)
+			y += ACTION_H + PAD_BOTTOM
+		end
 		panel.Size = UDim2.fromOffset(width, y)
 	end
 
@@ -544,6 +579,13 @@ function Gate.new(name: string, displayOrder: number): Gate
 
 	function gate.progress(): number
 		return shown
+	end
+
+	function gate.setAction(text: string?, fn: (() -> ())?)
+		actionFn = fn
+		action.Text = text or ""
+		action.Visible = text ~= nil
+		layoutPanel()
 	end
 
 	local tipToken = 0

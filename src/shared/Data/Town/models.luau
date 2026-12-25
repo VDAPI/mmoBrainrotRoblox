@@ -117,8 +117,8 @@ local models: { any } = {
 	{
 		id = "pomnik",
 		model = "city_monument_01",
-		x = 176,
-		z = 20,
+		x = 196,
+		z = 56,
 		y = 3,
 		rot = 90,
 		blend = 6,
@@ -265,14 +265,14 @@ local models: { any } = {
 		props = { "questboard" },
 		clear = {},
 	},
-	-- the Ring of the Waystones on the Rynek east of the fountain, its stairs west
+	-- the Ring of the Waystones on the Rynek north-east of the fountain, its stairs to it
 	{
 		id = "kamienie",
 		model = "city_waystones_01",
 		x = 234,
 		z = 16,
 		y = 3,
-		rot = 90,
+		rot = 135,
 		blend = 6,
 		sign = { 11.5, -18.5 },
 		clear = {},

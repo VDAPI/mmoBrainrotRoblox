@@ -9115,10 +9115,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Filmy (2026-12-25, po próbie): figury scen są sztywne (`RigJoints.freeze`: `WeldConstraint` poza Workspace gubi przesunięcie, stąd brak głów), wygląd zakładany przed bronią (ciało B wymienia dłonie), figura bez głowy nie wchodzi do sceny.
 - Twarze filmów z listy `FilmScenes.LOOKS` (ręcznie dobrane, 1–4 bohaterowie), tłum bez strojów startowych. Rajd wierzchowców po Trakcie Kupieckim (właściciel), scena 3: 34 osoby i czwarte ujęcie, całe miasto z góry (właściciel).
 
-
 - 2026-12-25 (potwory): łowisko może mieć własny skład (`mix` w `Data/Areas`, udziały sumują się do 1); bez niego działa stary losowy podział. Gospodarz miejsca ma 60–75%. Żaden rodzaj nie wypada, Łąki nie są gęstsze.
 - 2026-12-25 (potwory): Wybrzeże ma własne rodzaje: krab skalny (Zatoka Krabów, 10–16) i przemytnik (Wrak, 14–20, model bandyty w innym kolorze). Model balansu 1–20 liczy dalej na rodzajach Łąk (`tests/Balance.luau` COAST_ONLY).
-
 
 - 2026-12-25 (sprint): domyślnie lewy Shift zamiast Ctrl (właściciel: bardziej intuicyjne); własny klawisz z ustawień zostaje, a lewy
   Shift można przypisać każdej akcji (zastępuje S17). Shift Lock Robloxa wyłącza serwer (`Player.DevEnableMouseLock`, `StatService`).
@@ -9152,3 +9150,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   a z nim obóz bandytów, rozbity wóz i Lucjan. Handlowy Trakt idzie przez nią do Doliny Młyńskiej i tam łączy się z Nadmorskim Traktem, bo kwadrat
   wybrzeża jej nie dotyka. Osada nad kanionem nie ma potworów i ma tylko miejsce pod postój wozu. Północny zachód czeka na Żabie Oczko.
 - 2026-12-25 (większe Łąki, kwadrat wschodni): sześć dużych łowisk zamiast dziewięciu: Polana Królików (1–4) od drewnianej bramy po leśny strumień, Żabie Oczko (5–8) na całym południowym zachodzie, Stary Las (8–12, z bandytami) na północy i na dawnym Kruczym Polu, Gobliński Obóz na północnym wschodzie ze Starym Wyrobiskiem jako mniejszym łowiskiem pod nim, Niedźwiedzi Jar (15–20) na wschodzie i południu. Prostokąty stykają się; wolny zostaje tylko pas Kupieckiego Traktu z rzeką i postojem, żeby postać z poziomem 5 doszła do postoju. Nowy wąwóz `gullies` jest zagłębieniem o głębokości malejącej do zera na obu końcach, więc zawsze ma dwa wyjścia. Opuszczone miejsca: polany z zimnymi obozami, Olszowy Strumień, trzy boczne ścieżki.
+
+
+- 2026-12-25 (Rynek, właściciel: „główna fontanna na samym środku ścieżek, okrągłe rondo, czyste połączenie”): Pomnik Założyciela stoi na skrzyżowaniu
+  (196, 56), wokół ring z płyt i 8 prostych odejść z krawężnikami. Domy i ogrody miasta zostają: `plan.py` układa je po staremu, a `finish()` przestawia Rynek na końcu.
+  „Idź do” obchodzi fontannę po ringu (`RoadNet`).
+- 2026-12-25 (podglądy postaci): światło pada od strony kamery i idzie za nią przy obracaniu (`Components/FigureLight`, `PreviewTurn.Lit`), jedna wartość dla kreatora,
+  wyboru postaci, garderoby, okna ekwipunku i ramki gracza; dawne stałe światło padało od tyłu głowy.
+- 2026-12-25 (potwory, przed publikacją): przemytnik ma kolory bandyty, bez przebarwienia (malowało całą postać na bladoniebiesko). Tekstury, której silnik nie umie zabarwić, wariant już nie traci; płaski kolor zostaje tylko u czarnego niedźwiedzia (`flat`).
+
+- 2026-12-25 (wczytywanie w porcjach): start klienta i serwera oddaje klatkę co 50 ms pracy (`Util/Pace`), bo Roblox ubija skrypt, który za długo liczy bez przerwy (słaby laptop stanął na 95%). Same `Start` idą w jednej klatce
+  (chyba że trwają ponad 2 s), a `StateController` na końcu (`Last`), żeby stan z serwera zastał wszystkich słuchaczy.
+- 2026-12-25: gdy klient padnie przy starcie, ekran wczytywania mówi o tym i daje „Wejdź ponownie” (`ReplicatedFirst/Gate/Stall`: 15 s po błędzie, 40 s bez znaku życia, 180 s ciszy serwera). Nie pokazuje się, gdy gra jest gotowa.

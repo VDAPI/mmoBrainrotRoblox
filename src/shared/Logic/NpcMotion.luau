@@ -24,6 +24,7 @@ local BipedPose = require("./BipedPose")
 local NpcPose = require("./NpcPose")
 local NpcSteps = require("./NpcSteps")
 local NpcStyles = require("../Data/NpcStyles")
+local Pace = require("../Util/Pace")
 
 local NpcMotion = {}
 
@@ -1624,5 +1625,7 @@ function NpcMotion.reach(
 		world[key.Hand] = BipedPose.slerp(world[key.Hand], handW, b)
 	end
 end
+
+Pace.tick()
 
 return NpcMotion

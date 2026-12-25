@@ -18,6 +18,8 @@ local Maps = require("../src/shared/Data/Maps")
 local Spawns = require("../src/shared/Data/Spawns")
 local Test = require("./Test")
 local TunnelWay = require("../src/shared/Logic/TunnelWay")
+local WildRoutes = require("../src/shared/Data/WildRoutes")
+local Wilds = require("../src/shared/Data/Wilds")
 local WorldGen = require("../src/shared/Logic/WorldGen")
 local WorldLayout = require("../src/shared/Data/WorldLayout")
 local WorldModels = require("../src/shared/Logic/WorldModels")
@@ -110,6 +112,22 @@ describe("low cover (Logic/LowCover)", function()
 			end
 			for _, e in WorldModels.elites(id) do
 				expect(`{e.placement} {LowCover.hunted(id, e.x, e.z)}`).toBe(`{e.placement} true`)
+			end
+		end
+	end)
+
+	it("covers the rest points of the wild herds, on their map and on their land", function()
+		for _, g in Wilds.grounds do
+			local origin = assert(WorldLayout.offset(g.map), g.map)
+			local land = if g.land then assert(Lands.get(g.land), g.land) else nil
+			for _, herd in (WildRoutes :: any)[g.id] or {} do
+				for _, p in herd.points do
+					expect(`{herd.id} {LowCover.hunted(g.map, p[1], p[2])}`).toBe(`{herd.id} true`)
+					if land then
+						local x, z = p[1] + origin.x - land.x, p[2] + origin.z - land.z
+						expect(`{herd.id} land {LowCover.hunted(land.id, x, z)}`).toBe(`{herd.id} land true`)
+					end
+				end
 			end
 		end
 	end)

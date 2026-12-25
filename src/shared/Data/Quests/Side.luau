@@ -28,6 +28,7 @@ local QuestBudgetData = require("../QuestBudget")
 local QuestPlace = require("../../Logic/QuestPlace")
 local Talk = require("./Talk")
 local Types = require("./Types")
+local Pace = require("../../Util/Pace")
 
 type SideQuest = Types.SideQuest
 type Objective = Types.Objective
@@ -2424,6 +2425,8 @@ for _, quest in list do
 	end
 	table.insert(arc, quest)
 end
+
+Pace.tick()
 
 return table.freeze({
 	list = list,
