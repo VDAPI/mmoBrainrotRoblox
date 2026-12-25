@@ -43,6 +43,11 @@ T.describe("FilmPath", function()
 		T.expect(math.abs(before.x - after.x) + math.abs(before.z - after.z) < 0.01).toBe(true)
 	end)
 
+	T.it("closes the lens to a share of the height", function()
+		T.expect(FilmPath.lens(66, 1)).toBeNear(66, 1e-6)
+		T.expect(math.tan(math.rad(FilmPath.lens(66, 0.5)) / 2)).toBeNear(math.tan(math.rad(33)) / 2, 1e-9)
+	end)
+
 	T.it("blends pairs and keeps a single value", function()
 		T.expect(FilmPath.blend({ 10, 20 }, 0.25, 0)).toBeNear(12.5, 1e-9)
 		T.expect(FilmPath.blend({ 7 }, 0.9, 0)).toBe(7)

@@ -122,6 +122,10 @@ export type Scene = {
 local FilmScenes = {}
 
 FilmScenes.SLATE = 1.6 -- seconds of the black card (scene and take) before a take
+-- The takes are framed for an upright picture (TikTok). A wide window (the video of the game's Roblox page, 16:9) shows the
+-- same height and three times the width, so a figure gets lost in it: the lens closes to this share of the height. A boss
+-- keeps the whole height.
+FilmScenes.WIDE_LENS = 0.82
 FilmScenes.PREROLL = 0.6 -- seconds of the action's camera standing still before it moves
 FilmScenes.HOLD = 0.5
 FilmScenes.SETTLE = 1.2 -- seconds after everything stands before the first picture
@@ -969,6 +973,24 @@ function FilmScenes.next(n: number): Scene
 		end
 	end
 	return list[1]
+end
+
+-- The films come out in Polish and in English (owner 2026-12-25): a scene with the interface in the picture is played
+-- once in each language, a camera scene has no text and is recorded once.
+FilmScenes.LANGS = { "pl", "en" }
+
+-- What /film next plays after scene `n` in `lang`: the same hud scene in its next language, else the next scene. The
+-- second value is the language of a hud scene (nil: a camera scene).
+function FilmScenes.after(n: number, lang: string?): (Scene, string?)
+	local now = FilmScenes.get(n)
+	if now and now.hud and lang then
+		local following = FilmScenes.LANGS[(table.find(FilmScenes.LANGS, lang) or #FilmScenes.LANGS) + 1]
+		if following then
+			return now, following
+		end
+	end
+	local scene = FilmScenes.next(n)
+	return scene, if scene.hud then FilmScenes.LANGS[1] else nil
 end
 
 -- Seconds of the action a scene needs: its longest take (a hud scene: its own length).

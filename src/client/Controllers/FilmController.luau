@@ -756,7 +756,9 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 		if ground and ground.Instance:IsA("Terrain") and pos.y < ground.Position.Y + 0.6 then
 			pos = { x = pos.x, y = ground.Position.Y + 0.6, z = pos.z }
 		end
-		camera.FieldOfView = FilmPath.blend(take.fov, u, FilmShots.DEFAULT_FOV)
+		local fov = FilmPath.blend(take.fov, u, FilmShots.DEFAULT_FOV)
+		local size = camera.ViewportSize
+		camera.FieldOfView = if size.X > size.Y and not bossFocus then FilmPath.lens(fov, FilmScenes.WIDE_LENS) else fov
 		return CFrame.lookAt(toVector(pos), toVector(look))
 	end
 
@@ -847,12 +849,16 @@ local function playHud(run: Run, scene: FilmScenes.Scene, set: Stage.Stage)
 	end
 end
 
-local function playScene(run: Run, scene: FilmScenes.Scene, delay: number)
+local function playScene(run: Run, scene: FilmScenes.Scene, delay: number, lang: string?)
 	local function alive(): boolean
 		return not run.stop
 	end
-	local name = Text.now("film.slate", { n = scene.n })
 	WindowManager.CloseAll()
+	Text.setFilm(lang) -- behind the slate, so the interface has changed before the picture opens
+	local name = Text.now("film.slate", { n = scene.n })
+	if lang then
+		name ..= ` · {string.upper(lang)}`
+	end
 	if not scene.hud then
 		hideInterface()
 		WindowManager.SetEscapeOverride(function()
@@ -925,6 +931,9 @@ local function finish(run: Run)
 		CameraController.Release(LEASE)
 	end)
 	try("stage", dropStage)
+	try("language", function()
+		Text.setFilm(nil)
+	end)
 	try("interface", restoreInterface)
 	try("overlay", removeOverlay)
 	run.done = true
@@ -1188,8 +1197,9 @@ function FilmController.Start()
 		local scene = if type(arg.scene) == "number" then FilmScenes.get(arg.scene) else nil
 		if scene then
 			local wait = if type(arg.delay) == "number" then math.clamp(arg.delay, 0, FilmShots.MAX_DELAY) else 0
+			local lang = if type(arg.lang) == "string" then arg.lang else nil
 			task.spawn(start, function(run)
-				playScene(run, scene, wait)
+				playScene(run, scene, wait, lang)
 			end)
 			return
 		end
