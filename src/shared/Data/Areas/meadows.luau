@@ -471,7 +471,7 @@ local data: Types.MapAreas = {
 			mix = { koboldMiner = 0.6, goblinScout = 0.4 },
 			-- 2026-12-25: a smaller ground round the Old Quarry, the goblins' land north of it
 			rect = { 400, -235, 960, 60 },
-			groups = 4,
+			groups = 6,
 			profile = "loot", -- S33: ores and the miners' chests
 			arrive = { x = 426, z = -219 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.quarry.x, z = SITES.quarry.z },
@@ -500,7 +500,7 @@ local data: Types.MapAreas = {
 			-- 2026-12-25: the east and the south-east, over the old bandit road's room; the Bears' Dell (Data/Terrain/meadows
 			-- `gullies`) cuts through its highland
 			rect = { 200, 60, 960, 960 },
-			groups = 11,
+			groups = 13,
 			profile = "loot", -- S33: bears guard the remains of hunters
 			arrive = { x = 214, z = 315 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.waterfall.x, z = SITES.waterfall.z },

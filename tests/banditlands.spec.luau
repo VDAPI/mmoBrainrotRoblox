@@ -328,7 +328,7 @@ describe("Zbójecki Kanion: the camp, the wagon, the settlement", function()
 				built[b.name] = b
 			end
 			local posts = GroundSpawns.ambushPosts(AllAreas.byMap.meadows, "meadows_banditroad")
-			expect(#posts).toBe(4)
+			expect(#posts).toBe(6)
 			for i, post in posts do
 				local b = assert(built[`BanditCover_{i}`], `cover {i}`)
 				local lx, lz = post.x, post.z - land.z

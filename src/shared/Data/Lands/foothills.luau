@@ -159,7 +159,7 @@ local areas: AreaTypes.MapAreas = {
 			kinds = { "lynx", "boar" },
 			mix = { lynx = 0.5, boar = 0.5 },
 			rect = { -580, -110, -125, 150 },
-			groups = 6,
+			groups = 8,
 			arrive = { x = -142, z = 13 }, -- tools/arrivals.luau, less the land's offset
 			landmark = { x = SITES.lynxRock.x, z = SITES.lynxRock.z },
 			profile = "gold", -- travellers of the gorge road lose their purses here

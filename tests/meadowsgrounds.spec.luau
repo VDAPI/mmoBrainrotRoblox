@@ -216,7 +216,7 @@ describe("Meadows grounds: groups (open world)", function()
 				expect((s.position.x - arrive.x) ^ 2 + (s.position.z - arrive.z) ^ 2 > 60 * 60).toBe(true)
 			end
 		end
-		expect(n).toBe(4)
+		expect(n).toBe(6)
 	end)
 
 	it("waits at the camps on dry ground", function()
