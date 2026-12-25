@@ -55,8 +55,6 @@ local flats: { Flat } = {
 	site("ruins", 18, 18),
 	site("stonecircle", 16, 20),
 	site("mill", 18, 24),
-	site("wagon", 12, 14),
-	site("banditCamp", 106, 24),
 	site("minerShed", 14, 16),
 	site("goblinCamp", 106, 24),
 	site("hunterCamp", 15, 14),
@@ -141,29 +139,34 @@ local rim = {
 		{ 850, 420 },
 		{ 852, 560 },
 		{ 846, 700 },
-		-- south-east
-		{ 804, 800 },
-		{ 724, 846 },
-		-- south: the bulge past the bandit road
-		{ 600, 864 },
-		{ 484, 884 },
-		{ 400, 950 },
-		{ 300, 968 },
-		{ 210, 934 },
-		{ 156, 856 },
+		-- 2026-12-25 (the larger Meadows): the south edge is open onto the land Zbójecki Kanion (Data/Lands/banditlands: the
+		-- outline runs out past the square there and leaves it at the same points as the land's own), but for the
+		-- smugglers' rock between x -80 and 160 with their cave in its north face
+		{ 860, 800 },
+		{ 868, 940 },
+		{ 868, 1008 },
+		{ 868, 1076 },
+		{ 868, 1150 },
+		{ 160, 1150 },
+		{ 160, 1076 },
+		{ 160, 1008 },
+		{ 160, 940 },
+		{ 146, 846 },
 		-- the Smugglers' Hideout at the cliff foot
 		{ 104, 768 },
 		{ 60, 750 },
 		{ 16, 770 },
-		-- south-west, round Toad Pond
-		{ -80, 830 },
-		{ -200, 852 },
-		{ -330, 862 },
-		{ -480, 872 },
-		{ -620, 870 },
+		{ -50, 840 },
+		{ -80, 940 },
+		{ -80, 1008 },
+		{ -80, 1076 },
+		{ -80, 1150 },
+		{ -860, 1150 },
+		{ -860, 1076 },
+		{ -860, 1008 },
+		{ -860, 940 },
 		-- the reed lobe west of Toad Pond
-		{ -760, 900 },
-		{ -880, 840 },
+		{ -884, 840 },
 		{ -900, 720 },
 		{ -840, 610 },
 		{ -820, 470 },
@@ -187,6 +190,11 @@ local rim = {
 		{ DUSKWOOD_PORTAL[1], DUSKWOOD_PORTAL[2], 90 },
 		{ 60, 742, 70, 6 }, -- Smugglers' Hideout: the mouth sits in the cliff face
 		{ 420, -752, 70, 6 }, -- Goblin Warren
+		-- where the edge runs on into the land Zbójecki Kanion's: no noise, so both walls meet
+		{ 868, 1008, 110 },
+		{ 160, 1008, 110 },
+		{ -80, 1008, 110 },
+		{ -860, 1008, 110 },
 	},
 	wobble = { amp = 30, scale = 150 },
 	foot = { band = 42, h = 7 },
@@ -343,10 +351,9 @@ return table.freeze({
 		{ x = -40, z = -640, rx = 50, rz = 45, rot = 0, h = 5, flat = 0 },
 		-- Crow Field: the mill's rise (W13, laki.md Z2: higher and wider, the mill shows over the saddle)
 		{ x = 40, z = -150, rx = 60, rz = 55, rot = 0, h = 9, flat = 0.5 },
-		-- south: hills around the bandit camp and the hideout
+		-- south: hills around the hideout
 		{ x = 50, z = 610, rx = 70, rz = 60, rot = 0, h = 7, flat = 0 },
 		{ x = 210, z = 690, rx = 80, rz = 60, rot = 0, h = 9, flat = 0 },
-		{ x = 350, z = 470, rx = 80, rz = 75, rot = 0, h = 4, flat = 0.6 },
 		{ x = -40, z = 330, rx = 55, rz = 45, rot = 0, h = 4, flat = 0 },
 		-- quarry surroundings and the goblin hills
 		{ x = 705, z = -10, rx = 60, rz = 55, rot = 0, h = 8, flat = 0 },
@@ -464,7 +471,6 @@ return table.freeze({
 		-- the frosted wolf of firstHunt (Data/Areas/meadows anchor frost_carcass, client/Util/QuestThings): snow in July,
 		-- seen from afar, and no waist-high terrain grass over the wolf
 		{ x = -640, z = 60, r = 9, material = "Snow" },
-		{ x = sites.banditCamp.x, z = sites.banditCamp.z, r = 72, material = "Ground" },
 		{ x = sites.goblinCamp.x, z = sites.goblinCamp.z, r = 76, material = "Ground" },
 		{ x = sites.hunterCamp.x, z = sites.hunterCamp.z, r = 10, material = "Ground" },
 		-- vegetable plot of the farm (R13: under the meadow farm model's garden west of its yard)

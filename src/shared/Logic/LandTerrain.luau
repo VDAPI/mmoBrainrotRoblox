@@ -24,6 +24,7 @@ local DATA: { [string]: any } = {
 	millvale = require("../Data/Lands/millvale"),
 	sheepdowns = require("../Data/Lands/sheepdowns"),
 	foothills = require("../Data/Lands/foothills"),
+	banditlands = require("../Data/Lands/banditlands"),
 }
 
 local LandTerrain = {}

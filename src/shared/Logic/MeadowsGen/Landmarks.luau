@@ -1,7 +1,7 @@
 --!strict
 -- Landmarks and monster traces of the Whispering Meadows (S26): the burnt post mill on Crow Field with withered
 -- fields and scarecrows, the forest ruins, the stone circle on the Wolf Hills, wolf dens with bones and wool, the
--- boar wallow, the wrecked merchant wagon, milestones along the merchant road and bear dens on the plateau. Pure.
+-- boar wallow, milestones along the merchant road and bear dens on the plateau. Pure.
 
 local Areas = require("../../Data/Areas/meadows")
 local AreaTypes = require("../../Data/Areas/Types")
@@ -394,75 +394,6 @@ local function wallow(out: { Build })
 end
 
 -- Wrecked merchant wagon by the road: on its side, a broken wheel, crates, barrels, sacks and spilled goods.
-local function wagon(out: { Build })
-	local s = sites.wagon
-	local b = Kit.build("WreckedWagon", "wagon", s.x, s.z, s.rot)
-	Kit.rect("building", s.x, s.z, 6, 10, s.rot)
-	local bp = b.bp
-	local planks = Palette.planks[2]
-	bp:rbox(5, 1.4, 10, 0, 1.6, 0, 0, 0, 74, o(planks, "shell", { q = true }))
-	bp:rbox(5, 3.4, 0.3, -1.2, 2.4, 4.9, 0, 0, 74, o(planks, "detail"))
-	bp:rbox(5, 3.4, 0.3, -1.2, 2.4, -4.9, 0, 0, 74, o(planks, "detail"))
-	for _, z in { -3, 3 } do
-		bp:add("cyl", 0.5, 3.2, 3.2, 1.8, 3.6, z, 0, 0, 74, o(Kit.timber, "detail"))
-	end
-	-- a broken wheel and the shaft on the ground
-	bp:rbox(0.4, 3.2, 3.2, -4, 0.25, -6, 0, 30, 90, o(Kit.timber, "detail"))
-	bp:beam(-1, 0.3, -6, -1.5, 0.3, -12, 0.35, o(Kit.timber, "detail"))
-	-- cargo
-	for i = 1, 4 do
-		Parts.crate(bp, -5 + i * 1.8, Kit.gy(b, -5 + i * 1.8, -2 - i), -2 - i, 1.6 + (i % 2) * 0.6)
-	end
-	Parts.barrel(bp, -6, Kit.gy(b, -6, 3), 3)
-	bp:rbox(2.2, 1.8, 1.8, -7.5, Kit.gy(b, -7.5, 5.5) + 0.9, 5.5, 0, 30, 90, o(Palette.planks[1], "detail"))
-	for i = 1, 3 do
-		bp:add(
-			"ball",
-			1.6,
-			1.1,
-			1.3,
-			-3 - i * 1.4,
-			Kit.gy(b, -3 - i * 1.4, 6) + 0.5,
-			6 + (i % 2),
-			0,
-			i * 30,
-			0,
-			o(Kit.cloth, "detail", { col = false })
-		)
-	end
-	-- spilled goods: bolts of cloth and apples
-	for i, c in { "#7A3B2E", "#3E5A7A", "#A8843A" } do
-		bp:rbox(
-			0.9,
-			0.9,
-			3,
-			-9 + i * 1.5,
-			Kit.gy(b, -9 + i * 1.5, -6) + 0.4,
-			-6,
-			0,
-			i * 25,
-			0,
-			o({ c = c, m = "Fabric" }, "fine")
-		)
-	end
-	for i = 1, 6 do
-		bp:add(
-			"ball",
-			0.5,
-			0.5,
-			0.5,
-			-2 + i * 0.7,
-			Kit.gy(b, -2, -5) + 0.25,
-			-5 - (i % 3) * 0.6,
-			0,
-			0,
-			0,
-			{ c = "#A8322A", m = "SmoothPlastic", lod = "fine" }
-		)
-	end
-	table.insert(out, b)
-end
-
 -- Milestones along the merchant road every ~180 studs, on the right-hand side.
 local function milestones(out: { Build })
 	local line = MeadowsTerrain.roadLine(1)
@@ -910,7 +841,6 @@ function Landmarks.all(out: { Build })
 	stoneCircle(out)
 	wolfDens(out)
 	wallow(out)
-	wagon(out)
 	milestones(out)
 	bearDens(out)
 	pastureTraces(out)

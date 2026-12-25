@@ -550,18 +550,15 @@ local PLACEMENTS: { Placement } = {
 		model = "world_bandit_camp_01",
 		map = "meadows",
 		role = "camp",
-		at = { x = 350, z = 470 }, -- the plateau of the bandits' camp (site banditCamp)
-		rot = 26.6, -- the gate and the toppled wagons towards the crossroads of the merchant road (300, 370)
+		-- 2026-12-25 (the larger Meadows): from (350, 470) of the Meadows to the west shoulder of Zbójecki Kanion, between
+		-- the trade road and the canyon's lip (Data/Lands/banditlands site banditCamp)
+		land = "banditlands",
+		world = { x = 1804, z = 1604 },
+		rot = 78, -- the gate and the toppled wagons towards the trade road
 		ground = { samples = { { 7, 0 }, { -35, 10 }, { 45, 10 }, { 7, -18 }, { 0, 30 } }, sink = 0.1 },
 		pads = { { x = 3, y = -4, rIn = 42, rOut = 50, h = 0, material = "Ground" } },
 		clear = 76,
 		persistent = false,
-		replacesBuilds = {
-			"BanditCamp",
-			"StolenCrates",
-			"Ground_lootPile_meadows_banditroad_1",
-			"Ground_captive_meadows_banditroad_1",
-		},
 		sites = { "banditCamp" },
 		camp = {
 			area = "meadows_banditroad",

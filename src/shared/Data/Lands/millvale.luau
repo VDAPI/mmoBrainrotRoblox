@@ -69,6 +69,8 @@ local ROADS: { AreaTypes.Road } = {
 		width = 12,
 		material = "Ground",
 	},
+	-- 10 Handlowy Trakt (2026-12-25): from Zbójecki Kanion (Data/Lands/banditlands road 1) onto Nadmorski Trakt
+	{ points = { 840, 398, 800, 400, 700, 392, 590, 404, 500, 420, 440, 470 }, width = 12, material = "Ground" },
 }
 
 -- 1 the river (from the city's channel at the seam, local 346, -800 = world 146, 600; water y 0 like the city's)
@@ -199,14 +201,19 @@ local rim = {
 		{ 280, 772 },
 		{ 470, 740 },
 		-- east: up to the Meadows' south-west corner
-		{ 620, 700 },
-		{ 722, 600 },
-		{ 742, 420 },
-		{ 720, 250 },
-		{ 750, 80 },
-		{ 730, -100 },
-		{ 752, -250 },
-		{ 760, -400 },
+		{ 620, 680 },
+		{ 690, 580 },
+		-- 2026-12-25: open onto Zbójecki Kanion (Data/Lands/banditlands) between z -285 and 535 (the same points there)
+		{ 732, 535 },
+		{ 800, 535 },
+		{ 868, 535 },
+		{ 940, 535 },
+		{ 940, -285 },
+		{ 868, -285 },
+		{ 800, -285 },
+		{ 732, -285 },
+		{ 716, -330 },
+		{ 750, -420 },
 		{ 740, -560 },
 		{ 722, -700 },
 		{ 760, -860 },
@@ -231,7 +238,7 @@ local rim = {
 		},
 	},
 	-- the smugglers' cairn stands against the cliff
-	calm = { { -706, -686, 60, 8 } },
+	calm = { { -706, -686, 60, 8 }, { 800, 535, 110 }, { 800, -285, 110 } },
 	wobble = { amp = 20, scale = 140 },
 	foot = { band = 50, h = 6 },
 	cliff = { width = 30, h = 26, vary = 10 },

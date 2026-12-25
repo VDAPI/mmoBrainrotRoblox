@@ -733,72 +733,6 @@ end
 
 -- Merchant Road -------------------------------------------------------------------------------------------
 
-local function markedCrate(bp: BP, x: number, y: number, z: number, s: number, yaw: number)
-	bp:push(x, y, z, 0, yaw, 0)
-	bp:box(s, s, s, 0, s / 2, 0, o(Palette.planks[2], "detail"))
-	bp:box(s * 0.55, s * 0.55, 0.08, 0, s * 0.55, -s / 2 - 0.05, o(MERCHANT, "fine", { col = false }))
-	bp:add(
-		"cyl",
-		0.06,
-		s * 0.28,
-		s * 0.28,
-		0,
-		s * 0.55,
-		-s / 2 - 0.1,
-		0,
-		90,
-		0,
-		o(MERCHANT_SIGN, "fine", { col = false })
-	)
-	bp:pop()
-end
-
-local function merchantGoods(out: { Build })
-	-- the merchant's crates among the bandits' loot (inside the palisade, by the sacks)
-	local c = sites.banditCamp
-	local b = Kit.build("StolenCrates", "camp", c.x - 26, c.z - 15, 0)
-	local bp = b.bp
-	markedCrate(bp, 0, Kit.gy(b, 0, 0), 0, 2.2, 12)
-	markedCrate(bp, 2.4, Kit.gy(b, 2.4, -0.8), -0.8, 2, -8)
-	markedCrate(bp, 0.6, Kit.gy(b, 0, 0) + 2.2, -0.2, 1.8, 30)
-	markedCrate(bp, -1.2, Kit.gy(b, -1.2, -3), -3, 1.8, 50)
-	-- a pried-open one with a bolt of the merchant's cloth spilling out
-	bp:rbox(
-		2,
-		0.25,
-		2,
-		-2.6,
-		Kit.gy(b, -2.6, 1.4) + 0.12,
-		1.4,
-		0,
-		20,
-		0,
-		o(Palette.planks[1], "detail", { col = false })
-	)
-	bp:rbox(0.9, 0.9, 2.8, -2.4, Kit.gy(b, -2.4, 1.6) + 0.45, 1.6, 0, 60, 0, o(MERCHANT, "fine", { col = false }))
-	table.insert(out, b)
-	-- Lucjan's wreck: the torn tarp with the same sign, thrown off the cargo
-	local w = sites.wagon
-	local tx, tz = Kit.toWorld(w.x, w.z, w.rot, 4.5, -2)
-	local t = Kit.build("WreckTarp", "wagon", tx, tz, w.rot + 20)
-	t.bp:rbox(4.2, 0.15, 3.2, 0, Kit.gy(t, 0, 0) + 0.25, 0, 6, 0, -4, o(MERCHANT, "detail", { col = false }))
-	t.bp:rbox(1.6, 0.6, 2.6, 1.5, Kit.gy(t, 1.5, 0) + 0.35, 0.2, 0, 10, 20, o(MERCHANT, "detail", { col = false }))
-	t.bp:add(
-		"cyl",
-		0.06,
-		1.2,
-		1.2,
-		-0.6,
-		Kit.gy(t, 0, 0) + 0.38,
-		0.2,
-		0,
-		0,
-		90,
-		o(MERCHANT_SIGN, "fine", { col = false })
-	)
-	table.insert(out, t)
-end
-
 -- Kobolds dig ditches on the road's verge (for ore and whatever falls off the carts): a trench, spoil, tools, their
 -- small green lantern on a stake.
 local DITCHES: { { number } } = { { 254, 356, -32 }, { 407, 336, 33 } }
@@ -1087,7 +1021,6 @@ function Dressing.all(out: { Build })
 	boardwalks(out)
 	shoreNets(out)
 	poacherTraps(out)
-	merchantGoods(out)
 	koboldDitches(out)
 	goblinLoot(out)
 	rests(out)

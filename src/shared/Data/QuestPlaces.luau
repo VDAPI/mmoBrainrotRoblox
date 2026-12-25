@@ -64,21 +64,21 @@ local PLACES: { [string]: Place } = {
 	-- king's hall)
 	["meadows.toadHall"] = { map = "meadows", site = "toadHall", dx = -80 },
 	-- from Mira's place by the gate past the wayside shrine and across the Wolf Hills' south slope
-	-- Q-zasadzki: the merchants' wagon (banditRoad): from the map stone of the Merchant Road east past the bandit
-	-- crossroads (via 6, the ambush) to the road below Bear Ravine
-	["meadows.mapStoneRoad"] = { map = "meadows", x = -40, z = 128 },
-	["meadows.ravineRoad"] = { map = "meadows", x = 500, z = 302 },
-	["meadows.route.mapStoneToRavine"] = {
+	-- Q-zasadzki: the merchants' wagon (banditRoad): from the map stone of Zbójecki Kanion south along the trade road
+	-- (Data/Lands/banditlands road 1), past the settlement's road and the bandits' camp (via 5, the ambush), to where the
+	-- trakt leaves the canyon (2026-12-25; before: the merchant road)
+	["meadows.mapStoneRoad"] = { map = "meadows", x = 222, z = 1068 },
+	["meadows.canyonRoad"] = { map = "meadows", x = -26, z = 1814 },
+	["meadows.route.mapStoneToCanyon"] = {
 		map = "meadows",
 		path = {
-			{ x = 2, z = 140 },
-			{ x = 12, z = 182 },
-			{ x = 60, z = 205 },
-			{ x = 130, z = 250 },
-			{ x = 220, z = 320 },
-			{ x = 300, z = 370 }, -- the bandit crossroads
-			{ x = 370, z = 345 },
-			{ x = 430, z = 306 },
+			{ x = 212, z = 1104 },
+			{ x = 164, z = 1204 },
+			{ x = 112, z = 1304 },
+			{ x = 72, z = 1414 },
+			{ x = 46, z = 1524 }, -- the road to the bandits' gate
+			{ x = 36, z = 1634 },
+			{ x = 24, z = 1724 },
 		},
 	},
 	["meadows.route.shrineToRuins"] = {

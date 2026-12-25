@@ -1082,7 +1082,11 @@ local points: { [string]: { Point } } = {
 			radius = 70,
 			sound = s("fire embers crackling loop (smouldering, quiet)", 0.4, IDS.FIRE_B),
 		},
-		{ x = 350, z = 470, radius = 80, sound = s("campfire crackle loop", 0.45, IDS.FIRE) },
+		-- the bandits' fire, the settlement's and the canyon's brook (Data/Lands/banditlands, Meadows-relative)
+		{ x = 196, z = 1604, radius = 80, sound = s("campfire crackle loop", 0.45, IDS.FIRE) },
+		{ x = 548, z = 1500, radius = 50, sound = s("campfire crackle loop", 0.35, IDS.FIRE) },
+		{ x = 306, z = 1314, radius = 90, sound = STREAM },
+		{ x = 346, z = 1714, radius = 90, sound = STREAM },
 		{
 			x = 665,
 			z = -410,

@@ -402,7 +402,7 @@ q({
 
 -- Whispering Meadows and Mosshollow Cave ----------------------------------------------------------------
 -- Q-zasadzki (2026-12-16, audit questy/zabij: was "kill 12 bandits"): Mira walks the merchants' wagon from the map
--- stone of the Merchant Road east along the road; at the bandit crossroads it is overturned and two waves of bandits
+-- stone of Zbójecki Kanion south along the trade road; before the bandits' camp it is overturned and two waves of bandits
 -- jump out of the bushes on both sides; a scout runs off to the bandit camp (the next quest, banditOrders)
 q({
 	id = "banditRoad",
@@ -414,12 +414,12 @@ q({
 		Talk.ambushed(
 			Talk.escortAt(
 				"scout_meadows",
-				"meadows.ravineRoad",
+				"meadows.canyonRoad",
 				20,
-				"place.ravineRoad",
-				"meadows.route.mapStoneToRavine"
+				"place.canyonRoad",
+				"meadows.route.mapStoneToCanyon"
 			),
-			{ Talk.ambush(6, 2, "bandit", "bush", "bandit", { x = 350, z = 470 }) },
+			{ Talk.ambush(5, 2, "bandit", "bush", "bandit", { x = 196, z = 1604 }) },
 			true
 		),
 	},
