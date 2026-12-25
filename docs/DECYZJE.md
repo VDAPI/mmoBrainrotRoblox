@@ -9060,6 +9060,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Pozy rąk mówią, dokąd celuje BROŃ; dłoń dopasowuje `Logic/HandFit` (skos w pięści `Mount.fist`, nadgarstek oddaje tyle samo), a drugą rękę na broni dwuręcznej i kuszy
   stawia `Logic/TwoHands` (`Mount.second`). Środek dłoni liczy `Util/ArmFrames.palm`: między stawem nadgarstka a końcem dłoni (dotąd wychodził w przedramieniu).
 - Tarcza siedzi na przedramieniu (`Mount.on`), księga, kula i relikwia na pięści, kołczan za plecami od powierzchni tułowia. Przy ciosie druga ręka zostaje na miejscu.
+- 2026-12-25 (lagi): wypełnienie ostrzeżenia na ziemi (`Vfx/GroundTelegraph`) układa części tylko, gdy postęp się zmienił albo pole idzie za postacią; wygląd bez zmian. Obraz Rynku mierzy `tools/diag/scene_split.luau` (grupa po grupie wyjęta ze sceny), zmiany stanu w walce `tools/diag/state_diffs.luau`.
+- 2026-12-25 (lagi): układ HUD (`UI/HudSlots`) czyta tylko to, czy pasek bossa jest, a nie cały stan `boss` (nowa tabela przy każdym ciosie układała od nowa cały HUD); test w `hudslots.spec`. Klient czeka na foldery serwera (`Monsters`, `World.Npcs`) `Config.FolderWait` = 600 s zamiast 60: pierwszy gracz wolno startującego serwera zostałby bez ruchu potworów i NPC.
 
 - 2026-12-25 (miasto R38): witraże Katedry w dzień to zwykłe szkło (`Fx = "stained"`, KitPaint.stained), w nocy Neon.
 - 2026-12-25 (miasto R38): każdy nowy GLB miasta przechodzi przez `art/zespol/miasto/okna/odwroc.py` (bryły na lewej stronie

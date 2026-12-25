@@ -301,13 +301,17 @@ end)
 -- UI plan package A: the HUD's state as Logic/HudZones reads it (`Zones` below). Every optional place is asked for (a
 -- player target, the Auto popover, the arena panel), so an element finds its place whenever it shows; the dungeon's
 -- boss bar (state `boss`, DungeonController) moves the target frame under it (`addFrame`) and the band down.
-local boss = State.Value({ "boss" })
+-- 2026-12-25: a boolean of its own; the state is a new table at every blow, and each one laid the whole HUD out again.
+local bossState = State.Value({ "boss" })
+local bossShown = scope:Computed(function(use): boolean
+	return type(use(bossState)) == "table"
+end)
 -- Owner 2026-12-16 (Hud/MenuBelt): the belt's shown pins and fold now, so its places (menuBar, menuBar2) are its own.
 export type BeltState = { pins: number?, folded: boolean }
 HudSlots.Belt = scope:Value({ folded = false } :: BeltState)
 
 local function zoneState(use: Fusion.Use): HudZones.State
-	local bossBar = type(use(boss)) == "table"
+	local bossBar = use(bossShown)
 	local belt = use(HudSlots.Belt)
 	return {
 		pins = belt.pins,

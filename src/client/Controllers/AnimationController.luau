@@ -2882,7 +2882,7 @@ function AnimationController.Start()
 	CollectionService:GetInstanceRemovedSignal(MOUNT_TAG):Connect(function(instance)
 		mounts[instance :: Model] = nil
 	end)
-	local folder = Workspace:WaitForChild("Monsters", 60)
+	local folder = Workspace:WaitForChild("Monsters", Config.FolderWait)
 	if not folder then
 		return
 	end
