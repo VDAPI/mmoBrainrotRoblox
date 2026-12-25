@@ -102,3 +102,12 @@ Sekret W21 z QueenAltar (mroźny amulet, `laki.md` 4.5) ma nowy model `amulet` p
   w poprzek; w środku nie ma jasnego pierścienia. Turkusowe światła za siecią o połowę słabsze i przesunięte od leja (jedno boczne w sali 6: 1,1 → 0,8),
   połowa świecącego mchu zdjęta. Skrajne nici idą skosem w skałę i w ziemię, kokony wiszą na nitkach sieci, nie na pionowych sznurach.
 - Liczby: 423 siatki (328 bez `fine`), 58,1 tys. trójkątów. **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb` (zmienione `camp`, `web`).
+
+## Czwarta poprawka po zrzutach (R07, gałąź `mchy-r07`), tylko sala 2
+- **Lampa przy totemach**: 2,2 → 1,4 i ok. 6 st. dalej od ściany (stała przy pochodni i wypalała na skale tarczę z twardym brzegiem).
+- **`waterfall`**: ciemny trzon (`water`), średnie smugi `run` (nowa siatka), piana prawie tylko u stóp, brzegi postrzępione szumem, lampy ok. 15 % słabsze.
+  Biały prostokąt u dołu to były wiązki `TownFx` na całym pudełku siatki `fall`: struga ma teraz ok. 3 st. szerokości zamiast 11,6.
+- **`rock_hang` ×2**: własne kolory (`PAINT_HANG` w `place.py`, jak strop w grze) i 2 st. głębiej.
+- **Podłoga**: trzy lampki sali stoją teraz między lampami wypełnienia gry (nie pod nimi), 5 st. niżej, 0,5 → 0,6. `Ground` w `light.json` #59564A
+  (w grze było #504D3F) i ciemna darń `turf_d` #2C4227: te dwa kolory działają **w całej jaskini**.
+- Liczby: 424 siatki (329 bez `fine`), 58,3 tys. trójkątów, światła do 40 st. **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb` (zmienione `waterfall`, `carpet`).
