@@ -9119,3 +9119,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 („Idź do” po ścieżkach, właściciel): każdy marsz idzie po sieci dróg świata (`Logic/RoadNet`), także w obrębie jednej mapy. Skrót tylko, gdy ścieżka jest ponad 2,2× dłuższa (`RoadNet.OFF_ROAD`; właściciel: „2,5× czy ileś, ustal sensownie”; w danych połowa par miejsc ma 1,3×, 3% ponad 1,9×), cel do 700 studów i da się przejść z ominięciem wody, skarp i budynków; teren potworów powyżej poziomu postaci liczy się podwójnie. Cel do 45 studów bez przeszkód: prosto.
 - 2026-12-25: skróty przełęczami i tunelami ważą 4× zamiast 3× (`MapRoute.SHORTCUT_COST`), bo drogi do przełęczy liczą się teraz naprawdę, a nie po prostej.
+
+## Mapa świata: jeden malowany świat (2026-12-25)
+- Mapa (M): jedno płótno całego świata dla każdego zbliżenia; płótna krain, sąsiednie kwadraty i mgła usunięte. Jaskinie
+  i lochy zostają na `WorldMap/Canvas`. Z daleka MIASTO i krainy, średnio miejsca, z bliska NPC (`Logic/WorldAtlas`).
+- Krainy, nazwy i poziomy widać od razu; łowiska, jaskinie, bossów i kryjówki odkrywa się po drodze
+  (`character.foundPlaces`, `RegionWatcherService`). Stara postać dostaje raz `map:<kraina>` z `visitedMaps`.
+- Podpis „Następny: 14:00” przy śpiącym bossie świata schodzi z mapy (zostaje na karcie).

@@ -818,3 +818,6 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
   teksty `look.outfit.<id>` i `cosmetic.outfit_start_<nazwa>`; `starty.py maps`, `board` (przegląd), `pack` → Import 3D → `tools/studio/import_dyes.luau`;
   kafelek `tools/postac/kafle_startowe.py` i wgranie arkusza `ui_starters_*`.
 - **Droga / ścieżka świata** (2026-12-25): wpis w `roads` krainy (`Data/Areas/<mapa>`, `Data/Lands/<ziemia>`), ulicy (`Data/Town`) albo przejścia (`Data/WorldWays`). „Idź do” zobaczy ją samo (`Logic/RoadNet`); koniec drogi ma leżeć na innej drodze (do ok. 10 studów od jej brzegu), inaczej trasa dochodzi do niej na przełaj. `lune run tests/run.luau roadnet`.
+- **Obraz mapy świata**: narysuj `tools/worldmap/paint.py`, wgraj, wpisz id w `Data/WorldPicture` (`overview`, `tiles`,
+  `city`; ramka tylko tam). Puste `overview` = rysunek zastępczy z danych.
+- **Znak na mapie świata**: `Logic/WorldAtlas.marks` + wygląd w `WorldMap/Atlas.look`; `secret` = trzeba go odkryć.
