@@ -93,7 +93,7 @@ function WeaponWork.of(itemType: string, lo: Vec, hi: Vec, marks: Data.Marks?, e
 	local work = sound(exact)
 	local across = if work then work.width else math.max(hi[1] - lo[1], hi[3] - lo[3])
 	if itemType == "spear2h" and across > Data.HALBERD then
-		itemType = "axe2h"
+		itemType = "halberd"
 	end
 	local base = WeaponFx.seatOf(itemType)
 	local rule = Data.RULES[itemType] or Data.RULES.sword1h
@@ -252,15 +252,18 @@ local function hafted(seat: WeaponFx.Seat): boolean
 	return seat.form == "head" or seat.form == "spear" or seat.form == "staff"
 end
 
--- The layer `l` of an effect on this weapon: its size and the height its particles fly to against Data/CosmeticStyles.
-function WeaponWork.layer(seat: WeaponFx.Seat, l: CosmeticStyles.Layer): (number, number)
+-- The layer `l` of an effect on this weapon: its size and speed against Data/CosmeticStyles, and studs per second squared
+-- its particles rise more.
+function WeaponWork.layer(seat: WeaponFx.Seat, l: CosmeticStyles.Layer): (number, number, number)
 	local size = WeaponWork.motes(seat)
 	local short = seat.form == "blade" and seat.to - seat.from < Data.SHORT
 	if l.flare and (hafted(seat) or short) then
 		local more = if seat.size < Data.SMALL.size then Data.SMALL.more else 1
-		return size * l.flare * more, Data.TONGUE * more
+		return size * l.flare * more, Data.TONGUE * more, 0
+	elseif seat.size < Data.SMALL.size and l.light >= 1 and not l.sign and not l.locked then
+		return size * Data.SMALL.lit, 1, Data.SMALL.lift
 	end
-	return size * (if seat.form == "bow" then l.bow or 1 else 1), 1
+	return size * (if seat.form == "bow" then l.bow or 1 else 1), 1, 0
 end
 
 -- How much of a glow is left on this weapon (Data/CosmeticStyles Glow.haft): one mesh has one glow, so a lit haft would be

@@ -14,6 +14,8 @@ Właściciel, 2026-12-25: „Aury itp muszą być dostosowane pod bronie”.
   zły wiersz = pomiar jak dotąd. Druga siatka „Ornament” nie jest mierzona i nie świeci.
 - (v2) Ogień (`flare` w `CosmeticStyles`) przy głowicy na drzewcu i na ostrzu krótszym niż 1,8 studa jest 1,4 raza większy i leci wyżej,
   przy małych efektach jeszcze 1,3 raza; drzewce świeci w 60% (`glow.haft`). Smuga ciosu od 55% ostrza (kostur: od 40% głowicy).
+- (v2) Na małej broni (efekt poniżej 0,8: sztylet, krótki miecz, różdżka, berło) gwiazdki, płatki i światełka pozostałych efektów są
+  1,6 raza większe i unoszą się nad ramię (`SMALL`).
 - (v2) Włócznia z głową szerszą niż 0,85 studa to halabarda: efekt jak na toporze dwuręcznym.
 - Świecąca kopia broni rośnie o stały margines z każdej strony, nie o procent długości.
 

@@ -50,6 +50,7 @@ WeaponWork.RULES = table.freeze({
 	scepter = rule(1.3, 0.2, 0.4, 0.65),
 	wand = rule(1.4, 0.18, 0.4, 0.32),
 	axe2h = rule(0.75, 0.22, 0.4, 1.9),
+	halberd = rule(0.75, 0.22, 0.4, 1.5), -- a spear2h over HALBERD
 	hammer2h = rule(0.66, 0.18, 0.36, 1.5),
 	staff = rule(1.2, 0.13, 0.3, 0.85),
 	runestaff = rule(1.3, 0.13, 0.32, 0.8),
@@ -65,7 +66,7 @@ WeaponWork.RULES = table.freeze({
 	relic = rule(0, 0, 1, 1.1),
 } :: { [string]: Rule })
 
--- a spear whose head is wider than this (studs) is a halberd: its effect sits on it as on the head of a great axe
+-- a spear whose head is wider than this (studs) is a halberd: its effect sits on its head as on an axe's
 WeaponWork.HALBERD = 0.85
 
 WeaponWork.HAND = 0.42 -- studs over the palm that belong to the fist: no effect starts there
@@ -83,7 +84,8 @@ WeaponWork.SWEEP = table.freeze({ blade = 0.55, staff = 0.4 } :: { [string]: num
 -- burns over the shoulder in the game's camera.
 WeaponWork.TONGUE = 2.2
 WeaponWork.SHORT = 1.8
-WeaponWork.SMALL = table.freeze({ size = 0.8, more = 1.3 })
+-- (the lights, stars and leaves of the other effects grow by `lit` there and rise by `lift` studs per second squared)
+WeaponWork.SMALL = table.freeze({ size = 0.8, more = 1.3, lit = 1.6, lift = 3 })
 -- An off-hand joins the weapon's effect with a glow and `share` of its particles (the weapon keeps the rest); it has no
 -- light, solid pieces or burning edge of its own. `veil` = how much of the glow is left on it. A shield glows on its rim
 -- only, so its face stays to see: the copy is `out` studs wider on every side and `thin` of its thickness.

@@ -473,6 +473,7 @@ WeaponFx.SEATS = table.freeze({
 	scepter = seat("head", 0.75),
 	wand = seat("head", 0.75),
 	axe2h = seat("head", 1.15),
+	halberd = seat("head", 1.15),
 	hammer2h = seat("head", 1.15),
 	staff = seat("staff", 1),
 	runestaff = seat("staff", 1.05),

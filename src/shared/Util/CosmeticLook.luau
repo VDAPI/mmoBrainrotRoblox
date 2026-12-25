@@ -805,8 +805,9 @@ local function dressWork(
 	end
 	for _, l in layers do
 		local own = table.clone(l) :: any
-		local scale, high = WeaponWork.layer(hold.seat, l)
+		local scale, high, lift = WeaponWork.layer(hold.seat, l)
 		own.size, own.speed = { l.size[1] * scale, l.size[2] * scale }, l.speed * high
+		own.rise = l.rise + lift
 		own.rate = l.rate * share * (if l.keep then 1 else rate) / #parts
 		for i, part in parts do
 			local e = layerEmitter(own, c1, c2, WEAPON_FX)

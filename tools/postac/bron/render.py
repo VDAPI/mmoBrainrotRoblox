@@ -224,7 +224,7 @@ class Particles(aura.Aura):
 def dressed(layers, work, share, hand=None):
     """The layers as Util/CosmeticLook.dressWork puts them on the working part."""
     out = []
-    for l, (scale, high) in zip(layers, work["layers"]):
+    for l, (scale, high, lift) in zip(layers, work["layers"]):
         if l.get("sign"):
             if hand is None:
                 out.append({**l, "size": [s * scale for s in l["size"]]})
@@ -233,7 +233,7 @@ def dressed(layers, work, share, hand=None):
             up = Vector(p["up"])
             x = up.cross(Vector((0, 0, 1))).normalized()
             spot = Matrix.Translation(p["at"]) @ Matrix((x, up, x.cross(up))).transposed().to_4x4()
-            own = {**l, "place": (spot, p["size"], p["shape"]), "size": [s * scale for s in l["size"]], "speed": l["speed"] * high,
+            own = {**l, "place": (spot, p["size"], p["shape"]), "size": [s * scale for s in l["size"]], "speed": l["speed"] * high, "rise": l["rise"] + lift,
                    "rate": l["rate"] * share * (1 if l.get("keep") else work["rate"]) / len(work["places"])}
             if hand is not None:
                 own["hand"] = hand

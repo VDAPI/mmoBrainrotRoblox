@@ -498,7 +498,7 @@ function PreviewFx.start(
 		local cf = root.CFrame
 		local at: Vector3
 		local vel: Vector3
-		local big = 1 -- its size against the layer's, on a weapon
+		local big, lift = 1, 0 -- its size against the layer's and what it rises more, on a weapon
 		local speed = if l.even then l.speed else rng:NextNumber(l.speed * 0.5, l.speed)
 		if place then
 			at, vel = place, direction(l, root) * speed
@@ -551,7 +551,7 @@ function PreviewFx.start(
 			end
 			local high = 1
 			if hold then
-				big, high = WeaponWork.layer(hold.seat, l)
+				big, high, lift = WeaponWork.layer(hold.seat, l)
 			end
 			vel = direction(l, root) * speed * high
 		else -- core
@@ -591,7 +591,7 @@ function PreviewFx.start(
 			)
 			return
 		end
-		local accel = Vector3.new(0, l.rise, 0)
+		local accel = Vector3.new(0, l.rise + lift, 0)
 		local vary = l.vary or 0
 		local grow = rng:NextNumber(-vary, vary)
 		local m = emit(

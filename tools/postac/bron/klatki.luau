@@ -29,8 +29,8 @@ local function work(of: any, id: string): any
 	local style = CosmeticStyles.get(id, "weapon") :: any
 	local layers = {}
 	for i, l in style.layers do
-		local scale, high = WeaponWork.layer(seat, l)
-		layers[i] = { scale, high }
+		local scale, high, lift = WeaponWork.layer(seat, l)
+		layers[i] = { scale, high, lift }
 	end
 	return {
 		layers = layers,

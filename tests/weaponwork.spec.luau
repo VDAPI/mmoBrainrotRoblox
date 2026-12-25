@@ -214,6 +214,11 @@ describe("WeaponWork", function()
 			local size, high = flame(seat)
 			expect(size >= 1.4 - 1e-6 and high > 2).toBe(true)
 		end
+		-- the stars of the other effects grow and rise off a dagger, and stay as they are on a long blade
+		local star = (CosmeticStyles.get("weapon_vip_starlight", "weapon") :: any).layers[1]
+		local size, _, lift = WeaponWork.layer(dagger, star)
+		expect(size > WeaponWork.motes(dagger) and lift > 0).toBe(true)
+		expect(select(3, WeaponWork.layer(long, star))).toBe(0)
 		expect(WeaponWork.veil(staff, 0.6)).toBe(0.6)
 		expect(WeaponWork.veil(long, 0.6)).toBe(1)
 		local _, foot = WeaponWork.sweep(long)
