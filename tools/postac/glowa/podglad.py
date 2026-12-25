@@ -28,10 +28,16 @@ import wlosy  # noqa: E402
 TEMPLATES = "/mnt/project-files/stroje-warstwowe/szablony"
 
 
-def load_glb(path, root, skin):
-    """An outfit made on body B (its GLB, the figure facing -Y) under the head."""
+def load_glb(path, root, skin, warp=None):
+    """An outfit made on body B (its GLB, the figure facing -Y) under the head; `warp` (cialo_k.Warp) puts it on the woman's body."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
+    bpy.context.view_layer.update()
+    for ob in set(bpy.data.objects) - before if warp else ():
+        if ob.type == "MESH":
+            for mod in ob.modifiers:
+                mod.show_viewport = mod.show_render = False
+            warp.mesh(ob, ob.name.split(".")[0][5:] if ob.name.startswith("Body_") else None)
     for ob in set(bpy.data.objects) - before:
         if ob.parent is None:
             ob.parent = root
@@ -54,6 +60,7 @@ def main():
     a.add_argument("--skin", default="#D6A57C")
     a.add_argument("--eyes", default="#6B4A2E")
     a.add_argument("--outfit")
+    a.add_argument("--body", default="b", help="b, or a woman's shape of cialo_k.SHAPES (k3)")
     a.add_argument("--views", default="glowa")
     a.add_argument("--name")
     a.add_argument("--size", type=int, default=420)
@@ -98,9 +105,17 @@ def main():
         for n, m in skins.items():
             v, nor, uv, q = m.build_face(o.face)
             scena.wear(scena.mesh(n, v, q, nor, uv), m.material(color))
-        _, root = scena.body(TEMPLATES, skin)
+        warp = None
+        if o.body != "b":
+            sys.path.insert(0, os.path.dirname(HERE))
+            import cialo_k
+            warp = cialo_k.Warp(o.body)
+        b, root = scena.body(TEMPLATES, skin, warp)
         if o.outfit:
-            load_glb(o.outfit, root, skin)
+            load_glb(o.outfit, root, skin, warp)
+            if warp:  # the outfit's file brings the parts of the body it leaves bare
+                for ob in b.parts.values():
+                    ob.hide_render = True
         scena.studio(res=res, samples=samples)
 
     n = o.size
