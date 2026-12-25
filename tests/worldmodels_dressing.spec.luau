@@ -41,7 +41,7 @@ local FIRES = { zarnik = true, zarzewie = true, palenisko = true, misa = true }
 -- Another model reaching this far from its middle at most (the largest places: 200).
 local FAR = 260
 -- Every piece standing (pinned: a phone pays for each).
-local PIECES = 66
+local PIECES = 63
 
 type Host = { entry: any, pieces: { any }, ox: number, oz: number }
 
@@ -328,7 +328,7 @@ describe("World models: the dressing of the monsters' seats", function()
 			end
 			return nil
 		end)).toEqual({})
-		-- (the floors only show that the walks were checked; 2026-12-25: 66 pieces stand, not 88)
+		-- (the floors only show that the walks were checked; 2026-12-25: 63 pieces stand, not 88)
 		expect({ walks > 45, elites > 30 }).toEqual({ true, true })
 	end)
 
