@@ -1381,7 +1381,7 @@ def leafage(c, r, rr, base):
     tmp = bmesh.new()
     bmesh.ops.create_icosphere(tmp, subdivisions=1, radius=1.0)
     rot = Matrix.Rotation(rr.uniform(0, 6.28), 3, 'Z') @ Matrix.Rotation(rr.uniform(0, 1), 3, 'X')
-    at = [c + Vector(((rot @ v.co).x * 1.15, (rot @ v.co).y, (rot @ v.co).z * 0.72)) * r * rr.uniform(0.72, 1.22) for v in tmp.verts]
+    at = [c + Vector(((rot @ v.co).x * 1.35, (rot @ v.co).y, (rot @ v.co).z * 0.72)) * r * rr.uniform(0.72, 1.22) for v in tmp.verts]
     for f in tmp.faces:
         q = [at[v.index] for v in f.verts]
         nz = (q[1] - q[0]).cross(q[2] - q[0]).normalized().z
@@ -1410,8 +1410,10 @@ def root_gate(x, y, half, h, yaw):
             f = P[0] + Vector((0, 0, 1.2))
             vine('Brama', 'kora', [f + Vector((0, 0, 2.2)), f + Vector((math.cos(a) * 2.2, math.sin(a) * 2.2, 0.7)), f + Vector((math.cos(a) * 4.0, math.sin(a) * 4.0, -0.8))], 0.75, 0.25, 4, 3)
         # leaves: small ragged clumps one over another along the bough's end, loose sprays at their rim
-        for q, (k, r_) in enumerate(((9, 1.0), (10, 1.35), (11, 1.6), (12, 1.3), (13, 1.65), (13, 1.05), (14, 1.35))):
+        for q, (k, r_) in enumerate(((9, 0.95), (10, 1.2), (11, 1.35), (12, 1.15), (13, 1.35), (13, 0.95), (14, 1.2))):
             o = Vector((rr.uniform(-1.3, 1.3), rr.choice((-1, 1)) * rr.uniform(0.35, 1.25), rr.uniform(0.2, 1.3) + 0.25 * (q % 2)))
+            if k == 14:                                                # (round the bough's cut end)
+                o = Vector((0, 0, 0.1))
             leafage(pts[k] + o, r_, rr, ('liscie_b', 'liscie_a', 'liscie_c')[(q + sg) % 3])
         for k, dr in ((8, 3.2), (10, 2.0)):
             hang_lamp(pts[k] - Vector((0, 0, 0.8)), dr, 1.0, 'grzyb')

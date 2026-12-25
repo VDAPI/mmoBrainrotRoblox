@@ -14,9 +14,18 @@
 - Kto tu mieszka: w danych gry to miejsce nie ma obozu, potworów, NPC ani zadania (nie leży w żadnym obszarze łowieckim).
   Mieszkańcy to leśny lud z v02. Zepsutym odpowiednikiem jest Prastare Drzewo w obszarze `duskwood_heart`.
 
+## Druga runda po krytyku (ocena 84)
+- **Jelenie**: nogi wchodzą w tułów szeroką łopatką i udem (`vine` z promieniem dla każdego punktu), klatka piersiowa pełna.
+- **Znaki na kamieniach** (`SIGNS`): liść ze zwiniętą żyłką, pęd zwinięty nad nasionem, kropla soku. Same krzywe, każdy
+  niesymetryczny; żadnych run. Kamień przy zachodnim korzeniu patrzy teraz na drogę. Okna mają dwie wygięte gałązki zamiast krzyżaka.
+- **Łuk od południa**: 14 małych, nachodzących na siebie kęp z ostrymi listkami (`leafage`) zamiast czterech gładkich brył.
+- **Mech** na korzeniach i u stóp pnia jest cięty w poprzek ścian krętą linią (`mossy`), poduszki mchu mają nierówny brzeg.
+- **Żyły soku** (`build_veins`) rosną znad bramy, rozwidlają się i kończą w świecących dziuplach; leżą na korze.
+- Kolizja (199 brył), światła, wolne miejsca i przejścia bez zmian. Oszczędności: spód i wierzch konarów w koronie, czubek korony.
+
 ## Pliki i miary
-- `build.py --glb --out <ścieżka>/v03`, `montage.py v03 "30 357"`, `v03.glb`, `v03_1..4.png`, `v03_montaz.png`.
-- 30 357 trójkąty, 71 siatek (największa 2 654), 158 × 178 st., wysokość 121. Początek, kierunek i wysokość podstawy bez zmian.
+- `build.py --glb --out <ścieżka>/v03`, `montage.py v03 "31 921"`, `v03.glb`, `v03_1..4.png`, `v03_montaz.png`.
+- 31 921 trójkątów, 71 siatek (największa 2 776), 158 × 178 st., wysokość 121. Początek, kierunek i wysokość podstawy bez zmian.
 - Nazwy `<Grupa>_<Kolor>__<Materiał>`, grupy: Drzewo, Korzenie, Korona, Lud, Poszycie, Latarnie.
 - Kolizja z listy `SOLIDS` w `build.py` (199 brył): ściana komory, korzenie z przejściami pod łukami, rampy schodów, galeria z poręczą.
 
