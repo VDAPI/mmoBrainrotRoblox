@@ -159,7 +159,7 @@ local function approach(K: LandKit.Kit, road: { number })
 			if i == 3 then
 				Props.brazier(bp, 0, y + 1.3, 0, Props.ICEFIRE, "shell")
 			else
-				-- a knight on his plinth under a crust of ice, his sword before him
+				-- a knight on his plinth under a crust of ice, his spear at his side
 				bp:box(1.9, 2.6, 1.3, 0, y + 2.6, 0, o(Props.frostStone, "shell", { q = false }))
 				bp:box(2.4, 2.6, 1.6, 0, y + 5.1, 0, o(Props.frostStone, "shell", { q = false }))
 				bp:box(1.4, 1.5, 1.4, 0, y + 7.2, 0, o(Props.paleStone, "shell", { q = false }))
@@ -171,7 +171,7 @@ local function approach(K: LandKit.Kit, road: { number })
 					tag = "glow",
 					jitter = 0,
 				})
-				bp:box(0.4, 5.2, 0.7, 0, y + 3.8, -1.4, o(Props.iron, "detail", { col = false }))
+				bp:box(0.35, 8, 0.35, 1.7, y + 5.2, -0.4, o(Props.iron, "detail", { col = false }))
 				Props.snowCap(bp, 0, y + 8, 0, 2.6, 2.2)
 				Props.icicles(bp, 0, y + 4, -0.9, 2.6, 4, 1)
 			end
