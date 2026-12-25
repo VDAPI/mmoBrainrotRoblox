@@ -94,13 +94,13 @@ for b in (138, 42, 166):
     ring('pipes', 4, b, 60, s=[1.15, 1, 1.05])
 for b, g in ((120, 'cluster_02'), (24, 'cluster')):
     ring(g, 4, b, 60, s=1.1)
-ring('icewall', 4, 207, 54.2, s=[1, .6, .93], y=-.3); ring('icedrake', 4, 207, 54.2, s=[1, .6, .93], y=-.3, lights=[((0, -13, 13), TEAL, 30, 1.0)]); ring('pipes', 4, 322, 62, s=[1.2, 1, .95], fine=True)
+ring('icetomb', 4, 207, 54.2, y=-.3, lights=[((-5, -14, 15), PALE, 32, 1.5)]); ring('pipes', 4, 322, 62, s=[1.2, 1, .95], fine=True)
 put('floes', -170, 262, 0, 1.2); put('floes', -126, 250, 100, 1.1)
 
 # 5 the Wyrm Burrows ----------------------------------------------------------------------------------------------------
 ring('burrow', 5, 353, 57, 0, [2.2, 1.62, 1.88], [((4, -11, 13), VIOLET, 40, 2.6), ((1.5, 5.6, 11), DEEP, 28, 1.1)])  # one great hole: never two of a size side by side; a faint light deep in it
-ring('burrow', 5, 231, 63, 8, [1.24, 1.2, 1.08], [((4, -17, 13), TEAL, 38, 1.7)])  # the other end of the burrow, at the way in: it lies behind the player who looks at the great one
-ring('shedskin_02', 5, 231, 62, 8, 1.1, y=.05)  # a younger one's skin, on the other side of its hole
+ring('burrow', 5, 231, 63, 8, [1.24, 1.2, 1.08], [((4, -20, 15), PALE, 38, 1.3)])  # the other end of the burrow, at the way in: it lies behind the player who looks at the great one
+ring('digger', 5, 231, 62, 8, 1.12, y=-.1)  # not a second skin: the wyrm that shed it, gone head first into the ice
 ring('shedskin', 5, 353, 54, s=1.25, y=.05, lights=[((-20, -22, 14), DAY, 36, 1.2)]); ring('cluster_02', 5, 40, 61, s=1.3)
 put('mouth_02', 22, -209, W, [1.06, 1, 1.02]); put('mouth', 82, -139, -153.4, [1.06, 1, 1.02])
 ring('gnawed', 5, 289, 60, s=.98)

@@ -620,6 +620,35 @@ models.cave_heart_cradle_01 = {
 		{ -17, -7.5, -1, 10.5, -3.5, 14 },
 	},
 } :: any
+models.cave_heart_digger_01 = {
+	meshes = {
+		{
+			n = "cave_heart_digger_01_drift__Snow",
+			part = "drift",
+			c = { -2.661, -8.735, 1.358 },
+			s = { 33.73, 10.079, 5.021 },
+			color = "#8195AA",
+			m = "Snow",
+		} :: any,
+		{
+			n = "cave_heart_digger_01_husk__Slate",
+			part = "husk",
+			c = { 4.075, 0.542, 9.399 },
+			s = { 24.093, 26.898, 16.925 },
+			color = "#2F4A78",
+			m = "Slate",
+		} :: any,
+		{
+			n = "cave_heart_digger_01_pearl__Slate",
+			part = "pearl",
+			c = { 4.219, 0.388, 11.91 },
+			s = { 24.381, 27.207, 24.198 },
+			color = "#8299BE",
+			m = "Slate",
+		} :: any,
+	},
+	collide = {},
+} :: any
 models.cave_heart_druse_01 = {
 	meshes = {
 		{
@@ -904,55 +933,42 @@ models.cave_heart_icearms_01 = {
 		{
 			n = "cave_heart_icearms_01_banner__Fabric",
 			part = "banner",
-			c = { -5.493, -1.188, 9.095 },
-			s = { 11.139, 2.024, 15.857 },
+			c = { -6.644, -2.799, 9.03 },
+			s = { 11.081, 3.077, 15.812 },
 			color = "#7C3A38",
 			m = "Fabric",
 		} :: any,
 		{
+			n = "cave_heart_icearms_01_deep__Ice",
+			part = "deep",
+			c = { -0.724, -0.357, 2.582 },
+			s = { 35.02, 11.624, 17.29 },
+			color = "#1D4A7C",
+			m = "Ice",
+		} :: any,
+		{
+			n = "cave_heart_icearms_01_mid__Ice",
+			part = "mid",
+			c = { -1.521, -4.847, 0.445 },
+			s = { 25.969, 5.126, 12.509 },
+			color = "#2F83A8",
+			m = "Ice",
+		} :: any,
+		{
 			n = "cave_heart_icearms_01_silver__Metal",
 			part = "silver",
-			c = { 0.7, -0.752, 14.08 },
-			s = { 24.918, 8.53, 27.447 },
+			c = { -2.126, -1.765, 12.908 },
+			s = { 24.742, 9.769, 25.667 },
 			color = "#A9B9C9",
 			m = "Metal",
 		} :: any,
 		{
 			n = "cave_heart_icearms_01_wood__Wood",
 			part = "wood",
-			c = { -0.814, -0.646, 13.02 },
-			s = { 25.018, 7.905, 21.356 },
+			c = { -1.619, -1.72, 11.654 },
+			s = { 23.865, 9.279, 19.609 },
 			color = "#54392A",
 			m = "Wood",
-		} :: any,
-	},
-	collide = {},
-} :: any
-models.cave_heart_icedrake_01 = {
-	meshes = {
-		{
-			n = "cave_heart_icedrake_01_back1__Neon",
-			part = "back1",
-			c = { -1, 4.808, 13 },
-			s = { 36, 0.782, 28 },
-			color = "#0D3357",
-			m = "Neon",
-		} :: any,
-		{
-			n = "cave_heart_icedrake_01_back2__Neon",
-			part = "back2",
-			c = { -1.492, 2.82, 12.839 },
-			s = { 25.704, 4.739, 20.159 },
-			color = "#175678",
-			m = "Neon",
-		} :: any,
-		{
-			n = "cave_heart_icedrake_01_shade__Slate",
-			part = "shade",
-			c = { 1.833, 1.7, 8.126 },
-			s = { 33.465, 3, 35.612 },
-			color = "#0C1826",
-			m = "Slate",
 		} :: any,
 	},
 	collide = {},
@@ -962,9 +978,17 @@ models.cave_heart_icehoard_01 = {
 		{
 			n = "cave_heart_icehoard_01_deep__Ice",
 			part = "deep",
-			c = { -0.974, 0.268, 11.313 },
-			s = { 31.235, 10.264, 25.362 },
+			c = { 0.976, -2.321, 10.759 },
+			s = { 42.23, 15.443, 26.471 },
 			color = "#1D4A7C",
+			m = "Ice",
+		} :: any,
+		{
+			n = "cave_heart_icehoard_01_gem__Ice",
+			part = "gem",
+			c = { 2.09, -1.213, 10.666 },
+			s = { 6.548, 6.262, 3.004 },
+			color = "#D8F4F2",
 			m = "Ice",
 		} :: any,
 		{
@@ -978,8 +1002,8 @@ models.cave_heart_icehoard_01 = {
 		{
 			n = "cave_heart_icehoard_01_goldl__Metal",
 			part = "goldl",
-			c = { -1.286, -1.063, 6.118 },
-			s = { 29.63, 14.77, 16.436 },
+			c = { -1.286, -1.063, 6.097 },
+			s = { 29.63, 14.77, 16.394 },
 			color = "#CF9A40",
 			m = "Metal",
 		} :: any,
@@ -994,37 +1018,102 @@ models.cave_heart_icehoard_01 = {
 	},
 	collide = {},
 } :: any
+models.cave_heart_icetomb_01 = {
+	meshes = {
+		{
+			n = "cave_heart_icetomb_01_deep__Ice",
+			part = "deep",
+			c = { -0.698, 0.551, 17.406 },
+			s = { 65.404, 13.569, 42.389 },
+			color = "#1D4A7C",
+			m = "Ice",
+		} :: any,
+		{
+			n = "cave_heart_icetomb_01_drk1__Slate",
+			part = "drk1",
+			c = { -1.511, -0.218, 13.775 },
+			s = { 38.978, 12.382, 26.449 },
+			color = "#1C3247",
+			m = "Slate",
+		} :: any,
+		{
+			n = "cave_heart_icetomb_01_drk2__Slate",
+			part = "drk2",
+			c = { 0.1, -1.354, 9.086 },
+			s = { 33.12, 9.699, 16.812 },
+			color = "#456C8C",
+			m = "Slate",
+		} :: any,
+		{
+			n = "cave_heart_icetomb_01_drk3__Slate",
+			part = "drk3",
+			c = { -1.291, -2.255, 10.018 },
+			s = { 36.138, 7.778, 18.223 },
+			color = "#7298AF",
+			m = "Slate",
+		} :: any,
+		{
+			n = "cave_heart_icetomb_01_edge__Ice",
+			part = "edge",
+			c = { 1.304, -0.13, 17.406 },
+			s = { 60.397, 14.893, 42.389 },
+			color = "#BFEFF5",
+			m = "Ice",
+		} :: any,
+		{
+			n = "cave_heart_icetomb_01_mid__Ice",
+			part = "mid",
+			c = { -9.474, 0.637, 16.42 },
+			s = { 47.853, 13.397, 37.16 },
+			color = "#2F83A8",
+			m = "Ice",
+		} :: any,
+		{
+			n = "cave_heart_icetomb_01_navy__Ice",
+			part = "navy",
+			c = { 0, 1.498, 15.134 },
+			s = { 66, 11.32, 36.268 },
+			color = "#12294F",
+			m = "Ice",
+		} :: any,
+	},
+	collide = {
+		{ -31, -4.2, -1, -12, 6, 20 },
+		{ -12, -2.8, -1, 12, 4, 20 },
+		{ 12, -2.6, -1, 27, 6, 18 },
+	},
+} :: any
 models.cave_heart_icewall_01 = {
 	meshes = {
 		{
 			n = "cave_heart_icewall_01_deep__Ice",
 			part = "deep",
-			c = { -0.757, -0.216, 15.629 },
-			s = { 65.066, 19.094, 36.896 },
+			c = { -0.747, 0.771, 15.554 },
+			s = { 64.819, 17.12, 37.046 },
 			color = "#1D4A7C",
 			m = "Ice",
 		} :: any,
 		{
 			n = "cave_heart_icewall_01_edge__Ice",
 			part = "edge",
-			c = { -0.757, -0.229, 17.855 },
-			s = { 65.066, 19.067, 41.689 },
+			c = { -0.747, 0.333, 17.851 },
+			s = { 64.819, 17.942, 41.696 },
 			color = "#BFEFF5",
 			m = "Ice",
 		} :: any,
 		{
 			n = "cave_heart_icewall_01_mid__Ice",
 			part = "mid",
-			c = { -0.925, -0.216, 11.663 },
-			s = { 64.73, 19.094, 29.192 },
+			c = { -0.835, 0.65, 11.631 },
+			s = { 64.645, 17.36, 29.256 },
 			color = "#2F83A8",
 			m = "Ice",
 		} :: any,
 		{
 			n = "cave_heart_icewall_01_navy__Ice",
 			part = "navy",
-			c = { -0.455, -0.092, 14.792 },
-			s = { 64.462, 18.845, 35.584 },
+			c = { -0.127, 1.836, 14.792 },
+			s = { 63.579, 14.989, 35.584 },
 			color = "#12294F",
 			m = "Ice",
 		} :: any,
@@ -1593,35 +1682,6 @@ models.cave_heart_shedskin_01 = {
 	},
 	collide = {},
 } :: any
-models.cave_heart_shedskin_02 = {
-	meshes = {
-		{
-			n = "cave_heart_shedskin_02_shed2__Fabric",
-			part = "shed2",
-			c = { 12.383, -2.123, 4.038 },
-			s = { 36.385, 28.487, 8.445 },
-			color = "#4F4858",
-			m = "Fabric",
-		} :: any,
-		{
-			n = "cave_heart_shedskin_02_shed__Fabric",
-			part = "shed",
-			c = { 15.184, -3.215, 4.026 },
-			s = { 41.985, 29.201, 8.47 },
-			color = "#B5AB9C",
-			m = "Fabric",
-		} :: any,
-		{
-			n = "cave_heart_shedskin_02_shedl__Fabric",
-			part = "shedl",
-			c = { 14.782, -5.001, 4.107 },
-			s = { 36.443, 32.871, 8.308 },
-			color = "#D2C8B4",
-			m = "Fabric",
-		} :: any,
-	},
-	collide = {},
-} :: any
 models.cave_heart_shells_01 = {
 	meshes = {
 		{
@@ -2078,8 +2138,8 @@ models.cave_heart_treasure_01 = {
 		{
 			n = "cave_heart_treasure_01_wood__Wood",
 			part = "wood",
-			c = { -0.584, -0.269, 6.146 },
-			s = { 9.185, 6.433, 7.65 },
+			c = { -1.465, -0.182, 6.146 },
+			s = { 7.425, 6.259, 7.65 },
 			color = "#54392A",
 			m = "Wood",
 		} :: any,

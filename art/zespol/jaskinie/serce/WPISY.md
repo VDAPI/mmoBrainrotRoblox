@@ -118,3 +118,11 @@ Gdzie ta część mówi co innego niż wyżej, obowiązuje ta część.
 - `build.py`: `turn_out()` i `cull()` (jak w Norze) usuwają ściany, których nie widać; kolosy i modele ze szkłem są z tego wyłączone (`NO_CULL`).
 - **Import**: `do_importu/cave_pack_heart_01.glb` od nowa, razem z kodem i terenem.
 - Liczby: 127 ustawień, 427 siatek, bez `fine` 332, 59 305 unikalnych trójkątów, 31 świateł (sale 1–8: 3, 5, 4, 3, 4, 4, 4, 4).
+
+### R09, poprawki po krytyku (ma pierwszeństwo przed sekcją wyżej)
+- **Sala 4**: `icewall` + `icedrake` → jeden model `icetomb`: osunięte płyty lodu, poszarpana wnęka (nie owal, bez sopli i kryształów z sal 6 i 8), w niej zwinięty śpiący smok (bryła, trzy odcienie łupka `drk1`–`drk3`, pysk i oko zamknięte), przed zadem jaśniejsza pęknięta płyta. Tło bez Neonu. Żyła rudy (-184; 205) stoi wolna między płytami.
+- **Sala 5**: `shedskin_02` → `digger`: żywy wij wszedł głową w norę, na wierzchu został ogon z płetwą, obok wyrzucony lód. Druga wylinka usunięta, `shedskin` ma tylko jedną postać. Światło przy tej norze z turkusu na blade.
+- **Sala 6**: korona obrócona, wypełniona monetami, jasny kamień pod każdym zębem (nowa część `gem` w `icehoard`); ta sama korona w `hoard` i `treasure`.
+- **Sala 8**: tarcze, włócznie i topór wrośnięte w garby lodu od dna wnęki; zakrzywione ostrze zdjęte. `icewall` stoi już tylko w salach 6 i 8, sople i część kryształów wyszły z niego do `icehoard`.
+- Usunąć ze Studia: `cave_heart_icedrake_01`, `cave_heart_shedskin_02`. Paczka `cave_pack_heart_01.glb` od nowa.
+- Liczby: 126 ustawień, 430 siatek (limit 450), bez `fine` 335 (limit 335, bez zapasu), 59 684 unikalnych trójkątów, 31 świateł.
