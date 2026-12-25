@@ -48,7 +48,16 @@ return {
 		["most_zar"] = "#FF5A14",
 	},
 	transparent = {},
-	shadowless = { "most_lina", "most_lina2", "most_p_ziel", "most_p_krem", "most_p_rdza", "most_ogien", "most_plomien", "most_zar" },
+	shadowless = {
+		"most_lina",
+		"most_lina2",
+		"most_p_ziel",
+		"most_p_krem",
+		"most_p_rdza",
+		"most_ogien",
+		"most_plomien",
+		"most_zar",
+	},
 	collide = {
 		{ kind = "ramp", x = { -7.75, 7.75 }, y = { -31, -23.25 }, z = { -1.57, 0 }, base = -2.17, yaw = -180 },
 		{ kind = "ramp", x = { -7.75, 7.75 }, y = { -23.25, -15.5 }, z = { -2.7, -1.57 }, base = -3.3, yaw = -180 },
