@@ -477,6 +477,15 @@ UiPalette.map = {
 	catBuilding = "#E3C98F", -- owner 2026-12-17: the city's important buildings (town hall, cloth hall...)
 	plate = "#17110C", -- the dark disc behind every map symbol (reads on any terrain)
 	cluster = "#F2E28A", -- the ring of a cluster badge (several symbols in one)
+	-- owner 2026-12-25 (the one world's map): the sea round the world, a boss's plate (cream on dark red), the names
+	sea = "#22393F",
+	bossPlate = "#7A1C18",
+	bossRing = "#F6E3B4",
+	cityRing = "#FFD98A",
+	nameLand = "#FFF1CF",
+	nameCity = "#FFE3A0",
+	nameSub = "#F3E3B8",
+	namePlace = "#FBF1DA",
 }
 
 -- Neutral values: `plain` is an untinted image (ImageColor3 white), `shade` the black of overlays and text strokes.

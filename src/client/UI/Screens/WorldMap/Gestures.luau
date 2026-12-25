@@ -1,6 +1,6 @@
 --!strict
 -- Pointer gestures of the world map (S20, S25): drag to pan (after a few pixels, so taps stay taps), wheel and
--- pinch to zoom, taps on icons and areas (their buttons call `buttonTap`), a tap on empty ground, and a double
+-- pinch to zoom at the pointer, taps on icons (their buttons call `buttonTap`), a tap on empty ground, and a double
 -- tap / long press (touch) that opens the ground menu at that point. Presses that start on a panel drawn over the
 -- map (card, legend, chips) are left to that panel. InputObject.Position and AbsolutePosition share one space, so
 -- the canvas pixel under a press is (position - canvas.AbsolutePosition) / scale.
@@ -27,9 +27,9 @@ export type Props = {
 	View: Frame,
 	Canvas: () -> Canvas.Cached?,
 	Pan: (delta: Vector2) -> (), -- in canvas pixels (zoom 1)
-	Zoom: (delta: number) -> (),
-	PinchStart: () -> number,
-	PinchSet: (index: number) -> (),
+	Zoom: (delta: number, at: Vector2) -> (), -- wheel notches (+ in, - out) at a screen position
+	PinchStart: (at: Vector2) -> (), -- two fingers down, their middle
+	PinchSet: (factor: number, at: Vector2) -> (), -- times closer than at the start, the middle now
 	Select: (entry: Selection) -> (),
 	Ground: () -> (), -- a plain tap on empty ground
 	Menu: (pixel: Vector2) -> (), -- double tap / long press at a canvas pixel
@@ -47,6 +47,7 @@ export type Api = {
 function Gestures.new(scope: Scope, props: Props): Api
 	local view = props.View
 	local dragging = false
+	local pinching = false -- two fingers: the pinch moves the map, not each finger's drag
 	local moved = 0
 	local started = 0
 	local consumed = false
@@ -150,7 +151,7 @@ function Gestures.new(scope: Scope, props: Props): Api
 				return
 			end
 			local position = Vector2.new(input.Position.X, input.Position.Y)
-			if hitTest(position) ~= "map" then
+			if pinching or hitTest(position) ~= "map" then
 				return
 			end
 			dragging = true
@@ -177,11 +178,12 @@ function Gestures.new(scope: Scope, props: Props): Api
 	table.insert(
 		scope,
 		UserInputService.InputChanged:Connect(function(input)
-			if
-				input.UserInputType == Enum.UserInputType.MouseWheel
-				and hitTest(Vector2.new(input.Position.X, input.Position.Y)) == "map"
-			then
-				props.Zoom(if input.Position.Z > 0 then 1 else -1)
+			if input.UserInputType ~= Enum.UserInputType.MouseWheel then
+				return
+			end
+			local position = Vector2.new(input.Position.X, input.Position.Y)
+			if hitTest(position) == "map" then
+				props.Zoom(if input.Position.Z > 0 then 1 else -1, position)
 			end
 		end)
 	)
@@ -202,7 +204,7 @@ function Gestures.new(scope: Scope, props: Props): Api
 			lastPosition = position
 			moved = math.max(moved, (position - pressPosition).Magnitude)
 			local cached = props.Canvas()
-			if moved <= TAP_MOVE or not cached then
+			if moved <= TAP_MOVE or pinching or not cached then
 				return
 			end
 			local factor = scaleOf(cached)
@@ -244,19 +246,22 @@ function Gestures.new(scope: Scope, props: Props): Api
 			end)
 		end)
 	)
-	local pinchStart = 1
 	table.insert(
 		scope,
-		UserInputService.TouchPinch:Connect(function(_, scaleFactor, _, state)
-			if state == Enum.UserInputState.Begin then
-				pinchStart = props.PinchStart()
-				moved = math.huge
-			elseif state == Enum.UserInputState.Change then
-				local target = if scaleFactor > 1.3
-					then pinchStart + 1
-					elseif scaleFactor < 0.75 then pinchStart - 1
-					else pinchStart
-				props.PinchSet(target)
+		UserInputService.TouchPinch:Connect(function(positions, scaleFactor, _, state)
+			local first: Vector2?, second: Vector2? = positions[1], positions[2]
+			if state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then
+				pinching = false
+				dragging = false -- a finger left on the glass does not drag from where the pinch began
+			elseif first and second then
+				local middle = (first + second) / 2
+				if state == Enum.UserInputState.Begin and hitTest(middle) == "map" then
+					pinching = true
+					moved = math.huge
+					props.PinchStart(middle)
+				elseif state == Enum.UserInputState.Change and pinching then
+					props.PinchSet(scaleFactor, middle)
+				end
 			end
 		end)
 	)

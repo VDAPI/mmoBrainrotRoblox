@@ -42,6 +42,7 @@ export type Kind =
 	| "npc"
 	| "cave"
 	| "lair"
+	| "node" -- a gathering place, from the map's own sketch (UI/Screens/WorldMap/World), never in `marks`
 
 export type Mark = {
 	key: string, -- "<kind>:<id>"
@@ -84,6 +85,7 @@ local WEIGHT: { [Kind]: number } = table.freeze({
 	cave = 38,
 	lair = 36,
 	npc = 20,
+	node = 5,
 }) :: any
 
 function WorldAtlas.tierAt(scale: number): number
@@ -264,7 +266,7 @@ local function collect(): { Mark }
 		tunnels[way.id] = way.tunnel == true
 	end
 	for _, pass in WorldMapView.passes() do
-		local mark = add("pass", pass.id, pass.from, pass.x, pass.z, `way.{pass.id}.name`, 2)
+		local mark = add("pass", pass.id, pass.from, pass.x, pass.z, `worldmap.pass.{pass.id}`, 2)
 		if mark then
 			mark.lv, mark.category = { pass.level, pass.level }, "pass"
 			mark.art = if tunnels[pass.id] then "mapa/map_cave" else "hudicons/guide"
@@ -320,7 +322,17 @@ export type View = {
 	width: ((text: string, size: number) -> number)?, -- width of a line of text
 	level: number?, -- the character's: hunting grounds made for it come first
 }
-export type Label = { x: number, y: number, w: number, h: number, size: number, sub: string?, short: boolean? } -- centre, screen pixels
+-- centre, screen pixels; `short`: the second line alone
+export type Label = {
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	size: number,
+	name: string,
+	sub: string?,
+	short: boolean?,
+}
 export type Shown = {
 	mark: Mark,
 	x: number, -- the icon's centre on screen (the true place)
@@ -391,6 +403,8 @@ local function iconSize(mark: Mark, tier: number): number?
 		return 44
 	elseif mark.kind == "npc" then
 		return 24
+	elseif mark.kind == "node" then
+		return 20
 	elseif mark.kind == "area" and not mark.party then
 		return 28
 	end
@@ -469,7 +483,7 @@ function WorldAtlas.layout(
 			if sub then
 				w, h = math.max(w, widthOf(sub, subSize)), h + subSize * 1.15
 			end
-			label = { x = 0, y = 0, w = w, h = h, size = text, sub = sub }
+			label = { x = 0, y = 0, w = w, h = h, size = text, name = name, sub = sub }
 		end
 		if not size then
 			-- the name of a ground stands in the part of it the view shows
@@ -530,7 +544,7 @@ function WorldAtlas.layout(
 		local function place(label: Label?)
 			for ring, step in STEPS do
 				for turn = 0, if ring == 1 then 0 else AROUND - 1 do
-					if placed or (mark.kind == "npc" and ring > 1) then
+					if placed or ((mark.kind == "npc" or mark.kind == "node") and ring > 1) then
 						break
 					end
 					local a = turn * 2 * math.pi / AROUND
