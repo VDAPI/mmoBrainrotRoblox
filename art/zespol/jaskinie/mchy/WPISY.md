@@ -135,3 +135,24 @@ Sekret W21 z QueenAltar (mroźny amulet, `laki.md` 4.5) ma nowy model `amulet` p
 - Oba `rock_hang` zdjęte z sali (odstawały od stropu), `shrooms` przy domu niższe (0,86), nie wchodzą w stożki stropu.
 - Liczby: 428 siatek (324 bez `fine`), 58 274 trójkąty, światła do 40 st. **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb`
   (zmienione `waterfall`, `carpet`, `home`, `scouts`).
+
+## Szósta poprawka (R09, gałąź `mchy-r09`): druga strona sal 1, 4, 5 i drobne w 8
+- **Sala 1, nowy model `mouth`** za portalem wyjścia (−393; 0): dwa stare korzenie splecione w łuk, omszałe głazy, woda w nierównych strugach i wielki
+  grzyb z rodziny „Starego Kapelusza”. Światło łuku 27 × 19 st. wolne. Siedem jasnych desek to było `MossEntrance` (płaskie tafle zasłony wodnej z
+  silnika): zdjęte, pył i mgła przeszły na nowy model (`LIFE`). Łuk stoi za portalem, więc portal i jego napis zostają z przodu.
+- **Sala 4, nowy model `watch`** (kierunek 207°): strażnica goblinów z bali (oświetlone drzwi, galeria wartownicza pod dachem ze skór, drabina), palisada
+  wzdłuż ściany z lampionami na sznurze, tarcza strzelecka, skóra rozpięta do suszenia, ognisko. Zastępuje drugi szałas `scouts`; ten został tylko w sali 2.
+- **Sala 5, nowy model `lair`** (kierunek 203°): spiżarnia pająka: jedwabny tunel przy ziemi, płachty rozpięte do stropu i ścian, owinięte zdobycze i
+  jaja. Celowo nie jest to kolejna kopia `web` (byłaby czwarta). Kępa `wall` z tej ściany zdjęta, bez przenoszenia.
+- **Sala 8**: siedem jasnych płytek to kły `GoblinMaw` nad bramą bossa (podgląd nie rysuje bramy, więc wyglądały na wiszące). Zostały po starej bramie,
+  dzisiejsza ma własne kły i tarczę: zdjęte.
+- **Czerwień**: `red` #64261F → #80602E (ochra), `red_d` #3A1C18 → #4C321E (rdzawy brąz). Dotyczy wszystkich modeli z tą tkaniną: `avenue` (sale 2, 4, 8),
+  łaty i tarcze w `camp`, koc w `scouts`.
+- **Trójkąty**: końce rur i bryły obrotowe cieńsze niż 0,13 st. kończą się punktem zamiast pierścienia z denkiem (`tube`, `lathe`), znaki trzech tylnych kamieni
+  `shrine` tylko od strony sali, drobne grzybki w `verge` uproszczone. Dzięki temu trzy nowe modele zmieściły się bez zdejmowania czegoś dużego.
+  Kształt modeli sali 2 bez widocznej zmiany.
+- `CaveShapes.byMap.meadows_cave`: dwie nisze na końcu listy (zatoka strażnicy, zatoka spiżarni). Fixture i suma w `terrainprint` odświeżone. Jedna żyła żelaza w sali 4
+  odsunęła się z terenem o 4 st. (−260 → −264; 188), pozostałe bez zmian.
+- Liczby: 431 siatek (332 bez `fine`), 58 683 trójkąty, światła do 40 st., liczba świateł w salach 4 i 5 bez zmian lub mniejsza.
+- **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb` (nowe `mouth`, `watch`, `lair`; zmienione prawie wszystkie pozostałe, więc cała paczka) i nowy
+  `tools/studio/sort_imports.luau` (dwie siatki `mouth` rysowane z obu stron).

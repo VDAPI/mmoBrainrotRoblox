@@ -93,6 +93,8 @@ ring('shrooms', 1, 48, inset=15, s=.72, lights=[((-3, -7, 12), TEAL, 34, .8)])
 ring('rock_column_01', 1, 318, inset=12, s=[1, 1, .74]); ring('rock_boulders_01', 1, 300, inset=9)
 put('curtain', -314, 4, 80, [1.1, 1.2, .8], hang=True)
 
+# R09: the frame of the way out, the first thing seen on turning round (it stands for the dressing's MossEntrance; its middle is the portal's)
+put('mouth', -393, 0, 90, 1, [((3, -5, 7), '#B8FFB0', 36, .7), ((16, -13, 11), HONEY, 34, 1.1)], y=0)
 ring('lantern', 1, 22, 46, s=1.2, lights=[((-2.4, -1.5, 6), WARM, 28, 1.6)])
 
 # 2 the Great Grotto ----------------------------------------------------------------------------------------------
@@ -128,16 +130,18 @@ ring('carpet', 3, 30, 14, s=[1.4, 1.4, 1])
 # 4 the goblin barracks ---------------------------------------------------------------------------------------------
 ring('camp', 4, 90, 55, s=[1.5, 1.2, 1.3], dy=.3, lights=[((0, -13, 5), WARM, 40, 3.2), ((-14, -9, 7), HONEY, 34, 1.8), ((14, -9, 7), HONEY, 34, 1.8)])
 ring('avenue', 4, 38, 50, s=[.72, .6, .85], lights=[((15, -2, 9), WARM, 28, 1.6)])
-ring('scouts', 4, 163, 45, s=1.15, lights=[((4.2, -4, 5), WARM, 30, 1.8)])
+# R09: the guard post fills the wall across from the camp (before: a second lean-to of the scouts)
+ring('watch', 4, 207, 54, s=1, lights=[((1, -11, 9), WARM, 40, 2.6)])
 ring('rock_column_01', 4, 305, 57, s=[1, 1, .6])
 walls(4, (330,), .9, 6); ring('carpet', 4, 300, 22, s=[1.3, 1.3, 1])
 
 # 5 the Queen's nest --------------------------------------------------------------------------------------------------
-ring('web', 5, 307, 66, s=[1.35, 1.1, 1.14], lights=[((8, 2, 11), TEAL, 36, .85), ((0, -8, 6), '#B6E88A', 30, 1.2), ((-14, -11, 16), PALE, 30, 1.0)])
+ring('web', 5, 307, 66, s=[1.35, 1.1, 1.14], lights=[((8, 2, 11), TEAL, 36, .85), ((0, -8, 6), '#B6E88A', 32, 1.3)])
 ring('rock_column_02', 5, 274, 60, s=[1.1, 1.1, .8]); ring('rock_column_01', 5, 338, 60, s=[1.1, 1.1, .8]); ring('rock_boulders_02', 5, 262, 57)
 ring('lantern', 5, 331, 53, turn=10, s=1.2, lights=[((-2.4, -1.5, 6), WARM, 26, 1.5)])
 ring('amulet', 5, 300, 52, s=1)
-walls(5, (62, 205), .95, 5)
+walls(5, (62,), .95, 5)
+ring('lair', 5, 203, 58, s=1.05, lights=[((5, -9, 12), PALE, 40, 1.3)])
 for b, d in ((285, 28), (20, 32), (150, 30)):
     ring('cocoons', 5, b, d, turn=b, s=[1.2, 1.2, .8], hang=True)
 ring('carpet', 5, 120, 20, turn=30, s=[1.4, 1.4, 1])
