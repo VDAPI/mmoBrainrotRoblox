@@ -30,11 +30,16 @@ Jorund i strażnik zostają na swoich miejscach. Opis v01 niżej dalej obowiązu
 - **Żadnych kresek ani liter** (uwaga krytyka: grupy kresek wyglądały jak ogham): z podwórza, kamieni milowych, stosu,
   tronu, cokołów, szaty Przewodnika, ramion drogowskazu, menhirów i kamieni drogowych zniknęły wszystkie kreski i glify z
   v01; zostały pojedyncze okrągłe ćwieki.
+- **Poprawki po ocenie 87** (2026-12-25): luźne latarnie przed stosem stoją na płytach, nie w nich; `build.py --props` mierzy szczelinę
+  pod każdą luźną rzeczą (przy okazji: tobołki i latarenki Przewodnika tkwiły w cokole, stoją teraz na placu przy krawężniku;
+  środkowe latarnie nosidła wisiały 0.27 nad półką; zgasła latarnia pękniętego strażnika leżała w jego tułowiu). Znak na oparciu
+  tronu to sama spirala wijąca się na zewnątrz wokół ćwieka, bez trzonka (wyglądał jak pastorał). Mech na placu to niskie
+  kępy o postrzępionym brzegu, który zachodzi na sąsiednie płyty, z kilkoma źdźbłami trawy.
 - Drobne błędy v01: przewrócony menhir nie wisi już poza tarasem, stos drewna ma podmurówkę.
 
 ## Technicznie
-- 31 938 trójkątów, 18 obiektów (największa siatka 4 045 po złączeniu w grze), obrys x −78…161, y −75…105, wys. 48.2.
-- `cull_unseen` w `build.py` usuwa ściany, których nikt nie zobaczy (zakopane albo zamknięte w innych bryłach; ~2 400).
+- 31 924 trójkąty, 18 obiektów (największa siatka 4 012 po złączeniu w grze), obrys x −78…161, y −75…105, wys. 48.2.
+- `cull_unseen` w `build.py` usuwa ściany, których nikt nie zobaczy (zakopane albo zamknięte w innych bryłach, spody tuż nad podłożem; ~2 900).
 - `teren_podworza.json`: grunt gry wokół modelu (zrzut `world_audit`, co 2 st.), z niego `T(x, y)` stawia podwórze.
   Po zmianie `flats` podwórza w `Data/Terrain/duskwood` trzeba go zrobić od nowa, inaczej strażnicy zawisną.
 - W grze (commit „wiring”): kolizje `crossroads_collision` (wał gęściej, stopy mniej grzęzną), `clears` dla wraku,

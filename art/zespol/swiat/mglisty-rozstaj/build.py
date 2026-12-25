@@ -24,13 +24,15 @@ heap of stolen lanterns, the elder's seat behind the Elite, a caravan's wreck by
 poses, the Guide's back and the rack's ropes, the four mouths at the ground's level, hidden faces culled (`cull_unseen`).
 The same day, after its second score: no strokes or glyphs anywhere (they read as ogham), single round studs instead; the
 yard's line dim, broken and overgrown, bright only in the last turn; a plain worn stone in the middle of each floor.
+After its third score (87): every loose thing stands on what is under it (`surface`; `--props` lists the gaps), the
+throne's sign a spiral without a stem, the moss in the yard's floor ragged and tufted.
 
 Units: 1 Blender unit = 1 stud. Origin = the junction (the totem's foot) at road level. Blender +Y = game north
 (-Z). Blender Z up, the GLB is Y up. One object per element group (rozstaj_<group>), each with its own material
 slots, object origin = bottom centre; the 1-stud marker cube `world_misty_crossroads_01__ref` sits at the origin.
 The model brings its own ground (the bowl, r 68): terrain must stay under it (see WPISY.md).
 
-    /tmp/bpyenv/bin/python build.py --ver v02 [--no-render] [--samples 24] [--shots 1234] [--nomist]
+    /tmp/bpyenv/bin/python build.py --ver v02 [--no-render] [--samples 24] [--shots 1234] [--nomist] [--props]
 """
 import json
 import math
@@ -150,6 +152,78 @@ class place:
         XF = self.old
 
 
+PROPS = []              # loose things: name, matrix, underside height, footprint half sizes (local), the group they belong to
+
+
+class prop:
+    """with prop(name, bottom, hx, hy): a loose thing standing on something; `--props` measures the gap under each."""
+
+    def __init__(self, name, bottom, hx, hy, c=(0, 0, 0), rot=(0, 0, 0)):
+        self.rec = (name, mtx(c, rot), bottom, hx, hy)
+
+    def __enter__(self):
+        global G
+        self.g = G
+        n, M, z, hx, hy = self.rec
+        PROPS.append((n, XF @ M, z, hx, hy, G))
+        if '--props' in argv:
+            G = 'prop'
+
+    def __exit__(self, *a):
+        global G
+        G = self.g
+
+
+def check_props():
+    """How far each loose thing's underside is over (+) or in (-) the highest surface under its footprint."""
+    from mathutils.bvhtree import BVHTree
+    V, F = [], []
+    for g in BM:
+        if g == 'prop':
+            continue
+        for b in BM[g].values():
+            for f in b.faces:
+                F.append(tuple(range(len(V), len(V) + len(f.verts))))
+                V.extend(v.co.copy() for v in f.verts)
+    tree = BVHTree.FromPolygons(V, F)
+    for n, M, z, hx, hy, g in PROPS:
+        up = (M.to_3x3() @ Vector((0, 0, 1))).normalized()
+        c = M @ Vector((0, 0, z))
+        if up.z < 0.5:      # lying on its side: its lowest edge
+            c = M.translation - Vector((0, 0, hx * M.to_scale().x))
+        gaps = []
+        for i in range(-2, 3):
+            for k in range(-2, 3):
+                p = M @ Vector((hx * i / 2, hy * k / 2, z)) if up.z >= 0.5 else c + Vector((i * 0.2, k * 0.2, 0))
+                hit = tree.ray_cast(p + Vector((0, 0, 1.0)), Vector((0, 0, -1)), 9.0)[0]
+                h = hit.z if hit else -99.0
+                if math.hypot(p.x, p.y) > RMAX:
+                    h = max(h, T(p.x, p.y))
+                gaps.append(p.z - h)
+        flag_ = '  <<<' if min(gaps) < -0.12 or min(gaps) > 0.12 else ''
+        print('PROP %-10s %-12s (%7.1f, %7.1f, %5.2f) gap %.2f .. %.2f%s' % (n, g, c.x, c.y, c.z, min(gaps), max(gaps), flag_))
+
+
+def surface(x, y, r=0.0, groups=('podworze',), under=60.0):
+    """The highest thing already laid under a footprint of radius r (paving, slabs, the bowl's ground or the game's),
+    looking down from the height `under`: what a loose thing stands on."""
+    from mathutils.bvhtree import BVHTree
+    V, F = [], []
+    for b in [b for g in groups for b in BM.get(g, {}).values()]:
+        for f in b.faces:
+            if min((v.co.xy - Vector((x, y))).length for v in f.verts) < 12:
+                F.append(tuple(range(len(V), len(V) + len(f.verts))))
+                V.extend(v.co.copy() for v in f.verts)
+    tree = BVHTree.FromPolygons(V, F) if F else None
+    top = -99.0
+    for q in (0.0, 0.5, 1.0):
+        for i in range(8):
+            px, py = x + q * r * math.cos(math.pi * i / 4), y + q * r * math.sin(math.pi * i / 4)
+            hit = tree and tree.ray_cast(Vector((px, py, under)), Vector((0, 0, -1)))[0]
+            top = max(top, T(px, py) if math.hypot(px, py) > RMAX else -99.0, hit.z if hit else -99.0)
+    return top
+
+
 CUBE_F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
 
 
@@ -260,14 +334,13 @@ def flame(c, s=1.0):
 
 def mini_lantern(c, s=1.0, glass='zimne'):
     """A small lantern standing on its base: only the faces that can be seen (40 triangles)."""
-    with place(c):
-        with scaled(s):
-            box(glass, (0, 0, 0), (0.62, 0.62, 0.9), keep=(2, 3, 4, 5))
-            box('metal', (0, 0, -0.5), (0.86, 0.86, 0.16), keep=(1, 2, 3, 4, 5))
-            for sx in (-1, 1):
-                for sy in (-1, 1):
-                    box('metal', (sx * 0.33, sy * 0.33, 0), (0.13, 0.13, 0.95), keep=(3 if sx > 0 else 5, 4 if sy > 0 else 2))
-            cyl('metal', (0, 0, 0.45), 0.62, 0.55, 4, 0.0, (0, 0, math.pi / 4))
+    with place(c), scaled(s), prop('lantern', -0.58, 0.43, 0.43):
+        box(glass, (0, 0, 0), (0.62, 0.62, 0.9), keep=(2, 3, 4, 5))
+        box('metal', (0, 0, -0.5), (0.86, 0.86, 0.16), keep=(1, 2, 3, 4, 5))
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                box('metal', (sx * 0.33, sy * 0.33, 0), (0.13, 0.13, 0.95), keep=(3 if sx > 0 else 5, 4 if sy > 0 else 2))
+        cyl('metal', (0, 0, 0.45), 0.62, 0.55, 4, 0.0, (0, 0, math.pi / 4))
 
 
 def lantern(c, size=1.0, light=True, glass='zimne'):
@@ -286,42 +359,45 @@ def torch(c, h=5.0):
 
 
 def barrel(c, h=3.0, r=1.15, rot=(0, 0, 0), lid='deski'):
-    M = mtx(c, rot)
-    pts = []
-    for zz, rr_ in ((0, r * 0.85), (h * 0.5, r), (h, r * 0.85)):
-        for i in range(8):
-            a = 2 * math.pi * (i + 0.5) / 8
-            pts.append((rr_ * math.cos(a), rr_ * math.sin(a), zz))
-    hull('beczka', pts, M)
-    for zz, rr_ in ((h * 0.18, r * 0.93), (h * 0.82, r * 0.93)):
-        hull('obrecz', [(rr_ * 1.04 * math.cos(2 * math.pi * (i + 0.5) / 8),
-                         rr_ * 1.04 * math.sin(2 * math.pi * (i + 0.5) / 8), zz + dz)
-                        for i in range(8) for dz in (-0.14, 0.14)], M)
-    hull(lid, [(r * 0.8 * math.cos(2 * math.pi * (i + 0.5) / 8), r * 0.8 * math.sin(2 * math.pi * (i + 0.5) / 8),
-                h + dz) for i in range(8) for dz in (-0.05, 0.04)], M)
+    with prop('barrel', 0.0, r * 0.6, r * 0.6, c, rot):
+        M = mtx(c, rot)
+        pts = []
+        for zz, rr_ in ((0, r * 0.85), (h * 0.5, r), (h, r * 0.85)):
+            for i in range(8):
+                a = 2 * math.pi * (i + 0.5) / 8
+                pts.append((rr_ * math.cos(a), rr_ * math.sin(a), zz))
+        hull('beczka', pts, M)
+        for zz, rr_ in ((h * 0.18, r * 0.93), (h * 0.82, r * 0.93)):
+            hull('obrecz', [(rr_ * 1.04 * math.cos(2 * math.pi * (i + 0.5) / 8),
+                             rr_ * 1.04 * math.sin(2 * math.pi * (i + 0.5) / 8), zz + dz)
+                            for i in range(8) for dz in (-0.14, 0.14)], M)
+        hull(lid, [(r * 0.8 * math.cos(2 * math.pi * (i + 0.5) / 8), r * 0.8 * math.sin(2 * math.pi * (i + 0.5) / 8),
+                    h + dz) for i in range(8) for dz in (-0.05, 0.04)], M)
 
 
 def crate(c, s=2.4, rz=0.0, rot=None, m='deski'):
     rot = rot or (0, 0, rz)
-    M = mtx(c, rot)
-    h = s / 2
-    pts = [(sx * h, sy * h, sz * h) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
-    hull(m, pts, M)
-    # dark frame boards on the edges of two faces
-    for sy in (-1, 1):
-        for sx in (-1, 1):
-            hull('belki', [(sx * (h + 0.05) + dx, sy * (h + 0.05) + dy, sz * h) for dx in (0, -sx * 0.32)
-                           for dy in (0, -sy * 0.32) for sz in (-1, 1)], M)
-    for sz in (-1, 1):
-        hull('belki', [(sx * (h + 0.05), sy * (h + 0.05), sz * (h + 0.04) + dz)
-                       for sx in (-1, 1) for sy in (-1, 1) for dz in (0, -sz * 0.3)], M)
+    with prop('crate', -s / 2, s / 2, s / 2, c, rot):
+        M = mtx(c, rot)
+        h = s / 2
+        pts = [(sx * h, sy * h, sz * h) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+        hull(m, pts, M)
+        # dark frame boards on the edges of two faces
+        for sy in (-1, 1):
+            for sx in (-1, 1):
+                hull('belki', [(sx * (h + 0.05) + dx, sy * (h + 0.05) + dy, sz * h) for dx in (0, -sx * 0.32)
+                               for dy in (0, -sy * 0.32) for sz in (-1, 1)], M)
+        for sz in (-1, 1):
+            hull('belki', [(sx * (h + 0.05), sy * (h + 0.05), sz * (h + 0.04) + dz)
+                           for sx in (-1, 1) for sy in (-1, 1) for dz in (0, -sz * 0.3)], M)
 
 
 def sack(c, s=1.0, rot=(0, 0, 0), seed=0, m='worek'):
     x, y, z = c
-    blob(m, (x, y, z + 0.9 * s), (0.95 * s, 0.85 * s, 0.95 * s), seed, 12, rot)
-    cyl(m, (x, y, z + 1.6 * s), 0.35 * s, 0.6 * s, 5, 0.5 * s, rot)
-    cyl('lina', (x, y, z + 1.65 * s), 0.38 * s, 0.14 * s, 5, None, rot)
+    with prop('sack', 0.0, 0.5 * s, 0.5 * s, c, rot):
+        blob(m, (x, y, z + 0.9 * s), (0.95 * s, 0.85 * s, 0.95 * s), seed, 12, rot)
+        cyl(m, (x, y, z + 1.6 * s), 0.35 * s, 0.6 * s, 5, 0.5 * s, rot)
+        cyl('lina', (x, y, z + 1.65 * s), 0.38 * s, 0.14 * s, 5, None, rot)
 
 
 def apple(c, s=0.42):
@@ -891,7 +967,8 @@ def guide():
             boxr('deski', -6.3, -3.0, -2.9, 2.9, z, z + 0.4)
             boxr('belki', -6.4, -6.1, -3.0, 3.0, z - 0.1, z + 1.0)
             for sy in (-1.6, 0.1, 1.7):
-                mini_lantern((-4.9, sy, z + 1.4), 1.6 if sy != 0.1 else 1.25)
+                sz = 1.6 if sy != 0.1 else 1.25
+                mini_lantern((-4.9, sy, z + 0.4 + 0.57 * sz), sz)
         cyl('worek', (-4.9, -3.4, 24.0), 1.15, 6.8, 8, None, (-math.pi / 2, 0, 0))
         for sy in (-2.0, 2.0):
             cyl('belki', (-4.9, sy - 0.2, 24.0), 1.22, 0.4, 8, None, (-math.pi / 2, 0, 0))
@@ -916,14 +993,15 @@ def guide():
                     if t > 1:
                         rock('lisc2' if t % 2 else 'lisc4', q, (0.75, 0.75, 0.9), 9300 + k * 10 + t, 7)
                 p = q
-    # what travellers left at its feet: bundles, a boot, a hat, small lanterns still burning
+    # what travellers left at its feet, on the plaza against the kerb: bundles, small lanterns still burning
     for k, a in enumerate((25, 75, 140, 205, 265, 320)):
         ar = math.radians(a)
-        p = (5.15 * math.cos(ar), 5.15 * math.sin(ar), 1.5)
+        x, y = 8.0 * math.cos(ar), 8.0 * math.sin(ar)
+        z = surface(x, y, 0.45, ('polana', 'drogi'))
         if k % 2:
-            mini_lantern((p[0], p[1], 2.05), 1.0)
+            mini_lantern((x, y, z + 0.57), 1.0)
         else:
-            sack(p, 0.62, seed=9400 + k, m='worek' if k else 'beczka')
+            sack((x, y, z), 0.62, seed=9400 + k, m='worek' if k else 'beczka')
 
 
 # ---------------------------------------------------------------- v02: paved roads with milestones
@@ -1053,7 +1131,9 @@ def watcher(c, h, rz, seed, who=0):
                     robe([(0.0, 1.0, 1.35, 0.0, 0.8), (2.0, 1.05, 1.4, 0.2, 0.5), (3.4, 0.6, 0.8, 0.45, 0.0)], 8, 0.2, seed, 2.0)
                     hood((0.55, 0, 4.15), 0.42, 0.24, seed + 1, n=8, moss=2.0, eyes=False)
                 rock('kamien', (1.2, 2.2, 0.0), (0.7, 0.55, 0.5), seed + 5, 8)
-                mini_lantern((2.2, -1.5, 0.15), 1.05, glass='ryt')
+                p = XF @ Vector((3.0, 0.7, 0))  # (its dead lantern, on the ground or the kerb before it)
+                q = XF.inverted() @ Vector((p.x, p.y, surface(p.x, p.y, 0.5 * s, ('podworze', 'straznicy'), p.z + 3)))
+                mini_lantern((q.x, q.y, q.z + 0.57 * 1.05), 1.05, glass='ryt')
                 return
             robe([(0.3, 1.6, 1.6, 0.0, 1.0), (3.0, 1.2, 1.3, 0.05, 0.9), (6.2, 1.05, 1.4, 0.3, 0.5), (7.6, 0.6, 0.8, 0.55, 0.0)],
                  10, 0.2, seed, 0.7)
@@ -1091,6 +1171,43 @@ def facing(x, y, look):
 
 
 PITCH, COURSE, CORE = 8.4, 2.8, 3.3     # the floors' spiral: three courses wound together, one of them the cult's road
+
+
+def moss_hole(quad, seed):
+    """Where a slab is gone: a low cushion of moss, its ragged edge creeping over the neighbours here and falling short
+    of them there (its rim runs under the slabs' tops, so no straight side is left), some with a tuft or two of grass."""
+    rr = random.Random(seed)
+    c = sum((Vector(p) for p in quad), Vector()) / 4
+    u, v = (Vector(quad[1]) + Vector(quad[2])) / 2 - c, c - (Vector(quad[2]) + Vector(quad[3])) / 2  # (v inwards: the ring runs counter-clockwise)
+    u.z = v.z = 0
+    n = 10
+    m = c + u * rr.uniform(-0.25, 0.25) + v * rr.uniform(-0.25, 0.25)
+    top = (m.x, m.y, T(m.x, m.y) + 0.55)
+    ring = []
+    for i in range(n):
+        a = 2 * math.pi * (i + rr.uniform(-0.3, 0.3)) / n
+        k = rr.uniform(2.0, 2.8) if i % 2 else rr.uniform(1.3, 1.8)
+        p = c + u * k * math.cos(a) + v * k * math.sin(a)
+        ring.append((p.x, p.y, T(p.x, p.y) + 0.2))
+    for i in range(n):
+        poly('mech', [top, ring[i], ring[(i + 1) % n]])
+    for t in range(rr.choice((1, 2, 2))):
+        a = rr.uniform(0, 2 * math.pi)
+        g = c + u * 0.55 * math.cos(a) + v * 0.55 * math.sin(a)
+        tuft(g.x, g.y, rr)
+
+
+def tuft(x, y, rr):
+    """Four blades of grass in the moss of the yard's floor."""
+    g = Vector((x, y, T(x, y) + 0.3))
+    for b_ in range(4):
+        a = 2 * math.pi * (b_ + rr.uniform(-0.3, 0.3)) / 4
+        d, L = Vector((math.cos(a), math.sin(a), 0)), rr.uniform(0.55, 0.95)
+        w = Vector((-d.y, d.x, 0)) * 0.13
+        tip = g + d * 0.4 * L + Vector((0, 0, L))
+        f0, f1, f2 = g + d * 0.02 + w, g + d * 0.02 - w, g + d * 0.22
+        for f in ((f0, f1, tip), (f1, f2, tip), (f2, f0, tip)):
+            poly('trawa', f)
 
 
 def spiral_floor(cx, cy, R, end, seed, bright=False):
@@ -1143,7 +1260,7 @@ def spiral_floor(cx, cy, R, end, seed, bright=False):
             roll = q.random()
             if c and roll < 0.05:  # a slab gone: moss in its bed
                 if roll < 0.03:
-                    poly('mech', [at(r, a0 + a, 0.22) for r, a in reversed(quad)])
+                    moss_hole([at(r, a0 + a, 0) for r, a in quad], seed * 1000 + count)
                 continue
             m = tone[c][int(q.random() * len(tone[c]))]
             up = [0.31] * 4
@@ -1239,17 +1356,24 @@ def spiral_floor(cx, cy, R, end, seed, bright=False):
         kind += 1
         if kind % 2 == 0:       # turf crept over it, ragged
             m = max(3, int(g / 1.1))
-            A, B = [], []
+            A, B, C = [], [], []    # its two ragged rims run under the slabs' tops, the crest between them over the line
+            mr = random.Random(seed * 77 + kind)
             for i in range(m + 1):
                 u = s + g * i / m
                 c0, c1 = Vector(on(u - 0.05)), Vector(on(u + 0.05))
                 d = (c1 - c0).normalized()
-                w = 0.45 if i in (0, m) else 1.0
+                w = 0.5 if i in (0, m) else 1.0
+                o = mr.uniform(-0.25, 0.25) * w
+                C.append((c0.x - d.y * o, c0.y + d.x * o, T(c0.x, c0.y) + (0.36 if i in (0, m) else mr.uniform(0.46, 0.56))))
                 for side, L in ((1, A), (-1, B)):
-                    o = q.uniform(0.55, 1.35) * w * side
+                    q.random()
+                    o = (mr.uniform(1.6, 2.4) if (i + (side > 0)) % 2 else mr.uniform(1.0, 1.7)) * w * side
                     x, y = c0.x - d.y * o, c0.y + d.x * o
-                    L.append((x, y, T(x, y) + 0.4))
-            strip('mech', B, A, closed=False)
+                    L.append((x, y, T(x, y) + 0.2))
+            strip('mech', C, A, closed=False)
+            strip('mech', B, C, closed=False)
+            if mr.random() < 0.6:
+                tuft(*(Vector(C[m // 2]) + Vector((mr.uniform(-0.4, 0.4), mr.uniform(-0.4, 0.4), 0))).xy, mr)
         s += g
     print('  line: bright %.0f, dim %.0f, dead or overgrown %.0f studs (%.0f%%)' % (turn, lit, total - turn - lit, 100 * (total - turn - lit) / total))
     # the kerb: broken stones sunk round it, open where the ways come in
@@ -1335,11 +1459,14 @@ def yard():
                         mini_lantern((0.15, rr.uniform(-0.3, 0.3), th + 0.57 * sz), sz)
             lv += th
         mini_lantern((0, 0, lv + 1.45), 2.6)
-        for k2, (dx, dy, sz, tip) in enumerate(((5.8, 2.6, 1.0, 0), (6.4, -1.2, 1.25, 0), (5.2, -4.0, 0.9, 1), (3.4, 5.2, 1.1, 0))):
-            u = math.atan2(YARD[1] - hy, YARD[0] - hx)
-            wx, wy = hx + dx * math.cos(u) - dy * math.sin(u), hy + dx * math.sin(u) + dy * math.cos(u)
-            with place((dx, dy, T(wx, wy) - z0 + (0.36 if tip else 0.52) * sz), rz=k2, ry=(math.pi / 2 if tip else 0)):
-                mini_lantern((0, 0, 0), sz)
+    # ... and four set down before it, each on what lies under it: the slabs' tops, or the grass beyond the kerb
+    u = math.atan2(YARD[1] - hy, YARD[0] - hx)
+    for k2, (dx, dy, sz, tip) in enumerate(((6.35, 2.6, 1.0, 0), (6.55, -1.2, 1.25, 0), (6.6, -4.2, 0.9, 1), (3.4, 5.2, 1.1, 0))):
+        wx, wy = hx + dx * math.cos(u) - dy * math.sin(u), hy + dx * math.sin(u) + dy * math.cos(u)
+        with place((wx, wy, surface(wx, wy, 0.5 * sz) + (0.43 if tip else 0.57) * sz), rz=u + k2, ry=(math.pi / 2 if tip else 0)):
+            mini_lantern((0, 0, 0), sz)
+            if tip:
+                box('metal', (0, 0, -0.5 * sz), (0.86 * sz, 0.86 * sz, 0.16 * sz), keep=(0,))  # (its underside shows)
     LIGHTS.append(((hx - 5.5, hy, z0 + 6.0), 2500, COLD))
     throne()
 
@@ -1364,11 +1491,16 @@ def throne():
         hood((-2.0, 0, 20.0), 0.86, 0.26, 9940, n=12)
         # the plate behind the sitter's head: the same road winding to the same lantern
         hull('kamien3', [(px, sy * w, z) for px, k in ((-1.6, 1.0), (-1.12, 0.93)) for sy in (-1, 1) for w, z in ((2.0 * k, 4.4), (2.0 * k, 12.4), (1.1 * k, 14.0))])
-        P = [((0.2 + 0.125 * t) * math.cos(t), 10.6 + (0.2 + 0.125 * t) * math.sin(t)) for t in [0.2 + math.tau * 1.5 * i / 13 for i in range(14)]]
-        P = [(-y0, z0) for y0, z0 in P] + [(1.38, 7.6), (1.3, 4.7)]
-        for (y0, z0), (y1, z1) in zip(P, P[1:]):
-            L = math.hypot(y1 - y0, z1 - z0) + 0.16
-            box('runa', (-1.1, (y0 + y1) / 2, (z0 + z1) / 2), (0.14, L, 0.27), (math.atan2(z1 - z0, y1 - y0), 0, 0), keep=(3,))
+        # (a line that only winds outwards round a worn boss, like the floor's; no stem: that made a crozier of it)
+        m = 25
+        A, B = [], []
+        for i in range(m + 1):
+            t = math.tau * (0.1 + 2.15 * i / m)
+            r, w = 0.42 + 0.083 * t, 0.13 * min(1.0, 0.3 + 0.35 * min(i, m - i))
+            A.append((-1.05, (r + w) * math.cos(t), 9.6 + (r + w) * math.sin(t)))
+            B.append((-1.05, (r - w) * math.cos(t), 9.6 + (r - w) * math.sin(t)))
+        strip('runa', B, A, closed=False)
+        stud('kamien', (-1.12, 0, 9.6), 0.3, 0.1, 7)
         # the piers: one whole with its lantern, one broken off lower
         for sy, h, lit in ((-1, 13.2, True), (1, 9.4, False)):
             hull('kamien2' if lit else 'kamien', [(-3.2 + dx * k, sy * (5.1 + dy * k), z) for dx in (-0.95, 0.95) for dy in (-0.85, 0.85)
@@ -1401,17 +1533,18 @@ def wheel(c, r, rot):
 
 
 def trunk(c, rz, s=1.0, open_=False, m='czerwien'):
-    with place(c, rz=rz):
-        with scaled(s):
-            boxr(m, -1.3, 1.3, -0.8, 0.8, 0, 1.2)
-            for x in (-0.8, 0.8):
-                boxr('belki', x - 0.13, x + 0.13, -0.86, 0.86, 0, 1.26)
-            if open_:
-                with place((0, 0.8, 1.2), rx=-1.9 + math.pi):
-                    boxr(m, -1.3, 1.3, -0.05, 1.5, -0.35, 0)
-                boxr('worek', -1.1, 1.1, -0.6, 0.6, 1.2, 1.4)
-            else:
-                hull(m, [(x, y, z) for x in (-1.3, 1.3) for y, z in ((-0.8, 1.24), (0.8, 1.24), (-0.5, 1.65), (0.5, 1.65))])
+    with prop('trunk', 0.0, 1.3 * s, 0.8 * s, c, (0, 0, rz)):
+        with place(c, rz=rz):
+            with scaled(s):
+                boxr(m, -1.3, 1.3, -0.8, 0.8, 0, 1.2)
+                for x in (-0.8, 0.8):
+                    boxr('belki', x - 0.13, x + 0.13, -0.86, 0.86, 0, 1.26)
+                if open_:
+                    with place((0, 0.8, 1.2), rx=-1.9 + math.pi):
+                        boxr(m, -1.3, 1.3, -0.05, 1.5, -0.35, 0)
+                    boxr('worek', -1.1, 1.1, -0.6, 0.6, 1.2, 1.4)
+                else:
+                    hull(m, [(x, y, z) for x in (-1.3, 1.3) for y, z in ((-0.8, 1.24), (0.8, 1.24), (-0.5, 1.65), (0.5, 1.65))])
 
 
 def caravan():
@@ -2011,6 +2144,9 @@ def cull_unseen():
                 c = f.calc_center_median()
                 vs = [v.co for v in f.verts]
                 pts = [c] + [c.lerp(v, 0.93) for v in vs] + [c.lerp((vs[i] + vs[i - 1]) / 2, 0.93) for i in range(len(vs))] + [c.lerp(v, 0.5) for v in vs]
+                if n.z < -0.9 and all((tree.ray_cast(p + n * 0.012, Vector((0, 0, -1)), 0.8)[0] is not None) for p in pts):
+                    gone.append(f)      # an underside a hand over a floor
+                    continue
                 if not any(tree.ray_cast(p + n * 0.012, d, 7.0)[0] is None for p in pts for d in D):
                     gone.append(f)
             cut[g] = cut.get(g, 0) + sum(len(f.verts) - 2 for f in gone)
@@ -2326,6 +2462,8 @@ def main():
     model = bpy.data.collections.new('mglisty_rozstaj')
     sc.collection.children.link(model)
     objs = []
+    if '--props' in argv:
+        return check_props()
     if '--nocull' not in argv:
         cull_unseen()
     for g in sorted(BM):
