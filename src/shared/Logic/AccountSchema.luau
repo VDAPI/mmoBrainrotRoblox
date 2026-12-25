@@ -171,9 +171,6 @@ function AccountSchema.accountTemplate(): AccountData
 		-- Returning.sanitize); no migration (reconcile)
 		-- powroty 2026-12-15: away = whole days of the last break, gift = the welcome gift waits (Config.Returning)
 		returning = { left = 0, at = 0, seen = 0, away = 0, gift = false },
-		-- S154: the collection of item looks (Logic/Transmog; read through Transmog.sanitize); no migration
-		-- (reconcile). `scanned` false = the one-time scan of every character's items is still due (TransmogService)
-		transmog = { looks = {}, scanned = false },
 		-- S159: the streak of full daily sets and the account's bonus shards (Logic/Dailies; read through
 		-- Dailies.sanitize); no migration (reconcile)
 		dailies = { streak = 0, last = 0, shardDay = 0, shardWeek = 0 },
@@ -796,6 +793,39 @@ local function renameStones(character: any)
 	end
 end
 
+-- Owner 2026-12-25: item looks (S154) are gone. A save from before loses the account's collection and the look put on
+-- an item (`tm`), so the item shows its own model again. Runs on every load (idempotent, no schema step): a mail or an
+-- auction from before may still bring an item with `tm`, which nothing reads.
+local function dropItemLooks(data: any)
+	data.transmog = nil
+	local function clear(list: any)
+		if type(list) == "table" then
+			for _, item in list do
+				if type(item) == "table" then
+					item.tm = nil
+				end
+			end
+		end
+	end
+	for _, character in data.characters do
+		if type(character) == "table" then
+			clear(character.equipment)
+			clear(character.inventory)
+			local quests = character.quests
+			if type(quests) == "table" and type(quests.side) == "table" and type(quests.side.active) == "table" then
+				for _, entry in quests.side.active do
+					if type(entry) == "table" then
+						clear(entry.choice)
+					end
+				end
+			end
+		end
+	end
+	if type(data.deposit) == "table" then
+		clear(data.deposit.items)
+	end
+end
+
 -- Upgrades and reconciles account data in place. Returns the list of applied migration numbers.
 function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 	local counter = 0
@@ -843,6 +873,7 @@ function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 		stackRarity(data.deposit.items)
 		StoneRenames.applyAll(data.deposit.items)
 	end
+	dropItemLooks(data)
 	return applied
 end
 

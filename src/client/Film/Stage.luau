@@ -32,7 +32,7 @@ Stage.__index = Stage
 local FOLDER = "VaelthornFilmStage"
 local CAST_FOLDER = "VaelthornFilmCast"
 local PET_FOLDER = "VaelthornPets"
-local BUILD_TIMEOUT = 25 -- seconds the server may take to build the bodies
+local BUILD_TIMEOUT = 60 -- seconds the server may take to build the bodies
 local AWAY = 600 -- studs up: where a figure waits that is not in the picture now
 local RAY_UP = 7 -- studs over the feet the ground ray starts from (a stair, a kerb), and its length
 local RAY_LENGTH = 40
@@ -184,7 +184,9 @@ function Stage.Load(self: Stage, alive: () -> boolean)
 			if humanoid and root then
 				model.Name = `FilmFigure_{i}`
 				humanoid.EvaluateStateMachine = false -- its root is moved by hand
-				root.CFrame = CFrame.new(self.offset + Vector3.new(0, AWAY, 0))
+				-- the whole body, not its root alone: outside the Workspace no joint takes the rest along
+				model.PrimaryPart = root
+				model:PivotTo(CFrame.new(self.offset + Vector3.new(0, AWAY, 0)) * root.PivotOffset)
 				saddle(model, humanoid, root, figure.kit)
 				model.Parent = self.folder
 				CollectionService:AddTag(model, FilmShots.ACTOR_TAG)

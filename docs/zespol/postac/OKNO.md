@@ -24,7 +24,6 @@ Kod: `UI/Screens/Wardrobe/` (`init` składa okno, `Model` wie i robi wszystko, `
 - **Ramka portretu** pokazuje emblemat klasy, jak HUD, a nie popiersie. **Kafelek bez ikony** ma znak rzeczy w okrągłym
   medalionie na jej kolorze.
 - **Zwierzak** stoi w podglądzie sam tylko w swoim rodzaju; na innych półkach nie ma go obok postaci.
-- Zakładka „Wygląd broni” ma dawną zawartość (`WardrobeTransmog`), jeszcze nie na `LookTile`.
 
 Od v2: zwierzęta stoją na szerokim podeście, rodzaj Światła, większe okno na małych ekranach, spokojny filtr, kolory
 deski z `UiPalette`, oba wilki, nowe wersje trzech strojów.
@@ -111,7 +110,6 @@ Tablet 1024×768 (dotyk) ma okno na cały ekran, 1210 w pikselach gry: ten sam u
 | `src/client/UI/Screens/Wardrobe/Shelf.luau` | nowy: przyciski rodzajów, filtr, wybór wierzchowca, siatka |
 | `src/client/UI/Screens/Wardrobe/Picked.luau` | nowy: karta wybranej rzeczy, kupno, załóż, zdejmij, pokaż |
 | `src/client/UI/Screens/Wardrobe/Sets.luau` | nowy: rząd na PC, widok pięciu zestawów na telefonie |
-| `src/client/UI/Screens/WardrobeTransmog.luau` | rodzaj „Wygląd broni” na `LookTile` |
 | `src/shared/Data/Cosmetics.luau` | grupy: Strój, Efekty (ze światłami i awansem), Towarzysze, Wyróżnienia, Gesty; barwniki poza oknem |
 | `src/client/UI/WardrobeStart.luau`, `Controllers/MountController.luau`, `Controllers/PetController.luau` | otwieranie na właściwym dziale i rodzaju |
 | `src/client/UI/Components/PreviewTurn.luau`, `src/shared/Logic/PreviewOrbit.luau` | pół obrotu, kadr z wysokości modelu |

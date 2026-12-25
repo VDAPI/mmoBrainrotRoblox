@@ -56,7 +56,6 @@ export type Props = {
 	-- S120: "Top up" (PremiumController.OpenShop("currency")); S121: a locked set opens the "passes" tab
 	OpenShop: ((tab: string?) -> ())?,
 	OpenLook: (() -> ())?, -- S132: the look window (PremiumController.OpenLook)
-	GuideToSmith: (() -> ())?, -- S154: the weapon looks lead to the blacksmith (NpcController.GuideToNpc)
 	OpenPet: (() -> ())?, -- owner 2026-12-15: the pet window (levels, feeding)
 }
 
@@ -100,7 +99,6 @@ local Model = {}
 
 Model.CLASS_DEFAULT = "$class"
 Model.AVATAR = "$avatar"
-Model.TRANSMOG = "transmog" -- a kind of the first department that is no cosmetic: the looks of weapons
 
 Model.SETS = 5
 
@@ -123,9 +121,6 @@ function Model.kindsOf(group: string): { string }
 		if entry.id == group then
 			for _, k in entry.kinds do
 				table.insert(out, k :: string)
-				if k == "outfit" then
-					table.insert(out, Model.TRANSMOG)
-				end
 			end
 		end
 	end
@@ -315,9 +310,6 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 	local shelf = scope:Computed(function(use): { items: { Item }, before: number }
 		local k = use(kind)
 		local list: { Item } = {}
-		if k == Model.TRANSMOG then
-			return { items = list, before = 0 }
-		end
 		local acc = use(account)
 		local now = use(WeeklyClock.WeekStart)
 		local offer = WeeklyOffer.at(now)
@@ -500,7 +492,7 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 
 	local picked = scope:Computed(function(use): Picked?
 		local id = (if use(kind) == "outfit" then use(toneCard) else nil) or use(pickedKey)
-		if not id or use(kind) == Model.TRANSMOG then
+		if not id then
 			return nil
 		elseif id == Model.CLASS_DEFAULT or id == Model.AVATAR then
 			return pickedPseudo(use, id)

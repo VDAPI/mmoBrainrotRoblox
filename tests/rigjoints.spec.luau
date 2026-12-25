@@ -6,6 +6,7 @@
 
 local roblox = require("@lune/roblox")
 
+local HeadPieces = require("../src/shared/Logic/HeadPieces")
 local NpcPose = require("../src/shared/Logic/NpcPose")
 local RigJoints = require("../src/shared/Util/RigJoints")
 local T = require("./Test")
@@ -165,6 +166,46 @@ T.describe("Rig joints (W31)", function()
 		local wrist = parts.RightHand:FindFirstChild("RightWrist")
 		T.expect(wrist ~= nil and wrist:IsA("Motor6D")).toBe(true)
 		T.expect(RigJoints.motorize(model, Instance.new)).toBe(0)
+	end)
+
+	T.it("holds the sculpted head to the body wherever the figure is put (film scenes 2026-12-25)", function()
+		local model, parts = body(false)
+		local root = parts.HumanoidRootPart
+		local rest = RigJoints.rests(root, RigJoints.collect(model), CFrame.identity)
+		parts.Head.CFrame = rest[parts.Head]
+		local seat = CFrame.new(0, 0.3, -0.2) * CFrame.Angles(0, 0.4, 0)
+		local folder = Instance.new("Folder")
+		folder.Parent = model
+		local face = Instance.new("Part")
+		face.Name = "Face_face_calm"
+		face.CFrame = parts.Head.CFrame * seat
+		face.Parent = folder
+		-- nothing holds it yet
+		T.expect(#RigJoints.loose(model, root)).toBe(1)
+		local constraint = Instance.new("WeldConstraint")
+		constraint.Part0 = parts.Head
+		constraint.Part1 = face
+		constraint.Parent = face
+		-- a WeldConstraint does not count: outside the Workspace it forgets where its parts were
+		T.expect(RigJoints.loose(model, root)[1] == face).toBe(true)
+		T.expect(RigJoints.freeze(model, Instance.new)).toBe(1)
+		T.expect(#RigJoints.loose(model, root)).toBe(0)
+		local weld = face:FindFirstChildOfClass("Weld")
+		T.expect(weld ~= nil and near(weld.C0, seat)).toBe(true)
+		T.expect(face:FindFirstChildOfClass("WeldConstraint")).toBe(nil)
+	end)
+
+	T.it("tells a figure with a head from one without (Logic/HeadPieces.seen)", function()
+		local model, parts = body(false)
+		T.expect(HeadPieces.seen(model, "Skin")).toBe(true)
+		parts.Head.Transparency = 1 -- a sculpted head goes over it
+		T.expect(HeadPieces.seen(model, "Skin")).toBe(false)
+		local face = Instance.new("Part")
+		face.Name = "Face_face_calm"
+		face.Parent = model
+		T.expect(HeadPieces.seen(model, "Skin")).toBe(false)
+		face:SetAttribute("Skin", true)
+		T.expect(HeadPieces.seen(model, "Skin")).toBe(true)
 	end)
 end)
 

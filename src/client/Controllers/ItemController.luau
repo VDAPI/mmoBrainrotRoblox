@@ -660,8 +660,6 @@ local function onDrop(from: string, to: string)
 			NpcController.SetRerollTarget(fromKind, fromRest)
 		elseif toRest == "effect" then
 			NpcController.SetEffectTarget(fromKind, fromRest) -- S160k: the Effect tab's anvil
-		elseif toRest == "transmog" then
-			NpcController.SetTransmogTarget(fromKind, fromRest) -- S154: the Appearance tab's anvil
 		else
 			NpcController.SetUpgradeTarget(fromKind, fromRest)
 		end

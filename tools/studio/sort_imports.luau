@@ -692,8 +692,14 @@ for _, item in workspace:GetChildren() do
 end
 local bodyFolder = assets:FindFirstChild("BodyB")
 local body = bodyFolder and bodyFolder:FindFirstChild("body_b")
-if body then
-	print(`[sort_imports] body_b: {fixBodyAttachments(body)} accessory attachments placed from Data/OutfitsB`)
+-- only after an import of the body itself; an error here must not stop the rest of the script (the open undo recording)
+if body and moved.BodyB and table.find(moved.BodyB, "body_b") then
+	local ok, count = pcall(fixBodyAttachments, body)
+	if ok then
+		print(`[sort_imports] body_b: {count} accessory attachments placed from Data/OutfitsB`)
+	else
+		warn(`[sort_imports] body_b attachments not placed: {count}`)
+	end
 end
 -- the packs imported before their meshes joined BOTH_SIDES: no new import needed
 local kit = assets:FindFirstChild("Kit")

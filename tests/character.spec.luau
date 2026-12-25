@@ -8,6 +8,7 @@ local Classes = require("../src/shared/Data/Classes")
 local Config = require("../src/shared/Config")
 local T = require("./Test")
 local TableUtil = require("../src/shared/Util/TableUtil")
+local TooltipModel = require("../src/shared/Logic/TooltipModel")
 
 local START_SKILL = { Warrior = "mightyStrike", Hunter = "aimedShot", Mage = "firebolt", Cleric = "holyStrike" }
 
@@ -210,6 +211,67 @@ T.describe("AccountSchema", function()
 		T.expect(never.qualityPicked).toBe(false)
 		T.expect(never.qualityByDevice).toBe(false)
 	end)
+
+	T.it(
+		"item looks are gone (2026-12-25): an old save with a collection and `tm` loads, items show their own look",
+		function()
+			local function item(id: string, look: string?): any
+				return { uid = id, id = id, rarity = 1, ilvl = 45, bonuses = {}, up = 3, bound = true, n = 1, tm = look }
+			end
+			local function check(data: any)
+				AccountSchema.migrate(data)
+				local character = data.characters["1"]
+				T.expect(data.transmog).toBeNil()
+				local items = { character.equipment.weapon, character.inventory["2"], data.deposit.items["1"] }
+				table.insert(items, character.quests.side.active.side_granary.choice[1])
+				local ids = { "sword1h_45", "axe1h_45", "bow_45", "shield_45" }
+				T.expect(#items).toBe(#ids)
+				for i, id in ids do
+					T.expect(items[i]).toEqual(item(id))
+				end
+			end
+			for _, schema in { AccountSchema.CURRENT, AccountSchema.CURRENT - 1 } do
+				local data: any = {
+					schema = schema,
+					transmog = { looks = { sword1h_1 = true, unique_grimrok_cleaver = true }, scanned = true },
+					deposit = { items = { ["1"] = item("bow_45", "bow_5") } },
+					characters = {
+						["1"] = {
+							id = "x",
+							name = "Old",
+							class = "Warrior",
+							level = 45,
+							equipment = { weapon = item("sword1h_45", "sword1h_1") },
+							inventory = { ["2"] = item("axe1h_45", "unique_grimrok_cleaver") },
+							quests = {
+								side = {
+									active = {
+										side_granary = {
+											progress = { 1 },
+											used = {},
+											choice = { item("shield_45", "shield_1") },
+										},
+									},
+									done = {},
+								},
+							},
+						},
+					},
+				}
+				check(data)
+				check(data) -- again: nothing changes
+			end
+			-- a save without any of it, and one with a broken collection
+			for _, broken in { false, 5, "x", { looks = 1 } } :: { any } do
+				local data: any = { schema = AccountSchema.CURRENT, characters = {}, transmog = broken }
+				AccountSchema.migrate(data)
+				T.expect(data.transmog).toBeNil()
+			end
+			-- a parcel or an auction sent before brings `tm` between two loads: nothing reads it
+			T.expect(TooltipModel.build(item("sword1h_45", "sword1h_1"), nil, { lang = "pl" }).lines)
+				.toEqual(TooltipModel.build(item("sword1h_45"), nil, { lang = "pl" }).lines)
+		end
+	)
 
 	T.it("S98: old characters get the weekly and contract branches, side quests untouched", function()
 		local side = { active = { side_granary = { progress = { 1 }, used = {} } }, done = { side_fence = true } }

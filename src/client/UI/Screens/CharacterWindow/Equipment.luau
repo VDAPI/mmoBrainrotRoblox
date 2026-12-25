@@ -35,7 +35,6 @@ local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
-local Transmog = require(ReplicatedStorage.Shared.Logic.Transmog)
 local Types = require(ReplicatedStorage.Shared.Types)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
@@ -224,7 +223,7 @@ local function Equipment(scope: Scope, props: Props): Instance
 			ItemIcon(scope, {
 				Def = scope:Computed(function(use): Items.ItemDef?
 					local weapon = use(holdingBoth)
-					return if weapon then Transmog.displayDef(weapon) else nil
+					return if weapon then Items.get(weapon.id) else nil
 				end),
 				Transparency = 0.75,
 			}),
