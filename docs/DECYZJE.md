@@ -9221,3 +9221,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Para Hrabia i Gwiezdna Suknia ma jedną cenę, 600 (kupno jednego daje oba).
 
 - Strój z własnym kołczanem (`lb_*_kolczan*`) chowa go, gdy na plecach jest kołczan z ekwipunku (`LookBuild.isQuiver`): dwa naraz dawały pęk strzał sterczący w bok. Bez kołczana w ekwipunku strój pokazuje swój.
+- 2026-12-25 (potwory Pustkowi i Szczytów): skarabeusz grobowy (wydmy i grobowce 60–70) i lodowa zjawa (Lodowa Straż 85–100) mają modele i ruch. Do gry wchodzą razem z powiększonymi krainami, po imporcie (`art/zespol/potwory/<potwór>/WPISY.md`).

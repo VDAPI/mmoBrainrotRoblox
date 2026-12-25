@@ -18948,3 +18948,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Kołczan stroju i kołczan z ekwipunku (2026-12-25)
 - `Util/LookBuild.isQuiver`, `Util/AvatarBuild` (`placeOutfitB`), `Util/WeaponBuild.attach`. Miecz przed twarzą na kadrach `porownanie_wojownik` to sam klip biegu na figurze bez chwytu z gry, bez zmian w kodzie. Bez Studio.
+
+## Skarabeusz grobowy i lodowa zjawa (2026-12-25)
+- Modele z Blendera i ruch: `Data/MonsterStyles/Scarab`, styl lodowej zjawy, testy `scarabmotion`, `icewraithmotion`, import `tools/studio/import_tomb_scarab.luau` i `import_ice_wraith.luau`. Nowe pola opcjonalne: `Rig.axes` (OctoRigs) i `spirit.trail.chains` (SpiritMotion). Gatunki są wyłączone. Bez Studio.

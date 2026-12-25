@@ -308,6 +308,21 @@ local CRAB: { [string]: { Fx } } = {
 	deathCurl = { fx("dust", "body", "F0.8", nil, { size = 0.6 }) },
 }
 
+-- The tomb scarab (2026-12-25, Data/MonsterStyles/Scarab): sand wherever its weight lands.
+local SCARAB: { [string]: { Fx } } = {
+	horn = { fx("dust", "front", "W", nil, { size = 0.5 }) },
+	heavy = { fx("dust", "front", "W", nil, { size = 0.8 }) },
+	slam = { fx("slam", "front", "W", nil, { size = 0.9 }), fx("dust", "body", "W", nil, { size = 1 }) },
+	crush = { fx("slam", "front", "W", nil, { size = 1.1 }), fx("dust", "body", "W", nil, { size = 1.2 }) },
+	pounce = { fx("dust", "feet", "W") },
+	fling = { fx("dust", "front", "W", nil, { size = 0.6 }) },
+	alert = { fx("dust", "feet", "W", nil, { size = 0.5 }) },
+	spawn = { fx("dust", "feet", "S0", nil, { size = 0.8 }) },
+	summon = { fx("dust", "feet", "S0", nil, { size = 0.8 }) },
+	deathFlip = { fx("dust", "body", "F1") },
+	deathDrop = { fx("dust", "body", "F0.7") },
+}
+
 -- The salamander's fire breath, the basilisk's venom.
 local LIZARD: { [string]: { Fx } } = {
 	breath = {
@@ -569,6 +584,34 @@ local GARGOYLE: { [string]: { Fx } } = {
 	deathFwd = { fx("dust", "feet", "F0.55", nil, { size = 0.8 }), fx("dust", "body", "F1", nil, { size = 1.2 }) },
 }
 
+-- The ice wraith (2026-12-25, Data/MonsterStyles/IceWraith): cold streaks behind the claws, ice called out of the
+-- ground, snow where it comes down; dead it breaks, but lies.
+local ICE_WRAITH: { [string]: { Fx } } = {
+	clawR = { fx("trail", "handR", "S0", "F0.45", { size = 0.7, element = "ice" }) },
+	clawL = { fx("trail", "handL", "S0", "F0.45", { size = 0.7, element = "ice" }) },
+	sweep = {
+		fx("trail", "handR", "S0", "F0.4", { size = 0.7, element = "ice" }),
+		fx("trail", "handL", "S0", "F0.4", { size = 0.7, element = "ice" }),
+	},
+	heavy = { fx("slam", "front", "W", nil, { size = 0.9 }), fx("snow", "front", "W") },
+	call = {
+		fx("charge", "top", "A0.35", "W", { size = 0.8, element = "ice" }),
+		fx("nova", "feet", "W", nil, { element = "ice" }),
+	},
+	hurl = {
+		fx("charge", "handR", "A0.2", "W", { size = 0.6, element = "ice" }),
+		fx("bolt", "handR", "W", nil, { element = "ice" }),
+	},
+	swoop = { fx("snow", "feet", "W", nil, { size = 0.8 }) },
+	aggro = { fx("screech", "mouth", "W", nil, { size = 0.8, element = "ice" }) },
+	spawn = { fx("snow", "feet", "S0", nil, { size = 1.1 }) },
+	deathFall = {
+		fx("snow", "chest", "W", nil, { size = 0.7 }),
+		fx("snow", "feet", "F0.55", nil, { size = 1.2 }),
+		fx("shatter", "chest", "F1", nil, { size = 0.6, element = "ice" }),
+	},
+}
+
 local function freezeAll(list: { [string]: { Fx } }): { [string]: { Fx } }
 	for _, items in list do
 		if not table.isfrozen(items) then
@@ -593,6 +636,7 @@ MotionFx.STYLES = table.freeze({
 	spider = freezeAll(SPIDER),
 	scorpion = freezeAll(SCORPION),
 	crab = freezeAll(CRAB),
+	scarab = freezeAll(SCARAB),
 	lizard = freezeAll(LIZARD),
 	serpent = freezeAll(SERPENT),
 	crow = freezeAll(CROW),
@@ -616,6 +660,7 @@ MotionFx.STYLES = table.freeze({
 	ghost = freezeAll(GHOST),
 	brute = freezeAll(BRUTE),
 	gargoyle = freezeAll(GARGOYLE),
+	iceWraith = freezeAll(ICE_WRAITH),
 } :: { [string]: { [string]: { Fx } } })
 
 -- The look of a kind (or, after it, of an ability) with no element of its own: the dark casters' violet (matching the
@@ -634,6 +679,7 @@ MotionFx.HIT = table.freeze({
 	rotEnt = fx("splinters", "body", "W", nil, { size = 0.5 }),
 	iceElemental = fx("snow", "chest", "W", nil, { size = 0.5 }),
 	specter = fx("wisps", "chest", "W", nil, { size = 0.5 }),
+	iceWraith = fx("snow", "chest", "W", nil, { size = 0.5 }),
 } :: { [string]: Fx })
 
 -- The effects of an action of a style (nil: none).

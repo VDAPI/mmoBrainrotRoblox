@@ -1,0 +1,4 @@
+# raw meshes never go into the public repo (docs/zespol/potwory/KARTA.md): build.py makes them
+*.fbx
+*.glb
+*.png
