@@ -64,7 +64,8 @@ FOLD = {
     'totem': 'cien<metal;osmol<belki drewno ziemia;plomien<ogien', 'junk_gate': 'belki<ziemia;deski<deski_s drewno;kolo<rdza;metal<cien;farba_c<lata_r;kosc<lina blacha',
     'minecart_rail': 'belki<deski_c drewno;metal<ruda', 'mushrooms': 'belki<ziemia_c;kosc<jajo_b', 'ore_pile': 'ruda<metal drewno',
     'palisade': 'belki<metal cien drewno;deski<deski_s worek lina;kolo<rdza blacha beczka;farba_c<szkarlat;zloto<kosc;ogien<plomien',
-    'court_stand': 'belki<deski_c metal cien drewno;deski<deski_s;beczka<rdza kolo;ochra<skora worek zloto lina kosc',
+    'court_stand': 'belki<deski_c metal cien drewno;deski<deski_s;beczka<rdza kolo',
+    'court_trio': 'ochra<zloto metal', 'court_wide': 'ochra<zloto metal',
     'pit_props': 'belki<deski_c ziemia ziemia_c;deski<deski_s drewno lina;metal<blacha',
     'roots_big': 'ziemia<ziemia_c;korzen_j<lina', 'roots_hang': 'korzen<ziemia', 'roots_wall': 'korzen<ziemia ziemia_c',
     'rope_bridge': 'belki<deski_c metal;deski<deski_s', 'scaffold': 'belki<deski_c;deski<drewno;deski_s<lina;ruda<metal',
@@ -1366,16 +1367,63 @@ def palisade():
     light((14.0, -9.5, 12.5), WARM, 36, 1.7)
 
 
+def court_pt(a, r, z=0.0):
+    """A point of the court's stands: a degrees along their arc, r studs from the middle of the room."""
+    a = math.radians(a)
+    return Vector((r * math.sin(a), r * math.cos(a) - 58.0, z))
+
+
+def court_banner(am, w, r, top, low, folds):
+    """The chief's banner: a folded cloth (its front only: rock behind it) w degrees to each side of am, his crown on it."""
+    n = len(low) - 1
+    X = lambda j: am - w + 2 * w * j / n
+    Y = lambda j, z: r - folds * math.sin(j * 1.9 + z * .4)
+    for m, u0, u1 in (('szkarlat', 0, .5), ('szkarlat', .5, .82), ('ochra', .82, 1)):
+        b = bmesh.new()
+        A, B = [[b.verts.new(court_pt(X(j), Y(j, z), z)) for j in range(n + 1) for z in [top + (low[j] - top) * u]] for u in (u0, u1)]
+        for j in range(n):
+            b.faces.new((B[j], B[j + 1], A[j + 1], A[j]))
+        K.merge(b, m)
+    g, v = w * .27, min(1.3, w * .27)  # wide banners: a wide crown, clear of the benches
+    c = top - 6.0
+    W = lambda x, h: [court_pt(am + math.degrees(x * g / 60), r - d, c + h * v) for d in (.3, .8)]
+    hull('zloto', W(-2, 0) + W(2, 0) + W(2, 1) + W(-2, 1))
+    for x, h in ((-1.45, 2.9), (0, 3.6), (1.45, 2.9)):
+        hull('zloto', W(x - .55, .9) + W(x + .55, .9) + W(x * 1.12, h))
+
+
+@model
+def court_trio():
+    """The colours of the stand on the right of the way in (R09): three banners, four bucklers on the railing, cushions."""
+    for i, am in enumerate((-11.75, 0, 11.75)):
+        top = 16.6 + (i == 1) * 1.6
+        court_banner(am, 3.7 + (i == 1) * .5, 60.0, top, [top - 9.4 - v for v in ((0, 1.8, .4, 2.3, .6, 1.6), (.8, 2.4, 1.2, 3.0, 1.0, 2.2), (1.4, .2, 2.2, .5, 1.9, .3))[i]], .3)
+        limb('ochra', court_pt(am - 4.6, 59.9, top), court_pt(am + 4.6, 59.9, top + .1), .3, .26, 5)
+    for a, m in ((-14.6, 'szkarlat'), (-8.8, 'ochra'), (8.6, 'ochra'), (14.6, 'szkarlat')):
+        buckler(court_pt(a, 49.4, 3.0), 1.5, (PI / 2, 0, -math.radians(a)), m)
+    for a, k in ((6, 0), (12.6, 1), (1.4, 2)):
+        blob('szkarlat', court_pt(a, 52.8 + 3.5 * k, 3.75 + 2.5 * k), (1.1, .8, .5), k + 3, 9)
+
+
+@model
+def court_wide():
+    """The colours of the stand on the left (R09), under a low vault: one wide banner with one great crown behind the benches, the
+    war drum on them."""
+    court_banner(0, 8.6, 59.9, 16.9, [8.2, 6.6, 7.9, 5.9, 7.6, 6.2, 7.8, 6.4, 8.0], .4)
+    limb('ochra', court_pt(-9.4, 59.8, 16.9), court_pt(9.4, 59.8, 17.1), .36, .32, 5)
+    with place(court_pt(-11.4, 52.6, 1.5), rz=math.radians(11)):
+        with place((0, -.4, 2.5), rx=-1.05):
+            cyl('szkarlat', (0, 0, -1.4), 1.9, 2.6, 9, 2.4)
+            cyl('ochra', (0, 0, 1.2), 2.5, .4, 9)
+    for a in (8.8, 14.2):
+        buckler(court_pt(a, 49.4, 3.0), 1.5, (PI / 2, 0, -math.radians(a)), 'szkarlat')
+
+
 @model
 def court_stand():
-    """The court's stand (R09): three rows of benches on barrels in an arc round the room (its middle 58 studs in front), the
-    chief's crown on three banners between masts, lanterns, a war drum. 36 wide, 19 high."""
-    q = random.Random(4)
-    R_ = 58.0
-
-    def pt(a, r, z=0.0):
-        a = math.radians(a)
-        return Vector((r * math.sin(a), r * math.cos(a) - R_, z))
+    """The court's stand (R09): three rows of benches on barrels in an arc round the room (its middle 58 studs in front), masts
+    with lanterns behind them. 36 wide, 19 high. Its colours are models of their own on the same spot: court_trio, court_wide."""
+    q, pt = random.Random(4), court_pt
     A = [-17.4 + 5.8 * i for i in range(7)]
     for k in range(3):
         r0, z = 50.6 + 3.5 * k, 1.5 + 2.5 * k
@@ -1397,44 +1445,14 @@ def court_stand():
     for a0, a1 in ((-17.8, -5.4), (5.4, 17.8)):
         for u in (0, .5):
             limb('belki', pt(a0 + (a1 - a0) * u, 49.9, 3.6), pt(a0 + (a1 - a0) * (u + .5), 49.9, 3.8), .3, .26, 5)
-    for a, m in ((-14.6, 'szkarlat'), (-8.8, 'ochra'), (8.6, 'ochra'), (14.6, 'szkarlat')):
-        p = pt(a, 49.4, 3.0)
-        buckler(p, 1.5, (PI / 2, 0, -math.radians(a)), m)
-    # masts and banners behind the last row
+    # masts behind the last row
     M_ = (-17.6, -5.9, 5.9, 17.6)
     for i, a in enumerate(M_):
         p, h = pt(a, 60.8), (17.4, 19.4, 19.0, 17.0)[i]
         limb('belki', p + Vector((0, 0, -2)), p + Vector((q.uniform(-.3, .3), 0, h)), .62, .42, 5)
-        w = pt(a, 59.6, 14.4)
-        beam('belki', pt(a, 60.8, 15.8), pt(a, 59.2, 15.9), .3)
+        w = pt(a, 58.9, 14.4)
+        beam('belki', pt(a, 60.8, 15.8), pt(a, 58.5, 15.9), .3)
         lamp_(w - Vector((0, 0, .4)), 1.5, .9)
-    for i in range(3):
-        a0, a1 = M_[i], M_[i + 1]
-        top = 16.6 + (i == 1) * 1.6
-        limb('belki', pt(a0 - .8, 60.4, top), pt(a1 + .8, 60.4, top + .2), .32, .28, 5)
-        n, am, w = 5, (a0 + a1) / 2, 3.7 + (i == 1) * .5
-        X = lambda j: am - w + 2 * w * j / n
-        Y = lambda j, z: 60.0 - .3 * math.sin(j * 1.9 + z * .4)
-        low = [top - 9.4 - v for v in ((0, 1.8, .4, 2.3, .6, 1.6), (.8, 2.4, 1.2, 3.0, 1.0, 2.2), (1.4, .2, 2.2, .5, 1.9, .3))[i]]
-        for j in range(n):
-            for m, u0, u1 in (('szkarlat', 0, .82), ('ochra', .82, 1)):
-                z = lambda e, u: top + (low[e] - top) * u
-                hull(m, [pt(X(e), Y(e, z(e, u)) + d, z(e, u)) for e in (j, j + 1) for u in (u0, u1) for d in (0, .16)])
-        c, g = top - 6.0, 1.0 + (i == 1) * .2  # the crown
-        W = lambda x, h: [pt(am + math.degrees(x * g / 60), r, c + h * g) for r in (59.1, 59.7)]
-        hull('zloto', W(-2, 0) + W(2, 0) + W(2, 1) + W(-2, 1))
-        for x, h in ((-1.45, 2.9), (0, 3.6), (1.45, 2.9)):
-            hull('zloto', W(x - .55, .9) + W(x + .55, .9) + W(x * 1.12, h))
-    # the drum at the left end, mugs, cushions
-    with place(pt(-15.2, 52.6, 1.5), rz=math.radians(15)):
-        for x in (-1.5, 1.5):
-            beam('belki', (x, -1.0, 0), (-x * .1, 1.2, 2.6), .35)
-        with place((0, -.2, 3.0), rx=-.95):
-            cyl('beczka', (0, 0, -1.2), 1.75, 2.2, 9, 2.1)
-            cyl('ochra', (0, 0, 1.0), 2.12, .2, 9)
-            cyl('metal', (0, 0, .45), 2.2, .35, 9)
-    for a, k, m in ((-3, 1, 'worek'), (6, 0, 'szkarlat'), (12.6, 1, 'szkarlat'), (1.4, 2, 'szkarlat')):
-        blob(m, pt(a, 52.8 + 3.5 * k, 3.75 + 2.5 * k), (1.1, .8, .5), k + 3, 9)
     light((0, -13, 9.5), WARM, 40, 2.6)
 
 

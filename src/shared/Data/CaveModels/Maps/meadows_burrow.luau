@@ -81,7 +81,7 @@ return {
 			paint = 1,
 			fine = true,
 		} :: any,
-		{ model = "cave_warren_roots_hang_01", p = { -262, 27.85, -14 }, rot = 30, s = { 1.3, 1.3, 1.3 }, fine = true } :: any,
+		{ model = "cave_warren_roots_hang_01", p = { -258, 27.85, -33 }, rot = 30, s = { 1.3, 1.3, 1.3 }, fine = true } :: any,
 		{ model = "cave_warren_roots_hang_01", p = { -238, 27.85, 20 }, rot = 130, s = { 1.5, 1.5, 1.5 }, fine = true } :: any,
 		{
 			model = "cave_warren_roots_hang_01",
@@ -237,6 +237,7 @@ return {
 			s = { 1, 1, 0.82 },
 			lights = { { p = { 0, -13, 9.5 }, color = "#FFA24E", range = 40, brightness = 2.6 } },
 		} :: any,
+		{ model = "cave_warren_court_wide_01", p = { 109.1, 0, 25.4 }, rot = 111, s = { 1, 1, 0.82 } } :: any,
 		{
 			model = "cave_warren_court_stand_01",
 			p = { 126.9, 0, -41.4 },
@@ -244,6 +245,7 @@ return {
 			s = { 0.9, 1, 0.95 },
 			lights = { { p = { 0, -13, 9.5 }, color = "#FFA24E", range = 40, brightness = 2 } },
 		} :: any,
+		{ model = "cave_warren_court_trio_01", p = { 126.9, 0, -41.4 }, rot = 38, s = { 0.9, 1, 0.95 } } :: any,
 		{ model = "cave_warren_stash_01", p = { 217.4, 0.43, 24.6 }, rot = -110, s = { 1, 1, 1 } } :: any,
 		{
 			model = "cave_warren_hut_perch_01",

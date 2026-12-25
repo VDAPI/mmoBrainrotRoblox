@@ -14,7 +14,7 @@ wall('rock:buttress_01', 1, 280, 46)
 wall('rock:boulders_01', 1, 320, 44)
 wall('rock:column_01', 1, 318, 24, s=.8)
 hang('rock:hang_01', -262, 26, 40, s=.9)
-hang('roots_hang', -262, -14, 30, s=1.3)
+hang('roots_hang', -258, -33, 30, s=1.3)  # on the bare wall right of the watch box, not over its roof
 hang('roots_hang', -238, 20, 130, s=1.5)
 hang('roots_hang', -225, -18, 200, s=1.2)
 
@@ -86,8 +86,10 @@ put('banner', 183.5, -43.2, 84, s=[1.4, 1.2, .93])
 put('banner', 215, -4, -90, s=[1.4, 1.2, .93])
 put('hide_rug', 189, -15, -80, y=0, dy=.05, s=[1.35, 1.35, 1])
 wall('court_stand', 4, 159, 57.6, y=0, s=[1, 1, .82], lights=1)  # the court, on both sides of the way in, across from the throne (R09)
+wall('court_wide', 4, 159, 57.6, y=0, s=[1, 1, .82])  # the left one: a wide banner under the low vault, the drum
 wall('court_stand', 4, 232, 58.5, y=0, s=[.9, 1, .95], lights=1)
 out[-1]['lights'][0].update(b=2.0)
+wall('court_trio', 4, 232, 58.5, y=0, s=[.9, 1, .95])
 wall('stash', 4, 20, 58)
 wall('hut_perch', 4, 70, 56, y=-4, s=1.3, lights=1)  # the right half: one lit nest over a heap of loot
 out[-1]['lights'][0].update(range=38, b=2.6)

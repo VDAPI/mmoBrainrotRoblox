@@ -384,8 +384,8 @@ models.cave_warren_court_stand_01 = {
 		{
 			n = "cave_warren_court_stand_01_belki__Wood",
 			part = "belki",
-			c = { -0.003, -3.912, 8.696 },
-			s = { 38.234, 14.019, 21.408 },
+			c = { 0.028, -3.84, 8.696 },
+			s = { 38.003, 13.877, 21.408 },
 			color = "#4A3122",
 			m = "Wood",
 		} :: any,
@@ -398,28 +398,12 @@ models.cave_warren_court_stand_01 = {
 			m = "WoodPlanks",
 		} :: any,
 		{
-			n = "cave_warren_court_stand_01_ochra__Fabric",
-			part = "ochra",
-			c = { -0.004, -3.639, 9.13 },
-			s = { 32.109, 12.063, 14.78 },
-			color = "#C08A3C",
-			m = "Fabric",
-		} :: any,
-		{
 			n = "cave_warren_court_stand_01_ogien__Neon",
 			part = "ogien",
-			c = { 0, 0.047, 14 },
-			s = { 36.972, 3.404, 1.5 },
+			c = { 0, -0.635, 14 },
+			s = { 36.549, 3.375, 1.5 },
 			color = "#FFB35C",
 			m = "Neon",
-		} :: any,
-		{
-			n = "cave_warren_court_stand_01_szkarlat__Fabric",
-			part = "szkarlat",
-			c = { 0.001, -4.15, 9.97 },
-			s = { 32.119, 13.307, 16.46 },
-			color = "#8E2F28",
-			m = "Fabric",
 		} :: any,
 	},
 	collide = {
@@ -429,6 +413,48 @@ models.cave_warren_court_stand_01 = {
 		{ 7, -9, -1, 13, 2, 9 },
 		{ 13, -10.2, -1, 18.8, 0.8, 9 },
 	},
+} :: any
+models.cave_warren_court_trio_01 = {
+	meshes = {
+		{
+			n = "cave_warren_court_trio_01_ochra__Fabric",
+			part = "ochra",
+			c = { -0.003, -4.344, 10.024 },
+			s = { 33.82, 13.153, 17.047 },
+			color = "#C08A3C",
+			m = "Fabric",
+		} :: any,
+		{
+			n = "cave_warren_court_trio_01_szkarlat__Fabric",
+			part = "szkarlat",
+			c = { -0.023, -4.15, 9.97 },
+			s = { 32.081, 13.307, 16.46 },
+			color = "#8E2F28",
+			m = "Fabric",
+		} :: any,
+	},
+	collide = {},
+} :: any
+models.cave_warren_court_wide_01 = {
+	meshes = {
+		{
+			n = "cave_warren_court_wide_01_ochra__Fabric",
+			part = "ochra",
+			c = { 0.279, -4.278, 9.452 },
+			s = { 26.636, 13.117, 15.904 },
+			color = "#C08A3C",
+			m = "Fabric",
+		} :: any,
+		{
+			n = "cave_warren_court_wide_01_szkarlat__Fabric",
+			part = "szkarlat",
+			c = { 0.22, -4.214, 9.29 },
+			s = { 26.19, 12.99, 15.22 },
+			color = "#8E2F28",
+			m = "Fabric",
+		} :: any,
+	},
+	collide = {},
 } :: any
 models.cave_warren_eggs_01 = {
 	meshes = {

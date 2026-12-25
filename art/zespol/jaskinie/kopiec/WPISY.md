@@ -58,3 +58,10 @@
 - **`cavespots --check`** zgłasza 3 razy „bad”: pudełko obwiedni łukowych trybun i prosta linia korytarza obok krętego wylotu. Kolizja ręczna (`BOXES`)
   zostawia rdzeń wolny, test dróg przechodzi.
 - **Budżet:** 439 siatek, 334 bez `fine`, 59 971 trójkątów unikalnych. **Do importu od nowa:** `cave_pack_warren_01.glb`.
+
+### Poprawka po krytyku (R09)
+- **Trybuny (sala 4)** rozdzielone: `court_stand` to już tylko ławy, barierka i maszty z latarniami; barwy to osobne modele w tym samym miejscu i skali:
+  `court_trio` (prawa, 232°: trzy sztandary, cztery tarcze) i `court_wide` (lewa, 159°: jeden szeroki sztandar z wielką koroną, bęben, dwie tarcze). Skrajne sztandary, które ucinała skała, zniknęły.
+  Sztandary mają tylko przód (za nimi skała), bez wpisu w `BOTH_SIDES`.
+- **Sala 1**: korzeń ze sklepienia (-262, -14) przesunięty na (-258, -33), nad gołą ścianę obok wieży; nie wchodzi już w jej dach.
+- **Budżet:** 439 siatek, 334 bez `fine`, 59 859 trójkątów unikalnych. **Do importu od nowa:** `cave_pack_warren_01.glb`.
