@@ -266,7 +266,7 @@ local data: Types.MapAreas = {
 		},
 		{ points = { -480, 20, -452, -150, -420, -400, -420, -718 }, width = 8, material = "Ground" }, -- Wolf Den
 		{ points = { -170, -200, 30, -300, 116, -470, 176, -720 }, width = 8, material = "Ground" }, -- the barrow
-		{ points = { -620, 92, -612, 260, -566, 420 }, width = 8, material = "Ground" }, -- into Bear Hollow
+		{ points = { -620, 92, -612, 260, -566, 420 }, width = 8, material = "Ground" }, -- into the old gorge
 		-- prepared: rotting_grove
 		-- 2026-12-23 (prepared): a narrow path from the Elder Tree's hollow to the rotting grove (rotting_grove)
 		{ points = { 22, 488, 60, 470, 150, 500, 182, 535 }, width = 6, material = "Ground" },

@@ -4,13 +4,15 @@
 -- ground; water and mist gather in hollows; a wall of red cliffs in the east.
 --
 --   * Werewolf Thicket: humps and roots (amplitude 10), the Moon Glade on a low knoll,
---   * Bear Hollow: a winding gorge 11-14 studs deep from the north-east to the south-west, two paths down,
+--   * the old gorge (Bear Hollow until 2026-12-25): winding, 11-14 studs deep from the north-east
+--     to the south-west, two paths down,
 --   * Haunted Ruins: the manor's rise (a plateau 8 studs over the forest), the cemetery below it,
 --   * Heart of the Forest: a hollow 12 studs deep around the Elder Tree, root ridges splitting its floor, rot pools,
 --   * Misty Crossroads: a broad shallow bowl around the junction where the fog stands,
 --   * Troll Swamp and Witch Marsh: big marshes with ragged shores and dry islands for the groups,
 --   * Blood Cliffs: a red scarp facing west (14-16 studs), fading out at both ends; the main road climbs it in a
---     cut, the Crypt of the Forgotten opens on the plateau's courtyard by the map edge.
+--     cut, the Crypt of the Forgotten opens on the plateau's courtyard by the map edge,
+--   * the west rim is open onto Stary Bór (Data/Lands/oldwood), where the grounds Bear Hollow and Blood Cliffs are now.
 
 local Areas = require("../Areas/duskwood")
 local Types = require("./Types")

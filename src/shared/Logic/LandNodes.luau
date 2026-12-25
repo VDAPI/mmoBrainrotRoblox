@@ -79,7 +79,7 @@ function LandNodes.of(mapId: string): { Placement }
 				end
 				if
 					not kept
-					and not near(out, x, z, LandNodes.APART)
+					and not near(out :: any, x, z, LandNodes.APART)
 					and not near(taken :: any, x, z, LandNodes.GROUP)
 					and not AreaSpawns.nearRoad(def.roads, x, z, LandNodes.ROAD)
 					and not AreaSpawns.nearStream(def.streams, x, z, LandNodes.ROAD)

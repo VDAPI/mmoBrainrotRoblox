@@ -280,7 +280,7 @@ local function oldwood(): LandGenRing.Gen
 			local c = env.clearings[i]
 			K.keep(c.x, c.z, c.r)
 		end
-		for _, g in env.groups or {} do
+		for _, g in (env.groups or {}) :: { { number } } do
 			K.keep(g[1], g[2], 9)
 		end
 
