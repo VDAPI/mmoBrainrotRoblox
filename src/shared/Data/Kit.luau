@@ -172,9 +172,15 @@ local function housePaint(
 end
 local HOUSE_PAINTS: { { [string]: string } } = {
 	-- honey ochre, the model's own roof and shutters
-	table.freeze({ tynk = "#CDA96F", brud = "#A6895A", rosliny = "#7A6A48" }) :: { [string]: string },
+	table.freeze({
+		tynk = "#C6B088",
+		brud = "#A08E6E",
+		strzecha = "#7D6546",
+		kalenica = "#4F4030",
+		rosliny = "#6E5A40",
+	}) :: { [string]: string },
 	housePaint("#C4A08A", "#9F826E", "#3F4650", "#2B3038", "#5A6E45", "#77736A", "#4C4943", "#6A6A5C"), -- faded rose, slate, moss
-	housePaint("#A9AD93", "#888C75", "#5C3E36", "#432D27", "#3F5A73", "#A08A5C", "#66573D", "#8E7D52"), -- sage, red-brown, blue
+	housePaint("#A9AD93", "#888C75", "#5C3E36", "#432D27", "#3F5A73", "#96855F", "#61543D", "#85764F"), -- sage, red-brown, blue
 	housePaint("#DDD5C2", "#B4AD9C", "#4B3A35", "#362A26", "#7A3A35", "#5E4F3C", "#3C3226", "#544A37"), -- lime white, umber, wine
 	housePaint("#A3ABB0", "#82898E", "#54433B", "#3C302A", "#2F4652", "#6E675C", "#45403A", "#625D50"), -- cool grey, clay, teal
 }
