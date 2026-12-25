@@ -18775,3 +18775,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Lagi, 2026-12-25: praca bez potrzeby (profil jaskini na 815)
 - `Animation/ExternalTime` w paczce Fusion (pilnuje `tests/fusionpatch.spec`), `ClothController`, `TownFxController`, `TargetController.hoverStep`, `UI/HudAnchors`. Bez pomiaru w Studio.
+
+## Miasto R37 (2026-12-25): latarnie w dzień, okna w nocy
+- `TownGen/Structures.lamps`: szybka modelu latarni ulicznej dostaje znacznik lampy (`fx` slotu `prop:lamp`), więc w dzień gaśnie jak inne lampy (dotąd świeciła całą dobę). Test w `lotpads.spec`.
+- Okna nocą `#F06A5A` (`Data/MapLooks.windows`): na kadrze 818 poprzedni kolor wychodził żółty (243, 192, 49).
