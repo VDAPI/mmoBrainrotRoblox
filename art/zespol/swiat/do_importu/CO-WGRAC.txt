@@ -586,3 +586,12 @@ CO WGRAĆ (2026-12-25: Obóz Bandytów v03, zastępuje model o tej samej nazwie)
 
 Najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world, potem Import 3D (bez dzielenia i bez skalowania) i
 tools/studio/sort_imports.luau w Command Bar, zapis miejsca. Kolizje i światła w kodzie są już z v03: kod i plik wchodzą razem.
+----------------------------------------
+CO WGRAĆ (2026-12-24: Ruiny Smoczej Świątyni v02, zastępuje model o tej samej nazwie; dopiero PO ocenie właściciela)
+
+  world_dragon_temple_01.glb      Smocza Świątynia (Lodowe Szczyty): droga-kręgosłup od traktu do schodów, dwa brukowane place,
+                                  kamienny wyrm wokół miejsca Elity, strażnice i żebra nad drogą, wielkie rogi za salą;
+                                  30 097 trójkątów, 33 siatki (największa 4 151)
+
+Najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world, potem Import 3D (bez dzielenia i skalowania), sort_imports.luau
+i zapis miejsca. Kolizje, światła i wysokość w kodzie są już z v02, więc kod i plik wchodzą razem.
