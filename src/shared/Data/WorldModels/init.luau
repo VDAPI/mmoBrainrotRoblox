@@ -311,16 +311,15 @@ local PLACEMENTS: { Placement } = {
 		role = "pass",
 		way = { id = "wilczy_wawoz", at = { 11, 0.3 } },
 		ground = { samples = { { 0, -6 }, { 0, 0 }, { 0, 6 } }, sink = 0.2 },
-		-- the tower's and the booth's feet cut level into the gorge's walls
-		pads = {
-			{ x = -18, y = 0, rIn = 9, rOut = 13, h = 0, material = "Rock" },
-			{ x = 20, y = -14.5, rIn = 7, rOut = 11, h = 0, material = "Rock" },
-		},
+		-- (v03: the tower on the gorge's level right side, the bastion and the stair let into its walls: no pads)
+		pads = {},
 		persistent = false,
 		gate = { width = 16, height = 14 },
 	},
 	{
 		id = "burnt_ford",
+		-- 2026-12-25 (a frame of the game: small in its valley): with Data/Terrain/Passes' hollow and river
+		scale = 1.3,
 		model = "world_burnt_ford_01",
 		map = "ashen",
 		role = "pass",
@@ -948,7 +947,7 @@ table.insert(PLACEMENTS, {
 		{ x = 46, y = -35, rIn = 17, rOut = 25, h = 3, material = "Sand" },
 		-- the beach falls to the water between the hull's halves: their holds' floors stay over the sand (audit 2026-12-23)
 		{ x = 3, y = -15, rIn = 8, rOut = 13, h = 2.1, material = "Sand" },
-		{ x = 29, y = -14, rIn = 8, rOut = 13, h = 1.6, material = "Sand" },
+		{ x = 29, y = -14, rIn = 8, rOut = 13, h = 1.1, material = "Sand" },
 		{ x = 21, y = -9, rIn = 8, rOut = 12, h = 0.8, material = "Sand" },
 		{ x = 13, y = -4, rIn = 8, rOut = 13, h = 0, material = "Sand" },
 		{ x = -12, y = 1, rIn = 11, rOut = 18, h = 0.2, material = "Sand" },
@@ -1038,6 +1037,13 @@ table.insert(PLACEMENTS, {
 		{ x = -18, y = -30, rIn = 25, rOut = 30, h = 2, material = "Snow" },
 		{ x = 28, y = -28, rIn = 23, rOut = 28, h = 2, material = "Snow" },
 		{ x = -50, y = -22, rIn = 14, rOut = 19, h = 2, material = "Snow" },
+		-- v02: the shore between them too: the common fire and the arch, the fur yard, the fish rack
+		{ x = 1, y = -15, rIn = 11, rOut = 15, h = 2, material = "Snow" },
+		{ x = -15, y = -12, rIn = 7.5, rOut = 12, h = 2, material = "Snow" },
+		{ x = -38, y = -15, rIn = 11, rOut = 15, h = 2, material = "Snow" },
+		{ x = 13, y = -13, rIn = 9, rOut = 13, h = 2, material = "Snow" },
+		-- and the lane down from the road's side through the snow bank
+		{ x = 11, y = -44, rIn = 6, rOut = 12, h = 2, material = "Snow" },
 	},
 	clear = 76,
 	persistent = false,
@@ -1986,6 +1992,18 @@ table.insert(PLACEMENTS, {
 	-- (2026-12-25, v02: the earth is the terrain itself, Geo.relief: the banks, the brook's bed)
 	pads = {},
 	clear = 88,
+	-- 2026-12-25 (a frame of the game: the den hidden by trees): the gorge's floor before it past the lost camp to the fallen
+	-- giant, and the rise over its low southern rim
+	views = {
+		{ 3, -88, 24 },
+		{ 5, -106, 20 },
+		{ 8, -124, 18 },
+		{ 13, -141, 17 },
+		{ 20, -165, 16 },
+		{ -97, 0, 27 },
+		{ -121, 0, 27 },
+		{ -94, -32, 21 },
+	},
 	persistent = false,
 	sites = { "bearHollow" },
 	replacesBuilds = { "BearDen_1", "BearDen_2", "BearDen_3" },

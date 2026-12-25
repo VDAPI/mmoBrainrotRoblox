@@ -18852,6 +18852,12 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
   właściwy rozmiar 16 modelom, `sort_imports.luau` zapisuje miejsce kostki w atrybucie `Mark`; `tests/kitmarks.spec.luau`.
 - **Plac Czterech Ścieżek**: ziemia dochodzi do końca wszystkich czterech zejść (`plac_ground`, siatka co 2 study).
 - Test: rampy, schody i mosty nie wchodzą w siebie ani w domy.
+## Świat (2026-12-25): Niedźwiedzia Kotlina i Spalony Bród po kadrach z gry
+- Gawra Czarnych: 7 świerków mniej i 4 niższe turnie w modelu, wejście i południe bez drzew generatora (`views`), dwa razy jaśniejsze ciepłe światła, miód
+  w bocznych gawrach. Do importu `world_bear_hollow_01.glb`.
+- Spalony Bród: model 1,3 raza większy, dolina i rzeka szersze, popielate dno, brązowa droga, żwir przy wodzie, bazaltowe zbocza (`zones`) i chłodne,
+  rzadsze powietrze (`air`, `LightBlend.air`). Bez importu.
+- Latarnia na przylądku: światło w laternie 5 → 2,2 (wybielało wieżę). Smocza Świątynia: zimny ogień i znaki niebieskie zamiast białych. Bez importu.
 ## Filmy: poprawki po próbie scen (2026-12-25)
 - Głowy, broń w dłoni, twarze i stroje figur (`Admin/FilmFigure`, `Util/RigJoints`, `Logic/HeadPieces.seen`, `Data/FilmScenes.LOOKS`); czekanie na siatki do 25 s.
 - Kamery scen 1, 2, 4–11 wyżej lub bliżej; sceny 13–15 otwierają się z oddaloną kamerą (`CameraController.SetZoom`), po scenie wraca poprzedni zoom; obrys celu ukryty.

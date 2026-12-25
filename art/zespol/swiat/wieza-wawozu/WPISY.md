@@ -56,3 +56,22 @@ Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawia
 - 2026-12-17 swiat R04: wieża strażnicy Wilczego Wąwozu v02 po ocenie 51 (bez ścian skalnych, jaśniejsze ciepłe
   drewno, wyłom korony czytelny z drogi, brama z muru pruskiego, budka strażników); montaż
   `zespol/swiat/R04/wieza-wawozu/v02_montaz.png`. GLB jeszcze nie w `do_wgrania`.
+
+---
+
+# Wpisy do plików wspólnych: swiat.wieza-wawozu v03 (zastępuje v02, po ocenie krytyków 76)
+
+- `v03.glb`, buduje `build.py` (v02: `build_v02.py`), 29 137 trójkątów, 58 siatek (największa 2408), obrys x −23,8…37,6,
+  y −45,7…13,4, wys. 55,3. Początek, kierunek i poziom jak w v02 (środek drogi pod bramą, przód −Y do miasta).
+- Skąd zarzut „bloki w ścianie wąwozu”: wieża stała po lewej w urwisku. Teraz stoi wolno po szerokiej, prawej stronie
+  (x 11…26, y −13,5…1,5), a bramę po lewej zamyka baszta świadomie wpuszczona w skałę. Podgląd krytyka rysował też zły
+  grunt (brzeg Mrocznego Boru zamiast Podgórza przed z −976): poprawione w `tools/world_audit.luau`.
+- Wchodzi się wszędzie: kamienne schody przy prawym urwisku (0 → 21), podest w skale, izba straży (łóżko, stół z mapą,
+  palenisko), ganek nad bramą do zadaszonej czatowni, drewniane schody po licu wieży na koronę (34) z ogniem sygnałowym.
+- U stóp: markiza ze stołem straży, dwie wnęki pod schodami (skład, boks), osiodłany koń przy poręczy i korycie, kosz z
+  ogniem, stojaki włóczni, skrzynie. Bez krzyżujących się krat, szczelin i belek, bez latarń na ramieniu.
+- Przejazd: 17,6 między ościeżami, ≥ 14,1 przy x ±8, 17,4 w kluczu; skrzydła bramy od x ±8,2 (y 5,1…13,4).
+- Kolizje: `collision()` w `build.py`, używa ich `tools/kit/world_models.py`.
+- ZMIANA DANYCH USTAWIENIA: `pads = {}` (dotąd dwa: (−18, 0) i (20, −14,5)); reszta bez zmian. Nowy odlew wchodzi do gry razem
+  z danymi (`Models/world_gorge_tower_01.luau`, `do_importu/world_gorge_tower_01.glb`).
+- `teren.json`: grunt gry wokół miejsca (tylko do renderów).
