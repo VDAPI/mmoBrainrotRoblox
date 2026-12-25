@@ -900,6 +900,31 @@ local function rebuildNear(at: Vector3, reach: number, flagReach: number)
 	collect(near.spinners, spinners, SPIN_RADIUS, at, axleAt)
 end
 
+-- 2026-12-25 (lagi): the flicker of the flames' lights and the shimmer of the water, both too slow to need every frame
+local function animateGlimmer(now: number, at: Vector3, reach: number)
+	for _, light in near.flickers do
+		local flicker = flickers[light]
+		if not flicker or not light.Enabled then
+			continue
+		end
+		local holder = light.Parent
+		if holder and holder:IsA("BasePart") and (holder.Position - at).Magnitude > reach then
+			continue
+		end
+		light.Brightness = flicker.base * (0.85 + 0.3 * math.noise(now * 3, flicker.phase, 0.5))
+	end
+	for _, part in near.shimmers do
+		local base = shimmers[part]
+		if not base then
+			continue
+		end
+		local p = part.Position
+		if (p - at).Magnitude <= reach then
+			part.Transparency = math.clamp(base + 0.08 * math.sin(now * 2.2 + p.X), 0, 1)
+		end
+	end
+end
+
 local function animate(now: number)
 	local at = focus()
 	-- W29: flags, flickers and water shimmer only near the camera (Config.Graphics.levels[*].fxRadius)
@@ -940,27 +965,10 @@ local function animate(now: number)
 			part.CFrame = turn * (offset :: CFrame)
 		end
 	end
-	for _, light in near.flickers do
-		local flicker = flickers[light]
-		if not flicker or not light.Enabled then
-			continue
-		end
-		local holder = light.Parent
-		if holder and holder:IsA("BasePart") and (holder.Position - at).Magnitude > reach then
-			continue
-		end
-		light.Brightness = flicker.base * (0.85 + 0.3 * math.noise(now * 3, flicker.phase, 0.5))
-	end
-	for _, part in near.shimmers do
-		local base = shimmers[part]
-		if not base or (part.Position - at).Magnitude > reach then
-			continue
-		end
-		part.Transparency = math.clamp(base + 0.08 * math.sin(now * 2.2 + part.Position.X), 0, 1)
-	end
 	if now - slowClock >= 1 / 15 then
 		slowClock = now
 		animateLava(now, at)
+		animateGlimmer(now, at, reach)
 	end
 end
 
