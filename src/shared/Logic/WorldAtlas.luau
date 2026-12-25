@@ -471,10 +471,10 @@ end
 
 -- Where a land's name reads best (studs from its middle): open ground, off its mountains and its places.
 local TITLES: { [string]: { { number } } } = table.freeze({
-	meadows = { { -1000, 640 }, { 80, -700 } },
+	meadows = { { -1000, 640 }, { -360, 595 }, { 80, -700 } },
 	ashen = { { 900, 520 }, { 883, 700 } },
 	frostpeak = { { -780, -560 }, { -330, -640 } },
-	coast = { { 60, 700 } },
+	coast = { { 60, 620 } },
 	oldwood = { { 0, 200 } },
 	emberlands = { { 259, 197 } },
 	rimewilds = { { 119, 298 } },
@@ -711,8 +711,12 @@ function WorldAtlas.layout(
 			end
 		end
 		place(label)
-		if not placed and label and (mark.kind == "boss" or mark.kind == "worldboss") then
-			place(label, #(taken or {}) + 1) -- a boss is named even over the dots of the way
+		if
+			not placed
+			and label
+			and (mark.kind == "boss" or mark.kind == "worldboss" or mark.kind == "area" and rank(mark) > mark.weight)
+		then
+			place(label, #(taken or {}) + 1) -- a boss or a ground of the character's level is named even over the way's dots
 		end
 		if not placed and label then
 			place(nil) -- no room for the name: the icon alone still says that something is here

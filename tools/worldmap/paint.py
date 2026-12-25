@@ -407,6 +407,9 @@ class Painter:
                     k = smooth(0.25, 0.85, self.w["frost"] + 0.25 * noise(self.X, self.Z, 160, 46, 4))[..., None]
                     cache["snow"] = self.mix("grass") * (1 - k) + rgb(MATERIAL["Snow"]) * k
                 col[m] = cache["snow"][m]
+            elif n in ("CrackedLava", "Sandstone"):  # in the forest only a dark scorched scar
+                k = np.clip(self.w["dusk"][m] * 1.5, 0, 1)[:, None]
+                col[m] = rgb(key) * (1 - k) + rgb("#6A5644") * k
             elif key.startswith("#"):
                 col[m] = rgb(key)
             else:
@@ -571,15 +574,40 @@ class Painter:
         `where`: how much of them is laid at every point (0-1)."""
         s = self.s
         roads = [r for r in self.things["roads"] if r["kind"] != "tunnel" and (not self.far or r["w"] >= 10)]
+        # an end a little short of another road is drawn on to it; one just past it is a stub that thins out
+        stubs = set()
+        lines = [np.stack([np.linspace(a, b, 12) for a, b in zip(r["pts"], r["pts"][1:])]).reshape(-1, 2) for r in roads]
+        for i, r in enumerate(roads):
+            r["pts"] = [tuple(p) for p in r["pts"]]
+            for k in (0, -1):
+                e, best = np.float32(r["pts"][k]), (1e9, None)
+                for j, other in enumerate(lines):
+                    if j != i:
+                        d = np.hypot(*(other - e).T)
+                        if d.min() < best[0]:
+                            best = (float(d.min()), other[int(np.argmin(d))], j)
+                if not 6 < best[0] < 40 or "street" in (r["kind"], roads[best[2]]["kind"]):
+                    continue
+                tail = lines[i][:40] if k == 0 else lines[i][-40:]
+                near = cKDTree(lines[best[2]]).query(tail)[0]
+                if near.min() < 0.6 * best[0]:
+                    stubs.add((i, k))
+                elif k == 0:
+                    r["pts"].insert(0, tuple(best[1]))
+                else:
+                    r["pts"].append(tuple(best[1]))
         ends = np.array([p for r in roads for p in (r["pts"][0], r["pts"][-1])], np.float32)
         points = np.concatenate([np.stack([np.linspace(a, b, 12) for a, b in zip(r["pts"], r["pts"][1:])]).reshape(-1, 2)
                                  for r in roads]).astype(np.float32)
         owner = np.concatenate([np.full((len(r["pts"]) - 1) * 12, i) for i, r in enumerate(roads)])
         places = np.array([(m["x"], m["z"]) for m in self.things["models"]], np.float32)
         keep = np.ones((self.H, self.W), np.float32)
+        slim = {}  # road, end -> the share of its width it has there
         loose = {}  # road, end (0 or -1) -> studs over which it narrows
         for i, e in enumerate(ends):
             other = points[owner != i // 2]
+            if (i // 2, -(i % 2)) in stubs:
+                loose[(i // 2, -(i % 2))] = 40
             if np.hypot(*(other - e).T).min() < 40:
                 continue
             long = 46 if np.hypot(*(places - e).T).min() < 95 else 105
@@ -615,6 +643,14 @@ class Painter:
                 p = np.stack(out + [p[-1]])
             return p
 
+        # where a broad road goes on as a narrower one it narrows to it, never in a step
+        for i, r in enumerate(roads):
+            for k in (0, -1):
+                meets = [o["w"] for j, o in enumerate(roads) if j != i and o["kind"] != "street"
+                         and min(np.hypot(*(np.float32(o["pts"][q]) - np.float32(r["pts"][k]))) for q in (0, -1)) < 8]
+                if meets and (i, k) not in loose and 7 < max(meets) < r["w"]:
+                    slim[(i, k)] = max(meets) / r["w"]
+
         def draw(kinds, extra, colour, alpha, col):
             m = np.zeros((self.H, self.W), np.uint8)
             for a, b in joins if "way" in kinds else ():
@@ -628,7 +664,7 @@ class Painter:
                 p = np.asarray(r["pts"], np.float32)
                 if r["kind"] != "street":
                     p = soft(p)
-                ends_at = [loose.get((index, k), 0) for k in (0, -1)]
+                ends_at = [loose.get((index, k), 90 if (index, k) in slim else 0) for k in (0, -1)]
                 if r["w"] <= 7 and r["kind"] == "road":
                     d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
                     lines = []
@@ -640,11 +676,11 @@ class Painter:
                     on = lambda t: np.stack([np.interp(t, d, p[:, 0]), np.interp(t, d, p[:, 1])], 1)
                     a, b = min(ends_at[0], d[-1] / 2), d[-1] - min(ends_at[1], d[-1] / 2)
                     lines = [on(np.unique(np.concatenate([[a], d[(d > a) & (d < b)], [b]])))] if b > a else []
-                    for start, end in ((a, 0), (b, d[-1])):
+                    for start, end, tip in ((a, 0, slim.get((index, 0), 0.3)), (b, d[-1], slim.get((index, -1), 0.3))):
                         for k in range(10) if start != end else ():
                             t = start + (end - start) * np.array([k, k + 1]) / 10
                             cv2.polylines(m, [np.round(self.px(on(t)) * 16).astype(np.int32)], False, 255,
-                                          max(1, round(w * (1 - 0.07 * (k + 1)) / s)), cv2.LINE_AA, 4)
+                                          max(1, round(w * (1 - (1 - tip) * (k + 1) / 10) / s)), cv2.LINE_AA, 4)
                 else:
                     lines = [p]
                 for q in lines:
@@ -698,6 +734,16 @@ class Painter:
                 continue
             lum = float(c @ np.array([0.3, 0.59, 0.11]))
             c = np.clip(c * 1.15 + 0.10 + 0.05 * (lum < 0.3), 0, 1)
+            c = c * min(1, 0.76 / max(float(c @ np.array([0.3, 0.59, 0.11])), 1e-3))  # nothing built outshines the marks
+            if r["tag"] == "ramp":  # a street that climbs: its paving with a line at every slope, no roofs
+                q = np.round(hull * 16).astype(np.int32)
+                cv2.fillConvexPoly(col, q, tuple(float(v) for v in rgb("#BDB090")), cv2.LINE_AA, 4)
+                cv2.polylines(col, [q], True, tuple(float(v) for v in rgb("#8F8369")), 1, cv2.LINE_AA, 4)
+                continue
+            if r["tag"] == "bridge" and np.abs(np.mean(r["pts"], 0)).max() > 600:  # a walkway in the wild: planks, not a scratch
+                (x, y), (w, h), turn = cv2.minAreaRect(hull)
+                hull = cv2.boxPoints(((x, y), (max(w, 11 / s), max(h, 11 / s)), turn))
+                c = 0.35 * c + 0.65 * rgb("#A9835A")
             q = np.round(hull * 16).astype(np.int32)
             cv2.fillConvexPoly(col, q, tuple(float(v) for v in c), cv2.LINE_AA, 4)
             box = cv2.minAreaRect(hull)
@@ -815,7 +861,7 @@ class Painter:
             line = np.clip(line * 2.2, 0, min(0.9, 1.1 / s + 0.12)) * a
             out = kuwahara(out, max(1, round((2.4 if s < 1.5 else 9 if small else 5) * fine / s)))
             tone = (out @ np.array([0.3, 0.59, 0.11], np.float32))[..., None] + 1e-3
-            tones = 4 if small else 7
+            tones = 3 if small else 7
             step = tone * tones  # a few flat tones, as laid with a brush
             out = out * (0.35 + 0.65 * (np.floor(step) + smooth(0.35, 0.65, step - np.floor(step)) + 0.35) / tones / tone)
             size = (x1 - x0, y1 - y0)
@@ -832,7 +878,7 @@ class Painter:
                 a = a * solid
                 mass = (solid > 0.6).astype(np.uint8)  # and the pen round all that stands
                 ring = cv2.morphologyEx(mass, cv2.MORPH_GRADIENT, np.ones((5, 5) if small else (3, 3), np.uint8)).astype(np.float32)
-                ring = np.clip(blur(ring, 0.5, s / fine) * 1.6, 0, 0.85) * min(1, 1.6 / s)
+                ring = np.clip(blur(ring, 0.5, s / fine) * 1.6, 0, 0.95) * min(1, 1.95 / s)
                 grass = np.clip((out[..., 1] - np.maximum(out[..., 0], out[..., 2])) * 14 - 0.2, 0, 1)
                 ring = ring * (1 - 0.9 * blur(grass.astype(np.float32), 2, s / fine))  # no pen round a piece of lawn
                 L = np.maximum(L, cv2.resize(ring, size, interpolation=cv2.INTER_AREA)[..., None])
@@ -1029,17 +1075,17 @@ class Painter:
             q = rng.random()
             if q > 0.5 + 0.9 * min(v, 0.62):
                 continue
-            tall = (40 + 150 * min(v, 0.62) / 0.62) * (0.62 + 0.75 * rng.random() ** 1.6) * (1.35 if self.far else 1)
+            tall = (40 + 150 * min(v, 0.62) / 0.62) * (0.62 + 0.75 * rng.random() ** 1.6) * (2.1 if self.far else 1)
             # a peak never stands over open ground north of it: only as tall as the wall is deep, plus a little
             up = max(r - int(tall * 0.75 / s), 0)
             if self.open[up:r, c].any():
-                tall = min(tall, 70 + 26 * rng.random())
+                tall = min(tall, (70 + 26 * rng.random()) * (1.5 if self.far else 1))
                 if self.open[max(r - int(tall * 0.6 / s), 0):r, c].any():
                     continue
             gap = tall * 0.44 + 6
             cell = (int(x // 60), int(z // 60))
             if any((x - a) ** 2 + ((z - b) * 1.5) ** 2 < ((gap + g) * 0.62) ** 2
-                   for i2 in range(-3, 4) for j2 in range(-3, 4) for a, b, g in grid.get((cell[0] + i2, cell[1] + j2), ())):
+                   for i2 in range(-5, 6) for j2 in range(-5, 6) for a, b, g in grid.get((cell[0] + i2, cell[1] + j2), ())):
                 continue
             grid.setdefault(cell, []).append((x, z, gap))
             spots.append((z, x, tall, r, c))
@@ -1167,7 +1213,7 @@ class Painter:
         col = np.ascontiguousarray(col)
         self.drawn = self.models(col)
         col = np.ascontiguousarray(self.roofs(col))
-        col = self.mouths(self.bridges(np.ascontiguousarray(self.pen(col))))
+        col = self.mouths(self.bridges(np.ascontiguousarray(self.strokes(self.pen(col)))))
         col = self.trees(col)
         col = self.peaks(np.ascontiguousarray(col))
         col = self.book(col)
@@ -1186,6 +1232,71 @@ class Painter:
         mask = blur((built > 0).astype(np.float32), 5, self.s)
         a = (np.clip(np.hypot(gx, gz) * 4 * max(self.s, 1.4) - 0.2, 0, 0.85) * np.clip(mask * 2, 0, 1))[..., None]
         return (col * (1 - a) + rgb("#2A2330") * a).astype(np.float32)
+
+    def strokes(self, col):
+        """The pen on open ground, as in an old book: hatching down the cliffs, tufts of grass, ripples of the dunes, cracks
+        in the snow. Nothing on roads, water and places, nothing in the far picture."""
+        if self.far:
+            return col
+        s, rng = self.s, np.random.default_rng(23)
+        busy = np.zeros((self.H, self.W), np.uint8)
+        for r in self.things["roads"]:
+            if r["kind"] != "tunnel":
+                cv2.polylines(busy, [np.round(self.px(r["pts"])).astype(np.int32)], False, 255, max(1, round((r["w"] * 1.25 + 26) / s)))
+        for r in self.things["roofs"]:
+            cv2.fillConvexPoly(busy, cv2.convexHull(np.round(self.px(r["pts"])).astype(np.int32)), 255)
+        free = (cv2.dilate(busy, np.ones((max(3, round(12 / s) | 1),) * 2, np.uint8)) == 0) & (blur(self.wetnow, 9, s) < 0.05) & ~self.sea
+        free &= np.hypot(self.X, self.Z) > 640
+        gz, gx = np.gradient(blur(self.h, 6, s), s)
+        dark, light = np.zeros((self.H, self.W), np.uint8), np.zeros((self.H, self.W), np.uint8)
+        wide = max(1, round(1.5 / s))
+
+        def line(m, pts):
+            cv2.polylines(m, [np.round(self.px(pts) * 16).astype(np.int32)], False, 255, wide, cv2.LINE_AA, 4)
+        # cliffs: short strokes down the fall, close together
+        rows = np.argwhere((self.steep > 0.3) & free & self.open)
+        used = {}
+        for r, c in rows[rng.permutation(len(rows))]:
+            x, z = self.X[r, c], self.Z[r, c]
+            cell = (int(x // 6.5), int(z // 6.5))
+            if cell in used:
+                continue
+            used[cell] = True
+            d = np.array([gx[r, c], gz[r, c]])
+            d = -d / max(float(np.hypot(*d)), 1e-3)
+            n = (8 + 9 * rng.random()) / 2
+            line(dark, [(x - d[0] * n, z - d[1] * n), (x + d[0] * n + rng.normal(), z + d[1] * n + rng.normal())])
+        # open ground
+        xs, zs, ix, iz = self.scatter(rng, 90000)
+        patch = noise(self.X, self.Z, 230, 57, 3)
+        ok = free[iz, ix] & self.open[iz, ix] & (self.steep[iz, ix] < 0.1) & (patch[iz, ix] > -0.1) & (self.wall[iz, ix] < 0.3)
+        names = list(PAINT)
+        used = {}
+        for x, z, c, r in zip(xs[ok], zs[ok], ix[ok], iz[ok]):
+            land = names[int(np.argmax([self.w[n][r, c] for n in names]))]
+            size = 52 if land == "ash" else 44
+            i, j = int(x // size), int(z // size)
+            if any((i + a, j + b) in used for a in (-1, 0, 1) for b in (-1, 0, 1)):
+                continue
+            used[(i, j)] = True
+            k = 0.8 + 0.5 * rng.random()
+            if land == "ash":  # a ripple of sand, its lit side beside it
+                t = np.linspace(-1, 1, 7)
+                arc = np.stack([x + t * 17 * k, z - (1 - t * t) * 6 * k], 1)
+                line(dark, arc)
+                line(light, arc + (0, 3.2))
+            elif land == "frost":  # the wind's line in the snow
+                t = np.linspace(-1, 1, 7)
+                wave = np.stack([x + t * 15 * k, z + np.sin(t * 2.6) * 2.8 * k], 1)
+                line(dark, wave)
+                line(light, wave - (0, 2.8))
+            else:  # a tuft
+                for a in (-0.55, -0.1, 0.4):
+                    line(dark, [(x + a * 7 * k, z), (x + a * 13 * k, z - (8 - 5 * abs(a)) * k)])
+        a, b = dark.astype(np.float32)[..., None] / 255, light.astype(np.float32)[..., None] / 255
+        a = a * (0.42 + 0.22 * self.steep[..., None])
+        col = col * (1 - a) + col * 0.42 * a
+        return (col * (1 - b * 0.3) + np.clip(col * 1.3 + 0.06, 0, 1) * b * 0.3).astype(np.float32)
 
     def book(self, col):
         """Paint on old paper: warmer, a little faded, the sheet's grain through it."""
@@ -1240,7 +1351,7 @@ class Painter:
                     if side > 0:
                         shape(ink, pts)
         w = self.sea.astype(np.float32)
-        col = col * (1 - (light * w * 0.42)[..., None]) + rgb("#C9BE96") * (light * w * 0.42)[..., None]
+        col = col * (1 - (light * w * 0.62)[..., None]) + rgb("#D6CBA2") * (light * w * 0.62)[..., None]
         return col * (1 - (ink * w * 0.55)[..., None]) + rgb("#1E3440") * (ink * w * 0.55)[..., None]
 
 
