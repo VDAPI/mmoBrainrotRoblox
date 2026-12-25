@@ -182,6 +182,14 @@ local function offerOf(scope: Scope, chest: Chests.Chest, l: Live, ctx: Cards.Ct
 	}
 end
 
+-- "0,94118%" in Polish, "0.94118%" in English
+local function percent(scope: Scope, chance: number): Fusion.UsedAs<string>
+	return scope:Computed(function(use): string
+		local mark = Text.get(use, "format.decimal")
+		return `{(string.gsub(ChestLogic.percent(chance), "%.", mark))}%`
+	end)
+end
+
 local function label(scope: Scope, props: { [string]: any }): Instance
 	local base: { [string]: any } = {
 		BackgroundTransparency = 1,
@@ -282,27 +290,31 @@ local function tile(scope: Scope, outcome: ChestLogic.Outcome, order: number, ct
 			}),
 			label(scope, {
 				Name = "Name",
-				Position = UDim2.fromOffset(left, 8),
-				Size = UDim2.new(1, -(left + GAP), 0, 22),
+				Position = UDim2.fromOffset(left, if def then 8 else 4),
+				-- goods have no second line (their group says what they are): a long name wraps there
+				Size = if def then UDim2.new(1, -(left + 4), 0, 22) else UDim2.new(1, -(left + GAP + PCT), 1, -8),
 				Text = ChestOutcome.name(scope, outcome),
+				TextWrapped = def == nil,
 				FontFace = Theme.Fonts.BodyMedium,
 				TextColor3 = Theme.Paper.Text,
 				TextXAlignment = Enum.TextXAlignment.Left,
 			}),
-			label(scope, {
-				Name = "Kind",
-				Position = UDim2.fromOffset(left, 31),
-				Size = UDim2.new(1, -(left + GAP + PCT), 0, 20),
-				Text = ChestOutcome.kindText(scope, outcome),
-				TextSize = Theme.TextSize.Caption,
-				TextXAlignment = Enum.TextXAlignment.Left,
-			}),
+			(if def
+				then label(scope, {
+					Name = "Kind",
+					Position = UDim2.fromOffset(left, 31),
+					Size = UDim2.new(1, -(left + GAP + PCT), 0, 20),
+					Text = ChestOutcome.kindText(scope, outcome),
+					TextSize = Theme.TextSize.Caption,
+					TextXAlignment = Enum.TextXAlignment.Left,
+				})
+				else nil) :: any,
 			label(scope, {
 				Name = "Chance",
 				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.new(1, -GAP, 0, 31),
+				Position = UDim2.new(1, -GAP, 0, if def then 31 else 20),
 				Size = UDim2.fromOffset(PCT, 20),
-				Text = `{ChestLogic.percent(outcome.chance)}%`,
+				Text = percent(scope, outcome.chance),
 				FontFace = Theme.Fonts.BodyBold,
 				TextColor3 = Theme.Paper.Heading,
 				TextXAlignment = Enum.TextXAlignment.Right,
@@ -422,7 +434,7 @@ local function contents(scope: Scope, chest: Chests.Chest, l: Live, ctx: Cards.C
 									AnchorPoint = Vector2.new(1, 0),
 									Position = UDim2.new(1, -GAP, 0, 0),
 									Size = UDim2.new(0, PCT, 1, 0),
-									Text = `{ChestLogic.percent(sum)}%`,
+									Text = percent(s, sum),
 									FontFace = Theme.Fonts.BodyBold,
 									TextSize = Theme.TextSize.Body,
 									TextColor3 = color,

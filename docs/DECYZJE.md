@@ -9147,3 +9147,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 (właściciel: „dźwięk do odbierania nagród jest tragiczny”): odbiór nagrody ma własny klucz `ui.reward`, nie wspólny jingiel `ui.success`.
 - 2026-12-25 (właściciel: tytuł okna wychodził na ramkę, w każdym oknie): wstęga tytułu to trzy rozciągane kawałki obrazka, nie 9-slice (przy zerowym marginesie góra/dół Roblox rysował tylko górną połowę). Tabliczka jest wyższa (pasek mniej 6 px).
+- 2026-12-25 (skrzynki w Smoczym Sklepie): cztery skrzynki za Odłamki, dane w `Data/Chests`. Nie wypadają z nich Odłamki (wygrana w walucie, którą się płaci, to
+  dla Robloxa zakład; zamiast nich złoto) ani ekwipunek (bez pay to win), nic nie jest dostępne tylko ze skrzynki. Lista i szanse liczą się dla konkretnego gracza (bez rzeczy, które
+  ma albo których nie założy), a serwer odmawia, gdy szanse zmieniły się od pokazania. Średnia wartość jest wyższa od ceny. Otwieranie bez bębna i bez „prawie wygranej”.

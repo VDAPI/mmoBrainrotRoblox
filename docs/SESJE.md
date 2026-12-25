@@ -18898,3 +18898,5 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Tytuły okien w ramce (2026-12-25)
 - `UI/Wood` (`ribbonArt`, `plaque`), `Components/Window` i `Components/Modal` (`PLAQUE_MARGIN` 6). Podgląd złożony poza grą z obrazka atlasu i fontu, bez Studio.
+## Skrzynki w Smoczym Sklepie (2026-12-25)
+- `Data/Chests`, `Logic/Chests` (lista, szanse, losowanie), `PremiumShopService.openChest` (remote `PremiumChest`), zakładka `UI/Screens/PremiumShop/Chests`, `UI/ChestReveal`, `UI/ChestOutcome`, `Components/ChestFigure`, `LootModel.chest`, test `chests.spec`. Bez Studio.
