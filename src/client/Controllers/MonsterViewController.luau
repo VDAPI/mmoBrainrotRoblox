@@ -274,7 +274,7 @@ local function cloneAsset(lookId: string, look: MonsterLooks.Look?, scale: numbe
 	end
 	if asset.color then
 		-- W26: a variant's colour over its base's model (Data/MonsterAssetVariants)
-		LookBuild.recolor(model, Color3.fromHex(asset.color))
+		LookBuild.recolor(model, Color3.fromHex(asset.color), not asset.flat)
 	end
 	return model
 end

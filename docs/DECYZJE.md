@@ -9125,3 +9125,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   łowiska). Życie x2, EXP x1,6 (bez niego 2–3 osoby miałyby mniej EXP niż na zwykłym), złoto x0,8, szansa i materiały x0,4, bo każdy
   z drużyny losuje łup osobno; najwyższa rzadkość x2,5. Pula drużynowa bez zmian. Bez Auto Polowania i poleceń w portalu.
 - 2026-12-25 (potwory): właściciel chce potworów z każdej strony, poza terenami użytkowymi. Otwarty teren ma luźne stada po 2–3 (`Data/Wilds`), 44 study od pól; pola, wsie, NPC, postoje, drogi i łowiska są od nich wolne. Trasy są policzone z góry (`Data/WildRoutes`), więc start gry za nie nie płaci. Bór, Pustkowia i Szczyty czekają na powiększony teren.
+- 2026-12-25 (potwory, przed publikacją): przemytnik ma kolory bandyty, bez przebarwienia (malowało całą postać na bladoniebiesko). Tekstury, której silnik nie umie zabarwić, wariant już nie traci; płaski kolor zostaje tylko u czarnego niedźwiedzia (`flat`).
