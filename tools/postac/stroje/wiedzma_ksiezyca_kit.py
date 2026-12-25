@@ -21,7 +21,7 @@ import cialo_b  # noqa: E402
 import cialo_k  # noqa: E402
 
 HEAD_AT = 2.5371  # glowa/scena.py
-OWN = {"MoonChain": "Head", "HindWings": "UpperTorso"}  # the swinging pieces' bones and what they hang on
+OWN = {"MoonChain": "Head"}  # the swinging piece's bone and what it hangs on
 CUT = 0.14  # Data/HeadB.CUT_HEIGHT: what a hat hides ("low")
 HAIR = [("hair_k_bob", "bob"), ("hair_k_crown", "warkocz-korona"), ("hair_k_lowpony", "niski kucyk"), ("hair_k_sidebraid", "warkocz na bok"),
         ("hair_k_halfup", "polupiecie"), ("hair_k_waves", "fale"), ("hair_k_pixie", "pixie"), ("hair_k_fringe", "grzywka"), ("hair_k_curls", "loki"),
@@ -257,7 +257,7 @@ def staff_check(K, Q, body, objs, out, name):
         tmp = [box(o, ax, -2.03, 3.0, 0.13, wood), box(o, ax, 3.0, 3.77, 0.36, steel)]
         dg = bpy.context.evaluated_depsgraph_get()
         mine = [tree(t, dg) for t in tmp]
-        cut, gap = {}, 9.0
+        cut, gap, at = {}, 9.0, None
         if sum(len(tree(body.parts["Head"], dg).overlap(m)) for m in mine):
             cut["glowa"] = True
         for ob in objs:
@@ -273,8 +273,10 @@ def staff_check(K, Q, body, objs, out, name):
                 for i in range(120):
                     d = -2.03 + 5.80 * i / 119
                     hit = t.find_nearest(o + ax * d)
-                    gap = min(gap, hit[3] - (0.18 if d > 3.0 else 0.065))
-        info[lab] = {"do_kapelusza": round(gap, 3), "przecina": cut}
+                    g = hit[3] - (0.18 if d > 3.0 else 0.065)
+                    if g < gap:
+                        gap, at = g, tuple(round(c, 2) for c in hit[0])
+        info[lab] = {"do_kapelusza": round(gap, 3), "gdzie": at, "przecina": cut}
         for v in ("three", "back") if swing in (0, None) else ("three",):
             shots.append(K.label(K.shoot(cam, v, os.path.join(out, "_t.png")), lab))
         for t in tmp:
