@@ -92,3 +92,11 @@ Zostaje `OreVeins` i życie jaskini (`Kit.life`). Mapa traci ok. 1000 klocków.
 - `charms`: pętla z dwóch grubych pni prosto ze stropu (14 st. w skale) z palcami po stropie; w sali 2 jedna zamiast dwóch.
 - `cages`: wszystkie klatki na ziemi, jaśniejsze pręty; w sali 2 z b 236 (pod korzeniem muru) na b 119.
 - Liczby: siatki 408 (bez `fine` 321), trójkąty 59 566 unikalnych. Trzeba ponownie wgrać `cave_pack_barrow_01.glb`.
+
+## Szósta poprawka (R07 po krytyce, 2026-12-25)
+- Sala 2: `charms` z korzeniem zdjęte (zostają w salach 3 i 6). Płomień misy wyżej i większy, środkowy język jasny prawie do końca, rdzeń `fire_l` `#9A8AD8` → `#9A90E2`.
+- Wszystkie fioletowe płomienie (`flame`: `brazier`, `altar`, `king_02`; świeczki `tomb`) w tonach `fire_l` / `fire_m` / `fire_d`; `violet` i `violet_l` usunięte z palety.
+  Poświata `fire_*` w podglądzie = 3 × kolor, tak jak pokazuje gra. `altar` ma 8 siatek. Tag `fire` na części `fire_m`. Żyły głowy (`vein` `#8438E8`) bez zmian.
+- Brązowe zęby u stóp ścian to nie model: `caveview.py` podnosi brzeg siatki podłogi do połowy ściany i maluje go materiałem podłogi. Render sali zrobiony na kopii skryptu,
+  która brzeg maluje materiałem ściany (skrypt w repo bez zmian).
+- Liczby: siatki 416 (bez `fine` 331), trójkąty 59 494 unikalnych. Trzeba ponownie wgrać `cave_pack_barrow_01.glb`.

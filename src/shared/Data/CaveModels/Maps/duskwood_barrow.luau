@@ -118,13 +118,6 @@ return {
 		{ model = "cave_barrow_drape_01", p = { -95.75, 0, -83.74 }, rot = -33, s = { 1, 1, 1.05 }, fine = true } :: any,
 		{ model = "cave_barrow_urns_01", p = { -58.01, 0, -47.3 }, rot = -68, s = { 1, 1, 1 } } :: any,
 		{ model = "cave_barrow_cages_01", p = { -145.27, 0, 28.34 }, rot = 155, s = { 0.9, 0.9, 0.9 } } :: any,
-		{
-			model = "cave_barrow_charms_01",
-			p = { -116.42, 34.8, 18.3 },
-			rot = 170,
-			s = { 1.3, 1.3, 1.05 },
-			fine = true,
-		} :: any,
 		{ model = "cave_barrow_niches_01", p = { 6, 3.01, -88 }, rot = 0, s = { 1.03, 1, 1.02 } } :: any,
 		{ model = "cave_barrow_niches_01", p = { 37.5, 3.01, -88 }, rot = 0, s = { 1.03, 1, 1.02 } } :: any,
 		{ model = "cave_barrow_niches_01", p = { 69, 3.01, -88 }, rot = 0, s = { 1.03, 1, 1.02 } } :: any,

@@ -78,8 +78,6 @@ ring('scribe', 2, 315, 62.6, s=[1, .9, 1], lights=[((0, -3, 7), WARM, 40, 1.5)])
 ring('menhirs', 2, 222, 60, s=[1, .9, 1.02]); ring('menhirs_02', 2, 135, 60.5, s=[1.05, .9, 1.1]); ring('menhirs', 2, 48, 60, s=[1, .9, .95])
 gate(2, 2, 66.5, [1.1, 1, 1]); gate(4, 2, 67.5); gate(1, 2, 67)
 ring('drape', 2, 289, 63.5, turn=-14, s=[1, 1, 1.05]); ring('urns', 2, 338, 63, s=1); ring('cages', 2, 119, 59.5, turn=4, s=[.9, .9, .9])  # on the ground, away from the wall's roots
-# one only, in the middle of a bay, along the vault's step (its ceiling 37.8), so that both boles are seen to leave the rock
-ring('charms', 2, 90, 42, turn=-10, s=[1.3, 1.3, 1.05], y=34.8)
 
 # 3 the burial chamber: walls of niches, the lord of the chamber on his dais by the way on ------------------------------------
 for x in (6, 37.5, 69):
