@@ -537,6 +537,8 @@ function WorldAtlas.layout(
 			return mark.weight -- first of a land's places: its level shows nowhere else
 		elseif mark.kind == "area" and view.level and mark.lv and AreaAdvice.fits(mark.lv, view.level) then
 			return mark.weight + 5
+		elseif mark.kind == "area" and view.level and mark.lv and view.level > mark.lv[2] + 5 then
+			return WEIGHT["pass" :: Kind] -- long outgrown: named only where nothing else wants the room
 		end
 		return mark.weight
 	end

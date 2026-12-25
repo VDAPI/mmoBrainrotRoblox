@@ -311,6 +311,8 @@ class Painter:
         i0, i1, j0, j1 = (int((v - o) / step) for v, o in ((-640, fz), (640, fz), (-640, fx), (-300, fx)))
         moat = cv2.dilate(wet[i0:i1, j0:j1], np.ones((3, 3), np.uint8))
         wet[i0:i1, j0:j1] = cv2.morphologyEx(moat, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+        thin = wet - cv2.morphologyEx(wet, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))  # one sample wide: drawn wider
+        wet = np.maximum(wet, cv2.dilate(thin, cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3))))
         # a stream under a log or a slab runs on
         wet = np.maximum(wet, cv2.morphologyEx(wet, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))))
         self.wet = take(wet, cv2.INTER_LINEAR, 0)
@@ -402,8 +404,8 @@ class Painter:
             else:
                 if key not in cache:
                     cache[key] = self.mix(key)
-                    if key in ("ground", "mud"):  # worn earth in a meadow is a hint, not a second net of roads
-                        g = (0.55 * np.clip(self.w["green"], 0, 1) * smooth(560, 700, np.hypot(self.X, self.Z)))[..., None]
+                    if key in ("ground", "mud", "sand"):  # worn earth in a meadow is a hint, not a second net of roads
+                        g = (0.8 * np.clip(self.w["green"], 0, 1) * smooth(560, 700, np.hypot(self.X, self.Z)))[..., None]
                         cache[key] = cache[key] * (1 - g) + self.mix("grass") * g
                 col[m] = cache[key][m]
         col = blur(col, 9, s)
@@ -781,6 +783,8 @@ class Painter:
                 mass = (solid > 0.6).astype(np.uint8)  # and the pen round all that stands
                 ring = cv2.morphologyEx(mass, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)).astype(np.float32)
                 ring = np.clip(blur(ring, 0.5, s / fine) * 1.6, 0, 0.85) * min(1, 1.6 / s)
+                grass = np.clip((out[..., 1] - np.maximum(out[..., 0], out[..., 2])) * 14 - 0.2, 0, 1)
+                ring = ring * (1 - 0.9 * blur(grass.astype(np.float32), 2, s / fine))  # no pen round a piece of lawn
                 L = np.maximum(L, cv2.resize(ring, size, interpolation=cv2.INTER_AREA)[..., None])
             if self.far:  # from afar a place is a faint touch of paint
                 a, L, C = a * 0.7, L * 0.7, C * 0.7
@@ -793,12 +797,12 @@ class Painter:
             if wild:  # no black on a painted map: the darks lifted, the art's colours kept
                 lit = A * 0.16 + C * 0.95
                 # its turf is the land's own: no bright island on a dark forest floor
-                turf = np.clip((C[..., 1:2] - np.maximum(C[..., :1], C[..., 2:])) * 14 / np.maximum(A, 0.2) - 0.35, 0, 1) * 0.8 * (1 - 0.7 * L)
+                turf = np.clip((C[..., 1:2] - np.maximum(C[..., :1], C[..., 2:])) * 14 / np.maximum(A, 0.2) - 0.35, 0, 1) * 0.92 * (1 - 0.7 * L)
                 lit = lit * (1 - turf) + wash * (0.72 + 0.75 * grey[..., None]) * turf
                 C = 0.80 * lit + 0.20 * wash * (0.6 + 1.1 * grey[..., None])
                 even = C @ np.array([0.3, 0.59, 0.11], np.float32)
                 C = np.clip(even[..., None] + (C - even[..., None]) * (1.35 if small else 1.15), 0, 1) * (1.08 if small else 1)
-                C, A = C * (1 - 0.55 * turf), A * (1 - 0.55 * turf)
+                C, A = C * (1 - 0.75 * turf), A * (1 - 0.75 * turf)
             else:
                 C = 0.62 * (0.72 * C + 0.28 * grey[..., None]) + 0.38 * wash * (0.55 + 1.1 * grey[..., None])
             C = C * (1 - L) + rgb("#2A2330") * L * A
