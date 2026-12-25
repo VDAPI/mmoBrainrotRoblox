@@ -43,15 +43,15 @@ for _s, _p in (("goldp", (0.36, 0.86, 0.0, 0.0)), ("velvet", (0.95, 0.0, 0.0, 0.
 
 
 # ---------------------------------------------------------------------------------------------------------- painters
-def lay_sheen(axis="v", at=0.62, width=0.16, amount=0.55, dark=0.45, seed=1):
+def lay_sheen(axis="v", at=0.62, width=0.16, amount=0.55, dark=0.45, seed=1, glint=GOLD_E, hot="#FFF3C4"):
     """What makes gold read as metal and not as yellow paint: a sharp bright reflection with a dark one right under it,
     wavering like beaten sheet."""
     def f(cv):
         n = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.16), np.random.default_rng(seed)) * 0.05
         q = (cv.V if axis == "v" else cv.U) + n
         cv.mul(1 - dark * np.exp(-((q - at + width * 1.7) / (width * 1.1)) ** 2))
-        cv.img = L.mix(cv.img, GOLD_E, np.exp(-((q - at) / width) ** 2) * amount)
-        cv.img = L.mix(cv.img, "#FFF3C4", np.exp(-((q - at) / (width * 0.28)) ** 2) * amount * 0.7)
+        cv.img = L.mix(cv.img, glint, np.exp(-((q - at) / width) ** 2) * amount)
+        cv.img = L.mix(cv.img, hot, np.exp(-((q - at) / (width * 0.28)) ** 2) * amount * 0.7)
     return f
 
 
@@ -66,7 +66,7 @@ def gold(seed, layers=(), rivets=None, dents=4, wear=16, col=GOLD, patina=0.28, 
     return dict(kind="brass", col=col, patina=patina, density=dens, layers=lay)
 
 
-def lay_vane(rays=15, sweep=0.55, shaft=0.018, dark=0.55, tip=1, worn=0.0, seed=11):
+def lay_vane(rays=15, sweep=0.55, shaft=0.018, dark=0.55, tip=1, worn=0.0, seed=11, glint=GOLD_E):
     """A feather beaten in sheet: a raised shaft down the middle (U 0.5), barbs sweeping toward the tip (V 0), a few splits.
     `worn`: how far the barbs are rubbed smooth in broad patches (0..1), so that they never read as even stripes."""
     def f(cv):
@@ -81,15 +81,15 @@ def lay_vane(rays=15, sweep=0.55, shaft=0.018, dark=0.55, tip=1, worn=0.0, seed=
         split = (r - np.floor(r)) > 0.80
         out = smooth(shaft * 1.5, shaft * 3.0, a) * keep
         cv.mul(1 - out * dark * np.exp(-(g / np.where(split, 0.36, 0.20)) ** 2))
-        cv.img = L.mix(cv.img, GOLD_E, out * np.exp(-((g - 0.62) / 0.18) ** 2) * 0.30 * min(1.0, dark / 0.55))
+        cv.img = L.mix(cv.img, glint, out * np.exp(-((g - 0.62) / 0.18) ** 2) * 0.30 * min(1.0, dark / 0.55))
         k = 1 - smooth(shaft * 0.7, shaft, a)
-        cv.img = L.mix(cv.img, GOLD_E, k * 0.75)
+        cv.img = L.mix(cv.img, glint, k * 0.75)
         cv.mul(1 - 0.5 * np.exp(-((a - shaft * 1.6) / (shaft * 0.5)) ** 2))
         cv.hgt = cv.hgt + 1.3 * k + out * 0.7 * g
     return f
 
 
-def lay_enamel(y0, y1, col=CRIMSON, seed=2, chips=0.7):
+def lay_enamel(y0, y1, col=CRIMSON, seed=2, chips=0.7, glint=GOLD_E):
     """A band of enamel let into the metal between two raised wires, a little chipped."""
     def f(cv):
         n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.05), np.random.default_rng(seed))
@@ -98,7 +98,7 @@ def lay_enamel(y0, y1, col=CRIMSON, seed=2, chips=0.7):
         cv.img = L.mix(cv.img, P.hexf(col), k * 0.95)
         cv.mul(1 + 0.25 * k * n)
         w = np.exp(-(d / 0.009) ** 2)
-        cv.img = L.mix(cv.img, GOLD_E, w * 0.8)
+        cv.img = L.mix(cv.img, glint, w * 0.8)
         cv.hgt = cv.hgt + 0.9 * w - 0.35 * k
     return f
 
@@ -352,6 +352,18 @@ class GriffinSet(LionSet):
             out.append(self.wing_tree.find_nearest(v)[3] > gap and not L.parity_inside(self.wing_tree, v))
         return np.array(out).reshape(np.asarray(pts).shape[:-1])
 
+    def limb(self, sd, front):
+        """The shin and what lies round it: a shell (v 0 the ankle .. 1 the knee, u 0 forward) and its skin."""
+        m, p = self.st.m, self.st.m.pos
+        a, b = ((V(0.59, 0.42, -1.67), V(0.66, 1.42, -1.42)) if front else (V(1.09, 0.42, 1.64), V(0.90, 1.32, 1.86)))
+        a, b = a * [sd, 1, 1], b * [sd, 1, 1]
+        mask = (np.sign(p[:, 0]) == sd) & (p[:, 1] < 1.9) & ((p[:, 2] < 0) == front) & ~self.tail
+        nv, nu = 24, 32
+        s, t = np.linspace(0, 1, nv), np.linspace(0, 2 * math.pi, nu)
+        org = np.repeat((a + s[:, None] * (b - a))[:, None], nu, 1)
+        d = np.broadcast_to(np.stack([np.sin(t), 0 * t, -np.cos(t)], -1), (nv, nu, 3))
+        return L.Shell(m, L.face_mask(m, mask), org, d, reach=0.7, soft=1.4), mask & (p[:, 1] > 0.4)
+
     # ------------------------------------------------------------------------------------------------ wings
     def _wing_graph(self):
         if not hasattr(self, "_wg"):
@@ -471,8 +483,9 @@ class GriffinSet(LionSet):
         near = under & (p[:, 2] < 0.2) & (p[:, 2] > -1.95) & (p[:, 1] > 1.9)
         from scipy.spatial import cKDTree
         near &= self.hidden | (cKDTree(p[self.hidden]).query(p)[0] > 0.26) & (p[:, 1] > 3.2)  # beside a strap: the strap's weights, not the leg's
-        st.plate("gusset", P0, "hide", "gusset", L.surface_bind(st, near, 3), "Czaprak", N, thick=0.02, sides="b", dens=0.6)
+        st.plate("gusset", P0, "hide", "gusset", L.surface_bind(st, near, self.GUSSET_K), "Czaprak", N, thick=0.02, sides="b", dens=0.6)
 
+    GUSSET_K = 3  # how many points of the harness move each point of it: more = a calmer cloth, for a set as blue as that harness
     GUSSET_A = (0, 9, 18, 27, 36, 46, 56, 66, 77, 88, 98, 107, 115)
 
     def skin_of(self, mask, off, clip=()):
@@ -546,14 +559,23 @@ class GriffinSet(LionSet):
         for sd in (-1, 1):
             old = self.tack & (p[:, 0] * sd > 0.8) & (p[:, 1] < 2.65) & (p[:, 2] < -0.55) & (p[:, 2] > -1.15)
             P0, F, b = self.skin_of(old, lambda q: np.where(q[:, 1] < 2.34, 0.038, 0.026))
-            st.solid(f"strapend{sd}", P0, F, "hide", "girth", b, "Popreg")
+            if self.STRAP_CUT is None:
+                st.solid(f"strapend{sd}", P0, F, "hide", "girth", b, "Popreg")
+            else:
+                for name, style, up in (("strapend", "girth", 1), ("strapendlow", "strapcoat", -1)):
+                    cut = ((V(0, up, 0), up * self.STRAP_CUT),)
+                    P0, F, b = self.skin_of(old, lambda q: np.where(q[:, 1] < 2.34, 0.038, 0.026), cut)
+                    # in three frames of the gallop the strap turns inside out (the animal's weights do): it needs an inner side, too
+                    P1 = self.skin_of(old, lambda q: np.where(q[:, 1] < 2.34, 0.030, 0.018), cut)[0]
+                    F = F + [tuple(i + len(P0) for i in f[::-1]) for f in F]
+                    st.solid(f"{name}{sd}", np.concatenate([P0, P1]), F, "hide", style, b, "Popreg").two_sided = True
             y0 = p[old, 1].min()
             near = old & (p[:, 1] < y0 + 0.17)
             leg = m.W[near & (p[:, 1] < y0 + 0.05)].mean(0)
             mine = np.abs(m.W - leg).sum(1) < 0.7
             box = np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)], float)
             # the tip swings with the leg, the ring above it stays with the body: a flat loop of the same leather over the tear
-            for name, slot, style, on, up, down in (("chape", "goldp", "nail", near & mine, None, 0.022), ("keeper", "hide", "girth", near & ~mine, 0.015, 0.015)):
+            for name, slot, style, on, up, down in (("chape",) + (("goldp", "nail") if self.STRAP_CUT is None else ("hide", "strapcoat")) + (near & mine, None, 0.022), ("keeper", "hide", "girth" if self.STRAP_CUT is None else "strapcoat", near & ~mine, 0.015, 0.015)):
                 lo, hi = p[on].min(0), p[on].max(0)
                 c, r = (lo + hi) / 2, (hi - lo) / 2 + 0.024
                 top = lo[1] + 0.075 if up is None else hi[1] + up
@@ -561,6 +583,8 @@ class GriffinSet(LionSet):
                 w = m.W[on].mean(0)
                 st.grid(f"{name}{sd}", g, slot, style, lambda pos, w=w: np.repeat(w[None], len(pos), 0), "Popreg", closed=True, uv="norm", inside=c,
                         caps=(g[0].mean(0), g[-1].mean(0) - V(0, 0.008, 0)), share=name, dens=1.2)
+
+    STRAP_CUT = None  # a height: below it the strap's end wears the coat's own colour (style `strapcoat`), so that it reads shorter
 
     TREAD_W = 0.385
     BUCKLE = 0.145
@@ -619,10 +643,10 @@ class GriffinSet(LionSet):
         print("tongue half widths", rows[:, -1, 0].round(2), "heights", rows[:, 2, 1].round(2))
         st.plate("tongue", rows, "hide", "tonguepad", L.surface_bind(st, self.tack & (np.abs(st.m.pos[:, 0]) < 0.4), 12), "Siodlo", V(0, 1, 0), thick=0.02, sides="blr", dens=0.8)
         self.girth()
-        lean = math.tan(math.radians(11))
+        lean = math.tan(math.radians(self.CANTLE[1]))
         ph = np.radians(np.linspace(-84, 84, 11))
         co, si = np.cos(ph), np.sin(ph)
-        y = 4.14 + 0.62 * co ** 0.7 + 0.08 * np.exp(-(ph / 0.22) ** 2)
+        y = 4.14 + self.CANTLE[0] * co ** 0.7 + 0.08 * np.exp(-(ph / 0.22) ** 2)
         cb = self.br(0.98 + 0.10 * co, np.degrees(ph) * 0.52, 0.03)[0]
         ct = np.stack([0.56 * si, y, 0.96 + 0.14 * co + (y - 4.0) * lean], -1)
         out = unit(np.stack([si, 0 * si - lean, co * 0.8], -1))
@@ -634,8 +658,8 @@ class GriffinSet(LionSet):
             st.tube(name + "_rim", np.concatenate([base[:1], top, base[-1:]]), half + 0.018, "hide", "bowrim", b, "Siodlo", sides=5)
         bow("cantle", cb, ct, out, 0.045, 6.0)
         n = unit(V(0, -0.15, 1))
-        c = (cb[5] * 0.42 + ct[5] * 0.58) + out[5] * 0.075
-        self.disc("cantleboss", c, n, 0.20, "medal", b, "Siodlo", dome=0.03)
+        c = (cb[5] * (1 - self.BOSS[0]) + ct[5] * self.BOSS[0]) + out[5] * 0.075
+        self.disc("cantleboss", c, n, self.BOSS[1], "medal", b, "Siodlo", dome=0.03)
         st.pieces[-1].share = "medal"
         # the horn: a gilt stem that ends in a curled-back beak, slim enough for the thighs and the wing roots
         path = [V(0, 3.84, -0.20), V(0, 4.02, -0.23), V(0, 4.26, -0.27), V(0, 4.42, -0.30), V(0, 4.50, -0.26)]
@@ -668,6 +692,8 @@ class GriffinSet(LionSet):
             st.plate(f"skirt{sd}", P0[:, ::sd], "hide", "fender", self.b_flap, "Siodlo", N[:, ::sd], thick=0.05, dens=1.3)
 
     SKIRT = (24, 42)
+    CANTLE = (0.62, 11)  # the rear bow: its rise over the seat, degrees it leans back
+    BOSS = (0.58, 0.20)  # its boss: how high on the bow, its radius
 
     GIRTH_Z = -0.30
 

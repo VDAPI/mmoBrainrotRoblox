@@ -433,7 +433,7 @@ function UiArt.remade(id: string): string
 	return UiArt.cosmetic(`{id}_b`)
 end
 
--- R16-R18: the cosmetics whose effect or model was remade and whose old picture is already in an uploaded sheet.
+-- R16-R19: the cosmetics whose effect or model was remade and whose old picture is already in an uploaded sheet.
 UiArt.REDRAWN = table.freeze({
 	"levelup_embers",
 	"levelup_frost",
@@ -445,7 +445,10 @@ UiArt.REDRAWN = table.freeze({
 	"mountskin_dapple",
 	"mountskin_dragonslayer",
 	"mountskin_griffin_gold",
+	"mountskin_griffin_sky",
 	"mountskin_lion_desert",
+	"mountskin_lion_sun",
+	"mountskin_meadow",
 	"pet_dragon",
 	"pet_wisp",
 	"trail_mist",

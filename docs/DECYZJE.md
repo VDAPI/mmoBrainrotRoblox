@@ -9044,3 +9044,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (lagi, po pomiarze b4d0fb1e): Fusion co klatkę obchodzi tylko zegary odczytane od ostatniej zmiany (`ExternalTime._read` woła `Stopwatch`), nie wszystkie. Migotanie ognia i połysk wody w `TownFxController` idą 15 razy na sekundę. Potwór, którego nie widać w ruchu (`animated`), jest sprawdzany co 0,2 s.
 - Miasto R36: wykończone boki domów to +0,8% trójkątów miasta (2 884 000 -> 2 910 000), bez nowych siatek i cieni; limit w `townperf.spec` podniesiony o tyle, na targu o 0,2% (telefon) i 1,1% (komputer).
 - 2026-12-25 (lagi): Samodzielne Łowy nie startują na łowisku, którego wszystkie zwykłe grupy są dalej niż `Config.AutoGrind.levelGap` poziomów od postaci (`AutoGrind.inReach`, `autoGrind.error.level`); dotąd postać chodziła od grupy do grupy i po 60 s kończyła jako „stuck”, tracąc minutę z banku.
+
+## 2026-12-25 postac R19: Barwy Łąk, Grzywa Słońca, Gryf Niebios
+- Rzędy `mountskin_meadow` (v2), `mountskin_lion_sun` (v3) i `mountskin_griffin_sky` (v2) wchodzą jak w R17 i R18: te same nazwy modeli i kości, do
+  importu stary rząd, bez kodu. W danych zmienia się tylko zieleń Barw Łąk (`#4E7A34` -> `#50633A`, wełna z nowej derki).
+- Ikony `<id>_b` w `ui_shop_12.png` (pola 6-8, arkusz nadal bez id). `import_ui.py` dokłada nowe klucze za ostatnim zajętym polem, czyli do
+  wgranego `ui_shop_13.png`: pola 709-711 wpisane do `ui_art.json` przed importem, następne nowe ikony tak samo od 712, póki 12 nie ma id.

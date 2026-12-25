@@ -18785,3 +18785,9 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Po pomiarze cbef36f6: woda, wodospad, piana i lawospad w `TownFxController` wracają do ruchu po ponownym wejściu części w streaming (`tests/townfx.spec`); sonda ognia bram `tools/diag/gate_fire.luau`.
 - Samodzielne Łowy: odmowa startu z komunikatem na łowisku o zbyt odległym poziomie (`AutoGrind.inReach`, `MonsterService.GroupsIn` z poziomami, `tests/autogrind.spec`); sonda `tools/diag/hunt_check.luau`.
 - Podłoga Rynku (`TownGen/Floor`, art `rynek-podloga` v2, `city_rynek_floor_01`): pierścień z klepsydrami wokół pomnika, obrzeża dwóch dróg i płyta skrzyżowania jako jeden model (3 siatki), bez kolizji i cienia. Nowa rzecz na placu przy krawędzi drogi: dopisz ją do `THINGS` w `build.py`.
+- Bramy: pierwsze 42 study każdej drogi za murem brukowane (`TownTerrain` WAYS_OUT); przed Bramą Kupiecką 4 latarnie i 4 sztandary na murze (`Data/Town/merchantMeadow` `lamps`, `banners`, `Outside.merchantWay`).
+- Stoki przy schodach katedry: żywopłoty i krzewy w donicach (`TownGen/CathedralGarden`, dane w module).
+
+## 2026-12-25 postac R19: trzy rzędy wierzchowców w grze
+- `art/mounts/gear` (3 pliki), `tools/mountgear` (`kon_laki.py`, `lew_slonce.py`, `gryf_niebo.py`, bazy lwa i gryfa), `Data/Cosmetics` (zieleń Barw
+  Łąk), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`. Paczka: `garderoba/do_importu/R19-laki-slonce-niebo`. Bez Studio.

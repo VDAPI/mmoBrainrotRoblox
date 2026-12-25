@@ -16,7 +16,7 @@ import lux_board as LB
 import lux_view as W
 from lux_board import make_rider, pose, poses  # noqa: F401
 
-NOT_WORN = ("Zagiel", "Fredzle", "Monety", "Dywany", "Strzemiona", "Dzwonki", "Maska", "Paski", "Nagolenniki")
+NOT_WORN = ("Zagiel", "Fredzle", "Monety", "Dywany", "Strzemiona", "Dzwonki", "Maska", "Paski", "Nagolenniki", "Promienie", "Slonca")
 HIPS = 30  # Data/Mounts BROAD_RIDE
 CLOSE = [("zad i zagiel", 150, 28, (0.1, 3.5, 1.5), 3.6), ("maska i monety", 35, 12, (0, 4.3, -2.3), 3.0),
          ("naramiennik", 75, 10, (1.0, 2.8, -1.5), 2.3), ("siodlo i strzemie", 90, 14, (0.6, 3.5, 0.2), 2.6),
@@ -52,7 +52,7 @@ def capes(h, baked, frames, riders):
     me.loop_triangles.foreach_get("vertices", tri)
     tri = tri.reshape(-1, 3)
     part = np.array([p.part for p in baked.st.pieces])[baked.piece[tri[:, 0]]]
-    sail = np.isin(baked.piece, [i for i, p in enumerate(baked.st.pieces) if p.part == "Zagiel" or p.name.startswith("tasselt")])
+    sail = np.isin(baked.piece, [i for i, p in enumerate(baked.st.pieces) if p.part in ("Zagiel", "Promienie") or p.name.startswith("tasselt")])
     out = {}
     for n, r in riders.items():
         res = out[n] = {"odstep_zagla": 9.0}
@@ -114,19 +114,9 @@ def tree(p, t):
     return BVHTree.FromPolygons([Vector(q) for q in p.tolist()], t.tolist())
 
 
-def inside_depth(bv, pts):
-    """Depths of the points that lie inside a closed-ish mesh."""
-    out = []
-    for q in pts:
-        v = Vector(q.tolist())
-        if L.parity_inside(bv, v):
-            out.append(bv.find_nearest(v)[3])
-    return out
-
-
 def winding(p, t, q):
     """How many times the mesh goes round the point. The boots are open at the top: a ray that leaves through the opening
-    makes `parity_inside` call points in front of the shin "inside", 0.1-0.2 deep; the winding number does not."""
+    makes a parity test call points in front of the shin "inside", 0.1-0.2 deep; the winding number does not."""
     a, b, c = p[t[:, 0]] - q, p[t[:, 1]] - q, p[t[:, 2]] - q
     la, lb, lc = (np.linalg.norm(x, axis=1) for x in (a, b, c))
     den = la * lb * lc + (a * b).sum(1) * lc + (b * c).sum(1) * la + (c * a).sum(1) * lb
@@ -137,9 +127,34 @@ def wound_depth(bv, pts, p, t):
     return [bv.find_nearest(Vector(q.tolist()))[3] for q in pts if winding(p, t, q) > 0.5]
 
 
-def legs(h, baked, frames, riders, sure=True):
-    """Boots and thighs against the gear and against the bare lion (what the game's seat gives without any gear).
-    `sure`: only what the winding number confirms; False = the older parity test (the numbers of v1 and v2)."""
+def rays_clear(h, baked, frames, riders, part="Promienie"):
+    """The blades of the sunburst against everything the rider wears, per frame: [triangles that really cross, smallest gap]."""
+    me = baked.ob.data
+    me.calc_loop_triangles()
+    tri = np.array([tuple(q.vertices) for q in me.loop_triangles])
+    tri = tri[np.array([p.part == part for p in baked.st.pieces])[baked.piece[tri[:, 0]]]]
+    res = {}
+    for tag, f in frames if len(tri) else ():
+        G = L.pose_points(h.st.m, f, baked.rest, baked.W) if f else baked.rest
+        T = G[tri]
+        S = np.vstack([G[np.unique(tri)], T.mean(1), (T[:, 0] + T[:, 1]) / 2, (T[:, 1] + T[:, 2]) / 2, (T[:, 2] + T[:, 0]) / 2])
+        mine = tree(G, tri)
+        for rn, r in riders.items():
+            r.sit(tag.startswith("galop"))
+            r.place(f)
+            e = res.setdefault(tag, {})[rn] = [0, 9.0]
+            for rp, rt in r.points().values():
+                if len(rt):
+                    bv = tree(rp, rt)
+                    e[0] += len({i for i, _ in mine.overlap(bv)})
+                    near = S[((S > rp.min(0) - 1) & (S < rp.max(0) + 1)).all(1)]
+                    e[1] = round(min([e[1]] + [bv.find_nearest(Vector(q.tolist()))[3] for q in near]), 3)
+    return res
+
+
+def legs(h, baked, frames, riders):
+    """Boots and thighs against the gear and against the bare lion (what the game's seat gives without any gear): only what the
+    winding number confirms (the boots are open at the top, a parity test counts points in front of the shin as inside)."""
     m = h.st.m
     me = baked.ob.data
     me.calc_loop_triangles()
@@ -169,7 +184,7 @@ def legs(h, baked, frames, riders, sure=True):
                 on = ((S > lo) & (S < hi)).all(1)
                 for pn in np.unique(SP[on]):
                     s = on & (SP == pn)
-                    d = [(x, n) for q, n in zip(S[s], SN[s]) for x in (wound_depth(bv, q[None], rp, rt) if sure else inside_depth(bv, q[None]))]
+                    d = [(x, n) for q, n in zip(S[s], SN[s]) for x in wound_depth(bv, q[None], rp, rt)]
                     if d:
                         e = row.setdefault(f"{rn}.{kind}", {}).setdefault(str(pn), [0, 0.0, ""])
                         e[0] += len(d)
@@ -177,7 +192,7 @@ def legs(h, baked, frames, riders, sure=True):
                         if k[0] > e[1]:
                             e[1], e[2] = round(k[0], 3), str(k[1])
                 on = ((B0 > lo) & (B0 < hi)).all(1)
-                d = wound_depth(bv, B0[on], rp, rt) if sure else inside_depth(bv, B0[on])
+                d = wound_depth(bv, B0[on], rp, rt)
                 if d:
                     e = row.setdefault(f"{rn}.{kind}", {}).setdefault("(sam lew)", [0, 0.0, ""])
                     e[0] += len(d)
@@ -245,9 +260,9 @@ def run(h, baked, paths, a, frames, info):
         info["przebicia"] = LB.clipping(h, baked, frames, *[rider(n) for n in both])
         info["nogi_i_buty_pozy"] = legs(h, baked, frames, {n: rider(n) for n in both})
         info["nogi_i_buty"] = summary(info["nogi_i_buty_pozy"])
-        info["nogi_i_buty_metoda_v2"] = summary(legs(h, baked, frames, {n: rider(n) for n in both}, False))
+        info["promienie_a_jezdziec"] = rays_clear(h, baked, frames, {n: rider(n) for n in both})
         info["odstep_strzemienia_od_naramiennika"] = stirrup_gap(h, baked, frames)
-        info["opis"] = "nogi_i_buty: [liczba probek rzedu w bucie/nodze, najwieksza glebokosc w studach, element]"
+        info["opis"] = "nogi_i_buty: [liczba probek rzedu w bucie/nodze, najwieksza glebokosc w studach, element]; promienie_a_jezdziec: [trojkaty promieni przecinajace jezdzca, najmniejszy odstep]"
         info["rozpietosc"] = round(float(np.ptp(baked.rest[:, 0])), 2)
         info["siersc_wg_elementu"] = coat_by_piece(h, baked, frames)
         LB.RIDERS.update(CAPES)
@@ -313,6 +328,10 @@ def run(h, baked, paths, a, frames, info):
         s = [(f"{nm.replace('_', ' ')}, {g}", y, p, (1.0 * (1 if y < 180 else -1), 3.2, -0.25), 2.0, fr, nm) for nm in both
              for g, fr in (("stoi", stand), ("galop3", gal[3]), ("galop7", gal[7])) for y, p in ((75, 8), (20, 10))]
         views("stopy", (560, 520), 16, 6, s, f"{CFG['title']} {v}: stopy w strzemionach")
+    if want("rays"):  # the lowest blades beside the boots, in the frames of the gallop where they come closest
+        by = dict(frames)
+        views("promienie_galop", (600, 540), 16, 6, [(f"{nm.replace('_', ' ')}, {g}", y, 4, (x, 3.5, -0.6), 2.6, by[g], nm) for nm in both for g in ("galop0", "galop7", "galop8")
+                                                     for y, x in ((90, 1), (270, -1))], f"{CFG['title']} {v}: najnizsze promienie i buty w galopie")
     if want("player"):
         ims = []
         for nm in both if not a.fast else both[:1]:
@@ -364,13 +383,22 @@ def run(h, baked, paths, a, frames, info):
     if want("capes"):  # the widest and the longest cape of the game beside the sails
         sit = [(f"{nm.replace('_', ' ')}, {g}", y, 24, (0, 3.9, 0.7), 6.2, fr, nm) for nm in CAPES for g, fr in (("stoi", stand), ("galop", gal[3])) for y in (180, 150)]
         LB.RIDERS.update(CAPES)
-        views("peleryny", (560, 520), 16, 4, sit, f"{CFG['title']} {v}: trzy najszersze i najdluzsze peleryny gry przy zaglach")
+        views("peleryny", (560, 520), 16, 4, sit, f"{CFG['title']} {v}: trzy najszersze i najdluzsze peleryny gry {CFG.get('beside', 'przy zaglach')}")
+    if want("gaps"):  # what a gallop opens behind the shoulder plates and under the apron
+        by = dict(frames)
+        views("szczeliny", (640, 560), 20, 4, [(f"{g}: {lab}", y, p, t, o, by[g], None) for g in ("galop0", "galop3", "galop5") for lab, y, p, t, o in (
+            ("bok", 90, 4, (0, 3.0, -0.95), 2.5), ("3/4 przod", 50, 14, (0.6, 3.1, -1.0), 2.6),
+            ("drugi bok, 3/4 tyl", 235, 18, (-0.6, 3.2, -0.8), 2.8), ("z gory zza siodla", 160, 42, (0, 3.9, -0.6), 3.0))],
+              f"{CFG['title']} {v}: szczeliny za naramiennikiem i pod fartuchem w galopie")
+    if want("shoulder"):  # the shoulder plates in every frame of the gallop, from both sides
+        views("naramiennik_galop", (480, 420), 14, 5, [(f"{t}, {lab}", y, 8, (0, 3.1, -1.2), 2.3, x, None) for lab, y in (("bok", 85), ("drugi bok", 275)) for t, x in frames if t.startswith("galop")],
+              f"{CFG['title']} {v}: naramiennik we wszystkich klatkach galopu")
     if want("icon"):
         cam = W.scene((512, 512), 48)
         sc = bpy.context.scene
         sc.render.film_transparent = True
         pose(h, baked, body, None)
-        W.aim(cam, (0.05, 2.75, 0.05), 40, 22, ortho=6.7)
+        W.aim(cam, (0.05, 2.75, 0.05), 40, 22, ortho=CFG.get("icon", 6.7))
         sc.render.image_settings.color_mode = "RGBA"
         sc.render.filepath = f("ikona")
         bpy.ops.render.render(write_still=True)
