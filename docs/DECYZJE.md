@@ -9222,3 +9222,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - Strój z własnym kołczanem (`lb_*_kolczan*`) chowa go, gdy na plecach jest kołczan z ekwipunku (`LookBuild.isQuiver`): dwa naraz dawały pęk strzał sterczący w bok. Bez kołczana w ekwipunku strój pokazuje swój.
 - 2026-12-25 (potwory Pustkowi i Szczytów): skarabeusz grobowy (wydmy i grobowce 60–70) i lodowa zjawa (Lodowa Straż 85–100) mają modele i ruch. Do gry wchodzą razem z powiększonymi krainami, po imporcie (`art/zespol/potwory/<potwór>/WPISY.md`).
+- 2026-12-25 (bronie z Łąk): modele z Tripo zostają bez zmian, rzadkość dokłada osobna siatka dopasowana do obrysu zmierzonego w Studio. Łuki z Łąk nie mają świecącej cięciwy (nie wiadomo, którędy biegnie prawdziwa), a ciężkie kusze są zdobione u wylotu, bo ich modele prawie nie mają ramion.

@@ -4,7 +4,7 @@
 -- working part (blade, head, limbs) and `ornaments` = the meshes `<model>_r2` .. `_r5` of the rarities, both in studs in
 -- the Grip frame from the palm (off-hands: from the middle of the model). weapons_lNNN = the Meadows weapons: their
 -- models and sizes stay in WeaponLooks, only `work` and `ornaments` come from here.
--- One line a row: Studio takes no script longer than 200 000 characters.
+-- One line a row, to keep the file short.
 -- stylua: ignore
 return {
 	-- weapons_boss_azgor

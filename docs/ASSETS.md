@@ -51,7 +51,7 @@ właściciel (`docs/GRAFIKA.md` 6).
 
 ## Broń (S52)
 
-**Progi od 25 (2026-12-25):** modele z kuźni `tools/weapons/forge`, jeden plik `weapons_mNNN.glb` na próg (24 przedmioty i po 4 ozdoby rzadkości `<przedmiot>_r2` .. `_r5`). Import: Open Cloud albo Import 3D, potem `tools/studio/sort_imports.luau` -> `Assets.Weapons.weapons_mNNN`. Wymiary przychodzą z `Data/WeaponModels` (`python3 tools/weapons/forge/dane.py`), nic nie wpisuje się ręcznie.
+**Progi od 25 (2026-12-25):** modele z kuźni `tools/weapons/forge`, jeden plik `weapons_mNNN.glb` na próg (24 przedmioty i po 4 ozdoby rzadkości `<przedmiot>_r2` .. `_r5`). Import: Open Cloud albo Import 3D, potem `tools/studio/sort_imports.luau` -> `Assets.Weapons.weapons_mNNN`. Tak samo bronie bossów (`weapons_boss_<boss>.glb`) i ozdoby do broni z Łąk (`weapons_lNNN.glb`: same `_r2` .. `_r5`, modele zostają te z `Meadows`). Wymiary przychodzą z `Data/WeaponModels` (`python3 tools/weapons/forge/dane.py`), nic nie wpisuje się ręcznie.
 
 Prawdziwy model zastępuje wygląd z klocków (`Data/WeaponLooks`) dla przedmiotu: wpis w `WeaponLooks.assets`
 (`id przedmiotu = { model, length, grip, hold? }`) + MeshPart o nazwie `model` gdziekolwiek w `ReplicatedStorage.Assets.Weapons`.
