@@ -18874,3 +18874,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `NavController`: plan trasy raz na cel (w kawałkach po 3 ms), marsz od zakrętu do zakrętu; zakręt nie do przejścia jest pomijany, potem nowy plan, dopiero potem „nie mogę dojść”. `AutoGrindController`: ta sama ścieżka co przewodnik i wychodzenie z zacięcia (`WalkStall`).
 - Testy: `roadnet.spec` (NPC, jaskinie, łowiska: trasa między wszystkimi w krainie). Bez Studio.
 - Braki w danych dróg (trasa idzie tam na przełaj): od wylotu Wilczego Wąwozu (−440, −1212) i Ścieżki Przemytników (392, −1160) do dróg Mrocznego Boru, od Starej Sztolni (2400, −1360) do dróg Pustkowi.
+
+## Wczytywanie w porcjach (2026-12-25)
+- `Util/Pace` (przerwy), `Util/Loader` (po każdym module i `Init`, liczy błędy, `Last`), `Pace.tick()` na końcu 11 modułów z najdłuższych łańcuchów `require` (lista `MODULES` w `tests/pace.spec`).
+- `client/init.client` daje ekranowi wczytywania znaki życia (atrybuty gracza), `first/Gate` ma przycisk (`setAction`), `first/Loading` komunikat i ponowne wejście. Bez Studio.

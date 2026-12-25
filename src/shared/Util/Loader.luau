@@ -1,11 +1,14 @@
 --!strict
 -- Minimal service/controller loader (ARCHITECTURE §3).
 -- Requires every ModuleScript in a folder, orders them by Deps, calls Init(registry) on all
--- (should not yield; the loop itself pauses a frame between modules once ~1 s of Init work piled up, because live
--- servers kill a script that runs too long without yielding), then Start() on all (each in its own thread). Logs timings.
+-- (should not yield), then Start() on all (each in its own thread). Logs timings. Roblox kills a script that runs too
+-- long without yielding, so the loading and the Inits pause every few modules (Util/Pace). The Starts run in one frame,
+-- so no event falls between two of them; only when they alone take START_LIMIT does a frame pass, and a module with
+-- `Last` (the one that lets the server's state in) starts after all the others.
 
 local DepSort = require("../Logic/DepSort")
 local Log = require("./Log")
+local Pace = require("./Pace")
 
 export type Registry = {
 	Get: (name: string) -> any,
@@ -16,19 +19,26 @@ export type Module = {
 	Deps: { string }?,
 	Init: ((registry: Registry) -> ())?,
 	Start: (() -> ())?,
+	Last: boolean?, -- starts after all the others
 }
+
+local START_LIMIT = 2 -- seconds of Starts without a pause
 
 local Loader = {}
 
-function Loader.load(folder: Instance, label: string): Registry
+-- The registry and how many modules failed to load or initialize.
+function Loader.load(folder: Instance, label: string): (Registry, number)
 	local log = Log.new(label)
 	local startedAt = os.clock()
+	local failures = 0
 
 	local modules: { Module } = {}
 	for _, child in folder:GetChildren() do
 		if child:IsA("ModuleScript") then
 			local ok, result = pcall(require, child)
+			Pace.tick()
 			if not ok then
+				failures += 1
 				log:error("failed to require %s: %s", child.Name, tostring(result))
 				continue
 			end
@@ -55,23 +65,20 @@ function Loader.load(folder: Instance, label: string): Registry
 		end,
 	}
 
-	local sliceStart = os.clock()
 	for _, module in ordered do
-		if os.clock() - sliceStart > 1 then
-			task.wait()
-			sliceStart = os.clock()
-		end
+		Pace.tick()
 		local t0 = os.clock()
 		if module.Init then
 			local ok, err = pcall(module.Init :: any, registry)
 			if not ok then
+				failures += 1
 				log:error("%s.Init failed: %s", module.Name, tostring(err))
 			end
 		end
 		log:debug("init %-22s %.2f ms", module.Name, (os.clock() - t0) * 1000)
 	end
 
-	for _, module in ordered do
+	local function startOne(module: Module)
 		local start = module.Start
 		if start then
 			task.spawn(function()
@@ -85,9 +92,21 @@ function Loader.load(folder: Instance, label: string): Registry
 			end)
 		end
 	end
+	Pace.tick(0) -- the Starts begin in a fresh frame
+	for _, module in ordered do
+		if not module.Last then
+			startOne(module)
+			Pace.tick(START_LIMIT)
+		end
+	end
+	for _, module in ordered do
+		if module.Last then
+			startOne(module)
+		end
+	end
 
 	log:info("%d modules loaded in %.1f ms", #ordered, (os.clock() - startedAt) * 1000)
-	return registry
+	return registry, failures
 end
 
 return Loader

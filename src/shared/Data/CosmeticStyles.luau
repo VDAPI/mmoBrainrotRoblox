@@ -30,6 +30,7 @@
 
 local RibbonMotion = require("../Logic/RibbonMotion")
 local TrailWalk = require("../Logic/TrailWalk")
+local Pace = require("../Util/Pace")
 
 local CosmeticStyles = {}
 
@@ -3176,5 +3177,7 @@ function CosmeticStyles.pulse(kind: string, t: number): (number, number)
 	end
 	return 1, 0
 end
+
+Pace.tick()
 
 return CosmeticStyles

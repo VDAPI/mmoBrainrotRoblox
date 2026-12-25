@@ -9127,3 +9127,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 („Idź do” po ścieżkach, właściciel): każdy marsz idzie po sieci dróg świata (`Logic/RoadNet`), także w obrębie jednej mapy. Skrót tylko, gdy ścieżka jest ponad 2,2× dłuższa (`RoadNet.OFF_ROAD`; właściciel: „2,5× czy ileś, ustal sensownie”; w danych połowa par miejsc ma 1,3×, 3% ponad 1,9×), cel do 700 studów i da się przejść z ominięciem wody, skarp i budynków; teren potworów powyżej poziomu postaci liczy się podwójnie. Cel do 45 studów bez przeszkód: prosto.
 - 2026-12-25: skróty przełęczami i tunelami ważą 4× zamiast 3× (`MapRoute.SHORTCUT_COST`), bo drogi do przełęczy liczą się teraz naprawdę, a nie po prostej.
 - 2026-12-25 (potwory, przed publikacją): przemytnik ma kolory bandyty, bez przebarwienia (malowało całą postać na bladoniebiesko). Tekstury, której silnik nie umie zabarwić, wariant już nie traci; płaski kolor zostaje tylko u czarnego niedźwiedzia (`flat`).
+
+- 2026-12-25 (wczytywanie w porcjach): start klienta i serwera oddaje klatkę co 50 ms pracy (`Util/Pace`), bo Roblox ubija skrypt, który za długo liczy bez przerwy (słaby laptop stanął na 95%). Same `Start` idą w jednej klatce
+  (chyba że trwają ponad 2 s), a `StateController` na końcu (`Last`), żeby stan z serwera zastał wszystkich słuchaczy.
+- 2026-12-25: gdy klient padnie przy starcie, ekran wczytywania mówi o tym i daje „Wejdź ponownie” (`ReplicatedFirst/Gate/Stall`: 15 s po błędzie, 40 s bez znaku życia, 180 s ciszy serwera). Nie pokazuje się, gdy gra jest gotowa.
