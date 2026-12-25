@@ -523,9 +523,31 @@ function CharacterLook.unlocked(look: any, owned: { [string]: boolean }?, keep: 
 	return out :: Look
 end
 
--- Whether `def` is an outfit the class `classId` may wear (a shared one, or one of that class).
-function CharacterLook.allowed(def: Def?, classId: string?): boolean
-	return def ~= nil and def.kind == "outfit" and (def.class == nil or def.class == classId)
+-- 2026-12-25: man or woman (character.look.sex); a look without the field is a man's.
+function CharacterLook.sexOf(look: any): Cosmetics.Sex
+	return if type(look) == "table" and look.sex == "f" then "f" else "m"
+end
+
+-- The sex the outfits of `look` have to fit; nil (every outfit fits) while the game has no switch (Config.SexSwitch;
+-- `on` stands in for it in tests).
+function CharacterLook.fitOf(look: any, on: boolean?): Cosmetics.Sex?
+	local switched: boolean = if on ~= nil then on else Config.SexSwitch
+	return if switched then CharacterLook.sexOf(look) else nil
+end
+
+-- The branch of account.cosmetics with the outfits worn per class: the woman's are her own, the man's (and everybody's
+-- without a sex) stay where they were since S132.
+function CharacterLook.outfitBranch(sex: string?): "classOutfits" | "classOutfitsF"
+	return if sex == "f" then "classOutfitsF" else "classOutfits"
+end
+
+-- Whether `def` is an outfit the class `classId` may wear (a shared one, or one of that class); with `sex` (fitOf) also
+-- cut for that sex.
+function CharacterLook.allowed(def: Def?, classId: string?, sex: string?): boolean
+	return def ~= nil
+		and def.kind == "outfit"
+		and (def.class == nil or def.class == classId)
+		and (sex == nil or def.body == nil or def.body == sex)
 end
 
 -- The parts each outfit before S132 coloured (Util/CosmeticLook BODY_MAIN / BODY_SECOND); hands are "skin".
@@ -565,18 +587,17 @@ function CharacterLook.outfitSpec(def: Def): OutfitSpec
 	}
 end
 
--- The class outfit the account wears on class `classId`: the saved one when it exists, is owned and allowed, else nil
--- (= the default outfit of the class).
-function CharacterLook.outfitOf(account: any, classId: string?): string?
+-- The class outfit the account wears on class `classId` and `sex` (fitOf of the character's look): the saved one when it
+-- exists, is owned and allowed, else nil (= the default outfit of the class).
+function CharacterLook.outfitOf(account: any, classId: string?, sex: string?): string?
 	if type(account) ~= "table" or type(classId) ~= "string" then
 		return nil
 	end
 	local cosmetics = account.cosmetics
-	local saved = if type(cosmetics) == "table" and type(cosmetics.classOutfits) == "table"
-		then cosmetics.classOutfits[classId]
-		else nil
+	local worn = if type(cosmetics) == "table" then cosmetics[CharacterLook.outfitBranch(sex)] else nil
+	local saved = if type(worn) == "table" then worn[classId] else nil
 	local def = if type(saved) == "string" then Cosmetics.get(saved) else nil
-	if not def or not CharacterLook.allowed(def, classId) then
+	if not def or not CharacterLook.allowed(def, classId, sex) then
 		return nil
 	end
 	if not CosmeticRules.ownsIn(def, if type(cosmetics.owned) == "table" then cosmetics.owned else nil) then
@@ -612,6 +633,7 @@ export type LookInput = {
 	classId: string,
 	look: any,
 	outfitId: string?,
+	sex: string?, -- the sex `outfitId` has to fit, nil = the look's (fitOf); a try-on gives the outfit's own
 	dye: any?,
 	robloxAvatar: boolean,
 	lure: boolean?,
@@ -881,7 +903,9 @@ end
 function CharacterLook.resolve(input: LookInput): LookSpec
 	local avatar = input.robloxAvatar == true
 	local outfitDef = if input.outfitId then Cosmetics.get(input.outfitId) else nil
-	if outfitDef and not CharacterLook.allowed(outfitDef, input.classId) then
+	if
+		outfitDef and not CharacterLook.allowed(outfitDef, input.classId, input.sex or CharacterLook.fitOf(input.look))
+	then
 		outfitDef = nil
 	end
 	local spec: OutfitSpec? = nil

@@ -18917,6 +18917,10 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Klik i WASD: bez powrotu do starego celu (2026-12-25)
 - `TargetController`: `steerStep` zamiast jednorazowego `haltArmed` (zużywała go klatka przerwy między klawiszami), `moveInput` ponawia szukanie `PlayerModule`. Bez Studio.
 
+## 2026-12-25 postac R21: trzy rzędy warga w grze
+- `art/mounts/gear` (3 pliki), `tools/mountgear` (`warg_najezdzca.py`, `warg_mroz.py`, `warg_cien.py`, drobne w `warg_baza.py` i `lew_board.py`),
+  `Data/Cosmetics` (światło Cienistego Warga), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`. Paczka: `garderoba/do_importu/R21-wargi`. Bez Studio.
+
 ## Jaskinie R09 (2026-12-25): druga strona sal
 - 11 jaskiń: puste ściany naprzeciw głównego widoku mają gospodarza, np. młyn młotowy i bateria pieców (Kuźnia), strażnica goblinów i spiżarnia pająka
   (Mchy), archiwum imion (Krypta), dłoń króla (Kurhan), nora watahy i stary niedźwiedź (Nora), gniazdo i wylinka wywerny (Leże), trybuny (Kopiec,
@@ -18934,6 +18938,14 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Widmowy jeleń i gargulec (2026-12-25)
 - Modele z Blendera, mapy kości i ruch: `Data/MonsterRigs`, `Data/MonsterStyles/Stag`, `Data/MonsterStyles/Gargoyle`, testy `stagmotion`, `gargoylemotion`, import `tools/studio/import_spectral_stag.luau` i `import_gargoyle.luau`. Gatunki są wyłączone do importu. Bez Studio.
+
+## Stroje męskie i kobiece (2026-12-25)
+- `Data/Cosmetics` (`BODY`, `PAIRS`, `retiring`), `Logic/CharacterLook` (`sexOf`, `fitOf`, `outfitBranch`, `allowed` / `outfitOf` / `resolve` z płcią), `CosmeticRules.ownsIn` (para), `Premium` (`canEquip`, `applySet`, `snapshotOutfit`), `WardrobeShelf.body`; `CosmeticService`, `CharacterService`, garderoba (cudzy strój szary z „Dla kobiety” / „Dla mężczyzny”), sklep, podglądy. Test `outfitsex.spec`. Bez Studio.
+
+## Efekty broni dopasowane do broni (2026-12-25)
+- `Data/WeaponWork`, `Logic/WeaponWork` (`of`, `places`, `rim`), `Data/WeaponFx`, `Logic/WeaponFxMotion` (`arc`, `rim`), `Util/WeaponFxLook.hold`, `Util/CosmeticLook.applyWeapon`,
+  `CosmeticFxController`, `Vfx/PreviewFx`, `tools/postac/bron`, `tools/weapons/prepare_glb.py` (`marks_of`), testy `weaponwork.spec`, `weaponfx.spec`. Bez Studio.
+
 ## Kołczan stroju i kołczan z ekwipunku (2026-12-25)
 - `Util/LookBuild.isQuiver`, `Util/AvatarBuild` (`placeOutfitB`), `Util/WeaponBuild.attach`. Miecz przed twarzą na kadrach `porownanie_wojownik` to sam klip biegu na figurze bez chwytu z gry, bez zmian w kodzie. Bez Studio.
 

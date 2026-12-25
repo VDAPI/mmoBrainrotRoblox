@@ -481,7 +481,7 @@ class WargSet(LionSet):
         return self.st
 
 
-RIGID = ("buckle", "tread", "wall", "eye", "sleeve", "tassel", "boss", "disc", "lame", "tooth", "token", "claw", "cord", "rib", "vert", "wrap", "skull", "horn", "strip")
+RIGID = ("buckle", "tread", "wall", "eye", "sleeve", "tassel", "boss", "disc", "lame", "tooth", "token", "claw", "cord", "rib", "vert", "wrap", "skull", "horn", "strip", "ice", "lock", "icicle")
 SOFT = ("Popreg", "Kolnierz", "Fartuch")  # laid right on torn skin: `snug` finishes them
 
 

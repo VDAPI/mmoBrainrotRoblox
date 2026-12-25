@@ -26,12 +26,13 @@ local DyeLook = {}
 function DyeLook.worn(use: Use): string?
 	local account = use(State.Value({ "account" }))
 	local class = use(State.Value({ "character", "class" }))
+	local sex = CharacterLook.fitOf(use(State.Value({ "character", "look" })))
 	if type(account) ~= "table" or type(class) ~= "string" then
 		return nil
 	elseif type(account.settings) == "table" and account.settings.robloxAvatar == true then
 		return nil
 	end
-	local look = CharacterLook.bodyBOf(CharacterLook.outfitOf(account, class), class)
+	local look = CharacterLook.bodyBOf(CharacterLook.outfitOf(account, class, sex), class)
 	return if BodyB.ready(look) then look else nil
 end
 

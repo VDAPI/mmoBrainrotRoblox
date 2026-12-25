@@ -66,7 +66,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `Data/ClassLooks`, `Data/LayeredOutfits`, `Data/Cosmetics`, `Data/CosmeticStyles` (wstęgi aur: `Logic/RibbonMotion`,
   `Util/RibbonLook`, `Controllers/RibbonController`, `Vfx/PreviewRibbons`), `Data/CosmeticLights` (światła:
   `Logic/LightMotion`, `Util/LightLook`, limit `Logic/WornLights`), `Data/WeaponFx` (podpisy efektów broni:
-  `Logic/WeaponFxMotion`, `Util/WeaponFxLook`, `CosmeticFxController`, rendery `tools/postac/bron`), `Util/AvatarBuild`; ciało B i jego
+  `Logic/WeaponFxMotion`, `Util/WeaponFxLook`, dopasowanie do kształtu broni `Data/WeaponWork` i `Logic/WeaponWork`, `CosmeticFxController`, rendery `tools/postac/bron`), `Util/AvatarBuild`; ciało B i jego
   stroje: `Util/BodyB`, `Data/OutfitsB` (generuje `tools/postac/roblox_b.py`); ich barwniki: `Data/OutfitDyes`, `Logic/OutfitDye`,
   `tools/postac/barwniki.py`, `tools/studio/import_dyes.luau`; kolor barwnika w sklepach: `UI/DyeLook`.
 - **Efekt awansu**: `Logic/LevelUpScene` (16 scen), `client/Vfx/LevelUpFx` (świat i garderoba), `EffectsController`, `tools/postac/awans/`

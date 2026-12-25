@@ -271,6 +271,44 @@ def hold_of(kind, q, tri, g):
     return round(float(centre[0]), 2), round(float(centre[1]), 2)
 
 
+HEADS = {"axe1h", "axe2h", "mace1h", "flail1h", "scepter", "wand", "hammer2h", "spear2h", "staff", "runestaff", "holystaff"}
+
+
+def marks_of(item_type, q, tri, g):
+    """The working part (blade or head) of a model in the Grip frame as Data/WeaponWork.Marks, shares of the length:
+    { from, to, wide, deep, x, z }; None for bows, crossbows and off-hands (their box is enough)."""
+    blade = item_type in ("sword1h", "saber1h", "sword2h", "dagger")
+    if not blade and item_type not in HEADS:
+        return None
+    length, n = max(1e-6, q[:, 1].max()), 80
+    k = np.linspace(0, 1, 40)[None, :, None]
+    v = q[tri]
+    edges = np.concatenate([(v[:, a][:, None] * (1 - k) + v[:, b][:, None] * k).reshape(-1, 3) for a, b in ((0, 1), (1, 2), (2, 0))]) / length
+    slot = np.clip((edges[:, 1] * n).astype(int), 0, n - 1)
+    lo, hi = np.zeros((n, 3)), np.zeros((n, 3))
+    for i in range(n):
+        here = edges[slot == i]
+        if len(here):
+            lo[i], hi[i] = here.min(0), here.max(0)
+    span = (hi - lo)[:, [0, 2]].max(1)
+    if blade:  # over the guard, the widest slice of the lower part, where it is the blade's width again
+        low = int(n * min(0.5, 2 * g + 0.08))
+        guard = int(np.argmax(span[:low]))
+        body = float(np.median(span[int(n * 0.55):int(n * 0.85)]))
+        start = next((i for i in range(guard + 1, n) if span[i] <= max(1.3 * body, 0.6 * span[guard])), guard + 1)
+    else:  # down from the widest slice of the upper part to where it is as thin as the handle for a while
+        handle = float(np.median(span[int(n * 0.1):int(n * 0.55)]))
+        start = n // 2 + int(np.argmax(span[n // 2:]))
+        while start > n // 3 and span[max(0, start - 3):start].max() > 1.45 * handle:
+            start -= 1
+    part = edges[edges[:, 1] >= start / n]
+    if blade:  # the blade's own width, not its widest barb
+        mid, half = np.median((lo + hi)[start:] / 2, axis=0), np.median((hi - lo)[start:] / 2, axis=0)
+    else:
+        mid, half = (part.min(0) + part.max(0)) / 2, (part.max(0) - part.min(0)) / 2
+    return {"from": start / n, "to": 1, "wide": half[0], "deep": half[2], "x": mid[0], "z": mid[2]}
+
+
 # ------------------------------------------------------------------------------------------------ apply
 
 def turned(js, binc, rot):
@@ -405,6 +443,9 @@ def main():
         size = q.max(0) - q.min(0)
         held = f"  hold {{ {hold[0]}, {hold[1]} }}" if hold and (hold[0] or hold[1]) else ""
         print(f"{item:28s} {tris:6d} tris  size {size[0]:.2f} x {size[1]:.2f} x {size[2]:.2f}  grip {g}{held}")
+        marks = marks_of(item_type, q, tri_all, g)
+        if marks:  # Data/WeaponWork.models: only where the effect sits wrong on the model without it
+            print(f"    {item} = {{ " + ", ".join(f"{k} = {round(float(v), 3):g}" for k, v in marks.items()) + " },")
         by_type.setdefault(item_type, []).append((item, q, tri_all, g, hold))
         # Studio names the imported Model / MeshPart after the file, scene or node: all of them are the item id.
         for n in js2["nodes"]:

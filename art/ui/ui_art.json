@@ -4476,17 +4476,35 @@
    "i": 298,
    "src": "tylko_2d/kosmetyki/mountskin_warg_frost.png"
   },
+  "kosmetyki/mountskin_warg_frost_b": {
+   "atlas": "shop",
+   "h": "18b384ceb1a5",
+   "i": 716,
+   "src": "tylko_2d/kosmetyki/mountskin_warg_frost_b.png"
+  },
   "kosmetyki/mountskin_warg_raider": {
    "atlas": "shop",
    "h": "8fae032d76e0",
    "i": 299,
    "src": "tylko_2d/kosmetyki/mountskin_warg_raider.png"
   },
+  "kosmetyki/mountskin_warg_raider_b": {
+   "atlas": "shop",
+   "h": "ca69943879d0",
+   "i": 715,
+   "src": "tylko_2d/kosmetyki/mountskin_warg_raider_b.png"
+  },
   "kosmetyki/mountskin_warg_shadow": {
    "atlas": "shop",
    "h": "bdf4ad2ce063",
    "i": 300,
    "src": "tylko_2d/kosmetyki/mountskin_warg_shadow.png"
+  },
+  "kosmetyki/mountskin_warg_shadow_b": {
+   "atlas": "shop",
+   "h": "4425982b3d73",
+   "i": 717,
+   "src": "tylko_2d/kosmetyki/mountskin_warg_shadow_b.png"
   },
   "kosmetyki/outfit_b_astrolog": {
    "atlas": "shop",
@@ -9209,7 +9227,7 @@
   "ui_shop_09.png": "aaf8e3253c77",
   "ui_shop_10.png": "6588d0542d8d",
   "ui_shop_11.png": "f11e2f8e7b46",
-  "ui_shop_12.png": "94625e7ca458",
+  "ui_shop_12.png": "4062a5cc2ca9",
   "ui_shop_13.png": "f166c3911b76",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",

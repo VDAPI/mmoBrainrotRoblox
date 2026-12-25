@@ -42,9 +42,11 @@ local function tileLook(use: Use, item: Model.Item?): LookTile.Look?
 		name = item.name,
 		line = if state == "on"
 			then Text.get(use, "wardrobe.state.on")
+			elseif item.forBody then Text.get(use, `wardrobe.forBody.{item.forBody}`)
 			elseif state == "owned" then Text.get(use, "wardrobe.state.owned")
 			else item.from or "",
-		lineColor = if state == "on" then "worn" elseif state == "owned" then "owned" else "plain",
+		lineColor = if state == "on" then "worn" elseif state == "owned" and not item.forBody then "owned" else "plain",
+		dim = item.forBody ~= nil,
 		sign = if state == "on"
 			then "worn"
 			elseif state == "owned" then "owned"

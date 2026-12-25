@@ -77,7 +77,7 @@ local function Bust(scope: Scope, props: Props): Instance
 	local cosmetics = State.Value({ "account", "cosmetics" })
 	local robloxAvatar = State.Value({ "account", "settings", "robloxAvatar" })
 	local outfitId = scope:Computed(function(use): string?
-		return CharacterLook.outfitOf({ cosmetics = use(cosmetics) }, use(classId))
+		return CharacterLook.outfitOf({ cosmetics = use(cosmetics) }, use(classId), CharacterLook.fitOf(use(look)))
 	end)
 	local dye = State.Value({ "account", "cosmetics", "equipped", "dye" })
 
