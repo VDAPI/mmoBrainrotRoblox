@@ -73,7 +73,7 @@ MAPS = {
     'meadows_cave': ('mchy', 'moss', [
         'GrottoShore', 'GrottoFire', 'GoblinTent_*', 'BarracksDrum', 'BannerAvenue', 'BearDen', 'Barracks_*', 'QueenWeb',
         'QueenAltar', 'QueenThreads', 'SpiderHall', 'GoblinBarricade', 'ShamanShrine', 'ShrineMarks', 'MossGlow_*',
-        'TunnelMarks', 'MossWarningTotem']),
+        'TunnelMarks', 'MossWarningTotem', 'MossEntrance', 'GoblinMaw']),
     # R03 (Ashen Wastes). Left standing: the lava with its lights, the vents, the ore veins
     'ashen_lair': ('leze', 'lair', [
         'QueenNest', 'QueenTreasure', 'WyvernNests', 'ClawPillar_*', 'RoomTorch_*', 'WyvernSkeleton', 'ScorpionBurrows',
@@ -120,7 +120,7 @@ SOLID = {
     'warren': (r'belki|deski\w*|beczka|metal|ziemia\w*|kamien2|kolo|ruda|drewno|osmol',
                r'rope_bridge|hang_rail|high_rail|roots_|web_|cocoons|cage|boards|track|bones|eggs|mushrooms|frost_chest|bridge_post', 8),
     'moss': (r'rock\w*|stem|bark\w*|stake|hide\w*|drum|bone',
-             r'wall|curtain|stars|carpet|cocoons|web|amulet|lantern|bowls', 8),
+             r'wall|curtain|stars|carpet|cocoons|web|lair|amulet|lantern|bowls', 8),
     'lair': (r'bas\w*|crust|bone\w*|char\w*|plank|iron|burnt|shield',
              r'causeway|gate|hang|fissure|backdrop|litter|ribs|nest|roost|sandfall|scales|shaft|sky|slag|wing', 6),
     'den': (r'rock\w*|moon|bark\w*|plank|canvas|stem',
@@ -140,6 +140,9 @@ LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}
 BOXES = {
     # the goblins' house of the Mossy Grotto: the great trunk, the small one, the firewood
     'cave_moss_home_01': [(-9.5, -9, -1, 10.5, 9.5, 14), (-24, -6.5, -1, -14, 3.5, 13), (15.5, -8, -1, 21.5, -2, 3)],
+    # the way out: the roots with their boulders at both sides (27 wide between them); the guard post: the blockhouse, the palisade in steps
+    'cave_moss_mouth_01': [(-36, -6, -1, -13.6, 9, 14), (14, -4, -1, 36, 9, 14), (22, -8.5, -1, 29.5, -4, 14)],
+    'cave_moss_watch_01': [(-18, -5, -1, -2, 7, 14), (-2, 2, -1, 14, 7.5, 12), (14, -1.5, -1, 23.5, 5, 12), (23.5, -5, -1, 30.5, 1.5, 12)],
     # the Crypt: the two wall piers of a rib (the arch over them is out of reach)
     'cave_crypt_rib_02': [(-44.8, -2.8, -1, -39.4, 2.8, 14), (39.4, -2.8, -1, 44.8, 2.8, 14)],
     # the king's shrine: its dais and the block with the shafts; the founder: the upper step, the tomb, four piers
@@ -463,6 +466,7 @@ STILL = {
 }
 LIFE = {
     'cave_moss_home_01': [('smoke', 9.5, 0.5, 48, 1)],
+    'cave_moss_mouth_01': [('dustBeam', 0, -4, 12, 8), ('mist', 0, 0, 1, 8)],
     # the Abandoned Mine
     'cave_mine_firepit_01': [('smoke', 0, 0, 7, 1.5)],
     # the Ice Grotto: the shaft stands at the rim of the hole, 57 over the floor

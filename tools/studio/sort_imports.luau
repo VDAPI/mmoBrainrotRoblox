@@ -187,6 +187,8 @@ local BOTH_SIDES: { [string]: { string } } = {
 		"cave_moss_curtain_01_moss",
 		"cave_moss_elder_01_cap2",
 		"cave_moss_elder_01_moss",
+		"cave_moss_mouth_01_moss", -- R09: the frame of the way out is walked round
+		"cave_moss_mouth_01_run",
 		"cave_moss_shrine_01_moss",
 		"cave_moss_shrooms_01_cap",
 		"cave_moss_shrooms_02_cap",

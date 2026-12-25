@@ -379,6 +379,9 @@ byMap.meadows_cave = {
 		-- R08: a bay with a high vault for the goblins' house in the great old mushroom, across from the water
 		{ kind = "niche", x = -96, z = -33, r = 23, h = 56 },
 		{ kind = "niche", x = -74, z = -24, r = 25, h = 50 }, -- the vault before it, so its cap shows from across the grotto
+		-- R09: a bay with a higher vault for the goblins' blockhouse in the barracks, one for the hunting spider's larder
+		{ kind = "niche", x = -186, z = 121, r = 16, h = 27 },
+		{ kind = "niche", x = 92, z = -178, r = 18, h = 26, dy = -3 },
 	},
 }
 

@@ -90,6 +90,38 @@
 ]
 },
 {
+"glb": "art/zespol/jaskinie/mchy/cave_moss_mouth_01.glb",
+"p": [
+-393,
+0,
+0
+],
+"rot": 90,
+"s": 1,
+"lights": [
+{
+"p": [
+3,
+-5,
+7
+],
+"c": "#B8FFB0",
+"range": 36,
+"b": 0.7
+},
+{
+"p": [
+16,
+-13,
+11
+],
+"c": "#FFB55A",
+"range": 34,
+"b": 1.1
+}
+]
+},
+{
 "glb": "art/zespol/jaskinie/mchy/cave_moss_lantern_01.glb",
 "p": [
 -294.85,
@@ -774,24 +806,24 @@
 ]
 },
 {
-"glb": "art/zespol/jaskinie/mchy/cave_moss_scouts_01.glb",
+"glb": "art/zespol/jaskinie/mchy/cave_moss_watch_01.glb",
 "p": [
--245.53,
-0,
-202.16
+-250.61,
+-0.45,
+164.48
 ],
-"rot": 107.0,
-"s": 1.15,
+"rot": 63.0,
+"s": 1,
 "lights": [
 {
 "p": [
-4.2,
--4,
-5
+1,
+-11,
+9
 ],
 "c": "#FF9A48",
-"range": 30,
-"b": 1.8
+"range": 40,
+"b": 2.6
 }
 ]
 },
@@ -885,18 +917,8 @@
 6
 ],
 "c": "#B6E88A",
-"range": 30,
-"b": 1.2
-},
-{
-"p": [
--14,
--11,
-16
-],
-"c": "#9FE8D0",
-"range": 30,
-"b": 1.0
+"range": 32,
+"b": 1.3
 }
 ]
 },
@@ -1031,19 +1053,26 @@
 "lod": "fine"
 },
 {
-"glb": "art/zespol/jaskinie/mchy/cave_moss_wall_01.glb",
+"glb": "art/zespol/jaskinie/mchy/cave_moss_lair_01.glb",
 "p": [
-123.84,
--3.12,
--240.09
+122.11,
+-3.53,
+-238.66
 ],
-"rot": 70.0,
-"s": [
-0.95,
-0.95,
-0.95
+"rot": 67.0,
+"s": 1.05,
+"lights": [
+{
+"p": [
+5,
+-9,
+12
 ],
-"lod": "fine"
+"c": "#9FE8D0",
+"range": 40,
+"b": 1.3
+}
+]
 },
 {
 "glb": "art/zespol/jaskinie/mchy/cave_moss_cocoons_01.glb",
