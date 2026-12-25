@@ -13244,7 +13244,7 @@ return {
 	["premium.chest.group.supplies"] = "Great supplies",
 	["premium.chest.gold"] = "{n} gold",
 	["premium.chest.toWardrobe"] = "To the wardrobe",
-	["premium.error.chestEmpty"] = "This chest is no longer worth it for you. Buy the rest in the wardrobe.",
+	["premium.error.chestEmpty"] = "No longer worth it. Buy the rest in the wardrobe.",
 	["premium.error.oddsChanged"] = "The contents changed. Check the new odds.",
 	["premium.chest.group.goldSmall"] = "Pouch of gold",
 	["premium.chest.group.goldMedium"] = "Purse of gold",

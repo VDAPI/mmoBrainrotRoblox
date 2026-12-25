@@ -13242,7 +13242,7 @@ return {
 	["premium.chest.group.supplies"] = "Wielkie zapasy",
 	["premium.chest.gold"] = "{n} złota",
 	["premium.chest.toWardrobe"] = "Do garderoby",
-	["premium.error.chestEmpty"] = "Ta skrzynka już ci się nie opłaca. Resztę kupisz w garderobie.",
+	["premium.error.chestEmpty"] = "Już ci się nie opłaca. Resztę kupisz w garderobie.",
 	["premium.error.oddsChanged"] = "Zawartość się zmieniła. Sprawdź nowe szanse.",
 	["premium.chest.group.goldSmall"] = "Sakiewka złota",
 	["premium.chest.group.goldMedium"] = "Mieszek złota",
