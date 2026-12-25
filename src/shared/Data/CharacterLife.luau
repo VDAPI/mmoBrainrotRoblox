@@ -64,8 +64,8 @@ CharacterLife.FAMILY = table.freeze({
 	flail1h = "blade",
 	scepter = "blade",
 	sword2h = "heavy",
-	axe2h = "heavy",
-	hammer2h = "heavy",
+	axe2h = "haft",
+	hammer2h = "haft",
 	spear2h = "spear",
 	staff = "staff",
 	runestaff = "staff",
@@ -105,29 +105,33 @@ CharacterLife.STANCES = table.freeze({
 	heavy = with(LEGS_LOW, {
 		root = { 0, 22, 0, -0.28 },
 		waist = { 2, -16, 0 },
-		rShoulder = { 40, -10, 14 },
-		rElbow = { 78, 0, 0 },
-		rWrist = { -20, 0, 0 },
-		lShoulder = { 52, 30, -6 },
-		lElbow = { 84, 0, 0 },
+		rShoulder = { 17, 49, 17 },
+		rElbow = { 89, 0, 0 },
+		rWrist = { -32, -54, 26 },
 	}),
-	-- spear: low and long, point forward
+	-- axes and hammers: across the chest, the head high at the left (the left hand: Logic/TwoHands)
+	haft = with(LEGS_LOW, {
+		root = { 0, 10, 0, -0.28 },
+		waist = { 2, -14, 0 },
+		rShoulder = { -9, 43, 16 },
+		rElbow = { 101, 0, 0 },
+		rWrist = { -42, -3, 12 },
+	}),
+	-- spear: low and long, the left shoulder forward and the point to the enemy
 	spear = with(LEGS_LOW, {
-		root = { 0, 24, 0, -0.3 },
-		waist = { 6, -18, 0 },
-		rShoulder = { 18, 0, 14 },
-		rElbow = { 70, 0, 0 },
-		rWrist = { -10, 0, 0 },
-		lShoulder = { 58, 26, -4 },
-		lElbow = { 40, 0, 0 },
+		root = { 0, -36, 0, -0.3 },
+		waist = { 4, -14, 0 },
+		rShoulder = { -20, 40, 16 },
+		rElbow = { 104, 0, 0 },
+		rWrist = { -72, 0, -8 },
 	}),
 	-- staff: upright before the body, the free hand open and raised a little (a spell ready)
 	staff = with(LEGS_LOW, {
 		root = { 0, 8, 0, -0.15 },
 		waist = { 2, -6, 0 },
-		rShoulder = { 22, 0, 10 },
-		rElbow = { 84, 0, 0 },
-		rWrist = { -78, 0, 0 },
+		rShoulder = { 20, 0, 12 },
+		rElbow = { 66, 0, 0 },
+		rWrist = { -92, 0, 0 },
 		lShoulder = { 46, 0, -18 },
 		lElbow = { 44, 0, 0 },
 		lWrist = { -20, 0, 0 },
@@ -147,8 +151,9 @@ CharacterLife.STANCES = table.freeze({
 	bow = with(LEGS_LOW, {
 		root = { 0, 26, 0, -0.18 },
 		waist = { 0, -20, 0 },
-		lShoulder = { 34, 22, -8 },
-		lElbow = { 18, 0, 0 },
+		lShoulder = { 40, 14, -8 },
+		lElbow = { 26, 0, 0 },
+		lWrist = { -96, 0, 0 },
 		rShoulder = { 30, 30, 6 },
 		rElbow = { 70, 0, 0 },
 	}),
@@ -156,8 +161,9 @@ CharacterLife.STANCES = table.freeze({
 	crossbow = with(LEGS_LOW, {
 		root = { 0, 12, 0, -0.18 },
 		waist = { 2, -10, 0 },
-		lShoulder = { 40, 18, -6 },
-		lElbow = { 64, 0, 0 },
+		lShoulder = { 34, -26, -8 },
+		lElbow = { 54, 0, 0 },
+		lWrist = { -88, 0, 0 },
 		rShoulder = { 28, 0, 10 },
 		rElbow = { 76, 0, 0 },
 	}),
@@ -171,6 +177,13 @@ CharacterLife.STANCES = table.freeze({
 		lElbow = { 116, 0, 0 },
 	}),
 } :: { [string]: Pose })
+
+-- The left arm of a stance with a shield: the forearm across the body, the shield's face to the enemy.
+CharacterLife.SHIELD = table.freeze({
+	lShoulder = { 26, -52, -8 },
+	lElbow = { 66, 0, 0 },
+	lWrist = { 0, 0, 0 },
+} :: Pose)
 
 -- Joints of a stance that are arms (absolute, instead of the rest grip); the rest add to the clip.
 CharacterLife.ARM_JOINTS = table.freeze({

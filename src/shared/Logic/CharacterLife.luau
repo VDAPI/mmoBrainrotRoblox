@@ -7,6 +7,8 @@ local Data = require("../Data/CharacterLife")
 
 local CharacterLife = {}
 
+CharacterLife.SHIELD = Data.SHIELD
+
 export type Pose = { [string]: { number } }
 
 export type State = {
