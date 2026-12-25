@@ -286,5 +286,8 @@ The facts of the animal are in the head of `warg_baza.py`; discs, buckles and `s
 11. The shadow set (`warg_cien.py`): what stands beside the rider is free from |x| 1.45 outward at z 1.05-1.35, up to y 5.5: a crescent of two circles
    (`MOON`) clears two of the three capes in every pose. Rays on its back read as ribs from the camera, so its outline stays bare. Its inner half is pale
    and no metal, or it goes dark at dusk. `blade` = a sickle of real thickness between two edges. A sickle over the rump must be under y 2.65 at its
-   tip or it comes through the capes. `finish` takes the shine off what glows and writes `_emisja.png`, a mask for an emissive map.
+   tip or it comes through the capes. A forged blade (`forge`): six points a ring, `crease` keeps its ridge and spine hard, a dark tang and a ferrule before it, the
+   white only on the edge: a white bevel reads as a petal. `clamp` holds the moon (a strap whose weights run from the croup to the saddle). Five big phases or
+   two glowing discs on a cantle with horns read as a face. Painters `tag` maps beside the colour ("em", "steel", "keen", "pale", "hem"), `finish` turns them into
+   metal and `_emisja.png`, and the GLB carries the emissive map for Studio's importer (SurfaceAppearance.EmissiveMaskContent).
    Taken: crescent moon, sickles, torn veil, crescent shoulder plates, moon phases on the cantle, wolf in a crescent on the flap.

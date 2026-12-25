@@ -5,7 +5,8 @@ runes let into lacquer glow (painted: the gear of a mount has no Neon; the look'
 
   MG_LIBS=<scipy folder> LUNE=<lune> python -I warg_cien.py --variant v2 --out DIR [--only sheet,close,...] [--fast]
 
-v1 = the bare crescent, v2 = with torn ribbons of the veil on its horns. Saddle, girth, stirrups and the leather over the old red harness come from warg_baza.py."""
+v1 = the bare crescent, v2 = with torn ribbons of the veil on its horns, v3 = the same moon held by forged clamps strapped to the saddle, forged
+sickles, a low crescent cantle, fewer and bigger runes, an explicit map of what glows (`maps`). Saddle, girth, stirrups and the leather over the old red harness come from warg_baza.py."""
 
 import math
 import os
@@ -44,12 +45,19 @@ def segs(x, y, lines):
     return d
 
 
+def tag(cv, key, k):
+    """A map beside the colour (`ShadowWarg.maps`): "em" = what glows, "steel" = forged metal, "keen" = its polished edge."""
+    old = cv.__dict__.get(key)
+    cv.__dict__[key] = np.array(np.broadcast_to(k, cv.U.shape)) if old is None else np.maximum(old, k)
+
+
 def shine(cv, d, w):
     """Light let into the lacquer: a white-violet core, a violet bed, a haze round it. d = distance from the line."""
     cv.img = L.mix(cv.img, GLOW_D, np.exp(-(d / (w * 3.4)) ** 2) * 0.75)
     cv.img = L.mix(cv.img, GLOW, smooth(w * 1.5, w * 0.9, d))
     cv.img = L.mix(cv.img, GLOW_E, smooth(w * 0.85, w * 0.30, d))
     cv.hgt = cv.hgt - 0.8 * smooth(w * 1.5, w, d)
+    tag(cv, "em", smooth(w * 1.7, w * 0.9, d))
 
 
 RUNES = ([[(0, -1), (0, 1)], [(0, 1), (0.6, 0.4)], [(0, 0.3), (0.6, -0.3)]], [[(-0.4, -1), (-0.4, 1)], [(-0.4, 0.2), (0.5, 1)], [(-0.4, 0.2), (0.5, -1)]],
@@ -109,21 +117,117 @@ def lay_blade(seed=1, rune=None, line=0.5, face=0.3, rim=1.0, w=0.011, glint=0.5
     return f
 
 
-def lay_moonlit():
-    """The moon's inner half: pale moon metal with its seas, brightest along the inner edge; the back carries a line of light."""
+def lay_moon_runes(at=(0.165, 0.250, 0.415, 0.500, 0.585, 0.745), size=0.195, w=0.021, face=0.36):
+    """Six big runes a side, clear of the two bands: readable from the player's camera."""
+    def f(cv):
+        x = ((cv.U - F0) / (F1 - F0) - 0.5) * face
+        lines = [[(p * size * 0.62, v * cv.H + q * size * 0.62) for p, q in pl] for v, k in zip(at, (6, 0, 3, 5, 2, 1)) for pl in RUNES[k]]
+        shine(cv, segs(x, cv.sv, lines), w)
+    return f
+
+
+def lay_moonlit(width):
+    """The moon's inner half: pale moon metal with three craters, fine scratches and an engraved scale along the inner edge; the back
+    carries a line of light. width(V) = the blade's real width there in studs (the canvas is even, the horn is not)."""
     def f(cv):
         r = np.random.default_rng(77)
-        n = P.value_noise(cv.h, cv.w, max(5, cv.ppu * 0.10), r)
-        q = P.value_noise(cv.h, cv.w, max(2, cv.ppu * 0.03), r)
+        n = P.value_noise(cv.h, cv.w, max(5, cv.ppu * 0.30), r)
         cv.img = L.mix(cv.img, "#6A48A8", 0.35 * smooth(0.12, 0.18, cv.U) * smooth(0.41, 0.36, cv.U))
-        k = smooth(0.395, 0.405, cv.U) * smooth(0.665, 0.655, cv.U)
-        c = L.mix(np.broadcast_to(P.hexf("#DAD1F6"), cv.img.shape).astype(np.float32), "#9C86CE", 0.62 * smooth(0.10, 0.60, n + 0.25 * q) * smooth(0.56, 0.48, cv.U))
-        c = L.mix(c, "#F6F2FF", smooth(0.45, 0.56, cv.U + 0.02 * n))
+        k = smooth(0.397, 0.403, cv.U) * smooth(0.665, 0.655, cv.U)
+        half = 0.36 * width(cv.V)
+        x, y = (cv.U - 0.5) / 0.2 * half, cv.sv  # studs from the middle of the pale band, along it
+        inn = np.abs(cv.U - 0.6) / 0.2 * half  # from its inner edge
+        c = L.mix(np.broadcast_to(P.hexf("#CFC6EE"), cv.img.shape).astype(np.float32), "#E8E2FA", smooth(0.40, 0.56, cv.U + 0.02 * n))
+        c = L.mix(c, "#C3B7E6", 0.35 * smooth(0.1, 0.7, n) * smooth(0.54, 0.44, cv.U))
+        h = 0 * x
+        for i in range(34):  # scratches: thin, straight, each with a lit lip
+            p, q, ln, g = r.uniform(-0.12, 0.12), r.uniform(0.05, 0.95) * cv.H, r.uniform(0.06, 0.20), r.uniform(-0.9, 0.9)
+            u, v = (x - p) * math.cos(g) - (y - q) * math.sin(g), (x - p) * math.sin(g) + (y - q) * math.cos(g)
+            on = smooth(ln, ln * 0.6, np.abs(v))
+            c = L.mix(c, "#8677B8", 0.75 * on * smooth(0.0050, 0.0022, np.abs(u)))
+            c = L.mix(c, "#FFFFFF", 0.8 * on * smooth(0.0045, 0.0020, np.abs(u - 0.0075)))
+        for v, p, d in ((0.286, -0.020, 0.066), (0.475, -0.012, 0.050), (0.560, 0.012, 0.024), (0.775, -0.004, 0.034), (0.430, 0.030, 0.016)):  # craters
+            u, w = x - p, y - v * cv.H
+            e, up = np.hypot(u, w), (0.6 * u + 0.8 * w) / np.maximum(np.hypot(u, w), 1e-6)
+            c = L.mix(c, "#B4A6DC", smooth(d, d - 0.006, e))
+            c = L.mix(c, "#7564AE", smooth(d, d - 0.005, e) * smooth(d * 0.62, d * 0.86, e) * smooth(-0.1, 0.8, up))
+            c = L.mix(c, "#FFFFFF", smooth(d, d - 0.005, e) * smooth(d * 0.70, d * 0.88, e) * smooth(0.0, 0.8, -up))
+            c = L.mix(c, "#FFFFFF", 0.9 * np.exp(-((e - d - 0.006) / 0.005) ** 2) * smooth(-0.4, 0.6, up))
+            h = h - 0.9 * smooth(d, d * 0.75, e) + 0.6 * np.exp(-((e - d - 0.004) / 0.008) ** 2)
+        line = np.minimum(np.abs(inn - 0.040) + 9 * (cv.U > 0.6), 9)
+        tick = np.abs(np.modf(y / 0.16)[0] - 0.5) * 0.16 + 9 * ((inn < 0.044) | (inn > 0.072) | (cv.U > 0.6))
+        cut = np.maximum(smooth(0.0105, 0.0060, line), 0.85 * smooth(0.0085, 0.0045, tick))
+        c = L.mix(c, "#FFFFFF", 0.8 * np.exp(-((np.abs(line) - 0.015) / 0.004) ** 2))
+        c = L.mix(c, "#4B3A80", 0.92 * cut)
         cv.img = cv.img * (1 - k[..., None]) + c * k[..., None]
         cv.mul(1 - 0.75 * np.exp(-((cv.U - 0.398) / 0.007) ** 2))
-        cv.hgt = cv.hgt * (1 - k) - 0.10 * k * smooth(0.05, 0.5, n)
+        cv.hgt = cv.hgt * (1 - k) + k * (h - 0.9 * cut)
         t = smooth(0.04, 0.10, cv.V) * smooth(0.95, 0.88, cv.V)
         shine(cv, np.abs(cv.U - 0.79) * cv.W + 0.1 * (1 - t), 0.014)
+        tag(cv, "pale", k * (1 - cut))
+    return f
+
+
+#  the ring of a sickle: 0 the cutting edge, 1 the ridge where its bevel starts, 2-3 the chamfer of the spine, 4 the spine's foot, 5 the back
+def lay_sickle(seed=1, line=None):
+    """Forged: a broad ground bevel with a white cutting edge, blued steel with hammer marks above it, a thick spine rubbed bright on its
+    corners, soot at the tang. V 0 = the tang, 1 = the tip."""
+    def f(cv):
+        r = np.random.default_rng(seed + 300)
+        n = P.value_noise(cv.h, cv.w, max(5, cv.ppu * 0.10), r)
+        q = P.value_noise(cv.h, cv.w, max(2, cv.ppu * 0.02), r)
+        u = cv.U * 6
+        full = lambda c: np.broadcast_to(P.hexf(c), cv.img.shape).astype(np.float32)  # noqa: E731
+        # blued steel, hammered
+        g = np.stack([r.uniform(1, 4, 60), r.uniform(0, 1, 60) * cv.H], 1)
+        ham = np.full(cv.U.shape, 9.0)
+        for a, b in g:
+            ham = np.minimum(ham, np.hypot((u - a) * 0.15, cv.sv - b))
+        c = L.mix(full("#4B3A70"), "#2A1E42", 0.8 * smooth(0.075, 0.02, ham) + 0.2 * q)
+        c = L.mix(c, "#8A79B4", 0.65 * np.exp(-((ham - 0.078) / 0.018) ** 2))
+        c = L.mix(c, "#241A36", smooth(3.9, 4.1, u))
+        hgt = 0.8 * smooth(0.02, 0.085, ham) * (u < 4)
+        for at, wd, cl, am in ((2.0, 0.14, "#8B90AE", 0.75), (3.0, 0.17, "#AEB3CE", 0.85), (4.0, 0.12, "#6D7190", 0.6)):  # corners rubbed bright
+            c = L.mix(c, cl, am * smooth(wd, wd * 0.45, np.abs(u - at) + 0.05 * n))
+        # the ground bevel (and its narrow twin on the back)
+        grind = 0.5 + 0.5 * np.sin(cv.sv * 150 + 5 * q + 2.5 * u)
+        for lo, on in ((u, smooth(0.985, 0.965, u)), ((6 - u) * 2.2, smooth(0.985, 0.965, (6 - u) * 2.2))):
+            b = L.mix(full("#34384F"), "#5C6382", smooth(1.0, 0.42, lo + 0.12 * n))
+            b = L.mix(b, "#565B7C", 0.22 * grind * smooth(0.36, 0.55, lo))
+            b = L.mix(b, "#3A3D58", 0.8 * np.exp(-((lo - 0.37) / 0.030) ** 2))
+            b = L.mix(b, "#FFFFFF", smooth(0.33, 0.27, lo + 0.02 * q))
+            c = c * (1 - on[..., None]) + b * on[..., None]
+            hgt = hgt * (1 - on)
+            tag(cv, "keen", on * smooth(0.38, 0.30, lo))
+        c = L.mix(c, "#120C1C", 0.9 * smooth(0.10, 0.03, np.abs(u - 1.04)))
+        cv.img, cv.hgt = c, hgt - 0.7 * smooth(0.10, 0.03, np.abs(u - 1.04))
+        for _ in range(4):  # nicks of the edge
+            v = r.uniform(0.40, 0.95) * cv.H
+            cv.img = L.mix(cv.img, "#4A4E6A", smooth(0.010, 0.005, np.abs(cv.sv - v) + 0.035 * u) * (u < 1))
+        if line is not None:
+            t = smooth(0.35, 0.40, cv.V) * smooth(0.88, 0.80, cv.V)
+            shine(cv, np.abs(u - 1.5) * 0.13 + 0.2 * (1 - t), 0.011)
+        tang = smooth(0.315, 0.300, cv.V)[..., None]  # black iron before the ferrule
+        iron = L.mix(L.mix(full("#4A4760"), "#262233", smooth(-0.3, 0.6, n)), "#A2A6BE", 0.8 * smooth(0.14, 0.05, np.abs(np.modf(u + 0.5)[0] - 0.5)) * (u > 1.5) * (u < 4.5))
+        cv.img = cv.img * (1 - tang) + iron * tang
+        cv.keen = cv.keen * (1 - tang[..., 0])
+        tag(cv, "keen", 0.45 * smooth(0.20, 0.10, np.abs(u - 3)) * (1 - tang[..., 0]))
+        tag(cv, "steel", np.ones_like(cv.U))
+    return f
+
+
+def lay_forged(seed=1):
+    """Black iron of the clamps: hammered, its rims rubbed to silver."""
+    def f(cv):
+        r = np.random.default_rng(seed + 400)
+        n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.035), r)
+        cv.img = L.mix(np.broadcast_to(P.hexf("#6E7390"), cv.img.shape).astype(np.float32), "#4A4B66", 0.45 * smooth(-0.1, 0.7, n))
+        cv.img = L.mix(cv.img, "#A9AEC8", 0.5 * smooth(-0.1, -0.7, n))
+        d = np.minimum(cv.sv, cv.H - cv.sv)
+        cv.img = L.mix(cv.img, "#1B1626", 0.8 * np.exp(-((d - 0.040) / 0.007) ** 2))
+        cv.img = L.mix(cv.img, "#E2E6F6", smooth(0.026, 0.018, d) * smooth(0.003, 0.007, d))  # (its very ends are the cut sides: plain iron)
+        cv.hgt = 0.5 * n + smooth(0.034, 0.024, d)
+        tag(cv, "steel", np.ones_like(cv.U))
     return f
 
 
@@ -170,20 +274,17 @@ def lay_engraved(lines, w=0.012, glow=False):
     return f
 
 
-def lay_phases(n=5, r=0.062, pitch=0.21):
-    """The moon's phases along a bow: new, crescent, full, crescent, new; the full one glows."""
+def lay_phases(n=7, r=0.040, pitch=0.122):
+    """The moon's phases along a bow: from the new moon to the full one and back, in silver."""
     def f(cv):
-        y = cv.sv - cv.H * 0.60
+        y = cv.sv - cv.H * 0.56
         cv.img = L.mix(cv.img, LACQ_D, 0.88 * smooth(0.032, 0.040, np.minimum(np.minimum(cv.sv, cv.H - cv.sv), cv.edge)))
         for i in range(n):
-            k = i - (n - 1) // 2
+            k = i - (n - 1) // 2  # (small, close and without light: five big ones read as a face under two ears)
             x = cv.su - k * pitch
             d = np.hypot(x, y)
             disc = smooth(r + 0.004, r - 0.004, d)
-            if k == 0:
-                shine(cv, np.clip(d - r * 0.75, 0, None), 0.020)
-                continue
-            bite = smooth(r * 0.92 + 0.004, r * 0.92 - 0.004, np.hypot(x + np.sign(k) * r * (0.55 if abs(k) == 1 else 0.30), y))
+            bite = smooth(r * 0.92 + 0.004, r * 0.92 - 0.004, np.hypot(x + np.sign(k) * r * (0, 1.05, 0.50, 0)[abs(k)], y)) if k % 3 else abs(k) / 3
             lit = disc * (1 - bite)
             cv.img = L.mix(cv.img, SILVER_E, lit)
             cv.img = L.mix(cv.img, "#7A6BA8", np.exp(-((d - r) / 0.005) ** 2) * 0.9)
@@ -203,7 +304,10 @@ def lay_veil(seed=1, bright=1.0):
         cv.mul(1 + 0.07 * q)
         thr = np.abs(np.sin(cv.U * cv.W * 160 + 3 * q))  # threads, loose at the hem
         cv.mul(1 - 0.30 * smooth(0.35, 0.0, cv.V) * smooth(0.45, 0.1, thr))
-        cv.img = L.mix(cv.img, "#CDBBF7", 0.65 * smooth(0.035, 0.0, cv.V + 0.012 * q) * bright)
+        hem = smooth(0.095, 0.070, cv.V + 0.010 * q)  # a silver thread sewn along the shreds: it draws the hem at dusk
+        cv.img = L.mix(cv.img, "#F2F0FF", 0.95 * hem * bright)
+        cv.img = L.mix(cv.img, "#8F7FC4", 0.6 * hem * smooth(0.4, 0.9, np.sin(cv.U * cv.W * 190)) * bright)
+        tag(cv, "hem", hem * bright)
         for _ in range(int(cv.W * cv.H * 16)):  # stars
             u, v, s = r.uniform(0.03, 0.97), r.uniform(0.12, 0.97), r.choice((0.006, 0.008, 0.013))
             d = np.hypot((cv.U - u) * cv.W, (cv.V - v) * cv.H)
@@ -272,9 +376,10 @@ def moon_cut(d, at):
 
 def styles():
     st = B.base_styles()
-    st["moon"] = dict(lacquer(1, 1.45, rune=(0.085, 0.12, 0.74, 0.060), line=None, face=0.36, w=0.016), layers=[lay_blade(1, (0.085, 0.12, 0.74, 0.060), None, 0.36, w=0.016), lay_moonlit()])
+    st["moon"] = dict(lacquer(1), layers=[lay_blade(1, None, None, 0.36), lay_moon_runes(), lay_moonlit(moon_width)])
     for k in range(3):
-        st["sick%d" % k] = lacquer(10 + k, 1.0, line=0.72 if k != 1 else None, face=0.30, w=0.008, glint=0.25, inner_rim=0.45, outer_rim=1.35)
+        st["sick%d" % k] = dict(lacquer(1), layers=[lay_sickle(10 + k, 1 if k != 1 else None)])
+    st["forged"] = dict(lacquer(1), layers=[lay_forged(5)])
     for k in range(3):
         st["lame%d" % k] = lacquer(20 + k, 1.1, line=0.34, face=0.22, w=0.012)
     st["mask"] = dict(kind="cloth", col=LACQ, weave=0.0, mottle=0.0, fold_amount=0.0, edge_light=0.0, layers=[lay_mask()])
@@ -294,6 +399,7 @@ def styles():
     lea = lambda c, s, lay=(), rub=0.35, **kw: leather(c, s, layers=list(lay), rub=rub, rub_col=HIDE_L, stitch=False, **kw)  # noqa: E731
     grain = dict(col=HIDE_L)
     st["strap"] = lea(HIDE_D, 4)
+    st["holdstrap"] = lea("#4A3B62", 6, [L.lay_stitches((0.018,), ends=False, col="#C4BBDD", seed=9)])
     st["belt"] = lea("#3A2D4C", 5, [lay_light_rim(0.05, HIDE_L), L.lay_stitches((0.030,), ends=False, col=THREAD, seed=3)])
     st["collar"] = lea(HIDE, 52, [lay_grain(0.042, 2, tall=tall_collar, **grain), L.lay_stitches((0.06, 0.09), col=THREAD, seed=7)])
     st["crupper"] = lea(HIDE_D, 54, [lay_grain(0.042, 5, **grain), lay_light_rim(0.05, HIDE_L)])
@@ -307,7 +413,7 @@ def styles():
     st["girth"] = lea("#281F36", 14, [B.lay_band()], 0.25)
     st["stirrupstrap"] = lea("#4A3B62", 15, [L.lay_stitches((0.026,), ends=False, col="#C4BBDD", seed=8), B.lay_holes()], 0.45)
     st["fender"] = lea(HIDE, 16, [L.lay_stitches((0.045,), col=THREAD, seed=9), lay_light_rim(col="#8478A8")])
-    st["bowrim"] = silver(9, dark=0.2)
+    st["bowrim"] = silver(9, [lambda cv: setattr(cv, "img", L.mix(cv.img, "#2A2438", 0.85 * smooth(0.25, 0.15, np.abs(cv.V - 0.5))))], dark=0.2)  # (black iron in the middle)
     st["cantle"] = silver(10, [lay_phases()])
     st["pommel"] = dict(silver(11), layers=[lay_silver(11), lay_crown()])
     st["stirrup"] = dict(silver(12), layers=[lay_silver(12, 0.9), lambda cv: cv.mul(np.full_like(cv.V, 0.55))])
@@ -317,13 +423,16 @@ def styles():
 
 
 def lay_crown():
-    """The knob: a moonstone set in silver claws."""
+    """The knob: smoky silver, one smooth ring of light let into a lacquered belt, a moon-pale crown."""
     def f(cv):
-        k = smooth(0.62, 0.70, cv.V)
-        claw = np.abs(np.modf(cv.U * 4)[0] - 0.5) * 2 > 0.62
-        k = k * (1 - claw * smooth(0.95, 0.80, cv.V))
-        cv.img = L.mix(cv.img, GLOW, k)
-        cv.img = L.mix(cv.img, GLOW_E, k * smooth(0.72, 1.0, cv.V))
+        n = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.10), np.random.default_rng(12))
+        belt = smooth(0.665, 0.680, cv.V) * smooth(0.925, 0.910, cv.V)
+        cv.img = L.mix(cv.img, LACQ_D, 0.95 * belt)
+        for v in (0.665, 0.925):
+            cv.img = L.mix(cv.img, "#120C1C", 0.7 * np.exp(-((np.abs(cv.V - v) - 0.030) / 0.008) ** 2))
+            cv.img = L.mix(cv.img, "#F2F4FC", smooth(0.024, 0.016, np.abs(cv.V - v)))
+        cv.img = L.mix(cv.img, "#BDB3DE", smooth(0.950, 0.965, cv.V) * (0.8 + 0.2 * n))
+        shine(cv, np.abs(cv.V - 0.795) * cv.H, 0.021)
     return f
 
 
@@ -341,10 +450,92 @@ def spline(pts, n):
     return np.stack([np.interp(np.linspace(0, s[-1], n), s, out[:, k]) for k in range(out.shape[1])], -1)
 
 
+_sharpen = L.Baked.sharpen
+
+
+def sharpen(self, me):
+    """Pieces with `crease` keep hard edges along those columns: the ridge and the spine of a sickle, whatever their angle."""
+    _sharpen(self, me)
+    if "sharp_edge" not in me.attributes:
+        return
+    e = np.zeros(len(me.edges) * 2, int)
+    me.edges.foreach_get("vertices", e)
+    e = np.sort(e.reshape(-1, 2), 1)
+    v = np.zeros(len(e), bool)
+    me.attributes["sharp_edge"].data.foreach_get("value", v)
+    for i, p in enumerate(self.st.pieces):
+        cols = getattr(p, "crease", None)
+        if cols:
+            b, c = int(np.nonzero(self.piece == i)[0][0]), len(p.rows[0])
+            v |= (e[:, 0] >= b) & (e[:, 1] < b + c * len(p.rows)) & (e[:, 1] - e[:, 0] == c) & np.isin((e[:, 0] - b) % c, cols)
+    me.attributes["sharp_edge"].data.foreach_set("value", v)
+
+
+L.Baked.sharpen = sharpen
+
+
+_export = L.Baked.export
+
+
+def export(self, path, pngs):
+    """The GLB with an emissive map as well (colour x `_emisja`): Studio's importer turns it into SurfaceAppearance.EmissiveMaskContent."""
+    import io
+    import json
+    import struct
+    from PIL import Image
+    n = _export(self, path, pngs)
+    mask = pngs[0].replace("_atlas", "_emisja")
+    if not os.path.exists(mask):
+        return n
+    k = np.asarray(Image.open(mask).convert("L"), np.float32)[..., None] / 255
+    png = io.BytesIO()
+    Image.fromarray((np.asarray(Image.open(pngs[0]).convert("RGB"), np.float32) * k + 0.5).astype(np.uint8), "RGB").save(png, "PNG", optimize=True)
+    png = png.getvalue()
+    data = open(path, "rb").read()
+    size = struct.unpack("<I", data[12:16])[0]
+    g, blob = json.loads(data[20:20 + size]), data[20 + size + 8:]
+    blob = blob[:struct.unpack("<I", data[20 + size:24 + size])[0]]
+    g["bufferViews"].append(dict(buffer=0, byteOffset=len(blob), byteLength=len(png)))
+    blob += png + b"\0" * (-len(png) % 4)
+    g["buffers"][0]["byteLength"] = len(blob)
+    g["images"].append(dict(bufferView=len(g["bufferViews"]) - 1, mimeType="image/png", name="emissive"))
+    tex = dict(g["textures"][0], source=len(g["images"]) - 1)
+    g["textures"].append(tex)
+    g["materials"][0].update(emissiveTexture=dict(index=len(g["textures"]) - 1), emissiveFactor=[1.0, 1.0, 1.0])
+    j = json.dumps(g, separators=(",", ":")).encode()
+    j += b" " * (-len(j) % 4)
+    with open(path, "wb") as f:
+        f.write(struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(j) + 8 + len(blob)) + struct.pack("<I4s", len(j), b"JSON") + j + struct.pack("<I4s", len(blob), b"BIN\0") + blob)
+    return n
+
+
+L.Baked.export = export
+
+
+def moon_width(v):
+    """The real width of the great crescent at v 0 (the hip) .. 1 (the point of the horn)."""
+    a, i, _ = ShadowWarg.moon_edges(ShadowWarg, 1, 40)
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff((a + i) / 2, axis=0), axis=1))])
+    return np.interp(v, s / s[-1], np.linalg.norm(i - a, axis=1))
+
+
 class ShadowWarg(B.WargSet):
     def __init__(self, variant):
         super().__init__()
         self.variant = variant
+
+    def cantle(self):
+        """Low in the middle, two horns at the sides: a crescent on its back. A long cloak swings through its middle in the gallop, there it is no higher than
+        the seat; its horns stand where the cloak is further back."""
+        ph = np.radians(np.linspace(-75, 75, 11))
+        co, si = np.cos(ph), np.sin(ph)
+        f = np.abs(si) / si.max()
+        y = 3.80 + 0.150 * smooth(0.35, 0.80, f) - 0.10 * smooth(0.86, 1.0, f)
+        lean = math.tan(math.radians(-5))
+        cb = self.br(0.95 + 0.10 * co, np.degrees(ph) * 0.66, 0.075)[0]
+        ct = np.stack([0.60 * si, y, 0.95 + 0.11 * co + (y - 3.3) * lean], -1)
+        self.bow("cantle", cb, ct, unit(np.stack([si, 0 * si - lean, co * 0.8], -1)), 0.030, 6.0)
+        self.cantle_top, self.cantle_base = ct, cb
 
     # ------------------------------------------------------------------------------------------------ small parts
     def blade(self, name, a, b, out, thick, slot, style, bind, part, share=None, dens=1.0, bevel=0.24, back=0.5, inner=None):
@@ -409,7 +600,8 @@ class ShadowWarg(B.WargSet):
             a, i, th = self.moon_edges(sd, n)
             out = np.stack([sd * 0.60 * np.cos(th), 0.22 + 0 * th, 1 + 0 * th], -1)
             t = 0.075 * np.interp(np.linspace(0, 1, n), (0, 0.6, 1), (1, 0.85, 0.12))
-            self.blade(f"moon{sd}", a, i, out, t, "lacq", "moon", b, "Ksiezyc", bevel=0.15, inner=0.36, back=0.8, share="moon")
+            self.blade(f"moon{sd}", a, i, out, t, "lacq", "moon", b, "Ksiezyc", bevel=0.15, inner=0.36, back=0.8, share="moon", dens=1.6)
+            self.clamp(sd, a, i, th, t)
             # clamped to the hip: a dished silver disc on the leather, a strap over the back to the saddle
             m = (a[0] * 0.45 + i[0] * 0.55)
             self.disc(f"boss{sd}", m + V(sd * 0.07, 0.05, 0.11), unit(V(sd * 0.55, 0.30, 1)), 0.25, "disc", b, "Ksiezyc", dome=0.05, th=0.06, dens=1.2)
@@ -443,24 +635,101 @@ class ShadowWarg(B.WargSet):
             for j, (k, ln) in enumerate(((4, 0.16), (7, 0.30), (10, 0.18))):
                 self.drop(f"drop{sd}{j}", a[k] + V(0, 0.02, 0), ln, b, "Krople")
 
+    CLAMP = -37.0  # where on the crescent the clamp sits, degrees (its nearest free place to the cantle)
+
+    def clamp(self, sd, a, i, th, t):
+        """How the moon is held: a forged clamp, 0.26 wide, folded over its inner edge right behind the cantle, two rivets through it, a buckled strap
+        from its lug to the saddle. The strap's ends go with what they hold on to."""
+        b = self.b_cage
+        at = lambda q, g: np.array([np.interp(g, np.degrees(th), q[:, k]) for k in range(3)])  # noqa: E731
+        rows = []
+        for j, g in enumerate((-3.4, -2.6, 2.6, 3.4)):
+            p, q, h = at(a, self.CLAMP + g), at(i, self.CLAMP + g), float(np.interp(self.CLAMP + g, np.degrees(th), t))
+            w = p - q
+            ln = np.linalg.norm(w)
+            x = w / ln  # from the inner edge into the moon
+            d = unit(at(i, self.CLAMP + g + 1) - at(i, self.CLAMP + g - 1))
+            y = unit(np.cross(d, x))
+            y = y * np.sign(y[2])
+            k = 1.0 if j in (1, 2) else 0.72
+            u, dn = h * 0.90 + 0.050 * k, h * 0.80 + 0.040 * k
+            rows.append([q + x * s + y * o for s, o in ((-0.055 * k, -dn * 0.35), (-0.055 * k, h * 0.45), (0.05, u * 0.92), (0.24 * k + 0.05, u + 0.01), (0.27 * k + 0.05, u - 0.05 * k), (0.27 * k + 0.05, -dn), (0.05, -dn))])
+            if j == 1:
+                o0 = q
+            if j == 2:
+                mid, xm, ym, um, dm = (q + o0) / 2, x, y, u, d
+        rows = np.array(rows)
+        p = self.st.grid(f"clamp{sd}", rows, "moon", "forged", b, "Ksiezyc", closed=True, uv="norm", share="clamp", dens=1.8, caps=(rows[0].mean(0), rows[-1].mean(0)))
+        p.tube_path = [L.vec(r.mean(0)) for r in rows]
+        p.crease = (0, 1, 2, 3, 4, 5, 6)
+        for j, s in enumerate((-0.068, 0.068)):
+            self.knob(f"clamprivet{sd}{j}", mid + dm * s + xm * 0.215 + ym * (um + 0.010), ym, 0.042, b, "Ksiezyc")
+        # the strap: from under the rivets over the inner edge, then along the leather up to the corner of the cantle
+        s0 = mid + xm * 0.045 + ym * (um * 0.95 + 0.010)
+        s1 = mid - xm * 0.085 + ym * (um * 0.35 + 0.02)
+        ang = math.degrees(math.atan2(abs(s1[0] - CX), s1[1] - self.YC))
+        path, nn = [s0, s1], [ym, unit(ym - xm * 0.8)]
+        for f, off in ((0.35, 0.085), (0.68, 0.075), (1.0, 0.075)):
+            q, n = self.br(s1[2] + (0.93 - s1[2]) * f, sd * (ang + (47 - ang) * f), off)
+            path.append(q)
+            nn.append(n)
+        path, nn = np.array(path), np.array(nn)
+        end0, end1 = path[1], path[-1]
+
+        def bind(pos):
+            k = np.clip(((pos - end0) @ (end1 - end0)) / ((end1 - end0) @ (end1 - end0)), 0, 1)[:, None]
+            return self.b_cage(pos) * (1 - k) + self.b_saddle(pos) * k
+        bind.keep = self.croup_top
+        d = unit(np.gradient(path, axis=0))
+        x = unit(np.cross(d, nn))
+        nn = unit(np.cross(x, d))
+        P0 = np.stack([path - x * 0.062, path + x * 0.062], 1)
+        self.st.plate(f"clampstrap{sd}", P0, "night", "holdstrap", bind, "Ksiezyc", np.repeat(nn[:, None], 2, 1), thick=0.035, dens=1.7)
+        self.buckle(f"clampbuckle{sd}", (path[2] + path[3]) / 2 + (nn[2] + nn[3]) * 0.018, nn[2] + nn[3], path[3] - path[2], 0.17, bind, "Ksiezyc")
+        self.knob(f"clampend{sd}", path[-1] + nn[-1] * 0.004 - d[-1] * 0.05, nn[-1], 0.036, bind, "Ksiezyc")
+
     # ------------------------------------------------------------------------------------------------ croup
     #  v at the spine, how far out the point stands, its height, how far back, half width
-    SICKLES = ((0.30, 1.58, 2.46, 1.30, 0.26), (0.50, 1.48, 2.24, 1.20, 0.25), (0.70, 1.26, 2.08, 1.02, 0.21))
+    SICKLES = ((0.36, 1.66, 2.62, 1.26, 0.195), (0.55, 1.58, 2.40, 1.20, 0.182), (0.73, 1.47, 2.20, 1.10, 0.165))
+
+    def forge(self, name, path, wide, out, thick, style, bind, part, share):
+        """A forged sickle: a thick square spine on the outside of its curve, a flat face, a broad bevel ground down to an edge on the inside."""
+        path = np.asarray(path, float)
+        d = unit(np.gradient(path, axis=0))
+        n = unit(out - d * (out * d).sum(1)[:, None])
+        x = np.cross(n, d) * np.asarray(wide)[:, None]
+        bend = np.gradient(d, axis=0)[len(d) // 2:-1].sum(0)
+        x = x * np.sign((x[len(d) // 2:-1].sum(0)) @ bend)  # toward the inside of the hook
+        a, w, t = path - x, 2 * x, np.asarray(thick)[:, None] * n
+        rows = np.stack([a + w, a + w * 0.70 + t, a + w * 0.12 + t * 1.25, a + t * 0.70, a + w * 0.03 - t * 0.75, a + w * 0.55 - t * 0.55], 1)
+        p = self.st.grid(name, rows, "lacq", style, bind, part, closed=True, uv="norm", share=share, dens=1.35)
+        p.tube_path = [L.vec(q) for q in a + w * 0.45]
+        p.crease = (0, 1, 2, 3, 4)
+        return rows, d
 
     def rump(self):
-        """Three sickle blades a side, each over the next one behind, sweep from the spine over the hip and out past it, points up."""
+        """Three forged sickles a side, each over the next one behind: out of a silver ferrule by the spine over the hip, then round and up into a
+        hooked point."""
         from scipy.ndimage import gaussian_filter1d
         for sd in (-1, 1):
             for i, (v, x, y, bk, w) in enumerate(self.SICKLES):
-                p = [self.cr(v, 0.10 * sd, 0.10)[0], self.cr(v + 0.03, 0.32 * sd, 0.12)[0], self.cr(min(v + 0.14, 0.9), 0.52 * sd, 0.17)[0]]
+                p = [self.cr(v, 0.10 * sd, 0.12)[0], self.cr(v + 0.03, 0.32 * sd, 0.14)[0], self.cr(min(v + 0.12, 0.9), 0.52 * sd, 0.19)[0]]
                 r, m = p[0], p[2]
-                p += [V(CX + sd * (x - 0.17), y - 0.02, m[2] + (r[2] + bk - m[2]) * 0.50), V(CX + sd * x, y + 0.13, r[2] + bk + 0.10)]
-                p = gaussian_filter1d(np.vstack([np.repeat(p[:1], 0, 0), spline(p, 41)]), 4.5, axis=0, mode="nearest")[np.linspace(0, 40, 11).astype(int)]
+                z = r[2] + bk
+                p += [V(CX + sd * (x - 0.42), y - 0.12, m[2] + (z - m[2]) * 0.40), V(CX + sd * (x - 0.17), y - 0.34, m[2] + (z - m[2]) * 0.72),
+                      V(CX + sd * (x + 0.01), y - 0.22, m[2] + (z - m[2]) * 0.97), V(CX + sd * (x + 0.02), y + 0.06, z + 0.14)]
+                p = gaussian_filter1d(spline(p, 53), 3.0, axis=0, mode="nearest")
+                k = np.array([0, 0.12, 0.24, 0.29, 0.345, 0.43, 0.52, 0.61, 0.70, 0.78, 0.86, 0.93, 1])
+                p = np.stack([np.interp(k * 52, np.arange(53), p[:, c]) for c in range(3)], -1)
                 c = V(CX, 2.4, p[:, 2].mean())
                 out = unit((p - c) * V(1, 1, 0.25))
-                k = np.linspace(0, 1, 11)
-                self.sickle(f"sick{sd}{i}", p, sd * w * np.interp(k, (0, 0.15, 0.48, 0.78, 1), (0.34, 0.72, 1.0, 0.56, 0.03)), out, 0.050 * np.interp(k, (0, 0.8, 1), (1, 0.8, 0.2)),
-                            "lacq", f"sick{i}", self.b_cage, "Ostrza", share=f"sick{i}")
+                rows, d = self.forge(f"sick{sd}{i}", p, w * np.interp(k, (0, 0.29, 0.345, 0.43, 0.56, 0.78, 0.92, 1), (0.32, 0.34, 0.86, 1.0, 0.98, 0.66, 0.30, 0.01)), out,
+                                     0.072 * np.interp(k, (0, 0.8, 1), (1, 0.85, 0.12)), f"sick{i}", self.b_cage, "Ostrza", f"sick{i}")
+                j = 3  # the ferrule: before it the tang, after it the blade
+                c = rows[j].mean(0)
+                ring = np.array([[c + (q - c) * (1.22 + h) + unit(q - c) * 0.014 + d[j] * e for q in rows[j]] for e, h in ((-0.075, 0.0), (-0.045, 0.22), (0.045, 0.22), (0.075, 0.0))])
+                q = self.st.grid(f"sickband{sd}{i}", ring, "moon", "forged", self.b_cage, "Ostrza", closed=True, uv="norm", share="sickband", dens=1.6)
+                q.tube_path = [L.vec(c + d[j] * e) for e in (-0.075, -0.045, 0.045, 0.075)]
         # the strap down the spine they are riveted to
         v = np.linspace(0.04, 0.86, 8)
         rows, nn = [], []
@@ -672,21 +941,52 @@ class ShadowWarg(B.WargSet):
                 p.slot = "moon"
             elif p.slot == "hide":
                 p.slot = "night"
+            if p.style == "pommel":
+                p.dens = 2.2
         return st
 
+    def maps(self):
+        """What the painters tagged, as maps of the atlas: every piece is painted once more, only the tags are kept."""
+        sty, out, done = styles(), {}, set()
+        for k, p in enumerate(self.st.pieces):
+            if p.kind != "grid" or p.rect in done:
+                continue
+            done.add(p.rect)
+            x, y, w, h = [int(q) for q in p.rect]
+            cv = P.Canvas(w * 2, h * 2, p.W, p.H, row_v=p.row_v if p.uvmode == "trap" else None, row_len=p.row_len if p.uvmode == "trap" else None, closed=p.closed, seed=k * 7 + 1)
+            P.paint_piece(cv, sty[p.style], p.fold, p.row_v)
+            for key in ("em", "steel", "keen", "pale", "hem"):
+                if key in cv.__dict__:
+                    a = cv.__dict__[key].astype(np.float32).reshape(h, 2, w, 2).mean((1, 3))
+                    y0, x0 = max(0, y - 3), max(0, x - 3)  # (with a bleed, like the colour)
+                    a = np.pad(a, 3, mode="edge")[y0 - y + 3:, x0 - x + 3:]
+                    m = out.setdefault(key, np.zeros((L.ATLAS, L.ATLAS), np.float32))
+                    s = m[y0:y0 + a.shape[0], x0:x0 + a.shape[1]]
+                    s[:] = a[:s.shape[0], :s.shape[1]]
+        return out
+
     def finish(self, paths):
-        """What glows is no metal and never dark: its shade from the bake goes, its shine too."""
+        """What glows is no metal and never dark; the sickles and clamps are steel (more metal, a polished edge); pale moon and hems are no mirror, or
+        they go dark at dusk. Writes `_emisja.png`: the runes and rings white, the stones at half, the silver edges and the pale
+        half of the moon faint, for an emissive map."""
         from PIL import Image
+        m = {k: v[..., None] for k, v in self.maps().items()}
         col = np.asarray(Image.open(paths[0]).convert("RGB"), np.float32) / 255
         mr = np.asarray(Image.open(paths[2]).convert("RGB"), np.float32) / 255
         r, g, b = col[..., 0], col[..., 1], col[..., 2]
-        k = smooth(0.20, 0.36, b - g) * smooth(0.55, 0.80, b)
-        k = K.blur(k.astype(np.float32), 0.6)[..., None]
+        gem = (smooth(0.20, 0.36, b - g) * smooth(0.55, 0.80, b))[..., None]  # (the cut stones)
+        k = np.maximum(np.maximum(m["em"], gem), 0)
         out = np.clip(col * (1 + 0.18 * k) + 0.03 * k, 0, 1)
-        mr = mr * (1 - k) + np.array([0, 0.70, 0.0]) * k
-        pale = (smooth(0.62, 0.78, out.mean(2)) * smooth(0.32, 0.22, mr[..., 2]))[..., None]  # (the moon's own face: no mirror, or it goes dark at dusk)
-        mr = mr * (1 - pale) + np.array([0, 0.60, 0.0]) * pale
-        Image.fromarray((out[..., :1] * 0 + k * 255 + 0.5).astype(np.uint8)[..., 0], "L").save(paths[0].replace("_atlas", "_emisja"))  # what glows, for an emissive map
+        put = lambda a, k, rough, metal: a * (1 - k) + np.array([0, rough, metal]) * k  # noqa: E731
+        pale = (smooth(0.62, 0.78, out.mean(2)) * smooth(0.32, 0.22, mr[..., 2]))[..., None]
+        mr = put(mr, pale, 0.60, 0.0)
+        mr = put(mr, m["pale"], 0.52, 0.10)
+        mr = put(mr, m["steel"], 0.44, 0.70)
+        mr = put(mr, m["keen"], 0.40, 0.05)
+        mr = put(mr, m["hem"], 0.60, 0.0)
+        mr = put(mr, k, 0.70, 0.0)
+        glow = np.max([m["em"], 0.55 * gem, 0.18 * m["keen"], 0.18 * m["hem"], 0.10 * m["pale"]], 0)
+        Image.fromarray((glow[..., 0] * 255 + 0.5).astype(np.uint8), "L").save(paths[0].replace("_atlas", "_emisja"))
         Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGB").save(paths[0])
         Image.fromarray((np.clip(mr, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").save(paths[2])
 
@@ -694,7 +994,8 @@ class ShadowWarg(B.WargSet):
 NOT_WORN = ("Ksiezyc", "Krople", "Ostrza", "Strzemiona", "Naczolek", "Pazury", "Napiersnik")
 CLOSE = [("ksiezyc za siodlem", 165, 24, (0, 3.6, 1.2), 5.0), ("ostrza i welon", 130, 20, (0.4, 2.7, 1.5), 3.2), ("naramiennik", 75, 8, (0.9, 3.05, -1.5), 2.2),
          ("siodlo i strzemie", 90, 14, (0.6, 3.1, 0.1), 2.6), ("naczolek", 32, 14, (0, 4.35, -2.8), 2.2), ("piers", 8, 4, (0, 2.6, -2.3), 2.2),
-         ("mocowanie ksiezyca", 185, 48, (0, 3.2, 1.4), 2.6), ("welon z boku", 90, 4, (0.6, 2.2, 1.5), 2.4)]
+         ("mocowanie ksiezyca", 172, 30, (0.86, 3.2, 1.1), 1.3), ("sierpy z boku", 100, 10, (0.6, 2.55, 1.6), 2.4),
+         ("kula z przodu siodla", 25, 28, (0, 3.95, -0.3), 1.0), ("twarz ksiezyca", 172, 10, (1.55, 3.9, 1.1), 2.6)]
 
 if __name__ == "__main__":
-    B.run(ShadowWarg, styles, "gear_mountskin_warg_shadow", "Cienisty Warg", "art/mounts/gear/gear_mountskin_warg_shadow.glb", "v2", close=CLOSE, not_worn=NOT_WORN, beside="przy ksiezycu", wide=8.6, icon=7.0, icon_mid=(0.0, 3.0, 0.05))
+    B.run(ShadowWarg, styles, "gear_mountskin_warg_shadow", "Cienisty Warg", "art/mounts/gear/gear_mountskin_warg_shadow.glb", "v3", close=CLOSE, not_worn=NOT_WORN, beside="przy ksiezycu", wide=8.6, icon=7.0, icon_mid=(0.0, 3.0, 0.05))
