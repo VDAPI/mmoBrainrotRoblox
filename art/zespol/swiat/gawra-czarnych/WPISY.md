@@ -17,12 +17,20 @@ Przebudowa po krytyce (74 pkt). Opis v01 jest niżej; aktualne liczby, światła
   grzyby. Lewy olbrzym jest złamany przez burzę, dzięki temu słońce dochodzi do leża.
 - Zniknęły: bryła korzeni, pień w poprzek parowu, gawra tylna (−22, 45), żebra i czaszki jeleni, szyszki.
 
+## Poprawki po drugiej krytyce (85 pkt, ta sama wersja v02)
+- Huby: cztery z bocznych drzwi usunięte, reszta osadzona w korze. Korzonki w wejściu pnia sięgają stropu.
+- Barć: lewa strużka miodu biegnie od plastra przez próg, prawy plaster wisi na belce.
+- Wodospad: na półce strumyk (ok. 5 st.) spod kamienia, głaz po obu stronach progu, piana u stóp. Góra leży na skale (wisiała ok. 1).
+- Głaz wiszący na prawo od leża Elity (22,6, 45) usunięty.
+- Osadzone też drobiazgi, które wykazał test luźnych części: gałęzie i liście legowisk, świerczek na pniu, torba na ambonie,
+  uchwyt latarni, jagody, kamyki, tropy, kępy trawy.
+
 ## Bez zmian (umiejscowienie zostaje ważne)
 Początek, obrót, podłoże, `scale = 1.7`, plac (−2, −28) r 15,5, brama (0, −48), próg (0, −66), koło Elity (7,7, 37,1) r 10,6, ambona,
 latarnia, prawa i lewa droga rampami. Prawa droga kończy się teraz nad leżem (33, 53, 23,4), nie na pniu.
 
 ## Kit / import
-- `v02.glb`: **30 549 trójkątów**, 23 obiekty `gawra_<element>` + `world_bear_hollow_01__ref`, każda siatka < 4 000. Po podziale na
+- `v02.glb`: **30 733 trójkąty**, 23 obiekty `gawra_<element>` + `world_bear_hollow_01__ref`, każda siatka < 4 000. Po podziale na
   materiały: 59 siatek, największa 2 184. Obrys x −67,2…68,4, y −66,8…77,8, wys. 89. Y w górę, 1 j. = 1 stud sztuki.
 - Nowe elementy: `glazy`, `miod`, `osci`, `slady`, `woda`. Zniknęły: `bryla`, `gawra`, `kosci`.
 - Nowe kolory: `plaster` #C98A34, `plaster_c` #7A4E1E, `miod` #FFB23E (Neon), `woda` #3E7C86 i `woda2` #86BCC4 (szkło), `piana` #DCEBEC,

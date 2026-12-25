@@ -775,7 +775,10 @@ def rocks():
     for i, (x, y, r) in enumerate(((26.8, -22.8, 1.9), (24.6, -31.4, 2.0), (21.4, -33.4, 1.5), (29.0, 3.2, 2.0), (19.0, 13.6, 1.3), (28.6, 14.8, 1.7), (15.2, 1.0, 1.0),
                                    (24.6, -4.0, 1.5), (22.6, 45.0, 2.4), (-7.6, 43.6, 2.6), (-3.8, 41.8, 1.3), (-26.0, -30.5, 1.9), (17.2, -47.6, 1.5), (-17.4, -53.5, 1.7),
                                    (-23.6, 5.0, 1.8), (16.6, -22.8, 0.9), (17.2, -7.6, 0.8), (23.4, 33.2, 2.0))):
-        boulder(x, y, r, 460 + i)
+        if i != 8:                                 # (this one hung off the ledge beside the lair)
+            boulder(x, y, r, 460 + i)
+    for i, (x, y, r, z) in enumerate(((34.2, 6.3, 1.35, 11.7), (34.3, 13.1, 1.35, 14.1), (39.4, 13.9, 1.6, 14.2))):
+        boulder(x, y, r, 490 + i, z=z)             # the fall's lip, a stone each side; the stone its spring comes out from under
     rr = random.Random(5)
     for i in range(18):                            # pebbles along the brook
         t = i / 18 * (len(BROOK) - 1)
@@ -786,7 +789,7 @@ def rocks():
         dx, dy = b_[0] - a[0], b_[1] - a[1]
         q = math.hypot(dx, dy)
         x, y, r = x - dy / q * w, y + dx / q * w, rr.uniform(0.3, 0.62)
-        rock(('skala3', 'skala_j', 'skala')[i % 3], (x, y, ground_z(x, y) + r * 0.2), (r, r * 0.8, r * 0.6), 520 + i, 9)
+        rock(('skala3', 'skala_j', 'skala')[i % 3], (x, y, stand_z(x, y) + r * 0.1), (r, r * 0.8, r * 0.6), 520 + i, 9)
     lair_rock()
 
 
@@ -831,8 +834,12 @@ def brook():
     # the fall: two leaps over the rock's beds, white water at its foot
     tree = BVHTree.FromPolygons(*rock_faces('skaly'))
     rr = random.Random(12)
+    drawn = [tree] + [BVHTree.FromPolygons(*rock_faces(g)) for g in ('grunt_p', 'grunt_t')]
+
+    def bed(x, y):                                 # the highest rock or earth just round a point
+        return max(h.z for a in (-0.4, 0, 0.4) for b_ in (-0.4, 0, 0.4) for h in [t.ray_cast(Vector((x + a, y + b_, 40)), Vector((0, 0, -1)))[0] for t in drawn] if h)
     ys = [7.3, 8.6, 9.4, 11.2, 12.0]
-    zs = [13.8, 12.2, 10.6, 9.0, 7.4, 5.8, 4.2, 2.6, 1.0, WATER - 0.1]
+    zs = [12.8, 11.9, 10.6, 9.0, 7.4, 5.8, 4.2, 2.6, 1.0, WATER - 0.1]
     cols = []
     for i, y in enumerate(ys):
         x, col = None, []
@@ -841,13 +848,21 @@ def brook():
             sx = min([h.x for h in hits if h] or [33.4]) - (0.45 if i % 2 else 0.3)
             x = sx if x is None else min(x - 0.10, sx)
             col.append(Vector((x, y + 0.10 * (13.8 - z) * (i - 2) / 2 * 0.6 + (rr.uniform(-0.28, 0.28) if 0 < i < 4 else rr.uniform(-0.15, 0.15)), z)))
-        t = tree.ray_cast(Vector((col[0].x + 1.6, y, 40)), Vector((0, 0, -1)))[0]
-        zt = max(t.z if t else 14.4, 14.0) + 0.2
-        cols.append([Vector((col[0].x + 3.0, y, zt + 0.2)), Vector((col[0].x + 0.7, y, zt))] + col)
+        u = (y - 9.7) / 2.35                       # the stream on the ledge: out from under the spring's stone, widening to the lip
+        run = [(38.7 - 0.55 * u, 13.0 + 0.65 * u), (37.5 - 0.6 * u, 11.8 + 0.95 * u), (35.9 - 0.4 * u, 10.6 + 1.4 * u), (col[0].x + 0.7, y)]
+        top = [Vector((px, py, bed(px, py) + 0.14)) for px, py in run]
+        top[-1].z = max(top[-1].z, 12.95)
+        cols.append(top + col)
     for i in range(4):
         for a, b_, c, d in zip(cols[i], cols[i][1:], cols[i + 1][1:], cols[i + 1]):
             face('piana' if i in (1, 3) else 'woda2', [a, d, c, b_], (-1, 0, 0.6))
     rr = random.Random(3)
+    n = 12                                         # foam: a churned sheet, a ridge of white water along the foot
+    face('piana', [(29.4 + (1.1 if math.cos(a) > 0 else 2.6) * math.cos(a) * (1 + 0.16 * (-1) ** k), 9.7 + 3.5 * math.sin(a) * (1 - 0.1 * (k % 3)), WATER + 0.09)
+                   for k in range(n) for a in [math.tau * k / n + 0.2]], (0, 0, 1))
+    for k in range(8):
+        x, y = 29.75 - 0.5 * (k % 2), 6.7 + 0.86 * k
+        rock('piana', (x, y, max(WATER, stand_z(x, y)) + 0.1), (0.95, 0.75, 0.55 + 0.2 * (k % 3)), 580 + k, 9)
     for k in range(9):
         a = rr.uniform(1.7, 4.5)
         q = rr.uniform(0.3, 2.0)
@@ -1025,9 +1040,9 @@ def fallen():
             drip(0.1, 0, -hh * 0.95, 0.9, 0.11)
     # brackets on the side seen from the plaza and the lair
     G = 'pien'
-    for k in range(10):
+    for k in (0, 1, 2, 3, 8, 9):                   # (4..7 would hang in the side door)
         s, a = 5.5 + (k % 4) * 1.35 + (k // 4) * 9.5, 0.35 + 0.21 * (k % 4)
-        c = on(s, a, 8.35 - s * 0.03)
+        c = on(s, a, 7.55 - s * 0.03)
         r = 0.75 + 0.4 * ((k * 7) % 3) / 2
         v = side * math.cos(a) + up * math.sin(a)
         v = Vector((v.x, v.y, 0)).normalized()
@@ -1058,7 +1073,7 @@ def fallen():
             rock(('ziemia', 'ziemia2', 'mech3')[k % 3], c, (2.2, 1.7, 1.9), 720 + k, 12)
     for k in range(7):          # rootlets fringe the mouth's upper lip
         a = 0.75 + 0.27 * k
-        c = on(-0.2, a, 7.9)
+        c = on(-0.2, a, 7.9) + Vector((0, 0, 0.7 if k < 5 else 1.15))
         limb('kora_z', c, c + Vector((rr.uniform(-0.4, 0.4), -0.3, -rr.uniform(1.6, 3.2))), 0.22, 0.03, 4)
     # broken boughs along the back, a fallen stem from the left bank onto the log (the way onto it)
     G = 'konary'
@@ -1119,12 +1134,12 @@ def bed_heap(c, r, seed, cones=0):
     for k in range(13):
         a = math.tau * k / 13 + rr.uniform(-0.2, 0.2)
         q = r * rr.uniform(0.82, 1.02)
-        p = Vector((x + q * math.cos(a), y + q * math.sin(a), z + rr.uniform(0.5, 1.1)))
+        p = Vector((x + q * math.cos(a), y + q * math.sin(a), z + min(0.75, max(0.05, 0.75 - (q / r - 0.82) * 5.3)) + 0.25 * rr.uniform(0.5, 1.1) - 0.25))
         t = Vector((-math.sin(a), math.cos(a), rr.uniform(-0.12, 0.12))) * rr.uniform(1.2, 2.2) * r / 4.5
         limb(('kora_s', 'kora', 'kora2')[k % 3], p - t, p + t, 0.2, 0.09, 4)
     for k in range(12):
         a, q = rr.uniform(0, math.tau), r * rr.uniform(0.1, 0.95)
-        p = Vector((x + q * math.cos(a), y + q * math.sin(a), z + 0.95))
+        p = Vector((x + q * math.cos(a), y + q * math.sin(a), z + 0.95 - max(0.0, q / r - 0.5) * 1.3))
         s = rr.uniform(0.35, 0.6)
         b_ = a * 3
         face(('liscie3', 'liscie', 'liscie2')[k % 3], [p + Vector((s * math.cos(b_), s * math.sin(b_), 0.05)), p + Vector((-s * 0.5 * math.sin(b_), s * 0.5 * math.cos(b_), 0.15)), p - Vector((s * math.cos(b_), s * math.sin(b_), -0.05)), p + Vector((s * 0.5 * math.sin(b_), -s * 0.5 * math.cos(b_), 0.15))], (0, 0, 1))
@@ -1147,7 +1162,7 @@ def trees():
     A, B_ = Vector(LOG[0]), Vector(LOG[1])
     for i, (t, w, h) in enumerate(((0.52, -2.4, 7.5), (0.90, 1.6, 6.0))):     # saplings on the fallen trunk
         p = A.lerp(B_, t)
-        spruce(p.x + w, p.y, 12.5, h, 930 + i)
+        spruce(p.x + w, p.y, 12.5 - 0.7 * i, h, 930 + i)
 
 
 # ---------------------------------------------------------------- the hunting ground's traces
@@ -1225,7 +1240,7 @@ def fish(x, y, z, a, s, seed):
 
 def paw(x, y, a, s=1.0):
     """A bear's print trodden in the mud: heel pad, five toes, claw points; lies on the ground's own slope."""
-    z = max(ground_z(x + q * math.cos(b_), y + q * math.sin(b_)) for q in (0, 1.0) for b_ in (0, 1.57, 3.14, 4.71)) + 0.09
+    z = max(stand_z(x + q * math.cos(b_), y + q * math.sin(b_)) for q in (0, 1.0) for b_ in (0, 1.57, 3.14, 4.71)) + 0.09
     with place((x, y, z), rz=a):
         with scaled(s):
             face('blotko', [(0.52, -0.1, 0), (0.40, 0.28, 0), (0, 0.22, 0), (-0.40, 0.28, 0), (-0.52, -0.1, 0), (-0.34, -0.55, 0), (0.34, -0.55, 0)], (0, 0, 1))
@@ -1263,7 +1278,7 @@ def thicket(pts, s, seed, berries=16):
                 a, el = rr.uniform(0, math.tau), rr.uniform(-0.1, 1.1)
                 d = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el) * 0.82))
                 for t in range(3):
-                    p = c + d * rq * 0.99 + Vector((rr.uniform(-0.3, 0.3), rr.uniform(-0.3, 0.3), -0.27 * t))
+                    p = c + d * rq * 0.90 + Vector((rr.uniform(-0.2, 0.2), rr.uniform(-0.2, 0.2), -0.22 * t))
                     e = rr.uniform(0.16, 0.22)
                     hull('jagoda' if (k + t) % 3 else 'jagoda2', [p + Vector(v) * e for v in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))])
         if i % 2 == 0:
@@ -1328,8 +1343,8 @@ def seat():
                 continue
             t = (i + 0.9) / 8.9
             box('deska', (-1.6, -8.2 + 3.5 * t, -0.4 + (H + 0.8) * t), (2.5, 0.35, 0.28), (0, 0.06 if i == 3 else 0, 0))
-        blob('skora', (2.6, 2.4, H + 0.7), (1.0, 0.8, 0.75), 612, 10)            # a forgotten satchel
-        box('skora', (2.6, 1.55, H + 0.75), (1.3, 0.15, 0.6))
+        blob('skora', (1.3, 2.4, H + 0.7), (1.0, 0.8, 0.75), 612, 10)            # a forgotten satchel
+        box('skora', (1.3, 1.75, H + 0.75), (1.3, 0.15, 0.6))
     # the dropped lantern by the way in, still glowing
     G = 'latarnia'
     lx, ly = 14.0, -40.0
@@ -1341,7 +1356,7 @@ def seat():
         for k in range(3):
             a = k * math.tau / 3
             box('metal', (0.5 * s * math.cos(a), 0.5 * s * math.sin(a), 0.05), (0.1, 0.1, 1.2 * s))
-        root([(0.42 * s, 0, 1.0 * s), (0.3 * s, 0, 1.6 * s), (-0.3 * s, 0, 1.6 * s), (-0.42 * s, 0, 1.0 * s)], 0.06, 0.06, 'metal', 4)
+        root([(0.36 * s, 0, 0.8 * s), (0.3 * s, 0, 1.6 * s), (-0.3 * s, 0, 1.6 * s), (-0.36 * s, 0, 0.8 * s)], 0.06, 0.06, 'metal', 4)
     LIGHTS.append(((lx, ly - 0.3, 2.0), 1000, (1.0, 0.62, 0.30)))
 
 
@@ -1368,11 +1383,12 @@ def bee_tree():
         limb('prochno2', (-3.0, -0.3, 12.0), (3.0, -0.2, 11.8), 0.8, 0.9, 6)
         limb('prochno', (-0.2, -1.6, 11.6), (0.1, 2.9, 12.6), 0.7, 0.8, 6)
         G = 'miod'
-        for i, (cx, cy, cz, w, h) in enumerate(((-1.15, -1.0, 11.2, 1.9, 5.6), (1.05, -1.25, 10.8, 2.0, 6.4), (0.0, 0.5, 12.0, 3.0, 7.4))):
+        for i, (cx, cy, cz, w, h) in enumerate(((-1.15, -1.0, 11.2, 1.9, 5.6), (1.05, -1.25, 11.2, 2.0, 6.4), (0.0, 0.5, 12.0, 3.0, 7.4))):
             with place((cx, cy, cz), rz=0.12 * (i - 1)):
                 comb(w, h, 40 + i, both=False)
         for cx, cz, L in ((-0.95, 2.6, 1.5), (0.15, 2.7, 2.3), (1.1, 2.5, 1.2)):
             hull('miod', [(cx + sx * 0.22, -3.15 - e - 0.62 * t, cz - t * L) for t, q in ((0, 1), (1, 1)) for sx in (-1, 1) for e in (0, 0.24)] + [(cx, -4.5, cz - L - 0.3)])
+        vine('miod', [(-0.92, -1.05, 6.2), (-0.93, -1.6, 4.2), (-0.95, -2.6, 3.0), (-0.95, -3.3, 2.45)], 0.16, 0.24, 5, 2)      # honey still running from the comb over the lip
         hull('miod', [(0.2 + q * 2.0 * math.cos(a), -5.6 + q * 1.25 * math.sin(a), z) for a in [i * math.tau / 9 for i in range(9)] for q, z in ((1.0, 0.05), (0.86, 0.32))])
         for i, (cx, cy, rz, tilt) in enumerate(((-3.0, -6.0, 0.8, 1.35), (3.2, -6.4, -0.5, 1.25), (0.8, -7.6, 2.2, 1.4))):
             with place((cx, cy, 0.95), rz=rz, rx=tilt):
@@ -1406,7 +1422,7 @@ def small():
         x, y = cx + rr.gauss(0, q * 0.5), cy + rr.gauss(0, q * 0.4)
         if bank_d(x, y) > -0.5 and y < 46 or brook_d(x, y) < 0.8 or log_d(x, y) < 9 or y > 60:
             continue
-        s, a, z = rr.uniform(0.28, 0.5), rr.uniform(0, math.tau), ground_z(x, y) + 0.14
+        s, a, z = rr.uniform(0.28, 0.5), rr.uniform(0, math.tau), stand_z(x, y) + 0.14
         c, sn = math.cos(a) * s, math.sin(a) * s
         face(('liscie3', 'liscie', 'liscie4')[i % 3], [(x + c, y + sn, z), (x - sn * 0.55, y + c * 0.55, z + 0.12), (x - c, y - sn, z + 0.02), (x + sn * 0.55, y - c * 0.55, z + 0.1)], (0, 0, 1))
     G = 'grzyby'
@@ -1437,7 +1453,7 @@ def small():
             continue
         for k in range(4):
             b_ = rr.uniform(0, math.tau)
-            p = Vector((x + 0.35 * math.cos(b_), y + 0.35 * math.sin(b_), ground_z(x, y) - 0.05))
+            p = Vector((x + 0.35 * math.cos(b_), y + 0.35 * math.sin(b_), stand_z(x, y) - 0.05))
             t = Vector((-math.sin(b_), math.cos(b_), 0)) * 0.13
             hull(('paproc2', 'trawa2')[k % 2], [p - t, p + t, p + Vector((0.12 * math.cos(b_), 0.12 * math.sin(b_), 0)), p + Vector((0.5 * math.cos(b_), 0.5 * math.sin(b_), rr.uniform(0.7, 1.15)))])
     n = k = 0
