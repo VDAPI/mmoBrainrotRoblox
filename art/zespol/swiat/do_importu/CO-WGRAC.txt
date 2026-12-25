@@ -3,7 +3,7 @@ CO WGRAĆ (2026-12-25: Kuźnia przy Lawie v02, zastępuje model o tej samej nazw
 Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
   world_lava_forge_01.glb         Kuźnia przy Lawie (Spalone Pustkowia): Wielki Piec w kształcie głowy kowala, wielkie kowadło
                                   z rozgrzaną klingą, miechy, pylony bramy, żelazna odlewnia Elity z rynną lawy i uzbrojeniem
-                                  kolosa; 31 717 trójkątów, 42 siatki (największa 4 126)
+                                  kolosa; 31 445 trójkątów, 42 siatki (największa 4 006)
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już pod nowy model,
 więc kod i plik wchodzą razem.
