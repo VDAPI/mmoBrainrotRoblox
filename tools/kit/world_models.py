@@ -3058,34 +3058,43 @@ def crab_collision(objs, spec):
 
 
 def trapper_collision(objs, spec):
-    """The trappers' camp by WPISY's outlines (chata-traperow/build.py `log_house`, `camp`): the lodge and its wing, the
-    two cabins, the food cache on its stilts (walked under), the porch's floor, the kennels, the woodpiles, the sled,
-    the drying rack, the board, the wagon stop's sign and shelter, the lamp posts, the lookout's legs and deck, the
-    steps down onto the ice, the pines' trunks; on the ice the frozen boat (the holes, the tent and the screens open)."""
+    """The trappers' camp v02 by chata-traperow/build.py's own frames: the lodge (hall, great gable on its posts over the
+    porch, back gable, wing, chimney, firewood), the two cabins, the cache on its stilts (walked under), the kennels, the
+    fur yard, the fish rack, the fire and its benches (jumped on), the arch's feet, the sleds, the board, the wagon stop,
+    the lookout with its ladder, the steps onto the ice, the pines' trunks; on the ice the two huts (walked into), the
+    hide tent's walls, the screen and the frozen boat."""
+    def at(c, rz, x, y):
+        return round(c[0] + x * math.cos(rz) - y * math.sin(rz), 2), round(c[1] + x * math.sin(rz) + y * math.cos(rz), 2)
+
+    def rb(c, rz, x, y, hx, hy, z):
+        px, py = at(c, rz, x, y)
+        return rotated_box(px, py, hx, hy, z, round(math.degrees(rz), 1))
+    a, b, w = (26.0, -30.0), (44.0, -12.5), (40.0, -42.0)
     out = [
-        box((-28.0, 0.0), (-34.5, -19.5), (1.0, 14.0)),  # the lodge (28 x 15, walls 8.3 and the roof)
-        box((-39.1, -28.0), (-32.5, -20.5), (1.0, 11.0)),  # the wing
-        box((-27.5, -0.5), (-19.5, -14.5), (1.55, 2.55)),  # the porch's floor
-        rotated_box(26.0, -30.0, 6.5, 5.0, (1.0, 12.0), 25.8),  # cabin A
-        rotated_box(44.0, -12.5, 6.0, 4.75, (1.0, 12.0), 77.3),  # cabin B
+        box((-29.6, 1.6), (-35.6, -20.4), (1.0, 11.3)), box((-29.6, 1.6), (-31.5, -24.5), (11.3, 17.5)),  # the hall, its roof
+        box((-20.0, -12.0), (-24.5, -14.5), (11.3, 17.5)),  # the great gable
+        box((-22.8, -9.2), (-20.8, -14.3), (1.55, 2.55)),  # its porch's floor
+        box((-22.1, -19.3), (-18.6, -17.2), (2.55, 4.05)), box((-12.7, -9.9), (-18.6, -17.2), (2.55, 4.05)),  # benches
+        box((-8.1, 0.3), (-20.4, -17.3), (1.0, 5.7)),  # the firewood under the lean-to
+        box((-10.0, -3.0), (-38.6, -31.5), (11.3, 15.5)), box((-10.9, -2.1), (-38.8, -35.2), (1.34, 2.34)),  # the back gable
+        box((-40.4, -29.0), (-33.6, -21.4), (1.0, 8.3)), box((-40.4, -29.0), (-30.0, -25.0), (8.3, 12.5)),  # the wing
+        box((1.5, 4.9), (-30.4, -25.6), (1.0, 24.0)),  # the chimney
+        rb(a, 0.45, 0, 0, 7.1, 5.6, (1.0, 9.3)), rb(a, 0.45, 0, 0, 7.1, 2.6, (9.3, 13.5)),  # cabin A
+        rb(a, 0.45, 7.95, 0, 0.95, 3.4, (1.0, 4.6)), rb(a, 0.45, 6.0, 6.3, 1.0, 0.8, (1.0, 7.5)),  # its wood, the leaning sled
+        rb(b, 1.35, 0, 0, 6.6, 5.3, (1.0, 9.3)), rb(b, 1.35, 0, 0, 6.6, 2.5, (9.3, 13.5)),  # cabin B
         rotated_box(-50.0, -40.0, 3.0, 2.4, (9.0, 14.0), 14.3),  # the food cache over its stilts
-    ]
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            c, s_ = math.cos(0.25), math.sin(0.25)
-            out.append(cyl((round(-50.0 + sx * 2.0 * c - sy * 1.6 * s_, 2), round(-40.0 + sx * 2.0 * s_ + sy * 1.6 * c, 2)),
-                           0.4, (1.0, 9.0)))
-    out += [
-        rotated_box(16.0, -14.0, 5.6, 2.2, (1.0, 5.6), -14.3),  # the kennels
-        rotated_box(10.0, -21.5, 3.0, 1.4, (1.0, 4.4), 11.5),  # the woodpile by the kennels
-        rotated_box(8.0, -5.7, 3.4, 1.4, (1.0, 4.0), 54.4),  # the sled
-        rotated_box(-42.0, -10.5, 4.6, 0.8, (1.0, 7.4), 20.1),  # the drying rack
-        rotated_box(12.0, -30.0, 2.8, 0.6, (1.0, 8.6), -120.3),  # the notice board
-        cyl((40.0, -42.0), 0.6, (1.0, 10.0)),  # the wagon stop's post
-        rotated_box(37.0, -41.0, 2.6, 1.6, (1.0, 6.8), -43.0),  # its bench under the roof
-        box((-30.0, -27.6), (-14.0, -12.2), (1.0, 3.6)),  # crates by the porch
-        cyl((-30.0, -16.0), 0.9, (1.0, 4.2)), cyl((-31.4, -14.8), 0.9, (1.0, 4.2)),  # barrels
-        cyl((-3.0, -8.0), 1.6, (1.0, 2.8)),  # the fire's stones
+        box((12.0, 25.2), (-17.8, -13.6), (1.0, 6.8)),  # the kennels
+        rb((-41.5, -13.2), 0.12, 0, 0, 6.2, 1.2, (1.0, 9.5)),  # the fur rack
+        rb((-32.3, -11.8), -0.25, 0, -0.8, 3.5, 1.1, (1.0, 9.0)), rb((-50.5, -15.4), 0.5, 0, -0.8, 3.2, 1.1, (1.0, 8.6)),
+        rb((-40.9, -9.6), 0.22, 0, 0, 2.4, 0.85, (1.0, 5.3)),  # the bales on their bench
+        box((7.4, 17.6), (-6.7, -4.5), (1.0, 8.0)),  # the fish rack
+        cyl((1.0, -10.6), 2.5, (1.0, 3.0)),  # the fire's stones
+        cyl((-5.0, -14.4), 1.0, (1.0, 3.5)),  # the chopping block
+        box((-30.0, -27.6), (-16.7, -14.5), (1.0, 4.0)), cyl((-31.0, -18.4), 1.0, (1.0, 4.6)), cyl((-32.8, -17.0), 1.0, (1.0, 4.6)),
+        rb((26.0, -6.6), 0.12, -0.4, 0, 4.4, 1.35, (0.5, 4.8)), rb((-6.5, 9.0), 1.25, -0.4, 0, 4.4, 1.35, (-0.5, 2.8)),  # sleds
+        rb((14.0, -34.5), -2.9, 0, 0, 2.8, 0.6, (1.0, 8.8)),  # the notice board
+        rb(w, -0.75, 0, 0, 2.8, 0.5, (1.0, 10.0)), rb(w, -0.75, 6.6, 0, 1.8, 0.6, (1.0, 3.8)), rb(w, -0.75, -6.1, 1.0, 2.5, 0.3, (1.0, 4.6)),
+        cyl(at(w, -0.75, 3.35, 0), 0.4, (1.0, 6.8)),
         # the lookout (`lookout`, z over the ice: the land at 2): its deck at 14.3 with the rails round it, the ladder's
         # truss at the land side up to the rail (the pyramid roof, 3.4 over the deck, without collision: a body is 5)
         box((-56.2, -49.8), (-12.2, -5.8), (13.5, 14.3)),
@@ -3094,18 +3103,36 @@ def trapper_collision(objs, spec):
         box((-56.25, -55.95), (-12.2, -5.8), (14.3, 15.7)),
         box((-50.05, -49.75), (-12.2, -5.8), (14.3, 15.7)),
         ladder_truss((-53.0, -9.0, 0.0), 0.0, -4.27, 2.0, 15.7),
+        ramp((-18.0, -12.0), (1.0, -5.2), (0.3, 2.0), 0.0),  # the steps down onto the ice
+        rotated_box(-40.0, 30.0, 1.7, 4.8, (-0.5, 1.3), 31.5),  # the frozen boat
     ]
-    for (x, y) in ((26.0, -16.0), (1.0, -21.0), (-20.0, -9.0), (18.0, -40.0), (31.0, -6.0)):
-        out.append(cyl((x, y), 0.4, (1.0, 9.0)))  # the lamp posts
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            out.append(cyl((-53.0 + sx * 2.4, -9.0 + sy * 2.4), 0.45, (1.0, 13.5)))  # the lookout's legs
-    out.append(ramp((-8.6, -3.4), (-1.2, -4.8), (0.35, 2.0), 0.0))  # the steps down onto the ice
-    for (x, y, s_) in ((-58, -52, 1.6), (-46, -55, 1.9), (-33, -52, 1.5), (-20, -54, 1.8), (-6, -52, 1.4), (8, -54, 1.7),
-                       (22, -58, 1.3), (54, -24, 1.5), (58, -52, 1.6), (-61, -24, 1.7), (-60, -36, 1.3), (-25, -44, 1.1),
-                       (2, -44, 1.0), (50, 4, 1.2), (54, -40, 1.2), (58, -10, 1.0)):
-        out.append(cyl((x, y), round(0.5 + 0.35 * s_, 2), (0.0 if y > -1 else 1.0, 10.0)))  # the pines' trunks
-    out.append(rotated_box(-40.0, 30.0, 1.6, 4.5, (-0.5, 1.3), 31.5))  # the frozen boat
+    for s in (-1, 1):
+        out += [cyl((-16.0 + s * 6.0, -15.3), 0.75, (1.0, 11.3)), cyl((-16.0 + s * 2.9, -15.3), 0.6, (1.0, 11.3)),  # posts
+                cyl((-6.5 + s * 4.1, -38.1), 0.6, (1.0, 11.3)),
+                cyl((-15.0 + s * 4.6, -6.6), 1.0, (1.0, 7.5)), cyl((-15.0 + s * 6.3, -6.3), 0.5, (1.0, 5.4))]  # the arch
+        for t in (-1, 1):
+            out.append(cyl(at((-50.0, -40.0), 0.25, s * 2.0, t * 1.6), 0.4, (1.0, 9.0)))
+            out.append(cyl((-53.0 + s * 2.4, -9.0 + t * 2.4), 0.45, (1.0, 13.5)))  # the lookout's legs
+    for x in (-19.8, -23.7, -27.6):
+        out.append(cyl((x, -38.5), 0.45, (1.0, 8.4)))  # the back lean-to's posts
+    for q in (0.25, 1.95, 3.55, 5.0):
+        out.append(rb((1.0 + 6.0 * math.cos(q), -10.6 + 6.0 * math.sin(q)), q - math.pi / 2, 0, 0, 2.8, 0.75, (1.0, 3.8)))
+    for (x, y) in ((8.0, -23.5), (-26.5, -9.0), (17.0, -44.0), (31.5, -20.5)):
+        out.append(cyl((x, y), 0.45, (1.0, 10.0)))  # the lantern posts
+    for (x, y) in ((-9.4, 38.0), (-17.4, 30.0), (-9.0, 20.0), (-18.4, 5.6)):
+        out.append(cyl((x, y), 0.6, (0.0, 3.8)))
+    for (x, y, s_) in ((-58, -50, 1.6), (-46, -54, 1.9), (-21, -55, 1.8), (-7, -53, 1.45), (24, -55, 1.4), (55, -26, 1.5),
+                       (57, -50, 1.7), (-62, -24, 1.7), (54, -39, 1.25), (57, -8, 1.1)):
+        out.append(cyl((x, y), round(0.5 + 0.4 * s_, 2), (1.0, 11.0)))  # the pines' trunks (build.py PINES)
+    for c, rz, ox in (((-22.0, 16.0), 0.3, -3.0), ((22.0, 14.0), -0.35, 0.0)):  # the ice huts: floor, three walls, cheeks, roof
+        out += [rb(c, rz, ox, -8.2, 3.3, 2.8, (-0.5, 0.62)), rb(c, rz, ox, -10.9, 3.4, 0.2, (0.6, 6.3)),
+                rb(c, rz, ox, -8.2, 3.6, 3.2, (6.2, 8.6)), rb(c, rz, ox + 2.2, -9.9, 0.8, 0.8, (0.6, 2.2))]
+        for s in (-1, 1):
+            out += [rb(c, rz, ox + s * 3.2, -8.2, 0.2, 2.8, (0.6, 6.3)), rb(c, rz, ox + s * 2.65, -5.5, 0.55, 0.2, (0.6, 6.3))]
+    for k in (0, 3, 4, 5, 6, 7):  # the hide tent's walls (open towards the hole)
+        q = 2 * math.pi * (k + 0.5) / 8
+        out.append(rb((2.0 + 3.3 * math.cos(q), 17.8 + 3.3 * math.sin(q)), q - math.pi / 2, 0, 0, 1.35, 0.3, (-0.2, 5.0)))
+    out.append(rb((38.0, 30.0), -0.6, 0, -5.5, 2.6, 0.5, (-0.2, 4.6)))  # the hide screen
     return out
 
 
@@ -3245,25 +3272,28 @@ R10 = {
         'relief': {'names': ['kraby_plaza'], 'least': 0.3, 'step': 3.0, 'even': 1.0},
         'collide_fn': crab_collision,
     },
-    # Lodowe Szczyty, the trappers' camp by the Frozen Lake (a safe, warmly lit settlement): the log lodge with its porch
-    # and wing, two cabins, the food cache on stilts, the fur racks, kennels and sled, the lookout, the fire, the wagon
-    # stop, the board; on the ice the four fishing holes (stool, rod, flag), the hide tent and screens, the frozen boat.
-    # The origin is the shore at the ice's level (the land 2 over it, the ice and the land are the terrain's).
+    # Lodowe Szczyty, the trappers' camp by the Frozen Lake (a safe, warmly lit settlement; v02): the arch of shed antlers
+    # over the steps from the ice, the great log lodge (a tall gable with a lit window over its porch, another towards the
+    # road, the stone chimney, the wing), two cabins, the cache on stilts, the fur yard, the kennels, the sleds, the fish
+    # rack, the common fire, the lookout, the wagon stop, the board; on the ice the four fishing holes (stool, rod, flag),
+    # two huts on runners, the hide tent, a screen, the frozen boat. The origin is the shore at the ice's level (the land
+    # 2 over it, the ice and the land are the terrain's).
     'world_trapper_camp_01': {
-        'art': 'chata-traperow/v01.glb', 'source': 'swiat.chata-traperow v01', 'prefix': 'traperzy',
+        'art': 'chata-traperow/v02.glb', 'source': 'swiat.chata-traperow v02', 'prefix': 'traperzy',
         'drop': ['world_trapper_lodge_01__ref'],
-        'mats': R10_MAT,
+        'mats': dict(R10_MAT, snieg3='Snow', ryba2='SmoothPlastic'),
         'shadowless': ['traperzy_ogien', 'traperzy_okno', 'traperzy_plomien', 'traperzy_zar', 'traperzy_lina',
-                       'traperzy_sosna', 'traperzy_sosna2', 'traperzy_rysa', 'traperzy_woda'],
-        'lights': [fire((-3.0, -8.0, 4.6), 30, 2.0, '#FF8A3D'), fire((2.0, 19.9, 1.4), 12, 0.8, '#FF8A3D')] + [
-            lamp(p, 18) for p in [(-23.8, -14.9, 6.5), (-5.2, -14.9, 6.5), (26.0, -14.2, 7.3), (2.8, -21.0, 7.3),
-                                  (-20.0, -7.2, 7.3), (16.2, -40.0, 7.3), (31.0, -4.2, 7.3), (39.6, -41.6, 8.0)]] + [
-            lamp((-50.1, -6.1, 16.4), 22), lamp((-12.7, -17.9, 6.7), 16), lamp((23.0, -24.2, 6.7), 16),
-            lamp((38.8, -6.9, 6.7), 16)],
-        'fx': [{'kind': 'smoke', 'p': p, 'color': '#8C8C8C'} for p in [(1.8, -27.0, 22.1), (-23.0, -24.4, 18.8),
-                                                                      (-35.6, -29.0, 14.9), (29.9, -30.1, 15.1),
-                                                                      (44.9, -15.8, 15.0)]] + [
-            {'kind': 'fire', 'p': (-3.0, -8.0, 3.0)}],
+                       'traperzy_sosna', 'traperzy_sosna2', 'traperzy_rysa', 'traperzy_woda', 'traperzy_snieg3'],
+        'lights': [fire((1.0, -10.6, 5.0), 34, 2.2, '#FF8A3D'), fire((2.0, 18.4, 2.2), 14, 0.9, '#FF8A3D')] + [
+            lamp((-16.0, -12.5, 13.5), 24, 1.4), lamp((-18.9, -14.2, 7.7), 18), lamp((-13.1, -14.2, 7.7), 18),  # the lodge
+            lamp((-6.5, -39.5, 13.0), 18), lamp((-21.3, -6.3, 4.35), 16), lamp((-8.7, -6.3, 4.35), 16),  # the back, the arch
+            lamp((-22.6, 7.7, 5.3), 14), lamp((19.3, 6.7, 5.3), 14)] + [  # the huts
+            lamp(p, 18) for p in [(8.0, -23.5, 9.1), (-26.5, -9.0, 9.1), (17.0, -44.0, 9.1), (31.5, -20.5, 9.1)]] + [
+            lamp((-50.7, -6.7, 16.4), 22), lamp((-9.4, 38.0, 3.1), 16), lamp((-17.4, 30.0, 3.1), 16)],
+        'fx': [{'kind': 'smoke', 'p': p, 'color': '#8C8C8C'} for p in [
+            (-24.5, -25.6, 21.3), (3.1, -28.0, 24.7), (-36.4, -29.7, 16.0), (29.9, -30.1, 17.6),
+            (44.9, -15.8, 17.6), (-19.8, 6.3, 9.9), (20.7, 3.9, 9.9)]] + [
+            {'kind': 'fire', 'p': (1.0, -10.6, 3.2)}],
         'collide_fn': trapper_collision,
     },
     # Spalone Pustkowia, Turnie Wywern (ashen_crags, 58-66): basalt crags round a mesa, the wyverns' nests on their

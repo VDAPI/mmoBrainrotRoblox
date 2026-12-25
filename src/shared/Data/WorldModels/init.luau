@@ -1039,6 +1039,13 @@ table.insert(PLACEMENTS, {
 		{ x = -18, y = -30, rIn = 25, rOut = 30, h = 2, material = "Snow" },
 		{ x = 28, y = -28, rIn = 23, rOut = 28, h = 2, material = "Snow" },
 		{ x = -50, y = -22, rIn = 14, rOut = 19, h = 2, material = "Snow" },
+		-- v02: the shore between them too: the common fire and the arch, the fur yard, the fish rack
+		{ x = 1, y = -15, rIn = 11, rOut = 15, h = 2, material = "Snow" },
+		{ x = -15, y = -12, rIn = 7.5, rOut = 12, h = 2, material = "Snow" },
+		{ x = -38, y = -15, rIn = 11, rOut = 15, h = 2, material = "Snow" },
+		{ x = 13, y = -13, rIn = 9, rOut = 13, h = 2, material = "Snow" },
+		-- and the lane down from the road's side through the snow bank
+		{ x = 11, y = -44, rIn = 6, rOut = 12, h = 2, material = "Snow" },
 	},
 	clear = 76,
 	persistent = false,

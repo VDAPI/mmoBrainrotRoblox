@@ -148,15 +148,6 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "trapper_camp",
-		set = "frost",
-		pieces = {
-			{ piece = "stojak", at = { 0, 9.7 }, yaw = 0 },
-			{ piece = "sople", at = { -22.9, 3.2 }, yaw = 60 },
-			{ piece = "drogowskaz", at = { 32.6, -15.8 }, yaw = 260 },
-		},
-	},
-	{
 		place = "yeti_caves",
 		set = "frost",
 		pieces = {
