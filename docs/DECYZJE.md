@@ -9196,3 +9196,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   dla Robloxa zakład; zamiast nich złoto) ani ekwipunek (bez pay to win), nic nie jest dostępne tylko ze skrzynki. Lista i szanse liczą się dla konkretnego gracza (bez rzeczy, które
   ma albo których nie założy), a serwer odmawia, gdy szanse zmieniły się od pokazania. Średnia wartość jest wyższa od ceny. Otwieranie bez bębna i bez „prawie wygranej”.
 - 2026-12-25 (potwory Boru): widmowy jeleń (`undead`, szarża, Ostępy i Niedźwiedzie Kotliny 20–29) i gargulec (`elemental`, pancerz, wolny, Krwawe Urwiska 38–45) mają modele i ruch. Do gry wchodzą razem z powiększonym Borem, po imporcie modeli (`art/zespol/potwory/<potwór>/WPISY.md`).
+
+## 2026-12-25 Stary Bór (większy Bór, część zachodnia)
+- Mroczny Bór dostał pierwszą własną ziemię: `oldwood` (`Data/Lands/oldwood`, 1424 x 2048 studów na zachód od kwadratu, krawędź otwarta na ponad 1160 studach). Silnik ziem nie zakłada już Łąk: zestaw modeli, dekoracje klienta, sceny łowisk i punkty życia (`Logic/LandLife`) bierze z mapy, do której ziemia należy. Kwadrat Boru zostaje przy 1952 dzięki `half` w `Logic/MapRim`.
+- Przeprowadziły się Niedźwiedzi Jar (teraz 22–29) i Krwawe Urwiska (teraz 38–45) razem z modelami, obozem zaginionych, pszczelarzem, kamieniarzem, kotwicami zadań i kryjówką Elity II. Na końcu traktu stoi Twierdza Kultu (35–40, 2–4 graczy), na razie z prostej palisady; modele wejdą w jej miejsce.
+- Trakt przez Stary Bór jest bez potworów na 60 studów w obie strony, bo łączy łowiska o różnych poziomach. Zlecenie wozu w Osadzie Leśnej liczy same Wilcze Ostępy, a w Oazie same Równiny Salamander, bo Jar i Urwiska nie leżą już przy tych drogach.

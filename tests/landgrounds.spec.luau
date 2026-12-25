@@ -150,12 +150,16 @@ describe("grounds on the lands: one conversion (Data/Areas)", function()
 end)
 
 describe("grounds on the lands: their groups", function()
-	local plan = SpawnerPlan.map("meadows", Spawns.byMap.meadows)
+	local plans = {}
+	for _, g in GROUNDS do
+		plans[g.land.map] = plans[g.land.map] or SpawnerPlan.map(g.land.map, Spawns.byMap[g.land.map])
+	end
 
 	it("every ground has its groups, all on walkable dry ground of the land, off roads and kept-off places", function()
 		for _, g in GROUNDS do
 			local own = LandDefs[g.land.id].areas
 			local L = assert(LandTerrain.get(g.land.id))
+			local plan = plans[g.land.map]
 			local n, generated = 0, 0
 			for _, s in Spawns.byMap[g.land.map] do
 				if s.areaId == g.area.id and s.lair == nil and s.variant == "normal" then
@@ -265,6 +269,7 @@ describe("grounds on the lands: their groups", function()
 		for _, g in GROUNDS do
 			local x, z = AreaAdvice.centre(g.area)
 			local px, pz = g.map.offset.x + x, g.map.offset.z + z
+			local plan = plans[g.land.map]
 			local groups, near = {}, 0
 			for _, e in plan do
 				local group = {
@@ -369,7 +374,8 @@ describe("grounds on the lands: everything that reads a map's grounds", function
 		for _, g in GROUNDS do
 			local x, z = AreaAdvice.centre(g.area)
 			local id, rect = AutoGrind.groundAt(g.land.map, g.map.offset.x + x, g.map.offset.z + z)
-			expect({ id, rect }).toEqual({ g.area.id, g.area.rect })
+			-- (a party's ground takes no Auto Hunt: Data/PartyGrounds)
+			expect({ id, rect }).toEqual(if g.area.party then {} else { g.area.id, g.area.rect })
 			local place = assert(StonePlaces.get(g.land.map, `area:{g.area.id}`), g.area.id)
 			expect({ place.lock, (g.area.arrive :: any).x }).toEqual({ g.area.lv[1], place.x })
 			expect(StonePlaces.lockAt(g.land.map, x, z)).toBe(g.area.lv[1])
@@ -400,7 +406,8 @@ describe("grounds on the lands: everything that reads a map's grounds", function
 			for _, ground in Prey.allGrounds() do
 				prey = prey or ground.area == g.area
 			end
-			expect({ g.area.id, prey }).toEqual({ g.area.id, true })
+			-- (the day's prey is one player's work: never a party's ground)
+			expect({ g.area.id, prey }).toEqual({ g.area.id, g.area.party == nil })
 			if WorldEvents.canHost(g.area) then
 				local centre = WorldEvents.centre(g.land.map, g.area)
 				expect(inRect(g.area.rect, centre.x, centre.z)).toBe(true)

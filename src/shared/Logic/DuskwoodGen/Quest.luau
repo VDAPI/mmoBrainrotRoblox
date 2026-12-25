@@ -9,7 +9,7 @@
 -- look covers the prop exactly. Detail and fine pieces only, no collisions, no map sketch. Pure.
 
 local AreaTypes = require("../../Data/Areas/Types")
-local Areas = require("../../Data/Areas/duskwood")
+local Areas = require("../../Data/Areas").byMap.duskwood -- (its lands' anchors too, map-relative)
 local Env = require("./Env")
 local Kit = require("../WorldGen/Kit")
 local MapTerrain = require("../MapTerrain")
@@ -301,7 +301,8 @@ function Quest.kindOf(anchorId: string): string?
 	return PROPS[anchorId]
 end
 
--- One Build per anchor of PROPS; an anchor of the table missing from the map data is an error naming it.
+-- One Build per anchor of PROPS that stands on the env's own ground (the square's, or a land's); an anchor of the table
+-- missing from the whole map's data is an error naming it.
 function Quest.all(env: Env.Env, out: { Build })
 	local ids: { string } = {}
 	for id in PROPS do
@@ -316,7 +317,11 @@ function Quest.all(env: Env.Env, out: { Build })
 				anchor = a
 			end
 		end
-		local a = assert(anchor, `DuskwoodGen/Quest: no quest anchor {id}`)
+		assert(anchorOf(id), `DuskwoodGen/Quest: no quest anchor {id}`)
+		local a = anchor
+		if not a then
+			continue -- on another ground of the map
+		end
 		local f = assert(Quest.frame(id), id)
 		local b = Kit.build(env.ctx, `QuestProp_{id}`, "questprop", a.x, a.z, a.rot or 0)
 		b.bp:push(f.x, f.y, f.z, f.rx, f.ry, f.rz)

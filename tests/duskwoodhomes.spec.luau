@@ -18,7 +18,7 @@ local Test = require("./Test")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
-local DATA = Areas.byMap.duskwood
+local DATA = Areas.square.duskwood
 local SHAPE = Shapes.byMap.duskwood
 local MAP = assert(Maps.get("duskwood"))
 
@@ -152,7 +152,7 @@ describe("Duskwood homes (exp-bor, open world only)", function()
 				error(`{b.name} not on walkable ground`)
 			end
 		end
-		expect(n >= 80).toBe(true)
+		expect(n >= 60).toBe(true) -- (2026-12-25: 80 before two grounds moved to Stary Bór, tests/oldwood.spec)
 	end)
 end)
 

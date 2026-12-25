@@ -886,9 +886,11 @@ end
 -- do not collide, so they never take a place away), the story NPC places and quest anchors, the cave mouths.
 local function keepOff(e: Env.Env): ({ { number } }, { { number } }, { { number } })
 	local map = Maps.get("duskwood")
-	local groups: { { number } } = {}
-	for _, s in AreaSpawns.region(e.areas, if map then map.size else { x = 1600, z = 1600 }) do
-		table.insert(groups, { s.position.x, s.position.z })
+	local groups: { { number } } = e.groups or {}
+	if not e.groups then
+		for _, s in AreaSpawns.region(e.areas, if map then map.size else { x = 1600, z = 1600 }) do
+			table.insert(groups, { s.position.x, s.position.z })
+		end
 	end
 	local story: { { number } } = {}
 	for _, spot in (e.areas.npcSpots or {}) :: { [string]: AreaTypes.NpcSpot } do

@@ -1948,11 +1948,13 @@ table.insert(PLACEMENTS, {
 	-- Elite II's circle behind it (Data/Areas/duskwood lairs); 26 studs north of its first place, off the Crypt's mouth
 	scale = 1.1,
 	model = "world_bat_cliffs_01",
+	-- 2026-12-25: on the Duskwood's land Stary Bór, at the ravine's upper end (Data/Lands/oldwood)
 	map = "duskwood",
+	land = "oldwood",
 	role = "camp",
-	at = { x = 738, z = -146 },
+	world = { x = -1688, z = -2752 },
 	rot = 160,
-	-- on the plateau's flat (Data/Terrain/duskwood, the open world only)
+	-- on the plateau's flat (Data/Lands/oldwood)
 	ground = { samples = { { 0, 0 }, { 0, -30 }, { -30, 0 }, { 30, 0 }, { 0, 30 } }, sink = 0 },
 	-- the bank under the troll's cairn, and the boulder's foot at the gate
 	pads = {
@@ -1983,12 +1985,14 @@ table.insert(PLACEMENTS, {
 	-- of the bears' plaza by the way in
 	scale = 1.7,
 	model = "world_bear_hollow_01",
+	-- 2026-12-25: at the end of Niedźwiedzi Jar on the Duskwood's land Stary Bór (Data/Lands/oldwood)
 	map = "duskwood",
+	land = "oldwood",
 	role = "camp",
-	at = { x = -736, z = 742 },
+	world = { x = -2328, z = -1322 },
 	rot = 301.5,
 	-- 2026-12-24: the floor's patches lie -0.17 .. 0.1 round its zero: over the ground, not level with it (it flickered)
-	-- on the gorge floor's flat (Data/Terrain/duskwood, the open world only)
+	-- on the gorge floor's flat (Data/Lands/oldwood)
 	ground = { samples = { { -2, -26 }, { 0, -48 }, { 0, 0 }, { 0, -10 } }, sink = -0.18 },
 	-- (2026-12-25, v02: the earth is the terrain itself, Geo.relief: the banks, the brook's bed)
 	pads = {},
@@ -2007,7 +2011,6 @@ table.insert(PLACEMENTS, {
 	},
 	persistent = false,
 	sites = { "bearHollow" },
-	replacesBuilds = { "BearDen_1", "BearDen_2", "BearDen_3" },
 	camp = {
 		area = "duskwood_bearhollow",
 		kind = "blackBear",

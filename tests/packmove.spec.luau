@@ -114,6 +114,9 @@ describe("HuntPacks (exp-bor)", function()
 		end
 		local before, after = 0, 0
 		for _, a in Areas.byMap.duskwood.areas do
+			if a.party then
+				continue -- (a party's ground runs on its courtyards' groups alone)
+			end
 			local p = assert(per[a.id], a.id)
 			local live = p.m + AreaSpawns.extraGroups(p.g) * p.m / p.g
 			local pack = assert(HuntPacks.get(a.id), `{a.id} has no packs`)
@@ -137,6 +140,9 @@ describe("HuntPacks (exp-bor)", function()
 				return AreaSpawns.patrolOk(data, x, z)
 			end
 			for _, a in data.areas do
+				if a.party then
+					continue
+				end
 				local pack = assert(HuntPacks.get(a.id))
 				local tried, walked = 0, 0
 				for _, s in AreaSpawns.region(data, map.size) do

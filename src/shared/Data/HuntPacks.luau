@@ -21,8 +21,8 @@ export type Pack = {
 local DUSKWOOD: { [string]: Pack } = {
 	-- werewolf packs roam the thicket's humps and terraces
 	duskwood_werethicket = { packs = 4, size = { min = 5, max = 7 }, radius = 60, points = 4, pause = 6 },
-	-- a sow and her grown cubs (better drops: fewer, smaller packs)
-	duskwood_bearhollow = { packs = 3, size = { min = 4, max = 6 }, radius = 45, points = 3, pause = 9 },
+	-- a sow and her grown cubs (2026-12-25: 4 packs of 5-8 for 3 of 4-6, the ground is three times as large on Stary Bór)
+	duskwood_bearhollow = { packs = 4, size = { min = 5, max = 8 }, radius = 45, points = 3, pause = 9 },
 	-- wraith processions round the broken walls
 	duskwood_ruins = { packs = 3, size = { min = 4, max = 6 }, radius = 55, points = 5, pause = 5 },
 	-- ghoul swarms over the hollow's rim
@@ -36,7 +36,7 @@ local DUSKWOOD: { [string]: Pack } = {
 	-- covens of witches with their troll (better drops: small)
 	duskwood_witchmarsh = { packs = 4, size = { min = 4, max = 4 }, radius = 45, points = 3, pause = 8 },
 	-- bat swarms sweeping the plateau
-	duskwood_bloodcliffs = { packs = 3, size = { min = 6, max = 8 }, radius = 55, points = 4, pause = 4 },
+	duskwood_bloodcliffs = { packs = 4, size = { min = 6, max = 8 }, radius = 55, points = 4, pause = 4 },
 }
 
 -- 2026-12-23: the coast's two small grounds (few groups fit their generated points) with the minute's respawn

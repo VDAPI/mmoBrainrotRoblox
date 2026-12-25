@@ -134,7 +134,7 @@ describe("Szepczące Łąki round the city: the lands", function()
 
 	it("no land overlaps a map's square or another land, and each one touches the city's square", function()
 		local lands = Lands.active(true)
-		expect(#lands).toBe(4)
+		expect(#lands).toBe(5)
 		for i, land in lands do
 			for id, def in Maps.byId do
 				local at = WorldLayout.offset(id, true) or { x = def.offset.x, z = def.offset.z }
@@ -149,6 +149,9 @@ describe("Szepczące Łąki round the city: the lands", function()
 					other.id,
 					false,
 				})
+			end
+			if land.map ~= "meadows" then
+				continue -- (2026-12-25: another map's land lies by that map's square: tests/oldwood.spec)
 			end
 			local touches = math.abs(math.abs(land.x) - land.hx - CITY_HALF) < 1e-6
 				or math.abs(math.abs(land.z) - land.hz - CITY_HALF) < 1e-6
@@ -351,7 +354,7 @@ describe("Szepczące Łąki round the city: every water has a sink", function()
 
 	-- `hx`, `hz`: the rectangle the streams' points are given in (a land's, or the Meadows' square)
 	local function checkStreams(what: string, areas: any, hx: number, hz: number)
-		for i, s in areas.streams do
+		for i, s in areas.streams or {} do
 			local n = #s.points
 			local x, z = s.points[n - 1], s.points[n]
 			local into = s.into
