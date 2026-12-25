@@ -25,6 +25,9 @@ local marks: { [string]: { number } } = {
 	world_cult_fortress_gate_01 = { 4.051, -51.897, -186.066 },
 	world_cult_fortress_keep_01 = { 0.363, -98.044, 115.419 },
 	world_cult_fortress_yard_01 = { -2.385, -41.582, -125.114 },
+	world_lava_citadel_gate_01 = { 2.657, -46.803, -187.068 },
+	world_lava_citadel_keep_01 = { 0.302, -91.564, 112.79 },
+	world_lava_citadel_yard_01 = { -1.817, -35.596, -124.981 },
 	world_whisper_circle_01 = { 2.07, -21.374, -36.309 },
 }
 
