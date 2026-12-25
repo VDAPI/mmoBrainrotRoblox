@@ -6,7 +6,7 @@
   eksport (`caveview.luau`) → `build.py` → `place.py`. Reszta modeli jest zwykła (początek = podłoga; `hang` = strop).
 - `dragon_body`, `dragon_head`, `dragon_wing_01/02`, `slag` i `queennest` mają wspólny początek: środek pierścienia lawy (272,7, −218,7);
   ogon, stopy, prawe skrzydło i `slag` czytają podłogę i brzeg lawy z eksportu (też: po zmianie terenu zbudować na nowo).
-- `"lod": "fine"`: `hang`, `causeway`, `litter`, `scales` i trzy niskie dysze w pustej połowie Kominów. Skał z `skaly/` ta jaskinia nie używa (własne kolumny bazaltu).
+- `"lod": "fine"`: `hang`, `causeway`, `litter`, `scales` i dwie niskie dysze w Kominach. Skał z `skaly/` ta jaskinia nie używa (własne kolumny bazaltu).
 
 ## Teren: `CaveShapes.byMap.ashen_lair` (zmienione w tej gałęzi)
 - ściany bez pasów łupka; Piaskowe Gniazda całe w piasku, 4 wydmy przy ścianach; piasek pod dziurą Grzęd i wokół pierścienia lawy.
@@ -101,3 +101,24 @@ modelach**: skrzynia Brokka z wytłoczonym znakiem klanu, górą na okrągłej p
 - **`hang`**: każda kolumna pęknięta na trzy części różnej długości (wszystkie sale, ten sam model).
 - **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** Fixture `caveShapes` przeliczony, bez różnic.
 - Liczby: 415 siatek, bez `fine` 334, 59 881 unikalnych trójkątów, światła ≤ 40. `vgra_3.jpg` jest sprzed tej poprawki.
+
+## Poprawka po zrzutach z wersji 822 (R07, tylko sala 2)
+- **Pasy na kominach** brały się z siatki: warstwy na przemian `crust` / `sulfur` (beż) i czarne kliny `hole`, do tego lampy 1,8–2,0. Nowy `spire()`: jedna nieregularna bryła z żłobieniami,
+  boczne ujścia, nalot języczkami od wylotu; kolory `bas_m` (Basalt), `lip`, `crack` (ciemny brąz, wąskie rysy). `sulfur` zniknął. Lampy przy kominach 1,0–1,5.
+- **Lawa**: `chimney_02` nie ma już płaskiego klina. Wąski spływ `ember` z przerwanym rdzeniem `egg` i żużlem na brzegach schodzi do sadzawki `LavaPool_2` (jej środek w osiach modelu (1,1, −11,5));
+  sadzawkę przykrywa ciemnoczerwony kożuch z jasnymi dziurami i płytami skorupy. **Po przesunięciu sadzawki albo komina poprawić `PX, PY`.** Box szczeliny w `SOLID` zmniejszony do stopy komina.
+- **Strop**: tylko tu nowy `hang_02` (całe grube kolumny, dłuższe w środku, skośne końce w kolorze kolumny), 1,5 st. głębiej; stary `hang` w innych salach bez zmian.
+- **Prawa strona**: „wiszące półki” to jasne głowice (`dust`) `organ_02` w ciemności. Zamiast niego `seam` (przypora z całych kolumn, żar w wąskich pęknięciach, światło 1,3);
+  komin z miejsca za plecami gracza (122 st.) stoi teraz między dwoma przejściami (30 st.). Przejście do Piaskowych Gniazd zostaje wolne.
+- **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** `CaveShapes`, `light.json` i `Ambience` bez zmian.
+- Liczby: 413 siatek, bez `fine` 335, 59 990 unikalnych trójkątów, światła ≤ 40.
+
+## Druga poprawka po krytyku (R07, sala 2)
+- **Lawa**: spływ na `chimney_02` ok. 1,4 raza szerszy, jasny rdzeń `egg` zajmuje 64 % szerokości (było 45 %), światło 2,0. Szczeliny w `seam` o 1/3 krótsze i węższe, rdzeń ciemniejszy (`egg_m`), światło 0,8 (zasięg 26).
+- **Kominy**: `bas_m` #605046 i `lip` #6E5A4A (o ton jaśniej i cieplej niż w pierwszej poprawce, daleko od dawnego beżu); lampy ciepłe (#DCC2AA) z przodu. `chimney_01` ma głębsze żłobienia i łamane krawędzie.
+- **Lewy pierwszy plan**: zamiast komina `organ_03` (niskie schodki kolumn) z ciemnymi głowicami (`paint`). Był tam komin z dymem: jeden emiter mniej.
+- **„Kość” po prawej** to żyła srebra z `CaveDress` (`OreVeins`, przy węźle rudy (-115, -26)), nie model. Zostaje, bo pokazuje rudę; w `seam` doszła bryła bazaltu, w której żyła siedzi.
+  **Po przesunięciu węzła albo `seam` poprawić bryłę.** Własne Boxy w `SOLID`, żeby przed rudą było wolne miejsce.
+- **Jasne pasy** nad lewymi kominami to kolumny `arch` przejścia 2–5, doświetlone lampą komina: lampa przesunięta, kolumny ciemne (`paint`).
+- Trójkąty oddały: tył wielkiego komina i dwóch prawych (przy skale), część obrzeża sadzawki, krótsze szczeliny.
+- **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** Liczby: 413 siatek, bez `fine` 335, 59 978 unikalnych trójkątów, światła ≤ 40.
