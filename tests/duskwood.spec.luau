@@ -12,26 +12,25 @@ local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local Maps = require("../src/shared/Data/Maps")
 local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 local Test = require("./Test")
-local WorldModels = require("../src/shared/Logic/WorldModels")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
-local DATA = Areas.byMap.duskwood
+-- 2026-12-25: the map's own square; Bear Hollow, the Blood Cliffs and what moved with them: tests/oldwood.spec
+local DATA = Areas.square.duskwood
 local Lairs = require("../src/shared/Logic/WorldGen/Lairs")
 local T = assert(RegionTerrain.get("duskwood"))
 local MAP = assert(Maps.get("duskwood"))
 
--- The areas of the brief (S45 "Kontekst"): id, name key, levels, kinds, groups, profile.
+-- The areas of the brief (S45 "Kontekst"): id, name key, levels, kinds, groups, profile. 2026-12-25 (owner: larger
+-- grounds, fewer changes of kind; docs/zespol/swiat/UKLAD-POTWOROW.md): the grounds of the square doubled, the crossroads
+-- joined the cultists' one (tests/duskwoodgrounds.spec).
 local BRIEF = {
-	{ "duskwood_werethicket", { 20, 25 }, { "werewolf", "blackBear" }, 8, "exp" },
-	{ "duskwood_bearhollow", { 21, 27 }, { "blackBear", "werewolf" }, 6, "loot" },
-	{ "duskwood_ruins", { 24, 31 }, { "forestWraith", "ghoul" }, 7, "gold" },
-	{ "duskwood_heart", { 26, 33 }, { "rotEnt", "ghoul" }, 7, "exp" },
-	{ "duskwood_cultvillage", { 29, 37 }, { "darkCultist", "bogSerpent" }, 7, "gold" },
-	{ "duskwood_crossroads", { 30, 36 }, { "bogSerpent", "darkCultist", "forestWraith" }, 5, "exp" },
-	{ "duskwood_swamp", { 32, 40 }, { "swampTroll", "bogSerpent", "marshWitch" }, 7, "exp" },
-	{ "duskwood_witchmarsh", { 36, 44 }, { "marshWitch", "swampTroll" }, 4, "loot" }, -- S92: 42 -> 44
-	{ "duskwood_bloodcliffs", { 40, 45 }, { "bloodBat", "marshWitch" }, 6, nil },
+	{ "duskwood_werethicket", { 20, 27 }, { "werewolf", "blackBear" }, 14, "exp" },
+	{ "duskwood_ruins", { 24, 31 }, { "forestWraith", "ghoul" }, 9, "gold" },
+	{ "duskwood_heart", { 26, 33 }, { "rotEnt", "ghoul" }, 10, "exp" },
+	{ "duskwood_cultvillage", { 29, 37 }, { "darkCultist", "bogSerpent", "forestWraith" }, 14, "gold" },
+	{ "duskwood_swamp", { 32, 44 }, { "swampTroll", "bogSerpent", "marshWitch" }, 14, "exp" },
+	{ "duskwood_witchmarsh", { 36, 44 }, { "marshWitch", "swampTroll" }, 6, "loot" }, -- S92: 42 -> 44
 }
 
 local function inRect(r: { number }, x: number, z: number): boolean
@@ -97,19 +96,6 @@ describe("Duskwood", function()
 		end
 	end)
 
-	it(
-		"lets the Bear Hollow be seen: no big tree in the views of the placed models (Data/WorldModels `views`)",
-		function()
-			local views = WorldModels.views("duskwood")
-			expect(#views > 0).toBe(true)
-			for _, tree in DuskwoodGen.trees() do
-				for _, c in views do
-					expect((tree.x - c[1]) ^ 2 + (tree.z - c[2]) ^ 2 >= c[3] ^ 2).toBe(true)
-				end
-			end
-		end
-	)
-
 	it("names its sites uniquely across all maps (/tparea finds them on any map)", function()
 		local seen: { [string]: string } = {}
 		for mapId, data in Areas.byMap do
@@ -131,9 +117,11 @@ describe("Duskwood", function()
 	it("places gathering nodes by the areas' character, at least as many as before", function()
 		local per: { [string]: number } = {}
 		for _, n in DuskwoodGen.nodes() do
-			expect(T.walkable(n.x, n.z)).toBe(true)
-			-- S134i: a hideout's own nodes stand by the hideout, not by the areas' character (tests/lairs.spec)
-			if Lairs.at(DATA, n.x, n.z) then
+			local onSquare = math.abs(n.x) < MAP.size.x / 2
+			expect(if onSquare then T.walkable(n.x, n.z) else MapTerrain.walkable("duskwood", n.x, n.z)).toBe(true)
+			-- S134i: a hideout's own nodes stand by the hideout, not by the areas' character (tests/lairs.spec); 2026-12-25:
+			-- and those of Stary Bór by its grounds (Logic/LandNodes)
+			if Lairs.at(DATA, n.x, n.z) or not onSquare then
 				continue
 			end
 			per[n.kind] = (per[n.kind] or 0) + 1
@@ -243,7 +231,6 @@ local SPOTS = {
 -- anchor -> site and local point (D4)
 local ANCHORS = {
 	moonstone_rune = { site = "moonstone", lx = 0, lz = -4 },
-	lost_camp = { site = "lostCamp", lx = -3, lz = -7 },
 	chapel_window = { site = "chapel", lx = 0, lz = 4 },
 	family_crypt = { site = "familyCrypt", lx = 0, lz = -8 },
 	elder_tree = { site = "elderTree", lx = 0, lz = -9 },
@@ -329,39 +316,42 @@ describe("Duskwood story places (S103)", function()
 		end
 	)
 
-	it("the six anchors: in their site's avoid circle, dry, walkable, apart from every anchor and NPC place", function()
-		local spots = assert(DATA.npcSpots, "npcSpots")
-		for id, plan in ANCHORS do
-			local anchor, mapId = Areas.anchorById(id)
-			local a = assert(anchor, id)
-			expect(mapId).toBe("duskwood")
-			local site = SITES[plan.site]
-			expect(`{id} {dist(a.x, a.z, site.x, site.z) < avoidRadius(plan.site)}`).toBe(`{id} true`)
-			expect(T.water(a.x, a.z)).toBeNil()
-			expect(`{id} {MapTerrain.walkable("duskwood", a.x, a.z, 2)}`).toBe(`{id} true`)
-			expect(a.wiki).toBeNil() -- S109: published on the wiki
-			expect(a.rot).toBe(site.rot)
-			for mapName, data in Areas.byMap do
-				for _, other in data.questAnchors or {} do
-					if other ~= a then
-						expect(other.id ~= id).toBe(true)
-						expect(`{id}-{mapName}:{other.id} {dist(a.x, a.z, other.x, other.z) >= 6}`).toBe(
-							`{id}-{mapName}:{other.id} true`
-						)
+	it(
+		"the five anchors: in their site's avoid circle, dry, walkable, apart from every anchor and NPC place",
+		function()
+			local spots = assert(DATA.npcSpots, "npcSpots")
+			for id, plan in ANCHORS do
+				local anchor, mapId = Areas.anchorById(id)
+				local a = assert(anchor, id)
+				expect(mapId).toBe("duskwood")
+				local site = SITES[plan.site]
+				expect(`{id} {dist(a.x, a.z, site.x, site.z) < avoidRadius(plan.site)}`).toBe(`{id} true`)
+				expect(T.water(a.x, a.z)).toBeNil()
+				expect(`{id} {MapTerrain.walkable("duskwood", a.x, a.z, 2)}`).toBe(`{id} true`)
+				expect(a.wiki).toBeNil() -- S109: published on the wiki
+				expect(a.rot).toBe(site.rot)
+				for mapName, data in Areas.byMap do
+					for _, other in data.questAnchors or {} do
+						if other ~= a then
+							expect(other.id ~= id).toBe(true)
+							expect(`{id}-{mapName}:{other.id} {dist(a.x, a.z, other.x, other.z) >= 6}`).toBe(
+								`{id}-{mapName}:{other.id} true`
+							)
+						end
 					end
 				end
+				for key, spot in spots do
+					expect(`{id}-{key} {dist(a.x, a.z, spot.x, spot.z) >= 5}`).toBe(`{id}-{key} true`)
+				end
 			end
-			for key, spot in spots do
-				expect(`{id}-{key} {dist(a.x, a.z, spot.x, spot.z) >= 5}`).toBe(`{id}-{key} true`)
-			end
+			-- the seal's prompt clear of the Crypt's mouth; the window inside the chapel
+			local seal = assert(Areas.anchorById("crypt_seal"))
+			local cave = assert(Areas.entranceOf("duskwood_cave"))
+			expect(dist(seal.x, seal.z, cave.x, cave.z) >= 12).toBe(true)
+			local plan = ANCHORS.chapel_window
+			expect(math.abs(plan.lx) < 5 and plan.lz > -8 and plan.lz < 5).toBe(true)
 		end
-		-- the seal's prompt clear of the Crypt's mouth; the window inside the chapel
-		local seal = assert(Areas.anchorById("crypt_seal"))
-		local cave = assert(Areas.entranceOf("duskwood_cave"))
-		expect(dist(seal.x, seal.z, cave.x, cave.z) >= 12).toBe(true)
-		local plan = ANCHORS.chapel_window
-		expect(math.abs(plan.lx) < 5 and plan.lz > -8 and plan.lz < 5).toBe(true)
-	end)
+	)
 
 	it("atSite of Areas/duskwood agrees with Kit.toWorld", function()
 		local spots = assert(DATA.npcSpots, "npcSpots")
@@ -399,7 +389,6 @@ describe("Duskwood story places (S103)", function()
 			expect(Quest.kindOf(id) ~= nil).toBe(true)
 			expect(Quest.frame(id) ~= nil).toBe(true)
 		end
-		expect(Quest.frame("lost_camp")).toBeNil()
 	end)
 
 	it("monster groups and gathering nodes are those of before S103 (count and position checksum)", function()
@@ -407,7 +396,9 @@ describe("Duskwood story places (S103)", function()
 		local groups = {}
 		-- (2026-12-17, one world: and without the passes' and tunnels' groups, checked by their own specs)
 		for _, g in Spawns.byMap.duskwood do
-			if g.lair == nil and string.sub(g.id, 1, 9) == "duskwood_" then
+			local area = Areas.areaById(g.areaId or "")
+			local onLand = area ~= nil and area.land ~= nil -- (2026-12-25: Stary Bór's have their own specs)
+			if g.lair == nil and not onLand and string.sub(g.id, 1, 9) == "duskwood_" then
 				table.insert(groups, g)
 			end
 		end
@@ -415,7 +406,7 @@ describe("Duskwood story places (S103)", function()
 		for _, g in groups do
 			gs += g.position.x + 3 * g.position.z
 		end
-		expect(#groups).toBe(57)
+		expect(#groups).toBe(67) -- (2026-12-25: without the bears and the bats, who live on Stary Bór)
 		-- (2026-12-23: the bears' home enlarged, its circle 148 (15083 before))
 		-- (2026-12-17, one world: the open world's relief and passes moved the generated points: 7475 before;
 		-- R13: the Werewolf Thicket's rect north to the Wolf Den's cave cliff, its camp: 13548 before)
@@ -424,10 +415,12 @@ describe("Duskwood story places (S103)", function()
 		-- (2026-12-23: the cultists' village enlarged, its circle 138: 15403 before)
 		-- (2026-12-23: the trolls' village enlarged and moved, its circle 104: 13857 before)
 		-- (2026-12-24: the ruins enlarged, the crossroads' yard, the witches' island: 11282 before)
-		expect(string.format("%.3f", gs)).toBe("10997.000")
+		-- (2026-12-25: the square's grounds twice as large, 57 -> 79 groups, the crossroads joined the cultists' ground:
+		-- 10997 before)
+		expect(string.format("%.3f", gs)).toBe("17540.000")
 		local nodes = {}
 		for _, n in DuskwoodGen.nodes() do
-			if Lairs.at(DATA, n.x, n.z) == nil then
+			if Lairs.at(DATA, n.x, n.z) == nil and math.abs(n.x) < MAP.size.x / 2 then -- (else on Stary Bór)
 				table.insert(nodes, n)
 			end
 		end
@@ -448,7 +441,8 @@ describe("Duskwood story places (S103)", function()
 		-- (2026-12-23: the rotting grove enlarged, its clearing 119: 11087 before)
 		-- (2026-12-23: the haunted ruins enlarged, their clearing 92: 13060 before)
 		-- (2026-12-24: the ruins, the crossroads' yard, the witches' island: 13114 before)
-		expect(string.format("%.3f", ns)).toBe("13001.000")
+		-- (2026-12-25: more scenes in the larger grounds and two new roads: 13001 before)
+		expect(string.format("%.3f", ns)).toBe("14955.000")
 	end)
 end)
 
@@ -457,13 +451,11 @@ end)
 -- spot -> NPC of the side arcs
 local SIDE_SPOTS = {
 	huntress = "huntress_wanda",
-	beekeeper = "beekeeper_maciej",
 	gravedigger = "gravedigger_bogumil",
 	herbalist = "herbalist_dobrawa",
 	warden = "warden_zbyszko",
 	ferryman = "ferryman_oldrzych",
 	exorcist = "exorcist_kalina",
-	mason = "mason_wojslaw",
 }
 -- dw_* anchors without a prop of their own -> the generator Build they stand at
 local AT_BUILD = {
@@ -504,7 +496,7 @@ end
 
 describe("Duskwood side arc places (S106)", function()
 	it(
-		"the eight NPC places: inside avoid circles, dry walkable ground, apart, clear of builds, on the wiki (S109)",
+		"the six NPC places: inside avoid circles, dry walkable ground, apart, clear of builds, on the wiki (S109)",
 		function()
 			local spots = assert(DATA.npcSpots, "npcSpots")
 			for key, npcId in SIDE_SPOTS do
@@ -534,7 +526,7 @@ describe("Duskwood side arc places (S106)", function()
 		end
 	)
 
-	it("the 30 dw_* anchors: unique, dry, walkable, in an avoid circle or 10+ studs from groups, apart", function()
+	it("the 25 dw_* anchors: unique, dry, walkable, in an avoid circle or 10+ studs from groups, apart", function()
 		local anchors = sideAnchors()
 		local spots = assert(DATA.npcSpots, "npcSpots")
 		local groups = AreaSpawns.region(DATA, MAP.size)
@@ -572,10 +564,10 @@ describe("Duskwood side arc places (S106)", function()
 			end
 			expect(`{id} {blockedBy(a.x, a.z, 0.5)}`).toBe(`{id} nil`)
 		end
-		expect(n).toBe(30)
+		expect(n).toBe(25)
 	end)
 
-	it("a prop of DuskwoodGen/Quest at 16 anchors, an existing build at the other 14", function()
+	it("a prop of DuskwoodGen/Quest at 11 anchors, an existing build at the other 14", function()
 		local anchors = sideAnchors()
 		local all = DuskwoodGen.all()
 		local props = 0
@@ -613,7 +605,7 @@ describe("Duskwood side arc places (S106)", function()
 				expect(`{id} {near}`).toBe(`{id} true`)
 			end
 		end
-		expect(props).toBe(16)
+		expect(props).toBe(11)
 	end)
 
 	it("the anchors at sites agree with Kit.toWorld", function()

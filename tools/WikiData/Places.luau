@@ -295,7 +295,9 @@ function Places.gather(readText: ((path: string) -> string?)?, warnings: { strin
 		local gen = WorldGen.get(mapId)
 		if gen then
 			for _, node in gen.nodes() do
-				table.insert(list, { kind = node.kind, n = 1, x = round1(node.x), z = round1(node.z) })
+				-- (2026-12-25: a node on one of the map's lands is off the picture, like the lands' people)
+				local x, z = Places.onPicture(mapId, node.x, node.z)
+				table.insert(list, { kind = node.kind, n = 1, x = round1(x), z = round1(z) })
 			end
 		else
 			local text = readText and readText(`{Places.LAYOUT_DIR}/{mapId}.luau`)

@@ -1184,7 +1184,8 @@ describe("Ashen Wastes: side quest places (S107)", function()
 			-- 2026-12-23: the enlarged monster places' circles: eight tree tiles, eight palms of the oasis, a burrow of the
 			-- dunes and the top of the spire that gave way to the crags; Rocks_crags_9 back (the bone nest
 			-- moved into the crags' model)
-			expect(others).toBe(527 - 1 + 3 - 4 - 2 - 2 - 1 - 18 + 1)
+			-- 2026-12-25: a brazier more, by the road from the old adit
+			expect(others).toBe(527 - 1 + 3 - 4 - 2 - 2 - 1 - 18 + 1 + 1)
 			expect(props).toBe(9)
 			for _, id in S107_ANCHORS do
 				local a = assert(Areas.anchorById(id), id)

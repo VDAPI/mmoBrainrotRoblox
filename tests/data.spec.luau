@@ -344,7 +344,11 @@ T.describe("Data: Monsters", function()
 				T.expect(ids[spawner.id]).toBeNil()
 				ids[spawner.id] = true
 				T.expect(spawner.count >= 1 and spawner.radius >= 0).toBe(true)
-				T.expect(spawner.respawn.min > 0 and spawner.respawn.min <= spawner.respawn.max).toBe(true)
+				-- (a party ground's Elite has no clock of its own: Logic/PartyGround brings it)
+				if spawner.court ~= 0 then
+					T.expect(spawner.respawn.min > 0).toBe(true)
+				end
+				T.expect(spawner.respawn.min <= spawner.respawn.max).toBe(true)
 				if spawner.variant ~= "normal" then
 					T.expect(def.elites).toBe(true)
 				end

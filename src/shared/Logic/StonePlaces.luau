@@ -252,7 +252,10 @@ function StonePlaces.list(mapId: string): { Place }
 end
 
 -- A place of a map by id, or nil.
-function StonePlaces.get(mapId: string, id: string): Place?
+-- (2026-12-25: a stone set to an absorbed ground leads to the ground it belongs to now, Data/Areas/Absorbed)
+function StonePlaces.get(mapId: string, wanted: string): Place?
+	local old = string.match(wanted, "^area:(.+)$")
+	local id = if old then `area:{Areas.idOf(old)}` else wanted
 	for _, place in StonePlaces.list(mapId) do
 		if place.id == id then
 			return place

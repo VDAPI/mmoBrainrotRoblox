@@ -2170,7 +2170,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 	T.shape = shape
 	T.areas = areas
 	T.VOXEL = RegionTerrain.VOXEL
-	T.HALF = if RIM then math.ceil(RIM.half / 16) * 16 else RegionTerrain.HALF
+	T.HALF = if RIM then RIM.config.half or math.ceil(RIM.half / 16) * 16 else RegionTerrain.HALF
 	T.rim = RIM
 	function T.inside(x: number, z: number, margin: number?): boolean
 		return RIM == nil or RIM.inside(x, z, margin)
