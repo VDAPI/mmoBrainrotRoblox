@@ -180,13 +180,15 @@ local BIRCH = "#5E7A2A"
 
 -- Yasu's Stylized Tree Pack (docs/ASSETS.md "Zestaw (W02)"): broadleaf 01-07, 13, 15, 19; conifers 08, 10, 11, 12;
 -- the slim 16 and the small 14 stand in for birches and saplings.
+-- 2026-12-25: the Meadows' oaks about a fifth darker than OAK, each model its own green (one bright green made the Old
+-- Forest's crowns flat blobs in the evening sun)
 local BROADLEAF = {
-	v("grass_tree_01", 3, 0.95, 1.1, nil, OAK),
-	v("grass_tree_02", 3, 0.95, 1.1, nil, OAK),
-	v("grass_tree_04", 3, 0.95, 1.1, nil, OAK),
-	v("grass_tree_05", 3, 0.95, 1.1, nil, OAK),
-	v("grass_tree_13", 2, 0.95, 1.1, nil, OAK),
-	v("grass_tree_15", 2, 0.95, 1.1, nil, OAK),
+	v("grass_tree_01", 3, 0.95, 1.1, nil, "#2E481E"),
+	v("grass_tree_02", 3, 0.95, 1.1, nil, "#374A20"),
+	v("grass_tree_04", 3, 0.95, 1.1, nil, "#294424"),
+	v("grass_tree_05", 3, 0.95, 1.1, nil, "#324E22"),
+	v("grass_tree_13", 2, 0.95, 1.1, nil, "#3C4C1F"),
+	v("grass_tree_15", 2, 0.95, 1.1, nil, "#2C4A28"),
 }
 -- 2026-12-16 (miasto R03, art/zespol/miasto/sosny v1): the owner's Blender spruces instead of the Yasu conifers, coloured by their mesh names
 -- (Data/KitColors), no leaf tint; the foot of the trunk at the origin, 1.5 studs of it under the ground
@@ -846,15 +848,15 @@ Kit.slots = {
 		fit = "width",
 		size = 1.25,
 		grass = ROCKS,
-		-- W15 / W19: the Duskwood keeps the grey-blue rock, Frostpeak takes a pale slate
+		-- W15 / W19: the Duskwood keeps the grey-blue rock, Frostpeak takes a pale slate (2026-12-25: paler, the dark ones read as litter on the snow)
 		forest = ROCKS,
 		snow = {
-			painted(ROCKS[1], "#8E969E", "Slate"),
-			painted(ROCKS[2], "#727A82", "Slate"),
-			painted(ROCKS[3], "#A2AAB0", "Rock"),
-			painted(ROCKS[4], "#646C74", "Slate"),
-			painted(ROCKS[5], "#8A9298", "Rock"),
-			painted(ROCKS[6], "#7A8288", "Slate"),
+			painted(ROCKS[1], "#A3ACB6", "Slate"),
+			painted(ROCKS[2], "#929CA7", "Slate"),
+			painted(ROCKS[3], "#B0B8C0", "Rock"),
+			painted(ROCKS[4], "#8A949F", "Slate"),
+			painted(ROCKS[5], "#A0A9B1", "Rock"),
+			painted(ROCKS[6], "#97A1AB", "Slate"),
 		},
 		desert = {
 			painted(ROCKS[1], "#7A4630", "Sandstone"),

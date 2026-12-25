@@ -746,6 +746,7 @@ def roof_planes(E, T, bands=7, lip=0.16, soffit=None):
     """Roof from the eave ring E (4 corners, CCW from above) to the top ring T (same order, may be degenerate:
     a point = pyramid, a line = hip). Each band ends in a dark shingle lip (the course edge)."""
     c = sum((Vector(p) for p in E), Vector()) / 4
+    offs = []
     for i in range(4):
         j = (i + 1) % 4
         lo0, lo1, hi0, hi1 = Vector(E[i]), Vector(E[j]), Vector(T[i]), Vector(T[j])
@@ -757,6 +758,7 @@ def roof_planes(E, T, bands=7, lip=0.16, soffit=None):
         if nrm.z < 0:
             nrm = -nrm
         off = nrm * lip
+        offs.append(off)
         for k in range(bands):
             t0, t1 = k / bands, (k + 1) / bands
             A0, A1 = lo0.lerp(hi0, t0), lo1.lerp(hi1, t0)
@@ -768,6 +770,11 @@ def roof_planes(E, T, bands=7, lip=0.16, soffit=None):
             else:
                 poly('dach', [A0 + off, A1 + off, B1, B0], nrm)
             poly('dach_listwy', [A0, A1, A1 + off, A0 + off], (lo0 + lo1) / 2 - c + Vector((0, 0, -0.5)))
+    for i in range(4):      # R38: the hips, open between two raised courses (the sky showed through)
+        lo, hi, o0, o1 = Vector(E[i]), Vector(T[i]), offs[i - 1], offs[i]
+        for k in range(bands):
+            A, B = lo.lerp(hi, k / bands), lo.lerp(hi, (k + 1) / bands)
+            poly('dach', [A + o0, A + o1, B], o0 + o1)
     if soffit:   # underside from the eave ring in to the wall ring
         W = [Vector(p) for p in soffit]
         for i in range(4):
@@ -783,6 +790,7 @@ def roof_strip(lo0, lo1, hi0, hi1, bands=5, lip=0.16, up_hint=(0, 0, 1)):
         nrm = -nrm
     off = nrm * lip
     down = (lo0 - hi0).normalized()
+    poly('deski', [lo0, lo1, hi1, hi0], -nrm)      # R38: the underside, seen from the street below the eaves
     for k in range(bands):
         t0, t1 = k / bands, (k + 1) / bands
         A0, A1 = lo0.lerp(hi0, t0), lo1.lerp(hi1, t0)

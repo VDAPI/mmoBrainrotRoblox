@@ -1519,7 +1519,7 @@ return table.freeze({
 		szu_kowadlo_godlo = "#C6C9CB",
 		szu_kowadlo_kute = "#1E1E22",
 		szu_kowadlo_obwodka = "#5C6168",
-		szu_kowadlo_tarcza = "#6B2F1E",
+		szu_kowadlo_tarcza = "#54291E",
 	}),
 	city_shopsign_beer_01 = table.freeze({ -- szyldy-ulic v1_piwo.glb
 		szu_piwo_akcent = "#DDD5C2",

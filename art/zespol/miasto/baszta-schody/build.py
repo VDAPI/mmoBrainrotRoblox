@@ -875,7 +875,7 @@ def build_v1_porch(rng):
                 (ang + jit(rng, 0.035), jit(rng, 0.04), jit(rng, 0.02)), bottom=False)
             if r == 0 and rng.random() < 0.5:   # moss creeping on the top course by the wall
                 mc = base + t * (s0 + 0.4) + up * (0.36 + k)
-                box('mech', ((xa + xb) / 2, mc.y, mc.z), ((xb - xa) * 0.6, 0.9, 0.06), (ang, 0, 0), bottom=False)
+                box('mech', ((xa + xb) / 2, mc.y, mc.z), ((xb - xa) * 0.45, 0.55, 0.06), (ang, 0, jit(rng, 0.0) + 0.25), bottom=False)
     for r in range(rows if VER < 3 else 0):
         s0 = L * r / rows - 0.1
         s1 = L * (r + 1) / rows + 0.45

@@ -92,8 +92,8 @@ mat('cokol', 'Slate', '#5E5C59', 0.9)
 mat('kamien', 'Slate', '#8E8C88', 0.88)
 mat('kamien_jasny', 'Slate', '#A7A49D', 0.86)
 mat('kamien_ciemny', 'Slate', '#5E5C59', 0.92)
-mat('sadza', 'Slate', '#3F3D3B', 1.0)
-mat('sadza_ciemna', 'Slate', '#2A2826', 1.0)
+mat('sadza', 'Slate', '#524F4B', 1.0)
+mat('sadza_ciemna', 'Slate', '#45423F', 1.0)
 mat('maswerk', 'Slate', '#34353A', 0.8)
 mat('mech', 'Grass', '#4C6140', 0.95)
 mat('fuga', 'SmoothPlastic', '#1C1B1A', 1.0)
@@ -646,7 +646,7 @@ def brazier(x, y, z):
 
 
 def guardian(x, y, rot, s=1.0, side=1):
-    """Stone guardian: robed figure resting both hands on a sword point-down, gold sun halo behind the head."""
+    """Stone guardian: hooded, robed figure with a sun staff in one hand, the other on the chest."""
     with frame(xform((x, y, COURT), (0, 0, rot), (s, s, s))):
         # plinth (stepped)
         box('kamien_ciemny', (0, 0, 0.5), (5.2, 5.2, 1.0), bevel=0.1)
@@ -669,17 +669,27 @@ def guardian(x, y, rot, s=1.0, side=1):
             if sx != side:
                 # free hand rests on the chest
                 box('mur', (-side * 0.75, -0.75, z0 + 6.9), (0.55, 0.6, 1.9), rot=(0.9, 0, side * 0.5))
-            else:
-                # staff hand grips the staff at the side
-                box('mur', (side * 1.6, -0.55, z0 + 6.7), (0.55, 0.6, 2.0), rot=(0.35, 0, side * 0.1))
-        # hood + carved face (R38: the dark box read as a black hole with a lump in it)
-        rock('mur', (0, 0.12, z0 + 8.95), (0.98, 0.95, 1.15), sub=2, amp=0.04, rot=(0, 0, 0))
-        rock('mur_jasny', (0, -0.42, z0 + 8.72), (0.6, 0.62, 0.8), sub=2, amp=0.0, rot=(0, 0, 0), seed=3)
-        box('mur', (0, -0.98, z0 + 9.02), (0.86, 0.24, 0.16), rot=(0.25, 0, 0))            # brow
-        box('mur_jasny', (0, -1.06, z0 + 8.74), (0.17, 0.26, 0.46), rot=(-0.22, 0, 0))     # nose
+        # hood + carved face (R38: the dark box read as a black hole with a lump in it): a mantle on the shoulders, a
+        # peaked hood whose rim stands in front of the face
+        cyl('mur_ciemny', (0, 0.05, z0 + 7.95), 1.75, 1.1, segs=16, r2=0.85)
+        rock('mur_ciemny', (0, 0.4, z0 + 9.0), (0.95, 0.75, 1.15), sub=2, amp=0.03, rot=(0, 0, 0))
+        cyl('mur_ciemny', (0, 0.55, z0 + 10.0), 0.72, 1.3, segs=12, r2=0.06, rot=(-0.35, 0, 0))
+        rock('mur_jasny', (0, -0.28, z0 + 8.8), (0.6, 0.6, 0.8), sub=2, amp=0.0, rot=(0, 0, 0), seed=3)
         for sx in (-1, 1):
-            box('mur_ciemny', (sx * 0.24, -0.96, z0 + 8.84), (0.24, 0.1, 0.09))            # closed eyes
-        box('mur_ciemny', (0, -0.97, z0 + 8.37), (0.3, 0.1, 0.07))                         # mouth
+            for (xa, za, xb, zb) in ((0.72, 8.0, 0.86, 8.95), (0.86, 8.9, 0.6, 9.65), (0.64, 9.55, 0.0, 10.35)):
+                L = math.hypot(xb - xa, zb - za)
+                box('mur', (sx * (xa + xb) / 2, -0.45, z0 + (za + zb) / 2), (0.26, 1.1, L + 0.12),
+                    rot=(0, sx * math.atan2(xb - xa, zb - za), 0))
+            box('mur_ciemny', (sx * 0.24, -0.82, z0 + 8.92), (0.24, 0.1, 0.09))            # closed eyes
+        box('mur_jasny', (0, -0.92, z0 + 8.8), (0.17, 0.26, 0.46), rot=(-0.22, 0, 0))      # nose
+        box('mur_ciemny', (0, -0.82, z0 + 8.42), (0.3, 0.1, 0.07))                         # mouth
+        # the staff arm: a wide sleeve from the shoulder to the fist closed round the shaft
+        fist, elbow = Vector((side * 2.0, -1.0, z0 + 6.6)), Vector((side * 1.75, 0.15, z0 + 6.0))
+        for a, b, r0, r1 in ((Vector((side * 1.4, 0.0, z0 + 7.8)), elbow, 0.55, 0.6), (elbow, fist, 0.6, 0.42)):
+            q = (b - a).to_track_quat('Z', 'Y').to_euler()
+            cyl('mur', (a + b) / 2, r0, (b - a).length + 0.3, segs=12, r2=r1, rot=tuple(q))
+        box('mur_jasny', tuple(fist), (0.72, 0.72, 0.62), rot=(0, 0, 0.3))
+        box('mur_jasny', tuple(fist + Vector((0, -0.38, 0.1))), (0.5, 0.2, 0.5), rot=(0, 0, 0.3))
         # staff (v03, replaces the sword: no cross silhouette): stone shaft held in both hands, gold bands,
         # a gold sun disc with rays on top, above the head and in front of the halo
         SX, SY = side * 2.0, -1.0              # staff stands at the right side, clear of the head and the halo
@@ -690,13 +700,6 @@ def guardian(x, y, rot, s=1.0, side=1):
         cyl('zloto', (SX, SY, z0 + 11.9), 0.2, 0.6, segs=6, r2=0.4)
         sun('zloto', 'zloto', (SX, SY, z0 + 13.0), (math.pi / 2, 0, 0), r=0.75, rays=12, ray_len=0.7, t=0.22,
             core='zloto_swiatlo', segs=12)
-        # sun halo ring behind the head
-        with frame(xform((0, 0.95, z0 + 9.2), (math.pi / 2, 0, 0))):
-            ring('zloto', (0, 0, -0.15), 1.55, 1.85, 0.3, segs=20)
-            for k in range(8):
-                a = 2 * math.pi * (k + 0.5) / 8      # no horizontal / vertical ray (no cross with the body)
-                box('zloto', (2.15 * math.cos(a), 2.15 * math.sin(a), 0), (0.7 if k % 2 == 0 else 0.45, 0.16, 0.2),
-                    rot=(0, 0, a))
         # moss on the plinth
         for k in range(1):
             a = rng.uniform(0, 6.28)
@@ -752,10 +755,8 @@ def build_site():
                 y = YW + 2 + j * 4.0
                 if in_build(x, y, 0.2):
                     continue
-                tone, w, d = rng.choice((0, 1, 0)), rng.uniform(2.6, 3.6), rng.uniform(2.6, 3.6)
-                # R38: no dark slabs (black holes by the statues in the game), none across the inlay's rays (a cross)
-                if tone and math.hypot(x, y - PORTAL_Y) > 17:
-                    box('posadzka_jasna', (x, y, COURT + 0.02), (w, d, 0.1))
+                # R38: no odd slabs: the dark ones read as holes, the pale ones made a cross with the inlay's rays
+                rng.choice((0, 1, 0)), rng.uniform(2.6, 3.6), rng.uniform(2.6, 3.6)     # (keeps the draws below)
     # stone apron around the whole building at courtyard level (closes the seam between walls and terrain)
     for x0, x1, y0, y1 in BUILD_RECTS:
         box('posadzka_ciemna', ((x0 + x1) / 2, (y0 + y1) / 2, COURT - 0.75), (x1 - x0 + 5.0, y1 - y0 + 5.0, 1.5))
