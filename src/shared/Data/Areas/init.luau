@@ -113,6 +113,7 @@ local function movedLand(land: Lands.Land, def: Types.MapAreas, dx: number, dz: 
 		roads = lines(def.roads),
 		lakes = movedAll(def.lakes, dx, dz),
 		avoid = movedAll(def.avoid, dx, dz),
+		peace = if def.peace then movedAll(def.peace, dx, dz) else nil,
 		caves = {}, -- (a cave's mouth stands on a map's own square: Data/Portals, Logic/CaveTunnel)
 		areas = areas,
 		streams = lines(def.streams),

@@ -68,6 +68,14 @@ local function areaOf(id: string): any
 	return nil
 end
 
+-- The ground the relief was made for (2026-12-17); the grounds round it grew on 2026-12-25 over ground with its own.
+local RELIEF: { [string]: { number } } = {
+	duskwood_crossroads = { 80, -280, 515, -20 },
+	duskwood_ruins = { -400, -780, 60, -150 },
+	duskwood_werethicket = { -760, -780, -410, 400 },
+	duskwood_witchmarsh = { -220, 20, 300, 195 },
+}
+
 local function sd(T: any, rect: { number }): number
 	local n, sum, sq = 0, 0, 0
 	for x = rect[1], rect[3], 16 do
@@ -162,8 +170,7 @@ describe("Duskwood open relief (exp-bor, PLAN §12 upland)", function()
 		local On = opened().T
 		-- (2026-12-17, one world: against the engine without the open world, `open` off)
 		local Off = RegionTerrain.new(SHAPE, DATA, { open = false })
-		for _, id in { "duskwood_crossroads", "duskwood_ruins", "duskwood_werethicket", "duskwood_witchmarsh" } do
-			local rect = areaOf(id).rect
+		for id, rect in RELIEF do
 			if sd(On, rect) < sd(Off, rect) * 1.1 then
 				error(`{id} no rougher in the open world`)
 			end

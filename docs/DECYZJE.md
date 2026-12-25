@@ -9187,3 +9187,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Każdy próg przedmiotów od 25 do 100 ma własny motyw, wzięty z ikon (30 korzenie i mech, 35 kult węża, 40 kości, 45 wampir...): 24 rzeczy trzymane w ręku na próg. Modele powstają w `tools/weapons/forge` (jeden plik `motywy/mNNN.py`, zasady w `ZASADY.md`), jeden GLB i jedna tekstura 1024 na motyw. 121 broni z Łąk zostaje.
 - Rzadkość widać w kształcie (właściciel): Zwykły to sam model, Unikatowy, Heroiczny, Legendarny i Mityczny noszą ozdobę swojego poziomu. To jedna dodatkowa siatka „Ornament” (`<przedmiot>_r2` .. `_r5`) na tej samej teksturze, bez cząsteczek i światła: poświata i aury należą do garderoby.
 - Każdy nowy model podaje `work` (część robocza: głownia, głowica, ramiona łuku), żeby aury broni pasowały do jej kształtu.
+- 2026-12-25 (większy Mroczny Bór, stary kwadrat): łowiska stykają się: Wilcze Ostępy 20–27 (cały zachód, z wąwozem po niedźwiedziach), Nawiedzone Ruiny 24–31,
+  Serce Puszczy 26–33, Osada Kultystów 29–37 (cała północ i wschód do Głównego Traktu), Trolle Bagno 32–44. Mglisty Rozstaj wszedł do Osady Kultystów: stare id działa przez
+  `Data/Areas/Absorbed` (zapisy, zadania, zlecenia, kamień mapy, `/tparea`), a miejsce zostaje drugą siedzibą ze swoją Elitą i mgłą (`WorldModels.camps`). Ruiny i Serce oraz Bagno Wiedźm
+  zostały osobno: dzieli je Trakt i Serce, a jeden prostokąt nie obejmie ich bez cudzej ziemi. Pas Traktu (z -40..40) jest niczyj.
+- 2026-12-25 (poziomy w głąb): łowisko z `inward` losuje przy drodze dolne 60% swoich poziomów, a 220 studów od niej górne (`AreaSpawns.levelAt`). `peace` w `Data/Areas` to miejsca wolne tylko od potworów.
+- 2026-12-25 (brakujące drogi): z Wilczego Wąwozu przez Serce i obok Drzewa Serca do Traktu w Wilczych Ostępach, ze Ścieżki Przemytników wschodnim brzegiem bagna do bagiennej ścieżki, ze Starej Sztolni doliną między wydmami do drogi wydm. Obie leśne mają 44 study spokoju.

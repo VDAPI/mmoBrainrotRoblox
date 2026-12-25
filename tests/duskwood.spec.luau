@@ -21,18 +21,23 @@ local Lairs = require("../src/shared/Logic/WorldGen/Lairs")
 local T = assert(RegionTerrain.get("duskwood"))
 local MAP = assert(Maps.get("duskwood"))
 
--- The areas of the brief (S45 "Kontekst"): id, name key, levels, kinds, groups, profile.
+-- The areas of the brief (S45 "Kontekst"): id, name key, levels, kinds, groups, profile. 2026-12-25 (owner: larger
+-- grounds, fewer changes of kind; docs/zespol/swiat/UKLAD-POTWOROW.md): the grounds of the square doubled, the crossroads
+-- joined the cultists' one (tests/duskwoodgrounds.spec).
 local BRIEF = {
-	{ "duskwood_werethicket", { 20, 25 }, { "werewolf", "blackBear" }, 8, "exp" },
+	{ "duskwood_werethicket", { 20, 27 }, { "werewolf", "blackBear" }, 14, "exp" },
 	{ "duskwood_bearhollow", { 21, 27 }, { "blackBear", "werewolf" }, 6, "loot" },
-	{ "duskwood_ruins", { 24, 31 }, { "forestWraith", "ghoul" }, 7, "gold" },
-	{ "duskwood_heart", { 26, 33 }, { "rotEnt", "ghoul" }, 7, "exp" },
-	{ "duskwood_cultvillage", { 29, 37 }, { "darkCultist", "bogSerpent" }, 7, "gold" },
-	{ "duskwood_crossroads", { 30, 36 }, { "bogSerpent", "darkCultist", "forestWraith" }, 5, "exp" },
-	{ "duskwood_swamp", { 32, 40 }, { "swampTroll", "bogSerpent", "marshWitch" }, 7, "exp" },
-	{ "duskwood_witchmarsh", { 36, 44 }, { "marshWitch", "swampTroll" }, 4, "loot" }, -- S92: 42 -> 44
+	{ "duskwood_ruins", { 24, 31 }, { "forestWraith", "ghoul" }, 9, "gold" },
+	{ "duskwood_heart", { 26, 33 }, { "rotEnt", "ghoul" }, 10, "exp" },
+	{ "duskwood_cultvillage", { 29, 37 }, { "darkCultist", "bogSerpent", "forestWraith" }, 14, "gold" },
+	{ "duskwood_swamp", { 32, 44 }, { "swampTroll", "bogSerpent", "marshWitch" }, 14, "exp" },
+	{ "duskwood_witchmarsh", { 36, 44 }, { "marshWitch", "swampTroll" }, 6, "loot" }, -- S92: 42 -> 44
 	{ "duskwood_bloodcliffs", { 40, 45 }, { "bloodBat", "marshWitch" }, 6, nil },
 }
+
+-- The two grounds that move onto the new land west of the square (Data/Lands oldwood); until they stand there their old
+-- rects lie inside their neighbours' larger ones.
+local MOVES_WEST: { [string]: boolean } = { duskwood_bearhollow = true, duskwood_bloodcliffs = true }
 
 local function inRect(r: { number }, x: number, z: number): boolean
 	return x >= r[1] and x <= r[3] and z >= r[2] and z <= r[4]
@@ -52,7 +57,7 @@ describe("Duskwood", function()
 		end
 		for i, a in DATA.areas do
 			for k, other in DATA.areas do
-				if k > i then
+				if k > i and not MOVES_WEST[a.id] and not MOVES_WEST[other.id] then
 					local r, o = a.rect, other.rect
 					local overlap = r[1] < o[3] and o[1] < r[3] and r[2] < o[4] and o[2] < r[4]
 					if overlap then
@@ -84,6 +89,9 @@ describe("Duskwood", function()
 		for _, s in AreaSpawns.region(DATA, MAP.size) do
 			per[s.areaId] = (per[s.areaId] or 0) + 1
 			local x, z = s.position.x, s.position.z
+			if MOVES_WEST[s.areaId] then
+				continue
+			end
 			if not MapTerrain.walkable("duskwood", x, z, AreaSpawns.CLIFF_CLEARANCE) then
 				error(`group {s.id} at {x}, {z} is not on walkable ground`)
 			end
@@ -415,7 +423,7 @@ describe("Duskwood story places (S103)", function()
 		for _, g in groups do
 			gs += g.position.x + 3 * g.position.z
 		end
-		expect(#groups).toBe(57)
+		expect(#groups).toBe(79)
 		-- (2026-12-23: the bears' home enlarged, its circle 148 (15083 before))
 		-- (2026-12-17, one world: the open world's relief and passes moved the generated points: 7475 before;
 		-- R13: the Werewolf Thicket's rect north to the Wolf Den's cave cliff, its camp: 13548 before)
@@ -424,7 +432,9 @@ describe("Duskwood story places (S103)", function()
 		-- (2026-12-23: the cultists' village enlarged, its circle 138: 15403 before)
 		-- (2026-12-23: the trolls' village enlarged and moved, its circle 104: 13857 before)
 		-- (2026-12-24: the ruins enlarged, the crossroads' yard, the witches' island: 11282 before)
-		expect(string.format("%.3f", gs)).toBe("10997.000")
+		-- (2026-12-25: the square's grounds twice as large, 57 -> 79 groups, the crossroads joined the cultists' ground:
+		-- 10997 before)
+		expect(string.format("%.3f", gs)).toBe("31212.000")
 		local nodes = {}
 		for _, n in DuskwoodGen.nodes() do
 			if Lairs.at(DATA, n.x, n.z) == nil then
@@ -448,7 +458,8 @@ describe("Duskwood story places (S103)", function()
 		-- (2026-12-23: the rotting grove enlarged, its clearing 119: 11087 before)
 		-- (2026-12-23: the haunted ruins enlarged, their clearing 92: 13060 before)
 		-- (2026-12-24: the ruins, the crossroads' yard, the witches' island: 13114 before)
-		expect(string.format("%.3f", ns)).toBe("13001.000")
+		-- (2026-12-25: more scenes in the larger grounds and two new roads: 13001 before)
+		expect(string.format("%.3f", ns)).toBe("6745.000")
 	end)
 end)
 

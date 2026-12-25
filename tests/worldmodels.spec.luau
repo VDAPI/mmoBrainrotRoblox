@@ -2344,7 +2344,7 @@ describe("World models: R12 (the giants' statues, the burnt ruins, the misty cro
 		end
 		-- the area's arrival off the bowl's walls
 		for _, area in Areas.byMap.duskwood.areas do
-			if area.id == "duskwood_crossroads" then
+			if area.id == "duskwood_cultvillage" then -- (2026-12-25: the crossroads joined it)
 				local a = assert(area.arrive, "area.arrive missing")
 				expect(offCollision(entry, a.x + ox, a.z + oz, 3)).toBe(true)
 			end

@@ -1024,7 +1024,9 @@ function Homes.plan(e: Env.Env): { Placement }
 			while made < count and tries < count * 400 do
 				tries += 1
 				Steps.pause()
-				local x, z = rng:float(rect[1], rect[3]), rng:float(rect[2], rect[4])
+				-- whole studs, as the scene stands (2026-12-25: rounded after the checks, one stood on a slope)
+				local x = math.floor(rng:float(rect[1], rect[3]) + 0.5)
+				local z = math.floor(rng:float(rect[2], rect[4]) + 0.5)
 				local close = step[3]
 					or not (hub and cluster)
 					or (x - hub.x) ^ 2 + (z - hub.z) ^ 2 < cluster.r * cluster.r
@@ -1034,8 +1036,8 @@ function Homes.plan(e: Env.Env): { Placement }
 					table.insert(out, {
 						area = area.id,
 						kind = kind,
-						x = math.floor(x + 0.5),
-						z = math.floor(z + 0.5),
+						x = x,
+						z = z,
 						rot = math.floor(rng:float(0, 360)),
 						r = r,
 						n = n,

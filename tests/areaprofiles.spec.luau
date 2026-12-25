@@ -94,7 +94,7 @@ T.describe("Area profiles: data", function()
 			duskwood = {
 				{ "werethicket", "bearhollow" },
 				{ "ruins", "heart" },
-				{ "cultvillage", "crossroads" },
+				{ "swamp", "cultvillage" }, -- 2026-12-25: the crossroads joined the cultists' ground
 				{ "swamp", "witchmarsh" },
 			},
 			ashen = { { "flats", "oasis" }, { "burntruins", "dunes" }, { "crags", "ashroad" } },

@@ -316,6 +316,8 @@ describe("Duskwood terrain", function()
 			-- three points by the junction, 286 / -37, 368 / -32 and 450 / -27, re-measured)
 			-- (2026-12-23: two more: 696 / -32 beside the bat cliffs' road, whose bend moved with the enlarged cliffs, and
 			-- 614 / 701 on the swamp's south island, moved off the enlarged trolls' village)
+			-- (2026-12-25: four on or beside the roads from Wolf Gorge and the smugglers' tunnel: -370 / 209, -42 / 701,
+			-- 368 / 214, 532 / 204)
 			if not C.inside(p[1], p[2], 70) then
 				continue
 			end
