@@ -18898,3 +18898,5 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Tytuły okien w ramce (2026-12-25)
 - `UI/Wood` (`ribbonArt`, `plaque`), `Components/Window` i `Components/Modal` (`PLAQUE_MARGIN` 6). Podgląd złożony poza grą z obrazka atlasu i fontu, bez Studio.
+## Klik i WASD: bez powrotu do starego celu (2026-12-25)
+- `TargetController`: `steerStep` zamiast jednorazowego `haltArmed` (zużywała go klatka przerwy między klawiszami), `moveInput` ponawia szukanie `PlayerModule`. Bez Studio.

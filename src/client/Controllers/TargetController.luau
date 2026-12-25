@@ -122,7 +122,10 @@ local onManual: (() -> ())? = nil -- S134d: called when the player takes over du
 -- Owner 2026-12-07: stopping and the path round obstacles
 local NAV = Config.Nav
 local STALL: WalkStall.Params = { window = NAV.stallTime, gain = NAV.stallGain, recover = NAV.stallRecover }
-local haltArmed = false -- cancel the MoveTo again once the movement keys are released
+-- Owner 2026-12-25: the engine keeps a MoveTo while the player steers and walks on to it once the input ends
+local walkPending = false -- the character may still have a MoveTo to finish
+local walkPoint: Vector3? = nil -- Humanoid.WalkToPoint seen last (every MoveTo changes it)
+local steering = false -- the movement keys / the joystick were held on the last frame
 local groundListeners: { (screenPosition: Vector2, touch: boolean) -> () } = {}
 local detour: { NavPath.Point }? = nil -- path round an obstacle to the enemy
 local detourIndex = 2
@@ -982,11 +985,15 @@ end
 
 local function moveInput(): Vector3
 	if controls == nil then
-		local ok, module = pcall(function()
-			local playerModule = player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 5)
-			return (require :: any)(playerModule):GetControls()
-		end)
-		controls = if ok and module then module else false
+		-- not there yet on a slow start: asked again on the next call (a miss kept for good left every walk unstoppable)
+		local scripts = player:FindFirstChild("PlayerScripts")
+		local playerModule = scripts and scripts:FindFirstChild("PlayerModule")
+		if playerModule then
+			local ok, module = pcall(function()
+				return (require :: any)(playerModule):GetControls()
+			end)
+			controls = if ok and module then module else nil
+		end
 	end
 	if controls then
 		local ok, vector = pcall(function()
@@ -1005,14 +1012,38 @@ function TargetController.MoveInput(): Vector3
 end
 
 -- Owner 2026-12-07: cancels the character's MoveTo (the end of the guide's walk or of the run to a target). While the
--- movement keys are held it is cancelled again on their release, so the character does not walk on to the old spot.
+-- movement keys are held it is cancelled again on their release (steerStep), so the character does not walk on.
 function TargetController.Halt()
 	local humanoid = myHumanoid()
 	local root = myRoot()
 	if humanoid and root then
 		humanoid:MoveTo(root.Position)
 	end
-	haltArmed = moveInput().Magnitude > 0.1
+	walkPending = true
+end
+
+-- Owner 2026-12-25 ("postac jak sie zatrzyma zacznie isc do miejsca gdzie sie kliknelo"): every release of the keys or
+-- the joystick cancels a MoveTo that is still unfinished, whoever gave it. The old one-time cancel was used up by a
+-- one-frame gap between two keys (A to D) and missed the walks that ended without Halt. Runs every frame.
+local function steerStep(moving: boolean)
+	local humanoid = myHumanoid()
+	local root = myRoot()
+	if not humanoid or not root then
+		steering = false
+		walkPending = false
+		return
+	end
+	local released = steering and not moving
+	steering = moving
+	if humanoid.WalkToPoint ~= walkPoint then
+		walkPoint = humanoid.WalkToPoint
+		walkPending = true
+	elseif not moving and not released then
+		walkPending = humanoid.MoveDirection.Magnitude > 0.01 -- walking without input; standing still = it is done
+	end
+	if released and walkPending then
+		humanoid:MoveTo(root.Position)
+	end
 end
 
 -- Owner 2026-12-07: `listener` runs on every click or tap on the ground (no enemy picked there), with the viewport
@@ -1429,7 +1460,9 @@ function TargetController.Start()
 	local hoverElapsed = 0
 	RunService.RenderStepped:Connect(function(dt)
 		-- Manual movement takes over: stop walking to the target and stop the server auto-attack.
-		if moveInput().Magnitude > 0.1 then
+		local moving = moveInput().Magnitude > 0.1
+		steerStep(moving)
+		if moving then
 			movedAt = os.clock()
 			if approaching or attacking then
 				stopForMovement() -- halts the run (TargetController.Halt)
@@ -1454,15 +1487,6 @@ function TargetController.Start()
 					<= attackRange() + radiusOf(model) + Combat.rangeTolerance
 			then
 				apply(model, true, false, true)
-			end
-		end
-		if haltArmed and moveInput().Magnitude <= 0.1 then
-			-- Owner 2026-12-07: the keys are released after a stop: no walking on to the old MoveTo spot
-			haltArmed = false
-			local humanoid = myHumanoid()
-			local root = myRoot()
-			if humanoid and root then
-				humanoid:MoveTo(root.Position)
 			end
 		end
 		local ok = pcall(faceStep, dt)
