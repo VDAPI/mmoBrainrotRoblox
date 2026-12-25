@@ -85,7 +85,8 @@ function LandDress.all(K: LandKit.Kit, own: AreaTypes.MapAreas)
 			end
 			return true
 		end
-		for _, scene in LandDress.SCENES[area.id] or {} do
+		local list: { Scene } = LandDress.SCENES[area.id] or {}
+		for _, scene in list do
 			local n = 0
 			for _ = 1, scene.count * 40 do
 				if n >= scene.count then
