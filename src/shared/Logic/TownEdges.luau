@@ -19,8 +19,8 @@ local TownEdges = {}
 
 TownEdges.GAP = { 6, 18 } -- studs between two clumps of a run ...
 TownEdges.BREAK = { 28, 60 } -- ... and now and then a stretch without any
-TownEdges.OUT_GAP = { 2.8, 4.2 } -- on the ways out of the gates, the first sight of the city: groups close together ...
-TownEdges.OUT_BREAK = { 7, 11 } -- ... with short breaks
+TownEdges.OUT_GAP = { 2.2, 3.4 } -- on the ways out of the gates, the first sight of the city: groups close together ...
+TownEdges.OUT_BREAK = { 6.5, 12 } -- ... with short breaks
 TownEdges.HALF = 2.4 -- half a clump's length along the edge
 TownEdges.LEVEL = 0.4 -- the most the ground varies under it
 
@@ -47,7 +47,7 @@ function TownEdges.place(city: any): { { Clump } }
 		table.insert(points, { lamp.x, lamp.z, 3 })
 	end
 	for _, lamp in MerchantMeadow.lamps do
-		table.insert(points, { lamp[1], lamp[2], 3 })
+		table.insert(points, { lamp[1], lamp[2], 2.4 })
 	end
 	for _, p in city.furniture do
 		table.insert(points, { p.x, p.z, Furniture.KINDS[p.kind].r + 2 })
@@ -99,7 +99,7 @@ function TownEdges.place(city: any): { { Clump } }
 		table.insert(ways, { id = street.id, pts = street.pts, w = street.w, out = false })
 	end
 	for i, way in TownTerrain.waysOut do
-		table.insert(ways, { id = `out{i}`, pts = way.pts :: any, w = way.half * 2, out = true })
+		table.insert(ways, { id = `out{i}`, pts = way.pts, w = way.w, out = true })
 	end
 
 	local runs: { { Clump } } = {}
@@ -107,7 +107,7 @@ function TownEdges.place(city: any): { { Clump } }
 		for _, side in { 1, -1 } do
 			local rng = Rng.new(Rng.seedOf(`edge:{street.id}:{side}`))
 			local run: { Clump } = {}
-			local wait, last = Rng.float(rng, 2, 12), ""
+			local wait, last, left = Rng.float(rng, 2, 12), "", 3
 			for i = 1, #street.pts - 1 do
 				local a, b = street.pts[i], street.pts[i + 1]
 				local dx, dz = b[1] - a[1], b[2] - a[2]
@@ -119,7 +119,7 @@ function TownEdges.place(city: any): { { Clump } }
 				local nx, nz = -dz * side, dx * side
 				while wait <= len do
 					local off = street.w / 2
-						+ (if street.out then Rng.float(rng, -0.6, 1.4) else Rng.float(rng, -0.1, 0.35))
+						+ (if street.out then Rng.float(rng, -1.2, 1.8) else Rng.float(rng, -0.1, 0.35))
 					local x = a[1] + dx * wait + nx * off
 					local z = a[2] + dz * wait + nz * off
 					if fits(x, z, nx, nz, street.out) then
@@ -136,7 +136,11 @@ function TownEdges.place(city: any): { { Clump } }
 							rot = math.floor(rot + 0.5) % 360,
 						})
 						if street.out then
-							local gap = if Rng.chance(rng, 0.38) then TownEdges.OUT_BREAK else TownEdges.OUT_GAP
+							left -= 1
+							local gap = if left <= 0 then TownEdges.OUT_BREAK else TownEdges.OUT_GAP
+							if left <= 0 then
+								left = Rng.int(rng, 2, 4)
+							end
 							wait += Rng.float(rng, gap[1], gap[2])
 						elseif Rng.chance(rng, 0.35) then
 							wait += Rng.float(rng, TownEdges.BREAK[1], TownEdges.BREAK[2])

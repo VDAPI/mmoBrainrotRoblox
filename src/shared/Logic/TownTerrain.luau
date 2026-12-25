@@ -612,23 +612,29 @@ local function wornAt(x: number, z: number): boolean
 end
 local WAYS_OUT: { Shape } = {}
 local VERGES: { Shape } = {}
-TownTerrain.waysOut = WAYS_OUT -- { pts, half }: Logic/TownEdges lines them
+TownTerrain.waysOut = {} :: { { pts: { { number } }, w: number } } -- Logic/TownEdges lines them, past the last stones
 for _, road in city.outside.roads :: { any } do
 	local line: { { number } } = road.pts
-	local pts: { { number } }, left, half = { line[1] }, WAY_OUT + WAY_FADE, road.w / 2 + 1
+	local half = road.w / 2 + 1
 	table.insert(FADES, { x = line[1][1], z = line[1][2] })
-	for k = 2, #line do
-		local a, b = line[k - 1], line[k]
-		local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
-		local t = math.min(1, left / len)
-		table.insert(pts, { a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t })
-		left -= len
-		if left <= 0 then
-			break
+	local function first(left: number): { { number } }
+		local pts: { { number } } = { line[1] }
+		for k = 2, #line do
+			local a, b = line[k - 1], line[k]
+			local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+			local t = math.min(1, left / len)
+			table.insert(pts, { a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t })
+			left -= len
+			if left <= 0 then
+				break
+			end
 		end
+		return pts
 	end
-	table.insert(VERGES, { box = boxOf(pts, half + 3.5), pts = pts, half = half + 3.5, value = "Ground" })
+	local pts, beside = first(WAY_OUT + WAY_FADE), first(WAY_OUT)
 	table.insert(WAYS_OUT, { box = boxOf(pts, half), pts = pts, half = half, value = "Cobblestone" })
+	table.insert(VERGES, { box = boxOf(beside, half + 3.5), pts = beside, half = half + 3.5, value = "Ground" })
+	table.insert(TownTerrain.waysOut, { pts = first(WAY_OUT + WAY_FADE + 12), w = half * 2 })
 end
 local CEMETERY: { Shape } = { { box = boxOf(city.cemetery, 0), poly = city.cemetery, half = 0, value = LAWN } }
 
