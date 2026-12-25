@@ -18815,3 +18815,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Miasto R39 (2026-12-25)
 - Przegląd budynków z góry, z tyłu i od dołu, z jednostronnymi ścianami jak w Roblox. Cofnięte pięć błędnych odwróceń z R38; plandeka wozu na Rynku patrzy na zewnątrz, a jej wnętrze nie przebija przy brzegu.
 - Pliki: `art/zespol/miasto/okna/odwroc.py`, `art/zespol/miasto/rynek-zycie/build.py`, 6 GLB i `CO-WGRAC-miasto-R39.txt` w `art/zespol/miasto/do_importu`.
+
+## Miasto R40 (2026-12-25): brzegi dróg za bramami
+- Kępy trawy i luźne kamienie biegną dalej wzdłuż brukowanych 42 studów przed każdą z pięciu bram (`TownEdges` + `TownTerrain.waysOut`, 31 sztuk, gęściej niż w mieście). Bez nowych modeli i bez importu. Limit `townperf` miasta: siatki +0,2%, trójkąty +0,1%.
