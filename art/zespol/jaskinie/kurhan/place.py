@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(sys.argv[1])); half, st, F, C = D['half'], D['step'], D['floor'], D['ceiling']
 R = {r['i']: r for r in D['rooms']}
 OUT = []
-FINE = {'charms', 'urns', 'floor', 'roots', 'reeds', 'drape', 'cages', 'tomb', 'boat_02'}
+FINE = {'sledge', 'trestle', 'digging', 'charms', 'urns', 'floor', 'roots', 'reeds', 'drape', 'cages', 'tomb', 'boat_02'}
 PAINT = {k: [v['kolor'], v['material']] for k, v in json.load(open(os.path.join(HERE, '../skaly/palety.json')))['palety']['granat'].items()}
 PAINT['skala'][0], PAINT['ciemna'][0], PAINT['nalot'][0] = '#5C606C', '#2C2D38', '#777B87'
 VIOLET, WARM, COLD, GHOUL = '#A45CFF', '#FFB35C', '#9FB4E8', '#B8D070'
@@ -59,11 +59,13 @@ FLAME = lambda z, b=1.8, r=36, y=0: [((0, y, z), VIOLET, r, b)]
 
 # 1 the entry: an avenue of standing stones to the first gate, a robber's lantern, the cult's cages -----------------------
 gate(1, 1, 45, [1.02, 1, 1.05])
-for x, z, g, t, s in ((-270, -28, 'menhirs', 6, .95), (-232, -28, 'menhirs_02', -8, 1), (-266, 28.5, 'menhirs_02', 5, 1.08), (-228, 28, 'menhirs', -5, .92)):
+for x, z, g, t, s in ((-262, -28, 'menhirs', 6, .95), (-232, -28, 'menhirs_02', -8, 1), (-266, 28.5, 'menhirs_02', 5, 1.08), (-228, 28, 'menhirs', -5, .92)):
     put(g, x, z, (0 if z < 0 else 180) + t, s)
 put('wall', -250, -32, 0, [1.5, 1, .98]); put('wall', -250, 32, 180, [1.5, 1, .98])
 put('brazier', -213, 21, -110, 1.1, FLAME(8, 1.7)); put('cages', -216, -25, -30, 1)
-put('lantern', -287, 19, 120, 1.15, [((-.3, -.6, 3.4), WARM, 30, 1.9)])
+# R09, the wall by the way out (the portal stands before its middle, 21 wide): left of it the next slab on its sledge, right of it the slab being painted
+put('sign_slab', -290.6, -23.4, 86, 1, [((-3, -11, 12), VIOLET, 34, 1.5)]); put('trestle', -290.6, -23.4, 86)
+put('sledge', -281, 23.5, 47, 1, [((-5, .5, 10), WARM, 36, 1.5)])
 put('drape', -204, 26, -90, [1, 1, 1]); put('drape', -204, -26, -90, [1, 1, 1])
 
 # 2 the rite circle: ribs of the corbelled vault, the hanging bowl, standing stones, the scribes' corner ---------------------
@@ -99,6 +101,9 @@ for x, z in ((72, -72),):
 # 4 the Altar Hall: the drowned head in the apse, bowl-bearing kings, ribs ---------------------------------------------------
 H4 = R[4]
 put('head', 270, H4['z'], -90, 1.06, [((10, -22, 2), VIOLET, 30, .7), ((6, -21, 34), '#FFE2BE', 34, .9), ((-11, -24, 19), '#FFE2BE', 38, 2.0)], y=-2.6)
+# R09: across from the head his hand, dug out of the wall
+put('hand', 129, H4['z'] + .6, 90, 1.12); put('digging', 129, H4['z'] + .6, 90, 1.12)
+ring('sledge', 4, 237, 55.5, turn=176, s=.92)  # the stone that stood before it goes out
 put('altar', 236.6, H4['z'] + 12, -90, [.95, .85, .72], [((-8, -4.4, 4), WARM, 28, .9)])
 for k in range(8):
     b = 22.5 + 45 * k; ring('rib_04', 4, b, 64.3, y=2)
