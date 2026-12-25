@@ -120,7 +120,7 @@ return {
 			model = "cave_lair_moult_01",
 			p = { -57.97, 0, -46.57 },
 			rot = -120,
-			s = { 0.95, 0.95, 0.95 },
+			s = { 1.12, 1.12, 1.12 },
 			lights = { { p = { 2, -20, 15 }, color = "#F3DDB4", range = 40, brightness = 1.2 } },
 		} :: any,
 		{ model = "cave_lair_chimney_01", p = { -52.44, -0.02, -85.89 }, rot = -46, s = { 0.525, 0.525, 0.42 } } :: any,

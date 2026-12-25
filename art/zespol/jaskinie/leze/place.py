@@ -128,7 +128,7 @@ put('scales', -277, 21, 118, 1.15); put('scales', -279, -20.5, 62, 1.0); put('li
 # 2 the chimneys -------------------------------------------------------------------------------------------------------
 put('chimney_02', -55, -130, -42, [1.2, 1.05, 1.05], [((0, -20, 7), LAVA, 38, 2.0), ((4, -19, 25), ASH, 40, 1.6)], y=-1)  # the great one in its niche, the lava runs into the pool
 ring('chimney_01', 2, 290, 59, turn=15, s=[1.4, 1.15, 1.35]); ring('chimney_01', 2, 336, 58.5, turn=200, s=[1.15, 1.1, 1.05])
-ring('moult', 2, 30, 53, s=.95, lights=[((2, -20, 15), DAY, 40, 1.2)])  # between the two passages on the right: a shed skin
+ring('moult', 2, 30, 53, s=1.12, lights=[((2, -20, 15), DAY, 40, 1.2)])  # between the two passages on the right: a shed skin
 for b, d, t, k in ((346, 53, 30, .42), (358, 58, 200, .36)):  # low vents
     ring('chimney_01', 2, b, d, turn=t, s=[k * 1.25, k * 1.25, k], fine=True)
 wall('organ_03', 2, 182, 3, s=[.85, 1, 1.15])  # right by the way in, seen from 12 studs: low steps of columns, not a chimney

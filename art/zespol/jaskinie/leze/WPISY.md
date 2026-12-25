@@ -134,3 +134,12 @@ modelach**: skrzynia Brokka z wytłoczonym znakiem klanu, górą na okrągłej p
 - `wheel` (złamane koło) i spiczasta tarcza były odwrócone tyłem; poprawione. `wagon_01_burnt` (plandeka) dopisany do `BOTH_SIDES` w `sort_imports.luau`.
 - **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa** (z nowym `sort_imports.luau`). `CaveShapes`, `light.json` i `Ambience` bez zmian.
 - Liczby: 412 siatek, bez `fine` 334, 59 410 unikalnych trójkątów, światła ≤ 40.
+
+## Poprawka po krytyku (R09, sala 2)
+- **`perch`**: skóra skrzydła liczona z kształtu skały (`relief()`): ok. 1/3 leży na półce, reszta zgina się na krawędzi i wisi ok. 0,5 st. od ściany, najdłuższy palec na ziemi. Płaska płyta sadzy i skała za jajami zdjęte;
+  zamiast nich całe bazaltowe kolumny (szer. ok. 4,5 st.), ciemne (`bas_d`) tylko za gniazdem.
+- **`moult`** od nowa, o 18 % większy w `place.py`: pusta skóra pęknięta wzdłuż grzbietu (ciemne wnętrze, nowy kolor `hollow`, Fabric), skręcona po stopniach skały, głowa na ziemi, lewe skrzydło złożone, prawe opadłe do ziemi.
+  Skóra leży przed Boxem w `SOLID` bez kolizji (do ok. 10 st. przed skałą).
+- **`cull()`**: w modelach wiszących (`AIR`) nie pomija już punktów niżej niż 1,5 st. pod początkiem. Dotyczyło `roost` (+24 trójkąty) i `sentinel` (+60); `hang` i `hang_02` nic nie straciły (tyle samo trójkątów co na main).
+- **`sentinel`**: ogon schodzi teraz po przodzie wieży, od biodra do końca na widoku; przedtem jego górna część chowała się w ścianie i koniec wyglądał na oderwany.
+- **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** Liczby: 413 siatek, bez `fine` 335, 59 800 unikalnych trójkątów, światła ≤ 40.

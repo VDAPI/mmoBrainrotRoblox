@@ -23,7 +23,7 @@ C = {
     'sand': ('#C2A06A', 'Sand'), 'egg': ('#FF8A28', 'Neon', 1.5), 'egg_m': ('#E2581A', 'Neon', .9), 'eggshell': ('#2B2A30', 'Basalt'), 'eggshell_d': ('#17171B', 'Slate'), 'pale': ('#CDBFA4', 'SmoothPlastic'), 'pale_d': ('#8F7C60', 'SmoothPlastic'),
     'crust': ('#564F4D', 'Slate'), 'bas_m': ('#514C4A', 'Basalt'), 'lip': ('#67605A', 'Slate'), 'crack': ('#2A1C15', 'Basalt'), 'stone': ('#242329', 'Slate'), 'stone_d': ('#121115', 'Slate'), 'crust_d': ('#38302E', 'Basalt'), 'ember': ('#8E2409', 'Neon', .5), 'stone_w': ('#1A191D', 'Slate'),
     'scale': ('#4A504C', 'SmoothPlastic'), 'burnt': ('#25201F', 'Wood'), 'petal': ('#8B8A88', 'Slate'), 'soot': ('#3B3B40', 'Metal'), 'web': ('#3D3835', 'Fabric'), 'shell': ('#A3957B', 'Limestone'),
-    'moult': ('#857563', 'Fabric'),
+    'moult': ('#857563', 'Fabric'), 'hollow': ('#34302D', 'Fabric'),
     'beam': ('#FFDDA2', 'Neon', 1.0, .006), 'sky': ('#EBD5A8', 'Neon', .95), 'sky_d': ('#7D7266', 'Basalt'), 'fall': ('#D8B478', 'Sand'),
 }
 G = {}
@@ -42,7 +42,7 @@ NOW = ['']
 MERGE = {'wagon': {'char': 'burnt', 'cloth': 'burnt'}, 'queennest': {'hide': 'eggshell_d', 'char': 'burnt', 'char_l': 'char', 'iron': 'eggshell', 'shield': 'eggshell'},
          'roost': {'bone': 'shell', 'pale': 'shell', 'pale_d': 'dust'}, 'fallen': {'hide_l': 'web', 'bone_d': 'bone', 'hole': 'web'},
          'brood': {'egg_m': 'egg', 'eggshell_d': 'bas_d', 'eggshell': 'bas_d'}, 'stash': {'iron': 'soot', 'brass': 'soot', 'char': 'shield', 'plank': 'char', 'hole': 'shield'},
-         'perch': {'pale': 'shell', 'pale_d': 'shell', 'bone': 'shell'}, 'moult': {'bone': 'shell'},
+         'perch': {'dust': 'bas', 'pale': 'shell', 'pale_d': 'shell', 'bone': 'shell'}, 'moult': {'bone': 'shell'},
          'redoubt': {'bas_d': 'bas', 'char': 'burnt', 'shield': 'burnt'}, 'ballista': {'cloth': 'char', 'plank': 'char_l'}}
 
 
@@ -844,8 +844,8 @@ def sentinel():
         return None if k > 9.2 or y > 4.4 or y < -7.6 else 20 + q.uniform(-.6, .3) if k < 4.6 else q.uniform(9, 18) if k < 7.4 else q.uniform(1.5, 7)
     organ(f, 20, 20, 1.75, 71)
     T = lambda P, R_, n=8, m='stone': tube(m, spline(P, 3), [R_[min(len(R_) - 2, int(i / 3))] + (R_[min(len(R_) - 1, int(i / 3) + 1)] - R_[min(len(R_) - 2, int(i / 3))]) * (i % 3) / 3 if i < 3 * (len(P) - 1) else R_[-1] for i in range(3 * (len(P) - 1) + 1)], n, False)
-    # tail (round the tower), body, neck
-    T([(0, 2, 25.4), (1.2, 6, 23.6), (6.4, 8.4, 19), (9.6, 3.4, 14), (8.4, -4.6, 11), (2.6, -9, 9.4), (-3.4, -9.2, 8.0)], [2.6, 2.2, 1.6, 1.25, .9, .6, .12], 7)
+    # tail (down over the front of the tower), body, neck
+    T([(0, 2, 25.4), (3.6, 3.4, 23.4), (7.4, .8, 19.6), (8.8, -4.0, 15.6), (6.2, -8.0, 12.2), (1.4, -9.2, 9.8), (-3.4, -9.2, 8.0)], [2.6, 2.2, 1.6, 1.25, .9, .6, .12], 7)
     T([(0, 4, 24.4), (0, 1.8, 26.4), (0, -1.4, 29), (0, -3.6, 31.6), (0, -4.2, 34.6), (-.4, -6, 37.4), (-1.2, -9, 38.4), (-2.2, -11.6, 37.2)], [1.6, 3.2, 3.7, 2.7, 1.7, 1.3, 1.15, 1.25], 9)
     M = at(-2.4, -11.4, 36.4, rz=-24, rx=24, s=.62)
     V, F = loft([(2.2, 1.7, 0, 3.4, .8), (.4, 2.4, -.4, 3.9, .75), (-1.8, 2.0, -.2, 3.2, .75), (-4.6, 1.2, 0, 2.0, .8), (-7.4, 1.1, .1, 1.8, .8), (-8.6, .6, .3, 1.2, .9)], 8); add('stone', V, F, False, M)
@@ -1197,33 +1197,67 @@ def slab(m, x0, x1, y0, y1, z0, z1, seed, n=11, over=1.0):
     hull(m, P)
 
 
-def skin(W, tips, webs, m='moult', arch=(1.6, 1.2), scallop=.24, r=.5, nu=4, nv=4):
-    """a shed wing laid over a rock: fingers from the wrist W to the tips, thin skin between them, its edge in bows
-    (one-sided: Fabric is drawn from both sides); arch: how far the fingers bulge out to the front and up"""
-    W = Vector(W); F = [spline([W, W.lerp(t, .5) + Vector((0, -arch[0], arch[1])), t], 4) for t in map(Vector, tips)]
-    for f in F:
-        n = len(f); tube('bone', f, [r * (1.15 - .85 * i / (n - 1)) for i in range(n)], 4, caps=False)
-    pt = lambda f, g: f[min(len(f) - 2, int(g))].lerp(f[min(len(f) - 2, int(g)) + 1], g - min(len(f) - 2, int(g)))
-    for a, b in webs:
-        sheet(m, lambda u, v: pt(F[a], v * .96 * (1 - scallop * math.sin(u * pi)) * (len(F[a]) - 1)).lerp(pt(F[b], v * .96 * (1 - scallop * math.sin(u * pi)) * (len(F[b]) - 1)), u) + Vector((0, .5 * math.sin(u * pi) * v, -.5 * math.sin(u * pi) * v)), nu, nv, False)
+def relief():
+    """the rock built so far: rel(point, direction) -> the point hit or None"""
+    V, F = [], []
+    for v, f in G.values():
+        o = len(V); V += v; F += [tuple(i + o for i in g) for g, _ in f]
+    t = BVHTree.FromPolygons(V, F); return lambda p, d: t.ray_cast(Vector(p), Vector(d))[0]
+
+
+def pane(m, A, B, nu, end, f=lambda u, v: Vector()):
+    """thin skin between two paths of as many points, its free edge in a bow (`end`: how deep); one-sided: Fabric is
+    drawn from both sides, so its front must only look out (to -Y or up)"""
+    n = len(A) - 1; vs = []
+    for j in range(n + 1):
+        for i in range(nu + 1):
+            u = i / nu; g = j * (1 - end * math.sin(u * pi)) * .97; k = min(n - 1, int(g)); vs.append(A[k].lerp(A[k + 1], g - k).lerp(B[k].lerp(B[k + 1], g - k), u) + f(u, g / n))
+    F = [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(n) for i in range(nu)]
+    look = sum(((vs[b] - vs[a]).cross(vs[d] - vs[a]).dot(Vector((0, -1, .8))) for a, b, _, d in F)); add(m, vs, F if look > 0 else [f_[::-1] for f_ in F], True)
 
 
 def perch():
-    """where a wyvern of the Chimneys sleeps: a crag of rock beds grown out of the wall, a nest on it, the wall behind black
-    from its breath, a wing of its shed skin hung over the edge, claw marks under the nest; 44 wide, 27 high"""
+    """where a wyvern of the Chimneys sleeps: a crag of rock beds grown out of the wall, a nest on it, thick columns behind it
+    black from its breath, a wing of its shed skin fallen over the edge, claw marks under the nest; 44 wide, 32 high"""
     q = random.Random(91)
     slab('bas', -21, 20, -5.5, 9, -5, 4.2, 1, 13, 1.0); slab('bas_d', -18, 17.5, -4.2, 9, 3.4, 8.2, 2, 12, 1.08); slab('bas', -15, 15.5, -6.2, 9, 7.6, 12, 3, 12, 1.12)
     slab('bas', -21, -9.5, -2.6, 9, 3, 20.5, 4, 9, .94); slab('bas_d', -20, -12, -1.4, 8, 19.6, 23, 5, 8, 1.06)
     slab('bas_d', 11, 21, -1.0, 9, 3, 15, 6, 9, .92); slab('bas', 13.5, 22.5, -3.4, 7, -4, 7.6, 7, 8, .92)
     for x, y, a, b in ((-15, -8, 3.2, 1.8), (6.4, -8.4, 2.6, 1.5), (18, -7.4, 3.0, 2.0)):
         rock('bas', (x, y, .2), (a, b, a * .55), int(x) + 40, 10)
-    # the back: a face of rock, leaning; the soot on it in tongues that spread from behind the nest
-    Y = lambda z: 3.4 - z * .05
-    hull('bas', [(x, Y(z), z) for x, z in ((-13, 6), (19, 6), (20.5, 16), (16.5, 26), (8, 31.5), (-3, 30.5), (-13, 26))] + [(x, 11, z) for x, z in ((-13, 6), (18, 6), (18, 16), (6, 28), (-10, 25))])
-    n = 26; O = []
-    for k in range(n):
-        a = pi * (k / (n - 1)) * 1.08 - .13; R_ = (16 if k % 2 else 11.6) * q.uniform(.78, 1.05) * (1 + .16 * math.sin(a)); O.append((2.2 + math.cos(a) * R_ * .96, 11.5 + math.sin(a) * R_))
-    O = [(max(-12.4, min(18.6, x)), max(7, min(z, 30.2 - abs(x - 3) * .34))) for x, z in O]; add('burnt', [(x, Y(z) - .12, z) for x, z in O] + [(2.2, Y(11.5) - .12, 11.5)], [(k, (k + 1) % n, n) for k in range(n)])
+    rel = relief()
+    # the back: whole columns, each a body of its own; the soot is their colour, only right behind the nest
+    for k, h in enumerate((0, 17.5, 19.2, 22.6, 20.8, 24.2, 21.6, 18.4, 24.5, 19)):
+        x = -11.5 + k * 3.45; soot = 2 <= k <= 7
+        h and hexcol(x, (1.5 if k in (1, 8, 9) else 2.7) + (k % 2) * 1.0 + q.uniform(-.3, .3), 2.25, 11, h, q, 'bas_d' if soot else 'dust', 'bas_d' if soot else 'bas', 1 if k in (1, 3, 6) else 0, base=8)
+    # the shed wing: laid out flat, then bent over the edge: from its wrist on the ledge the skin runs to the edge, hangs down
+    # half a stud off the rock and ends on the ground
+    def fall(x):
+        x = max(-13.4, min(1.5, x)); P = []; y = 2.4
+        while (h := rel((x, y, 14.5), (0, 0, -1))) and h.z > 10.5 and y > -9:
+            P.append(Vector((0, y, h.z + .6))); y -= .6
+        y, z = P[-1].y - .45, P[-1].z - .35
+        while z > .4:
+            h = rel((x, -14, z), (0, 1, 0)); y = min(y, h.y - .55 if h else y); P.append(Vector((0, y, z))); z -= .6
+        return P + [Vector((0, y - .6 * k, .3)) for k in range(1, 9)]
+    def on(P, s_):
+        for a, b in zip(P, P[1:]):
+            d = (b - a).length
+            if s_ <= d:
+                return a.lerp(b, s_ / d)
+            s_ -= d
+        return P[-1]
+    F = []; W = -8.6
+    for x, end, L, bend in ((-14.0, -15.4, 13.6, .3), (-11.4, -12.6, 22.8, -.6), (-8.6, -7.0, 19.4, .7), (-2.2, -.6, 13.2, .4)):
+        n = 9; f = []
+        for i in range(n + 1):
+            t = i / n; s_ = 2.6 + (L - 2.6) * t; e = min(1, (s_ - 2.6) / 6.2); X = W + (x - W) * e ** .8 + (end - x) * t * t + bend * math.sin(t * pi) * 1.3
+            p = on(fall(X), s_); f.append(Vector((X, p.y, p.z)))
+        F.append(f); tube('bone', [p + Vector((0, -.12, .1)) for p in f], [.6 - .42 * i / n + (.16 if i in (3, 6) else 0) for i in range(n + 1)], 4, caps=False)
+    for a, (end, deep) in enumerate(((.16, .8), (.12, -.8), (.15, 1.5))):  # folds: one in, one out
+        pane('moult', F[a], F[a + 1], 4 if a == 2 else 2, end, lambda u, v, deep=deep: Vector((0, -abs(deep) * (abs(math.sin(u * 2 * pi)) if deep > 1 else math.sin(u * pi) * (1 if deep < 0 else .2)) * min(1, v * 1.6), .5 * math.sin(u * pi) * (v < .45))))
+    c = F[0][0].lerp(F[3][0], .5) + Vector((0, 0, .5)); tube('bone', [c, c + Vector((-3.4, 1.0, 2.0)), c + Vector((-5.2, .4, 5.4)), c + Vector((-5.4, .8, 6.2))], [.75, .6, .62, .8], 5)
+    tube('bone', [c, c + Vector((.8, -1.4, 2.0)), c + Vector((.5, -3.0, 2.4))], [.6, .42, .04], 5)
     # the nest: boughs laid round, ends out
     for r_, k, rad, z0, z1 in ((1.0, 8, .72, 12.1, 12.7), (.97, 9, .5, 13.0, 13.9), (1.05, 9, .32, 13.8, 15.2)):
         for i in range(k):
@@ -1234,36 +1268,59 @@ def perch():
         egg((x, y, 13.0), s_, t, k * 80, 0, k == 2, 60 + k)
     for x, y, e in ((-2.8, -3.2, -1), (13.4, -3.0, 1), (14.4, 1.6, 1)):
         tube('bone', [(x, y, 12.2), (x + e * 1.9, y - .5, 15.4), (x + e * 1.7, y - .3, 18.6)], [.5, .5, .05], 5)
-    # the shed wing: its wrist caught on the left tower, the skin down over the edge
-    skin((-14.5, -2.6, 23.2), ((-22.6, -5.2, 5.4), (-15.4, -8.4, 1.2), (-6.4, -8.8, 1.0), (.6, -8.4, 3.6), (4.4, -7.4, 9.4)), ((0, 1), (1, 2), (2, 3), (3, 4)), arch=(2.6, -1.4), r=.55, scallop=.34)
-    tube('bone', spline([(-14.5, -2.4, 23.0), (-9.5, -.6, 25.2), (-5.2, 1.2, 21.4), (-4.4, 1.0, 14.0)], 2), [.8, .62, .55, .6, .75, .6, .5], 5)
-    tube('bone', [(-14.5, -2.6, 23.2), (-15.8, -4.4, 24.8), (-15.0, -6.2, 24.6)], [.6, .42, .04], 5)
     for k in range(3):  # claw marks on the front of the ledge
         x = 8.4 + k * 1.9; add('burnt', [(x + a, -6.5 + b, z) for a, b, z in ((-.12, -.25, 11.6), (.5, -.25, 11.2), (.2, .45, 6.4))], [(0, 2, 1)])
 
 
 def moult():
-    """a wyvern's whole shed skin on the rock it scratched it off at: the empty neck and head hang down in front, both wings
-    lie spread over the shoulders of the rock; 30 wide, 19 high"""
-    slab('bas', -14.5, 14, -5.4, 8, -5, 6, 11, 12, .97); slab('bas_d', -12.4, 12.6, -4, 8, 5.2, 11, 12, 11, 1.03); slab('bas', -10.4, 10, -4.4, 8, 10.2, 15.8, 13, 11, 1.05)
+    """a wyvern's shed skin, slid down the rock it scratched it off at: an empty hide split open along the back, dark inside, its
+    tail left on the top, twisted over the steps, the head come to rest on the ground; one wing a folded bundle over the
+    left shoulder of the rock, the other collapsed on the right down to the ground; 38 wide, 25 high"""
+    slab('bas', -14.5, 14, -5.4, 8, -5, 6, 11, 12, .97); slab('bas', -12.4, 12.6, -4, 8, 5.2, 11, 12, 11, 1.03); slab('bas', -10.4, 10, -4.4, 8, 10.2, 15.8, 13, 11, 1.05)
     slab('bas', -8.6, 3.6, .4, 9, 14.6, 24.5, 14, 9, .84); slab('bas_d', 2, 9.6, 1.4, 9, 14.6, 20, 15, 8, .9)
     rock('bas', (-12, -6.4, 0), (3.2, 2, 2.2), 4, 10); rock('bas', (13, -5.6, 0), (2.8, 2.2, 1.7), 5, 10)
-    B = spline([(-2.4, .6, 23.4), (-1.8, -.8, 20), (-.8, -3.2, 17.2), (.6, -5.6, 13.6), (1.4, -6.2, 9.4), (.3, -7.0, 6.2)], 3); n = len(B); vs = []
-    for i, p in enumerate(B):  # flat, sagging: empty; a ribbon with a raised middle
-        w = 2.5 * (1 - i / (n - 1)) ** .8 + 1.0 + .25 * math.sin(i * 2.1); t = (B[min(i + 1, n - 1)] - B[max(i - 1, 0)]).normalized(); out = Vector((1, 0, 0)).cross(t).normalized(); out = out if out.y < 0 or out.z > .5 else -out
-        vs += [p + Vector((-w, 0, 0)) - out * .5, p + Vector((-w * .45, 0, 0)) + out * .4, p + out * 1.0, p + Vector((w * .45, 0, 0)) + out * .4, p + Vector((w, 0, 0)) - out * .5]
-        if i % 2 == 0 and i < n - 1:
-            c = p + out * .95; add('bone', [c - t * .8 + Vector((.18, 0, 0)), c - t * .8 - Vector((.18, 0, 0)), c + t * .7, c + out * 1.9 - t * .7], [(0, 1, 3), (1, 2, 3), (2, 0, 3)])
-    add('moult', vs, [(i * 5 + j, i * 5 + j + 1, i * 5 + j + 6, i * 5 + j + 5) for i in range(n - 1) for j in range(4)], True)
-    M = at(.3, -7.0, 6.4, rx=62, rz=6, s=.78)  # the head: an empty mask, jaw gone, horns
-    V, F = loft([(1.6, 1.9, .2, 2.6, .8), (-.4, 2.5, -.2, 3.2, .75), (-2.6, 1.9, -.1, 2.6, .75), (-5.2, 1.2, 0, 1.8, .8), (-7.4, .7, .2, 1.3, .9)], 8); add('moult', V, F, False, M)
+    q = random.Random(17); rel = relief()
+    # the hide: (point, half width, half height, way out of the rock, half the gap of the split in degrees)
+    K = [((-7.6, 2.4, 25.0), .35, .3, (0, -.3, 1), 0), ((-5.6, .4, 24.8), .8, .55, (0, -.6, 1), 0), ((-4.6, -1.8, 21.6), 1.5, .9, (0, -1, .3), 0), ((-3.6, -3.4, 17.8), 2.7, 1.5, (.1, -1, .5), 9),
+         ((-.6, -5.6, 15.0), 3.9, 2.0, (.25, -1, .7), 19), ((3.2, -7.0, 11.4), 4.1, 2.1, (.25, -1, .5), 22), ((5.4, -8.4, 7.2), 3.0, 1.6, (.3, -1, .5), 15), ((4.6, -10.2, 3.6), 1.9, 1.2, (.2, -1, .9), 0),
+         ((1.4, -11.6, 1.5), 1.5, 1.05, (0, -.5, 1), 0), ((-2.6, -11.9, 1.2), 1.45, 1.05, (0, -.3, 1), 0)]
+    P = spline([k[0] for k in K], 2); N = len(P); val = lambda i, c: (K[i // 2][c] if i % 2 == 0 else (Vector(K[i // 2][c]) + Vector(K[i // 2 + 1][c])) / 2 if c == 3 else (K[i // 2][c] + K[i // 2 + 1][c]) / 2)
+    vs, inn, ns = [], [], 9
+    for i, p in enumerate(P):
+        t = (P[min(i + 1, N - 1)] - P[max(i - 1, 0)]).normalized(); o = Vector(val(i, 3)); o = (o - t * o.dot(t)).normalized(); w = t.cross(o); a_, b_ = val(i, 1) * (1.05 if i % 2 else .93), val(i, 2) * (1.05 if i % 2 else .9); g = math.radians(val(i, 4) + (q.uniform(-7, 7) if val(i, 4) else 0))
+        for j in range(ns):  # from one lip of the split round under the belly to the other lip; the lips curl out
+            a = g + (2 * pi - 2 * g) * j / (ns - 1); lip = .55 if g > .1 and j in (0, ns - 1) else 0; vs.append(p + w * math.sin(a) * a_ * (1 + lip * .35) + o * (math.cos(a) * b_ + lip))
+        inn += [p + w * a_ * e * .86 + o * b_ * h for e, h in ((-1, .42), (-.5, -.35), (.5, -.35), (1, .42))]
+        if 1 < i < N - 1 and i % 2 == 0:  # the crest: on one lip, then the other
+            c = vs[-ns + (0 if i % 4 else ns - 1)]; add('bone', [c - t * .8 + w * .2, c - t * .8 - w * .2, c + t * .7, c + o * (1.0 + a_ * .3) + t * .5], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (0, 2, 1)])
+    add('moult', vs, [(i * ns + j, i * ns + j + 1, i * ns + ns + j + 1, i * ns + ns + j) for i in range(N - 1) for j in range(ns - 1)], False)
+    open_ = [i for i in range(N) if val(i, 4) > 0]; add('hollow', inn, [(i * 4 + j, i * 4 + j + 1, i * 4 + 5 + j, i * 4 + 4 + j) for i in open_[:-1] for j in range(3)], True)
+    M = at(-3.6, -12.0, .1, rz=-68, ry=9, s=1.08)  # the head: an empty mask on its chin, turned away from the body
+    V, F = loft([(1.8, 1.4, .2, 2.2, .8), (-.4, 2.4, 0, 3.1, .75), (-2.6, 1.9, 0, 2.6, .75), (-5.2, 1.2, .1, 1.8, .8), (-7.4, .7, .2, 1.3, .9)], 8); add('moult', V, F, False, M)
     for e in (-1, 1):
-        tube('bone', [M @ Vector(v) for v in ((e * 1.4, .8, 2.6), (e * 2.6, 4.2, 3.6), (e * 2.9, 7.4, 5.8))], [.6, .42, .04], 5)
-    # the left wing spread over the shoulder of the rock, the right one slid down, half folded
-    W = (-8.2, -2.6, 17.4); skin(W, ((-17.4, -4.4, 11.4), (-15.6, -7.4, 3.4), (-9.0, -7.8, 1.2), (-3.6, -6.8, 6.0)), ((0, 1), (1, 2), (2, 3)), arch=(1.9, .5), scallop=.32)
-    tube('bone', [(-1.6, -1.6, 18.6), (-5.0, -2.2, 16.8), W], [.75, .55, .6], 5); tube('bone', [W, (-9.2, -4.0, 19.0), (-8.6, -5.4, 19.2)], [.5, .36, .04], 4)
-    W = (9.8, -5.0, 12.6); skin(W, ((15.6, -7.0, 2.6), (11.4, -8.4, .8), (6.6, -8.0, 1.6), (4.6, -6.6, 7.4)), ((1, 0), (2, 1), (3, 2)), arch=(1.6, .3), scallop=.3)
-    tube('bone', [(1.0, -4.4, 16.0), (5.0, -5.0, 16.6), W], [.75, .55, .6], 5); tube('bone', [W, (10.8, -6.4, 14.0), (10.4, -7.6, 14.0)], [.5, .36, .04], 4)
+        tube('bone', [M @ Vector(v) for v in ((e * 1.4, .4, 2.5), (e * 2.7, 3.6, 3.7), (e * 2.7, 6.6, 6.0))], [.6, .42, .04], 5)
+        add('hollow', [M @ Vector((e * x, y, z)) for x, y, z in ((2.02, -2.9, 1.7), (2.2, -1.9, 1.3), (2.36, -1.0, 1.9), (1.75, -1.9, 2.72))], [(0, 1, 2, 3) if e > 0 else (3, 2, 1, 0)])
+    # the wings: each finger laid on what is under it
+    def lay(p, gap=.4):
+        h = rel((p.x, p.y, 40), (0, 0, -1)); f = rel((p.x, -30, p.z), (0, 1, 0)); z = max(.25, p.z)
+        if f and p.y > f.y - gap:  # in the rock: out through its front or its top, whichever is nearer
+            if h and h.z - z < p.y - f.y + gap:
+                z = h.z + gap
+            else:
+                return Vector((p.x, f.y - gap, z))
+        return Vector((p.x, p.y, z))
+    def wing_(W, tips, ends, arch, r=.55):
+        F = [[lay(p) for p in spline([W, Vector(W).lerp(Vector(t), .5) + Vector(o), t], 3)] for t, o in zip(tips, arch)]
+        for f in F:
+            tube('bone', f, [r * (1.1 - .8 * i / 6) for i in range(7)], 4, caps=False)
+        for a, (e, d) in enumerate(ends):
+            pane('moult', F[a], F[a + 1], 3, e, lambda u, v: Vector((0, -d * math.sin(u * pi) * v, d * .5 * math.sin(u * pi) * v)))
+    W = (-10.0, -5.2, 15.6)  # left: folded, the fingers almost together, hung over the shoulder
+    wing_(W, ((-14.2, -6.6, 4.6), (-12.0, -8.4, .4), (-9.2, -8.0, 3.2), (-7.2, -7.0, 8.0)), ((.2, .7), (.12, -.5), (.24, .8)), ((-1.2, -.8, .8), (-.4, -1.2, .4), (.2, -1.2, .2), (.8, -.8, 0)))
+    tube('bone', [(-4.8, -4.0, 16.4), (-7.4, -4.8, 17.8), W], [.8, .6, .65], 5); tube('bone', [W, (-11.2, -6.2, 17.4), (-11.0, -7.6, 17.8)], [.5, .36, .04], 4)
+    W = (11.0, -6.6, 9.6)  # right: fallen open, down the steps and out over the ground
+    wing_(W, ((20.6, -5.2, .4), (20.0, -10.4, .3), (14.6, -13.6, .3), (8.6, -12.6, .4)), ((.24, .6), (.36, -.9), (.3, .7)), ((.6, 0, 1.6), (.8, -.8, .6), (.4, -1.4, -.8), (-.6, -1.2, -.6)))
+    tube('bone', [(5.6, -7.6, 11.8), (8.4, -7.4, 12.2), W], [.8, .6, .65], 5); tube('bone', [W, (12.4, -8.0, 10.8), (12.2, -9.4, 10.6)], [.5, .36, .04], 4)
 
 
 def redoubt():
@@ -1344,6 +1401,7 @@ def cull():
         o = len(V); V += v
         for k, (g, _) in enumerate(f):
             F.append(tuple(i + o for i in g)); W.append((m, k))
+    low = -1e9 if NOW[0] in AIR else -1.5  # what lies deeper is in the ground; under a hanging model there is none
     lid = [] if NOW[0] in AIR or NOW[0].startswith('dragon') else [tuple(range(len(V), len(V) + 4))]  # the ground
     tree = BVHTree.FromPolygons(V + [Vector((x, y, -1.5)) for x, y in ((-70, -70), (70, -70), (70, 70), (-70, 70))], F + lid); gone = {}; n = 90
     ball_ = [Vector((math.sqrt(1 - z * z) * math.cos(i * 2.39996), math.sqrt(1 - z * z) * math.sin(i * 2.39996), z)) for i in range(n) for z in [1 - 2 * (i + .5) / n]]
@@ -1356,7 +1414,7 @@ def cull():
         nor.normalize()
         S = [c] + [c.lerp(p, .96) for p in P] + [c.lerp((p + P[i - 1]) / 2, .9) for i, p in enumerate(P)] + [c.lerp((p + P[i - 1]) / 2, .5) for i, p in enumerate(P)]
         # both sides: a body may still be inside out here (cave_models.py turns it)
-        if all(sum(tree.ray_cast(p + nor * .02 * e, d)[0] is None for d in ball_ if d.dot(nor) * e > .08) <= .5 for e in (1, -1) for p in S if p.z > -1.5) and max(V[i].z for i in g) > -1.5:
+        if all(sum(tree.ray_cast(p + nor * .02 * e, d)[0] is None for d in ball_ if d.dot(nor) * e > .08) <= .5 for e in (1, -1) for p in S if p.z > low) and max(V[i].z for i in g) > low:
             gone.setdefault(m, set()).add(k)
     for m, ks in gone.items():
         v, f = G[m]; f = [x for k, x in enumerate(f) if k not in ks]; used = sorted({i for g, _ in f for i in g}); at_ = {i: j for j, i in enumerate(used)}
