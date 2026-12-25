@@ -26,6 +26,14 @@ local function wayOrPack(spawner: any): boolean
 	return spawner.post == true or spawner.herd ~= nil or spawner.role ~= nil
 end
 
+-- 2026-12-25: the groups on a map's lands (Data/Lands: the Duskwood's Stary Bór) stand outside its square, inside one of
+-- its own lands, in larger packs (Logic/HuntPacks: up to 8); how many a land's ground has: tests/oldwood, landgrounds
+local function onLand(mapId: string, spawner: any): boolean
+	local map = assert(Maps.get(mapId), mapId)
+	local land = Lands.at(spawner.position.x + map.offset.x, spawner.position.z + map.offset.z)
+	return land ~= nil and land.map == mapId
+end
+
 describe("World maps", function()
 	it("lists every map from DESIGN §3.2", function()
 		for _, id in
@@ -180,6 +188,9 @@ describe("World spawns", function()
 				if wayOrPack(spawner) then
 					continue
 				end
+				if onLand(mapId, spawner) then
+					continue
+				end
 				local x, z = spawner.position.x, spawner.position.z
 				if math.abs(x) + spawner.radius > map.size.x / 2 or math.abs(z) + spawner.radius > map.size.z / 2 then
 					error(`{spawner.id} lies outside {mapId}`)
@@ -189,7 +200,7 @@ describe("World spawns", function()
 	end)
 
 	it("are groups of 1-4 (elites 1-2, one Elite II) with one kind per member", function()
-		for _, list in Spawns.byMap do
+		for mapId, list in Spawns.byMap do
 			for _, spawner in list do
 				if wayOrPack(spawner) then
 					continue
@@ -197,7 +208,7 @@ describe("World spawns", function()
 				local members = spawner.members or {}
 				expect(#members).toBe(spawner.count)
 				if spawner.variant == "normal" then
-					expect(spawner.count).toBeBetween(1, 4)
+					expect(spawner.count).toBeBetween(1, if onLand(mapId, spawner) then 8 else 4)
 				elseif spawner.variant == "elite" then
 					expect(spawner.count).toBeBetween(1, 2)
 				else
@@ -256,13 +267,19 @@ describe("World spawns", function()
 			-- S134i: the area groups only (the hideouts' Elite II and guards: tests/lairs.spec)
 			local list = {}
 			for _, spawner in Spawns.byMap[mapId] do
-				if spawner.lair == nil and spawner.post ~= true and spawner.herd == nil then
+				if
+					spawner.lair == nil
+					and spawner.post ~= true
+					and spawner.herd == nil
+					and (spawner.role ~= nil or not onLand(mapId, spawner))
+				then
 					table.insert(list, spawner)
 				end
 			end
 			-- (2026-12-17: the Meadows' ruled grounds place their own counts, tests/meadowsgrounds)
 			local ruled = list[1] ~= nil and list[1].role ~= nil
-			if not ruled and (#list < 45 or #list > 60) then
+			-- (2026-12-25: up to 70 on the larger Duskwood)
+			if not ruled and (#list < 45 or #list > 70) then
 				error(`{mapId}: {#list} groups`)
 			end
 			local kinds = {}
@@ -276,7 +293,8 @@ describe("World spawns", function()
 			for _ in kinds do
 				n += 1
 			end
-			expect(n).toBeBetween(8, 10)
+			-- (2026-12-25: a map with lands of its own holds more grounds, so up to 13 kinds)
+			expect(n).toBeBetween(8, if data == Areas.square[mapId] then 10 else 13)
 			for i, a in if ruled then {} else list do
 				expect(AreaSpawns.nearRoad(data.roads, a.position.x, a.position.z, 10)).toBe(false)
 				for j = i + 1, #list do

@@ -49,7 +49,7 @@ local function generate(id: string, zones: { Zone }, extra: (K: LandKit.Kit) -> 
 	local T = L.T
 	local data = LandTerrain.data(id)
 	local ground = L.height
-	local K = LandKit.new(L, "meadows")
+	local K = LandKit.new(L, L.land.map) -- the kit of the map the land belongs to
 	local ctx, out = K.ctx, K.out
 
 	-- bridges and fords ------------------------------------------------------------------------------------------

@@ -26,7 +26,7 @@ table.sort(MAPS)
 -- every point that must lie inside the land, with its margin and a label
 local function points(mapId: string): { { any } }
 	local out: { { any } } = {}
-	local areas = Areas.byMap[mapId]
+	local areas = Areas.square[mapId] -- (what stands on the map's lands: tests/lands, landgrounds and the lands' own specs)
 	local map = assert(Maps.get(mapId), mapId)
 	for _, g in AreaSpawns.region(areas, map.size) do
 		table.insert(out, { g.position.x, g.position.z, 8, `group {g.id or "?"}` })
@@ -48,7 +48,9 @@ local function points(mapId: string): { { any } }
 	end
 	local gen = assert(WorldGen.get(mapId), mapId)
 	for _, n in gen.nodes() do
-		table.insert(out, { n.x, n.z, 4, `node {n.kind}` })
+		if math.max(math.abs(n.x), math.abs(n.z)) < map.size.x / 2 then -- (else on one of the map's lands: Logic/LandNodes)
+			table.insert(out, { n.x, n.z, 4, `node {n.kind}` })
+		end
 	end
 	for _, b in gen.all() do
 		-- (2026-12-08: the walk-in caves run into the rock of the free edge, WorldGen/Tunnel)
@@ -142,8 +144,9 @@ describe("Free edge of the shaped regions (MapRim)", function()
 			expect(map.size.z).toBe(T.HALF * 2)
 			expect(#rim.walls() > 50).toBe(true)
 			-- (the coast was born in the one world: its square never grew, its groups roll in the map's own)
-			-- 2026-12-25: the Meadows' grounds take the whole land (the bigger Meadows)
-			expect(Areas.byMap[mapId].spawnFrame).toBe(if mapId == "coast" or mapId == "meadows" then nil else 1600)
+			-- 2026-12-25: the Meadows' and the Duskwood's grounds take the whole land (the bigger regions)
+			local whole = mapId == "coast" or mapId == "meadows" or mapId == "duskwood"
+			expect(Areas.byMap[mapId].spawnFrame).toBe(if whole then nil else 1600)
 		end)
 	end
 end)

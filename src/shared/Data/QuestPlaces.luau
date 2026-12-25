@@ -105,17 +105,19 @@ local PLACES: { [string]: Place } = {
 	["duskwood.trollVillage"] = { map = "duskwood", site = "trollVillage", dx = 10, dz = -13 },
 	["duskwood.witchHut"] = { map = "duskwood", site = "witchHut" },
 	["duskwood.batRoost"] = { map = "duskwood", site = "batRoost" },
-	-- the Dusk Gate -> the Werewolf Thicket -> down into Bear Hollow
+	-- the Dusk Gate -> the road west into Stary Bór -> past the woodcutters' hamlet to the head of Niedźwiedzi Jar (the
+	-- land's points: Data/Lands/oldwood roads 1 and 4, x - 1688, z - 100)
 	["duskwood.route.gateToLostCamp"] = {
 		map = "duskwood",
 		path = {
-			{ x = -630, z = 14 },
-			{ x = -620, z = 92 },
-			{ x = -612, z = 260 },
-			{ x = -566, z = 420 },
-			{ x = -566, z = 470 },
-			{ x = -534, z = 548 },
-			{ x = -566, z = 604 },
+			{ x = -660, z = 8 },
+			{ x = -790, z = 0 },
+			{ x = -976, z = 0 },
+			{ x = -1128, z = 6 },
+			{ x = -1140, z = 90 },
+			{ x = -1188, z = 162 },
+			{ x = -1258, z = 218 },
+			{ x = -1338, z = 226 },
 		},
 	},
 	["duskwood.route.thicketToBoneTree"] = {

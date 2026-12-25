@@ -72,6 +72,8 @@ export type Area = {
 	-- 2026-12-17 (PLAN §10-§11, open world layout only): the area's packs (Logic/AshenPatrol) instead of its roaming
 	-- groups; nil = roaming groups as before.
 	packs: Packs?,
+	-- 2026-12-25 (large grounds): the levels rise from the roads into the wild, inside `lv` (Logic/AreaSpawns.levelAt)
+	inward: boolean?,
 	-- 2026-12-25: a party hunting ground (docs/JAK-DODAC "Łowisko dla drużyny"); nil = an ordinary one
 	party: Party?,
 	-- 2026-12-25: the land (Data/Lands) of the map the ground lies on; written by Data/Areas alone when it gives a land's
@@ -88,7 +90,8 @@ export type Party = {
 	max: number,
 	roles: { guard: string, shooter: string, healer: string }, -- monster kinds
 	courtyards: { Courtyard }, -- in the order the players meet them
-	elite: { kind: string, x: number, z: number },
+	-- `floor` = the height of a model's floor it stands on (a terrace), nil = the ground
+	elite: { kind: string, x: number, z: number, floor: number? },
 }
 export type Courtyard = { x: number, z: number, r: number, groups: number }
 
@@ -138,6 +141,9 @@ export type MapAreas = {
 	roads: { Road },
 	lakes: { Circle },
 	avoid: { Circle }, -- portals, spawn points, buildings: no monster groups here
+	-- 2026-12-25: only the monsters keep out of these (roads by which lower levels pass through a ground); arrivals,
+	-- scenes and gathering nodes may stand in them, unlike `avoid`
+	peace: { Circle }?,
 	caves: { CaveEntrance },
 	areas: { Area },
 	streams: { Stream }?, -- S26

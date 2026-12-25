@@ -1086,7 +1086,7 @@ side({
 	pages = 3,
 	objectives = {
 		use({ "dw_waymark_1", "dw_waymark_2", "dw_waymark_3" }, "quest.use.waymark", 2, "mark"),
-		kill(6, "bogSerpent", "duskwood_crossroads"),
+		kill(6, "bogSerpent", "duskwood_cultvillage"),
 	},
 	barks = { accept = 1, half = 1, done = 1, stuck = 1 },
 	choices = Talk.onPage(2, { Talk.answer("chalk"), Talk.answer("follow") }),
@@ -1099,7 +1099,7 @@ side({
 	arc = "waymarks",
 	pages = 3,
 	requires = { "side_falseMarks" },
-	objectives = { collect(4, "travellerLetter", "darkCultist", 0.6, "duskwood_crossroads") },
+	objectives = { collect(4, "travellerLetter", "darkCultist", 0.6, "duskwood_cultvillage") },
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(2, { Talk.answer("names"), Talk.answer("read") }),
 })

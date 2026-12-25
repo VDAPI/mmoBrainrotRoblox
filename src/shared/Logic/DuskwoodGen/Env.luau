@@ -5,7 +5,11 @@
 
 local AreaTypes = require("../../Data/Areas/Types")
 local Areas = require("../../Data/Areas/duskwood")
+local AreaSpawns = require("../AreaSpawns")
+local AreasAll = require("../../Data/Areas")
 local Kit = require("../WorldGen/Kit")
+local LandTerrain = require("../LandTerrain")
+local Maps = require("../../Data/Maps")
 local RegionTerrain = require("../RegionTerrain")
 
 local Env = {}
@@ -21,6 +25,8 @@ export type Env = {
 	-- W15-16: footprints of the decoration pass (DuskwoodGen/Dress): the trees keep off them, the gathering nodes
 	-- and the earlier modules do not read them
 	decor: { Clear },
+	-- 2026-12-25: the group points of its hunting grounds (Env.land; nil: rolled from `areas`)
+	groups: { { number } }?,
 }
 
 function Env.new(): Env
@@ -32,6 +38,37 @@ function Env.new(): Env
 		areas = Areas,
 		clearings = {},
 		decor = {},
+	}
+end
+
+-- 2026-12-25: the same state for a land of the Duskwood (Data/Lands), land-relative like its data: the modules that draw
+-- a place or a ground's scenes (Hollow, Homes, Quest) serve the land with it. `clear`: circles { x, z, r } kept so far.
+function Env.land(L: LandTerrain.Land, ctx: Kit.Ctx, clear: { { number } }): Env
+	local data = LandTerrain.data(L.land.id)
+	local T: any = table.clone(L.T :: any)
+	T.height, T.water, T.isWater = L.height, L.water, L.isWater
+	T.slope = L.slope
+	local map = assert(Maps.get(L.land.map), L.land.map)
+	local groups: { { number } } = {}
+	local whole = AreasAll.byMap[L.land.map]
+	for _, s in AreaSpawns.region(whole, map.size) do
+		local x, z = s.position.x + map.offset.x - L.land.x, s.position.z + map.offset.z - L.land.z
+		if math.abs(x) <= L.hx and math.abs(z) <= L.hz then
+			table.insert(groups, { x, z })
+		end
+	end
+	local clearings: { Clear } = {}
+	for _, c in clear do
+		table.insert(clearings, { x = c[1], z = c[2], r = c[3] })
+	end
+	return {
+		ctx = ctx,
+		T = T,
+		sites = data.sites,
+		areas = data.areas,
+		clearings = clearings,
+		decor = {},
+		groups = groups,
 	}
 end
 

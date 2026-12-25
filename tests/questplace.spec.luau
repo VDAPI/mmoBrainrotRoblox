@@ -34,13 +34,13 @@ local BEFORE: { [string]: { any } } = {
 	-- R06 (plan B): the stable by the Merchants' Gate (was 260, 124); the Cathedral of Dawn's steps (was -118, -128)
 	["city.stable"] = { "city", 377, 82.4 }, -- 2026-12-17: in the R07 stable model; R15: the Wagon Station (was 426.2, 96.6)
 	["city.temple"] = { "city", -128, 46 },
-	["duskwood.batRoost"] = { "duskwood", 616, -40 },
+	["duskwood.batRoost"] = { "duskwood", -1336, -430 }, -- 2026-12-25: on Stary Bór with its ground (was 616, -40)
 	["duskwood.boneTree"] = { "duskwood", -540, 200 },
 	["duskwood.chapel"] = { "duskwood", 4, -586 },
 	["duskwood.cryptGate"] = { "duskwood", 742, 0 },
 	["duskwood.cultCages"] = { "duskwood", 506.5, -601.9 }, -- 2026-12-23: the cages in the west yard of the village's model
 	["duskwood.elderTree"] = { "duskwood", 150, 381 },
-	["duskwood.lostCamp"] = { "duskwood", -614, 652 },
+	["duskwood.lostCamp"] = { "duskwood", -1373, 230 }, -- 2026-12-25: on Stary Bór with its ground (was -614, 652)
 	["duskwood.manor"] = { "duskwood", -130, -436 },
 	["duskwood.moonGlade"] = { "duskwood", -606, -262 },
 	["duskwood.scoutPost"] = { "duskwood", -682, -28 },

@@ -260,6 +260,7 @@ local M = {
 		["Data/Items/Generate"] = "generator",
 		["Data/Items/BossLegends"] = "generator", -- audit lochy-R01: generated weapons (Bases) with a boss name
 		["Data/Paths/Tree"] = "generator", -- drzewka 2.0: expands a class TreeDef (no numbers)
+		["Data/Areas/Absorbed"] = "zamienniki",
 		["Data/Areas/init"] = "sklejka",
 		["Data/Packs/init"] = "sklejka", -- open world prototype: gathers the region pack modules
 		["Data/Quests/init"] = "sklejka",
@@ -14245,6 +14246,31 @@ do
 	)
 	add("Areas/meadows:areas[meadows_wolfhills]*", bigger .. "moved to Mill Vale (Data/Lands/millvale), 3-7 -> 4-8")
 	add("Areas/meadows:areas[meadows_crowfield]*", bigger .. "moved to Mill Vale (Data/Lands/millvale), 8-12 -> 7-11")
+	local dusk = "bigger Duskwood (owner 2026-12-25: fewer and larger grounds, docs/zespol/swiat/UKLAD-POTWOROW.md): "
+	add(
+		"Areas/duskwood:areas[duskwood_crossroads]*",
+		dusk .. "the crossroads (30-36) joined the cultists' ground (29-37), the same monsters"
+	)
+	add(
+		"Areas/duskwood:areas[duskwood_werethicket].lv[*",
+		dusk .. "20-25 -> 20-27, with the gorge the black bears left (21-27)"
+	)
+	add(
+		"Areas/duskwood:areas[duskwood_swamp].lv[*",
+		dusk .. "32-40 -> 32-44, over the cliffs' southern half; its witches are 36-44"
+	)
+	for _, id in { "bearhollow", "bloodcliffs" } do
+		add(
+			`Areas/duskwood:areas[duskwood_{id}]*`,
+			dusk .. "moved to the new land in the west (Data/Lands/oldwood): the bears 21-29, the bats 38-45"
+		)
+	end
+	add(
+		"Areas/duskwood:lairs[duskwood_gallowsknoll]*",
+		dusk .. "the bats' hideout went with their cliffs to the new land (Data/Lands/oldwood)"
+	)
+	add("Quests/Main:byId.lostHunters.objectives[1].*", dusk .. "the lost hunters' camp stands in the bears' new gorge")
+	add("HuntPacks:*", dusk .. "packs by the grounds' new room: the same monsters a stud as before")
 	add("Areas/meadows:areas[meadows_bearridge].lv[*", bigger .. "16-20 -> 15-20, over the old bandit road's room")
 end
 

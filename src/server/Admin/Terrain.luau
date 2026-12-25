@@ -67,6 +67,11 @@ end
 -- in a cave) or a building site of a map with sites.
 local function resolve(target: string): (string?, number?, number?)
 	local name = string.gsub(target, "^npc:", "")
+	local seat = Areas.absorbed[target]
+	if seat then
+		local x, z = standable(seat.map, seat.x, seat.z)
+		return seat.map, x, z
+	end
 	for mapId, data in Areas.byMap do
 		for _, area in data.areas do
 			if area.id == target then

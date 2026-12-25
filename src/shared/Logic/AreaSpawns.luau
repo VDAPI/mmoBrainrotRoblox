@@ -220,8 +220,48 @@ end
 -- the members it rolls on every spawn, so a group's levels follow the kinds it holds now, not its first roll.
 AreaSpawns.levelRange = levelRange
 
+-- 2026-12-25: a large ground whose levels rise inwards (Areas.Area `inward`): by the road a group rolls the lower
+-- INWARD.band of the range, INWARD.reach studs off it and farther the upper one, between them the band slides.
+AreaSpawns.INWARD = table.freeze({ band = 0.6, reach = 220 })
+
+-- Studs from a point to the nearest road's middle line (math.huge without one).
+function AreaSpawns.roadDistance(roads: { AreaTypes.Road }, x: number, z: number): number
+	local best = math.huge
+	for _, road in roads do
+		local p = road.points
+		for i = 1, #p - 3, 2 do
+			best = math.min(best, segmentDistance(x, z, p[i], p[i + 1], p[i + 2], p[i + 3]))
+		end
+	end
+	return best
+end
+
+-- The level range of a group of `kinds` standing at a map-relative point of `area` (levelRange, narrowed by the depth on
+-- an `inward` ground). `map` = the ground's map record (Data/Areas.byMap).
+function AreaSpawns.levelAt(
+	map: AreaTypes.MapAreas,
+	area: AreaTypes.Area,
+	kinds: { string },
+	x: number,
+	z: number
+): { min: number, max: number }
+	local whole = levelRange(area.lv, kinds)
+	if not area.inward then
+		return whole
+	end
+	local rules = AreaSpawns.INWARD
+	local from = AreaSpawns.ROAD_CLEARANCE
+	local d = AreaSpawns.roadDistance(Areas.groundOf(map, area).roads, x, z)
+	local t = math.clamp((d - from) / (rules.reach - from), 0, 1)
+	-- (of the kinds' own part of the range, so a kind of the upper levels alone rises too)
+	local span = whole.max - whole.min
+	local width = math.floor(span * rules.band + 0.5)
+	local low = whole.min + math.floor((span - width) * t + 0.5)
+	return { min = low, max = low + width }
+end
+
 -- Whether a map-relative point is a place for an area group: off roads, water, streams, the `avoid` circles, cave
--- entrances (`caves`) and reserved places (`lairs`), on gentle dry ground.
+-- entrances (`caves`) and reserved places (`lairs`), on gentle dry ground; and off the `peace` beside low-level roads.
 -- (`def`: the record round the point, Areas.groundOf: a land's ground has the land's roads and waters)
 local function groundOk(
 	def: AreaTypes.MapAreas,
@@ -233,6 +273,7 @@ local function groundOk(
 	return not AreaSpawns.nearRoad(def.roads, x, z, AreaSpawns.ROAD_CLEARANCE)
 		and not inCircles(def.lakes, x, z, AreaSpawns.WATER_CLEARANCE)
 		and not inCircles(def.avoid, x, z, 0)
+		and not inCircles(def.peace or {}, x, z, 0)
 		and not inCircles(caves, x, z, 0)
 		and not inCircles(lairs, x, z, 0)
 		and not AreaSpawns.nearStream(def.streams, x, z, AreaSpawns.STREAM_CLEARANCE)
@@ -285,6 +326,7 @@ function AreaSpawns.placeOk(map: AreaTypes.MapAreas, x: number, z: number, road:
 	return not AreaSpawns.nearRoad(def.roads, x, z, road or AreaSpawns.ROAD_CLEARANCE)
 		and not inCircles(def.lakes, x, z, AreaSpawns.WATER_CLEARANCE)
 		and not inCircles(def.avoid, x, z, 0)
+		and not inCircles(def.peace or {}, x, z, 0)
 		and not inCircles(caveCircles(def), x, z, 0)
 		and not inCircles(AreaSpawns.reservedCircles(def), x, z, 0)
 		and not AreaSpawns.nearStream(def.streams, x, z, AreaSpawns.STREAM_CLEARANCE)
@@ -330,6 +372,7 @@ function AreaSpawns.patrolOk(map: AreaTypes.MapAreas, x: number, z: number): boo
 	local circles = circlesOf(def)
 	return not inCircles(def.lakes, x, z, AreaSpawns.WATER_CLEARANCE)
 		and not inCircles(def.avoid, x, z, 0)
+		and not inCircles(def.peace or {}, x, z, 0)
 		and not inCircles(circles[1], x, z, 0)
 		and not inCircles(circles[2], x, z, 0)
 		and not AreaSpawns.nearStream(def.streams, x, z, AreaSpawns.STREAM_CLEARANCE / 2)
@@ -411,7 +454,7 @@ function AreaSpawns.region(def: AreaTypes.MapAreas, size: { x: number, z: number
 					monster = kinds[1],
 					members = kinds,
 					variant = "normal",
-					level = levelRange(area.lv, kinds),
+					level = AreaSpawns.levelAt(def, area, kinds, x, z),
 					position = {
 						x = math.floor(x + 0.5),
 						y = math.floor((MapTerrain.height(def.map, x, z) or 0) + 0.5),
@@ -619,7 +662,7 @@ function AreaSpawns.partyGround(mapId: string, area: AreaTypes.Area): { Spawner 
 		return out
 	end
 	local profile = AreaProfiles.PARTY
-	local function add(id: string, kinds: { string }, court: number, x: number, z: number)
+	local function add(id: string, kinds: { string }, court: number, x: number, z: number, floor: number?)
 		local elite = court == 0
 		local level = levelRange(area.lv, kinds)
 		table.insert(out, {
@@ -630,9 +673,10 @@ function AreaSpawns.partyGround(mapId: string, area: AreaTypes.Area): { Spawner 
 			level = if elite then { min = level.max, max = level.max } else level,
 			position = {
 				x = math.floor(x + 0.5),
-				y = math.floor((MapTerrain.height(mapId, x, z) or 0) + 0.5),
+				y = math.floor((floor or MapTerrain.height(mapId, x, z) or 0) + 0.5),
 				z = math.floor(z + 0.5),
 			},
+			under = if floor then true else nil, -- off the map's height function (MonsterService asks the floor itself)
 			radius = 3,
 			count = #kinds,
 			respawn = if elite then { min = 0, max = 0 } else profile.respawn,
@@ -643,6 +687,7 @@ function AreaSpawns.partyGround(mapId: string, area: AreaTypes.Area): { Spawner 
 		})
 	end
 	local rng = Rng.new(seedOf(area.id))
+	local placed: { { number } } = {} -- the earlier courtyards' groups
 	for index, yard in party.courtyards do
 		local ring = if yard.groups > 1 then PartyGrounds.GAP / (2 * math.sin(math.pi / yard.groups)) else 0
 		local function at(n: number, turn: number): (number, number)
@@ -654,7 +699,9 @@ function AreaSpawns.partyGround(mapId: string, area: AreaTypes.Area): { Spawner 
 			local ok = true
 			for n = 1, yard.groups do
 				local x, z = at(n, turn + try * math.pi / 12)
-				ok = ok and MapTerrain.walkable(mapId, x, z, AreaSpawns.CLIFF_CLEARANCE)
+				ok = ok
+					and farFrom(placed, x, z, PartyGrounds.GAP)
+					and MapTerrain.walkable(mapId, x, z, AreaSpawns.CLIFF_CLEARANCE)
 			end
 			if ok then
 				turn += try * math.pi / 12
@@ -669,8 +716,11 @@ function AreaSpawns.partyGround(mapId: string, area: AreaTypes.Area): { Spawner 
 			local x, z = at(n, turn)
 			add(`{area.id}_c{index}_{n}`, kinds, index, x, z)
 		end
+		for n = 1, yard.groups do
+			table.insert(placed, { at(n, turn) })
+		end
 	end
-	add(`{area.id}_elite`, { party.elite.kind }, 0, party.elite.x, party.elite.z)
+	add(`{area.id}_elite`, { party.elite.kind }, 0, party.elite.x, party.elite.z, party.elite.floor)
 	return out
 end
 

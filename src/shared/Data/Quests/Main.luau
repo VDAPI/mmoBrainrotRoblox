@@ -745,7 +745,7 @@ q({
 	objectives = {
 		reachAt("duskwood.wayShrine", 18, "place.wayShrine"),
 		talk("defector_jorund", "quest.turncoat.jorund"),
-		kill(10, "darkCultist", "duskwood_crossroads"),
+		kill(10, "darkCultist", "duskwood_cultvillage"),
 	},
 	weight = 7.38,
 	reward = { gold = gold(31), items = { { id = "potion_mana_3", n = 5 } } },

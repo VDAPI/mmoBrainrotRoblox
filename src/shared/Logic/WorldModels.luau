@@ -603,11 +603,18 @@ end
 
 -- 2026-12-23: the Elite II hideout `lair` (a Data/Areas `lairs` record without x, z, r) standing in the place of the camp
 -- `placementId` (its camp.elite, variant "elite2"): the record with that circle and `place` = the camp, for which
--- Logic/WorldGen/Lairs builds no dressing (the model is its dressing).
-function WorldModels.hideout(mapId: string, placementId: string, lair: any): any
+-- Logic/WorldGen/Lairs builds no dressing (the model is its dressing). `landId` (2026-12-25): the place stands on that
+-- land of the map, the record comes back land-relative (Data/Lands/<land> `lairs`).
+function WorldModels.hideout(mapId: string, placementId: string, lair: any, landId: string?): any
 	for _, e in WorldModels.elites(mapId) do
 		if e.placement == placementId and e.variant == "elite2" then
-			return WorldModels.hideoutIn(e, lair)
+			local out = WorldModels.hideoutIn(e, lair)
+			local land, offset = if landId then Lands.get(landId) else nil, WorldLayout.offset(mapId)
+			if land and offset then
+				out.x += offset.x - land.x
+				out.z += offset.z - land.z
+			end
+			return out
 		end
 	end
 	error(`no elite2 place in {placementId} on {mapId}`)
@@ -625,16 +632,16 @@ export type Camp = {
 	upper: { x: number, y: number, z: number, r: number, kind: string }?, -- the second group's place on an upper floor (Camp.upper)
 }
 
-local campCache: { [string]: Camp } = {}
-local campNone: { [string]: boolean } = {}
+local campCache: { [string]: { Camp } } = {}
 
--- R08: the monster camp standing for the hunting ground `areaId` (Data/Areas id), nil when none does.
-function WorldModels.camp(areaId: string): Camp?
+-- R08: the monster camps standing for the hunting ground `areaId` (Data/Areas id), in the placements' order. 2026-12-25:
+-- more than one on a ground that took in a neighbour (Data/Areas/Absorbed): the first is its main seat.
+function WorldModels.camps(areaId: string): { Camp }
 	local cached = campCache[areaId]
-	if cached or campNone[areaId] then
+	if cached then
 		return cached
 	end
-	local found: Camp? = nil
+	local found: { Camp } = {}
 	for _, entry in WorldModels.active(true) do
 		local p = entry.placement
 		local c = p.camp
@@ -662,7 +669,7 @@ function WorldModels.camp(areaId: string): Camp?
 					kind = c.upperKind or c.kind,
 				}
 			end
-			found = {
+			table.insert(found, {
 				entry = entry,
 				area = c.area,
 				kind = c.kind,
@@ -670,16 +677,16 @@ function WorldModels.camp(areaId: string): Camp?
 				gate = rel(c.gate[1], c.gate[2]),
 				door = rel(c.door[1], c.door[2]),
 				upper = upper,
-			}
-			break
+			})
 		end
 	end
-	if found then
-		campCache[areaId] = found
-	else
-		campNone[areaId] = true
-	end
+	campCache[areaId] = found
 	return found
+end
+
+-- The main camp of a hunting ground, nil when none stands there.
+function WorldModels.camp(areaId: string): Camp?
+	return WorldModels.camps(areaId)[1]
 end
 
 -- R09: a model's own fishing spot (Data/WorldModels `fishing`), map-relative: where the angler stands (x, z) at the
@@ -960,6 +967,23 @@ function WorldModels.landClearings(landId: string, on: boolean?): { { number } }
 			if entry.placement.land == landId then
 				for _, c in clearingsOf(entry.placement, entry.place, origin) do
 					table.insert(out, c)
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- 2026-12-25: `WorldModels.views` of the models on a land, land-relative.
+function WorldModels.landViews(landId: string): { { number } }
+	local out: { { number } } = {}
+	local origin = Lands.get(landId)
+	if origin then
+		for _, entry in WorldModels.active() do
+			if entry.placement.land == landId then
+				for _, c in entry.placement.views or {} :: { { number } } do
+					local x, z = ModelFrame.point(entry.place, c[1], c[2])
+					table.insert(out, { x - origin.x, z - origin.z, c[3] })
 				end
 			end
 		end
