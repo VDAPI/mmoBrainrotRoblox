@@ -471,7 +471,7 @@ end
 
 -- Where a land's name reads best (studs from its middle): open ground, off its mountains and its places.
 local TITLES: { [string]: { { number } } } = table.freeze({
-	meadows = { { -1000, 640 }, { -360, 595 }, { 80, -700 } },
+	meadows = { { -1000, 640 }, { 80, -700 } },
 	ashen = { { 900, 520 }, { 883, 700 } },
 	frostpeak = { { -780, -560 }, { -330, -640 } },
 	coast = { { 60, 620 } },

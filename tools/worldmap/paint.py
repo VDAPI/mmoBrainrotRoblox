@@ -397,6 +397,17 @@ class Painter:
         s = self.s
         col = np.zeros((self.H, self.W, 3), np.float32)
         cache = {}
+        # where two lands meet, or a land ends, the game's ground changes along a straight line: there it is read a
+        # little beside its place, so the paint runs from one into the other in tongues
+        edge = np.full(self.X.shape, 1e9, np.float32)
+        for rects in self.climates.values():
+            for cx, cz, hx, hz in rects:
+                qx, qz = np.abs(self.X - cx) - hx, np.abs(self.Z - cz) - hz
+                edge = np.minimum(edge, np.abs(np.hypot(np.maximum(qx, 0), np.maximum(qz, 0)) + np.minimum(np.maximum(qx, qz), 0)))
+        k = smooth(260, 90, edge) * smooth(640, 800, np.hypot(self.X, self.Z)) * 95 / s
+        gz, gx = np.mgrid[0:self.H, 0:self.W].astype(np.float32)
+        self.mat = cv2.remap(self.mat, gx + k * noise(self.X, self.Z, 150, 48, 4), gz + k * noise(self.X, self.Z, 150, 49, 4),
+                             cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
         for i, n in enumerate(self.names):
             m = self.mat == i
             if not m.any():
@@ -497,7 +508,7 @@ class Painter:
     def spring(self, wet):
         """1 along a stream, falling to 0 at its blunt end on dry land: half as much water lies round an end as round
         the middle of the same stream."""
-        s, R = self.s, 52
+        s, R = self.s, 70
         on = (wet > 0.5).astype(np.uint8)
         wide = cv2.distanceTransform(np.pad(on, 1), cv2.DIST_L2, 5)[1:-1, 1:-1] * s
         k = max(3, round(2 * R / s) | 1)
@@ -508,7 +519,7 @@ class Painter:
         broad = np.zeros(n)
         np.maximum.at(broad, tag.ravel(), 2 * wide.ravel())
         pond = stats[:, cv2.CC_STAT_AREA] * s * s < 3.5 * broad ** 2
-        return np.where((width < 56) & ~pond[tag], smooth(0.40, 0.80, share), 1).astype(np.float32)
+        return np.where((width < 60) & ~pond[tag], smooth(0.44, 0.86, share), 1).astype(np.float32)
 
     def bridges(self, col):
         """A bridge wherever a road crosses water: planks across the road, a little broader than it, on its line."""
@@ -586,7 +597,8 @@ class Painter:
                         d = np.hypot(*(other - e).T)
                         if d.min() < best[0]:
                             best = (float(d.min()), other[int(np.argmin(d))], j)
-                if not 6 < best[0] < 40 or "street" in (r["kind"], roads[best[2]]["kind"]):
+                pair = {r["kind"], roads[best[2]]["kind"]}
+                if not 6 < best[0] < 40 or "street" in pair and len(pair) > 1:
                     continue
                 tail = lines[i][:40] if k == 0 else lines[i][-40:]
                 near = cKDTree(lines[best[2]]).query(tail)[0]
@@ -610,7 +622,7 @@ class Painter:
                 loose[(i // 2, -(i % 2))] = 40
             if np.hypot(*(other - e).T).min() < 40:
                 continue
-            long = 46 if np.hypot(*(places - e).T).min() < 95 else 105
+            long = 64 if np.hypot(*(places - e).T).min() < 95 else 170
             loose[(i // 2, -(i % 2))] = long
             c = self.px([e])[0]
             r = long / s
@@ -676,7 +688,7 @@ class Painter:
                     on = lambda t: np.stack([np.interp(t, d, p[:, 0]), np.interp(t, d, p[:, 1])], 1)
                     a, b = min(ends_at[0], d[-1] / 2), d[-1] - min(ends_at[1], d[-1] / 2)
                     lines = [on(np.unique(np.concatenate([[a], d[(d > a) & (d < b)], [b]])))] if b > a else []
-                    for start, end, tip in ((a, 0, slim.get((index, 0), 0.3)), (b, d[-1], slim.get((index, -1), 0.3))):
+                    for start, end, tip in ((a, 0, slim.get((index, 0), 0.15)), (b, d[-1], slim.get((index, -1), 0.15))):
                         for k in range(10) if start != end else ():
                             t = start + (end - start) * np.array([k, k + 1]) / 10
                             cv2.polylines(m, [np.round(self.px(on(t)) * 16).astype(np.int32)], False, 255,
@@ -1254,17 +1266,20 @@ class Painter:
         def line(m, pts):
             cv2.polylines(m, [np.round(self.px(pts) * 16).astype(np.int32)], False, 255, wide, cv2.LINE_AA, 4)
         # cliffs: short strokes down the fall, close together
-        rows = np.argwhere((self.steep > 0.3) & free & self.open)
+        n, tag, stats, _ = cv2.connectedComponentsWithStats((self.steep > 0.3).astype(np.uint8), connectivity=8)
+        long = stats[:, cv2.CC_STAT_AREA] * s * s > 1800  # a hummock is no cliff
+        long[0] = False
+        rows = np.argwhere(long[tag] & free & self.open)
         used = {}
         for r, c in rows[rng.permutation(len(rows))]:
             x, z = self.X[r, c], self.Z[r, c]
-            cell = (int(x // 6.5), int(z // 6.5))
+            cell = (int(x // 8), int(z // 8))
             if cell in used:
                 continue
             used[cell] = True
             d = np.array([gx[r, c], gz[r, c]])
             d = -d / max(float(np.hypot(*d)), 1e-3)
-            n = (8 + 9 * rng.random()) / 2
+            n = (6 + 7 * rng.random()) / 2
             line(dark, [(x - d[0] * n, z - d[1] * n), (x + d[0] * n + rng.normal(), z + d[1] * n + rng.normal())])
         # open ground
         xs, zs, ix, iz = self.scatter(rng, 90000)
@@ -1294,7 +1309,7 @@ class Painter:
                 for a in (-0.55, -0.1, 0.4):
                     line(dark, [(x + a * 7 * k, z), (x + a * 13 * k, z - (8 - 5 * abs(a)) * k)])
         a, b = dark.astype(np.float32)[..., None] / 255, light.astype(np.float32)[..., None] / 255
-        a = a * (0.42 + 0.22 * self.steep[..., None])
+        a = a * (0.42 + 0.22 * self.steep[..., None]) * (1 - 0.3 * self.w["frost"][..., None])
         col = col * (1 - a) + col * 0.42 * a
         return (col * (1 - b * 0.3) + np.clip(col * 1.3 + 0.06, 0, 1) * b * 0.3).astype(np.float32)
 

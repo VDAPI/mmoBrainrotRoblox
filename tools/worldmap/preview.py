@@ -106,33 +106,6 @@ def view(painting, scale_img, result, extra):
     bg = cv2.warpAffine(src, M, (W * K, H * K), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=(0x3F, 0x39, 0x22))
     im = Image.fromarray(cv2.cvtColor(bg, cv2.COLOR_BGR2RGB)).convert("RGBA")
     at = lambda x, z: ((x - v["x"]) * s + W / 2, (z - v["z"]) * s + H / 2)
-    # the hunting grounds' ground
-    if result["tier"] >= 2:
-        veil = Image.new("RGBA", im.size, (0, 0, 0, 0))
-        d = ImageDraw.Draw(veil)
-        for m in result["shown"]:
-            if m["kind"] == "area" and m.get("good"):  # only the grounds made for the character are tinted
-                x0, y0 = at(m["rect"][0], m["rect"][1])
-                x1, y1 = at(m["rect"][2], m["rect"][3])
-                i = 5
-                c = BAND[m["band"]]
-                # a soft uneven stain of the level's colour, no frame
-                w, h = int((x1 - x0) * K / 4), int((y1 - y0) * K / 4)
-                gy, gx = np.mgrid[0:h, 0:w].astype(np.float32)
-                g = np.random.default_rng(sum(map(ord, m["key"]))).random((7, 7), np.float32)
-                g = cv2.resize(g, (w, h), interpolation=cv2.INTER_CUBIC) - 0.5
-                q = (np.abs(gx / w * 2 - 1) ** 3 + np.abs(gy / h * 2 - 1) ** 3) ** (1 / 3)
-                rest = np.clip((0.96 - q) / 0.2, 0, 1)  # nothing is left at the box's edge
-                q = q + g * 0.4
-                a = np.clip((0.95 - q) / 0.45, 0, 1) * rest
-                edge = np.exp(-((q - 0.80) / 0.055) ** 2) if m.get("good") else 0
-                a = np.clip(a * (50 if m.get("good") else 34) + edge * rest * 22, 0, 255).astype(np.uint8)
-                a = Image.fromarray(a).resize((w * 4, h * 4), Image.BICUBIC)
-                stain = Image.new("RGBA", a.size, hexa(c))
-                stain.putalpha(a)
-                veil.alpha_composite(stain, (max(round(x0 * K), 0), max(round(y0 * K), 0)),
-                                     (max(-round(x0 * K), 0), max(-round(y0 * K), 0)))
-        im.alpha_composite(veil)
     d = ImageDraw.Draw(im)
     for route in extra.get("route", []):
         pts = [at(*p) for p in route]
