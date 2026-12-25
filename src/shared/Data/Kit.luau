@@ -61,6 +61,9 @@ export type Variant = {
 	minRoom: number?,
 	-- 2026-12-23 (miasto R24): the colours of the meshes named `<...>_<word>__<Material>` by their word, over Data/KitColors
 	colors: { [string]: string }?,
+	-- 2026-12-25 (miasto R45): several such sets, one per slot by its place (Logic/KitPick): a street of one model whose
+	-- houses differ in plaster, roof and shutters
+	paints: { { [string]: string } }?,
 }
 
 export type Entry = {
@@ -141,6 +144,27 @@ type BlenderHouse = {
 	before: string,
 	fallback: Variant,
 }
+-- 2026-12-25 (miasto R45, the critic: "three identical houses in a row"): the city houses' paints, by the last word of
+-- the mesh's name: plaster and its dirty foot, roof tiles (thatch stays), shutters. The empty one = the model's own.
+local function housePaint(plaster: string, dirt: string, roof: string, ridge: string, shutters: string)
+	return table.freeze({
+		tynk = plaster,
+		brud = dirt,
+		dachowka = roof,
+		dach = roof,
+		listwy = ridge,
+		l = ridge,
+		okiennice = shutters,
+	}) :: { [string]: string }
+end
+local HOUSE_PAINTS: { { [string]: string } } = {
+	{},
+	housePaint("#C9A48C", "#A3826E", "#3F4650", "#2B3038", "#4A5A3C"), -- faded rose, slate, moss
+	housePaint("#A9AD93", "#888C75", "#5C3E36", "#432D27", "#6E4A2E"), -- sage, red-brown tiles, oak
+	housePaint("#D6B57C", "#AC9163", "#4B3A35", "#362A26", "#6B3533"), -- ochre, umber, wine
+	housePaint("#A3ABB0", "#82898E", "#54433B", "#3C302A", "#2F4652"), -- cool grey, clay, teal
+}
+
 local function blenderHouse(spec: BlenderHouse): Variant
 	local out: Variant = {
 		model = spec.before,
@@ -155,6 +179,7 @@ local function blenderHouse(spec: BlenderHouse): Variant
 		maxFront = spec.maxFront,
 		closed = true,
 		fallback = spec.fallback,
+		paints = HOUSE_PAINTS,
 	}
 	local lighter = table.clone(out)
 	lighter.model = spec.model

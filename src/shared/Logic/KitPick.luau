@@ -15,6 +15,7 @@ export type Choice = {
 	size: number,
 	yaw: number, -- degrees around the vertical axis
 	sink: number, -- fraction of the model's height below the slot's foot
+	colors: { [string]: string }?, -- the variant's `colors`, or the one of its `paints` for this place
 }
 
 -- the smallest a town tree shrinks to by a wall (of its variant's own least scale)
@@ -36,6 +37,17 @@ function KitPick.hash(key: string, x: number, z: number, salt: number?): number
 	mix(math.floor(z * 4))
 	mix(salt or 0)
 	return (h % 1000003) / 1000003
+end
+
+KitPick.PAINT_SALT = 38 -- of 400 tried, the fewest neighbours alike in the city (17 pairs of 119)
+
+-- The colours of `variant` standing at (x, z): its `paints` shared out by the place, the same on server and clients.
+function KitPick.paint(variant: Kit.Variant, x: number, z: number): { [string]: string }?
+	local paints = variant.paints
+	if not paints or #paints == 0 then
+		return variant.colors
+	end
+	return paints[1 + math.floor(KitPick.hash("paint", x, z, KitPick.PAINT_SALT) * #paints)]
 end
 
 -- The variants of a slot key on a biome (its own list, else the key's default list), or nil: no model, the
@@ -118,7 +130,14 @@ function KitPick.pick(
 		extra = math.min(extra, math.max(room / (chosen.reach * s), chosen.scale[1] * KitPick.SHRINK))
 	end
 	local yaw = if chosen.yaw then KitPick.hash(key, x, z, 3) * 360 else chosen.turn or 0
-	return { variant = chosen, fit = entry.fit, size = entry.size * s * extra, yaw = yaw, sink = chosen.sink or 0 }
+	return {
+		variant = chosen,
+		fit = entry.fit,
+		size = entry.size * s * extra,
+		yaw = yaw,
+		sink = chosen.sink or 0,
+		colors = KitPick.paint(chosen, x, z),
+	}
 end
 
 return KitPick
