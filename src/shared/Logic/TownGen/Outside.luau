@@ -574,6 +574,40 @@ local function merchantMeadow(ground: Ground): Build
 	}
 end
 
+-- miasto R37: the way out of the Merchant Gate: its lamps, and the town's banners on the outer wall either side
+local function merchantWay(city: any, ground: Ground, out: { Build })
+	local lit = table.clone(city)
+	lit.lamps = {}
+	for _, l in MerchantMeadow.lamps do
+		table.insert(lit.lamps, { x = l[1], z = l[2], rot = l[3] })
+	end
+	for _, b in Structures.lamps(lit, ground) do
+		table.insert(out, b :: any)
+	end
+	for _, z in MerchantMeadow.banners do
+		for i, a in city.wall do
+			local b = city.wall[i % #city.wall + 1]
+			if math.min(a[1], b[1]) < 440 or (a[2] - z) * (b[2] - z) >= 0 then
+				continue
+			end
+			local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+			local nx, nz = math.abs(b[2] - a[2]) / len, -(b[1] - a[1]) * math.sign(b[2] - a[2]) / len
+			local x = a[1] + (b[1] - a[1]) * (z - a[2]) / (b[2] - a[2])
+			local bp = Blueprint.new(6200 + math.round(z))
+			bp:beginKit("retain:banner", 0, 0, 0, 1, "shell")
+			bp:box(5, 11, 0.3, 0, 6.1, -0.4, { c = "#1E2A44", m = "Fabric", lod = "shell", col = false })
+			bp:endKit()
+			table.insert(out, {
+				name = "GateBanner",
+				bp = bp,
+				-- over the bank at the wall's foot; its back on the wall's upper face, clear of the plinth
+				at = { x = x + nx * 3.45, y = 4, z = z + nz * 3.45, rot = math.deg(math.atan2(-nx, -nz)) },
+				tag = "outside",
+			})
+		end
+	end
+end
+
 -- `on` (nil = the running place): the layout of the open world (the tools draw the prototype in Lune).
 function Outside.all(city: any, ground: Ground, on: boolean?): { Build }
 	local out: { Build } = {}
@@ -598,6 +632,7 @@ function Outside.all(city: any, ground: Ground, on: boolean?): { Build }
 	end
 	if on ~= false then
 		table.insert(out, merchantMeadow(ground))
+		merchantWay(city, ground, out)
 	end
 	forest(city, ground, out, on)
 	return out

@@ -593,6 +593,25 @@ end
 local ROADS = lines(roadList, function()
 	return "Ground"
 end)
+-- miasto R37 (2026-12-25, the critic: the city's cobbles stopped at the gate): each road's first studs beyond the wall
+-- are paved too, a little wider than the dirt road they pass into
+local WAY_OUT = 42
+local WAYS_OUT: { Shape } = {}
+for _, road in city.outside.roads :: { any } do
+	local line: { { number } } = road.pts
+	local pts: { { number } }, left, half = { line[1] }, WAY_OUT, road.w / 2 + 1
+	for k = 2, #line do
+		local a, b = line[k - 1], line[k]
+		local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+		local t = math.min(1, left / len)
+		table.insert(pts, { a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t })
+		left -= len
+		if left <= 0 then
+			break
+		end
+	end
+	table.insert(WAYS_OUT, { box = boxOf(pts, half), pts = pts, half = half, value = "Cobblestone" })
+end
 local CEMETERY: { Shape } = { { box = boxOf(city.cemetery, 0), poly = city.cemetery, half = 0, value = LAWN } }
 
 -- W28: the Ristalle's square (sand + stands) plus `margin` studs around it. The colosseum stands on its own stone
@@ -670,7 +689,7 @@ function TownTerrain.materialAt(
 	if math.abs(dWall - T.moat.center) < T.moat.half then
 		return "Mud"
 	end
-	local road = hit(ROADS, x, z)
+	local road = hit(WAYS_OUT, x, z) or hit(ROADS, x, z)
 	if road then
 		return road
 	end

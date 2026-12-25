@@ -9,6 +9,7 @@ local Furniture = require("@self/Furniture")
 local Gardens = require("@self/Gardens")
 local Graveyard = require("@self/Graveyard")
 local Greens = require("@self/Greens")
+local Floor = require("@self/Floor")
 local HouseSigns = require("@self/HouseSigns")
 local Houses = require("@self/Houses")
 local Outside = require("@self/Outside")
@@ -17,6 +18,7 @@ local Parts = require("@self/Parts")
 local Props = require("@self/Props")
 local Quays = require("@self/Quays")
 local Shore = require("@self/Shore")
+local CathedralGarden = require("@self/CathedralGarden")
 local Doors = require("@self/Doors")
 local Edges = require("@self/Edges")
 local Slopes = require("@self/Slopes")
@@ -41,6 +43,8 @@ TownGen.Quays = Quays
 TownGen.Shore = Shore
 TownGen.Doors = Doors
 TownGen.HouseSigns = HouseSigns
+TownGen.Floor = Floor
+TownGen.CathedralGarden = CathedralGarden
 TownGen.Edges = Edges
 TownGen.Specials = Specials
 TownGen.Structures = Structures
@@ -95,6 +99,8 @@ function TownGen.all(city: any, plan: Ground): { Build }
 			Edges,
 			Doors,
 			HouseSigns,
+			Floor,
+			CathedralGarden,
 			Slopes,
 		} :: { any }
 	do

@@ -13,6 +13,7 @@ KitShadow.MIN_SIDE = 2
 -- Words of a mesh's name (between "_") that mean a skin on another mesh. "fuga" (joints), "mgla" (mist) and Neon cast
 -- none since R14 (Util/KitAssets.paintNamed).
 KitShadow.SKIN = table.freeze({
+	ryp = true, -- miasto R37: the slabs in the Rynek's floor
 	mech = true,
 	mech2 = true,
 	moss = true,
