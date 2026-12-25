@@ -18883,3 +18883,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Chwyt broni, runda 3 (2026-12-25)
 - `Data/WeaponLooks`: włócznia w spoczynku skosem w górę przed sobą, kusze w obu rękach i prodem w dół (pole `lowered` usunięte), modele ciężkich kusz 3,4 zamiast 2,75. Sprawdzone w podglądzie `tools/anim/grip`, bez Studio.
+
+## Miasto R43 (2026-12-25)
+- `plan.py` (Rynek, ziemia pod Kuźnią), `TownSlopes.SCREE`, `TownFurniture.SCENES` (piekarz i ogródek), posadzka `city_rynek_floor_03` (do importu, art `rynek-podloga` v5). Podgląd w Blenderze, bez Studio.
