@@ -10,18 +10,20 @@ import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER, PI, DEEP = 'v3', math.pi, 0.4
+VER, PI, DEEP = 'v4', math.pi, 0.4
 arg = lambda n, d=None: sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
 rng = random.Random(37)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 SC = bpy.context.scene
 
 COL = {'plyty': '#9A978F', 'plyty_ciemne': '#7F7C76', 'ornament': '#5F5E5F'}  # v3: STYL's warm grey, no road markings on the cobbles
-LIMIT = {'ring': 700, 'kerb': 120, 'cross': 500, 'end': 40}
+LIMIT = {'ring': 700, 'kerb': 120, 'end': 40}
 MID = Vector((184, -45, 0))  # the floor's pivot: map x, -z
-# what stands on the square (map x, z, radius): no kerb under it (Data/Town furniture, PLAZA; 2026-12-25)
-THINGS = [(212, 84, 1.6), (210, 94, 8.2), (205, 115, 2.4), (206, 128.4, 3.5), (180, 126.6, 2.4), (168, 76, 8.8), (222, 118, 2.6),
-          (226, 42, 6.7), (236, 102, 12), (112, 77, 6.8), (109.4, 42, 2.4), (130.4, 3.3, 1), (127.8, 47.5, 1), (108, 47.5, 1)]
+FOUNT = (196, 56)           # map x, z: the Founder's Monument, the middle of the roundabout (v4, 2026-12-25)
+R_OUT = 30.0                # the round's outer edge; the kerb lies on it
+# the ways from the round (docs/miasto/tools/plan.py RONDO_PAVING): width, points from the monument outwards
+ARMS = [(12, [FOUNT, (262, 56)]), (8, [FOUNT, (228, 88)]), (10, [FOUNT, (196, 130)]), (8, [FOUNT, (160, 92), (160, 130)]),
+        (12, [FOUNT, (106, 56)]), (8, [FOUNT, (132, -8)]), (10, [FOUNT, (196, -40)]), (8, [FOUNT, (223, 29)])]
 
 
 def srgb(h):
@@ -137,32 +139,6 @@ def kerb():
         slab('ornament', [(X[i] + G, -0.8), (X[i + 1] - G, -0.8), (X[i + 1] - G, -0.27 - G), (X[i] + G, -0.27 - G)])
 
 
-def cross():
-    # a framed plate; in it an oval of two rings of wedges round a dark eye with a light rhombus
-    N, K = 12, 1.23
-    ov = lambda r, a: (r * math.cos(a), r * K * math.sin(a))
-    h = slab('ornament', [ov(1.25, 2 * PI * i / N) for i in range(N)], 0.12)
-    raw('plyty', [(0.66, 0, h + 0.035), (0, 0.98, h + 0.035), (-0.66, 0, h + 0.035), (0, -0.98, h + 0.035)], [[0, 1, 2, 3]])
-    for r0, r1, n, m, off in ((1.25, 2.6, 9, 'plyty_ciemne', 0.2), (2.6, 4.15, 13, 'plyty', 0.0)):
-        r0 += 2 * G
-        S = cuts(off, off + 2 * PI, n, 0.08)
-        for a, b in zip(S, S[1:]):
-            g0, g1 = G / r0, G / r1
-            slab(m, [ov(r0, a + g0), ov(r1, a + g1), ov(r1, (a + b) / 2), ov(r1, b - g1), ov(r0, b - g0)])
-    F, R = 0.65, 4.15 + 2 * G
-    X, Y = 5 - F - 2 * G, 6 - F - 2 * G
-    for sx in (1, -1):
-        for sy in (1, -1):
-            f = lambda P: [(sx * p[0], sy * p[1]) for p in P]
-            slab('plyty_ciemne', f([(X, 2.25), (X, Y), (1.85, Y)] + [ov(R, a) for a in (1.11, 0.95, 0.79, 0.63, 0.47)]))
-    for s in (1, -1):       # the frame: two long stones a side
-        c, d = rng.uniform(-0.8, 0.8), rng.uniform(-0.8, 0.8)
-        for u, v in ((-6, c - G), (c + G, 6)):
-            slab('ornament', [(s * 5, u), (s * 5, v), (s * (5 - F), v), (s * (5 - F), u)])
-        for u, v in ((-5 + F + 2 * G, d - G), (d + G, 5 - F - 2 * G)):
-            slab('ornament', [(u, s * 6), (v, s * 6), (v, s * (6 - F)), (u, s * (6 - F))])
-
-
 def end():
     # the stone that closes a kerb's free end
     slab('ornament', [(-0.95, -0.95), (0.95, -0.95), (0.95, 0.95), (-0.95, 0.95)], 0.2)
@@ -190,7 +166,7 @@ def flush(name):
 
 
 MODELS = {}
-for k_, fn in (('ring', ring), ('kerb', kerb), ('cross', cross), ('end', end)):
+for k_, fn in (('ring', ring), ('kerb', kerb), ('end', end)):
     rng.seed(37)
     fn()
     name_ = 'city_rynek_%s_01' % k_
@@ -229,56 +205,75 @@ if True:
         for c in r.children:
             c.hide_render = True
 
-    def put(k, x, z, yaw=0.0):
+    def put(k, x, z, yaw=0.0, sx=1.0):
         for c in MODELS[k].children:
             o = bpy.data.objects.new(c.name, c.data)
-            o.matrix_world = Matrix.Translation((x, -z, 0)) @ Matrix.Rotation(yaw, 4, 'Z')
+            o.matrix_world = Matrix.Translation((x, -z, 0)) @ Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Diagonal((sx, 1, 1, 1))
             SC.collection.objects.link(o)
             PLACED.append(o)
 
     for i in range(4):
-        put('ring', 176, 20, i * PI / 2)
-    put('cross', 204, 56)
-    count, ENDS = 0, []
-
-    def near_road(p, a, b, w):
-        d = b - a
-        return (p - (a + d * max(0, min(1, (p - a).dot(d) / d.length_squared)))).length < w
+        put('ring', *FOUNT, i * PI / 2)
     V2 = lambda x, z: Vector((x, -z))
-    X0 = V2(204, 56)
-    MAIN, SIDE = [V2(106, 56), V2(262, 56)], [V2(196, -40), V2(204, -26), X0, V2(160, 130)]
-    for a, b, w, other, ow in ((X0, V2(106, 56), 12, SIDE, 10.2), (X0, V2(262, 56), 12, SIDE, 10.2), (X0, V2(204, -26), 10, MAIN, 15.6),
-                               (X0, V2(160, 130), 10, MAIN, 15.6)):
-        d = (b - a).normalized()
-        n = Vector((-d.y, d.x))
-        for s in (1, -1):       # from the crossing outwards
-            t, runs = 6.0, []
-            while t <= (b - a).length - 5.9:
-                p = a + d * t + n * s * (w / 2 + 0.8)
-                E = [p + d * u for u in (-6, -3, 0, 3, 6)]
-                if all((e - V2(176, 20)).length > 30.9 for e in E) and not any(near_road(e, u, v, ow / 2) for e in E for u, v in zip(other, other[1:])) and not any(
-                        (e - V2(x, z)).length < q + 1 for e in E for x, z, q in THINGS):
-                    if runs and abs(runs[-1][-1] + 12 - t) < 0.01:
-                        runs[-1].append(t)
-                    else:
-                        runs.append([t])
-                    t += 12
-                else:
-                    t += 0.25
-            at = lambda u: a + d * u + n * s * (w / 2 + 0.8)
-            for run in runs:
-                if len(run) < 2:
-                    continue        # a lone stone line reads as a mistake
-                for u in run:
-                    put('kerb', at(u).x, -at(u).y, math.atan2(d.y, d.x) + (0 if s > 0 else PI))
-                    count += 1
-                for u in (run[0] - 6.95, run[-1] + 6.95):
-                    if u > 0.5 and all((at(u) - e).length > 2.2 for e in ENDS):     # one stone where two kerbs meet
-                        ENDS.append(at(u))
-                        put('end', at(u).x, -at(u).y, math.atan2(d.y, d.x))
-    print('KERBS', count)
+    O = V2(*FOUNT)
+    RK, HALF = R_OUT + 0.8, 0.95     # the middle line of the round's kerb; half an end stone
+    count, mouths = [], []
+
+    def line(a, b, side):
+        """Kerbs from a to b (between the end stones), stretched a little to fill the line; the dark edge to the way."""
+        d = b - a
+        ln = d.length - 2 * HALF
+        if ln < 1.5:
+            return
+        d.normalize()
+        n = max(1, round(ln / 12))
+        for k in range(n):
+            p = a + d * (HALF + ln * (k + 0.5) / n)
+            put('kerb', p.x, -p.y, math.atan2(d.y, d.x) + (0 if side > 0 else PI), ln / n / 12)
+            count.append(p)
+
+    def stone(p, d):
+        put('end', p.x, -p.y, math.atan2(d.y, d.x))
+    for w, pts in ARMS:
+        P = [V2(*q) for q in pts]
+        for s in (1, -1):
+            off, L = w / 2 + 0.8, []
+            D = [(q - p).normalized() for p, q in zip(P, P[1:])]
+            N = [Vector((-d.y, d.x)) * s for d in D]
+            L.append(O + D[0] * math.sqrt(RK * RK - off * off) + N[0] * off)      # on the round's kerb
+            for k in range(1, len(P) - 1):
+                L.append(P[k] + (N[k - 1] + N[k]) * (off / (1 + N[k - 1].dot(N[k]))))
+            L.append(P[-1] + N[-1] * off - D[-1] * HALF)
+            for k, p in enumerate(L):
+                stone(p, D[min(k, len(D) - 1)])
+            for p, q in zip(L, L[1:]):
+                line(p, q, s)
+            mouths.append(math.atan2(L[0].y - O.y, L[0].x - O.x) % (2 * PI))
+    # the round's kerb between the mouths of its ways: a row of long light stones, the dark edge is the ring's own
+    mouths.sort()
+    gaps = [(a, b) for a, b in zip(mouths, mouths[1:] + [mouths[0] + 2 * PI])]
+    mid = lambda t: any(abs((t - math.atan2(-(q[1][1][1] - FOUNT[1]), q[1][1][0] - FOUNT[0]) + PI) % (2 * PI) - PI) < 0.1 for q in ARMS)
+    rng.seed(41)
+    for a, b in gaps:
+        if mid((a + b) / 2):
+            continue                # a way's mouth stays open
+        a, b = a + (HALF + G) / RK, b - (HALF + G) / RK
+        n = max(1, round((b - a) * RK / 2.4))
+        S = cuts(a, b, n, 0.12)
+        r0, r1 = R_OUT + G, R_OUT + 1.55
+        for u, v in zip(S, S[1:]):
+            m, g0, g1 = 'plyty' if rng.random() > 0.2 else 'plyty_ciemne', G / r0, G / r1
+            slab(m, [O + Vector(pol(*q)) for q in ((r0, u + g0), (r1, u + g1), (r1, (u + v) / 2), (r1, v - g1), (r0, v - g0), (r0, (u + v) / 2))])
+    for m, (vv, ff) in GEO.items():
+        me = bpy.data.meshes.new('arc_ryp_%s__Slate' % m)
+        me.from_pydata(vv, [], ff)
+        o = bpy.data.objects.new('arc_ryp_%s__Slate' % m, me)
+        SC.collection.objects.link(o)
+        PLACED.append(o)
+    GEO.clear()
+    print('KERBS', len(count))
     # the whole floor as one model: one mesh per colour (42 kerbs and 4 quarters apart were 141 meshes in the game)
-    root = bpy.data.objects.new('city_rynek_floor_01', None)
+    root = bpy.data.objects.new('city_rynek_floor_02', None)
     SC.collection.objects.link(root)
     total, box = 0, []
     for m in COL:
@@ -307,7 +302,7 @@ if True:
         lo, hi, [(a + b) / 2 for a, b in zip(lo, hi)], [b - a for a, b in zip(lo, hi)]))))
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.5))
     ref = bpy.context.active_object
-    ref.name = ref.data.name = 'city_rynek_floor_01__ref'
+    ref.name = ref.data.name = 'city_rynek_floor_02__ref'
     bpy.ops.object.select_all(action='DESELECT')
     for o in (root, *root.children, ref):
         o.select_set(True)
@@ -331,10 +326,10 @@ if True:
     nt.links.new(mix.outputs[0], nt.nodes['Principled BSDF'].inputs['Base Color'])
     bpy.context.active_object.data.materials.append(gm)
     st, dk = material('stone', '#8E8C88'), material('dark', '#5E5C59')
-    prim(st, 48, 176, 20, 22, 0.25)
-    prim(dk, 32, 176, 20, 13, 2)
-    prim(st, 8, 176, 20, 4, 16)
-    prim(dk, 8, 176, 20, 2, 16, 16)
+    prim(st, 48, 196, 56, 22, 0.25)
+    prim(dk, 32, 196, 56, 13, 2)
+    prim(st, 8, 196, 56, 4, 16)
+    prim(dk, 8, 196, 56, 2, 16, 16)
     prim(dk, 8, 152, 59, 0.9, 5.2)               # the player's height
     SC.render.engine = 'CYCLES'
     SC.cycles.samples, SC.cycles.use_denoising = int(arg('--samples', 14)), True
@@ -351,8 +346,8 @@ if True:
     SC.collection.objects.link(sun)
     cam = SC.camera = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
     SC.collection.objects.link(cam)
-    CAMS = {'top': ((150, -150, 95), (182, -38, 0), 28), 'eye': ((130, -56, 7), (176, -20, 3), 17),
-            'ring': ((143, -52, 9), (158, -38, 0), 28), 'cross': ((190, -70, 10), (204, -56, 0), 26)}
+    CAMS = {'top': ((184, -200, 150), (186, -52, 0), 30), 'eye': ((122, -56, 7), (196, -56, 3), 17),
+            'ring': ((150, -92, 14), (180, -66, 0), 24)}
     for s in SHOTS:
         p, t, f = CAMS[s]
         cam.location, cam.data.lens = p, f

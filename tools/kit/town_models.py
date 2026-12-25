@@ -1698,7 +1698,7 @@ PLAC_WAYS = [
     (lambda x, y: y, lambda x, y: abs(x), 6.0,
      # up the seven steps to the landing over the hill, then down the lawn
      [(26.0, -0.7), (28.0, 0.2), (30.0, 1.6), (32.0, 3.1), (34.0, 4.2), (35.0, 5.0), (36.0, 5.15), (38.0, 5.45),
-      (40.0, 5.4), (44.0, 4.0), (50.0, 1.0), (54.0, -0.5)]),
+      (40.0, 5.4), (42.0, 4.9), (46.0, 3.2), (50.0, 1.3), (54.0, -0.4)]),
 ]
 
 
@@ -1869,7 +1869,7 @@ KIT = {
     **{'city_%s_lt_01' % k: 'domy-boki v3_city_%s_lt_01.glb' % k
        for k in ('corner', 'patrician', 'townhouse_2f', 'townhouse_3f', 'townhouse_narrow')},
     # miasto R37 (2026-12-25)
-    'city_rynek_floor_01': 'rynek-podloga v3_floor.glb',
+    'city_rynek_floor_02': 'rynek-podloga v4_floor.glb',
     # miasto R35 (2026-12-25)
     **{'city_wares_%s_01' % k: 'towary v2_%s.glb' % k for k in ('cloth', 'veg', 'pottery', 'spices')},
     'city_yard_forge_01': 'przedpola v3_forge.glb',

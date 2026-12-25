@@ -60,8 +60,8 @@ describe("The first spring in Vaelthorn (S105 G-T2..G-T5)", function()
 		end
 		-- R06 (plan B): the market square moved to the east bank
 		-- R09 (2026-12-17): 10 studs off the Founder's Monument's paving (Spring.WELL_R 19.5), no longer the fountain's
-		expect(Spring.MAYPOLE.x).toBe(188)
-		expect(Spring.MAYPOLE.z).toBe(48)
+		expect(Spring.MAYPOLE.x).toBe(172)
+		expect(Spring.MAYPOLE.z).toBe(36) -- 2026-12-25: the Monument on the crossing
 		expect(a[1].name).toBe("Spring_Maypole")
 		expect(a[2].name).toBe("Spring_Wreath")
 	end)

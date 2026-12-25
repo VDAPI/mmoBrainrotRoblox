@@ -395,7 +395,7 @@ MODELS = [
     # the generator's fountain (its fallback: `props` drops the "fountain" build while the model is imported). Its
     # main stairs with the fire baskets and the compass rose (Blender -Y) face west, to the spawn and the Merchants'
     # Bridge; its paving disc (top 0.05) lies on the square (3). Its own benches and lanterns: the plan's go.
-    dict(id="pomnik", model="city_monument_01", x=176, z=20, rot=90, blend=6, y=3, props=["fountain"], noSign=True,
+    dict(id="pomnik", model="city_monument_01", x=176, z=20, rot=90, blend=6, y=3, moved=dict(x=196, z=56), props=["fountain"], noSign=True,
          note="the Founder's Monument, the fountain in the middle of the Rynek, its main stairs west to the spawn"),
     # 2026-12-22 (R12, owner 100): the guardhouse of the Town Watch (miasto.wartownia v3) by the Merchants' Gate and the
     # City Granary (miasto.spichlerz v3) in the lower town, both in place of the generator's specials (their fallback
@@ -427,8 +427,8 @@ MODELS = [
          noSign=True, note="the Board under the Antlers on the north side of the market"),
     # 2026-12-17 (owner: "Mistrz Portali Teodor powinien być na głównym dziedzińcu"; the Rynek "przestrzenny i pusty"):
     # the Ring of the Waystones with Teodor moves from the Merchants' Gate to the Rynek's east side, its stairs west
-    dict(id="kamienie", model="city_waystones_01", x=234, z=16, rot=90, blend=6,
-         sign=(11.5, -18.5), note="the Ring of the Waystones on the Rynek east of the fountain, its stairs west"),
+    dict(id="kamienie", model="city_waystones_01", x=234, z=16, rot=90, blend=6, moved=dict(rot=135),
+         sign=(11.5, -18.5), note="the Ring of the Waystones on the Rynek north-east of the fountain, its stairs to it"),
     dict(id="hala", model="city_clothhall_01", x=20, z=-8, rot=270, blend=6, special=(58, 22, 0, 0), **{"raise": True},
          note="the Cloth Hall on the Isle, its arcade south to the market of the stalls"),
     dict(id="swiatynia", model="city_cathedral_01", x=-128, z=-12, rot=180, blend=1.5, special=(34, 60, 0, 10.75),
@@ -466,15 +466,19 @@ MODELS = [
          clip=True, signpost=True, note="the Trial Yard by the Courtyard of the Iron Oath, its gate east to Rycerska"),
 ]
 MODEL = {m["id"]: m for m in MODELS}
+def settle(m):
+    geo = GEO[m["model"]]
+    ax, az = model_point(m, geo["arrive"][0], geo["arrive"][1])
+    m["arrive"] = (ax, az)
+    if "y" not in m:
+        m["y"] = round(height_at(ax, az) - geo["arrive"][2], 1)
+    m["core_poly"] = model_core(m)
+    m["box_poly"] = model_box(m)
+    m["grid_poly"] = model_grid(m)
+
+
 for _m in MODELS:
-    _geo = GEO[_m["model"]]
-    _ax, _az = model_point(_m, _geo["arrive"][0], _geo["arrive"][1])
-    _m["arrive"] = (_ax, _az)
-    if "y" not in _m:
-        _m["y"] = round(height_at(_ax, _az) - _geo["arrive"][2], 1)
-    _m["core_poly"] = model_core(_m)
-    _m["box_poly"] = model_box(_m)
-    _m["grid_poly"] = model_grid(_m)
+    settle(_m)
 MODEL_CORES = unary_union([m["core_poly"] for m in MODELS])
 MODEL_GRIDS = unary_union([m["grid_poly"].buffer(m["blend"]) for m in MODELS])
 
@@ -762,7 +766,7 @@ def _boulders():
 
 MAGE_BOULDERS = _boulders()
 
-FOUNTAIN = (176, 20)  # R09: the Founder's Monument stands here (MODELS `pomnik`); the generator's fountain is its fallback
+FOUNTAIN = (196, 56)  # 2026-12-25: where the ways cross (was 176, 20); R09: the Founder's Monument stands here (MODELS `pomnik`); the generator's fountain is its fallback
 WELLS = [(300, 180), (-300, 110), (-200, 260), (-380, -110), (104, 292), (238, 100)]
 # 2026-12-22 (R16): the well of the upper town's west stood where the Trial Yard's gate is now: exported beside its walk
 # (the gardens, fillers and greens are still laid round the old place, so the rest of the city stays)
@@ -774,15 +778,38 @@ WELLS_MOVED = {(-380, -110): (-362, -118)}
 # stone planters, benches, a cart with barrels and crates, a well (WELLS), off the walks.
 # 2026-12-24 (night tests in the game): Limestone reads as beach sand in Studio: the walks, the market and the
 # cathedral's and the Champions' squares are cobbled like the rest (the walks stay listed: the furniture keeps off them).
+# the walks as they were before the roundabout (2026-12-25): the houses, gardens, fillers and greens are still laid round
+# them and round the Monument's old spot, so the rest of the city stays; the export takes finish()
 PAVING = [
-    # R26 (the critic: "the whole lower third is bare cobbles"): the walks and a ring round the Monument in the lanes'
-    # flagstones, so the square reads as ways and quarters
     dict(mat="Pavement", pts=[(106, 56), (262, 56)], w=12),
-    # R09: bends east round the Founder's Monument's paving (r 22 with the compass rose's points)
     dict(mat="Pavement", pts=[(196, -40), (204, -26), (204, 56), (160, 130)], w=10),
-    dict(mat="Pavement", poly=[(round(176 + 30 * math.cos(k * math.pi / 12), 1),
-                                round(20 + 30 * math.sin(k * math.pi / 12), 1)) for k in range(24)]),
 ]
+RONDO_PAVING = [
+    # R26: the walks in the lanes' flagstones, so the square reads as ways and quarters. 2026-12-25 (the owner: "the
+    # fountain in the very middle of the ways, a roundabout with clean joints"): the Monument stands on the crossing of
+    # the Merchants' Bridge - Kupiecka and Turniejowa - Spichrzowa, a round of paving about it and the ways from the
+    # round like spokes; the stone drawing over them is art rynek-podloga (the same ways: build.py ARMS)
+    dict(mat="Pavement", pts=[(106, 56), (262, 56)], w=12),
+    dict(mat="Pavement", pts=[(196, -40), (196, 130)], w=10),
+    dict(mat="Pavement", pts=[(132, -8), (196, 56)], w=8),  # the pawnshop
+    dict(mat="Pavement", pts=[(223, 29), (196, 56)], w=8),  # the Ring of the Waystones
+    dict(mat="Pavement", pts=[(228, 88), (196, 56)], w=8),  # the inn's garden
+    dict(mat="Pavement", pts=[(196, 56), (160, 92), (160, 130)], w=8),  # Ulica Młyńska
+    dict(mat="Pavement", poly=[(round(FOUNTAIN[0] + 31 * math.cos(k * math.pi / 18), 1),
+                                round(FOUNTAIN[1] + 31 * math.sin(k * math.pi / 18), 1)) for k in range(36)]),
+]
+
+
+def finish():
+    """After the lots, gardens, fillers and greens are laid (export.py): the models with `moved` go to their new spots
+    and the Rynek takes the walks of its roundabout."""
+    PAVING[:] = RONDO_PAVING
+    for m in MODELS:
+        if "moved" in m:
+            m.update(m.pop("moved"))
+            settle(m)
+
+
 # 2026-12-24 (the critic's review): cobbles right up to the gates' passages and the first steps of the big buildings,
 # where the streets ended in grass or a dirt alley; exported after the paving, laid over everything (the lots and
 # gardens do not know them: tests/townterrain.spec checks that no lamp, house or bench stands on them).
@@ -830,11 +857,10 @@ APPROACHES = [
 PLAZA = [
     # R09: the three benches round the fountain went (on the Founder's Monument's axes, before its stairs; it has
     # eight benches of its own)
-    dict(kind="planter", x=214, z=-8), dict(kind="planter", x=214, z=40),
-    dict(kind="planter", x=256, z=-8), dict(kind="planter", x=256, z=40),
-    dict(kind="planter", x=118, z=4), dict(kind="planter", x=118, z=34),
-    # R32: the south pair (118, 122 and 178, 122) moved to the bare paving between the Monument and the start
-    dict(kind="planter", x=146, z=-2), dict(kind="planter", x=146, z=42),
+    # 2026-12-25: round the roundabout, between its ways (r 37)
+    dict(kind="planter", x=210.2, z=21.8), dict(kind="planter", x=230.2, z=41.8), dict(kind="planter", x=181.8, z=21.8),
+    dict(kind="planter", x=161.8, z=41.8), dict(kind="planter", x=161.8, z=70.2), dict(kind="planter", x=181.8, z=90.2),
+    dict(kind="planter", x=256, z=-8),
     dict(kind="Cart", x=250, z=78, rot=90), dict(kind="Barrels", x=252, z=122, rot=0),
     dict(kind="Crates", x=222, z=118, rot=0),
     # 2026-12-24 (the critic: "a bare plain"): the inn's roofed tables and hucksters' goods in the south-east quarter,

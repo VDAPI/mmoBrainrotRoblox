@@ -18883,6 +18883,9 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Rośliny przy stadach są niskie (`Logic/LowCover`), żeby nie zasłaniały potworów.
 - W zasięgu 300 studów od takiego stada stoi najwyżej 75 potworów, a najgęstsze miejsce świata się nie zmieniło. `MonsterBudget.plan` przy 30 graczach: 0,85 → 0,89 ms (Lune). Bez Studio.
 
+
+## Miasto: rondo na Rynku (2026-12-25)
+- `docs/miasto/tools/plan.py` (`moved`, `RONDO_PAVING`, `finish`), art `rynek-podloga` v4 (`city_rynek_floor_02`, do importu), `TownGen/Floor`, `TownFurniture.SCENES`, `RoadNet` (ring i odejścia), `QuestPlaces` (eskorta do Katedry), `FilmScenes` (Rynek). Krąg Kamieni obrócony schodami do ronda. Podgląd tylko w Blenderze, bez Studio.
 ## Wczytywanie w porcjach (2026-12-25)
 - `Util/Pace` (przerwy), `Util/Loader` (po każdym module i `Init`, liczy błędy, `Last`), `Pace.tick()` na końcu 11 modułów z najdłuższych łańcuchów `require` (lista `MODULES` w `tests/pace.spec`).
 - `client/init.client` daje ekranowi wczytywania znaki życia (atrybuty gracza), `first/Gate` ma przycisk (`setAction`), `first/Loading` komunikat i ponowne wejście. Bez Studio.

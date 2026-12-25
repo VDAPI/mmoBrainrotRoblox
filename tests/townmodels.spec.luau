@@ -351,12 +351,16 @@ describe("The Founder's Monument", function()
 		for i, mk in city.market or {} do
 			off(`market {i}`, mk.x, mk.z, 24)
 		end
-		for i, pv in city.paving do
-			if pv.pts then
-				local d = TownGeom.lineDist(pv.pts, m.x, m.z)
-				expect({ i, d - pv.w / 2 >= 22 }).toEqual({ i, true })
+		-- 2026-12-25 (the owner): it stands where the ways of the square cross: every walk of the Rynek's paving comes
+		-- to its middle, one from each side of the square at least
+		local ways = 0
+		for _, pv in city.paving do
+			if pv.pts and pv.mat == "Pavement" then
+				expect(TownGeom.lineDist(pv.pts, m.x, m.z) < 0.1).toBe(true)
+				ways += 1
 			end
 		end
+		expect(ways >= 5).toBe(true)
 	end)
 end)
 

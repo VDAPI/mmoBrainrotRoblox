@@ -9131,6 +9131,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   z drużyny losuje łup osobno; najwyższa rzadkość x2,5. Pula drużynowa bez zmian. Bez Auto Polowania i poleceń w portalu.
 - 2026-12-25 (potwory): właściciel chce potworów z każdej strony, poza terenami użytkowymi. Otwarty teren ma luźne stada po 2–3 (`Data/Wilds`), 44 study od pól; pola, wsie, NPC, postoje, drogi i łowiska są od nich wolne. Trasy są policzone z góry (`Data/WildRoutes`), więc start gry za nie nie płaci. Bór, Pustkowia i Szczyty czekają na powiększony teren.
 
+
+- 2026-12-25 (Rynek, właściciel: „główna fontanna na samym środku ścieżek, okrągłe rondo, czyste połączenie”): Pomnik Założyciela stoi na skrzyżowaniu
+  (196, 56), wokół ring z płyt i 8 prostych odejść z krawężnikami. Domy i ogrody miasta zostają: `plan.py` układa je po staremu, a `finish()` przestawia Rynek na końcu.
+  „Idź do” obchodzi fontannę po ringu (`RoadNet`).
 - 2026-12-25 (podglądy postaci): światło pada od strony kamery i idzie za nią przy obracaniu (`Components/FigureLight`, `PreviewTurn.Lit`), jedna wartość dla kreatora,
   wyboru postaci, garderoby, okna ekwipunku i ramki gracza; dawne stałe światło padało od tyłu głowy.
 - 2026-12-25 (potwory, przed publikacją): przemytnik ma kolory bandyty, bez przebarwienia (malowało całą postać na bladoniebiesko). Tekstury, której silnik nie umie zabarwić, wariant już nie traci; płaski kolor zostaje tylko u czarnego niedźwiedzia (`flat`).
