@@ -29,6 +29,7 @@ local Shared = ReplicatedStorage.Shared
 local Analytics = require(script.Parent.Parent.Analytics)
 local AutoGrind = require(Shared.Logic.AutoGrind)
 local AutoPotion = require(Shared.Logic.AutoPotion)
+local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
 local ChestLogic = require(Shared.Logic.Chests)
 local Chests = require(Shared.Data.Chests)
 local Clock = require(Shared.Util.Clock)
@@ -318,6 +319,7 @@ local function openChest(player: Player, key: string, shown: number): (boolean, 
 	local now = os.time()
 	local list = ChestLogic.outcomes(chest, {
 		classId = char.class,
+		sex = CharacterLook.fitOf(char.look),
 		owned = data.cosmetics.owned,
 		pets = data.pets.owned,
 		mounts = char.mounts.owned,

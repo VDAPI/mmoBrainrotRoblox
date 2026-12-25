@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Cards = require(script.Parent.Cards)
+local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
 local ChestFigure = require(script.Parent.Parent.Parent.Components.ChestFigure)
 local ChestLogic = require(ReplicatedStorage.Shared.Logic.Chests)
 local ChestOutcome = require(script.Parent.Parent.Parent.ChestOutcome)
@@ -66,6 +67,7 @@ local function live(scope: Scope): Live
 	local autoPotion = State.Value({ "account", "autoPotion" })
 	local mounts = State.Value({ "character", "mounts", "owned" })
 	local class = State.Value({ "character", "class" })
+	local look = State.Value({ "character", "look" })
 	local shards = State.Value({ "account", "dragonShards" })
 	local limits = State.Value({ "account", "shopLimits" })
 	-- nil while unknown = restricted, like the server (PlayerPolicyService)
@@ -80,6 +82,7 @@ local function live(scope: Scope): Live
 		context = scope:Computed(function(use): ChestLogic.Context
 			return {
 				classId = use(class),
+				sex = CharacterLook.fitOf(use(look)),
 				owned = tableOr(use(owned)),
 				pets = tableOr(use(pets)),
 				mounts = tableOr(use(mounts)),
