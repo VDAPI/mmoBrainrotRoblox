@@ -25,6 +25,7 @@ local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local Npcs = require("../src/shared/Data/Npcs")
 local Outposts = require("../src/shared/Data/Outposts")
 local DrawnGround = require("./DrawnGround")
+local ModelFloor = require("./ModelFloor")
 local PREPARED = require("./fixtures/preparedModels")
 local SpawnerPlan = require("../src/shared/Logic/SpawnerPlan")
 local Spawns = require("../src/shared/Data/Spawns")
@@ -274,9 +275,9 @@ describe("World models: placements", function()
 		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads;
 		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation; the wagons of the Fisher's
 		-- Haven and the Mill Village
-		-- 2026-12-24: and the dressing of twenty-nine of them, one placement a place (95 pieces)
-		expect(#WorldModelsData.placements).toBe(47 + 29 + prepared())
-		expect(#everything - #active).toBe(95)
+		-- 2026-12-24: and the dressing of twenty-eight of them, one placement a place (91 pieces)
+		expect(#WorldModelsData.placements).toBe(47 + 28 + prepared())
+		expect(#everything - #active).toBe(91)
 		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2 + prepared())
 		-- 2026-12-23: every model waiting for its rating is in the fixture, its file not among those to import
 		local wired: { [string]: boolean } = {}
@@ -2742,46 +2743,73 @@ describe("the ladders of the world's models", function()
 	end)
 end)
 
-describe("the Heart Tree's great roots", function()
-	it("stop a player where they lie on the ground, the ways under them and to the door open", function()
+-- 2026-12-24 (v03): the hollow trunk, the ways under the roots, the stair and the gallery round the tree
+describe("the Heart Tree", function()
+	-- the path from point to point, walked along its middle and `side` studs either side of it
+	local function walked(points: { { number } }, from: number, side: number): string
 		local geo = WorldModelsData.geo.world_heart_tree_01 :: any
-		local function solid(x: number, y: number): boolean
-			for _, c in geo.collide do
-				if c.z[2] < 2 then
-					continue -- the landing
-				end
-				if c.kind == "cyl" then
-					if math.sqrt((x - c.c[1]) ^ 2 + (y - c.c[2]) ^ 2) < c.r then
-						return true
-					end
-					continue
-				end
-				local a = math.rad(c.yaw or 0)
-				local dx, dy = x - (c.x[1] + c.x[2]) / 2, y - (c.y[1] + c.y[2]) / 2
-				local u, v = dx * math.cos(a) + dy * math.sin(a), dy * math.cos(a) - dx * math.sin(a)
-				if math.abs(u) < (c.x[2] - c.x[1]) / 2 and math.abs(v) < (c.y[2] - c.y[1]) / 2 then
-					return true
-				end
+		local ends = {}
+		for _, off in { 0, -side, side } do
+			local line = {}
+			for i, p in points do
+				local a, b = points[math.max(i - 1, 1)], points[math.min(i + 1, #points)]
+				local dx, dy = b[1] - a[1], b[2] - a[2]
+				local d = math.sqrt(dx * dx + dy * dy)
+				line[i] = { p[1] - dy / d * off, p[2] + dx / d * off }
 			end
-			return false
+			local z, why = ModelFloor.walk(geo, line, from, 2.2)
+			table.insert(ends, if z then string.format("%.0f", z) else why)
 		end
-		-- direction, a point in the knee, the arch's middle, a point in the foot (studs from the trunk's middle)
-		for _, r in { { 43.5, 38, 52, 64 }, { 89.5, 38, 53, 66 }, { 156.1, 38, 51, 61 }, { -162.8, 38, 50, 59 } } do
-			local a = math.rad(r[1])
-			local name = `root {r[1]}`
-			expect(`{name} knee {solid(math.cos(a) * r[2], math.sin(a) * r[2])}`).toBe(`{name} knee true`)
-			expect(`{name} foot {solid(math.cos(a) * r[4], math.sin(a) * r[4])}`).toBe(`{name} foot true`)
-			-- across under the arch
-			for s = -14, 14 do
-				local x, y = math.cos(a) * r[3] - math.sin(a) * s, math.sin(a) * r[3] + math.cos(a) * s
-				expect(`{name} arch {s} {solid(x, y)}`).toBe(`{name} arch {s} false`)
+		return table.concat(ends, " | ")
+	end
+	local function arc(from: number, to: number, r: number): { { number } }
+		local out = {}
+		for i = 0, 40 do
+			local a = math.rad(from + (to - from) * i / 40)
+			-- (the trunk's axis at the gallery's height)
+			out[i + 1] = { 3.82 + math.cos(a) * r, 2.01 + math.sin(a) * r }
+		end
+		return out
+	end
+
+	it("is walked through: in at the north door, round the heart, out at the south gate", function()
+		expect(walked({ { 0, -60 }, { 0, -20 }, { -6, -10 }, { -12, 2 }, { -6, 14 }, { 0, 22 }, { 0, 60 } }, 0, 1.5)).toBe(
+			"0 | 0 | 0"
+		)
+		expect(walked({ { 0, -60 }, { 0, -20 }, { 6, -10 }, { 12, 2 }, { 6, 14 }, { 0, 22 }, { 0, 60 } }, 0, 1.5)).toBe(
+			"0 | 0 | 0"
+		)
+	end)
+
+	it("lets a player under every great root", function()
+		-- each way round a root: from one side, under the arch, out on the other
+		for name, line in
+			{
+				west = { { 40, 32 }, { 30, 41 }, { 25, 38.5 }, { 18, 38.5 } },
+				southEast = { { -43, 30 }, { -47, 21 }, { -50, 12 } },
+				east = { { -51, 10 }, { -51, 1 }, { -50, -8 } },
+				northEast = { { -48, -17 }, { -43, -26 }, { -38, -34 } },
+			}
+		do
+			expect(`{name}: {walked(line, 0, 1.5)}`).toBe(`{name}: 0 | 0 | 0`)
+		end
+	end)
+
+	it("is climbed: the whole stair, then the gallery round to the balcony over the south gate", function()
+		local stairs = WorldModelsData.geo.world_heart_tree_01.collide :: { any }
+		local line = {}
+		for _, c in stairs do -- (the stair's slopes, in their order: ramps 5.6 .. 5.8 wide)
+			if c.kind == "ramp" and math.abs((c.x[2] - c.x[1]) - 5.7) < 0.15 then
+				table.insert(line, { (c.x[1] + c.x[2]) / 2, (c.y[1] + c.y[2]) / 2 })
 			end
 		end
-		for y = -80, -22 do
-			for x = -7, 7 do
-				expect(`door {x} {y} {solid(x, y)}`).toBe(`door {x} {y} false`)
-			end
+		expect(#line >= 9).toBe(true)
+		local first, second = line[1], line[2]
+		table.insert(line, 1, { first[1] * 1.6 - second[1] * 0.6, first[2] * 1.6 - second[2] * 0.6 })
+		for _, p in arc(-58, -280, 21.5) do
+			table.insert(line, p)
 		end
+		expect(walked(line, 0, 1.8)).toBe("28 | 28 | 28")
 	end)
 end)
 

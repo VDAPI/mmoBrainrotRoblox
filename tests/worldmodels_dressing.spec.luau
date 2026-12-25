@@ -41,7 +41,7 @@ local FIRES = { zarnik = true, zarzewie = true, palenisko = true, misa = true }
 -- Another model reaching this far from its middle at most (the largest places: 200).
 local FAR = 260
 -- Every piece standing (pinned: a phone pays for each).
-local PIECES = 95
+local PIECES = 91
 
 type Host = { entry: any, pieces: { any }, ox: number, oz: number }
 
