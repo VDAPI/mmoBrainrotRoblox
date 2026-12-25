@@ -18766,3 +18766,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Lagi, noc 2026-12-25: poprawki po pomiarze A3
 - Rzadsze pozy dalekich czworonogów (`AnimationController`), tańsze pozy (`Logic/QuadPose`), pamięć kosztów paska umiejętności (`SkillController`, `UI/State.Version`), rzadszy materiał dalekich strojów (`ClothController`, `Config.Cloth`). Bez przeglądu w Studio; pomiar przed i po robi laptop.
 - Po A5 i `ui_ab`: mniej pracy HUD w spoczynku (`Hud/Minimap` strzałka, `Hud/PvpToggle`, `UI/State.BuildVersion`), sondy `picture_state.luau` (czy obraz drożeje z czasem), `shadow_ab.luau` (cienie miasta), `script_profile.luau` mówi, kto zleca pracę Fusion; fałszywe ostrzeżenie o braku listy postaci (`CharacterSelect`), sonda `tools/diag/ui_ab.luau`. Bez przeglądu w Studio.
+
+## Lagi, 2026-12-25: praca bez potrzeby (profil jaskini na 815)
+- `Animation/ExternalTime` w paczce Fusion (pilnuje `tests/fusionpatch.spec`), `ClothController`, `TownFxController`, `TargetController.hoverStep`, `UI/HudAnchors`. Bez pomiaru w Studio.
