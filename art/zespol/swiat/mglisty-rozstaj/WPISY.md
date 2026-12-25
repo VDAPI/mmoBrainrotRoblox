@@ -1,3 +1,34 @@
+# Wpisy do plików wspólnych: swiat.mglisty-rozstaj v02 (2026-12-24)
+
+Poprawka po ocenie krytyków. Początek, obrót, skala i poziom gruntu bez zmian; drogi, wejścia, koła placu i Elity,
+Jorund i strażnik zostają na swoich miejscach. Opis v01 niżej dalej obowiązuje poza tym, co tu zmienione.
+
+## Co nowego
+- **Kamienny Przewodnik** (grupa `przewodnik`) na wysepce skrzyżowania: ogromny zakapturzony wędrowiec z kamienia
+  (35 st.), pusty czarny kaptur z dwoma zimnymi światłami, w prawej ręce kostur, a na jego czubku stoi wielka latarnia
+  (razem 47 st.), na lewej dłoni zimny płomień. Patrzy na wschodnią drogę; na plecach ma nosidło handlarza z dwiema
+  półkami latarni, więc ma co pokazać też drodze zachodniej. Widać go z każdej z czterech dróg.
+- Dawny totem z sową (kwestia strażnika Zbyszka mówi o sowie na drogowskazie) stoi mniejszy (19 st.) przy placu,
+  Blender (−13, −14). Ramiona jak w v01: każde na innej wysokości, jednostronne, wznoszą się.
+- **Drogi** z wytartych płyt, gęstych przy skrzyżowaniu; 10 starych kamieni milowych z kreskami, na pięciu latarenki.
+- **Latarnie zimne** (`zimne` #A9E4F2, Neon); ciepłe zostały tylko przy schronieniu podróżnych. Wszystkie stoją.
+- **Podwórze kultystów** za kręgiem kamieni, na gruncie gry: dwa klepiska ze spiralą płyt i zimnych znaków (plac
+  r 26 i koło Elity r 19 wolne), 11 zakapturzonych strażników z latarniami w dłoniach (jeden bez głowy, dwóm zgasły),
+  **stos skradzionych latarni** na wyrwanych kamieniach milowych, **tron starszego** za Elitą, trzy jodły i suche drzewo.
+- **Wrak karawany** przy wschodniej drodze: wóz na złamanym kole, kufry, beczka, kapelusz, latarnia na skrzyni.
+- Drobne błędy v01: przewrócony menhir nie wisi już poza tarasem, stos drewna ma podmurówkę.
+
+## Technicznie
+- 31 973 trójkątów, 18 obiektów (największa siatka 3 500 po złączeniu w grze), obrys x −68.4…161.5, y −69.2…104.3, wys. 48.3.
+- `teren_podworza.json`: grunt gry wokół modelu (zrzut `world_audit`, co 2 st.), z niego `T(x, y)` stawia podwórze.
+  Po zmianie `flats` podwórza w `Data/Terrain/duskwood` trzeba go zrobić od nowa, inaczej strażnicy zawisną.
+- W grze (commit „wiring”): kolizje `crossroads_collision` (wał gęściej, stopy mniej grzęzną), `clears` dla wraku,
+  stosu, tronu i strażników, z `DuskwoodGen/Crossroads` wychodzą kamienie runiczne, dwa sztandary i ołtarz podwórza
+  (zastępuje je model); namioty, krąg rytualny, gniazdo węży i ognik zostają.
+- Światła: latarnia Przewodnika (3.7, −4.1, 42.5) zasięg 45, reszta w specyfikacji modelu w `tools/kit/world_models.py`.
+
+---
+
 # Wpisy do plików wspólnych: swiat.mglisty-rozstaj v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu
