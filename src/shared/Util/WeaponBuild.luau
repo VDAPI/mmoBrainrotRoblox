@@ -333,6 +333,8 @@ function WeaponBuild.attach(
 		else buildFromParts(look, accent, anchor, grip, name)
 	held:SetAttribute("WeaponType", weaponType)
 	held:SetAttribute("Accent", accent) -- rarity colour (trail)
+	-- the real model's name, for its marks (Data/WeaponWork.models)
+	held:SetAttribute("WeaponModel", if source and modelId then WeaponLooks.assets[modelId].model else nil)
 	held.Parent = model
 	return held
 end
