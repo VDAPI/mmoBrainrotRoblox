@@ -9061,3 +9061,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   stawia `Logic/TwoHands` (`Mount.second`). Środek dłoni liczy `Util/ArmFrames.palm`: między stawem nadgarstka a końcem dłoni (dotąd wychodził w przedramieniu).
 - Tarcza siedzi na przedramieniu (`Mount.on`), księga, kula i relikwia na pięści, kołczan za plecami od powierzchni tułowia. Przy ciosie druga ręka zostaje na miejscu.
 - `WeaponLooks.IMPORT_YAW` = 180: import obraca broń o pół obrotu (na kadrach tarcze pokazywały pasek, a trzonek topora 10 wisiał obok dłoni). Krawędź broni idzie teraz w dół dłoni (`x = "-Y"`), więc ostrze prowadzi cięcie, a wygląd się nie zmienia.
+
+## 2026-12-25 sceny do filmów na jedną komendę
+- `/film <numer>` ustawia i odgrywa całą scenę (`Data/FilmScenes`, 15 scen): miejsce, pora, przeciwnicy lub boss, figury, kamera, plansza z numerem ujęcia. `r` powtarza, `next` puszcza następną, `stop` przywraca postać właściciela na miejsce. Jego postać nie jest przebierana, tylko niewidoczna na jego ekranie.
+- Figury buduje serwer (tylko on może), a rusza nimi klient z jednego zegara (`Logic/FilmStage`), więc każde ujęcie sceny pokazuje tę samą akcję, a ruch nie idzie przez sieć. Tłum najwyżej 18 osób, bez dwóch takich samych.
+- Ciosy figur pokazują tylko liczby (`CombatService.QueueFx`); potwory padają bez zabójcy: scena nie daje EXP, łupu ani nagród. W scenach z interfejsem (13-15) gra sam właściciel i to, co zabije, liczy się normalnie.

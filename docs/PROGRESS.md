@@ -246,6 +246,8 @@
   poprawkach 2026-12-11 (dystans, leczenie, lądowanie wokół bossa) nieuruchomiony.
   `/film actors` (2026-12-15, aktorzy sterowani przez serwer) nieuruchomiony: chodzenie figur, broń w dłoni, efekty
   `Preview` na bossie, emotki rzędu.
+  Sceny `/film 1`-`/film 15` (2026-12-25, `Data/FilmScenes`) nieuruchomione: kadry, chód i jazda figur, start bossów,
+  powrót postaci, płynność przy tłumie. Zasłoniętą kamerę zgłasza ostrzeżenie w konsoli klienta.
 - **Zasięg do ciała celu (2026-12-11):** umiejętności na cel, wiązki i obszarówki liczą do ciała (wielkie bossy):
   nieobejrzane w Studio Play (wojownik przy nogach Hrimvalda, stożek łowcy, linia przez Vaelgratha).
 - **Pierwsza godzina (2026-12-10):** złota strzałka po samouczku, „Fabuła od poz. X”, okno NPC wraca po przyjęciu /

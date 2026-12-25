@@ -1,0 +1,269 @@
+--!strict
+-- The film scenes of /film <number> (Data/FilmScenes, Logic/FilmStage): everything they name exists and fits its class,
+-- the crowd is the same on both sides, never a row of clones and never walks through walls.
+local T = require("./Test")
+local Bosses = require("../src/shared/Data/Bosses")
+local CharacterLook = require("../src/shared/Logic/CharacterLook")
+local Classes = require("../src/shared/Data/Classes")
+local Cosmetics = require("../src/shared/Data/Cosmetics")
+local Emotes = require("../src/shared/Data/Emotes")
+local FilmScenes = require("../src/shared/Data/FilmScenes")
+local FilmShots = require("../src/shared/Data/FilmShots")
+local FilmStage = require("../src/shared/Logic/FilmStage")
+local MapTerrain = require("../src/shared/Logic/MapTerrain")
+local Maps = require("../src/shared/Data/Maps")
+local Monsters = require("../src/shared/Data/Monsters")
+local Mounts = require("../src/shared/Data/Mounts")
+local MountsLogic = require("../src/shared/Logic/Mounts")
+local Rarities = require("../src/shared/Data/Rarities")
+local Skills = require("../src/shared/Data/Skills")
+local TownTerrain = require("../src/shared/Logic/TownTerrain")
+
+local en = require("../src/shared/Data/Localization/en") :: any
+local pl = require("../src/shared/Data/Localization/pl") :: any
+
+local function kitProblem(kit: FilmScenes.Kit): string?
+	local class = Classes.get(kit.class)
+	if not class then
+		return `class {kit.class}`
+	end
+	if not table.find(class.weaponTypes, kit.weapon) then
+		return `{kit.class} holds {kit.weapon}`
+	end
+	if kit.offhand and not table.find(class.offhandTypes, kit.offhand) then
+		return `{kit.class} off-hand {kit.offhand}`
+	end
+	if kit.outfit and not CharacterLook.allowed(Cosmetics.get(kit.outfit) :: any, kit.class) then
+		return `{kit.class} wears {kit.outfit}`
+	end
+	for kind, id in { weapon = kit.fx, pet = kit.pet, mountskin = kit.skin } :: { [string]: string } do
+		local def = Cosmetics.get(id)
+		if not def or def.kind ~= kind then
+			return `{kind} {id}`
+		end
+	end
+	if kit.mount and not Mounts.get(kit.mount) then
+		return `mount {kit.mount}`
+	end
+	if kit.skin then
+		local def = Cosmetics.get(kit.skin) :: any
+		if def.mount and def.mount ~= kit.mount then
+			return `{kit.skin} on {tostring(kit.mount)}`
+		end
+	end
+	if kit.rarity and not Rarities.get(kit.rarity) then
+		return "rarity"
+	end
+	return nil
+end
+
+T.describe("FilmScenes", function()
+	T.it("numbers the scenes 1..n, found by number, by id and in turn", function()
+		for i, scene in FilmScenes.list do
+			T.expect(scene.n).toBe(i)
+			T.expect(FilmScenes.get(tostring(i))).toBe(scene)
+			T.expect(FilmScenes.get(scene.id)).toBe(scene)
+			T.expect(FilmScenes.next(i)).toBe(FilmScenes.list[i % #FilmScenes.list + 1])
+			T.expect(en[`film.scene.{i}`] ~= nil and pl[`film.scene.{i}`] ~= nil).toBe(true)
+			-- a scene's word never hides a shot or a set of the older /film
+			T.expect(FilmShots.resolve(scene.id, "Warrior")).toBe(nil)
+		end
+		T.expect(FilmScenes.get("0")).toBe(nil)
+		T.expect(FilmScenes.get("world")).toBe(nil)
+	end)
+
+	T.it("names only what the game has", function()
+		for _, scene in FilmScenes.list do
+			if scene.boss then
+				T.expect(Bosses.get(scene.boss) ~= nil).toBe(true)
+			else
+				T.expect(Maps.get(scene.map :: string) ~= nil).toBe(true)
+				T.expect(scene.stand ~= nil).toBe(true)
+			end
+			for _, pack in scene.packs or {} :: { FilmScenes.Pack } do
+				T.expect(Monsters.get(pack.monster) ~= nil).toBe(true)
+			end
+			for i, figure in FilmStage.figures(scene) do
+				local problem = kitProblem(figure.kit)
+				if problem then
+					error(`scene {scene.n} figure {i}: {problem}`)
+				end
+				for _, cast in figure.casts do
+					local skill = Skills.get(cast.skill) :: any
+					if not skill or skill.type == "passive" then
+						error(`scene {scene.n}: skill {cast.skill}`)
+					end
+					if cast.pack then
+						T.expect((scene.packs :: any)[cast.pack] ~= nil).toBe(true)
+					end
+				end
+				for _, emote in figure.emotes do
+					T.expect(Emotes.get(emote.id) ~= nil).toBe(true)
+				end
+			end
+		end
+	end)
+
+	T.it("gives every camera scene takes with a camera and every played scene none", function()
+		for _, scene in FilmScenes.list do
+			if scene.hud then
+				T.expect(#scene.takes).toBe(0)
+				T.expect(FilmScenes.length(scene) >= 60).toBe(true)
+			else
+				T.expect(#scene.takes >= 1).toBe(true)
+				T.expect(#scene.heroes >= 1).toBe(true)
+			end
+			for _, take in scene.takes do
+				local camera = take.camera
+				local keyed = camera.pos ~= nil and camera.look ~= nil
+				T.expect(keyed or camera.orbit ~= nil or camera.follow ~= nil).toBe(true)
+				T.expect(camera.focus ~= "boss" or scene.boss ~= nil).toBe(true)
+			end
+		end
+	end)
+end)
+
+T.describe("FilmStage", function()
+	T.it("makes the same crowd every time, no bigger than the picture stays smooth with", function()
+		for _, scene in FilmScenes.list do
+			local a, b = FilmStage.figures(scene), FilmStage.figures(scene)
+			T.expect(a).toEqual(b)
+			T.expect(#a - #scene.heroes <= FilmScenes.MAX_CROWD).toBe(true)
+		end
+	end)
+
+	T.it("never makes clones: no two of a crowd share outfit and weapon, a name or a face", function()
+		for _, scene in FilmScenes.list do
+			local seen: { [any]: boolean } = {}
+			for i, figure in FilmStage.figures(scene) do
+				if i > #scene.heroes then
+					local kit = figure.kit
+					for _, key in { `{kit.outfit}/{kit.weapon}`, kit.name :: any, kit.face :: any } do
+						if seen[key] then
+							error(`scene {scene.n}: {key} twice`)
+						end
+						seen[key] = true
+					end
+				end
+			end
+		end
+	end)
+
+	T.it("moves without jumps and not in step", function()
+		for _, scene in FilmScenes.list do
+			local speeds: { [number]: number } = {}
+			for i, figure in FilmStage.figures(scene) do
+				if #figure.path > 0 then
+					local turns = FilmStage.turns(scene, figure)
+					local last = FilmStage.at(figure, 0, turns)
+					for step = 1, 200 do
+						local pose = FilmStage.at(figure, step * 0.1, turns)
+						local moved = math.sqrt((pose.x - last.x) ^ 2 + (pose.z - last.z) ^ 2)
+						if moved > figure.speed * 0.1 + 0.01 then
+							error(`scene {scene.n} figure {i} jumps {moved} at {step * 0.1}`)
+						end
+						T.expect(pose.dx * pose.dx + pose.dz * pose.dz).toBeNear(1, 1e-6)
+						last = pose
+					end
+					if not figure.hero and figure.speed > 0 then
+						T.expect(speeds[figure.speed]).toBe(nil)
+						speeds[figure.speed] = i
+					end
+				end
+			end
+		end
+	end)
+
+	T.it("keeps figures apart when an action starts", function()
+		for _, scene in FilmScenes.list do
+			local figures = FilmStage.figures(scene)
+			for i, a in figures do
+				for j = i + 1, #figures do
+					local b = figures[j]
+					if #a.path > 0 and #b.path > 0 and not a.window and not b.window then
+						local p, q = FilmStage.at(a, 0), FilmStage.at(b, 0)
+						-- (a rider that sets off later waits off the picture's side of the path)
+						if a.wait == 0 and b.wait == 0 then
+							local away = math.sqrt((p.x - q.x) ^ 2 + (p.z - q.z) ^ 2)
+							if away < 1.5 then
+								error(`scene {scene.n}: figures {i} and {j} stand in each other ({away})`)
+							end
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	T.it("keeps everyone on open, gentle ground", function()
+		for _, scene in FilmScenes.list do
+			local map = scene.map
+			if map and MapTerrain.has(map) then
+				for i, figure in FilmStage.figures(scene) do
+					if #figure.path > 0 then
+						local turns = FilmStage.turns(scene, figure)
+						local before: number? = nil
+						for step = 0, 24 do
+							local pose = FilmStage.at(figure, step * 0.25, turns)
+							local open = if map == "city"
+								then TownTerrain.isOpen(pose.x, pose.z)
+								else MapTerrain.walkable(map, pose.x, pose.z, 1)
+							if not open then
+								error(`scene {scene.n} figure {i} walks into something at {pose.x}, {pose.z}`)
+							end
+							local height = MapTerrain.height(map, pose.x, pose.z) or 0
+							if before and math.abs(height - before) > math.max(figure.speed * 0.25, 1) * 0.7 then
+								error(`scene {scene.n} figure {i} meets a cliff at {pose.x}, {pose.z}`)
+							end
+							before = height
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	T.it("shows one figure at a time where a scene swaps them", function()
+		for _, n in { 11, 12 } do
+			local scene = FilmScenes.get(n) :: FilmScenes.Scene
+			local figures = FilmStage.figures(scene)
+			for t = 0, FilmScenes.length(scene), 0.05 do
+				local shown = 0
+				for _, figure in figures do
+					shown += if FilmStage.visible(figure, t) then 1 else 0
+				end
+				T.expect(shown).toBe(1)
+			end
+		end
+	end)
+
+	T.it("stands a figure round the boss on the owner's side at 0 degrees", function()
+		local x, z = FilmStage.round({ 0, 3 }, 5, 0, 1)
+		T.expect(x).toBeNear(0, 1e-9)
+		T.expect(z).toBeNear(8, 1e-9)
+		local bx, bz = FilmStage.round({ 180, 3 }, 5, 0, 1)
+		T.expect(bx).toBeNear(0, 1e-9)
+		T.expect(bz).toBeNear(-8, 1e-9)
+	end)
+
+	T.it("hands out every cast once", function()
+		local scene = FilmScenes.get(5) :: FilmScenes.Scene
+		local figure = scene.heroes[1]
+		local n = 0
+		for step = 0, 99 do
+			n += #FilmStage.due(figure, step * 0.1, (step + 1) * 0.1)
+		end
+		T.expect(n).toBe(#figure.casts)
+	end)
+end)
+
+-- (the mount looks a scene names are made for their mount)
+T.describe("FilmScenes mounts", function()
+	T.it("puts only looks made for a mount on it", function()
+		for _, pair in FilmScenes.MOUNTS do
+			if pair[2] then
+				T.expect(MountsLogic.skinFits(pair[2], pair[1], { [pair[2]] = true })).toBe(true)
+			end
+		end
+	end)
+end)

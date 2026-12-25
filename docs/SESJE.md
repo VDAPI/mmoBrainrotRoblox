@@ -18801,3 +18801,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `Logic/HandFit`, `Logic/TwoHands`, `Util/ArmFrames` (nowe), `Data/WeaponLooks` (`MOUNTS`, `REST_POSES`, `hold`), `Data/CharacterLife` (postawy, `SHIELD`), `Util/WeaponBuild`, `AnimationController`, `PreviewRig`, posągi, kilof, wędka. Test `handfit.spec`.
 - Obrazki wszystkich typów broni i umiejętności bez Studio: `tools/anim/grip/dump.luau` i `sheet.py`. Bez Studio.
 - Po 29 kadrach z gry: modele stały tyłem (`IMPORT_YAW` = 180, krawędź w dół dłoni), tarcza głębiej na przedramieniu, spoczynek mieczy i młotów dwuręcznych niżej, `tools/diag/grip_row.luau` z obrotem i bez interfejsu. Drugie kadry w kolejce.
+
+## Sceny do filmów (2026-12-25)
+- `Data/FilmScenes`, `Logic/FilmStage`, `Admin/FilmStage`, `Admin/FilmFigure` (wydzielone z `FilmActors`), `client/Film/Stage`, `FilmController`, `DungeonService.ForceStop`, `PetController` i `AnimationController` (figury), `CombatFxController` (bez napisów nad ukrytą postacią). Test `filmscenes.spec`. Bez Studio.
