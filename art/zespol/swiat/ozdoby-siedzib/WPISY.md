@@ -95,7 +95,7 @@ Zielone #79F26A: `krag` (zasięg 22), `stol` (9). Ogień #FF9147: `zarnik` 26, `
 | crab_cove | goła łacha elity | `muszla`, `lodz` |
 | smuggler_wreck, cape_lighthouse | plaża, wejście | `lodz`, `lup`, `muszla` |
 | wyvern_crags | goły popiół elity, jaja jak czaszki | `gniazdo`, `wywerna`, `bazalt` |
-| lava_forge | pusty róg elity | `bazalt`, `zarzewie`, `zarnik` |
+| lava_forge (od v02 bez zestawu) | – | model ma własne ozdoby |
 | burnt_ruins, burnt_ford | pobocza, niska sylwetka | `zarzewie`, `palisada`; przy brodzie `wywerna` |
 | desert_tombs, dead_oasis | goła ziemia elity | `wywerna`, `kosci`, `runa2` |
 | salamander_springs, scorpion_nests, basilisk_lair | plac | `zarzewie`, `bazalt`, `gniazdo` |

@@ -3540,74 +3540,11 @@ def tombs_collision(objs, spec):
 
 
 def forge_collision(objs, spec):
-    """The forge by WPISY (kuznia-lawy/build.py): the channel's stone edges (the lava between them under the ground:
-    the terrain's hole), the bridge's deck and its ramp down to the forecourt, its parapets, the porch; the hall on
-    its plinth (its front open at the gate, the floor 1.8), the anvil, the hearth and the bellows inside; the sluice
-    tower and its chute, the crucible's platform with its steps, pillars and the crucible, the moulds (walked on); the
-    golem's torso, arm and leg, the workshops' walls, the south wall with its gate posts, the braziers, the carts and
-    the slag heaps by clusters."""
-    ns = art_namespace(spec['art_build'])
-    Y0, Y1, X0, X1 = ns['CH_Y0'], ns['CH_Y1'], ns['CH_X0'], ns['CH_X1']
-    HX0, HX1, HY0, HY1, HZ, WT = ns['HX0'], ns['HX1'], ns['HY0'], ns['HY1'], ns['HZ'], ns['WT']
-    bx = 7.5
-    out = [
-        # the channel's edges either side, low (0.7) as the art's kerbs, from the weir to the tower
-        box((X0 - 2.0, -bx), (Y0 - 2.4, Y0), (-4.4, 0.7)),
-        box((bx, X1), (Y0 - 2.4, Y0), (-4.4, 0.7)),
-        box((X0 - 2.0, -bx), (Y1, Y1 + 2.4), (-4.4, 0.7)),
-        box((bx, X1), (Y1, Y1 + 2.4), (-4.4, 0.7)),
-        # the bridge: its deck over the lava, the ramp down south to the forecourt, the parapets (their tops 1.1 over the
-        # deck: low enough to count as no wall over the river's bed)
-        box((-bx, bx), (Y0 - 3.0, Y1 + 2.4), (-0.6, 1.8)),
-        ramp((-bx, bx), (Y0 - 9.5, Y0 - 3.0), (0.0, 1.8), -0.6),
-        box((-bx - 0.8, -bx + 0.3), (Y0 - 3.0, Y1 + 2.4), (1.8, 2.9)),
-        box((bx - 0.3, bx + 0.8), (Y0 - 3.0, Y1 + 2.4), (1.8, 2.9)),
-        # the porch between the bridge and the hall, the hall's plinth (walked on)
-        box((-16.0, 16.0), (Y1 + 2.4, HY0 - 2.4), (0.0, HZ)),
-        box((HX0 - 3.0, HX1 + 3.0), (HY0 - 3.0, HY1 + 3.0), (0.0, HZ)),
-        # the hall's walls: the front either side of the gate and over it, the back, the sides (the east one broken
-        # at the back: the rubble outside is stepped over)
-        box((HX0, -9.0), (HY0, HY0 + 3.0), (HZ, WT)),
-        box((9.0, HX1), (HY0, HY0 + 3.0), (HZ, WT)),
-        box((-9.0, 9.0), (HY0, HY0 + 3.0), (15.0, WT)),
-        box((HX0, HX1), (HY1 - 3.0, HY1), (HZ, WT)),
-        box((HX0, HX0 + 3.0), (HY0, HY1), (HZ, WT)),
-        box((HX1 - 3.0, HX1), (HY0, HY1), (HZ, WT)),
-        # inside: the anvil on its dais, the hearth under its hood, the bellows, the quench trough
-        box((-9.0, 9.0), (41.5, 47.5), (HZ, HZ + 10.0)),
-        box((-8.0, 8.0), (56.0, HY1 - 3.0), (HZ, HZ + 12.0)),
-        # the sluice tower and the chute to the vat by the crucible
-        box((62.0, 69.0), (6.0, 30.0), (-4.2, 23.2)),
-        # the crucible's platform (walked on) with its steps from the west, the pillars and the crucible between them
-        box((34.6, 57.4), (-7.4, 9.9), (0.0, 3.0)),
-        ramp((27.6, 37.6), (-1.4, 3.4), (0.0, 3.0), 0.0, -90.0),
-        box((38.1, 41.9), (0.1, 3.9), (3.0, 14.6)),
-        box((50.1, 53.9), (0.1, 3.9), (3.0, 14.6)),
-        cyl((46.0, 2.0), 3.6, (5.0, 14.0)),
-        # the south wall either side of the road and its gate posts
-        box((-34.0, -9.0), (-64.8, -63.2), (0.0, 4.5)),
-        box((9.0, 16.0), (-64.8, -63.2), (0.0, 4.5)),
-        box((-10.4, -7.6), (-65.4, -62.6), (0.0, 7.1)),
-        box((7.6, 10.4), (-65.4, -62.6), (0.0, 7.1)),
-        # the east wall stub between the moulds and the rails
-        box((61.2, 62.8), (-26.0, -6.0), (0.0, 6.0)),
-    ]
-    # the workshops' walls (SW and NW)
-    for a_, b_, h in (((-62.0, -60.0), (-40.0, -60.0), 6.0), ((-62.0, -60.0), (-62.0, -44.0), 7.5),
-                      ((-62.0, -44.0), (-50.0, -44.0), 7.0), ((-40.0, -60.0), (-40.0, -54.0), 5.0),
-                      ((-40.0, -49.0), (-40.0, -45.0), 4.0), ((-62.0, 36.0), (-40.0, 36.0), 9.0),
-                      ((-62.0, 36.0), (-62.0, 62.0), 11.0), ((-62.0, 62.0), (-44.0, 62.0), 12.0)):
-        out.append(seg_box(a_, b_, 0.9, (0.0, h)))
-    out += cluster_boxes(objs, {'names': ['kuznia_golem'], 'gap': 1.0, 'split': 0.6, 'tier': 3.1, 'min': 3.0, 'minh': 1.5, 'top': 14})
-    out += cluster_boxes(objs, {'names': ['kuznia_tory'], 'gap': 0.4, 'split': 0.6, 'low': 1.0, 'min': 2.4, 'minh': 1.4, 'top': 5})
-    # the slag heaps as low mounds (jumped onto; the one by the channel's west bank no wall over its bed)
-    out += cluster_boxes(objs, {'names': ['kuznia_zuzel'], 'gap': 0.6, 'split': 0.6, 'low': 1.3, 'min': 3.0, 'minh': 1.5, 'top': 3.0})
-    out += cluster_boxes(objs, {'names': ['kuznia_sztolnia'], 'gap': 0.6, 'split': 0.6, 'min': 3.0, 'minh': 2.0})
-    out += cluster_boxes(objs, {'names': ['kuznia_formy'], 'gap': 0.4, 'min': 3.0, 'minh': 0.6, 'top': 1.4})
-    # the braziers on their posts (the forecourt's pair by the road, the bridge's, the hall gate's, by the adit)
-    for (x, y) in ((-8.0, -38.0), (8.0, -38.0), (-8.9, 8.4), (8.9, 8.4), (-12.5, 27.8), (12.5, 27.8), (60.0, -42.0)):
-        out.append(cyl((x, y), 1.4, (0.0, 6.0)))
-    return out
+    """v02: the forge's art lists itself what is solid (kuznia-lawy/build.py SOLIDS): the channel's edges, the bridge and
+    its ramp, the court on its plinth with the Great Furnace, the anvil and the bellows, the sluice tower, the crucible's
+    platform, the runnel and the flasks (stepped over), the casting floor's kerb and posts, the arms round it, the golem
+    and its limbs, the workshops, the slag."""
+    return art_scene_solids(spec['art_build'])
 
 
 R11 = {
@@ -3668,30 +3605,32 @@ R11 = {
         'fx': [{'kind': 'fire', 'p': (sx * 19.0, y, 3.9)} for sx in (-1, 1) for y in (-7.5, 7.0)],
         'collide_fn': tombs_collision,
     },
-    # Spalone Pustkowia, the Lava Forge (ashen_golemfields, 52-60): the dwarves' forge over the stone channel of the
-    # Fire Vein, the hall on its plinth (the east half of its roof burnt), the great anvil and hearth, the sluice
-    # tower feeding the crucible's chute and the moulds, the bridge from the forecourt to the hall's porch, the
-    # chained golem torso on its cradle, the ore carts on their rails, the slag heaps and the workshops' ruins. The
-    # origin is the forecourt's middle at the ground's level, the road in at -y; the lava 2 under the ground (the
-    # terrain's hole over the channel's strip).
+    # Spalone Pustkowia, the Lava Forge (ashen_golemfields, 52-60), v02: the dwarves' forge over the stone channel of the
+    # Fire Vein: an open court with the great anvil before the Great Furnace (a smith's head, the fire in its mouth), two
+    # giant bellows, the sluice tower, the crucible pouring into a runnel past two flasks and half way round the iron
+    # casting floor (the Elite's place) among the colossus's half-made arms, the chained golem on its cradle, the ore
+    # carts, the slag heaps, the gate's two worked pylons. The origin is the yard's middle at the ground's level, the road
+    # in at -y; the lava 2 under the ground (the terrain's hole over the channel's strip).
     'world_lava_forge_01': {
-        'art': 'kuznia-lawy/v01.glb', 'source': 'swiat.kuznia-lawy v01', 'prefix': 'kuznia',
+        'art': 'kuznia-lawy/v02.glb', 'source': 'swiat.kuznia-lawy v02', 'prefix': 'kuznia',
         'art_build': 'kuznia-lawy/build.py',
         'drop': ['world_lava_forge_01__ref'],
         'mats': dict(R11_MAT, dach='Slate', bazalt='Basalt', zuzel='Basalt', rdza='CorrodedMetal',
-                     zelazo='CorrodedMetal', plyty='Slate'),
+                     zelazo='CorrodedMetal', plyty='Slate', stal='Metal', popiol='Slate'),
         'transparent': {'kuznia_dym': 0.35, 'kuznia_dym2': 0.35},
         'shadowless': ['kuznia_dym', 'kuznia_dym2', 'kuznia_lawa', 'kuznia_lawa2', 'kuznia_zar', 'kuznia_zar_c',
-                       'kuznia_ogien', 'kuznia_plomien', 'kuznia_okno'],
-        'lights': [fire(p, 16, 1.2, '#FF9A4C') for p in [(-8.0, -38.0, 6.6), (8.0, -38.0, 6.6), (-8.9, 8.4, 6.0),
-                                                        (8.9, 8.4, 6.0), (-12.5, 27.8, 7.8), (12.5, 27.8, 7.8),
-                                                        (60.0, -42.0, 5.6)]] + [
-            fire(p, 20, 1.4, '#FF7333') for p in [(0.0, 60.0, 7.8), (0.0, 44.5, 13.1), (0.0, 38.0, 12.0)]] + [
-            fire((46.0, -3.0, 7.0), 16, 1.2, '#FF7333')] + [
-            fire((34.0, y, 3.0), 8, 0.6, '#FF7333') for y in (-11.5, -18.5, -25.5)] + [
-            fire((x, 18.0, 0.0), 16, 1.0, '#FF6A26') for x in (-48.0, -16.0, 16.0, 48.0)],
-        'fx': [{'kind': 'smoke', 'p': p, 'color': '#4A4448'} for p in [(0.0, 67.0, 51.0), (-19.0, 68.0, 41.0),
-                                                                      (19.0, 68.0, 41.0)]],
+                       'kuznia_ogien', 'kuznia_plomien', 'kuznia_okno', 'kuznia_popiol', 'kuznia_fuga'],
+        'lights': [fire(p, 18, 1.2, '#FF9A4C') for p in [(-11.4, -63.5, 17.6), (11.4, -63.5, 17.6), (-9.3, -43.5, 6.4),
+                                                        (9.3, -43.5, 6.4), (-9.0, 8.4, 6.0), (9.0, 8.4, 6.0),
+                                                        (-15.6, 33.9, 16.0), (15.6, 33.9, 16.0), (60.0, -33.4, 5.6)]] + [
+            fire(p, 28, 1.7, '#FF7333') for p in [(0.0, 53.0, 9.0), (0.0, 40.0, 13.5)]] + [
+            fire((46.0, -5.0, 8.0), 18, 1.3, '#FF7333')] + [
+            fire(p, 12, 0.8, '#FF7333') for p in [(35.0, -11.4, 3.0), (35.0, -18.4, 3.0), (45.2, -38.5, 2.6),
+                                                  (31.0, -57.0, 2.6), (26.0, -38.5, 2.4)]] + [
+            fire((x, 18.0, 0.0), 16, 1.0, '#FF6A26') for x in (-48.0, -16.0, 16.0, 48.0)] + [
+            fire((0.0, 74.0, 6.0), 16, 1.0, '#FF7333')],     # the slag door behind the furnace
+        'fx': [{'kind': 'smoke', 'p': p, 'color': '#4A4448'} for p in [(0.0, 64.6, 57.0), (-23.0, 65.0, 44.0),
+                                                                      (23.0, 65.0, 38.0)]],
         'collide_fn': forge_collision,
     },
 }
