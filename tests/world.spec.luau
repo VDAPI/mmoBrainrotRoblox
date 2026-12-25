@@ -250,7 +250,11 @@ describe("World spawns", function()
 					if not def then
 						error(`{spawner.id}: unknown monster {kind}`)
 					end
-					expect(def.region).toBe(REGION_NUMBER[regionOf(mapId)])
+					-- (2026-12-25: a party's ground may keep a guest of another region: the cult's envoy mends the orcs)
+					local area = Areas.areaById(spawner.areaId or "")
+					if not (area and area.party) then
+						expect(def.region).toBe(REGION_NUMBER[regionOf(mapId)])
+					end
 				end
 				if spawner.level.min < map.minLevel or spawner.level.max > map.maxLevel then
 					error(`{spawner.id}: levels {spawner.level.min}-{spawner.level.max} outside {mapId}`)
@@ -259,7 +263,7 @@ describe("World spawns", function()
 		end
 	end)
 
-	it("give region maps 45-60 groups, 8-10 kinds and 2-3 kinds per area, spread out and off the roads", function()
+	it("give region maps 45-80 groups, 8-10 kinds and 2-3 kinds per area, spread out and off the roads", function()
 		for mapId, data in Areas.byMap do
 			if mapId == "coast" then
 				continue -- Wybrzeże Mgieł: two hunting grounds of a small side region (tests/coast.spec)
@@ -278,8 +282,8 @@ describe("World spawns", function()
 			end
 			-- (2026-12-17: the Meadows' ruled grounds place their own counts, tests/meadowsgrounds)
 			local ruled = list[1] ~= nil and list[1].role ~= nil
-			-- (2026-12-25: up to 70 on the larger Duskwood)
-			if not ruled and (#list < 45 or #list > 70) then
+			-- (2026-12-25: up to 80 on the larger regions)
+			if not ruled and (#list < 45 or #list > 80) then
 				error(`{mapId}: {#list} groups`)
 			end
 			local kinds = {}

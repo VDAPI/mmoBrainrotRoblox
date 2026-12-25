@@ -12,6 +12,7 @@
 -- (Logic/FrostpeakGen builds them); `lakes` are only the two ice holes (open water in the frozen lakes).
 -- S105 (story chapter IV and the finale): the Rite Circle at the foot of the Wyrm Spire's horn (`summitRite`), the
 -- places of the story NPCs (`npcSpots`) and the quest anchors (`questAnchors`), all inside existing avoid circles.
+-- 2026-12-25: fewer and larger grounds (`areas`); the yeti and the harpies moved to the land west of the square.
 -- S108 (the side arcs): seven more NPC places and 25 fp_* anchors, never added to `avoid` (groups and nodes stay).
 
 local Types = require("./Types")
@@ -29,19 +30,12 @@ local SITES: { [string]: Site } = {
 	-- the Ice Wolves' Valley (Data/WorldModels ice_wolf_valley): the model's origin, its way in west to the tarn trail
 	iceWolfValley = { x = -432, z = 245, rot = 90 },
 	leopardLedge = { x = -586, z = -296, rot = 270 }, -- a boulder ledge over the brook with the leopards' leftovers
-	-- Yeti Slopes
-	-- the yeti's den on the top bench (the Yeti Caves, Data/WorldModels yeti_caves: the model's origin, its gate of ice
-	-- west to the spur of the Grotto road)
-	yetiDen = { x = -166, z = -702, rot = 180 },
-	avalanche = { x = -86, z = -560, rot = 160 }, -- the avalanche cone at the mouth of the gully
-	yetiBoulders = { x = -370, z = -520, rot = 30 }, -- heaps of throwing boulders on the middle bench
+	-- the old Yeti Slopes
+	-- (2026-12-25: the yeti's den, their boulders, the avalanche, the harpies' rocks with the Queen's nest and the fallen
+	-- climbers' camp: Data/Lands/rimewilds, with their hunting grounds; the benches and the spires stay)
 	grottoMouth = { x = -300, z = -745, rot = 180 }, -- the Ice Grotto's mouth under icicle fangs
 	-- Harpy Rocks
 	tarn = { x = -560, z = 612, rot = 0 }, -- the frozen Harpy Tarn with its ice hole (fishing)
-	harpyQueen = { x = -420, z = 650, rot = 270 }, -- the Queen's Spire with the great nest
-	-- R09: the Harpies' Rocks (Data/WorldModels harpy_rocks): the plateau, the ramp and the spires, the plaza north
-	harpyRocks = { x = -434, z = 498, rot = 180 },
-	climbersCamp = { x = -470, z = 604, rot = 250 }, -- the fallen climbers' camp at its foot
 	-- Giants' Pass
 	giantsGate = { x = 94, z = -14, rot = 90 }, -- two seated colossi on the spurs by the road
 	-- the Hall of Thrones: the Frost Giants' Hold (Data/WorldModels giants_hold at 262, 150), its outer court at the foot
@@ -110,8 +104,6 @@ local NPC_SPOTS: { [string]: Types.NpcSpot } = {
 	-- on the wiki since S109 (tests/frostpeak.spec S108).
 	-- Ingrid between the horned cairn and the scout's brazier, facing the road
 	cairn = { x = -676, z = -24, facing = 180 },
-	-- Eskil on the lower bench of the Yeti Slopes (respawn point), facing the road up to the Grotto
-	horn = { x = -226, z = -360, facing = 90 },
 	-- Ragnvald by the Giants' Gate, north of the road, facing it
 	skald = { x = 100, z = -32, facing = 180 },
 	-- Torvi on the Frozen Lake's north shore (respawn point), off the ice, facing the lake
@@ -138,7 +130,6 @@ local function free(id: string, x: number, z: number, y: number, rot: number): T
 end
 
 local QUEST_ANCHORS: { Types.QuestAnchor } = {
-	anchor("climbers_camp", "climbersCamp", 0, -6, 1), -- before the torn tent of the fallen climbers
 	anchor("hunting_camp", "huntingCamp", 0, -10, 1), -- the heap of the order's armour, between the giants' huts
 	anchor("crystal_garden", "crystals", 0, -26, 1.5), -- (2026-12-24: 9 studs out from under the blocks) on the lake's open ice before the crystals' cave
 	-- between two offering altars (the brazier stands in the middle, the altars on a ring of 9)
@@ -158,10 +149,6 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("fp_snare_2", -540, -188, 1, 0),
 	free("fp_snare_3", -528, -160, 1, 0),
 	free("fp_trapper_sledge", -561, -165, 1, 297), -- beside the sledge with the cracked runner
-	free("fp_avalanche_horn", -94, -537, 1, 341), -- the foot of the avalanche cone, off its blocks of snow
-	free("fp_boulders_1", -374, -528, 1, 0), -- round the heaps of throwing boulders on the middle bench
-	free("fp_boulders_2", -374, -512, 1, 0),
-	free("fp_boulders_3", -361, -520, 1, 0),
 	-- the north colossus sits on the spur (no ground to stand on before it): its foot on the gentle south side
 	free("fp_colossus_north", 94, -66, 1.5, 0),
 	free("fp_colossus_south", 80, 56, 1.5, 270), -- before the south colossus's plinth
@@ -188,12 +175,16 @@ local data: Types.MapAreas = {
 		-- the main road: portals -> valley -> the Step -> the pass through the Giants' Gate -> temple -> Glacier Heart
 		{
 			-- 2026-12-08: from the arch at the end of its pass (Data/Terrain/frostpeak `rim`)
-			points = { -892, 2, -852, 4, -790, 0, -480, 20, -200, 0, 0, 0, 260, -40, 500, 0, 720, 0 },
+			points = { -1056, 2, -992, 2, -892, 2, -852, 4, -790, 0, -480, 20, -200, 0, 0, 0, 260, -40, 500, 0, 720, 0 },
 			width = 14,
 			material = "Ground",
 		},
 		-- from the city portal (2026-12-08: through its pass)
-		{ points = { -892, 160, -852, 158, -790, 160, -480, 20 }, width = 10, material = "Ground" },
+		{
+			points = { -1056, 160, -992, 160, -892, 160, -852, 158, -790, 160, -480, 20 },
+			width = 10,
+			material = "Ground",
+		},
 		{ points = { -200, 0, -260, -460, -300, -720 }, width = 10, material = "Salt" }, -- up the Yeti Slopes to the Grotto
 		{ points = { 0, 0, 120, 440 }, width = 10, material = "Salt" }, -- over the South Ridge's saddle to the lake
 		{ points = { 260, -40, 300, -720 }, width = 8, material = "Salt" }, -- across the tundra to the Frozen Hold
@@ -234,8 +225,6 @@ local data: Types.MapAreas = {
 			material = "Cobblestone",
 		},
 		{ points = { 290, -560, 420, -540, 540, -522, 612, -503 }, width = 8, material = "Salt" },
-		-- the spur from the Grotto road to the Yeti Caves' gate of ice (Data/WorldModels yeti_caves), on the top bench
-		{ points = { -266, -648, -268, -684, -271, -698, -281, -713, -300, -718 }, width = 8, material = "Salt" },
 		-- the spur from the patrol road down the shore's ramp (Data/Terrain/frostpeak ramps) to the Crystal Heart
 		{ points = { 306, 445, 306, 547 }, width = 8, material = "Salt" },
 		-- the spur from the pass road to the Frost Giants' Hold's gate (Data/WorldModels giants_hold)
@@ -306,13 +295,7 @@ local data: Types.MapAreas = {
 		at("howlRock", 16),
 		at("leopardLedge", 14),
 		at("iceWolfValley", 135), -- the ice wolf, the split glacier and the dens (Data/WorldModels ice_wolf_valley)
-		at("yetiDen", 125), -- the Yeti Caves' cliff, bowl and firs (Data/WorldModels yeti_caves)
-		at("avalanche", 30),
-		at("yetiBoulders", 16),
-		at("harpyQueen", 34),
-		at("harpyRocks", 124), -- R09: the rock's plateau, ramp and spires
 		at("trapperLodge", 72), -- R10: the trappers' camp, a safe place (Data/WorldModels trapper_camp)
-		at("climbersCamp", 22),
 		at("giantsGate", 36),
 		{ x = 262, z = 150, r = 205 }, -- the Frost Giants' Hold with the Hall of Thrones (Data/WorldModels giants_hold)
 		at("boulderField", 16),
@@ -342,6 +325,19 @@ local data: Types.MapAreas = {
 		-- 2026-12-23: Hrimvald's barrow (Data/WorldBoss, Data/WorldModels hrimvald_barrow): the ring of thrones, the hill
 		{ x = 680, z = 304, r = 225 },
 		{ x = 880, z = 223, r = 130 },
+		-- 2026-12-25: shelves of the free edge inside the larger grounds, with no way up
+		{ x = 854, z = 858, r = 34 },
+		{ x = -744, z = 816, r = 16 },
+	},
+	-- 2026-12-25: beside the two roads where the next ground stands more than 8 levels higher: the tarn trail (wolves and
+	-- leopards to elementals and mammoths), the Bone Trail (the tundra to the wyrms)
+	peace = {
+		{ x = -560, z = 340, r = 60 },
+		{ x = -555, z = 400, r = 60 },
+		{ x = -550, z = 470, r = 60 },
+		{ x = 370, z = -548, r = 60 },
+		{ x = 420, z = -540, r = 60 },
+		{ x = 480, z = -531, r = 60 },
 	},
 	caves = {
 		{ cave = "frostpeak_grotto", x = -300, z = -745, rot = 180 },
@@ -351,100 +347,65 @@ local data: Types.MapAreas = {
 	sites = SITES,
 	npcSpots = NPC_SPOTS, -- S105, S108
 	questAnchors = QUEST_ANCHORS, -- S105, S108
+	-- 2026-12-25 (the Frost Peaks twice as large, docs/zespol/swiat/UKLAD-POTWOROW.md): five large grounds that tile the
+	-- whole square; the levels rise from the roads into the wild (`inward`). The Mammoth Tundra and the Dragon Temple are
+	-- seats of their neighbours now (Data/Areas/Absorbed); the yeti and the harpies live on Data/Lands/rimewilds.
 	areas = {
 		{
 			id = "frostpeak_valley",
 			nameKey = "area.frostpeak_valley",
-			lv = { 70, 75 },
+			lv = { 70, 76 },
 			kinds = { "iceWolf", "snowLeopard" },
-			rect = { -760, -330, -420, 420 },
-			groups = 8,
+			-- the whole west by the pass from the Duskwood, up to the Step and the benches' foot
+			rect = { -992, -992, -300, 400 },
+			inward = true,
+			groups = 16,
+			roll = 2, -- (2026-12-25: none on the free edge's foot)
 			arrive = { x = -682, z = 7 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.trapperCamp.x, z = SITES.trapperCamp.z },
 			decor = "snowforest",
 		},
 		{
-			id = "frostpeak_slopes",
-			nameKey = "area.frostpeak_slopes",
-			lv = { 71, 80 }, -- S94: from 71 (a second hunting ground on 71-73)
-			kinds = { "yeti", "snowLeopard" },
-			rect = { -480, -780, -20, -340 },
-			groups = 7,
-			profile = "exp", -- S33: yeti families on the slopes
-			arrive = { x = -249, z = -374 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
-			landmark = { x = SITES.yetiDen.x, z = SITES.yetiDen.z },
-			decor = "snowfield",
-		},
-		{
-			id = "frostpeak_harpyrocks",
-			nameKey = "area.frostpeak_harpyrocks",
-			lv = { 76, 83 },
-			kinds = { "peakHarpy", "yeti" },
-			rect = { -760, 440, -200, 780 },
-			groups = 6,
-			profile = "loot", -- S33: nests full of fallen climbers' gear
-			arrive = { x = -551, z = 456 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
-			landmark = { x = SITES.harpyQueen.x, z = SITES.harpyQueen.z },
-			decor = "harpyrocks",
-		},
-		{
 			id = "frostpeak_pass",
 			nameKey = "area.frostpeak_pass",
-			lv = { 78, 86 },
-			kinds = { "frostGiant", "peakHarpy" },
-			rect = { -200, -240, 400, 310 }, -- 2026-12-23: with the whole giants' hold
-			groups = 7,
-			arrive = { x = -184, z = 0 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			lv = { 78, 89 },
+			kinds = { "frostGiant", "iceMammoth", "peakHarpy" },
+			mix = { frostGiant = 0.5, iceMammoth = 0.35, peakHarpy = 0.15 },
+			-- the north and the middle: the pass with the giants' hold, the benches the yeti left, the mammoths' tundra
+			rect = { -300, -992, 420, 400 },
+			inward = true,
+			groups = 16,
+			profile = "exp", -- S33: mammoth herds
+			arrive = { x = -284, z = 6 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.giantsGate.x, z = SITES.giantsGate.z },
 			decor = "giants",
 		},
 		{
 			id = "frostpeak_lake",
 			nameKey = "area.frostpeak_lake",
-			lv = { 82, 90 },
+			lv = { 82, 92 },
 			kinds = { "iceElemental", "iceMammoth" },
-			rect = { -60, 400, 420, 780 },
-			groups = 6,
+			-- the whole south: the lake's shores, the tarn and the spires the harpies left
+			rect = { -992, 400, 420, 992 },
+			inward = true,
+			groups = 13,
 			profile = "loot", -- S33: things frozen in the ice
-			arrive = { x = 405, z = 465 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = -554, z = 416 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.frozenBoat.x, z = SITES.frozenBoat.z },
 			decor = "icelake",
 		},
 		{
-			id = "frostpeak_tundra",
-			nameKey = "area.frostpeak_tundra",
-			lv = { 82, 89 },
-			kinds = { "iceMammoth", "frostGiant" },
-			rect = { 0, -780, 480, -320 },
-			groups = 6,
-			profile = "exp", -- S33: mammoth herds
-			arrive = { x = 277, z = -336 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
-			landmark = { x = SITES.mammothGraveyard.x, z = SITES.mammothGraveyard.z },
-			decor = "tundra",
-		},
-		{
-			id = "frostpeak_temple",
-			nameKey = "area.frostpeak_temple",
-			lv = { 85, 95 },
-			kinds = { "dragonspawn", "frozenKnight" },
-			rect = { 400, -300, 780, 320 },
-			groups = 7,
-			profile = "gold", -- S33: the temple's offerings
-			arrive = { x = 417, z = -14 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
-			landmark = { x = SITES.dragonStairs.x, z = SITES.dragonStairs.z },
-			decor = "dragontemple",
-		},
-		{
 			id = "frostpeak_icewatch",
 			nameKey = "area.frostpeak_icewatch",
-			lv = { 88, 100 }, -- S94: to 100 (a second hunting ground on 96-100)
-			kinds = { "frozenKnight", "iceWraith", "iceElemental" },
-			mix = { frozenKnight = 0.5, iceWraith = 0.3, iceElemental = 0.2 },
-			rect = { 440, 340, 780, 780 },
-			groups = 5,
-			roll = 2, -- 2026-12-23: its groups round the larger fortress, off the arrival point
+			lv = { 85, 100 }, -- S94: to 100 (a second hunting ground on 96-100)
+			kinds = { "frozenKnight", "dragonspawn", "iceWraith" },
+			mix = { frozenKnight = 0.4, dragonspawn = 0.35, iceWraith = 0.25 },
+			-- the east and the south-east: the temple's terraces, the ground round Hrimvald's barrow, the fortress
+			rect = { 420, -300, 992, 992 },
+			inward = true,
+			groups = 14,
 			profile = "exp", -- S33: the watch's patrols
-			arrive = { x = 455, z = 399 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 437, z = -11 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.icewatchGate.x, z = SITES.icewatchGate.z },
 			decor = "icefort",
 		},
@@ -454,10 +415,11 @@ local data: Types.MapAreas = {
 			lv = { 94, 100 },
 			kinds = { "frostWyrm", "dragonspawn" },
 			mix = { frostWyrm = 0.6, dragonspawn = 0.4 },
-			rect = { 500, -780, 780, -320 },
-			groups = 5,
-			roll = 6, -- 2026-12-24: its groups all round the Frost Wyrms' Lair, more dragonspawn than wyrms
-			arrive = { x = 516, z = -526 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			-- the whole north-east corner
+			rect = { 420, -992, 992, -300 },
+			inward = true,
+			groups = 9,
+			arrive = { x = 436, z = -538 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.wyrmBones.x, z = SITES.wyrmBones.z },
 			foe = { x = 586, z = -524 }, -- under the ribs of the lair's gate, before the wyrms' plaza (20 studs free round it)
 			decor = "wyrmpeak",
@@ -465,8 +427,6 @@ local data: Types.MapAreas = {
 	},
 	-- S134i: Elite II hideouts, the frozen camps (Logic/WorldGen/Lairs "frozencamp"); places picked off roads, ice,
 	-- crevasses, buildings and every area group (no group moved), facing the nearest road.
-	-- 2026-12-08: the groups keep the old 1600 square's draws (the land grew past it, Logic/MapRim)
-	spawnFrame = 1600,
 	lairs = {
 		-- 2026-12-23: the snow leopard's den stands in the Ice Wolves' Valley, on the field before its north dens (was a
 		-- snowed-in camp in a fold of the valley's west side, -554, -34)
@@ -487,7 +447,7 @@ local data: Types.MapAreas = {
 		WorldModels.hideout("frostpeak", "mammoth_graveyard", {
 			id = "frostpeak_tuskcamp",
 			nameKey = "lair.frostpeak_tuskcamp.name",
-			area = "frostpeak_tundra",
+			area = "frostpeak_pass",
 			rot = 270,
 			lv = { 83, 85 },
 			elite2 = "iceMammoth",
@@ -499,7 +459,7 @@ local data: Types.MapAreas = {
 		{
 			id = "frostpeak_buriedcamp", -- a buried pilgrims' camp below the temple terraces
 			nameKey = "lair.frostpeak_buriedcamp.name",
-			area = "frostpeak_temple",
+			area = "frostpeak_icewatch",
 			x = 546,
 			z = 50,
 			r = 22,

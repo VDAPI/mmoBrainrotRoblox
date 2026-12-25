@@ -5,7 +5,7 @@
 -- per `cell` x `cell` studs of its free land (off villages, NPCs, wagon stops, fields, roads, water, the hunting
 -- grounds' own rectangles). The routes are planned offline into Data/WildRoutes: run `lune run tools/wilds_gen.luau`
 -- after every change here or of the land under them (tests/wilds.spec says when).
--- Levels rise away from the city's gates. The Ashen Wastes and Frostpeak wait for their enlarged land.
+-- Levels rise away from the city's gates.
 
 export type Ground = {
 	id: string,
@@ -101,6 +101,26 @@ local Wilds = {
 			rect = { -640, -700, 712, 176 },
 			lv = { 24, 30 },
 			kinds = { "spectralStag", "ghoul", "werewolf" },
+			cell = 130,
+		},
+		-- Kraina Zaru (2026-12-25): the waste round the caravanserai and behind the citadel
+		{
+			id = "emberlands_waste",
+			map = "ashen",
+			land = "emberlands",
+			rect = { -712, -1000, 712, 1000 },
+			lv = { 58, 66 },
+			kinds = { "wyvern", "basilisk", "desertScorpion" },
+			cell = 130,
+		},
+		-- Szronowa Dzicz (2026-12-25): the snows round the hunters' camp and behind the hold
+		{
+			id = "rimewilds_snows",
+			map = "frostpeak",
+			land = "rimewilds",
+			rect = { -712, -992, 712, 992 },
+			lv = { 72, 80 },
+			kinds = { "iceWolf", "snowLeopard", "yeti" },
 			cell = 130,
 		},
 	} :: { Ground },

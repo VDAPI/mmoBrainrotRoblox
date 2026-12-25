@@ -106,7 +106,7 @@ describe("World filler: where", function()
 		expect(WorldFiller.classify(300, 850, true)).toBe("map")
 		expect(WorldFiller.classify(1600, 1400, true)).toBe("map") -- 2026-12-25: Zbójecki Kanion (before: void)
 		-- the outside of the world stays void (each map's own rim stands there)
-		for _, p in { { -1600, 0 }, { 3000, -2000 }, { 600, -5600 }, { 3000, 1400 }, { -1700, -4000 } } do
+		for _, p in { { -1600, 0 }, { 4400, -2000 }, { 600, -5600 }, { 3000, 1400 }, { -2300, -4000 } } do
 			expect({ p[1], p[2], WorldFiller.classify(p[1], p[2], true) }).toEqual({ p[1], p[2], "void" })
 		end
 	end)

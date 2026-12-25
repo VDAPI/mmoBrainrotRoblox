@@ -17,7 +17,7 @@ local Test = require("./Test")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
-local DATA = Areas.byMap.frostpeak
+local DATA = Areas.square.frostpeak -- (2026-12-25: its land in the west: tests/rimewilds.spec)
 local MAP = assert(Maps.get("frostpeak"))
 local PACKS = assert(Packs.byMap.frostpeak, "frostpeak packs")
 
@@ -39,9 +39,19 @@ local function areaOf(id: string): any
 end
 
 describe("Frost Peaks packs (PLAN §11)", function()
-	local packs = Spawns.herds("frostpeak", true)
+	-- (2026-12-25: the square's own; the land's walk theirs, tests/landgrounds.spec, rimewilds.spec)
+	local function herds(): { any }
+		local out = {}
+		for _, s in Spawns.herds("frostpeak", true) do
+			if areaOf(s.areaId :: string) then
+				table.insert(out, s)
+			end
+		end
+		return out
+	end
+	local packs = herds()
 
-	it("gives every hunting ground 2-4 packs of 4-8 of its own kinds", function()
+	it("gives every hunting ground 2-7 packs of 4-8 of its own kinds", function()
 		for _, area in DATA.areas do
 			local n = 0
 			for _, s in packs do
@@ -61,7 +71,7 @@ describe("Frost Peaks packs (PLAN §11)", function()
 					end
 				end
 			end
-			if n < 2 or n > 4 then
+			if n < 2 or n > 7 then -- 2026-12-25: more on the grounds that grew
 				error(`{area.id}: {n} packs`)
 			end
 		end
@@ -125,7 +135,7 @@ describe("Frost Peaks packs (PLAN §11)", function()
 	end)
 
 	it("is deterministic and keeps the area groups as they are", function()
-		local again = Spawns.herds("frostpeak", true)
+		local again = herds()
 		expect(#again).toBe(#packs)
 		for i, s in packs do
 			expect(again[i].id).toBe(s.id)
@@ -142,6 +152,25 @@ describe("Frost Peaks packs (PLAN §11)", function()
 			for _, kind in assert(s.herd).kinds do
 				local def = assert(Monsters.get(kind))
 				expect(PACKS.speed < def.moveSpeed * 0.4).toBe(true)
+			end
+		end
+	end)
+end)
+
+describe("Frost Peaks packs beside the standing groups (2026-12-25)", function()
+	it("begin their loops START_GAP off every group, so one shout never brings two", function()
+		local list = Spawns.byMap.frostpeak
+		for i, s in list do
+			if s.herd == nil or s.areaId == nil then
+				continue
+			end
+			for k, o in list do
+				if k ~= i and (k < i or o.herd == nil) and o.variant ~= "elite" then
+					local d = math.sqrt((s.position.x - o.position.x) ^ 2 + (s.position.z - o.position.z) ^ 2)
+					if d < FrostPacks.START_GAP then
+						error(`{s.id} starts {math.floor(d)} studs from {o.id}`)
+					end
+				end
 			end
 		end
 	end)
@@ -229,13 +258,13 @@ describe("Frost Peaks homes (PLAN §10)", function()
 		local p = plan()
 		local shell = 0
 		for area, parts in p.parts do
-			if parts.shell > Homes.BUDGET.shell then
+			if parts.shell > Homes.budget(area).shell then
 				error(`{area}: {parts.shell} shell parts`)
 			end
-			if parts.shell + parts.detail + parts.fine > Homes.BUDGET.total then
+			if parts.shell + parts.detail + parts.fine > Homes.budget(area).total then
 				error(`{area}: {parts.shell + parts.detail + parts.fine} parts`)
 			end
-			expect(parts.lights <= Homes.BUDGET.lights).toBe(true)
+			expect(parts.lights <= Homes.budget(area).lights).toBe(true)
 			shell += parts.shell
 		end
 		local counted = 0

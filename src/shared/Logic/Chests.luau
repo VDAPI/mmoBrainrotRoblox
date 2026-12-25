@@ -3,7 +3,7 @@
 -- rule and the draw. The window and the server call the same `outcomes`, so the odds on the screen are the odds of the
 -- draw; `signature` of the list goes with the purchase and the server refuses it when the list changed meanwhile.
 -- Roblox's rules for paid random items kept here: a reward the player could not use is never in the list (an owned
--- cosmetic, another class's outfit, a look of a mount they do not have, Auto Potions time for who has it forever), and a
+-- cosmetic, another class's or sex's outfit, a look of a mount they do not have, Auto Potions time for who has it forever), and a
 -- chest worth less than its price on average for this player is not sold to them.
 
 local CharacterLook = require("./CharacterLook")
@@ -22,6 +22,7 @@ ChestLogic.SHOP_KINDS =
 
 export type Context = {
 	classId: string?, -- the active character's class
+	sex: string?, -- CharacterLook.fitOf its look
 	owned: { [string]: boolean }, -- account.cosmetics.owned
 	pets: { [string]: boolean }, -- account.pets.owned
 	mounts: { [string]: any }, -- the active character's mounts
@@ -46,7 +47,11 @@ function ChestLogic.usable(def: Cosmetics.Def, ctx: Context): boolean
 		return false
 	end
 	if def.kind == "outfit" then
-		return Chests.outfitStays(def.id) and CharacterLook.allowed(def, ctx.classId)
+		-- without the man / woman switch both halves of a pair fit: one of them stands for it
+		if ctx.sex == nil and def.pair ~= nil and def.body == "f" then
+			return false
+		end
+		return def.retiring ~= true and CharacterLook.allowed(def, ctx.classId, ctx.sex)
 	elseif def.kind == "mountskin" then
 		return def.mount ~= nil and ctx.mounts[def.mount] ~= nil
 	end

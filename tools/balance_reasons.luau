@@ -14225,6 +14225,10 @@ do
 	add("Monsters:byId.tombScarab.*", scarab)
 	add("LootTables:byId.tombScarab.*", scarab)
 	add(
+		"Areas/ashen:areas[ashen_warcamp].lv[*",
+		"48-56 -> 46-56: a second hunting ground on 46-47 now that the oasis is a seat of the flats"
+	)
+	add(
 		"Monsters:byId.fireImp.*",
 		"EXP +2 %: the armoured scarab lowered the Wastes' average HP per EXP, the caster stays within 1.25 of it"
 	)
@@ -14297,8 +14301,50 @@ do
 		dusk .. "the bats' hideout went with their cliffs to the new land (Data/Lands/oldwood)"
 	)
 	add("Quests/Main:byId.lostHunters.objectives[1].*", dusk .. "the lost hunters' camp stands in the bears' new gorge")
-	add("HuntPacks:*", dusk .. "packs by the grounds' new room: the same monsters a stud as before")
+	add(
+		"HuntPacks:*",
+		"bigger regions (owner 2026-12-25): packs by the grounds' new room (Duskwood: the same monsters a stud as before; the Wastes' two on their land: 5 of 4-6 and 6 of 5-8 for the square's home packs and patrols)"
+	)
+	local ember = "bigger Wastes (owner 2026-12-25: fewer and larger grounds): "
+	add(
+		"Areas/ashen:areas[ashen_ashroad]*",
+		ember .. "moved to the new land in the east (Data/Lands/emberlands), 61-69 as before"
+	)
+	add(
+		"Areas/ashen:areas[ashen_tombs]*",
+		ember .. "moved to the new land in the east (Data/Lands/emberlands), 66-70 -> 63-70 over its whole south"
+	)
+	add(
+		"Areas/ashen:lairs[ashen_sunkengrave]*",
+		ember .. "the sunken grave went with the desert tombs to the new land (Data/Lands/emberlands)"
+	)
+	local ash =
+		"bigger Ashen Wastes (owner 2026-12-25: fewer and larger grounds, docs/zespol/swiat/UKLAD-POTWOROW.md): "
+	add("Areas/ashen:areas[ashen_oasis]*", ash .. "the oasis (46-52) joined the Flats (45-52), the same monsters")
+	add("Areas/ashen:areas[ashen_burntruins]*", ash .. "the ruins (55-61) joined the Golem Fields (52-61)")
+	add("Areas/ashen:areas[ashen_flats].lv[*", ash .. "45-50 -> 45-52, with the oasis")
+	add("Areas/ashen:areas[ashen_golemfields].lv[*", ash .. "52-60 -> 52-61, with the ruins")
+	add("Areas/ashen:areas[ashen_crags].lv[*", ash .. "58-66 -> 58-67, over the old royal road")
+	for _, id in { "flats", "warcamp", "golemfields", "dunes", "crags" } do
+		add(`Areas/ashen:areas[ashen_{id}].packs*`, ash .. "packs by the grounds' new room: the same monsters a stud")
+	end
 	add("Areas/meadows:areas[meadows_bearridge].lv[*", bigger .. "16-20 -> 15-20, over the old bandit road's room")
+	local frost =
+		"bigger Frost Peaks (owner 2026-12-25: fewer and larger grounds, docs/zespol/swiat/UKLAD-POTWOROW.md): "
+	add("Areas/frostpeak:areas[frostpeak_valley].lv[*", frost .. "70-75 -> 70-76, the whole west of the square")
+	add("Areas/frostpeak:areas[frostpeak_pass].lv[*", frost .. "78-86 -> 78-89, with the tundra (82-89) taken in")
+	add("Areas/frostpeak:areas[frostpeak_lake].lv[*", frost .. "82-90 -> 82-92, the whole south of the square")
+	add("Areas/frostpeak:areas[frostpeak_icewatch].lv[*", frost .. "88-100 -> 85-100, with the temple (85-95) taken in")
+	for _, id in { "tundra", "temple" } do
+		add(`Areas/frostpeak:areas[frostpeak_{id}]*`, frost .. "joined its larger neighbour, the same monsters")
+	end
+	for _, id in { "slopes", "harpyrocks" } do
+		add(
+			`Areas/frostpeak:areas[frostpeak_{id}]*`,
+			frost .. "moved to the new land in the west (Data/Lands/rimewilds)"
+		)
+	end
+	add("Packs/frostpeak:*", frost .. "packs by the grounds' new room: the same monsters a stud as before")
 end
 
 return M

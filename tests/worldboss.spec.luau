@@ -645,7 +645,14 @@ T.describe("World boss: the arena is a reserved place (S149b)", function()
 		local function elites(d: any): number
 			return #AreaSpawns.placeElites(d)
 		end
-		T.expect(#circles).toBe(#AreaSpawns.lairCircles(def) + 1 + elites(def))
+		local function courtyards(d: any): number
+			local n = 0
+			for _, area in d.areas do
+				n += if area.party then #area.party.courtyards else 0
+			end
+			return n
+		end
+		T.expect(#circles).toBe(#AreaSpawns.lairCircles(def) + 1 + elites(def) + courtyards(def))
 		local found = false
 		for _, c in circles do
 			if c.x == spot.x and c.z == spot.z then
@@ -655,13 +662,6 @@ T.describe("World boss: the arena is a reserved place (S149b)", function()
 		end
 		T.expect(found).toBe(true)
 		-- other maps: only their hideouts, Elites and (2026-12-25) the courtyards of their party grounds
-		local function courtyards(d: any): number
-			local n = 0
-			for _, area in d.areas do
-				n += if area.party then #area.party.courtyards else 0
-			end
-			return n
-		end
 		for _, mapId in { "meadows", "duskwood", "ashen" } do
 			local other = Areas.byMap[mapId]
 			T.expect(#AreaSpawns.reservedCircles(other))

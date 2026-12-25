@@ -137,6 +137,34 @@ T.describe("Chests", function()
 		end
 	end)
 
+	T.it("outfits: none that leave the game, only those cut for the character, a pair once", function()
+		local dragon = Chests.get("chest_dragon") :: Chests.Chest
+		local function outfits(sex: string?, owned: { [string]: boolean }?): { [string]: boolean }
+			local out: { [string]: boolean } = {}
+			for _, outcome in ChestLogic.outcomes(dragon, context("Mage", { sex = sex, owned = owned or {} })) do
+				local def = Cosmetics.get(outcome.id)
+				if def and def.kind == "outfit" then
+					T.expect({ def.id, def.retiring == true }).toEqual({ def.id, false })
+					T.expect(sex == nil or def.body == nil or def.body == sex).toBe(true)
+					T.expect(def.pair ~= nil and out[def.pair] == true).toBe(false)
+					out[def.id] = true
+				end
+			end
+			return out
+		end
+		outfits(nil)
+		local man, woman = outfits("m"), outfits("f")
+		local pairsSeen = 0
+		for _, def in Cosmetics.list do
+			if def.pair and man[def.id] then
+				pairsSeen += 1
+				T.expect(woman[def.pair]).toBe(true)
+				T.expect(outfits("f", { [def.id] = true })[def.pair]).toBe(nil) -- owned with its other half
+			end
+		end
+		T.expect(pairsSeen > 0).toBe(true)
+	end)
+
 	T.it("a chest with nothing left, a restricted country, the limit and the balance refuse", function()
 		local tailor = Chests.get("chest_tailor") :: Chests.Chest
 		local owned: { [string]: boolean } = {}

@@ -4,8 +4,8 @@
 -- "detail" and "fine" near its camera from the same list (TownDetailController via Logic/WorldGen). Every hunting
 -- ground looks like what lives there:
 --
---   * Valley (cairn, trappers' camp, Howling Rock, leopards' ledge), Slopes (Yeti's Den, burrows, throwing
---     boulders, the avalanche cone), Harpy (the Queen's nest, climbers' camp, nests on the spires), Pass (the Giants'
+--   * Valley (cairn, trappers' camp, Howling Rock, leopards' ledge), Harpy (the tarn; the Yeti Slopes and the Harpy
+--     Rocks are on the land in the west, Logic/LandGenRimewilds), Pass (the Giants'
 --     Gate, the Hall of Thrones and the giants' fire, rune stones, boulder field, giant stairs, harpy nests), Lake
 --     (the frozen boat, the Frozen Falls, the crystal garden, the hoard in the ice, mammoth trails), Tundra (the
 --     Mammoth Graveyard and the tusk arch, the hunting camp, erratics), Temple (the Dragon Stairs and terrace walls,
@@ -30,6 +30,7 @@ local Harpy = require("@self/Harpy")
 local Homes = require("@self/Homes")
 local Kit = require("./WorldGen/Kit")
 local KitSeat = require("./KitSeat")
+local LandNodes = require("./LandNodes")
 local LowCover = require("./LowCover")
 local Lairs = require("./WorldGen/Lairs")
 local Lake = require("@self/Lake")
@@ -43,7 +44,6 @@ local RimScree = require("./WorldGen/RimScree")
 local Scenery = require("@self/Scenery")
 local Shapes = require("../Data/Terrain")
 local SideCamps = require("@self/SideCamps")
-local Slopes = require("@self/Slopes")
 local Steps = require("./Steps")
 local Structures = require("./WorldGen/Structures")
 local Tunnel = require("./WorldGen/Tunnel")
@@ -294,7 +294,6 @@ local function makeAll(): { Build }
 	Fortress.all(e, out)
 	Tundra.all(e, out)
 	Wyrm.all(e, out)
-	Slopes.all(e, out)
 	Harpy.all(e, out)
 	Structures.bridges(e.ctx, e.T :: any, out)
 	buildingSketch(e)
@@ -626,6 +625,10 @@ local function makeNodes(): { NodePlacement }
 	Lairs.prune(e.areas, out, 6, nil, function(n: NodePlacement): boolean
 		return string.sub(n.kind, 1, 8) == "fishing_"
 	end)
+	-- 2026-12-25: and those of its lands (Data/Lands/rimewilds)
+	for _, node in LandNodes.of("frostpeak") do
+		table.insert(out, node)
+	end
 	for _, node in Lairs.nodes(e.areas, out) do
 		table.insert(out, node)
 	end

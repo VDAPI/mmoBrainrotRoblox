@@ -11,6 +11,14 @@ export type Seat = { ground: string, map: string, x: number, z: number, r: numbe
 local seats: { [string]: Seat } = {
 	-- the Misty Crossroads: the bowl round the totem and the cult's yard
 	duskwood_crossroads = { ground = "duskwood_cultvillage", map = "duskwood", x = 340, z = -80, r = 170 },
+	-- the Dead Oasis: the dry lake with the last pond and the caravans' rest
+	ashen_oasis = { ground = "ashen_flats", map = "ashen", x = -530, z = 612, r = 215 },
+	-- the Burnt Ruins: the town's knoll inside its walls and the drifts east of it
+	ashen_burntruins = { ground = "ashen_golemfields", map = "ashen", x = 40, z = 612, r = 235 },
+	-- the Mammoth Tundra: the graveyard's hollow and the plateau east of it
+	frostpeak_tundra = { ground = "frostpeak_pass", map = "frostpeak", x = 190, z = -540, r = 225 },
+	-- the Ruins of the Dragon Temple: the terraces up to the great glacier
+	frostpeak_temple = { ground = "frostpeak_icewatch", map = "frostpeak", x = 640, z = -80, r = 190 },
 }
 
 local Absorbed = {}

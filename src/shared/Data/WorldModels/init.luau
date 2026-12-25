@@ -79,7 +79,7 @@
 --     cliffs, stairs and jetty over the sea south of the terrain's rock table, the cape path from the wreck ending at
 --     its land edge; stands for the generator's lighthouse (its placeholder 42 studs north on the table), the deep
 --     water's fishing spot by the rocks moved to the jetty's head (two spots, CoastGen FISHING `model`);
---   * the Mammoth Graveyard (role "camp", frostpeak_tundra): the hollow of skeletons west of the tundra road (site
+--   * the Mammoth Graveyard (role "camp", frostpeak_pass): the hollow of skeletons west of the tundra road (site
 --     mammothGraveyard), its tusk gate east to the road with Gunnar between them; stands for the generated graveyard
 --     and the tusk arch over the road (the tusk quest's place by the gate's north cairn); the mammoths on the field
 --     inside the gate;
@@ -744,7 +744,8 @@ local PLACEMENTS: { Placement } = {
 		replacesBuilds = { "caravanGrave" },
 		sites = { "caravanGrave", "caravanChest" },
 		camp = {
-			area = "ashen_oasis",
+			-- 2026-12-25: a second seat of the Flats' one large ground (the oasis's own before)
+			area = "ashen_flats",
 			kind = "wasteHyena",
 			plaza = { { 6, -36, 17 } },
 			elite = { x = 10, y = 52, r = 13.5, variant = "elite" },
@@ -759,9 +760,11 @@ local PLACEMENTS: { Placement } = {
 		scale = 1.3,
 		model = "world_harpy_rocks_01",
 		map = "frostpeak",
+		-- 2026-12-25: in the bowl at the end of the ravine on the Frost Peaks' land Szronowa Dzicz (Data/Lands/rimewilds)
+		land = "rimewilds",
 		role = "camp",
-		at = { x = -434, z = 498 }, -- south of the Harpy Tarn, where the spire forest opens
-		rot = 180, -- the plaza and the ramp's foot north towards the tarn trail's end (-530, 548)
+		world = { x = -1254, z = -3592 },
+		rot = 295, -- the plaza and the ramp's foot towards the ravine
 		ground = {
 			samples = { { 0, -38 }, { -35, -45 }, { 35, -45 }, { 0, 14 }, { -20, 30 }, { 20, 30 } },
 			sink = 0.08,
@@ -848,7 +851,7 @@ local PLACEMENTS: { Placement } = {
 		replacesBuilds = { "sanctuary", "TerraceWall_2_-1", "TerraceWall_3_-1" },
 		sites = { "sanctuary" },
 		camp = {
-			area = "frostpeak_temple",
+			area = "frostpeak_icewatch", -- 2026-12-25: a second seat of the watch's larger ground
 			kind = "dragonspawn",
 			plaza = { { 28, -62, 17 } }, -- the snow before the east dragon's plinth
 			gate = { 0, -64 }, -- on the way, between its pairs of stone ribs
@@ -1150,7 +1153,7 @@ table.insert(PLACEMENTS, {
 	replacesBuilds = { "mammothGraveyard", "TuskArch" },
 	sites = { "mammothGraveyard" },
 	camp = {
-		area = "frostpeak_tundra",
+		area = "frostpeak_pass", -- 2026-12-25: a second seat of the giants' larger ground
 		kind = "iceMammoth",
 		plaza = { { 0.4, -10.6, 12 } }, -- between the great skull's tusks
 		gate = { 5, -50 }, -- (past the calf's skull in the gate's middle)
@@ -1164,10 +1167,12 @@ table.insert(PLACEMENTS, {
 	-- II (Data/Areas/ashen ashen_sunkengrave) lies on the open ground north of the avenue
 	scale = 1.48,
 	model = "world_desert_tombs_01",
+	-- 2026-12-25: on the Wastes' land Kraina Żaru (Data/Lands/emberlands)
 	map = "ashen",
+	land = "emberlands",
 	role = "camp",
-	at = { x = 480, z = 163 }, -- Data/Areas/ashen sites.courtyardWest: the forecourt's middle
-	rot = 90, -- the avenue's mouth (Blender -Y) west to the area's arrival, the great tomb east
+	world = { x = 3326, z = -1630 }, -- its sites.greatTombs: the forecourt's middle
+	rot = 0, -- the avenue's mouth (Blender -Y) north to the tomb road, the great tomb south
 	ground = {
 		samples = { { 0, 0 }, { -40, -30 }, { 40, -30 }, { 0, -80 }, { -40, 30 }, { 40, 30 }, { 0, 50 } },
 		sink = 0,
@@ -1190,8 +1195,7 @@ table.insert(PLACEMENTS, {
 	},
 	clear = 90,
 	persistent = false,
-	replacesBuilds = { "courtyardWest", "ProcessionAvenue" },
-	sites = { "courtyardWest" },
+	sites = { "greatTombs" },
 	camp = {
 		area = "ashen_tombs",
 		kind = "desertMummy",
@@ -1320,7 +1324,8 @@ table.insert(PLACEMENTS, {
 	deck = 0.5, -- the paving over the terrain: the bridge, the street, the market, the moat's apron
 	sites = { "ruinsGate", "ruinsSquare" },
 	camp = {
-		area = "ashen_burntruins",
+		-- 2026-12-25: a second seat of the Golem Fields' one large ground (the ruins' own before)
+		area = "ashen_golemfields",
 		kind = "fireImp",
 		plaza = { { 0, -23, 14.5 } }, -- the street's mouth into the market
 		elite = { x = 25.9, y = -1.8, r = 11, variant = "elite" }, -- the market's east side
@@ -2111,7 +2116,8 @@ table.insert(PLACEMENTS, {
 	replacesBuilds = { "basiliskDen", "Detail_StoneBeast_1", "Detail_StoneBeast_2", "Detail_StoneBeast_3" },
 	sites = { "basiliskDen", "basiliskJaw" },
 	camp = {
-		area = "ashen_ashroad",
+		-- 2026-12-25: a second seat of the Crags' one large ground (the Ash Road's before, whose ground moved east)
+		area = "ashen_crags",
 		kind = "basilisk",
 		plaza = { { 0, -48, 14.9 } },
 		elite = { x = 0, y = -16, r = 17, variant = "elite" },
@@ -2167,9 +2173,11 @@ table.insert(PLACEMENTS, {
 	scale = 1.32,
 	model = "world_yeti_caves_01",
 	map = "frostpeak",
+	-- 2026-12-25: on the top bench of the Frost Peaks' land Szronowa Dzicz (Data/Lands/rimewilds sites.yetiDen)
+	land = "rimewilds",
 	role = "camp",
-	at = { x = -166, z = -702 }, -- Data/Areas/frostpeak sites.yetiDen: the snow bowl before the grotto
-	rot = 180, -- the bowl (Blender -Y) south, the cliff's back to the map's edge, the gate of ice west to the Grotto road
+	world = { x = -1064, z = -4997 },
+	rot = 180, -- the bowl (Blender -Y) south, the cliff's back to the land's edge, the gate of ice west to its road
 	ground = { samples = { { 0, -36 }, { -40, -44 }, { 30, -50 }, { 0, -10 }, { -60, -46 } }, sink = 0.2 },
 	pads = { { x = 0, y = -30, rIn = 58, rOut = 70, h = 0, material = "Snow" } },
 	clear = 92,
@@ -2282,7 +2290,7 @@ table.insert(PLACEMENTS, {
 		{ x = 0, y = -148, rIn = 20, rOut = 30, h = 0, material = "Snow" }, -- off the pass road before the gate
 		{ x = -138, y = 112, rIn = 14, rOut = 24, h = 0, material = "Snow" }, -- under the east rock shoulder's foot
 	},
-	throughRoad = 12, -- its own spur from the pass road up to the gate
+	throughRoad = 11, -- its own spur from the pass road up to the gate
 	clear = 205,
 	persistent = false,
 	replacesBuilds = {
@@ -2345,7 +2353,7 @@ table.insert(PLACEMENTS, {
 	clears = { { 0, 0, 225 }, { 0, 245, 90 }, { 0, -245, 85 }, { 225, 50, 60 }, { -207, 62, 46 } },
 	keep = { { 0, 0, 225 }, { -0.18, 215.78, 130 } }, -- (Data/Areas/frostpeak `avoid`)
 	-- the patrol road's end, the main way in and the northern one run down to the floor
-	throughRoads = { 8, 13, 14 },
+	throughRoads = { 8, 12, 13 },
 	persistent = false,
 	replacesBuilds = { "WorldBossArena_icewatchPlateau" },
 })
@@ -2434,6 +2442,67 @@ GEO.world_cult_fortress_yard_01 = require("@self/Models/world_cult_fortress_yard
 GEO.world_cult_fortress_ritual_01 = require("@self/Models/world_cult_fortress_ritual_01") :: any
 GEO.world_cult_fortress_keep_01 = require("@self/Models/world_cult_fortress_keep_01") :: any
 -- (end twierdza-kultu)
+
+-- prepared: cytadela-lawy
+-- 2026-12-25: the Lava Citadel (ashen_lavacitadel, a party's ground): one art in four files at one origin, on the
+-- axis of the way in at the courtyards' level; the gate (Blender -Y) south to the road (art/zespol/swiat/cytadela-lawy)
+for _, part in { "gate", "yard", "forge", "keep" } do
+	local model = `world_lava_citadel_{part}_01`
+	table.insert(PLACEMENTS, {
+		id = `lava_citadel_{part}`,
+		model = model,
+		map = "ashen",
+		land = "emberlands",
+		role = "landmark",
+		world = { x = 3560, z = -2470 },
+		rot = 180,
+		ground = { y = 24 },
+		-- the ground inside the Elite's terrace, 7 up (the Elite's place: party.elite.floor of the ground = the level + 7)
+		pads = if part == "keep" then { { x = 0, y = 129, rIn = 25, rOut = 29, h = 6.8, material = "Basalt" } } else {},
+		clear = if part == "gate" then 170 else nil,
+		clears = if part == "gate"
+			then { { 0, -100, 140 }, { 0, -20, 140 }, { 0, 70, 152 }, { 0, 150, 125 }, { 0, -200, 45 } }
+			else nil,
+		throughRoad = if part == "gate" then 1 else nil, -- the main road ends in the gate
+		persistent = false,
+		sites = { "lavaCitadel" },
+	})
+end
+GEO.world_lava_citadel_gate_01 = require("@self/Models/world_lava_citadel_gate_01") :: any
+GEO.world_lava_citadel_yard_01 = require("@self/Models/world_lava_citadel_yard_01") :: any
+GEO.world_lava_citadel_forge_01 = require("@self/Models/world_lava_citadel_forge_01") :: any
+GEO.world_lava_citadel_keep_01 = require("@self/Models/world_lava_citadel_keep_01") :: any
+-- (end cytadela-lawy)
+
+-- prepared: lodowa-warownia
+-- 2026-12-25: the frozen knights' hold (frostpeak_icehold, a party's ground): one art in four files at one origin, on the
+-- axis of the way in at the courtyards' level; the gate (Blender -Y) east to the road (art/zespol/swiat/lodowa-warownia)
+for _, part in { "gate", "yard", "hall", "keep" } do
+	local model = `world_ice_hold_{part}_01`
+	table.insert(PLACEMENTS, {
+		id = `ice_hold_{part}`,
+		model = model,
+		map = "frostpeak",
+		land = "rimewilds",
+		role = "landmark",
+		world = { x = -1502, z = -4300 },
+		rot = 270,
+		ground = { y = 40 },
+		pads = {},
+		clear = if part == "gate" then 170 else nil,
+		clears = if part == "gate"
+			then { { 0, -100, 140 }, { 0, -20, 140 }, { 0, 70, 152 }, { 0, 150, 125 }, { 0, -200, 45 } }
+			else nil,
+		throughRoad = if part == "gate" then 1 else nil, -- the main road ends in the gate
+		persistent = false,
+		sites = { "iceHold" },
+	})
+end
+GEO.world_ice_hold_gate_01 = require("@self/Models/world_ice_hold_gate_01") :: any
+GEO.world_ice_hold_yard_01 = require("@self/Models/world_ice_hold_yard_01") :: any
+GEO.world_ice_hold_hall_01 = require("@self/Models/world_ice_hold_hall_01") :: any
+GEO.world_ice_hold_keep_01 = require("@self/Models/world_ice_hold_keep_01") :: any
+-- (end lodowa-warownia)
 
 -- 2026-12-24: the seats' props (swiat.ozdoby-siedzib): two sets of small pieces for the rims of the bare plazas and the
 -- Elites' places, at the game's final size (their placements carry no `scale`, and `gateless = true`: the wild set has a

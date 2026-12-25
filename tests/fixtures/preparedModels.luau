@@ -89,7 +89,7 @@ PREPARED.salamander_springs = { home = 2, replaces = false } -- no named build s
 -- (end rowniny-salamander)
 
 -- prepared: jaskinie-yeti
-PREPARED.yeti_caves = { flat = 100, bad = { 0, 40 } } -- its back in the slope behind the shelf
+PREPARED.yeti_caves = { flat = 100, bad = { 0, -60 } } -- its back in the slope behind the shelf
 -- (end jaskinie-yeti)
 
 -- prepared: dolina-wilkow
@@ -120,5 +120,19 @@ PREPARED.cult_fortress_yard = {}
 PREPARED.cult_fortress_ritual = {}
 PREPARED.cult_fortress_keep = {}
 -- (end twierdza-kultu)
+
+-- prepared: cytadela-lawy
+PREPARED.lava_citadel_gate = {} -- four files of one art at one origin (tests/world_lava_citadel.spec)
+PREPARED.lava_citadel_yard = {}
+PREPARED.lava_citadel_forge = {}
+PREPARED.lava_citadel_keep = {}
+-- (end cytadela-lawy)
+
+-- prepared: lodowa-warownia
+PREPARED.ice_hold_gate = {} -- four files of one art at one origin (tests/world_ice_hold.spec)
+PREPARED.ice_hold_yard = {}
+PREPARED.ice_hold_hall = {}
+PREPARED.ice_hold_keep = {}
+-- (end lodowa-warownia)
 
 return PREPARED
