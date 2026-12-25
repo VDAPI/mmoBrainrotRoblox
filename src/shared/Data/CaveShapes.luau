@@ -376,6 +376,9 @@ byMap.meadows_cave = {
 		{ kind = "niche", x = 14, z = 38, r = 27, h = 46 },
 		-- R06: a higher vault over the great web opposite the way into the spider hall
 		{ kind = "niche", x = -31, z = -272, r = 33, h = 38 },
+		-- R08: a bay with a high vault for the goblins' house in the great old mushroom, across from the water
+		{ kind = "niche", x = -96, z = -33, r = 23, h = 56 },
+		{ kind = "niche", x = -74, z = -24, r = 25, h = 50 }, -- the vault before it, so its cap shows from across the grotto
 	},
 }
 
