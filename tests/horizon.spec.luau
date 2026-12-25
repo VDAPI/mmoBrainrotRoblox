@@ -80,4 +80,31 @@ describe("Horizon (W12)", function()
 		x, z = HorizonGen.at(90, 100)
 		expect(math.abs(x - 100) < 1e-9 and math.abs(z) < 1e-9).toBe(true)
 	end)
+
+	it("pulls a vista toward the camera without changing how it looks", function()
+		local cam, top, foot, share = { 176, 10, 60 }, { 397, 361, -1591 }, { 397, -19, -1591 }, 0.7
+		local function drawn(p: { number }): { number }
+			local out = {}
+			for axis = 1, 3 do
+				out[axis] = HorizonGen.pull(p[axis], cam[axis], share)
+			end
+			return out
+		end
+		-- same direction from the camera (the offset is only shorter) and a height smaller by the same share
+		for axis = 1, 3 do
+			local off = drawn(top)[axis] - cam[axis]
+			expect(math.abs(off - (top[axis] - cam[axis]) * share) < 1e-6).toBe(true)
+		end
+		expect(math.abs((drawn(top)[2] - drawn(foot)[2]) - 380 * share) < 1e-6).toBe(true)
+	end)
+
+	it("keeps the city's mountains behind the walls and what streams in, from every gate", function()
+		local def = Horizons.get("city") :: any
+		for _, mark in def.landmarks do
+			if mark.far then
+				-- the camera at the wall (470) right under the mountain, the model up to 340 studs deep toward it
+				expect(`{mark.deg} {(mark.dist - 470 - 340) * def.pull > 450}`).toBe(`{mark.deg} true`)
+			end
+		end
+	end)
 end)

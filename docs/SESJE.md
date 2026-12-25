@@ -18737,3 +18737,4 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Miasto R34 (2026-12-25): pomnik Czterech Ścieżek i Karczemna
 - `city_pathsquare_01` v6: figury i cokół półtora raza wyższe (szczyt 45 studów nad placem), światła u misów. Drugi ogródek karczmy na Karczemnej (`TownFurniture.SCENES`).
+- Góry na horyzoncie bliżej kamery (`HorizonController`, `HorizonGen.pull`, test w `tests/horizon.spec`). Do sprawdzenia w Play z Rynku.

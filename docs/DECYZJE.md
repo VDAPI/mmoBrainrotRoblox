@@ -9006,3 +9006,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Głazy na stokach na widoku stoją w skupiskach (`TownSlopes.OUTCROP`), krzewy między nimi.
 - 2026-12-24 (jaskinie, elity przy wejściach): Elita i Elita II jaskini stoi tak, że do progu sali zostaje co najmniej `AreaSpawns.DOOR_MARGIN` (10) studów ponad zasięg jej ataku
   (`CavePlan.doors`, `AreaSpawns.doorDistance`); przesunięcie po losowaniu, więc inne grupy zostają na miejscach.
+- Góry miasta (`Data/Horizons.pull` = 0,7): z Rynku góry 1500+ studów dalej znikały albo zostawały z nich odłamki, więc stoją w 0,7 odległości od kamery,
+  w 0,7 rozmiaru i idą za nią. Obraz ten sam, bez dodatkowych części i bez zmiany mgły (przy `Atmosphere` `FogEnd` i tak nie działa).
