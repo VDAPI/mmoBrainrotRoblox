@@ -18819,3 +18819,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Miasto R40 (2026-12-25): brzegi dróg za bramami
 - Kępy trawy i luźne kamienie biegną dalej wzdłuż brukowanych 42 studów przed każdą z pięciu bram (`TownEdges` + `TownTerrain.waysOut`, 165 sztuk w skupiskach po obu stronach, coraz rzadszych ku łąkom), a przy bruku leżą płaty ziemi (`VERGES`). Dalej bruk przechodzi w drogę podłużnymi płatami przez 18 studów (`wornAt`), a bliżej bramy brakuje pojedynczych kamieni. Bez nowych modeli i bez importu. Limit `townperf` miasta: siatki +1,6%, trójkąty +0,6%.
 - Krąg Kamieni: ręczna kolizja (`waystones_collide` w `tools/kit/town_models.py`) zamiast kolumn. Brzeg kręgu jest równy, schody to rampa, 37 brył zamiast 98; postać zacinała się na ząbkach brzegu od strony Rynku.
+
+## Miasto R41 (2026-12-25): kolory po kadrach z wersji 834
+- `Logic/KitPaint`: liście, trawa i mech modeli miasta mniej nasycone i ciemniejsze (w grze wychodziły limonkowe), złote szyby Katedry bursztynowe zamiast cytrynowych, żar pomarańczowy zamiast czerwonego. Test `kitpaint.spec`.
+- Katedra: światła przed portalem 1,8 → 1,0; teren pod przednim tarasem o ok. 2 study niżej, bo przebijał płyty (`groundtop` w `town_models.py`, siatka w `city_cathedral_01.luau` poprawiona ręcznie). Bez importu.
+- Zostaje: malowane nocne niebo jest w grze prawie czarne (silnik je przyciemnia), potrzebna próba w Studio.

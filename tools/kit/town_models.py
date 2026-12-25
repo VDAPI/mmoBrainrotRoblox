@@ -1326,7 +1326,9 @@ SPECS = {
                    point((0, 6.0, 24.2), 22, 1.6, '#FFB464'), point((0, 17.5, 24.2), 22, 1.6, '#FFB464'),
                    point((-9.4, 12.0, 13.0), 16, 1.4, '#FFAA5A'), point((9.4, 12.0, 13.0), 16, 1.4, '#FFAA5A'),
                    point((0, -3.5, 16.0), 16, 1.2), point((0, -3.0, 30.0), 26, 0.8, '#96AFE6'),
-                   point((0, -36.0, 9.0), 22, 1.8), point((0, -10.6, 16.0), 18, 1.8)],
+                   point((0, -36.0, 9.0), 20, 1.0), point((0, -10.6, 16.0), 16, 1.0)],
+        # R41: the ground well under the front terrace's slabs, it came up through them behind the stairs
+        'groundtop': lambda x, y: 6.5 if -26.5 < y < -12 and abs(x) < 15 else 99.0,
         # Brother Anzelm by the lectern in the north aisle, facing the nave; the altar stays free
         'npcs': {'brother_anzelm': ((-8.5, 26.0, 10.0), (0, 26.0))},
         'core': [(-32.3, -24.0, 32.3, 45.5), (-12.0, -56.3, 12.0, -24.0)],
