@@ -278,7 +278,9 @@ local function place(f, pose)
 		f.parts[spec[1]].CFrame = base * CFrame.new(v3(spec[4]))
 	end
 	for _, w in f.weapons do
-		w.cf = world[if w.side == "l" then "LeftHand" else "RightHand"] * CFrame.new(GRIP[w.side]) * CFrame.Angles(math.rad(WeaponLooks.MOUNTS[w.kind].fist or 0), 0, 0)
+		w.cf = world[if w.side == "l" then "LeftHand" else "RightHand"]
+			* CFrame.new(GRIP[w.side])
+			* CFrame.Angles(math.rad(WeaponLooks.MOUNTS[w.kind].fist or 0), 0, 0)
 		if w.part then
 			w.part.CFrame = w.cf
 		end
@@ -307,7 +309,12 @@ function AnimationController.Skill(model, skillId, loopUntil, ctx)
 			move = ctx and ctx.move,
 		})
 	end
-	playing[model] = { motion = motion, start = M.now, loopUntil = loopUntil, line = HandFit.skillLine((SkillData.get(skillId) or {}).class) }
+	playing[model] = {
+		motion = motion,
+		start = M.now,
+		loopUntil = loopUntil,
+		line = HandFit.skillLine((SkillData.get(skillId) or {}).class),
+	}
 	return motion
 end
 function AnimationController.StopSkill(model)

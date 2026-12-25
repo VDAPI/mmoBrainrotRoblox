@@ -90,7 +90,8 @@ export type Party = {
 	max: number,
 	roles: { guard: string, shooter: string, healer: string }, -- monster kinds
 	courtyards: { Courtyard }, -- in the order the players meet them
-	elite: { kind: string, x: number, z: number },
+	-- `floor` = the height of a model's floor it stands on (a terrace), nil = the ground
+	elite: { kind: string, x: number, z: number, floor: number? },
 }
 export type Courtyard = { x: number, z: number, r: number, groups: number }
 

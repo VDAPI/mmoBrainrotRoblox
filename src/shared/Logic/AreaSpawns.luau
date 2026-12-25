@@ -662,7 +662,7 @@ function AreaSpawns.partyGround(mapId: string, area: AreaTypes.Area): { Spawner 
 		return out
 	end
 	local profile = AreaProfiles.PARTY
-	local function add(id: string, kinds: { string }, court: number, x: number, z: number)
+	local function add(id: string, kinds: { string }, court: number, x: number, z: number, floor: number?)
 		local elite = court == 0
 		local level = levelRange(area.lv, kinds)
 		table.insert(out, {
@@ -673,9 +673,10 @@ function AreaSpawns.partyGround(mapId: string, area: AreaTypes.Area): { Spawner 
 			level = if elite then { min = level.max, max = level.max } else level,
 			position = {
 				x = math.floor(x + 0.5),
-				y = math.floor((MapTerrain.height(mapId, x, z) or 0) + 0.5),
+				y = math.floor((floor or MapTerrain.height(mapId, x, z) or 0) + 0.5),
 				z = math.floor(z + 0.5),
 			},
+			under = if floor then true else nil, -- off the map's height function (MonsterService asks the floor itself)
 			radius = 3,
 			count = #kinds,
 			respawn = if elite then { min = 0, max = 0 } else profile.respawn,
@@ -686,6 +687,7 @@ function AreaSpawns.partyGround(mapId: string, area: AreaTypes.Area): { Spawner 
 		})
 	end
 	local rng = Rng.new(seedOf(area.id))
+	local placed: { { number } } = {} -- the earlier courtyards' groups
 	for index, yard in party.courtyards do
 		local ring = if yard.groups > 1 then PartyGrounds.GAP / (2 * math.sin(math.pi / yard.groups)) else 0
 		local function at(n: number, turn: number): (number, number)
@@ -697,7 +699,9 @@ function AreaSpawns.partyGround(mapId: string, area: AreaTypes.Area): { Spawner 
 			local ok = true
 			for n = 1, yard.groups do
 				local x, z = at(n, turn + try * math.pi / 12)
-				ok = ok and MapTerrain.walkable(mapId, x, z, AreaSpawns.CLIFF_CLEARANCE)
+				ok = ok
+					and farFrom(placed, x, z, PartyGrounds.GAP)
+					and MapTerrain.walkable(mapId, x, z, AreaSpawns.CLIFF_CLEARANCE)
 			end
 			if ok then
 				turn += try * math.pi / 12
@@ -712,8 +716,11 @@ function AreaSpawns.partyGround(mapId: string, area: AreaTypes.Area): { Spawner 
 			local x, z = at(n, turn)
 			add(`{area.id}_c{index}_{n}`, kinds, index, x, z)
 		end
+		for n = 1, yard.groups do
+			table.insert(placed, { at(n, turn) })
+		end
 	end
-	add(`{area.id}_elite`, { party.elite.kind }, 0, party.elite.x, party.elite.z)
+	add(`{area.id}_elite`, { party.elite.kind }, 0, party.elite.x, party.elite.z, party.elite.floor)
 	return out
 end
 

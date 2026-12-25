@@ -99,7 +99,10 @@ describe("World models on a land", function()
 				continue
 			end
 			local land = assert(Lands.get(p.land), p.id)
-			for _, road in LandTerrain.data(land.id).areas.roads do
+			for index, road in LandTerrain.data(land.id).areas.roads do
+				if index == p.throughRoad then
+					continue -- it ends in the model's gate (tests/world_cult_fortress walks the way in)
+				end
 				for _, box in WorldModels.footprint(entry.geo, entry.place) do
 					for i, pt in box.pts do
 						local next = box.pts[i % #box.pts + 1]

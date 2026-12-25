@@ -30,7 +30,7 @@ local SITES: { [string]: Site } = {
 	-- the origin of the fortress's models (Data/WorldModels cult_fortress_*; 311 x 392); the gate's face at z -230
 	cultFortress = { x = -272, z = -416, rot = 180 },
 	-- Niedźwiedzi Jar
-	lostCamp = { x = 306, z = 346, rot = 30 }, -- the lost hunters' camp at the head of the gorge
+	lostCamp = { x = 303, z = 342, rot = 30 }, -- the lost hunters' camp at the head of the gorge
 	bearHollow = { x = -240, z = 730, rot = 301.5 }, -- Data/WorldModels bear_hollow
 	-- Krwawe Urwiska
 	batRoost = { x = 352, z = -330, rot = 270 }, -- under the ravine's western wall, the bats' overhang over it
@@ -144,7 +144,7 @@ local FORTRESS: AreaTypes.Area = {
 			{ x = -272, z = -379, r = 36, groups = 3 },
 			{ x = -272, z = -463, r = 34, groups = 3 },
 		},
-		elite = { kind = "necromancer", x = -272, z = -545 },
+		elite = { kind = "necromancer", x = -272, z = -545, floor = FORT_Y + 7 },
 	},
 }
 
@@ -429,7 +429,7 @@ local shape: ShapeTypes.Shape = {
 	ramps = {
 		-- the approach of the fortress: broad, straight, up to the gate
 		{
-			w = 20,
+			w = 38,
 			pts = { { -270, -60 }, { -272, -100 }, { -272, -152, 13 }, { -272, -196, FORT_Y }, { -272, -250, FORT_Y } },
 		},
 		-- from the bats' plateau down the western scarp

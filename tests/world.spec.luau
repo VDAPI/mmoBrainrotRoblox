@@ -278,7 +278,8 @@ describe("World spawns", function()
 			end
 			-- (2026-12-17: the Meadows' ruled grounds place their own counts, tests/meadowsgrounds)
 			local ruled = list[1] ~= nil and list[1].role ~= nil
-			if not ruled and (#list < 45 or #list > 60) then
+			-- (2026-12-25: up to 70 on the larger Duskwood)
+			if not ruled and (#list < 45 or #list > 70) then
 				error(`{mapId}: {#list} groups`)
 			end
 			local kinds = {}
