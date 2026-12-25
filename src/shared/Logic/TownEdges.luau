@@ -19,7 +19,7 @@ local TownEdges = {}
 
 TownEdges.GAP = { 6, 18 } -- studs between two clumps of a run ...
 TownEdges.BREAK = { 28, 60 } -- ... and now and then a stretch without any
-TownEdges.OUT_GAP = { 5, 10 } -- on the ways out of the gates, the first sight of the city, without breaks
+TownEdges.OUT_GAP = { 3.8, 7 } -- on the ways out of the gates, the first sight of the city, without breaks
 TownEdges.HALF = 2.4 -- half a clump's length along the edge
 TownEdges.LEVEL = 0.4 -- the most the ground varies under it
 
@@ -112,7 +112,8 @@ function TownEdges.place(city: any): { { Clump } }
 				dx, dz = dx / len, dz / len
 				local nx, nz = -dz * side, dx * side
 				while wait <= len do
-					local off = street.w / 2 + Rng.float(rng, -0.1, 0.35)
+					local off = street.w / 2
+						+ (if street.out then Rng.float(rng, -0.5, 0.35) else Rng.float(rng, -0.1, 0.35))
 					local x = a[1] + dx * wait + nx * off
 					local z = a[2] + dz * wait + nz * off
 					if fits(x, z, nx, nz, street.out) then
@@ -136,7 +137,7 @@ function TownEdges.place(city: any): { { Clump } }
 							wait += Rng.float(rng, TownEdges.GAP[1], TownEdges.GAP[2])
 						end
 					else
-						wait += 2
+						wait += if street.out then 1 else 2
 					end
 				end
 				wait -= len

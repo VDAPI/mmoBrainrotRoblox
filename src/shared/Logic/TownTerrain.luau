@@ -595,12 +595,27 @@ local ROADS = lines(roadList, function()
 end)
 -- miasto R37 (2026-12-25, the critic: the city's cobbles stopped at the gate): each road's first studs beyond the wall
 -- are paved too, a little wider than the dirt road they pass into
-local WAY_OUT = 42
+local WAY_OUT, WAY_FADE = 42, 18
+-- R40 (the critic: "the paving smears out under the player's feet", "no sign of use"): the last `WAY_FADE` studs lose
+-- their stones in patches, and further in some are missing (beaten earth), off the gate itself
+local FADES: { { x: number, z: number } } = {}
+local function wornAt(x: number, z: number): boolean
+	for _, f in FADES do
+		local d = math.sqrt((x - f.x) ^ 2 + (z - f.z) ^ 2)
+		if d < WAY_OUT + WAY_FADE + 6 then
+			local over = math.clamp((d - WAY_OUT) / WAY_FADE, 0, 1)
+			local n = TerrainLayers.hash(x // 4, z // 4, 40)
+			return d > 20 and n > 0.92 - over * 0.8
+		end
+	end
+	return false
+end
 local WAYS_OUT: { Shape } = {}
 TownTerrain.waysOut = WAYS_OUT -- { pts, half }: Logic/TownEdges lines them
 for _, road in city.outside.roads :: { any } do
 	local line: { { number } } = road.pts
-	local pts: { { number } }, left, half = { line[1] }, WAY_OUT, road.w / 2 + 1
+	local pts: { { number } }, left, half = { line[1] }, WAY_OUT + WAY_FADE, road.w / 2 + 1
+	table.insert(FADES, { x = line[1][1], z = line[1][2] })
 	for k = 2, #line do
 		local a, b = line[k - 1], line[k]
 		local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
@@ -690,7 +705,8 @@ function TownTerrain.materialAt(
 	if math.abs(dWall - T.moat.center) < T.moat.half then
 		return "Mud"
 	end
-	local road = hit(WAYS_OUT, x, z) or hit(ROADS, x, z)
+	local paved = hit(WAYS_OUT, x, z)
+	local road = if paved and wornAt(x, z) then hit(ROADS, x, z) or paved else paved or hit(ROADS, x, z)
 	if road then
 		return road
 	end
