@@ -21,10 +21,14 @@ x, y, z. Logic/CaveModels turns both into the map.
 """
 import argparse, glob, json, math, os, re, sys
 
+import bmesh
 import bpy
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+sys.path.insert(0, os.path.join(ROOT, 'art/zespol/miasto/okna'))
+from odwroc import closed  # noqa: E402
+from sprawdz_belki import judge, pieces  # noqa: E402
 ART = os.path.join(ROOT, 'art/zespol/jaskinie')
 OUT = os.path.join(ART, 'do_importu')
 DATA = os.path.join(ROOT, 'src/shared/Data/CaveModels')
@@ -619,6 +623,37 @@ def mesh_name(name):
     return name[:50]
 
 
+# parts that are looked INTO (a shaft, a hollow, a socket): their walls face inwards on purpose
+INNER = re.compile(r'hole|void|pit|gap|abyss|sky|day|beam|ray|crack|mouth|deep0')
+
+
+def turn_out(ob):
+    """Turns the closed solids of a mesh that came inside out (Roblox draws a mesh from its front only, Blender both
+    sides, so nobody saw it in a render). Open sheets are left: tools/studio/sort_imports.luau draws those both ways."""
+    P = np.array([tuple(x.co) for x in ob.data.vertices])
+    ob.data.calc_loop_triangles()
+    F = np.array([tuple(x.vertices) for x in ob.data.loop_triangles])
+    face_of = {}
+    for x, f in zip(ob.data.loop_triangles, F.tolist()):
+        face_of[tuple(f)] = x.polygon_index
+    wrong = set()
+    for T in pieces(P, F):
+        if closed(P, T) and judge(P, T) < 0 and np.ptp(P[T.ravel()], axis=0).min() >= 0.05:
+            wrong.update(face_of[tuple(f)] for f in T.tolist())
+    if wrong:
+        me = ob.data
+        normal = {(p.index, me.loops[i].vertex_index): -me.corner_normals[i].vector if p.index in wrong
+                  else me.corner_normals[i].vector.copy() for p in me.polygons for i in p.loop_indices}
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.reverse_faces(bm, faces=[bm.faces[i] for i in sorted(wrong)])
+        bm.to_mesh(ob.data)
+        bm.free()
+        me.normals_split_custom_set([normal[p.index, me.loops[i].vertex_index] for p in me.polygons for i in p.loop_indices])
+    return len(wrong)
+
+
 def load(theme):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     models, objects = {}, []
@@ -635,6 +670,10 @@ def load(theme):
             whole, short = ob.name, mesh_name(ob.name)
             ob.name = ob.data.name = short
             assert ob.name == short, f'{path}: two meshes named {short}'
+            if not INNER.search(whole[len(name) + 1:].rsplit('__', 1)[0]):
+                turned = turn_out(ob)
+                if turned:
+                    print(f'  turned right side out: {short}, {turned} faces')
             mw = np.array(ob.matrix_world)
             v = np.array([tuple(x.co) for x in ob.data.vertices])
             v = v @ mw[:3, :3].T + mw[:3, 3]
