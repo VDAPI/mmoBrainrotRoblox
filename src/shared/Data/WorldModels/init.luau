@@ -1347,16 +1347,40 @@ table.insert(PLACEMENTS, {
 	pads = {
 		{ x = 0, y = 0, rIn = 62, rOut = 70, h = -0.3, material = "Ground" },
 		-- the main road's two mouths out of the bowl (2026-12-24)
-		{ x = -64, y = -10, rIn = 11, rOut = 16, h = -0.3, material = "Ground" },
-		{ x = 63, y = -15, rIn = 10, rOut = 15, h = -0.3, material = "Ground" },
+		{ x = -64, y = -10, rIn = 11, rOut = 25, h = -0.3, material = "Ground" },
+		{ x = 63, y = -15, rIn = 10, rOut = 24, h = -0.3, material = "Ground" }, -- (its rise to the road a slope, no lip)
+		-- the village road's mouth and the old trail's (the ground stood 0.7 under the one, 4 over the other)
+		{ x = 17, y = 67, rIn = 8, rOut = 17, h = -0.3, material = "Ground" },
+		{ x = -21, y = -65, rIn = 6, rOut = 20, h = -0.3, material = "Ground" },
 		{ x = -56, y = 46, rIn = 4, rOut = 9, h = 0.4, material = "Ground" }, -- a spruce's foot
 		{ x = 60, y = 40, rIn = 6, rOut = 11, h = 1.3, material = "Ground" }, -- the way down from the stone ring to the yard
 	},
 	clear = 72,
 	-- 2026-12-24 (owner: every place the seat of its monsters): the roads fill the bowl, so its monsters' seat is the
-	-- cult's yard on the levelled ground behind the stone ring's terrace (Data/Terrain/duskwood flats, its stones and
-	-- banners Logic/DuskwoodGen/Crossroads YARD): open to the main road south of it, its narrow way down from the ring
-	clears = { { 0, 0, 72 }, { 108, 34, 30 }, { 80, 76, 23 }, { 114, 0, 14 } },
+	-- cult's yard on the levelled ground behind the stone ring's terrace (Data/Terrain/duskwood flats; v02 of the model:
+	-- its hooded watchers, the heap of stolen lanterns, the elder's seat, the caravan's wreck; the tents and the ritual
+	-- ring Logic/DuskwoodGen/Crossroads SCENES): open to the main road south of it, its narrow way down from the ring
+	clears = {
+		{ 0, 0, 72 },
+		{ 108, 34, 30 },
+		{ 80, 76, 23 },
+		{ 114, 0, 14 },
+		{ 77, 3, 12 }, -- the wreck
+		{ 137, 35, 14 }, -- the heap and the watchers either side of it
+		{ 126, 62, 11 }, -- the broken watcher, its upper half
+		{ 113, 66, 7 },
+		{ 90, 99, 11 }, -- the throne behind the Elite, the watchers round it
+		{ 103, 88, 10 },
+		{ 72, 97, 13 },
+		{ 57, 75, 13 },
+		{ 95.5, 3.6, 5 }, -- the two watchers at the way in
+		{ 133, 5.6, 5 },
+		{ 153, 37, 13 }, -- the firs behind the heap
+		{ -22, -73, 8 }, -- the old trail's mouth
+	},
+	-- its yard's own circles in the area's `avoid` (Data/Areas/duskwood): the floors with the watchers, the heap and the
+	-- throne round them, the wreck, each 8 studs (a group's own radius) wider than what stands there
+	keep = { { 108, 34, 46 }, { 80, 76, 36 }, { 77, 3, 18 } },
 	persistent = false,
 	-- Logic/DuskwoodGen/Crossroads: the way shrine and the crooked signpost (the gallows went with its site)
 	replacesBuilds = { "wayShrine", "CrookedSign" },
