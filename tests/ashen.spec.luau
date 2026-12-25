@@ -965,7 +965,7 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 			-- (R10: one more, round the Wyvern Crags' world model; R11: and the lava forge's)
 			-- (2026-12-23, prepared: the scorpions' nests' and the Salamander Springs')
 			-- (2026-12-25: the desert tombs' gone east with their model, nine on the tops of mesas and ledges)
-			expect(#DATA.avoid).toBe(52 + 1 + 1 + 1 + 1 - 1 + 9)
+			expect(#DATA.avoid).toBe(52 + 1 + 1 + 1 + 1 - 1 + 9 + 9) -- (and nine along the road to Kraina Żaru)
 			expect(#AreaSpawns.region(DATA, MAP.size)).toBe(GROUPS)
 			-- NPC places are named apart from every site of every map (/tparea looks at npcSpots first)
 			for name in spots do
@@ -1155,7 +1155,7 @@ describe("Ashen Wastes: side quest places (S107)", function()
 		end
 		-- R10: the Wyvern Crags' circle, R11: the lava forge's, 2026-12-23 (prepared): the scorpions' nests'
 		-- and the Salamander Springs'; 2026-12-25: less the desert tombs', nine on the tops of mesas and ledges
-		expect(#DATA.avoid).toBe(52 + 1 + 1 + 1 + 1 - 1 + 9)
+		expect(#DATA.avoid).toBe(52 + 1 + 1 + 1 + 1 - 1 + 9 + 9) -- (and nine along the road to Kraina Żaru)
 		expect(#AreaSpawns.region(DATA, MAP.size)).toBe(GROUPS)
 	end)
 

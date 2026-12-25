@@ -59,7 +59,7 @@ local PRINTS: { [string]: string } = {
 	["pass wiszacy_most 3"] = "6de9353f4691df5b",
 	emberlands = "76ba95f8097ce583", -- 2026-12-25: Kraina Żaru, the Ashen Wastes' land
 	oldwood = "7b5f7d086cc55f70", -- 2026-12-25: Stary Bór, the Duskwood's first land
-	rimewilds = "732d781cf7f911d7", -- 2026-12-25: Szronowa Dzicz, the Frost Peaks' land
+	rimewilds = "5911484499c4b620", -- 2026-12-25: Szronowa Dzicz, the Frost Peaks' land
 	sheepdowns = "d7fb6f03aa5a013d", -- 2026-12-25: 296 studs wider, the western downs
 }
 

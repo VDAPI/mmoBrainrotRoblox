@@ -101,7 +101,6 @@ describe("The Ashen Wastes' large grounds", function()
 	it("raise their levels from the roads into the wild, neighbours along a road at most 8 apart", function()
 		for _, area in DATA.areas do
 			expect(area.inward).toBe(true)
-			local r = area.rect
 			for _, kind in area.kinds do
 				local whole = AreaSpawns.levelRange(area.lv, { kind })
 				local road = DATA.roads[1].points
