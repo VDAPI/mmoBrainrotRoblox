@@ -14,6 +14,7 @@ local LandTerrain = require("./LandTerrain")
 local Lands = require("../Data/Lands")
 local ModelFrame = require("./ModelFrame")
 local PassDangers = require("./PassDangers")
+local WildHerds = require("./WildHerds")
 local WorldLayout = require("../Data/WorldLayout")
 local WorldModels = require("./WorldModels")
 
@@ -152,6 +153,19 @@ local function zonesOf(id: string): Zones
 	if def and not land then
 		for _, s in PassDangers.spawners(id, true) do
 			table.insert(zones.circles, { s.position.x, s.position.z, s.radius + Data.AREA })
+		end
+	end
+	-- the wilds' herds (Data/WildRoutes, relative to their map) along their loops
+	local mapId = if land then land.map else id
+	local map = WorldLayout.offset(mapId)
+	if map and offset then
+		local dx, dz = map.x - offset.x, map.z - offset.z
+		for _, herd in WildHerds.spawners(mapId) do
+			local pts: { { number } } = herd.herdRoute or {}
+			for i, p in pts do
+				local q = pts[i % #pts + 1]
+				table.insert(zones.strips, { p[1] + dx, p[2] + dz, q[1] + dx, q[2] + dz, Data.AREA })
+			end
 		end
 	end
 	cache[id] = zones
