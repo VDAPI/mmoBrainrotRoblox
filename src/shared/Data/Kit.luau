@@ -1016,12 +1016,12 @@ Kit.slots = {
 	-- the scarecrow (Logic/Scarecrow.place): leaning one way and, mirrored, the other
 	["field:scarecrow"] = filler("city_scarecrow_01", 7.052, { -0.303, 0.144 }, 0.1247),
 	["field:scarecrowB"] = filler("city_scarecrow_01b", 7.052, { 0.303, 0.144 }, 0.1247),
-	-- miasto R37 (Logic/TownGen/Floor): the Rynek's inlays, 1:1 (the box 170.8 deep), laid by the middle of its box; _02 (2026-12-25): the roundabout
+	-- miasto R37 (Logic/TownGen/Floor): the Rynek's inlays, 1:1 (the box 174.144 deep), laid by the middle of its box; _03 (2026-12-25): the roundabout
 	["prop:floorRynek"] = {
 		fit = "width",
-		size = 170.8,
+		size = 174.144,
 		city = {
-			{ model = "city_rynek_floor_02", weight = 1, scale = { 1, 1 }, yaw = false, turn = 0, anchor = { 0, 0 } },
+			{ model = "city_rynek_floor_03", weight = 1, scale = { 1, 1 }, yaw = false, turn = 0, anchor = { 0, 0 } },
 		},
 	},
 	["prop:streetSignpost"] = filler("city_street_signpost_01", 10.46, { -0.24, -0.43 }, 0),

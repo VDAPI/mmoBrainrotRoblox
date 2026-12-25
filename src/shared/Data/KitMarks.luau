@@ -16,6 +16,7 @@ local marks: { [string]: { number } } = {
 	city_retain_niche_01 = { 0, -5.25, -2.212 },
 	city_rynek_floor_01 = { 2, 0.583, -5.374 },
 	city_rynek_floor_02 = { 0, 0.583, 0 },
+	city_rynek_floor_03 = { -6, 0.583, -1.672 },
 	city_shopsign_antlers_01 = { 0, 1.072, -1.474 },
 	city_shopsign_anvil_01 = { 0, 1.062, -1.474 },
 	city_shopsign_beer_01 = { 0, 0.993, -1.474 },

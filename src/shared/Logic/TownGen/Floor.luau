@@ -1,5 +1,5 @@
 --!strict
--- miasto R37 (2026-12-25, art/zespol/miasto/rynek-podloga v4): the stone drawing in the Rynek's floor: a ring of slabs
+-- miasto R37 (2026-12-25, art/zespol/miasto/rynek-podloga v5): the stone drawing in the Rynek's floor: a ring of slabs
 -- with four hourglasses round the Founder's Monument and the kerbs of the ways that leave it (v4, 2026-12-25: the
 -- roundabout). One model for the whole square (three meshes), built around the things that stand there (build.py THINGS); its
 -- slabs rise 0.15 over the cobbles and collide with nothing (Data/Kit.KEEP_PIECES "prop:floor"). Pure.
@@ -12,7 +12,7 @@ type Build = Structures.Build
 local Floor = {}
 
 -- the middle of the model's box on the map (build.py prints it) and how deep its slabs reach under the paving
-Floor.SPOT = table.freeze({ x = 184, z = 45 })
+Floor.SPOT = table.freeze({ x = 190, z = 43.328 })
 Floor.DEEP = 0.4
 -- a point of the square's level paving, beside the Monument
 Floor.LEVEL = table.freeze({ x = 180, z = 29 })

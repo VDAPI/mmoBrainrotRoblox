@@ -333,7 +333,7 @@ local models: { any } = {
 		clear = {},
 	},
 	-- the Well of Mist on the Rynek across the walk from the Ring of the Waystones, facing it
-	{ id = "kapliczka", model = "city_oblivionshrine_01", x = 234, z = 70, y = 3, rot = 0, blend = 4, clear = {} },
+	{ id = "kapliczka", model = "city_oblivionshrine_01", x = 241, z = 77, y = 3, rot = 0, blend = 4, clear = {} },
 	-- the Wagon Station beside the Stable under the Horseshoe, its gate north to Karczemna
 	{ id = "stacja", model = "city_wagonstation_01", x = 385, z = 92, y = 2.1, rot = 0, blend = 6, clear = {} },
 	-- the Trial Yard by the Courtyard of the Iron Oath, its gate east to Rycerska

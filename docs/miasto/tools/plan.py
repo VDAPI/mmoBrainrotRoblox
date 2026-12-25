@@ -450,7 +450,7 @@ MODELS = [
     # so the shared lot RNG and every other house of the city stay as they were.
     dict(id="skryptorium", model="city_scriptorium_01", x=-204, z=-136, rot=180, blend=6, late=True,
          note="the Hourglass Scriptorium by the Square of the Four Paths, its door south to the square"),
-    dict(id="kapliczka", model="city_oblivionshrine_01", x=234, z=70, rot=0, blend=4, late=True,
+    dict(id="kapliczka", model="city_oblivionshrine_01", x=234, z=70, rot=0, blend=4, late=True, moved=dict(x=241, z=77),
          note="the Well of Mist on the Rynek across the walk from the Ring of the Waystones, facing it"),
     # 2026-12-22 (R15, owner 82): the Wagon Station (miasto.stacja-wozow v3, the Wagon Gate) west of the Stable under
     # the Horseshoe, its gate north to Karczemna like the stable's; Zoran (stablemaster) on the plates before its
@@ -770,7 +770,7 @@ FOUNTAIN = (196, 56)  # 2026-12-25: where the ways cross (was 176, 20); R09: the
 WELLS = [(300, 180), (-300, 110), (-200, 260), (-380, -110), (104, 292), (238, 100)]
 # 2026-12-22 (R16): the well of the upper town's west stood where the Trial Yard's gate is now: exported beside its walk
 # (the gardens, fillers and greens are still laid round the old place, so the rest of the city stays)
-WELLS_MOVED = {(-380, -110): (-362, -118)}
+WELLS_MOVED = {(-380, -110): (-362, -118), (238, 100): (249, 92)}  # 2026-12-25: off the way to Łowiecka
 
 # 2026-12-16 (Studio, plan B: the Rynek was a bare plain of sand before the spawn): its paving in three tones (the
 # square's grey cobbles, a light walk from the Merchants' Bridge to Ulica Kupiecka and up to Turniejowa and Młyńska;
@@ -789,14 +789,19 @@ RONDO_PAVING = [
     # fountain in the very middle of the ways, a roundabout with clean joints"): the Monument stands on the crossing of
     # the Merchants' Bridge - Kupiecka and Turniejowa - Spichrzowa, a round of paving about it and the ways from the
     # round like spokes; the stone drawing over them is art rynek-podloga (the same ways: build.py ARMS)
-    dict(mat="Pavement", pts=[(106, 56), (262, 56)], w=12),
+    dict(mat="Pavement", pts=[(106, 56), (274, 56)], w=12),
     dict(mat="Pavement", pts=[(196, -40), (196, 130)], w=10),
     dict(mat="Pavement", pts=[(132, -8), (196, 56)], w=8),  # the pawnshop
     dict(mat="Pavement", pts=[(223, 29), (196, 56)], w=8),  # the Ring of the Waystones
-    dict(mat="Pavement", pts=[(228, 88), (196, 56)], w=8),  # the inn's garden
+    dict(mat="Pavement", pts=[(262, 130), (246, 106), (196, 56)], w=8),  # Ulica Łowiecka
     dict(mat="Pavement", pts=[(196, 56), (160, 92), (160, 130)], w=8),  # Ulica Młyńska
     dict(mat="Pavement", poly=[(round(FOUNTAIN[0] + 31 * math.cos(k * math.pi / 18), 1),
                                 round(FOUNTAIN[1] + 31 * math.sin(k * math.pi / 18), 1)) for k in range(36)]),
+    # R43 (the critic: "the mountain stands on a lawn like a cone"): burnt earth round the Great Forge's rock, under its
+    # scree (Logic/TownSlopes.SCREE)
+    dict(mat="Ground", poly=[(-268, -446), (-250, -452), (-222, -449), (-190, -453), (-172, -444), (-168, -420), (-172, -398),
+                             (-166, -380), (-174, -364), (-186, -357), (-254, -357), (-266, -368), (-263, -384), (-271, -402),
+                             (-265, -424)]),
 ]
 
 
@@ -859,10 +864,10 @@ PLAZA = [
     # eight benches of its own)
     # 2026-12-25: round the roundabout, between its ways (r 37)
     dict(kind="planter", x=210.2, z=21.8), dict(kind="planter", x=230.2, z=41.8), dict(kind="planter", x=181.8, z=21.8),
-    dict(kind="planter", x=161.8, z=41.8), dict(kind="planter", x=161.8, z=70.2), dict(kind="planter", x=181.8, z=90.2),
+    dict(kind="planter", x=161.8, z=41.8), dict(kind="planter", x=161.8, z=70.2),
     dict(kind="planter", x=256, z=-8),
-    dict(kind="Cart", x=250, z=78, rot=90), dict(kind="Barrels", x=252, z=122, rot=0),
-    dict(kind="Crates", x=222, z=118, rot=0),
+    dict(kind="Cart", x=259, z=88, rot=90), dict(kind="Barrels", x=258, z=96, rot=0),
+    dict(kind="Crates", x=255, z=100, rot=0),
     # 2026-12-24 (the critic: "a bare plain"): the inn's roofed tables and hucksters' goods in the south-east quarter,
     # a carter's corner by the river in the south-west
     # (R26: the tables went, the inn's garden stands there: Logic/TownFurniture.SCENES)

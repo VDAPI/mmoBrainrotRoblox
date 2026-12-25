@@ -54,7 +54,7 @@ TownFurniture.CARTS = table.freeze({ "rynek", "placSukienniczy" }) :: { string }
 -- hall, the merchant's wagon and the fruit stall on the Rynek; the Great Forge's yard and ore heap at its stairs; the
 -- ticket booth on the arena's forecourt; the archery range north of the Hunters' Lodge.
 TownFurniture.SCENES = table.freeze({
-	{ "innGarden", 236, 102, 0 } :: { any },
+	{ "innGarden", 224, 113, 0 } :: { any },
 	{ "herald", 250, -19, 90 },
 	{ "wagon", 138, 112, 0 },
 	{ "fruitStall", 112, 77, 270 },
@@ -63,14 +63,14 @@ TownFurniture.SCENES = table.freeze({
 	{ "bard", 175, 6, 180 },
 	{ "flowerShop", 156, -14, 180 },
 	{ "ciderWagon", 210, 94, 90 },
-	-- miasto R31: the puppets by the minstrel, the old linden by the flower shop, the baker west of the monument (nothing
+	-- miasto R31: the puppets by the minstrel, the old linden by the flower shop, the baker by the way from the bridge (nothing
 	-- before its stairs or on the line from the Rynek's corners); the fishers' corner on the quay by the
 	-- Merchants' Bridge; the stall and the walls of shields before the arena
 	-- (2026-12-25, the owner: the puppets stood on the way up to Captain Aldric; no scene may stand before a model's
 	-- entrance, tests/townfurniture)
 	{ "oldLinden", 138, -26, 0 },
 	{ "puppetBooth", 125, 72, 0 },
-	{ "baker", 148, 34, 270 },
+	{ "baker", 122, 31, 180 },
 	{ "quayMarket", 110, -12, 270 },
 	{ "arenaStall", 232, -124, 180 },
 	{ "arenaShields", 206, -124, 180 },

@@ -537,7 +537,7 @@ end
 -- The Market of the capital: the ways to the roundabout, the lanes past it and the corners where people stand and talk.
 local MARKET_LANES: { Lane } = {
 	{ a = { 112, 56 }, b = { 162, 56 }, width = 10 },
-	{ a = { 230, 56 }, b = { 262, 56 }, width = 10 },
+	{ a = { 230, 56 }, b = { 270, 56 }, width = 10 },
 	{ a = { 196, -20 }, b = { 196, 28 }, width = 8 },
 	{ a = { 196, 84 }, b = { 196, 124 }, width = 8 },
 	{ a = { 160, 94 }, b = { 160, 126 }, width = 5 },
