@@ -1,8 +1,9 @@
 -- How the REAL weapon models sit in the hand (2026-12-25), CLIENT datamodel in Play (Studio MCP execute_luau): a row of
 -- figures at rest, one per held type with its off-hand, high above the map, and the camera in front of three of them.
 -- Set TIER (1, 5, 10, 15, 20) and GROUP (1..7), run, take a screenshot, run again with the next GROUP. GROUP = 0 removes
--- the row and gives the camera back. BACK = true looks from behind (the quiver).
-local TIER, GROUP, BACK = 10, 1, false
+-- the row and gives the camera back. YAW turns the figures: 0 = from the front, 90 = their left side,
+-- -90 = their right side, 180 = from behind. The game's own interface is hidden meanwhile.
+local TIER, GROUP, YAW = 10, 1, 0
 local PAIRS = {
 	{ "Warrior", "sword1h", "shield" },
 	{ "Warrior", "axe1h", "shield" },
@@ -31,6 +32,14 @@ local AT = Vector3.new(0, 900, 0)
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local camera = workspace.CurrentCamera
+local function interface(on: boolean)
+	for _, gui in Players.LocalPlayer.PlayerGui:GetChildren() do
+		if gui:IsA("ScreenGui") and (on and gui:GetAttribute("GripRow") or not on and gui.Enabled) then
+			gui.Enabled = on
+			gui:SetAttribute("GripRow", if on then nil else true)
+		end
+	end
+end
 local row = workspace:FindFirstChild(NAME)
 if row and (GROUP == 0 or row:GetAttribute("Tier") ~= TIER) then
 	row:Destroy() -- its rigs stop by themselves: they pose a model only while it has a parent
@@ -38,6 +47,7 @@ if row and (GROUP == 0 or row:GetAttribute("Tier") ~= TIER) then
 end
 if GROUP == 0 then
 	camera.CameraType = Enum.CameraType.Custom
+	interface(true)
 	print("[grip] row removed")
 	return
 end
@@ -65,7 +75,11 @@ if not row then
 		PreviewRig.start(model)
 	end
 end
+interface(false)
 local middle = AT + Vector3.new((GROUP * 3 - 1) * 7, 0.2, 0)
 camera.CameraType = Enum.CameraType.Scriptable
-camera.CFrame = CFrame.lookAt(middle + Vector3.new(0, 1.5, if BACK then 15 else -15), middle)
+camera.CFrame = CFrame.lookAt(middle + Vector3.new(0, 1.2, -13), middle)
+for i, model in row:GetChildren() do
+	model:PivotTo(CFrame.new(AT + Vector3.new(i * 7, 0, 0)) * CFrame.Angles(0, math.rad(YAW), 0))
+end
 print(`[grip] tier {TIER}, group {GROUP}: figures {GROUP * 3 - 2}-{math.min(#PAIRS, GROUP * 3)}`)

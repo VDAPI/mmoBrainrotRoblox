@@ -9060,3 +9060,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Pozy rąk mówią, dokąd celuje BROŃ; dłoń dopasowuje `Logic/HandFit` (skos w pięści `Mount.fist`, nadgarstek oddaje tyle samo), a drugą rękę na broni dwuręcznej i kuszy
   stawia `Logic/TwoHands` (`Mount.second`). Środek dłoni liczy `Util/ArmFrames.palm`: między stawem nadgarstka a końcem dłoni (dotąd wychodził w przedramieniu).
 - Tarcza siedzi na przedramieniu (`Mount.on`), księga, kula i relikwia na pięści, kołczan za plecami od powierzchni tułowia. Przy ciosie druga ręka zostaje na miejscu.
+- `WeaponLooks.IMPORT_YAW` = 180: import obraca broń o pół obrotu (na kadrach tarcze pokazywały pasek, a trzonek topora 10 wisiał obok dłoni). Krawędź broni idzie teraz w dół dłoni (`x = "-Y"`), więc ostrze prowadzi cięcie, a wygląd się nie zmienia.
