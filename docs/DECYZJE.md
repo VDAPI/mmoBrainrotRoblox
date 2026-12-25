@@ -9052,3 +9052,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   wgranego `ui_shop_13.png`: pola 709-711 wpisane do `ui_art.json` przed importem, następne nowe ikony tak samo od 712, póki 12 nie ma id.
 - 2026-12-25 (jaskinie): `/tpcave <jaskinia> <sala>` stawia w progu sali (`CavePlan.threshold`), nie na jej środku: tam często
   stoi elita. Graczy to nie dotyczy: portal i lina prowadzą do sali wejściowej, wyjście z lochu do przedsionka.
+- 2026-12-25 (jaskinie R07): gra rysuje tylko przód trójkąta, a `caveview.py` oba: front dużej bryły sprawdzać z ukrytymi tyłami (fala w
+  Wyłomie stała tyłem do sali). Neon w grze wychodzi ok. 3 razy jaśniejszy niż jego kolor: fiolet płomieni ma ciemne tony.

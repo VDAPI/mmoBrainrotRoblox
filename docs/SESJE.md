@@ -18788,3 +18788,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## 2026-12-25 postac R19: trzy rzędy wierzchowców w grze
 - `art/mounts/gear` (3 pliki), `tools/mountgear` (`kon_laki.py`, `lew_slonce.py`, `gryf_niebo.py`, bazy lwa i gryfa), `Data/Cosmetics` (zieleń Barw
   Łąk), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`. Paczka: `garderoba/do_importu/R19-laki-slonce-niebo`. Bez Studio.
+
+## Jaskinie R07 (2026-12-25): sześć sal po zrzutach z wersji 822
+- Kominy (Leże), Kryształowa Hala (Serce), Krąg Rytuału (Kurhan), Wielka Kuźnia, Omszała Grota (Mchy), Wyłom (Twierdza): opisy w
+  `art/zespol/jaskinie/<folder>/WPISY.md`. Serce i Kuźnia mają nowe światło całej jaskini, Serce teren bez pasów Salt. Bez Studio.
+- `/tpcave <jaskinia> <sala>` w progu sali: `CavePlan.threshold`, `Admin/Terrain`, test w `caveplan.spec`.
