@@ -356,6 +356,7 @@ Kit.KEEP_PIECES = table.freeze({
 	"prop:stoneBridge",
 	"prop:stall", -- miasto R05: only the counter and the posts collide (the generator's), not the goods and awnings
 	"prop:fill", -- miasto R10: the fillers' solid bodies (a well, a cart, a coop) are the generator's simple boxes
+	"prop:floor", -- miasto R37: the Rynek's stone inlays, 0.15 over the cobbles: nothing to trip on
 	"prop:flag", -- miasto R29: a street flag's plinth and mast (the generator's), not its cloth
 	"prop:quay", -- miasto R11: a pier's deck, a stairs' ramp, a barge's hull, a crane's post (the generator's boxes)
 	"prop:green", -- miasto R11: a hedge's body, a tree's trunk, a compost bin (the generator's boxes)
@@ -1013,6 +1014,14 @@ Kit.slots = {
 	-- the scarecrow (Logic/Scarecrow.place): leaning one way and, mirrored, the other
 	["field:scarecrow"] = filler("city_scarecrow_01", 7.052, { -0.303, 0.144 }, 0.1247),
 	["field:scarecrowB"] = filler("city_scarecrow_01b", 7.052, { 0.303, 0.144 }, 0.1247),
+	-- miasto R37 (Logic/TownGen/Floor): the Rynek's inlays, 1:1 (the box 152.6 deep), laid by the middle of its box
+	["prop:floorRynek"] = {
+		fit = "width",
+		size = 152.6,
+		city = {
+			{ model = "city_rynek_floor_01", weight = 1, scale = { 1, 1 }, yaw = false, turn = 0, anchor = { 0, 0 } },
+		},
+	},
 	["prop:streetSignpost"] = filler("city_street_signpost_01", 10.46, { -0.24, -0.43 }, 0),
 	["prop:streetWell"] = filler("city_street_well_01", 7.4, { -0.035, -0.045 }, 0),
 	["prop:streetTrough"] = filler("city_street_trough_01", 4.19, { -0.015, 0.105 }, 0.0024),

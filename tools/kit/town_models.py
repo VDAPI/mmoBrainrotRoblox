@@ -1794,6 +1794,11 @@ KIT = {
     'city_door_pots_01': 'przy-drzwiach v3_pots.glb',
     'city_door_barrel_01': 'przy-drzwiach v3_barrel.glb',
     'city_door_crates_01': 'przy-drzwiach v3_crates.glb',
+    # miasto R36 (2026-12-25): the same houses with finished sides and backs
+    **{'city_%s_lt_01' % k: 'domy-boki v3_city_%s_lt_01.glb' % k
+       for k in ('corner', 'patrician', 'townhouse_2f', 'townhouse_3f', 'townhouse_narrow')},
+    # miasto R37 (2026-12-25)
+    'city_rynek_floor_01': 'rynek-podloga v2_floor.glb',
     # miasto R35 (2026-12-25)
     **{'city_wares_%s_01' % k: 'towary v2_%s.glb' % k for k in ('cloth', 'veg', 'pottery', 'spices')},
     'city_yard_forge_01': 'przedpola v3_forge.glb',
