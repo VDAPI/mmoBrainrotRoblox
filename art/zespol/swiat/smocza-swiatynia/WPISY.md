@@ -1,4 +1,26 @@
-# Ruiny Smoczej Świątyni v01 – wpisy do plików wspólnych (do przeniesienia przez Producenta)
+# Ruiny Smoczej Świątyni – wpisy
+
+## v02 (2026-12-24, po krytyce 72/100: goły śnieg na placach, urwana droga, czarny kafel)
+- **Droga procesyjna** od głównej drogi (y −96,6, idzie po skarpie) do schodów: kręgosłup z jasnych kręgów, od niego skośne
+  płyty-żebra, krawężniki, świecące rysy pazurów; trzy pary kamiennych żeber (jedno ułamane) i dwie strażnice (szyje smoków na
+  cokołach, y −79).
+- **Miejsce Elity** (−28, −62): okrągły dziedziniec z medalionem zwiniętego wyrma, dookoła kamienny wyrm wynurzający się ze
+  śniegu, wzniesiony łeb z kołnierzem patrzy na wejście od drogi; niskie misy zimnego ognia, wbite włócznie.
+- **Plac pomiotów** (28, −62): bruk w smoczą łuskę pod zaspami, mur z płaskorzeźbami i stela z rogami od wschodu.
+- **Sylwetka**: dwa wielkie rogi za salą (lewy ułamany), najwyższy punkt 77.
+- **Czarny kafel**: dwa odcinki gzymsu miały w lewym przednim narożniku ten sam wierzch na jednej płaszczyźnie (z = 9,15). Odcinki
+  teraz się stykają, nie nachodzą. Tak samo ostatni stopień i posadzka oraz luźne ciosy ścian.
+- `tube` przenosi ramę wzdłuż osi: w v01 pierścienie przeskakiwały przy pionie i część ścian żeber, rogów i szponów była
+  odwrócona do środka. Sigil i znak proporca: żebra w daszki zamiast poprzeczek (bez podobieństwa do krzyża).
+- 29 119 trójkątów, 33 siatki (największa `Swiatynia_zebro` 4 077), obrys −52…51 × −97…47. Nowe siatki: `Swiatynia_dz_<materiał>`.
+- `teren.json`: grunt gry wokół miejsca w studach sztuki (zrzut `world_audit terrain=` nad nową podstawą); bruk i zaspy na nim leżą.
+  Po zmianie `flats` albo `at` zrobić go od nowa.
+- Zmiany w danych (zatwierdzenie „wiring”): `ground.sink` 0,3 → −0,05 (bruk leży na śniegu; model 0,53 studa wyżej), `camp.gate`
+  (0, −58) → (0, −64) (między parami żeber), `clears` dróżki (0, −82) r 18, ozdoba `zebra` na (−66, −50). Skala, `at`, `rot`, kręgi
+  placu i Elity, `door`, kotwica zadania bez zmian.
+- Bruk i cienkie zaspy bez kolizji (najwyżej 0,55 nad śniegiem w sztuce). Rendery: `build.py [--cams 1,2,3,4]`, `montage.py v02`.
+
+# v01 (2026-12-17)
 
 ## Co to jest
 - Lodowe Szczyty (lvl 80–90), punkt z PLAN.md §9. Pradawne smocze sanktuarium (własna architektura, bez
