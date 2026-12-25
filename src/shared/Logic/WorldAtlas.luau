@@ -442,8 +442,9 @@ export type Shown = {
 
 type Box = { x0: number, y0: number, x1: number, y1: number }
 
-local function free(boxes: { Box }, box: Box): boolean
-	for _, b in boxes do
+local function free(boxes: { Box }, box: Box, from: number?): boolean
+	for i = from or 1, #boxes do
+		local b = boxes[i]
 		if box.x0 < b.x1 and box.x1 > b.x0 and box.y0 < b.y1 and box.y1 > b.y0 then
 			return false
 		end
@@ -470,7 +471,7 @@ end
 
 -- Where a land's name reads best (studs from its middle): open ground, off its mountains and its places.
 local TITLES: { [string]: { { number } } } = table.freeze({
-	meadows = { { -1000, 640 }, { -760, -640 }, { 80, -700 } },
+	meadows = { { -1000, 640 }, { 80, -700 } },
 	ashen = { { 900, 520 }, { 883, 700 } },
 	frostpeak = { { -780, -560 }, { -330, -640 } },
 	coast = { { 60, 700 } },
@@ -655,7 +656,7 @@ function WorldAtlas.layout(
 			return false
 		end
 		local placed: Shown? = nil
-		local function place(label: Label?)
+		local function place(label: Label?, from: number?)
 			for ring, step in STEPS do
 				for turn = 0, if ring == 1 then 0 else AROUND - 1 do
 					if placed or ((mark.kind == "npc" or mark.kind == "node") and ring > 1) then
@@ -689,9 +690,17 @@ function WorldAtlas.layout(
 							{ ix - r - 10 - w / 2, iy },
 						}
 					do
-						local box = boxAt(spot[1], spot[2], w, h)
-						if inside(box) and free(boxes, box) and not astray(box) then
-							label.x, label.y = spot[1], spot[2]
+						-- by the view's side a name over or under its icon moves in from the edge, still touching the icon
+						local nx = spot[1]
+						if nx == ix then
+							local room = WorldAtlas.EDGE + WorldAtlas.GAP + w / 2
+							local moved =
+								math.clamp(nx, math.min(room, view.w / 2), math.max(view.w - room, view.w / 2))
+							nx = if math.abs(moved - nx) <= w / 2 then moved else nx
+						end
+						local box = boxAt(nx, spot[2], w, h)
+						if inside(box) and free(boxes, box, from) and not astray(box) then
+							label.x, label.y = nx, spot[2]
 							placed = { mark = mark, x = ix, y = iy, icon = size, label = label }
 							table.insert(boxes, icon)
 							table.insert(boxes, box)
@@ -702,6 +711,9 @@ function WorldAtlas.layout(
 			end
 		end
 		place(label)
+		if not placed and label and (mark.kind == "boss" or mark.kind == "worldboss") then
+			place(label, #(taken or {}) + 1) -- a boss is named even over the dots of the way
+		end
 		if not placed and label then
 			place(nil) -- no room for the name: the icon alone still says that something is here
 		end
