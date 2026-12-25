@@ -611,6 +611,7 @@ local function wornAt(x: number, z: number): boolean
 	return false
 end
 local WAYS_OUT: { Shape } = {}
+local VERGES: { Shape } = {}
 TownTerrain.waysOut = WAYS_OUT -- { pts, half }: Logic/TownEdges lines them
 for _, road in city.outside.roads :: { any } do
 	local line: { { number } } = road.pts
@@ -626,6 +627,7 @@ for _, road in city.outside.roads :: { any } do
 			break
 		end
 	end
+	table.insert(VERGES, { box = boxOf(pts, half + 3.5), pts = pts, half = half + 3.5, value = "Ground" })
 	table.insert(WAYS_OUT, { box = boxOf(pts, half), pts = pts, half = half, value = "Cobblestone" })
 end
 local CEMETERY: { Shape } = { { box = boxOf(city.cemetery, 0), poly = city.cemetery, half = 0, value = LAWN } }
@@ -709,6 +711,10 @@ function TownTerrain.materialAt(
 	local road = if paved and wornAt(x, z) then hit(ROADS, x, z) or paved else paved or hit(ROADS, x, z)
 	if road then
 		return road
+	end
+	-- R40: beaten earth in patches beside the paving, one 4-stud cell wide
+	if TerrainLayers.hash(x // 4, z // 4, 41) > 0.45 and hit(VERGES, x, z) then
+		return "Ground"
 	end
 	local field = if open == nil then PAINT(x, z) else Farmland.paint("city", open)(x, z)
 	if field then

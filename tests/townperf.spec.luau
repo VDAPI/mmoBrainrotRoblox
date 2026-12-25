@@ -27,7 +27,7 @@ local BUDGETS: { [string]: Budget } = {
 	-- R36: tris +0.8% (2.91M): stone frames, shutters and quoins on the sides and backs of the townhouses, no new mesh
 	-- R37: +6.4K: the stone drawing in the Rynek's floor, one model of three meshes; four
 	-- lamps and four banners at the Merchant Gate, the garden by the Cathedral's stairs (+0.3% triangles, +0.3% meshes)
-	-- R40: 31 clumps along the paved ways out of the five gates, near radius only: meshes +0.2%, tris +0.1%; no point's sum moves
+	-- R40: 55 clumps along the paved ways out of the five gates, near radius only: meshes +0.5%, tris +0.2%; no point's sum moves
 	city = { parts = 39600, meshes = 26970, tris = 2929000, shadows = 14300, collide = 9000, lights = 497 },
 	-- miasto R31 (2026-12-24): the new scenes on the Rynek and the sets by the doors, +200 bodies and +50 shadows round one
 	-- point (the targ)

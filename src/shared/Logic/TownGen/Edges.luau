@@ -25,7 +25,8 @@ function Edges.all(_city: any, ground: Ground): { Build }
 			for k = from, math.min(from + Edges.GROUP - 1, #run) do
 				local c = run[k]
 				bp:push(c.x - first.x, ground(c.x, c.z) - y0, c.z - first.z, 0, c.rot, 0)
-				bp:beginProp("prop:edgeTuft" .. c.kind, 0, 0, 0, Edges.SCALE[c.kind], "detail")
+				local size = 0.8 + (c.rot % 8) * 0.06 -- R40: no two alike in a row (0.8-1.22)
+				bp:beginProp("prop:edgeTuft" .. c.kind, 0, 0, 0, Edges.SCALE[c.kind] * size, "detail")
 				bp:endKit()
 				bp:pop()
 			end

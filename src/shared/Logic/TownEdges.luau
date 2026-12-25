@@ -19,7 +19,8 @@ local TownEdges = {}
 
 TownEdges.GAP = { 6, 18 } -- studs between two clumps of a run ...
 TownEdges.BREAK = { 28, 60 } -- ... and now and then a stretch without any
-TownEdges.OUT_GAP = { 3.8, 7 } -- on the ways out of the gates, the first sight of the city, without breaks
+TownEdges.OUT_GAP = { 2.8, 4.2 } -- on the ways out of the gates, the first sight of the city: groups close together ...
+TownEdges.OUT_BREAK = { 7, 11 } -- ... with short breaks
 TownEdges.HALF = 2.4 -- half a clump's length along the edge
 TownEdges.LEVEL = 0.4 -- the most the ground varies under it
 
@@ -76,7 +77,12 @@ function TownEdges.place(city: any): { { Clump } }
 			if not (if out then openOutside(ax, az) else TownTerrain.isOpen(ax, az, 0.8)) then
 				return false
 			end
-			if not PAVED[surface(ax - nx * 0.9, az - nz * 0.9)] or surface(ax + nx, az + nz) ~= TownTerrain.LAWN then
+			local beyond = surface(ax + nx, az + nz)
+			if out then
+				if PAVED[beyond] then
+					return false
+				end
+			elseif not PAVED[surface(ax - nx * 0.9, az - nz * 0.9)] or beyond ~= TownTerrain.LAWN then
 				return false
 			end
 			for _, out in { -0.9, 0.9 } do
@@ -113,7 +119,7 @@ function TownEdges.place(city: any): { { Clump } }
 				local nx, nz = -dz * side, dx * side
 				while wait <= len do
 					local off = street.w / 2
-						+ (if street.out then Rng.float(rng, -0.5, 0.35) else Rng.float(rng, -0.1, 0.35))
+						+ (if street.out then Rng.float(rng, -0.6, 1.4) else Rng.float(rng, -0.1, 0.35))
 					local x = a[1] + dx * wait + nx * off
 					local z = a[2] + dz * wait + nz * off
 					if fits(x, z, nx, nz, street.out) then
@@ -130,7 +136,8 @@ function TownEdges.place(city: any): { { Clump } }
 							rot = math.floor(rot + 0.5) % 360,
 						})
 						if street.out then
-							wait += Rng.float(rng, TownEdges.OUT_GAP[1], TownEdges.OUT_GAP[2])
+							local gap = if Rng.chance(rng, 0.38) then TownEdges.OUT_BREAK else TownEdges.OUT_GAP
+							wait += Rng.float(rng, gap[1], gap[2])
 						elseif Rng.chance(rng, 0.35) then
 							wait += Rng.float(rng, TownEdges.BREAK[1], TownEdges.BREAK[2])
 						else

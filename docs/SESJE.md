@@ -18817,4 +18817,4 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Pliki: `art/zespol/miasto/okna/odwroc.py`, `art/zespol/miasto/rynek-zycie/build.py`, 6 GLB i `CO-WGRAC-miasto-R39.txt` w `art/zespol/miasto/do_importu`.
 
 ## Miasto R40 (2026-12-25): brzegi dróg za bramami
-- Kępy trawy i luźne kamienie biegną dalej wzdłuż brukowanych 42 studów przed każdą z pięciu bram (`TownEdges` + `TownTerrain.waysOut`, 31 sztuk, gęściej niż w mieście). Bez nowych modeli i bez importu. Limit `townperf` miasta: siatki +0,2%, trójkąty +0,1%.
+- Kępy trawy i luźne kamienie biegną dalej wzdłuż brukowanych 42 studów przed każdą z pięciu bram (`TownEdges` + `TownTerrain.waysOut`, 55 sztuk, gęściej niż w mieście). Dalej bruk przechodzi w drogę płatami przez 18 studów (`wornAt`), a bliżej bramy brakuje pojedynczych kamieni. Bez nowych modeli i bez importu. Limit `townperf` miasta: siatki +0,5%, trójkąty +0,2%.
