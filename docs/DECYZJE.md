@@ -9054,3 +9054,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   stoi elita. Graczy to nie dotyczy: portal i lina prowadzą do sali wejściowej, wyjście z lochu do przedsionka.
 - 2026-12-25 (jaskinie R07): gra rysuje tylko przód trójkąta, a `caveview.py` oba: front dużej bryły sprawdzać z ukrytymi tyłami (fala w
   Wyłomie stała tyłem do sali). Neon w grze wychodzi ok. 3 razy jaśniejszy niż jego kolor: fiolet płomieni ma ciemne tony.
+
+## 2026-12-25 chwyt broni
+- Pozy rąk mówią, dokąd celuje BROŃ; dłoń dopasowuje `Logic/HandFit` (skos w pięści `Mount.fist`, nadgarstek oddaje tyle samo), a drugą rękę na broni dwuręcznej i kuszy
+  stawia `Logic/TwoHands` (`Mount.second`). Środek dłoni liczy `Util/ArmFrames.palm`: między stawem nadgarstka a końcem dłoni (dotąd wychodził w przedramieniu).
+- Tarcza siedzi na przedramieniu (`Mount.on`), księga, kula i relikwia na pięści, kołczan za plecami od powierzchni tułowia. Przy ciosie druga ręka zostaje na miejscu.

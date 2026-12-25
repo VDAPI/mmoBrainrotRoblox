@@ -58,6 +58,7 @@ local STUDIO = RunService:IsStudio()
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local ArmFrames = require(ReplicatedStorage.Shared.Util.ArmFrames)
 local Anatomy = require(ReplicatedStorage.Shared.Logic.Anatomy)
 local AnatomyPlans = require(ReplicatedStorage.Shared.Logic.Anatomy.Plans)
 local AttackMotions = require(ReplicatedStorage.Shared.Data.AttackMotions)
@@ -69,6 +70,7 @@ local BipedRig = require(script.Parent.Parent.Anim.BipedRig)
 local BipedStyles = require(ReplicatedStorage.Shared.Data.BipedStyles)
 local QuadRig = require(script.Parent.Parent.Anim.QuadRig)
 local QuadStyles = require(ReplicatedStorage.Shared.Data.QuadStyles)
+local HandFit = require(ReplicatedStorage.Shared.Logic.HandFit)
 local RigidRig = require(script.Parent.Parent.Anim.RigidRig)
 local RigidStyles = require(ReplicatedStorage.Shared.Data.RigidStyles)
 local FlyerRig = require(script.Parent.Parent.Anim.FlyerRig)
@@ -95,6 +97,8 @@ local LookAnim = require(ReplicatedStorage.Shared.Logic.LookAnim)
 local MonsterLooks = require(ReplicatedStorage.Shared.Data.MonsterLooks)
 local MonsterMotions = require(ReplicatedStorage.Shared.Data.MonsterMotions)
 local MountData = require(ReplicatedStorage.Shared.Data.Mounts)
+local TwoHands = require(ReplicatedStorage.Shared.Logic.TwoHands)
+local Skills = require(ReplicatedStorage.Shared.Data.Skills)
 local WeaponLooks = require(ReplicatedStorage.Shared.Data.WeaponLooks)
 local MotionFx = require(script.Parent.Parent.Vfx.MotionFx)
 local Telegraph = require(ReplicatedStorage.Shared.Logic.Telegraph)
@@ -1568,13 +1572,19 @@ end
 
 -- A joint is a Motor6D or (avatar joint upgrade, S28) an AnimationConstraint: both take Transform.
 type JointRef = { motor: any, rot: CFrame }
-type Rig = { joints: { [AttackPose.Joint]: JointRef }, r6: boolean }
+type Rig = {
+	joints: { [AttackPose.Joint]: JointRef },
+	r6: boolean,
+	arms: TwoHands.Arms?, -- 2026-12-25: the arms' measures for the second hand, read at the arm size `armSize`
+	armSize: Vector3?,
+}
 type Attack = {
 	motion: AttackPose.MotionName,
 	step: number, -- S113: combo step
 	start: number,
 	interval: number?,
 	from: AttackPose.Pose?,
+	fromGrip: boolean?, -- 2026-12-25: `from` is the rest grip the weapon was held in
 	pose: AttackPose.Pose?,
 	frozenAt: number?, -- S113 hitstop: the motion clock stands still since then
 	clip: CharacterClips.Play?, -- S113: a real clip plays instead of the pose
@@ -1761,7 +1771,8 @@ local function emoteClipOver(play: SkillPlay, clip: CharacterClips.Play, now: nu
 end
 
 -- 2026-12-07: the rest grip of a held weapon (Data/WeaponLooks.REST_POSES) and how far it is blended in (0..1).
-local RestShare = { rShoulder = 0.65, rElbow = 1, rWrist = 1 } :: { [string]: number }
+local RestShare = { rShoulder = 0.65, lShoulder = 0.65 } :: { [string]: number }
+local LEFT_ARM = { lShoulder = true, lElbow = true, lWrist = true } :: { [string]: boolean }
 -- 2026-12-22: the joints a cast on the run (Motion.run) leaves to the walk, from this speed on (studs/s) entirely.
 local LEG_JOINTS = { root = true, rHip = true, lHip = true, rKnee = true, lKnee = true } :: { [string]: boolean }
 local RUN_LEGS_SPEED = 6
@@ -1775,19 +1786,63 @@ local NO_REST_STATES = {
 	[Enum.HumanoidStateType.FallingDown] = true,
 }
 
--- The rest grip a character's held weapon asks for now, or nil.
-local function restPoseOf(model: Model): AttackPose.Pose?
-	local weapon = model:FindFirstChild("VaelthornWeapon")
-	local kind = weapon and weapon:GetAttribute("WeaponType")
-	if type(kind) ~= "string" then
+-- The weapon type a character holds in `slot`, or nil.
+local function heldType(model: Model, slot: string): string?
+	local held = model:FindFirstChild(slot)
+	local kind = held and held:GetAttribute("WeaponType")
+	return if type(kind) == "string" then kind else nil
+end
+
+-- The rest grip a character's held weapon and off-hand ask for now, or nil.
+local function restPoseOf(model: Model, weapon: string?, offhand: string?): AttackPose.Pose?
+	if not weapon and not offhand then
 		return nil
 	end
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	if humanoid and NO_REST_STATES[humanoid:GetState()] then
 		return nil
 	end
-	local name = WeaponLooks.restOf(kind)
-	return if name then WeaponLooks.REST_POSES[name] :: any else nil
+	return WeaponLooks.hold(weapon, offhand) :: any
+end
+
+-- 2026-12-25: the other hand on a two-handed weapon, after every joint of the arms has its Transform: both arms move
+-- to where the two fists close on the handle (Logic/TwoHands), `strength` 0..1 of the way.
+local function holdWithBoth(model: Model, rig: Rig, kind: string, strength: number, heed: number)
+	local upper = model:FindFirstChild("RightUpperArm")
+	if rig.r6 or strength <= 0 or not upper or not upper:IsA("BasePart") then
+		return
+	end
+	if rig.armSize ~= upper.Size then
+		rig.arms, rig.armSize = ArmFrames.of(model), upper.Size
+	end
+	local arms = rig.arms
+	if not arms then
+		return
+	end
+	local pose, share = TwoHands.solve(kind, arms, function(joint: string): { number }
+		local ref = rig.joints[joint :: any]
+		if not ref then
+			return HandFit.fromAngles({})
+		end
+		local _, _, _, a, b, c, d, e, f, g, h, i = (ref.rot * ref.motor.Transform.Rotation * ref.rot:Inverse()):GetComponents()
+		return { a, b, c, d, e, f, g, h, i }
+	end, heed)
+	if not pose then
+		return
+	end
+	for joint, a in pose do
+		local ref = rig.joints[joint :: any]
+		if ref then
+			local motor = ref.motor
+			local now = motor.Transform
+			if written[motor] ~= now then
+				under[motor] = now -- the animation's own value: nothing else posed this joint
+			end
+			local final = now:Lerp(JointPose.transform(joint, a, ref.rot, false, nil), share * strength)
+			motor.Transform = final
+			written[motor] = final
+		end
+	end
 end
 
 -- Owner 2026-12-10: the fishing poses of each character (the phase shown, when it began, the pose it began from, the
@@ -1849,7 +1904,9 @@ local function lifeOf(
 	dt: number,
 	busy: boolean,
 	ride: AttackPose.Pose?,
-	hold: number?
+	hold: number?,
+	weapon: string?,
+	offhand: string?
 ): (AttackPose.Pose?, AttackPose.Pose?, number)
 	if hold or model:GetAttribute("VaelthornPreview") == true then
 		lifeStates[model] = nil
@@ -1878,9 +1935,7 @@ local function lifeOf(
 		lookAngles = { math.deg(math.atan2(-v.X, -v.Z)), math.deg(math.asin(math.clamp(v.Y, -1, 1))) }
 	end
 	local actionAt = model:GetAttribute("VaelthornActionAt")
-	local weapon = model:FindFirstChild("VaelthornWeapon")
-	local kind = weapon and weapon:GetAttribute("WeaponType")
-	return CharacterLife.step(state, {
+	local life, arms, weight = CharacterLife.step(state, {
 		now = now,
 		dt = dt,
 		forward = flat:Dot(facing),
@@ -1892,7 +1947,15 @@ local function lifeOf(
 		fightAgo = if type(actionAt) == "number" then now - actionAt else nil,
 		busy = busy,
 		look = lookAngles,
-	}, CharacterLife.familyOf(if type(kind) == "string" then kind else nil))
+	}, CharacterLife.familyOf(weapon))
+	-- 2026-12-25: the stance keeps what the left hand carries: the shield before the body, a book or an orb on the fist
+	local off = offhand and WeaponLooks.restOf(offhand)
+	if arms and off then
+		for joint, a in (if off == "shield" then CharacterLife.SHIELD else WeaponLooks.REST_POSES[off]) :: any do
+			arms[joint] = a
+		end
+	end
+	return life, arms, weight
 end
 
 -- Owner's review 2026-12-08 (the head bowed at idle): the neck pitch the playing locomotion clips give back
@@ -1944,6 +2007,9 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 	local skillClip = false
 	local play = skills[model]
 	local hold = labHeld[model] -- S110: AnimLab holds this model at a fixed motion time
+	local weapon, offhand = heldType(model, "VaelthornWeapon"), heldType(model, "VaelthornOffhand")
+	local wrist = if rig.r6 then nil else HandFit.joint(weapon)
+	local line: HandFit.Line? = nil -- what the motion now playing was written for (nil: the weapon's own)
 	if play then
 		local clip = play.clip
 		if clip then
@@ -1979,6 +2045,7 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		local fish, w = fishPoseOf(model, now)
 		if fish then
 			skillPose, skillWeight = fish :: any, w
+			wrist = nil -- the rod is in the hand
 		end
 	end
 	local pose: AttackPose.Pose? = nil
@@ -2023,7 +2090,7 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 	end
 	local busy = pose ~= nil or skillPose ~= nil or attackClip or skillClip
 	-- 2026-12-07: the living layer (lean, bank, landing, combat stance, head; Logic/CharacterLife)
-	local life, stanceArms, stanceWeight = lifeOf(model, now, dt, busy, ride, hold)
+	local life, stanceArms, stanceWeight = lifeOf(model, now, dt, busy, ride, hold, weapon, offhand)
 	-- the idle clip's bowed head lifted back (Data/Locomotion.neckPitch)
 	local neckFix = if hold then 0 else neckFixOf(model, now, dt)
 	if math.abs(neckFix) > 0.2 then
@@ -2049,9 +2116,12 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 	-- combat stance's arms blend over it (or stand alone, unarmed)
 	-- (2026-12-22: under a skill too: the grip fades out of the skill's arm and back in, SkillPose.withGrip)
 	local casting = play ~= nil and not play.emote and skillPose ~= nil and pose == nil and not skillClip
-	local grip = if hold or (busy and not casting) then nil else restPoseOf(model)
+	-- (2026-12-25: and under a basic attack; the off-hand stays where it was meanwhile, the blow is the other arm's)
+	local striking = attack ~= nil and pose ~= nil and skillPose == nil
+	local grip = if hold or (busy and not casting and not striking) then nil else restPoseOf(model, weapon, offhand)
+	local guard = striking and grip ~= nil and offhand ~= nil and WeaponLooks.restOf(offhand) ~= nil
 	local rest = grip
-	if stanceArms and stanceWeight > 0 and not busy and not hold then
+	if stanceArms and stanceWeight > 0 and (grip or not busy) and not hold then
 		rest = if grip then CharacterLife.blend(grip, stanceArms, stanceWeight) else stanceArms
 	end
 	local restWeight = 0
@@ -2068,8 +2138,29 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		release(rig)
 		return
 	end
-	if casting and grip and skillPose then
-		skillPose = SkillPose.withGrip(skillPose, skillWeight, grip, restWeight)
+	if casting and play then
+		local def = if play.skill then Skills.get(play.skill) else nil
+		line = HandFit.skillLine(def and def.class)
+	elseif striking and attack then
+		line = HandFit.attackLine(attack.motion)
+	end
+	if grip and rest and (casting or striking) then
+		local held = if weapon then HandFit.restIn(rest, weapon, line) else rest
+		if casting and skillPose then
+			skillPose = SkillPose.withGrip(skillPose, skillWeight, held :: any, restWeight)
+		elseif pose and attack then
+			-- the first blow winds up from the grip itself, not from hanging arms; only its share of the joints ramps
+			local t = (attack.frozenAt or now) - attack.start
+			local ramp = AttackPose.timing(attack.motion, attack.interval, attack.step).windup * 0.3
+			if attack.fromGrip and t < ramp then
+				weight = math.clamp(t / ramp, 0, 1)
+			else
+				pose = SkillPose.withGrip(pose, weight, held :: any, restWeight)
+			end
+			if not attack.from and restWeight >= 1 and t < ramp then
+				attack.from, attack.fromGrip = held :: any, true
+			end
+		end
 	end
 	-- 2026-12-22: a cast on the run leaves the legs and the root to the walk (Motion.run)
 	local legShare = 1
@@ -2078,6 +2169,7 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		local v = if hrp and hrp:IsA("BasePart") then hrp.AssemblyLinearVelocity else Vector3.zero
 		legShare = 1 - math.clamp(Vector3.new(v.X, 0, v.Z).Magnitude / RUN_LEGS_SPEED, 0, 1)
 	end
+	local wristOwn = 0 -- how much of the weapon's wrist is posed
 	for joint, ref in rig.joints do
 		local fromRest = if rest then rest[joint] else nil
 		local fromSkill = skillPose and skillPose[joint]
@@ -2096,7 +2188,8 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		local lifeA = if life and not fromSkill then life[joint] else nil
 		-- S96: the rider's legs and body lift (a skill dismounts, so the two meet only for a frame)
 		local fromRide = if ride and not fromSkill and table.find(RiderPose.JOINTS, joint) then ride[joint] else nil
-		local a = fromSkill or fromRide or (if pose then pose[joint] else nil)
+		local kept = guard and LEFT_ARM[joint] == true and fromRest ~= nil
+		local a = fromSkill or fromRide or (if pose and not kept then pose[joint] else nil)
 		local isAttackJoint = table.find(ATTACK_JOINTS, joint) ~= nil
 		-- the flinch of this joint: the waist always, the shoulders only while nothing else poses the arms
 		local f = flinchPose and flinchPose[joint]
@@ -2113,8 +2206,11 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 			end
 		elseif fromRide then
 			own = 1
-		elseif isAttackJoint and pose then
+		elseif isAttackJoint and pose and not kept then
 			own = if joint == "waist" then weight * 0.6 else weight
+			if fromRest then
+				own += (1 - weight) * restWeight * (RestShare[joint] or 1)
+			end
 		elseif fromRest then
 			a = fromRest
 			own = restWeight * (RestShare[joint] or 1)
@@ -2129,8 +2225,14 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		if (attackClip or skillClip) and isAttackJoint and not fromSkill and not f and not lifeA then
 			continue -- S113: the clip's track poses these joints
 		end
+		local resting = fromRest ~= nil and a == fromRest
+		if joint == wrist and weapon then
+			-- the hand sits round the handle, the weapon points where the pose says (Logic/HandFit)
+			wristOwn = own
+			a = if resting then HandFit.wrist(weapon, a) else HandFit.wrist(weapon, a, own, line)
+		end
 		local q = if a then jointTransform(joint, a, ref, rig.r6, skillPose or pose) else CFrame.identity
-		if fromRest and a == fromRest and restWeight < 1 then
+		if resting and restWeight < 1 then
 			q = CFrame.new():Lerp(q, restWeight)
 		end
 		if f then
@@ -2149,6 +2251,14 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		local final = anim:Lerp(CFrame.identity, own) * q
 		motor.Transform = final
 		written[motor] = final
+	end
+	if weapon and wristOwn > 0 and not (attackClip or skillClip) then
+		-- (an emote keeps its own arms; a light crossbow hangs in one hand until there is a fight)
+		local mount = WeaponLooks.MOUNTS[weapon]
+		if mount and mount.second and not (play and play.emote) then
+			local up = if mount.lowered then math.max(stanceWeight, weight, skillWeight) else 1
+			holdWithBoth(model, rig, weapon, wristOwn * up, skillWeight)
+		end
 	end
 end
 

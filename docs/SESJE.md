@@ -18793,3 +18793,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Kominy (Leże), Kryształowa Hala (Serce), Krąg Rytuału (Kurhan), Wielka Kuźnia, Omszała Grota (Mchy), Wyłom (Twierdza): opisy w
   `art/zespol/jaskinie/<folder>/WPISY.md`. Serce i Kuźnia mają nowe światło całej jaskini, Serce teren bez pasów Salt. Bez Studio.
 - `/tpcave <jaskinia> <sala>` w progu sali: `CavePlan.threshold`, `Admin/Terrain`, test w `caveplan.spec`.
+## Chwyt broni w dłoni (2026-12-25)
+- `Logic/HandFit`, `Logic/TwoHands`, `Util/ArmFrames` (nowe), `Data/WeaponLooks` (`MOUNTS`, `REST_POSES`, `hold`), `Data/CharacterLife` (postawy, `SHIELD`), `Util/WeaponBuild`, `AnimationController`, `PreviewRig`, posągi, kilof, wędka. Test `handfit.spec`.
+- Obrazki wszystkich typów broni i umiejętności bez Studio: `tools/anim/grip/dump.luau` i `sheet.py`. Bez Studio.

@@ -11,6 +11,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
+local ArmFrames = require(Shared.Util.ArmFrames)
 local AvatarBuild = require(Shared.Util.AvatarBuild)
 local CharacterLook = require(Shared.Logic.CharacterLook)
 local ClassLooks = require(Shared.Data.ClassLooks)
@@ -20,6 +21,7 @@ local Items = require(Shared.Data.Items)
 local LookBuild = require(Shared.Util.LookBuild)
 local Log = require(Shared.Util.Log)
 local RigJoints = require(Shared.Util.RigJoints)
+local TwoHands = require(Shared.Logic.TwoHands)
 local WeaponBuild = require(Shared.Util.WeaponBuild)
 
 local log = Log.new("FameStatues")
@@ -222,6 +224,7 @@ local function build(plaque: BasePart, hall: string, i: number)
 	if statue.offhand then
 		WeaponBuild.attach(model, statue.offhand, GILT, OFFHAND, weaponDef(statue.offhand))
 	end
+	local stance = TwoHands.fit(statue.pose, statue.weapon, ArmFrames.of(model))
 	LookBuild.stripScripts(model)
 	RigJoints.motorize(model, Instance.new)
 	petrify(model)
@@ -250,7 +253,7 @@ local function build(plaque: BasePart, hall: string, i: number)
 	model.Parent = plaque.Parent
 	-- posed in the Workspace: there the joints carry the welded garments and the weapons with the limbs (the legs and
 	-- the feet stay as they were, so the drop above holds)
-	pose(model, statue.pose)
+	pose(model, stance)
 	-- a part no rigid joint holds to the root (a loose garment piece) stays where it is
 	local held: { [BasePart]: boolean } = { [root] = true }
 	for _, part in root:GetConnectedParts(true) do

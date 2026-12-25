@@ -6,6 +6,8 @@
 -- arm's pose aims it (Logic/FishPose). The tip carries the attachment "VaelthornTip" (the line starts there,
 -- Controllers/FishingLookController).
 
+local ArmFrames = require("./ArmFrames")
+
 local RodBuild = {}
 
 RodBuild.NAME = "VaelthornRod"
@@ -67,8 +69,8 @@ function RodBuild.attach(model: Model, accent: string?): BasePart?
 	root.CanQuery = false
 	root.Massless = true
 	root.CastShadow = false
-	-- the palm of Util/WeaponBuild (the grip runs through the block hand), the rod out of the fist along hand -Z
-	local palm = CFrame.new(0, hand.Size.Y / 2, 0) * CFrame.Angles(math.rad(-90), 0, 0)
+	-- the palm of Util/WeaponBuild (Util/ArmFrames), the rod out of the fist along hand -Z
+	local palm = CFrame.new(ArmFrames.palm(hand)) * CFrame.Angles(math.rad(-90), 0, 0)
 	local holdAt = CFrame.new(0, HOLD - GRIP / 2, 0)
 	root.CFrame = hand.CFrame * palm * holdAt:Inverse()
 	local half = GRIP / 2
