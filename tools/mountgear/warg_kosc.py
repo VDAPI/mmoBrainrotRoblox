@@ -131,7 +131,7 @@ def lay_coils(n=5, col=None):
         y = cv.V * n + cv.U
         b = np.abs(np.sin(y * math.pi)) ** 0.6
         q = P.value_noise(cv.h, cv.w, max(2, cv.ppu * 0.03), np.random.default_rng(5))
-        cv.mul(0.66 + 0.38 * b + 0.12 * q)
+        cv.mul(0.74 + 0.28 * b + 0.12 * q)
         cv.hgt = cv.hgt + 1.5 * b
     return f
 
@@ -370,10 +370,12 @@ class BoneWarg(B.WargSet):
         st, b = self.st, self.b_cage
         paths = {}
         for i, (v, k, w, sty) in enumerate(self.RIBS):
-            c, n = self.cr(v, 0.0, 0.10)
+            c, n = self.cr(v, 0.0, 0.07)
             # the vertebra: a waisted body across the back, a spine that lies back, low (capes rest on it)
-            for part, path, wd, th, broad in (("vert", [c + V(-0.17, -0.06, 0), c + V(-0.10, 0.0, 0), c, c + V(0.10, 0.0, 0), c + V(0.17, -0.06, 0)], np.array([0.11, 0.075, 0.085, 0.075, 0.11]) * w, np.array([0.06, 0.05, 0.075, 0.05, 0.06]) * w, V(0, 0, 1)),
-                                              ("vertspine", [c + n * 0.03, c + n * 0.09 + V(0, 0, 0.07), c + n * 0.13 + V(0, 0, 0.17)], np.array([0.085, 0.060, 0.030]) * w, np.array([0.035, 0.03, 0.02]) * w, V(0, 0, 1))):
+            for part, path, wd, th, broad in (("vert", [c + V(-0.15, -0.05, 0), c + V(-0.10, 0.0, 0), c, c + V(0.10, 0.0, 0), c + V(0.15, -0.05, 0)], np.array([0.085, 0.075, 0.085, 0.075, 0.085]) * w, np.array([0.06, 0.05, 0.075, 0.05, 0.06]) * w, V(0, 0, 1)),
+                                              ("vertspine", [c + n * 0.02, c + n * 0.06 + V(0, 0, 0.06), c + n * 0.075 + V(0, 0, 0.14)], np.array([0.085, 0.060, 0.030]) * w, np.array([0.035, 0.03, 0.02]) * w, V(0, 0, 1))):
+                if part == "vertspine" and i in (0, len(self.RIBS) - 1):
+                    continue  # (the saddle and the tail are there)
                 self.bar(f"{part}{i}", path, wd, th, "bone", "vert", b, "Kregi", broad, sides=6, share=part)
             for sd in (-1, 1):
                 broken = sd == -1 and i == 1
@@ -447,19 +449,20 @@ class BoneWarg(B.WargSet):
         st = self.st
         r = np.random.default_rng(8)
         for sd in (-1, 1):
+            # all three rows ride on one spot, half leg and half body: each on its own the lower rows swung up through the top one and over the stirrup leather
+            b = self.rigid(V(sd, 3.4, -1.4), self.shoulder_skin, 60)
             for k, (top, ln, z0, z1, n) in enumerate(self.LAMES):
                 zz = np.linspace(z0, z1, n)
                 w = (z1 - z0) / (n - 1) * 0.60
                 a, _ = self.sh(sd, np.full(n, top), zz, 0.080)
                 m, _ = self.sh(sd, np.full(n, top - ln * 0.5), zz, 0.110)
-                e, _ = self.sh(sd, np.full(n, top - ln), zz, 0.150)
+                e, _ = self.sh(sd, np.full(n, top - ln), zz, 0.150 + 0.030 * (k == 2))
                 q = np.linspace(-1, 1, n)
                 def sm(A):  # one even row, whatever the body does
                     x = np.polyval(np.polyfit(q, A[:, 0] * sd, 2), q)
                     return sd * (x + 0.8 * max(0, (A[:, 0] * sd - x).max()))
                 xa, xm, xe = sm(a), sm(m), sm(e)
                 xe = sd * np.maximum(xe * sd, xm * sd + 0.01)
-                b = self.rigid(np.array([xm[n // 2] - sd * 0.1, top - ln * 0.5, zz[n // 2]]), self.shoulder_skin, 60)
                 for i in range(n):
                     d = r.uniform(-0.03, 0.05)
                     c = [V(xa[i], top - 0.0, zz[i]), V(xm[i], top - ln * 0.5, zz[i]), V(xe[i], top - ln * 0.92 - d, zz[i]), V(xe[i] - sd * 0.01, top - ln - d, zz[i])]
@@ -475,9 +478,9 @@ class BoneWarg(B.WargSet):
                     st.pieces[-1].turned = np.array([[c == 4 or j == 0 for c in range(5)] for j in range(4)]).ravel()  # (the fur beside a foot is no clash)
                     st.pieces[-1].soft = True
                 # the thong they are laced to
-                zt = np.linspace(z0 - w * 1.1, z1 + w * 1.1, 6)
+                zt = np.linspace(z0 - w * (1.1 if k == 0 else 0.7), z1 + w * 1.1, 6)
                 xt = np.interp(zt, zz, xa)
-                rows = np.array([[V(x + sd * 0.040, top + y - 0.02, z) for x, z in zip(xt, zt)] for y in (0.0, 0.075)])
+                rows = np.array([[V(x + sd * (0.040 if k == 0 else 0.018), top + y - 0.02, z) for x, z in zip(xt, zt)] for y in (0.0, 0.075)])
                 st.plate(f"strip{sd}{k}", rows[:, ::-sd], "wax", "thong", b, "Naramienniki", V(sd, 0.1, 0), thick=0.06, sides="tblr", share="thong", dens=0.9)
 
     # ------------------------------------------------------------------------------------------------ chest and head
@@ -491,7 +494,7 @@ class BoneWarg(B.WargSet):
             f = np.linspace(112 + 10 * j, 248 - 10 * j, 15)
             g = np.where(f > 180, f - 360, f)
             q = np.abs(np.linspace(-1, 1, 15))
-            path, _ = self.yk(s0 - 0.0 * q, g, 0.075 + 0.02 * j)
+            path, _ = self.yk(s0 - 0.0 * q, g, 0.115 + 0.035 * j)
             path = path + V(0, -1, 0) * (sag * (1 - q ** 2))[:, None]
             self.string(f"br{j}", path, m, L.surface_bind(self.st, self.yoke_skin, 60), "Zeby", lambda p: V(p[0] * 0.8, 0.05, -1), (0.15, 0.24), seed=j + 2, token=(3, 11) if j == 0 else (2, 9))
 
@@ -555,6 +558,19 @@ class BoneWarg(B.WargSet):
             P0, F, b = self.skin_of(on, 0.014)
             p = self.st.solid(f"claw{k}", P0, F, "bone", "claw", b, "Pazury", dens=0.8)
             p.two_sided = False
+
+    def fitted(self, baked, frames):
+        """The fit moved single lamellae (one went under its neighbours): a row moves outward as one."""
+        names = [p.name for p in self.st.pieces]
+        for sd in (-1, 1):
+            for k in range(len(self.LAMES)):
+                on = [baked.piece == i for i, n in enumerate(names) if n.startswith((f"lame{sd}{k}", f"strip{sd}{k}")) and len(n) <= len(f"strip{sd}{k}")]
+                out = max(((baked.rest[q] - self.start[q]).mean(0)[0] * sd for q in on), default=0)
+                for q in on:
+                    baked.rest[q] = self.start[q] + V(sd * float(np.clip(out, 0, 0.09)), 0, 0)
+                print("row", sd, k, "pieces", len(on), "out", round(out, 3))
+        L.set_points(baked.ob, baked.rest)
+        baked.sharpen(baked.ob.data)
 
     def signature(self):
         self.cage()

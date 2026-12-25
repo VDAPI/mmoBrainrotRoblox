@@ -208,7 +208,7 @@ class WargSet(LionSet):
         return 2.25 + 0.10 * np.abs((z - 0.15) / 0.8) ** 3 + 0.05 * smooth(-0.35, -0.75, z)
 
     FLAP_Z = (-0.72, 1.02)
-    CANTLE = 0.42, 9  # its rise over 3.72, degrees it leans back
+    CANTLE = 0.24, 3  # its rise over 3.72, degrees it leans back
 
     def bow(self, name, base, top, out, half, far):
         st, b = self.st, self.b_saddle
@@ -219,11 +219,11 @@ class WargSet(LionSet):
 
     def cantle(self):
         lean = math.tan(math.radians(self.CANTLE[1]))
-        ph = np.radians(np.linspace(-82, 82, 11))
+        ph = np.radians(np.linspace(-75, 75, 11))
         co, si = np.cos(ph), np.sin(ph)
         y = 3.70 + self.CANTLE[0] * co ** 0.8
-        cb = self.br(0.98 + 0.12 * co, np.degrees(ph) * 0.66, 0.075)[0]
-        ct = np.stack([0.60 * si, y, 0.98 + 0.13 * co + (y - 3.3) * lean], -1)
+        cb = self.br(0.95 + 0.12 * co, np.degrees(ph) * 0.66, 0.075)[0]
+        ct = np.stack([0.60 * si, y, 0.95 + 0.13 * co + (y - 3.3) * lean], -1)
         self.bow("cantle", cb, ct, unit(np.stack([si, 0 * si - lean, co * 0.8], -1)), 0.045, 6.0)
         self.cantle_top, self.cantle_base = ct, cb
 
@@ -241,8 +241,13 @@ class WargSet(LionSet):
             low = self.flap_low(z)
             lo = self.at_y(z, low, sd)  # the angle of the edge at each z
             a1 = np.degrees(np.arctan2((lo[:, 0] - CX) * sd, lo[:, 1] - self.YC))
-            a = a1[None] + (38 - a1[None]) * h
-            P0, N = self.br(z[None], a * sd, 0.050 - 0.012 * h)
+            up = 38 + 14 * smooth(-0.35, -0.60, z)  # (its front corner lies low, under the stirrup skirt: higher it stood off like an ear)
+            a = a1[None] + (up[None] - a1[None]) * h
+            P0, N = self.br(z[None], a * sd, 0.050 - 0.012 * h + 0.055 * smooth(0.0, -0.25, z)[None] * (0.7 + 0.3 * smooth(0.95, 0.60, h)))  # (over the apron and the girth)
+            # it hangs straight past the narrow of the belly instead of curling in under it
+            hang = np.interp(z, (-0.72, -0.3, 0.6, 1.02), (0.76, 0.84, 0.95, 0.99))
+            x = (P0[..., 0] - CX) * sd
+            P0[..., 0] = CX + sd * (x + (np.maximum(x, hang) - x) * smooth(82, 100, a))
             st.plate(f"flap{sd}", P0[:, ::sd], "hide", "flap%d" % sd, self.b_flap, "Siodlo", N[:, ::sd], thick=0.045, dens=1.4)
         self.apron()
         self.girth()
@@ -268,10 +273,10 @@ class WargSet(LionSet):
     def girth(self):
         """One closed band over the red belly strap, from flap to flap: flat, its long edges tucked down."""
         st = self.st
-        a = np.concatenate([np.linspace(96, 140, 8), np.linspace(149, 211, 8), np.linspace(220, 264, 8)])
+        a = np.concatenate([np.linspace(108, 141, 7), np.linspace(149, 211, 8), np.linspace(219, 252, 7)])
         s = (a + 180) % 360 - 180
         rows, nn = [], []
-        out = 0.045 * (1 - smooth(112, 132, np.abs(s))) * smooth(96, 104, np.abs(s))  # over the ends of the red strap
+        out = 0.045 * (1 - smooth(112, 132, np.abs(s))) * smooth(108, 118, np.abs(s))  # over the ends of the red strap
         for dz, o in ((-1.0, -0.05), (-0.96, 0.036), (0, 0.048), (0.96, 0.036), (1.0, -0.05)):
             p, n = self.br(self.GIRTH_Z + dz * self.GIRTH_H, s, o + out * (o > 0))
             rows.append(p)
@@ -331,6 +336,7 @@ SOFT = ("Popreg", "Kolnierz", "Fartuch")  # laid right on torn skin: `snug` fini
 def fit(h, baked, frames, not_worn, rounds=6):
     """Lifts the gear off the coat in every pose, then finishes the leather that lies right on it."""
     F = [f for _, f in frames]
+    h.start = baked.rest.copy()
     L.settle(L.Clash(h.st.m, baked, h.coat, not_worn + SOFT), F, rounds=rounds, rigid=RIGID)
     q = h.st.m.pos
     h.snug(baked, F, "girth", 26, 0.06, h.coat & (q[:, 2] > -0.9) & (q[:, 2] < 0.2) & (q[:, 1] < 3.1))
@@ -347,7 +353,7 @@ def red_tack(h, baked, frames):
             for tag, f in frames if tag in ("stanie", "klus0", "klus3", "galop0", "galop3", "galop5", "galop7")}
 
 
-VIEWS = dict(mid=(0.0, 2.65, 0.15), wide=7.8, player=(0, 4.1, 0.4), icon=6.6,
+VIEWS = dict(mid=(0.0, 2.65, 0.15), wide=8.4, player=(0, 4.1, 0.4), icon=6.6,
              gaps=(("bok", 90, 4, (0, 2.9, -0.8), 2.6), ("3/4 przod", 50, 12, (0.4, 2.9, -1.2), 2.8),
                    ("drugi bok, 3/4 tyl", 235, 18, (-0.5, 3.0, 0.3), 3.6), ("z gory zza siodla", 160, 42, (0, 3.6, -0.2), 3.6)))
 

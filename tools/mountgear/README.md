@@ -242,3 +242,23 @@ The facts of the animal are in the head of `gryf_baza.py`; the stirrups, buckles
    from |x| 1.3, y 3.15, z 1.45 outward and back; cloth there hangs on the croup, its end up to 0.45 on `Tail_1`. Metal on the white wings must be
    dark (#6C7A88), pale silver vanishes. Pieces that unfold with a leg get
    `no_ao`. Taken by Gryf Niebios: hip pennants, vanes on the wing's front edge, crescent, swift on the flap, wind rose.
+
+### Warg sets (base `warg_baza.py`, boards `lew_board.py`, first set `warg_kosc.py`)
+
+      python -I warg_kosc.py --variant v1 --out DIR [--prev OLD.glb] [--only raw,... | tris | measure | check,sheet,close,rider,player,before,capes,gaps,shoulder,icon] [--fast]
+
+The facts of the animal are in the head of `warg_baza.py`; stirrups, discs and `snug` come from `lew_baza.py` (`WargSet(LionSet)`).
+1. **The red harness is painted into the body**, it cannot be taken off: `collar`, `apron`, the flaps and `girth` lie over it. `red`
+   is its mask, `hidden` the part a rider's camera can see. Keep these four shapes; a set changes their leather only.
+2. The flap hangs straight from the flank (`hang`), it does not follow the narrow of the belly: following it gave a pointed corner behind
+   the stirrup. Its front part stands 0.055 further out, or apron and girth come through it.
+3. **The room behind the saddle** (lowest underside of the three capes, standing and trot): z 1.1: y 3.6 at |x| 1.1, z 1.5: 2.7, z 1.9: 3.1,
+   z 2.3: 2.6. Anything on the croup stays below; what is seen past a cape is outside |x| 1.2. `CANTLE` over 0.24 / 3 comes through
+   Straznik Lasu's cloak while standing (in the gallop his hem cuts through the saddle and the animal's own rump whatever the set does).
+4. The animal's own grey spikes on the withers stand up through any leather: `skin_of` cases them in the set's material (`claws`).
+5. What hangs free goes in the set's `NOT_WORN`; hang it on one spot (`rigid`), clear of the chest fur (offset 0.115 or more).
+6. The next set: subclass `WargSet`, own `signature` and `styles()` on `base_styles()`; `--only raw,player` shows a shape in two minutes
+   without fitting it. Taken by the bone set: rib cage on the croup, horned skull, bone lamellae, tooth strings, beast skull on the flap.
+   The base takes about 2040 triangles.
+7. Rows of plates on a shoulder share one bind (`rigid(V(sd, 3.4, -1.4), ...)`, half leg, half body): bound row by row the lower ones
+   swing up through the top one and over the stirrup leather in galop1, 2, 6 and 7.
