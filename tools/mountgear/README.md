@@ -30,6 +30,10 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
 - `qa_ride.luau`: runs the game's own QuadMotion on the mount's rest rig and prints the bone turns per frame.
 - `kon_baza.py`: **the ready base of every horse set**: the horse's shells, saddle, girth, stirrups, flank plate, their
   weights and styles (`HorseSet`, `base_styles`, `lay_tooled`, `run`). Do not copy or re-measure any of it.
+- `lew_baza.py`: the same for the lion; `lew_pustynny.py` (desert) and `lew_slonce.py` (temple guardian, sunburst of blades) sit on it.
+  Pieces that `share` a canvas take the size of the first one added: build the big ones first.
+  `fitted(baked, frames)` = a set's last corrections after the fit (`SunLion.rise_over`: a plate that no pose lets the leather under it over),
+  `finish(paths)` = of the maps (one metal for everything painted gold). Dents wider than 0.1 with a weak relief read as metal, fine grain as wood.
 - `kon_kupiec.py`: the merchant's set on that base, without armour (a rug and a saddlebag hide the old stirrups).
 - `kon_laki.py`: the meadow set (herb panniers, flower wreath) on that base and the merchant's cloth. Take from it: `ClothMap` + `lay_border`
   (an embroidered border drawn once and laid at true size along a cloth's real edge: it cannot stretch round the stirrup), solid flower
