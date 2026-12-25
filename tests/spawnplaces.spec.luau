@@ -222,7 +222,7 @@ describe("Packs of a hunting ground (one hit, one pack)", function()
 					expect(near).toEqual({ camp.door[1], camp.door[2] })
 				else
 					expect(e.area.id == "meadows_wetmeads" or e.area.id == "meadows_sheepdowns").toBe(true)
-					local seat = assert(seats[(string.gsub(e.data.id, "_s%d+$", ""))])
+					local seat = assert(seats[(string.gsub(e.data.id, "_s%d+$", ""))], e.data.id)
 					expect(near).toEqual({ seat.x, seat.z })
 				end
 			end
