@@ -280,4 +280,47 @@ function CavePlan.doors(cave: AreaTypes.Cave, room: Room): { { number } }
 	return out
 end
 
+local THRESHOLD = 6 -- studs inside a door
+local THRESHOLD_MAX = 18 -- as far in as a door with a step or a rock in it moves the spot
+
+-- Where a player walking in from the cave's entrance first stands in room `index` (/tpcave): THRESHOLD studs inside the
+-- door nearest to the entrance room, or the first spot further in that `free` accepts (the cave terrain's walkable).
+-- nil for the entrance itself and a room without doors.
+function CavePlan.threshold(
+	cave: AreaTypes.Cave,
+	index: number,
+	free: ((x: number, z: number) -> boolean)?
+): (number?, number?)
+	local rooms = CavePlan.rooms(cave)
+	local room, entrance = rooms[index], rooms[1]
+	if not room or index == 1 then
+		return nil, nil
+	end
+	local best: { number }? = nil
+	local bestD = math.huge
+	for _, door in CavePlan.doors(cave, room) do
+		local d = (door[1] - entrance.x) ^ 2 + (door[2] - entrance.z) ^ 2
+		if d < bestD then
+			best, bestD = door, d
+		end
+	end
+	if not best then
+		return nil, nil
+	end
+	local dx, dz = room.x - best[1], room.z - best[2]
+	local length = math.max(1, math.sqrt(dx * dx + dz * dz))
+	local function at(studs: number): (number, number)
+		return best[1] + dx / length * studs, best[2] + dz / length * studs
+	end
+	if free then
+		for studs = THRESHOLD, THRESHOLD_MAX, 2 do
+			local x, z = at(studs)
+			if free(x, z) then
+				return x, z
+			end
+		end
+	end
+	return at(THRESHOLD)
+end
+
 return CavePlan

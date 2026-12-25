@@ -4202,7 +4202,7 @@ return {
 	["admin.terraininfo.none"] = "Map {map} has no height function.",
 	["admin.terraininfo.ok"] = "{map} ({x}, {z}): height {h}, material {material}, theme {theme}, water {water}, lava {lava} (distance {lavaDistance}), slope {slope}°, standable: {walkable}.",
 	["admin.usage.worldfx"] = "/worldfx <ash|embers|haze|smoke|vultures|devils|lavaglow|snow|drift|aurora|plume|eagles|avalanche|glow|sparks> <on|off|auto>: switch a world effect on your client (to compare the frame rate; the aurora by day: /worldfx aurora on)",
-	["admin.usage.tpcave"] = "/tpcave <cave> [room]: teleport into a cave on the cave engine, to a room by index or role (e.g. /tpcave meadows_cave grotto), onto a bridge: bridge-n / bridge-s (Deepforge)",
+	["admin.usage.tpcave"] = "/tpcave <cave> [room]: teleport into a cave on the cave engine, into the doorway of a room by index or role (e.g. /tpcave meadows_cave grotto), onto a bridge: bridge-n / bridge-s (Deepforge)",
 	["admin.tpcave.ok"] = "Teleported to {map}, room {room} ({x}, {z}).",
 	["admin.usage.caveinfo"] = "/caveinfo: the cave under you (room, role, floor, ceiling, liquid, mood, lights)",
 	["admin.caveinfo.none"] = "Map {map} is not on the cave engine.",

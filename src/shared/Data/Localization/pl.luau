@@ -4200,7 +4200,7 @@ return {
 	["admin.terraininfo.none"] = "Mapa {map} nie ma funkcji wysokości.",
 	["admin.terraininfo.ok"] = "{map} ({x}, {z}): wysokość {h}, materiał {material}, motyw {theme}, woda {water}, lawa {lava} (odległość {lavaDistance}), nachylenie {slope}°, da się stanąć: {walkable}.",
 	["admin.usage.worldfx"] = "/worldfx <ash|embers|haze|smoke|vultures|devils|lavaglow|snow|drift|aurora|plume|eagles|avalanche|glow|sparks> <on|off|auto>: włącz lub wyłącz efekt świata u siebie (porównanie płynności; zorzę w dzień: /worldfx aurora on)",
-	["admin.usage.tpcave"] = "/tpcave <jaskinia> [sala]: teleport do jaskini na silniku jaskiń, do sali po numerze albo roli (np. /tpcave meadows_cave grotto), na most: bridge-n / bridge-s (Kuźnia Głębin)",
+	["admin.usage.tpcave"] = "/tpcave <jaskinia> [sala]: teleport do jaskini na silniku jaskiń, w wejściu do sali po numerze albo roli (np. /tpcave meadows_cave grotto), na most: bridge-n / bridge-s (Kuźnia Głębin)",
 	["admin.tpcave.ok"] = "Teleport do {map}, sala {room} ({x}, {z}).",
 	["admin.usage.caveinfo"] = "/caveinfo: jaskinia pod tobą (sala, rola, podłoga, sufit, ciecz, nastrój, światła)",
 	["admin.caveinfo.none"] = "Mapa {map} nie jest na silniku jaskiń.",
