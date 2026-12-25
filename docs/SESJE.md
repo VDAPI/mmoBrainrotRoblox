@@ -18762,3 +18762,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `World/BuildGuard` + `Logic/BuiltEdge`: do czasu zbudowania krainy na jej skraju stoją niewidzialne ściany i komunikat `portal.closed`
   (dotąd za bramą miasta była próżnia). `/rebuild` odmawia w trakcie budowy w tle. Węzły i postacie nowej mapy stawiane po trochu.
 - Log: „background <krok>: X s of work + Y s of waiting…” (`World/BuildClock`, `WorldPerf.workLine`). Testy `steps.spec`, `buildpace.spec`. Bez Studio.
+
+## Miasto R35 (2026-12-25)
+- Towary przed kamienicami (`TownGen/Doors`, `Data/Kit`, `KitColors`), druga kwiaciarnia (`TownFurniture.SCENES`). 4 GLB w `art/zespol/miasto/do_importu`.

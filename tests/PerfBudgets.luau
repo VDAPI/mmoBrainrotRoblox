@@ -34,7 +34,7 @@ local MAPS: { [string]: Budget } = {
 		-- 2026-12-16 (Studio: 9205 parts at start, over 8800): every other crop row and 103 lamps fewer (was 6500); 2026-12-24
 		-- (miasto R31): one invisible solid box per boulder on the slopes and per set by a door (+170, was 5800);
 		-- 2026-12-25: 6061 with the world's meadow beyond the Merchant Gate and R32-R34 together (was 6050)
-		shell = 6070,
+		shell = 6080, -- R35: the flower shop
 		cellShell = 300,
 		cellClient = 3650,
 		cellLights = 40,

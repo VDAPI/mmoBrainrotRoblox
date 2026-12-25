@@ -9025,3 +9025,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Limity w punktach widoku bez zmian.
 - 2026-12-24 (świat): `TerrainLayers`, `RegionTerrain` i pozostałe moduły terenu mają `--!native` (wątek lagów); sumy kontrolne bez zmian.
 - Miasto R32–R34 połączone z paczką świata: limity `city.shell` 6050 -> 6070 i punktu targu na telefonie (siatki 9310, cienie 6810), bo obie paczki się sumują.
+
+## Miasto R35 (2026-12-25): towary przed domami
+- 4 modele `city_wares_{cloth,veg,pottery,spices}_01` (art `towary` v2) stoją w miejscach zestawów przy drzwiach (`TownGen/Doors`): na Kupieckiej, Młyńskiej (wschód) i Turniejowej zawsze, na innych głównych ulicach w połowie miejsc, po kolei. Kwiaciarnia na pustej stronie Kupieckiej. Limity `townperf` i `city.shell` +0,1–0,8%.
