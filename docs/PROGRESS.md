@@ -58,6 +58,8 @@
 
 ## Niedokończone (kod)
 
+- **Skład potworów (2026-12-25):** `mix` łowisk, więcej stad, krab skalny i przemytnik na Wybrzeżu; nieobejrzane w Studio, model
+  kraba w robocie (`art/zespol/potwory/shoreCrab`).
 - **Ruch potworów (2026-12-23):** nowe szkielety 7 modeli i ruchy 14 potworów są w kodzie (`docs/zespol/potwory/WYBOR.md`), nieobejrzane w
   Studio. Czeka import 7 FBX (tam lista i kroki); do tego czasu te modele grają po staremu.
 - **Kurhan Hrimvalda (bossy R04, 2026-12-23):** miejsce bossa świata na (680, 304) w kodzie; do importu

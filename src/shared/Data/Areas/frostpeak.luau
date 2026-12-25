@@ -452,6 +452,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.frostpeak_wyrmspire",
 			lv = { 94, 100 },
 			kinds = { "frostWyrm", "dragonspawn" },
+			mix = { frostWyrm = 0.6, dragonspawn = 0.4 },
 			rect = { 500, -780, 780, -320 },
 			groups = 5,
 			roll = 6, -- 2026-12-24: its groups all round the Frost Wyrms' Lair, more dragonspawn than wyrms

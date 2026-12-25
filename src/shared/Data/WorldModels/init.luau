@@ -960,7 +960,7 @@ table.insert(PLACEMENTS, {
 	sites = { "smugglerWreck", "wreckCliffSouth", "wreckCliffNorth" },
 	camp = {
 		area = "coast_wreck",
-		kind = "bandit",
+		kind = "smuggler",
 		plaza = { { 46, -35, 16 } },
 		elite = { x = -19, y = -31, r = 18, variant = "elite" },
 		gate = { 30, -48 },
@@ -1018,7 +1018,7 @@ table.insert(PLACEMENTS, {
 	sites = { "crabCove" },
 	camp = {
 		area = "coast_crabcove",
-		kind = "swampToad",
+		kind = "shoreCrab",
 		-- the open sand by the west burrow (WPISY's burrow (-41, -21), between plazas A and D), the walk out between
 		-- the great empty shell and the driftwood trunk (-18, -48) to the gully's mouth (WPISY's path (-6, -71) .. (0, -46))
 		plaza = { { -28.7, -27.4, 12.3 } },

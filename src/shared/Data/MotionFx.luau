@@ -298,6 +298,16 @@ local SCORPION: { [string]: { Fx } } = {
 	deathCurl = { fx("dust", "body", "F0.8", nil, { size = 0.6 }) },
 }
 
+-- The shore crab (2026-12-25): sand under every blow, no venom.
+local CRAB: { [string]: { Fx } } = {
+	sweep = { fx("dust", "front", "W", nil, { size = 0.6 }) },
+	heavy = { fx("dust", "front", "W", nil, { size = 0.6 }) },
+	crush = { fx("dust", "front", "W", nil, { size = 0.6 }) },
+	pounce = { fx("dust", "feet", "W", nil, { size = 0.6 }) },
+	deathFlip = { fx("dust", "body", "F1", nil, { size = 0.6 }) },
+	deathCurl = { fx("dust", "body", "F0.8", nil, { size = 0.6 }) },
+}
+
 -- The salamander's fire breath, the basilisk's venom.
 local LIZARD: { [string]: { Fx } } = {
 	breath = {
@@ -568,6 +578,7 @@ MotionFx.STYLES = table.freeze({
 	mammoth = freezeAll(MAMMOTH),
 	spider = freezeAll(SPIDER),
 	scorpion = freezeAll(SCORPION),
+	crab = freezeAll(CRAB),
 	lizard = freezeAll(LIZARD),
 	serpent = freezeAll(SERPENT),
 	crow = freezeAll(CROW),

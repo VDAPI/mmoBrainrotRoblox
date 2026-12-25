@@ -6,6 +6,8 @@
 -- groups of `size` members that walk a loop of `points` waypoints `radius` studs round their spawn place (Logic/
 -- PackMove), resting `pause` seconds at each; a pack fights together like every group (hit one, the pack comes).
 -- Balance numbers (tools/balance_reasons.luau). Keys: Data/Areas area ids of any region (one table per region below).
+-- 2026-12-25: one or two packs more on the grounds where three players found under half of the monsters alive
+-- (tools/spawn_sim.luau).
 
 export type Pack = {
 	packs: number, -- moving groups added to the ground
@@ -20,29 +22,29 @@ local DUSKWOOD: { [string]: Pack } = {
 	-- werewolf packs roam the thicket's humps and terraces
 	duskwood_werethicket = { packs = 4, size = { min = 5, max = 7 }, radius = 60, points = 4, pause = 6 },
 	-- a sow and her grown cubs (better drops: fewer, smaller packs)
-	duskwood_bearhollow = { packs = 2, size = { min = 4, max = 6 }, radius = 45, points = 3, pause = 9 },
+	duskwood_bearhollow = { packs = 3, size = { min = 4, max = 6 }, radius = 45, points = 3, pause = 9 },
 	-- wraith processions round the broken walls
-	duskwood_ruins = { packs = 2, size = { min = 4, max = 6 }, radius = 55, points = 5, pause = 5 },
+	duskwood_ruins = { packs = 3, size = { min = 4, max = 6 }, radius = 55, points = 5, pause = 5 },
 	-- ghoul swarms over the hollow's rim
 	duskwood_heart = { packs = 3, size = { min = 6, max = 8 }, radius = 55, points = 4, pause = 6 },
 	-- cult patrols between the altars and banners
 	duskwood_cultvillage = { packs = 3, size = { min = 5, max = 8 }, radius = 65, points = 4, pause = 8 },
 	-- patrols along the junction (everything passes the crossroads)
-	duskwood_crossroads = { packs = 2, size = { min = 4, max = 7 }, radius = 70, points = 3, pause = 6 },
+	duskwood_crossroads = { packs = 3, size = { min = 4, max = 7 }, radius = 70, points = 3, pause = 6 },
 	-- troll bands wading between the stilt huts
 	duskwood_swamp = { packs = 3, size = { min = 5, max = 8 }, radius = 50, points = 4, pause = 10 },
 	-- covens of witches with their troll (better drops: small)
-	duskwood_witchmarsh = { packs = 2, size = { min = 4, max = 5 }, radius = 45, points = 3, pause = 8 },
+	duskwood_witchmarsh = { packs = 4, size = { min = 4, max = 4 }, radius = 45, points = 3, pause = 8 },
 	-- bat swarms sweeping the plateau
-	duskwood_bloodcliffs = { packs = 2, size = { min = 6, max = 8 }, radius = 55, points = 4, pause = 4 },
+	duskwood_bloodcliffs = { packs = 3, size = { min = 6, max = 8 }, radius = 55, points = 4, pause = 4 },
 }
 
 -- 2026-12-23: the coast's two small grounds (few groups fit their generated points) with the minute's respawn
 local COAST: { [string]: Pack } = {
 	-- the cove's flocks along the sand
-	coast_crabcove = { packs = 3, size = { min = 4, max = 6 }, radius = 40, points = 3, pause = 7 },
+	coast_crabcove = { packs = 4, size = { min = 4, max = 6 }, radius = 40, points = 3, pause = 7 },
 	-- smugglers walking the beach from their wreck (better drops: smaller bands)
-	coast_wreck = { packs = 2, size = { min = 4, max = 5 }, radius = 40, points = 3, pause = 8 },
+	coast_wreck = { packs = 4, size = { min = 4, max = 5 }, radius = 40, points = 3, pause = 8 },
 }
 
 local byArea: { [string]: Pack } = {}
