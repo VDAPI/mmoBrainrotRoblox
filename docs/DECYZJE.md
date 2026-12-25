@@ -9148,3 +9148,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (właściciel: „dźwięk do odbierania nagród jest tragiczny”): odbiór nagrody ma własny klucz `ui.reward`, nie wspólny jingiel `ui.success`.
 - 2026-12-25 (właściciel: tytuł okna wychodził na ramkę, w każdym oknie): wstęga tytułu to trzy rozciągane kawałki obrazka, nie 9-slice (przy zerowym marginesie góra/dół Roblox rysował tylko górną połowę). Tabliczka jest wyższa (pasek mniej 6 px).
 - 2026-12-25 (właściciel: „postać jak się zatrzyma zacznie iść do miejsca, gdzie się kliknęło”): każde puszczenie WASD albo joysticka kasuje niedokończony marsz (`TargetController.steerStep`), bez względu na to, kto go zlecił.
+
+- **R45 (miasto): kolory domów w Data/Kit `paints`.** Domy miasta (blenderHouse) mają 5 zestawów kolorów (tynk, dachówka, strzecha, okiennice); zestaw wybiera miejsce domu (`KitPick.paint`, ukośne pasy szerokości domu), więc sąsiednie różnią się bez nowych siatek i importu.
+- **R45: Plac Czterech Ścieżek v7b.** Drogowskaz 8 studów od latarni, jasne tablice z ciemnymi godłami, kamień zamiast zielonych płyt w murkach i stopniach. Drogowskazy ulic z jaśniejszego drewna.

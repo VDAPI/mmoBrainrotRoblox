@@ -18900,3 +18900,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `UI/Wood` (`ribbonArt`, `plaque`), `Components/Window` i `Components/Modal` (`PLAQUE_MARGIN` 6). Podgląd złożony poza grą z obrazka atlasu i fontu, bez Studio.
 ## Klik i WASD: bez powrotu do starego celu (2026-12-25)
 - `TargetController`: `steerStep` zamiast jednorazowego `haltArmed` (zużywała go klatka przerwy między klawiszami), `moveInput` ponawia szukanie `PlayerModule`. Bez Studio.
+
+## miasto R45 (2026-12-25): domy w pięciu zestawach kolorów, drogowskaz na Placu Czterech Ścieżek
+- `Data/Kit` HOUSE_PAINTS, `Logic/KitPick.paint`, `Util/KitAssets` (kolory z wyboru), test w `tests/kitpaint.spec`.
+- `art/zespol/miasto/plac-sciezek` v07b, dane `Data/Town/Models/city_pathsquare_01`, `Data/Town/floors`; plik do importu w `art/zespol/miasto/do_importu`.
