@@ -9038,4 +9038,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (lagi): minimapa zostaje jak była (chowanie kawałków szkicu poza tarczą wycofane: `ui_ab.luau` nie pokazał kosztu tarczy); tylko strzałka gracza obraca się co cały stopień. Zegar przełącznika PvP chodzi tylko w czasie przełączania, a materiał stroju stojącej postaci buja się `Config.Cloth.calmRate` razy na sekundę.
 - 2026-12-25 (lagi, po profilu jaskini na 815): trzecia łatka Fusion (`Animation/ExternalTime`): zegar sprężyny lub tweena w spoczynku nie jest liczony. `ClothController` co klatkę ogląda tylko postacie przy kamerze (lista co 0,25 s), `TownFxController` tylko bliskie koła i śmigi, a wybór pod kursorem przy nieruchomej myszy i kamerze liczy się co 0,2 s zamiast 0,05 s.
 - 2026-12-25 (jaskinie): `/tpcave <jaskinia> <sala>` stawia w progu sali (`CavePlan.threshold`), nie na jej środku: tam często
-  stoi elita. Gracze nigdy nie pojawiają się na środku sali (wejście, lina i Kamień Mapy prowadzą do sali wejściowej).
+  stoi elita. Graczy to nie dotyczy: portal i lina prowadzą do sali wejściowej, wyjście z lochu do przedsionka.
