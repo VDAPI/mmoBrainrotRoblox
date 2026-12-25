@@ -478,11 +478,12 @@ function SpawnerPlan.map(mapId: string, list: { Spawner }, warn: ((string) -> ()
 			local plaza = if at == 1 and upper then { upper.x, upper.z, upper.r } else camp.plazas[1]
 			local data = table.clone(e.data)
 			data.post = true
-			data.kind = camp.kind
+			local kind = if at == 1 and upper then upper.kind else camp.kind
+			data.kind = kind
 			if at == 1 then
 				data.under = true -- off the map's height function: MonsterService stands them on the floor under the point
 			end
-			data.monster = camp.kind
+			data.monster = kind
 			data.members = nil
 			data.radius = math.max(2, plaza[3] - 2)
 			data.position = {
@@ -493,7 +494,7 @@ function SpawnerPlan.map(mapId: string, list: { Spawner }, warn: ((string) -> ()
 				z = plaza[2],
 			}
 			e.data = data
-			e.kinds = { camp.kind }
+			e.kinds = { kind }
 			e.origin = add(offset, data.position)
 		end
 	end

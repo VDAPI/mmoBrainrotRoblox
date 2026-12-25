@@ -28,6 +28,7 @@ local RegionTerrain = require("./RegionTerrain")
 local RimScree = require("./WorldGen/RimScree")
 local Rng = require("./Rng")
 local Shapes = require("../Data/Terrain")
+local Steps = require("./Steps")
 local Structures = require("./WorldGen/Structures")
 local WorldModels = require("./WorldModels")
 
@@ -328,6 +329,7 @@ local function rocks(e: Env, out: { Build })
 	local T = e.T
 	while tries < 5000 do
 		tries += 1
+		Steps.pause()
 		local x, z = rng:float(-700, 700), rng:float(-100, 520)
 		local theme = T.themeAt(x, z)
 		local want = ROCKS[theme]
@@ -365,10 +367,7 @@ local function terrainSketch(e: Env)
 end
 
 -- Every Build of the coast in a fixed order (cached; identical on the server and every client).
-function CoastGen.all(): { Build }
-	if cache then
-		return cache
-	end
+local function makeAll(): { Build }
 	local e = envOf()
 	table.clear(e.ctx.life)
 	table.clear(e.ctx.sketch)
@@ -441,6 +440,12 @@ function CoastGen.all(): { Build }
 	treeCache = trees
 	cache = out
 	return out
+end
+
+-- (Logic/Steps: a paced build makes them in short steps)
+local allOnce = Steps.job(makeAll)
+function CoastGen.all(): { Build }
+	return cache or allOnce()
 end
 
 function CoastGen.trees(): { Flora.TreeInfo }

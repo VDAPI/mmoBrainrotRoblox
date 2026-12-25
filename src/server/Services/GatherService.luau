@@ -22,6 +22,7 @@ local Shared = ReplicatedStorage.Shared
 
 local ClassKits = require(Shared.Data.ClassKits)
 local Clock = require(Shared.Util.Clock)
+local Config = require(Shared.Config)
 local Experiment = require(Shared.Logic.Experiment)
 local FishingSpots = require(Shared.Logic.FishingSpots)
 local GatherLayout = require(Shared.Logic.GatherLayout)
@@ -692,21 +693,28 @@ function GatherService.Start()
 	folder.Parent = world
 	-- Nodes of every map built so far; S45: maps built later in the background get theirs when they are done.
 	local spawnedMaps: { [string]: boolean } = {}
-	local function spawnMap(mapId: string?)
-		for _, placement in WorldService.GetNodePlacements() do
-			if (mapId == nil or placement.map == mapId) and not spawnedMaps[placement.map] then
+	for _, placement in WorldService.GetNodePlacements() do
+		GatherService.Spawn(placement.kind, placement.map, placement.x, placement.z)
+		spawnedMaps[placement.map] = true
+	end
+	-- 2026-12-24: a map built in the background gets its nodes a few per frame (all at once held the server for half a
+	-- second on a slow machine)
+	local function spawnMap(mapId: string)
+		local placed = 0
+		for _, placement in table.clone(WorldService.GetNodePlacements()) :: { any } do
+			if placement.map == mapId then
 				GatherService.Spawn(placement.kind, placement.map, placement.x, placement.z)
+				placed += 1
+				if placed % Config.WorldBuild.nodesPerStep == 0 then
+					task.wait()
+				end
 			end
 		end
 	end
-	spawnMap(nil)
-	for _, placement in WorldService.GetNodePlacements() do
-		spawnedMaps[placement.map] = true
-	end
 	WorldService.MapBuilt:Connect(function(mapId: string)
 		if not spawnedMaps[mapId] then
-			spawnMap(mapId)
 			spawnedMaps[mapId] = true
+			task.spawn(spawnMap, mapId)
 		end
 	end)
 

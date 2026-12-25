@@ -1,4 +1,29 @@
-# Wpisy do plików wspólnych: swiat.urwisko-jaskini v01
+# Wpisy do plików wspólnych: swiat.urwisko-jaskini v02 (Wilcza Nora)
+
+v02 (2026-12-24, po ocenie krytyka 70: goły dziedziniec, pajęczyny mówią „pająki”, kamienie pod ziemią, śmietnik z desek).
+Plik `v02.glb`, **26 365 trójkątów**, 27 obiektów `urwisko_<element>` (największy 3 788) i znacznik `world_cave_cliff_01__ref`;
+w grze 26 351 (bez zasłony `urwisko_mrok`). Obrys x −75,8…75,6, y −83,6…33,2, wys. od −2,3 do 81. Montaż: `v02_montaz.png`.
+
+## Co jest nowe
+- Skała nad wylotem to **wilczy łeb** (`glowa`, `szczeka`): uszy (jedno złamane), bursztynowe ślepia, kły wokół
+  wejścia. Sam wylot i korytarz bez zmian: **20 × 19,5 st. wolne**, początek układu i linia ściany jak w v01.
+- Podejście: dwa ogromne **podrapane pnie** z czaszkami łosi i strzępami sukna, złamane pale, zwalony pień z pazurami.
+- Dziedziniec: wydeptana ziemia ze śladami łap (`ziemia`, `tropy`), szkielet olbrzymiego łosia (`los`), **skała wycia** Alfy na
+  zachodzie (`polka`), menhir z zerwanymi łańcuchami, łupy pokonanych (podarty sztandar, tarcza, włócznie, latarnia).
+- Księżycowe kryształy (`ksiezyc`) zamiast grzybów i pajęczyn; mech narzucony na skałę. Bez krwi, krzyży i szubienic.
+- Zniknęło: pajęczyny, kokony, grzyby, strumień i kaskada, deski, drzwi palisady, półka z rampą i pagór z tarasami.
+
+## Import i gra
+- Nazwa i miejsce bez zmian (`world_cave_cliff_01`, skala 1, bo wylot i teren są docięte do modelu).
+- Kolizje: `cave_collision` (kolumny skały, ościeża, przypory) i lista `SOLIDS` z `build.py`. Bez kolizji: korzenie, mech, drobne
+  kości, łańcuchy, włócznie, trawa, wydeptana ziemia.
+- `camp.plaza` { 17, −25, 16 } → { 18, −30, 16 } (dalej od dolnych kłów). **Tablica jaskini** stała w paszczy: `Data/Areas/duskwood`
+  ma teraz przy wejściu `sign = { x = −21, z = −72 }` (przy podrapanych pniach), czyta to `Logic/SignSpots`.
+- Światła: 2 bursztynowe pod brwiami (22), 5 chłodnych przy kryształach (16), latarnia (14). Neon: `slepie`, `ksiezyc*`, `ogien`.
+- Render: `python build.py --samples 20`, montaż `python3 montage.py v02 "26 365"`.
+
+---
+# v01 (historia, już nie w grze)
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu
 duża (lekcja z obozów: małe modele 22–32, duże 100).

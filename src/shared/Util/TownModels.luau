@@ -16,6 +16,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local KitAssets = require(ReplicatedStorage.Shared.Util.KitAssets)
 local KitColors = require(ReplicatedStorage.Shared.Data.KitColors)
 local ModelFrame = require(ReplicatedStorage.Shared.Logic.ModelFrame)
+local Steps = require(ReplicatedStorage.Shared.Logic.Steps)
 local TownModelLogic = require(ReplicatedStorage.Shared.Logic.TownModels)
 local Town = require(ReplicatedStorage.Shared.Data.Town)
 local WorldModels = require(ReplicatedStorage.Shared.Logic.WorldModels)
@@ -130,6 +131,7 @@ end
 -- The invisible collision of a model (Data/Town/Models `collide`, Blender units) in the building's frame.
 local function collision(geo: Town.TownModelGeo, frame: CFrame, parent: Instance)
 	for _, c in geo.collide do
+		Steps.pause()
 		if c.kind == "box" then
 			local x0, x1, y0, y1, z0, z1 = c.x[1], c.x[2], c.y[1], c.y[2], c.z[1], c.z[2]
 			local centre = pos({ (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2 })
@@ -441,9 +443,11 @@ function TownModels.placeGeo(
 		scale = scale,
 		extent = height,
 		persistent = not inCity or hi[3] - lo[3] >= Config.Kit.persistentSize,
-	}, parent)
+	}, nil :: any) -- 2026-12-24: into the world when it is whole (fewer changes to send, never seen half painted)
 	placedModel.Name = `TownModel_{id}`
+	Steps.pause()
 	paint(geo, placedModel)
+	Steps.pause()
 	lights(geo, frame, placedModel, `TownModel_{id}`)
 	if not inCity then
 		local spots = geo.statues
@@ -470,8 +474,9 @@ function TownModels.placeGeo(
 	CollectionService:AddTag(placedModel, TownModels.TAG)
 	local walls = Instance.new("Folder")
 	walls.Name = `TownModelCollision_{id}`
-	walls.Parent = parent
 	collision(geo, frame, walls)
+	placedModel.Parent = parent
+	walls.Parent = parent
 	return placedModel
 end
 

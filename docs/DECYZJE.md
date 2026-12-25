@@ -8882,6 +8882,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   2,72 mln trójkątów (było 2,69), limity w punktach widoku bez zmian.
 - 2026-12-24 (postac R15): `sort_imports.luau` przyjmuje też modele wstawione z zasobów (InsertService): usuwa `PackageLink` na każdym
   poziomie i przenosi punkty warstwy (`BodyFront`…) z `RootPart` na siatkę, w tym samym miejscu w świecie. `*RigAttachment`, `Root` i ciało B bez zmian.
+
+- 2026-12-24 (teren, start serwera): funkcje terenu mogą pomijać kształty daleko od kolumny (listy na kwadrat), pamiętać szum i rekordy kolumn, ale wynik musi być ten sam co
+  do bitu; pilnuje `tests/terrainprint.spec` (celowa zmiana terenu = nowe liczby w `PRINTS`), a całe mapy porównuje `tools/terrain_perf.luau hash`. Bez `--!native` (nie ma go nigdzie w repo).
 - 2026-12-24 (miasto R27): place przed areną i koszarami (`APPROACHES` z `court=True`) wycinają ogrody; wysokie brzegi
   rzeki są skałą (`TownTerrain.materialAt`), błoto tylko do 3 studów nad wodą; szyld kuźni obok schodów.
 - 2026-12-24 (postac R15): `outfit_lc_rose_starry` (Gwiezdna Suknia, 1300 -> 600) dostał `bodyB = "gwiezdna_suknia"`; id, nazwa i posiadacze bez
@@ -8962,6 +8965,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   cały zwierzak 12 razy na sekundę. Stojący szuka ziemi 4 razy na sekundę. Pulsowanie efektów broni do 90 studów co klatkę, do 220 10 razy na sekundę.
 - 2026-12-24 (lagi): NPC na wysokiej grafice liczą pozę 30 razy na sekundę (było 60), 8 najbliższych nadal co klatkę, za kamerą 8 razy.
   `tools/diag/physics_ab.luau` mierzy, co kosztuje krok fizyki przy grupie potworów (zmienia po jednej rzeczy u klienta i cofa).
+## 2026-12-24 świat: ozdoby siedzib i łąka za Bramą Kupiecką
+- Nowa rola `dressing` w `Data/WorldModels`: jeden zestaw elementów stoi w wielu miejscach (dotąd wolno było tylko placówkom i straży pól).
+  Dopuszczenie ma własny test, który sprawdza każdy element z osobna (`worldmodels_dressing.spec`); stare sprawdzenia bez zmian.
+- Pola za Bramą Kupiecką są wpisane ręcznie w `Data/Town/merchantMeadow`, nie w `Data/Farmland`: generator uruchomiony dziś daje inne pola
+  w całym pierścieniu (teren zmienił się od jego ostatniego użycia), więc przebudowałby cudze miejsca. `Logic/Farmland` czyta oba pliki.
 - 2026-12-24 (lagi): druga łatka Fusion, `Animation/Spring`: sprężyna w spoczynku śpi i budzi ją dopiero zmiana celu, prędkości albo tłumienia
   (oryginał liczył każdą co klatkę bez końca). Ta sama `fusionpatch.spec`.
 - 2026-12-24 (lagi): potwór stojący spokojnie dalej niż 25 studów od kamery liczy pozę 20 razy na sekundę; próg „za kamerą” 14 studów (boss 40).
@@ -9008,3 +9016,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`CavePlan.doors`, `AreaSpawns.doorDistance`); przesunięcie po losowaniu, więc inne grupy zostają na miejscach.
 - Góry miasta (`Data/Horizons.pull` = 0,7): z Rynku góry 1500+ studów dalej znikały albo zostawały z nich odłamki, więc stoją w 0,7 odległości od kamery,
   w 0,7 rozmiaru i idą za nią. Obraz ten sam, bez dodatkowych części i bez zmiany mgły (przy `Atmosphere` `FogEnd` i tak nie działa).
+- 2026-12-24 (perf/budowa): budowa w tle bierze 5 ms na klatkę, gdy ktoś gra (12 ms, gdy ktoś czeka na krainę, 25 ms bez graczy; `Config.WorldBuild`); niezbudowaną krainę zamykają
+  niewidzialne ściany. Długa praca czystego kodu na serwerze: `Steps.pause()` w pętli, nigdy pamięć podręczna wpisana przed końcem liczenia.
+- 2026-12-24 (lagi, teren): moduły matematyki terenu (`RegionTerrain`, `TerrainLayers`, `MapRim`, `TunnelCover`, `PassTerrain`, `PassGap`, `MapTerrain`, `KitSeat`,
+  `TownGeom`, `TownTerrain`, `MeadowsTerrain`, `LotPads`) mają `--!native` i `--!optimize 2`. Wynik generatorów bez zmian (porównane sumy 5 krain i miasta).
+
+- 2026-12-24 (świat): limit trójkątów całego miasta 2 840 000 (było 2 830 000): łąka za Bramą Kupiecką (`Data/Town/merchantMeadow`).
+  Limity w punktach widoku bez zmian.
+- 2026-12-24 (świat): `TerrainLayers`, `RegionTerrain` i pozostałe moduły terenu mają `--!native` (wątek lagów); sumy kontrolne bez zmian.

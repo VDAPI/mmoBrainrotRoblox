@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Level ground under the city's ordinary houses (2026-10-31, the owner's tester: "the doors of the cottages, and the
 -- cottages, go into the ground"). Pure: Logic/TownTerrain lays these pads over its plan height, so the terrain
 -- writer, the house generator (Logic/TownGen/Houses), the lamps, the props and the client all read the same ground.

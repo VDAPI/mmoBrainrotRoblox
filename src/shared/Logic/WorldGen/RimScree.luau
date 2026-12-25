@@ -5,6 +5,7 @@
 
 local Kit = require("./Kit")
 local Rng = require("../Rng")
+local Steps = require("../Steps")
 
 local RimScree = {}
 
@@ -47,6 +48,7 @@ function RimScree.place(ctx: Kit.Ctx, g: Ground, opts: Options): { Kit.Build }
 	local tries = 0
 	while #fallen < opts.count and tries < opts.count * 300 do
 		tries += 1
+		Steps.pause()
 		local x, z = rng:float(-big, big), rng:float(-big, big)
 		local s = rim.signed(x, z)
 		if s <= -16 or s >= -3 then

@@ -15,6 +15,7 @@ local Maps = require("../../Data/Maps")
 local Portals = require("../../Data/Portals")
 local TerrainLayers = require("../TerrainLayers")
 local WK = require("../WorldGen/Kit")
+local Steps = require("../Steps")
 
 local o = WK.o
 
@@ -165,6 +166,7 @@ function Kit.wallSpot(
 	inset: number,
 	minHead: number?
 ): (number?, number?)
+	Steps.pause()
 	local T = env.T
 	local head = minHead or 8
 	local found = false

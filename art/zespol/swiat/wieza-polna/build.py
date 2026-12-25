@@ -979,17 +979,13 @@ def props():
     x, y = -10.8, -52.0
     boxr('k_dark', x - 0.9, x + 0.9, y - 0.9, y + 0.9, -0.3, 0.8)
     boxr('drewno', x - 0.4, x + 0.4, y - 0.4, y + 0.4, 0.8, 9.6)
-    beam('drewno', (x - 0.3, y, 9.2), (x + 2.4, y, 9.2), 0.45)
-    beam('drewno', (x, y, 7.2), (x + 1.3, y, 9.1), 0.35)
-    beam('metal', (x + 2.1, y, 9.0), (x + 2.1, y, 8.2), 0.12)
-    lantern((x + 2.1, y, 7.5), size=0.9)
+    boxr('drewno', x - 0.6, x + 0.6, y - 0.6, y + 0.6, 9.4, 9.7)
+    lantern((x, y, 10.3), size=1.0)  # on the post's top: no arm (an arm with a hanging lamp read as gallows)
     x, y = 10.8, -40.0
     boxr('k_dark', x - 0.9, x + 0.9, y - 0.9, y + 0.9, -0.3, 0.8)
     boxr('drewno', x - 0.4, x + 0.4, y - 0.4, y + 0.4, 0.8, 9.6)
-    beam('drewno', (x + 0.3, y, 9.2), (x - 2.4, y, 9.2), 0.45)
-    beam('drewno', (x, y, 7.2), (x - 1.3, y, 9.1), 0.35)
-    beam('metal', (x - 2.1, y, 9.0), (x - 2.1, y, 8.2), 0.12)
-    lantern((x - 2.1, y, 7.5), size=0.9)
+    boxr('drewno', x - 0.6, x + 0.6, y - 0.6, y + 0.6, 9.4, 9.7)
+    lantern((x, y, 10.3), size=1.0)  # on the post's top: no arm (an arm with a hanging lamp read as gallows)
 
 
 # ---------------------------------------------------------------- the teleport stone (separate piece)
@@ -998,7 +994,7 @@ GLYPHS = [  # invented marks, each a list of strokes ((x0, z0), (x1, z1)) in a 1
     [((0.15, 0.1), (0.85, 0.1)), ((0.5, 0.1), (0.5, 0.9)), ((0.2, 0.9), (0.8, 0.5))],
     [((0.15, 0.2), (0.5, 0.85)), ((0.5, 0.85), (0.85, 0.2)), ((0.3, 0.45), (0.7, 0.45))],
     [((0.2, 0.1), (0.2, 0.9)), ((0.2, 0.5), (0.8, 0.9)), ((0.2, 0.5), (0.8, 0.1))],
-    [((0.1, 0.5), (0.9, 0.5)), ((0.5, 0.1), (0.5, 0.9)), ((0.25, 0.85), (0.75, 0.85))],
+    [((0.5, 0.1), (0.85, 0.5)), ((0.85, 0.5), (0.5, 0.9)), ((0.5, 0.9), (0.15, 0.5)), ((0.15, 0.5), (0.5, 0.1))],
 ]
 
 
@@ -1059,15 +1055,15 @@ def teleport_stone():
             hull('glaz2', [(x, yy, z) for x in (x0, x1) for yy in (-0.05, 0.12) for z in (z0, z1)], F)
         for k in range(3):
             glyph(k + (0 if face < 0 else 2), F @ mtx((0, -0.02, 2.2 + k * 1.15)), 0.95)
-        # the big mark above the band: a ringed eye-less star (four rays in a circle)
+        # the big mark above the band: a ringed star of six rays (four read as a cross in a circle)
         C = F @ mtx((0, -0.02, 7.0))
         n = 10
         for i in range(n):
             a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
             beam('runa', C @ Vector((0.7 * math.cos(a0), 0, 0.7 * math.sin(a0))),
                  C @ Vector((0.7 * math.cos(a1), 0, 0.7 * math.sin(a1))), 0.14, 0.16)
-        for i in range(4):
-            a = math.pi / 4 + i * math.pi / 2
+        for i in range(6):
+            a = math.pi / 6 + i * math.pi / 3
             beam('runa', C @ Vector((0.18 * math.cos(a), 0, 0.18 * math.sin(a))),
                  C @ Vector((0.55 * math.cos(a), 0, 0.55 * math.sin(a))), 0.14, 0.16)
     # lichen and moss at the foot

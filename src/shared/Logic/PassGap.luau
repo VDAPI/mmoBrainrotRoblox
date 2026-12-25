@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- The strip between two open maps' terrains that no map writes (open world S1 prototype, Data/WorldLayout): across the
 -- seam between the two written squares (the city's square plus its margin, a region's TerrainWriter square, each cut
 -- at the middle of the gap between the squares: Logic/WorldSeam.split), along it the range of the pass's `gap`
@@ -23,6 +25,7 @@ local Shapes = require("../Data/Terrain")
 local Town = require("../Data/Town")
 local WorldLayout = require("../Data/WorldLayout")
 local WorldWays = require("../Data/WorldWays")
+local Steps = require("./Steps")
 
 local PassGap = {}
 
@@ -49,7 +52,15 @@ export type Gap = {
 	sample: (x: number, z: number) -> (number, any),
 	material: (x: number, z: number, h: number, slope: number, info: any) -> string,
 	water: (x: number, z: number, h: number) -> number?,
-	voxels: (x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number) -> TerrainLayers.Voxels,
+	voxels: (
+		x0: number,
+		z0: number,
+		nx: number,
+		nz: number,
+		yBottom: number,
+		ny: number,
+		palette: TerrainLayers.Palette?
+	) -> TerrainLayers.Voxels,
 	blockTop: (x0: number, z0: number, w: number, d: number) -> number,
 }
 
@@ -109,11 +120,12 @@ function PassGap.new(pass: PassTerrain.Pass, axis: string, low: Side, high: Side
 		nx: number,
 		nz: number,
 		yBottom: number,
-		ny: number
+		ny: number,
+		palette: TerrainLayers.Palette?
 	): TerrainLayers.Voxels
 		return TerrainLayers.voxels(sample, material, function(x: number, z: number, h: number, _info: any): number?
 			return water(x, z, h)
-		end, x0, zz0, nx, nz, yBottom, ny)
+		end, x0, zz0, nx, nz, yBottom, ny, palette)
 	end
 
 	-- the highest ground on a 16-stud grid over a block (its edges included) and 12 studs of headroom
@@ -197,6 +209,7 @@ function PassGap.all(on: boolean?): { Gap }
 	local layout = if on == nil then true else on
 	local regions: { [string]: RegionTerrain.Terrain } = {}
 	for _, way in WorldWays do
+		Steps.pause()
 		local pass = PassTerrain.get(way.id)
 		local a, b = way.from, way.to
 		local split = WorldSeam.split(a, b, layout)

@@ -27,6 +27,7 @@ local CaveGen = require("./CaveGen")
 local CavePlan = require("./CavePlan")
 local CaveShapes = require("../Data/CaveShapes")
 local Caves = require("../Data/Areas/Caves")
+local Steps = require("./Steps")
 local TerrainLayers = require("./TerrainLayers")
 
 local fbm = TerrainLayers.fbm
@@ -93,7 +94,15 @@ export type Cave = {
 	headroom: (x: number, z: number) -> number,
 	roomAt: (x: number, z: number) -> number?,
 	column: (x: number, z: number) -> Column,
-	voxels: (x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number) -> TerrainLayers.Voxels,
+	voxels: (
+		x0: number,
+		z0: number,
+		nx: number,
+		nz: number,
+		yBottom: number,
+		ny: number,
+		palette: TerrainLayers.Palette?
+	) -> TerrainLayers.Voxels,
 	outline: (step: number) -> { { x: number, z: number, w: number, d: number } },
 	inCore: (x: number, z: number) -> boolean,
 	niches: () -> { { x: number, z: number, yaw: number, room: number, tiers: number, w: number, h: number } },
@@ -591,11 +600,131 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 		end
 	end
 
+	-- 2026-12-24 (the server's start: every column of a cave asked every room, tunnel and feature of it): what reaches into
+	-- a CELL x CELL square of the plan, in the shape's order, listed when its first column asks. Every part still tests
+	-- the point itself: the lists only leave out what gives nothing there (tests/terrainprint.spec).
+	local CELL = 24
+	type Near = {
+		cx: number,
+		cz: number,
+		rooms: { number },
+		cores: { Room },
+		tunnels: { TunnelData },
+		streams: boolean,
+		features: { CaveShapes.Feature },
+	}
+	local function lineBox(line: TerrainLayers.Line, by: number): { number }
+		local b = line.box
+		return { b[1] - by, b[2] - by, b[3] + by, b[4] + by }
+	end
+	local function around(x: number, z: number, r: number): { number }
+		return { x - r, z - r, x + r, z + r }
+	end
+	-- box { x1, z1, x2, z2 } outside which a feature leaves a column as it is (nil: it shapes no column)
+	local function reachOf(f: CaveShapes.Feature): { number }?
+		local kind = f.kind
+		if kind == "pool" or kind == "stalagmites" or kind == "stalactites" then
+			return around(f.x, f.z, f.r + 8)
+		elseif kind == "terrace" or kind == "pit" then
+			return around(f.x, f.z, f.r * math.max(f.sx or 1, f.sz or 1))
+		elseif kind == "pillar" or kind == "drift" or kind == "icewall" or kind == "chimney" then
+			return around(f.x, f.z, f.r)
+		elseif kind == "icefall" then
+			local box = around(f.x, f.z, f.pool or 7)
+			local hole = f.hole
+			if hole then
+				local b = around(hole.x, hole.z, hole.r)
+				return {
+					math.min(box[1], b[1]),
+					math.min(box[2], b[2]),
+					math.max(box[3], b[3]),
+					math.max(box[4], b[4]),
+				}
+			end
+			return box
+		elseif kind == "vent" then
+			return around(f.x, f.z, f.r + 1.5)
+		elseif kind == "moat" then
+			return around(f.x, f.z, f.outer + 4)
+		elseif kind == "dais" then
+			return around(f.x, f.z, f.r + math.ceil(f.h / 2) * 4)
+		elseif kind == "skyhole" and not f.points then
+			return around(f.x, f.z, f.r)
+		elseif kind == "ring" or kind == "paint" or kind == "crack" or kind == "skyhole" then
+			return { -math.huge, -math.huge, math.huge, math.huge }
+		end
+		return nil
+	end
+	local nears: { [number]: Near } = {}
+	local lastNear: Near? = nil
+	local function nearAt(x: number, z: number): Near
+		local cx, cz = math.floor(x / CELL), math.floor(z / CELL)
+		local was = lastNear
+		if was and was.cx == cx and was.cz == cz then
+			return was
+		end
+		local key = (cx + 512) * 1024 + cz + 512
+		local near = nears[key]
+		if not near or near.cx ~= cx or near.cz ~= cz then
+			local x1, z1 = cx * CELL - 0.01, cz * CELL - 0.01
+			local x2, z2 = x1 + CELL + 0.02, z1 + CELL + 0.02
+			local function touches(b: { number }): boolean
+				return b[1] <= x2 and b[3] >= x1 and b[2] <= z2 and b[4] >= z1
+			end
+			local made: Near =
+				{ cx = cx, cz = cz, rooms = {}, cores = {}, tunnels = {}, streams = false, features = {} }
+			for i, r in rooms do
+				local reach = if r.plan == "round" then r.r + wallAmp * 1.6 + 1 else math.max(r.hx, r.hz) * 1.5 + 2
+				if touches(around(r.x, r.z, reach)) then
+					table.insert(made.rooms, i)
+				end
+				if r.core > 0 and touches(around(r.x, r.z, r.core)) then
+					table.insert(made.cores, r)
+				end
+			end
+			for _, td in tunnels do
+				local t = td.t
+				local pad = t.w / 2 + (t.wiggle or wiggle) + 4
+				local box = {
+					math.min(t.ax, t.bx) - pad,
+					math.min(t.az, t.bz) - pad,
+					math.max(t.ax, t.bx) + pad,
+					math.max(t.az, t.bz) + pad,
+				}
+				if touches(box) then
+					table.insert(made.tunnels, td)
+				end
+			end
+			for _, st in streams do
+				if touches(lineBox(st.line, st.f.width / 2 * 1.15 + 2 + (st.f.bank or 0))) then
+					made.streams = true
+				end
+			end
+			for _, f in features do
+				local box = reachOf(f)
+				if box and touches(box) then
+					table.insert(made.features, f)
+				end
+			end
+			nears[key] = made
+			near = made
+		end
+		lastNear = near
+		return near
+	end
+	-- a column of rock (one for all of them: frozen)
+	local ROCK: Column = table.freeze({ open = false, floor = 0, ceiling = 0, floorMat = mats.wall, room = nil })
+
 	-- The column at (x, z).
 	local function planColumn(x: number, z: number): Column
+		local near = nearAt(x, z)
+		if #near.rooms == 0 and #near.tunnels == 0 and not near.streams then
+			return ROCK
+		end
 		local open, fl, ce = 0, math.huge, -math.huge
 		local best, room = 0, nil :: number?
-		for i, r in rooms do
+		for _, i in near.rooms do
+			local r = rooms[i]
 			local o, f, c = roomPart(r, x, z)
 			if o > 0 then
 				open = math.max(open, o)
@@ -609,7 +738,7 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 			end
 		end
 		local tunnelMat: string? = nil
-		for _, td in tunnels do
+		for _, td in near.tunnels do
 			local o, f, c = tunnelPart(td, x, z)
 			if o > 0 then
 				open = math.max(open, o)
@@ -634,7 +763,10 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 			floorMat = tunnelMat
 		end
 		-- a stream carves its own channel
-		local sd, sLevel, sf = streamAt(x, z)
+		local sd, sLevel, sf = math.huge, 0, nil :: CaveShapes.Feature?
+		if near.streams then
+			sd, sLevel, sf = streamAt(x, z)
+		end
 		if sf and onBridge(x, z) then
 			sf = nil
 		end
@@ -678,10 +810,17 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 			floorMat = mats.bed
 		end
 		if open <= 0.02 or fl == math.huge then
-			return { open = false, floor = 0, ceiling = 0, floorMat = mats.wall, room = nil }
+			return ROCK
 		end
-		local core = inCore(x, z)
-		for _, f in features do
+		local core = false
+		for _, r in near.cores do
+			local dx, dz = x - r.x, z - r.z
+			if dx * dx + dz * dz < r.core * r.core then
+				core = true
+				break
+			end
+		end
+		for _, f in near.features do
 			local kind = f.kind
 			if kind == "pool" and not core then
 				local dx, dz = x - f.x, z - f.z
@@ -758,7 +897,7 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 			elseif kind == "pillar" then
 				local dx, dz = x - f.x, z - f.z
 				if dx * dx + dz * dz < f.r * f.r then
-					return { open = false, floor = 0, ceiling = 0, floorMat = mats.wall, room = nil }
+					return ROCK
 				end
 			elseif kind == "stalagmites" and not core then
 				if math.abs(x - f.x) < f.r + 8 and math.abs(z - f.z) < f.r + 8 then
@@ -913,7 +1052,7 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 			end
 		end
 		if ce - fl < 1.5 then
-			return { open = false, floor = 0, ceiling = 0, floorMat = mats.wall, room = nil }
+			return ROCK
 		end
 		-- moss on ledges and by the water in mossy caves
 		if mats.moss and floorMat == mats.floor and liquid == nil then
@@ -1048,9 +1187,12 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 		return not c.open or y < c.floor or y > c.ceiling
 	end
 
-	-- Rock material: the wall with bands of the accent.
+	-- Rock material: the wall with bands of the accent. `wave` = the column's shift of the bands.
+	local function waveAt(x: number, z: number): number
+		return 3 * fbm(x, z, 30, SEED + 91, 2)
+	end
 	local function wallMat(x: number, y: number, z: number): string
-		local band = (y + 3 * fbm(x, z, 30, SEED + 91, 2)) % 9
+		local band = (y + waveAt(x, z)) % 9
 		return if band < 1.6 then mats.accent else mats.wall
 	end
 
@@ -1106,50 +1248,96 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 	-- Voxels of a block (TerrainLayers.Voxels: materials[x][y][z], occupancy), y layers from yBottom. 2026-12-24 (the
 	-- game's screenshots: rugs, rails and floor rings of the caves lay under the ground): Roblox draws a filled cell
 	-- LIFT past its fill, so floors and water fill LIFT under their heights, ceilings and walls LIFT behind theirs.
-	function T.voxels(x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number): TerrainLayers.Voxels
+	function T.voxels(
+		x0: number,
+		z0: number,
+		nx: number,
+		nz: number,
+		yBottom: number,
+		ny: number,
+		palette: TerrainLayers.Palette?
+	): TerrainLayers.Voxels
 		local V = CaveTerrain.VOXEL
-		local materials: { { { string } } } = table.create(nx)
+		local function paletted(name: string): any
+			if palette then
+				return palette[name] or palette.Air
+			end
+			return name
+		end
+		local air, wall, accent = paletted("Air"), paletted(mats.wall), paletted(mats.accent)
+		local waterMat = paletted("Water")
+		-- the columns between the cells' middles: each is asked by the cells on its two sides, some again from beyond
+		local between: { [number]: Column } = {}
+		local function betweenAt(x: number, z: number): Column
+			local k = (x - x0 + 2 * V) * 65536 + (z - z0 + 2 * V)
+			local c = between[k]
+			if not c then
+				c = column(x, z)
+				between[k] = c
+			end
+			return c
+		end
+		local materials: { { { any } } } = table.create(nx)
 		local occupancy: { { { number } } } = table.create(nx)
 		for i = 1, nx do
+			Steps.pause()
+			-- (most cells are rock: the rows start as wall)
 			local mi, oi = table.create(ny), table.create(ny)
 			for j = 1, ny do
-				mi[j], oi[j] = table.create(nz, "Air"), table.create(nz, 0)
+				mi[j], oi[j] = table.create(nz, wall), table.create(nz, 1)
 			end
 			for k = 1, nz do
 				local x, z = x0 + V * (i - 0.5), z0 + V * (k - 0.5)
 				local c = column(x, z)
 				if math.max(math.abs(x), math.abs(z)) > HALF - V then
 					-- 2026-12-24: the outermost cells stay rock (the queen's niche of the lair opened into the void)
-					c = { open = false, floor = 0, ceiling = 0, floorMat = mats.wall, room = nil }
+					c = ROCK
 				elseif not c.open then
 					-- the walls too: a rock cell is drawn LIFT into the room beside it, so the cells the room reaches stay air
 					for _, d in SIDES do
-						local beside = column(x + d[1] * LIFT, z + d[2] * LIFT)
+						local beside = betweenAt(x + d[1] * LIFT, z + d[2] * LIFT)
 						-- (a wall thinner than a cell stays: the rooms on its two sides never join)
-						if beside.open and not column(x - d[1] * LIFT, z - d[2] * LIFT).open then
+						if beside.open and not betweenAt(x - d[1] * LIFT, z - d[2] * LIFT).open then
 							c = beside
 							break
 						end
 					end
 				end
+				local wave = waveAt(x, z) -- (`wallMat`, its noise asked once for the column)
+				if not c.open then
+					for j = 1, ny do
+						if (yBottom + V * (j - 1) + wave) % 9 < 1.6 then
+							mi[j][k] = accent
+						end
+					end
+					continue
+				end
+				local floor, ceiling = c.floor, c.ceiling
+				local liquid = c.liquid
+				local level = if liquid and liquid.kind == "water" then liquid.level - LIFT else nil
+				local floorMat = paletted(c.floorMat)
 				for j = 1, ny do
 					local y = yBottom + V * (j - 1)
-					if not c.open then
-						mi[j][k], oi[j][k] = wallMat(x, y, z), 1
-					else
-						local low = math.clamp((c.floor - LIFT - y) / V, 0, 1)
-						local high = math.clamp((y + V - c.ceiling - LIFT) / V, 0, 1)
-						local liquid = c.liquid
-						local level = if liquid and liquid.kind == "water" then liquid.level - LIFT else nil
-						if low >= 0.5 then
-							mi[j][k], oi[j][k] = if y + V > c.floor - 3 - V then c.floorMat else wallMat(x, y, z), low
-						elseif level and y < level then
-							mi[j][k], oi[j][k] = "Water", math.clamp((level - y) / V, 0, 1)
-						elseif high > 0 then
-							mi[j][k], oi[j][k] = wallMat(x, y, z), high
-						elseif low > 0 then
-							mi[j][k], oi[j][k] = c.floorMat, low
+					local low = math.clamp((floor - LIFT - y) / V, 0, 1)
+					local high = math.clamp((y + V - ceiling - LIFT) / V, 0, 1)
+					if low >= 0.5 then
+						if y + V > floor - 3 - V then
+							mi[j][k] = floorMat
+						elseif (y + wave) % 9 < 1.6 then
+							mi[j][k] = accent
 						end
+						oi[j][k] = low
+					elseif level and y < level then
+						mi[j][k], oi[j][k] = waterMat, math.clamp((level - y) / V, 0, 1)
+					elseif high > 0 then
+						if (y + wave) % 9 < 1.6 then
+							mi[j][k] = accent
+						end
+						oi[j][k] = high
+					elseif low > 0 then
+						mi[j][k], oi[j][k] = floorMat, low
+					else
+						mi[j][k], oi[j][k] = air, 0
 					end
 				end
 			end
@@ -1275,6 +1463,7 @@ local function build(mapId: string, shape: CaveShapes.Shape): Cave
 		local out = {}
 		local prev: { [string]: { x: number, z: number, w: number, d: number } } = {}
 		for k = 0, n - 1 do
+			Steps.pause()
 			local z = -HALF + (k + 0.5) * step
 			local row: { [string]: { x: number, z: number, w: number, d: number } } = {}
 			local i = 0

@@ -463,6 +463,12 @@ Lodowe Szczyty (kolizja skał czytana z siatki piętrami: `storey_boxes` w `tool
   górny dwór 24 wyżej (nowe pole `camp.upper`: druga grupa obszaru na piętrze), elita przy kuźni. Rampy dla graczy
   obok schodów olbrzymów i na mury (48).
 <!-- (end twierdza-olbrzymow) -->
+<!-- prepared: leze-wyrmow -->
+* Leże Lodowych Wyrmów (`world_wyrm_lair_01` + `world_wyrm_lair_bones_01`, jedna sztuka w dwóch plikach o wspólnym
+  środku, (650, −484) rot 90, obóz `frostpeak_wyrmspire`): zastępuje `wyrmBones` i `wyrmObelisk`, miejsca zadań i kotwice
+  zostają. Kościany Szlak kończy się pod bramą z żeber, niecka to teren, Krąg Obrzędu stoi w północnym przejściu. Wyrmy
+  na placu, smocze pomioty u stóp schodów tarasu (`camp.upperKind`), Elita przed jaskinią lęgu.
+<!-- (end leze-wyrmow) -->
 <!-- prepared: jaskinie-yeti -->
 * Jaskinie Yeti (`world_yeti_caves_01`, Zbocza Yeti, (−168, −702) rot 180, obóz `frostpeak_slopes`): zastępują
   `yetiDen` (miejsce przesunięte na środek niecki, krąg 96), krótka odnoga od drogi do Groty do lodowej bramy, wejście

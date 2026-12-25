@@ -109,7 +109,8 @@ export type Lair = {
 }
 
 -- Entrance of a cave on its region map; the mouth faces `rot` degrees (0 = the opening looks to -Z).
-export type CaveEntrance = { cave: string, x: number, z: number, rot: number }
+-- `sign` (2026-12-24): the signpost's place in the entrance's frame (default Logic/SignSpots.CAVE_SIGN)
+export type CaveEntrance = { cave: string, x: number, z: number, rot: number, sign: { x: number, z: number }? }
 
 export type MapAreas = {
 	map: string,

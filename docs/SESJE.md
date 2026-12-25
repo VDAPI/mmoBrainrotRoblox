@@ -18638,6 +18638,10 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   wyciąg lombardu, żuraw, odwrócone belki). Do importu: `art/zespol/miasto/do_importu`.
 - Kod: `TownGen/Furniture`, `TownFurniture`, `TownGen/Quays`, `Data/Kit`, `KitColors`, `docs/miasto/tools/plan.py`.
 
+## 2026-12-24 perf/teren: szybsze budowanie terenu przy starcie serwera (ten sam teren co do bitu)
+- `Logic/TerrainLayers` (`fbm`, `voxels`), `MapRim`, `RegionTerrain`, `MeadowsTerrain`, `LandTerrain`, `PassTerrain`, `CaveTerrain`, `WorldFiller.fillsIn`, `World/TerrainWriter`, `FillerWriter`.
+- Narzędzie `tools/terrain_perf.luau` (`layers`, `hash`, `every=N`; `LUNE_LUAU_JIT=false` = jak Studio), test `terrainprint.spec`. Interpreter: Ashen 26,6 → 10,4 s,
+  Łąki 18,1 → 6,4 s, `ashen_cave` 4,3 → 0,7 s, góry między mapami 25,0 → 5,5 s. Czasu w Studio nie mierzono.
 ## Miasto R27: poprawki po renderach (2026-12-24)
 - Hałda rudy v4, wóz z sianem v5, Most Maga v5 (cięte kryształy), plac przed koszarami; pliki: `docs/miasto/tools/plan.py`,
   `Data/Town/BridgeModels`, `KitColors`, `TownGen/Furniture`, `TownTerrain`. Do importu 3 GLB (R27).
@@ -18693,6 +18697,16 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
   zegary HUD (`EffectIcons`, `LongBuffs`, `CostBadge`), rzadszy ruch dalekich potworów (`AnimationController.beatOf`, `Config.MonsterLook.beat`),
   `NpcPose.mul` / `mulInv`. Wygląd ruchu potworów w oddali bez przeglądu w Studio.
 
+## 2026-12-24 perf/teren2: teren Mrocznego Boru i Mroźnego Szczytu jeszcze szybciej (te same woksele co do bitu)
+- `Logic/TerrainLayers` (szum liczony całym rzędem kolumn, komórki szumu biorą rogi od sąsiadów, blok bierze kolumny też od pasa na
+  zachód), `RegionTerrain` (reguły materiałów przesiane po nachyleniu i wysokości, motywy, strefy i podniesienia na kwadrat, puste
+  warstwy S46/S47 pomijane), `PassTerrain` (tylko odcinki drogi bliskie kwadratu), `MapRim`. `CaveTerrain` bez zmian.
+- Interpreter Lune, cała mapa: Bór 7,9 → 5,8 s, Szczyt 8,8 → 6,8 s, Popioły 8,0 → 5,9 s; kod sprzed perf/teren tym samym pomiarem: 17,9 / 20,2 / 19,1 s.
+  Bór nie jest wolniejszy od innych map ani w starym, ani w nowym kodzie. Czasu w Studio nie mierzono.
+- Czas w logu „terrain: … blocks in” zawiera pauzy budowy w tle (`WorldBuilder.SLICE` 10 ms: na wolnym komputerze klatka na blok, ok. 1060 bloków);
+  samą pracę podaje „[S1 pomiar] … (terrain …)”.
+- Testy: nowy `terrainrows.spec` (blok po sąsiadach = blok sam); `worldmodels.spec` ok. 530 → 56 s (ramki wokół kolizji, te same warunki).
+  W `terrainprint.spec` 8 liczb (miasto, 7 jaskiń) było nieaktualnych już na `main` po R27 i jaskiniach R05: nie zmienione tutaj.
 ## 2026-12-24 postac R17: zbroje wierzchowców i Duszek w grze
 - `art/mounts/gear` (2 pliki), `art/pets/pet_wraith.glb`, `tools/mountgear` (`lux*.py`, `kon_*.py`, `lew_*.py`), `tools/pets/spec_wisp.py`,
   `Data/PetModels`, `Data/PetRigs`, `Logic/PetMotion`, `Util/CosmeticLook`, `Data/Cosmetics` (kolory), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`,
@@ -18738,3 +18752,13 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Miasto R34 (2026-12-25): pomnik Czterech Ścieżek i Karczemna
 - `city_pathsquare_01` v6: figury i cokół półtora raza wyższe (szczyt 45 studów nad placem), światła u misów. Drugi ogródek karczmy na Karczemnej (`TownFurniture.SCENES`).
 - Góry na horyzoncie bliżej kamery (`HorizonController`, `HorizonGen.pull`, test w `tests/horizon.spec`). Do sprawdzenia w Play z Rynku.
+## 2026-12-24 perf/budowa: lżejsza i płynniejsza budowa świata w tle (ten sam świat co do bitu)
+- `Logic/Steps` (nowy): czyste generatory, ściany, kontury i bloki terenu oddają turę co 1 ms pracy (`Steps.pause()` w pętlach), `WorldBuilder` prowadzi
+  całą budowę mapy przez `Steps.run`. Najdłuższy odcinek bez pauzy w Lune (interpreter): Bór 3961 → 26 ms, Popioły 2450 → 9, miasto 1883 → 18,
+  Łąki 1743 → 15, Szczyt 1662 → 14. Narzędzie `tools/build_steps.luau`.
+- Mniej pracy: kontury szkicu (wspólne wartości, dwa puste pasy pominięte), bez drugiej budowy terenów krain dla gór między mapami, modele wchodzą
+  do świata gotowe. `Logic/BuildPace` + `Config.WorldBuild`: 25 / 5 / 12 ms na klatkę (nikt nie gra / ktoś gra / ktoś czeka), najpierw mapa,
+  na którą ktoś czeka, potem najbliższa graczowi.
+- `World/BuildGuard` + `Logic/BuiltEdge`: do czasu zbudowania krainy na jej skraju stoją niewidzialne ściany i komunikat `portal.closed`
+  (dotąd za bramą miasta była próżnia). `/rebuild` odmawia w trakcie budowy w tle. Węzły i postacie nowej mapy stawiane po trochu.
+- Log: „background <krok>: X s of work + Y s of waiting…” (`World/BuildClock`, `WorldPerf.workLine`). Testy `steps.spec`, `buildpace.spec`. Bez Studio.

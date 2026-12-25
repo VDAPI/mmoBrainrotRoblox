@@ -11,6 +11,7 @@
 -- CornerWedgePart.
 
 local Rng = require("../Rng")
+local Steps = require("../Steps")
 
 export type Shape = "box" | "wedge" | "cyl" | "ball" | "corner"
 -- shell: always built (server, collision, far silhouette); detail: built by the client near the camera;
@@ -143,6 +144,7 @@ function Blueprint.angles(rx: number, ry: number, rz: number): Mat3
 end
 
 function Blueprint.new(seed: number): Blueprint
+	Steps.pause() -- (every generator of Builds stops here when a paced build runs it)
 	return setmetatable({
 		pieces = {},
 		lights = {},
@@ -207,6 +209,7 @@ function Blueprint.add(
 	rz: number,
 	o: Options
 ): Piece
+	Steps.pause()
 	local top = self.frames[#self.frames]
 	local dx, dy, dz = apply(top.r, x, y, z)
 	local r = if rx == 0 and ry == 0 and rz == 0 then top.r else mul(top.r, Blueprint.angles(rx, ry, rz))

@@ -19,8 +19,11 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local BuildClock = require(script.Parent.BuildClock)
+
 local Shared = ReplicatedStorage.Shared
 local Log = require(Shared.Util.Log)
+local Steps = require(Shared.Logic.Steps)
 local TerrainLayers = require(Shared.Logic.TerrainLayers)
 local TownModels = require(Shared.Util.TownModels)
 local TunnelWay = require(Shared.Logic.TunnelWay)
@@ -85,6 +88,7 @@ local function writeFloor(t: TunnelWay.Tunnel, floorMat: Enum.Material, pace: ((
 			-- skip a chunk the floor misses (its centre and corners far from every floor)
 			local any = false
 			for gx = 0, CHUNK, 16 do
+				Steps.pause()
 				for gz = 0, CHUNK, 16 do
 					if TunnelWay.floorOf(t, cx + gx, cz + gz, 12) then
 						any = true
@@ -101,6 +105,7 @@ local function writeFloor(t: TunnelWay.Tunnel, floorMat: Enum.Material, pace: ((
 				local size = mats.Size
 				local changed = false
 				for i = 1, size.X do
+					Steps.pause()
 					local x = cx + VOXEL * (i - 0.5)
 					for k = 1, size.Z do
 						local z = cz + VOXEL * (k - 0.5)
@@ -253,6 +258,7 @@ end
 local function liftWalls(t: TunnelWay.Tunnel, folder: Instance): number
 	local cut = 0
 	for _, child in folder:GetChildren() do
+		Steps.pause()
 		if not (child:IsA("BasePart") and child.Name == "Boundary") then
 			continue
 		end
@@ -308,7 +314,7 @@ end
 
 -- Carves, paints and dresses one tunnel under `root` (Workspace.World).
 function TunnelWriter.write(root: Instance, t: TunnelWay.Tunnel, pace: (() -> ())?)
-	local started = os.clock()
+	local started = BuildClock.now()
 	local wall = material(t.shape.wall, Enum.Material.Rock)
 	local floorMat = material(t.shape.floorMaterial, Enum.Material.Ground)
 	local carve = TunnelWay.carve(t, TownModels.present)
@@ -319,15 +325,18 @@ function TunnelWriter.write(root: Instance, t: TunnelWay.Tunnel, pace: (() -> ()
 		end
 	end
 	for _, c in carve.shellCylinders do
+		Steps.pause()
 		terrain:FillCylinder(upright(c), c.h, c.r, wall)
 	end
 	for _, b in carve.shellBalls do
+		Steps.pause()
 		terrain:FillBall(Vector3.new(b.x, b.y, b.z), b.r, wall)
 	end
 	if pace then
 		pace()
 	end
 	for _, c in carve.airCylinders do
+		Steps.pause()
 		terrain:FillCylinder(upright(c), c.h, c.r, Enum.Material.Air)
 	end
 	for i, b in carve.air do
@@ -377,7 +386,7 @@ function TunnelWriter.write(root: Instance, t: TunnelWay.Tunnel, pace: (() -> ()
 		math.floor(t.length),
 		#props,
 		cut,
-		os.clock() - started
+		BuildClock.now() - started
 	)
 end
 

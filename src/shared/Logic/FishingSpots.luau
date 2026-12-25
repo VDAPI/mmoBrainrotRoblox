@@ -12,6 +12,7 @@
 -- Pure, no Roblox API.
 
 local TerrainLayers = require("./TerrainLayers")
+local Steps = require("./Steps")
 
 local FishingSpots = {}
 
@@ -158,6 +159,7 @@ function FishingSpots.find(
 		end
 	end
 	for _, o in ring(reach) do
+		Steps.pause()
 		local x, z = cx + o[1], cz + o[2]
 		if FishingSpots.ok(T, x, z) then
 			local face = FishingSpots.face(T.height, T.water, x, z) :: number

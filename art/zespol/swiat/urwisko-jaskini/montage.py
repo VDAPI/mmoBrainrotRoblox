@@ -1,28 +1,26 @@
-# Montaż 1280x1080 z trzech renderów (karta odbioru): python3 montage.py v01 "25 164"
+# Montaż 1280x1080 z czterech renderów (karta odbioru): python3 montage.py v02 "26 365"
 import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-V = sys.argv[1] if len(sys.argv) > 1 else 'v01'
+V = sys.argv[1] if len(sys.argv) > 1 else 'v02'
 TRIS = sys.argv[2] if len(sys.argv) > 2 else '?'
-FOOT = sys.argv[3] if len(sys.argv) > 3 else '?'
-im = {i: Image.open(os.path.join(HERE, f'{V}_{i}.png')).convert('RGB') for i in (1, 2, 4)}
+im = [Image.open(os.path.join(HERE, f'{V}_{i}.png')).convert('RGB') for i in (1, 2, 3, 4)]
 M = Image.new('RGB', (1280, 1080), (16, 20, 34))
-M.paste(im[1].crop((0, 60, 1280, 700)), (0, 40))
-M.paste(im[2].resize((640, 400), Image.LANCZOS), (0, 680))
-M.paste(im[4].resize((640, 400), Image.LANCZOS), (640, 680))
+M.paste(im[0].crop((0, 30, 1280, 780)), (0, 40))
+for k in (1, 2, 3):
+    M.paste(im[k].resize((464, 290), Image.LANCZOS).crop((19, 0, 445, 290)), ((k - 1) * 427, 790))
 d = ImageDraw.Draw(M)
 fb = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 20)
 fs = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 15)
-d.text((14, 9), f'Urwisko z Jaskinią  {V}', font=fb, fill=(230, 236, 250))
-d.text((320, 12), f'Mroczny Bór · wejście do jaskini · {FOOT}, urwisko 58 st., wylot 20 × 19,5 · {TRIS} tri',
+d.text((14, 9), f'Wilcza Nora  {V}', font=fb, fill=(230, 236, 250))
+d.text((230, 12), f'Mroczna Puszcza · siedziba wilkołaków, wejście do jaskini · 151 × 117 st., wys. 81 · {TRIS} tri',
        font=fs, fill=(170, 182, 210))
-for x, y, t in ((10, 50, '1  trzy czwarte od południowego zachodu'), (10, 690, '2  kamera gry: dziedziniec i pole dla potworów'),
-                (650, 690, '3  z oczu gracza na ścieżce (postać 5 st.)')):
+for x, y, t in ((10, 50, '1  z drogi (postać 5 st.)'), (10, 798, '2  dziedziniec, przed paszczą'), (437, 798, '3  miejsce Elity pod skałą wycia'),
+                (864, 798, '4  z góry')):
     w = d.textlength(t, font=fs)
     d.rectangle((x - 4, y - 3, x + w + 6, y + 19), fill=(16, 20, 34))
     d.text((x, y), t, font=fs, fill=(230, 236, 250))
-d.line((640, 680, 640, 1080), fill=(16, 20, 34), width=3)
 M.save(os.path.join(HERE, f'{V}_montaz.png'))
 print('ok')

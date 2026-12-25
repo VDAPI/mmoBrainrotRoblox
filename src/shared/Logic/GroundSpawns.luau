@@ -19,6 +19,7 @@ local MapTerrain = require("./MapTerrain")
 local MeadowsGrounds = require("../Data/MeadowsGrounds")
 local Rng = require("./Rng")
 local SpawnTypes = require("../Data/Spawns/Types")
+local Steps = require("./Steps")
 
 type Spawner = SpawnTypes.Spawner
 
@@ -212,7 +213,6 @@ function GroundSpawns.packRoutes(def: AreaTypes.MapAreas, areaId: string): { { {
 		return hit
 	end
 	local out: { { { number } } } = {}
-	cache[areaId] = out
 	local rules = GroundSpawns.rules(def.map)
 	local ground = rules and rules.grounds[areaId]
 	local packs = ground and ground.packs
@@ -223,6 +223,7 @@ function GroundSpawns.packRoutes(def: AreaTypes.MapAreas, areaId: string): { { {
 		end
 	end
 	if not rules or not packs or not area then
+		cache[areaId] = out
 		return out
 	end
 	local walk = rules.PACK_WALK
@@ -232,6 +233,7 @@ function GroundSpawns.packRoutes(def: AreaTypes.MapAreas, areaId: string): { { {
 	for _ = 1, packs.count do
 		local found: { { number } }? = nil
 		for _ = 1, 120 do
+			Steps.pause()
 			local radius = rng:float(walk.loop.min, walk.loop.max)
 			local cx = rng:float(r[1] + radius * 0.5, r[3] - radius * 0.5)
 			local cz = rng:float(r[2] + radius * 0.5, r[4] - radius * 0.5)
@@ -278,6 +280,7 @@ function GroundSpawns.packRoutes(def: AreaTypes.MapAreas, areaId: string): { { {
 			table.insert(out, found)
 		end
 	end
+	cache[areaId] = out -- only when whole: the work pauses (Logic/Steps)
 	return out
 end
 

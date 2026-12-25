@@ -376,7 +376,7 @@ type CharacterData = {
     arkady, drogowskazy bez latarni, węzły, kotwice, szkic, `BuildStats`, logi `[<Name>] terrain/shell/parts`),
     cienki `World/Layouts/<map>` (strefy, punkty odrodzenia, tablica nazwy);
   - budowa w tle: `MapDef.buildLate` → `WorldBuilder.build()` pomija mapę, `WorldService.Start` woła
-    `WorldBuilder.buildLate()` (pauza co ~10 ms pracy przez `ctx.pace`), `built[id]` i `MapSketches.<id>` dopiero na
+    `WorldBuilder.buildLate()` (praca po kilka ms na klatkę: `ctx.pace`, `Logic/Steps`, `Logic/BuildPace`), `built[id]` i `MapSketches.<id>` dopiero na
     końcu, sygnał `WorldBuilder.MapBuilt` (`WorldService.MapBuilt`: `GatherService` stawia węzły mapy),
     `WorldService.WaitBuilt` (`CharacterService` czeka z postacią zapisaną na takiej mapie), napis „Wkrótce” nad
     portalem odświeża się po pojawieniu szkicu;

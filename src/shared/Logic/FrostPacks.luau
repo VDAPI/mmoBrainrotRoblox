@@ -23,6 +23,7 @@ local MapTerrain = require("./MapTerrain")
 local PackTypes = require("../Data/Packs/Types")
 local Rng = require("./Rng")
 local SpawnTypes = require("../Data/Spawns/Types")
+local Steps = require("./Steps")
 
 local FrostPacks = {}
 
@@ -165,6 +166,7 @@ function FrostPacks.route(seed: string, rect: { number }, pack: PackDef, g: Grou
 	for _ = 1, FrostPacks.HOME_PICKS do
 		local hx, hz = nil :: number?, nil :: number?
 		for _ = 1, FrostPacks.HOME_TRIES do
+			Steps.pause()
 			local x, z = rng:float(rect[1], rect[3]), rng:float(rect[2], rect[4])
 			local free = true
 			for _, h in homes do
@@ -185,6 +187,7 @@ function FrostPacks.route(seed: string, rect: { number }, pack: PackDef, g: Grou
 		local start = rng:float(0, math.pi * 2)
 		for k = 1, if n == 1 then 0 else n do
 			for _ = 1, FrostPacks.POINT_TRIES do
+				Steps.pause()
 				local a = start + (k - 1) * 2 * math.pi / n + rng:float(-0.45, 0.45)
 				local d = pack.reach * rng:float(0.35, 1)
 				local x, z = hx + math.cos(a) * d, hz + math.sin(a) * d

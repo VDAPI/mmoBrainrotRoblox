@@ -323,6 +323,17 @@ function WorldModels.resolve(p: Placement, on: boolean?): Place?
 	if not use(on) then
 		return nil
 	end
+	local host = p.dresses
+	if host then
+		-- 2026-12-24: a place's dressing: in that place's frame, at the pieces' own size
+		for _, other: Placement in WorldModelsData.placements :: any do
+			if other.id == host and not other.dresses then
+				local place = WorldModels.resolve(other, true)
+				return if place then { x = place.x, z = place.z, y = 0, rot = place.rot } else nil
+			end
+		end
+		return nil
+	end
 	local way = p.way
 	if way then
 		local line = wayLine(way.id)
@@ -441,7 +452,8 @@ local function expand(p: Placement, gate: Place, geo: Geo): { { placement: Place
 			at = nil,
 			ground = { samples = footprintSamples(piece), sink = p.ground.sink },
 			pads = if isGate then p.pads else {},
-			clear = math.ceil(reach) + 2,
+			-- (a place's dressing keeps nothing off: it stands where the generators put nothing anyway)
+			clear = if p.dresses then nil else math.ceil(reach) + 2,
 			persistent = p.persistent,
 			gate = if isGate then p.gate else nil,
 			outpost = p.outpost,
@@ -450,8 +462,20 @@ local function expand(p: Placement, gate: Place, geo: Geo): { { placement: Place
 			land = p.land,
 			prepared = p.prepared,
 			wall = item.wall,
+			dresses = p.dresses,
 		}
 		table.insert(out, { placement = placement, place = place, geo = pgeo })
+	end
+	return out
+end
+
+-- 2026-12-24: the pieces dressing the place `id` (role "dressing"), as WorldModels.active gives them.
+function WorldModels.dressing(id: string): { { placement: Placement, place: Place, geo: Geo } }
+	local out = {}
+	for _, entry in WorldModels.active(true) do
+		if entry.placement.dresses == id then
+			table.insert(out, entry)
+		end
 	end
 	return out
 end
@@ -597,7 +621,7 @@ export type Camp = {
 	plazas: { { number } },
 	gate: { number },
 	door: { number },
-	upper: { x: number, y: number, z: number, r: number }?, -- the second group's place on an upper floor (Camp.upper)
+	upper: { x: number, y: number, z: number, r: number, kind: string }?, -- the second group's place on an upper floor (Camp.upper)
 }
 
 local campCache: { [string]: Camp } = {}
@@ -629,7 +653,13 @@ function WorldModels.camp(areaId: string): Camp?
 			local upper = nil
 			if up and level then
 				local pt = rel(up[1], up[2])
-				upper = { x = pt[1], y = level - ((offset :: any).y or 0) + up[4], z = pt[2], r = up[3] }
+				upper = {
+					x = pt[1],
+					y = level - ((offset :: any).y or 0) + up[4],
+					z = pt[2],
+					r = up[3],
+					kind = c.upperKind or c.kind,
+				}
 			end
 			found = {
 				entry = entry,
