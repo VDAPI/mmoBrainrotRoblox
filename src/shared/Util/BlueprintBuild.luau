@@ -60,6 +60,12 @@ local function colorOf(hex: string): Color3
 	return c
 end
 
+-- The colour of a kit lantern's glowing glass (Logic/KitPaint: Neon shows a warm light too yellow).
+local function lit(hex: string): Color3
+	local c = colorOf(hex)
+	return Color3.new(KitPaint.tone(c.R, c.G, c.B, "Neon"))
+end
+
 local function materialOf(name: string): Enum.Material
 	local m = materials[name]
 	if not m then
@@ -327,11 +333,11 @@ function BlueprintBuild.build(
 			if lamp then
 				for _, d in placedModel:GetDescendants() do
 					if d:IsA("BasePart") and d.Material == Enum.Material.Neon then
-						d.Color = colorOf(lamp.c)
+						d.Color = lit(lamp.c)
 						d:SetAttribute("Fx", "lamp")
 						d:SetAttribute("Build", build.name)
 						if lamp.fxColor then
-							d:SetAttribute("FxColor", colorOf(lamp.fxColor))
+							d:SetAttribute("FxColor", lit(lamp.fxColor))
 						end
 						CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
 						local list: { BasePart } = result.tagged.lamp or {}

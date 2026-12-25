@@ -9028,3 +9028,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 ## Miasto R35 (2026-12-25): towary przed domami
 - 4 modele `city_wares_{cloth,veg,pottery,spices}_01` (art `towary` v2) stoją w miejscach zestawów przy drzwiach (`TownGen/Doors`): na Kupieckiej, Młyńskiej (wschód) i Turniejowej zawsze, na innych głównych ulicach w połowie miejsc, po kolei. Kwiaciarnia na pustej stronie Kupieckiej. Limity `townperf` i `city.shell` +0,1–0,8%.
+- Miasto R36: Neon w Robloksie wzmacnia zieleń ok. 1,6 raza (kadry z gry 815), dlatego ciepłe światła maluje się z mniejszą zielenią (`KitPaint.WARM_GREEN`), a nie zmienia kolorów w każdym modelu.

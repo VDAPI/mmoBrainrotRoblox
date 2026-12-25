@@ -213,7 +213,7 @@ return table.freeze({
 		nar_tynk = "#CFC7B6",
 		nar_zloto = "#C9A050",
 	}),
-	city_corner_lt_01 = table.freeze({ -- lzejsze dom_narozny.glb
+	city_corner_lt_01 = table.freeze({ -- domy-boki v2_city_corner_lt_01.glb
 		nar_belki = "#3B2A1F",
 		nar_brud = "#857A6A",
 		nar_dachowka = "#4B3A35",
@@ -1133,7 +1133,7 @@ return table.freeze({
 		pat_tynk = "#CFC7B6",
 		pat_zloto = "#C9A050",
 	}),
-	city_patrician_lt_01 = table.freeze({ -- lzejsze dom_patrycjusz.glb
+	city_patrician_lt_01 = table.freeze({ -- domy-boki v2_city_patrician_lt_01.glb
 		pat_belki = "#3B2A1F",
 		pat_brud = "#857A6A",
 		pat_dach = "#323844",
@@ -2054,7 +2054,7 @@ return table.freeze({
 		t2f_tynk = "#CFB27A",
 		t2f_tynk_brud = "#AA9264",
 	}),
-	city_townhouse_2f_lt_01 = table.freeze({ -- lzejsze dom_2f.glb
+	city_townhouse_2f_lt_01 = table.freeze({ -- domy-boki v2_city_townhouse_2f_lt_01.glb
 		t2f_belki = "#3B2A1F",
 		t2f_dachowka = "#5C3E36",
 		t2f_kamien = "#918F8A",
@@ -2083,7 +2083,7 @@ return table.freeze({
 		t3f_tynk = "#D8CCAE",
 		t3f_tynk_brud = "#B1A78F",
 	}),
-	city_townhouse_3f_lt_01 = table.freeze({ -- lzejsze dom_3f.glb
+	city_townhouse_3f_lt_01 = table.freeze({ -- domy-boki v2_city_townhouse_3f_lt_01.glb
 		t3f_belki = "#3B2A1F",
 		t3f_dachowka = "#3A424F",
 		t3f_kamien = "#918F8A",
@@ -2112,7 +2112,7 @@ return table.freeze({
 		tnw_tynk_brud = "#7E868B",
 		tnw_zloto = "#D9B44A",
 	}),
-	city_townhouse_narrow_lt_01 = table.freeze({ -- lzejsze dom_waska.glb
+	city_townhouse_narrow_lt_01 = table.freeze({ -- domy-boki v2_city_townhouse_narrow_lt_01.glb
 		tnw_belki = "#3B2A1F",
 		tnw_dachowka = "#4B3A35",
 		tnw_kamien = "#918F8A",

@@ -1,5 +1,0 @@
-Miasto R35 (2026-12-25), 4 nowe modele, zwykly Import 3D, do Kit.city:
-city_wares_cloth_01.glb
-city_wares_veg_01.glb
-city_wares_pottery_01.glb
-city_wares_spices_01.glb
