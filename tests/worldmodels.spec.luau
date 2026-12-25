@@ -1021,9 +1021,11 @@ describe("World models: R08 monster camps", function()
 		for _, entry in camps do
 			local p = entry.placement
 			local camp = assert(p.camp, p.id)
-			-- 2026-12-25: one main seat a ground, any other in a place the ground took in (Data/Areas/Absorbed)
+			-- 2026-12-25: one main seat a ground, any other in a place the ground took in (Data/Areas/Absorbed); the
+			-- basilisks' lair by the old road, whose own ground moved east, is a second seat of the Crags
 			local square = assert(WorldLayout.offset(p.map))
-			local absorbed = Areas.seatAt(p.map, entry.place.x - square.x, entry.place.z - square.z)
+			local absorbed = p.id == "basilisk_lair"
+				or Areas.seatAt(p.map, entry.place.x - square.x, entry.place.z - square.z) ~= nil
 			if not absorbed then
 				expect(areas[camp.area]).toBeNil()
 				areas[camp.area] = true
@@ -1955,9 +1957,9 @@ describe(
 				{
 					{ "cape_lighthouse", "coast", "landmark", nil, "Lighthouse" },
 					{ "mammoth_graveyard", "frostpeak", "camp", "frostpeak_tundra", "mammothGraveyard" },
-					{ "desert_tombs", "ashen", "camp", "ashen_tombs", "courtyardWest" },
+					{ "desert_tombs", "ashen", "camp", "ashen_tombs", nil }, -- (2026-12-25: on a land, no generated build)
 					{ "lava_forge", "ashen", "camp", "ashen_golemfields", "Bridge_1_stone" },
-				}
+				} :: { { any } }
 			do
 				local entry = assert(byId[w[1]], w[1])
 				local p = entry.placement
@@ -1966,7 +1968,9 @@ describe(
 				if w[4] then
 					expect(assert(p.camp).area).toBe(w[4])
 				end
-				expect(table.find(p.replacesBuilds, w[5]) ~= nil).toBe(true)
+				if w[5] then
+					expect(table.find(p.replacesBuilds, w[5]) ~= nil).toBe(true)
+				end
 				local ox, oz = squareOf(p.map)
 				for _, name in p.sites do
 					local site = assert((Areas.byMap[p.map].sites :: any)[name], name)
@@ -1974,9 +1978,8 @@ describe(
 					expect(`{w[1]} {name} {d < 1}`).toBe(`{w[1]} {name} true`)
 				end
 			end
-			-- the graveyard stands for the tusk arch over the road too, the tombs for the procession's avenue
+			-- the graveyard stands for the tusk arch over the road too
 			expect(table.find(byId.mammoth_graveyard.placement.replacesBuilds, "TuskArch") ~= nil).toBe(true)
-			expect(table.find(byId.desert_tombs.placement.replacesBuilds, "ProcessionAvenue") ~= nil).toBe(true)
 		end)
 
 		it("keep the camp groups' plazas at WPISY's open ground", function()

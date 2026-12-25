@@ -27,7 +27,7 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 
 local T = assert(RegionTerrain.get("ashen"), "ashen terrain")
 local SHAPE = Shapes.byMap.ashen
-local DATA = Areas.byMap.ashen
+local DATA = Areas.square.ashen -- (the land east of it: tests/emberlands.spec)
 local Lairs = require("../src/shared/Logic/WorldGen/Lairs")
 local SITES = assert(DATA.sites, "ashen sites")
 local MAP = assert(Maps.get("ashen"))
@@ -52,8 +52,8 @@ local BRIEF = {
 	{ "ashen_crags", { 58, 67 }, { "wyvern", "basilisk" }, 13, "exp" },
 }
 local GROUPS = 73
--- the square's own grounds (the map's list goes on with those of its lands)
-local GROUNDS = Areas.square.ashen.areas
+
+local GROUNDS = DATA.areas
 
 local function inRect(r: { number }, x: number, z: number): boolean
 	return x >= r[1] and x <= r[3] and z >= r[2] and z <= r[4]
@@ -268,6 +268,17 @@ local function escortPoints(): { { name: string, x: number, z: number } }
 				end
 				table.insert(out, { name = `{id} goal`, x = objective.x :: number, z = objective.z :: number })
 			end
+		end
+	end
+	return out
+end
+
+-- the gathering nodes on the square (2026-12-25: those of its land are appended after them, tests/emberlands)
+local function squareNodes(): { { kind: string, x: number, z: number } }
+	local out = {}
+	for _, n in AshenGen.nodes() do
+		if math.abs(n.x) <= T.HALF and math.abs(n.z) <= T.HALF then
+			table.insert(out, n)
 		end
 	end
 	return out
@@ -824,7 +835,7 @@ describe("Ashen Wastes: generator", function()
 
 	it("places gathering nodes by the areas' character (12 silver, 10 mithril, 26 fire bloom, 2 fishing)", function()
 		local per: { [string]: number } = {}
-		local nodes = AshenGen.nodes()
+		local nodes = squareNodes()
 		for i, n in nodes do
 			-- S134i: a hideout's own nodes stand by the hideout, not by the areas' character (tests/lairs.spec)
 			local inLair = Lairs.at(DATA, n.x, n.z) ~= nil
@@ -955,7 +966,7 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 			-- (2026-12-23, prepared: the scorpions' nests' and the Salamander Springs')
 			-- (2026-12-25: the desert tombs' gone east with their model, nine on the tops of mesas and ledges)
 			expect(#DATA.avoid).toBe(52 + 1 + 1 + 1 + 1 - 1 + 9)
-			expect(#AreaSpawns.region(Areas.square.ashen, MAP.size)).toBe(GROUPS)
+			expect(#AreaSpawns.region(DATA, MAP.size)).toBe(GROUPS)
 			-- NPC places are named apart from every site of every map (/tparea looks at npcSpots first)
 			for name in spots do
 				for _, data in Areas.byMap do
@@ -1002,7 +1013,7 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 			local sx, sz = 0, 0
 			-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
 			local nodes = {}
-			for _, n in AshenGen.nodes() do
+			for _, n in squareNodes() do
 				if Lairs.at(DATA, n.x, n.z) == nil then
 					table.insert(nodes, n)
 				end
@@ -1022,8 +1033,9 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 			-- ruinsSquare r 88: -12003 / 1008 before)
 			-- (2026-12-23, prepared: the Salamander Springs' circle: -11803 / 875 before)
 			-- (2026-12-23: the enlarged monster places' circles took 13 nodes' places, still 50: -11937 / 968 before)
-			expect(sx).toBe(-11548)
-			expect(sz).toBe(872)
+			-- (2026-12-25: the larger grounds' groups and the new roads east: -11548 / 872 before)
+			expect(sx).toBe(-11391)
+			expect(sz).toBe(722)
 			local found: { [string]: boolean } = {}
 			for _, b in AshenGen.all() do
 				if b.name == "RunesmithCamp" or b.name == "ShamanRest" or b.name == "HermitThreshold" then
@@ -1144,7 +1156,7 @@ describe("Ashen Wastes: side quest places (S107)", function()
 		-- R10: the Wyvern Crags' circle, R11: the lava forge's, 2026-12-23 (prepared): the scorpions' nests'
 		-- and the Salamander Springs'; 2026-12-25: less the desert tombs', nine on the tops of mesas and ledges
 		expect(#DATA.avoid).toBe(52 + 1 + 1 + 1 + 1 - 1 + 9)
-		expect(#AreaSpawns.region(Areas.square.ashen, MAP.size)).toBe(GROUPS)
+		expect(#AreaSpawns.region(DATA, MAP.size)).toBe(GROUPS)
 	end)
 
 	it(
@@ -1186,7 +1198,9 @@ describe("Ashen Wastes: side quest places (S107)", function()
 			-- dunes and the top of the spire that gave way to the crags; Rocks_crags_9 back (the bone nest
 			-- moved into the crags' model)
 			-- 2026-12-25: a brazier more, by the road from the old adit
-			expect(others).toBe(527 - 1 + 3 - 4 - 2 - 2 - 1 - 18 + 1 + 1)
+			-- 2026-12-25: the bigger square: without the generated west courtyard, 24 tree tiles more (the rim's lower
+			-- tiers, the dunes), a palm, a burrow and two braziers by the roads east
+			expect(others).toBe(527 - 1 + 3 - 4 - 2 - 2 - 1 - 18 + 1 + 1 - 1 + 24 + 1 + 1 + 2)
 			expect(props).toBe(9)
 			for _, id in S107_ANCHORS do
 				local a = assert(Areas.anchorById(id), id)
