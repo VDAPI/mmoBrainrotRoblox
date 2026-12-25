@@ -11,6 +11,7 @@
 --   * `lands[land]`: a land's whole record (roads, lakes, streams, avoid, areas...) in map coordinates;
 --   * `groundOf(def, area)` / `groundAt(def, x, z)`: the record whose roads and waters lie round a ground / a point.
 
+local Absorbed = require("@self/Absorbed")
 local CavePlan = require("../Logic/CavePlan")
 local Caves = require("@self/Caves")
 local LandDefs = require("./LandDefs")
@@ -223,8 +224,9 @@ local function areaAt(mapId: string, x: number, z: number): Types.Area?
 	return nil
 end
 
--- S27: a named area by id and its map.
-local function areaById(id: string): (Types.Area?, string?)
+-- S27: a named area by id and its map. 2026-12-25: the id of an absorbed ground gives the ground it belongs to now.
+local function areaById(wanted: string): (Types.Area?, string?)
+	local id = Absorbed.idOf(wanted)
 	for mapId, data in byMap do
 		for _, area in data.areas do
 			if area.id == id then
@@ -277,6 +279,9 @@ return table.freeze({
 	groundAt = groundAt,
 	lairById = lairById,
 	areaById = areaById,
+	idOf = Absorbed.idOf,
+	seatAt = Absorbed.at,
+	absorbed = Absorbed.seats,
 	anchorById = anchorById,
 	caves = Caves,
 	entranceOf = entranceOf,

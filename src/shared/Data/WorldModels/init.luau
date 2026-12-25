@@ -1384,7 +1384,8 @@ table.insert(PLACEMENTS, {
 	throughRoads = { 1, 4 },
 	deck = 3.5,
 	camp = {
-		area = "duskwood_crossroads",
+		-- 2026-12-25: a second seat of the cultists' one large ground (the crossroads' own before)
+		area = "duskwood_cultvillage",
 		kind = "darkCultist",
 		plaza = { { 108, 34, 26 } },
 		gate = { 114, 4 },

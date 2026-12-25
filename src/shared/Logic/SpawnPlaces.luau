@@ -136,8 +136,12 @@ function SpawnPlaces.crowd(
 	local rules = SpawnPlaces.CROWD
 	local untilAt = now + rng:float(rules.seconds.min, rules.seconds.max)
 	local r = math.max(rules.radius, (gap or 0) * rules.spread)
-	local camp = WorldModels.camp(area.id)
+	local camps = WorldModels.camps(area.id)
+	local camp = camps[1]
 	if camp and rng:chance(rules.atCamp) then
+		if #camps > 1 then
+			camp = rng:pick(camps) -- 2026-12-25: a ground with several seats (Data/Areas/Absorbed)
+		end
 		return { x = camp.door[1], z = camp.door[2], untilAt = untilAt, camp = true, r = r }
 	end
 	local x, z = AreaSpawns.randomSpot(def, area, size, rng, {}, 0, 40)

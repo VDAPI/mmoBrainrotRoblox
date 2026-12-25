@@ -100,8 +100,9 @@ describe("Duskwood homes (exp-bor, open world only)", function()
 			if used.scenes < math.ceil(want * 0.75) then
 				error(`{area.id}: {used.scenes} of {want} scenes`)
 			end
-			expect(used.pieces <= Homes.BUDGET.pieces).toBe(true)
-			expect(used.shell <= Homes.BUDGET.shell).toBe(true)
+			local budget = Homes.budget(area.id) -- (2026-12-25: the grounds that doubled carry twice the scenes)
+			expect(used.pieces <= budget.pieces).toBe(true)
+			expect(used.shell <= budget.shell).toBe(true)
 		end
 		-- every kind drawn somewhere and every recipe kind known
 		for _, recipe in Homes.RECIPES do
