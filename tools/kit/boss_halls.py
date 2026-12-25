@@ -183,6 +183,9 @@ def load(boss, hall):
         thing = ob.name[len(boss) + 1:]
         name = model_name(boss, thing)
         assert ob.name.startswith(boss + '_') and re.fullmatch(r'[a-z_]+', thing), ob.name
+        turned = base.turn_out(ob)  # whole, before the cut by material opens its solids
+        if turned:
+            print(f'  turned right side out: {ob.name}, {turned} faces')
         ob.data.calc_loop_triangles()
         v = np.array([tuple(x.co) for x in ob.data.vertices])
         t = np.array([tuple(x.vertices) for x in ob.data.loop_triangles])
