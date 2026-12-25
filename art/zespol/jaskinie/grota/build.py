@@ -1081,7 +1081,7 @@ def roost():
     # the loot: the tent's cloth over the lower bough, a coil of rope, a lantern that still burns
     W = A; p, r_ = W[4], W[6]
     sheet('canvas', lambda u, v: p.lerp(r_, u) + Vector((-.6 - 3.6 * v * (1 - .3 * u) + .5 * math.sin(v * 7), -.5 - .8 * v + .5 * math.sin(u * 5 + v * 4), .3 - 8.6 * v * (1 - .32 * math.sin(u * 5.2 + .6)) + 2 * v * v)), 5, 5, False)
-    c = D[-2]; tube('wood', [c + Vector((0, 0, .3)), c + Vector((.1, 0, -4.4))], .12, 3); lantern(c + Vector((.1, 0, -9.4)), 2.1)
+    c = D[-2]; tube('wood', [c + Vector((0, 0, .3)), c + Vector((.1, 0, -5.4))], .16, 3); lantern(c + Vector((.1, 0, -9.4)), 2.1)
     c = T[5] + Vector((.4, -R[5] - .1, -.6))
     for k in range(2):
         tube('wood', [c + Vector((math.cos(t) * (1.5 + .14 * k) + .3 * k, -.2 * k + .1 * math.sin(t * 2), -1.9 + math.sin(t) * (2.1 + .12 * k))) for t in [2 * pi * j / 9 for j in range(10)]], .17, 3, False, caps=False)

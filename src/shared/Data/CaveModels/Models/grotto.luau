@@ -1671,8 +1671,8 @@ models.cave_grotto_roost_01 = {
 		{
 			n = "cave_grotto_roost_01_snow__Snow",
 			part = "snow",
-			c = { 3.082, -0.758, 10.395 },
-			s = { 40.038, 19.629, 26.707 },
+			c = { 3.176, -0.758, 10.395 },
+			s = { 39.851, 19.629, 26.707 },
 			color = "#9AAFC7",
 			m = "Snow",
 		} :: any,
