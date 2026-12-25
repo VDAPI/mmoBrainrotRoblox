@@ -43,15 +43,15 @@ for _s, _p in (("goldp", (0.36, 0.86, 0.0, 0.0)), ("velvet", (0.95, 0.0, 0.0, 0.
 
 
 # ---------------------------------------------------------------------------------------------------------- painters
-def lay_sheen(axis="v", at=0.62, width=0.16, amount=0.55, dark=0.45, seed=1):
+def lay_sheen(axis="v", at=0.62, width=0.16, amount=0.55, dark=0.45, seed=1, glint=GOLD_E, hot="#FFF3C4"):
     """What makes gold read as metal and not as yellow paint: a sharp bright reflection with a dark one right under it,
     wavering like beaten sheet."""
     def f(cv):
         n = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.16), np.random.default_rng(seed)) * 0.05
         q = (cv.V if axis == "v" else cv.U) + n
         cv.mul(1 - dark * np.exp(-((q - at + width * 1.7) / (width * 1.1)) ** 2))
-        cv.img = L.mix(cv.img, GOLD_E, np.exp(-((q - at) / width) ** 2) * amount)
-        cv.img = L.mix(cv.img, "#FFF3C4", np.exp(-((q - at) / (width * 0.28)) ** 2) * amount * 0.7)
+        cv.img = L.mix(cv.img, glint, np.exp(-((q - at) / width) ** 2) * amount)
+        cv.img = L.mix(cv.img, hot, np.exp(-((q - at) / (width * 0.28)) ** 2) * amount * 0.7)
     return f
 
 
@@ -66,7 +66,7 @@ def gold(seed, layers=(), rivets=None, dents=4, wear=16, col=GOLD, patina=0.28, 
     return dict(kind="brass", col=col, patina=patina, density=dens, layers=lay)
 
 
-def lay_vane(rays=15, sweep=0.55, shaft=0.018, dark=0.55, tip=1, worn=0.0, seed=11):
+def lay_vane(rays=15, sweep=0.55, shaft=0.018, dark=0.55, tip=1, worn=0.0, seed=11, glint=GOLD_E):
     """A feather beaten in sheet: a raised shaft down the middle (U 0.5), barbs sweeping toward the tip (V 0), a few splits.
     `worn`: how far the barbs are rubbed smooth in broad patches (0..1), so that they never read as even stripes."""
     def f(cv):
@@ -81,15 +81,15 @@ def lay_vane(rays=15, sweep=0.55, shaft=0.018, dark=0.55, tip=1, worn=0.0, seed=
         split = (r - np.floor(r)) > 0.80
         out = smooth(shaft * 1.5, shaft * 3.0, a) * keep
         cv.mul(1 - out * dark * np.exp(-(g / np.where(split, 0.36, 0.20)) ** 2))
-        cv.img = L.mix(cv.img, GOLD_E, out * np.exp(-((g - 0.62) / 0.18) ** 2) * 0.30 * min(1.0, dark / 0.55))
+        cv.img = L.mix(cv.img, glint, out * np.exp(-((g - 0.62) / 0.18) ** 2) * 0.30 * min(1.0, dark / 0.55))
         k = 1 - smooth(shaft * 0.7, shaft, a)
-        cv.img = L.mix(cv.img, GOLD_E, k * 0.75)
+        cv.img = L.mix(cv.img, glint, k * 0.75)
         cv.mul(1 - 0.5 * np.exp(-((a - shaft * 1.6) / (shaft * 0.5)) ** 2))
         cv.hgt = cv.hgt + 1.3 * k + out * 0.7 * g
     return f
 
 
-def lay_enamel(y0, y1, col=CRIMSON, seed=2, chips=0.7):
+def lay_enamel(y0, y1, col=CRIMSON, seed=2, chips=0.7, glint=GOLD_E):
     """A band of enamel let into the metal between two raised wires, a little chipped."""
     def f(cv):
         n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.05), np.random.default_rng(seed))
@@ -98,7 +98,7 @@ def lay_enamel(y0, y1, col=CRIMSON, seed=2, chips=0.7):
         cv.img = L.mix(cv.img, P.hexf(col), k * 0.95)
         cv.mul(1 + 0.25 * k * n)
         w = np.exp(-(d / 0.009) ** 2)
-        cv.img = L.mix(cv.img, GOLD_E, w * 0.8)
+        cv.img = L.mix(cv.img, glint, w * 0.8)
         cv.hgt = cv.hgt + 0.9 * w - 0.35 * k
     return f
 
@@ -351,6 +351,18 @@ class GriffinSet(LionSet):
             v = L.Vector(q.tolist())
             out.append(self.wing_tree.find_nearest(v)[3] > gap and not L.parity_inside(self.wing_tree, v))
         return np.array(out).reshape(np.asarray(pts).shape[:-1])
+
+    def limb(self, sd, front):
+        """The shin and what lies round it: a shell (v 0 the ankle .. 1 the knee, u 0 forward) and its skin."""
+        m, p = self.st.m, self.st.m.pos
+        a, b = ((V(0.59, 0.42, -1.67), V(0.66, 1.42, -1.42)) if front else (V(1.09, 0.42, 1.64), V(0.90, 1.32, 1.86)))
+        a, b = a * [sd, 1, 1], b * [sd, 1, 1]
+        mask = (np.sign(p[:, 0]) == sd) & (p[:, 1] < 1.9) & ((p[:, 2] < 0) == front) & ~self.tail
+        nv, nu = 24, 32
+        s, t = np.linspace(0, 1, nv), np.linspace(0, 2 * math.pi, nu)
+        org = np.repeat((a + s[:, None] * (b - a))[:, None], nu, 1)
+        d = np.broadcast_to(np.stack([np.sin(t), 0 * t, -np.cos(t)], -1), (nv, nu, 3))
+        return L.Shell(m, L.face_mask(m, mask), org, d, reach=0.7, soft=1.4), mask & (p[:, 1] > 0.4)
 
     # ------------------------------------------------------------------------------------------------ wings
     def _wing_graph(self):

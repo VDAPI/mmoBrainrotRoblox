@@ -223,3 +223,7 @@ The facts of the animal are in the head of `gryf_baza.py`; the stirrups, buckles
 5. The game does not move the wings today; `lot_gora`, `lot_dol`, `szybowanie` are made-up poses that prove they could.
 6. The next set: subclass `GriffinSet`, own `signature`, override `cantle`, `cloth`, the flap `figure`, colours; other feathers may be dressed
    by other `FEATHERS`. Taken by Zloty Gryf: blades and hoops on the wings, crown, gilt feathers over crimson velvet.
+7. Light sets (`gryf_niebo.py`): without shoulder lames down to y 2.2 the `armpit` skin shows under the pad: keep it (cut higher, the coat
+   tears through behind the pad in a gallop) and lay a leaf over it that goes partly with the leg. What stands behind the saddle past every cape:
+   from |x| 1.3, y 3.15, z 1.45 outward and back; cloth there hangs on the croup, its end up to 0.45 on `Tail_1`. Pieces that unfold with a leg get
+   `no_ao`. Taken by Gryf Niebios: hip pennants, vanes on the wing's front edge, crescent, swift on the flap, wind rose.
