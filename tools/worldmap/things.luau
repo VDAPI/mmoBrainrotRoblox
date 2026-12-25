@@ -61,8 +61,7 @@ local function addBuild(b: any, ox: number, oz: number)
 		local r = p.r
 		-- half extents of the turned box and its two longest flat axes
 		local pts = {}
-		local top = p.p[2]
-			+ (math.abs(r[4]) * size[1] + math.abs(r[5]) * size[2] + math.abs(r[6]) * size[3]) / 2
+		local top = p.p[2] + (math.abs(r[4]) * size[1] + math.abs(r[5]) * size[2] + math.abs(r[6]) * size[3]) / 2
 		-- the box's shadow on the ground: the hull of its eight corners (paint.py takes the hull)
 		for _, sx in { -0.5, 0.5 } do
 			for _, sy in { -0.5, 0.5 } do
@@ -141,13 +140,20 @@ local function addModel(id: string, model: string, place: any, scale: number, hi
 end
 for _, entry in WorldModels.active(true) do
 	if entry.placement.role ~= "hall" then
-		addModel(entry.placement.id, entry.placement.model, entry.place, entry.geo.scale or 1, (entry.geo :: any).hide, pieceOf(entry.placement))
+		addModel(
+			entry.placement.id,
+			entry.placement.model,
+			entry.place,
+			entry.geo.scale or 1,
+			(entry.geo :: any).hide,
+			pieceOf(entry.placement)
+		)
 		for _, f in WorldModels.footprint(entry.geo, entry.place) do
 			table.insert(roofs, { h = round(f.z[2]), pts = f.pts, tag = "model", id = entry.placement.id })
 		end
 	end
 end
-for _, model in (require("../../src/shared/Data/Town/models") :: any) do
+for _, model in require("../../src/shared/Data/Town/models") :: any do
 	local geo = Town.geo(model.model)
 	if geo then
 		addModel(model.id, model.model, model, 1, (geo :: any).hide)

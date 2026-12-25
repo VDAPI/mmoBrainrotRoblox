@@ -33,7 +33,9 @@ for _, view in serde.decode("json", fs.readFile(process.args[1])) do
 		local lv = mark.lv
 		if mark.kind == "city" then
 			return string.upper(words["worldmap.city"] or "Miasto"), nil
-		elseif lv and (mark.kind == "land" or mark.kind == "area" or mark.kind == "boss" or mark.kind == "worldboss") then
+		elseif
+			lv and (mark.kind == "land" or mark.kind == "area" or mark.kind == "boss" or mark.kind == "worldboss")
+		then
 			return name, if lv[1] == lv[2] then `{lv[1]} lvl` else `{lv[1]}–{lv[2]} lvl`
 		end
 		return name, nil
@@ -76,9 +78,7 @@ for _, view in serde.decode("json", fs.readFile(process.args[1])) do
 			shape = category and category.shape,
 			color = category and (UiPalette.map :: any)[category.color],
 			band = if lv then LevelBand.of(math.clamp(view.level, lv[1], lv[2]), view.level) else nil,
-			good = if mark.kind == "area" and lv
-				then AreaAdvice.fits(lv, view.level)
-				else nil,
+			good = if mark.kind == "area" and lv then AreaAdvice.fits(lv, view.level) else nil,
 			rect = mark.rect,
 		})
 	end
