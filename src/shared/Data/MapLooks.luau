@@ -152,6 +152,9 @@ local BY_MAP: { [string]: Look } = {
 		sunRays = 0.12,
 		contrast = 0.14,
 		clouds = { cover = 0.85, density = 0.8, color = "#7A8078" },
+		-- 2026-12-25: the Blood Cliffs darker and less red than the Ashen crags: under the grey sky the long low band
+		-- read as blood or lava from the Misty Crossroads
+		terrainColors = { Sandstone = "#52332E" },
 		sky = "overcast",
 		painted = "bor",
 	}),
