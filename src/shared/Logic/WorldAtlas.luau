@@ -281,13 +281,32 @@ function WorldAtlas.marks(): { Mark }
 	return list
 end
 
--- Whether a character that found `found` (map ids and place keys, character.visitedMaps) sees a mark. Someone who
--- visited a land before places were remembered keeps them: `old` = that land's visit is from before (server flag).
+-- Discovery (owner 2026-12-25): lands, their names and levels show from the start; a `secret` place (hunting ground,
+-- boss, cave, hideout) once the character has been there. `found` = character.foundPlaces: mark keys, and
+-- `map:<id>` for a land visited before places were remembered (all of its places stay known).
+WorldAtlas.NEAR = 110 -- studs from a place's mark at which it is found (or anywhere on a hunting ground)
+
+function WorldAtlas.mapKey(mapId: string): string
+	return `map:{mapId}`
+end
+
 function WorldAtlas.known(mark: Mark, found: { [string]: boolean }): boolean
-	if not mark.secret or found[mark.key] then
-		return true
+	return not mark.secret or found[mark.key] == true or found[WorldAtlas.mapKey(mark.map)] == true
+end
+
+-- The keys of the places a character standing at the world point finds there for the first time.
+function WorldAtlas.finds(x: number, z: number, found: { [string]: boolean }): { string }
+	local out: { string } = {}
+	for _, mark in WorldAtlas.marks() do
+		if not WorldAtlas.known(mark, found) then
+			local r = if mark.kind == "area" then mark.rect else nil
+			local on = r ~= nil and x >= r[1] and x <= r[3] and z >= r[2] and z <= r[4]
+			if on or (mark.x - x) ^ 2 + (mark.z - z) ^ 2 <= WorldAtlas.NEAR ^ 2 then
+				table.insert(out, mark.key)
+			end
+		end
 	end
-	return (mark.kind == "cave" and found[mark.id] == true)
+	return out
 end
 
 -- Placement ---------------------------------------------------------------------------------------------------------
@@ -397,7 +416,7 @@ function WorldAtlas.layout(
 	-- from the middle on a land's own name comes after the places in it
 	local function rank(mark: Mark): number
 		if tier >= 2 and mark.kind == "land" then
-			return WEIGHT.pass - 1
+			return WEIGHT["pass" :: Kind] - 1
 		elseif mark.kind == "boss" or mark.kind == "worldboss" then
 			return mark.weight -- first of a land's places: its level shows nowhere else
 		elseif mark.kind == "area" and view.level and mark.lv and AreaAdvice.fits(mark.lv, view.level) then
@@ -466,7 +485,7 @@ function WorldAtlas.layout(
 			end
 			-- a land's own spot first (its open ground), then the shares of what the view shows of it
 			local spots: { { number } } = {}
-			for _, title in TITLES[mark.id] or {} do
+			for _, title in (TITLES[mark.id] or {}) :: { { number } } do
 				local tx, ty = screen(mark.x + title[1], mark.z + title[2])
 				table.insert(spots, { tx, ty })
 			end
