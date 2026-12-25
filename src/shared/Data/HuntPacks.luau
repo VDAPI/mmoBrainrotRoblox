@@ -46,8 +46,16 @@ local COAST: { [string]: Pack } = {
 	coast_wreck = { packs = 4, size = { min = 4, max = 5 }, radius = 40, points = 3, pause = 8 },
 }
 
+-- 2026-12-25: the grounds on the Ashen Wastes' own land (Data/Lands/emberlands; the square's have packs of their homes)
+local EMBERLANDS: { [string]: Pack } = {
+	-- basilisks crawling along the robbed caravans' road
+	ashen_ashroad = { packs = 4, size = { min = 4, max = 6 }, radius = 50, points = 4, pause = 8 },
+	-- mummies and scarabs between the tombs
+	ashen_tombs = { packs = 6, size = { min = 5, max = 7 }, radius = 55, points = 4, pause = 8 },
+}
+
 local byArea: { [string]: Pack } = {}
-for _, region in { DUSKWOOD, COAST } do
+for _, region in { DUSKWOOD, COAST, EMBERLANDS } do
 	for id, pack in region do
 		byArea[id] = table.freeze(pack)
 	end

@@ -46,9 +46,9 @@ local S107_SPOTS = {
 -- and the Burnt Ruins their seats, the Ash Road and the Desert Tombs on the land east of the square).
 local BRIEF = {
 	{ "ashen_flats", { 45, 52 }, { "salamander", "wasteHyena", "ashVulture" }, 16, "exp" },
-	{ "ashen_warcamp", { 48, 56 }, { "ashOrc", "ashVulture" }, 13, nil },
+	{ "ashen_warcamp", { 46, 56 }, { "ashOrc", "ashVulture" }, 13, nil },
 	{ "ashen_golemfields", { 52, 61 }, { "fireGolem", "fireImp", "desertScorpion" }, 15, nil },
-	{ "ashen_dunes", { 55, 63 }, { "desertScorpion", "desertMummy" }, 16, "gold" },
+	{ "ashen_dunes", { 55, 63 }, { "desertScorpion", "tombScarab", "desertMummy" }, 16, "gold" },
 	{ "ashen_crags", { 58, 67 }, { "wyvern", "basilisk" }, 13, "exp" },
 }
 local GROUPS = 73

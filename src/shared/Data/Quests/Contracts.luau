@@ -242,7 +242,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_werethicket",
-		objectives = { { type = "kill", n = 11, monster = "blackBear", area = "duskwood_werethicket" } },
+		objectives = { { type = "kill", n = 8, monster = "blackBear", area = "duskwood_werethicket" } },
 		reward = {
 			exp = 7007,
 			gold = 100,
@@ -256,7 +256,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_bearhollow",
-		objectives = { { type = "kill", n = 21, monster = "werewolf", area = "duskwood_bearhollow" } },
+		objectives = { { type = "kill", n = 12, monster = "spectralStag", area = "duskwood_bearhollow" } },
 		reward = { exp = 7685, gold = 104, marks = 4 },
 	},
 	{
@@ -265,7 +265,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_werethicket",
-		objectives = { { type = "kill", n = 11, monster = "blackBear", area = "duskwood_werethicket" } },
+		objectives = { { type = "kill", n = 16, monster = "werewolf", area = "duskwood_werethicket" } },
 		reward = { exp = 8392, gold = 108, marks = 4 },
 	},
 	{
@@ -274,7 +274,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_bearhollow",
-		objectives = { { type = "kill", n = 21, monster = "werewolf", area = "duskwood_bearhollow" } },
+		objectives = { { type = "kill", n = 19, monster = "blackBear", area = "duskwood_bearhollow" } },
 		reward = { exp = 9128, gold = 112, marks = 4 },
 	},
 	{
@@ -292,7 +292,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_werethicket",
-		objectives = { { type = "kill", n = 11, monster = "blackBear", area = "duskwood_werethicket" } },
+		objectives = { { type = "kill", n = 8, monster = "spectralStag", area = "duskwood_werethicket" } },
 		reward = { exp = 10689, gold = 120, marks = 4 },
 	},
 	{
@@ -319,7 +319,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_bearhollow",
-		objectives = { { type = "kill", n = 23, monster = "werewolf", area = "duskwood_bearhollow" } },
+		objectives = { { type = "kill", n = 20, monster = "blackBear", area = "duskwood_bearhollow" } },
 		reward = { exp = 13249, gold = 132, marks = 4 },
 	},
 	{
@@ -446,7 +446,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_bloodcliffs",
-		objectives = { { type = "kill", n = 22, monster = "bloodBat", area = "duskwood_bloodcliffs" } },
+		objectives = { { type = "kill", n = 15, monster = "gargoyle", area = "duskwood_bloodcliffs" } },
 		reward = { exp = 27307, gold = 184, marks = 6 },
 	},
 	{
@@ -577,7 +577,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_dunes",
-		objectives = { { type = "kill", n = 15, monster = "desertMummy", area = "ashen_dunes" } },
+		objectives = { { type = "kill", n = 11, monster = "desertMummy", area = "ashen_dunes" } },
 		reward = { exp = 47692, gold = 240, marks = 7 },
 	},
 	{
@@ -604,7 +604,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_dunes",
-		objectives = { { type = "kill", n = 29, monster = "desertScorpion", area = "ashen_dunes" } },
+		objectives = { { type = "kill", n = 22, monster = "desertScorpion", area = "ashen_dunes" } },
 		reward = { exp = 52752, gold = 252, marks = 7 },
 	},
 	{
@@ -654,7 +654,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_tombs",
-		objectives = { { type = "kill", n = 30, monster = "desertMummy", area = "ashen_tombs" } },
+		objectives = { { type = "kill", n = 16, monster = "tombScarab", area = "ashen_tombs" } },
 		reward = { exp = 61720, gold = 272, marks = 8 },
 	},
 	{
@@ -681,7 +681,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_tombs",
-		objectives = { { type = "kill", n = 31, monster = "desertMummy", area = "ashen_tombs" } },
+		objectives = { { type = "kill", n = 24, monster = "desertMummy", area = "ashen_tombs" } },
 		reward = { exp = 67421, gold = 284, marks = 8 },
 	},
 	{
@@ -699,7 +699,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_tombs",
-		objectives = { { type = "kill", n = 17, monster = "basilisk", area = "ashen_tombs" } },
+		objectives = { { type = "kill", n = 17, monster = "tombScarab", area = "ashen_tombs" } },
 		reward = { exp = 71354, gold = 292, marks = 8 },
 	},
 	{
@@ -708,7 +708,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_ashroad",
-		objectives = { { type = "kill", n = 20, monster = "wyvern", area = "ashen_ashroad" } },
+		objectives = { { type = "kill", n = 29, monster = "basilisk", area = "ashen_ashroad" } },
 		reward = { exp = 73360, gold = 296, marks = 8 },
 	},
 	{
@@ -889,7 +889,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_icewatch",
-		objectives = { { type = "kill", n = 41, monster = "frozenKnight", area = "frostpeak_icewatch" } },
+		objectives = { { type = "kill", n = 28, monster = "frozenKnight", area = "frostpeak_icewatch" } },
 		reward = { exp = 116435, gold = 372, marks = 10 },
 	},
 	{
@@ -925,7 +925,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_icewatch",
-		objectives = { { type = "kill", n = 42, monster = "frozenKnight", area = "frostpeak_icewatch" } },
+		objectives = { { type = "kill", n = 17, monster = "iceWraith", area = "frostpeak_icewatch" } },
 		reward = { exp = 124090, gold = 384, marks = 11 },
 	},
 	{
@@ -934,7 +934,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_temple",
-		objectives = { { type = "kill", n = 35, monster = "dragonspawn", area = "frostpeak_temple" } },
+		objectives = { { type = "kill", n = 22, monster = "frozenKnight", area = "frostpeak_temple" } },
 		reward = { exp = 126693, gold = 388, marks = 11 },
 	},
 	{
@@ -943,7 +943,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_icewatch",
-		objectives = { { type = "kill", n = 43, monster = "frozenKnight", area = "frostpeak_icewatch" } },
+		objectives = { { type = "kill", n = 17, monster = "iceWraith", area = "frostpeak_icewatch" } },
 		reward = { exp = 129322, gold = 392, marks = 11 },
 	},
 	{
@@ -970,7 +970,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_icewatch",
-		objectives = { { type = "kill", n = 43, monster = "frozenKnight", area = "frostpeak_icewatch" } },
+		objectives = { { type = "kill", n = 30, monster = "frozenKnight", area = "frostpeak_icewatch" } },
 		reward = { exp = 137361, gold = 404, marks = 11 },
 	},
 	{
@@ -988,7 +988,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "frostpeak",
 		area = "frostpeak_icewatch",
-		objectives = { { type = "kill", n = 16, monster = "iceElemental", area = "frostpeak_icewatch" } },
+		objectives = { { type = "kill", n = 18, monster = "iceWraith", area = "frostpeak_icewatch" } },
 		reward = { exp = 142848, gold = 412, marks = 11 },
 	},
 	{

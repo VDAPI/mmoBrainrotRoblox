@@ -250,7 +250,11 @@ describe("World spawns", function()
 					if not def then
 						error(`{spawner.id}: unknown monster {kind}`)
 					end
-					expect(def.region).toBe(REGION_NUMBER[regionOf(mapId)])
+					-- (2026-12-25: a party's ground may keep a guest of another region: the cult's envoy mends the orcs)
+					local area = Areas.areaById(spawner.area or "")
+					if not (area and area.party) then
+						expect(def.region).toBe(REGION_NUMBER[regionOf(mapId)])
+					end
 				end
 				if spawner.level.min < map.minLevel or spawner.level.max > map.maxLevel then
 					error(`{spawner.id}: levels {spawner.level.min}-{spawner.level.max} outside {mapId}`)

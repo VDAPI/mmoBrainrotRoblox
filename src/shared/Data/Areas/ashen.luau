@@ -426,7 +426,7 @@ local data: Types.MapAreas = {
 		{
 			id = "ashen_warcamp",
 			nameKey = "area.ashen_warcamp",
-			lv = { 48, 56 },
+			lv = { 46, 56 },
 			kinds = { "ashOrc", "ashVulture" },
 			mix = { ashOrc = 0.65, ashVulture = 0.35 },
 			-- the whole north-west
@@ -458,8 +458,8 @@ local data: Types.MapAreas = {
 			id = "ashen_dunes",
 			nameKey = "area.ashen_dunes",
 			lv = { 55, 63 },
-			kinds = { "desertScorpion", "desertMummy" },
-			mix = { desertScorpion = 0.65, desertMummy = 0.35 },
+			kinds = { "desertScorpion", "tombScarab", "desertMummy" },
+			mix = { desertScorpion = 0.5, tombScarab = 0.25, desertMummy = 0.25 },
 			-- the south-east with the pyramid's field (the Desert Tombs' ground until 2026-12-25), up to the seam with the
 			-- land east of it
 			rect = { 340, -100, 976, 976 },

@@ -269,4 +269,8 @@ return {
 			points = { { -2083, -158 }, { -2089, -126 }, { -2137, -115 }, { -2161, -169 } },
 		},
 	},
+	emberlands_waste = {
+		{ id = "wild_emberlands_waste_1", y = 24, points = { { 1896, -673 }, { 1852, -657 }, { 1812, -681 } } },
+		{ id = "wild_emberlands_waste_2", y = 24, points = { { 1699, -665 }, { 1718, -682 }, { 1754, -661 } } },
+	},
 } :: { [string]: { { id: string, y: number, points: { { number } } } } }

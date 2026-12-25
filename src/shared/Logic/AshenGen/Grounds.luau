@@ -86,11 +86,11 @@ Grounds.THEMES = {
 		{ "burrows", "desertScorpion" },
 		{ "tombEntrance", "desertMummy" },
 		{ "burrows", "desertScorpion" },
-		{ "sarcophagi", "desertMummy" },
+		{ "sarcophagi", "tombScarab" },
 		{ "burrows", "desertScorpion" },
 		{ "tombEntrance", "desertMummy" },
 		{ "burrows", "desertScorpion" },
-		{ "tombEntrance", "desertMummy" },
+		{ "tombEntrance", "tombScarab" },
 	},
 	ashen_crags = {
 		{ "wyvernSpire", "wyvern" },
