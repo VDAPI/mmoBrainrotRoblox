@@ -95,7 +95,7 @@ Koła zmierzone środkiem ciała, największe / drugie; „elita” to zmierzone
 | miejsce | skala | koła przed | koła po | elita |
 | --- | --- | --- | --- | --- |
 | `bandit_camp` | 1,55 | 17,0 / 16,1 | 25,0 / 24,1 | Elita (Bandyta) na ogrodzonym dziedzińcu z lewej od bramy (model v03), 21,0 |
-| `goblin_camp` | 1,5 | 21,6 / 15,0 | 33,2 / 18,8 | Elita (Goblin Zwiadowca) przed tronem wodza, 20,1 |
+| `goblin_camp` | 1,5 | 21,6 / 15,0 | 25,1 / 19,1 (v03) | Elita (Goblin Zwiadowca) w ogrodzonym kręgu przed tronem herszta (model v03), 19,1 |
 | `old_oakwood` | 1,25 | 24,7 / 15,0 | 30,8 / 18,4 | Elita II, `meadows_poacherspen`, na polanie, 25,6 |
 | `rabbit_glade` | 1,2 | 25,3 / 16,0 | 30,4 / 18,4 | Elita (Wilk) między ogrodem a wzgórzem, 18,4 |
 | `toad_mire` | 1,15 | 24,4 / 17,0 | 27,5 / 19,4 | Elita II, `meadows_snarecamp`, na łące obok wejścia, 19,4 |
@@ -211,8 +211,8 @@ Kolumny (w studach kwadratowych): `rowno` podłoga modelu na równi z terenem (m
 
 ## Ozdoby siedzib (2026-12-24)
 
-Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 26 siedzib
-i łąka za Bramą Kupiecką, 83 elementy (farma na Łąkach, Serce Puszczy i Nawiedzone Ruiny mają własne). Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
+Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 25 siedzib
+i łąka za Bramą Kupiecką, 79 elementów (Gobliński Obóz, farma na Łąkach, Serce Puszczy i Nawiedzone Ruiny mają własne). Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
 
 - Punkt `at` jest w studach świata w układzie miejsca (ten sam, który drukuje `world_audit dump=`), bez względu na jego `scale`.
   Elementy jadą i obracają się razem z miejscem, stoją w swoim rozmiarze, wczytują się i znikają jak reszta (`persistent = false`).

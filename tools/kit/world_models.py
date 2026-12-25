@@ -1868,10 +1868,33 @@ def bandit_solids():
     return out
 
 
+def goblin_solids():
+    """The goblins' camp (oboz-goblinow/build.py v03): the boxes and posts its functions note while they build."""
+    ns = art_namespace('oboz-goblinow/build.py')
+    ns['build_all']()
+    out = []
+    for kind, x, y, hx, hy, yaw, z0, z1 in ns['SOLIDS']:
+        out.append(cyl((x, y), round(max(hx, hy), 2), (z0, z1)) if kind == 'cyl' else rotated_box(x, y, hx, hy, (z0, z1), yaw))
+    return out
+
+
+def goblin_lights():
+    """The camp's lamps: the kitchen's fire, the glow of the hoard, the torches, the gate's and the court's lanterns, the
+    houses' windows."""
+    return [fire((37, -10, 2.4), 26, 1.6), light((10, 12.5, 8.5), 26, 1.5, '#FFD27A', lamp=False),
+            light((1.6, 44.4, 3.0), 14, 1.2, '#FFD27A', lamp=False)] + [
+        lamp(p, 16, 1.1) for p in ((-10.8, -41.8, 5.4), (10.6, -40.8, 5.6), (-28.4, -25.0, 5.8), (-28.6, 0.6, 5.4), (-19.0, 9.6, 5.6),
+                                   (-29.4, 26.4, 5.8), (-6.6, 38.0, 5.4), (30.4, 19.4, 5.6), (27.6, -22.6, 5.8), (41.0, 5.6, 5.4),
+                                   (27.0, 33.0, 5.6))] + [
+        lamp(p, 14, 1.0) for p in ((-3.4, -43.8, 6.6), (3.4, -43.8, 6.6), (-4.6, 11.4, 6.2), (24.6, 11.4, 6.2),
+                                   (-41.6, -18.8, 3.6), (-46.4, -5.6, 3.4), (-42.6, 9.8, 7.4), (42.2, -18.8, 3.0),
+                                   (45.8, -5.6, 3.0), (42.0, 10.2, 3.0), (31.4, 22.6, 4.4))]
+
+
 def goblin_lookouts():
     """The goblins' two perches (oboz-goblinow/build.py `lookouts`): the tripod's legs as one post, the platform, the
     barrel nest on it as a ring of walls (WPISY: the scout stands in the barrel, on the platform's floor), the ladder's
-    truss up to the barrel's rim: a player climbs over it and stands inside. The rag on its stick has no collision."""
+    truss up to the barrel's rim: a player climbs over it and stands inside. The parasol has no collision."""
     out = []
     for (x, y, rz, k) in ((-28.0, -33.0, 0.0, 1.3), (30.0, -36.0, 0.6, 1.0)):
         f = (x, y, rz)
@@ -1993,37 +2016,21 @@ CAMPS = {
         'stakes': [{'names': ['oboz_palisada'], 'maxw': 2.5, 'minh': 4.0, 'gap': 3.0, 'seg': 7, 'half': 0.6}],
         'collide': bandit_solids() + bandit_lookout() + bandit_platform(),
     },
-    # Szepczące Łąki, Gobliński Obóz (lvl 13-18 ground): the goblins' camp (v02); the gate (11 between its posts) at -Y,
-    # the traps before it, the scarp of the Mound with the cave and the burrows closing the back. The plaza (x -22 .. 22,
-    # y -38 .. 2) is the goblins' arena.
+    # Szepczące Łąki, Gobliński Obóz (lvl 13-18 ground): the goblin thieves' stash (v03); the gate (11 between its posts) at
+    # -Y, the yard round (-10, -25), the Elite's fenced court round (12, -5) before the hoard and the chief's throne, the cave
+    # in the Mound's bank at the back. What stops a body is written by the art's own build.py as it builds (SOLIDS).
     'world_goblin_camp_01': {
-        'art': 'oboz-goblinow/v02.glb', 'source': 'swiat.oboz-goblinow v02', 'prefix': 'gobliny',
+        'art': 'oboz-goblinow/v03.glb', 'source': 'swiat.oboz-goblinow v03', 'prefix': 'gobliny',
         'drop': ['oboz_goblinow__ref'],
-        'mats': {'kamien': 'Slate', 'kamien2': 'Slate', 'skala': 'Rock', 'skala2': 'Rock'},
+        'mats': {'kamien': 'Slate', 'kamien2': 'Slate', 'skala': 'Rock', 'skala2': 'Rock', 'mech_c': 'Grass', 'sloma': 'Grass',
+                 'farba_z': 'WoodPlanks', 'farba_f': 'WoodPlanks', 'bloto': 'Ground', 'bloto2': 'Ground'},
         'colors': {'gobliny_plomien': '#FF7A24', 'gobliny_plomien2': '#FFB347'},
-        'shadowless': ['gobliny_plomien', 'gobliny_plomien2', 'gobliny_ogien', 'gobliny_cien', 'gobliny_lina'],
-        'lamps': {'gobliny_ogien': (14, 1.0), 'gobliny_plomien': (14, 1.0)},  # lanterns and windows, the torches
-        'lights': [
-            fire((30, -12, 2.5), 25, 1.6), fire((37.5, -2.5, 2.0), 18, 1.2),  # the fire under the cauldron, the spit
-            light((3, 16, 8), 20, 1.0, '#FFD27A', lamp=False),  # over the hoard and the throne
-        ],
-        'fx': [{'kind': 'fire', 'p': (30, -12, 1.0)}, {'kind': 'fire', 'p': (37.5, -2.5, 0.8)}],
-        'stakes': [{'names': ['oboz_palisada'], 'maxw': 2.5, 'minh': 4.0, 'gap': 3.4, 'seg': 7, 'half': 0.8}],
-        'clusters': [
-            {'names': ['oboz_chaty'], 'gap': 1.0, 'min': 5.0, 'top': 12},  # ten huts
-            {'names': ['oboz_woz'], 'gap': 1.0, 'min': 4.0},
-            {'names': ['oboz_kociol'], 'gap': 0.6, 'min': 3.0, 'minh': 1.5},
-            {'names': ['oboz_skarb'], 'gap': 0.6, 'min': 4.0, 'minh': 1.5},
-        ],
-        'collide': [
-            box((5.5, 8.0), (-46.5, -43.6), (0, 13)),  # the gate's posts
-            box((-8.0, -5.5), (-46.5, -43.6), (0, 13)),
-            box((-51, -30), (36, 59), (0, 10)),  # the Mound's scarp: the cave (x +-3.9) and the burrows in it
-            box((-30, -4.5), (42, 59), (0, 12)),
-            box((4.5, 30), (42, 59), (0, 12)),
-            box((30, 51), (36, 59), (0, 10)),
-            box((-4.5, 4.5), (47, 59), (0, 19)),
-        ] + goblin_lookouts(),
+        'shadowless': ['gobliny_plomien', 'gobliny_plomien2', 'gobliny_ogien', 'gobliny_cien', 'gobliny_lina', 'gobliny_bloto',
+                       'gobliny_bloto2'],
+        'lights': goblin_lights(),
+        'fx': [{'kind': 'fire', 'p': (37, -10, 0.9)}],
+        'collide': goblin_lookouts(),
+        'collide_fn': lambda objs, spec: goblin_solids(),
     },
     # Mroczny Bór, Trolle Bagno (lvl 32-40 ground): the trolls' stilt village (v02) over the marsh's water (origin =
     # the water level), the boardwalk from the shore at -Y, seven huts on stilts round the mud island (the plaza, top

@@ -19,16 +19,6 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "goblin_camp",
-		set = "wild",
-		pieces = {
-			{ piece = "palisada", at = { -51.3, -37.5 }, yaw = 90 },
-			{ piece = "kosci", at = { 12.3, -56.6 }, yaw = 235 },
-			{ piece = "stol", at = { -28.4, -8.7 }, yaw = 25 },
-			{ piece = "drzewo", at = { 44.4, 2.1 }, yaw = 290 },
-		},
-	},
-	{
 		place = "old_quarry",
 		set = "wild",
 		pieces = {
