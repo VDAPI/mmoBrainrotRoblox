@@ -82,7 +82,7 @@ Zielone #79F26A: `krag` (zasięg 22), `stol` (9). Ogień #FF9147: `zarnik` 26, `
 | merchant_waystation | trawnik bez bramy, tyły straganów | `brama` nad wejściem, `studnia` na środku podwórza, `towary`, `wozek` |
 | port_mists_town | brak bramy, mały targ | `brama`, 2 × `towary` (różne obroty), `studnia`, `wozek` |
 | windmill | brak podwórza | `wozek`, `studnia`, `towary` |
-| mill_village, meadow_farm | pobocza ścieżek | `wozek`, `studnia` |
+| mill_village | pobocza ścieżek | `wozek`, `studnia` |
 | witch_hut | goły plac i krąg elity | `krag` za elitą, `stol`, `drzewo`, `kosci` |
 | cult_village | brak osi brama–ołtarz | 2 × `zarnik` po bokach drogi, `runa1`, `runa2` |
 | whisper_circle | płaski pusty krąg | `runa1`, `runa2` na skraju, `drzewo` |

@@ -274,9 +274,9 @@ describe("World models: placements", function()
 		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads;
 		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation; the wagons of the Fisher's
 		-- Haven and the Mill Village
-		-- 2026-12-24: and the dressing of twenty-nine of them, one placement a place (95 pieces)
-		expect(#WorldModelsData.placements).toBe(47 + 29 + prepared())
-		expect(#everything - #active).toBe(95)
+		-- 2026-12-24: and the dressing of twenty-eight of them, one placement a place (92 pieces; 2026-12-25: the farm v02 has its own)
+		expect(#WorldModelsData.placements).toBe(47 + 28 + prepared())
+		expect(#everything - #active).toBe(92)
 		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2 + prepared())
 		-- 2026-12-23: every model waiting for its rating is in the fixture, its file not among those to import
 		local wired: { [string]: boolean } = {}

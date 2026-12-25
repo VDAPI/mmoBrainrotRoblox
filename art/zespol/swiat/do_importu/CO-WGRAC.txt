@@ -567,3 +567,13 @@ Import 3D w Studio (najpierw usunąć stare z ReplicatedStorage.Assets.Kit.world
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowe modele
 (wiatrak ma własny teren podwórza), więc kod i oba pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25: Farma na Łąkach v02, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_meadow_farm_01.glb        Farma Bartosza (Szepczące Łąki): dom z gankiem przodem do wejścia, wysoki gołębnik z zającem,
+                                  czerwona stodoła, spichlerz, łuk z róż, pola, ogród, sad; 31 925 trójkątów, 87 siatek
+                                  (największa 4 241)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już z v02, więc kod i plik
+wchodzą razem.
