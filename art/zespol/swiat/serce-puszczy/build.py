@@ -233,18 +233,17 @@ def build_trunk():
                 continue
             i2 = (i + 1) % NCOL
             p = [O[j][i], O[j][i2], O[j + 1][i2], O[j + 1][i]]
-            nrm = (p[1] - p[0]).cross(p[3] - p[0]).normalized()
             zc = (ROWS[j] + ROWS[j + 1]) / 2
             ac = angs[i] + math.pi / NCOL
-            ctr = sum(p, Vector()) / 4
-            damp = noise.noise(ctr * 0.05) + 0.25 * nrm.z
             rd = math.cos(NRIDGE * (ac - DOOR_A))                  # (every fourth column of faces is a groove)
-            if zc < 9 and damp > 0.12 + zc * 0.03:
-                mat = 'mech' if (i // 4 + j) % 3 else 'mech_j'
-            elif rd < -0.5:
+            if rd < -0.5:
                 mat = 'bruzda'
             else:
                 mat = 'kora_j' if rd > 0.5 else 'kora'
+            damp = [noise.noise(v * 0.05) + 0.6 * noise.noise(v * 0.21) + 0.02 - max(v.z, 0) * 0.03 for v in p]
+            if ROWS[j] < 13 and max(damp) >= 0:
+                mossy('Pien_K', mat, p, damp)
+                continue
             G('Pien_K', mat).faces.new([V(mat, O, jj, ii, 'o') for jj, ii in ((j, i), (j, i2), (j + 1, i2), (j + 1, i))])
     top = [V('kora', O, len(ROWS) - 1, i, 'o') for i in range(NCOL)]
     c = G('Pien_K', 'kora').verts.new(axis(ROWS[-1] + 4))
@@ -291,6 +290,76 @@ def build_trunk():
     cf = bf.verts.new(axis(0) + Vector((0, 0, 0.8)))
     for i in range(NCOL):
         bf.faces.new((ring[(i + 1) % NCOL], ring[i], cf))
+
+
+# ----------------------------------------------------------------------------------------------- moss, strokes on a surface
+def mossy(part, mat, q, val, moss='mech'):
+    """The quad q in the colour `mat`, moss where the value at its corners runs over 0: cut along a crooked line that goes
+    on from face to face, never by whole faces."""
+    def cross(a, b):
+        t = val[a] / (val[a] - val[b])
+        m = (q[a] + q[b]) / 2
+        w = 0.3 * noise.noise(m * 0.9) * (1 if (q[a] - q[b]).dot(Vector((1, 0.31, 0.17))) > 0 else -1)
+        return q[a].lerp(q[b], min(0.85, max(0.15, t + w)))
+
+    def face(m, pts):
+        b = G(part, m)
+        b.faces.new([b.verts.new(p) for p in pts])
+    if min(val) >= 0 or max(val) < 0:
+        face(moss if val[0] >= 0 else mat, q)
+        return
+    for tri in ((0, 1, 2), (0, 2, 3)):
+        up = [k for k in tri if val[k] >= 0]
+        if len(up) in (0, 3):
+            face(moss if up else mat, [q[k] for k in tri])
+            continue
+        k = next(k for k in tri if (val[k] >= 0) == (len(up) == 1))     # the corner that stands alone
+        i = tri.index(k)
+        a, b = tri[(i + 1) % 3], tri[(i + 2) % 3]
+        p, r = cross(k, a), cross(k, b)
+        line = [p, r]
+        if (p - r).length > 2.0:                                         # a tongue or a bay in a long edge
+            m = (p + r) / 2
+            to = q[k] if noise.noise(m * 1.3 + Vector((3, 0, 0))) > 0 else (q[a] + q[b]) / 2
+            line = [p, m.lerp(to, 0.42), r]
+        one, two = (moss, mat) if len(up) == 1 else (mat, moss)
+        face(one, [q[k]] + line)
+        face(two, [q[a], q[b]] + line[::-1])
+
+
+def stroke(part, mat, P, hit, w, lift=0.16, step=0.3, tol=0.06):
+    """A raised, tapering line drawn on a surface through the points P = (u, v) in studs; hit(u, v) = (the point on the
+    surface, the way out of it). w: the widths along it. Few faces where it runs even, more where the surface turns."""
+    n = max(4, int(sum(math.dist(a, b) for a, b in zip(P, P[1:])) / step))
+    C = crom([Vector((u, v, 0)) for u, v in P], n)
+    H = [hit(c.x, c.y) for c in C]
+    X = [h[0] + h[1] * lift for h in H]
+    keep = {0, n}
+    todo = [(0, n)]
+    while todo:
+        a, b = todo.pop()
+        d = X[b] - X[a]
+        far = max(((X[k] - X[a] - d * max(0, min(1, (X[k] - X[a]).dot(d) / max(d.length_squared, 1e-9)))).length, k)
+                  for k in range(a + 1, b)) if b - a > 1 else (0, 0)
+        if far[0] > tol:
+            keep.add(far[1])
+            todo += [(a, far[1]), (far[1], b)]
+    b = G(part, mat)
+    prev = None
+    for k in sorted(keep):
+        t = (C[min(k + 1, n)] - C[max(k - 1, 0)]).normalized()
+        x = k / n * (len(w) - 1)
+        i = min(int(x), len(w) - 2)
+        r = (w[i] + (w[i + 1] - w[i]) * (x - i)) / 2
+        row = [X[k]]
+        for sg in (-1, 1):
+            p, o = hit(C[k].x - t.y * r * sg, C[k].y + t.x * r * sg)
+            row.insert(0 if sg < 0 else 2, p - o * 0.05)
+        row = [b.verts.new(p) for p in row]
+        if prev:
+            for j in (0, 1):
+                b.faces.new((prev[j], prev[j + 1], row[j + 1], row[j]))
+        prev = row
 
 
 # ----------------------------------------------------------------------------------------------- tubes (roots, limbs)
@@ -356,6 +425,16 @@ def tube(part, P, rfun, seg=8, n=18, moss_up=0.5, cap=True, gnarl=0.18, seed=0, 
                 continue
             fn.normalize()
             ctr = sum(q, Vector()) / 4
+            if part.startswith('Korzenie'):
+                val = []
+                for kk, ss in ((k, s), (k, s2), (k + 1, s2), (k + 1, s)):
+                    a = 2 * math.pi * ss / seg
+                    v = rings[kk][ss]
+                    val.append((frames[kk][2] * math.cos(a) + frames[kk][3] * math.sin(a)).z - moss_up - 0.16 +
+                               0.55 * noise.noise(v * 0.13) + 0.3 * noise.noise(v * 0.4))
+                if max(val) >= 0:
+                    mossy(part, 'kora_j' if ridges and s % 5 < 2 else 'kora', q, val)
+                    continue
             if fn.z > moss_up + 0.22 or (fn.z > moss_up and noise.noise(ctr * 0.15) > 0.1):
                 mat = 'mech'
             elif fn.z < -0.45:
@@ -447,7 +526,7 @@ def build_limbs():
             mid = fr[6][0]
             L = RNG.uniform(26, 34)
             Ps = [mid, mid + e * L * 0.5 + Vector((0, 0, 6)), mid + e * L + Vector((0, 0, RNG.uniform(0, 7)))]
-            f2 = tube('Konary_K', Ps, lambda u: 1.2 + 2.6 * (1 - u), seg=6, n=6, seed=200 + k * 2 + m, gnarl=0.2,
+            f2 = tube('Konary_K', Ps, lambda u: 1.2 + 2.6 * (1 - u), seg=5, n=6, seed=200 + k * 2 + m, gnarl=0.2,
                       moss_up=0.6, ridges=False)
             LIMB_ENDS.append((f2[-1][0], e))
             LIMB_FRAMES.append(f2)
@@ -520,7 +599,7 @@ def build_crown():
     for k in range(3):
         a = k * 2.094 + 0.5
         C(top + Vector((math.cos(a) * 12, math.sin(a) * 12, 0)), 14.0, 2, 0.78)
-    C(top + up * 6, 13.0, 3, 0.75, 'liscie_b')
+    C(top + up * 6, 13.0, 2, 0.75, 'liscie_b')                      # (its top: nobody stands so high)
     C(axis(64) + Vector((2, -24, 32)), 13.0, 2, 0.8, 'liscie_a')      # fills the notch over the door side
     for k, (e, d) in enumerate(LIMB_ENDS):
         if k % 3:
@@ -561,16 +640,24 @@ def bracket(M, w, part='Grzyby'):
 FUNGUS_LIGHTS = []
 
 
-def rune_bar(p0, p1, w, n):
-    b = G('Kamienie_Runy', 'runy')
-    d = p1 - p0
-    L = d.length
-    x = d / L
-    y = n.cross(x).normalized()
-    z = x.cross(y)
-    c = (p0 + p1) / 2
-    M = Matrix(((x.x, y.x, z.x, c.x), (x.y, y.y, z.y, c.y), (x.z, y.z, z.z, c.z), (0, 0, 0, 1)))
-    bmesh.ops.create_cube(b, size=1.0, matrix=M @ Matrix.Diagonal((L + w, w, 0.3, 1)))
+def spiral(cx, cy, r0, r1, a0, turns, n=11):
+    return [(cx + math.cos(a0 + turns * 6.283 * k / n) * (r0 + (r1 - r0) * k / n), cy + math.sin(a0 + turns * 6.283 * k / n) * (r0 + (r1 - r0) * k / n))
+            for k in range(n + 1)]
+
+
+# the folk's signs, all invented and all curved, no two sides alike (never a stem with ticks: those are real runes):
+# a leaf with a curled vein, a shoot rolled up over a seed, a drop of sap with its trickle. (points, widths)
+SIGNS = (
+    (([(-1.0, -2.1), (-0.35, -1.6), (0.75, -0.75), (1.0, 0.45), (0.5, 1.6), (-0.35, 2.3)], (0.14, 0.36, 0.4, 0.12)),
+     ([(-0.35, -1.6), (-0.95, -0.55), (-0.85, 0.7), (-0.35, 2.3)], (0.34, 0.32, 0.12)),
+     ([(-0.35, -1.6), (0.0, -0.7), (-0.1, 0.25), (0.25, 0.75), (0.5, 0.3), (0.25, 0.0)], (0.2, 0.28, 0.26, 0.12))),
+    (([(-0.75, -2.35), (0.15, -2.2), (0.35, -1.65), (-0.45, -1.1), (-1.0, -0.2)] + spiral(0.05, 0.75, 1.05, 0.2, 3.5, -1.6), (0.12, 0.36, 0.4, 0.36, 0.32, 0.28, 0.14)),
+     ([(-0.05, -1.2), (0.5, -0.95), (1.05, -0.45)], (0.12, 0.5, 0.1)), ([(0.35, -1.65), (0.75, -1.75), (1.1, -1.55)], (0.1, 0.34, 0.08))),
+    (([(0.45, 2.1), (-0.2, 1.1), (-0.95, 0.0), (-0.75, -1.0), (0.1, -1.35), (0.9, -0.8), (0.95, 0.15), (0.6, 1.1), (0.45, 2.1)],
+      (0.14, 0.34, 0.4, 0.34, 0.14)),
+     ([(-0.5, 0.1), (-0.35, -0.6), (0.15, -0.75), (0.45, -0.35)], (0.1, 0.3, 0.26, 0.1)),
+     ([(0.75, -1.45), (0.6, -1.85), (0.75, -2.3)], (0.1, 0.42, 0.14))),
+)
 
 
 RUNE_LIGHTS = []
@@ -578,7 +665,7 @@ COLD_LIGHTS = []
 
 
 def standing_stone(x, y, h, w, face_to, seed, glyph):
-    """Tall rough menhir, mossy top, an invented glyph carved on the side facing `face_to` (glowing)."""
+    """Tall rough menhir, mossy top, an invented sign (SIGNS) carved on the side facing `face_to` (glowing)."""
     r = random.Random(seed)
     b = G('Kamienie_K', 'kamien')
     bmo = G('Kamienie_K', 'mech')
@@ -592,7 +679,7 @@ def standing_stone(x, y, h, w, face_to, seed, glyph):
     for (s, hz) in prof:
         ring = []
         for k in range(6):
-            a = 2 * math.pi * k / 6 + 0.26
+            a = 2 * math.pi * k / 6
             jit = 1 + r.uniform(-0.12, 0.12)
             ring.append(M @ Vector((math.cos(a) * w * s * jit, math.sin(a) * w * 0.62 * s * jit, hz * h)))
         rings.append(ring)
@@ -606,40 +693,21 @@ def standing_stone(x, y, h, w, face_to, seed, glyph):
     tip = M @ Vector((0, 0, h * 1.05))
     for k in range(6):
         bmo.faces.new([bmo.verts.new(v) for v in (rings[-1][k], rings[-1][(k + 1) % 6], tip)])
-    # glyph on the front face (local -Y side faces `face_to`... front = local +Y after rot), slightly proud
-    fn = (M.to_3x3() @ Vector((0, -1, 0))).normalized()
-    fn = -fn if fn.dot(d) < 0 else fn
+    from mathutils.bvhtree import BVHTree
+    skin = BVHTree.FromPolygons([v for ring in rings for v in ring],
+                                [(j * 6 + k, j * 6 + (k + 1) % 6, j * 6 + 6 + (k + 1) % 6, j * 6 + 6 + k) for j in range(4) for k in range(6)])
     up = Vector((0, 0, 1))
-    side = up.cross(fn).normalized()
-    base = Vector((x, y, 0)) + fn * (w * 0.62 * 0.98)
+    side = up.cross(d)
+    base = Vector((x, y, 0)) + d * (w * 0.6)
+    g = w / 2.6
 
-    def P(u, v):   # u across (-1..1), v up (studs)
-        s = 1.0 - 0.25 * v / h
-        return base + side * u * w * 0.55 + up * v + fn * (0.06 - 0.12 * v / h) - fn * (1 - s) * w * 0.2
-
-    g0 = h * 0.2
-    g1 = h * 0.75
-    rune_bar(P(0, g0), P(0, g1), 0.36, fn)                         # stem
-    if glyph == 0:      # branching like a tree: three paired ticks rising
-        for t_ in (0.3, 0.55, 0.8):
-            v = g0 + (g1 - g0) * t_
-            rune_bar(P(0, v), P(-0.7, v + 1.1), 0.3, fn)
-            rune_bar(P(0, v), P(0.7, v + 1.1), 0.3, fn)
-    elif glyph == 1:    # stacked chevrons on the stem, wave bar at the foot
-        for t_ in (0.35, 0.62, 0.88):
-            v = g0 + (g1 - g0) * t_
-            rune_bar(P(-0.7, v - 0.9), P(0, v), 0.3, fn)
-            rune_bar(P(0, v), P(0.7, v - 0.9), 0.3, fn)
-        rune_bar(P(-0.8, g0 - 0.2), P(-0.3, g0 + 0.3), 0.28, fn)
-        rune_bar(P(-0.3, g0 + 0.3), P(0.3, g0 - 0.2), 0.28, fn)
-        rune_bar(P(0.3, g0 - 0.2), P(0.8, g0 + 0.3), 0.28, fn)
-    else:               # crossed stem with a diamond
-        v = g0 + (g1 - g0) * 0.6
-        dm = [P(0, v + 1.1), P(0.65, v), P(0, v - 1.1), P(-0.65, v)]
-        for i in range(4):
-            rune_bar(dm[i], dm[(i + 1) % 4], 0.3, fn)
-        rune_bar(P(-0.8, g0 + 0.6), P(0.8, g0 + 0.6), 0.3, fn)
-    RUNE_LIGHTS.append(base + fn * 3 + up * (h * 0.5))
+    def hit(u, v):
+        o = Vector((x, y, h * 0.47)) + side * u * g + up * v * g
+        p = skin.ray_cast(o + d * 9, -d)[0]
+        return p or o + d * w * 0.4, d
+    for P, ws in SIGNS[glyph]:
+        stroke('Kamienie_Runy', 'runy', P, hit, [q * g for q in ws], 0.14, 0.12, 0.05)
+    RUNE_LIGHTS.append(base + d * 3 + up * (h * 0.5))
 
 
 DOOR_C = None
@@ -800,7 +868,12 @@ def vine(part, mat, P, r0, r1, seg=5, n=None):
         t = (pts[min(k + 1, n)] - pts[max(k - 1, 0)]).normalized()
         nr = (nr - t * nr.dot(t)).normalized()
         bi = t.cross(nr)
-        r = r0 + (r1 - r0) * k / n
+        if isinstance(r0, tuple):                                  # (a radius for every point of P)
+            x = k / n * (len(r0) - 1)
+            i = min(int(x), len(r0) - 2)
+            r = (r0[i] + (r0[i + 1] - r0[i]) * (x - i)) * r1
+        else:
+            r = r0 + (r1 - r0) * k / n
         ring = [b.verts.new(pts[k] + (nr * math.cos(2 * math.pi * s / seg) + bi * math.sin(2 * math.pi * s / seg)) * r)
                 for s in range(seg)]
         if prev:
@@ -833,11 +906,13 @@ def plate(part, mat, surf, w, h, rr, lift=0.9):
 def moss_mat(surf, w, h, rr, fringe=3, mat=None):
     """A thick cushion of moss over a surface, its low edge hanging down in tufts."""
     mat = mat or ('mech_j' if rr.random() < 0.4 else 'mech')
-    n = 7
+    own = random.Random(sum(rr.uniform(0.8, 1.12) for _ in range(7)))
+    n = 10
     ring = []
-    for k in range(n):
-        a = 2 * math.pi * k / n + 0.3
-        q = rr.uniform(0.8, 1.12)
+    p2, p3 = own.uniform(0, 6.28), own.uniform(0, 6.28)
+    for k in range(n):                                               # bays and tongues, no two alike
+        a = 2 * math.pi * (k + own.uniform(-0.3, 0.3)) / n + 0.3
+        q = 1.0 + 0.24 * math.sin(2 * a + p2) + 0.2 * math.sin(3 * a + p3) + own.uniform(-0.13, 0.13)
         ring.append(surf(math.cos(a) * w * q, math.sin(a) * h * q, -0.12))
     fan('Mech_kepy', mat, ring, surf(0, 0, min(w, h) * 0.24 + 0.15))
     low = sorted(ring, key=lambda p: p.z)[:fringe]
@@ -969,9 +1044,8 @@ def round_window(p, n, r):
     M = frame_at(p, n)
     ring_frame('Okna', 'belki', M, r, 0.45, 0.6, 9)
     disc('Okna', 'ogien', M, r * 1.03, 0.2, 9)
-    for q in (0.0, math.pi / 2):
-        R = M @ Matrix.Rotation(q + 0.785, 4, 'Z')
-        beam('Okna', 'belki', R @ Vector((-r, 0, 0.35)), R @ Vector((r, 0, 0.35)), 0.22)
+    for x0, x1, x2 in ((-0.62, -0.2, -0.3), (0.12, 0.4, 0.72)):       # two bent twigs side by side, never crossed bars
+        vine('Okna', 'belki', [M @ Vector((x * r, y * r, 0.35)) for x, y in ((x0, -0.72), (x1, 0.05), (x2, 0.78))], 0.15, 0.13, 3, 2)
 
 
 def folk_door(p, n, r=2.7, cap=True, lamp=1):
@@ -1085,19 +1159,38 @@ def build_heart():
             b = a + 0.1 * math.sin(z * 0.6 + k)
             P.append(trunk_pt(z, b, inner_r(z, b) - 0.12))
         vine('Zyly', 'zyla', P, 0.3, 0.1, 3, 5)
-    for deg, z0, z1, w in ((75, 23.0, 52.0, 0.42), (105, 23.0, 57.0, 0.42), (45, 26, 47, 0.32), (135, 24, 49, 0.32), (-135, 32, 50, 0.28)):
-        P = []
-        for k in range(6):
-            z = z0 + (z1 - z0) * k / 5
-            a = math.radians(deg) + twist(z)
-            p = trunk_pt(z, a)
-            P.append(p + (p - axis(z)).normalized() * 0.12)
-        vine('Zyly', 'zyla', P, w, 0.1, 3, 6)
-        for k, sg in ((2, 1), (3, -1)):
-            q = P[k]
-            z = q.z + 5
-            p = trunk_pt(z, math.radians(deg) + twist(z) + sg * 0.16)
-            vine('Zyly', 'zyla', [q, p + (p - axis(z)).normalized() * 0.3], w * 0.55, 0.07, 3, 1)
+
+
+def build_veins():
+    """The heart's sap in the bark: from the knot over the south gate the veins climb past the windows, fork, and end in
+    the lit hollows; one more grows out of the hollow on the north-east side. (degrees, height), each fork from its stem."""
+    from mathutils.bvhtree import BVHTree
+    vs, ps = [], []
+    for k in (('Pien_K', 'kora'), ('Pien_K', 'kora_j'), ('Pien_K', 'bruzda'), ('Kora', 'kora'), ('Kora', 'kora_j')):
+        for f in G(*k).faces:
+            ps.append(list(range(len(vs), len(vs) + len(f.verts))))
+            vs += [v.co.copy() for v in f.verts]
+    skin = BVHTree.FromPolygons(vs, ps)
+    R = 18.0
+
+    def hit(u, z):
+        d = Vector((math.cos(u / R), math.sin(u / R), 0))
+        p = skin.ray_cast(axis(z) + d * 27, -d)[0]
+        return p or trunk_pt(z, u / R), d
+    for w0, w1, P in (
+            (0.75, 0.3, ((82, 24), (75, 28.5), (66, 33), (64.5, 38.5), (72, 43), (81, 46.5), (85, 50), (90, 52.5))),
+            (0.4, 0.14, ((75, 28.5), (68, 30.2), (60, 31.5))),
+            (0.5, 0.12, ((64.5, 38.5), (57, 42), (54, 47), (58, 52), (55, 57.5))),
+            (0.42, 0.12, ((72, 43), (70, 47.5), (74.5, 52), (72, 58))),
+            (0.75, 0.16, ((99, 24), (109, 28.5), (119, 32.5), (122.5, 37.5), (113, 41), (105, 45), (109, 50), (113, 54), (111, 60))),
+            (0.5, 0.26, ((122.5, 37.5), (130, 40.5), (140, 41))),
+            (0.36, 0.12, ((130, 40.5), (132, 46), (127, 50.5), (131, 56.5))),
+            (0.34, 0.16, ((105, 45), (99, 47), (98, 50.2))),
+            (0.55, 0.14, ((-150, 44.4), (-145, 48.5), (-150, 53), (-145, 58.5))),
+            (0.34, 0.12, ((-145, 48.5), (-138, 51), (-136, 56))),
+            (0.55, 0.16, ((-150, 39.5), (-145, 35), (-148, 30.5), (-144, 24.5), (-147, 18.5))),
+            (0.34, 0.12, ((-145, 35), (-138, 33), (-134, 29)))):
+        stroke('Zyly', 'zyla', [(math.radians(a) * R, z) for a, z in P], hit, (w0, w1), 0.2, 0.5, 0.2)
 
 
 def build_south_gate():
@@ -1246,11 +1339,17 @@ def stag(x, y, yaw, s=1.0, bow=0.0, seed=1):
         v.co.z = min(v.co.z, 1.55)
         v.co += Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), 0)) * 0.3
     # trunk of the body: haunch, belly, chest
-    T('kora_j', [(-3.0, 0, 5.4), (-2.2, 0, 6.0), (0, 0, 5.8), (2.0, 0, 6.4), (3.1, 0, 7.6)], 1.35, 0.95, 7, 6)
+    vine(P, 'kora_j', [V(*p) for p in ((-3.75, 0, 5.9), (-2.6, 0, 6.1), (-0.8, 0, 5.95), (0.9, 0, 6.0), (2.3, 0, 6.5), (2.95, 0, 7.5))],
+         (0.7, 1.45, 1.2, 1.25, 1.5, 0.8), s, 8, 8)
     vine(P, 'kora', [V(-3.1, 0.2, 5.2), V(-1.4, 1.35, 6.4), V(0.4, 1.0, 5.0), V(2.6, 1.1, 6.9)], 0.42 * s, 0.34 * s, 4, 6)
     vine(P, 'kora', [V(-3.1, -0.2, 6.4), V(-1.2, -1.3, 5.2), V(0.6, -1.15, 6.5), V(2.8, -0.9, 6.0)], 0.42 * s, 0.34 * s, 4, 6)
-    for (lx, ly, kn) in ((-2.4, 0.75, -0.7), (-2.2, -0.75, -0.35), (2.2, 0.7, 0.25), (2.5, -0.7, 0.75)):
-        T('kora_j' if ly > 0 else 'kora', [(lx, ly, 5.6), (lx + kn * 0.4, ly * 1.1, 3.0), (lx + kn * -0.3, ly * 1.1, 1.4), (lx + kn * 0.25, ly * 1.15, -0.1)], 0.85, 0.3, 5, 5)
+    # legs: a broad shoulder (haunch) rooted deep in the trunk, drawn out to the knee, a hoof
+    for (lx, ly, kn) in ((-2.4, 0.8, -0.7), (-2.2, -0.8, -0.35), (2.2, 0.8, 0.25), (2.5, -0.8, 0.75)):
+        sg, hind = math.copysign(1, ly), lx < 0
+        vine(P, 'kora_j' if ly > 0 else 'kora',
+             [V(*p) for p in ((lx * 0.95, sg * 0.35, 7.5), (lx * 1.0, sg * 0.68, 6.5), (lx + (0.15 if hind else 0), sg * 0.86, 5.0),
+                              (lx + kn * 0.45, ly * 1.12, 3.2), (lx - kn * 0.3, ly * 1.12, 1.5), (lx + kn * 0.25, ly * 1.15, -0.1))],
+             (0.45, 1.2 if hind else 1.1, 0.95 if hind else 0.8, 0.5, 0.34, 0.46), s, 6, 5)
     nz = 10.2 - bow
     T('kora_j', [(2.5, 0, 6.6), (3.6, 0, 8.4), (4.1 + bow * 0.25, 0, nz)], 1.15, 0.62, 6, 4)
     hx = 4.1 + bow * 0.25
@@ -1277,6 +1376,25 @@ def stag(x, y, yaw, s=1.0, bow=0.0, seed=1):
     solid_box(x, y, 4.4 * s, 2.5 * s, -2, 9.5, math.degrees(yaw))
 
 
+def leafage(c, r, rr, base):
+    """A small ragged clump of leaves with a few pointed sprays standing out of it."""
+    tmp = bmesh.new()
+    bmesh.ops.create_icosphere(tmp, subdivisions=1, radius=1.0)
+    rot = Matrix.Rotation(rr.uniform(0, 6.28), 3, 'Z') @ Matrix.Rotation(rr.uniform(0, 1), 3, 'X')
+    at = [c + Vector(((rot @ v.co).x * 1.15, (rot @ v.co).y, (rot @ v.co).z * 0.72)) * r * rr.uniform(0.72, 1.22) for v in tmp.verts]
+    for f in tmp.faces:
+        q = [at[v.index] for v in f.verts]
+        nz = (q[1] - q[0]).cross(q[2] - q[0]).normalized().z
+        poly('Brama', 'liscie_jasne' if nz > 0.72 else 'liscie_ciemne' if nz < -0.45 else base, *q)
+    tmp.free()
+    for k in range(4):
+        a = rr.uniform(0, 6.28)
+        d, e = Vector((math.cos(a), math.sin(a), rr.uniform(-0.45, 0.35))), Vector((-math.sin(a), math.cos(a), 0))
+        o, w = c + d * r * 0.8, 0.34 * r
+        for sg in (-1, 1):
+            poly('Brama', 'liscie_jasne' if k % 2 else base, o - e * w * sg, o + e * w * sg, o + d * r * rr.uniform(0.6, 0.95) + Vector((0, 0, -0.2)))
+
+
 def root_gate(x, y, half, h, yaw):
     """The way in from the south: two old saplings bent into one another, seed lamps and a chime under the bow."""
     rr = random.Random(53)
@@ -1291,8 +1409,10 @@ def root_gate(x, y, half, h, yaw):
             a = yaw + k * 1.57 + 0.5
             f = P[0] + Vector((0, 0, 1.2))
             vine('Brama', 'kora', [f + Vector((0, 0, 2.2)), f + Vector((math.cos(a) * 2.2, math.sin(a) * 2.2, 0.7)), f + Vector((math.cos(a) * 4.0, math.sin(a) * 4.0, -0.8))], 0.75, 0.25, 4, 3)
-        for (k, r_) in ((11, 2.2), (14, 2.5)):
-            clump(pts[k] + Vector((0, 0, 0.5)), r_, (1.25, 1.0, 0.75), 1, 300 + k + sg, 'liscie_b' if sg > 0 else 'liscie_a', 'Brama')
+        # leaves: small ragged clumps one over another along the bough's end, loose sprays at their rim
+        for q, (k, r_) in enumerate(((9, 1.0), (10, 1.35), (11, 1.6), (12, 1.3), (13, 1.65), (13, 1.05), (14, 1.35))):
+            o = Vector((rr.uniform(-1.3, 1.3), rr.choice((-1, 1)) * rr.uniform(0.35, 1.25), rr.uniform(0.2, 1.3) + 0.25 * (q % 2)))
+            leafage(pts[k] + o, r_, rr, ('liscie_b', 'liscie_a', 'liscie_c')[(q + sg) % 3])
         for k, dr in ((8, 3.2), (10, 2.0)):
             hang_lamp(pts[k] - Vector((0, 0, 0.8)), dr, 1.0, 'grzyb')
         s = M @ Vector((sg * (half + 0.9), 0, 0))
@@ -1476,7 +1596,7 @@ def build_bark():
             z0 = 4.6 + q % 2 * 1.4
             f = min(fr, key=lambda t: abs(t[0].z - z0) + (99 if t[0].xy.length < 48 - (j == 4) * 10 else 0))[0]
             vine('Korzenie_male', 'kora_j' if q % 2 else 'kora', [f + e * r * 0.3 + Vector((0, 0, 1.4)), f + e * (r + 1.2) + Vector((0, 0, 1.4 - z0 * 0.55)),
-                                                               Vector((f.x, f.y, 0.7)) + e * (r + L * 0.65), Vector((f.x, f.y, -1.4)) + e * (r + L)], 1.25, 0.35, 5, 5)
+                                                               Vector((f.x, f.y, 0.7)) + e * (r + L * 0.65), Vector((f.x, f.y, -1.4)) + e * (r + L)], 1.25, 0.35, 5, 4)
         # brackets and moss on the outer slope, at a player's height and over it
         k1 = n - 6
 
@@ -1755,7 +1875,7 @@ def build_stones():
     # three standing stones: two flanking the path where it enters the clearing, one by the west root
     standing_stone(-13.0, -57.0, 9.5, 2.6, (-4, -95, 0), 1, 0)
     standing_stone(13.0, -58.0, 8.5, 2.4, (4, -95, 0), 2, 1)
-    standing_stone(-30.0, -42.0, 7.0, 2.2, (0, -30, 0), 3, 2)
+    standing_stone(-30.0, -42.0, 7.0, 2.2, (-24, -95, 0), 3, 2)
     # a few boulders at the stone feet
     for (x, y, s, sd) in ((-21, -11, 6.4, 9), (-14, -56, 1.6, 4), (13.5, -61.5, 1.3, 5), (-32, -39, 1.4, 6), (24, -40, 2.0, 7)):
         rr = random.Random(sd)
@@ -1779,6 +1899,7 @@ def build():
     build_folk()
     build_stairs_gallery()
     build_bark()
+    build_veins()
     build_undergrowth()
     build_vines()
     trunk_solids()
@@ -1855,6 +1976,9 @@ def settle(far=14.0):
                             sheet.append(o.face)
             vote = sum((score[f.index][0][0] - score[f.index][1][0]) * sign[f.index] * f.calc_area() for f in sheet)
             for f in sheet:
+                if part == 'Konary_K' and mat == 'mech' and min(v.co.z for v in f.verts) > 62:
+                    drop.append(f)                                 # (the tops of the limbs, in the crown)
+                    continue
                 s = sign[f.index] * (1 if vote >= 0 else -1)
                 if s < 0:
                     flip.append(f)
@@ -2152,6 +2276,9 @@ def main():
     col = bpy.data.collections.new('SercePuszczy')
     sc.collection.children.link(col)
     settle()
+    if '--parts' in argv:
+        for k, b in sorted(GEO.items(), key=lambda kv: -len(kv[1].faces))[:45]:
+            print('  PART', k, len(b.faces))
     merge_parts()
     objs, mats = objects(col)
     if '--glb' in argv:
