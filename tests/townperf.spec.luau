@@ -21,7 +21,8 @@ local BUDGETS: { [string]: Budget } = {
 	-- went down by 4500 (`collide` 13.7K -> 9K over the city, 7.6K round one point)
 	-- R30: 350 clumps on the paving's edges, three small shadowless meshes each, only within the near radius
 	-- R32: tris 2.83M -> 2.84M: flower clumps instead of blocks in the townhouses' window boxes, two more houses
-	city = { parts = 39600, meshes = 26700, tris = 2840000, shadows = 14300, collide = 9000, lights = 495 },
+	-- R33: tris 2.84M -> 2.85M: 26 signs on the townhouses
+	city = { parts = 39600, meshes = 26700, tris = 2850000, shadows = 14300, collide = 9000, lights = 495 },
 	-- miasto R31 (2026-12-24): the new scenes on the Rynek and the sets by the doors, +200 bodies and +50 shadows round one
 	-- point (the targ)
 	-- R32: the terrace wall round the cathedral's hill (8 meshes a piece), +1% round the targ
