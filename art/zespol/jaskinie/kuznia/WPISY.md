@@ -79,3 +79,14 @@
 - **Do importu**: `do_importu/cave_pack_forge_01.glb` od nowa.
 - **Drobna poprawka sal 4 i 6**: druga zbroja od wejścia ([140; 212]) też w `steel` #454B55. `tiltpot`: metal w tyglu w dwóch tonach: ciemniejszy brzeg (`crust` #C4691B, Neon, świeci stale)
   i jeden poszarpany żółty jęzor ku wylewowi. 388 siatek, bez `fine` 330, 56,4 tys. unikalnych trójkątów.
+
+## Po zrzutach z wersji 822 (R07, gałąź `kuznia-r07`); przy różnicach obowiązuje ta sekcja
+- **Skąd był „śnieg” w Wielkiej Kuźni**: światło ogólne było niebieskie, a `cave_models.py` (`lift`) podnosi jego jasność, więc gra dostawała #96A2BB i światła środka sal #BDCCEB; do tego
+  trzy zimne lampy (dziura dymna, dwa olbrzymy) i kamień #676D77. Materiał Basalt gra pokazuje dużo ciemniej niż Slate, stąd czarno-białe łaty na posągach.
+- **Cała jaskinia** (`light.json`): ta sama jasność, odcień ciepłoszary (w grze #A5A19D, środek sal #D0CBC6), kolory terenu i skał bez niebieskiego. Nie ruszać `ambient` w stronę niebieskiego:
+  podnoszenie jasności wzmacnia odcień.
+- **Tylko sala 2** (`place.py`: `STONE`, `COALS`, malowanie ustawień, modele w innych salach bez zmian): kamień #625F5A, ciemny ton #43403C, broda #75716A, wszystko w Slate.
+- **Paleniska**: wyższy żar i pięć języków ognia (`hearth`, 808 trójkątów, było 608), świecą stale, płomienie (`FIRES`) i lampa #FF9444 przy każdym z czterech. Za to zdjęte: trzy zimne lampy i lampa kosza.
+- Liczby: 388 siatek (330 bez `fine`), 56,6 tys. unikalnych trójkątów, 30 świateł modeli (sala 2: 5, zasięg ≤ 40).
+- **Do importu**: `do_importu/cave_pack_forge_01.glb` od nowa (zmienione tylko `hearth`); kolory i światła działają bez importu.
+- Podgląd `caveview.py --pack` maluje siatkę kolorem jej pierwszego ustawienia: przy malowaniu jednej sali pokazuje złe kolory w innych.

@@ -405,7 +405,7 @@ FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'forge:hot': 'glow', 'forge:ember': 'glow', 'forge:rune': 'glow',
       # orange metal and coals that must not breathe: the dark half of the breath shows them red
       'cave_forge_tiltpot_01:hot': '', 'cave_forge_furnace_01:hot': '', 'cave_forge_moulds_01:hot': '', 'cave_forge_mould_01:hot': '', 'cave_forge_golem_01:hot': '',
-      'cave_forge_brazier_01:hot': '',
+      'cave_forge_brazier_01:hot': '', 'cave_forge_hearth_01:ember': '',
       'cave_barrow_menhirs_02:sign': 'glow', 'cave_barrow_floor_01:sign': 'glow',
       'cave_barrow_brazier_01:fire_m': 'fire', 'cave_barrow_bowl_01:fire_m': 'fire',
       'cave_barrow_altar_01:fire_m': 'fire', 'cave_barrow_king_02:fire_m': 'fire',
@@ -465,7 +465,7 @@ LIFE = {
 # Where a flame's particles rise (model points); a small `fire` mesh gets its own
 FIRES = {
     'cave_warren_cauldron_01': [(0, -1, 2)],
-    'cave_forge_brazier_01': [(0, 0, 8.2)],
+    'cave_forge_brazier_01': [(0, 0, 8.2)], 'cave_forge_hearth_01': [(-2, -1, 5), (2.4, -1, 5)],
     'cave_hold_bonfire_01': [(0, 0, 3), (-1.6, 1, 2.4), (1.6, -1, 2.4)],
     'cave_warren_throne_01': [(-7, -5, 4), (7, -5, 4)],
     'cave_smugglers_banners_01': [(0, -3, 6)],
