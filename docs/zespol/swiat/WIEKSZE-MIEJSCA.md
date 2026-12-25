@@ -88,6 +88,9 @@ większe koło jest przycinane do 26. Nowej Elity II nie dodajemy: gatunek jest 
 Pomiar dotyczy środka ciała, więc wolne miejsce jest o ok. 0,9 studa większe. W drugim kole stoi Elita (Czarny
 Niedźwiedź). W Niedźwiedzim Jarze nie ma kryjówki Elity II, więc nic się nie przenosiło.
 
+Od v02 modelu (2026-12-25): największe koło 33,6, miejsce Elity 20,1 (pod gołym niebem, przed otwartym leżem), wejście 44, plac do
+elity 30. Ziemię niesie teren (`relief`), `fill` i `pads` są puste.
+
 ## Szepczące Łąki
 
 Koła zmierzone środkiem ciała, największe / drugie; „elita” to zmierzone koło jej miejsca.
@@ -211,8 +214,8 @@ Kolumny (w studach kwadratowych): `rowno` podłoga modelu na równi z terenem (m
 
 ## Ozdoby siedzib (2026-12-24)
 
-Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 26 siedzib
-i łąka za Bramą Kupiecką, 83 elementy (farma na Łąkach, Serce Puszczy i Nawiedzone Ruiny mają własne). Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
+Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 25 siedzib
+i łąka za Bramą Kupiecką, 79 elementów (farma na Łąkach, Serce Puszczy, Nawiedzone Ruiny i Gawra Czarnych mają własne). Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
 
 - Punkt `at` jest w studach świata w układzie miejsca (ten sam, który drukuje `world_audit dump=`), bez względu na jego `scale`.
   Elementy jadą i obracają się razem z miejscem, stoją w swoim rozmiarze, wczytują się i znikają jak reszta (`persistent = false`).

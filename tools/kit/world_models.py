@@ -6058,41 +6058,58 @@ PREPARED['world_bat_cliffs_01'] = {
 
 # prepared: gawra-czarnych
 def gawra_collision(objs, spec):
-    """The gully's banks, shelves, crags and the root plate with its arch and den from the art's meshes; the seven
-    earth ramps as wedges; the fallen giant as a flat-topped trunk one walks along and under; the living giants' boles,
-    the earth over their dens and their outer roots; the hunter's seat with its climbable ladder."""
+    """v02: the rock faces, the tors and the lair's open mouth from the art's meshes (the earth is the terrain: `relief`); the
+    six earth ramps as wedges; the hollow trunk on the floor as its walls, its back and its side door's lintel, walked
+    through and along the top, the fallen stem leading onto it; the raided bee tree, the clawed trunks, the boulders, the
+    stem over the brook; the living giants' boles, the earth over their dens and their outer roots; the hunter's seat with
+    its climbable ladder. Honey, bones, brambles, ferns, bedding and the brook have none."""
     ns = art_namespace('gawra-czarnych/build.py')
     paths = ns['RAMPS']
     walk, level = path_height(paths, 0.4), path_level(paths)
-    out = mesh_solids(objs, {'names': ['gawra_grunt', 'gawra_skaly', 'gawra_turnie', 'gawra_bryla', 'gawra_gawra'],
-                             'solids': walk, 'level': level, 'tol': 1.0})
+    out = mesh_solids(objs, {'names': ['gawra_skaly', 'gawra_turnie'], 'solids': walk, 'level': level, 'tol': 1.0})
     out += path_shapes(paths)
-    out += [cyl((x, y), r - 0.4, (-1.0, z)) for x, y, r, z, _ in ns['FLATS'] if z > 1.0]
-    trunk = (ns['FT'][0], ns['FT'][1], ns['PHI'])
-    for k in range(6):
-        s0, s1 = 1.0 + 11.0 * k, 12.0 + 11.0 * k
-        top = 29.1 - 0.027 * (s0 - 3.5)
-        out.append(frame_box(trunk, (s0, s1), (-5.0, 5.0), (13.9, top)))
-        side = 7.8 - 0.2 * k
-        for y0, y1 in ((-side, -5.0), (5.0, side)):
-            out.append(frame_box(trunk, (s0, s1), (y0, y1), (16.5, 26.2)))
-    out.append(frame_box(trunk, (1.0, 7.0), (-4.5, 4.5), (28.0, 30.8)))  # thicker at the root plate
+    ground = ns['ground_z']
+    # the hollow trunk: local x along it from the root end, y to its left (the side door is on the right)
+    (ax, ay), (bx, by) = ns['LOG']
+    log = (ax, ay, math.atan2(by - ay, bx - ax))
+    c, L = ns['LOG_Z'], math.hypot(bx - ax, by - ay)
+    d0, d1 = L * 4 / 9, L * 6 / 9
+    for x, y, z in (((-1.2, L), (6.0, 8.2), (-1.0, c + 3.8)), ((-1.2, L), (4.9, 6.0), (-1.0, 1.7)), ((-1.2, L), (5.2, 7.2), (c + 3.6, c + 6.6)),
+                    ((-1.2, d0), (-8.2, -6.0), (-1.0, c + 3.8)), ((d1, L), (-8.2, -6.0), (-1.0, c + 3.8)),
+                    ((-1.2, d0), (-6.0, -4.9), (-1.0, 1.7)), ((d1, L), (-6.0, -4.9), (-1.0, 1.7)), ((-1.2, d0), (-7.2, -5.2), (c + 3.6, c + 6.6)),
+                    ((d0, d1), (-7.2, -4.4), (c + 5.0, c + 6.6)), ((d1, L), (-7.2, -5.2), (c + 3.6, c + 6.6)), ((-1.2, L), (-5.2, 5.2), (c + 6.4, c + 8.0))):
+        out.append(frame_box(log, x, y, z))
+    a, b = ns['BEAM']
+    out += [frame_box((a[0], a[1], math.atan2(b[1] - a[1], b[0] - a[0])), (q * k / 4, q * (k + 1) / 4), (-1.1, 1.1),
+                      (h - 1.6, h)) for q in [math.hypot(b[0] - a[0], b[1] - a[1])] for k in range(4)
+            for h in [a[2] + (b[2] - a[2]) * (k + 0.5) / 4 + 1.1]]
+    calls = record_calls(ns, ['clawed', 'boulder', 'giant'], ['rocks', 'small', 'trees'])
+    out.append(cyl(ns['BEE'], 3.3, (-1.0, 16.5)))
+    for (x, y, h, r, *_), _, _ in calls['clawed']:
+        z = ground(x, y)
+        out.append(cyl((x, y), round(r * 1.05, 2), (round(z - 1.0, 1), round(z + h * 0.75, 1))))
+    for (x, y, r, *_), _, _ in calls['boulder']:
+        z = ground(x, y)
+        out.append(cyl((x, y), round(r * 0.84, 2), (round(z - 1.0, 1), round(z + r * 1.0, 1))))
+    out.append(seg_box((16.4, -14.3), (25.6, -10.9), 0.75, (0.0, 1.7)))
+    out.append(cyl((9.5, 58.5), 5.6, (20.0, 55.0)))                    # the bole over the lair
+    for u in (-15.5, -12.6, 13.0, 16.2):                               # its roots' feet beside the mouth
+        out.append(cyl((round(8.0 + u * 1.05, 2), 44.3), 0.9, (-1.0, 9.0)))
     # the giants: bole, the earth their roots hold over the den, the outer roots down to the ground
-    calls = record_calls(ns, ['giant'], ['trees'])['giant']
-    for (den, zb, h, r, face, seed), kw, _ in calls:
+    for (den, zb, h, r, face, seed), kw, _ in calls['giant']:
         rd = kw.get('rd', 8.2)
         out.append(cyl((den[0], den[1]), round(r * 1.1, 1), (zb + 0.5, zb + 32.0)))
         out.append(cyl((den[0], den[1]), round(rd * 0.8, 1), (zb - 2.6, zb + 0.6)))
         for k in range(13):
             a = face + 0.42 + (math.tau - 0.84) * k / 12
             x, y = den[0] + rd * math.cos(a), den[1] + rd * math.sin(a)
-            fz = ns['ground_z'](x, y)
+            fz = ground(x, y)
             if fz < zb - 3 and walk(x, y) is None:
                 out.append(cyl((round(x, 2), round(y, 2)), 0.7, (round(fz - 1.0, 1), round((zb + fz) / 2 + 1.0, 1))))
     for x, y, h in ns_spruces(ns):
-        out.append(cyl((x, y), 0.9, (round(ns['ground_z'](x, y) - 1.0, 1), round(ns['ground_z'](x, y) + h * 0.5, 1))))
+        out.append(cyl((x, y), 0.9, (round(ground(x, y) - 1.0, 1), round(ground(x, y) + h * 0.5, 1))))
     # the seat: its pine, the floor, the rails, the ladder up to the floor's front edge
-    z = round(ns['ground_z'](41.0, -43.0), 2)
+    z = round(ground(41.0, -43.0), 2)
     seat = (41.0, -43.0, 0.35)
     floor = z + 12.68
     out += [cyl((41.0, -43.0), 1.5, (z - 1.0, z + 24.0)), frame_box(seat, (-4.5, 4.5), (-4.3, 4.4), (floor - 0.5, floor)),
@@ -6100,7 +6117,6 @@ def gawra_collision(objs, spec):
             frame_box(seat, (4.1, 4.5), (-4.0, 4.4), (floor, floor + 2.0)),
             frame_box(seat, (-4.5, -4.1), (-3.0, 4.4), (floor, floor + 2.0)),
             ladder_truss(seat, -1.6, -5.35, z, floor)]
-    out.append(box((-30.0, -28.0), (42.0, 48.0), (-1.0, 17.1)))  # a slot behind the rock's rim (tools/world_audit)
     return out
 
 
@@ -6110,24 +6126,33 @@ def ns_spruces(ns):
     return [(a[0], a[1], a[3]) for a, _, _ in calls if a[4] < 930]
 
 
+def gawra_cap(x, y):
+    """The lair is open to its back wall, the ledge's den to its floor: the banks over them do not lean in."""
+    return 0.0 if math.hypot(x - 8.0, y - 54.0) < 11.5 else 7.5 if math.hypot(x - 41.0, y + 20.0) < 9.5 else None
+
+
 PREPARED['world_bear_hollow_01'] = {
-    # Mroczna Puszcza, Gawra Czarnych Niedźwiedzi (duskwood_bearhollow, 21-27): the gorge's blind end with a fallen
-    # giant tree across it (one walks under it and along its mossy top), the root plate's arch over the main den, three
-    # dens under living giants, earth ramps up to the shelves and the trunk, a hunter's abandoned seat with a ladder.
-    # The origin is the floor's middle, the way in from the front; the bones are old and clean.
-    'art': 'gawra-czarnych/v01.glb', 'source': 'swiat.gawra-czarnych v01', 'prefix': 'gawra',
+    # Mroczna Puszcza, Gawra Czarnych Niedźwiedzi (duskwood_bearhollow, 21-27), v02: the gorge's blind end as the black
+    # bears' home: a giant's hollow trunk lying on the floor (walked through, a side door to the brook), the raided bee
+    # tree, the spring's fall with its fishing pool and picked fish, brambles, bears' prints; at the back the Elite's lair,
+    # an open mouth of rock under the oldest tree with wild combs under its brow. Two dens under living giants, earth
+    # ramps up both banks, a hunter's abandoned seat with a ladder. The origin is the floor's middle, the way in from the
+    # front. No blood; the bones are fish and old.
+    'art': 'gawra-czarnych/v02.glb', 'source': 'swiat.gawra-czarnych v02', 'prefix': 'gawra',
     'drop': ['world_bear_hollow_01__ref'],
-    'mats': dict(PREPARED_MATS, grzyb='Neon', grzyb2='Neon', ogien='Neon', deska='WoodPlanks', deska2='WoodPlanks',
-                 kora_s='Wood', kora_z='Wood', korzen2='Wood', drewno_j='Wood', prochno='Wood', liscie3='Grass',
-                 sciolka='Ground', sciolka2='Ground', ciemny='SmoothPlastic', trzon='SmoothPlastic',
-                 jagoda='SmoothPlastic', jagoda2='SmoothPlastic', szyszka='SmoothPlastic', huba='SmoothPlastic'),
-    'shadowless': ['gawra_grzyb', 'gawra_grzyb2', 'gawra_ogien', 'gawra_paproc', 'gawra_paproc2'],
-    'lights': [light((14.0, -40.3, 2.0), 18, 1.2, '#FF9E4D', lamp=False), light((-11.7, 8.9, 9.0), 16, 0.6, '#FFCC94', lamp=False)] + [
-        light(p, 10, 0.8, '#40FFDB', lamp=False) for p in [(-26.0, 3.5, 4.4), (-20.5, 18.5, 4.8), (21.5, 31.0, 5.3),
-                                                           (-7.5, 40.5, 5.0), (29.5, -12.5, 11.6)]],
-    'clusters': [
-        {'names': ['gawra_pnie'], 'gap': 0.2, 'split': 0.8, 'min': 1.6, 'minh': 1.0},
-    ],
+    'mats': dict(PREPARED_MATS, grzyb='Neon', grzyb2='Neon', ogien='Neon', miod='Neon', deska='WoodPlanks', deska2='WoodPlanks',
+                 kora_s='Wood', kora_z='Wood', korzen2='Wood', drewno_j='Wood', prochno='Wood', prochno2='Wood', prochno3='Wood',
+                 liscie3='Grass', liscie4='Grass', trawa2='Grass', sciolka='Ground', sciolka2='Ground', blotko='Ground',
+                 zwir='Pebble', zwir2='Pebble', skala_j='Slate', trzon='SmoothPlastic', jagoda='SmoothPlastic',
+                 jagoda2='SmoothPlastic', huba='SmoothPlastic', plaster='SmoothPlastic', plaster_c='SmoothPlastic',
+                 oczodol='SmoothPlastic', woda='Glass', woda2='Glass', piana='SmoothPlastic'),
+    'transparent': {'gawra_woda': 0.2, 'gawra_woda2': 0.25},
+    'shadowless': ['gawra_grzyb', 'gawra_grzyb2', 'gawra_ogien', 'gawra_paproc', 'gawra_paproc2', 'gawra_miod', 'gawra_woda',
+                   'gawra_woda2', 'gawra_piana', 'gawra_blotko', 'gawra_trawa2'],
+    'relief': {'names': ['gawra_grunt_p', 'gawra_grunt_t'], 'step': 2.5, 'cap': gawra_cap, 'down': 1.6},
+    'lights': [light((14.0, -40.3, 2.0), 18, 1.2, '#FF9E4D', lamp=False), light((8.0, 50.5, 7.0), 26, 1.4, '#FFC070', lamp=False),
+               light((-14.1, 8.9, 7.5), 18, 0.9, '#FFC27A', lamp=False), light((-18.6, -19.5, 7.0), 14, 0.8, '#FFB04D', lamp=False)] + [
+        light(p, 8, 0.6, '#40FFDB', lamp=False) for p in [(-3.4, 14.0, 2.3), (25.8, 31.0, 2.6), (-6.0, 41.0, 2.3)]],
     'collide_fn': gawra_collision,
 }
 # (end gawra-czarnych)

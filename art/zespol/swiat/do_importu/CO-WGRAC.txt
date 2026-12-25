@@ -636,3 +636,14 @@ Import 3D w Studio (podmienia dawny model o tej samej nazwie):
 Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Do wgrania stoi stary model;
 kolizje, światła i teren są już z nowego, więc plik trzeba wgrać przy tej samej aktualizacji. Cztery ozdoby
 z zestawu (drzewo, dwa głazy, krąg) znikają: nowy model ma własne.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25, Gawra Czarnych Niedźwiedzi v02)
+
+Import 3D w Studio (podmienia dawny model o tej samej nazwie):
+  world_bear_hollow_01.glb     Gawra Czarnych Niedźwiedzi (Mroczny Bór): wydrążony pień olbrzyma, przez który się przechodzi,
+                               splądrowana barć, wodospad i łowisko z ośćmi, otwarte leże Elity pod najstarszym
+                               drzewem; 30 549 trójkątów, 59 siatek (największa 2 184)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren (dno potoku) są już z v02,
+więc kod i plik wchodzą razem. Cztery ozdoby z zestawu znikają: nowy model ma własne.

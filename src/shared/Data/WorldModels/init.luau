@@ -1985,11 +1985,6 @@ table.insert(PLACEMENTS, {
 	-- 2026-12-23 (owner: no room in the places): enlarged so an Elite has its own circle at the back of the hollow, clear
 	-- of the bears' plaza by the way in
 	scale = 1.7,
-	-- two hollows high in the rocks a jump does not lead out of at this size (world_audit TRAP): filled up
-	fill = {
-		{ kind = "box", x = { 57, 60 }, y = { 39, 42 }, z = { 17.5, 18.8 } },
-		{ kind = "box", x = { -28, -23.5 }, y = { 47.5, 52 }, z = { 16.2, 23.2 } },
-	},
 	model = "world_bear_hollow_01",
 	map = "duskwood",
 	role = "camp",
@@ -1998,8 +1993,8 @@ table.insert(PLACEMENTS, {
 	-- 2026-12-24: the floor's patches lie -0.17 .. 0.1 round its zero: over the ground, not level with it (it flickered)
 	-- on the gorge floor's flat (Data/Terrain/duskwood, the open world only)
 	ground = { samples = { { -2, -26 }, { 0, -48 }, { 0, 0 }, { 0, -10 } }, sink = -0.18 },
-	-- (the ground up to the foot of the spruce outside the rocks)
-	pads = { { x = 57, y = -54, rIn = 3, rOut = 10, h = 14.5, material = "Grass" } },
+	-- (2026-12-25, v02: the earth is the terrain itself, Geo.relief: the banks, the brook's bed)
+	pads = {},
 	clear = 88,
 	persistent = false,
 	sites = { "bearHollow" },
