@@ -112,3 +112,13 @@ modelach**: skrzynia Brokka z wytłoczonym znakiem klanu, górą na okrągłej p
   komin z miejsca za plecami gracza (122 st.) stoi teraz między dwoma przejściami (30 st.). Przejście do Piaskowych Gniazd zostaje wolne.
 - **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** `CaveShapes`, `light.json` i `Ambience` bez zmian.
 - Liczby: 413 siatek, bez `fine` 335, 59 990 unikalnych trójkątów, światła ≤ 40.
+
+## Druga poprawka po krytyku (R07, sala 2)
+- **Lawa**: spływ na `chimney_02` ok. 1,4 raza szerszy, jasny rdzeń `egg` zajmuje 64 % szerokości (było 45 %), światło 2,0. Szczeliny w `seam` o 1/3 krótsze i węższe, rdzeń ciemniejszy (`egg_m`), światło 0,8 (zasięg 26).
+- **Kominy**: `bas_m` #605046 i `lip` #6E5A4A (o ton jaśniej i cieplej niż w pierwszej poprawce, daleko od dawnego beżu); lampy ciepłe (#DCC2AA) z przodu. `chimney_01` ma głębsze żłobienia i łamane krawędzie.
+- **Lewy pierwszy plan**: zamiast komina `organ_03` (niskie schodki kolumn) z ciemnymi głowicami (`paint`). Był tam komin z dymem: jeden emiter mniej.
+- **„Kość” po prawej** to żyła srebra z `CaveDress` (`OreVeins`, przy węźle rudy (-115, -26)), nie model. Zostaje, bo pokazuje rudę; w `seam` doszła bryła bazaltu, w której żyła siedzi.
+  **Po przesunięciu węzła albo `seam` poprawić bryłę.** Własne Boxy w `SOLID`, żeby przed rudą było wolne miejsce.
+- **Jasne pasy** nad lewymi kominami to kolumny `arch` przejścia 2–5, doświetlone lampą komina: lampa przesunięta, kolumny ciemne (`paint`).
+- Trójkąty oddały: tył wielkiego komina i dwóch prawych (przy skale), część obrzeża sadzawki, krótsze szczeliny.
+- **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** Liczby: 413 siatek, bez `fine` 335, 59 978 unikalnych trójkątów, światła ≤ 40.

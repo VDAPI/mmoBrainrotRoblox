@@ -105,7 +105,17 @@
 1.2,
 1.1,
 1.1
+],
+"paint": {
+"bas": [
+"#34343B",
+"Basalt"
+],
+"dust": [
+"#34343B",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/leze/cave_lair_arch_01.glb",
@@ -351,18 +361,18 @@
 7
 ],
 "c": "#FF6A24",
-"range": 34,
-"b": 1.5
+"range": 38,
+"b": 2.0
 },
 {
 "p": [
--9,
--17,
-32
+4,
+-19,
+25
 ],
-"c": "#CBC4C0",
+"c": "#DCC2AA",
 "range": 40,
-"b": 1.5
+"b": 1.6
 }
 ]
 },
@@ -382,13 +392,13 @@
 "lights": [
 {
 "p": [
--6,
+2,
 -16,
-13
+12
 ],
-"c": "#CBC4C0",
-"range": 40,
-"b": 1.1
+"c": "#DCC2AA",
+"range": 28,
+"b": 1.5
 }
 ]
 },
@@ -412,9 +422,9 @@
 15,
 12
 ],
-"c": "#CBC4C0",
+"c": "#DCC2AA",
 "range": 38,
-"b": 1.0
+"b": 1.1
 }
 ]
 },
@@ -463,18 +473,24 @@
 "lod": "fine"
 },
 {
-"glb": "art/zespol/jaskinie/leze/cave_lair_chimney_01.glb",
+"glb": "art/zespol/jaskinie/leze/cave_lair_organ_03.glb",
 "p": [
--157.31,
+-157.33,
 0,
 -74.93
 ],
 "rot": 88.0,
 "s": [
-1.1,
-0.79,
-1.1
+0.85,
+0.81,
+1.15
+],
+"paint": {
+"dust": [
+"#5B5550",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/leze/cave_lair_seam_01.glb",
@@ -497,8 +513,8 @@
 9
 ],
 "c": "#FF6A24",
-"range": 34,
-"b": 1.3
+"range": 26,
+"b": 0.8
 }
 ]
 },
