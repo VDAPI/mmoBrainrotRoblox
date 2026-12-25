@@ -27,9 +27,9 @@ czarnych płaszczyzn. Brzeg cypla to skalny próg schodzący w ziemię, a na obu
 ## Pliki
 - `build.py` (`--ver v02 --shots 1234 --samples 24 --pct 100`, `--no-render`; kadry 5–f są kontrolne), `v02.glb`, `v02_1..4.png`,
   `montage.py`, `v02_montaz.png`.
-- 31 927 trójkątów, 11 obiektów `latarnia_<element>`, znacznik `world_cape_lighthouse_01__ref`. W grze 64 siatki, największa 3,7 tys.
-  Ukryte ściany usuwa `drop_buried`.
-- Obrys x −65,8…71, y −64…78, wysokość od −27,6 (dno) do 91,2 (ryba). Linia wody z −13.
+- 31 940 trójkątów, 11 obiektów `latarnia_<element>`, znacznik `world_cape_lighthouse_01__ref`. W grze 64 siatki, największa 3,7 tys.
+  Ukryte ściany usuwa `drop_buried`. Żadna część nie wisi luzem (szczeliny ponad 0,12: 0).
+- Obrys x −65,8…71, y −64…78, wysokość od −28,3 (dno) do 91,2 (ryba). Linia wody z −13.
 
 ## Punkty (Blender)
 Droga (1,4, −64, −2,5), brama (1,4, −46,5), plac (4, −4) r 10, brama podwórza (−13,4, −14,5), schody na taras (4, 7,4 → 18,7),
