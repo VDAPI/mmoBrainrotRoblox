@@ -185,7 +185,8 @@ def lay_climb(n=5, seed=4, top=0.62, size=0.115, col=None, dense=1.0):
                 ph, pts = r.uniform(0, 6.28), []
                 for q in np.linspace(0, 1, 26):
                     sv = 0.13 + h * q
-                    pts.append(cv.px(a * cv.half_at(sv) * 0.93 + 0.055 * math.sin(ph + q * 7.0), sv))
+                    x0, x1 = lip(sv, cv.H) + 0.09, cv.half_at(sv) * 0.93
+                    pts.append(cv.px(math.copysign(x0 + (x1 - x0) * abs(a), a) + 0.050 * math.sin(ph + q * 7.0), sv))
                 branch(d, pts, 0.018 * k, GOLD_D, int(8 * dense), 0.115 * k, pl["M"], pl["MD"], budcol=GARNET)
                 for q, s in ((0.20, 1.0), (0.52, 0.80), (0.80, 0.55)):
                     x, y = pts[int(q * 25)]
@@ -236,16 +237,48 @@ def lay_mid_fold(amount, w=0.034, top=0.7, tint=None):
     return f
 
 
-def lay_inset(w=0.078):
-    """The inside of an inverted pleat in the middle of the underskirt: plain dark emerald from the hips to the hem. At rest a
-    narrow stripe with a gold edge, in the stride the whole wall of cloth between the legs, which then reads as the gown's own cloth."""
+COLS, LIPS, FINGERS = {}, (0, 0), ()  # set before painting: {piece: (its rows' V, the su of every point)}, the pleat's lips, the glove's grooves
+
+
+def columns(cv, name):
+    """For every texel the column of the piece's grid it lies on (a fraction between two of them)."""
+    vr, su = COLS[name]
+    fj = np.interp(cv.V[:, 0], vr, np.arange(len(vr)))
+    out = np.zeros_like(cv.su)
+    for y, j in enumerate(fj):
+        a = min(int(j), len(vr) - 2)
+        out[y] = np.interp(cv.su[y], su[a] * (1 - j + a) + su[a + 1] * (j - a), np.arange(su.shape[1]))
+    return out
+
+
+def lip(sv, H):
+    """Where the embroidered half begins at the height sv (su of the pleat's lip)."""
+    vr, su = COLS["underskirt"]
+    return float(np.interp(sv / H, vr, su[:, LIPS[1]]))
+
+
+def lay_pleat(hem=0.0):
+    """The modelled pleat between the embroidered halves and its narrow facings: the gown's emerald brocade, a quarter darker
+    towards its middle, with the shadow of its folds, edged in gold. Under `hem` the skirt's own border runs on across it."""
     def f(cv):
-        m = np.clip((w - np.abs(cv.su)) / 0.008 + 0.5, 0, 1)
-        g = np.exp(-((np.abs(cv.su) - w - 0.008) / 0.009) ** 2)
-        cv.img = cv.img * (1 - g[..., None]) + P.hexf(GOLD)[None, None, :] * g[..., None]
-        c = P.hexf(pal()["M"])[None, None, :] * 0.78 * (0.80 + 0.35 * cv.V)[..., None]
-        cv.img = cv.img * (1 - m[..., None]) + c * m[..., None]
-        cv.hgt = cv.hgt * (1 - m) - 0.3 * m
+        c = columns(cv, "underskirt")
+        a, b = LIPS
+        vr, su = COLS["underskirt"]
+        far = np.maximum(np.interp(cv.V, vr, su[:, a]) - cv.su, cv.su - np.interp(cv.V, vr, su[:, b]))  # over 0: on the embroidered halves
+        aa = 1.2 / cv.ppu
+        m = np.clip(0.5 - far / aa, 0, 1)
+        cord = np.exp(-((far - 0.010) / 0.010) ** 2)
+        cv.img = cv.img * (1 - cord[..., None]) + P.hexf(GOLD)[None, None, :] * cord[..., None]
+        old, hgt = cv.img.copy(), cv.hgt.copy()
+        cv.img = np.broadcast_to(P.hexf(pal()["M"])[None, None, :], cv.img.shape).copy()
+        S.lay_damask(0.30, 0.46, gold=0.0)(cv)  # no gold sprigs: over the knees they were pulled into streaks
+        shade = np.interp(c - a - 1, [-1, 0, 0.12, 1.0, 1.9, 2.4, 3.0, 3.6, 4.1, 5.0, 5.88, 6.0, 7.0], [1.0, 1.0, 1.0, 1.04, 0.74, 0.84, 0.75, 0.84, 0.74, 1.04, 1.0, 1.0, 1.0])
+        shade = shade * (0.78 + 0.22 * np.clip((0.95 - cv.V) / 0.55, 0, 1))  # and darker up between the thighs
+        cv.mul(shade)
+        k = m * np.clip((cv.sv - hem) / aa + 0.5, 0, 1)
+        img = cv.img
+        cv.img = old * np.where(m > 0.5, shade, 1.0)[..., None] * (1 - k[..., None]) + img * k[..., None]
+        cv.hgt = hgt * (1 - k) + cv.hgt * k
     return f
 
 
@@ -309,10 +342,25 @@ def lay_lattice(cell=0.235, gem=0.024):
     return f
 
 
-def lay_warm(k):
-    """The lace a little fuller: from 35 studs its openings mix with the thread, and it went grey."""
+HOLE = "#0E1A16"  # what is seen through the lace: the dark behind it
+
+
+def lay_openings(full="#FBF0D8"):
+    """The openings of the needle lace, cut deep: S.lay_lace_collar() paints them as a greenish grey a little darker than the
+    thread, and from the player's camera they read as dots. Every texel darker than the thread by more than the shading of the
+    pleats is an opening: it goes down to the dark behind, and the thread round it up to a full warm white."""
     def f(cv):
-        cv.img = cv.img * (1 - k) + P.hexf("#F0E3C4")[None, None, :] * k
+        thread = P.hexf(S.LACE)
+        green = P.hexf(S.LACE) * 0.30 + P.hexf(pal()["MD"]) * 0.70
+        # how far along the way from the thread to the green, whatever the shading: by the ratio red / green
+        q = cv.img[..., 0] / np.maximum(cv.img[..., 1], 1e-3)
+        a, b = thread[0] / thread[1], green[0] / green[1]
+        k = np.clip((a - q) / max(1e-3, a - b), 0, 1)
+        k = np.clip((k - 0.25) / 0.05, 0, 1)  # small and dark: larger, they greyed the collar from the player's camera
+        lum = cv.img.mean(axis=2) / thread.mean()
+        lit = P.hexf(full)[None, None, :] * np.clip(0.30 + 0.72 * np.maximum(lum, 0.62), 0, 1.03)[..., None]
+        cv.img = lit * (1 - k[..., None]) + P.hexf(HOLE)[None, None, :] * k[..., None]
+        cv.hgt = cv.hgt - 0.35 * k
     return f
 
 
@@ -390,21 +438,32 @@ def cell_rose(d, x, y, r):
     rose(d, x, y, r * 0.90, GOLD_L, LAWN, GOLD_D, GOLD_D, bold=1.2)
 
 
-def lay_points():
-    """A kid glove: three stitched lines on the back of the hand, the seams of the fingers."""
+def lay_fingers(knuckle=0.40):
+    """A kid glove: soft smooth skin, the grooves between the fingers up to the knuckles, a crease over each knuckle and the
+    three stitched points on the back of the hand."""
     def f(cv):
-        k = cv.ppu
+        c = columns(cv, "glove_Left")
+        up = np.clip((knuckle - cv.V) / 0.10, 0, 1)
+        g, lit = np.zeros_like(c), np.zeros_like(c)
+        for k in FINGERS:
+            g = np.maximum(g, np.exp(-((c - k) / 0.17) ** 2))
+            lit = np.maximum(lit, np.exp(-((np.abs(c - k) - 0.75) / 0.35) ** 2))
+        palm = np.exp(-((np.minimum(c, len(COLS["glove_Left"][1][0]) - 1 - c)) / 0.10) ** 2)
+        cv.mul((1 - 0.66 * g * up) * (1 + 0.10 * lit * up) * (1 - 0.30 * palm * up))
+        cv.hgt = cv.hgt - 0.9 * g * up
+        back = (c > 3.7) & (c < 10.3)
+        for v, w, x in ((0.205, 0.011, 0.16), (knuckle + 0.015, 0.020, 0.12)):  # the joints
+            cv.mul(1 - x * np.exp(-((cv.V - v - 0.012 * np.cos((c - 6) * math.pi)) / w) ** 2) * back)
+        k_ = cv.ppu
+        vr, su = COLS["glove_Left"]
 
         def draw(d):
-            for i in range(-12, 13):
-                su = i * 0.058
-                d.line((*cv.px(su, 0.02), *cv.px(su * 0.97, 0.20 - 0.02 * (i % 2))), fill=c8("#6E5230"), width=max(2, int(0.009 * k)))
-            for a in (-0.75, -0.25, 0.25, 0.75):
-                for o in (-0.055, 0.0, 0.055):
-                    for n in range(9):
-                        sv = 0.23 + n * 0.022
-                        d.line((*cv.px(a * cv.half_at(sv) + o, sv), *cv.px(a * cv.half_at(sv) + o, sv + 0.013)), fill=c8(GARNET), width=max(2, int(0.011 * k)))
-        cv.overlay(draw, relief=-0.4)
+            for k in FINGERS:
+                x = [cv.px(float(np.interp(v, vr, su[:, k])), v * cv.H) for v in np.linspace(knuckle + 0.05, knuckle + 0.24, 7)]
+                d.line(x, fill=c8("#8C7650"), width=max(2, int(0.016 * k_)))
+                for a, b in zip(x[::2], x[1::2]):
+                    d.line((*a, *b), fill=c8(GARNET), width=max(1, int(0.010 * k_)))
+        cv.overlay(draw, relief=0.3)
     return f
 
 
@@ -439,18 +498,19 @@ def styles(first=False):
         U.lay_band("edges", 0.10, SILK, GOLD, motif="diamonds", motif_col=GARNET, spacing=0.13, motif_size=0.24), U.lay_band_shadows([(0.022, hem)], edges=0.10), U.lay_hem_wear(0.3, 0.05, 43), cap])
     st["underskirt"] = dict(silk, fold_amount=0.20, density=1.05, layers=[
         S.lay_damask(0.24, 0.20, col=SILK_L), S.lay_silk(0.30, 0.07), lay_climb(6, 4, 0.60, 0.100),
-        U.lay_band("bottom", 0.085, GARNET, GOLD, motif="diamonds", motif_col=GOLD_L, spacing=0.12, motif_size=0.26, offset=0.02), U.lay_hem_wear(0.25, 0.05, 47), lay_inset(), cap])
+        U.lay_band("bottom", 0.085, GARNET, GOLD, motif="diamonds", motif_col=GOLD_L, spacing=0.12, motif_size=0.26, offset=0.02), U.lay_hem_wear(0.25, 0.05, 47), lay_pleat(hem=0.112), cap])
     pan = dict(velvet, col=MD) if first else dict(silk)
     st["panel"] = dict(pan, fold_amount=0.20, density=1.0, layers=[
         S.lay_damask(0.36, 0.40, col=ML if first else "#B89558", gold=0.0 if first else 0.55), S.lay_silk(0.42, 0.06) if not first else lay_velvet_nap(), lay_pleat_dark((-0.50, 0.50)),
         U.lay_band("bottom", 0.150, M if not first else GARNET_D, GOLD, motif="dots", motif_col=GOLD_D, lines=2, spacing=9.0, offset=0.02), lay_garland(0.095, 0.052, 0.27),
         U.lay_band("edges", 0.075, M if not first else SILK, GOLD, motif="dots", motif_col=GOLD_L, spacing=0.11, motif_size=0.20),
-        U.lay_band_shadows([(0.02, 0.15)], edges=0.075), lay_arms(1.24 if first else 1.62, 0.40 if first else 0.46, not first), U.lay_hem_wear(0.25, 0.05, 49), lay_mid_fold(0.60, 0.030, 0.36), cap])
+        U.lay_band_shadows([(0.02, 0.15)], edges=0.075), lay_arms(1.24 if first else 1.78, 0.40 if first else 0.414, not first), U.lay_hem_wear(0.25, 0.05, 49), lay_mid_fold(0.60, 0.030, 0.36), cap])
     st["lining"] = dict(col=SILK_D, weave=0.0, slub=0.0, mottle=0.07, fold_amount=0.24, edge_light=0.0, layers=[S.lay_silk(0.22, 0.10)])
     st["panel_in"] = dict(col=GARNET_D, weave=0.0, slub=0.0, mottle=0.07, fold_amount=0.2, edge_light=0.0, layers=[S.lay_damask(0.24, 0.25, col=GARNET)])
-    st["under_in"] = dict(col=LAWN_D, weave=0.04, slub=0.03, mottle=0.06, fold_amount=0.2, edge_light=0.0, layers=[lay_inset(0.12)])
-    st["lace"]["layers"] = st["lace"]["layers"][:-1] + [lay_warm(0.22), lay_fan_wires(), cap]
-    st["lace_cuff"] = dict(st["lace_cuff"], layers=[S.lay_lace(12, band_=0.5), cap])
+    st["under_in"] = dict(col=LAWN_D, weave=0.04, slub=0.03, mottle=0.06, fold_amount=0.2, edge_light=0.0, layers=[
+        U.lay_band("bottom", 0.085, GARNET, GOLD, motif="diamonds", motif_col=GOLD_L, spacing=0.12, motif_size=0.26, offset=0.02), lay_pleat(hem=0.112)])  # in the pleat both sides are seen: the same
+    st["lace"]["layers"] = st["lace"]["layers"][:-1] + [lay_openings(), lay_fan_wires(), cap]
+    st["lace_cuff"] = dict(st["lace_cuff"], layers=[S.lay_lace(12, dark="#040A08", band_=0.5), cap])
     st["stand"] = st["band"]
     st["ribbon"] = dict(col=GARNET, weave=0.02, mottle=0.08, fold_amount=0.0, relief=0.6, density=0.9, layers=[
         S.lay_braids([[(-1, 0.13), (1, 0.13)], [(-1, 0.87), (1, 0.87)]], 0.018),
@@ -470,7 +530,9 @@ def styles(first=False):
     st["book_spine"] = dict(kind="leather", col=GARNET, density=1.2, layers=[U.lay_scuffs(0.08, 73)])
     st["pages"] = dict(col=LAWN, weave=0.0, mottle=0.05, fold_amount=0.0, density=0.9, layers=[lay_pages])
     st["fan"] = dict(col=LAWN, weave=0.0, mottle=0.04, fold_amount=0.0, density=1.4, layers=[lay_fan])
-    st["glove"] = dict(kind="leather", col="#A98450", density=1.0, layers=[lay_points(), U.lay_scuffs(0.08, 73), S.lay_braids([[(-1, 0.93), (1, 0.93)], [(-1, 0.80), (1, 0.80)]], 0.018)])
+    kid = dict(col="#C8BA9A", weave=0.0, slub=0.0, mottle=0.05, fold_amount=0.0, relief=0.5, edge_light=0.0)
+    st["glove_thumb"] = dict(kid, density=0.8, layers=[lambda cv: cv.mul(0.82 + 0.20 * np.clip((1 - cv.V) / 0.8, 0, 1))])
+    st["glove"] = dict(kid, density=1.0, layers=[lay_fingers(), S.lay_braids([[(-1, 0.93), (1, 0.93)], [(-1, 0.80), (1, 0.80)]], 0.018)])
     boot = "#4B3325"
     st["boot"] = dict(kind="leather", col=boot, layers=[U.lay_scuffs(0.14, 79)])
     st["boot_shaft"] = dict(col=boot, weave=0.0, mottle=0.10, fold_amount=0.0, relief=0.4, layers=[U.lay_scuffs(0.12, 81), U.lay_creases(6, 0.8, 83, 0.14), U.lay_sewn_seams((-0.5, 0.5), 0.72, 1.12)])

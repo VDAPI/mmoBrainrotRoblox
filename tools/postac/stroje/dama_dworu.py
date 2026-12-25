@@ -22,8 +22,10 @@ Versions (the code is the last one's; the earlier ones: git):
   v1a  one round fan of lace, an emerald panel with a champagne rose
   v1b  two shells of lace with a low middle, a champagne panel with an emerald rose
   v2   the chosen one finished
+  v3   after the critic: the pleat between the legs is modelled and hangs in an arc, the back panel lifts as one sheet, gloves
+       with fingers, darker openings in the lace, the skirt falls over the knees in the saddle
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/dama_dworu.py --templates DIR --out DIR --variant v2
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/dama_dworu.py --templates DIR --out DIR --variant v3
      [--shots front,back,...] quick views only [--cam] [--checks]  [--only widoki,...] [--no-render] [--lord v3_szlachcic.glb]
      env GLOWA_LIB = a folder with scipy (the head and the hairstyles)
 """
@@ -43,6 +45,7 @@ if os.environ.get("GLOWA_LIB"):
 import bpy  # noqa: E402,I001
 from mathutils import Matrix, Vector  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
+from mathutils.kdtree import KDTree  # noqa: E402
 
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -58,7 +61,7 @@ import uczen_akademii as U  # noqa: E402
 from uczen_akademii import G, K, Piece, X, Y, Z, interp, lerp, ss, torso_w  # noqa: E402
 
 ATLAS = K.ATLAS
-VARIANT = "v2"
+VARIANT = "v3"
 ALL = ("rest", "walk", "walk2", "run", "run2")
 FIX = U.w_fixed
 mirror = D.mirror
@@ -123,10 +126,17 @@ def on_skirt(t, z, out=0.0, fold=None):
 
 
 BAND = ((0.24, 0.045), (0.50, 0.045))  # how wide the cloth passes from one leg to the other: in front, behind; at the hips, at the hem
-SHIN = (0.22, 0.60)  # how much of it follows the shins: in front, behind (a kicked back boot lifts the hem)
+SHIN = (0.50, 0.60)  # how much of it follows the shins: in front, behind (a kicked back boot lifts the hem)
 
 
-def skirt_w(p):
+def top4(w):
+    """The game keeps four bones to a point: the same choice as in the export, so that settle() sees what the game shows."""
+    q = sorted(((b, v) for b, v in w.items() if v > 1e-3), key=lambda kv: -kv[1])[:4]
+    t = sum(v for _, v in q)
+    return {b: v / t for b, v in q}
+
+
+def skirt_w(p, back=None, shin=None):
     """The skin of every sheet of the skirt: the weights of the gown's surface where the ray from the axis meets it, so that
     two sheets one over the other move as one cloth."""
     a, b, cy, _ = sk(p.z)
@@ -137,10 +147,31 @@ def skirt_w(p):
     front = ss(0.10, -0.35, d.y)
     k = 0.20 * ss(0.3, 0.85, abs(d.x)) * (1 - front)
     low = ss(-0.40, -0.95, p.z)  # lower down the boots stand close to the middle: the cloth between them is narrow
-    w = K.w_trunk(q, lerp(lerp(*BAND[1], low), lerp(*BAND[0], low), front), lerp(SHIN[1], SHIN[0], front))
+    w = K.w_trunk(q, lerp(lerp(*(back or BAND[1]), low), lerp(*BAND[0], low), front), lerp(shin or SHIN[1], SHIN[0], front))
     out = {b_: v * (1 - k) if "Leg" in b_ else v for b_, v in w.items()}
     out["LowerTorso"] = out.get("LowerTorso", 0.0) + sum(v * k for b_, v in w.items() if "Leg" in b_)
-    return out
+    return top4(out)
+
+
+PANEL_BAND = (0.60, 0.55)  # the back panel passes from leg to leg over most of its width: it lifts as one sheet, without a crease
+
+
+PANEL_SHIN = (1.0, 0.60, 0.08, 0.45)  # its middle rises with the kicked back shin (or the boot comes through it), its edges like the gown
+
+
+def panel_w(p):
+    return skirt_w(p, PANEL_BAND, lerp(*PANEL_SHIN[:2], ss(*PANEL_SHIN[2:], abs(p.x))))
+
+
+def table_w(p, w):
+    """The skin of a sheet given point by point (rows x columns): the pleat's layers lie too close to tell them by place."""
+    pts = [q.copy() for row in p.rows for q in row]
+    flat = [v for row in w for v in row]
+    kd = KDTree(len(pts))
+    for i, q in enumerate(pts):
+        kd.insert(q, i)
+    kd.balance()
+    return lambda q: flat[kd.find(q)[1]]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -247,24 +278,58 @@ def gown():
                  double={"thick": 0.022, "style": "lining", "slot": "silk", "density": 0.40})
 
 
+# The pleat in the middle of the underskirt, from its right lip to its left one: (sideways, how deep it lies, the left leg's
+# share); the first and the last column are the edges of its emerald facings. At rest it is folded away behind the lips; in the stride the shares pull it out into the gown's side between the legs,
+# and the sideways steps stay as its folds. (The middle keeps close to x = 0: there the leading leg passes it.)
+PLEAT = [(-0.072, 0.0, 0.0), (-0.012, 0.0, 0.0), (-0.150, 0.092, 0.08), (0.006, 0.140, 0.24), (0.0, 0.180, 0.50), (-0.006, 0.140, 0.76), (0.150, 0.092, 0.92), (0.012, 0.0, 1.0), (0.072, 0.0, 1.0)]
+SIDE = [1.0, 0.80, 0.61, 0.43, 0.26, 0.11]  # the embroidered halves, from the tucked edge to the lip
+PLEAT_TOP = (-1.0, -0.20)  # over this height the pleat closes: at the thighs there is no room for it
+SAG = 0.45  # how much of the hips the pleat's middle keeps: its hem hangs in an arc instead of a straight line from foot to foot
+
+
 def underskirt():
-    """The embroidered front between the gown's edges, its sides tucked under them."""
-    C, rows, F = 15, [], []
+    """The embroidered front between the gown's edges, its sides tucked under them, an inverted pleat in its middle."""
+    cols = [(-u, None) for u in SIDE] + [(0.0, k) for k in range(len(PLEAT))] + [(u, None) for u in SIDE[::-1]]
+    rows, F, W_ = [], [], []
     for v in GV:
-        row, f2 = [], []
-        for i in range(C):
-            u = 2 * i / (C - 1) - 1
-            u = math.copysign(0.050 if abs(i - C // 2) == 1 else abs(u) ** 1.15, u) if i != C // 2 else 0.0  # close in the middle, where the cloth passes from leg to leg
+        row, f2, wr = [], [], []
+        for u, k in cols:
             z = lerp(-1.68 + 0.03 * u * u, 0.46, v)
-            t = -90 + u * (opening(z) + 15.0)
             f = 0.55 * math.cos(2 * math.pi * 3.0 * u) * ss(0.2, -0.6, z)
-            q = on_skirt(t, z, lerp(-0.055, -0.010, ss(-0.1, 0.35, z)), fold=-0.55 + 0.45 * f)
+            if k is None:
+                q = on_skirt(-90 + u * (opening(z) + 15.0), z, lerp(-0.055, -0.010, ss(-0.1, 0.35, z)), fold=-0.55 + 0.45 * f)
+                w = skirt_w(q)
+            else:
+                x, dp, s = PLEAT[k]
+                open_ = lerp(1.0, 0.12, ss(*PLEAT_TOP, z))
+                bell = 4 * s * (1 - s)
+                q = on_skirt(-90, z + 0.012 * bell, lerp(-0.055, -0.010, ss(-0.1, 0.35, z)), fold=-0.55 + 0.45 * f)
+                q += Vector((x * (open_ if 0 < k < len(PLEAT) - 1 else lerp(1.0, 0.25, ss(-1.0, 0.30, z))), dp * open_, 0))
+                w = {}
+                for side, m in (("Left", s), ("Right", 1 - s)):
+                    for b_, x_ in skirt_w(Vector((0.3 if side == "Left" else -0.3, q.y, z))).items():
+                        w[b_] = w.get(b_, 0.0) + x_ * m
+                keep = SAG * bell
+                sh = {}
+                for b_, x_ in w.items():  # the pleat's middle leaves the shins alone
+                    to = b_.replace("Lower", "Upper") if b_.endswith("LowerLeg") else b_
+                    sh[b_] = sh.get(b_, 0.0) + x_ * (1 - (bell if to != b_ else 0.0)) * (1 - (keep if "Leg" in b_ else 0.0))
+                    if to != b_:
+                        sh[to] = sh.get(to, 0.0) + x_ * bell * (1 - keep)
+                sh["LowerTorso"] = sh.get("LowerTorso", 0.0) + sum(x_ for b_, x_ in w.items() if "Leg" in b_) * keep
+                w = top4(sh)
+                f = 0.0
             row.append(q)
             f2.append(f)
+            wr.append(w)
         rows.append(row)
         F.append(f2)
-    return Piece("underskirt", "L2_Suknia", "silk", "underskirt", skirt_w, rows=rows, closed=False, fold=F, inside=Vector((0, 0.1, -0.5)),
-                 double={"thick": 0.018, "style": "under_in", "slot": "linen", "density": 0.28})
+        W_.append(wr)
+    p = Piece("underskirt", "L2_Suknia", "silk", "underskirt", skirt_w, rows=rows, closed=False, fold=F, inside=Vector((0, 0.1, -0.5)),
+              double={"thick": 0.018, "style": "under_in", "slot": "linen", "density": 0.45})
+    p.table, p.folded = W_, range(len(SIDE), len(cols) - len(SIDE))
+    p.weights = table_w(p, W_)
+    return p
 
 
 PU = [-1.0, -0.86, -0.70, -0.555, -0.50, -0.445, -0.24, -0.040, 0.0, 0.040, 0.24, 0.445, 0.50, 0.555, 0.70, 0.86, 1.0]
@@ -304,8 +369,7 @@ def panel(body_):
         rows.append(row)
         F.append([(2 * r - 1) * 0.9 for r in PR])
 
-    def wt(q):
-        return skirt_w(q)
+    wt = panel_w
     return Piece("panel", "L2_Suknia", "linen", "panel", wt, rows=rows, closed=False, fold=F, inside=Vector((0, 0.0, 0.0)),
                  double={"thick": 0.022, "style": "panel_in", "slot": "silk", "density": 0.35})
 
@@ -560,10 +624,60 @@ def jewel(name, c, o, r, wt, L, n=16):
 # L6
 
 
+# the glove's columns as (across, fore and aft) on its ring, from the middle of the palm forwards; FINGERS: the grooves between
+# the four fingers on the back of the hand and the one in the palm
+HAND = [(-1, 0.0), (-1, -0.55), (-0.55, -1), (0.45, -1), (1, -0.78), (1, -0.50), (1, -0.25), (1, 0.0), (1, 0.25), (1, 0.50), (1, 0.78), (0.45, 1), (-0.55, 1), (-1, 0.55)]
+FINGERS = (5, 7, 9)
+TIPS = {4: 0.030, 6: 0.0, 8: -0.004, 10: 0.034}  # the first and the last finger are shorter
+
+
+def hand(p):
+    """The kid glove with fingers: the same shell, its columns laid so that three of them sink between the fingers."""
+    rows = []
+    for j, row in enumerate(p.rows):
+        c = sum(row, Vector()) / len(row)
+        hx, hy = max(abs(q.x - c.x) for q in row), max(abs(q.y - c.y) for q in row)
+        k = ss(0.02, -0.16, c.z)
+        out = []
+        for i, (fx, fy) in enumerate(HAND):
+            d, best = Vector((fx * hx, fy * hy, 0)).normalized(), None
+            for a, b in zip(row, row[1:] + row[:1]):  # where the ray meets the ring
+                e, f = b - a, a - c
+                den = d.x * e.y - d.y * e.x
+                if abs(den) < 1e-9:
+                    continue
+                t, u = (f.x * e.y - f.y * e.x) / den, (f.x * d.y - f.y * d.x) / den
+                if t > 0 and -1e-6 <= u <= 1 + 1e-6:
+                    best = (t, a.z + e.z * u)
+            q = Vector((c.x + d.x * best[0], c.y + d.y * best[0], best[1]))
+            if i in FINGERS:
+                q -= d * 0.026 * k
+                q.z += 0.045 * (j == 0)
+            elif i in TIPS:
+                q += d * 0.012 * k
+                q.z += TIPS[i] * (j == 0)
+            out.append(q)
+        rows.append(out)
+    p.rows = rows
+    p.measure()
+
+
 def boots_gloves(body):
-    pcs = []
+    pcs, L = [], "L6_Buty"
     for p in D.boots_gloves(body):
-        if p.name.startswith(("boot", "glove")):
+        if p.name.startswith("boot"):
+            pcs.append(p)
+        elif p.name == "glove_Left":
+            hand(p)
+            pcs += [p, mirror(p)]
+            # the thumb lies along the first finger
+            row = min(p.rows, key=lambda r: abs(r[0].z + 0.15))
+            y0, x0 = min(q.y for q in row), sum(q.x for q in row) / len(row)
+            path = [Vector((x0 - 0.02, y0 + 0.045, 0.015)), Vector((x0 - 0.035, y0 - 0.012, -0.075)), Vector((x0 - 0.045, y0 - 0.022, -0.165)), Vector((x0 - 0.050, y0 - 0.006, -0.225))]
+            rows = [[c + Vector((math.cos(a) * w, math.sin(a) * w * 0.9, 0)) for a in [2 * math.pi * i / 6 for i in range(6)]] for c, w in zip(path[::-1], (0.044, 0.062, 0.064, 0.050))]
+            t = Piece("glove_thumb_Left", L, "leather", "glove_thumb", "LeftHand", rows=rows, closed=True, uvmode="norm", caps=(path[-1] - Z * 0.040, None), inside=path[2], share="thumb")
+            pcs += [t, mirror(t)]
+        elif p.name.startswith("glove_button"):
             pcs.append(p)
     return pcs
 
@@ -631,8 +745,9 @@ def settle(body, sheets, legs, rounds=22, cap=0.34):
                 print(f"  settle {p.name} {it}: worst {worst:.3f}, points {int((need > 0).sum())}, moved at most {moved.max():.3f}")
             if worst < 0.003:
                 break
-            step = need * 0.6
-            moved = np.minimum(moved + step, cap)
+            moved = np.minimum(moved + need * 0.6, cap)
+            for i in getattr(p, "folded", ()):  # the pleat stands between the legs, not over them: it goes with its lips
+                moved[:, i] = np.minimum(moved[:, i], moved[:, len(SIDE) - 1])
             # single points pushed out dented the cloth: the push fades out over the neighbours
             for _ in range(2):
                 pad = np.pad(moved, 1, mode="edge")
@@ -640,6 +755,8 @@ def settle(body, sheets, legs, rounds=22, cap=0.34):
             top = np.array([[ss(0.30, 0.02, q.z) for q in r] for r in base])
             p.rows = [[q + radial(q) * float(moved[j, i] * top[j, i]) for i, q in enumerate(r)] for j, r in enumerate(base)]
         p.moved = moved
+        if hasattr(p, "table"):
+            p.weights = table_w(p, p.table)
         p.measure()
 
 
@@ -716,8 +833,11 @@ def outfit(body):
             for i in range(C // 2 + 1):
                 a, b = row[i], row[C - 1 - i]
                 x, y = max(abs(a.x), abs(b.x)), (max if p is pn else min)(a.y, b.y)
+                if p is u and len(SIDE) <= i < C - len(SIDE):
+                    y = max(a.y, b.y)
                 row[i], row[C - 1 - i] = Vector((math.copysign(x, a.x) if i != C // 2 else 0.0, y, a.z)), Vector((math.copysign(x, b.x) if i != C // 2 else 0.0, y, b.z))
         p.measure()
+    u.weights = table_w(u, u.table)
     g2 = mirror(g)
     gw, uw = Q.surf_weights(g), Q.surf_weights(u)
 
@@ -740,20 +860,22 @@ def outfit(body):
     for nm, sh, t, top in (("drop", [u, g, g2], -90.0, "drop_pomander"), ("book", [g, u], -50.0, "book_spine"), ("fan", [g2, u], 230.0, "fan")):
         grp = [p for p in gd if p.name.startswith(nm)]
         c = sum((p.inside for p in grp), Vector()) / len(grp)
-        clear_skirt(body, grp, sh, Vector((0, -1, 0)) if nm == "drop" else radial(c))
+        clear_skirt(body, grp, sh, Vector((0, -1, 0)) if nm == "drop" else radial(c), 0.045 if nm == "drop" else 0.012)
         p = next(p for p in grp if p.name == top)
         pts = [q for r in p.rows for q in r] if p.kind == "grid" else p.verts
         zt = max(q.z for q in pts)
         hi = [q for q in pts if q.z > zt - 0.02]
         b = sum(hi, Vector()) / len(hi)
         a = girdle_pt(t, -0.055, 0.034)
+        if nm == "drop":  # the string starts on her right half, not over the pleat
+            a.x -= 0.065
         w0, w1 = both(a) if nm != "drop" else uw(a), p.weights(b)
 
         def between(q, a=a, b=b, w0=w0, w1=w1):  # from the girdle's weights to those of what hangs on it
             k = ss(a.z, b.z, q.z) if a.z != b.z else 1.0
             k = max(0.0, min(1.0, (a.z - q.z) / max(1e-3, a.z - b.z)))
             return {n: w0.get(n, 0.0) * (1 - k) + w1.get(n, 0.0) * k for n in {*w0, *w1}}
-        gd.append(hang(nm + "_chain", a, b, "L5_Pas", between, *((0.035, 0.022, 7, "pearl_string", "bone", Vector((0, -1, 0))) if nm == "drop" else (0.03, 0.015, 4))))
+        gd.append(hang(nm + "_chain", a, b, "L5_Pas", between, *((0.050, 0.022, 7, "pearl_string", "bone", Vector((0, -1, 0))) if nm == "drop" else (0.03, 0.015, 4))))
     gd += neck([al["bodice"], al["stomacher"]], pn)
     pcs = un + bd + [g, g2, u, pn] + sl + collar(K.head_bvh(body)) + gd + ft
     for p in pcs:
@@ -765,7 +887,8 @@ def outfit(body):
 
 TITLES = {"v1a": "Dama Dworu v1a - okragly wachlarz koronki, szmaragdowy bret z szampanska roza",
           "v1b": "Dama Dworu v1b - dwie muszle koronki z niskim srodkiem, szampanski bret ze szmaragdowa roza",
-          "v2": "Dama Dworu v2 - koronkowe muszle na zlotych drutach, bret Watteau z roza rodu, suknia rozcieta nad haftem"}
+          "v2": "Dama Dworu v2 - koronkowe muszle na zlotych drutach, bret Watteau z roza rodu, suknia rozcieta nad haftem",
+          "v3": "Dama Dworu v3 - koronkowe muszle na zlotych drutach, bret Watteau z roza rodu, suknia rozcieta nad haftem"}
 LAYER_NAMES = {
     "L1_Spodnia": "ponczochy, waskie rekawy, koronkowe mankiety",
     "L2_Suknia": "stan z karczkiem, gorset-klin, suknia rozcieta z przodu, haftowana spodnica, bret Watteau z roza rodu",
@@ -840,7 +963,7 @@ SHOTS.update({"front": ("rest", 0, 0.65, 6.2, 0.18), "three": ("rest", -38, 0.65
               "r2s": ("run2", 90, 0.65, 6.2, 0.18), "r2b": ("run2", 180, 0.65, 6.2, 0.18), "walkb": ("walk", 180, 0.65, 6.2, 0.18), "walks": ("walk", -90, 0.65, 6.2, 0.18), "walk0": ("walk", 0, 0.65, 6.2, 0.18),
               "sits": ("sit", -90, 0.65, 6.2, 0.18), "sitb": ("sit", 180, 0.65, 6.2, 0.18), "sitf": ("sit", -30, 0.65, 6.2, 0.18),
               "zchest": ("rest", -20, 1.45, 2.8, 0.12), "zbelt": ("rest", -30, 0.0, 2.6, 0.2), "zbelt2": ("rest", 35, 0.0, 2.6, 0.2), "zback": ("rest", 180, 1.5, 3.2, 0.3), "zcol": ("rest", 150, 2.1, 3.2, 0.3),
-              "zmot": ("rest", 180, -0.3, 3.4, 0.2), "zhem": ("rest", -15, -1.0, 3.0, 0.1), "ztop": ("rest", 180, 1.6, 3.6, 1.6), "zarm": ("rest", -75, 0.9, 2.6, 0.1)})
+              "zmot": ("rest", 180, -0.3, 3.4, 0.2), "zhem": ("rest", -15, -1.0, 3.0, 0.1), "ztop": ("rest", 180, 1.6, 3.6, 1.6), "zwall": ("run", -70, -0.6, 3.0, 0.1), "zwall2": ("run2", 70, -0.6, 3.0, 0.1), "zrose": ("run", 180, -0.2, 3.0, 0.25), "zrosew": ("walk", 180, -0.2, 3.0, 0.25), "zhand": ("run", -90, 0.6, 2.2, 0.1), "zhand2": ("rest", -35, -0.1, 2.4, 0.1), "zarm": ("rest", -75, 0.9, 2.6, 0.1)})
 
 
 def quick_shots(body, path, names, res=(440, 560)):
@@ -885,6 +1008,8 @@ def build(variant, templates, out, a):
     K.set_pose = KD.set_pose
     pcs = outfit(body)
     U.pal = T.pal
+    T.COLS = {p.name: (np.array(p.row_v), np.array(p.row_cum) - np.array(p.row_len)[:, None] / 2) for p in pcs if p.name in ("underskirt", "glove_Left")}
+    T.LIPS, T.FINGERS = (len(SIDE), len(SIDE) + len(PLEAT) - 1), FINGERS
     K.CFG.update({"bg": "#14251F", "shadow_prefixes": ("necklace", "brooch", "clasp", "drop", "book", "fan", "bow"), "shadow_rims": (), "receivers": ("L2_Suknia",),
                   "title_roblox": f"Dama Dworu {variant} - tylko mapy Roblox (kolor, normal, MR)"})
     sty = T.styles(first())
