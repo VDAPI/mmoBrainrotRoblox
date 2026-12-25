@@ -143,29 +143,8 @@ for _, chest in LIST do
 	byKey[chest.key] = chest
 end
 
--- The reworked outfits next to the `outfit_b_` ones. The other old outfits leave the game soon (wardrobe thread,
--- 2026-12-25), so a chest never gives them; once Data/Cosmetics marks those itself (`retiring`), this list goes.
-local REWORKED: { [string]: boolean } = {
-	outfit_warrior_bannerlord = true,
-	outfit_cleric_inquisitor = true,
-	outfit_cleric_dawnguard = true,
-	outfit_hunter_wolfpelt = true,
-	outfit_mage_warlock = true,
-	outfit_mage_autumn = true,
-	outfit_lc_wizard_star = true,
-	outfit_lc_shade_night = true,
-	outfit_lc_tailcoat_count = true,
-	outfit_lc_nightlord_black = true,
-	outfit_lc_wanderer_indigo = true,
-	outfit_lc_rose_starry = true,
-}
-
 return table.freeze({
 	list = LIST,
-	-- whether the outfit `id` stays in the game
-	outfitStays = function(id: string): boolean
-		return REWORKED[id] == true or string.sub(id, 1, 9) == "outfit_b_"
-	end,
 	get = function(key: string): Chest?
 		return byKey[key]
 	end,
