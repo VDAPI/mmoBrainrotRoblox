@@ -1340,6 +1340,8 @@ byMap.frostpeak_grotto = {
 		{ kind = "paint", points = { 34, -54, 26, -58, 20, -52 }, width = 6, material = "Slate" },
 		{ kind = "paint", points = { 47, -62, 39, -66, 33, -72 }, width = 8, material = "Ice" },
 		{ kind = "paint", points = { -6, -58, -2, -64, 6, -62 }, width = 5, material = "Glacier" },
+		-- jaskinie R09, last again: room for the harpies' tree opposite their chimney
+		{ kind = "niche", x = 3, z = 14, r = 7.5, h = 46 },
 	},
 }
 

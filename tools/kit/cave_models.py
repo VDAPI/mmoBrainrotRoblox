@@ -238,6 +238,10 @@ BOXES = {
     'cave_grotto_column_01': [(-5.6, -3.2, -1, 5.6, 3.2, 20), (-3.2, -5.6, -1, 3.2, 5.6, 20)],
     'cave_grotto_crag_01': [(-9.5, -2.5, -1, 9.5, 6, 14), (-6, -5.5, -1, 6, -2.5, 7)],
     'cave_grotto_curtain_01': [(-12.5, -7, -1, 12.5, 2, 20)],
+    'cave_grotto_curtain_02': [(-13.5, -7, -1, 12.5, 2, 20)],
+    # R09: the boat with the ice that holds her stern; the harpies' tree: its root, the trunk that rises, the rock it leans on
+    'cave_grotto_boatden_01': [(-24, -8, -1, -8, 11, 20), (-8, -5.6, -1, 18.5, 11, 14)],
+    'cave_grotto_roost_01': [(-19, -5, -1, -4, 7, 11), (-4, -2.4, -1, 5, 8, 14), (5, -3.6, -1, 21, 9, 14)],
     # the ways in and out: their middle stays free (32 and 29 wide)
     'cave_grotto_door_01': [(-26, -6.5, -1, -16.5, 6.5, 20), (16.5, -6.5, -1, 26, 6.5, 20)],
     'cave_grotto_fangs_01': [(-27, -7.5, -1, -15, 5, 15), (15, -7.5, -1, 27, 5, 15)],
