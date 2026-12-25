@@ -6,7 +6,8 @@
 --     well, palms and warm lights; its middle and the ground west of it stay free (people, a wagon stop);
 --   * Szlak Popiołu: basalt columns on the canyon's lips, fallen kings along the old royal road, robbed wagons, the
 --     basilisks' cauldron;
---   * Grobowce Pustyni: half-buried colonnades and obelisks, the sunken temple, the facades in the scarp (the great tombs
+--   * Grobowce Pustyni: half-buried colonnades and obelisks, the sunken temple, the facades in the scarp, a king's
+--     colossus sunk to the chest (the great tombs
 --     are Data/WorldModels desert_tombs);
 --   * Cytadela Lawy (its walls are Data/WorldModels lava_citadel_*): fire bowls and basalt teeth along the climb.
 
@@ -280,6 +281,77 @@ local function colonnade(
 		local wx, _, wz = WorldKit.worldOf(b, 0, 0, k * 9 - len / 2)
 		K.keep(wx, wz, gap / 2 + 6)
 	end
+end
+
+-- A king's colossus sunk to the chest and leaning, his fallen crown's blocks and a hand's fingers out of the sand.
+local function sunkenKing(K: LandKit.Kit, site: AreaTypes.Site)
+	local b = WorldKit.build(K.ctx, "SunkenKing", "statue", site.x, site.z, site.rot)
+	local bp = b.bp
+	local s = 5.6
+	bp:push(0, -5.2 * s, 0, -9, 0, 7)
+	bp:box(3.4 * s, 7 * s, 2.6 * s, 0, 5.5 * s, 0, o(STONE, "shell", { q = true }))
+	bp:box(5 * s, 1.7 * s, 2.9 * s, 0, 8.5 * s, 0, o(STONE, "shell", { q = true }))
+	bp:box(1.6 * s, 0.9 * s, 1.6 * s, 0, 9.6 * s, 0, o(STONE_DARK, "detail", { col = false }))
+	bp:box(2 * s, 2.3 * s, 2.1 * s, 0, 10.9 * s, 0, o(STONE, "shell", { q = true }))
+	bp:box(2.7 * s, 2.5 * s, 1.1 * s, 0, 10.7 * s, 0.7 * s, o(STONE_DARK, "detail", { col = false })) -- the headcloth
+	bp:box(2.3 * s, 0.5 * s, 2.4 * s, 0, 12.2 * s, 0, o(Props.gold, "detail", { col = false }))
+	for _, side in { -1, 1 } do
+		bp:box(
+			0.5 * s,
+			0.14 * s,
+			0.1 * s,
+			side * 0.5 * s,
+			11.2 * s,
+			-1.07 * s,
+			o(WorldKit.dark, "detail", { col = false })
+		)
+		bp:rbox(
+			1.1 * s,
+			4 * s,
+			1.1 * s,
+			side * 2.3 * s,
+			6.8 * s,
+			-0.4 * s,
+			-14,
+			0,
+			side * 9,
+			o(STONE, "detail", { col = false })
+		)
+	end
+	bp:box(0.4 * s, 0.8 * s, 0.35 * s, 0, 10.7 * s, -1.15 * s, o(STONE, "detail", { col = false }))
+	bp:box(1 * s, 0.12 * s, 0.1 * s, 0, 10.1 * s, -1.07 * s, o(WorldKit.dark, "detail", { col = false }))
+	bp:pop()
+	for k = 0, 3 do
+		local lx, lz = 19 + k * 3.1, -9 + (k % 2) * 0.8
+		bp:rbox(
+			2.4,
+			10 - math.abs(k - 1.5) * 2,
+			2.4,
+			lx,
+			WorldKit.gy(K.ctx, b, lx, lz) + 2.4,
+			lz,
+			-14,
+			0,
+			4,
+			o(STONE, "shell", { q = false })
+		)
+	end
+	for _, p in { { -20, -12, 4 }, { -13, -17, 3 }, { 10, -19, 3.4 } } do
+		bp:rbox(
+			p[3],
+			p[3],
+			p[3] * 1.4,
+			p[1],
+			WorldKit.gy(K.ctx, b, p[1], p[2]) + p[3] * 0.25,
+			p[2],
+			14,
+			p[1] * 5,
+			22,
+			o(STONE_DARK, "shell", { q = false })
+		)
+	end
+	table.insert(K.out, b)
+	K.keep(site.x, site.z, 32)
 end
 
 local function obelisks(K: LandKit.Kit)
@@ -599,6 +671,7 @@ local function emberlands(): LandGenRing.Gen
 
 		temple(K, S.sunkenTemple)
 		carvedTombs(K, S.carvedTombs)
+		sunkenKing(K, S.sunkenKing)
 		obelisks(K)
 		for i, c in
 			{

@@ -32,8 +32,8 @@ local DUSKWOOD: { [string]: Pack } = {
 	duskwood_cultvillage = { packs = 6, size = { min = 5, max = 8 }, radius = 65, points = 4, pause = 8 },
 	-- troll bands wading between the stilt huts
 	duskwood_swamp = { packs = 6, size = { min = 5, max = 8 }, radius = 50, points = 4, pause = 10 },
-	-- covens of witches with their troll (better drops: small; 2026-12-25: 6 for 5, three players emptied the marsh)
-	duskwood_witchmarsh = { packs = 6, size = { min = 4, max = 4 }, radius = 45, points = 3, pause = 8 },
+	-- covens of witches with their troll (better drops: small)
+	duskwood_witchmarsh = { packs = 5, size = { min = 4, max = 4 }, radius = 45, points = 3, pause = 8 },
 	-- bat swarms sweeping the plateau
 	duskwood_bloodcliffs = { packs = 4, size = { min = 6, max = 8 }, radius = 55, points = 4, pause = 4 },
 }
@@ -46,16 +46,17 @@ local COAST: { [string]: Pack } = {
 	coast_wreck = { packs = 4, size = { min = 4, max = 5 }, radius = 40, points = 3, pause = 8 },
 }
 
--- 2026-12-25: the grounds on the Ashen Wastes' own land (Data/Lands/emberlands; the square's have packs of their homes)
-local EMBERLANDS: { [string]: Pack } = {
-	-- basilisks crawling along the robbed caravans' road
-	ashen_ashroad = { packs = 4, size = { min = 4, max = 6 }, radius = 50, points = 4, pause = 8 },
-	-- mummies and scarabs between the tombs
-	ashen_tombs = { packs = 6, size = { min = 5, max = 7 }, radius = 55, points = 4, pause = 8 },
+-- 2026-12-25: the Wastes' grounds on their land (Data/Lands/emberlands), out of the reach of the square's own homes and
+-- patrols (Logic/AshenPatrol)
+local ASHEN: { [string]: Pack } = {
+	-- wyvern flocks and basilisks over the upland and through the canyon
+	ashen_ashroad = { packs = 5, size = { min = 4, max = 6 }, radius = 50, points = 4, pause = 8 },
+	-- processions of the dead between the buried colonnades
+	ashen_tombs = { packs = 6, size = { min = 5, max = 8 }, radius = 55, points = 4, pause = 8 },
 }
 
 local byArea: { [string]: Pack } = {}
-for _, region in { DUSKWOOD, COAST, EMBERLANDS } do
+for _, region in { DUSKWOOD, COAST, ASHEN } do
 	for id, pack in region do
 		byArea[id] = table.freeze(pack)
 	end

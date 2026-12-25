@@ -490,8 +490,8 @@ local LIST: { Types.ContractQuest } = {
 		level = 46,
 		category = "contract",
 		map = "ashen",
-		area = "ashen_flats",
-		objectives = { { type = "kill", n = 16, monster = "salamander", area = "ashen_flats" } },
+		area = "ashen_warcamp",
+		objectives = { { type = "kill", n = 26, monster = "ashOrc", area = "ashen_warcamp" } },
 		reward = { exp = 33972, gold = 204, marks = 6 },
 	},
 	{
@@ -500,7 +500,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_flats",
-		objectives = { { type = "kill", n = 16, monster = "wasteHyena", area = "ashen_flats" } },
+		objectives = { { type = "kill", n = 16, monster = "salamander", area = "ashen_flats" } },
 		reward = { exp = 35388, gold = 208, marks = 6 },
 	},
 	{
@@ -518,7 +518,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_flats",
-		objectives = { { type = "kill", n = 8, monster = "ashVulture", area = "ashen_flats" } },
+		objectives = { { type = "kill", n = 16, monster = "wasteHyena", area = "ashen_flats" } },
 		reward = { exp = 38301, gold = 216, marks = 6 },
 	},
 	{
@@ -527,7 +527,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_warcamp",
-		objectives = { { type = "kill", n = 27, monster = "ashOrc", area = "ashen_warcamp" } },
+		objectives = { { type = "kill", n = 14, monster = "ashVulture", area = "ashen_warcamp" } },
 		reward = {
 			exp = 39798,
 			gold = 220,

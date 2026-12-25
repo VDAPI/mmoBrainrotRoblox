@@ -9253,3 +9253,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 (właściciel: „przełącznik kobieta/mężczyzna”): `look.sex = "f"` (`Config.SexSwitch` włączony), brak pola = mężczyzna, stare postacie bez zmian. Twarze, brwi i fryzury każdej płci są osobne (`CharacterLook.choices`), kobieta nie ma brody; skóra, kolory, malunki, ozdoby i suwaki wspólne.
   Zmiana płci w oknie „Wygląd” kosztuje tyle co zmiana wyglądu. Przełącznik stoi w pasku tytułu okna nad zakładkami, bo na telefonie osobny rząd zabrałby miejsce kafelkom.
+## 2026-12-25 Kraina Żaru (większe Pustkowia, część wschodnia)
+- Pustkowia dostały własną ziemię: `emberlands` (`Data/Lands/emberlands`, 1424 x 2048 studów na wschód od kwadratu). Krawędź jest otwarta w dwóch miejscach, na północ i południe od Kuźnianej Góry; brama Głębokiej Kuźni zostaje w jej zachodniej ścianie.
+- Przeprowadziły się Szlak Popiołu (61–69, czarny płaskowyż z kanionem) i Grobowce Pustyni (teraz 63–70, całe południe) razem z modelem grobowców i kryjówką Elity II. Na końcu traktu stoi Cytadela Lawy (62–68, 2–4 graczy).
+- Do kanionu prowadzą trzy drogi: od karawanseraju, starym królewskim szlakiem z kwadratu i górą przez Czarną Dolinę. Trakt do Cytadeli jest bez potworów na 60 studów w obie strony; Żarowy Karawanseraj ma wolny dziedziniec na postacie i miejsce na wóz (`emberWagon`), jeszcze bez postoju.
+- Na ziemiach krain `MapTerrain.walkable` odrzuca grunt za krawędzią i przy lawie, więc grupy i surowce nie trafiają na szczyty skał. Pole `ragged` wydm (`Data/Terrain/Types`) łamie proste brzegi pola piasku.
