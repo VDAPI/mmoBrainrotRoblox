@@ -209,6 +209,28 @@ def lay_suede(amount=0.16, light=SUEDE_L, seed=6):
     return f
 
 
+def lay_boot(sole="#33231A"):
+    """The foot (V 0 the heel, 1 the toe; U round it, 0 at the sole's right edge, 0.5 under the instep's middle): a dark sole, a welt
+    with stitches, the leather going evenly darker down to it and over the toe. No patches: the points here are few and far apart."""
+    def f(cv):
+        k = cv.U * 13
+        low = np.clip(np.minimum(k, 12 - k), 0, None)  # points up from the sole on the nearer side (the face past the 12th is the sole)
+        n = noise(cv, 0.05, 9)
+        k = np.clip((6.0 - low) / 5.0, 0, 1)
+        cv.mul(1.10 - 0.34 * k)
+        cv.mul(1 - 0.16 * np.clip((cv.V - 0.70) / 0.30, 0, 1) - 0.12 * np.clip((0.16 - cv.V) / 0.16, 0, 1) + 0.05 * n)
+        mix(cv, np.clip((2.15 - low) / 0.25, 0, 1), sole)
+        cv.hgt = np.where(low < 2.1, cv.hgt - 0.3, cv.hgt).astype(np.float32)
+    return f
+
+
+def lay_ankle(height, amount=0.20):
+    """The shaft going evenly darker down to the ankle."""
+    def f(cv):
+        cv.mul(1 - amount * np.clip(1 - cv.sv / height, 0, 1) ** 1.3)
+    return f
+
+
 def lay_seams(lines, dark=0.55, light=1.24, stitch=BONE):
     """Curved seams: lines of (share of the half width, share of the height) points: a groove, a lit lip, saddle stitches."""
     def f(cv):

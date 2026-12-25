@@ -19,8 +19,9 @@ Versions (the code is the last one's; v1a / v1b by --variant):
   v1a  the antlers on the wreath
   v1b  the antlers on a carved yoke over the shoulders, only the wreath on the head
   v2   v1a finished
+  v3   the polish after the critic: a straight peplum over the seat, the skirt lapped behind, the front halves close to the thighs
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/lowczyni_jelenia.py --templates DIR --out DIR --variant v2
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/lowczyni_jelenia.py --templates DIR --out DIR --variant v3
      [--shots front,back,...] quick views only  [--cam] [--layers] [--only widoki,...] [--no-render] [--hair hair_k_crown]
      GLOWA_LIB = a folder with scipy
 """
@@ -59,7 +60,7 @@ from uczen_akademii import G, K, P, Piece, X, Y, Z, interp, lerp, ss, torso_w  #
 from wladca_nocy_kit import strip, stud, tube  # noqa: E402
 
 ATLAS = K.ATLAS
-VARIANT = "v2"
+VARIANT = "v3"
 dye = None  # a grey used in place of the skirt's wool when the dye mask is painted
 
 for _s, _q in (("linen", (0.92, 0.0, 0.0, 0.0)), ("fur", (0.95, 0.0, 0.0, 0.0)), ("leather", (0.66, 0.0, 0.0, 0.0)), ("bone", (0.55, 0.0, 0.0, 0.0)),
@@ -137,6 +138,8 @@ def under():
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
         # full linen sleeves, gathered at the shoulder and into the bracers, sagging a little over the elbow
         prof = [(0.28, 0.190, 0.212), (0.40, 0.205, 0.228), (0.52, 0.222, 0.248), (0.64, 0.236, 0.264), (0.78, 0.246, 0.270), (0.98, 0.240, 0.256), (1.18, 0.236, 0.250), (1.32, 0.238, 0.246)]
+        if sx > 0:  # through the bracer to the wrist: with the arm forward the skin showed between it and the hand
+            prof[0], prof[1] = (-0.015, 0.168, 0.200), (0.14, 0.186, 0.217)
         c = [Vector((sx * (0.957 - 0.55 * max(0, z - 1.37)), 0, z)) for z, _, _ in prof]
         rows, amps = [G.ring(cc, min(a, 0.262), b, 2.1, 14) for cc, (z, a, b) in zip(c, prof)], [0.0, 0.002, 0.004, 0.010, 0.018, 0.014, 0.012, 0.006]
         for z, inner in ((1.43, 0.80), (1.53, 0.79), (1.60, 0.75), (1.645, 0.71)):
@@ -217,7 +220,7 @@ def jerkin(body):
         a = eye(s, zs[-1])
         e = a + Vector((-s * 0.02, -0.035, -0.26 - 0.05 * s))
         pcs.append(tube([a, a + Vector((0, -0.045, -0.08)), e], 0.015, 3, f"lace_end_{'ab'[s > 0]}", L, "linen", "thong", torso_w, share="lace", inside=a.lerp(e, 0.5)))
-    # the tabs: eight scallops over the hips, the seams between them open
+    # the tabs: scallops in front and at the sides; behind one straight piece with a shallow V, well over the seat
     rows, C2 = [], 49
     for v in (0.0, 0.14, 0.45, 0.78, 1.0):
         row = []
@@ -225,7 +228,10 @@ def jerkin(body):
             u = i / (C2 - 1)
             t = -90 + 3 + 354 * u
             q = abs(2 * ((u * 8) % 1.0) - 1) if 0 < i < C2 - 1 else 1.0
-            hem = -0.12 + 0.13 * q ** 2.2 - 0.05 * max(0.0, math.sin(math.radians(t)))
+            d = abs(t - 90)
+            seat = 1 - ss(48, 88, d)
+            q = lerp(q, 0.45, seat)
+            hem = lerp(-0.12 + 0.13 * q ** 2.2 - 0.05 * max(0.0, math.sin(math.radians(t))), -0.345 + 0.0013 * d, seat)
             z = lerp(hem, 0.44, v)
             o = skirt_pt(t, z, 0.040 + 0.014 * (1 - q) - 0.012 * v - 0.016 * abs(math.cos(math.radians(t))) ** 3)
             row.append(o)
@@ -241,19 +247,21 @@ def jerkin(body):
 TZ = [-1.30, -0.86, -0.56, -0.26, 0.02, 0.24, 0.44]
 TA = [0.975, 0.875, 0.812, 0.752, 0.714, 0.704, 0.700]
 TB = [0.770, 0.715, 0.680, 0.636, 0.574, 0.512, 0.462]
+TF = [0.470, 0.465, 0.470, 0.490, 0.520, 0.505, 0.462]  # in front: close to the thighs, or the halves stand out in the saddle
 
 
 def skirt_pt(t, z, out=0.0):
-    x, y = G.se(math.radians(t), interp(z, TZ, TA) + out, interp(z, TZ, TB) + out, 2.35)
+    b = lerp(interp(z, TZ, TB), interp(z, TZ, TF), ss(0.0, -0.75, math.sin(math.radians(t))))
+    x, y = G.se(math.radians(t), interp(z, TZ, TA) + out, b + out, 2.35)
     return Vector((x, y + 0.02 * ss(0.2, -0.8, z), z))
 
 
 def skirt_w(p):
-    """Down from the hips the cloth goes with the thigh of its side (the halves are cut apart), behind a little less."""
+    """Down from the hips the cloth goes with the thigh of its side: cut apart in front, behind (the halves lapped) as one cloth."""
     up, free = ss(0.32, 0.62, p.z), ss(0.26, -0.34, p.z)
     k = (1 - up) * free
-    leg = k * lerp(0.96, 0.86, ss(0.0, 0.45, p.y))
-    left = ss(-0.10, 0.10, p.x) if p.z > -0.16 else float(p.x > 0)
+    leg = k * lerp(0.96, lerp(0.55, 0.86, ss(-0.34, -0.60, p.z)), ss(0.0, 0.45, p.y))  # over the seat more with the hips
+    left = ss(-0.30, 0.30, p.x) if p.y > 0 else ss(-0.10, 0.10, p.x) if p.z > -0.16 else float(p.x > 0)
     w = {"UpperTorso": up, "LowerTorso": 1 - up - leg, "LeftUpperLeg": leg * left, "RightUpperLeg": leg * (1 - left)}
     return {b: v for b, v in w.items() if v > 1e-4}
 
@@ -271,8 +279,8 @@ def skirt():
             u = i / (C - 1)
             hem = -1.02 + 0.16 * (1 - u) ** 5 + 0.36 * ss(0.36, 0.90, u) + 0.018 * math.sin(u * 17)
             z = lerp(hem, 0.42, v)
-            t = lerp(interp(z, TZ, [-58.0, -63.0, -68.0, -74.0, -80.0, -85.0, -87.5]), interp(z, TZ, [82.0, 84.0, 86.0, 88.0, 89.4, 90.0, 91.0]), u)
-            k = 0.060 * ss(0.25, -0.8, z) * skirt_fold(u, z)
+            t = lerp(interp(z, TZ, [-58.0, -63.0, -68.0, -74.0, -80.0, -85.0, -87.5]), interp(z, TZ, [101.0, 101.0, 101.0, 100.5, 99.0, 97.0, 95.0]), u)
+            k = 0.060 * ss(0.25, -0.8, z) * skirt_fold(u, z) * (1 - 0.85 * ss(0.72, 0.95, u))
             q = skirt_pt(t, z, k)
             row.append(q)
             f2.append(skirt_fold(u, z) * ss(0.40, -0.4, z))
@@ -322,6 +330,7 @@ def mantle(body, under_):
                 f *= 0.35
             q = Vector((x, y + 0.01, z))
             q += rad(q) * (0.030 * f * ss(1.55, 0.95, z))
+            q.y += 0.075 * ss(0.50, 0.15, abs(q.x)) * ss(1.12, 1.42, z) * ss(1.88, 1.70, z) * (q.y > 0)  # up under hair that hangs free
             row.append(q)
             f2.append(f * ss(1.6, 0.9, z))
         rows.append(row)
@@ -413,7 +422,7 @@ def cluster(c, o, n, r, name, layer, wt, seed, spread=1.0, flat=0.55):
     return pcs
 
 
-def leaves(base, d, face, ln, name, layer, wt, pairs=3, wd=0.060):
+def leaves(base, d, face, ln, name, layer, wt, pairs=3, wd=0.060, stem=0.0):
     """A rowan leaf: leaflets in pairs along a rib and one at the end; two-sided (Roblox draws one side of a face)."""
     pcs = []
     d = d.normalized()
@@ -441,6 +450,9 @@ def leaves(base, d, face, ln, name, layer, wt, pairs=3, wd=0.060):
     p.own_uv = uv
     p.W, p.H = 0.16, 0.30
     pcs.append(p)
+    if stem:  # what hangs free is tied by its stem, from `stem` below the base to the last leaflet
+        a, b = base - d * stem, base + d * ln * 0.80
+        pcs.append(tube([a, b], 0.011, 3, name + "_stem", layer, "linen", "leaf", wt, share="leaf", ends=False, inside=(a + b) / 2))
     return pcs
 
 
@@ -604,19 +616,19 @@ def ornaments(plates):
     pcs.append(disc(c, -Y, 0.125, "belt_disc", L, torso_w))
     for k, (dx, ln) in enumerate(((-0.05, 0.40), (0.06, 0.52))):  # the belt's ends, knotted behind the disc
         a = c + Vector((dx, 0.01, -0.09))
-        e = skirt_pt(-90 + dx * 90, -0.14 - 0.1 * k, 0.085)
-        pcs.append(strip(f"belt_end_{k}", L, "linen", "belt_end", hang_w(e) if False else belt_end_w, [e + Z * (0.30 - ln), (a + e) / 2 - Y * 0.045 - Z * (ln - 0.30) * 0.4, a], X, 0.085, 0.012, Vector((0, 0.3, 0)), share="belt_end"))
+        e = skirt_pt(-90 + dx * 90, -0.14 - 0.1 * k, 0.135)
+        pcs.append(strip(f"belt_end_{k}", L, "linen", "belt_end", hang_w(e) if False else belt_end_w, [e + Z * (0.30 - ln), (a + e) / 2 - Y * 0.085 - Z * (ln - 0.30) * 0.4, a], X, 0.085, 0.012, Vector((0, 0.3, 0)), share="belt_end"))
     # the antler knife at her left front, slanting back
     t = -47.0
     o = rad(belt_pt(t))
     h = belt_pt(t, 0.070, 0.02)
-    wt = hang_w(h)
+    wt = FIX(skirt_w(h))  # the hilt with the belt, the sheath hangs down to the thigh: in the saddle the hilt went into the hip
     ax = Vector((0.20, 0.10, -1.0)).normalized()
     n = o.cross(ax).normalized()
 
     def blade(name, slot, style, prof, share=None):
         rows = [[h + ax * d + n * (math.cos(q) * w) + o * (math.sin(q) * th) for q in [2 * math.pi * i / 6 for i in range(6)]] for d, w, th in prof]
-        return Piece(name, L, slot, style, wt, rows=rows, closed=True, uvmode="norm", caps=(h + ax * (prof[0][0] - 0.01), h + ax * (prof[-1][0] + 0.02)), inside=h + ax * (prof[0][0] + prof[-1][0]) / 2, share=share)
+        return Piece(name, L, slot, style, skirt_w if name == "knife_sheath" else wt, rows=rows, closed=True, uvmode="norm", caps=(h + ax * (prof[0][0] - 0.01), h + ax * (prof[-1][0] + 0.02)), inside=h + ax * (prof[0][0] + prof[-1][0]) / 2, share=share)
     pcs.append(blade("knife_sheath", "leather", "sheath", [(-0.04, 0.066, 0.036), (0.06, 0.062, 0.034), (0.26, 0.052, 0.030), (0.44, 0.030, 0.022)]))
     g = [h + ax * d + n * e + o * q for d, e, q in ((-0.03, 0.0, 0.0), (-0.13, 0.006, 0.0), (-0.23, 0.0, 0.004), (-0.33, -0.035, 0.012))]
     pcs.append(Piece("knife_grip", L, "bone", "tine", wt, rows=limb(g, lambda k: 0.040 + 0.010 * math.sin(math.pi * k * 2), 6), closed=True, uvmode="norm", caps=(g[0], g[-1] - ax * 0.025), inside=g[1]))
@@ -638,16 +650,16 @@ def ornaments(plates):
     pcs.append(Piece("pouch_toggle", L, "bone", "tine", wt, rows=G.lathe(c + o * 0.095 - Z * 0.03, u, [(0.014, -0.05), (0.022, 0.0), (0.012, 0.05)], 5), closed=True, uvmode="norm",
                      caps=(c + o * 0.095 - Z * 0.03 - u * 0.055, c + o * 0.095 - Z * 0.03 + u * 0.055), inside=c + o * 0.095 - Z * 0.03, share="toggle"))
     for k in range(3):
-        b = c + u * (0.075 * (k - 1)) + Z * 0.13 + o * 0.03
-        pcs += leaves(b, Z + u * 0.45 * (k - 1) + o * 0.35, (o + Z * 0.2).normalized(), 0.20 + 0.03 * (k == 1), f"herb_{k}", L, wt, 2, 0.045)
+        b = c + u * (0.070 * (k - 1)) + Z * 0.085 + o * 0.005
+        pcs += leaves(b, Z + u * 0.45 * (k - 1) + o * 0.35, (o + Z * 0.2).normalized(), 0.20 + 0.03 * (k == 1), f"herb_{k}", L, wt, 2, 0.045, 0.05)
     # rowan tied to the belt at her left back, and three bone toggles on red thongs at her right back
     t = 38.0
     o = rad(belt_pt(t))
     c = skirt_pt(t, 0.06, 0.13)
     wt = hang_w(c)
     pcs.append(tube([belt_pt(t, 0.02, -0.05), c + Z * 0.08], 0.018, 3, "sprig_cord", L, "linen", "thong", wt, share="lace", ends=False, inside=c + Z * 0.15 - o * 0.05))
-    pcs += leaves(c + Z * 0.10, -Z + X * 0.5, o, 0.34, "sprig_a", L, wt)
-    pcs += leaves(c + Z * 0.10, -Z - X * 0.6, o, 0.32, "sprig_b", L, wt)
+    pcs += leaves(c + Z * 0.10, -Z + X * 0.5, o, 0.34, "sprig_a", L, wt, stem=0.02)
+    pcs += leaves(c + Z * 0.10, -Z - X * 0.6, o, 0.32, "sprig_b", L, wt, stem=0.02)
     pcs += cluster(c - Z * 0.02, o, 8, 0.048, "sprig_rowan", L, wt, 4)
     for k, (t, ln) in enumerate(((128.0, 0.34), (134.0, 0.46), (140.0, 0.28))):
         a = belt_pt(t, 0.020, -0.05)
@@ -686,12 +698,12 @@ def boots(body):
             out.append(p)
     c = Vector((a.x, a.y + 0.025, 0))
     r = random.Random(4)
-    prof = [(g + 0.25, 0.264, 0.274, 0), (a.z + 0.10, 0.282, 0.290, 0), (-1.72, 0.300, 0.310, 1), (-1.62, 0.292, 0.300, 0), (-1.50, 0.316, 0.326, 1), (-1.38, 0.308, 0.318, 0), (-1.24, 0.330, 0.338, 0), (-1.10, 0.340, 0.348, 0)]
+    prof = [(g + 0.315, 0.262, 0.270, 0), (g + 0.29, 0.336, 0.338, 0), (a.z + 0.12, 0.322, 0.326, 0), (-1.72, 0.306, 0.316, 1), (-1.62, 0.292, 0.300, 0), (-1.50, 0.316, 0.326, 1), (-1.38, 0.308, 0.318, 0), (-1.24, 0.330, 0.338, 0), (-1.10, 0.340, 0.348, 0)]
     rows = []
     for k, (z, rx, ry, sag) in enumerate(prof):
         row = G.ring(Vector((c.x, c.y - 0.02 * ss(-1.6, -1.1, z), z)), rx, ry, 2.0, 14)
         for i, q in enumerate(row):
-            q.z += (0.026 * math.sin(i * 0.9 + k * 1.3) + r.uniform(-0.008, 0.008)) * (1 < k < 7)
+            q.z += (0.026 * math.sin(i * 0.9 + k * 1.3) + r.uniform(-0.008, 0.008)) * (2 < k < 8)
             q.x = max(q.x, 0.030)
         rows.append(row)
     out.append(Piece("shaft_Left", L, "leather", "shaft", K.w_foot("Left"), rows=rows, closed=True, inside=Vector((c.x, c.y, -1.5))))
@@ -786,12 +798,12 @@ def styles():
         M.lay_vine(lambda cv: [(-(cv.half_at(s) - 0.110), s) for s in np.linspace(0.10, cv.H * 0.93, 40)], 0.052, 0.110, T.JERKIN_L, T.JERKIN_D, seed=3, wear=0.10),
         M.lay_vine(lambda cv: [(cv.half_at(s) - 0.110, s) for s in np.linspace(0.10, cv.H * 0.93, 40)], 0.052, 0.110, T.JERKIN_L, T.JERKIN_D, seed=4, wear=0.10),
         Q.lay_edge(T.JERKIN_D, 0.034, 0.75, bottom=False, top=True, stitch=T.CREAM), cap])
-    st["tabs"] = dict(lea, density=0.95, layers=[T.lay_suede(0.13, T.JERKIN_L, 9), U.lay_scuffs(0.16, 73, T.JERKIN_L), T.lay_seams([[(-1 + k / 4, 0.0), (-1 + k / 4, 0.98)] for k in range(1, 8)], 0.35, 1.2, None),
-                                                  Q.lay_edge(T.JERKIN_D, 0.030, 0.75, edges=False, stitch=T.CREAM), lay_tab_marks, cap])
+    st["tabs"] = dict(lea, density=0.95, layers=[T.lay_suede(0.13, T.JERKIN_L, 9), U.lay_scuffs(0.16, 73, T.JERKIN_L), T.lay_seams([[(-1 + k / 4, 0.0), (-1 + k / 4, 0.98)] for k in (1, 2, 6, 7)], 0.35, 1.2, None),
+                                                  Q.lay_edge(T.JERKIN_D, 0.030, 0.75, edges=False, stitch=T.CREAM), lay_double_stitch, cap])
     st["skirt"] = dict(col=main, weave=0.0, slub=0.07, mottle=0.08, fold_amount=0.40, ridge=0.75, density=1.0, layers=[
         WL.lay_herring(T.WOOL_L if not dye else M_shade(1.5)), U.lay_creases(6, 0.3, 43, 0.10), T.lay_sprigs(0.262, 0.088, 0.262, T.CREAM_D), T.lay_tape(0.112, bottom=0.030, step=0.15),
         U.lay_hem_wear(0.35, 0.10, 5), cap])
-    st["skirt_in"] = dict(col="#3A2C22", weave=0.05, mottle=0.08, fold_amount=0.20, edge_light=0.0, layers=[])
+    st["skirt_in"] = dict(col="#A98D64", weave=0.07, mottle=0.10, fold_amount=0.26, edge_light=0.0, layers=[Q.lay_edge("#5E3F2A", 0.034, 0.75, stitch=T.CREAM)])
     st["mantle"] = dict(col=T.FAWN, weave=0.0, fold_amount=0.0, edge_light=0.0, density=1.42, layers=[T.lay_coat(), lay_soft_folds, T.lay_tape(0.086, bottom=0.022, edges=0.022, step=0.13)])
     st["mantle_in"] = dict(col="#A98C68", weave=0.0, mottle=0.12, fold_amount=0.2, edge_light=0.0, layers=[U.lay_scuffs(0.15, 91, "#C2AE90")])
     st["tail"] = dict(col=T.FAWN, weave=0.0, fold_amount=0, edge_light=0.0, density=1.5, layers=[T.lay_tail()])
@@ -809,8 +821,8 @@ def styles():
     st["berry"] = dict(col="#C2331C", weave=0.0, mottle=0.04, fold_amount=0, edge_light=0.0, density=1.6, layers=[T.lay_berry])
     st["leaf"] = dict(col=T.LEAF, weave=0.0, mottle=0.1, fold_amount=0, edge_light=0.0, density=1.6, layers=[T.lay_leaf])
     su = dict(kind="leather", col=T.SUEDE)
-    st["boot"] = dict(su, col="#6B4830", density=0.75, layers=[T.lay_suede(0.14, T.SUEDE_L, 12), U.lay_scuffs(0.2, 74), W.lay_road_dust(0.4, 0.25, 75, "#4B3A2C")])
-    st["shaft"] = dict(su, density=0.85, layers=[T.lay_suede(0.18, T.SUEDE_L, 14), T.lay_seams([[(0.0, 0.0), (0.0, 0.98)]], 0.5, 1.2, T.CREAM), U.lay_creases(9, 0.5, 66, 0.20), W.lay_road_dust(0.35, 0.22, 77, "#4B3A2C")])
+    st["boot"] = dict(su, density=0.75, layers=[T.lay_suede(0.06, T.SUEDE, 12), T.lay_boot()])
+    st["shaft"] = dict(su, density=0.85, layers=[T.lay_suede(0.10, T.SUEDE, 14), T.lay_seams([[(0.0, 0.0), (0.0, 0.98)]], 0.5, 1.2, T.CREAM), U.lay_creases(9, 0.4, 66, 0.14), T.lay_ankle(0.30), Q.lay_edge("#4B3322", 0.024, 0.7, stitch=T.CREAM)])
     st["bracer"] = dict(lea, col="#6A472E", density=1.35, layers=[T.lay_suede(0.10, T.JERKIN_L, 16), U.lay_scuffs(0.2, 75, T.JERKIN_L), Q.lay_edge(T.JERKIN_D, 0.030, 0.8, top=True, stitch=T.CREAM), lay_bracer_mark, cap])
     st["glove"] = dict(su, density=0.85, layers=[T.lay_suede(0.14, T.SUEDE_L, 18), U.lay_creases(7, 0.5, 73, 0.18), Q.lay_edge("#3F2A1C", 0.026, 0.8, top=True, stitch=T.CREAM)])
     st["sheath"] = dict(lea, col="#4A3122", density=1.3, layers=[U.lay_scuffs(0.2, 69), lambda cv: T.thread(cv, 0.62, 0.80)])
@@ -833,11 +845,11 @@ def lay_soft_folds(cv):
     cv.mul(1 + 0.13 * f * np.clip(1.15 - cv.V * 1.2, 0, 1) * np.clip((np.abs(t) - 0.35) / 0.2, 0.2, 1))
 
 
-def lay_tab_marks(cv):
-    """A tooled antler pair on the four tabs behind."""
-    for k in range(2, 6):
-        u = -1 + (k + 0.5) / 4
-        T.lay_tooled(u * cv.half_at(0.20), 0.185, 0.072)(cv)
+def lay_double_stitch(cv):
+    """A second sewn line over the hem's: a turned strip of leather."""
+    d = cv.sv - 0.098
+    cv.mul(1 - 0.40 * np.exp(-(d / 0.009) ** 2) + 0.20 * np.exp(-((d - 0.022) / 0.012) ** 2))
+    cv.hgt = cv.hgt - 0.4 * np.exp(-(d / 0.009) ** 2).astype(np.float32)
 
 
 def lay_bracer_mark(cv):
@@ -859,6 +871,32 @@ def lay_belt_end(cv):
 # outfit
 
 
+def ease(p, was, k=0.62):
+    """What the fit pushed out alone drags its neighbours along: a lone point's bent faces crossed their own lining."""
+    d = [[(q - o).length for q, o in zip(a, b)] for a, b in zip(p.rows, was)]
+    print("  eased", p.name, [(j, i, round(x, 3), [round(c, 2) for c in was[j][i]]) for j, row in enumerate(d) for i, x in enumerate(row) if x > 0.004][:12])
+    for _ in range(3):
+        d = [[max([d[j][i]] + [k * d[a][b] for a, b in ((j - 1, i), (j + 1, i), (j, i - 1), (j, i + 1)) if 0 <= a < len(d) and 0 <= b < len(d[0])]) for i in range(len(d[0]))] for j in range(len(d))]
+    for j, row in enumerate(p.rows):
+        for i, q in enumerate(row):
+            now = (q - was[j][i]).length
+            if d[j][i] > now + 1e-4:
+                q += rad(q) * (d[j][i] - now)
+
+
+def over(p, under_, gap):
+    """The piece's points at least `gap` outside the cloth under it."""
+    bvh = K.grid_bvh(under_)
+    for row in p.rows:
+        for q in row:
+            d = rad(q)
+            h = bvh.ray_cast(Vector((0, 0, q.z)) + d * 2.5, -d, 2.3)
+            if h[0] is not None:
+                r_ = 2.5 - h[3] + gap - Vector((q.x, q.y, 0)).length
+                if r_ > 0:
+                    q += d * r_
+
+
 def outfit(body):
     K.CFG["glow"], K.CFG["neon"] = [], []
     hb = K.head_bvh(body)
@@ -869,20 +907,31 @@ def outfit(body):
         fit(body, al["trousers_" + sd], ("LowerTorso", sd + "UpperLeg", sd + "LowerLeg"), rad_from(Vector((sx * 0.34, 0, 0))), 0.16, 0.0, ALL + ("sit",))
         for row, was in zip(al["trousers_" + sd].rows, old):  # in the crook of the sitting knee the parts overlap: no bulge for it
             for k, q in enumerate(row):
-                if was[k].y > 0.0 and (q - was[k]).length > 0.03:
-                    row[k] = was[k] + (q - was[k]).normalized() * 0.03
+                m = 0.03 if was[k].y > 0.0 else 0.06 if was[k].z > -0.2 else 9.0  # nor for the groin: the top edge came out through the skirt
+                if (q - was[k]).length > m:
+                    row[k] = was[k] + (q - was[k]).normalized() * m
         for row in al["trousers_" + sd].rows:  # room over the bent knee: the shin's corner stood out between the points
             for q in row:
                 k = ss(-1.24, -1.08, q.z) * ss(-0.66, -0.90, q.z)
                 c = Vector((sx * 0.34, 0.01, q.z))
                 q += (q - c) * (0.068 * k) - Y * (0.035 * k * (q.y < 0))
-        fit(body, al["sleeve_" + sd], (sd + "UpperArm", sd + "LowerArm"), rad_from(Vector((sx * 0.957, 0, 0))), 0.12, 0.0)
+        fit(body, al["sleeve_" + sd], (sd + "UpperArm", sd + "LowerArm", sd + "Hand"), rad_from(Vector((sx * 0.957, 0, 0))), 0.12, 0.0)
     fit(body, al["trousers_seat"], ("LowerTorso",) + LEGS, rad, 0.12, 0.004)
     fit(body, al["jerkin"], ("UpperTorso", "LowerTorso"), rad, 0.10, 0.0, ("rest",))
     sk = skirt()
+    was = [[q.copy() for q in row] for row in sk.rows]
+    over(sk, [al["trousers_seat"], al["trousers_Left"]], 0.050)  # its lining too: the trousers' top edge showed through under the tabs
     fit(body, sk, ("LowerTorso", "LeftUpperLeg", "LeftLowerLeg"), rad, 0.24, 0.0, ALL + ("sit",))
+    ease(sk, was)
     skirts = [sk, M.mirror(sk)]
+    for p, o in zip(skirts, (0.018, -0.026)):  # behind the left half laps over the right one
+        for row in p.rows:
+            for q in row:
+                q += rad(q) * (o * ss(0.34, 0.16, abs(q.x)) * ss(0.44, 0.20, q.z) * (q.y > 0))
+    over(al["tabs"], skirts, 0.026)
+    was = [[q.copy() for q in row] for row in al["tabs"].rows]
     fit(body, al["tabs"], ("LowerTorso", "LeftUpperLeg", "RightUpperLeg"), rad, 0.14, 0.0, ALL + ("sit",))
+    ease(al["tabs"], was)
     ma = mantle(body, un + je)
     pcs = un + je + skirts + [ma] + mantle_trims(ma, hb) + ornaments([al["jerkin"], al["shirt_torso"]]) + boots(body) + arms(body) + wreath()
     if yoke():
@@ -895,7 +944,7 @@ def outfit(body):
 
 
 TITLES = {"v1a": "Lowczyni Jelenia v1a - poroze na wiencu z kory i jarzebiny", "v1b": "Lowczyni Jelenia v1b - poroze na jarzmie na barkach",
-          "v2": "Lowczyni Jelenia v2 - poroze na wiencu, plaszcz ze skory jelonka z jasnym lustrem"}
+          "v3": "Lowczyni Jelenia v3 - poroze na wiencu, plaszcz ze skory jelonka z jasnym lustrem"}
 LAYER_NAMES = {
     "L1_Spodnia": "lniana koszula z marszczonymi rekawami, welniane spodnie",
     "L2_Kaftan": "skorzany kaftan wiazany czerwonym rzemieniem, tloczony, zabkowana baskina",
@@ -954,7 +1003,7 @@ def paint(pcs, density, mask=True):
     return albedo, height, np.clip((res[1] / np.maximum(res[0], 0.02) - 1.0) / (0x66 / 0x3A - 1.0), 0, 1)
 
 
-SHOTS = dict(M.SHOTS, drawb=("draw", 160, 0.65, 6.2, 0.18), drawf=("draw", -35, 0.65, 6.2, 0.18), zdraw=("draw", 170, 1.4, 3.0, 0.35), zdf=("draw", 0, 1.4, 1.6, 0.18), zdrawl=("draw", 90, 1.4, 3.0, 0.35), sitf=("sit", 0, 0.65, 6.2, 0.18), sits=("sit", 90, 0.65, 6.2, 0.18), sitb=("sit", 180, 0.65, 6.2, 0.18), zr2=("run2", 60, 0.9, 3.0, 0.7), zr2b=("run2", 160, 0.9, 3.0, 0.5), zrf=("run2", 5, 1.0, 2.4, 0.9), zrg=("run2", 100, 1.0, 3.0, 0.75), zknee=("run", 20, -0.8, 3.0, 0.2), sit3=("sit", 38, 0.65, 6.2, 0.18),
+SHOTS = dict(M.SHOTS, drawb=("draw", 160, 0.65, 6.2, 0.18), drawf=("draw", -35, 0.65, 6.2, 0.18), zdraw=("draw", 170, 1.4, 3.0, 0.35), zdf=("draw", 0, 1.4, 1.6, 0.18), zdrawl=("draw", 90, 1.4, 3.0, 0.35), sitf=("sit", 0, 0.65, 6.2, 0.18), sits=("sit", 90, 0.65, 6.2, 0.18), sitb=("sit", 180, 0.65, 6.2, 0.18), zr2=("run2", 60, 0.9, 3.0, 0.7), zr2b=("run2", 160, 0.9, 3.0, 0.5), zrf=("run2", 5, 1.0, 2.4, 0.9), zrg=("run2", 100, 1.0, 3.0, 0.75), zsitf=("sit", 25, 0.0, 2.8, 0.45), zsitb=("sit", 180, 0.0, 2.8, 0.2), zpouch=("rest", -75, 0.2, 1.5, 0.15), zpouch2=("rest", -30, 0.2, 1.5, 0.25), zbootb=("run", 170, -0.9, 2.8, 0.1), zboots=("rest", 75, -1.6, 1.9, 0.15), zcrot=("rest", 0, -0.1, 1.7, 0.1), zdl=("draw", 60, 1.4, 2.4, 0.6), zsit0=("sit", 0, -0.2, 2.8, 0.1), zsitl=("sit", -60, -0.2, 2.8, 0.2), zlin=("sit", -30, -0.2, 2.8, 0.05), zknee=("run", 20, -0.8, 3.0, 0.2), sit3=("sit", 38, 0.65, 6.2, 0.18),
              zmant=("rest", 180, 1.1, 2.9, 0.30), zhead=("rest", 180, 3.0, 3.2, 0.25), zheadf=("rest", -25, 3.0, 3.2, 0.10), zbootf=("rest", -30, -1.3, 2.4, 0.2), zarml=("rest", 70, 0.6, 2.4, 0.15),
              zchestf=("rest", 0, 1.2, 2.4, 0.08), zbeltb=("rest", 180, 0.0, 2.4, 0.2), high=("rest", 180, 1.1, 6.4, 0.70), highf=("rest", 0, 1.1, 6.4, 0.18))
 
@@ -1054,6 +1103,8 @@ def build(variant, templates, out, a):
                 shade[sl] = 0.80 + 0.20 * sb[sl]
             elif p.share and p.name not in ("skirt_Left",):
                 shade[sl] = 1.0
+            elif p.name == "skirt_Left" and rect == p.rect_in:  # the bake is of her standing: in the saddle the lining is seen
+                shade[sl] = 0.86 + 0.14 * sb[sl]
             elif slot == "linen":
                 shade[sl] = 0.68 + 0.32 * sb[sl] ** 0.8
     final = albedo * shade[..., None] * (1 - K.contact_shadows(pcs, objs, density))[..., None]
