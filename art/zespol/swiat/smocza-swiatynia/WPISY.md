@@ -11,14 +11,31 @@
 - **Czarny kafel**: dwa odcinki gzymsu miały w lewym przednim narożniku ten sam wierzch na jednej płaszczyźnie (z = 9,15). Odcinki
   teraz się stykają, nie nachodzą. Tak samo ostatni stopień i posadzka oraz luźne ciosy ścian.
 - `tube` przenosi ramę wzdłuż osi: w v01 pierścienie przeskakiwały przy pionie i część ścian żeber, rogów i szponów była
-  odwrócona do środka. Sigil i znak proporca: żebra w daszki zamiast poprzeczek (bez podobieństwa do krzyża).
-- 29 119 trójkątów, 33 siatki (największa `Swiatynia_zebro` 4 077), obrys −52…51 × −97…47. Nowe siatki: `Swiatynia_dz_<materiał>`.
+  odwrócona do środka. Sigil bez poprzeczek (bez podobieństwa do krzyża).
+- 30 097 trójkątów, 33 siatki (największa `Swiatynia_zebro` 4 151), obrys −52…52 × −97…47. Nowe siatki: `Swiatynia_dz_<materiał>`.
 - `teren.json`: grunt gry wokół miejsca w studach sztuki (zrzut `world_audit terrain=` nad nową podstawą); bruk i zaspy na nim leżą.
   Po zmianie `flats` albo `at` zrobić go od nowa.
 - Zmiany w danych (zatwierdzenie „wiring”): `ground.sink` 0,3 → −0,05 (bruk leży na śniegu; model 0,53 studa wyżej), `camp.gate`
   (0, −58) → (0, −64) (między parami żeber), `clears` dróżki (0, −82) r 18, ozdoba `zebra` na (−66, −50). Skala, `at`, `rot`, kręgi
   placu i Elity, `door`, kotwica zadania bez zmian.
 - Bruk i cienkie zaspy bez kolizji (najwyżej 0,55 nad śniegiem w sztuce). Rendery: `build.py [--cams 1,2,3,4]`, `montage.py v02`.
+
+### Druga runda (2026-12-25, po niezależnej krytyce 84/100)
+- **Smoki przy schodach**: ciało wisiało ok. 1,5 studa nad cokołem. Pierwszy zwój leży teraz w płycie (0,3), drugi na nim; grubszy
+  ogon, łapy leżą na płycie, pazury na jej krawędzi, skrzydła wychodzą z grzbietu.
+- **Smok bez głowy**: szyja wygięta do przodu z jasnym, postrzępionym przełomem; głowa leży pyskiem ku drodze i placowi, z oczodołem
+  i rozwartą paszczą (nowa kolizja).
+- **Wielkie rogi**: wyrastają pionowo z głębi bloku (cięcie 3 jednostki pod wierzchem), kamienny kołnierz i śnieg dookoła.
+- **Plac pomiotów od południowego wschodu**: łuski docięte do łuku, połamany krawężnik, zapadnięte płyty, pochylony kamień ze znakiem,
+  ułamane żebro i niski kręgosłup w śniegu na skarpie.
+- **Znak**: zamiast pierścienia z daszkami (przypominał runy) smok z profilu: łeb z okiem, rogami i kłem, ciało zwinięte w spiralę.
+  Ten sam kształt wszędzie (`sigil`), także na proporcach i w kręgu podwyższenia (były tam znaki podobne do run).
+- **Kontrola styku**: `build.py --styk` wypisuje grupy części bez podparcia, odkryte cięcia rur i prześwity pod bryłami. Poprawione
+  dzięki niej: ciosy górnej warstwy platformy, wyrostki filara, sople w paszczach i pod skrzydłem, grzebienie głów, bębny na
+  posadzce, odłamek skrzydła za platformą, końce żeber w kalenicy, szyje strażnic i rogi steli, łapy wyrma, rysy pazurów.
+  Zostają tylko blaski leżące 0,1 nad śniegiem (rowek medalionu Elity, jedna rysa).
+- 30 097 trójkątów, 33 siatki; koła 25,7 / 24,8, plac do Elity 18 bez zmian, najszersze wejście 27 (było 31: kamień i żebro stoją przy
+  końcach murów od skarpy).
 
 # v01 (2026-12-17)
 

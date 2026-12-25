@@ -14,7 +14,7 @@ d = ImageDraw.Draw(M)
 fb = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 20)
 fs = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 15)
 d.text((14, 9), f'Ruiny Smoczej Świątyni  {V}', font=fb, fill=(230, 236, 250))
-d.text((360, 12), f'Lodowe Szczyty (80–90) · siedziba smoczych pomiotów · w grze 155 × 216 × 116 studów · {int(TRIS):,} tri'.replace(',', ' '),
+d.text((360, 12), f'Lodowe Szczyty (80–90) · siedziba smoczych pomiotów · w grze 156 × 216 × 116 studów · {int(TRIS):,} tri'.replace(',', ' '),
        font=fs, fill=(170, 182, 210))
 for x, y, t in ((10, 50, '1  z głównej drogi (czerwony gracz: 5 studów)'), (8, 742, '2  miejsce Elity'), (436, 742, '3  sala z jajem'), (864, 742, '4  z góry')):
     w = d.textlength(t, font=fs)

@@ -3,7 +3,8 @@
 # w śniegu), kolumnada z filarów jak ułożone kręgi smoczego kręgosłupa, na wpół zawalona wielka sala, której
 # sklepienie to żebra jak klatka piersiowa smoka, na tylnej ścianie kamienna głowa i skrzydła, a pośrodku
 # na podwyższeniu ogromne, pęknięte kryształowe jajo świecące bursztynem. Paleniska z biało-niebieskim ogniem.
-#   /tmp/bpyenv/bin/python build.py [--no-render] [--ver v01] [--cams 1,2,3] [--pct 50] [--samples 28]
+#   /tmp/bpyenv/bin/python build.py [--no-render] [--styk] [--cams 1,2,3] [--pct 50] [--samples 28]
+#   --styk: wypisuje części, które nie dotykają podłoża ani sąsiadów, odkryte cięcia rur i prześwity pod bryłami
 # v02 (2026-12-24): droga procesyjna-kręgosłup od traktu do schodów, dwa brukowane place, kamienny wyrm wokół miejsca
 # Elity, płaskorzeźby i niskie misy zimnego ognia, strażnice-smoki przy drodze (`build_forecourt`); sigil bez poprzeczek.
 # 1 jednostka = 1 stud. Blender Z w górę, GLB eksportowany Y w górę. Środek (0,0,0) = poziom śniegu przed schodami.
@@ -22,12 +23,20 @@ R = random.Random(80906)
 TAU = math.tau
 
 # ---------------------------------------------------------------- akumulatory geometrii (po materiale)
+HELPERS = ('add', 'blk', 'spike', 'cyl', 'drift', 'jag', 'icicle', 'rubble', 'drum', 'mound', 'slab', 'sigil', 'prism_xz', 'lay', 'head')
+
+
 class Acc:
     def __init__(self):
         self.parts = {}            # mat -> [verts, faces]
+        self.els = []              # (verts, faces, mat, funkcja budująca): do kontroli styku i do skalowania posągów
 
-    def add(self, verts, faces, mat):
+    def add(self, verts, faces, mat, src=None):
         """mat: str albo funkcja(face_idx, normal, center) -> str"""
+        fr = sys._getframe(1)
+        while fr.f_code.co_name in HELPERS:
+            fr = fr.f_back
+        self.els.append((verts, faces, mat, src or f'{fr.f_code.co_name}:{fr.f_lineno}'))
         for fi, f in enumerate(faces):
             pts = [verts[i] for i in f]
             n = newell(pts)
@@ -85,6 +94,9 @@ def frame(T):
     return T, N, B
 
 
+CAPS = []      # końce rur: kontrola, czy cięcie nie wisi odkryte
+
+
 def tube(path, radii, sides=6, flat=(1.0, 1.0), tip=True, roll=0.0, side=None, caps=True):
     """Rura wzdłuż ścieżki; promień radii[j]; ostatni punkt = szpic gdy tip. Rama przenoszona wzdłuż osi (v01 przeskakiwała
     przy pionie: skręcone pierścienie i ściany odwrócone do środka); otwarte końce zaślepione."""
@@ -111,6 +123,9 @@ def tube(path, radii, sides=6, flat=(1.0, 1.0), tip=True, roll=0.0, side=None, c
         f.append([e + i for i in range(sides)])
     if caps:
         f.append(list(range(sides))[::-1])
+        fr = sys._getframe(1)
+        for q in ([v[:sides]] if tip else [v[:sides], v[e:e + sides]]):
+            CAPS.append((q, f'{fr.f_code.co_name}:{fr.f_lineno}'))
     return v, f
 
 
@@ -551,36 +566,64 @@ def jag(center, rad, mat, k=9, seed=0):
     MODEL.add(*hull(pts), mat)
 
 
-# ---------------------------------------------------------------- sigil (wymyślony: „zwinięty wyrm”)
-# otwarty pierścień (ciało), pionowy kręgosłup z dwiema parami żeber, dwa rogi, kieł u dołu
-SIGIL = [
-    [(math.cos(math.radians(a)), math.sin(math.radians(a))) for a in (-50, 25, 100, 175, 250)],
-    [(0, 0.75), (0, -0.75)],
-    [(-0.42, 0.12), (0, 0.42), (0.42, 0.12)], [(-0.36, -0.46), (0, -0.18), (0.36, -0.46)],   # żebra (daszki, nie krzyż)
-    [(0, 0.75), (-0.38, 1.12), (-0.5, 1.5)], [(0, 0.75), (0.38, 1.12), (0.5, 1.5)],
-]
+# ---------------------------------------------------------------- znak świątyni: zwinięty smok
+# Ciało zwinięte w spiralę od ogona w środku, u góry łeb z profilu (dwa rogi, oko, rozwarta paszcza, kieł), na grzbiecie
+# kolce. Jeden kształt wszędzie: słupy, cokoły, ściana, stela, proporce.
+def _sign():
+    v = [(.21, .98), (-.02, 1.16), (-.2, 1.12), (-.55, .98), (-.72, .99), (-.80, .84), (-.74, .76), (-.58, .77), (-.18, .72), (.16, .716),
+         (-.34, .90), (-.17, 1.02), (-.05, .96), (-.18, .86),                       # 10-13 oko (otwór)
+         (-.68, .60), (-.50, .50), (-.68, .52), (-.60, .41), (-.13, .55),           # 14 kieł, 15-18 żuchwa
+         (.50, 1.14), (.84, 1.44), (.40, 1.33), (.13, 1.40), (.30, 1.70), (-.05, 1.38)]   # 19-21, 22-24 rogi
+    f = [(1, 2, 11, 12), (2, 3, 10, 11), (3, 4, 5, 6, 7), (3, 7, 10), (7, 8, 13, 10), (8, 9, 12, 13), (9, 0, 12), (0, 1, 12), (6, 14, 7),
+         (8, 15, 18), (15, 16, 17), (15, 17, 18), (8, 18, 9), (0, 19, 21, 1), (19, 20, 21), (1, 22, 24, 2), (22, 23, 24)]
+    n, cy = 15, -0.2
+    ring = []
+    for i in range(n):                              # od szyi (80 stopni) wstecz do ogona
+        t = i / (n - 1)
+        a = math.radians(80 - 560 * t)
+        q = 560 * t / 360
+        r = 0.84 - 0.40 * q + (0.24 * max(0.0, 1 - 560 * t / 75) ** 2)
+        w = 0.135 * (1 - t) ** 0.55 + 0.012
+        ring.append((a, r, w))
+    prev = (0, 9)                                   # zewnętrzny, wewnętrzny brzeg
+    for i, (a, r, w) in enumerate(ring[1:], 1):
+        o, k = len(v), len(v) + 1
+        v += [((r + w) * math.cos(a), cy + (r + w) * math.sin(a)), ((r - w) * math.cos(a), cy + (r - w) * math.sin(a))]
+        f.append((prev[1], k, o, prev[0]))
+        if i in (1, 2, 3, 4, 5, 6, 7) and i != 1:     # kolce grzbietu
+            m = math.radians(80 - 560 * (i - 0.25) / (n - 1))
+            v.append(((r + w + .17) * math.cos(m), cy + (r + w + .17) * math.sin(m)))
+            f.append((prev[0], o, len(v) - 1))
+        prev = (o, k)
+    out = []
+    for q in f:
+        ar = sum(v[q[i]][0] * v[q[(i + 1) % len(q)]][1] - v[q[(i + 1) % len(q)]][0] * v[q[i]][1] for i in range(len(q)))
+        out.append(list(q) if ar > 0 else list(q)[::-1])
+    cnt = {}
+    for q in out:
+        for i in range(len(q)):
+            cnt[(q[i], q[(i + 1) % len(q)])] = 1
+    return v, out, [e for e in cnt if (e[1], e[0]) not in cnt]
 
 
-def sigil(center, normal, up, scale, width=0.16, depth=0.3, mat='sigil_lod'):
+SIGN = _sign()
+
+
+def sigil(center, normal, up, scale, depth=0.16, mat='sigil_lod', rim=None):
+    """Znak na ścianie; małe znaki bez ścianek bocznych (sama tarcza tuż przed licem)."""
     n = normal.normalized()
     u = (up - n * up.dot(n)).normalized()
     w = u.cross(n)
-    for stroke in SIGIL:
-        for (x0, y0), (x1, y1) in zip(stroke, stroke[1:]):
-            p0 = center + (x0 * w + y0 * u) * scale
-            p1 = center + (x1 * w + y1 * u) * scale
-            d = (p1 - p0)
-            L = d.length + width * scale
-            mid = (p0 + p1) / 2
-            dn = d.normalized()
-            side = n.cross(dn).normalized() * width * scale / 2
-            along = dn * L / 2
-            vs = []
-            for dd in (0, depth * scale):
-                for sa, ss in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-                    vs.append(mid + along * sa + side * ss + n * (dd - 0.05 * scale))
-            faces = [[4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]   # bez ukrytego dna
-            MODEL.add(vs, orient_out(vs, faces, mid + n * depth * scale * 0.4), mat)
+    rim = scale >= 0.74 if rim is None else rim
+    v2, faces, edges = SIGN
+    top = depth * scale if rim else 0.05
+    N = len(v2)
+    vs = [center + (x * w + (y - 0.1) * u) * scale + n * top for x, y in v2]
+    fs = [list(q) for q in faces]
+    if rim:
+        vs += [p - n * (top + 0.05) for p in vs]
+        fs += [[b, a, a + N, b + N] for a, b in edges]
+    MODEL.add(vs, fs, mat)
 
 
 def bezier(p0, p1, p2, p3, t):
@@ -625,13 +668,13 @@ def build_platform():
         if abs(x) < 13:
             continue
         z = R.choice([3.2, 6.0])
-        blk((x, y0 - 0.35 - 0.03 * (i % 6), z), (R.uniform(2.5, 4.5), 0.9, 2.5), R.choice(['kamien', 'kamien_ciemny', 'kamien_jasny']),
+        blk((x, y0 - 0.05 - 0.03 * (i % 6), z), (R.uniform(2.5, 4.5), 1.5, 2.5), R.choice(['kamien', 'kamien_ciemny', 'kamien_jasny']),
             snow=0.8)
     for side in (-1, 1):
         for i in range(10):
             y = R.uniform(y0 + 2, y1 - 2)
             z = R.choice([3.2, 6.0])
-            blk((side * (x1 + 0.35 + 0.03 * (i % 6)), y, z), (0.9, R.uniform(2.5, 4.5), 2.5),
+            blk((side * (x1 + 0.05 + 0.03 * (i % 6)), y, z), (1.5, R.uniform(2.5, 4.5), 2.5),
                 R.choice(['kamien', 'kamien_ciemny', 'kamien_jasny']), snow=0.8)
     # płyty środkowej alei (od schodów do podwyższenia)
     y = y0 + 0.4
@@ -706,7 +749,7 @@ def build_stairs():
 
 
 # ---------------------------------------------------------------- smocza głowa (posągi, ściana)
-def head(P, F, U, s, jaw=0.35, mat='posag', eyes='sigil_lod', horns=True, ice=True):
+def head(P, F, U, s, jaw=0.35, mat='posag', eyes='sigil_lod', horns=True, ice=True, snow=0.72, eye=1.0):
     F = F.normalized()
     S = U.cross(F).normalized()
     U = F.cross(S).normalized()
@@ -715,7 +758,7 @@ def head(P, F, U, s, jaw=0.35, mat='posag', eyes='sigil_lod', horns=True, ice=Tr
         return P + (F * x + S * y + U * z) * s
 
     def pm(fi, n, c):
-        if n.z > 0.72:
+        if n.z > snow:
             return 'snieg'
         if n.z < -0.45:
             return mat + '_ciemny' if mat in ('posag', 'zebro') else mat
@@ -744,23 +787,41 @@ def head(P, F, U, s, jaw=0.35, mat='posag', eyes='sigil_lod', horns=True, ice=Tr
     # rogi
     if horns:
         for y in (-1, 1):
-            path = [W(-0.7, 0.75 * y, 1.1), W(-2.0, 1.25 * y, 1.9), W(-3.3, 1.5 * y, 1.6), W(-4.1, 1.45 * y, 0.7)]
+            path = [W(-0.6, 0.7 * y, 0.9), W(-2.0, 1.25 * y, 1.9), W(-3.3, 1.5 * y, 1.6), W(-4.1, 1.45 * y, 0.7)]
             v, f = tube(path, [0.42 * s, 0.33 * s, 0.22 * s], side=S, sides=5, tip=True)
             MODEL.add(v, f, pm)
             spike(W(-1.2, 1.2 * y, 0.1), F * -1 + S * 0.6 * y - U * 0.2, 1.4 * s, 0.25 * s, mat)
             spike(W(0.6, 0.9 * y, 1.1), U + F * -0.4 + S * 0.3 * y, 0.6 * s, 0.18 * s, mat)
         # grzebień
         for x in (-0.6, -1.3):
-            spike(W(x, 0, 1.35), U - F * 0.9, 0.9 * s, 0.2 * s, mat)
+            spike(W(x, 0, 1.3 if x > -1 else 0.75), U - F * 0.9, (0.9 if x > -1 else 1.2) * s, 0.2 * s, mat)
     # oczy (lekka poświata)
     for y in (-1, 1):
-        v, f = box(W(1.0, 1.08 * y, 0.62), (0.55 * s, 0.25 * s, 0.25 * s),
+        v, f = box(W(1.0, 1.08 * y, 0.62), (0.55 * s * eye, 0.25 * s * eye, 0.25 * s * eye),
                    rot_z=math.atan2(F.y, F.x))
         MODEL.add(v, f, eyes)
     if ice:
         for x in (0.8, 2.0, 2.9):
-            icicle(W(x, 0.2, -1.0 - 0.6 * jaw) if jaw > 0.2 else W(x, 0.2, -0.95), R.uniform(0.6, 1.4) * s / 1.3,
+            icicle(W(x, 0.2, -0.3 if x > 1.5 else -1.0 - 0.6 * jaw), R.uniform(0.6, 1.4) * s / 1.3,
                    0.14 * s)
+
+
+def fracture(c, n, r, seed):
+    """Przełom szyi: jasny, świeży kamień w postrzępionej skorupie, w środku ciemniejszy rdzeń kręgu."""
+    rr = random.Random(seed)
+    n, S, B = frame(n)
+    k = 9
+    tilt, off = rr.uniform(0, TAU), rr.uniform(0, TAU)
+    rings = []
+    for q, z0, z1, sl, o in ((1.03, -0.7, -0.35, 0.0, 0.0), (1.05, 0.12, 0.62, 0.42, 0.0), (0.84, 0.14, 0.34, 0.3, 0.06), (0.42, 0.12, 0.4, 0.1, 0.2)):
+        rings.append([c + n * (rr.uniform(z0, z1) + sl * (1 + math.cos(TAU * i / k - tilt)) / 2) * r
+                      + (S * (math.cos(TAU * i / k) * q * rr.uniform(0.9, 1.04) + o * math.cos(off)) + B * (math.sin(TAU * i / k) * q * rr.uniform(0.9, 1.04) + o * math.sin(off))) * r
+                      for i in range(k)])
+    v, f = loft(rings)
+    f.append([3 * k + i for i in range(k)])
+    if newell([v[i] for i in f[-1]]).dot(n) < 0:
+        f = [q[::-1] for q in f]
+    MODEL.add(v, f, lambda fi, nn, cc: 'posag' if fi < k else ('kamien_jasny' if fi % 4 == 3 or fi >= 3 * k else 'zebro'))
 
 
 # ---------------------------------------------------------------- zwinięty smok na cokole
@@ -787,6 +848,7 @@ def statue(cx, cy, face, broken=False, seed=1, K=1.25):
             return 'posag_ciemny'
         return 'posag'
     # ciało: od głowy w dół do ogona (ogon kończy się szpicem)
+    # Pierwszy zwój leży na cokole (0,25 w płycie), dalszy kładzie się na nim i przechodzi w szyję.
     coil = []
     N = 30
     a0 = face + math.pi * 0.95
@@ -794,21 +856,22 @@ def statue(cx, cy, face, broken=False, seed=1, K=1.25):
         t = i / N
         a = a0 + t * TAU * 1.55
         rad = 3.3 - 0.9 * t
-        coil.append((V(cx + rad * math.cos(a), cy + rad * math.sin(a), base + 1.0 + 3.6 * t), t))
+        r = 0.55 + 1.15 * smooth01(t / 0.42)
+        z = base + r * 0.95 - 0.25 + 3.1 * smooth01((t - 0.50) / 0.5)
+        coil.append((V(cx + rad * math.cos(a), cy + rad * math.sin(a), z), r))
     pe = coil[-1][0]
     hp = C + F * 2.6 + V(0, 0, base + 12.4)      # nasada głowy
-    neck = [bezier(pe, pe + V(0, 0, 3.5), hp - F * 2.5 - V(0, 0, 2.5), hp, k / 10) for k in range(1, 11)]
-    if broken:
-        neck = neck[:4]
-    path = list(reversed(neck)) + [p for p, t in reversed(coil)]
-    radii = []
+    if broken:           # szyja wygięta do przodu i ucięta: przełom patrzy na drogę
+        cut = (F + Z * 0.12).normalized()
+        end = pe + Z * 5.4 + F * 0.7
+        neck = [bezier(pe, pe + Z * 3.2 - F * 1.2, end - cut * 2.6 + Z * 0.7, end, k / 6) for k in range(1, 7)]
+    else:
+        neck = [bezier(pe, pe + V(0, 0, 3.5), hp - F * 2.5 - V(0, 0, 2.5), hp, k / 10) for k in range(1, 11)]
+    path = list(reversed(neck)) + [p for p, r in reversed(coil)]
     nn = len(neck)
-    for i, p in enumerate(path):
-        if i < nn:
-            radii.append(1.25 + 0.4 * (i / max(nn - 1, 1)))
-        else:
-            t = coil[len(path) - 1 - i][1]
-            radii.append(0.25 + 1.45 * smooth01(t / 0.55))
+    lo = 1.6 if broken else 1.25
+    radii = [lo + (1.7 - lo) * i / nn for i in range(nn)] + [r for p, r in reversed(coil)]
+    path[-1] = path[-1] + (path[-1] - path[-2]) * 0.8 - V(0, 0, 0.1)
     v, f = tube(path, radii[:-1], sides=8, tip=True)
     MODEL.add(v, f, pm)
     # brzuszne łuski: jaśniejszy pas (krótkie płytki) i grzbietowe kolce
@@ -820,35 +883,33 @@ def statue(cx, cy, face, broken=False, seed=1, K=1.25):
         up = (Z * 0.75 + out * 0.45).normalized()
         spike(p + up * radii[i] * 0.85, up - T * 0.35, 1.1 + 0.5 * radii[i], 0.28 * radii[i] + 0.1, 'posag')
     if broken:
-        jag(path[0] + V(0, 0, 0.4), (1.5, 1.5, 0.9), 'posag_ciemny', seed=seed + 7)
-        jag(path[0] + V(0.3, 0.2, 1.0), (1.0, 1.0, 0.8), 'kamien_jasny', seed=seed + 8)
+        fracture(path[0], cut, radii[0], seed + 7)
     else:
         Fh = (F * 0.95 - Z * 0.25).normalized()
         head(hp + Fh * 0.6, Fh, Z, 1.3, jaw=0.42)
     # złożone skrzydła
     for y in (-1, 1):
-        sh = C + V(0, 0, base + 5.6) - F * 1.4 + S * y * 1.6
-        pts = [sh, sh + V(0, 0, 0.6) - F * 0.6, C + V(0, 0, base + 11.5) - F * 3.4 + S * y * 3.3,
-               C + V(0, 0, base + 3.2) - F * 3.9 + S * y * 3.9, C + V(0, 0, base + 6.0) - F * 4.4 + S * y * 3.0]
+        sh = C + V(0, 0, base + 3.3) - F * 1.9 + S * y * 1.6        # bark w grzbiecie zwoju
+        pts = [sh, sh + V(0, 0, 1.4) - F * 0.3, C + V(0, 0, base + 10.6) - F * 3.4 + S * y * 3.3,
+               C + V(0, 0, base + 2.2) - F * 3.9 + S * y * 3.7, C + V(0, 0, base + 5.0) - F * 4.4 + S * y * 3.0]
         pts += [p + S * y * 0.5 for p in pts[2:]]
         MODEL.add(*hull(pts), pm)
-        v, f = tube([sh + V(0, 0, 0.3), C + V(0, 0, base + 11.8) - F * 3.4 + S * y * 3.5,
-                     C + V(0, 0, base + 13.0) - F * 4.2 + S * y * 3.2], [0.45, 0.3], sides=5, tip=True)
+        v, f = tube([sh + V(0, 0, 0.6), C + V(0, 0, base + 10.9) - F * 3.4 + S * y * 3.5,
+                     C + V(0, 0, base + 12.1) - F * 4.2 + S * y * 3.2], [0.5, 0.3], sides=5, tip=True)
         MODEL.add(v, f, pm)
-    # przednie łapy trzymające krawędź cokołu
+    # przednie łapy: bark w zwoju, dłoń leży na płycie, pazury na jej krawędzi
     for y in (-1, 1):
-        a = C + F * 2.1 + S * y * 2.2 + V(0, 0, base + 3.4)
-        b = C + F * 3.6 + S * y * 2.4 + V(0, 0, base + 1.4)
-        c = C + F * 4.6 + S * y * 2.5 + V(0, 0, base + 0.2)
-        v, f = tube([a, b, c], [0.75, 0.6, 0.55], sides=6, tip=False)
+        c = V(cx + F.x * 3.4 + y * 2.3, cy - 4.35, base + 0.42)
+        a = C + F * 2.2 + S * y * 1.9 + V(0, 0, base + 2.3)
+        b = (a + c) / 2 + V(y * 0.5, -0.5, 0.75)
+        v, f = tube([a, b, c + V(0, 0.4, 0.25), c + V(0, -0.35, 0)], [0.85, 0.72, 0.6, 0.55], sides=6, flat=(1, 0.95), tip=False)
         MODEL.add(v, f, pm)
         for k in (-1, 0, 1):
-            spike(c + S * k * 0.45, F * 0.6 - Z, 1.2, 0.18, 'posag_ciemny')
+            spike(c + V(k * 0.42, -0.2, -0.05), V(k * 0.12, -1, -0.62), 1.15, 0.2, 'posag_ciemny')
     part = MODEL
     MODEL = keep
-    for m, (vs, fs) in part.parts.items():
-        vs2 = [C + (p - C) * K for p in vs]
-        MODEL.add(vs2, fs, m)
+    for vs, fs, m, src in part.els:
+        MODEL.add([C + (p - C) * K for p in vs], fs, m, src)
     # zaspy na cokole i u stóp
     drift(C + F * -2.5 * K + S * 2 * K + V(0, 0, base * K - 0.1), (3.0, 2.6, 0.8))
     drift(C + F * 4 + S * -3 + V(0, 0, 0), (3.5, 2.2, 1.2))
@@ -911,7 +972,7 @@ def pillar(x, y, nseg, broken=False, lintel_h=None, seed=0):
         c = V(x, y, zc) + shift
         spike(c + out * 1.9 + Z * 0.3, out - Z * 0.45, 2.8, 0.55, 'zebro')
         for sy in (-1, 1):
-            spike(c + V(0, sy * 2.0, 0.2), V(0, sy, 0.25), 1.6, 0.38, 'zebro')
+            spike(c + V(0, sy * 1.75, 0.15), V(0, sy, 0.25), 1.85, 0.38, 'zebro')
         spike(c - out * 1.9 + Z * 0.3, -out - Z * 0.6, 1.0, 0.4, 'zebro_ciemne')
     ztop = top_ring_z
     if broken:
@@ -960,13 +1021,13 @@ def build_colonnade():
     # przewrócone bębny filara (-20,-4.5) leżą w poprzek posadzki
     p = V(-15.5, -6.2, FLOOR + 2.1)
     for k, (dx, dy) in enumerate(((0, 0), (3.9, 1.4), (7.8, 2.0))):
-        q = p + V(dx, dy, 0)
+        q = p + V(dx, dy, -0.24 if k < 2 else -0.42)
         d = V(0.94, 0.34, 0) if k != 1 else V(0.88, 0.47, 0)
         drum(q, q + d * 3.3, 2.2 if k < 2 else 2.0)
         spike(q + d * 1.6 + V(0, 0, 2.0), V(0.1, -0.2, 1), 2.2, 0.5, 'zebro')
     drift(V(-13, -8.5, FLOOR), (3.6, 2.0, 0.9))
     # bęben filara (20,3) obok
-    drum(V(23.5, 7.5, FLOOR + 2.1), V(25.2, 10.5, FLOOR + 2.0), 2.1)
+    drum(V(23.5, 7.5, FLOOR + 1.8), V(25.2, 10.5, FLOOR + 1.75), 2.1)
     rubble(V(22, 5, FLOOR), 1.6, 'zebro', n=3)
     # zaspy przy bazach
     for (x, y) in cols:
@@ -990,6 +1051,8 @@ def rib(y, s, cut=1.0, seed=0):
     path = rib_path(y, s)
     n = max(3, int(round(cut * 12)) + 1)
     path = path[:n]
+    if cut == 1.0:
+        path[-1] = V(s * 0.9, y, RIDGE_Z - 0.1)          # koniec w kręgu kalenicy, nie obok niego
     radii = [1.45 - 0.55 * i / 12 for i in range(len(path))]
 
     def pm(fi, nrm, c):
@@ -1084,11 +1147,7 @@ def banner(y, s, short=False):
     MODEL.add(vs2, [ff[::-1] for ff in fs], 'plotno')
     # wyblakły złoty znak
     c = V(x - s * 0.12, y, zt - 3.2)
-    for (a, b) in (((0, 1.1), (0, -1.1)), ((-0.8, 0.1), (0, 0.7)), ((0, 0.7), (0.8, 0.1)), ((-0.6, -0.9), (0, -0.4)),
-                   ((0, -0.4), (0.6, -0.9)),
-                   ((0, 1.1), (-0.7, 1.7)), ((0, 1.1), (0.7, 1.7))):
-        v, f = beam(c + V(0, a[0], a[1]), c + V(0, b[0], b[1]), 0.32, 0.1, up=V(s, 0, 0))
-        MODEL.add(v, f, 'zloto')
+    sigil(c, V(-s, 0, 0), Z, 1.15, mat='zloto', rim=False)
     cyl(top + V(0, 0, -0.3), 0.18, zt - 0.1, zt + 0.15, sides=4, mat='zelazo')
 
 
@@ -1124,7 +1183,7 @@ def build_backwall():
     # wnęka za jajem
     prism_xz([(-7, FLOOR + 3), (7, FLOOR + 3), (7, 31), (4.5, 35.5), (0, 37.5), (-4.5, 35.5), (-7, 31)],
              y0 - 0.5, y0, 'kamien_ciemny')
-    sigil(V(0, y0 - 0.55, 29.5), V(0, -1, 0), Z, 3.2, width=0.13, mat='sigil_bursztyn')
+    sigil(V(0, y0 - 0.55, 29.5), V(0, -1, 0), Z, 3.2, mat='sigil_bursztyn')
     for x in (-5.3, 5.3):
         sigil(V(x, y0 - 0.55, 18.0), V(0, -1, 0), Z, 1.2, mat='sigil_lod')
     # szyja i głowa nad salą, patrzy w stronę schodów
@@ -1132,10 +1191,10 @@ def build_backwall():
     F = V(0, -0.86, -0.51)
     U = V(0, -0.51, 0.86)
     neck = [V(0, 33.5, 52.0), V(0, 32.0, 56.5), V(0, 29.6, 58.8)]
-    v, f = tube(neck + [hp - F * 0.2], [5.0, 4.2, 3.6], sides=8, tip=True, roll=math.pi / 8)
+    v, f = tube([V(0, 33.2, 46.0)] + neck + [hp - F * 0.2], [1.6, 5.0, 4.2, 3.6], sides=8, tip=True, roll=math.pi / 8)
     MODEL.add(v, f, lambda fi, n, c: 'snieg' if n.z > 0.72 else ('kamien_ciemny' if n.z < -0.4 else 'kamien'))
     for k, p in enumerate(neck):
-        spike(p + V(0, 0.6, 3.6 - k * 0.4), V(0, 0.5, 1), 2.6 - k * 0.3, 0.7, 'kamien')
+        spike(p + V(0, 0.6, (3.6, 3.2, 1.6)[k]), V(0, 0.5, 1), (2.6, 2.3, 3.2)[k], 0.7, 'kamien')
     head(hp, F, U, 3.0, jaw=0.32, mat='kamien', eyes='sigil_bursztyn')
     # skrzydła: ramię, palce, kamienne błony (lewe złamane)
     for s in (-1, 1):
@@ -1164,7 +1223,7 @@ def build_backwall():
                 MODEL.add(v, f, 'kamien_jasny')
             for k in range(4):
                 p = t2 + (wc - t2) * (0.15 + 0.2 * k)
-                icicle(p - V(0, 0, 0.3), R.uniform(0.8, 2.2), 0.28)
+                icicle(p + V(0, 0, 0.6), R.uniform(0.8, 2.2) + 0.7, 0.28)
         else:
             memb([wr - V(0, 0, 0.6), wr + (t2 - wr) * 0.45 + V(s * 1.5, 0, 0), wc])
             v, f = tube([wr, wr + (t1 - wr) * 0.4], [0.75, 0.65], sides=5, tip=False)
@@ -1173,9 +1232,10 @@ def build_backwall():
             # odłamek skrzydła na śniegu za platformą
             P = []
             for p in (V(-30, 40, 0.8), V(-37, 43, 0.5), V(-33, 47, 2.6)):
+                p = p + V(0, 0, ground(p.x, p.y) - 1.0)
                 P += [p, p + V(0.2, 0.3, 0.8)]
             MODEL.add(*hull(P), lambda fi, n, c: 'snieg' if n.z > 0.6 else 'kamien_ciemny')
-            rubble(V(-34, 42, 0), 2.0, 'kamien', n=4, spread=3)
+            rubble(V(-34, 42, ground(-34, 42) - 0.35), 2.0, 'kamien', n=4, spread=3)
     # sople pod koroną ściany
     for x in (-18, -14, -9.5, -6.5, 6.5, 9.5, 14, 18):
         icicle(V(x, y0 - 0.15, crown_z(prof, abs(x)) - 0.3), R.uniform(1.0, 2.5), 0.3)
@@ -1197,16 +1257,13 @@ def build_dais():
     # stopnie na podwyższenie od strony alei
     for k, (r0, z) in enumerate(((9.2, FLOOR + 1.0), (7.2, FLOOR + 2.0))):
         blk((cx, cy - r0 - 0.55, z - 0.5), (5.0, 1.4, 1.0), 'kamien_jasny', snow=0.99)
-    # bursztynowe runy w kręgu
+    # bursztynowe znaki świątyni w kręgu
     for k in range(10):
         a = TAU * k / 10 + 0.3
-        c = V(cx + 8.2 * math.cos(a), cy + 8.2 * math.sin(a), FLOOR + 1.02)
-        tg = V(-math.sin(a), math.cos(a), 0)
-        rd = V(math.cos(a), math.sin(a), 0)
-        for (p, q) in ((rd * -0.5, rd * 0.5), (rd * 0.5 - tg * 0.35, rd * 0.5 + tg * 0.35),
-                       (rd * -0.1 + tg * (0.3 if k % 2 else -0.3), rd * 0.2)):
-            v, f = beam(c + p, c + q, 0.16, 0.08)
-            MODEL.add(v, f, 'sigil_bursztyn')
+        if math.sin(a) < 0 and abs(math.cos(a)) < 0.42:
+            continue                      # tu jest stopień
+        c = V(cx + 8.3 * math.cos(a), cy + 8.3 * math.sin(a), FLOOR + 1.05)
+        sigil(c, Z, V(math.cos(a), math.sin(a), 0), 0.6, mat='sigil_bursztyn')
     # świecące pęknięcia w posadzce rozchodzące się od podwyższenia
     for k in range(7):
         a = TAU * k / 7 + 0.5
@@ -1325,12 +1382,17 @@ def build_statues():
     statue(-22.8, -27.5, math.radians(-68), broken=False, seed=1)
     statue(22.8, -27.5, math.radians(-112), broken=True, seed=2)
     # głowa prawego posągu leży w śniegu, na wpół zasypana
-    P = V(21.5, -39.3, 1.1)
-    F = V(-0.55, -0.62, -0.42)
-    U = V(0.55, -0.15, 0.82)
-    head(P, F, U, 1.62, jaw=0.55, mat='posag', eyes='posag_ciemny', ice=False)
-    drift(V(22.5, -37.0, -0.2), (5.2, 3.4, 1.6))
-    drift(V(19.0, -40.5, -0.3), (3.0, 2.4, 1.0))
+    # pysk zwrócony ku drodze, żuchwa w śniegu, kark z tym samym jasnym przełomem
+    P = V(22.4, -39.0, 3.0)
+    F = V(-0.45, -0.89, -0.05).normalized()
+    U = V(-0.24, -0.06, 1.0)
+    head(P, F, U, 1.62, jaw=0.52, mat='posag', eyes='posag_ciemny', ice=False, snow=0.95, eye=1.55)
+    e = P - F * 2.8 - V(0, 0, 1.0)
+    v, f = tube([P + F * 0.4, e], [1.45, 1.9], sides=8, tip=False, roll=0.3)
+    MODEL.add(v, f, lambda fi, n, c: 'snieg' if n.z > 0.85 else 'posag')
+    fracture(e, -F, 1.9, 19)
+    drift(V(24.9, -38.4, -0.4), (2.4, 4.2, 1.5))
+    drift(V(21.4, -41.6, -0.5), (2.6, 3.4, 1.1))
     for k in range(5):
         rubble(V(26.5 + R.uniform(-3, 3), -36 + R.uniform(-3, 3), 0), 1.2, 'posag')
     jag(V(24.5, -33.5, 0.6), (1.4, 1.2, 0.8), 'posag_ciemny', seed=31)
@@ -1355,10 +1417,24 @@ def ground(x, y):
     return (r[j][i] * (1 - u) + r[j][i + 1] * u) * (1 - v) + (r[j + 1][i] * (1 - u) + r[j + 1][i + 1] * u) * v
 
 
+SLABS = []     # (wielokąt, środek, wierzch, pochylenie): rysy pazurów leżą na płycie, nie nad nią
+
+
+def on_slab(x, y, only=None):
+    for s in reversed(SLABS if only is None else [only]):
+        poly, cx, cy, top, tl = s
+        n = len(poly)
+        odd = sum((a[1] > y) != (b[1] > y) and x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(poly, poly[1:] + poly[:1])) % 2
+        if odd or only is not None:
+            return ground(x, y) + top + (x - cx) * tl[0] + (y - cy) * tl[1], s
+    return ground(x, y) + 0.05, None
+
+
 def slab(poly, top, mat, bev=0.16, tilt=(0.0, 0.0)):
     """Płyta bruku: skośne boki od gruntu do wierzchu, bez spodu; leży na gruncie gry (też na skarpie)."""
     n = len(poly)
     cx, cy = sum(p[0] for p in poly) / n, sum(p[1] for p in poly) / n
+    SLABS.append((list(poly), cx, cy, top, tilt))
     lo, hi = [], []
     for x, y in poly:
         g = ground(x, y)
@@ -1390,9 +1466,10 @@ def mound(x, y, rx, ry, h, rot=0.0, seed=0, n=9, inner=0.55):
     MODEL.add(v, f, 'snieg')
 
 
-def claw_mark(x, y, z, rot=0.0, s=1.0):
+def claw_mark(x, y, rot=0.0, s=1.0):
     """Trzy rysy pazura wypełnione zimnym blaskiem (leżą w płycie)."""
     c, q = math.cos(rot), math.sin(rot)
+    here = on_slab(x, y)[1]
     for k, (dx, L) in enumerate(((-0.55, 0.75), (0.0, 1.0), (0.55, 0.75))):
         pts = [(dx * s + 0.12 * s, L * s), (dx * s, 0.0), (dx * s - 0.2 * s, -L * s)]
         w = [0.03, 0.13, 0.02]
@@ -1400,7 +1477,9 @@ def claw_mark(x, y, z, rot=0.0, s=1.0):
         for (px, py), ww in zip(pts, w):
             for e in (-1, 1):
                 a, b = px + e * ww * s, py
-                v.append(V(x + a * c - b * q, y + a * q + b * c, z))
+                X, Y = x + a * c - b * q, y + a * q + b * c
+                h, own = on_slab(X, Y)
+                v.append(V(X, Y, (h if own else on_slab(X, Y, here)[0]) + 0.07))
         MODEL.add(v, [[0, 1, 3, 2][::-1], [2, 3, 5, 4][::-1]], 'sigil_lod')
 
 
@@ -1422,7 +1501,7 @@ def build_way():
             slab([(-w * 0.62, yc + h), (w * 0.62, yc + h), (w, yc + 0.35), (w * 0.8, yc - h), (-w * 0.8, yc - h), (-w, yc + 0.35)],
                  0.34, 'zebro', tilt=(rr.uniform(-.02, .02), 0))
             if k % 4 == 2 and not slope:
-                claw_mark(0, yc, 0.40, s=0.95)
+                claw_mark(0, yc, s=0.95)
         for s in (-1, 1):
             if rr.random() < 0.10 and not slope:
                 continue
@@ -1557,7 +1636,7 @@ def build_elite_court():
             slab(poly, t, m, tilt=(rr.uniform(-.025, .025), rr.uniform(-.025, .025)))
     for k in range(4):                       # znaki pazurów na czterech płytach
         a = TAU * k / 4 + 0.55
-        claw_mark(cx + 9.6 * math.cos(a), cy + 9.6 * math.sin(a), 0.42, a - math.pi / 2, 0.8)
+        claw_mark(cx + 9.6 * math.cos(a), cy + 9.6 * math.sin(a), a - math.pi / 2, 0.8)
     for i, (r, a, rx, ry, h) in enumerate(((13.0, 2.5, 4.6, 2.4, 0.55), (15.0, 3.6, 5.2, 2.6, 0.6), (12.6, 4.7, 4.0, 2.0, 0.5), (15.2, 1.5, 4.4, 2.2, 0.55),
                                          (8.6, 3.2, 2.4, 1.4, 0.42), (14.8, 5.6, 3.0, 1.6, 0.45), (9.4, 0.9, 2.2, 1.2, 0.4))):
         mound(cx + r * math.cos(a), cy + r * math.sin(a), rx, ry, h, a + math.pi / 2, seed=20 + i)
@@ -1617,10 +1696,11 @@ def build_elite_court():
             d = q - (k0 * 0.6 + k1 * 0.4)
             spike(k0 * 0.6 + k1 * 0.4 + S * 0.8, d, d.length + 1.1, 0.4, 'posag')
         # łapy na śniegu
-        v, f = tube([p0 + V(0.4, e * 1.6, 2.6), p0 + V(1.4, e * 3.0, 2.0), p0 + V(2.0, e * 3.1, 0.9)], [0.8, 0.65, 0.6], sides=6, tip=False)
+        pw = V(p0.x + 2.0, p0.y + e * 3.1, ground(p0.x + 2.0, p0.y + e * 3.1) + 0.35)
+        v, f = tube([p0 + V(0.2, e * 0.9, 2.5), p0 + V(1.3, e * 2.9, 2.2), pw, pw + V(0.7, 0, -0.15)], [0.8, 0.7, 0.62, 0.5], sides=6, tip=False)
         MODEL.add(v, f, skin)
         for k in (-1, 0, 1):
-            spike(p0 + V(2.0, e * 3.1 + k * 0.5, 1.4), V(1, k * 0.2, -0.35), 1.2, 0.2, 'zebro')
+            spike(pw + V(0.6, k * 0.4, 0.0), V(1, k * 0.2, -0.3), 1.2, 0.2, 'zebro')
     mound(p0.x - 0.8, p0.y, 3.4, 4.8, 1.3, seed=41)
     for i, (a, r, rx, ry, h) in enumerate(((121, 19.8, 3.2, 2.0, 0.9), (143, 21.6, 6.0, 1.9, 1.1), (226, 21.8, 6.5, 1.9, 1.1),
                                            (252, 20.0, 2.6, 2.2, 0.9), (90, 21.0, 3.4, 1.6, 0.9))):
@@ -1676,6 +1756,91 @@ def relief_panel(c, face, L, seed=0, broken=False):
     MODEL.add(*hull([m + Z * 0.2 - F * 0.1, m - q * 0.3 + Z * 0.2 + F * 0.22, m - q * 1.5 + Z * 1.05 - F * 0.1, m - q * 0.2 + Z * 1.15 - F * 0.1, m - q * 0.7 + Z * 0.6 + F * 0.2]), 'zebro_ciemne')
 
 
+def nest_edge():
+    """Południowo-wschodni brzeg placu pomiotów: łuski docięte do łuku, połamany krawężnik, płyty zapadnięte w skarpę,
+    pochylony kamień ze znakiem i ułamane żebro przy końcach murów, między nimi kamienny kręgosłup na wpół w śniegu (niski:
+    wejście od skarpy zostaje szerokie)."""
+    cx, cy = NEST
+    rr = random.Random(517)
+    on = lambda a, r: (cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)))
+    # krawężnik: łuk od muru do muru, z wyłamaniami i odchylonymi ciosami
+    a = -128.0
+    while a < 0:
+        w = rr.uniform(8.0, 11.5)
+        if rr.random() > 0.2:
+            r = 17.75 + rr.uniform(-.12, .12)
+            sk = rr.uniform(-1.4, 1.4)
+            slab([on(a + 0.5 + sk, r), on(a + 0.5, r + 1.25), on(a + w - 0.5, r + 1.25), on(a + w - 0.5 + sk, r)], rr.uniform(0.36, 0.54),
+                 rr.choice(('kamien_ciemny', 'kamien_ciemny', 'kamien')), bev=0.14, tilt=(rr.uniform(-.03, .03), rr.uniform(-.03, .03)))
+        a += w
+    # wielkie płyty zsunięte po skarpie, na wpół w śniegu
+    for a, r, sx, sy, up, rot, tl in ((-54, 19.9, 3.6, 2.6, 0.3, 0.3, (0.30, -0.16)), (-31, 19.9, 3.8, 2.4, 0.3, 1.2, (-0.28, 0.2)),
+                                      (-14, 19.8, 3.0, 2.2, 0.25, 0.5, (0.2, 0.3)), (-108, 20.2, 3.4, 2.4, 0.25, 0.1, (0.24, 0.12))):
+        x, y = on(a, r)
+        blk((x, y, ground(x, y) + up), (sx, sy, 0.7), 'kamien', rot=rot, tilt=tl, snow=0.985)
+    F = lambda a: V(-math.cos(math.radians(a)), -math.sin(math.radians(a)), 0)
+    # pochylony kamień ze znakiem świątyni
+    a = -69
+    x, y = on(a, 21.2)
+    g = min(ground(*on(a + e, 19.4)) for e in (-6, 0, 6))
+    f = F(a)
+    s = Z.cross(f)
+    up = (Z + s * 0.10 - f * 0.05).normalized()
+    side = up.cross(f) * -1
+    fr = side.cross(up)
+    fr = fr if fr.dot(f) > 0 else -fr
+    o = V(x, y, g)
+    pts = [o + side * (q * w) + fr * d + up * h for w, d0, h in ((2.0, 0.95, -1.6), (1.75, 0.8, 7.0)) for q in (-1, 1) for d in (-d0, d0)]
+    pts += [o + side * q + fr * d + up * h for q, h in ((1.5, 9.4), (0.7, 9.0)) for d in (-0.6, 0.6)]      # skośnie ułamany wierzch
+    MODEL.add(*hull(pts), lambda fi, n, c: 'snieg' if n.z > 0.72 else 'kamien')
+    blk(o + V(0, 0, 0.2), (5.4, 3.4, 1.7), 'kamien_ciemny', rot=math.atan2(s.y, s.x), snow=0.7, taper=0.92)
+    sigil(o + fr * 0.86 + up * 4.7, fr + up * 0.0176, up, 1.3)
+    # ułamane kamienne żebro i wyrwane kręgi filara
+    x, y = on(-3, 22.0)
+    f = F(-3)
+    q = f.cross(Z)
+    g = ground(x, y)
+    o = V(x, y, g)
+    blk(o + V(0, 0, 0.1), (3.2, 3.2, 2.2), 'kamien_ciemny', rot=0.5, snow=0.7, taper=0.88)
+    path = [bezier(o + V(0, 0, 0.2), o - q * 2.6 + Z * 4.5, o - q * 2.0 + Z * 9, o + q * 4 + f + Z * 12, t / 7) for t in range(6)]
+    v, fc = tube(path, [1.15 - 0.09 * t for t in range(6)], sides=6, tip=False)
+    MODEL.add(v, fc, lambda fi, n, c: 'snieg' if n.z > 0.66 else ('zebro_ciemne' if n.z < -0.5 else 'zebro'))
+    jag(path[5], (0.8, 0.8, 0.7), 'zebro_ciemne', seed=88)
+    for k in range(9):
+        a, dr = -60 + 5.4 * k, 1.35 - 0.06 * k
+        p = V(*on(a, 21.6 + 0.9 * math.sin(k * 0.8)), 0)
+        p.z = ground(p.x, p.y) + 0.12 * math.sin(k * 1.7) - 0.05
+        m = math.radians(a + 90 + rr.uniform(-9, 9))
+        d = V(math.cos(m), math.sin(m), 0)
+        e = 0.62
+        d.z = (ground(p.x + d.x, p.y + d.y) - ground(p.x - d.x, p.y - d.y)) / 2
+        drum(p - d * e, p + d * e, dr)
+        spike(p + Z * dr * 0.7 - F(a) * 0.1, Z - d * 0.35, 1.25, 0.36, 'zebro')
+    # śnieg nawiany w szczeliny skarpy
+    for i, (a, r, rx, ry, h) in enumerate(((-46, 22.6, 2.6, 1.2, 0.9), (-28, 21.9, 2.2, 1.2, 0.8), (-65, 20.0, 1.8, 0.9, 0.6), (-8, 20.8, 2.2, 1.1, 0.7), (-100, 19.5, 3.0, 1.2, 0.6))):
+        mound(*on(a, r), rx, ry, h, math.radians(a) + math.pi / 2, seed=140 + i)
+
+
+def clip_arc(poly, r, steps=24):
+    """Wielokąt przycięty do koła r wokół NEST (cięciwami)."""
+    out = [(x - NEST[0], y - NEST[1]) for x, y in poly]
+    for k in range(steps):
+        n = (math.cos(TAU * k / steps), math.sin(TAU * k / steps))
+        res = []
+        for p, q in zip(out, out[1:] + out[:1]):
+            dp, dq = r - p[0] * n[0] - p[1] * n[1], r - q[0] * n[0] - q[1] * n[1]
+            if dp >= 0:
+                res.append(p)
+            if (dp >= 0) != (dq >= 0):
+                u = dp / (dp - dq)
+                res.append((p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u))
+        out = res
+        if len(out) < 3:
+            return []
+    ar = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(out, out[1:] + out[:1]))) / 2
+    return [(x + NEST[0], y + NEST[1]) for x, y in out] if ar > 1.6 else []
+
+
 def build_nest_court():
     """Plac pomiotów: bruk w smoczą łuskę pod zaspami, mur z płaskorzeźbami od wschodu."""
     cx, cy = NEST
@@ -1687,7 +1852,7 @@ def build_nest_court():
             y = cy + (j + (0.5 if i % 2 else 0)) * h
             d = math.hypot(x - cx, y - cy)
             edge = 16.6 + 2.2 * noise.noise(Vector((x / 6, y / 6, 9)))
-            if d > edge or rr.random() < 0.05 + 0.25 * max(0, (d - 9) / 9):
+            if d > min(edge, 15.6) or rr.random() < 0.05 + 0.25 * max(0, (d - 9) / 9):
                 continue
             a, g = w / 2 - 0.1, h / 2 - 0.1
             poly = [(x - a, y + g), (x, y + g - p), (x + a, y + g), (x + a, y - g), (x, y - g - p), (x - a, y - g)]
@@ -1702,10 +1867,25 @@ def build_nest_court():
             else:
                 slab(poly, t, m, tilt=tl)
             if (i, j) in ((-2, 1), (1, -2), (2, 2)):
-                claw_mark(x, y - p / 2, 0.42, rr.uniform(-.4, .4), 0.95)
+                claw_mark(x + 0.02, y - p / 2, rr.uniform(-.4, .4), 0.95)
+    nest_edge()
     for i, (x, y, rx, ry, hh, ro) in enumerate(((36, -70, 5.6, 2.8, 0.6, 0.5), (22, -72, 4.4, 2.2, 0.5, -0.4), (39, -58, 4.6, 2.6, 0.6, 1.2), (28, -51, 5.0, 2.2, 0.55, 0.1),
                                               (17.5, -57, 3.0, 1.6, 0.42, 1.0), (30, -62, 2.6, 1.4, 0.4, 0.4), (25, -65, 2.0, 1.1, 0.36, -0.6), (33, -78, 5.0, 2.4, 0.9, 0.2))):
         mound(x, y, rx, ry, hh, ro, seed=70 + i)
+    # brzeg od wschodu i południa: połówki łusek docięte do krawężnika
+    r2 = random.Random(4021)
+    for i in range(-5, 6):
+        for j in range(-6, 7):
+            x = cx + i * w
+            y = cy + (j + (0.5 if i % 2 else 0)) * h
+            d, A = math.hypot(x - cx, y - cy), math.degrees(math.atan2(y - cy, x - cx))
+            if d <= 15.6 or d > 20.5 or not -128 < A < 4:
+                continue
+            a, g = w / 2 - 0.1, h / 2 - 0.1
+            for q in ([(x - a, y + g), (x - 0.02, y + g - p), (x - 0.02, y - g - p), (x - a, y - g)], [(x + 0.02, y + g - p), (x + a, y + g), (x + a, y - g), (x + 0.02, y - g - p)]):
+                q = clip_arc(q, 17.45)
+                if q and r2.random() > 0.16:
+                    slab(q, r2.uniform(0.16, 0.28), tone(x, y, r2, 0.05), tilt=(r2.uniform(-.03, .03), r2.uniform(-.03, .03)))
     # mur z płaskorzeźbami
     R0 = 19.6
     for k, (a, L, br) in enumerate(((9.6, 5.4, False), (25.6, 5.2, True), (-82, 5.6, False))):
@@ -1734,7 +1914,7 @@ def stele():
     sigil(o + F * 0.88 + V(0, 0, 7.2), F + Z * 0.03, Z, 1.25)
     for e in (-1, 1):
         p = o + S * e * 2.3 + V(0, 0, 9.6)
-        v, f = tube([p, p + S * e * 2.0 + Z * 1.2, p + S * e * 2.7 + Z * 3.6, p + S * e * 1.5 + Z * 6.2], [0.75, 0.62, 0.4], side=F, sides=6, tip=True)
+        v, f = tube([p - S * e * 1.4, p + S * e * 2.0 + Z * 1.2, p + S * e * 2.7 + Z * 3.6, p + S * e * 1.5 + Z * 6.2], [0.75, 0.62, 0.4], side=F, sides=6, tip=True)
         MODEL.add(v, f, 'zebro')
         spike(o + S * e * 1.9 + V(0, 0, 5.6), S * e + Z * 0.5, 1.5, 0.35, 'zebro')
 
@@ -1755,7 +1935,7 @@ def neck_pylon(s):
 
     def pm(fi, n, c):
         return 'snieg' if n.z > 0.72 else ('zebro_ciemne' if n.y < -0.85 else ('posag_ciemny' if n.z < -0.35 else 'posag'))
-    v, f = tube(path, rad, side=V(1, 0, 0), sides=8, tip=False, roll=math.pi / 8)
+    v, f = tube([V(x, y + 0.1, 3.1)] + path, [2.0] + rad, side=V(1, 0, 0), sides=8, tip=False, roll=math.pi / 8)      # cięcie w cokole
     MODEL.add(v, f, pm)
     for i in range(1, 11, 2):
         T = (path[i + 1] - path[i]).normalized()
@@ -1799,16 +1979,23 @@ def build_horns():
     """Dwa wielkie rogi za salą: korona świątyni widoczna z traktu (lewy ułamany)."""
     for s, cut in ((-1, 7), (1, 11)):
         x, y = s * 29.5, 31.5
-        blk((x, y, FLOOR + 1.6), (6.4, 6.4, 3.2), 'kamien_ciemny', snow=0.7, taper=0.9)
-        blk((x, y, FLOOR + 3.7), (5.6, 5.6, 1.0), 'kamien_jasny', snow=0.6)
-        path = [bezier(V(x, y, FLOOR + 3.6), V(x + s * 19, y + 1, FLOOR + 24), V(x + s * 17, y + 1, FLOOR + 62), V(x - s * 15, y - 2, FLOOR + 68), t / 11) for t in range(12)]
+        # róg wyrasta pionowo z głębi bloku (cięcie 3 jednostki pod wierzchem), dookoła kamienny kołnierz i śnieg
+        blk((x, y, FLOOR + 1.6), (9.0, 9.0, 3.2), 'kamien_ciemny', snow=0.7, taper=0.96)
+        cyl((x, y), 5.0, FLOOR + 3.0, FLOOR + 4.3, sides=9, mat=lambda fi, n, c: 'snieg' if n.z > 0.7 else 'kamien_jasny', rot=0.2, r1=4.75)
+        path = [bezier(V(x - s * 0.9, y, FLOOR + 1.0), V(x + s * 4.5, y + 1, FLOOR + 21), V(x + s * 25, y + 1, FLOOR + 60), V(x - s * 15, y - 2, FLOOR + 68), t / 11) for t in range(12)]
         rad = [(3.2 - 0.24 * t) * (1.0 if t % 2 else 1.12) for t in range(cut)]
+        rad[0] = 3.2
         v, f = tube(path if cut == 11 else path[:cut], rad, side=V(0, 1, 0), sides=7, tip=cut == 11)
         MODEL.add(v, f, lambda fi, n, c: 'snieg' if n.z > 0.68 else ('zebro_ciemne' if n.z < -0.4 else 'zebro'))
+        rr = random.Random(300 + s)
+        rings = [[V(x + s * o + r * math.cos(TAU * k / 9 + 0.2), y + r * math.sin(TAU * k / 9 + 0.2), FLOOR + z + rr.uniform(0, dz)) for k in range(9)]
+                 for r, z, dz, o in ((4.65, 4.25, 0.0, 0.0), (4.15, 4.5, 0.35, 0.1), (2.5, 5.0, 0.7, 0.3))]
+        MODEL.add(*loft(rings), 'snieg')
         for t in range(1, cut - 1, 2):
             spike(path[t] + V(s * rad[t] * 0.8, 0, 0), V(s, 0, 0.5), 3.0, 0.6, 'zebro')
         if cut < 11:
             jag(path[cut - 1], (1.6, 1.4, 1.5), 'zebro_ciemne', seed=61)
+            jag(path[cut - 1] + V(s * 0.3, 0, 0.8), (1.2, 1.5, 1.6), 'zebro_ciemne', seed=62)
 
 
 # ---------------------------------------------------------------- tło do renderów
@@ -1904,6 +2091,75 @@ def build_backdrop():
             TLO.add(v, f, lambda fi, n, c: 't_snieg' if n.z > 0.55 else 't_sosna')
 
 
+def contact_check():
+    """Kontrola styku: (1) grupy części bez połączenia z gruntem, (2) odkryte cięcia rur, (3) prześwity pod dużymi bryłami."""
+    from mathutils.bvhtree import BVHTree
+    els = [e for a in (MODEL, COURT) for e in a.els]
+    n = len(els)
+    T = [BVHTree.FromPolygons([tuple(p) for p in e[0]], e[1]) for e in els]
+    lo = [[min(p[k] for p in e[0]) for k in range(3)] for e in els]
+    hi = [[max(p[k] for p in e[0]) for k in range(3)] for e in els]
+    near = lambda i, j, m: all(lo[i][k] - m < hi[j][k] and lo[j][k] - m < hi[i][k] for k in range(3))
+
+    def inside(p, j):
+        d, o, c = Vector((0.0123, 0.0217, 1)).normalized(), p.copy(), 0
+        while c < 40:
+            h = T[j].ray_cast(o, d)
+            if h[0] is None:
+                break
+            o, c = h[0] + d * 1e-4, c + 1
+        return c % 2 == 1
+    buried = lambda p, i, js: p.z < ground(p.x, p.y) + 0.02 or any(inside(p, j) for j in js if all(lo[j][k] <= p[k] <= hi[j][k] for k in range(3)))
+    par = list(range(n + 1))
+
+    def root(i):
+        while par[i] != i:
+            par[i] = par[par[i]]
+            i = par[i]
+        return i
+    for i in range(n):
+        if any(p.z < ground(p.x, p.y) + 0.03 for p in els[i][0]):
+            par[root(i)] = root(n)
+    for i in range(n):
+        for j in range(i + 1, n):
+            if root(i) == root(j) or not near(i, j, 0.08):
+                continue
+            if T[i].overlap(T[j]) or inside(els[i][0][0], j) or inside(els[j][0][0], i) \
+                    or any((T[j].find_nearest(p, 0.08)[0] is not None) for p in els[i][0]) or any((T[i].find_nearest(p, 0.08)[0] is not None) for p in els[j][0]):
+                par[root(i)] = root(j)
+    groups = {}
+    for i in range(n):
+        if root(i) != root(n):
+            groups.setdefault(root(i), []).append(i)
+    mid = lambda i: tuple(round((lo[i][k] + hi[i][k]) / 2, 1) for k in range(3))
+    print(f'STYK: części {n}, grup bez podparcia {len(groups)}')
+    for g in groups.values():
+        print('  WISI', len(g), sorted({els[i][3] for i in g}), mid(g[0]))
+    for vs, i in CAPS:
+        k = next((q for q in range(n) if len(els[q][0]) >= len(vs) and any((els[q][0][0] - p).length < 1e-6 or (els[q][0][-1] - p).length < 1e-6 for p in vs)), None)
+        js = [j for j in range(n) if j != k]
+        out = [p for p in vs if not buried(p, k, js)]
+        if out:
+            print('  CIĘCIE odkryte', f'{len(out)}/{len(vs)}', i, tuple(round(q, 1) for q in sum(vs, Vector()) / len(vs)))
+    for i in range(n):
+        if (hi[i][0] - lo[i][0]) * (hi[i][1] - lo[i][1]) < 5 or els[i][2] == 'lod':
+            continue
+        gaps = []
+        for f in els[i][1]:
+            pts = [els[i][0][q] for q in f]
+            c = sum(pts, Vector()) / len(pts)
+            if newell(pts).z > -0.5 or c.z < ground(c.x, c.y):
+                continue
+            js = [j for j in range(n) if j != i and lo[j][0] < c.x < hi[j][0] and lo[j][1] < c.y < hi[j][1] and lo[j][2] < c.z]
+            if any(inside(c, j) for j in js):
+                gaps.append(0.0)
+                continue
+            q = [h[3] for h in (T[j].ray_cast(c, Vector((0, 0, -1))) for j in js) if h[0] is not None]
+            gaps.append(min(q + [c.z - ground(c.x, c.y)]))
+        if gaps and 0.12 < min(gaps):
+            print('  PRZEŚWIT', els[i][3], mid(i), 'najmniej', round(min(gaps), 2), 'najwięcej', round(max(gaps), 2))
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
@@ -1918,6 +2174,9 @@ def main():
     build_forecourt()
     build_horns()
 
+    if '--styk' in ARGS:
+        contact_check()
+        return
     coll = bpy.data.collections.new('Smocza_Swiatynia')
     sc.collection.children.link(coll)
     objs = realize(MODEL, coll, 'Swiatynia_', smooth=()) + realize(COURT, coll, 'Swiatynia_dz_', smooth=())
