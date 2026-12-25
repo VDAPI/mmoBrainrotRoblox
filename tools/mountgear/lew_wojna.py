@@ -847,4 +847,4 @@ CLOSE = [("zlamana lanca", 165, 14, (2.02, 5.30, 1.85), 1.5), ("druga lanca", 19
 
 if __name__ == "__main__":
     lew_board.NOT_WORN += ("Choragwie", "Kolnierz", "Kolce")
-    B.run(WarLion, styles, "gear_mountskin_lion_war", "Lew Wojenny", "art/mounts/gear/gear_mountskin_lion_war.glb", "v2", icon=8.2, close=CLOSE, beside="przy choragwiach")
+    B.run(WarLion, styles, "gear_mountskin_lion_war", "Lew Wojenny", "art/mounts/gear/gear_mountskin_lion_war.glb", "v2", icon=8.9, close=CLOSE, beside="przy choragwiach")
