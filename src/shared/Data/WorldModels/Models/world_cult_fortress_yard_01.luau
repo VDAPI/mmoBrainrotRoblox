@@ -32,7 +32,7 @@ return {
 		["forteca_ogien"] = "#FF8A2C",
 		["forteca_ogien2"] = "#FFC25C",
 		["forteca_ogien_f"] = "#A050FF",
-		["forteca_ogien_f2"] = "#DDB0FF",
+		["forteca_ogien_f2"] = "#C890FF",
 		["forteca_okno"] = "#FFB65C",
 		["forteca_okno_f"] = "#B583F2",
 		["forteca_plotno"] = "#4F3B67",

@@ -775,3 +775,15 @@ trójkąty i kolizje są te same, więc kod na to nie czeka, a pliki można wgry
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Model, który jeszcze nie był wgrany (jest na liście wyżej
 w tym pliku), wgrywa się raz: w folderze leży już wersja poprawiona.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25, Twierdza Kultu v01: cztery nowe modele, Mroczny Bór)
+
+Import 3D w Studio (bez dzielenia i bez skalowania). Wszystkie cztery mają jeden wspólny początek, więc wgrać je razem:
+  world_cult_fortress_gate_01.glb     brama z rzeźbioną czaszką bestii i front murów; 10 108 trójkątów, 34 siatek
+  world_cult_fortress_yard_01.glb     pierwszy dziedziniec: palisada, namioty, słupy ćwiczebne; 14 426 trójkątów, 40 siatek
+  world_cult_fortress_ritual_01.glb   drugi dziedziniec: fioletowy ogień, stojące kamienie, figury; 16 419 trójkątów, 33 siatek
+  world_cult_fortress_keep_01.glb     trzeci dziedziniec, taras Elity i donżon; 28 668 trójkątów, 37 siatek
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Modele pokażą się w grze dopiero po wstawieniu ich wpisów
+(art/zespol/swiat/twierdza-kultu/wstaw.py) na gałęzi większego Boru; wgrać można wcześniej.

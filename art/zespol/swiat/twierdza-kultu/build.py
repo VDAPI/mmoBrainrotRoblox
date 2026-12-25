@@ -50,10 +50,10 @@ PAL = {
     'sloma': '#A08A58', 'sloma2': '#86734A', 'skora': '#7A5C46', 'sznur': '#9C8A68', 'metal': '#2C2B33', 'metal2': '#5A5964',
     'ziemia': '#4B4038', 'mech': '#4B5F3A', 'mrok': '#0D0B12', 'wegiel': '#201C22', 'wosk': '#DCCFB4',
     # light
-    'ogien_f': '#A050FF', 'ogien_f2': '#DDB0FF', 'ogien': '#FF8A2C', 'ogien2': '#FFC25C', 'oko': '#C77BFF', 'okno_f': '#B583F2',
+    'ogien_f': '#A050FF', 'ogien_f2': '#C890FF', 'ogien': '#FF8A2C', 'ogien2': '#FFC25C', 'oko': '#C77BFF', 'okno_f': '#B583F2',
     'okno': '#FFB65C', 'krag': '#8A4FD0',
 }
-EMIT = {'ogien_f': 1.7, 'ogien_f2': 2.0, 'ogien': 1.6, 'ogien2': 1.8, 'oko': 2.4, 'okno_f': 1.3, 'okno': 1.5, 'krag': 0.8}
+EMIT = {'ogien_f': 1.2, 'ogien_f2': 1.3, 'ogien': 1.6, 'ogien2': 1.8, 'oko': 2.4, 'okno_f': 1.3, 'okno': 1.5, 'krag': 0.8}
 ROUGH = {'metal': 0.5, 'metal2': 0.5}
 CTX = {'c_ground': '#3C4F35', 'c_ground2': '#354730', 'c_ground3': '#4A4639', 'c_path': '#51463C', 'c_pine': '#233F30', 'c_pine2': '#2B4A37',
        'c_trunk': '#3A2E26', 'c_hill': '#2C4234', 'c_hill2': '#344C3D', 'c_man': '#D2341F', 'c_man2': '#2E3A66', 'c_cult': '#3A2352', 'c_cult2': '#1E1A26',
@@ -803,7 +803,13 @@ def skull_head():
     """The horned beast's skull carved in wood over the passage; local origin: the middle of its teeth, face to -Y."""
     # the long snout, the face between the eyes, the high brow
     hull('rzezba', mir([(5.2, -11.0, 0.6), (6.6, -7.0, 0.0), (6.9, 1.0, 0.0), (5.6, -10.4, 6.0), (7.4, -4.0, 8.0), (4.4, -8.6, 15.0), (7.8, 1.0, 14.0)]))
-    hull('rzezba2', mir([(1.5, -11.8, 1.8), (1.9, -11.2, 9.0), (2.4, -8.0, 20.0), (2.0, -6.4, 29.0), (1.0, -5.0, 29.0), (2.8, -7.4, 9.0), (2.8, -5.0, 22.0)]))
+    # (the ridge of the nose thins out under the brows: a bar crossing them would read as a sign)
+    hull('rzezba', mir([(1.9, -11.8, 1.8), (1.9, -11.3, 9.0), (2.6, -9.4, 17.0), (0.4, -9.2, 21.0), (3.0, -7.4, 9.0), (4.6, -6.0, 19.0)]))
+    for s in (-1, 1):       # the forehead's carved plates, a spread of three on either side, pointed at the brow
+        for k, (x0, x1, top) in enumerate(((0.4, 3.4, 33.5), (3.9, 7.2, 35.0), (7.8, 11.6, 34.0))):
+            z = 25.6 + k * 1.1
+            hull('rzezba3' if k == 1 else 'rzezba2', [(s * x, y - 0.55 * (q == 0), zz) for q in (0, 1) for x, y, zz in (((x0 + x1) / 2, -7.0 + k * 0.9, z), (x0, -5.6 + k * 0.5, z + 4), (x1, -5.0 + k * 0.7, z + 4.4), ((x0 + x1) / 2 + 0.6, -3.9 + k * 0.6, top))])
+        thorn((s * 3.2, -3.0, 34.0), -PI / 2 + s * 0.5, 9.0, 1.1, 3.0, 1.4, 'ciern2', 5, 4)
     hull('rzezba', mir([(5.6, -8.0, 13.0), (8.6, -4.2, 13.0), (9.0, 2.0, 12.0), (6.0, -7.4, 21.0), (11.5, 2.0, 22.0), (9.8, -3.6, 21.0)]))
     hull('rzezba', mir([(4.0, -7.2, 22.5), (12.6, -3.4, 24.0), (14.2, 2.0, 25.0), (12.0, -2.8, 31.0), (6.0, -4.6, 35.0), (8.0, 2.0, 37.0), (13.0, 2.0, 33.0)]))
     for s in (-1, 1):
@@ -1134,8 +1140,10 @@ def ritual_file():
         beam(TIM[0], (-19, WALL2 + y, 22.4), (19, WALL2 + y, 22.4), 2.0)
     with place((0, WALL2, 0)):
         saddle(-17.5, 17.5, 5.2, 24.2, 33, FIO, 280, rows=3, segs=4, ov=1.8)
-        box('deski', (0, -5.0, 24.0), (13.0, 1.0, 7.4))
-        sign(mtx((0, -5.55, 23.2)), 9.6, 'oko', 0.08)
+        hull('czarne3', [(x, y, z) for y in (-8.0, -7.0) for x, z in ((-7.6, 24.6), (-5, 28.4), (5, 28.4), (7.6, 24.6), (4.4, 19.6), (-4.4, 19.6))])
+        for q in (-1, 1):
+            beam(TIM[2], (q * 5.6, -7.2, 26.4), (q * 5.6, -3.4, 26.4), 0.8)
+        sign(mtx((0, -8.0, 23.6)), 10.0, 'oko', 0.08)
     sbox((-20, 20), (WALL2 - 6, WALL2 + 6), (20.0, 32))
     for x in (74, 95):
         column(x, WALL2, 3.4, 15, 290 + x)
@@ -1494,9 +1502,9 @@ def context_scene():
 SHOTS = [
     ((26, -300, 9.5), (0, -168, 40), 26, 'PERSP'),            # 1 the way to the gate
     ((5, -157, 9), (-3, -20, 21), 19, 'PERSP'),               # 2 yard 1 from the gate
-    ((-7, -90, 9), (4, 30, 26), 19, 'PERSP'),               # 3 yard 2 from the middle gap
+    ((-10, -77, 9.5), (6, 30, 25), 18, 'PERSP'),               # 3 yard 2 from the middle gap
     ((24, 20, 9), (-6, 140, 50), 18, 'PERSP'),               # 4 yard 3 with the keep
-    ((0, 0, 700), (0, 0, 0), 0, 'ORTHO'),                     # 5 top view
+    ((0, 4, 700), (0, 0, 0), 0, 'ORTHO'),                     # 5 top view
     ((-250, -330, 230), (0, 0, 10), 30, 'PERSP'),             # 6 the whole from the air
     ((14, 100, 14), (-2, 160, 32), 17, 'PERSP'),               # 7 on the Elite's place
     ((-6, -140, 9), (-95, -112, 12), 20, 'PERSP'),            # 8 the tents
@@ -1635,11 +1643,12 @@ def render_all():
         cam.rotation_euler = (Vector(tgt) - cam.location).to_track_quat('-Z', 'Y').to_euler()
         cam.data.type = kind
         if kind == 'ORTHO':
-            cam.data.ortho_scale = 640.0
+            cam.data.ortho_scale = 760.0
             cam.rotation_euler = (0, 0, 0)
         else:
             cam.data.lens = lens
         cam.data.clip_end = 4000
+        sc.view_settings.exposure = float(arg('--exposure', '0.55')) + (1.1 if kind == 'ORTHO' else 0.0)
         sc.render.filepath = os.path.join(OUT, '%s_%s.png' % (VER, key))
         bpy.ops.render.render(write_still=True)
         print('RENDER', sc.render.filepath, flush=True)

@@ -6,7 +6,7 @@
 return {
 	model = "world_cult_fortress_gate_01",
 	box = { min = { -108.6, -219.73, -1.93 }, max = { 100.5, 0.5, 106.72 } },
-	tris = 10000,
+	tris = 10108,
 	meshMax = 1924,
 	colors = {
 		["forteca_baz"] = "#565766",
@@ -30,7 +30,7 @@ return {
 		["forteca_metal2"] = "#5A5964",
 		["forteca_mrok"] = "#0D0B12",
 		["forteca_ogien_f"] = "#A050FF",
-		["forteca_ogien_f2"] = "#DDB0FF",
+		["forteca_ogien_f2"] = "#C890FF",
 		["forteca_okno_f"] = "#B583F2",
 		["forteca_oko"] = "#C77BFF",
 		["forteca_plyta"] = "#5F5F6E",

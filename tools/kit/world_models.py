@@ -7656,8 +7656,8 @@ for _part in ('gate', 'yard', 'ritual', 'keep'):
         'drop': ['world_cult_fortress_%s_01__ref' % _part], 'mats': FORTRESS_MATS, 'shadowless': FORTRESS_GLOW,
         'collide_fn': fortress_piece(_part),
     }
-PREPARED['world_cult_fortress_ritual_01']['fx'] = [{'kind': 'fire', 'p': (0, -36, 2)}]
-PREPARED['world_cult_fortress_keep_01']['fx'] = [{'kind': 'smoke', 'p': (84.4, 51.2, 36), 'color': '#4E4A58'}]
+PREPARED['world_cult_fortress_ritual_01']['fx'] = [{'kind': 'fire', 'p': (0, -36, 2), 'color': '#A860FF'}]
+PREPARED['world_cult_fortress_keep_01']['fx'] = [{'kind': 'smoke', 'p': (103.6, 51.2, 36), 'color': '#4E4A58'}]
 # (end twierdza-kultu)
 
 for _name, _spec in PREPARED.items():

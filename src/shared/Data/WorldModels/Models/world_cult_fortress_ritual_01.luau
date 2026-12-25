@@ -6,8 +6,8 @@
 return {
 	model = "world_cult_fortress_ritual_01",
 	box = { min = { -131.78, -81.08, -3.68 }, max = { 132.57, 22.78, 97.76 } },
-	tris = 16391,
-	meshMax = 2229,
+	tris = 16419,
+	meshMax = 2269,
 	colors = {
 		["forteca_baz"] = "#565766",
 		["forteca_baz2"] = "#676877",
@@ -33,7 +33,7 @@ return {
 		["forteca_ogien"] = "#FF8A2C",
 		["forteca_ogien2"] = "#FFC25C",
 		["forteca_ogien_f"] = "#A050FF",
-		["forteca_ogien_f2"] = "#DDB0FF",
+		["forteca_ogien_f2"] = "#C890FF",
 		["forteca_okno"] = "#FFB65C",
 		["forteca_okno_f"] = "#B583F2",
 		["forteca_oko"] = "#C77BFF",
@@ -101,7 +101,7 @@ return {
 		{ p = { -70, -22, 11.2 }, range = 24, brightness = 1.6, color = "#FF9A50", lamp = false },
 	},
 	fx = {
-		{ kind = "fire", p = { 0, -36, 2 } },
+		{ kind = "fire", p = { 0, -36, 2 }, color = "#A860FF" },
 	} :: { any },
 	spin = nil,
 }
