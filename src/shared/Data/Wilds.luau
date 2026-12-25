@@ -31,6 +31,7 @@ local Wilds = {
 		npc = 60, -- an NPC, a wagon stop, an arrival
 		site = 45, -- a named place of a land (a hut, a shrine)
 		village = 130, -- a village's or hamlet's green
+		farm = 80, -- a farmstead or hamlet of the fields (Data/Farmland)
 		field = 44, -- a crop strip: a herd at rest with its strolling members never stands in the crops (Data/FieldWatch)
 		city = 110, -- the city's square
 		ground = 20, -- a hunting ground's rectangle

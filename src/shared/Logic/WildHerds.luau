@@ -27,6 +27,7 @@ local function groundOf(g: Wilds.Ground): (any, { number }, (number, number) -> 
 	-- (required here: the game never plans)
 	local FieldWatch = require("./FieldWatch")
 	local LandTerrain = require("./LandTerrain")
+	local Farmland = require("./Farmland")
 	local Lands = require("../Data/Lands")
 	local Maps = require("../Data/Maps")
 	local MapTerrain = require("./MapTerrain")
@@ -58,6 +59,10 @@ local function groundOf(g: Wilds.Ground): (any, { number }, (number, number) -> 
 		for name, site in sites do
 			local lived = table.find(Wilds.villages :: any, name) ~= nil
 			table.insert(avoid, { x = site.x + dx, z = site.z + dz, r = if lived then keep.village else keep.site })
+		end
+		-- the fields' own hamlets and farmsteads (Data/Farmland)
+		for _, site in Farmland.sites(g.land) do
+			table.insert(avoid, { x = site.x + dx, z = site.z + dz, r = keep.farm })
 		end
 	end
 	for _, npc in Npcs.list do

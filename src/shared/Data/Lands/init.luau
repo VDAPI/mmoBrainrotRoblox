@@ -81,6 +81,36 @@ local Lands = {}
 
 Lands.list = table.freeze(LIST)
 
+-- 2026-12-25: invisible walls between the ends of two grounds' rim walls (world studs { ax, az, bx, bz }): where the
+-- rims of two neighbours end apart at a shared corner, one could climb out behind them. Written with the land `land`
+-- (server LandWriter); tests/lands.spec holds every end on a rim's wall.
+Lands.closing = table.freeze({
+	-- Owcze Pastwiska's south hills to Dolina Młyńska's west cliffs
+	{ land = "sheepdowns", points = { { -1006, 596 }, { -960, 600 } } },
+	-- Podgórze's east end to the Meadows' north-west mountains, past the city square's corner
+	{ land = "foothills", points = { { 530, -600 }, { 600, -546 } } },
+	-- Dolina Młyńska's east cliffs to the Meadows' south-west mountains, round the city square's corner
+	{ land = "millvale", points = { { 538, 600 }, { 601, 600 }, { 606, 712 } } },
+} :: { { land: string, points: { { number } } } })
+
+-- The closing walls written with a land, land-relative segments { ax, az, bx, bz }.
+function Lands.closingWalls(id: string): { { number } }
+	local land = Lands.get(id)
+	local out: { { number } } = {}
+	if not land then
+		return out
+	end
+	for _, c in Lands.closing do
+		if c.land == id then
+			for i = 1, #c.points - 1 do
+				local a, b = c.points[i], c.points[i + 1]
+				table.insert(out, { a[1] - land.x, a[2] - land.z, b[1] - land.x, b[2] - land.z })
+			end
+		end
+	end
+	return out
+end
+
 -- 2026-12-22: where a road runs from one land into the next (world studs on the shared edge): Go-to walks over it
 -- (Logic/MapRoute). Only lands a walked way ends on count there (Logic/WorldRegions.groundOf).
 Lands.SEAMS = table.freeze({

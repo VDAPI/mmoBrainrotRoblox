@@ -112,6 +112,7 @@ local function writeLand(land: Lands.Land, root: Instance, pace: () -> ()): (num
 	if rim then
 		Build.rimWalls(ctx, WorldSeam.clipWalls(land.id, rim.walls()))
 	end
+	Build.rimWalls(ctx, Lands.closingWalls(land.id))
 	local gen = LandGen.get(land.id)
 	pace()
 	local parts = 0
