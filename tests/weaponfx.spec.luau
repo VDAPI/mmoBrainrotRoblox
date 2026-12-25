@@ -14,6 +14,8 @@ local WeaponFx = require("../src/shared/Data/WeaponFx")
 local WeaponFxMotion = require("../src/shared/Logic/WeaponFxMotion")
 local WeaponLooks = require("../src/shared/Data/WeaponLooks")
 local WeaponMount = require("../src/shared/Logic/WeaponMount")
+local WeaponWork = require("../src/shared/Logic/WeaponWork")
+local WorkData = require("../src/shared/Data/WeaponWork")
 local AttackMotions = require("../src/shared/Data/AttackMotions")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
@@ -26,9 +28,10 @@ local function far(a: { number }, b: { number }): number
 	return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2 + (a[3] - b[3]) ^ 2)
 end
 
-local function longOf(kind: string): number
-	local asset = (WeaponLooks.assets :: any)[`{kind}_1`]
-	return asset.length * (1 - asset.grip)
+-- The working part of the Part look of `kind`.
+local function seatOf(kind: string): WeaponFx.Seat
+	local span = WeaponMount.lookSpan(WeaponLooks.get(kind) :: any, WeaponLooks.MOUNTS[kind])
+	return WeaponWork.of(kind, span.min, span.max)
 end
 
 describe("WeaponFx", function()
@@ -87,10 +90,10 @@ describe("WeaponFx", function()
 
 	it("the gladiator's great blades never close into a ring", function()
 		local sign = WeaponFx.get("weapon_gladiator") :: any
-		local seat, long = WeaponFx.seatOf("sword1h"), longOf("sword1h")
+		local seat = seatOf("sword1h")
 		for k = 0, 60 * sign.every do
-			local a = WeaponFxMotion.pose(sign, seat, long, 1, k / 60)
-			local b = WeaponFxMotion.pose(sign, seat, long, 2, k / 60)
+			local a = WeaponFxMotion.pose(sign, seat, 1, k / 60)
+			local b = WeaponFxMotion.pose(sign, seat, 2, k / 60)
 			expect(far(a.at, b.at) > 0.3).toBe(true)
 		end
 	end)
@@ -118,25 +121,28 @@ describe("WeaponFx", function()
 	it("the pieces keep square axes, stay by the weapon and never jump", function()
 		local STEP = 1 / 60
 		for id, sign in WeaponFx.list do
-			for kind, seat in WeaponFx.SEATS do
-				local long = longOf(kind)
+			for kind in WeaponFx.SEATS do
+				local seat = seatOf(kind)
+				local long = seat.to
 				for i in WeaponFx.modelsOf(sign) do
 					local last: WeaponFxMotion.Pose? = nil
 					for k = 0, 60 * 9 do
-						local pose = WeaponFxMotion.pose(sign, seat, long, i, k * STEP)
+						local pose = WeaponFxMotion.pose(sign, seat, i, k * STEP)
 						local where = `{id} {kind} {i} {k}`
 						local ok = math.abs(dot(pose.up, pose.up) - 1) < 1e-6
 							and math.abs(dot(pose.face, pose.face) - 1) < 1e-6
 							and math.abs(dot(pose.up, pose.face)) < 1e-6
 							and pose.size > 0
-							and pose.size < 1.6
+							and pose.size < 1.6 * math.max(1, seat.size / 1.15)
 							and far(pose.at, { 0, 0, 0 }) < long + (if i > WeaponFx.fixedOf(sign) then 5 else 2.4)
 						-- a stub that grows back in its root may move while it is small
 						if i > WeaponFx.fixedOf(sign) then
 							last = nil -- (a loose one is born and gone in the air)
 						end
 						if last and pose.size > 0.35 and last.size > 0.35 then
-							ok = ok and far(pose.at, last.at) < 0.25 and math.abs(pose.size - last.size) < 0.25
+							ok = ok
+								and far(pose.at, last.at) < 0.25
+								and math.abs(pose.size - last.size) < 0.25 * math.max(1, seat.size)
 						end
 						if not ok then
 							expect(where).toBe("steady")
@@ -157,13 +163,15 @@ describe("WeaponFx", function()
 
 	it("the broadhead's shards stay within 0.3 studs of a bow's limbs", function()
 		local sign = WeaponFx.get("weapon_thorn_head") :: any
-		local seat, long = WeaponFx.seatOf("bow"), longOf("bow")
+		local seat = seatOf("bow")
 		for i, limb in { 1, -1 } do
 			for k = 0, 60 * 3 do
-				local pose = WeaponFxMotion.pose(sign, seat, long, i, k / 60)
+				local pose = WeaponFxMotion.pose(sign, seat, i, k / 60)
 				local foot = sign.foot * pose.size
 				local root = { pose.at[1] - pose.up[1] * foot, pose.at[2] - pose.up[2] * foot, pose.at[3] }
-				expect(far(root, { seat.wide - 0.34 * seat.size, limb * long, 0 }) < 0.301).toBe(true)
+				expect(far(root, { seat.wide - seat.sag, limb * (if limb > 0 then seat.to else seat.low), 0 }) < 0.301).toBe(
+					true
+				)
 			end
 		end
 	end)
@@ -231,6 +239,8 @@ local function game3d(storage: any): (any, any, { any })
 		["../Data/WeaponLooks"] = WeaponLooks,
 		["../Logic/WeaponFxMotion"] = WeaponFxMotion,
 		["../Logic/WeaponMount"] = WeaponMount,
+		["../Logic/WeaponWork"] = WeaponWork,
+		["../Data/WeaponWork"] = WorkData,
 	}
 	local function load(name: string): any
 		return luau.load(fs.readFile(`src/shared/Util/{name}.luau`), {
@@ -280,7 +290,10 @@ local function armed(): (any, any)
 	for name, y in { VaelthornGrip = -1.5, VaelthornTip = 2 } do
 		local at: any = roblox.Instance.new("Attachment")
 		at.Name = name
-		at.Position = roblox.Vector3.new(0, y, 0)
+		-- the hand's axes at the palm: a sword points along the hand's -Z, its edge up (WeaponLooks.MOUNTS)
+		local V = roblox.Vector3
+		local hand = roblox.CFrame.fromMatrix(V.zero, V.new(0, 1, 0), V.new(0, 0, -1), V.new(-1, 0, 0)):Inverse()
+		at.CFrame = roblox.CFrame.new(0, y, 0) * hand
 		at.Parent = weapon
 	end
 	weapon.Parent = model
@@ -390,6 +403,58 @@ describe("WeaponFx on a held weapon", function()
 			expect({ id, neon > 0 and neon <= WeaponFx.MAX_NEON }).toEqual({ id, true })
 			expect(countOf(weapon, "ParticleEmitter")).toBe(#(CosmeticStyles.get(id, "weapon") :: any).layers)
 			expect(countOf(weapon, "Trail")).toBe(0) -- its ribbons are the client's
+		end
+	end)
+
+	it("an off-hand shares the effect: the same particles in all, one light, no pieces of its own", function()
+		local function total(model: any): (number, number)
+			local rate, lights = 0, 0
+			for _, item in model:GetDescendants() do
+				if item.ClassName == "ParticleEmitter" then
+					rate += item.Rate
+				elseif item.ClassName == "PointLight" then
+					lights += 1
+				end
+			end
+			return rate, lights
+		end
+		for id in WeaponFx.list do
+			local storage, folder = storageWith()
+			imported(folder, id)
+			local CosmeticLook = game3d(storage)
+			local alone, weapon = armed()
+			CosmeticLook.applyWeapon(alone, id)
+			local before = total(alone)
+			local fitted = 0
+			for _, item in weapon:GetDescendants() do
+				-- the parts the particles are born on: over the fist, not past the tip
+				if item.ClassName == "Part" and item:FindFirstChildOfClass("ParticleEmitter") then
+					fitted += 1
+					expect({ id, item.Size.Y > 1 and item.Size.Y < 3.2 }).toEqual({ id, true })
+				end
+			end
+			expect({ id, fitted }).toEqual({ id, 1 })
+			for _, kind in { "shield", "orb", "tome", "quiver" } do
+				local model, main = armed()
+				local second: any = roblox.Instance.new("MeshPart")
+				second.Name = "VaelthornOffhand"
+				second.Size = roblox.Vector3.new(0.4, 1.4, 1.2)
+				second:SetAttribute("WeaponType", kind)
+				local palm: any = roblox.Instance.new("Attachment")
+				palm.Name = "VaelthornGrip"
+				palm.Parent = second
+				second.Parent = model
+				CosmeticLook.applyWeapon(model, id)
+				local rate, lights = total(model)
+				expect({ id, kind, rate <= before + 1e-3 }).toEqual({ id, kind, true })
+				expect(lights).toBe(1)
+				expect({ id, kind, countOf(second, "MeshPart") }).toEqual({
+					id,
+					kind,
+					if kind == "quiver" then 0 else 1,
+				})
+				expect({ id, kind, neonOf(main) + neonOf(second) <= WeaponFx.MAX_NEON }).toEqual({ id, kind, true })
+			end
 		end
 	end)
 end)

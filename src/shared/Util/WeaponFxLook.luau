@@ -15,6 +15,8 @@ local WeaponFx = require("../Data/WeaponFx")
 local WeaponFxMotion = require("../Logic/WeaponFxMotion")
 local WeaponLooks = require("../Data/WeaponLooks")
 local WeaponMount = require("../Logic/WeaponMount")
+local WeaponWork = require("../Logic/WeaponWork")
+local WorkData = require("../Data/WeaponWork")
 
 local WeaponFxLook = {}
 
@@ -22,9 +24,9 @@ local WeaponFxLook = {}
 WeaponFxLook.TAG = "VaelthornWeaponSign"
 WeaponFxLook.SEAT = "Seat"
 
--- Where a held weapon has its palm, its tip and its axes: `frame` = the weapon's frame (Data/WeaponFx) in the space of its
--- main part.
-export type Hold = { frame: CFrame, long: number, seat: WeaponFx.Seat }
+-- Where a held weapon (or an off-hand) has its palm, its axes and its working part: `frame` = the weapon's frame
+-- (Data/WeaponFx) in the space of its main part.
+export type Hold = { frame: CFrame, seat: WeaponFx.Seat }
 export type Piece = {
 	root: Part,
 	parts: { { part: BasePart, offset: CFrame, size: Vector3 } }, -- at the model's own size
@@ -70,17 +72,40 @@ local function vec(v: WeaponFxMotion.Vec): Vector3
 	return Vector3.new(v[1], v[2], v[3])
 end
 
--- The hold of a weapon made by Util/WeaponBuild, nil for anything else.
+-- The attribute with the name of the real model a weapon wears (Util/WeaponBuild), none on a Part look.
+WeaponFxLook.MODEL = "WeaponModel"
+
+-- The hold of a weapon made by Util/WeaponBuild, nil for anything else. Measured from the model itself: ask once when it
+-- is put on, not every frame.
 function WeaponFxLook.hold(weapon: BasePart): Hold?
-	local palm, tip = weapon:FindFirstChild("VaelthornGrip"), weapon:FindFirstChild("VaelthornTip")
+	local palm = weapon:FindFirstChild("VaelthornGrip")
 	local kind = weapon:GetAttribute("WeaponType")
-	if not palm or not tip or not palm:IsA("Attachment") or not tip:IsA("Attachment") or type(kind) ~= "string" then
+	if not palm or not palm:IsA("Attachment") or type(kind) ~= "string" then
 		return nil
 	end
-	local x, y, z = WeaponMount.basis(WeaponLooks.MOUNTS[kind] or WeaponLooks.MOUNTS.sword1h)
-	local frame = palm.CFrame * CFrame.fromMatrix(Vector3.zero, vec(x), vec(y), vec(z))
-	local long = math.abs(frame:PointToObjectSpace(tip.Position).Y)
-	return { frame = frame, long = math.max(0.5, long), seat = WeaponFx.seatOf(kind) }
+	local mount = WeaponLooks.MOUNTS[kind] or WeaponLooks.MOUNTS.sword1h
+	local x, y, z = WeaponMount.basis(mount)
+	local at, tilt = mount.at or { 0, 0, 0 }, mount.tilt or { 0, 0, 0 }
+	local frame = palm.CFrame
+		* CFrame.new(at[1], at[2], at[3])
+		* CFrame.Angles(math.rad(tilt[1]), math.rad(tilt[2]), math.rad(tilt[3]))
+		* CFrame.fromMatrix(Vector3.zero, vec(x), vec(y), vec(z))
+	local name = weapon:GetAttribute(WeaponFxLook.MODEL)
+	local look = WeaponLooks.get(kind)
+	if look and type(name) ~= "string" and not weapon:IsA("MeshPart") then
+		-- a Part look: its box is known without its pieces (on a client they may come later)
+		local span = WeaponMount.lookSpan(look, mount)
+		return { frame = frame, seat = WeaponWork.of(kind, span.min, span.max) }
+	end
+	local middle, half = frame:PointToObjectSpace(Vector3.zero), weapon.Size / 2
+	local lo, hi = {}, {}
+	for i, side in { frame.XVector, frame.YVector, frame.ZVector } do
+		local reach = side:Abs():Dot(half)
+		local from = if i == 1 then middle.X elseif i == 2 then middle.Y else middle.Z
+		lo[i], hi[i] = from - reach, from + reach
+	end
+	local marks = if type(name) == "string" then WorkData.models[name] else nil
+	return { frame = frame, seat = WeaponWork.of(kind, lo, hi, marks) }
 end
 
 -- A pose of Logic/WeaponFxMotion in the space of the weapon's main part.
@@ -89,10 +114,19 @@ function WeaponFxLook.cframe(hold: Hold, pose: WeaponFxMotion.Pose): CFrame
 	return hold.frame * CFrame.fromMatrix(vec(pose.at), up:Cross(face), up, face)
 end
 
+-- The frame of a place where particles are born (Logic/WeaponWork.places), in the space of the weapon's main part: its Y
+-- along the place's `up`.
+function WeaponFxLook.placed(hold: Hold, place: WeaponWork.Place): CFrame
+	local up = vec(place.up)
+	local z = if math.abs(up.Z) < 0.9 then Vector3.zAxis else Vector3.xAxis
+	local x = up:Cross(z).Unit
+	return hold.frame * CFrame.fromMatrix(vec(place.at), x, up, x:Cross(up))
+end
+
 -- Where the layers marked `sign` are born, in the space of the weapon's main part.
 function WeaponFxLook.heart(id: string, hold: Hold): Vector3?
 	local sign = WeaponFx.get(id)
-	return if sign then hold.frame * vec((WeaponFxMotion.heart(sign, hold.seat, hold.long))) else nil
+	return if sign then hold.frame * vec((WeaponFxMotion.heart(sign, hold.seat))) else nil
 end
 
 local function plain(part: BasePart)
@@ -190,7 +224,7 @@ function WeaponFxLook.attach(weapon: BasePart, id: string, name: string)
 	end
 	local fixed = WeaponFx.fixedOf(sign)
 	for i, piece in WeaponFxLook.build(id, name) do
-		local pose = WeaponFxMotion.pose(sign, hold.seat, hold.long, i, sign.still)
+		local pose = WeaponFxMotion.pose(sign, hold.seat, i, sign.still)
 		if i > fixed then
 			pose.size = WeaponFxMotion.GONE -- in the air only where a client moves it
 		end

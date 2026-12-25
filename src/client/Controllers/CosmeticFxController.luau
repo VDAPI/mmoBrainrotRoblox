@@ -31,6 +31,7 @@ local TextureLoad = require(script.Parent.Parent.Vfx.TextureLoad)
 local WeaponFx = require(ReplicatedStorage.Shared.Data.WeaponFx)
 local WeaponFxLook = require(ReplicatedStorage.Shared.Util.WeaponFxLook)
 local WeaponFxMotion = require(ReplicatedStorage.Shared.Logic.WeaponFxMotion)
+local WeaponWork = require(ReplicatedStorage.Shared.Logic.WeaponWork)
 local WornLight = require(ReplicatedStorage.Shared.Util.WornLight)
 local WornLights = require(ReplicatedStorage.Shared.Logic.WornLights)
 
@@ -218,7 +219,7 @@ end
 -- A ribbon of a swing: where its end has been (the newest first) and the curved beams through those places.
 type Band = {
 	piece: number?, -- nil: the weapon's own
-	at: number, -- studs up the piece, or the share of the weapon
+	at: number, -- studs up the piece
 	trim: boolean?, -- ends where the weapon turned back (Data/WeaponFx.Tail)
 	width: number,
 	alpha: number,
@@ -232,6 +233,7 @@ type Band = {
 type Signed = {
 	id: string,
 	hold: WeaponFxLook.Hold,
+	sheet: Vector3, -- where the weapon's own ribbon starts, in its frame
 	pieces: { [number]: WeaponFxLook.Piece },
 	free: { [number]: CFrame }, -- the weapon's frame when a loose piece left it
 	bands: { Band },
@@ -267,7 +269,7 @@ local function bandsOf(id: string): { Band }
 		})
 	end
 	local own = tail.sheet or (if def then def.color else tail.color)
-	band(nil, R.sheet.at, R.sheet.width, tail.sheetAlpha or R.sheet.alpha, own)
+	band(nil, 0, R.sheet.width, tail.sheetAlpha or R.sheet.alpha, own)
 	local tails: { number } = sign.tails
 	for _, i in tails do
 		band(i, tail.at, tail.width, R.alpha, tail.color)
@@ -421,6 +423,7 @@ local function pickSigned(low: boolean)
 		local entry: Signed = {
 			id = id,
 			hold = hold,
+			sheet = vec(WeaponWork.sheet(hold.seat, WeaponFx.RIBBON.sheet.width)),
 			pieces = {},
 			free = {},
 			bands = bandsOf(id),
@@ -447,7 +450,7 @@ local function moveSigned(dt: number, clock: number, low: boolean)
 		end
 		local frame = weapon.CFrame * s.hold.frame
 		local root = rootOf(weapon)
-		local tip = frame * Vector3.new(0, s.hold.long, 0) - (if root then root.Position else Vector3.zero)
+		local tip = frame * Vector3.new(0, s.hold.seat.to, 0) - (if root then root.Position else Vector3.zero)
 		local last = s.tip
 		s.tip = tip
 		if last and dt > 1e-4 then
@@ -478,8 +481,7 @@ local function moveSigned(dt: number, clock: number, low: boolean)
 				end
 			end
 			local down = from:VectorToObjectSpace(-Vector3.yAxis)
-			local pose =
-				WeaponFxMotion.pose(sign, s.hold.seat, s.hold.long, i, now, s.swing, way, { down.X, down.Y, down.Z })
+			local pose = WeaponFxMotion.pose(sign, s.hold.seat, i, now, s.swing, way, { down.X, down.Y, down.Z })
 			local at = WeaponFxLook.cframe(s.hold, pose)
 			if from ~= frame then
 				at = weapon.CFrame:ToObjectSpace(from * s.hold.frame:Inverse()) * at
@@ -496,7 +498,7 @@ local function moveSigned(dt: number, clock: number, low: boolean)
 			if on and band.piece then
 				place = if low then nil else ends[band.piece]
 			elseif on then
-				place = frame * Vector3.new(0, band.at * s.hold.long, 0)
+				place = frame * s.sheet
 			end
 			drawBand(band, place, clock)
 		end
@@ -517,12 +519,12 @@ function CosmeticFxController.Start()
 	local closeGlows: { Instance }, farGlows: { Instance } = {}, {}
 	local function pulse(list: { Instance })
 		for _, item in list do
-			-- the copies and the light of one weapon share a phase (the weapon's main part)
-			local key = item.Parent or item
-			local p = phase[key]
+			local p = phase[item]
 			if not p then
-				p = rng:NextNumber(0, 10)
-				phase[key] = p
+				-- the copies and the light of one weapon share a phase (the weapon's main part)
+				local owner = item:FindFirstAncestor("VaelthornWeapon") or item.Parent or item
+				p = phase[owner] or rng:NextNumber(0, 10)
+				phase[owner], phase[item] = p, p
 			end
 			CosmeticLook.pulseGlow(item, clock + p)
 		end

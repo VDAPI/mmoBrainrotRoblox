@@ -4,7 +4,9 @@ them as in tools/postac/aury/aura.py. No bloom, so the game glows more.
 
     bpy-python -I render.py MODELS_DIR JOBS.json OUT_DIR
 JOBS: [{ "name", "id", "ver": "stara|nowa|B|goly", "weapon", "t", "blow": seconds into the basic attack or null, "aim": the same but standing still,
-         "sky": "noc|dzien|garderoba", "view": key of VIEWS, "glb" }]
+         "sky": "noc|dzien|garderoba", "view": key of VIEWS, "glb",
+         "shape"?: an odd shape of bronie.make, "size"?: [length, grip], "marks"?: Data/WeaponWork.Marks, "off"?: an off-hand,
+         "fit"?: false = as before 2026-12-25 (the repo in BRON_STARY gives the poses, the whole weapon is the effect's box) }]
 """
 import json
 import math
@@ -19,6 +21,7 @@ from mathutils import Euler, Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+BEFORE = os.environ.get("BRON_STARY")
 sys.path[:0] = [HERE, os.path.join(REPO, "tools", "postac", "aury")]
 import aura  # noqa: E402
 import bronie  # noqa: E402
@@ -30,6 +33,8 @@ G35 = 1080 / (2 * 35 * math.tan(math.radians(35)))
 VIEWS = {
     "bok": (118, 0.12, 20, (0.75, 0.8, -1.05), 67, (460, 460)),
     "wysoki": (118, 0.12, 20, (0.6, 1.5, -0.8), 58, (460, 460)),
+    "blisko": (118, 0.12, 20, (0.6, 0.95, -0.9), 52, (400, 400)),
+    "lewo": (-118, 0.12, 20, (-0.75, 0.2, -0.3), 67, (400, 400)),
     "zamach": (140, 0.16, 22, (0.4, 0.7, -0.8), 48, (460, 420)),
     "gra": (180, 0.38, 35, (0.2, 0.5, 0), G35, (240, 230)),
     "gra_bok": (128, 0.38, 35, (0.2, 0.5, 0), G35, (240, 230)),
@@ -71,6 +76,7 @@ class Arm:
         self.at = [inv @ (rig.matrix_world @ rig.data.bones[n].head_local) for n in names]
         x, y, z = (Vector(v) for v in info["basis"])
         self.mount = Matrix((x, y, z)).transposed()
+        self.off = Vector(info.get("at", (0, 0, 0)))
 
     def frame(self, pose):
         s = self.side[0].lower()
@@ -79,7 +85,7 @@ class Arm:
         for k, joint in enumerate(("Shoulder", "Elbow", "Wrist")):
             p = p + r @ (self.at[k + 1] - self.at[k])
             r = r @ angles(pose.get(s + joint, (0, 0, 0)))
-        return Matrix.Translation(p) @ (r @ self.mount).to_4x4()
+        return Matrix.Translation(p + r @ self.off) @ (r @ self.mount).to_4x4()
 
 
 def bend(rig, pose):
@@ -178,8 +184,10 @@ class Particles(aura.Aura):
         return aura.rgb(l["tone"]) if l.get("tone") else super().tint(l, u, painted, preview)
 
     def alive(self, t, run=False, preview=False):
-        out, r3 = [], self.f.to_3x3()
+        out = []
         for i, l in enumerate(self.layers):
+            f = l.get("hand", self.f)
+            r3 = f.to_3x3()
             for n in range(math.floor((t - l["life"][1]) * l["rate"]) - 1, math.ceil(t * l["rate"]) + 1):
                 rng = random.Random(f"{self.seed}/{i}/{n}")
                 age, life = t - n / l["rate"], rng.uniform(*l["life"])
@@ -187,6 +195,16 @@ class Particles(aura.Aura):
                     continue
                 if l.get("sign") and self.heart:
                     p = Vector(self.heart)
+                elif l.get("place"):  # Logic/WeaponWork.places
+                    spot, size, shape = l["place"]
+                    if shape == "rim":
+                        a = rng.uniform(0, math.tau)
+                        q = (size[0] / 2 * math.cos(a), 0, size[2] / 2 * math.sin(a))
+                    elif shape == "ball":
+                        q = Vector([rng.gauss(0, 1) for _ in range(3)]).normalized() * size[0] / 2
+                    else:
+                        q = [rng.uniform(-s / 2, s / 2) for s in size]
+                    p = spot @ Vector(q)
                 else:
                     p = Vector([rng.uniform(a, b) for a, b in zip(*self.box)])
                 way = {"down": Vector((0, -1, 0))}.get(l["dir"], Vector((0, 1, 0)))
@@ -194,13 +212,33 @@ class Particles(aura.Aura):
                 c = rng.uniform(math.cos(spread), 1)
                 s, a = math.sqrt(1 - c * c), rng.uniform(0, math.tau)
                 v = Vector((s * math.cos(a), c * way.y, s * math.sin(a))) * l["speed"] * rng.uniform(0.5, 1)
-                pos = self.f @ p + r3 @ v * age + Vector((0, l["rise"], 0)) * age * age / 2
+                pos = f @ p + r3 @ v * age + Vector((0, l["rise"], 0)) * age * age / 2
                 u = age / life
                 size = l["size"][0] + (l["size"][1] - l["size"][0]) * u
                 tilt = l.get("tilt")
                 roll = (math.radians(rng.uniform(-tilt, tilt)) if tilt else rng.uniform(0, math.tau)) + math.radians((l.get("spin") or 0) * rng.uniform(-1, 1)) * age
                 out.append((l, u, pos, size, roll))
         return out
+
+
+def dressed(layers, work, share, hand=None):
+    """The layers as Util/CosmeticLook.dressWork puts them on the working part."""
+    out = []
+    for l in layers:
+        if l.get("sign"):
+            if hand is None:
+                out.append({**l, "size": [s * work["size"] for s in l["size"]]})
+            continue
+        for p in work["places"]:
+            up = Vector(p["up"])
+            x = up.cross(Vector((0, 0, 1))).normalized()
+            spot = Matrix.Translation(p["at"]) @ Matrix((x, up, x.cross(up))).transposed().to_4x4()
+            own = {**l, "place": (spot, p["size"], p["shape"]), "size": [s * work["size"] for s in l["size"]],
+                   "rate": l["rate"] * share * (1 if l.get("keep") else work["rate"]) / len(work["places"])}
+            if hand is not None:
+                own["hand"] = hand
+            out.append(own)
+    return out
 
 
 def ribbon(name, rows, color, alpha, light):
@@ -243,6 +281,8 @@ def draw(job, info, data, files, out, tools):
     yaw, rise, far, target, scale, res = VIEWS[job["view"]]
     scale *= job.get("zoom", 1)
     kind, length, grip = SHORT.get(job["weapon"], (job["weapon"], info["length"], info["grip"]))
+    length, grip = job.get("size") or (length, grip)
+    fit = job.get("fit", True)
     icon = job["view"] == "ikona"
     if info["hand"] == "left":  # seen from the hand that holds it
         yaw, target = -yaw, (-target[0], *target[1:])
@@ -269,20 +309,30 @@ def draw(job, info, data, files, out, tools):
             path.append([v.length, *(w.normalized() if v.length > 1e-6 else w)])
         bend(rig, pose_of(info, job, last))
     long = (1 - grip) * length
-    new, entry = job["ver"] == "nowa", data["styles"][job["id"]]
+    entry = data["styles"][job["id"]]
+    new = job["ver"] == "nowa" and bool(entry.get("sign"))
     style = entry["style"] if job["ver"] != "stara" or not entry.get("before") else entry["before"]
-    ask = [{"id": job["id"], "weapon": job["weapon"], "long": long, "t": job["t"], "dt": dt, "path": path,
+    parts = bronie.make(job["weapon"], length, grip, job.get("shape"))
+    points = [p for (v, _), _, _ in parts for p in v]
+    lo, hi = [min(p[i] for p in points) for i in range(3)], [max(p[i] for p in points) for i in range(3)]
+    off, held = job.get("off"), None
+    if off:
+        other = data["weapons"][off]
+        held = bronie.make(off, other["length"], other["grip"])
+        op = [p for (v, _), _, _ in held for p in v]
+        off = {"weapon": off, "box": [[min(p[i] for p in op) for i in range(3)], [max(p[i] for p in op) for i in range(3)]]}
+        spare = Arm(rig, other).frame(pose_of(info, job, last))
+    ask = [{"id": job["id"], "weapon": job["weapon"], "box": [lo, hi], "marks": job.get("marks"), "off": off, "long": long, "t": job["t"], "dt": dt, "path": path,
             "down": list(frames[-1].to_3x3().transposed() @ Vector((0, -1, 0)))}]
-    row = tools(ask)["jobs"][0]
+    row = tools(ask, not fit)["jobs"][0]
     frame = frames[-1]
     at = ROOT @ frame
     # the weapon
-    parts = bronie.make(job["weapon"], length, grip)
-    points = [p for (v, _), _, _ in parts for p in v]
-    lo, hi = [min(p[i] for p in points) for i in range(3)], [max(p[i] for p in points) for i in range(3)]
     mid = [(a + b) / 2 for a, b in zip(lo, hi)]
     for k, ((v, f), color, metal) in enumerate(parts):
         solid(f"bron{k}", v, f, shader(f"bron{k}", lin(color), 0.38 if metal else 0.7, 0.55 * metal), at)
+    for k, ((v, f), color, metal) in enumerate(held or []):
+        solid(f"druga{k}", v, f, shader(f"druga{k}", lin(color), 0.38 if metal else 0.7, 0.55 * metal), ROOT @ spare)
     if job["ver"] != "goly":
         glow = style["glow"]
         share, mix = entry["pulses"][int(job["t"] * 60) % 600]
@@ -295,8 +345,24 @@ def draw(job, info, data, files, out, tools):
         look = {"Neon": dict(emit=1.0, alpha=alpha), "ForceField": dict(emit=1.2, alpha=alpha, fresnel=True)}.get(
             m, dict(rough=0.15 if m == "Glass" else 0.4, alpha=alpha * (0.6 if m == "Glass" else 1)))
         cover = shader("blask", color, **look)
+
+        def grown(a, b):  # Logic/WeaponWork.cover
+            C = data["cover"]
+            return [1 + min(C["most"], 2 * C["margin"] * (glow["grow"] - 1) / (b[i] - a[i])) if fit else glow["grow"] for i in range(3)]
         for k, ((v, f), _, _) in enumerate(parts):
-            ghost(solid(f"blask{k}", [tuple(mid[i] + (p[i] - mid[i]) * glow["grow"] for i in range(3)) for p in v], f, cover, at))
+            ghost(solid(f"blask{k}", [tuple(mid[i] + (p[i] - mid[i]) * grown(lo, hi)[i] for i in range(3)) for p in v], f, cover, at))
+        if held and fit:
+            look["alpha"] *= row["off"]["veil"]
+            neon = 2 + sum(p["material"] == "Neon" for n in row.get("models", ()) for p in data["models"][n]["parts"])
+            if new and neon + 1 > 15:  # Data/WeaponFx.MAX_NEON: a shimmer in place of the glow
+                look = dict(emit=1.2, alpha=look["alpha"], fresnel=True)
+            cover, (ol, oh) = shader("blaskdruga", color, **look), off["box"]
+            om, og = [(a + b) / 2 for a, b in zip(ol, oh)], grown(ol, oh)
+            if off["weapon"] == "shield":
+                R = data["rim"]
+                og = [R["thin"], *(1 + 2 * R["out"] / (oh[i] - ol[i]) for i in (1, 2))]
+            for k, ((v, f), _, _) in enumerate(held):
+                ghost(solid(f"blaskdruga{k}", [tuple(om[i] + (p[i] - om[i]) * og[i] for i in range(3)) for p in v], f, cover, ROOT @ spare))
         if glow.get("edge") and new:  # the burning edge (Util/CosmeticLook.glowWeapon)
             E, rim_ = data["edge"], shader("brzeg", lin(glow["edge"]), emit=1.0)
             more = (1 + min(E["most"], E["out"] / (hi[0] - lo[0])), 1 + E["tip"] / (hi[1] - lo[1]), E["thin"])
@@ -304,7 +370,7 @@ def draw(job, info, data, files, out, tools):
                 solid(f"brzeg{k}", [tuple(mid[i] + (p[i] - mid[i]) * more[i] for i in range(3)) for p in v], f, rim_, at)
         lamp = style["light"]
         if lamp and not icon:
-            p = frame @ Vector(mid)
+            p = frame @ (Vector(row["work"]["places"][0]["at"]) if fit else Vector(mid))
             tlo.lamp({"at": list(p), "brightness": lamp["brightness"] * (0.4 + 0.6 * share if glow["pulse"] != "steady" else 1),
                       "range": lamp["range"], "color": entry["color2" if lamp["color"] == 2 else "color"]})
         # the swing's ribbon (Util/CosmeticLook SWING): from 0.45 to -0.1 of the length round the weapon's middle
@@ -312,6 +378,10 @@ def draw(job, info, data, files, out, tools):
             rows = []
             for k in range(0, min(len(frames), 14)):
                 g = frames[-1 - k]
+                if fit:
+                    a, b = row["work"]["sweep"]
+                    rows.append((g @ Vector(a), g @ Vector(b), k * dt / 0.22))
+                    continue
                 rows.append((g @ Vector((0, mid[1] + 0.45 * length, 0)), g @ Vector((0, mid[1] - 0.1 * length, 0)), k * dt / 0.22))
             if (rows[0][0] - rows[-1][0]).length > 0.3:
                 ribbon("zamach", [r for r in rows if r[2] <= 1], entry["color"], 0.3, 1)
@@ -328,7 +398,7 @@ def draw(job, info, data, files, out, tools):
         past = [k for k in past if swings[-1 - k] > data["tailsFrom"]]
         if blow is not None and past and past[0] == 0:
             sheet, tail = R["sheet"], sign["tail"]
-            lines = [([frames[-1 - k] @ Vector((0, sheet["at"] * long, 0)) for k in past], sheet["width"], tail.get("sheet") or entry["color"], tail.get("sheetAlpha") or sheet["alpha"])]
+            lines = [([frames[-1 - k] @ (Vector(row["work"]["sheet"]) if fit else Vector((0, 0.88 * long, 0))) for k in past], sheet["width"], tail.get("sheet") or entry["color"], tail.get("sheetAlpha") or sheet["alpha"])]
             for i in sign["tails"]:
                 places = []
                 for k in past:
@@ -348,7 +418,7 @@ def draw(job, info, data, files, out, tools):
     cam.location = look + d * far
     cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
     sc.render.film_transparent = icon
-    sc.cycles.samples = 20 if not icon else 40
+    sc.cycles.samples = 12 if not icon else 40
     sc.cycles.transparent_max_bounces = 24
     bpy.context.view_layer.update()
     path = f"{out}/{job['name']}.png"
@@ -388,7 +458,10 @@ def draw(job, info, data, files, out, tools):
                 depth[j, i] = -(back @ where).z
     plate.depth = depth
     heart = row.get("heart") if job["ver"] != "stara" else None
-    cloud = Particles(entry, style["layers"], frame, (lo, hi), heart, job.get("seed", 5))
+    layers = style["layers"]
+    if fit:
+        layers = dressed(layers, row["work"], 1 - (data["share"] if held else 0)) + (dressed(layers, row["off"], data["share"], spare) if held else [])
+    cloud = Particles(entry, layers, frame, (lo, hi), heart, job.get("seed", 5))
     cloud.draw(plate, job["t"] + 10).save(path)
     print("klatka", job["name"], "zyje", len(cloud.alive(job["t"] + 10)), "zamach", round(row["swing"], 2), flush=True)
 
@@ -445,14 +518,16 @@ def main():
     folder, jobs, out = sys.argv[-3], json.load(open(sys.argv[-2])), sys.argv[-1]
     os.makedirs(out, exist_ok=True)
 
-    def tools(ask):
+    def tools(ask, old=False):
         a, b = f"{out}/_in.json", f"{out}/_out.json"
         json.dump(ask, open(a, "w"))
-        subprocess.run(["lune", "run", "tools/postac/bron/klatki.luau", a, b], cwd=REPO, check=True)
+        subprocess.run(["lune", "run", "tools/postac/bron/klatki.luau", a, b], cwd=BEFORE if old else REPO, check=True)
         return json.load(open(b))
 
     data, files = tools([]), models(folder)
     for job in jobs:
+        if os.path.exists(f"{out}/{job['name']}.png") and "--od-nowa" not in os.environ.get("BRON_OPCJE", ""):
+            continue
         kind = SHORT.get(job["weapon"], (job["weapon"],))[0]
         draw(job, data["weapons"][kind], data, files, out, tools)
 

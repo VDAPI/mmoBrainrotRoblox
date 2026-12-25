@@ -22,6 +22,8 @@ local TrailWalk = require("../Logic/TrailWalk")
 local VfxTextures = require("../Data/VfxTextures")
 local WeaponFx = require("../Data/WeaponFx")
 local WeaponFxLook = require("./WeaponFxLook")
+local WeaponWork = require("../Logic/WeaponWork")
+local WorkData = require("../Data/WeaponWork")
 local WornLight = require("./WornLight")
 
 local CollectionService = game:GetService("CollectionService")
@@ -644,7 +646,9 @@ end
 -- (Data/CosmeticStyles Glow: material, colour, transparency, a little bigger), welded over it. The copies are named
 -- like the effect and parented to their part; with a pulse they carry GLOW_TAG and the attributes pulseGlow reads.
 -- With an `edge` a second one shows its rim (Data/WeaponFx.EDGE). Returns {copy, its part} pairs (the wardrobe's preview places them itself: a viewport solves no welds).
-function CosmeticLook.glowWeapon(weapon: BasePart, def: any): { { BasePart } }
+-- `kind` = what an off-hand is (Logic/WeaponWork.offhand): a thinner glow, on a shield its rim only, and no edge;
+-- `soft` = a ForceField in place of Neon.
+function CosmeticLook.glowWeapon(weapon: BasePart, def: any, kind: string?, soft: boolean?): { { BasePart } }
 	local out = {}
 	local style = WeaponFxLook.styleOf(def.id)
 	local glow = style and style.glow
@@ -652,15 +656,34 @@ function CosmeticLook.glowWeapon(weapon: BasePart, def: any): { { BasePart } }
 		return out
 	end
 	local c1, c2 = colorsOf(def)
-	local hold = if glow.edge or glow.blade then WeaponFxLook.hold(weapon) else nil
+	local hold = if kind == "shield" or (not kind and (glow.edge or glow.blade)) then WeaponFxLook.hold(weapon) else nil
+	local veil = if kind then WorkData.OFFHAND.veil[kind] or 1 else 1
+	local alpha, dim = 1 - (1 - glow.alpha) * veil, 1 - (1 - glow.dim) * veil
+	-- the same margin on every side: a long weapon does not outgrow its tip, a thin one is still covered
+	local function grown(source: BasePart): Vector3
+		local size = source.Size
+		if kind == "shield" and hold then
+			local face = source.CFrame:VectorToObjectSpace((weapon.CFrame * hold.frame).XVector):Abs()
+			local R = WorkData.OFFHAND.rim
+			local out = Vector3.one + Vector3.new(2 * R.out / size.X, 2 * R.out / size.Y, 2 * R.out / size.Z)
+			return out * (Vector3.one - face) + face * R.thin
+		end
+		return Vector3.new(
+			WeaponWork.cover(size.X, glow.grow),
+			WeaponWork.cover(size.Y, glow.grow),
+			WeaponWork.cover(size.Z, glow.grow)
+		)
+	end
 	local tone = if glow.blade and hold and hold.seat.form == "blade" then glow.blade else glow.tone
 	if tone then
 		c1 = Color3.fromHex(tone)
 	end
 	local color = if glow.color == 2 then c2 else c1
-	local material = (Enum.Material :: any)[glow.material] or Enum.Material.Neon
+	local material = if soft and glow.material == "Neon"
+		then Enum.Material.ForceField
+		else (Enum.Material :: any)[glow.material] or Enum.Material.Neon
 	local function edged(source: BasePart)
-		if not hold or not glow.edge then
+		if not hold or not glow.edge or kind then
 			return
 		end
 		local copy = plainCopy(source)
@@ -693,18 +716,18 @@ function CosmeticLook.glowWeapon(weapon: BasePart, def: any): { { BasePart } }
 		local copy = plainCopy(source)
 		copy.Material = material
 		copy.Color = color
-		copy.Transparency = glow.alpha
+		copy.Transparency = alpha
 		local mesh = copy:FindFirstChildOfClass("SpecialMesh")
 		if mesh then
-			mesh.Scale *= glow.grow
+			mesh.Scale *= grown(source)
 		else
-			copy.Size = source.Size * glow.grow
+			copy.Size = source.Size * grown(source)
 		end
 		weldCopy(copy, source)
 		if glow.pulse ~= "steady" then
 			copy:SetAttribute("GlowPulse", glow.pulse)
-			copy:SetAttribute("GlowAlpha", glow.alpha)
-			copy:SetAttribute("GlowDim", glow.dim)
+			copy:SetAttribute("GlowAlpha", alpha)
+			copy:SetAttribute("GlowDim", dim)
 			copy:SetAttribute("GlowColor", c1)
 			copy:SetAttribute("GlowColor2", c2)
 			CollectionService:AddTag(copy, CosmeticLook.GLOW_TAG)
@@ -744,6 +767,58 @@ function CosmeticLook.pulseGlow(item: Instance, t: number)
 	end
 end
 
+-- The layers of a weapon effect on the working part of `weapon` (Logic/WeaponWork.places): each place has an invisible
+-- part of its own there, and `share` of the particles are divided between them. Returns the first place's part.
+local function dressWork(
+	weapon: BasePart,
+	hold: WeaponFxLook.Hold,
+	layers: { CosmeticStyles.Layer },
+	c1: Color3,
+	c2: Color3,
+	share: number
+): BasePart
+	local places = WeaponWork.places(hold.seat)
+	local scale, rate = WeaponWork.motes(hold.seat)
+	local parts: { BasePart } = {}
+	for i, place in places do
+		local part = Instance.new("Part")
+		part.Name = WEAPON_FX
+		part.Size = Vector3.new(place.size[1], place.size[2], place.size[3])
+		part.Transparency = 1
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.Massless = true
+		part.CastShadow = false
+		local at = WeaponFxLook.placed(hold, place)
+		part.CFrame = weapon.CFrame * at
+		local w = Instance.new("Weld")
+		w.Part0, w.Part1, w.C0 = weapon, part, at
+		w.Parent = part
+		part.Parent = weapon
+		parts[i] = part
+	end
+	for _, l in layers do
+		local own = table.clone(l) :: any
+		own.size = { l.size[1] * scale, l.size[2] * scale }
+		own.rate = l.rate * share * (if l.keep then 1 else rate) / #parts
+		for i, part in parts do
+			local e = layerEmitter(own, c1, c2, WEAPON_FX)
+			if places[i].shape == "rim" then
+				e.Shape = Enum.ParticleEmitterShape.Disc
+				e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+			elseif places[i].shape == "ball" then
+				e.Shape = Enum.ParticleEmitterShape.Sphere
+				e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+			end
+			e.Parent = part
+		end
+	end
+	return parts[1]
+end
+
+-- The weapon effect on the held weapon, fitted to its working part (2026-12-25, Logic/WeaponWork). An off-hand other than a
+-- quiver joins in with a glow and its share of the same particles.
 function CosmeticLook.applyWeapon(model: Model, id: string?)
 	clear(model, WEAPON_FX)
 	local def = id and Cosmetics.get(id)
@@ -752,32 +827,53 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 		return
 	end
 	local style = WeaponFxLook.styleOf(def.id)
-	if not style then
+	local hold = WeaponFxLook.hold(weapon)
+	if not style or not hold then
 		return
 	end
 	local c1, c2 = colorsOf(def)
+	-- the layers born at the heart of a signature and the ones all over the working part
+	local heart = WeaponFxLook.heart(def.id, hold)
+	local signed: { CosmeticStyles.Layer }, spread: { CosmeticStyles.Layer } = {}, {}
+	for _, l in style.layers do
+		table.insert(if l.sign and heart then signed else spread, l)
+	end
+
 	CosmeticLook.glowWeapon(weapon, def)
 	-- 2026-12-23: the solid signature (Data/WeaponFx), and the layers born at its heart
 	WeaponFxLook.attach(weapon, def.id, WEAPON_FX)
-	local hold = WeaponFxLook.hold(weapon)
-	local at = if hold then WeaponFxLook.heart(def.id, hold) else nil
-	local heart: Attachment? = nil
-	for _, l in style.layers do
-		local e = layerEmitter(l, c1, c2, WEAPON_FX)
-		if l.sign and at then
-			if not heart then
-				local made = Instance.new("Attachment")
-				made.Name = WEAPON_FX
-				made.Position = at
-				made.Parent = weapon
-				heart = made
+
+	local share = 1
+	local second = model:FindFirstChild("VaelthornOffhand")
+	if second and second:IsA("BasePart") then
+		local kind = WeaponWork.offhand(tostring(second:GetAttribute("WeaponType")))
+		local held = if kind then WeaponFxLook.hold(second) else nil
+		if kind and held then
+			share -= WorkData.OFFHAND.share
+			-- (a signature that takes all the glowing parts of the budget leaves the off-hand a shimmer)
+			local neon = #weaponParts(second)
+			for _, item in weapon:GetDescendants() do
+				neon += if item:IsA("BasePart") and item.Material == Enum.Material.Neon then 1 else 0
 			end
-			e.Parent = heart
-		else
-			e.Parent = weapon
+			CosmeticLook.glowWeapon(second, def, kind, neon > WeaponFx.MAX_NEON)
+			dressWork(second, held, spread, c1, c2, WorkData.OFFHAND.share)
 		end
 	end
-	local light = addLight(weapon, style, c1, c2, WEAPON_FX)
+
+	local work = dressWork(weapon, hold, spread, c1, c2, share)
+	if heart and #signed > 0 then
+		local made = Instance.new("Attachment")
+		made.Name = WEAPON_FX
+		made.CFrame = CFrame.new(heart) * hold.frame.Rotation
+		made.Parent = weapon
+		local scale = WeaponWork.motes(hold.seat)
+		for _, l in signed do
+			local own = table.clone(l) :: any
+			own.size = { l.size[1] * scale, l.size[2] * scale }
+			layerEmitter(own, c1, c2, WEAPON_FX).Parent = made
+		end
+	end
+	local light = addLight(work, style, c1, c2, WEAPON_FX)
 	local glow = style.glow
 	if light and glow and glow.pulse ~= "steady" then
 		light:SetAttribute("GlowPulse", glow.pulse)
@@ -786,27 +882,20 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 		light:SetAttribute("GlowColor2", c2)
 		CollectionService:AddTag(light, CosmeticLook.GLOW_TAG)
 	end
-	-- 2026-12-12: a swing trail along the blade (its longest side), in the effect's colours;
-	-- a weapon with its signature on leaves curved ribbons instead (Controllers/CosmeticFxController)
-	local size = weapon.Size
-	local axis = if size.Y >= size.X and size.Y >= size.Z
-		then Vector3.yAxis
-		elseif size.X >= size.Z then Vector3.xAxis
-		else Vector3.zAxis
-	local length = math.max(size.X, size.Y, size.Z)
-	if length >= 1.2 and not WeaponFxLook.ready(def.id) then
-		local tip = Instance.new("Attachment")
-		tip.Name = WEAPON_FX
-		tip.Position = axis * (length * 0.45)
-		tip.Parent = weapon
-		local base = Instance.new("Attachment")
-		base.Name = WEAPON_FX
-		base.Position = axis * (-length * 0.1)
-		base.Parent = weapon
+	-- 2026-12-12: a swing trail along the working part, in the effect's colours; a weapon with its signature on leaves
+	-- curved ribbons instead (Controllers/CosmeticFxController)
+	if not WeaponFxLook.ready(def.id) then
+		local ends: { Attachment } = {}
+		for i, at in { WeaponWork.sweep(hold.seat) } do
+			local a = Instance.new("Attachment")
+			a.Name = WEAPON_FX
+			a.Position = hold.frame * Vector3.new(at[1], at[2], at[3])
+			a.Parent = weapon
+			ends[i] = a
+		end
 		local trail = Instance.new("Trail")
 		trail.Name = WEAPON_FX
-		trail.Attachment0 = tip
-		trail.Attachment1 = base
+		trail.Attachment0, trail.Attachment1 = ends[1], ends[2]
 		trail.Lifetime = SWING.life
 		trail.LightEmission = 1
 		trail.Color = ColorSequence.new(c1, c2)

@@ -374,6 +374,7 @@ local function watchModel(player: Player, model: Model)
 			end)
 		elseif child.Name == "VaelthornOffhand" then
 			-- S132: a quiver from the equipment hides the procedural one (and brings it back when it goes)
+			-- (its CosmeticLook.applyEffects dresses the off-hand in the weapon effect too)
 			task.defer(function()
 				if player.Character == model then
 					applyLook(player)

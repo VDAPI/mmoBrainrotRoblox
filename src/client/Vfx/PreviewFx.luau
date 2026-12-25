@@ -44,6 +44,7 @@ local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 local WeaponFx = require(ReplicatedStorage.Shared.Data.WeaponFx)
 local WeaponFxLook = require(ReplicatedStorage.Shared.Util.WeaponFxLook)
 local WeaponFxMotion = require(ReplicatedStorage.Shared.Logic.WeaponFxMotion)
+local WeaponWork = require(ReplicatedStorage.Shared.Logic.WeaponWork)
 
 local PreviewFx = {}
 
@@ -172,6 +173,18 @@ function PreviewFx.start(
 	local function weaponPart(): BasePart?
 		local weapon = model:FindFirstChild("VaelthornWeapon", true)
 		return if weapon and weapon:IsA("BasePart") then weapon else nil
+	end
+	-- where the shown weapon's effect sits: measured once for each weapon
+	local measured: { weapon: BasePart, hold: WeaponFxLook.Hold?, places: { WeaponWork.Place } }? = nil
+	local function holdOf(weapon: BasePart): (WeaponFxLook.Hold?, { WeaponWork.Place })
+		local old = measured
+		if old and old.weapon == weapon then
+			return old.hold, old.places
+		end
+		local hold = WeaponFxLook.hold(weapon)
+		local places = if hold then WeaponWork.places(hold.seat) else {}
+		measured = { weapon = weapon, hold = hold, places = places }
+		return hold, places
 	end
 
 	-- a particle of the texture `key` (a plain glowing ball without it), from the spare ones of that key when it can,
@@ -517,16 +530,21 @@ function PreviewFx.start(
 			if not weapon then
 				return
 			end
-			local half = weapon.Size / 2
-			at = weapon.CFrame:PointToWorldSpace(
-				Vector3.new(
-					rng:NextNumber(-half.X, half.X),
-					rng:NextNumber(-half.Y, half.Y),
-					rng:NextNumber(-half.Z, half.Z)
-				)
-			)
-			local hold = if l.sign then WeaponFxLook.hold(weapon) else nil
-			local heart = if hold and signId then WeaponFxLook.heart(signId, hold) else nil
+			local hold, places = holdOf(weapon)
+			local spot = if hold then places[rng:NextInteger(1, #places)] else nil
+			if hold and spot then
+				local half = spot.size
+				at = weapon.CFrame
+					* WeaponFxLook.placed(hold, spot)
+					* Vector3.new(
+						rng:NextNumber(-half[1], half[1]) / 2,
+						rng:NextNumber(-half[2], half[2]) / 2,
+						rng:NextNumber(-half[3], half[3]) / 2
+					)
+			else
+				at = weapon.Position
+			end
+			local heart = if l.sign and hold and signId then WeaponFxLook.heart(signId, hold) else nil
 			if heart then
 				at = weapon.CFrame * heart
 			end
@@ -697,13 +715,15 @@ function PreviewFx.start(
 			end
 		end
 		local weapon = if #pieces > 0 then weaponPart() else nil
-		local hold = if weapon then WeaponFxLook.hold(weapon) else nil
+		local hold: WeaponFxLook.Hold? = nil
+		if weapon then
+			hold = holdOf(weapon)
+		end
 		local sign = if signId then WeaponFx.get(signId) else nil
 		if weapon and hold and sign then
 			local down = (weapon.CFrame * hold.frame):VectorToObjectSpace(-Vector3.yAxis)
 			for i, piece in pieces do
-				local pose =
-					WeaponFxMotion.pose(sign, hold.seat, hold.long, i, clock, 0, nil, { down.X, down.Y, down.Z })
+				local pose = WeaponFxMotion.pose(sign, hold.seat, i, clock, 0, nil, { down.X, down.Y, down.Z })
 				local cf = weapon.CFrame * WeaponFxLook.cframe(hold, pose)
 				piece.root.CFrame = cf
 				WeaponFxLook.resize(piece, pose.size)
