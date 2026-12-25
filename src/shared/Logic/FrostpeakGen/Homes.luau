@@ -1091,7 +1091,7 @@ function Homes.fits(
 		end
 	end
 	-- 2026-12-23: off the world boss's barrow
-	for _, c in if env.models then {} else WorldBossArena.clearings("frostpeak") do
+	for _, c in (if env.models then {} else WorldBossArena.clearings("frostpeak")) :: { any } do
 		if (x - c.x) ^ 2 + (z - c.z) ^ 2 < (r + c.r) ^ 2 then
 			return false
 		end

@@ -57,7 +57,9 @@ describe("The Frost Peaks' large grounds", function()
 	end)
 
 	it("the tundra and the temple stay valid by their old ids and stay seats", function()
-		for old, now in { frostpeak_tundra = "frostpeak_pass", frostpeak_temple = "frostpeak_icewatch" } do
+		for old: string, now: string in
+			{ frostpeak_tundra = "frostpeak_pass", frostpeak_temple = "frostpeak_icewatch" } :: any
+		do
 			expect(Absorbed.idOf(old)).toBe(now)
 			local seat = assert(Absorbed.seats[old], old)
 			expect(assert((Areas.areaById(old))).id).toBe(now)
@@ -77,7 +79,7 @@ describe("The Frost Peaks' large grounds", function()
 			frostpeak_icewatch = { "ice_watch", "dragon_temple" },
 		}
 		local plan = SpawnerPlan.map("frostpeak", Spawns.byMap.frostpeak)
-		for area, ids in seats do
+		for area: string, ids: { string } in seats :: any do
 			local camps = WorldModels.camps(area)
 			expect(#camps).toBe(#ids)
 			for i, camp in camps do
@@ -139,9 +141,9 @@ describe("The Frost Peaks' large grounds", function()
 									error(`road {ri}: {s.id} by the border at {x}, {z} (+{jump})`)
 								end
 							end
-							expect(#(DATA.peace or {}) > 0).toBe(true)
+							expect(#((DATA.peace or {}) :: { any }) > 0).toBe(true)
 							local calm = false
-							for _, c in DATA.peace or {} do
+							for _, c in (DATA.peace or {}) :: { any } do
 								calm = calm or (c.x - x) ^ 2 + (c.z - z) ^ 2 < c.r ^ 2
 							end
 							expect(`road {ri} at {x}, {z}: {calm}`).toBe(`road {ri} at {x}, {z}: true`)
@@ -163,7 +165,7 @@ describe("The Frost Peaks' large grounds", function()
 					parts += 1
 					expect(p[1] >= part[1] and p[1] <= part[3] and p[2] >= part[2] and p[2] <= part[4]).toBe(true)
 				end
-				for _, c in DATA.peace or {} do
+				for _, c in (DATA.peace or {}) :: { any } do
 					expect((p[1] - c.x) ^ 2 + (p[2] - c.z) ^ 2 >= c.r ^ 2).toBe(true)
 				end
 			end
