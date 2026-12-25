@@ -39,7 +39,8 @@
 --                     its parts renamed from `<Part>_Geo`, the skin showing through the texture: AlphaMode Overlay;
 --                     the B outfits' kits of stand-ins and rigid pieces, both sides drawn; body B's accessory
 --                     attachments, which Import 3D of a rig leaves at the model's origin, moved to where
---                     ReplicatedStorage.Shared.Data.OutfitsB puts them, also on a body_b already in the folder)
+--                     ReplicatedStorage.Shared.Data.OutfitsB puts them, also on a body_b already in the folder;
+--                     body_k = the woman's body, tools/postac/roblox_k.py, its attachments from Data/BodyK)
 --   lb_*           -> ReplicatedStorage.Assets.Layered.<name> (the B outfits' layers, like lc_* below)
 --   lc_*           -> ReplicatedStorage.Assets.Layered.<name> (2026-12-11: the layers of the layered class looks,
 --                     tools/layered; an Accessory whose MeshPart "Handle" keeps the WrapLayer and the attachment, made
@@ -68,6 +69,7 @@ local ROUTES: { { prefix: string, folder: string } } = {
 	{ prefix = "gear_", folder = "MountGear" },
 	{ prefix = "kb_", folder = "BodyB" },
 	{ prefix = "body_b", folder = "BodyB" },
+	{ prefix = "body_k", folder = "BodyB" },
 }
 
 -- Kit plants whose leaves and petals cut out by the texture's alpha (tools/kit/prepare_plants.py).
@@ -320,7 +322,9 @@ local function fileName(item: Instance): string?
 		return item.Name
 	end
 	if isBodyB(item) then
-		return "body_b"
+		-- the woman's body (tools/postac/roblox_k.py) has the same parts: told by its narrower chest (1.38 to 1.66)
+		local chest = item:FindFirstChild("UpperTorso_Geo", true) or item:FindFirstChild("UpperTorso", true)
+		return if chest and chest:IsA("BasePart") and chest.Size.X / chest.Size.Y < 0.86 then "body_k" else "body_b"
 	end
 	local meshes: { MeshPart } = {}
 	for _, d in item:GetDescendants() do
@@ -508,19 +512,19 @@ local assets = folder(ReplicatedStorage, "Assets")
 -- 2026-12-16 (Studio R02): Import 3D of body B as a rig puts the accessory attachments (WaistCenter, Hat, BodyBack,
 -- LeftGrip, ...) at the model's origin; each goes where Data/OutfitsB says (part-local, Roblox axes). The rig
 -- attachments (`*RigAttachment`) stay: they join the parts. Returns how many it moved or made.
-local function fixBodyAttachments(model: Instance): number
+local function fixBodyAttachments(model: Instance, from: string): number
 	local shared = ReplicatedStorage:FindFirstChild("Shared")
 	local data = shared and shared:FindFirstChild("Data")
-	local module = data and data:FindFirstChild("OutfitsB")
+	local module = data and data:FindFirstChild(from)
 	if not (module and module:IsA("ModuleScript")) then
 		warn(
-			"[sort_imports] ReplicatedStorage.Shared.Data.OutfitsB missing (Rojo not synced?): body_b attachments left"
+			`[sort_imports] ReplicatedStorage.Shared.Data.{from} missing (Rojo not synced?): the body's attachments left`
 		)
 		return 0
 	end
 	local ok, outfits = pcall(require, module)
 	if not ok then
-		warn(`[sort_imports] OutfitsB: {outfits}`)
+		warn(`[sort_imports] {from}: {outfits}`)
 		return 0
 	end
 	local count = 0
@@ -665,7 +669,7 @@ for _, item in workspace:GetChildren() do
 					if part then
 						d.Name = part
 					end
-					if name == "body_b" then
+					if name == "body_b" or name == "body_k" then
 						-- the skin cells of the atlas are transparent: the part's Color (the look's skin) shows
 						for _, look in d:GetChildren() do
 							if look:IsA("SurfaceAppearance") then
@@ -707,14 +711,16 @@ for _, item in workspace:GetChildren() do
 	table.insert(moved[target], name)
 end
 local bodyFolder = assets:FindFirstChild("BodyB")
-local body = bodyFolder and bodyFolder:FindFirstChild("body_b")
 -- only after an import of the body itself; an error here must not stop the rest of the script (the open undo recording)
-if body and moved.BodyB and table.find(moved.BodyB, "body_b") then
-	local ok, count = pcall(fixBodyAttachments, body)
-	if ok then
-		print(`[sort_imports] body_b: {count} accessory attachments placed from Data/OutfitsB`)
-	else
-		warn(`[sort_imports] body_b attachments not placed: {count}`)
+for name, from in { body_b = "OutfitsB", body_k = "BodyK" } do
+	local body = bodyFolder and bodyFolder:FindFirstChild(name)
+	if body and moved.BodyB and table.find(moved.BodyB, name) then
+		local ok, count = pcall(fixBodyAttachments, body, from)
+		if ok then
+			print(`[sort_imports] {name}: {count} accessory attachments placed from Data/{from}`)
+		else
+			warn(`[sort_imports] {name} attachments not placed: {count}`)
+		end
 	end
 end
 -- the packs imported before their meshes joined BOTH_SIDES: no new import needed
