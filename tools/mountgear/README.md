@@ -33,6 +33,9 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
 - `lew_baza.py`: the same for the lion; `lew_pustynny.py` (desert) and `lew_slonce.py` (temple guardian, sunburst of blades) sit on it.
   `lew_wojna.py` (siege veteran) sits on the sun set's fit; take from it: `lay_forged` (dented steel), `spur` + `seats` (spikes put back on their
   finished plate with its weights), banners of two skins (`vrow`, `two_sided`).
+  Also `lance` (a snapped pole: uneven splinters, bark outside, raw wood inside), `lay_burnt_hem` (dry matt soot with a sharp border: red that darkens by
+  degrees reads as wet), `DENTS` + `lay_dint` (a blow in the mesh and in the paint; the root of the next plate goes down with it or it pokes through),
+  the brace's bind (rump below, saddle above), `mane_at` (how far the hair reaches: a collar sits there, a leather gorget closes the rest).
   Pieces that `share` a canvas take the size of the first one added: build the big ones first.
   `fitted(baked, frames)` = a set's last corrections after the fit (`SunLion.rise_over`: a plate that no pose lets the leather under it over),
   `finish(paths)` = of the maps (one metal for everything painted gold). Dents wider than 0.1 with a weak relief read as metal, fine grain as wood.
