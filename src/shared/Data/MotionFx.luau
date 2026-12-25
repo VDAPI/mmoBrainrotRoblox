@@ -555,6 +555,20 @@ local BRUTE: { [string]: { Fx } } = {
 	deathMutant = { fx("dust", "body", "F1", nil, { size = 1.1 }) },
 }
 
+-- The gargoyle (2026-12-25, Data/MonsterStyles/Gargoyle): a block of stone, so dust wherever its weight lands.
+local GARGOYLE: { [string]: { Fx } } = {
+	clawR = { fx("trail", "handR", "S0", "F0.4", { size = 0.7 }) },
+	clawL = { fx("trail", "handL", "S0", "F0.4", { size = 0.7 }) },
+	buffet = { fx("dust", "front", "W", nil, { size = 0.9 }) },
+	heavy = { fx("dust", "front", "W") },
+	crush = { fx("slam", "front", "W", nil, { size = 1.1 }), fx("nova", "feet", "W") },
+	pounce = { fx("dust", "feet", "W") },
+	throw = { fx("held", "handL", "A0.15", "W", { size = 1.2 }) },
+	aggro = { fx("dust", "feet", "S0", nil, { size = 0.6 }) },
+	spawn = { fx("dust", "feet", "S0", nil, { size = 0.9 }) },
+	deathFwd = { fx("dust", "feet", "F0.55", nil, { size = 0.8 }), fx("dust", "body", "F1", nil, { size = 1.2 }) },
+}
+
 local function freezeAll(list: { [string]: { Fx } }): { [string]: { Fx } }
 	for _, items in list do
 		if not table.isfrozen(items) then
@@ -601,6 +615,7 @@ MotionFx.STYLES = table.freeze({
 	caster = freezeAll(CASTER),
 	ghost = freezeAll(GHOST),
 	brute = freezeAll(BRUTE),
+	gargoyle = freezeAll(GARGOYLE),
 } :: { [string]: { [string]: { Fx } } })
 
 -- The look of a kind (or, after it, of an ability) with no element of its own: the dark casters' violet (matching the

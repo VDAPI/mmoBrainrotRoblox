@@ -14,6 +14,7 @@
 local BossStyles = require("./BossStyles")
 local VaelgrathStyle = require("./VaelgrathStyle")
 
+local GargoyleStyle = require("./MonsterStyles/Gargoyle") :: any
 local SalamanderStyle = require("./MonsterStyles/Salamander") :: any
 local WyvernStyle = require("./MonsterStyles/Wyvern") :: any
 
@@ -3960,8 +3961,8 @@ for id, style in BossStyles.STYLES do
 	STYLES[id] = style :: any
 end
 
--- the kinds given a skeleton on 2026-12-23, a file each
-for id, made in { salamander = SalamanderStyle } :: { [string]: any } do
+-- the kinds given a skeleton on 2026-12-23 (the gargoyle: 2026-12-25), a file each
+for id, made in { salamander = SalamanderStyle, gargoyle = GargoyleStyle } :: { [string]: any } do
 	STYLES[id] = made
 end
 STYLES.wyvernRegular = WyvernStyle(REGULAR_WYVERN)
