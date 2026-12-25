@@ -39,7 +39,9 @@ function KitPick.hash(key: string, x: number, z: number, salt: number?): number
 	return (h % 1000003) / 1000003
 end
 
-KitPick.PAINT_SALT = 38 -- of 400 tried, the fewest neighbours alike in the city (17 pairs of 119)
+-- The paints run in slanted stripes over the ground, about a house wide, so neighbours along a street get different
+-- ones (slopes found by trying: 3 pairs alike of the city's neighbours, a hash left 17).
+KitPick.PAINT_X, KitPick.PAINT_Z = 0.1, 0.11
 
 -- The colours of `variant` standing at (x, z): its `paints` shared out by the place, the same on server and clients.
 function KitPick.paint(variant: Kit.Variant, x: number, z: number): { [string]: string }?
@@ -47,7 +49,7 @@ function KitPick.paint(variant: Kit.Variant, x: number, z: number): { [string]: 
 	if not paints or #paints == 0 then
 		return variant.colors
 	end
-	return paints[1 + math.floor(KitPick.hash("paint", x, z, KitPick.PAINT_SALT) * #paints)]
+	return paints[1 + math.floor(x * KitPick.PAINT_X + z * KitPick.PAINT_Z) % #paints]
 end
 
 -- The variants of a slot key on a biome (its own list, else the key's default list), or nil: no model, the
