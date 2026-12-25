@@ -1,7 +1,7 @@
 --!strict
--- Marks a PointLight a player carries (worn light, outfit, aura, weapon, pet) for the one limit of them all
+-- Marks a PointLight a player carries (worn light, outfit, aura, weapon, pet, mount) for the one limit of them all
 -- (Logic/WornLights, applied on every client by Controllers/CosmeticFxController). Every new light on a character or
--- its pet goes through `mark`.
+-- its pet or mount goes through `mark`.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -19,7 +19,7 @@ function WornLight.mark(light: PointLight, slot: string)
 end
 
 -- The character that carries `item`: the one a pet belongs to (OwnerId on its model), else the model with a root over it
--- (a weapon's own model is skipped).
+-- (a weapon's own model is skipped, and so are a mount and its gear, whose imports bring a root of their own).
 function WornLight.carrier(item: Instance): Instance?
 	local at = item.Parent
 	while at and at ~= Workspace do
@@ -28,7 +28,11 @@ function WornLight.carrier(item: Instance): Instance?
 			if type(owner) == "number" then
 				local player = Players:GetPlayerByUserId(owner)
 				return if player and player.Character then player.Character else at
-			elseif at:FindFirstChild("HumanoidRootPart") then
+			elseif
+				at:FindFirstChild("HumanoidRootPart")
+				and not at:GetAttribute("MountId")
+				and not at:GetAttribute("VaelthornGear")
+			then
 				return at
 			end
 		end

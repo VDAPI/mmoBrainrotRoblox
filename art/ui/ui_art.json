@@ -4284,6 +4284,12 @@
    "i": 93,
    "src": "tylko_2d/kosmetyki/mountskin_dapple.png"
   },
+  "kosmetyki/mountskin_dapple_b": {
+   "atlas": "shop",
+   "h": "48b74afb3717",
+   "i": 707,
+   "src": "tylko_2d/kosmetyki/mountskin_dapple_b.png"
+  },
   "kosmetyki/mountskin_dragonslayer": {
    "atlas": "shop",
    "h": "9cc9c1c1a1cd",
@@ -4325,6 +4331,12 @@
    "h": "c94c3ab43651",
    "i": 290,
    "src": "tylko_2d/kosmetyki/mountskin_griffin_gold.png"
+  },
+  "kosmetyki/mountskin_griffin_gold_b": {
+   "atlas": "shop",
+   "h": "5c15630147d0",
+   "i": 708,
+   "src": "tylko_2d/kosmetyki/mountskin_griffin_gold_b.png"
   },
   "kosmetyki/mountskin_griffin_sky": {
    "atlas": "shop",
@@ -9161,7 +9173,7 @@
   "ui_shop_09.png": "aaf8e3253c77",
   "ui_shop_10.png": "6588d0542d8d",
   "ui_shop_11.png": "f11e2f8e7b46",
-  "ui_shop_12.png": "2acb66b9fe79",
+  "ui_shop_12.png": "7dd4608c60c4",
   "ui_shop_13.png": "f166c3911b76",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",

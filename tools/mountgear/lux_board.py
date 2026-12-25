@@ -13,9 +13,12 @@ from PIL import Image, ImageDraw
 import lux as L
 import lux_view as W
 
-RIDERS = {"zelazny_lord": "R05/zelazny_lord/v3_zelazny_lord.glb", "tropiciel": "R05/tropiciel/v3_tropiciel.glb"}
+RIDERS = {"zelazny_lord": "R05/zelazny_lord/v3_zelazny_lord.glb", "tropiciel": "R05/tropiciel/v3_tropiciel.glb",
+          "straznik_lasu": "R02/straznik_lasu/v3_straznik_lasu.glb", "wladca_nocy": "R13/wladca_nocy/v3_wladca_nocy.glb"}
 ART = os.environ.get("POSTAC_ART", "/mnt/project-files/zespol/postac")
-CFG = {"style": "horse", "saddle": (0, 3.7, -0.35), "gallop": 32, "trot": 8, "title": "Barwy Pogromcy Smoka",
+CFG = {"riders": ("tropiciel", "zelazny_lord"),  # who sits on the boards and in the checks
+       "hangs": (),  # parts that hang clear of the horse: `check` counts their points inside it in every pose
+       "style": "horse", "saddle": (0, 3.7, -0.35), "gallop": 32, "trot": 8, "title": "Barwy Pogromcy Smoka",
        "old": "art/mounts/gear/gear_mountskin_dragonslayer.glb",
        # close-ups: label, yaw, pitch, target, width in studs
        "close": [
@@ -71,6 +74,28 @@ def old_stirrups(h, baked, gear, tri, f, more=()):
     return round(100 * seen / len(at), 1)
 
 
+def over_cape(gear, part, cp, ct, coat):
+    """What stands out through a cape: gear points (and, as `kon`, the bare horse's own, for comparison) with the cape under
+    them and nothing of it over them, by part: [how many, how high over it]. A cape's free lower corners are not counted: a
+    point must have cloth round it on at least three of four sides."""
+    bv = BVHTree.FromPolygons([Vector(q) for q in cp.tolist()], ct.tolist())
+    out = {}
+    lo, hi = cp.min(0), cp.max(0)
+    for pts, names in ((gear, part), (coat, None)):
+        for i in np.nonzero(((pts > lo - 0.02) & (pts < hi + [0, 0.5, 0])).all(1) & (pts[:, 2] > -0.05))[0]:
+            p = Vector(pts[i].tolist())
+            hit = bv.ray_cast(p, Vector((0, -1, 0)), 0.6)
+            if hit[0] is None or hit[3] < 0.01 or bv.ray_cast(p, Vector((0, 1, 0)), 4)[0] is not None:
+                continue
+            round_ = sum(bv.ray_cast(p + Vector((x * 0.15, 0.3, z * 0.15)), Vector((0, -1, 0)), 1.2)[0] is not None
+                         for x, z in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if round_ >= 3:
+                a = out.setdefault("kon" if names is None else str(names[i]), [0, 0.0])
+                a[0] += 1
+                a[1] = round(max(a[1], hit[3]), 3)
+    return out
+
+
 def clipping(h, baked, frames, *riders):
     """Per pose: the horse out through the gear (coat, old saddle, mane; deepest), hits on turned-in edges apart; gear
     points inside the rider."""
@@ -94,9 +119,15 @@ def clipping(h, baked, frames, *riders):
                     round(float(c), 2) for c in m.pos[cl.idx[x[0]][0]]])
         mn = [x for x in hair.find(f, G0) if not x[4] and h.mane[hair.idx[x[0]]].any()]
         res["grzywa"] = [len(mn), round(max([x[1] for x in mn], default=0), 3)]
-        del P
+        if CFG["hangs"]:  # pots, rolls, lanterns: how deep in the horse the deepest point of each part is, how many are in
+            bv = BVHTree.FromPolygons([Vector(q) for q in P.tolist()], m.faces.tolist())
+            res["wiszace_w_koniu"] = {}
+            for k in CFG["hangs"]:
+                at = np.nonzero(part == k)[0]
+                deep = [bv.find_nearest(Vector(G0[i].tolist()))[3] for i in at if L.parity_inside(bv, Vector(G0[i].tolist()))]
+                res["wiszace_w_koniu"][k] = [len(deep), round(max(deep, default=0), 3)]
         seen = []
-        for r, key in zip(riders, ("rzad_w_jezdzcu", "rzad_w_jezdzcu_2")):
+        for r, key in zip(riders, ["rzad_w_jezdzcu"] + [f"rzad_w_jezdzcu_{i}" for i in range(2, 9)]):
             r.sit(tag.startswith("galop"))
             r.place(f)
             legs, pts = {}, r.points()
@@ -110,6 +141,7 @@ def clipping(h, baked, frames, *riders):
                             BVHTree.FromPolygons([Vector(x) for x in rp.tolist()], rt.tolist())):
                         cape.setdefault(str(tpart[q]), set()).add(q)
                     res[key + "_peleryna"] = {k: len(x) for k, x in cape.items()}
+                    res[key + "_nad_peleryna"] = over_cape(G0, part, rp, rt, P)
                     continue
                 bv = BVHTree.FromPolygons([Vector(q) for q in rp.tolist()], rt.tolist())
                 lo, hi = rp.min(0), rp.max(0)
@@ -190,11 +222,11 @@ def run(h, baked, paths, a, frames, info):
             riders[n] = make_rider(n)
         return riders[n]
     if want("check") or a.only == "measure":
-        info["przebicia"] = clipping(h, baked, frames, rider("tropiciel"), rider("zelazny_lord"))
+        info["przebicia"] = clipping(h, baked, frames, *[rider(n) for n in CFG["riders"]])
         info["rozpietosc"] = round(float(np.ptp(baked.rest[:, 0])), 2)
         for k, x in info["przebicia"].items():
             print(k, {i: (j if i != "gdzie" else j[:3]) for i, j in x.items() if "jezdzcu" not in i},
-                  {i: j for i, j in {**x["rzad_w_jezdzcu"], **x["rzad_w_jezdzcu_2"]}.items() if "But" in i})
+                  {i: j for k2, y in x.items() if k2.startswith("rzad_w_jezdzcu") for i, j in y.items() if "But" in i})
         for n in riders.values():
             n.show(False)
         pose(h, baked, body, None)
@@ -239,7 +271,7 @@ def run(h, baked, paths, a, frames, info):
                 W.aim(cam, t, y, p, ortho=o)
                 ims.append(W.shot(f("t"), k))
         # the worst poses for the feet: boots, stirrups, skirt and breastplate
-        for nm in ("tropiciel", "zelazny_lord"):
+        for nm in CFG["riders"]:
             r = rider(nm)
             r.show(True)
             for k in (6, 7):
@@ -272,7 +304,7 @@ def run(h, baked, paths, a, frames, info):
         W.sheet(ims, 2, f("zblizenie"))
     if want("player"):
         ims = []
-        for nm in ("tropiciel", "zelazny_lord"):
+        for nm in CFG["riders"]:
             r = rider(nm)
             r.show(True)
             for g, frm in (("stand", stand[0]), ("run", gal[3])):
@@ -290,8 +322,8 @@ def run(h, baked, paths, a, frames, info):
             r.show(False)
         main = ims[0][3].copy()
         w0, h0 = main.size
-        S = Image.new("RGB", (w0, h0 + 840), (34, 38, 48))
-        S.paste(main, (0, 0))
+        S = Image.new("RGB", (max(w0, 640 * len(CFG["riders"])), h0 + 840), (34, 38, 48))
+        S.paste(main, ((S.width - w0) // 2, 0))
         d = ImageDraw.Draw(S)
         for row, yaw in enumerate((158, 180)):
             for i, (nm, g, _, im) in enumerate([x for x in ims if x[2] == yaw]):
@@ -305,7 +337,7 @@ def run(h, baked, paths, a, frames, info):
     if want("rider"):  # knees, hands and boots against the gear
         ims = []
         cam = W.scene((600, 580), 10 if a.fast else 24)
-        for nm in ("tropiciel", "zelazny_lord"):
+        for nm in CFG["riders"]:
             r = rider(nm)
             r.show(True)
             for g, frm in (("stoi", stand[0]), ("klus", dict(frames)["klus0"]), ("galop", gal[3])):
@@ -316,8 +348,23 @@ def run(h, baked, paths, a, frames, info):
                     W.aim(cam, t, y, p, ortho=o)
                     ims.append(W.shot(f("t"), f"{nm.replace('_', ' ')}, {g}"))
             r.show(False)
-        W.sheet([ims[i * 9 + j * 3 + k] for j in range(3) for i in range(2) for k in range(3)], 6, f("jezdziec"),
-                f"{CFG['title']} {v}: stanie, klus, galop z przodu, boku i tylu, dwaj jezdzcy")
+        W.sheet([ims[i * 9 + j * 3 + k] for j in range(3) for i in range(len(CFG["riders"])) for k in range(3)], 3 * len(CFG["riders"]), f("jezdziec"),
+                f"{CFG['title']} {v}: stanie, klus, galop z przodu, boku i tylu")
+    if want("cape"):  # the long capes over the baggage, from the camera's side and from below it
+        ims = []
+        cam = W.scene((620, 560), 10 if a.fast else 24)
+        for nm in CFG["riders"]:
+            r = rider(nm)
+            r.show(True)
+            for g, frm in (("stoi", stand[0]), ("galop", gal[3])):
+                r.sit(g == "galop")
+                pose(h, baked, body, frm)
+                r.place(frm)
+                for y, p in ((180, 32), (130, 14)):
+                    W.aim(cam, (0, 3.6, 0.5), y, p, ortho=5.0)
+                    ims.append(W.shot(f("t"), f"{nm.replace('_', ' ')}, {g}"))
+            r.show(False)
+        W.sheet(ims, 4, f("peleryny"), f"{CFG['title']} {v}: nic nie wychodzi przez peleryny")
     if want("before"):
         cam = W.scene((800, 700), 14 if a.fast else 28)
         pose(h, baked, body, None)

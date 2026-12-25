@@ -7,7 +7,7 @@
 local WornLights = {}
 
 -- Who keeps the light first. "other" = a look that is not a cosmetic (a strange potion's).
-WornLights.ORDER = table.freeze({ "light", "outfit", "aura", "weapon", "pet", "other" })
+WornLights.ORDER = table.freeze({ "light", "outfit", "aura", "weapon", "pet", "mount", "other" })
 
 local RANK: { [string]: number } = {}
 for i, slot in WornLights.ORDER do
