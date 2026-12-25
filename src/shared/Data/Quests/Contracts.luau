@@ -432,7 +432,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_bloodcliffs",
-		objectives = { { type = "kill", n = 22, monster = "bloodBat", area = "duskwood_bloodcliffs" } },
+		objectives = { { type = "kill", n = 28, monster = "bloodBat", area = "duskwood_bloodcliffs" } },
 		reward = {
 			exp = 26057,
 			gold = 180,
@@ -464,7 +464,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "duskwood",
 		area = "duskwood_bloodcliffs",
-		objectives = { { type = "kill", n = 22, monster = "bloodBat", area = "duskwood_bloodcliffs" } },
+		objectives = { { type = "kill", n = 29, monster = "bloodBat", area = "duskwood_bloodcliffs" } },
 		reward = { exp = 29891, gold = 192, marks = 6 },
 	},
 	{

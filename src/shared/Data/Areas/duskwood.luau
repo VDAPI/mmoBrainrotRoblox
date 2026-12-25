@@ -398,6 +398,10 @@ local data: Types.MapAreas = {
 		{ x = 400, z = -262, r = 35 },
 		{ x = 336, z = 140, r = 35 },
 		{ x = 684, z = 44, r = 35 },
+		-- 2026-12-25: the flat tops of the rocks by the two hanging ways, inside the larger grounds but with no way up
+		{ x = 674, z = 172, r = 48 },
+		{ x = 802, z = 100, r = 32 },
+		{ x = 540, z = -850, r = 34 },
 		-- buildings and landmarks
 		{ x = SITES.duskGate.x, z = SITES.duskGate.z, r = 30 },
 		{ x = SITES.ravagedCamp.x, z = SITES.ravagedCamp.z, r = 30 },

@@ -1382,7 +1382,7 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 			end
 			-- 2026-12-25: by the place too, on a ground whose levels rise inwards
 			local at = spawner.origin - spawner.offset
-			spawner.level = AreaSpawns.levelAt(spawner.areas, spawner.area, kinds, at.X, at.Z)
+			spawner.level = AreaSpawns.levelAt(spawner.areas :: any, spawner.area, kinds, at.X, at.Z)
 		elseif spawner.cave then
 			kinds = AreaSpawns.rollCaveGroup(
 				spawner.cave.normal,

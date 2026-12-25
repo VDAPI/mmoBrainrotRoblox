@@ -54,6 +54,12 @@ describe("The Duskwood's large grounds", function()
 		end
 	end)
 
+	it("put nobody on the rocks' tops no path leads to", function()
+		for _, p in { { 664, 176 }, { 684, 172 }, { 806, 100 }, { 544, -856 } } do
+			expect(AreaSpawns.placeOk(DATA, p[1], p[2])).toBe(false)
+		end
+	end)
+
 	it("the absorbed ids lead to a living ground everywhere", function()
 		for old, seat in Absorbed.seats do
 			local area, map = Areas.areaById(old)
