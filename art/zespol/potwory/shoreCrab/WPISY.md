@@ -1,7 +1,7 @@
 # Krab skalny (`shoreCrab`): jak go wpuścić do gry
 
-Wpisy w danych są nadal zakomentowane. Odkomentuj je **dopiero, gdy model jest w `Assets.Monsters.shoreCrab`** i miejsce
-jest zapisane. Modelu nie oglądano jeszcze w Studio (obrazy są z Blendera, pozy z silnika ruchu gry w Lune).
+**Zrobione 2026-12-25:** model jest w `Assets.Monsters.shoreCrab`, wpisy są włączone, krab stoi w Zatoce Krabów. Kroki niżej
+zostają na wypadek nowej wersji modelu.
 
 ## 1. Import w Studio (tryb Edit)
 1. Import 3D: `shoreCrab.fbx` z plików projektu `/mnt/project-files/potwory/shoreCrab/` (nie z repo, KARTA; Rig Type Custom, „Upload to Roblox” włączone). Zapasowo
