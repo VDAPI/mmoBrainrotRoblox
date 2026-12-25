@@ -14,6 +14,9 @@
 -- MonetizationService (Developer Products, once per account in account.packs): shards, the pack's cosmetics
 -- (CosmeticService.Grant) and passes in the profile (MonetizationService.GrantProfilePass), without yielding. A pack
 -- bought twice (two Roblox prompts racing) adds the shards only.
+-- 2026-12-25: chests (Data/Chests, Logic/Chests): PremiumChest checks the list of outcomes the client showed (its
+-- signature) against today's, pays, draws one outcome and gives it in one step (`give`, shared with the ordinary
+-- purchases of the same goods).
 -- S131: analytics. The economy event keeps the entry key / cosmetic id as the SKU; the custom event name is bounded:
 -- "PremiumSpend_<shop cat>" or "PremiumSpend_cosmetic_<kind>" (Roblox counts unique names). The shop funnel
 -- (src/server/PremiumFunnel) gets "prompt" after the server check and "granted" after the purchase.
@@ -26,6 +29,8 @@ local Shared = ReplicatedStorage.Shared
 local Analytics = require(script.Parent.Parent.Analytics)
 local AutoGrind = require(Shared.Logic.AutoGrind)
 local AutoPotion = require(Shared.Logic.AutoPotion)
+local ChestLogic = require(Shared.Logic.Chests)
+local Chests = require(Shared.Data.Chests)
 local Clock = require(Shared.Util.Clock)
 local CosmeticLook = require(Shared.Util.CosmeticLook)
 local Cosmetics = require(Shared.Data.Cosmetics)
@@ -38,6 +43,7 @@ local Net = require(Shared.Net)
 local Premium = require(Shared.Logic.Premium)
 local PremiumFunnel = require(script.Parent.Parent.PremiumFunnel)
 local Products = require(Shared.Data.Products)
+local Rng = require(Shared.Logic.Rng)
 local Types = require(Shared.Types)
 local WeeklyOffer = require(Shared.Logic.WeeklyOffer)
 
@@ -66,6 +72,8 @@ local MonetizationService: any
 local CosmeticService: any
 
 local busy: { [Player]: boolean } = {}
+-- the draws of the chests: seeded from the engine's own generator, not from the clock
+local chestRng = Rng.new(Random.new():NextInteger(1, 2 ^ 31))
 
 local function account(player: Player): Types.AccountData?
 	return DataService.GetData(player)
@@ -88,6 +96,57 @@ local function countLimit(player: Player, entry: Products.ShopEntry, data: Types
 	end
 end
 
+-- What a shop entry gives, without payment, limits, toast or save (an ordinary purchase and a chest). The caller made
+-- sure that the character is there and that an item fits. AUD-sklep (2026-12-15, Data/Binding "shop"): every item bought
+-- here binds on pickup, for good.
+local function shopItem(entry: Products.ShopEntry): Types.ItemInstance
+	return Binding.apply(ItemRoll.makeStack(entry.itemId :: string, entry.n or 1, InventoryService.NewUid()), "shop")
+end
+
+local give: { [string]: (player: Player, data: Types.AccountData, entry: Products.ShopEntry, now: number) -> any } = {
+	item = function(player, _data, entry)
+		InventoryService.AddItem(player, shopItem(entry))
+		return nil
+	end,
+	lure = function(player, data, entry, now)
+		local fresh = Lure.extend(data.lure, entry.seconds or 0, now)
+		PlayerStateService.Set(player, { "account", "lure" }, fresh)
+		return fresh
+	end,
+	autoPotion = function(player, data, entry, now)
+		local fresh = AutoPotion.extend(data.autoPotion, entry.seconds or 0, now, entry.permanent)
+		PlayerStateService.Set(player, { "account", "autoPotion" }, fresh)
+		return fresh
+	end,
+	autoGrind = function(player, data, entry)
+		local fresh = AutoGrind.add(data.autoGrind, entry.seconds or 0)
+		PlayerStateService.Set(player, { "account", "autoGrind" }, fresh)
+		return fresh
+	end,
+	gold = function(player, _data, entry)
+		local gold = Premium.goldOf(entry, PlayerStateService.GetCharacter(player).level)
+		local balance = PlayerStateService.Update(player, { "character", "gold" }, function(value: number?)
+			return (value or 0) + gold
+		end)
+		-- AUD-sklep (2026-12-15): bought gold never goes to another player where paid trading is not allowed
+		PlayerStateService.Update(player, { "character", "paidGold" }, function(value: number?)
+			return PaidGold.add(value, gold)
+		end)
+		Analytics.gold(player, gold, balance, "premium_" .. entry.key)
+		return gold
+	end,
+}
+
+-- A bought cosmetic, from a card or a chest. Not CosmeticService.Grant: that one counts as earned in the game (achievements).
+local function own(player: Player, def: Cosmetics.Def)
+	PlayerStateService.Set(
+		player,
+		{ "account", if def.kind == "pet" then "pets" else "cosmetics", "owned", def.id },
+		true
+	)
+	CosmeticService.OwnedChanged(player, def.id)
+end
+
 local function buyItem(player: Player, key: string): (boolean, string?)
 	local data = account(player)
 	local entry = Products.getShop(key)
@@ -104,15 +163,13 @@ local function buyItem(player: Player, key: string): (boolean, string?)
 	if not ok then
 		return false, err
 	end
-	-- AUD-sklep (2026-12-15, Data/Binding "shop"): everything bought here binds on pickup, for good
-	local item = Binding.apply(ItemRoll.makeStack(entry.itemId, entry.n or 1, InventoryService.NewUid()), "shop")
-	if not InventoryService.CanFit(player, { item }) then
+	if not InventoryService.CanFit(player, { shopItem(entry) }) then
 		return false, "inventory.full"
 	end
 	PremiumFunnel.step(player, "shop", "prompt")
 	spend(player, entry.price, key, entry.cat)
 	countLimit(player, entry, data, now)
-	InventoryService.AddItem(player, item)
+	give.item(player, data, entry, now)
 	DataService.Save(player)
 	return true, nil
 end
@@ -129,11 +186,10 @@ local function buyLure(player: Player, key: string): (boolean, string?)
 	if not ok then
 		return false, err
 	end
-	local fresh = Lure.extend(data.lure, entry.seconds, now)
 	PremiumFunnel.step(player, "shop", "prompt")
 	spend(player, entry.price, key, entry.cat)
 	countLimit(player, entry, data, now)
-	PlayerStateService.Set(player, { "account", "lure" }, fresh)
+	local fresh = give.lure(player, data, entry, now)
 	DataService.Save(player)
 	local addedKey, addedArgs = Lure.timeKey(entry.seconds)
 	local leftKey, leftArgs = Lure.timeKey(Lure.left(fresh, now))
@@ -159,11 +215,10 @@ local function buyAutoPotion(player: Player, key: string): (boolean, string?)
 	if not ok then
 		return false, err
 	end
-	local fresh = AutoPotion.extend(data.autoPotion, entry.seconds or 0, now, entry.permanent)
 	PremiumFunnel.step(player, "shop", "prompt")
 	spend(player, entry.price, key, entry.cat)
 	countLimit(player, entry, data, now)
-	PlayerStateService.Set(player, { "account", "autoPotion" }, fresh)
+	local fresh = give.autoPotion(player, data, entry, now)
 	DataService.Save(player)
 	if fresh.permanent then
 		Net.Fire(player, "Toast", "autoPotion.addedPerm", nil, "success")
@@ -190,11 +245,10 @@ local function buyAutoGrind(player: Player, key: string): (boolean, string?)
 	if not ok then
 		return false, err
 	end
-	local fresh = AutoGrind.add(data.autoGrind, entry.seconds)
 	PremiumFunnel.step(player, "shop", "prompt")
 	spend(player, entry.price, key, entry.cat)
 	countLimit(player, entry, data, now)
-	PlayerStateService.Set(player, { "account", "autoGrind" }, fresh)
+	local fresh = give.autoGrind(player, data, entry, now)
 	DataService.Save(player)
 	local addedKey, addedArgs = Lure.timeKey(entry.seconds)
 	local leftKey, leftArgs = Lure.timeKey(fresh.bank)
@@ -221,21 +275,13 @@ local function buyGold(player: Player, key: string): (boolean, string?)
 	if not ok then
 		return false, err
 	end
-	local gold = Premium.goldOf(entry, char.level)
-	if gold <= 0 then
+	if Premium.goldOf(entry, char.level) <= 0 then
 		return false, "error.badRequest"
 	end
 	PremiumFunnel.step(player, "shop", "prompt")
 	spend(player, entry.price, key, entry.cat)
 	countLimit(player, entry, data, now)
-	local balance = PlayerStateService.Update(player, { "character", "gold" }, function(value: number?)
-		return (value or 0) + gold
-	end)
-	-- AUD-sklep (2026-12-15): bought gold never goes to another player where paid trading is not allowed
-	PlayerStateService.Update(player, { "character", "paidGold" }, function(value: number?)
-		return PaidGold.add(value, gold)
-	end)
-	Analytics.gold(player, gold, balance, "premium_" .. key)
+	local gold = give.gold(player, data, entry, now)
 	DataService.Save(player)
 	Net.Fire(player, "Toast", "premium.gold.added", { gold = gold }, "success")
 	return true, nil
@@ -254,6 +300,61 @@ local function buy(player: Player, key: string): (boolean, string?)
 		return buyGold(player, key)
 	end
 	return buyItem(player, key)
+end
+
+-- PremiumChest: opens a chest. `shown` = the signature of the outcomes the window listed; when they changed since (a
+-- cosmetic bought in another window, another character) nothing is paid and the window shows the new odds. Returns the
+-- drawn outcome's id as the third value. Never yields between the check and the reward.
+local function openChest(player: Player, key: string, shown: number): (boolean, string?, string?)
+	local data = account(player)
+	local chest = Chests.get(key)
+	if not data or not chest then
+		return false, "error.badRequest"
+	end
+	local char: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+	if not char then
+		return false, "error.wrongPhase"
+	end
+	local now = os.time()
+	local list = ChestLogic.outcomes(chest, {
+		classId = char.class,
+		owned = data.cosmetics.owned,
+		pets = data.pets.owned,
+		mounts = char.mounts.owned,
+		autoPotionForever = data.autoPotion ~= nil and data.autoPotion.permanent == true,
+		offered = CosmeticLook.offered,
+	})
+	local ok, err = ChestLogic.canBuy(chest, data, now, PlayerPolicyService.PaidRandomRestricted(player), list)
+	if not ok then
+		return false, err
+	end
+	if ChestLogic.signature(list) ~= shown then
+		return false, "premium.error.oddsChanged"
+	end
+	-- room for whichever item may come, so the draw never fails after the payment
+	for _, each in list do
+		local goods = if each.kind == "shop" then Products.getShop(each.id) else nil
+		if goods and goods.kind == "item" and not InventoryService.CanFit(player, { shopItem(goods) }) then
+			return false, "inventory.full"
+		end
+	end
+	local outcome = ChestLogic.pick(list, chestRng:next())
+	if not outcome then
+		return false, "error.internal"
+	end
+	local entry = ChestLogic.entryOf(chest)
+	PremiumFunnel.step(player, "shop", "prompt")
+	spend(player, chest.price, key, entry.cat)
+	countLimit(player, entry, data, now)
+	if outcome.kind == "cosmetic" then
+		own(player, Cosmetics.get(outcome.id) :: Cosmetics.Def)
+	else
+		local goods = Products.getShop(outcome.id) :: Products.ShopEntry
+		give[goods.kind](player, data, goods, now)
+	end
+	Analytics.custom(player, "ChestTier_" .. key, outcome.tier)
+	DataService.Save(player)
+	return true, nil, outcome.id
 end
 
 -- S123: `expected` = the price the client showed; another price on the server (a new week) refuses without paying.
@@ -283,12 +384,11 @@ local function buyCosmetic(player: Player, id: string, expected: number?): (bool
 	end
 	PremiumFunnel.step(player, "shop", "prompt")
 	spend(player, price, id, `cosmetic_{def.kind}`)
-	PlayerStateService.Set(player, { "account", if def.kind == "pet" then "pets" else "cosmetics", "owned", id }, true)
+	own(player, def)
 	DataService.Save(player)
 	if WeeklyOffer.inOffer(id, now) then
 		Analytics.custom(player, "WeeklyOffer", price)
 	end
-	CosmeticService.OwnedChanged(player, id)
 	return true, nil
 end
 
@@ -399,19 +499,22 @@ local function rename(player: Player, newName: string): (boolean, string?)
 end
 
 -- S123: a second, optional argument (PremiumBuyCosmetic's expected price).
-local function locked(fn: (Player, string, any) -> (boolean, string?)): (Player, string, any) -> (boolean, string?)
+-- 2026-12-25: a third result (the outcome of a chest).
+local function locked(
+	fn: (Player, string, any) -> (boolean, string?, any)
+): (Player, string, any) -> (boolean, string?, any)
 	return function(player: Player, arg: string, arg2: any)
 		if busy[player] then
 			return false, "error.busy"
 		end
 		busy[player] = true
-		local ok, result, err = pcall(fn, player, arg, arg2)
+		local ok, result, err, extra = pcall(fn, player, arg, arg2)
 		busy[player] = nil
 		if not ok then
 			log:error("premium request failed for %s: %s", player.Name, tostring(result))
 			return false, "error.internal"
 		end
-		return result, err
+		return result, err, extra
 	end
 end
 
@@ -428,6 +531,7 @@ end
 function PremiumShopService.Start()
 	Net.Handle("PremiumBuy", locked(buy))
 	Net.Handle("PremiumBuyCosmetic", locked(buyCosmetic))
+	Net.Handle("PremiumChest", locked(openChest))
 	Net.Handle("PremiumRename", locked(rename))
 	-- S123: starter packs (Developer Products) granted through MonetizationService's receipts
 	for _, pack in Products.starterPacks do

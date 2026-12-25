@@ -23,22 +23,7 @@ local WorldModels = require("../WorldModels")
 
 local o = Kit.o
 
--- Owner 2026-11-01: no decorative crows on Crow Field (a crowd hanging in the air that flew off on approach); its
--- monster crows and the contracts on them stay. A world point (MeadowsGen.all checks every perch once it is in the
--- world: a tree's own x, z are in its forest tile's frame).
-local function inCrowField(x: number, z: number): boolean
-	for _, area in Areas.areas do
-		if area.id == "meadows_crowfield" then
-			local r = area.rect
-			return x >= r[1] and x <= r[3] and z >= r[2] and z <= r[4]
-		end
-	end
-	return false
-end
-
 local Nature = {}
-
-Nature.inCrowField = inCrowField
 
 export type TreeKind = "oak" | "giantOak" | "birch" | "pine" | "willow" | "dead"
 
@@ -110,9 +95,9 @@ function Nature.tree(bp: Kit.BP, kind: TreeKind, x: number, y: number, z: number
 			)
 		end
 		-- a crow on the main branch near its tip, marked in the frame the tree is drawn in (a forest tile's or a
-		-- Build's); MeadowsGen.all puts it in the world and leaves it out on Crow Field (inCrowField). 2026-11-01:
+		-- Build's); MeadowsGen.all puts it in the world. 2026-11-01:
 		-- it was a life point in that frame's own coordinates, so every dead tree's crow hung in the air round the
-		-- map's middle, on Crow Field, and x, z here are not the world's.
+		-- map's middle, and x, z here are not the world's.
 		local px, py, pz =
 			Blueprint.beamTop(x, y + h * 0.6, z, x + 4 * s, y + h * 0.95, z + 1 * s, 0.6 * s, Kit.PERCH_AT)
 		bp:mark("perch", px, py + Kit.SIT, pz)
@@ -552,13 +537,21 @@ type Rule = { spacing: number, dense: number, sparse: number, clump: number, kin
 -- (sparse), and the species weights.
 local RULES: { [string]: Rule } = {
 	forest = {
-		spacing = 17,
+		spacing = 18, -- (2026-12-25: 17; the ravine 19: the same trees over more ground)
 		dense = 0.82,
 		sparse = 0.1,
 		clump = 0.47,
 		kinds = { oak = 48, pine = 22, birch = 16, giantOak = 7, dead = 5 },
 	},
-	ravine = { spacing = 17, dense = 0.62, sparse = 0.08, clump = 0.5, kinds = { pine = 80, birch = 10, dead = 10 } },
+	-- 2026-12-25 (bigger Meadows): the Old Forest's open south, a light wood with wide clearings where the crow field was
+	grove = {
+		spacing = 28,
+		dense = 0.62,
+		sparse = 0.05,
+		clump = 0.54,
+		kinds = { oak = 50, birch = 28, pine = 14, giantOak = 5, dead = 3 },
+	},
+	ravine = { spacing = 21, dense = 0.56, sparse = 0.08, clump = 0.5, kinds = { pine = 80, birch = 10, dead = 10 } },
 	meadow = { spacing = 22, dense = 0.22, sparse = 0.02, clump = 0.66, kinds = { oak = 60, birch = 40 } },
 	hills = { spacing = 22, dense = 0.16, sparse = 0.03, clump = 0.62, kinds = { pine = 70, oak = 15, dead = 15 } },
 	wet = { spacing = 22, dense = 0.14, sparse = 0.04, clump = 0.6, kinds = { willow = 40, birch = 35, dead = 25 } },
@@ -573,6 +566,7 @@ local RULES: { [string]: Rule } = {
 local UNDER: { [string]: { n: number, kinds: { [string]: number } } } = {
 	-- W13-W14: stumps and mushrooms in the Old Forest, field flowers on the glades and the hills (same counts per tile)
 	forest = { n = 26, kinds = { sapling = 5, bush = 5, stump = 1, mushrooms = 1 } },
+	grove = { n = 14, kinds = { sapling = 3, bush = 4, stump = 1, wildflowers = 2 } },
 	ravine = { n = 12, kinds = { juniper = 3, bush = 2, sapling = 2 } },
 	-- W13 (laki.md 1.7): red poppies are the accent of the Meadows: along the road, on the Rabbit Fields, by the fields
 	meadow = { n = 9, kinds = { bush = 4, sapling = 1, poppies = 3, wildflowers = 2 } },

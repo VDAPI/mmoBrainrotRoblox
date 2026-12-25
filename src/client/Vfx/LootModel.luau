@@ -141,6 +141,8 @@ local function primPart(parent: Instance, g: CFrame, prim: LootShapes.Prim, acce
 	part.Color = colorOf(prim.color, accent)
 	part.Material = materialOf(prim.mat)
 	part.Transparency = prim.transparency or 0
+	part:SetAttribute("Key", prim.color)
+	part:SetAttribute("Lid", prim.lid == true)
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.BottomSurface = Enum.SurfaceType.Smooth
 	quiet(part, prim.shadow)
@@ -296,7 +298,9 @@ local function assetBody(
 			continue
 		end
 		local piece = part:GetAttribute("Piece") :: string?
-		if turn and piece and string.sub(piece, 1, 3) == "lid" then
+		local lid = piece ~= nil and string.sub(piece, 1, 3) == "lid"
+		part:SetAttribute("Lid", lid)
+		if turn and lid then
 			part.CFrame = turn * part.CFrame
 		end
 		if part:GetAttribute("Key") == "accent" then
@@ -326,10 +330,51 @@ local function chest(parent: Model, g: CFrame, accent: Color3, open: number, low
 	end
 end
 
+export type Chest = { model: Model, setOpen: (angle: number) -> () }
+
+-- 2026-12-25 (the Dragon Shop's chests): the same chest alone for a window's viewport, closed, standing on the origin
+-- with its front towards -Z. `paint` = its own colours by palette key; `trim` = what stands on its lid
+-- (LootShapes.trim), and then no gold in it or round it; `setOpen` turns the lid (radians).
+function LootModel.chest(accent: Color3, paint: { [string]: string }, trim: string?): Chest
+	local model = Instance.new("Model")
+	chest(model, CFrame.identity, accent, 0, false)
+	if trim then
+		for _, part in model:GetDescendants() do
+			local name = part:GetAttribute("Piece") or part.Name
+			if part:GetAttribute("Key") == "gold" or string.sub(name :: string, 1, 4) == "heap" then
+				part:Destroy()
+			end
+		end
+		shapes(model, CFrame.identity, LootShapes.trim(trim), accent, false)
+	end
+	local lids: { [BasePart]: CFrame } = {}
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			local hex = paint[part:GetAttribute("Key") :: string]
+			if hex then
+				part.Color = Color3.fromHex(hex)
+			end
+			if part:GetAttribute("Lid") == true then
+				lids[part] = part.CFrame
+			end
+		end
+	end
+	local hinge = CFrame.new(LootShapes.HINGE[1], LootShapes.HINGE[2], LootShapes.HINGE[3])
+	return {
+		model = model,
+		setOpen = function(angle: number)
+			local turn = hinge * CFrame.Angles(angle, 0, 0) * hinge:Inverse()
+			for part, closed in lids do
+				part.CFrame = turn * closed
+			end
+		end,
+	}
+end
+
 -- Weapon -------------------------------------------------------------------------------------------------------------
 
 -- The held model of `def` built on a stand-in hand at the origin: (its parts' holder, grip, tip) or nil.
-local function heldModel(def: any, itemType: string, accent: Color3): (Model?, Vector3, Vector3)
+local function heldModel(def: any, itemType: string, accent: Color3, rarity: number): (Model?, Vector3, Vector3)
 	local look = WeaponLooks.get(itemType)
 	if not look then
 		return nil, Vector3.zero, Vector3.zero
@@ -341,7 +386,7 @@ local function heldModel(def: any, itemType: string, accent: Color3): (Model?, V
 	anchor.Anchored = true
 	anchor.CFrame = CFrame.identity
 	anchor.Parent = holder
-	local held = WeaponBuild.attach(holder, itemType, accent, "LootWeapon", def)
+	local held = WeaponBuild.attach(holder, itemType, accent, "LootWeapon", def, rarity)
 	if not held then
 		holder:Destroy()
 		return nil, Vector3.zero, Vector3.zero
@@ -369,7 +414,7 @@ local function weapon(parent: Model, g: CFrame, look: LootLook.Look, accent: Col
 	if not def or not itemType then
 		return false
 	end
-	local holder, grip, tip = heldModel(def, itemType, accent)
+	local holder, grip, tip = heldModel(def, itemType, accent, look.rarity)
 	if not holder then
 		return false
 	end

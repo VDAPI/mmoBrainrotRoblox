@@ -29,7 +29,7 @@
 --   * the Witch's Hut: Wiedźmie Moczary, its cauldron on the witches' mud island (the quest anchor dw_cauldron
 --     is 4 studs before it), on stilts over the marsh's water, the boardwalk north to the shore (towards the main road);
 --     it stands for the generated hut (Build "witchHut");
---   * the Whispering Circle (Krąg Szeptów): on the Wolf Hills' ridge top (site stonecircle, the quest's circle), sunk so
+--   * the Whispering Circle (Krąg Szeptów): on the Wolf Hills' hilltop on Mill Vale (site stonecircle, the quest's circle), sunk so
 --     its plateau is the ridge, the gate and path turned south down the ridge towards the merchant road; stands for
 --     the generated circle and its lintel;
 --   * the Ice Watch: on the order's knoll, its gate where the lake road ends (facing west, the road's last stretch
@@ -311,16 +311,15 @@ local PLACEMENTS: { Placement } = {
 		role = "pass",
 		way = { id = "wilczy_wawoz", at = { 11, 0.3 } },
 		ground = { samples = { { 0, -6 }, { 0, 0 }, { 0, 6 } }, sink = 0.2 },
-		-- the tower's and the booth's feet cut level into the gorge's walls
-		pads = {
-			{ x = -18, y = 0, rIn = 9, rOut = 13, h = 0, material = "Rock" },
-			{ x = 20, y = -14.5, rIn = 7, rOut = 11, h = 0, material = "Rock" },
-		},
+		-- (v03: the tower on the gorge's level right side, the bastion and the stair let into its walls: no pads)
+		pads = {},
 		persistent = false,
 		gate = { width = 16, height = 14 },
 	},
 	{
 		id = "burnt_ford",
+		-- 2026-12-25 (a frame of the game: small in its valley): with Data/Terrain/Passes' hollow and river
+		scale = 1.3,
 		model = "world_burnt_ford_01",
 		map = "ashen",
 		role = "pass",
@@ -453,24 +452,26 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "whisper_circle",
-		-- 2026-12-24 (owner: too small): half as large again, room to fight all round the altar; the ridge's top is wide
-		-- enough for the plateau, its flanks fall as steeply as before
+		-- 2026-12-24 (owner: too small): half as large again, room to fight all round the altar
 		scale = 1.5,
 		model = "world_whisper_circle_01",
 		map = "meadows",
+		-- 2026-12-25 (the Meadows' grounds spread round the city): with the Wolf Hills on Mill Vale, its own hill west of the
+		-- saddle (Data/Lands/millvale: flat top, the avenue's ramp)
+		land = "millvale",
 		role = "landmark",
-		at = { x = -345, z = -150 }, -- the ridge's top (plateau 25-27, the scarp east of x -322)
-		rot = 180, -- the gate and the path south down the ridge towards the merchant road
-		-- the plateau (8 .. 8.9 over the origin) on the ridge: the origin 8.4 under its lowest top
+		world = { x = -820, z = 988 },
+		rot = 321, -- the gate and the avenue north-east down to the saddle, where the Wolf Road comes over it
+		-- the plateau (8 .. 8.9 over the origin) on the hilltop: the origin 8.4 under its lowest top
 		ground = { samples = { { 0, 0 }, { 0, -18 }, { 0, 18 } }, sink = 8.4 },
-		-- the ridge's top levelled round the model's own hilltop (no collision of its own: feet stand on the terrain under
+		-- the hill's top levelled round the model's own hilltop (no collision of its own: feet stand on the terrain under
 		-- it, drawn along the art's grass, its bank and the avenue's bed: Geo.relief)
 		pads = { { x = 0, y = 0, rIn = 34, rOut = 52, h = 8.6, material = "Grass" } },
-		-- (to the levelled ground's edge: a tree keeps the height the map gave it) and along the avenue down the ridge to
-		-- the merchant road (v02)
+		-- (to the levelled ground's edge: a tree keeps the height the map gave it) and along the avenue down to
+		-- the saddle (v02)
 		clears = { { 0, 0, 52 }, { -6, -62, 13 }, { -6, -74, 13 }, { -3, -87, 13 }, { 0.5, -100, 14 } },
 		persistent = false,
-		replacesBuilds = { "StoneCircle", "CircleLintel" },
+		replacesBuilds = { "StoneCircle" },
 		sites = { "stonecircle" },
 	},
 	{
@@ -525,8 +526,8 @@ local PLACEMENTS: { Placement } = {
 		{ piece = "latarnia", at = { 18, 20 }, yaw = 0 },
 		{ piece = "latarnia2", at = { -18, 22 }, yaw = 0 },
 	}),
-	-- Podgórze's valley road (-500, -754 -> -440, -762), the gate west of Kamionka's fields
-	fieldWatch("wawozu", "meadows", "foothills", -486, -755.87, 277.6, {
+	-- Podgórze's valley road (-40, -768 -> 110, -764), the gate between the bridge and Kamionka's fields
+	fieldWatch("wawozu", "meadows", "foothills", 40, -765.75, 268.6, {
 		{ piece = "wartownia", at = { 17.2, -13.2 }, yaw = 0 },
 		{ piece = "woz", at = { 25.5, -27 }, yaw = 0 },
 		{ piece = "snopy", at = { -20, -18 }, yaw = 0 },
@@ -550,18 +551,15 @@ local PLACEMENTS: { Placement } = {
 		model = "world_bandit_camp_01",
 		map = "meadows",
 		role = "camp",
-		at = { x = 350, z = 470 }, -- the plateau of the bandits' camp (site banditCamp)
-		rot = 26.6, -- the gate and the toppled wagons towards the crossroads of the merchant road (300, 370)
+		-- 2026-12-25 (the larger Meadows): from (350, 470) of the Meadows to the west shoulder of Zbójecki Kanion, between
+		-- the trade road and the canyon's lip (Data/Lands/banditlands site banditCamp)
+		land = "banditlands",
+		world = { x = 1804, z = 1604 },
+		rot = 78, -- the gate and the toppled wagons towards the trade road
 		ground = { samples = { { 7, 0 }, { -35, 10 }, { 45, 10 }, { 7, -18 }, { 0, 30 } }, sink = 0.1 },
 		pads = { { x = 3, y = -4, rIn = 42, rOut = 50, h = 0, material = "Ground" } },
 		clear = 76,
 		persistent = false,
-		replacesBuilds = {
-			"BanditCamp",
-			"StolenCrates",
-			"Ground_lootPile_meadows_banditroad_1",
-			"Ground_captive_meadows_banditroad_1",
-		},
 		sites = { "banditCamp" },
 		camp = {
 			area = "meadows_banditroad",
@@ -944,15 +942,16 @@ table.insert(PLACEMENTS, {
 	pads = {
 		{ x = 28, y = -36, rIn = 20, rOut = 28, h = 3, material = "Sand" },
 		{ x = -12, y = -34, rIn = 18, rOut = 26, h = 3, material = "Sand" },
-		-- (2026-12-23) the Elite's beach and the group's
-		{ x = -19, y = -31, rIn = 19, rOut = 25, h = 3, material = "Sand" },
+		-- (2026-12-23) the group's beach
 		{ x = 46, y = -35, rIn = 17, rOut = 25, h = 3, material = "Sand" },
 		-- the beach falls to the water between the hull's halves: their holds' floors stay over the sand (audit 2026-12-23)
 		{ x = 3, y = -15, rIn = 8, rOut = 13, h = 2.1, material = "Sand" },
-		{ x = 29, y = -14, rIn = 8, rOut = 13, h = 1.6, material = "Sand" },
+		{ x = 29, y = -14, rIn = 8, rOut = 13, h = 1.1, material = "Sand" },
 		{ x = 21, y = -9, rIn = 8, rOut = 12, h = 0.8, material = "Sand" },
 		{ x = 13, y = -4, rIn = 8, rOut = 13, h = 0, material = "Sand" },
 		{ x = -12, y = 1, rIn = 11, rOut = 18, h = 0.2, material = "Sand" },
+		-- the Elite's, last: level under all of its round of planks, also where the beach falls to the ships (2026-12-25)
+		{ x = -19, y = -31, rIn = 18.5, rOut = 25, h = 3, material = "Sand" },
 	},
 	clear = 100,
 	persistent = false,
@@ -1039,6 +1038,13 @@ table.insert(PLACEMENTS, {
 		{ x = -18, y = -30, rIn = 25, rOut = 30, h = 2, material = "Snow" },
 		{ x = 28, y = -28, rIn = 23, rOut = 28, h = 2, material = "Snow" },
 		{ x = -50, y = -22, rIn = 14, rOut = 19, h = 2, material = "Snow" },
+		-- v02: the shore between them too: the common fire and the arch, the fur yard, the fish rack
+		{ x = 1, y = -15, rIn = 11, rOut = 15, h = 2, material = "Snow" },
+		{ x = -15, y = -12, rIn = 7.5, rOut = 12, h = 2, material = "Snow" },
+		{ x = -38, y = -15, rIn = 11, rOut = 15, h = 2, material = "Snow" },
+		{ x = 13, y = -13, rIn = 9, rOut = 13, h = 2, material = "Snow" },
+		-- and the lane down from the road's side through the snow bank
+		{ x = 11, y = -44, rIn = 6, rOut = 12, h = 2, material = "Snow" },
 	},
 	clear = 76,
 	persistent = false,
@@ -1637,8 +1643,8 @@ table.insert(PLACEMENTS, {
 
 -- prepared: wilcze-legowisko
 GEO.world_wolf_den_01 = require("@self/Models/world_wolf_den_01") :: any
--- The Wolves' Lair on the southern knoll of the Wolf Hills (site wolfTor), the bowl's gate north towards the merchant
--- road. Not the Wolf Den of the Gloomwood (cave_cliff): that one is a hideout's mouth. The generator's den 3 and the
+-- The Wolves' Lair in the Wolf Hills west of the Mill Village (2026-12-25: Data/Lands/millvale, site wolfTor), the bowl's
+-- gate north to the path from the woodcutter's hut. Not the Wolf Den of the Gloomwood (cave_cliff): that one is a hideout's mouth. The generator's den 3 and the
 -- trail through it give way (Logic/MeadowsGen).
 table.insert(PLACEMENTS, {
 	id = "wolf_den",
@@ -1653,15 +1659,16 @@ table.insert(PLACEMENTS, {
 	},
 	model = "world_wolf_den_01",
 	map = "meadows",
+	land = "millvale",
 	role = "camp",
-	at = { x = -365, z = 190 },
+	world = { x = -785, z = 1460 },
 	rot = 0,
 	ground = { samples = { { 0, -20 }, { 0, -45 }, { -45, -20 }, { 45, -20 }, { 0, 30 } }, sink = 0 },
 	-- just under the edge of the lair's grass (inside it the ground follows the grass: Geo.relief)
 	pads = { { x = 0, y = 0, rIn = 64, rOut = 72, h = -0.3, material = "Grass" } },
 	clear = 76,
 	persistent = false,
-	replacesBuilds = { "WolfDen_3" },
+	replacesBuilds = { "WolfDen" },
 	sites = { "wolfTor" },
 	camp = {
 		area = "meadows_wolfhills",
@@ -1828,18 +1835,19 @@ table.insert(PLACEMENTS, {
 
 -- krucze-pole v02 (owner 100/100): the Crows' Field round the dead oak (site crowOak), a landscape of ~280 x 225 in two
 -- Import 3D files at the same origin: the ground with all that stands on it, and the plants. Every piece stands on the map's
--- own ground already (rot 180: map X = 6 + x, Z = -16 - y), so a fixed base, no pads, no relief; the soil under it is
--- painted (Data/Terrain/meadows patches). Stands for two of the generator's fields; the mill and the other two stay.
+-- own ground already, so a fixed base, no pads, no relief: 2026-12-25 it moved to Mill Vale with that ground (Data/Lands/
+-- millvale stamps, CrowGround; rot 0: X = 170 - x, Z = 230 + y on the land), the soil under it painted there (patches).
 GEO.world_crow_field_01 = require("@self/Models/world_crow_field_01") :: any
 GEO.world_crow_field_grain_01 = require("@self/Models/world_crow_field_grain_01") :: any
 table.insert(PLACEMENTS, {
 	id = "crow_field",
 	model = "world_crow_field_01",
 	map = "meadows",
+	land = "millvale",
 	role = "camp",
-	at = { x = 6, z = -16 },
-	rot = 180,
-	ground = { y = 7.2 }, -- the ground at its origin (6.92) and 0.28: its soil lies on the drawn ground, not in it
+	world = { x = -30, z = 1630 },
+	rot = 0,
+	ground = { y = 8.28 }, -- the ground at its origin (8) and 0.28: its soil lies on the drawn ground, not in it
 	-- a dip where the way in begins
 	pads = { { x = -93, y = -2, rIn = 6, rOut = 9, h = -0.6, material = "Grass", keep = true } },
 	clears = {
@@ -1899,7 +1907,7 @@ table.insert(PLACEMENTS, {
 		{ 5, -86, 21 },
 	},
 	persistent = false,
-	replacesBuilds = { "WitheredField_1", "WitheredField_3" },
+	replacesBuilds = { "CrowField" },
 	leave = { "krucze_trzcina" }, -- 2026-12-25: the ditches' reeds, 4-5 studs tall by the flock's ground
 	sites = { "crowOak" },
 	camp = {
@@ -1915,14 +1923,15 @@ table.insert(PLACEMENTS, {
 	id = "crow_field_grain",
 	model = "world_crow_field_grain_01",
 	map = "meadows",
+	land = "millvale",
 	role = "landmark",
-	at = { x = 6, z = -16 },
-	rot = 180,
+	world = { x = -30, z = 1630 },
+	rot = 0,
 	-- 2026-12-25 (owner: what grows hides the monsters): the grain stood 4-8 studs over the ground, so its stalks and ears
-	-- and the thistles are left out (stubble in their place: Logic/MeadowsGen/Landmarks), and the weeds and stubble that
+	-- and the thistles are left out (stubble in their place: Logic/LandCrows), and the weeds and stubble that
 	-- stay (up to 2.5) stand 1.3 deeper than the field
 	leave = { "lany_klos", "lany_oset", "lany_zboze", "lany_zboze2", "lany_zdzblo", "lany_zwiedle" },
-	ground = { y = 5.9 },
+	ground = { y = 6.98 },
 	pads = {},
 	persistent = false,
 	sites = { "crowOak" },
@@ -1984,6 +1993,18 @@ table.insert(PLACEMENTS, {
 	-- (2026-12-25, v02: the earth is the terrain itself, Geo.relief: the banks, the brook's bed)
 	pads = {},
 	clear = 88,
+	-- 2026-12-25 (a frame of the game: the den hidden by trees): the gorge's floor before it past the lost camp to the fallen
+	-- giant, and the rise over its low southern rim
+	views = {
+		{ 3, -88, 24 },
+		{ 5, -106, 20 },
+		{ 8, -124, 18 },
+		{ 13, -141, 17 },
+		{ 20, -165, 16 },
+		{ -97, 0, 27 },
+		{ -121, 0, 27 },
+		{ -94, -32, 21 },
+	},
 	persistent = false,
 	sites = { "bearHollow" },
 	replacesBuilds = { "BearDen_1", "BearDen_2", "BearDen_3" },

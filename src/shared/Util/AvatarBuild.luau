@@ -2333,6 +2333,16 @@ local function swingWeld(item: BasePart, to: BasePart, seat: CFrame, swing: Outf
 	CollectionService:AddTag(joint, CLOTH_TAG)
 end
 
+-- Whether the character wears a quiver from its equipment: it replaces the one a look draws or an outfit has.
+local function hasQuiver(model: Model): boolean
+	for _, child in model:GetDescendants() do
+		if child.Name == "VaelthornOffhand" and child:GetAttribute("WeaponType") == "quiver" then
+			return true
+		end
+	end
+	return false
+end
+
 -- Owner 2026-12-16: an outfit made on body B (Data/OutfitsB, tools/postac/roblox_b.py), the body already on. In the
 -- game its layered layers (their own textures, one WrapLayer order after another from LayeredLooks.ORDER) and the
 -- kit's rigid pieces; on a preview or a rigid figure (no layered clothing fits there) every piece of the kit, the
@@ -2351,9 +2361,10 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean, tint: strin
 	local function named(name: string): string
 		return if womanKit then BodyB.womanName(name) else name
 	end
+	local quiver = hasQuiver(ctx.model)
 	if not standIns then
 		for k, asset in def.layers do
-			local template = BodyB.layer(named(asset))
+			local template = if quiver and LookBuild.isQuiver(asset) then nil else BodyB.layer(named(asset))
 			if template then
 				local clone = template:Clone()
 				LookBuild.stripScripts(clone)
@@ -2377,7 +2388,7 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean, tint: strin
 		warnOnce(`kitb:{id}`, `Assets.BodyB.{def.kit} has no __ref / __up / __fwd markers: no rigid pieces`)
 	end
 	for name, partName in def.pieces do
-		if bareHead and partName == "Head" then
+		if (bareHead and partName == "Head") or (quiver and LookBuild.isQuiver(name)) then
 			continue
 		end
 		local to = ctx.part(partName)
@@ -2487,15 +2498,6 @@ local function placeHair(ctx: Ctx, hairId: string, hex: string, preview: boolean
 end
 
 -- Apply / clear -------------------------------------------------------------------------------------
-
-local function hasQuiver(model: Model): boolean
-	for _, child in model:GetDescendants() do
-		if child.Name == "VaelthornOffhand" and child:GetAttribute("WeaponType") == "quiver" then
-			return true
-		end
-	end
-	return false
-end
 
 -- Removes everything applyProcedural added: colours (VaelthornColor), parked clothing and face decal, the parts folder
 -- and the owner's accessories; the Head hidden under a sculpted one is seen again.

@@ -115,8 +115,8 @@ T.describe("Town generator", function()
 		for _, sp in city.specials do
 			T.expect(names[sp.id]).toBe(true)
 		end
-		-- 2026-12-17 (one world): no gate has a portal field; the gates a way leads out of are open, the others (the
-		-- Rabbit Postern) keep their barrier
+		-- 2026-12-17 (one world): no gate has a portal field; the gates a way leads out of are open, the others keep
+		-- their barrier (none since the Rabbit Postern's path, 2026-12-25)
 		local closed = 0
 		for _, gate in city.gates do
 			if not WorldLayout.gateOpen(gate.id) then
@@ -124,7 +124,7 @@ T.describe("Town generator", function()
 			end
 		end
 		T.expect(tags.portal).toBe(nil)
-		T.expect(closed >= 1).toBe(true)
+		T.expect(closed).toBe(0)
 		-- miasto R19: and the plates over the grates of the two water gates; miasto R22: two boxes for each of the castle
 		-- rock's four runs and seven buttresses; miasto R28: four boxes for each of the two fountains' niches
 		T.expect(tags.barrier).toBe(closed + 2 + 22 + 8)

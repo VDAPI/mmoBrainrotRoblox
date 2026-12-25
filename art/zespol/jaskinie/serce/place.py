@@ -52,6 +52,7 @@ for k, t in ((-1, N), (1, S)):
     for i, x in enumerate((-375, -337, -300)):
         put(('cliff', 'cliff_02')[(i + (k > 0)) % 2], x, k * 25, t + (i - 1) * -k * 4, [1.0, 1, .98 if i != 1 else 1.03])
 put('lantern', -318, 15.5, S, 1.25, [((0, -1.6, 4), WARM, 30, 1.7)])
+put('exitfall', -381, 0, W, [.95, .97, 1], [((-24, -9, 23), TEAL, 34, 1.3)], y=0)
 put('slit', -337, 0, 0, 1, y=42.2)
 put('mouth_02', -289, 0, E, [1.1, 1, 1.12], [((-6, -14, 26), DAY, 46, 1.7)])
 put('icicles', -350, -13, 5, .8, hang=True); put('icicles', -322, 13, 175, .8, hang=True)
@@ -89,26 +90,27 @@ put('floes', -166, -250, 40, 1.1); put('floes', -128, -262, 130, 1.0)
 # 4 the Ice Organ -----------------------------------------------------------------------------------------------------
 put('organ', -148.5, 307, S, [1.08, 1.05, 1.08], [((-6, -17, 15), TEAL, 54, 2.8), ((14, -13, 6), VIOLET, 32, 1.6)])
 put('mouth', -148.5, 185, N, [1.06, 1, 1.02]); put('mouth_02', -88, 229.5, E, [1.06, 1, 1.02])
-for b in (138, 42, 180):
+for b in (138, 42, 166):
     ring('pipes', 4, b, 60, s=[1.15, 1, 1.05])
 for b, g in ((120, 'cluster_02'), (24, 'cluster')):
     ring(g, 4, b, 60, s=1.1)
-ring('strata', 4, 218, 61); ring('pipes', 4, 322, 62, s=[1.2, 1, .95])
+ring('icetomb', 4, 207, 54.2, y=-.3, lights=[((-5, -14, 15), PALE, 32, 1.5)]); ring('pipes', 4, 322, 62, s=[1.2, 1, .95], fine=True)
 put('floes', -170, 262, 0, 1.2); put('floes', -126, 250, 100, 1.1)
 
 # 5 the Wyrm Burrows ----------------------------------------------------------------------------------------------------
 ring('burrow', 5, 353, 57, 0, [2.2, 1.62, 1.88], [((4, -11, 13), VIOLET, 40, 2.6), ((1.5, 5.6, 11), DEEP, 28, 1.1)])  # one great hole: never two of a size side by side; a faint light deep in it
-ring('burrow', 5, 221, 64, 24, [.78, .8, .66], [((0, -16, 13), TEAL, 34, 1.5)]); ring('cluster', 5, 221, 59.5, 10, [1.25, 1, .8], side=-1)  # the lesser one is choked with ice
+ring('burrow', 5, 231, 63, 8, [1.24, 1.2, 1.08], [((4, -20, 15), PALE, 38, 1.3)])  # the other end of the burrow, at the way in: it lies behind the player who looks at the great one
+ring('digger', 5, 231, 62, 8, 1.12, y=-.1)  # not a second skin: the wyrm that shed it, gone head first into the ice
 ring('shedskin', 5, 353, 54, s=1.25, y=.05, lights=[((-20, -22, 14), DAY, 36, 1.2)]); ring('cluster_02', 5, 40, 61, s=1.3)
 put('mouth_02', 22, -209, W, [1.06, 1, 1.02]); put('mouth', 82, -139, -153.4, [1.06, 1, 1.02])
-ring('strata', 5, 130, 62, s=[.95, 1, .95]); ring('gnawed', 5, 289, 60, s=.98)
+ring('gnawed', 5, 289, 60, s=.98)
 
 # 6 the Ice Hoard ----------------------------------------------------------------------------------------------------------
 ring('hoard', 6, 50, 72, s=[1.65, 1.4, 1.75], lights=[((0, -19, 16), WARM, 40, 2.1)])  # seen from both ways in: from the Ribs left of the middle, from the Organ right of it
 ring('warden', 6, 100, 60, s=1.1, lights=[((0, -8, 9), TEAL, 28, 1.5)])
 ring('treasure', 6, 14, 61, -14, 1.5); ring('treasure', 6, 340, 60, 10, 1.2); ring('prow', 6, 134, 65, s=1.12, lights=[((-6, -15, 9), WARM, 34, 1.1)])
 put('mouth', 27, 209, W, [1.06, 1, 1.02]); put('mouth_02', 79.3, 144.4, -5, [1.06, 1, 1.02])
-ring('strata', 6, 228, 62, s=[1, 1, .95])
+ring('icewall', 6, 229, 57.5, s=[.95, 1, .98], y=-.3); ring('icehoard', 6, 229, 57.5, s=[.95, 1, .98], y=-.3, lights=[((0, -13, 14), WARM, 30, 1.2)])
 ring('spill', 6, 50, 52, s=[1.7, 1.1, 1], y=.05); put('floes', 62, 192, 30, 1.2); put('floes', 100, 212, 100, 1.0)
 
 # 7 the Dragon's Ribs ---------------------------------------------------------------------------------------------------------
@@ -133,10 +135,10 @@ put('slashes', 330, -49, N, [1.2, 1, 1.05], (), y=0)
 for k, t in ((-1, N), (1, S)):
     put('grove', 368, k * 48, t + k * 10, .9, y=0)
     put('icicles', 314, k * 22, 0, 1.2, hang=True)
-put('mouth_02', 268, 0, W, [1.12, 1, 1.15]); put('strata', 289, -48, N + 12, .95, y=0); put('scales', 292, 42, S - 14, 1.25, y=0); put('scales', 352, -40, N - 10, 1.05, y=0); put('prints', 340, 17, -90, 1.2, y=0); put('floes', 318, -26, 20, 1.1, y=0); put('floes', 300, 26, 120, 1.0, y=0)
+put('mouth_02', 268, 0, W, [1.12, 1, 1.15]); put('icewall', 289, -44, N + 8, [.92, .95, .95], y=0); put('icearms', 289, -44, N + 8, [.92, .95, .95], [((1, -10, 16), PALE, 30, 2.2)], y=0); put('scales', 292, 42, S - 14, 1.25, y=0); put('scales', 352, -40, N - 10, 1.05, y=0); put('prints', 340, 17, -90, 1.2, y=0); put('floes', 318, -26, 20, 1.1, y=0); put('floes', 300, 26, 120, 1.0, y=0)
 
 # frozen overhangs high on the bare walls -------------------------------------------------------------------------------
-for room, d, L in ((2, 84, ((72, 34), (288, 33), (180, 36))), (4, 60, ((180, 26),)), (7, 66, ((60, 33), (300, 33)))):
+for room, d, L in ((2, 84, ((72, 34), (288, 33), (180, 36))), (4, 60, ((164, 26),)), (7, 66, ((60, 33), (300, 33)))):
     PAINT[0] = HALL if room == 2 else None
     for b, y in L:
         ring('ledge', room, b, d, y=y)

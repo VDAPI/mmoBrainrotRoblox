@@ -31,6 +31,7 @@ export type Cut = {
 	pts: { { number } }, -- city-relative polyline from the gate past the edge
 	cum: { number }, -- arc length at every point
 	half: number, -- floor half-width
+	road: number, -- the painted road's width
 	bank: number,
 	top: number, -- the floor at the edge (the way's seamY)
 	sEdge: number, -- arc length where the polyline crosses the square's edge
@@ -133,6 +134,7 @@ function TownWays.cuts(on: boolean?, ways: { WorldWays.Way }?): { Cut }
 			pts = pts,
 			cum = cum,
 			half = way.half,
+			road = way.road or TownWays.ROAD_W,
 			bank = TownWays.BANK,
 			top = top,
 			sEdge = sEdge :: number,
@@ -209,7 +211,7 @@ export type Road = { gate: string, w: number, pts: { { number } } }
 function TownWays.roads(cuts: { Cut }): { Road }
 	local out: { Road } = {}
 	for _, cut in cuts do
-		table.insert(out, { gate = cut.gate, w = TownWays.ROAD_W, pts = cut.pts })
+		table.insert(out, { gate = cut.gate, w = cut.road, pts = cut.pts })
 	end
 	return out
 end

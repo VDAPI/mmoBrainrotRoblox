@@ -41,7 +41,7 @@ local function pictureOf(use: Use, m: Model.Model, i: number): { art: string?, i
 	end
 	local def = if type(entry.equipped.outfit) == "string" then Cosmetics.get(entry.equipped.outfit) else nil
 	local mine = use(m.classId)
-	if def and CharacterLook.allowed(def, mine) then
+	if def and CharacterLook.allowed(def, mine, use(m.sex)) then
 		return { art = UiArtState.cosmetic(use, def.id), icon = def.icon, color = def.color }
 	end
 	local class = if type(mine) == "string" then Classes.get(mine) else nil

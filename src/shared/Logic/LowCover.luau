@@ -1,7 +1,7 @@
 --!strict
 -- Where everything that grows stays low, so no monster and no mount is hidden (owner 2026-12-25, Data/LowCover): inside the
 -- hunting grounds of Data/Areas and of the lands (Data/Lands), in the monsters' camps (Data/WorldModels), in the Elite II
--- hideouts, round the guards of the walked passes, where the wild herds roam (Data/WildRoutes) and in the films' places (`hunted`), and along the roads (`at` = hunted or by a road). The generators of the
+-- hideouts, round the guards of the walked passes and in the films' places (`hunted`), and along the roads (`at` = hunted or by a road). The generators of the
 -- undergrowth (MeadowsGen/Nature, WorldGen/Flora), the crops (FarmBuild) and the client's small decorations
 -- (Controllers/DecorController) ask it per plant: plain arithmetic over a short list per map, no terrain, no rays.
 -- Coordinates are relative to the map, or to the land when the id is a land's. All of it comes from the data: a moved
@@ -14,8 +14,7 @@ local LandTerrain = require("./LandTerrain")
 local Lands = require("../Data/Lands")
 local ModelFrame = require("./ModelFrame")
 local PassDangers = require("./PassDangers")
-local WildRoutes = require("../Data/WildRoutes")
-local Wilds = require("../Data/Wilds")
+local WildHerds = require("./WildHerds")
 local WorldLayout = require("../Data/WorldLayout")
 local WorldModels = require("./WorldModels")
 
@@ -135,32 +134,6 @@ function LowCover.inZones(zones: Zones, x: number, z: number): boolean
 	return LowCover.inHunted(zones, x, z) or onStrip(zones.roads, x, z)
 end
 
--- The circles the wild herds roam in: a map's (map-relative), or those of the land `land` (land-relative).
-local function herds(mapId: string, land: Lands.Land?): { { number } }
-	local out: { { number } } = {}
-	local origin = WorldLayout.offset(mapId)
-	local dx = if land and origin then origin.x - land.x else 0
-	local dz = if land and origin then origin.z - land.z else 0
-	for _, g in Wilds.grounds do
-		if g.map ~= mapId or (land and g.land ~= land.id) then
-			continue
-		end
-		local routes: { { points: { { number } } } } = (WildRoutes :: any)[g.id] or {}
-		for _, herd in routes do
-			local x, z, r = 0, 0, 0
-			for _, p in herd.points do
-				x += p[1] / #herd.points
-				z += p[2] / #herd.points
-			end
-			for _, p in herd.points do
-				r = math.max(r, math.sqrt((p[1] - x) ^ 2 + (p[2] - z) ^ 2))
-			end
-			table.insert(out, { x + dx, z + dz, r + Wilds.spacing * 2 })
-		end
-	end
-	return out
-end
-
 local cache: { [string]: Zones } = {}
 
 local function zonesOf(id: string): Zones
@@ -182,9 +155,17 @@ local function zonesOf(id: string): Zones
 			table.insert(zones.circles, { s.position.x, s.position.z, s.radius + Data.AREA })
 		end
 	end
-	if def then
-		for _, c in herds(if land then land.map else id, land) do
-			table.insert(zones.circles, c)
+	-- the wilds' herds (Data/WildRoutes, relative to their map) along their loops
+	local mapId = if land then land.map else id
+	local map = WorldLayout.offset(mapId)
+	if map and offset then
+		local dx, dz = map.x - offset.x, map.z - offset.z
+		for _, herd in WildHerds.spawners(mapId) do
+			local pts: { { number } } = herd.herdRoute or {}
+			for i, p in pts do
+				local q = pts[i % #pts + 1]
+				table.insert(zones.strips, { p[1] + dx, p[2] + dz, q[1] + dx, q[2] + dz, Data.AREA })
+			end
 		end
 	end
 	cache[id] = zones

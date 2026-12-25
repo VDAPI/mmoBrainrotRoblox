@@ -26,6 +26,13 @@
 -- `sign` (blade) = born at the heart of the weapon's signature (Data/WeaponFx) instead of all over the weapon.
 -- `tilt` = it is born upright, at most that many degrees off (else turned any way): a picture with its own up and down.
 -- `tone` = a colour of its own instead of the cosmetic's.
+-- Weapon layers (Logic/WeaponWork.layer): `flare` = fire: that many times bigger, and higher over the tip, round a head at
+-- the end of a haft; `lean` = its `tilt` on a blade, where it stands up in tongues; `bow` = its share of the size on a bow;
+-- `hidden` = that many times bigger still on a weapon the wearer's shoulder hides, 0 = it stays on the metal there;
+-- `behind` = that many times bigger on the weapons that stand behind the wearer's helmet; `lead` = it carries the effect:
+-- nearer to the tip and bigger again where only that shows from behind (Data/WeaponWork.LEAD); `calm` = smaller and lower on a halberd
+-- (WeaponWork.CALM); `prod` = its share of the
+-- size on a crossbow, where it is born on separate spots of the prod; `few` = its rate on a hidden weapon, one after another on separate spots, so the blade shows.
 -- Colour: 1 = the cosmetic's colour, 2 = its second one, 3 = from the first to the second over its life.
 
 local RibbonMotion = require("../Logic/RibbonMotion")
@@ -66,6 +73,15 @@ export type Layer = {
 	sign: boolean?,
 	tilt: number?,
 	tone: string?,
+	flare: number?,
+	lean: number?,
+	bow: number?,
+	hidden: number?,
+	behind: number?,
+	lead: boolean?,
+	calm: boolean?,
+	prod: number?,
+	few: number?,
 }
 
 -- The held weapon's own glow (weapon effects): a copy of every part of the weapon, `grow` times bigger, of `material`
@@ -80,6 +96,8 @@ export type Glow = {
 	tone: string?, -- its own colour instead (Data/WeaponFx signatures)
 	blade: string?, -- `tone` on swords and sabres (Data/WeaponFx seat "blade")
 	edge: string?, -- the colour of its burning edge (Data/WeaponFx.EDGE), weapons only
+	haft: number?, -- how much of it stays on a weapon with a haft, whose head has the particles
+	bare: number?, -- how much of it stays on a blade
 }
 
 export type Style = {
@@ -93,6 +111,11 @@ export type Style = {
 	-- (Logic/TrailWalk, drawn by Vfx/TrailFx and Vfx/PreviewTrail). `layers` over it = the look until its textures
 	-- (`needs`) are uploaded.
 	walk: TrailWalk.Walk?,
+	-- a weapon effect on an off-hand: these stand on its edge (Logic/WeaponWork.spots, `rate` = of one place) instead of its
+	-- share of `layers`, which a shield, an orb or a book would show as a tint only
+	marks: { Layer }?,
+	spots: number?, -- how many of those places they take (all without it)
+	swing: string?, -- the colour of the ribbon a weapon effect without a signature leaves in a swing, else the cosmetic's
 }
 
 -- Heights over the root's centre (an R15 figure: the soles 3 studs under it, the head's top about 2.4 over it).
@@ -136,6 +159,15 @@ local function layer(t: { [string]: any }): Layer
 		sign = t.sign,
 		tilt = t.tilt,
 		tone = t.tone,
+		flare = t.flare,
+		lean = t.lean,
+		hidden = t.hidden,
+		behind = t.behind,
+		lead = t.lead,
+		calm = t.calm,
+		prod = t.prod,
+		few = t.few,
+		bow = t.bow,
 	}
 	return table.freeze(out) :: Layer
 end
@@ -175,9 +207,12 @@ local function walkOf(t: { [string]: any }): TrailWalk.Walk
 end
 
 local function style(t: { [string]: any }): Style
-	local layers = {} :: { any }
+	local layers, marks = {} :: { any }, {} :: { any }
 	for _, l in t.layers do
 		table.insert(layers, layer(l))
+	end
+	for _, l in t.marks or {} do
+		table.insert(marks, layer(l))
 	end
 	return table.freeze({
 		layers = table.freeze(layers),
@@ -186,6 +221,9 @@ local function style(t: { [string]: any }): Style
 		run = t.run,
 		ribbons = if t.ribbons then table.freeze(t.ribbons) else nil,
 		walk = if t.walk then walkOf(t.walk) else nil,
+		marks = if t.marks then table.freeze(marks) else nil,
+		spots = t.spots,
+		swing = t.swing,
 	}) :: Style
 end
 
@@ -1900,7 +1938,16 @@ local STYLES: { [string]: Style } = {
 	-- Weapon effects (the weapon itself glows) ----------------------------------------------------------------
 	-- a blade on fire: flickering orange glow, flames licking up, embers
 	weapon_flame = style({
-		glow = { material = "Neon", alpha = 0.25, dim = 0.55, grow = 1.06, pulse = "flicker", color = 1 },
+		glow = {
+			material = "Neon",
+			alpha = 0.25,
+			dim = 0.55,
+			grow = 1.06,
+			pulse = "flicker",
+			color = 1,
+			haft = 0.6,
+			bare = 0.7,
+		},
 		layers = {
 			{
 				at = "blade",
@@ -1914,11 +1961,13 @@ local STYLES: { [string]: Style } = {
 				alpha = { 0.1, 1 },
 				rise = 3,
 				color = 3,
+				flare = 1.4,
+				lean = 26,
 			},
 			{
 				at = "blade",
 				texture = "spark",
-				rate = 10,
+				rate = 7,
 				life = { 0.6, 1 },
 				speed = 1.5,
 				dir = "up",
@@ -1926,6 +1975,20 @@ local STYLES: { [string]: Style } = {
 				size = { 0.2, 0 },
 				rise = 3,
 				color = 2,
+				flare = 1.6,
+			},
+			-- the heat round it, seen past the wearer's shoulder when a short blade is not
+			{
+				at = "blade",
+				texture = "glow",
+				rate = 2,
+				life = { 1, 1.2 },
+				speed = 0.01,
+				size = { 1.4, 1.9 },
+				alpha = { 0.45, 1 },
+				locked = true,
+				color = 1,
+				flare = 1.4,
 			},
 		} :: { any },
 		light = { brightness = 2, range = 9, color = 1 },
@@ -2048,6 +2111,21 @@ local STYLES: { [string]: Style } = {
 				color = 1,
 			},
 		} :: { any },
+		marks = {
+			{
+				texture = "rays",
+				rate = 0.6,
+				life = { 2.1, 2.5 },
+				speed = 0.01,
+				size = { 0.75, 0.9 },
+				alpha = { 0.05, 1 },
+				hold = 0.55,
+				spin = 24,
+				locked = true,
+				color = 1,
+				tone = "#FFC45A",
+			},
+		} :: { any },
 		light = { brightness = 2, range = 10, color = 1 },
 	}),
 
@@ -2058,6 +2136,8 @@ local STYLES: { [string]: Style } = {
 			{
 				at = "blade",
 				texture = "star",
+				lead = true,
+				behind = 1.6,
 				rate = 12,
 				life = { 0.5, 0.9 },
 				speed = 0.2,
@@ -2067,6 +2147,8 @@ local STYLES: { [string]: Style } = {
 			{
 				at = "blade",
 				texture = "glow",
+				lead = true,
+				behind = 1.6,
 				rate = 4,
 				life = { 0.8, 1.2 },
 				speed = 0.1,
@@ -2114,16 +2196,34 @@ local STYLES: { [string]: Style } = {
 				tone = "#FF7A24",
 			},
 		} :: { any },
+		marks = {
+			{
+				texture = "hitStar",
+				rate = 0.7,
+				life = { 1.6, 2 },
+				speed = 0.01,
+				size = { 0.62, 0.3 },
+				alpha = { 0, 1 },
+				hold = 0.5,
+				spin = 60,
+				locked = true,
+				color = 1,
+				tone = "#FFC45A",
+			},
+		} :: { any },
 		light = { brightness = 2, range = 9, color = 1 },
 	}),
 
 	-- a star blade: its glow shifting between gold and sky blue, stars popping round it
 	weapon_arenastar = style({
+		swing = "#55E6EE",
 		glow = { material = "Neon", alpha = 0.3, dim = 0.45, grow = 1.06, pulse = "shift", color = 1 },
 		layers = {
 			{
 				at = "blade",
 				texture = "hitStar",
+				lead = true,
+				behind = 1.4,
 				rate = 4,
 				life = { 0.35, 0.5 },
 				speed = 0.05,
@@ -2133,6 +2233,8 @@ local STYLES: { [string]: Style } = {
 			{
 				at = "blade",
 				texture = "star",
+				lead = true,
+				behind = 1.4,
 				rate = 8,
 				life = { 0.5, 0.8 },
 				speed = 0.4,
@@ -2145,27 +2247,48 @@ local STYLES: { [string]: Style } = {
 	-- 2026-12-15 arena_ranking_wdr: the Grandmaster's weapon (a season reward only): a violet shimmer beating on the
 	-- weapon, a whirl of light round the blade and dark sparks
 	weapon_arena_grandmaster = style({
+		spots = 2,
 		glow = { material = "ForceField", alpha = 0.15, dim = 0.4, grow = 1.08, pulse = "beat", color = 1 },
 		layers = {
 			{
 				at = "blade",
 				texture = "swirl",
+				lead = true,
+				calm = true,
+				behind = 1.3,
 				rate = 3,
 				life = { 0.6, 0.9 },
 				speed = 0.1,
 				size = { 0.8, 1.2 },
-				alpha = { 0.3, 1 },
+				alpha = { 0.55, 1 },
 				spin = 120,
 				color = 2,
+				tone = "#C58CFF",
 			},
 			{
 				at = "blade",
 				texture = "darkSpark",
+				lead = true,
 				rate = 8,
 				life = { 0.3, 0.5 },
 				speed = 0.6,
 				size = { 0.35, 0 },
 				color = 1,
+			},
+		} :: { any },
+		marks = {
+			{
+				texture = "swirl",
+				rate = 0.6,
+				life = { 2, 2.4 },
+				speed = 0.01,
+				size = { 0.55, 0.8 },
+				alpha = { 0.5, 1 },
+				hold = 0.5,
+				spin = 120,
+				locked = true,
+				color = 2,
+				tone = "#C58CFF",
 			},
 		} :: { any },
 		light = { brightness = 1.6, range = 9, color = 1 },
@@ -2177,6 +2300,8 @@ local STYLES: { [string]: Style } = {
 			{
 				at = "blade",
 				texture = "snowflake",
+				lead = true,
+				behind = 1.6,
 				rate = 10,
 				life = { 1, 1.4 },
 				speed = 0.3,
@@ -2184,6 +2309,8 @@ local STYLES: { [string]: Style } = {
 				spread = 40,
 				size = { 0.3, 0.25 },
 				rise = -1,
+				hidden = 0.95,
+				few = 4,
 				spin = 60,
 				color = 2,
 			},
@@ -2205,31 +2332,50 @@ local STYLES: { [string]: Style } = {
 	-- Q-fabula (2026-12-15): the Thorn of Vael in three stages. The shaft: a green-gold breath, single thorn leaves
 	-- drifting off the haft
 	weapon_thorn_shaft = style({
-		glow = { material = "Glass", alpha = 0.25, dim = 0.4, grow = 1.05, pulse = "breathe", color = 1 },
+		swing = "#B4EE8E",
+		glow = {
+			material = "Neon",
+			alpha = 0.5,
+			dim = 0.6,
+			grow = 1.05,
+			pulse = "breathe",
+			color = 1,
+			tone = "#80BF66",
+			haft = 0.75,
+			bare = 0.75,
+		},
 		layers = {
 			{
 				at = "blade",
 				texture = "leafOne",
+				lead = true,
+				behind = 1.6,
 				rate = 5,
 				life = { 1, 1.6 },
 				speed = 0.4,
 				dir = "down",
 				spread = 30,
 				size = { 0.35, 0.2 },
+				prod = 1.6,
+				tone = "#D8FFA4",
+				hidden = 1.45,
 				color = 1,
 			},
 			{
 				at = "blade",
 				texture = "glow",
+				lead = true,
+				behind = 1.6,
 				rate = 3,
 				life = { 0.8, 1.2 },
 				speed = 0.1,
 				size = { 0.8, 0.3 },
+				hidden = 1.15,
 				alpha = { 0.6, 1 },
 				color = 2,
 			},
 		} :: { any },
-		light = { brightness = 1, range = 7, color = 1 },
+		light = { brightness = 1.4, range = 7, color = 1 },
 	}),
 	-- the spearhead: three great shards of blue ice make a head of their own over the tip (Data/WeaponFx), burst apart round
 	-- a gold vein and slam shut every 2.6 s; gold sparks from the crack, cold breath off the ice
@@ -2260,26 +2406,44 @@ local STYLES: { [string]: Style } = {
 				color = 1,
 			},
 		} :: { any },
+		marks = {
+			{
+				texture = "star",
+				rate = 0.42,
+				life = { 2.4, 3 },
+				speed = 0.01,
+				size = { 0.55, 0.3 },
+				alpha = { 0, 1 },
+				hold = 0.5,
+				spin = 40,
+				locked = true,
+				color = 2,
+			},
+		} :: { any },
 		light = { brightness = 1.6, range = 8, color = 1 },
 	}),
 	-- the Thorn whole and sworn: gold shifting to ice light, petals of the queen's rose and rays
 	weapon_thorn_whole = style({
+		swing = "#F2CE68",
 		glow = { material = "Neon", alpha = 0.2, dim = 0.5, grow = 1.07, pulse = "shift", color = 1 },
 		layers = {
 			{
 				at = "blade",
 				texture = "petal",
+				lead = true,
+				behind = 1.6,
 				rate = 7,
 				life = { 0.9, 1.4 },
 				speed = 0.5,
 				dir = "up",
 				spread = 35,
-				size = { 0.3, 0.15 },
+				size = { 0.4, 0.2 },
 				color = 1,
 			},
 			{
 				at = "blade",
 				texture = "rays",
+				behind = 1.6,
 				rate = 2,
 				life = { 1, 1.4 },
 				speed = 0,
@@ -2834,6 +2998,7 @@ local STYLES: { [string]: Style } = {
 			{
 				at = "blade",
 				texture = "debris",
+				hidden = 0,
 				rate = 5,
 				life = { 0.6, 0.9 },
 				speed = 0.8,
@@ -2846,6 +3011,7 @@ local STYLES: { [string]: Style } = {
 			{
 				at = "blade",
 				texture = "dust",
+				hidden = 0,
 				rate = 7,
 				life = { 0.9, 1.3 },
 				speed = 0.35,
@@ -2858,6 +3024,7 @@ local STYLES: { [string]: Style } = {
 			{
 				at = "blade",
 				texture = "glow",
+				hidden = 0,
 				rate = 4,
 				life = { 0.8, 1.2 },
 				speed = 0.05,

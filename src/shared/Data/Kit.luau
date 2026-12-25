@@ -61,6 +61,9 @@ export type Variant = {
 	minRoom: number?,
 	-- 2026-12-23 (miasto R24): the colours of the meshes named `<...>_<word>__<Material>` by their word, over Data/KitColors
 	colors: { [string]: string }?,
+	-- 2026-12-25 (miasto R45): several such sets, one per slot by its place (Logic/KitPick): a street of one model whose
+	-- houses differ in plaster, roof and shutters
+	paints: { { [string]: string } }?,
 }
 
 export type Entry = {
@@ -141,6 +144,47 @@ type BlenderHouse = {
 	before: string,
 	fallback: Variant,
 }
+-- 2026-12-25 (miasto R45, the critic: "three identical houses in a row"): the city houses' paints, by the last word of
+-- the mesh's name: plaster and its dirty foot, roof tiles (thatch stays), shutters.
+-- Thatch and its ridge weather differently too; the moss on it is a shade darker than its thatch, a fresh green read as a cut-out.
+local function housePaint(
+	plaster: string,
+	dirt: string,
+	roof: string,
+	ridge: string,
+	shutters: string,
+	thatch: string,
+	thatchRidge: string,
+	moss: string
+)
+	return table.freeze({
+		tynk = plaster,
+		brud = dirt,
+		dachowka = roof,
+		dach = roof,
+		listwy = ridge,
+		l = ridge,
+		okiennice = shutters,
+		strzecha = thatch,
+		kalenica = thatchRidge,
+		rosliny = moss,
+	}) :: { [string]: string }
+end
+local HOUSE_PAINTS: { { [string]: string } } = {
+	-- honey ochre, the model's own roof and shutters
+	table.freeze({
+		tynk = "#C6B088",
+		brud = "#A08E6E",
+		strzecha = "#7D6546",
+		kalenica = "#4F4030",
+		rosliny = "#6E5A40",
+	}) :: { [string]: string },
+	housePaint("#C4A08A", "#9F826E", "#3F4650", "#2B3038", "#5A6E45", "#77736A", "#4C4943", "#6A6A5C"), -- faded rose, slate, moss
+	housePaint("#A9AD93", "#888C75", "#5C3E36", "#432D27", "#3F5A73", "#96855F", "#61543D", "#85764F"), -- sage, red-brown, blue
+	housePaint("#DDD5C2", "#B4AD9C", "#4B3A35", "#362A26", "#6A423C", "#5E4F3C", "#3C3226", "#544A37"), -- lime white, umber, wine
+	housePaint("#A3ABB0", "#82898E", "#54433B", "#3C302A", "#74533A", "#6E675C", "#45403A", "#625D50"), -- cool grey, clay, walnut
+}
+
 local function blenderHouse(spec: BlenderHouse): Variant
 	local out: Variant = {
 		model = spec.before,
@@ -155,6 +199,7 @@ local function blenderHouse(spec: BlenderHouse): Variant
 		maxFront = spec.maxFront,
 		closed = true,
 		fallback = spec.fallback,
+		paints = HOUSE_PAINTS,
 	}
 	local lighter = table.clone(out)
 	lighter.model = spec.model
@@ -1227,7 +1272,7 @@ Kit.slots = {
 	["landmark:goblinTotem"] = { fit = "height", size = 21, grass = { fixed("grass_totem_01", 0) } },
 	["landmark:grimrokThrone"] = { fit = "height", size = 14, default = { fixed("dungeon_landmark_01", 0) } },
 	["landmark:caveMushrooms"] = { fit = "height", size = 4, default = { v("cave_landmark_02", 1, 0.9, 1.2) } },
-	-- W13: the burnt post mill on Crow Field; its top over the saddle of the Wolf Hills (rise 9 + 34 >= 41, laki.md Z2)
+	-- W13: the burnt post mill south of the Crows' Field (Logic/LandCrows; 2026-12-25 on Mill Vale)
 	["landmark:mill"] = { fit = "height", size = 34, grass = { fixed("grass_landmark_01", 0) } },
 	-- W19-20 (szczyty.md 1.2, 1.8): the Frost Peaks' Tripo landmarks to come (the generator's pieces until the models
 	-- are in Assets.Kit.snow): the intact colossus of the Giants' Gate, the Frozen Falls, the Ice Watch's corner towers
@@ -1697,7 +1742,7 @@ Kit.slots = {
 	},
 } :: { [string]: Entry }
 
--- 2026-12-25: the Crows' Field's stubble (Logic/MeadowsGen/Landmarks): the young crop's module, straw-coloured, 1.1 tall
+-- 2026-12-25: the Crows' Field's stubble (Logic/LandCrows): the young crop's module, straw-coloured, 1.1 tall
 do
 	local colors = { upr_mlode_zielen = "#9A8450", upr_mlode_zielen_jasna = "#C2A968" }
 	local stubble: Entry = field("city_youngcrop_01", 1.4, 0.2171, { 0.144, 0.004 }, 20, 20.59, colors)

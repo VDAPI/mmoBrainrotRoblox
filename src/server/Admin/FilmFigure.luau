@@ -15,6 +15,7 @@ local BodyGroups = require(Shared.Data.BodyGroups)
 local CharacterLook = require(Shared.Logic.CharacterLook)
 local Config = require(Shared.Config)
 local CosmeticLook = require(Shared.Util.CosmeticLook)
+local Cosmetics = require(Shared.Data.Cosmetics)
 local FilmScenes = require(Shared.Data.FilmScenes)
 local Items = require(Shared.Data.Items)
 local HeadPieces = require(Shared.Logic.HeadPieces)
@@ -39,10 +40,13 @@ end
 function FilmFigure.build(kit: FilmScenes.Kit): Model?
 	local hero = FilmScenes.HEROES[kit.class]
 	local look = FilmScenes.look(kit.face or hero.face)
+	local outfitId = kit.outfit or hero.outfit
+	local outfit = if outfitId then Cosmetics.get(outfitId) else nil
 	local spec = CharacterLook.resolve({
 		classId = kit.class,
 		look = look,
-		outfitId = kit.outfit or hero.outfit,
+		outfitId = outfitId,
+		sex = if outfit then outfit.body else nil, -- a film shows any outfit
 		robloxAvatar = false,
 	})
 	local ok, built = pcall(function()

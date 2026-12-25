@@ -90,3 +90,15 @@
 - Liczby: 388 siatek (330 bez `fine`), 56,6 tys. unikalnych trójkątów, 30 świateł modeli (sala 2: 5, zasięg ≤ 40).
 - **Do importu**: `do_importu/cave_pack_forge_01.glb` od nowa (zmienione tylko `hearth`); kolory i światła działają bez importu.
 - Podgląd `caveview.py --pack` maluje siatkę kolorem jej pierwszego ustawienia: przy malowaniu jednej sali pokazuje złe kolory w innych.
+
+## Druga strona sal (R09, gałąź `kuznia-r09`); przy różnicach obowiązuje ta sekcja
+- **Sala 3, na prawo od wyjścia do Odlewni**: nowy `millhall` (zawalony młyn młotowy: dwie kolumny z belką, belka zsunięta na kikut trzeciej, pęknięte koło zębate, za nim jedna szczelina żaru,
+  w lewym przęśle młot na kowadle) zamiast `rock_column_02`. Lampa przeniesiona ze szczeliny przy 321° (nadal 5 świateł).
+- **Sala 4, naprzeciw przejścia do Zbrojowni**: nowa `battery` (trzy piece, wspólna rura powietrza, rynna z metalem do misy) zamiast pojedynczego pieca i skały; lampa przeniesiona z pieca przy [-190; 284].
+  Na lewo od przejścia nowy `hopper` (skrzynia z rudą na rusztowaniu, zsyp). `ingots` przesunięte pod piece.
+- **Portale** `gatewayb`: sala 3 i sala 4 od strony przejść do sal 5 i 6, Serce Kuźni przy obu bocznych przejściach.
+- `furnace`: jedno okienko zamiast dwóch (dwa nad paszczą robiły twarz). `pillar`: środek obręczy w kolorze trzonu (2 siatki zamiast 3; sale 1 i 8).
+- **CaptivePost_forge_chain_1–3** (`Logic/CaveDress/Forge.luau`): cienki słupek z obręczami z daleka wyglądał jak krzyż; teraz niski, gruby pachołek z łańcuchem. Miejsca bez zmian.
+- Szara płyta w kadrze r8b to `kneeler`: kamera podglądu stoi tuż przy nim (ok. 11 st.), w sali nic nie przeszkadza.
+- Liczby: 387 siatek (329 bez `fine`), 59,8 tys. unikalnych trójkątów (limit 60: następna rzecz wymaga zdjęcia innej), 30 świateł modeli.
+- **Do importu**: `do_importu/cave_pack_forge_01.glb` od nowa (nowe `millhall`, `battery`, `hopper`; zmienione `furnace`, `pillar`: siatka `pillar_01_brass_d` znika).

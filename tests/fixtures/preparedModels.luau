@@ -39,7 +39,7 @@ PREPARED.old_adit = {}
 -- (end stara-sztolnia)
 
 -- prepared: wilcze-legowisko
-PREPARED.wolf_den = { bad = { 0, 40 } }
+PREPARED.wolf_den = { bad = { -100, 0 } } -- 2026-12-25: on Mill Vale; into the land's west cliffs
 -- (end wilcze-legowisko)
 
 -- prepared: matecznik-niedzwiedzi

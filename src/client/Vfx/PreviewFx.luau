@@ -44,6 +44,7 @@ local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 local WeaponFx = require(ReplicatedStorage.Shared.Data.WeaponFx)
 local WeaponFxLook = require(ReplicatedStorage.Shared.Util.WeaponFxLook)
 local WeaponFxMotion = require(ReplicatedStorage.Shared.Logic.WeaponFxMotion)
+local WeaponWork = require(ReplicatedStorage.Shared.Logic.WeaponWork)
 
 local PreviewFx = {}
 
@@ -86,6 +87,7 @@ type Disc = {
 
 type Source = {
 	layer: CosmeticStyles.Layer,
+	rate: number, -- per second, on this weapon
 	c1: Color3,
 	c2: Color3,
 	carry: number,
@@ -172,6 +174,18 @@ function PreviewFx.start(
 	local function weaponPart(): BasePart?
 		local weapon = model:FindFirstChild("VaelthornWeapon", true)
 		return if weapon and weapon:IsA("BasePart") then weapon else nil
+	end
+	-- where the shown weapon's effect sits: measured once for each weapon
+	local measured: { weapon: BasePart, hold: WeaponFxLook.Hold?, places: { WeaponWork.Place } }? = nil
+	local function holdOf(weapon: BasePart): (WeaponFxLook.Hold?, { WeaponWork.Place })
+		local old = measured
+		if old and old.weapon == weapon then
+			return old.hold, old.places
+		end
+		local hold = WeaponFxLook.hold(weapon)
+		local places = if hold then WeaponWork.places(hold.seat) else {}
+		measured = { weapon = weapon, hold = hold, places = places }
+		return hold, places
 	end
 
 	-- a particle of the texture `key` (a plain glowing ball without it), from the spare ones of that key when it can,
@@ -401,11 +415,16 @@ function PreviewFx.start(
 				moveTrail = PreviewTrail.make(folder, walk)
 			end
 			local layers: { CosmeticStyles.Layer } = if walk then walk.layers else style.layers
+			local weapon = weaponPart()
+			local hold = if kind == "weapon" and weapon then holdOf(weapon) else nil
 			for _, l in layers do
-				table.insert(if style.run then trails else sources, { layer = l, c1 = c1, c2 = c2, carry = 0 })
+				local rate = if hold then WeaponWork.rate(hold.seat, l) else l.rate
+				table.insert(
+					if style.run then trails else sources,
+					{ layer = l, rate = rate, c1 = c1, c2 = c2, carry = 0 }
+				)
 			end
 			moveRibbons = moveRibbons or PreviewRibbons.make(folder, style, c1, c2)
-			local weapon = weaponPart()
 			if kind == "weapon" and weapon then
 				glows = CosmeticLook.glowWeapon(weapon, def)
 				signId, pieces = def.id, WeaponFxLook.build(def.id, "Sign")
@@ -485,6 +504,8 @@ function PreviewFx.start(
 		local cf = root.CFrame
 		local at: Vector3
 		local vel: Vector3
+		local ends, big, lift = l.size, 1, 0 -- its size against the layer's and what it rises more, on a weapon
+		local tilt = l.tilt
 		local speed = if l.even then l.speed else rng:NextNumber(l.speed * 0.5, l.speed)
 		if place then
 			at, vel = place, direction(l, root) * speed
@@ -517,20 +538,32 @@ function PreviewFx.start(
 			if not weapon then
 				return
 			end
-			local half = weapon.Size / 2
-			at = weapon.CFrame:PointToWorldSpace(
-				Vector3.new(
-					rng:NextNumber(-half.X, half.X),
-					rng:NextNumber(-half.Y, half.Y),
-					rng:NextNumber(-half.Z, half.Z)
-				)
-			)
-			local hold = if l.sign then WeaponFxLook.hold(weapon) else nil
-			local heart = if hold and signId then WeaponFxLook.heart(signId, hold) else nil
+			local hold, places = holdOf(weapon)
+			local on = if hold then WeaponWork.placesOf(places, l) else {}
+			local spot = if #on > 0 then places[on[rng:NextInteger(1, #on)]] else nil
+			if hold and spot then
+				local half = spot.size
+				at = weapon.CFrame
+					* WeaponFxLook.placed(hold, spot)
+					* Vector3.new(
+						rng:NextNumber(-half[1], half[1]) / 2,
+						rng:NextNumber(-half[2], half[2]) / 2,
+						rng:NextNumber(-half[3], half[3]) / 2
+					)
+			else
+				at = weapon.Position
+			end
+			local heart = if l.sign and hold and signId then WeaponFxLook.heart(signId, hold) else nil
 			if heart then
 				at = weapon.CFrame * heart
 			end
-			vel = direction(l, root) * speed
+			local high = 1
+			if hold then
+				big, high, lift = WeaponWork.layer(hold.seat, l)
+				ends, big = WeaponWork.sizes(hold.seat, l, big), 1
+				tilt = WeaponWork.tilt(hold.seat, l)
+			end
+			vel = direction(l, root) * speed * high
 		else -- core
 			local half = root.Size / 2
 			at = cf:PointToWorldSpace(
@@ -568,7 +601,7 @@ function PreviewFx.start(
 			)
 			return
 		end
-		local accel = Vector3.new(0, l.rise, 0)
+		local accel = Vector3.new(0, l.rise + lift, 0)
 		local vary = l.vary or 0
 		local grow = rng:NextNumber(-vary, vary)
 		local m = emit(
@@ -579,7 +612,7 @@ function PreviewFx.start(
 			vel,
 			accel,
 			life,
-			if l.vary then { l.size[1] + grow, l.size[2] + grow } else l.size,
+			{ (ends[1] + grow) * big, (ends[2] + grow) * big },
 			l.alpha,
 			if l.color == 3 or l.turns then source.c2 else nil,
 			l.spin,
@@ -587,8 +620,8 @@ function PreviewFx.start(
 		)
 		if m then
 			m.hold, m.turns = l.hold, l.turns
-			if l.tilt then
-				m.roll = math.rad(rng:NextNumber(-l.tilt, l.tilt))
+			if tilt then
+				m.roll = math.rad(rng:NextNumber(-tilt, tilt))
 			end
 		end
 		if m and age and age > 0 then
@@ -615,7 +648,7 @@ function PreviewFx.start(
 		end
 		if root then
 			for _, source in sources do
-				local n, carry = PreviewFxPlan.count(source.carry, source.layer.rate, dt)
+				local n, carry = PreviewFxPlan.count(source.carry, source.rate, dt)
 				source.carry = carry
 				for _ = 1, n do
 					spawn(source, root)
@@ -692,18 +725,20 @@ function PreviewFx.start(
 		for _, pair in glows do
 			local copy, source = pair[1], pair[2]
 			if copy.Parent then
-				copy.CFrame = source.CFrame
+				copy.CFrame = CosmeticLook.copyAt(copy, source)
 				CosmeticLook.pulseGlow(copy, clock)
 			end
 		end
 		local weapon = if #pieces > 0 then weaponPart() else nil
-		local hold = if weapon then WeaponFxLook.hold(weapon) else nil
+		local hold: WeaponFxLook.Hold? = nil
+		if weapon then
+			hold = holdOf(weapon)
+		end
 		local sign = if signId then WeaponFx.get(signId) else nil
 		if weapon and hold and sign then
 			local down = (weapon.CFrame * hold.frame):VectorToObjectSpace(-Vector3.yAxis)
 			for i, piece in pieces do
-				local pose =
-					WeaponFxMotion.pose(sign, hold.seat, hold.long, i, clock, 0, nil, { down.X, down.Y, down.Z })
+				local pose = WeaponFxMotion.pose(sign, hold.seat, i, clock, 0, nil, { down.X, down.Y, down.Z })
 				local cf = weapon.CFrame * WeaponFxLook.cframe(hold, pose)
 				piece.root.CFrame = cf
 				WeaponFxLook.resize(piece, pose.size)

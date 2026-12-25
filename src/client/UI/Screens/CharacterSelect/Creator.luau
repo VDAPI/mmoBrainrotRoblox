@@ -225,7 +225,8 @@ local function Creator(scope: Scope, props: Props): Instance
 	-- class wears now; "" = one that is not a starting outfit, left alone until the player picks another
 	local account = State.Value({ "account", "cosmetics" })
 	local function wornOutfit(classId: string): string?
-		return CharacterLook.outfitOf({ cosmetics = Fusion.peek(account) }, classId)
+		local sex = CharacterLook.fitOf(Fusion.peek(look))
+		return CharacterLook.outfitOf({ cosmetics = Fusion.peek(account) }, classId, sex)
 	end
 	local function startOutfit(classId: string): string
 		local starter = StarterOutfits.byCosmetic(classId, wornOutfit(classId))
@@ -237,11 +238,29 @@ local function Creator(scope: Scope, props: Props): Instance
 	end)
 	scope:Observer(selected):onChange(function()
 		local now = Fusion.peek(look)
-		local sex = CharacterLook.sexOf(now)
+		local sex = CharacterLook.savedSex(now)
 		if CharacterLook.same(now, classLook(shownClass, sex)) then
 			look:set(classLook(Fusion.peek(selected), sex))
 		end
 		shownClass = Fusion.peek(selected)
+	end)
+	-- a man and a woman of a class each wear their own outfit: the switch shows hers unless the player picked one here
+	local startsWith = Fusion.peek(outfit)
+	scope:Observer(selected):onChange(function()
+		startsWith = Fusion.peek(outfit)
+	end)
+	local shownSex = CharacterLook.savedSex(Fusion.peek(look))
+	scope:Observer(look):onChange(function()
+		local sex = CharacterLook.savedSex(Fusion.peek(look))
+		if sex == shownSex then
+			return
+		end
+		shownSex = sex
+		local own = startOutfit(Fusion.peek(selected))
+		if Fusion.peek(outfit) == startsWith then
+			outfit:set(own)
+		end
+		startsWith = own
 	end)
 	local tab = scope:Value("outfit")
 
@@ -401,7 +420,7 @@ local function Creator(scope: Scope, props: Props): Instance
 			CancelText = Text.now("charSelect.create.paid.buy"),
 			OnConfirm = function(_text: string): (boolean, string?)
 				local stripped = table.clone(CharacterLook.normalize(Fusion.peek(look))) :: any
-				local sex = CharacterLook.sexOf(stripped)
+				local sex = CharacterLook.savedSex(stripped)
 				local base = classLook(Fusion.peek(selected), sex)
 				local fallback = CharacterLook.defaultLook(sex) :: any
 				for _, lock in CharacterLook.locked(stripped, Fusion.peek(owned) or {}) do

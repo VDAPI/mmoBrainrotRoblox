@@ -146,17 +146,8 @@ local function mountFrame(itemType: string): CFrame
 		* CFrame.fromMatrix(Vector3.zero, x, y, x:Cross(y))
 end
 
--- Copy of a model scaled to the item's length and placed on the mount of its type, with the palm (VaelthornGrip)
--- and the far end (VaelthornTip). Only the mesh look survives (SurfaceAppearance / SpecialMesh): scripts, sounds,
--- decals and any other child are dropped, also when nested under a kept look (one warning per model).
-local function buildFromModel(
-	source: BasePart,
-	asset: WeaponLooks.Asset,
-	itemType: string,
-	anchor: BasePart,
-	grip: CFrame,
-	name: string
-): BasePart
+-- A copy of a part of Assets.Weapons with nothing but its mesh look (SurfaceAppearance / SpecialMesh), ready to be welded.
+local function bareCopy(source: BasePart, name: string, model: string): BasePart
 	local part = source:Clone()
 	for _, child in part:GetChildren() do
 		if not child:IsA("SurfaceAppearance") and not child:IsA("SpecialMesh") then
@@ -170,18 +161,56 @@ local function buildFromModel(
 			removed += 1
 		end
 	end
-	if removed > 0 and not warnedAssets[`strip:{asset.model}`] then
-		warnedAssets[`strip:{asset.model}`] = true
-		warn(`[Equipment] removed scripts / sounds from Assets.Weapons.{asset.model}`)
+	if removed > 0 and not warnedAssets[`strip:{model}`] then
+		warnedAssets[`strip:{model}`] = true
+		warn(`[Equipment] removed scripts / sounds from Assets.Weapons.{model}`)
 	end
+	part.Name = name
+	part.Anchored = false
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.Massless = true
+	part.CastShadow = false
+	return part
+end
+
+-- Scales a part to `length` studs along the Grip frame's +Y (`turn` = its mesh in that frame).
+local function fitLength(part: BasePart, turn: CFrame, length: number)
+	local up = turn:VectorToObjectSpace(Vector3.yAxis)
+	local size = part.Size
+	local along = math.abs(up.X) * size.X + math.abs(up.Y) * size.Y + math.abs(up.Z) * size.Z
+	part.Size = size * (length / math.max(0.01, along))
+end
+
+local function weldTo(anchor: BasePart, part: BasePart, offset: CFrame)
+	part.CFrame = anchor.CFrame * offset
+	local weld = Instance.new("Weld")
+	weld.Part0 = anchor
+	weld.Part1 = part
+	weld.C0 = offset
+	weld.Parent = part
+end
+
+-- Copy of a model scaled to the item's length and placed on the mount of its type, with the palm (VaelthornGrip)
+-- and the far end (VaelthornTip). Only the mesh look survives (SurfaceAppearance / SpecialMesh): scripts, sounds,
+-- decals and any other child are dropped, also when nested under a kept look (one warning per model). An item rarer
+-- than common wears its rarity's ornament (WeaponLooks.Asset.ornaments): a second mesh "Ornament" under the main part.
+local function buildFromModel(
+	source: BasePart,
+	asset: WeaponLooks.Asset,
+	itemType: string,
+	anchor: BasePart,
+	grip: CFrame,
+	name: string,
+	rarity: number?
+): BasePart
+	local part = bareCopy(source, name, asset.model)
 	-- The mesh in the Grip frame: the import switch and an optional per-model turn (a mesh made in Studio).
 	local t = asset.turn or { 0, 0, 0 }
 	local turn = CFrame.Angles(0, math.rad(WeaponLooks.IMPORT_YAW), 0)
 		* CFrame.Angles(math.rad(t[1]), math.rad(t[2]), math.rad(t[3]))
-	local up = turn:VectorToObjectSpace(Vector3.yAxis)
-	local size = part.Size
-	local along = math.abs(up.X) * size.X + math.abs(up.Y) * size.Y + math.abs(up.Z) * size.Z
-	part.Size = size * (asset.length / math.max(0.01, along))
+	fitLength(part, turn, asset.length)
 	-- a shield or a quiver lies on the arm or the back by its own thickness (Studio 2026-12-25: shields 0.46 to 1.02
 	-- studs thick sank into the forearm)
 	local mount = WeaponLooks.MOUNTS[itemType]
@@ -195,20 +224,17 @@ local function buildFromModel(
 	end
 	local hold = asset.hold or { 0, 0 }
 	local centre = CFrame.new(-hold[1] * asset.length, (0.5 - asset.grip) * asset.length, -hold[2] * asset.length)
-	local offset = grip * CFrame.new(out) * mountFrame(itemType) * centre * turn
-	part.Name = name
-	part.Anchored = false
-	part.CanCollide = false
-	part.CanTouch = false
-	part.CanQuery = false
-	part.Massless = true
-	part.CastShadow = false
-	part.CFrame = anchor.CFrame * offset
-	local weld = Instance.new("Weld")
-	weld.Part0 = anchor
-	weld.Part1 = part
-	weld.C0 = offset
-	weld.Parent = part
+	local frame = grip * CFrame.new(out) * mountFrame(itemType)
+	local offset = frame * centre * turn
+	weldTo(anchor, part, offset)
+	local ornament = asset.ornaments and asset.ornaments[rarity or 1]
+	local ornamentSource = if ornament then findModel(`{asset.model}_r{rarity}`) else nil
+	if ornament and ornamentSource then
+		local worn = bareCopy(ornamentSource, "Ornament", asset.model)
+		fitLength(worn, turn, ornament.length)
+		weldTo(anchor, worn, frame * CFrame.new(vector(ornament.at)) * turn)
+		worn.Parent = part
+	end
 	local palm = Instance.new("Attachment")
 	palm.Name = "VaelthornGrip"
 	palm.CFrame = offset:Inverse() * grip
@@ -281,13 +307,14 @@ end
 
 -- Builds the held model of `weaponType` (a WeaponLooks type) named `name` on `model` and parents it there: the real
 -- model of `def` (or the nearest lower tier of its type) when `def` is given and present, else the Part look with
--- `accent` on its "rarity" pieces. Returns nil when the type has no look or the model has no hand / torso for it.
+-- `accent` on its "rarity" pieces. `rarity` (Data/Rarities id) dresses a forge model in its ornaments. Returns nil when the type has no look or the model has no hand / torso for it.
 function WeaponBuild.attach(
 	model: Model,
 	weaponType: string,
 	accent: Color3,
 	name: string,
-	def: Items.ItemDef?
+	def: Items.ItemDef?,
+	rarity: number?
 ): BasePart?
 	local look = WeaponLooks.get(weaponType)
 	if not look then
@@ -302,10 +329,21 @@ function WeaponBuild.attach(
 		modelId, source = WeaponBuild.modelFor(def)
 	end
 	local held = if modelId and source
-		then buildFromModel(source, WeaponLooks.assets[modelId], weaponType, anchor, grip, name)
+		then buildFromModel(source, WeaponLooks.assets[modelId], weaponType, anchor, grip, name, rarity)
 		else buildFromParts(look, accent, anchor, grip, name)
 	held:SetAttribute("WeaponType", weaponType)
 	held:SetAttribute("Accent", accent) -- rarity colour (trail)
+	-- the real model's name, for its marks (Data/WeaponWork.models)
+	held:SetAttribute("WeaponModel", if source and modelId then WeaponLooks.assets[modelId].model else nil)
+	if weaponType == "quiver" then
+		-- one quiver on the back: an outfit dressed before this one was attached (film figures) gives up its own; a look
+		-- applied later leaves it out itself (Util/AvatarBuild)
+		for _, item in model:GetDescendants() do
+			if LookBuild.isQuiver(item.Name) then
+				item:Destroy()
+			end
+		end
+	end
 	held.Parent = model
 	return held
 end

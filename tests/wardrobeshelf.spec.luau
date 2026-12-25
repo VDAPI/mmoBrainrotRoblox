@@ -165,7 +165,7 @@ describe("WardrobeShelf: the data behind the tiles", function()
 			outfit_lc_wizard_star = 600,
 			outfit_mage_autumn = 500,
 			outfit_lc_shade_night = 500,
-			outfit_lc_tailcoat_count = 500,
+			outfit_lc_tailcoat_count = 600,
 			outfit_lc_nightlord_black = 600,
 			outfit_lc_wanderer_indigo = 500,
 			outfit_lc_rose_starry = 600,

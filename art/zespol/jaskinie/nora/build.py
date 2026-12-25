@@ -5,7 +5,12 @@ the hall's centre with rot 0 and their Z is the game's y. Change of the terrain 
 import json, math, os, random, sys
 import bpy, bmesh
 from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
+import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '../../miasto/okna'))
+from odwroc import closed  # noqa: E402
+from sprawdz_belki import judge, pieces  # noqa: E402
 pi = math.pi
 D = json.load(open(sys.argv[1])); half, st, FL, CE = D['half'], D['step'], D['floor'], D['ceiling']
 ROOM = {r['i']: r for r in D['rooms']}
@@ -25,6 +30,8 @@ C = {
     'fern': ('#3F6650', 'Fabric'), 'moss': ('#3C5238', 'Grass'),
     'water': ('#385964', 'Ice'), 'water_l': ('#446670', 'Ice'), 'water_s': ('#52747E', 'Ice'), 'fall': ('#567A86', 'Ice'), 'fall2': ('#567A86', 'Ice'), 'foam': ('#78909A', 'Sand'),
     'leaf': ('#5E4A30', 'Fabric'),
+    'coat': ('#58565C', 'Fabric'), 'coat_l': ('#777477', 'Fabric'), 'coat_d': ('#302E33', 'Fabric'), 'eye': ('#FFB23E', 'Neon', 1.2), 'dark': ('#100E12', 'Slate'), 'print': ('#2B211A', 'Mud'),
+    'bear': ('#5A412D', 'Fabric'), 'bear_l': ('#745840', 'Fabric'), 'bear_d': ('#2E2118', 'Fabric'), 'mossy': ('#4C6140', 'Grass'),
 }
 G = {}
 NOW = ['']
@@ -36,6 +43,7 @@ MERGE = {
     'comblet': {'honey_d': 'honey', 'hole': 'comb', 'bark_l': 'bark', 'bark_d': 'bark'}, 'bed': {'bark_l': 'bark', 'bark_d': 'bark', 'hole': 'fur_d', 'fur_l': 'fur'},
     'antlers': {'fur_l': 'fur', 'hole': 'fur_d'}, 'door': {'rock': 'bark_d'}, 'ferns': {'rock': 'moss'}, 'phase_01': _bark, 'phase_02': _bark, 'phase_03': _bark,
     'spring': {'rock': 'rock_b', 'rock_d': 'rock_bd'}, 'fungi_01': {'bark_l': 'stem', 'bark_d': 'bark', 'moss': 'bark'}, 'fungi_02': {'moss': 'stem'},
+    'packden': {'bark_l': 'bark', 'rock_l': 'rock', 'hole': 'dark', 'rock_d': 'rock', 'moss': 'rock'}, 'oldbear': {'fern': 'mossy', 'moss': 'mossy', 'honey_d': 'honey', 'hole': 'bear_d', 'bark_l': 'bark', 'leaf': 'bear_l'},
     'litter': {'bone': 'fur_l', 'bark_l': 'leaf'}, 'moonstone': {'bark_l': 'bark'}, 'beast': {}, 'wagon': {'bark_d': 'iron', 'hole': 'iron'},
 }
 
@@ -387,7 +395,7 @@ def vault_bear():
     for k in range(9):  # the folds of the bole
         a = 2 * pi * k / 9; e = lambda r, w=0: (math.cos(a + w) * r, math.sin(a + w) * r)
         tube('bark_d' if k % 2 else 'bark_l', spline([(*e(14.5), c + 3), (*e(10.4, .1), c - 3), (*e(6, .3), c - 6), (*e(2.4 + k % 3, .7), c - 9.4 - k % 3), (*e(3.5 + k % 3, .9), c - 11.4 - k % 4 * .8)], 2), [2, 2, 1.8, 1.6, 1.4, 1.1, .8, .5, .1], 4, caps=False)
-    for k, (b, r) in enumerate(((46, 3.4), (72, 3.0), (103, 3.6), (133, 3.2), (182, 3.4), (241, 3.4), (296, 3.6), (351, 3.4))):
+    for k, (b, r) in ((k, v) for k, v in enumerate(((46, 3.4), (72, 3.0), (103, 3.6), (133, 3.2), None, (241, 3.4), (296, 3.6), (351, 3.4))) if v):  # none at 182: the old bear lies there (R09)
         a = math.radians(b); rib(3, (math.cos(a) * 8, math.sin(a) * 8), b, r, 40 + k, top=c - 3)
     twigs(3, ((28, 22), (-26, 14), (38, -14)), 6)
 
@@ -956,7 +964,177 @@ def spring():
         fern((x, y, top(x, y) - .3), s, int(x) + 80, 7)
 
 
-MODELS = {k: globals()[k] for k in 'vault_threshold vault_feeding vault_bear vault_moon vault_wet door moonstone wolf beam antlers nest taproot comblet bed wallroots floorroots beast wagon claws litter camp ferns spring'.split()}
+# --------------------------------------------------------------------------- the pack's den, the old bear (R09)
+def sculpt(caps, cell, tris, paint, M=None, k=.9):
+    """one skin over limbs [(a, b, radius at a, radius at b)] that flow into each other: the field on a grid, its surface,
+    thinned to `tris`; paint(centre, normal) names the colour of a face"""
+    A = np.array([c[0] for c in caps], float); B = np.array([c[1] for c in caps], float); ra = np.array([c[2] for c in caps], float); rb = np.array([c[3] for c in caps], float)
+    R = np.maximum(ra, rb)[:, None]; lo = np.minimum(A - R, B - R).min(0) - 2 * cell; n = np.ceil((np.maximum(A + R, B + R).max(0) + 2 * cell - lo) / cell).astype(int) + 1
+    P = np.stack(np.meshgrid(*[lo[i] + cell * np.arange(n[i]) for i in range(3)], indexing='ij'), -1); acc = np.zeros(P.shape[:3])
+    for a, b, r0, r1 in zip(A, B, ra, rb):
+        d = b - a; t = np.clip(((P - a) @ d) / max(d @ d, 1e-9), 0, 1); acc += np.exp(-np.clip((np.linalg.norm(P - a - t[..., None] * d, axis=-1) - r0 - t * (r1 - r0)) / k, -40, 40))
+    F = -k * np.log(acc); S = F < 0; cnt = np.zeros(tuple(n - 1)); pos = np.zeros((*(n - 1), 3)); I = lambda ax, v, o: tuple(slice(None) if i != ax else (slice(None, -1) if v == 0 else slice(1, None)) for i in range(o))
+    for ax in range(3):  # where the surface cuts the edges of a cell; a cell's point is their middle
+        f0, f1 = F[I(ax, 0, 3)], F[I(ax, 1, 3)]; cut = (f0 < 0) != (f1 < 0); t = np.where(cut, f0 / np.where(cut, f0 - f1, 1), 0); q = P[I(ax, 0, 3)].copy(); q[..., ax] += t * cell; o = [i for i in range(3) if i != ax]
+        for u in (0, 1):
+            for v in (0, 1):
+                sl = [slice(None)] * 3; sl[o[0]] = slice(u, n[o[0]] - 1 + u); sl[o[1]] = slice(v, n[o[1]] - 1 + v); cnt += cut[tuple(sl)]; pos += np.where(cut[tuple(sl)][..., None], q[tuple(sl)], 0)
+    ids = -np.ones(cnt.shape, int); on = cnt > 0; ids[on] = np.arange(on.sum()); V = pos[on] / cnt[on][:, None]; faces = []
+    for ax in range(3):
+        o1, o2 = (ax + 1) % 3, (ax + 2) % 3; s0, s1 = S[I(ax, 0, 3)], S[I(ax, 1, 3)]
+        for g in np.argwhere(s0 != s1):
+            if g[o1] < 1 or g[o2] < 1:
+                continue
+            q = []
+            for u, v in ((1, 1), (0, 1), (0, 0), (1, 0)):
+                h = g.copy(); h[o1] -= u; h[o2] -= v; q.append(int(ids[tuple(h)]))
+            faces.append(q if s0[tuple(g)] else q[::-1])
+    me = bpy.data.meshes.new('t'); me.from_pydata([tuple(v) for v in V], [], faces); o = bpy.data.objects.new('t', me); bpy.context.scene.collection.objects.link(o)
+    d = o.modifiers.new('d', 'DECIMATE'); d.ratio = tris / (2 * len(faces)); d.use_collapse_triangulate = True; bpy.context.view_layer.update()
+    e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); W = [v.co.copy() for v in e.vertices]; by = {}
+    for f in e.polygons:
+        by.setdefault(paint(f.center, f.normal), []).append(tuple(f.vertices))
+    for m, L in by.items():
+        use = sorted({i for f in L for i in f}); at_ = {v: i for i, v in enumerate(use)}; add(m, [W[i] for i in use], [tuple(at_[i] for i in f) for f in L], False, M)
+    T = BVHTree.FromPolygons(W, [tuple(f.vertices) for f in e.polygons]); bpy.data.objects.remove(o); return T
+
+
+def locks(T, spots, M=None):
+    """locks of fur lying on a sculpted skin: [(where from, where to, colour, length, width)], a ridge of three faces each"""
+    for a, b, m, L, w in spots:
+        p, n, _, _ = T.find_nearest(Vector(a))
+        if p is None:
+            continue
+        d = Vector(b); d = (d - n * d.dot(n)).normalized(); s = n.cross(d); e = p + d * L + n * w * .35; q = p + n * w * .5 + d * L * .3
+        add(m, [p - s * w - n * .1, p + s * w - n * .1, q, e], [(0, 2, 3), (2, 1, 3), (0, 1, 2)], False, M)
+
+
+def packden():
+    """the pack's den: a slab of rock on boulders, the dead oak's roots over it, the dark hole under it with two of the pack
+    looking out; on the slab the grey wolf that watches the way in. 46 wide, 23 high; origin on the wall's line"""
+    q = random.Random(41)
+    # the hole and its rocks
+    add('dark', [(-13, 2, -1), (12, 2, -1), (11, 1, 9.6), (-12, 1, 9.6)], [(0, 1, 2, 3)]); hull('dark', [(x, y, z) for x in (-13, 13) for y, z in ((-4.6, 8.3), (4, 7.2), (4, 10.2), (-4, 9.4))])
+    for i, (c, s, m) in enumerate((((-15.4, 1, 3.4), (5.6, 7.4, 7.8), 'rock'), ((-21.6, 3, 1.4), (5, 6, 5.6), 'rock'), ((15.6, .6, 3.6), (5.8, 7.4, 7.6), 'rock'), ((22, 3, 1.2), (5.4, 6, 5.2), 'rock'),
+                                   ((-11.2, -5.8, .2), (3, 2.6, 2.5), 'rock_d'), ((10.6, -6, .4), (2.6, 2.4, 2.9), 'rock_d'), ((-23, -3.4, 0), (3, 2.6, 2.1), 'rock_d'))):
+        rock(m, c, s, 820 + i, 15)
+    hull('rock', [(-17.6, -5.6, 8.4), (-6, -8.4, 8.6), (6, -8.8, 8.9), (16.8, -6.2, 8.2), (18, 5, 8.6), (-18, 5, 8.8), (-16.4, -4.4, 11.0), (-5, -6.9, 11.3), (7, -7.2, 11.2), (15.4, -4.8, 10.6), (16, 6, 12.4), (-16, 6, 12.8), (0, 7, 13)])
+    for i, (c, s) in enumerate((((13.6, 3, 12), (5, 4.6, 3.2)), ((-14.6, 4, 12.4), (4.6, 4, 3.0)))):
+        rock('rock_d', c, s, 840 + i, 13)
+    # the roots: out of the vault, over the slab, down both sides of the mouth
+    for k, (P, r) in enumerate((([(-20, 11, 27), (-17.4, 3, 19), (-17.6, -5.4, 11.6), (-13, -8.4, 6.4), (-13.6, -9, 2), (-17, -11.4, -1.6)], [.5, 2.0, 2.2, 1.9, 1.8, .7]),
+                                ([(23, 11, 27), (20.6, 3, 20), (21, -4.6, 13), (19, -7.6, 7), (20.4, -9.4, 2), (24, -12.4, -1.6)], [.5, 1.9, 2.1, 1.9, 1.7, .7]),
+                                ([(-26, 9, 22), (-23.4, 0, 13), (-24, -4, 6), (-26, -6.6, -1.6)], [.5, 1.6, 1.6, .7]), ([(-16.8, -4, 12.4), (-11, -8.6, 10.6), (-7.6, -9.8, 6.6), (-9, -10.6, 2.4), (-6.4, -13, -1.4)], [1.6, 1.4, 1.2, 1.0, .5]),
+                                ([(19, -3, 13), (15, -8.0, 11.2), (12.4, -9.4, 9), (11.6, -9.4, 5.4)], [1.4, 1.1, .8, .05]))):
+        root('bark', P, r, 850 + k, 6, 2)
+    for x, L in ((-3.4, 1.8), (6.4, 2.6), (9.2, 3.6)):  # hair roots at the corners of the mouth
+        tube('bark_d', [(x, -8.4, 9.2), (x + .5, -8.8, 8.4 - L * .4), (x + q.uniform(-.8, .8), -8.6, 8.4 - L)], [.42, .26, .03], 3, caps=False)
+    for x, y, z, s, a in ((-1.6, -4.4, -1.5, 1.16, 26), (6.2, -3.2, -1.7, 1.0, -24)):  # two of the pack in the hole: brow, long muzzle, ears up, eyes
+        H = at(x, y, z, rz=a, s=s)
+        hull('coat_d', [(e * w, y_, z_) for e in (-1, 1) for w, y_, z_ in ((1.05, -.2, 5.5), (1.75, .5, 4.6), (1.5, .3, 3.0), (1.6, 3, 4.8), (1.8, 3.4, 0), (1.0, .8, 1.2))], H)
+        hull('coat', [(e * w, y_, z_) for e in (-1, 1) for w, y_, z_ in ((.7, -.2, 4.5), (.95, .2, 2.7), (.52, -3.1, 3.55), (.5, -3.3, 2.65))], H)
+        for e in (-1, 1):
+            hull('coat_d', [(e * .45, .5, 5.2), (e * 1.75, .6, 4.6), (e * 1.1, 1.6, 5.0), (e * 1.5, .7, 7.5)], H)
+            hull('eye', [(e * .72, -.4, 4.5), (e * 1.35, .02, 4.95), (e * 1.5, .16, 4.6), (e * 1.1, -.2, 4.3), (e * 1.1, .7, 4.6)], H)
+        ball('hole', (0, -3.2, 3.4), (.4, .34, .34), 5, 3, H)
+        for e in (-1, 1):
+            hull('coat', [(e * 1.45 + a * w, b, c) for a in (-1, 1) for w, b, c in ((.45, -3.1, 1.2), (.4, -2.8, 1.75), (.6, -1.6, 2.15), (.6, .6, 2.6), (.6, .6, 1.2))], H)
+    # the watcher: lies on the slab, its head up, turned to the way in
+    S = at(-1.0, -1.2, 11.2, s=1.06); h = Vector((5.8, -3.2, 9.7)); f = Vector((.7, -.7, -.1)).normalized(); u = Vector((0, 0, 1)); u = (u - f * u.dot(f)).normalized(); r = f.cross(u); X = lambda a, b, c: tuple(h + f * a + r * b + u * c)
+    B = [((-8, .4, 3.0), (-2, .6, 3.4), 3.3, 2.7), ((-2, .6, 3.4), (4, -.6, 3.9), 2.7, 3.2), ((4.6, -1, 4.4), (5.6, -2.4, 8.4), 3.0, 1.9), (X(-.6, 0, .1), X(1, 0, -.1), 1.95, 1.75), (X(1.6, 0, -.5), X(4.6, 0, -.8), 1.42, .92),
+         ((2.8, -2.8, 2), (2.2, -8.0, .9), 1.35, .95), ((6.6, -2.6, 2), (7.2, -7.6, .9), 1.35, .95), ((-8.2, -2.2, 2.4), (-6, -3.4, 1.8), 2.5, 1.9), ((-6.6, -5.2, .8), (-2.6, -6.4, .7), 1.0, .85),
+         ((-11, .6, 2), (-14, -2.4, 1.2), 1.2, 1.5), ((-14, -2.4, 1.2), (-12.6, -7, .7), 1.5, .5)]
+    def coat(c, n):
+        g = math.sin(c.x * 1.7 + c.z) * .5 + math.sin(c.y * 2.3 + c.x * .6) * .4; d = (c - h).dot(f)
+        if (c - h).length < 5 and d > -1.6:
+            return 'coat_l' if (c - h).dot(u) < -.7 or d > 3.4 and n.z < .3 else 'coat'
+        return 'coat_l' if n.y < -.55 and c.x > 2 and c.z > 3 or c.z < 1.5 and c.y < -5 else 'coat_d' if n.z > .55 + g * .3 and c.z > 4 else 'coat'
+    T = sculpt(B, .55, 900, coat, S, .55)
+    for e in (-1, 1):
+        hull('coat', [X(-.7, e * .45, 1.4), X(-.2, e * 1.75, .9), X(-1.7, e * 1.2, 1.0), X(-.7, e * 1.65, 4.1)], S); hull('coat_d', [X(-.38, e * .75, 1.75), X(-.08, e * 1.6, 1.3), X(-.52, e * 1.55, 3.4), X(-.7, e * 1.2, 1.8)], S)
+        p, n, _, _ = T.find_nearest(Vector(X(2.4, e * 1.25, .75))); w = (Vector(X(1, 0, -.35)) - h).normalized(); w = (w - n * w.dot(n)).normalized(); v = n.cross(w)
+        hull('hole', [p + w * a + v * b + n * c for a, b, c in ((-1.0, 0, .06), (.95, 0, .06), (-.2, -.36, .08), (-.1, .34, .08), (0, 0, -.3))], S); hull('eye', [p + w * a + v * b + n * c for a, b, c in ((-.62, 0, .13), (.55, 0, .13), (-.1, -.23, .17), (0, .2, .17), (0, 0, -.2))], S)
+    ball('hole', X(5.45, 0, -.45), (.55, .5, .46), 6, 4, S)
+    L = []
+    for k in range(64):  # the mane, the back, the tail
+        t = q.random(); g = q.uniform(-1.5, 1.5); a = Vector((6.4, -1.5, 9.6)).lerp(Vector((1.5, .4, 7.5)), t); a += Vector((math.sin(g) * 3.4, -abs(math.cos(g)) * 1.6 if k % 2 else 0, -abs(math.sin(g)) * 2.4)); L.append((a, (-.75, .1, -.7), ('coat_l', 'coat', 'coat_d')[k % 3], q.uniform(1.6, 2.8), q.uniform(.4, .65)))
+    for k in range(26):
+        L.append(((q.uniform(2.2, 7.4), -5, q.uniform(3.6, 8)), (q.uniform(-.2, .2), -.1, -1), ('coat_l', 'coat_l', 'coat')[k % 3], q.uniform(1.4, 2.3), q.uniform(.4, .6)))
+    for k in range(34):
+        L.append(((q.uniform(-10, 1), q.uniform(-4, 1), q.uniform(3, 8)), (-1, -.1, -.3), ('coat_d', 'coat')[k % 2], q.uniform(1.3, 2.2), q.uniform(.35, .55)))
+    for k in range(14):
+        L.append(((-12.4 - q.uniform(0, 3), q.uniform(-7, 0), q.uniform(0, 3)), (0, -1, -.2), ('coat', 'coat_l')[k % 2], q.uniform(1.4, 2.4), .5))
+    locks(T, L, S)
+    # what the pack has gnawed: bones and one great shed antler before the hole
+    bones((-6, -11, 0), 4, 5, 2.6); bones((9, -11.4, 0), 3, 8, 2); skull((-9.4, -9.6, 0), 1.25, 24)
+    Q = at(4.6, -12.2, .5, rz=16, ry=74, s=1.25); tube('bone', spline([(0, 0, -1), (.6, 0, 2), (2.2, 0, 3.8), (2.6, 0, 6.4)], 2), [.5, .46, .4, .36, .3, .2, .04], 4, M=Q)
+    for z, x, e in ((1.2, .4, (-1.4, 2.8)), (2.9, 1.5, (.2, 5.2)), (4, 2.3, (4.4, 5))):
+        tube('bone', [(x, 0, z), ((x + e[0]) / 2 + .1, .2, (z + e[1]) / 2 - .2), (e[0], .3, e[1])], [.3, .24, .03], 3, M=Q)
+
+
+def pawprints():
+    """flat: the trail of the pack in the trodden mud, 44 long (x), prints 2.4 to 3.2 across, walking to +x"""
+    q = random.Random(52)
+    def spot(x, y, a, rx, ry):
+        c, s = math.cos(a), math.sin(a); add('print', [(x + c * math.cos(t) * rx - s * math.sin(t) * ry, y + s * math.cos(t) * rx + c * math.sin(t) * ry, .13) for t in [2 * pi * k / 6 for k in range(6)]], [tuple(range(6))])
+    for k in range(12):
+        s = q.uniform(1.0, 1.3); x = -21 + k * 3.8; y = (1.7 if k % 2 else -1.7) + 2.2 * math.sin(k * .5) + q.uniform(-.3, .3); a = .28 * math.cos(k * .5) + q.uniform(-.12, .12); c, d = math.cos(a), math.sin(a); W = lambda u, v: (x + (c * u - d * v) * s, y + (d * u + c * v) * s)
+        spot(*W(-.35, 0), a, .82 * s, .98 * s)
+        for u, v in ((.75, -1.0), (1.35, -.4), (1.35, .4), (.75, 1.0)):
+            spot(*W(u, v), a + v * .25, .46 * s, .3 * s)
+
+
+def oldbear():
+    """the old bear, asleep so long that moss and fern grow on its back: head on its paws, a robbed comb before its nose,
+    under the snapped trunk that roofs its lair. 46 wide, 26 high; origin on the wall's line, the bear before it"""
+    q = random.Random(61)
+    # the roof: a snapped oak leans from the left foot of the wall over the back into the rock on the right
+    A, Z = (-21.5, -3, -1.5), (25, 9, 27); W = root('bark', [A, (-14.6, .2, 10), (-3, -.8, 18.6), (10, -2.4, 21.6), (17.6, 1, 23.4), Z], [5.0, 4.7, 4.3, 3.9, 3.5, 3.0], 903, 8, 3)
+    for k, (P, r) in enumerate((([(-13, -1, 10.6), (-16, -6.6, 8.2), (-17.4, -9, 3), (-20, -11, -1.6)], [1.7, 1.4, 1.1, .5]), ([(13, -2, 21), (19, -4.4, 17.6), (22.4, -4.4, 9), (20.8, -4, 3), (22.6, -6.6, -1.6)], [1.6, 1.6, 1.5, 1.3, .5]),
+                                ([(1, -2, 20), (2.6, -5.2, 23), (7.6, -6.4, 26.4)], [1.5, 1.1, .1]), ([(-7, -.6, 16), (-9.8, -3.2, 19.6), (-15.4, -3.4, 22)], [1.4, 1.0, .1]))):
+        root('bark' if k % 2 == 0 else 'bark_d', P, r, 910 + k, 6, 2)
+    for k in range(9):  # moss on the trunk
+        p = W[2 + k]; hull('moss', [(p.x + math.cos(t) * 2.6, p.y - .6 + math.sin(t) * 2.4, p.z + 3.4 - .5 * (t % 2)) for t in range(6)] + [(p.x, p.y - .4, p.z + 5 - k * .12)])
+    # the bear
+    h = Vector((13.8, -6.8, 5.5)); f = Vector((.12, -.97, -.2)).normalized(); u = Vector((0, 0, 1)); u = (u - f * u.dot(f)).normalized(); r = f.cross(u); X = lambda a, b, c: tuple(h + f * a + r * b + u * c)
+    B = [((-10, 1.4, 5.6), (-2, 1, 6.6), 6.6, 6.4), ((-2, 1, 6.6), (5.6, .2, 7.6), 6.4, 6.3), ((6, -.8, 7.4), (11.4, -4.6, 6), 5.4, 4.0), (X(-.8, 0, .2), X(.9, 0, 0), 3.7, 3.2), (X(2, 0, -.8), X(5.2, 0, -1.2), 2.1, 1.6),
+         ((8, -3.6, 3), (9.2, -10.6, 1.7), 2.9, 2.0), ((9.2, -10.6, 1.6), (13.6, -13.2, 1.5), 2.0, 1.75), ((16.6, -3, 3), (20.4, -8.6, 1.7), 2.8, 2.0), ((20.4, -8.6, 1.6), (18.2, -12.4, 1.5), 1.9, 1.7),
+         ((-9.6, -4, 4), (-5.6, -6.4, 3.2), 4.6, 3.6), ((-7.4, -8.6, 1.6), (-1.6, -10.4, 1.5), 1.9, 1.7), ((-16.6, 1.6, 5), (-17.8, .8, 4.6), 1.6, 1.2)]
+    def coat(c, n):
+        g = math.sin(c.x * 1.1) * .5 + math.sin(c.y * 1.9 + c.x * .7) * .5; v = c - h; d = v.dot(f)
+        if v.length < 6.6 and d > 1.9 and v.dot(u) < 1.5:
+            return 'bear_l'
+        if n.z > .66 + g * .16 and c.x < 7.4 and c.z > 9:
+            return 'mossy'
+        return 'bear_d' if c.z < 2.6 + g or (n.z < -.1 and c.z < 7) else 'bear'
+    T = sculpt(B, .85, 1500, coat, None, .8)
+    on = lambda P, o=.1: [p + n * o for q_ in P for p, n, _, _ in [T.find_nearest(Vector(q_))]]
+    for e in (-1, 1):
+        ball('bear', X(-.7, e * 3.0, 3.1), (1.5, .85, 1.5), 7, 4, rz=e * 14); ball('bear_l', X(-.05, e * 2.95, 3.1), (.9, .55, .9), 6, 3, rz=e * 14)
+        tube('hole', spline(on([X(3.4, e * 1.05, 1.1), X(3.2, e * 1.6, .7), X(2.8, e * 2.15, .75), X(2.4, e * 2.6, 1.15)]), 2), [.08, .2, .26, .26, .2, .14, .05], 4)  # the shut eye
+        tube('hole', on([X(6.7, 0, -1.7), X(6.2, e * 1.0, -2.0), X(5, e * 1.6, -2.0), X(3.6, e * 2.0, -1.7)], .05), [.16, .15, .13, .04], 4)
+    ball('hole', X(6.7, 0, -.55), (1.05, .7, .72), 7, 4)
+    for (x, y), a in (((13.8, -13.4), -30), ((18, -12.8), -115), ((-1.4, -10.6), -20)):  # claws
+        for k in range(4):
+            t = math.radians(a + (k - 1.5) * 24); d = Vector((math.cos(t), math.sin(t), 0)); p = Vector((x, y, 1.5)) + d * 1.45; tube('bone_d', [p, p + d * .9 + Vector((0, 0, .05)), p + d * 1.7 - Vector((0, 0, .85))], [.3, .24, .03], 3, caps=False)
+    L = []
+    for k in range(120):
+        a = Vector((q.uniform(-17, 12), q.uniform(-9, -1), q.uniform(2, 14))); L.append((a, (-.8, -.25, -.75), ('bear', 'bear_d', 'bear', 'bear_l')[k % 4], q.uniform(1.8, 3.4), q.uniform(.5, .85)))
+    for k in range(30):  # the ruff behind the cheeks
+        t = q.uniform(-2.4, 2.4); L.append((X(-3.4, math.sin(t) * 5, math.cos(t) * 5), tuple(-f * .8 - u * .5), ('bear', 'bear_l', 'bear_d')[k % 3], q.uniform(1.8, 2.8), q.uniform(.5, .8)))
+    locks(T, L)
+    for x, y, s in ((-9, -1, 2.8), (-1.4, .6, 3.4), (4.4, 1.2, 2.4)):
+        fern((x, y, top(x, y) - .3), s, int(x) + 90, 7)
+    # the bed of branches, leaves heaped against the flank, the comb it robbed
+    for k in range(16):
+        a = math.radians(196 + 148 * (k + .5) / 16); c = Vector((1.5 + math.cos(a) * 19.5, -1 + math.sin(a) * 14, .5 + k % 3 * .5)); d = Vector((-math.sin(a), math.cos(a) * .62, 0)) * q.uniform(2.6, 4.2)
+        tube(('bark', 'bark_d')[k % 2], [c - d, c + Vector((0, 0, .4)), c + d + Vector((0, 0, q.uniform(-.3, 1.2)))], [.55, .5, .14], 5)
+    for i, (x, y, s) in enumerate(((-15.4, -8.6, 2.8), (4, -11, 2.6), (21, -7, 2.2))):
+        rock('leaf', (x, y, 0), (s * 1.5, s, s * .55), 930 + i, 11)
+    comb((7.6, -15.2, 1.4), 1.9, 5.4, 33, at(7.6, -15.2, 1.4, rx=-74, rz=16) @ at(-7.6, 15.2, -1.4))
+
+
+MODELS = {k: globals()[k] for k in 'vault_threshold vault_feeding vault_bear vault_moon vault_wet door moonstone wolf beam antlers nest taproot comblet bed wallroots floorroots beast wagon claws litter camp ferns spring packden pawprints oldbear'.split()}
 MODELS |= {'phase_01': lambda: phase(0), 'phase_02': lambda: phase(1), 'phase_03': lambda: phase(2), 'fungi_01': lambda: fungi(1), 'fungi_02': lambda: fungi(2)}
 
 
@@ -965,9 +1143,78 @@ def lin(h):
     return [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in v]
 
 
+def turn_out():
+    """the closed bodies that came inside out the right way round, as cave_models.py does it: once a body is open it cannot tell"""
+    for m, (v, f) in G.items():
+        if m in ('hole', 'beam'):
+            continue
+        T, of_ = [], {}
+        for k, (g, _) in enumerate(f):
+            for i in range(1, len(g) - 1):
+                T.append((g[0], g[i], g[i + 1])); of_[T[-1]] = k
+        P = np.array([tuple(x) for x in v]); bad = set()
+        for t in pieces(P, np.array(T)):
+            if closed(P, t) and judge(P, t) < 0:
+                bad.update(of_[tuple(x)] for x in t.tolist())
+        G[m] = (v, [(tuple(reversed(g)), s_) if k in bad else (g, s_) for k, (g, s_) in enumerate(f)])
+
+
+def cull(room=None):
+    """drops the faces no player can see (R09). A model: hardly any ray from the face gets out. The roots of a hall's vault
+    (room): no free line to any of the places of the hall between floor + 3 and + 20; the ceiling counts 2.5 deeper than it is"""
+    V, F, W = [], [], []
+    for m, (v, f) in G.items():
+        o = len(V); V += v
+        for k, (g, _) in enumerate(f):
+            F.append(tuple(i + o for i in g)); W.append((m, k))
+    gone = {}; V2, F2 = list(V), list(F)
+    if room:
+        R = ROOM[room]; n = int(R['r'] * 1.5 / 4); ids = {}
+        for i in range(-n, n + 1):
+            for j in range(-n, n + 1):
+                x, z = i * 4, j * 4; c = ceil_at(R['x'] + x, R['z'] + z, 999)
+                if c:
+                    ids[i, j] = len(V2); V2.append(Vector((x, -z, c + 2.5)))
+        F2 += [(ids[i, j], ids[i + 1, j], ids[i + 1, j + 1], ids[i, j + 1]) for i, j in ids if all(k in ids for k in ((i + 1, j), (i + 1, j + 1), (i, j + 1)))]
+        eyes = []
+        for i in range(-9, 10):
+            for j in range(-9, 10):
+                x, z = i * 9 + (j % 2) * 4, j * 9; c = cellat(R['x'] + x, R['z'] + z)
+                if c and math.hypot(x, z) < R['r'] * 1.3:
+                    eyes += [Vector((x, -z, c[0] + h)) for h in (3, 10, 20) if c[0] + h < c[1] - 2]
+        random.Random(1).shuffle(eyes)
+    else:
+        F2.append(tuple(range(len(V2), len(V2) + 4))); V2 += [Vector((x, y, -1.5)) for x, y in ((-70, -70), (70, -70), (70, 70), (-70, 70))]
+        ball_ = [Vector((math.sqrt(1 - z * z) * math.cos(i * 2.39996), math.sqrt(1 - z * z) * math.sin(i * 2.39996), z)) for i in range(90) for z in [1 - 2 * (i + .5) / 90]]
+    tree = BVHTree.FromPolygons(V2, F2)
+    for g, (m, k) in zip(F, W):
+        P = [V[i] for i in g]; c = sum(P, Vector()) / len(P); nor = Vector()
+        for i in range(1, len(P) - 1):
+            nor += (P[i] - P[0]).cross(P[i + 1] - P[0])
+        if nor.length < 1e-6:
+            continue
+        nor.normalize(); S = [c] + [c.lerp(p, .94) for p in P]
+        if room:
+            seen = any((e - p).dot(nor) * s_ > .05 and tree.ray_cast(p + nor * .02 * s_, (e - p).normalized(), (e - p).length)[0] is None for p in S for s_ in (1, -1) for e in eyes)
+        else:
+            S += [c.lerp((p + P[i - 1]) / 2, t) for i, p in enumerate(P) for t in (.5, .9)]
+            seen = any(sum(tree.ray_cast(p + nor * .02 * e, d)[0] is None for d in ball_ if d.dot(nor) * e > .08) > .5 for e in (1, -1) for p in S if p.z > -1.5)
+        if not seen:
+            gone.setdefault(m, set()).add(k)
+    for m, ks in gone.items():
+        v, f = G[m]; f = [x for k, x in enumerate(f) if k not in ks]; used = sorted({i for g, _ in f for i in g}); at_ = {i: j for j, i in enumerate(used)}
+        G[m] = ([v[i] for i in used], [(tuple(at_[i] for i in g), s_) for g, s_ in f])
+
+
+NO_CULL = {'beam', 'litter', 'pawprints', 'floorroots'}
+VAULTS = {'vault_threshold': 1, 'vault_feeding': 2, 'vault_bear': 3, 'vault_moon': 4, 'vault_wet': 5}
+
+
 def export(name):
     pre = f'cave_den_{name}' if name[-1].isdigit() else f'cave_den_{name}_01'
     bpy.ops.wm.read_factory_settings(use_empty=True); G.clear(); RIBS.clear(); NOW[0] = name; MODELS[name](); total = big = 0
+    if name not in NO_CULL:
+        turn_out(); cull(VAULTS.get(name))
     lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3)
     for m, (V, F) in G.items():
         d = C[m]; me = bpy.data.meshes.new(pre); me.from_pydata(V, [], [f for f, _ in F])

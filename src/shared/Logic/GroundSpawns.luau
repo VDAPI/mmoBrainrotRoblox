@@ -15,6 +15,7 @@
 local AreaProfiles = require("../Data/AreaProfiles")
 local AreaSpawns = require("./AreaSpawns")
 local AreaTypes = require("../Data/Areas/Types")
+local Areas = require("../Data/Areas")
 local MapTerrain = require("./MapTerrain")
 local MeadowsGrounds = require("../Data/MeadowsGrounds")
 local Rng = require("./Rng")
@@ -60,6 +61,17 @@ local function inLakes(def: AreaTypes.MapAreas, x: number, z: number, extra: num
 	return false
 end
 
+-- 2026-12-25: the record round the area `areaId`: its land's when it lies on one (Areas.groundOf), so a ground rule's `road`
+-- and `at` name the roads and sites of the file the area is written in.
+local function groundOf(def: AreaTypes.MapAreas, areaId: string): AreaTypes.MapAreas
+	for _, area in def.areas do
+		if area.id == areaId then
+			return Areas.groundOf(def, area)
+		end
+	end
+	return def
+end
+
 -- Ambush posts ----------------------------------------------------------------------------------------------
 
 local postCache: { [any]: { [string]: { Post } } } = {}
@@ -71,7 +83,8 @@ local ambushCache: { [any]: { [string]: { AmbushSpot } } } = {}
 -- side, AMBUSH.edge studs past the road's edge, on ground a group may stand on (AreaSpawns.placeOk with a clearance
 -- just under that), the pairs AMBUSH.gap apart along the road and ARRIVE_CLEARANCE from the area's arrival point.
 -- (dx, dz) = the unit direction from the post to its road (the waiting group faces it). Empty without the rule.
-function GroundSpawns.ambushPosts(def: AreaTypes.MapAreas, areaId: string): { Post }
+function GroundSpawns.ambushPosts(map: AreaTypes.MapAreas, areaId: string): { Post }
+	local def = groundOf(map, areaId)
 	local cache = postCache[def]
 	if not cache then
 		cache = {}
@@ -153,7 +166,8 @@ function GroundSpawns.ambushPosts(def: AreaTypes.MapAreas, areaId: string): { Po
 end
 
 -- 2026-12-23: every place along the road where a pair of the area may wait (a pair rolls one each time it comes back).
-function GroundSpawns.ambushSpots(def: AreaTypes.MapAreas, areaId: string): { AmbushSpot }
+function GroundSpawns.ambushSpots(map: AreaTypes.MapAreas, areaId: string): { AmbushSpot }
+	local def = groundOf(map, areaId)
 	GroundSpawns.ambushPosts(def, areaId)
 	local byArea = ambushCache[def]
 	return byArea and byArea[areaId] or {}
@@ -202,7 +216,8 @@ local routeCache: { [any]: { [string]: { { { number } } } } } = {}
 -- per pack of the rule; a loop round a centre PACK_WALK.loop studs out, every waypoint a place a group may stand on
 -- and every leg walkable (legOk), centres of two loops apart by the larger loop. A pack with no loop found has none
 -- (its group roams like the others).
-function GroundSpawns.packRoutes(def: AreaTypes.MapAreas, areaId: string): { { { number } } }
+function GroundSpawns.packRoutes(map: AreaTypes.MapAreas, areaId: string): { { { number } } }
+	local def = groundOf(map, areaId)
 	local cache = routeCache[def]
 	if not cache then
 		cache = {}
@@ -463,7 +478,7 @@ function GroundSpawns.apply(def: AreaTypes.MapAreas, spawners: { Spawner }): { S
 	for _, area in def.areas do
 		local ground = rules.grounds[area.id]
 		if ground then
-			for _, s in groundGroups(def, area, ground, generated[area.id] or {}) do
+			for _, s in groundGroups(Areas.groundOf(def, area), area, ground, generated[area.id] or {}) do
 				table.insert(out, s)
 			end
 		end

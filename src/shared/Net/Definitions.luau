@@ -512,6 +512,8 @@ local Definitions: { [string]: Definition } = {
 	AutoGrind = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" }, toggle = true }, -- (on) S134d: Auto Hunt start / stop
 	-- (cosmetic id, expected price) S123: the weekly price can change at Monday 00:00 UTC
 	PremiumBuyCosmetic = { kind = "function", dir = "c2s", rate = 2, args = { "string", "number?" } },
+	-- (chest key, signature of the outcomes shown) -> (ok, errKey?, outcome id), Data/Chests
+	PremiumChest = { kind = "function", dir = "c2s", rate = 1, args = { "string", "number" } },
 	PremiumRename = { kind = "function", dir = "c2s", rate = 0.5, args = { "string" } }, -- (new character name)
 	CosmeticEquip = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string?", "string?" } }, -- (kind, id | nil, mount id: taking a mount look off)
 	-- (treat item id) owner 2026-12-15: feed the active pet one treat from the backpack (PetService, Logic/PetProgress.feed)

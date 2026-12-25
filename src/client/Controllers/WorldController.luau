@@ -468,13 +468,16 @@ local function colorMoved(a: Color3, b: Color3): boolean
 	return math.abs(a.R - b.R) + math.abs(a.G - b.G) + math.abs(a.B - b.B) > 1 / 512
 end
 
-local function applyWay(way: LightBlend.Way, weight: number, cycle: number, dark: number, look: string?)
+local function applyWay(hit: LightBlend.Hit, cycle: number, dark: number, look: string?)
+	local way, weight = hit.way, hit.weight
 	local a = LightBlend.resolve(way.from, cycle)
 	local b = LightBlend.resolve(way.to, cycle)
 	if not a or not b then
 		return
 	end
 	local s = LightBlend.mix(a, b, weight, LightBlend.DIP)
+	-- 2026-12-25: a place on the way with its own air (the Burnt Ford)
+	s = LightBlend.air(s, way.air, LightBlend.airWeight(way.air, hit.progress, hit.distance))
 	-- S5: inside a tunnel the cave's dark takes over by depth (style C: cool dusk; the lanterns are warm PointLights)
 	local cave = if look and dark > 0 then LightBlend.resolve(look, cycle) else nil
 	if cave then
@@ -590,7 +593,7 @@ local function wayStep()
 			dark = dark,
 			look = look,
 		}
-		applyWay(hit.way, hit.weight, cycle, dark, look)
+		applyWay(hit, cycle, dark, look)
 	elseif wayInfo then
 		wayInfo = nil
 		if previewing then

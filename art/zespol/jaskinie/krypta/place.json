@@ -104,28 +104,64 @@
 ]
 },
 {
-"glb": "art/zespol/jaskinie/skaly/cave_rock_boulders_01.glb",
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_gateway_01.glb",
 "p": [
--379,
+-385.6,
 0,
-36
+0
 ],
-"rot": 120,
-"s": 0.9,
-"paint": {
-"skala": [
-"#55626A",
-"Slate"
-],
-"ciemna": [
-"#2A343A",
-"Basalt"
-],
-"nalot": [
-"#7A888C",
-"Slate"
+"rot": 90,
+"s": [
+1.05,
+1,
+0.84
 ]
+},
+{
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_greatdoor_01.glb",
+"p": [
+-385.6,
+0,
+0
+],
+"rot": 90,
+"s": [
+1.05,
+1,
+0.84
+]
+},
+{
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_knight_01.glb",
+"p": [
+-378.5,
+0,
+-28
+],
+"rot": 90,
+"s": 0.8
+},
+{
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_knight_01.glb",
+"p": [
+-378.5,
+0,
+28
+],
+"rot": 90,
+"s": 0.8,
+"lights": [
+{
+"p": [
+20,
+-24,
+17
+],
+"c": "#A8DCE8",
+"range": 40,
+"b": 1.7
 }
+]
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_floorstrip_01.glb",
@@ -1005,7 +1041,8 @@
 -278.36
 ],
 "rot": 31.0,
-"s": 1.5
+"s": 1.5,
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_candles_01.glb",
@@ -1015,7 +1052,8 @@
 -278.36
 ],
 "rot": -31.0,
-"s": 1.5
+"s": 1.5,
+"lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_soulshrine_01.glb",
@@ -1104,7 +1142,7 @@
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_gateway_01.glb",
 "p": [
--9.5,
+-7.6,
 0,
 -229.5
 ],
@@ -1561,7 +1599,7 @@
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_gateway_01.glb",
 "p": [
--20.5,
+-18,
 0,
 229.5
 ],
@@ -1644,34 +1682,6 @@
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_loculi_01.glb",
 "p": [
-161.84,
-0,
-40.66
-],
-"rot": 135.0,
-"s": [
-1.05,
-1,
-1
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_loculi_01.glb",
-"p": [
-161.84,
-0,
--40.66
-],
-"rot": 45.0,
-"s": [
-1.05,
-1,
-1
-]
-},
-{
-"glb": "art/zespol/jaskinie/krypta/cave_crypt_loculi_01.glb",
-"p": [
 243.16,
 0,
 -40.66
@@ -1681,6 +1691,52 @@
 1.05,
 1,
 1
+]
+},
+{
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_gallery_01.glb",
+"p": [
+162.48,
+0,
+40.02
+],
+"rot": 135.0,
+"s": [
+1,
+1,
+0.84
+]
+},
+{
+"glb": "art/zespol/jaskinie/krypta/cave_crypt_archive_01.glb",
+"p": [
+161.91,
+0,
+-40.59
+],
+"rot": 45.0,
+"s": 1,
+"lights": [
+{
+"p": [
+0,
+-12,
+9.5
+],
+"c": "#FFB35C",
+"range": 34,
+"b": 1.9
+},
+{
+"p": [
+0,
+-13,
+21
+],
+"c": "#A8DCE8",
+"range": 30,
+"b": 1.2
+}
 ]
 },
 {
@@ -1696,7 +1752,7 @@
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_gateway_01.glb",
 "p": [
-264,
+261.8,
 0,
 0
 ],
@@ -1710,7 +1766,7 @@
 {
 "glb": "art/zespol/jaskinie/krypta/cave_crypt_gateway_01.glb",
 "p": [
-141,
+143.4,
 0,
 0
 ],

@@ -69,3 +69,12 @@ tint #F2EADF, saturation .04. Kolory terenu mapy: Rock #4A566C, Slate #3F4A60, G
 - **Budżet**: 421 siatek, bez `fine` 326. Połączone kolory w `loot`, `bar`, `gallery_01`, `bridge`, `bell`, `frame`, `mapwall`, `table`, `stand`; liny, obręcze
   i skrzynie bez ukrytych ścian. Mosty nie są `fine`.
 - **Do importu od nowa**: `do_importu/cave_pack_smugglers_01.glb`.
+
+## Druga strona sal (R09, gałąź `kryjowka-r09`)
+- **Sala 1, wyjście:** nowy model `exitgate` w osi portalu wyjścia (-284.85, 0; obrót 90): odwrócona łódź na palach jako dach bramy (22 × 17,8 st. w świetle),
+  otwarte wrota, tarcza z hakiem, sieć, wiosła, skrzynie. Zastępuje klocki generatora `SmugglersDoorway` (goła rama ze znakiem X; dopisane do listy w
+  `cave_models.py`) i skały 150°. `deska*` tego modelu jest w `BOTH_SIDES` (`sort_imports.luau`).
+- **Sala 5:** nowy model `tribune` (ławy po łuku, loża kapitana, daszki z żagla) przy 49° (skala 1,1) i 199°; zastępuje dwa płotki, wóz z sianem i skały 45° i 168°.
+- **Światła sali 5:** pięć; dwa ze skrzydeł domu dzików przeszły na trybuny, pochodnia generatora `RoomTorch_5` zdjęta.
+- **Oszczędności:** `column_02`, `buttress_02`, `hang_02` zamienione na bliźniaki używane w tej jaskini.
+- **Budżet:** 427 siatek, 332 bez `fine`, 59 697 trójkątów unikalnych. **Do importu od nowa:** `cave_pack_smugglers_01.glb`.

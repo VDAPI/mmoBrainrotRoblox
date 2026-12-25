@@ -1,7 +1,6 @@
 --!strict
--- The two camps of the Whispering Meadows (S26).
---   * Bandit camp by the merchant road: palisade of pointed stakes with a gate towards the crossroads, tents, a
---     watchtower, a fire, loot sacks and crates, a weapon rack, wanted posters on a post.
+-- The goblins' camp of the Whispering Meadows (S26; the bandits' camp went to Zbójecki Kanion 2026-12-25:
+-- Data/WorldModels bandit_camp, Data/Lands/banditlands).
 --   * Goblin camp in the north-east: a stake fence with skulls, round huts of hides and branches, the tribal totem
 --     in the middle, drums, cauldrons over fires, bone piles, hide racks, green and brown rags on poles.
 -- A palisade is a plain wall on the server (one collider per segment, seen from afar) and its stakes are client
@@ -9,8 +8,6 @@
 
 local Areas = require("../../Data/Areas/meadows")
 local Kit = require("./Kit")
-local Palette = require("../TownGen/Palette")
-local Parts = require("../TownGen/Parts")
 
 local o = Kit.o
 local sites = assert(Areas.sites, "meadows sites")
@@ -109,147 +106,6 @@ local function palisade(
 			)
 		end
 	end
-end
-
-local function tent(bp: BP, x: number, y: number, z: number, yaw: number, cloth: Kit.Swatch)
-	bp:push(x, y, z, 0, yaw, 0)
-	bp:beginProp("prop:tent", 0, 0, 0, 1, "shell") -- 2026-12-08: Blender tent (Data/Kit), ridge along local X
-	for _, side in { -1, 1 } do
-		bp:rbox(8.5, 0.3, 5.6, 0, 2.4, side * 2.05, side * 52, 0, 0, o(cloth, "shell", { q = true }))
-	end
-	bp:box(0.35, 5, 0.35, 4, 2.3, 0, o(Kit.timber, "detail"))
-	bp:box(0.35, 5, 0.35, -4, 2.3, 0, o(Kit.timber, "detail"))
-	bp:box(8.6, 0.3, 0.3, 0, 4.6, 0, o(Kit.timber, "detail"))
-	for _, side in { -1, 1 } do
-		bp:beam(side * 4, 4.6, 0, side * 6.5, 0, 0, 0.1, o(Kit.rope, "fine"))
-		bp:box(0.3, 0.6, 0.3, side * 6.5, 0.2, 0, o(Kit.timber, "fine"))
-	end
-	bp:endKit()
-	bp:pop()
-end
-
-local function bandits(out: { Build })
-	local s = sites.banditCamp
-	local b = Kit.build("BanditCamp", "camp", s.x, s.z, 0)
-	local bp = b.bp
-	-- the gate faces the crossroads (north-west)
-	local door = math.atan2(370 - s.z, 300 - s.x)
-	palisade(b, 44, 18, door, 0.55, 8, Palette.timber[2], false)
-	Kit.circle("ground:Ground", s.x, s.z, 42)
-	Kit.ring("wall", s.x, s.z, 44, 18, 2)
-	local function gy(lx: number, lz: number): number
-		return Kit.gy(b, lx, lz)
-	end
-	local cloths = { { c = "#6B4A2B", m = "Fabric" }, { c = "#5A5040", m = "Fabric" }, { c = "#7A5A3A", m = "Fabric" } }
-	for i, t in { { 20, 12, 30 }, { 4, 26, 80 }, { -18, 18, 140 }, { 22, -14, -20 } } do
-		tent(bp, t[1], gy(t[1], t[2]), t[2], t[3], cloths[(i - 1) % 3 + 1])
-		Kit.rect("building", s.x + t[1], s.z + t[2], 8, 8, t[3])
-	end
-	-- watchtower by the gate
-	local tx, tz = math.cos(door + 0.55) * 36, math.sin(door + 0.55) * 36
-	local ty = gy(tx, tz)
-	for _, c in { { -2.2, -2.2 }, { 2.2, -2.2 }, { 2.2, 2.2 }, { -2.2, 2.2 } } do
-		bp:box(0.8, 14, 0.8, tx + c[1], ty + 6.5, tz + c[2], o(Kit.timber, "shell", { q = true }))
-	end
-	bp:box(6.4, 0.6, 6.4, tx, ty + 12, tz, o(Kit.planks, "shell", { q = true }))
-	for _, side in { -1, 1 } do
-		bp:rbox(7.4, 0.3, 4.2, tx, ty + 16.6, tz + side * 1.7, side * 35, 0, 0, o(Palette.shingles[1], "shell"))
-		bp:box(6.4, 1.2, 0.3, tx, ty + 13.2, tz + side * 3.1, o(Kit.planks, "detail"))
-		bp:box(0.3, 1.2, 6.4, tx + side * 3.1, ty + 13.2, tz, o(Kit.planks, "detail"))
-	end
-	for k = 0, 7 do
-		bp:box(1.6, 0.25, 0.3, tx, ty + 1 + k * 1.4, tz - 3, o(Kit.planks, "detail"))
-	end
-	bp:beam(tx - 2.2, ty + 4, tz - 2.2, tx + 2.2, ty + 10, tz - 2.2, 0.4, o(Kit.timber, "detail"))
-	bp:beam(tx + 2.2, ty + 4, tz + 2.2, tx - 2.2, ty + 10, tz + 2.2, 0.4, o(Kit.timber, "detail"))
-	Kit.lantern(bp, tx + 3, ty + 12.3, tz + 3, nil, 2.2)
-	-- the fire in the middle, logs to sit on
-	Kit.campfire(bp, 0, gy(0, 0), 0)
-	bp:box(0.5, 0.4, 0.5, 0, gy(0, 0) + 0.8, 0, o(Kit.charred, "detail", { tag = "smoke", col = false }))
-	for k = 0, 2 do
-		local a = k * 2.1 + 0.4
-		bp:add(
-			"cyl",
-			4,
-			1.1,
-			1.1,
-			math.cos(a) * 5,
-			gy(math.cos(a) * 5, math.sin(a) * 5) + 0.5,
-			math.sin(a) * 5,
-			0,
-			math.deg(-a) + 90,
-			0,
-			o(Kit.bark, "detail")
-		)
-	end
-	-- loot: sacks, crates, barrels, a chest
-	for i = 0, 5 do
-		local lx, lz = -24 + (i % 3) * 2.4, -8 - math.floor(i / 3) * 2.6
-		bp:add(
-			"ball",
-			2,
-			2.2,
-			1.8,
-			lx,
-			gy(lx, lz) + 0.9,
-			lz,
-			0,
-			i * 30,
-			0,
-			o({ c = bp:jitter("#9A845A", 0.1), m = "Fabric" }, "detail")
-		)
-	end
-	for i = 0, 3 do
-		Parts.crate(bp, -16 + i * 2.2, gy(-16 + i * 2.2, -20), -20, 2 + (i % 2) * 0.5)
-	end
-	Parts.barrel(bp, -10, gy(-10, -24), -24)
-	Parts.barrel(bp, -8, gy(-8, -25.5), -25.5)
-	bp:box(3, 1.8, 2, -28, gy(-28, 4) + 0.9, 4, o(Palette.door[1], "detail"))
-	bp:box(3.1, 0.3, 2.1, -28, gy(-28, 4) + 1.9, 4, o(Kit.iron, "fine"))
-	-- weapon rack
-	local wx, wz = 12, -26
-	bp:box(5, 0.3, 0.4, wx, gy(wx, wz) + 3, wz, o(Kit.timber, "detail"))
-	for _, k in { -2.3, 2.3 } do
-		bp:box(0.4, 3.2, 0.4, wx + k, gy(wx, wz) + 1.5, wz, o(Kit.timber, "detail"))
-	end
-	for k = -1, 1 do
-		bp:rbox(
-			0.25,
-			4,
-			0.12,
-			wx + k * 1.2,
-			gy(wx, wz) + 2.2,
-			wz - 0.3,
-			8,
-			0,
-			0,
-			o({ c = "#8A8E94", m = "Metal" }, "fine")
-		)
-	end
-	-- wanted posters on a post outside the gate
-	local px, pz = math.cos(door - 0.5) * 52, math.sin(door - 0.5) * 52
-	local pgy = gy(px, pz)
-	bp:box(0.6, 6, 0.6, px, pgy + 2.8, pz, o(Kit.timber, "shell", { q = true }))
-	local face = math.deg(math.atan2(-math.sin(door), math.cos(door)))
-	for k = 0, 2 do
-		bp:add(
-			"box",
-			1.4,
-			1.8,
-			0.08,
-			px + math.cos(door) * 0.4,
-			pgy + 2.8 + k * 0.9 - (k % 2) * 0.3,
-			pz + math.sin(door) * 0.4,
-			0,
-			face + 90 + (k - 1) * 22,
-			(k - 1) * 5,
-			o({ c = "#D8CCA8", m = "Fabric" }, "fine")
-		)
-	end
-	-- the bandits' banner on a pole
-	bp:box(0.4, 10, 0.4, -6, gy(-6, 10) + 5, 10, o(Kit.timber, "detail"))
-	bp:box(3, 2, 0.12, -4.4, gy(-6, 10) + 8.6, 10, o({ c = "#6A2A22", m = "Fabric" }, "detail", { tag = "flag" }))
-	table.insert(out, b)
 end
 
 -- Round goblin hut: a low wall of branches and hides, a domed hide roof, a door hole.
@@ -432,8 +288,71 @@ local function goblinTotem(out: { Build })
 	table.insert(out, b)
 end
 
+-- 2026-12-25 (bigger Meadows): old camps on the glades the moved seats left: tents, a ring of stones round cold ashes and
+-- log seats. x, z, yaw, the tents' cloth; the trees keep GLADE studs off.
+local GLADE = 30
+local COLD_CAMPS: { { number | string } } = {
+	{ 112, -226, 20, "#5A5040" }, -- the Old Forest's rise by the alder brook: the forest's bandits
+	{ -418, 118, 140, "#6E6A4A" }, -- the rabbits' east, where the wolves had their lair
+	{ 478, 526, 250, "#6B4A2B" }, -- before the Bears' Dell: hunters who did not stay
+}
+
+-- a tent (the bandits' own went with their camp)
+local function coldTent(bp: BP, x: number, y: number, z: number, yaw: number, cloth: Kit.Swatch)
+	bp:push(x, y, z, 0, yaw, 0)
+	bp:beginProp("prop:tent", 0, 0, 0, 1, "shell") -- 2026-12-08: Blender tent (Data/Kit), ridge along local X
+	for _, side in { -1, 1 } do
+		bp:rbox(8.5, 0.3, 5.6, 0, 2.4, side * 2.05, side * 52, 0, 0, o(cloth, "shell", { q = true }))
+	end
+	bp:box(0.35, 5, 0.35, 4, 2.3, 0, o(Kit.timber, "detail"))
+	bp:box(0.35, 5, 0.35, -4, 2.3, 0, o(Kit.timber, "detail"))
+	bp:box(8.6, 0.3, 0.3, 0, 4.6, 0, o(Kit.timber, "detail"))
+	for _, side in { -1, 1 } do
+		bp:beam(side * 4, 4.6, 0, side * 6.5, 0, 0, 0.1, o(Kit.rope, "fine"))
+		bp:box(0.3, 0.6, 0.3, side * 6.5, 0.2, 0, o(Kit.timber, "fine"))
+	end
+	bp:endKit()
+	bp:pop()
+end
+
+local function coldCamps(out: { Build })
+	for i, c in COLD_CAMPS do
+		local x, z = c[1] :: number, c[2] :: number
+		local b = Kit.build(`ColdCamp_{i}`, "camp", x, z, c[3] :: number)
+		local bp = b.bp
+		local cloth = { c = c[4] :: string, m = "Fabric" }
+		for _, t in { { -9, 5, 60 }, { 8, 7, -35 } } do
+			coldTent(bp, t[1], Kit.gy(b, t[1], t[2]), t[2], t[3], cloth)
+		end
+		for k = 0, 6 do
+			local a = k * math.pi * 2 / 7
+			local lx, lz = math.cos(a) * 2, -4 + math.sin(a) * 2
+			bp:add(
+				"ball",
+				1.1,
+				0.8,
+				1,
+				lx,
+				Kit.gy(b, lx, lz) + 0.25,
+				lz,
+				0,
+				k * 50,
+				0,
+				o(Kit.stone, "detail", { col = false })
+			)
+		end
+		bp:add("cyl", 0.3, 3, 3, 0, Kit.gy(b, 0, -4) + 0.08, -4, 0, 0, 90, o(Kit.ash, "detail", { col = false }))
+		for _, l in { { -5.5, -5, 80 }, { 4.8, -7.5, -40 } } do
+			bp:add("cyl", 4.4, 1.2, 1.2, l[1], Kit.gy(b, l[1], l[2]) + 0.5, l[2], 0, l[3], 0, o(Kit.bark, "detail"))
+		end
+		Kit.rect("building", x, z, 10, 8, c[3] :: number)
+		table.insert(Kit.keepClear, { x = x, z = z, r = GLADE })
+		table.insert(out, b)
+	end
+end
+
 function Camps.all(out: { Build })
-	bandits(out)
+	coldCamps(out)
 	goblins(out)
 	goblinTotem(out)
 end

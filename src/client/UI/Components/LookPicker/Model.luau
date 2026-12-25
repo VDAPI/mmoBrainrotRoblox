@@ -135,7 +135,7 @@ function Model.new(scope: Scope, props: Props): Model
 	local moved = scope:Value(0)
 	local men, women = listsNow(nil), listsNow("f")
 	local sex = scope:Computed(function(use): string?
-		return CharacterLook.sexOf(use(look))
+		return CharacterLook.savedSex(use(look))
 	end)
 	local function lists(use: Fusion.Use): Lists
 		return if use(sex) == "f" then women else men

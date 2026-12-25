@@ -31,7 +31,8 @@ local Grounds = {}
 type Build = Kit.Build
 
 -- Per ground: parts the client builds (detail + fine) and the server holds (shell).
-Grounds.BUDGET = table.freeze({ client = 650, shell = 8 })
+-- (2026-12-25: 650 -> 1000, the grounds are two to four times larger; the budgets a cell are tests/PerfBudgets)
+Grounds.BUDGET = table.freeze({ client = 1000, shell = 8 })
 Grounds.EDGE = 6
 Grounds.ROAD = 4 -- studs past a road's edge for an ordinary scene
 Grounds.POST_GAP = 6 -- a scene's radius plus this from a camp's or an ambush's point (a cover: COVER_GAP)
@@ -65,55 +66,43 @@ end
 -- The scenes of every ground (PLAN §10 table), in drawing order (a later scene keeps off the earlier ones).
 Grounds.SCENES = {
 	meadows_rabbitfields = {
-		scene("carrotPatch", 8, 1, "area"),
-		scene("warren", 5, 7, "area"),
-		scene("clover", 3, 6, "area"),
+		scene("carrotPatch", 8, 2, "area"),
+		scene("warren", 5, 10, "area"),
+		scene("clover", 3, 9, "area"),
+		scene("boneHeap", 4, 3, "route"), -- the young wolves' rounds
 	},
-	meadows_wolfhills = {
-		-- (the lone howling tree stands in the Wolves' Lair: Data/WorldModels wolf_den, with its own dens)
-		scene("den", 6, 1, "route"),
-		scene("boneHeap", 4, 7, "route"),
-	},
+
 	meadows_toadmire = {
-		scene("reeds", 4, 9, "shore", { band = { 1, 9 } }),
-		scene("toadStones", 3, 4, "shore", { band = { 1, 7 } }),
-		scene("toadstools", 4, 5, "area"),
+		scene("reeds", 4, 10, "shore", { band = { 1, 9 } }),
+		scene("toadStones", 3, 5, "shore", { band = { 1, 7 } }),
+		scene("toadstools", 4, 10, "area"),
+		scene("fallenOak", 8, 2, "area"),
 	},
 	meadows_oldforest = {
-		scene("fallenOak", 8, 3, "area"),
-		scene("rooting", 4, 8, "route"),
-		scene("acorns", 3, 5, "area"),
-	},
-	meadows_crowfield = {
-		scene("brokenFence", 9, 4, "area"),
-		scene("carcass", 4, 5, "route"),
-		scene("sheaves", 4, 4, "area"),
-	},
-	meadows_banditroad = {
-		scene("cover", 4, 4, "cover"),
-		scene("lootPile", 6, 1, "fixed", { site = "banditCamp", at = { { -4, -35, 0 } } }),
-		scene("captive", 4, 1, "fixed", { site = "banditCamp", at = { { 9, -15, 20 } } }),
-		scene("lootedWagon", 9, 1, "road", { band = { 3, 12 }, face = true }),
+		scene("fallenOak", 8, 5, "area"),
+		scene("rooting", 4, 10, "area"),
+		scene("acorns", 3, 8, "area"),
+		scene("lootPile", 6, 1, "area"), -- 2026-12-25: the forest's bandits
 		scene("lookout", 3, 1, "road", { band = { 6, 14 }, face = true }),
-		scene("spikedBarrier", 5, 3, "road", { band = { 1, 4 }, face = true }),
 	},
+
 	meadows_diggings = {
 		scene("collapsedShaft", 7, 1, "area"),
 		scene("rails", 9, 3, "area"),
 		scene("scaffold", 6, 2, "area"),
-		scene("oreCrates", 4, 5, "area"),
+		scene("oreCrates", 4, 4, "area"),
 	},
 	meadows_goblincamp = {
 		scene("hoard", 5, 1, "fixed", { site = "goblinCamp", at = { { -6, -16, 0 } } }),
 		scene("hoard", 5, 3, "area"),
-		scene("stashShack", 6, 3, "area"),
-		scene("stolenCart", 5, 1, "road", { band = { 4, 12 }, face = true }),
-		scene("trap", 3, 3, "route"),
+		scene("stashShack", 6, 4, "area"),
+		scene("stolenCart", 5, 2, "road", { band = { 4, 12 }, face = true }),
+		scene("trap", 3, 5, "route"),
 	},
 	meadows_bearridge = {
-		scene("brokenHive", 4, 3, "area"),
-		scene("clawLog", 6, 3, "area"),
-		scene("berries", 3, 6, "area"),
+		scene("brokenHive", 4, 5, "area"),
+		scene("clawLog", 6, 5, "area"),
+		scene("berries", 3, 9, "area"),
 		scene("fishBones", 3, 3, "brook", { band = { 3, 12 } }),
 	},
 } :: { [string]: { Scene } }

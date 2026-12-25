@@ -7,6 +7,8 @@
 local AreaSpawns = require("./AreaSpawns")
 local MapTerrain = require("./MapTerrain")
 local AreaTypes = require("../Data/Areas/Types")
+local Areas = require("../Data/Areas")
+local Maps = require("../Data/Maps")
 
 local AreaArrival = {}
 
@@ -27,13 +29,14 @@ end
 
 -- Whether a player may arrive at x/z on this map.
 function AreaArrival.valid(
-	def: AreaTypes.MapAreas,
+	map: AreaTypes.MapAreas,
 	spawners: { { position: { x: number, z: number } } },
 	size: { x: number, z: number },
 	x: number,
 	z: number
 ): boolean
-	if math.abs(x) > size.x / 2 - AreaArrival.EDGE or math.abs(z) > size.z / 2 - AreaArrival.EDGE then
+	local def = Areas.groundAt(map, x, z)
+	if def == map and (math.abs(x) > size.x / 2 - AreaArrival.EDGE or math.abs(z) > size.z / 2 - AreaArrival.EDGE) then
 		return false
 	end
 	for _, c in def.avoid do
@@ -134,10 +137,20 @@ function AreaArrival.compute(
 	size: { x: number, z: number },
 	spawn: { x: number, z: number }?
 ): Point?
+	local pull = 0.002
+	if area.land and spawn then
+		pull = 0.03 -- (the lands' roads enter their grounds far apart)
+		-- 2026-12-25: a ground on a land round the city: of its road entries the one nearer to the city, not to the
+		-- map's own spawn by the timber gate
+		local at = Maps.get(def.map)
+		if at then
+			spawn = { x = -at.offset.x, z = -at.offset.z }
+		end
+	end
 	local near = if spawn and inRect(area.rect, spawn.x, spawn.z, 0) then spawn else nil
 	local best: Point? = nil
 	local bestScore = math.huge
-	for _, road in def.roads do
+	for _, road in Areas.groundOf(def, area).roads do
 		local list = samples(road.points)
 		local deep = depths(list, area.rect)
 		for i, p in list do
@@ -153,7 +166,7 @@ function AreaArrival.compute(
 					else math.abs(depth - AreaArrival.DEPTH_BEST)
 				-- S26: of two equally deep road entries, the one nearer to the map's spawn (the way in from the city)
 				if spawn and not near then
-					score += 0.002 * math.sqrt((p[1] - spawn.x) ^ 2 + (p[2] - spawn.z) ^ 2)
+					score += pull * math.sqrt((p[1] - spawn.x) ^ 2 + (p[2] - spawn.z) ^ 2)
 				end
 				if score < bestScore then
 					bestScore = score

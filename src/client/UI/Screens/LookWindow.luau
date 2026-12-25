@@ -69,7 +69,7 @@ local function LookWindow(scope: Scope): Window.Parts
 	local level = State.Value({ "character", "level" })
 	local gold = State.Value({ "character", "gold" })
 	local classId = State.Value({ "character", "class" })
-	local classOutfits = State.Value({ "account", "cosmetics", "classOutfits" })
+	local cosmetics = State.Value({ "account", "cosmetics" })
 	local owned = State.Value({ "account", "cosmetics", "owned" })
 	local dye = State.Value({ "account", "cosmetics", "equipped", "dye" })
 	local avatar = State.Value({ "account", "settings", "robloxAvatar" })
@@ -110,8 +110,9 @@ local function LookWindow(scope: Scope): Window.Parts
 	local outfitId = scope:Computed(function(use): string?
 		local c = use(classId)
 		return CharacterLook.outfitOf(
-			{ cosmetics = { classOutfits = use(classOutfits) or {}, owned = use(owned) or {} } },
-			if type(c) == "string" then c else nil
+			{ cosmetics = use(cosmetics) },
+			if type(c) == "string" then c else nil,
+			CharacterLook.fitOf(use(choice))
 		)
 	end)
 

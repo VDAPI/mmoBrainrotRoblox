@@ -50,6 +50,8 @@ LootShapes.PALETTE = table.freeze({
 	woodLid = "#845937",
 	woodDark = "#553821",
 	keyhole = "#171310",
+	ribbon = "#B23A52",
+	horn = "#A8977C",
 } :: { [string]: string })
 
 -- Material of a colour key on a Blender model's MeshPart (its pieces are coloured by name: `<piece>-<key>`). Plain
@@ -581,6 +583,104 @@ function LootShapes.chest(open: number): { Prim }
 	coin(list, { 0.5, 0.025, -0.86 })
 	coin(list, { 0.72, 0.06, -0.98 }, { -0.1, 1, 0.15 })
 	coin(list, { -0.6, 0.025, -0.9 })
+	return list
+end
+
+-- What stands on the lid of a Dragon Shop chest (Data/Chests `trim`), over the closed lid of either body.
+function LootShapes.trim(kind: string): { Prim }
+	local list: { Prim } = {}
+	local top = CHEST.top
+	if kind == "horns" then
+		-- a horn of tapering pieces on each end of the lid, sweeping out and up
+		local path = {
+			{ 0.96, 1.2, -0.05 },
+			{ 1.12, 1.24, -0.12 },
+			{ 1.27, 1.38, -0.18 },
+			{ 1.32, 1.56, -0.2 },
+			{ 1.27, 1.74, -0.17 },
+		}
+		local thick = { 0.24, 0.19, 0.13, 0.07 }
+		for _, side in { -1, 1 } do
+			for i, d in thick do
+				local a, b = path[i], path[i + 1]
+				rod(
+					list,
+					"lidHorn",
+					{ side * a[1], a[2], a[3] },
+					{ side * b[1], b[2], b[3] },
+					d,
+					"horn",
+					"SmoothPlastic",
+					{ lid = true }
+				)
+				prim(
+					list,
+					"lidHorn",
+					"ball",
+					{ d, d, d },
+					{ side * b[1], b[2], b[3] },
+					nil,
+					"horn",
+					"SmoothPlastic",
+					{ lid = true }
+				)
+			end
+			rod(
+				list,
+				"lidHornRing",
+				{ side * 0.96, 1.2, -0.05 },
+				{ side * 1.03, 1.215, -0.076 },
+				0.34,
+				"brass",
+				"Metal",
+				{ lid = true }
+			)
+		end
+	elseif kind == "bow" then
+		-- a ribbon over the lid and a bow on its top
+		for k = 0, CHEST.planks - 1 do
+			local normal, apothem, chord = facet(k)
+			prim(
+				list,
+				"lidRibbon",
+				"block",
+				{ 0.2, 0.03, chord + 0.03 },
+				{ 0, top + normal[2] * (apothem + 0.015), normal[3] * (apothem + 0.015) },
+				columns({ 1, 0, 0 }, normal),
+				"ribbon",
+				"Fabric",
+				{ lid = true }
+			)
+		end
+		local y = top + CHEST.radius + 0.1
+		for _, side in { -1, 1 } do
+			local loop = unit({ side, 0.45, 0 })
+			prim(
+				list,
+				"lidBow",
+				"blob",
+				{ 0.5, 0.26, 0.2 },
+				{ side * 0.27, y + 0.11, -0.1 },
+				columns(vscale(loop, side), unit({ -0.45 * side, 1, 0 })),
+				"ribbon",
+				"Fabric",
+				{ lid = true }
+			)
+			local tail = unit({ side * 0.75, -0.2, -0.6 })
+			prim(
+				list,
+				"lidBow",
+				"block",
+				{ 0.46, 0.03, 0.14 },
+				{ side * 0.2, y - 0.06, -0.26 },
+				columns(tail, unit({ side * 0.1, 1, -0.2 })),
+				"ribbon",
+				"Fabric",
+				{ lid = true }
+			)
+		end
+		prim(list, "lidBow", "ball", { 0.2, 0.2, 0.2 }, { 0, y + 0.03, -0.12 }, nil, "ribbon", "Fabric", { lid = true })
+	end
 	return list
 end
 

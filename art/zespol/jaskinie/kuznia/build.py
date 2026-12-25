@@ -17,7 +17,7 @@ C = {
     'ember': ('#F0601A', 'Neon', .5), 'hot': ('#FF8A2E', 'Neon', .5), 'heat': ('#FFB866', 'Neon', .58), 'melt': ('#E5A233', 'Neon', .5), 'crust': ('#C4691B', 'Neon', .5),  # heat: the game turns it nearly white; melt: yellow metal (red under .9, so Util/CaveModels leaves it alone)
 }
 MERGE = {  # close colours share one mesh: model -> {colour: the colour it is drawn with}
-    'atlant': {'void': 'dark'}, 'kneeler': {'void': 'dark', 'iron': 'dark'}, 'face': {'void': 'dark'}, 'pier': {'dark': 'stone'}, 'pillar': {'stone': 'dark'}, 'gateway': {'dark': 'stone'},
+    'atlant': {'void': 'dark'}, 'kneeler': {'void': 'dark', 'iron': 'dark'}, 'face': {'void': 'dark'}, 'pier': {'dark': 'stone'}, 'pillar': {'stone': 'dark', 'brass_d': 'dark'}, 'gateway': {'dark': 'stone'},
     'brazier': {'iron': 'dark', 'ember': 'hot', 'brass': 'bowl', 'brass_d': 'bowl_d'}, 'colossus': {'void': 'dark'}, 'ruin': {'iron': 'dark'}, 'cleft': {'stone': 'dark', 'hot': 'ember'}, 'hearth': {'iron': 'dark', 'steel': 'stone', 'hot': 'ember'}, 'armor': {'wood': 'dark', 'void': 'dark', 'stone': 'back'},
     'shieldwall': {'dark': 'stone', 'iron': 'stone'}, 'runner': {}, 'moulds': {'dark': 'stone', 'steel': 'stone', 'ember': 'hot'}, 'ingots': {'wood': 'steel'}, 'golem': {'void': 'soot', 'iron': 'soot', 'dark': 'soot', 'stone': 'hewn', 'ember': 'hot'}, 'mould': {'iron': 'dark', 'ember': 'hot'},
     'furnace': {'iron': 'dark', 'ember': 'hot'}, 'bossframe': {'stone': 'dark'}, 'doors': {'dark': 'iron'}, 'bellows': {'iron': 'brass'}, 
@@ -681,7 +681,7 @@ def furnace():
     r = 3.4; plate('hot', [(-r, 1.2), (r, 1.2)] + [(r * math.cos(pi * i / 6), 4.6 + r * math.sin(pi * i / 6)) for i in range(7)], -8.4, -5)
     arch('stone', 3.4, 5.4, 4.6, -10.4, -5, 7, key='brass'); [slab('stone', (k * 4.5, -7.8, -2), (2.2, 5.2, 6.7), b=.2) for k in (-1, 1)]; slab('stone', (0, -9, -2), (11.4, 5.2, 3.2), b=.3)
     for i in range(3): box('iron', (-1.7 + 1.7 * i, -8.9, 4.6), (.45, .45, 7.2))
-    for a in (-52, 52): plate('ember', [(-.7, 13.6), (.7, 13.6), (.5, 15.8), (-.5, 15.8)], -6.5, -5, at(rz=a))
+    for a in (-52,): plate('ember', [(-.7, 13.6), (.7, 13.6), (.5, 15.8), (-.5, 15.8)], -6.5, -5, at(rz=a))
     tube('brass', [(7.4, 1, 8), (10.6, 1, 8.4), (11, 1, 12), (11, 1, 34)], 1.0, 7, False); hoop('brass', 1.0, 15, 16, 7, at(11, 1, 0), .5); hoop('brass', 1.0, 24, 25, 7, at(11, 1, 0), .5)
 
 
@@ -726,6 +726,101 @@ def spill():
         add('hot', [(x, y, .18)] + [(*e, .18) for e in E] + [(*e, -.6) for e in E], [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + n + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n, 1 + i) for i in range(n)])
         for i in range(n): u, v = E[i]; crag('dark', (x + (u - x) * 1.12, y + (v - y) * 1.12, -.05), (2.5, 1.5, .9), 300 + 11 * k + i, None, (0, 0, math.degrees(math.atan2(v - y, u - x)) + 90), .08, .2)
         crag('dark', (x + .4, y - .3, .16), (R * .9, R * .7, .3), 360 + k, None, (0, 0, 40 * k), .1, .3)
+
+
+def ringseg(m, r0, r1, a0, a1, n, t, M):
+    """a closed piece of a flat ring round Z between two bearings (degrees), t thick"""
+    V = []
+    for i in range(n + 1):
+        a = math.radians(a0 + (a1 - a0) * i / n); V += [(math.cos(a) * r, math.sin(a) * r, z) for r, z in ((r0, -t / 2), (r1, -t / 2), (r1, t / 2), (r0, t / 2))]
+    add(m, V, [(4 * i + e, 4 * i + (e + 1) % 4, 4 * i + 4 + (e + 1) % 4, 4 * i + 4 + e) for i in range(n) for e in range(4)] + [(3, 2, 1, 0), (4 * n, 4 * n + 1, 4 * n + 2, 4 * n + 3)], False, M)
+
+
+def millhall():
+    """the hammer mill of the old smiths, fallen in, 50 wide, 31 high: two square columns still bear a length of the beam, the next length has slid down on the
+    stump of the third; under it the great cracked gear wheel, behind its spokes one cleft with embers; in the left bay the trip hammer rests on its block"""
+    r = random.Random(8)
+    for x in (-20.5, -3.5):
+        slab('dark', (x, 0, -3), (8.6, 8.4, 5), b=.4); slab('stone', (x, 0, 1.9), (7, 7, 1.7), b=.3); slab('stone', (x, 0, 3.5), (5.6, 5.6, 17.6), b=.05)
+        for z in (6.4, 17.6): box('brass', (x, 0, z), (6.2, 6.2, 1.1))
+        slab('dark', (x, 0, 20.8), (7.4, 7.4, 2), b=.3); slab('stone', (x, 0, 22.7), (9.4, 8.6, 2.2), b=.3)
+    for x0, x1, k in ((-26.4, -16.0, 0), (-15.8, -6.4, 1), (-6.2, 1.4, 0)):  # the beam on the columns: three stones, a frieze, a cornice that has lost a piece
+        slab('stone', ((x0 + x1) / 2, .2 * k, 24.9), (x1 - x0, 6.6, 3.7), b=.15); slab('dark', ((x0 + x1) / 2, .2 * k, 28.5), (x1 - x0 + .1, 8.2 - .5 * k, 2.3), b=.35)
+    box('brass', (-13.6, -3.35, 26.7), (23.4, .5, .7)); crag('stone', (2.2, 0, 26.6), (3.4, 5.6, 3.6), 31, None, (0, 14, 6), .2, .3)
+    B = at(12.0, 1.6, 16.0, ry=40)  # the length that has slid down: its upper end behind the capital, its lower end on the stump
+    slab('stone', (0, 0, -1.9), (25, 6.2, 3.7), B, .2); slab('dark', (-2.2, 0, 1.75), (19, 7.6, 2.0), B, .35); box('brass', (-1.5, -3.1, 0), (18, .5, .7), B)
+    slab('dark', (22, 0, -3), (8.6, 8.4, 5), b=.4); slab('stone', (22, 0, 1.9), (7, 7, 1.7), b=.3); hull('stone', [(22 + x, y, z) for x, y, z in ((-2.8, -2.8, 3), (2.8, -2.8, 3), (2.8, 2.8, 3), (-2.8, 2.8, 3), (-2.8, -2.8, 7.4), (2.8, -2.8, 5.2), (2.8, 2.8, 6.6), (-2.8, 2.8, 9.4), (.4, 0, 9.0))])
+    # the back of the mill: courses of squared stone that break off, the cleft in the open bay
+    for row, xs in enumerate(((-16, -9.2, 0.6, 18.4), (-13.4, -7.6, 18.0), (-16.4, -10.4))):
+        for x in xs: slab('stone' if (row + round(x)) % 3 else 'dark', (x, 4.2, -1.5 + 3.5 * row), (5.8, 4.4, 3.4), None, .3, (0, 0, r.uniform(-3, 3)))
+    Z = [-2, 3.2, 7.4, 11.2, 15.2, 19.0]; X = [9.4, 11.4, 8.8, 10.8, 8.2, 9.0]; W = [2.2, 2.5, 2.1, 1.9, 1.2, .1]
+    for z0, z1, x0, x1, w0, w1 in zip(Z, Z[1:], X, X[1:], W, W[1:]):
+        hull('ember', [(x + k * (w + e), y, z) for z, x, w in ((z0, x0, w0), (z1, x1, w1)) for k in (-1, 1) for y, e in ((3.4, 0), (6, 1))])
+        for k in (-1, 1): hull('dark', [(x + k * (w + o), y, z) for z, x, w in ((z0 - .1, x0, w0), (z1 + .2, x1, w1)) for o, y in ((0, 2.5), (.2, 7), (3.4, 1.4 + .8 * math.sin(z0 + k)), (5.4, 7))])
+    # the wheel: its rim broken in two pieces, the smaller one has dropped; five spokes, one of them lost
+    Q = at(11.6, -3.9, 9.0, rx=78); q = Q @ at(.5, -1.3, .5, rz=-5)
+    ringseg('brass', 7.0, 9.2, 62, 296, 12, 2.0, Q); ringseg('brass', 7.0, 9.2, 303, 398, 5, 2.0, q)
+    for i in range(15):
+        a = 24 * i + 8
+        if 40 < a < 62: continue
+        box('brass', (10.0, 0, 0), (2.2, 1.9, 1.7), (Q if 62 <= a <= 296 else q) @ at(rz=a))
+    for a in (90, 162, 234): box('brass', (4.4, 0, 0), (5.8, 1.7, 1.2), Q @ at(rz=a))
+    box('brass', (3.0, 0, 0), (3.2, 1.7, 1.2), Q @ at(rz=306)); cyl('dark', (0, 0, -2.4), 2.5, 5.2, 8, 2.1, Q); cyl('brass', (0, 0, 1.9), 1.3, 1.2, 6, M=Q)
+    # the trip hammer: a banded head on its block, the helve back into the wall
+    slab('dark', (-12, -3.4, -2), (6.4, 6.0, 4.6), b=.4); slab('dark', (-12, -3.4, 2.5), (4.6, 4.4, 1.4), b=.3)
+    H = at(-12, -3.4, 4.0, rx=-7); hull('dark', [(x, y, z) for z, a in ((0, 1.9), (1.4, 2.6), (6.0, 2.6), (7.2, 2.0)) for x in (-a, a) for y in (-a, a)], H); [box('brass', (0, 0, z), (5.6, 5.6, .8), H) for z in (1.9, 5.2)]
+    box('stone', (0, 5.6, 3.7), (1.9, 7.4, 2.1), H); [slab('stone', (-12 + k * 2.6, 2.0, -2), (1.9, 3.0, 12.4), b=.2) for k in (-1, 1)]; cyl('brass', (-15.6, 2.0, 7.9), .8, 7.2, 6, rot=(0, 90, 0))
+    for i, (x, y, a) in enumerate(((3.6, -6.2, 2.6), (19.0, -6.6, 3.2), (24.6, -5.0, 2.2), (-4.6, -6.0, 1.7))): crag('stone' if i % 2 else 'dark', (x, y, a * .15), (a * 1.4, a, a), 40 + i, None, (8 * i, 10, 47 * i), .14, .25)
+
+
+def battery():
+    """three blast furnaces of the giants side by side, 58 wide: the tall one between two lower ones, one brass main feeds air to all three, their metal runs
+    down three spouts into one gutter and along it to a basin. No pair of openings over a mouth (that makes a face)"""
+    def oven(x, y, R, h, r, rz, flue):
+        M = at(x, y, 0, rz=rz); q = at(rz=22.5); k = 1 / math.cos(pi / 8); w = lambda z: R * (1 - .36 * max(0, z - 4) / (h - 4))
+        loft('stone', [(-3, 0, 0, R * 1.16, R * 1.16), (3.2, 0, 0, R * 1.12, R * 1.12), (4, 0, 0, R * 1.02, R * 1.02)], 8, M @ q, smooth=False)
+        loft('dark', [(3.9, 0, 0, R, R), (h, 0, 0, w(h), w(h)), (h + .01, 0, 0, w(h) * 1.2, w(h) * 1.2), (h + 2.2, 0, 0, w(h) * 1.24, w(h) * 1.24), (h + 5.4, 0, 0, w(h) * .56, w(h) * .56), (flue, 0, 0, w(h) * .5, w(h) * .5)], 8, M @ q, smooth=False)
+        for z in (h * .52, h * .8): hoop('brass', w(z), z, z + 1.3, 8, M @ q, .5, w(z + 1.3))
+        f = -R / k * 1.0; z = 4.2; plate('hot', [(-r, 2.0), (r, 2.0)] + [(r * math.cos(pi * i / 6), z + r * math.sin(pi * i / 6)) for i in range(7)], f - .7, f + 3, M)
+        arch('stone', r, r + 1.9, z, f - 2.4, f + 3, 7, 0, M, key='brass'); [slab('stone', (s * (r + 1.0), f - .2, -2), (2.0, 4.6, 6.3), M, .2) for s in (-1, 1)]
+        for i in range(3): box('dark', ((i - 1) * r * .5, f - 1.3, 4.3), (.45, .45, r * 2 - .4), M)
+        slab('stone', (0, f - 1.6, -2), (r * 2 + 1.6, 4.4, 3.4), M, .25); return M, f
+    ovens = ((-20.5, 1.5, 7.6, 14.5, 2.7, 12, 34), (0, 2.6, 10.2, 21, 3.7, 0, 44), (20.0, 1.0, 7.0, 12.5, 2.5, -12, 34))
+    for o in ovens:
+        M, f = oven(*o); x, y = (M @ Vector((0, f - 3.4, 0)))[:2]
+        hull('hot', [(x + a, y + b, c) for a in (-.75, .75) for b, c in ((1.8, 1.75), (0, 1.75), (-.9, .9), (1.8, .8))])
+    # the main, and a bent pipe from it into the shoulder of every furnace; a stop wheel on the middle one
+    tube('brass', [(-29.5, 8, 12), (-29.4, 3, 16.6), (-26, -2.6, 19.4), (-20.5, -5.0, 19.8), (-10, -7.8, 19.8), (0, -8.6, 19.8), (10, -7.2, 19.8), (20, -4.6, 19.8), (25.6, -2.0, 19.4), (28.8, 3, 18.8), (30, 9, 18)], 1.45, 7)
+    for x, y0, z1, y1 in ((-20.5, -5.0, 15.4, -3.6), (20.0, -4.6, 13.2, -3.4)): tube('brass', [(x, y0, 19.6), (x, y1, z1 - 2)], [1.1, 1.0], 6)
+    for x in (-9.6, 9.6): hoop('brass', 1.45, -.7, .7, 7, at(x, -7.75 if x < 0 else -7.25, 19.8, rz=(-14 if x < 0 else 14)) @ at(ry=90), .55)
+    # the gutter: blocks on both sides, no two alike, the metal between them, a basin at its end
+    r = random.Random(4); P = [(-24.5, -9.0), (-12, -11.3), (0, -12.2), (12, -11.3), (23.5, -9.2)]
+    for i, (a, b) in enumerate(zip(P, P[1:])):
+        L = math.hypot(b[0] - a[0], b[1] - a[1]); T = at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0, rz=math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))); box('hot', (0, 0, .5), (L + .5, 1.7, 1.0), T)
+        for e in (-1, 1):
+            for j in range(2): slab('stone', ((j - .5) * L / 2, e * 1.45, -1.4), (L / 2 - .2, 1.3 + r.uniform(0, .3), (2.6 if e > 0 else 1.9) + r.uniform(-.1, .3)), T, .2)
+    n = 9; c = (27.2, -7.6); add('hot', [(*c, .9)] + [(c[0] + math.cos(2 * pi * i / n) * 3.1, c[1] + math.sin(2 * pi * i / n) * 3.1, z) for z in (.9, -.8) for i in range(n)], [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + n + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n, 1 + i) for i in range(n)] + [tuple(range(2 * n, n, -1))])
+    for i in range(n):
+        a = 2 * pi * (i + .5) / n
+        if i != 3: slab('stone', (c[0] + math.cos(a) * 3.7, c[1] + math.sin(a) * 3.7, -1), (1.5, 2.6, 2.6 + r.uniform(-.4, .5)), None, .3, (r.uniform(-4, 4), 0, math.degrees(a)))
+
+
+def hopper():
+    """the ore bin of the smelter on its staging, 15 wide, 25 high: a banded timber bin heaped with ore, a chute down to the pile before it"""
+    for x in (-5.6, 5.6):
+        for y in (-3.4, 4): hull('timber', [(x * k + a, y * (1 + .1 * (k - 1)) + b, z) for k, z in ((1.12, -2), (.96, 14)) for a in (-.75, .75) for b in (-.75, .75)])
+        tube('timber', [(x * 1.05, -3.4, 2.4), (x * .98, 4, 11.6)], .5, 4, False)
+    box('timber', (0, -3.6, 12.6), (14.4, 1.5, 1.5)); box('timber', (0, 4, 12.6), (14.4, 1.5, 1.5)); box('timber', (0, -3.7, 3.6), (12.6, .9, 1.0))
+    A, B = [(-4.4, -3.2, 13.2), (4.4, -3.2, 13.2), (4.4, 4.2, 13.2), (-4.4, 4.2, 13.2)], [(-7.4, -5.6, 21.6), (7.4, -5.6, 21.6), (7.4, 5.4, 21.6), (-7.4, 5.4, 21.6)]
+    add('timber', A + B, [(3, 2, 1, 0), (4, 5, 6, 7)] + [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)])
+    for t in (.12, .82):
+        c = [Vector(a).lerp(Vector(b), t) for a, b in zip(A, B)]; w, d = c[1].x + .3, (c[2].y - c[0].y) / 2 + .3; m = (c[2].y + c[0].y) / 2
+        box('brass', (0, m - d, c[0].z), (2 * w, .5, 1.1)); box('brass', (0, m + d, c[0].z), (2 * w, .5, 1.1)); [box('brass', (k * w, m, c[0].z), (.5, 2 * d, 1.1)) for k in (-1, 1)]
+    for x in (-3.7, 0, 3.7): box('timber', (x, -4.7, 17.4), (.7, .7, 8.4), None, (16, 0, 0))
+    r = random.Random(9)
+    for i, (x, y, a) in enumerate(((-3.6, -1, 4.6), (2.6, -1.4, 5.2), (0, 2, 5.6), (5, 1.6, 3.4))): crag('dark', (x, y, 21.8 + a * .16), (a * 1.25, a, a), 150 + i, None, (9 * i, 12, 50 * i), .14, .3)
+    hull('timber', [(x, y, z) for x in (-2.2, 2.2) for y, z in ((-2.4, 13.6), (-2.4, 12.8), (-7.6, 6.6), (-7.6, 5.8))]); [hull('brass', [(k * x, y, z) for x in (2.1, 2.6) for y, z in ((-2.4, 14.8), (-2.4, 12.6), (-7.8, 7.8), (-7.8, 5.6))]) for k in (-1, 1)]
+    for i, (x, y, a) in enumerate(((0, -8.0, 4.2), (-3.4, -6.6, 3.2), (3.3, -7.2, 3.0), (.8, -10.4, 2.0))): crag('dark', (x, y, a * .22), (a * 1.3, a * 1.1, a), 160 + i, None, (11 * i, 8, 63 * i), .14, .3)
 
 
 # ------------------------------------------------------------------------------------------------------ 5 the Foundry
@@ -1059,7 +1154,7 @@ def swag():
     chain('iron', (-11, 0, 25.6), (11, 0, 25.6), 7.5, 2.6, w=.46); [lathe('brass', [(1.2, -.4), (1.9, -.4), (1.9, .4), (1.2, .4)], 8, at(k * 10.6, 0, 26, ry=90), False) for k in (-1, 1)]
 
 
-MODELS = {f.__name__: f for f in (atlant, atlantb, kneeler, vault, vaultb, pier, pillar, gateway, gatewayb, doors, brazier, crucible, hearth, seal, runs, bellows, ingots, colossus, cleft, ruin, face, tiltpot, furnace, moulds, runner, spill,
+MODELS = {f.__name__: f for f in (atlant, atlantb, kneeler, vault, vaultb, pier, pillar, gateway, gatewayb, doors, brazier, crucible, hearth, seal, runs, bellows, ingots, colossus, cleft, ruin, face, tiltpot, furnace, battery, millhall, hopper, moulds, runner, spill,
                                   golem, armcart, gantry, castfloor, mould, armor, armorb, armorx, paving, shieldwall, hammers, heartcore, firstanvil, basin, bossframe, road, swag, bigchain)}
 
 

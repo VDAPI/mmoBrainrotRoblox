@@ -8,6 +8,7 @@
 
 local AreaSpawns = require("./AreaSpawns")
 local AreaTypes = require("../Data/Areas/Types")
+local Areas = require("../Data/Areas")
 local FrostPacks = require("./FrostPacks")
 local Rng = require("./Rng")
 local SpawnTypes = require("../Data/Spawns/Types")
@@ -24,9 +25,9 @@ WildHerds.RIM = -24 -- as deep inside the land's free edge (Logic/MapRim, negati
 -- The free ground of one ground's rectangle, map-relative.
 local function groundOf(g: Wilds.Ground): (any, { number }, (number, number) -> boolean, { { number } })
 	-- (required here: the game never plans)
-	local Areas = require("../Data/Areas")
 	local FieldWatch = require("./FieldWatch")
 	local LandTerrain = require("./LandTerrain")
+	local Farmland = require("./Farmland")
 	local Lands = require("../Data/Lands")
 	local Maps = require("../Data/Maps")
 	local MapTerrain = require("./MapTerrain")
@@ -58,6 +59,10 @@ local function groundOf(g: Wilds.Ground): (any, { number }, (number, number) -> 
 		for name, site in sites do
 			local lived = table.find(Wilds.villages :: any, name) ~= nil
 			table.insert(avoid, { x = site.x + dx, z = site.z + dz, r = if lived then keep.village else keep.site })
+		end
+		-- the fields' own hamlets and farmsteads (Data/Farmland)
+		for _, site in Farmland.sites(g.land) do
+			table.insert(avoid, { x = site.x + dx, z = site.z + dz, r = keep.farm })
 		end
 	end
 	for _, npc in Npcs.list do
@@ -109,8 +114,8 @@ local function groundOf(g: Wilds.Ground): (any, { number }, (number, number) -> 
 		streams = streams,
 		avoid = avoid,
 		caves = def.caves,
-		-- (a map's own areas: their arrival points; a land has none)
-		areas = def.areas,
+		-- the arrival points of its hunting grounds
+		areas = (if g.land then Areas.lands[g.land] else def).areas,
 		sites = {},
 	}
 	local rules = FrostPacks.ground(world)
@@ -264,6 +269,22 @@ function WildHerds.plan(g: Wilds.Ground): ({ Herd }, number)
 	return out, want
 end
 
+-- Whether a planned route enters a hunting ground on a land (Data/Lands): the ground's own monsters live there. A plan
+-- older than the ground still crosses it until tools/wilds_gen.luau runs again.
+local function inLandGround(mapId: string, points: { { number } }): boolean
+	for _, area in Areas.byMap[mapId].areas do
+		if area.land then
+			local r = area.rect
+			for _, p in points do
+				if p[1] >= r[1] and p[1] <= r[3] and p[2] >= r[2] and p[2] <= r[4] then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+
 -- The Data/Spawns records of a map's herds.
 function WildHerds.spawners(mapId: string): { SpawnTypes.Spawner }
 	local out: { SpawnTypes.Spawner } = {}
@@ -273,6 +294,9 @@ function WildHerds.spawners(mapId: string): { SpawnTypes.Spawner }
 		end
 		local herds: { Herd } = WildRoutes[g.id] or {}
 		for n, herd in herds do
+			if inLandGround(mapId, herd.points) then
+				continue
+			end
 			local kind = g.kinds[(n - 1) % #g.kinds + 1]
 			local count = Rng.new(Rng.seedOf(herd.id)):int(Wilds.size[1], Wilds.size[2])
 			table.insert(out, {

@@ -31,6 +31,7 @@ local Wilds = {
 		npc = 60, -- an NPC, a wagon stop, an arrival
 		site = 45, -- a named place of a land (a hut, a shrine)
 		village = 130, -- a village's or hamlet's green
+		farm = 80, -- a farmstead or hamlet of the fields (Data/Farmland)
 		field = 44, -- a crop strip: a herd at rest with its strolling members never stands in the crops (Data/FieldWatch)
 		city = 110, -- the city's square
 		ground = 20, -- a hunting ground's rectangle
@@ -38,89 +39,42 @@ local Wilds = {
 	villages = table.freeze({ "village", "hamlet", "farm" }), -- land sites that are lived in
 
 	grounds = {
-		-- Owcze Pastwiska, west of the city: wolves after the sheep, boars and crows up to Duskwood's rim
+		-- 2026-12-25: round the city the land is hunting grounds now (Data/Lands); herds walk what lies between them
 		{
-			id = "sheepdowns_south",
+			id = "sheepdowns",
 			map = "meadows",
 			land = "sheepdowns",
-			rect = { -300, -100, 300, 788 },
-			lv = { 2, 7 },
-			kinds = { "wolf", "lynx", "boar" },
+			rect = { -448, -788, 448, 788 },
+			lv = { 2, 6 },
+			kinds = { "wolf", "lynx", "rabbit" },
 			cell = 110,
 		},
-		{
-			id = "sheepdowns_north",
-			map = "meadows",
-			land = "sheepdowns",
-			rect = { -300, -788, 300, -100 },
-			lv = { 6, 12 },
-			kinds = { "boar", "carrionCrow", "bandit" },
-			cell = 130,
-		},
-		-- Podgorze, north of the city: the Wolf Gorge's robbers in the west, the kobolds of the mountains in the east
-		{
-			id = "foothills_west",
-			map = "meadows",
-			land = "foothills",
-			rect = { -600, -188, 0, 188 },
-			lv = { 6, 14 },
-			kinds = { "boar", "bandit", "carrionCrow" },
-			cell = 110,
-		},
-		{
-			id = "foothills_east",
-			map = "meadows",
-			land = "foothills",
-			rect = { 0, -188, 600, 188 },
-			lv = { 6, 15 },
-			kinds = { "boar", "koboldMiner", "carrionCrow" },
-			cell = 90,
-		},
-		-- Dolina Mlynska, south of the city: from the gates' meadows down to the coast road's bears
 		{
 			id = "millvale_north",
 			map = "meadows",
 			land = "millvale",
-			rect = { -400, -800, 800, -300 },
+			rect = { -800, -800, 800, -300 },
 			lv = { 1, 6 },
 			kinds = { "wolf", "rabbit", "lynx" },
-			cell = 130,
-		},
-		{
-			id = "millvale_wolfhills",
-			map = "meadows",
-			land = "millvale",
-			rect = { -800, -800, -400, -200 },
-			lv = { 3, 8 },
-			kinds = { "wolf", "boar" },
-			cell = 120,
-		},
-		{
-			id = "millvale_pond",
-			map = "meadows",
-			land = "millvale",
-			rect = { -800, -200, -150, 800 },
-			lv = { 5, 11 },
-			kinds = { "swampToad", "boar", "carrionCrow" },
-			cell = 130,
-		},
-		{
-			id = "millvale_crowfield",
-			map = "meadows",
-			land = "millvale",
-			rect = { -150, -300, 800, 320 },
-			lv = { 6, 12 },
-			kinds = { "carrionCrow", "boar", "bandit" },
 			cell = 130,
 		},
 		{
 			id = "millvale_south",
 			map = "meadows",
 			land = "millvale",
-			rect = { -150, 320, 800, 800 },
-			lv = { 10, 16 },
-			kinds = { "bandit", "goblinScout", "brownBear" },
+			rect = { -800, -300, 800, 800 },
+			lv = { 6, 11 },
+			kinds = { "carrionCrow", "boar", "bandit" },
 			cell = 130,
+		},
+		{
+			id = "banditlands_east",
+			map = "meadows",
+			land = "banditlands",
+			rect = { -88, -596, 1008, 596 },
+			lv = { 10, 15 },
+			kinds = { "bandit", "koboldMiner" },
+			cell = 140,
 		},
 		-- Wybrzeze Mgiel: the uplands between the trakt, the cove and the wreck
 		{

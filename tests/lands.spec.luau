@@ -322,9 +322,10 @@ describe("Open world S4: the builds", function()
 				"StoneCircle",
 				"WolfDen",
 				"SmugglersCairn",
-				"FarmHouse",
-				"FarmBarn",
 				"CrowField",
+				"BurntMill",
+				"CrowStubble",
+				"AbandonedCart",
 				"Watchtower",
 				"WoodcutterHut",
 				"FisherHut",
@@ -429,5 +430,39 @@ describe("Open world S4: the map's height function", function()
 		-- 2026-12-22: walkable too: the village green, never the river
 		expect(MapTerrain.walkable("meadows", wx - at.x, wz - at.z, 6)).toBe(true)
 		expect(MapTerrain.walkable("meadows", -50 + land.x - at.x, -280 + land.z - at.z)).toBe(false)
+	end)
+end)
+
+describe("The lands' closing walls (2026-12-25)", function()
+	it("each reaches from one rim's invisible wall to another's", function()
+		local WorldSeam = require("../src/shared/Logic/WorldSeam")
+		-- the ends of every written rim wall, in the world
+		local ends: { { number } } = {}
+		local function add(id: string, segments: { { number } }, ox: number, oz: number)
+			for _, s in WorldSeam.clipWalls(id, segments) do
+				table.insert(ends, { s[1] + ox, s[2] + oz })
+				table.insert(ends, { s[3] + ox, s[4] + oz })
+			end
+		end
+		for _, l in Lands.list do
+			add(l.id, ((LandTerrain.get(l.id) :: any).T.rim :: any).walls(), l.x, l.z)
+		end
+		local o = assert(Maps.origin("meadows"))
+		add("meadows", (MeadowsTerrain :: any).rim.walls(), o.x, o.z)
+		local n = 0
+		for _, c in Lands.closing do
+			expect(#Lands.closingWalls(c.land) >= #c.points - 1).toBe(true)
+			for _, p in { c.points[1], c.points[#c.points] } do
+				local best = math.huge
+				for _, e in ends do
+					best = math.min(best, math.sqrt((e[1] - p[1]) ^ 2 + (e[2] - p[2]) ^ 2))
+				end
+				expect({ c.land, best < 3 }).toEqual({ c.land, true })
+				n += 1
+			end
+		end
+		expect(n).toBe(6)
+		local writer = fs.readFile("src/server/World/LandWriter.luau")
+		expect(string.find(writer, "Build.rimWalls(ctx, Lands.closingWalls(land.id))", 1, true) ~= nil).toBe(true)
 	end)
 end)

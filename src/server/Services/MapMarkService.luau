@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local MapMarks = require(Shared.Data.MapMarks)
 local Maps = require(Shared.Data.Maps)
+local WorldRegions = require(Shared.Logic.WorldRegions)
 local Net = require(Shared.Net)
 local Types = require(Shared.Types)
 
@@ -45,7 +46,10 @@ function MapMarkService.Add(player: Player, mapId: string, x: number, z: number,
 	if not map or map.biome == "dungeon" or not MapMarks.get(icon) then
 		return false, "error.badRequest"
 	end
-	if math.abs(x) > map.size.x / 2 or math.abs(z) > map.size.z / 2 then
+	if
+		(math.abs(x) > map.size.x / 2 or math.abs(z) > map.size.z / 2)
+		and not WorldRegions.belongs(mapId, map.offset.x + x, map.offset.z + z) -- (its lands, Data/Lands)
+	then
 		return false, "worldmap.mark.outside"
 	end
 	local marks = marksOf(player)

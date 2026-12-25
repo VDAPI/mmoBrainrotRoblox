@@ -110,8 +110,62 @@ def crossbow(lo, hi, z):
     return out
 
 
-def make(kind, length, grip):
+def ball(y, r, x=0.0, z=0.0, sides=10):
+    rows = [(math.sin(a) * r, max(0.01, math.cos(a) * r)) for a in (math.radians(d) for d in (-88, -50, -18, 18, 50, 88))]
+    return loft([[(x + q * math.cos(t), y + dy, z + q * math.sin(t)) for t in (math.tau * j / sides for j in range(sides))] for dy, q in rows])
+
+
+def box(x, y, z):
+    """A block between the pairs `x`, `y`, `z`."""
+    return loft([[(x[0], v, z[0]), (x[1], v, z[0]), (x[1], v, z[1]), (x[0], v, z[1])] for v in y])
+
+
+def mace(lo, hi):
+    c = hi - 0.42
+    out = [(straight(lo, hi - 0.1, 0.08), WOOD, 0), (straight(lo + 0.05, 0.4, 0.1), LEATHER, 0), (ball(c, 0.33), IRON, 1)]
+    return out + [(tube([(0.2 * math.cos(a), c, 0.2 * math.sin(a)), (0.5 * math.cos(a), c, 0.5 * math.sin(a))], [0.12, 0.01]), STEEL, 1) for a in (math.tau * k / 6 for k in range(6))]
+
+
+def flail(lo, hi):
+    links = [(ball(y, 0.07, 0.02), IRON, 1) for y in (hi - 0.95, hi - 0.82, hi - 0.69)]
+    return [(straight(lo, hi - 1.0, 0.085), WOOD, 0), *links, (ball(hi - 0.33, 0.33), IRON, 1),
+            *((tube([(0.2 * c, hi - 0.33, 0.2 * s), (0.42 * c, hi - 0.33, 0.42 * s)], [0.08, 0.01]), STEEL, 1) for c, s in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+
+
+def scepter(lo, hi, r):
+    return [(straight(lo, hi - 2 * r, 0.07), BRASS, 1), (straight(-0.3, 0.3, 0.09), LEATHER, 0), (tube([(0, hi - 3 * r, 0), (0, hi - 1.9 * r, 0)], [0.06, r]), BRASS, 1),
+            (ball(hi - r, r * 0.8), "#7C4FA8", 0)]
+
+
+def shield(lo, hi):
+    n, h = 14, (hi - lo) / 2
+    ring = lambda x, k: [(x, h * k * (math.sin(a) if math.sin(a) > 0 else math.sin(a) * 1.0), 0.8 * h * k * math.cos(a) * (1 if math.sin(a) > -0.2 else 1 + 0.6 * (math.sin(a) + 0.2))) for a in (math.tau * j / n for j in range(n))]
+    return [(loft([ring(-0.05, 1), ring(0.06, 1)]), IRON, 1), (loft([ring(0.05, 0.88), ring(0.14, 0.6)]), "#5A2A2C", 0), (loft([ring(0.13, 0.26), ring(0.24, 0.14)]), BRASS, 1)]
+
+
+def make(kind, length, grip, shape=None):
     lo, hi = -grip * length, (1 - grip) * length
+    # odd shapes of the same types, to see that the fit follows the model
+    if shape == "szeroki":  # a broad cleaver of a sword
+        return sword(lo, hi, 0.34)
+    if shape == "halabarda":  # a polearm with an axe's head
+        return axe(lo, hi, 0.95) + [(blade([(hi - 0.2, -0.07, 0.07, 0.04), (hi + 0.0, -0.01, 0.01, 0.005)]), STEEL, 1)]
+    if shape == "podwojny":  # an axe with two blades
+        return axe(lo, hi, 1.12) + [(([(-x, y, z) for x, y, z in v], [q[::-1] for q in f]), c, m) for (v, f), c, m in axe(lo, hi, 1.12)[2:4]]
+    if kind == "mace1h":
+        return mace(lo, hi)
+    if kind == "flail1h":
+        return flail(lo, hi)
+    if kind in ("scepter", "wand"):
+        return scepter(lo, hi, 0.28 if kind == "scepter" else 0.16)
+    if kind == "shield":
+        return shield(lo, hi)
+    if kind == "orb":
+        return [(ball(0, hi, sides=16), "#4C7FA8", 0)]
+    if kind == "tome":
+        return [(box((-0.42, 0.42), (lo, hi), (-0.13, -0.09)), "#6B2A2A", 0), (box((-0.42, 0.42), (lo, hi), (0.09, 0.13)), "#6B2A2A", 0), (box((-0.4, 0.37), (lo + 0.05, hi - 0.05), (-0.09, 0.09)), "#D8CDAE", 0), (box((0.36, 0.46), (-0.12, 0.12), (-0.14, 0.14)), BRASS, 1)]
+    if kind == "relic":
+        return [(straight(lo, hi, 0.08), BRASS, 1), (box((-0.08, 0.08), (0.1, 0.3), (-0.32, 0.32)), BRASS, 1), (ball(0.2, 0.13, 0.1), "#A83A4A", 0)]
     if kind in ("sword1h", "saber1h", "dagger"):
         return sword(lo, hi, 0.13 if kind != "dagger" else 0.09)
     if kind == "sword2h":
@@ -121,7 +175,7 @@ def make(kind, length, grip):
                 (blade([(hi - 0.85, -0.06, 0.06, 0.05), (hi - 0.62, -0.22, 0.22, 0.05), (hi, -0.01, 0.01, 0.005)]), STEEL, 1)]
     if kind in ("axe1h", "axe2h"):
         return axe(lo, hi, 0.72 if kind == "axe1h" else 1.12)
-    if kind in ("hammer2h", "mace1h"):
+    if kind == "hammer2h":
         return hammer(lo, hi)
     if "staff" in kind:
         return staff(lo, hi)

@@ -37,7 +37,7 @@ export type ShopAccount = {
 }
 
 -- Tabs of the shop window in order (texts premium.tab.<id>).
-Premium.TABS = table.freeze({ "currency", "passes", "items", "cosmetics", "mounts" })
+Premium.TABS = table.freeze({ "currency", "passes", "items", "chests", "cosmetics", "mounts" })
 
 local OLD_LIMIT_KEY = "scroll_protection"
 
@@ -323,12 +323,18 @@ function Premium.outfitSlots(owned: { [string]: boolean }): number
 end
 
 -- S121: the current look as a saved look (shallow copies; the input is never shared).
--- S132: with `classId` the class outfit of that class (cosmetics.classOutfits) goes in as equipped.outfit and the look
+-- S132: with `classId` the class outfit of that class and `sex` (CharacterLook.outfitBranch) goes in as
+-- equipped.outfit and the look
 -- remembers the class it was saved on (`class`, shown in the wardrobe); the face, skin and hair are not part of it.
 function Premium.snapshotOutfit(
-	cosmetics: { equipped: { [string]: string }, classOutfits: { [string]: string }? },
+	cosmetics: {
+		equipped: { [string]: string },
+		classOutfits: { [string]: string }?,
+		classOutfitsF: { [string]: string }?,
+	},
 	pets: { equipped: string? },
-	classId: string?
+	classId: string?,
+	sex: string?
 ): Types.Outfit
 	local equipped: { [string]: string } = {}
 	for kind, id in (if type(cosmetics.equipped) == "table" then cosmetics.equipped else {}) :: { [string]: string } do
@@ -339,7 +345,8 @@ function Premium.snapshotOutfit(
 	local out: Types.Outfit =
 		{ equipped = equipped, pet = if type(pets.equipped) == "string" then pets.equipped else nil }
 	if type(classId) == "string" then
-		local saved = if type(cosmetics.classOutfits) == "table" then cosmetics.classOutfits[classId] else nil
+		local worn: any = (cosmetics :: any)[CharacterLook.outfitBranch(sex)]
+		local saved = if type(worn) == "table" then worn[classId] else nil
 		if type(saved) == "string" then
 			equipped.outfit = saved
 		end
@@ -373,13 +380,15 @@ end
 
 -- S132: what a saved look puts on a character of `classId`: the slots of outfitLooks without the outfit (it never
 -- lives in `equipped` since migration 9), the pet, and the outfit for cosmetics.classOutfits[classId] only when owned
--- and allowed for that class (nil = the class outfit stays as it is). Here and not in Logic/CharacterLook: that module
+-- and allowed for that class and `sex` (nil = the class outfit stays as it is). Here and not in
+-- Logic/CharacterLook: that module
 -- is required by this one (canEquip).
 function Premium.applySet(
 	set: any,
 	classId: string,
 	owned: { [string]: boolean },
-	petsOwned: { [string]: boolean }
+	petsOwned: { [string]: boolean },
+	sex: string?
 ): ({ [string]: string }, string?, string?)
 	local looks, pet = Premium.outfitLooks(set, owned, petsOwned)
 	local loose: any = looks
@@ -387,7 +396,7 @@ function Premium.applySet(
 	local saved = if type(set) == "table" and type(set.equipped) == "table" then set.equipped.outfit else nil
 	local def = if type(saved) == "string" then Cosmetics.get(saved) else nil
 	local outfit: string? = nil
-	if def and CharacterLook.allowed(def, classId) and CosmeticRules.ownsIn(def, owned) then
+	if def and CharacterLook.allowed(def, classId, sex) and CosmeticRules.ownsIn(def, owned) then
 		outfit = def.id
 	end
 	return looks, pet, outfit
@@ -432,8 +441,15 @@ end
 
 -- Equip check: nil id = take off the slot of `kind`. S123: emotes and titles have no slot (the wheel, SetTitle);
 -- a free cosmetic counts as owned. S132: an outfit needs the class of the active character (`classId`; nil = no
--- character: error.wrongPhase) and must be shared or of that class; other kinds ignore `classId`.
-function Premium.canEquip(kind: string, id: string?, owned: { [string]: boolean }, classId: string?): (boolean, string?)
+-- character: error.wrongPhase) and must be shared or of that class, and cut for `sex` (CharacterLook.fitOf); other
+-- kinds ignore both.
+function Premium.canEquip(
+	kind: string,
+	id: string?,
+	owned: { [string]: boolean },
+	classId: string?,
+	sex: string?
+): (boolean, string?)
 	if kind ~= "pet" and not table.find(CosmeticRules.SLOT_KINDS, kind) then
 		return false, "error.badRequest"
 	end
@@ -453,6 +469,8 @@ function Premium.canEquip(kind: string, id: string?, owned: { [string]: boolean 
 		end
 		if not CharacterLook.allowed(def, classId) then
 			return false, "wardrobe.error.otherClass"
+		elseif not CharacterLook.allowed(def, classId, sex) then
+			return false, "wardrobe.error.otherBody"
 		end
 	end
 	return true, nil

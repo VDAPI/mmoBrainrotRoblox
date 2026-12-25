@@ -33,9 +33,11 @@ local GOLD = "#C9A45C"
 -- their replicated branches); typed `any` so every shape of account fits.
 export type OwnAccount = any
 
--- Whether `def` is owned with the owned map of its kind (`free` ones always).
+-- Whether `def` is owned with the owned map of its kind (`free` ones always). An outfit with a pair (the same one for the
+-- other sex) is owned with either of the two.
 function CosmeticRules.ownsIn(def: Def, owned: { [string]: boolean }?): boolean
-	return def.free == true or (owned ~= nil and owned[def.id] == true)
+	return def.free == true
+		or (owned ~= nil and (owned[def.id] == true or (def.pair ~= nil and owned[def.pair] == true)))
 end
 
 -- Whether the account owns `def` (pets in account.pets, everything else in account.cosmetics).

@@ -128,9 +128,9 @@ T.describe("Premium shop", function()
 	end)
 
 	T.it("tabs and sections", function()
-		T.expect(#Premium.TABS).toBe(5)
-		T.expect(Premium.visibleTabs(0)).toEqual({ "currency", "passes", "items", "cosmetics" })
-		T.expect(Premium.visibleTabs(1)).toEqual({ "currency", "passes", "items", "cosmetics", "mounts" })
+		T.expect(#Premium.TABS).toBe(6)
+		T.expect(Premium.visibleTabs(0)).toEqual({ "currency", "passes", "items", "chests", "cosmetics" })
+		T.expect(Premium.visibleTabs(1)).toEqual({ "currency", "passes", "items", "chests", "cosmetics", "mounts" })
 		local seen: { [string]: number } = {}
 		local cats = {}
 		for _, section in Premium.shopSections() do

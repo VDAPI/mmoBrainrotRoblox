@@ -85,6 +85,8 @@ def ceil(room, a, d, glb, turn=0, s=1):
 
 # ------------------------------------------------------------------ 1 the lookout: exit in the west, the way on at 340
 pol(1, -20.3, 39, 'gate', lights=[((-9.8, -5, 13.6), WARM, 32, 1.6), ((13, -6, 9), WARM, 30, 1.5)])
+# round the exit portal (R09: instead of the generator's SmugglersDoorway)
+put('exitgate', -284.85, 0, 90, y=0, lights=[((-3, -14, 11.5), WARM, 40, 2.6)])
 pol(1, 38, 34, 'bell', 20, lights=[((4, 0, 6.4), WARM, 26, 1.3)])
 for a, d, m, t in ((92, 41, 'cargo', 0), (262, 38, 'cargo', 10)):
     q = '01' if a < 200 else '02'
@@ -94,10 +96,10 @@ for a, d, m, t in ((92, 41, 'cargo', 0), (262, 38, 'cargo', 10)):
     path_rot = math.degrees(math.atan2(-math.cos(b), -math.sin(b))) + t
     put('cargo_' + q, r['x'] + d * math.cos(b), r['z'] + d * math.sin(b), path_rot, s=1.15, lights=OUT_L)
 pol(1, 340, 14, 'garland', 0, s=[.9, 1, 1])
-for a, m, s in ((15, 'buttress_01', .8), (62, 'column_01', .75), (150, 'spikes_01', 1), (242, 'buttress_01', .8),
+for a, m, s in ((15, 'buttress_01', .8), (62, 'column_01', .75), (242, 'buttress_01', .8),
                 (288, 'boulders_01', 1), (128, 'boulders_01', 1)):
     rock(1, a, m, -2 if 'butt' in m or 'col' in m else -6, 0, s)
-for a, d, m in ((40, 26, 'hang_01'), (120, 30, 'hang_02')):
+for a, d, m in ((40, 26, 'hang_01'), (120, 30, 'hang_01')):
     ceil(1, a, d, m, a, .8)
 
 # ------------------------------------------------------------------ 2 the landing: the basin at 222, passages 339/37/160/273
@@ -128,11 +130,11 @@ pol(2, 306, 60, 'repair', 5, y=0, s=1.22, lights=[((8, -12.5, 10.5), WARM, 40, 2
 pol(2, 100, 14, 'hang')
 pol(2, 250, 22, 'garland', 0)
 pol(2, 60, 12, 'garland', 14)
-for a, m, s in ((140, 'buttress_02', .75), (20, 'column_01', .72), (106, 'buttress_01', .85)):
+for a, m, s in ((140, 'buttress_01', .75), (20, 'column_01', .72), (106, 'buttress_01', .85)):
     rock(2, a, m, 0 if 'butt' in m or 'col' in m else -5, 0, s)
-for a, d, m, s in ((250, 66, 'spikes_01', 1), (205, 82, 'buttress_01', .9), (243, 88, 'buttress_02', .9), (196, 74, 'spikes_01', 1.2)):
+for a, d, m, s in ((250, 66, 'spikes_01', 1), (205, 82, 'buttress_01', .9), (243, 88, 'buttress_01', .9), (196, 74, 'spikes_01', 1.2)):
     pol(2, a, d, '@' + m, 0, s=s)
-for a, d, m in ((20, 40, 'hang_01'), (222, 74, 'hang_02'), (232, 58, 'hang_01')):
+for a, d, m in ((20, 40, 'hang_01'), (222, 74, 'hang_01'), (232, 58, 'hang_01')):
     ceil(2, a, d, m, a, .7)
 pol(2, 200, 34, '@rubble_01', 90)
 
@@ -167,9 +169,9 @@ put('floor', r['x'], r['z'], -37, y=floor(r['x'], r['z'], 14))
 for a, d, g, s in ((252, 65, 'cargo_02', 1.05), (345, 66, 'cargo_01', 1.2), (135, 62.5, 'cargo_02', 1)):
     b = math.radians(a)
     put(g, r['x'] + d * math.cos(b), r['z'] + d * math.sin(b), math.degrees(math.atan2(-math.cos(b), -math.sin(b))), s=s)
-for a, m, s in ((338, 'buttress_01', 1), (100, 'column_02', 1), (142, 'buttress_02', 1), (150, 'column_01', .85), (235, 'column_02', .9), (297, 'column_01', .9), (112, 'spikes_01', 1.3)):
+for a, m, s in ((338, 'buttress_01', 1), (100, 'column_01', 1), (142, 'buttress_01', 1), (150, 'column_01', .85), (235, 'column_01', .9), (297, 'column_01', .9), (112, 'spikes_01', 1.3)):
     rock(3, a, m, 0 if 'butt' in m or 'col' in m else -8, 0, s)
-for a, d, m in ((40, 50, 'hang_01'), (300, 50, 'hang_02'), (200, 48, 'hang_01'), (10, 30, 'hang_02')):
+for a, d, m in ((40, 50, 'hang_01'), (300, 50, 'hang_01'), (200, 48, 'hang_01'), (10, 30, 'hang_01')):
     ceil(3, a, d, m, a, .9)
 for a, d, t in ((113, 46, 0),):
     pol(3, a, d, '@rubble_01', t, s=[1.3, 1.3, .7] if a == 113 else 1)
@@ -196,26 +198,28 @@ for a, d, t in ((66, 38, 8), (318, 32, -20)):
 for a, d, g in ((252, 53, 'cargo_02'),):
     b = math.radians(a)
     put(g, r4['x'] + d * math.cos(b), r4['z'] + d * math.sin(b), math.degrees(math.atan2(-math.cos(b), -math.sin(b))), s=.95)
-for a, m, s in ((30, 'column_01', .7), (315, 'buttress_01', .8), (205, 'buttress_01', .75), (100, 'buttress_02', .7)):
+for a, m, s in ((30, 'column_01', .7), (315, 'buttress_01', .8), (205, 'buttress_01', .75), (100, 'buttress_01', .7)):
     rock(4, a, m, 1, 0, s)
-for a, d, m in ((30, 38, 'hang_01'), (260, 36, 'hang_02'), (320, 40, 'hang_01')):
+for a, d, m in ((30, 38, 'hang_01'), (260, 36, 'hang_01'), (320, 40, 'hang_01')):
     ceil(4, a, d, m, a, .65)
 
 # ------------------------------------------------------------------ 5 the boars: passage 93, veins 180 and 27
-pol(5, 264, 58, 'boarhouse', y=0, s=[1.12, 1.05, 1.08], lights=[((0, -10.5, 7.5), WARM, 40, 2.4), ((-22, 1.5, 8), WARM, 34, 1.7), ((22, 1.5, 8), WARM, 34, 1.7)])
+pol(5, 264, 58, 'boarhouse', y=0, s=[1.12, 1.05, 1.08], lights=[((0, -10.5, 7.5), WARM, 40, 2.6)])
 put('pit', D['rooms'][4]['x'], D['rooms'][4]['z'], 20, y=0)
-for a, d, s in ((315, 52, 1), (195, 53, .85), (50, 53, .9)):
+for a, d, s in ((315, 52, 1),):
     pol(5, a, d, 'fence', s=s)
 pol(5, 140, 55, 'stand', lights=[((-8, -9, 9), WARM, 38, 1.7)])
 pol(5, 341, 56, 'stand', s=.92, lights=[((-8, -9, 9), WARM, 38, 1.7)])
-pol(5, 64, 56, 'hay', 20)
+# the grandstands (R09): across the pen from the boars' house and beside it
+pol(5, 49, 56, 'tribune', y=0, s=[1.1, 1.1, 1.05], lights=[((0, -17, 11), WARM, 40, 2.4)])
+pol(5, 199, 56, 'tribune', y=0, lights=[((0, -17, 11), WARM, 40, 2.0)])
 r5 = D['rooms'][4]
 b = math.radians(330)
 pol(5, 5, 21, 'garland', 0)     # along the right side: nothing hangs before the house's skull
 pol(5, 90, 16, 'garland', 10)
-for a, m, s in ((300, 'column_01', .75), (168, 'buttress_01', .75), (45, 'buttress_02', .8), (8, 'buttress_01', .7)):
+for a, m, s in ((300, 'column_01', .75), (8, 'buttress_01', .7)):
     rock(5, a, m, 2, 0, s)
-for a, d, m in ((40, 40, 'hang_01'), (270, 38, 'hang_02'), (330, 40, 'hang_01')):
+for a, d, m in ((40, 40, 'hang_01'), (270, 38, 'hang_01'), (330, 40, 'hang_01')):
     ceil(5, a, d, m, a, .7)
 
 # ------------------------------------------------------------------ timber frames and rock arches where a passage is as wide as they are

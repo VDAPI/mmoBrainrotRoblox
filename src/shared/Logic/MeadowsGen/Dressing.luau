@@ -1,17 +1,15 @@
 --!strict
 -- W13-W14, part 2 (laki.md 1.2-1.4, 1.7): the props that tell each hunting ground's story and the missing details of
 -- the Meadows' landmarks. Decoration only: client detail and fine without collision, server shapes only where a thing
--- must be seen from afar (the frosted tower stump, the fallen lintel, the upper falls) or walked on (the boardwalk
+-- must be seen from afar (the frosted tower stump, the upper falls) or walked on (the boardwalk
 -- planks). Every spot keeps off roads, water, NPC places, quest objects and monster groups (Nature.isClear) and asks
 -- the trees to keep off it (Kit.keepClear, read by Nature.forest).
 --   * Frosted Watchtower (1.2): the tall side of the ruin raised to a 22-26 stud stump with a crown of frost, ice
 --     down the inner face, frost on the ground, a gate frame on the north with the thorned-petal crest over it, crows
 --     and a nest on top.
---   * Stone circle (1.2): the fallen lintel, one piece on the ground, one leaning on a stone.
 --   * Waterfall of Bear Ravine (1.2): the upper step where the brook falls off the border rocks onto the plateau,
 --     mist at both steps.
 --   * Rabbit Fields (1.4): a pasture fence with a gap the wolves broke, wattle knocked down at the vegetable plot.
---   * Wolf Hills: the pack's trodden trails between the dens.
 --   * Toad Pond: plank boardwalks on hummocks, Wit's nets on the shore, low mist over the water, snares and empty
 --     cages at the poachers' camps (also the pen in the Old Forest).
 --   * Merchant Road: the merchant's marked crates among the bandits' loot, the torn tarp with the same sign at Lucjan's
@@ -46,8 +44,6 @@ type BP = Kit.BP
 local STONE = { c = "#6E6A63", m = "Cobblestone" } -- the ruin's stone (TownGen/Outside ruin)
 local SNOW = { c = "#E6ECEF", m = "Snow" }
 local ICE = { c = "#BFD8E6", m = "Glacier" }
-local MERCHANT = { c = "#3E5A7A", m = "Fabric" } -- the merchant's tarp and sign (Landmarks.sunkenWagon)
-local MERCHANT_SIGN = { c = "#C9A45C", m = "SmoothPlastic" }
 local EARTH = { c = "#5A4A36", m = "Ground" }
 local DARK_EARTH = { c = "#3E3226", m = "Ground" }
 local WOOL = { c = "#E2DCCC", m = "Fabric" }
@@ -228,26 +224,6 @@ local function frostedTower(out: { Build })
 	bp:box(5.3, 0.3, 1.5, 0, 7.05, 0, o(SNOW, "fine", { col = false }))
 	crest(bp, 0, 8.5, -0.1, true)
 	bp:pop()
-	table.insert(out, b)
-end
-
--- Stone circle: the fallen lintel between the first two stones ----------------------------------------------
-
-local function fallenLintel(out: { Build })
-	local s = sites.stonecircle
-	local a = math.rad(20)
-	local lx, lz = math.cos(a) * 14.5, math.sin(a) * 14.5
-	local b = Kit.build("CircleLintel", "stonecircle", s.x + lx, s.z + lz, 70) -- local X along the ring
-	local bp = b.bp
-	local mossy = { c = "#6E7262", m = "Slate" }
-	bp:rbox(4.4, 1.4, 2.2, -1.6, Kit.gy(b, -1.6, 0) + 0.55, 0, 0, 8, 3, o(mossy, "shell", { q = true }))
-	bp:box(3.6, 0.2, 1.6, -1.6, Kit.gy(b, -1.6, 0) + 1.3, 0, o(Kit.moss, "fine", { col = false }))
-	-- the other half leans with one end on the ground towards the next stone
-	bp:rbox(3.8, 1.3, 2.1, 2.6, Kit.gy(b, 2.6, -1.2) + 1.6, -1.2, 0, 14, 32, o(mossy, "detail"))
-	for k = 1, 4 do
-		local px, pz = 0.6 + k * 0.4, 1.4 + (k % 2) * 0.5
-		bp:rbox(0.6, 0.4, 0.5, px, Kit.gy(b, px, pz) + 0.2, pz, k * 20, k * 50, 0, o(mossy, "fine", { col = false }))
-	end
 	table.insert(out, b)
 end
 
@@ -446,73 +422,6 @@ local function pastureFence(out: { Build })
 		)
 	end
 	table.insert(out, p)
-end
-
--- Wolf Hills: trodden trails of the pack between the dens -------------------------------------------------
-
-local TRAILS: { { { number } } } = {
-	-- (2026-12-24: round the enlarged Whispering Circle's plateau, Data/WorldModels whisper_circle)
-	{
-		{ -282, -244 },
-		{ -318, -236 },
-		{ -372, -234 },
-		{ -412, -202 },
-		{ -428, -156 },
-		{ -418, -104 },
-		{ -400, -70 },
-		{ -398, -48 },
-	},
-	{ { -396, -34 }, { -386, -4 }, { -362, 40 }, { -332, 80 }, { -306, 104 } },
-	-- from the Wolves' Lair (Data/WorldModels wolf_den: its gate) up to the trail over the saddle
-	{ { -365, 90 }, { -363, 70 }, { -362, 44 } },
-}
-
-local function wolfTrails(out: { Build })
-	for ti, pts in TRAILS do
-		local first = pts[1]
-		local b = Kit.build(`WolfTrail_{ti}`, "den", first[1], first[2], 0)
-		local bp = b.bp
-		local rng = bp.rng
-		local sinceKeep = 99
-		for i = 1, #pts - 1 do
-			local a, c = pts[i], pts[i + 1]
-			local seglen = math.sqrt((c[1] - a[1]) ^ 2 + (c[2] - a[2]) ^ 2)
-			local steps = math.floor(seglen / 3)
-			for k = 0, steps - 1 do
-				local t1, t2 = k / steps, (k + 1) / steps
-				local wobble = math.sin((i * 7 + k) * 0.7) * 1.2
-				local x1, z1 = a[1] + (c[1] - a[1]) * t1 + wobble, a[2] + (c[2] - a[2]) * t1
-				local x2, z2 = a[1] + (c[1] - a[1]) * t2 + wobble, a[2] + (c[2] - a[2]) * t2
-				local mx, mz = (x1 + x2) / 2, (z1 + z2) / 2
-				if
-					MeadowsTerrain.roadDistance(mx, mz) > 1
-					and MeadowsTerrain.streamDistance(mx, mz) > 4
-					and not MeadowsTerrain.isWater(mx, mz)
-					and MeadowsTerrain.slope(mx, mz, 2) < 0.8
-				then
-					local l1x, l1z = x1 - b.at.x, z1 - b.at.z
-					local l2x, l2z = x2 - b.at.x, z2 - b.at.z
-					bp:beam(
-						l1x,
-						Kit.gy(b, l1x, l1z) + 0.06,
-						l1z,
-						l2x,
-						Kit.gy(b, l2x, l2z) + 0.06,
-						l2z,
-						rng:float(1.3, 2),
-						o({ c = bp:jitter("#6E5E44", 0.08), m = "Ground" }, "detail", { col = false }),
-						0.12
-					)
-					sinceKeep += 3
-					if sinceKeep >= 9 then
-						keep(mx, mz, 3)
-						sinceKeep = 0
-					end
-				end
-			end
-		end
-		table.insert(out, b)
-	end
 end
 
 -- Toad Pond ---------------------------------------------------------------------------------------------
@@ -733,72 +642,6 @@ end
 
 -- Merchant Road -------------------------------------------------------------------------------------------
 
-local function markedCrate(bp: BP, x: number, y: number, z: number, s: number, yaw: number)
-	bp:push(x, y, z, 0, yaw, 0)
-	bp:box(s, s, s, 0, s / 2, 0, o(Palette.planks[2], "detail"))
-	bp:box(s * 0.55, s * 0.55, 0.08, 0, s * 0.55, -s / 2 - 0.05, o(MERCHANT, "fine", { col = false }))
-	bp:add(
-		"cyl",
-		0.06,
-		s * 0.28,
-		s * 0.28,
-		0,
-		s * 0.55,
-		-s / 2 - 0.1,
-		0,
-		90,
-		0,
-		o(MERCHANT_SIGN, "fine", { col = false })
-	)
-	bp:pop()
-end
-
-local function merchantGoods(out: { Build })
-	-- the merchant's crates among the bandits' loot (inside the palisade, by the sacks)
-	local c = sites.banditCamp
-	local b = Kit.build("StolenCrates", "camp", c.x - 26, c.z - 15, 0)
-	local bp = b.bp
-	markedCrate(bp, 0, Kit.gy(b, 0, 0), 0, 2.2, 12)
-	markedCrate(bp, 2.4, Kit.gy(b, 2.4, -0.8), -0.8, 2, -8)
-	markedCrate(bp, 0.6, Kit.gy(b, 0, 0) + 2.2, -0.2, 1.8, 30)
-	markedCrate(bp, -1.2, Kit.gy(b, -1.2, -3), -3, 1.8, 50)
-	-- a pried-open one with a bolt of the merchant's cloth spilling out
-	bp:rbox(
-		2,
-		0.25,
-		2,
-		-2.6,
-		Kit.gy(b, -2.6, 1.4) + 0.12,
-		1.4,
-		0,
-		20,
-		0,
-		o(Palette.planks[1], "detail", { col = false })
-	)
-	bp:rbox(0.9, 0.9, 2.8, -2.4, Kit.gy(b, -2.4, 1.6) + 0.45, 1.6, 0, 60, 0, o(MERCHANT, "fine", { col = false }))
-	table.insert(out, b)
-	-- Lucjan's wreck: the torn tarp with the same sign, thrown off the cargo
-	local w = sites.wagon
-	local tx, tz = Kit.toWorld(w.x, w.z, w.rot, 4.5, -2)
-	local t = Kit.build("WreckTarp", "wagon", tx, tz, w.rot + 20)
-	t.bp:rbox(4.2, 0.15, 3.2, 0, Kit.gy(t, 0, 0) + 0.25, 0, 6, 0, -4, o(MERCHANT, "detail", { col = false }))
-	t.bp:rbox(1.6, 0.6, 2.6, 1.5, Kit.gy(t, 1.5, 0) + 0.35, 0.2, 0, 10, 20, o(MERCHANT, "detail", { col = false }))
-	t.bp:add(
-		"cyl",
-		0.06,
-		1.2,
-		1.2,
-		-0.6,
-		Kit.gy(t, 0, 0) + 0.38,
-		0.2,
-		0,
-		0,
-		90,
-		o(MERCHANT_SIGN, "fine", { col = false })
-	)
-	table.insert(out, t)
-end
-
 -- Kobolds dig ditches on the road's verge (for ore and whatever falls off the carts): a trench, spoil, tools, their
 -- small green lantern on a stake.
 local DITCHES: { { number } } = { { 254, 356, -32 }, { 407, 336, 33 } }
@@ -951,7 +794,7 @@ local function rests(out: { Build })
 		Parts.barrel(g.bp, 3.2, Kit.gy(g, 3.2, 2.6), 2.6)
 		table.insert(out, g)
 	end
-	-- on the saddle of the Wolf Hills, south of the road, facing east over Crow Field
+	-- on the saddle south of the road, facing east
 	local s = Kit.build("SaddleBench", "milestone", -298, 52, 0)
 	if free(s.at.x, s.at.z, -4, 3) then
 		keep(s.at.x, s.at.z, 5)
@@ -1080,14 +923,11 @@ end
 
 function Dressing.all(out: { Build })
 	frostedTower(out)
-	fallenLintel(out)
 	upperFalls(out)
 	pastureFence(out)
-	wolfTrails(out)
 	boardwalks(out)
 	shoreNets(out)
 	poacherTraps(out)
-	merchantGoods(out)
 	koboldDitches(out)
 	goblinLoot(out)
 	rests(out)

@@ -235,7 +235,8 @@ T.describe("wikimap: ids the wiki links to", function()
 		for mapId, data in Areas.byMap do
 			local set = idsOf(mapId)
 			for _, a in data.areas do
-				T.expect(set[`area-{a.id}`]).toBe(true)
+				-- 2026-12-25: a ground on a land round the city (Data/Lands) lies outside its map's own picture
+				T.expect({ a.id, set[`area-{a.id}`] == true }).toEqual({ a.id, a.land == nil })
 			end
 			for _, c in data.caves do
 				T.expect(set[`cave-{c.cave}`]).toBe(true)
