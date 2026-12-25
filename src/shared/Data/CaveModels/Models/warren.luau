@@ -371,6 +371,65 @@ models.cave_warren_collapse_01 = {
 		{ -9.214, 3.895, -1, -6.216, 6.788, 9.161 },
 	},
 } :: any
+models.cave_warren_court_stand_01 = {
+	meshes = {
+		{
+			n = "cave_warren_court_stand_01_beczka__WoodPlanks",
+			part = "beczka",
+			c = { -0.216, -3.634, 3.2 },
+			s = { 31.996, 12.131, 10.2 },
+			color = "#7A5233",
+			m = "WoodPlanks",
+		} :: any,
+		{
+			n = "cave_warren_court_stand_01_belki__Wood",
+			part = "belki",
+			c = { -0.003, -3.912, 8.696 },
+			s = { 38.234, 14.019, 21.408 },
+			color = "#4A3122",
+			m = "Wood",
+		} :: any,
+		{
+			n = "cave_warren_court_stand_01_deski__WoodPlanks",
+			part = "deski",
+			c = { -0.522, -3.431, 4.699 },
+			s = { 35.437, 13.262, 7.202 },
+			color = "#8A6240",
+			m = "WoodPlanks",
+		} :: any,
+		{
+			n = "cave_warren_court_stand_01_ochra__Fabric",
+			part = "ochra",
+			c = { -0.004, -3.639, 9.13 },
+			s = { 32.109, 12.063, 14.78 },
+			color = "#C08A3C",
+			m = "Fabric",
+		} :: any,
+		{
+			n = "cave_warren_court_stand_01_ogien__Neon",
+			part = "ogien",
+			c = { 0, 0.047, 14 },
+			s = { 36.972, 3.404, 1.5 },
+			color = "#FFB35C",
+			m = "Neon",
+		} :: any,
+		{
+			n = "cave_warren_court_stand_01_szkarlat__Fabric",
+			part = "szkarlat",
+			c = { 0.001, -4.15, 9.97 },
+			s = { 32.119, 13.307, 16.46 },
+			color = "#8E2F28",
+			m = "Fabric",
+		} :: any,
+	},
+	collide = {
+		{ -7, -8.4, -1, 7, 3, 9 },
+		{ -13, -9, -1, -7, 2, 9 },
+		{ -18.8, -10.2, -1, -13, 0.8, 9 },
+		{ 7, -9, -1, 13, 2, 9 },
+		{ 13, -10.2, -1, 18.8, 0.8, 9 },
+	},
+} :: any
 models.cave_warren_eggs_01 = {
 	meshes = {
 		{
@@ -1000,6 +1059,81 @@ models.cave_warren_ore_pile_01 = {
 		{ 0.744, 1.626, -1, 1.735, 2.609, 4.374 },
 		{ -1.224, 1.628, -1, -0.263, 2.621, 3.426 },
 	},
+} :: any
+models.cave_warren_palisade_01 = {
+	meshes = {
+		{
+			n = "cave_warren_palisade_01_belki__Wood",
+			part = "belki",
+			c = { 0.132, -3.193, 10.188 },
+			s = { 52.624, 11.353, 26.509 },
+			color = "#4A3122",
+			m = "Wood",
+		} :: any,
+		{
+			n = "cave_warren_palisade_01_deski__WoodPlanks",
+			part = "deski",
+			c = { -0.402, -3.161, 9.581 },
+			s = { 53.567, 11.33, 24.199 },
+			color = "#8A6240",
+			m = "WoodPlanks",
+		} :: any,
+		{
+			n = "cave_warren_palisade_01_deski_c__WoodPlanks",
+			part = "deski_c",
+			c = { 20.944, -2.792, 15.748 },
+			s = { 9.756, 9.162, 7.537 },
+			color = "#5A4232",
+			m = "WoodPlanks",
+		} :: any,
+		{
+			n = "cave_warren_palisade_01_farba_c__WoodPlanks",
+			part = "farba_c",
+			c = { 9.102, -3.901, 17.929 },
+			s = { 27.493, 5.988, 11.009 },
+			color = "#A8463A",
+			m = "WoodPlanks",
+		} :: any,
+		{
+			n = "cave_warren_palisade_01_farba_n__WoodPlanks",
+			part = "farba_n",
+			c = { -2.075, -2.105, 10.772 },
+			s = { 47.504, 9.993, 21.604 },
+			color = "#3F6A8A",
+			m = "WoodPlanks",
+		} :: any,
+		{
+			n = "cave_warren_palisade_01_kolo__Wood",
+			part = "kolo",
+			c = { -0.085, -2.075, 9.765 },
+			s = { 48.016, 11.348, 24.57 },
+			color = "#A8632F",
+			m = "Wood",
+		} :: any,
+		{
+			n = "cave_warren_palisade_01_ogien__Neon",
+			part = "ogien",
+			c = { 1.552, -4.103, 10.775 },
+			s = { 35.904, 5.736, 13.75 },
+			color = "#FFB35C",
+			m = "Neon",
+		} :: any,
+		{
+			n = "cave_warren_palisade_01_zloto__Metal",
+			part = "zloto",
+			c = { -1.345, -4.104, 12.975 },
+			s = { 39.33, 5.608, 19.85 },
+			color = "#DDB24E",
+			m = "Metal",
+		} :: any,
+	},
+	collide = {
+		{ 11.843, -2.521, -1, 26.113, 0.479, 13.997 },
+		{ -27.157, -2.521, -1, -12.157, 0.479, 13.828 },
+		{ -24.117, -7.693, -1, -15.158, -5.521, 4.3 },
+		{ -21.157, -5.509, -1, -18.621, -2.521, 8.351 },
+	},
+	fires = { { -15.8, -6.4, 4 } },
 } :: any
 models.cave_warren_pit_props_01 = {
 	meshes = {

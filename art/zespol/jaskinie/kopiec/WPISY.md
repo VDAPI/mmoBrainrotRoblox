@@ -45,3 +45,16 @@
 - **Nazwy:** trzy siatki `pajeczyna__SmoothPlastic` są teraz `pajeczyna__Fabric` (gra i tak daje im Fabric); `build.py` pilnuje 50 znaków.
 - **`lod: fine`** (lista `FINE` w `layout.py`): płaskie, małe i wiszące bez kolizji. Budżet: 436 siatek, 331 bez `fine`, 59 948 trójkątów unikalnych.
 - **Do zrobienia przez scalającego:** import paczki `cave_pack_warren_01.glb` od nowa; obraz minimapy (przeniesiona wnęka; eksport wiki `--check` aktualny).
+
+## Druga strona sal (R09, gałąź `kopiec-r09`)
+- **Sala 1, wyjście:** nowy model `palisade` w osi portalu wyjścia (-284.85, 0; obrót 90): brama 22 × 18,4 st. w świetle z koroną szefa na szyldzie,
+  ostrokół od ściany do ściany, budka strażnika na palach, kosz ognia i beczka. Dwa ciepłe światła. Zastępuje klocki generatora `JunkDoorway` (dopisane do listy w
+  `cave_models.py`) i słoik `jar_post`.
+- **Sala 4, wejście:** nowy model `court_stand` (trybuna dworu: trzy rzędy ław po łuku, sztandary z koroną, tarcze, bęben) po obu stronach bramy: 159° i 232°,
+  każda z jednym światłem. Rama przejścia (`beam_arch`) stoi teraz przy samym wylocie, oba słupy na wierzchu. Zdjęte: skała 160° i stos łupu 256°.
+- **Światła sali 4** nadal pięć: dwa z kołowrotu w szybie przeszły na trybuny.
+- **Oszczędności:** `column_02`, `buttress_02`, `spikes_02`, `hang_02` zamienione na bliźniaki, których ta jaskinia i tak używa; zdjęta skała 130° w sali 1 i 40°
+  w sali 5; `anchors.py`: dwie nitki przy końcu liny zamiast trzech (3552 trójkąty).
+- **`cavespots --check`** zgłasza 3 razy „bad”: pudełko obwiedni łukowych trybun i prosta linia korytarza obok krętego wylotu. Kolizja ręczna (`BOXES`)
+  zostawia rdzeń wolny, test dróg przechodzi.
+- **Budżet:** 439 siatek, 334 bez `fine`, 59 971 trójkątów unikalnych. **Do importu od nowa:** `cave_pack_warren_01.glb`.
