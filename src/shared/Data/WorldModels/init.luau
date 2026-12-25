@@ -949,7 +949,7 @@ table.insert(PLACEMENTS, {
 		{ x = 46, y = -35, rIn = 17, rOut = 25, h = 3, material = "Sand" },
 		-- the beach falls to the water between the hull's halves: their holds' floors stay over the sand (audit 2026-12-23)
 		{ x = 3, y = -15, rIn = 8, rOut = 13, h = 2.1, material = "Sand" },
-		{ x = 29, y = -14, rIn = 8, rOut = 13, h = 1.6, material = "Sand" },
+		{ x = 29, y = -14, rIn = 8, rOut = 13, h = 1.1, material = "Sand" },
 		{ x = 21, y = -9, rIn = 8, rOut = 12, h = 0.8, material = "Sand" },
 		{ x = 13, y = -4, rIn = 8, rOut = 13, h = 0, material = "Sand" },
 		{ x = -12, y = 1, rIn = 11, rOut = 18, h = 0.2, material = "Sand" },

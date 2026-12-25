@@ -193,15 +193,6 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "smuggler_wreck",
-		set = "wild",
-		pieces = {
-			{ piece = "lodz", at = { -33.1, -66.4 }, yaw = 160 },
-			{ piece = "muszla", at = { -43.2, -14.3 }, yaw = 45 },
-			{ piece = "lup", at = { 75.6, -56.2 }, yaw = 235 },
-		},
-	},
-	{
 		place = "fieldwatch_kupiecka", -- the meadow beyond the Merchant Gate (Data/Town/merchantMeadow)
 		set = "wild",
 		pieces = {
