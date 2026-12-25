@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(sys.argv[1])); half, st, F, C = D['half'], D['step'], D['floor'], D['ceiling']
 R = {r['i']: r for r in D['rooms']}
 FINE = {'floes', 'crack', 'prints', 'treasure', 'druse', 'icicles', 'spill', 'ledge', 'scales'}  # low graphics leave them out (never a model with lights)
-TEAL, VIOLET, DAY, WARM, ROSE, DEEP = '#4FD6EC', '#8F66FF', '#B8DCF2', '#FFB35C', '#E29AFF', '#3F8CE0'
+TEAL, VIOLET, DAY, WARM, ROSE, DEEP, PALE = '#4FD6EC', '#8F66FF', '#B8DCF2', '#FFB35C', '#E29AFF', '#3F8CE0', '#A9C6D2'
 OUT = []
 W, E, N, S = 90, -90, 0, 180  # rot of a model standing at that wall, facing the room (W = the wall with the smallest x)
 
@@ -18,6 +18,13 @@ def ceil(x, z):
     i, j = round((x + half) / st), round((z + half) / st); return C[j][i] if F[j][i] is not False else None
 
 
+# the Crystal Hall's own colours for models that stand in other rooms too: calm grey-blue ice, so the heart is the brightest thing in it (NEAR: at the way in, before the camera)
+HALL = {'navy': ['#1E2D3A', 'Ice'], 'deep': ['#2C4150', 'Ice'], 'mid': ['#4B6574', 'Ice'], 'light': ['#5A7685', 'Ice'], 'edge': ['#7F9AA6', 'Ice'], 'violet': ['#4A4470', 'Ice'], 'lilac': ['#6F6A94', 'Ice'], 'cliffr': ['#4A5A68', 'Glacier']}
+NEAR = {**HALL, 'mid': ['#3A4F5D', 'Ice'], 'light': ['#435967', 'Ice'], 'edge': ['#5B7280', 'Ice'], 'violet': ['#38385A', 'Ice'], 'lilac': ['#504E72', 'Ice']}
+FLOOR = {'deep': ['#364A58', 'Ice'], 'mid': ['#364A58', 'Ice'], 'glow': ['#2F6478', 'Neon']}
+PAINT = [None]
+
+
 def put(glb, x, z, rot=0, s=1, lights=(), y=None, hang=False, fine=False):
     fine = fine or glb.startswith('cluster') and not isinstance(s, list) and s < 1.25  # the small druses
     if y is None:
@@ -27,6 +34,8 @@ def put(glb, x, z, rot=0, s=1, lights=(), y=None, hang=False, fine=False):
     e = {'glb': f'art/zespol/jaskinie/serce/cave_heart_{glb if glb[-1].isdigit() else glb + "_01"}.glb', 'p': [round(x, 2), round(y, 2), round(z, 2)], 'rot': round((rot + 180) % 360 - 180, 2), 's': s}
     if glb in FINE or fine:
         e['lod'] = 'fine'
+    if PAINT[0] and not glb.startswith(('colossus', 'heart', 'vault')):
+        e['paint'] = FLOOR if glb in ('floes', 'crack') else NEAR if x < -190 else PAINT[0]
     if lights:
         e['lights'] = [{'p': list(p), 'c': c, 'range': r, 'b': b} for p, c, r, b in lights]; assert glb not in FINE, glb
     OUT.append(e)
@@ -48,9 +57,10 @@ put('mouth_02', -289, 0, E, [1.1, 1, 1.12], [((-6, -14, 26), DAY, 46, 1.7)])
 put('icicles', -350, -13, 5, .8, hang=True); put('icicles', -322, 13, 175, .8, hang=True)
 
 # 2 the Crystal Hall ------------------------------------------------------------------------------------------------
-for b, d, g, l, t in ((37, 93, 'colossus', TEAL, 12), (323, 93, 'colossus_02', TEAL, -12), (143, 92, 'colossus_03', VIOLET, -4), (217, 91, 'colossus_04', TEAL, 6)):
-    ring(g, 2, b, d, t, 1.14, [((0, -25, 15), l, 54, 2.2)])
-put('heart', -135, 0, 0, 1, [((0, -2, 13), VIOLET, 60, 2.4)], y=0)
+PAINT[0] = HALL
+for b, d, g, l, t in ((37, 93, 'colossus', PALE, 12), (323, 93, 'colossus_02', PALE, -12), (143, 92, 'colossus_03', PALE, -4), (217, 91, 'colossus_04', PALE, 6)):
+    ring(g, 2, b, d, t, 1.14, [((0, -25, 15), l, 40, 2.3 if b in (37, 323) else 1.2)])
+put('heart', -135, 0, 0, 1, [((0, -2, 13), VIOLET, 60, 2.6)], y=0); put('vault', -135, 0, 0, 1, y=0)
 put('mouth', -47, 0, E, [1.15, 1, 1.45]); put('mouth_02', -148.5, 91, S, [1.13, 1, 1.02]); put('mouth', -148.5, -91, N, [1.06, 1, 1.02]); put('mouth_02', -229, 0, W, [1.15, 1, 1.15])
 for b, s in ((73, .95), (285, .92)):
     ring('grove', 2, b, 88, s=s)
@@ -64,6 +74,8 @@ for x, z in ((-104, 34), (-170, 26)):
 for b in (37, 143, 217, 323):
     ring('crack', 2, b, 67, turn=-b % 9 * 4 - 10, y=.24)
 put('floes', -104, 36, 20, 1.2); put('floes', -168, -30, 80, 1.1, y=0); put('floes', -98, -34, 140, 1.1); put('floes', -172, 34, 10, 1.1)
+
+PAINT[0] = None
 
 # 3 the Hatchery ----------------------------------------------------------------------------------------------------
 put('nest', -148.5, -306.5, N, [2.15, 1.3, 2.0], [((0, -14, 9.5), ROSE, 40, 2.8)], y=4)
@@ -125,6 +137,7 @@ put('mouth_02', 268, 0, W, [1.12, 1, 1.15]); put('strata', 289, -48, N + 12, .95
 
 # frozen overhangs high on the bare walls -------------------------------------------------------------------------------
 for room, d, L in ((2, 84, ((72, 34), (288, 33), (180, 36))), (4, 60, ((180, 26),)), (7, 66, ((60, 33), (300, 33)))):
+    PAINT[0] = HALL if room == 2 else None
     for b, y in L:
         ring('ledge', room, b, d, y=y)
 
