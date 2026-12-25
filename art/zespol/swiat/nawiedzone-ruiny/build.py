@@ -1628,11 +1628,11 @@ def dance():
     boxM('k_mid', M, (0, 0.3, 0.95), (6.2, 2.4, 0.6))
     boxM('belki', M, (0, 0.55, 5.0), (4.6, 0.5, 8.0))
     prism('belki', [(2.3 * math.cos(q), 2.3 * math.sin(q)) for q in [k * math.pi / 8 for k in range(9)]], 0.5, M @ Matrix.Translation((0, 0.55, 8.9)))
-    pts = [(-1.75, 1.7), (1.75, 1.7)] + [(1.75 * math.cos(q), 8.9 + 1.75 * math.sin(q)) for q in [k * math.pi / 8 for k in range(9)]]
-    hub = (0.45, 6.1)
+    pts = [(-1.75, 1.7), (-0.5, 1.7), (1.75, 1.7), (1.75, 4.2)] + [(1.75 * math.cos(q), 8.9 + 1.75 * math.sin(q)) for q in [k * math.pi / 8 for k in range(9)]] + [(-1.75, 4.9)]
+    hub = (0.8, 7.0)        # well off the middle: a star of cracks, never two crossed lines
     for k in range(len(pts)):       # the glass in shards round the crack; three have fallen out
         p, q = pts[k], pts[(k + 1) % len(pts)]
-        if k in (3, 8):
+        if k in (5, 10):
             continue
         c = ((p[0] + q[0] + hub[0]) / 3, (p[1] + q[1] + hub[1]) / 3)
         tri = [(v[0] + (c[0] - v[0]) * 0.05, v[1] + (c[1] - v[1]) * 0.05) for v in (p, q, hub)]
@@ -1722,7 +1722,7 @@ def arcade():
         block('k_light', [Vector((wx + r * math.cos(a), wy + r * math.sin(a), h)) for h in (z + 1.5, z + 1.8) for a, r in ((a1, 1.45), (a0, 1.45), (a0, 2.4), (a1, 2.4))], True)
     cyl('mrok', (wx, wy, z - 0.2), 1.6, 0.9, 9, 1.6)
     for sx in (-1, 1):
-        beam('belki', (wx + sx * 1.9, wy, z + 1.6), (wx + sx * 1.8, wy, z + 6.0), 0.36)
+        beam('belki', (wx + sx * 1.9, wy, z + 1.6), (wx + sx * 1.8, wy, z + 7.0), 0.36)
     pole('belki2', (wx - 2.1, wy, z + 4.2), (wx + 2.1, wy, z + 4.2), 0.24, 6)
     for sy in (-1, 1):
         hull('dachowka', [(wx + sx * 2.7, wy + sy * d, zz_) for sx in (-1, 1) for d, zz_ in ((0.0, z + 7.1), (0.0, z + 6.9), (1.9, z + 5.7), (1.9, z + 5.5))])
