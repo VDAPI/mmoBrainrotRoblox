@@ -81,9 +81,6 @@ local SITES: { [string]: Site } = {
 	salamanderSprings = { x = -618.5, z = 180, rot = 12 },
 	-- Desert Tombs
 	pyramid = { x = 610, z = 178, rot = 0 }, -- stepped pyramid with a turquoise entrance
-	-- sunken courtyard with sarcophagi (R11: Grobowce Pustyni, Data/WorldModels desert_tombs: the model's origin, the
-	-- forecourt; the sunken avenue's mouth west to the arrival, the great tomb east; 2026-12-23: enlarged, 450, 178 before)
-	courtyardWest = { x = 480, z = 163, rot = 90 },
 	courtyardEast = { x = 724, z = 214, rot = 0 }, -- sunken courtyard with altars
 	rockTombs = { x = 520, z = 286, rot = 0 }, -- tombs carved in the scarp under the dunes
 	-- 2026-12-23 (prepared): Gniazda Skorpionów (Data/WorldModels scorpion_nests), the way in to the north
@@ -302,6 +299,20 @@ local data: Types.MapAreas = {
 		-- prepared: salamander_springs
 		-- 2026-12-23 (prepared): from the town's road to the Salamander Springs (Data/WorldModels salamander_springs)
 		{ points = { -637, 81, -634.2, 94.4 }, width = 8, material = "Ground" },
+		-- 2026-12-25: the two ways out to the land east of the square (Data/Lands/emberlands roads 1 and 3), over its edge at
+		-- x 976 on that land's own lines: the main road south of the Forge Mountain ...
+		{
+			-- stylua: ignore
+			points = { 600, 0, 632, 84, 686, 156, 760, 212, 860, 236, 976, 236, 1040, 236 },
+			width = 14,
+			material = "Pavement",
+		},
+		-- ... and the old royal road north of it, on east from where it ends in the crags
+		{
+			points = { 590, -310, 664, -272, 770, -254, 880, -276, 976, -300, 1040, -304 },
+			width = 14,
+			material = "Pavement",
+		},
 	},
 	lakes = {
 		{ x = -560, z = 612, r = 24 }, -- the last pond of the oasis
@@ -366,7 +377,6 @@ local data: Types.MapAreas = {
 		-- prepared: basilisk_lair
 		at("basiliskDen", 107), -- 2026-12-23 (prepared): the lair's columns (30 round the old pit)
 		at("pyramid", 46), -- (its walls end 38 out; 2026-12-23: 56 before, the enlarged tombs reach to 47)
-		at("courtyardWest", 134), -- R11: the desert tombs' model (Data/WorldModels desert_tombs)
 		at("lavaBridge", 119), -- R11: the lava forge's model (Data/WorldModels lava_forge)
 		at("courtyardEast", 40),
 		at("rockTombs", 30),
@@ -478,34 +488,6 @@ local data: Types.MapAreas = {
 			decor = "crags",
 			packs = { homePacks = 7, patrols = 4, size = { 5, 8 }, pause = { 6, 12 } }, -- PLAN §11
 		},
-		{
-			id = "ashen_ashroad",
-			nameKey = "area.ashen_ashroad",
-			lv = { 61, 69 }, -- S93: 67 -> 69 (a second hunting ground on 68-69)
-			kinds = { "basilisk", "wyvern" },
-			mix = { basilisk = 0.6, wyvern = 0.4 },
-			rect = { 0, -300, 500, -80 },
-			groups = 4,
-			profile = "gold", -- S33: robbed caravans along the road
-			arrive = { x = 63, z = -87 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
-			landmark = { x = SITES.kingsAvenue.x, z = SITES.kingsAvenue.z },
-			decor = "royalroad",
-			packs = { homePacks = 5, patrols = 3, size = { 4, 8 }, pause = { 6, 12 } }, -- PLAN §11
-		},
-		{
-			id = "ashen_tombs",
-			nameKey = "area.ashen_tombs",
-			lv = { 66, 70 },
-			kinds = { "desertMummy", "basilisk" },
-			mix = { desertMummy = 0.65, basilisk = 0.35 },
-			-- (2026-12-23: from 40 north to the edge of the ash road's ground: the enlarged tombs' model takes a third of it)
-			rect = { 340, -76, 780, 280 },
-			groups = 5,
-			arrive = { x = 346, z = 185 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
-			landmark = { x = SITES.pyramid.x, z = SITES.pyramid.z },
-			decor = "necropolis",
-			packs = { homePacks = 5, patrols = 3, size = { 5, 8 }, pause = { 6, 12 } }, -- PLAN §11
-		},
 	},
 	-- S134i: Elite II hideouts, the bone pits (Logic/WorldGen/Lairs "bonepit"); places picked off roads, lava, water,
 	-- buildings and every area group (no group moved), facing the nearest road.
@@ -539,20 +521,6 @@ local data: Types.MapAreas = {
 			guards = { "basilisk", "wyvern" },
 			guardGroups = 3,
 			nodes = { "vein_mithril", "vein_silver", "bush_firebloom" },
-			theme = "bonepit",
-		}),
-		-- a fallen-in grave west of the pyramid (2026-12-23: moved into the desert tombs' model, its circle is the model's;
-		-- 546, 112 before)
-		WorldModels.hideout("ashen", "desert_tombs", {
-			id = "ashen_sunkengrave",
-			nameKey = "lair.ashen_sunkengrave.name",
-			area = "ashen_tombs",
-			rot = 275,
-			lv = { 67, 69 },
-			elite2 = "desertMummy",
-			guards = { "desertMummy", "basilisk" },
-			guardGroups = 3,
-			nodes = { "vein_mithril", "bush_firebloom" },
 			theme = "bonepit",
 		}),
 	},

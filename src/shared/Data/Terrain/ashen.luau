@@ -188,6 +188,7 @@ local spires: { Types.Spire } = {
 -- { x, z, r, height, width } (Logic/MapRim Config).
 local rim = {
 	seed = 46,
+	half = 976, -- (the outline runs out onto the land in the east; the square stays)
 	outline = {
 		-- west, from the south: layered escarpments, two slot canyons behind a rib
 		{ -860, 860 },
@@ -240,24 +241,36 @@ local rim = {
 		{ 600, -836 },
 		{ 670, -810 },
 		{ 760, -790 },
-		{ 830, -720 },
-		{ 852, -610 },
-		{ 845, -500 },
-		{ 862, -400 },
-		{ 850, -300 },
-		{ 830, -200 },
+		{ 830, -725 },
+		{ 858, -650 },
+		-- 2026-12-25: open onto the land east of the square (Data/Lands/emberlands): the outline runs out past the square's
+		-- edge (x 976), and where it crosses it both grounds have the same points and no noise, so their walls meet. Between
+		-- the two gaps stands the Forge Mountain with Deepforge's gate, a massif reaching over the edge
+		{ 912, -610 },
+		{ 976, -610 },
+		{ 1040, -610 },
+		{ 1110, -610 },
+		{ 1110, -190 },
+		{ 1040, -190 },
+		{ 976, -190 },
+		{ 912, -190 },
+		{ 850, -166 },
 		{ 808, -90 },
 		-- Deepforge in the Forge Mountain
 		{ 790, -40 },
 		{ 772, 0 },
 		{ 790, 40 },
-		-- east and south-east: the dune sea climbs into towering dunes
-		{ 810, 100 },
-		{ 845, 200 },
-		{ 865, 300 },
-		{ 885, 410 },
-		{ 915, 530 },
-		{ 930, 660 },
+		{ 808, 100 },
+		{ 850, 160 },
+		{ 912, 180 },
+		{ 976, 180 },
+		{ 1040, 180 },
+		{ 1110, 180 },
+		{ 1110, 690 },
+		{ 1040, 690 },
+		{ 976, 690 },
+		{ 918, 694 },
+		-- the south-east: the dune sea climbs into towering dunes
 		{ 905, 780 },
 		{ 840, 885 },
 		-- south
@@ -296,6 +309,10 @@ local rim = {
 		{ -560, -752, 70, 6 },
 		{ 420, -752, 70, 6 },
 		{ 752, 0, 70, 6 },
+		{ 976, -610, 110 },
+		{ 976, -190, 90 },
+		{ 976, 180, 90 },
+		{ 976, 690, 110 },
 	},
 	moods = {
 		{ 740, 640, 340, 0.55, 3.2 },
@@ -379,8 +396,8 @@ local shape: Types.Shape = {
 		},
 		-- the sand plateau of the dunes: a scarp over the necropolis (north), gentle towards the ruins (west)
 		{
-			poly = { 300, 300, 420, 292, 560, 286, 700, 290, 900, 296, 900, 900, 300, 900 },
-			cliff = { 50, 7, 7, 7, 7, 60, 60 },
+			poly = { 300, 300, 420, 292, 560, 286, 700, 290, 860, 300, 1140, 330, 1140, 900, 300, 900 },
+			cliff = { 50, 7, 7, 7, 12, 60, 60, 60 },
 			y = DUNES_Y,
 			noise = 0.8,
 		},

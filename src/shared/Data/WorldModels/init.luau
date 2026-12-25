@@ -1164,10 +1164,12 @@ table.insert(PLACEMENTS, {
 	-- II (Data/Areas/ashen ashen_sunkengrave) lies on the open ground north of the avenue
 	scale = 1.48,
 	model = "world_desert_tombs_01",
+	-- 2026-12-25: on the Wastes' land Kraina Żaru (Data/Lands/emberlands)
 	map = "ashen",
+	land = "emberlands",
 	role = "camp",
-	at = { x = 480, z = 163 }, -- Data/Areas/ashen sites.courtyardWest: the forecourt's middle
-	rot = 90, -- the avenue's mouth (Blender -Y) west to the area's arrival, the great tomb east
+	world = { x = 3326, z = -1630 }, -- its sites.greatTombs: the forecourt's middle
+	rot = 0, -- the avenue's mouth (Blender -Y) north to the tomb road, the great tomb south
 	ground = {
 		samples = { { 0, 0 }, { -40, -30 }, { 40, -30 }, { 0, -80 }, { -40, 30 }, { 40, 30 }, { 0, 50 } },
 		sink = 0,
@@ -1190,8 +1192,7 @@ table.insert(PLACEMENTS, {
 	},
 	clear = 90,
 	persistent = false,
-	replacesBuilds = { "courtyardWest", "ProcessionAvenue" },
-	sites = { "courtyardWest" },
+	sites = { "greatTombs" },
 	camp = {
 		area = "ashen_tombs",
 		kind = "desertMummy",

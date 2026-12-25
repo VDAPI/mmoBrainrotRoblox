@@ -192,6 +192,7 @@ export type Dunes = {
 	valley: number,
 	wander: number,
 	material: string?,
+	ragged: number?, -- 2026-12-25: the field's edge wanders by so many studs (nil: straight)
 }
 
 -- Table mountain with a flat top at `top` (absolute), near-vertical walls `cliff` studs wide (6-12), a ragged

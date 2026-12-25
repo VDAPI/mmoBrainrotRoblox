@@ -23,6 +23,7 @@ local LandDefs: { [string]: Def } = {
 	foothills = require("./Lands/foothills") :: any,
 	banditlands = require("./Lands/banditlands") :: any,
 	oldwood = require("./Lands/oldwood") :: any,
+	emberlands = require("./Lands/emberlands") :: any,
 }
 
 return table.freeze(LandDefs)

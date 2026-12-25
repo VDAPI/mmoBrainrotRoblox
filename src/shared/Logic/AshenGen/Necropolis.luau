@@ -76,6 +76,8 @@ local function guardian(bp: Kit.BP, x: number, y: number, z: number, yaw: number
 	bp:pop()
 end
 
+Necropolis.guardian = guardian -- (also on the Wastes' land, Logic/LandGenEmberlands)
+
 local function procession(env: Env.Env, out: { Build })
 	local ctx = env.ctx
 	local x, z = 603, 66
@@ -189,7 +191,6 @@ end
 function Necropolis.all(env: Env.Env, out: { Build })
 	pyramid(env, out)
 	procession(env, out)
-	courtyard(env, out, "courtyardWest")
 	courtyard(env, out, "courtyardEast")
 	rockTombs(env, out)
 	local d = env.T.shape.plateaus[2]
