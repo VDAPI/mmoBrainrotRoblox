@@ -15,6 +15,7 @@ local BossStyles = require("./BossStyles")
 local VaelgrathStyle = require("./VaelgrathStyle")
 
 local GargoyleStyle = require("./MonsterStyles/Gargoyle") :: any
+local IceWraithStyle = require("./MonsterStyles/IceWraith") :: any
 local SalamanderStyle = require("./MonsterStyles/Salamander") :: any
 local WyvernStyle = require("./MonsterStyles/Wyvern") :: any
 
@@ -102,7 +103,7 @@ export type Style = {
 	procedural: { [string]: any }?,
 	-- a floating spirit on its bones (Logic/SpiritMotion): bob (leg lengths) and bobHz, sway (rad) and swayHz, lean (rad
 	-- at `speed` studs/s) and leanLag (s), flicker { mid, amplitude, Hz } of the look's fade, trail (the specter's robe:
-	-- pitch and roll gains, lag and lag2 of its halves, flutter)
+	-- pitch and roll gains, lag and lag2 of its halves, flutter; or a robe of `chains`, see Logic/SpiritMotion)
 	spirit: { [string]: any }?,
 	boss: BossLayer?, -- a boss's weight, stances and roars (Data/BossStyles)
 }
@@ -3961,8 +3962,9 @@ for id, style in BossStyles.STYLES do
 	STYLES[id] = style :: any
 end
 
--- the kinds given a skeleton on 2026-12-23 (the gargoyle: 2026-12-25), a file each
-for id, made in { salamander = SalamanderStyle, gargoyle = GargoyleStyle } :: { [string]: any } do
+-- the kinds given a skeleton on 2026-12-23 (the gargoyle, the ice wraith: 2026-12-25), a file each
+local MADE: { [string]: any } = { salamander = SalamanderStyle, gargoyle = GargoyleStyle, iceWraith = IceWraithStyle }
+for id, made in MADE do
 	STYLES[id] = made
 end
 STYLES.wyvernRegular = WyvernStyle(REGULAR_WYVERN)
