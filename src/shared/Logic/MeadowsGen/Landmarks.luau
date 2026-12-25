@@ -5,6 +5,7 @@
 
 local Areas = require("../../Data/Areas/meadows")
 local AreaTypes = require("../../Data/Areas/Types")
+local FarmBuild = require("../FarmBuild")
 local Kit = require("./Kit")
 local MeadowsTerrain = require("../MeadowsTerrain")
 local Nature = require("./Nature")
@@ -119,6 +120,77 @@ local function mill(out: { Build })
 	Kit.life("smokePlume", px, py, pz, 2)
 end
 
+-- 2026-12-25 (owner: what grows hides the monsters): the Crows' Field's standing grain was 4-8 studs tall, over the crows,
+-- boars and riders in it. Its model leaves the grain out (Data/WorldModels crow_field_grain `leave`); where it stood lies
+-- stubble under a stud tall: a map of 8 x 12 cells from CROW_AT (map x, z), "#" grain (off the plazas, the Elite's place and
+-- the solid things), drawn in strips of up to three cells like the city's fields (Logic/FarmBuild).
+local CROW_AT = { x = -144, z = -132 }
+local CROW_CELL = { x = 8, z = 12 }
+local CROW_GRAIN = {
+	"..........##########................",
+	"............####..#....##.....##....",
+	"...............#..########....#..##.",
+	"................#########...###..##.",
+	"....#.........#..####....#.#........",
+	".#.#..........#######...............",
+	"..........#.........................",
+	"..................................#.",
+	"..........................#.........",
+	"........................####.....#..",
+	".........................##.........",
+	"......#.....##...........#......#...",
+	".......###..#####...................",
+	"......#..#######....................",
+	"......########......................",
+	"..........###.......................",
+	"...........#..###....##..#..........",
+	"...........#..####.....#..#.........",
+	"................#......#####........",
+	"....................................",
+}
+
+local function crowStubble(out: { Build })
+	local s = sites.crowOak
+	local b = Kit.build("CrowStubble", "field", s.x, s.z, 0)
+	local straw = o({ c = "#B49A5E", m = "Grass" }, "detail", { col = false, q = false, jitter = 0.06 })
+	straw.shadow = false
+	local function gy(lx: number, lz: number): number
+		return Kit.gy(b, lx, lz)
+	end
+	for j, row in CROW_GRAIN do
+		local z = CROW_AT.z + (j - 0.5) * CROW_CELL.z
+		local from: number? = nil
+		for i = 1, #row + 1 do
+			local x = CROW_AT.x + (i - 1) * CROW_CELL.x
+			local grain = string.sub(row, i, i) == "#"
+				and MeadowsTerrain.roadDistance(x + 4, z) > 7
+				and MeadowsTerrain.streamDistance(x + 4, z) > 7
+			if from and (not grain or x - from >= 3 * CROW_CELL.x) then
+				local ax, bx, lz = from - s.x, x - s.x, z - s.z
+				local g0, g1 = gy(ax, lz), gy(bx, lz)
+				-- none over a hump or a hollow, where a flat strip would stand up out of the ground
+				local even = true
+				for k = 0, 4 do
+					for v = -1, 1 do
+						local g = gy(ax + (bx - ax) * k / 4, lz + v * 5.2)
+						even = even and math.abs(g - g0 - (g1 - g0) * k / 4) < 1
+					end
+				end
+				if even then
+					FarmBuild.lay(b.bp, "field:stubble", ax, lz, bx, lz, gy, 0.3, 5.2, nil, 0.94)
+					b.bp:beam(ax, g0 + 0.3, lz, bx, g1 + 0.3, lz, 10.4, straw, 0.9)
+					b.bp:endKit()
+				end
+				from = nil
+			end
+			if grain and not from then
+				from = x
+			end
+		end
+	end
+	table.insert(out, b)
+end
+
 -- Withered wheat fields around the mill (rows of dry stalks, client detail) and scarecrows with crows.
 local function fields(out: { Build })
 	local s = sites.mill
@@ -144,7 +216,11 @@ local function fields(out: { Build })
 					and MeadowsTerrain.streamDistance(wx, wz) > 2
 					and bp.rng:chance(0.82)
 				then
-					local h = bp.rng:float(1.2, 2.2)
+					-- 2026-12-25: trodden down (it was up to 2.2 tall and hid the crows)
+					local h = bp.rng:float(0.6, 1.1)
+					-- over a hollow the row would stand high: it lies on the ground's middle there
+					local dip = (Kit.gy(b, lx, z1) + Kit.gy(b, lx, z2)) / 2 - Kit.gy(b, lx, (z1 + z2) / 2)
+					h = math.max(0.3, h - math.max(0, dip))
 					bp:beam(
 						lx,
 						Kit.gy(b, lx, z1) + h / 2 - 0.1,
@@ -579,8 +655,8 @@ local function thickets(out: { Build })
 			if i % 4 == 0 then
 				Nature.tree(bp, "birch", lx, y, lz, rng:float(0.6, 0.8), false)
 			else
-				Nature.undergrowth(bp, if i % 3 == 0 then "sapling" else "bush", lx, y, lz)
-				Nature.undergrowth(bp, "bush", lx + rng:float(-3, 3), y, lz + rng:float(-3, 3))
+				Nature.undergrowth(bp, if i % 3 == 0 then "sapling" else "bush", lx, y, lz, Nature.lowAt(x, z))
+				Nature.undergrowth(bp, "bush", lx + rng:float(-3, 3), y, lz + rng:float(-3, 3), Nature.lowAt(x, z))
 			end
 		end
 	end
@@ -829,6 +905,7 @@ function Landmarks.all(out: { Build })
 	fallenTrees(out)
 	mill(out)
 	fields(out)
+	crowStubble(out)
 	ruins(out)
 	stoneCircle(out)
 	wolfDens(out)

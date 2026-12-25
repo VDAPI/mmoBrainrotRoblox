@@ -13,6 +13,7 @@ local Areas = require("../../Data/Areas/meadows")
 local AreaTypes = require("../../Data/Areas/Types")
 local Blueprint = require("../TownGen/Blueprint")
 local Kit = require("./Kit")
+local LowCover = require("../LowCover")
 local MeadowsTerrain = require("../MeadowsTerrain")
 local Rng = require("../Rng")
 local Steps = require("../Steps")
@@ -592,11 +593,22 @@ function Nature.tree(bp: Kit.BP, kind: TreeKind, x: number, y: number, z: number
 	treeBody(bp, kind, x, y, z, s, nest)
 	bp:endKit()
 end
+-- 2026-12-25 `low`: pressed to its low look (Data/LowCover KINDS; the kinds that are low already stay as they are).
 local undergrowthBody = Nature.undergrowth
-function Nature.undergrowth(bp: Kit.BP, kind: string, x: number, y: number, z: number)
-	bp:beginKit(`under:{kind}`, x, y, z, 1, "detail")
-	undergrowthBody(bp, kind, x, y, z)
+function Nature.undergrowth(bp: Kit.BP, kind: string, x: number, y: number, z: number, low: boolean?)
+	local look = if low then LowCover.kind(kind) else nil
+	local drawn = if look and look.kind then look.kind else kind
+	bp:beginKit(`under:{drawn}`, x, y, z, 1, "detail")
+	undergrowthBody(bp, drawn, x, y, z)
 	bp:endKit()
+	if look then
+		LowCover.press(bp, look)
+	end
+end
+
+-- Whether a plant at the map point (x, z) must be low (Logic/LowCover).
+function Nature.lowAt(x: number, z: number): boolean
+	return LowCover.at("meadows", x, z)
 end
 
 local TILE = 128
@@ -783,6 +795,12 @@ function Nature.forest(): ({ Kit.Build }, { TreeInfo })
 		end
 		x += step
 	end
+	-- 2026-12-25 (owner: the tall plants hid the monsters and the mounts): where monsters stand and along the roads
+	-- (Logic/LowCover) a tall kind stands by a big tree's trunk, one a tree, or low; the draws stay the same
+	local addTrunk, hug = LowCover.trunks()
+	for _, t in trees do
+		addTrunk(t.x, t.z)
+	end
 	-- undergrowth: a fixed number of tries per tile, by the theme at each point
 	local function undergrowthTile(rng: Rng.Rng, tx: number, tz: number)
 		local cx, cz = (tx + 0.5) * TILE, (tz + 0.5) * TILE
@@ -807,8 +825,15 @@ function Nature.forest(): ({ Kit.Build }, { TreeInfo })
 				end
 			end
 			if ok then
+				local low = LowCover.kind(kind) ~= nil and Nature.lowAt(px, pz)
+				if low and not wet then
+					local hx, hz = hug(px, pz)
+					if hx and hz and clear(avoid, hx, hz, 0) and treeGround(hx, hz) then
+						px, pz, low = hx, hz, false
+					end
+				end
 				local tile = tileFor(px, pz)
-				Nature.undergrowth(tile.bp, kind, px - tile.at.x, MeadowsTerrain.height(px, pz), pz - tile.at.z)
+				Nature.undergrowth(tile.bp, kind, px - tile.at.x, MeadowsTerrain.height(px, pz), pz - tile.at.z, low)
 			end
 		end
 	end
