@@ -16,15 +16,13 @@ Layers (one 1024 atlas):
   L6_Buty      laced boots, lace gloves
   L7_Ozdoby    choker with a garnet, silver roses and their chain, the chain belt, his old gold keys, the hand mirror
 
-Cloth does not swing in the game: there are no cape bones. Every hanging cloth has the same weights (drop_w): the torso to the
-waist, then the thigh, from the knee down the calf. The skirts and the cloak are two halves, one for each leg.
+Cloth does not swing in the game: there are no cape bones. The skirts are two halves that go with the thighs (drop_w). The cloak
+is a board with the torso in its upper 60 % and takes half a thigh's swing below, one wing sewn to the other (cloak_w); its hem
+is short behind the legs, so a kicked heel passes under it, and long beside them, where no leg comes.
 
-Versions:
-  v1a  two wings, slit below the hips; many narrow lancets
-  v1b  one cloth with its longest point in the middle, a single great window
-  v2   (default) v1a developed
+Versions: v3, the present one. v1a (two wings), v1b (one cloth, a single great window), v2 (v1a developed): commit 87c21220f.
 
-CLI: GLOWA_LIB=<scipy> /tmp/bpyenv/bin/python -I tools/postac/stroje/pani_nocy.py --templates DIR --out DIR --variant v2
+CLI: GLOWA_LIB=<scipy> /tmp/bpyenv/bin/python -I tools/postac/stroje/pani_nocy.py --templates DIR --out DIR --variant v3
      [--shots front,back,...] [--cam] [--layers] [--only widoki,...] [--no-render] [--lord v3_wladca_nocy.glb]
 """
 
@@ -58,7 +56,7 @@ from wladca_nocy import mirror  # noqa: E402
 from wladca_nocy_kit import stud, tube  # noqa: E402
 
 ATLAS = K.ATLAS
-VARIANT = "v2"
+VARIANT = "v3"
 for _s, _q in (("silver", (0.40, 0.72, 0.0, 0.0)), ("gold", (0.46, 0.66, 0.0, 0.0)), ("mirror", (0.12, 0.85, 0.0, 0.0)), ("velvetc", (0.88, 0.0, 0.0, 0.0)),
                ("leather", (0.50, 0.0, 0.0, 0.0)), ("glass", (0.30, 0.0, 0.0, 0.0)), ("silk", (0.62, 0.0, 0.0, 0.0)), ("linen", (0.90, 0.0, 0.0, 0.0))):
     if _s not in K.SLOTS:
@@ -74,16 +72,13 @@ U.pal = W.pal = pal
 FIX = U.w_fixed
 CHEST = FIX({"UpperTorso": 1.0})
 
-CFG = {
-    # points: how low every rib ends, from the middle to the free edge; arch: how high the cloth between two is cut
-    "v1a": dict(points=[-1.16, -1.50, -1.84, -1.62], arch=[0.20, 0.30, 0.26], ribs=[0.0, 0.33, 0.69, 1.0], split=True, wide=1.0, tops=[0.70, 0.74, 0.66], hc=([0, 0.24, 0.36, 0.62, 0.80, 1.0], [0.10, 0.12, 0.30, 0.60, 0.50, 0.24])),
-    "v1b": dict(points=[-1.90, -1.60, -1.30], arch=[0.34, 0.30], ribs=[0.0, 0.52, 1.0], split=False, wide=0.94, tops=[0.80, 0.62], hc=([0, 0.30, 0.45, 0.70, 1.0], [0.16, 0.18, 0.26, 0.30, 0.16])),
-}
-CFG["v2"] = CFG["v1a"]
+# points: how low every rib ends, from the middle to the free edge; arch: how high the cloth between two is cut; tops: where the windows end; hc: the collar
+CFG = dict(points=[-0.80, -0.90, -1.86, -1.64], arch=[0.16, 0.50, 0.28], ribs=[0.0, 0.33, 0.69, 1.0], tops=[0.80, 0.74, 0.46],
+           hc=([0, 0.44, 0.52, 0.70, 0.84, 1.0], [0.085, 0.085, 0.34, 0.72, 0.60, 0.24]))
 
 
 def cfg():
-    return CFG[VARIANT]
+    return CFG
 
 
 def rad(q):
@@ -102,8 +97,8 @@ def fit(body, p, parts, out_dir, reach, tol, poses=KP.POSES):
 # the weights of everything that hangs
 
 
-FAR = float(os.environ.get("PN_FAR", -0.86))
-LO = float(os.environ.get("PN_LO", 0.30))  # how much of the calf's turn the cloth takes: the thigh already lifts what hangs behind it
+FAR = -0.86
+LO = 0.30  # how much of the calf's turn the cloth takes: the thigh already lifts what hangs behind it
 
 
 def drop_w(p):
@@ -115,19 +110,31 @@ def drop_w(p):
     leg = (1 - up) * ss(lerp(0.02, 0.26, far), lerp(-0.52, FAR, far), z)
     lo = LO * ss(-0.60, -1.60, z)
     w = {"UpperTorso": up, "LowerTorso": 1 - up - leg}
-    if cfg()["split"] or p.y < 0:
-        sides = (("Left" if p.x >= 0 else "Right", 1.0),)
-    else:
-        k = ss(-0.30, 0.30, p.x)
-        sides = (("Left", k), ("Right", 1 - k))
-    for s, k in sides:
-        w[s + "UpperLeg"], w[s + "LowerLeg"] = leg * k * (1 - lo), leg * k * lo
+    s = "Left" if p.x >= 0 else "Right"
+    w[s + "UpperLeg"], w[s + "LowerLeg"] = leg * (1 - lo), leg * lo
     return {b: v for b, v in w.items() if v > 1e-4}
 
 
 def left_w(p):
     """drop_w for the left half: the seam in the middle belongs to it."""
-    return drop_w(Vector((max(p.x, 0.0), p.y, p.z)) if cfg()["split"] or p.y < 0 else p)
+    return drop_w(Vector((max(p.x, 0.0), p.y, p.z)))
+
+
+LIFT = 0.55  # how much of a thigh's swing the cloak takes behind the leg
+SIDE = 0.12  # and beside it, where no leg comes: the long points hang from the torso
+SX = (0.56, 0.90)
+TOP = 0.05
+MID = 0.10  # half the strip in the middle where the cloth goes over from one thigh to the other: the halves stay closed there
+
+
+def cloak_w(p):
+    """The cloak: a board with the torso for the upper 60 %, below it half of what a thigh swings."""
+    up = ss(0.32, 0.64, p.z)
+    side = ss(SX[0], SX[1], abs(p.x))
+    leg = lerp(LIFT, SIDE, side) * ss(lerp(TOP, -0.40, side), -0.80, p.z)
+    k = ss(-MID, MID, p.x)
+    w = {"UpperTorso": up, "LowerTorso": 1 - up - leg, "LeftUpperLeg": leg * k, "RightUpperLeg": leg * (1 - k)}
+    return {b: v for b, v in w.items() if v > 1e-4}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -249,6 +256,12 @@ SA = [1.060, 0.985, 0.905, 0.810, 0.740, 0.706, 0.694, 0.668]
 SB = [0.900, 0.850, 0.785, 0.700, 0.610, 0.540, 0.490, 0.440]
 
 
+SF = [0.80, 0.80, 0.82, 0.88, 0.94, 1.0, 1.0, 1.0]  # behind
+
+
+UP = (0.42, 0.42)  # how much shorter behind, from where round her
+
+
 def skirt_fold(u, z):
     ph = 2 * math.pi * 4.0 * (u + 0.045 * math.sin(u * 8.0)) + 0.4 * z + 0.5
     return 0.82 * math.cos(ph) + 0.18 * math.cos(2.1 * ph + 0.8)
@@ -259,6 +272,8 @@ def skirt_pt(u, z, out, front):
     a, b = interp(z, SZ, SA), interp(z, SZ, SB)
     k = 0.052 * ss(0.20, -0.9, z) * skirt_fold(u, z) * ss(1.0, 0.86, u)
     x, y = G.se(math.radians(t), a + k + out, b + k + out, 2.3)
+    if y > 0:  # flatter behind: there it goes up with a thigh under a cloak that does not
+        y *= interp(z, SZ, SF)
     lim = 0.648 + out * 0.6  # the hands hang here
     h = ss(0.66, 0.40, abs(y)) * ss(-0.66, -0.40, z)
     if x > lim:
@@ -268,8 +283,8 @@ def skirt_pt(u, z, out, front):
 
 def skirts():
     pcs = []
-    for name, hem, out, zf, style, slot in (("under_Left", lambda u: -1.12 - 0.20 * ss(0.0, 0.55, u) + 0.16 * ss(0.62, 1.0, u), 0.0, ((-1.4, -74.0), (0.3, -88.0)), "under", "silk"),
-                                            ("skirt_Left", lambda u: -0.84 - 0.32 * ss(0.0, 0.6, u) + 0.22 * ss(0.66, 1.0, u), 0.046, ((-1.4, -44.0), (0.3, -88.0)), "skirt", "velvetc")):
+    for name, hem, out, zf, style, slot in (("under_Left", lambda u: -1.12 - 0.20 * ss(0.0, 0.55, u) + UP[0] * ss(UP[1], 0.95, u), 0.0, ((-1.4, -74.0), (0.3, -88.0)), "under", "silk"),
+                                            ("skirt_Left", lambda u: -0.84 - 0.32 * ss(0.0, 0.6, u) + (UP[0] + 0.04) * ss(UP[1], 0.95, u), 0.046, ((-1.4, -44.0), (0.3, -88.0)), "skirt", "velvetc")):
         C, rows, F = 15, [], []
         for v in (0.0, 0.14, 0.30, 0.48, 0.66, 0.83, 1.0):
             row, f2 = [], []
@@ -290,10 +305,10 @@ def skirts():
 # L4 the cloak: two folded wings (drawn in the woman's space)
 
 CV = [0.0, 0.035, 0.09, 0.17, 0.26, 0.35, 0.44, 0.53, 0.62, 0.71, 0.80, 0.88, 0.95, 1.0]
-SEG = 5
+SEG = 7
 CZ = [-1.95, -1.50, -1.05, -0.60, -0.25, 0.10, 0.45, 0.80, 1.15, 1.40, 1.58, 1.70, 1.79]
-CW = [1.440, 1.350, 1.200, 0.990, 0.810, 0.690, 0.645, 0.665, 0.740, 0.800, 0.780, 0.700, 0.580]
-CYM = [1.180, 1.090, 0.990, 0.880, 0.770, 0.665, 0.590, 0.580, 0.600, 0.590, 0.550, 0.500, 0.440]  # y in the middle
+CW = [1.450, 1.350, 1.120, 0.820, 0.640, 0.600, 0.590, 0.620, 0.720, 0.800, 0.780, 0.700, 0.580]
+CYM = [1.180, 1.080, 0.950, 0.820, 0.690, 0.610, 0.565, 0.580, 0.600, 0.590, 0.550, 0.500, 0.440]  # y in the middle
 CYE = [0.700, 0.660, 0.620, 0.570, 0.520, 0.480, 0.440, 0.420, 0.400, 0.330, 0.220, 0.120, 0.060]  # y at the free edge
 
 
@@ -304,7 +319,7 @@ def soft(z, ys):
 def cloak(body, sk):
     c = cfg()
     ribs, n = c["ribs"], len(c["ribs"]) - 1
-    seg = SEG if n == 3 else 7
+    seg = SEG
     N, rows, F = n * seg + 1, [], []
     tree = K.grid_bvh(sk)
     for v in CV:
@@ -317,12 +332,12 @@ def cloak(body, sk):
             low = ss(1.3, -0.6, z)
             f = math.cos(2 * math.pi * s)  # the ribs stand out, the cloth between them hangs in
             tip = 0.06 * ss(0.10, 0.0, v) * max(0.0, f) ** 2
-            x = u * soft(z, CW) * c["wide"]
+            x = u * soft(z, CW)
             y = lerp(soft(z, CYM), soft(z, CYE), u ** 2.3) + (0.014 + 0.062 * low) * f + tip * 0.6
             x += tip * u
             p = Vector((x, y, z))
             q = p
-            q.x = max(q.x, 0.006)
+            q.x = max(q.x, 0.0)
             h = tree.ray_cast(Vector((q.x, 3.0, z)), -Y, 3.0)
             if h[0] is not None and h[0].y > 0:
                 q.y = max(q.y, h[0].y + 0.050)
@@ -330,7 +345,7 @@ def cloak(body, sk):
             f2.append(f * (0.25 + 0.75 * low))
         rows.append(row)
         F.append(f2)
-    p = Piece("cloak_Left", "L4_Plaszcz", "velvetc", "cloak", left_w, rows=rows, closed=False, fold=F, inside=Vector((0.3, 0, 0.6)),
+    p = Piece("cloak_Left", "L4_Plaszcz", "velvetc", "cloak", cloak_w, rows=rows, closed=False, fold=F, inside=Vector((0.3, 0, 0.6)),
               double={"thick": 0.024, "style": "cloak_lining", "slot": "silk", "density": 0.60})
     p.seg = seg
     return p
@@ -347,6 +362,8 @@ def mark(p):
         return [(p.row_cum[j][i] - p.row_len[j] / 2, p.row_v[j] * p.H) for j in range(len(p.rows))]
     N = len(p.rows[0])
     RIBS[:] = [line(i) for i in range(0, N, p.seg)]
+    T.WING.update(su=np.array([[p.row_cum[j][i] - p.row_len[j] / 2 for i in range(N)] for j in range(len(p.rows))]), sv=np.array([v * p.H for v in p.row_v]),
+                  x=np.array([[q.x for q in row] for row in p.rows]), z=np.array([[q.z for q in row] for row in p.rows]), ribs=list(range(0, N, p.seg)))
     MIDS[:] = [line(i + p.seg // 2) for i in range(0, N - 1, p.seg)]
 
 
@@ -364,7 +381,7 @@ def cloak_points(p):
     return pcs + [mirror(q) for q in pcs]
 
 
-def rosette(p, z=0.98, r=0.390):
+def rosette(p, z=1.13, r=0.507):
     """The rose window: a silver disc that lies on both wings between the shoulder blades."""
     tree = K.grid_bvh([p])
     ys = [tree.ray_cast(Vector((abs(math.cos(a)) * r * q, 3, z + math.sin(a) * r * q)), -Y, 3.0)[0] for a in [math.pi * k / 8 for k in range(16)] for q in (0.3, 0.7, 1.0)]
@@ -379,26 +396,27 @@ def rosette(p, z=0.98, r=0.390):
 
 
 def collar_pt(e, h, H):
-    """e: -1 .. 1 over the back; h: 0 the seam .. 1 the rim, H high."""
+    """e: -1 .. 1 over the back; h: 0 the seam .. 1 the rim, H high. Behind it stands close to the neck, under long hair; the
+    wings begin beside it and lean out at once, past the hair that falls over the shoulders."""
     t = math.radians(90 + e * 132)
     k = abs(e)
-    o = (0.08 + 0.26 * ss(0.25, 0.65, k) - 0.06 * ss(0.8, 1.0, k)) * (0.4 * h + 0.6 * h ** 1.8)
+    o = 0.33 * ss(0.40, 0.66, k) * (1 - 0.18 * ss(0.8, 1.0, k)) * (0.35 * h + 0.65 * h ** 0.75)
     x, y = G.se(t, 0.575 + o, 0.500 + o * 0.85, 2.2)
-    return Vector((x, y + 0.015, 1.800 + 0.030 * ss(0.26, 0.48, k) * (1 - ss(0.78, 0.96, k)) - 0.075 * ss(0.72, 1.0, k) + H * h))
+    return Vector((x, y + 0.015, 1.800 + 0.030 * ss(0.38, 0.56, k) * (1 - ss(0.78, 0.96, k)) - 0.075 * ss(0.72, 1.0, k) + H * h))
 
 
-CRIBS = [-1.0, -0.80, -0.62, -0.46, -0.32, 0.0, 0.32, 0.46, 0.62, 0.80, 1.0]
+CRIBS = [-1.0, -0.84, -0.70, -0.57, -0.45, 0.0, 0.45, 0.57, 0.70, 0.84, 1.0]
 
 
 def collar():
     pcs, es, Hs, fo = [], [], [], []
     for k, (a, b) in enumerate(zip(CRIBS, CRIBS[1:])):
-        seg = 5 if abs(a + b) < 0.4 else 3
+        seg = 5 if a * b == 0 else 3
         for i in range(seg):
             s = i / seg
             e = lerp(a, b, s)
             es.append(e)
-            wing = ss(0.30, 0.46, abs(e))
+            wing = ss(0.43, 0.56, abs(e))
             Hs.append(interp(abs(e), *cfg()["hc"]) - 0.085 * wing * (1 - abs(2 * s - 1) ** 2))
             fo.append(math.cos(2 * math.pi * s) * wing)
     es, Hs, fo = es + [1.0], Hs + [interp(1.0, *cfg()["hc"])], fo + [1.0]
@@ -421,7 +439,7 @@ def collar():
             band[-1].append(KP.inv(q + rad(q) * o + Z * up, {"UpperTorso": 1.0}))
     pcs.append(Piece("collar_band", "L5_Kolnierz", "silver", "frame", "UpperTorso", rows=band, closed=False, inside=Vector((0, 0.02, 1.8))))
     for i, e in enumerate(es):  # a silver drop on every bone of the wings
-        if min(abs(abs(e) - c) for c in (0.46, 0.62, 0.80)) < 1e-6:
+        if min(abs(abs(e) - c) for c in (0.57, 0.70, 0.84)) < 1e-6:
             a, b = rows[-2][i], rows[-1][i]
             d = (b - a).normalized()
             pcs.append(Piece(f"collar_tip_{i}", "L5_Kolnierz", "silver", "silver", "UpperTorso", rows=G.lathe(b, d, [(0.024, -0.05), (0.030, 0.0), (0.016, 0.040)], 5), closed=True,
@@ -575,8 +593,6 @@ def outfit(body):
             fit(body, p, (sd + "Foot", sd + "LowerLeg"), lambda q, sx=sx: Vector((q.x - sx * 0.34, q.y, 0)).normalized(), 0.10, 0.006)
     left = [p for p in bt if p.name.startswith("boot") and p.name.endswith("Left")] + [al["hose_Left"]]
     frames = K.pose_frames(body, (), KP.POSES)
-    if VARIANT == "v1b":
-        left += [mirror(p) for p in left]
     us, os_ = al["under_Left"], al["skirt_Left"]
     print("  underskirt off the legs", KP.clear_of(us, frames, left, 0.030, rad, 0.45))
     print("  skirt off the underskirt", KP.clear_of(os_, frames[:1], [us], 0.034, rad, 0.35))
@@ -585,16 +601,14 @@ def outfit(body):
     legs_, skirts_ = [KP.Hers(p) for p in left], [KP.Hers(us), KP.Hers(os_)]
     cl = cloak(body, skirts_)
     back = lambda q: Vector((q.x * 0.3, 1.0, 0)).normalized()  # noqa: E731
-    print("  cloak off the legs", KP.clear_of(cl, hers, legs_, 0.060, back, 0.45))
-    print("  cloak off the skirt", KP.clear_of(cl, hers, skirts_, 0.080, back, 0.35))
+    print("  cloak off the legs", KP.clear_of(cl, hers, legs_, 0.085, back, 0.45, 5.0, 3.0))
+    print("  cloak off the skirt", KP.clear_of(cl, hers, skirts_, 0.080, back, 0.35, 5.0, 3.0))
     print("  cloak off the sleeves", KP.clear_of(cl, hers, [KP.Hers(al[k]) for k in ("bell_Left", "sleeve_Left", "band_Left")], 0.045, back, 0.60, 5.0, 6.5, local=True))
     print("  cloak off the gloves", KP.clear_of(cl, hers, [KP.Hers(p) for p in bt if p.name == "glove_Left"], 0.075, back, 0.60, 5.0, 6.5, local=True))
     ws = [[cl.weights(q) for q in row] for row in cl.rows]
     cl.rows = [[KP.inv(q, w) for q, w in zip(row, wr)] for row, wr in zip(cl.rows, ws)]
     for row in cl.rows:
-        for i in range(4):  # the wings part a little at the hem: the other boot passes there
-            row[i].x += 0.075 * ss(-0.72, -1.05, row[i].z) * (1 - i / 4) * cfg()["split"]
-        row[0].x = 0.006 + 0.075 * ss(-0.72, -1.05, row[0].z) if cfg()["split"] else 0.0
+        row[0].x = 0.0  # sewn to the other wing
     cl.weights = KP.kept_weights(cl.rows, ws)
     mark(cl)
     T.SEAM_SIDE[0] = 1.0
@@ -607,9 +621,7 @@ def outfit(body):
     return pcs
 
 
-TITLES = {"v1a": "Pani Nocy v1a - dwa zlozone skrzydla rozciete posrodku, waskie okna miedzy zebrami",
-          "v1b": "Pani Nocy v1b - jeden plaszcz z najdluzszym ostrzem posrodku, jedno wielkie okno",
-          "v2": "Pani Nocy v2 - plaszcz z dwoch skrzydel nietoperza, gotyckie okna miedzy zebrami, srebrna rozeta (sylwetka kobiety k3)"}
+TITLES = {"v3": "Pani Nocy v3 - plaszcz z dwoch skrzydel nietoperza, gotyckie okna miedzy zebrami, srebrna rozeta (sylwetka kobiety k3)"}  # v1a - v2: commit 87c21220f
 LAYER_NAMES = {
     "L1_Spod": "ciemne nogawice, koronkowy karczek pod szyje",
     "L2_Gorset": "dopasowany gorset z brokatu ze srebrnymi fiszbinami, karminowy przod ze sznurowaniem, rekawy (koronka od lokcia), dlugie rekawy-dzwony",
@@ -847,7 +859,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default=VARIANT)
+    ap.add_argument("--variant", default=VARIANT, choices=(VARIANT,))
     ap.add_argument("--shots", default="", help="names from SHOTS: quick views, no checks")
     ap.add_argument("--cam", action="store_true")
     ap.add_argument("--layers", action="store_true", help="with --shots: also the checks")

@@ -22,6 +22,7 @@ from wladca_nocy_kit import mix, noise  # noqa: E402
 BLACK, BLACK_D, BLACK_L = "#36343B", M.BLACK_D, "#8B848C"  # his cloth, a colder light on its edges
 RED, RED_D, RED_L = "#7E2A35", M.RED_D, "#A6535A"  # his carmine, a shade clearer: it is glass here
 SILVER, SILVER_D, SILVER_L = "#B9BEC8", "#4A4E5A", "#E2E5EB"
+STONE, STONE_L = "#6C717E", "#8B909C"  # the thin ribs on the cloak: silver two tones down, so that the wing's edge stays the brightest line
 GOLD = M.GOLD
 SMOKE = "#565059"  # the lace's ground: a grey silk
 override = None  # the dye mask is painted with two greys in place of the black
@@ -74,32 +75,46 @@ def arch_field(x, y, h, foot, spring):
     return np.where(dy > 1.74 * h, np.minimum(d, 1.74 * h - dy - 0.02), d)
 
 
-def lay_lancets(ribs, tops, foot=0.17, inset=0.045, w=0.017, fill=True, mull=(0.16,), seed=3):
-    """A lancet window in every panel of the wing, from the hem's band up to `tops` (fractions of the height), as wide as the
-    ribs let it be: a silver frame, a thinner one inside, a mullion with two small lancets, an oculus over them."""
+WING = {}
+
+
+def wing_xz(cv):
+    """Where every texel of the wing lies as it is worn: x and height (the rows of its grid run aslant, down to the points)."""
+    sv, j = cv.sv[:, 0], np.clip(np.searchsorted(WING["sv"], cv.sv[:, 0], "right") - 1, 0, len(WING["sv"]) - 2)
+    x, z = np.zeros_like(cv.su), np.zeros_like(cv.su)
+    for r in range(len(sv)):
+        k = np.clip((sv[r] - WING["sv"][j[r]]) / (WING["sv"][j[r] + 1] - WING["sv"][j[r]]), 0, 1)
+        s, a, b = (WING[n][j[r]] * (1 - k) + WING[n][j[r] + 1] * k for n in ("su", "x", "z"))
+        x[r], z[r] = np.interp(cv.su[r], s, a), np.interp(cv.su[r], s, b)
+    return x, z
+
+
+def lay_lancets(tops, foot=0.13, inset=0.020, w=0.012, seed=3):
+    """A lancet window in every panel of the wing, from the hem's band up to `tops` (heights on her), as wide as the ribs let
+    it be: a stone frame, a mullion with two small lancets, an oculus over them; drawn upright as it is worn."""
     def f(cv):
+        px, pz = wing_xz(cv)
+        ribs = [(WING["x"][:, i], WING["z"][:, i]) for i in WING["ribs"]]
         for k, (a, b) in enumerate(zip(ribs, ribs[1:])):
-            xa, xb = (np.interp(cv.sv, [q[1] for q in ln], [q[0] for q in ln]) for ln in (a, b))
+            xa, xb = np.interp(pz, a[1], a[0]), np.interp(pz, b[1], b[0])
             cx, h = (xa + xb) / 2, np.abs(xb - xa) / 2 - inset
-            top = tops[k] * cv.H
-            ha = float(np.interp(top, [q[1] for q in a], [q[0] for q in a]))
-            hb = float(np.interp(top, [q[1] for q in b], [q[0] for q in b]))
-            ht = abs(hb - ha) / 2 - inset
+            top = tops[k]
+            ht = abs(float(np.interp(top, b[1], b[0])) - float(np.interp(top, a[1], a[0]))) / 2 - inset
             spring = top - 1.55 * ht
-            x = cv.su - cx
-            hh = np.where(cv.sv > spring, ht + (h - ht) * np.clip(1 - (cv.sv - spring) / max(ht, 1e-3), 0, 1), h)
-            d = arch_field(x, cv.sv, hh, foot * cv.H, spring)
-            if fill:
-                glass(cv, np.clip(d / 0.01, 0, 1), x, cv.sv, 0.185, seed + k)
-                cv.mul(np.where(d > 0, 0.80 + 0.45 * np.clip((cv.sv / cv.H - foot) / max(0.05, tops[k] - foot), 0, 1), 1.0))
-            # inside: an oculus under the point, two lancets on a mullion
+            x, near = px - cx, np.abs(px - cx) < h + 0.03
+            hh = np.where(pz > spring, ht + (h - ht) * np.clip(1 - (pz - spring) / max(ht, 1e-3), 0, 1), h)
+            low = cv.sv - foot * cv.H
+            d = np.where(near, np.minimum(arch_field(x, pz, hh, -9.0, spring), low), -9.0)
+            glass(cv, np.clip(d / 0.01, 0, 1), px, pz, 0.340, seed + k, lead=0.009)
+            cv.mul(np.where(d > 0, 0.86 + 0.34 * np.clip((pz + 1.6) / (top + 1.6), 0, 1), 1.0))
+            # inside: an oculus under the point, two lancets on a mullion where the window is wide enough for them
             yo = spring + 0.10 * ht
             ro = 0.44 * ht
-            wire(cv, np.where(d > 0, np.hypot(x, cv.sv - yo) - ro, 9.0), w * 0.62, SILVER, seed + 7)
+            wire(cv, np.where(d > 0, np.hypot(x, pz - yo) - ro, 9.0), w * 0.62, STONE, seed + 7)
             s2 = yo - ro - 1.05 * ht
-            d2 = arch_field(np.abs(x) - hh / 2, cv.sv, hh / 2 - w, foot * cv.H, s2)
-            wire(cv, np.where((d > 0) & (cv.sv < yo - ro), np.where(d2 > -0.05, d2, 9.0), 9.0), w * 0.55, SILVER, seed + 8)
-            wire(cv, d, w, SILVER, seed)
+            d2 = arch_field(np.abs(x) - hh / 2, pz, hh / 2 - w, -9.0, s2)
+            wire(cv, np.where((d > 0) & (pz < yo - ro) & (hh > 0.15), np.where(d2 > -0.05, d2, 9.0), 9.0), w * 0.55, STONE, seed + 8)
+            wire(cv, np.where(near, d, 9.0), w, STONE, seed)
     return f
 
 
@@ -143,29 +158,65 @@ def lay_piping(w=0.030, col=SILVER, bottom=True, edges=True, top=False, seed=5, 
     return f
 
 
-def lay_lace(thread="#A8A3AE", cell=0.052, rose=0.26, k=0.85, seed=6, scallop=0.0, top=False):
-    """Needle lace over the ground: a fine net, roses with leaves, a scalloped, thicker edge."""
+def lay_lace(thread="#B4AFBA", cell=0.26, k=0.85, seed=6):
+    """Bobbin lace over the ground: a square net set on its point with a cord, an eight-petalled flower in every other mesh
+    and a ring with a dot in the rest. The repeat is whole round the piece, so it never breaks at a seam."""
     def f(cv):
-        a, b = (cv.su + cv.sv) / cell, (cv.su - cv.sv) / cell
-        net = np.maximum(np.clip(1 - np.abs(a - np.round(a)) / 0.13, 0, 1), np.clip(1 - np.abs(b - np.round(b)) / 0.13, 0, 1)) * 0.42
-        r_ = rose
-        col = np.floor(cv.su / r_ + 0.5)
-        x = cv.su - col * r_
-        y0 = cv.sv / (r_ * 1.05) + 0.5 * (np.abs(col) % 2)
-        y = (y0 - np.floor(y0) - 0.5) * r_ * 1.05
-        r, t = np.hypot(x, y) / r_, np.arctan2(y, x)
-        pet = 0.26 * (0.80 + 0.20 * np.cos(5 * t + 0.4))
-        fl = np.clip((pet - r) / 0.03, 0, 1) * (0.55 + 0.45 * (np.abs(np.sin(5 * t / 2 + 0.2)) > 0.22))
-        fl = fl * (0.6 + 0.4 * (np.abs(r - 0.13) > 0.018)) * (r > 0.035)
-        leaf = np.clip((0.060 - np.hypot((r - 0.36) * 0.62, np.sin((t - 0.55) * 2) * 0.16 * r * 2)) / 0.02, 0, 1)
-        m = np.maximum(net, np.maximum(fl, leaf * 0.85))
-        if scallop:
-            s = cv.sv if not top else cv.H - cv.sv
-            m = np.maximum(m, np.clip(1 - np.abs(s - scallop * (0.55 + 0.45 * np.abs(np.sin(cv.su * math.pi / (scallop * 1.5))))) / 0.012, 0, 1))
-            m = np.maximum(m, np.clip(1 - s / 0.016, 0, 1))
-        m = np.clip(m, 0, 1) * k * (0.9 + 0.2 * noise(cv, 0.05, seed))
+        p = cv.W / max(1, round(cv.W / cell))
+        a, b = (cv.su + cv.sv) / p, (cv.su - cv.sv) / p
+        ia, ib = np.floor(a), np.floor(b)
+        x, y = (a - ia - 0.5) * p * 0.707, (b - ib - 0.5) * p * 0.707
+        px = 1.0 / cv.ppu
+        m = _line(np.minimum(p * 0.3535 - np.abs(x), p * 0.3535 - np.abs(y)), 0.0065, px)
+        r, t = np.hypot(x, y), np.arctan2(y, x)
+        flower = np.maximum(np.clip((p * (0.175 + 0.075 * np.cos(4 * t)) - r) / px, 0, 1) * (r > p * 0.055), np.clip((p * 0.028 - r) / px, 0, 1))
+        ring = np.maximum(_line(r - p * 0.17, 0.0065, px), np.clip((p * 0.055 - r) / px, 0, 1))
+        m = np.maximum(m, np.where((ia + ib) % 2 == 0, flower, ring))
+        m = np.clip(m, 0, 1) * k * (0.94 + 0.10 * noise(cv, 0.05, seed))
         flat(cv, m, thread)
         cv.hgt = np.maximum(cv.hgt, m * 0.5)
+    return f
+
+
+def _line(d, w, px):
+    return np.clip((w - np.abs(d)) / px + 0.5, 0, 1)
+
+
+def lay_lace_band(top, low=0.05, cell=0.27, ground="#2C272D", thread="#C2BDC8", under=None, seed=7):
+    """A lace flounce sewn on under a silver cord at `top`: a row of round scallops with a double, picoted edge that hangs
+    down to `low` over the hem, a flower in every scallop, a row of eyelets under the cord."""
+    def f(cv):
+        px = 1.0 / cv.ppu
+        lum = np.clip(cv.img.mean(axis=2) / max(1e-3, float(cv.img.mean())), 0.6, 1.4)[..., None]
+        if under:
+            m = (cv.sv < top)[..., None]
+            cv.img = np.where(m, P.hexf(under)[None, None, :] * lum, cv.img)
+        p = cv.W / max(1, round(cv.W / cell))
+        x = (cv.su / p - np.floor(cv.su / p) - 0.5) * p
+        y = cv.sv - low
+        R = p * 0.5
+        rise = min(R * 0.80, (top - low) * 0.55)
+        edge = rise * (1 - np.sqrt(np.clip(1 - (x / R) ** 2, 0, 1)))  # the lowest line of a scallop
+        slope = np.sqrt(1 + np.clip(rise / R * np.abs(x) / R / np.sqrt(np.clip(1 - (x / R) ** 2, 0.04, 1)), 0, 3) ** 2)
+        d = (y - edge) / slope  # > 0 in the lace
+        body = np.clip(d / px + 0.5, 0, 1) * (cv.sv < top)
+        cv.mul(1 - 0.35 * np.exp(-np.clip(-d, 0, None) / 0.02) * (d < 0) * (cv.sv < top))
+        cv.img = cv.img * (1 - body[..., None]) + P.hexf(ground)[None, None, :] * lum * body[..., None]
+        t = np.arctan2(x, rise * 1.05 - y)
+        m = np.maximum(_line(d - 0.010, 0.010, px), _line(d - 0.040, 0.0055, px))
+        m = np.maximum(m, np.clip((0.0075 - np.abs(d - 0.026)) / px + 0.5, 0, 1) * (np.sin(t * 26) > 0.1))
+        cy = low + 0.040 + (top - low - 0.040) * 0.46
+        q = min(R * 0.62, (top - low - 0.040) * 0.40)
+        r, u = np.hypot(x, cv.sv - cy), np.arctan2(cv.sv - cy, x)
+        m = np.maximum(m, np.clip((q * (0.74 + 0.26 * np.cos(8 * u)) - r) / px + 0.5, 0, 1) * (r > q * 0.30))
+        m = np.maximum(m, np.clip((q * 0.15 - r) / px + 0.5, 0, 1))
+        xs = p * 0.5 - np.abs(x)  # between two scallops: a leaf
+        m = np.maximum(m, np.clip((0.026 * np.sqrt(np.clip(1 - ((cv.sv - cy - q * 0.4) / (q * 0.85)) ** 2, 0, 1)) - xs) / px + 0.5, 0, 1))
+        m = np.maximum(m, _line(cv.sv - (top - 0.030), 0.0055, px))
+        m = np.clip(m * body, 0, 1) * 0.92
+        flat(cv, m, thread)
+        cv.hgt = np.maximum(cv.hgt * (1 - body), m * 0.6)
+        wire(cv, cv.sv - top, 0.012, SILVER, seed)
     return f
 
 
@@ -177,8 +228,8 @@ def lay_rose_window(cv):
     a = (t / (2 * math.pi) * n + 0.5) % 1.0 - 0.5  # across one petal, -0.5 .. 0.5
     rad = np.maximum(r, 0.02) * 0.5
     x = a * 2 * math.pi / n * rad * 2  # width at the radius
-    img = P.hexf(SILVER)[None, None, :] * (0.80 + 0.12 * noise(cv, 0.05, 3))[..., None]
-    red = P.hexf(RED)[None, None, :] * (1.15 - 0.55 * np.clip((r - 0.2) / 0.6, 0, 1) + 0.10 * noise(cv, 0.06, 5))[..., None]
+    img = P.hexf(SILVER_L)[None, None, :] * (0.90 + 0.12 * noise(cv, 0.05, 3))[..., None]
+    red = P.hexf("#A83644")[None, None, :] * (1.15 - 0.45 * np.clip((r - 0.2) / 0.6, 0, 1) + 0.10 * noise(cv, 0.06, 5))[..., None]
     # petals: a pointed leaf from the hub to the ring
     s = np.clip((r - 0.24) / 0.46, 0, 1)
     wide = 0.44 * np.clip(np.sin(np.pi * s ** 0.8), 0, 1) ** 0.7
@@ -259,14 +310,14 @@ def styles(ribs, mids, v):
     silk = dict(col="#6F2B35", weave=0.0, mottle=0.08, fold_amount=0.42, ridge=0.5, edge_light=0.0)
     st["cloak"] = dict(vel, fold_amount=0.40, density=v.get("cloak_density", 1.62), layers=[
         M.lay_velvet(0, 0, 0.09, 21), M.lay_smooth, U.lay_creases(5, 0.3, 43, 0.07), lay_veil(ribs), M.lay_depth(0.10, 0.20), M.lay_sheen(None, 0.14),
-        lay_lancets(ribs, v["tops"], v.get("foot", 0.17)), M.lay_ribs(ribs[1:-1], 0.030, SILVER, SILVER_L, 0.5), W.lay_road_dust(0.22, 0.14, 45, "#6A625E"),
+        lay_lancets(v["tops"]), M.lay_ribs(ribs[1:-1], 0.021, STONE, STONE_L, 0.5), W.lay_road_dust(0.22, 0.14, 45, "#6A625E"),
         lay_hem_line(0.040), cap])
-    st["cloak_lining"] = dict(silk, density=0.8, layers=[M.lay_silk(0.12, 7), M.lay_ribs(ribs[1:-1], 0.016, RED_D, M.RED), lay_shadow_bats(ribs), W.lay_road_dust(0.3, 0.30, 53, "#6A625E"), cap])
+    st["cloak_lining"] = dict(silk, density=0.8, layers=[M.lay_silk(0.12, 7), M.lay_ribs(ribs[1:-1], 0.016, RED_D, M.RED), W.lay_road_dust(0.3, 0.30, 53, "#6A625E"), cap])
     st["skirt"] = dict(vel, fold_amount=0.46, density=1.15, layers=[
         M.lay_velvet(0.130, 0.30, seed=11), U.lay_linen_folds(0.30, 0.07), U.lay_creases(6, 0.4, 41, 0.11), W.lay_road_dust(0.30, 0.18, 45, "#6A625E"),
         lay_arcade(0.080, 0.235, 0.165), lay_piping(0.017, SILVER), M.lay_sheen(None, 0.14), cap])
     st["skirt_lining"] = dict(silk, layers=[M.lay_silk(), cap])
-    st["under"] = dict(silk, fold_amount=0.52, density=1.05, layers=[M.lay_silk(0.12, 9), U.lay_linen_folds(0.20, 0.10), lay_flounce(0.30), cap])
+    st["under"] = dict(silk, fold_amount=0.52, density=1.05, layers=[M.lay_silk(0.12, 9), U.lay_linen_folds(0.20, 0.10), lay_lace_band(0.32, 0.045, 0.30), cap])
     st["bodice"] = dict(vel, density=1.35, layers=[
         lay_brocade(0.27, seed=5), U.lay_creases(6, 0.25, 35, 0.08),
         lay_bones([[(s * 0.500, 0.02), (s * 0.505, 0.45), (s * 0.575, 0.99)] for s in (-1, 1)] + [[(s * 0.700, 0.02), (s * 0.685, 0.45), (s * 0.735, 0.985)] for s in (-1, 1)]
@@ -274,20 +325,20 @@ def styles(ribs, mids, v):
         lay_piping(0.016, SILVER, True, False, True), M.lay_sheen(None, 0.12), cap])
     st["stomacher"] = dict(col="#6F2B35", weave=0.0, mottle=0.08, relief=0.5, density=1.7, edge_light=0.0, layers=[M.lay_silk(0.10, 5), lay_lacing(), lay_piping(0.015, SILVER, True, True, True), cap])
     lace = dict(col=SMOKE, weave=0.0, mottle=0.06, relief=0.4, edge_light=0.05)
-    st["yoke"] = dict(lace, col="#3E383F", density=1.35, layers=[lay_lace("#847F8C", 0.032, 0.150, 0.46), cap])
+    st["yoke"] = dict(lace, col="#3E383F", density=1.35, layers=[lay_lace("#9A95A1", 0.26, 0.55), cap])
     st["sleeve"] = dict(vel, fold_amount=0.36, density=1.0, layers=[M.lay_velvet(0.110, 0.24, seed=17), U.lay_creases(7, 0.4, 49, 0.12), M.lay_sheen(None, 0.14), lay_lace_below(0.42), cap])
-    st["bell"] = dict(vel, fold_amount=0.44, density=1.15, layers=[M.lay_velvet(0.130, 0.30, seed=13), U.lay_linen_folds(0.30, 0.07), M.lay_sheen(None, 0.14), lay_lace_edge(0.235), cap])
+    st["bell"] = dict(vel, fold_amount=0.44, density=1.15, layers=[M.lay_velvet(0.130, 0.30, seed=13), U.lay_linen_folds(0.30, 0.07), M.lay_sheen(None, 0.14), lay_lace_band(0.26, 0.030, 0.27, "#322D34", under=RED), cap])
     st["bell_lining"] = dict(silk, density=0.7, layers=[M.lay_silk(0.12, 7), cap])
-    st["collar"] = dict(lace, col="#3A343B", fold_amount=0.24, density=1.55, layers=[lay_lace("#8E8996", 0.032, 0.150, 0.50), M.lay_ribs(COLLAR_RIBS, 0.016, SILVER, SILVER_L, 0.45), lay_piping(0.020, SILVER, False, True, True), cap])
-    st["collar_lining"] = dict(silk, col=RED, fold_amount=0.22, density=1.25, layers=[M.lay_silk(0.10, 9), lay_lace("#2A1720", 0.045, 0.22, 0.75), M.lay_ribs(COLLAR_RIBS, 0.015, SILVER, SILVER_L, 0.45), lay_piping(0.020, SILVER, False, True, True), cap])
+    st["collar"] = dict(lace, col="#3A343B", fold_amount=0.24, density=1.55, layers=[lay_lace("#A5A0AC", 0.22, 0.60), M.lay_ribs(COLLAR_RIBS, 0.016, SILVER, SILVER_L, 0.45), lay_piping(0.020, SILVER, False, True, True), cap])
+    st["collar_lining"] = dict(silk, col=RED, fold_amount=0.22, density=1.25, layers=[M.lay_silk(0.10, 9), lay_lace("#2A1720", 0.24, 0.78), M.lay_ribs(COLLAR_RIBS, 0.015, SILVER, SILVER_L, 0.45), lay_piping(0.020, SILVER, False, True, True), cap])
     st["choker"] = dict(vel, density=1.5, layers=[M.lay_velvet(0, 0, 0.12, 31), lay_piping(0.014, SILVER, True, False, True), cap])
-    st["glove"] = dict(lace, col="#3E383F", density=0.95, layers=[lay_lace("#837E8A", 0.032, 0.140, 0.48), cap])
+    st["glove"] = dict(lace, col="#3E383F", density=0.95, layers=[lay_lace("#9A95A1", 0.24, 0.55), cap])
     st["trousers"] = dict(col="#3A363A", weave=0.05, weave_period=0.028, diag=True, mottle=0.08, relief=0.4, density=0.70, layers=[U.lay_linen_folds(0.16, 0.10), U.lay_creases(6, 0.5, 57, 0.14), cap])
     st["trousers_seat"] = dict(col="#3A363A", weave=0.05, weave_period=0.028, diag=True, mottle=0.08, density=0.40, layers=[])
     # silver
     sil = dict(kind="silver", col=SILVER, tarnish=0.35)
     st["silver"] = dict(sil, density=1.2)
-    st["rosette"] = dict(sil, density=1.75, layers=[lay_rose_window])
+    st["rosette"] = dict(sil, density=1.50, layers=[lay_rose_window])
     st["rose"] = dict(sil, density=2.0, col="#C6CAD3", layers=[lay_rose_flower])
     st["links"] = dict(sil, density=0.9, layers=[lay_links])
     st["frame"] = dict(sil, density=1.3, layers=[lambda cv: cv.mul(0.80 + 0.30 * np.abs(np.sin(cv.V * math.pi * 14)))])
@@ -318,46 +369,9 @@ def lay_hem_line(w=0.040):
 SEAM_SIDE = [1.0]
 
 
-def lay_shadow_bats(ribs):
-    """His bats, once in every panel of her lining: the pair's sign."""
-    return M.lay_big_bats(ribs, 13, 0.24, 3, 0.12, 0.80, "#481A24", "#54202A")
-
-
-def lay_flounce(h=0.30):
-    """The black lace flounce on the hem of the carmine underskirt."""
-    lace = lay_lace("#8D8894", 0.034, 0.150, 0.58, scallop=0.045)
-
-    def f(cv):
-        old, hg = cv.img.copy(), cv.hgt.copy()
-        up = h + 0.030 * np.abs(np.sin(cv.su * math.pi / 0.16))
-        m = np.clip((up - cv.sv) / 0.012, 0, 1)
-        lum = np.clip(cv.img.mean(axis=2) / max(1e-3, float(cv.img.mean())), 0.5, 1.5)
-        cv.img = P.hexf("#2C272D")[None, None, :] * lum[..., None]
-        lace(cv)
-        cv.img = old * (1 - m[..., None]) + cv.img * m[..., None]
-        cv.hgt = hg * (1 - m) + cv.hgt * m
-        cv.mul(1 - 0.35 * np.exp(-np.clip(cv.sv - up, 0, None) / 0.03) * (cv.sv > up))
-        wire(cv, cv.sv - up, 0.010, SILVER, 7)
-    return f
-
-
-def lay_lace_edge(h):
-    lace = lay_lace("#9A95A2", 0.034, 0.150, 0.60, scallop=0.045)
-
-    def f(cv):
-        old, hg = cv.img.copy(), cv.hgt.copy()
-        m = np.clip((h - cv.sv) / 0.012, 0, 1)
-        cv.img = P.hexf("#3A343B")[None, None, :] * np.clip(cv.img.mean(axis=2) / max(1e-3, float(cv.img.mean())), 0.5, 1.5)[..., None]
-        lace(cv)
-        cv.img = old * (1 - m[..., None]) + cv.img * m[..., None]
-        cv.hgt = hg * (1 - m) + cv.hgt * m
-        wire(cv, cv.sv - h, 0.014, SILVER, 7)
-    return f
-
-
 def lay_lace_below(v):
     """The sleeve under the bell: lace from the elbow to the wrist."""
-    lace = lay_lace("#8D8894", 0.034, 0.150, 0.50)
+    lace = lay_lace("#A19CA8", 0.26, 0.62)
 
     def f(cv):
         old = cv.img.copy()

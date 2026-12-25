@@ -406,7 +406,7 @@ def flat_mat(name, col, metal=0.0, rough=0.6):
 
 def weapon_board(body, objs, path, title):
     """Stand-ins of the game's sizes on the back: a two-handed sword (Warrior), a staff (Mage), a mace (Cleric), a bow with
-    a quiver (Hunter); they lie on the cloak as deep as it is in the three poses. Plus the seat on a horse."""
+    a quiver (Hunter); they lie on the cloak as deep as it is in each pose. Plus the seat on a horse."""
     steel, wood, brown = flat_mat("w_s", (0.42, 0.45, 0.50), 0.8, 0.4), flat_mat("w_w", (0.13, 0.07, 0.035)), flat_mat("w_h", (0.10, 0.065, 0.04))
     ax = Vector((-0.55, 0.0, 0.83)).normalized()
     side = Vector((ax.z, 0, -ax.x))
@@ -435,7 +435,7 @@ def weapon_board(body, objs, path, title):
     d.text((10, 6), title, font=f, fill=(230, 226, 214))
     info = {}
     for i, (nm, parts) in enumerate(looks.items()):
-        for j, pose in enumerate(("rest", "run")):
+        for j, pose in enumerate(("rest", "run", "walk", "run2")):  # the last two only measured
             set_pose(body, pose)
             y = 0.86
             while y < 1.6:  # as near as it lies free of the cloak
@@ -451,9 +451,10 @@ def weapon_board(body, objs, path, title):
                     bpy.data.objects.remove(w, do_unlink=True)
                 y += 0.03
             info[nm][pose] = {"y": round(y, 2), "przecina": n}
-            aim(cam, 180 if j == 0 else 150, 0.22, (0, 0, 0.55), 6.2)
-            sheet.paste(K.render_to(path + ".t.png"), (360 * i, 30 + 480 * j))
-            d.text((360 * i + 8, 36 + 480 * j), nm + ("" if j == 0 else ", bieg"), font=f, fill=(20, 22, 28))
+            if j < 2:
+                aim(cam, 180 if j == 0 else 150, 0.22, (0, 0, 0.55), 6.2)
+                sheet.paste(K.render_to(path + ".t.png"), (360 * i, 30 + 480 * j))
+                d.text((360 * i + 8, 36 + 480 * j), nm + ("" if j == 0 else ", bieg"), font=f, fill=(20, 22, 28))
             for w in ws:
                 bpy.data.objects.remove(w, do_unlink=True)
     set_pose(body, "sit")
