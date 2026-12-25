@@ -796,21 +796,23 @@ local function onRemoved(instance: Instance)
 	if flame then
 		flame:Destroy()
 	end
-	-- 2026-12-25: back to its own look: the same part may stream in again, and what it looks like then is its rest
+	-- 2026-12-25: back to its own look: the same part may stream in again, and what it looks like then is its rest.
+	-- Not when only its tag is taken off (HallSign): the server gives it another look then.
+	local left = not part:IsDescendantOf(Workspace)
 	local moved = flags[part] or crusts[part]
-	if moved then
+	if left and moved then
 		part.CFrame = moved.base
 	end
 	local tinted = breathers[part] or hearts[part]
-	if tinted then
+	if left and tinted then
 		part.Color = tinted.color
 	end
 	local clear = shimmers[part]
-	if clear then
+	if left and clear then
 		part.Transparency = clear
 	end
 	local original = originals[part]
-	if original then
+	if left and original then
 		part.Color, part.Material = original.color, original.material
 	end
 	flags[part] = nil
@@ -828,7 +830,7 @@ local function onRemoved(instance: Instance)
 		LightBudget.Forget(light)
 		local flicker, breath, heart = flickers[light], breathLights[light], heartLights[light]
 		local base = if flicker then flicker.base elseif breath then breath.base else heart
-		if base then
+		if left and base then
 			light.Brightness = base
 		end
 		flickers[light] = nil
@@ -837,7 +839,7 @@ local function onRemoved(instance: Instance)
 	end
 	for key, s in spinners do
 		local member = s.members[part]
-		if member then
+		if left and member then
 			part.CFrame = member.base
 		end
 		s.members[part] = nil
