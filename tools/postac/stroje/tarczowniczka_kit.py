@@ -164,7 +164,7 @@ def lay_sides(dark=0.58, x0=0.45, x1=0.93):
     return f
 
 
-def lay_twill(period=0.052, strength=0.085, relief=0.5, seed=2):
+def lay_twill(period=0.056, strength=0.105, relief=0.5, seed=2):
     """Heavy woven wool: herringbone twill in upright stripes, uneven yarn, soft folds that fall straight down and open
     towards the hem. The relief is turned down to `relief`: wool, no carved stone."""
     def f(cv):
@@ -179,7 +179,7 @@ def lay_twill(period=0.052, strength=0.085, relief=0.5, seed=2):
         sway = 0.25 * P.value_noise(cv.h, cv.w, max(8, cv.ppu * 0.9), rg)
         fold = 0.62 * np.sin(2 * math.pi * x / 0.37 + sway + 0.6) + 0.38 * np.sin(2 * math.pi * x / 0.23 + 2.0 - sway)
         cv.mul(1 + 0.13 * fold * (0.45 + 0.55 * np.clip(1.6 - cv.sv / 1.1, 0, 1)))
-        cv.hgt = (cv.hgt + 0.22 * w) * relief
+        cv.hgt = (cv.hgt + 0.70 * w) * relief
     return f
 
 
