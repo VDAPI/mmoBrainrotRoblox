@@ -7627,6 +7627,38 @@ PREPARED['world_wyrm_lair_bones_01'] = {
     'collide_fn': lair_bones_collision,
 }
 # (end leze-wyrmow)
+# prepared: twierdza-kultu
+def fortress_piece(part):
+    """What stops a body and what gives light in one of the fortress's four files: the art's own lists (build.py SOLIDS
+    and LAMPS), all in the one frame of the four."""
+    def f(objs, spec):
+        ns = art_namespace('twierdza-kultu/build.py')
+        ns['build_scene']()
+        spec['lights'] = [light(p, rng, bright, color, lamp=lantern) for p, rng, bright, color, _, lantern in ns['LAMPS'][part]]
+        return art_solids({'SOLIDS': ns['SOLIDS'][part]})
+    return f
+
+
+FORTRESS_MATS = dict(
+    PREPARED_MATS, baz='Basalt', baz2='Basalt', baz3='Basalt', plyta='Slate', plyta2='Slate', plyta3='Slate', czarne='Wood', czarne2='Wood',
+    czarne3='Wood', deski='WoodPlanks', deski2='WoodPlanks', sloj='Wood', rzezba='Wood', rzezba2='Wood', rzezba3='Wood', ciern='Wood', ciern2='Wood',
+    kosc='SmoothPlastic', dach_f='RoofShingles', dach_f2='RoofShingles', dach_f3='RoofShingles', dach_w='RoofShingles', dach_w2='RoofShingles',
+    dach_w3='RoofShingles', plotno='Fabric', plotno2='Fabric', plotno3='Fabric', sztandar='Fabric', sztandar2='Fabric', znak='Fabric',
+    sloma='Grass', sloma2='Grass', skora='Fabric', sznur='Fabric', metal='Metal', metal2='Metal', ziemia='Ground', mech='Grass',
+    mrok='SmoothPlastic', wegiel='Slate', wosk='SmoothPlastic', ogien_f='Neon', ogien_f2='Neon', ogien='Neon', ogien2='Neon', oko='Neon',
+    okno_f='Neon', okno='Neon', krag='Neon')
+FORTRESS_GLOW = ['forteca_' + m for m in ('ogien_f', 'ogien_f2', 'ogien', 'ogien2', 'oko', 'okno_f', 'okno', 'krag', 'znak', 'ziemia', 'wosk', 'sznur')]
+# Mroczny Bor, the cult's fortress (duskwood_cultfortress, 35-40, a party ground), 2026-12-25: four files at one origin, on the
+# axis of the way in at the courtyards' level; the gate at -Y. Not placed yet (Data/WorldModels): WPISY.md has the entries.
+for _part in ('gate', 'yard', 'ritual', 'keep'):
+    PREPARED['world_cult_fortress_%s_01' % _part] = {
+        'art': 'twierdza-kultu/v01_%s.glb' % _part, 'source': 'swiat.twierdza-kultu v01', 'prefix': 'forteca',
+        'drop': ['world_cult_fortress_%s_01__ref' % _part], 'mats': FORTRESS_MATS, 'shadowless': FORTRESS_GLOW,
+        'collide_fn': fortress_piece(_part),
+    }
+PREPARED['world_cult_fortress_ritual_01']['fx'] = [{'kind': 'fire', 'p': (0, -36, 2), 'color': '#A860FF'}]
+PREPARED['world_cult_fortress_keep_01']['fx'] = [{'kind': 'smoke', 'p': (103.6, 51.2, 36), 'color': '#4E4A58'}]
+# (end twierdza-kultu)
 
 for _name, _spec in PREPARED.items():
     if not ONLY or _name in ONLY:
