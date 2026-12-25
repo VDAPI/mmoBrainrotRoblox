@@ -42,7 +42,7 @@ local PRINTS: { [string]: string } = {
 	duskwood_cave = "e868d262418d5097",
 	duskwood_den = "7b3cc5f314075815",
 	filler = "f3fdd319797692cc",
-	foothills = "5b7a52bec93be23a",
+	foothills = "dd92f68f7e8c45c2",
 	frostpeak = "79ecb33fe88a9b6e",
 	frostpeak_cave = "561cd2a0a1a7f68e",
 	frostpeak_grotto = "caf319e8c22df213",
@@ -56,7 +56,7 @@ local PRINTS: { [string]: string } = {
 	["pass spalony_brod 1"] = "7d39d76b60479eef",
 	["pass szlak_olbrzymow 4"] = "394428a0b2209aff",
 	["pass wiszacy_most 3"] = "6de9353f4691df5b",
-	sheepdowns = "c63bf500110b5ccb",
+	sheepdowns = "6bbc4c64c534c9dd",
 }
 
 local function describeValue(value: any): string

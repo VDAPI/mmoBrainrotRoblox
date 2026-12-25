@@ -3516,6 +3516,8 @@ return {
 	["area.meadows_diggings"] = "Old Quarry",
 	["area.meadows_goblincamp"] = "Goblin Camp",
 	["area.meadows_bearridge"] = "Bear Ravine",
+	["area.meadows_sheepdowns"] = "Sheep Downs",
+	["area.meadows_foothills"] = "The Foothills",
 	["area.duskwood_werethicket"] = "Werewolf Thicket",
 	["area.duskwood_bearhollow"] = "Bear Hollow",
 	["area.duskwood_ruins"] = "Haunted Ruins",

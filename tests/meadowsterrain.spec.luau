@@ -129,7 +129,7 @@ describe("Meadows terrain", function()
 			end
 			expect(MeadowsTerrain.walkable(x, z)).toBe(true)
 		end
-		for _, area in DATA.areas do
+		for _, area in Areas.square.meadows.areas do
 			local a = assert(area.arrive, area.id)
 			-- (2026-12-25: a ground on a land has its arrival on that land's ground)
 			expect({ area.id, MapTerrain.walkable("meadows", a.x, a.z) }).toEqual({ area.id, true })

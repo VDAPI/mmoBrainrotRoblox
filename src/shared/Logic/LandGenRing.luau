@@ -13,6 +13,7 @@
 -- Also the zones (name banners) and the name signs.
 
 local FarmBuild = require("./FarmBuild")
+local GroundProps = require("./MeadowsGen/GroundProps")
 local Farmland = require("./Farmland")
 local Flora = require("./WorldGen/Flora")
 local LandKit = require("./LandKit")
@@ -191,6 +192,31 @@ local function bench(K: LandKit.Kit, name: string, x: number, z: number, rot: nu
 	K.keep(x, z, 5)
 end
 
+-- The scenes of a hunting ground (the Meadows' own, Logic/MeadowsGen/GroundProps; no collision): { kind, x, z, rot }.
+local function scenes(K: LandKit.Kit, list: { { any } })
+	for i, p in list do
+		local b = WorldKit.build(K.ctx, `Ground_{p[1]}_{i}`, "decor", p[2], p[3], p[4])
+		local function gy(lx: number, lz: number): number
+			return WorldKit.gy(K.ctx, b, lx, lz)
+		end
+		(GroundProps :: any)[p[1]](b, gy)
+		table.insert(K.out, b)
+		K.keep(p[2], p[3], 8)
+	end
+end
+
+-- A ground's landmark: boulders standing in an open ring of radius `r` round (x, z), the gap towards `rot`.
+local function boulders(K: LandKit.Kit, name: string, site: { x: number, z: number, rot: number }, r: number)
+	local b = WorldKit.build(K.ctx, name, "landmark", site.x, site.z, site.rot)
+	for k = 1, 6 do
+		local a = math.rad(k * 360 / 7)
+		local x, z = math.sin(a) * r, -math.cos(a) * r
+		WorldKit.rock(b.bp, x, WorldKit.gy(K.ctx, b, x, z) - 0.6, z, 4.5 + (k * 5 % 7) * 0.6)
+	end
+	table.insert(K.out, b)
+	K.keep(site.x, site.z, r + 8)
+end
+
 -- Podgórze ---------------------------------------------------------------------------------------------------------
 
 local function foothills(): Gen
@@ -254,6 +280,17 @@ local function foothills(): Gen
 			{ 450, 120, 4 },
 			{ -590, 120, 4 },
 		})
+		-- the hunting ground west of the river (Data/Lands/foothills meadows_foothills)
+		boulders(K, "LynxRock", S.lynxRock, 9)
+		scenes(K, {
+			{ "boneHeap", S.lynxRock.x, S.lynxRock.z, 0 },
+			{ "rooting", -400, -40, 30 },
+			{ "rooting", -230, 60, 110 },
+			{ "rooting", -450, 100, 200 },
+			{ "acorns", -190, -70, 0 },
+			{ "acorns", -350, 120, 60 },
+			{ "fallenOak", -260, -60, 40 },
+		})
 	end)
 end
 
@@ -308,6 +345,19 @@ local function sheepdowns(): Gen
 			{ -190, 420, 4 },
 			{ 0, -660, 4.5 },
 			{ 200, -680, 5 },
+		})
+		-- the hunting ground on the northern downs (Data/Lands/sheepdowns meadows_sheepdowns)
+		boulders(K, "WolfRocks", S.wolfRocks, 10)
+		scenes(K, {
+			{ "den", S.wolfRocks.x, S.wolfRocks.z, S.wolfRocks.rot },
+			{ "boneHeap", 150, -560, 20 },
+			{ "boneHeap", -170, -480, 90 },
+			{ "boneHeap", 20, -500, 140 },
+			{ "warren", -30, -470, 0 },
+			{ "warren", 220, -650, 60 },
+			{ "clover", 110, -680, 0 },
+			{ "clover", -200, -640, 0 },
+			{ "clover", 0, -430, 0 },
 		})
 	end)
 end

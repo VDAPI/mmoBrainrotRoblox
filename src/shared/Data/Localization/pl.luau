@@ -3514,6 +3514,8 @@ return {
 	["area.meadows_diggings"] = "Stare Wyrobisko",
 	["area.meadows_goblincamp"] = "Gobliński Obóz",
 	["area.meadows_bearridge"] = "Niedźwiedzi Jar",
+	["area.meadows_sheepdowns"] = "Owcze Pastwiska",
+	["area.meadows_foothills"] = "Podgórze",
 	["area.duskwood_werethicket"] = "Wilcze Ostępy",
 	["area.duskwood_bearhollow"] = "Niedźwiedzi Jar",
 	["area.duskwood_ruins"] = "Nawiedzone Ruiny",

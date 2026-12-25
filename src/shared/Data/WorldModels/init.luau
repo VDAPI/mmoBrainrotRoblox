@@ -527,8 +527,8 @@ local PLACEMENTS: { Placement } = {
 		{ piece = "latarnia", at = { 18, 20 }, yaw = 0 },
 		{ piece = "latarnia2", at = { -18, 22 }, yaw = 0 },
 	}),
-	-- Podgórze's valley road (-500, -754 -> -440, -762), the gate west of Kamionka's fields
-	fieldWatch("wawozu", "meadows", "foothills", -486, -755.87, 277.6, {
+	-- Podgórze's valley road (-40, -768 -> 110, -764), the gate between the bridge and Kamionka's fields
+	fieldWatch("wawozu", "meadows", "foothills", 40, -765.75, 268.6, {
 		{ piece = "wartownia", at = { 17.2, -13.2 }, yaw = 0 },
 		{ piece = "woz", at = { 25.5, -27 }, yaw = 0 },
 		{ piece = "snopy", at = { -20, -18 }, yaw = 0 },

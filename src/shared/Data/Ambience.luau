@@ -166,6 +166,18 @@ local areas: { [string]: Mood } = {
 		haze = 0.3,
 		sounds = { day = { WIND_HILLS, BIRDS }, night = { WIND_HILLS, WOLF_HOWL } },
 	},
+	-- the lands round the city: the open downs and the mountains' foot (birds, the wind, a wolf at night)
+	meadows_sheepdowns = {
+		tint = "#F4F4E8",
+		tintMix = 0.25,
+		sounds = { day = { WIND_GRASS, BIRDS }, night = { NIGHT_CRICKETS, WOLF_HOWL } },
+	},
+	meadows_foothills = {
+		tint = "#EEF2FF",
+		tintMix = 0.2,
+		haze = 0.2,
+		sounds = { day = { WIND_HILLS, BIRDS }, night = { WIND_HILLS, OWL } },
+	},
 	-- misty, greenish
 	meadows_toadmire = {
 		fogScale = 0.55,
