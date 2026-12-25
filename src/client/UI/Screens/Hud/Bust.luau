@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AvatarBuild = require(ReplicatedStorage.Shared.Util.AvatarBuild)
 local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
+local FigureLight = require(script.Parent.Parent.Parent.Components.FigureLight)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local OwnFigure = require(script.Parent.Parent.Parent.Components.OwnFigure)
 local PreviewRig = require(script.Parent.Parent.Parent.Parent.Anim.PreviewRig)
@@ -87,11 +88,8 @@ local function Bust(scope: Scope, props: Props): Instance
 		BackgroundColor3 = scope:Computed(function(use): Color3
 			return Theme.mix(use(props.ClassColor), Theme.Iron.Sunken, 0.6)
 		end),
-		-- the light falls from the camera's side, its upper left (the direction is the way the light travels; the
-		-- figure faces -Z): the full light over this ambient would burn a pale face out
-		Ambient = Color3.fromRGB(150, 150, 158),
-		LightColor = Color3.fromRGB(165, 152, 135),
-		LightDirection = Vector3.new(-0.5, -0.35, 1),
+		Ambient = FigureLight.AMBIENT,
+		LightColor = FigureLight.COLOR,
 		Visible = props.Shown,
 		[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 	}) :: ViewportFrame
@@ -164,6 +162,7 @@ local function Bust(scope: Scope, props: Props): Instance
 		end
 		local figure = if ok then made else nil
 		if figure and aim(camera, figure) then
+			viewport.LightDirection = FigureLight.direction(camera.CFrame)
 			figure.Parent = viewport
 			model = figure
 		elseif figure then
