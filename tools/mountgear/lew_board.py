@@ -309,6 +309,12 @@ def run(h, baked, paths, a, frames, info):
         views("widoki", (640, 600), 28, 3, [(lab, y, p, mid, wide, stand, None) for lab, y, p in (
             ("przod", 0, 8), ("bok", 90, 4), ("3/4 przod", 38, 14), ("tyl", 180, 14), ("3/4 tyl", 145, 24))]
             + [("galop", 118, 12, CFG.get("mid", (0, 2.7, 0)), wide + 0.7, gal[3], None)], f"{CFG['title']} {v}: {info['trojkaty']} trojkatow")
+    if want("ride"):  # the set as it is worn: with a rider, standing
+        views("widoki_jezdziec", (900, 860), 32, 3, [(f"{lab}{', dluga peleryna' if nm == both[1] else ''}", y, p, CFG.get("ride", mid), CFG.get("ride_wide", wide), stand, nm) for nm in both
+                                                    for lab, y, p in (("3/4 przod", 38, 14), ("bok", 90, 5), ("3/4 tyl", 148, 24))], f"{CFG['title']} {v}: {info['trojkaty']} trojkatow")
+    if want("gallop"):
+        views("galop", (760, 640), 20, 4, [(t, y, p, CFG.get("ride", mid), CFG.get("ride_wide", wide), x, nm) for nm, y, p in ((both[0], 80, 8), (both[1], 150, 24)) for t, x in frames
+                                          if t in ("galop0", "galop1", "galop3", "galop6")], f"{CFG['title']} {v}: galop, klatki 0, 1, 3, 6, dwaj jezdzcy")
     if want("peek"):
         views("peek", (800, 680), 10, 3, [("", y, p, t, o, stand, None) for y, p, t, o in (
             (180, 32, (0, 3.4, 1.0), 4.4), (125, 20, (0, 3.2, 0.6), 4.6), (25, 10, (0, 3.2, -1.8), 4.6))]
