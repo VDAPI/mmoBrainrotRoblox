@@ -629,22 +629,8 @@ end
 -- handles `reach` studs long; `ua`, `ub` = the share of the ribbon at its ends.
 export type Bow = { a: Vec, b: Vec, da: Vec, db: Vec, reach: number, ua: number, ub: number }
 
--- The bright line on a ribbon's outer rim: `points` moved by `rims` (the way to the rim when each was left), less and less
--- with their age, as the ribbon itself gets narrower.
-function WeaponFxMotion.rim(points: { Vec }, rims: { Vec }, ages: { number }): { Vec }
-	local oldest = math.max(1e-3, ages[#ages] or 0)
-	local out = {}
-	for i, p in points do
-		out[i] = add(p, rims[i], math.max(0, 1 - ages[i] / oldest))
-	end
-	return out
-end
-
--- The ribbon through `points` (the newest first, `ages` in seconds), at most `most` beams. Where a weapon has been are a
--- few points a swing, 20 degrees apart or more: straight lines between them make corners. Every tangent here is the one
--- of the circle through three neighbours, and the handles are the circle's, so a swing's arc is drawn round. `trim` = it
--- ends where the weapon turned back.
-function WeaponFxMotion.arc(points: { Vec }, ages: { number }, life: number, most: number, trim: boolean?): { Bow }
+-- The places of `points` a ribbon goes through (WeaponFxMotion.arc), by number.
+local function kept(points: { Vec }, ages: { number }, life: number, trim: boolean?): { number }
 	local all: { number } = {}
 	for i, p in points do
 		local before = all[#all]
@@ -673,6 +659,34 @@ function WeaponFxMotion.arc(points: { Vec }, ages: { number }, life: number, mos
 			end
 		end
 	end
+	return all
+end
+
+-- The bright line on a ribbon's outer rim: its points and their ages, for WeaponFxMotion.arc without `trim`. It goes
+-- through the places of the ribbon itself, so it ends where that does, moved by `rims` (the way to the rim when each was
+-- left), less and less with their age, as the ribbon gets narrower.
+function WeaponFxMotion.rim(
+	points: { Vec },
+	rims: { Vec },
+	ages: { number },
+	life: number,
+	trim: boolean?
+): ({ Vec }, { number })
+	local all = kept(points, ages, life, trim)
+	local oldest = math.max(1e-3, if #all > 0 then ages[all[#all]] else 0)
+	local out, own = {}, {}
+	for k, i in all do
+		out[k], own[k] = add(points[i], rims[i], math.max(0, 1 - ages[i] / oldest)), ages[i]
+	end
+	return out, own
+end
+
+-- The ribbon through `points` (the newest first, `ages` in seconds), at most `most` beams. Where a weapon has been are a
+-- few points a swing, 20 degrees apart or more: straight lines between them make corners. Every tangent here is the one
+-- of the circle through three neighbours, and the handles are the circle's, so a swing's arc is drawn round. `trim` = it
+-- ends where the weapon turned back.
+function WeaponFxMotion.arc(points: { Vec }, ages: { number }, life: number, most: number, trim: boolean?): { Bow }
+	local all = kept(points, ages, life, trim)
 	local n = math.min(#all, most + 1)
 	if n < 2 then
 		return {}

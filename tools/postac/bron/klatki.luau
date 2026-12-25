@@ -66,7 +66,8 @@ for n, job in jobs do
 			ages[k] = (k - 1) * job.dt
 		end
 		if job.rims then
-			job.arc = WeaponFxMotion.rim(job.arc, job.rims, ages)
+			job.arc, ages = WeaponFxMotion.rim(job.arc, job.rims, ages, WeaponFx.RIBBON.life, job.trim)
+			job.trim = false
 		end
 		out[n] = { bows = WeaponFxMotion.arc(job.arc, ages, WeaponFx.RIBBON.life, WeaponFx.RIBBON.beams, job.trim) }
 		continue

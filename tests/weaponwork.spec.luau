@@ -341,8 +341,17 @@ describe("WeaponWork", function()
 			})
 			expect({ kind, WeaponWork.sweep(seat)[2] >= middle[2] }).toEqual({ kind, true })
 		end
-		local line = WeaponFxMotion.rim({ { 0, 0, 0 }, { 1, 0, 0 } }, { { 0, 1, 0 }, { 0, 1, 0 } }, { 0, 0.1 })
+		local line = WeaponFxMotion.rim({ { 0, 0, 0 }, { 1, 0, 0 } }, { { 0, 1, 0 }, { 0, 1, 0 } }, { 0, 0.1 }, 0.2)
 		expect(line).toEqual({ { 0, 1, 0 }, { 1, 0, 0 } })
+		-- the weapon went out and came back: the line has the ribbon's own end, at the turn
+		local points, rims, ages = {}, {}, {}
+		for k = 1, 9 do
+			points[k], rims[k], ages[k] = { math.abs(k - 5), 0, 0 }, { 0, 0.18, 0 }, (k - 1) / 60
+		end
+		local own, times = WeaponFxMotion.rim(points, rims, ages, WeaponFx.RIBBON.life, true)
+		local bows = WeaponFxMotion.arc(points, ages, WeaponFx.RIBBON.life, 6, true)
+		expect(own[#own]).toEqual(bows[#bows].b)
+		expect(times[#times] < ages[9] and own[1][2] == 0.18).toBe(true)
 	end)
 
 	it("the marks stand on the edge of an off-hand, never in its middle", function()

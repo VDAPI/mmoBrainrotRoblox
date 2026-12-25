@@ -373,8 +373,12 @@ local function drawBand(band: Band, place: Vector3?, rim: Vector3, now: number)
 	for i, at in times do
 		ages[i] = now - at
 	end
-	local through = if band.rim then WeaponFxMotion.rim(points, rims, ages) else points
-	local bows = WeaponFxMotion.arc(through, ages, R.life, R.beams, band.trim)
+	local through, trim = points, band.trim
+	if band.rim then
+		through, ages = WeaponFxMotion.rim(points, rims, ages, R.life, trim)
+		trim = false -- (cut already)
+	end
+	local bows = WeaponFxMotion.arc(through, ages, R.life, R.beams, trim)
 	for i, bow in bows do
 		local beam = band.beams[i]
 		local a0, a1 = beam.Attachment0 :: Attachment, beam.Attachment1 :: Attachment
