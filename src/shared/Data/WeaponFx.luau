@@ -75,9 +75,10 @@ export type Broadhead = {
 	past: number, -- studs of the axis' origin over the weapon's tip
 	foot: number, -- studs of the model under its origin
 	over: number, -- studs its foot stands over a wide head
+	sunk: { [string]: number }, -- ... and studs it stands lower on some weapons (Seat.kind)
 	small: number, -- its share of the size there
 	limb: { number }, -- on a bow: their sizes, at the limbs' ends and at the riser
-	near: number, -- studs it may leave a bow's wood
+	near: number, -- studs it leaves a bow's wood when it bursts
 }
 
 export type Spines = {
@@ -156,6 +157,8 @@ export type Crescents = {
 	round: number, -- degrees the pair is turned round the weapon
 	sway: number, -- degrees they sway at rest
 	drag: number,
+	close: { [string]: number }, -- the share of their distance the great pair keeps on some weapons (Seat.kind)
+	lift: { [string]: number }, -- studs the small pair stands higher on some weapons, off the wearer's forearm
 }
 
 export type Flakes = {
@@ -179,9 +182,28 @@ export type Flakes = {
 
 export type Sign = Broadhead | Spines | Wings | Slabs | Crescents | Flakes
 
--- How a type of weapon carries a signature. `form` = where the pieces go (Logic/WeaponFxMotion), `size` = their size, `wide`
--- / `deep` = half of the weapon there along X / Z, studs (Data/WeaponLooks).
-export type Seat = { form: string, size: number, wide: number, deep: number }
+-- How a type of weapon carries a signature. `form` = where the pieces go (Logic/WeaponFxMotion), `size` = their size
+-- of a usual weapon of the type. Logic/WeaponWork makes the seat of one held weapon out of it.
+export type Base = { form: string, size: number }
+
+-- The working part of one held weapon, in its frame, studs: its ends `from` and `to` along Y (`to` = the tip), half of it
+-- along X and Z (on a bow and a crossbow `wide` = their front / top from the palm), its middle line at `x`, `z`; a bow's
+-- lower limb is `low` long and its ends bend `sag` back. `kind` = the item type its rules come from (a wide spear's is
+-- "halberd"); `out` = on a weapon the wearer's pauldron hides (Data/WeaponWork.HIDDEN), the way along Z away from the body.
+export type Seat = {
+	form: string,
+	size: number,
+	wide: number,
+	deep: number,
+	from: number,
+	to: number,
+	x: number,
+	z: number,
+	low: number,
+	sag: number,
+	kind: string,
+	out: number?,
+}
 
 WeaponFx.FOLDER = "CosmeticWeapons" -- under ReplicatedStorage.Assets
 WeaponFx.MAX_PIECES = 10 -- the loose ones too
@@ -197,14 +219,21 @@ WeaponFx.MOVING = table.freeze({ count = 16, countLow = 5, radius = 110 })
 WeaponFx.SWING = table.freeze({ from = 14, full = 42, take = 22, letGo = 5, tails = 0.3 })
 -- The ribbons of a swing (Controllers/CosmeticFxController): `beams` curved beams (Logic/WeaponFxMotion.arc) laid through
 -- where a piece has been for `life` seconds, so they stay round at any frame rate. `sheet` = the one the weapon itself
--- leaves, `at` = the share of its length: narrow, so it never covers the wearer's helmet.
+-- leaves at the end of its working part (Logic/WeaponWork.sheet): narrow, so it never covers the wearer's helmet; `plain` =
+-- the only one of an effect without a signature, with a bright `line` along its outer rim: `width` studs, `white` = how far
+-- its colour goes to white.
 WeaponFx.RIBBON = table.freeze({
 	life = 0.2,
 	beams = 6,
 	segments = 16,
 	alpha = 0.3,
 	emission = 0.6,
-	sheet = table.freeze({ width = 0.5, at = 0.88, alpha = 0.6 }),
+	sheet = table.freeze({ width = 0.5, alpha = 0.6 }),
+	plain = table.freeze({
+		width = 0.5,
+		alpha = 0.3,
+		line = table.freeze({ width = 0.14, alpha = 0.12, white = 0.8 }),
+	}),
 })
 -- The burning edge of a weapon (Data/CosmeticStyles Glow.edge): a second, opaque Neon copy of it, thinner through its sides
 -- (`thin` of them, so it hides inside the weapon) and wider in its plane by `out` studs, at most by the share `most`; `tip` =
@@ -282,10 +311,11 @@ local SIGNS: { [string]: Sign } = {
 		drag = 0.7,
 		past = 0.42,
 		foot = 0.52,
-		over = 0.3,
+		over = 0.05,
+		sunk = { axe2h = 0.3, hammer2h = 0.3 },
 		small = 0.8,
 		limb = { 0.7, 0.7, 0.42 },
-		near = 0.3,
+		near = 0.12,
 		still = 0.5,
 		tails = { 1, 2 },
 		tail = { color = "#6FB0FF", width = 0.14, at = 0.1, trim = true },
@@ -404,6 +434,8 @@ local SIGNS: { [string]: Sign } = {
 		round = -50,
 		sway = 9,
 		drag = 0.4,
+		close = { axe2h = 0.75, hammer2h = 0.75, halberd = 0.75, spear2h = 0.75, axe1h = 0.8, wand = 0.8 },
+		lift = { wand = 0.3, axe1h = 0.3 },
 		still = 0.9,
 		loose = {
 			model = "wfx_zuzel",
@@ -441,37 +473,39 @@ local SIGNS: { [string]: Sign } = {
 }
 WeaponFx.list = table.freeze(SIGNS)
 
-local function seat(form: string, size: number, wide: number, deep: number): Seat
-	return table.freeze({ form = form, size = size, wide = wide, deep = deep })
+local function seat(form: string, size: number): Base
+	return table.freeze({ form = form, size = size })
 end
 
 WeaponFx.SEATS = table.freeze({
-	sword1h = seat("blade", 0.9, 0.16, 0.07),
-	saber1h = seat("blade", 0.88, 0.16, 0.06),
-	sword2h = seat("blade", 1.15, 0.22, 0.08),
-	spear2h = seat("spear", 1, 0.2, 0.08),
-	axe1h = seat("head", 0.85, 0.5, 0.14),
-	mace1h = seat("head", 0.85, 0.42, 0.42),
-	flail1h = seat("head", 0.8, 0.4, 0.4),
-	scepter = seat("head", 0.75, 0.26, 0.26),
-	wand = seat("head", 0.6, 0.18, 0.18),
-	axe2h = seat("head", 1.15, 0.85, 0.2),
-	hammer2h = seat("head", 1.15, 0.72, 0.5),
-	staff = seat("staff", 1, 0.42, 0.42),
-	runestaff = seat("staff", 1.05, 0.4, 0.4),
-	holystaff = seat("staff", 1, 0.46, 0.46),
-	shortbow = seat("bow", 0.8, 0.14, 0.1),
-	bow = seat("bow", 0.95, 0.16, 0.11),
-	longbow = seat("bow", 1.1, 0.18, 0.12),
-	crossbow = seat("crossbow", 0.85, 0.16, 1),
-	heavycrossbow = seat("crossbow", 1, 0.2, 1.25),
-} :: { [string]: Seat })
+	sword1h = seat("blade", 0.9),
+	saber1h = seat("blade", 0.88),
+	dagger = seat("blade", 0.95),
+	sword2h = seat("blade", 1.15),
+	spear2h = seat("spear", 1),
+	axe1h = seat("head", 0.85),
+	mace1h = seat("head", 0.85),
+	flail1h = seat("head", 0.8),
+	scepter = seat("head", 0.75),
+	wand = seat("head", 0.75),
+	axe2h = seat("head", 1.15),
+	halberd = seat("head", 1.15),
+	hammer2h = seat("head", 1.15),
+	staff = seat("staff", 1),
+	runestaff = seat("staff", 1.05),
+	holystaff = seat("staff", 1),
+	shortbow = seat("bow", 0.8),
+	bow = seat("bow", 0.95),
+	longbow = seat("bow", 1.1),
+	crossbow = seat("crossbow", 0.85),
+	heavycrossbow = seat("crossbow", 1),
+} :: { [string]: Base })
 
 function WeaponFx.get(id: string): Sign?
 	return SIGNS[id]
 end
 
-function WeaponFx.seatOf(weaponType: string?): Seat
+function WeaponFx.seatOf(weaponType: string?): Base
 	return (if weaponType then WeaponFx.SEATS[weaponType] else nil) or WeaponFx.SEATS.sword1h
 end
 

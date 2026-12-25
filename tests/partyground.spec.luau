@@ -105,7 +105,7 @@ local function check(mapId: string, area)
 end
 
 describe("Party hunting grounds: the ground from data", function()
-	it("every live party area (none yet) and the fixture keep the rules", function()
+	it("every live party area and the fixture keep the rules", function()
 		check("fixture", FIXTURE)
 		for mapId, def in Areas.byMap do
 			for _, area in def.areas do
@@ -137,7 +137,12 @@ describe("Party hunting grounds: the ground from data", function()
 
 	it("the server runs the groups whole: over the pull limit, never divided, copied or led", function()
 		placed(function()
-			local list = AreaSpawns.partyGrounds(Areas.byMap.duskwood)
+			local list = {}
+			for _, s in AreaSpawns.partyGrounds(Areas.byMap.duskwood) do
+				if s.areaId == FIXTURE.id then -- (the Duskwood has a live one too: Twierdza Kultu)
+					table.insert(list, s)
+				end
+			end
 			expect(#list).toBe(7)
 			local entries = SpawnerPlan.map("duskwood", list)
 			expect(#entries).toBe(#list)
@@ -184,7 +189,8 @@ describe("Party hunting grounds: the ground from data", function()
 			expect(math.abs(strong / plain - 2) < 0.01).toBe(true)
 		end)
 		for _, area in Areas.byMap.duskwood.areas do
-			expect(AreaProfiles.modsOf(area.id)).toBe(AreaProfiles.get(area.profile) or AreaProfiles.NEUTRAL)
+			local own = if area.party then AreaProfiles.PARTY else AreaProfiles.get(area.profile)
+			expect(AreaProfiles.modsOf(area.id)).toBe(own or AreaProfiles.NEUTRAL)
 		end
 	end)
 

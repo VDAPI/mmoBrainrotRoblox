@@ -151,10 +151,10 @@ bay('trestle_02', PTS[1], PTS[0], s=[1.18, 1, 1]); [bay('trestle', b, a, s=[1.06
 bay('trestle_03', (-140.6, -85.4), PTS[-1])
 
 # 2, the walls: old workings, chocks of logs, rock ribs
-ring('adit', 2, 112, 57, s=1.1); ring('adit', 2, 208, 62, s=1.1); put('adit', -85.2, -84.2, -35.6, 1, [((-3, -4, 27), WARM, 40, 2.6)], y=0)
+ring('adit', 2, 112, 57, s=1.1); ring('gallery', 2, 205.5, 58.3, lights=[((-2, 3, 23), WARM, 38, 2.2)], y=0); put('adit', -85.2, -84.2, -35.6, 1, [((-3, -4, 27), WARM, 40, 2.6)], y=0)
 ring('orepile', 2, 86, 57, s=1.1, fine=False); ring('wagon_02', 2, 130, 56, turn=20)
 mouth(2, 1, 54.2); mouth(2, 2, 66); mouth(2, 5, None)
-cribs(2, 132, 236, 256)
+cribs(2, 132, 256)
 for b, g, s in ((143, 'rock_buttress_02', 1.2), (75, 'rock_buttress_01', 1.2), (12, 'rock_buttress_02', 1.0), (276, 'rock_buttress_01', 1.25)): ring(g, 2, b, 65, s=s)
 put('wagon', -106, -83.75, -15, 1, y=19.35)
 # 1
@@ -174,12 +174,13 @@ for b, g in ((185, 'rock_buttress_01'), (302, 'rock_buttress_01'), (245, 'rock_b
 # 4 the Chief's Hall
 put('office', 218, 71.5, E, 1, [((-2, -5, 10), WARM, 36, 2.4), ((0, -18, 20), WARM, 40, 1.8)], y=-4.9)
 for i, v in LINES['veins'].items():
-    (x, y, z), (c, q) = v['pts'][4], v['out'][4]; put(f'vein_{i}', 0, 0, 0, y=0, lights=[((x - c * 8, -z + q * 8, y), MITH, 30, 1.1)])
+    (x, y, z), (c, q) = v['pts'][4], v['out'][4]; put(f'vein_{i}', 0, 0, 0, y=0, lights=[((x - c * 8, -z + q * 8, y), MITH, 30, 1.1)] if i == '2' else ())  # five lights to a hall: the other seam glows by itself, the lamp went to the loading stage
+ring('loader', 4, 230, 57.6, y=-8, lights=[((0, -12, 17), WARM, 40, 2.2)])
 ring('stamps', 4, 299, 58, turn=0, s=1.05, lights=[((-6, -15, 26), DAY, 46, 3.4)], y=-8)
-put('airshaft', 156.6, 35.1, 12, [.98, .98, 1.02], y=-8); put('airshaft', -153.9, -83.7, 0, [.58, .58, .85], y=0)
+put('airshaft', 156.6, 35.1, 12, [.98, .98, 1.02], y=-8); put('airshaft', -153.9, -83.7, 0, [.58, .58, 1.12], y=0)
 mouth(4, 3, None); ring('orepile', 4, 56, 57, s=1.1); ring('adit', 4, 112, 51, s=[1, .6, .84]); x, z, t, y = rail(1.5); put('buffer', x, z, t, [1, 1.12, 1.35], y=round(y, 2)); ring('wagon_02', 4, 135, 52.3); ring('pipes', 4, 228, 56); ring('lamppost', 4, 162, 53, s=1.15); ring('supplies', 4, 67, 57)
 cribs(4, 48, 150)
-for b, g in ((215, 'rock_buttress_01'), (122, 'rock_buttress_02'), (92, 'rock_buttress_01')): ring(g, 4, b, 62, s=1.1)
+for b, g in ((122, 'rock_buttress_02'), (92, 'rock_buttress_01')): ring(g, 4, b, 62, s=1.1)
 # 5 the Kennel
 put('bulkhead', 54.2, -136, N, 1, [((-6, 9, 8), FIRE, 50, 4)], y=-8.6)
 ring('pens', 5, 349, 58, s=1.2, lights=[((-5, -9, 8), WARM, 34, 2.0)]); ring('pens', 5, 65, 56, s=1.05); ring('pens', 5, 205, 58, s=1.2, lights=[((-5, -9, 8), WARM, 30, 1.6)])

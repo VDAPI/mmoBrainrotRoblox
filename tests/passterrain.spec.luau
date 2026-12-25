@@ -7,6 +7,7 @@
 -- the floor is walkable all the way, the canyon's walls stand tall, the three grounds meet without a step, the
 -- invisible walls keep off the floor (the only world since 2026-12-17).
 
+local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
 local Areas = require("../src/shared/Data/Areas")
 local CityGround = require("../src/shared/Logic/CityGround")
 local LandTerrain = require("../src/shared/Logic/LandTerrain")
@@ -359,7 +360,14 @@ describe("Wolf Gorge: Duskwood's south canyon", function()
 			for _, c in areas.caves do
 				expect(math.sqrt((p[1] - c.x) ^ 2 + (p[2] - c.z) ^ 2) > 120).toBe(true)
 			end
-			expect(dusk.roadDistance(p[1], p[2]) > 60).toBe(true)
+			-- (2026-12-25: but the road that begins at the way's own end)
+			for _, road in areas.roads do
+				local q, pts = road.points, way().pts
+				local last = pts[#pts]
+				if q[1] ~= last[1] - OFF.x or q[2] ~= last[2] - OFF.z then
+					expect(AreaSpawns.nearRoad({ road }, p[1], p[2], 60 - road.width / 2)).toBe(false)
+				end
+			end
 		end
 	end)
 

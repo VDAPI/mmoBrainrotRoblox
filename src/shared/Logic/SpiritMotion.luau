@@ -9,7 +9,14 @@
 --   in turns, the lower half lagging the upper one, with a slow flutter;
 -- * keyed meta controls of the style's actions: `fade` (0..1 over the style's flicker: the specter's flicker
 --   0.15-0.35 at 0.5 Hz, the deaths fading out, the appear fading in) and `shiver` (a fast tremble of the body);
---   client/Anim/BipedRig sets the look's transparency from `SpiritMotion.fade`.
+--   client/Anim/BipedRig sets the look's transparency from `SpiritMotion.fade`;
+-- * optional (`spirit.trail.chains`, 2026-12-25: the ice wraith; a style without it keeps the two legs above): a robe of
+--   several chains of bones, each { keys = { hip bone, next, .. }, out = its way from the axis { x, z }, gain, flare,
+--   phase }; the keys are the legs' or any the model's map names (Data/BipedRigs `bones`). The robe hangs plumb whatever
+--   the hips do, each bone of a chain later than the one above it (trail.lag .. lag2), swings after the body's own
+--   moves (`drag`, rad per stud/s) and takes two more keyed controls: `robe` (rad swept back, - ahead) and `flare`
+--   (rad opened outward all round), `flareTip` more of it on each bone further down. With `floor` (leg lengths) no
+--   bone of it hangs lower than that over the ground: it is laid out along it (the wraith's death, its deep blows).
 -- Pure (numbers in, Transforms out); the same rig interface as BipedMotion (new, step, pick, death, side, length).
 
 local BipedMotion = require("./BipedMotion")
@@ -21,6 +28,7 @@ local SpiritMotion = {}
 
 type Vec = { number }
 type Mat = { number }
+type Chain = { keys: { string }, out: { number }, gain: number?, flare: number?, phase: number? }
 
 local mul, transpose, apply = NpcPose.mul, NpcPose.transpose, NpcPose.apply
 
@@ -40,6 +48,19 @@ local DRIFT_RATE = 5
 local LEGS = { { "LeftUpLeg", "LeftLeg" }, { "RightUpLeg", "RightLeg" } }
 local ZERO: Vec = { 0, 0, 0 }
 
+local function add(a: Vec, b: Vec): Vec
+	return { a[1] + b[1], a[2] + b[2], a[3] + b[3] }
+end
+
+local function sub(a: Vec, b: Vec): Vec
+	return { a[1] - b[1], a[2] - b[2], a[3] - b[3] }
+end
+
+-- A robe of chains: the most the body's own moves swing it (rad) and its flutter (Hz, and the wave's delay down a chain).
+local DRAG_MAX = 0.55
+local FLUTTER_HZ = 0.42
+local FLUTTER_DELAY = 0.9
+
 export type Spring = { x: number, v: number }
 export type Instance = {
 	base: BipedMotion.Instance,
@@ -56,6 +77,8 @@ export type Instance = {
 	meta: { [string]: boolean }, -- actions with keyed `fade` / `shiver`
 	speed: number, -- the drift's speed (the ground speed eased)
 	feed: { [string]: any }, -- the input handed on to Logic/BipedMotion (reused each frame)
+	robe: { { pitch: Spring, roll: Spring, flare: Spring } }?, -- a robe of chains, by the bone's place in its chain
+	at: Vec?, -- where the hips were (the robe's drag)
 }
 
 -- Whether a Data/BipedStyles style is a spirit's (this module drives it).
@@ -76,13 +99,27 @@ function SpiritMotion.new(skel: BipedPose.Skeleton, styleId: string, seed: numbe
 	local meta: { [string]: boolean } = {}
 	for name, action in base.style.actions do
 		for _, key in action.keys do
-			if key.pose.fade ~= nil or key.pose.shiver ~= nil then
+			local pose = key.pose
+			if pose.fade or pose.shiver or pose.robe or pose.flare or pose.flareTip then
 				meta[name] = true
 			end
 		end
 	end
+	local robe = nil
+	local trail = base.style.spirit and (base.style.spirit :: any).trail
+	if trail and trail.chains then
+		local rows = {}
+		for _, chain: Chain in trail.chains do
+			for i in chain.keys do
+				rows[i] = rows[i] or { pitch = spring(), roll = spring(), flare = spring() }
+			end
+		end
+		robe = rows
+	end
 	return {
 		base = base,
+		robe = robe,
+		at = nil,
 		style = base.style,
 		skel = skel,
 		seed = seed,
@@ -114,23 +151,25 @@ local function follow(s: Spring, target: number, lag: number, dt: number, snap: 
 	end
 end
 
--- The keyed meta controls of the running action (`fade`, `shiver`), 0 without.
-local function metaOf(inst: Instance, input: BipedMotion.Input): (number, number)
+local NOTHING: { [string]: number } = {}
+
+-- The running action's controls where it keys meta ones (`fade`, `shiver`, `robe`, `flare`), empty without.
+local function metaOf(inst: Instance, input: BipedMotion.Input): { [string]: number }
 	local run = input.action
 	if not run or not inst.meta[run.name] then
-		return 0, 0
+		return NOTHING
 	end
 	local action = inst.style.actions[run.name]
 	local length = BipedMotion.length(action, run.hit, run.hold)
 	local t = input.now - run.start
 	if t < 0 or (t > length and not action.hold) then
-		return 0, 0
+		return NOTHING
 	end
 	local c = BipedMotion.controlsAt(inst.style, run.name, run.hit, math.min(t, length), run.hold)
 	if not c then
-		return 0, 0
+		return NOTHING
 	end
-	return c.fade or 0, c.shiver or 0
+	return c
 end
 
 -- `posed` key's rotation turned by `turn` (root axes, about the bone's own joint): R^T * turn * R * rot, or only the
@@ -142,6 +181,88 @@ local function turnEntry(skel: BipedPose.Skeleton, posed: BipedPose.Posed, key: 
 		local r = bone.rest
 		local turned = mul(mul(transpose(r), turn), r)
 		entry.rot = if fresh then turned else mul(turned, entry.rot)
+	end
+end
+
+-- The robe of chains over the hips turned by `hips` and moved to `at` from their rest (root axes); `v` the drift 0..1.2.
+local function hangRobe(
+	inst: Instance,
+	posed: BipedPose.Posed,
+	hips: Mat,
+	at: Vec,
+	keyed: { [string]: number },
+	input: BipedMotion.Input,
+	v: number,
+	t: number
+)
+	local trail = (inst.style.spirit :: any).trail
+	local rows = inst.robe :: { { pitch: Spring, roll: Spring, flare: Spring } }
+	local bones = inst.skel.bones
+	local dt, snap = input.dt, input.snap
+	-- the body's own moves (a lunge, a recoil) leave the robe behind
+	local was = inst.at or at
+	inst.at = at
+	local rate = if snap or dt <= 1e-4 then 0 else trail.drag / dt
+	local pitch = trail.pitch * v + (keyed.robe or 0) + math.clamp((was[3] - at[3]) * rate, -DRAG_MAX, DRAG_MAX)
+	local roll = math.clamp(input.yawRate * input.speed * SWING, -SWING_MAX, SWING_MAX)
+		+ math.clamp((was[1] - at[1]) * rate, -DRAG_MAX, DRAG_MAX)
+	for i, row in rows do
+		local lag = trail.lag + (trail.lag2 - trail.lag) * (i - 1) / math.max(1, #rows - 1)
+		follow(row.pitch, pitch, lag, dt, snap)
+		follow(row.roll, roll, lag, dt, snap)
+		follow(row.flare, (keyed.flare or 0) + (keyed.flareTip or 0) * (i - 1), lag * 0.6, dt, snap)
+	end
+	local hipsBone = inst.skel.bones.Hips
+	local floor = if trail.floor then trail.floor * inst.skel.legLength else nil
+	local yaw = BipedPose.ry(math.atan2(hips[3], hips[9]))
+	for _, chain: Chain in trail.chains do
+		local gain, share, phase = chain.gain or 1, chain.flare or 1, chain.phase or 0
+		local axis = { -chain.out[2], 0, chain.out[1] }
+		local above = hips
+		-- the joint the bone hangs from (root space), for the ground
+		local from = bones[chain.keys[1]]
+		local joint = if from then add(add(hipsBone.pos, at), apply(hips, sub(from.pos, hipsBone.pos))) else ZERO
+		for i, key in chain.keys do
+			local bone = bones[key]
+			if not bone then
+				break
+			end
+			local row = rows[i]
+			local wave = 2 * math.pi * (FLUTTER_HZ * t + phase) - FLUTTER_DELAY * i
+			local swell = trail.flutter * (0.5 + 0.5 * i)
+			local world = mul(
+				yaw,
+				mul(
+					BipedPose.body(
+						0,
+						row.pitch.x * gain + swell * math.sin(wave),
+						row.roll.x + swell * 0.7 * math.sin(wave * 0.73 + 1.9)
+					),
+					NpcPose.axisAngle(axis, row.flare.x * share + swell * 0.6 * math.sin(wave * 0.81 + 0.6))
+				)
+			)
+			-- (the last bone is as long as the one above it)
+			local below = bones[chain.keys[i + 1]]
+			local before = bones[chain.keys[i - 1]]
+			local long = if below then sub(below.pos, bone.pos) elseif before then sub(bone.pos, before.pos) else ZERO
+			local reach = apply(world, long)
+			if floor and joint[2] + reach[2] < floor then
+				-- laid out along the ground, the way it hangs
+				local len = math.sqrt(reach[1] ^ 2 + reach[2] ^ 2 + reach[3] ^ 2)
+				local drop = math.clamp(floor - joint[2], -len, len)
+				local flat = math.sqrt(reach[1] ^ 2 + reach[3] ^ 2)
+				local span = math.sqrt(math.max(0, len * len - drop * drop))
+				local x = if flat > 1e-3 then reach[1] / flat else chain.out[1]
+				local z = if flat > 1e-3 then reach[3] / flat else chain.out[2]
+				local laid = { x * span, drop, z * span }
+				world = mul(NpcPose.fromTo(reach, laid), world)
+				reach = laid
+			end
+			joint = add(joint, reach)
+			local r = bone.rest
+			posed[key] = { rot = mul(mul(transpose(r), mul(transpose(above), world)), r), offset = nil :: Vec? }
+			above = world
+		end
 	end
 end
 
@@ -166,7 +287,8 @@ function SpiritMotion.step(inst: Instance, input: BipedMotion.Input): BipedPose.
 	local t = input.now + inst.seed * 1.7
 	local L = skel.legLength
 	local v = math.clamp(input.speed / spirit.speed, 0, 1.2)
-	local fade, shiver = metaOf(inst, input)
+	local keyed = metaOf(inst, input)
+	local fade, shiver = keyed.fade or 0, keyed.shiver or 0
 	-- the drift: lean into the way it goes, bank into turns, a slow sway and bob
 	follow(inst.lean, spirit.lean * v, spirit.leanLag, dt, snap)
 	follow(inst.bank, math.clamp(input.yawRate * input.speed * BANK, -BANK_MAX, BANK_MAX), spirit.leanLag, dt, snap)
@@ -198,10 +320,13 @@ function SpiritMotion.step(inst: Instance, input: BipedMotion.Input): BipedPose.
 		move[2] += bob
 		hips.rot = mul(mul(transpose(r), w2), r)
 		hips.offset = apply(transpose(r), move)
+		if inst.robe then
+			hangRobe(inst, posed, w2, move, keyed, input, v, t)
+		end
 	end
 	-- the robe: trailing behind the drift and out of turns, against the body's own lean (it hangs), the lower half later
 	local trail = spirit.trail
-	if trail then
+	if trail and not inst.robe then
 		local trailTarget = trail.pitch * v - pitch * 0.7
 		local swingTarget = math.clamp(input.yawRate * input.speed * SWING, -SWING_MAX, SWING_MAX) - roll * 0.8
 		follow(inst.trail, trailTarget, trail.lag, dt, snap)

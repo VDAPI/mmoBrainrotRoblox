@@ -17,7 +17,10 @@
 -- * `fangs`: chelicerae chains (the joint first) with the side they open to (-1 left, 1 right, 0 forward);
 -- * `abdomen`: bones that pump with the venom (the `gr` control of the recipe) and breathe;
 -- * `arms`, `tail` (a scorpion's pincers and sting, when its model gets a skeleton): chains raised / curled by the
---   recipe's `raise` / `stab` (arms) and `dip` (the tail goes up and over), see Logic/OctoMotion.
+--   recipe's `raise` / `stab` (arms) and `dip` (the tail goes up and over), see Logic/OctoMotion;
+-- * `axes` (optional): bones of `fangs`, `abdomen` or `tail` turned about an axis of their own { x, y, z, share } (the
+--   model's axes; `share` of the chain's angle) instead of the one Logic/OctoPose gives their kind: a beetle's wing
+--   covers opening out to their sides on the abdomen's pump, mandibles swinging level.
 -- The legs bend in the plane through the hip and the foot; the knee is the joint highest at rest (Logic/OctoPose).
 
 local OctoRigs = {}
@@ -38,6 +41,7 @@ export type Rig = {
 	abdomen: { string }?,
 	arms: { Chain }?,
 	tail: { string }?,
+	axes: { [string]: { number } }?,
 }
 
 local function limb(prefix: string, n: number): { string }
@@ -146,6 +150,39 @@ local RIGS: { [string]: { Rig } } = {
 			arms = {
 				{ bones = { "ArmL", "ClawL" }, side = -1 },
 				{ bones = { "ArmR", "ClawR" }, side = 1 },
+			},
+		},
+	},
+	-- tombScarab, made in Blender with its skeleton (2026-12-25, art/zespol/potwory/tombScarab/build.py: 25 bones, dump
+	-- tools/anim/rigs/tombScarab.json; not in the game yet): three legs a side of three bones walking in two tripods (the ranks
+	-- drawn together: a tripod is down before the other leaves), the
+	-- front pair raised in a rear-up and striking the ground in a slam (`front`). The horned head on its neck is an arm:
+	-- `raise` heaves the horn up, `stab` thrusts it ahead. The mandibles are the fangs (level: `axes`), the wing covers
+	-- the abdomen's two halves: the recipe's `gr` lifts them up and out from their hinges.
+	tombScarab = {
+		{
+			body = "Body",
+			legs = {
+				{ name = "L1", bones = { "L1_Hip", "L1_Knee", "L1_Ankle" }, group = 0, rank = 1.5, front = 0.7 },
+				{ name = "L2", bones = { "L2_Hip", "L2_Knee", "L2_Ankle" }, group = 1, rank = 2.25, front = 0 },
+				{ name = "L3", bones = { "L3_Hip", "L3_Knee", "L3_Ankle" }, group = 0, rank = 3, front = 0 },
+				{ name = "R1", bones = { "R1_Hip", "R1_Knee", "R1_Ankle" }, group = 1, rank = 1.5, front = 0.7 },
+				{ name = "R2", bones = { "R2_Hip", "R2_Knee", "R2_Ankle" }, group = 0, rank = 2.25, front = 0 },
+				{ name = "R3", bones = { "R3_Hip", "R3_Knee", "R3_Ankle" }, group = 1, rank = 3, front = 0 },
+			},
+			fangs = {
+				{ bones = { "JawL" }, side = -1 },
+				{ bones = { "JawR" }, side = 1 },
+			},
+			arms = {
+				{ bones = { "Neck", "Head" }, side = 1 },
+			},
+			abdomen = { "CoverL", "CoverR" },
+			axes = {
+				JawL = { 0, 1, 0, 1 },
+				JawR = { 0, -1, 0, 1 },
+				CoverL = { -0.84, -0.42, 0.34, 1 },
+				CoverR = { -0.84, 0.42, -0.34, 1 },
 			},
 		},
 	},

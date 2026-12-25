@@ -22,6 +22,9 @@ local marks: { [string]: { number } } = {
 	city_shopsign_beer_01 = { 0, 0.993, -1.474 },
 	city_shopsign_bread_01 = { 0, 1.062, -1.474 },
 	city_shopsign_herbs_01 = { 0, 1.06, -1.474 },
+	world_cult_fortress_gate_01 = { 4.051, -51.897, -186.066 },
+	world_cult_fortress_keep_01 = { 0.363, -98.044, 115.419 },
+	world_cult_fortress_yard_01 = { -2.385, -41.582, -125.114 },
 	world_whisper_circle_01 = { 2.07, -21.374, -36.309 },
 }
 

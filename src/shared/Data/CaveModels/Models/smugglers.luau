@@ -590,6 +590,72 @@ models.cave_smugglers_dock_01 = {
 		{ -20.2, 5.2, -1, -17.2, 8.2, 3.75 },
 	},
 } :: any
+models.cave_smugglers_exitgate_01 = {
+	meshes = {
+		{
+			n = "cave_smugglers_exitgate_01_bal__Wood",
+			part = "bal",
+			c = { -1.761, -2.943, 10.558 },
+			s = { 53.453, 14.685, 27.184 },
+			color = "#4F3B2B",
+			m = "Wood",
+		} :: any,
+		{
+			n = "cave_smugglers_exitgate_01_deska2__WoodPlanks",
+			part = "deska2",
+			c = { 1.008, -2.643, 11.8 },
+			s = { 47.956, 13.486, 24 },
+			color = "#634530",
+			m = "WoodPlanks",
+		} :: any,
+		{
+			n = "cave_smugglers_exitgate_01_deska__WoodPlanks",
+			part = "deska",
+			c = { 0.808, -2.436, 10.733 },
+			s = { 56.355, 15.397, 22.335 },
+			color = "#7A5E42",
+			m = "WoodPlanks",
+		} :: any,
+		{
+			n = "cave_smugglers_exitgate_01_granat__Fabric",
+			part = "granat",
+			c = { -1.45, -0.425, 19.1 },
+			s = { 38.1, 11.25, 6.8 },
+			color = "#24345A",
+			m = "Fabric",
+		} :: any,
+		{
+			n = "cave_smugglers_exitgate_01_len__Fabric",
+			part = "len",
+			c = { -0.516, -2.318, 11.687 },
+			s = { 54.287, 15.736, 23.375 },
+			color = "#94805C",
+			m = "Fabric",
+		} :: any,
+		{
+			n = "cave_smugglers_exitgate_01_swiatlo__Neon",
+			part = "swiatlo",
+			c = { -3.984, -7.133, 11.327 },
+			s = { 28.157, 5.457, 8.966 },
+			color = "#FFB35C",
+			m = "Neon",
+		} :: any,
+		{
+			n = "cave_smugglers_exitgate_01_zloto__Metal",
+			part = "zloto",
+			c = { -0.054, -6.2, 20.62 },
+			s = { 2.64, 0.2, 4.291 },
+			color = "#C8963C",
+			m = "Metal",
+		} :: any,
+	},
+	collide = {
+		{ -23.5, -7, -1, -11.6, 4, 14 },
+		{ 11.6, -7.5, -1, 23.5, 4, 14 },
+		{ -24.6, -10, -1, -15, -6, 6 },
+		{ 18.6, -9.6, -1, 25.2, -5.4, 4 },
+	},
+} :: any
 models.cave_smugglers_fence_01 = {
 	meshes = {
 		{
@@ -1643,6 +1709,73 @@ models.cave_smugglers_throne_01 = {
 	collide = {
 		{ -14.904, -1.83, -1, 14.096, 21.147, 13.845 },
 		{ -14.893, -3.83, -1, -10.904, -1.836, 11.428 },
+	},
+} :: any
+models.cave_smugglers_tribune_01 = {
+	meshes = {
+		{
+			n = "cave_smugglers_tribune_01_bal__Wood",
+			part = "bal",
+			c = { 0, -3.845, 6.866 },
+			s = { 35.786, 12.136, 19.732 },
+			color = "#4F3B2B",
+			m = "Wood",
+		} :: any,
+		{
+			n = "cave_smugglers_tribune_01_deska__WoodPlanks",
+			part = "deska",
+			c = { 0, -2.677, 5.106 },
+			s = { 34.953, 10.927, 8.387 },
+			color = "#7A5E42",
+			m = "WoodPlanks",
+		} :: any,
+		{
+			n = "cave_smugglers_tribune_01_granat__Fabric",
+			part = "granat",
+			c = { -0.002, -7.576, 6.6 },
+			s = { 6.586, 0.366, 7.2 },
+			color = "#24345A",
+			m = "Fabric",
+		} :: any,
+		{
+			n = "cave_smugglers_tribune_01_len__Fabric",
+			part = "len",
+			c = { 2.539, -3.824, 9.216 },
+			s = { 25.32, 8.452, 15.832 },
+			color = "#94805C",
+			m = "Fabric",
+		} :: any,
+		{
+			n = "cave_smugglers_tribune_01_plandeka__Fabric",
+			part = "plandeka",
+			c = { 0, -3.616, 13.719 },
+			s = { 36.606, 12.431, 7.275 },
+			color = "#5A5046",
+			m = "Fabric",
+		} :: any,
+		{
+			n = "cave_smugglers_tribune_01_swiatlo__Neon",
+			part = "swiatlo",
+			c = { 0, -7.652, 11.146 },
+			s = { 20.535, 2.471, 3.912 },
+			color = "#FFB35C",
+			m = "Neon",
+		} :: any,
+		{
+			n = "cave_smugglers_tribune_01_wino__Fabric",
+			part = "wino",
+			c = { 0.746, -4.382, 10.942 },
+			s = { 31.851, 10.898, 11.096 },
+			color = "#5E2A30",
+			m = "Fabric",
+		} :: any,
+	},
+	collide = {
+		{ -6.5, -7.6, -1, 6.5, 2.5, 14 },
+		{ -12, -8, -1, -6.5, 2.5, 9 },
+		{ -17.5, -9.2, -1, -12, 2.5, 9 },
+		{ 6.5, -8, -1, 12, 2.5, 9 },
+		{ 12, -9.2, -1, 17.5, 2.5, 9 },
 	},
 } :: any
 return models

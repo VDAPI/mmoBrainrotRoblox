@@ -333,6 +333,17 @@ function WeaponBuild.attach(
 		else buildFromParts(look, accent, anchor, grip, name)
 	held:SetAttribute("WeaponType", weaponType)
 	held:SetAttribute("Accent", accent) -- rarity colour (trail)
+	-- the real model's name, for its marks (Data/WeaponWork.models)
+	held:SetAttribute("WeaponModel", if source and modelId then WeaponLooks.assets[modelId].model else nil)
+	if weaponType == "quiver" then
+		-- one quiver on the back: an outfit dressed before this one was attached (film figures) gives up its own; a look
+		-- applied later leaves it out itself (Util/AvatarBuild)
+		for _, item in model:GetDescendants() do
+			if LookBuild.isQuiver(item.Name) then
+				item:Destroy()
+			end
+		end
+	end
 	held.Parent = model
 	return held
 end

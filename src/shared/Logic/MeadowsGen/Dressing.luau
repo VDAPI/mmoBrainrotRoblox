@@ -44,8 +44,6 @@ type BP = Kit.BP
 local STONE = { c = "#6E6A63", m = "Cobblestone" } -- the ruin's stone (TownGen/Outside ruin)
 local SNOW = { c = "#E6ECEF", m = "Snow" }
 local ICE = { c = "#BFD8E6", m = "Glacier" }
-local MERCHANT = { c = "#3E5A7A", m = "Fabric" } -- the merchant's tarp and sign (Landmarks.sunkenWagon)
-local MERCHANT_SIGN = { c = "#C9A45C", m = "SmoothPlastic" }
 local EARTH = { c = "#5A4A36", m = "Ground" }
 local DARK_EARTH = { c = "#3E3226", m = "Ground" }
 local WOOL = { c = "#E2DCCC", m = "Fabric" }

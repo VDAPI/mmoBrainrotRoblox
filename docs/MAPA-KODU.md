@@ -66,7 +66,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `Data/ClassLooks`, `Data/LayeredOutfits`, `Data/Cosmetics`, `Data/CosmeticStyles` (wstęgi aur: `Logic/RibbonMotion`,
   `Util/RibbonLook`, `Controllers/RibbonController`, `Vfx/PreviewRibbons`), `Data/CosmeticLights` (światła:
   `Logic/LightMotion`, `Util/LightLook`, limit `Logic/WornLights`), `Data/WeaponFx` (podpisy efektów broni:
-  `Logic/WeaponFxMotion`, `Util/WeaponFxLook`, `CosmeticFxController`, rendery `tools/postac/bron`), `Util/AvatarBuild`; ciało B i jego
+  `Logic/WeaponFxMotion`, `Util/WeaponFxLook`, dopasowanie do kształtu broni `Data/WeaponWork` i `Logic/WeaponWork`, `CosmeticFxController`, rendery `tools/postac/bron`), `Util/AvatarBuild`; ciało B i jego
   stroje: `Util/BodyB`, `Data/OutfitsB` (generuje `tools/postac/roblox_b.py`); ich barwniki: `Data/OutfitDyes`, `Logic/OutfitDye`,
   `tools/postac/barwniki.py`, `tools/studio/import_dyes.luau`; kolor barwnika w sklepach: `UI/DyeLook`.
 - **Efekt awansu**: `Logic/LevelUpScene` (16 scen), `client/Vfx/LevelUpFx` (świat i garderoba), `EffectsController`, `tools/postac/awans/`
@@ -75,7 +75,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `UI/Components/LookPicker/` (zakładki, kafelki, suwaki), `UI/Components/LookPreview` (rzutnia, kadry `Logic/LookShots`),
   układ `Logic/LookLayout`, miniatury `Data/LookTiles`, stroje startowe `Data/StarterOutfits`; projekt `docs/zespol/kreator/okno/OKNO.md`.
 - **Sklep Robux, VIP, przepustka**: `MonetizationService`, `PremiumShopService`, `VipService`, `SeasonService` →
-  `PremiumController`, `UI/Screens/PremiumShop/` → `Data/Products` (id produktów: `docs/SKLEP-ID.md`).
+  `PremiumController`, `UI/Screens/PremiumShop/` → `Data/Products` (id produktów: `docs/SKLEP-ID.md`). Skrzynki: `Data/Chests`, `Logic/Chests`.
 - **Społeczne**: `PartyService`, `GuildService`, `TradeService`, `MailService`, `AuctionService`, `FriendService`.
 - **Arena, PvP, rankingi**: `ArenaService` + `src/server/Arena/`, `TourneyService`, `PvpService`, `LeaderboardService`.
 - **Grafiki i dźwięki (id Roblox)**: `Data/UiArt`, `Data/UiArtSheets`, `Data/ItemIconSheets`, `Data/AudioIds`, `Data/VfxTextures`.

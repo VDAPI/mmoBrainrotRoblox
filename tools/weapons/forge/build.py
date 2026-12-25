@@ -441,6 +441,8 @@ def main():
         kinds = [k for k in kinds if k in a.only.split(",")]
     ids = getattr(theme, "IDS", None) or {k: f"{k}_{theme.TIER}" for k in kinds}
     base = getattr(theme, "BASE", {})  # item function -> its type, when they differ (boss items)
+    # stand-ins (laki.py): models that live only in Roblox; just their ornaments are made and told
+    proxy = getattr(theme, "PROXY", False)
     ms, rows, wrong = [], {}, 0
     for k in kinds:
         t = base.get(k, k)
@@ -450,7 +452,7 @@ def main():
             raise SystemExit(f"{k}: materials not in MATS: {lost}")
         ms.append(m)
         rows[ids[k]] = measure(t, m)
-        bad = check(t, rows[ids[k]])
+        bad = [] if proxy else check(t, rows[ids[k]])
         wrong += len(bad)
         print(f"{ids[k]:22} {rows[ids[k]]}" + ("   !! " + "; ".join(bad) if bad else ""), flush=True)
     dressed = {}
@@ -471,7 +473,9 @@ def main():
             fat = {r: n for r, n in tr.items() if n > ozdoby.MAX_TRIS}
             wrong += len(fat)
             print(f"{ids[k]:22} ozdoby {tr}" + (f"   !! za duzo trojkatow {fat}" if fat else ""), flush=True)
-    whole = [(ids[k], m) for k, m in zip(kinds, ms)] + [(f"{ids[k]}_r{r}", q) for k in kinds for r, q in dressed.get(k, {}).items()]
+    if proxy:
+        rows = {i: {"work": q["work"], "ornament": q["ornament"]} for i, q in rows.items()}
+    whole = ([] if proxy else [(ids[k], m) for k, m in zip(kinds, ms)]) + [(f"{ids[k]}_r{r}", q) for k in kinds for r, q in dressed.get(k, {}).items()]
     for n, m in whole:
         for what in inside_out(m):
             wrong += 1
@@ -509,9 +513,11 @@ def main():
         print("board", f"{out}_szkic{tag}.jpg")
         return
     # the ornaments go to the same atlas and file, as <item>_r2 ... <item>_r5
-    names = [ids[k] for k in kinds]
+    if proxy:
+        ms = []
+    names = [ids[k] for k in kinds][:len(ms)]
     plain = len(ms)
-    for k, m in zip(kinds, ms[:plain]):
+    for k in kinds:
         for r, q in dressed.get(k, {}).items():
             ms.append(q)
             names.append(f"{ids[k]}_r{r}")
@@ -558,7 +564,8 @@ def main():
     json.dump({"pack": name, "items": rows}, open(out + ".json", "w"), indent=1)
     for o in obs[plain:]:
         o.hide_render = True
-    board([(base.get(k, k), o, m) for k, o, m in zip(kinds, obs, ms)], theme, f"{out}_plansza.jpg", a.theme)
+    if not proxy:
+        board([(base.get(k, k), o, m) for k, o, m in zip(kinds, obs, ms)], theme, f"{out}_plansza.jpg", a.theme)
     print(f"{out}.glb {os.path.getsize(out + '.glb') // 1024} KB, {sum(m.tris() for m in ms)} triangles, {wrong} problems")
 
 

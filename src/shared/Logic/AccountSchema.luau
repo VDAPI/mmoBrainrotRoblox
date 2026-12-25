@@ -44,8 +44,9 @@ function AccountSchema.accountTemplate(): AccountData
 		-- audyt-plecak2: gold = the account's gold in the vault (Logic/Deposit); no migration (reconcile)
 		deposit = { size = Config.Deposit.baseSize, items = {}, gold = 0 },
 		-- S132: classOutfits = the worn outfit per class (migration 9 moved equipped.outfit here)
+		-- 2026-12-25: classOutfitsF = the same for a woman, classOutfits stays the man's (reconcile, no migration)
 		-- owner 2026-12-13: mountSkins = the worn look per mount (mount id -> mountskin id; moved from equipped.mountskin on load)
-		cosmetics = { owned = {}, equipped = {}, classOutfits = {}, mountSkins = {} },
+		cosmetics = { owned = {}, equipped = {}, classOutfits = {}, classOutfitsF = {}, mountSkins = {} },
 		-- owner 2026-12-15 (pets variant A, Logic/PetProgress): levels / PD per owned pet and today's counters (reconcile,
 		-- no migration: a pet without an entry is level 1 with 0 PD)
 		pets = {

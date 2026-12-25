@@ -18917,6 +18917,40 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Klik i WASD: bez powrotu do starego celu (2026-12-25)
 - `TargetController`: `steerStep` zamiast jednorazowego `haltArmed` (zużywała go klatka przerwy między klawiszami), `moveInput` ponawia szukanie `PlayerModule`. Bez Studio.
 
+## 2026-12-25 postac R21: trzy rzędy warga w grze
+- `art/mounts/gear` (3 pliki), `tools/mountgear` (`warg_najezdzca.py`, `warg_mroz.py`, `warg_cien.py`, drobne w `warg_baza.py` i `lew_board.py`),
+  `Data/Cosmetics` (światło Cienistego Warga), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`. Paczka: `garderoba/do_importu/R21-wargi`. Bez Studio.
+
+## Jaskinie R09 (2026-12-25): druga strona sal
+- 11 jaskiń: puste ściany naprzeciw głównego widoku mają gospodarza, np. młyn młotowy i bateria pieców (Kuźnia), strażnica goblinów i spiżarnia pająka
+  (Mchy), archiwum imion (Krypta), dłoń króla (Kurhan), nora watahy i stary niedźwiedź (Nora), gniazdo i wylinka wywerny (Leże), trybuny (Kopiec,
+  Kryjówka), śpiący smok w lodzie (Serce), chodnik i rampa (Kopalnia), łódź yeti i drzewo harpii (Grota). Omszała Grota: jaśniejsze korzenie i pnącza.
+- Pliki: `art/zespol/jaskinie/*/build.py`, `place.py`, `WPISY.md`, `Data/CaveModels`, `Data/CaveShapes` (nisze), `tools/kit/cave_models.py`.
+## miasto R45 (2026-12-25): domy w pięciu zestawach kolorów, drogowskaz na Placu Czterech Ścieżek
+- `Data/Kit` HOUSE_PAINTS, `Logic/KitPick.paint`, `Util/KitAssets` (kolory z wyboru), test w `tests/kitpaint.spec`.
+- `art/zespol/miasto/plac-sciezek` v07b, dane `Data/Town/Models/city_pathsquare_01`, `Data/Town/floors`; plik do importu w `art/zespol/miasto/do_importu`.
+- `art/zespol/miasto/stacja-wozow` v3: jasne pola i napisy tablic drogowskazu były odwrócone (Roblox ich nie rysował); drugi plik do importu.
 ## Bronie krain B01 (2026-12-25): Mroczny Bór, Spalone Pustkowia, Lodowe Szczyty
 - Kuźnia broni `tools/weapons/forge` (geometria, malowanie, ozdoby rzadkości, kontrola wymiarów i wywróconych ścian) i 16 motywów, progi 25–100 (384 modele, 1536 ozdób). Lista do importu: `art/zespol/bronie/do_importu`; same pliki GLB (ok. 190 MB) w plikach projektu, `bronie/do_importu`.
 - `Data/WeaponModels` (generowane przez `dane.py`), ozdoby w `Util/WeaponBuild.attach(..., rarity)`, łup na ziemi też je nosi, `/weaponpreview <typ> <próg> <rzadkość>`, `sort_imports.luau` zna `weapons_*`. Test `weaponmodels.spec`. Bez Studio.
+## Skrzynki w Smoczym Sklepie (2026-12-25)
+- `Data/Chests`, `Logic/Chests` (lista, szanse, losowanie), `PremiumShopService.openChest` (remote `PremiumChest`), zakładka `UI/Screens/PremiumShop/Chests`, `UI/ChestReveal`, `UI/ChestOutcome`, `Components/ChestFigure`, `LootModel.chest`, test `chests.spec`. Bez Studio.
+
+## Widmowy jeleń i gargulec (2026-12-25)
+- Modele z Blendera, mapy kości i ruch: `Data/MonsterRigs`, `Data/MonsterStyles/Stag`, `Data/MonsterStyles/Gargoyle`, testy `stagmotion`, `gargoylemotion`, import `tools/studio/import_spectral_stag.luau` i `import_gargoyle.luau`. Gatunki są wyłączone do importu. Bez Studio.
+
+## Stroje męskie i kobiece (2026-12-25)
+- `Data/Cosmetics` (`BODY`, `PAIRS`, `retiring`), `Logic/CharacterLook` (`sexOf`, `fitOf`, `outfitBranch`, `allowed` / `outfitOf` / `resolve` z płcią), `CosmeticRules.ownsIn` (para), `Premium` (`canEquip`, `applySet`, `snapshotOutfit`), `WardrobeShelf.body`; `CosmeticService`, `CharacterService`, garderoba (cudzy strój szary z „Dla kobiety” / „Dla mężczyzny”), sklep, podglądy. Test `outfitsex.spec`. Bez Studio.
+
+## Efekty broni dopasowane do broni (2026-12-25)
+- `Data/WeaponWork`, `Logic/WeaponWork` (`of`, `places`, `rim`), `Data/WeaponFx`, `Logic/WeaponFxMotion` (`arc`, `rim`), `Util/WeaponFxLook.hold`, `Util/CosmeticLook.applyWeapon`,
+  `CosmeticFxController`, `Vfx/PreviewFx`, `tools/postac/bron`, `tools/weapons/prepare_glb.py` (`marks_of`), testy `weaponwork.spec`, `weaponfx.spec`. Bez Studio.
+
+## Kołczan stroju i kołczan z ekwipunku (2026-12-25)
+- `Util/LookBuild.isQuiver`, `Util/AvatarBuild` (`placeOutfitB`), `Util/WeaponBuild.attach`. Miecz przed twarzą na kadrach `porownanie_wojownik` to sam klip biegu na figurze bez chwytu z gry, bez zmian w kodzie. Bez Studio.
+
+## Skarabeusz grobowy i lodowa zjawa (2026-12-25)
+- Modele z Blendera i ruch: `Data/MonsterStyles/Scarab`, styl lodowej zjawy, testy `scarabmotion`, `icewraithmotion`, import `tools/studio/import_tomb_scarab.luau` i `import_ice_wraith.luau`. Nowe pola opcjonalne: `Rig.axes` (OctoRigs) i `spirit.trail.chains` (SpiritMotion). Gatunki są wyłączone. Bez Studio.
+## Bronie bossów i bogatsze bronie z Łąk B02 (2026-12-25)
+- `tools/weapons/forge`: motywy `boss_*` (28 broni Grimroka, Morvane, Azgora, Vaelgratha i Hrimvalda) i `l001` .. `l020` (`laki.py`: same ozdoby rzadkości dla 121 broni z Łąk). `ozdoby.py` po kadrach z gry: odłamki mityczne wyrastają z broni, unikatowe okucia i kamienie są większe.
+- `tools/studio/measure_weapons.luau` (obrysy siatek z Łąk, tylko odczyt), `Data/WeaponModels` (generowane), `Data/WeaponLooks` (broń z Łąk bierze stamtąd `work` i `ornaments`), `weaponmodels.spec`. Lista importu: `art/zespol/bronie/do_importu`. Ozdoby na broniach z Łąk nieobejrzane w Studio.

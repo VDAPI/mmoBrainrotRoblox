@@ -724,6 +724,7 @@ export type AccountData = {
 		owned: { [string]: boolean },
 		equipped: { [string]: string },
 		classOutfits: { [string]: string },
+		classOutfitsF: { [string]: string }, -- 2026-12-25: the same for a woman (classOutfits: a man)
 		mountSkins: { [string]: string }, -- owner 2026-12-13: mount id -> worn mountskin id (AccountSchema moves the old slot on load)
 	},
 	-- owner 2026-12-15 (pets variant A): levels = pet id -> { lv, xp }, daily = today's PD counters (Logic/PetProgress)

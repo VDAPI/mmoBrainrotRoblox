@@ -4,6 +4,7 @@
 
 local Test = require("./Test")
 local AreaArrival = require("../src/shared/Logic/AreaArrival")
+local AreaProfiles = require("../src/shared/Data/AreaProfiles")
 local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
 local Areas = require("../src/shared/Data/Areas")
 local Combat = require("../src/shared/Data/Combat")
@@ -33,6 +34,11 @@ describe("Spawn places (owner 2026-12-23)", function()
 				for _, e in SpawnerPlan.map(mapId, list) do
 					if e.variant == "elite2" then
 						expect(e.data.respawn.min > 200).toBe(true)
+					elseif e.data.court then
+						-- a party's ground: whole courtyards fall before the Elite is called (Data/AreaProfiles PARTY)
+						expect(e.data.respawn).toEqual(
+							if e.variant == "elite" then { min = 0, max = 0 } else AreaProfiles.PARTY.respawn
+						)
 					else
 						local want = if e.variant == "elite" then 120 else 60
 						expect(`{e.data.id} {e.data.respawn.min} {e.data.respawn.max}`).toBe(
@@ -222,7 +228,7 @@ describe("Packs of a hunting ground (one hit, one pack)", function()
 					expect(near).toEqual({ camp.door[1], camp.door[2] })
 				else
 					expect(e.area.id == "meadows_wetmeads" or e.area.id == "meadows_sheepdowns").toBe(true)
-					local seat = assert(seats[(string.gsub(e.data.id, "_s%d+$", ""))])
+					local seat = assert(seats[(string.gsub(e.data.id, "_s%d+$", ""))], e.data.id)
 					expect(near).toEqual({ seat.x, seat.z })
 				end
 			end

@@ -283,3 +283,21 @@ The facts of the animal are in the head of `warg_baza.py`; discs, buckles and `s
    into the flap keeps to x -0.25..0.18 of its canvas: ahead of it lies the panel.
 10. The girth has two rows right over the edges of the red strap and a two-sided skin (`girthskin`) on its middle: between other rows its corners tear
    through in galop1 and 2. What `check` still lists as `girth (lokiec obok)` is the forearm folded up past the belly in galop1.
+11. Taken by the frost set (`warg_mroz.py`): ice on the haunches and the tail, fur mantle, woven blue cloth with a fur hem, three steel plates a shoulder.
+   Reusable from it: `crystal` (faceted, `foot` = grows out of another one), `lock` (a fur lock, 10 triangles), `lay_weave`, `lay_rime`, `icicle`, `drop` (the top of the animal at x, z).
+   **What rises beside a cape starts past |x| 1.55** (low, y under 2.8, then straight up): this way it is seen past every cape but Straznik Lasu's. On the tail
+   (z over 2.7) things stand upright: leaned back they point at the player's camera and shrink to dots. A pelt on the withers ends at yoke s -0.1 at the sides (knees).
+   Two cloths that meet on the spine open a slit over the red harness: sew a strap over it (`strip6`).
+   A shoulder plate ends above y 2.45 at z -1.65: lower or further back the toes of the boots go into it in galop2 and 7. `--only gallop,feet` takes the frames from
+   `gallop_shots` and `feet` (with `feet_at`, `feet_wide`) of the set's `run`.
+12. The shadow set (`warg_cien.py`): what stands beside the rider is free from |x| 1.45 outward at z 1.05-1.35, up to y 5.5: a crescent of two circles
+   (`MOON`) clears two of the three capes in every pose. Rays on its back read as ribs from the camera, so its outline stays bare. Its inner half is pale
+   and no metal, or it goes dark at dusk. `blade` = a sickle of real thickness between two edges. A sickle over the rump must be under y 2.65 at its
+   tip or it comes through the capes. A forged blade (`forge`): six points a ring, `crease` keeps its ridge and spine hard, a dark tang and a ferrule before it, the
+   white only on the edge: a white bevel reads as a petal. `clamp` holds the moon (a strap whose weights run from the croup to the saddle). Five big phases or
+   two glowing discs on a cantle with horns read as a face. Painters `tag` maps beside the colour ("em", "steel", "keen", "pale", "hem"), `finish` turns them into
+   metal and `_emisja.png`, and the GLB carries the emissive map for Studio's importer (SurfaceAppearance.EmissiveMaskContent).
+   Taken: crescent moon, sickles, torn veil, crescent shoulder plates, moon phases on the cantle, wolf in a crescent on the flap.
+13. Taken by the raider set (`warg_najezdzca.py`): round shield on a chain, sheath of weapons, two files of rump plates, broad war strips. Reusable from it:
+   `rag` (a cloth band of two real sides, closed at both ends, no `tube_path`: with one half of its faces turned inward), `chainrun` (real links along a path),
+   `fc` (the head's surface for a browplate), `rides` (boards with a rider).

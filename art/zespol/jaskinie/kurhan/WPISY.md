@@ -100,3 +100,15 @@ Zostaje `OreVeins` i życie jaskini (`Kit.life`). Mapa traci ok. 1000 klocków.
 - Brązowe zęby u stóp ścian to nie model: `caveview.py` podnosi brzeg siatki podłogi do połowy ściany i maluje go materiałem podłogi. Render sali zrobiony na kopii skryptu,
   która brzeg maluje materiałem ściany (skrypt w repo bez zmian).
 - Liczby: siatki 416 (bez `fine` 331), trójkąty 59 494 unikalnych. Trzeba ponownie wgrać `cave_pack_barrow_01.glb`.
+
+## Druga strona sal (R09, sale 1, 4, 6; 2026-12-25)
+- **Sala 1, ściana przy wyjściu**: warsztat, w którym kult znaczy głazy. Na prawo od portalu `sign_slab` (postawiony głaz 18 × 28 st.: oko gotowe, połowa korony jeszcze w kredzie, farba ścieka)
+  i `trestle` (pomost, drabina, garnki świecącej farby); na lewo `sledge` (następny głaz na saniach i okrąglakach, latarnia) zamiast `lantern`. Portal (−285, 0; 21 st. szeroki) stoi przed środkiem ściany,
+  dlatego środek zostaje pusty. Głazy przy wejściu przesunięte o 8 st. (−270 → −262), żeby nie zasłaniały znaku.
+- **Sala 4, ściana naprzeciw głowy**: `hand`, wykuta z tego samego kamienia dłoń króla (36 st.) w wyrwie muru, z sygnetem i dwiema fioletowymi żyłami; odłamany palec na okrąglakach; `digging` (rusztowanie
+  z drabiną i latarnią). Po drugiej stronie przejścia drugi raz `sledge`. Bez lampy: sala ma już 5 świateł.
+- **`charms`**: sznury grubsze i jasne (część `bone`), od korzenia do ostatniego kła; pary zębów, które z grubszym sznurem wyglądałyby jak strzałki, zastąpione pojedynczymi. Model jest też w sali 3.
+- **`rib_04`, `rib_06`**: pod każdym żebrem półfilar z kamieni do podłogi (ta sama siatka). W sali 4 widać go tylko przy przejściu do sali 3, gdzie nie ma `pier`.
+- **`cull()` w `build.py`** (z `leze`): bez ścian, których nie widać; ok. 5 tys. unikalnych trójkątów mniej. Dla modeli wiszących (`AIR`) nie ma granicy ziemi −1,5: z nią znikała górna część sznurów. Pominięte `head`, `king_04`.
+- Pełne pudełka kolizji nowych modeli w `BOXES` (`cave_models.py`). `CaveShapes`, `light.json`, `Ambience`, `BOTH_SIDES` bez zmian.
+- **Paczkę `cave_pack_barrow_01.glb` trzeba zaimportować od nowa.** Liczby: 433 siatki, bez `fine` 335 (limit), 59,3 tys. unikalnych trójkątów, zasięg świateł ≤ 40.

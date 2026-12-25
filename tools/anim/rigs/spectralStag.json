@@ -1,0 +1,423 @@
+{
+ "model": "spectralStag",
+ "source": "art/zespol/potwory/spectralStag/build.py",
+ "units": "studs",
+ "size": [
+  4.94721,
+  9.52977,
+  6.35575
+ ],
+ "centre": [
+  -0.07892,
+  4.76735,
+  -0.42619
+ ],
+ "bones": [
+  {
+   "name": "Root",
+   "parent": null,
+   "head": [
+    0.0,
+    4.3,
+    0.35
+   ],
+   "tail": [
+    0.0,
+    4.9,
+    0.35
+   ]
+  },
+  {
+   "name": "Pelvis",
+   "parent": "Root",
+   "head": [
+    0.0,
+    4.55,
+    0.85
+   ],
+   "tail": [
+    0.0,
+    4.6,
+    1.95
+   ]
+  },
+  {
+   "name": "Spine",
+   "parent": "Root",
+   "head": [
+    0.0,
+    4.55,
+    0.25
+   ],
+   "tail": [
+    0.0,
+    4.55,
+    -0.45
+   ]
+  },
+  {
+   "name": "Chest",
+   "parent": "Spine",
+   "head": [
+    0.0,
+    4.55,
+    -0.45
+   ],
+   "tail": [
+    0.0,
+    4.75,
+    -1.35
+   ]
+  },
+  {
+   "name": "Neck1",
+   "parent": "Chest",
+   "head": [
+    0.0,
+    4.75,
+    -1.45
+   ],
+   "tail": [
+    0.0,
+    5.65,
+    -1.98
+   ]
+  },
+  {
+   "name": "Neck2",
+   "parent": "Neck1",
+   "head": [
+    0.0,
+    5.65,
+    -1.98
+   ],
+   "tail": [
+    0.0,
+    6.62,
+    -2.42
+   ]
+  },
+  {
+   "name": "Head",
+   "parent": "Neck2",
+   "head": [
+    0.0,
+    6.62,
+    -2.42
+   ],
+   "tail": [
+    0.0,
+    5.98,
+    -3.56
+   ]
+  },
+  {
+   "name": "Jaw",
+   "parent": "Head",
+   "head": [
+    0.0,
+    6.34,
+    -2.72
+   ],
+   "tail": [
+    0.0,
+    5.84,
+    -3.36
+   ]
+  },
+  {
+   "name": "EarL",
+   "parent": "Head",
+   "head": [
+    -0.24,
+    6.74,
+    -2.38
+   ],
+   "tail": [
+    -0.86,
+    6.98,
+    -2.1
+   ]
+  },
+  {
+   "name": "EarR",
+   "parent": "Head",
+   "head": [
+    0.24,
+    6.74,
+    -2.38
+   ],
+   "tail": [
+    0.86,
+    6.98,
+    -2.1
+   ]
+  },
+  {
+   "name": "Mane1",
+   "parent": "Neck1",
+   "head": [
+    0.0,
+    5.05,
+    -2.12
+   ],
+   "tail": [
+    0.0,
+    4.35,
+    -2.2
+   ]
+  },
+  {
+   "name": "Mane2",
+   "parent": "Mane1",
+   "head": [
+    0.0,
+    4.35,
+    -2.2
+   ],
+   "tail": [
+    0.0,
+    3.55,
+    -2.05
+   ]
+  },
+  {
+   "name": "Tail",
+   "parent": "Pelvis",
+   "head": [
+    0.0,
+    4.82,
+    2.1
+   ],
+   "tail": [
+    0.0,
+    4.05,
+    2.42
+   ]
+  },
+  {
+   "name": "FL_Shoulder",
+   "parent": "Chest",
+   "head": [
+    -0.46,
+    4.3,
+    -1.28
+   ],
+   "tail": [
+    -0.5,
+    3.12,
+    -0.98
+   ]
+  },
+  {
+   "name": "FL_Elbow",
+   "parent": "FL_Shoulder",
+   "head": [
+    -0.5,
+    3.12,
+    -0.98
+   ],
+   "tail": [
+    -0.47,
+    1.76,
+    -1.16
+   ]
+  },
+  {
+   "name": "FL_Knee",
+   "parent": "FL_Elbow",
+   "head": [
+    -0.47,
+    1.76,
+    -1.16
+   ],
+   "tail": [
+    -0.46,
+    0.44,
+    -1.1
+   ]
+  },
+  {
+   "name": "FL_Hoof",
+   "parent": "FL_Knee",
+   "head": [
+    -0.46,
+    0.44,
+    -1.1
+   ],
+   "tail": [
+    -0.46,
+    0.0,
+    -1.32
+   ]
+  },
+  {
+   "name": "HL_Hip",
+   "parent": "Pelvis",
+   "head": [
+    -0.42,
+    4.35,
+    1.4
+   ],
+   "tail": [
+    -0.56,
+    3.05,
+    1.02
+   ]
+  },
+  {
+   "name": "HL_Stifle",
+   "parent": "HL_Hip",
+   "head": [
+    -0.56,
+    3.05,
+    1.02
+   ],
+   "tail": [
+    -0.47,
+    1.9,
+    1.92
+   ]
+  },
+  {
+   "name": "HL_Hock",
+   "parent": "HL_Stifle",
+   "head": [
+    -0.47,
+    1.9,
+    1.92
+   ],
+   "tail": [
+    -0.46,
+    0.44,
+    1.72
+   ]
+  },
+  {
+   "name": "HL_Hoof",
+   "parent": "HL_Hock",
+   "head": [
+    -0.46,
+    0.44,
+    1.72
+   ],
+   "tail": [
+    -0.46,
+    0.0,
+    1.5
+   ]
+  },
+  {
+   "name": "FR_Shoulder",
+   "parent": "Chest",
+   "head": [
+    0.46,
+    4.3,
+    -1.28
+   ],
+   "tail": [
+    0.5,
+    3.12,
+    -0.98
+   ]
+  },
+  {
+   "name": "FR_Elbow",
+   "parent": "FR_Shoulder",
+   "head": [
+    0.5,
+    3.12,
+    -0.98
+   ],
+   "tail": [
+    0.47,
+    1.76,
+    -1.16
+   ]
+  },
+  {
+   "name": "FR_Knee",
+   "parent": "FR_Elbow",
+   "head": [
+    0.47,
+    1.76,
+    -1.16
+   ],
+   "tail": [
+    0.46,
+    0.44,
+    -1.1
+   ]
+  },
+  {
+   "name": "FR_Hoof",
+   "parent": "FR_Knee",
+   "head": [
+    0.46,
+    0.44,
+    -1.1
+   ],
+   "tail": [
+    0.46,
+    0.0,
+    -1.32
+   ]
+  },
+  {
+   "name": "HR_Hip",
+   "parent": "Pelvis",
+   "head": [
+    0.42,
+    4.35,
+    1.4
+   ],
+   "tail": [
+    0.56,
+    3.05,
+    1.02
+   ]
+  },
+  {
+   "name": "HR_Stifle",
+   "parent": "HR_Hip",
+   "head": [
+    0.56,
+    3.05,
+    1.02
+   ],
+   "tail": [
+    0.47,
+    1.9,
+    1.92
+   ]
+  },
+  {
+   "name": "HR_Hock",
+   "parent": "HR_Stifle",
+   "head": [
+    0.47,
+    1.9,
+    1.92
+   ],
+   "tail": [
+    0.46,
+    0.44,
+    1.72
+   ]
+  },
+  {
+   "name": "HR_Hoof",
+   "parent": "HR_Hock",
+   "head": [
+    0.46,
+    0.44,
+    1.72
+   ],
+   "tail": [
+    0.46,
+    0.0,
+    1.5
+   ]
+  }
+ ]
+}

@@ -218,7 +218,15 @@ local function dividePacks(out: { Entry }, size: { x: number, z: number }): { En
 			if n > 1 then
 				data.id = `{e.data.id}_s{n}`
 				if data.post and not data.partner then
-					local camp = WorldModels.camp(e.area.id)
+					local camp: WorldModels.Camp? = nil -- (2026-12-25: the seat it sat in, of a ground with several)
+					local best = math.huge
+					for _, c in WorldModels.camps(e.area.id) do
+						local plaza = c.plazas[1]
+						local d = (plaza[1] - data.position.x) ^ 2 + (plaza[2] - data.position.z) ^ 2
+						if d < best then
+							camp, best = c, d
+						end
+					end
 					data.near = if camp then { camp.door[1], camp.door[2] } else { data.position.x, data.position.z }
 				end
 				data.post, data.partner, data.side, data.route, data.under = nil, nil, nil, nil, nil
@@ -466,13 +474,22 @@ function SpawnerPlan.map(mapId: string, list: { Spawner }, warn: ((string) -> ()
 		for _, e in out do
 			local area = e.area
 			local at = if area then homed[area.id] or 0 else 0
-			if not area or at >= 2 or not e.indexed or e.patrol or e.data.role ~= nil or e.data.post then
+			if
+				not area
+				or at >= math.max(2, #WorldModels.camps(area.id))
+				or not e.indexed
+				or e.patrol
+				or e.data.role ~= nil
+				or e.data.post
+			then
 				continue
 			end
 			homed[area.id] = at + 1
-			local camp = WorldModels.camp(area.id)
-			local upper = camp and camp.upper
-			if not camp or (at == 1 and not upper) then
+			-- 2026-12-25: a ground with more seats (Data/Areas/Absorbed) keeps one group more at home in each of them
+			local camps = WorldModels.camps(area.id)
+			local upper = camps[1] and camps[1].upper
+			local camp = if at == 1 and upper then camps[1] else camps[at + 1]
+			if not camp then
 				continue
 			end
 			local plaza = if at == 1 and upper then { upper.x, upper.z, upper.r } else camp.plazas[1]
@@ -480,7 +497,7 @@ function SpawnerPlan.map(mapId: string, list: { Spawner }, warn: ((string) -> ()
 			data.post = true
 			local kind = if at == 1 and upper then upper.kind else camp.kind
 			data.kind = kind
-			if at == 1 then
+			if at == 1 and upper then
 				data.under = true -- off the map's height function: MonsterService stands them on the floor under the point
 			end
 			data.monster = kind

@@ -1384,7 +1384,8 @@ table.insert(PLACEMENTS, {
 	throughRoads = { 1, 4 },
 	deck = 3.5,
 	camp = {
-		area = "duskwood_crossroads",
+		-- 2026-12-25: a second seat of the cultists' one large ground (the crossroads' own before)
+		area = "duskwood_cultvillage",
 		kind = "darkCultist",
 		plaza = { { 108, 34, 26 } },
 		gate = { 114, 4 },
@@ -1948,11 +1949,13 @@ table.insert(PLACEMENTS, {
 	-- Elite II's circle behind it (Data/Areas/duskwood lairs); 26 studs north of its first place, off the Crypt's mouth
 	scale = 1.1,
 	model = "world_bat_cliffs_01",
+	-- 2026-12-25: on the Duskwood's land Stary Bór, at the ravine's upper end (Data/Lands/oldwood)
 	map = "duskwood",
+	land = "oldwood",
 	role = "camp",
-	at = { x = 738, z = -146 },
+	world = { x = -1688, z = -2752 },
 	rot = 160,
-	-- on the plateau's flat (Data/Terrain/duskwood, the open world only)
+	-- on the plateau's flat (Data/Lands/oldwood)
 	ground = { samples = { { 0, 0 }, { 0, -30 }, { -30, 0 }, { 30, 0 }, { 0, 30 } }, sink = 0 },
 	-- the bank under the troll's cairn, and the boulder's foot at the gate
 	pads = {
@@ -1983,12 +1986,14 @@ table.insert(PLACEMENTS, {
 	-- of the bears' plaza by the way in
 	scale = 1.7,
 	model = "world_bear_hollow_01",
+	-- 2026-12-25: at the end of Niedźwiedzi Jar on the Duskwood's land Stary Bór (Data/Lands/oldwood)
 	map = "duskwood",
+	land = "oldwood",
 	role = "camp",
-	at = { x = -736, z = 742 },
+	world = { x = -2328, z = -1322 },
 	rot = 301.5,
 	-- 2026-12-24: the floor's patches lie -0.17 .. 0.1 round its zero: over the ground, not level with it (it flickered)
-	-- on the gorge floor's flat (Data/Terrain/duskwood, the open world only)
+	-- on the gorge floor's flat (Data/Lands/oldwood)
 	ground = { samples = { { -2, -26 }, { 0, -48 }, { 0, 0 }, { 0, -10 } }, sink = -0.18 },
 	-- (2026-12-25, v02: the earth is the terrain itself, Geo.relief: the banks, the brook's bed)
 	pads = {},
@@ -2007,7 +2012,6 @@ table.insert(PLACEMENTS, {
 	},
 	persistent = false,
 	sites = { "bearHollow" },
-	replacesBuilds = { "BearDen_1", "BearDen_2", "BearDen_3" },
 	camp = {
 		area = "duskwood_bearhollow",
 		kind = "blackBear",
@@ -2399,6 +2403,37 @@ table.insert(PLACEMENTS, {
 	sites = { "wyrmBones", "wyrmObelisk", "summitRite" },
 })
 -- (end leze-wyrmow)
+
+-- prepared: twierdza-kultu
+-- 2026-12-25: the cult's fortress (duskwood_cultfortress, a party's ground): one art in four files at one origin, on the
+-- axis of the way in at the courtyards' level; the gate (Blender -Y) south to the road (art/zespol/swiat/twierdza-kultu)
+for _, part in { "gate", "yard", "ritual", "keep" } do
+	local model = `world_cult_fortress_{part}_01`
+	table.insert(PLACEMENTS, {
+		id = `cult_fortress_{part}`,
+		model = model,
+		map = "duskwood",
+		land = "oldwood",
+		role = "landmark",
+		world = { x = -2360, z = -2468 },
+		rot = 180,
+		ground = { y = 18 },
+		-- the ground inside the Elite's terrace, 7 up (the Elite's place: party.elite.floor in Data/Lands/oldwood)
+		pads = if part == "keep" then { { x = 0, y = 129, rIn = 25, rOut = 29, h = 6.8, material = "Ground" } } else {},
+		clear = if part == "gate" then 170 else nil,
+		clears = if part == "gate"
+			then { { 0, -100, 140 }, { 0, -20, 140 }, { 0, 70, 152 }, { 0, 150, 125 }, { 0, -200, 45 } }
+			else nil,
+		throughRoad = if part == "gate" then 1 else nil, -- the main road ends in the gate
+		persistent = false,
+		sites = { "cultFortress" },
+	})
+end
+GEO.world_cult_fortress_gate_01 = require("@self/Models/world_cult_fortress_gate_01") :: any
+GEO.world_cult_fortress_yard_01 = require("@self/Models/world_cult_fortress_yard_01") :: any
+GEO.world_cult_fortress_ritual_01 = require("@self/Models/world_cult_fortress_ritual_01") :: any
+GEO.world_cult_fortress_keep_01 = require("@self/Models/world_cult_fortress_keep_01") :: any
+-- (end twierdza-kultu)
 
 -- 2026-12-24: the seats' props (swiat.ozdoby-siedzib): two sets of small pieces for the rims of the bare plazas and the
 -- Elites' places, at the game's final size (their placements carry no `scale`, and `gateless = true`: the wild set has a

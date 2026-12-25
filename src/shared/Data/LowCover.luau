@@ -33,6 +33,8 @@ LowCover.PLACES = {
 	},
 	-- the warrior's ride in the Wastes
 	ashen = { rects = {}, circles = { { -104, -229, 45 } }, strips = {} },
+	-- 2026-12-25: the cleric's stand in the main road's belt, north of the Witch Marsh's ground
+	duskwood = { rects = {}, circles = { { -186, 17, 45 } }, strips = {} },
 } :: { [string]: { rects: { { number } }, circles: { { number } }, strips: { { number } } } }
 
 -- A tall kind may stand by the trunk of a big tree (nobody walks through it): one a tree, HUG_AT studs off its middle, when

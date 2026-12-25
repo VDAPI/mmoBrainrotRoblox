@@ -591,14 +591,15 @@ T.describe("Class looks: creation and migration 9 (S132)", function()
 	end)
 
 	T.it("broken cosmetics become the template, saved looks stay", function()
+		local empty = { owned = {}, equipped = {}, classOutfits = {}, classOutfitsF = {}, mountSkins = {} }
 		local broken = account("broken")
 		broken.outfits = { { equipped = { outfit = "outfit_ranger" } } }
 		AccountSchema.migrate(broken)
-		T.expect(broken.cosmetics).toEqual({ owned = {}, equipped = {}, classOutfits = {}, mountSkins = {} })
+		T.expect(broken.cosmetics).toEqual(empty)
 		T.expect(broken.outfits).toEqual({ { equipped = { outfit = "outfit_ranger" } } })
 		local noEquipped = account({ owned = {} })
 		AccountSchema.migrate(noEquipped)
-		T.expect(noEquipped.cosmetics).toEqual({ owned = {}, equipped = {}, classOutfits = {}, mountSkins = {} })
+		T.expect(noEquipped.cosmetics).toEqual(empty)
 	end)
 end)
 

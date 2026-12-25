@@ -1,0 +1,26 @@
+Jaskinie R09: druga strona sal w 11 jaskiniach (11 plików GLB), import OD NOWA
+
+Nowe paczki zastępują stare o tych samych nazwach (stara paczka z nowym kodem oznacza brakujące modele).
+
+Jak: Import 3D w Studio (bez łączenia siatek w jedną), zostaw w Workspace, potem AKTUALNY tools/studio/sort_imports.luau
+w Command Bar (-> ReplicatedStorage.Assets.Kit.cave). Sprawdź liczbę siatek (bez znacznika __ref) i zapisz miejsce.
+Uwaga na kształt nazw siatek: żadna nie ma więcej niż 50 znaków.
+
+  cave_pack_forge_01.glb        Kuźnia Głębin (siatki: 152)
+  cave_pack_moss_01.glb         Jaskinia Mchów (siatki: 125)
+  cave_pack_crypt_01.glb        Krypta Zapomnianych (siatki: 141)
+  cave_pack_barrow_01.glb       Kurhan Kultystów (siatki: 153)
+  cave_pack_den_01.glb          Wilcza Nora (siatki: 136)
+  cave_pack_lair_01.glb         Leże Wywerny (siatki: 158)
+  cave_pack_warren_01.glb       Gobliński Kopiec (siatki: 187)
+  cave_pack_smugglers_01.glb    Kryjówka Przemytników (siatki: 180)
+  cave_pack_heart_01.glb        Serce Lodowca (siatki: 230)
+  cave_pack_mine_01.glb         Opuszczona Kopalnia (siatki: 166)
+  cave_pack_grotto_01.glb       Lodowa Grota (siatki: 213)
+
+Bez zmian, nie importować: cave_pack_hold_01, cave_pack_rocks_01.
+
+Kadry po imporcie (/tpcave <jaskinia> <sala>, potem obrót w stronę wejścia; ważna jest strona, z której się wchodzi):
+  meadows_cave 1 (wyjście w korzeniach, czy portal się mieści), 2 (korzenie nie są już czarne), 4, 5
+  meadows_burrow 1, 4; meadows_hideout 1, 5; duskwood_den 1, 3; duskwood_cave 1, 8; duskwood_barrow 1, 4
+  ashen_cave 3, 4; ashen_lair 1, 2, 4; ashen_mine 2, 4; frostpeak_cave 1, 4, 5, 6, 8; frostpeak_grotto 3, 4

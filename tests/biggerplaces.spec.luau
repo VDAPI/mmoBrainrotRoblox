@@ -265,13 +265,17 @@ describe("the elites' places in the camps (2026-12-23)", function()
 	-- 2026-12-24: the two landmarks that are a hunting ground's seat too: the cult's yard behind the misty crossroads,
 	-- the witches' mud island round their hut
 	it("seat the ground's monsters by a landmark: room, off the roads, the water, the NPCs and quest places", function()
-		for id, area in { misty_crossroads = "duskwood_crossroads", witch_hut = "duskwood_witchmarsh" } do
+		for id, area in { misty_crossroads = "duskwood_cultvillage", witch_hut = "duskwood_witchmarsh" } do
 			local entry = ModelFloor.entry(id)
 			local map = entry.placement.map
 			local def, offset = Areas.byMap[map], assert(WorldLayout.offset(map))
 			expect(entry.placement.role).toBe("landmark")
-			local camp = assert(WorldModels.camp(area), area)
-			expect(camp.entry.placement.id).toBe(id)
+			-- (2026-12-25: the crossroads a second seat of the cultists' larger ground)
+			local camp: any = nil
+			for _, c in WorldModels.camps(area) do
+				camp = if c.entry.placement.id == id then c else camp
+			end
+			assert(camp, `{id} is no seat of {area}`)
 			local ground = assert(Areas.areaById(area))
 			expect(camp.kind == ground.kinds[1] or table.find(ground.kinds, camp.kind) ~= nil).toBe(true)
 			local plaza = camp.plazas[1]
@@ -330,9 +334,11 @@ describe("the elites' places in the camps (2026-12-23)", function()
 			local home = 0
 			for _, g in SpawnerPlan.map(map, Spawns.byMap[map]) do
 				local data: any = g.data
-				if g.area and g.area.id == area and data.post then
+				local d = math.sqrt((g.origin.x - offset.x - plaza[1]) ^ 2 + (g.origin.z - offset.z - plaza[2]) ^ 2)
+				-- (2026-12-25: the cultists' ground keeps another group at its first seat, the village)
+				local here = #WorldModels.camps(area) == 1 or d <= plaza[3]
+				if g.area and g.area.id == area and data.post and here then
 					home += 1
-					local d = math.sqrt((g.origin.x - offset.x - plaza[1]) ^ 2 + (g.origin.z - offset.z - plaza[2]) ^ 2)
 					expect(d + data.radius <= plaza[3]).toBe(true)
 					expect(data.kind).toBe(camp.kind)
 				end

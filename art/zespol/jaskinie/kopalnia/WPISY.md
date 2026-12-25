@@ -57,3 +57,12 @@ wokół portalu: jeśli łuk ma ją zachować, zostawić sam Adit (nic nowego ta
 - Zdjęte: sztolnia w sali 3 i przewrócony wagonik w sali 5 (tkwiły w skale), wagonik w sali 4 (miejsce kozła). Sztolnia sali 4 płytsza i przed skałą.
 - Gródź: kamień za lewym słupem, bez ciemnej szpary.
 - Do gry: ponowny import `cave_pack_mine_01.glb` razem z kodem. `CaveShapes` bez zmian. Zmiana `lines`: `place.py … lines` → `build.py track_1,track_2,track_3,track_4` → `place.py`.
+
+## R09 (druga strona sal): sale 2 i 4
+- **Sala 2, `gallery`** (nowy, 6 siatek) zamiast sztolni `adit` przy 208 st.: wykuty chodnik 15 st. nad podłogą (prawdziwy otwór w terenie), dwie ramy z lampami, pomost 33 st. na czterech podporach, wagonik,
+  kołowrót z wiadrem nad włazem, drabina. Zdjęty stos bali przy 236 st. Kołnierz małego szybu (`airshaft`) podniesiony do stropu, bo po zdjęciu stosu było widać, że wisi.
+- **Sala 4, `loader`** (nowy, 7 siatek) we własnej wnęce przy 230 st.: pochylnia ze skipem na linie, kołowrót, lej z urobkiem pod daszkiem, zsyp nad wagonikiem na bocznicy. Zdjęta skała `rock_buttress_01` przy 215 st.
+  Światło z żyły `vein_1` przeszło na rampę (limit 5 na salę); żyła dalej świeci sama.
+- `CaveShapes`, na końcu `features`: (-136; -43) r 6,5 h 10 dy 14,8 i (88; 26) r 15 h 24 dy -8. `tests/fixtures/caveShapes.luau` odświeżony, suma w `terrainprint` bez zmian.
+- **Import**: `do_importu/cave_pack_mine_01.glb` od nowa, razem z kodem i terenem.
+- Liczby: 123 ustawienia, 442 siatki, bez `fine` 331, 59 989 unikalnych trójkątów, 19 świateł (sale 1–5: 2, 5, 4, 5, 3).

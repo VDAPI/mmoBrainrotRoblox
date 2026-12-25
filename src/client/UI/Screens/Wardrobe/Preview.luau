@@ -304,11 +304,12 @@ local function Preview(scope: Scope, props: Props): Instance
 		local def = if tried and not entry then Cosmetics.get(tried) else nil
 		local k = peek(m.kind)
 		local look: { [string]: string } = table.clone(acc.cosmetics.equipped)
-		local outfitId = CharacterLook.outfitOf(acc, mine)
+		local sex = peek(m.sex)
+		local outfitId = CharacterLook.outfitOf(acc, mine, sex)
 		local avatar = m.onAvatar(acc)
-		local other: string? = nil -- the class of an outfit this one cannot wear
+		local other: string? = nil -- the class of the figure when this one cannot wear the outfit
 		if entry and mine then
-			local looks, _, outfit = Premium.applySet(entry, mine, acc.cosmetics.owned, acc.pets.owned)
+			local looks, _, outfit = Premium.applySet(entry, mine, acc.cosmetics.owned, acc.pets.owned, sex)
 			look, outfitId, avatar = looks, outfit or outfitId, false
 		else
 			local kept = Cosmetics.get(peek(m.keptOutfit) or "")
@@ -318,9 +319,10 @@ local function Preview(scope: Scope, props: Props): Instance
 				outfitId, avatar = nil, false
 			elseif outfit then
 				outfitId, avatar = outfit.id, false
-				if outfit.class ~= nil and outfit.class ~= mine then
-					other = outfit.class
+				if not CharacterLook.allowed(outfit, mine, sex) then
+					other = outfit.class or mine
 				end
+				sex = outfit.body or sex -- tried on as it is, the other sex's too
 			end
 			if k == "dye" or k == "look" then
 				avatar = false -- they show on the game's outfit
@@ -358,6 +360,7 @@ local function Preview(scope: Scope, props: Props): Instance
 					classId = other,
 					look = shownLook,
 					outfitId = outfitId,
+					sex = sex,
 					dye = look.dye,
 					robloxAvatar = false,
 				}),
@@ -374,6 +377,7 @@ local function Preview(scope: Scope, props: Props): Instance
 					classId = mine,
 					look = shownLook,
 					outfitId = outfitId,
+					sex = sex,
 					dye = look.dye,
 					robloxAvatar = avatar,
 				})

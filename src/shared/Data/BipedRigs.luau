@@ -19,6 +19,8 @@
 --   pose is solved on the model turned to face -Z with its Hips joint over the root, and the Hips' Transform carries
 --   the correction (Logic/BipedPose.hipsFixed).
 
+local GargoyleRig = require("./MonsterRigs/gargoyle") :: any
+local IceWraithRig = require("./MonsterRigs/iceWraith") :: any
 local SalamanderRig = require("./MonsterRigs/salamander") :: any
 
 local BipedRigs = {}
@@ -73,6 +75,8 @@ export type Map = {
 
 local MAPS: { [string]: Map } = {
 	salamander = SalamanderRig,
+	gargoyle = GargoyleRig,
+	iceWraith = IceWraithRig,
 	-- the regular wyvern (Tripo Auto Rig, 71 bones, front -Z, standing on its root): the spine hangs from the root, the
 	-- pelvis bone_1 carries the legs and the tail, so the root is the Hips turned about the pelvis. Legs: hip bone_2 /
 	-- bone_12, knee bone_3 / bone_13, the hock bone_4 / bone_14 (the IK's ankle; the metatarsus below keeps its slant)

@@ -281,6 +281,48 @@ models.cave_forge_basin_01 = {
 		{ 4.3, 4.3, -1, 7.3, 7.3, 2.4 },
 	},
 } :: any
+models.cave_forge_battery_01 = {
+	meshes = {
+		{
+			n = "cave_forge_battery_01_brass__Metal",
+			part = "brass",
+			c = { 0.235, 0.564, 14.051 },
+			s = { 62.366, 21.081, 15.102 },
+			color = "#86673A",
+			m = "Metal",
+		} :: any,
+		{
+			n = "cave_forge_battery_01_dark__Basalt",
+			part = "dark",
+			c = { -0.545, 1.837, 22.4 },
+			s = { 54.856, 20.372, 43.2 },
+			color = "#3E424B",
+			m = "Basalt",
+		} :: any,
+		{
+			n = "cave_forge_battery_01_hot__Neon",
+			part = "hot",
+			c = { 2.7, -7.469, 3.55 },
+			s = { 55.2, 11.195, 8.7 },
+			color = "#FF8A2E",
+			m = "Neon",
+			fx = "glow",
+		} :: any,
+		{
+			n = "cave_forge_battery_01_stone__Slate",
+			part = "stone",
+			c = { 1.357, -0.44, 3.322 },
+			s = { 61.051, 27.942, 12.644 },
+			color = "#676D77",
+			m = "Slate",
+		} :: any,
+	},
+	collide = {
+		{ -29, -8.6, -1, -12, 9, 20 },
+		{ -12, -11.4, -1, 12, 12, 24 },
+		{ 12, -8.6, -1, 28, 8, 20 },
+	},
+} :: any
 models.cave_forge_bellows_01 = {
 	meshes = {
 		{
@@ -718,8 +760,8 @@ models.cave_forge_furnace_01 = {
 		{
 			n = "cave_forge_furnace_01_hot__Neon",
 			part = "hot",
-			c = { 0, -5.463, 8.5 },
-			s = { 11.106, 5.873, 14.6 },
+			c = { -1.077, -5.463, 8.5 },
+			s = { 8.953, 5.873, 14.6 },
 			color = "#FF8A2E",
 			m = "Neon",
 		} :: any,
@@ -964,6 +1006,38 @@ models.cave_forge_hearth_01 = {
 	},
 	fires = { { -2, -1, 5 }, { 2.4, -1, 5 } },
 } :: any
+models.cave_forge_hopper_01 = {
+	meshes = {
+		{
+			n = "cave_forge_hopper_01_brass__Metal",
+			part = "brass",
+			c = { 0, -1.033, 13.119 },
+			s = { 14.82, 13.534, 15.038 },
+			color = "#86673A",
+			m = "Metal",
+		} :: any,
+		{
+			n = "cave_forge_hopper_01_dark__Basalt",
+			part = "dark",
+			c = { 0.333, -3.034, 12.237 },
+			s = { 13.493, 17.251, 27.187 },
+			color = "#3E424B",
+			m = "Basalt",
+		} :: any,
+		{
+			n = "cave_forge_hopper_01_timber__Wood",
+			part = "timber",
+			c = { 0, -1.1, 9.8 },
+			s = { 14.8, 13, 23.6 },
+			color = "#A58560",
+			m = "Wood",
+		} :: any,
+	},
+	collide = {
+		{ -7, -4.6, -1, 7, 5, 22 },
+		{ -4.6, -9.4, -1, 4.6, -4.6, 5 },
+	},
+} :: any
 models.cave_forge_ingots_01 = {
 	meshes = {
 		{
@@ -1028,6 +1102,50 @@ models.cave_forge_kneeler_01 = {
 	collide = {
 		{ -8.5, -8, -1, 8.5, 8, 1.4 },
 		{ -7, -6.5, 1, 7, 7.5, 14 },
+	},
+} :: any
+models.cave_forge_millhall_01 = {
+	meshes = {
+		{
+			n = "cave_forge_millhall_01_brass__Metal",
+			part = "brass",
+			c = { -1.033, -2.113, 12.495 },
+			s = { 48.535, 10.426, 29.11 },
+			color = "#86673A",
+			m = "Metal",
+		} :: any,
+		{
+			n = "cave_forge_millhall_01_dark__Basalt",
+			part = "dark",
+			c = { -0.075, -0.245, 13.9 },
+			s = { 52.75, 14.49, 33.8 },
+			color = "#3E424B",
+			m = "Basalt",
+		} :: any,
+		{
+			n = "cave_forge_millhall_01_ember__Neon",
+			part = "ember",
+			c = { 10.3, 4.7, 8.5 },
+			s = { 9.2, 2.6, 21 },
+			color = "#F0601A",
+			m = "Neon",
+			fx = "glow",
+		} :: any,
+		{
+			n = "cave_forge_millhall_01_stone__Slate",
+			part = "stone",
+			c = { -0.45, -1.285, 13.3 },
+			s = { 51.9, 15.668, 30.6 },
+			color = "#676D77",
+			m = "Slate",
+		} :: any,
+	},
+	collide = {
+		{ -25, -4.4, -1, -16.2, 6, 25 },
+		{ -7.9, -4.4, -1, 0.8, 6, 25 },
+		{ 17.6, -5, -1, 26.4, 6, 9 },
+		{ 0.8, -5, -1, 17.6, 6, 18 },
+		{ -16.2, -6.6, -1, -7.9, 6, 12 },
 	},
 } :: any
 models.cave_forge_mould_01 = {
@@ -1147,14 +1265,6 @@ models.cave_forge_pillar_01 = {
 			s = { 7.675, 7.675, 22.3 },
 			color = "#86673A",
 			m = "Metal",
-		} :: any,
-		{
-			n = "cave_forge_pillar_01_brass_d__CorrodedMetal",
-			part = "brass_d",
-			c = { 0, 0, 16.15 },
-			s = { 7.195, 7.195, 21.96 },
-			color = "#54412A",
-			m = "CorrodedMetal",
 		} :: any,
 		{
 			n = "cave_forge_pillar_01_dark__Basalt",

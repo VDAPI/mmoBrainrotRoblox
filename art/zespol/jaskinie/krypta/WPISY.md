@@ -86,3 +86,14 @@ Zostają: OreVeins (50), CryptGate (21, rama wyjścia), SealLintel (21) i brama 
 - Drobna poprawka sal 5 i 8: `helm`: światło wizjera leży w szczelinie i kończy się przed bokiem hełmu (także `aisle`, `armory`). Strażnik w sali 8 stał głową w stropie (wystawał sam wizjer):
   skala 0,92 → 0,8 i 2,5 st. bliżej sali, widać hełm z koroną. `mourner`: w kapturze pochylona kamienna twarz z nosem i brodą na ciemnym (nie czarnym) tle; także w `cortege` i `soulshrine`.
   391 siatek, bez `fine` 323, 59 867 unikalnych trójkątów.
+
+## R09 (druga strona sal): sale 1, 5, 7, 8
+- Sala 1: `CryptGate` (goła rama z belek i 6 czaszek 1 st. obok słupów, więc w powietrzu także w grze) dopisana do listy zastąpionych klocków. Za łukiem wyjścia (gra stawia go
+  przy [-371; 0]) stoi `gateway` z `greatdoor` (nowy, 1 siatka: zamknięte kamienne skrzydła), po bokach dwaj `knight`. Głazy przy wyjściu zdjęte. Czarny kadr r1a: kamera podglądu
+  stała we wnętrzu słupa dawnej ramy; bez ramy kadr jest dobry.
+- Portale za głęboko w skale: przesunięte 2–2,5 st. ku sali: sala 8 [261,8] i [143,4], sala 5 [-7,6], sala 7 [-18].
+- Sala 8: `archive` (nowy, 7 siatek), archiwum imion: dwa piętra, 42 × 25 st.: przegródki ze zwojami, galeria z księgami, drabina, pulpit z otwartą księgą rodu, świeczniki, dwa światła.
+  Stoi na ścianie między zachodnim portalem a czaszką. Regał z urnami został w sali jeden (był trzy razy), na ścianie południowo-zachodniej jest `gallery`.
+- Sala 9: siedem czaszek to `SealLintel`; w grze leżą na nadprożu bramy bossa (wierzch nadproża 17,65, spód czaszek 17,4). Podgląd nie rysuje bramy. Bez zmian.
+- `build.py` `CULL`: w modelach przyściennych (`archive`, `library`, `loculi`, `gallery`, `kingbay`, `armory`) odpadają ściany niewidoczne z sali. Wygląd ten sam.
+- Świece w sali 5 (dwie, bez światła) mają `fine`. Razem 404 siatki, bez `fine` 330, 59 673 unikalne trójkąty, 30 świateł. Import `cave_pack_crypt_01.glb` razem z kodem.

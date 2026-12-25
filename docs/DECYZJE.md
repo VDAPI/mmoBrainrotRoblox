@@ -9118,6 +9118,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (potwory): łowisko może mieć własny skład (`mix` w `Data/Areas`, udziały sumują się do 1); bez niego działa stary losowy podział. Gospodarz miejsca ma 60–75%. Żaden rodzaj nie wypada, Łąki nie są gęstsze.
 - 2026-12-25 (potwory): Wybrzeże ma własne rodzaje: krab skalny (Zatoka Krabów, 10–16) i przemytnik (Wrak, 14–20, model bandyty w innym kolorze). Model balansu 1–20 liczy dalej na rodzajach Łąk (`tests/Balance.luau` COAST_ONLY).
 
+- 2026-12-25 (efekty broni, właściciel: „aury itp. muszą być dostosowane pod bronie”): efekt siedzi na części roboczej (`Logic/WeaponWork`), nigdy bliżej dłoni niż 0,42 studa, wielkość 0,8–1,3 wielkości typu. Wiersz modelu może podać ją dokładnie: `work = { from, to, width }` w studach (układ Grip, druga ręka od środka); siatka „Ornament” nie jest mierzona i nie świeci.
+- Ogień przy głowicach i na krótkich ostrzach jest 1,4–1,8 raza większy i leci nad ramię; smuga ciosu zaczyna się od 55% ostrza, żeby nie zasłaniać hełmu. Szeroka włócznia (ponad 0,85 studa) dostaje efekt jak topór dwuręczny.
 - 2026-12-25 (sprint): domyślnie lewy Shift zamiast Ctrl (właściciel: bardziej intuicyjne); własny klawisz z ustawień zostaje, a lewy
   Shift można przypisać każdej akcji (zastępuje S17). Shift Lock Robloxa wyłącza serwer (`Player.DevEnableMouseLock`, `StatService`).
   Shift w biegu nie jest modyfikatorem (`UI/Keybinds.shiftHeld`): Tab bierze następny cel, klik zaznacza; Shift+Tab i Shift+klik działają w miejscu.
@@ -9189,7 +9191,51 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (Obóz Traperów v03, niska trawa w obozach): obozowi zagraża yeti (ślady, rozerwany płot, pazury na słupie, złamane sanie). Trawa, trzciny i paprocie wbudowane w 8 modeli obozów potworów są obniżone w samych GLB (`strony/niska_trawa.py`): do 1,2 studa tam, gdzie stoją potwory, do 1,9 przy skałach i pniach; wysokie trzciny na brzegu Ropuszego Mokradła zostają.
 - 2026-12-25 (właściciel: „postać jak się zatrzyma zacznie iść do miejsca, gdzie się kliknęło”): każde puszczenie WASD albo joysticka kasuje niedokończony marsz (`TargetController.steerStep`), bez względu na to, kto go zlecił.
 
+## 2026-12-25 postac R21: Warg Najeźdźcy, Mroźny Warg, Cienisty Warg
+- Rzędy `mountskin_warg_raider` (v3), `mountskin_warg_frost` (v4) i `mountskin_warg_shadow` (v3) wchodzą jak w R17-R20: te same nazwy modeli i kości,
+  do importu stary rząd, bez kodu. Ikony `<id>_b` w `ui_shop_12.png` (pola 715-717, arkusz nadal bez id). Następne nowe od 718.
+- Cienisty Warg: runy świecą z maski w `SurfaceAppearance` (`EmissiveMaskContent`, mapa jest w GLB), nie z części Neon (`MountGear.attach` je ukrywa).
+  W `Data/Cosmetics` doszło światło `light` #8A5CF6 obok `wisp`; liczy się do limitu świateł gracza (`WornLights`, miejsce „mount”).
+- Warg Najeźdźcy: podpisem jest łup, inny z każdej strony (tarcza na lewym boku, broń w pochwie na prawym). Czerwień tylko na suknie i barwionej
+  skórze, z czarną lamówką: jaskrawe strzępy wyglądały jak ogień albo rany (moderacja).
+
+- 2026-12-25 (jaskinie R09): gołe ramy przy wyjściach (`CryptGate`, `RootArch`, `JunkDoorway`, `SmugglersDoorway`, `IceShards`) zastępują modele z paczek;
+  za portalem wyjścia zostaje wolny otwór ok. 22 st. Słupek jeńców z questa w Kuźni to teraz niski pachołek (z daleka czytał się jak krzyż).
+- Miejsce w budżecie jaskini daje usuwanie ścian, których nie widać z sal (`cull()` w `build.py`, `grota/seen.py`): po przestawieniu modelu buduje się go od nowa.
+- **R45 (miasto): kolory domów w Data/Kit `paints`.** Domy miasta (blenderHouse) mają 5 zestawów kolorów (tynk, dachówka, strzecha, okiennice); zestaw wybiera miejsce domu (`KitPick.paint`, ukośne pasy szerokości domu), więc sąsiednie różnią się bez nowych siatek i importu.
+- **R45: Plac Czterech Ścieżek v7b.** Drogowskaz 8 studów od latarni, jasne tablice z ciemnymi godłami, kamień zamiast zielonych płyt w murkach i stopniach. Drogowskazy ulic z jaśniejszego drewna.
 ## 2026-12-25 bronie pasujące do krain
 - Każdy próg przedmiotów od 25 do 100 ma własny motyw, wzięty z ikon (30 korzenie i mech, 35 kult węża, 40 kości, 45 wampir...): 24 rzeczy trzymane w ręku na próg. Modele powstają w `tools/weapons/forge` (jeden plik `motywy/mNNN.py`, zasady w `ZASADY.md`), jeden GLB i jedna tekstura 1024 na motyw. 121 broni z Łąk zostaje.
 - Rzadkość widać w kształcie (właściciel): Zwykły to sam model, Unikatowy, Heroiczny, Legendarny i Mityczny noszą ozdobę swojego poziomu. To jedna dodatkowa siatka „Ornament” (`<przedmiot>_r2` .. `_r5`) na tej samej teksturze, bez cząsteczek i światła: poświata i aury należą do garderoby.
 - Każdy nowy model podaje `work` (część robocza: głownia, głowica, ramiona łuku), żeby aury broni pasowały do jej kształtu.
+- 2026-12-25 (skrzynki w Smoczym Sklepie): cztery skrzynki za Odłamki, dane w `Data/Chests`. Nie wypadają z nich Odłamki (wygrana w walucie, którą się płaci, to
+  dla Robloxa zakład; zamiast nich złoto) ani ekwipunek (bez pay to win), nic nie jest dostępne tylko ze skrzynki. Lista i szanse liczą się dla konkretnego gracza (bez rzeczy, które
+  ma albo których nie założy), a serwer odmawia, gdy szanse zmieniły się od pokazania. Średnia wartość jest wyższa od ceny. Otwieranie bez bębna i bez „prawie wygranej”.
+- 2026-12-25 (potwory Boru): widmowy jeleń (`undead`, szarża, Ostępy i Niedźwiedzie Kotliny 20–29) i gargulec (`elemental`, pancerz, wolny, Krwawe Urwiska 38–45) mają modele i ruch. Do gry wchodzą razem z powiększonym Borem, po imporcie modeli (`art/zespol/potwory/<potwór>/WPISY.md`).
+
+## 2026-12-25 Stary Bór (większy Bór, część zachodnia)
+- Mroczny Bór dostał pierwszą własną ziemię: `oldwood` (`Data/Lands/oldwood`, 1424 x 2048 studów na zachód od kwadratu, krawędź otwarta na ponad 1160 studach). Silnik ziem nie zakłada już Łąk: zestaw modeli, dekoracje klienta, sceny łowisk i punkty życia (`Logic/LandLife`) bierze z mapy, do której ziemia należy. Kwadrat Boru zostaje przy 1952 dzięki `half` w `Logic/MapRim`.
+- Przeprowadziły się Niedźwiedzi Jar (teraz 22–29) i Krwawe Urwiska (teraz 38–45) razem z modelami, obozem zaginionych, pszczelarzem, kamieniarzem, kotwicami zadań i kryjówką Elity II. Na końcu traktu stoi Twierdza Kultu (35–40, 2–4 graczy), na razie z prostej palisady; modele wejdą w jej miejsce.
+- Trakt przez Stary Bór jest bez potworów na 60 studów w obie strony, bo łączy łowiska o różnych poziomach. Zlecenie wozu w Osadzie Leśnej liczy same Wilcze Ostępy, a w Oazie same Równiny Salamander, bo Jar i Urwiska nie leżą już przy tych drogach.
+- 2026-12-25 (większy Mroczny Bór, stary kwadrat): łowiska stykają się: Wilcze Ostępy 20–27 (cały zachód, z wąwozem po niedźwiedziach), Nawiedzone Ruiny 24–31,
+  Serce Puszczy 26–33, Osada Kultystów 29–37 (cała północ i wschód do Głównego Traktu), Trolle Bagno 32–44. Mglisty Rozstaj wszedł do Osady Kultystów: stare id działa przez
+  `Data/Areas/Absorbed` (zapisy, zadania, zlecenia, kamień mapy, `/tparea`), a miejsce zostaje drugą siedzibą ze swoją Elitą i mgłą (`WorldModels.camps`). Ruiny i Serce oraz Bagno Wiedźm
+  zostały osobno: dzieli je Trakt i Serce, a jeden prostokąt nie obejmie ich bez cudzej ziemi. Pas Traktu (z -40..40) jest niczyj.
+- 2026-12-25 (poziomy w głąb): łowisko z `inward` losuje przy drodze dolne 60% swoich poziomów, a 220 studów od niej górne (`AreaSpawns.levelAt`). `peace` w `Data/Areas` to miejsca wolne tylko od potworów.
+- 2026-12-25 (brakujące drogi): z Wilczego Wąwozu przez Serce i obok Drzewa Serca do Traktu w Wilczych Ostępach, ze Ścieżki Przemytników wschodnim brzegiem bagna do bagiennej ścieżki, ze Starej Sztolni doliną między wydmami do drogi wydm. Obie leśne mają 44 study spokoju.
+- 2026-12-25 (stroje męskie i kobiece): `body`, `pair`, `retiring` w `Data/Cosmetics`. Bez `body` strój pasuje obu płciom; z pary wystarczy mieć jeden, drugi jest też twój i sklep go nie sprzeda. Dopóki `Config.SexSwitch` = false, nic się nie filtruje; włącza to wątek kreatora razem z przełącznikiem (`look.sex`).
+- 2026-12-25: strój noszony kobiety trzyma `cosmetics.classOutfitsF` (klasa → strój), mężczyzny dalej `classOutfits`; bez migracji (reconcile). `retiring` mają 64 stare stroje na sprzedaż bez modelu ciała B, na razie sama informacja, sklep je sprzedaje.
+
+## 2026-12-25 postac: efekty broni dopasowane do broni (v3-v5)
+- Uchwyt broni zakryty naramiennikiem (czubek bliżej niż 1,95 studa: sztylet, krótki miecz, różdżka): cząstki rodzą się na górnej części ostrza i są
+  większe (`WeaponWork.HIDDEN`). Druga ręka świeci samym brzegiem i dostaje 35% cząstek albo 4 znaki (`marks`); suma na gracza bez zmian (25 cząstek).
+- Smuga ciosu 7 zwykłych efektów to jedna zakrzywiona wstęga (`WeaponFx.RIBBON.plain`: 0,5 studa, przezroczystość 0,3) z wąską, prawie białą linią na zewnętrznym
+  brzegu (0,14 studa, 0,12). Kolor `swing` w stylu, limity 16 / 5 najbliższych bez zmian.
+- Wiersz `work` kuszy idzie wzdłuż łęczyska (from i to różnią się tylko w Z, `width` = grubość): efekt leży na nim od rogu do rogu, nie na łożu.
+- Arcymistrz: fioletowe wiry #C58CFF, na halabardzie niżej i mniejsze (`calm`, `WeaponWork.CALM`), inne efekty na halabardzie bez zmian. Cierń cały: większe płatki
+  przy czubku. Gladiator: sierpy 20% bliżej także na toporze 1H i różdżce.
+- Para Hrabia i Gwiezdna Suknia ma jedną cenę, 600 (kupno jednego daje oba).
+
+- Strój z własnym kołczanem (`lb_*_kolczan*`) chowa go, gdy na plecach jest kołczan z ekwipunku (`LookBuild.isQuiver`): dwa naraz dawały pęk strzał sterczący w bok. Bez kołczana w ekwipunku strój pokazuje swój.
+- 2026-12-25 (potwory Pustkowi i Szczytów): skarabeusz grobowy (wydmy i grobowce 60–70) i lodowa zjawa (Lodowa Straż 85–100) mają modele i ruch. Do gry wchodzą razem z powiększonymi krainami, po imporcie (`art/zespol/potwory/<potwór>/WPISY.md`).
+- 2026-12-25 (bronie z Łąk): modele z Tripo zostają bez zmian, rzadkość dokłada osobna siatka dopasowana do obrysu zmierzonego w Studio. Łuki z Łąk nie mają świecącej cięciwy (nie wiadomo, którędy biegnie prawdziwa), a ciężkie kusze są zdobione u wylotu, bo ich modele prawie nie mają ramion.

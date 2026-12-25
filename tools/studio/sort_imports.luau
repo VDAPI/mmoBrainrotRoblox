@@ -136,6 +136,7 @@ local BOTH_SIDES: { [string]: { string } } = {
 		"cave_den_moonstone_01_moon_g",
 		"cave_den_nest_01_bark_x",
 		"cave_den_nest_01_comb",
+		"cave_den_oldbear_01_comb",
 		"cave_den_taproot_01_comb",
 		"cave_den_vault_bear_01_bark",
 		"cave_den_vault_wet_01_bark_d",
@@ -175,6 +176,7 @@ local BOTH_SIDES: { [string]: { string } } = {
 		"cave_lair_queennest_01_eggshell",
 		"cave_lair_stash_01_shield",
 		"cave_lair_stash_01_soot",
+		"cave_lair_wagon_01_burnt",
 		"cave_lair_wagon_01_iron",
 	},
 	cave_pack_mine_01 = {
@@ -190,6 +192,8 @@ local BOTH_SIDES: { [string]: { string } } = {
 		"cave_moss_curtain_01_moss",
 		"cave_moss_elder_01_cap2",
 		"cave_moss_elder_01_moss",
+		"cave_moss_mouth_01_moss", -- R09: the frame of the way out is walked round
+		"cave_moss_mouth_01_run",
 		"cave_moss_shrine_01_moss",
 		"cave_moss_shrooms_01_cap",
 		"cave_moss_shrooms_02_cap",
@@ -203,6 +207,7 @@ local BOTH_SIDES: { [string]: { string } } = {
 	cave_pack_smugglers_01 = {
 		"cave_smugglers_boat_01_bal",
 		"cave_smugglers_boat_01_deska2",
+		"cave_smugglers_exitgate_01_deska",
 		"cave_smugglers_moon_01_ksiezyc",
 		"cave_smugglers_repair_01_bal",
 		"cave_smugglers_repair_01_deska",

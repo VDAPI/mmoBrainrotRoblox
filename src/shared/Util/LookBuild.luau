@@ -346,4 +346,9 @@ function LookBuild.stripScripts(model: Instance): number
 	return removed
 end
 
+-- Whether `name` is the quiver of a body B outfit (a layer of Data/OutfitsB or a piece of its kit).
+function LookBuild.isQuiver(name: string): boolean
+	return string.match(name, "^lb%a*_.+_kolczan") ~= nil
+end
+
 return LookBuild

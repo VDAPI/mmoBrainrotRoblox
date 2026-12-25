@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(sys.argv[1])); half, st, F, C = D['half'], D['step'], D['floor'], D['ceiling']
 R = {r['i']: r for r in D['rooms']}
 OUT = []
-FINE = {'litter', 'floorroots', 'ferns', 'antlers', 'fungi_02', 'bed', 'rock_boulders_01', 'rock_boulders_02', 'rock_spikes_01'}  # low graphics leave them out
+FINE = {'pawprints', 'litter', 'floorroots', 'ferns', 'antlers', 'fungi_02', 'bed', 'rock_boulders_01', 'rock_boulders_02', 'rock_spikes_01'}  # low graphics leave them out
 P = {k: [v['kolor'], v['material']] for k, v in json.load(open(os.path.join(HERE, '../skaly/palety.json')))['palety']['granat'].items()}
 
 
@@ -76,10 +76,13 @@ for i, n in enumerate(('threshold', 'feeding', 'bear', 'moon', 'wet')):
 for a, b in ((1, 2), (2, 3), (3, 4), (2, 5), (3, 5)):
     door(a, b, 1.5 if (a, b) == (2, 3) else .5, 1.44 if (a, b) == (1, 2) else 1.34)
 
+PORTAL = (-284.85, 0)  # the exit's painted arch (21 x 16.5) stands here, facing +x
 # 1 the threshold: the hunters' camp, the first claw marks ------------------------------------------------------------
 ring('camp', 1, 292, 42, s=1.1, lights=[((-2.6, -5, 4.5), FIRE, 38, 2.6)])
-ring('claws', 1, 8, 50, turn=-14, s=1.0)
-ring('rock_boulders_01', 1, 82, 40, turn=20); ring('rock_buttress_01', 1, 40, 47, s=[.9, .8, .8]); ring('rock_spikes_01', 1, 238, 50, s=.8); ring('rock_column_01', 1, 355, 54, s=.9)
+ring('packden', 1, 5, 46, turn=-14, s=[1.0, 1.0, .98], lights=[((3, -22, 16), PALE, 40, 1.25)])
+put('pawprints', R[1]['x'] + 5, 1.5, -2, y=.02)
+put('door', *PORTAL, 90, [1.26, 1.15, 1.32]); ring('rock_boulders_02', 1, 206, 40, turn=60); ring('claws', 1, 150, 45, turn=10, s=1.1)
+ring('rock_boulders_01', 1, 82, 40, turn=20); ring('rock_buttress_01', 1, 48, 47, s=[.9, .8, .8]); ring('rock_spikes_01', 1, 238, 50, s=.8)
 ring('ferns', 1, 100, 38, s=.9); ring('litter', 1, 60, 12, s=[1.2, 1.2, 1])
 
 # 2 the Feeding Pit: the skeleton of the beast, the wagon, burrows ----------------------------------------------------
@@ -97,7 +100,7 @@ for b, d in ((255, 30), (60, 26), (160, 34)):
 ring('nest', 3, 17, 74, s=[2.05, 1.6, 1.85], lights=[((0, 1, 13), HONEY, 40, 3.2), ((-3, -17, 9), HONEY, 40, 1.7), ((0, -3, 22), HONEY, 28, 1.0)])
 put('taproot', 27, -70.2)
 ring('bed', 3, 58, 64, s=1.0); ring('bed', 3, 118, 66, turn=16, s=1.3)
-ring('claws', 3, 344, 74, turn=-10, s=1.25); ring('claws', 3, 170, 66, turn=8, s=1.0)
+ring('claws', 3, 344, 74, turn=-10, s=1.25); ring('oldbear', 3, 180, 74, s=[1.15, 1.15, 1.15], lights=[((11, -21, 9), HONEY, 34, 1.8), ((-9, -20, 19), PALE, 40, 1.8)])
 ring('rock_column_01', 3, 121, 82, turn=100, s=1.1); ring('rock_boulders_01', 3, 88, 64, turn=50, s=1.1); ring('rock_boulders_02', 3, 278, 63, turn=10); ring('rock_buttress_01', 3, 232, 80, s=[1, .9, .9])
 
 for b, d in ((20, 40), (100, 34), (250, 32), (320, 36)):
@@ -140,7 +143,7 @@ for b, d, s in ((46, 60, 1.3), (166, 62, 1), (218, 62, 1.2), (354, 58, .8)):
 ring('rock_boulders_01', 5, 8, 58, s=.9); ring('rock_column_01', 5, 178, 62, turn=80, s=.8); ring('rock_boulders_02', 5, 84, 57, turn=70, s=.9)
 
 # pale mushrooms by the mouths of the passages
-for room, b, d, s in ((1, 341, 50, .8), (3, 315, 68, 1.2), (4, 191, 68, 1.2)):
+for room, b, d, s in ((1, 38, 44, .9), (3, 315, 68, 1.2), (4, 191, 68, 1.2)):
     ring('fungi_02', room, b, d - (3 if room == 4 else 0), turn=b, s=s)
 
 # roots over the bare walls, backs of roots in the floors
