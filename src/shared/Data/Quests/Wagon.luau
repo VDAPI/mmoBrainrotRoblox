@@ -63,9 +63,9 @@ wagon("wagon_mill", "mill_village", 4, { kill(10, "meadows_wolfhills") }, "meado
 -- Duskwood (from the city through Wilczy Wąwóz into the south canyon and west to the Dusk Gate): the Werewolf Thicket
 -- round the settlement (2026-12-25: Bear Hollow moved west to Stary Bór, off this road).
 wagon("wagon_duskwood", "duskwood_settlement", 21, { kill(12, "duskwood_werethicket") }, "duskwood_werethicket")
--- Ashen (from the forest settlement east to Spalony Bród): the Troll Swamp on Duskwood's side of the ford, then the
--- Ash Flats round the oasis.
-wagon("wagon_ashen", "ashen_oasis", 46, { kill(5, "duskwood_swamp"), kill(7, "ashen_flats") }, "ashen_flats")
+-- Ashen (from the forest settlement east to Spalony Bród): the Ash Flats round the oasis (2026-12-25: the Blood Cliffs
+-- moved west to Stary Bór, off this road, and no other ground of the Duskwood reaches the quest's level).
+wagon("wagon_ashen", "ashen_oasis", 46, { kill(12, "ashen_flats") }, "ashen_flats")
 -- Frostpeak (from the oasis up Popielne Schody into the valley): the Frost Valley round the trappers' camp.
 wagon("wagon_frostpeak", "frostpeak_camp", 71, { kill(12, "frostpeak_valley") }, "frostpeak_valley")
 -- Wybrzeże Mgieł (from the city through Brama Młyńska, Mill Vale and Nadmorski Trakt down to Port Mgieł): Krucze Pole

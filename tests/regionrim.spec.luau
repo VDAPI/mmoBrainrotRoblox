@@ -48,7 +48,9 @@ local function points(mapId: string): { { any } }
 	end
 	local gen = assert(WorldGen.get(mapId), mapId)
 	for _, n in gen.nodes() do
-		table.insert(out, { n.x, n.z, 4, `node {n.kind}` })
+		if math.max(math.abs(n.x), math.abs(n.z)) < map.size.x / 2 then -- (else on one of the map's lands: Logic/LandNodes)
+			table.insert(out, { n.x, n.z, 4, `node {n.kind}` })
+		end
 	end
 	for _, b in gen.all() do
 		-- (2026-12-08: the walk-in caves run into the rock of the free edge, WorldGen/Tunnel)

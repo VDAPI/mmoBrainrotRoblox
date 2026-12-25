@@ -14,6 +14,7 @@ export type Def = {
 	areas: AreaTypes.MapAreas,
 	sites: { [string]: AreaTypes.Site }?,
 	life: { LifePoint }?,
+	nodes: { { kind: string, area: string, count: number } }?, -- herbs and ores of its grounds (Logic/LandNodes)
 }
 
 local LandDefs: { [string]: Def } = {

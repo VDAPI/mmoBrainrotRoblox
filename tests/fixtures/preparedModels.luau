@@ -64,11 +64,11 @@ PREPARED.crow_field_grain = {}
 -- (end krucze-pole)
 
 -- prepared: klify-nietoperzy
-PREPARED.bat_cliffs = { replaces = false, rim = true, bad = { 40, 0 } } -- no generated camp stood there
+PREPARED.bat_cliffs = { replaces = false, rim = true, bad = { 0, 110 } } -- (2026-12-25: into the ravine before it)
 -- (end klify-nietoperzy)
 
 -- prepared: gawra-czarnych
-PREPARED.bear_hollow = { rim = true, flat = 102, bad = { 28, 28 }, way = { -626, 664 } } -- from the lost camp on the gorge floor
+PREPARED.bear_hollow = { replaces = false, rim = true, flat = 102, bad = { 28, 28 } } -- at the end of the gorge's road
 -- (2026-12-25, v02: its earth is the terrain, Geo.relief, so 40 studs along the gorge it still stands; 40 across, in the wall, not)
 -- (end gawra-czarnych)
 

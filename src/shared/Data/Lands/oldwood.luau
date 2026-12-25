@@ -25,8 +25,8 @@ local CLIFF_Y = 26 -- top of the Blood Cliffs
 local FORT_Y = 18 -- the fortress's level
 
 local SITES: { [string]: Site } = {
-	hamlet = { x = 352, z = 58, rot = 0 }, -- the fire on the hamlet's green, north of the road
-	wagonStop = { x = 420, z = 142, rot = 0 }, -- level ground kept for a wagon and its wagoner (no stop yet)
+	woodHamlet = { x = 352, z = 58, rot = 0 }, -- the fire on the hamlet's green, north of the road
+	woodWagon = { x = 420, z = 142, rot = 0 }, -- level ground kept for a wagon and its wagoner (no stop yet)
 	-- the middle of the fortress's level (300 x 340); its gate in the south side, at z -232
 	cultFortress = { x = -272, z = -400, rot = 180 },
 	-- Niedźwiedzi Jar
@@ -105,7 +105,7 @@ local BEARS: AreaTypes.Area = {
 	rect = { -548, 176, 640, 900 },
 	groups = 18,
 	profile = "loot", -- S33: the hollow keeps the gear of lost hunters
-	arrive = { x = 548, z = 194 },
+	arrive = { x = 547, z = 192 },
 	landmark = { x = SITES.lostCamp.x, z = SITES.lostCamp.z },
 	decor = "hollow",
 }
@@ -117,7 +117,7 @@ local BATS: AreaTypes.Area = {
 	kinds = { "bloodBat", "marshWitch" },
 	rect = { 16, -900, 640, -84 },
 	groups = 13,
-	arrive = { x = 438, z = -98 },
+	arrive = { x = 437, z = -102 },
 	landmark = { x = SITES.batRoost.x, z = SITES.batRoost.z },
 	decor = "cliffs",
 }
@@ -130,7 +130,7 @@ local FORTRESS: AreaTypes.Area = {
 	kinds = { "skeletonGuard", "darkCultist", "necromancer" },
 	rect = { -452, -620, -92, -96 },
 	groups = 0, -- the party record's own
-	arrive = { x = -272, z = -120 }, -- on the way up, well before the gate
+	arrive = { x = -272, z = -138 }, -- on the way up, well before the gate
 	landmark = { x = SITES.cultFortress.x, z = -236 },
 	decor = "cult",
 	party = {
@@ -194,8 +194,8 @@ local areas: AreaTypes.MapAreas = {
 	},
 	avoid = (function(): { AreaTypes.Circle }
 		local list: { AreaTypes.Circle } = {
-			{ x = SITES.hamlet.x, z = SITES.hamlet.z, r = 118 },
-			{ x = SITES.wagonStop.x, z = SITES.wagonStop.z, r = 60 },
+			{ x = SITES.woodHamlet.x, z = SITES.woodHamlet.z, r = 118 },
+			{ x = SITES.woodWagon.x, z = SITES.woodWagon.z, r = 60 },
 			{ x = SITES.lostCamp.x, z = SITES.lostCamp.z, r = 30 },
 			{ x = SITES.bearHollow.x, z = SITES.bearHollow.z, r = 148 },
 			{ x = SITES.batCliffs.x, z = SITES.batCliffs.z, r = 96 },
@@ -415,8 +415,8 @@ local shape: ShapeTypes.Shape = {
 	},
 	marshes = {},
 	flats = {
-		{ x = SITES.hamlet.x, z = SITES.hamlet.z, r = 78, blend = 40 },
-		{ x = SITES.wagonStop.x, z = SITES.wagonStop.z, r = 26, blend = 24 },
+		{ x = SITES.woodHamlet.x, z = SITES.woodHamlet.z, r = 78, blend = 40 },
+		{ x = SITES.woodWagon.x, z = SITES.woodWagon.z, r = 26, blend = 24 },
 		{ x = SITES.lostCamp.x, z = SITES.lostCamp.z, r = 16, blend = 10 },
 		{ x = SITES.bearHollow.x, z = SITES.bearHollow.z, r = 106, blend = 16, y = -5 },
 		{ x = SITES.batCliffs.x, z = SITES.batCliffs.z, r = 84, blend = 16, y = CLIFF_Y },
@@ -444,8 +444,8 @@ local shape: ShapeTypes.Shape = {
 	defaultTheme = "forest",
 	themeJitter = 44,
 	patches = {
-		{ x = SITES.hamlet.x, z = SITES.hamlet.z, r = 20, material = "Ground" },
-		{ x = SITES.wagonStop.x, z = SITES.wagonStop.z, r = 18, material = "Ground" },
+		{ x = SITES.woodHamlet.x, z = SITES.woodHamlet.z, r = 20, material = "Ground" },
+		{ x = SITES.woodWagon.x, z = SITES.woodWagon.z, r = 18, material = "Ground" },
 		{ x = SITES.lostCamp.x, z = SITES.lostCamp.z, r = 12, material = "Ground" },
 		-- the trodden courtyards
 		{ x = fort.x, z = -298, r = 46, material = "Ground" },
@@ -513,7 +513,7 @@ local shape: ShapeTypes.Shape = {
 		},
 	},
 	respawns = {
-		{ x = 372, z = 82, lookX = SITES.hamlet.x, lookZ = SITES.hamlet.z }, -- by the hamlet's fire
+		{ x = 372, z = 82, lookX = SITES.woodHamlet.x, lookZ = SITES.woodHamlet.z }, -- by the hamlet's fire
 	},
 }
 
@@ -521,6 +521,13 @@ return table.freeze({
 	shape = shape,
 	areas = areas,
 	sites = SITES,
+	-- the ores and herbs that moved with the grounds: silver in the red cliffs, iron and nightshade in the bears' woods
+	nodes = {
+		{ kind = "vein_silver", area = "duskwood_bloodcliffs", count = 8 },
+		{ kind = "bush_moonpetal", area = "duskwood_bloodcliffs", count = 3 },
+		{ kind = "vein_iron", area = "duskwood_bearhollow", count = 7 },
+		{ kind = "bush_nightshade", area = "duskwood_bearhollow", count = 7 },
+	},
 	life = {
 		-- the mist on the gorge's floor, in the ravine and round the fortress's rise
 		{ kind = "mist", x = 200, z = 432, up = 2, r = 30 },

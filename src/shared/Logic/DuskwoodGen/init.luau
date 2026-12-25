@@ -16,6 +16,7 @@
 
 local AreaSpawns = require("./AreaSpawns")
 local AreaTypes = require("../Data/Areas/Types")
+local Areas = require("../Data/Areas")
 local Cliffs = require("@self/Cliffs")
 local Crossroads = require("@self/Crossroads")
 local Cult = require("@self/Cult")
@@ -28,6 +29,7 @@ local Homes = require("@self/Homes")
 local Hollow = require("@self/Hollow")
 local Kit = require("./WorldGen/Kit")
 local KitSeat = require("./KitSeat")
+local LandNodes = require("./LandNodes")
 local LowCover = require("./LowCover")
 local Lairs = require("./WorldGen/Lairs")
 local Maps = require("../Data/Maps")
@@ -572,7 +574,11 @@ local function makeNodes(): { NodePlacement }
 	Lairs.prune(e.areas, out, 6, nil, function(n: NodePlacement): boolean
 		return string.sub(n.kind, 1, 8) == "fishing_"
 	end)
-	for _, node in Lairs.nodes(e.areas, out) do
+	-- 2026-12-25: and those of its lands (Data/Lands/oldwood), with the hideouts that stand there
+	for _, node in LandNodes.of("duskwood") do
+		table.insert(out, node)
+	end
+	for _, node in Lairs.nodes(Areas.byMap.duskwood, out) do
 		table.insert(out, node)
 	end
 	nodeCache = out

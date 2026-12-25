@@ -345,7 +345,7 @@ local data: Types.MapAreas = {
 			rect = { -760, -780, -410, 400 },
 			groups = 8,
 			profile = "exp", -- S33: werewolf packs
-			arrive = { x = -682, z = 7 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = -720, z = 5 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.moonstone.x, z = SITES.moonstone.z },
 			decor = "thicket",
 		},

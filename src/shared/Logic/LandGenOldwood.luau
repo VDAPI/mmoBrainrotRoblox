@@ -16,6 +16,7 @@ local Hollow = require("./DuskwoodGen/Hollow")
 local Homes = require("./DuskwoodGen/Homes")
 local LandGenRing = require("./LandGenRing")
 local LandKit = require("./LandKit")
+local LandNodes = require("./LandNodes")
 local LandTerrain = require("./LandTerrain")
 local _Nature = require("./DuskwoodGen/Nature") -- the Duskwood's dead trees in Flora
 local Palette = require("./TownGen/Palette")
@@ -243,7 +244,7 @@ local function oldwood(): LandGenRing.Gen
 				K.keep(c[1], c[2], c[3])
 			end
 		end
-		K.keep(S.wagonStop.x, S.wagonStop.z, 26)
+		K.keep(S.woodWagon.x, S.woodWagon.z, 26)
 		for _, r in data.shape.respawns do
 			K.keep(r.x, r.z, 10)
 		end
@@ -254,6 +255,9 @@ local function oldwood(): LandGenRing.Gen
 		for _, a in data.areas.questAnchors do
 			K.keep(a.x, a.z, 6)
 		end
+		for _, n in LandNodes.onLand("oldwood") do
+			K.keep(n.x, n.z, 5)
+		end
 		-- the fortress's whole level (its models' room)
 		for lx = -120, 120, 48 do
 			for lz = -160, 160, 45 do
@@ -261,7 +265,7 @@ local function oldwood(): LandGenRing.Gen
 			end
 		end
 
-		hamlet(K, S.hamlet.x, S.hamlet.z)
+		hamlet(K, S.woodHamlet.x, S.woodHamlet.z)
 		fortress(K, S.cultFortress.x, S.cultFortress.z)
 		approach(K, S.cultFortress.x)
 		overhang(K, S.batRoost.x, S.batRoost.z)
