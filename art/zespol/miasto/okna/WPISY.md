@@ -124,3 +124,10 @@ Pudełko całości, pivot i nazwy siatek bez zmian we wszystkich czterech.
 - `city_bridge_mage_02.glb`: Most Maga v5 pod nazwą z gry, opis w `../most-maga/WPISY.md`.
 - Gołębnik, warsztat i kurnik z tego samego skryptu wychodzą identyczne co do bajtu.
 - Rendery: `render_v5.py` (dzień / wieczór, postać 5 studów, Neon jak w grze: płaski kolor bez cieniowania).
+
+## R38 (2026-12-25): bryły na lewej stronie w reszcie miasta
+- `odwroc.py OUT a.glb …` obraca w gotowym GLB zamknięte bryły o ujemnej objętości i belki bez końców (nazwy siatek, pudełko i
+  pivot bez zmian). Obrócone 16 modeli: bramy 03 i 04, wartownia, skryptorium, Plac Próby, wartownia i schody na murze, baszta 04,
+  stajnia, młyn, most młyński, Sala Sław, Iglica, herold, Stół Wojenny, warsztat. Po przebudowie z `build.py` puść go znowu.
+- `baszta-schody/build.py`: rzędy gontu na daszku wartowni szły pod złym kątem (z góry dach był dziurawy), poprawiony znak kąta.
+- `swiatynia/build.py --version v05`: posągi z twarzą, taras bez ciemnych płyt i bez płyt w poprzek promieni.

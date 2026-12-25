@@ -672,9 +672,14 @@ def guardian(x, y, rot, s=1.0, side=1):
             else:
                 # staff hand grips the staff at the side
                 box('mur', (side * 1.6, -0.55, z0 + 6.7), (0.55, 0.6, 2.0), rot=(0.35, 0, side * 0.1))
-        # hood + face shadow
-        rock('mur', (0, 0.05, z0 + 8.9), (0.85, 0.9, 1.05), sub=2, amp=0.04, rot=(0, 0, 0))
-        box('wneka', (0, -0.62, z0 + 8.75), (0.8, 0.3, 0.9))
+        # hood + carved face (R38: the dark box read as a black hole with a lump in it)
+        rock('mur', (0, 0.12, z0 + 8.95), (0.98, 0.95, 1.15), sub=2, amp=0.04, rot=(0, 0, 0))
+        rock('mur_jasny', (0, -0.42, z0 + 8.72), (0.6, 0.62, 0.8), sub=2, amp=0.0, rot=(0, 0, 0), seed=3)
+        box('mur', (0, -0.98, z0 + 9.02), (0.86, 0.24, 0.16), rot=(0.25, 0, 0))            # brow
+        box('mur_jasny', (0, -1.06, z0 + 8.74), (0.17, 0.26, 0.46), rot=(-0.22, 0, 0))     # nose
+        for sx in (-1, 1):
+            box('mur_ciemny', (sx * 0.24, -0.96, z0 + 8.84), (0.24, 0.1, 0.09))            # closed eyes
+        box('mur_ciemny', (0, -0.97, z0 + 8.37), (0.3, 0.1, 0.07))                         # mouth
         # staff (v03, replaces the sword: no cross silhouette): stone shaft held in both hands, gold bands,
         # a gold sun disc with rays on top, above the head and in front of the halo
         SX, SY = side * 2.0, -1.0              # staff stands at the right side, clear of the head and the halo
@@ -747,8 +752,10 @@ def build_site():
                 y = YW + 2 + j * 4.0
                 if in_build(x, y, 0.2):
                     continue
-                box(rng.choice(('posadzka_ciemna', 'posadzka_jasna', 'posadzka_ciemna')), (x, y, COURT + 0.02),
-                    (rng.uniform(2.6, 3.6), rng.uniform(2.6, 3.6), 0.1))
+                tone, w, d = rng.choice((0, 1, 0)), rng.uniform(2.6, 3.6), rng.uniform(2.6, 3.6)
+                # R38: no dark slabs (black holes by the statues in the game), none across the inlay's rays (a cross)
+                if tone and math.hypot(x, y - PORTAL_Y) > 17:
+                    box('posadzka_jasna', (x, y, COURT + 0.02), (w, d, 0.1))
     # stone apron around the whole building at courtyard level (closes the seam between walls and terrain)
     for x0, x1, y0, y1 in BUILD_RECTS:
         box('posadzka_ciemna', ((x0 + x1) / 2, (y0 + y1) / 2, COURT - 0.75), (x1 - x0 + 5.0, y1 - y0 + 5.0, 1.5))

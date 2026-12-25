@@ -861,7 +861,7 @@ def build_v1_porch(rng):
         s0 = L * r / rows - 0.1
         s1 = L * (r + 1) / rows + 0.45
         k = 0.06 + (rows - 1 - r) * 0.13
-        ang = math.atan2(t.z, -t.y)
+        ang = math.atan2(-t.z, -t.y)
         xs = [X0 - 0.7]
         while xs[-1] < X1 + 0.7 - 1.2:
             xs.append(min(xs[-1] + rng.uniform(1.6, 2.6), X1 + 0.7))
@@ -882,7 +882,7 @@ def build_v1_porch(rng):
         k = 0.06 + (rows - 1 - r) * 0.13
         for half, (xa, xb) in enumerate(((X0 - 0.7, -0.05), (0.05, X1 + 0.7))):
             c = base + t * ((s0 + s1) / 2) + up * (0.18 + k)
-            ang = math.atan2(t.z, -t.y)
+            ang = math.atan2(-t.z, -t.y)
             box('dach_drugi' if (r + half) % 2 == 0 else 'dach_drugi', ((xa + xb) / 2 + jit(rng, 0.05), c.y, c.z),
                 (xb - xa, s1 - s0, 0.32), (ang, 0, 0), bottom=True)
             # course line (darker strip at the lower edge of each course)

@@ -54,6 +54,7 @@ type Template = {
 	lift: number, -- height above the ground of the part centre (negative: hanging from a ceiling)
 	tilt: boolean?, -- random tilt (leaves, ferns)
 	blades: number?, -- 2026-12-24: a clump of this many parts, fanned out from one root and of uneven height
+	blooms: number?, -- 2026-12-25: a flower of this many small heads, each on its own stem (`stem`) and at its own height
 	grows: boolean?, -- 2026-12-24: only on green ground (GREEN), never on the sand and stone beside paths
 	water: boolean?, -- only near water
 	onWater: boolean?, -- S26: floats on the water surface (lily pads)
@@ -173,28 +174,39 @@ local T: { [string]: Template } = {
 		lift = 0.4,
 		blades = 4,
 	},
+	-- 2026-12-25 (miasto R38): the flowers were single balls of 0.6 lying on the lawn, like coloured eggs
+	stem = {
+		size = Vector3.new(0.06, 0.8, 0.12),
+		color = rgb("#4F7A36"),
+		material = Enum.Material.Grass,
+		shape = Enum.PartType.Wedge,
+		lift = 0.4,
+	},
 	flowerY = {
-		size = Vector3.one * 0.6,
+		size = Vector3.one * 0.26,
 		color = rgb("#F2E8A0"),
 		material = Enum.Material.SmoothPlastic,
 		shape = Enum.PartType.Ball,
-		lift = 0.5,
+		lift = 0.6,
+		blooms = 3,
 		grows = true,
 	},
 	flowerP = {
-		size = Vector3.one * 0.6,
+		size = Vector3.one * 0.26,
 		color = rgb("#E8A0C9"),
 		material = Enum.Material.SmoothPlastic,
 		shape = Enum.PartType.Ball,
-		lift = 0.5,
+		lift = 0.6,
+		blooms = 3,
 		grows = true,
 	},
 	flowerB = {
-		size = Vector3.one * 0.55,
+		size = Vector3.one * 0.26,
 		color = rgb("#8FB8F0"),
 		material = Enum.Material.SmoothPlastic,
 		shape = Enum.PartType.Ball,
-		lift = 0.45,
+		lift = 0.6,
+		blooms = 3,
 		grows = true,
 	},
 	pebble = {
@@ -269,11 +281,12 @@ local T: { [string]: Template } = {
 	},
 	-- S26: area themes
 	flowerW = {
-		size = Vector3.one * 0.55,
+		size = Vector3.one * 0.26,
 		color = rgb("#EEEADA"),
 		material = Enum.Material.SmoothPlastic,
 		shape = Enum.PartType.Ball,
-		lift = 0.45,
+		lift = 0.6,
+		blooms = 3,
 		grows = true,
 	},
 	tallGrass = {
@@ -1169,6 +1182,29 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 					* CFrame.new(0, template.size.Y / 2 - rng:NextNumber() * 0.4, 0)
 				blade.Parent = folder
 				table.insert(parts, blade)
+			end
+			continue
+		end
+		local blooms = template.blooms
+		if blooms then
+			-- the heads lean apart from one root; in the terrain's own tall grass they stand higher and need no stems
+			local tall = hit.Material == Enum.Material.Grass
+			for k = 1, blooms do
+				local lean = 0.15 + rng:NextNumber() * 0.3
+				local root = CFrame.new(position)
+					* CFrame.Angles(0, yaw + k / blooms * math.pi * 2, 0)
+					* CFrame.Angles(-lean, 0, 0)
+				local high = template.lift + rng:NextNumber() * 0.25 + (if tall then 0.35 else 0)
+				local head = acquire(key)
+				head.CFrame = root * CFrame.new(0, high, 0)
+				head.Parent = folder
+				table.insert(parts, head)
+				if not tall then
+					local stem = acquire("stem")
+					stem.CFrame = root * CFrame.new(0, high - T.stem.size.Y / 2, 0)
+					stem.Parent = folder
+					table.insert(parts, stem)
+				end
 			end
 			continue
 		end

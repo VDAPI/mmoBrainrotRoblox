@@ -18800,3 +18800,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Chwyt broni w dłoni (2026-12-25)
 - `Logic/HandFit`, `Logic/TwoHands`, `Util/ArmFrames` (nowe), `Data/WeaponLooks` (`MOUNTS`, `REST_POSES`, `hold`), `Data/CharacterLife` (postawy, `SHIELD`), `Util/WeaponBuild`, `AnimationController`, `PreviewRig`, posągi, kilof, wędka. Test `handfit.spec`.
 - Obrazki wszystkich typów broni i umiejętności bez Studio: `tools/anim/grip/dump.luau` i `sheet.py`. Bez Studio.
+
+## Miasto R38 (2026-12-25): usterki z kadrów z gry
+- Kwiaty klienta (`DecorController`): kępki po 3 małe główki na łodygach zamiast pojedynczych kul („różowe jajka”).
+- Katedra: witraże gasną w dzień (`TownFxController` "stained"), twarze posągów, jaśniejszy taras. Szyld kuźni: czytelne kowadło.
+- 16 modeli z belkami na lewej stronie obróconych (`okna/odwroc.py`), daszek wartowni na murze naprawiony; wymagają importu.

@@ -9060,3 +9060,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Pozy rąk mówią, dokąd celuje BROŃ; dłoń dopasowuje `Logic/HandFit` (skos w pięści `Mount.fist`, nadgarstek oddaje tyle samo), a drugą rękę na broni dwuręcznej i kuszy
   stawia `Logic/TwoHands` (`Mount.second`). Środek dłoni liczy `Util/ArmFrames.palm`: między stawem nadgarstka a końcem dłoni (dotąd wychodził w przedramieniu).
 - Tarcza siedzi na przedramieniu (`Mount.on`), księga, kula i relikwia na pięści, kołczan za plecami od powierzchni tułowia. Przy ciosie druga ręka zostaje na miejscu.
+
+- 2026-12-25 (miasto R38): witraże Katedry w dzień to zwykłe szkło (`Fx = "stained"`, KitPaint.stained), w nocy Neon.
+- 2026-12-25 (miasto R38): każdy nowy GLB miasta przechodzi przez `art/zespol/miasto/okna/odwroc.py` (bryły na lewej stronie
+  Roblox rysuje dziurawo, render Blendera tego nie pokazuje).

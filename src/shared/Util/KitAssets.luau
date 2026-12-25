@@ -150,8 +150,9 @@ function KitAssets.paintNamed(
 			end
 			d.Color = color
 		end
-		if city and material == "Neon" and KitPaint.pane(base) then
-			d:SetAttribute("Fx", "pane")
+		local glass = if KitPaint.pane(base) then "pane" elseif KitPaint.stained(base) then "stained" else nil
+		if city and material == "Neon" and glass then
+			d:SetAttribute("Fx", glass)
 			CollectionService:AddTag(d, KitAssets.FX_TAG)
 		end
 		local t = transparent and transparent[base]
