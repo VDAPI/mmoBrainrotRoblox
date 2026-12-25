@@ -11,7 +11,6 @@ local MeadowsTerrain = require("../MeadowsTerrain")
 local Nature = require("./Nature")
 local Outside = require("../TownGen/Outside")
 local Palette = require("../TownGen/Palette")
-local Parts = require("../TownGen/Parts")
 local Shape = require("../../Data/Terrain/meadows")
 local TerrainLayers = require("../TerrainLayers")
 

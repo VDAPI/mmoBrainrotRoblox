@@ -18922,6 +18922,10 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
   (Mchy), archiwum imion (Krypta), dłoń króla (Kurhan), nora watahy i stary niedźwiedź (Nora), gniazdo i wylinka wywerny (Leże), trybuny (Kopiec,
   Kryjówka), śpiący smok w lodzie (Serce), chodnik i rampa (Kopalnia), łódź yeti i drzewo harpii (Grota). Omszała Grota: jaśniejsze korzenie i pnącza.
 - Pliki: `art/zespol/jaskinie/*/build.py`, `place.py`, `WPISY.md`, `Data/CaveModels`, `Data/CaveShapes` (nisze), `tools/kit/cave_models.py`.
+## miasto R45 (2026-12-25): domy w pięciu zestawach kolorów, drogowskaz na Placu Czterech Ścieżek
+- `Data/Kit` HOUSE_PAINTS, `Logic/KitPick.paint`, `Util/KitAssets` (kolory z wyboru), test w `tests/kitpaint.spec`.
+- `art/zespol/miasto/plac-sciezek` v07b, dane `Data/Town/Models/city_pathsquare_01`, `Data/Town/floors`; plik do importu w `art/zespol/miasto/do_importu`.
+- `art/zespol/miasto/stacja-wozow` v3: jasne pola i napisy tablic drogowskazu były odwrócone (Roblox ich nie rysował); drugi plik do importu.
 ## Bronie krain B01 (2026-12-25): Mroczny Bór, Spalone Pustkowia, Lodowe Szczyty
 - Kuźnia broni `tools/weapons/forge` (geometria, malowanie, ozdoby rzadkości, kontrola wymiarów i wywróconych ścian) i 16 motywów, progi 25–100 (384 modele, 1536 ozdób). Lista do importu: `art/zespol/bronie/do_importu`; same pliki GLB (ok. 190 MB) w plikach projektu, `bronie/do_importu`.
 - `Data/WeaponModels` (generowane przez `dane.py`), ozdoby w `Util/WeaponBuild.attach(..., rarity)`, łup na ziemi też je nosi, `/weaponpreview <typ> <próg> <rzadkość>`, `sort_imports.luau` zna `weapons_*`. Test `weaponmodels.spec`. Bez Studio.

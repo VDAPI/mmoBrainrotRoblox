@@ -1,7 +1,10 @@
 --!strict
+local Kit = require("../src/shared/Data/Kit")
 local KitColors = require("../src/shared/Data/KitColors")
 local KitPaint = require("../src/shared/Logic/KitPaint")
+local KitPick = require("../src/shared/Logic/KitPick")
 local T = require("./Test")
+local Town = require("../src/shared/Data/Town")
 
 T.describe("Logic/KitPaint", function()
 	T.it("finds the colour of a part named after its mesh", function()
@@ -56,5 +59,23 @@ T.describe("Logic/KitPaint", function()
 		T.expect(KitPaint.stained("swiatynia_szklo_blekit")).toBe(true)
 		T.expect(KitPaint.stained("swiatynia_plomien")).toBe(false)
 		T.expect(KitPaint.pane("swiatynia_szklo_zloto")).toBe(false)
+	end)
+	T.it("paints neighbouring houses of the city differently (miasto R45)", function()
+		local variant = (Kit.slots["house:burgher:3"] :: any).city[1]
+		local lots = (Town.city :: any).lots
+		local alike, pairs_ = 0, 0
+		for i, a in lots do
+			for j = i + 1, #lots do
+				local b = lots[j]
+				if (a.x - b.x) ^ 2 + (a.z - b.z) ^ 2 < 24 ^ 2 then
+					pairs_ += 1
+					if KitPick.paint(variant, a.x, a.z) == KitPick.paint(variant, b.x, b.z) then
+						alike += 1
+					end
+				end
+			end
+		end
+		T.expect(pairs_ > 50).toBe(true)
+		T.expect(alike <= pairs_ * 0.06).toBe(true)
 	end)
 end)

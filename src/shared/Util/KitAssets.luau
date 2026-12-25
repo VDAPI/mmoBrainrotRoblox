@@ -357,6 +357,7 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 				size = choice.size * fallback.scale[1] / choice.variant.scale[1],
 				yaw = if fallback.yaw then choice.yaw else fallback.turn or 0,
 				sink = fallback.sink or 0,
+				colors = KitPick.paint(fallback, foot.X, foot.Z),
 			}
 		end
 		if not t then
@@ -451,7 +452,7 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 			grow = if slot.high or slot.wide
 				then { up = frame.YVector, high = slot.high or 1, across = frame.ZVector, wide = slot.wide or 1 }
 				else nil,
-			colors = choice.variant.colors,
+			colors = choice.colors,
 			extent = math.max(t.height, t.width),
 			skirt = slot.skirt,
 			plan = choice.variant.plan,

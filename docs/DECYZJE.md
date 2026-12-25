@@ -9186,6 +9186,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (jaskinie R09): gołe ramy przy wyjściach (`CryptGate`, `RootArch`, `JunkDoorway`, `SmugglersDoorway`, `IceShards`) zastępują modele z paczek;
   za portalem wyjścia zostaje wolny otwór ok. 22 st. Słupek jeńców z questa w Kuźni to teraz niski pachołek (z daleka czytał się jak krzyż).
 - Miejsce w budżecie jaskini daje usuwanie ścian, których nie widać z sal (`cull()` w `build.py`, `grota/seen.py`): po przestawieniu modelu buduje się go od nowa.
+- **R45 (miasto): kolory domów w Data/Kit `paints`.** Domy miasta (blenderHouse) mają 5 zestawów kolorów (tynk, dachówka, strzecha, okiennice); zestaw wybiera miejsce domu (`KitPick.paint`, ukośne pasy szerokości domu), więc sąsiednie różnią się bez nowych siatek i importu.
+- **R45: Plac Czterech Ścieżek v7b.** Drogowskaz 8 studów od latarni, jasne tablice z ciemnymi godłami, kamień zamiast zielonych płyt w murkach i stopniach. Drogowskazy ulic z jaśniejszego drewna.
 ## 2026-12-25 bronie pasujące do krain
 - Każdy próg przedmiotów od 25 do 100 ma własny motyw, wzięty z ikon (30 korzenie i mech, 35 kult węża, 40 kości, 45 wampir...): 24 rzeczy trzymane w ręku na próg. Modele powstają w `tools/weapons/forge` (jeden plik `motywy/mNNN.py`, zasady w `ZASADY.md`), jeden GLB i jedna tekstura 1024 na motyw. 121 broni z Łąk zostaje.
 - Rzadkość widać w kształcie (właściciel): Zwykły to sam model, Unikatowy, Heroiczny, Legendarny i Mityczny noszą ozdobę swojego poziomu. To jedna dodatkowa siatka „Ornament” (`<przedmiot>_r2` .. `_r5`) na tej samej teksturze, bez cząsteczek i światła: poświata i aury należą do garderoby.
