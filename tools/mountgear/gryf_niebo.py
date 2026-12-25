@@ -3,7 +3,7 @@ pennants of layered pale blue and white cloth that stream from a silver frame be
 the rider's cape, and a few thin silver vanes along the front edge of each wing. A quilted night-blue pad with stitched wind
 lines, pale leather, a small crescent with a crystal on the chest; the white griffin itself stays in sight.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I gryf_niebo.py --variant v1 --out DIR [--only measure | sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I gryf_niebo.py --variant v2 --out DIR [--only measure | sheet,close,...] [--fast]
 
 Variants: v1a = pennants from outriggers at the hips (chosen, grown into v1); v1b = from the arch itself, beside the tail.
 Saddle, girth, stirrups and the leather over the old harness come from gryf_baza.py."""
@@ -201,7 +201,7 @@ def styles():
     st["padded"] = leather(HIDE, 2, layers=[lay_quilt()], rub_col=HIDE_L)
     for sd in (-1, 1):
         st["flap%d" % sd] = leather("#9A7A58", 3, layers=[
-            L.lay_stitches((0.12,), seed=4, col="#E4EBF0"), lay_tooled(-sd, swift, swift_cut, box=(-0.37, -0.03, 0.26, 0.70), ground="#4A3524", raised="#DDC7A2"),
+            L.lay_stitches((0.12,), seed=4, col="#E4EBF0"), lay_tooled(-sd, swift, swift_cut, box=(-0.385, -0.095, 0.335, 0.685), ground="#4A3524", raised="#DDC7A2"),
             lay_light_rim(col=HIDE_L)], stitch=False, rub=0.28, rub_col=HIDE_L)
     st["strap"] = leather(HIDE_D, 4, rub=0.30, rub_col="#8A7058")
     st["girth"] = leather("#5B4634", 14, rub=0.25, rub_col=HIDE_L, stitch=False, layers=[lay_band()])
@@ -220,25 +220,33 @@ def styles():
     st["croup"] = dict(kind="cloth", col=NIGHT, weave=0.05, weave_period=0.028, mottle=0.10, slub=0.03, fold_amount=0.0, layers=[
         lay_channels(4), lay_stars(stars, [(i, i + 1) for i in range(6)]), lay_piping(), ZL.lay_wear(0.12, 0.10, "#6D8FB5")])
     sky = dict(kind="cloth", weave=0.04, weave_period=0.024, mottle=0.05, slub=0.05, fold_amount=0.55, edge_light=0.10)
-    st["pennant"] = dict(sky, col=SKY, layers=[lay_streaks(((0, "#1F5A96"), (0.40, "#3F8AC6"), (0.76, "#79B7E0"), (1, "#B9DCF0")), 3), lay_piping(CLOUD, 0.035, 0.012, amount=0.8)])
-    st["cloudp"] = dict(sky, col=CLOUD, layers=[lay_streaks(((0, "#A9CDE4"), (0.30, "#DCE9F2"), (1, "#F7FAFC")), 5), lay_piping(SKY, 0.035, 0.011, amount=0.7)])
+    st["pennant"] = dict(sky, col=SKY, layers=[lay_streaks(((0, "#1B4F88"), (0.45, "#2B73B1"), (1, "#418DC8")), 3), lay_piping(CLOUD, 0.026, 0.016, amount=0.95)])
+    st["cloudp"] = dict(sky, col=SKY, layers=[lay_streaks(((0, "#2B6BA6"), (0.45, "#4890C8"), (1, "#62A6D6")), 5), lay_piping(CLOUD, 0.026, 0.016, amount=0.95)])
     st["streamer"] = dict(sky, col=NIGHT_L, layers=[lay_streaks(((0, NIGHT), (0.5, NIGHT_L), (1, SKY)), 8)])
-    st["pennantin"] = dict(sky, col=SKY_L, layers=[lay_streaks(((0, "#4B84B4"), (1, "#C4DFEF")), 4)])
-    st["cloudin"] = dict(sky, col="#D3E1EC", layers=[])
+    st["pennantin"] = dict(sky, col=SKY_L, layers=[lay_streaks(((0, "#2C5F92"), (1, "#4B8BBF")), 4)])
+    st["cloudin"] = dict(sky, col="#5E9CCB", layers=[])
     st["frame"] = silver(60, [], None, 1, 14, sheen=("u", 0.5, 0.16, 0.35))
     st["rail"] = silver(61, [], None, 1, 14, sheen=("u", 0.5, 0.18, 0.4))
-    st["vane"] = silver(62, [lay_vane(9, 0.9, 0.016, 0.26, worn=0.6, seed=62, glint=SILVER_E)], None, 0, 4, col="#CBD5DE", dens=1.4, sheen=None)
+    st["wrail"] = silver(64, [], None, 1, 10, col="#6C7A88", sheen=("u", 0.5, 0.12, 0.25))  # darker: they lie on white plumage
+    st["vane"] = silver(62, [lay_vane(9, 0.9, 0.018, 0.34, worn=0.6, seed=62, glint=SILVER_E)], None, 0, 4, col="#74838F", dens=1.4, sheen=None)
     st["crescent"] = silver(63, [lay_gusts(((-0.80, 0.56, 0.24, 0.055, -1, 1), (0.80, 0.56, 0.24, 0.055, -1, -1)), SILVER_D, 0.013, relief=-0.8, shadow=0.1)], None, 2, 14, dens=1.4)
     st["crystal"] = dict(kind="cloth", weave=0.0, fold_amount=0.0, edge_light=0.0, col="#BFE2F4", mottle=0.15, layers=[
         L.lay_grad([(0, "#5FA0CC"), (0.55, "#A8D6EF"), (0.85, "#E3F5FD"), (1, "#FFFFFF")])])
     st["shoulder"] = dict(kind="cloth", col=NIGHT, weave=0.05, weave_period=0.028, mottle=0.10, slub=0.03, fold_amount=0.0, layers=[
         lay_channels(5, "u", -0.16, 0.45), lay_stars(((-0.52, 0.42, 1.0), (-0.22, 0.60, 1.5), (0.06, 0.44, 0.9), (0.34, 0.56, 1.1), (0.14, 0.26, 0.8)), [(0, 1), (1, 2), (2, 3), (2, 4)], r=0.034), lay_piping(inset=0.045, w=0.018), ZL.lay_wear(0.12, 0.10, "#6D8FB5")])
     st["shoulderlow"] = leather(HIDE, 40, layers=[L.lay_stitches((0.06,), col="#E4EBF0", seed=41), lay_light_rim(col=HIDE_L)], stitch=False, rub=0.3, rub_col=HIDE_L)
+    st["strapcoat"] = dict(kind="cloth", col="#B8924F", weave=0.0, mottle=0.10, fold_amount=0.0, edge_light=0.0, layers=[])  # the griffin's own belly
     st["cuff"] = dict(kind="cloth", col=NIGHT_L, weave=0.05, weave_period=0.024, mottle=0.10, slub=0.04, fold_amount=0.0, layers=[lay_winding(), ZL.lay_wear(0.15, 0.10, "#8FB0D0")])
     return st
 
 
 class SkyGriffin(GriffinSet):
+    GUSSET_K = 30
+    STRAP_CUT = 2.30
+    ARMPIT = (0.70, 2.30, -1.86, -0.86)  # only what the leaf leaves bare behind it; ahead and below the leg stays white
+    BOSS = (0.47, 0.165)
+    CANTLE = (0.44, 3)  # low and upright: a short cloak (Straznik Lasu) hangs right behind it
+
     def __init__(self, variant):
         super().__init__()
         self.b = variant == "v1b"
@@ -342,7 +350,7 @@ class SkyGriffin(GriffinSet):
             if not self.b:
                 self.pennant(f"streamer{sd}", [q * m for q in p3], ((0, 0.07), (0.3, 0.16), (1, 0.13)), [V(1, -0.6, 0) * m, V(1, -0.2, 0) * m], "streamer", "streamer", 0.10, (0.07, 1.6, 0.7), rows=13, cols=3)
 
-    VANES = ((0.22, 0.36), (0.47, 0.48), (0.72, 0.62), (0.96, 0.78))
+    VANES = ((0.22, 0.45), (0.47, 0.60), (0.72, 0.78), (0.96, 0.98))
 
     def wingvanes(self):
         """A slim silver rail laid along the front edge of the wing, with four thin feathers of sheet silver standing on it,
@@ -369,11 +377,11 @@ class SkyGriffin(GriffinSet):
             i = np.linspace(0, 25, 11).round().astype(int)
             g, w = mid[i], 0.062 * np.sin(np.linspace(0.12, math.pi - 0.12, 11)) ** 0.5
             rows = np.array([g + e2[i] * (q * w)[:, None] + e1[i] * h for q, h in ((-1, -0.03), (0, 0.035), (1, -0.03))]) * m
-            st.plate(f"rail{sd}", rows, "silverp", "rail", self.b_wing[sd], "Skrzydla", np.broadcast_to(e1[i] * m, rows.shape), thick=0.06, sides="tblr", dens=1.0, share="rail")
+            st.plate(f"rail{sd}", rows, "silverp", "wrail", self.b_wing[sd], "Skrzydla", np.broadcast_to(e1[i] * m, rows.shape), thick=0.06, sides="tblr", dens=1.0, share="rail")
             for k, (a, ln) in enumerate(self.VANES):
                 q = lambda A: np.array([np.interp(a, s, A[:, j]) for j in range(3)])  # noqa: E731,B023
                 p, x, y = q(mid), unit(q(ax)), unit(q(e1))
-                self.vane(f"wvane{k}{sd}", (p + y * 0.01) * m, (y * (0.62 - 0.22 * a) + x * 0.80) * m, (x * 0.6 - y * 0.8) * m, ln, 0.13 + 0.12 * ln, self.b_wing[sd], "Skrzydla", (x * 0.10 - y * 0.03) * m)
+                self.vane(f"wvane{k}{sd}", (p + y * 0.01) * m, (y * (0.62 - 0.22 * a) + x * 0.80) * m, (x * 0.6 - y * 0.8) * m, ln, 0.16 + 0.12 * ln, self.b_wing[sd], "Skrzydla", (x * 0.10 - y * 0.03) * m)
 
     # ------------------------------------------------------------------------------------------------ chest and shoulders
     def on_chest(self, y, a, off):
@@ -409,30 +417,36 @@ class SkyGriffin(GriffinSet):
         rr = [[p[0] - n[0] * 0.05 + (V(1, 0, 0) * math.cos(t) + V(0, 1, 0) * math.sin(t) * 1.42) * r + n[0] * h for t in np.linspace(0, 2 * math.pi, 9)[:-1]] for r, h in ((0.13, 0), (0.125, 0.055), (0.085, 0.060))]
         st.grid("setting", np.array(rr), "goldp", "nail", b, "Napiersnik", closed=True, uv="norm", inside=p[0], dens=1.2)
 
-    # each layer: rows of (height, |x| in the middle, |x| at the edges), the middle and half length along z
-    PADS = ((((2.76, 1.21, 1.05), (3.16, 1.30, 1.05), (3.62, 1.24, 0.98), (4.00, 0.92, 0.76)), -1.55, 0.56),
-            (((2.33, 1.29, 1.10), (2.68, 1.26, 1.09), (3.08, 1.17, 1.00)), -1.56, 0.52))
+    # the pad: rows of (height, |x| in the middle, at the front edge, at the rear edge), the middle and half length along z
+    PAD = (((2.76, 1.22, 0.95, 1.18), (3.16, 1.30, 0.95, 1.17), (3.62, 1.24, 0.88, 1.03), (4.00, 0.92, 0.66, 0.76)), -1.55, 0.56)
+    # the leaf under it: z, its lower edge, its upper edge, |x| low / in the middle / high
+    LEAF = ((-2.08, 2.60, 2.98, 1.08, 1.08, 1.00), (-1.94, 2.46, 3.06, 1.20, 1.20, 1.08), (-1.76, 2.36, 3.08, 1.26, 1.24, 1.13), (-1.56, 2.31, 3.08, 1.29, 1.26, 1.15),
+            (-1.36, 2.28, 3.08, 1.28, 1.26, 1.15), (-1.18, 2.26, 3.08, 1.25, 1.24, 1.14), (-1.04, 2.27, 3.04, 1.21, 1.21, 1.12), (-0.94, 2.34, 2.94, 1.17, 1.17, 1.11),
+            (-0.86, 2.48, 2.80, 1.14, 1.14, 1.10))
 
     def shoulders(self):
         """Two light layers over each shoulder, quilted cloth over a leaf of leather: they hide the old blue breast straps and
-        end clear of the boots. The lower one goes partly with the leg, so a long stride pushes no coat out behind it."""
+        end clear of the boots. The leaf goes half with the leg and runs back past the pad: the coat of the leg, which folds up
+        behind the pad in a gallop, stays under its smooth face in every pose (measured in the leaf's own frame)."""
         st, q = self.st, np.linspace(-1, 1, 9)
         for sd in (-1, 1):
-            for k, (prof, zm, zl) in enumerate(self.PADS):
-                rows = []
-                for i, (y, xm, xe) in enumerate(prof):
-                    edge = np.where(q < 0, xe - 0.10 * (k == 0), xe)
-                    z = zm + zl * q * (0.80 if i == 3 else 1.0)
-                    dip = (0.20 if k else 0.32) * np.abs(q) ** 1.5 if i == 0 else -0.14 * np.abs(q) ** 2 * (i / 3) * (k == 0)
-                    rows.append(np.stack([sd * (edge + (xm - edge) * (1 - np.abs(q) ** 2.8)), y + dip, z], -1))
-                rows = np.array(rows)
+            prof, zm, zl = self.PAD
+            rows = []
+            for i, (y, xm, xf, xb) in enumerate(prof):
+                edge = np.where(q < 0, xf, xb)
+                z = zm + zl * q * (0.80 if i == 3 else 1.0)
+                dip = 0.32 * np.abs(q) ** 1.5 if i == 0 else -0.14 * np.abs(q) ** 2 * (i / 3)
+                rows.append(np.stack([sd * (edge + (xm - edge) * (1 - np.abs(q) ** 2.8)), y + dip, z], -1))
+            pad = np.array(rows)
+            t = np.array(self.LEAF)
+            leaf = np.array([np.stack([sd * np.array([np.interp(k, (0, 0.5, 1), r[3:]) for r in t]), t[:, 1] * (1 - k) + t[:, 2] * k, t[:, 0]], -1)
+                             for k in (0, 0.33, 0.67, 1)])
+            leg, top = self.rigid(V(1.21 * sd, 2.68, -1.56), self.shoulder_skin, 40), self.b_strap[sd]
+            half = lambda pos, leg=leg, top=top: leg(pos) * 0.50 + top(pos).mean(0) * 0.50  # noqa: E731
+            for k, rows, b in ((0, pad, top), (1, leaf, half)):
                 nn = L.grid_normals(rows, V(sd, 0.2, 0))
-                b = self.b_strap[sd]
-                if k:
-                    leg, top = self.rigid(rows[1, 4] - nn[1, 4] * 0.1, self.shoulder_skin, 40), self.b_strap[sd]
-                    b = lambda pos, leg=leg, top=top: leg(pos) * 0.30 + top(pos).mean(0) * 0.70  # noqa: E731
                 st.plate(f"lame{k}{sd}", rows[:, ::-sd], "hide" if k else "velvet", "shoulderlow" if k else "shoulder", b, "Naramienniki", nn[:, ::-sd], thick=0.05, roll=0.012,
-                         sides="blr" if k else "tblr", dens=1.1)
+                         sides="tblr", dens=1.1)
 
     # ------------------------------------------------------------------------------------------------ head
     def browband(self):
@@ -477,7 +491,7 @@ class SkyGriffin(GriffinSet):
     def build(self):
         st = super().build()
         for p in st.pieces:  # these unfold when a leg swings: shade baked at rest would show there as black patches
-            p.no_ao = p.name.startswith(("strapend", "armpit"))
+            p.no_ao = p.name.startswith(("strapend", "armpit", "chape", "keeper"))
         return st
 
 
@@ -487,4 +501,4 @@ CLOSE = [("rama i proporce", 150, 28, (0.2, 3.3, 1.9), 4.4), ("listki na skrzydl
 
 
 if __name__ == "__main__":
-    B.run(SkyGriffin, styles, "gear_mountskin_griffin_sky", "Gryf Niebios", "art/mounts/gear/gear_mountskin_griffin_sky.glb", "v1", CLOSE)
+    B.run(SkyGriffin, styles, "gear_mountskin_griffin_sky", "Gryf Niebios", "art/mounts/gear/gear_mountskin_griffin_sky.glb", "v2", CLOSE)

@@ -198,7 +198,7 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
 
 ### Griffin sets (base `gryf_baza.py`, boards `gryf_board.py`, first set `gryf_zloty.py`)
 
-      python -I gryf_zloty.py --variant v4 --out DIR [--prev OLD.glb] [--only tris | measure | check,sheet,gaps,close,rider,player,before,capes,icon] [--fast]
+      python -I gryf_zloty.py --variant v4 --out DIR [--prev OLD.glb] [--only tris | measure | check,sheet,gaps,gallop,close,rider,player,before,capes,icon] [--fast]
 
 The facts of the animal are in the head of `gryf_baza.py`; the stirrups, buckles, discs and tassels come from `lew_baza.py`.
 1. **The wings are the only place that a cape never hides** (|x| 1.5-2.1): a set's signature belongs there. `sheaths` slides a straight
@@ -223,7 +223,13 @@ The facts of the animal are in the head of `gryf_baza.py`; the stirrups, buckles
 5. The game does not move the wings today; `lot_gora`, `lot_dol`, `szybowanie` are made-up poses that prove they could.
 6. The next set: subclass `GriffinSet`, own `signature`, override `cantle`, `cloth`, the flap `figure`, colours; other feathers may be dressed
    by other `FEATHERS`. Taken by Zloty Gryf: blades and hoops on the wings, crown, gilt feathers over crimson velvet.
-7. Light sets (`gryf_niebo.py`): without shoulder lames down to y 2.2 the `armpit` skin shows under the pad: keep it (cut higher, the coat
-   tears through behind the pad in a gallop) and lay a leaf over it that goes partly with the leg. What stands behind the saddle past every cape:
-   from |x| 1.3, y 3.15, z 1.45 outward and back; cloth there hangs on the croup, its end up to 0.45 on `Tail_1`. Pieces that unfold with a leg get
+7. Light sets (`gryf_niebo.py`): the coat of the foreleg folds up right behind the shoulder pad in a gallop and tears any skin or cloth laid
+   on it (v1). What hides it is one stiff leaf under the pad (`LEAF`), half on the leg, half on the straps, that runs back to z -0.86 at |x| 1.14-1.17
+   (measured: the lump in the leaf's own frame, all poses); `ARMPIT` then keeps only the strip behind it. A navy set may calm the gusset
+   (`GUSSET_K` 30: the old harness under it is just as blue). `STRAP_CUT`: below that height the loose end of the animal's own girth strap wears
+   the coat's colour; it cannot be shortened, it is part of the animal's mesh. It turns inside out in galop1-3, so that skin has an
+   inner side (`two_sided`: the boards draw it solid). `CANTLE`, `BOSS`: rise, lean and boss of the rear bow; over 0.44 / 3 it
+   comes through Straznik Lasu's cloak. What stands behind the saddle past every cape:
+   from |x| 1.3, y 3.15, z 1.45 outward and back; cloth there hangs on the croup, its end up to 0.45 on `Tail_1`. Metal on the white wings must be
+   dark (#6C7A88), pale silver vanishes. Pieces that unfold with a leg get
    `no_ao`. Taken by Gryf Niebios: hip pennants, vanes on the wing's front edge, crescent, swift on the flap, wind rose.

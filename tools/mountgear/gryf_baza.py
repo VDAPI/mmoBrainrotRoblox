@@ -483,8 +483,9 @@ class GriffinSet(LionSet):
         near = under & (p[:, 2] < 0.2) & (p[:, 2] > -1.95) & (p[:, 1] > 1.9)
         from scipy.spatial import cKDTree
         near &= self.hidden | (cKDTree(p[self.hidden]).query(p)[0] > 0.26) & (p[:, 1] > 3.2)  # beside a strap: the strap's weights, not the leg's
-        st.plate("gusset", P0, "hide", "gusset", L.surface_bind(st, near, 3), "Czaprak", N, thick=0.02, sides="b", dens=0.6)
+        st.plate("gusset", P0, "hide", "gusset", L.surface_bind(st, near, self.GUSSET_K), "Czaprak", N, thick=0.02, sides="b", dens=0.6)
 
+    GUSSET_K = 3  # how many points of the harness move each point of it: more = a calmer cloth, for a set as blue as that harness
     GUSSET_A = (0, 9, 18, 27, 36, 46, 56, 66, 77, 88, 98, 107, 115)
 
     def skin_of(self, mask, off, clip=()):
@@ -558,14 +559,23 @@ class GriffinSet(LionSet):
         for sd in (-1, 1):
             old = self.tack & (p[:, 0] * sd > 0.8) & (p[:, 1] < 2.65) & (p[:, 2] < -0.55) & (p[:, 2] > -1.15)
             P0, F, b = self.skin_of(old, lambda q: np.where(q[:, 1] < 2.34, 0.038, 0.026))
-            st.solid(f"strapend{sd}", P0, F, "hide", "girth", b, "Popreg")
+            if self.STRAP_CUT is None:
+                st.solid(f"strapend{sd}", P0, F, "hide", "girth", b, "Popreg")
+            else:
+                for name, style, up in (("strapend", "girth", 1), ("strapendlow", "strapcoat", -1)):
+                    cut = ((V(0, up, 0), up * self.STRAP_CUT),)
+                    P0, F, b = self.skin_of(old, lambda q: np.where(q[:, 1] < 2.34, 0.038, 0.026), cut)
+                    # in three frames of the gallop the strap turns inside out (the animal's weights do): it needs an inner side, too
+                    P1 = self.skin_of(old, lambda q: np.where(q[:, 1] < 2.34, 0.030, 0.018), cut)[0]
+                    F = F + [tuple(i + len(P0) for i in f[::-1]) for f in F]
+                    st.solid(f"{name}{sd}", np.concatenate([P0, P1]), F, "hide", style, b, "Popreg").two_sided = True
             y0 = p[old, 1].min()
             near = old & (p[:, 1] < y0 + 0.17)
             leg = m.W[near & (p[:, 1] < y0 + 0.05)].mean(0)
             mine = np.abs(m.W - leg).sum(1) < 0.7
             box = np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)], float)
             # the tip swings with the leg, the ring above it stays with the body: a flat loop of the same leather over the tear
-            for name, slot, style, on, up, down in (("chape", "goldp", "nail", near & mine, None, 0.022), ("keeper", "hide", "girth", near & ~mine, 0.015, 0.015)):
+            for name, slot, style, on, up, down in (("chape",) + (("goldp", "nail") if self.STRAP_CUT is None else ("hide", "strapcoat")) + (near & mine, None, 0.022), ("keeper", "hide", "girth" if self.STRAP_CUT is None else "strapcoat", near & ~mine, 0.015, 0.015)):
                 lo, hi = p[on].min(0), p[on].max(0)
                 c, r = (lo + hi) / 2, (hi - lo) / 2 + 0.024
                 top = lo[1] + 0.075 if up is None else hi[1] + up
@@ -573,6 +583,8 @@ class GriffinSet(LionSet):
                 w = m.W[on].mean(0)
                 st.grid(f"{name}{sd}", g, slot, style, lambda pos, w=w: np.repeat(w[None], len(pos), 0), "Popreg", closed=True, uv="norm", inside=c,
                         caps=(g[0].mean(0), g[-1].mean(0) - V(0, 0.008, 0)), share=name, dens=1.2)
+
+    STRAP_CUT = None  # a height: below it the strap's end wears the coat's own colour (style `strapcoat`), so that it reads shorter
 
     TREAD_W = 0.385
     BUCKLE = 0.145
@@ -631,10 +643,10 @@ class GriffinSet(LionSet):
         print("tongue half widths", rows[:, -1, 0].round(2), "heights", rows[:, 2, 1].round(2))
         st.plate("tongue", rows, "hide", "tonguepad", L.surface_bind(st, self.tack & (np.abs(st.m.pos[:, 0]) < 0.4), 12), "Siodlo", V(0, 1, 0), thick=0.02, sides="blr", dens=0.8)
         self.girth()
-        lean = math.tan(math.radians(11))
+        lean = math.tan(math.radians(self.CANTLE[1]))
         ph = np.radians(np.linspace(-84, 84, 11))
         co, si = np.cos(ph), np.sin(ph)
-        y = 4.14 + 0.62 * co ** 0.7 + 0.08 * np.exp(-(ph / 0.22) ** 2)
+        y = 4.14 + self.CANTLE[0] * co ** 0.7 + 0.08 * np.exp(-(ph / 0.22) ** 2)
         cb = self.br(0.98 + 0.10 * co, np.degrees(ph) * 0.52, 0.03)[0]
         ct = np.stack([0.56 * si, y, 0.96 + 0.14 * co + (y - 4.0) * lean], -1)
         out = unit(np.stack([si, 0 * si - lean, co * 0.8], -1))
@@ -646,8 +658,8 @@ class GriffinSet(LionSet):
             st.tube(name + "_rim", np.concatenate([base[:1], top, base[-1:]]), half + 0.018, "hide", "bowrim", b, "Siodlo", sides=5)
         bow("cantle", cb, ct, out, 0.045, 6.0)
         n = unit(V(0, -0.15, 1))
-        c = (cb[5] * 0.42 + ct[5] * 0.58) + out[5] * 0.075
-        self.disc("cantleboss", c, n, 0.20, "medal", b, "Siodlo", dome=0.03)
+        c = (cb[5] * (1 - self.BOSS[0]) + ct[5] * self.BOSS[0]) + out[5] * 0.075
+        self.disc("cantleboss", c, n, self.BOSS[1], "medal", b, "Siodlo", dome=0.03)
         st.pieces[-1].share = "medal"
         # the horn: a gilt stem that ends in a curled-back beak, slim enough for the thighs and the wing roots
         path = [V(0, 3.84, -0.20), V(0, 4.02, -0.23), V(0, 4.26, -0.27), V(0, 4.42, -0.30), V(0, 4.50, -0.26)]
@@ -680,6 +692,8 @@ class GriffinSet(LionSet):
             st.plate(f"skirt{sd}", P0[:, ::sd], "hide", "fender", self.b_flap, "Siodlo", N[:, ::sd], thick=0.05, dens=1.3)
 
     SKIRT = (24, 42)
+    CANTLE = (0.62, 11)  # the rear bow: its rise over the seat, degrees it leans back
+    BOSS = (0.58, 0.20)  # its boss: how high on the bow, its radius
 
     GIRTH_Z = -0.30
 
