@@ -18874,3 +18874,9 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `NavController`: plan trasy raz na cel (w kawałkach po 3 ms), marsz od zakrętu do zakrętu; zakręt nie do przejścia jest pomijany, potem nowy plan, dopiero potem „nie mogę dojść”. `AutoGrindController`: ta sama ścieżka co przewodnik i wychodzenie z zacięcia (`WalkStall`).
 - Testy: `roadnet.spec` (NPC, jaskinie, łowiska: trasa między wszystkimi w krainie). Bez Studio.
 - Braki w danych dróg (trasa idzie tam na przełaj): od wylotu Wilczego Wąwozu (−440, −1212) i Ścieżki Przemytników (392, −1160) do dróg Mrocznego Boru, od Starej Sztolni (2400, −1360) do dróg Pustkowi.
+
+## Miasto: ścieżka od Furtki Króliczej na większe Łąki (2026-12-25, gałąź `miasto-furtka`)
+- Przejście `furtka_krolicza` (`Data/WorldWays`, `WorldLayout.PROTO_WAYS`): od furtki do styku (600, 480), wysokość 10,
+  szerokość 10, droga 6 (nowe pole `road`). Drogowskaz i 3 latarnie (`TownGen/Outside` `posternWay`), pola odsunięte
+  ręcznie w `Data/Farmland` (furlong 149 usunięty). Nowe `farmland_gen` musi znać to przejście (czyta `WorldWays`).
+- Wejdzie na main dopiero razem z Łąkami: za stykiem stoi dziś brzeg gór.

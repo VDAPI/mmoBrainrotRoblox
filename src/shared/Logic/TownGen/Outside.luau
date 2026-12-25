@@ -8,6 +8,7 @@
 local Blueprint = require("./Blueprint")
 local Crossings = require("../../Data/Town/crossings")
 local FarmBuild = require("../FarmBuild")
+local Furniture = require("./Furniture")
 local Houses = require("./Houses")
 local KitSeat = require("../KitSeat")
 local MerchantMeadow = require("../../Data/Town/merchantMeadow")
@@ -574,6 +575,24 @@ local function merchantMeadow(ground: Ground): Build
 	}
 end
 
+-- 2026-12-25: the Rabbit Postern's path to Żabie Oczko: a signpost where it leaves the bridge and three lamps along it,
+-- `rot` turning their arms over the path
+local POSTERN_LAMPS = { { 402, 372, 37.3 }, { 454, 406, -115 }, { 540, 453, 79.1 } }
+local POSTERN_SIGN = { id = "postern", kind = "signpost", x = 396, z = 354, rot = 226 }
+local function posternWay(city: any, ground: Ground, out: { Build })
+	local lit = table.clone(city)
+	lit.lamps = {}
+	for _, l in POSTERN_LAMPS do
+		table.insert(lit.lamps, { x = l[1], z = l[2], rot = l[3] })
+	end
+	for _, b in Structures.lamps(lit, ground) do
+		table.insert(out, b :: any)
+	end
+	local sign = Furniture.build(POSTERN_SIGN, 900, ground) :: any
+	sign.tag = "outside"
+	table.insert(out, sign)
+end
+
 -- miasto R37: the way out of the Merchant Gate: its lamps, and the town's banners on the outer wall either side
 local function merchantWay(city: any, ground: Ground, out: { Build })
 	local lit = table.clone(city)
@@ -631,6 +650,7 @@ function Outside.all(city: any, ground: Ground, on: boolean?): { Build }
 		table.insert(out, b :: any)
 	end
 	if on ~= false then
+		posternWay(city, ground, out)
 		table.insert(out, merchantMeadow(ground))
 		merchantWay(city, ground, out)
 	end
