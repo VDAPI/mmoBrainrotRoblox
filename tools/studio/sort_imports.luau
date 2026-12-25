@@ -133,6 +133,7 @@ local BOTH_SIDES: { [string]: { string } } = {
 		"cave_den_moonstone_01_moon_g",
 		"cave_den_nest_01_bark_x",
 		"cave_den_nest_01_comb",
+		"cave_den_oldbear_01_comb",
 		"cave_den_taproot_01_comb",
 		"cave_den_vault_bear_01_bark",
 		"cave_den_vault_wet_01_bark_d",

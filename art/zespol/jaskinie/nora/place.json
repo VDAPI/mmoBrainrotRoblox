@@ -104,11 +104,6 @@
 3.5
 ],
 [
--29.6,
--10.8,
-3.7
-],
-[
 4.0,
 -65.7,
 3.7
@@ -241,9 +236,9 @@
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_door_01.glb",
 "p": [
--32.18,
--0.78,
--45.56
+-34.84,
+-0.8,
+-46.94
 ],
 "rot": 62.51,
 "s": [
@@ -317,14 +312,90 @@
 ]
 },
 {
+"glb": "art/zespol/jaskinie/nora/cave_den_packden_01.glb",
+"p": [
+-203.93,
+0,
+4.01
+],
+"rot": -109.0,
+"s": [
+1.0,
+1.0,
+0.98
+],
+"lights": [
+{
+"p": [
+3,
+-22,
+16
+],
+"c": "#8FA8D8",
+"range": 40,
+"b": 1.25
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/nora/cave_den_pawprints_01.glb",
+"p": [
+-244.75,
+0.02,
+1.5
+],
+"rot": -2,
+"s": 1,
+"lod": "fine"
+},
+{
+"glb": "art/zespol/jaskinie/nora/cave_den_door_01.glb",
+"p": [
+-284.85,
+0,
+0
+],
+"rot": 90,
+"s": [
+1.26,
+1.15,
+1.32
+]
+},
+{
+"glb": "art/zespol/jaskinie/skaly/cave_rock_boulders_02.glb",
+"p": [
+-285.7,
+0,
+-17.53
+],
+"rot": 124.0,
+"s": 1,
+"paint": {
+"skala": [
+"#4C566A",
+"Slate"
+],
+"ciemna": [
+"#262C3A",
+"Basalt"
+],
+"nalot": [
+"#66728A",
+"Slate"
+]
+},
+"lod": "fine"
+},
+{
 "glb": "art/zespol/jaskinie/nora/cave_den_claws_01.glb",
 "p": [
--200.24,
+-288.72,
 0,
-6.96
+22.5
 ],
-"rot": -112.0,
-"s": 1.0
+"rot": 130.0,
+"s": 1.1
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_boulders_01.glb",
@@ -354,11 +425,11 @@
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
 "p": [
--213.75,
-1.5,
-30.21
+-218.3,
+0.73,
+34.93
 ],
-"rot": -130.0,
+"rot": -138.0,
 "s": [
 0.9,
 0.8,
@@ -403,34 +474,6 @@
 ]
 },
 "lod": "fine"
-},
-{
-"glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
-"p": [
--195.96,
-0,
--4.71
-],
-"rot": -85.0,
-"s": [
-0.9,
-0.9,
-0.71
-],
-"paint": {
-"skala": [
-"#4C566A",
-"Slate"
-],
-"ciemna": [
-"#262C3A",
-"Basalt"
-],
-"nalot": [
-"#66728A",
-"Slate"
-]
-}
 },
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_ferns_01.glb",
@@ -757,14 +800,40 @@
 "s": 1.25
 },
 {
-"glb": "art/zespol/jaskinie/nora/cave_den_claws_01.glb",
+"glb": "art/zespol/jaskinie/nora/cave_den_oldbear_01.glb",
 "p": [
--29.24,
--0.58,
-2.94
+-38.25,
+-0.26,
+-8.52
 ],
-"rot": 108.0,
-"s": 1.0
+"rot": 90.0,
+"s": [
+1.15,
+1.15,
+1.15
+],
+"lights": [
+{
+"p": [
+11,
+-21,
+9
+],
+"c": "#FFA63C",
+"range": 34,
+"b": 1.8
+},
+{
+"p": [
+-9,
+-20,
+19
+],
+"c": "#8FA8D8",
+"range": 40,
+"b": 1.8
+}
+]
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_column_01.glb",
@@ -1648,12 +1717,12 @@
 {
 "glb": "art/zespol/jaskinie/nora/cave_den_fungi_02.glb",
 "p": [
--202.47,
+-215.08,
 0,
--16.28
+27.09
 ],
 "rot": -90.0,
-"s": 0.8,
+"s": 0.9,
 "lod": "fine"
 },
 {

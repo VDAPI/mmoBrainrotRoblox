@@ -721,6 +721,7 @@ byMap.duskwood_den = {
 			material = "LeafyGrass",
 		},
 		{ kind = "paint", points = { -146, 38, -152, 58, -148, 78 }, width = 10, material = "LeafyGrass" },
+		{ kind = "niche", x = -28, z = -6.3, r = 19, h = 30 }, -- jaskinie R09: where the old bear sleeps
 	},
 }
 
