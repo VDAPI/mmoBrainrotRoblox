@@ -356,8 +356,9 @@ describe("World models: placements", function()
 					expect(#p.pads + #(p.holes or {}) == 0 and p.clear == nil).toBe(true)
 					continue
 				end
-				if p.role == "landmark" and p.land then
-					-- 2026-12-23: a landmark on a land (the mill village): well inside the land's own ground
+				if (p.role == "landmark" or p.role == "camp") and p.land then
+					-- 2026-12-23: a landmark on a land (the mill village): well inside the land's own ground; 2026-12-25: and
+					-- a camp (the bandits' over Zbójecki Kanion)
 					local land = assert(Lands.at(place.x, place.z), p.id)
 					expect(land.id).toBe(p.land)
 					expect(land.map).toBe(p.map)
@@ -688,7 +689,8 @@ describe("World models: placements", function()
 		-- the windmill, R05: the Whispering Circle and the outpost's six pieces, R08: the bandits' and goblins' camps,
 		-- R09: the fisher's haven, R13: the old quarry, the meadow farm, the merchants' waystation, the haven's wagon
 		-- (2026-12-24: the Whispering Circle v02 in five, four of them along its avenue down to the road)
-		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 5 + 6 + 2 + 1 + 3 + 1 + prepared("meadows", nil, true))
+		-- (2026-12-25: the bandits' camp moved to its own land, Data/Lands/banditlands: one camp of the two stays)
+		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 5 + 6 + 1 + 1 + 3 + 1 + prepared("meadows", nil, true))
 		-- the Heart of the Forest, R05: the Witch's Hut and the outpost's six pieces, R08: the trolls' and cultists',
 		-- R09: the haunted ruins, R12: the misty crossroads, R13: the cave cliff
 		-- (2026-12-24: the hut's mud island in eight circles, the crossroads' bowl and yard in four; its v02 in sixteen:
@@ -1016,6 +1018,8 @@ describe("World models: R08 monster camps", function()
 			-- Data/Areas ashen wyvernCrags)
 			local ready = PREPARED[p.id]
 			local free = p.id == "harpy_rocks" or p.id == "wyvern_crags" or (ready ~= nil and ready.replaces == false)
+			-- 2026-12-25: nor does a camp on a land (its generator draws none: Logic/LandGenCanyon)
+			free = free or p.land ~= nil
 			expect((#(p.replacesBuilds or {}) > 0 or free) and #(p.sites or {}) > 0).toBe(true)
 			expect(WorldModels.camp(camp.area).entry.placement.id).toBe(p.id)
 			-- the ground under the walls: a flat site (the trolls' village stands over the swamp's water on stilts;
@@ -1144,6 +1148,12 @@ describe("World models: R08 monster camps", function()
 		end
 	end)
 
+	-- The record whose roads and kept-off places lie round a camp: its map's, or its land's (2026-12-25)
+	local function groundOf(p: any): any
+		local area = assert(Areas.areaById(p.camp.area), p.camp.area)
+		return Areas.groundOf(Areas.byMap[p.map], area)
+	end
+
 	it("reach a road from the door before the gate (the trolls' village: the causeway from the north)", function()
 		for _, entry in camps do
 			local p = entry.placement
@@ -1167,7 +1177,7 @@ describe("World models: R08 monster camps", function()
 			end
 			-- the nearest point of the region's roads, walked to over walkable ground off every camp's walls
 			local best, target = math.huge, { 0, 0 }
-			for _, road in Areas.byMap[p.map].roads do
+			for _, road in groundOf(p).roads do
 				local pts = roadLine(road, ox, oz)
 				for i = 1, #pts - 1 do
 					local a, b = pts[i], pts[i + 1]
@@ -1253,7 +1263,7 @@ describe("World models: R08 monster camps", function()
 			for _, pts in obstacles(entry) do
 				for _, pt in pts do
 					local covered = false
-					for _, c in Areas.byMap[p.map].avoid do
+					for _, c in groundOf(p).avoid do
 						covered = covered or math.sqrt((pt[1] - ox - c.x) ^ 2 + (pt[2] - oz - c.z) ^ 2) < c.r - 6
 					end
 					expect(`{p.id} {covered}`).toBe(`{p.id} true`)

@@ -317,16 +317,14 @@ describe("grounds on the lands: everything that reads a map's grounds", function
 			local lx, lz = toLand(g, x, z)
 			expect(LowCover.at(g.land.id, lx, lz) and LowCover.at(g.land.map, x, z)).toBe(true)
 			local listed = false
-			for _, kind in PartyFinder.KINDS or {} do
+			for _, kind in PartyFinder.KINDS do
 				for _, group in PartyFinder.byMap(kind) do
 					for _, target in group.targets do
-						listed = listed or (target :: any).id == g.area.id or (target :: any).ref == g.area.id
+						listed = listed or target.id == `{g.land.map}:{g.area.id}`
 					end
 				end
 			end
-			if PartyFinder.KINDS then
-				expect({ g.area.id, listed }).toEqual({ g.area.id, true })
-			end
+			expect({ g.area.id, listed }).toEqual({ g.area.id, true })
 		end
 	end)
 

@@ -6,13 +6,17 @@
 --     with the bandits' camp, whose own model is Data/WorldModels bandit_camp);
 --   * the bandits' cover, a lookout and a spiked barrier along the trakt, lanterns at the junctions, rocks on the lips.
 
+local Areas = require("../Data/Areas")
 local GroundProps = require("./MeadowsGen/GroundProps")
+local GroundSpawns = require("./GroundSpawns")
 local LandGenRing = require("./LandGenRing")
 local LandKit = require("./LandKit")
 local LandTerrain = require("./LandTerrain")
+local Lands = require("../Data/Lands")
 local MeadowsKit = require("./MeadowsGen/Kit")
 local Palette = require("./TownGen/Palette")
 local Parts = require("./TownGen/Parts")
+local WorldLayout = require("../Data/WorldLayout")
 local WorldKit = require("./WorldGen/Kit")
 
 local o = WorldKit.o
@@ -149,15 +153,18 @@ local function banditlands(): LandGenRing.Gen
 		settlement(K, S.settlement.x, S.settlement.z)
 		wreck(K, S.wagon.x, S.wagon.z, S.wagon.rot)
 
-		groundProp(K, "BanditCover_1", 92, -318, 160, 6, function(b, gy)
-			GroundProps.cover(b, gy, 1)
-		end)
-		groundProp(K, "BanditCover_2", 62, 34, 90, 6, function(b, gy)
-			GroundProps.cover(b, gy, 2)
-		end)
-		groundProp(K, "BanditCover_3", -112, 306, 20, 6, function(b, gy)
-			GroundProps.cover(b, gy, 1)
-		end)
+		-- the cover of every ambush, between its group and the trakt (as Logic/MeadowsGen/Grounds on the Meadows' roads)
+		local land, origin = assert(Lands.get("banditlands")), assert(WorldLayout.offset("meadows"))
+		for i, post in GroundSpawns.ambushPosts(Areas.byMap.meadows, "meadows_banditroad") do
+			local x = post.x + post.dx * 5 + origin.x - land.x
+			local z = post.z + post.dz * 5 + origin.z - land.z
+			groundProp(K, `BanditCover_{i}`, x, z, math.deg(math.atan2(-post.dx, -post.dz)), 6, function(b, gy)
+				GroundProps.cover(b, gy, (i - 1) % 2 + 1)
+			end)
+		end
+		-- in the camp's yard: the loot by the palisade, the caged captive (their places in the model as before the move)
+		groundProp(K, "BanditLoot", 166.2, -18.7, 51.4, 6, GroundProps.lootPile)
+		groundProp(K, "BanditCaptive", 189.9, -16.4, 71.4, 4, GroundProps.captive)
 		groundProp(K, "BanditLookout", 18, -106, 270, 6, GroundProps.lookout)
 		groundProp(K, "BanditBarrier", 58, -62, 80, 6, GroundProps.spikedBarrier)
 

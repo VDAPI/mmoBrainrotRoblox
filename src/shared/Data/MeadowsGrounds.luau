@@ -78,10 +78,10 @@ local GROUNDS: { [string]: Ground } = {
 		packs = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, count = 1 }, -- a flock on its round
 	},
 	meadows_banditroad = {
-		groups = 13,
+		groups = 16, -- 2026-12-25: on its own land, twice its old ground (13 before)
 		sizes = MID,
-		camp = { kind = "bandit", sizes = { [5] = 50, [6] = 50 }, at = "banditCamp", dx = -23.5, dz = 18.7 },
-		-- road 1 = the merchant road, road 4 = the way south to the Smugglers' Hideout (Data/Areas meadows roads)
+		camp = { kind = "bandit", sizes = { [5] = 50, [6] = 50 }, at = "banditCamp", dx = -0.1, dz = 30.1 },
+		-- road 1 of their land = Handlowy Trakt (Data/Lands/banditlands)
 		ambush = { kind = "bandit", sizes = { [4] = 60, [5] = 40 }, pairs = 2, road = 1 },
 	},
 	meadows_diggings = {

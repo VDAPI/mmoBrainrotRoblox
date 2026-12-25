@@ -6419,7 +6419,7 @@ return {
 	["quest.herbs.bark.half1"] = "Hedwiga potrzebuje pełnego naręcza, nie bukietu. Zbieraj dalej.",
 	["quest.herbs.bark.done1"] = "Pachnie aż tutaj. Przynieś mi ją, zanim zwiędnie.",
 	["quest.banditOrders.bark.accept1"] = "Herszt nie chodzi sam. Ale to on ma rozkazy, resztę omijaj.",
-	["quest.banditRoad.bark.accept1"] = "Kupcy czekają przy kamieniu mapy w Zbójeckim Kanionie. Ja poprowadzę muła, ty pilnuj boków.",
+	["quest.banditRoad.bark.accept1"] = "Kupcy czekają przy kamieniu mapy przed kanionem. Ja poprowadzę muła, ty pilnuj boków.",
 	["quest.banditRoad.bark.done1"] = "Wóz dojechał. Wracaj, kupcy coś dla ciebie zostawili.",
 	["quest.banditOrders.bark.done1"] = "Masz te rozkazy? Nie czytaj po drodze. I tak przeczytasz, wiem.",
 	["quest.goblinCamp.bark.accept1"] = "Obóz leży za wzgórzem na wschodzie. Dym widać z bramy.",

@@ -140,9 +140,9 @@ local AREA: AreaTypes.Area = {
 	lv = { 10, 15 },
 	kinds = { "bandit", "koboldMiner" },
 	rect = { -60, -560, 830, 420 },
-	groups = 14,
+	groups = 10,
 	profile = "gold", -- S33: bandits with purses
-	arrive = { x = 223, z = -536 }, -- on the trakt just past the Meadows' edge
+	arrive = { x = 223, z = -543 }, -- on the trakt just past the Meadows' edge
 	landmark = { x = SITES.banditCamp.x, z = SITES.banditCamp.z },
 	decor = "road",
 }

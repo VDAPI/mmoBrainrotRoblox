@@ -109,8 +109,8 @@ describe("Meadows terrain", function()
 			end
 		end
 		for name, spot in assert(DATA.npcSpots, "npc spots") do
-			if levelled[name] then
-				continue
+			if levelled[name] or Areas.groundAt(DATA, spot.x, spot.z) ~= DATA then
+				continue -- (2026-12-25: or on a land of the Meadows: tests/banditlands.spec)
 			end
 			local slope = slopeAround(spot.x, spot.z, 10)
 			if slope >= MAX_SLOPE or MeadowsTerrain.isWater(spot.x, spot.z) then
@@ -128,7 +128,7 @@ describe("Meadows terrain", function()
 			end
 			expect(MeadowsTerrain.walkable(x, z)).toBe(true)
 		end
-		for _, area in DATA.areas do
+		for _, area in Areas.square.meadows.areas do
 			local a = assert(area.arrive, area.id)
 			expect(MeadowsTerrain.walkable(a.x, a.z)).toBe(true)
 		end

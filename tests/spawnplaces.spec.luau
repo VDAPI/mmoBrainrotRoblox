@@ -120,9 +120,11 @@ describe("Spawn places (owner 2026-12-23)", function()
 		local def = Areas.byMap.meadows
 		local spots = GroundSpawns.ambushSpots(def, "meadows_banditroad")
 		expect(#spots >= 6).toBe(true)
+		-- (2026-12-25: the trakt of the ground's own land)
+		local roads = Areas.groundOf(def, assert(Areas.areaById("meadows_banditroad"))).roads
 		for _, s in spots do
-			expect(AreaSpawns.nearRoad(def.roads, s.x1, s.z1, 14)).toBe(true)
-			expect(AreaSpawns.nearRoad(def.roads, s.x2, s.z2, 14)).toBe(true)
+			expect(AreaSpawns.nearRoad(roads, s.x1, s.z1, 14)).toBe(true)
+			expect(AreaSpawns.nearRoad(roads, s.x2, s.z2, 14)).toBe(true)
 		end
 	end)
 end)

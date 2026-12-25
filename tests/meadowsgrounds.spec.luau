@@ -9,6 +9,7 @@ local Areas = require("../src/shared/Data/Areas")
 local GroundSpawns = require("../src/shared/Logic/GroundSpawns")
 local Grounds = require("../src/shared/Logic/MeadowsGen/Grounds")
 local Maps = require("../src/shared/Data/Maps")
+local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local MeadowsGen = require("../src/shared/Logic/MeadowsGen")
 local MeadowsGrounds = require("../src/shared/Data/MeadowsGrounds")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
@@ -52,6 +53,22 @@ local function distSeg(px: number, pz: number, ax: number, az: number, bx: numbe
 	local l2 = dx * dx + dz * dz
 	local t = if l2 > 0 then math.clamp(((px - ax) * dx + (pz - az) * dz) / l2, 0, 1) else 0
 	return math.sqrt((px - ax - dx * t) ^ 2 + (pz - az - dz * t) ^ 2)
+end
+
+-- To the nearest road's edge, on the square or on the land under the point (Data/Lands).
+local function roadDistance(x: number, z: number): number
+	local def = Areas.groundAt(DATA, x, z)
+	if def == DATA then
+		return MeadowsTerrain.roadDistance(x, z)
+	end
+	local best = math.huge
+	for _, road in def.roads do
+		local p = road.points
+		for i = 1, #p - 3, 2 do
+			best = math.min(best, distSeg(x, z, p[i], p[i + 1], p[i + 2], p[i + 3]) - road.width / 2)
+		end
+	end
+	return best
 end
 
 describe("Meadows grounds: groups (open world)", function()
@@ -180,12 +197,13 @@ describe("Meadows grounds: groups (open world)", function()
 				expect(s.post).toBe(true)
 				local partner = byId[assert(s.partner, "s.partner missing")]
 				expect(partner.partner).toBe(s.id)
-				local d = MeadowsTerrain.roadDistance(s.position.x, s.position.z)
+				-- (2026-12-25: the bandits' trakt runs over their own land, Zbójecki Kanion)
+				local d = roadDistance(s.position.x, s.position.z)
 				expect(d > 4 and d < 20).toBe(true)
 				-- across the road: the line between the two crosses it
 				local mx, mz = (s.position.x + partner.position.x) / 2, (s.position.z + partner.position.z) / 2
-				expect(MeadowsTerrain.roadDistance(mx, mz) < 0).toBe(true)
-				expect(MeadowsTerrain.walkable(s.position.x, s.position.z)).toBe(true)
+				expect(roadDistance(mx, mz) < 0).toBe(true)
+				expect(MapTerrain.walkable("meadows", s.position.x, s.position.z)).toBe(true)
 				local arrive = areaOf((assert(s.areaId, "s.areaId missing"))).arrive
 				expect((s.position.x - arrive.x) ^ 2 + (s.position.z - arrive.z) ^ 2 > 60 * 60).toBe(true)
 			end
@@ -197,7 +215,7 @@ describe("Meadows grounds: groups (open world)", function()
 		for _, s in ON do
 			if s.role == "camp" then
 				expect(s.post).toBe(true)
-				expect(MeadowsTerrain.walkable(s.position.x, s.position.z)).toBe(true)
+				expect(MapTerrain.walkable("meadows", s.position.x, s.position.z)).toBe(true)
 			end
 		end
 	end)
@@ -259,7 +277,8 @@ describe("Meadows grounds: set dressing (open world)", function()
 
 	it("dresses every ground, within its budget", function()
 		expect(#scenes).toBe(#plan.builds)
-		for _, area in DATA.areas do
+		-- (2026-12-25: a ground on a land is dressed with its land, Logic/LandGenRing: tests/landgrounds.spec)
+		for _, area in Areas.square.meadows.areas do
 			local report = plan.report[area.id]
 			expect(report ~= nil).toBe(true)
 			expect(report.scenes >= 8).toBe(true)
@@ -332,6 +351,7 @@ describe("Meadows grounds: set dressing (open world)", function()
 	end)
 
 	it("adds no light and keeps the cover between each ambush and its road", function()
+		-- (2026-12-25: the bandits' ambushes and their covers stand on their land: tests/banditlands.spec)
 		local covers = 0
 		for _, b in scenes do
 			expect(#b.bp.lights).toBe(0)
@@ -340,6 +360,6 @@ describe("Meadows grounds: set dressing (open world)", function()
 				expect(MeadowsTerrain.roadDistance(b.at.x, b.at.z) > 0).toBe(true)
 			end
 		end
-		expect(covers).toBe(4)
+		expect(covers).toBe(0)
 	end)
 end)

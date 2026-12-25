@@ -6421,7 +6421,7 @@ return {
 	["quest.herbs.bark.half1"] = "Hedwiga needs an armful, not a posy. Keep picking.",
 	["quest.herbs.bark.done1"] = "I can smell it from here. Bring it before it wilts.",
 	["quest.banditOrders.bark.accept1"] = "The chief never walks alone. But he has the orders; skip the rest.",
-	["quest.banditRoad.bark.accept1"] = "The merchants wait by the map stone in Bandits' Canyon. I lead the mule, you watch the sides.",
+	["quest.banditRoad.bark.accept1"] = "The merchants wait by the canyon's map stone. I lead the mule, you watch the sides.",
 	["quest.banditRoad.bark.done1"] = "The wagon made it. Come back, the merchants left you something.",
 	["quest.banditOrders.bark.done1"] = "You have the orders? Don't read them on the way. You'll anyway, I know.",
 	["quest.goblinCamp.bark.accept1"] = "The camp lies past the hill to the east. You can see the smoke from the gate.",

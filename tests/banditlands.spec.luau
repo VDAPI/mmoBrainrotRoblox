@@ -11,6 +11,8 @@
 local fs = require("@lune/fs")
 
 local Areas = require("../src/shared/Data/Areas/meadows")
+local AllAreas = require("../src/shared/Data/Areas")
+local GroundSpawns = require("../src/shared/Logic/GroundSpawns")
 local LandGen = require("../src/shared/Logic/LandGen")
 local LandTerrain = require("../src/shared/Logic/LandTerrain")
 local Lands = require("../src/shared/Data/Lands")
@@ -124,7 +126,7 @@ describe("Zbójecki Kanion: the edges", function()
 			walkRoad(road.points, land.x, land.z, `road {i}`)
 		end
 		local trakt = data.areas.roads[1].points
-		local north = Areas.roads[#Areas.roads].points
+		local north = Areas.roads[#Areas.roads - 1].points -- (the haven's road stays the last)
 		walkRoad(north, 1608, 0, "the Meadows' part")
 		expect(math.abs(north[#north - 1] + 1608 - (trakt[1] + land.x)) < 12).toBe(true)
 		local vRoads = LandTerrain.data("millvale").areas.roads
@@ -317,6 +319,30 @@ describe("Zbójecki Kanion: the camp, the wagon, the settlement", function()
 			expect(level(p.x, p.z, 6, 2)).toBe(true)
 		end
 	end)
+
+	it(
+		"a cover stands between every ambush and the trakt, off the road; the camp's loot and captive in its yard",
+		function()
+			local built: { [string]: any } = {}
+			for _, b in assert(LandGen.get("banditlands")).builds do
+				built[b.name] = b
+			end
+			local posts = GroundSpawns.ambushPosts(AllAreas.byMap.meadows, "meadows_banditroad")
+			expect(#posts).toBe(4)
+			for i, post in posts do
+				local b = assert(built[`BanditCover_{i}`], `cover {i}`)
+				local lx, lz = post.x, post.z - land.z
+				expect((b.at.x - lx) ^ 2 + (b.at.z - lz) ^ 2 < 6 * 6).toBe(true)
+				local d = L.T.roadDistance(b.at.x, b.at.z)
+				expect(d > 1.5 and d < L.T.roadDistance(lx, lz)).toBe(true)
+			end
+			local camp = data.sites.banditCamp
+			for _, name in { "BanditLoot", "BanditCaptive" } do
+				local b = assert(built[name], name)
+				expect((b.at.x - camp.x) ^ 2 + (b.at.z - camp.z) ^ 2 < 60 * 60).toBe(true)
+			end
+		end
+	)
 
 	it("the settlement: its houses on level ground round a wide green, room for a wagon stop, no monsters", function()
 		local S = data.sites.settlement

@@ -270,11 +270,11 @@ local data: Types.MapAreas = {
 		-- prepared: rabbit_glade
 		-- from the merchant road by the gate to the Rabbits' Glade (Data/WorldModels rabbit_glade)
 		{ points = { -620, 4, -617, 30, -615, 60, -620, 94 }, width = 8, material = "Ground" },
-		-- S26: from the merchant road south to the jetty on Toad Pond (R09: to the Fisher's Haven's wagon stop)
-		{ points = { -520, 6, -506, 140, -492, 270, -546, 364 }, width = 8, material = "Ground" },
 		-- 2026-12-25 (the larger Meadows): Handlowy Trakt, off the smugglers' road past their rock over the south edge into
 		-- Zbójecki Kanion (Data/Lands/banditlands road 1)
 		{ points = { 180, 560, 214, 640, 236, 740, 246, 860, 242, 964, 236, 1030 }, width = 12, material = "Ground" },
+		-- S26: from the merchant road south to the jetty on Toad Pond (R09: to the Fisher's Haven's wagon stop)
+		{ points = { -520, 6, -506, 140, -492, 270, -546, 364 }, width = 8, material = "Ground" },
 	},
 	-- Toad Pond (irregular: several circles) and the bandits' pond
 	lakes = {

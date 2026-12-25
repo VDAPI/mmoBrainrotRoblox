@@ -31,7 +31,7 @@ local EXPECTED: { [string]: { number } } = {
 	meadows_toadmire = { 4, 8 },
 	meadows_oldforest = { 6, 11 },
 	meadows_crowfield = { 8, 12 },
-	meadows_banditroad = { 9, 14 },
+	meadows_banditroad = { 10, 15 }, -- 2026-12-25: Zbójecki Kanion, on its own land (9-14 before)
 	meadows_diggings = { 11, 15 },
 	meadows_goblincamp = { 13, 18 },
 	meadows_bearridge = { 16, 20 },
@@ -101,6 +101,16 @@ describe("Meadows data (S26)", function()
 		for _, name in { "farmer", "fisher", "woodcutter", "merchant", "miner", "hunter", "shrine" } do
 			local s = spots[name]
 			expect(s ~= nil).toBe(true)
+			if Areas.groundAt(DATA, s.x, s.z) ~= DATA then
+				-- 2026-12-25: on a land of the Meadows (Lucjan by his wagon, Zbójecki Kanion): its ground, kept free
+				expect(MapTerrain.walkable("meadows", s.x, s.z)).toBe(true)
+				local free = false
+				for _, c in Areas.groundAt(DATA, s.x, s.z).avoid do
+					free = free or (s.x - c.x) ^ 2 + (s.z - c.z) ^ 2 < c.r * c.r
+				end
+				expect(free).toBe(true)
+				continue
+			end
 			expect(math.abs(s.x) <= 780 and math.abs(s.z) <= 780).toBe(true)
 			expect(not MeadowsTerrain.isWater(s.x, s.z)).toBe(true)
 			expect(not inSpawnRect(s.x, s.z) or inAvoid(s.x, s.z)).toBe(true)
@@ -163,11 +173,16 @@ describe("Meadows data (S26)", function()
 			if not a then
 				error(`missing anchor {id}`)
 			end
-			expect(math.abs(a.x) <= 780 and math.abs(a.z) <= 780).toBe(true)
-			if MeadowsTerrain.isWater(a.x, a.z) then
-				error(`anchor {id} is in the water`)
+			local onLand = Areas.groundAt(DATA, a.x, a.z) ~= DATA -- 2026-12-25: the merchant's goods in Zbójecki Kanion
+			if onLand then
+				expect(MapTerrain.walkable("meadows", a.x, a.z)).toBe(true)
+			else
+				expect(math.abs(a.x) <= 780 and math.abs(a.z) <= 780).toBe(true)
+				if MeadowsTerrain.isWater(a.x, a.z) then
+					error(`anchor {id} is in the water`)
+				end
 			end
-			if inSpawnRect(a.x, a.z) and not inAvoid(a.x, a.z) then
+			if inSpawnRect(a.x, a.z) and (onLand or not inAvoid(a.x, a.z)) then
 				-- quest objects in a monster area keep 10 studs from every group
 				for _, s in Spawns.byMap.meadows do
 					local d = math.sqrt((s.position.x - a.x) ^ 2 + (s.position.z - a.z) ^ 2)
