@@ -70,7 +70,7 @@ describe("The Duskwood's large grounds", function()
 			local goal: any = { type = "kill", n = 5, area = old }
 			expect(QuestLogic.amount(goal, "kill", { monsterId = "darkCultist", areaId = seat.ground }, 0)).toBe(1)
 			expect(QuestLogic.amount(goal, "kill", { monsterId = "darkCultist", areaId = "duskwood_heart" }, 0)).toBe(0)
-			expect(assert(StonePlaces.get(seat.map, `area:{old}`)).ref).toBe(seat.ground)
+			expect(assert(StonePlaces.get(seat.map, `area:{old}`), old).ref).toBe(seat.ground)
 			expect(StonePlaces.refusal(seat.map, `area:{old}`, 100)).toBeNil()
 		end
 		expect(Absorbed.idOf("duskwood_heart")).toBe("duskwood_heart")

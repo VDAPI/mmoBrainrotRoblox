@@ -539,7 +539,7 @@ local data: Types.MapAreas = {
 			rect = { 340, -10, 976, 976 },
 			inward = true,
 			groups = 14,
-			roll = 2, -- (2026-12-25: a group stood on the Witch Marsh's arrival)
+			roll = 14, -- (2026-12-25: none on the rim's foot or by an arrival, the trolls the most)
 			profile = "exp", -- S33: trolls and serpents in numbers
 			arrive = { x = 351, z = 205 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.sunkenTower.x, z = SITES.sunkenTower.z },

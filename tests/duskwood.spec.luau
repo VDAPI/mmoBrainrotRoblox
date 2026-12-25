@@ -434,7 +434,7 @@ describe("Duskwood story places (S103)", function()
 		-- (2026-12-24: the ruins enlarged, the crossroads' yard, the witches' island: 11282 before)
 		-- (2026-12-25: the square's grounds twice as large, 57 -> 79 groups, the crossroads joined the cultists' ground:
 		-- 10997 before)
-		expect(string.format("%.3f", gs)).toBe("31212.000")
+		expect(string.format("%.3f", gs)).toBe("28597.000")
 		local nodes = {}
 		for _, n in DuskwoodGen.nodes() do
 			if Lairs.at(DATA, n.x, n.z) == nil then
@@ -459,7 +459,7 @@ describe("Duskwood story places (S103)", function()
 		-- (2026-12-23: the haunted ruins enlarged, their clearing 92: 13060 before)
 		-- (2026-12-24: the ruins, the crossroads' yard, the witches' island: 13114 before)
 		-- (2026-12-25: more scenes in the larger grounds and two new roads: 13001 before)
-		expect(string.format("%.3f", ns)).toBe("6745.000")
+		expect(string.format("%.3f", ns)).toBe("9060.000")
 	end)
 end)
 
