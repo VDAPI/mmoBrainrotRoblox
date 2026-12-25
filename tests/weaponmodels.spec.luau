@@ -45,7 +45,10 @@ T.describe("WeaponModels", function()
 		for id, row in WeaponModels :: any do
 			local w = row.work
 			local low, high = -row.grip * row.length - 0.1, (1 - row.grip) * row.length + 0.1
-			if w.from[2] < low or w.to[2] > high or w.to[2] <= w.from[2] or w.width <= 0 then
+			-- up the model, or across it for the prod of a crossbow
+			local up, across = w.to[2] - w.from[2], w.to[3] - w.from[3]
+			local runs = if string.find(id, "crossbow", 1, true) then across > 1 and up == 0 else up > 0
+			if w.from[2] < low or w.to[2] > high or not runs or w.width <= 0 then
 				error(`{id}: work {w.from[2]}..{w.to[2]} outside {low}..{high}`)
 			end
 		end

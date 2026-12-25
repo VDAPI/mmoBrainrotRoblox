@@ -155,12 +155,17 @@ def work(kind, m, given):
         ends = (c[0], a[1], c[2]), (c[0], b[1], c[2])
         width = b[0] - a[0]
     elif "limb" in s:
+        # tip to tip, horns beyond the last station of the limb included
         p = s["limb"][-1]
-        ends = (p[0], -p[1], 0), (p[0], p[1], 0)
+        y = max(p[1], min(hi[1], -lo[1]))
+        ends = (p[0], -y, 0), (p[0], y, 0)
         width = 4 * s["r"]
     elif "front" in s:
-        ends = (0.05, 0, 0), (0.05, s["front"], 0)
-        width = hi[0] - lo[0]
+        # a crossbow works with its prod, not with the stock: from one end of it to the other
+        x, y, z = s["tip"]
+        prod = m.V[(np.abs(m.V[:, 2]) > 0.35 * z) & (m.V[:, 1] > 0.4 * s["front"]), 0]
+        ends = (x, y, -z), (x, y, z)
+        width = float(np.ptp(prod)) if len(prod) else 0.3
     else:
         c = (lo + hi) / 2
         ends = (c[0], lo[1], c[2]), (c[0], hi[1], c[2])
