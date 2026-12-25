@@ -10,11 +10,12 @@ Jorund i strażnik zostają na swoich miejscach. Opis v01 niżej dalej obowiązu
   półkami latarni, więc ma co pokazać też drodze zachodniej. Widać go z każdej z czterech dróg.
 - Dawny totem z sową (kwestia strażnika Zbyszka mówi o sowie na drogowskazie) stoi mniejszy (19 st.) przy placu,
   Blender (−13, −14). Ramiona jak w v01: każde na innej wysokości, jednostronne, wznoszą się.
-- **Drogi** z wytartych płyt, gęstych przy skrzyżowaniu; 10 starych kamieni milowych z kreskami, na pięciu latarenki.
+- **Drogi** z wytartych płyt, gęstych przy skrzyżowaniu; 10 starych kamieni milowych z jednym okrągłym ćwiekiem, na pięciu latarenki.
 - **Latarnie zimne** (`zimne` #A9E4F2, Neon); ciepłe zostały tylko przy schronieniu podróżnych. Wszystkie stoją.
 - **Podwórze kultystów** za kręgiem kamieni, na gruncie gry: dwie wpuszczone w ziemię posadzki (r 27 i r 20) z wytartych,
-  ciasno ułożonych płyt wzdłuż spirali, wokół potrzaskany krawężnik. Jeden zimny znak: droga, która tylko się zwija,
-  z kreskami wędrowców i latarnią w środku; ta sama linia przechodzi z placu na koło Elity. Wszystko płaskie (do 0.5 st.),
+  ciasno ułożonych płyt wzdłuż spirali, wokół potrzaskany krawężnik. Jedna stara linia w rowku, która tylko się zwija:
+  przygasła (`linia` #5A7875, Slate, bez Neonu), nierównej szerokości, w ok. 1/3 martwa albo zarośnięta; pełnym światłem
+  (`runa`, Neon) świeci dopiero ostatni zwój na kole Elity, przed tronem. W środku obu posadzek zwykły wytarty kamień. Wszystko płaskie (do 0.5 st.),
   plac r 26 i koło Elity r 19 wolne. 12 zakapturzonych strażników wys. 8.5–15.5 w sześciu pozach (kostur, uniesiona
   latarnia, dwóch klęczy, jeden bez głowy, jeden pęknięty w pasie, dwóm zgasły światła); większość patrzy na tron.
   **Stos skradzionych latarni** na wyrwanych kamieniach milowych, trzy jodły i suche drzewo.
@@ -26,10 +27,13 @@ Jorund i strażnik zostają na swoich miejscach. Opis v01 niżej dalej obowiązu
   na linach przez ramiona i wokół pasa, półki mają podpory.
 - **Wyloty czterech dróg** schodzą do poziomu gruntu gry i biegną do r ~80 po jej drogach: ta sama szerokość, kolor
   terenu `Ground` #7A6A4E, płyty na złączu. Wylot północny skręca na oś drogi z `Areas` (było 3.6 st. obok).
+- **Żadnych kresek ani liter** (uwaga krytyka: grupy kresek wyglądały jak ogham): z podwórza, kamieni milowych, stosu,
+  tronu, cokołów, szaty Przewodnika, ramion drogowskazu, menhirów i kamieni drogowych zniknęły wszystkie kreski i glify z
+  v01; zostały pojedyncze okrągłe ćwieki.
 - Drobne błędy v01: przewrócony menhir nie wisi już poza tarasem, stos drewna ma podmurówkę.
 
 ## Technicznie
-- 31 933 trójkątów, 18 obiektów (największa siatka 4 045 po złączeniu w grze), obrys x −78…161, y −75…105, wys. 48.2.
+- 31 938 trójkątów, 18 obiektów (największa siatka 4 045 po złączeniu w grze), obrys x −78…161, y −75…105, wys. 48.2.
 - `cull_unseen` w `build.py` usuwa ściany, których nikt nie zobaczy (zakopane albo zamknięte w innych bryłach; ~2 400).
 - `teren_podworza.json`: grunt gry wokół modelu (zrzut `world_audit`, co 2 st.), z niego `T(x, y)` stawia podwórze.
   Po zmianie `flats` podwórza w `Data/Terrain/duskwood` trzeba go zrobić od nowa, inaczej strażnicy zawisną.

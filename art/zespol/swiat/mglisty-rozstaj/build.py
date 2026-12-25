@@ -22,6 +22,8 @@ stone ring the cult's yard on the game's own ground (heights: teren_podworza.jso
 heap of stolen lanterns, the elder's seat behind the Elite, a caravan's wreck by the east road.
 2026-12-25 (after the critic): paved spiral floors with one cold line through both, the hooded throne, watchers of many
 poses, the Guide's back and the rack's ropes, the four mouths at the ground's level, hidden faces culled (`cull_unseen`).
+The same day, after its second score: no strokes or glyphs anywhere (they read as ogham), single round studs instead; the
+yard's line dim, broken and overgrown, bright only in the last turn; a plain worn stone in the middle of each floor.
 
 Units: 1 Blender unit = 1 stud. Origin = the junction (the totem's foot) at road level. Blender +Y = game north
 (-Z). Blender Z up, the GLB is Y up. One object per element group (rozstaj_<group>), each with its own material
@@ -61,7 +63,7 @@ PAL = {
     'droga': '#7A6A4E', 'droga2': '#64553F', 'plac': '#6F5F48', 'bruk': '#7E7B76', 'bruk2': '#6E6B66',
     # stone: grey-green standing stones, moss on stone, carved grooves, cold-glowing runes
     'kamien': '#6E7270', 'kamien2': '#5C6168', 'kamien3': '#7E807A', 'mech_k': '#4E6A3E', 'ryt': '#25292B',
-    'runa': '#8FE0D0', 'zimne': '#A9E4F2',
+    'runa': '#8FE0D0', 'zimne': '#A9E4F2', 'linia': '#5A7875',  # linia: the yard's line gone dim (not Neon)
     # wood: dark timber (style C), weathered grey boards, painted bands of the totem, shingles
     'drewno': '#5B3B26', 'drewno2': '#4A3020', 'belki': '#3B2A1F', 'deski': '#6E5038', 'stare': '#7E6A55',
     'stare2': '#6A5B4B', 'malowane': '#2F4652', 'czerwien': '#7A3A2E', 'ochra': '#B08A4A', 'gont': '#343B47',
@@ -334,6 +336,14 @@ def coin_heap(c, r, h, m='zloto'):
 
 
 # ---------------------------------------------------------------- extra primitives
+def stud(m, c, r, d=0.1, n=8, rot=(0, 0, 0)):
+    """A single round stud on a stone's face, looking along +x (the signs are studs, never rows of strokes: those read as
+    ogham or runes)."""
+    M = mtx(c, rot)
+    hull(m, [M @ Vector((x, q * math.cos(2 * math.pi * i / n), q * math.sin(2 * math.pi * i / n)))
+             for x, q in ((-d, r * 1.1), (d, r * 0.75)) for i in range(n)])
+
+
 def poly(m, pts):
     b = bmesh.new()
     vs = [b.verts.new(XF @ Vector(p)) for p in pts]
@@ -598,10 +608,6 @@ def totem_body():
     cyl('kamien', (0, 0, 0.3), 3.0, 0.8, 8, 2.9, (0, 0, math.pi / 8))
     cyl('kamien3', (0, 0, 1.1), 2.2, 0.7, 8, 2.1, (0, 0, math.pi / 8))
     cyl('mech_k', (0, 0, 1.05), 3.0, 0.12, 8, 2.3, (0, 0, math.pi / 8))
-    for i in range(8):  # carved band of glyph notches on the plinth (short vertical grooves and dots)
-        a = 2 * math.pi * i / 8
-        with place((2.43 * math.cos(a), 2.43 * math.sin(a), 0.7), rz=a + math.pi / 2):
-            box('ryt', (0, 0, 0), (0.18, 0.1, 0.5), keep=(2,))
     z0 = 1.8
     # the post: octagonal, slightly tapering, 16 studs over the plinth
     cyl('drewno', (0, 0, z0), 0.78, 6.0, 8, 0.72)
@@ -634,10 +640,8 @@ def totem_body():
             hull(paint, [(0.55, -0.15, -0.45), (0.55, 0.15, -0.45), (0.55, -0.15, 0.45), (0.55, 0.15, 0.45),
                          (L, -0.15, -0.45), (L, 0.15, -0.45), (L, -0.15, 0.45), (L, 0.15, 0.45),
                          (L + 0.75, -0.15, 0.0), (L + 0.75, 0.15, 0.0)])
-            # carved groove along the board (a run of invented letters: short ticks and a line)
+            # one carved groove along the board (no letters)
             box('ryt', ((0.9 + L) / 2, -0.17, 0.0), (L - 1.1, 0.05, 0.09), keep=(2,))
-            for t in range(4):
-                box('ryt', (1.3 + t * (L - 1.6) / 3.5, -0.17, 0.2 if t % 2 else -0.2), (0.1, 0.05, 0.3), keep=(2,))
             box('belki', (0.7, 0, 0), (0.28, 0.42, 0.28))  # the peg through the post
     # the owl on top (wings folded on its body), well above the highest arm
     zt = z0 + 13.6
@@ -785,14 +789,13 @@ def guide_back():
         fold(('kamien', 'kamien3')[k % 2], CAPE, a, 17.3 - 0.9 * (k % 2), 24.6, 1.9, 1.1, 0.5, 0.35)
         if k in (1, 4):
             fold('mech_k', CAPE, a, 22.2 - k * 0.4, 25.2, 1.0, 1.7, 0.56, 0.5)
-    with place((2.2, 0, 30.0), ry=0.2):  # the hood's seam: a raised welt from the crown to its tail, stitched on one side
+    with place((2.2, 0, 30.0), ry=0.2):  # the hood's seam: a raised welt from the crown to its tail, held by a few round pegs
         with scaled(1.12):
             top = [(1.6, 0, 4.36), (-1.0, 0, 3.86), (-2.3, 0, 2.5), (-3.55, 0, 1.08), (-5.0, 0, -2.5)]
             for i in range(4):
                 limb('kamien3', top[i], top[i + 1], 0.34, 0.34 if i < 3 else 0.2, 4)
-                for t in (0.25, 0.75):
-                    q = Vector(top[i]).lerp(Vector(top[i + 1]), t)
-                    beam('ryt', q + Vector((0.08, 0.12, 0.1)), q + Vector((-0.12, 0.72, -0.27)), 0.2)
+                q = Vector(top[i]).lerp(Vector(top[i + 1]), 0.5)
+                rock('ryt', q + Vector((0.0, 0.42, 0.0)), (0.2, 0.2, 0.2), 9280 + i, 7)
             rock('mech_k', (-2.5, -0.9, 2.0), (1.2, 0.8, 0.7), 9290, 8)
     pi = math.pi
     for s in (-1, 1):  # the carrying ropes
@@ -836,11 +839,6 @@ def guide():
     cyl('mech', (0, 0, 0.1), 6.1, 0.6, 18, 5.6)
     cyl('kamien2', (0, 0, 0.3), 5.7, 1.2, 8, 5.5, (0, 0, math.pi / 8))
     cyl('kamien3', (0, 0, 1.5), 5.2, 1.1, 8, 5.0, (0, 0, math.pi / 8))
-    for i in range(8):  # the plinth's strokes: how many went by each road
-        a = 2 * math.pi * i / 8
-        with place((4.75 * math.cos(a), 4.75 * math.sin(a), 2.05), rz=a + math.pi / 2):
-            for t in range(4):
-                box('runa' if t < 3 else 'ryt', (-0.75 + t * 0.5, 0, 0), (0.14, 0.2, 0.6 - 0.12 * (t % 2)), (0, 0.12, 0), keep=(2,))
     with place((0, 0, 2.4), rz=math.radians(-6)):
         robe([(-0.2, 4.75, 4.6, 0.0, 1.0), (2.2, 4.45, 4.35, 0.0, 1.0), (7.5, 3.75, 3.7, 0.1, 0.9), (14.0, 3.15, 3.3, 0.35, 0.7),
               (20.0, 3.0, 3.5, 0.75, 0.4), (24.2, 2.75, 3.6, 1.15, 0.15), (26.8, 1.7, 2.1, 1.7, 0.0)], 24, 0.17, 9200)
@@ -898,14 +896,13 @@ def guide():
         for sy in (-2.0, 2.0):
             cyl('belki', (-4.9, sy - 0.2, 24.0), 1.22, 0.4, 8, None, (-math.pi / 2, 0, 0))
         LIGHTS.append((tuple(XF @ Vector((-7.4, 0, 16.5))), 1500, COLD))
-        # signs cut round the hem: cold strokes between the folds
+        # round studs along the hem, between the folds
         for i in range(0, 24, 2):
             a = 2 * math.pi * i / 24
             if math.cos(a) < -0.3:
                 continue  # (the back's heavy pleats)
-            with place((4.32 * math.cos(a), 4.22 * math.sin(a), 3.7), rz=a, ry=-0.13):
-                box('runa', (0, 0, 0), (0.16, 0.16, 1.5), keep=(3, 2, 4))
-                box('runa', (0, 0.28, 0.35 - 0.7 * (i % 4 == 0)), (0.14, 0.42, 0.16), keep=(3,))
+            with place((4.32 * math.cos(a), 4.22 * math.sin(a), 3.4 + 0.5 * (i % 4 == 0)), rz=a, ry=-0.13):
+                stud('runa', (0, 0, 0), 0.24)
         # ivy up one side
         for k, (a0, da) in enumerate(((2.3, 0.10), (2.7, -0.08), (-1.5, 0.12))):
             p = None
@@ -978,7 +975,7 @@ def paving():
 
 
 def milestones():
-    """Old milestones by the roads: squat round-headed stones, leaning, tally strokes cut in them; some with a small
+    """Old milestones by the roads: squat round-headed stones, leaning, a round hollow in each; some with a small
     lantern standing on top."""
     for k, (rd, dist, side, h, lamp_) in enumerate((('W', 26, 1, 2.6, 0), ('W', 37, -1, 3.0, 1), ('W', 56, 1, 2.4, 0),
                                                     ('E', 26, 1, 2.8, 1), ('E', 36, -1, 2.4, 0), ('E', 57, 1, 3.0, 1),
@@ -994,8 +991,7 @@ def milestones():
         with place((c.x, c.y, H(c.x, c.y)), rz=face_rz(-nrm.x, -nrm.y), rx=rr.uniform(-0.12, 0.05), ry=rr.uniform(-0.12, 0.12)):
             prof = [(-0.85, -0.7), (0.85, -0.7), (0.8, h - 0.7), (0.5, h - 0.15), (0, h), (-0.5, h - 0.15), (-0.8, h - 0.7)]
             hull('kamien3' if k % 2 else 'kamien', [(px, sy * 0.42, pz) for px, pz in prof for sy in (-1, 1)])
-            for t in range(2 + k % 3):  # (tally strokes)
-                box('ryt', (-0.4 + t * 0.26, -0.44, h * 0.55), (0.1, 0.08, 0.7), (0, 0.1, 0), keep=(2,))
+            stud('ryt', (0.0, -0.42, h * 0.6), 0.24, 0.05, 8, (0, 0, -math.pi / 2))
             if lamp_:
                 box('metal', (0, 0, h + 0.02), (0.9, 0.7, 0.16))
                 mini_lantern((0, 0, h + 0.62), 0.9)
@@ -1097,10 +1093,11 @@ def facing(x, y, look):
 PITCH, COURSE, CORE = 8.4, 2.8, 3.3     # the floors' spiral: three courses wound together, one of them the cult's road
 
 
-def spiral_floor(cx, cy, R, end, seed):
+def spiral_floor(cx, cy, R, end, seed, bright=False):
     """A sunken floor of worn slabs laid along a spiral: one dark course of the three is a road that only winds inwards, a
-    cold line cut along it with a traveller's tally strokes beside it, from the rim (at the turn `end`) to the lantern's
-    sign in the middle; round it a broken kerb. All of it within half a stud: a floor to fight on."""
+    groove along it from the rim (at the turn `end`) to a plain worn stone in the middle. The line in the groove is old: dim,
+    of uneven width, dead or overgrown for about a third of its way; only the `bright` floor's last turn still shines.
+    Round it a broken kerb. All of it within half a stud: a floor to fight on."""
     q = random.Random(seed)
     wmax = (R - 1.2 - COURSE / 2 - CORE) / PITCH * 2 * math.pi   # how far the cold line winds
     a0 = end - wmax
@@ -1172,15 +1169,15 @@ def spiral_floor(cx, cy, R, end, seed):
                 slab([mix(quad[0], quad[1], t + 0.025), quad[1], quad[2], mix(quad[3], quad[2], u + 0.025)], [v - 0.05 for v in up], False)
             else:
                 slab(quad, up, roll < 0.24)
-    # the core: one round slab with the lantern's sign
+    # the core: one round slab
     core = [at(CORE - 0.12, 2 * math.pi * (i + 0.5) / 9, 0.33) for i in range(9)]
     poly('kamien2', core)
-    # the cold line: a dark groove with the light in it, wound along the dark course; then into the core's sign
+    # the cold line: a dark groove with the light in it, wound along the dark course
 
     def line(P, w, m, up):
         L, Rr = [], []
         for i, p_ in enumerate(P):
-            d = (Vector(P[min(i + 1, len(P) - 1)]) - Vector(P[max(i - 1, 0)])).normalized() * w / 2
+            d = (Vector(P[min(i + 1, len(P) - 1)]) - Vector(P[max(i - 1, 0)])).normalized() * (w[i] if isinstance(w, list) else w) / 2
             L.append((p_[0] - d.y, p_[1] + d.x, T(p_[0], p_[1]) + up))
             Rr.append((p_[0] + d.y, p_[1] - d.x, T(p_[0], p_[1]) + up))
         strip(m, Rr, L, closed=False)
@@ -1198,34 +1195,63 @@ def spiral_floor(cx, cy, R, end, seed):
     for i in range(1, 8):
         t = i / 7
         P.append(tuple(p0 * (1 - t) ** 3 + (p0 + t0 * b) * 3 * t * (1 - t) ** 2 + (p3 - t3 * b) * 3 * t * t * (1 - t) + p3 * t ** 3))
-    # the lantern: a six-sided cage, its foot where the road comes in, a flame inside
-    f = a0 + 0.1
-    ux, uy = Vector((math.cos(f), math.sin(f))), Vector((-math.sin(f), math.cos(f)))
+    line(P, 0.9, 'ryt', 0.335)
+    # the worn stone in the middle: trodden round, nothing cut in it
+    k = 11
+    edge = [(q.uniform(1.75, 2.3), 2 * math.pi * (i + q.uniform(-0.25, 0.25)) / k) for i in range(k)]
+    hull('kamien3' if bright else 'kamien', [at(r, a, 0.3) for r, a in edge] + [at(r * 0.72, a, 0.46) for r, a in edge])
+    # the light left in the groove, `s` studs along it from the middle
+    S = [0.0]
+    for a, b in zip(P, P[1:]):
+        S.append(S[-1] + math.dist(a, b))
+    total = S[-1]
+    turn = 0.0      # where the last whole turn begins
+    if bright:
+        turn = S[next(i for i, p_ in enumerate(P) if math.dist(p_, (cx, cy)) > CORE + PITCH + COURSE / 2)]
 
-    def sign(pts):
-        return [tuple(Vector((cx, cy)) + ux * u + uy * v) for u, v in pts]
-    P = sign([(1.75, 0.0)]) + sign([(3.2, 0.1)]) + P[1:]
-    cage = sign([(1.75, 0.0), (1.6, 1.0), (-0.9, 1.3), (-2.35, 0.0), (-0.9, -1.3), (1.6, -1.0), (1.75, 0.0)])
-    fl = sign([(0.85, 0.0), (0.2, 0.5), (-1.15, 0.0), (0.2, -0.5)])
-    line(P, 1.0, 'ryt', 0.335)
-    line(P, 0.46, 'runa', 0.375)
-    line(cage, 0.72, 'ryt', 0.355)
-    line(cage, 0.36, 'runa', 0.385)
-    poly('runa', [(x, y, T(x, y) + 0.375) for x, y in fl])
-    # the tally: one, two, three strokes on the line's outer side, all along the road
-    arc, k = 5.0, 0
-    th = 0.0
-    while th < wmax - 0.25:
-        r = CORE + PITCH * th / (2 * math.pi) + COURSE / 2
-        if arc >= 7.4:
-            arc = 0.0
-            for i in range(1 + k % 3):
-                a = a0 + th + (i * 0.62) / r
-                p0, p1 = at(r + 0.42, a, 0), at(r + 1.3, a + 0.3 / r, 0)
-                line([p0[:2], p1[:2]], 0.3, 'runa', 0.375)
-            k += 1
-        th += 0.4 / r
-        arc += 0.4
+    def on(s):
+        i = min(max(next((i for i, v in enumerate(S) if v >= s), len(S) - 1), 1), len(S) - 1)
+        t = (s - S[i - 1]) / (S[i] - S[i - 1])
+        return tuple(Vector(P[i - 1]).lerp(Vector(P[i]), min(max(t, 0), 1)))
+
+    def span(s0, s1):
+        return [s0] + [v for v in S if s0 + 0.3 < v < s1 - 0.3] + [s1]
+    if bright:
+        ss = span(0.5, turn)
+        line([on(v) for v in ss], [0.22] + [0.44 + 0.05 * math.sin(v * 1.3) for v in ss[1:-1]] + [0.3], 'runa', 0.375)
+    s, dead, kind = turn + 0.9, 0.0, 0
+    lit = 0.0
+    if not bright:
+        s += 1.5
+    while s < total - 0.05:
+        e = min(s + q.uniform(5.5, 13.0), total)
+        if total - e < 3.0:
+            e = total
+        ss = span(s, e)
+        w0 = q.uniform(0.24, 0.42)
+        line([on(v) for v in ss], [0.1 if v < total - 0.05 and v in (s, e) else w0 * q.uniform(0.7, 1.25) for v in ss], 'linia', 0.375)
+        lit += e - s
+        s = e
+        if s >= total:
+            break
+        g = q.uniform(3.2, 6.8)
+        dead += g
+        kind += 1
+        if kind % 2 == 0:       # turf crept over it, ragged
+            m = max(3, int(g / 1.1))
+            A, B = [], []
+            for i in range(m + 1):
+                u = s + g * i / m
+                c0, c1 = Vector(on(u - 0.05)), Vector(on(u + 0.05))
+                d = (c1 - c0).normalized()
+                w = 0.45 if i in (0, m) else 1.0
+                for side, L in ((1, A), (-1, B)):
+                    o = q.uniform(0.55, 1.35) * w * side
+                    x, y = c0.x - d.y * o, c0.y + d.x * o
+                    L.append((x, y, T(x, y) + 0.4))
+            strip('mech', B, A, closed=False)
+        s += g
+    print('  line: bright %.0f, dim %.0f, dead or overgrown %.0f studs (%.0f%%)' % (turn, lit, total - turn - lit, 100 * (total - turn - lit) / total))
     # the kerb: broken stones sunk round it, open where the ways come in
     n = int(2 * math.pi * (R + 0.65) / 3.0)
     for i in range(n):
@@ -1255,7 +1281,7 @@ def yard():
     G = 'podworze'
     link = math.atan2(ELITE[1] - YARD[1], ELITE[0] - YARD[0])
     spiral_floor(*YARD, PLAZA_R, link, 3)
-    spiral_floor(*ELITE, ELITE_R, link + math.pi, 5)
+    spiral_floor(*ELITE, ELITE_R, link + math.pi, 5, bright=True)
     d = Vector((math.cos(link), math.sin(link)))
     nrm = Vector((-d.y, d.x))
     k = 0
@@ -1303,8 +1329,7 @@ def yard():
                          [(px, sy * L * q, pz) for sy in (-1, 1) for px, q, pz in ((-0.7, 1, -0.4), (0.85, 1, -0.4), (0.75, 1, th - 0.45),
                                                                                     (0.5, 0.8, th), (-0.7, 0.8, th))])
                     if (i + lvl) % 3 == 0:
-                        for t in range(3):
-                            box('ryt', (0.86, -0.3 + t * 0.3, th * 0.5), (0.1, 0.1, 0.65), (0, -0.1, 0), keep=(3,))
+                        stud('ryt', (0.82, 0, th * 0.5), 0.24, 0.05, 8, (0, -0.1, 0))
                     if (i * 2 + lvl) % 3 != 1:
                         sz = rr.uniform(0.95, 1.35)
                         mini_lantern((0.15, rr.uniform(-0.3, 0.3), th + 0.57 * sz), sz)
@@ -1328,9 +1353,6 @@ def throne():
     with place((x, y, T(x, y)), rz=math.atan2(ELITE[1] - y, ELITE[0] - x)):
         for m, x0, x1, w, z0, z1 in (('kamien2', -4.6, 4.3, 6.4, -2.0, 0.55), ('kamien', -4.2, 2.9, 5.2, 0.4, 1.15)):
             hull(m, [(px, sy * py, z) for sy in (-1, 1) for z in (z0, z1) for px, py in ((x0, w * 0.8), (x0 + 1.4, w), (x1 - 1.8, w), (x1, w * 0.62))])
-        for i in range(5):  # the tally on the step's face
-            if i != 3:
-                box('runa', (4.31, -1.6 + i * 0.8, 0.22), (0.1, 0.22, 0.42), (0.14, 0, 0), keep=(3,))
         boxr('kamien3', -2.6, 1.7, -2.3, 2.3, 1.1, 4.1)
         boxr('kamien2', -2.6, 2.05, -2.45, 2.45, 4.05, 4.5)
         for sy in (-1, 1):
@@ -1583,25 +1605,8 @@ def standing_stone(c, h, w, d, rz, seed, broken=False, tilt=(0.0, 0.0), runes=0)
         hull('mech_k', [(w * 0.53, sy * d * 0.46, -0.3) for sy in (-1, 1)] + [(-w * 0.1, sy * (d * 0.52), -0.3) for sy in (-1, 1)]
              + [(w * 0.5, -d * 0.3, top * rr.uniform(0.2, 0.4)), (w * 0.52, d * 0.35, top * rr.uniform(0.08, 0.2)),
                 (w * 0.1, -d * 0.51, top * 0.1)])
-        # carved invented runes on the face towards the centre (-y): spiral steps, a zigzag, rows of dots
-        for k in range(runes):
-            zc = 0.9 + k * 1.5
-            kind = (seed + k) % 3
-            if kind == 0:  # zigzag
-                for j in range(4):
-                    box('runa', (-0.35 + j * 0.23, -d / 2 - 0.02, zc + (0.15 if j % 2 else -0.15)), (0.3, 0.06, 0.1),
-                        (0, 0.8 if j % 2 else -0.8, 0), keep=(2,))
-            elif kind == 1:  # three nested arcs open downwards
-                for j in range(3):
-                    rad = 0.18 + j * 0.15
-                    for t in range(5):
-                        a = math.pi * (t + 0.5) / 5
-                        box('runa', (rad * math.cos(a), -d / 2 - 0.02, zc - 0.2 + rad * math.sin(a)), (0.09, 0.06, 0.09), keep=(2,))
-            else:  # a stem with side ticks on one side only, and a dot
-                box('runa', (0, -d / 2 - 0.02, zc), (0.08, 0.06, 0.9), keep=(2,))
-                for j in range(3):
-                    box('runa', (0.17, -d / 2 - 0.02, zc - 0.3 + j * 0.3), (0.26, 0.06, 0.07), (0, -0.5, 0), keep=(2,))
-                box('runa', (-0.3, -d / 2 - 0.02, zc + 0.35), (0.12, 0.06, 0.12), keep=(2,))
+        if runes:  # one round cold stud on the face towards the centre (-y): no strokes, no letters, no groups of dots (Braille)
+            stud('runa', (0, -d / 2 - 0.02, 2.3), 0.26, 0.08, 8, (0, 0, -math.pi / 2))
 
 
 def stone_ring():
@@ -1621,7 +1626,7 @@ def stone_ring():
         broken = k in (2, 8)
         standing_stone((x, y, TERR), rr.uniform(8.4, 11.0), rr.uniform(2.8, 3.4), rr.uniform(1.4, 1.8),
                        a - math.pi / 2, 6300 + k, broken, (rr.uniform(-0.05, 0.05), rr.uniform(-0.06, 0.06)),
-                       runes=(2 if k % 3 == 0 else 0))
+                       runes=int(k % 3 == 0))
         if broken:  # the snapped-off top lying by its foot
             rock('kamien3', (x + 2.6 * math.cos(a + 0.6), y + 2.6 * math.sin(a + 0.6), TERR + 0.5), (1.6, 0.9, 0.7), 6400 + k, 10, flat=0.4)
     # the hearth stone in the middle: a low round slab with a ring of glowing glyphs and a cold spiral
@@ -1816,7 +1821,7 @@ def face_rz(fx, fy):
 
 def waystone(x, y, rz, h, seed):
     z = H(x, y)
-    standing_stone((x, y, z), h, 1.7, 1.0, rz, seed, runes=2)
+    standing_stone((x, y, z), h, 1.7, 1.0, rz, seed, runes=1)
 
 
 def fir(x, y, h, seed, z=None):
