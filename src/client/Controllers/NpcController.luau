@@ -8,6 +8,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local AlchemyWindow = require(script.Parent.Parent.UI.Screens.AlchemyWindow)
@@ -23,6 +24,7 @@ local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
 local ExpReset = require(ReplicatedStorage.Shared.Logic.ExpReset)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
 local HuntShopWindow = require(script.Parent.Parent.UI.Screens.HuntShopWindow)
 local NetCall = require(script.Parent.Parent.UI.NetCall)
 local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
@@ -422,6 +424,12 @@ local away: { [string]: boolean } = {}
 -- NPCs hidden here at least once (restored when shown again even without showFrom)
 local touched: { [string]: boolean? } = {}
 
+-- 2026-12-25 (lags): NPCs too far to be seen are not drawn (Logic/GraphicsLevel.npcFar): every figure of the world is
+-- Persistent (the world map clones it), so all 96 were in the picture from the Market. id -> true.
+local far: { [string]: boolean? } = {}
+local FAR_EVERY = 0.5 -- seconds between two looks at the distances
+local FAR_JUMP = 40 -- studs the camera moves at once (a teleport, a scene's cut) for a look right away
+
 local function applyVisibility(npcId: string)
 	local entry = figures[npcId]
 	local def = Npcs.get(npcId)
@@ -429,21 +437,22 @@ local function applyVisibility(npcId: string)
 		return
 	end
 	local hidden = NpcMarkState.isHidden(npcId) or away[npcId] == true
-	-- only an NPC with showFrom or a companion's place can ever be hidden; the others are left exactly as built
-	if def.showFrom == nil and not hidden and not touched[npcId] then
+	local undrawn = hidden or far[npcId] == true
+	-- a near NPC that was never hidden is left exactly as built
+	if def.showFrom == nil and not undrawn and not touched[npcId] then
 		return
 	end
-	touched[npcId] = if hidden then true else nil
+	touched[npcId] = if undrawn then true else nil
 	for _, part in entry.model:GetDescendants() do
 		if part:IsA("BasePart") then
-			part.LocalTransparencyModifier = if hidden then 1 else 0
+			part.LocalTransparencyModifier = if undrawn then 1 else 0
 			if hidden and not entry.physics[part] then
 				entry.physics[part] = { collide = part.CanCollide, query = part.CanQuery }
 				part.CanCollide = false
 				part.CanQuery = false
 			end
 		elseif part:IsA("Decal") then
-			part.LocalTransparencyModifier = if hidden then 1 else 0
+			part.LocalTransparencyModifier = if undrawn then 1 else 0
 		elseif part:IsA("Light") then
 			part.Enabled = not hidden
 		end
@@ -464,6 +473,34 @@ local function applyVisibility(npcId: string)
 		closeServiceWindows()
 		NpcController.Current:set(nil)
 	end
+end
+
+local function watchFar()
+	local clock, last = 0, Vector3.zero
+	RunService.Heartbeat:Connect(function(dt)
+		local camera = Workspace.CurrentCamera
+		if not camera then
+			return
+		end
+		clock += dt
+		local eye = camera.CFrame.Position
+		if clock < FAR_EVERY and (eye - last).Magnitude < FAR_JUMP then
+			return
+		end
+		clock, last = 0, eye
+		local quality = State.Get({ "account", "settings", "quality" })
+		for npcId, entry in figures do
+			local head = entry.gui.Adornee
+			if head and head:IsA("BasePart") then
+				local was = far[npcId] == true
+				local now = GraphicsLevel.npcFar(quality, was, (head.Position - eye).Magnitude)
+				if now ~= was then
+					far[npcId] = if now then true else nil
+					applyVisibility(npcId)
+				end
+			end
+		end
+	end)
 end
 
 local function decorate(model: Model)
@@ -532,6 +569,7 @@ local function decorate(model: Model)
 			offer.Text = Text.now(`npc.{def.id}.offer`)
 		end
 	end)
+	far[def.id] = nil -- a new figure (the wandering merchant's next place) stands as built
 	figures[def.id] = { model = model, gui = gui, prompt = nil, physics = {} }
 	if def.decoration then
 		applyVisibility(def.id)
@@ -778,6 +816,7 @@ function NpcController.Init(registry)
 end
 
 function NpcController.Start()
+	watchFar()
 	-- S104: NPCs appear (or hide) when the character's story moves
 	scope:Observer(NpcMarkState.Hidden):onChange(function()
 		for npcId in figures do

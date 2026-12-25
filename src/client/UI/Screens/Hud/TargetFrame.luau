@@ -34,6 +34,7 @@ local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local CastLine = require(script.Parent.Parent.Parent.Components.CastLine)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Combat = require(ReplicatedStorage.Shared.Data.Combat)
+local Device = require(script.Parent.Parent.Parent.Device)
 local EffectIcons = require(script.Parent.EffectIcons)
 local EliteInfo = require(ReplicatedStorage.Shared.Logic.EliteInfo)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -512,6 +513,18 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		end
 		return if aggro == "" then Text.get(use, "target.aggro.you") else aggro
 	end)
+	-- elites audit P5: "More ▸" of an Elite: the left end of the cast row (Logic/TargetHud.more), so not while it casts,
+	-- nor where the frame has no such row free: low under the boss bar, a phone's under the boss strip (its icons)
+	local moreText = scope:Computed(function(use): string
+		return Text.get(use, if use(expanded) then "target.less" else "target.more")
+	end)
+	local hasMore = scope:Computed(function(use): boolean
+		return use(isElite) and not use(strip) and not use(layout).low
+	end)
+	local moreBox = scope:Computed(function(use): TargetHud.Box
+		local text = TextMeasure.width(use, use(moreText), Theme.Fonts.BodyBold, Theme.TextSize.Tiny)
+		return TargetHud.more(use(layout), if use(hasMore) then math.ceil(text) else 0)
+	end)
 	-- a low frame's cast line lies over its name row
 	local nameRow = scope:Computed(function(use): boolean
 		return not (use(layout).low and use(cast) ~= nil)
@@ -846,10 +859,13 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					Icon = AGGRO_ICON,
 					Gap = 3,
 					Text = aggroText,
-					-- as wide as the name, at most the row (a longer one ends in "…")
+					-- as wide as the name, at most the row beside "More" (a longer one ends in "…")
 					Size = scope:Computed(function(use): UDim2
 						local text = TextMeasure.width(use, use(aggroText), Theme.Fonts.BodyBold, Theme.TextSize.Tiny)
-						return UDim2.fromOffset(math.min(AGGRO_ICON + 3 + text, use(layout).cast.w), AGGRO_ICON)
+						return UDim2.fromOffset(
+							math.min(AGGRO_ICON + 3 + text, TargetHud.aggroMax(use(layout), use(moreBox))),
+							AGGRO_ICON
+						)
 					end),
 					Font = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Tiny,
@@ -913,23 +929,31 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					return not use(compact) and p ~= nil and use(HudSlots.Zones).topLeft == true
 				end),
 			}),
-			-- elites audit 2026-12-15 (P5): "More ▸" on an Elite's level line, its panel under the frame
+			-- elites audit 2026-12-15 (P5): "More ▸" on an Elite's cast row, its panel under the frame; the text stands on
+			-- the row, a finger's button reaches up over the bar
 			scope:New("TextButton")({
 				Name = "More",
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.new(1, 0, 0, ICONS.inside.y + 10),
-				Size = PhoneLayout.Pick(scope, UDim2.fromOffset(110, Theme.Size.MinTouch), UDim2.fromOffset(110, 26)),
+				AnchorPoint = Vector2.new(0, 1),
+				Position = scope:Computed(function(use): UDim2
+					local b = use(moreBox)
+					return UDim2.fromOffset(b.x, b.y + b.h)
+				end),
+				Size = scope:Computed(function(use): UDim2
+					local b = use(moreBox)
+					return if use(Device.Touch)
+						then UDim2.fromOffset(math.max(b.w, Theme.Size.MinTouch), Theme.Size.MinTouch)
+						else UDim2.fromOffset(b.w, b.h)
+				end),
 				BackgroundTransparency = 1,
 				Visible = scope:Computed(function(use): boolean
-					return use(isElite) and not use(strip)
+					return use(hasMore) and use(cast) == nil
 				end),
-				Text = scope:Computed(function(use): string
-					return Text.get(use, if use(expanded) then "target.less" else "target.more")
-				end),
+				Text = moreText,
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
+				TextSize = Theme.TextSize.Tiny,
 				TextColor3 = Theme.Brass.Bright,
-				TextXAlignment = Enum.TextXAlignment.Right,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextYAlignment = Enum.TextYAlignment.Bottom,
 				ZIndex = 3,
 				[Fusion.OnEvent("Activated")] = function()
 					expanded:set(not Fusion.peek(expanded))
@@ -943,7 +967,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				BackgroundColor3 = Theme.Iron.Surface,
 				BackgroundTransparency = Theme.HudAlpha,
 				Visible = scope:Computed(function(use): boolean
-					return use(isElite) and use(expanded)
+					return use(hasMore) and use(expanded)
 				end),
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
