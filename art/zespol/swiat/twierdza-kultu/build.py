@@ -1500,7 +1500,7 @@ def context_scene():
 
 
 SHOTS = [
-    ((26, -300, 9.5), (0, -168, 40), 26, 'PERSP'),            # 1 the way to the gate
+    ((26, -312, 9.5), (0, -172, 51), 25, 'PERSP'),            # 1 the way to the gate
     ((5, -157, 9), (-3, -20, 21), 19, 'PERSP'),               # 2 yard 1 from the gate
     ((-10, -77, 9.5), (6, 30, 25), 18, 'PERSP'),               # 3 yard 2 from the middle gap
     ((24, 20, 9), (-6, 140, 50), 18, 'PERSP'),               # 4 yard 3 with the keep
