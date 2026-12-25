@@ -756,7 +756,9 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 		if ground and ground.Instance:IsA("Terrain") and pos.y < ground.Position.Y + 0.6 then
 			pos = { x = pos.x, y = ground.Position.Y + 0.6, z = pos.z }
 		end
-		camera.FieldOfView = FilmPath.blend(take.fov, u, FilmShots.DEFAULT_FOV)
+		local fov = FilmPath.blend(take.fov, u, FilmShots.DEFAULT_FOV)
+		local size = camera.ViewportSize
+		camera.FieldOfView = if size.X > size.Y and not bossFocus then FilmPath.lens(fov, FilmScenes.WIDE_LENS) else fov
 		return CFrame.lookAt(toVector(pos), toVector(look))
 	end
 

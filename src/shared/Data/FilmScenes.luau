@@ -122,6 +122,10 @@ export type Scene = {
 local FilmScenes = {}
 
 FilmScenes.SLATE = 1.6 -- seconds of the black card (scene and take) before a take
+-- The takes are framed for an upright picture (TikTok). A wide window (the video of the game's Roblox page, 16:9) shows the
+-- same height and three times the width, so a figure gets lost in it: the lens closes to this share of the height. A boss
+-- keeps the whole height.
+FilmScenes.WIDE_LENS = 0.82
 FilmScenes.PREROLL = 0.6 -- seconds of the action's camera standing still before it moves
 FilmScenes.HOLD = 0.5
 FilmScenes.SETTLE = 1.2 -- seconds after everything stands before the first picture
