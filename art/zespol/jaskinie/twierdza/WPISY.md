@@ -114,3 +114,4 @@ Zostają: OreVeins, portal, `Kit.life`.
 - **Skośny mur** (`wreck`): wysoki koniec wisiał przy skale; stoi pod nim filar z siedmiu warstw kamieni od podłogi do dolnej krawędzi (te same siatki).
 - **Liczby**: 450 siatek (limit 450), bez `fine` 333, 59 253 unikalnych trójkątów, `wave` 2302, `wreck` 1728, 26 świateł. Import `cave_pack_hold_01.glb` od nowa.
 - **Kolizja** (`BOXES` w `cave_models.py`): `wave` od nowa według bloków i ramion muru, `wreck` ma skrzynkę filaru. Lodospad nie wchodzi w środek sali (`cavespots.py --check`).
+- **Po ocenie krytyka**: środkowe tafle o ton jaśniejsze (`ice3`, `rime`), bez ciemnego pasa `deep0` u podstawy.
