@@ -101,7 +101,7 @@ T.describe("Spectral stag", function()
 		table.insert(blows, { name = assert(STYLE.abilities[id], id), hit = ability.windup })
 	end
 	table.insert(blows, {
-		name = assert(STYLE.throw),
+		name = assert(STYLE.throw, "stag throw"),
 		hit = Combat.basicWind.throw * Combat.basicWindVariant.elite2,
 	})
 	for _, blow in blows do
@@ -113,7 +113,7 @@ T.describe("Spectral stag", function()
 					last = key
 				end
 			end
-			local key = assert(last)
+			local key = assert(last, "last key")
 			T.expect(key.u).toBe(1)
 			local at = assert(QuadMotion.controlsAt(STYLE, blow.name, blow.hit, blow.hit))
 			for name, v in key.pose do
