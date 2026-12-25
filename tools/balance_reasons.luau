@@ -14289,6 +14289,11 @@ do
 			dusk .. "moved to the new land in the west (Data/Lands/oldwood): the bears 21-29, the bats 38-45"
 		)
 	end
+	add(
+		"Areas/duskwood:lairs[duskwood_gallowsknoll]*",
+		dusk .. "the bats' hideout went with their cliffs to the new land (Data/Lands/oldwood)"
+	)
+	add("Quests/Main:byId.lostHunters.objectives[1].*", dusk .. "the lost hunters' camp stands in the bears' new gorge")
 	add("HuntPacks:*", dusk .. "packs by the grounds' new room: the same monsters a stud as before")
 	add("Areas/meadows:areas[meadows_bearridge].lv[*", bigger .. "16-20 -> 15-20, over the old bandit road's room")
 end

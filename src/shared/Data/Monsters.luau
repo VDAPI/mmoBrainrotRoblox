@@ -575,7 +575,7 @@ kind("frozenKnight", 4, false, 83, 100, { -- S94: 83-100 (Frozen Hold from 83, I
 kind("iceWraith", 4, false, 85, 100, {
 	family = "undead",
 	defence = "warded",
-	hpMul = 0.95,
+	hpMul = 1.05,
 	damageKind = "magic",
 	element = "ice",
 	moveSpeed = 13,

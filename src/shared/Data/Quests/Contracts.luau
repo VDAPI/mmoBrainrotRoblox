@@ -681,7 +681,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_tombs",
-		objectives = { { type = "kill", n = 19, monster = "tombScarab", area = "ashen_tombs" } },
+		objectives = { { type = "kill", n = 16, monster = "tombScarab", area = "ashen_tombs" } },
 		reward = { exp = 67421, gold = 284, marks = 8 },
 	},
 	{
@@ -699,7 +699,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "ashen",
 		area = "ashen_tombs",
-		objectives = { { type = "kill", n = 29, monster = "desertMummy", area = "ashen_tombs" } },
+		objectives = { { type = "kill", n = 24, monster = "desertMummy", area = "ashen_tombs" } },
 		reward = { exp = 71354, gold = 292, marks = 8 },
 	},
 	{

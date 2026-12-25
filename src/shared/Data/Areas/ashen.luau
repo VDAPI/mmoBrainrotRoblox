@@ -497,8 +497,8 @@ local data: Types.MapAreas = {
 			id = "ashen_tombs",
 			nameKey = "area.ashen_tombs",
 			lv = { 66, 70 },
-			kinds = { "desertMummy", "tombScarab" },
-			mix = { desertMummy = 0.6, tombScarab = 0.4 },
+			kinds = { "desertMummy", "tombScarab", "basilisk" },
+			mix = { desertMummy = 0.5, tombScarab = 0.35, basilisk = 0.15 },
 			-- (2026-12-23: from 40 north to the edge of the ash road's ground: the enlarged tombs' model takes a third of it)
 			rect = { 340, -76, 780, 280 },
 			groups = 5,
