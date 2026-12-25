@@ -52,7 +52,7 @@ PAINT = {
 }
 MATERIAL = {
     "Grass": "grass", "LeafyGrass": "leaf", "Ground": "ground", "Mud": "mud", "Rock": "rock", "Slate": "rock",
-    "Basalt": "#4E474B", "Sand": "sand", "Snow": "#AABDCE", "Glacier": "#B4D0E0", "Ice": "#C6DEEA", "Salt": "#A9A69A",
+    "Basalt": "#4E474B", "Sand": "sand", "Snow": "#AABDCE", "Glacier": "#B4D0E0", "Ice": "#8FBED6", "Salt": "#A9A69A",
     "Cobblestone": "#A59E8E", "Pavement": "#A39B8A", "Limestone": "#B0A78E", "Sandstone": "#A5684C",
     "Asphalt": "ground", "Concrete": "#C0B8A4", "CrackedLava": "#E2703A", "Void": "low",
 }
@@ -85,6 +85,14 @@ def noise(X, Z, size, seed, octaves=4, ridged=False):
         total += amp
         amp *= 0.5
     return out / total
+
+
+def dense(pts, step=5):
+    """A line's points every `step` studs."""
+    p = np.asarray(pts, np.float32)
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+    t = np.linspace(0, d[-1], max(2, int(d[-1] / step) + 1))
+    return np.stack([np.interp(t, d, p[:, 0]), np.interp(t, d, p[:, 1])], 1).astype(np.float32)
 
 
 def load(folder):
@@ -431,6 +439,10 @@ class Painter:
                         cache[key] = cache[key] * (1 - g) + self.mix("grass") * g
                 col[m] = cache[key][m]
         col = blur(col, 9, s)
+        if "Ice" in self.names:  # a frozen lake has a shore
+            ice = blur((self.mat == self.names.index("Ice")).astype(np.float32), 9, s)
+            shore = np.exp(-((ice - 0.45) / 0.16) ** 2) * (np.hypot(self.X, self.Z) > 700)
+            col = col * (1 - 0.45 * shore[..., None])
         # a cliff inside a land: bare rock with the pen's strokes down it
         ground = blur(self.h, 4, s)
         gz, gx = np.gradient(ground, s)
@@ -491,6 +503,11 @@ class Painter:
         wet = np.where(self.sea, 0, self.wet).astype(np.float32)
         wet = wet * self.spring(wet)
         r = np.clip(blur(wet, 5, s) + wave * (wet > 0), 0, 1)
+        # a lake's shore bends in and out; the game's samples would leave it with corners
+        k = max(3, round(64 / s) | 1)
+        lake = cv2.morphologyEx((wet > 0.5).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+        lake = np.clip(blur(lake.astype(np.float32), 14, s) * 2, 0, 1) * smooth(620, 700, np.hypot(self.X, self.Z))
+        r = r * (1 - lake) + np.clip(blur(wet, 15, s) + 0.20 * noise(self.X, self.Z, 75, 18, 3) - 0.06, 0, 1) * lake
         r = smooth(0.20, 0.52, r)
         bank = np.clip(blur(r, 7, s) * 1.6, 0, 1)[..., None]
         col = col * (1 - 0.30 * bank)
@@ -506,8 +523,8 @@ class Painter:
         return (col * (1 - shore) + rgb("#2B3A40") * shore).astype(np.float32)
 
     def spring(self, wet):
-        """1 along a stream, falling to 0 at its blunt end on dry land: half as much water lies round an end as round
-        the middle of the same stream."""
+        """1 where a river or stream is drawn: all of it but its blunt ends on dry land, which run out to a point. Half as
+        much water lies round an end as round the middle of the same stream."""
         s, R = self.s, 70
         on = (wet > 0.5).astype(np.uint8)
         wide = cv2.distanceTransform(np.pad(on, 1), cv2.DIST_L2, 5)[1:-1, 1:-1] * s
@@ -519,7 +536,12 @@ class Painter:
         broad = np.zeros(n)
         np.maximum.at(broad, tag.ravel(), 2 * wide.ravel())
         pond = stats[:, cv2.CC_STAT_AREA] * s * s < 3.5 * broad ** 2
-        return np.where((width < 60) & ~pond[tag], smooth(0.44, 0.86, share), 1).astype(np.float32)
+        tip = (on > 0) & (width < 90) & ~pond[tag] & (share < 0.60)
+        if not tip.any():
+            return np.ones_like(wet)
+        along = smooth(0, 1, cv2.distanceTransform((~tip).astype(np.uint8), cv2.DIST_L2, 5) * s / np.clip(2.2 * width, 60, 130))
+        thin = (along < 1) & (width < 90) & ~pond[tag]
+        return np.where(thin & (wide < (1 - along) * width / 2), 0, 1).astype(np.float32)
 
     def bridges(self, col):
         """A bridge wherever a road crosses water: planks across the road, a little broader than it, on its line."""
@@ -585,9 +607,13 @@ class Painter:
         `where`: how much of them is laid at every point (0-1)."""
         s = self.s
         roads = [r for r in self.things["roads"] if r["kind"] != "tunnel" and (not self.far or r["w"] >= 10)]
-        # an end a little short of another road is drawn on to it; one just past it is a stub that thins out
-        stubs = set()
-        lines = [np.stack([np.linspace(a, b, 12) for a, b in zip(r["pts"], r["pts"][1:])]).reshape(-1, 2) for r in roads]
+        # an end a little short of another road is drawn on to it, one just past it ends on it; a few steps of a road that
+        # lead nowhere are left out
+        near_ = [dense(r["pts"]) for r in roads]
+        roads = [r for i, r in enumerate(roads) if r["kind"] == "street" or np.hypot(*np.diff(near_[i], axis=0).T).sum() > 95
+                 or all(min(np.hypot(*(o - np.float32(r["pts"][k])).T).min() for j, o in enumerate(near_) if j != i) < 14 for k in (0, -1))]
+        roads = [dict(r) for r in roads]
+        lines = [dense(r["pts"]) for r in roads]
         for i, r in enumerate(roads):
             r["pts"] = [tuple(p) for p in r["pts"]]
             for k in (0, -1):
@@ -600,37 +626,33 @@ class Painter:
                 pair = {r["kind"], roads[best[2]]["kind"]}
                 if not 6 < best[0] < 40 or "street" in pair and len(pair) > 1:
                     continue
-                tail = lines[i][:40] if k == 0 else lines[i][-40:]
+                tail = lines[i][:20] if k == 0 else lines[i][-20:]
                 near = cKDTree(lines[best[2]]).query(tail)[0]
-                if near.min() < 0.6 * best[0]:
-                    stubs.add((i, k))
+                if near.min() < 0.6 * best[0] and "street" not in pair:
+                    cut = int(np.argmin(near)) if k == 0 else len(near) - 1 - int(np.argmin(near[::-1]))
+                    at = tail[cut]
+                    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(np.float32(r["pts"]), axis=0).T))])
+                    gone = float(np.hypot(*np.diff(tail[:cut + 1] if k == 0 else tail[cut:], axis=0).T).sum())
+                    if gone < d[-1] - 20:  # the stub past the crossing is left out
+                        r["pts"] = [tuple(at)] + [p for p, v in zip(r["pts"], d) if v > gone] if k == 0 else \
+                            [p for p, v in zip(r["pts"], d) if v < d[-1] - gone] + [tuple(at)]
                 elif k == 0:
                     r["pts"].insert(0, tuple(best[1]))
                 else:
                     r["pts"].append(tuple(best[1]))
         ends = np.array([p for r in roads for p in (r["pts"][0], r["pts"][-1])], np.float32)
-        points = np.concatenate([np.stack([np.linspace(a, b, 12) for a, b in zip(r["pts"], r["pts"][1:])]).reshape(-1, 2)
+        points = np.concatenate([dense(r["pts"])
                                  for r in roads]).astype(np.float32)
-        owner = np.concatenate([np.full((len(r["pts"]) - 1) * 12, i) for i, r in enumerate(roads)])
+        owner = np.concatenate([np.full(len(dense(r["pts"])), i) for i, r in enumerate(roads)])
         places = np.array([(m["x"], m["z"]) for m in self.things["models"]], np.float32)
-        keep = np.ones((self.H, self.W), np.float32)
         slim = {}  # road, end -> the share of its width it has there
         loose = {}  # road, end (0 or -1) -> studs over which it narrows
         for i, e in enumerate(ends):
             other = points[owner != i // 2]
-            if (i // 2, -(i % 2)) in stubs:
-                loose[(i // 2, -(i % 2))] = 40
             if np.hypot(*(other - e).T).min() < 40:
                 continue
             long = 64 if np.hypot(*(places - e).T).min() < 95 else 170
             loose[(i // 2, -(i % 2))] = long
-            c = self.px([e])[0]
-            r = long / s
-            x0, y0, x1, y1 = (int(max(c[0] - r, 0)), int(max(c[1] - r, 0)), int(min(c[0] + r, self.W)), int(min(c[1] + r, self.H)))
-            if x1 <= x0 or y1 <= y0:  # outside the drawn part
-                continue
-            gy, gx = np.mgrid[y0:y1, x0:x1]
-            keep[y0:y1, x0:x1] = np.minimum(keep[y0:y1, x0:x1], smooth(8, long - 2, np.hypot(gx - c[0], gy - c[1]) * s))
 
         # a street and the road past its gate end a few studs apart: joined, or the gate would cut the way
         flat_ends = [(np.float32(r["pts"][k]), i) for i, r in enumerate(roads) for k in (0, -1)]
@@ -664,7 +686,7 @@ class Painter:
                     slim[(i, k)] = max(meets) / r["w"]
 
         def draw(kinds, extra, colour, alpha, col):
-            m = np.zeros((self.H, self.W), np.uint8)
+            m, tips = np.zeros((self.H, self.W), np.uint8), np.zeros((self.H, self.W), np.uint8)
             for a, b in joins if "way" in kinds else ():
                 cv2.line(m, *[tuple(int(v) for v in np.round(q * 16)) for q in self.px([a, b])], 255,
                          max(1, round((17 + extra) / s)), cv2.LINE_AA, 4)
@@ -691,13 +713,15 @@ class Painter:
                     for start, end, tip in ((a, 0, slim.get((index, 0), 0.15)), (b, d[-1], slim.get((index, -1), 0.15))):
                         for k in range(10) if start != end else ():
                             t = start + (end - start) * np.array([k, k + 1]) / 10
-                            cv2.polylines(m, [np.round(self.px(on(t)) * 16).astype(np.int32)], False, 255,
+                            shown = 255 if tip > 0.15 else int(255 * (1 - (k + 0.5) / 10))
+                            cv2.polylines(tips, [np.round(self.px(on(t)) * 16).astype(np.int32)], False, shown,
                                           max(1, round(w * (1 - (1 - tip) * (k + 1) / 10) / s)), cv2.LINE_AA, 4)
                 else:
                     lines = [p]
                 for q in lines:
                     cv2.polylines(m, [np.round(self.px(q) * 16).astype(np.int32)], False, 255, max(1, round(w / s)), cv2.LINE_AA, 4)
-            a = (m.astype(np.float32) / 255 * alpha * keep)[..., None] * where
+            m = np.maximum(m, tips)
+            a = (m.astype(np.float32) / 255 * alpha)[..., None] * where
             c = rgb(colour)
             if extra == 0 and "road" in kinds:
                 c = c * tone * (1 - gate) + rgb("#CDBE9C") * gate
