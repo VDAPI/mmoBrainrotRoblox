@@ -9021,6 +9021,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (świat): `TerrainLayers`, `RegionTerrain` i pozostałe moduły terenu mają `--!native` (wątek lagów); sumy kontrolne bez zmian.
 - Miasto R32–R34 połączone z paczką świata: limity `city.shell` 6050 -> 6070 i punktu targu na telefonie (siatki 9310, cienie 6810), bo obie paczki się sumują.
 
+## Miasto R35 (2026-12-25): towary przed domami
+- 4 modele `city_wares_{cloth,veg,pottery,spices}_01` (art `towary` v2) stoją w miejscach zestawów przy drzwiach (`TownGen/Doors`): na Kupieckiej, Młyńskiej (wschód) i Turniejowej zawsze, na innych głównych ulicach w połowie miejsc, po kolei. Kwiaciarnia na pustej stronie Kupieckiej. Limity `townperf` i `city.shell` +0,1–0,8%.
+- Miasto R36: Neon w Robloksie wzmacnia zieleń ok. 1,6 raza (kadry z gry 815), dlatego ciepłe światła maluje się z mniejszą zielenią (`KitPaint.WARM_GREEN`), a nie zmienia kolorów w każdym modelu.
 ## 2026-12-24 postac R18: Złoty Gryf, Kupiecki juk, ładowanie tekstur efektów
 - Rzędy `mountskin_griffin_gold` (v4) i `mountskin_dapple` (v3) wchodzą jak w R17: te same nazwy modeli i kości, do importu stary rząd, bez kodu.
   Ikony `<id>_b` w `ui_shop_12.png` (nadal bez id, jeszcze nie wgrywać).
@@ -9037,3 +9040,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (lagi): materiał strojów dalej niż `Config.Cloth.midFrom` / `farFrom` studów buja się `midRate` / `farRate` razy na sekundę zamiast co klatkę.
 - 2026-12-25 (lagi): minimapa zostaje jak była (chowanie kawałków szkicu poza tarczą wycofane: `ui_ab.luau` nie pokazał kosztu tarczy); tylko strzałka gracza obraca się co cały stopień. Zegar przełącznika PvP chodzi tylko w czasie przełączania, a materiał stroju stojącej postaci buja się `Config.Cloth.calmRate` razy na sekundę.
 - 2026-12-25 (lagi, po profilu jaskini na 815): trzecia łatka Fusion (`Animation/ExternalTime`): zegar sprężyny lub tweena w spoczynku nie jest liczony. `ClothController` co klatkę ogląda tylko postacie przy kamerze (lista co 0,25 s), `TownFxController` tylko bliskie koła i śmigi, a wybór pod kursorem przy nieruchomej myszy i kamerze liczy się co 0,2 s zamiast 0,05 s.
+- 2026-12-25 (lagi, test pamięci na 815): instancja, która wychodzi ze streamingu, traci rodzica, a potem wraca ta sama, z tym, co klient do niej włożył. Kontroler, który ją zapomina, sprząta po sobie przez `client/Util/Streamed.untilGone`. `TownFxController` oddaje wtedy częściom ich własny wygląd, żeby po powrocie nie brał chwilowego koloru za podstawowy.
+- 2026-12-25 (lagi, po pomiarze b4d0fb1e): Fusion co klatkę obchodzi tylko zegary odczytane od ostatniej zmiany (`ExternalTime._read` woła `Stopwatch`), nie wszystkie. Migotanie ognia i połysk wody w `TownFxController` idą 15 razy na sekundę. Potwór, którego nie widać w ruchu (`animated`), jest sprawdzany co 0,2 s.
+- Miasto R36: wykończone boki domów to +0,8% trójkątów miasta (2 884 000 -> 2 910 000), bez nowych siatek i cieni; limit w `townperf.spec` podniesiony o tyle, na targu o 0,2% (telefon) i 1,1% (komputer).

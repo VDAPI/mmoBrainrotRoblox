@@ -18,6 +18,7 @@ local Workspace = game:GetService("Workspace")
 local DayCycle = require(ReplicatedStorage.Shared.Logic.DayCycle)
 local FieldWatch = require(ReplicatedStorage.Shared.Logic.FieldWatch)
 local LightBudget = require(script.Parent.Parent.Util.LightBudget)
+local Streamed = require(script.Parent.Parent.Util.Streamed)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
 
@@ -144,7 +145,7 @@ local function track(model: Model)
 		light = nil,
 	}
 	tracked[id] = t
-	model:GetAttributeChangedSignal("WatchAlarm"):Connect(function()
+	local alarm = model:GetAttributeChangedSignal("WatchAlarm"):Connect(function()
 		local at = model:GetAttribute("WatchAlarm")
 		local where = model:GetAttribute("WatchAlarmAt")
 		if type(at) == "number" and typeof(where) == "Vector3" and Workspace:GetServerTimeNow() - at < FRESH then
@@ -152,7 +153,7 @@ local function track(model: Model)
 			t.lookUntil = os.clock() + RULES.alarmLook
 		end
 	end)
-	model:GetAttributeChangedSignal("WatchShoutAt"):Connect(function()
+	local shout = model:GetAttributeChangedSignal("WatchShoutAt"):Connect(function()
 		local at = model:GetAttribute("WatchShoutAt")
 		local key = model:GetAttribute("WatchShout")
 		if type(at) ~= "number" or type(key) ~= "string" or Workspace:GetServerTimeNow() - at >= FRESH then
@@ -160,9 +161,9 @@ local function track(model: Model)
 		end
 		FieldWatchController.Shout(t, key)
 	end)
-	model.AncestryChanged:Connect(function()
-		if not model:IsDescendantOf(Workspace) then
-			dropLight(t)
+	Streamed.untilGone(model, { alarm, shout }, function()
+		dropLight(t)
+		if tracked[id] == t then
 			tracked[id] = nil
 		end
 	end)

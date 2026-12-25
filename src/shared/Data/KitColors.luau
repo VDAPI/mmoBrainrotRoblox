@@ -213,7 +213,7 @@ return table.freeze({
 		nar_tynk = "#CFC7B6",
 		nar_zloto = "#C9A050",
 	}),
-	city_corner_lt_01 = table.freeze({ -- lzejsze dom_narozny.glb
+	city_corner_lt_01 = table.freeze({ -- domy-boki v3_city_corner_lt_01.glb
 		nar_belki = "#3B2A1F",
 		nar_brud = "#857A6A",
 		nar_dachowka = "#4B3A35",
@@ -1133,7 +1133,7 @@ return table.freeze({
 		pat_tynk = "#CFC7B6",
 		pat_zloto = "#C9A050",
 	}),
-	city_patrician_lt_01 = table.freeze({ -- lzejsze dom_patrycjusz.glb
+	city_patrician_lt_01 = table.freeze({ -- domy-boki v3_city_patrician_lt_01.glb
 		pat_belki = "#3B2A1F",
 		pat_brud = "#857A6A",
 		pat_dach = "#323844",
@@ -2054,7 +2054,7 @@ return table.freeze({
 		t2f_tynk = "#CFB27A",
 		t2f_tynk_brud = "#AA9264",
 	}),
-	city_townhouse_2f_lt_01 = table.freeze({ -- lzejsze dom_2f.glb
+	city_townhouse_2f_lt_01 = table.freeze({ -- domy-boki v3_city_townhouse_2f_lt_01.glb
 		t2f_belki = "#3B2A1F",
 		t2f_dachowka = "#5C3E36",
 		t2f_kamien = "#918F8A",
@@ -2083,7 +2083,7 @@ return table.freeze({
 		t3f_tynk = "#D8CCAE",
 		t3f_tynk_brud = "#B1A78F",
 	}),
-	city_townhouse_3f_lt_01 = table.freeze({ -- lzejsze dom_3f.glb
+	city_townhouse_3f_lt_01 = table.freeze({ -- domy-boki v3_city_townhouse_3f_lt_01.glb
 		t3f_belki = "#3B2A1F",
 		t3f_dachowka = "#3A424F",
 		t3f_kamien = "#918F8A",
@@ -2112,7 +2112,7 @@ return table.freeze({
 		tnw_tynk_brud = "#7E868B",
 		tnw_zloto = "#D9B44A",
 	}),
-	city_townhouse_narrow_lt_01 = table.freeze({ -- lzejsze dom_waska.glb
+	city_townhouse_narrow_lt_01 = table.freeze({ -- domy-boki v3_city_townhouse_narrow_lt_01.glb
 		tnw_belki = "#3B2A1F",
 		tnw_dachowka = "#4B3A35",
 		tnw_kamien = "#918F8A",
@@ -2255,6 +2255,37 @@ return table.freeze({
 		basz_tarcza_nieb = "#2F4652",
 		basz_zar_ciemny = "#E0662A",
 		basz_zelazo = "#3A3B40",
+	}),
+	city_wares_cloth_01 = table.freeze({ -- towary v2_cloth.glb
+		twr_cloth_czerwien = "#843F37",
+		twr_cloth_deski = "#6A5139",
+		twr_cloth_granat = "#2A3448",
+		twr_cloth_krem = "#C2B596",
+		twr_cloth_ochra = "#A08340",
+		twr_cloth_zielen = "#4A6644",
+	}),
+	city_wares_pottery_01 = table.freeze({ -- towary v2_pottery.glb
+		twr_pottery_belki = "#3B2A1F",
+		twr_pottery_deski = "#6A5139",
+		twr_pottery_glina = "#96583F",
+		twr_pottery_kremowa = "#C2B596",
+		twr_pottery_szkliwo = "#3F6468",
+	}),
+	city_wares_spices_01 = table.freeze({ -- towary v2_spices.glb
+		twr_spices_deski = "#6A5139",
+		twr_spices_kurkuma = "#A17F3A",
+		twr_spices_lawenda = "#6B5688",
+		twr_spices_lisc = "#46683A",
+		twr_spices_papryka = "#7E392C",
+		twr_spices_worek = "#8F8267",
+	}),
+	city_wares_veg_01 = table.freeze({ -- towary v2_veg.glb
+		twr_veg_belki = "#3B2A1F",
+		twr_veg_deski = "#6A5139",
+		twr_veg_dynia = "#A5632E",
+		twr_veg_jablka = "#8C3A33",
+		twr_veg_rzepa = "#C2B08C",
+		twr_veg_zielenina = "#5F7F48",
 	}),
 	city_watergate_01 = table.freeze({ -- brama-wodna v3.glb
 		wod_dach = "#343B47",

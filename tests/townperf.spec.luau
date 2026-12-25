@@ -23,14 +23,16 @@ local BUDGETS: { [string]: Budget } = {
 	-- R32: tris 2.83M -> 2.84M: flower clumps instead of blocks in the townhouses' window boxes, two more houses
 	-- R33: tris 2.84M -> 2.85M: 26 signs on the townhouses; R34: the inn's second garden, one light and a dozen boxes
 	-- 2026-12-24: the meadow beyond the Merchant Gate (Data/Town/merchantMeadow), about 10K triangles; no point's sum moves
-	city = { parts = 39600, meshes = 26700, tris = 2861000, shadows = 14300, collide = 9000, lights = 495 },
+	-- R35: tris 2.861M -> 2.88M: the merchants' goods on the main streets, about 1.1K each, only within the near radius
+	-- R36: tris +0.8% (2.91M): stone frames, shutters and quoins on the sides and backs of the townhouses, no new mesh
+	city = { parts = 39600, meshes = 26720, tris = 2910000, shadows = 14300, collide = 9000, lights = 495 },
 	-- miasto R31 (2026-12-24): the new scenes on the Rynek and the sets by the doors, +200 bodies and +50 shadows round one
 	-- point (the targ)
 	-- R32: the terrace wall round the cathedral's hill (8 meshes a piece), +1% round the targ
 	-- (2026-12-25, with the world package merged in: 9307 meshes and 6804 shadows round the targ)
-	low = { parts = 20900, meshes = 9310, tris = 1570000, shadows = 6810, collide = 7880, lights = 245 },
+	low = { parts = 20900, meshes = 9310, tris = 1573000, shadows = 6810, collide = 7900, lights = 245 },
 	-- R32: the second barge's lantern on the canal (lights 306 -> 307)
-	high = { parts = 22400, meshes = 10900, tris = 1670000, shadows = 7450, collide = 7880, lights = 309 },
+	high = { parts = 22400, meshes = 10900, tris = 1688000, shadows = 7450, collide = 7900, lights = 309 },
 }
 
 local items = TownCells.items()

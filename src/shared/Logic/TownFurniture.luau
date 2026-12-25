@@ -81,6 +81,8 @@ TownFurniture.SCENES = table.freeze({
 	{ "oldLinden", 293, 221, 90 },
 	-- R34 (the critic: "the Inn's street has no inn"): the inn's second garden on Karczemna's bare side
 	{ "innGarden", 333, 137, 270 },
+	-- R35 (the critic: "few goods on Kupiecka"): a flower shop on its bare south side
+	{ "flowerShop", 322, 73, 0 },
 }) :: { any }
 
 local function round1(v: number): number

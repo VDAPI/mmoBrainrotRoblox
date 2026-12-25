@@ -401,6 +401,10 @@ Kit.NEAR = table.freeze({
 	["prop:doorPots"] = true,
 	["prop:doorBarrel"] = true,
 	["prop:doorCrates"] = true,
+	["prop:waresCloth"] = true,
+	["prop:waresVeg"] = true,
+	["prop:waresPottery"] = true,
+	["prop:waresSpices"] = true,
 	["prop:edgeTuftB"] = true,
 	["prop:edgeTuftC"] = true,
 	["prop:barrel"] = true,
@@ -1041,6 +1045,11 @@ Kit.slots = {
 	["prop:doorPots"] = filler("city_door_pots_01", 3.03, { -0.176, -0.024 }, 0),
 	["prop:doorBarrel"] = filler("city_door_barrel_01", 3.71, { 0.087, 0.119 }, 0),
 	["prop:doorCrates"] = filler("city_door_crates_01", 1.98, { 0.006, 0 }, 0),
+	-- miasto R35: the merchants' goods under the townhouses' windows on the main streets (Logic/TownGen/Doors)
+	["prop:waresCloth"] = filler("city_wares_cloth_01", 2.24, { -0.003, 0.131 }, 0),
+	["prop:waresVeg"] = filler("city_wares_veg_01", 2.03, { 0.035, 0.112 }, 0),
+	["prop:waresPottery"] = filler("city_wares_pottery_01", 2.28, { -0.022, 0.101 }, 0),
+	["prop:waresSpices"] = filler("city_wares_spices_01", 2.22, { -0.048, 0.104 }, 0),
 	-- miasto R33: the trades' signs on the townhouses' fronts (Logic/TownGen/HouseSigns): the pivot under the wall plate,
 	-- the wall in the slot's z 0
 	["prop:shopBeer"] = filler("city_shopsign_beer_01", 3.575, { 0, -1.474 }, 0),

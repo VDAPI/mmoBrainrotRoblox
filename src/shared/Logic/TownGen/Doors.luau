@@ -4,6 +4,8 @@
 -- free (SPOTS, read off the models). By rule from the lots alone, after everything else: a set yields to the lamps,
 -- signs, NPCs, furniture, other buildings and the roadway. A kit slot "prop:door<Kind>" on the client's near level
 -- (Data/Kit.NEAR), its solid box the generator's (Kit.KEEP_PIECES). Pure.
+-- miasto R35 (2026-12-25, art/zespol/miasto/towary v2; the critic: "few goods on Kupiecka"): on a main street the
+-- merchants' goods stand there instead (WARES).
 
 local Blueprint = require("./Blueprint")
 local Furniture = require("./Furniture")
@@ -29,9 +31,13 @@ local Doors = {}
 Doors.CHANCE = 0.85 -- of a free spot getting a set
 Doors.BACK = 1.1 -- the wall's plane behind a set's pivot (the art's)
 Doors.R = 2.6
+Doors.GOODS = { kupiecka = 1, mlynskaWsch = 1, turniejowa = 1 } :: { [string]: number } -- the share with goods; OTHER
+Doors.OTHER = 0.5 -- on the other main streets
+Doors.MAIN = 8 -- the farthest a set with goods stands from its main street's edge
 Doors.LEVEL = 0.6 -- the most the ground varies under a set
 
 local LOW = { "bench", "crates", "pots" } -- under a window
+local WARES = { "cloth", "veg", "pottery", "spices" } -- on the main streets
 local ALL = { "bench", "crates", "pots", "barrel", "wood" }
 Doors.SPOTS = table.freeze({
 	city_cottage_03 = { { x = 0.42, wall = 5.66, kinds = ALL } },
@@ -51,11 +57,17 @@ local BOXES: { [string]: { { number } } } = {
 	pots = { { -0.55, 0.3, 0.75, 2.9, 1.4, 1.5 } },
 	barrel = { { 0, 0.15, 1.1, 3.4, 1.8, 2.2 } },
 	crates = { { -1.15, 0.05, 0.75, 2.05, 2.1, 1.5 } },
+	cloth = { { 0, 0.2, 0.85, 4.4, 1.7, 1.7 } },
+	veg = { { 0, 0.1, 0.75, 4.4, 1.7, 1.5 } },
+	pottery = { { 0, 0.15, 0.8, 4.4, 1.8, 1.6 } },
+	spices = { { 0, 0.1, 0.6, 4.4, 1.8, 1.2 } },
 }
 
--- "bench" -> "prop:doorBench"
+-- "bench" -> "prop:doorBench", "cloth" -> "prop:waresCloth"
 function Doors.key(kind: string): string
-	return "prop:door" .. string.upper(string.sub(kind, 1, 1)) .. string.sub(kind, 2)
+	return (if table.find(WARES, kind) then "prop:wares" else "prop:door")
+		.. string.upper(string.sub(kind, 1, 1))
+		.. string.sub(kind, 2)
 end
 
 export type Set = { lot: string, kind: string, x: number, z: number, rot: number }
@@ -79,6 +91,7 @@ function Doors.place(city: any, ground: Ground): { Set }
 	end
 	local out: { Set } = {}
 	local last = ""
+	local sold = 0
 	for _, lot in city.lots do
 		local W, D = LotPads.footprint(lot)
 		local choice = KitPick.pick(LotPads.kitKey(lot), "city", lot.x, lot.z, D, W)
@@ -95,16 +108,23 @@ function Doors.place(city: any, ground: Ground): { Set }
 		end
 		local rng = Rng.new(Rng.seedOf(`door:{lot.id}`))
 		for _, spot in spots do
-			local kinds = spot.kinds
-			local kind = kinds[Rng.int(rng, 1, #kinds)]
-			if kind == last then
-				kind = kinds[table.find(kinds, kind) :: number % #kinds + 1]
-			end
-			local go = Rng.chance(rng, Doors.CHANCE)
+			local kinds, goods = spot.kinds, false
 			-- the front is flush with the slot's (KitSeat.houseFit), local -Z to the street, its right (seen from there) -X
 			local lx = -spot.x * scale * stretch
 			local lz = -D / 2 - (spot.wall - foot[2] / 2) * scale - Doors.BACK
 			local x, z = at(lx, lz)
+			for _, street in city.streets do
+				if street.kind == "main" and TownGeom.lineDist(street.pts, x, z) <= street.w / 2 + Doors.MAIN then
+					goods = goods or Rng.chance(rng, Doors.GOODS[street.id] or Doors.OTHER)
+				end
+			end
+			-- the goods in turn, so no two neighbours sell the same
+			kinds = if goods then WARES else kinds
+			local kind = if goods then WARES[sold % #WARES + 1] else kinds[Rng.int(rng, 1, #kinds)]
+			if kind == last then
+				kind = kinds[table.find(kinds, kind) :: number % #kinds + 1]
+			end
+			local go = Rng.chance(rng, if goods then 1 else Doors.CHANCE)
 			local free = go
 			for _, p in points do
 				free = free and (x - p[1]) ^ 2 + (z - p[2]) ^ 2 >= p[3] ^ 2
@@ -134,6 +154,7 @@ function Doors.place(city: any, ground: Ground): { Set }
 			end
 			if free and high - low <= Doors.LEVEL then
 				last = kind
+				sold += if goods then 1 else 0
 				table.insert(out, { lot = lot.id, kind = kind, x = x, z = z, rot = lot.rot })
 				table.insert(points, { x, z, 5 })
 			end

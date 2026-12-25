@@ -18754,6 +18754,12 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
   (dotąd za bramą miasta była próżnia). `/rebuild` odmawia w trakcie budowy w tle. Węzły i postacie nowej mapy stawiane po trochu.
 - Log: „background <krok>: X s of work + Y s of waiting…” (`World/BuildClock`, `WorldPerf.workLine`). Testy `steps.spec`, `buildpace.spec`. Bez Studio.
 
+## Miasto R35 (2026-12-25)
+- Towary przed kamienicami (`TownGen/Doors`, `Data/Kit`, `KitColors`), druga kwiaciarnia (`TownFurniture.SCENES`). 4 GLB w `art/zespol/miasto/do_importu`.
+
+## Miasto R36 (2026-12-25): boki domów, cieplejsze światła
+- Pięć domów (`city_corner/patrician/townhouse_2f/3f/narrow_lt_01`, art `domy-boki` v3) ma wykończone boki i tyły parteru: bonie, cokół, gzyms, okna z okiennicami, drzwi z ościeżem. Import podmienia modele o tych samych nazwach.
+- `Logic/KitPaint.tone`: ciepły Neon (ogień, latarnie) dostaje 0,65 zieleni, bo w grze świecił cytrynowo; to samo dla latarni w `Util/BlueprintBuild`, okna nocą `#F07A48` (`Data/MapLooks`). Test `kitpaint.spec`.
 ## 2026-12-24 postac R18: Złoty Gryf i Kupiecki juk w grze, ślady bez kwadratów
 - `art/mounts/gear` (2 pliki), `tools/mountgear` (`gryf_*.py`, `kon_kupiec.py`, `kon_baza.py`, `lew_baza.py`: pasek strzemienia jako metoda),
   `Data/Cosmetics` (kolory, światło latarni), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`, `Logic/WornLights`, `Util/{WornLight,MountGear}`.
@@ -18769,3 +18775,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Lagi, 2026-12-25: praca bez potrzeby (profil jaskini na 815)
 - `Animation/ExternalTime` w paczce Fusion (pilnuje `tests/fusionpatch.spec`), `ClothController`, `TownFxController`, `TargetController.hoverStep`, `UI/HudAnchors`. Bez pomiaru w Studio.
+
+## Lagi, 2026-12-25: wyciek przy streamingu
+- `Util/Streamed` (`tests/streamed.spec`), `QuestAnchorController`, `BossGateController`, `FieldWatchController`, `NpcAnimController`, `GatherController`, `TownFxController`. Bez Studio.
+- Po pomiarze b4d0fb1e: `Animation/ExternalTime` i `Stopwatch` (paczka Fusion), `TownFxController.animateGlimmer`, `AnimationController.step` (`REST_EVERY`). Bez pomiaru w Studio.

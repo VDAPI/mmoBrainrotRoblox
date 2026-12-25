@@ -44,6 +44,7 @@ local Cinematic = require(script.Parent.Parent.Vfx.Cinematic)
 local Library = require(script.Parent.Parent.Vfx.Library)
 local SgKit = require(script.Parent.Parent.Vfx.SgKit)
 local State = require(script.Parent.Parent.UI.State)
+local Streamed = require(script.Parent.Parent.Util.Streamed)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Textures = require(script.Parent.Parent.Vfx.Textures)
@@ -90,6 +91,7 @@ type GateFx = {
 	plate: TextLabel?,
 	nextRoar: number,
 	alive: boolean,
+	made: { Instance }, -- everything put into the gate's model here
 }
 
 local gates: { [Model]: GateFx } = {}
@@ -202,6 +204,7 @@ local function fire(fx: GateFx, at: Attachment)
 		Textures.plainParticle(flame)
 	end
 	flame.Parent = at
+	table.insert(fx.made, flame)
 	local embers = Instance.new("ParticleEmitter")
 	embers.Name = "GateEmbers"
 	embers.Color = ColorSequence.new(tint:Lerp(Color3.new(1, 1, 1), 0.5))
@@ -218,6 +221,7 @@ local function fire(fx: GateFx, at: Attachment)
 		Textures.plainParticle(embers)
 	end
 	embers.Parent = at
+	table.insert(fx.made, embers)
 	local entry: Fire = { light = nil, base = 1.8 }
 	if not low() then
 		local l = Instance.new("PointLight")
@@ -227,6 +231,7 @@ local function fire(fx: GateFx, at: Attachment)
 		l.Brightness = entry.base
 		l.Shadows = false
 		l.Parent = at
+		table.insert(fx.made, l)
 		entry.light = l
 	end
 	table.insert(fx.fires, entry)
@@ -442,7 +447,9 @@ decorate = function(instance: Instance)
 		plate = nil,
 		nextRoar = os.clock() + 6,
 		alive = true,
+		made = { folder, doorLight },
 	}
+	table.insert(fx.made, fx.drone)
 	for i, spec in gate.emitters do
 		emitter(fx, folder, spec, i)
 	end
@@ -454,17 +461,18 @@ decorate = function(instance: Instance)
 	circle(fx, folder)
 	plate(fx, folder)
 	for _, spec in gate.loops do
-		table.insert(fx.loops, { sound = loop(door, spec.id, spec.pitch), volume = spec.volume })
+		local sound = loop(door, spec.id, spec.pitch)
+		table.insert(fx.loops, { sound = sound, volume = spec.volume })
+		table.insert(fx.made, sound)
 	end
 	gates[model] = fx
-	model.Destroying:Connect(function()
+	Streamed.untilGone(model, {}, function()
 		fx.alive = false
-		gates[model] = nil
-	end)
-	model.AncestryChanged:Connect(function()
-		if not model:IsDescendantOf(game) then
-			fx.alive = false
+		if gates[model] == fx then
 			gates[model] = nil
+		end
+		for _, item in fx.made do
+			item:Destroy()
 		end
 	end)
 end

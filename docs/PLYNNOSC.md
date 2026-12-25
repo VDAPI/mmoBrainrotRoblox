@@ -13,7 +13,7 @@ Zasady:
 - `Computed`, który oddaje świeżą tabelę, zawsze znaczy „zmiana”. Oddawaj liczbę, napis, kolor albo tę samą zamrożoną tabelę.
 - Zegar w UI nie bije, gdy nie ma czego odliczać.
 - Ruch, którego nie widać (za kamerą, daleko), liczy się rzadziej: `Config.MonsterLook.beat`, `Config.Graphics.levels.*.npcRate`.
-- Fusion w `Packages/` ma trzy nasze łatki (`Memory/whichLivesLonger`, `Animation/Spring`, `Animation/ExternalTime`). Po `wally install` padnie `fusionpatch.spec`: przywróć je
+- Fusion w `Packages/` ma trzy nasze łatki (`Memory/whichLivesLonger`, `Animation/Spring`, `Animation/ExternalTime` ze `Stopwatch`). Po `wally install` padnie `fusionpatch.spec`: przywróć je
   z gita. Przy ręcznym przenoszeniu kodu do Studio przenoś też `Packages/`.
 
 Pomiar w Play: `tools/diag/client_stats.luau` (klient), `script_profile.luau` (serwer), `physics_ab.luau` (klient), `physics_server.luau` (serwer).
