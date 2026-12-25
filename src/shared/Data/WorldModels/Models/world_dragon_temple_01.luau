@@ -6,8 +6,8 @@
 return {
 	model = "world_dragon_temple_01",
 	box = { min = { -52.05, -96.96, -4.2 }, max = { 51.27, 47.3, 77 } },
-	tris = 30097,
-	meshMax = 4151,
+	tris = 30063,
+	meshMax = 4095,
 	colors = {
 		["Swiatynia_braz"] = "#4F8A78",
 		["Swiatynia_dz_braz"] = "#4F8A78",
