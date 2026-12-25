@@ -118,7 +118,6 @@ local FOOTER_ROLES: { [string]: boolean } = {
 	reqLevel = true,
 	ilvl = true,
 	rerollCount = true,
-	transmog = true,
 	value = true,
 	price = true,
 	sellFor = true,

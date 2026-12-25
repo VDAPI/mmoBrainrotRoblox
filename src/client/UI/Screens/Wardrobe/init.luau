@@ -4,7 +4,7 @@
 -- over the board (a phone: icons left of it). This file puts the parts together; Model knows and does everything:
 --   Depts    the five departments (Cosmetics.groups)      Shelf   the kinds, the class filter, the tiles, the mounts
 --   Preview  the figure, pet or mount in the view         Picked  the card: name, (i), lines, Buy / Put on / Take off
---   Sets     the five saved sets (Wardrobe+)              WardrobeTransmog  the looks of weapons (S154)
+--   Sets     the five saved sets (Wardrobe+)
 -- UI/WardrobeStart picks the first kind and the tried-on thing when another window opens the wardrobe. Every part
 -- stands where Logic/GearLayout.wardrobe puts it in the window's own size (UI/ViewSize). It gives back Window.Parts:
 -- the balance with "+" in the title bar, the scene without a padding, the window's own scale on a small PC screen

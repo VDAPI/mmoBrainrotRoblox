@@ -1,8 +1,8 @@
 {
   "counts": {"areas":38,"arena":28,"blessings":25,"bonuses":63,"bosses":4,"caves":12,"classes":4,"classlooks":16,"cosmetics":280,"crafting":567,"elements":4,"fish":6,"gather":16,"icons":91,"items":1053,"maps":22,"mapsearch":221,"mechanics":100,"monsters":50,"mounts":25,"npcs":96,"portals":32,"premium":25,"progression":100,"quests":116,"rankings":11,"rarities":5,"recipes":57,"search":1630,"shops":16,"skills":151,"stats":39,"titles":184,"upgrade":35},
-  "dataCommit": "14c8920a0",
-  "dataDate": "2026-12-25T04:47:14+00:00",
-  "dataHash": "3d7f0df8",
+  "dataCommit": "2139d57ee",
+  "dataDate": "2026-12-25T08:08:49+00:00",
+  "dataHash": "a7c31c7f",
   "features": {"areaProfiles":true,"arena":true,"fightSim":true,"itemIconAtlas":true,"itemIcons":true,"itemValue":true,"leaderboards":true,"scheduledEvents":true,"sideQuests":true,"skillMotions":true,"tooltipModel":true,"worldEvents":true},
   "rolls": 100000,
   "schemaVersion": 1

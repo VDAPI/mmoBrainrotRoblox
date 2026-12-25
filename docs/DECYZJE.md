@@ -9050,3 +9050,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   importu stary rząd, bez kodu. W danych zmienia się tylko zieleń Barw Łąk (`#4E7A34` -> `#50633A`, wełna z nowej derki).
 - Ikony `<id>_b` w `ui_shop_12.png` (pola 6-8, arkusz nadal bez id). `import_ui.py` dokłada nowe klucze za ostatnim zajętym polem, czyli do
   wgranego `ui_shop_13.png`: pola 709-711 wpisane do `ui_art.json` przed importem, następne nowe ikony tak samo od 712, póki 12 nie ma id.
+
+## 2026-12-25 postac: bez wyglądów broni
+- Właściciel usunął wyglądy przedmiotów (transmog S154: kowal, garderoba, kolekcja, komendy). Wpisy **S154** wyżej są nieaktualne; przedmiot
+  rysuje się zawsze własnym modelem. Zostają kosmetyki `weapon` (poświata, cząsteczki, sygnatury) i aury.
+- Stary zapis: `AccountSchema.migrate` przy każdym wczytaniu usuwa `account.transmog` i `tm` z przedmiotów (bez kroku schematu); `tm` z poczty
+  albo aukcji sprzed zmiany nikt nie czyta. Bez zwrotów (gra w testach).

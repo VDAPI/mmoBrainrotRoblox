@@ -302,11 +302,6 @@ cmd("items", "rerollstate", { str("where") })
 -- S160k: "Change effect" of an equipped (slot) or backpack (index) item without the smith's distance (effect number in
 -- the item's fx list; "pay" like the smith, "free" without the cost).
 cmd("items", "rerollfx", { str("where"), int("effect", 1, 4), enum("mode", { "pay", "free" }, true, "pay") })
--- S154: item looks: puts a look of the collection on an equipped (slot) or backpack (index) item without the smith's
--- distance ("clear" takes it off; "free" without the cost); /transmoglooks unlocks every look, empties the collection
--- or lists the counts per type.
-cmd("items", "transmog", { str("where"), str("look"), enum("mode", { "pay", "free" }, true, "pay") })
-cmd("items", "transmoglooks", { enum("mode", { "list", "all", "clear" }, true, "list") })
 
 -- World
 cmd("world", "tp", { str("target"), str("a", true), str("b", true) })

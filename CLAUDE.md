@@ -70,7 +70,7 @@ przedmiotów czyta STATY); odstępstwa idą do `docs/DECYZJE.md`, a kontrakt pop
   model broni / ikona PNG, grafika UI, atak bossa, portal, karta mapy, teren / jaskinia, quest poboczny, umiejętność
   (animacja, przełom, okno, pula broni, leczenie, kanał, wiązka), szkoły klas (Ogień, Lód, Kusza, Kapłan), ścieżka / węzeł,
   łup i kryjówka Elity II, zlecenia, rozmowy, fabuła, NPC od questu, pora roku, okno / kolor UI, podsumowanie walki,
-  podgląd ruchu, dźwięk, tytuł, produkt premium, przepustka, changelog, transmog, samouczek, boss świata, osiągnięcie,
+  podgląd ruchu, dźwięk, tytuł, produkt premium, przepustka, changelog, samouczek, boss świata, osiągnięcie,
   funkcja między serwerami, strój warstwowy. Nowy przepis dopisuj tam, nie tutaj.
 
 ## Typy Fusion

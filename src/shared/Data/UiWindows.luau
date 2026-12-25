@@ -77,9 +77,8 @@ UiWindows.list = table.freeze({
 		"UI/Screens/Wardrobe/Shelf.luau",
 		"UI/Screens/Wardrobe/Picked.luau",
 		"UI/Screens/Wardrobe/Sets.luau",
-		"UI/Screens/WardrobeTransmog.luau",
 		"UI/Components/LookTile.luau",
-	}), -- S154: the weapon looks tab
+	}),
 	look = win("S136", "paper", { "UI/Screens/LookWindow.luau" }),
 	pet = win("S136", "paper", { "UI/Screens/PetWindow.luau" }), -- owner 2026-12-15: pet levels (PetController)
 	fightlog = win("S136", "paper", { "UI/Screens/FightLogWindow.luau" }),
