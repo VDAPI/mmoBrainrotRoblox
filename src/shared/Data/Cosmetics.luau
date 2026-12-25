@@ -2530,7 +2530,7 @@ local KINDS: { Kind } = {
 }
 
 -- Wardrobe groups (S123): two-level tabs, every kind in exactly one group (tests/cosmetics2.spec). Mock-up R03: the
--- outfit, the effects, the companions, the marks and the gestures (the wardrobe adds "weapon looks" to the first).
+-- outfit, the effects, the companions, the marks and the gestures.
 export type Group = { id: string, kinds: { Kind } }
 local GROUPS: { Group } = {
 	{ id = "look", kinds = { "outfit", "dye", "look" } },

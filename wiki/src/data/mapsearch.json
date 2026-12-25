@@ -1,7 +1,7 @@
 {
   "en": [
     {"id":"healer","kind":"npc","map":"city","texts":["Healer Hedwiga","Healer","Potions","Shop","Potions","potion potions elixir health mana energy","Heal me","heal healer health potions"],"x":-125,"z":113.8},
-    {"id":"blacksmith","kind":"npc","map":"city","texts":["Blacksmith Dorgan","Blacksmith","Upgrades and Essence Dust","Upgrading","smith blacksmith forge upgrade transmute effect look dismantle","Shop","Essence Dust","essence dust upgrade"],"x":-230.5,"z":-399.6},
+    {"id":"blacksmith","kind":"npc","map":"city","texts":["Blacksmith Dorgan","Blacksmith","Upgrades and Essence Dust","Upgrading","smith blacksmith forge upgrade transmute effect dismantle","Shop","Essence Dust","essence dust upgrade"],"x":-230.5,"z":-399.6},
     {"id":"weaponsmith","kind":"npc","map":"city","texts":["Weaponmaster Brannoc","Weaponsmith","Forge weapons","weaponsmith weapon shield quiver forge craft dismantle"],"x":-209.5,"z":-399.6},
     {"id":"armorer","kind":"npc","map":"city","texts":["Armourer Hedda","Armourer","Forge armour","armourer armor armour helmet gloves boots forge craft dismantle"],"x":-230.5,"z":-418.4},
     {"id":"jeweler","kind":"npc","map":"city","texts":["Jeweller Orsino","Jeweller","Forge jewellery","jeweller jeweler necklace ring talisman forge craft dismantle"],"x":-209.5,"z":-418.4},
@@ -152,6 +152,7 @@
     {"id":"swampToad","kind":"monster","map":"meadows","texts":["Bog Toad","Venomous Toad","Mire Queen"],"x":-480,"z":570},
     {"id":"carrionCrow","kind":"monster","map":"meadows","texts":["Carrion Crow","Omen Crow","Blackwing"],"x":-50,"z":-570},
     {"id":"koboldMiner","kind":"monster","map":"meadows","texts":["Kobold Miner","Kobold Foreman","Chief of the Shafts"],"x":150,"z":450},
+    {"id":"smuggler","kind":"monster","map":"coast","texts":["Smuggler","Smuggler Chief","Captain of the Black Flag"],"x":335,"z":226},
     {"id":"brownBear","kind":"monster","map":"meadows","texts":["Brown Bear","Den Bear","Old Shaggy"],"x":630,"z":440},
     {"id":"werewolf","kind":"monster","map":"duskwood","texts":["Werewolf","Bloodmoon Werewolf","Elder Werewolf"],"x":-585,"z":-190},
     {"id":"forestWraith","kind":"monster","map":"duskwood","texts":["Forest Wraith","Mist Wraith","Lady of the Mists"],"x":-170,"z":-465},
@@ -225,7 +226,7 @@
   "limit": 12,
   "pl": [
     {"id":"healer","kind":"npc","map":"city","texts":["Lekarka Hedwiga","Lekarka","Mikstury","Sklep","Mikstury","mikstura mikstury eliksir zdrowie mana energia","Ulecz mnie","leczenie lekarz zdrowie mikstury"],"x":-125,"z":113.8},
-    {"id":"blacksmith","kind":"npc","map":"city","texts":["Kowal Dorgan","Kowal","Ulepszanie i Pył Esencji","Ulepszanie","kowal kuźnia ulepszanie przemiana efekt wygląd rozbijanie","Sklep","Pył Esencji","pył esencji esencja ulepszanie"],"x":-230.5,"z":-399.6},
+    {"id":"blacksmith","kind":"npc","map":"city","texts":["Kowal Dorgan","Kowal","Ulepszanie i Pył Esencji","Ulepszanie","kowal kuźnia ulepszanie przemiana efekt rozbijanie","Sklep","Pył Esencji","pył esencji esencja ulepszanie"],"x":-230.5,"z":-399.6},
     {"id":"weaponsmith","kind":"npc","map":"city","texts":["Mistrz Oręża Brannoc","Mistrz Oręża","Wykuj broń","płatnerz mistrz oręża broń tarcza kołczan wykuwanie kuźnia rozbijanie"],"x":-209.5,"z":-399.6},
     {"id":"armorer","kind":"npc","map":"city","texts":["Zbrojmistrzyni Hedda","Zbrojmistrzyni","Wykuj zbroję","zbrojmistrz zbroja hełm rękawice buty wykuwanie kuźnia rozbijanie"],"x":-230.5,"z":-418.4},
     {"id":"jeweler","kind":"npc","map":"city","texts":["Jubiler Orsino","Jubiler","Wykuj biżuterię","jubiler biżuteria naszyjnik pierścień talizman wykuwanie kuźnia rozbijanie"],"x":-209.5,"z":-418.4},
@@ -376,6 +377,7 @@
     {"id":"swampToad","kind":"monster","map":"meadows","texts":["Bagienna Ropucha","Jadowita Ropucha","Królowa Mokradeł"],"x":-480,"z":570},
     {"id":"carrionCrow","kind":"monster","map":"meadows","texts":["Kruk Padlinożerca","Kruk Wieszcz","Czarne Skrzydło"],"x":-50,"z":-570},
     {"id":"koboldMiner","kind":"monster","map":"meadows","texts":["Kobold Górnik","Kobold Brygadzista","Wódz Szybów"],"x":150,"z":450},
+    {"id":"smuggler","kind":"monster","map":"coast","texts":["Przemytnik","Herszt Przemytników","Kapitan Czarnej Bandery"],"x":335,"z":226},
     {"id":"brownBear","kind":"monster","map":"meadows","texts":["Brunatny Niedźwiedź","Niedźwiedź Gawrowy","Stary Kudłacz"],"x":630,"z":440},
     {"id":"werewolf","kind":"monster","map":"duskwood","texts":["Wilkołak","Wilkołak Krwawej Pełni","Pradawny Wilkołak"],"x":-585,"z":-190},
     {"id":"forestWraith","kind":"monster","map":"duskwood","texts":["Leśna Zjawa","Zjawa Mgieł","Pani Mgieł"],"x":-170,"z":-465},

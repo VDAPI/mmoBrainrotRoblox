@@ -1372,11 +1372,24 @@ function Balance.eliteCadence(classId: string, level: number): number
 	return f.seconds + FightSim.restSeconds(f.hpLost) + Balance.BREAK + Balance.WALK
 end
 
+-- The kinds that live on the coast only (2026-12-25: the shore crab, the smuggler): not the Meadows' usual ones.
+local COAST_ONLY: { [string]: boolean } = {}
+for _, area in Areas.byMap.coast.areas do
+	for _, kind in area.kinds do
+		COAST_ONLY[kind] = true
+	end
+end
+for _, area in Areas.byMap.meadows.areas do
+	for _, kind in area.kinds do
+		COAST_ONLY[kind] = nil
+	end
+end
+
 -- The usual monster kind of a level on the Meadows (for EXP, gold and parts).
 function Balance.kindAt(level: number): string
 	local best, bestMid = "wolf", math.huge
 	for _, def in Monsters.list do
-		if def.region == 1 and not def.passive then
+		if def.region == 1 and not def.passive and not COAST_ONLY[def.id] then
 			if level >= def.levels.min and level <= def.levels.max then
 				local mid = math.abs((def.levels.min + def.levels.max) / 2 - level)
 				if mid < bestMid then

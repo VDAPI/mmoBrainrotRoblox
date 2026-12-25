@@ -1378,9 +1378,7 @@ function TargetController.Start()
 			return
 		end
 		if Keybinds.is(input.KeyCode, "target_next") then
-			local shift = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
-				or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
-			TargetController.CycleTarget(shift)
+			TargetController.CycleTarget(Keybinds.shiftHeld())
 		elseif Keybinds.is(input.KeyCode, "target_clear") then
 			TargetController.Clear()
 		elseif Keybinds.is(input.KeyCode, "attack_target") then

@@ -226,7 +226,6 @@ local M = {
 		"Reroll", -- S134j: bonus reroll at the smith
 		"SkillPools", -- S137: the lock after a weapon pool switch in combat
 		"Returning", -- S153: the returning player's bonus (outside the pace model)
-		"Transmog", -- S154: item looks at the smith (gold and essence; outside the pace model)
 		"ExpReset", -- owner 2026-12-08: the Monk of Oblivion's EXP reset (a gold sink outside the pace model)
 		"ExpFreeze", -- owner 2026-12-10: the Monk of Oblivion's EXP freeze (a gold sink outside the pace model)
 		"Deposit", -- przedmioty/depozyt 2026-12-15: vault upgrades for gold (a gold sink outside the pace model)
@@ -333,6 +332,7 @@ local M = {
 		["Data/Horizons"] = "wygląd", -- W12: the land beyond the edge of a map (client-built ring)
 		["Data/Kit"] = "wygląd", -- W02: asset kit models for the generators' props
 		["Data/KitColors"] = "wygląd", -- miasto R03: colours of the Blender kit models (generated)
+		["Data/KitMarks"] = "wygląd", -- 2026-12-25: marker cubes of the Blender kit models (generated)
 		["Data/Locomotion"] = "wygląd", -- W08: base motion clips of player characters
 		["Data/BodyLooks"] = "wygląd", -- W09: the base body, its scale and the Roblox hairstyles
 		["Data/Sfx"] = "wygląd", -- S111: sound effect keys (ids, volume, pitch, roll-off)
@@ -9085,12 +9085,6 @@ local M = {
 				why = "new boss: the world boss, numbers from the S149 model (Balance.targetsS149): hpMul 7.8 (10 players L99 11.6 min, 20 players 5.8 min, with nodes 10.2 / 5.1), the blows on a Mage L100: fist 0.40 (tank), boulder 0.43, stomp 0.83, spikes 0.73, avalanche 0.71, the shared stone 7.2 Mage HP in all (10 in the circle 0.73, 7 in the circle 1.05), three brands 0.72 / 0.31, the winter 0.90 unless 0.7 % of its HP breaks it (10 players 4.8 s, 5 players 9.6 s), helpers 6 a phase at 95, enrage 13 min, leave at 15 min",
 			},
 		},
-		["Config:Transmog*"] = {
-			{
-				session = "S154",
-				why = "new: item looks at the smith outside the pace model (a look, never power): gold ilvl x goldPerIlvl(ilvl) x 1.5 (the upgrade gold curve: 120 / 608 / 1470 / 3000 at L20 / 45 / 70 / 100, half of +1 on the weapon and below one reroll x1.8), essence by the rarity of the item that gets the look: Unique 2 dust, Heroic 1 shard, Legendary and Mythic 1 crystal, Common none (a sink small next to the band's dismantling); taking a look off is free, a boss look costs the same",
-			},
-		},
 		["Tutorial:FIRST_DROP*"] = {
 			{
 				session = "S155b",
@@ -14180,5 +14174,28 @@ M.reasons["Combat:placeWander"] = {
 		why = "owner (Studio): the camp's wolves stood inside one another; a member strolls 2.5 studs round its own place (Logic/GroupSpots)",
 	},
 }
+
+-- 2026-12-25 (owner: monster kinds and numbers are ours to change, "zeby tylko gierka smigala lepiej")
+do
+	local function add(key: string, why: string)
+		local list = table.clone(M.reasons[key] or {})
+		table.insert(list, { session = "2026-12-25", why = why })
+		M.reasons[key] = list
+	end
+	local kinds =
+		"new kind for the coast, whose places had none of their own: the shore crab (cove, 10-16; hard shell x1.2 DEF, slower) and the smuggler (wreck, 14-20; the Meadows' bandits end at 14), drops of the region's existing parts"
+	for _, id in { "shoreCrab", "smuggler" } do
+		add(`Monsters:byId.{id}.*`, kinds)
+		add(`LootTables:byId.{id}.*`, kinds)
+	end
+	add(
+		"HuntPacks:*",
+		"one or two packs more on Bear Hollow, Ruins, Crossroads, Witch Marsh (4 packs of 4), Blood Cliffs, Crab Cove and the Wreck: with the 60 s respawn three players found 27-53% of the monsters alive (tools/spawn_sim.luau), now 38-55%"
+	)
+	add(
+		"Packs/frostpeak:*",
+		"one pack more on Harpy Rocks, the Lake, Ice Watch and Wyrm Spire (three players found 40-48% of the monsters alive, now 43-50%, tools/spawn_sim.luau)"
+	)
+end
 
 return M

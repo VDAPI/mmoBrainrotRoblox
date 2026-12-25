@@ -154,6 +154,19 @@ local LOOKS: { [string]: any } = {
 		elite = FIGHTER_ELITE,
 		elite2 = FIGHTER_ELITE2,
 	},
+	-- shoreCrab = {
+	-- 	plan = "scorpion",
+	-- 	build = { tail = 0 },
+	-- 	colors = { base = "#A8452F", accent = "#E8C9A0", detail = "#5E2A2A" },
+	-- 	materials = { base = "SmoothPlastic", accent = "SmoothPlastic", detail = "SmoothPlastic" },
+	-- 	elite = { "spikesBack" },
+	-- 	elite2 = { "runes" },
+	-- },
+	smuggler = {
+		inherit = "bandit",
+		colors = { base = "#3E4A5B", accent = "#8A3A33", detail = "#C9A27E" },
+		parts = { "scarf", "pouches" },
+	},
 	brownBear = {
 		plan = "bear",
 		colors = { base = "#5A3A24", accent = "#8A6B4A", detail = "#2A1E16" },

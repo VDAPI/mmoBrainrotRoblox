@@ -398,6 +398,23 @@ local function applyMinZoom()
 	end
 end
 
+-- The player's camera `studs` away from the character, in either mode; the player zooms on from there (film scenes).
+function CameraController.SetZoom(studs: number)
+	if topMode() then
+		local _, minD, maxD = limits()
+		distance = math.clamp(studs, minD, maxD)
+		return
+	end
+	local far = player.CameraMaxZoomDistance
+	local wanted = math.min(studs, far)
+	player.CameraMinZoomDistance = wanted
+	player.CameraMaxZoomDistance = wanted
+	task.delay(0.3, function()
+		player.CameraMaxZoomDistance = far
+		applyMinZoom()
+	end)
+end
+
 local function emoteWheelOpen(): boolean
 	return player:GetAttribute("EmoteWheelOpen") == true
 end

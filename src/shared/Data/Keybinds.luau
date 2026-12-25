@@ -56,14 +56,15 @@ local actions: { Action } = {
 	{ id = "target_party2", default = "F3", labelKey = "keys.target.party2", group = "combat" },
 	{ id = "target_party3", default = "F4", labelKey = "keys.target.party3", group = "combat" },
 	{ id = "target_party4", default = "F5", labelKey = "keys.target.party4", group = "combat" },
-	{ id = "sprint", default = "LeftControl", labelKey = "keys.sprint", group = "world" },
+	-- owner 2026-12-25: left Shift instead of Ctrl; Roblox's Shift Lock is off for it (StatService)
+	{ id = "sprint", default = "LeftShift", labelKey = "keys.sprint", group = "world" },
 	{ id = "interact", default = "E", labelKey = "keys.interact", group = "world" },
 	{ id = "pickup", default = "F", labelKey = "keys.pickup", group = "world" },
 	{ id = "mount", default = "H", labelKey = "keys.mount", group = "world" }, -- S96: ride / dismount (wiki from S97)
 	{ id = "emote_wheel", default = "T", labelKey = "keys.emoteWheel", group = "world" }, -- S123: the emote wheel
 }
 
--- Keys a player may bind. Movement (WASD, arrows, Space), camera (I/O, Shift), chat (/), Esc and the
+-- Keys a player may bind. Movement (WASD, arrows, Space), camera (I/O), chat (/), Esc and the
 -- Roblox function keys (F9 console, F10 graphics quality, F11 full screen, F12) stay reserved. Audit R01 (sterowanie
 -- P3): F10 left the list; a saved F10 falls back to the action's default (Logic/Keybinds.key).
 local allowed: { [string]: string } = {} -- key name -> short label
@@ -90,6 +91,7 @@ local symbols: { [string]: string } = {
 	Period = ".",
 	BackSlash = "\\",
 	CapsLock = "Caps",
+	LeftShift = "Shift",
 	LeftControl = "Ctrl",
 	LeftAlt = "Alt",
 	Backquote = "`",

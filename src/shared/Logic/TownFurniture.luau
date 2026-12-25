@@ -66,8 +66,10 @@ TownFurniture.SCENES = table.freeze({
 	-- miasto R31: the puppets by the minstrel, the old linden by the flower shop, the baker east of the monument (nothing
 	-- before its stairs or on the line from the Rynek's corners); the fishers' corner on the quay by the
 	-- Merchants' Bridge; the stall and the walls of shields before the arena
+	-- (2026-12-25, the owner: the puppets stood on the way up to Captain Aldric; no scene may stand before a model's
+	-- entrance, tests/townfurniture)
 	{ "oldLinden", 138, -26, 0 },
-	{ "puppetBooth", 144, 76, 0 },
+	{ "puppetBooth", 125, 72, 0 },
 	{ "baker", 226, 42, 90 },
 	{ "quayMarket", 110, -12, 270 },
 	{ "arenaStall", 232, -124, 180 },

@@ -9051,6 +9051,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   importu stary rząd, bez kodu. W danych zmienia się tylko zieleń Barw Łąk (`#4E7A34` -> `#50633A`, wełna z nowej derki).
 - Ikony `<id>_b` w `ui_shop_12.png` (pola 6-8, arkusz nadal bez id). `import_ui.py` dokłada nowe klucze za ostatnim zajętym polem, czyli do
   wgranego `ui_shop_13.png`: pola 709-711 wpisane do `ui_art.json` przed importem, następne nowe ikony tak samo od 712, póki 12 nie ma id.
+
+## 2026-12-25 postac R20: Lew Wojenny, Dziki Gryf, Kościany Warg
+- Rzędy `mountskin_lion_war`, `mountskin_griffin_wild` i `mountskin_warg_bone` (każdy v2) wchodzą jak w R17-R19: te same nazwy modeli i kości, do
+  importu stary rząd, bez kodu i bez zmian w `Data/Cosmetics`.
+- Ikony `<id>_b` w `ui_shop_12.png` (pola 712-714, wpisane do `ui_art.json` przed importem; arkusz nadal bez id). Następne nowe od 715.
+- Warg ma wspólną bazę `tools/mountgear/warg_baza.py`: następne rzędy warga dziedziczą po niej.
+
 - 2026-12-25 (jaskinie): `/tpcave <jaskinia> <sala>` stawia w progu sali (`CavePlan.threshold`), nie na jej środku: tam często
   stoi elita. Graczy to nie dotyczy: portal i lina prowadzą do sali wejściowej, wyjście z lochu do przedsionka.
 - 2026-12-25 (jaskinie R07): gra rysuje tylko przód trójkąta, a `caveview.py` oba: front dużej bryły sprawdzać z ukrytymi tyłami (fala w
@@ -9074,6 +9081,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Ciosy figur pokazują tylko liczby (`CombatService.QueueFx`); potwory padają bez zabójcy: scena nie daje EXP, łupu ani nagród. W scenach z interfejsem (13-15) gra sam właściciel i to, co zabije, liczy się normalnie.
 - R39 (2026-12-25): `okna/odwroc.py` odwraca otwarte belki tylko wtedy, gdy ich ściany patrzą na siebie parami (`tube`); w R38 odwrócił też pięć pojedynczych powierzchni (spód dachu baszty i furtki, wnętrze dzwonnicy, sufit Sali Sław, tarcza na Placu Próby) i trzeba było je cofnąć.
 - 2026-12-25 (filmy): TikToki wychodzą po polsku i po angielsku. Sceny kamery są bez tekstu i nagrywa się je raz; sceny 13-15 gra się w obu językach (`/film 13 pl`, `/film 13 en`, `/film next` sam przechodzi z PL na EN). Język zmienia się tylko na czas sceny (`Text.setFilm`) i nie jest zapisywany.
+
+## 2026-12-25 postac: bez wyglądów broni
+- Właściciel usunął wyglądy przedmiotów (transmog S154: kowal, garderoba, kolekcja, komendy). Wpisy **S154** wyżej są nieaktualne; przedmiot
+  rysuje się zawsze własnym modelem. Zostają kosmetyki `weapon` (poświata, cząsteczki, sygnatury) i aury.
+- Stary zapis: `AccountSchema.migrate` przy każdym wczytaniu usuwa `account.transmog` i `tm` z przedmiotów (bez kroku schematu); `tm` z poczty
+  albo aukcji sprzed zmiany nikt nie czyta. Bez zwrotów (gra w testach).
+
 - 2026-12-25 (filmy): te same sceny `/film` nagrywa się też w poziomie (filmik strony gry): przy szerokim oknie kamera sama zwęża kadr (`FilmScenes.WIDE_LENS`), bez osobnych ujęć i komend; walka z bossem zostaje w pełnym kadrze.
 - 2026-12-25 (filmy): `/film <numer> solo` = scena bez tłumu, do filmiku strony gry na Roblox (Roblox odrzuca filmy, które pokazują co innego niż gra).
 
@@ -9090,3 +9104,25 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Trawy i trzciny klienta (`DecorController`) mają tam niską wersję (`low_*`, do 0,9 studa), bez nowych promieni.
 - Krucze Pole: zboże z modelu miało 4-8 studów, więc nie jest stawiane (`Placement.leave`), a zamiast niego jest ściernisko (`field:stubble`). Pas uprawy, który sięga expowiska, jest zielony i niski (`FarmBuild.pressed`).
 - Trawę samego terenu skraca `Workspace.Terrain.GrassLength` = 0,2, ustawiane ręcznie w Studio (skrypt może ją tylko czytać). Serwer ostrzega przy starcie, gdy jest większa niż `Config.GrassLengthMax`.
+- 2026-12-25 (miasto): rozmiar modelu z Kit liczy się razem z kostką `__ref` z GLB, także gdy import jej nie ma (atrybut `Mark` albo `Data/KitMarks`). Po zmianie kolizji lub ziemi modelu miasta: `python3 tools/kit/town_floors.py <folder z GLB>`.
+
+- 2026-12-25 (sale bossów, dziury): gra rysuje tylko przód trójkąta; `caveview.py --backs` na czterech salach i promienie na Kurhanie
+  wskazały części widziane od tyłu (mozaiki Morvane, bębny i ozdoby tronu Grimroka, broda paszczy Azgora, nisza bramy Kurhanu). Są w
+  `BOTH_SIDES` (`tools/studio/sort_imports.luau`), bez ponownego importu; `boss_halls.py` odwraca też bryły przy następnym budowaniu.
+- Filmy (2026-12-25, po próbie): figury scen są sztywne (`RigJoints.freeze`: `WeldConstraint` poza Workspace gubi przesunięcie, stąd brak głów), wygląd zakładany przed bronią (ciało B wymienia dłonie), figura bez głowy nie wchodzi do sceny.
+- Twarze filmów z listy `FilmScenes.LOOKS` (ręcznie dobrane, 1–4 bohaterowie), tłum bez strojów startowych. Rajd wierzchowców po Trakcie Kupieckim (właściciel), scena 3: 34 osoby i czwarte ujęcie, całe miasto z góry (właściciel).
+
+
+- 2026-12-25 (potwory): łowisko może mieć własny skład (`mix` w `Data/Areas`, udziały sumują się do 1); bez niego działa stary losowy podział. Gospodarz miejsca ma 60–75%. Żaden rodzaj nie wypada, Łąki nie są gęstsze.
+- 2026-12-25 (potwory): Wybrzeże ma własne rodzaje: krab skalny (Zatoka Krabów, 10–16) i przemytnik (Wrak, 14–20, model bandyty w innym kolorze). Model balansu 1–20 liczy dalej na rodzajach Łąk (`tests/Balance.luau` COAST_ONLY).
+
+
+- 2026-12-25 (sprint): domyślnie lewy Shift zamiast Ctrl (właściciel: bardziej intuicyjne); własny klawisz z ustawień zostaje, a lewy
+  Shift można przypisać każdej akcji (zastępuje S17). Shift Lock Robloxa wyłącza serwer (`Player.DevEnableMouseLock`, `StatService`).
+  Shift w biegu nie jest modyfikatorem (`UI/Keybinds.shiftHeld`): Tab bierze następny cel, klik zaznacza; Shift+Tab i Shift+klik działają w miejscu.
+
+- 2026-12-25 (ramka gracza, właściciel): medalion HUD pokazuje popiersie własnej postaci zamiast godła klasy (`Hud/Bust`); godło to mały znaczek
+  na pierścieniu. Obraz stoi (składany raz, nic co klatkę), powstaje od nowa tylko po zmianie wyglądu, stroju, barwnika, klasy lub awatara Roblox.
+
+- 2026-12-25 („Idź do” po ścieżkach, właściciel): każdy marsz idzie po sieci dróg świata (`Logic/RoadNet`), także w obrębie jednej mapy. Skrót tylko, gdy ścieżka jest ponad 2,2× dłuższa (`RoadNet.OFF_ROAD`; właściciel: „2,5× czy ileś, ustal sensownie”; w danych połowa par miejsc ma 1,3×, 3% ponad 1,9×), cel do 700 studów i da się przejść z ominięciem wody, skarp i budynków; teren potworów powyżej poziomu postaci liczy się podwójnie. Cel do 45 studów bez przeszkód: prosto.
+- 2026-12-25: skróty przełęczami i tunelami ważą 4× zamiast 3× (`MapRoute.SHORTCUT_COST`), bo drogi do przełęczy liczą się teraz naprawdę, a nie po prostej.

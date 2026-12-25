@@ -105,4 +105,63 @@ function RigJoints.motorize(model: Instance, make: (className: string) -> Instan
 	return changed
 end
 
+-- Every WeldConstraint of `model` becomes a Weld with the offset its parts have now; the number changed. A
+-- WeldConstraint keeps no offset of its own while the model is outside the Workspace: a figure moved by its root before
+-- it was parented left every constrained piece (the sculpted head, the hair) behind (film scenes, 2026-12-25).
+function RigJoints.freeze(model: Instance, make: (className: string) -> Instance): number
+	local changed = 0
+	for _, item in model:GetDescendants() do
+		if item:IsA("WeldConstraint") then
+			local constraint = item :: WeldConstraint
+			local p0, p1 = constraint.Part0, constraint.Part1
+			if p0 and p1 then
+				local weld = make("Weld") :: Weld
+				weld.Name = constraint.Name
+				weld.Part0 = p0
+				weld.Part1 = p1
+				weld.C0 = p0.CFrame:ToObjectSpace(p1.CFrame)
+				weld.Parent = constraint.Parent
+				constraint:Destroy()
+				changed += 1
+			end
+		end
+	end
+	return changed
+end
+
+-- The parts of `model` no Motor6D or Weld holds to `root`: in the Workspace they fall out of the world.
+function RigJoints.loose(model: Instance, root: BasePart): { BasePart }
+	local held: { [BasePart]: boolean } = { [root] = true }
+	local links: { { BasePart } } = {}
+	local parts: { BasePart } = {}
+	for _, item in model:GetDescendants() do
+		if item:IsA("BasePart") then
+			table.insert(parts, item)
+		elseif item:IsA("Motor6D") or item:IsA("Weld") then
+			local joint = item :: Weld
+			local p0, p1 = joint.Part0, joint.Part1
+			if p0 and p1 then
+				table.insert(links, { p0, p1 })
+			end
+		end
+	end
+	local moved = true
+	while moved do
+		moved = false
+		for _, link in links do
+			local a, b = held[link[1]] == true, held[link[2]] == true
+			if a ~= b then
+				held[link[1]], held[link[2]], moved = true, true, true
+			end
+		end
+	end
+	local out = {}
+	for _, part in parts do
+		if not held[part] then
+			table.insert(out, part)
+		end
+	end
+	return out
+end
+
 return RigJoints

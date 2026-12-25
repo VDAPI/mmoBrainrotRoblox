@@ -191,13 +191,6 @@ local Definitions: { [string]: Definition } = {
 	},
 	-- S156: ("inv"|"eq", key, the item's line signature Reroll.signature) -> (ok, err, { changes, n })
 	RerollAll = { kind = "function", dir = "c2s", rate = 2, args = { "string", "string", "string" }, repeatable = true },
-	-- S154: ("inv"|"eq", key, look key or "" to remove, expected item uid) -> (ok, err, { look })
-	TransmogApply = {
-		kind = "function",
-		dir = "c2s",
-		rate = 2,
-		args = { "string", "string", "string", "string" },
-	},
 
 	-- Alchemy, blessings, gathering, fishing, stones (S07)
 	-- (npcId, recipeId, size?) ALCH-1: size = 1 | 3 | 5 (Data/Recipes.ORDER_SIZES), the recipe's own alchemist only

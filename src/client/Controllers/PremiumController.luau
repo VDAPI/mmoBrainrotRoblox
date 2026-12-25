@@ -91,11 +91,6 @@ function PremiumController.Init(registry)
 				OpenPet = function() -- owner 2026-12-15: the pet window
 					WindowManager.Open("pet")
 				end,
-				-- S154: the weapon looks tab leads to the blacksmith (NpcController looked up when used)
-				GuideToSmith = function()
-					WindowManager.Close("wardrobe")
-					Registry.Get("NpcController").GuideToNpc("blacksmith")
-				end,
 			})
 		end,
 	})

@@ -115,6 +115,11 @@ local function kits(rng: Rng.Rng, count: number, pets: number, mounted: (number)
 	local name = dealer(rng, FilmScenes.NAMES)
 	local pet = dealer(rng, FilmScenes.PETS)
 	local mount = dealer(rng, FilmScenes.MOUNTS)
+	local faces: { number } = {}
+	for i = FilmScenes.HERO_LOOKS + 1, #FilmScenes.LOOKS do
+		table.insert(faces, i)
+	end
+	local face = dealer(rng, faces)
 	local outfits: { [string]: () -> string } = {}
 	local arms: { [string]: () -> { string } } = {}
 	-- (by the list, not by the dictionary: its order must not change the crowd)
@@ -139,7 +144,7 @@ local function kits(rng: Rng.Rng, count: number, pets: number, mounted: (number)
 			mount = if ride then ride[1] else nil,
 			skin = if ride then ride[2] else nil,
 			pet = if not ride and rng:chance(pets) then pet() else nil,
-			face = rng:int(1, 1000000),
+			face = face(),
 		})
 	end
 	return out
@@ -230,7 +235,7 @@ local function column(rng: Rng.Rng, crowd: FilmScenes.Crowd): { Figure }
 		end)
 	do
 		local pair = math.floor((i - 1) / 2)
-		local side = (if i % 2 == 1 then 1 else -1) * (COLUMN_SIDE + rng:float(-1.2, 1.8))
+		local side = (if i % 2 == 1 then 1 else -1) * ((crowd.side or COLUMN_SIDE) + rng:float(-0.4, 0.8))
 		local shifted = {}
 		for j, p in path do
 			local from = path[math.max(j - 1, 1)]

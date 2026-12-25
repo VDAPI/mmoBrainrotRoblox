@@ -41,6 +41,10 @@ local ALLOWED: { [string]: { Allowed } } = {
 		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the mount button's preview" },
 		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the mount button's preview" },
 	},
+	["UI/Screens/Hud/Bust.luau"] = {
+		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the HUD portrait's bust" },
+		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the HUD portrait's bust" },
+	},
 	["UI/Screens/MountWindow.luau"] = {
 		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the mount preview" },
 		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the mount preview" },
@@ -60,10 +64,6 @@ local ALLOWED: { [string]: { Allowed } } = {
 			pattern = "LightColor = Color3.fromRGB",
 			why = "3D viewport lighting of the character in the equipment column",
 		},
-	},
-	["UI/Screens/BlacksmithWindow/Transmog.luau"] = {
-		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the transmog look preview (S154)" },
-		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the transmog look preview (S154)" },
 	},
 	["UI/Screens/WorldMap/Preview.luau"] = {
 		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the creature preview on a map card" },

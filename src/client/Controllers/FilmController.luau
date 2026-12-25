@@ -96,6 +96,7 @@ local mouseBefore = true
 local musicBefore: number? = nil
 local hotkeysBefore = true
 local fovBefore: number? = nil
+local zoomBefore: number? = nil -- studs the owner's camera stood off before the scene
 
 local function rootPart(): BasePart?
 	local character = player.Character
@@ -132,7 +133,8 @@ local function hideGui(gui: Instance)
 	if hidden[gui] ~= nil or kept(gui) then
 		return
 	end
-	if not (gui:IsA("ScreenGui") or gui:IsA("BillboardGui")) then
+	local outline = gui:IsA("Highlight") and string.find(gui.Name, "Vaelthorn_", 1, true) == 1 -- target, hover
+	if not (gui:IsA("ScreenGui") or gui:IsA("BillboardGui") or outline) then
 		return
 	end
 	local g = gui :: any
@@ -834,6 +836,9 @@ local function playHud(run: Run, scene: FilmScenes.Scene, set: Stage.Stage)
 	if not pause(run, FilmScenes.HUD_COUNT) then
 		return
 	end
+	if scene.zoom then
+		CameraController.SetZoom(scene.zoom)
+	end
 	removeOverlay()
 	local length = FilmScenes.length(scene)
 	local strolling = scene.crowd ~= nil and scene.crowd.plan == "stroll" -- walkers just walk on
@@ -852,6 +857,10 @@ end
 local function playScene(run: Run, scene: FilmScenes.Scene, delay: number, lang: string?)
 	local function alive(): boolean
 		return not run.stop
+	end
+	local view, own = Workspace.CurrentCamera, rootPart()
+	if view and own then
+		zoomBefore = math.clamp((view.CFrame.Position - own.Position).Magnitude, 10, 40)
 	end
 	WindowManager.CloseAll()
 	Text.setFilm(lang) -- behind the slate, so the interface has changed before the picture opens
@@ -929,6 +938,10 @@ local function finish(run: Run)
 		end
 		fovBefore = nil
 		CameraController.Release(LEASE)
+		if zoomBefore then
+			CameraController.SetZoom(zoomBefore)
+		end
+		zoomBefore = nil
 	end)
 	try("stage", dropStage)
 	try("language", function()

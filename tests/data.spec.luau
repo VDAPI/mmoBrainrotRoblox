@@ -202,13 +202,16 @@ T.describe("Data: Maps", function()
 end)
 
 T.describe("Data: Monsters", function()
-	T.it("has every kind from DESIGN §15.2 (7 + 8 + 8 + 7, +5 per region in S19)", function()
-		local perRegion = { 0, 0, 0, 0 }
-		for _, def in Monsters.list do
-			perRegion[def.region] += 1
+	T.it(
+		"has every kind from DESIGN §15.2 (7 + 8 + 8 + 7, +5 per region in S19, +1 on the coast 2026-12-25)",
+		function()
+			local perRegion = { 0, 0, 0, 0 }
+			for _, def in Monsters.list do
+				perRegion[def.region] += 1
+			end
+			T.expect(perRegion).toEqual({ 13, 13, 13, 12 })
 		end
-		T.expect(perRegion).toEqual({ 12, 13, 13, 12 })
-	end)
+	)
 
 	T.it("every kind is complete, localized and consistent", function()
 		-- S24: the look (plan, colours) lives in Data/MonsterLooks, checked by tests/anatomy.spec.
@@ -266,7 +269,7 @@ T.describe("Data: Monsters", function()
 			end
 			T.expect(def.dodge >= 0 and def.dodge <= CombatData.dodgeCap).toBe(true)
 		end
-		T.expect(counts).toEqual({ animal = 17, humanoid = 12, undead = 6, beast = 5, elemental = 6, dragon = 4 })
+		T.expect(counts).toEqual({ animal = 17, humanoid = 13, undead = 6, beast = 5, elemental = 6, dragon = 4 })
 		for _, list in traits do
 			table.sort(list)
 		end

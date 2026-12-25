@@ -35,6 +35,7 @@ local data: Types.RegionPacks = {
 			{ kinds = { "peakHarpy" }, size = { 5, 7 }, reach = 100, points = 5 },
 			{ kinds = { "peakHarpy" }, size = { 4, 6 }, reach = 90, points = 4 },
 			{ kinds = { "yeti", "peakHarpy" }, size = { 4, 5 }, reach = 60, points = 3 },
+			{ kinds = { "peakHarpy" }, size = { 4, 6 }, reach = 80, points = 4 }, -- 2026-12-25
 		},
 		frostpeak_pass = {
 			{ kinds = { "frostGiant" }, size = { 4, 5 }, reach = 120, points = 4 },
@@ -45,6 +46,7 @@ local data: Types.RegionPacks = {
 			{ kinds = { "iceElemental" }, size = { 4, 6 }, reach = 70, points = 4 },
 			{ kinds = { "iceMammoth" }, size = { 4, 6 }, reach = 120, points = 4 },
 			{ kinds = { "iceElemental", "iceMammoth" }, size = { 4, 5 }, reach = 60, points = 3 },
+			{ kinds = { "iceElemental" }, size = { 4, 6 }, reach = 70, points = 4 }, -- 2026-12-25
 		},
 		frostpeak_tundra = {
 			{ kinds = { "iceMammoth" }, size = { 5, 8 }, reach = 150, points = 5 },
@@ -60,10 +62,12 @@ local data: Types.RegionPacks = {
 			{ kinds = { "frozenKnight" }, size = { 4, 6 }, reach = 110, points = 5 },
 			{ kinds = { "frozenKnight" }, size = { 4, 6 }, reach = 90, points = 4 },
 			{ kinds = { "iceElemental", "frozenKnight" }, size = { 4, 5 }, reach = 60, points = 3 },
+			{ kinds = { "frozenKnight" }, size = { 4, 6 }, reach = 80, points = 4 }, -- 2026-12-25
 		},
 		frostpeak_wyrmspire = {
 			{ kinds = { "frostWyrm" }, size = { 4, 5 }, reach = 70, points = 4 },
 			{ kinds = { "dragonspawn", "frostWyrm" }, size = { 4, 6 }, reach = 80, points = 4 },
+			{ kinds = { "frostWyrm" }, size = { 4, 5 }, reach = 60, points = 3 }, -- 2026-12-25
 		},
 	},
 }

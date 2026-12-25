@@ -18,7 +18,6 @@ local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local ViewSize = require(script.Parent.Parent.Parent.ViewSize)
 local WardrobeShelf = require(ReplicatedStorage.Shared.Logic.WardrobeShelf)
-local WardrobeTransmog = require(script.Parent.Parent.WardrobeTransmog)
 local Wood = require(script.Parent.Parent.Parent.Wood)
 
 local Children, Out = Fusion.Children, Fusion.Out
@@ -369,7 +368,7 @@ local function Shelf(scope: Scope, props: Props): { Instance }
 		Position = position,
 		Size = size,
 		Visible = scope:Computed(function(use): boolean
-			return use(m.kind) ~= Model.TRANSMOG and not use(m.setsOpen)
+			return not use(m.setsOpen)
 		end),
 		CanvasSize = scope:Computed(function(use): UDim2
 			return UDim2.fromOffset(0, use(placed).height)
@@ -424,20 +423,6 @@ local function Shelf(scope: Scope, props: Props): { Instance }
 		control(scope, m, layout),
 		list,
 		Sets.shelf(scope, m, layout),
-		-- S154: the weapon looks (the collection of item looks) in the place of the shelf and, unless a set is picked,
-		-- the card
-		WardrobeTransmog(scope, {
-			Visible = scope:Computed(function(use): boolean
-				return use(m.kind) == Model.TRANSMOG and not use(m.setsOpen)
-			end),
-			Position = position,
-			Size = scope:Computed(function(use): UDim2
-				local l = use(layout)
-				local bottom = if use(m.set) then l.shelf.bottom else l.card.bottom
-				return UDim2.fromOffset(l.shelf.right - l.shelf.left, bottom - l.shelf.top)
-			end),
-			GuideToSmith = m.props.GuideToSmith,
-		}),
 	}
 end
 

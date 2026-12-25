@@ -32,7 +32,7 @@ export type ListProps = {
 	OnPick: (() -> ())?,
 }
 
--- What a service takes (Logic/Upgrade.Cost, Logic/Transmog.Cost): the gold and the materials with their counts.
+-- What a service takes (Logic/Upgrade.Cost): the gold and the materials with their counts.
 type Cost = { gold: number, materials: { { id: string, n: number } } }
 
 export type StatusProps = {

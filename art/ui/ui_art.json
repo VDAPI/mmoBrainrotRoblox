@@ -4356,6 +4356,12 @@
    "i": 292,
    "src": "tylko_2d/kosmetyki/mountskin_griffin_wild.png"
   },
+  "kosmetyki/mountskin_griffin_wild_b": {
+   "atlas": "shop",
+   "h": "f8bcdb09e662",
+   "i": 713,
+   "src": "tylko_2d/kosmetyki/mountskin_griffin_wild_b.png"
+  },
   "kosmetyki/mountskin_herald": {
    "atlas": "shop",
    "h": "3a542065e6cc",
@@ -4404,6 +4410,12 @@
    "i": 295,
    "src": "tylko_2d/kosmetyki/mountskin_lion_war.png"
   },
+  "kosmetyki/mountskin_lion_war_b": {
+   "atlas": "shop",
+   "h": "875096693146",
+   "i": 712,
+   "src": "tylko_2d/kosmetyki/mountskin_lion_war_b.png"
+  },
   "kosmetyki/mountskin_meadow": {
    "atlas": "shop",
    "h": "923f28613243",
@@ -4451,6 +4463,12 @@
    "h": "3e0da32ad57c",
    "i": 297,
    "src": "tylko_2d/kosmetyki/mountskin_warg_bone.png"
+  },
+  "kosmetyki/mountskin_warg_bone_b": {
+   "atlas": "shop",
+   "h": "2678b55cf8d4",
+   "i": 714,
+   "src": "tylko_2d/kosmetyki/mountskin_warg_bone_b.png"
   },
   "kosmetyki/mountskin_warg_frost": {
    "atlas": "shop",
@@ -9191,7 +9209,7 @@
   "ui_shop_09.png": "aaf8e3253c77",
   "ui_shop_10.png": "6588d0542d8d",
   "ui_shop_11.png": "f11e2f8e7b46",
-  "ui_shop_12.png": "ada3314b8a5d",
+  "ui_shop_12.png": "94625e7ca458",
   "ui_shop_13.png": "f166c3911b76",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",

@@ -239,7 +239,7 @@ def write_data(name, info):
                                                       sorted(info.get('transparent', {}).items())))
     g = info['grid']
     lines.append('\tgrid = {')
-    lines.append('\t\tx0 = %s, y0 = %s, step = %s, nx = %d, ny = %d,' % (num(g['x0']), num(g['y0']), num(STEP), g['nx'],
+    lines.append('\t\tx0 = %s, y0 = %s, step = %s, nx = %d, ny = %d,' % (num(g['x0']), num(g['y0']), num(g.get('step', STEP)), g['nx'],
                                                                      g['ny']))
     lines.append('\t\t-- rows from y0 up, each nx heights from x0 to the right')
     lines.append('\t\th = {')
@@ -1032,14 +1032,24 @@ def generic(name, art, spec):
     for c in spec.get('add', ()):
         col.append(c(deep) if callable(c) else c)
     if name.startswith('city_'):
-        col = (collide_merge.merge if name in collide_merge.EXACT else collide_merge.loosen)(col)  # 2026-12-24: exact where a figure gets to, roofs and spires in few boxes
+        # 2026-12-24: exact where a figure gets to, roofs and spires in few boxes; 2026-12-25: `exact` {x0, x1, y0, y1}, a
+        # part of the model that keeps its steps (loosened, the plaza's north flight was a wall)
+        part = spec.get('exact')
+        keep = [c for c in col if part and part[0] <= c['x'][0] and c['x'][1] <= part[1] and part[2] <= c['y'][0]
+                and c['y'][1] <= part[3]]
+        rest = [c for c in col if c not in keep]
+        col = (collide_merge.merge if name in collide_merge.EXACT else collide_merge.loosen)(rest)
+        col += collide_merge.merge(keep) if keep else []
     if spec.get('handmade'):  # R40: solids by hand in place of the columns (a round model)
         col = spec['handmade']()
 
-    # the ground grid (nodes at 2 mod 4, over the whole model and a step round it)
+    # the ground grid (nodes at 2 mod 4, over the whole model and a step round it; the spec's `step` a finer one)
+    step = spec.get('step', STEP)
+    reach = 1.5 * step / STEP
+
     def node(v, up):
         f = math.ceil if up else math.floor
-        return f((v - 2) / STEP) * STEP + 2
+        return f((v - 2) / step) * step + 2
 
     gx0, gx1 = node(lo[0] - 2, False), node(hi[0] + 2, True)
     gy0, gy1 = node(lo[1] - 2, False), node(hi[1] + 2, True)
@@ -1059,17 +1069,17 @@ def generic(name, art, spec):
     if clip:
         gx0, gy0 = max(gx0, node(clip[0], True)), max(gy0, node(clip[1], True))
         gx1, gy1 = min(gx1, node(clip[2], False)), min(gy1, node(clip[3], False))
-    nx = int(round((gx1 - gx0) / STEP)) + 1
-    ny = int(round((gy1 - gy0) / STEP)) + 1
+    nx = int(round((gx1 - gx0) / step)) + 1
+    ny = int(round((gy1 - gy0) / step)) + 1
     h = []
     for j in range(ny):
         for i in range(nx):
-            x, y = gx0 + i * STEP, gy0 + j * STEP
-            vals = [v for v in (sample(x + dx, y + dy) for dx in (-1.5, 0, 1.5) for dy in (-1.5, 0, 1.5))
+            x, y = gx0 + i * step, gy0 + j * step
+            vals = [v for v in (sample(x + dx, y + dy) for dx in (-reach, 0, reach) for dy in (-reach, 0, reach))
                     if v is not None]
             v = min(vals) if vals else NONE
             h.append(min(v, spec['groundtop'](x, y)) if vals and 'groundtop' in spec else v)
-    grid = {'x0': gx0, 'y0': gy0, 'nx': nx, 'ny': ny, 'h': h}
+    grid = {'x0': gx0, 'y0': gy0, 'step': step, 'nx': nx, 'ny': ny, 'h': h}
 
     if GLB:
         export(objs, name, os.path.join(GLB, name + '.glb'))
@@ -1102,8 +1112,9 @@ def preview(name, cells, grid, spec, rng):
     from PIL import Image, ImageDraw
     i0, j0, i1, j1 = rng
     S = 6
-    gx0, gy0 = grid['x0'] - STEP, grid['y0'] - STEP
-    gx1, gy1 = grid['x0'] + grid['nx'] * STEP, grid['y0'] + grid['ny'] * STEP
+    step = grid['step']
+    gx0, gy0 = grid['x0'] - step, grid['y0'] - step
+    gx1, gy1 = grid['x0'] + grid['nx'] * step, grid['y0'] + grid['ny'] * step
     W, H = int((gx1 - gx0) * S), int((gy1 - gy0) * S)
     img = Image.new('RGB', (W, H), (20, 30, 20))
     d = ImageDraw.Draw(img)
@@ -1122,7 +1133,7 @@ def preview(name, cells, grid, spec, rng):
     for j in range(grid['ny']):
         for i in range(grid['nx']):
             hv = grid['h'][j * grid['nx'] + i]
-            x, y = px(grid['x0'] + i * STEP, grid['y0'] + j * STEP)
+            x, y = px(grid['x0'] + i * step, grid['y0'] + j * step)
             c = (255, 0, 0) if hv == NONE else (0, 160, 255)
             d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=c)
             if hv != NONE:
@@ -1255,7 +1266,9 @@ SPECS = {
         # R34: v6, the four heroes and their plinth half as tall again; a light at the northern bowls for the knight
         'label': 'miasto.plac-sciezek v6', 'glb': 'v06.glb', 'hide': ['skala'], 'cap': 14,
         'cut': [(39.0, -12.0, 60.0, 14.0), (-12.0, 38.5, 8.0, 60.0)],
-        'ground': (-54, -68, 38, 54),
+        # 2026-12-25 (owner: no way down met the ground): each way's ground under its own slabs, `step` 2 for the steps
+        'ground': (-54, -68, 46, 54), 'step': 2.0, 'under': 0.05,
+        'exact': (-8.0, 8.0, 26.0, 42.0),
         'groundfn': lambda x, y: plac_ground(x, y),
         'transparent': {'woda': 0.3, 'woda_spad': 0.6},
         'lights': [point((9.62, -9.62, 20.0), 32, 1.8), point((-9.62, -9.62, 20.0), 32, 1.8), point((-7.07, -29.0, 6.94), 20, 2.2), point((7.07, -29.0, 6.94), 20, 2.2),
@@ -1658,13 +1671,38 @@ def plac_ground(x, y):
     # 2026-12-24 (Studio: the Great Stairs ended in a rock gully): beside the stairs' last flight the lawn falls with
     # the steps through the gap of the terrace's retaining walls (x -10 .. 10, their line on y -61), not a 9 stud ridge
     side = abs(x + 2.5)
+    if y < -60.0:
+        return -10.4 if side < 13.0 else None  # 2026-12-25: under the last landing too, a step of 0.15 off it
     if y < -51.0 and side >= 6.5:
-        if y < -60.0:
-            return -10.4 if side < 13.0 else None
         if side < 26.0:
             low = -8.6 + (y + 51.0) * 0.2
             return low + (PLAC_SITE - low) * sstep(9.0, 26.0, side)
     r = max(math.hypot(x, y), 1e-6)
+    for along, across, half, line in PLAC_WAYS:
+        t, off = along(x, y), across(x, y)
+        if off < half + 5.0 and line[0][0] <= t <= line[-1][0]:
+            way = next(a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]) for a, b in zip(line, line[1:]) if t <= b[0])
+            rest = plac_hill(x, y, r)
+            return way if rest is None else way + (rest - way) * sstep(half, half + 5.0, off)
+    return plac_hill(x, y, r)
+
+
+# The ways off the plaza: how far out, how far off the way's middle, its half width, the ground under it (0.2 under the
+# art's slabs) out to the upper town's lawn.
+PLAC_WAYS = [
+    (lambda x, y: -x, lambda x, y: abs(y - 0.5), 6.5,
+     [(29.0, -1.3), (31.0, -1.55), (35.0, -1.55), (36.0, -1.45), (38.0, -1.15), (41.0, -0.9), (44.0, -0.7), (48.0, -0.6),
+      (54.0, -0.5)]),
+    (lambda x, y: x, lambda x, y: abs(y - 0.5), 6.5,
+     [(29.0, -1.3), (32.0, -1.7), (34.0, -2.0), (38.0, -1.85), (42.0, -1.5), (47.0, -1.05)]),
+    (lambda x, y: y, lambda x, y: abs(x), 6.0,
+     # up the seven steps to the landing over the hill, then down the lawn
+     [(26.0, -0.7), (28.0, 0.2), (30.0, 1.6), (32.0, 3.1), (34.0, 4.2), (35.0, 5.0), (36.0, 5.15), (38.0, 5.45),
+      (40.0, 5.4), (44.0, 4.0), (50.0, 1.0), (54.0, -0.5)]),
+]
+
+
+def plac_hill(x, y, r):
     if r < 30.0 or r > 53.0 or (abs(x + 2.5) < 8.5 and y < -28.0) or (y < 0 and x > 39.0 + 0.4 * y):
         return None
     s = y / r
@@ -1676,7 +1714,7 @@ def plac_ground(x, y):
     if y < 0:  # the south half: the parapet's foot at the wall, the upper town again by r 46 (its retaining walls)
         w = sstep(30.0, 46.0, r) * sstep(10.0, 22.0, abs(x + 2.5))
     else:
-        w = sstep(34.0, 52.0, r)
+        w = sstep(32.0 + 2.0 * s, 44.0 + 8.0 * s, r)  # 2026-12-25: no ditch round the flat sides
     return g + (PLAC_SITE - g) * w
 
 

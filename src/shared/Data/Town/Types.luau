@@ -174,7 +174,7 @@ export type City = {
 }
 
 -- 2026-12-16: a whole Blender building (Data/Town/models.luau, Data/Town/Models/*, Logic/TownModels). Blender units.
-export type ModelBox = { kind: "box", x: { number }, y: { number }, z: { number }, yaw: number? }
+export type ModelBox = { kind: "box", x: { number }, y: { number }, z: { number }, yaw: number?, floor: boolean? }
 -- a wedge over a flight of stairs: y = { low end, high end }, z = { height there, height at the high end }, on a block
 -- down to `base`; `yaw` (2026-12-16, the arena's stands) turns it about its own centre like a box
 export type ModelRamp = { kind: "ramp", x: { number }, y: { number }, z: { number }, base: number, yaw: number? }
