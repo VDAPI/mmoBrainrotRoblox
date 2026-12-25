@@ -16,7 +16,7 @@ import twarze
 from scipy.interpolate import CubicSpline
 from wlosy import HEAD, Kit, V, unit, vertex_normals
 
-SKINS = [(rz.Sculpt(shape), dopasowanie.fit(face)[0]["brow"]) for face, (shape, _) in twarze.FACES.items()]
+SKINS = [(rz.Sculpt(shape), dopasowanie.fit(face)[0]["brow"]) for face, (shape, _) in twarze.MEN.items()]
 FWD = V(0, 1.0, 0)
 MID = (0.211, 0.013)  # the glass's middle from the front (x, z): all lids inside, the brows' lower edges outside
 GLASS, RIM = 0.134, 0.151  # radii: the glass, the rim's outer edge
@@ -270,7 +270,7 @@ def check():
     C, R, U, N = plane()
     out = {}
     a = np.linspace(0, 360, 60)
-    for name, (shape, _) in twarze.FACES.items():
+    for name, (shape, _) in twarze.MEN.items():
         s = rz.Sculpt(shape)
         _, fwd, up = dopasowanie.fit(name)[0]["brow"]
         m = V(0, fwd, up)

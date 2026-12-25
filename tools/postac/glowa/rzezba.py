@@ -57,6 +57,14 @@ class FaceShape:
     eye_dx: float = 0.0
     iris: float = 0.071  # iris radius
     look_z: float = 0.0  # iris up in the opening
+    # the women's faces (twarze.FACES_K); the defaults change nothing
+    taper: float = 0.0  # the lower face narrower from the cheekbones down (share of the width at the chin)
+    nose_k: float = 1.0  # the nose's thickness
+    ridge_k: float = 1.0  # the brow ridge's thickness
+    chin_soft: float = 0.0  # the chin melts into the jaw instead of standing on it
+    eye_under: float = 0.12  # how far the eye runs in under the lids: less leaves the painted lashes whole
+    neck: float = 0.0  # a slimmer neck (share): women's bodies only (cialo_k), body B's own neck would show through
+    mound: float = 0.0  # the mouth's mound forward: lips that stand out in profile
 
 
 def smin(a, b, k):
@@ -67,6 +75,11 @@ def smin(a, b, k):
 
 def smax(a, b, k):
     return -smin(-a, -b, k)
+
+
+def sstep(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
 
 
 def ellipsoid(P, c, r):
@@ -130,32 +143,36 @@ class Sculpt:
         P = np.asarray(P, float)
         ax = np.abs(P[..., 0])
         M = np.stack([ax, P[..., 1], P[..., 2]], -1)  # the left half mirrored
+        H = M
+        if s.taper:  # above the cheekbones the skull is every face's: hoods and hair are made on it
+            H = M / np.stack([1 - s.taper * sstep(-0.04, -0.60, P[..., 2]), np.ones_like(ax), np.ones_like(ax)], -1)
         # the skull: an ellipsoid squared off a little
-        d = ellipsoid(M, (0, -0.070, 0.150), (0.500, 0.520, 0.445))
-        d = smin(d, rbox(M, (0, -0.045, 0.08), (0.468, 0.465, 0.42), 0.34), 0.09)
+        d = ellipsoid(H, (0, -0.070, 0.150), (0.500, 0.520, 0.445))
+        d = smin(d, rbox(H, (0, -0.045, 0.08), (0.468, 0.465, 0.42), 0.34), 0.09)
         # the face: forehead to chin, tapering
-        d = smin(d, ellipsoid(M, (0, 0.10, -0.04), (0.440, 0.405, 0.42)), 0.12)
+        d = smin(d, ellipsoid(H, (0, 0.10, -0.04), (0.440, 0.405, 0.42)), 0.12)
         # the jaw: corners under the ears, the bar to the chin
         cz = -0.475 - s.chin_z
         chin = (0.055 + 0.5 * s.chin_w, 0.345 + s.chin_y, cz + 0.004)
         corner = (0.300 + s.jaw, 0.050, -0.280)
-        d = smin(d, capsule(M, corner, chin, 0.105, 0.098), 0.135)
-        d = smin(d, ellipsoid(M, (0, 0.15, -0.30), (0.33 + 0.6 * s.jaw, 0.30, 0.20)), 0.12)
-        d = smin(d, ellipsoid(M, (0, 0.402 + s.chin_y, cz + 0.022), (0.110 + s.chin_w, 0.108, 0.088)), 0.09)
+        d = smin(d, capsule(H, corner, chin, 0.105, 0.098), 0.135)
+        d = smin(d, ellipsoid(H, (0, 0.15, -0.30), (0.33 + 0.6 * s.jaw, 0.30, 0.20)), 0.12)
+        d = smin(d, ellipsoid(M, (0, 0.402 + s.chin_y, cz + 0.022), (0.110 + s.chin_w, 0.108, 0.088)), 0.09 + s.chin_soft)
         # cheekbones and cheeks
         d = smin(d, ellipsoid(M, (0.312 + s.cheek, 0.250, -0.085), (0.120, 0.125, 0.070)), 0.08)
-        d = smin(d, ellipsoid(M, (0.235, 0.29, -0.215), (0.13, 0.115 + s.cheek_full, 0.12)), 0.09)
+        d = smin(d, ellipsoid(H, (0.235, 0.29, -0.215), (0.13, 0.115 + s.cheek_full, 0.12)), 0.09)
         # the mouth's mound
-        d = smin(d, ellipsoid(M, (0, 0.384, MOUTH_Z), (0.16, 0.118, 0.105)), 0.08)
+        d = smin(d, ellipsoid(M, (0, 0.384 + s.mound, MOUTH_Z), (0.16, 0.118, 0.105)), 0.08)
         # the neck
-        neck = np.maximum(np.linalg.norm((M[..., :2] - np.array([0, -0.01])) / np.array([1, 0.86]), axis=-1) - 0.262,
+        neck = np.maximum(np.linalg.norm((M[..., :2] - np.array([0, -0.01])) / np.array([1, 0.86]), axis=-1)
+                          - 0.262 * (1 - s.neck),
                           np.maximum(P[..., 2] - (-0.25), NECK_Z - 0.05 - P[..., 2]))
         d = smin(d, neck, 0.07)
         # sockets, then the brow ridge over them
         ex, ez = self.eye_centre(1)
         d = smax(d, -ellipsoid(M, (ex, 0.53, ez + 0.005), (0.160, 0.100, 0.105)), 0.08)
         d = smin(d, capsule(M, (0.075, 0.435 + s.brow, BROW_Z - 0.012), (0.315, 0.345 + s.brow, BROW_Z + 0.004),
-                            0.048, 0.040), 0.075)
+                            0.048 * s.ridge_k, 0.040 * s.ridge_k), 0.075)
         # the eyeball and the lids round it
         c, r = self.eyeball(1)
         d = smin(d, np.linalg.norm(M - c, axis=-1) - r, 0.03)
@@ -164,14 +181,14 @@ class Sculpt:
         nz = NOSE_Z - s.nose_len
         tip = (0, 0.532 + s.nose_y, nz + 0.02 + s.nose_up)
         d = smin(d, capsule(M, (0, 0.415 + 0.5 * s.nose_bridge, 0.115), (0, 0.498 + s.nose_y + s.nose_bridge, nz + 0.055),
-                            0.030, 0.036), 0.05)
-        d = smin(d, ellipsoid(M, tip, (0.050 + 0.4 * s.nose_w, 0.046, 0.042)), 0.035)
-        d = smin(d, ellipsoid(M, (0.055 + s.nose_w, 0.468 + 0.6 * s.nose_y, nz), (0.030, 0.042, 0.029)), 0.03)
+                            0.030 * s.nose_k, 0.036 * s.nose_k), 0.05)
+        d = smin(d, ellipsoid(M, tip, ((0.050 + 0.4 * s.nose_w) * s.nose_k, 0.046 * s.nose_k, 0.042 * s.nose_k)), 0.035)
+        d = smin(d, ellipsoid(M, (0.055 + s.nose_w, 0.468 + 0.6 * s.nose_y, nz), (0.030 * s.nose_k, 0.042 * s.nose_k, 0.029 * s.nose_k)), 0.03)
         d = smax(d, -ellipsoid(M, (0.028 + 0.5 * s.nose_w, 0.505 + s.nose_y, nz - 0.040), (0.016, 0.026, 0.018)), 0.012)
         # lips: two soft rolls along the mouth's arc (tapering to the corners) and the line between them
         w = 0.105 + s.mouth_w
         t = np.linspace(0, 1, 7)
-        y = 0.485 - 0.058 * (t * w / 0.13) ** 2
+        y = 0.485 + s.mound - 0.058 * (t * w / 0.13) ** 2
         for z, rad, reach, k in ((MOUTH_Z + 0.019, 0.020 + 0.6 * s.lips, 1.0, 0.03),
                                  (MOUTH_Z - 0.024, 0.024 + 0.8 * s.lips, 0.82, 0.03)):
             z1 = np.where(t < 1, MOUTH_Z + (z - MOUTH_Z) * np.sqrt(1 - t ** 2), MOUTH_Z)
@@ -241,8 +258,9 @@ def head_grid(s, cols=COLS, rows=ROWS):
     P = s.shoot(np.broadcast_to(CENTRE, D.shape), D)
     # the last ring flat at the neck's end
     last = P[:, -1]
-    last[:, 0] = np.sin(az) * 0.268
-    last[:, 1] = np.cos(az) * 0.268 * 0.86 - 0.01
+    ring = 0.268 * (1 - s.s.neck)
+    last[:, 0] = np.sin(az) * ring
+    last[:, 1] = np.cos(az) * ring * 0.86 - 0.01
     last[:, 2] = NECK_Z
     P[:, 0] = P[:, 0].mean(0)
     N = s.normal(P, 0.011)  # wide: the small ridges shade softly between the grid's points
@@ -334,7 +352,7 @@ def eye_patch(s, side, nt=14, nr=6):
     """The visible eye: the opening between the lids, on the eyeball, UV centred on the iris."""
     t = np.linspace(0.0, 1.0, nt)
     x, up, lo = s.lids(t, side)
-    k = np.linspace(-0.12, 1.12, nr)  # a little under both lids
+    k = np.linspace(-0.12, 1.0 + s.s.eye_under, nr)  # a little under both lids
     X = np.repeat(x[:, None], nr, 1)
     Zs = lo[:, None] + (up - lo)[:, None] * k[None]
     c, r = s.eyeball(side)
@@ -370,6 +388,11 @@ BROWS = {
     "brows_4": dict(x=(0.085, 0.315), z=(0.008, 0.030, 0.008), peak=0.58, h=(0.024, 0.029, 0.009), t=0.016),
     "brows_5": dict(x=(0.078, 0.325), z=(0.026, 0.052, 0.014), peak=0.52, h=(0.032, 0.040, 0.012), t=0.020),
     "brows_6": dict(x=(0.050, 0.335), z=(-0.004, 0.020, -0.012), peak=0.55, h=(0.050, 0.060, 0.018), t=0.025),
+    # the women's: thin, arched, the tail long and fine
+    "brows_k1": dict(x=(0.090, 0.318), z=(0.034, 0.054, 0.018), peak=0.54, h=(0.023, 0.027, 0.007), t=0.013),
+    "brows_k2": dict(x=(0.084, 0.332), z=(0.018, 0.056, 0.026), peak=0.66, h=(0.027, 0.032, 0.007), t=0.015),
+    "brows_k3": dict(x=(0.094, 0.312), z=(0.042, 0.062, 0.018), peak=0.48, h=(0.024, 0.029, 0.009), t=0.014),
+    "brows_k4": dict(x=(0.092, 0.326), z=(0.030, 0.046, 0.004), peak=0.52, h=(0.020, 0.024, 0.006), t=0.012),
 }
 
 

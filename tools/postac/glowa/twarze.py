@@ -56,3 +56,47 @@ FACES = {
 # the brows each face wears on the review sheets and as its default in the creator
 BROWS = {"face_calm": "brows_1", "face_stern": "brows_2", "face_young": "brows_5", "face_weary": "brows_4",
          "face_scarred": "brows_1", "face_bearded": "brows_6", "face_freckled": "brows_4", "face_sharp": "brows_3"}
+
+# ---------------------------------------------------------------------------------------------------------------
+# the women's faces: a soft jaw that runs to a small chin, a fine nose, lashes on the upper lid, full calm lips
+
+BERRY, ROSEWOOD, CORAL, MAUVE = (178, 62, 64), (152, 48, 46), (196, 80, 64), (162, 72, 68)
+
+FACES_K = {
+    # Mila: gentle and open, wide eyes, the softest line
+    "face_k_mila": (V(neck=0.13, chin_soft=0.05, eye_under=0.0, taper=0.20, jaw=-0.040, chin_w=-0.020, chin_z=-0.006,
+                      cheek=-0.006, cheek_full=0.010, brow=-0.022,
+                      ridge_k=0.80, nose_k=0.80, nose_y=-0.012, nose_up=0.008, nose_w=-0.012, nose_len=-0.002,
+                      eye_w=0.264, eye_top=0.088, eye_bot=0.050, eye_tilt=0.012, iris=0.082, look_z=0.002, lips=0.007,
+                      mouth_w=0.004, mound=0.006, ear=-0.10),
+                    dict(lash=1.0, lashes=4, lid=0.40, blush=0.24, bow=1.0, lip_k=0.60, lips=BERRY, smile=0.010,
+                         nose_ink=0.50, line_k=0.80)),
+    # Vera: the fighter, high cheekbones over hollow cheeks, a level, slanted look
+    "face_k_vera": (V(neck=0.13, chin_soft=0.05, eye_under=0.0, taper=0.20, jaw=-0.014, chin_w=-0.012, chin_z=0.010,
+                      cheek=0.022, cheek_full=-0.026, brow=-0.010,
+                      ridge_k=0.90, nose_k=0.86, nose_y=-0.002, nose_w=-0.010, nose_bridge=0.002,
+                      eye_w=0.264, eye_top=0.072, eye_bot=0.042, eye_tilt=0.032, iris=0.075, lips=0.009, mouth_w=0.010,
+                      mound=0.006, ear=-0.08),
+                    dict(lash=1.2, lashes=4, lid=0.65, liner=0.18, blush=0.12, contour=0.8, bow=1.0, lip_k=0.66,
+                         lips=ROSEWOOD, smile=0.004, nose_ink=0.55, line_k=0.90)),
+    # Runa: freckles, round cheeks, a wide smile
+    "face_k_runa": (V(neck=0.13, chin_soft=0.05, eye_under=0.0, taper=0.17, jaw=-0.040, chin_w=-0.016, chin_z=-0.014,
+                      cheek=-0.002, cheek_full=0.024, brow=-0.020,
+                      ridge_k=0.80, nose_k=0.84, nose_y=-0.010, nose_up=0.012, nose_w=-0.008, nose_len=-0.004,
+                      eye_w=0.256, eye_top=0.084, eye_bot=0.042, eye_tilt=0.008, iris=0.080, look_z=0.002, lips=0.005,
+                      mouth_w=0.026, mound=0.004, ear=-0.06),
+                    dict(lash=0.95, lashes=3, lid=0.30, blush=0.34, bow=1.0, lip_k=0.66, lips=CORAL, smile=0.014,
+                         freckles=0.9, seed=4, nose_ink=0.50, line_k=0.85)),
+    # Sana: about 45, a long calm face, lids a little heavy, fine lines
+    "face_k_sana": (V(neck=0.13, chin_soft=0.05, eye_under=0.0, taper=0.18, jaw=-0.018, chin_w=-0.010, chin_z=0.012,
+                      cheek=0.010, cheek_full=-0.012, brow=-0.012,
+                      ridge_k=0.90, nose_k=0.88, nose_y=0.002, nose_w=-0.008, nose_len=0.004, nose_bridge=0.004,
+                      eye_w=0.258, eye_top=0.071, eye_bot=0.042, eye_tilt=0.002, eye_hood=0.008, iris=0.075, lips=0.004,
+                      mouth_w=0.012, mound=0.004, ear=-0.04),
+                    dict(lash=0.90, lashes=2, lid=0.65, blush=0.14, contour=0.35, bow=1.0, lip_k=0.66, lips=MAUVE,
+                         smile=0.009, folds=0.20, crow=0.50, forehead=0.16, bags=0.30, nose_ink=0.60, line_k=0.90)),
+}
+MEN = dict(FACES)  # beards, eye ornaments and the paints' clear zone are cut to these
+FACES.update(FACES_K)
+BROWS.update({"face_k_mila": "brows_k1", "face_k_vera": "brows_k2",
+              "face_k_runa": "brows_k3", "face_k_sana": "brows_k4"})
