@@ -31,6 +31,52 @@ local function report(side: string, json: string)
 			)
 		)
 	end
+	-- each function's own time, without what it calls: these add up to the whole (the list above counts a call in every
+	-- function over it; "Client ?:0" is the script itself, the frame over all the rest)
+	local own: { [number]: number } = {}
+	local whole = 0
+	local function count(node: any)
+		for i, functionId in node.FunctionIds or {} do
+			local child = (data.Nodes or {})[(node.NodeIds or {})[i]]
+			if child then
+				local rest = child.TotalDuration or 0
+				for _, id in child.NodeIds or {} do
+					local inner = (data.Nodes or {})[id]
+					rest -= if inner then inner.TotalDuration or 0 else 0
+				end
+				own[functionId] = (own[functionId] or 0) + rest
+				whole += rest
+				count(child)
+			end
+		end
+	end
+	for _, c in data.Categories or {} do
+		local node = (data.Nodes or {})[c.NodeId]
+		if node then
+			count(node)
+		end
+	end
+	local ids = {}
+	for id in own do
+		table.insert(ids, id)
+	end
+	table.sort(ids, function(x, y)
+		return own[x] > own[y]
+	end)
+	print(string.format("[profile] %s own time, all of it: %.1f ms/s", side, whole / 1000 / SECONDS))
+	for i = 1, math.min(#ids, 40) do
+		local f = (data.Functions or {})[ids[i]] or {}
+		print(
+			string.format(
+				"[profile] %s own %7.2f ms/s  %s  %s:%s",
+				side,
+				own[ids[i]] / 1000 / SECONDS,
+				f.Name or "(anonymous)",
+				f.Source or "?",
+				tostring(f.Line or 0)
+			)
+		)
+	end
 	-- who makes the packages (Fusion) work: their time by the first function of ours that called into them
 	local owners: { [string]: number } = {}
 	local function walk(node: any, owner: string, inside: boolean)
