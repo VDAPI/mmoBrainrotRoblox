@@ -129,7 +129,7 @@ Sekret W21 z QueenAltar (mroźny amulet, `laki.md` 4.5) ma nowy model `amulet` p
   smug światła na jeziorze o dwie trzecie mniej i ciemniejszych.
 - **`carpet`** (wszystkie sale): cztery zwarte kępy z jednej, nierównej skóry (najwyżej 0,45 st.) i ok. 30 luźnych kępek zamiast 300. W sali 2 cztery sztuki
   zamiast pięciu, 58–60 st. od środka; środek wolny.
-- **`home`**: okna mają same pionowe pręty; na balustradzie przed drzwiami balkonu wisi koc, a słupki stoją obok drzwi (poręcz ze słupkiem dawała krzyż na świetle);
+- **`home`**: okna mają same pionowe pręty; słupki balustrady stoją obok drzwi balkonu (poręcz ze słupkiem dawała krzyż na świetle);
   drzwi małego domu bez poprzeczki. Blaszki kapelusza zaczynają się na jego brzegu (była szczelina).
 - **`scouts`** (sale 2 i 4): włócznie leżą skosem na szałasie; stojąc, łączyły się z płytą kamiennej bramy w szubienicę.
 - Oba `rock_hang` zdjęte z sali (odstawały od stropu), `shrooms` przy domu niższe (0,86), nie wchodzą w stożki stropu.

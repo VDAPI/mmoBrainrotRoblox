@@ -25,7 +25,7 @@ C = {
     'lamp': ('#FFAE50', 'Neon', 2.0), 'gfire': ('#1FB457', 'Neon', 1.5), 'gfire_l': ('#4FDC78', 'Neon', 1.5),
     'rune': ('#46C878', 'Neon', 1.5),
     'silk': ('#C4D2CA', 'Fabric'), 'veil': ('#A9C4BC', 'SmoothPlastic', 0, 0.28), 'cocoon': ('#B4BFB4', 'Fabric'),
-    'turf_d': ('#2C4227', 'LeafyGrass'), 'turf': ('#30502B', 'Grass'), 'turf_l': ('#456B34', 'LeafyGrass'),
+    'turf_d': ('#2C4628', 'LeafyGrass'), 'turf': ('#30502B', 'Grass'), 'turf_l': ('#3A5D30', 'LeafyGrass'),
     'cap_o': ('#6E4427', 'Sand'), 'hem_o': ('#99713F', 'Sand'), 'trunk': ('#857A5E', 'Wood'),
     'cocoon_d': ('#8A968C', 'Fabric'), 'egg': ('#7C9E66', 'Neon', 1.5), 'back': ('#1F7F66', 'Neon', 1.5),
     }
@@ -420,7 +420,7 @@ def home():
     sheet('hide', lambda u, v: (-2.3 + 1.6 * u * (1 - .25 * v), -.75 - .25 * math.sin(u * 9), 6.3 - 5.4 * v - .6 * math.sin(u * 7) * v), 5, 3, off=.15, M=G0)
     window(on(-104, 21.2, .05), 1.5, 3.2)
     window(on(-28, 6.6, .05), 1.6, 3.4)
-    # a blanket hung over the rail before that door: rails and posts drew a cross on its light
+    # no post before that door: rails and posts drew a cross on its light
     # the gallery: boards round the trunk on struts, a rail
     a0, a1, z = -96, 14, 14; posts = (-93, -86, -54, -34, -12, 10)
     for k in range(12):
@@ -430,7 +430,6 @@ def home():
         tube('bark_d', [e, p + Vector((0, 0, -.2))], .42, 4, caps=False); tube('bark_d', [p + Vector((0, 0, -.6)), p + Vector((q.uniform(-.2, .2), 0, 3.7))], .3, 4, caps=False)
     for h, r in ((2, .16), (3.4, .24)):
         tube('stake', [skin(math.radians(a), z, 5) + Vector((0, 0, h + .25 * math.sin(k * 2.2))) for k, a in enumerate(sorted(posts + (-75, -65)))], r, 3, False, caps=False)
-    sheet('hide', lambda u, v: skin(math.radians(-83 + 25 * u), z, 5.35 + .12 * math.sin(u * 11)) + Vector((0, 0, 3.75 - (3.5 + (0, -.15, .1, 0, .1, -.1)[round(u * 5)]) * v)), 5, 2, smooth=False, both=False, flip=True)
     # the ladder leans on the gallery's edge
     A = skin(math.radians(-42), 0, 0); p = skin(math.radians(-42), z, 5.3); o = Vector((math.cos(math.radians(-42)), math.sin(math.radians(-42)), 0)); w = Vector((-o.y, o.x, 0)) * 1.35; f = p + o * 3.6; f.z = -.6; t = p + Vector((0, 0, 3.2)) - o * .6
     for s_ in (-1, 1):
