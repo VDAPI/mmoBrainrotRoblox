@@ -17,7 +17,7 @@ local Test = require("./Test")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
-local DATA = Areas.byMap.frostpeak
+local DATA = Areas.square.frostpeak -- (2026-12-25: its land in the west: tests/rimewilds.spec)
 local MAP = assert(Maps.get("frostpeak"))
 local PACKS = assert(Packs.byMap.frostpeak, "frostpeak packs")
 
@@ -41,7 +41,7 @@ end
 describe("Frost Peaks packs (PLAN §11)", function()
 	local packs = Spawns.herds("frostpeak", true)
 
-	it("gives every hunting ground 2-4 packs of 4-8 of its own kinds", function()
+	it("gives every hunting ground 2-7 packs of 4-8 of its own kinds", function()
 		for _, area in DATA.areas do
 			local n = 0
 			for _, s in packs do
@@ -61,7 +61,7 @@ describe("Frost Peaks packs (PLAN §11)", function()
 					end
 				end
 			end
-			if n < 2 or n > 4 then
+			if n < 2 or n > 7 then -- 2026-12-25: more on the grounds that grew
 				error(`{area.id}: {n} packs`)
 			end
 		end
@@ -229,13 +229,13 @@ describe("Frost Peaks homes (PLAN §10)", function()
 		local p = plan()
 		local shell = 0
 		for area, parts in p.parts do
-			if parts.shell > Homes.BUDGET.shell then
+			if parts.shell > Homes.budget(area).shell then
 				error(`{area}: {parts.shell} shell parts`)
 			end
-			if parts.shell + parts.detail + parts.fine > Homes.BUDGET.total then
+			if parts.shell + parts.detail + parts.fine > Homes.budget(area).total then
 				error(`{area}: {parts.shell + parts.detail + parts.fine} parts`)
 			end
-			expect(parts.lights <= Homes.BUDGET.lights).toBe(true)
+			expect(parts.lights <= Homes.budget(area).lights).toBe(true)
 			shell += parts.shell
 		end
 		local counted = 0

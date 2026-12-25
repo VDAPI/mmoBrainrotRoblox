@@ -14269,6 +14269,22 @@ do
 	add("Quests/Main:byId.lostHunters.objectives[1].*", dusk .. "the lost hunters' camp stands in the bears' new gorge")
 	add("HuntPacks:*", dusk .. "packs by the grounds' new room: the same monsters a stud as before")
 	add("Areas/meadows:areas[meadows_bearridge].lv[*", bigger .. "16-20 -> 15-20, over the old bandit road's room")
+	local frost =
+		"bigger Frost Peaks (owner 2026-12-25: fewer and larger grounds, docs/zespol/swiat/UKLAD-POTWOROW.md): "
+	add("Areas/frostpeak:areas[frostpeak_valley].lv[*", frost .. "70-75 -> 70-76, the whole west of the square")
+	add("Areas/frostpeak:areas[frostpeak_pass].lv[*", frost .. "78-86 -> 78-89, with the tundra (82-89) taken in")
+	add("Areas/frostpeak:areas[frostpeak_lake].lv[*", frost .. "82-90 -> 82-92, the whole south of the square")
+	add("Areas/frostpeak:areas[frostpeak_icewatch].lv[*", frost .. "88-100 -> 85-100, with the temple (85-95) taken in")
+	for _, id in { "tundra", "temple" } do
+		add(`Areas/frostpeak:areas[frostpeak_{id}]*`, frost .. "joined its larger neighbour, the same monsters")
+	end
+	for _, id in { "slopes", "harpyrocks" } do
+		add(
+			`Areas/frostpeak:areas[frostpeak_{id}]*`,
+			frost .. "moved to the new land in the west (Data/Lands/rimewilds)"
+		)
+	end
+	add("Packs/frostpeak:*", frost .. "packs by the grounds' new room: the same monsters a stud as before")
 end
 
 return M

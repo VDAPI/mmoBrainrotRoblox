@@ -60,10 +60,12 @@ local flats: { Types.Flat } = {
 	site("entryCairn", 6, 10),
 	site("trapperCamp", 22, 16),
 	site("howlRock", 12, 12),
-	site("yetiDen", 92, 14),
-	site("yetiBoulders", 12, 10),
-	site("climbersCamp", 14, 10),
-	-- 2026-12-23: the ground under the enlarged Harpies' Rocks, out of the slope east of them and off the tarn's shore
+	{ x = 436, z = -538, r = 13, blend = 16 }, -- 2026-12-25: the larger Wyrm Spire's arrival on the Bone Trail
+	-- 2026-12-25: the level grounds the yeti's caves, their boulders and the climbers' camp left (Data/Lands/rimewilds)
+	{ x = -166, z = -702, r = 92, blend = 14 },
+	{ x = -370, z = -520, r = 12, blend = 10 },
+	{ x = -470, z = 604, r = 14, blend = 10 },
+	-- and the harpies' rocks, out of the slope east of them and off the tarn's shore
 	{ x = -420, z = 494, r = 88, blend = 22, y = 1.7 },
 	{ x = 262, z = 90, r = 80, blend = 30, y = 33 }, -- the Frost Giants' Hold's outer court (Data/WorldModels giants_hold)
 	site("boulderField", 16, 16),
@@ -449,7 +451,6 @@ local shape: Types.Shape = {
 		-- trampled ground of the camps and the giants' fire
 		{ x = sites.trapperCamp.x, z = sites.trapperCamp.z, r = 12, material = "Ground" },
 		{ x = sites.huntingCamp.x, z = sites.huntingCamp.z, r = 20, material = "Ground" },
-		{ x = sites.climbersCamp.x, z = sites.climbersCamp.z, r = 8, material = "Rock" },
 	},
 	materialRules = {
 		-- glacier tongues: walls and the front glacier blue, broken ice on the seracs, gravel moraines

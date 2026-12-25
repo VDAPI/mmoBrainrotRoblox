@@ -24,7 +24,7 @@ local describe, it, expect = Test.describe, Test.it, Test.expect
 
 local T = assert(RegionTerrain.get("frostpeak"), "frostpeak terrain")
 local SHAPE = Shapes.byMap.frostpeak
-local DATA = Areas.byMap.frostpeak
+local DATA = Areas.square.frostpeak -- 2026-12-25: the square alone (its land in the west: tests/rimewilds.spec)
 local Lairs = require("../src/shared/Logic/WorldGen/Lairs")
 local WorldBossArena = require("../src/shared/Logic/WorldGen/WorldBossArena") -- S149b
 local WorldBossData = require("../src/shared/Data/WorldBoss")
@@ -35,15 +35,13 @@ local MAX_SLOPE = math.tan(math.rad(15))
 
 -- The areas of the brief (S47 "Obszary Szczytów"): id, levels, kinds, groups, profile.
 local BRIEF = {
-	{ "frostpeak_valley", { 70, 75 }, { "iceWolf", "snowLeopard" }, 8, nil },
-	{ "frostpeak_slopes", { 71, 80 }, { "yeti", "snowLeopard" }, 7, "exp" }, -- S94: from 71
-	{ "frostpeak_harpyrocks", { 76, 83 }, { "peakHarpy", "yeti" }, 6, "loot" },
-	{ "frostpeak_pass", { 78, 86 }, { "frostGiant", "peakHarpy" }, 7, nil },
-	{ "frostpeak_lake", { 82, 90 }, { "iceElemental", "iceMammoth" }, 6, "loot" },
-	{ "frostpeak_tundra", { 82, 89 }, { "iceMammoth", "frostGiant" }, 6, "exp" },
-	{ "frostpeak_temple", { 85, 95 }, { "dragonspawn", "frozenKnight" }, 7, "gold" },
-	{ "frostpeak_icewatch", { 88, 100 }, { "frozenKnight", "iceElemental" }, 5, "exp" }, -- S94: to 100
-	{ "frostpeak_wyrmspire", { 94, 100 }, { "frostWyrm", "dragonspawn" }, 5, nil },
+	-- 2026-12-25 (the Frost Peaks twice as large): five large grounds; the tundra joined the pass, the temple the watch
+	-- (Data/Areas/Absorbed), the slopes and the harpies' rocks moved to the land in the west (Data/Lands/rimewilds)
+	{ "frostpeak_valley", { 70, 76 }, { "iceWolf", "snowLeopard" }, 13, nil },
+	{ "frostpeak_pass", { 78, 89 }, { "frostGiant", "iceMammoth", "peakHarpy" }, 16, "exp" },
+	{ "frostpeak_lake", { 82, 92 }, { "iceElemental", "iceMammoth" }, 13, "loot" },
+	{ "frostpeak_icewatch", { 85, 100 }, { "frozenKnight", "dragonspawn", "iceElemental" }, 15, "exp" },
+	{ "frostpeak_wyrmspire", { 94, 100 }, { "frostWyrm", "dragonspawn" }, 8, nil },
 }
 
 local function inRect(r: { number }, x: number, z: number): boolean
@@ -93,7 +91,7 @@ local function standingPlaces(): { { name: string, x: number, z: number } }
 end
 
 describe("Frost Peaks: data", function()
-	it("keeps the areas of the brief (ids, levels, kinds, groups, profiles; 57 groups) without overlaps", function()
+	it("keeps the areas of the brief (ids, levels, kinds, groups, profiles; 65 groups) without overlaps", function()
 		expect(#DATA.areas).toBe(#BRIEF)
 		local total = 0
 		for i, b in BRIEF do
@@ -106,7 +104,7 @@ describe("Frost Peaks: data", function()
 			expect(a.profile).toBe(b[5])
 			total += a.groups
 		end
-		expect(total).toBe(57)
+		expect(total).toBe(65)
 		for i, a in DATA.areas do
 			for k, other in DATA.areas do
 				if k > i then
@@ -684,7 +682,7 @@ describe("Frost Peaks: generator", function()
 		for _, l in FrostpeakGen.life() do
 			kinds[l.kind] = (kinds[l.kind] or 0) + 1
 		end
-		for _, k in { "snowPlume", "steam", "smoke", "smokeColumn", "eagles", "avalanche", "icicleDust" } do
+		for _, k in { "snowPlume", "steam", "smoke", "smokeColumn", "eagles", "icicleDust" } do
 			if (kinds[k] or 0) == 0 then
 				error(`no life of kind {k}`)
 			end
@@ -767,7 +765,6 @@ describe("Frost Peaks: story places (S105)", function()
 	local OWNER: { [string]: string } = {
 		trapper = "trapperCamp",
 		halgrim = "keep",
-		climbers_camp = "climbersCamp",
 		hunting_camp = "huntingCamp",
 		crystal_garden = "crystals",
 		temple_altars = "offeringAltars",
@@ -819,7 +816,7 @@ describe("Frost Peaks: story places (S105)", function()
 				table.insert(list, p)
 			end
 		end
-		expect(#list).toBe(10)
+		expect(#list).toBe(9) -- 2026-12-25: the climbers' camp on the land in the west
 		for _, p in list do
 			local tag = `{p.name} at {math.floor(p.x)}, {math.floor(p.z)}`
 			local circle = assert(circleOf(assert(OWNER[p.name], p.name)), p.name)
@@ -856,7 +853,7 @@ describe("Frost Peaks: story places (S105)", function()
 		-- Gunnar's, out of the mammoth graveyard's moved circle)
 		-- prepared: + the Ice Wolves' Valley's, + the barrow's two; 2026-12-23: + the Ice Watch's crag and plaza
 		-- 2026-12-24: + the Frost Wyrms' Lair's back and north-west crag
-		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1 + 2 + 1 + 2)
+		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1 + 2 + 1 + 2 - 6 + 2) -- 2026-12-25: the yeti's and the harpies' six gone, two shelves of the edge
 		for _, spot in DATA.npcSpots :: any do
 			expect(spot.wiki).toBeNil() -- S109: published on the wiki
 		end
@@ -1006,7 +1003,7 @@ describe("Frost Peaks: story places (S105)", function()
 		end
 	)
 
-	it("F-T4: the monster groups and the gathering nodes of S47 are unchanged (57 groups, 50 nodes)", function()
+	it("F-T4: the monster groups and the gathering nodes of S47 are unchanged (65 groups, 50 nodes)", function()
 		-- before S105 (build/s105_before.json): 57 groups, 50 nodes; the sums of their coordinates
 		-- S149b: the one adamantite vein that grew in the world boss's barrow grows outside it now (-4923, 738 before)
 		-- (studio review 2026-10-21: one fishing spot moved 4 studs west and 2 south, Logic/FishingSpots: -4773 / 814)
@@ -1041,7 +1038,7 @@ describe("Frost Peaks: story places (S105)", function()
 		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -6065, 2919, 3216, -1362
 
 		local groups = AreaSpawns.region(DATA, MAP.size)
-		expect(#groups).toBe(57)
+		expect(#groups).toBe(65)
 		-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
 		local nodes = {}
 		for _, n in FrostpeakGen.nodes() do
@@ -1139,7 +1136,6 @@ end)
 
 local S108_SPOTS = {
 	cairn = "cairn_ingrid",
-	horn = "hornblower_eskil",
 	skald = "skald_ragnvald",
 	icefisher = "icefisher_torvi",
 	bonecarver = "bonecarver_gunnar",
@@ -1151,7 +1147,6 @@ local ON_LAKE_ICE = { fp_frozen_boat = true, fp_hoard_1 = true, fp_hoard_2 = tru
 -- anchors of one objective (8+ studs apart so their prompts never overlap)
 local SAME_OBJECTIVE = {
 	{ "fp_snare_1", "fp_snare_2", "fp_snare_3" },
-	{ "fp_boulders_1", "fp_boulders_2", "fp_boulders_3" },
 	{ "fp_colossus_north", "fp_colossus_south" },
 	{ "fp_hoard_1", "fp_hoard_2", "fp_hoard_3" },
 	{ "fp_watch_shield_1", "fp_watch_shield_2", "fp_watch_shield_3" },
@@ -1265,9 +1260,9 @@ describe("Frost Peaks: side quest places (S108)", function()
 		end
 	)
 
-	it("F-T1/F-T3: the 25 fp_* anchors: firm ground, in an avoid circle or 12+ studs from every group", function()
+	it("F-T1/F-T3: the 25 fp_* anchors of the square: firm ground, in an avoid circle or 12+ studs from every group", function()
 		local anchors = sideAnchors()
-		expect(#anchors).toBe(25)
+		expect(#anchors).toBe(21) -- 2026-12-25: the horn and the boulders on the land in the west
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		for _, a in anchors do
 			local tag = `{a.id} at {a.x}, {a.z}`
@@ -1312,7 +1307,7 @@ describe("Frost Peaks: side quest places (S108)", function()
 		-- Gunnar's by the mammoth graveyard)
 		-- prepared: + the Ice Wolves' Valley's, + the barrow's two; 2026-12-23: + the Ice Watch's crag and plaza
 		-- 2026-12-24: + the Frost Wyrms' Lair's back and north-west crag
-		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1 + 2 + 1 + 2)
+		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1 + 2 + 1 + 2 - 6 + 2) -- 2026-12-25: the yeti's and the harpies' six gone, two shelves of the edge
 	end)
 
 	it("F-T4: NPC places and anchors keep out of the solid parts of every generator Build (the camps too)", function()

@@ -2115,7 +2115,7 @@ side({
 	arc = "fp_bones",
 	pages = 3,
 	objectives = {
-		collect(5, "mammothTusk", "iceMammoth", 0.6, "frostpeak_tundra"),
+		collect(5, "mammothTusk", "iceMammoth", 0.6, "frostpeak_pass"),
 		use({ "fp_tusk_arch" }, "quest.use.tusks", 2, "tuskPost"),
 	},
 	barks = { accept = 1, half = 1, done = 1 },
@@ -2130,7 +2130,7 @@ side({
 	pages = 3,
 	requires = { "side_fp_tusks" },
 	objectives = {
-		kill(8, "iceMammoth", "frostpeak_tundra"),
+		kill(8, "iceMammoth", "frostpeak_pass"),
 		-- Q-typy-zadan (zabij.md: "the Old Bull and the drovers"): the herd's old drover, an Elite frost giant with three
 		-- maddened mammoths, waits on the tundra for whoever comes (was kill 6 frostGiant in frostpeak_tundra)
 		{
@@ -2139,7 +2139,7 @@ side({
 			monster = "frostGiant",
 			guard = "iceMammoth",
 			guards = 3,
-			area = "frostpeak_tundra",
+			area = "frostpeak_pass",
 			name = "quest.foe.oldDrover",
 		},
 	},

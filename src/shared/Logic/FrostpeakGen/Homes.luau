@@ -61,6 +61,19 @@ export type Plan = {
 
 -- Part budget of one hunting ground (server shell, every level together, lights).
 Homes.BUDGET = table.freeze({ shell = 30, total = 320, lights = 3 })
+-- 2026-12-25: the grounds that grew to about twice their size (LARGE) have twice the scenes and the budget for them, so
+-- the pieces near one camera stay as they were.
+Homes.LARGE_BUDGET = table.freeze({ shell = 54, total = 620, lights = 5 })
+Homes.LARGE = table.freeze({
+	frostpeak_valley = true,
+	frostpeak_pass = true,
+	frostpeak_lake = true,
+	frostpeak_icewatch = true,
+} :: { [string]: boolean })
+
+function Homes.budget(areaId: string): { shell: number, total: number, lights: number }
+	return if Homes.LARGE[areaId] then Homes.LARGE_BUDGET else Homes.BUDGET
+end
 Homes.AREA_MARGIN = 4 -- a piece's footprint stays this far inside its area's rect
 Homes.ROAD_GAP = 4 -- studs between a footprint and a road's edge
 Homes.SPAWN_GAP = 10 -- studs between a footprint and a spawn point (a group stands in a circle of 5-8)
@@ -820,10 +833,10 @@ export type Entry = { kind: string, n: number, near: string?, d: { number }? }
 local PACK = "pack"
 local THEMES: { [string]: { Entry } } = {
 	frostpeak_valley = {
-		{ kind = "wolfDen", n = 3, near = PACK, d = { 14, 45 } },
-		{ kind = "leopardPerch", n = 2 },
-		{ kind = "gnawedBones", n = 5, near = PACK, d = { 10, 60 } },
-		{ kind = "markingStone", n = 4 },
+		{ kind = "wolfDen", n = 5, near = PACK, d = { 14, 45 } },
+		{ kind = "leopardPerch", n = 4 },
+		{ kind = "gnawedBones", n = 8, near = PACK, d = { 10, 60 } },
+		{ kind = "markingStone", n = 7 },
 	},
 	frostpeak_slopes = {
 		{ kind = "yetiCave", n = 2, near = PACK, d = { 14, 40 } },
@@ -836,36 +849,33 @@ local THEMES: { [string]: { Entry } } = {
 		{ kind = "shinyHoard", n = 3 },
 		{ kind = "featherDrift", n = 4 },
 	},
+	-- 2026-12-25: with the tundra (herd bones, tusks, rubbing stones) and the temple (sigils, banners, offerings)
 	frostpeak_pass = {
-		{ kind = "giantTable", n = 1, near = PACK, d = { 14, 50 } },
+		{ kind = "giantTable", n = 2, near = PACK, d = { 14, 50 } },
+		{ kind = "mammothBones", n = 1 },
 		{ kind = "giantChair", n = 2, near = PACK, d = { 14, 50 } },
+		{ kind = "tuskPile", n = 3, near = PACK, d = { 12, 60 } },
 		{ kind = "giantStatue", n = 2 },
-		{ kind = "giantCairn", n = 3 },
-		{ kind = "giantClub", n = 2 },
+		{ kind = "rubbingStone", n = 4, near = PACK, d = { 12, 60 } },
+		{ kind = "giantCairn", n = 5 },
+		{ kind = "giantSpear", n = 4 },
+		{ kind = "giantClub", n = 3 },
 	},
 	frostpeak_lake = {
-		{ kind = "elementalRing", n = 2, near = PACK, d = { 12, 45 } },
-		{ kind = "crystalCluster", n = 4 },
-		{ kind = "tuskPile", n = 2 },
-	},
-	frostpeak_tundra = {
-		{ kind = "mammothBones", n = 1 },
-		{ kind = "tuskPile", n = 3, near = PACK, d = { 12, 60 } },
-		{ kind = "rubbingStone", n = 3, near = PACK, d = { 12, 60 } },
-		{ kind = "giantSpear", n = 3 },
-	},
-	frostpeak_temple = {
-		{ kind = "sigilCircle", n = 1, near = PACK, d = { 12, 40 } },
-		{ kind = "sigilStone", n = 4 },
-		{ kind = "cultBanner", n = 3, near = PACK, d = { 10, 45 } },
-		{ kind = "scaleOffering", n = 2 },
-		{ kind = "knightArmour", n = 2 },
+		{ kind = "elementalRing", n = 4, near = PACK, d = { 12, 45 } },
+		{ kind = "crystalCluster", n = 7 },
+		{ kind = "tuskPile", n = 4 },
 	},
 	frostpeak_icewatch = {
 		{ kind = "ruinedWall", n = 3 },
+		{ kind = "sigilCircle", n = 1, near = PACK, d = { 12, 40 } },
 		{ kind = "watchBanner", n = 3, near = PACK, d = { 10, 45 } },
+		{ kind = "cultBanner", n = 3, near = PACK, d = { 10, 45 } },
 		{ kind = "barricade", n = 2 },
+		{ kind = "sigilStone", n = 4 },
 		{ kind = "weaponRack", n = 2 },
+		{ kind = "scaleOffering", n = 2 },
+		{ kind = "knightArmour", n = 2 },
 		{ kind = "elementalRing", n = 1, near = PACK, d = { 12, 45 } },
 	},
 	frostpeak_wyrmspire = {
@@ -1081,7 +1091,7 @@ function Homes.fits(
 end
 
 -- The herd paths of the tundra: big round prints along the mammoth herds' routes (decals: no footprint), off roads,
--- with what is left of the tundra's budget.
+-- with what is left of their ground's budget.
 Homes.HERD_STEP = 9 -- studs between two pairs of prints
 local function herdPaths(env: Env.Env, plan: Plan)
 	local out, spots = plan.builds, plan.spots
@@ -1091,7 +1101,7 @@ local function herdPaths(env: Env.Env, plan: Plan)
 		return
 	end
 	for _, r in FrostPacks.routes(env.areas, data, if map then map.size else { x = 1600, z = 1600 }) do
-		if r.area.id ~= "frostpeak_tundra" or r.pack.kinds[1] ~= "iceMammoth" or #r.route.points < 2 then
+		if r.area.id ~= "frostpeak_pass" or r.pack.kinds[1] ~= "iceMammoth" or #r.route.points < 2 then
 			continue
 		end
 		local parts = plan.parts[r.area.id]
@@ -1104,7 +1114,7 @@ local function herdPaths(env: Env.Env, plan: Plan)
 		local n = math.floor(r.route.length / step)
 		for i = 0, n - 1 do
 			Steps.pause()
-			if parts.shell + parts.detail + parts.fine + 2 > Homes.BUDGET.total then
+			if parts.shell + parts.detail + parts.fine + 2 > Homes.budget(r.area.id).total then
 				break
 			end
 			local x, z = FrostPacks.at(r.route, i * step)
@@ -1220,10 +1230,11 @@ function Homes.plan(env: Env.Env, builds: { Build }, on: boolean): Plan
 						end)
 						local p = countParts(b)
 						local total = parts.shell + parts.detail + parts.fine + p.shell + p.detail + p.fine
+						local budget = Homes.budget(area.id)
 						if
-							parts.shell + p.shell > Homes.BUDGET.shell
-							or total > Homes.BUDGET.total
-							or parts.lights + p.lights > Homes.BUDGET.lights
+							parts.shell + p.shell > budget.shell
+							or total > budget.total
+							or parts.lights + p.lights > budget.lights
 						then
 							count -= 1
 							full = true

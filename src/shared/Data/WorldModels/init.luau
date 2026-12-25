@@ -79,7 +79,7 @@
 --     cliffs, stairs and jetty over the sea south of the terrain's rock table, the cape path from the wreck ending at
 --     its land edge; stands for the generator's lighthouse (its placeholder 42 studs north on the table), the deep
 --     water's fishing spot by the rocks moved to the jetty's head (two spots, CoastGen FISHING `model`);
---   * the Mammoth Graveyard (role "camp", frostpeak_tundra): the hollow of skeletons west of the tundra road (site
+--   * the Mammoth Graveyard (role "camp", frostpeak_pass): the hollow of skeletons west of the tundra road (site
 --     mammothGraveyard), its tusk gate east to the road with Gunnar between them; stands for the generated graveyard
 --     and the tusk arch over the road (the tusk quest's place by the gate's north cairn); the mammoths on the field
 --     inside the gate;
@@ -848,7 +848,7 @@ local PLACEMENTS: { Placement } = {
 		replacesBuilds = { "sanctuary", "TerraceWall_2_-1", "TerraceWall_3_-1" },
 		sites = { "sanctuary" },
 		camp = {
-			area = "frostpeak_temple",
+			area = "frostpeak_icewatch", -- 2026-12-25: a second seat of the watch's larger ground
 			kind = "dragonspawn",
 			plaza = { { 28, -62, 17 } }, -- the snow before the east dragon's plinth
 			gate = { 0, -64 }, -- on the way, between its pairs of stone ribs
@@ -1150,7 +1150,7 @@ table.insert(PLACEMENTS, {
 	replacesBuilds = { "mammothGraveyard", "TuskArch" },
 	sites = { "mammothGraveyard" },
 	camp = {
-		area = "frostpeak_tundra",
+		area = "frostpeak_pass", -- 2026-12-25: a second seat of the giants' larger ground
 		kind = "iceMammoth",
 		plaza = { { 0.4, -10.6, 12 } }, -- between the great skull's tusks
 		gate = { 5, -50 }, -- (past the calf's skull in the gate's middle)

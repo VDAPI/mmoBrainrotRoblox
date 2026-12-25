@@ -7,6 +7,7 @@ export type PackDef = {
 	size: { number }, -- { min, max } members
 	reach: number, -- studs from the home to the route's rest points (at most)
 	points: number, -- rest points of the loop (1 = a pack that keeps to its home)
+	part: { number }?, -- 2026-12-25: the part of the ground it keeps to (map-relative x1, z1, x2, z2; nil = all of it)
 }
 
 -- A region's pack data.
