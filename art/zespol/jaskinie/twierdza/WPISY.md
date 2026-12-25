@@ -106,3 +106,10 @@ Zostają: OreVeins, portal, `Kit.life`.
 - **Lód przy progu** (`gatex`, 5 przejść): zamiast kopca niski, mniejszy płat rozbity pięcioma ciemnymi kamieniami.
 - **Szałas** (`lean`): cztery pale pochylone w jedną stronę, za nimi ciemna skóra; bez belki w poprzek, bez maczugi. Z `wreck` zdjęta ukośna belka nad szałasem.
 - **Liczby**: 450 siatek (limit 450), bez `fine` 333, 58 771 unikalnych trójkątów. Import `cave_pack_hold_01.glb` od nowa.
+
+## Wyłom, lodospad zamiast fali, R07 trzecia runda (2026-12-25, `vgra_2`)
+- **Lodospad** (`wave`, nazwa modelu bez zmian): fala-hak z progu czytała się jak paszcza. Teraz cztery kanciaste bloki lodu schodzą stopniami z wyłomu na posadzkę, każdy przesunięty względem wyższego; krawędź
+  u góry ze szronem, niżej lód coraz ciemniejszy, przy podłodze `deep0`. Sople w trzech nierównych grupach. Po obu stronach poszarpane ramiona muru (42 i 36 st.); lewe stoi przed skałą, w osi `curtainx`.
+- **Lampa** lodospadu wyżej: [−14; −26; 38], świeci na górną krawędź.
+- **Skośny mur** (`wreck`): wysoki koniec wisiał przy skale; stoi pod nim filar z siedmiu warstw kamieni od podłogi do dolnej krawędzi (te same siatki).
+- **Liczby**: 450 siatek (limit 450), bez `fine` 333, 59 263 unikalnych trójkątów, `wave` 2312, `wreck` 1728, 26 świateł. Import `cave_pack_hold_01.glb` od nowa.
