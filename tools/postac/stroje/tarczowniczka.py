@@ -12,12 +12,12 @@ Layers (one mesh each, one 1024 atlas for all):
   L3_Kolczuga   mail to the thigh, slit in front and behind, mail sleeves
   L4_Zbroja     the scale corset with a leather yoke, bracers, the arm ring
   L5_Plaszcz    the cloak, the wings, their bindings and brooches (one layer: they lie on each other)
-  L6_Pas        belt, hatchet, drinking horn, rune tablets, pouch, the chains with amber on the chest
+  L6_Pas        belt with a small round shield for a buckle, hatchet, drinking horn, rune tablets, pouch, amber chains
   L7_Buty       high boots with fur and thongs
   L8_Opaska     the bronze circlet (rigid on the head)
 
 CLI: GLOWA_LIB=/tmp/r21py /tmp/bpyenv/bin/python -I tools/postac/stroje/tarczowniczka.py --templates DIR --out DIR
-     [--variant v1a|v1b|v2] [--shots front,back,... [--male]] [--fast] [--no-render]
+     [--variant v3] [--shots front,back,... [--male]] [--fast] [--no-render]
 """
 
 import argparse
@@ -64,21 +64,7 @@ LEATHER, LEATHER_L, LEATHER_D = "#5B3B26", "#8A6040", "#2E1E15"
 BRONZE, BRONZE_L, BRONZE_D = Q.BRONZE, Q.BRONZE_L, Q.BRONZE_D
 STRANDS = ("#A87A44", "#CDB68E", "#8A4F2C")
 
-CFG = {
-    "v1a": dict(wing="mantle"),
-    "v1b": dict(wing="raised"),
-}
-CFG["v2"] = dict(CFG["v1b"])
-VARIANT = "v2"
-TITLES = {
-    "v1a": TITLE + " v1a - skrzydla nisko, jak pelerynka na barkach",
-    "v1b": TITLE + " v1b - zlozone skrzydla kruka z grzbietem ponad barkami",
-    "v2": TITLE + " v2",
-}
-
-
-def raised():
-    return CFG[VARIANT]["wing"] == "raised"
+TITLES = {"v3": TITLE + " v3 (wagi jak w grze)"}  # v1a, v1b and v2: commit d579b15aa
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -86,15 +72,15 @@ def raised():
 
 
 def cape_w(p):
-    """The cloak and everything on it: a board with the torso to the waist, then two hinges (in the game all of it
-    goes to the UpperTorso, like the other cloaks)."""
-    a = ss(0.55, -0.10, p.z) if p.y > 0 else 0.0
-    b = ss(-0.25, -0.85, p.z)
-    return {"UpperTorso": 1 - a, "Cape": a * (1 - b), "Cape2": a * b}
-
-
-CHAIN = [("Cape", (0, 0.50, 0.52), "UpperTorso", {"walk": 8.0, "run": 25.0}),
-         ("Cape2", (0, 0.62, -0.35), "Cape", {"walk": 10.0, "run": 32.0})]
+    """The cloak and everything on it, with the bones the game has (no Cape bones: those go to the UpperTorso): a board
+    with the torso to the hips; under them the wool goes with the thighs like the tunic's back, or a running calf
+    would come out through it."""
+    k = min(1.0, max(0.0, (0.20 - p.z) / 0.60))  # even between the cloak's rows: the feathers keep to the cloth
+    w = {"UpperTorso": 1 - k}
+    if k > 0:
+        for b, v in S.skirt_w(Vector((p.x, max(p.y, 0.5), min(p.z, -0.40)))).items():
+            w[b] = w.get(b, 0) + v * k
+    return {b: v for b, v in w.items() if v > 0}
 
 
 def wing_w(side):
@@ -132,6 +118,10 @@ def tunic(body):
             p.z += 0.02 * F[0][i]
         for e in (0, -1):
             T.round_corners(rows, (e,), 0.13, 0.34)
+        if name == "back":  # shorter under the cloak: one hem behind, not two on each other
+            for row, k in zip(rows, (0.15, 0.11, 0.05)):
+                for q in row:
+                    q.z += k * ss(0.80, 0.45, abs(q.x))
         W = S.clear_legs(rows, body, -1.0 if name == "front" else 1.0, extra=0.03)
         p = Piece("tunic_" + name, "L2_Tunika", "wool", "tunic_" + name, S.blend_w(rows, W), rows=rows, closed=False,
                   fold=F, double={"thick": 0.020, "style": "lining", "slot": "wool", "density": 0.35},
@@ -140,7 +130,7 @@ def tunic(body):
         pcs.append(p)
     fr = K.pose_frames(body, ("UpperTorso", "LeftUpperArm", "RightUpperArm"))
     for side, sx in (("Left", 1.0), ("Right", -1.0)):  # a sleeve to the bracer, gathered over it
-        prof = [(0.52, 0.246), (0.56, 0.282), (0.66, 0.294), (0.82, 0.272), (1.00, 0.262), (1.18, 0.262), (1.34, 0.262)]
+        prof = [(0.52, 0.244), (0.56, 0.268), (0.66, 0.274), (0.82, 0.258), (1.00, 0.252), (1.18, 0.254), (1.34, 0.258)]
         amp = [0.0, 0.010, 0.020, 0.016, 0.010, 0.004, 0.0]
         rows, c = [], []
         for z, r in prof:
@@ -162,6 +152,9 @@ def mail(body, skirts):
         for row in p.rows[:1]:
             for k, q in enumerate(row):
                 q.z -= 0.05 + 0.035 * (k % 2)
+        if p.name.startswith("mail_sleeve"):  # close to the arm: the shoulders' line stays inside the hips' from the front
+            for q in (q for row in p.rows for q in row):
+                q.x, q.y = math.copysign(0.957 + (abs(q.x) - 0.957) * 0.855, q.x), q.y * 0.92
         p.measure()
     zs = [-0.47, -0.36, -0.08, 0.20, 0.46]
     shell = K.grid_bvh(skirts)
@@ -309,9 +302,9 @@ def back_of_arms(body):
 
 
 def cloak(body, arms):
-    zs = [-1.12, -1.00, -0.78, -0.50, -0.18, 0.18, 0.56, 0.94, 1.28, 1.54, 1.72, 1.80]
+    zs = [-0.98, -0.86, -0.65, -0.40, -0.12, 0.20, 0.56, 0.94, 1.28, 1.54, 1.72, 1.80]
     A = [1.08, 1.06, 1.00, 0.93, 0.87, 0.82, 0.80, 0.84, 0.94, 0.90, 0.72, 0.52]
-    B = [0.86, 0.84, 0.80, 0.775, 0.750, 0.735, 0.715, 0.665, 0.620, 0.565, 0.485, 0.400]
+    B = [0.94, 0.91, 0.855, 0.805, 0.750, 0.735, 0.715, 0.665, 0.620, 0.565, 0.485, 0.400]
     span = [70, 68, 64, 59, 54, 51, 51, 54, 62, 74, 80, 78]
     amp = [0.062, 0.060, 0.056, 0.048, 0.038, 0.026, 0.016, 0.010, 0.004, 0.0, 0.0, 0.0]
     rows = [G.ring(Vector((0, 0.02, z)), a, b, 2.3, 19, 90 - s, 90 + s) for z, a, b, s in zip(zs, A, B, span)]
@@ -321,6 +314,9 @@ def cloak(body, arms):
         q.z += 0.03 * F[0][i] + r.uniform(-0.02, 0.02)
     for e in (0, -1):
         T.round_corners(rows, (e,), 0.26, 0.48)
+    for row, k in zip(rows, (0.12, 0.12, 0.08, 0.03)):  # room between the calves: the wool there hangs from both thighs
+        for q in row:
+            q.y += k * ss(0.60, 0.15, abs(q.x))
     legs(rows, body)
     for row in rows:
         for q in row:
@@ -335,21 +331,18 @@ def legs(rows, body, rounds=14, most=0.34):
     """The cloak's lower half pushed back off the running legs (S.clear_legs with this cloth's own weights)."""
     lower = [row for row in rows if row[0].z < 0.05]
     W = [[cape_w(q) for q in row] for row in lower]
-    S.clear_legs(lower, body, 1.0, W, extra=-0.05, most=most, rounds=rounds)
+    S.clear_legs(lower, body, 1.0, W, extra=0.12, most=most, rounds=rounds)
 
 
 def wing_path():
     """The wing's bone from the nape over the shoulder to the brooch on the chest (left wing)."""
-    if raised():
-        return [Vector(q) for q in ((0.16, 0.50, 1.60), (0.44, 0.53, 1.80), (0.90, 0.52, 2.18), (1.34, 0.40, 2.27),
-                                    (1.52, 0.12, 2.00), (1.34, -0.24, 1.72), (0.98, -0.47, 1.52), (0.62, -0.560, 1.40))]
-    return [Vector(q) for q in ((0.16, 0.50, 1.64), (0.44, 0.52, 1.80), (0.82, 0.44, 1.96), (1.16, 0.26, 1.98),
-                                (1.33, 0.00, 1.84), (1.24, -0.28, 1.64), (0.95, -0.47, 1.50), (0.62, -0.560, 1.40))]
+    return [Vector(q) for q in ((0.16, 0.50, 1.60), (0.44, 0.53, 1.80), (0.90, 0.52, 2.18), (1.33, 0.41, 2.24),
+                                (1.38, 0.12, 1.88), (1.19, -0.25, 1.60), (0.88, -0.47, 1.41), (0.60, -0.560, 1.30))]
 
 
 # the long feathers: (u of the root on the bone, tip); from the outside of the wing to the spine
-TIPS = [(0.57, (1.56, 0.70, 1.06)), (0.49, (1.46, 0.78, 0.68)), (0.41, (1.25, 0.84, 0.36)), (0.33, (1.00, 0.86, 0.08)),
-        (0.26, (0.77, 0.86, -0.17)), (0.19, (0.56, 0.85, -0.38)), (0.12, (0.36, 0.84, -0.54))]
+TIPS = [(0.57, (1.66, 0.70, 1.08)), (0.49, (1.56, 0.78, 0.68)), (0.41, (1.31, 0.84, 0.36)), (0.33, (1.00, 0.86, 0.08)),
+        (0.26, (0.77, 0.86, -0.14)), (0.19, (0.56, 0.85, -0.32)), (0.12, (0.36, 0.84, -0.46))]
 
 
 def wings(body, cl, arms):
@@ -376,7 +369,7 @@ def wings(body, cl, arms):
 
         def need(p, off):  # how far a point has to give way to the arm that swings back
             y = arms(p.x, p.z) if p.y > 0.05 and p.z < 1.45 else None
-            return min(0.26, max(0.0, y + 0.06 + off - p.y)) if y is not None else 0.0
+            return min(0.34, max(0.0, y + 0.15 + off - p.y)) if y is not None else 0.0
 
         def tip_at(u):  # the long feathers' tips as a line along the wing
             us = [q[0] for q in TIPS][::-1]
@@ -386,41 +379,41 @@ def wings(body, cl, arms):
             a = m(Q.catmull(path, u))
             c = m(tip) + Vector((rnd.uniform(-jit, jit), 0, rnd.uniform(-jit, jit) * 1.6))
             mid = (a + c) / 2
-            b = mid + nfun(mid) * pull + Vector((sx * 0.10 * (a - c).length * ss(0.10, 0.6, u), 0, 0))
+            b = mid + nfun(mid) * pull + Vector((sx * 0.065 * (a - c).length * ss(0.10, 0.6, u), 0, 0))
             n0 = nfun(a)
             c.y += need(c, off)  # the whole feather bows, it does not break
             b.y += 1.3 * max(need(a * (1 - t) ** 2 + b * (2 * t * (1 - t)) + c * (t * t), off) for t in (0.35, 0.55, 0.75))
             pcs.append(Q.plume(f"{nm}_{side}", a + n0 * off, b + n0 * off, c + nfun(c) * off, w * rnd.uniform(0.95, 1.05), nfun,
-                               style, wt, "L5_Plaszcz", ts, lens, fix(off)))
+                               style, wt, "L5_Plaszcz", ts, lens, fix(off), ease=nm.startswith(("prim", "sec"))))
         for i, (u, tip) in enumerate(TIPS):
-            add(f"prim{i}", u, tip, 0.355, "prim_" + "abc"[(i + (sx < 0)) % 3], 0.006 + 0.010 * (n_t - i) / n_t, (0.0, 0.22, 0.45, 0.72, 0.90), True)
+            add(f"prim{i}", u, tip, 0.355, "prim_" + "abc"[(i + (sx < 0)) % 3], 0.016 + 0.012 * (n_t - i) / n_t, (0.0, 0.20, 0.38, 0.54, 0.68, 0.80, 0.90, 0.965), True)
         for i in range(5):  # the greater coverts: half as long, each over the gap of two long ones
             u = lerp(0.55, 0.15, i / 4)
             a = Q.catmull(path, u)
-            add(f"sec{i}", u, a.lerp(tip_at(u), 0.62), 0.335, "sec_" + "ab"[i % 2], 0.034 + 0.008 * (5 - i) / 5, (0.0, 0.35, 0.74, 0.92))
+            add(f"sec{i}", u, a.lerp(tip_at(u), 0.62), 0.335, "sec_" + "ab"[i % 2], 0.034 + 0.008 * (5 - i) / 5, (0.0, 0.34, 0.66, 0.84, 0.955))
         for r_, (cnt, f_, w_, o_) in enumerate(((7, 0.38, 0.29, 0.056), (8, 0.20, 0.26, 0.078))):  # two short round rows
             for i in range(cnt):
                 u = lerp(0.60, 0.12, (i + 0.5 * r_ * 0.6) / (cnt - 1 + 0.3 * r_))
                 a = Q.catmull(path, u)
-                add(f"less{r_}{i}", u, a.lerp(tip_at(u), f_), w_, "less_" + "ab"[r_], o_ + 0.008 * (i % 2), (0.0, 0.45, 0.86), jit=0.02)
+                add(f"less{r_}{i}", u, a.lerp(tip_at(u), f_), w_, "less_" + "ab"[r_], o_ + 0.008 * (i % 2), (0.0, 0.45, 0.76, 0.93), jit=0.02)
         # over the shoulder's side and down the front to the brooch
         for i in range(6):
             u = lerp(0.62, 0.95, i / 5)
             a = Q.catmull(path, u)
-            d = Vector((lerp(-0.16, -0.10, i / 5), lerp(0.06, -0.05, i / 5), -1.0)).normalized()
-            add(f"front{i}", u, a + d * lerp(0.74, 0.36, i / 5), 0.31, "sec_" + "ab"[i % 2], 0.018 + 0.012 * (i % 2),
-                (0.0, 0.35, 0.74, 0.92), pull=0.09)
+            d = Vector((lerp(-0.165, -0.10, i / 5), lerp(0.06, -0.05, i / 5), -1.0)).normalized()
+            add(f"front{i}", u, a + d * lerp(0.68, 0.25, i / 5), 0.31, "sec_" + "ab"[i % 2], 0.036 + 0.012 * (i % 2),
+                (0.0, 0.34, 0.66, 0.84, 0.955), pull=0.09)
         for i in range(6):
             u = lerp(0.64, 0.93, i / 5)
             a = Q.catmull(path, u)
-            add(f"frontl{i}", u, a + Vector((lerp(0.02, -0.08, i / 5), 0.02, -lerp(0.36, 0.20, i / 5))), 0.26, "less_a", 0.055,
-                (0.0, 0.45, 0.86), pull=0.06)
+            add(f"frontl{i}", u, a + Vector((lerp(0.02, -0.08, i / 5), 0.02, -lerp(0.36, 0.20, i / 5))), 0.26, "less_f", 0.070,
+                (0.0, 0.45, 0.76, 0.93), pull=0.06)
         # the wing's shoulder: small round feathers from the bone in to the neck, so the wing sits on her and is no hoop
         n = 13
         us = [lerp(0.03, 0.965, k / (n - 1)) for k in range(n)]
         edge = [m(Q.catmull(path, u)) for u in us]
         foot = [m(v) for v in [Q.catmull([Vector(q) for q in ((0.13, 0.42, 1.66), (0.34, 0.36, 1.80), (0.46, 0.20, 1.86), (0.52, 0.02, 1.85),
-                                                             (0.52, -0.16, 1.80), (0.50, -0.34, 1.68), (0.50, -0.47, 1.50))], k / (n - 1)) for k in range(n)]]
+                                                             (0.52, -0.16, 1.80), (0.50, -0.34, 1.64), (0.49, -0.47, 1.42))], k / (n - 1)) for k in range(n)]]
         rows = [foot, [a.lerp(b, 0.52) + Z * 0.05 * math.sin(math.pi * k / (n - 1)) for k, (a, b) in enumerate(zip(foot, edge))],
                 [q + nfun(q) * 0.03 for q in edge]]
         pcs.append(Piece("shoulder_" + side, "L5_Plaszcz", "feather", "down", wt, rows=rows, closed=False, uvmode="norm", share="down",
@@ -428,8 +421,8 @@ def wings(body, cl, arms):
         # the bone: bound in leather and bronze
         n = 15
         pts = [m(Q.catmull(path, lerp(0.03, 0.97, k / (n - 1)))) for k in range(n)]
-        pts = [q + nfun(q) * 0.055 for q in pts]
-        rows = G.tube_rows(pts, lambda f: 0.070 * (0.55 + 0.45 * math.sin(math.pi * min(1, max(0, f * 0.9 + 0.05))) ** 0.6), 6, False)
+        pts = [q + nfun(q) * 0.045 for q in pts]
+        rows = G.tube_rows(pts, lambda f: 0.056 * (0.55 + 0.45 * math.sin(math.pi * min(1, max(0, f * 0.9 + 0.05))) ** 0.6), 6, False)
         pcs.append(Piece("bone_" + side, "L5_Plaszcz", "gold", "bone_band", wt, rows=rows, closed=True, uvmode="norm",
                          caps=(pts[0], pts[-1]), share="bone_band", inside=pts[n // 2] - nfun(pts[n // 2]) * 0.3))
         # brooches: amber set in bronze behind, on the bend; an oval bronze one on the chest
@@ -462,7 +455,7 @@ def loose(bvh):
         h = bvh.ray_cast(Vector((p.x, 3.0, p.z)), Vector((0, -1, 0)), 3.0)
         return Vector((p.x, (h[0].y if h[0] is not None else 0.70) + off, p.z))
     us = [q[0] for q in TIPS][::-1]
-    for row, (ug, dn, w, off) in enumerate((((0.15, 0.20, 0.25, 0.305), 0.17, 0.27, 0.030), ((0.125, 0.18, 0.235, 0.285), 0.33, 0.23, 0.014))):
+    for row, (ug, dn, w, off) in enumerate((((0.15, 0.20, 0.25, 0.305), 0.10, 0.27, 0.030), ((0.125, 0.18, 0.235, 0.285), 0.21, 0.23, 0.014))):
         for k, u in enumerate(ug):
             c = Vector([interp(u, us, [q[1][j] for q in TIPS][::-1]) for j in range(3)])
             for sg in (1, -1):
@@ -470,7 +463,7 @@ def loose(bvh):
                 a, e = Vector((x * 1.03, 0, z + 0.42)), Vector((x, 0, z))
                 pcs.append(Q.plume(f"loose{row}{k}{sg}", on(a, off), on((a + e) / 2, off + 0.03), on(e, off + 0.022), w,
                                    lambda p: Vector((0.2 * p.x, 1, 0)).normalized(), "loose_" + "ab"[row], cape_w, "L5_Plaszcz",
-                                   (0.0, 0.35, 0.74, 0.92), fix=lambda p: Vector((p.x, max(p.y, on(p, off).y), p.z))))
+                                   (0.0, 0.34, 0.66, 0.84, 0.955), fix=lambda p: Vector((p.x, max(p.y, on(p, off).y), p.z))))
     return pcs
 
 
@@ -492,8 +485,22 @@ def tablet(name, c, s, d, w, h, k, wt):
     return p
 
 
+def shield(c):
+    """The buckle: a small round shield of rust-red boards, a bronze rim, a steel boss."""
+    r, n = 0.176, Vector((0, -1, 0.10)).normalized()
+
+    def part(name, slot, style, prof, sides, cap=None):
+        return Piece("shield_" + name, "L6_Pas", slot, style, R.torso_w, closed=True, uvmode="norm", inside=c + n * -0.05,
+                     rows=G.lathe(c, n, prof, sides, squash=0.87), caps=(None, c + n * cap if cap else None))
+    return [part("rim", "gold", "shield_rim", [(r, -0.03), (r * 1.02, 0.026), (r * 0.84, 0.034)], 14),
+            part("face", "wood", "shield_face", [(r * 0.86, 0.026), (r * 0.30, 0.044)], 14),
+            part("boss", "steel", "boss", [(r * 0.40, 0.034), (r * 0.36, 0.058), (r * 0.20, 0.084)], 8, 0.092)]
+
+
 def belt_and_things(shell, armour):
     pcs, path = S.belt(shell)
+    bc = next(p for p in pcs if p.name == "buckle_plate").inside - Y * 0.012
+    pcs = [p for p in pcs if not p.name.startswith("buckle")] + shield(bc)
     for p in pcs:
         p.layer = "L6_Pas"
         if p.name == "belt":  # the arms hang close at the hips
@@ -526,7 +533,7 @@ def belt_and_things(shell, armour):
     if rot.determinant() < 0:
         outl = outl[::-1]
     v, f = G.prism(outl, 0.055, hc, rot)
-    pcs.append(Piece("axe_head", "L6_Pas", "steel", "axe", wt, verts=v, faces=f, inside=hc + fwd * 0.08))
+    pcs.append(Piece("axe_head", "L6_Pas", "wood", "axe", wt, verts=v, faces=f, inside=hc + fwd * 0.08))
     for k, q in enumerate((0.04, 0.20)):
         pcs.append(Piece(f"axe_ring_{k}", "L6_Pas", "gold", "brass", wt, rows=G.lathe(low + ax * (q + 0.02), ax, [
             (0.040, -0.02), (0.050, 0.0), (0.040, 0.02)], 6), closed=True, uvmode="norm", share="brass"))
@@ -578,7 +585,7 @@ def belt_and_things(shell, armour):
     # the festoons between the chest brooches: two chains with amber
     ch = K.grid_bvh([p for p in armour if p.name.startswith(("corset", "yoke"))])
     r = random.Random(3)
-    for k, (z0, sag, count) in enumerate(((1.35, 0.17, 5), (1.31, 0.34, 7))):
+    for k, (z0, sag, count) in enumerate(((1.28, 0.16, 5), (1.24, 0.31, 7))):
         pts = []
         for q in range(11):
             f = q / 10 * 2 - 1
@@ -724,20 +731,22 @@ def styles():
     st["lining"] = dict(col="#3F4C58", weave=0.03, mottle=0.09, fold_amount=0.25, edge_light=0.0)
     st["cloak"] = dict(wool, col=CLOAK, fold_amount=0.62, layers=[
         T.lay_uneven(CLOAK_D, 0.40, 0.5), R.lay_linen_folds(0.40, 0.07), R.lay_creases(9, 0.55, 13, 0.14),
-        T.lay_mud(0.10, 0.25, 9),
-Q.lay_braid("mid", 0.165, 0.0, "#1C2536", ("#A06A33", "#C39A66", "#7E4A28"), "#A8733A", 0.27, 0.021, 0.30),
+        Q.lay_strapwork(), T.lay_mud(0.10, 0.25, 9), Q.lay_salt(),
+        Q.lay_braid("mid", 0.165, 0.0, "#1C2536", ("#A06A33", "#C39A66", "#7E4A28"), "#A8733A", 0.27, 0.021, 0.30),
         R.lay_band("edges", 0.050, "#2A1D16", "#C98A3E", motif="dots", motif_col="#C98A3E", spacing=0.06, lines=2, motif_size=0.2),
         Q.lay_braid("bottom", 0.215, 0.030, "#1C2536", ("#A06A33", "#C39A66", "#7E4A28"), "#A8733A", 0.33, 0.025, 0.30), cap])
     st["cloak_in"] = dict(col="#5A3A2C", weave=0.05, mottle=0.12, fold_amount=0.3, edge_light=0.0)
     for k, a in enumerate("abc"):
-        st["prim_" + a] = dict(raw, density=1.5, layers=[Q.raven(21 + k, splits=4)])
+        st["prim_" + a] = dict(raw, density=1.5, layers=[Q.raven(21 + k, col="#191E28", splits=4, sheen="#3B4C66", gloss="#353349", rim="#B4C8E0", rim_k=0.90, tip_k=2.6, side_k=0.75)])
     for k, a in enumerate("ab"):
-        st["sec_" + a] = dict(raw, density=1.4, layers=[Q.raven(31 + k, col="#171A22", splits=2, rim_k=0.85)])
-    st["down"] = dict(raw, density=0.9, layers=[Q.down(4, 0.16)])
+        st["sec_" + a] = dict(raw, density=1.4, layers=[Q.raven(31 + k, col="#1D222D", splits=2, sheen="#364459", gloss="#333145", rim="#A9BCD4", rim_k=0.90, tip_k=1.9, side_k=0.50)])
+    st["down"] = dict(raw, density=1.4, layers=[Q.down(4, 0.17)])
     st["loose_a"] = dict(raw, density=1.2, layers=[Q.raven(51, col="#2E2F33", sheen="#4A4D54", rim="#9A9994", gloss="#403C40", splits=2)])
     st["loose_b"] = dict(raw, density=1.2, layers=[Q.raven(52, col="#5B5751", sheen="#77726A", rim="#B0A797", gloss="#625B55", splits=2)])
-    st["less_b"] = dict(raw, density=1.4, layers=[Q.raven(42, col="#23262F", rim="#A3AEBE", splits=1, root=0.7, rim_k=0.80)])
-    st["less_a"] = dict(raw, density=1.4, layers=[Q.raven(41, col="#1D2029", rim="#A3AEBE", splits=1, root=0.7, rim_k=0.80)])
+    st["less_b"] = dict(raw, density=1.4, layers=[Q.raven(42, col="#23262F", rim="#B4C2D6", splits=1, root=0.7, rim_k=0.95, tip_k=2.1)])
+    st["less_a"] = dict(raw, density=1.4, layers=[Q.raven(41, col="#1D2029", rim="#B4C2D6", splits=1, root=0.7, rim_k=0.95, tip_k=2.1)])
+
+    st["less_f"] = dict(raw, density=1.4, layers=[Q.raven(43, col="#262D3A", rim="#8FA0B6", splits=1, root=0.7, rim_k=0.70, side_k=0.45)])
 
     def knot(cv):
         bronze(9)(cv)
@@ -747,7 +756,7 @@ Q.lay_braid("mid", 0.165, 0.0, "#1C2536", ("#A06A33", "#C39A66", "#7E4A28"), "#A
     st["brooch"] = dict(raw, density=1.4, layers=[bronze(11, engrave_brooch)])
     st["amber"] = dict(raw, density=1.2, layers=[Q.amber])
     for k in range(len(TIERS)):
-        st[f"scales_{k}"] = dict(raw, density=1.1, layers=[Q.lay_scales(3 if k < 4 else 2, 0.122, seed=4 + k)])
+        st[f"scales_{k}"] = dict(raw, density=1.1, layers=[Q.lay_scales(3 if k < 4 else 2, 0.122, seed=4 + k), Q.lay_sides()])
     st["yoke"] = dict(kind="leather", col=LEATHER, layers=[Q.leather_plates((0.075,)), Q.lay_braid(
         "bottom", 0.10, 0.145, "#3A2417", ("#7E5534", "#94683F", "#6A4429"), "#3A2417", 0.26, 0.017, 0.30), R.lay_wear_spots([(0.3, 0.6, 0.2), (-0.4, 0.4, 0.2)], 0.14)])
     st["bracer"] = dict(kind="leather", col=LEATHER, layers=[
@@ -756,7 +765,9 @@ Q.lay_braid("mid", 0.165, 0.0, "#1C2536", ("#A06A33", "#C39A66", "#7E4A28"), "#A
         lace])
     st["twist"] = dict(raw, layers=[bronze(12, engrave_twist)])
     st["brass"] = dict(raw, layers=[bronze(13)])
-    st["buckle_plate"] = dict(raw, layers=[bronze(14, col=BRONZE_D)])
+    st["shield_rim"] = dict(raw, density=1.6, layers=[bronze(14)])
+    st["shield_face"] = dict(raw, density=1.8, layers=[Q.shield_face])
+    st["boss"] = dict(raw, density=1.4, layers=[axe_paint])
     st["chain"] = dict(raw, layers=[bronze(15), R.engrave_links("#2A1A0E")])
     st["circlet"] = dict(raw, density=1.6, layers=[bronze(16, rim=0.012), Q.lay_braid(
         "ring", 0.050, 0.0, BRONZE_D, (BRONZE_L, BRONZE, BRONZE_L), BRONZE_L, 0.115, 0.0095, 0.27)])
@@ -801,10 +812,10 @@ def lace(cv):
 
 
 def axe_paint(cv):
-    P.base(cv, "#767D85", weave=0.0, mottle=0.12)
+    P.base(cv, "#5E656E", weave=0.0, mottle=0.12)
     n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.05), cv.rng)
     S.tint(cv, np.clip(n * 0.8, 0, 1) * 0.5, "#3B3A3C")
-    S.tint(cv, np.clip(-n * 0.8, 0, 1) * 0.35, "#B9C0C6")
+    S.tint(cv, np.clip(-n * 0.8, 0, 1) * 0.30, "#98A0A8")
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -817,7 +828,7 @@ LAYER_NAMES = {
     "L3_Kolczuga": "kolczuga do pol uda rozcieta z przodu i z tylu, krotkie rekawy kolczugi",
     "L4_Zbroja": "luskowy gorset ze stali i brazu, skorzany karczek z nitami, karwasze, brazowe obrecze",
     "L5_Plaszcz": "plaszcz z plecionka i dwa krucze skrzydla w brazowej oprawie, brosze z bursztynem",
-    "L6_Pas": "pas, toporek, rog do picia, tabliczki runiczne, sakiewka, lancuszki z bursztynem na piersi",
+    "L6_Pas": "pas z klamra-tarcza (rdzawa czerwien), toporek, rog do picia, tabliczki runiczne, sakiewka, lancuszki z bursztynem na piersi",
     "L7_Buty": "wysokie buty z futrem i rzemieniami",
     "L8_Opaska": "brazowa opaska z bursztynem na czole (sztywna, na glowie)",
 }
@@ -859,10 +870,7 @@ def build(variant, templates, out, args):
     global VARIANT
     VARIANT = variant
     lclib.clear()
-    K.CAPE_CHAIN[:] = CHAIN
-    K.CAPE_SWING.clear()
     body = cialo_b.build(templates)
-    K.add_cape_bone(body, None)
     pcs = outfit(body)
     sty = styles()
     K.CFG.update({"bg": CLOAK_D, "glow": [], "close_tgt": Vector((0, -0.1, 1.40)), "close_dist": 8.6,
@@ -917,7 +925,7 @@ def build(variant, templates, out, args):
     Image.fromarray((mr * 255).astype(np.uint8), "RGB").save(path("mr.png"))
     mr2 = bpy.data.images.load(path("mr.png"))
     mr2.colorspace_settings.name = "Non-Color"
-    clip = clip_k = {}
+    clip = clip_k = cape = {}
     if not args.shots or args.check:
         clip = K.check_clipping(body, objs)
     K.bake_ao(objs, ao_img, 8 if args.fast else 32)
@@ -946,12 +954,14 @@ def build(variant, templates, out, args):
         if not args.shots or args.check:
             print("woman:")
             clip_k = K.check_clipping(body, objs)
+            cape = Q.through_cloak(body, objs)
+            print("  CLOAK", json.dumps(cape))
         hers = Q.her_head(body, args.hairstyle)
     for m in mats.values():
         one_sided(m)  # Roblox draws one side of a face: the renders do too
     if args.shots:
         T.SHOTS.update({"zr": ("rest", 165, 1.0, 2.2, 0.2), "zl": ("rest", 195, 1.0, 2.2, 0.2), "zcor": ("rest", -12, 0.75, 2.4, 0.15),
-                        "zch": ("rest", -5, 1.25, 0.9, 0.15), "zwalk": ("walk", 180, 0.3, 4.0, 0.3), "zrun": ("run", 180, 0.3, 4.4, 0.3), "ztop": ("rest", 180, 1.0, 3.2, 0.7)})
+                        "zch": ("rest", -5, 1.25, 0.9, 0.15), "zwalk": ("walk", 180, 0.3, 4.0, 0.3), "zrun": ("run", 180, 0.3, 4.4, 0.3), "zax": ("rest", -38, 0.4, 1.8, 0.16), "zin": ("rest", -8, 1.75, 2.9, 0.40), "ztop": ("rest", 180, 1.0, 3.2, 0.7)})
         T.shots(body, path("dbg.png"), args.shots.split(","))
         if args.cam:
             K.player_render(body, out, f"{variant}_kamera_gracza.png", 180.0, "kamera gracza: zza plecow, 35 st., 35 studow")
@@ -969,6 +979,8 @@ def build(variant, templates, out, args):
         "gestosc_tekseli_px_na_stud": round(density, 1),
         "przebicia": {"metoda": "wierzcholki stroju w czesci ciala glebiej niz 0.012 studa; spoczynek, chod, bieg",
                       "cialo_b": summ(clip), "cialo_k3": summ(clip_k)},
+        "przez_plaszcz_k3": {"metoda": "punkty nog, spodnicy i rak za zewnetrzna strona plaszcza i skrzydel (oba kroki), "
+                                       "wagi jak w grze: bez kosci Cape", **cape},
     }
     def save():
         with open(path("pomiary.json"), "w", encoding="utf-8") as fh:
@@ -1015,7 +1027,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v2", choices=sorted(CFG))
+    ap.add_argument("--variant", default="v3", choices=sorted(TITLES))
     ap.add_argument("--hairstyle", default="hair_k_crown")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--fast", action="store_true")

@@ -29,9 +29,11 @@ AMBER, AMBER_L, AMBER_D = "#D8862A", "#FFCB6E", "#7A3A12"
 # painters
 
 
-def raven(seed=1, col="#12141A", sheen="#262D3A", rim="#8E9BAE", gloss="#29263A", splits=3, root=0.45, rim_k=0.55):
+def raven(seed=1, col="#12141A", sheen="#262D3A", rim="#8E9BAE", gloss="#29263A", splits=3, root=0.45, rim_k=0.55,
+          tip_k=1.0, side_k=0.25):
     """One raven feather: near black, a blue sheen down one vane and a violet one down the other, slanted barbs, a
-    pale thin rim (the feathers part from each other in the dusk), slits where the barbs came apart."""
+    pale thin rim (the feathers part from each other in the dusk), slits where the barbs came apart. tip_k = the size of the
+    pale tip, side_k = how far the rim shows down the sides."""
     def f(cv):
         rg, rnd = np.random.default_rng(seed), random.Random(seed)
         x = cv.U - 0.5
@@ -50,8 +52,8 @@ def raven(seed=1, col="#12141A", sheen="#262D3A", rim="#8E9BAE", gloss="#29263A"
         tint(cv, tip * 0.35, sheen)
         edge = np.exp(-((1 - np.abs(x) * 2) / 0.10) ** 2)
         # the rim is light round the tip and hardly down the sides: the rows read as scales, not as stripes
-        end = np.exp(-(np.clip((1 - cv.V) * cv.H - 0.030 * (1 - 4 * x * x), 0, 9) / 0.022) ** 2)
-        tint(cv, np.maximum(edge * (0.25 + 0.6 * np.clip(cv.V * 2.5 - 1.6, 0, 1)), end) * rim_k * (0.75 + 0.35 * barb), rim)
+        end = np.exp(-(np.clip((1 - cv.V) * cv.H - 0.030 * tip_k * (1 - 4 * x * x), 0, 9) / (0.022 * tip_k)) ** 2)
+        tint(cv, np.maximum(edge * (side_k + 0.6 * np.clip(cv.V * 2.5 - 1.6, 0, 1)), end) * rim_k * (0.75 + 0.35 * barb), rim)
         cv.mul(1 + 0.10 * barb + 0.05 * ph)
         cv.hgt = 0.16 * ph + 0.10 * barb
         for _ in range(splits):
@@ -69,25 +71,28 @@ def raven(seed=1, col="#12141A", sheen="#262D3A", rim="#8E9BAE", gloss="#29263A"
     return f
 
 
-def down(rows=6, w=0.11, seed=8, col="#171A22", rim="#5E6878"):
-    """Small round feathers in rows, like scales: the wing's shoulder."""
+def down(rows=6, w=0.11, seed=8, col="#343C4A", rim="#93A1B4", dark="#12151C"):
+    """Round feathers in rows, like scales: the wing's shoulder. Lighter than the wing's back, each with a shaft, barbs
+    and the shadow of the row over it, so they read from the front."""
     def f(cv):
         k = (1 - cv.V) * rows  # the rows run from the bone (top) in to the neck
         cnt = max(4, round(cv.W / w))
         rg = np.random.default_rng(seed)
         lut = rg.random((rows + 3, cnt + 2)).astype(np.float32)
-        img = np.broadcast_to(P.hexf(col), cv.img.shape) * 0.4
+        img = np.broadcast_to(P.hexf(col), cv.img.shape) * 0.25
         hgt, done = np.zeros_like(cv.V), np.zeros_like(cv.V, bool)
         for j in range(rows, -2, -1):
             y = k - j
             u = cv.U * cnt + 0.5 * (j % 2)
             i = np.floor(u).astype(int) % cnt
             cu = (u - np.floor(u) - 0.5) * 2
-            edge = 1.35 - 0.75 * np.abs(cu) ** 2.2
+            edge = 0.72 + 0.62 * np.sqrt(np.clip(1 - cu * cu, 0, 1))
             on = (y > 0) & (y < edge) & ~done
             v = np.clip(y / np.maximum(edge, 0.1), 0, 1)
             c = P.hexf(col)[None, None, :] * ((0.55 + 0.75 * v) * (0.85 + 0.3 * lut[j + 1, i]))[..., None]
-            c = c + (P.hexf(rim) - c) * (np.exp(-((1 - v) / 0.13) ** 2) * 0.75 + 0.25 * np.exp(-(cu / 0.08) ** 2))[..., None]
+            c = c * (1 + 0.10 * np.sin(2 * math.pi * (v * 5.0 - np.abs(cu) * 1.6)))[..., None]
+            c = c + (P.hexf(rim) - c) * np.clip(np.exp(-((1 - v) / 0.15) ** 2) * 0.80 + 0.35 * np.exp(-(cu / 0.07) ** 2) * (v < 0.9), 0, 1)[..., None]
+            c = c + (P.hexf(dark) - c) * (0.60 * np.clip(1 - v / 0.30, 0, 1))[..., None]
             img = np.where(on[..., None], c, img)
             hgt = np.where(on, 0.6 * v, hgt)
             done |= on
@@ -147,6 +152,65 @@ def lay_braid(where, width, offset=0.0, ground="#1E2534", cols=("#C98A3E", "#E3B
         out = np.exp(-np.clip(np.where(a < 0, -a, a - width), 0, 1) / 0.03) * ~m
         cv.mul(1 - 0.30 * out)
     return f
+
+
+def lay_sides(dark=0.58, x0=0.45, x1=0.93):
+    """A ring's flanks sink into shadow (U runs from the back round): the waist reads narrower from the front."""
+    def f(cv):
+        x = np.abs(np.sin(2 * math.pi * cv.U))
+        t = np.clip((x - x0) / (x1 - x0), 0, 1)
+        k = 1 - dark * t * t * (3 - 2 * t)
+        cv.img = cv.img * np.stack([k, k ** 0.96, k ** 0.88], axis=-1)
+    return f
+
+
+def lay_strapwork(period=0.27, width=0.030, strength=0.16, seed=2):
+    """Faint woven knotwork, tone on tone: straps that cross on the slant and pass over and under each other, worn away
+    here and there; stronger towards the hem, where the feathers leave the wool bare."""
+    def f(cv):
+        n = P.value_noise(cv.h, cv.w, max(6, cv.ppu * 0.30), np.random.default_rng(seed))
+        bend = 0.035 * np.sin(2 * math.pi * cv.sv / period)  # the straps swing, they are no trellis
+        a, b = (np.abs(cv.su) + cv.sv * 0.72 + bend) / period, (np.abs(cv.su) - cv.sv * 0.72 + bend) / period
+        ia, ib = np.round(a), np.round(b)
+        da, db = np.abs(a - ia) * period, np.abs(b - ib) * period
+        over = (ia + ib) % 2 == 0
+        fade = np.clip(0.62 + 0.30 * n, 0.15, 1) * (0.55 + 0.45 * np.clip(1.5 - cv.sv / 0.9, 0, 1))
+        k, h = np.ones_like(a), np.zeros_like(a)
+        for d, top in ((da, ~over), (db, over), (da, over & (db < width * 1.6)), (db, ~over & (da < width * 1.6))):
+            body, line = d < width, np.exp(-((d - width) / 0.009) ** 2)
+            on = body | (line > 0.2)
+            v = np.where(body, 1 + strength * (1 - 0.5 * (d / width) ** 2), 1.0) * (1 - 1.5 * strength * line)
+            hit = on & (top | (k == 1.0))
+            k, h = np.where(hit, v, k), np.where(hit, 0.45 * body - 0.35 * line, h)
+        m = cv.inside
+        cv.mul(np.where(m, 1 + (k - 1) * fade, 1))
+        cv.hgt = np.where(m, cv.hgt + h * fade, cv.hgt)
+    return f
+
+
+def lay_salt(at=0.46, col="#DAD5C9", strength=0.42, seed=6):
+    """Sea salt dried into the wool: two wandering tide lines over the hem and a pale bloom under them."""
+    def f(cv):
+        rg = np.random.default_rng(seed)
+        n = P.value_noise(cv.h, cv.w, max(6, cv.ppu * 0.32), rg) + 0.35 * P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.07), rg)
+        g = np.clip(0.75 + 0.5 * P.value_noise(cv.h, cv.w, max(2, cv.ppu * 0.03), rg), 0, 1)
+        for z, k, w in ((at, 1.0, 0.016), (at - 0.11, 0.6, 0.022)):
+            tint(cv, np.exp(-((cv.sv - z - 0.075 * n) / w) ** 2) * strength * k * g, col)
+        tint(cv, np.clip((at + 0.075 * n - cv.sv) / 0.12, 0, 1) * 0.20 * g, col)
+    return f
+
+
+def shield_face(cv):
+    """The little round shield: rust-red boards (the Northern Mercenary's #A2442F), four pale rays, wear at the rim."""
+    n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.05), cv.rng)
+    cv.img[:] = P.hexf("#A2442F")
+    cv.mul(1 + 0.12 * n)
+    q = np.abs(((cv.U * 4) % 1.0) - 0.5) * 2  # 1 on a ray, 0 between two
+    ray = np.clip((q - 0.86) / 0.05, 0, 1)
+    tint(cv, ray * 0.85, "#D9C49A")
+    tint(cv, np.exp(-((q - 0.83) / 0.03) ** 2) * 0.55, "#3A1510")
+    tint(cv, np.clip(1 - cv.V / 0.16, 0, 1) * 0.55, "#3A1510")
+    tint(cv, np.clip((cv.V - 0.80) / 0.2, 0, 1) * 0.60, "#2A100C")
 
 
 def lay_scales(rows, w=0.13, steel="#7E868F", light="#B9C0C6", dark="#1C1D22", warm=0.16, seed=4, lo=0.0, hi=1.0):
@@ -280,31 +344,51 @@ def catmull(pts, u):
             + (p[1] * 3 - p[0] - p[2] * 3 + p[3]) * t ** 3) * 0.5
 
 
-WIDTH = (0.0, 0.18, 0.45, 0.78, 0.90, 0.96), (0.55, 0.86, 1.0, 0.98, 0.80, 0.52)  # a round-tipped feather
+# a feather's width: fullest in the middle, then it tapers into a round tip
+WIDTH = (0.0, 0.18, 0.42, 0.62, 0.76, 0.87, 0.94, 0.98), (0.55, 0.86, 1.0, 0.97, 0.87, 0.67, 0.44, 0.24)
 
 
-def plume(name, a, b, c, w, nfun, style, wt, layer, ts=(0.0, 0.22, 0.52, 0.80, 0.94), lens=False, fix=None, bow=0.010):
+def waist_ease(p, shape="k3", sigma=0.42):
+    """The woman's warp draws the torso's cloth in at the waist with sharp turns in height; a long feather over it would
+    break there. This moves the point the other way, so that on her the waist's draw is one soft bow."""
+    s = cialo_k.SHAPES[shape]
+    k = []
+    for key in ("width", "depth"):
+        hs = [(math.exp(-(d / sigma) ** 2 / 2), cialo_k.table(s[key], p.z + d)) for d in (q * sigma / 3 for q in range(-6, 7))]
+        k.append(sum(a * b for a, b in hs) / sum(a for a, _ in hs) / cialo_k.table(s[key], p.z))
+    return Vector((p.x * k[0], p.y * k[1], p.z))
+
+
+def plume(name, a, b, c, w, nfun, style, wt, layer, ts=(0.0, 0.30, 0.62, 0.80, 0.94), lens=False, fix=None, bow=0.010, ease=False):
     """One feather along the curve a - b - c (b pulls it): a strip of three points a row (edge, shaft, edge), or with
-    `lens` a closed one with a back. fix(point) moves a finished point (off the cloth, off the arms)."""
+    `lens` a closed one with a back. fix(point) moves a finished point (off the cloth, off the arms): the
+    moves become one bow along the shaft, so the feather never breaks."""
     rows = []
 
     def at(t):
         return a * (1 - t) ** 2 + b * (2 * t * (1 - t)) + c * (t * t)
 
-    def set_(p):
-        return fix(p) if fix else p
-    for t in ts:
-        p, d = at(t), ((b - a) * (1 - t) + (c - b) * t).normalized()
-        n = nfun(p)
+    us = [*ts, 1.0]
+    move = [(fix(at(t)) - at(t)).y if fix else 0.0 for t in us]
+    na, nc = (nfun(at(0.25)) + nfun(a)).normalized(), (nfun(at(0.75)) + nfun(c)).normalized()
+    norm = [na.lerp(nc, t).normalized() for t in us]  # one even turn from the root to the tip
+    end = (move[0], move[-1])
+    bow_y = max(max(0.0, m - lerp(*end, t)) / (4 * t * (1 - t)) for t, m in zip(us[1:-1], move[1:-1]))
+    move = [lerp(*end, t) + bow_y * 4 * t * (1 - t) for t in us]
+    pts = [at(t) + Vector((0, m, 0)) for t, m in zip(us, move)]
+    for j, t in enumerate(ts):
+        p, d = pts[j], (pts[j + 1] - pts[max(0, j - 1)]).normalized()
+        n = norm[j]
         n = (n - d * n.dot(d)).normalized()
         s = d.cross(n).normalized()
         k = interp(t, WIDTH[0], WIDTH[1]) * w / 2
-        p = set_(p)
         row = [p - s * k - n * bow, p + n * bow, p + s * k - n * bow]
         if lens:
             row.append(p - n * bow * 1.4)
         rows.append(row)
-    tip = set_(c)
+    tip = pts[-1]
+    if ease:
+        rows, tip = [[waist_ease(q) for q in row] for row in rows], waist_ease(tip)
     return Piece(name, layer, "feather", style, wt, rows=rows, closed=lens, uvmode="norm", caps=(None, tip), share=style,
                  inside=sum((q for row in rows for q in row), Vector()) / (len(rows) * len(rows[0])) if lens
                  else at(0.5) - nfun(at(0.5)) * 0.4)
@@ -413,6 +497,48 @@ def through(a, b, tol=0.02):
                     deep = max(deep, max(ys) - v.y)
         ob.evaluated_get(dg).to_mesh_clear()
     return {"wlosy_z_tylu": seen, "schowane": sunk, "najglebiej": round(deep, 3)}
+
+
+def through_cloak(body, objs, poses=("rest", "walk", "run"), tol=0.012):
+    """What comes out through the cloak and the wings from the inside: points of the legs, boots, skirts
+    and arms that lie behind the outer face of layer L5 (seen from behind; a boot kicked out under the hem counts too when some of the
+    cloak hangs farther in), how many and how deep (studs), and the faces that really cut the cloth."""
+    from mathutils.bvhtree import BVHTree
+    from pielgrzym_geo import Y
+    back = next(ob for ob in objs if ob.name.startswith("L5_"))
+    ranges = [(a, int(b), int(c)) for a, b, c in (r.split(",") for r in back["piece_ranges"].split(";"))]
+    lo, hi = next((b, c) for a, b, c in ranges if a == "cloak")
+    sets = {"nogi": ("UpperLeg", "LowerLeg", "Foot", "L7_"), "spodnica": ("L2_", "L3_", "L6_"), "rece": ("LowerArm", "Hand")}
+    out = {}
+    for pose in poses:
+        K.set_pose(body, pose)
+        dg = bpy.context.evaluated_depsgraph_get()
+
+        def mesh(ob):
+            me = ob.evaluated_get(dg).to_mesh()
+            v, f = [ob.matrix_world @ q.co for q in me.vertices], [tuple(p.vertices) for p in me.polygons]
+            ob.evaluated_get(dg).to_mesh_clear()
+            return v, f
+        v, f = mesh(back)
+        cloth = BVHTree.FromPolygons(v, [p for p in f if all(lo <= i < hi for i in p)])
+        whole = BVHTree.FromPolygons(v, f)
+        for key, names in sets.items():
+            tree = whole if key == "rece" else cloth
+            bad, deep, cut, zs = 0, 0.0, set(), []
+            for ob in list(body.parts.values()) + list(objs):
+                if ob is back or not any(n in ob.name for n in names):
+                    continue
+                v, f = mesh(ob)
+                cut |= {(ob.name, i) for i, _ in BVHTree.FromPolygons(v, f).overlap(tree)}
+                for p in v:
+                    h = tree.ray_cast(Vector((p.x, 4.0, p.z)), -Y, 8.0)
+                    if p.y > -0.1 and h[0] is not None and p.y > h[0].y + tol:
+                        bad, deep = bad + 1, max(deep, p.y - h[0].y)
+                        zs.append(p.z)
+            out[f"{pose}:{key}"] = {"punkty": bad, "najglebiej": round(deep, 3), "przeciete_scianki": len(cut), **({"co": sorted({n for n, _ in cut})} if cut else {}),
+                                    **({"z": [round(min(zs), 2), round(max(zs), 2)]} if zs else {})}
+    K.set_pose(body, "rest")
+    return out
 
 
 def hair_board(body, objs, path, styles=STYLES):
