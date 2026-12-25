@@ -22,6 +22,7 @@ TownEdges.BREAK = { 28, 60 } -- ... and now and then a stretch without any
 -- On the ways out of the gates, the first sight of the city, they stand in heaps scattered across the edge:
 TownEdges.OUT_STEP = { 6.5, 11 } -- studs between the middles of two heaps
 TownEdges.OUT_REACH = { along = 2.4, onto = -1, off = 3.6 } -- how far a clump lies from the heap's middle on the edge
+TownEdges.OUT_FULL = 62 -- studs from the gate with full heaps; past them one or two clumps, twice as far apart
 TownEdges.OUT_APART = 1.5 -- the least between two clumps of a heap
 TownEdges.HALF = 2.4 -- half a clump's length along the edge
 TownEdges.LEVEL = 0.4 -- the most the ground varies under it
@@ -109,9 +110,10 @@ function TownEdges.place(city: any): { { Clump } }
 		for _, side in { 1, -1 } do
 			local rng = Rng.new(Rng.seedOf(`edge:{street.id}:{side}`))
 			local run: { Clump } = {}
+			local done = 0 -- studs of the way behind this stretch
 			local wait, last = Rng.float(rng, 2, if street.out then 5 else 12), ""
 			local function put(x: number, z: number, nx: number, nz: number, askew: number)
-				local kind = if last == "B" or Rng.chance(rng, 0.7)
+				local kind = if last == "B" or Rng.chance(rng, if street.out then 0.85 else 0.7)
 					then (if Rng.chance(rng, 0.6) then "A" else "C")
 					else "B"
 				last = kind
@@ -125,9 +127,9 @@ function TownEdges.place(city: any): { { Clump } }
 				})
 			end
 			-- a heap round (x, z) on the edge: 2-4 clumps where they fit
-			local function heap(x: number, z: number, nx: number, nz: number)
+			local function heap(x: number, z: number, nx: number, nz: number, most: number)
 				local reach = TownEdges.OUT_REACH
-				local from, want = #run, Rng.int(rng, 2, 4)
+				local from, want = #run, Rng.int(rng, math.min(2, most - 1), most)
 				for _ = 1, 24 do
 					if #run - from >= want then
 						break
@@ -157,8 +159,11 @@ function TownEdges.place(city: any): { { Clump } }
 					local x, z = a[1] + dx * wait, a[2] + dz * wait
 					local half = street.w / 2
 					if street.out then
-						heap(x + nx * half, z + nz * half, nx, nz)
-						wait += Rng.float(rng, TownEdges.OUT_STEP[1], TownEdges.OUT_STEP[2])
+						local thin = done + wait > TownEdges.OUT_FULL
+						-- now and then a heap out in the grass
+						local from = half + (if Rng.chance(rng, 0.3) then 2.5 else 0)
+						heap(x + nx * from, z + nz * from, nx, nz, if thin then 2 else 4)
+						wait += Rng.float(rng, TownEdges.OUT_STEP[1], TownEdges.OUT_STEP[2]) * (if thin then 1.5 else 1)
 						continue
 					end
 					local off = half + Rng.float(rng, -0.1, 0.35)
@@ -175,6 +180,7 @@ function TownEdges.place(city: any): { { Clump } }
 					end
 				end
 				wait -= len
+				done += len
 			end
 			if #run > 0 then
 				table.insert(runs, run)
