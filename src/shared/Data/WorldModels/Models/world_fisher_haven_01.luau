@@ -5,9 +5,9 @@
 
 return {
 	model = "world_fisher_haven_01",
-	box = { min = { -58.36, -59.14, -7.07 }, max = { 53.46, 40.82, 32.2 } },
-	tris = 31780,
-	meshMax = 4834,
+	box = { min = { -58.36, -66.75, -7.07 }, max = { 53.46, 40.82, 32.2 } },
+	tris = 31822,
+	meshMax = 4808,
 	colors = {
 		["przystan_belki"] = "#3B2A1F",
 		["przystan_czerwien"] = "#8C3A2A",
@@ -59,6 +59,7 @@ return {
 		["przystan_strzecha"] = "#A68C55",
 		["przystan_strzecha2"] = "#8C7444",
 		["przystan_strzecha3"] = "#99804C",
+		["przystan_strzecha_l"] = "#7D6738",
 		["przystan_szczelina"] = "#1A1612",
 		["przystan_trawa"] = "#557A45",
 		["przystan_trawa2"] = "#6A8A4C",
@@ -131,6 +132,10 @@ return {
 		{ kind = "box", x = { 19.35, 22.05 }, y = { -9.2, -2.2 }, z = { 0.6, 4.2 } },
 		{ kind = "box", x = { 13, 16.2 }, y = { -18, -11.2 }, z = { 2.5, 6.5 }, yaw = 25.8 },
 		{ kind = "box", x = { -8.3, -3.9 }, y = { 11.1, 23.3 }, z = { -0.8, 1.25 } },
+		{ kind = "box", x = { -9.31, -4.29 }, y = { -64.15, -63.65 }, z = { 7.3, 10.1 }, yaw = 162.3 },
+		{ kind = "box", x = { -4.81, -0.19 }, y = { -65.1, -64.6 }, z = { 7, 10 }, yaw = 173.2 },
+		{ kind = "box", x = { 9.02, 13.58 }, y = { -64.1, -63.6 }, z = { 5.4, 8.8 }, yaw = 24.1 },
+		{ kind = "box", x = { 1, 8 }, y = { -66.3, -63.5 }, z = { 6, 9.4 }, yaw = 2.9 },
 	} :: { any },
 	lights = {
 		{ p = { -4.6, -26, 23 }, range = 34, brightness = 1.8, color = "#FFA857", lamp = true },
@@ -154,6 +159,7 @@ return {
 		{ p = { 34.5, -13.1, 8.1 }, range = 14, brightness = 1.2, color = "#FFA857", lamp = true },
 		{ p = { 35.9, 11.1, 8.5 }, range = 14, brightness = 1.2, color = "#FFA857", lamp = true },
 		{ p = { 25.3, -9.2, 5.4 }, range = 14, brightness = 1.2, color = "#FFA857", lamp = true },
+		{ p = { 34.9, 1.2, 7.4 }, range = 20, brightness = 1.6, color = "#FFA857", lamp = true },
 		{ p = { -30.3, -23.4, 3.9 }, range = 10, brightness = 0.9, color = "#FF7A30", lamp = false },
 	},
 	fx = {

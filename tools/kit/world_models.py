@@ -160,6 +160,16 @@ WALKWAY = [(-5.0, -64.0), (-6.5, -50.0), (-1.5, -38.0), (0.8, -30.0), (0.5, -23.
 
 # the Fisher's Haven's wagon stop (przystan-rybaka/build.py wagon_stop)
 HAVEN_STOP = (35.2, -49.0, -math.pi / 2 + 0.05)
+# the wattle fence on the crest of its grass bank (build.py BANK_FENCES): each stretch with the ground at its ends
+HAVEN_FENCE = [((-9.0, -63.2, 8.0), (-4.6, -64.6, 7.9)), ((-4.6, -64.6, 7.9), (-0.4, -65.1, 7.6)),
+               ((9.4, -64.7, 6.7), (13.2, -63.0, 6.0))]
+
+
+def fence_box(a, b):
+    """A thin box along a low fence from a to b (x, y, the ground's height), from under the ground to its top."""
+    (x0, y0, z0), (x1, y1, z1) = a, b
+    return rotated_box(round((x0 + x1) / 2, 2), round((y0 + y1) / 2, 2), round(math.hypot(x1 - x0, y1 - y0) / 2 + 0.2, 2), 0.25,
+                       (round(min(z0, z1) - 0.6, 2), round(max(z0, z1) + 2.1, 2)), round(math.degrees(math.atan2(y1 - y0, x1 - x0)) % 180, 1))
 
 
 # ------------------------------------------------------------------------------------------------ the models
@@ -2614,7 +2624,8 @@ R09 = {
                  'lisc': 'Grass', 'lisc2': 'Grass', 'ryba': 'SmoothPlastic', 'ryba2': 'SmoothPlastic',
                  'ryba3': 'SmoothPlastic', 'smola': 'WoodPlanks', 'smola2': 'WoodPlanks', 'smola3': 'WoodPlanks',
                  'podniebie': 'WoodPlanks', 'pas_c': 'WoodPlanks', 'deski_t': 'WoodPlanks', 'dachowka2': 'RoofShingles',
-                 'dach2': 'RoofShingles', 'zagiel': 'Fabric', 'ziemia2': 'Ground', 'trzcina3': 'Grass'},
+                 'dach2': 'RoofShingles', 'zagiel': 'Fabric', 'ziemia2': 'Ground', 'trzcina3': 'Grass',
+                 'strzecha_l': 'Fabric'},      # withies of the bank's fence, as wiklina
         'transparent': {'przystan_woda': 0.3},
         'shadowless': ['przystan_ogien', 'przystan_okno', 'przystan_zar', 'przystan_siec', 'przystan_lina',
                        'przystan_woda', 'przystan_ziemia', 'przystan_ziemia2'],
@@ -2624,6 +2635,7 @@ R09 = {
             lamp(p, 14) for p in [(-11.4, -32.8, 8.2), (-16.5, -17.2, 8.2), (-13.2, 34.2, 8.1), (-0.7, 34.2, 8.1),
                                   (9.3, 34.2, 8.1), (7.6, 19.0, 8.1), (-45.5, -32.9, 7.9), (-23.5, -53.0, 7.9),
                                   (40.7, -26.5, 7.9), (34.5, -13.1, 8.1), (35.9, 11.1, 8.5), (25.3, -9.2, 5.4)]] + [
+            lamp((34.9, 1.2, 7.4), 20, 1.6),      # the lamp on the boat shed's shelf
             fire((-30.3, -23.4, 3.9), 10, 0.9, '#FF7A30')],
         'fx': [{'kind': 'smoke', 'p': (-33.0, -20.5, 13.8), 'color': '#8C8C8C'},
                {'kind': 'smoke', 'p': (-18.6, -22.5, 24.6), 'color': '#8C8C8C'}],
@@ -2666,6 +2678,9 @@ R09 = {
             box((19.35, 22.05), (-9.2, -2.2), (0.6, 4.2)),
             rotated_box(14.6, -14.6, 1.6, 3.4, (2.5, 6.5), 25.8),
             box((-8.3, -3.9), (11.1, 23.3), (-0.8, 1.25)),
+            # the bank by the road: the wattle fence, the boat keel up in its gap
+            *[fence_box(a, b) for a, b in HAVEN_FENCE],
+            rotated_box(4.5, -64.9, 3.5, 1.4, (6.0, 9.4), 2.9),
         ],
     },
     # Wybrzeże Mgieł, Port Mgieł (swiat.port-mgiel: the harbour v02, the town v03): two Import 3D files under the

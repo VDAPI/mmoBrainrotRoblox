@@ -573,7 +573,7 @@ CO WGRAĆ (2026-12-25: Przystań Rybaka v02, zastępuje model o tej samej nazwie
 Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
   world_fisher_haven_01.glb       Przystań Rybaka (Żabi Staw, Szepczące Łąki): chata rybaka pod kadłubem starego statku z latarnią
                                   przystani, wędzarnia, nabrzeże z sieciami, żaglówka i łodzie, podwórze z desek, otwarta wiata
-                                  wozu; 31 780 trójkątów, 65 siatek (największa 4 834)
+                                  wozu; 31 822 trójkąty, 66 siatek (największa 4 808)
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już z v02, więc kod i plik
 wchodzą razem.
