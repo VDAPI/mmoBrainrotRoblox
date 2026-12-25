@@ -2,6 +2,7 @@
 -- The working part of a held weapon (Logic/WeaponWork, Data/WeaponWork): where a weapon effect sits on any model.
 
 local Test = require("./Test")
+local CosmeticStyles = require("../src/shared/Data/CosmeticStyles")
 local WeaponFx = require("../src/shared/Data/WeaponFx")
 local WeaponFxMotion = require("../src/shared/Logic/WeaponFxMotion")
 local WeaponLooks = require("../src/shared/Data/WeaponLooks")
@@ -49,8 +50,10 @@ describe("WeaponWork", function()
 		local usual = WeaponWork.of("sword1h", box(3.6, 0.19, 0.9, 0.3))
 		expect(math.abs(usual.size - WeaponFx.SEATS.sword1h.size) < 0.05).toBe(true)
 		local short = WeaponWork.of("sword1h", box(1.8, 0.24, 0.5, 0.2))
+		-- never too small for the game's camera
+		expect(short.size >= 0.8 * WeaponFx.SEATS.sword1h.size - 1e-6 and WeaponWork.motes(short) >= 0.85).toBe(true)
 		local great = WeaponWork.of("sword1h", box(5.5, 0.19, 1.2, 0.3))
-		expect(short.size < usual.size - 0.1 and great.size > usual.size + 0.1).toBe(true)
+		expect(short.size < usual.size - 0.05 and great.size > usual.size + 0.1).toBe(true)
 		expect(WeaponWork.of("sword1h", box(30, 0.2, 9, 9)).size <= 1.3).toBe(true)
 	end)
 
@@ -95,8 +98,12 @@ describe("WeaponWork", function()
 	it("particles and ribbons stay on the working part and off the fist", function()
 		for kind in WeaponFx.SEATS do
 			local look, mount = WeaponLooks.get(kind) :: any, WeaponLooks.MOUNTS[kind]
-			local span = WeaponMount.lookSpan(look, mount)
-			local seat = WeaponWork.of(kind, span.min, span.max)
+			local lo, hi = box(1.75, 0.24, 0.62, 0.3) -- (no dagger has a look yet)
+			if look then
+				local span = WeaponMount.lookSpan(look, mount)
+				lo, hi = span.min, span.max
+			end
+			local seat = WeaponWork.of(kind, lo, hi)
 			for _, place in WeaponWork.places(seat) do
 				local near = math.abs(place.at[2]) - place.size[2] / 2
 				local far = math.abs(place.at[2]) + place.size[2] / 2
@@ -122,6 +129,95 @@ describe("WeaponWork", function()
 				end
 			end
 		end
+	end)
+
+	it("a model's row gives its exact working part, in studs from the palm", function()
+		local lo, hi = box(4, 0.2, 0.9, 0.3)
+		local sword =
+			WeaponWork.of("sword1h", lo, hi, nil, { from = { 0.02, 0.6, 0 }, to = { 0.06, 3, 0 }, width = 0.3 })
+		expect(math.abs(sword.from - 0.6) < 1e-6 and math.abs(sword.to - 3) < 1e-6).toBe(true)
+		expect(math.abs(sword.wide - 0.15) < 1e-6 and math.abs(sword.x - 0.04) < 1e-6).toBe(true)
+		-- it wins over the shares, but never lets an effect onto the fist
+		local held = WeaponWork.of("sword1h", lo, hi, { from = 0.9, wide = 0.2 }, {
+			from = { 0, 0.1, 0 },
+			to = { 0, 3, 0 },
+			width = 0.3,
+		})
+		expect(math.abs(held.from - WorkData.HAND) < 1e-6 and math.abs(held.wide - 0.15) < 1e-6).toBe(true)
+		-- a bow: from the end of the lower limb to the end of the upper one
+		local bow = WeaponWork.of("bow", { -0.6, -2, -0.1 }, { 0.2, 2.2, 0.1 }, nil, {
+			from = { -0.4, -1.8, 0 },
+			to = { -0.4, 2.1, 0 },
+			width = 0.2,
+		})
+		expect(math.abs(bow.low - 1.8) < 1e-6 and math.abs(bow.to - 2.1) < 1e-6).toBe(true)
+		expect(math.abs(bow.sag - 0.6) < 1e-6).toBe(true)
+		-- an off-hand counts from its own middle, wherever the arm holds it; its sides stay its box's
+		local rim = { from = { 0, -0.9, 0 }, to = { 0, 1, 0 }, width = 1.6 }
+		local shield = WeaponWork.of("shield", { 0.1, 0.5, -0.8 }, { 0.3, 2.7, 0.8 }, nil, rim)
+		expect(math.abs(shield.from - 0.7) < 1e-6 and math.abs(shield.to - 2.6) < 1e-6).toBe(true)
+		expect(math.abs(shield.x - 0.2) < 1e-6 and math.abs(shield.wide - 0.1) < 1e-6).toBe(true)
+		for kind in WorkData.RULES do
+			local seat = WeaponWork.of(kind, lo, hi, nil, { from = { 0, 1, 0 }, to = { 0, 2.5, 0.2 }, width = 0.5 })
+			expect({ kind, sane(seat) }).toEqual({ kind, true })
+		end
+	end)
+
+	it("a broken or missing row leaves the measured box", function()
+		local lo, hi = box(4, 0.2, 0.9, 0.3)
+		local plain = WeaponWork.of("axe1h", lo, hi)
+		for _, work in
+			{
+				{},
+				{ from = { 0, 1, 0 }, to = { 0, 3, 0 } },
+				{ from = { 0, 1 }, to = { 0, 3, 0 }, width = 1 },
+				{ from = { 0, 1, 0 }, to = { 0, 1, 0 }, width = 1 },
+				{ from = { 0, 0 / 0, 0 }, to = { 0, 3, 0 }, width = 1 },
+				{ from = { 0, 1, 0 }, to = { 0, 3, 0 }, width = -1 },
+			} :: { any }
+		do
+			expect(WeaponWork.of("axe1h", lo, hi, nil, work)).toEqual(plain)
+			expect(next(WeaponWork.index({ { some_axe = { model = "some_axe", work = work } } }))).toBe(nil)
+		end
+	end)
+
+	it("the rows of the models are found by their name, whatever table they come in", function()
+		local work = { from = { 0, 1, 0 }, to = { 0, 3, 0 }, width = 1 }
+		local known = WeaponWork.index({
+			{ sword1h_20 = { model = "sword1h_20", length = 3.6, grip = 0.2 }, a = { model = "axe_a", work = work } },
+			{ list = { axe_b = { work = work } }, get = function() end },
+			nil :: any,
+		})
+		expect(known.axe_a == work and known.axe_b == work and known.sword1h_20 == nil).toBe(true)
+		expect(next(WeaponWork.index({ WeaponLooks.assets, nil :: any }))).toBe(nil) -- (no row has one yet)
+		expect(WeaponWork.counts("Ornament")).toBe(false)
+		expect(WeaponWork.counts("Blade")).toBe(true)
+	end)
+
+	it("a halberd's effect sits on its head as on a great axe, a spear's on its point", function()
+		local lo, hi = box(6.4, 0.3, 1.3, 0.2)
+		expect(WeaponWork.of("spear2h", lo, hi).form).toBe("head")
+		expect(WeaponWork.of("spear2h", box(6.4, 0.3, 0.45, 0.2)).form).toBe("spear")
+	end)
+
+	it("flames flare round a head and on a short blade, a swing's ribbon leaves the lower blade out", function()
+		local fire = (CosmeticStyles.get("weapon_flame", "weapon") :: any).layers[1]
+		local long = WeaponWork.of("sword1h", box(3.6, 0.19, 0.9, 0.3))
+		local dagger = WeaponWork.of("dagger", box(1.75, 0.24, 0.6, 0.3))
+		local staff = WeaponWork.of("staff", box(5.8, 0.35, 0.85, 0.85))
+		local function flame(seat: WeaponFx.Seat): (number, number)
+			local size, high = WeaponWork.layer(seat, fire)
+			return size / WeaponWork.motes(seat), high
+		end
+		expect({ flame(long) }).toEqual({ 1, 1 })
+		for _, seat in { dagger, staff } do
+			local size, high = flame(seat)
+			expect(size >= 1.4 - 1e-6 and high > 2).toBe(true)
+		end
+		expect(WeaponWork.veil(staff, 0.6)).toBe(0.6)
+		expect(WeaponWork.veil(long, 0.6)).toBe(1)
+		local _, foot = WeaponWork.sweep(long)
+		expect(foot[2] > long.from + 0.5 * (long.to - long.from)).toBe(true)
 	end)
 
 	it("a glowing copy stands off by the same margin on every side", function()

@@ -30,7 +30,11 @@ end
 
 -- The working part of the Part look of `kind`.
 local function seatOf(kind: string): WeaponFx.Seat
-	local span = WeaponMount.lookSpan(WeaponLooks.get(kind) :: any, WeaponLooks.MOUNTS[kind])
+	local look = WeaponLooks.get(kind)
+	if not look then -- (a dagger: a type without a look yet)
+		return WeaponWork.of(kind, { -0.3, -0.42, -0.15 }, { 0.3, 1.33, 0.15 })
+	end
+	local span = WeaponMount.lookSpan(look, WeaponLooks.MOUNTS[kind])
 	return WeaponWork.of(kind, span.min, span.max)
 end
 
@@ -404,6 +408,32 @@ describe("WeaponFx on a held weapon", function()
 			expect(countOf(weapon, "ParticleEmitter")).toBe(#(CosmeticStyles.get(id, "weapon") :: any).layers)
 			expect(countOf(weapon, "Trail")).toBe(0) -- its ribbons are the client's
 		end
+	end)
+
+	it("a rare weapon's ornament is neither measured nor lit", function()
+		local CosmeticLook, WeaponFxLook = game3d(roblox.Instance.new("Folder"))
+		local model, weapon = armed()
+		local plain = WeaponFxLook.hold(weapon).seat
+		local ornament: any = roblox.Instance.new("MeshPart")
+		ornament.Name = "Ornament"
+		ornament.Size = roblox.Vector3.new(3, 9, 3)
+		ornament.Parent = weapon
+		expect(WeaponFxLook.hold(weapon).seat).toEqual(plain)
+		CosmeticLook.applyWeapon(model, "weapon_flame")
+		expect(#ornament:GetChildren()).toBe(0)
+		expect(neonOf(weapon)).toBe(1)
+	end)
+
+	it("a model's row gives the exact working part of the held weapon", function()
+		local row: any = { model = "test_blade", length = 4, grip = 0.375 }
+		row.work = { from = { 0, 0.8, 0 }, to = { 0, 2.2, 0 }, width = 0.24 }
+		(WeaponLooks.assets :: any).test_blade = row
+		local _, WeaponFxLook = game3d(roblox.Instance.new("Folder"))
+		local _, weapon = armed()
+		weapon:SetAttribute("WeaponModel", "test_blade")
+		local seat = WeaponFxLook.hold(weapon).seat;
+		(WeaponLooks.assets :: any).test_blade = nil
+		expect(math.abs(seat.from - 0.8) < 1e-6 and math.abs(seat.to - 2.2) < 1e-6).toBe(true)
 	end)
 
 	it("an off-hand shares the effect: the same particles in all, one light, no pieces of its own", function()

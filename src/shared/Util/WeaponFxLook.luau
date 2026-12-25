@@ -72,6 +72,23 @@ local function vec(v: WeaponFxMotion.Vec): Vector3
 	return Vector3.new(v[1], v[2], v[3])
 end
 
+-- The exact working parts that come with the models (Logic/WeaponWork.index), read once.
+local exact: { [string]: WorkData.Work }? = nil
+local function workOf(name: string): WorkData.Work?
+	local known = exact
+	if not known then
+		local shared = ReplicatedStorage:FindFirstChild("Shared")
+		local data = shared and shared:FindFirstChild("Data")
+		local rows = data and data:FindFirstChild("WeaponModels") -- a table of its own, not in every version
+		known = WeaponWork.index({
+			WeaponLooks.assets,
+			if rows and rows:IsA("ModuleScript") then (require :: any)(rows) else nil,
+		} :: { any })
+		exact = known
+	end
+	return (known :: { [string]: WorkData.Work })[name]
+end
+
 -- The attribute with the name of the real model a weapon wears (Util/WeaponBuild), none on a Part look.
 WeaponFxLook.MODEL = "WeaponModel"
 
@@ -105,7 +122,8 @@ function WeaponFxLook.hold(weapon: BasePart): Hold?
 		lo[i], hi[i] = from - reach, from + reach
 	end
 	local marks = if type(name) == "string" then WorkData.models[name] else nil
-	return { frame = frame, seat = WeaponWork.of(kind, lo, hi, marks) }
+	local exactly = if type(name) == "string" then workOf(name) else nil
+	return { frame = frame, seat = WeaponWork.of(kind, lo, hi, marks, exactly) }
 end
 
 -- A pose of Logic/WeaponFxMotion in the space of the weapon's main part.

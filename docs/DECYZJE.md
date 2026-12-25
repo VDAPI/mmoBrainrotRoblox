@@ -9107,3 +9107,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 (potwory): łowisko może mieć własny skład (`mix` w `Data/Areas`, udziały sumują się do 1); bez niego działa stary losowy podział. Gospodarz miejsca ma 60–75%. Żaden rodzaj nie wypada, Łąki nie są gęstsze.
 - 2026-12-25 (potwory): Wybrzeże ma własne rodzaje: krab skalny (Zatoka Krabów, 10–16) i przemytnik (Wrak, 14–20, model bandyty w innym kolorze). Model balansu 1–20 liczy dalej na rodzajach Łąk (`tests/Balance.luau` COAST_ONLY).
+
+- 2026-12-25 (efekty broni, właściciel: „aury itp. muszą być dostosowane pod bronie”): efekt siedzi na części roboczej (`Logic/WeaponWork`), nigdy bliżej dłoni niż 0,42 studa, wielkość 0,8–1,3 wielkości typu. Wiersz modelu może podać ją dokładnie: `work = { from, to, width }` w studach (układ Grip, druga ręka od środka); siatka „Ornament” nie jest mierzona i nie świeci.
+- Ogień przy głowicach i na krótkich ostrzach jest 1,4–1,8 raza większy i leci nad ramię; smuga ciosu zaczyna się od 55% ostrza, żeby nie zasłaniać hełmu. Szeroka włócznia (ponad 0,85 studa) dostaje efekt jak topór dwuręczny.

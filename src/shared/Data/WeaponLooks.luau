@@ -503,8 +503,16 @@ end
 -- (Logic/ArtTiers); without any model the item keeps its Part look above. `turn` (degrees, X Y Z) turns a mesh whose
 -- axes are not the Grip frame (e.g. one made with the Studio Assistant) into it. `hold` ({ x, z }, fractions of the
 -- length) is the handle centre at the grip height measured from the mesh's box centre line: a MeshPart is centred on
--- its bounds, so an axe, a bow's riser or a crossbow's stock is off that line (prepare_glb.py measures it).
-export type Asset = { model: string, length: number, grip: number, turn: { number }?, hold: { number }? }
+-- its bounds, so an axe, a bow's riser or a crossbow's stock is off that line (prepare_glb.py measures it). `work` = its
+-- exact working part, for the weapon effects (Data/WeaponWork.Work).
+export type Asset = {
+	model: string,
+	length: number,
+	grip: number,
+	turn: { number }?,
+	hold: { number }?,
+	work: { from: { number }, to: { number }, width: number }?,
+}
 
 -- Hand-frame directions of the Grip axes per item type (Logic/WeaponMount): `y` / `x` are "+X" .. "-Z"; `at` is the
 -- grip point in the hand frame (studs, default the palm); `tilt` turns the model about it (degrees, X Y Z). Off-hands

@@ -3,6 +3,7 @@
 -- the palm at the origin, +Y to the tip, +X the edge, Z the sides; studs. Util/WeaponFxLook.hold measures a weapon once,
 -- when it is put on; nothing here runs every frame.
 
+local CosmeticStyles = require("../Data/CosmeticStyles")
 local Data = require("../Data/WeaponWork")
 local WeaponFx = require("../Data/WeaponFx")
 
@@ -28,12 +29,76 @@ function WeaponWork.offhand(itemType: string): string?
 	return OFFHANDS[itemType]
 end
 
--- The working part of a weapon of `itemType` whose box goes from `lo` to `hi`, with the model's own `marks` if it has any.
-function WeaponWork.of(itemType: string, lo: Vec, hi: Vec, marks: Data.Marks?): WeaponFx.Seat
+-- Whether a part under a held weapon called `name` is the weapon itself: measured, and copied by the glow.
+function WeaponWork.counts(name: string): boolean
+	return name ~= Data.ORNAMENT
+end
+
+local function numbers(list: any, count: number): boolean
+	if type(list) ~= "table" then
+		return false
+	end
+	for i = 1, count do
+		local v = list[i]
+		if type(v) ~= "number" or v ~= v or math.abs(v) > 20 then
+			return false
+		end
+	end
+	return true
+end
+
+-- `work` if it is a whole, usable Data/WeaponWork.Work, else nil: the box is measured then.
+local function sound(work: any): Data.Work?
+	if
+		type(work) ~= "table"
+		or not numbers(work.from, 3)
+		or not numbers(work.to, 3)
+		or not numbers({ work.width }, 1)
+	then
+		return nil
+	end
+	local a, b = work.from, work.to
+	local long = (a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2 + (a[3] - b[3]) ^ 2
+	return if work.width > 0 and long > 0.01 then work else nil
+end
+
+-- The exact working parts in the rows of `tables` (Data/WeaponLooks.assets, Data/WeaponModels when the game has it), by the
+-- name of the model: a row's own `model`, else its key. Rows may lie a table or two deep.
+function WeaponWork.index(tables: { any }): { [string]: Data.Work }
+	local out: { [string]: Data.Work } = {}
+	local function walk(rows: any, depth: number)
+		for key, row in rows do
+			if type(row) ~= "table" then
+				continue
+			end
+			local work = sound(row.work)
+			if work then
+				out[if type(row.model) == "string" then row.model else tostring(key)] = work
+			elseif depth < 3 and row.model == nil then
+				walk(row, depth + 1)
+			end
+		end
+	end
+	for _, rows in tables do
+		if type(rows) == "table" then
+			walk(rows, 1)
+		end
+	end
+	return out
+end
+
+-- The working part of a weapon of `itemType` whose box goes from `lo` to `hi`, with the model's own `marks` if it has
+-- any; `exact` = the working part its row gives (Data/WeaponWork.Work), instead of the one worked out from the box.
+function WeaponWork.of(itemType: string, lo: Vec, hi: Vec, marks: Data.Marks?, exact: Data.Work?): WeaponFx.Seat
+	local work = sound(exact)
+	local across = if work then work.width else math.max(hi[1] - lo[1], hi[3] - lo[3])
+	if itemType == "spear2h" and across > Data.HALBERD then
+		itemType = "axe2h"
+	end
 	local base = WeaponFx.seatOf(itemType)
 	local rule = Data.RULES[itemType] or Data.RULES.sword1h
 	local form = OFFHANDS[itemType] or base.form
-	local m: Data.Marks = marks or {}
+	local m: Data.Marks = if work then {} else marks or {}
 	local side: Vec = { math.max(0.02, hi[1] - lo[1]), math.max(0.1, hi[2] - lo[2]), math.max(0.02, hi[3] - lo[3]) }
 	local whole = side[2]
 	local widest = math.max(side[1], side[3])
@@ -55,6 +120,21 @@ function WeaponWork.of(itemType: string, lo: Vec, hi: Vec, marks: Data.Marks?): 
 	else
 		from = to - hold(rule.tall * widest, rule.least * whole, rule.most * whole)
 	end
+	-- the middle of the thing, from which an off-hand's row counts
+	local low, x, z, sag = -lo[2], nil :: number?, nil :: number?, hi[1] - lo[1] - 0.12
+	if work then
+		local a, b = work.from, work.to
+		local centre = if OFFHANDS[itemType] then { mx, (lo[2] + hi[2]) / 2, mz } else { 0, 0, 0 }
+		from, to = centre[2] + math.min(a[2], b[2]), centre[2] + math.max(a[2], b[2])
+		x, z = centre[1] + (a[1] + b[1]) / 2, centre[3] + (a[3] + b[3]) / 2
+		if form == "bow" then
+			low = -from
+			sag = hold(hi[1], 0.06, 0.4) - (x :: number)
+		end
+	end
+	if form == "crossbow" and to - from < 0.3 then
+		from = to - 0.25 * whole -- (a row that goes along the prod)
+	end
 	if not two then
 		to = math.max(to, Data.HAND + 0.3)
 		from = hold(from, Data.HAND, to - 0.3)
@@ -70,6 +150,10 @@ function WeaponWork.of(itemType: string, lo: Vec, hi: Vec, marks: Data.Marks?): 
 		deep = hold(deep, 0.05, 0.16)
 	elseif form == "crossbow" then
 		wide = hold(hi[1], 0.08, 0.5)
+	end
+	if work and not two and form ~= "crossbow" then -- (the sides of an off-hand are its own box's)
+		wide = work.width / 2
+		widest = math.max(work.width, side[3])
 	end
 	wide = hold(if m.wide then m.wide * whole else wide, 0.03, 1.5)
 	deep = hold(if m.deep then m.deep * whole else deep, 0.03, 1.8)
@@ -93,11 +177,15 @@ function WeaponWork.of(itemType: string, lo: Vec, hi: Vec, marks: Data.Marks?): 
 		deep = deep,
 		from = from,
 		to = to,
-		x = hold(if m.x then mx + m.x * whole elseif form == "blade" then hold(mx, -0.2, 0.2) else mx, -1.5, 1.5),
-		z = hold(if m.z then mz + m.z * whole else mz, -1.5, 1.5),
-		low = math.max(0.3, -lo[2]),
+		x = hold(
+			if x then x elseif m.x then mx + m.x * whole elseif form == "blade" then hold(mx, -0.2, 0.2) else mx,
+			-1.5,
+			1.5
+		),
+		z = hold(if z then z elseif m.z then mz + m.z * whole else mz, -1.5, 1.5),
+		low = math.max(0.3, low),
 		-- the ends of a bow bend back to the string, the back of its box
-		sag = hold(hi[1] - lo[1] - 0.12, 0.1, 0.8),
+		sag = hold(sag, 0.1, 0.8),
 	}
 end
 
@@ -159,6 +247,28 @@ function WeaponWork.motes(seat: WeaponFx.Seat): (number, number)
 	return hold(seat.size / M.size, M.least, M.most), hold(span / M.span, M.few, 1)
 end
 
+-- A head at the end of a haft (an axe, a hammer, a spear, a staff).
+local function hafted(seat: WeaponFx.Seat): boolean
+	return seat.form == "head" or seat.form == "spear" or seat.form == "staff"
+end
+
+-- The layer `l` of an effect on this weapon: its size and the height its particles fly to against Data/CosmeticStyles.
+function WeaponWork.layer(seat: WeaponFx.Seat, l: CosmeticStyles.Layer): (number, number)
+	local size = WeaponWork.motes(seat)
+	local short = seat.form == "blade" and seat.to - seat.from < Data.SHORT
+	if l.flare and (hafted(seat) or short) then
+		local more = if seat.size < Data.SMALL.size then Data.SMALL.more else 1
+		return size * l.flare * more, Data.TONGUE * more
+	end
+	return size * (if seat.form == "bow" then l.bow or 1 else 1), 1
+end
+
+-- How much of a glow is left on this weapon (Data/CosmeticStyles Glow.haft): one mesh has one glow, so a lit haft would be
+-- as strong as the head.
+function WeaponWork.veil(seat: WeaponFx.Seat, haft: number?): number
+	return if hafted(seat) then haft or 1 else 1
+end
+
 -- The ends of the ribbon a swing leaves, across its way: along the blade or the head; on the upper limb of a bow.
 function WeaponWork.sweep(seat: WeaponFx.Seat): (Vec, Vec)
 	if seat.form == "bow" then
@@ -166,7 +276,8 @@ function WeaponWork.sweep(seat: WeaponFx.Seat): (Vec, Vec)
 	elseif seat.form == "crossbow" then
 		return { seat.wide * 0.5, seat.to, seat.z }, { seat.wide * 0.5, seat.from, seat.z }
 	end
-	return { seat.x, seat.to, seat.z }, { seat.x, seat.from, seat.z }
+	local foot = seat.from + (Data.SWEEP[seat.form] or 0) * (seat.to - seat.from)
+	return { seat.x, seat.to, seat.z }, { seat.x, foot, seat.z }
 end
 
 -- The middle of the weapon's own ribbon, `width` studs wide, whose outer rim runs along the tip.

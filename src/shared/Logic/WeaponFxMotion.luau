@@ -17,6 +17,12 @@ local TAU = math.pi * 2
 WeaponFxMotion.GONE = 0.02 -- the size of a piece that is not there now
 local NEAR = 0.75 -- studs over the palm: no small piece on a handle comes nearer to the fist
 
+-- studs a pair of wings or sickles stands higher on a staff: its head is beside the wearer's own, and the inner one of the
+-- pair cut into the helmet
+local OVER_HELMET = 0.4
+-- studs from a bow's riser to the roots of the wings: clear of the fist
+local OFF_FIST = 0.35
+
 local function smooth(u: number): number
 	local v = math.clamp(u, 0, 1)
 	return v * v * (3 - 2 * v)
@@ -88,12 +94,13 @@ local function centre(sign: WeaponFx.Sign, seat: WeaponFx.Seat): (Vec, Vec)
 	elseif sign.kind == "wings" then
 		if form == "bow" then
 			-- on the riser's front, opening forwards: the bow's own curve stays free
-			return { seat.wide + 0.05, 0, 0 }, { 1, 0, 0 }
+			return { seat.wide + OFF_FIST, 0, 0 }, { 1, 0, 0 }
 		elseif form == "crossbow" then
 			return { 0, 0.42 + to * 0.05, 0 }, tip
 		end
 		-- at the guard of a blade, at the foot of a head
-		return { 0, from - (if form == "blade" then 0.02 else 0.1 * seat.size), 0 }, tip
+		local up = if form == "blade" then -0.02 elseif form == "staff" then OVER_HELMET else 0
+		return { 0, from + up - (if form == "blade" then 0 else 0.1 * seat.size), 0 }, tip
 	elseif sign.kind == "slabs" then
 		return { 0, if form == "bow" then 0 else middle, 0 }, tip
 	elseif form == "bow" then
@@ -102,6 +109,8 @@ local function centre(sign: WeaponFx.Sign, seat: WeaponFx.Seat): (Vec, Vec)
 		return { math.max(0.06, seat.wide * 0.5), to - 0.05, 0 }, tip
 	elseif sign.kind == "flakes" and form == "blade" then
 		return { 0, from + (to - from) * 0.16, 0 }, tip
+	elseif sign.kind == "crescents" and form == "staff" then
+		return { 0, middle + OVER_HELMET, 0 }, tip
 	end
 	return { 0, middle, 0 }, tip
 end
@@ -255,10 +264,11 @@ local function feather(s: WeaponFx.Wings, seat: WeaponFx.Seat, i: number, t: num
 	local size = seat.size * s.scale
 	local out: Vec
 	if seat.form == "bow" then
-		-- a wing over each limb, turned a little off the bow's plane, away from the archer
-		out = unit({ 0, side, -0.35 })
+		-- a wing over each limb, half out of the bow's plane: at rest the bow lies along the hip with its front to the body
+		-- (WeaponLooks.REST_POSES.bow) and only what stands up from its side is seen
+		out = unit({ 0, side, 0.7 })
 		size *= 0.97
-		angle = angle * 0.9 + 8
+		angle = angle * 0.8 + 25
 	elseif seat.form == "crossbow" then
 		-- one lifted off the stock's side, one hanging off the other: two wings from the side, and the bolt's way stays free
 		out = turn({ 0, 0, side }, axis, CROSSBOW_WINGS)
@@ -275,7 +285,9 @@ local function feather(s: WeaponFx.Wings, seat: WeaponFx.Seat, i: number, t: num
 		place = add(place, out, 0.15) -- clear of an axe's blade
 	end
 	up = unit(add(up, way, -0.35 * swing))
-	return { at = place, up = up, face = square(up, face), size = size }
+	-- on a bow they lie like an eagle's on a shield: broad from behind the archer and from beside the lowered bow
+	local broad = if seat.form == "bow" then add(face, axis, 1.6) else face
+	return { at = place, up = up, face = square(up, broad), size = size }
 end
 
 -- How far the glacier stands open at `t`: three jerks, each with its own stop, and the slam.
@@ -378,10 +390,10 @@ local function crescent(s: WeaponFx.Crescents, seat: WeaponFx.Seat, i: number, t
 		local reach = if seat.form == "bow" then limb(seat, side) else seat.deep
 		local share = if small then 0.86 elseif seat.form == "bow" then 0.44 else 0.78
 		local y = reach * share
-		-- (lifted off a crossbow's prod: both show from beside the archer)
-		local front: Vec = if seat.form == "bow" then { 1, 0, 0 } else { 0.9, 0.7, 0 }
+		-- (lifted off a crossbow's prod and to a bow's side: both show from beside the archer)
+		local front: Vec = if seat.form == "bow" then { 0.8, 0, 0.6 } else { 0.9, 0.7, 0 }
 		local wood: Vec = if seat.form == "bow"
-			then { bent(seat, share) + 0.35, 0, 0 }
+			then { bent(seat, share) + 0.28, 0, 0.21 }
 			else { at[1], seat.to - 0.1 - 0.25 * share * share, 0 }
 		size *= if seat.form == "crossbow" then 0.88 elseif small then 1.05 else 0.78
 		local place = add(wood, arm, y + (off - s.gap) * (if small then 0.35 else 0.6))

@@ -597,11 +597,11 @@ function CosmeticLook.applyTrail(model: Model, id: string?)
 	end
 end
 
--- The parts of a held weapon (its main part and the pieces under it), never the effect's own.
+-- The parts of a held weapon (its main part and the pieces under it), never the effect's own nor its ornament.
 local function weaponParts(weapon: BasePart): { BasePart }
 	local out = { weapon }
 	for _, item in weapon:GetDescendants() do
-		if item:IsA("BasePart") and item.Name ~= WEAPON_FX then
+		if item:IsA("BasePart") and item.Name ~= WEAPON_FX and WeaponWork.counts(item.Name) then
 			table.insert(out, item)
 		end
 	end
@@ -656,8 +656,13 @@ function CosmeticLook.glowWeapon(weapon: BasePart, def: any, kind: string?, soft
 		return out
 	end
 	local c1, c2 = colorsOf(def)
-	local hold = if kind == "shield" or (not kind and (glow.edge or glow.blade)) then WeaponFxLook.hold(weapon) else nil
-	local veil = if kind then WorkData.OFFHAND.veil[kind] or 1 else 1
+	local hold = if kind == "shield" or (not kind and (glow.edge or glow.blade or glow.haft))
+		then WeaponFxLook.hold(weapon)
+		else nil
+	local veil = if kind
+		then WorkData.OFFHAND.veil[kind] or 1
+		elseif hold then WeaponWork.veil(hold.seat, glow.haft)
+		else 1
 	local alpha, dim = 1 - (1 - glow.alpha) * veil, 1 - (1 - glow.dim) * veil
 	-- the same margin on every side: a long weapon does not outgrow its tip, a thin one is still covered
 	local function grown(source: BasePart): Vector3
@@ -778,7 +783,7 @@ local function dressWork(
 	share: number
 ): BasePart
 	local places = WeaponWork.places(hold.seat)
-	local scale, rate = WeaponWork.motes(hold.seat)
+	local _, rate = WeaponWork.motes(hold.seat)
 	local parts: { BasePart } = {}
 	for i, place in places do
 		local part = Instance.new("Part")
@@ -800,7 +805,8 @@ local function dressWork(
 	end
 	for _, l in layers do
 		local own = table.clone(l) :: any
-		own.size = { l.size[1] * scale, l.size[2] * scale }
+		local scale, high = WeaponWork.layer(hold.seat, l)
+		own.size, own.speed = { l.size[1] * scale, l.size[2] * scale }, l.speed * high
 		own.rate = l.rate * share * (if l.keep then 1 else rate) / #parts
 		for i, part in parts do
 			local e = layerEmitter(own, c1, c2, WEAPON_FX)
@@ -866,9 +872,9 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 		made.Name = WEAPON_FX
 		made.CFrame = CFrame.new(heart) * hold.frame.Rotation
 		made.Parent = weapon
-		local scale = WeaponWork.motes(hold.seat)
 		for _, l in signed do
 			local own = table.clone(l) :: any
+			local scale = WeaponWork.layer(hold.seat, l)
 			own.size = { l.size[1] * scale, l.size[2] * scale }
 			layerEmitter(own, c1, c2, WEAPON_FX).Parent = made
 		end

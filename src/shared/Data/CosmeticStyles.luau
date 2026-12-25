@@ -26,6 +26,8 @@
 -- `sign` (blade) = born at the heart of the weapon's signature (Data/WeaponFx) instead of all over the weapon.
 -- `tilt` = it is born upright, at most that many degrees off (else turned any way): a picture with its own up and down.
 -- `tone` = a colour of its own instead of the cosmetic's.
+-- `flare` = that many times bigger, and higher over the tip, round a head at the end of a haft and on a short blade; `bow` = its share
+-- of the size on a bow (weapon layers; Logic/WeaponWork.layer).
 -- Colour: 1 = the cosmetic's colour, 2 = its second one, 3 = from the first to the second over its life.
 
 local RibbonMotion = require("../Logic/RibbonMotion")
@@ -65,6 +67,8 @@ export type Layer = {
 	sign: boolean?,
 	tilt: number?,
 	tone: string?,
+	flare: number?,
+	bow: number?,
 }
 
 -- The held weapon's own glow (weapon effects): a copy of every part of the weapon, `grow` times bigger, of `material`
@@ -79,6 +83,7 @@ export type Glow = {
 	tone: string?, -- its own colour instead (Data/WeaponFx signatures)
 	blade: string?, -- `tone` on swords and sabres (Data/WeaponFx seat "blade")
 	edge: string?, -- the colour of its burning edge (Data/WeaponFx.EDGE), weapons only
+	haft: number?, -- how much of it stays on a weapon with a haft, whose head has the particles
 }
 
 export type Style = {
@@ -135,6 +140,8 @@ local function layer(t: { [string]: any }): Layer
 		sign = t.sign,
 		tilt = t.tilt,
 		tone = t.tone,
+		flare = t.flare,
+		bow = t.bow,
 	}
 	return table.freeze(out) :: Layer
 end
@@ -1899,7 +1906,7 @@ local STYLES: { [string]: Style } = {
 	-- Weapon effects (the weapon itself glows) ----------------------------------------------------------------
 	-- a blade on fire: flickering orange glow, flames licking up, embers
 	weapon_flame = style({
-		glow = { material = "Neon", alpha = 0.25, dim = 0.55, grow = 1.06, pulse = "flicker", color = 1 },
+		glow = { material = "Neon", alpha = 0.25, dim = 0.55, grow = 1.06, pulse = "flicker", color = 1, haft = 0.6 },
 		layers = {
 			{
 				at = "blade",
@@ -1913,11 +1920,12 @@ local STYLES: { [string]: Style } = {
 				alpha = { 0.1, 1 },
 				rise = 3,
 				color = 3,
+				flare = 1.4,
 			},
 			{
 				at = "blade",
 				texture = "spark",
-				rate = 10,
+				rate = 7,
 				life = { 0.6, 1 },
 				speed = 1.5,
 				dir = "up",
@@ -1925,6 +1933,20 @@ local STYLES: { [string]: Style } = {
 				size = { 0.2, 0 },
 				rise = 3,
 				color = 2,
+				flare = 1.6,
+			},
+			-- the heat round it, seen past the wearer's shoulder when a short blade is not
+			{
+				at = "blade",
+				texture = "glow",
+				rate = 2,
+				life = { 1, 1.2 },
+				speed = 0.01,
+				size = { 1.4, 1.9 },
+				alpha = { 0.45, 1 },
+				locked = true,
+				color = 1,
+				flare = 1.4,
 			},
 		} :: { any },
 		light = { brightness = 2, range = 9, color = 1 },
@@ -2001,6 +2023,7 @@ local STYLES: { [string]: Style } = {
 				life = { 2, 2 },
 				speed = 0.01,
 				size = { 2.6, 3.2 },
+				bow = 0.7,
 				alpha = { 0.25, 1 },
 				hold = 0.5,
 				light = 0.55,

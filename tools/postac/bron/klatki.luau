@@ -5,7 +5,7 @@
 -- in the weapon's frame, frame after frame `dt` seconds apart, the last one at `t`; `down` = the world's down there. Or
 -- { arc = { { x, y, z } } }: the places a ribbon went through, the newest first, `dt` apart, and `trim` -> its beams (`bows`). OUT: `jobs` with the pieces' poses at every
 -- `box` = { lo, hi } of the weapon in its frame and `marks` (Data/WeaponWork.Marks) give its working part (Logic/WeaponWork),
--- `off` = { weapon, box } an off-hand's. frame of the path (only the last without one), and what the renders need of the data (`styles`, `weapons`, `attacks`).
+-- `work` = Data/WeaponWork.Work, `off` = { weapon, box } an off-hand's. frame of the path (only the last without one), and what the renders need of the data (`styles`, `weapons`, `attacks`).
 
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -22,11 +22,19 @@ local WeaponMount = require("../../../src/shared/Logic/WeaponMount")
 local WeaponWork = require("../../../src/shared/Logic/WeaponWork")
 local WorkData = require("../../../src/shared/Data/WeaponWork")
 
-local function work(of: any): any
-	local seat = WeaponWork.of(of.weapon, of.box[1], of.box[2], of.marks)
+local function work(of: any, id: string): any
+	local seat = WeaponWork.of(of.weapon, of.box[1], of.box[2], of.marks, of.work)
 	local size, rate = WeaponWork.motes(seat)
 	local tip, foot = WeaponWork.sweep(seat)
+	local style = CosmeticStyles.get(id, "weapon") :: any
+	local layers = {}
+	for i, l in style.layers do
+		local scale, high = WeaponWork.layer(seat, l)
+		layers[i] = { scale, high }
+	end
 	return {
+		layers = layers,
+		haft = WeaponWork.veil(seat, style.glow.haft),
 		seat = seat,
 		places = WeaponWork.places(seat),
 		size = size,
@@ -49,9 +57,9 @@ for n, job in jobs do
 		continue
 	end
 	local sign = WeaponFx.get(job.id)
-	local fit = work(job)
+	local fit = work(job, job.id)
 	local seat = fit.seat
-	local row: any = { frames = {}, swing = 0, work = fit, off = if job.off then work(job.off) else nil }
+	local row: any = { frames = {}, swing = 0, work = fit, off = if job.off then work(job.off, job.id) else nil }
 	if sign then
 		local names = WeaponFx.modelsOf(sign)
 		row.models = names

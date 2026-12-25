@@ -18,6 +18,15 @@ export type Marks = {
 	z: number?,
 }
 
+-- The exact working part of a model, in the row of its own (Data/WeaponLooks.Asset.work; Logic/WeaponWork.index finds it),
+-- studs in the Grip frame at the row's `length`: the origin in the palm (for an off-hand the centre of the thing), +Y to
+-- the tip, +X the edge. A blade from the guard to the tip, a head from its bottom to its top, a bow from the end of the
+-- lower limb to the end of the upper one; `width` = its whole width along X. It wins over the box and over `Marks`.
+export type Work = { from: { number }, to: { number }, width: number }
+
+-- The name of the second mesh of a rare weapon, under VaelthornWeapon / VaelthornOffhand: never measured, never glowing.
+WeaponWork.ORNAMENT = "Ornament"
+
 -- For example: sword1h_35 = { from = 0.31, to = 1, wide = 0.05, deep = 0.012, x = 0.01 },
 WeaponWork.models = {} :: { [string]: Marks }
 
@@ -56,21 +65,32 @@ WeaponWork.RULES = table.freeze({
 	relic = rule(0, 0, 1, 1.1),
 } :: { [string]: Rule })
 
+-- a spear whose head is wider than this (studs) is a halberd: its effect sits on it as on the head of a great axe
+WeaponWork.HALBERD = 0.85
+
 WeaponWork.HAND = 0.42 -- studs over the palm that belong to the fist: no effect starts there
-WeaponWork.GROW = table.freeze({ power = 0.65, least = 0.65, most = 1.3 }) -- how the effect's size follows the measure
+WeaponWork.GROW = table.freeze({ power = 0.65, least = 0.8, most = 1.3 }) -- how the effect's size follows the measure
 -- the glowing copy of a weapon stands `margin` studs off it for every whole share of its style's `grow`, the same on every
 -- side, and never makes a side longer than `most` of it
 WeaponWork.COVER = table.freeze({ margin = 0.5, most = 0.3 })
 -- the particles: their size follows the effect's (`size` = the seat's size at which they are as in Data/CosmeticStyles),
 -- their number the length they are spread over
-WeaponWork.MOTES = table.freeze({ size = 0.95, least = 0.65, most = 1.25, span = 1.6, few = 0.85 })
+WeaponWork.MOTES = table.freeze({ size = 0.95, least = 0.85, most = 1.25, span = 1.6, few = 0.85 })
+-- The ribbon of a swing starts at this share of the working part, up to the tip: a whole blade's would cover the helmet.
+WeaponWork.SWEEP = table.freeze({ blade = 0.55, staff = 0.4 } :: { [string]: number })
+-- Flames that flare (Data/CosmeticStyles `flare`: round a head, and on a blade shorter than SHORT studs) fly this many
+-- times faster: 0.6-0.8 studs over the tip; on an effect smaller than SMALL.size `more` of both, so a dagger or a wand
+-- burns over the shoulder in the game's camera.
+WeaponWork.TONGUE = 2.2
+WeaponWork.SHORT = 1.8
+WeaponWork.SMALL = table.freeze({ size = 0.8, more = 1.3 })
 -- An off-hand joins the weapon's effect with a glow and `share` of its particles (the weapon keeps the rest); it has no
 -- light, solid pieces or burning edge of its own. `veil` = how much of the glow is left on it. A shield glows on its rim
 -- only, so its face stays to see: the copy is `out` studs wider on every side and `thin` of its thickness.
 WeaponWork.OFFHAND = table.freeze({
 	share = 0.35,
-	veil = table.freeze({ shield = 1, book = 0.45, orb = 0.7 }),
-	rim = table.freeze({ out = 0.09, thin = 0.55 }),
+	veil = table.freeze({ shield = 0.7, book = 0.3, orb = 0.45 }),
+	rim = table.freeze({ out = 0.05, thin = 0.4 }),
 })
 
 return WeaponWork

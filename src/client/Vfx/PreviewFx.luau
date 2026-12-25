@@ -498,6 +498,7 @@ function PreviewFx.start(
 		local cf = root.CFrame
 		local at: Vector3
 		local vel: Vector3
+		local big = 1 -- its size against the layer's, on a weapon
 		local speed = if l.even then l.speed else rng:NextNumber(l.speed * 0.5, l.speed)
 		if place then
 			at, vel = place, direction(l, root) * speed
@@ -548,7 +549,11 @@ function PreviewFx.start(
 			if heart then
 				at = weapon.CFrame * heart
 			end
-			vel = direction(l, root) * speed
+			local high = 1
+			if hold then
+				big, high = WeaponWork.layer(hold.seat, l)
+			end
+			vel = direction(l, root) * speed * high
 		else -- core
 			local half = root.Size / 2
 			at = cf:PointToWorldSpace(
@@ -597,7 +602,7 @@ function PreviewFx.start(
 			vel,
 			accel,
 			life,
-			if l.vary then { l.size[1] + grow, l.size[2] + grow } else l.size,
+			{ (l.size[1] + grow) * big, (l.size[2] + grow) * big },
 			l.alpha,
 			if l.color == 3 or l.turns then source.c2 else nil,
 			l.spin,

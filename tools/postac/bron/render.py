@@ -41,7 +41,7 @@ VIEWS = {
     "ikona": (90, 0.0, 30, (0, 0, 0), 86, (512, 512)),
 }
 ROOT = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 1), (0, 0, 0, 1)))  # the game's root frame -> Blender
-SHORT = {"dagger": ("sword1h", 1.75, 0.24)}  # not in the game yet: a short blade through the same code
+SHORT = {"dagger": ("sword1h", 1.75, 0.24)}  # not in the game yet: a short blade in the poses of a sword
 
 
 def lin(h):
@@ -224,16 +224,16 @@ class Particles(aura.Aura):
 def dressed(layers, work, share, hand=None):
     """The layers as Util/CosmeticLook.dressWork puts them on the working part."""
     out = []
-    for l in layers:
+    for l, (scale, high) in zip(layers, work["layers"]):
         if l.get("sign"):
             if hand is None:
-                out.append({**l, "size": [s * work["size"] for s in l["size"]]})
+                out.append({**l, "size": [s * scale for s in l["size"]]})
             continue
         for p in work["places"]:
             up = Vector(p["up"])
             x = up.cross(Vector((0, 0, 1))).normalized()
             spot = Matrix.Translation(p["at"]) @ Matrix((x, up, x.cross(up))).transposed().to_4x4()
-            own = {**l, "place": (spot, p["size"], p["shape"]), "size": [s * work["size"] for s in l["size"]],
+            own = {**l, "place": (spot, p["size"], p["shape"]), "size": [s * scale for s in l["size"]], "speed": l["speed"] * high,
                    "rate": l["rate"] * share * (1 if l.get("keep") else work["rate"]) / len(work["places"])}
             if hand is not None:
                 own["hand"] = hand
@@ -341,6 +341,7 @@ def draw(job, info, data, files, out, tools):
             c1, c2 = c2, c1
         color = tuple(c1 + (c2 - c1) * mix)
         alpha = 1 - (glow["dim"] + (glow["alpha"] - glow["dim"]) * share)
+        alpha *= row["work"]["haft"] if fit else 1
         m = glow["material"]
         look = {"Neon": dict(emit=1.0, alpha=alpha), "ForceField": dict(emit=1.2, alpha=alpha, fresnel=True)}.get(
             m, dict(rough=0.15 if m == "Glass" else 0.4, alpha=alpha * (0.6 if m == "Glass" else 1)))
@@ -352,7 +353,7 @@ def draw(job, info, data, files, out, tools):
         for k, ((v, f), _, _) in enumerate(parts):
             ghost(solid(f"blask{k}", [tuple(mid[i] + (p[i] - mid[i]) * grown(lo, hi)[i] for i in range(3)) for p in v], f, cover, at))
         if held and fit:
-            look["alpha"] *= row["off"]["veil"]
+            look["alpha"] *= row["off"]["veil"] / row["work"]["haft"]
             neon = 2 + sum(p["material"] == "Neon" for n in row.get("models", ()) for p in data["models"][n]["parts"])
             if new and neon + 1 > 15:  # Data/WeaponFx.MAX_NEON: a shimmer in place of the glow
                 look = dict(emit=1.2, alpha=look["alpha"], fresnel=True)
