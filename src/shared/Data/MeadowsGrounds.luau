@@ -52,7 +52,7 @@ local GROUNDS: { [string]: Ground } = {
 		packs = { kind = "wolf", sizes = PACK, count = 4 },
 	},
 	meadows_toadmire = {
-		groups = 18,
+		groups = 20,
 		sizes = SMALL,
 		-- the toads at home on their island before the Toad King's hall (Data/WorldModels toad_mire: its plaza)
 		camp = { kind = "swampToad", sizes = SMALL, at = "toadHall", dx = -27.6, dz = 0 },
@@ -80,14 +80,14 @@ local GROUNDS: { [string]: Ground } = {
 		packs = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, count = 3 }, -- flocks on their rounds
 	},
 	meadows_banditroad = {
-		groups = 16, -- 2026-12-25: on its own land, twice its old ground (13 before)
+		groups = 22, -- 2026-12-25: on its own land, twice its old ground (13 before)
 		sizes = MID,
 		camp = { kind = "bandit", sizes = { [5] = 50, [6] = 50 }, at = "banditCamp", dx = -0.1, dz = 30.1 },
 		-- road 1 of their land = Handlowy Trakt (Data/Lands/banditlands)
-		ambush = { kind = "bandit", sizes = { [4] = 60, [5] = 40 }, pairs = 2, road = 1 },
+		ambush = { kind = "bandit", sizes = { [4] = 60, [5] = 40 }, pairs = 3, road = 1 },
 	},
 	meadows_diggings = {
-		groups = 7,
+		groups = 10,
 		sizes = SMALL,
 		-- R13: the kobolds' camp group on the old quarry model's floor (Data/WorldModels old_quarry: its plaza, Blender
 		-- (1, -10), 18 studs west of the pit's middle)
@@ -100,19 +100,19 @@ local GROUNDS: { [string]: Ground } = {
 		packs = { kind = "goblinScout", sizes = { [4] = 50, [5] = 50 }, count = 2 }, -- thieves on their round
 	},
 	meadows_bearridge = {
-		groups = 18,
+		groups = 21,
 		sizes = SMALL,
 		-- the brown bears at home in the bowl (Data/WorldModels bear_ravine: its plaza)
 		camp = { kind = "brownBear", sizes = SMALL, at = "waterfall", dx = -38, dz = 34 },
 	},
 	-- 2026-12-25: the grounds on the lands round the city (Data/Lands; a rule's sites and roads are its land's)
 	meadows_sheepdowns = {
-		groups = 15,
+		groups = 17,
 		sizes = MID,
 		packs = { kind = "wolf", sizes = { [4] = 60, [5] = 40 }, count = 2 }, -- from their den among Wilcze Głazy
 	},
 	meadows_foothills = {
-		groups = 10,
+		groups = 14,
 		sizes = MID,
 	},
 }

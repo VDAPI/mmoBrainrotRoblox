@@ -18904,3 +18904,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Chwyt broni, runda 3 (2026-12-25)
 - `Data/WeaponLooks`: włócznia w spoczynku skosem w górę przed sobą, kusze w obu rękach i prodem w dół (pole `lowered` usunięte), modele ciężkich kusz 3,4 zamiast 2,75. Sprawdzone w podglądzie `tools/anim/grip`, bez Studio.
+
+## Liczby potworów na nowych Łąkach (2026-12-25)
+- `Data/MeadowsGrounds`: więcej grup w Starym Wyrobisku (7 → 10), na Podgórzu (10 → 14), Owczych Pastwiskach (15 → 17), w Zbójeckim Kanionie (16 → 22, trzy pary zasadzek), Żabim Oczku (18 → 20) i Niedźwiedzim Jarze (18 → 21). Przy trzech graczach żyje 52–86% potworów (było 39–86%, `tools/spawn_sim.luau`).
+- `Data/Wilds`: tylko ziemie między łowiskami, 121 stad razem z Wybrzeżem (45 na zachodzie Zbójeckiego Kanionu). Zlecenia przeliczone.
