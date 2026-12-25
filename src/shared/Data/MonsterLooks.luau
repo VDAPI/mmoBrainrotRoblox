@@ -18,6 +18,7 @@ export type AssetLook = {
 	visual: number?, -- W26: the drawn model's size over the hitbox (Data/MonsterAssets; looks only)
 	tint: boolean?, -- apply the region tint
 	color: string?, -- W26 variants (Data/MonsterAssetVariants): "#RRGGBB" multiply colour of the model's textures
+	flat: boolean?, -- with `color`: a texture that cannot be tinted gives way to the flat colour
 	variant: boolean?, -- W26: the model is another kind's; a missing model falls back to the generator silently
 	anims: { [string]: string }?, -- idle, walk, run, attack1, attack2, cast, hit, death, spawn -> "rbxassetid://..."
 	-- template animation (2026-10-25): the Data/BipedStyles style that animates the bones instead of the clips
@@ -602,6 +603,7 @@ for id, entry in MonsterAssets do
 			visual = entry.visual,
 			tint = entry.from == nil,
 			color = entry.tint,
+			flat = entry.flat,
 			variant = if entry.from then true else nil,
 			motion = entry.motion,
 			grip = entry.grip,

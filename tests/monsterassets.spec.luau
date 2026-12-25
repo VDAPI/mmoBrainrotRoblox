@@ -12,7 +12,8 @@ T.describe("MonsterAssetVariants", function()
 			T.expect({ id, MonsterLooks.has(variant.from) }).toEqual({ id, true })
 			T.expect({ id, MonsterLooks.raw[id] and MonsterLooks.raw[id].inherit }).toEqual({ id, variant.from })
 			T.expect({ id, variant.from ~= id and MonsterAssetVariants[variant.from] == nil }).toEqual({ id, true })
-			T.expect({ id, string.match(variant.tint, "^#%x%x%x%x%x%x$") ~= nil }).toEqual({ id, true })
+			T.expect({ id, variant.tint == nil or string.match(variant.tint, "^#%x%x%x%x%x%x$") ~= nil })
+				.toEqual({ id, true })
 		end
 	end)
 

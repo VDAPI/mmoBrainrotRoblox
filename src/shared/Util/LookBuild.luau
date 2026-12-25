@@ -297,8 +297,9 @@ end
 -- 2026-11-01: a mount skin over a real mount, Logic/Mounts.coatTint). Tripo textures are multiplied by it
 -- (SurfaceAppearance.Color, the way hair colours tint, AvatarBuild); a textured MeshPart without a SurfaceAppearance
 -- gets one over its texture when the engine allows it (else it drops the texture and takes `color` flat); untextured parts take the
--- product as their Color. The HumanoidRootPart is left alone.
-function LookBuild.recolor(model: Model, color: Color3)
+-- product as their Color. `keepTexture`: a texture that cannot be tinted stays as it is instead of going flat. The
+-- HumanoidRootPart is left alone.
+function LookBuild.recolor(model: Model, color: Color3, keepTexture: boolean?)
 	for _, item in model:GetDescendants() do
 		if item:IsA("SurfaceAppearance") then
 			pcall(function()
@@ -321,8 +322,10 @@ function LookBuild.recolor(model: Model, color: Color3)
 					-- a texture that cannot be tinted is dropped and the part takes the colour flat; the real fix is a
 					-- SurfaceAppearance put on the base model in Studio (Assets.Monsters brownBear/wolf/lynx, Mounts)
 					surface:Destroy()
-					item.TextureID = ""
-					item.Color = color
+					if not keepTexture then
+						item.TextureID = ""
+						item.Color = color
+					end
 				end
 			end
 		elseif item:IsA("BasePart") and item.Name ~= "HumanoidRootPart" then

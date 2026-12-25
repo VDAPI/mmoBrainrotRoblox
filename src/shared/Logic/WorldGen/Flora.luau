@@ -11,6 +11,7 @@
 
 local Blueprint = require("../TownGen/Blueprint")
 local Kit = require("./Kit")
+local LowCover = require("../LowCover")
 local Rng = require("../Rng")
 local ShapeTypes = require("../../Data/Terrain/Types")
 local Steps = require("../Steps")
@@ -782,6 +783,16 @@ for kind, fn in Flora.under do
 	end
 end
 
+-- 2026-12-25: the undergrowth `kind` in its low look (Data/LowCover KINDS), where monsters stand and along the roads.
+function Flora.low(bp: Kit.BP, kind: string, x: number, y: number, z: number)
+	local look = LowCover.kind(kind)
+	local drawn = if look and look.kind then (if Flora.under[look.kind] then look.kind else "bramble") else kind
+	Flora.under[drawn](bp, x, y, z)
+	if look then
+		LowCover.press(bp, look)
+	end
+end
+
 -- Placement -------------------------------------------------------------------------------------------------------
 
 local TILE = 128
@@ -819,6 +830,8 @@ export type Options = {
 	-- past the edge (gentle slopes only), else they stop 10 studs inside it
 	outer: number?,
 	rimTrees: number?,
+	-- 2026-12-25: the map or land (Logic/LowCover id) whose hunting grounds and roads keep the undergrowth low
+	id: string,
 }
 
 local function treeGround(g: Ground, half: number, x: number, z: number, maxSlope: number, rimTrees: number?): boolean
@@ -848,6 +861,7 @@ function Flora.forest(opts: Options): ({ Kit.Build }, { TreeInfo })
 	local tiles: { [number]: Kit.Build } = {}
 	local order: { Kit.Build } = {}
 	local trees: { TreeInfo } = {}
+	local addTrunk, hug = LowCover.trunks()
 	local function tileFor(x: number, z: number): Kit.Build
 		local tx, tz = math.floor(x / TILE), math.floor(z / TILE)
 		local key = (tx + 64) * 256 + (tz + 64)
@@ -912,6 +926,7 @@ function Flora.forest(opts: Options): ({ Kit.Build }, { TreeInfo })
 						local tile = tileFor(px, pz)
 						fn(tile.bp, px - tile.at.x, g.height(px, pz), pz - tile.at.z, s, true, opts.ctx)
 						table.insert(trees, { x = px, z = pz, kind = kind })
+						addTrunk(px, pz)
 					end
 				end
 				z += step
@@ -962,6 +977,23 @@ function Flora.forest(opts: Options): ({ Kit.Build }, { TreeInfo })
 						end
 						local fn = Flora.under[kind]
 						if ok and fn then
+							-- a tall kind where monsters stand or by a road: by a big tree's trunk, one a tree, or low
+							if LowCover.kind(kind) and LowCover.at(opts.id, px, pz) then
+								fn = function(bp, x2, y2, z2)
+									Flora.low(bp, kind, x2, y2, z2)
+								end
+								if kind ~= "reedbed" then
+									local hx, hz = hug(px, pz)
+									if
+										hx
+										and hz
+										and opts.clear(hx, hz, 0)
+										and treeGround(g, half, hx, hz, 0.8, opts.rimTrees)
+									then
+										px, pz, fn = hx, hz, Flora.under[kind]
+									end
+								end
+							end
 							local tile = tileFor(px, pz)
 							fn(tile.bp, px - tile.at.x, g.height(px, pz), pz - tile.at.z)
 						end

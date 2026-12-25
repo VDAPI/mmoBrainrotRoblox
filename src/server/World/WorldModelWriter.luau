@@ -347,6 +347,18 @@ local function keepPiece(model: Model, prefix: string)
 	end
 end
 
+-- 2026-12-25: the meshes of the placement's `leave` (their names without "__<Material>") go.
+local function leaveOut(model: Model, names: { string })
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and d.Parent then
+			local name = meshName(d)
+			if table.find(names, string.match(name, "^(.-)__") or name) then
+				d:Destroy()
+			end
+		end
+	end
+end
+
 local function removeReplaced(root: Instance, p: WorldModels.Placement)
 	local replaces = p.replaces
 	if not replaces then
@@ -412,6 +424,9 @@ local function placeOne(entry: any, root: Instance, parent: Instance): Model?
 	placed.Name = `WorldModel_{p.id}`
 	if geo.piece then
 		keepPiece(placed, geo.piece)
+	end
+	if p.leave then
+		leaveOut(placed, p.leave)
 	end
 	placed:SetAttribute("WorldModel", p.id)
 	dress(p.id, geo, frame, placed)

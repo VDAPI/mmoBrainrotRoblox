@@ -390,14 +390,14 @@ function GroundProps.den(b: Build, gy: Ground)
 	bp:add("ball", 0.9, 0.5, 0.9, 2.4, gy(2.4, -1.8) + 0.2, -1.8, 0, 0, 0, o({ c = "#BDB6A4", m = "Fabric" }, "fine")) -- a tuft of wool
 end
 
--- Toad Mire: a bed of reeds at the water's edge with cattails.
+-- Toad Mire: a bed of low reeds at the water's edge with cattails (2026-12-25: up to 5.4 tall, they hid the toads).
 function GroundProps.reeds(b: Build, gy: Ground)
 	local bp = b.bp
 	for k = 0, 13 do
 		local a = k * 2.39
 		local d = 0.4 + (k % 5) * 0.7
 		local x, z = math.cos(a) * d, math.sin(a) * d
-		local h = 3 + (k % 4) * 0.8
+		local h = 0.7 + (k % 4) * 0.12
 		bp:rbox(
 			0.18,
 			h,
@@ -413,11 +413,11 @@ function GroundProps.reeds(b: Build, gy: Ground)
 		if k % 3 == 0 then
 			bp:add(
 				"cyl",
-				0.7,
-				0.32,
-				0.32,
+				0.35,
+				0.24,
+				0.24,
 				x,
-				gy(x, z) + h - 0.3,
+				gy(x, z) + h - 0.1,
 				z,
 				0,
 				0,
@@ -878,7 +878,7 @@ function GroundProps.berries(b: Build, gy: Ground)
 	for k = 0, 2 do
 		local x, z = -1.4 + k * 1.4, (k % 2) * 1
 		local y = gy(x, z)
-		bp:add("ball", 2.4, 2, 2.4, x, y + 1, z, 0, 0, 0, o(LEAF))
+		bp:add("ball", 2.4, 1.3, 2.4, x, y + 0.5, z, 0, 0, 0, o(LEAF)) -- 2026-12-25: low (it was 2 tall)
 		for m = 0, 3 do
 			local a = m * 1.6 + k
 			bp:add(
@@ -887,7 +887,7 @@ function GroundProps.berries(b: Build, gy: Ground)
 				0.35,
 				0.35,
 				x + math.cos(a) * 1.05,
-				y + 1.1 + (m % 2) * 0.4,
+				y + 0.6 + (m % 2) * 0.25,
 				z + math.sin(a) * 1.05,
 				0,
 				0,
