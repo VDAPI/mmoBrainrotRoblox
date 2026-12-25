@@ -812,9 +812,15 @@ WeaponLooks.assets = {
 	unique_grimrok_cleaver = { model = "unique_grimrok_cleaver", length = 2.8, grip = 0.15, hold = { 0, -0.01 } },
 } :: { [string]: Asset }
 
--- Tiers 25 and up: the themed models of the weapon forge (tools/weapons/forge), generated rows.
+-- Tiers 25 and up and boss items: the themed models of the weapon forge (tools/weapons/forge), generated rows. The
+-- Meadows models above get their working part and their ornaments from there.
 for id, asset in (WeaponModels :: any) :: { [string]: Asset } do
-	WeaponLooks.assets[id] = asset
+	local own = WeaponLooks.assets[id]
+	if own then
+		own.work, own.ornaments = asset.work, asset.ornaments
+	else
+		WeaponLooks.assets[id] = asset
+	end
 end
 
 return WeaponLooks

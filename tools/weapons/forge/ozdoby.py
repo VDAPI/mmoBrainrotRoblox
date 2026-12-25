@@ -27,7 +27,7 @@ BLADES = {"sword1h", "saber1h", "sword2h"}
 BOWS = {"shortbow", "bow", "longbow"}
 CROSSBOWS = {"crossbow", "heavycrossbow"}
 LEVELS = (2, 3, 4, 5)
-MAX_TRIS = 3100
+MAX_TRIS = 3600
 
 
 class Kit:
@@ -317,7 +317,7 @@ def head_steps(k, kind, s):
         k.halo(halo, 0.036 * big + 0.008, shard=0.34 * big).turn(x=14, z=10).move(c[0] if kind not in ("axe1h", "hammer2h") else 0, c[1] if kind not in ("axe1h", "axe2h", "hammer2h") else y + 0.08, c[2]),
         # a crown of shards standing on the top of the head
         *[k.grown(h * big, t).move(x + 0.05 * big * np.sign(t), s["crown"](x + 0.05 * big * np.sign(t), z) - 0.02, z)
-          for x, z in [(c[0] if kind == "flail1h" else 0.0, c[2])] for h, t in ((0.46, 0), (0.34, 34), (0.34, -34)) if kind != "spear2h"],
+          for x, z in [s.get("crown_at", (c[0] if kind == "flail1h" else 0.0, c[2]))] for h, t in ((0.46, 0), (0.34, 34), (0.34, -34)) if kind != "spear2h"],
         k.halo(rs * 2.3, 0.02 * big + 0.006, 3).turn(x=-10).move(0, y - 0.62 * big, 0) if room > 0.4 * big else None,
     ]
     return two, three, four, five
@@ -358,8 +358,10 @@ def bow_steps(k, kind, s):
     q = [[mirror(join(*x), "y")] for x in (two, three, four, five)]
     if k.m.get("cloth"):
         q[2].append(k.ribbon(0.55 * big).move(*(at(0.1)[0] * v3(1, -1, 1))))
-    x, y = s.get("string", (P[-1][0], P[-1][1]))
-    q[3].append(strand([(x, -y * 0.95, 0), (x, y * 0.95, 0)], 0.02, k.m["glow"]))
+    string = s.get("string", (P[-1][0], P[-1][1]))
+    if string:
+        x, y = string
+        q[3].append(strand([(x, -y * 0.95, 0), (x, y * 0.95, 0)], 0.02, k.m["glow"]))
     return q
 
 
@@ -502,7 +504,7 @@ def tome_steps(k, kind, s, m):
     W, H, z = s.get("w", 0.42), s.get("h", 0.53), s.get("face", 0.19)
     corners = [(x, y) for x in (-1, 1) for y in (-1, 1)]
     two = [both(join(*[k.gem(0.075).move(x * (W - 0.08), y * (H - 0.08), z) for x, y in corners])),
-           *[k.gem(0.06).turn(y=-90).move(-W - z + 0.02, y, 0) for y in (-0.26, 0.26)]]
+           *[k.gem(0.06).turn(y=-90).move(-W - s.get("spine", z - 0.02), y, 0) for y in (-0.26, 0.26)]]
     three = [*[k.spur(0.24).turn(z=-45 - (0 if x * y > 0 else 0)).scale(x, y, 1).move(x * (W - 0.04), y * (H - 0.04), 0.15 * q) for x, y in corners for q in (-1, 1)],
              both(join(k.rune(0.13).move(0, H - 0.1, z - 0.02), k.rune(0.13).move(0, -H + 0.1, z - 0.02)))]
     four = [*[k.fan(3, 0.5, 24, 82, 0.6).scale(x, 1, 1).move(x * (W - 0.02), H - 0.12, 0) for x in (-1, 1)],
@@ -518,7 +520,10 @@ def dress(kind, m, theme):
         theme.KIT = Kit(theme.MOTIF)
     k = theme.KIT
     given = theme.SPOTS.get(kind, {})
+    kind = given.get("kind", kind)  # a stand-in may be dressed as another type (laki.py)
     s = measured(kind, m, given)
+    if "bend" in given:
+        s["foot"] = np.zeros(2)
     if kind in BLADES:
         steps = blade_steps(k, kind, s)
     elif kind in BOWS:
@@ -536,6 +541,8 @@ def dress(kind, m, theme):
     out, have = {}, None
     for level, new in zip(LEVELS, steps):
         add = join(*new)
+        if "bend" in given:
+            add.V = given["bend"](add.V)
         have = add if have is None else join(have.copy(), add)
         out[level] = have
     return out
