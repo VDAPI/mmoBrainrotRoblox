@@ -1543,7 +1543,9 @@ describe("Main story, chapter III (S104)", function()
 		expect(QuestLogic.amount(chains, "use", { anchor = "forge_chain_2", used = { "forge_chain_2" } }, 0)).toBe(0)
 		expect(QuestLogic.amount(chains, "use", { anchor = "orc_cage", used = {} }, 0)).toBe(0)
 		local hyenas = assert(Main.get("deadOasis")).objectives[3]
-		expect(QuestLogic.amount(hyenas, "kill", { monsterId = "wasteHyena", areaId = "ashen_flats" }, 0)).toBe(0)
+		expect(QuestLogic.amount(hyenas, "kill", { monsterId = "wasteHyena", areaId = "ashen_warcamp" }, 0)).toBe(0)
+		expect(QuestLogic.amount(hyenas, "kill", { monsterId = "wasteHyena", areaId = "ashen_flats" }, 0)).toBe(1)
+		-- (2026-12-25: the oasis's own id of before still counts there, Data/Areas/Absorbed)
 		expect(QuestLogic.amount(hyenas, "kill", { monsterId = "wasteHyena", areaId = "ashen_oasis" }, 0)).toBe(1)
 		-- marks: Brokk offers warcampCages, takes runesOfBinding back
 		local NpcMarks = require("../src/shared/Logic/NpcMarks")

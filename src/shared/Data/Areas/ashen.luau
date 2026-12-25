@@ -434,12 +434,7 @@ local data: Types.MapAreas = {
 			inward = true,
 			groups = 13,
 			roll = 1, -- (none in the rim's last studs)
-			roll = 5,
-			roll = 4,
-			roll = 3,
-			roll = 2,
-			roll = 1,
-			arrive = { x = -223, z = -217 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = -220, z = -239 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.bloodPit.x, z = SITES.bloodPit.z },
 			decor = "warcamp",
 			packs = { homePacks = 12, patrols = 7, size = { 4, 8 }, pause = { 6, 12 } }, -- PLAN §11
