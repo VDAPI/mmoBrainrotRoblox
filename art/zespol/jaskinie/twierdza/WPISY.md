@@ -98,3 +98,11 @@ Zostają: OreVeins, portal, `Kit.life`.
 - Zdjęte: zaspa `snowfieldc` [−61; 78]. **Liczby**: 450 siatek (limit 450), bez `fine` 333 (≤ 335), 59 825 unikalnych trójkątów. `cavespots.py --check` zgłasza też `gapwall` (nad przejściem, bez kolizji).
   Import `cave_pack_hold_01.glb` od nowa.
 - **Dziura w fali**: ściany frontu `wave` były odwrócone tyłem do sali, a gra tyłów nie rysuje (podgląd rysuje je z obu stron), stąd w grze pusty łuk zamiast fali. Odwrócone; końcowy `vgra_2` ma tyły ukryte jak w grze.
+
+## Wyłom, fala, lód w progu i szałas, R07 druga runda (2026-12-25, `vgra_2`)
+- **Fala** (`wave`) od nowa: grzbiet z ostrą, poszarpaną krawędzią zawija się w lewo w wolno wiszący hak; pod nim otwarta, prawie czarna wnęka (`deep0`, `ice1`) i jeden zamarznięty słup lodu na prawo
+  od środka (bez niego całość wyglądała jak paszcza). Sople w dwóch grupach, mur pod grzbietem niższy. Każdy trójkąt grzbietu jest odwracany na zewnątrz bryły, bo gra tyłów nie rysuje.
+- **Kontrast z rycerzami**: tafle `floeb`, `floec` ciemniejsze o jeden ton (`deep`, `ice1`; także w salach 1, 3 i 4), lampa fali wyżej: [−14; −25; 27], świeci na grzbiet, mniej na podłogę.
+- **Lód przy progu** (`gatex`, 5 przejść): zamiast kopca niski, mniejszy płat rozbity pięcioma ciemnymi kamieniami.
+- **Szałas** (`lean`): cztery pale pochylone w jedną stronę, za nimi ciemna skóra; bez belki w poprzek, bez maczugi. Z `wreck` zdjęta ukośna belka nad szałasem.
+- **Liczby**: 450 siatek (limit 450), bez `fine` 333, 58 771 unikalnych trójkątów. Import `cave_pack_hold_01.glb` od nowa.

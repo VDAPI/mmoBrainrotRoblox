@@ -87,7 +87,7 @@ return {
 			p = { -68.39, 0, 139.72 },
 			rot = -135,
 			s = { 1, 1, 1 },
-			lights = { { p = { -12, -23, 17 }, color = "#4CB2E6", range = 40, brightness = 3 } },
+			lights = { { p = { -14, -25, 27 }, color = "#4CB2E6", range = 40, brightness = 3 } },
 		} :: any,
 		{ model = "cave_hold_gapwall_01", p = { -59.5, 0, 19.8 }, rot = -90, s = { 1, 1, 1 } } :: any,
 		{

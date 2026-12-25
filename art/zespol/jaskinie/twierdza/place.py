@@ -50,7 +50,7 @@ put('lantern', -280, 21.5, S + 30, 1.1, [((1.8, -1, 7), WARM, 34, 2.4)])
 ring('crest', 1, 33.6, 56); put('truss', -268, 0, 90, [.8, 1, .97]); put('truss', -238, 0, 90, [.8, 1, .97]); hang(-280, -14, .8)
 
 # 2 the Giants' Breach ----------------------------------------------------------------------------------------------
-ring('wave', 2, 45, 83, lights=[((-12, -23, 17), TEAL, 40, 3.0)])
+ring('wave', 2, 45, 83, lights=[((-14, -25, 27), TEAL, 40, 3.0)])
 put('gapwall', -59.5, 19.8, E)  # the slot between the halls 2 and 3, over the gate
 light(-82, 15, 46, COLD, 40, 3.2); light(-128, 14, 41, COLD, 40, 2.6)  # the walls and the two gates at the left of the way in
 put('bonfire', -118.5, 145.5, S + 22, 1, [((0, -7, 9), '#FF9A52', 40, 4.0)]); put('lean', -162.5, 156, S - 4, .97); put('seat', -185, 125, W + 8, 1.05)
