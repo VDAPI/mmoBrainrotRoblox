@@ -28,7 +28,12 @@ class._EXTREMELY_DANGEROUS_usedAsValue = External.lastUpdateStep()
 
 local METATABLE = table.freeze {__index = class}
 
-local allTimers: {Self} = {}
+-- VAELTHORN PATCH (2026-12-25, docs/DECYZJE.md "lagi"): only the timers read since their last change are stepped
+-- (Animation/Stopwatch calls `_read`). The readers of the others are out of date already and read the time itself (shared
+-- below) when they wake. The original walked every timer of every spring and tween of the interface each frame.
+-- tests/fusionpatch.spec.luau covers it.
+local readTimers: {Self} = {}
+local stepping: {Self} = {}
 
 local function ExternalTime(
 	scope: Types.Scope<unknown>
@@ -45,17 +50,22 @@ local function ExternalTime(
 		METATABLE
 	) :: any
 	local destroy = function()
-		self.scope = nil
-		local index = table.find(allTimers, self)
-		if index ~= nil then
-			table.remove(allTimers, index)
-		end
+		self.scope = nil -- (the next step drops it)
 	end
 	self.oldestTask = destroy
 	nicknames[self.oldestTask] = "ExternalTime"
 	table.insert(scope, destroy)
-	table.insert(allTimers, self)
 	return self
+end
+
+function class._read(
+	self: Self
+): ()
+	local timer = self :: any
+	if not timer._waiting then
+		timer._waiting = true
+		table.insert(readTimers, self)
+	end
 end
 
 function class._evaluate(
@@ -73,8 +83,18 @@ External.bindToUpdateStep(function(
 	externalNow: number
 ): ()
 	class._EXTREMELY_DANGEROUS_usedAsValue = External.lastUpdateStep()
-	for _, timer in allTimers do
-		change(timer)
+	-- (what an error in the last step left unchanged goes first)
+	local timers = table.move(readTimers, 1, #readTimers, #stepping + 1, stepping)
+	stepping, readTimers = timers, {}
+	for _, timer in timers do
+		(timer :: any)._waiting = nil
+	end
+	-- (a timer read again while the others change waits for the next step)
+	while #timers > 0 do
+		local timer = table.remove(timers) :: Self
+		if timer.scope ~= nil then
+			change(timer)
+		end
 	end
 end)
 

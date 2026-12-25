@@ -233,7 +233,7 @@ local data: Types.MapAreas = {
 			width = 8,
 			material = "Cobblestone",
 		},
-		{ points = { 290, -560, 420, -540, 540, -522, 624, -500 }, width = 8, material = "Salt" },
+		{ points = { 290, -560, 420, -540, 540, -522, 612, -503 }, width = 8, material = "Salt" },
 		-- the spur from the Grotto road to the Yeti Caves' gate of ice (Data/WorldModels yeti_caves), on the top bench
 		{ points = { -266, -648, -268, -684, -271, -698, -281, -713, -300, -718 }, width = 8, material = "Salt" },
 		-- the spur from the patrol road down the shore's ramp (Data/Terrain/frostpeak ramps) to the Crystal Heart
@@ -331,7 +331,11 @@ local data: Types.MapAreas = {
 		at("icewatchGate", 24),
 		at("keep", 110), -- the Ice Watch (Data/WorldModels ice_watch)
 		{ x = 583, z = 680, r = 70 }, -- its crag and the frozen knights' ground before the frozen fall
-		at("wyrmBones", 34),
+		-- the Frost Wyrms' Lair with the wyrm's bones and the obelisk: the bowl, its back, its north-west crag (Data/WorldModels
+		-- wyrm_lair `keep`)
+		{ x = 650, z = -484, r = 140 },
+		{ x = 690, z = -492, r = 134 },
+		{ x = 552, z = -582, r = 26 },
 		at("wyrmBurrows", 26),
 		at("wyrmObelisk", 14),
 		at("summit", 110),
@@ -450,9 +454,10 @@ local data: Types.MapAreas = {
 			kinds = { "frostWyrm", "dragonspawn" },
 			rect = { 500, -780, 780, -320 },
 			groups = 5,
+			roll = 6, -- 2026-12-24: its groups all round the Frost Wyrms' Lair, more dragonspawn than wyrms
 			arrive = { x = 516, z = -526 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.wyrmBones.x, z = SITES.wyrmBones.z },
-			foe = { x = 598, z = -520 }, -- on the open snow east of the skeleton (between the ribs: 14)
+			foe = { x = 586, z = -524 }, -- under the ribs of the lair's gate, before the wyrms' plaza (20 studs free round it)
 			decor = "wyrmpeak",
 		},
 	},

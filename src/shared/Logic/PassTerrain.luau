@@ -1,4 +1,6 @@
 --!strict
+--!native
+--!optimize 2
 -- Ground of a walked pass between two maps of the open world (S1 prototype, Data/WorldLayout; PLAN §3, §4): a
 -- corridor along the way's polyline (Data/WorldWays, world studs) with a walkable floor, steep rock walls on both
 -- sides and mountains behind them (shape: Data/Terrain/Passes). Pure, shared by:
@@ -34,7 +36,6 @@ local PassTerrain = {}
 local smoothstep = TerrainLayers.smoothstep
 local smootherstep = TerrainLayers.smootherstep
 local fbm = TerrainLayers.fbm
-local segDist = TerrainLayers.segDist
 
 PassTerrain.WALKABLE_SLOPE = math.tan(math.rad(35))
 -- every material `material` paints (and the river's water: the strip's writer needs it too)
@@ -71,6 +72,8 @@ export type Pass = {
 	wallAt: (s: number) -> number,
 	height: (x: number, z: number) -> number,
 	weight: (x: number, z: number) -> number,
+	-- whether the pass can weigh anywhere in a rectangle
+	weighsIn: (x1: number, z1: number, x2: number, z2: number) -> boolean,
 	material: (x: number, z: number, h: number, slope: number) -> string,
 	-- the river's surface over ground `h` at (x, z), nil when dry (no river, or not on its bed)
 	water: (x: number, z: number, h: number) -> number?,
@@ -187,7 +190,11 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 		return f
 	end
 
+	local halfS, halfNow = math.huge, 0 -- (perf/teren2: a column's weight, height and material ask for the same one)
 	local function halfAt(s: number): number
+		if s == halfS then
+			return halfNow
+		end
 		local half = baseHalf
 		for _, h in hollows do
 			local k = 1 - smoothstep(math.max(0, math.abs(s - h[1]) - h[4]) / h[3])
@@ -201,6 +208,7 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 				half = math.min(half, baseHalf - (baseHalf - h[2]) * k)
 			end
 		end
+		halfS, halfNow = s, half
 		return half
 	end
 
@@ -274,34 +282,100 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 		box.x2, box.z2 = math.max(box.x2, p[1] + reach), math.max(box.z2, p[2] + reach)
 	end
 
+	-- the segments { ax, az, vx, vz, length^2, the way position of a, the way's length to b }, b = a + v
+	local segs: { { number } } = table.create(n - 1)
+	for i = 1, n - 1 do
+		local a, b = pts[i], pts[i + 1]
+		local vx, vz = b[1] - a[1], b[2] - a[2]
+		segs[i] = { a[1], a[2], vx, vz, vx * vx + vz * vz, along[i], along[i + 1] - along[i] }
+	end
+	-- 2026-12-24 (perf/teren2: every column of the box measured all of a way's segments): the squares of the box with the
+	-- segments that can be the nearest to one of its points or lend it their position (`BLEND`), in the way's order, and
+	-- whether any of its columns can weigh (a winding way fills little of its box)
+	local SQUARE = 32
+	local SPREAD = SQUARE * math.sqrt(2) + 1e-3 -- twice from a square's middle to its corner
+	type Square = { segs: { { number } }, reached: boolean }
+	local columns = math.ceil((box.x2 - box.x1) / SQUARE) + 1
+	local squares: { [number]: Square } = {}
+	local function segmentsBy(x: number, z: number, within: number): ({ { number } }, number)
+		local list = table.create(n - 1, 0)
+		local least = math.huge
+		for i, s in segs do
+			local d = TerrainLayers.segDist(s[1], s[2], s[1] + s[3], s[2] + s[4], x, z)
+			list[i] = d
+			least = math.min(least, d)
+		end
+		local out: { { number } } = {}
+		for i, s in segs do
+			if list[i] <= least + within then
+				table.insert(out, s)
+			end
+		end
+		return out, least
+	end
+	local function squareAt(x: number, z: number): Square
+		local cx, cz = math.floor((x - box.x1) / SQUARE), math.floor((z - box.z1) / SQUARE)
+		local k = cz * columns + cx
+		local known = squares[k]
+		if not known then
+			local list, d = segmentsBy(box.x1 + (cx + 0.5) * SQUARE, box.z1 + (cz + 0.5) * SQUARE, SPREAD + BLEND)
+			known = { segs = list, reached = d <= reach + SQUARE } -- (its middle is 0.71 of its side from its corners)
+			squares[k] = known
+		end
+		return known
+	end
+
 	-- distance to the polyline and the (blended) way position there
 	local ds: { number } = table.create(n - 1, 0) -- scratch of `near` (no yield inside, so one pair serves all calls)
 	local ss: { number } = table.create(n - 1, 0)
-	local function near(x: number, z: number): (number, number)
+	-- (2026-12-24: the weight, the height, the water and the material of a column ask for the same point one after another)
+	local nearX, nearZ, nearD, nearS = math.huge, math.huge, 0, 0
+	local function nearOf(list: { { number } }, x: number, z: number): (number, number)
 		local dmin, smin = math.huge, 0
-		for i = 1, n - 1 do
-			local a, b = pts[i], pts[i + 1]
-			local d, t = segDist(a[1], a[2], b[1], b[2], x, z)
-			ds[i] = d
-			ss[i] = along[i] + (along[i + 1] - along[i]) * t
+		local count = #list
+		for i = 1, count do
+			-- `segDist`, written out
+			local seg = list[i]
+			local ax, az, vx, vz, len2 = seg[1], seg[2], seg[3], seg[4], seg[5]
+			local t = 0
+			if len2 > 0 then
+				t = math.clamp(((x - ax) * vx + (z - az) * vz) / len2, 0, 1)
+			end
+			local dx, dz = x - (ax + vx * t), z - (az + vz * t)
+			local d = math.sqrt(dx * dx + dz * dz)
+			local s = seg[6] + seg[7] * t
+			ds[i], ss[i] = d, s
 			if d < dmin then
-				dmin, smin = d, ss[i]
+				dmin, smin = d, s
 			end
 		end
-		local wsum, ssum = 0, 0
-		for i = 1, n - 1 do
-			local over = ds[i] - dmin
-			if over < BLEND then
-				local w = (1 - over / BLEND) ^ 2
-				wsum += w
-				ssum += w * ss[i]
+		if count > 1 then
+			local wsum, ssum = 0, 0
+			for i = 1, count do
+				local over = ds[i] - dmin
+				if over < BLEND then
+					local w = (1 - over / BLEND) ^ 2
+					wsum += w
+					ssum += w * ss[i]
+				end
+			end
+			if wsum > 0 then
+				smin = ssum / wsum
 			end
 		end
-		return dmin, if wsum > 0 then ssum / wsum else smin
+		nearX, nearZ, nearD, nearS = x, z, dmin, smin
+		return dmin, smin
 	end
 
 	local function inBox(x: number, z: number): boolean
 		return x >= box.x1 and x <= box.x2 and z >= box.z1 and z <= box.z2
+	end
+
+	local function near(x: number, z: number): (number, number)
+		if x == nearX and z == nearZ then
+			return nearD, nearS
+		end
+		return nearOf(if inBox(x, z) then squareAt(x, z).segs else segs, x, z)
 	end
 
 	local function boulderAt(x: number, z: number): number
@@ -377,11 +451,18 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 		return if riverDist(x, z) < river.half + 1 then riverLevel else nil
 	end
 
-	local function weight(x: number, z: number): number
+	local function weigh(x: number, z: number): number
 		if not inBox(x, z) then
 			return 0
 		end
-		local d, s = near(x, z)
+		local square = squareAt(x, z)
+		if not square.reached then
+			return 0
+		end
+		local d, s = nearD, nearS
+		if x ~= nearX or z ~= nearZ then
+			d, s = nearOf(square.segs, x, z)
+		end
 		local a = smoothstep((s - enter0) / math.max(enter1 - enter0, 1))
 			* (1 - smoothstep((s - leave0) / math.max(leave1 - leave0, 1)))
 		if a <= 0 then
@@ -392,6 +473,23 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 			return a
 		end
 		return a * (1 - smoothstep((d - core) / shape.reach.fade))
+	end
+	-- (the last point's: the height, the water and the material of a column ask one after another)
+	local weighedX, weighedZ, weighed = math.huge, math.huge, 0
+	local function weight(x: number, z: number): number
+		if x ~= weighedX or z ~= weighedZ then
+			weighedX, weighedZ, weighed = x, z, weigh(x, z)
+		end
+		return weighed
+	end
+
+	local function weighsIn(x1: number, z1: number, x2: number, z2: number): boolean
+		if x1 > box.x2 or x2 < box.x1 or z1 > box.z2 or z2 < box.z1 then
+			return false
+		end
+		-- (past `reach` it weighs nothing: from the middle no point is farther than half the diagonal)
+		local d = nearOf(segs, (x1 + x2) / 2, (z1 + z2) / 2)
+		return d <= reach + math.sqrt((x2 - x1) ^ 2 + (z2 - z1) ^ 2) / 2 + 1e-3
 	end
 
 	local STEEP = 0.9 -- about 42 degrees: bare rock
@@ -898,6 +996,7 @@ function PassTerrain.new(way: Way, shape: Shape): Pass
 		wallAt = wallAt,
 		height = height,
 		weight = weight,
+		weighsIn = weighsIn,
 		material = material,
 		water = water,
 		walls = walls,
@@ -973,10 +1072,25 @@ function PassTerrain.onCorridor(passes: { Pass }, x: number, z: number, margin: 
 	return false
 end
 
+-- The passes, in their order, that can weigh anywhere in the rectangle (`overlay` of a point in it asks only these).
+function PassTerrain.weighing(passes: { Pass }, x1: number, z1: number, x2: number, z2: number): { Pass }
+	local out: { Pass } = {}
+	for _, pass in passes do
+		if pass.weighsIn(x1, z1, x2, z2) then
+			table.insert(out, pass)
+		end
+	end
+	return out
+end
+
 -- The neighbour's ground `h` at world (x, z) with the passes over it (and the largest pass weight there).
 function PassTerrain.overlay(passes: { Pass }, x: number, z: number, h: number, mask: number?): (number, number)
 	local best = 0
 	for _, pass in passes do
+		local b = pass.box
+		if x < b.x1 or x > b.x2 or z < b.z1 or z > b.z2 then
+			continue -- (its weight is 0 there)
+		end
 		local w = pass.weight(x, z) * (mask or 1)
 		if w > 0 then
 			h = h + (pass.height(x, z) - h) * w

@@ -32,6 +32,12 @@ function HorizonGen.at(deg: number, dist: number): (number, number)
 	return math.sin(a) * dist, -math.cos(a) * dist
 end
 
+-- Where a point `p` (one axis) of a far vista is drawn for a camera at `cam`: `share` of the way from the camera. Drawn
+-- at `share` of its size there, the vista looks exactly the same from the camera, only nearer (Horizons `pull`).
+function HorizonGen.pull(p: number, cam: number, share: number): number
+	return p * share + cam * (1 - share)
+end
+
 -- The yaw (degrees) that turns a part's -Z face toward the centre from compass degrees `deg` (its look vector
 -- (-sin yaw, -cos yaw) = the way back to the centre (-sin deg, cos deg)).
 local function facing(deg: number): number

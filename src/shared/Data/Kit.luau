@@ -401,6 +401,10 @@ Kit.NEAR = table.freeze({
 	["prop:doorPots"] = true,
 	["prop:doorBarrel"] = true,
 	["prop:doorCrates"] = true,
+	["prop:waresCloth"] = true,
+	["prop:waresVeg"] = true,
+	["prop:waresPottery"] = true,
+	["prop:waresSpices"] = true,
 	["prop:edgeTuftB"] = true,
 	["prop:edgeTuftC"] = true,
 	["prop:barrel"] = true,
@@ -1041,6 +1045,18 @@ Kit.slots = {
 	["prop:doorPots"] = filler("city_door_pots_01", 3.03, { -0.176, -0.024 }, 0),
 	["prop:doorBarrel"] = filler("city_door_barrel_01", 3.71, { 0.087, 0.119 }, 0),
 	["prop:doorCrates"] = filler("city_door_crates_01", 1.98, { 0.006, 0 }, 0),
+	-- miasto R35: the merchants' goods under the townhouses' windows on the main streets (Logic/TownGen/Doors)
+	["prop:waresCloth"] = filler("city_wares_cloth_01", 2.24, { -0.003, 0.131 }, 0),
+	["prop:waresVeg"] = filler("city_wares_veg_01", 2.03, { 0.035, 0.112 }, 0),
+	["prop:waresPottery"] = filler("city_wares_pottery_01", 2.28, { -0.022, 0.101 }, 0),
+	["prop:waresSpices"] = filler("city_wares_spices_01", 2.22, { -0.048, 0.104 }, 0),
+	-- miasto R33: the trades' signs on the townhouses' fronts (Logic/TownGen/HouseSigns): the pivot under the wall plate,
+	-- the wall in the slot's z 0
+	["prop:shopBeer"] = filler("city_shopsign_beer_01", 3.575, { 0, -1.474 }, 0),
+	["prop:shopAnvil"] = filler("city_shopsign_anvil_01", 3.715, { 0, -1.474 }, 0),
+	["prop:shopHerbs"] = filler("city_shopsign_herbs_01", 3.71, { 0, -1.474 }, 0),
+	["prop:shopAntlers"] = filler("city_shopsign_antlers_01", 3.735, { 0, -1.474 }, 0),
+	["prop:shopBread"] = filler("city_shopsign_bread_01", 3.715, { 0, -1.474 }, 0),
 	-- 2026-12-22 (miasto R14, art/zespol/miasto/szyldy v3, owner 100/100): the stall signs (Kit.stallSign), 1:1 like
 	-- the furniture, the pivot the ridge's apex (the saddle feet hang 0.51 under it), front (Blender -Y) to the stall's
 	-- counter; client detail, no collision
@@ -1324,8 +1340,8 @@ Kit.slots = {
 		city = { wallPiece("city_wall_03", 1) },
 	},
 	-- 2026-12-23 (miasto R18): the terraces' retaining walls by height (8, 12, 18) and length (22, 9), with the posts
-	-- of their square corners (Logic/TownGen/Structures retainSlot, retainPosts; all six are of the middle height today,
-	-- a post of another height would keep the generator's box: its models wait in the art folder)
+	-- of their square corners (Logic/TownGen/Structures retainSlot, retainPosts); R32: the high post for the cathedral's
+	-- terrace (no low corner in the plan: that post would keep the generator's box)
 	["retain:lowLong"] = retain("city_retain_low_01", 8, -0.229),
 	["retain:lowShort"] = retain("city_retain_low_02", 8, -0.22),
 	["retain:midLong"] = retain("city_retain_mid_01", 12, -0.34),
@@ -1333,6 +1349,7 @@ Kit.slots = {
 	["retain:highLong"] = retain("city_retain_high_01", 18, -0.41),
 	["retain:highShort"] = retain("city_retain_high_02", 18, -0.41),
 	["retain:midPost"] = retain("city_retain_midpost_01", 12, -0.005, true),
+	["retain:highPost"] = retain("city_retain_highpost_01", 18, -0.005, true),
 	-- 2026-12-24 (miasto R28, art/zespol/miasto/mury-nisze v4): the castle rock, two modules 24 studs long in turn (their
 	-- stones reach past the module into the neighbour: `span`), and its buttress (R22)
 	["cliff:a"] = cliff("city_cliff_rock_01", 22, { -0.388, -1.39 }, 24 / 28.324),

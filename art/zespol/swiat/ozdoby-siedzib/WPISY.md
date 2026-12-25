@@ -69,7 +69,9 @@ Zielone #79F26A: `krag` (zasięg 22), `stol` (9). Ogień #FF9147: `zarnik` 26, `
   zadań i miejscami postaci. Front (−Y) do środka placu. 3–5 elementów na miejsce, wysoki (6–10) z niskim (2–4), nigdy
   dwa takie same w jednym kadrze.
 - Zestaw dziki ma element `brama`, a gra dokłada element o tej nazwie na środek każdego wpisu zestawu: **wpis ozdób bez bramy
-  musi mieć `gateless = true`**. Ten sam model w kilku wpisach `worldmodels.spec` dopuszcza dziś tylko dla ról outpost i watch.
+  musi mieć `gateless = true`**.
+- Rozstawienie (2026-12-24): tabela w `Data/WorldModels/Dressing.luau` (miejsce, zestaw, elementy w jego układzie, w studach
+  świata). Rola `dressing` dopuszcza ten sam zestaw w wielu miejscach; reguły z tej listy sprawdza `worldmodels_dressing.spec`.
 - Spód każdego elementu schodzi 0.5–1 pod zero: na równym `sink` 0.1–0.2, na skosie do 0.4 (spadek pod obrysem do ok. 1.5).
 - Wpis zestawu nie może mieć `scale` (skaluje też elementy): miejsca powiększone dostają osobny wpis zestawu bez skali.
 
@@ -80,14 +82,14 @@ Zielone #79F26A: `krag` (zasięg 22), `stol` (9). Ogień #FF9147: `zarnik` 26, `
 | merchant_waystation | trawnik bez bramy, tyły straganów | `brama` nad wejściem, `studnia` na środku podwórza, `towary`, `wozek` |
 | port_mists_town | brak bramy, mały targ | `brama`, 2 × `towary` (różne obroty), `studnia`, `wozek` |
 | windmill | brak podwórza | `wozek`, `studnia`, `towary` |
-| mill_village, meadow_farm | pobocza ścieżek | `wozek`, `studnia` |
+| mill_village | pobocza ścieżek | `wozek`, `studnia` |
 | witch_hut | goły plac i krąg elity | `krag` za elitą, `stol`, `drzewo`, `kosci` |
 | cult_village | brak osi brama–ołtarz | 2 × `zarnik` po bokach drogi, `runa1`, `runa2` |
 | whisper_circle | płaski pusty krąg | `runa1`, `runa2` na skraju, `drzewo` |
 | cave_cliff, wolf_den | gołe podwórze, brak śladów wilków | `slup`, `wilk`, `kosci`, `drzewo` |
 | bear_hollow, bear_ravine | leże elity bez niczego | `slup`, `kosci` |
 | troll_village | goły brzeg elity | `kosci`, `slup`, `palisada` |
-| heart_tree | południe: same korzenie | `runa1`, `runa2`, `stol` |
+| heart_tree | południe: same korzenie | zdjęte 2026-12-25: model v03 ma własne wyposażenie z każdej strony |
 | haunted_ruins, rotting_grove, bat_cliffs | pusty plac | `drzewo`, `runa2`, `kosci`; bat_cliffs także `krag` |
 | toad_mire | elita na gołej ziemi | `drzewo`, `krag` |
 | crab_cove | goła łacha elity | `muszla`, `lodz` |

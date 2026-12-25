@@ -130,8 +130,30 @@ function SkillController.TargetDistance(): number
 end
 
 -- S57: the character as Logic/Paths reads it (class, level, path, hotbar, equipment).
+-- 2026-12-24 (lagi): the bar asks for every slot's cost, range and weapon five times a second; what the character and its
+-- build make of a skill is worked out once per change of the character's build. Read only.
+type Memo = {
+	version: number,
+	char: Paths.Char?,
+	defs: { [string]: { [number]: SkillData.SkillDef } },
+	hooks: { value: any }?,
+}
+local kept: Memo = { version = -1, defs = {} }
+
+local function memoNow(): Memo
+	if kept.version ~= State.BuildVersion() then
+		kept = { version = State.BuildVersion(), defs = {} }
+	end
+	return kept
+end
+
 local function me(): Paths.Char
-	return {
+	local memo = memoNow()
+	local known = memo.char
+	if known then
+		return known
+	end
+	local char: Paths.Char = {
 		class = State.Get({ "character", "class" }) or "",
 		level = State.Get({ "character", "level" }) or 1,
 		path = State.Get({ "character", "path" }),
@@ -140,6 +162,21 @@ local function me(): Paths.Char
 		ranks = State.Get({ "character", "ranks" }), -- S137: bought ranks per pool
 		barPool = State.Get({ "character", "barPool" }),
 	}
+	memo.char = char
+	return char
+end
+
+-- The hooks of the character's passives.
+local function hooksOf(): any
+	local memo = memoNow()
+	local known = memo.hooks
+	if known then
+		return known.value
+	end
+	local c = me()
+	local hooks = Paths.passiveTotals(c, Paths.weaponTypesOf(c.equipment)).hooks
+	memo.hooks = { value = hooks }
+	return hooks
 end
 
 -- Rank of an own-class skill (0: not available; S137: bought in the active pool, path skills with their node).
@@ -155,8 +192,20 @@ end
 
 -- The skill as it works for the character (rank at least 1, chosen breakpoints, modify nodes).
 local function effective(skill: SkillData.SkillDef, rank: number?): SkillData.SkillDef
+	local memo = memoNow()
+	local ranks = memo.defs[skill.id]
+	if not ranks then
+		ranks = {}
+		memo.defs[skill.id] = ranks
+	end
+	local known = ranks[rank or 0]
+	if known then
+		return known
+	end
 	local c = me()
-	return (Paths.effectiveFor(c, skill.id, Paths.weaponTypesOf(c.equipment), rank))
+	local def = Paths.effectiveFor(c, skill.id, Paths.weaponTypesOf(c.equipment), rank)
+	ranks[rank or 0] = def
+	return def
 end
 
 -- The merged breakpoint behaviours of `skill` now (Kapłan A pakiet B: selfRing draws a ring preview).
@@ -830,10 +879,9 @@ function SkillController.Cost(skillId: string): (number, string?)
 	end
 	local rank = math.max(1, rankOf(skill))
 	local def = effective(skill, rank)
-	local c = me()
 	local mods: Skills.CostMods = {
 		costReduce = State.Get({ "derived", "values", "costReduce" }) or 0, -- S62 item saving
-		hooks = Paths.passiveTotals(c, Paths.weaponTypesOf(c.equipment)).hooks, -- S76 / S79 / S80 cost hooks
+		hooks = hooksOf(), -- S76 / S79 / S80 cost hooks
 		charges = SkillController.ArcaneCharges(), -- S80
 	}
 	local cost = Skills.cost(def, rank, State.Get({ "character", "level" }) or 1, skill.class, mods)
@@ -873,7 +921,7 @@ function SkillController.Usable(skillId: string): (boolean, boolean, boolean)
 	local enoughResource = current >= cost
 	if not enoughResource and skill.resource == "mana" then
 		-- Cleric A (pakiet H, Sacrifice): the hpCost hook pays a missing mana cost with HP, as the server does
-		local perMana = (Paths.passiveTotals(c, Paths.weaponTypesOf(c.equipment)).hooks or {})[Frontline.HOOKS.hpCost]
+		local perMana = (hooksOf() or {})[Frontline.HOOKS.hpCost]
 		enoughResource = Frontline.hpPay(
 			cost,
 			current,

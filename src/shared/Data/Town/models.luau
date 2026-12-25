@@ -298,7 +298,7 @@ local models: { any } = {
 		z = -12,
 		y = 14,
 		rot = 180,
-		blend = 8,
+		blend = 1.5,
 		special = { x = -128, z = -22.8, w = 34, d = 60 },
 		sign = { 17, -60 },
 		npcs = { brother_anzelm = { p = { -6, 26.7, 10 }, look = { 0, 26.7 } } },

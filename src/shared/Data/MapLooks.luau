@@ -123,7 +123,8 @@ local BY_MAP: { [string]: Look } = {
 	city = with(OUTDOOR, {
 		sunColor = "#FFE6C4",
 		-- The city's lawns are LeafyGrass (no decoration grass, Logic/TownTerrain.LAWN), tinted like the old Grass.
-		terrainColors = { LeafyGrass = "#5C7A3A" },
+		-- R32: the flagstone ways lighter than the squares' cobbles (they were the same grey, so the Rynek was one floor).
+		terrainColors = { LeafyGrass = "#5C7A3A", Cobblestone = "#7C7468", Pavement = "#9C958A" },
 		contrast = 0.14,
 		brightness = -0.03,
 		nightGrade = { contrast = 0.02, brightness = 0.02 },
@@ -388,7 +389,7 @@ MapLooks.relief = table.freeze({
 })
 
 -- W12 (docs/wyglad/mapy/miasto.md A7): windows at night: about a third glow, a warm amber instead of the yellow neon.
-MapLooks.windows = { share = 0.35, color = "#F0A050", day = "#2B3644" }
+MapLooks.windows = { share = 0.35, color = "#F07A48", day = "#2B3644" }
 
 -- W12: the sun's colour over the city's day (hour, colour), blended between the points; used on maps with the day and
 -- night cycle instead of `sunColor` (dawn warm orange, a creamy day, a deep evening gold).

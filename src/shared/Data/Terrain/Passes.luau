@@ -153,12 +153,6 @@ local passes: { [string]: Pass } = {
 		-- across the hollow at point 7, out of the north-east wall into the south-west one
 		river = { pts = { { 694, -2342 }, { 671, -2304 }, { 642, -2270 } }, half = 7, below = 0.4, depth = 2.2 },
 		ford = { off = 11, width = 6 },
-		-- 2026-12-24: the river's banks at the height of the burnt bridge's abutments, lanterns and log steps
-		-- (Data/WorldModels burnt_ford), sloping to the ford between them
-		levels = {
-			{ at = { 7, 0 }, lo = -62.5, hi = -43.5, y = 9.7, ease = 16 },
-			{ at = { 7, 0 }, lo = 49.5, hi = 68.5, y = 9.7, ease = 16 },
-		},
 	},
 	-- Popielne Schody (PLAN §2 pass 6, lvl 70, the main road): from Ashen's mine road north through a canyon in the
 	-- rim behind the warcamp, then four switchbacks climbing the volcano's flank in treads and risers (ash below,

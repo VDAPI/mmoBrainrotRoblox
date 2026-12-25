@@ -110,7 +110,9 @@ local near: { [string]: { any } } = {
 	pulses = {},
 	crusts = {},
 	breathers = {},
+	spinners = {},
 }
+local nearReach = 0 -- the graphics level's fxRadius at the last rebuild
 
 local function emitter(parent: Instance, props: { [string]: any }): ParticleEmitter
 	local e = Instance.new("ParticleEmitter")
@@ -234,8 +236,9 @@ local function addBubbles(part: BasePart)
 end
 
 local function addWater(part: BasePart)
+	shimmers[part] = part.Transparency
 	if part:FindFirstChild("TownWater") then
-		return
+		return -- streamed in again
 	end
 	emitter(part, {
 		Name = "TownWater",
@@ -250,7 +253,6 @@ local function addWater(part: BasePart)
 		LightInfluence = 1,
 		EmissionDirection = Enum.NormalId.Top,
 	})
-	shimmers[part] = part.Transparency
 end
 
 -- W30 (owner: "no falling water" at Bear Ravine): on the sheet tagged "waterfall" the water itself falls: one wide
@@ -341,8 +343,9 @@ local function addFallBeams(part: BasePart)
 end
 
 local function addWaterfall(part: BasePart)
+	shimmers[part] = part.Transparency
 	if part:FindFirstChild("TownFall") then
-		return
+		return -- streamed in again
 	end
 	addFallBeams(part)
 	-- drops spraying off the falling water
@@ -363,12 +366,12 @@ local function addWaterfall(part: BasePart)
 		LightInfluence = 1,
 		EmissionDirection = Enum.NormalId.Bottom,
 	})
-	shimmers[part] = part.Transparency
 end
 
 local function addFoam(part: BasePart)
+	shimmers[part] = part.Transparency
 	if part:FindFirstChild("TownMist") then
-		return
+		return -- streamed in again
 	end
 	emitter(part, {
 		Name = "TownMist",
@@ -401,7 +404,6 @@ local function addFoam(part: BasePart)
 		LightInfluence = 1,
 		EmissionDirection = Enum.NormalId.Top,
 	})
-	shimmers[part] = part.Transparency
 end
 
 -- S46 effects -----------------------------------------------------------------------------------------------------
@@ -459,8 +461,9 @@ local function addLava(part: BasePart)
 end
 
 local function addLavafall(part: BasePart)
+	pulses[part] = phaseOf(part)
 	if part:FindFirstChild("TownLavaFall") then
-		return
+		return -- streamed in again
 	end
 	emitter(part, {
 		Name = "TownLavaFall",
@@ -477,15 +480,14 @@ local function addLavafall(part: BasePart)
 		EmissionDirection = Enum.NormalId.Bottom,
 	})
 	sparks(part, "LavaSparks", 6, 12)
-	pulses[part] = phaseOf(part)
 end
 
 local function addEmber(part: BasePart)
+	pulses[part] = phaseOf(part)
 	if part:FindFirstChild("EmberSparks") then
-		return
+		return -- streamed in again
 	end
 	sparks(part, "EmberSparks", 0.6, 4)
-	pulses[part] = phaseOf(part)
 end
 
 -- W31 (Studio review: "flat cyan tiles on the braziers"): the tall flame of a brazier (Logic/WorldGen/Kit.brazierFlame)
@@ -527,22 +529,22 @@ local function addBrazier(part: BasePart)
 end
 
 local function addVent(part: BasePart)
+	pulses[part] = phaseOf(part)
 	if part:FindFirstChild("TownHaze") then
-		return
+		return -- streamed in again
 	end
 	haze(part, 3)
 	sparks(part, "VentSparks", 4, 10)
 	addSmoke(part)
-	pulses[part] = phaseOf(part)
 end
 
 local function addForge(part: BasePart)
+	breathers[part] = { color = part.Color, phase = phaseOf(part) }
 	if part:FindFirstChild("ForgeSparks") then
-		return
+		return -- streamed in again
 	end
 	local e = sparks(part, "ForgeSparks", 0, 14)
 	forges[e] = 0
-	breathers[part] = { color = part.Color, phase = phaseOf(part) }
 end
 
 local function addGlow(part: BasePart)
@@ -794,6 +796,25 @@ local function onRemoved(instance: Instance)
 	if flame then
 		flame:Destroy()
 	end
+	-- 2026-12-25: back to its own look: the same part may stream in again, and what it looks like then is its rest.
+	-- Not when only its tag is taken off (HallSign): the server gives it another look then.
+	local left = not part:IsDescendantOf(Workspace)
+	local moved = flags[part] or crusts[part]
+	if left and moved then
+		part.CFrame = moved.base
+	end
+	local tinted = breathers[part] or hearts[part]
+	if left and tinted then
+		part.Color = tinted.color
+	end
+	local clear = shimmers[part]
+	if left and clear then
+		part.Transparency = clear
+	end
+	local original = originals[part]
+	if left and original then
+		part.Color, part.Material = original.color, original.material
+	end
 	flags[part] = nil
 	shimmers[part] = nil
 	pulses[part] = nil
@@ -807,11 +828,20 @@ local function onRemoved(instance: Instance)
 	local light = part:FindFirstChildOfClass("PointLight")
 	if light then
 		LightBudget.Forget(light)
+		local flicker, breath, heart = flickers[light], breathLights[light], heartLights[light]
+		local base = if flicker then flicker.base elseif breath then breath.base else heart
+		if left and base then
+			light.Brightness = base
+		end
 		flickers[light] = nil
 		breathLights[light] = nil
 		heartLights[light] = nil
 	end
 	for key, s in spinners do
+		local member = s.members[part]
+		if left and member then
+			part.CFrame = member.base
+		end
 		s.members[part] = nil
 		if s.axle == part then
 			s.axle = nil
@@ -853,6 +883,12 @@ local function lightAt(light: PointLight, _value: any): Vector3?
 	return if holder and holder:IsA("BasePart") then holder.Position else nil
 end
 
+-- a spinner without its axle yet stays in the list until it streams in
+local function axleAt(_key: string, value: Spinner): Vector3?
+	local base = value.axleBase
+	return if base then base.Position else nil
+end
+
 local function rebuildNear(at: Vector3, reach: number, flagReach: number)
 	collect(near.flags, flags, flagReach, at, baseAt)
 	collect(near.flickers, flickers, reach, at, lightAt)
@@ -861,17 +897,44 @@ local function rebuildNear(at: Vector3, reach: number, flagReach: number)
 	collect(near.pulses, pulses, LAVA_RADIUS, at, partAt)
 	collect(near.crusts, crusts, LAVA_RADIUS, at, baseAt)
 	collect(near.breathers, breathers, LAVA_RADIUS * 2, at, partAt)
+	collect(near.spinners, spinners, SPIN_RADIUS, at, axleAt)
+end
+
+-- 2026-12-25 (lagi): the flicker of the flames' lights and the shimmer of the water, both too slow to need every frame
+local function animateGlimmer(now: number, at: Vector3, reach: number)
+	for _, light in near.flickers do
+		local flicker = flickers[light]
+		if not flicker or not light.Enabled then
+			continue
+		end
+		local holder = light.Parent
+		if holder and holder:IsA("BasePart") and (holder.Position - at).Magnitude > reach then
+			continue
+		end
+		light.Brightness = flicker.base * (0.85 + 0.3 * math.noise(now * 3, flicker.phase, 0.5))
+	end
+	for _, part in near.shimmers do
+		local base = shimmers[part]
+		if not base then
+			continue
+		end
+		local p = part.Position
+		if (p - at).Magnitude <= reach then
+			part.Transparency = math.clamp(base + 0.08 * math.sin(now * 2.2 + p.X), 0, 1)
+		end
+	end
 end
 
 local function animate(now: number)
 	local at = focus()
 	-- W29: flags, flickers and water shimmer only near the camera (Config.Graphics.levels[*].fxRadius)
-	local reach = GraphicsLevel.get(State.Get({ "account", "settings", "quality" })).fxRadius
-	local flagReach = math.min(FLAG_RADIUS, reach)
 	if now - nearClock >= NEAR_EVERY then
 		nearClock = now
-		rebuildNear(at, reach, flagReach)
+		nearReach = GraphicsLevel.get(State.Get({ "account", "settings", "quality" })).fxRadius
+		rebuildNear(at, nearReach, math.min(FLAG_RADIUS, nearReach))
 	end
+	local reach = nearReach
+	local flagReach = math.min(FLAG_RADIUS, reach)
 	for _, part in near.flags do
 		local flag = flags[part]
 		if not flag then
@@ -885,8 +948,9 @@ local function animate(now: number)
 		local angle = math.sin(now * 0.9 + flag.phase) * FLAG_SWING
 		part.CFrame = top * CFrame.Angles(angle, 0, 0) * CFrame.new(0, -part.Size.Y / 2, 0)
 	end
-	for key, s in spinners do
-		local axleBase = s.axleBase
+	for _, key in near.spinners do
+		local s = spinners[key]
+		local axleBase = s and s.axleBase
 		if not axleBase or (axleBase.Position - at).Magnitude > SPIN_RADIUS then
 			continue
 		end
@@ -901,27 +965,10 @@ local function animate(now: number)
 			part.CFrame = turn * (offset :: CFrame)
 		end
 	end
-	for _, light in near.flickers do
-		local flicker = flickers[light]
-		if not flicker or not light.Enabled then
-			continue
-		end
-		local holder = light.Parent
-		if holder and holder:IsA("BasePart") and (holder.Position - at).Magnitude > reach then
-			continue
-		end
-		light.Brightness = flicker.base * (0.85 + 0.3 * math.noise(now * 3, flicker.phase, 0.5))
-	end
-	for _, part in near.shimmers do
-		local base = shimmers[part]
-		if not base or (part.Position - at).Magnitude > reach then
-			continue
-		end
-		part.Transparency = math.clamp(base + 0.08 * math.sin(now * 2.2 + part.Position.X), 0, 1)
-	end
 	if now - slowClock >= 1 / 15 then
 		slowClock = now
 		animateLava(now, at)
+		animateGlimmer(now, at, reach)
 	end
 end
 

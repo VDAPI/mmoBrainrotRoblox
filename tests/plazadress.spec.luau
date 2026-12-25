@@ -106,9 +106,10 @@ describe("The Hall of Fame's pavilion (miasto R21)", function()
 end)
 
 describe("The Rynek's planters (miasto R21)", function()
-	it("are ten, the two models in turn, bench and bowl solid", function()
+	it("are twelve, the two models in turn, bench and bowl solid", function()
 		-- 2026-12-24: and two more by the arena's forecourt
-		expect(#planters).toBe(10)
+		-- 2026-12-25 (R32): and two under the cathedral's terrace
+		expect(#planters).toBe(12)
 		local count: { [string]: number } = {}
 		for _, b in planters do
 			expect(#b.bp.kits).toBe(1)
@@ -125,7 +126,7 @@ describe("The Rynek's planters (miasto R21)", function()
 			end
 			expect(solid).toBe(3)
 		end
-		expect(count).toEqual({ ["prop:plazaPlanterA"] = 5, ["prop:plazaPlanterB"] = 5 })
+		expect(count).toEqual({ ["prop:plazaPlanterA"] = 6, ["prop:plazaPlanterB"] = 6 })
 	end)
 
 	it("leave room to walk by the plinths, the NPCs and on the way from the start to the gate", function()

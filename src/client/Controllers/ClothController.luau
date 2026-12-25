@@ -280,9 +280,31 @@ end
 -- heights of one of its segments in the root's frame and its pitch against the root.
 type Under = { side: string, top: number, bottom: number, pitch: number }
 
-type Motion = { forward: number, right: number, up: number, limbs: { WorldLimb }, under: { Under } }
+type Motion = { forward: number, right: number, up: number, limbs: { WorldLimb }, under: { Under }, dt: number }
 
 local WAIST = "LowerTorso"
+-- 2026-12-25 (lagi): the parts with panels of the figures round the camera and their roots, listed anew every NEAR_EVERY
+-- seconds; the rest (every NPC of the map wears cloth) costs nothing between two rebuilds.
+local NEAR_EVERY = 0.25
+local NEAR_PAD = 30 -- studs the camera and a figure may close in between two rebuilds
+type Near = { part: BasePart, root: BasePart }
+
+local function rebuildNear(eye: Vector3, waist: { Near }, upper: { Near })
+	table.clear(waist)
+	table.clear(upper)
+	local reach = Config.Cloth.radius + NEAR_PAD
+	for part0 in groups do
+		if not part0.Parent or (part0.Position - eye).Magnitude > reach then
+			continue
+		end
+		local root = rootOf(part0)
+		if root then
+			table.insert(if part0.Name == WAIST then waist else upper, { part = part0, root = root })
+		end
+	end
+end
+
+local waits: { [BasePart]: number } = setmetatable({}, { __mode = "k" }) :: any -- s since a far figure's last swing
 
 -- The part's own pitch against the root (around the root's X axis, as a panel's).
 local function tiltOf(root: BasePart, part: BasePart): number
@@ -366,6 +388,8 @@ function ClothController.Start()
 	CollectionService:GetInstanceAddedSignal(TAG):Connect(add)
 	CollectionService:GetInstanceRemovedSignal(TAG):Connect(remove)
 	local clock = 0
+	local nearClock = math.huge
+	local waist: { Near }, upper: { Near } = {}, {}
 	RunService.RenderStepped:Connect(function(dt)
 		clock += dt
 		for weld in waiting do
@@ -379,35 +403,63 @@ function ClothController.Start()
 		if not camera or next(groups) == nil then
 			return
 		end
-		local eye = camera.CFrame.Position
+		local eye, look = camera.CFrame.Position, camera.CFrame.LookVector
+		nearClock += dt
+		if nearClock >= NEAR_EVERY then
+			nearClock = 0
+			rebuildNear(eye, waist, upper)
+		end
 		local roots: { [BasePart]: Motion } = {}
 		local skipped: { [BasePart]: boolean } = {}
 		local count = 0
 		-- the panels round the waist first (their pitches are the floors of the ones hung from higher up)
-		for pass = 1, 2 do
-			for part0, byKey in groups do
-				if not part0.Parent or (part0.Name == WAIST) ~= (pass == 1) then
-					continue
-				end
-				local root = rootOf(part0)
-				if not root or skipped[root] then
+		for _, list in { waist, upper } do
+			for _, entry in list do
+				local part0, root = entry.part, entry.root
+				local byKey = groups[part0]
+				-- gone since the last rebuild, or a figure on its way out
+				if not byKey or skipped[root] or not root.Parent then
 					continue
 				end
 				local m = roots[root]
 				if m == nil then
-					if (root.Position - eye).Magnitude > Config.Cloth.radius or count >= Config.Cloth.budget then
+					local to = root.Position - eye
+					local far = to.Magnitude
+					-- 2026-12-24: a figure behind the camera keeps its last pose (it swings on when it comes into view)
+					local hidden = far > Config.Cloth.hiddenFrom and to:Dot(look) < 0
+					if hidden or far > Config.Cloth.radius or count >= Config.Cloth.budget then
 						skipped[root] = true
 						continue
 					end
 					count += 1
+					-- 2026-12-24 (lagi): farther figures swing on a slower beat, over the seconds they waited
+					local spent = (waits[root] or 0) + dt
+					local rate = if far > Config.Cloth.farFrom
+						then Config.Cloth.farRate
+						elseif far > Config.Cloth.midFrom then Config.Cloth.midRate
+						elseif root.AssemblyLinearVelocity.Magnitude < 0.5 then Config.Cloth.calmRate
+						else nil
+					if rate and spent + dt / 2 < 1 / rate then
+						waits[root] = spent
+						skipped[root] = true
+						continue
+					end
+					waits[root] = nil
 					local v = root.CFrame:VectorToObjectSpace(root.AssemblyLinearVelocity)
-					m = { forward = -v.Z, right = v.X, up = v.Y, limbs = limbsOf(root.Parent :: Instance), under = {} }
+					m = {
+						forward = -v.Z,
+						right = v.X,
+						up = v.Y,
+						limbs = limbsOf(root.Parent :: Instance),
+						under = {},
+						dt = math.min(spent, 0.25),
+					}
 					roots[root] = m
 				end
 				local motion = m :: Motion
 				local limbs = inFrame(part0, motion.limbs)
 				for _, group in byKey do
-					swing(group, motion, root, limbs, clock, dt)
+					swing(group, motion, root, limbs, clock, motion.dt)
 				end
 			end
 		end

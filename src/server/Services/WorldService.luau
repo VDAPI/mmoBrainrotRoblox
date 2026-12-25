@@ -13,6 +13,7 @@ local TownTerrain = require(ReplicatedStorage.Shared.Logic.TownTerrain)
 local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldRegions = require(ReplicatedStorage.Shared.Logic.WorldRegions)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
+local BuildGuard = require(script.Parent.Parent.World.BuildGuard)
 local WorldBuilder = require(script.Parent.Parent.World.WorldBuilder)
 
 local WorldService = {
@@ -370,12 +371,28 @@ end
 
 -- S45: waits (yields) until a map built in the background is ready, at most `timeout` seconds. True when built.
 -- Maps that are not waiting for the background build answer at once.
-function WorldService.WaitBuilt(mapId: string, timeout: number): boolean
+-- `character` (2026-12-24): a player's character waits to stand there: the build takes that map next and works in bigger
+-- slices meanwhile (Logic/BuildPace); the services' own waits (NPCs, letter boxes) change nothing.
+function WorldService.WaitBuilt(mapId: string, timeout: number, character: boolean?): boolean
 	local deadline = os.clock() + timeout
+	local waiting = WorldBuilder.waiting
+	if character then
+		waiting[mapId] = (waiting[mapId] or 0) + 1
+	end
 	while WorldService.IsBuilding(mapId) and os.clock() < deadline do
 		task.wait(0.25)
 	end
+	if character then
+		local left = (waiting[mapId] or 1) - 1
+		waiting[mapId] = (if left > 0 then left else nil) :: any
+	end
 	return WorldService.IsBuilt(mapId)
+end
+
+-- 2026-12-24: whether a world point is within `reach` studs of a wall that closes ground still being built
+-- (World/BuildGuard).
+function WorldService.ByUnbuilt(position: Vector3, reach: number): boolean
+	return BuildGuard.near(position.X, position.Z, reach)
 end
 
 -- Seconds the background build of a map took (nil: built at start or not yet).

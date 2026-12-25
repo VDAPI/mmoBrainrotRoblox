@@ -754,6 +754,7 @@ describe("Open world S1: measurement (Logic/WorldPerf)", function()
 			mode = "world",
 			startup = 12.345,
 			late = 20,
+			lateWork = 6.5,
 			ready = 35.5,
 			terrain = 8.1,
 			blocks = 900,
@@ -761,8 +762,8 @@ describe("Open world S1: measurement (Logic/WorldPerf)", function()
 			memory = 1234.4,
 			tags = { { name = "TerrainVoxels", mb = 120.2 } },
 			maps = {
-				{ id = "city", seconds = 3.2, parts = 4500, terrain = 1.2, late = false },
-				{ id = "duskwood", seconds = 9.5, parts = 7000, terrain = 4, late = true },
+				{ id = "city", seconds = 3.2, waited = 0.1, parts = 4500, terrain = 1.2, late = false },
+				{ id = "duskwood", seconds = 9.5, waited = 12, parts = 7000, terrain = 4, late = true },
 			},
 		})
 		expect(string.sub(line, 1, #WorldPerf.PREFIX)).toBe(WorldPerf.PREFIX)
@@ -770,17 +771,33 @@ describe("Open world S1: measurement (Logic/WorldPerf)", function()
 			{
 				"proto=on",
 				"startup 12.35 s",
-				"background 20.00 s",
+				"background 20.00 s (work 6.50 s)",
 				"all built 35.50 s",
 				"terrain 8.10 s in 900 blocks",
 				"longest run 0.91 s (city)",
 				"memory 1234 MB (TerrainVoxels 120)",
 				"2 maps, 11500 parts",
-				"duskwood* 9.50 s 7000 p (terrain 4.00 s), city 3.20 s 4500 p",
+				"duskwood* 9.50 s work + 12.00 s wait 7000 p (terrain 4.00 s), city 3.20 s work + 0.10 s wait 4500 p",
 			}
 		do
 			expect({ want, string.find(line, want, 1, true) ~= nil }).toEqual({ want, true })
 		end
+	end)
+
+	it("tells a build step's work from its waiting", function()
+		local line = WorldPerf.workLine("duskwood", {
+			work = 20,
+			waited = 60,
+			pauses = 4000,
+			longest = 0.0123,
+			terrain = 14,
+			write = 3,
+			blocks = 900,
+		})
+		expect(line).toBe(
+			"duskwood: 20.00 s of work + 60.00 s of waiting = 80.00 s (250 ms of work per second; terrain 14.00 s, "
+				.. "WriteVoxels 3.00 s of it, 900 blocks; 4000 pauses, longest run 12 ms)"
+		)
 	end)
 
 	it("samples a walk: FPS percentiles, spikes with the position, memory and parts", function()

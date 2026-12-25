@@ -30,6 +30,7 @@ export type Landmark = {
 	height: number, -- studs the model is scaled to
 	turn: number?, -- yaw in degrees (`far`: off facing the map's centre)
 	far: boolean?, -- a mountain drawn over a neighbour map too, in place of the `far` arcs once all of them are imported
+	vista: boolean?, -- pulled toward the camera with the `far` ones (Horizon.pull), to stay in front of them
 }
 
 export type Horizon = {
@@ -40,6 +41,9 @@ export type Horizon = {
 	groundColor: string, -- between the arcs and under them
 	arcs: { Arc },
 	landmarks: { Landmark },
+	-- The `far` vistas (and `vista` landmarks) stand at this share of their distance from the camera, at this share of
+	-- their size, and move along with it: the same picture, but inside what the client still draws (HorizonGen.pull).
+	pull: number?,
 }
 
 local Horizons: { [string]: Horizon } = {
@@ -48,6 +52,8 @@ local Horizons: { [string]: Horizon } = {
 	-- 200 studs further out with the map (800 -> 1200).
 	city = {
 		groundY = -4,
+		-- 2026-12-25 (shots in the game): from the Rynek the mountains 1500+ studs off were missing or cut to shards
+		pull = 0.7,
 		ground = { 640, 1200 },
 		groundColor = "#6E8743",
 		arcs = {
@@ -135,7 +141,7 @@ local Horizons: { [string]: Horizon } = {
 			{ model = "city_massif_04", deg = 348, dist = 1560, height = 330, turn = 8, far = true },
 			{ model = "city_massif_03", deg = 322, dist = 1500, height = 440, turn = -6, far = true },
 			{ model = "city_massif_02", deg = 296, dist = 1620, height = 470, turn = 4, far = true },
-			{ model = "desert_landmark_01", deg = 272, dist = 1130, height = 300, turn = 90 },
+			{ model = "desert_landmark_01", deg = 272, dist = 1130, height = 300, turn = 90, vista = true },
 			{ model = "forest_horizon_01", deg = 352, dist = 920, height = 150 },
 		},
 	},

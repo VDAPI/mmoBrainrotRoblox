@@ -178,6 +178,11 @@ describe("the elites' places in the camps (2026-12-23)", function()
 				local beach = 3 * (entry.place.scale or 1) + 0.5
 				expect(`{e.placement} dry {level > 0.5 and level <= beach}`).toBe(`{e.placement} dry true`)
 			end
+			-- the wyrms' lair stands on its plateau's level, the brood's hollow in it is a bowl of the terrain 3.6 under it
+			if e.placement == "wyrm_lair" then
+				level = ground(own.x, own.y)
+				expect(`{e.placement} bowl {math.abs(level + 3.6) < 0.3}`).toBe(`{e.placement} bowl true`)
+			end
 			for dx = -own.r + 1, own.r - 1, 2 do
 				for dy = -own.r + 1, own.r - 1, 2 do
 					if dx * dx + dy * dy > (own.r - 1) ^ 2 then

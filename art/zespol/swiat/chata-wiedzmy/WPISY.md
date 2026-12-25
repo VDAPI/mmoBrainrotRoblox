@@ -1,3 +1,26 @@
+# swiat.chata-wiedzmy v02 (2026-12-24, po ocenie krytyka 71)
+
+- `v02.glb` zastępuje `v01.glb` pod tą samą nazwą `world_witch_hut_01`: 31 874 trójkąty, 88 siatek (największa poniżej
+  2,5 tys.). Początek układu, obrót, skala 1,4, kładka, ganek, wysepka i kocioł na swoich miejscach. Ścianek, których nie widać
+  z żadnej strony, nie ma w GLB (`cull_hidden` w `build.py`).
+- **Klatka zniknęła.** Człowiek z głową królika siedzi na muchomorze przy stoliku i pije herbatę. Inne nieudane eksperymenty:
+  ślimak w czajniku, ropucha ze skrzydłami ćmy, aksolotl z porożem w wielkiej kolbie, dynia na nogach kraba.
+- **Chata:** okrągła wieżyczka pod dachem jak zgnieciony kapelusz czarownicy, drzewo z butelkami za chatą, szprosy okien na
+  ukos (bez krzyży), latarnie na słupach i poręczy zamiast na ramionach, kipiący kocioł.
+- **Plac** (−33,8, −25,7, r 18) i **krąg Elity** (32, −26, r 13,6) wolne: w środku tylko płaskie płyty (do 0,2 studa nad ziemią,
+  bez kolizji). Wokół placu: brama ze zrośniętych korzeni, regał fiolek, stół roboczy, rośliny; wokół Elity osiem pochylonych
+  kamieni ze zmyślonymi znakami (kapelusz, ślimak, kiełek, muchomor, kociołek, kolba, ćma) i girlandy.
+- **Poprawki krytyka (81):** kapelusz wieżyczki bez skrętu, z pełną wstęgą i klamrą na niej; regał bez prześwitów; świeca obok
+  księgi; sęki i mech na zgięciach bramy; na placu rysunki kredą (zmyślone), plamy mikstur i liście, płaskie i bez kolizji.
+- **Data/WorldModels:** `replacesBuilds` obejmuje też słupy i sprzęty obozu z generatora (`WitchPole_*`, `WitchYard_*`), bo stały
+  w tych samych miejscach co nowe rzeczy modelu. `clear` 68 → 72 (brama z korzeni stoi 68 studów od środka), nowe `keep` = koła `avoid` obszaru (rzeczy na obrzeżu placu i kamienie kręgu).
+- **Kit:** `chata_szklo` przezroczyste 0,6; płomyki świec to `chata_plomyk` (Neon bez światła); 18 świateł, 44 kolizje
+  (`SOLIDS` w `build.py` oraz pudełka chaty w specyfikacji).
+- **Do sprawdzenia w Studio:** jak widać aksolotla przez szkło, jasność neonowych fiolek nocą.
+- Nieaktualne z v01 poniżej: klatka, zadanie „uwolnij”, latarnie na ramionach.
+
+---
+
 # Wpisy do plików wspólnych: swiat.chata-wiedzmy v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry.

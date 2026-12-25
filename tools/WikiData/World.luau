@@ -390,6 +390,11 @@ function World.areasData(): any
 				spots[key] = { x = spot.x, z = spot.z, facing = spot.facing }
 			end
 		end
+		-- (the place of an entrance's signpost, `sign`, is the game's own)
+		local caves = {}
+		for _, c in data.caves do
+			table.insert(caves, { cave = c.cave, x = c.x, z = c.z, rot = c.rot })
+		end
 		local roads = {}
 		for _, r in data.roads do
 			table.insert(roads, { points = Clean.clean(r.points), width = r.width, material = r.material })
@@ -398,7 +403,7 @@ function World.areasData(): any
 			roads = roads,
 			lakes = Clean.clean(data.lakes),
 			streams = streams,
-			caves = Clean.clean(data.caves),
+			caves = caves,
 			npcSpots = spots,
 			questAnchors = anchors,
 		}

@@ -15,6 +15,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Build = require(script.Parent.Parent.Build)
+local BuildClock = require(script.Parent.Parent.BuildClock)
 local BuildStats = require(script.Parent.Parent.BuildStats)
 local Prefabs = require(script.Parent.Parent.Prefabs)
 local TerrainWriter = require(script.Parent.Parent.TerrainWriter)
@@ -43,6 +44,7 @@ local function sketch(ctx: Build.Context)
 			Build.sketchLine(ctx, line, band[2], "ravineWall")
 		end
 	end
+	MeadowsTerrain.rim.forget()
 	-- terrain first (drawn under everything by MapSketch's order)
 	local m = TerrainShape.marsh
 	for _, c in { { 0, 0, 0.75 }, { -0.35, 0.3, 0.45 }, { 0.3, -0.25, 0.45 }, { 0.35, 0.35, 0.4 } } do
@@ -95,7 +97,7 @@ local function sketch(ctx: Build.Context)
 end
 
 return function(ctx: Build.Context)
-	local started = os.clock()
+	local started = BuildClock.now()
 	local half = MeadowsTerrain.HALF
 	-- numbers of this build (admin /meadowsstats)
 	local stats: BuildStats.Stats =
@@ -106,7 +108,7 @@ return function(ctx: Build.Context)
 	-- terrain, 1156 blocks without a pause): the write pauses a frame whenever the build's time slice is used
 	-- (ctx.pace from WorldBuilder.build, as RegionLayout does).
 	local pace = ctx.pace or function() end
-	local t0 = os.clock()
+	local t0 = BuildClock.now()
 	local blocks, writing = TerrainWriter.write(ctx.origin, half, MeadowsTerrain.voxels, MeadowsTerrain.MATERIALS, {
 		bottom = -24,
 		top = 48,
@@ -117,10 +119,10 @@ return function(ctx: Build.Context)
 		clip = WorldSeam.blockClip("meadows"),
 	})
 	pace()
-	stats.terrainMs = (os.clock() - t0) * 1000
+	stats.terrainMs = (BuildClock.now() - t0) * 1000
 	stats.writeMs = writing * 1000
 	stats.blocks = blocks
-	log:info("terrain: %d blocks in %.2f s (WriteVoxels %.2f s)", blocks, os.clock() - t0, writing)
+	log:info("terrain: %d blocks in %.2f s (WriteVoxels %.2f s)", blocks, BuildClock.now() - t0, writing)
 	-- 2026-12-08: the cliffs and mountains of the edge are terrain (Logic/MapRim); invisible walls follow them
 	-- 2026-12-08 (owner: walk into a cave, the portal in a hall inside): the passages and halls behind the cave mouths;
 	-- the walls over them stand on the rock over the roof
@@ -145,7 +147,7 @@ return function(ctx: Build.Context)
 	end
 
 	-- Shells of every Build, grouped by tag (home, camp, trees, bridge, ...).
-	t0 = os.clock()
+	t0 = BuildClock.now()
 	local root = Instance.new("Folder")
 	root.Name = "Meadows"
 	root.Parent = ctx.folder
@@ -174,9 +176,9 @@ return function(ctx: Build.Context)
 	for _, tree in MeadowsGen.trees() do
 		table.insert(ctx.trees, { tree.x, tree.z })
 	end
-	stats.shellMs = (os.clock() - t0) * 1000
+	stats.shellMs = (BuildClock.now() - t0) * 1000
 	stats.builds = #builds
-	log:info("shell: %d builds, %d parts in %.2f s", #builds, shell, os.clock() - t0)
+	log:info("shell: %d builds, %d parts in %.2f s", #builds, shell, BuildClock.now() - t0)
 
 	-- Cave mouths and signposts (the road lanterns are MeadowsGen builds); the map's name sign by the gate.
 	Prefabs.caveEntrances(ctx, AREAS)
@@ -213,7 +215,7 @@ return function(ctx: Build.Context)
 	sketch(ctx)
 
 	stats.parts = ctx.parts
-	stats.ms = (os.clock() - started) * 1000
+	stats.ms = (BuildClock.now() - started) * 1000
 	log:info(
 		"parts=%d ms=%d (terrain %d ms, shell %d ms, %d nodes)",
 		ctx.parts,

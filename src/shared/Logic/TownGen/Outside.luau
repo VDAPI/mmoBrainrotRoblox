@@ -10,6 +10,7 @@ local Crossings = require("../../Data/Town/crossings")
 local FarmBuild = require("../FarmBuild")
 local Houses = require("./Houses")
 local KitSeat = require("../KitSeat")
+local MerchantMeadow = require("../../Data/Town/merchantMeadow")
 local Palette = require("./Palette")
 local Parts = require("./Parts")
 local PassTerrain = require("../PassTerrain")
@@ -536,6 +537,43 @@ local function farmFree(city: any, on: boolean?): (x: number, z: number) -> bool
 	end
 end
 
+-- 2026-12-24: the trees, ricks, bushes and wild flowers of the meadow beyond the Merchant Gate (Data/Town/merchantMeadow;
+-- its fields are the farmland's). Nothing but the trees' trunks collides; the undergrowth is the client's detail.
+local function merchantMeadow(ground: Ground): Build
+	local bp = Blueprint.new(6121)
+	local at = { x = 545, z = 45 }
+	local y0 = ground(at.x, at.z)
+	local function put(x: number, z: number): (number, number, number)
+		return x - at.x, ground(x, z) - y0, z - at.z
+	end
+	for _, t in MerchantMeadow.trees do
+		local x, y, z = put(t.x, t.z)
+		Parts.tree(bp, x, y - 0.3, z, t.kind, t.scale, "shell")
+	end
+	for _, r in MerchantMeadow.ricks do
+		local x, y, z = put(r[1], r[2])
+		Parts.haystack(bp, x, y - 0.15, z, r[3])
+	end
+	local function clump(p: { number }, kind: string, w: number, h: number, color: string)
+		local x, y, z = put(p[1], p[2])
+		bp:beginKit(`under:{kind}`, x, y, z, 1, "detail")
+		bp:add("ball", w, h, w, x, y + 0.3, z, 0, 0, 0, s({ c = bp:jitter(color, 0.1), m = "LeafyGrass" }, "detail"))
+		bp:endKit()
+	end
+	for _, p in MerchantMeadow.bushes do
+		clump(p, "bush", 2.6, 1.8, "#46662F")
+	end
+	for _, p in MerchantMeadow.flowers do
+		clump(p, "wildflowers", 1.8, 0.9, "#6E8A3E")
+	end
+	return {
+		name = "MerchantMeadow",
+		bp = bp,
+		at = { x = at.x, y = y0, z = at.z, rot = 0 },
+		tag = "outside",
+	}
+end
+
 -- `on` (nil = the running place): the layout of the open world (the tools draw the prototype in Lune).
 function Outside.all(city: any, ground: Ground, on: boolean?): { Build }
 	local out: { Build } = {}
@@ -557,6 +595,9 @@ function Outside.all(city: any, ground: Ground, on: boolean?): { Build }
 		})
 	do
 		table.insert(out, b :: any)
+	end
+	if on ~= false then
+		table.insert(out, merchantMeadow(ground))
 	end
 	forest(city, ground, out, on)
 	return out

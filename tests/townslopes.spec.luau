@@ -35,8 +35,27 @@ T.describe("City slopes and door sets (miasto R31)", function()
 			kinds[set.kind] = (kinds[set.kind] or 0) + 1
 		end
 		T.expect(#sets >= 40).toBe(true)
-		for _, kind in { "bench", "wood", "pots", "barrel", "crates" } do
+		for _, kind in { "bench", "wood", "pots", "barrel", "crates", "cloth", "veg", "pottery", "spices" } do
 			T.expect((kinds[kind] or 0) >= 1).toBe(true)
+		end
+	end)
+
+	T.it("the trades' signs (miasto R33) hang over the walkers, apart, all five on the houses", function()
+		local signs = TownGen.HouseSigns.place(Town.city, ground)
+		local kinds: { [string]: number } = {}
+		for i, sign in signs do
+			T.expect(Kit.slots[TownGen.HouseSigns.key(sign.kind)] ~= nil).toBe(true)
+			local under = sign.y - TownGen.HouseSigns.DROP[sign.kind] - ground(sign.x, sign.z)
+			T.expect({ sign.lot, under >= 5.4 and under <= 10 }).toEqual({ sign.lot, true })
+			for k = 1, i - 1 do
+				local d = math.sqrt((signs[k].x - sign.x) ^ 2 + (signs[k].z - sign.z) ^ 2)
+				T.expect(d >= TownGen.HouseSigns.APART).toBe(true)
+			end
+			kinds[sign.kind] = (kinds[sign.kind] or 0) + 1
+		end
+		T.expect(#signs >= 20 and #signs <= 40).toBe(true)
+		for _, kind in TownGen.HouseSigns.KINDS do
+			T.expect((kinds[kind] or 0) >= 3).toBe(true)
 		end
 	end)
 end)

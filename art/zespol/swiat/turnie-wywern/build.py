@@ -1,4 +1,4 @@
-"""Turnie Wywern (swiat.turnie-wywern): the wyvern crags of Spalone Pustkowia (lvl 45-70), v01.
+"""Turnie Wywern (swiat.turnie-wywern): the wyvern crags of Spalone Pustkowia (lvl 45-70), v02.
 
 A cluster of tall dark basalt crags built from bundles of hexagonal columns (organ-pipe basalt, up to ~50 studs) round a
 raised central basalt mesa (top 16 studs above the base, ~44 x 34 studs of open ash). Lava seeps glow between the
@@ -9,6 +9,11 @@ an adventurers' camp (burnt collapsed tents, scattered shields, a dead campfire,
 prey skeletons, ash drifts and fallen column chunks. A winding ledge path on basalt-column supports climbs from the base
 along the mesa's front and left side up onto the mesa. Wide open ash at the base (front, -Y) and on the mesa for the
 wyverns that dive from the crags.
+
+v02 (2026-12-24, after the critics): the way up the mesa is a causeway of broken basalt columns in steps, its edges ragged
+columns standing from the ground; the mesa's wall closed all round; nests woven of withies, green speckled eggs; the
+Elite's place dressed at its rim: a great skeleton with scorched ribs, a horned skull, clawed column stumps, burnt ground
+and gouges; no thing of the art inside the two free circles. Shared pieces: ../skalnik.py.
 
 Units: 1 Blender unit = 1 stud. Origin = centre of the base floor (ground level z = 0). The approach / ramp foot faces
 -Y (Blender) = -Z in the game. Blender Z up, the GLB is Y up.
@@ -29,6 +34,7 @@ import sys
 import bpy  # noqa: E402
 import bmesh
 from mathutils import Euler, Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 
@@ -38,7 +44,10 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v01')
+sys.path.insert(0, os.path.join(HERE, '..'))
+from skalnik import Kit  # noqa: E402
+
+VER = arg('--ver', 'v02')
 SAMPLES = int(arg('--samples', '24'))
 RENDER = '--no-render' not in argv
 
@@ -46,14 +55,14 @@ PAL = {
     # basalt: near-black blue-grey columns in three tones, a warm rust tone near the lava, slag
     'bazalt': '#3A373F', 'bazalt2': '#49454F', 'bazalt3': '#2D2B32', 'bazalt_r': '#553A32', 'zuzel': '#1A1716',
     # ash: pale dust on column tops and drifts, the trodden path, the mesa top
-    'popiol': '#8E8780', 'popiol2': '#6E6862', 'sciezka': '#7C736A', 'siarka': '#A89448',
+    'popiol': '#8E8780', 'popiol2': '#6E6862', 'sciezka': '#7C736A', 'spalone': '#594F48', 'spalone2': '#443C38', 'rysa': '#1B1819', 'siarka': '#A89448',
     # lava glow
     'lawa': '#FF5A14', 'zar': '#FF8A2A',
     # nests: charred branches, charcoal, singed straw lining
-    'galaz': '#3A2E26', 'galaz2': '#56443A', 'galaz3': '#1E1916', 'slomka': '#6E5A40',
-    # bones, horn, eggs (ivory shell, rust scale plates, the dark inside of hatched shells)
+    'galaz': '#3A2E26', 'galaz2': '#56443A', 'galaz3': '#1E1916', 'slomka': '#6E5A40', 'slomka2': '#8C7550',
+    # bones, horn, eggs (grey-green shell, dark speckles, the dark inside of hatched shells)
     'kosc': '#D6C8AA', 'kosc2': '#B0A184', 'rog': '#4A3E34', 'oczodol': '#16110E',
-    'jajo': '#BCA27A', 'jajo_l': '#6E4C36', 'jajo_w': '#2A1A16', 'luska': '#4C4A3E',
+    'jajo': '#8F8F72', 'jajo_l': '#3B2C24', 'jajo_w': '#1C2422', 'luska': '#4C4A3E',
     # the adventurers' camp: canvas (whole / scorched), poles, iron, shields in the colours of the realm's guilds
     'plotno': '#A8987A', 'plotno_s': '#3C3430', 'drewno': '#5A4030', 'wegiel': '#1A1614', 'metal': '#3A3A40',
     'stal': '#A0A4AC', 'skora': '#7A5636', 'tarcza_n': '#2E4A7A', 'tarcza_z': '#3E6A3A', 'tarcza_b': '#D6CDB6',
@@ -64,7 +73,7 @@ ROUGH = {'metal': 0.5, 'stal': 0.35, 'zloto': 0.35, 'jajo': 0.55, 'jajo_l': 0.5,
 METAL = {'metal': 0.55, 'stal': 0.8, 'zloto': 0.75}
 CTX = {'c_ash': '#4E4C52', 'c_ash2': '#5A5550', 'c_ashhi': '#76716E', 'c_road': '#68605A', 'c_crack': '#221E1C',
        'c_lava': '#FF6A1F', 'c_dead': '#221C19', 'c_far': '#463E54', 'c_far2': '#382F44', 'c_volc': '#2A2427',
-       'c_rock': '#35333A', 'c_man': '#3C4560', 'c_man2': '#7A4A2E', 'c_smoke': '#5A5058', 'c_smoke2': '#8A8088',
+       'c_rock': '#35333A', 'c_man': '#3C4560', 'c_man2': '#7A4A2E', 'c_red': '#C22A22', 'c_smoke': '#5A5058', 'c_smoke2': '#8A8088',
        'c_wyv': '#1E1618', 'c_wyv2': '#4A2620'}
 ALLPAL = dict(PAL, **CTX, ref='#FF00FF')
 
@@ -72,6 +81,9 @@ GROUP = 'rekwizyty'
 BM = {}
 LIGHTS = []   # (position, watts, colour)
 SMOKE = []    # (position, seed, size, kind): render-only puffs; in the game a Smoke / ParticleEmitter at the same spot
+
+
+SMOOTH = {'jajo'}
 
 
 def lin(h):
@@ -89,6 +101,9 @@ def bm(m):
     if m not in BM[g]:
         BM[g][m] = bmesh.new()
     return BM[g][m]
+
+
+K = Kit(bm)
 
 
 def merge(src, m):
@@ -239,47 +254,8 @@ def bone(a, b_, r, m='kosc'):
 
 
 def skull(c, yaw, s=1.0, horns=True):
-    """A horned mountain-goat skull (prey of the harpies): cranium, snout, dark sockets, curled horns."""
-    R = Euler((0, 0, yaw)).to_matrix()
-    C = Vector(c)
-    P = lambda x, y, z: C + R @ Vector((x * s, y * s, z * s))
-    hull('kosc', [P(x, y, z) for x in (-0.55, 0.55) for y in (-0.35, 0.45) for z in (0.0, 0.85)]
-         + [P(0, 0.05, 1.05), P(0, 0.6, 0.5)])
-    hull('kosc', [P(x, y, z) for x in (-0.28, 0.28) for y in (-0.35, -1.45) for z in (0.05, 0.5)] + [P(0, -1.5, 0.25)])
-    for sx in (-1, 1):
-        hull('oczodol', [P(sx * 0.46 + dx, -0.38 + dy, 0.55 + dz) for dx in (-0.13, 0.13) for dy in (-0.05, 0.12)
-                         for dz in (-0.11, 0.11)])
-    if horns:
-        for sx in (-1, 1):
-            pts = [P(sx * 0.35, 0.25, 0.85), P(sx * 0.9, 0.7, 1.25), P(sx * 1.35, 1.05, 0.9), P(sx * 1.3, 0.75, 0.35),
-                   P(sx * 1.05, 0.35, 0.3)]
-            tube('rog', pts, [0.24 * s, 0.2 * s, 0.15 * s, 0.09 * s, 0.0], 5)
-
-
-def ribcage(c, yaw, L, seed, s=1.0):
-    """A large prey skeleton lying on its side in the snow: spine, arched ribs, skull, scattered leg bones."""
-    rr = random.Random(seed)
-    R = Euler((0, 0, yaw)).to_matrix()
-    C = Vector(c)
-    P = lambda x, y, z: C + R @ Vector((x, y, z))
-    sp = [P(-L / 2 + L * i / 6, 0, 2.0 * s + 0.6 * math.sin(math.pi * i / 6) * s) for i in range(7)]
-    tube('kosc', sp, [0.4 * s] * 7, 5)
-    for i in range(1, 6):
-        q = sp[i]
-        for side in (-1, 1):
-            if side == 1 and i == 4:
-                continue     # one broken rib
-            h = q.z - C.z
-            ribs = [q, q + R @ Vector((0.2, side * 1.3 * s, h * 0.1)), q + R @ Vector((0.4, side * 1.9 * s, -h * 0.45)),
-                    q + R @ Vector((0.5, side * 1.6 * s, -h * 0.95))]
-            tube('kosc', ribs, [0.22 * s, 0.2 * s, 0.17 * s, 0.12 * s], 4)
-        # vertebra spikes
-        pole('kosc2', q, q + Vector((0, 0, 0.9 * s)), 0.16 * s, 3, 0.04)
-    skull(P(-L / 2 - 1.6 * s, 0.4, 0.05), yaw + math.pi / 2 + 0.3, 1.25 * s)
-    for k in range(4):
-        a = P(rr.uniform(-L / 2, L / 2), rr.choice((-1, 1)) * rr.uniform(2.6, 4.2) * s, 0.25)
-        an = rr.uniform(0, 6.28)
-        bone(a, a + Vector((math.cos(an), math.sin(an), 0.05)) * rr.uniform(2.2, 3.2) * s, 0.2 * s)
+    """a ram's skull (the wyverns' prey)"""
+    K.goat_skull(c, yaw, s)
 
 
 def bone_pile(c, n, seed, spread=1.6):
@@ -288,7 +264,7 @@ def bone_pile(c, n, seed, spread=1.6):
     for k in range(n):
         a = Vector((x + rr.uniform(-spread, spread), y + rr.uniform(-spread, spread), z + 0.2 + 0.15 * (k % 3)))
         an = rr.uniform(0, 6.28)
-        bone(a, a + Vector((math.cos(an), math.sin(an), rr.uniform(-0.1, 0.25))) * rr.uniform(1.2, 2.4),
+        bone(a, a + Vector((math.cos(an), math.sin(an), rr.uniform(-0.05, 0.05))) * rr.uniform(1.2, 2.4),
              rr.uniform(0.13, 0.2), 'kosc' if k % 3 else 'kosc2')
     if n >= 4:
         skull((x + rr.uniform(-0.5, 0.5), y + rr.uniform(-0.5, 0.5), z + 0.1), rr.uniform(0, 6.28), 0.8, rr.random() > 0.4)
@@ -351,8 +327,16 @@ def ashcap(x, y, z, r, rot, t=0.32, m='popiol'):
              for k in range(6) for zz in (z - 0.05, z + t)])
 
 
-def stacked(x, y, z0, h, r, rot, lean, rr, m, cap=False, tilt=(0.0, 0.0)):
-    """A tall column split into drums (the joints of real basalt): each drum a bit narrower, the joint a thin lip."""
+def hexring(x, y, z, r, rot, tilt=(0.0, 0.0)):
+    return [(x + r * math.cos(rot + math.pi / 3 * k), y + r * math.sin(rot + math.pi / 3 * k),
+             z + tilt[0] * r * math.cos(rot + math.pi / 3 * k) + tilt[1] * r * math.sin(rot + math.pi / 3 * k))
+            for k in range(6)]
+
+
+def stacked(x, y, z0, h, r, rot, lean, rr, m, cap=False, tilt=(0.0, 0.0), hide=0.0, top=None, worn=0.0):
+    """A tall column split into drums (the joints of real basalt), each drum a bit narrower and of another tone. Open
+    below (`hide`: the foot of it stands inside its neighbours and is left out). `cap`: ash lies on its top; `worn`: the
+    top's edge broken off by so much."""
     segs = []
     left = h
     while left > 0:
@@ -367,27 +351,67 @@ def stacked(x, y, z0, h, r, rot, lean, rr, m, cap=False, tilt=(0.0, 0.0)):
     for i, s in enumerate(segs):
         last = i == len(segs) - 1
         lx, ly = lean[0] * s / h, lean[1] * s / h
-        hexcol(m if i % 2 == 0 else ('bazalt2' if m != 'bazalt2' else 'bazalt'), cx, cy, z, s, rr_, rot, (lx, ly),
-               tilt if last else (0.0, 0.0), rr_ * 0.985, sink=0.6 if i == 0 else 0.05)
+        if last or z + s > z0 + hide:
+            a = max(z - (0.6 if i == 0 else 0.0), z0 + hide) if hide else z - (0.6 if i == 0 else 0.0)
+            t = max(0.0, (a - z) / s)
+            tone = m if i % 2 == 0 else ('bazalt2' if m != 'bazalt2' else 'bazalt')
+            tl = tilt if last else (0.0, 0.0)
+            rings = [hexring(cx + lx * t, cy + ly * t, a, rr_ * (1 - 0.015 * t), rot)]
+            r1 = rr_ * 0.985
+            if last and worn:
+                rings.append(hexring(cx + lx, cy + ly, z + s - worn, r1, rot, tl))
+                r1 -= worn * 0.8
+            rings.append(hexring(cx + lx, cy + ly, z + s, r1, rot, tl))
+            K.loft(tone, rings, top=((top or ('popiol' if cap else tone)) if last else None))
         cx, cy, z = cx + lx, cy + ly, z + s
-        rr_ *= 0.955
-    if cap and tilt == (0.0, 0.0):
-        ashcap(cx, cy, z, rr_ * 0.98, rot)
+        rr_ *= 0.955 if s > 6 else 0.98
     return Vector((cx, cy, z))
 
 
 def crack(p, a, L, seed, w=0.55, z=0.0):
-    """A glowing lava crack in the ash: a zigzag of thin emissive strips with dark slag lips."""
+    """A glowing lava crack in the ash: one jagged split, wide in the middle and pinched at its ends, with a side branch,
+    between low broken lips of slag."""
     rr = random.Random(seed)
-    p = Vector((p[0], p[1], z + 0.04))
-    n = max(2, int(L / 4.0))
-    for k in range(n):
-        a += rr.uniform(-0.5, 0.5)
-        q = p + Vector((math.cos(a), math.sin(a), 0)) * (L / n) * rr.uniform(0.8, 1.2)
-        ww = w * (1 - 0.6 * k / n)
-        beam('lawa', p + Vector((0, 0, 0.04)), q + Vector((0, 0, 0.04)), 0.12, ww)
-        beam('zuzel', p, q, 0.16, ww + 0.9)
-        p = q
+    nil = Vector()
+
+    def flat(m, q):
+        """a face without its doubled corners (the crack's pointed ends)"""
+        q = [v for i, v in enumerate(q) if (v - q[i - 1]).length > 1e-4]
+        if len(q) > 2:
+            K.face(m, q)
+
+    def split(p, a, L, w, n):
+        pts = [Vector((p[0], p[1], 0))]
+        for k in range(n):
+            a2 = a + (0.65 if k % 2 else -0.65) * rr.uniform(0.5, 1.2)
+            pts.append(pts[-1] + Vector((math.cos(a2), math.sin(a2), 0)) * L / n * rr.uniform(0.7, 1.3))
+        lo, hi, lo2, hi2 = [], [], [], []
+        for k, q in enumerate(pts):
+            end = k in (0, n)                       # both ends run out to a point in the ash
+            d = (pts[min(k + 1, n)] - pts[max(k - 1, 0)]).normalized()
+            sd = Vector((-d.y, d.x, 0))
+            ww = w * (0.12 + math.sin(math.pi * (k + 0.3) / (n + 0.6))) * rr.uniform(0.7, 1.15)
+            o = ww + rr.uniform(0.35, 0.8) * min(1.0, 0.3 + 1.6 * w)      # (a thin side branch between thin lips)
+            if end:
+                ww = o = 0.0
+            lo.append(q - sd * ww + Vector((0, 0, z + (0.0 if end else 0.13))))
+            hi.append(q + sd * ww + Vector((0, 0, z + (0.0 if end else 0.13))))
+            lo2.append(q - sd * o + Vector((0, 0, z - 0.12)))
+            hi2.append(q + sd * o + Vector((0, 0, z - 0.12)))
+        for k in range(n):
+            up = Vector((0, 0, rr.uniform(0.05, 0.16)))
+            flat('lawa', [lo[k], lo[k + 1], hi[k + 1], hi[k]])
+            for e, f, sg in ((lo, lo2, 1), (hi, hi2, -1)):
+                m0, m1 = e[k] + (up if k else nil), e[k + 1] + (up if k < n - 1 else nil)
+                for q in ([f[k], f[k + 1], m1, m0], [m0, m1, e[k + 1], e[k]]):
+                    flat('zuzel', q if sg > 0 else list(reversed(q)))
+        return pts, a
+    n = max(4, int(L / 1.9))
+    pts, a = split(p, a, L, w * 0.75, n)
+    if L > 7:
+        b = a + rr.choice((-0.9, 0.9))
+        q = pts[n // 2] + Vector((math.cos(b), math.sin(b), 0)) * w * 0.5     # (it leaves from the crack's edge)
+        split(q, b, L * 0.4, w * 0.45, 3)
 
 
 def seep(x, y, R, z=0.0, rr=None):
@@ -399,6 +423,14 @@ def seep(x, y, R, z=0.0, rr=None):
 
 def drift(c, rx, ry, h, seed, rz=None, m='popiol'):
     rock(m, c, (rx, ry, h), seed, 12, flat=0.05, rz=rz)
+
+
+# the two circles where the fights are (Data/WorldModels camp: the plaza, the Elite's place): nothing stands in them
+FREE = [(29.0, -40.5, 15.6), (-4.0, -40.8, 20.0)]
+
+
+def free(x, y, r=0.0):
+    return any(math.hypot(x - a, y - b) < q + r for a, b, q in FREE)
 
 
 def crag(name, x, y, H, R, seed, z0=0.0, lean=(0.0, 0.0), flat=0.0, rc=2.0, asp=1.0, cracks=3):
@@ -421,6 +453,7 @@ def crag(name, x, y, H, R, seed, z0=0.0, lean=(0.0, 0.0), flat=0.0, rc=2.0, asp=
     sh_h = rr.uniform(0.5, 0.72)
     skew = rr.uniform(0.0, 0.18)
     skew_dir = sa + math.pi + rr.uniform(-0.8, 0.8)
+    cols = {}
     for i in range(-n, n + 1):
         for j in range(-n, n + 1):
             p = a1 * i + a2 * j
@@ -455,8 +488,13 @@ def crag(name, x, y, H, R, seed, z0=0.0, lean=(0.0, 0.0), flat=0.0, rc=2.0, asp=
             else:
                 m = rr.choice(('bazalt', 'bazalt', 'bazalt2', 'bazalt3'))
             cap = d >= flat and rr.random() < 0.22
-            stacked(x + p.x, y + p.y, z0, h, r, rot + rr.uniform(-0.05, 0.05), (lean[0] * h / H, lean[1] * h / H),
-                    rr, m, cap=cap, tilt=tilt)
+            cols[(i, j)] = (p, h, r, rot + rr.uniform(-0.05, 0.05), m, cap, tilt)
+    for (i, j), (p, h, r, ro, m, cap, tilt) in cols.items():
+        # what stands inside the ring of its neighbours is not drawn
+        hide = min(cols[q][1] if q in cols else 0.0 for q in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1), (i + 1, j - 1),
+                                                              (i - 1, j + 1))) - 2.0
+        stacked(x + p.x, y + p.y, z0, h, r, ro, (lean[0] * h / H, lean[1] * h / H), rr, m, cap=cap, tilt=tilt,
+                hide=max(0.0, hide), worn=0.22 if h < 10 else 0.0)
     if z0 < 0.5:
         for k in range(cracks):
             a = ea + 2 * math.pi * (k + rr.uniform(0.1, 0.8)) / cracks
@@ -470,6 +508,8 @@ def crag(name, x, y, H, R, seed, z0=0.0, lean=(0.0, 0.0), flat=0.0, rc=2.0, asp=
             a = rr.uniform(0, 6.28)
             d = R + rr.uniform(0.8, 4.0)
             px, py = x + d * math.cos(a), y + d * math.sin(a)
+            if free(px, py, 3.0):
+                continue
             if rr.random() < 0.55:
                 L = rr.uniform(3, 6)
                 b = rr.uniform(0, 6.28)
@@ -484,7 +524,7 @@ def crag(name, x, y, H, R, seed, z0=0.0, lean=(0.0, 0.0), flat=0.0, rc=2.0, asp=
         for k in range(2):
             a = rr.uniform(0, 6.28)
             drift((x + (R + 1.5) * math.cos(a), y + (R + 1.5) * math.sin(a), 0.0), R * 0.55, R * 0.32, 1.2,
-                  seed * 5 + k, a)
+                  seed * 5 + k, a, 'popiol2')
     return top
 
 
@@ -518,84 +558,6 @@ def scale_(c, yaw, L, m='luska'):
     hull(m, [(0, 0, 0), (L * 0.25, w, 0), (L, 0, 0), (L * 0.25, -w, 0), (L * 0.3, 0, 0.12)], M)
 
 
-def surf(M, r, h, zf, a):
-    """A point on the egg shell (local), its outward normal and the up tangent."""
-    prof = [(0.0, 0.0), (0.12, 0.72), (0.38, 1.0), (0.66, 0.9), (0.88, 0.55), (1.0, 0.0)]
-    for (z0, r0), (z1, r1) in zip(prof, prof[1:]):
-        if z0 <= zf <= z1:
-            rf = r0 + (r1 - r0) * (zf - z0) / (z1 - z0)
-            break
-    p = Vector((r * rf * math.cos(a), r * rf * math.sin(a), h * zf))
-    nrm = Vector((math.cos(a), math.sin(a), 0.35 * (0.5 - zf) * -2)).normalized()
-    return M @ p, (M.to_3x3() @ nrm).normalized()
-
-
-def wegg(c, h, seed, tilt=(0.0, 0.0), kind='whole'):
-    """A giant wyvern egg (ivory shell, rows of rust scale plates), h studs tall, bottom at c. kind: whole / hatching
-    (a glowing zigzag crack) / hatched (top broken off, dark inside, jagged shards, the cap lying beside it)."""
-    rr = random.Random(seed)
-    r = h * 0.37
-    M = mtx(c, (tilt[0], tilt[1], rr.uniform(0, 6)))
-    zmax = 1.0 if kind != 'hatched' else 0.62
-    pts = [(0, 0, 0.0)]
-    for zf, rf in ((0.12, 0.72), (0.38, 1.0), (0.62, 0.92), (0.66, 0.9), (0.88, 0.55)):
-        if zf > zmax + 0.01:
-            continue
-        for k in range(8):
-            a = 2 * math.pi * (k + 0.5 * (zf > 0.5)) / 8
-            pts.append((r * rf * math.cos(a), r * rf * math.sin(a), h * zf))
-    if kind != 'hatched':
-        pts.append((0, 0, h))
-    hull('jajo', pts, M)
-    # scale plates in staggered rows
-    rows = (0.27, 0.5, 0.72) if kind != 'hatched' else (0.27, 0.48)
-    for ri, zf in enumerate(rows):
-        for k in range(6):
-            a = 2 * math.pi * (k + 0.5 * (ri % 2)) / 6 + rr.uniform(-0.08, 0.08)
-            p, nrm = surf(M, r, h, zf, a)
-            up = (M.to_3x3() @ Vector((0, 0, 1)))
-            tg = nrm.cross(up).normalized()
-            upt = tg.cross(nrm).normalized()
-            sw, sh = r * 0.5 * (1.0 if zf < 0.7 else 0.78), h * 0.09
-            hull('jajo_l', [p + tg * sw - nrm * 0.05, p - tg * sw - nrm * 0.05, p + upt * sh - nrm * 0.05,
-                            p - upt * sh * 1.6 - nrm * 0.05, p + nrm * 0.13 - upt * sh * 0.3])
-    if kind == 'hatching':
-        a = rr.uniform(0, 6.28)
-        prev = None
-        for k in range(6):
-            zf = 0.3 + 0.08 * k
-            p, nrm = surf(M, r, h, zf, a + (0.22 if k % 2 else -0.22))
-            p = p + nrm * 0.06
-            if prev is not None:
-                beam('zar', prev, p, 0.09, 0.2)
-            prev = p
-        LIGHTS.append((M @ Vector((0, 0, h * 0.55)) + Vector((0, 0, 0.0)), 35.0, (1.0, 0.5, 0.15)))
-    if kind == 'hatched':
-        zr = h * 0.62
-        rr_ = r * 0.92
-        # the dark hollow and jagged shards round the broken rim
-        hull('jajo_w', [M @ Vector((rr_ * 0.9 * math.cos(a), rr_ * 0.9 * math.sin(a), zr + z)) for a in
-                        [2 * math.pi * k / 8 for k in range(8)] for z in (0.0, 0.05)])
-        for k in range(7):
-            a = 2 * math.pi * (k + rr.uniform(-0.2, 0.2)) / 7
-            p0 = Vector((rr_ * math.cos(a), rr_ * math.sin(a), zr))
-            t = Vector((-math.sin(a), math.cos(a), 0)) * rr_ * 0.42
-            tip = p0 * 0.92 + Vector((0, 0, h * rr.uniform(0.08, 0.2)))
-            hull('jajo', [M @ (p0 - t), M @ (p0 + t), M @ tip, M @ (p0 * 0.9), M @ (tip * 0.97)])
-        # the broken-off cap lying beside the egg, upside down
-        q = M @ Vector((r * 1.9, 0.3, 0.0))
-        cap = [Vector((r * 0.75 * math.cos(a), r * 0.75 * math.sin(a), 0.0)) for a in [2 * math.pi * k / 7 for k in range(7)]]
-        cap += [Vector((0, 0, -h * 0.26))]
-        Mc = mtx(tuple(q + Vector((0, 0, h * 0.26))), (rr.uniform(0.2, 0.5), 0, rr.uniform(0, 6)))
-        hull('jajo', [Mc @ v for v in cap])
-        hull('jajo_w', [Mc @ (v * 0.85 + Vector((0, 0, 0.06))) for v in cap[:-1]] + [Mc @ Vector((0, 0, 0.12))])
-        for k in range(3):
-            a = rr.uniform(0, 6.28)
-            d = r * rr.uniform(1.3, 2.4)
-            pc = M @ Vector((d * math.cos(a), d * math.sin(a), 0.1))
-            hull('jajo', [pc + Vector((rr.uniform(-0.6, 0.6), rr.uniform(-0.6, 0.6), rr.uniform(0, 0.25))) for _ in range(5)])
-
-
 def round_shield(c, r, rot, m, scorch=False):
     cyl(m, c, r, 0.16, 10, rot=rot)
     cyl('metal', c, r * 1.04, 0.1, 10, rot=rot)
@@ -623,76 +585,68 @@ def helmet(c, s, rot):
 
 
 # ---------------------------------------------------------------- the nest
-def nest(name, c, r, seed, eggs=(), bones=2, loot=0, layers=3, under=1.0, egg_s=1.0):
-    """A wyvern nest: rings of crossing charred branches round a singed straw floor, sticks poking out (a few with
-    embers still glowing), big bones woven in, shed scales; eggs (list of kinds) and stolen adventurers' gear inside."""
+def nest(name, c, r, seed, eggs=(), bones=2, loot=0, under=1.0, egg_s=1.0, strands=4):
+    """A wyvern nest: a wall of charred withies woven in and out round a dished bed of singed straw, branch ends sticking
+    out (a few tips still glow), great bones worked into the wall; speckled eggs lying in the straw, stolen gear."""
     global GROUP
     GROUP = name
     rr = random.Random(seed)
     x, y, z = c
     print('NEST %s (%.1f, %.1f, %.1f) r %.1f eggs %s' % (name, x, y, z, r, ','.join(eggs) or '-'))
-    th = 0.3 * (r / 5) ** 0.5 + 0.1
-    hull('galaz3', [(x + r * 0.95 * math.cos(a), y + r * 0.95 * math.sin(a), z + 0.3) for a in
-                    [2 * math.pi * k / 10 for k in range(10)]]
-         + [(x + r * 0.45 * math.cos(a), y + r * 0.45 * math.sin(a), z - 0.9 * under) for a in
-            [2 * math.pi * (k + 0.5) / 7 for k in range(7)]])
-    hull('slomka', [(x + r * 0.8 * math.cos(a), y + r * 0.8 * math.sin(a), z + 0.3) for a in
-                    [2 * math.pi * k / 10 for k in range(10)]] + [(x, y, z + 0.55)])
-    wall = r * 0.3
-    for L in range(layers):
-        rad = r * (0.92 + 0.06 * (L % 2))
-        zz = z + 0.4 + wall * L / max(1, layers - 1)
-        cnt = int(2 * math.pi * rad / 1.9)
-        for k in range(cnt):
-            a = 2 * math.pi * (k + rr.uniform(0, 0.6) + 0.5 * L) / cnt
-            mid = Vector((x + rad * math.cos(a), y + rad * math.sin(a), zz))
-            tang = Vector((-math.sin(a), math.cos(a), 0))
-            rad_ = Vector((math.cos(a), math.sin(a), 0))
-            ln = rr.uniform(3.0, 4.4) * (r / 5) ** 0.3
-            dz = rr.uniform(-0.4, 0.4)
-            p0 = mid - tang * ln / 2 + rad_ * rr.uniform(-0.3, 0.3) + Vector((0, 0, -dz))
-            p1 = mid + tang * ln / 2 + rad_ * rr.uniform(-0.3, 0.3) + Vector((0, 0, dz))
-            pole(rr.choice(('galaz3', 'galaz3', 'galaz', 'galaz2')), p0, p1, th * rr.uniform(0.8, 1.2), 3,
-                 roll=rr.uniform(0, 3))
-    # sticks poking out: the messy silhouette; some charred tips still glow
-    for k in range(int(r * 1.6)):
-        a = rr.uniform(0, 6.28)
-        base = Vector((x + r * 0.75 * math.cos(a), y + r * 0.75 * math.sin(a), z + rr.uniform(0.4, wall + 0.4)))
-        d = Vector((math.cos(a + rr.uniform(-0.6, 0.6)), math.sin(a + rr.uniform(-0.6, 0.6)), rr.uniform(-0.2, 0.8)))
-        tip = base + d.normalized() * rr.uniform(1.8, 3.6) * (r / 5) ** 0.4
-        pole(rr.choice(('galaz3', 'galaz', 'galaz2')), base, tip, th * 0.7, 3, th * 0.3)
-        if k % 5 == 0:
-            hull('zar', [tip + Vector((rr.uniform(-0.2, 0.2), rr.uniform(-0.2, 0.2), rr.uniform(-0.2, 0.2))) for _ in range(5)])
-        elif k % 3 == 0:
-            f0 = base.lerp(tip, 0.6)
-            pole('galaz2', f0, f0 + Vector((-d.y, d.x, 0.6)).normalized() * 1.0, th * 0.4, 3, th * 0.15)
-    rim_z = z + wall + 0.5
+    th = 0.27 * (r / 5) ** 0.5 + 0.08
+    n = 10
+    A = [2 * math.pi * k / n for k in range(n)]
+    K.loft('galaz3', [[(x + r * 0.45 * math.cos(a), y + r * 0.45 * math.sin(a), z - 0.9 * under) for a in A],
+                      [(x + r * 0.93 * math.cos(a), y + r * 0.93 * math.sin(a), z + 0.35) for a in A],
+                      [(x + r * 0.9 * math.cos(a), y + r * 0.9 * math.sin(a), z + r * 0.2) for a in A]], bottom=under > 0.3)
+    K.lining('slomka', 'slomka2', c, r, seed + 5, 0.5, int(r * 1.6))
+    wall = r * 0.30
+    K.weave(c, r, wall, seed, ('galaz3', 'galaz', 'galaz', 'galaz2'), strands, th * (1 if r > 7 else 1.2), 2.3 if r > 7 else 3.2)
+    # branch ends out of the wall, forked; a few charred tips still glow
+    for k in range(int(r * 1.5)):
+        a = 2 * math.pi * (k + rr.uniform(0, 0.7)) / int(r * 1.5)
+        base = Vector((x + r * 0.82 * math.cos(a), y + r * 0.82 * math.sin(a), z + rr.uniform(0.4, wall)))
+        d = Vector((math.cos(a + rr.uniform(-0.8, 0.8)), math.sin(a + rr.uniform(-0.8, 0.8)), rr.uniform(-0.1, 0.8))).normalized()
+        L = rr.uniform(2.0, 3.8) * (r / 5) ** 0.4
+        bend = Vector((rr.uniform(-0.3, 0.3), rr.uniform(-0.3, 0.3), rr.uniform(0.1, 0.4)))
+        glow = k % 5 == 0
+        K.tube(rr.choice(('galaz3', 'galaz', 'galaz2')), [base, base + d * L * 0.55, base + d * L * (0.88 if glow else 1.0) + bend],
+               [th * 0.8, th * 0.6, th * (0.34 if glow else 0.15)], 3)
+        if glow:
+            q = base + d * L * 0.88 + bend
+            K.tube('zar', [q - d * 0.05, q + d * 0.45], [th * 0.42, 0.02], 3)
+        elif k % 3 == 1:
+            f0 = base + d * L * 0.5
+            K.tube('galaz2', [f0, f0 + (d + Vector((-d.y, d.x, 0.7))).normalized() * L * 0.4], [th * 0.45, 0.02], 3)
+    # ribs worked into the wall, standing over its edge
     for k in range(bones):
-        a = rr.uniform(0, 6.28)
-        p = Vector((x + r * 0.95 * math.cos(a), y + r * 0.95 * math.sin(a), rim_z - 0.2))
-        t = Vector((-math.sin(a), math.cos(a), 0.15))
-        bone(p - t * 1.6, p + t * 1.6, 0.26)
-    if bones >= 3:
-        a = rr.uniform(0, 6.28)
-        skull((x + r * 0.98 * math.cos(a), y + r * 0.98 * math.sin(a), rim_z - 0.3), a - math.pi / 2, 0.9)
-    for k in range(int(r * 0.8)):
-        a = rr.uniform(0, 6.28)
-        d = rr.uniform(0, r * 0.6)
-        scale_((x + d * math.cos(a), y + d * math.sin(a), z + 0.58), rr.uniform(0, 6.28), rr.uniform(0.8, 1.3))
-    n = len(eggs)
+        a = 2 * math.pi * k / max(1, bones) + rr.uniform(-0.4, 0.4) + 0.9
+        t = Vector((-math.sin(a), math.cos(a), 0))
+        o = Vector((math.cos(a), math.sin(a), 0))
+        p = Vector((x, y, z)) + o * r * 0.98
+        K.tube('kosc', [p + Vector((0, 0, 0.3)), p + o * 0.5 + t * 0.5 + Vector((0, 0, wall * 0.9)),
+                        p + t * 1.4 - o * 0.1 + Vector((0, 0, wall * 1.7)), p + t * 2.2 - o * 0.9 + Vector((0, 0, wall * 2.1))],
+               [0.27, 0.26, 0.19, 0.04], 4, 'kosc2', 1)
+    m = len(eggs)
     for k, kind in enumerate(eggs):
-        a = 2 * math.pi * k / max(1, n) + 0.4
-        d = 0.0 if n == 1 else r * (0.3 if n < 4 else 0.45)
-        egg_h = rr.uniform(3.0, 3.6) * min(1.2, r / 5) * egg_s
-        wegg((x + d * math.cos(a), y + d * math.sin(a), z + 0.45), egg_h, seed * 11 + k,
-             (rr.uniform(-0.2, 0.2), rr.uniform(-0.2, 0.2)), kind)
+        a = 2 * math.pi * k / max(1, m) + 0.5
+        d = 0.0 if m == 1 else r * (0.27 if m < 4 else 0.42)
+        if m > 4 and k == m - 1:
+            d = 0.0
+        eh = rr.uniform(3.0, 3.5) * min(1.2, r / 5) * egg_s
+        p = (x + d * math.cos(a), y + d * math.sin(a), z + 0.42)
+        big = r > 7
+        mid = K.egg(p, eh, seed * 11 + k, lie=0.25 if kind == 'hatched' else rr.uniform(0.45, 1.25), yaw=a + rr.uniform(1.0, 2.2),
+                    kind=kind, seg=10 if big else 8, spots=34 if big else 10)
+        if kind == 'hatching':
+            LIGHTS.append((mid + Vector((0, 0, eh * 0.5)), 35.0, (1.0, 0.5, 0.15)))
     for k in range(loot):
-        a = rr.uniform(0, 6.28)
-        p = (x + r * 0.88 * math.cos(a), y + r * 0.88 * math.sin(a), rim_z - 0.4)
+        a = 3.9 + k * 1.3 + rr.uniform(-0.3, 0.3)
+        p = (x + r * 0.72 * math.cos(a), y + r * 0.72 * math.sin(a), z + wall * 0.75)
         if (seed + k) % 2:
-            round_shield(p, 1.1, (1.1, 0.0, a + math.pi / 2), ('tarcza_n', 'tarcza_z', 'tarcza_r')[k % 3], scorch=True)
+            round_shield(p, 1.1, (1.0, 0.0, a + math.pi / 2), ('tarcza_n', 'tarcza_z', 'tarcza_r')[k % 3], scorch=True)
         else:
-            helmet((p[0], p[1], p[2] - 0.2), 0.9, (0.6, 0.3, a))
+            helmet((p[0], p[1], z + 0.9), 0.9, (0.6, 0.3, a))
 
 
 # ---------------------------------------------------------------- the mesa and the ledge path
@@ -718,52 +672,75 @@ def near_ramp(x, y, d, zmax=None):
     return False
 
 
+def way(x, y):
+    """the ramp's path under a point: distance to it, its height there, the side (+ towards the mesa), the way along"""
+    best = None
+    for (x0, y0, z0), (x1, y1, z1) in zip(RAMP, RAMP[1:]):
+        vx, vy = x1 - x0, y1 - y0
+        L = math.hypot(vx, vy)
+        t = max(0.0, min(1.0, ((x - x0) * vx + (y - y0) * vy) / (L * L)))
+        px, py = x0 + vx * t, y0 + vy * t
+        d = math.hypot(x - px, y - py)
+        if best is None or d < best[0]:
+            nx, ny = -vy / L, vx / L
+            side = 1 if nx * (PCX - (x0 + x1) / 2) + ny * (PCY - (y0 + y1) / 2) > 0 else -1
+            best = (d, z0 + (z1 - z0) * t, math.copysign(1, (x - px) * nx + (y - py) * ny) * side, (vx / L, vy / L), (x - x0) * vx / L + (y - y0) * vy / L)
+    return best
+
+
+def inside_mesa(x, y, a=PA, b=PB):
+    return (abs(x - PCX) / a) ** 4 + (abs(y - PCY) / b) ** 4 < 1
+
+
+def around(a, b, step, off=0.0):
+    """points an even `step` apart round the mesa's outline of half-axes a, b"""
+    pts = [sup(a, b, 2 * math.pi * k / 720) for k in range(721)]
+    ls = [0.0]
+    for p, q in zip(pts, pts[1:]):
+        ls.append(ls[-1] + math.dist(p, q))
+    n = round(ls[-1] / step)
+    out, k = [], 0
+    for i in range(n):
+        want = ls[-1] * (i + off) / n
+        while ls[k + 1] < want:
+            k += 1
+        f = (want - ls[k]) / (ls[k + 1] - ls[k])
+        out.append((PCX + pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f, PCY + pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f))
+    return out
+
+
 def plateau():
-    """The central basalt mesa: a hull core ringed by three rows of hex columns (full height at the rim, half height,
-    stumps), ash top with patches of hex tiles (the causeway look), drifts and rocks along the back edge."""
+    """The central basalt mesa: a core closed all round by a tight row of hexagonal columns, stepped rows and stumps
+    before it, the top of ash with the column ends showing through in patches, burnt and clawed round the nest."""
     global GROUP
     GROUP = 'plaskowyz'
     rr = random.Random(41)
     N = 22
-    pts, tops = [], []
-    for i in range(N):
-        t = 2 * math.pi * (i + 0.5) / N
-        for zz, a, b in ((-0.6, 27.0, 22.0), (8.0, 25.0, 20.0), (PTOP - 0.4, PA, PB)):
-            px, py = sup(a, b, t)
-            pts.append((PCX + px, PCY + py, zz))
-            if zz > PTOP - 1:
-                tops.append((PCX + px, PCY + py))
-    hull('bazalt3', pts)
-    hull('popiol2', [(x + (x - PCX) * 0.03, y + (y - PCY) * 0.03, PTOP - 0.5) for x, y in tops]
-         + [(PCX + (x - PCX) * 1.0, PCY + (y - PCY) * 1.0, PTOP) for x, y in tops])
-    # three rows of columns round the cliff
+    ring = lambda a, b, z: [(PCX + px, PCY + py, z) for px, py in (sup(a, b, 2 * math.pi * (i + 0.5) / N) for i in range(N))]
+    K.loft('bazalt3', [ring(24.0, 19.0, -0.6), ring(22.6, 17.6, PTOP - 0.5)])
+    K.loft('popiol2', [ring(22.6, 17.6, PTOP - 0.5), ring(21.4, 16.4, PTOP)], top='popiol2')
     rot = 0.25
-    for row, (a, b, hmin, hmax, rc, step) in enumerate(((24.2, 19.2, 0.9, 1.04, 2.2, 4.0),
-                                                        (27.6, 22.6, 0.42, 0.78, 2.1, 4.4),
-                                                        (30.6, 25.6, 0.1, 0.32, 1.9, 4.6))):
-        per = 4 * (a + b) * 0.88
-        cnt = int(per / step)
-        for i in range(cnt):
-            t = 2 * math.pi * (i + rr.uniform(-0.15, 0.15) + 0.5 * row) / cnt
-            px, py = sup(a, b, t)
-            x, y = PCX + px, PCY + py
-            if row > 0 and near_ramp(x, y, RAMP_W / 2 + 2.8):
-                continue
-            if row == 2 and rr.random() < 0.65:
+    # the wall: columns side by side, no gap; their tops a broken rim, low at the ramp's arrival
+    for x, y in around(23.4, 18.4, 3.55):
+        d, z, side, _, _ = way(x, y)
+        h = PTOP + rr.choice((-1.6, -0.7, -0.25, 0.1, 0.5, 1.0)) + rr.uniform(-0.15, 0.15)
+        if d < 8.5 and z > 13.0:
+            h = PTOP - rr.uniform(0.15, 0.3)
+        r = rr.uniform(2.1, 2.35)
+        stacked(x, y, 0.0, h, r, rot + rr.uniform(-0.05, 0.05), (0, 0), rr, rr.choice(('bazalt', 'bazalt2', 'bazalt3')),
+                cap=rr.random() < 0.45, worn=0.25, hide=max(0.0, z - 3.0) if d < RAMP_W / 2 + 3.5 else 0.0)
+    for (a, b, hmin, hmax, rc, step, keep) in ((27.0, 22.0, 0.40, 0.80, 2.15, 3.8, 0.92), (30.4, 25.4, 0.12, 0.36, 2.0, 4.0, 0.5)):
+        for x, y in around(a, b, step, 0.5):
+            if way(x, y)[0] < RAMP_W / 2 + 4.2 or rr.random() > keep:
                 continue
             h = PTOP * rr.uniform(hmin, hmax)
-            if row == 0:
-                if near_ramp(x, y, RAMP_W / 2 + 6.0) or (x < -12 and 6 < y < 22):
-                    h = min(h, PTOP - 0.2)       # keep the ramp arrival clear
-                h = min(h, PTOP + 1.0)
-            broken = row > 0 and rr.random() < 0.35
-            tilt = (rr.uniform(-0.5, 0.5), rr.uniform(-0.5, 0.5)) if broken else (0.0, 0.0)
-            m = rr.choice(('bazalt', 'bazalt2', 'bazalt3')) if row < 2 else rr.choice(('bazalt_r', 'bazalt'))
-            stacked(x, y, 0.0, h, rc * rr.uniform(0.92, 1.05), rot + rr.uniform(-0.05, 0.05), (0, 0), rr, m,
-                    cap=(row > 0 and rr.random() < 0.6), tilt=tilt)
-    # hex tiles on the top: patches where the column ends show through the ash
+            tilt = (rr.uniform(-0.4, 0.4), rr.uniform(-0.4, 0.4)) if rr.random() < 0.3 else (0.0, 0.0)
+            stacked(x, y, 0.0, h, rc * rr.uniform(0.94, 1.05), rot + rr.uniform(-0.05, 0.05), (0, 0), rr,
+                    rr.choice(('bazalt', 'bazalt2', 'bazalt3') if hmin > 0.3 else ('bazalt_r', 'bazalt', 'bazalt3')),
+                    cap=rr.random() < 0.5 and tilt == (0.0, 0.0), tilt=tilt, worn=0.22)
+    # the column ends showing through the ash
     s = 2.0 * 1.72
-    for (cx, cy, nn) in ((-12.0, 4.0, 6), (10.0, 4.0, 5), (-15.0, 27.0, 5), (2.0, 13.0, 4)):
+    for (cx, cy, nn) in ((-13.0, 3.5, 6), (11.0, 3.5, 6), (-15.5, 25.0, 5), (15.0, 17.0, 5)):
         cells = [(0, 0)]
         while len(cells) < nn:
             i, j = rr.choice(cells)
@@ -773,76 +750,99 @@ def plateau():
         for i, j in cells:
             px = cx + s * (i * math.cos(rot + math.pi / 6) + j * math.cos(rot + math.pi / 2))
             py = cy + s * (i * math.sin(rot + math.pi / 6) + j * math.sin(rot + math.pi / 2))
-            hexcol(rr.choice(('bazalt2', 'bazalt')), px, py, PTOP - 0.3, 0.42, 1.88, rot, sink=0.0)
-    # drifts and boulders along the back edge (the front and the middle stay open for the fight)
-    for k, (x, y) in enumerate(((-16, 31.5), (0, 32.5), (17, 31), (-21, 20), (20, 8), (-18, 0.5))):
-        drift((x, y, PTOP), 3.4, 2.0, 0.8, 700 + k)
-    for k, (x, y, s_) in enumerate(((-20, 26, 1.8), (21, 23, 1.4), (6, 31.5, 1.5))):
-        pole('bazalt', (x, y, PTOP + s_ * 0.6), (x + 3.5, y + 1.2, PTOP + s_ * 0.8), s_, 6, roll=0.3)
+            if not inside_mesa(px, py, 20.5, 15.5):
+                continue
+            z = PTOP + rr.uniform(0.1, 0.4)
+            K.loft(rr.choice(('bazalt2', 'bazalt')), [hexring(px, py, PTOP - 0.2, 1.95, rot), hexring(px, py, z, 1.72, rot)],
+                   top=rr.choice(('bazalt2', 'bazalt')))
+    # burnt ground and gouges where the mother lands, before her nest
+    K.scorch((3.0, 9.5, PTOP), 4.4, 801, 'spalone', 'spalone2', 1.35, 0.5)
+    K.claws((-5.5, 6.5, PTOP), 1.2, 6.0, 802, 'spalone2', 'popiol2', 4, 1.0)
+    K.claws((9.5, 12.5, PTOP), 2.0, 5.0, 803, 'spalone2', 'popiol2', 3, 1.0)
+    # ash blown against the back edge, fallen drums
+    for k, (x, y) in enumerate(((-16, 30.0), (3, 31.0), (18, 28), (19.5, 9))):
+        drift((x, y, PTOP - 0.1), 3.2, 1.9, 0.9, 700 + k)
+    for k, (x, y, s_) in enumerate(((-19, 20, 1.5), (18.5, 21.5, 1.4), (7, 30.5, 1.4))):
+        pole('bazalt', (x, y, PTOP + s_ * 0.72), (x + 3.2, y + 1.0, PTOP + s_ * 0.72), s_, 6, roll=0.52)
 
 
 def ramp():
-    """The ledge path: a trodden ash slab on a basalt support, its outer edge built from hex columns stepping up with
-    the path, stub columns as a kerb, charred torch posts the adventurers set up, round landings at the bends."""
+    """The way up: a causeway of broken basalt columns. Hexagonal column ends side by side in steps of 0.6 along the path
+    (the collision is the smooth wedge through their middles), every joint open as a groove; the outer edge ragged, some
+    columns broken off lower, some standing over the edge, all of them from the ground up; between the path and the mesa
+    rubble columns closing the gap. Ash trodden into the middle, burnt-out torch posts."""
     global GROUP
     GROUP = 'rampa'
     rr = random.Random(55)
     W = RAMP_W / 2
-    for i, ((x0, y0, z0), (x1, y1, z1)) in enumerate(zip(RAMP, RAMP[1:])):
-        a, b = Vector((x0, y0, z0)), Vector((x1, y1, z1))
-        d = (b - a)
-        dh = Vector((d.x, d.y, 0)).normalized()
-        side = Vector((-dh.y, dh.x, 0))
-        mid = (a + b) / 2
-        if side.dot(Vector((PCX - mid.x, PCY - mid.y, 0))) < 0:
-            side = -side
-        e = dh * 0.6
-        a2 = a - e - Vector((0, 0, d.z / d.length * 0.6))
-        b2 = b + e + Vector((0, 0, d.z / d.length * 0.6))
-        top = [a2 - side * W, a2 + side * W, b2 + side * W, b2 - side * W]
-        hull('sciezka', top + [p - Vector((0, 0, 0.7)) for p in top])
-        if max(z0, z1) > 0.5:
-            sup_ = []
-            for p in (a, b):
-                zt = max(0.1, p.z - 0.6)
-                sup_ += [p - side * (W - 0.2) + Vector((0, 0, zt - p.z)), p - side * (W + 0.6) + Vector((0, 0, -1.0 - p.z)),
-                         p + side * (W + 4.0) + Vector((0, 0, -1.0 - p.z)), p + side * (W + 3.0) + Vector((0, 0, zt - p.z))]
-            hull(('bazalt3', 'bazalt')[i % 2], sup_)
-            # outer face: hex columns rising with the path
-            nc = max(2, int(d.length / 3.9))
-            for k in range(nc + 1):
-                t = k / nc
-                p = a.lerp(b, t)
-                if p.z < 1.0:
+    rot, rc = 0.25, 1.9
+    s = rc * math.sqrt(3)
+    a1 = Vector((math.cos(rot + math.pi / 6), math.sin(rot + math.pi / 6))) * s
+    a2 = Vector((math.cos(rot + math.pi / 2), math.sin(rot + math.pi / 2))) * s
+    cells = {}
+    for i in range(-40, 41):
+        for j in range(-40, 41):
+            p = a1 * i + a2 * j
+            d, z, side, _, _ = way(p.x, p.y)
+            inner = side > 0
+            if d > W + (6.5 if inner else 3.6) or z < 0.25 and d > W + 0.6:
+                continue
+            if inside_mesa(p.x, p.y, 23.0, 18.0) and d > W * 0.8:
+                continue
+            if d <= W + 0.35:
+                if z < 0.32:
                     continue
-                q = p - side * (W - 1.0 + rr.uniform(-0.2, 0.4))
-                hexcol(rr.choice(('bazalt', 'bazalt2', 'bazalt3')), q.x, q.y, 0.0, p.z - rr.uniform(0.75, 1.6),
-                       rr.uniform(1.7, 2.1), 0.25 + rr.uniform(-0.1, 0.1))
-                if rr.random() < 0.25 and p.z > 3:
-                    q2 = q - side * 2.2 + dh * rr.uniform(-1, 1)
-                    hexcol(rr.choice(('bazalt_r', 'bazalt3')), q2.x, q2.y, 0.0, p.z * rr.uniform(0.3, 0.6),
-                           rr.uniform(1.4, 1.8), 0.25, tilt=(rr.uniform(-0.5, 0.5), rr.uniform(-0.5, 0.5)))
-        # kerb: stub columns on the outer edge
-        steps = int(d.length / 3.4)
-        for k in range(steps):
-            t = (k + rr.uniform(0.2, 0.8)) / steps
-            p = a.lerp(b, t) - side * (W - 0.45)
-            if rr.random() < 0.5:
-                hexcol(rr.choice(('bazalt2', 'bazalt')), p.x, p.y, p.z - 0.2, rr.uniform(0.6, 1.3), 0.6, 0.25,
-                       tilt=(rr.uniform(-0.4, 0.4), 0))
-        if i in (0, 2, 4):
-            p = a.lerp(b, 0.5) - side * (W - 0.5)
-            torch_post(tuple(p), 300 + i)
-    for (x, y, z) in RAMP[1:-1]:
-        hull('sciezka', [(x + (W + 0.2) * math.cos(t), y + (W + 0.2) * math.sin(t), zz)
-                         for t in [2 * math.pi * k / 8 for k in range(8)] for zz in (z - 0.04, z - 0.75)])
-    # a shield and scales dropped on the path
-    p = Vector(RAMP[2]).lerp(Vector(RAMP[3]), 0.35)
-    round_shield((p.x, p.y + 1.0, p.z + 0.12), 1.1, (0.12, 0.05, 0.4), 'tarcza_z', scorch=True)
-    for k in range(10):
-        i = rr.randint(0, len(RAMP) - 2)
-        q = Vector(RAMP[i]).lerp(Vector(RAMP[i + 1]), rr.uniform(0, 1))
-        scale_((q.x + rr.uniform(-2, 2), q.y + rr.uniform(-2, 2), q.z + 0.03), rr.uniform(0, 6.28), rr.uniform(0.8, 1.2))
+                h, kind = max(0.6, round(z / 0.6) * 0.6) + rr.uniform(-0.05, 0.07), 'walk'
+                if inside_mesa(p.x, p.y, 20.0, 15.0):
+                    continue
+                h = min(h, PTOP + 0.1)
+            elif inner:
+                h, kind = z + rr.choice((-0.5, -0.3, 0.2, 0.7)), 'fill'
+                if z > 13.5:
+                    h = min(h, PTOP - 0.1)
+            elif d <= W + 2.0:
+                if free(p.x, p.y, 0.6):
+                    continue
+                # the brink: broken lower, level or standing up as a kerb
+                h, kind = z + rr.choice((-1.6, -0.9, -0.5, 0.35, 0.8, 1.25)), 'edge'
+            else:
+                if rr.random() < 0.6 or free(p.x, p.y, 0.8):
+                    continue
+                h, kind = z * rr.uniform(0.3, 0.72), 'edge'
+            if h < 0.45:
+                continue
+            cells[(i, j)] = (p, h, kind, z)
+    for (i, j), (p, h, kind, z) in cells.items():
+        near = [cells[q][1] if q in cells else 0.0 for q in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1), (i + 1, j - 1), (i - 1, j + 1))]
+        low = min(near)
+        r = rc * rr.uniform(0.97, 1.03)
+        ro = rot + rr.uniform(-0.04, 0.04)
+        tilt = (rr.uniform(-0.035, 0.035), rr.uniform(-0.035, 0.035)) if kind == 'walk' else (rr.uniform(-0.2, 0.2), rr.uniform(-0.2, 0.2)) \
+            if rr.random() < 0.5 else (0.0, 0.0)
+        tone = rr.choice(('bazalt', 'bazalt2', 'bazalt3', 'bazalt') if h > 2.5 or kind == 'walk' else ('bazalt_r', 'bazalt', 'bazalt3'))
+        top = rr.choice(('sciezka', 'sciezka', 'sciezka', 'popiol2', 'popiol2')) if kind == 'walk' else ('popiol2' if rr.random() < 0.12 else tone)
+        foot = max(-0.6, low - 0.9) if low > 0.5 else -0.6
+        if h - foot > 7 and kind == 'edge':
+            stacked(p.x, p.y, 0.0, h, r, ro, (0, 0), rr, tone, tilt=tilt, top=top, worn=0.25, hide=max(0.0, foot))
+            continue
+        rings = [hexring(p.x, p.y, foot, r, ro), hexring(p.x, p.y, h - 0.24, r * 0.985, ro, tilt), hexring(p.x, p.y, h, r * 0.87, ro, tilt)]
+        if kind != 'edge' or h < 1.6:
+            rings = [rings[0], hexring(p.x, p.y, h, r * 0.9, ro, tilt)]
+        K.loft(tone, rings, top=top)
+    # loose blocks and drums at the foot of the causeway
+    for k, (x, y, a, r) in enumerate(((31.0, -29.5, 0.4, 1.1), (4.5, -23.8, 2.6, 1.3), (-15.5, -22.0, 0.2, 1.4), (-31.5, -15.5, 1.1, 1.5),
+                                      (-40.8, -5.0, 1.7, 1.4), (45.6, -23.0, 1.2, 1.0))):
+        L = 2.2 + r
+        d = Vector((math.cos(a), math.sin(a), 0)) * L
+        pole(('bazalt', 'bazalt_r', 'bazalt3')[k % 3], Vector((x, y, r * 0.72)) - d / 2, Vector((x, y, r * 0.8)) + d / 2, r, 6, roll=0.52)
+    # burnt-out torch posts, each wedged in a kerb column of the outer edge
+    for i, t in ((0, 0.75), (2, 0.35), (4, 0.4)):
+        a, b = Vector(RAMP[i]), Vector(RAMP[i + 1])
+        q = a.lerp(b, t)
+        best = min((c for c in cells.values() if c[2] == 'edge' and c[1] > c[3] - 0.7), key=lambda c: (c[0] - Vector((q.x, q.y))).length)
+        torch_post((best[0].x, best[0].y, best[1]), 300 + i)
+    # (its rim on the edge of the column behind, its foot on the lower ones in front: measured on the mesh)
+    round_shield((-13.85, -12.8, 8.71), 1.1, (0.3, 0.0, 0.4), 'tarcza_z', scorch=True)
 
 
 def torch_post(c, seed):
@@ -942,7 +942,7 @@ def camp():
         pole('koc', (x, y, 0.38), (x + 2.6 * math.cos(a), y + 2.6 * math.sin(a), 0.38), 0.4, 6)
     box('skora', (cx + 0.5, cy - 4.5, 0.6), (1.1, 0.7, 1.3), (0.2, 0, 0.5))
     pole('koc', (cx + 0.0, cy - 4.7, 1.35), (cx + 1.1, cy - 4.2, 1.35), 0.3, 6)
-    chx, chy = cx + 10.5, cy - 4.0
+    chx, chy = cx + 3.0, cy - 11.0
     box('drewno', (chx, chy, 0.55), (2.0, 1.2, 1.1), (0, 0, 0.3))
     box('drewno', (chx - 0.3, chy + 0.9, 1.3), (2.0, 0.15, 1.1), (1.2, 0, 0.3))
     for su in (-0.7, 0.7):
@@ -955,15 +955,17 @@ def camp():
     # scattered shields (no blood): round, kite, one leaning on a rock, one face-down
     round_shield((cx - 6.0, cy + 9.0, 0.25), 1.3, (0.15, -0.1, 0.4), 'tarcza_n', scorch=True)
     round_shield((cx + 14.0, cy + 3.0, 0.25), 1.2, (-0.1, 0.12, 0.0), 'tarcza_r')
-    kite_shield((cx + 4.0, cy - 7.0, 0.2), 1.1, (-1.45, 0.0, 0.9), 'tarcza_z')
-    kite_shield((cx - 8.5, cy + 2.0, 1.4), 1.1, (-0.35, 0.0, 1.8), 'tarcza_n')
+    # (kite_shield turns its shape 90 degrees itself: 0 lies flat, -pi / 2 stands on the point)
+    kite_shield((cx + 4.0, cy - 7.0, 0.1), 1.1, (0.0, 0.0, 0.9), 'tarcza_z')
+    kite_shield((cx - 9.33, cy + 2.28, 1.42), 1.1, (-math.pi / 2 - 0.5, 0.0, 0.7), 'tarcza_n')
     rock('bazalt', (cx - 9.6, cy + 2.6, 0.6), (1.4, 1.1, 1.2), 1250, 9)
     round_shield((cx + 1.5, cy + 12.5, 0.25), 1.25, (0.1, 0.0, 2.0), 'tarcza_b', scorch=True)
     # a sword stuck in the ash, a broken spear, a helmet, a lantern post knocked askew
-    sx, sy = cx + 7.0, cy - 3.5
-    beam('stal', (sx, sy, -0.3), (sx + 0.2, sy, 2.4), 0.08, 0.3)
-    beam('metal', (sx + 0.16, sy - 0.55, 2.35), (sx + 0.17, sy + 0.55, 2.35), 0.16)
-    beam('skora', (sx + 0.17, sy, 2.4), (sx + 0.22, sy, 3.2), 0.16)
+    # (lying: a sword stuck upright by its point reads as a cross)
+    sx, sy = cx + 5.5, cy - 4.5
+    beam('stal', (sx, sy, 0.16), (sx + 2.3, sy + 1.2, 0.2), 0.08, 0.3)
+    beam('metal', (sx - 0.24, sy + 0.46, 0.2), (sx + 0.24, sy - 0.46, 0.2), 0.16)
+    beam('skora', (sx, sy, 0.18), (sx - 0.75, sy - 0.4, 0.2), 0.16)
     pole('drewno', (cx - 3.0, cy - 7.0, 0.15), (cx + 0.6, cy - 8.2, 0.15), 0.09, 4)
     pole('drewno', (cx + 1.2, cy - 8.5, 0.15), (cx + 3.4, cy - 9.2, 0.25), 0.09, 4)
     pole('stal', (cx + 3.4, cy - 9.2, 0.25), (cx + 4.2, cy - 9.45, 0.28), 0.18, 4, 0.0)
@@ -971,40 +973,86 @@ def camp():
     pole('drewno', (cx - 6.0, cy - 5.5, 0.0), (cx - 6.9, cy - 5.0, 3.8), 0.14, 4)
     box('metal', (cx - 6.6, cy - 5.6, 3.25), (0.55, 0.55, 0.7), (0.2, -0.25, 0))
     # scales and claw marks: the wyverns came down here
-    for k in range(10):
+    for k in range(7):
         a = rr.uniform(0, 6.28)
-        d = rr.uniform(2, 14)
-        scale_((cx + 3 + d * math.cos(a), cy + 2 + d * math.sin(a), 0.03), rr.uniform(0, 6.28), rr.uniform(0.9, 1.4))
-    for k in range(3):
-        a0 = Vector((cx + 11.0 + k * 0.9, cy + 9.0 - k * 0.3, 0.03))
-        beam('wegiel', a0, a0 + Vector((2.6, -3.0, 0.0)), 0.05, 0.3)
+        d = rr.uniform(3, 11)
+        scale_((cx - 1 + d * math.cos(a), cy + 1 + d * math.sin(a), 0.03), rr.uniform(0, 6.28), rr.uniform(0.9, 1.4))
+    K.claws((cx + 9.5, cy + 1.6, 0.0), -0.9, 6.5, 811, 'spalone2', 'popiol2', 4, 1.0)
+
+
+def stumps(items, seed):
+    """A group of broken columns standing side by side on the ground: (x, y, height) each, clawed and scorched"""
+    rr = random.Random(seed)
+    for k, (x, y, h) in enumerate(items):
+        tilt = (rr.uniform(-0.45, 0.45), rr.uniform(-0.45, 0.45)) if k % 3 else (0.0, 0.0)
+        stacked(x, y, 0.0, h, rr.uniform(1.8, 2.1), 0.25 + rr.uniform(-0.06, 0.06), (rr.uniform(-0.3, 0.3), rr.uniform(-0.3, 0.3)), rr,
+                ('bazalt', 'bazalt3', 'bazalt2', 'bazalt_r')[k % 4], cap=tilt == (0.0, 0.0), tilt=tilt, worn=0.25)
+
+
+def horn(pts, r):
+    """a great shed horn, ringed, pale where it broke off"""
+    P, q = [], []
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        for t in (0.0, 0.5):
+            f = (i + t) / (len(pts) - 1)
+            P.append(Vector(a).lerp(Vector(b), t))
+            q.append(r * (1 - f) ** 0.8 * (1.0 if t else 0.86))
+    K.tube('rog', P + [Vector(pts[-1])], q + [0.03], 6)
+    d = (P[0] - P[1]).normalized()
+    K.tube('kosc2', [P[0] - d * 0.05, P[0] + d * 0.4], [r * 0.8, r * 0.55], 6)
 
 
 def base_props():
     global GROUP
     GROUP = 'kosci'
-    ribcage((42.0, -16.0, 0.0), 2.4, 9.0, 61, 1.3)
-    bone_pile((26.0, -46.0, 0.0), 5, 63)
-    bone_pile((-42.0, -20.0, 0.0), 5, 65)
+    # the Elite's place (-4, -40.8, r 18.4) and the plaza (29, -40.5, r 14) stay free; the things stand on their rims
+    K.ribs((-15.0, -63.6, 0.0), 0.22, 13.0, 6.4, 61, pairs=7, broken=(2,))
+    K.drake_skull((-2.9, -64.0, 0.0), 2.2, 1.75)
+    K.ribs((41.5, -63.0, 0.0), 1.95, 12.0, 7.4, 62, pairs=6, broken=(1,))
+    K.drake_skull((42.2, -53.6, 0.0), -0.9, 1.35)
+    bone_pile((-42.0, -20.0, 0.0), 4, 65)
+    # (against the columns below; no collision, as the ribs)
+    horn([(6.3, -58.0, 0.72), (7.6, -56.9, 0.85), (9.1, -56.3, 1.35), (10.6, -56.2, 2.2), (11.8, -56.7, 3.3), (12.3, -57.5, 4.6)], 0.95)
     GROUP = 'rekwizyty'
     rr = random.Random(77)
+    s = 3.35
+    stumps([(-29.5, -51.0, 5.2), (-29.5 + s * 0.97, -51.0 - s * 0.6, 3.4), (-29.5 + s * 0.05, -51.0 - s * 1.05, 6.8), (-33.2, -52.6, 2.4),
+            (-25.6, -55.9, 1.5)], 821)
+    stumps([(54.0, -57.5, 17.5), (54.0 + s * 0.97, -57.5 - s * 0.6, 12.5), (54.0 + s * 0.05, -57.5 - s * 1.05, 14.5),
+            (54.0 + s * 0.92, -57.5 + s * 0.45, 9.5), (54.0 - s * 0.05, -57.5 + s * 1.02, 6.8), (54.0 - s * 0.95, -57.5 + s * 0.55, 3.6),
+            (54.0 - s * 0.92, -57.5 - s * 0.5, 8.6), (54.0 - s * 0.9, -57.5 - s * 1.5, 3.0), (54.0 - s * 1.9, -57.5, 1.8)], 822)
+    # between the Elite's circle and the way in: columns broken and burnt by the fights
+    stumps([(10.9, -59.6, 8.8), (10.9 - s * 0.97, -59.6 - s * 0.6, 5.4), (10.9 + s * 0.03, -59.6 - s * 1.05, 6.9), (10.9 + s * 0.98, -59.6 - s * 0.52, 5.0)], 823)
+    pole('bazalt_r', (-24.0, -58.5, 0.9), (-21.6, -55.8, 1.0), 1.25, 6, roll=0.52)
+    # burnt ground and gouges of the fight, flat under the feet
+    for k in range(16):
+        cx, cy, q = ((-9.0, -46.0, 5.0), (9.5, -36.5, 3.6), (33.0, -44.0, 4.4), (-2.5, -55.5, 3.6))[k % 4]
+        a, d = rr.uniform(0, 6.28), q * rr.uniform(0.35, 1.15)
+        w = rr.uniform(0.3, 0.6)
+        rock(rr.choice(('bazalt3', 'rysa', 'bazalt_r')), (cx + d * math.cos(a), cy + d * math.sin(a), w * 0.3), (w * 1.2, w, w * 0.8), 860 + k, 7)
+    K.scorch((-9.0, -46.0, 0.0), 5.4, 831, 'spalone', 'spalone2', 1.5, 0.3)
+    K.scorch((9.5, -36.5, 0.0), 3.6, 832, 'spalone', None, 1.4, -0.5)
+    K.scorch((33.0, -44.0, 0.0), 4.2, 833, 'spalone', 'spalone2', 1.3, 1.1)
+    K.scorch((9.5, -59.5, 0.0), 5.2, 835, 'spalone', 'spalone2', 1.35, 0.5)
+    K.scorch((-2.5, -55.5, 0.0), 3.4, 834, 'spalone', None, 1.5, 0.1)
+    for k, (x, y, a, L, n) in enumerate(((3.0, -45.5, 0.55, 8.0, 4), (-14.0, -36.0, -0.5, 6.5, 3), (24.0, -36.5, 2.3, 7.0, 4),
+                                         (36.5, -36.5, 0.9, 5.5, 3), (-3.5, -51.5, 0.1, 6.0, 3))):
+        K.claws((x, y, 0.0), a, L, 840 + k, 'spalone2', 'popiol2', n, 1.05)
     # shed scales over the base and the mesa (they fall when the wyverns dive)
-    for k in range(26):
-        if k < 16:
-            x, y, z = rr.uniform(-40, 40), rr.uniform(-50, -24), 0.03
+    for k in range(22):
+        if k < 15:
+            x, y, z = rr.uniform(-38, 40), rr.uniform(-52, -27), 0.03
         else:
             t = rr.uniform(0, 6.28)
             px, py = sup(18, 13, t)
             x, y, z = px * rr.uniform(0, 1), PCY + py * rr.uniform(0, 1), PTOP + 0.03
         scale_((x, y, z), rr.uniform(0, 6.28), rr.uniform(0.9, 1.5))
     # ash drifts along the edges of the base (the middle stays open)
-    for k, (x, y, a) in enumerate(((-44, -50, 0.3), (14, -54, 0.0), (48, -50, 0.6), (-62, -26, 1.2), (64, -26, 1.8),
-                                   (-18, -26, 0.2), (30, -30, 2.2))):
-        drift((x, y, 0.0), rr.uniform(4, 6.5), rr.uniform(2.2, 3.2), rr.uniform(0.8, 1.4), 1400 + k, a)
+    for k, (x, y, a) in enumerate(((-44, -50, 0.3), (-62, -26, 1.2), (64, -26, 1.8), (-36, -56, 0.5))):
+        drift((x, y, 0.0), rr.uniform(4, 6), rr.uniform(2.2, 3.0), rr.uniform(0.8, 1.2), 1400 + k, a, 'popiol2')
     # a few long glowing cracks across the open base (they lead the eye to the ramp)
     crack((-12.0, -40.0), 0.25, 14, 1501, 0.5)
     crack((14.0, -48.0), 1.9, 12, 1502, 0.45)
-    crack((6.0, -30.0), -0.5, 10, 1503, 0.4)
     LIGHTS.append((Vector((-6.0, -38.0, 1.0)), 160.0, (1.0, 0.4, 0.1)))
 
 
@@ -1014,8 +1062,8 @@ def layout():
     ramp()
     camp()
     base_props()
-    vent('komin_1', (-8.0, -32.0, 0.0), 1.0, 1601)
-    vent('komin_2', (26.0, -38.0, 0.0), 0.8, 1602)
+    vent('komin_1', (12.5, -26.6, 0.0), 0.9, 1601)
+    vent('komin_2', (47.5, -45.4, 0.0), 1.0, 1602)
     vent('komin_3', (-44.0, -4.0, 0.0), 1.1, 1603)
     vent('komin_4', (-13.0, 28.0, PTOP), 0.8, 1604)
     vent('komin_5', (46.0, 24.0, 0.0), 0.9, 1605)
@@ -1039,17 +1087,17 @@ def layout():
     l3 = ledge('polka_3', (49.5, 4.0, 19.0), math.radians(95), 5.5, 3.6, 23)
     # nests: the brood nest on the mesa, crag tops, ledges
     nest('gniazdo_legowe', (-4.0, 22.0, PTOP), 8.0, 101, eggs=('whole', 'hatching', 'whole', 'hatched', 'whole'),
-         bones=4, loot=2, layers=3, under=0.2, egg_s=1.4)
-    nest('gniazdo_turnia_1', t1 - Vector((0, 0, 0.6)), 6.0, 102, eggs=('whole', 'hatched'), bones=3, loot=1)
+         bones=5, loot=2, under=0.2, egg_s=1.35, strands=6)
+    nest('gniazdo_turnia_1', t1 - Vector((0, 0, 0.6)), 6.0, 102, eggs=('whole',), bones=3, loot=1)
     nest('gniazdo_turnia_2', t2 - Vector((0, 0, 0.6)), 5.2, 103, eggs=('whole',), bones=2)
-    nest('gniazdo_turnia_3', t3 - Vector((0, 0, 0.6)), 5.4, 104, eggs=('hatching', 'whole'), bones=3, loot=1)
+    nest('gniazdo_turnia_3', t3 - Vector((0, 0, 0.6)), 5.4, 104, eggs=('hatching',), bones=3, loot=1)
     nest('gniazdo_turnia_4', t4 - Vector((0, 0, 0.6)), 4.4, 105, bones=2, loot=1)
     nest('gniazdo_turnia_5', t5 - Vector((0, 0, 0.6)), 4.8, 106, eggs=('hatched',), bones=2)
     nest('gniazdo_turnia_7', t7 - Vector((0, 0, 0.6)), 4.4, 107, eggs=('whole',), bones=2)
     nest('gniazdo_turnia_10', t10 - Vector((0, 0, 0.6)), 4.0, 108, bones=2, loot=1)
-    nest('gniazdo_polka_1', l1, 3.2, 109, eggs=('whole',), bones=1, layers=2, under=0.4)
-    nest('gniazdo_polka_3', l3, 3.0, 110, bones=1, loot=1, layers=2, under=0.4)
-    nest('gniazdo_turnia_6', t6 - Vector((0, 0, 0.6)), 3.6, 111, bones=1, layers=2)
+    nest('gniazdo_polka_1', l1, 3.2, 109, eggs=('whole',), bones=1, under=0.4, strands=3)
+    nest('gniazdo_polka_3', l3, 3.0, 110, bones=1, loot=1, under=0.4, strands=3)
+    nest('gniazdo_turnia_6', t6 - Vector((0, 0, 0.6)), 3.6, 111, bones=1, strands=3)
     return dict(t1=t1, t2=t2, t3=t3, t4=t4, t5=t5, t6=t6, t7=t7, t10=t10, l1=l1, l2=l2, l3=l3)
 
 
@@ -1092,7 +1140,8 @@ def figure(fx, fy, z0, yaw=0.0):
     C = Vector((fx, fy, z0))
 
     def bx(m, x0, x1, y0, y1, z_0, z_1):
-        hull(m, [C + R @ Vector((x, y, z)) for x in (x0, x1) for y in (y0, y1) for z in (z_0, z_1)])
+        # (a player of 5 studs in the game's scale of the model, 1.33)
+        hull('c_red', [C + R @ (Vector((x, y, z)) / 1.33) for x in (x0, x1) for y in (y0, y1) for z in (z_0, z_1)])
     bx('c_man', -0.55, -0.05, -0.3, 0.3, 0, 2.2)
     bx('c_man', 0.05, 0.55, -0.3, 0.3, 0, 2.2)
     bx('c_man2', -0.65, 0.65, -0.38, 0.38, 2.2, 4.0)
@@ -1119,7 +1168,7 @@ def context_scene():
     rr = random.Random(7)
     boxr('c_ash', -1200, 1200, -1200, 1200, -1.0, -0.02)
     # the road (pale trodden ash) from -Y to the ramp foot
-    pts = [(10, -420), (16, -160), (24, -90), (32, -55), (38, -32), (41, -27)]
+    pts = [(10, -420), (16, -160)]
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         d = Vector((x1 - x0, y1 - y0, 0)).normalized()
         sd = Vector((-d.y, d.x, 0)) * 3.8
@@ -1128,7 +1177,7 @@ def context_scene():
     for k in range(110):
         x = rr.uniform(-200, 200)
         y = rr.uniform(-240, 200)
-        if abs(x) < 72 and -58 < y < 70:
+        if abs(x) < 76 and -110 < y < 76:
             continue
         p = Vector((x, y, 0.0))
         for j in range(rr.randint(2, 4)):
@@ -1186,9 +1235,10 @@ def context_scene():
                                                       ((48.0, -18.0, 40.0), 1.9, 0.0, 10.0, -0.3),
                                                       ((-20.0, -22.0, 22.0), 2.4, -0.45, 12.0, 0.2))):
         wyvern(c, yaw, pitch, span, 4000 + k, flap=0.28 if k % 2 else -0.08, bank=bank)
-    figure(37.5, -27.5, 0.0, 0.4)
-    figure(-7.0, 12.0, PTOP, 0.5)
-    figure(-4.0, -38.0, 0.0, -0.2)
+    figure(20.0, -72.0, 0.0, 0.1)
+    figure(2.0, 11.0, PTOP, 0.5)
+    figure(-4.0, -40.8, 0.0, 1.2)
+    figure(-8.0, -15.6, 7.8, 1.4)
 
 
 # ---------------------------------------------------------------- materials, objects, export, render
@@ -1220,6 +1270,7 @@ def build_group(g, items, coll):
             try:
                 nf = out.faces.new([mp[v] for v in f.verts])
                 nf.material_index = mi
+                nf.smooth = mname in SMOOTH
             except ValueError:
                 pass
         b.free()
@@ -1313,7 +1364,7 @@ def render_all():
     sc.render.resolution_percentage = int(arg('--pct', '100'))
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
-    sc.view_settings.exposure = float(arg('--exp', '0.4'))
+    sc.view_settings.exposure = float(arg('--exp', '0.7'))
     setup_world()
     tweak_materials()
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
@@ -1339,26 +1390,19 @@ def render_all():
     sc.collection.objects.link(cam)
     sc.camera = cam
     shots = [
-        ((14.0, -128.0, 20.0), (2.0, 10.0, 19.0), 24, 'PERSP'),            # (1) approach along the road
-        ((104.0, -104.0, 88.0), (0.0, 4.0, 12.0), 27, 'PERSP'),            # (2) 3/4 game camera from above
-        ((5.0, 2.0, PTOP + 4.8), (-6.0, 30.0, PTOP + 8.5), 18, 'PERSP'),  # (3) player eye on the mesa
-        ((0.0, 6.0, 300.0), (0.0, 6.0, 0.0), 150.0, 'ORTHO'),               # (4) top-down plan for the montage
+        ((24.0, -98.0, 13.0), (-3.0, 4.0, 14.0), 22, 'PERSP'),               # (1) the way in
+        ((9.0, 3.5, PTOP + 5.5), (-7.0, 27.0, PTOP + 6.0), 18, 'PERSP'),    # (2) the mother's nest on the mesa
+        ((-24.0, -34.0, 9.0), (18.0, -53.0, 1.5), 18, 'PERSP'),             # (3) the Elite's place
+        ((66.0, -88.0, 72.0), (0.0, 0.0, 6.0), 26, 'PERSP'),                # (4) from above
     ]
     only = [int(c) for c in arg('--shots', '1234')]
     for i, (loc, tgt, lens, kind) in enumerate(shots, 1):
         if i not in only:
             continue
         cam.location = loc
-        if kind == 'ORTHO':
-            cam.data.type = 'ORTHO'
-            cam.data.ortho_scale = lens
-            cam.rotation_euler = (0, 0, 0)
-            sc.render.resolution_x, sc.render.resolution_y = 800, 800
-        else:
-            cam.data.type = 'PERSP'
-            cam.data.lens = lens
-            look_at(cam, tgt)
-            sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+        cam.data.lens = lens
+        look_at(cam, tgt)
+        sc.render.resolution_x, sc.render.resolution_y = (1280, 800) if i == 1 else (1000, 660)
         cam.data.clip_end = 4000
         sc.render.filepath = os.path.join(HERE, '%s_%d.png' % (VER, i))
         bpy.ops.render.render(write_still=True)

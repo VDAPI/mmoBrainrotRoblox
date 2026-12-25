@@ -45,9 +45,10 @@ function SignSpots.offset(x: number, z: number, rot: number, lx: number, lz: num
 	return x + lx * c + lz * s, z - lx * s + lz * c
 end
 
--- The sign of a cave entrance (its spot and facing as in Data/Areas caves).
-function SignSpots.caveSign(entrance: { x: number, z: number, rot: number }): Spot
-	local x, z = SignSpots.offset(entrance.x, entrance.z, entrance.rot, SignSpots.CAVE_SIGN.x, SignSpots.CAVE_SIGN.z)
+-- The sign of a cave entrance (its spot and facing as in Data/Areas caves; `sign`: its own place in the entrance's frame).
+function SignSpots.caveSign(entrance: { x: number, z: number, rot: number, sign: { x: number, z: number }? }): Spot
+	local at = entrance.sign or SignSpots.CAVE_SIGN
+	local x, z = SignSpots.offset(entrance.x, entrance.z, entrance.rot, at.x, at.z)
 	return { x = x, z = z, rot = entrance.rot + 180 }
 end
 

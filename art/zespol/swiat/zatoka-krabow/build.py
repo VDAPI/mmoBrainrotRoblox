@@ -65,7 +65,7 @@ PAL = {
     'pal': '#5E4A3A', 'mokry': '#2F332B', 'dryf': '#A79D8D', 'dryf2': '#8A8072', 'kadlub': '#5A3D28',
     'kadlub2': '#43301F', 'pas': '#2F4652',
     # fishing gear, camp
-    'lina': '#A8926A', 'siec': '#56625A', 'korek': '#C78E4A', 'plotno': '#CFC2A2', 'plotno2': '#B3A584', 'worek': '#B9A27A',
+    'lina': '#A8926A', 'siec': '#56625A', 'korek': '#C78E4A', 'plotno': '#CFC2A2', 'plotno2': '#B3A584', 'sloj': '#C9A574', 'perla': '#E6E2D6', 'worek': '#B9A27A',
     'metal': '#1E1E22', 'sadza': '#2A2420', 'szczelina': '#1A1612', 'czerwien': '#8C3A2A',
     # crabs (empty shells, molts), shells, bones
     'pancerz': '#B8613E', 'pancerz2': '#D59A6A', 'pancerz_c': '#6E3324', 'pancerz_b': '#D9C2A2',
@@ -603,6 +603,10 @@ CLIFF_R = [(3, -55), (21, -52), (37, -44), (50, -29), (57, -9), (58, 11), (55, 2
 MASK = [(-75, 52), (-60, 33)] + CLIFF_L + [(-12, -70), (0, -70)] + CLIFF_R + [(62, 28), (75, 52)]
 
 
+# v02: the sand runs on under the gully's boulders, so no edge of the sheet shows beside the way in
+SANDS = [(-75, 52), (-60, 33)] + CLIFF_L[:-1] + [(-18, -55), (-16, -70), (4, -70), (5, -55)] + CLIFF_R[1:] + [(62, 28), (75, 52)]
+
+
 def inside(pt, poly):
     x, y = pt
     c = False
@@ -877,8 +881,9 @@ def mound(x, y, r, seed, n=26, h=1.6):
         shell((x + d * math.cos(a), y + d * math.sin(a), gz(x + d * math.cos(a), y + d * math.sin(a)) + 0.02), rr, rr.uniform(0.8, 1.2))
 
 
-def molt(c, rz, s=1.0, m='pancerz', m2='pancerz2', flip=False, seed=1, tilt=0.0):
-    """Empty crab shell (moult) lying on the sand: carapace, eye stalks, eight bent legs, two big claws."""
+def molt(c, rz, s=1.0, m='pancerz', m2='pancerz2', flip=False, seed=1, tilt=0.0, joined=False):
+    """Empty crab shell (moult) lying on the sand: carapace, eye stalks, eight bent legs, two big claws. joined (v02's
+    great one, seen from close by): the upper arm runs from well inside the shell into the middle of the hand."""
     rr = random.Random(seed)
     x, y, z = c
     with local((x, y, z), rz, s, rx=(math.pi if flip else tilt)):
@@ -889,7 +894,7 @@ def molt(c, rz, s=1.0, m='pancerz', m2='pancerz2', flip=False, seed=1, tilt=0.0)
             hull('pancerz_c', [(sx * 2.45, -0.3, zc + 0.1), (sx * 2.95, -0.1, zc + 0.35), (sx * 2.5, 0.25, zc + 0.15), (sx * 2.6, -0.05, zc + 0.5)])
         if not flip:
             for sx in (-0.5, 0.5):
-                beam('pancerz_c', (sx, -1.55, 0.9), (sx * 1.3, -2.1, 1.55), 0.18)
+                beam('pancerz_c', (sx, -1.55, 0.9) if not joined else (sx * 0.9, -1.4, 0.75), (sx * 1.3, -2.1, 1.55), 0.18)
                 ell('pancerz_c', (sx * 1.3, -2.1, 1.6), (0.22, 0.22, 0.22), 5, 3)
         for sx in (-1, 1):
             for i in range(4):
@@ -901,7 +906,20 @@ def molt(c, rz, s=1.0, m='pancerz', m2='pancerz2', flip=False, seed=1, tilt=0.0)
                 beam(m2 if i % 2 else m, k, f, 0.24)
             # claw: upper arm, a big swollen hand, fixed and movable fingers (open)
             e = Vector((sx * 2.8, -2.3, zc + 0.35))
-            beam(m, (sx * 1.4, -1.5, zc), e, 0.5)
+            if joined:
+                beam(m, (sx * 1.1, -1.0, zc), e, 0.62)
+                beam(m, (e.x - sx * 0.25, e.y + 0.18, e.z - 0.05), (e.x + sx * 0.12, e.y - 1.0, e.z + 0.05), 0.6)
+                ell(m2, (e.x, e.y, e.z), (0.42, 0.42, 0.4), 6, 4)      # the elbow
+                c = Vector((e.x + sx * 0.12, e.y - 1.25, e.z + 0.05))        # the swollen hand, its two fingers rooted in it
+                ell(m, c, (0.74, 1.05, 0.55), 7, 5, (0, 0, sx * 0.12))
+                for (bx, bz, br), tips in (((0.34, -0.12, 0.34), ((0.62, -1.35, -0.1), (0.2, -2.15, 0.0))),
+                                           ((-0.3, 0.2, 0.3), ((-0.72, -1.1, 0.5), (-0.38, -2.0, 0.55)))):
+                    a0, a1, a2 = (c + Vector((sx * q[0], q[1], q[2])) for q in ((bx, -0.45, bz), *tips))
+                    log('pancerz_c', a0, a1, br, 5, br * 0.72)
+                    log('pancerz_c', a1 + (a0 - a1).normalized() * 0.1, a2, br * 0.72, 5, 0.05)
+                continue
+            else:
+                beam(m, (sx * 1.4, -1.5, zc), e, 0.5)
             hull(m, [(e.x + sx * 0.1, e.y - 0.2, e.z - 0.1), (e.x + sx * 0.4, e.y - 2.1, e.z), (e.x - sx * 0.55, e.y - 1.2, e.z + 0.55),
                      (e.x + sx * 0.75, e.y - 1.1, e.z - 0.35), (e.x - sx * 0.3, e.y - 0.6, e.z - 0.3), (e.x + sx * 0.6, e.y - 0.5, e.z + 0.45)])
             hull('pancerz_c', [(e.x + sx * 0.35, e.y - 1.9, e.z - 0.2), (e.x + sx * 0.6, e.y - 1.9, e.z + 0.25), (e.x + sx * 0.1, e.y - 3.3, e.z)])
@@ -920,6 +938,9 @@ def fish_bones(c, rz, s=1.0):
                 beam('kosc', (0, yy, 0.02), (sx * 0.7 * (1 - abs(i - 1.5) * 0.15), yy - 0.35, 0.05), 0.06)
 
 
+SHELL = (-2.2, -28.0)      # v02: the great empty shell (v01: (-3, -30)); the kit's collision reads it
+
+
 def crab_ground():
     setg('nory')
     for i, (x, y, r, rz) in enumerate(((-24, -31, 4.6, 0.4), (9, -40, 4.2, -0.2), (-41, -21, 4.0, 0.9), (31, -27, 3.6, -0.7),
@@ -927,17 +948,26 @@ def crab_ground():
         burrow(x, y, r, rz, 60 + i)
     setg('muszle')
     mound(-46, -33, 4.8, 71, 30, 1.9)
-    mound(-13, -46, 4.0, 72, 24)
+    if VER == 'v01':
+        mound(-13, -46, 4.0, 72, 24)
+    else:                              # v02: out of the gully's mouth, against the cliff on its east side
+        mound(14.6, -47.4, 3.0, 72, 18, 1.3)
     mound(16, -11, 3.4, 73, 18, 1.2)
     mound(41, -39, 3.6, 74, 22, 1.5)
     mound(-22, -3, 2.6, 75, 12, 0.9)
     # the great empty shell of an old crab on the open sand (landmark of the cove), smaller moults around
-    molt((-3.0, -30.0, gz(-3, -30) - 0.6), 0.5, 2.3, 'pancerz_b', 'muszla', seed=81, tilt=0.08)
-    ell('piasek2', (-0.5, -29.0, gz(-3, -30) - 0.3), (3.6, 2.2, 0.9), 7, 3, (0, 0, 0.5))      # sand drifted over one side
-    molt((26.0, -6.0, gz(26, -6) + 0.05), -2.2, 1.0, 'pancerz_b', 'pancerz2', flip=True, seed=82)
-    molt((-34.0, -8.0, gz(-34, -8) - 0.1), 2.6, 1.1, seed=83)
-    molt((36.0, -33.0, gz(36, -33) - 0.1), 1.0, 0.8, 'pancerz_b', 'pancerz2', seed=84)
-    molt((-52.0, -14.0, gz(-52, -14) - 0.1), -0.8, 0.9, 'pancerz_b', 'pancerz2', flip=True, seed=85)
+    if VER == 'v01':
+        molt((-3.0, -30.0, gz(-3, -30) - 0.6), 0.5, 2.3, 'pancerz_b', 'muszla', seed=81, tilt=0.08)
+    else:                              # v02: 0.6 higher and level: the claws and the front legs over the sand; turned so
+                                       # that no claw lies in the gully's mouth nor on the burrow (9, -40)
+        molt((*SHELL, gz(*SHELL) - 0.02), 0.9, 2.3, 'pancerz_b', 'muszla', seed=81, tilt=-0.03, joined=True)
+    sx, sy = (-0.5, -29.0) if VER == 'v01' else (SHELL[0] + 2.0, SHELL[1] + 1.8)
+    ell('piasek2', (sx, sy, gz(-3, -30) - 0.3), (3.6, 2.2, 0.9), 7, 3, (0, 0, 0.5))      # sand drifted over one side
+    mx = 26.0 if VER == 'v01' else 29.0                        # v02: clear of the jetty's planks
+    molt((mx, -6.0, gz(mx, -6) + 0.05), -2.2, 1.0, 'pancerz_b', 'pancerz2', flip=True, seed=82, joined=VER != 'v01')
+    molt((-34.0, -8.0, gz(-34, -8) - 0.1), 2.6, 1.1, seed=83, joined=VER != 'v01')
+    molt((36.0, -33.0, gz(36, -33) - 0.1), 1.0, 0.8, 'pancerz_b', 'pancerz2', seed=84, joined=VER != 'v01')
+    molt((-52.0, -14.0, gz(-52, -14) - 0.1), -0.8, 0.9, 'pancerz_b', 'pancerz2', flip=True, seed=85, joined=VER != 'v01')
     rr = random.Random(90)
     for (x, y) in ((-16, -22), (4, -22), (18, -30), (-38, -36), (-28, -14), (12, -50), (30, -14), (-8, -6)):
         fish_bones((x, y, gz(x, y)), rr.uniform(0, 6.28), rr.uniform(0.8, 1.3))
@@ -1198,6 +1228,10 @@ def jetty():
 
 
 # ================================================================ driftwood and kelp
+TRUNK_V01 = ((-13.0, -43.5), (0.0, -47.0))
+TRUNK = ((-24.0, -45.9), (-12.8, -51.0))      # the big uprooted trunk: its root end, its tip (the kit's collision reads it)
+
+
 def driftwood():
     setg('drewno')
     rr = random.Random(151)
@@ -1214,16 +1248,21 @@ def driftwood():
         q = p0.lerp(p1, 0.6)
         beam('dryf', q, q + side * 1.8 + d.normalized() * 1.4 + Vector((0, 0, 0.9)), r * 0.35)
     # the big uprooted trunk at the back of the beach, roots fanned like a crab's legs
-    x, y = -6.0, -46.0
-    z = gz(x, y)
-    p0, p1 = Vector((x - 7, y + 2.5, z + 0.9)), Vector((x + 6, y - 1.0, z + 0.7))
+    # (v02: along the cliff west of the gully's mouth, the way in open)
+    (x0, y0), (x1, y1) = TRUNK_V01 if VER == 'v01' else TRUNK
+    z = gz((x0 + x1) / 2, (y0 + y1) / 2) if VER != 'v01' else gz(-6.0, -46.0)
+    p0, p1 = Vector((x0, y0, z + 0.9)), Vector((x1, y1, z + 0.7))
     log('dryf', p0, p1, 1.1, 7, 0.8)
     for k in range(7):
         a = k * 2 * math.pi / 7
         tip = p0 + Vector((-1.2 + 2.2 * math.cos(a) * 0.4, 2.4 * math.sin(a), 2.4 * math.cos(a) + 0.6))
         beam('dryf2', p0, tip, 0.34)
         beam('dryf2', tip, tip + Vector((-0.6, 0.8 * math.sin(a), 0.9 * math.cos(a))), 0.2)
-    beam('dryf', p1.lerp(p0, 0.3), p1.lerp(p0, 0.3) + Vector((0.6, 2.4, 2.0)), 0.3)
+    if VER == 'v01':
+        beam('dryf', p1.lerp(p0, 0.3), p1.lerp(p0, 0.3) + Vector((0.6, 2.4, 2.0)), 0.3)
+    else:                              # the broken stub of a branch, slanting along the trunk
+        q = p1.lerp(p0, 0.3)
+        log('dryf', q, q + Vector((2.0, 0.5, 1.7)), 0.34, 5, 0.18)
 
 
 def kelp():
@@ -1258,7 +1297,7 @@ def kelp():
 
 
 # ================================================================ the sand
-def sand():
+def sand(path=True):
     setg('plaza')
     S = 3.0
     x0, x1, y0, y1 = -66.0, 66.0, -72.0, 51.0
@@ -1267,11 +1306,11 @@ def sand():
     for i in range(nx + 1):
         for j in range(ny + 1):
             x, y = x0 + i * S, y0 + j * S
-            H[i, j] = gz(x, y)
+            H[i, j] = gz(x, y) if path or y > -68.0 else DZ - 0.12      # v02: the sheet's end by the road dips into the ground
     for i in range(nx):
         for j in range(ny):
             cx, cy = x0 + (i + 0.5) * S, y0 + (j + 0.5) * S
-            if not inside((cx, cy), MASK):
+            if not inside((cx, cy), MASK if path else SANDS):
                 continue
             q = [(x0 + i * S, y0 + j * S, H[i, j]), (x0 + (i + 1) * S, y0 + j * S, H[i + 1, j]),
                  (x0 + (i + 1) * S, y0 + (j + 1) * S, H[i + 1, j + 1]), (x0 + i * S, y0 + (j + 1) * S, H[i, j + 1])]
@@ -1287,6 +1326,8 @@ def sand():
                 m = 'piasek2' if math.sin(cx * 0.09 + 1.3) * math.sin(cy * 0.11 - 0.4) + 0.3 * math.sin(cx * 0.31 + cy * 0.27) > 0.45 else 'piasek'
             b = bm(m)
             b.faces.new([b.verts.new(p) for p in q])
+    if not path:      # v02: the terrain's dune covers it
+        return
     # the sand path in through the gully: a trodden strip
     pts = [(-6.0, -71.0), (-5.0, -60.0), (-3.0, -52.0), (0.0, -46.0)]
     for k in range(len(pts) - 1):
@@ -1311,6 +1352,678 @@ def build_all():
     jetty()
     driftwood()
     kelp()
+
+
+# ================================================================ v02: natural rock, the sandbar's rim
+# (2026-12-24, critics 64: a blocky arch, thin square green caps, a sandbar without interest.) The cliffs are now one
+# broken rock face with ledges, clefts and turf that sags over the lip and falls away behind; the arch is five huge
+# boulders; the stacks are worn by the water; round the Elite's sandbar (its circle at (-8, 18), r 17, stays free) an old
+# ship's ribs, three giant shells, weed. Everything else, the layout and the origin are v01's.
+PAL.update({'sosna': '#2C4B38', 'sosna2': '#3A5C42'})
+ROCKS = ('skala', 'skala', 'skala2', 'skala3')
+ELITE = (-8.0, 18.0, 17.0)
+
+
+def tri(m, a, b_, c):
+    b = bm(m)
+    b.faces.new([b.verts.new(X() @ Vector(p)) for p in (a, b_, c)])
+
+
+TOPS = []       # the last `crag`'s facets as rings of points (`sod` lays its turf on them)
+CRAGS = []      # every boulder laid by `crag`: (group, centre, half sizes, turn); the kit's collision reads it
+
+
+def crag(c, s, seed, n=20, rot=(0, 0, 0), mats=ROCKS, sq=0.7, floor=None, wet=0.8, light='skala3', cut=None):
+    """One huge angular boulder: a squarish hull whose facets take their tone from where they look (light tops, dark wet
+    feet). floor: nothing under this height."""
+    rr = random.Random(seed)
+    M = X() @ mtx(c, rot)
+    CRAGS.append((G, tuple(M.translation), tuple(s), rot[2]))
+    pts = []
+    f = lambda v: math.copysign(abs(v) ** sq, v)
+    for i in range(n):
+        z = -1 + 2 * (i + 0.5) / n
+        a = i * 2.39996 + rr.uniform(-0.35, 0.35)
+        rad = math.sqrt(1 - z * z)
+        k = rr.uniform(0.8, 1.06)
+        p = M @ Vector((f(rad * math.cos(a)) * k * s[0], f(rad * math.sin(a)) * k * s[1], f(z) * k * s[2]))
+        if floor is not None and p.z < floor:
+            p.z = floor
+        pts.append(p)
+    b = bmesh.new()
+    r = bmesh.ops.convex_hull(b, input=[b.verts.new(p) for p in pts])
+    junk = list({g for g in r['geom_interior'] + r['geom_unused'] if isinstance(g, bmesh.types.BMVert)})
+    if junk:
+        bmesh.ops.delete(b, geom=junk, context='VERTS')
+    bmesh.ops.dissolve_limit(b, angle_limit=0.12, verts=b.verts, edges=b.edges)
+    bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    TOPS[:] = [([v.co.copy() for v in fc.verts], fc.normal.copy()) for fc in b.faces]
+    for fc in b.faces:
+        q = fc.calc_center_median()
+        if floor is not None and fc.normal.z < -0.9 and q.z < floor + 0.05:
+            continue
+        m = 'skala_m' if q.z < wet and 'skala' in mats else light if light and fc.normal.z > 0.55 else rr.choice(mats)
+        t = bm(m)
+        t.faces.new([t.verts.new(v.co) for v in fc.verts])
+    b.free()
+
+
+def turf(c, r, z, seed, n=10, ry=None, rise=0.9, hang=1.6, rag=(0.82, 1.12)):
+    """A cap of turf on a rock's top: a low uneven hump whose ragged edge hangs over the sides."""
+    rr = random.Random(seed)
+    ry = ry or r
+    x, y = c
+    top = (x + rr.uniform(-0.2, 0.2) * r, y + rr.uniform(-0.2, 0.2) * ry, z + rise)
+    a0 = rr.uniform(0, 1)
+    ring, low = [], []
+    for i in range(n):
+        a = a0 + 2 * math.pi * i / n
+        k = rr.uniform(*rag)
+        ring.append((x + r * k * math.cos(a), y + ry * k * math.sin(a), z + rr.uniform(-0.1, 0.35)))
+        k *= 1.04
+        low.append((x + r * k * math.cos(a), y + ry * k * math.sin(a), z - hang * rr.uniform(0.25, 1.0)))
+    for i in range(n):
+        j = (i + 1) % n
+        tri('murawa' if rr.random() < 0.6 else 'murawa2', ring[i], ring[j], top)
+        quad('murawa2', low[i], low[j], ring[j], ring[i])
+
+
+def sod(r, seed, n=9, rag=(0.55, 1.1), steep=0.5, c=None):
+    """Turf grown on the boulder `crag` laid last: its own upward facets cut out by a ragged outline and raised by a hand's
+    breadth, so the green lies on every facet and never bridges a gap; the outline stops where the rock falls away.
+    Returns the top of the turf in its middle."""
+    rr = random.Random(seed)
+    up = [(ps, nn) for ps, nn in TOPS if nn.z > 0.12]
+
+    def ground(x, y):
+        best = None
+        for ps, nn in up:
+            if all((b_.x - a.x) * (y - a.y) - (b_.y - a.y) * (x - a.x) > -1e-6 for a, b_ in zip(ps, ps[1:] + ps[:1])):
+                z = ps[0].z - (nn.x * (x - ps[0].x) + nn.y * (y - ps[0].y)) / nn.z
+                if best is None or z > best[0]:
+                    best = (z, nn.z)
+        return best
+
+    if c is None:           # the middle of the boulder's flat top
+        w = [(sum(ps, Vector()) / len(ps), sum(((ps[i] - ps[0]).cross(ps[i + 1] - ps[0]).length for i in range(1, len(ps) - 1))))
+             for ps, nn in up if nn.z > 0.6]
+        if not w:
+            return None
+        c = sum((q * k for q, k in w), Vector()) / sum(k for _, k in w)
+    ox, oy = c[0], c[1]
+    ring, thick = [], rr.uniform(0.2, 0.28)
+    b = bmesh.new()
+    a0 = rr.uniform(0, 1)
+    for i in range(n):
+        a = a0 + 2 * math.pi * (i + rr.uniform(-0.2, 0.2)) / n
+        want = r * rr.uniform(*rag)
+        d = 0.3
+        while d < want:
+            g = ground(ox + (d + 0.1) * math.cos(a), oy + (d + 0.1) * math.sin(a))
+            if g is None or g[1] < steep:
+                break
+            d += 0.1
+        if d < want:        # a lip over the edge
+            for k in (0.45, 0.3, 0.15):
+                if ground(ox + (d + k) * math.cos(a), oy + (d + k) * math.sin(a)):
+                    d += k * rr.uniform(0.4, 1.0)
+                    break
+        ring.append((ox + d * math.cos(a), oy + d * math.sin(a)))
+    tone = [rr.choice(('murawa', 'murawa', 'murawa2')) for _ in up]
+    for i in range(n):
+        p, q = ring[i], ring[(i + 1) % n]
+        det = (p[0] - ox) * (q[1] - oy) - (p[1] - oy) * (q[0] - ox)
+        if det < 1e-4:
+            continue
+
+        def bary(v):
+            u = ((v[0] - ox) * (q[1] - oy) - (v[1] - oy) * (q[0] - ox)) / det
+            w = ((p[0] - ox) * (v[1] - oy) - (p[1] - oy) * (v[0] - ox)) / det
+            return u, w, 1 - u - w
+
+        for (ps, nn), m in zip(up, tone):
+            poly = list(ps)
+            for side in range(3):                       # the facet inside this wedge of the outline
+                out = []
+                for a, b_ in zip(poly, poly[1:] + poly[:1]):
+                    fa, fb = bary(a)[side], bary(b_)[side]
+                    if fa >= -1e-7:
+                        out.append(a)
+                    if (fa >= -1e-7) != (fb >= -1e-7):
+                        out.append(a.lerp(b_, fa / (fa - fb)))
+                poly = out
+                if not poly:
+                    break
+            poly = [v for k, v in enumerate(poly) if (v - poly[k - 1]).length > 2e-3]
+            if len(poly) < 3:
+                continue
+            top = [v + Vector((0, 0, thick)) for v in poly]
+            fc = b.faces.new([b.verts.new(v) for v in top])
+            fc.material_index = ('murawa', 'murawa2').index(m)
+            for k in range(len(poly)):                  # the turf's cut edge, down into the rock
+                a, b_ = k, (k + 1) % len(poly)
+                if abs(bary(poly[a])[2]) < 1e-3 and abs(bary(poly[b_])[2]) < 1e-3:
+                    dn = Vector((0, 0, 0.12))
+                    quad('murawa2', poly[a] - dn, poly[b_] - dn, top[b_], top[a])
+    bmesh.ops.remove_doubles(b, verts=b.verts, dist=0.02)
+    bmesh.ops.dissolve_limit(b, angle_limit=0.05, verts=b.verts, edges=b.edges, delimit={'MATERIAL'})
+    for fc in bmesh.ops.triangulate(b, faces=b.faces)['faces']:
+        tri(('murawa', 'murawa2')[fc.material_index], *(v.co for v in fc.verts))
+    b.free()
+    if '--caps' in argv:
+        print('CAP', seed, [round(q, 1) for q in (ox, oy, ground(ox, oy)[0] if ground(ox, oy) else -1)], 'r', round(r, 1))
+    g = ground(ox, oy)
+    return Vector((ox, oy, g[0] + 0.3)) if g else None
+
+
+def tuft(x, y, z, s, seed):
+    """Coarse grass: a few upright blades, seen from both sides."""
+    rr = random.Random(seed)
+    for k in range(5):
+        a = rr.uniform(0, 6.28)
+        dx, dy = 0.28 * s * math.cos(a), 0.28 * s * math.sin(a)
+        tip = (x + rr.uniform(-0.7, 0.7) * s, y + rr.uniform(-0.7, 0.7) * s, z + s * rr.uniform(1.0, 1.7))
+        p, q = (x + dx, y + dy, z), (x - dx, y - dy, z)
+        m = 'murawa' if k % 2 else 'murawa2'
+        tri(m, p, q, tip)
+        tri(m, q, p, tip)
+
+
+def bent_pine(x, y, z, s, lean, seed):
+    """A seaside pine bent by the wind: a crooked trunk, three flat clumps of needles, each
+    sitting on a branch's end or in the clump under it."""
+    rr = random.Random(seed)
+    p = [Vector((x, y, z - 0.6)), Vector((x + 0.5 * lean[0] * s, y + 0.5 * lean[1] * s, z + 3.4 * s)), Vector((x + 2.6 * lean[0] * s, y + 2.6 * lean[1] * s, z + 6.4 * s))]
+    log('pal', p[0], p[1], 0.5 * s, 5, 0.4 * s)
+    log('pal', p[1], p[2], 0.4 * s, 5, 0.22 * s)
+    side = p[1] + Vector((-1.4 * lean[0], -1.4 * lean[1], 1.8)) * s
+    beam('pal', p[1], side, 0.32 * s)
+    up = p[2] + Vector((-1.5 * lean[0], -1.5 * lean[1], 1.0)) * s
+    beam('pal', p[2] - Vector((0, 0, 0.2)) * s, up, 0.26 * s)
+    for k, (q, r) in enumerate(((p[2], 2.8), (up, 2.1), (side, 1.9))):
+        pts = []          # a flat ragged clump round its branch's end
+        for (z0, k0, n) in ((-0.32, 0.55, 5), (0.05, 1.0, 7), (0.62, 0.5, 5)):
+            a0 = rr.uniform(0, 6.28)
+            for i in range(n):
+                a, f = a0 + 2 * math.pi * i / n, k0 * rr.uniform(0.8, 1.12) * r * s
+                pts.append((q.x + f * math.cos(a), q.y + 0.86 * f * math.sin(a), q.z + (z0 + rr.uniform(-0.14, 0.14)) * s))
+        hull('sosna' if k % 2 == 0 else 'sosna2', pts)
+
+
+def cliffs2():
+    """The ring of cliffs as one worn rock face on v01's foot lines: buttresses and clefts, a broken ledge half-way with
+    grass on it, turf sagging over the lip, a grassy back falling to the land outside."""
+    setg('klify')
+    for side, line in ((-1, CLIFF_L), (1, CLIFF_R)):
+        rr = random.Random(211 + side)
+        # the foot line with rounded corners, a column every ~3.4 studs
+        fine = [p for p, _ in walk(line, 1.0)]
+        sm = []
+        for i in range(len(fine)):
+            w = fine[max(0, i - 5):i + 6]
+            sm.append(sum(w, Vector()) / len(w))
+        sm[0], sm[-1] = fine[0], fine[-1]
+        cols = [sm[i] for i in range(0, len(sm), 3)]
+        if (cols[-1] - sm[-1]).length > 1.0:
+            cols.append(sm[-1])
+        n = len(cols)
+        rows, tr = [], []
+        ph = rr.uniform(0, 6)
+        butt = 0.0
+        for i, p in enumerate(cols):
+            t = (cols[min(i + 1, n - 1)] - cols[max(i - 1, 0)]).normalized()
+            nrm = Vector((t.y, -t.x, 0))
+            if nrm.dot(p - Vector((0, -8, 0))) < 0:
+                nrm = -nrm
+            back = max(0.0, min(1.0, (-p.y + 10) / 62.0))
+            e = min(i, n - 1 - i) / 5.0
+            H = (13.0 + 11.0 * back) * (0.86 + 0.13 * math.tanh(2.2 * math.sin(i * 0.47 + ph)) + 0.07 * math.sin(i * 1.3 + 2 * ph)) + rr.uniform(-0.8, 0.8)
+            H *= min(1.0, 0.34 + 0.66 * e)
+            H = max(H, 4.0)
+            if i % 3 == 0:           # buttress or cleft for the next columns
+                butt = rr.choice((-0.8, 0.4, 2.0, 3.4))
+            g = min(gz(p.x, p.y), 3.0) - 1.4
+            lh = rr.uniform(0.44, 0.6)
+            prof = [(-0.5, 0.0), (0.1, 0.17), (0.7, 0.36), (1.0, lh), (3.0 + rr.uniform(0, 1.0), lh + 0.05), (3.4, 0.8), (4.2, 1.0)]
+            col = []
+            for k, (o, f) in enumerate(prof):
+                oo = o + butt * (0.55 if k == 0 else 1.0) * (0.6 if k > 3 else 1.0) + rr.uniform(-0.55, 0.55)
+                oo = max(oo, -0.9)
+                q = p + nrm * oo + t * rr.uniform(-0.5, 0.5)
+                col.append(Vector((q.x, q.y, g + (H + 1.4) * f + (rr.uniform(-0.6, 0.6) if 0 < k < 6 else 0))))
+            rows.append(col)
+            lip = col[-1]
+            zt = lip.z
+            off = 4.2 + butt * 0.6
+            q1 = p + nrm * (off - 0.75)
+            q2 = p + nrm * (off + 5.0 + rr.uniform(-0.7, 0.7))
+            bk = rr.uniform(-1.4, 0.8) if i % 2 else 0.4
+            q3 = p + nrm * (off + 7.0 + bk + rr.uniform(-0.5, 0.5))
+            q4 = p + nrm * (off + 7.8 + bk + rr.uniform(-0.4, 0.4))
+            q5 = p + nrm * (off + 10.0 + bk * 0.6 + rr.uniform(-0.8, 0.8))
+            q6 = p + nrm * (off + 11.2 + bk * 0.6 + rr.uniform(-0.6, 0.6))
+            hb = zt - 2.0
+            f4 = rr.uniform(0.3, 0.52)
+            tr.append([Vector((q1.x, q1.y, zt - rr.choice((0.3, 0.6, 1.2, 2.6)))), Vector((q1.x, q1.y, zt + 0.45)) + nrm * 0.25,
+                       Vector((q2.x, q2.y, zt + rr.uniform(0.3, 1.3))), Vector((q3.x, q3.y, 2.0 + hb * rr.uniform(0.74, 0.92))),
+                       Vector((q4.x, q4.y, 2.0 + hb * f4)), Vector((q5.x, q5.y, 2.0 + hb * (f4 - rr.uniform(0.05, 0.14)))), Vector((q6.x, q6.y, 1.6))])
+        for i in range(n - 1):
+            a, b_ = rows[i], rows[i + 1]
+            flip = side > 0
+            for k in range(6):
+                q = [a[k], b_[k], b_[k + 1], a[k + 1]]
+                zc = sum(v.z for v in q) / 4
+                nz = (q[1] - q[0]).cross(q[3] - q[0]).normalized().z
+                if k == 3:
+                    m = rr.choice(('murawa2', 'murawa', 'skala3', 'skala3'))
+                else:
+                    m = 'skala_m' if zc < 0.9 else rr.choice(('skala2', 'skala', 'skala2')) if k < 3 else rr.choice(('skala', 'skala3', 'skala'))
+                d = rr.random() < 0.5
+                ts = ((0, 1, 2), (0, 2, 3)) if d else ((0, 1, 3), (1, 2, 3))
+                for j, (u, v, w) in enumerate(ts):
+                    mm = m if j == 0 or k == 3 or rr.random() < 0.6 or zc < 0.9 else rr.choice(ROCKS)
+                    tri(mm, *( (q[u], q[v], q[w]) if flip else (q[w], q[v], q[u]) ))
+            ta, tb = tr[i], tr[i + 1]
+            for k in range(6):       # the land side: turf, a rock band, a grassy shelf, rock down to the ground
+                q = [ta[k], tb[k], tb[k + 1], ta[k + 1]]
+                for (u, v, w) in ((0, 1, 2), (0, 2, 3)):
+                    m = 'murawa2' if k == 0 else rr.choice(('murawa', 'murawa', 'murawa2')) if k in (1, 2, 4) else rr.choice(ROCKS + (('murawa2',) if k == 3 else ()))
+                    tri(m, *((q[u], q[v], q[w]) if flip else (q[w], q[v], q[u])))
+        for i, nxt in ((0, 1), (n - 1, n - 2)):          # the open ends of the run walled up
+            loop = rows[i] + tr[i][1:] + [Vector((rows[i][0].x, rows[i][0].y, 1.0))]
+            c = sum(loop, Vector()) / len(loop)
+            c += (c - (rows[nxt][3] + tr[nxt][3]) / 2) * 0.5
+            for u, v in zip(loop, loop[1:]):
+                m = rr.choice(ROCKS)
+                tri(m, u, v, c)
+                tri(m, v, u, c)
+        for i in range(4, n - 4, 5):       # bastions split off the face, their own turf on top
+            p = cols[i]
+            t = (cols[i + 1] - cols[i - 1]).normalized()
+            zl = rows[i][6].z
+            out = (rows[i][6] - rows[i][0]).normalized()
+            q = Vector((p.x, p.y, 0)) + Vector((rows[i][3].x - p.x, rows[i][3].y - p.y, 0)) * 0.8
+            f = rr.uniform(0.62, 0.92)
+            g = gz(q.x, q.y) - 1.2
+            hh = (zl - g) * f / 2
+            w = rr.uniform(2.3, 3.4)
+            crag((q.x, q.y, g + hh), (w * 1.15, w * 0.9, hh * 1.06), 1100 + i + 40 * side, 20, (rr.uniform(-0.08, 0.08), rr.uniform(-0.08, 0.08), math.atan2(t.y, t.x) + rr.uniform(-0.3, 0.3)), sq=0.55)
+            sod(w * 0.95, 1150 + i + 40 * side, 8)
+        for i in range(1, n - 1, 4):       # blocks at the foot of the land side
+            o = (tr[i][6] - tr[i][2])
+            o.z = 0
+            q = tr[i][6] + o.normalized() * rr.uniform(-1.5, 0.3)
+            w = rr.uniform(1.8, 3.4)
+            if abs(q.x) > 71 or q.y < -69:
+                continue
+            crag((q.x, q.y, 2.2 + w * 0.5), (w * 1.2, w, w * 1.1), 1500 + i + 40 * side, 14, (0.1, rr.uniform(-0.2, 0.2), rr.uniform(0, 3)))
+            if i % 8 == 1:
+                sod(w * 0.95, 1550 + i + 40 * side, 8)
+        for i in range(2, n - 2):          # grass on the crest and the ledge
+            if rr.random() < 0.6:
+                v = tr[i][1].lerp(tr[i][2], rr.uniform(0.1, 0.6))
+                tuft(v.x, v.y, v.z - 0.1, rr.uniform(0.6, 1.0), 3000 + i + 100 * side)
+        for i, sz, w in (((7, 1.25, 0.5), (9, 0.95, 0.75), (20, 1.1, 0.6)) if side < 0 else ((8, 1.0, 0.6), (17, 1.3, 0.5), (19, 0.9, 0.8))):
+            if i < n:            # seaside pines bent by the wind on the heights
+                v = tr[i][1].lerp(tr[i][2], w)
+                bent_pine(v.x, v.y, v.z, sz, (0.5, -0.62), 2100 + i * 5)
+        # rubble at the foot: some huge blocks fallen from the face
+        for i in range(1, n - 1, 3):
+            p = cols[i]
+            inn = (Vector((0, -8, 0)) - p).normalized()
+            q = p + inn * rr.uniform(0.6, 2.4) + Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), 0))
+            s = rr.uniform(1.3, 2.7)
+            if math.hypot(q.x + 28, q.y + 46) < 7.5:       # the monsters' way out of their plaza stays open
+                q = p - inn * 1.8
+            if -22 < q.x < 9 and q.y < -48:                # and the way in
+                q, s = p - inn * 1.6, min(s, 1.7)
+            crag((q.x, q.y, gz(q.x, q.y) + s * 0.25), (s * rr.uniform(1.0, 1.4), s, s * rr.uniform(0.7, 1.0)), 900 + i + 50 * side, 12, (rr.uniform(-0.3, 0.3), 0, rr.uniform(0, 3)))
+        # the two ends of each run closed by a great boulder
+        for p, s, h in ((cols[0], 5.6, 6.6 if side < 0 else 5.2), (cols[-1], 5.6, 5.2 if side < 0 else 6.6)):
+            t = Vector((0, -8, 0))
+            o = (p - t).normalized()
+            q = p + o * 5.0
+            if q.y < -50:           # the gully keeps its width
+                q.x += 1.9 * side
+            crag((q.x, q.y, min(gz(p.x, p.y), 2.0) + 1.2), (s, s * 0.95, h), 990 + int(p.x), 18, (0.1, 0.12, rr.uniform(0, 3)))
+            sod(s * 0.8, 995 + int(p.x), 9)
+    # the gully's shoulders (v01's places): weathered outcrops (the third is a low bare shoulder of the
+    # end boulder: higher, it broke through the turf)
+    for (x, y, h, s) in ((-17, -60, 7, 1), (-15, -66, 5, 2), (7.4, -61.4, 5, 3), (4, -67, 5, 4)):
+        z = gz(x, y) - 1
+        crag((x, y, z + h * 0.42), (3.4, 3.8, h * 0.62), 1280 if s == 3 else 1200 + s, 16, (0.06, 0.08, 0.3 * s), floor=0.4)
+        if s == 3:
+            continue
+        q = sod(3.2, 1210 + s, 9)
+        tuft(q.x, q.y, q.z - 0.1, 0.8, 1220 + s)
+
+def stack2(c, h, r, seed, lean=(0.0, 0.0), n=9, cap=(0.78, 9, (0.82, 1.12), 2.2)):
+    """Sea stack worn by the waves: an undercut waist at the water, bulging tiers with ledges, a hanging turf cap."""
+    rr = random.Random(seed)
+    x, y = c
+    z0 = BED - 0.6
+    prof = [(0.0, 1.5), (0.09, 1.36), (0.16, 0.9), (0.24, 0.98), (0.32, 1.3), (0.47, 1.16), (0.54, 0.92), (0.66, 1.02), (0.8, 1.06), (0.92, 0.92), (1.0, 0.74)]
+    if h < 12:
+        prof = [prof[i] for i in (0, 2, 4, 5, 8, 10)]
+        prof[1] = (0.3, 0.84)
+        prof[2] = (0.42, 1.2)
+    lob = [rr.uniform(0.74, 1.24) for _ in range(n)]
+    rings = []
+    for f, k in prof:
+        cx, cy = x + lean[0] * f * h + rr.uniform(-0.4, 0.4) * r * min(f * 2, 1), y + lean[1] * f * h + rr.uniform(-0.4, 0.4) * r * min(f * 2, 1)
+        rings.append([Vector((cx + r * k * lob[i] * rr.uniform(0.93, 1.07) * math.cos(2 * math.pi * (i + rr.uniform(-0.15, 0.15)) / n),
+                              cy + r * k * lob[i] * rr.uniform(0.93, 1.07) * math.sin(2 * math.pi * (i + rr.uniform(-0.15, 0.15)) / n),
+                              z0 + (h - z0) * f + rr.uniform(-0.35, 0.35) * (0 < f))) for i in range(n)])
+    for a, b_ in zip(rings, rings[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            zc = (a[i].z + b_[i].z) / 2
+            m = 'skala_m' if zc < 1.2 else rr.choice(ROCKS)
+            tri(m, a[i], a[j], b_[j])
+            tri(m if zc < 1.2 or rr.random() < 0.6 else rr.choice(ROCKS), a[i], b_[j], b_[i])
+    top = sum(rings[-1], Vector()) / n
+    poly_ = bm('skala3')
+    poly_.faces.new([poly_.verts.new(v) for v in rings[-1]])
+    turf((top.x, top.y), r * cap[0], h + 0.1, seed + 5, cap[1], rise=1.0, hang=cap[3], rag=cap[2])
+    tuft(top.x + 0.6, top.y, h + 0.7, 1.3, seed + 6)
+
+
+def ragged_span(a, b_, secs, seed, n=10):
+    """A bowed bridge of rock from a to b_ (x, y): secs = (place along it from -1 to 1, height of its middle, half width,
+    half height); broken facets in the boulders' tones, turf along its back sagging over the edges. The convex `crag`
+    cannot have an underside that arches."""
+    rr = random.Random(seed)
+    a, b_ = Vector((*a, 0)), Vector((*b_, 0))
+    mid, half = (a + b_) / 2, (b_ - a) / 2
+    side = Vector((-half.y, half.x, 0)).normalized()
+    rings = []
+    for t, z, w, h in secs:
+        c = mid + half * t
+        ring = []
+        for i in range(n):
+            an = 2 * math.pi * (i + 0.5 + rr.uniform(-0.16, 0.16)) / n
+            f = lambda v: math.copysign(abs(v) ** 0.7, v)
+            k = rr.uniform(0.86, 1.08)
+            p = c + side * (f(math.cos(an)) * w * k) + half.normalized() * rr.uniform(-0.5, 0.5)
+            ring.append(Vector((p.x, p.y, z + f(math.sin(an)) * h * k)))
+        rings.append(ring)
+    for u, v in zip(rings, rings[1:]):
+        cu, cv = sum(u, Vector()) / n, sum(v, Vector()) / n
+        for i in range(n):
+            j = (i + 1) % n
+            for q in (((u[i], u[j], v[j]), (u[i], v[j], v[i])) if rr.random() < 0.5 else ((u[i], u[j], v[i]), (u[j], v[j], v[i]))):
+                nz = (q[1] - q[0]).cross(q[2] - q[0])
+                if nz.dot(sum(q, Vector()) / 3 - (cu + cv) / 2) < 0:
+                    q, nz = q[::-1], -nz
+                nz.normalize()
+                tri('skala3' if nz.z > 0.55 else 'skala2' if nz.z < -0.5 else rr.choice(ROCKS), *q)
+    # the turf: over the middle, thinning out before both ends
+    rows = []
+    for r_, (t, z, w, h) in zip(rings, secs):
+        if abs(t) > 0.72:
+            continue
+        c = mid + half * t
+        k = (1.0 - 0.5 * abs(t)) * rr.uniform(0.86, 1.04)
+        top = z + h * 0.86
+        e = [c + side * (s_ * w * k * rr.uniform(0.86, 1.02)) for s_ in (-1, 1)]
+        rows.append([Vector((e[0].x, e[0].y, top - rr.uniform(1.3, 2.6))) - side * 0.35, Vector((e[0].x, e[0].y, top + rr.uniform(0.1, 0.4))),
+                     Vector((c.x, c.y, top + rr.uniform(0.7, 1.1))), Vector((e[1].x, e[1].y, top + rr.uniform(0.1, 0.4))),
+                     Vector((e[1].x, e[1].y, top - rr.uniform(1.3, 2.6))) + side * 0.35])
+    ends = [sum(rows[0], Vector()) / 5 - half.normalized() * 1.6, sum(rows[-1], Vector()) / 5 + half.normalized() * 1.6]
+    for u, v in zip(rows, rows[1:]):
+        for i in range(4):
+            m = 'murawa2' if i in (0, 3) or rr.random() < 0.35 else 'murawa'
+            tri(m, u[i], u[i + 1], v[i + 1])
+            tri(m, u[i], v[i + 1], v[i])
+    for row, e, s_ in ((rows[0], ends[0], -1), (rows[-1], ends[1], 1)):
+        e.z = min(p.z for p in row) - 0.2
+        for i in range(4):
+            tri('murawa2', *((row[i], row[i + 1], e) if s_ > 0 else (row[i + 1], row[i], e)))
+    return [r[2] for r in rows]
+
+
+def arch2():
+    """The sea arch: four huge irregular boulders, the headland's leg, the leg in the water undercut by the waves, a
+    shoulder on each, and the bowed keystone that grows out of both shoulders, turf on its back."""
+    setg('skaly')
+    fl = BED - 0.6
+    dark = dict(floor=fl)
+    d = math.atan2(40.0 - 27.0, 37.0 - 55.0)
+    crag((57.0, 25.6, 5.2), (7.6, 7.2, 10.6), 1301, 30, (0.05, 0.1, 0.4), sq=0.6, **dark)      # the headland's leg
+    crag((53.6, 28.1, 13.8), (6.0, 5.8, 5.4), 1302, 26, (0.06, 0.05, d + 0.3), sq=0.6)            # its shoulder
+    sod(4.2, 1351, 10)
+    crag((35.6, 41.0, 1.4), (6.6, 6.0, 7.0), 1303, 26, (0, 0.08, 1.0), sq=0.6, **dark)          # the leg in the water
+    crag((37.0, 40.0, 11.4), (5.4, 5.2, 6.8), 1304, 26, (0.1, 0.12, d - 0.4), sq=0.6)
+    span = ((-1.0, 13.6, 2.6, 2.6), (-0.8, 15.9, 3.5, 3.0), (-0.52, 18.0, 4.2, 2.9), (-0.18, 19.5, 4.5, 2.6),
+            (0.18, 19.7, 4.4, 2.5), (0.52, 18.4, 4.2, 2.9), (0.8, 16.3, 3.6, 3.1), (1.0, 14.0, 2.7, 2.6))
+    crest = ragged_span((53.4, 28.2), (35.8, 40.9), span, 1305)                                 # the keystone
+    CRAGS.append((G, (44.6, 34.55, 18.6), (11.0, 4.6, 2.9), d))
+    for k, i in enumerate((0, 1, 2, 3)):
+        if i < len(crest):
+            tuft(crest[i].x, crest[i].y, crest[i].z - 0.15, 1.5, 1360 + k)
+    for j, (x, y, s) in enumerate(((50.4, 22.6, 2.4), (60.6, 32.6, 2.8), (43.6, 43.6, 2.2), (31.4, 38.0, 1.9), (47.6, 31.4, 1.6))):
+        crag((x, y, BED + s * 0.8), (s, s * 0.85, s * 1.1), 1370 + j, 12, (0, 0.2, j), floor=fl)
+
+
+def sea_rocks2():
+    setg('skaly')
+    stack2((-41.0, 33.0), 23.0, 5.0, 31, (0.03, -0.02), 11)
+    crag((-44.6, 31.0, 2.0), (3.4, 3.0, 7.4), 34, 18, (0.1, -0.16, 0.6), floor=BED - 0.6)       # a shoulder split off it
+    sod(2.8, 35, 8)
+    stack2((-55.0, 44.0), 15.0, 4.0, 32, (-0.04, 0.03))
+    stack2((20.0, 43.0), 9.5, 3.0, 33, (0.05, 0.0), 8, cap=(0.6, 13, (0.68, 1.2), 1.7))
+    for (x, y, z, m) in ((-36.0, 31.0, 0.1, 'anemon'), (-37.0, 36.0, 0.0, 'anemon2'), (-50.6, 42.0, 0.1, 'anemon'), (40.2, 37.8, 0.1, 'anemon2'),
+                         (41.2, 42.4, 0.2, 'anemon'), (50.4, 22.4, 1.6, 'anemon'), (16.9, 41.5, 0.1, 'anemon2')):
+        anemone((x, y, z - 0.4), 1.2, m)
+    rr = random.Random(41)
+    for k, (x, y) in enumerate(((-34, 24), (28, 30), (-32, 41), (46, 12), (-59, 27), (32, 47), (-47, 39))):
+        s = rr.uniform(1.6, 2.8)
+        crag((x, y, gz(x, y) + 0.8), (s, s * 0.8, 2.8 + rr.uniform(0, 1.0)), 1600 + k, 11, (0.1, 0.2, k))
+
+
+# ---------------------------------------------------------------- the sandbar's rim
+def rib(x, side, h, w, broken=1.0, m='kadlub2'):
+    """One frame of the wreck in its local frame (keel along X): four beams curving out and up."""
+    w *= 1.2
+    pts = [(0.3 * side, 0.0), (0.66 * w * side, 0.12 * h), (1.0 * w * side, 0.38 * h), (0.98 * w * side, 0.72 * h), (0.7 * w * side, h)]
+    n = max(2, int(round(4 * broken)))
+    for k in range(n):
+        (ya, za), (yb, zb) = pts[k], pts[k + 1]
+        beam(m, (x, ya, za), (x + 0.12 * k, yb, zb), 1.15 - 0.13 * k, 0.95 - 0.08 * k)
+    if n < 4:              # a splintered end
+        ya, za = pts[n]
+        hull('sloj', [(x + dx, ya + dy, za - 0.2) for dx in (-0.25, 0.25) for dy in (-0.25, 0.25)] + [(x + 0.2, ya + 0.1 * side, za + 1.2)])
+
+
+def bar_wreck():
+    """An old ship's bones on the shoal beyond the sandbar: the keel, the ribs, the stem with a few planks left."""
+    setg('wreck')
+    rr = random.Random(301)
+    with local((-4.4, 47.4, -1.6), 0.56, rx=0.2):
+        log('kadlub2', (-19.0, 0, 0.0), (15.0, 0, 0.1), 0.75, 6, 0.7)
+        log('kadlub', (-17.0, 0, 1.0), (10.0, 0, 1.1), 0.45, 5, 0.4)
+        for k in range(9):
+            x = -16.4 + k * 3.5
+            h = (6.4, 8.4, 9.6, 10.4, 10.8, 10.6, 10.0, 9.0, 7.6)[k]
+            w = (3.6, 4.6, 5.2, 5.5, 5.6, 5.4, 4.8, 3.8, 2.6)[k]
+            rib(x, 1, h, w, (1, 0.75, 1, 1, 0.5, 1, 0.75, 1, 1)[k], 'kadlub2' if k % 3 else 'kadlub')
+            if k != 3:
+                rib(x, -1, h, w, (0.75, 1, 0.5, 1, 1, 0.75, 1, 1, 1)[k], 'kadlub' if k % 3 == 1 else 'kadlub2')
+        stem = [(14.6, 0, 0.1), (17.4, 0, 2.6), (18.8, 0, 6.4), (19.6, 0, 11.6), (21.4, 0, 14.0)]       # the stem and its scroll
+        for a, b_ in zip(stem, stem[1:]):
+            beam('kadlub2', a, b_, 1.0, 0.8)
+        hull('kadlub', [(21.0, -0.5, 13.4), (21.0, 0.5, 13.4), (23.0, -0.35, 14.0), (23.0, 0.35, 14.0), (22.6, 0, 15.4), (21.2, 0, 15.2)])
+        for s in (-1, 1):                # strakes still nailed to the bow frames
+            for j, (z, x0) in enumerate(((3.4, 4.6), (5.0, 7.8), (6.8, 5.6), (8.4, 9.6))):
+                if s > 0 and j == 2:
+                    continue
+                p0 = Vector((x0, s * 1.16 * (5.0 - 0.28 * (x0 - 4.6)), z))
+                p1 = Vector((11.8, s * 3.2, z + 0.3))
+                p2 = Vector((18.4 + 0.12 * z, s * 0.35, z + 0.8))
+                beam('mokry' if j == 0 else 'stare2', p0, p1, 1.2, 0.26)
+                beam('mokry' if j == 0 else 'stare2', p1, p2, 1.2, 0.26)
+        log('stare', (-3.0, 0.4, 0.6), (-5.4, -2.6, 6.2), 0.62, 7, 0.52)          # the mast snapped low, its splinters
+        for k, (dx, dy, l) in enumerate(((0.2, 0.2, 1.7), (-0.25, 0.1, 1.1), (0.0, -0.3, 1.4))):
+            hull('sloj', [(-5.4 + dx + ex_, -2.6 + dy + ey_, 6.0) for ex_ in (-0.2, 0.2) for ey_ in (-0.2, 0.2)] + [(-5.6 + dx * 1.6, -2.9 + dy, 6.2 + l)])
+        log('stare2', (-13.0, 1.8, 1.0), (1.4, 3.4, 1.5), 0.5, 6, 0.36)          # the rest of it lying along the hold
+        for k, (x, s, z) in enumerate(((-9.4, 1, 6.6), (-12.9, -1, 5.6))):       # rags of sail caught on two frames
+            a, b_ = Vector((x - 0.6, s * 5.7, z)), Vector((x + 3.2, s * 5.9, z + 0.5))
+            for u, l in ((0.0, 3.2), (0.36, 4.4), (0.7, 2.4)):
+                p0, p1 = a.lerp(b_, u), a.lerp(b_, u + 0.34)
+                lo = (p0 + p1) / 2 + Vector((0.4, 0.5 * s, -l))
+                for f in ((p0, p1, lo), (p1, p0, lo)):
+                    tri('plotno2' if u else 'plotno', *f)
+        for k in range(8):               # weed hanging from the frames
+            x, s = -16.4 + 3.5 * rr.randint(0, 8), rr.choice((-1, 1))
+            y, z, l = s * rr.uniform(3.6, 5.2), rr.uniform(3.4, 5.6), rr.uniform(1.8, 3.2)
+            ribbon('kelp' if k % 2 else 'kelp2', [(x + 0.4, y, z), (x + 0.5, y + 0.1, z - l * 0.5), (x + 0.2, y - 0.1 * s, z - l)], 0.6, (0, 1, 0))
+        barrel((-11.6, 1.6, 0.6), 1.1, 'stare')
+        with local((4.6, 1.8, 0.8), 0.4):
+            boxr('deski', -1.2, 1.2, -0.8, 0.8, 0, 1.1)
+            boxr('metal', -1.25, 1.25, -0.84, 0.84, 0.35, 0.5)
+            hull('drewno', [(sx * 1.2, sy * 0.8, 1.1) for sx in (-1, 1) for sy in (-1, 1)] + [(sx * 1.15, sy * 0.45, 1.7) for sx in (-1, 1) for sy in (-1, 1)])
+    for x, y, m in ((-19.0, 38.6, 'anemon'), (-10.4, 41.6, 'anemon2'), (1.2, 46.4, 'anemon')):
+        anemone((x, y, -1.8), 2.0, m)
+
+
+def clam(c, s, rz, seed):
+    """A giant clam, gaping: two fluted valves, a dark mouth, a glint of pearl."""
+    with local(c, rz, s):
+        n = 7
+        for up in (0, 1):
+            M = mtx((0, 0, 0), (0.62 if up else -0.12, 0, 0))
+            rim, mid = [], []
+            for i in range(n + 1):
+                a = math.pi * i / n
+                k = 1.0 if i % 2 else 0.86
+                rim.append(M @ Vector((3.0 * k * math.cos(a), -2.6 * k * math.sin(a) + 0.0, (0.75 if up else -0.1) + (0.34 if i % 2 else 0))))
+                mid.append(M @ Vector((1.9 * math.cos(a), -1.4 * math.sin(a) + 0.4, 1.75 if up else -0.7)))
+            hinge = M @ Vector((0, 0.9, 0.9 if up else -0.2))
+            for i in range(n):
+                m = 'muszla' if i % 2 else 'muszla3'
+                f = [rim[i], rim[i + 1], mid[i + 1], mid[i]]
+                quad(m, *(f if not up else f[::-1])) if False else None
+                quad(m, *(f[::-1] if up else f))
+                quad('muszla2', *(f if up else f[::-1]))
+                g = (mid[i], mid[i + 1], hinge)
+                tri(m, *(g[::-1] if up else g))
+                tri('muszla2', *(g if up else g[::-1]))
+        ell('perla', (0.2, -0.8, 0.45), (0.55, 0.55, 0.55), 7, 4)
+
+
+def whelk(c, s, rz):
+    """A giant whelk on its side, as tall as a man: whorls dwindling to a point, a flared lip."""
+    with local(c, rz, s):
+        prof = [(-2.5, 0.5), (-1.7, 1.7), (-0.4, 2.35), (0.7, 1.95), (0.95, 1.55), (1.9, 1.7), (2.7, 1.15), (2.9, 0.9), (3.6, 0.95), (4.3, 0.5), (5.4, 0.05)]
+        n = 9
+        rings = []
+        for k, (x, r) in enumerate(prof):
+            rings.append([Vector((x + 0.5 * (i / n - 0.5) * (k > 1), r * math.cos(2 * math.pi * i / n), 1.75 + r * math.sin(2 * math.pi * i / n) - 0.16 * x)) for i in range(n)])
+        for k, (a, b_) in enumerate(zip(rings, rings[1:])):
+            for i in range(n):
+                j = (i + 1) % n
+                quad('muszla_c' if k in (3, 6) else 'muszla2' if (k + i) % 4 == 0 else 'muszla', a[i], b_[i], b_[j], a[j])
+        for k, (a0, x) in enumerate(((0.5, -0.5), (1.3, -0.5), (2.1, -0.5), (1.0, 1.9), (1.9, 1.9))):      # knobs
+            r = 2.3 if x < 0 else 1.65
+            hull('muszla_c', [(x + dx, r * math.cos(a0 + da), 1.8 + r * math.sin(a0 + da)) for dx, da in ((-0.4, 0), (0.4, 0), (0, -0.2), (0, 0.2))] + [(x, (r + 0.8) * math.cos(a0), 1.8 + (r + 0.8) * math.sin(a0))])
+        lip = [(-3.0, -0.6, 0.0), (-3.4, -2.6, 0.6), (-2.0, -3.6, 1.6), (0.0, -3.3, 2.4), (0.6, -1.9, 2.6)]
+        inn = [(-2.4, -0.4, 0.9), (-1.9, -1.6, 1.1), (-1.0, -2.1, 1.6), (0.0, -2.1, 2.0), (0.6, -1.6, 2.4)]
+        for k in range(4):
+            q = [lip[k], lip[k + 1], inn[k + 1], inn[k]]
+            quad('muszla2', *q)
+            quad('muszla', *q[::-1])
+
+
+def scallop(c, s, rz, tilt):
+    """A giant scallop standing on its edge in the sand: a ribbed fan."""
+    x, y, z = c
+    with local((x, y, z), rz, s, rx=tilt):
+        n = 11
+        rim, mid = [], []
+        for i in range(n + 1):
+            a = math.pi * (0.06 + 0.88 * i / n)
+            k = 1.0 if i % 2 else 0.92
+            rim.append(Vector((3.0 * k * math.cos(a), 0.0 if i % 2 else 0.3, 0.6 + 3.7 * k * math.sin(a))))
+            mid.append(Vector((1.5 * math.cos(a), -0.55 + (0 if i % 2 else 0.2), 0.3 + 1.9 * math.sin(a))))
+        h = Vector((0, 0.1, -0.7))
+        for i in range(n):
+            m = ('muszla2', 'muszla')[i % 2]
+            for q, mm in (([rim[i + 1], rim[i], mid[i], mid[i + 1]], m), ([rim[i], rim[i + 1], mid[i + 1], mid[i]], 'muszla3')):
+                quad(mm, *[tuple(p) for p in q])
+            tri(m, mid[i + 1], mid[i], h)
+            tri('muszla3', mid[i], mid[i + 1], h)
+        hull('muszla_c', [(-1.1, -0.35, -0.8), (1.1, -0.35, -0.8), (-1.1, 0.35, -0.8), (1.1, 0.35, -0.8), (-0.9, 0, 0.2), (0.9, 0, 0.2)])
+
+
+def starfish(x, y, z, r, seed, m='pancerz'):
+    rr = random.Random(seed)
+    a0 = rr.uniform(0, 6)
+    for k in range(5):
+        a = a0 + k * 2 * math.pi / 5
+        p = lambda an, rad, zz: (x + rad * math.cos(an), y + rad * math.sin(an), z + zz)
+        tri(m, p(a - 0.63, r * 0.36, 0), p(a, r, 0.02), p(a, 0, 0.24 * r))
+        tri(m, p(a, r, 0.02), p(a + 0.63, r * 0.36, 0), p(a, 0, 0.24 * r))
+
+
+def blade(x, y, z, h, a, m):
+    """One broad blade of weed: up, bent over, to a point; both sides."""
+    c, s = math.cos(a), math.sin(a)
+    w = 0.34
+    a0, a1 = (x - s * w, y + c * w, z), (x + s * w, y - c * w, z)
+    b0, b1 = (x + 0.12 * h * c - s * w * 1.2, y + 0.12 * h * s + c * w * 1.2, z + 0.62 * h), (x + 0.12 * h * c + s * w * 1.2, y + 0.12 * h * s - c * w * 1.2, z + 0.62 * h)
+    t = (x + 0.5 * h * c, y + 0.5 * h * s, z + h)
+    for f in ((a0, a1, b1, b0), (b0, b1, a1, a0)):
+        quad(m, *f)
+    tri(m, b0, b1, t)
+    tri(m, b1, b0, t)
+
+
+def sandbar_rim():
+    """Round the Elite's sandbar, all of it past its free circle: giant shells, weed, small life."""
+    setg('lacha')
+    rr = random.Random(331)
+    ex, ey, er = ELITE
+    clam((-30.4, 14.0, 0.7), 1.25, 1.15, 1)
+    whelk((13.6, 27.6, 0.1), 1.05, -0.5)
+    scallop((12.4, 8.4, 0.9), 1.2, -0.95, -0.28)
+    scallop((15.4, 10.6, 0.3), 0.7, -0.4, -0.5)
+    # weed: standing kelp and heaped wrack along the rim (the beach side left open)
+    for k in range(17):
+        a = math.radians(-22 + k * 224 / 16 + rr.uniform(-4, 4))
+        d = er + rr.uniform(2.0, 4.6)
+        x, y = ex + d * math.cos(a), ey + d * math.sin(a)
+        if math.hypot(x + 30.4, y - 14) < 4.5 or math.hypot(x - 13.6, y - 27.6) < 4.5 or math.hypot(x - 12.4, y - 8.4) < 4.0:
+            continue
+        z = 0.35
+        rock('kelp' if k % 2 else 'kelp2', (x, y, z), (rr.uniform(1.2, 2.1), rr.uniform(0.8, 1.2), 0.5), 3300 + k, 9, flat=0.3)
+        for j in range(6):
+            blade(x + rr.uniform(-1.3, 1.3), y + rr.uniform(-0.9, 0.9), z, rr.uniform(1.8, 4.4), rr.uniform(0, 6.28), ('kelp', 'kelp2', 'murawa2')[j % 3])
+    for k in range(5):
+        a = math.radians(10 + 45 * k)
+        anemone((ex + 20.6 * math.cos(a), ey + 20.6 * math.sin(a), 0.2), 1.3, 'anemon2' if k % 2 else 'anemon')
+    # flat small things on the bar itself: no hindrance
+    for k in range(12):
+        a, d = rr.uniform(0, 6.28), er * math.sqrt(rr.uniform(0.15, 1.0))
+        x, y = ex + d * math.cos(a), ey + d * math.sin(a)
+        if k % 2:
+            starfish(x, y, 0.86, rr.uniform(0.9, 1.5), 3400 + k, ('pancerz', 'pancerz2', 'muszla2')[k % 3])
+        else:
+            shell((x, y, 0.86), rr, 1.5)
+
+
+def build_v02():
+    sand(path=False)
+    cliffs2()
+    sea_rocks2()
+    arch2()
+    tide_pools()
+    crab_ground()
+    camp()
+    jetty()
+    driftwood()
+    kelp()
+    bar_wreck()
+    sandbar_rim()
 
 
 def marker(coll):
@@ -1360,7 +2073,7 @@ def context_scene(coll):
     # gully floor ramp from the land down to the beach path
     hull('c_dirt', [(-9, -110, TOP - 0.2), (1, -110, TOP - 0.2), (-9, -110, TOP + 0.1), (1, -110, TOP + 0.1),
                     (-10, -66, DZ - 0.5), (2, -66, DZ - 0.5), (-10, -66, DZ + 0.2), (2, -66, DZ + 0.2)])
-    for (x0, x1) in ((-22, -9), (1, 14)):
+    for (x0, x1) in () if '--cam' in argv else ((-22, -9), (1, 14)):     # (they would hide the boulders from close by)
         hull('c_rock', [(x, y, z) for x in (x0, x1) for y in (-110, -64) for z in (DZ - 1, TOP + 0.2)])
     # walls of the tableland behind the cliff chunks (fill gaps)
     for i in range(len(land) - 4):
@@ -1466,6 +2179,17 @@ def render_all():
         ((10.0, -40.0, 7.0), (-6.0, -28.0, 2.0), 26),             # (8) check: the great shell, burrows
     ]
     only = [int(c) for c in arg('--shots', '123')]
+    if '--cam' in argv:         # own close-ups: --cam "x,y,z,tx,ty,tz,lens;..." --closeups <dir>
+        cam.data.clip_end = 6000
+        for i, c in enumerate(arg('--cam').split(';'), 1):
+            v = [float(q) for q in c.split(',')]
+            cam.location = v[:3]
+            look_at(cam, v[3:6])
+            cam.data.lens = v[6]
+            sc.render.filepath = os.path.join(arg('--closeups', HERE), 'close_%d.png' % i)
+            bpy.ops.render.render(write_still=True)
+            print('RENDER', sc.render.filepath)
+        return
     for i, (loc, tgt, lens) in enumerate(shots, 1):
         if i not in only:
             continue
@@ -1482,7 +2206,7 @@ def render_all():
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    build_all()
+    (build_all if VER == 'v01' else build_v02)()
     sc = bpy.context.scene
     model = bpy.data.collections.new('zatoka_krabow')
     sc.collection.children.link(model)
@@ -1499,7 +2223,7 @@ def main():
     for o in objs + [mk]:
         o.select_set(True)
     bpy.context.view_layer.objects.active = mk
-    glb = os.path.join(HERE, VER + '.glb')
+    glb = os.path.join(arg('--out', HERE), VER + '.glb')
     bpy.ops.export_scene.gltf(filepath=glb, use_selection=True, export_yup=True, export_apply=True,
                               export_format='GLB', export_materials='EXPORT')
     print('GLB', glb, os.path.getsize(glb))

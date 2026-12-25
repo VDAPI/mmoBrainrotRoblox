@@ -1270,6 +1270,13 @@ local function faceStep(dt: number)
 	root.CFrame = root.CFrame:Lerp(goal, alpha)
 end
 
+-- 2026-12-25 (lagi): with the mouse and the camera at rest the pick is worked out HOVER_REST s apart (a monster may still
+-- walk under the cursor), not twenty times a second.
+local HOVER_REST = 0.2
+local hoverMouse: Vector2? = nil
+local hoverCamera: CFrame? = nil
+local hoverAt = 0
+
 local function hoverStep()
 	if Fusion.peek(Device.Touch) or UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then
 		if Fusion.peek(TargetController.Hover) then
@@ -1278,8 +1285,16 @@ local function hoverStep()
 		end
 		return
 	end
+	local mouse = UserInputService:GetMouseLocation()
+	local camera = Workspace.CurrentCamera
+	local view = if camera then camera.CFrame else nil
+	local now = os.clock()
+	if mouse == hoverMouse and view == hoverCamera and now - hoverAt < HOVER_REST then
+		return
+	end
+	hoverMouse, hoverCamera, hoverAt = mouse, view, now
 	-- what a click here selects (a teammate hit straight on too), short of its fallback to any living model
-	local model = pickAt(UserInputService:GetMouseLocation(), false)
+	local model = pickAt(mouse, false)
 	if model == Fusion.peek(TargetController.Target) then
 		model = nil
 	end

@@ -30,6 +30,7 @@ local MeadowsTerrain = require("./MeadowsTerrain")
 local Nature = require("@self/Nature")
 local Quarry = require("@self/Quarry")
 local Rng = require("./Rng")
+local Steps = require("./Steps")
 local Tunnel = require("./WorldGen/Tunnel")
 local Water = require("@self/Water")
 local WorldKit = require("./WorldGen/Kit")
@@ -60,10 +61,7 @@ function MeadowsGen.setOpenWorld(on: boolean?)
 end
 
 -- Every Build of the Meadows in a fixed order (cached; identical on the server and every client).
-function MeadowsGen.all(): { Build }
-	if cache then
-		return cache
-	end
+local function makeAll(): { Build }
 	table.clear(Kit.lifePoints)
 	table.clear(Kit.sketch)
 	table.clear(Kit.keepClear)
@@ -125,6 +123,12 @@ function MeadowsGen.all(): { Build }
 	treeCache = trees
 	cache = out
 	return out
+end
+
+-- (Logic/Steps: a paced build makes them in short steps)
+local allOnce = Steps.job(makeAll)
+function MeadowsGen.all(): { Build }
+	return cache or allOnce()
 end
 
 -- Big trees (x, z, kind).
@@ -272,12 +276,9 @@ local function blocked(x: number, z: number): boolean
 end
 
 -- Gathering node placements (fishing spots, herbs, ores), 24+ studs apart, on dry gentle ground.
-function MeadowsGen.nodes(): { NodePlacement }
-	if nodeCache then
-		return nodeCache
-	end
+local function makeNodes(): { NodePlacement }
 	local out: { NodePlacement } = {}
-	for _, spot in MeadowsGen.fishingSpots() do
+	for _, spot in (MeadowsGen :: any).fishingSpots() do
 		table.insert(out, { kind = "fishing_meadows", x = spot.x, z = spot.z })
 	end
 	for i, rule in NODE_RULES do
@@ -288,6 +289,7 @@ function MeadowsGen.nodes(): { NodePlacement }
 		local box = rule.box or { -770, -770, 770, 770 }
 		while placed < rule.count and tries < rule.count * 400 do
 			tries += 1
+			Steps.pause()
 			local x, z = rng:float(box[1], box[3]), rng:float(box[2], box[4])
 			local theme = MeadowsTerrain.themeAt(x, z)
 			local ok = rule.where(x, z, theme) and not blocked(x, z)
@@ -314,6 +316,12 @@ function MeadowsGen.nodes(): { NodePlacement }
 	end
 	nodeCache = out
 	return out
+end
+
+-- (Logic/Steps: a paced build makes them in short steps)
+local nodesOnce = Steps.job(makeNodes)
+function MeadowsGen.nodes(): { NodePlacement }
+	return nodeCache or nodesOnce()
 end
 
 -- Fishing spots (Logic/FishingSpots: dry, gentle ground at the water's edge, no wall over it, the buoys on water the

@@ -23,7 +23,8 @@ zostają bez zmian. Powiększa kod, jedną liczbą.
 | `clears = { { x, y, r }, … }` | kilka kół bez drzew i dekoracji zamiast jednego `clear`, dla miejsca o nieregularnym kształcie (Krucze Pole) |
 | `keep = { { x, y, r }, … }` | koła wokół litych rzeczy, które omijają stada: `WorldModels.keepOff(id)` w `avoid` obszaru; reszta miejsca zostaje łowiskiem |
 | `camp.elite = { x, y, r, variant, kind? }` | wolne koło elity, w studach sztuki |
-| `camp.upper = { x, y, r, h }` | druga grupa obszaru na piętrze `h` nad gruntem sztuki (tylko, gdy jest) |
+| `camp.upper = { x, y, r, h }` | druga grupa obszaru na piętrze `h` nad gruntem sztuki (tylko, gdy jest; `h` ujemne: dno niecki) |
+| `camp.upperKind = "…"` | gatunek tej drugiej grupy (domyślnie gatunek obozu) |
 
 `variant = "elite"`: jedna Elita więcej (`<id>_elite`). Gatunek obozu albo `kind`, poziom z góry przedziału obszaru,
 odrodzenie 180–300 s jak przywódca stada (Elity w jaskiniach 90–150 s). Stoi na swoim miejscu.
@@ -93,7 +94,7 @@ Koła zmierzone środkiem ciała, największe / drugie; „elita” to zmierzone
 
 | miejsce | skala | koła przed | koła po | elita |
 | --- | --- | --- | --- | --- |
-| `bandit_camp` | 1,55 | 17,0 / 16,1 | 25,0 / 24,5 | Elita (Bandyta) przed palisadą, z lewej od bramy, 20,1 |
+| `bandit_camp` | 1,55 | 17,0 / 16,1 | 25,0 / 24,1 | Elita (Bandyta) na ogrodzonym dziedzińcu z lewej od bramy (model v03), 21,0 |
 | `goblin_camp` | 1,5 | 21,6 / 15,0 | 33,2 / 18,8 | Elita (Goblin Zwiadowca) przed tronem wodza, 20,1 |
 | `old_oakwood` | 1,25 | 24,7 / 15,0 | 30,8 / 18,4 | Elita II, `meadows_poacherspen`, na polanie, 25,6 |
 | `rabbit_glade` | 1,2 | 25,3 / 16,0 | 30,4 / 18,4 | Elita (Wilk) między ogrodem a wzgórzem, 18,4 |
@@ -104,7 +105,7 @@ Koła zmierzone środkiem ciała, największe / drugie; „elita” to zmierzone
 
 Kamieniołom nie urósł, bo jego dół w terenie (`Data/Terrain/meadows` `quarry`, obrzeże, zbocze, rampa, tunele koboldów) jest
 wycięty pod model i nie skaluje się sam. W `bandit_camp` drugie wolne miejsce w środku ma dojścia szerokie tylko na 6,
-dlatego Elita stoi przed bramą. Punkty wydarzeń świata omijają teraz okolicę kryjówki Elity II (`Logic/WorldEvents`).
+dlatego Elita stoi obok bramy, a od v03 modelu palisada obejmuje też jej dziedziniec. Punkty wydarzeń świata omijają teraz okolicę kryjówki Elity II (`Logic/WorldEvents`).
 
 ## Lodowe Szczyty (2026-12-23)
 
@@ -127,6 +128,7 @@ Druga część: dwa dawne `landmark` są teraz obozami (`role = "camp"`), a pos�
 | `ice_watch` | 1,4 | 17,5 / 14,3 | 37,5 / 36,2 | 25,2 / 21,0, Elita | 67 / 20 |
 | `giant_statues` | 1,42 | 17,1 / 11,7 | 24,2 / 16,4 | strażnicy szlaku (`WayDangers`) | 30 / – |
 
+- `dragon_temple` od v02 modelu (bruk, wyrm wokół Elity, żebra nad drogą): koła 25,6 / 24,8, wejście 27, plac do elity 18.
 - `dragon_temple`: pole przed schodami wyrównane do drugiego tarasu (`flats`), smocze pomioty na wschód od ścieżki, Elita
   na zachód. Schody i kotwica zadania `temple_colossus` zostały w tym samym miejscu, model urósł od nich na północ.
 - `ice_watch`: przesunięta o 26 na południe, bo jej północny róg dotykałby kurhanu Hrimvalda. Rycerze stoją przed
@@ -135,6 +137,17 @@ Druga część: dwa dawne `landmark` są teraz obozami (`role = "camp"`), a pos�
 - `giant_statues` ma rolę `pass`, więc skalę trzeba wpisać także w punkty 10 i 12 drogi (`Data/WorldWays`) oraz w
   `floor`, `hollows`, `levels`, `ledges`, `gap` (`Data/Terrain/Passes`). Drugie koło nie sięga 18: plac dzielą sosny modelu.
 - Audyt (`dump`) mierzy teraz także koła obozu leżące przed murami modelu.
+
+Nowa siedziba, `wyrm_lair` (Leże Lodowych Wyrmów, 2026-12-24, dwa pliki o jednym początku):
+
+| miejsce | skala | koła (największe / elita) | plac / elita (w danych) | wejście / plac do elity |
+| --- | --- | --- | --- | --- |
+| `wyrm_lair` | 1 | 39,1 / 24,7 | 28 / 24, Elita | 34 / 47 |
+
+- Stoi w miejscu szkieletu i obelisku z generatora; Kościany Szlak kończy się pod żebrami. Niecka to teren (`flats`, 3,6 pod
+  płaskowyżem). Drugie wejście prowadzi do Kręgu Obrzędu, trzecie na południowy wschód.
+- Smocze pomioty mają własne koło 9 u stóp schodów tarasu (`camp.upper` z `upperKind`).
+- Walka z zadania (`foe`) jest pod żebrami bramy, 20 wolnego. Ślady bosych stóp idą teraz przez bramę do Kręgu.
 
 ## Szersze wejścia i Krąg Szeptów (2026-12-24)
 
@@ -150,9 +163,10 @@ zaspa wchodzi w dziurę (`holes`), podziel dziurę: dziury są cięte po padach.
 
 - Grobowce: zaspa po zachodniej stronie końca alei (mur, cokół złamanego strażnika, niski gruz) i niska po wschodniej.
   Aleja między posągami nadal wymaga skoku, wejściem jest zaspa.
-- Zatoka: wydma w wylocie wąwozu, na kłodzie i kopcu muszli. Wąwóz między skałami ma 16.
+- Zatoka: od v02 modelu bez wydmy: pień leży pod ścianą, kopiec muszli przy drugiej, wejście nadal ma 16.
 - Krąg: między ołtarzem a bramą mieści się wolne koło 14, bo ołtarz stoi pośrodku. Koło 18 w tym miejscu wymagałoby
-  skali ok. 1,9, a wtedy nasyp sięga koryta strumienia pod wschodnim zboczem. `fill` daje kolizję ołtarzowi i pniu głogu.
+  skali ok. 1,9, a wtedy nasyp sięga koryta strumienia pod wschodnim zboczem. Od v02 modelu kolizje ołtarza i głogu są w samym
+  modelu, a aleja od drogi ma własny teren; wolne koła to 27,8 i 25,5 (przy alei i na zachód od bramy), wejście 56.
 
 ## Mroczna Puszcza: siedziby przy drodze i na bagnie (2026-12-24)
 
@@ -194,3 +208,15 @@ Kolumny (w studach kwadratowych): `rowno` podłoga modelu na równi z terenem (m
 - **`over = true`** w padzie: rysowany po reliefie i tylko tam, gdzie jest wyższy (wydma na piasku modelu, trawa na krawędzi).
 - **`water`** w dziurze (`holes`): dziura napełniona wodą do tej wysokości nad podstawą (niecka pod wodospadem niedźwiedzi).
 - Przy drodze przejścia (`walk`) pad nie może podnieść ziemi: robią to `levels` w `Data/Terrain/Passes` (brzegi brodu).
+
+## Ozdoby siedzib (2026-12-24)
+
+Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 27 siedzib
+i łąka za Bramą Kupiecką, 88 elementów (farma na Łąkach ma od v02 własne). Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
+
+- Punkt `at` jest w studach świata w układzie miejsca (ten sam, który drukuje `world_audit dump=`), bez względu na jego `scale`.
+  Elementy jadą i obracają się razem z miejscem, stoją w swoim rozmiarze, wczytują się i znikają jak reszta (`persistent = false`).
+- Po każdej zmianie miejsca (skala, przesunięcie, kręgi, wejście) uruchom `worldmodels_dressing.spec`: mówi, który element wszedł
+  w krąg, drogę, wejście, kotwicę, ścianę, drzewo generatora albo stoi na skosie.
+- Podgląd: `podglad_gracza.py` dokłada kadry „5 ozdoby” i „6 ozdoby” (z placu i od Elity); `--bez-ozdob` rysuje to samo bez nich.
+- Bez ozdób zostały: `rotting_grove` (brak miejsca na obrzeżu) i miejsca, które w tym czasie przebudowywały inne zadania.

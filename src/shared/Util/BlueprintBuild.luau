@@ -16,6 +16,8 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Kit = require(ReplicatedStorage.Shared.Data.Kit)
 local KitAssets = require(script.Parent.KitAssets)
 local KitCollision = require(ReplicatedStorage.Shared.Logic.KitCollision)
+local KitPaint = require(ReplicatedStorage.Shared.Logic.KitPaint)
+local Steps = require(ReplicatedStorage.Shared.Logic.Steps)
 
 local BlueprintBuild = {}
 
@@ -57,6 +59,12 @@ local function colorOf(hex: string): Color3
 		colors[hex] = c
 	end
 	return c
+end
+
+-- The colour of a kit lantern's glowing glass (Logic/KitPaint: Neon shows a warm light too yellow).
+local function lit(hex: string): Color3
+	local c = colorOf(hex)
+	return Color3.new(KitPaint.tone(c.R, c.G, c.B, "Neon"))
 end
 
 local function materialOf(name: string): Enum.Material
@@ -206,6 +214,7 @@ function BlueprintBuild.build(
 		return model :: Model
 	end
 	for _, piece in bp.pieces do
+		Steps.pause() -- (a paced build of the server, World/WorldBuilder; the model joins the world whole)
 		local pieceLod: string = piece.lod
 		if not (lods :: any)[pieceLod] and not (pieceLod == "far" and lods.detail) then
 			continue
@@ -290,6 +299,7 @@ function BlueprintBuild.build(
 	end
 	-- W02: the kit models of the slots built on this level
 	for i, placement in placed do
+		Steps.pause()
 		if (lods :: any)[(slots :: any)[i].lod] then
 			local placedModel = KitAssets.place(placement, ensureModel())
 			result.parts += #placedModel:GetChildren()
@@ -324,11 +334,11 @@ function BlueprintBuild.build(
 			if lamp then
 				for _, d in placedModel:GetDescendants() do
 					if d:IsA("BasePart") and d.Material == Enum.Material.Neon then
-						d.Color = colorOf(lamp.c)
+						d.Color = lit(lamp.c)
 						d:SetAttribute("Fx", "lamp")
 						d:SetAttribute("Build", build.name)
 						if lamp.fxColor then
-							d:SetAttribute("FxColor", colorOf(lamp.fxColor))
+							d:SetAttribute("FxColor", lit(lamp.fxColor))
 						end
 						CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
 						local list: { BasePart } = result.tagged.lamp or {}

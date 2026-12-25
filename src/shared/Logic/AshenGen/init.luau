@@ -44,6 +44,7 @@ local RimScree = require("./WorldGen/RimScree")
 local Road = require("@self/Road")
 local Ruins = require("@self/Ruins")
 local Shapes = require("../Data/Terrain")
+local Steps = require("./Steps")
 local Structures = require("./WorldGen/Structures")
 local Tunnel = require("./WorldGen/Tunnel")
 local AshenPatrol = require("./AshenPatrol")
@@ -180,6 +181,7 @@ local function rocks(e: Env.Env, out: { Build })
 	local tries = 0
 	while tries < 6000 do
 		tries += 1
+		Steps.pause()
 		local x, z = rng:float(-770, 770), rng:float(-770, 770)
 		local theme = e.T.themeAt(x, z)
 		local spec = ROCKS[theme]
@@ -259,10 +261,7 @@ local function terrainSketch(e: Env.Env)
 end
 
 -- Every Build of the live Ashen Wastes in a fixed order (cached; identical on the server and every client).
-local function base(): { Build }
-	if cache then
-		return cache
-	end
+local function makeBase(): { Build }
 	local e = envOf()
 	table.clear(e.ctx.life)
 	table.clear(e.ctx.sketch)
@@ -347,19 +346,22 @@ local function base(): { Build }
 	return out
 end
 
+-- (Logic/Steps: a paced build makes them in short steps)
+local baseOnce = Steps.job(makeBase)
+local function base(): { Build }
+	return cache or baseOnce()
+end
+
 -- The base Builds and, appended after them, the hunting grounds' homes (Grounds: set dressing; the plan for
 -- Logic/AshenPatrol), cached. Nothing of the base list moves; the homes keep off its trees, nodes and spawn points.
-local function grounds(): { builds: { Build }, all: { Build }, homes: { AshenPatrol.Home } }
-	if groundsCache then
-		return groundsCache
-	end
+local function makeGrounds(): { builds: { Build }, all: { Build }, homes: { AshenPatrol.Home } }
 	local list = base()
 	local e = envOf()
 	local keep: Grounds.Keep = { trees = {}, nodes = {}, spawns = {} }
 	for _, t in treeCache do
 		table.insert(keep.trees, { x = t.x, z = t.z })
 	end
-	for _, n in AshenGen.nodes() do
+	for _, n in (AshenGen :: any).nodes() do
 		table.insert(keep.nodes, { x = n.x, z = n.z })
 	end
 	local map = Maps.get("ashen")
@@ -375,6 +377,12 @@ local function grounds(): { builds: { Build }, all: { Build }, homes: { AshenPat
 	local made = { builds = builds, all = all, homes = homes }
 	groundsCache = made
 	return made
+end
+
+-- (Logic/Steps: a paced build makes them in short steps)
+local groundsOnce = Steps.job(makeGrounds)
+local function grounds(): { builds: { Build }, all: { Build }, homes: { AshenPatrol.Home } }
+	return groundsCache or groundsOnce()
 end
 
 -- Every Build of the Ashen Wastes: the base list, with the open world layout on (Data/WorldLayout; `on` overrides
@@ -565,14 +573,11 @@ end
 
 -- Gathering node placements (fishing spots, herbs, ores), 24+ studs apart, on dry gentle ground away from roads,
 -- lava, water, buildings and monster groups.
-function AshenGen.nodes(): { NodePlacement }
-	if nodeCache then
-		return nodeCache
-	end
+local function makeNodes(): { NodePlacement }
 	base()
 	local e = envOf()
 	local out: { NodePlacement } = {}
-	for _, spot in AshenGen.fishingSpots() do
+	for _, spot in (AshenGen :: any).fishingSpots() do
 		table.insert(out, { kind = "fishing_ashen", x = spot.x, z = spot.z })
 	end
 	local map = Maps.get("ashen")
@@ -583,6 +588,7 @@ function AshenGen.nodes(): { NodePlacement }
 		local box = rule.box or { -770, -770, 770, 770 }
 		while placed < rule.count and tries < rule.count * 800 do
 			tries += 1
+			Steps.pause()
 			local x, z = rng:float(box[1], box[3]), rng:float(box[2], box[4])
 			local theme = e.T.themeAt(x, z)
 			local ok = rule.where(x, z, theme) and not blocked(e, x, z)
@@ -617,6 +623,12 @@ function AshenGen.nodes(): { NodePlacement }
 	end
 	nodeCache = out
 	return out
+end
+
+-- (Logic/Steps: a paced build makes them in short steps)
+local nodesOnce = Steps.job(makeNodes)
+function AshenGen.nodes(): { NodePlacement }
+	return nodeCache or nodesOnce()
 end
 
 -- Fishing spots (Logic/FishingSpots, studio review 2026-10-21: dry, gentle ground at the water's edge, no wall over

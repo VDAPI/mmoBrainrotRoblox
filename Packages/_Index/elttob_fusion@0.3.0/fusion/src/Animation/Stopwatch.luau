@@ -113,6 +113,7 @@ function class._evaluate(
 ): boolean
 	if self._playing then
 		depend(self, self._timer)
+		;(self._timer :: any):_read() -- VAELTHORN PATCH: see Animation/ExternalTime
 		local currentTime = peek(self._timer)
 		local oldValue = self._EXTREMELY_DANGEROUS_usedAsValue
 		local newValue = currentTime - self._measureTimeSince
