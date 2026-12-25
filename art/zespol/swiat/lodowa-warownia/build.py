@@ -74,7 +74,7 @@ WALL1, WALL2 = -80.0, 7.0               # the walls between the courtyards
 PIT = (0.0, -36.0)                      # the frozen fountain
 ELITE, ELITE_R, ELITE_Z = (0.0, 129.0), 31.0, 7.0
 STAIR = (83.0, 98.0, 22.0)              # foot, head, half-width
-KEEP = (0.0, 184.0)
+KEEP = (0.0, 183.0)
 FRONT = 162.0                           # the plane of the keep's front
 EAST = [(40, -173), (88, -174), (130, -126), (120, -80), (114, -36), (118, 7), (142, 54), (138, 112), (98, 161), (52, 176)]
 WEST = [(-40, -173), (-92, -169), (-128, -118), (-122, -80), (-110, -34), (-116, 7), (-144, 50), (-140, 110), (-100, 162), (-52, 176)]
@@ -1650,7 +1650,7 @@ def throne():
         crystal((s * 7.6, 156.8, z + 1.5), (s * 0.55, -0.12, 1), 9.0, 1.5, 'lod', 5, 5 + s)
         crystal((s * 10.4, 158, z + 0.6), (s * 0.7, -0.05, 1), 12.0, 1.7, 'lod2', 5, 7 + s)
     for x, L, m, y in ((0, 41, 'lod', 160.4), (-3.6, 35, 'lod2', 160.8), (3.6, 36, 'lod2', 160.8), (-7.0, 29, 'lod', 160.6), (7.0, 27, 'lod', 160.6), (-10.6, 22, 'lod3', 160.9), (10.6, 24, 'lod3', 160.9), (-14, 15, 'lod2', 160.4), (14, 13, 'lod2', 160.4)):
-        crystal((x * 0.8, y, z + 1), (x * 0.034, -0.02, 1), L, 2.5 - abs(x) * 0.05, m, 6, int(x * 3), 0.34)
+        crystal((x * 0.8, y + (1.9 if abs(x) < 8 else 0.6), z + 1), (x * 0.034, -0.02, 1), L, 2.5 - abs(x) * 0.05, m, 6, int(x * 3), 0.34)
     # its back: one tall dressed slab of clear blue with the crown let into it
     hull('lod3', mir([(4.7, y, q) for y, q in ((159.2, z + 8), (160.6, z + 8), (159.6, z + 23), (160.6, z + 23))] + [(2.2, 159.8, z + 29.5), (2.2, 160.6, z + 29.5)]))
     for s in (-1, 1):
@@ -1664,7 +1664,7 @@ def throne():
 
 
 def keep():
-    F, B, hw, h = FRONT, 206.0, 27.0, 92.0
+    F, B, hw, h = FRONT, 204.0, 27.0, 92.0
     hull('cokol', [(sx * a, y, q) for sx in (-1, 1) for a, y, q in ((hw + 2, F - 0.6, -1), (hw + 1, F - 0.3, 10), (hw + 2, B + 2, -1), (hw + 1, B + 1, 10))])
     hull('kam', [(sx * a, y, q) for sx in (-1, 1) for a, y, q in ((hw, F, 0), (hw - 1.5, F + 0.8, h), (hw, B, 0), (hw - 1.5, B - 0.8, h))])
     for z in (34, 64):
@@ -1736,7 +1736,7 @@ def keep():
     fringe((-8.4, F - 1.0, 84), (8.4, F - 1.0, 84), 671, 1.1, 2, 9, 0.6)
     for k in range(5):
         x = -7.2 + k * 3.6
-        flow((x, F + 0.6, 74 + (k % 2) * 3), (x * 1.25, F - 3.4, 6 + ELITE_Z * 0), 5.0, 680 + k, ICE[(k * 2) % 3], 1.7, 8)
+        flow((x, F + 0.6, 74 + (k % 2) * 3), (x * 1.25, F - (0.2 if abs(x) < 6 else 2.6), 6), 5.0, 680 + k, ICE[(k * 2) % 3], 1.5, 8)
     for s in (-1, 1):
         icicle(s * 5.4, F - 2.6, 62, 16, 1.3, 'lod')
         icicle(s * 1.8, F - 2.9, 52, 13, 1.2, 'blask')
@@ -1859,7 +1859,7 @@ def context_scene():
     for k, (x, y, a) in enumerate(((-20, -120, 0.4), (22, -128, -0.4), (0, -106, 0), (-34, -100, 0.5), (36, -104, -0.6), (-18, -52, 2.4), (20, -48, -2.2), (-22, -20, 0.9),
                                    (16, -14, -0.6), (30, -34, -1.4), (-24, 46, 0.2), (26, 50, -0.2), (0, 62, 0), (-32, 34, 0.4), (32, 30, -0.4))):
         knight(x, y, 0, a, 1.05, k, 'c_foe', 'c_foe2', ('axe', 'spear')[k % 2], 0, False, True, 'blask')
-    knight(0, 131, ELITE_Z, 0, 2.3, 3, 'c_elite', 'c_foe2', 'axe', 0, False, True, 'blask2')
+    knight(9, 128, ELITE_Z, -0.2, 2.3, 3, 'c_elite', 'c_foe2', 'axe', 0, False, True, 'blask2')
 
 
 SHOTS = [
@@ -1869,7 +1869,7 @@ SHOTS = [
     ((18, 15, 9), (-5, 140, 50), 17, 'PERSP'),                # 4 yard 3, the hall and the keep
     ((0, 4, 700), (0, 0, 0), 0, 'ORTHO'),                     # 5 top view
     ((-250, -330, 230), (0, 0, 10), 30, 'PERSP'),             # 6 the whole from the air
-    ((17, 104, 15), (-3, 160, 30), 17, 'PERSP'),              # 7 on the Elite's place
+    ((-9, 106, 16), (2, 160, 27), 18, 'PERSP'),              # 7 on the Elite's place
     ((-8, -136, 9), (-95, -118, 12), 19, 'PERSP'),            # 8 yard 1, the guards' house
     ((6, -136, 9), (100, -116, 12), 19, 'PERSP'),             # 9 the training side
     ((-30, 40, 9), (100, 44, 16), 18, 'PERSP'),               # a the hall's east side
