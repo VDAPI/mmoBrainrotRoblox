@@ -9144,3 +9144,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25: gdy klient padnie przy starcie, ekran wczytywania mówi o tym i daje „Wejdź ponownie” (`ReplicatedFirst/Gate/Stall`: 15 s po błędzie, 40 s bez znaku życia, 180 s ciszy serwera). Nie pokazuje się, gdy gra jest gotowa.
 - 2026-12-25 (R43, krytyk): każde odejście ronda dochodzi do ulicy albo budynku (południowo-wschodnie skręca do Łowieckiej); pod skałą Wielkiej Kuźni rumowisko (`TownSlopes.SCREE`) i ziemia zamiast trawnika.
 - 2026-12-25 (potwory): krab skalny wchodzi do Zatoki Krabów (65%, reszta wrony), jego model jest w grze. Ropuchy z zatoki znikają.
+
+- 2026-12-25 (właściciel: „dźwięk do odbierania nagród jest tragiczny”): odbiór nagrody ma własny klucz `ui.reward`, nie wspólny jingiel `ui.success`.
