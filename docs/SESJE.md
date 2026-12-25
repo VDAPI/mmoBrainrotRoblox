@@ -18855,3 +18855,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Postać w ramce gracza (2026-12-25)
 - `UI/Screens/Hud/Bust.luau` (popiersie na manekinie serwera, kadr od ramion po czubek nakrycia głowy), `Hud/Portrait` (znaczek klasy), `UI/Components/OwnFigure.luau` (kopia postaci wycięta z `GearPreview`). Bez Studio.
+
+## Bronie krain B01 (2026-12-25): Mroczny Bór
+- Kuźnia broni `tools/weapons/forge` (geometria, malowanie, ozdoby rzadkości, kontrola wymiarów i wywróconych ścian) i 4 motywy: 30, 35, 40, 45 (96 modeli, 384 ozdoby). Paczka: `art/zespol/bronie/do_importu`.
+- `Data/WeaponModels` (generowane przez `dane.py`), ozdoby w `Util/WeaponBuild.attach(..., rarity)`, łup na ziemi też je nosi, `/weaponpreview <typ> <próg> <rzadkość>`, `sort_imports.luau` zna `weapons_*`. Test `weaponmodels.spec`. Bez Studio.

@@ -1,0 +1,20 @@
+Bronie B01: Mroczny Bór, poziomy 30, 35, 40 i 45 (4 pliki GLB, 96 broni i rzeczy do drugiej ręki + ozdoby rzadkości)
+
+Jak: import przez Open Cloud albo Import 3D (bez łączenia siatek w jedną), zostaw w Workspace, potem AKTUALNY
+tools/studio/sort_imports.luau w Command Bar (-> ReplicatedStorage.Assets.Weapons.weapons_mNNN, siatki wprost w folderze).
+Każdy folder ma mieć 120 siatek: 24 przedmioty i po 4 ozdoby (<przedmiot>_r2 .. _r5). Tekstury są w plikach, osobnych obrazów nie ma.
+Folderu Meadows (121 broni z Łąk) nie ruszać.
+
+  weapons_m030.glb   korzenie, mech i srebro
+  weapons_m035.glb   kult węża
+  weapons_m040.glb   kości i zielony ogień
+  weapons_m045.glb   wampir i nietoperze
+
+NAJPIERW PRÓBA: zaimportuj sam weapons_m030.glb, posortuj i zrób kadry w Play:
+  /weaponpreview shield 30      tarcza ma stać przodem na zewnątrz
+  /weaponpreview axe1h 30       ostrze ma prowadzić cięcie (w dół)
+Jeśli stoją tyłem, napisz do wątku „Zrób bronie pasujące do krain”; plików nie trzeba importować drugi raz.
+
+Kadry po imporcie (trzeci argument to rzadkość 1-5):
+  /weaponpreview sword1h 45 1, potem 2, 3, 4, 5       ozdoby mają leżeć na broni, nie obok niej
+  /weaponpreview shield 35 5, bow 40 5, staff 30 5, tome 45 5, quiver 35 4, crossbow 45 3

@@ -428,6 +428,7 @@ def main():
     p.add_argument("--only")
     p.add_argument("--size", type=int, default=1024)
     p.add_argument("--fast", action="store_true")
+    p.add_argument("--again", action="store_true", help="keep the baked textures in OUT, write only the .glb and the board (the theme has not changed)")
     p.add_argument("--check", action="store_true", help="measure and check only, no pictures")
     p.add_argument("--rare", action="store_true", help="a board of --only items in all five rarities")
     a = p.parse_args(sys.argv[1:])
@@ -458,6 +459,14 @@ def main():
             t = base.get(k, k)
             rows[ids[k]]["work"] = ozdoby.work(t, m, theme.SPOTS.get(k, {}))
             dressed[k] = ozdoby.dress(t, m, theme)
+            # the game puts the middle of an off-hand's box in its place: everything is told from there
+            mid = sum(m.box()) / 2 if t in OFFHAND else np.zeros(3)
+            for end in ("from", "to"):
+                rows[ids[k]]["work"][end] = [round(float(p - q), 2) + 0.0 for p, q in zip(rows[ids[k]]["work"][end], mid)]
+            rows[ids[k]]["ornament"] = {}
+            for r, q in dressed[k].items():
+                lo, hi = q.box()
+                rows[ids[k]]["ornament"][r] = {"at": [round(float(v), 3) + 0.0 for v in (lo + hi) / 2 - mid], "length": round(float(hi[1] - lo[1]), 3), "tris": q.tris()}
             tr = {r: q.tris() for r, q in dressed[k].items()}
             fat = {r: n for r, n in tr.items() if n > ozdoby.MAX_TRIS}
             wrong += len(fat)
@@ -471,6 +480,8 @@ def main():
         for n, what in orphans(whole).items():
             wrong += 1
             print(f"{n}: kopia bez oryginalu {what}", flush=True)
+    if not a.only:
+        json.dump({"pack": name, "items": rows}, open(out + ".json", "w"), indent=1)
     if a.check:
         print(f"{wrong} problems")
         return
@@ -502,8 +513,6 @@ def main():
     plain = len(ms)
     for k, m in zip(kinds, ms[:plain]):
         for r, q in dressed.get(k, {}).items():
-            lo, hi = q.box()
-            rows[ids[k]].setdefault("ornament", {})[r] = {"at": [round(float(v), 3) for v in (lo + hi) / 2], "length": round(float(hi[1] - lo[1]), 3), "tris": q.tris()}
             ms.append(q)
             names.append(f"{ids[k]}_r{r}")
     big = a.size * 2
@@ -511,18 +520,19 @@ def main():
     got = pack(ms, big, weight)
     places, d = got
     print(f"atlas {a.size}: {d / 2:.0f} px per stud, {len(places)} charts", flush=True)
-    obs = [to_object("b_" + n, m, places, d, big, 1.0, matlist, (i % 12 * 12, i // 12 * 12, 0), weight) for i, (n, m) in enumerate(zip(names, ms))]
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in obs:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = obs[0]
-    bpy.ops.object.join()
-    maps = bake(obs[0], matlist, big, out)
-    # baked at twice the size, kept at the size asked for (metal / roughness at half)
-    for key, im in maps.items():
-        f = {"colour": "color", "data": "mr", "real": "normal"}[key]
-        q = a.size // 2 if key == "data" else a.size
-        im.resize((q, q), Image.LANCZOS).save(f"{out}_{f}.png")
+    if not a.again:
+        obs = [to_object("b_" + n, m, places, d, big, 1.0, matlist, (i % 12 * 12, i // 12 * 12, 0), weight) for i, (n, m) in enumerate(zip(names, ms))]
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in obs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = obs[0]
+        bpy.ops.object.join()
+        maps = bake(obs[0], matlist, big, out)
+        # baked at twice the size, kept at the size asked for (metal / roughness at half)
+        for key, im in maps.items():
+            f = {"colour": "color", "data": "mr", "real": "normal"}[key]
+            q = a.size // 2 if key == "data" else a.size
+            im.resize((q, q), Image.LANCZOS).save(f"{out}_{f}.png")
     s = reset()
     mat = final_material(out)
     mat.name = name
@@ -536,6 +546,12 @@ def main():
         o.data.attributes.remove(o.data.attributes["e"])
         del o["k"]
         obs.append(o)
+    # Studio names an import after this marker (tools/studio/sort_imports.luau)
+    me = bpy.data.meshes.new(name + "__ref")
+    me.from_pydata([(0, 0, 0), (0.05, 0, 0), (0, 0.05, 0), (0, 0, 0.05)], [], [(0, 2, 1), (0, 1, 3), (0, 3, 2), (1, 2, 3)])
+    ref = bpy.data.objects.new(name + "__ref", me)
+    bpy.context.scene.collection.objects.link(ref)
+    ref.hide_render = True
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=out + ".glb", export_format="GLB", use_selection=True, export_yup=True, export_tangents=False,
                               export_apply=False, export_animations=False, export_image_format="AUTO")

@@ -6,6 +6,8 @@
 -- heroic+ glow attach to it). Colour "rarity" takes the item's rarity colour.
 -- Real models from files replace them per item (WeaponLooks.assets, S52) without touching the item data.
 
+local WeaponModels = require("./WeaponModels")
+
 local WeaponLooks = {}
 
 export type Piece = {
@@ -504,7 +506,16 @@ end
 -- axes are not the Grip frame (e.g. one made with the Studio Assistant) into it. `hold` ({ x, z }, fractions of the
 -- length) is the handle centre at the grip height measured from the mesh's box centre line: a MeshPart is centred on
 -- its bounds, so an axe, a bow's riser or a crossbow's stock is off that line (prepare_glb.py measures it).
-export type Asset = { model: string, length: number, grip: number, turn: { number }?, hold: { number }? }
+export type Asset = {
+	model: string,
+	length: number,
+	grip: number,
+	turn: { number }?,
+	hold: { number }?,
+	-- Models of the weapon forge (Data/WeaponModels, 2026-12-25), studs in the Grip frame from the palm:
+	work: { from: { number }, to: { number }, width: number }?, -- the working part (blade, head, limbs) for effects
+	ornaments: { [number]: { at: { number }, length: number } }?, -- rarity -> the mesh `<model>_r<rarity>`: its middle
+}
 
 -- Hand-frame directions of the Grip axes per item type (Logic/WeaponMount): `y` / `x` are "+X" .. "-Z"; `at` is the
 -- grip point in the hand frame (studs, default the palm); `tilt` turns the model about it (degrees, X Y Z). Off-hands
@@ -800,5 +811,10 @@ WeaponLooks.assets = {
 	-- Boss items (S52: before the type's tiers in ArtTiers.modelId)
 	unique_grimrok_cleaver = { model = "unique_grimrok_cleaver", length = 2.8, grip = 0.15, hold = { 0, -0.01 } },
 } :: { [string]: Asset }
+
+-- Tiers 25 and up: the themed models of the weapon forge (tools/weapons/forge), generated rows.
+for id, asset in (WeaponModels :: any) :: { [string]: Asset } do
+	WeaponLooks.assets[id] = asset
+end
 
 return WeaponLooks

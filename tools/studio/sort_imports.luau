@@ -12,6 +12,8 @@
 --   fx_*, lu_*     -> ReplicatedStorage.Assets.Vfx          (the MeshPart itself)
 --   vein_*, bush_* -> ReplicatedStorage.Assets.Gather
 --   loot_*         -> ReplicatedStorage.Assets.Loot         (the loot pouch and chest, 2026-12-09)
+--   weapons_*      -> ReplicatedStorage.Assets.Weapons.<name> (2026-12-25, tools/weapons/forge: a theme's 24 held items and
+--                     their ornaments `<item>_r2` .. `_r5`; a Folder with every mesh right in it, named after its item)
 --   gear_*         -> ReplicatedStorage.Assets.MountGear    (2026-12-13: skinned armour/banners of the mount looks,
 --                     tools/mountgear; named after its mesh `gear_mountskin_<look>`, Util/MountGear fits it)
 --   <folder>_<prop>_NN (common_barrel_01, city_wall_01; R10 also city_townhouse_*, city_fill_*;
@@ -66,6 +68,7 @@ local ROUTES: { { prefix: string, folder: string } } = {
 	{ prefix = "bush_", folder = "Gather" },
 	{ prefix = "loot_", folder = "Loot" },
 	{ prefix = "gear_", folder = "MountGear" },
+	{ prefix = "weapons_", folder = "Weapons" },
 	{ prefix = "kb_", folder = "BodyB" },
 	{ prefix = "body_b", folder = "BodyB" },
 }
@@ -552,6 +555,32 @@ local function fixBodyAttachments(model: Instance): number
 	return count
 end
 
+-- A weapon pack: a Folder of its meshes under their item names (the importer's wrappers, marker and suffixes gone).
+local function weaponPack(item: Instance): Folder
+	local pack = Instance.new("Folder")
+	for _, d in item:GetDescendants() do
+		if not d:IsA("MeshPart") or string.find(d.Name, "__ref", 1, true) then
+			continue
+		end
+		local name = string.gsub(string.gsub(d.Name, "%.%d+$", ""), "_Node$", "")
+		if not string.find(name, "_", 1, true) and d.Parent then
+			-- a mesh that lost its name sits in a Model named after its node
+			name = string.gsub(string.gsub(d.Parent.Name, "%.%d+$", ""), "_Node$", "")
+		end
+		for _, child in d:GetChildren() do
+			if not child:IsA("SurfaceAppearance") then
+				child:Destroy()
+			end
+		end
+		d.Name = name
+		d.Anchored = true
+		d.CanCollide = false
+		d.Parent = pack
+	end
+	item:Destroy()
+	return pack
+end
+
 local moved: { [string]: { string } } = {}
 local left: { string } = {}
 for _, item in workspace:GetChildren() do
@@ -590,6 +619,8 @@ for _, item in workspace:GetChildren() do
 		if item ~= accessory then
 			item:Destroy()
 		end
+	elseif target == "Weapons" then
+		place(dest, weaponPack(item), name)
 	elseif target == "Vfx" and not item:IsA("MeshPart") then
 		local mesh = effectMesh(item, name)
 		if not mesh then
