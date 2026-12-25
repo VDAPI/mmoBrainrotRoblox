@@ -14214,6 +14214,16 @@ do
 		"Wilds:*",
 		"new table (owner 2026-12-25: monsters on every side and on most of the land, except where people live and trade): loose herds of 2-3 round the city, over Mill Vale and the coast, one per 90-140 studs square of free land, levels rising away from the gates (1-16, the coast 10-20), the hunting grounds' 60 s respawn; at most 70 within 300 studs"
 	)
+	local bigger = "bigger Meadows (owner 2026-12-25: fewer and larger grounds round the whole city): "
+	add(
+		"Areas/meadows:areas[meadows_toadmire].lv[*",
+		bigger .. "4-8 -> 5-8, the toads' level; level 4 has three other grounds"
+	)
+	add(
+		"Areas/meadows:areas[meadows_oldforest].lv[*",
+		bigger .. "6-11 -> 8-12, with the old crow field's room and its bandits"
+	)
+	add("Areas/meadows:areas[meadows_bearridge].lv[*", bigger .. "16-20 -> 15-20, over the old bandit road's room")
 end
 
 return M

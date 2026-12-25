@@ -145,8 +145,10 @@ T.describe("Area profiles: spawns", function()
 				toad += spawner.count
 			end
 		end
-		-- Same number of groups, more wolves per group on the hills than toads per group in the mire.
-		T.expect(wolf / 7 > toad / 6).toBe(true)
+		-- More wolves per group on the hills than toads per group in the mire.
+		local wolves = Areas.areaById("meadows_wolfhills") :: any
+		local mire = Areas.areaById("meadows_toadmire") :: any
+		T.expect(wolf / wolves.groups > toad / mire.groups).toBe(true)
 		-- Positions come from the layout generator alone: the same with every profile removed.
 		local plain = table.clone(Areas.byMap.meadows) :: any
 		plain.areas = {}

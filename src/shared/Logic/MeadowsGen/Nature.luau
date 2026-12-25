@@ -560,13 +560,13 @@ local RULES: { [string]: Rule } = {
 	},
 	-- 2026-12-25 (bigger Meadows): the Old Forest's open south, a light wood with wide clearings where the crow field was
 	grove = {
-		spacing = 26,
+		spacing = 28,
 		dense = 0.62,
 		sparse = 0.05,
 		clump = 0.54,
 		kinds = { oak = 50, birch = 28, pine = 14, giantOak = 5, dead = 3 },
 	},
-	ravine = { spacing = 20, dense = 0.62, sparse = 0.08, clump = 0.5, kinds = { pine = 80, birch = 10, dead = 10 } },
+	ravine = { spacing = 21, dense = 0.56, sparse = 0.08, clump = 0.5, kinds = { pine = 80, birch = 10, dead = 10 } },
 	meadow = { spacing = 22, dense = 0.22, sparse = 0.02, clump = 0.66, kinds = { oak = 60, birch = 40 } },
 	hills = { spacing = 22, dense = 0.16, sparse = 0.03, clump = 0.62, kinds = { pine = 70, oak = 15, dead = 15 } },
 	wet = { spacing = 22, dense = 0.14, sparse = 0.04, clump = 0.6, kinds = { willow = 40, birch = 35, dead = 25 } },

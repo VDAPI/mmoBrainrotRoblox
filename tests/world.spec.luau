@@ -388,7 +388,8 @@ describe("Monster areas (S20)", function()
 	it("find the area at a point", function()
 		local area = Areas.areaAt("meadows", -600, 0)
 		expect(area and area.id).toBe("meadows_rabbitfields")
-		expect(Areas.areaAt("meadows", -790, 790)).toBeNil()
+		-- 2026-12-25 (bigger Meadows): the toads' ground covers the old corner (-790, 790); the merchant road's belt is no one's
+		expect(Areas.areaAt("meadows", -190, 150)).toBeNil()
 	end)
 end)
 
