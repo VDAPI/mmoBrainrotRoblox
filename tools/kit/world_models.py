@@ -261,10 +261,12 @@ SPECS = {
         'lamps': {'Latarnie_Ogien': (16, 1.4)},
         'lights': [
             light((0, -10, 8), 30, 1.8, '#FFB35C'),  # the folk's side of the hollow, behind the north door
-            light((0, 2.1, 12.6), 44, 2.6, '#6FF0D2', lamp=False),  # the heart
+            light((0, 2.1, 12.6), 44, 1.6, '#6FF0D2', lamp=False),  # the heart (2026-12-25: 2.6 drowned the trunk's foot in green)
             light((0, 27, 9), 34, 1.6, '#6FF0D2', lamp=False),  # its light on the south sill and the path
             light((6.6, 82, 12), 24, 1.2, '#6FF0D2', lamp=False),  # the seed lamps under the south gate
             light((-24, 40, 6), 18, 1.2, '#FFB35C'),  # the round door by the heart's gate
+            # 2026-12-25: a weak neutral light by the side roots, west and east, nearly black even by day
+            light((-62, 20, 14), 40, 0.7, '#E6E2D4', lamp=False), light((42, 40, 14), 40, 0.7, '#E6E2D4', lamp=False),
         ],
         'collide': [],
         'collide_fn': lambda objs, spec: art_scene_solids('serce-puszczy/build.py'),
@@ -2020,7 +2022,8 @@ CAMPS = {
         'lamps': {'bandyci_ogien': (14, 1.1)},
         'lights': [
             fire((0, 4, 3.0), 30, 1.8), fire((-35.5, 0.5, 2.2), 18, 1.2),  # the camp's fire, the west group's
-            fire((-46.1, -47.1, 4.4), 30, 2.2), fire((-49.9, -41.4, 4.4), 30, 2.2),  # the fire bowls of the captain's stage
+            # the fire bowls of the captain's stage (2026-12-25: 30 and 2.2 each flooded the Elite's yard orange)
+            fire((-46.1, -47.1, 4.4), 18, 1.1), fire((-49.9, -41.4, 4.4), 18, 1.1),
         ] + [lamp((x, y, 4.4), 16, 1.2) for x, y in (
             (-0.6, -19.8), (14.6, -19.8), (-5.4, 14.7), (5.4, 14.7),  # the gate's torches, by the chief's flags
             (-51.4, -37.0), (-41.6, -50.2), (-27.6, -50.6), (-22.0, -21.0),  # the yard's
@@ -4086,14 +4089,17 @@ R12 = {
         'art_build': 'mglisty-rozstaj/build.py',
         'drop': ['world_misty_crossroads_01__ref'],
         'mats': dict(R11_MAT, **dict(R12_MAT, zimne='Neon', linia='Slate')),
+        'colors': {'rozstaj_zimne': '#7FC4DC'},  # (2026-12-25: the art's #A9E4F2 glowed flat white)
         'shadowless': ['rozstaj_linia', 'rozstaj_ogien', 'rozstaj_plomien', 'rozstaj_plomien2', 'rozstaj_runa', 'rozstaj_grzyb_sw',
                        'rozstaj_oczy', 'rozstaj_lina', 'rozstaj_zimne'],
         # the cold lanterns: the Guide's, its palm and its rack, the posts, the yard; warm ones only at the shelter
         'lights': [light((3.7, -4.1, 42.5), 45, 2.2, COLD_LAMP, lamp=False),
                    light((6.2, 2.2, 22.4), 16, 1.0, COLD_LAMP, lamp=False),
                    light((-7.3, 0.8, 18.9), 14, 0.9, COLD_LAMP, lamp=False)] + [
-            light(p, 16, 1.0, COLD_LAMP) for p in [(-17.0, 6.0, 7.2), (-44.0, -14.5, 7.3), (17.0, 4.5, 7.3),
-                                                  (43.0, -1.0, 7.2), (-5.5, 17.0, 7.3), (19.0, 40.0, 7.4), (0.5, -24.0, 7.2),
+            # the posts; 2026-12-25: the four round the junction burn by day too (the bowl was too dark)
+            light(p, 22, 1.2, COLD_LAMP, lamp=False) for p in [(-17.0, 6.0, 7.2), (17.0, 4.5, 7.3), (-5.5, 17.0, 7.3),
+                                                               (0.5, -24.0, 7.2)]] + [
+            light(p, 16, 1.0, COLD_LAMP) for p in [(-44.0, -14.5, 7.3), (43.0, -1.0, 7.2), (19.0, 40.0, 7.4),
                                                   (-10.5, -52.0, 7.6)]] + [
             light(p, 14, 0.9, COLD_LAMP, lamp=False) for p in [(101.0, -1.1, 13.3), (128.8, 1.7, 11.5), (68.9, 88.1, 13.9)]] + [
             light((135.1, 37.0, 7.9), 22, 1.4, COLD_LAMP, lamp=False),

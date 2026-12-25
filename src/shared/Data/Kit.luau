@@ -180,13 +180,15 @@ local BIRCH = "#5E7A2A"
 
 -- Yasu's Stylized Tree Pack (docs/ASSETS.md "Zestaw (W02)"): broadleaf 01-07, 13, 15, 19; conifers 08, 10, 11, 12;
 -- the slim 16 and the small 14 stand in for birches and saplings.
+-- 2026-12-25: the Meadows' oaks about a fifth darker than OAK, each model its own green (one bright green made the Old
+-- Forest's crowns flat blobs in the evening sun)
 local BROADLEAF = {
-	v("grass_tree_01", 3, 0.95, 1.1, nil, OAK),
-	v("grass_tree_02", 3, 0.95, 1.1, nil, OAK),
-	v("grass_tree_04", 3, 0.95, 1.1, nil, OAK),
-	v("grass_tree_05", 3, 0.95, 1.1, nil, OAK),
-	v("grass_tree_13", 2, 0.95, 1.1, nil, OAK),
-	v("grass_tree_15", 2, 0.95, 1.1, nil, OAK),
+	v("grass_tree_01", 3, 0.95, 1.1, nil, "#2E481E"),
+	v("grass_tree_02", 3, 0.95, 1.1, nil, "#374A20"),
+	v("grass_tree_04", 3, 0.95, 1.1, nil, "#294424"),
+	v("grass_tree_05", 3, 0.95, 1.1, nil, "#324E22"),
+	v("grass_tree_13", 2, 0.95, 1.1, nil, "#3C4C1F"),
+	v("grass_tree_15", 2, 0.95, 1.1, nil, "#2C4A28"),
 }
 -- 2026-12-16 (miasto R03, art/zespol/miasto/sosny v1): the owner's Blender spruces instead of the Yasu conifers, coloured by their mesh names
 -- (Data/KitColors), no leaf tint; the foot of the trunk at the origin, 1.5 studs of it under the ground
