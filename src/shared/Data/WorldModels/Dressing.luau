@@ -75,16 +75,6 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "haunted_ruins",
-		set = "wild",
-		pieces = {
-			{ piece = "drzewo", at = { -71.3, -11.3 }, yaw = 55 },
-			{ piece = "runa1", at = { -44.2, 2.2 }, yaw = 10 },
-			{ piece = "runa2", at = { 46.6, -63.9 }, yaw = 230 },
-			{ piece = "krag", at = { 39.1, -16.4 }, yaw = 330 },
-		},
-	},
-	{
 		place = "mill_village",
 		set = "wild",
 		pieces = {

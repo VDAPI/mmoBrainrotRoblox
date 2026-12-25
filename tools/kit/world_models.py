@@ -2192,29 +2192,16 @@ def art_namespace(rel, extra=()):
 
 
 def ruins_walls(spec):
-    """The ruins' wall runs as the art builds them (nawiedzone-ruiny/build.py run without its export: `wall` records
-    each run, `ivy_on` the round tower's ring): every run's segments merged into boxes of up to `seg` studs whose
-    tops differ by under 1.2 (the lowest top), from the run's foot; a door (an opening from the ground) and anything
-    under 1.0 over the ground stay open; the tower's ring, its door and its southern breach open, the rest of it to
-    its tops. Returns (boxes, the art's namespace)."""
+    """The ruins' wall runs as the art builds them (nawiedzone-ruiny/build.py run without its export: `wall` keeps each
+    run in RUNS and its columns in SEGS, the round tower its ring in TOWER_RING): every run's columns merged into boxes
+    of up to `seg` studs whose tops differ by under 1.2 (the lowest top), from the run's foot; a door (an opening from
+    the ground) and anything under 1.0 over the ground stay open; the tower's ring, its door and its southern breach
+    open, the rest of it to its tops. Returns (boxes, the art's namespace)."""
     ns = art_namespace(spec['art_build'])
-    runs = {}
-    rings = []
-    wall0, ivy0 = ns['wall'], ns['ivy_on']
-
-    def wall(name, a, b_, t, prof, seed, opens=(), seg=2.0, zfix=None, moss=0.25):
-        runs[name] = (a, b_, t, tuple(opens), zfix)
-        return wall0(name, a, b_, t, prof, seed, opens, seg, zfix, moss)
-
-    def ivy_on(segs, *a, **k):
-        if not any(segs is v for v in ns['SEGS'].values()):
-            rings.append(segs)
-        return ivy0(segs, *a, **k)
-    ns['wall'], ns['ivy_on'] = wall, ivy_on
     ns['build_model']()
     ground = ns['ground']
     out = []
-    for name, (a, b_, t, opens, zfix) in runs.items():
+    for name, (a, b_, t, opens, zfix) in ns['RUNS'].items():
         if name in spec.get('skip_walls', ()):
             continue
         cells = []
@@ -2244,15 +2231,14 @@ def ruins_walls(spec):
             out.append(seg_box(run[0][0], run[-1][1], t / 2, (round(foot, 1), round(top, 1))))
             i = j + 1
     tx, ty, _ = ns['TOWER']
-    for ring in rings:
-        for p0, p1, top, _, t, _ in ring:
-            am = math.atan2((p0[1] + p1[1]) / 2 - ty, (p0[0] + p1[0]) / 2 - tx)
-            foot = ns['TF'] - 0.6
-            if top - foot < 4.0:
-                continue  # the breach and its broken edges: a way in over the rubble
-            lo = foot + 6.2 if abs(am) < 0.25 else foot  # the door: only over its lintel
-            # the ring's boxes overlap at their ends (half the wall's thickness), closing the corners
-            out.append(seg_box((p0[0], p0[1]), (p1[0], p1[1]), t / 2, (round(lo, 1), round(top, 1))))
+    for p0, p1, top, _, t, _ in ns['TOWER_RING']:
+        am = math.atan2((p0[1] + p1[1]) / 2 - ty, (p0[0] + p1[0]) / 2 - tx)
+        foot = ns['TF'] - 0.6
+        if top - foot < 5.5:
+            continue  # the breach and its broken edges: a way in over the rubble
+        lo = foot + 6.2 if abs(am) < 0.25 else foot  # the door: only over its lintel
+        # the ring's boxes overlap at their ends (half the wall's thickness), closing the corners
+        out.append(seg_box((p0[0], p0[1]), (p1[0], p1[1]), t / 2, (round(lo, 1), round(top, 1))))
     return out, ns
 
 
@@ -2262,41 +2248,43 @@ def ruins_collision(objs, spec):
     x0, x1, y0, y1 = ns['CRYPT']
     cf = ns['CF']
     zb = cf - 4.6
-    # the fountain's basin: a ring of 8 low walls (its low segment open), the column in the middle
+    # the fountain's basin: a ring of 8 low walls (its low segment open), the Lady's pedestal and robe in the middle
     fx, fy = ns['FOUNT']
     fz = ground(fx, fy)
-    out += ring_boxes((fx, fy), 5.45, 8, (round(fz - 0.4, 1), round(fz + 1.2, 1)), 0.45,
+    out += ring_boxes((fx, fy), 5.45, 8, (round(fz - 0.4, 1), round(fz + 1.5, 1)), 0.45,
                       lambda a: abs(((a - 22.5 - 5 * 45) + 180) % 360 - 180) < 10)
-    out.append(cyl((fx, fy), 1.9, (round(fz - 0.4, 1), round(fz + 4.5, 1))))
+    out.append(cyl((fx, fy), 1.9, (round(fz - 0.4, 1), round(fz + 11.0, 1))))
     # the arcade's columns (their heights in the art) and the well
-    for y, h in zip(ns['ARC_Y'], (7.5, 7.5, 7.5, 2.4, 7.5, 7.5, 3.6)):
+    for y, h in zip(ns['ARC_Y'], ns['ARC_H']):
         z = ground(ns['ARC_X'], y)
-        out.append(cyl((ns['ARC_X'], y), 0.75, (round(z - 0.4, 1), round(z + h, 1))))
+        out.append(cyl((ns['ARC_X'], y), 0.78, (round(z - 0.4, 1), round(z + h, 1))))
     wx, wy = ns['WELL']
-    out.append(cyl((wx, wy), 2.35, (round(ground(wx, wy) - 0.4, 1), round(ground(wx, wy) + 1.5, 1))))
+    out.append(cyl((wx, wy), 2.35, (round(ground(wx, wy) - 0.4, 1), round(ground(wx, wy) + 1.8, 1))))
     # the crypt: the stairs down as one wedge from the cut's top edge to the landing, the landing, the side walls,
     # the portal wall (its doorway is a picture), the crypt's head over the ground
     out.append(ramp((x0 + 0.9, x1 - 0.9), (y1 - 1.6, y0), (round(zb, 1), round(cf, 1)), round(zb - 0.6, 1)))
     out.append(box((x0 + 0.9, x1 - 0.9), (y1 - 1.6, y1 - 0.2), (round(zb - 0.6, 1), round(zb, 1))))
-    out.append(box((x0, x0 + 0.9), (y0 - 0.3, y1), (round(zb - 0.6, 1), round(cf + 0.9, 1))))
-    out.append(box((x1 - 0.9, x1), (y0 - 0.3, y1), (round(zb - 0.6, 1), round(cf + 0.9, 1))))
-    out.append(box((x0 - 1.0, x1 + 1.0), (y1 - 0.2, y1 + 5.0), (round(zb - 0.6, 1), round(cf + 4.4, 1))))
-    # the gate's posts (the mass over its west half is out of reach)
-    gy = ns['WY0']
-    gz = ground(0, gy)
-    for sx in (-1, 1):
-        out.append(box(tuple(sorted((sx * 3.6, sx * 4.6))), (gy - 1.5, gy + 1.5), (round(gz - 0.4, 1), round(gz + 6.4, 1))))
-    # the hall's fireplace and long table, the outbuilding's chimney stack, the trees' trunks
-    hf = ns['HF']
-    hx0 = ns['HALL'][0]
-    out.append(box((hx0 + 1.6, hx0 + 3.5), (23.0, 31.0), (round(hf - 0.4, 1), round(hf + 19.5, 1))))
-    out.append(box((-15.0, -5.5), (33.8, 35.8), (round(hf - 0.4, 1), round(hf + 2.4, 1))))
-    ox0, _, _, oy1 = ns['OUTB']
-    cz = ground(ox0 + 2, oy1 - 2)
-    out.append(box((ox0 + 0.6, ox0 + 3.6), (oy1 - 3.6, oy1 - 0.6), (round(cz - 0.6, 1), round(cz + 9.5, 1))))
-    for (x, y, r, h) in ((21.2, 25.5, 1.3, 14), (50, 0, 0.7, 10), (-51.5, 46.5, 0.9, 10), (-49, -17.5, 1.0, 10)):
+    out.append(box((x0, x0 + 0.9), (y0 - 0.3, y1), (round(zb - 0.6, 1), round(cf + 0.6, 1))))
+    out.append(box((x1 - 0.9, x1), (y0 - 0.3, y1), (round(zb - 0.6, 1), round(cf + 0.6, 1))))
+    out.append(box((x0 - 1.0, x1 + 1.0), (y1 - 0.2, y1 + 5.0), (round(zb - 0.6, 1), round(cf + 6.5, 1))))
+    # the hall: the fireplace, the long table with the master's chair, the clock, the thing under a sheet
+    hf = round(ns['HF'], 1)
+    out += [box((-20.5, -17.7), (22.6, 31.4), (hf - 0.4, hf + 19.0)), box((-17.2, 2.0), (32.2, 35.0), (hf - 0.4, hf + 2.3)),
+            box((0.0, 2.0), (37.0, 38.4), (hf - 0.4, hf + 7.0)), cyl((-19.0, 18.4), 1.1, (hf - 0.4, hf + 4.8))]
+    # the kitchen: the hearth with its stack, the work table, the barrel
+    ox0, _, oy0, oy1 = ns['OUTB']
+    cz = round(ground(ox0 + 5, oy1 - 2), 1)
+    out += [box((ox0 + 1.8, ox0 + 8.2), (oy1 - 2.9, oy1 - 0.6), (cz - 0.6, cz + 9.0)),
+            rotated_box(-42.0, 9.0, 2.7, 1.4, (cz - 0.6, cz + 2.2), 6.9), cyl((ox0 + 2.0, oy0 + 1.9), 0.95, (cz - 0.6, cz + 2.2))]
+    # the graves' two chest tombs, a fallen column's drums, the trees' trunks
+    for x, y, yaw, z in ns['TOMBS']:
+        out.append(rotated_box(x, y, 1.9, 3.1, (round(z - 0.4, 1), round(z + 2.4, 1)), round(math.degrees(yaw), 1)))
+    out.append(rotated_box(24.1, -14.1, 3.3, 0.8, (-0.8, round(ground(24, -14) + 1.5, 1)), 12.0))
+    for x, y, r, h in ((21.2, 25.5, 1.3, 14), (50, 0, 0.8, 10), (-51.5, 46.5, 0.95, 10), (-49, -12.5, 1.15, 11)):
         z = ground(x, y)
         out.append(cyl((x, y), r, (round(z - 0.4, 1), round(z + h, 1))))
+    # the lantern posts; the stone servants, the mirror, the columns round the dancing floor
+    out += [cyl((x, y), r, (round(lo - 0.4, 1), round(hi, 1))) for x, y, r, lo, hi in ns['POSTS'] + ns['SOLID']]
     return out
 
 
@@ -2625,30 +2613,38 @@ def town_collision(objs, spec):
 
 
 R09 = {
-    # Mroczny Bór, Nawiedzone Ruiny (duskwood_ruins, the ghosts' ground): the manor's ruin (v01) with its own ground
-    # (the edges 1.2 under it), the gate at -Y, the courtyard with the dry fountain, the great hall (its door south,
-    # its east wall fallen), the round tower, the arcade, the graveyard, the crypt's stairs down a cut in the ground
+    # Mroczny Bór, Nawiedzone Ruiny (duskwood_ruins, the ghosts' ground): the manor's ruin (v02) with its own ground
+    # (the edges dive 3 under it), the gate at -Y, the Lady's fountain, the great hall (its door south, its east wall
+    # fallen), the round tower, the arcade, the graves, the kitchen, the crypt's stairs down a cut in the ground
     # (the terrain's hole: Data/WorldModels `holes`).
     'world_haunted_ruins_01': {
-        'art': 'nawiedzone-ruiny/v01.glb', 'source': 'swiat.nawiedzone-ruiny v01', 'prefix': 'ruiny',
-        'art_build': 'nawiedzone-ruiny/build.py', 'seg': 6.0, 'skip_walls': ('gy_kerb', 'gy_kerb2', 'crypt_head'),
+        'art': 'nawiedzone-ruiny/v02.glb', 'source': 'swiat.nawiedzone-ruiny v02', 'prefix': 'ruiny',
+        'art_build': 'nawiedzone-ruiny/build.py', 'seg': 6.0,
         'drop': ['world_haunted_ruins_01__ref'],
-        'relief': {'names': ['ruiny_trawa$', 'ruiny_trawa2$', 'ruiny_mech', 'ruiny_ziemia', 'ruiny_plyty'],
+        'relief': {'names': ['ruiny_trawa$', 'ruiny_trawa2$', 'ruiny_mech$', 'ruiny_ziemia', 'ruiny_plyty', 'ruiny_marmur'],
                    'least': -3.0, 'step': 3.0, 'even': 0.8, 'skirt': 2},
-        'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'znak': 'Neon', 'dachowka': 'Slate'},
-        'transparent': {'ruiny_mgla': 0.65},
-        'shadowless': ['ruiny_mgla', 'ruiny_ognik', 'ruiny_duch', 'ruiny_duch2', 'ruiny_znak', 'ruiny_bluszcz',
-                       'ruiny_bluszcz2', 'ruiny_trawa_k', 'ruiny_sztandar', 'ruiny_sztandar2'],
+        'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'znak': 'Neon', 'dachowka': 'Slate',
+                 'dachowka2': 'Slate', 'marmur': 'Slate', 'marmur2': 'Slate', 'posag': 'Slate', 'posag2': 'Slate',
+                 'cyna': 'Metal', 'obraz': 'Fabric', 'bochen': 'SmoothPlastic', 'glina': 'SmoothPlastic',
+                 'mosiadz': 'Metal', 'plachta': 'Fabric', 'plyty2': 'Slate',
+                 'wosk': 'SmoothPlastic', 'papier': 'SmoothPlastic',
+                 'lustro': 'SmoothPlastic', 'lustro2': 'SmoothPlastic', 'woda': 'Glass'},
+        'transparent': {'ruiny_woda': 0.15},
+        'shadowless': ['ruiny_duch', 'ruiny_duch2', 'ruiny_znak', 'ruiny_bluszcz', 'ruiny_bluszcz2', 'ruiny_trawa_k',
+                       'ruiny_sztandar', 'ruiny_sztandar2', 'ruiny_woda', 'ruiny_cyna'],
         'lights': [
-            fire((-17.9, 27, 2.5), 26, 1.4, '#6BFFD9'),  # the fireplace's cold fire
-        ] + [lamp(p, 18, 1.0, '#6BFFD9') for p in [(-3.6, -41, 3.6), (3.6, -41, 3.6), (-4.2, -28, 3.6), (4.2, -28, 3.6),
-                                                   (-3.8, 8.5, 3.6), (3.8, 8.5, 3.6)]] + [
-            lamp((36.4, 24.4, 5.3), 14, 1.0, '#80CCFF'), lamp((47.6, 24.4, 5.3), 14, 1.0, '#80CCFF'),  # the crypt
-            light((42, 39, -1.9), 14, 1.0, '#80CCFF', lamp=False),
-            lamp((-37.5, -42.7, 3.7), 14, 1.0, '#6BFFD9'), lamp((-42.5, -42.7, 3.7), 14, 1.0, '#6BFFD9'),  # graveyard
-            lamp((-37.7, 38.4, 7.4), 14, 1.0, '#6BFFD9'),  # the tower's door
-        ],
-        'fx': [{'kind': 'fire', 'p': (-17.9, 27, 1.2), 'color': '#6BFFD9'}],
+            fire((-17.8, 27, 3.0), 26, 1.4, '#6BFFD9'),  # the hall's cold hearth
+            light((0, 25.5, 18.8), 34, 1.6, '#6BFFD9', lamp=False),  # the chandelier behind the great window
+            light((-44.2, 37.3, 29.1), 34, 1.6, '#80CCFF', lamp=False),  # the watch fire on the tower
+            light((-1, -18.5, 8.9), 22, 1.0, '#6BFFD9', lamp=False),  # the Lady's flame
+            light((29.2, -40.1, 5.7), 22, 1.0, '#80CCFF', lamp=False),  # the mirror
+            light((-45.0, 14.4, 2.9), 20, 1.2, '#6BFFD9', lamp=False),  # the kitchen's hearth
+            light((42.6, 39, -2.1), 14, 1.0, '#80CCFF', lamp=False),  # the crypt's door
+        ] + [lamp(p, 16, 1.0, '#6BFFD9') for p in [(-6.6, -57.9, 1.0), (6.6, -57.9, 1.0), (-4.6, -42.6, 3.6), (4.6, -45.4, 3.6),
+                                                   (-6.4, 9.6, 4.9), (6.4, 9.6, 4.9), (-20.4, 0.6, 4.6), (31.4, 12.6, 5.0),
+                                                   (36.1, 23.5, 2.4)]],
+        'fx': [{'kind': 'fire', 'p': (-19.4, 27, 1.4), 'color': '#6BFFD9'},
+               {'kind': 'fire', 'p': (-44.2, 37.9, 27.4), 'color': '#80CCFF'}],
         'collide_fn': ruins_collision,
     },
     # Spalone Pustkowia, Martwa Oaza (ashen_oasis): the dried pond's basin (2.4 under the ground: the terrain's hole),

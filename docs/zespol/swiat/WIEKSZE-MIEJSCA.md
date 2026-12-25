@@ -179,7 +179,7 @@ siedziby dają budowle generatora. `world_audit` i `world_room` mierzą teraz ta
 | --- | --- | --- | --- | --- | --- |
 | `misty_crossroads` | 1 | 17,5 / 16,5 (na drogach) | 30,0 / 21,1 | 15 → 32 | 42 |
 | `witch_hut` | 1 → 1,4 | 12,4 / 10,0 | sucho 25,2 / 19,0 (z płycizną 40,2 / 21,9) | 25 → 78 (z płycizną) | 41 |
-| `haunted_ruins` | 1,1 → 1,45 | 26,0 / 19,1 | 32,6 / 23,4 | 10 → 14 | 30 → 36 |
+| `haunted_ruins` | 1,1 → 1,45 | 26,0 / 19,1 | 31,4 / 22,6 (v02) | 10 → 14 | 30 → 28 (v02) |
 
 - **Rozstaj:** plac kultu za tarasem z kamiennym kręgiem, na wschód od niecki, 20 studów od drogi głównej. Głazy z runami,
   sztandary, ołtarz i namioty stawia `DuskwoodGen/Crossroads`. Niecka, drogi, Jorund i strażniczka zostają na miejscu.
@@ -211,8 +211,8 @@ Kolumny (w studach kwadratowych): `rowno` podłoga modelu na równi z terenem (m
 
 ## Ozdoby siedzib (2026-12-24)
 
-Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 27 siedzib
-i łąka za Bramą Kupiecką, 88 elementów (farma na Łąkach ma od v02 własne). Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
+Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 26 siedzib
+i łąka za Bramą Kupiecką, 83 elementy (farma na Łąkach, Serce Puszczy i Nawiedzone Ruiny mają własne). Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
 
 - Punkt `at` jest w studach świata w układzie miejsca (ten sam, który drukuje `world_audit dump=`), bez względu na jego `scale`.
   Elementy jadą i obracają się razem z miejscem, stoją w swoim rozmiarze, wczytują się i znikają jak reszta (`persistent = false`).
