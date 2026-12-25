@@ -9144,3 +9144,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Krucze Pole stoi na własnym kawałku dawnego terenu (`Data/Lands/CrowGround`, stempel `stamps` w kształcie krainy). Kilku bandytów zostało
   przy polu dla zadania „Spalony młyn”. Wieś, drogi i pola mają spokój (potwory co najmniej 170 studów od upraw). Zadanie wozu ze Wsi
   Młyńskiej prowadzi teraz na Wilcze Wzgórza. Z Bramy Młyńskiej do Wilczych Wzgórz jest ok. 1200 studów drogą, do Kruczego Pola ok. 1100.
+- 2026-12-25 (potwory, przed publikacją): przemytnik ma kolory bandyty, bez przebarwienia (malowało całą postać na bladoniebiesko). Tekstury, której silnik nie umie zabarwić, wariant już nie traci; płaski kolor zostaje tylko u czarnego niedźwiedzia (`flat`).
