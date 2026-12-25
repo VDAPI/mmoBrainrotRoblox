@@ -272,7 +272,7 @@ alarm nie gra już pliku Błyskawicy, do wgrania pożycza fazę bossa (`vs_boss_
 Bez nowego pliku: zakup (`ui.buy`) gra monety `ui.coin`; bicie serca przy niskim HP (`ui.lowHp`) gra plik serca
 z drzwi bossów (`9043365842`). Zwykłe „udane akcje” (wygląd, gildia, list) zostają przy `ui.success`.
 **Odbiór nagrody (2026-12-25)**: `ui.reward` (logowanie, przepustka, poczta, ranking tygodnia, cel gildii, prezent powrotny),
-plik `vs_ui_reward_1`; do wgrania gra monety `ui.coin`.
+plik `vs_ui_reward_1` (wybrana przez właściciela wersja C: przebieg harfy z kodu + `item_coins_04`, 80 CC0 RPG SFX · rubberduck), ID 136660411806233.
 
 ## Dalej (opcjonalnie)
 

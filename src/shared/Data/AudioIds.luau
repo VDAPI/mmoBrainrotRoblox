@@ -77,6 +77,7 @@ local AudioIds: { [string]: string } = {
 	vs_ui_levelup_1 = "rbxassetid://115964453019616",
 	vs_ui_quest_accept_1 = "rbxassetid://101102784992578",
 	vs_ui_quest_done_1 = "rbxassetid://87942965191158",
+	vs_ui_reward_1 = "rbxassetid://136660411806233",
 	vs_ui_success_1 = "rbxassetid://72008523161853",
 	vs_ui_worldboss_spawn_1 = "rbxassetid://89622778622432",
 	vs_ui_worldboss_victory_1 = "rbxassetid://140181904106714",
