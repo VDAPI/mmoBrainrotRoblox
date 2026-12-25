@@ -9139,3 +9139,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (Owcze Pastwiska 2–6, Podgórze 3–7): pierwsze dwa łowiska na ziemiach. Pastwiska: zalesiona północ, bo dalej na południe pola i
   Owczarnia zostawiają pas 60 studów. Podgórze: łąka na zachód od rzeki; jej 24 pasy pól i zagroda ustąpiły (pole trzyma łowisko 170 studów
   od siebie), zagroda stoi na wzgórzu za Kamionką, a strażnica pól przy moście. Limit 700 potworów na mapę liczy każdą ziemię osobno.
+- 2026-12-25 (Dolina Młyńska, łowiska): Wilcze Wzgórza (4–8, na zachód od rzeki) i Krucze Pole (7–11, na wschód) przeszły ze wschodniego
+  kwadratu do Doliny Młyńskiej razem z siedzibami (`wolf_den`, `whisper_circle`, `crow_field`), spalonym młynem i ich wystrojem (`Logic/LandDress`).
+  Krucze Pole stoi na własnym kawałku dawnego terenu (`Data/Lands/CrowGround`, stempel `stamps` w kształcie krainy). Kilku bandytów zostało
+  przy polu dla zadania „Spalony młyn”. Wieś, drogi i pola mają spokój (potwory co najmniej 170 studów od upraw). Zadanie wozu ze Wsi
+  Młyńskiej prowadzi teraz na Wilcze Wzgórza. Z Bramy Młyńskiej do wilków jest ok. 1050 studów, do Kruczego Pola ok. 1600.

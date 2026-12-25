@@ -47,16 +47,16 @@ local PRINTS: { [string]: string } = {
 	frostpeak_cave = "561cd2a0a1a7f68e",
 	frostpeak_grotto = "caf319e8c22df213",
 	frostpeak_hold = "0983cca2cce65f8a",
-	meadows = "2fe1f450d2b91158",
+	meadows = "2f07d74994038ff9", -- 2026-12-25: without the Wolf Hills' and the Crows' Field's places
 	meadows_burrow = "6fcacf96ae508bcc",
 	meadows_cave = "c41ded5b578bec5b",
 	meadows_hideout = "ca1085294af7de9e",
-	millvale = "e777bf137ba8053e",
+	millvale = "67a646db84724532", -- 2026-12-25: the two grounds' places, the wolves' ravine
 	["pass popielne_schody 2"] = "2f3f9974102c4476",
 	["pass spalony_brod 1"] = "7d39d76b60479eef",
 	["pass szlak_olbrzymow 4"] = "394428a0b2209aff",
 	["pass wiszacy_most 3"] = "6de9353f4691df5b",
-	sheepdowns = "6bbc4c64c534c9dd",
+	sheepdowns = "76e60e7b02f6dc35", -- 2026-12-25: the seam with Mill Vale
 }
 
 local function describeValue(value: any): string
