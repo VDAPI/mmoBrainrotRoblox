@@ -146,6 +146,18 @@ def ladder_truss(f, lx, ly, z0, top):
     return frame_box(f, (lx - 1.0, lx + 1.0), (ly - 1.0, ly + 1.0), (top - h, top), 'truss')
 
 
+def ring_box(c, r, a, b, half, z):
+    """A box along the chord of the ring of radius r round c between the angles a and b (degrees), `half` wide either side."""
+    m, w = math.radians((a + b) / 2), math.radians(b - a) / 2
+    d = r * math.cos(w * 0.6)  # between the chord and the arc
+    return rotated_box(round(c[0] + d * math.cos(m), 2), round(c[1] + d * math.sin(m), 2), half, round(r * math.sin(w), 2), z,
+                       round(math.degrees(m) % 180.0, 1))
+
+
+# the Dragon Temple's low bowls of cold fire (swiat.smocza-swiatynia v02)
+TEMPLE_BOWLS = [(-13.4, -49.4), (13.4, -49.4), (-13.6, -74.4), (13.6, -74.4), (-46.48, -55.46), (-46.48, -68.54)]
+
+
 def walk_segment(a, b, half, top):
     """A box along the segment a -> b (Blender x, y), `half` wide either side, its top at `top`."""
     cx, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
@@ -483,28 +495,32 @@ SPECS = {
                                                  (-21.5, 67.0), (18.5, 69.0))],
         ],
     },
-    # Lodowe Szczyty: the Ruins of the Dragon Temple (v01, swiat.smocza-swiatynia): the origin is the snow before the
+    # Lodowe Szczyty: the Ruins of the Dragon Temple (v02, swiat.smocza-swiatynia): the origin is the snow before the
     # stairs, the platform's floor at 9 (x -34 .. 34, y -16 .. 36), the twelve steps (22 wide) from y -34, the path with
     # its two waymark posts to y -64 at -Y; the colonnade's six vertebra pillars, the hall's broken side walls under
     # the ribs (left side and the ridge's front fallen), the back wall (the dragon's breast, head and wings) at y 31 ..
     # 35, the three-tier dais (r 9.2, 7.2, 5.3 round (0, 19)) with the cracked amber egg. The ribs, the ridge, the
     # wings, the head, the icicles, the flames and the sigils are out of reach (no collision).
     'world_dragon_temple_01': {
-        'art': 'smocza-swiatynia/v01.glb', 'source': 'swiat.smocza-swiatynia v01',
+        'art': 'smocza-swiatynia/v02.glb', 'source': 'swiat.smocza-swiatynia v02',
         'rename': prefixed('Swiatynia'),
-        'mats': {'kamien': 'Slate', 'kamien_ciemny': 'Slate', 'kamien_jasny': 'Limestone', 'posadzka': 'Slate',
+        'mats': {k: m for key, m in {'snieg': 'Snow', 'braz': 'Metal', 'zelazo': 'Metal', 'zloto': 'Metal', 'kamien': 'Slate', 'kamien_ciemny': 'Slate', 'kamien_jasny': 'Limestone', 'posadzka': 'Slate',
                  'zebro': 'Limestone', 'zebro_ciemne': 'SmoothPlastic', 'posag': 'Slate', 'posag_ciemny': 'Slate',
                  'lod': 'Glass', 'plotno': 'Fabric', 'ogien_zimny': 'Neon', 'sigil_lod': 'Neon',
-                 'sigil_bursztyn': 'Neon', 'pekniecie': 'Neon', 'jajo_rdzen': 'Neon', 'krysztal': 'Glass'},
-        'transparent': {'Swiatynia_lod': 0.35, 'Swiatynia_sigil_lod': 0.3, 'Swiatynia_krysztal': 0.45},
+                 'sigil_bursztyn': 'Neon', 'pekniecie': 'Neon', 'jajo_rdzen': 'Neon', 'krysztal': 'Glass'}.items()
+                 for k in (key, 'dz_' + key)},
+        'transparent': {'Swiatynia_lod': 0.35, 'Swiatynia_sigil_lod': 0.3, 'Swiatynia_dz_sigil_lod': 0.3, 'Swiatynia_krysztal': 0.45},
         'shadowless': ['Swiatynia_ogien_zimny', 'Swiatynia_sigil_lod', 'Swiatynia_sigil_bursztyn',
-                       'Swiatynia_pekniecie', 'Swiatynia_jajo_rdzen', 'Swiatynia_lod', 'Swiatynia_plotno'],
+                       'Swiatynia_pekniecie', 'Swiatynia_jajo_rdzen', 'Swiatynia_lod', 'Swiatynia_plotno', 'Swiatynia_dz_ogien_zimny', 'Swiatynia_dz_sigil_lod',
+                       'Swiatynia_dz_plotno'],
         # the six baskets of cold fire (build.py build_braziers: the bowls' tops 5.2 x their scale over their feet)
         # and the egg's amber core (WPISY: Range 18 / 40)
         'lights': [light((sx * 12.6, -38.6, 7.0), 18, 1.2, '#A0D2FF', lamp=False) for sx in (-1, 1)] + [
             light((sx * 10.5, -13.0, 15.6), 18, 1.2, '#A0D2FF', lamp=False) for sx in (-1, 1)] + [
             light((sx * 11.5, 20.5, 15.4), 18, 1.2, '#A0D2FF', lamp=False) for sx in (-1, 1)] + [
-            light((0, 19, 17.7), 40, 2.0, '#FF9628', lamp=False)],
+            light((0, 19, 17.7), 40, 2.0, '#FF9628', lamp=False)] + [
+            # v02: the low bowls round the two courts (build.py low_brazier)
+            light((x, y, 3.4), 14, 1.0, '#A0D2FF', lamp=False) for x, y in TEMPLE_BOWLS],
         'collide': [
             # the platform (its floor at 9) and the stairs as one flight from the path (a wedge through the steps'
             # noses: 0 at y -34.75, 9 at -16.75), the cheeks either side and their posts at the foot
@@ -556,6 +572,25 @@ SPECS = {
             cyl((0, 19), 7.2, (10, 11)),
             cyl((0, 19), 5.3, (11, 12.2)),
             cyl((0, 19), 4.0, (12.2, 23.3)),
+            # v02, the forecourt (build.py build_forecourt); the paving and the thin snow on it are walked through, not on:
+            # the low bowls, the necks on their plinths by the road, the stone ribs over the way
+            *[cyl(p, 1.7, (-0.5, 2.0)) for p in TEMPLE_BOWLS],
+            *[box((sx * 11.8 - 2.8, sx * 11.8 + 2.8), (-81.8, -76.2), (-0.5, 4.65)) for sx in (-1, 1)],
+            *[box((sx * 11.8 - 2, sx * 11.8 + 2), (-80.6, -74.6), (4.65, 14.5)) for sx in (-1, 1)],
+            *[cyl((sx * 9.1, y), 1.25, (-0.3, 5.5 if (sx, y) == (1, -57.6) else 9.0)) for sx in (-1, 1) for y in (-44.5, -57.6, -71.2)],
+            # the stone wyrm round the Elite's court (19.6 round (-28, -62)): its humps out of the snow, the reared neck, the paws
+            *[ring_box((-28.0, -62.0), 19.6, a, b, 1.6, (-1, h)) for a, b, h in (
+                (96, 109, 1.5), (124, 131, 1.4), (131, 145, 2.3), (145, 152, 1.5), (208, 215, 1.0), (215, 229, 1.9),
+                (229, 243, 1.9), (243, 250, 1.5))],
+            cyl((-48.0, -62.2), 2.5, (-1, 12.5)),
+            box((-47.4, -44.6), (-66.0, -58.4), (-1, 1.6)),
+            # the east court's walls with the reliefs (19.6 round (28, -62)) and their posts
+            *[ring_box((28.0, -62.0), 19.6, a, b, 0.95, z) for a, b, z in (
+                (0.5, 17, (-1, 4.3)), (17, 33.5, (-1, 4.3)), (-92, -74, (-1, 4.3)))],
+            rotated_box(48.3, -55.1, 0.85, 1.9, (-1, 11), 17.6),  # the stele's shaft behind the east wall
+            # the two great horns' feet behind the hall
+            *[box((sx * 29.5 - 3.2, sx * 29.5 + 3.2), (28.3, 34.7), (9, 13.2)) for sx in (-1, 1)],
+            *[cyl((sx * 32.0, 31.8), 3.0, (13.2, 24)) for sx in (-1, 1)],
         ],
     },
 }

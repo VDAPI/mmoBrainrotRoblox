@@ -567,3 +567,12 @@ Import 3D w Studio (najpierw usunąć stare z ReplicatedStorage.Assets.Kit.world
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowe modele
 (wiatrak ma własny teren podwórza), więc kod i oba pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-24: Ruiny Smoczej Świątyni v02, zastępuje model o tej samej nazwie; dopiero PO ocenie właściciela)
+
+  world_dragon_temple_01.glb      Smocza Świątynia (Lodowe Szczyty): droga-kręgosłup od traktu do schodów, dwa brukowane place,
+                                  kamienny wyrm wokół miejsca Elity, strażnice i żebra nad drogą, wielkie rogi za salą;
+                                  29 119 trójkątów, 33 siatki (największa 4 077)
+
+Najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world, potem Import 3D (bez dzielenia i skalowania), sort_imports.luau
+i zapis miejsca. Kolizje, światła i wysokość w kodzie są już z v02, więc kod i plik wchodzą razem.

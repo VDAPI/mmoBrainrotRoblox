@@ -810,7 +810,7 @@ local PLACEMENTS: { Placement } = {
 			spots = { { -11, 32, 0, 1 }, { 1.5, 32, 0, 1 }, { 11.5, 32, 0, 1 }, { 5.4, 16.8, 1, 0 } },
 		},
 	},
-	-- the Ruins of the Dragon Temple (swiat.smocza-swiatynia v01): on the second terrace north of the main road, where
+	-- the Ruins of the Dragon Temple (swiat.smocza-swiatynia v02): on the second terrace north of the main road, where
 	-- the generated sanctuary stood, its stairs and path south towards the road
 	{
 		id = "dragon_temple",
@@ -826,7 +826,7 @@ local PLACEMENTS: { Placement } = {
 		rot = 180, -- the stairs and the path (to Blender y -64) south towards the main road, the back wall north
 		ground = {
 			samples = { { 0, -40 }, { -20, -40 }, { 20, -40 }, { 0, 0 }, { -25, 10 }, { 0, 20 }, { -25, 30 } },
-			sink = 0.3,
+			sink = -0.05, -- (v02: the courts' paving lies on the snow, not 0.45 under it)
 		},
 		-- the snow before the stairs and along the path levelled
 		pads = {
@@ -834,7 +834,7 @@ local PLACEMENTS: { Placement } = {
 			{ x = 0, y = -58, rIn = 8, rOut = 12, h = 0, material = "Snow" },
 		},
 		-- the platform to its back corners, the path and the two grounds before the stairs
-		clears = { { 0, 0, 62 }, { 28, -62, 21 }, { -28, -62, 21 }, { 0, -62, 14 } },
+		clears = { { 0, 0, 62 }, { 28, -62, 21 }, { -28, -62, 21 }, { 0, -82, 18 } },
 		persistent = false,
 		-- the generated sanctuary and the terraces' retaining walls on the temple's field
 		replacesBuilds = { "sanctuary", "TerraceWall_2_-1", "TerraceWall_3_-1" },
@@ -843,7 +843,7 @@ local PLACEMENTS: { Placement } = {
 			area = "frostpeak_temple",
 			kind = "dragonspawn",
 			plaza = { { 28, -62, 17 } }, -- the snow before the east dragon's plinth
-			gate = { 0, -58 }, -- past the path's waymark posts
+			gate = { 0, -64 }, -- on the way, between its pairs of stone ribs
 			door = { 0, -86 }, -- by the main road
 			elite = { x = -28, y = -62, r = 15, variant = "elite" }, -- before the west dragon
 		},
