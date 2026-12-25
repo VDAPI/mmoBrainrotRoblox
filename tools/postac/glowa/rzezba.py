@@ -64,6 +64,7 @@ class FaceShape:
     chin_soft: float = 0.0  # the chin melts into the jaw instead of standing on it
     eye_under: float = 0.12  # how far the eye runs in under the lids: less leaves the painted lashes whole
     neck: float = 0.0  # a slimmer neck (share): women's bodies only (cialo_k), body B's own neck would show through
+    oval: float = 0.0  # 0..1: a soft fill under the cheekbones, cheeks and jaw run round into the chin (no point)
     mound: float = 0.0  # the mouth's mound forward: lips that stand out in profile
 
 
@@ -161,6 +162,9 @@ class Sculpt:
         # cheekbones and cheeks
         d = smin(d, ellipsoid(M, (0.312 + s.cheek, 0.250, -0.085), (0.120, 0.125, 0.070)), 0.08)
         d = smin(d, ellipsoid(H, (0.235, 0.29, -0.215), (0.13, 0.115 + s.cheek_full, 0.12)), 0.09)
+        if s.oval:
+            k = 0.90 + 0.10 * s.oval
+            d = smin(d, ellipsoid(M, (0, 0.105, -0.235), (0.405 * k, 0.335 * k, 0.285 * k)), 0.10)
         # the mouth's mound
         d = smin(d, ellipsoid(M, (0, 0.384 + s.mound, MOUTH_Z), (0.16, 0.118, 0.105)), 0.08)
         # the neck
