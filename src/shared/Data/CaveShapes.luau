@@ -1423,7 +1423,7 @@ byMap.frostpeak_cave = {
 	scale = 1.35, -- S134h: bigger caves (Logic/CavePlan)
 	wall = { amp = 8, scale = 26 },
 	ceiling = { amp = 3, scale = 22 },
-	materials = { wall = "Glacier", floor = "Ice", accent = "Salt", bed = "Salt" },
+	materials = { wall = "Glacier", floor = "Ice", accent = "Glacier", bed = "Salt" },
 	wiggle = 4,
 	rooms = {
 		room({
