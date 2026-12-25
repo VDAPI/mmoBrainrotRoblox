@@ -89,6 +89,12 @@ FaceKit.BROWS = table.freeze({
 	brows_4 = 134057681194671, -- thin
 	brows_5 = 91388715850359, -- raised
 	brows_6 = 127193504689635, -- bushy
+	-- the women's (owner 2026-12-25) have meshes only (Data/HeadB); the block head wears the image of the nearest
+	-- (Data/BodyLooks.womanStandIn)
+	brows_k1 = 91225470560602, -- brows_3
+	brows_k2 = 91388715850359, -- brows_5
+	brows_k3 = 137196698789881, -- brows_1
+	brows_k4 = 134057681194671, -- brows_4
 } :: { [string]: number })
 
 -- Whether any brow image is in (the creator shows the brows row only then).

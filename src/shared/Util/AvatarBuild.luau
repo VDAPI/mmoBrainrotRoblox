@@ -1010,6 +1010,12 @@ local function idsOf(list: { any }): { string }
 end
 local HAIR_IDS = idsOf(ClassLooks.HAIRS)
 local BROW_IDS = idsOf(ClassLooks.BROWS)
+local WOMEN_HAIR: { [string]: boolean } = {}
+for _, entry in ClassLooks.HAIRS do
+	if entry.sex == "f" then
+		WOMEN_HAIR[entry.id] = true
+	end
+end
 
 -- Whether the place has the sculpted head of `faceId` and hair to wear on it (without any the block head stays whole:
 -- its own hair fits nothing else).
@@ -1026,9 +1032,25 @@ local function headReady(faceId: string): boolean
 	return false
 end
 
+-- The face whose sculpted head a look of `faceId` wears: its own, else the closest one in the place (Data/HeadB.nearest:
+-- the women's until their heads are imported), nil = none.
+local function headFor(faceId: string): string?
+	if headReady(faceId) then
+		return faceId
+	end
+	local near: { string } = HeadB.nearest[faceId] or {}
+	for _, other in near do
+		if headReady(other) then
+			return other
+		end
+	end
+	return nil
+end
+
+-- (the men's: a woman's face not in the place wears the closest of them)
 local function everyHeadReady(): boolean
 	for _, face in ClassLooks.FACES do
-		if not headReady(face.id) then
+		if face.sex == nil and not headReady(face.id) then
 			return false
 		end
 	end
@@ -1044,8 +1066,12 @@ end
 -- Owner 2026-12-08 night: whether the creator offers a hairstyle. One modelled only in the face kit waits for a place
 -- whose kit has its pieces (an older import wears a close Roblox hair in its stead, Data/BodyLooks.hairStandIn); every
 -- other hairstyle is always there. With the sculpted heads in the place: the hairstyles modelled on them (a saved one
--- that is not wears its nearest, Data/HeadB.nearest).
+-- that is not wears its nearest, Data/HeadB.nearest). Owner 2026-12-25: a woman's hairstyle is always offered, on its
+-- nearest until its own is in the place.
 function AvatarBuild.hairAvailable(hairId: string): boolean
+	if WOMEN_HAIR[hairId] then
+		return true
+	end
 	if everyHeadReady() then
 		return hairId == HeadB.BARE or headHas(hairId)
 	end
@@ -1383,15 +1409,21 @@ local function placeHeadGroup(
 	return out
 end
 
--- Whether the look is drawn on a sculpted head: the game's own look (never the player's Roblox avatar, nor a trial's
--- head) and its face in the place.
-local function wearsHeadB(ctx: Ctx, spec: CharacterLook.LookSpec): boolean
+-- The face of the look drawn on a sculpted head, with the head it wears as its `id` (headFor); nil = no sculpted head:
+-- only the game's own look has one (never the player's Roblox avatar, nor a trial's head) and a face in the place.
+local function sculptedFace(ctx: Ctx, spec: CharacterLook.LookSpec): CharacterLook.FaceSpec?
 	local face = spec.face
 	if spec.mode ~= "class" or not face or not ctx.head or not BodyLooks.current().blocky then
-		return false
+		return nil
 	end
 	local trialBody = spec.bodyParts
-	return not (trialBody and trialBody.Head) and headReady(face.id)
+	local id = if trialBody and trialBody.Head then nil else headFor(face.id)
+	if not id or id == face.id then
+		return if id then face else nil
+	end
+	local worn = table.clone(face)
+	worn.id = id
+	return worn
 end
 
 -- The sculpted head over the Head part, which goes out of sight (clearProcedural brings it back) with the face decals
@@ -2518,10 +2550,10 @@ function AvatarBuild.applyProcedural(
 	-- owner 2026-12-16 (postac R02): an outfit made on body B wears body B once the body and the outfit are in the
 	-- place; any other look the block body (Util/BodyB). True when the body changed (a live character's HipHeight too)
 	local outfitB = outfitBOf(spec)
-	if preview == true and BodyB.worn(model) ~= (outfitB ~= nil) then
+	if preview == true and BodyB.wornModel(model) ~= (if outfitB then BodyB.modelFor(spec.sex) else nil) then
 		unscale(model)
 	end
-	local bodyChanged = if outfitB then BodyB.wear(model) else BodyB.remove(model)
+	local bodyChanged = if outfitB then BodyB.wear(model, spec.sex) else BodyB.remove(model)
 	if outfitB and not BodyB.worn(model) then
 		outfitB = nil -- Roblox refused the parts: the kit as before
 	end
@@ -2617,7 +2649,7 @@ function AvatarBuild.applyProcedural(
 	local hatted = hairMode ~= "all"
 	-- postac R14: a hairstyle this outfit has no room for (Data/HeadB.OUTFIT_STYLES)
 	local unfit = outfitB ~= nil and not bareHead and spec.hair ~= nil and HeadPieces.hidesHair(outfitB, spec.hair.id)
-	local sculpted = wearsHeadB(ctx, spec)
+	local sculpted = sculptedFace(ctx, spec)
 	-- owner 2026-11-01: and the look's catalog pieces (cape, pauldrons, hood), so a preview is the character in the game
 	if clothed then
 		local clothes = ReplicatedStorage:FindFirstChild(AvatarBuild.CLOTHES)
@@ -2661,13 +2693,15 @@ function AvatarBuild.applyProcedural(
 		ctx.color = Color3.fromHex(hair.color)
 		local draw = DRAW[`hair_{hair.style}`]
 		local placed = hair.asset ~= nil and placeAsset(ctx, hair.asset, ctx.color)
-		if not placed and sculpted and spec.face then
-			headHair(ctx, spec.face, hair.id, hairMode)
+		if not placed and sculpted then
+			headHair(ctx, sculpted, hair.id, hairMode)
 			placed = true
 		end
+		-- owner 2026-12-25: the women's hairstyles are made for the sculpted head only
+		local hairId = BodyLooks.womanStandIn[hair.id] or hair.id
 		placed = placed
-			or (blocky and kitHair(ctx, hair.id, hair.color))
-			or (ctx.head ~= nil and ctx.head:IsA("MeshPart") and placeHair(ctx, hair.id, hair.color, preview))
+			or (blocky and kitHair(ctx, hairId, hair.color))
+			or (ctx.head ~= nil and ctx.head:IsA("MeshPart") and placeHair(ctx, hairId, hair.color, preview))
 		if draw and not placed then
 			draw(ctx)
 		end
@@ -2705,7 +2739,7 @@ function AvatarBuild.applyProcedural(
 		-- 2026-12-23: the sculpted head when the face is in the place; owner 2026-12-08: else the face kit, else the face
 		-- drawn the old way
 		if sculpted then
-			headFace(ctx, face, hairMode)
+			headFace(ctx, sculpted, hairMode)
 		elseif not (blocky and kitFace(ctx, face)) then
 			if blocky then
 				blockFace(ctx, face)

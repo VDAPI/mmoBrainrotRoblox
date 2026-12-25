@@ -9,10 +9,13 @@
 -- The head is never swapped (the block head keeps the faces and the hair). Every block part taken off is kept per
 -- model, so the look can go back to the block body; a model without them takes the mannequin's. Without the asset
 -- (or a part of it) nothing is swapped. Looks only.
+-- Owner 2026-12-25: a woman wears body_k (Data/BodyK, the same bones and heights, other widths), a man body_b; while
+-- body_k is not in the place a woman wears body_b too. The outfits are sewn on body_b and grow with the parts.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local BodyK = require("../Data/BodyK")
 local BodyLooks = require("../Data/BodyLooks")
 local OutfitDye = require("../Logic/OutfitDye")
 local OutfitDyes = require("../Data/OutfitDyes")
@@ -23,8 +26,21 @@ local BodyB = {}
 -- ReplicatedStorage.Assets.<FOLDER>: the body model and the outfits' kits (kb_<outfit>)
 BodyB.FOLDER = "BodyB"
 BodyB.MODEL = "body_b"
+BodyB.WOMAN = "body_k"
 -- attribute on every part of body B worn by a model
 BodyB.ATTRIBUTE = "VaelthornBodyB"
+-- and which of the two models the part is of (missing = body_b)
+BodyB.MODEL_ATTRIBUTE = "VaelthornBodyModel"
+
+-- the parts' middles and attachments of each model
+type Measures = {
+	parts: { [string]: OutfitsB.Part },
+	attachments: { [string]: { [string]: OutfitsB.Vec } },
+}
+local MEASURES: { [string]: Measures } = {
+	[BodyB.MODEL] = OutfitsB :: any,
+	[BodyB.WOMAN] = BodyK :: any,
+}
 
 -- The parts swapped (all but the head), with their Enum.BodyPartR15 names.
 BodyB.PARTS = table.freeze({
@@ -121,24 +137,34 @@ local function templatePart(model: Instance, name: string): MeshPart?
 	return nil
 end
 
-local function bodyModel(): Instance?
+local function bodyModel(which: string): Instance?
 	local f = folder()
-	return f and f:FindFirstChild(BodyB.MODEL)
+	return f and f:FindFirstChild(which)
 end
 
--- Whether the whole body is in the place.
-function BodyB.available(): boolean
-	local model = bodyModel()
+-- Whether a whole body is in the place (`which`: BodyB.MODEL or BodyB.WOMAN; nil = the man's, which the woman's falls
+-- back to).
+function BodyB.available(which: string?): boolean
+	local id = which or BodyB.MODEL
+	local model = bodyModel(id)
 	if not model then
 		return false
 	end
 	for _, name in BodyB.PARTS do
 		if not templatePart(model, name) then
-			warnOnce(`part:{name}`, `Assets.BodyB.body_b has no {name}: the block body stays`)
+			warnOnce(
+				`part:{id}:{name}`,
+				`Assets.BodyB.{id} has no {name}: {if id == BodyB.MODEL then "the block body" else BodyB.MODEL} stays`
+			)
 			return false
 		end
 	end
 	return true
+end
+
+-- The body B model a look of `sex` ("f" = a woman) wears in this place.
+function BodyB.modelFor(sex: string?): string
+	return if sex == "f" and BodyB.available(BodyB.WOMAN) then BodyB.WOMAN else BodyB.MODEL
 end
 
 -- The outfit's kit of stand-ins and rigid pieces (Assets.BodyB.kb_<outfit>).
@@ -227,6 +253,15 @@ function BodyB.worn(model: Model): boolean
 	return torso ~= nil and torso:GetAttribute(BodyB.ATTRIBUTE) == true
 end
 
+-- Which body B `model` wears now (BodyB.MODEL, BodyB.WOMAN), nil on the block body.
+function BodyB.wornModel(model: Model): string?
+	local torso = model:FindFirstChild("UpperTorso")
+	if not torso or torso:GetAttribute(BodyB.ATTRIBUTE) ~= true then
+		return nil
+	end
+	return if torso:GetAttribute(BodyB.MODEL_ATTRIBUTE) == BodyB.WOMAN then BodyB.WOMAN else BodyB.MODEL
+end
+
 -- the block parts a model took off (weak: they go with the model)
 local stash: { [Model]: { [string]: BasePart } } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -238,12 +273,12 @@ local function clean(part: BasePart)
 	end
 end
 
--- A part of body B ready to go on: its attachments complete (an import that made none, Data/OutfitsB), the block
--- part's physics and colour. The accessory attachments always stand where Data/OutfitsB puts them: Import 3D of a
+-- A part of body B `which` ready to go on: its attachments complete (an import that made none, MEASURES), the physics
+-- and colour of the part it replaces. The accessory attachments always stand where MEASURES puts them: Import 3D of a
 -- rig puts them at the model's origin (Studio R02); the rig attachments the import made are kept (they join the
 -- parts).
-local function bodyPart(name: string, old: BasePart?): MeshPart?
-	local model = bodyModel()
+local function bodyPart(which: string, name: string, old: BasePart?): MeshPart?
+	local model = bodyModel(which)
 	local source = model and templatePart(model, name)
 	if not source then
 		return nil
@@ -251,7 +286,7 @@ local function bodyPart(name: string, old: BasePart?): MeshPart?
 	local part = source:Clone()
 	part.Name = name
 	clean(part)
-	local at: { [string]: OutfitsB.Vec } = OutfitsB.attachments[name] or {}
+	local at: { [string]: OutfitsB.Vec } = MEASURES[which].attachments[name] or {}
 	for attachment, position in at do
 		local found = part:FindFirstChild(attachment)
 		if not found then
@@ -271,6 +306,7 @@ local function bodyPart(name: string, old: BasePart?): MeshPart?
 	part.CollisionGroup = if old then old.CollisionGroup else part.CollisionGroup
 	part.Color = if old then old.Color else part.Color
 	part:SetAttribute(BodyB.ATTRIBUTE, true)
+	part:SetAttribute(BodyB.MODEL_ATTRIBUTE, which)
 	return part
 end
 
@@ -385,12 +421,14 @@ local function join(model: Model)
 	end
 end
 
--- A figure outside the Workspace: the parts placed by hand from where the lower torso stands, then joined.
-local function replacePreview(model: Model, parts: { [string]: BasePart }, blockFrame: CFrame?)
+-- A figure outside the Workspace: the parts placed by hand from where the lower torso stands, then joined. `which`:
+-- the body B model the parts are of (nil: block parts, at `blockFrame`).
+local function replacePreview(model: Model, parts: { [string]: BasePart }, which: string?, blockFrame: CFrame?)
 	local lower = model:FindFirstChild("LowerTorso")
-	-- body B's lower torso where the old one stands (the block's and body B's are centred alike on the hips)
+	local measures = MEASURES[which or BodyB.MODEL]
+	-- the new lower torso where the old one stands (the block's and both bodies' are centred alike on the hips)
 	local base = if lower and lower:IsA("BasePart")
-		then lower.CFrame * CFrame.new(-vec(OutfitsB.parts.LowerTorso.at))
+		then lower.CFrame * CFrame.new(-vec(measures.parts.LowerTorso.at))
 		else CFrame.identity
 	local kept = stash[model] or {}
 	for name, part in parts do
@@ -404,14 +442,14 @@ local function replacePreview(model: Model, parts: { [string]: BasePart }, block
 			end
 		end
 		if part:GetAttribute(BodyB.ATTRIBUTE) == true then
-			local at: { [string]: OutfitsB.Vec } = OutfitsB.attachments[name] or {}
+			local at: { [string]: OutfitsB.Vec } = measures.attachments[name] or {}
 			for attachment, position in at do
 				local found = part:FindFirstChild(attachment)
 				if found and found:IsA("Attachment") then
 					found.CFrame = CFrame.new(vec(position))
 				end
 			end
-			part.CFrame = base * CFrame.new(vec(OutfitsB.parts[name].at))
+			part.CFrame = base * CFrame.new(vec(measures.parts[name].at))
 		elseif blockFrame then
 			part.CFrame = blockFrame * CFrame.new(BLOCK_AT[name])
 		end
@@ -421,9 +459,11 @@ local function replacePreview(model: Model, parts: { [string]: BasePart }, block
 	join(model)
 end
 
--- Body B on `model` (true when a part changed). Never the head; nothing without the asset.
-function BodyB.wear(model: Model): boolean
-	if BodyB.worn(model) then
+-- Body B on `model` (true when a part changed), the woman's for `sex` "f": also over the other one, whose parts are
+-- thrown away (the block parts put away first stay). Never the head; nothing without the asset.
+function BodyB.wear(model: Model, sex: string?): boolean
+	local which = BodyB.modelFor(sex)
+	if BodyB.wornModel(model) == which then
 		-- a description applied over it (the sliders) rescales the parts and resets HipHeight: measured again
 		local humanoid = live(model)
 		local hip = if humanoid then BodyB.hipHeight(model) else nil
@@ -439,7 +479,7 @@ function BodyB.wear(model: Model): boolean
 	local parts: { [string]: BasePart } = {}
 	for _, name in BodyB.PARTS do
 		local old = model:FindFirstChild(name)
-		local part = bodyPart(name, if old and old:IsA("BasePart") then old else nil)
+		local part = bodyPart(which, name, if old and old:IsA("BasePart") then old else nil)
 		if not part then
 			for _, made in parts do
 				made:Destroy()
@@ -456,7 +496,7 @@ function BodyB.wear(model: Model): boolean
 			humanoid.HipHeight = hip
 		end
 	else
-		replacePreview(model, parts, nil)
+		replacePreview(model, parts, which, nil)
 	end
 	return true
 end
@@ -482,6 +522,7 @@ function BodyB.remove(model: Model): boolean
 		local part = source:Clone()
 		clean(part)
 		part:SetAttribute(BodyB.ATTRIBUTE, nil)
+		part:SetAttribute(BodyB.MODEL_ATTRIBUTE, nil)
 		if current and current:IsA("BasePart") then
 			part.Color = current.Color
 		end
@@ -497,7 +538,7 @@ function BodyB.remove(model: Model): boolean
 		end
 	else
 		local root = model:FindFirstChild("HumanoidRootPart")
-		replacePreview(model, parts, if root and root:IsA("BasePart") then root.CFrame else nil)
+		replacePreview(model, parts, nil, if root and root:IsA("BasePart") then root.CFrame else nil)
 	end
 	return true
 end

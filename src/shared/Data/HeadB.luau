@@ -56,6 +56,11 @@ HeadB.faces = table.freeze({
 	face_bearded = { brow = { 0.005, -0.002, 1 }, mouth = { 0.002, -0.005, 1 }, chin = { 0.004, 0.004, 1.028 } },
 	face_freckled = { brow = { -0.005, 0.002, 1 }, mouth = { 0.001, -0.002, 1 }, chin = { 0.004, 0.009, 0.993 } },
 	face_sharp = { brow = { -0.003, 0.001, 1 }, mouth = { -0.001, 0.003, 1 }, chin = { -0.003, -0.003, 0.947 } },
+	-- the women's (owner 2026-12-25): not measured yet, zeros until eksport.py writes them
+	face_k_mila = { brow = { 0, 0, 1 }, mouth = { 0, 0, 1 }, chin = { 0, 0, 1 } },
+	face_k_vera = { brow = { 0, 0, 1 }, mouth = { 0, 0, 1 }, chin = { 0, 0, 1 } },
+	face_k_runa = { brow = { 0, 0, 1 }, mouth = { 0, 0, 1 }, chin = { 0, 0, 1 } },
+	face_k_sana = { brow = { 0, 0, 1 }, mouth = { 0, 0, 1 }, chin = { 0, 0, 1 } },
 } :: { [string]: FaceShifts })
 
 -- Choices with a mesh of its own for every face (`<id>_<face>`), lying where that face lies: never moved. The stubble
@@ -78,8 +83,29 @@ HeadB.FOLLOWS = table.freeze({
 HeadB.BARE = "hair_shaved"
 
 -- The closest choices worn on a sculpted head while its own is not modelled yet, best first (the old ones fit the block
--- head only). A hairstyle none of whose stand-ins is there takes any other one, a beard none.
+-- head only). A hairstyle none of whose stand-ins is there takes any other one, a beard none. The women's faces, brows
+-- and hairstyles (owner 2026-12-25) wear the closest men's until their meshes are in the place.
 HeadB.nearest = table.freeze({
+	face_k_mila = { "face_young", "face_freckled", "face_calm" },
+	face_k_vera = { "face_sharp", "face_calm" },
+	face_k_runa = { "face_freckled", "face_young", "face_calm" },
+	face_k_sana = { "face_calm", "face_young" },
+	brows_k1 = { "brows_3", "brows_4" },
+	brows_k2 = { "brows_5", "brows_3" },
+	brows_k3 = { "brows_1", "brows_3" },
+	brows_k4 = { "brows_4", "brows_3" },
+	hair_k_pixie = { "hair_short", "hair_fringe" },
+	hair_k_bob = { "hair_k_waves", "hair_bob", "hair_straight" },
+	hair_k_curls = { "hair_k_waves", "hair_mane", "hair_long" },
+	hair_k_waves = { "hair_k_curls", "hair_long", "hair_mane" },
+	hair_k_fringe = { "hair_k_waves", "hair_straight", "hair_long" },
+	hair_k_halfup = { "hair_k_waves", "hair_long", "hair_straight" },
+	hair_k_highpony = { "hair_k_lowpony", "hair_ponytail", "hair_sidetail" },
+	hair_k_lowpony = { "hair_k_highpony", "hair_ponytail", "hair_sidetail" },
+	hair_k_sidebraid = { "hair_k_twinbraids", "hair_sidetail", "hair_braid" },
+	hair_k_twinbraids = { "hair_k_sidebraid", "hair_twinbraids", "hair_braid" },
+	hair_k_crown = { "hair_k_chignon", "hair_bun", "hair_ponytail" },
+	hair_k_chignon = { "hair_k_crown", "hair_bun", "hair_ponytail" },
 	hair_short = { "hair_fringe", "hair_charmer", "hair_slicked" },
 	hair_fringe = { "hair_charmer", "hair_curls", "hair_short" },
 	hair_charmer = { "hair_fringe", "hair_slicked", "hair_short" },
@@ -130,9 +156,19 @@ HeadB.OUTFIT_HAIR = table.freeze({
 export type HairRule = { only: { string }?, never: { string }? }
 HeadB.OUTFIT_STYLES = table.freeze({
 	-- the stiff high collar cuts through hair that hangs to the shoulders at the side or the back
-	wladca_nocy = { never = { "hair_sidetail", "hair_twinbraids", "hair_mane" } },
+	-- (the women's: as their nearest men's, to be measured on their own meshes)
+	wladca_nocy = {
+		never = {
+			"hair_sidetail",
+			"hair_twinbraids",
+			"hair_mane",
+			"hair_k_sidebraid",
+			"hair_k_twinbraids",
+			"hair_k_curls",
+		},
+	},
 	-- the straw hat and the rolled mat behind the neck
-	wedrowiec_zmierzchu = { only = { "hair_short", "hair_ponytail", "hair_warrior" } },
+	wedrowiec_zmierzchu = { only = { "hair_short", "hair_ponytail", "hair_warrior", "hair_k_pixie", "hair_k_lowpony" } },
 } :: { [string]: HairRule })
 
 return table.freeze(HeadB)

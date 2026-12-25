@@ -29,7 +29,8 @@ describe("Body (W09)", function()
 
 	it("has a Roblox hairstyle (its own or a stand-in) for every creator hairstyle but the bare head", function()
 		for _, hair in ClassLooks.HAIRS do
-			local def = BodyLooks.hairs[hair.id] or BodyLooks.hairs[BodyLooks.hairStandIn[hair.id] or ""]
+			local id = BodyLooks.womanStandIn[hair.id] or hair.id
+			local def = BodyLooks.hairs[id] or BodyLooks.hairs[BodyLooks.hairStandIn[id] or ""]
 			local ok = (def ~= nil and def.id > 0) ~= (hair.id == "hair_shaved")
 			expect(`{hair.id} {ok}`).toBe(`{hair.id} true`)
 		end
@@ -68,7 +69,7 @@ describe("Body (W09)", function()
 		for _ in BodyLooks.hairStandIn do
 			count += 1
 		end
-		expect(count).toBe(#ClassLooks.HAIRS - 1)
+		expect(count).toBe(#CharacterLook.choices("hair") - 1)
 	end)
 end)
 

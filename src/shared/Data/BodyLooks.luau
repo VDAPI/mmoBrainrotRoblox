@@ -18,6 +18,42 @@ export type Hair = {
 
 local BodyLooks = {}
 
+-- Owner 2026-12-25 (the man / woman switch): the closest men's choice of every women's one, worn on the block head (the
+-- images, the dynamic heads and the hairstyles of the face kit and of Roblox below exist for the men's set only). On the
+-- sculpted head the women have meshes of their own (Data/HeadB).
+BodyLooks.womanStandIn = table.freeze({
+	face_k_mila = "face_young",
+	face_k_vera = "face_sharp",
+	face_k_runa = "face_freckled",
+	face_k_sana = "face_calm",
+	brows_k1 = "brows_3",
+	brows_k2 = "brows_5",
+	brows_k3 = "brows_1",
+	brows_k4 = "brows_4",
+	hair_k_pixie = "hair_short",
+	hair_k_bob = "hair_bob",
+	hair_k_curls = "hair_mane",
+	hair_k_waves = "hair_long",
+	hair_k_fringe = "hair_straight",
+	hair_k_halfup = "hair_long",
+	hair_k_highpony = "hair_ponytail",
+	hair_k_lowpony = "hair_ponytail",
+	hair_k_sidebraid = "hair_sidetail",
+	hair_k_twinbraids = "hair_twinbraids",
+	hair_k_crown = "hair_bun",
+	hair_k_chignon = "hair_bun",
+} :: { [string]: string })
+
+-- A table of the men's faces or brows with every women's one in the values of its stand-in, frozen.
+local function forBoth<T>(map: { [string]: T }): { [string]: T }
+	for id, near in BodyLooks.womanStandIn do
+		if map[near] ~= nil then
+			map[id] = map[near]
+		end
+	end
+	return table.freeze(map)
+end
+
 -- The Roblox bundle the parts come from (docs/ASSETS.md "Ciało").
 BodyLooks.bundle = 991
 
@@ -102,7 +138,7 @@ BodyLooks.scales = table.freeze({
 
 -- W10: the face choices (Data/ClassLooks.FACES id) -> the dynamic head and its lashes, from the free Roblox base body
 -- bundles (Dawson, Jordan, Billie, Rene, Andi, Robin, Harper, Addison). Every head fits the neck of the body above.
-BodyLooks.heads = table.freeze({
+BodyLooks.heads = forBoth({
 	face_calm = { head = 11709871094, lashes = 11709884954 },
 	face_stern = { head = 11740063830, lashes = 11740069153 },
 	face_young = { head = 11748988354, lashes = 11748991080 },
@@ -114,7 +150,7 @@ BodyLooks.heads = table.freeze({
 } :: { [string]: { head: number, lashes: number } })
 
 -- W10: the brow choices (Data/ClassLooks.BROWS id) -> the brows of a base body bundle, tinted with the hair colour.
-BodyLooks.brows = table.freeze({
+BodyLooks.brows = forBoth({
 	brows_1 = 11709883139, -- Dawson
 	brows_2 = 11740066767, -- Jordan
 	brows_3 = 11702755085, -- Harper
@@ -253,7 +289,7 @@ export type Style = {
 -- the classic Roblox ones (Smile, Chill, Stitchface...): art/face/face_<id>.png, drawn by tools/faces/make_faces.py in
 -- the mask's frame (eyes, nose and mouth where the face kit's anchors are, so `faceLayout` stays empty), uploaded
 -- through Studio MCP. The classic ones were 144080495, 7074749, 7317606, 7131482, 8329438, 83017053, 7699086, 31117192.
-BodyLooks.blockFaces = table.freeze({
+BodyLooks.blockFaces = forBoth({
 	face_calm = 103823761026098,
 	face_stern = 95358783327450,
 	face_young = 78376590377486,
@@ -267,7 +303,7 @@ BodyLooks.blockFaces = table.freeze({
 -- Owner 2026-12-08: each face's iris image (art/face/iris_<id>.png: white irises on transparent, with darker streaks
 -- and a rim), laid under the face image (which leaves the irises see-through) and tinted with the look's eye colour
 -- (Data/ClassLooks.EYE_COLORS). 0 = none (a face drawn with its own irises).
-BodyLooks.irises = table.freeze({
+BodyLooks.irises = forBoth({
 	face_calm = 118388010492043,
 	face_stern = 75744352745978,
 	face_young = 81790984978608,
@@ -287,7 +323,7 @@ BodyLooks.faceLight = 86133227064934 -- uploaded 2026-12-09
 -- head's centre): moustaches follow the mouth, the eyepatch and the monocle the eyes, the brows their own line.
 -- `brows = false`: the face draws its own brows (the brow choice is not worn on it). Missing = 0 everywhere.
 export type FaceLayout = { eyes: number?, mouth: number?, brows: (number | boolean)? }
-BodyLooks.faceLayout = table.freeze({
+BodyLooks.faceLayout = forBoth({
 	face_calm = {},
 	face_stern = {},
 	face_young = {},

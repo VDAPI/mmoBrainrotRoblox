@@ -1,7 +1,7 @@
 --!strict
 -- The look picker (2026-12-23, docs/zespol/kreator/okno/OKNO.md): the right board of the character creator and of the
 -- appearance window. Tabs with a picture and a name in the wood over it (Face, Hair, Beard, Extras, Body; in the
--- creator the class's starting outfits before them, owner 2026-12-24); under them
+-- creator the class's starting outfits before them, owner 2026-12-24; a woman has no beards, owner 2026-12-25); under them
 -- the picked choice's name (with "Buy" while it costs something), the choices as pictures in a shelf that scrolls
 -- (LookPicker/Tile) and the colours (LookPicker/Swatches); the body has silhouettes and three sliders
 -- (LookPicker/Body). "Losuj" and "Cofnij" stand over the preview (LookPicker/Tools). Everything lies where
@@ -9,6 +9,7 @@
 --
 --   local frame = LookPicker.frame(scope, true)        the window both share: its layout, boards and scale
 --   local model = LookPicker.model(scope, { Look = look, Tab = tab })
+--   frame.scene.Switch = LookPicker.sexSwitch(scope, model)  "Mężczyzna | Kobieta" in the title band
 --   LookPicker.new(scope, { Model = model, Window = frame.layout }) -> the parts, children of the window's content
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,6 +23,7 @@ local InfoTip = require(script.Parent.InfoTip)
 local LookLayout = require(ReplicatedStorage.Shared.Logic.LookLayout)
 local LookTiles = require(ReplicatedStorage.Shared.Data.LookTiles)
 local Model = require(script.Model)
+local PillSwitch = require(script.Parent.PillSwitch)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local RectPlace = require(script.Parent.Parent.RectPlace)
 local Scale = require(script.Parent.Parent.Scale)
@@ -100,6 +102,30 @@ function LookPicker.frame(scope: Scope, creator: boolean): Frame
 	}
 end
 
+-- The man / woman switch (owner 2026-12-25) for the title band over the tabs (Frame.scene.Switch).
+function LookPicker.sexSwitch(scope: Scope, model: Model.Model): Instance
+	return PillSwitch(scope, {
+		Name = "SexSwitch",
+		LayoutOrder = 1,
+		Height = LookLayout.SEX.height,
+		Pad = scope:Computed(function(use): number
+			return if use(PhoneLayout.Compact) then LookLayout.SEX.padCompact else LookLayout.SEX.pad
+		end),
+		Options = { { name = "Man", key = "look.sex.m" }, { name = "Woman", key = "look.sex.f" } },
+		Second = scope:Computed(function(use): boolean
+			return use(model.sex) == "f"
+		end),
+		OnPick = function(second: boolean)
+			local sex = if second then "f" else nil
+			if peek(model.sex) ~= sex then
+				Sounds.play("click")
+				model.setSex(sex)
+			end
+		end,
+		ZIndex = 4,
+	})
+end
+
 local TAB_TEXT = Theme.TextSize.Small
 local BUY = 190 -- "Kup ◆ 450" on PC
 
@@ -116,13 +142,25 @@ local function tabs(scope: Scope, props: Props): Instance
 		end
 		return out
 	end)
+	-- by the tab's place in m.tabs; a tab this sex lacks (a woman's beard) is left out
 	local fit = scope:Computed(function(use): { widths: { number }, pad: number, art: { boolean } }
-		local words: { number } = {}
+		local words: { number }, art: { boolean }, places: { number } = {}, {}, {}
 		for i, tab in m.tabs do
-			words[i] = TextMeasure.width(use, Text.get(use, `look.tab.{tab}`), Theme.Fonts.BodyBold, TAB_TEXT)
+			if m.has(use, tab) then
+				table.insert(places, i)
+				table.insert(
+					words,
+					TextMeasure.width(use, Text.get(use, `look.tab.{tab}`), Theme.Fonts.BodyBold, TAB_TEXT)
+				)
+				table.insert(art, use(loaded)[i])
+			end
 		end
 		local r = use(props.Window).tabs
-		local widths, pad, drawn = LookLayout.tabWidths(r.right - r.left, words, use(loaded), use(PhoneLayout.Compact))
+		local found, pad, drawn = LookLayout.tabWidths(r.right - r.left, words, art, use(PhoneLayout.Compact))
+		local widths: { number } = table.create(#m.tabs, 0)
+		for n, i in places do
+			widths[i] = found[n]
+		end
 		return { widths = widths, pad = pad, art = if drawn then use(loaded) else {} }
 	end)
 	local buttons: { Instance } = {}
@@ -146,6 +184,9 @@ local function tabs(scope: Scope, props: Props): Instance
 			scope:New("TextButton")({
 				Name = tab,
 				LayoutOrder = i,
+				Visible = scope:Computed(function(use): boolean
+					return m.has(use, tab)
+				end),
 				Size = scope:Computed(function(use): UDim2
 					local l = use(props.Window)
 					-- the chosen one reaches over the others (a phone has no room for that)
@@ -404,7 +445,7 @@ local function page(scope: Scope, props: Props, tab: string): { Instance }
 			touch = use(Device.Touch),
 			compact = use(PhoneLayout.Compact),
 			buy = m.locked(use, tab) ~= nil,
-			counts = m.counts,
+			counts = m.counts(use),
 		})
 	end)
 	local parts: { Instance } = {}
@@ -593,6 +634,8 @@ function LookPicker.new(scope: Scope, props: Props): { Instance }
 				local tab = use(props.Model.tab)
 				if tab == "outfit" then
 					props.Model.list(use, tab) -- another class: its own outfits
+				else
+					use(props.Model.sex) -- the other sex: its own choices
 				end
 				return page(inner, props, tab)
 			end) :: any,

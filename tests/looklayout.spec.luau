@@ -4,7 +4,6 @@
 -- but what is meant to stand over the figure, touch targets of 44 real px, a phone's shelf with a part of the next row
 -- in view, the tiles as large as the mock-up's on PC and the name, its status and the errors inside the footer row.
 
-local ClassLooks = require("../src/shared/Data/ClassLooks")
 local BodyLooks = require("../src/shared/Data/BodyLooks")
 local CharacterLook = require("../src/shared/Logic/CharacterLook")
 local Config = require("../src/shared/Config")
@@ -23,20 +22,16 @@ local pl = require("../src/shared/Data/Localization/pl")
 type Rect = LookLayout.Rect
 type Case = { name: string, area: LookLayout.Size, opts: LookLayout.Options }
 
-local COUNTS = {
-	face = #ClassLooks.FACES,
-	brows = #ClassLooks.BROWS,
-	eyes = #ClassLooks.EYE_COLORS,
-	skin = #ClassLooks.SKINS,
-	hair = #ClassLooks.HAIRS,
-	hairColor = #ClassLooks.HAIR_COLORS,
-	beard = #ClassLooks.BEARDS,
-	detail = #ClassLooks.DETAILS,
-	paint = #ClassLooks.PAINTS,
-	paintColor = #ClassLooks.PAINT_COLORS,
-	body = #BodyLooks.presets,
-	outfit = LookLayout.K.columnsOutfit,
-}
+-- how many choices each field has, for a man and for a woman (owner 2026-12-25: fewer tiles, no beards)
+local function countsOf(sex: string?): { [string]: number }
+	local out: { [string]: number } = { body = #BodyLooks.presets, outfit = LookLayout.K.columnsOutfit }
+	for _, field in CharacterLook.FIELDS do
+		out[field.key] = #CharacterLook.choices(field.key, sex)
+	end
+	return out
+end
+local COUNTS = countsOf(nil)
+local COUNTS_F = countsOf("f")
 
 local function cases(): { Case }
 	local out: { Case } = {}
@@ -155,13 +150,14 @@ T.describe("LookLayout", function()
 			local l = LookLayout.window(case.area, case.opts)
 			local size = { w = l.picker.right - l.picker.left, h = l.picker.bottom - l.picker.top }
 			for _, tab in if case.opts.creator then LookShots.CREATOR_TABS else LookShots.TABS do
-				for _, buy in { false, true } do
-					local name = `{case.name} {tab}{if buy then " (paid)" else ""}`
+				for i = 1, 4 do
+					local buy, woman = i % 2 == 0, i > 2
+					local name = `{case.name} {tab}{if buy then " (paid)" else ""}{if woman then " (a woman)" else ""}`
 					local p = LookLayout.page(size, tab, {
 						touch = case.opts.touch,
 						compact = case.opts.compact,
 						buy = buy,
-						counts = COUNTS,
+						counts = if woman then COUNTS_F else COUNTS,
 					})
 					local shelfH = p.shelf.bottom - p.shelf.top
 					if p.name.bottom > p.shelf.top or p.shelf.bottom > size.h + 0.01 then
@@ -240,11 +236,13 @@ T.describe("LookLayout", function()
 				)
 				local size = { w = l.picker.right - l.picker.left, h = l.picker.bottom - l.picker.top }
 				for tab, least in (want :: any)[kind] do
-					local p =
-						LookLayout.page(size, tab, { touch = false, compact = false, buy = false, counts = COUNTS })
-					T.expect({ kind, tab, p.canvas.h <= p.shelf.bottom - p.shelf.top }).toEqual({ kind, tab, true })
-					T.expect({ kind, tab, p.sections[1].h >= least }).toEqual({ kind, tab, true })
-					T.expect(p.sections[1].columns).toBe(if tab == "face" then 4 else 6)
+					for _, counts in { COUNTS, COUNTS_F } do
+						local p =
+							LookLayout.page(size, tab, { touch = false, compact = false, buy = false, counts = counts })
+						T.expect({ kind, tab, p.canvas.h <= p.shelf.bottom - p.shelf.top }).toEqual({ kind, tab, true })
+						T.expect({ kind, tab, p.sections[1].h >= least }).toEqual({ kind, tab, true })
+						T.expect(p.sections[1].columns).toBe(if tab == "face" then 4 else 6)
+					end
 				end
 			end
 		end
@@ -385,6 +383,34 @@ T.describe("LookLayout", function()
 				end
 			end
 		end
+		T.expect(bad).toEqual({})
+	end)
+
+	T.it('"Man | Woman" stands in the title band between the title and the end (or the ×)', function()
+		local bad: { string } = {}
+		-- Theme.Padding.Small, UI/Wood PLAQUE_PAD and PLAQUE_MIN, Theme.TextSize (Body on a phone, Large)
+		local gap, plaquePad, plaqueMin = 8, 30, 140
+		for _, case in cases() do
+			local compact = case.opts.compact
+			for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
+				local word = math.max(TextCaps.width(t["look.sex.m"], 17), TextCaps.width(t["look.sex.f"], 17))
+				local switch = 2
+					* (math.ceil(word) + (if compact then LookLayout.SEX.padCompact else LookLayout.SEX.pad))
+				local title = if case.opts.creator then t["charSelect.create.heading"] else t["window.look.title"]
+				local plaque = math.max(plaqueMin, TextCaps.width(title, if compact then 20 else 26) + 2 * plaquePad)
+				local close = if case.opts.creator
+					then 0
+					else (if compact then WindowFrame.CLOSE_WIDE else WindowFrame.CLOSE) + gap
+				local from = case.area.w - WindowFrame.CLOSE_INSET - close - switch
+				if from < case.area.w / 2 + plaque / 2 + 4 then
+					table.insert(
+						bad,
+						`{case.name} {lang}: the switch from {from}, the title to {case.area.w / 2 + plaque / 2}`
+					)
+				end
+			end
+		end
+		T.expect(LookLayout.SEX.height <= WindowFrame.HEADER_COMPACT).toBe(true)
 		T.expect(bad).toEqual({})
 	end)
 
