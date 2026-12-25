@@ -42,7 +42,7 @@ Wpis do `tools/postac/roblox_b.py`:
 `roblox_k.py` przesuwa zawias `HindWings` sam (idzie za `UpperTorso`), `MoonChain` zostaje (głowa bez zmian). Nieuruchomione w Studio.
 
 ## Włosy (`v3_wlosy.png`, 12 fryzur, tył i przód)
-- Nad włosami nie widać skóry przy żadnej fryzurze. Czysto: bob, warkocz-korona, niski kucyk, kok niski, pixie, grzywka, dwa warkocze, fale.
+- Nad włosami nie widać skóry przy żadnej fryzurze. Czysto: bob, warkocz-korona, niski kucyk, warkocz na bok, kok niski, pixie, grzywka, dwa warkocze, fale.
 - **Wysoka kitka → podmienić na niski kucyk**: nasada kitki chowa się pod rondem, ale z tyłu zostaje odsłonięty bok głowy.
 - Loki i półupięcie wchodzą w kołnierz szala (jak w v2): lepiej inna fryzura. Wpis do `HeadB.OUTFIT_STYLES`:
   `wiedzma_ksiezyca = { never = { "hair_k_highpony", "hair_k_curls", "hair_k_halfup" } }`.
