@@ -18805,3 +18805,9 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Kwiaty klienta (`DecorController`): kępki po 3 małe główki na łodygach zamiast pojedynczych kul („różowe jajka”).
 - Katedra: witraże gasną w dzień (`TownFxController` "stained"), twarze posągów, jaśniejszy taras. Szyld kuźni: czytelne kowadło.
 - 16 modeli z belkami na lewej stronie obróconych (`okna/odwroc.py`), daszek wartowni na murze naprawiony; wymagają importu.
+- Po 29 kadrach z gry: modele stały tyłem (`IMPORT_YAW` = 180, krawędź w dół dłoni), tarcza głębiej na przedramieniu, spoczynek mieczy i młotów dwuręcznych niżej, `tools/diag/grip_row.luau` z obrotem i bez interfejsu. Drugie kadry w kolejce.
+
+## Sceny do filmów (2026-12-25)
+- `Data/FilmScenes`, `Logic/FilmStage`, `Admin/FilmStage`, `Admin/FilmFigure` (wydzielone z `FilmActors`), `client/Film/Stage`, `FilmController`, `DungeonService.ForceStop`, `PetController` i `AnimationController` (figury), `CombatFxController` (bez napisów nad ukrytą postacią). Test `filmscenes.spec`. Bez Studio.
+- Po krytyku: posągi strażników w kapturach bez złotego kręgu, domknięte naroża dachów bram, brązowe daszki Placu Próby. Limity
+  trójkątów miasta (`townperf`) w górę o mniej niż 0,1% (nowe twarze i dłonie posągów, naroża dachów).

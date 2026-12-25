@@ -86,8 +86,8 @@ Smoczy (smocza kość, żar, kryształy).
 - **Osie Gripa** (siatka w tych osiach; `.glb` obraca `tools/weapons/prepare_glb.py`, pojedynczy model ustawiasz sam):
   +Y = długość (czubek, głowica), +X = strona z tabeli. Gra skaluje model do `length`, kładzie punkt `grip` w dłoni wg
   `WeaponLooks.MOUNTS` i dodaje `VaelthornGrip`, `VaelthornTip`, atrybuty `WeaponType` i `Accent` oraz światło dla
-  Heroicznych i lepszych (na tych nazwach opierają się efekty walki). Jeśli po imporcie wszystkie tarcze stoją tyłem,
-  a topory obuchem do góry, jeden przełącznik `WeaponLooks.IMPORT_YAW = 180` obraca wszystkie modele.
+  Heroicznych i lepszych (na tych nazwach opierają się efekty walki). Import do Studio obraca `.glb` o pół
+  obrotu, dlatego `WeaponLooks.IMPORT_YAW = 180` (sprawdzone na kadrach z gry 2026-12-25); pojedynczy model poprawia `turn`.
 - **Limity:** Roblox max 20 000 trójkątów na MeshPart (modele Tripo z 2026-10-12 mają 2,6–4,1 tys.); tekstury 512–1024.
 - **Zakazane:** skrypty, dźwięki, Decal i Texture z zewnętrznym id.
 - **Potwory** z bronią z tej listy dalej mają broń z brył (modele w rękach potworów: później).
@@ -95,7 +95,7 @@ Smoczy (smocza kość, żar, kryształy).
 
 | Grupa | Gdzie dłoń (`grip`) | +Y (w górę modelu) | +X | W dłoni |
 |---|---|---|---|---|
-| Broń w prawej ręce (miecze, topory, buława, cep, berło, różdżka, młot, włócznia) | środek uchwytu | czubek, głowica | krawędź tnąca, głowica topora | +Y do przodu, +X do góry |
+| Broń w prawej ręce (miecze, topory, buława, cep, berło, różdżka, młot, włócznia) | środek uchwytu | czubek, głowica | krawędź tnąca, głowica topora | +Y do przodu, +X do dołu (ostrze prowadzi cięcie) |
 | Kostury (3 typy) | ok. 1/3 długości od dołu | głowica | przód ozdoby | +Y do góry, +X do przodu |
 | Łuki | środek (0,5) | górny koniec | grzbiet łuku (do celu); cięciwa po stronie −X | +Y do góry, +X do przodu |
 | Kusze | ok. 0,3 od tyłu | przód, łęczysko | góra (rowek na bełt) | +Y do przodu, +X do góry |

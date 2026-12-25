@@ -9064,3 +9064,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (miasto R38): witraże Katedry w dzień to zwykłe szkło (`Fx = "stained"`, KitPaint.stained), w nocy Neon.
 - 2026-12-25 (miasto R38): każdy nowy GLB miasta przechodzi przez `art/zespol/miasto/okna/odwroc.py` (bryły na lewej stronie
   Roblox rysuje dziurawo, render Blendera tego nie pokazuje).
+- `WeaponLooks.IMPORT_YAW` = 180: import obraca broń o pół obrotu (na kadrach tarcze pokazywały pasek, a trzonek topora 10 wisiał obok dłoni). Krawędź broni idzie teraz w dół dłoni (`x = "-Y"`), więc ostrze prowadzi cięcie, a wygląd się nie zmienia.
+
+## 2026-12-25 sceny do filmów na jedną komendę
+- `/film <numer>` ustawia i odgrywa całą scenę (`Data/FilmScenes`, 15 scen): miejsce, pora, przeciwnicy lub boss, figury, kamera, plansza z numerem ujęcia. `r` powtarza, `next` puszcza następną, `stop` przywraca postać właściciela na miejsce. Jego postać nie jest przebierana, tylko niewidoczna na jego ekranie.
+- Figury buduje serwer (tylko on może), a rusza nimi klient z jednego zegara (`Logic/FilmStage`), więc każde ujęcie sceny pokazuje tę samą akcję, a ruch nie idzie przez sieć. Tłum najwyżej 18 osób, bez dwóch takich samych.
+- Ciosy figur pokazują tylko liczby (`CombatService.QueueFx`); potwory padają bez zabójcy: scena nie daje EXP, łupu ani nagród. W scenach z interfejsem (13-15) gra sam właściciel i to, co zabije, liczy się normalnie.
