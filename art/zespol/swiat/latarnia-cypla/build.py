@@ -768,7 +768,7 @@ def tower():
         boxr('belki', r - 1.5, r - 0.75, -w, w, spring - 0.2, spring + 0.15)
         boxr('kamien2', r - 1.6, r + 1.7, -w - 0.7, w + 0.7, -0.4, 0.42)
         for s in (-1, 1):       # the door's two lanterns on stone brackets
-            hull('kamien2', [(r - 1.0, s * (w + 2.3) + d, z) for d in (-0.6, 0.6) for z in (3.4, 4.9)] + [(r + 1.05, s * (w + 2.3) + d, z) for d in (-0.6, 0.6) for z in (4.5, 4.9)])
+            hull('kamien2', [(r - 3.1, s * (w + 2.3) + d, z) for d in (-0.6, 0.6) for z in (3.4, 4.9)] + [(r + 1.05, s * (w + 2.3) + d, z) for d in (-0.6, 0.6) for z in (4.5, 4.9)])
             lantern((r + 0.42, s * (w + 2.3), 4.9), 1.0, 260)
     light((x0, y0 - DR0 - 2.0, z0 + 8.0), 200)
     # the outer stair: stone steps let into the drum, solid at their start, on brackets higher up
@@ -892,7 +892,7 @@ def crown(x0, y0, zg):
     cyl('miedz2', (x0, y0, zd + 6.9), 1.25, 0.5, 8, 1.25)
     cyl('braz', (x0, y0, zd + 7.4), 0.95, 1.0, 8, 1.15)
     cyl('braz', (x0, y0, zd + 8.4), 1.15, 0.9, 8, 0.3)
-    cyl('metal', (x0, y0, zd + 9.2), 0.2, 1.5, 6)
+    cyl('metal', (x0, y0, zd + 9.2), 0.2, 2.2, 6)
     prism('braz', [(-1.7, 0.75), (-0.6, 0.0), (0.9, -0.3), (2.3, 0.2), (3.0, 0.9), (2.3, 1.55), (0.9, 2.0), (-0.6, 1.7), (-1.7, 1.05), (-3.0, 2.1), (-2.6, 0.9), (-3.0, -0.3)],
           0.35, mtx((x0, y0, zd + 11.0), (0, 0, 0.5)))
     LIGHTS.append(((x0, y0, (g0 + g1) / 2 + 0.0), 9000, (1.0, 0.72, 0.4)))
@@ -927,7 +927,7 @@ def terrace():
         rr = random.Random(2300 + i)
         arc_wedge(('kamien', 'k_dark', 'kamien3')[rr.randrange(3)], TR - 0.7, TR + 0.75, a0 + 0.004, a1 - 0.004, z0 - 1.6, z0 + 2.0 + rr.uniform(-0.15, 0.25), 0.15)
         if i % 2 == 0:
-            arc_wedge('kamien2', TR - 0.85, TR + 0.85, a0 + 0.012, a1 - 0.012, z0 + 2.05, z0 + 2.6, 0.1)
+            arc_wedge('kamien2', TR - 0.85, TR + 0.85, a0 + 0.012, a1 - 0.012, z0 + 1.8, z0 + 2.6, 0.1)
     # the great stairs from the path
     ys, ye = STAIR_Y
     nst = 10
@@ -1348,7 +1348,7 @@ def yard():
         a = k * math.pi / 3
         rock('k_dark', (-24.2 + 0.95 * math.cos(a), -21.6 + 0.95 * math.sin(a), 0.1), (0.42, 0.36, 0.36), 5300 + k, 8, flat=0.6)
     cyl('ogien', (-24.2, -21.6, -0.1), 0.62, 0.4, 7, 0.3)
-    cyl('metal', (-24.2, -21.6, 0.42), 0.6, 0.95, 9, 0.85)
+    cyl('metal', (-24.2, -21.6, 0.2), 0.6, 1.17, 9, 0.85)
     cyl('czern', (-24.2, -21.6, 1.33), 0.72, 0.08, 9)
     limb('drewno', (-24.1, -21.5, 1.1), (-23.2, -21.0, 2.9), 0.09, 0.09, 5)
     light((-24.2, -21.6, 1.0), 90)
@@ -1397,12 +1397,12 @@ def yard():
             blob('igly3', (x, y, z + s * 0.55), (s * 1.35, s * 1.15, s * 1.0), 5600 + k * 4, 11)
             for j in range(4):
                 a = j * 1.57 + k
-                blob('janowiec', (x + s * 1.02 * math.cos(a), y + s * 0.88 * math.sin(a), z + s * 1.05), (0.4, 0.34, 0.32), 9 + j, 6) if j % 2 else blob('janowiec', (x + s * 0.5 * math.cos(a), y + s * 0.5 * math.sin(a), z + s * 1.42), (0.46, 0.4, 0.3), 5 + j, 6)
+                blob('janowiec', (x + s * 0.92 * math.cos(a), y + s * 0.78 * math.sin(a), z + s * 1.0), (0.4, 0.34, 0.32), 9 + j, 6) if j % 2 else blob('janowiec', (x + s * 0.5 * math.cos(a), y + s * 0.5 * math.sin(a), z + s * 1.3), (0.46, 0.4, 0.3), 5 + j, 6)
         else:
             blob('trawa2', (x, y, z + 0.1), (s * 0.9, s * 0.8, 0.35), 5600 + k * 4, 9)
             for j in range(3):
                 a = j * 2.1 + k
-                blob('zawciag', (x + 0.5 * s * math.cos(a), y + 0.5 * s * math.sin(a), z + 0.52), (0.3, 0.3, 0.24), 7, 6)
+                blob('zawciag', (x + 0.5 * s * math.cos(a), y + 0.5 * s * math.sin(a), z + 0.36), (0.3, 0.3, 0.24), 7, 6)
         k += 1
     for f in FENCES:
         fence(f)
@@ -1410,8 +1410,8 @@ def yard():
     for k, (x, y, m) in enumerate(((36.0, -36.7, 'boja'), (35.4, -35.6, 'szklo2'), (34.8, -34.6, 'korek'), (31.0, -21.0, 'szklo'), (30.75, -19.6, 'boja'))):
         ball(m, (x - 0.55, y, gz(x, y) + 1.5), 0.52)
     oil_store()
-    for (x, y, z, a) in ((-31.0, -17.6, 3.3, 0.4), (-13.4, -23.0, 2.55, 2.0), (OIL[0] + 1.0, OIL[1], 6.75 + gz(*OIL), 1.2), (TX + 8.0, TY - 16.8, TZ + 2.62, -1.0),
-                         (TX + 3.0, TY - 18.7, TZ + 0.0, 0.0), (-20.0, -3.0, 14.2, 2.8)):
+    for (x, y, z, a) in ((-31.0, -17.6, 3.3, 0.4), (-13.4, -23.0, 2.23, 2.0), (OIL[0] + 1.0, OIL[1], 6.61 + gz(*OIL), 1.2), (TX + 6.7, TY - 17.36, TZ + 1.93, -1.0),
+                         (TX + 3.0, TY - 18.7, TZ + 0.0, 0.0), (-20.0, -3.0, 13.62, 2.8)):
         if z > TZ + 0.1 or z < TZ - 0.1:
             gull(x, y, z, a)
 
@@ -1420,9 +1420,10 @@ def gull(x, y, z, a):
     with local((x, y, z), a):
         hull('biel', [(-0.75, 0, 0.75), (0.45, -0.3, 0.75), (0.45, 0.3, 0.75), (0.1, -0.36, 0.45), (0.1, 0.36, 0.45), (0.0, 0, 0.32), (0.75, 0, 0.95), (0.2, 0, 1.0)])
         for s in (-1, 1):
-            hull('mewa', [(0.4, s * 0.3, 0.82), (-1.05, s * 0.14, 0.8), (0.1, s * 0.44, 0.6), (0.2, s * 0.22, 1.0)])
-        blob('biel', (0.72, 0, 1.22), (0.27, 0.23, 0.24), 3, 9)
-        hull('korek', [(0.92, -0.08, 1.24), (0.92, 0.08, 1.24), (0.92, 0, 1.12), (1.3, 0, 1.16)])
+            hull('mewa', [(0.4, s * 0.22, 0.8), (-1.05, s * 0.14, 0.8), (0.1, s * 0.44, 0.6), (0.2, s * 0.12, 0.96)])
+        blob('biel', (0.64, 0, 1.08), (0.27, 0.23, 0.24), 3, 9)
+        hull('biel', [(0.25, 0, 0.92), (0.45, -0.17, 0.82), (0.45, 0.17, 0.82), (0.7, 0, 0.88), (0.52, -0.13, 1.08), (0.52, 0.13, 1.08), (0.74, 0, 1.06)])     # the neck
+        hull('korek', [(0.8, -0.08, 1.1), (0.8, 0.08, 1.1), (0.8, 0, 0.98), (1.22, 0, 1.02)])
         for s in (-1, 1):
             box('korek', (0.05, s * 0.13, 0.17), (0.08, 0.08, 0.44))
 
@@ -1475,7 +1476,7 @@ def oil_store():
         for s in (-1, 1):
             boxr('stare', -1.9, 1.9, s * 1.1 - 0.08, s * 1.1 + 0.08, 1.6, 2.2)
             wheel((0.5, s * 1.42, 1.15), 1.15)
-            beam('belki', (-1.9, s * 0.75, 1.45), (-4.3, s * 0.75, 0.25), 0.2)
+            beam('belki', (-1.9, s * 0.75, 1.45), (-4.3, s * 0.75, -0.15), 0.2)
         boxr('belki', 0.35, 0.65, -1.5, 1.5, 1.0, 1.3)
         barrel((-0.7, 0, 1.6), 0.95)
         barrel((1.0, 0.0, 1.6), 0.82)
@@ -1720,7 +1721,7 @@ def rocks():
         out = c.normalized() if c.length > 1 else Vector((0, 1))
         q = c + out * rr.uniform(7.0, 11.0)
         s = rr.uniform(2.0, 4.6)
-        rock('mokry' if k % 3 == 0 else 'skala2', (q.x, q.y, WATER + s * 0.15), (s * 1.3, s, s * (0.9 if q.y < 36 else 3.6)), 500 + k, 10, flat=0.4 if q.y < 36 else 0.95)
+        rock('mokry' if k % 3 == 0 else 'skala2', (q.x, q.y, WATER + s * 0.15 - 0.7), (s * 1.3, s, s * (0.9 if q.y < 36 else 3.6)), 500 + k, 10, flat=0.9 if q.y < 36 else 0.95)
     # sea stacks off the tip: tiers of rock, each standing in the one below
     for k, (x, y, sx, sy, h) in enumerate(((24, 72, 5.0, 4.2, 21.0), (-22, 66, 3.8, 3.4, 13.0), (32, 62, 3.0, 2.8, 8.0))):
         z = WATER - 3.5
@@ -2042,6 +2043,9 @@ SHOTS = [
     ((16.0, -44.0, 26.0), (34.0, -18.0, -2.0), 24, 'PERSP'),       # (d) check: the rim by the sea stairs
     ((-44.0, -78.0, 9.0), (-50.0, -30.0, -2.0), 20, 'PERSP'),      # (e) check: the west rim's land end
     ((30.0, -80.0, 10.0), (44.0, -40.0, -2.0), 20, 'PERSP'),       # (f) check: the east rim's land end
+    ((9.0, 13.5, 10.5), (12.0, 19.2, 8.6), 50, 'PERSP'),           # (10) check: the gull on the terrace wall
+    ((15.0, 17.0, 12.5), (6.5, 26.5, 11.0), 35, 'PERSP'),          # (11) check: the lantern by the door, its bracket
+    ((-38.0, -42.0, 4.5), (-46.0, -34.5, 0.3), 35, 'PERSP'),       # (12) check: the thrift on the west shore
 ]
 
 
@@ -2085,7 +2089,7 @@ def render_all():
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
     sc.collection.objects.link(cam)
     sc.camera = cam
-    only = [int(c, 16) for c in arg('--shots', '1234')]
+    only = [int(c, 16) for c in (arg('--shots', '1234').split(',') if ',' in arg('--shots', '1234') else arg('--shots', '1234'))]
     for i, (loc, tgt, lens, kind) in enumerate(SHOTS, 1):
         if i not in only:
             continue
@@ -2094,7 +2098,7 @@ def render_all():
         cam.data.type = kind
         cam.data.lens = lens
         cam.data.clip_end = 8000
-        sc.render.filepath = os.path.join(HERE, '%s_%d.png' % (VER, i))
+        sc.render.filepath = os.path.join(HERE, '%s_%d.png' % (VER, i)) if i < 16 else '/tmp/lat/blisko_%d.png' % i
         bpy.ops.render.render(write_still=True)
         print('RENDER', sc.render.filepath)
 
