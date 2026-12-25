@@ -95,3 +95,17 @@ kamieniu przy źródle (część `bark` w `spring`).
   `water` bez przezroczystości (wpis `den:water` zdjęty z `CLEAR`). `fall`, `fall2`: nadal dwie wąskie nitki z tagiem `waterfall`.
 - Skały źródła mają własne, ciemne, szarobrązowe kolory `rock_b` `#443C35` i `rock_bd` `#2C2722`; zamiast rzędów bloków głazy po bokach.
 - Liczby: 369 siatek (217 bez `fine`), 59 919 trójkątów unikalnych. Do importu: `do_importu/cave_pack_den_01.glb` od nowa.
+
+## R09 (druga strona sal): sale 1 i 3
+- **Goła rama z belek** to był `RootArch` ze starego generatora (`Logic/CaveDress/Den.luau`), tak samo jak `CryptGate` w Krypcie: dopisany do listy zastąpionych klocków w
+  `tools/kit/cave_models.py`. Wokół malowanego łuku wyjścia (−284,85; 0) stoi teraz `door` (korzenie, 1,26 × 1,15 × 1,32), którego góra wchodzi w strop.
+- **Sala 1, `packden`** (nowy, 9 siatek), nora watahy na wprost wejścia: płyta skalna na głazach, korzenie, ciemny otwór z dwoma wilkami w środku, na płycie leży szary wilk i patrzy na wejście;
+  kości i zrzucone poroże. `pawprints` (płaskie, 0,13 st., `fine`): trop łap od wyjścia do nory. Zdjęte: kolumna; głaz z pazurami przestawiony, grzyby przestawione.
+- **Sala 3, `oldbear`** (nowy, 9 siatek), stary niedźwiedź śpiący pod złamanym pniem, na grzbiecie mech i paproć, przed nosem plaster miodu; głos `BEAR_BREATH` był w sali już wcześniej.
+  `CaveShapes`: nowa nisza na końcu listy (−28; −6,3) r 19 h 30, dzięki niej kolizja jest poza rdzeniem sali. Korzeń stropu z azymutu 182 zdjęty, głaz z pazurami (170) też.
+  Odświeżone: `tests/fixtures/caveShapes.luau`, suma `duskwood_den` w `tests/terrainprint.spec.luau`.
+- `build.py`: `sculpt()` (jedna skóra z kończyn, przerzedzona do zadanej liczby trójkątów), `locks()` (kosmyki), `cull()` i `turn_out()`: ściany, których nikt nie widzi, odpadają we wszystkich modelach;
+  korzenie stropu (`vault_*`) liczone z miejsc w sali, ze stropem z eksportu + 2,5 st. Ok. 7,3 tys. trójkątów mniej bez zmiany wyglądu.
+- `--backs`: `oldbear_01_mossy` w sali 11 (nisza) to fałszywy alarm, punkt pomiaru leży w środku niedźwiedzia.
+- **Import**: `do_importu/cave_pack_den_01.glb` od nowa, z nowym `sort_imports.luau` (`oldbear_01_comb` w `BOTH_SIDES`), razem z kodem.
+- Liczby: 387 siatek, bez `fine` 231, 58 902 unikalne trójkąty, 18 świateł (sale 1–5: 2, 3, 5, 5, 3), zasięg ≤ 40.

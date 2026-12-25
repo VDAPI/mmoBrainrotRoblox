@@ -79,9 +79,9 @@ MAPS = {
         'QueenNest', 'QueenTreasure', 'WyvernNests', 'ClawPillar_*', 'RoomTorch_*', 'WyvernSkeleton', 'ScorpionBurrows',
         'SandFall', 'CultHarnesses', 'Crack_*', 'Larder_*', 'ImpNest_*', 'SootPrints', 'ScorchedMaw', 'CrackedEgg', 'BlownSand',
         'WyvernRibs']),
-    # R02 (Duskwood). Left standing: the exit's frame of roots / the crypt's boss lintel, the ore veins
+    # R02 (Duskwood). Left standing: the crypt's boss lintel, the ore veins
     'duskwood_den': ('nora', 'den', [
-        'Roots_*', 'HuntersBivouac', 'FeedingPit', 'GreatDen', 'DenBed_*', 'FallenTrunk', 'MoonChamber', 'MoonTrophies',
+        'RootArch', 'Roots_*', 'HuntersBivouac', 'FeedingPit', 'GreatDen', 'DenBed_*', 'FallenTrunk', 'MoonChamber', 'MoonTrophies',
         'WetDen']),
     'duskwood_barrow': ('kurhan', 'barrow', [
         'Dolmen', 'FreshOffering', 'RiteCircle', 'Menhir_*', 'CultRobes', 'BurialNiches', 'Coffin_*', 'GhoulHoles',
@@ -124,7 +124,7 @@ SOLID = {
     'lair': (r'bas\w*|crust|bone\w*|char\w*|plank|iron|burnt|shield',
              r'causeway|gate|hang|fissure|backdrop|litter|ribs|nest|roost|sandfall|scales|shaft|sky|slag|wing', 6),
     'den': (r'rock\w*|moon|bark\w*|plank|canvas|stem',
-            r'vault_|wolf|beam|litter|floorroots|ferns|wallroots|antlers|bed|comblet|beast', 8),
+            r'vault_|wolf|beam|litter|floorroots|ferns|wallroots|antlers|bed|comblet|beast|pawprints', 8),
     'barrow': (r'stone\w*|king\w*|wood\w*|clay|bronze|iron|earth',
                r'floor|drape|charms|roots|rootwall|rib_|ribs_|bowl|reeds', 8),
     'crypt': (r'stone|dark|pale|wood|bone|iron',
@@ -176,6 +176,12 @@ BOXES = {
     + [(min(s * 19.5, s * 27.5), -9.8, -1, max(s * 19.5, s * 27.5), 6, 12) for s in (-1, 1)]
     + [(min(s * 27.5, s * 33), -13, -1, max(s * 27.5, s * 33), 2, 12) for s in (-1, 1)]
     + [(-18.6, -11.4, -1, -10.4, -7.4, 2)],
+    # the pack's den: the slab with its boulders closes the hole, the heads in it, the roots at its sides; the old bear:
+    # its body, the head on its paws, the haunch, the foot of the trunk, the root on the right
+    'cave_den_packden_01': [(-19, -5, -1, 19, 8, 13), (-26, -3, -1, -19, 6, 7), (19, -3, -1, 26, 6, 6), (-5, -8.4, -1, 9, -5, 6),
+                            (-17.5, -10.5, -1, -6.5, -5, 10), (17.5, -10, -1, 22.5, -3, 12)],
+    'cave_den_oldbear_01': [(-17, -5, -1, 11, 8, 12), (7.5, -13.5, -1, 21, -3, 9), (-13, -10.5, -1, -2, -5, 5),
+                            (-25, -10, -1, -17, 2, 8), (19, -7, -1, 23.5, -1, 12)],
     'cave_den_beast_01': [(-20.5, -1.5, -1, -13, 5.5, 9.5), (-23.5, -5.5, -1, -17.5, -1.5, 7), (-26.6, -8.2, -1, -21.5, -4.5, 6.5)],
     # the Abandoned Mine
     # the shaft's collar with its middle, the four legs, the two back stays
