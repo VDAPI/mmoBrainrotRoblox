@@ -4,11 +4,15 @@
 --   * the settlement over the canyon: cottages in a ring round a wide green with its campfire, a well, two barns;
 --   * the merchant's wrecked wagon beside the trakt (his goods, the torn tarp with his sign: moved here from the Meadows
 --     with the bandits' camp, whose own model is Data/WorldModels bandit_camp);
+--   * Mokre Łęgi: the Old Willows (the seat's great willow, the fallen ones and the boulders round its trodden ground), lilies
+--     on the ponds, the boars' wallows, the ground's scenes (Logic/LandDress);
 --   * the bandits' cover, a lookout and a spiked barrier along the trakt, lanterns at the junctions, rocks on the lips.
 
 local Areas = require("../Data/Areas")
+local Flora = require("./WorldGen/Flora")
 local GroundProps = require("./MeadowsGen/GroundProps")
 local GroundSpawns = require("./GroundSpawns")
+local LandDress = require("./LandDress")
 local LandGenRing = require("./LandGenRing")
 local LandKit = require("./LandKit")
 local LandTerrain = require("./LandTerrain")
@@ -140,13 +144,84 @@ local function groundProp(
 	K.keep(x, z, r)
 end
 
+-- A willow the flood brought down: the trunk along local X from its torn root plate, two boughs, moss hanging off it.
+local MOSS_BEARD = { c = "#6E7A4A", m = "Grass" }
+local EARTH = { c = "#5A4A36", m = "Ground" }
+local function fallenWillow(K: LandKit.Kit, name: string, x: number, z: number, rot: number, len: number)
+	local b = WorldKit.build(K.ctx, name, "landmark", x, z, rot)
+	local bp = b.bp
+	local function gy(lx: number, lz: number): number
+		return WorldKit.gy(K.ctx, b, lx, lz)
+	end
+	local ya, yb = gy(-len / 2, 0), gy(len / 2, 0)
+	bp:beam(-len / 2, ya + 1.6, 0, len / 2, yb + 0.9, 0, 2.6, o(WorldKit.bark, "shell"))
+	bp:add("cyl", 0.8, 6.5, 6.5, -len / 2 - 0.3, ya + 2.4, 0, 0, 0, 0, o(EARTH, "shell"))
+	bp:beam(len * 0.1, yb + 1.6, 0.4, len * 0.34, yb + 4.6, 3.6, 0.7, o(WorldKit.bark, "detail", { col = false }))
+	bp:beam(len * 0.2, yb + 1.4, -0.4, len * 0.42, yb + 3.4, -4, 0.6, o(WorldKit.bark, "detail", { col = false }))
+	for k = 0, 4 do
+		local lx = -len * 0.32 + k * len * 0.15
+		bp:rbox(1.8, 1.6, 0.25, lx, ya + 1.7, 1.45, 0, 0, 0, o(MOSS_BEARD, "detail", { col = false }))
+	end
+	table.insert(K.out, b)
+	K.keep(x, z, len / 2 + 2)
+end
+
+-- Mokre Łęgi's landmark and the toads' home: a level, trodden ground open west to the path. The great willow in its east,
+-- two lesser ones, two fallen trunks and boulders ring it; the camp group stands in the mud of its south half, a circle
+-- of 20 studs in the north is free for an Elite (Data/Lands/banditlands WET_MEADS.foe).
+local WILLOWS: { { number } } = { { 60, 6, 2.3 }, { 42, 50, 1.5 }, { 46, -44, 1.6 } } -- off the middle, scale
+local function oldWillows(K: LandKit.Kit, x: number, z: number)
+	local b = WorldKit.build(K.ctx, "OldWillows", "landmark", x, z, 0)
+	local function gy(lx: number, lz: number): number
+		return WorldKit.gy(K.ctx, b, lx, lz)
+	end
+	for _, w in WILLOWS do
+		Flora.species.mossWillow(b.bp, w[1], gy(w[1], w[2]), w[2], w[3], true, K.ctx)
+	end
+	for _, p in { { -36, -52, 4.5 }, { -44, -40, 3.4 }, { 20, 61, 5 }, { 62, -22, 4 }, { 61, 32, 4.6 }, { -40, 50, 4 } } do
+		WorldKit.rock(b.bp, p[1], gy(p[1], p[2]) - 0.6, p[2], p[3], WorldKit.mossyStone)
+	end
+	table.insert(K.out, b)
+	K.keep(x, z, 72)
+	fallenWillow(K, "FallenWillow_1", x + 4, z - 58, 6, 26)
+	fallenWillow(K, "FallenWillow_2", x - 12, z + 58, 172, 24)
+	-- toadstools and the toads' stones along the ring, prey's bones by the great willow (no collision, off both circles)
+	groundProp(K, "WillowToadstools_1", x + 50, z - 14, 20, 4, GroundProps.toadstools)
+	groundProp(K, "WillowToadstools_2", x - 34, z + 58, 80, 4, GroundProps.toadstools)
+	groundProp(K, "WillowStones", x + 34, z + 30, 40, 4, GroundProps.toadStones)
+	groundProp(K, "WillowBones", x + 46, z + 18, 200, 4, GroundProps.fishBones)
+	groundProp(K, "WillowReeds_1", x + 58, z - 34, 0, 4, GroundProps.reeds)
+	groundProp(K, "WillowReeds_2", x + 30, z + 58, 0, 4, GroundProps.reeds)
+end
+
+-- Lily pads on the reed ponds (a kit slot each, nothing without its model; as Logic/TownGen/Shore).
+local LILIES: { { number } } = {
+	{ -578, 30, 1, 40 },
+	{ -548, 66, 1.1, 160 },
+	{ -616, 92, 0.9, 250 },
+	{ -368, -440, 1, 80 },
+	{ -878, -158, 1, 200 },
+}
+local function lilies(K: LandKit.Kit)
+	for i, c in LILIES do
+		local level = K.L.water(c[1], c[2])
+		if level then
+			local b = WorldKit.buildAt(`WetMeadsLilies_{i}`, "shore", c[1], level + 0.07, c[2], c[4])
+			b.bp:beginProp("prop:lilies", 0, 0, 0, c[3], "detail")
+			b.bp:endKit()
+			table.insert(K.out, b)
+		end
+	end
+end
+
 local function banditlands(): LandGenRing.Gen
 	return LandGenRing.generate("banditlands", {
 		{ nameKey = "zone.banditlands.canyon", rect = { 250, -500, 430, 340 } },
 		{ nameKey = "zone.banditlands.settlement", rect = { 470, -180, 630, -30 } },
-		{ nameKey = "zone.banditlands.mire", rect = { -968, -584, -88, 260 } },
+		{ nameKey = "zone.banditlands.wetmeads", rect = { -996, -584, -62, 420 } },
 	}, function(K)
-		local S = LandTerrain.data("banditlands").sites
+		local data = LandTerrain.data("banditlands")
+		local S = data.sites
 		-- the camp's model and the ways' ground stay clear (Data/WorldModels bandit_camp)
 		K.keep(S.banditCamp.x, S.banditCamp.z, 118)
 		K.keep(S.wagonStop.x, S.wagonStop.z, 18)
@@ -170,10 +245,19 @@ local function banditlands(): LandGenRing.Gen
 
 		K.sign(214, -470, "zone.banditlands.canyon")
 		K.sign(92, -206, "zone.banditlands.settlement")
-		K.sign(-420, 330, "zone.banditlands.mire")
+
+		-- Mokre Łęgi
+		oldWillows(K, S.oldWillows.x, S.oldWillows.z)
+		for i, w in data.shape.basins do
+			groundProp(K, `Wallow_{i}`, w.x + w.rx, w.z, 90, math.max(w.rx, w.rz), GroundProps.rooting)
+			K.keep(w.x, w.z, math.max(w.rx, w.rz) + 2)
+		end
+		lilies(K)
+		K.sign(-440, 306, "zone.banditlands.wetmeads")
+		K.sign(-800, 204, "zone.banditlands.wetmeads")
 
 		local posts = WorldKit.buildAt("RoadLanterns", "road", 0, 0, 0, 0)
-		for _, p in { { 58, -200 }, { -36, 222 }, { 484, -130 } } do
+		for _, p in { { 58, -200 }, { -36, 222 }, { 484, -130 }, { -448, 316 }, { -790, 230 } } do
 			WorldKit.lantern(posts.bp, p[1], K.L.height(p[1], p[2]), p[2], nil, 6, "shell")
 		end
 		table.insert(K.out, posts)
@@ -200,6 +284,7 @@ local function banditlands(): LandGenRing.Gen
 			K.keep(p[1], p[2], p[3] + 2)
 		end
 		table.insert(K.out, rocks)
+		LandDress.all(K, data.areas)
 	end)
 end
 

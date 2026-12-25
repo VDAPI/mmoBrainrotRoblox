@@ -117,6 +117,13 @@ local GROUNDS: { [string]: Ground } = {
 		groups = 14,
 		sizes = MID,
 	},
+	meadows_wetmeads = {
+		groups = 32,
+		sizes = MID,
+		-- the toads at home in the mud among the Old Willows (Data/Lands/banditlands); the Elite's circle beside them is free
+		camp = { kind = "swampToad", sizes = { [4] = 50, [5] = 50 }, at = "oldWillows", dx = -14, dz = 22 },
+		packs = { kind = "boar", sizes = { [4] = 60, [5] = 40 }, count = 3 }, -- sounders on their way between the wallows
+	},
 }
 
 -- How a pack walks (MonsterService): its centre moves at `speedShare` of its slowest member's walk

@@ -6,20 +6,25 @@
 --     and there are at least three separate ones;
 --   * the trade road runs walkable from the Meadows' crossroads to Mill Vale's coast road, its branch to the settlement;
 --   * the bandits' camp, the wagon, the merchant and his goods stand here and nothing refers to their old places;
---   * the north-west stays gentle and free for Żabie Oczko; the build stays within Mill Vale's cost.
+--   * the west is Mokre Łęgi, gentle and wet, its seat with room for a group and an Elite; the build stays within Mill Vale's cost.
 
 local fs = require("@lune/fs")
 
 local Areas = require("../src/shared/Data/Areas/meadows")
 local AllAreas = require("../src/shared/Data/Areas")
+local Combat = require("../src/shared/Data/Combat")
 local GroundSpawns = require("../src/shared/Logic/GroundSpawns")
 local LandGen = require("../src/shared/Logic/LandGen")
 local LandTerrain = require("../src/shared/Logic/LandTerrain")
 local Lands = require("../src/shared/Data/Lands")
 local MapRim = require("../src/shared/Logic/MapRim")
+local MeadowsGrounds = require("../src/shared/Data/MeadowsGrounds")
 local MeadowsShape = require("../src/shared/Data/Terrain/meadows")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
+local Spawns = require("../src/shared/Data/Spawns")
+local TerrainLayers = require("../src/shared/Logic/TerrainLayers")
 local Test = require("./Test")
+local WorldKit = require("../src/shared/Logic/WorldGen/Kit")
 local WorldModels = require("../src/shared/Logic/WorldModels")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
@@ -365,20 +370,139 @@ describe("Zbójecki Kanion: the camp, the wagon, the settlement", function()
 	end)
 end)
 
-describe("Zbójecki Kanion: room and cost", function()
-	it("the north-west is gentle ground with nothing on it (Żabie Oczko's southern part)", function()
+-- 2026-12-25: the west, free until now, is the flood meadows between Krucze Pole and the canyon.
+describe("Mokre Łęgi", function()
+	local area = data.areas.areas[2]
+	local S = data.sites.oldWillows
+	local gen = assert(LandGen.get("banditlands"))
+
+	it("fills the west of the land up to the canyon's ground, level 6-10, toads, boars and lynxes", function()
+		expect({ area.id, area.lv }).toEqual({ "meadows_wetmeads", { 6, 10 } })
+		expect(area.kinds).toEqual({ "swampToad", "boar", "lynx" })
+		expect(area.rect[1] <= -968 and area.rect[2] <= -584 and area.rect[4] >= 400).toBe(true)
+		local gap = data.areas.areas[1].rect[1] - area.rect[3]
+		expect(gap >= 0 and gap < 20).toBe(true)
+		-- groups in every quarter of it, not only round the pond
+		local quarters = { 0, 0, 0, 0 }
+		for _, s in Spawns.byMap.meadows do
+			if s.areaId == area.id then
+				local x, z = s.position.x, s.position.z - land.z
+				quarters[(if x < -520 then 1 else 2) + (if z < -80 then 0 else 2)] += 1
+			end
+		end
+		for i, n in quarters do
+			expect({ i, n >= 4 }).toEqual({ i, true })
+		end
+	end)
+
+	it("is gentle ground but for the banks of its ponds and its brook", function()
 		for x = -840, -140, 28 do
 			for z = -470, 260, 28 do
-				if L.slope(x, z, 4) > 0.45 then
+				if L.T.lakeDistance(x, z) > 24 and L.T.streamDistance(x, z) > 20 and L.slope(x, z, 4) > 0.5 then
 					error(`steep at ({x}, {z}): {L.slope(x, z, 4)}`)
 				end
 			end
 		end
-		for _, a in data.areas.areas do
-			expect(a.rect[1] >= -88).toBe(true)
+	end)
+
+	it("is wet: three reed ponds, pools round the largest, a wadeable brook into it, dry muddy wallows", function()
+		for _, p in { { -560, 44 }, { -362, -432 }, { -872, -150 } } do
+			expect({ p[1], L.isWater(p[1], p[2]) }).toEqual({ p[1], true })
+		end
+		local pools = 0
+		for x = -720, -440, 8 do
+			for z = -60, 170, 8 do
+				if L.isWater(x, z) and L.T.lakeDistance(x, z) > 4 then
+					pools += 1
+				end
+			end
+		end
+		expect(pools > 10).toBe(true)
+		local brook = data.areas.streams[2]
+		expect({ brook.id, brook.into, brook.depth <= 1.2 }).toEqual({ "wetBrook", "lake", true })
+		expect(#data.shape.basins >= 4).toBe(true)
+		for _, w in data.shape.basins do
+			expect(L.isWater(w.x, w.z)).toBe(false)
+			local rim = (L.height(w.x + w.rx + 4, w.z) + L.height(w.x - w.rx - 4, w.z)) / 2
+			expect({ w.x, rim > L.height(w.x, w.z) }).toEqual({ w.x, true })
+			expect({ w.x, L.T.material(w.x, w.z) }).toEqual({ w.x, "Mud" })
 		end
 	end)
 
+	it("the Old Willows: level ground for the camp group and a free circle of 20 studs for an Elite", function()
+		expect({ (area.landmark :: any).x, (area.landmark :: any).z }).toEqual({ S.x, S.z })
+		local foe = area.foe :: any
+		local rule = (MeadowsGrounds.grounds :: any).meadows_wetmeads.camp
+		expect({ rule.kind, rule.at }).toEqual({ "swampToad", "oldWillows" })
+		local camp = { x = S.x + rule.dx, z = S.z + rule.dz }
+		expect(level(foe.x, foe.z, 20, 2.5)).toBe(true)
+		expect(level(camp.x, camp.z, 16, 2.5)).toBe(true)
+		-- the two do not overlap
+		expect(math.sqrt((foe.x - camp.x) ^ 2 + (foe.z - camp.z) ^ 2) > 36).toBe(true)
+		-- nothing solid stands in either, nor in the way in from the path (4 studs either side)
+		local function solid(b: any, x: number, z: number, r: number): boolean
+			for _, piece in b.bp.pieces do
+				local px, _, pz = WorldKit.worldOf(b, piece.p[1], piece.p[2], piece.p[3])
+				if piece.col ~= false and (px - x) ^ 2 + (pz - z) ^ 2 < r * r then
+					return true
+				end
+			end
+			return false
+		end
+		for _, b in gen.builds do
+			expect({ b.name, solid(b, foe.x, foe.z, 20) }).toEqual({ b.name, false })
+			expect({ b.name, solid(b, camp.x, camp.z, 16) }).toEqual({ b.name, false })
+			for x = -312, S.x, 4 do
+				expect({ b.name, solid(b, x, -198, 4) }).toEqual({ b.name, false })
+			end
+		end
+		expect(L.T.roadDistance(S.x - 50, S.z) < 10).toBe(true)
+	end)
+
+	it("the trakt through its south stays free of its groups; its own path joins the Toads' Mire's", function()
+		local reach = Combat.variants.normal.aggroRange
+		for _, s in Spawns.byMap.meadows do
+			if s.areaId == area.id then
+				local pts = data.areas.roads[1].points
+				for i = 1, #pts - 3, 2 do
+					local d = TerrainLayers.segDist(
+						pts[i],
+						pts[i + 1],
+						pts[i + 2],
+						pts[i + 3],
+						s.position.x,
+						s.position.z - land.z
+					)
+					-- (past the Meads' last bend the canyon's edge and Mill Vale's have their own rules)
+					if pts[i] <= -26 and pts[i + 2] >= -940 then
+						expect({ s.id, d > reach + 12 }).toEqual({ s.id, true })
+					end
+				end
+			end
+		end
+		local path = data.areas.roads[6].points
+		local own: any = nil
+		for _, road in Areas.roads do
+			local p = road.points
+			if math.abs(p[#p - 1] - path[#path - 1]) < 8 and p[#p] > 1008 and road.width == 8 then
+				own = p
+			end
+		end
+		assert(own, "no path of the Meadows to it")
+		walkRoad(own, 1608, 0, "the Meadows' part of the path")
+		local joined = false
+		for _, road in Areas.roads do
+			for i = 1, #road.points - 1, 2 do
+				if road.points ~= own and road.points[i] == own[1] and road.points[i + 1] == own[2] then
+					joined = true
+				end
+			end
+		end
+		expect(joined).toBe(true)
+	end)
+end)
+
+describe("Zbójecki Kanion: room and cost", function()
 	it(
 		"the builds: fewer parts than a ring land's budget, every crossing with its bridge or ford, the names there",
 		function()
@@ -393,7 +517,7 @@ describe("Zbójecki Kanion: room and cost", function()
 			end
 			local pl = require("../src/shared/Data/Localization/pl") :: { [string]: string }
 			local en = require("../src/shared/Data/Localization/en") :: { [string]: string }
-			local keys = { land.nameKey, data.areas.areas[1].nameKey }
+			local keys = { land.nameKey, data.areas.areas[1].nameKey, data.areas.areas[2].nameKey }
 			for _, z in gen.zones do
 				table.insert(keys, z.nameKey)
 			end

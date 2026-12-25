@@ -207,13 +207,24 @@ describe("Packs of a hunting ground (one hit, one pack)", function()
 
 	it("keeps a camp's other packs beside its seat", function()
 		local n = 0
+		local seats: { [string]: { x: number, z: number } } = {}
+		for _, e in PullModel.plan("meadows") do
+			seats[e.data.id] = { x = e.data.position.x, z = e.data.position.z }
+		end
 		for _, e in PullModel.plan("meadows") do
 			local near = e.data.near
 			if near then
 				n += 1
 				expect(e.data.kind ~= nil and e.data.post == nil).toBe(true)
-				local camp = assert(WorldModels.camp(e.area.id))
-				expect(near).toEqual({ camp.door[1], camp.door[2] })
+				-- a camp's model names its door; a camp of the ground alone (the Old Willows) has its seat
+				local camp = WorldModels.camp(e.area.id)
+				if camp then
+					expect(near).toEqual({ camp.door[1], camp.door[2] })
+				else
+					expect(e.area.id).toBe("meadows_wetmeads")
+					local seat = assert(seats[(string.gsub(e.data.id, "_s%d+$", ""))])
+					expect(near).toEqual({ seat.x, seat.z })
+				end
 			end
 		end
 		expect(n >= 9).toBe(true)

@@ -391,10 +391,10 @@ local WorldWays: { Way } = {
 	},
 	{
 		-- Furtka Królicza (SE gate, 356, 336), 2026-12-25 with the larger Meadows (the world plan of that day): over the
-		-- postern's small drawbridge and down a narrow path through the outer hills to the seam at (600, 480), then on to
-		-- Żabie Oczko (the Meadows' side is the world thread's)
+		-- postern's small drawbridge and down a narrow path through the outer hills to the seam at (600, 480), then over
+		-- the Meadows' open west edge: their path (Data/Areas/meadows) runs on to the Fisher's Haven's road by Żabie Oczko
 		id = "furtka_krolicza",
-		minLevel = 1,
+		minLevel = 5, -- Żabie Oczko's; the path is calm until its shore
 		from = "city",
 		to = "meadows",
 		pts = {
@@ -406,9 +406,11 @@ local WorldWays: { Way } = {
 			{ 552, 446 },
 			{ 600, 480 },
 			{ 640, 508 },
+			{ 708, 490 },
+			{ 768, 452 },
 		},
 		half = 5,
-		blend = { 0.6, 0.95 },
+		blend = { 0.45, 0.85 },
 		seamY = 10,
 		road = 6,
 	},

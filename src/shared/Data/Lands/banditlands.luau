@@ -14,7 +14,9 @@
 --   * The bandits' camp (Data/WorldModels bandit_camp) stands on the west shoulder between the trakt and the canyon's lip,
 --     its gate to the road; the merchant's wrecked wagon lies on the trakt before it. The settlement (no monsters) lies
 --     east of the canyon: a few houses, a campfire, level ground kept for a wagon stop.
---   * The north-west (local x -968..-88, z -584..480) is gentle, wet meadow: Żabie Oczko's southern part.
+--   * The west is Mokre Łęgi (meadows_wetmeads, 6-10): gentle flood meadows with reed ponds, a wadeable brook, the boars'
+--     wallows and fallen willows; its seat the Old Willows (`oldWillows`). A path (road 6) crosses it from the trakt to the
+--     Toads' Mire in the north, another (road 7) comes round its west side. The trakt's own strip stays free of its groups.
 -- Shape types: Data/Terrain/Types (Logic/RegionTerrain through Logic/LandTerrain); roads, streams, areas: Data/Areas/Types.
 
 local AreaTypes = require("../Areas/Types")
@@ -26,6 +28,9 @@ local SITES: { [string]: Site } = {
 	banditCamp = { x = 196, z = 0, rot = 78 }, -- the camp's middle on the west shoulder, the gate towards the trakt
 	wagon = { x = 34, z = -262, rot = 30 }, -- the wrecked merchant wagon beside the trakt
 	settlement = { x = 548, z = -104, rot = 0 }, -- the fire on the settlement's green
+	-- Mokre Łęgi: the Old Willows, the trodden ground of the toads' home between the great willow, the fallen ones and
+	-- boulders, open west to the path; the camp group in its south half, a free circle for an Elite in its north
+	oldWillows = { x = -230, z = -190, rot = 90 },
 	wagonStop = { x = 508, z = -76, rot = 0 }, -- level ground kept for a wagon and its wagoner (no stop yet)
 }
 
@@ -93,6 +98,71 @@ local ROADS: { AreaTypes.Road } = {
 	},
 	-- 5 to the camp's gate
 	{ points = { 46, -80, 76, -44, 108, -20 }, width = 8, material = "Ground" },
+	-- 6 through Mokre Łęgi: from the trakt past the reed pond and the Old Willows over the north edge, on to the Toads'
+	-- Mire's path (Data/Areas/meadows)
+	{
+		points = {
+			-440,
+			326,
+			-424,
+			250,
+			-380,
+			170,
+			-340,
+			90,
+			-306,
+			10,
+			-298,
+			-60,
+			-304,
+			-130,
+			-312,
+			-206,
+			-300,
+			-290,
+			-274,
+			-380,
+			-266,
+			-460,
+			-290,
+			-530,
+			-312,
+			-596,
+			-316,
+			-640,
+		},
+		width = 8,
+		material = "Ground",
+	},
+	-- 7 its western path: from the trakt round the marsh, through the brook's ford to road 6
+	{
+		points = {
+			-800,
+			222,
+			-812,
+			140,
+			-800,
+			40,
+			-770,
+			-60,
+			-710,
+			-140,
+			-630,
+			-195,
+			-550,
+			-222,
+			-470,
+			-234,
+			-385,
+			-238,
+			-312,
+			-206,
+		},
+		width = 6,
+		material = "Ground",
+	},
+	-- 8 to the Old Willows
+	{ points = { -312, -206, -292, -200, -276, -196 }, width = 8, material = "Ground" },
 }
 
 -- The canyon's brook: a spring under the head's east wall, along the floor's edge, into the lake at its mouth.
@@ -130,6 +200,15 @@ local STREAMS: { AreaTypes.Stream } = {
 		depth = 1.1,
 		into = "lake",
 	},
+	-- Mokre Łęgi: from a spring among the northern mounds into the reed pond
+	{
+		id = "wetBrook",
+		points = { -430, -510, -455, -420, -420, -330, -385, -238, -410, -140, -470, -50, -530, 14 },
+		widths = { 4, 6, 7, 8, 8, 9, 10 },
+		bank = 4,
+		depth = 1.1,
+		into = "lake",
+	},
 }
 
 -- 2026-12-25: the hunting ground on this land (land-relative, as the roads; the id is the old one of the Meadows' ground).
@@ -147,6 +226,40 @@ local AREA: AreaTypes.Area = {
 	decor = "road",
 }
 
+-- 2026-12-25: Mokre Łęgi, the flood meadows between Krucze Pole and the canyon.
+local WET_MEADS: AreaTypes.Area = {
+	id = "meadows_wetmeads",
+	nameKey = "area.meadows_wetmeads",
+	lv = { 6, 10 },
+	kinds = { "swampToad", "boar", "lynx" },
+	mix = { swampToad = 0.5, boar = 0.3, lynx = 0.2 },
+	rect = { -996, -584, -62, 420 },
+	groups = 20,
+	roll = 31, -- groups in every quarter of it (tests/banditlands.spec)
+	profile = "gold", -- the flood took many a merchant's purse off the trakt
+	arrive = { x = -980, z = 198 },
+	landmark = { x = SITES.oldWillows.x, z = SITES.oldWillows.z },
+	foe = { x = SITES.oldWillows.x + 14, z = SITES.oldWillows.z - 24 }, -- the free circle (20 studs) before the willows
+	decor = "marsh",
+}
+
+-- The strip of the trakt through Mokre Łęgi: no group stands within reach of it, so a traveller of the canyon's or the
+-- coast's level is not stopped on it, nor one of the meads' own (local x, z along road 1).
+local TRAKT_PEACE: { AreaTypes.Circle } = {}
+do
+	local p = ROADS[1].points
+	for i = 1, #p - 3, 2 do
+		local ax, az, bx, bz = p[i], p[i + 1], p[i + 2], p[i + 3]
+		if ax <= -26 and bx >= -940 then
+			local n = math.ceil(math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2) / 40)
+			for k = 0, n - 1 do
+				local x, z = ax + (bx - ax) * k / n, az + (bz - az) * k / n
+				table.insert(TRAKT_PEACE, { x = math.floor(x + 0.5), z = math.floor(z + 0.5), r = 38 })
+			end
+		end
+	end
+end
+
 -- Beside the wagon: Lucjan 9 studs before its left side, his goods 6 studs behind it (Data/Npcs merchant_lucjan, the
 -- quests side_wagon and side_goods).
 local NPC_SPOTS: { [string]: AreaTypes.NpcSpot } = {
@@ -159,15 +272,33 @@ local QUEST_ANCHORS: { AreaTypes.QuestAnchor } = {
 local areas: AreaTypes.MapAreas = {
 	map = "banditlands",
 	roads = ROADS,
-	lakes = { { x = 84, z = 440, r = 42 } }, -- the lake at the canyon's mouth
-	avoid = {
-		{ x = SITES.banditCamp.x, z = SITES.banditCamp.z, r = 120 },
-		{ x = SITES.wagon.x, z = SITES.wagon.z, r = 26 },
-		{ x = SITES.settlement.x, z = SITES.settlement.z, r = 96 },
-		{ x = NPC_SPOTS.merchant.x, z = NPC_SPOTS.merchant.z, r = 22 },
+	lakes = {
+		{ x = 84, z = 440, r = 42 }, -- the lake at the canyon's mouth
+		-- Mokre Łęgi: the reed pond (two circles), the northern and the western ponds
+		{ x = -560, z = 44, r = 44 },
+		{ x = -608, z = 84, r = 30 },
+		{ x = -362, z = -432, r = 28 },
+		{ x = -872, z = -150, r = 30 },
 	},
+	avoid = (function(): { AreaTypes.Circle }
+		local list: { AreaTypes.Circle } = {
+			{ x = SITES.banditCamp.x, z = SITES.banditCamp.z, r = 120 },
+			{ x = SITES.wagon.x, z = SITES.wagon.z, r = 26 },
+			{ x = SITES.settlement.x, z = SITES.settlement.z, r = 96 },
+			{ x = NPC_SPOTS.merchant.x, z = NPC_SPOTS.merchant.z, r = 22 },
+			{ x = SITES.oldWillows.x, z = SITES.oldWillows.z, r = 74 },
+			-- the mountains' tops inside the rectangle's north-west and south-west corners
+			{ x = -950, z = -560, r = 90 },
+			{ x = -960, z = 410, r = 84 },
+			{ x = -312, z = -580, r = 44 }, -- the path's mouth from the Toads' Mire: nobody walks into a group there
+		}
+		for _, c in TRAKT_PEACE do
+			table.insert(list, c)
+		end
+		return list
+	end)(),
 	caves = {},
-	areas = { AREA },
+	areas = { AREA, WET_MEADS },
 	streams = STREAMS,
 	sites = SITES,
 	npcSpots = NPC_SPOTS,
@@ -258,7 +389,7 @@ local shape: ShapeTypes.Shape = {
 	detail = { amp = 5, scale = 72 },
 	fine = { amp = 1.2, scale = 16 },
 	zones = {
-		{ rect = { -968, -584, -88, 300 }, blend = 70, amp = 2.4 }, -- Żabie Oczko's southern part: gentle
+		{ rect = { -968, -584, -88, 300 }, blend = 70, amp = 2.4 }, -- Mokre Łęgi: gentle
 		{ rect = { 440, -200, 640, -10 }, blend = 40, amp = 1.2 }, -- the settlement
 		{ rect = { 620, -420, 860, 380 }, blend = 60, amp = 8 }, -- the eastern hills
 	},
@@ -310,6 +441,12 @@ local shape: ShapeTypes.Shape = {
 		{ x = -620, z = -120, rx = 110, rz = 90, rot = 0, h = 4, flat = 0 },
 		{ x = -460, z = 90, rx = 90, rz = 70, rot = 0, h = 3, flat = 0 },
 		{ x = -820, z = 60, rx = 90, rz = 80, rot = 0, h = 6, flat = 0 },
+		-- Mokre Łęgi's low mounds: dry ground over the flood
+		{ x = -760, z = -330, rx = 80, rz = 64, rot = 20, h = 6, flat = 0.25 },
+		{ x = -540, z = -420, rx = 60, rz = 50, rot = 0, h = 5, flat = 0.2 },
+		{ x = -150, z = -440, rx = 54, rz = 60, rot = 0, h = 5, flat = 0.2 },
+		{ x = -900, z = 40, rx = 56, rz = 60, rot = 0, h = 5, flat = 0.1 },
+		{ x = -210, z = 60, rx = 60, rz = 56, rot = 0, h = 4.5, flat = 0.2 },
 		{ x = -330, z = 430, rx = 100, rz = 56, rot = 0, h = 8, flat = 0 },
 		{ x = -660, z = 400, rx = 110, rz = 60, rot = 0, h = 8, flat = 0 },
 	},
@@ -334,12 +471,34 @@ local shape: ShapeTypes.Shape = {
 			},
 		},
 	},
-	basins = {},
-	marshes = {},
+	-- the boars' wallows of Mokre Łęgi (mud: `patches`)
+	basins = {
+		{ x = -640, z = -320, rx = 20, rz = 15, rot = 20, depth = 1.6, flat = 0.4 },
+		{ x = -180, z = -340, rx = 18, rz = 14, rot = -30, depth = 1.5, flat = 0.4 },
+		{ x = -220, z = 170, rx = 20, rz = 16, rot = 0, depth = 1.6, flat = 0.4 },
+		{ x = -880, z = -360, rx = 18, rz = 14, rot = 60, depth = 1.5, flat = 0.4 },
+	},
+	-- round the reed pond: tussocks and shallow pools
+	marshes = {
+		{
+			x = -580,
+			z = 58,
+			rx = 140,
+			rz = 112,
+			edge = 0.45,
+			ragged = 0.28,
+			level = 0.6,
+			amp = 2.8,
+			scale = 24,
+			strength = 0.9,
+			theme = "wet",
+		},
+	},
 	flats = {
 		{ x = SITES.banditCamp.x, z = SITES.banditCamp.z, r = 98, blend = 22 },
 		{ x = SITES.wagon.x, z = SITES.wagon.z, r = 14, blend = 14 },
 		{ x = SITES.settlement.x, z = SITES.settlement.z, r = 48, blend = 26 },
+		{ x = SITES.oldWillows.x, z = SITES.oldWillows.z, r = 64, blend = 24 },
 	},
 	ramps = {
 		-- the settlement's road into the canyon and out of it
@@ -360,10 +519,12 @@ local shape: ShapeTypes.Shape = {
 		{ w = 7, pts = { { 460, 204 }, { 400, 234, 13 }, { 344, 246, 7 }, { 292, 242, 3 } } },
 	},
 	crossings = {
+		{ x = -385, z = -238, kind = "ford" }, -- Mokre Łęgi: the western path through its brook
 		{ x = 327, z = -197, kind = "ford" }, -- the settlement's road through the brook
 		{ x = 234, z = 295, kind = "ford" }, -- the path from the goats' trail to the south mouth
 	},
 	themes = {
+		{ rect = { -1008, -596, -620, -230 }, theme = "carr" }, -- the lynxes' willow wood
 		{ rect = { -1008, -596, -88, 300 }, theme = "wet" },
 		{ rect = { 100, -600, 600, 420 }, theme = "gorge" },
 		{ rect = { 600, -560, 1008, 480 }, theme = "copse" },
@@ -372,6 +533,13 @@ local shape: ShapeTypes.Shape = {
 	defaultTheme = "meadow",
 	themeJitter = 48,
 	patches = {
+		-- Mokre Łęgi: the wallows, the toads' mud and the trodden ground among the Old Willows
+		{ x = -640, z = -320, r = 13, material = "Mud" },
+		{ x = -180, z = -340, r = 11, material = "Mud" },
+		{ x = -220, z = 170, r = 13, material = "Mud" },
+		{ x = -880, z = -360, r = 11, material = "Mud" },
+		{ x = SITES.oldWillows.x - 14, z = SITES.oldWillows.z + 22, r = 17, material = "Mud" },
+		{ x = SITES.oldWillows.x, z = SITES.oldWillows.z, r = 50, material = "Ground" },
 		{ x = SITES.banditCamp.x, z = SITES.banditCamp.z, r = 72, material = "Ground" },
 		{ x = SITES.settlement.x, z = SITES.settlement.z, r = 17, material = "Ground" },
 		{ x = SITES.wagon.x, z = SITES.wagon.z, r = 10, material = "Ground" },
@@ -422,6 +590,13 @@ local shape: ShapeTypes.Shape = {
 			sparse = 0.02,
 			clump = 0.58,
 			kinds = { mossWillow = 70, gnarledOak = 30 },
+		},
+		carr = {
+			spacing = 24,
+			dense = 0.26,
+			sparse = 0.04,
+			clump = 0.5,
+			kinds = { mossWillow = 65, gnarledOak = 35 },
 		},
 	},
 	respawns = {

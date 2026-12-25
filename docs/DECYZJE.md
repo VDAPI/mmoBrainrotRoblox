@@ -9173,3 +9173,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   za traktem ustąpiły, bo pole trzyma łowisko 170 studów od siebie. Owczarnia, koszary i droga do nich mają spokój, od traktu do łowiska jest
   ponad 100 studów. Nowe miejsca: Wysokie Koszary, Wilcza Czatownia, wodopój przy Owczym Stawie; Wilcze Głazy przeszły na zachód od strumienia.
   `Data/Farmland` przycięty ręcznie, `farmland_gen` nie ma już obu pól za traktem.
+- 2026-12-25 (Mokre Łęgi 6–10, `meadows_wetmeads`): zachód ziemi `banditlands` między Kruczym Polem a kanionem to teraz podmokłe łąki: trzy stawy z trzciną, strumień
+  do przejścia w bród, cztery błotne tarzawiska dzików, zwalone wierzby. Siedziba to Stare Wierzby (`oldWillows`): miejsce na grupę ropuch i wolny krąg 20 studów na Elitę,
+  jeszcze bez Elity (liczby są po stronie potworów). Pas Handlowego Traktu ma 38 studów spokoju po obu stronach. Ścieżka przez Łęgi łączy trakt z Bagnem Ropuch w Żabim Oczku.
+- 2026-12-25 (Dolina Młyńska, północny wschód): Krucze Pole zostaje, gdzie było. Jego prostokąt przesunięty na północ objąłby Wieś Młyńską, a całe łowisko ma jeden zakres
+  poziomów, więc przy polach miasta stałyby potwory 7–11. Ten teren zajmują luźne stada: 1–6 na północy, 6–12 bliżej Kruczego Pola (`Data/Wilds`).
+- 2026-12-25 (Furtka Królicza): ścieżka od furtki (szerokość 6) idzie dalej przez otwarty zachodni brzeg Łąk do drogi Rybackiej Przystani; jej początek jest spokojny, poziom przejścia 5.

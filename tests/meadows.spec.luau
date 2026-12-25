@@ -38,6 +38,7 @@ local EXPECTED: { [string]: { number } } = {
 	-- 2026-12-25: the grounds on the lands round the city (Data/Lands)
 	meadows_sheepdowns = { 2, 6 },
 	meadows_foothills = { 3, 7 },
+	meadows_wetmeads = { 6, 10 }, -- 2026-12-25: Mokre Łęgi, west of the canyon
 	meadows_bearridge = { 15, 20 },
 }
 
@@ -82,7 +83,7 @@ describe("Meadows data (S26)", function()
 			expect(area.lv[2]).toBe(lv[2])
 			seen += 1
 		end
-		expect(seen).toBe(11)
+		expect(seen).toBe(12)
 	end)
 
 	it("gives every area a decoration theme and a mood with sounds to fill in", function()
