@@ -16,7 +16,7 @@ import wedrowiec as W
 from gwiezdna_suknia_kit import mix, noise
 from uczen_akademii import G, K, P
 
-VARIANT = "v2"
+VARIANT = "v3"
 override = None  # the dye mask: the mantle painted in a plain grey
 
 # --- palette: a fire's colours on the cloth, cream wool, bronze --------------------------------------------------
@@ -24,15 +24,15 @@ override = None  # the dye mask: the mantle painted in a plain grey
 FIRE = [(0.00, "#D09243"), (0.10, "#C8803A"), (0.22, "#B9652E"), (0.36, "#9E472A"), (0.54, "#802F28"), (0.75, "#662127"), (1.00, "#4C1720")]
 CARMINE, RUST, AMBER, EMBER = "#64191F", "#A2442F", "#D98A32", "#F0B45A"
 CREAM, CREAM_D = "#DAC6A0", "#8C7A62"
-BRONZE, BRONZE_L, BRONZE_D = "#96683F", "#C08F5A", "#4E3322"
-IRON = "#4A4542"
+BRONZE, BRONZE_L, BRONZE_D, BRONZE_H = "#96683F", "#C08F5A", "#4E3322", "#E6BC7E"
+IRON = "#6A625C"
 HOSE, BOOT, BOOT_TOP, GLOVE = "#5E4636", "#4A2E20", "#6E452C", "#5A3826"
 SOOT = "#3A2A22"
 MATERIALS = {"plisowana welna plaszcza (barwiona)": "gradient #54161F > #A2442F > #E39A35", "kremowa welna sukni": CREAM, "tkany pas i lamowki": CARMINE, "braz kuty": BRONZE,
              "stal szczypiec i krzesiwa": IRON, "skora": BOOT, "wosk swiec": "#E2CFA0"}
 
-for _s, _q in (("bronze", (0.46, 0.68, 0.0, 0.0)), ("iron", (0.50, 0.70, 0.0, 0.0)), ("silk", (0.60, 0.0, 0.0, 0.0)), ("linen", (0.93, 0.0, 0.0, 0.0)), ("leather", (0.58, 0.0, 0.0, 0.0)),
-               ("metal", (0.42, 0.78, 0.0, 0.0))):
+for _s, _q in (("bronze", (0.50, 0.55, 0.0, 0.0)), ("iron", (0.50, 0.70, 0.0, 0.0)), ("silk", (0.60, 0.0, 0.0, 0.0)), ("linen", (0.93, 0.0, 0.0, 0.0)), ("leather", (0.58, 0.0, 0.0, 0.0)),
+               ("metal", (0.50, 0.72, 0.0, 0.0))):
     if _s not in K.SLOTS:
         K.SLOTS.append(_s)
     K.SLOT_PROPS[_s] = _q
@@ -227,62 +227,78 @@ def lay_woven(at, width, ground=CARMINE, thread=AMBER, line=BRONZE_L, step=0.125
 
 
 def lay_singe(height=0.16, amount=0.55, seed=4):
-    """Sparks and hot ash have browned the hem."""
+    """Hot ash has browned the hem."""
     def f(cv):
         n, n2 = noise(cv, 0.16, seed), noise(cv, 0.05, seed + 1)
         m = np.clip(1 - cv.sv / (height * (1 + 0.9 * n)), 0, 1) ** 1.2 * amount
         mix(cv, np.clip(m + 0.10 * n2 * (m > 0.02), 0, 1), SOOT)
-        r = random.Random(seed)
-
-        def holes(d):
-            for _ in range(int(cv.W * 1.2)):
-                x, y = cv.px(r.uniform(-0.95, 0.95) * cv.half_at(0.2), r.random() ** 1.6 * cv.H * 0.55 + 0.04)
-                q = r.uniform(0.007, 0.015) * cv.ppu
-                d.ellipse((x - q, y - q, x + q, y + q), fill=(54, 34, 24, 190))
-        cv.overlay(holes, relief=-0.3)
     return f
 
 
-def lay_hammered(cell=0.050, amount=0.20, seed=6):
-    """Bronze under the hammer: shallow round dents, dark brown in the hollows, a few verdigris specks."""
+def lay_hammered(cell=0.050, amount=0.20, seed=6, relief=0.5):
+    """Bronze under the hammer: shallow round dents, dark brown in the hollows, a few verdigris specks. relief: v3 halved it,
+    the plates read as crumpled foil."""
     def f(cv):
         n, n2, n3 = noise(cv, cell, seed), noise(cv, cell * 0.45, seed + 1), noise(cv, 0.16, seed + 2)
         cv.mul(1 + amount * (0.8 * n + 0.35 * n2))
-        mix(cv, np.clip(-0.15 - 0.9 * n3 - 0.4 * n, 0, 1) * 0.65, BRONZE_D)
+        mix(cv, np.clip(-0.15 - 0.9 * n3 - 0.4 * n, 0, 1) * 0.45, BRONZE_D)
         mix(cv, np.clip(n2 * n3 * 3 - 0.75, 0, 1) * 0.40, "#5F7A62")
-        cv.hgt = cv.hgt + 0.30 * n + 0.12 * n2
+        cv.hgt = cv.hgt + relief * (0.30 * n + 0.12 * n2)
     return f
 
 
 def lay_rays(cv):
-    """The gorget: a ridge down every ray, a graved groove along its edge, two rings of beading at the neck."""
-    tooth = 1 - np.abs(((cv.U * 12 + 0.5) % 1.0) - 0.5) * 2  # 1 on a ray's middle
+    """The gorget: every ray a clean plate: one ridge down its middle, its two flanks a tone apart (the light falls from the
+    left), a groove between it and the next, a rubbed bright edge; two rings of beading at the neck."""
+    x = (cv.U * 12 + 0.5) % 1.0
+    tooth = 1 - np.abs(x - 0.5) * 2  # 1 on a ray's middle
     v_ = 1 - cv.V  # the grid begins at the neck
-    low = np.clip((0.80 - v_) / 0.08, 0, 1)
-    cv.mul(1 + low * (0.34 * (tooth - 0.45)))
-    g = np.exp(-((tooth - 0.42) / 0.07) ** 2) * low
-    cv.mul(1 - 0.40 * g)
-    ridge = np.exp(-((1 - tooth) / 0.10) ** 2) * low
-    cv.mul(1 + 0.30 * ridge)
-    cv.hgt = cv.hgt + 0.7 * ridge - 0.5 * g
+    low = np.clip((0.80 - v_) / 0.06, 0, 1)
+    cv.mul(1 + low * np.where(x < 0.5, 0.07, -0.13) * np.clip((1 - tooth) / 0.10, 0, 1))
+    g = np.exp(-(tooth / 0.10) ** 2) * low
+    cv.mul(1 - 0.50 * g)
+    ridge = np.exp(-((1 - tooth) / 0.055) ** 2) * low
+    mix(cv, ridge * 0.62, BRONZE_H, False)
+    cv.hgt = cv.hgt + 0.32 * ridge - 0.22 * g
+    cv.mul(1 + 0.16 * (0.5 - v_) * low)
+    mix(cv, np.exp(-(v_ * cv.H / 0.020) ** 2) * 0.75, BRONZE_H, False)  # the rubbed edge
+    cv.mul(1 - 0.30 * np.exp(-((v_ * cv.H - 0.050) / 0.012) ** 2))
     for v in (0.83, 0.93):
         d = np.abs(v_ - v) * cv.H
         b = np.clip((0.024 - np.hypot(d, (((cv.su / 0.052) % 1) - 0.5) * 0.052)) / 0.010, 0, 1)
         cv.mul(1 - 0.42 * (d < 0.030) * (1 - b) + 0.30 * b)
-        cv.hgt = np.maximum(cv.hgt, b)
-    r = np.exp(-((v_ - 0.70) * cv.H / 0.012) ** 2)
-    cv.mul(1 - 0.35 * r)
+        cv.hgt = np.maximum(cv.hgt, 0.5 * b)
 
 
-def lay_flame_metal(cv):
-    """A forged tongue: dark and brown at its root, the ridge and the tip rubbed bright."""
-    cv.mul(0.62 + 0.62 * np.clip(cv.V / 0.7, 0, 1))
-    a = np.abs(((cv.U * 2) % 1.0) - 0.5) * 2
-    cv.mul(1 + 0.22 * np.exp(-((1 - a) / 0.22) ** 2) - 0.10 * np.exp(-(a / 0.25) ** 2))
-    n = noise(cv, 0.05, 4)
-    cv.mul(1 + 0.12 * n)
-    mix(cv, np.clip(1 - cv.V / 0.22, 0, 1) * 0.6, BRONZE_D)
-    cv.hgt = cv.hgt + 0.3 * n
+def lay_flame_metal(marks=True):
+    """A forged tongue: dark at its root (two tones under v2), bright at the tip; a ridge rubbed bright down each face with its
+    flanks a tone apart, thin light edges, a few broad flats of the hammer (marks: on the shoulders' great flames)."""
+    def f(cv):
+        v = np.clip(cv.V, 0, 1)
+        n = noise(cv, 0.05, 4)
+        root = [(0.0, "#38211A"), (0.14, "#5A3520"), (0.36, "#8C552C")] if marks else [(0.0, "#6E4526"), (0.3, "#9A6636")]
+        cv.img = ramp(root + [(0.56, "#CB8946"), (0.78, "#F0B76E"), (1.0, "#FFE4B0")], v + 0.02 * n)
+        x = (cv.U * 2) % 1.0  # 0 and 1 its edges, 0.5 the ridge
+        r = np.abs(x - 0.5) * 2
+        soft = np.clip((x - 0.5) / 0.10, -1, 1)
+        cv.mul(0.97 - 0.12 * soft)
+        if marks:  # broad flats, uneven, one beside the other down each flank
+            g = random.Random(8)
+            for side in (0.27, 0.73):
+                y = 0.10
+                while y < 0.80:
+                    h = g.uniform(0.050, 0.080)
+                    q = ((v - y) / h) ** 2 + ((x - side - g.uniform(-0.04, 0.04)) / 0.17) ** 2
+                    m = np.exp(-1.6 * q)
+                    cv.mul(1 + 0.20 * m * np.clip((v - y) / h, -1, 1))
+                    cv.hgt = cv.hgt - 0.06 * m
+                    y += h * g.uniform(1.7, 2.3)
+        else:
+            cv.mul(1 + 0.05 * n)
+        mix(cv, np.exp(-(r / 0.09) ** 2) * (0.22 + 0.55 * v), "#F6D59A", False)
+        mix(cv, np.exp(-((1 - r) / 0.07) ** 2) * (0.10 + 0.35 * v), "#E8BC7C", False)
+        cv.hgt = cv.hgt + 0.22 * np.exp(-(r / 0.10) ** 2)
+    return f
 
 
 def lay_bowl(cv):
@@ -311,12 +327,43 @@ def lay_censer(cv):
         cv.mul(1 - 0.5 * np.exp(-((cv.V - v) / 0.012) ** 2) + 0.2 * np.exp(-((cv.V - v - 0.025) / 0.012) ** 2))
 
 
-def lay_knife_pleats(n, soft=0.5, amount=0.20):
-    """Fine pressed lines between the modelled pleats."""
+def lay_knife_pleats(n, soft=0.5, amount=0.20, draw=0.0):
+    """Fine pressed lines between the modelled pleats. draw: in front they run together towards the waist (a closed ring whose
+    middle is the front; behind, under the mantle, they spread by as much)."""
     def f(cv):
-        a = ((frac(cv) + 1) / 2 * n) % 1.0
+        x = frac(cv)
+        x = x + draw * (1 - np.clip((cv.V - 0.18) / 0.60, 0, 1)) * np.sin(math.pi * x) / math.pi
+        a = ((x + 1) / 2 * n) % 1.0
         cv.mul(1 + amount * (0.45 * np.clip(1 - np.abs(a - 0.30) / 0.30, 0, 1) - np.exp(-((a - 0.86) / 0.07) ** 2)))
         cv.hgt = cv.hgt + soft * (np.clip(1 - np.abs(a - 0.4) / 0.4, 0, 1) - 0.8 * np.exp(-((a - 0.86) / 0.08) ** 2))
+    return f
+
+
+def lay_front_strip(top=0.120, low=0.078):
+    """The embroidered strip from the collar to the buckle: carmine, corded with gold, a stem of flames climbing it; it narrows
+    towards the waist."""
+    def f(cv):
+        w = low + (top - low) * np.clip((cv.V - 0.18) / 0.62, 0, 1)
+        d = np.abs(cv.su)
+        cv.mul(1 - 0.30 * np.exp(-((d - w - 0.020) / 0.016) ** 2))
+        m = (d < w).astype(np.float32)
+        th = 0.92 + 0.10 * np.sin(cv.sv * 2 * math.pi / 0.016)
+        cv.img = cv.img * (1 - m[..., None]) + P.hexf(CARMINE)[None, None, :] * th[..., None] * m[..., None]
+        cv.hgt = np.where(m > 0, 0.30, cv.hgt)
+        n, h = 9, cv.H / 9
+        for col, sc in ((AMBER, 1.0), (CARMINE, 0.50)):
+            y = cv.sv / h
+            t = (y % 1.0) - 0.10
+            side = np.where(np.floor(y) % 2 > 0, 1.0, -1.0)
+            tt = np.clip(t / (0.80 * (0.6 + 0.4 * sc)), 0, 1)
+            half = w * 0.52 * sc * (1 - tt) ** 0.75 * (0.62 + 1.5 * tt * (1 - tt))
+            q = ((np.abs(cv.su - side * w * (0.30 * tt * tt - 0.10)) < half) & (t > 0.0) & (tt < 1)).astype(np.float32) * m
+            cv.img = cv.img * (1 - q[..., None]) + P.hexf(col)[None, None, :] * th[..., None] * q[..., None]
+            cv.hgt = cv.hgt + 0.25 * q * (1 if sc == 1.0 else -1)
+        q = np.exp(-((d - w) / 0.012) ** 2)
+        tw = 0.74 + 0.42 * (np.sin((cv.sv + cv.su) * 2 * math.pi / 0.034) > 0)
+        cv.img = cv.img * (1 - q[..., None]) + P.hexf(BRONZE_H)[None, None, :] * tw[..., None] * q[..., None]
+        cv.hgt = np.maximum(cv.hgt, 0.7 * q)
     return f
 
 
@@ -363,7 +410,7 @@ def styles():
         lambda cv: cv.mul(1.25 - 0.55 * cv.V), U.lay_linen_folds(0.30, 0.10), W.lay_road_dust(0.3, 0.15, 51, SOOT), cap])
     #  the gown
     crm = dict(wool, col=CREAM, weave=0.025, diag=False, mottle=0.03, slub=0.02)
-    st["bodice"] = dict(crm, density=0.75, layers=[S.lay_nap(0.03, 3), U.lay_linen_folds(0.22, 0.08), lay_knife_pleats(34, 0.5, 0.22), U.lay_sewn_seams((-0.5, 0.0, 0.5), 0.70, 1.1), cap])
+    st["bodice"] = dict(crm, density=0.75, layers=[S.lay_nap(0.03, 3), U.lay_linen_folds(0.22, 0.08), lay_knife_pleats(34, 0.5, 0.22, 0.85), U.lay_sewn_seams((-0.5, 0.5), 0.70, 1.1), lay_front_strip(), cap])
     st["collar"] = dict(crm, density=1.0, layers=[S.lay_nap(0.03, 25), lay_woven(0.115, 0.070, CARMINE, AMBER, BRONZE_L, 0.080, 4), cap])
     for k, sd in enumerate(("Left", "Right")):
         nm = "skirt_" + sd
@@ -393,8 +440,9 @@ def styles():
     st["fringe"] = dict(col=AMBER, weave=0.0, mottle=0.10, density=1.2, layers=[lambda cv: cv.mul(0.72 + 0.35 * np.sin(cv.V * 40 + cv.U * 6) * 0.5 + 0.35 * (cv.V > 0.2))])
     #  bronze
     br = dict(kind="brass", col=BRONZE, patina=0.10)
-    st["gorget"] = dict(col="#A37145", weave=0.0, mottle=0.06, relief=0.4, edge_light=0.30, density=1.35, layers=[lay_hammered(0.060, 0.14), lay_rays])
-    st["flame"] = dict(br, col="#B97F4C", density=1.6, layers=[lay_flame_metal])
+    st["gorget"] = dict(col="#96653B", weave=0.0, mottle=0.03, relief=0.2, edge_light=0.0, density=1.35, layers=[lay_hammered(0.070, 0.06), lay_rays])
+    st["flame"] = dict(br, col="#B97F4C", density=1.6, layers=[lay_flame_metal()])
+    st["flame_small"] = dict(br, col="#B97F4C", density=1.6, layers=[lay_flame_metal(False)])
     st["bowl"] = dict(br, density=1.35, layers=[lay_hammered(0.050, 0.18, 8), lay_bowl])
     st["plate"] = dict(br, density=1.5, layers=[lay_hammered(0.040, 0.20, 9)])
     st["diadem"] = dict(br, col="#A87848", density=1.8, layers=[lay_hammered(0.030, 0.14, 12), lambda cv: cv.mul(1 - 0.42 * np.exp(-((np.abs(cv.V - 0.5) - 0.30) / 0.05) ** 2))])
@@ -405,7 +453,7 @@ def styles():
     st["garnet"] = dict(col="#7E1E22", weave=0.0, mottle=0.1, density=1.8, layers=[lambda cv: mix(cv, np.exp(-(((cv.U - 0.3) / 0.12) ** 2 + ((cv.V - 0.7) / 0.2) ** 2)) * 0.7, "#E8A080", False)])
     #  tools
     st["steel"] = dict(kind="brass", col=IRON, patina=0.0, density=1.3, layers=[lambda cv: mix(cv, np.clip(noise(cv, 0.04, 6), 0, 1) * 0.55, "#7A4A30"), lambda cv: cv.mul(1 + 0.25 * np.exp(-((cv.U - 0.25) / 0.1) ** 2))])
-    st["flint"] = dict(col="#5C5650", weave=0.0, mottle=0.25, density=1.4, layers=[lambda cv: cv.mul(1 + 0.35 * noise(cv, 0.03, 5))])
+    st["coal"] = dict(col="#33231F", weave=0.0, mottle=0.25, density=1.8, layers=[lambda cv: mix(cv, np.clip(noise(cv, 0.035, 5) * 2.2 - 0.3, 0, 1) * 0.95, "#D8662A", False)])
     lt = dict(kind="leather")
     st["strap"] = dict(lt, col="#5A3826", density=1.0, layers=[])
     st["case"] = dict(lt, col="#6E4128", density=1.4, layers=[U.lay_scuffs(0.22, 65, "#A07850"), lambda cv: cv.mul(1 - 0.45 * np.exp(-((np.abs(cv.V - 0.30)) / 0.02) ** 2) - 0.45 * np.exp(-((np.abs(cv.V - 0.68)) / 0.02) ** 2)),

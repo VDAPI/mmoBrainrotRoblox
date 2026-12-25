@@ -12,19 +12,21 @@ Layers (one 1024 atlas):
   L2_Suknia    the cream gown's bodice and collar, tight rust undersleeves, wide pleated sleeves
   L3_Spodnica  the pleated skirt (a half for each leg, closed behind), the front panel between them
   L4_Plaszcz   the mantle (bones Cape1..Cape3, in the game all on UpperTorso)
-  L5_Pas       the tablet-woven belt with its flame buckle and hanging end, the censer, the fire steel, the candle case, the
-               prayer string, the coal tongs
+  L5_Pas       the tablet-woven belt with its flame buckle and hanging end, the censer, the coal tongs, the candle case, the
+               prayer string
   L5_Napiersnik the bronze gorget with its uneven rays
-  L5_Czary     the shoulder bowls with the forged flames and their chains: RIGID (UpperTorso only)
+  L5_Czary     the shoulder bowls with the forged flames: RIGID (UpperTorso only)
   L6_Buty      boots, the coal glove on the right hand, a bronze bracelet on the left
   L7_Diadem    the diadem of small forged flames: RIGID (Head only)
 
 Versions:
   v1a  the free mantle: one fall from shoulder to ground, a round hem, the flames upright like a crown of the shoulders
   v1b  the belted mantle: the woven belt draws it in at the waist, its hem cut in uneven tongues, the flames swept out and back
-  v2   (default) the chosen one developed (WPISY.md)
+  v2   the chosen one developed (WPISY.md)
+  v3   (default) calmer bronze, forged shoulder flames, hems clear of the boots in the run, a slimmer belt over ribs that run
+       together at the waist, an embroidered strip down the front, tongs with a coal instead of the fire steel, no nape chain
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/strazniczka_plomienia.py --templates DIR --out DIR --variant v2
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/strazniczka_plomienia.py --templates DIR --out DIR --variant v3
      [--shots front,back,...] [--cam] [--fast] [--no-render] [--hair hair_k_crown]     (GLOWA_LIB = where scipy is)
 """
 
@@ -42,6 +44,7 @@ if os.environ.get("GLOWA_LIB"):
     sys.path.append(os.environ["GLOWA_LIB"])
 
 import bpy  # noqa: E402,I001
+import bmesh  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 from mathutils.kdtree import KDTree  # noqa: E402
@@ -63,7 +66,7 @@ from gwiezdna_suknia_kit import stud, tube  # noqa: E402
 from uczen_akademii import G, K, Piece, X, Y, Z, interp, lerp, ss, torso_w  # noqa: E402
 
 ATLAS = K.ATLAS
-VARIANT = "v2"
+VARIANT = "v3"
 POSES = ("rest", "walk", "run", "run2")
 LEGS = S.LEGS
 
@@ -127,7 +130,8 @@ def gown():
 # ---------------------------------------------------------------------------------------------------------------
 # L3 the skirt: two pleated halves (one a leg), closed behind; the front panel between them
 
-SZ, SA, SB = S.SZ, S.SA, S.SB
+SZ, SB = S.SZ, S.SB
+SA = S.SA[:-3] + [0.764, 0.708, 0.706]  # slimmer at the waist, under the narrowed belt
 SO = [23.0, 21.0, 18.5, 16.0, 13.5, 11.0, 8.5, 6.5, 5.5]  # how far the front edge has opened (degrees from the middle)
 S_END = 90.7  # the halves lap over each other behind
 
@@ -166,7 +170,7 @@ def skirt_w(p):
 
 
 def hem_z(u):
-    return interp(u, [0.0, 0.08, 0.30, 0.65, 1.0], [-1.74, -1.82, -1.92, -1.98, -2.00])
+    return interp(u, [0.0, 0.05, 0.12, 0.30, 0.65, 1.0], [-1.57, -1.69, -1.80, -1.91, -1.98, -2.00])  # rounded at the opening: a corner swung out as a spike
 
 
 PZ = (-1.40, -1.26, -1.08, -0.90, -0.70, -0.48, -0.20, 0.12, 0.46)
@@ -263,9 +267,9 @@ def m_fold(u, z):
 def mantle_pt(u, z, out=0.0):
     a, b, t0 = m_at(z)
     t = lerp(t0, 180.0 - t0, u)
-    k = interp(z, [-1.9, -1.0, 0.0, 0.5, 1.2, 1.6, 1.85], [0.150, 0.110, 0.080, 0.052, 0.046, 0.040, 0.030]) * m_fold(u, z)
+    k = interp(z, [-1.9, -1.0, 0.0, 0.5, 1.2, 1.6, 1.85], [0.060, 0.074, 0.076, 0.052, 0.046, 0.040, 0.030]) * m_fold(u, z)  # the pleats die away: the hem is one wave
     k *= 1 - 0.40 * ss(-1.25, -0.80, z) * ss(0.2, -0.3, z) * ss(30.0, 70.0, t if t < 90 else 180 - t)
-    k += 0.028 * math.sin(z * 3.6 + u * 6.0) * ss(-0.2, -1.0, z)
+    k += 0.070 * math.cos(2 * math.pi * 1.5 * (u - 0.5)) * ss(-0.8, -2.0, z) + 0.020 * math.sin(z * 3.6 + u * 6.0) * ss(-0.2, -1.0, z)
     near = 0.30 * ss(0.58, 0.96, abs(2 * u - 1)) * ss(0.0, -0.7, z)  # its front edges keep close to the skirt
     a, b = lerp(a, interp(z, SZ, SA), near), lerp(b, interp(z, SZ, SB), near)
     x, y = G.se(math.radians(t), a + k + out, b + k + out, 2.15)
@@ -282,7 +286,7 @@ M_UP = (0.27, 0.54, 0.78, 1.0)  # .. its upper edge
 
 
 def mantle():
-    C, rows, F, r = 39, [], [], random.Random(23)
+    C, rows, F = 39, [], []
     for part, v in [(0, v) for v in M_LOW] + [(1, v) for v in M_UP]:
         row, f2 = [], []
         for i in range(C):
@@ -290,7 +294,7 @@ def mantle():
             z = lerp(m_hem(u), 0.48, v) if part == 0 else lerp(0.48, m_top(u), v)
             q = mantle_pt(u, z)
             if part == 0 and v == 0.0:
-                q.z += 0.022 * m_fold(u, z) + r.uniform(-0.008, 0.008)
+                q.z += 0.010 * m_fold(u, z) + 0.030 * math.cos(2 * math.pi * 1.5 * (u - 0.5))
             row.append(q)
             f2.append(m_fold(u, z))
         rows.append(row)
@@ -358,11 +362,11 @@ def flame(c, up, face, h, w, lean, name, layer, wt, rows=6, thick=0.42, curl=0.1
         m = c + up * (h * t) + side * (h * (lean * t * t - 0.55 * lean * t + curl * math.sin(t * 5.2) * (1 if lean >= 0 else -1))) + nrm * (0.05 * h * math.sin(t * 3))
         q = w * k
         out.append([m + side * q, m + nrm * q * thick, m - side * q, m - nrm * q * thick])
-    p = Piece(name, layer, "bronze", "flame", wt, rows=out, closed=True, uvmode="norm", inside=c + up * h * 0.4, share=share or "flame")
+    p = Piece(name, layer, "bronze", "flame" if share == "flame" else "flame_small", wt, rows=out, closed=True, uvmode="norm", inside=c + up * h * 0.4, share=share or "flame_small")
     return p
 
 
-BOWL = Vector((1.075, 0.040, 1.840))
+BOWL = Vector((1.145, 0.040, 1.835))  # out of the long hairstyles' way
 
 
 def bowls():
@@ -374,32 +378,21 @@ def bowls():
     p = Piece("bowl_Left", L, "metal", "bowl", "UpperTorso", rows=rows, closed=True, uvmode="norm", caps=(None, c + ax * 0.15), inside=c + ax * 0.08)
     pcs += [p, mirror(p)]
     #        where in the bowl (x, y)  height width lean  the axis' tilt out, back
-    spec = [((0.020, 0.040), 1.06, 0.190, 0.18, 0.14, 0.10), ((0.125, -0.050), 0.76, 0.150, 0.32, 0.40, -0.08), ((-0.105, -0.010), 0.68, 0.140, -0.26, -0.04, 0.02),
+    spec = [((0.020, 0.040), 1.06, 0.190, 0.18, 0.14, 0.10), ((0.125, -0.050), 0.76, 0.150, 0.32, 0.40, -0.08), ((-0.085, -0.010), 0.68, 0.130, -0.14, 0.04, 0.02),
             ((0.030, 0.140), 0.54, 0.118, 0.34, 0.16, 0.42), ((0.030, -0.140), 0.46, 0.105, -0.30, 0.10, -0.36)]
     if belted():
         spec = [(at, h * 0.94, w, ln * 1.3, o + 0.34, b + 0.42) for at, h, w, ln, o, b in spec]
     for k, ((x, y), h, w, ln, o, b) in enumerate(spec):
         up = Vector((o, b, 1.0))
-        f = flame(c + ax * 0.14 + X * x + Y * y, up, Y + X * (0.30 * (k % 3 - 1)), h, w, -ln, f"flame{k}_Left", L, "UpperTorso", rows=6, share="flame")
+        f = flame(c + ax * 0.14 + X * x + Y * y, up, Y + X * (0.30 * (k % 3 - 1)), h, w, -ln, f"flame{k}_Left", L, "UpperTorso", rows=6, thick=0.60, share="flame")
         pcs += [f, mirror(f)]
-    # two chains between the bowls, over the nape of the mantle
-    for k, (sag, z) in enumerate(((0.40, -0.03),)):
-        a, e = c + Vector((-0.10, 0.17, z)), Vector((-c.x + 0.10, c.y + 0.17, c.z + z))
-        n, pts = 12, []
-        for i in range(n + 1):
-            s = i / n
-            q = a.lerp(e, s)
-            q.z -= 4 * sag * s * (1 - s) * 0.95
-            q.y = 0.21 + 0.50 * math.sin(math.pi * s) ** 0.55 + (0.01 if k else 0.0)
-            pts.append(q)
-        pcs.append(Piece(f"chain_nape_{k}", L, "metal", "chainlinks", "UpperTorso", rows=G.tube_rows(pts, 0.017, 3, closed_path=False), closed=True, uvmode="norm", inside=pts[n // 2]))
     return pcs
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # L5 the belt and the keeper's tools
 
-BW = [(0.235, 0.812, 0.566), (0.262, 0.822, 0.576), (0.44, 0.790, 0.545), (0.618, 0.796, 0.540), (0.645, 0.784, 0.528)]
+BW = [(0.235, 0.712, 0.530), (0.262, 0.720, 0.536), (0.44, 0.722, 0.528), (0.618, 0.738, 0.524), (0.645, 0.728, 0.512)]
 
 
 def belt_ring(t, z, out=0.0):
@@ -410,6 +403,17 @@ def belt_ring(t, z, out=0.0):
         a, b = lerp(a, max(a, ma + 0.050), k), lerp(b, mb + 0.055, k)
     x, y = G.se(math.radians(t), a + out, b + out, 2.3)
     return Vector((waist_gap(x, y, z, 0.747 + out * 0.5), y + 0.004, z))
+
+
+def tuck(q, gap=0.046):
+    """A point of the bodice or the skirt under the belt: drawn in until it lies `gap` behind it (nothing above or below)."""
+    k = ss(0.12, 0.22, q.z) * ss(0.74, 0.655, q.z)
+    if k <= 0:
+        return
+    a, b = (interp(q.z, [r[0] for r in BW], [r[i] for r in BW]) - gap for i in (1, 2))
+    f = ((abs(q.x) / a) ** 2.3 + (abs(q.y - 0.004) / b) ** 2.3) ** (1 / 2.3)
+    if f > 1:
+        q.x, q.y = q.x * lerp(1, 1 / f, k), q.y * lerp(1, 1 / f, k)
 
 
 def belt_w(p):
@@ -474,17 +478,18 @@ def tools():
         pcs += U.chain_tube(ring_, c + Vector((math.cos(a) * 0.155, math.sin(a) * 0.155, 0.050)), Vector((math.cos(a), math.sin(a), 0)) * 0.02, f"chain_censer{k}", L, wt, 0.011, 2)
     pcs += U.chain_tube(top + Z * 0.02, ring_, Vector(), "chain_censer_top", L, w2, 0.013, 3)
     pcs.append(stud(top + Z * 0.05, dir_of(top), 0.045, "hook_censer", L, torso_w, "rivet", "metal", 6, "rivet"))
-    # the fire steel and its flint on a thong, beside it
-    top, c = belt_ring(-58.0, 0.27, 0.045), skirt_pt(0.115, -0.06, 1.0, 0.060)
+    # the coal tongs beside it: two long iron legs crossing at a bronze rivet, bowed grips, a coal between the jaws
+    top, c = belt_ring(-61.0, 0.27, 0.045), skirt_pt(0.105, -0.30, 1.0, 0.070)
     o = dir_of(c)
     u = Z.cross(o).normalized()
     wt, w2 = hang(top, c, "Left")
-    pcs.append(tube([top + Z * 0.03, (top + c) / 2 + o * 0.02, c + Z * 0.05], 0.015, 3, "thong_steel", L, "leather", "strap", w2, share="thong"))
-    pts = [c + u * (0.105 * math.cos(q)) + Z * (0.062 * math.sin(q) - 0.02) for q in [math.radians(a) for a in (-215, -260, -300, -60, -20, 35)]]
-    pcs.append(tube(pts, 0.020, 4, "fire_steel", L, "iron" if "iron" in K.SLOTS else "metal", "steel", wt, inside=c))
-    v, f = G.rounded_box(c - Z * 0.185 + o * 0.01, (0.10, 0.06, 0.13), 0.022, Matrix.Rotation(0.35, 3, "Y"))
-    pcs.append(Piece("flint", L, "leather", "flint", wt, verts=v, faces=f))
-    pcs.append(tube([c - Z * 0.06, c - Z * 0.13], 0.011, 3, "thong_flint", L, "leather", "strap", wt, share="thong"))
+    for s in (-1, 1):
+        pts = [c + Z * 0.33 + u * s * 0.022, c + Z * 0.27 + u * s * 0.085, c + Z * 0.13 + u * s * 0.080, c - Z * 0.02 + o * s * 0.010, c - Z * 0.14 - u * s * 0.082, c - Z * 0.27 - u * s * 0.094, c - Z * 0.35 - u * s * 0.038]
+        pcs.append(tube(pts, 0.024, 4, f"tongs_{s}", L, "metal", "steel", wt, share="tongs"))
+    pcs.append(stud(c - Z * 0.02 + o * 0.036, o, 0.040, "tongs_rivet", L, wt, "rivet", "metal", 6, "rivet"))
+    v, f = G.rounded_box(c - Z * 0.275, (0.115, 0.085, 0.125), 0.030, Matrix.Rotation(0.5, 3, "Y"))
+    pcs.append(Piece("coal", L, "leather", "coal", wt, verts=v, faces=f))
+    pcs.append(tube([top + Z * 0.03, (top + c) / 2 + Z * 0.13 + o * 0.03, c + Z * 0.31 + o * 0.01], 0.017, 3, "strap_tongs", L, "leather", "strap", w2, share="strap_case"))
     # the candle case at the right hip: a stiff leather quiver, three candles in it
     top, c = belt_ring(180.0 + 40.0, 0.27, 0.05), skirt_pt(0.27, -0.10, -1.0, 0.150)
     o = dir_of(c)
@@ -500,16 +505,6 @@ def tools():
                          caps=(None, q + d * (h + 0.05)), inside=q + d * 0.4, share="candle"))
     for s in (-0.07, 0.07):
         pcs.append(tube([top + u * s * 0.6 + Z * 0.06, c + u * s + Z * 0.06 + o * 0.09], 0.017, 3, f"strap_case_{s}", L, "leather", "strap", w2, share="strap_case"))
-    # the coal tongs behind it: two long iron legs, a rivet, flat jaws
-    top, c = belt_ring(180.0 + 14.0, 0.27, 0.05), skirt_pt(0.44, -0.34, -1.0, 0.060)
-    o = dir_of(c)
-    u = Z.cross(o).normalized()
-    wt, w2 = hang(top, c, "Right")
-    for s in (-1, 1):
-        pts = [c + Z * 0.44 + u * s * 0.034, c + Z * 0.34 + u * s * 0.075, c + Z * 0.10 + u * s * 0.052, c - Z * 0.14 - u * s * 0.006 + o * s * 0.012, c - Z * 0.36 - u * s * 0.060, c - Z * 0.52 - u * s * 0.020]
-        pcs.append(tube(pts, 0.021, 4, f"tongs_{s}", L, "metal", "steel", wt, share="tongs"))
-    pcs.append(stud(c - Z * 0.14 + o * 0.03, o, 0.036, "tongs_rivet", L, wt, "rivet", "metal", 6, "rivet"))
-    pcs.append(tube([top + Z * 0.05, c + Z * 0.36 + o * 0.02], 0.017, 3, "strap_tongs", L, "leather", "strap", w2, share="strap_case"))
     # the prayer string: carved wooden beads in a loop over the right thigh, a bronze ember at its end
     a, e = belt_ring(180.0 + 80.0, 0.265, 0.045), belt_ring(180.0 + 57.0, 0.265, 0.045)
     m = skirt_pt(0.115, -0.46, -1.0, 0.055)
@@ -576,19 +571,82 @@ def diadem():
 # outfit
 
 
-def shod_frames(body, more):
-    """Per pose the feet and shins as thick as the boots on them: the hems keep off the leather, not only off the skin."""
-    names, frames = [s + b for s in ("Left", "Right") for b in ("Foot", "LowerLeg")], []
-    for pose, (_, mats) in zip(POSES, K.pose_frames(body, (), POSES)):
-        bvhs = {}
-        for n in names:
-            ob = body.parts[n]
-            m = ob.matrix_world
-            r3 = m.to_3x3()
-            vs = [mats[n] @ (m @ v.co + (r3 @ v.normal).normalized() * more) for v in ob.data.vertices]
-            bvhs[n] = BVHTree.FromPolygons(vs, [tuple(p.vertices) for p in ob.data.polygons])
-        frames.append((bvhs, mats))
-    return frames
+def swollen(p, mats, more):
+    """A piece posed by mats, grown by `more` along its normals: the tree the cloth keeps out of."""
+    if p.rows:
+        C, R = len(p.rows[0]), len(p.rows)
+        vs = [q for row in p.rows for q in row]
+        fs = [(j * C + i, j * C + (i + 1) % C, (j + 1) * C + (i + 1) % C, (j + 1) * C + i) for j in range(R - 1) for i in range(C if p.closed else C - 1)]
+        for row0, cap in zip((0, R - 1), p.caps or (None, None)):
+            if cap is not None:
+                vs.append(cap)
+                fs += [(row0 * C + i, row0 * C + (i + 1) % C, len(vs) - 1) for i in range(C)]
+    else:
+        vs, fs = p.verts, [tuple(f) for f in p.faces]
+    wt = p.weights if callable(p.weights) else (lambda q, w={p.weights: 1.0}: w)
+    me = bpy.data.meshes.new("_swollen")
+    me.from_pydata([K.deform(q, wt(q), mats) for q in vs], [], fs)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.normal_update()
+    tree = BVHTree.FromPolygons([v.co + v.normal * more for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces])
+    bm.free()
+    bpy.data.meshes.remove(me)
+    return tree
+
+
+def kept_weights(rows, ws):
+    """The weights every point had before it was moved."""
+    flat, kd = [w for row in ws for w in row], KDTree(sum(len(row) for row in rows))
+    for k, q in enumerate(q for row in rows for q in row):
+        kd.insert(q, k)
+    kd.balance()
+    return lambda q: flat[kd.find(q)[1]]
+
+
+def clear_of(p, frames, things, more, out_dir, reach=0.55, wide=6.0, tall=5.0, rounds=6):
+    """Moves a cloth (a grid piece, row 0 = the hem) out over `things` (posed as in every frame, `more` thicker): what each
+    spot of its cells needs is spread over the neighbours like a wave, and in full down to the hem, so it swells
+    instead of kinking. Returns how far its points went at most and what is still left."""
+    trees = [(mats, [swollen(q, mats, more) for q in things]) for _, mats in frames]
+    R, C = len(p.rows), len(p.rows[0])
+    base, D, left = [[q.copy() for q in row] for row in p.rows], np.zeros((R, C)), 0.0
+    ws = [[p.weights(q) for q in row] for row in p.rows]
+    dirs = [[out_dir(q) for q in row] for row in p.rows]
+    jj, ii = np.mgrid[0:R, 0:C]
+    for _ in range(rounds):
+        need = np.zeros((R, C))
+        for mats, ts in trees:
+            P_ = [[K.deform(p.rows[j][i], ws[j][i], mats) for i in range(C)] for j in range(R)]
+            Q_ = [[(K.deform(p.rows[j][i] + dirs[j][i] * 0.1, ws[j][i], mats) - P_[j][i]).normalized() for i in range(C)] for j in range(R)]
+            for j in range(R - 1):
+                for i in range(C - 1):
+                    q4 = [(j, i), (j, i + 1), (j + 1, i), (j + 1, i + 1)]
+                    for a, b in ((0, 0), (0.5, 0), (0, 0.5), (0.5, 0.5)) + (((1, 0), (1, 0.5)) if i == C - 2 else ()):
+                        k4 = [(1 - a) * (1 - b), a * (1 - b), (1 - a) * b, a * b]
+                        q = sum((P_[y][x] * k for (y, x), k in zip(q4, k4)), Vector())
+                        d = sum((Q_[y][x] * k for (y, x), k in zip(q4, k4)), Vector()).normalized()
+                        for t in ts:
+                            h = t.ray_cast(q + d * reach, -d, reach)
+                            if h[0] is not None:
+                                for (y, x), k in zip(q4, k4):
+                                    if k > 0:
+                                        need[y, x] = max(need[y, x], reach - h[3])
+        left = float(need.max())
+        if left < 0.004:
+            break
+        grow = np.zeros((R, C))
+        for y, x in zip(*np.nonzero(need > 0.002)):
+            dx, dy = np.abs(ii - x) / wide, np.clip(jj - y, 0, None) / tall
+            f = np.clip(1 - np.hypot(dx, dy), 0, 1)
+            grow = np.maximum(grow, need[y, x] * f * f * (3 - 2 * f))
+        D += grow * 1.03
+        for j in range(R):
+            for i in range(C):
+                p.rows[j][i] = base[j][i] + dirs[j][i] * float(D[j, i])
+    p.weights = kept_weights(p.rows, ws)
+    return round(float(D.max()), 3), round(left, 3)
 
 
 def tidy_loose(ob):
@@ -629,17 +687,18 @@ def outfit(body):
         for q in al["trousers_" + sd].rows[-1]:  # the woman's hips are fuller there than body B's
             q.y += math.copysign(0.036, q.y) * ss(0.12, 0.28, abs(q.y))
         fit(al["skirt_" + sd], ("UpperTorso", "LowerTorso", sd + "UpperLeg", sd + "LowerLeg", sd + "Foot"), rad, 0.32, 0.001)
-    thick = shod_frames(body, 0.050)
-    for p in (al["skirt_Left"], al["skirt_Right"]):
-        print(f"  {p.name} off the boots:", K.push_out_body(p.rows, thick, p.weights, rad, reach=0.32, tol=0.002))
     fit(al["bodice"], ("UpperTorso", "LeftUpperArm", "RightUpperArm"), lambda q: Vector((-math.copysign(1, q.x), 0, 0)), 0.16, 0.01)
     fit(al["bodice"], ("UpperTorso",), rad, 0.10, 0.004, ("rest",))
     fit(al["trousers_seat"], ("LowerTorso",) + LEGS, rad, 0.12, 0.008)
-    for nm, lim in (("bodice", 0.728), ("trousers_seat", 0.706)):  # under the belt and the skirt, not through their sides
+    for nm, lim in (("bodice", 0.690), ("trousers_seat", 0.676)):  # under the belt and the skirt, not through their sides
         for row in al[nm].rows:
             for q in row:
                 if q.z < 0.80:
                     q.x = math.copysign(min(abs(q.x), lerp(lim, 0.80, ss(0.62, 0.80, q.z) if nm == "bodice" else 0.0)), q.x)
+    for nm in ("bodice", "skirt_Left", "skirt_Right"):
+        for row in al[nm].rows:
+            for q in row:
+                tuck(q, 0.046 if nm == "bodice" else 0.018)
     boots = boots_glove(body)
     for p in boots:
         if p.name.startswith("boot_shaft"):
@@ -647,8 +706,16 @@ def outfit(body):
             fit(p, (sd + "Foot", sd + "LowerLeg"), lambda q, sx=sx: Vector((q.x - sx * 0.34, q.y, 0)).normalized(), 0.10, 0.008)
     S.fit_panel(body, al["panel"], al)
     mn = mantle()
-    print("  mantle off the boots:", K.push_out_body(mn.rows, thick, mn.weights, lambda q: Vector((q.x * 0.3, 1, 0)).normalized(), reach=0.32, tol=0.002))
-    fit(mn, ("LowerTorso",) + LEGS + ("LeftFoot", "RightFoot"), lambda q: Vector((q.x * 0.3, 1, 0)).normalized(), 0.32, 0.001)
+    frames, shoes = K.pose_frames(body, (), POSES), [p for p in boots if p.name.startswith("boot")]
+
+    def back(q):
+        return Vector((q.x * 0.3, 1, 0)).normalized()
+    fit(mn, ("LowerTorso",) + LEGS + ("LeftFoot", "RightFoot"), back, 0.32, 0.001)
+    halves = [al["skirt_Left"], al["skirt_Right"]]
+    for p in halves:
+        print(f"  {p.name} off the boots:", clear_of(p, frames, shoes, 0.055, rad))
+    print("  mantle off the boots:", clear_of(mn, frames, shoes, 0.085, back))
+    print("  mantle off the skirt:", clear_of(mn, frames, halves, 0.034, back, 0.35))
     pcs = base + bod + sk + [mn] + belt(al["panel"]) + tools() + gorget() + bowls() + boots + diadem()
     for p in pcs:
         p.measure()
@@ -751,7 +818,12 @@ def mannish(clip):
 SHOTS = S.SHOTS
 SHOTS.update({"zcuff": ("run2", 60, 0.55, 1.3, 0.05), "zcuffw": ("run", 60, 0.55, 1.3, 0.05), "zcuffr": ("rest", 60, 0.55, 1.3, 0.05), "zbowl": ("rest", 180, 2.1, 3.0, 0.2), "zbowlf": ("rest", 0, 2.0, 3.0, 0.1), "zbowls": ("rest", 90, 2.0, 3.0, 0.1), "zbowl3": ("rest", 145, 2.1, 2.6, 0.45),
               "zhead": ("rest", 0, 2.6, 1.9, 0.05), "zhead3": ("rest", 40, 2.6, 1.9, 0.08), "ztoolsl": ("rest", 48, -0.1, 2.0, 0.12), "ztoolsr": ("rest", -52, -0.1, 2.0, 0.12),
-              "zhemb": ("rest", 180, -1.0, 3.4, 0.3), "walkb3": ("walk", 145, 0.65, 6.2, 0.18), "zfr": ("rest", 0, 0.9, 3.4, 0.08)})
+              "zhemb": ("rest", 180, -1.0, 3.4, 0.3), "walkb3": ("walk", 145, 0.65, 6.2, 0.18), "zfr": ("rest", 0, 0.9, 3.4, 0.08),
+              # the hems in the run, both halves of the stride: from behind, 3/4 behind, the sides
+              "r2 tyl": ("run2", 180, -0.3, 4.4, 0.12), "r2 tyl lewo": ("run2", 145, -0.3, 4.4, 0.12), "r2 tyl prawo": ("run2", 215, -0.3, 4.4, 0.12), "r2 bok lewy": ("run2", 90, -0.3, 4.8, 0.10),
+              "r2 bok prawy": ("run2", -90, -0.3, 4.8, 0.10), "r2 przod": ("run2", 35, -0.3, 4.4, 0.12), "r1 tyl": ("run", 180, -0.3, 4.4, 0.12), "r1 bok": ("run", -90, -0.3, 4.8, 0.10),
+              "w tyl": ("walk", 180, -0.3, 4.4, 0.12), "w bok": ("walk", 90, -0.3, 4.8, 0.10)})
+HEMS = ["r2 tyl", "r2 tyl lewo", "r2 tyl prawo", "r2 bok lewy", "r2 bok prawy", "r2 przod", "r1 tyl", "r1 bok"]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -760,8 +832,8 @@ SHOTS.update({"zcuff": ("run2", 60, 0.55, 1.3, 0.05), "zcuffw": ("run", 60, 0.55
 LAYER_NAMES = {
     "L1_Spodnie": "welniane nogawice", "L2_Suknia": "stanik i stojka z kremowej welny, rdzawe rekawy spodnie, szerokie plisowane rekawy z lamowka",
     "L3_Spodnica": "plisowana spodnica (po polowie na noge, z tylu zamknieta), przedni panel z haftem", "L4_Plaszcz": "plisowany plaszcz-welon w kolorach ognia",
-    "L5_Pas": "tkany pas z klamra-plomieniem, kadzielnica, krzesiwo, futeral ze swiecami, szczypce, sznur modlitewny", "L5_Napiersnik": "brazowy kolnierz z promieniami",
-    "L5_Czary": "SZTYWNE (UpperTorso): czary na barkach z kutymi plomieniami, dwa lancuchy", "L6_Buty": "buty, prawa rekawica do wegli, lewa bransoleta",
+    "L5_Pas": "tkany pas z klamra-plomieniem, kadzielnica, szczypce z weglem, futeral ze swiecami, sznur modlitewny", "L5_Napiersnik": "brazowy kolnierz z promieniami",
+    "L5_Czary": "SZTYWNE (UpperTorso): czary na barkach z kutymi plomieniami", "L6_Buty": "buty, prawa rekawica do wegli, lewa bransoleta",
     "L7_Diadem": "SZTYWNE (Head): diadem z kutych plomykow"}
 TITLE = "Strazniczka Plomienia {} - plaszcz w kolorach ognia na brazowych czarach z kutymi plomieniami (sylwetka kobiety k3)"
 
@@ -799,7 +871,7 @@ def build(variant, templates, out, a):
     N.SEWN.update({p.name: p for p in pcs if p.kind == "grid"})
     for p in pcs:
         p.dens = sty[p.style].get("density", 1.0)
-        if p.kind == "grid" and p.uvmode == "norm" and p.H > 4 * p.W and p.style != "flame":
+        if p.kind == "grid" and p.uvmode == "norm" and p.H > 4 * p.W and not p.style.startswith("flame"):
             p.dens *= 0.4
     density = G.pack(pcs, ATLAS, mode="guillotine", pad=4, fill=0.05)
     twins = {p.share: p for p in pcs if p.share and p.rect_in is not None}
@@ -893,7 +965,7 @@ def build(variant, templates, out, a):
             "rzecz": "postac.strazniczka_plomienia", "wersja": variant, "cialo": "cialo_b v3, ogladane na cialo_k k3",
             "trojkaty_warstwy": tris, "trojkaty_razem": total, "limity": {"stroj": 11700, "warstwa": 4000}, "w_limicie": total <= 11700 and max(tris.values()) <= 4000,
             "warstwy": LAYER_NAMES, "sztywne": ["L5_Czary", "L7_Diadem"], "materialy": M.MATERIALS,
-            "akcesoria": ["kadzielnica na lancuchu", "krzesiwo i krzemien", "futeral z trzema swiecami", "szczypce do wegli", "sznur modlitewny", "klamra-plomien", "rekawica do wegli", "bransoleta", "diadem"],
+            "akcesoria": ["kadzielnica na lancuchu", "szczypce z weglem", "futeral z trzema swiecami", "sznur modlitewny", "klamra-plomien", "rekawica do wegli", "bransoleta", "diadem"],
             "neon": "brak", "pointlight": "brak", "kosci_plaszcza": [b[0] for b in S.CAPE_CHAIN], "wychylenia_plaszcza_stopnie": {k: S.CAPE_SWING[k] for k in ("rest", "walk", "run")},
             "tekstury": {"atlas": 1024, "normal": 1024, "mr": 512, "maska": 1024, "wykorzystanie_atlasu": round(sum(r_[2] * r_[3] for r_ in rects) / float(ATLAS * ATLAS), 3)},
             "gestosc_px_na_stud": round(density, 1), "szerokosci_studs_k3": K.silhouette_widths(objs),
@@ -921,6 +993,8 @@ def build(variant, templates, out, a):
         return
     Q.strip_lights()
     S.quick_shots(body, os.path.join(out, f"{variant}_detale.png"), ["zhead3", "zfr", "ztoolsl", "ztoolsr", "zbowl", "zbowl3", "zhemb", "zbelt"])
+    Q.strip_lights()
+    S.quick_shots(body, os.path.join(out, f"{variant}_bieg2.png"), HEMS)
     Q.strip_lights()
     Q.sliders_render(body, objs, out, f"{variant}_suwaki.png")
     Q.strip_lights()
