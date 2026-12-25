@@ -1,4 +1,46 @@
-# Wpisy do plików wspólnych: swiat.gawra-czarnych v01
+# Wpisy do plików wspólnych: swiat.gawra-czarnych v02 (2026-12-25)
+
+Przebudowa po krytyce (74 pkt). Opis v01 jest niżej; aktualne liczby, światła i kolizje są tutaj.
+
+## Co się zmieniło
+- **Krytyka:** leże Elity było ciemną dziurą za gołym blokiem, świerk wisiał w powietrzu, dno leżało równo z terenem.
+- **Trzy najsłabsze rzeczy według mnie (podgląd z oczu gracza v01):** czarna plątanina korzeni zasłaniała cały tył i nie było
+  widać, że to gawra; nic nie mówiło „niedźwiedzie” (rządziły neonowe grzyby); skały były sześciokątnymi klockami z trawnikiem,
+  a dno mozaiką trójkątów.
+- **Leże Elity** (8, 54): otwarta paszcza z warstwowej skały (20 × 13, 15 w głąb) pod najstarszym drzewem, na wprost wejścia. Dzikie
+  plastry pod okapem, legowisko z liści, ślady pazurów na tylnej ścianie. Nic nie wisi nad kołem Elity.
+- **Wydrążony olbrzym** leży na dnie, (−13, 0) → (−16,6, 30): wykrot korzeni to wejście głównej gawry od strony placu. Przechodzi się
+  na wylot (9 szer. × 11 wys.), są boczne drzwi do strumienia i dziury w grzbiecie. Na grzbiet prowadzi zwalony pień z lewej skarpy.
+- **Splądrowana barć** (−20,8, −14,2): rozdarty pazurami pień z plastrami, ściekający miód, kawałki plastrów na ziemi.
+- **Potok:** źródło spada po prawej skale do rozlewiska (25,8, 9,3) i płynie do łowiska (20,6, −27). Na brzegach ości ryb.
+- Skały: warstwowe ściany z półkami i mchem, ostańce, głazy. Gąszcze jeżyn, tropy łap w błocie, liście, kępy trawy, mniej i mniejsze
+  grzyby. Lewy olbrzym jest złamany przez burzę, dzięki temu słońce dochodzi do leża.
+- Zniknęły: bryła korzeni, pień w poprzek parowu, gawra tylna (−22, 45), żebra i czaszki jeleni, szyszki.
+
+## Bez zmian (umiejscowienie zostaje ważne)
+Początek, obrót, podłoże, `scale = 1.7`, plac (−2, −28) r 15,5, brama (0, −48), próg (0, −66), koło Elity (7,7, 37,1) r 10,6, ambona,
+latarnia, prawa i lewa droga rampami. Prawa droga kończy się teraz nad leżem (33, 53, 23,4), nie na pniu.
+
+## Kit / import
+- `v02.glb`: **30 699 trójkątów**, 23 obiekty `gawra_<element>` + `world_bear_hollow_01__ref`, każda siatka < 4 000. Po podziale na
+  materiały: 59 siatek, największa 2 184. Obrys x −67,2…68,4, y −70,0…77,8, wys. 89. Y w górę, 1 j. = 1 stud sztuki.
+- Nowe elementy: `glazy`, `miod`, `osci`, `slady`, `woda`. Zniknęły: `bryla`, `gawra`, `kosci`.
+- Nowe kolory: `plaster` #C98A34, `plaster_c` #7A4E1E, `miod` #FFB23E (Neon), `woda` #3E7C86 i `woda2` #86BCC4 (szkło), `piana` #DCEBEC,
+  `zwir` #6A6C66, `zwir2` #59564C, `blotko` #32271F, `skala_j` #8B929A, `liscie4` #8A5A34, `trawa2` #55784A, `prochno2` #4A382A,
+  `prochno3` #5A4533, `jagoda` #5C6CD8, `jagoda2` #8A5FC4.
+- Światła: latarnia (14, −40,3, 2); leże (8, 50,5, 7) #FFC070 zasięg 26; pień (−14,1, 8,9, 7,5) #FFC27A 18; barć (−18,6, −19,5, 7)
+  #FFB04D 14; trzy grupy grzybów zasięg 8.
+- Kolizja: `tools/kit/world_models.py` (`gawra_collision`). Ziemi nie ma w kolizji: jest nią teren (`relief`, 0,35 pod siatką), także
+  dno potoku. Miód, ości, jeżyny, paprocie, legowiska i woda są bez kolizji.
+- Mgła, niedźwiedzie i czerwony gracz są tylko na renderach.
+
+## Dane do zmiany (zrobione w commicie „wiring”)
+- `Data/WorldModels`: `fill` i `pads` puste (teren niesie `relief`). `at`, `rot`, `scale`, `camp`, `clear` bez zmian.
+- `Data/WorldModels/Dressing`: wszystkie 4 ozdoby `bear_hollow` usunięte (dwie stały w pniu i w potoku, model ma własne rzeczy).
+
+---
+
+# v01 (2026-12-22), opis pierwszej wersji
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu duża
 i wysoka (lekcja z R13: „trochę wyżej, więcej klifów”).
