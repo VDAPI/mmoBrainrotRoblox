@@ -875,7 +875,7 @@ def gate_file():
     # the lintel: one split block of basalt in the giants' hands, the raised teeth of the portcullis under it
     for s in (-1, 1):
         hull('baz2', [(s * x, y, z) for x, y, z in ((0.5, y0 - 5.4, 32.6), (0.9, y0 - 5.4, 46), (17, y0 - 4.4, 31.0), (17, y0 - 4.4, 47), (0.5, y1, 32.6), (0.9, y1, 46), (17, y1, 31), (17, y1, 47))])
-    crack(lambda u, v: (u, y0 - 5.35, v), [(-0.2, 33.4), (-1.5, 35.6), (0.9, 38.4), (-0.8, 41.4), (1.4, 43.6), (0.4, 46)], 1.0)
+    crack(lambda u, v: (u, y0 - 5.6, v), [(-0.2, 33.4), (-1.5, 35.6), (0.9, 38.4), (-0.8, 41.4), (1.4, 43.6), (0.4, 46)], 1.0)
     hull('lawa', [(x, y, z) for x in (-0.8, 0.8) for y in (y0 - 5, y1 - 0.4) for z in (36, 45.8)])
     for k in range(7):
         X = -9.6 + 3.2 * k
