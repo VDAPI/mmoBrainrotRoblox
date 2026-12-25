@@ -145,7 +145,7 @@ function FarmBuild.pressed(land: string, s: Farmland.Strip): boolean
 	return false
 end
 
-FarmBuild.lay = lay -- (the Crows' Field's stubble, Logic/MeadowsGen/Landmarks)
+FarmBuild.lay = lay -- (the Crows' Field's stubble, Logic/LandCrows)
 
 -- One strip into the furlong's Blueprint (local = land - at, `gy` the local ground).
 local function strip(

@@ -68,7 +68,11 @@ local ROADS: { AreaTypes.Road } = {
 		width = 10,
 		material = "Ground",
 	},
-	{ points = { -515, -550, -500, -470, -440, -400, -360, -340, -230, -290 }, width = 10, material = "Ground" },
+	{
+		points = { -515, -550, -502, -540, -492, -470, -436, -400, -360, -340, -230, -290 },
+		width = 10,
+		material = "Ground",
+	},
 	{ points = { -515, -550, -580, -566, -630, -604, -668, -646, -690, -676 }, width = 6, material = "Ground" },
 	{ points = { -230, -290, -160, -250, -20, -180, 100, -90, 240, 20, 370, 120 }, width = 10, material = "Ground" },
 	{ points = { 370, 120, 390, 250, 380, 400, 340, 540 }, width = 8, material = "Ground" },
@@ -81,9 +85,9 @@ local ROADS: { AreaTypes.Road } = {
 		width = 12,
 		material = "Ground",
 	},
-	{ points = { -540, -187, -552, -130, -578, -80, -585, -42 }, width = 8, material = "Ground" },
+	{ points = { -540, -187, -552, -130, -579, -92, -585, -56 }, width = 8, material = "Ground" },
 	{ points = { -400, -370, -462, -300, -520, -230, -540, -187 }, width = 8, material = "Ground" },
-	{ points = { 305, 70, 296, 128, 276, 254, 251, 390, 210, 420, 168, 396 }, width = 8, material = "Ground" },
+	{ points = { 305, 70, 296, 128, 278, 254, 251, 390, 210, 420, 168, 396 }, width = 8, material = "Ground" },
 }
 
 -- 1 the river (from the city's channel at the seam, local 346, -800 = world 146, 600; water y 0 like the city's)
@@ -173,7 +177,7 @@ local STREAMS: { AreaTypes.Stream } = {
 -- the huts and lookouts, the city's farmland and hamlets with the room its guards keep (tests/fieldwatch.spec), the seats.
 local function avoidSpots(): { AreaTypes.Circle }
 	local list: { AreaTypes.Circle } = {
-		{ x = SITES.village.x, z = SITES.village.z, r = 180 },
+		{ x = SITES.village.x, z = SITES.village.z, r = 204 },
 		{ x = SITES.woodcutter.x, z = SITES.woodcutter.z, r = 40 },
 		{ x = SITES.fisher.x, z = SITES.fisher.z, r = 45 },
 		{ x = SITES.cairn.x, z = SITES.cairn.z, r = 40 },
@@ -182,9 +186,14 @@ local function avoidSpots(): { AreaTypes.Circle }
 		-- the Whispering Circle, its avenue and the farmland behind the saddle
 		{ x = SITES.stonecircle.x, z = SITES.stonecircle.z, r = 200 },
 		{ x = SITES.wolfTor.x, z = SITES.wolfTor.z, r = 117 },
+		{ x = -352, z = 590, r = 66 }, -- the edges of the outflow's gorge
 		-- the farmland by the city's wall: 170 studs of peace round its strips (tests/fieldwatch.spec)
-		{ x = -380, z = -448, r = 254 },
-		{ x = 30, z = -342, r = 243 },
+		{ x = -400, z = -330, r = 140 },
+		{ x = -330, z = -450, r = 90 },
+		{ x = 112, z = -308, r = 172 },
+		{ x = -10, z = -180, r = 50 },
+		{ x = -35, z = -135, r = 42 },
+		{ x = 230, z = -300, r = 110 },
 	}
 	-- the Crows' Field: only its solid things, so the groups roam its fields (land-relative)
 	for _, c in WorldModels.keepOff("crow_field") do
@@ -206,10 +215,10 @@ local areas: AreaTypes.MapAreas = {
 			lv = { 4, 8 },
 			kinds = { "wolf", "lynx", "boar" },
 			mix = { wolf = 0.55, lynx = 0.25, boar = 0.2 },
-			rect = { -745, -480, -300, 690 },
+			rect = { -745, -455, -300, 690 },
 			groups = 16,
 			profile = "exp", -- S33: wolf packs on open hills
-			arrive = { x = -500, z = -198 },
+			arrive = { x = -440, z = -188 },
 			landmark = { x = SITES.stonecircle.x, z = SITES.stonecircle.z },
 			foe = { x = -591, z = -448 }, -- before the ring's gate (inside, the altar leaves a circle of 14)
 			decor = "hills",
@@ -442,6 +451,9 @@ local shape: ShapeTypes.Shape = {
 		{ x = -8, z = -628, r = 24, blend = 18 },
 		{ x = -500, z = -700, r = 22, blend = 18 },
 		{ x = 230, z = -710, r = 22, blend = 16 },
+		-- two strips by the Wolf Hills' edge, where the crops lie low (Logic/LowCover)
+		{ x = -464, z = -460, r = 28, blend = 18 },
+		{ x = -339, z = -410, r = 12, blend = 14 },
 	},
 	-- the Crows' Field's own relief, the mill's rise with it
 	stamps = {
@@ -474,6 +486,8 @@ local shape: ShapeTypes.Shape = {
 				{ -515, -550 },
 			},
 		},
+		-- the way into the Crows' Field from its track (the gate's ground as high as in the field)
+		{ w = 12, pts = { { 258, 229 }, { 266, 229, 7.8 }, { 290, 229, 7.8 }, { 306, 229 } } },
 		-- the middle way out of the wolves' ravine, up to the pond
 		{ w = 10, pts = { { -650, 430, -1 }, { -612, 420, 4 }, { -576, 414, 9 }, { -550, 410 } } },
 	},

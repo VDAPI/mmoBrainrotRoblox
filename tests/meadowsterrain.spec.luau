@@ -5,6 +5,7 @@
 
 local Areas = require("../src/shared/Data/Areas")
 local MapLooks = require("../src/shared/Data/MapLooks")
+local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
 local Portals = require("../src/shared/Data/Portals")
@@ -130,7 +131,8 @@ describe("Meadows terrain", function()
 		end
 		for _, area in DATA.areas do
 			local a = assert(area.arrive, area.id)
-			expect(MeadowsTerrain.walkable(a.x, a.z)).toBe(true)
+			-- (2026-12-25: a ground on a land has its arrival on that land's ground)
+			expect({ area.id, MapTerrain.walkable("meadows", a.x, a.z) }).toEqual({ area.id, true })
 		end
 	end)
 

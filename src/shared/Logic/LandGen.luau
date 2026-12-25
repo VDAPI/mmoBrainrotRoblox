@@ -91,7 +91,10 @@ local function millvale(): Gen
 	WorldKit.lantern(green.bp, -3, WorldKit.gy(ctx, green, -3, -3), -3, nil, 7, "shell")
 	table.insert(out, green)
 	keep(V.x, V.z, 16)
+	-- (the hunting grounds' own signs, with their levels, stand where the roads enter them: World/LandWriter)
 	sign(V.x + 48, V.z - 40, "zone.millvale.village")
+	sign(-345, -335, "zone.millvale.village")
+	sign(-420, 160, "zone.millvale.millpond")
 	keep(-310.7, -247.9, 22) -- 2026-12-22: the wagon stop at the west edge (Data/Outposts mill_village)
 	keep(-160, -258, 84) -- 2026-12-23: the Mill Village's model (Data/WorldModels mill_village), prepared
 
@@ -271,7 +274,6 @@ local function millvale(): Gen
 		bp:box(3.4, 1.2, 2.2, 0, WorldKit.gy(ctx, sc, 0, 0) + 0.4, 0, o(WorldKit.darkStone, "shell", { q = true }))
 	end
 	table.insert(out, sc)
-	sign(-480, -565, "zone.millvale.wolfhills")
 
 	local den = WorldKit.build(ctx, "WolfDen", "landmark", S.wolfTor.x, S.wolfTor.z, S.wolfTor.rot)
 	do
@@ -311,7 +313,6 @@ local function millvale(): Gen
 	keep(S.cairn.x, S.cairn.z, 10)
 
 	-- Krucze Pole: the burnt mill, the field and what stands for its model without it ------------------------------
-	sign(300, 45, "zone.millvale.crowfield")
 	LandCrows.all(ctx, out, S.crowOak, S.burntMill, function(x: number, z: number): boolean
 		return T.roadDistance(x, z) > 7 and T.streamDistance(x, z) > 7
 	end)

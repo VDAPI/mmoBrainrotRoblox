@@ -13,6 +13,7 @@ local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
 local Areas = require("../src/shared/Data/Areas")
 local AutoGrind = require("../src/shared/Logic/AutoGrind")
 local Config = require("../src/shared/Config")
+local GroundSpawns = require("../src/shared/Logic/GroundSpawns")
 local LandDefs = require("../src/shared/Data/LandDefs")
 local LandTerrain = require("../src/shared/Logic/LandTerrain")
 local Lands = require("../src/shared/Data/Lands")
@@ -170,7 +171,9 @@ describe("grounds on the lands: their groups", function()
 				local tag = `{e.data.id} at {lx},{lz}`
 				expect({ tag, "in", inRect(g.raw.rect, lx, lz) }).toEqual({ tag, "in", true })
 				expect({ tag, "wet", L.isWater(lx, lz) }).toEqual({ tag, "wet", false })
-				expect({ tag, "road", AreaSpawns.nearRoad(own.roads, lx, lz, 8) }).toEqual({ tag, "road", false })
+				-- (a pack starts on its loop, which keeps GroundSpawns.ROUTE_ROAD off the roads' edges)
+				local off = if e.data.role == "pack" then GroundSpawns.ROUTE_ROAD else 8
+				expect({ tag, "road", AreaSpawns.nearRoad(own.roads, lx, lz, off) }).toEqual({ tag, "road", false })
 				expect({ tag, "walk", MapTerrain.walkable(g.land.map, x, z, 6) }).toEqual({ tag, "walk", true })
 				expect({ tag, "y", math.abs(e.data.position.y - L.height(lx, lz)) <= 1.5 }).toEqual({ tag, "y", true })
 				for _, c in own.avoid do
@@ -320,7 +323,7 @@ describe("grounds on the lands: everything that reads a map's grounds", function
 			for _, kind in PartyFinder.KINDS or {} do
 				for _, group in PartyFinder.byMap(kind) do
 					for _, target in group.targets do
-						listed = listed or (target :: any).id == g.area.id or (target :: any).ref == g.area.id
+						listed = listed or target.id == `{g.land.map}:{g.area.id}`
 					end
 				end
 			end

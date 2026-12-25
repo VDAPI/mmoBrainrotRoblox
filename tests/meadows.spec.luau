@@ -27,10 +27,11 @@ local Lairs = require("../src/shared/Logic/WorldGen/Lairs")
 -- The areas as the S26 brief lists them (ids and levels must not change: quests, maps and spawns use them).
 local EXPECTED: { [string]: { number } } = {
 	meadows_rabbitfields = { 1, 4 },
-	meadows_wolfhills = { 3, 7 },
+	-- 2026-12-25: moved to Mill Vale (Data/Lands/millvale), the owner's larger grounds and their levels
+	meadows_wolfhills = { 4, 8 },
 	meadows_toadmire = { 4, 8 },
 	meadows_oldforest = { 6, 11 },
-	meadows_crowfield = { 8, 12 },
+	meadows_crowfield = { 7, 11 },
 	meadows_banditroad = { 9, 14 },
 	meadows_diggings = { 11, 15 },
 	meadows_goblincamp = { 13, 18 },
@@ -163,8 +164,11 @@ describe("Meadows data (S26)", function()
 			if not a then
 				error(`missing anchor {id}`)
 			end
-			expect(math.abs(a.x) <= 780 and math.abs(a.z) <= 780).toBe(true)
-			if MeadowsTerrain.isWater(a.x, a.z) then
+			-- (2026-12-25: the burnt mill stands on Mill Vale; its ground answers through MapTerrain)
+			if Areas.groundAt(DATA, a.x, a.z) == DATA then
+				expect(math.abs(a.x) <= 780 and math.abs(a.z) <= 780).toBe(true)
+			end
+			if MapTerrain.water("meadows", a.x, a.z) then
 				error(`anchor {id} is in the water`)
 			end
 			if inSpawnRect(a.x, a.z) and not inAvoid(a.x, a.z) then
@@ -321,7 +325,8 @@ describe("Meadows generator (S26)", function()
 		end
 		expect((shapes.building or 0) >= 8).toBe(true)
 		expect((shapes.bridge or 0) >= 3).toBe(true)
-		expect((shapes.field or 0) >= 3).toBe(true)
+		-- (2026-12-25: the Crows' Field's three fields went to Mill Vale; the farm's vegetable garden stays)
+		expect((shapes.garden or 0) >= 1).toBe(true)
 		expect(#MeadowsGen.trees() > 200).toBe(true)
 	end)
 end)

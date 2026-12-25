@@ -11,6 +11,7 @@ local Grounds = require("../src/shared/Logic/MeadowsGen/Grounds")
 local Maps = require("../src/shared/Data/Maps")
 local MeadowsGen = require("../src/shared/Logic/MeadowsGen")
 local MeadowsGrounds = require("../src/shared/Data/MeadowsGrounds")
+local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local Monsters = require("../src/shared/Data/Monsters")
 local PerfBudgets = require("./PerfBudgets")
@@ -32,6 +33,12 @@ local function generated(): { any }
 end
 
 local ON = GroundSpawns.apply(DATA, generated())
+
+-- 2026-12-25: the least distance of (x, z) from the roads and brooks round it, its land's or the square's.
+local function clearOf(x: number, z: number, d: number): boolean
+	local ground = Areas.groundAt(DATA, x, z)
+	return not AreaSpawns.nearRoad(ground.roads, x, z, d) and not AreaSpawns.nearStream(ground.streams, x, z, d)
+end
 
 local function areaOf(id: string): any
 	for _, a in DATA.areas do
@@ -156,10 +163,10 @@ describe("Meadows grounds: groups (open world)", function()
 					local n = math.max(1, math.ceil(len / GroundSpawns.ROUTE_STEP))
 					for k = 0, n do
 						local x, z = p[1] + (q[1] - p[1]) * k / n, p[2] + (q[2] - p[2]) * k / n
-						if not inRect(area, x, z) or not MeadowsTerrain.walkable(x, z) then
+						if not inRect(area, x, z) or not MapTerrain.walkable("meadows", x, z) then
 							error(`{s.id}: leg {i} leaves dry ground at {x}, {z}`)
 						end
-						if MeadowsTerrain.roadDistance(x, z) < 2 or MeadowsTerrain.streamDistance(x, z) < 2 then
+						if not clearOf(x, z, 2) then
 							error(`{s.id}: leg {i} crosses a road or a brook at {x}, {z}`)
 						end
 					end
@@ -197,7 +204,7 @@ describe("Meadows grounds: groups (open world)", function()
 		for _, s in ON do
 			if s.role == "camp" then
 				expect(s.post).toBe(true)
-				expect(MeadowsTerrain.walkable(s.position.x, s.position.z)).toBe(true)
+				expect(MapTerrain.walkable("meadows", s.position.x, s.position.z)).toBe(true)
 			end
 		end
 	end)
@@ -259,7 +266,8 @@ describe("Meadows grounds: set dressing (open world)", function()
 
 	it("dresses every ground, within its budget", function()
 		expect(#scenes).toBe(#plan.builds)
-		for _, area in DATA.areas do
+		-- (the square's own grounds: a land's are dressed by its generator, Logic/LandGen)
+		for _, area in Areas.square.meadows.areas do
 			local report = plan.report[area.id]
 			expect(report ~= nil).toBe(true)
 			expect(report.scenes >= 8).toBe(true)

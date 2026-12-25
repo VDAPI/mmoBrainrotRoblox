@@ -76,7 +76,7 @@ local BEFORE: { [string]: { any } } = {
 	["frostpeak.wyrmBurrows"] = { "frostpeak", 596, -700 },
 	["frostpeak.wyrmspire"] = { "frostpeak", 652, -425 },
 	["meadows.burrowMouth"] = { "meadows", 420, -719 },
-	["meadows.stonecircle"] = { "meadows", -340, -150 },
+	["meadows.stonecircle"] = { "meadows", -2428, 988 }, -- 2026-12-25: moved to Mill Vale with the Wolf Hills
 	["meadows.toadHall"] = { "meadows", -410, 636 }, -- 2026-12-23: before the Toads' Mire (its model 1.15 times: -400)
 	["meadows.toadmire"] = { "meadows", -630, 430 },
 	-- Q-zasadzki: the merchants' wagon of banditRoad (new places, bare x / z of the road)
