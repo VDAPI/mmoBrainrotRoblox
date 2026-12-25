@@ -210,22 +210,19 @@ function Marks.new(parent: Frame, corner: Vector2): Api
 		slot.label.Size = UDim2.fromOffset(label.w, label.h)
 		local small = math.max(Theme.TextSize.Tiny, math.floor(label.size * 0.66)) -- as WorldAtlas.layout measures it
 		local thick = if look.strong then STROKE_STRONG else STROKE
-		slot.name.Visible = not label.short
-		if not label.short then
-			slot.name.Text = name
-			slot.name.TextSize = label.size
-			slot.name.TextColor3 = look.name
-			slot.name.Size = UDim2.new(1, 0, 0, label.size * 1.2)
-			slot.name.Position = UDim2.new(0.5, 0, 0.5, if label.sub then -small * 0.55 else 0)
-			slot.nameStroke.Thickness = thick
-		end
+		slot.name.Text = name
+		slot.name.TextSize = label.size
+		slot.name.TextColor3 = look.name
+		slot.name.Size = UDim2.new(1, 0, 0, label.size * 1.2)
+		slot.name.Position = UDim2.new(0.5, 0, 0.5, if label.sub then -small * 0.55 else 0)
+		slot.nameStroke.Thickness = thick
 		slot.sub.Visible = label.sub ~= nil
 		if label.sub then
 			slot.sub.Text = label.sub
 			slot.sub.TextSize = small
 			slot.sub.TextColor3 = look.sub
 			slot.sub.Size = UDim2.new(1, 0, 0, small * 1.2)
-			slot.sub.Position = UDim2.new(0.5, 0, 0.5, if label.short then 0 else label.size * 0.55)
+			slot.sub.Position = UDim2.new(0.5, 0, 0.5, label.size * 0.55)
 			slot.subStroke.Thickness = STROKE
 		end
 	end

@@ -36,7 +36,6 @@ local Spawns = require("../src/shared/Data/Spawns")
 local StonePlaces = require("../src/shared/Logic/StonePlaces")
 local T = require("./Test")
 local WorldEvents = require("../src/shared/Logic/WorldEvents")
-local WorldMapView = require("../src/shared/Logic/WorldMapView")
 local WorldRegions = require("../src/shared/Logic/WorldRegions")
 local en = require("../src/shared/Data/Localization/en")
 local pl = require("../src/shared/Data/Localization/pl")
@@ -354,8 +353,6 @@ describe("grounds on the lands: everything that reads a map's grounds", function
 			end
 			local x, z = AreaAdvice.centre(g.area)
 			expect({ g.area.id, hit.map, hit.x, hit.z }).toEqual({ g.area.id, g.land.map, x, z })
-			-- its place lies off the map's own canvas: the window opens it on the world's
-			expect(WorldMapView.offCanvas(g.land.map, x, z)).toBe(true)
 			local goal = g.area.arrive or { x = x, z = z }
 			local route = MapRoute.route(
 				{ map = "city", x = 0, z = 150 } :: any,

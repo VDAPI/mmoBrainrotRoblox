@@ -420,7 +420,7 @@ export type View = {
 	width: ((text: string, size: number) -> number)?, -- width of a line of text
 	level: number?, -- the character's: hunting grounds made for it come first
 }
--- centre, screen pixels; `short`: the second line alone
+-- centre, screen pixels
 export type Label = {
 	x: number,
 	y: number,
@@ -429,7 +429,6 @@ export type Label = {
 	size: number,
 	name: string,
 	sub: string?,
-	short: boolean?,
 }
 export type Shown = {
 	mark: Mark,
@@ -470,9 +469,12 @@ end
 
 -- Where a land's name reads best (studs from its map's middle): open ground, off its mountains and its places.
 local TITLES: { [string]: { { number } } } = table.freeze({
-	meadows = { { -900, 610 }, { -770, -620 } },
+	meadows = { { -1000, 640 }, { -760, -640 }, { 80, -700 } },
 	frostpeak = { { -330, -640 } },
+	coast = { { 60, 860 } },
 }) :: any
+
+local CITY_WALLS = 1120 -- studs across the city's walls and moat
 
 -- Spots of a land's name inside its ground, the middle first (shares of its half sides).
 local GROUND_SPOTS = table.freeze({
@@ -512,6 +514,7 @@ end
 -- Where a place's icon may stand when its true point is taken: one step round it, then two (icon sizes).
 local STEPS = table.freeze({ 0, 0.5, 0.9 })
 local AROUND = 8
+local STAR = 9
 
 -- The marks a view shows, with their names placed: the heavier first, no icon or name over another. A place keeps its
 -- icon and its name together: when its point is taken it steps aside by up to STEPS[3] icons, and one that finds no
@@ -557,6 +560,9 @@ function WorldAtlas.layout(
 		local m = WorldAtlas.EDGE
 		return box.x0 >= m and box.y0 >= m and box.x1 <= view.w - m and box.y1 <= view.h - m
 	end
+	-- no land's name lies over the city: under MIASTO it would read as the city's own second line
+	local cx, cy = screen(0, 0)
+	local city = boxAt(cx, cy, CITY_WALLS * view.scale, CITY_WALLS * view.scale)
 	local points: { { mark: Mark, box: Box } } = {}
 	for _, mark in order do
 		if mark.named and iconSize(mark, tier) then
@@ -601,12 +607,15 @@ function WorldAtlas.layout(
 				local tx, ty = screen(mark.x + title[1], mark.z + title[2])
 				table.insert(spots, { tx, ty })
 			end
-			for _, spot in GROUND_SPOTS do
+			if mark.kind == "sub" then
+				spots = { { x, y } } -- a small land's name has one place only
+			end
+			for _, spot in if mark.kind == "sub" then {} else GROUND_SPOTS do
 				local lx, ly = (x0 + x1) / 2 + spot[1] * (x1 - x0) / 2, (y0 + y1) / 2 + spot[2] * (y1 - y0 - h) / 2
 				table.insert(spots, { lx, ly })
 			end
 			-- and at last anywhere in it: a land that fills the view is never without its name
-			for row = -4, 4 do
+			for row = if mark.kind == "sub" then 5 else -4, 4 do
 				for column = -4, 4 do
 					table.insert(spots, {
 						(x0 + x1) / 2 + column / 4 * math.max(x1 - x0 - w, 0) / 2,
@@ -616,7 +625,7 @@ function WorldAtlas.layout(
 			end
 			for _, spot in spots do
 				local box = boxAt(spot[1], spot[2], w, h)
-				if inside(box) and free(boxes, box) then
+				if inside(box) and free(boxes, box) and free({ city }, box) then
 					label.x, label.y = spot[1], spot[2]
 					table.insert(boxes, box)
 					table.insert(out, { mark = mark, x = x, y = y, label = label })
@@ -658,11 +667,18 @@ function WorldAtlas.layout(
 						continue -- cut by the view's edge: a name beside it would hang in the air
 					end
 					local r = size / 2 + WorldAtlas.GAP
+					-- the star of a ground made for the character's level sits on the icon's north-east corner
+					local star = if mark.kind == "area"
+							and view.level
+							and mark.lv
+							and AreaAdvice.fits(mark.lv, view.level)
+						then STAR
+						else 0
 					for _, spot in
 						{
 							{ ix, iy + r + h / 2 },
-							{ ix, iy - r - h / 2 },
-							{ ix + r + 6 + w / 2, iy },
+							{ ix, iy - r - star - h / 2 },
+							{ ix + r + math.max(star, 6) + w / 2, iy },
 							{ ix - r - 6 - w / 2, iy },
 						}
 					do
@@ -679,15 +695,6 @@ function WorldAtlas.layout(
 			end
 		end
 		place(label)
-		if not placed and label then
-			if label.sub and (mark.kind == "boss" or mark.kind == "worldboss") then
-				-- a boss without room for its name keeps its level: nothing else tells how hard it is
-				local text = math.max(13, math.floor(label.size * 0.66))
-				w, h = widthOf(label.sub, text), text * 1.15
-				label.w, label.h, label.short = w, h, true
-				place(label)
-			end
-		end
 		if not placed and label then
 			place(nil) -- no room for the name: the icon alone still says that something is here
 		end

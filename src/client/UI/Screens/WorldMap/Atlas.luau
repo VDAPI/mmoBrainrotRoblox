@@ -210,6 +210,8 @@ function Atlas.look(mark: Mark, more: number, ctx: Context): Marks.Look
 		end
 		if ctx.profiles and mark.profile then
 			badge = { text = "", art = UiArt.profile(mark.profile), ground = BADGE_INK, ink = Theme.Plain }
+		elseif mark.lv and not mark.party and AreaAdvice.fits(mark.lv, ctx.level) then
+			badge = { text = "★", art = UiArt.mapIcon("recommended"), ground = BADGE_COUNT, ink = BADGE_INK }
 		end
 	elseif mark.kind == "boss" or mark.kind == "worldboss" then
 		color, ground = BOSS_RING, BOSS_PLATE

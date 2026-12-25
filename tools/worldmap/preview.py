@@ -58,7 +58,7 @@ def picture(key, size, colour, cache={}):
     return a
 
 
-def plate(im, d, x, y, size, shape, colour, art, badge=0, ground=(26, 19, 14, 255)):
+def plate(im, d, x, y, size, shape, colour, art, badge=0, ground=(26, 19, 14, 255), star=False):
     r = size / 2 * K
     x, y = x * K, y * K
     ring = hexa(colour)
@@ -81,6 +81,11 @@ def plate(im, d, x, y, size, shape, colour, art, badge=0, ground=(26, 19, 14, 25
     a = picture(art, size * 0.66, ring)
     if a:
         im.alpha_composite(a, (round(x - a.width / 2), round(y - a.height / 2)))
+    if star:
+        bx, by = x + r * 0.95, y - r * 0.95
+        d.ellipse((bx - 8 * K, by - 8 * K, bx + 8 * K, by + 8 * K), fill=hexa("#F2E28A"), outline=INK + (255,), width=K)
+        p = [(bx + q * K * np.sin(a), by - q * K * np.cos(a)) for a, q in ((k * np.pi / 5, 6 if k % 2 == 0 else 2.6) for k in range(10))]
+        d.polygon(p, fill=INK + (255,))
     if badge:
         bx, by = x + r * 0.85, y - r * 0.85
         d.ellipse((bx - 8 * K, by - 8 * K, bx + 8 * K, by + 8 * K), fill=hexa("#F2E28A"), outline=INK + (255,), width=K)
@@ -147,7 +152,7 @@ def view(painting, scale_img, result, extra):
                 colour, ground = "#F6E3B4", (122, 28, 24, 255)
             if m["kind"] == "city":
                 colour = "#FFD98A"
-            plate(im, d, m["x"], m["y"], m["icon"], m.get("shape") or "round", colour, m.get("art"), m["more"] if m["kind"] == "npc" else 0, ground)
+            plate(im, d, m["x"], m["y"], m["icon"], m.get("shape") or "round", colour, m.get("art"), m["more"] if m["kind"] == "npc" else 0, ground, bool(m.get("good")))
     for m in result["shown"]:
         l = m.get("label")
         if not l:
@@ -159,9 +164,7 @@ def view(painting, scale_img, result, extra):
         if sub:
             ss = max(13, int(size * 0.66))
             y = l["y"] - ss * 0.55
-            text(d, l["x"], l["y"] + (0 if l.get("short") else size * 0.55), sub, ss, hexa(BAND[m["band"]]) if m.get("band") else colour, True, 1.8)
-        if l.get("short"):
-            continue
+            text(d, l["x"], l["y"] + size * 0.55, sub, ss, hexa(BAND[m["band"]]) if m.get("band") else colour, True, 1.8)
         text(d, l["x"], y, name, size, colour, kind != "sub", 2.6 if kind in ("land", "city") else 1.9)
     if "you" in extra:
         x, y = at(*extra["you"])
