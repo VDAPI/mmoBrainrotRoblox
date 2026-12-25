@@ -5,6 +5,7 @@ lava ring. `sky_*` are made for one hole from the exported ceiling (view.json: t
 import json, math, os, random, sys
 import bpy, bmesh
 from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 pi = math.pi
 D = json.load(open(sys.argv[1])); half, st, FL, CE = D['half'], D['step'], D['floor'], D['ceiling']
@@ -16,8 +17,8 @@ C = {
     'char': ('#40342D', 'Wood'), 'char_l': ('#84664A', 'Wood'), 'plank': ('#4B3B2F', 'WoodPlanks'),
     'iron': ('#55575E', 'Metal'), 'shield': ('#2A2523', 'Wood'), 'brass': ('#8C7040', 'Metal'), 'cloth': ('#6E614E', 'Fabric'), 'sack': ('#8A7654', 'Fabric'), 'dune': ('#FFD28B', 'Sand'),  # the game dims it to the ground's own #A98B5C (Logic/CaveModels.tone)
     'sand': ('#C2A06A', 'Sand'), 'egg': ('#FF8A28', 'Neon', 1.5), 'egg_m': ('#E2581A', 'Neon', .9), 'eggshell': ('#2B2A30', 'Basalt'), 'eggshell_d': ('#17171B', 'Slate'), 'pale': ('#CDBFA4', 'SmoothPlastic'), 'pale_d': ('#8F7C60', 'SmoothPlastic'),
-    'crust': ('#564F4D', 'Slate'), 'stone': ('#242329', 'Slate'), 'stone_d': ('#121115', 'Slate'), 'crust_d': ('#38302E', 'Basalt'), 'ember': ('#8E2409', 'Neon', .5), 'stone_w': ('#1A191D', 'Slate'),
-    'scale': ('#4A504C', 'SmoothPlastic'), 'sulfur': ('#757060', 'Slate'), 'burnt': ('#25201F', 'Wood'), 'petal': ('#8B8A88', 'Slate'), 'soot': ('#3B3B40', 'Metal'), 'web': ('#3D3835', 'Fabric'), 'shell': ('#A3957B', 'Limestone'),
+    'crust': ('#564F4D', 'Slate'), 'bas_m': ('#605046', 'Basalt'), 'lip': ('#6E5A4A', 'Slate'), 'crack': ('#2A1C15', 'Basalt'), 'stone': ('#242329', 'Slate'), 'stone_d': ('#121115', 'Slate'), 'crust_d': ('#38302E', 'Basalt'), 'ember': ('#8E2409', 'Neon', .5), 'stone_w': ('#1A191D', 'Slate'),
+    'scale': ('#4A504C', 'SmoothPlastic'), 'burnt': ('#25201F', 'Wood'), 'petal': ('#8B8A88', 'Slate'), 'soot': ('#3B3B40', 'Metal'), 'web': ('#3D3835', 'Fabric'), 'shell': ('#A3957B', 'Limestone'),
     'beam': ('#FFDDA2', 'Neon', 1.0, .006), 'sky': ('#EBD5A8', 'Neon', .95), 'sky_d': ('#7D7266', 'Basalt'), 'fall': ('#D8B478', 'Sand'),
 }
 G = {}
@@ -338,58 +339,123 @@ def causeway():  # the heads of columns level with the floor, worn flat: the gro
                 add(m, vs[6:], [(n, (n + 1) % 6, 6 + (n + 1) % 6, 6 + n) for n in range(6)] + [tuple(range(6, 12))])
 
 
+def spire(x, y, h, r, lean, seed, n=9, buds=0, cracks=2, step=2.8, flute=0, hide=None):
+    """a natural mineral chimney: one irregular spire with flutes down its sides, a swollen foot, a ragged mouth; the pale
+    mineral runs down from the mouth in tongues of different length. flute: every other edge sinks by this share, the edges break at each ring; hide(normal):
+    faces against the rock, left out. -> its surface (BVHTree)"""
+    p = random.Random(seed); k = max(4, round(h / step)); W = [p.uniform(-.17, .17) for _ in range(n)]; ph = p.uniform(0, 6); rings = []; cx = cy = 0
+    drip = [p.choice((.04, .07, .12, .2, .32)) * p.uniform(.7, 1.2) for _ in range(n)]
+    for i in range(k + 1):
+        t = i / k; z = -4 if i == 0 else h * (t + (p.uniform(-.25, .25) / k if i < k else 0)); cx += p.uniform(-.07, .07) * r * (i > 0); cy += p.uniform(-.05, .05) * r * (i > 0)
+        R_ = r * (.25 + .75 * (1 - t) ** 1.35 + .22 * (1 - t) ** 7) * (1 + .1 * math.sin(i * 1.9 + ph) + p.uniform(-.06, .06)); W = [w * .86 + p.uniform(-.06, .06) for w in W]; E = [w + (p.uniform(.02, .1) if j % 2 else -flute * p.uniform(.55, 1.25)) for j, w in enumerate(W)] if flute else W
+        rings.append([Vector((x + cx + lean[0] * t * t + math.cos(2 * pi * j / n + .12 * math.sin(i + ph)) * R_ * (1 + E[j]), y + cy + lean[1] * t * t + math.sin(2 * pi * j / n + .12 * math.sin(i + ph)) * R_ * (1 + E[j]),
+                              z + (p.uniform(-.9, 1.3) * min(1, r / 5) if i == k else p.uniform(-.35, .35) * (1.35 if flute else 1) * h / k * (i > 0)))) for j in range(n)])
+    V, F = [], []
+    for i in range(k):
+        for j in range(n):
+            e = (j + 1) % n; q = [rings[i][j], rings[i][e], rings[i + 1][e], rings[i + 1][j]]; o = len(V); V += q; F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
+            if not (hide and hide((q[1] - q[0]).cross(q[3] - q[0]).normalized())):
+                add('lip' if (i + .5) / k > 1 - drip[j] else 'bas_m', q, [(0, 1, 2), (0, 2, 3)])
+    T = rings[-1]; c = sum(T, Vector()) / n; I = [v.lerp(c, .3) - Vector((0, 0, .15)) for v in T]  # a thick lip round the dark mouth
+    add('lip', T + I, [(j, (j + 1) % n, n + (j + 1) % n, n + j) for j in range(n)]); add('crack', I + [c - Vector((0, 0, r * .4))], [(j, (j + 1) % n, n) for j in range(n)])
+    tree = BVHTree.FromPolygons(V, F)
+    for c_ in range(cracks):  # narrow cracks that wander down between the flutes, thin out at both ends
+        a = 2 * pi * (c_ + p.uniform(.1, .8)) / cracks + pi; z0, z1 = h * p.uniform(.02, .3), h * p.uniform(.5, .85); m = 6
+        strip('crack', tree, (x, y), [(a + p.uniform(-.16, .16) + .25 * (z0 + (z1 - z0) * i / m) / h, z0 + (z1 - z0) * i / m, r * .055 * math.sin(pi * (i + .15) / (m + .3)) + .02) for i in range(m + 1)], .06)
+    for _ in range(buds):  # small side mouths grown out of the flank
+        a, z = -pi / 2 + p.uniform(-1.5, 1.5), h * p.uniform(.25, .62); hit = onto(tree, (x, y), a, z)
+        if hit:
+            o = hit[0] - Vector((math.cos(a), math.sin(a), 0)) * r * .1; d = Vector((math.cos(a) * .75, math.sin(a) * .75, 1)).normalized(); u = d.orthogonal().normalized(); w = d.cross(u); g = r * p.uniform(.2, .28)
+            Q = [[o + d * L * g + (u * math.cos(2 * pi * j / 5) + w * math.sin(2 * pi * j / 5)) * g * f * p.uniform(.85, 1.15) for j in range(5)] for L, f in ((-.8, 1.5), (1.1, .95), (2.7, .6))]
+            for i in (0, 1):
+                add('lip' if i else 'bas_m', Q[i] + Q[i + 1], [(j, (j + 1) % 5, 5 + (j + 1) % 5, 5 + j) for j in range(5)])
+            add('crack', Q[2], [tuple(range(5))])
+    return tree
+
+
+def onto(tree, c, a, z):
+    """the point of a spire's surface at the angle a and height z round its foot c"""
+    d = Vector((math.cos(a), math.sin(a), 0)); h = tree.ray_cast(Vector((c[0], c[1], z)) + d * 40, -d); return (h[0], h[1]) if h[0] else None
+
+
+def strip(m, tree, c, path, off):
+    """a ribbon on a spire: path = [(angle, z, half width)]"""
+    P = [(q[0] + Vector((math.cos(a), math.sin(a), .1)) * off, Vector((-math.sin(a), math.cos(a), 0)) * w) for a, z, w in path if (q := onto(tree, c, a, z))]
+    add(m, [v for p_, w in P for v in (p_ - w, p_ + w)], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(P) - 1)])
+
+
 def chimney(v):
-    """fumaroles: spires of crust laid down in courses, each with a broken lip over the next, split by dark cracks, a ragged
-    mouth. 2 = the great one, 42 high: a cleft with lava at its foot, 14 high and 13 wide. The steam is an emitter (WPISY.md)"""
-    def spire(x, y, h, r, lean, seed, n=10, step=2.7):
-        p = random.Random(seed); k = max(3, round(h / step)); R_ = lambda t: r * (.27 + .73 * (1 - t) ** 1.25); rings = []; ph = p.uniform(0, 6)
-        cr = {}  # cracks: side -> the courses it runs through
-        for c in range(4 if h > 9 else 2):
-            j = (c * n // (4 if h > 9 else 2) + p.randint(0, 1)) % n; a = p.randint(0, max(0, k - 4)); cr[j] = (a, a + p.randint(2, max(2, k // 2)))
-        z = 0; Z = [0]
-        for i in range(k):
-            z += p.uniform(.45, 1.7); Z.append(z)
-        Z = [v / z * h for v in Z]; sh = (0, 0); W = [p.uniform(-.09, .09) for _ in range(n)]
-        for i in range(k):
-            t0, t1 = Z[i] / h, Z[i + 1] / h; sh = (p.uniform(-.06, .06) * r, p.uniform(-.06, .06) * r); W = [w * .5 + p.uniform(-.08, .08) for w in W]
-            for z_, rr, dz in ((Z[i] - (4 if i == 0 else .25), R_(t0) * p.uniform(1.0, 1.13), .5), (Z[i] + (Z[i + 1] - Z[i]) * p.uniform(.25, .5), R_(t0) * 1.06, .5), (Z[i + 1] - .1, R_(t1) * .95, .45)):
-                t = max(0, z_ / h); rings.append([Vector((x + sh[0] + lean[0] * t * t + math.cos(2 * pi * j / n) * rr * (1 + W[j] + .09 * math.sin(3 * 2 * pi * j / n + ph)) * (.8 if j in cr and cr[j][0] <= i <= cr[j][1] else 1),
-                                                          y + sh[1] + lean[1] * t * t + math.sin(2 * pi * j / n) * rr * (1 + W[j] + .09 * math.sin(3 * 2 * pi * j / n + ph)) * (.8 if j in cr and cr[j][0] <= i <= cr[j][1] else 1), z_ + p.uniform(-dz, dz) + (p.uniform(0, 1.8) if i == k - 1 and rr == R_(t1) * .95 else 0))) for j in range(n)])
-        for i in range(len(rings) - 1):
-            for j in range(n):
-                e = (j + 1) % n; c = i // 3; hot = [q_ for q_ in (j, e) if q_ in cr and cr[q_][0] <= c <= cr[q_][1]]
-                a, b, d, f_ = rings[i][j], rings[i][e], rings[i + 1][e], rings[i + 1][j]; m = 'sulfur' if i % 3 == 0 and (i > 0 and (j + c) % 3) or (c + seed) % 4 == 3 else 'crust'
-                if hot and i % 3 < 2:  # a dark wedge along the crack
-                    if hot[0] == j:
-                        g0, g1 = a.lerp(b, .3), f_.lerp(d, .3); add('hole', [a, g0, g1, f_], [(0, 1, 2, 3)]); add(m, [g0, b, d, g1], [(0, 1, 2, 3)])
-                    else:
-                        g0, g1 = a.lerp(b, .7), f_.lerp(d, .7); add(m, [a, g0, g1, f_], [(0, 1, 2, 3)]); add('hole', [g0, b, d, g1], [(0, 1, 2, 3)])
-                else:
-                    add(m, [a, b, d, f_], [(0, 1, 2, 3)])
-        T = rings[-1]; c = sum(T, Vector()) / n; add('hole', T + [c - Vector((0, 0, 1.6))], [((j + 1) % n, j, n)[::-1] for j in range(n)])
-        return R_
+    """fumaroles. 2 = the great one, 42 high: a thin run of lava comes out of its flank and winds down into the pool at its
+    foot (the game's own: centre (1.1, -11.5), 5.3 x 6.1), clinker along the run and round the pool. The steam is an emitter"""
     if v == 1:
-        S = ((0, 1, 25, 5.4, (1.6, 0)), (-6.4, -.6, 19, 3.6, (-1.4, 0)), (6.2, 0, 14.5, 3.3, (1.6, 0)), (2.6, -4.8, 6, 2.1, (0, 0)))
-    else:
-        S = ((0, 4, 42, 9.4, (1.8, 0)), (-11.4, 3, 27, 5.4, (-1.6, 0)), (11.2, 2.4, 20.5, 4.9, (1.6, 0)), (-14.6, -3, 9, 2.9, (0, 0)), (13.4, -4.2, 7, 2.6, (0, 0)))
-    for k, (x, y, h, r, l) in enumerate(S):
-        spire(x, y, h, r, l, v * 10 + k, 11 if v == 2 and not k else 9 if h > 9 else 7, 4.7 if v == 2 else 3.5)
-    if v < 2:
+        for k, (x, y, h, r, l, b) in enumerate(((0, 1, 25, 5.2, (1.6, 0), 2), (-6.4, -.6, 19, 3.6, (-1.4, 0), 1), (6.2, 0, 14.5, 3.3, (1.6, 0), 0), (2.6, -4.8, 6, 2.2, (0, 0), 0))):
+            spire(x, y, h, r, l, 60 + k, 13 if h > 15 else 10 if h > 10 else 7, b, 3 if h > 20 else 2, 2.7 if h > 20 else 2.8, .24 if h > 10 else 0)
         return
-    q = random.Random(4)  # the cleft: a wedge of lava down the front of the great spire and out over the ground, dark clinker on it
-    P = ((14.5, -5.4, .25, .9), (11.6, -6.6, 1.3, .5), (8.6, -7.6, 2.0, -.3), (5.6, -8.8, 3.3, .3), (2.8, -10.2, 4.8, -.2), (.9, -12.2, 6.3, 0), (.42, -16, 6.7, .4), (.3, -20, 4.4, 1.2), (.05, -23, 1.6, 2.2))
-    L = [[Vector((cx + w * u * (1 + q.uniform(-.12, .12)), y + abs(u) * 1.1 * (z > 1), z)) for u in (-1, -.55, 0, .55, 1)] for z, y, w, cx in P]
-    for a, b in zip(L, L[1:]):
-        for i in range(4):
-            add('egg' if i in (1, 2) else 'egg_m', [a[i], b[i], b[i + 1], a[i + 1]], [(0, 1, 2, 3)])
-    for e in (-1, 1):  # the lips of the cleft: split crust, thick at the foot
-        for z, y, w, cx in P[:6]:
-            for t in (0, 1):
-                s_ = 1.0 + (14 - z) * .1; rock('crust' if (int(z) + t) % 3 else 'sulfur', (cx + e * (w + s_ * .75 + t * s_ * 1.0), y + .9 + t * 1.5, z - .6), (s_, s_ * 1.1, 2.1), int(z * 10) + e + t * 7, 9)
-        for y, w in ((-14, 7.9), (-17.2, 6.8), (-20.6, 4.2)):
-            rock('crust', (e * w + .8, y, 0), (1.2, 1.7, .5), int(-y * 3) + e, 8)
-    for x, y, z, s_ in ((-1.2, -9.4, 4.6, .8), (2.6, -10.7, 2.5, 1.1), (-3.2, -11.5, 1.7, 1.2), (1.2, -13.6, .5, 2.4), (-3.4, -15.4, .3, 2.2), (4.2, -16.6, .3, 1.9), (0, -18.6, .22, 2.0), (.9, -7.9, 8.4, .5)):
-        rock('hole', (x, y, z), (s_, s_ * .8, .3), int(x * 10), 8)
+    for k, (x, y, h, r, l, b) in enumerate(((0, 4, 42, 8.6, (1.8, 0), 3), (-11.4, 3, 27, 5.2, (-1.6, 0), 2), (11.2, 2.4, 20.5, 4.8, (1.6, 0), 1), (-14.6, -3, 9, 2.9, (0, 0), 0), (13.4, -4.2, 7, 2.6, (0, 0), 0))):
+        t = spire(x, y, h, r, l, 20 + k, 12 if not k else 9 if h > 9 else 7, b, 3 if h > 9 else 1, hide={0: lambda v: v.y > .3 and v.x > -.3, 2: lambda v: v.y > .3, 4: lambda v: v.y > .3}.get(k)); great = t if not k else great
+    q = random.Random(4); run = []; AX = (.34, .3, .19, .13, .15, .02, -.1, -.13, -.04, -.06, .05, .08); WI = (.7, 1.1, .85, 1.2, .95, 1.4, 1.1, 1.05, 1.55, 1.3, 1.8, 2.2)
+    for i in range(12):  # out of a dark mouth in the flank, down the front in steps: as wide at the top as below, not a flame
+        run.append((-pi / 2 + AX[i], 17.5 * (1 - i / 11) + .1, WI[i]))
+    strip('ember', great, (0, 4), [(a, z, w) for a, z, w in run], .12)
+    for lo, hi in ((1, 3), (4, 7), (8, 11)):  # bright only where the skin is torn
+        strip('egg', great, (0, 4), [(a + (.02 if i % 2 else -.03), z + (.5 if i == lo else -.5 if i == hi else 0), w * (.2 if i in (lo, hi) else .64)) for i, (a, z, w) in enumerate(run) if lo <= i <= hi], .24)
+    for i, (a, z, w) in enumerate(run):  # its banks: clinker, uneven, closer on one side; plates that bridge it
+        for e in (-1, 1):
+            hit = onto(great, (0, 4), a + e * (w * .9 + .5) / 6.5, z)
+            if hit and (i + e) % 4:
+                s_ = q.uniform(.5, .85) + i * .035; rock('crack' if q.random() < .6 else 'bas_m', hit[0] + Vector((0, .1, 0)), (s_, s_ * .8, s_ * q.uniform(.9, 1.6)), i * 3 + e, 7)
+        if i in (0, 3, 7):
+            hit = onto(great, (0, 4), a, z + (.5 if i == 0 else .3)); rock('crack', hit[0], (w * 1.25, .5, .75 if i == 0 else .4), i, 7)
+    PX, PY = 1.1, -11.5
+    ring_ = lambda k_, z, n=13, j_=.12: [Vector((PX + math.cos(2 * pi * i / n) * 5.5 * k_ * q.uniform(1 - j_, 1 + j_), PY + math.sin(2 * pi * i / n) * 6.2 * k_ * q.uniform(1 - j_, 1 + j_), z)) for i in range(n)]
+    add('ember', ring_(1.04, .15, j_=.03), [tuple(range(13))])  # a skin of dull red over the pool, bright where it is torn
+    M_ = [(.8, -7.6, 1.5, 2.6, .1), (-.6, -11.2, 2.0, 1.5, .5), (2.9, -12.6, 1.7, 1.2, -.4), (.3, -15.2, 2.3, .8, .2)]
+    for x, y, a, b_, t in M_:
+        add('egg', [Vector((x + math.cos(g + t) * a * (f := q.uniform(.6, 1.15)), y + math.sin(g + t) * b_ * f, .27)) for g in [2 * pi * i / 8 for i in range(8)]], [tuple(range(8))])
+    for i in range(9):  # the rim: broken plates of crust over its round edge, low, some fallen in
+        a = 2 * pi * i / 9 + q.uniform(-.12, .12); k_ = q.uniform(.9, 1.08); s_ = q.uniform(1.2, 2.2)
+        if abs(a - pi / 2) > .5:
+            rock('crack' if i % 3 else 'bas_m', (PX + math.cos(a) * 5.7 * k_, PY + math.sin(a) * 6.4 * k_, .55), (s_, s_ * q.uniform(.7, 1), q.uniform(.45, .8)), 90 + i, 7)
+    for x, y, s_ in ((-1.6, -9.0, .8), (3.3, -9.8, .9), (1.2, -13.6, .7)):
+        rock('crack', (x, y, .2), (s_, s_ * .7, .3), int(y * 9), 7)
+
+
+def seam():
+    """a buttress of basalt that the heat splits: whole columns grown out of the wall, 30 wide, 27 high; narrow jagged cracks with
+    embers run up some of them, on the faces seen from the middle and from the door. Heads in the rock's own colour"""
+    q = random.Random(71); r = 2.3; dx, dy = r * 1.5, r * 1.732
+    hot = {(-3, -1): ((-150, 5), (-90, 7)), (0, -1): ((-90, 12), (-150, 6)), (3, -1): ((-150, 9), (-90, 6)), (-1, -1): ((-150, 8),)}
+    for i in range(-4, 5):
+        for j in range(-2, 3):
+            x, y = i * dx, j * dy + (dy / 2 if i % 2 else 0); k = math.hypot(x / 15.5, (y - 6) / 11.5)
+            if k > 1 or y > (7 if abs(x) < 9 else 4.5):
+                continue
+            h = 27 * (1 - k ** 2.2 * .72) - abs(x) * .25 + q.uniform(-3, 2.5); H = hot.get((i, j), ()); m = 'bas_d' if H or q.random() < .2 else 'bas'
+            h = max([h] + [z + 2 for _, z in H]); hexcol(x, y, r * .985, -3, h, q, m, m, 1 if h > 14 and not H else 0, base=-13)
+            for deg, top_ in H:
+                a = math.radians(deg); d, e = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0)); n = max(4, int(top_ / 2)); P = []; u = q.uniform(-.4, .4)
+                for c in range(n + 1):
+                    u = max(-.65, min(.65, u + q.choice((-1, 1)) * q.uniform(.15, .55))); P.append((Vector((x, y, -1 + (top_ + 1) * c / n + q.uniform(-.4, .4))) + e * u, (.42 * (1 - c / n) ** .7 + .05) * q.uniform(.75, 1.2)))
+                for part, w, off, last in (('ember', 1, .915, n), ('egg_m', .4, .945, max(2, int(n * .5)))):  # clear of the slips of hexcol
+                    V = [v + d * r * off + e * w_ * w * s_ * (.1 if c == last else 1) for c, (v, w_) in enumerate(P[:last + 1]) for s_ in (-1, 1)]; add(part, V, [(2 * c, 2 * c + 1, 2 * c + 3, 2 * c + 2) for c in range(last)])
+                c = q.randint(1, n - 2); v, w_ = P[c]; g = q.choice((-1, 1)); add('ember', [t + d * r * .91 for t in (v, v + Vector((0, 0, .8)), v + e * g * (1.0 - u * g * .3) + Vector((0, 0, 1.7)))], [(0, 1, 2) if g < 0 else (0, 2, 1)])
+    # broken rock at its right foot: the game's streak of silver ore (CaveDress `OreVeins`, by the node at (14, -12.8)) sits in it
+    hull('bas_d', [(16.6 + a, -8.6 + b, c) for a, b, c in ((-2.0, -1.7, -2), (.6, -2.6, -2), (3.4, -1.6, -2), (3.4, 2, -2), (-2.4, 2, -2), (-2.0, -1.5, 2.2), (.4, -2.4, 1.9), (2.6, -1.5, 1.6), (-2.9, -.8, 6.4), (-1.2, -.7, 7.1), (1.6, 0, 4.6), (2.4, 2, 3.8), (-2, 2, 6.6))])
+    hull('bas', [(20.3 + a, -8.2 + b, c) for a, b, c in ((-1.8, -1.4, -2), (1.5, -1.6, -2), (2, 1.2, -2), (-1.6, 1.6, -2), (-1.5, -1, 1.8), (1.1, -1.2, 1.2), (1.4, 1, 1.9), (-1, 1.2, 2.7))])
+
+
+def hang_02():
+    """columns that grow down out of the vault (the Chimneys): one block of thick whole columns, longest in the middle, the outer
+    ones in the rock; every end broken off on the slant in the column's own colour; origin = the lowest ceiling, roots 9 higher"""
+    q = random.Random(15); r = 2.5
+    for i in range(-3, 4):
+        for j in range(-1, 2):
+            x, y = i * r * 1.5, j * r * 1.732 + (r * .866 if i % 2 else 0); k = math.hypot((x + 1) / 13, (y - .8) / 7.2)
+            if k < 1:
+                z = -(8.6 * (1 - k ** 1.7) + q.uniform(-.7, .9)); m = 'bas_d' if q.random() < .2 else 'bas'; g = q.uniform(0, 6.3); O = [(math.cos(pi / 3 * a), math.sin(pi / 3 * a)) for a in range(6)]
+                V = [(x + a * r * .985, y + b * r * .985, 9) for a, b in O] + [(x + a * r * .985, y + b * r * .985, z + 1.3 * math.cos(pi / 3 * n - g)) for n, (a, b) in enumerate(O)] \
+                    + [(x + a * r * .8 - math.cos(g) * .3, y + b * r * .8 - math.sin(g) * .3, z - .5 + 1.2 * math.cos(pi / 3 * n - g)) for n, (a, b) in enumerate(O)]
+                add(m, V, [(6 * c + n, 6 * c + 6 + n, 6 * c + 6 + (n + 1) % 6, 6 * c + (n + 1) % 6) for c in (0, 1) for n in range(6)] + [tuple(reversed(range(12, 18)))])
 
 
 # ------------------------------------------------------------------------------------------------------------ bones
@@ -1114,7 +1180,7 @@ def scales():  # shed scales as big as shields, stuck in the ground and leaning
         onescale(at(x, y, z, rz=rz, rx=rx), s)
 
 
-NAMES = 'organ_01 organ_02 organ_03 organ_04 roost fallen brood hang arch causeway gate dragon_body dragon_head dragon_wing_01 dragon_wing_02 queennest slag sandnest sentinel ribs sandfall fissure backdrop shaft carcass wagon stash harness ballista litter scales'
+NAMES = 'organ_01 organ_02 organ_03 organ_04 roost fallen brood hang hang_02 seam arch causeway gate dragon_body dragon_head dragon_wing_01 dragon_wing_02 queennest slag sandnest sentinel ribs sandfall fissure backdrop shaft carcass wagon stash harness ballista litter scales'
 MODELS = {k: globals()[k] for k in NAMES.split()} | {'chimney_01': lambda: chimney(1), 'chimney_02': lambda: chimney(2)} | {k: (lambda k=k: sky(k)) for k in HOLES}
 
 

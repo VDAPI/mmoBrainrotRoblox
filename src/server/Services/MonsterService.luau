@@ -229,9 +229,18 @@ end
 
 -- S134d (Auto Hunt): every ordinary spawner group (no Elites) of the named area (or cave) `areaId`: its centre (world
 -- x / z) and whether it has living members or spawns when a player comes (ready; waiting for its respawn = not ready).
-function MonsterService.GroupsIn(
-	areaId: string
-): { { id: string, area: string?, x: number, y: number, z: number, ready: boolean } }
+function MonsterService.GroupsIn(areaId: string): {
+	{
+		id: string,
+		area: string?,
+		x: number,
+		y: number,
+		z: number,
+		ready: boolean,
+		minLevel: number,
+		maxLevel: number,
+	}
+}
 	local out = {}
 	for _, spawner in spawners do
 		if spawner.data.areaId == areaId and spawner.data.variant == "normal" then
@@ -241,8 +250,11 @@ function MonsterService.GroupsIn(
 					alive += 1
 				end
 			end
+			local range = spawner.level or spawner.data.level
 			table.insert(out, {
 				id = spawner.data.id,
+				minLevel = range.min,
+				maxLevel = range.max,
 				area = spawner.data.areaId,
 				x = spawner.origin.X,
 				y = spawner.origin.Y,

@@ -14,7 +14,7 @@ C = {
     'sh1': ('#17346A', 'Neon', .5), 'sh2': ('#2C5C9C', 'Neon', .5), 'sh3': ('#214A86', 'Neon', .5), 'sh5': ('#3176BE', 'Neon', .5), 'sh4': ('#5CAEE4', 'Neon', .5), 'stone': ('#26303F', 'Slate'), 'sky': ('#5FB2E2', 'Neon', .55), 'day': ('#A6DCF6', 'Neon', .6),
     'violet': ('#5A41A8', 'Ice'), 'lilac': ('#A08AE0', 'Ice'),
     'glow': ('#22B8E6', 'Neon', .5), 'hot': ('#8BEAFA', 'Neon', .6), 'dim': ('#1668B4', 'Neon', .36), 'glow2': ('#1B8FD2', 'Neon', .42), 'vdim': ('#33359A', 'Neon', .4), 'vmid': ('#4E3FC4', 'Neon', .45), 'vglow': ('#6A48E8', 'Neon', .5), 'vhot': ('#A98CFF', 'Neon', .6),
-    'skin': ('#8FE3F0', 'Glass', 0, .12), 'membrane': ('#4FB9D6', 'Glass', 0, .42), 'shed': ('#B5AB9C', 'Fabric'), 'shed2': ('#4F4858', 'Fabric'), 'shedl': ('#D2C8B4', 'Fabric'),
+    'core': ('#1D3440', 'Ice'), 'skin': ('#8FE3F0', 'Glass', 0, .12), 'membrane': ('#4FB9D6', 'Glass', 0, .42), 'shed': ('#B5AB9C', 'Fabric'), 'shed2': ('#4F4858', 'Fabric'), 'shedl': ('#D2C8B4', 'Fabric'),
     'bone': ('#8E8574', 'Limestone'), 'bonel': ('#AFA48E', 'Limestone'), 'boned': ('#655E52', 'Limestone'), 'bone2': ('#2E2B29', 'Slate'), 'tooth': ('#B5A98F', 'Limestone'), 'horn': ('#5A5248', 'Slate'),
     'cliffr': ('#40607F', 'Glacier'), 'slate': ('#2C425B', 'Slate'), 'slate2': ('#1F3044', 'Slate'), 'slate3': ('#121C2A', 'Slate'), 'drift': ('#8195AA', 'Snow'), 'shell': ('#A996DE', 'Limestone'), 'husk': ('#465C9E', 'Slate'), 'scale': ('#22406B', 'Slate'), 'pearl': ('#6E7FC0', 'Slate'),
     'gold': ('#8E6424', 'Pebble'), 'goldd': ('#38230F', 'Pebble'), 'goldl': ('#CF9A40', 'Metal'), 'silver': ('#A9B9C9', 'Metal'), 'iron': ('#2B313C', 'Metal'), 'wood': ('#54392A', 'Wood'),
@@ -22,15 +22,19 @@ C = {
 }
 # the eggs in their nests: a warmer, paler light than the ice round them, and warmer scales (the parts keep their names)
 EGGS = {'vglow': ('#C062E6', 'Neon', .55), 'vhot': ('#E48EEA', 'Neon', .65), 'scale': ('#4A3870', 'Slate'), 'pearl': ('#8672B8', 'Slate')}
-OWN = {'nest': EGGS, 'nest_02': EGGS, 'cradle': EGGS, 'hoard': {'silver': ('#74808E', 'Metal')}}
+# the crystals of the Crystal Hall: calm grey-blue ice, dark inside; the sleeper is pale stone in it, with a thin lit rim. Only the heart glows
+CALM = {'navy': ('#1C2B39', 'Ice'), 'deep': ('#2B4254', 'Ice'), 'light': ('#5F7C8C', 'Ice'), 'core': ('#1D3440', 'Ice'), 'glow2': ('#2F6B84', 'Neon', .5), 'glow': ('#4B8299', 'Neon', .5), 'vglow': ('#6A5CA8', 'Neon', .5),
+        'sh1': ('#364854', 'Slate'), 'sh3': ('#6B8390', 'Slate'), 'sh4': ('#A2B6BD', 'Slate')}
+HEART = {'vglow': ('#9A7CFF', 'Neon', .6), 'vhot': ('#D2C4FF', 'Neon', .75), 'vdim': ('#6A50E6', 'Neon', .5), 'edge': ('#8FAFBC', 'Ice'), 'mid': ('#4A6878', 'Ice'), 'deep': ('#26394A', 'Ice')}
+OWN = {**{f'colossus{k}': CALM for k in ('', '_02', '_03', '_04')}, 'heart': HEART, 'nest': EGGS, 'nest_02': EGGS, 'cradle': EGGS, 'vault': {'cliffr': ('#5A6875', 'Glacier')}, 'hoard': {'silver': ('#74808E', 'Metal')}}
 G = {}
 # close colours share one mesh (at most 8 to a model, 3-4 where a model stands many times)
 _X = {'navy': 'deep', 'light': 'mid', 'snow': 'edge', 'violet': 'deep', 'lilac': 'mid'}
 MERGE = {
-    'colossus': {'violet': 'navy', 'lilac': 'light', 'mid': 'light', 'snow': 'light', 'edge': 'light'}, 'beam': _X, 'druse': {**_X, 'hot': 'edge', 'glow': 'mid'}, 'cluster': {**_X, 'vhot': 'edge', 'vglow': 'mid'}, 'mouth': _X,
+    'colossus': {'violet': 'navy', 'lilac': 'light', 'mid': 'light', 'snow': 'light', 'edge': 'light', 'sh5': 'sh4'}, 'beam': _X, 'druse': {**_X, 'hot': 'edge', 'glow': 'mid'}, 'cluster': {**_X, 'vhot': 'edge', 'vglow': 'mid'}, 'mouth': _X,
     'cluster_02': {'navy': 'violet', 'deep': 'violet', 'snow': 'edge', 'hot': 'edge', 'glow': 'lilac'}, 'grove': {'navy': 'deep', 'light': 'mid', 'snow': 'edge', 'lilac': 'violet', 'hot': 'edge', 'glow': 'mid'}, 'flow': {'light': 'mid', 'snow': 'edge', 'dim': 'deep'},
     'cliff': {'light': 'mid', 'glow2': 'dim', 'stone': 'navy'}, 'icicles': {'edge': 'light', 'mid': 'light'}, 'ribs': {'mid': 'light', 'edge': 'light', 'snow': 'light', 'navy': 'deep', 'violet': 'deep', 'lilac': 'light', 'bonel': 'tooth'},
-    'skull': {'navy': 'deep', 'deep': 'light', 'bonel': 'tooth'}, 'strata': {'light': 'mid', 'snow': 'edge', 'stone': 'navy'}, 'mouth_02': {}, 'cradle': {'mid': 'light', 'navy': 'deep', 'vhot': 'vglow'}, 'gnawed': {'navy': 'deep', 'mid': 'deep'}, 'prow': {'navy': 'deep', 'mid': 'light', 'goldl': 'gold', 'silver': 'gold', 'goldd': 'leather'}, 'scales': {}, 'slit': {'mid': 'light'}, 'stumps': {}, 'wing': {'snow': 'light', 'horn': 'boned'}, 'spine': {'bonel': 'bone'}, 'shells': {'navy': 'violet', 'deep': 'violet', 'mid': 'light', 'lilac': 'light', 'edge': 'light', 'snow': 'light'},
+    'skull': {'navy': 'deep', 'deep': 'light', 'bonel': 'tooth'}, 'strata': {'light': 'mid', 'snow': 'edge', 'stone': 'navy'}, 'mouth_02': {}, 'vault': {}, 'cradle': {'mid': 'light', 'navy': 'deep', 'vhot': 'vglow'}, 'gnawed': {'navy': 'deep', 'mid': 'deep'}, 'prow': {'navy': 'deep', 'mid': 'light', 'goldl': 'gold', 'silver': 'gold', 'goldd': 'leather'}, 'scales': {}, 'slit': {'mid': 'light'}, 'stumps': {}, 'wing': {'snow': 'light', 'horn': 'boned'}, 'spine': {'bonel': 'bone'}, 'shells': {'navy': 'violet', 'deep': 'violet', 'mid': 'light', 'lilac': 'light', 'edge': 'light', 'snow': 'light'},
     'nest': {'navy': 'violet', 'deep': 'violet', 'mid': 'light', 'snow': 'light', 'edge': 'light', 'lilac': 'light', 'shadow': 'scale'}, 'burrow': {'mid': 'drift', 'edge': 'drift'},
     'organ': {}, 'pipes': {}, 'heart': {'vmid': 'vglow', 'navy': 'deep', 'light': 'mid', 'violet': 'deep', 'lilac': 'mid'},
     'hoard': {'navy': 'deep', 'violet': 'deep', 'light': 'mid', 'edge': 'mid', 'iron': 'goldd', 'leather': 'wood', 'ruby': 'wood'}, 'treasure': {'navy': 'deep', 'light': 'deep', 'mid': 'deep', 'edge': 'deep', 'iron': 'goldd', 'silver': 'goldl', 'ruby': 'wood'},
@@ -258,38 +262,43 @@ def sweep(P, R, n, M, k=3, grow=0):
 
 
 def sh_dragon(M, g=0):
-    """a grown dragon asleep, seen from the side: tail round its feet, neck bowed, long jaws, a folded bat wing (24 wide, 34 high)"""
-    sweep([(-11, 1.4, 6.5), (-9.4, 1, 3.2), (-3, .4, 2), (5, 0, 3), (9, 0, 8.4), (7.4, 0, 14.6), (3, 0, 19.4), (.8, 0, 24), (-1.6, 0, 28.4), (-5.4, 0, 30), (-8.4, 0, 27.6)], [.15, .7, 1.3, 2.3, 3.7, 3.9, 3.3, 2.0, 1.6, 1.45, 1.5], 6 if g else 10, M, 2, g)
-    wedge([(-6.4 + g, 29.6 + g), (-9 - g, 29 + g), (-11.6 - g, 24.4), (-13.4 - g, 19.6), (-12.6, 18.4 - g), (-10.6 + g, 20.4), (-7 + g, 25.6)], 1.7 + g, M)  # skull and snout, the jaw under it
-    wedge([(-7.6 + g, 25.6), (-9.8, 23), (-11.6, 18.6), (-11 + g, 17.8 - g), (-8.4 + g, 20.6), (-6.2 + g, 24)], 1.1 + g, M)
-    for a in ((-7, 29.8, -3.4, 33.4, .8, 34.2), (-7.4, 28.4, -4.4, 31.2, -1.6, 31.4)):
-        horn('sh1', [(a[0], -.6, a[1]), (a[2], -.6, a[3]), (a[4], -.6, a[5])], .75 + g * .8, 5, 2, M, .15)
-    W = (8.6, 29.4); T = [(13.2, 20.4), (12.6, 12.6), (9.4, 8.4), (5, 10.6)]  # the wing: arm up to the wrist, fingers down, the skin cut between them
-    if g: plate('sh3', [(3.4 - g, 19.6), (7.2 - g, 28.6 + g), (W[0], W[1] + g + .6), (W[0] + 1.6 + g, W[1] - 1), (T[0][0] + g, T[0][1]), (11.2 + g, 18.4), (T[1][0] + g, T[1][1] - g), (9.8, 13.4 - g), (T[2][0], T[2][1] - g), (7.4, 12.4 - g), (T[3][0] - g, T[3][1] - g), (3.2 - g, 15)], -3.6 + g * 3, -2.5 + g * 3, M)
-    if not g:
-        sail(W, [(13.6, 25.4), (12.6, 23), T[0], (11.2, 18.4), T[1], (9.8, 13.4), T[2], (7.4, 12.4), T[3], (4.2, 15.4), (3.4, 19.6)], -4.6, -2.7, M)
-        for x, z in T:
-            horn('sh1', [(W[0], -3.8, W[1]), ((W[0] + x) / 2 + 1, -4.4, (W[1] + z) / 2 + 1), (x, -3.8, z)], .55, 4, 2, M, .3)
-        horn('sh1', [(3.6, -3.2, 20), (5, -4, 25), (W[0], -3.8, W[1] + .4)], .9, 5, 2, M, .8)
-    for P, r in ((((2, -2.4, 17), (-3.4, -3.2, 14.6), (-5.4, -3, 10.4)), 1.5), (((8, -2.6, 9), (2.6, -3.6, 8), (3.6, -3.4, 3.4), (.4, -3.6, 2.2)), 2.1)):
-        horn('sh1', P, r + g, 6, 2, M, .55)
+    """a dragon sitting in the ice, seen from the side: a heavy body on its haunches, the neck in an S, a long horned head to the left, one wing spread wide to the right, the tail round its feet (27 wide, 33 high)"""
+    sweep([(-13, -1, 3.6), (-9, -1.4, 1.4), (-2, -1, 1.4), (6, 0, 2.4), (8, .4, 6.4), (5, .2, 11), (1.6, 0, 16), (-.4, 0, 20.4), (.6, 0, 24.4), (-1.4, 0, 28), (-5, 0, 29.2)], [.15, .7, 1.2, 2.4, 4.0, 4.1, 3.5, 2.2, 1.7, 1.5, 1.6], 6 if g else 9, M, 2, g)
+    wedge([(-3 + g, 30.6 + g), (-6.4, 31.6 + g), (-9.4 - g, 29.4 + g), (-14 - g, 26.2), (-14.2 - g, 24.8 - g), (-9, 25.6 - g), (-4 + g, 26.6 - g)], 1.9 + g, M)  # skull and snout, the jaw hangs open under it
+    wedge([(-4 + g, 26.4), (-8.6, 24.2), (-12.6 - g, 21.6), (-12 + g, 20.6 - g), (-7.6 + g, 22 - g), (-3.4 + g, 24.4)], 1.2 + g, M)
+    for q in ((-4.6, 30.8, -1.4, 33.4, 3, 33.8), (-3.6, 29.6, 0, 31, 2.8, 30.4)):
+        horn('sh1', [(q[0], -.8, q[1]), (q[2], -.8, q[3]), (q[4], -.8, q[5])], .9 + g * .8, 5, 2, M, .12)
+    W = (5.4, 28.4); T = [(12, 30), (14.4, 22.6), (13.6, 14.6)]; B = [T[0], (11.6, 25.8), T[1], (11.8, 18.8), T[2], (9, 14.6), (5, 13.6)]  # the wing: arm up to the wrist, three fingers fanned out, the skin cut deep between them
+    if g:
+        plate('sh3', [(3 - g, 17), (W[0] - g, W[1] + g), (T[0][0], T[0][1] + g + .4), (T[0][0] + g, T[0][1]), (11.6 + g, 25.8), (T[1][0] + g, T[1][1]), (11.8 + g, 18.8), (T[2][0] + g, T[2][1] - g), (9, 14.6 - g)], -3.0 + g * 3, -2.2 + g * 3, M); return
+    sail(W, B, -4.4, -2.4, M)
+    for x, z in T:
+        horn('sh4', [(W[0], -3.9, W[1]), ((W[0] + x) / 2 + .3, -4.7, (W[1] + z) / 2 + .8), (x, -4, z)], .6, 4, 2, M, .3)
+    horn('sh1', [(2.4, -3, 17), (3, -4.4, 23), (W[0], -4, W[1] + .4)], 1.15, 5, 2, M, .7)
+    for P, q in ((((-.4, -2.4, 14.6), (-4.4, -3.4, 11), (-4.8, -3.2, 5)), 1.5), (((8, -2.8, 7), (2.6, -4.4, 7.4), (2.4, -3.8, 2.4)), 2.3)):  # a foreleg, a haunch
+        horn('sh1', P, q, 6, 2, M, .5); x, y, z = P[-1]
         for d in (-1, 0, 1):
-            x, y, z = P[-1]; horn('sh1', [(x, y, z), (x - 1.4 + d * .5, y - .4, z - .6 + d * .7), (x - 2.4 + d * .8, y - .2, z - 1.8 + d * .6)], .5 + g * .6, 4, 1, M, .1)
-    if not g:
-        for i, (x, z) in enumerate(((12.6, 6.4), (13, 11), (11.4, 15.6), (3.6, 25.4), (1.2, 29.4))):
-            horn('sh1', [(x - 1, 0, z - .2), (x + .9, 0, z + 1)], .8, 4, 1, M, .1)
+            horn('sh4', [(x + d * .7, y - .4, z), (x - 1.5 + d * .9, y - .8, z - 1), (x - 2.2 + d, y - .6, z - 2)], .5, 4, 1, M, .1)
+    for x, z in ((3.6, 20.6), (2.4, 23.4), (3, 26), (.6, 29.4)):  # the crest down its neck
+        horn('sh4', [(x - 1.6, 0, z - .3), (x + .6, 0, z + 1.1)], .75, 4, 1, M, .1)
 
 
 def sh_wyrm(M, g=0):
-    """a wyrm wound in two and a half loose turns: thick in the middle, thin at the tail, the neck reaching up out of the coil"""
-    n = 40 if not g else 26; P, R = [], []
-    for i in range(n + 1):
-        t = i / n; a = -.6 + t * 2 * pi * 2.35; w = 9.6 - 3.4 * t; P.append((math.cos(a) * w, math.sin(a) * 4.4, 2.4 + 24.5 * t ** .92)); R.append(.25 + 3.0 * math.sin(pi * min(1, t * .8 + .06)) ** .85 + g)
-    tube('sh1', P, R, 6 if g else 11, False, M); x, y, z = P[-1]
-    H = lambda pts, t: wedge([(x + a * (1 + g * .15) - (g if a < -4 else 0), z + b * (1 + g * .12)) for a, b in pts], t + g, M @ at(0, y, 0))
-    H([(3, -2), (2.2, 2.6), (-1.6, 4.2), (-6, 2.6), (-10.4, -.6), (-10.6, -1.6), (-5, -1.4), (0, -2.8)], 1.8); H([(1.6, -2), (-3, -2.6), (-9.2, -4.4), (-9, -5.4), (-3, -5), (1.4, -4)], 1.2)
-    for a, b, c, d in ((1.4, 3, 6.4, 4.6), (2, 1.2, 7, .8)):
-        horn('sh1', [(x + a, y, z + b), (x + (a + c) / 2, y, z + (b + d) / 2 + .8), (x + c, y, z + d)], .8 + g * .7, 5, 2, M, .1)
+    """a wyrm: one loose coil on the ground, out of it the thick neck rears up in an S to a great horned head with open jaws, thorns down its back (26 wide, 33 high)"""
+    P = [(12.6, -3, 7), (10.6, -4, 2.6), (3, -4.6, 2.4), (-6, -3.4, 3), (-10, 0, 5.4), (-4, 3, 7.4), (4, 2.6, 8.6), (8.4, 0, 12), (6.4, -1, 17), (.6, -1, 19.4), (-1, -1, 23.4), (2.4, -1, 27), (0, -1, 30)]
+    R = [.2, 1.0, 2.1, 2.9, 3.2, 3.3, 3.4, 3.4, 3.1, 2.7, 2.4, 2.1, 2.0]; sweep(P, R, 6 if g else 9, M, 2, g); N = M @ at(0, -1, 0)
+    wedge([(3.4 + g, 30.6), (1.6, 33.4 + g), (-3.4, 33 + g), (-8, 30 + g), (-12.4 - g, 28), (-12.6 - g, 26.6 - g), (-7, 27.2 - g), (0, 27.4 - g)], 2.3 + g, N)  # the head to the left, the lower jaw dropped
+    wedge([(1.6, 27.6), (-3.4, 25.6), (-9.6 - g, 22.4), (-9.4 + g, 21.2 - g), (-4.4, 22.4 - g), (1.8 + g, 25.4 - g)], 1.5 + g, N)
+    for q in ((1, 32.6, 5, 34, 9, 32), (2.4, 30.6, 6.4, 30.6, 9.4, 27.6)):
+        horn('sh1', [(q[0], 0, q[1]), (q[2], 0, q[3]), (q[4], 0, q[5])], 1.0 + g * .7, 5, 2, N, .1)
+    if g:
+        return
+    for x, z in ((-7, 27.6), (-9.6, 27.2), (-11.6, 27)):  # teeth
+        horn('sh4', [(x, -1, z), (x + .3, -1.1, z - 2)], .5, 4, 1, N, .1)
+    Q = curve(P, 2)
+    for i in range(12, 23):  # the thorns stand off the outer side of the bend
+        d = Q[i + 1] - Q[i - 1]; o = Vector((d.z, 0, -d.x)).normalized(); c = Q[i]; k = curve([(q, 0, 0) for q in R], 2)[i].x
+        horn('sh4', [c + o * k * .8, c + o * (k + 2) + Vector((0, 0, .5))], .9, 4, 1, M, .08)
 
 
 def sh_young(M, g=0):
@@ -326,6 +335,9 @@ def sh_curled(M, g=0):
     for d in (0, 1.6):
         horn('sh2', [(13.4 + d, -.8, 5.4), (11.4 + d, -.8, 8.6), (8 + d * 2, -.8, 10.6)], .7, 5, 2, M, .1)
     horn('sh1', [(3, -3.4, 4), (7, -4, 2), (10.4, -4.4, .8)], 1.4, 6, 2, M, .5)
+
+
+EYES = {sh_dragon: ((-6.6, -1.7, 28.8),), sh_wyrm: ((-3.4, -3.2, 30.6),)}
 
 
 def colossus(seed, shade, tilt, H=54, r=14.5, friends=((-1, 37, 5.4), (1, 19, 4.2), (-1, 12, 2.6)), warm=False, through=True):
@@ -372,10 +384,12 @@ def colossus(seed, shade, tilt, H=54, r=14.5, friends=((-1, 37, 5.4), (1, 19, 4.
                     m = sum((V[x] for x in f), Vector()) / 3
                     if j < 3 and seen(m) < 1.25:
                         continue
-                    l = ((m.x - 1 - (0 if shade else (m.z - 17) * .3)) / (17 if shade else 13)) ** 2 + ((m.z - 17) / (20 if shade else 26)) ** 2 + R.uniform(-.16, .2); F.append(f); T.append(rim if l < .3 and not shade and R.random() < .5 else tone if l < (.62 if shade else .5) and j > 2 else 'deep' if R.random() < .6 else 'navy')
+                    l = ((m.x - 1 - (0 if shade else (m.z - 17) * .3)) / (17 if shade else 13)) ** 2 + ((m.z - 17) / (20 if shade else 26)) ** 2 + R.uniform(-.16, .2); F.append(f); T.append(rim if l < .3 and not shade and R.random() < .5 else ('core' if shade else tone) if l < (.62 if shade else .5) and j > 2 else 'deep' if R.random() < .6 else 'navy')
         if F: add(T, V, F, False, M, flip=False)
     if shade:
         q = at(0, 0, 3, s=(.86, .9, .84)); lit(shade, M @ at(0, -2.4) @ q); lit(shade, M @ at(0, 1.4) @ q, .5, 'vglow' if warm else 'glow2')
+        for e in EYES.get(shade, ()):
+            hull('vglow' if warm else 'glow2', [(e[0] + a * .9, e[1] + y, e[2] + c * .6) for a, c in ((-1, -.4), (0, 1), (1, .4), (0, -1)) for y in (-.5, .5)], M @ at(0, -2.4) @ q)
 
     def ribbon(P, W, m='light', k=1.012):
         """a strip over the shell through (edge, height) points"""
@@ -425,7 +439,7 @@ def heart():
         P = [pt(c * 1.4 + .3, 2.1, 1.0)]; t, i, a = c * 1.4 + .3, 2.1 + R.uniform(-.4, .4), R.uniform(0, 6.28); P = []; W = []
         for s in range(6):
             P.append(pt(t, i, 1.015)); W.append((.1, .42, .3, .34, .18, .02)[s]); a += R.uniform(-.7, .7); t += math.cos(a) * .24; i += math.sin(a) * .34
-        tube('edge', P, W, 3, False, caps=False); d = (P[3] - P[2]).cross(P[2] - Vector((0, 0, 32))).normalized(); tube('edge', [P[2], P[2] + d * 1.6 + (P[3] - P[2]) * .3, P[2] + d * 2.7 + (P[3] - P[2]) * 1.2], [.24, .14, .02], 3, False, caps=False)
+        tube('vhot', P, W, 3, False, caps=False); d = (P[3] - P[2]).cross(P[2] - Vector((0, 0, 32))).normalized(); tube('vhot', [P[2], P[2] + d * 1.6 + (P[3] - P[2]) * .3, P[2] + d * 2.7 + (P[3] - P[2]) * 1.2], [.24, .14, .02], 3, False, caps=False)
     for i in range(9):  # spokes: up and out into the dome
         a = 2 * pi * i / 9 + R.uniform(-.15, .15); c, s = math.cos(a), math.sin(a); L = R.uniform(24, 36); z = 38 + (i % 3) * 2.6
         crystal((c * L, s * L, 63 - i % 2 * 2), (c * 3.4, s * 3.4, z - 3), 2.7 if i % 2 else 1.8, 6, 300 + i, ('navy', 'deep', 'mid', 'light') if i % 3 else ('navy', 'violet', 'lilac'), base=1.35, tip=.12)
@@ -500,6 +514,20 @@ def ledge():
     for i in range(19):
         j = 1 + int(i / 19 * (n - 1)); a = Vector(V[j * 5 + 1]).lerp(Vector(V[j * 5 + 2]), .3 + .5 * (i % 2)); L = 2 + 9.5 * abs(math.sin(i * .77 + .4)) ** 1.5; r = .5 + L * .075
         lathe('edge' if i % 3 == 0 else 'mid', [(r * 1.4, a.z + 1.6), (r, a.z - .2), (r * .6, a.z - L * .6), (.03, a.z - L)], 6, at(a.x + R.uniform(-1, 1), a.y + .3, 0))
+
+
+VAULT = ((15, (60.0, 58.3, 56.5, 53.3, 50.2, 45.4, 41.7, 30.7)), (55, (60.0, 58.3, 55.9, 52.3, 48.8, 44.0, 38.0, 27.0)), (92, (60.2, 58.9, 56.8, 54.1, 51.4, 48.4, 46.1, 35.1)), (128, (60.0, 58.4, 55.9, 52.9, 49.5, 46.0, 39.3, 28.3)), (165, (60.0, 58.6, 56.9, 54.1, 51.2, 49.0, 44.2, 33.2)), (200, (59.9, 58.7, 56.4, 53.3, 50.8, 48.2, 45.7, 34.7)), (232, (59.9, 58.3, 55.6, 52.4, 48.9, 45.1, 39.1, 28.1)), (268, (60.2, 58.9, 56.9, 54.1, 51.3, 47.6, 42.5, 31.5)), (305, (60.1, 58.5, 56.3, 52.9, 49.7, 44.5, 40.0, 29.0)))
+
+
+def vault():
+    """the vault of the Crystal Hall: nine ribs of the cave's rock from the wall to a ring round the heart's roots, half sunk in the ceiling (its heights by bearing: VAULT); origin = the floor under the heart"""
+    R = random.Random(31); D = (12, 24, 36, 48, 58, 68, 77, 87)
+    for a, H in VAULT:
+        t = math.radians(a); c, n = math.cos(t), math.sin(t); P = []
+        for i, (d, h) in enumerate(zip(D, H)):
+            j = R.uniform(-1.6, 1.6) * (0 < i < 7); P.append((c * d - n * j, -(n * d + c * j), h + R.uniform(-.5, .5)))
+        tube('cliffr', P, [2.2, 2.4, 2.6, 2.9, 3.2, 3.6, 4.2, 5.0], 5, False, None, caps=False, twist=R.uniform(-.2, .2))
+    tube('cliffr', [(math.cos(2 * pi * i / 9) * 12.6, math.sin(2 * pi * i / 9) * 12.6, 59.6 + R.uniform(-.5, .5)) for i in range(10)], [2.8 + .5 * (i % 2) for i in range(10)], 5, False, caps=False)
 
 
 def mouth():
@@ -1252,7 +1280,7 @@ MODELS = {
     'icicles': icicles, 'ledge': ledge, 'mouth': mouth, 'mouth_02': mouth2, 'strata': strata, 'cradle': cradle, 'gnawed': gnawed, 'prow': prow, 'scales': scales, 'slit': slit, 'stumps': stumps, 'cliff': lambda: cliff(1), 'cliff_02': lambda: cliff(4),
     'ribs': ribs, 'ribs_02': lambda: ribs(1), 'spine': spine, 'skull': skull, 'wing': wing, 'nest': nest, 'nest_02': nest2, 'burrow': burrow, 'shells': shells, 'shedskin': shedskin,
     'organ': organ, 'pipes': pipes, 'hoard': hoard, 'warden': warden, 'spill': spill, 'treasure': treasure, 'sleeper': sleeper, 'slashes': slashes, 'claws': claws,
-    'floes': floes, 'crack': crack, 'prints': prints, 'lantern': lantern,
+    'vault': vault, 'floes': floes, 'crack': crack, 'prints': prints, 'lantern': lantern,
 }
 
 

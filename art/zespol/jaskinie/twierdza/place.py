@@ -50,9 +50,11 @@ put('lantern', -280, 21.5, S + 30, 1.1, [((1.8, -1, 7), WARM, 34, 2.4)])
 ring('crest', 1, 33.6, 56); put('truss', -268, 0, 90, [.8, 1, .97]); put('truss', -238, 0, 90, [.8, 1, .97]); hang(-280, -14, .8)
 
 # 2 the Giants' Breach ----------------------------------------------------------------------------------------------
-ring('wave', 2, 45, 83, lights=[((-12, -23, 17), TEAL, 40, 3.0), ((-6, -44, 30), COLD, 40, 3.2)])
-put('bonfire', -118.5, 145.5, S + 22, 1, [((0, -7, 9), FIRE, 40, 4.0)]); light(-105, 8, 123, FIRE, 40, 5.0); put('lean', -162.5, 156, S - 4, .97); put('seat', -185, 125, W + 8, 1.05)
-put('curtain', -174, 18.5, N, [1, 1, 1.1]); put('curtain', -88, 18.5, N, [1.0, 1, 1.1]); put('curtainx', -57.8, 70, E, [.76, 1, 1.12]); put('curtainb', -192.5, 73, W, [.95, 1, 1.12]); light(-150, 11, 137, FIRE, 40, 2.6)
+ring('wave', 2, 45, 83, lights=[((-14, -26, 38), TEAL, 40, 3.0)])
+put('gapwall', -59.5, 19.8, E)  # the slot between the halls 2 and 3, over the gate
+light(-82, 15, 46, COLD, 40, 3.2); light(-128, 14, 41, COLD, 40, 2.6)  # the walls and the two gates at the left of the way in
+put('bonfire', -118.5, 145.5, S + 22, 1, [((0, -7, 9), '#FF9A52', 40, 4.0)]); put('lean', -162.5, 156, S - 4, .97); put('seat', -185, 125, W + 8, 1.05)
+put('curtain', -174, 18.5, N, [1, 1, 1.1]); put('curtain', -88, 18.5, N, [1.0, 1, 1.1]); put('curtainx', -57.8, 70, E, [.76, 1, 1.12]); put('curtainb', -192.5, 73, W, [.95, 1, 1.12]); light(-141, 13, 126, '#FFB88C', 40, 3.0)
 
 # 3 the Courtyard under the Glacier ---------------------------------------------------------------------------------
 X, Z = R[3]['x'], R[3]['z']
@@ -91,14 +93,14 @@ put('armourstand', 152, 186, S - 35, 1.2, y=2)
 
 # the passages: a gate at each end ----------------------------------------------------------------------------------
 gate('gate', 1, 2, 56); gate('gatex', 2, 1, 85); gate('gate', 2, 3, 86); gate('gatex', 3, 2, 72); gate('gate', 3, 4, 71, s=[1.05, 1, 1]); gate('gate', 4, 3, 64, s=[1.05, 1, 1.05]); gate('gatex', 3, 5, 73); gate('gate', 5, 3, 78, s=[.95, 1, 1])
-gate('gatex', 2, 5, 70); gate('gate', 5, 2, 66); gate('gate', 4, 6, 79); gate('gatex', 6, 4, 64, y=2)
+gate('gatex', 2, 5, 67); gate('gate', 5, 2, 66); gate('gate', 4, 6, 79); gate('gatex', 6, 4, 64, y=2)
 
 for a, b, d in ((3, 4, 71), (2, 3, 86), (4, 6, 79)):
     gate('crest', a, b, d)
 # paved ways from the thresholds, drifts at the feet of the walls, frozen melt that ran out from under them
 for x, z, t, k in ((-141.6, -58, 4, 1.05), (-146.2, -108.5, 4, 1.07), (-262, 0, 90, 1), (131, -27.5, 80, .62)):
     put('lane', x, z, t, [1, k, 1], y=2 if x > 200 else 0)
-for g, x, z, t, k in (('b', -252, -33, N, .72), ('', -254, 33.5, S, .8), ('', -174, 21.5, N, .8), ('b', -88, 21.5, N, .7), ('c', -61, 78, E, .8), ('b', 146, 36, S, .7), ('c', 158, -108, N, .9), ('', -186, -31, S, .8), ('c', -101, -31.5, S, 1.0),
+for g, x, z, t, k in (('b', -252, -33, N, .72), ('', -254, 33.5, S, .8), ('', -174, 21.5, N, .8), ('b', -88, 21.5, N, .7), ('b', 146, 36, S, .7), ('c', 158, -108, N, .9), ('', -186, -31, S, .8), ('c', -101, -31.5, S, 1.0),
                       ('c', 145, 107, W, .9), ('', 250, 77, N, .8), ('c', 281, 111, E, .8)):
     put('snowfield' + g, x, z, t, [k, 1, 1], y=2 if z > 70 and x > 130 else 0)
 for b_, d_, k in ((180, 61, .42), (90, 61, .6), (52, 60, .4)):
@@ -127,7 +129,7 @@ OUTWARD = {('portgate', -290, 0): 3, ('curtainx', -252, -36): 1, ('curtain', -20
            ('arcadex', 26, -67): 1, ('oathsword', 175, -114): 1, ('standards', 219, -107): 1, ('rack', -84, -86): 3,
            ('standards', -204, -152): 2, ('fallen', 213, 197): 3, ('gate', -203, 31): 2, ('crest', -203, 31): 2, ('gatex', -51, 33): 1,
            ('gatex', -55, -40): 1, ('gate', -79, -53): 1, ('pier', -79, -53): 1, ('gate', -140, -24): 1, ('gatex', 199, 69): 2,
-           ('snowfieldc', -61, 78): 1, ('snowfieldc', 158, -108): 3, ('snowfieldc', 145, 107): 1, ('brow', 176, -108): 1}
+           ('snowfieldc', 158, -108): 3, ('snowfieldc', 145, 107): 1, ('brow', 176, -108): 1}
 for e in OUT:
     k = (e['glb'].split('cave_hold_')[1][:-7], round(e['p'][0]), round(e['p'][2])) if e.get('glb') else None
     if k in OUTWARD:

@@ -4,7 +4,7 @@
 -- Scroll of the Hunt (boss loot) goes into account.autoGrind.bank and is spent only while hunting, at most
 -- Config.AutoGrind.dailySeconds per UTC day (Logic/AutoGrind). The server decides everything:
 --   * start (AutoGrind remote): time in the bank and today, no block of Logic/UseBlocks.LISTS.autoGrind, standing on a
---     hunting ground (a named area or a cave, Logic/AutoGrind.groundAt);
+--     hunting ground (a named area or a cave, Logic/AutoGrind.groundAt) with monsters within levelGap (inReach);
 --   * every Config.AutoGrind.tick s: the time spent, the stops (Logic/AutoGrind.stopReason: a block, death, no time,
 --     the daily cap, leaving the ground, a boss near, low HP, no potions, a full backpack, no kill for stuckSeconds, a
 --     manual action), the target (Logic/AutoGrind.pickTarget among the ground's ordinary monsters, set through
@@ -454,6 +454,9 @@ local function start(player: Player): (boolean, string?)
 	local area, rect, nameKey = AutoGrind.groundAt(mapId, position.X, position.Z)
 	if not area or not rect then
 		return false, "autoGrind.error.noArea"
+	end
+	if not AutoGrind.inReach(MonsterService.GroupsIn(area), character.level) then
+		return false, "autoGrind.error.level"
 	end
 	local clock = os.clock()
 	local run: Run = {

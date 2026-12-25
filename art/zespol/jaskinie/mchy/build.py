@@ -13,7 +13,7 @@ C = {
     'fern': ('#4B8A4A', 'Fabric'), 'vine': ('#2F4A2C', 'Fabric'),
     'cap': ('#174A4B', 'Sand'), 'cap2': ('#3A8069', 'Sand'), 'stem': ('#8C9C80', 'Fabric'),
     'gill': ('#1F7562', 'Neon', 1.5), 'spot': ('#63BA9C', 'Neon', 1.5), 'worm': ('#6FE0D0', 'Neon', 2.0),
-    'water': ('#5C9793', 'Ice', 0, 0.94), 'fall': ('#83B8B2', 'Ice'), 'foam': ('#9CCFC8', 'Ice'),
+    'water': ('#315753', 'Ice', 0, 0.94), 'run': ('#4C7F78', 'Ice'), 'fall': ('#5E948C', 'Ice'), 'foam': ('#92C0B8', 'Ice'),
     'sheen': ('#8FC4BC', 'Neon', .6), 'mist': ('#A9D2CA', 'SmoothPlastic', 0, 0.16), 'frost': ('#8CCBFF', 'Neon', 1.5),
     'bark': ('#4E3D2E', 'Wood'), 'bark_d': ('#2E251D', 'Wood'), 'wood_l': ('#A8845A', 'Wood'),
     'straw': ('#8E7646', 'Fabric'), 'hole': ('#0C1110', 'SmoothPlastic'), 'comb': ('#8F6326', 'Sand'),
@@ -25,7 +25,7 @@ C = {
     'lamp': ('#FFAE50', 'Neon', 2.0), 'gfire': ('#1FB457', 'Neon', 1.5), 'gfire_l': ('#4FDC78', 'Neon', 1.5),
     'rune': ('#46C878', 'Neon', 1.5),
     'silk': ('#C4D2CA', 'Fabric'), 'veil': ('#A9C4BC', 'SmoothPlastic', 0, 0.28), 'cocoon': ('#B4BFB4', 'Fabric'),
-    'turf_d': ('#22341F', 'LeafyGrass'), 'turf': ('#30502B', 'Grass'), 'turf_l': ('#456B34', 'LeafyGrass'),
+    'turf_d': ('#2C4227', 'LeafyGrass'), 'turf': ('#30502B', 'Grass'), 'turf_l': ('#456B34', 'LeafyGrass'),
     'cocoon_d': ('#8A968C', 'Fabric'), 'egg': ('#7C9E66', 'Neon', 1.5), 'back': ('#1F7F66', 'Neon', 1.5),
     }
 G = {}
@@ -377,36 +377,47 @@ def waterfall():
     def stream(cx, w0, w1, top, ph, tag=False):
         """one stream: its own drift and torn edge; the body, light tongues of uneven width on it"""
         def at_(z):
-            t = (top - z) / top; c = cx + 1.1 * math.sin(z * .13 + ph) + .7 * math.sin(z * .31 + 2 * ph); return c, (w0 + (w1 - w0) * max(0, t) ** .8) / 2 * (1 + .1 * math.sin(z * .45 + ph) + .06 * math.sin(z * 1.1))
+            t = (top - z) / top; c = cx + .6 * math.sin(z * .11 + ph) + .8 * noise.noise((z * .16, ph, 1)); return c, (w0 + (w1 - w0) * max(0, t) ** .8) / 2 * (1 + .1 * math.sin(z * .45 + ph) + .06 * math.sin(z * 1.1))
 
         def surf(x, z, off):
             back = 5 * max(0, min(1, (z - top + 3) / 3))  # it wells out of the crack
             return min(face(x + d, z + e) for d in (-1.5, 1.5) for e in (-1.2, .8)) - 1.6 - off + .28 * math.sin(x * 1.3 + ph) + back
 
-        def lane(m, u0, k0, z0, z1, off, cols, rows, ragged=0):
+        def lane(m, u0, k0, z0, z1, off, cols, rows, shape=None):
+            """shape: None = the body, torn on either side in its own way; 'run' = a thread, thin at both ends; 'foot' = thin at the top, broad below"""
             def P(u, v):
-                z = z0 + (z1 - z0) * v; c, w = at_(z); e = 2 * u - 1; p = min(1, 4 * v + .1, 5 * (1 - v) + .08) if ragged else 1
-                x = c + u0 * w + e * k0 * w * p * (1 + (.25 * math.sin(z * .6 + ph + u0 * 9) if ragged else 0)) + (0 if ragged else .35 * math.sin(z * .55 + e * 2 + ph) * abs(e))
-                return x, surf(x, z, off) - (0 if ragged else -.5 * e * e), z
+                z = z0 + (z1 - z0) * v; c, w = at_(z); e = 2 * u - 1
+                if shape:
+                    p = min(1, 3 * v + .05, 3 * (1 - v) + .05) if shape == 'run' else .06 + .94 * v ** .8
+                    d = 1 + .7 * noise.noise((z * .35, u0 * 9 + ph, e * 3)); x = c + (u0 + .05 * noise.noise((z * .2, u0 * 7, ph))) * w + e * k0 * w * p * d
+                else:
+                    x = c + e * k0 * w + abs(e) ** 3 * (2.2 * noise.noise((z * .42, e * 4, ph)) + 1.1 * noise.noise((z * 1.3, e * 4, ph + 5)))
+                return x, surf(x, z, off) - (0 if shape else -.5 * e * e), z
             sheet(m, P, cols, rows, both=False, flip=True)
-        lane('water', 0, 1, top, -2.5, 0, max(3, round(w1 / 2)), 24)
-        n = max(1, round(w1 / 5))
-        for k in range(n + 1):  # lighter tongues: some the whole way, some from a lip only
-            u = -.72 + 1.44 * (k + q.uniform(.25, .75)) / (n + 1); z0 = top - .4 if k % 2 == 0 else q.uniform(16, 40); z1 = -2 if k % 3 != 1 else z0 - q.uniform(16, 26)
-            lane('foam', u, q.uniform(.12, .3) if n > 1 else .34, z0, max(-2, z1), .4, 2, 14 if z0 - z1 > 30 else 9, 1)
-        for h in lips(cx)[:2 if w1 > 10 else 1]:  # white water where it breaks, torn below the lip
-            c, w = at_(h); m = max(2, round(w * .8))
+        lane('water', 0, 1, top, -2.5, 0, max(3, round(w1 / 2)), 30)
+        n = max(3, round(w1 / 1.7))
+        for k in range(n):  # mid-tone threads of every length: the drawing of running water
+            u = -.86 + 1.72 * (k + q.uniform(.15, .85)) / n; z0 = q.uniform(26, top - 1) if k % 3 else top - 1; z1 = z0 - q.uniform(12, 34)
+            lane('run', u, q.uniform(.5, 1.25) / (w1 / 2), z0, max(-1.5, z1), .35, 1, 9 if z0 - z1 > 20 else 6, 'run')
+            if k % 2 == 0:
+                lane('run', u + q.uniform(-.1, .1), q.uniform(.6, 1.2) / (w1 / 2), q.uniform(13, 22), -1.5, .4, 1, 6, 'run')
+        for k in range(m := max(3, round(w1 / 1.6))):  # the foot of the fall turns white, in tongues of uneven height
+            u = -.92 + 1.84 * (k + q.uniform(.25, .75)) / m
+            lane('foam', u, q.uniform(.9, 1.5) / (w1 / 2), q.uniform(4, 10) + (4 if k % 3 == 1 else 0), -2, .75, 1, 5, 'foot')
+        for h in lips(cx)[:2 if w1 > 10 else 1]:  # a little white where it breaks over a lip
+            c, w = at_(h); m = max(2, round(w * .55))
             for k in range(m):
-                dz = q.uniform(-1.5, 1.2); x0 = c - w + 2 * w * (k + q.uniform(.2, .8)) / m; L = q.uniform(2.5, 10); b = q.uniform(.4, 1.0)
-                sheet('foam', lambda a, v: (x0 + (2 * a - 1) * b * (1 - v) ** .7 + .2 * math.sin(v * 5 + k), surf(x0, h + dz - L * v, .75), h + dz - L * v), 1, 4, both=False, flip=True)
+                dz = q.uniform(-1.5, 1.2); x0 = c - w * .9 + 1.8 * w * (k + q.uniform(.1, .9)) / m; L = q.uniform(2, 6); b = q.uniform(.3, .7)
+                sheet('foam' if k % 2 else 'run', lambda a, v: (x0 + (2 * a - 1) * b * (1 - v) ** .7 + .2 * math.sin(v * 5 + k), surf(x0, h + dz - L * v, .75), h + dz - L * v), 1, 3, both=False, flip=True)
         c, w = at_(0)
         for k in range(round(w * 1.6) + 3):  # foam on the lake at its foot
             x = c + q.uniform(-1.25, 1.25) * w; d = q.random() ** 1.5; ball('foam', (x, face(x, 0) - 3 - d * 6, .72), (q.uniform(.8, 1.9) * (1.2 - .6 * d), q.uniform(.6, 1.3), q.uniform(.35, .9) * (1.1 - d)), 6, 2)
         return at_
     stream(-7, 11, 17.5, 55, 0); stream(12.5, 7.5, 11.5, 54, 2.1); stream(-20.6, 3.6, 5.6, 53.5, 4.4)
-    # the last drop of the great stream; the game lets water run down this mesh alone (TownFx "waterfall")
+    # the last drop of the great stream; the game lets water run down this mesh alone (TownFx "waterfall"):
+    # a narrow one, its beams cover the mesh's whole box and a broad one stood there as a white square (R07)
     x = -7; y = min(face(x + d, 1) for d in (-4, 0, 4)) - 2.6; rock('rock', (23.6, face(23.6, 0) - 1.9, 12), (3, 2.6, 4), 77, 12, 'moss')
-    sheet('fall', lambda u, v: (x + (u - .5) * (6.4 + 5 * v ** .7) + .5 * math.sin(v * 5) + .35 * math.sin(v * 9 + 5 * u), y - .7 * math.sin(u * pi) - .8 * v, 12.6 - 14 * v + (3.2 * math.sin(u * pi) + 1.1 * math.sin(u * 14)) * (1 - v)), 8, 8, both=False, flip=True)
+    sheet('fall', lambda u, v: (x + 1 + (u - .5) * (1.6 + 1.6 * v ** .7) + .3 * math.sin(v * 5), y - .4 * math.sin(u * pi) - .8 * v, 13.5 - 15 * v + 2.2 * math.sin(u * pi) * (1 - v)), 3, 8, both=False, flip=True)
     # light thrown back by the lake: broken streaks before every stream, wide by the foam, thin and short towards the shore
     for cx, w, n in ((-7, 11, 34), (12.5, 7.5, 20), (-20.6, 4, 9)):
         for k in range(n):

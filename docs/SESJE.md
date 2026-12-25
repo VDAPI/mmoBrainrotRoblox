@@ -18776,7 +18776,23 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Lagi, 2026-12-25: praca bez potrzeby (profil jaskini na 815)
 - `Animation/ExternalTime` w paczce Fusion (pilnuje `tests/fusionpatch.spec`), `ClothController`, `TownFxController`, `TargetController.hoverStep`, `UI/HudAnchors`. Bez pomiaru w Studio.
 
+## Miasto R37 (2026-12-25): latarnie w dzień, okna w nocy
+- `TownGen/Structures.lamps`: szybka modelu latarni ulicznej dostaje znacznik lampy (`fx` slotu `prop:lamp`), więc w dzień gaśnie jak inne lampy (dotąd świeciła całą dobę). Test w `lotpads.spec`.
+- Okna nocą `#F06A5A` (`Data/MapLooks.windows`): na kadrze 818 poprzedni kolor wychodził żółty (243, 192, 49).
 ## Lagi, 2026-12-25: wyciek przy streamingu
 - `Util/Streamed` (`tests/streamed.spec`), `QuestAnchorController`, `BossGateController`, `FieldWatchController`, `NpcAnimController`, `GatherController`, `TownFxController`. Bez Studio.
 - Po pomiarze b4d0fb1e: `Animation/ExternalTime` i `Stopwatch` (paczka Fusion), `TownFxController.animateGlimmer`, `AnimationController.step` (`REST_EVERY`). Bez pomiaru w Studio.
 - Po pomiarze cbef36f6: woda, wodospad, piana i lawospad w `TownFxController` wracają do ruchu po ponownym wejściu części w streaming (`tests/townfx.spec`); sonda ognia bram `tools/diag/gate_fire.luau`.
+- Samodzielne Łowy: odmowa startu z komunikatem na łowisku o zbyt odległym poziomie (`AutoGrind.inReach`, `MonsterService.GroupsIn` z poziomami, `tests/autogrind.spec`); sonda `tools/diag/hunt_check.luau`.
+
+## 2026-12-25 postac R19: trzy rzędy wierzchowców w grze
+- `art/mounts/gear` (3 pliki), `tools/mountgear` (`kon_laki.py`, `lew_slonce.py`, `gryf_niebo.py`, bazy lwa i gryfa), `Data/Cosmetics` (zieleń Barw
+  Łąk), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`. Paczka: `garderoba/do_importu/R19-laki-slonce-niebo`. Bez Studio.
+
+## Jaskinie R07 (2026-12-25): sześć sal po zrzutach z wersji 822
+- Kominy (Leże), Kryształowa Hala (Serce), Krąg Rytuału (Kurhan), Wielka Kuźnia, Omszała Grota (Mchy), Wyłom (Twierdza): opisy w
+  `art/zespol/jaskinie/<folder>/WPISY.md`. Serce i Kuźnia mają nowe światło całej jaskini, Serce teren bez pasów Salt. Bez Studio.
+- `/tpcave <jaskinia> <sala>` w progu sali: `CavePlan.threshold`, `Admin/Terrain`, test w `caveplan.spec`.
+## Chwyt broni w dłoni (2026-12-25)
+- `Logic/HandFit`, `Logic/TwoHands`, `Util/ArmFrames` (nowe), `Data/WeaponLooks` (`MOUNTS`, `REST_POSES`, `hold`), `Data/CharacterLife` (postawy, `SHIELD`), `Util/WeaponBuild`, `AnimationController`, `PreviewRig`, posągi, kilof, wędka. Test `handfit.spec`.
+- Obrazki wszystkich typów broni i umiejętności bez Studio: `tools/anim/grip/dump.luau` i `sheet.py`. Bez Studio.

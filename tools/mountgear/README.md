@@ -30,7 +30,16 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
 - `qa_ride.luau`: runs the game's own QuadMotion on the mount's rest rig and prints the bone turns per frame.
 - `kon_baza.py`: **the ready base of every horse set**: the horse's shells, saddle, girth, stirrups, flank plate, their
   weights and styles (`HorseSet`, `base_styles`, `lay_tooled`, `run`). Do not copy or re-measure any of it.
+- `lew_baza.py`: the same for the lion; `lew_pustynny.py` (desert) and `lew_slonce.py` (temple guardian, sunburst of blades) sit on it.
+  Pieces that `share` a canvas take the size of the first one added: build the big ones first.
+  `fitted(baked, frames)` = a set's last corrections after the fit (`SunLion.rise_over`: a plate that no pose lets the leather under it over),
+  `finish(paths)` = of the maps (one metal for everything painted gold). Dents wider than 0.1 with a weak relief read as metal, fine grain as wood.
 - `kon_kupiec.py`: the merchant's set on that base, without armour (a rug and a saddlebag hide the old stirrups).
+- `kon_laki.py`: the meadow set (herb panniers, flower wreath) on that base and the merchant's cloth. Take from it: `ClothMap` + `lay_border`
+  (an embroidered border drawn once and laid at true size along a cloth's real edge: it cannot stretch round the stirrup), solid flower
+  heads (`head`; no cap in the middle, a cap's fan smears one row of the texture), ribbons with two sides (`strip`, `bow`).
+  Also `disc_uv` + `lay_umbel` / `lay_poppy` / `lay_cornflower` (a flower's picture is a square seen from above, `p.disc` = x, y of every
+  point: no rows, three times the pixels of a wound strip), `lay_wicker` (stakes and withies), `lay_linen`, `lay_twine`, `lay_stalks`.
 - `kon_pogromca.py`: the dragonslayer set on that base; the pattern of a signature. A new species needs its own shells (axes
   and angle ranges in `HorseSet.__init__`).
 
@@ -198,7 +207,7 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
 
 ### Griffin sets (base `gryf_baza.py`, boards `gryf_board.py`, first set `gryf_zloty.py`)
 
-      python -I gryf_zloty.py --variant v4 --out DIR [--prev OLD.glb] [--only tris | measure | check,sheet,gaps,close,rider,player,before,capes,icon] [--fast]
+      python -I gryf_zloty.py --variant v4 --out DIR [--prev OLD.glb] [--only tris | measure | check,sheet,gaps,gallop,close,rider,player,before,capes,icon] [--fast]
 
 The facts of the animal are in the head of `gryf_baza.py`; the stirrups, buckles, discs and tassels come from `lew_baza.py`.
 1. **The wings are the only place that a cape never hides** (|x| 1.5-2.1): a set's signature belongs there. `sheaths` slides a straight
@@ -223,3 +232,13 @@ The facts of the animal are in the head of `gryf_baza.py`; the stirrups, buckles
 5. The game does not move the wings today; `lot_gora`, `lot_dol`, `szybowanie` are made-up poses that prove they could.
 6. The next set: subclass `GriffinSet`, own `signature`, override `cantle`, `cloth`, the flap `figure`, colours; other feathers may be dressed
    by other `FEATHERS`. Taken by Zloty Gryf: blades and hoops on the wings, crown, gilt feathers over crimson velvet.
+7. Light sets (`gryf_niebo.py`): the coat of the foreleg folds up right behind the shoulder pad in a gallop and tears any skin or cloth laid
+   on it (v1). What hides it is one stiff leaf under the pad (`LEAF`), half on the leg, half on the straps, that runs back to z -0.86 at |x| 1.14-1.17
+   (measured: the lump in the leaf's own frame, all poses); `ARMPIT` then keeps only the strip behind it. A navy set may calm the gusset
+   (`GUSSET_K` 30: the old harness under it is just as blue). `STRAP_CUT`: below that height the loose end of the animal's own girth strap wears
+   the coat's colour; it cannot be shortened, it is part of the animal's mesh. It turns inside out in galop1-3, so that skin has an
+   inner side (`two_sided`: the boards draw it solid). `CANTLE`, `BOSS`: rise, lean and boss of the rear bow; over 0.44 / 3 it
+   comes through Straznik Lasu's cloak. What stands behind the saddle past every cape:
+   from |x| 1.3, y 3.15, z 1.45 outward and back; cloth there hangs on the croup, its end up to 0.45 on `Tail_1`. Metal on the white wings must be
+   dark (#6C7A88), pale silver vanishes. Pieces that unfold with a leg get
+   `no_ao`. Taken by Gryf Niebios: hip pennants, vanes on the wing's front edge, crescent, swift on the flap, wind rose.
