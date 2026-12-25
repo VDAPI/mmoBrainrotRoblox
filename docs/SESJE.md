@@ -18865,3 +18865,12 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `Data/Keybinds`, `UI/Keybinds.shiftHeld` (cel, przeciąganie), `StatService` (Shift Lock wyłączony), `MovementController` (utrata okna kończy sprint), `keybinds.spec`, dane wiki. Bez Studio.
 
 - Nowe rodzaje `shoreCrab` i `smuggler`: statystyki, łup, opis, styl ruchu `crab`. Krab jest wyłączony, dopóki nie ma modelu (Zatoka: ropuchy 60%, kruki 40%). Bez Studio.
+
+## Postać w ramce gracza (2026-12-25)
+- `UI/Screens/Hud/Bust.luau` (popiersie na manekinie serwera, kadr od ramion po czubek nakrycia głowy), `Hud/Portrait` (znaczek klasy), `UI/Components/OwnFigure.luau` (kopia postaci wycięta z `GearPreview`). Bez Studio.
+
+## „Idź do” po ścieżkach (2026-12-25)
+- `Logic/RoadNet`: jeden graf z danych (ulice, mosty, bramy, `Data/Areas` i `Data/Lands` `roads`, `Data/WorldWays`), Dijkstra od celu, skróty A* na siatce 10 studów. `Logic/MapRoute` tnie trasę na mapy i portale. Nowa droga w danych działa bez zmian w kodzie.
+- `NavController`: plan trasy raz na cel (w kawałkach po 3 ms), marsz od zakrętu do zakrętu; zakręt nie do przejścia jest pomijany, potem nowy plan, dopiero potem „nie mogę dojść”. `AutoGrindController`: ta sama ścieżka co przewodnik i wychodzenie z zacięcia (`WalkStall`).
+- Testy: `roadnet.spec` (NPC, jaskinie, łowiska: trasa między wszystkimi w krainie). Bez Studio.
+- Braki w danych dróg (trasa idzie tam na przełaj): od wylotu Wilczego Wąwozu (−440, −1212) i Ścieżki Przemytników (392, −1160) do dróg Mrocznego Boru, od Starej Sztolni (2400, −1360) do dróg Pustkowi.

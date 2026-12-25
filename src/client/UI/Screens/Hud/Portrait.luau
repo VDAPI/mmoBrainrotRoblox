@@ -1,6 +1,6 @@
 --!strict
 -- The HUD's portrait (HUD R02 postac, audit hud.postac P1-P5; cut out of Hud/init by package uklad): a forged medallion
--- with the class emblem and the level plate, the PvP shield on its top left, and behind it an iron wedge with the name
+-- with the character's bust (owner 2026-12-25, Hud/Bust; the class emblem is a badge) and the level plate, the PvP shield on its top left, and behind it an iron wedge with the name
 -- (a VIP plaque after it) and the bars. Drawn at PC's portrait size (Logic/HudZones.FRAME_PC.portrait, 300 x
 -- 94 on PC, about 85% of the mock-up) instead of a 340 x 110 tile under a UIScale; a phone and a tablet scale it to
 -- their place.
@@ -23,6 +23,7 @@ local Workspace = game:GetService("Workspace")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Bar = require(script.Parent.Parent.Parent.Components.Bar)
+local Bust = require(script.Parent.Bust)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Config = require(ReplicatedStorage.Shared.Config)
 local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
@@ -58,6 +59,7 @@ local PORTRAIT = HudZones.FRAME_PC.portrait
 -- before the wedge's arrow (`wedge.cut`: the px of the atlas wedge kept for the body, before its brass mark).
 local P = table.freeze({
 	medallion = { x = 47, y = 47, tile = 49 },
+	badge = { x = 78, y = 16, side = 22 }, -- the class emblem on the ring's upper right (PvP, Auto, level: the others)
 	level = { x = 40, y = 85, h = 18, min = 44, pad = 18 },
 	pvp = { x = 0, y = 0, side = 32, w = 24, h = 28 },
 	wedge = { x = 52, h = 82, cut = 200, edge = 2, rivet = 13 },
@@ -685,6 +687,50 @@ local function nameRow(scope: Scope): Instance
 	})
 end
 
+-- The class emblem (S119) once loaded, its glyph otherwise.
+local function classEmblem(scope: Scope, class: Fusion.Computed<Classes.ClassDef?>, props: { [string]: any }): Instance
+	props.Key = scope:Computed(function(use): string?
+		local c = use(class)
+		return if c then UiArt.classEmblem(c.id) else nil
+	end)
+	props.Glyph = scope:Computed(function(use): string
+		local c = use(class)
+		return if c then c.icon else ""
+	end)
+	props.GlyphColor = scope:Computed(function(use): Color3
+		local c = use(class)
+		return if c then Theme.tint(c.color) else Theme.Brass.Bright
+	end)
+	return ArtIcon(scope, props :: any)
+end
+
+-- The class's small badge on the ring while the medallion shows the character itself.
+local function classBadge(
+	scope: Scope,
+	class: Fusion.Computed<Classes.ClassDef?>,
+	color: Fusion.Computed<Color3>,
+	visible: Fusion.Value<boolean>
+): Instance
+	return scope:New("Frame")({
+		Name = "ClassBadge",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(P.badge.x, P.badge.y),
+		Size = UDim2.fromOffset(P.badge.side, P.badge.side),
+		BackgroundColor3 = Theme.Iron.Sunken,
+		Visible = visible,
+		ZIndex = 5,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			scope:New("UIStroke")({ Thickness = Theme.Stroke.Normal, Color = color }),
+			classEmblem(scope, class, {
+				ImageScale = 0.9,
+				Size = UDim2.fromScale(1, 1),
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Tiny },
+			}),
+		},
+	})
+end
+
 export type Props = {
 	ShowModal: ((spec: any) -> ())?, -- pvp_ochrona P2: the novice shield's question
 	OpenPet: (() -> ())?, -- the pet ring's click (the pet window)
@@ -698,6 +744,11 @@ local function Portrait(scope: Scope, props: Props?): Instance
 	local class = scope:Computed(function(use): Classes.ClassDef?
 		return Classes.get(use(classId) or "")
 	end)
+	local classColor = scope:Computed(function(use): Color3
+		local c = use(class)
+		return if c then Theme.tint(c.color) else Theme.Brass.Bright
+	end)
+	local bustShown = scope:Value(false)
 	local low = lowHpPulse(scope, hp, maxHp)
 	-- walka-E: only the class's own resource (a class has mana or energy, never both)
 	local energyClass = scope:Computed(function(use): boolean
@@ -785,7 +836,7 @@ local function Portrait(scope: Scope, props: Props?): Instance
 				}),
 				4
 			),
-			-- P1 / S123: the medallion: the class emblem in the iron ring; a frame cosmetic replaces the ring
+			-- P1 / S123: the medallion: the character's bust in the iron ring; a frame cosmetic replaces the ring
 			-- (Components/PortraitFrame)
 			z(
 				PortraitFrame(scope, {
@@ -796,32 +847,24 @@ local function Portrait(scope: Scope, props: Props?): Instance
 					FrameId = State.Value({ "account", "cosmetics", "equipped", "frame" }),
 					Ring = true,
 					Warn = low,
-					ClassColor = scope:Computed(function(use): Color3
-						local c = use(class)
-						return if c then Theme.tint(c.color) else Theme.Brass.Bright
-					end),
-					-- S119: the class emblem (medallion) once loaded, the glyph otherwise.
-					Content = ArtIcon(scope, {
-						Key = scope:Computed(function(use): string?
-							local c = use(class)
-							return if c then UiArt.classEmblem(c.id) else nil
-						end),
-						Glyph = scope:Computed(function(use): string
-							local c = use(class)
-							return if c then c.icon else ""
-						end),
-						GlyphColor = scope:Computed(function(use): Color3
-							local c = use(class)
-							return if c then Theme.tint(c.color) else Theme.Brass.Bright
-						end),
-						ImageScale = 0.86,
-						Size = UDim2.fromScale(1, 1),
-						Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Large },
-					}),
+					ClassColor = classColor,
+					-- the emblem stands in until the bust is there
+					Content = {
+						classEmblem(scope, class, {
+							Visible = scope:Computed(function(use): boolean
+								return not use(bustShown)
+							end),
+							ImageScale = 0.86,
+							Size = UDim2.fromScale(1, 1),
+							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Large },
+						}),
+						Bust(scope, { Shown = bustShown, ClassColor = classColor }),
+					},
 				}),
 				4
 			),
 			levelPlate(scope, level),
+			classBadge(scope, class, classColor, bustShown),
 			pvpSwitch(scope, props and props.ShowModal),
 			-- owner 2026-12-15 (pets variant A): the pet's PD ring at the right end of the name row
 			PetRing(scope, {
