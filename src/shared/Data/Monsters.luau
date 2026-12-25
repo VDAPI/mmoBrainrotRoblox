@@ -435,6 +435,7 @@ kind("ashVulture", 3, false, 50, 56, {
 kind("fireImp", 3, false, 55, 61, {
 	family = "elemental",
 	hpMul = 0.8,
+	rewardMul = 1.02,
 	atkMul = 0.9,
 	attack = "ranged",
 	damageKind = "magic",
@@ -456,6 +457,16 @@ kind("desertMummy", 3, false, 66, 70, {
 	hpMul = 1.15,
 	speed = 0.9,
 	ability = "boneNova",
+})
+kind("tombScarab", 3, false, 60, 70, {
+	family = "beast",
+	hpMul = 1.3,
+	defMul = 1.6,
+	speed = 0.8,
+	rewardMul = 1.2, -- its shell is outside kindReward; check with tools/balance_report
+	moveSpeed = 9,
+	ability = "slam",
+	size = 0.77,
 })
 
 -- Region 4: Frostpeak (70–100) / Glacier Heart (90–100)
@@ -560,6 +571,16 @@ kind("frozenKnight", 4, false, 83, 100, { -- S94: 83-100 (Frozen Hold from 83, I
 	element = "ice",
 	ability = "cleave",
 	size = 1.1,
+})
+kind("iceWraith", 4, false, 85, 100, {
+	family = "undead",
+	defence = "warded",
+	hpMul = 0.95,
+	damageKind = "magic",
+	element = "ice",
+	moveSpeed = 13,
+	ability = "frostNova",
+	size = 0.77,
 })
 kind("frostWyrm", 4, false, 95, 100, {
 	family = "dragon",

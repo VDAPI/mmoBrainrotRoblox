@@ -1252,6 +1252,7 @@ local LANDMARK_BY_KIND: { [string]: string } = {
 	fireImp = "ruins",
 	desertScorpion = "wagon",
 	desertMummy = "graveyard",
+	tombScarab = "graveyard",
 	wyvern = "nest",
 	basilisk = "ruins",
 	iceWolf = "nest",
@@ -1263,6 +1264,7 @@ local LANDMARK_BY_KIND: { [string]: string } = {
 	iceMammoth = "camp",
 	dragonspawn = "ruins",
 	frozenKnight = "watchtower",
+	iceWraith = "graveyard",
 	frostWyrm = "ruins",
 }
 

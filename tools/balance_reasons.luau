@@ -14215,6 +14215,18 @@ do
 	add("Monsters:byId.gargoyle.*", stone)
 	add("LootTables:byId.gargoyle.*", stone)
 	add("Monsters:byId.bloodBat.*", stone)
+	local scarab =
+		"new kind of the dunes and the desert tombs (UKLAD-POTWOROW, 60-70): a slow armoured beetle beside the scorpion and the mummy, the tombs' existing parts"
+	add("Monsters:byId.tombScarab.*", scarab)
+	add("LootTables:byId.tombScarab.*", scarab)
+	add(
+		"Monsters:byId.fireImp.*",
+		"EXP +2 %: the armoured scarab lowered the Wastes' average HP per EXP, the caster stays within 1.25 of it"
+	)
+	local wraith =
+		"new kind of the Ice Watch (UKLAD-POTWOROW, 85-100): the keep's warden beside the frozen knights, warded against magic, the ground's existing parts"
+	add("Monsters:byId.iceWraith.*", wraith)
+	add("LootTables:byId.iceWraith.*", wraith)
 	for _, id in { "forestWraith", "specter", "necromancer", "marshWitch" } do
 		add(
 			`Monsters:byId.{id}.*`,

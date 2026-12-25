@@ -60,10 +60,6 @@ local function turned(a: { number }, angle: number, v: { number }): { number }
 end
 
 T.describe("Tomb scarab", function()
-	T.it("is not in the game yet", function()
-		T.expect(Monsters.get("tombScarab") == nil).toBe(true)
-	end)
-
 	T.it("maps every bone of the model once: six legs in two tripods, each ending at its foot", function()
 		local skel = scarab().skel
 		local rig = skel.rig

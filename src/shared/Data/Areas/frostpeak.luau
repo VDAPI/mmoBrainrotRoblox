@@ -438,7 +438,8 @@ local data: Types.MapAreas = {
 			id = "frostpeak_icewatch",
 			nameKey = "area.frostpeak_icewatch",
 			lv = { 88, 100 }, -- S94: to 100 (a second hunting ground on 96-100)
-			kinds = { "frozenKnight", "iceElemental" },
+			kinds = { "frozenKnight", "iceWraith", "iceElemental" },
+			mix = { frozenKnight = 0.5, iceWraith = 0.3, iceElemental = 0.2 },
 			rect = { 440, 340, 780, 780 },
 			groups = 5,
 			roll = 2, -- 2026-12-23: its groups round the larger fortress, off the arrival point

@@ -209,7 +209,7 @@ T.describe("Data: Monsters", function()
 			for _, def in Monsters.list do
 				perRegion[def.region] += 1
 			end
-			T.expect(perRegion).toEqual({ 14, 15, 13, 12 })
+			T.expect(perRegion).toEqual({ 14, 15, 14, 13 })
 		end
 	)
 
@@ -269,7 +269,7 @@ T.describe("Data: Monsters", function()
 			end
 			T.expect(def.dodge >= 0 and def.dodge <= CombatData.dodgeCap).toBe(true)
 		end
-		T.expect(counts).toEqual({ animal = 18, humanoid = 13, undead = 7, beast = 5, elemental = 7, dragon = 4 })
+		T.expect(counts).toEqual({ animal = 18, humanoid = 13, undead = 8, beast = 6, elemental = 7, dragon = 4 })
 		for _, list in traits do
 			table.sort(list)
 		end
@@ -288,7 +288,7 @@ T.describe("Data: Monsters", function()
 				"magmaGolem",
 				"crystalGuardian",
 			}),
-			warded = sorted({ "forestWraith", "specter" }),
+			warded = sorted({ "forestWraith", "specter", "iceWraith" }),
 			scaled = sorted({ "wyvern", "dragonspawn", "youngFrostDragon", "frostWyrm" }),
 			agile = sorted({ "lynx", "bloodBat", "snowLeopard", "peakHarpy" }),
 		})

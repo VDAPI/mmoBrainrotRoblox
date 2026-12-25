@@ -83,10 +83,12 @@ local KINDS: { [string]: Entry } = {
 	swampToad = { plan = "crawler", up = 0.5, fwd = 0.38 },
 	desertScorpion = "crawler",
 	shoreCrab = { plan = "crawler", up = 0.54, fwd = 0.46 }, -- the mouth plates under the shell's brow
+	tombScarab = { plan = "crawler", up = 0.55, fwd = 0.44 }, -- the face plate under the horn
 	bogSerpent = "serpent",
 	frostWyrm = "serpent",
 	specter = "float",
 	iceElemental = "float",
+	iceWraith = { plan = "float", up = 0.72, fwd = 0.3 }, -- flung with both hands from over the crown
 }
 
 local function resolve(id: string): Release

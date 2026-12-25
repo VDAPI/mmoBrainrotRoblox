@@ -232,6 +232,7 @@ local PARTS: { [string]: string } = {
 	fireImp = "magma_shard",
 	basilisk = "toad_venom",
 	desertMummy = "cursed_bone",
+	tombScarab = "cursed_bone",
 	iceWolf = "yeti_fur",
 	yeti = "yeti_fur",
 	frostGiant = "yeti_fur",
@@ -244,6 +245,7 @@ local PARTS: { [string]: string } = {
 	peakHarpy = "crow_feather",
 	iceMammoth = "yeti_fur",
 	frozenKnight = "cursed_bone",
+	iceWraith = "cursed_bone",
 	frostWyrm = "frost_scale",
 }
 
@@ -260,12 +262,14 @@ local EXTRA_PARTS: { [string]: string } = {
 	marshWitch = "witch_charm",
 	gargoyle = "grave_dust",
 	fireImp = "imp_horn",
+	tombScarab = "grave_dust",
 	wyvern = "wyvern_hide",
 	magmaGolem = "golem_core",
 	fireGolem = "golem_core",
 	basilisk = "basilisk_fang",
 	peakHarpy = "harpy_plume",
 	iceElemental = "rime_crystal",
+	iceWraith = "rime_crystal",
 	iceMammoth = "mammoth_hide",
 	frostGiant = "giant_rune",
 }

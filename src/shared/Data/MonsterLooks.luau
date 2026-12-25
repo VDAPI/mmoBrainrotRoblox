@@ -427,6 +427,12 @@ local LOOKS: { [string]: any } = {
 		glow = "#6BE0FF",
 		glowEyes = true,
 	},
+	tombScarab = {
+		plan = "scorpion", -- only until the model is in the place
+		colors = { base = "#443122", accent = "#977436", detail = "#222028" },
+		materials = { base = "SmoothPlastic", accent = "SmoothPlastic", detail = "SmoothPlastic" },
+		glow = "#C47A2A",
+	},
 
 	-- Region 4: Frostpeak ----------------------------------------------------------------------------------
 	iceWolf = {
@@ -518,6 +524,15 @@ local LOOKS: { [string]: any } = {
 		weapon = "frostSword",
 		glow = "#6BC9FF",
 		glowEyes = true,
+	},
+	iceWraith = {
+		plan = "ghost",
+		colors = { base = "#262F3C", accent = "#6E8798", detail = "#555E66" },
+		parts = { "chains" },
+		glow = "#9FE3F5",
+		glowEyes = true,
+		fx = "frost",
+		elite2 = { "runes" },
 	},
 	frostWyrm = {
 		plan = "serpent",

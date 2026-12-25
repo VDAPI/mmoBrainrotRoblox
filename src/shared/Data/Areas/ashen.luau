@@ -450,7 +450,8 @@ local data: Types.MapAreas = {
 			id = "ashen_dunes",
 			nameKey = "area.ashen_dunes",
 			lv = { 55, 63 },
-			kinds = { "desertScorpion", "desertMummy" },
+			kinds = { "desertScorpion", "tombScarab", "desertMummy" },
+			mix = { desertScorpion = 0.5, tombScarab = 0.25, desertMummy = 0.25 },
 			rect = { 330, 300, 780, 780 },
 			groups = 7,
 			-- prepared: gniazda-skorpionow
@@ -496,8 +497,8 @@ local data: Types.MapAreas = {
 			id = "ashen_tombs",
 			nameKey = "area.ashen_tombs",
 			lv = { 66, 70 },
-			kinds = { "desertMummy", "basilisk" },
-			mix = { desertMummy = 0.65, basilisk = 0.35 },
+			kinds = { "desertMummy", "tombScarab" },
+			mix = { desertMummy = 0.6, tombScarab = 0.4 },
 			-- (2026-12-23: from 40 north to the edge of the ash road's ground: the enlarged tombs' model takes a third of it)
 			rect = { 340, -76, 780, 280 },
 			groups = 5,

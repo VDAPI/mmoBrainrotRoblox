@@ -49,6 +49,15 @@ local MonsterAssets: { [string]: Entry } = {
 		walkSpeed = 8.0,
 		motion = "brute",
 	},
+	-- 2026-12-25 (art/zespol/potwory/tombScarab, made in Blender): six legs, a horned head, mandibles and wing covers
+	tombScarab = {
+		rig = "static",
+		rootSize = { 3.10, 2.28, 4.40 }, -- the shell, from its belly (0.62) to its crown, without the legs and the horn
+		hipHeight = 0.62,
+		height = 3.00,
+		walkSpeed = 3.6,
+		motion = "scarab",
+	},
 	dragonspawn = {
 		rig = "bones",
 		rootSize = { 1.70, 1.77, 1.11 },
@@ -150,6 +159,16 @@ local MonsterAssets: { [string]: Entry } = {
 		walkSpeed = 7.5,
 		motion = "humanoid1h",
 		grip = { 0.31, -0.62, -0.72 },
+	},
+	-- 2026-12-25 (art/zespol/potwory/iceWraith, made in Blender): it floats on a robe of bones, 29 in all. The kind's
+	-- size is 0.77 (the model is drawn at the game's size, `visual` is at least 1.3): the hitbox here is over it
+	iceWraith = {
+		rig = "static",
+		rootSize = { 1.95, 3.90, 1.75 }, -- in the game 1.50 x 3.00 x 1.35: the robe under the belt to the hood
+		hipHeight = 2.86, -- .. 2.20
+		height = 6.44, -- the crown's tip (the drawn height: x 0.77 x 1.3)
+		walkSpeed = 5,
+		motion = "iceWraith",
 	},
 	fireGolem = {
 		rig = "bones",

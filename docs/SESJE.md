@@ -18942,3 +18942,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Potwory większego Mrocznego Boru (2026-12-25)
 - `spectralStag` i `gargoyle` włączone (Monsters, MonsterLooks, MonsterAssets, MonsterRelease, LootTables, MotionFx, Prefabs, Localization), składy w `Data/Areas/duskwood` i `Data/Lands/oldwood`, `Data/HuntPacks`, `Data/Wilds` + `WildRoutes`, zlecenia. Bez Studio.
+
+## Skarabeusz i lodowa zjawa w grze (2026-12-25)
+- Wpisy `tombScarab` i `iceWraith` (Monsters, MonsterLooks, MonsterAssets, MonsterRelease, LootTables, Prefabs, Localization), składy w `Data/Areas/ashen` i `frostpeak`, zlecenia. Modele wgrane (zapis 876). Bez Studio.

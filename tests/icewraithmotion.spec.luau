@@ -266,9 +266,4 @@ T.describe("Ice wraith (Data/MonsterStyles/IceWraith)", function()
 		end
 		T.expect(SpiritMotion.fade(inst)).toBe(0)
 	end)
-
-	T.it("the kind is not in the game yet (art/zespol/potwory/iceWraith/WPISY.md)", function()
-		T.expect(Monsters.get("iceWraith")).toBeNil()
-		T.expect(MonsterAssets.iceWraith).toBeNil()
-	end)
 end)
