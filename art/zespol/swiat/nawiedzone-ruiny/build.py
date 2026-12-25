@@ -580,6 +580,7 @@ def ground_mesh():
 
 # ---------------------------------------------------------------- masonry: courses of real blocks in running bond
 STONES = ('k_mid', 'k_mid', 'k_mid', 'k_dark', 'k_dark', 'k_light', 'k_ziel')
+JOINT = 0.012   # neighbours overlap by this at each side: a gap would let the daylight through the wall
 SEGS = {}       # wall name -> [(p0, p1, ztop, normal, t, yaw)]
 RUNS = {}       # wall name -> (a, b, t, opens, foot)
 
@@ -633,6 +634,19 @@ def masonry(a, b_, t, prof, seed, opens=(), course=1.9, blen=3.3, foot=None, pli
             return 0.0
         rm = w + o[4] * 0.55
         return math.sqrt(max(0.0, rm * rm - (z - o[3]) ** 2))
+
+    def over(o, z0, z1):
+        """half the width left free at the top of the course z0 .. z1: the blocks' leaning edge keeps out of the opening"""
+        w0, w1 = half(o, z0), half(o, z1)
+        if len(o) < 5 or z1 <= o[3]:
+            return w1
+        a0, dz, keep = z0 - o[3], z1 - z0, (o[1] - o[0]) / 2 + 0.06
+        while w1 < w0 and (w0 * dz + a0 * (w0 - w1)) / math.hypot(dz, w0 - w1) < keep:
+            w1 += 0.05
+        crown = (o[1] - o[0]) / 2 + o[4]
+        if w1 <= 0.0 and z1 - o[3] > crown and crown - a0 > 0.3:      # past the ring's crown the two edges cross: no gap over it
+            w1 = -min(0.9, (z1 - o[3] - crown) * w0 / (crown - a0))
+        return min(w1, w0)
     levels = [-0.7]
     while levels[-1] < top:
         z = levels[-1] + course * rr.uniform(0.88, 1.12) + (0.5 if len(levels) == 1 else 0)
@@ -643,8 +657,8 @@ def masonry(a, b_, t, prof, seed, opens=(), course=1.9, blen=3.3, foot=None, pli
         levels.append(z if z > levels[-1] + 0.5 else levels[-1] + course)
     stands, under_ = [], None
     for k, (z0, z1) in enumerate(zip(levels, levels[1:])):
-        cuts = sorted(((o[0] + o[1]) / 2 - half(o, z0 + 0.01), (o[0] + o[1]) / 2 - half(o, z1 - 0.01),
-                       (o[0] + o[1]) / 2 + half(o, z0 + 0.01), (o[0] + o[1]) / 2 + half(o, z1 - 0.01)) for o in opens
+        cuts = sorted(((o[0] + o[1]) / 2 - half(o, z0 + 0.01), (o[0] + o[1]) / 2 - over(o, z0 + 0.01, z1 - 0.01),
+                       (o[0] + o[1]) / 2 + half(o, z0 + 0.01), (o[0] + o[1]) / 2 + over(o, z0 + 0.01, z1 - 0.01)) for o in opens
                       if half(o, z0 + 0.01) > 0.05)
         spans, at = [], (0.0, 0.0)
         for lb, lt, rb, rt in cuts:
@@ -654,7 +668,7 @@ def masonry(a, b_, t, prof, seed, opens=(), course=1.9, blen=3.3, foot=None, pli
         laid = []
         # what carries this course: the blocks of the last one, the arches
         bed = None if under_ is None else under_ + [(o[0] - 0.6, o[1] + 0.6) for o in opens
-                                                    if z0 > o[3] - 0.01 and (len(o) > 4 or lintel)]
+                                                    if (z1 > o[3] + 0.01 if len(o) > 4 else lintel and z0 > o[3] - 0.01)]
         for (sb0, st0), (sb1, st1) in spans:
             if sb1 - sb0 < 0.15 and st1 - st0 < 0.15:
                 continue
@@ -663,7 +677,10 @@ def masonry(a, b_, t, prof, seed, opens=(), course=1.9, blen=3.3, foot=None, pli
             cut = [0.0] + sorted(min(0.96, max(0.04, (i + shift + rr.uniform(-0.16, 0.16)) / n)) for i in range(0 if k % 2 else 1, n)) + [1.0]
             cut = [c for i, c in enumerate(cut) if i == 0 or c - cut[i - 1] > 0.12 / n or c == 1.0]
             for c0, c1 in zip(cut, cut[1:]):
-                q = [sb0 + (sb1 - sb0) * c0, sb0 + (sb1 - sb0) * c1, st0 + (st1 - st0) * c0, st0 + (st1 - st0) * c1]
+                # upright joints; only the edge at an opening leans with its arch (leaning the whole course tore wedges in it)
+                q = [sb0 + (sb1 - sb0) * c0, sb0 + (sb1 - sb0) * c1] * 2
+                q[2] = st0 if c0 == 0.0 else min(max(q[2], st0), st1)
+                q[3] = st1 if c1 == 1.0 else min(max(q[3], st0), st1)
                 s = (q[0] + q[1]) / 2
                 hp = prof(max(0.0, min(1.0, s / L)))
                 if hp <= 0.05 or z1 > hp + course * 0.45 + rr.uniform(-0.25, 0.25):
@@ -673,19 +690,25 @@ def masonry(a, b_, t, prof, seed, opens=(), course=1.9, blen=3.3, foot=None, pli
                     if sum(e1 - e0 for e0, e1 in on) < 0.5 * (q[1] - q[0]):
                         continue
                     lo, hi = min(e[0] for e in on) - 0.35, max(e[1] for e in on) + 0.35
-                    q = [max(q[0], lo), min(q[1], hi), max(q[2], lo), min(q[3], hi)]
-                over = bed is not None and sum(e1 - e0 for e0, e1 in on) < (q[1] - q[0]) - 0.15     # it juts out: seen from below
+                    # (an edge that leans over an arch is carried by it: cutting it short left a hole beside the ring)
+                    q = [max(q[0], lo), min(q[1], hi), q[2] if q[2] < q[0] - 1e-3 else max(q[2], lo), q[3] if q[3] > q[1] + 1e-3 else min(q[3], hi)]
+                juts = bed is not None and sum(e1 - e0 for e0, e1 in on) < (q[1] - q[0]) - 0.15     # it juts out: seen from below
                 last = z1 + course * 0.75 > hp + course * 0.45
                 laid.append((min(q[0], q[2]), max(q[1], q[3])))
+                heads = any(o[0] - 0.4 < s < o[1] + 0.4 or (laid[-1][0] < o[1] - 0.05 and laid[-1][1] > o[0] + 0.05) for o in opens)
+                laps = 0.18 if k and not heads else 0.0   # let into the course below
                 tt = t / 2 * rr.uniform(0.95, 1.05) + (plinth if k == 0 else 0)
                 off = rr.uniform(-0.06, 0.06)
+                foot_t = t / 2 * 0.95 - 0.06      # its foot stands inside any block below: no open underside juts out
                 p = []
                 for lay, z in ((0, z0), (1, z1)):
                     for sx, sy in ((0, -1), (1, -1), (1, 1), (0, 1)):
                         chip = rr.uniform(0.0, 0.5) if last and lay else 0.0
-                        w = a + u * (q[lay * 2 + sx] + ((0.03 if sx == 0 else -0.03))) + nrm * (sy * tt * (1 - chip * 0.12) + off)
-                        p.append(Vector((w.x, w.y, zf(s) + z - chip * 0.3)))
-                block(stone_at(rr, z0), p, under=over or any(o[0] - 0.4 < s < o[1] + 0.4 for o in opens))
+                        # a course's free end draws in at its foot: flush with the one below the lap would flicker
+                        free = 0.0 if lay else 0.03 if c0 == 0.0 and sx == 0 else -0.03 if c1 == 1.0 and sx == 1 else 0.0
+                        w = a + u * (q[lay * 2 + sx] + (-JOINT if sx == 0 else JOINT) + free) + nrm * (sy * foot_t if laps and not lay else sy * tt * (1 - chip * 0.12) + off)
+                        p.append(Vector((w.x, w.y, zf(s) + z - chip * 0.3 - (0.0 if lay else laps))))
+                block(stone_at(rr, z0), p, under=juts or heads)
                 stands.append((min(q[0], q[2]), max(q[1], q[3]), z0, z1))
                 if last and rr.random() < moss:
                     m = [w + Vector((0, 0, 0.03)) for w in p[4:]]
@@ -719,7 +742,7 @@ def wall(name, a, b_, t, prof, seed, opens=(), foot=None, **k):
     return out
 
 
-def arch(c, yaw, span, depth, mat_seed, n=7, thick=0.9, broken=0, gap=0.05, keystone=True):
+def arch(c, yaw, span, depth, mat_seed, n=7, thick=0.9, broken=0, gap=-0.01, keystone=True):
     """A round arch of n voussoirs: centre c = springing-line middle (x, y, z), local X across the span, local Y deep.
     broken removes that many voussoirs from the +X end."""
     rr = random.Random(mat_seed)
@@ -730,9 +753,9 @@ def arch(c, yaw, span, depth, mat_seed, n=7, thick=0.9, broken=0, gap=0.05, keys
         a1 = math.pi - math.pi * i / n - gap / r1
         a0 = math.pi - math.pi * (i + 1) / n + gap / r1
         key = keystone and i == n // 2
-        d = depth / 2 + (0.18 if key else rr.uniform(-0.03, 0.05))
+        d = depth / 2 + (0.18 if key else rr.uniform(-0.03, 0.05) + (0.1 if i % 2 else 0.0))
         r1k = r1 + (0.3 if key else 0)
-        block('k_light' if key or rr.random() < 0.5 else 'k_mid',
+        block('k_light' if key or (rr.random() < 0.25) != (i % 2 == 1) else 'k_mid',
               [M @ Vector((r * math.cos(an), dy, r * math.sin(an))) for r in (r0, r1k)
                for an, dy in ((a0, -d), (a0, d), (a1, d), (a1, -d))], under=True)
 
@@ -1047,20 +1070,20 @@ def hall():
     yc = y0 + t / 2
     arch((0, yc, zf + 9.0), 0, 6.4, t + 0.9, 77, n=9, thick=1.25)
     # over the courses the gable's own raking edge, coped on the west; on the east it is torn off in a long slope
-    prism('k_mid', [(-10.8, 17.4), (-3.7, 26.3), (-2.6, 26.5), (-1.7, 25.2), (0.2, 24.9), (1.1, 23.9), (3.6, 23.5), (4.6, 22.5), (6.6, 22.0),
+    prism('k_mid', [(-10.8, 17.4), (-3.45, 26.6), (-2.6, 26.5), (-1.7, 25.2), (0.2, 24.9), (1.1, 23.9), (3.6, 23.5), (4.6, 22.5), (6.6, 22.0),
                     (7.6, 20.4), (7.6, 18.5), (5.3, 18.5), (5.3, spring + 0.6), (-5.3, spring + 0.6), (-5.3, 16.5), (-10.8, 16.5)],
           t * 0.9, mtx((0, yc, zf)))
     for k in range(4):
-        a, b_ = k / 4, (k + 0.94) / 4
-        p, q = Vector((-11.2, yc, zf + 17.3)), Vector((-3.3, yc, zf + 27.2))
-        beam('k_light' if k != 2 else 'k_mid', p.lerp(q, a), p.lerp(q, b_), 0.6, t + 0.7, math.pi / 2)
+        a, b_ = k / 4, (k + 1.015) / 4
+        p, q = Vector((-11.2, yc, zf + 17.15)), Vector((-3.65, yc, zf + 26.6))
+        beam('k_light' if k != 2 else 'k_mid', p.lerp(q, a), p.lerp(q, min(1.0, b_)), 0.66 if k % 2 else 0.58, t + (0.76 if k % 2 else 0.64), math.pi / 2)
     # the spandrels between the door's arch and the ledge
     boxr('k_mid', -6.6, 6.6, y0 + 0.12, y0 + t - 0.12, zf + 12.9, zf + sill - 0.3)
     for sx in (-1, 1):
         boxr('k_dark', *sorted((sx * 2.95, sx * 6.8)), y0 + 0.12, y0 + t - 0.12, zf + 11.0, zf + 12.95)
     # the windows' flat heads, jambs and a drip ledge: a house's windows, no arch over the door's arch
     box('k_light', (-2.75, yc, zf + spring + 0.55), (6.0, t + 0.5, 1.15), (0, 0.012, 0))
-    box('k_light', (3.05, yc, zf + spring + 0.5), (5.5, t + 0.45, 1.15), (0, -0.02, 0))
+    box('k_light', (3.0, yc, zf + spring + 0.5), (5.6, t + 0.45, 1.15), (0, -0.02, 0))
     boxr('k_dark', -6.1, 6.0, y0 - 0.6, y0 + 0.3, zf + spring + 1.12, zf + spring + 1.45)
     for sx in (-1, 1):
         boxr('k_light', sx * (ww / 2 + 0.3) - 0.45, sx * (ww / 2 + 0.3) + 0.45, y0 - 0.22, y0 + t + 0.2, zf + sill, zf + spring)
@@ -1075,12 +1098,23 @@ def hall():
         box('k_light', (sx * 3.95, yc, zf + 9.0), (1.8, t + 1.0, 0.5))
     boxr('k_light', -6.3, 6.3, y0 - 0.55, y0 + 0.3, zf + sill - 0.75, zf + sill)
     box('k_light', (-16.3, y0 + 0.1, zf + 4.45), (4.0, 0.9, 0.35))
-    # plain upright bars, one snapped, one gone; a few warm grey shards left in the corners
-    for x, h in ((-2.9, spring - sill), (-0.95, spring - sill), (0.95, 2.1), (2.9, spring - sill)):
-        box('k_light', (x, yc, zf + sill + h / 2), (0.42, 0.5, h))
-    for pts in ([(-4.8, 0.0), (-3.15, 0.0), (-3.9, 1.0), (-4.8, 2.7)], [(-2.65, 0.0), (-1.2, 0.0), (-1.2, 1.5), (-1.9, 0.6)],
-                [(3.15, 0.0), (4.8, 0.0), (4.8, 1.9), (4.1, 0.7)], [(4.8, 4.2), (4.8, 6.1), (3.2, 6.1)]):
+    # two mullions part it in three lights, one of them snapped off; a few warm grey shards left in the corners
+    box('k_light', (-1.65, yc, zf + (sill + spring) / 2), (0.5, 0.6, spring - sill))
+    hull('k_light', [(1.65 + sx * 0.25, yc + sy * 0.3, zf + z) for sx in (-1, 1) for sy in (-1, 1) for z in (sill - 0.05, sill + 1.5 + sx * 0.35)])
+    hull('k_light', [(1.65 + sx * 0.25, yc + sy * 0.3, zf + z) for sx in (-1, 1) for sy in (-1, 1) for z in (spring + 0.05, spring - 0.8 + sx * 0.2)])
+    for pts in ([(-4.85, -0.02), (-3.1, -0.02), (-3.9, 1.0), (-4.85, 2.7)], [(3.15, -0.02), (4.85, -0.02), (4.85, 1.9), (4.1, 0.7)],
+                [(-1.95, 6.12), (-1.95, 4.6), (-2.5, 5.5), (-3.6, 6.12)]):
         prism('szyba2', pts, 0.12, mtx((0, yc, zf + sill)))
+
+    # its board shutters: the west one swung open, the east one hangs from its upper hinge, its foot caught on the ledge
+    def shutter(M, boards):
+        for i, (h0, h1) in enumerate(boards):
+            boxM('belki2' if i % 2 else 'belki', M, (0.32 + i * 0.63, 0, -(h0 + h1) / 2), (0.6, 0.16, h1 - h0))
+        for h in (0.75, 4.75):
+            boxM('belki', M, (1.27, -0.13, -h), (2.4, 0.14, 0.42))
+            boxM('zelazo', M, (0.35, -0.22, -h), (1.1, 0.06, 0.16))
+    shutter(mtx((-5.75, y0 - 0.3, zf + spring - 0.15), (0, 0, math.radians(-104))), ((0, 5.7), (0, 5.7), (0.1, 5.6), (0, 4.95)))
+    shutter(mtx((5.6, y0 - 0.42, zf + spring - 0.25), (0, math.radians(13), 0)), ((0, 5.55), (0, 5.5), (0.55, 5.1), (0, 5.5)))
     # the House's sign over the door: a pale round stone with the brass spiral
     cyl('k_light', (0, y0 - 0.35, zf + 12.75), 1.25, 0.45, 12, 1.15, (math.pi / 2, 0, 0))
     spiral('mosiadz', mtx((0, y0 - 0.82, zf + 12.75)), 0.12, 0.95, 2.3, 0.2, 20, 0.02)
@@ -1167,6 +1201,9 @@ def fireplace(fx, fy, zf, fl):
     candle('wosk', (fx + 1.2, fy + 3.2, zf + 5.6), 0.4, 0.13)
 
 
+CORES = []      # plain stone inside a shell of blocks: no daylight through its joints (laid after `drop_buried`)
+
+
 def chimney(x, y, z0, z1):
     """The hearth's tall stack through the west wall: coursed stone, two ledges, a cap, two clay pots, one of them broken."""
     rr = random.Random(105)
@@ -1189,11 +1226,13 @@ def chimney(x, y, z0, z1):
                     b.faces.new(f_ if sx * sy > 0 else f_[::-1])
         z += h
         k += 1
+    CORES.append((x - 1.84, x + 1.84, y - 2.22, y + 2.22, z0, z0 + 15.2))
+    CORES.append((x - 1.58, x + 1.58, y - 1.91, y + 1.91, z0 + 15.0, z1))
     for zz, f, d in ((z0, 0.95, 0.5), (z0 + 15.0, 1.0, 0.55), (z1 - 2.3, 0.86, 0.4), (z1, 0.86, 0.6)):
         boxr('k_light', x - 1.95 * f - 0.35, x + 1.95 * f + 0.35, y - 2.35 * f - 0.35, y + 2.35 * f + 0.35, zz - 0.05, zz + d)
     cyl('glina', (x - 0.65, y - 1.0, z1 + 0.5), 0.8, 2.6, 8, 0.62)
     cyl('glina', (x - 0.65, y - 1.0, z1 + 2.9), 0.82, 0.4, 8, 0.82)
-    cyl('glina', (x + 0.7, y + 1.0, z1 + 0.5), 0.8, 1.2, 8, 0.72)
+    cyl('glina', (x + 0.7, y + 1.0, z1 + 0.5), 0.8, 1.2, 7, 0.72)
 
 
 def roof(zf):
@@ -1389,8 +1428,9 @@ def tower():
                 for lay, z in ((0, z0 - 0.36 if torn else z0), (1, z1)):
                     for a, r in ((q1, R - t + 0.03 * torn), (q0, R - t + 0.03 * torn), (q0, r1), (q1, r1)):
                         chip = rr.uniform(0, 0.35) if last and lay else 0
+                        r = (min(r, R * 0.985) if r > R - 0.4 else r / math.cos(math.pi / n) + 0.02) if k and not lay else r      # no open underside juts over the course below
                         p.append(Vector((cx + r * math.cos(a), cy + r * math.sin(a), foot + z - chip)))
-                block(stone_at(rr, z0), p, under=(z0 > 4 and abs(da) < 0.5) or (under_ is not None and not half <= under_))
+                block(stone_at(rr, z0), p, under=(z0 > 4 and abs(da) < 0.5) or any((j % n, k - 1) in wins for j in (i, i + 2 * (k % 2) - 1)) or (under_ is not None and not half <= under_))
             tops[i] = max(tops[i], z1)
             if k % 2:
                 tops[(i + 1) % n] = max(tops[(i + 1) % n], z1 - 2.0)
@@ -1643,7 +1683,7 @@ def fountain():
     for lay in range(3):
         row = []
         for i in range(k):
-            zz, r = ((2.12, 0.34), (1.62, 0.8), (0.75 if i % 2 else 1.15, 1.26 if i % 2 else 1.12))[lay]
+            zz, r = ((2.18, 0.29), (1.62, 0.8), (0.75 if i % 2 else 1.15, 1.26 if i % 2 else 1.12))[lay]
             a = 2 * math.pi * i / k
             row.append(b.verts.new(M @ Vector((r * math.cos(a), r * 0.97 * math.sin(a), zz))))
         if prev:
@@ -1652,12 +1692,14 @@ def fountain():
         prev = row
     hull('posag2', [(0.53 * f * math.cos(a), 0.36 * f * math.sin(a), zz) for zz, f in ((2.72, 0.95), (2.95, 1.08)) for a in [q * math.pi / 4 for q in range(8)]], M)
     # the head, the hair swept up into a high knot
-    hull('posag', [(0.26 * math.cos(a), 0.29 * math.sin(a), zz) for zz in (3.8, 4.1) for a in [q * math.pi / 3 for q in range(6)]] + [(0, -0.2, 3.5), (0, -0.37, 3.85), (0, 0, 4.3)], M)
+    hull('posag', [(0.26 * math.cos(a), 0.29 * math.sin(a), zz) for zz in (3.8, 4.1) for a in [q * math.pi / 3 for q in range(6)]] + [(sx * 0.1, yy, zz) for sx in (-1, 1) for yy, zz in ((-0.26, 3.56), (-0.02, 3.52))] + [(0, -0.36, 3.86), (0, 0, 4.3)], M)
     hull('k_mid', [(sx * w, yy, zz) for sx in (-1, 1) for w, yy, zz in ((0.2, 0.2, 3.62), (0.31, 0.02, 3.95), (0.26, -0.24, 4.16), (0.24, 0.4, 3.95), (0.2, 0.2, 4.42))], M)
     hull('k_mid', [(0.23 * f * math.cos(a), 0.2 + 0.23 * f * math.sin(a), zz) for zz, f in ((4.3, 0.7), (4.5, 1.0), (4.72, 0.6)) for a in [q * math.pi / 3 for q in range(6)]], M)
     # her arms: the left one on the skirt, the right one holds out a candle dish with the cold flame
-    tube('posag', [M @ Vector((0.46, 0, 2.98)), M @ Vector((0.86, 0.05, 2.35)), M @ Vector((0.92, -0.25, 1.68))], [0.21, 0.19, 0.14], 5)
-    tube('posag', [M @ Vector((-0.46, 0, 2.98)), M @ Vector((-0.78, -0.4, 2.5)), M @ Vector((-0.55, -1.1, 2.86))], [0.21, 0.19, 0.14], 5)
+    tube('posag', [M @ Vector((0.46, 0, 2.98)), M @ Vector((0.86, 0.05, 2.35)), M @ Vector((0.92, -0.25, 1.68))], [0.21, 0.19, 0.155], 5)
+    tube('posag', [M @ Vector((-0.46, 0, 2.98)), M @ Vector((-0.78, -0.4, 2.5)), M @ Vector((-0.55, -1.1, 2.86))], [0.21, 0.19, 0.155], 5)
+    # the open palm under the dish
+    hull('posag', [(-0.55 + a * w, -1.12 + b * w, zz) for a in (-1, 1) for b in (-1, 1) for w, zz in ((0.07, 2.78), (0.13, 2.93))], M)
     cyl('posag2', tuple(M @ Vector((-0.55, -1.15, 2.9))), 0.24, 0.25, 6, 0.5)
     hull('duch', [(-0.55 + 0.17 * math.cos(q), -1.15 + 0.17 * math.sin(q), 3.04) for q in (0, 1.57, 3.14, 4.71)] + [(-0.51, -1.15, 3.76)], M)
     q = M @ Vector((-0.55, -1.45, 3.3))
@@ -2128,11 +2170,19 @@ def drop_buried():
         for f in b.faces:
             c, n = f.calc_center_median(), f.normal
             tilt = (n + (f.verts[0].co - c).normalized() * 0.35).normalized()
-            if f.calc_area() > 14:
+            # an underside a hand over something solid all over
+            if n.z < -0.9 and all(tree.ray_cast(p + n * 0.004, Vector((0, 0, -1)), 0.2)[0] is not None
+                                  for p in [c] + [v.co.lerp(c, 0.05) for v in f.verts]):
+                gone.append(f)
+                continue
+            big = f.calc_area()
+            if big > 60:
                 continue
             ring = [v.co for v in f.verts]
             ring += [(a + b_) / 2 for a, b_ in zip(ring, ring[1:] + ring[:1])]
-            pts = [c] + [v.lerp(c, k) for v in ring for k in (0.04, 0.35, 0.7)]
+            pts = [c] + [v.lerp(c, k) for v in ring for k in ((0.04, 0.35, 0.7) if big < 14 else (0.02, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9))]
+            if big > 14:
+                pts += [a.lerp(b_, k / 16).lerp(c, 0.02) for a, b_ in zip(ring, ring[1:] + ring[:1]) for k in range(1, 16)]
             if all(inside(p + n * 0.012, d) for p in pts for d in (n, tilt)):
                 gone.append(f)
         bmesh.ops.delete(b, geom=gone, context='FACES')
@@ -2154,6 +2204,11 @@ def build_model():
     outbuilding()
     dressing()
     drop_buried()
+    for x0, x1, y0, y1, za, zb in CORES:
+        b = bm('k_dark')
+        lo, hi = ([b.verts.new((x, y, z)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))] for z in (za, zb))
+        for i in range(4):
+            b.faces.new((lo[i], lo[(i + 1) % 4], hi[(i + 1) % 4], hi[i]))
 
 
 # ---------------------------------------------------------------- materials, objects, export
