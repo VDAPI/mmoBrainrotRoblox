@@ -845,15 +845,15 @@ Kit.slots = {
 		fit = "width",
 		size = 1.25,
 		grass = ROCKS,
-		-- W15 / W19: the Duskwood keeps the grey-blue rock, Frostpeak takes a pale slate
+		-- W15 / W19: the Duskwood keeps the grey-blue rock, Frostpeak takes a pale slate (2026-12-25: paler, the dark ones read as litter on the snow)
 		forest = ROCKS,
 		snow = {
-			painted(ROCKS[1], "#8E969E", "Slate"),
-			painted(ROCKS[2], "#727A82", "Slate"),
-			painted(ROCKS[3], "#A2AAB0", "Rock"),
-			painted(ROCKS[4], "#646C74", "Slate"),
-			painted(ROCKS[5], "#8A9298", "Rock"),
-			painted(ROCKS[6], "#7A8288", "Slate"),
+			painted(ROCKS[1], "#A3ACB6", "Slate"),
+			painted(ROCKS[2], "#929CA7", "Slate"),
+			painted(ROCKS[3], "#B0B8C0", "Rock"),
+			painted(ROCKS[4], "#8A949F", "Slate"),
+			painted(ROCKS[5], "#A0A9B1", "Rock"),
+			painted(ROCKS[6], "#97A1AB", "Slate"),
 		},
 		desert = {
 			painted(ROCKS[1], "#7A4630", "Sandstone"),

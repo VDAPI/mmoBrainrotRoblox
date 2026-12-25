@@ -13,7 +13,6 @@ local DRESSING: { Dressing } = {
 		place = "bandit_camp",
 		set = "wild",
 		pieces = {
-			{ piece = "palisada", at = { 95, 27 }, yaw = 95 },
 			{ piece = "lup", at = { -41, 33.5 }, yaw = 20 },
 			{ piece = "stol", at = { -6.5, -13 }, yaw = 70 },
 			{ piece = "towary", at = { 68.5, -18.5 }, yaw = 195 },

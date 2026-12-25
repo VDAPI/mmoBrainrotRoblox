@@ -173,6 +173,15 @@ local T: { [string]: Template } = {
 		lift = 0.4,
 		blades = 4,
 	},
+	-- 2026-12-25: rimed blades for the snow (the straw-coloured and brown bits read as litter on it)
+	frostTuft = {
+		size = Vector3.new(0.08, 1.1, 0.24),
+		color = rgb("#B9C6CC"),
+		material = Enum.Material.Grass,
+		shape = Enum.PartType.Wedge,
+		lift = 0.4,
+		blades = 4,
+	},
 	flowerY = {
 		size = Vector3.one * 0.6,
 		color = rgb("#F2E8A0"),
@@ -429,7 +438,7 @@ local BIOMES: { [string]: { count: number, mix: { { string | number } } } } = {
 		mix = { { "tuftDark", 8 }, { "fern", 6 }, { "mushroom", 3 }, { "leaf", 6 }, { "pebble", 2 }, { "reed", 2 } },
 	},
 	desert = { count = 16, mix = { { "tuftDry", 6 }, { "pebbleRed", 6 }, { "bone", 2 } } },
-	snow = { count = 18, mix = { { "pebbleSnow", 6 }, { "tuftDry", 3 }, { "crystal", 1 } } },
+	snow = { count = 18, mix = { { "pebbleSnow", 6 }, { "frostTuft", 3 }, { "crystal", 1 } } },
 	cave = { count = 14, mix = { { "stalactite", 5 }, { "pebble", 4 }, { "crystal", 2 }, { "bone", 2 } } },
 	crypt = {
 		count = 14,
@@ -763,7 +772,7 @@ THEMES.icelake = {
 }
 THEMES.tundra = {
 	count = 22,
-	mix = { { "tuftDry", 6 }, { "gravel", 4 }, { "bone", 3 }, { "furBrown", 3 }, { "snowLump", 2 } },
+	mix = { { "frostTuft", 6 }, { "pebbleSnow", 4 }, { "bone", 2 }, { "furBrown", 1 }, { "snowLump", 6 } },
 }
 THEMES.dragontemple = {
 	count = 24,
