@@ -129,7 +129,7 @@ Wymiary w studach, policzone z brył w `src/shared/Data/WeaponLooks.luau` (`Logi
 | bow | Łuk | lewa | 0,6 × 4,1 × 0,2 | 2,0 (środek) | prosty drewniany / refleksyjny z okuciami / smoczy, z rogów |
 | longbow | Łuk Długi | lewa | 0,75 × 5,1 × 0,3 | 2,5 (środek) | długi cisowy / runiczny, owijki / pradawny, kora i złoto |
 | crossbow | Kusza | lewa | 0,5 × 2,2 × 2,2 | 0,5 od tyłu | drewniane łoże / stal z korbą / płomienna, smocze zdobienia |
-| heavycrossbow | Ciężka Kusza | lewa | 0,6 × 2,75 × 2,75 | 0,6 od tyłu | okuta żelazem / adamantytowe łęczysko / tytanowa machina z runami |
+| heavycrossbow | Ciężka Kusza | lewa | 0,6 × 2,75 × 2,75 (modele 3,4) | 0,6 od tyłu | okuta żelazem / adamantytowe łęczysko / tytanowa machina z runami |
 | shield | Tarcza | lewa | 0,25 × 2,2 × 1,8 | 0,5 nad dołem | drewno z okuciem / stal z herbem / smocze łuski |
 | quiver | Kołczan | plecy | 0,6 × 2,5 × 0,6 | bok przy plecach | skóra, rzemienie / zdobiona elfia skóra / smocza skóra, świecące lotki |
 | tome | Księga | lewa | 0,9 × 1,1 × 0,4 | 0,45 nad dołem | skórzana oprawa / okute rogi, runa / eteryczna, świecące strony |

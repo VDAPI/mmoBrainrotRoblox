@@ -18882,3 +18882,10 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `Data/Wilds`, `Logic/WildHerds`, `tools/wilds_gen.luau` → `Data/WildRoutes`: 152 stada na Owczych Pastwiskach, Podgórzu, w Dolinie Młyńskiej i na Wybrzeżu, poziomy 1–20. Test `wilds.spec` mówi, kiedy po zmianie terenu puścić generator.
 - Rośliny przy stadach są niskie (`Logic/LowCover`), żeby nie zasłaniały potworów.
 - W zasięgu 300 studów od takiego stada stoi najwyżej 75 potworów, a najgęstsze miejsce świata się nie zmieniło. `MonsterBudget.plan` przy 30 graczach: 0,85 → 0,89 ms (Lune). Bez Studio.
+
+## Wczytywanie w porcjach (2026-12-25)
+- `Util/Pace` (przerwy), `Util/Loader` (po każdym module i `Init`, liczy błędy, `Last`), `Pace.tick()` na końcu 11 modułów z najdłuższych łańcuchów `require` (lista `MODULES` w `tests/pace.spec`).
+- `client/init.client` daje ekranowi wczytywania znaki życia (atrybuty gracza), `first/Gate` ma przycisk (`setAction`), `first/Loading` komunikat i ponowne wejście. Bez Studio.
+
+## Chwyt broni, runda 3 (2026-12-25)
+- `Data/WeaponLooks`: włócznia w spoczynku skosem w górę przed sobą, kusze w obu rękach i prodem w dół (pole `lowered` usunięte), modele ciężkich kusz 3,4 zamiast 2,75. Sprawdzone w podglądzie `tools/anim/grip`, bez Studio.

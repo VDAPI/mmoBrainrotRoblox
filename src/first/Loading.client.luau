@@ -8,6 +8,7 @@
 -- the same "Gate" as the travel screen, a cool-dusk backdrop, a navy shade, fixed text sizes), the stage texts are its
 -- own; the tips come from Util/Locale once Shared has replicated.
 -- After TIMEOUT seconds it says the server is slow but stays up; it comes back whenever characters load again.
+-- 2026-12-25: when the game's client dies on the way (Gate/Stall) it says so and offers to join again.
 -- start-R02 wczytywanie (audit P3, P4, P7): after "Play" it says "Entering the world" and, once the server sends the
 -- map (WorldController), shows its name; it fades only when the character stands on streamed ground (ScreenController
 -- waits for the map transition to end), so no travel screen flashes after it. A new player reads "Welcome", a returning
@@ -21,6 +22,7 @@ local Players = game:GetService("Players")
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
+local TeleportService = game:GetService("TeleportService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -36,6 +38,7 @@ local LEVEL_ATTRIBUTE = "VaelGateLevel" -- WorldController: the highest / the pl
 local PHASE_ATTRIBUTE = "VaelGatePhase" -- WorldController: the session phase
 local TIMEOUT = 45
 local MIN_SHOWN = 1.5 -- never a flash
+local REJOIN_WAIT = 30 -- seconds without the teleport: leave by hand
 local TAGLINE_FALLBACK = 8 -- no word on the account by then: greet as a new player
 
 -- Owner 2026-12-10: the language saved on the account wins over the Roblox locale. The server puts it on the player
@@ -50,6 +53,16 @@ local ENTERING = { pl = "Wkraczasz do świata…", en = "Entering the world…" 
 local STALLED = {
 	pl = "Serwer wczytuje się dłużej…",
 	en = "The server is taking longer…",
+}
+local FAILED = {
+	pl = "Nie udało się wczytać gry",
+	en = "The game failed to load",
+}
+local REJOIN = { pl = "Wejdź ponownie", en = "Join again" }
+local REJOINING = { pl = "Wchodzisz ponownie…", en = "Joining again…" }
+local LEAVE = {
+	pl = "Wyjdź z gry i wejdź jeszcze raz",
+	en = "Leave the game and join again",
 }
 local TAGLINE_NEW = { pl = "Witaj w Vaelthorn", en = "Welcome to Vaelthorn" }
 local TAGLINE_BACK = { pl = "Kraina czeka na Twój powrót", en = "The realm awaits your return" }
@@ -71,9 +84,13 @@ gate.show(0)
 
 local stage = 1
 local stalled = false
+local failed: { pl: string, en: string }? = nil -- what stands in the status once the start has failed
 local entering = false -- after "Play": the character goes into the world
 
 local function statusText(): string
+	if failed then
+		return (failed :: any)[lang]
+	end
 	if stalled then
 		return STALLED[lang]
 	end
@@ -109,6 +126,24 @@ refreshTagline()
 player:GetAttributeChangedSignal(RETURNING_ATTRIBUTE):Connect(refreshTagline)
 task.delay(TAGLINE_FALLBACK, refreshTagline)
 
+-- The way out of a failed start: into the game again (another server or this one); by hand when Roblox refuses.
+local function rejoin()
+	failed = REJOINING
+	gate.setStatus(statusText())
+	gate.setAction(nil)
+	local function refused()
+		if failed == REJOINING then
+			failed = LEAVE
+			gate.setStatus(statusText())
+		end
+	end
+	TeleportService.TeleportInitFailed:Connect(refused)
+	if not pcall(TeleportService.Teleport, TeleportService, game.PlaceId, player) then
+		refused()
+	end
+	task.delay(REJOIN_WAIT, refused)
+end
+
 -- the saved language arrives (or changes): every text of the screen switches; the next tip comes in it
 local function applyLang()
 	local saved = player:GetAttribute(LANG_ATTRIBUTE)
@@ -118,6 +153,9 @@ local function applyLang()
 	lang = saved :: string
 	refreshTagline()
 	gate.setStatus(statusText())
+	if failed == FAILED then
+		gate.setAction(REJOIN[lang], rejoin)
+	end
 	gate.setTip(nil)
 end
 applyLang()
@@ -272,14 +310,27 @@ setStage(3)
 stageStart = os.clock()
 -- owner 2026-12-09 (screenshot: a slow Studio server outlived the old 45 s limit and the blurred city with one line
 -- showed): the screen never gives up by itself, it says the server is slow and keeps waiting
+local watch = Gate.Stall.new()
+local waited = 0
 while not ready() do
+	local step, done, broken =
+		player:GetAttribute(Gate.Stall.STEP),
+		player:GetAttribute(Gate.Stall.DONE),
+		player:GetAttribute(Gate.Stall.FAILED)
+	if Gate.Stall.step(watch, waited, step, done, broken) and not failed then
+		failed = FAILED
+		gate.setStatus(statusText())
+		gate.setAction(REJOIN[lang], rejoin)
+	end
 	if os.clock() - started > TIMEOUT and not stalled then
 		stalled = true
 		gate.setStatus(statusText())
 	end
-	task.wait(0.1)
+	waited = task.wait(0.1)
 end
 stalled = false
+failed = nil -- it came through after all
+gate.setAction(nil)
 setStage(4)
 local hold = MIN_SHOWN - (os.clock() - started)
 task.wait(math.max(0.35, hold))

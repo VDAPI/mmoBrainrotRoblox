@@ -21,6 +21,7 @@ local FelidStyle = require("./MonsterStyles/Felid") :: any
 local HareStyle = require("./MonsterStyles/Hare") :: any
 local MammothStyle = require("./MonsterStyles/Mammoth") :: any
 local ToadStyle = require("./MonsterStyles/Toad") :: any
+local Pace = require("../Util/Pace")
 
 local QuadStyles = {}
 
@@ -6059,5 +6060,7 @@ QuadStyles.LAB_STATES = {
 	"spawn",
 	"fight",
 }
+
+Pace.tick()
 
 return QuadStyles

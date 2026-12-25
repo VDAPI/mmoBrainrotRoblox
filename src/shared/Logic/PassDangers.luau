@@ -14,6 +14,7 @@ local WorldSeam = require("./WorldSeam")
 local SpawnTypes = require("../Data/Spawns/Types")
 local WayDangers = require("../Data/WayDangers")
 local WorldLayout = require("../Data/WorldLayout")
+local Pace = require("../Util/Pace")
 
 local PassDangers = {}
 
@@ -181,5 +182,7 @@ function PassDangers.pick(zone: Zone, x: number, z: number, spread: number, rng:
 	local half = pass.halfAt(s) - 1
 	return PassDangers.floorPoint(pass, s, math.clamp(lat, -half, half))
 end
+
+Pace.tick()
 
 return PassDangers
