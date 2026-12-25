@@ -9112,10 +9112,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Filmy (2026-12-25, po próbie): figury scen są sztywne (`RigJoints.freeze`: `WeldConstraint` poza Workspace gubi przesunięcie, stąd brak głów), wygląd zakładany przed bronią (ciało B wymienia dłonie), figura bez głowy nie wchodzi do sceny.
 - Twarze filmów z listy `FilmScenes.LOOKS` (ręcznie dobrane, 1–4 bohaterowie), tłum bez strojów startowych. Rajd wierzchowców po Trakcie Kupieckim (właściciel), scena 3: 34 osoby i czwarte ujęcie, całe miasto z góry (właściciel).
 
-
 - 2026-12-25 (potwory): łowisko może mieć własny skład (`mix` w `Data/Areas`, udziały sumują się do 1); bez niego działa stary losowy podział. Gospodarz miejsca ma 60–75%. Żaden rodzaj nie wypada, Łąki nie są gęstsze.
 - 2026-12-25 (potwory): Wybrzeże ma własne rodzaje: krab skalny (Zatoka Krabów, 10–16) i przemytnik (Wrak, 14–20, model bandyty w innym kolorze). Model balansu 1–20 liczy dalej na rodzajach Łąk (`tests/Balance.luau` COAST_ONLY).
-
 
 - 2026-12-25 (sprint): domyślnie lewy Shift zamiast Ctrl (właściciel: bardziej intuicyjne); własny klawisz z ustawień zostaje, a lewy
   Shift można przypisać każdej akcji (zastępuje S17). Shift Lock Robloxa wyłącza serwer (`Player.DevEnableMouseLock`, `StatService`).
@@ -9126,6 +9124,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 („Idź do” po ścieżkach, właściciel): każdy marsz idzie po sieci dróg świata (`Logic/RoadNet`), także w obrębie jednej mapy. Skrót tylko, gdy ścieżka jest ponad 2,2× dłuższa (`RoadNet.OFF_ROAD`; właściciel: „2,5× czy ileś, ustal sensownie”; w danych połowa par miejsc ma 1,3×, 3% ponad 1,9×), cel do 700 studów i da się przejść z ominięciem wody, skarp i budynków; teren potworów powyżej poziomu postaci liczy się podwójnie. Cel do 45 studów bez przeszkód: prosto.
 - 2026-12-25: skróty przełęczami i tunelami ważą 4× zamiast 3× (`MapRoute.SHORTCUT_COST`), bo drogi do przełęczy liczą się teraz naprawdę, a nie po prostej.
+
+- 2026-12-25 (podglądy postaci): światło pada od strony kamery i idzie za nią przy obracaniu (`Components/FigureLight`, `PreviewTurn.Lit`), jedna wartość dla kreatora,
+  wyboru postaci, garderoby, okna ekwipunku i ramki gracza; dawne stałe światło padało od tyłu głowy.
 - 2026-12-25 (potwory, przed publikacją): przemytnik ma kolory bandyty, bez przebarwienia (malowało całą postać na bladoniebiesko). Tekstury, której silnik nie umie zabarwić, wariant już nie traci; płaski kolor zostaje tylko u czarnego niedźwiedzia (`flat`).
 
 - 2026-12-25 (wczytywanie w porcjach): start klienta i serwera oddaje klatkę co 50 ms pracy (`Util/Pace`), bo Roblox ubija skrypt, który za długo liczy bez przerwy (słaby laptop stanął na 95%). Same `Start` idą w jednej klatce

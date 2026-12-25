@@ -209,7 +209,7 @@ function TwoHands.fit(pose: Pose, itemType: string, arms: Arms?, line: HandFit.L
 	local out = table.clone(pose)
 	out[wrist] = HandFit.wrist(itemType, out[wrist], 1, line)
 	local mount = WeaponLooks.MOUNTS[itemType]
-	if arms and mount and not mount.lowered then
+	if arms and mount then
 		local both, share = TwoHands.solve(itemType, arms, function(joint: string): { number }
 			return HandFit.fromAngles(out[joint] or {})
 		end, heed or 0)

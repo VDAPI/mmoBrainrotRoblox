@@ -20,6 +20,7 @@ local RunService = game:GetService("RunService")
 local ArtIcon = require(script.Parent.ArtIcon)
 local AvatarBuild = require(ReplicatedStorage.Shared.Util.AvatarBuild)
 local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
+local FigureLight = require(script.Parent.FigureLight)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LookLayout = require(ReplicatedStorage.Shared.Logic.LookLayout)
@@ -236,9 +237,8 @@ local function LookPreview(scope: Scope, props: Props): Instance
 		Name = "View",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		Ambient = Color3.fromRGB(140, 146, 160),
-		LightColor = Color3.fromRGB(255, 226, 190),
-		LightDirection = Vector3.new(-0.8, -0.6, -1),
+		Ambient = FigureLight.AMBIENT,
+		LightColor = FigureLight.COLOR,
 		ZIndex = 2,
 	}) :: ViewportFrame
 	local camera = Instance.new("Camera")
@@ -371,6 +371,7 @@ local function LookPreview(scope: Scope, props: Props): Instance
 	turn = PreviewTurn(scope, {
 		Viewport = viewport,
 		Camera = camera,
+		Lit = true,
 		Yaw = toYaw,
 		Pitch = LookShots.PITCH,
 		Buttons = false,
