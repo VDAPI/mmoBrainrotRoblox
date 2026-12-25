@@ -5,7 +5,12 @@ One mesh per colour: cave_heart_<name>_01_<part>__<Roblox material>. Faces are t
 import math, os, random, sys
 import bpy, bmesh
 from mathutils import Vector, Matrix, noise
+import numpy as np
+from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '../../miasto/okna'))
+from odwroc import closed  # noqa: E402
+from sprawdz_belki import judge, pieces  # noqa: E402
 pi = math.pi
 # colour: hex, Roblox material, glow (Neon), alpha
 C = {
@@ -18,6 +23,7 @@ C = {
     'bone': ('#8E8574', 'Limestone'), 'bonel': ('#AFA48E', 'Limestone'), 'boned': ('#655E52', 'Limestone'), 'bone2': ('#2E2B29', 'Slate'), 'tooth': ('#B5A98F', 'Limestone'), 'horn': ('#5A5248', 'Slate'),
     'cliffr': ('#40607F', 'Glacier'), 'slate': ('#2C425B', 'Slate'), 'slate2': ('#1F3044', 'Slate'), 'slate3': ('#121C2A', 'Slate'), 'drift': ('#8195AA', 'Snow'), 'shell': ('#A996DE', 'Limestone'), 'husk': ('#465C9E', 'Slate'), 'scale': ('#22406B', 'Slate'), 'pearl': ('#6E7FC0', 'Slate'),
     'gold': ('#8E6424', 'Pebble'), 'goldd': ('#38230F', 'Pebble'), 'goldl': ('#CF9A40', 'Metal'), 'silver': ('#A9B9C9', 'Metal'), 'iron': ('#2B313C', 'Metal'), 'wood': ('#54392A', 'Wood'),
+    'shade': ('#0C1826', 'Slate'), 'banner': ('#7C3A38', 'Fabric'), 'back1': ('#0D3357', 'Neon', .5), 'back2': ('#175678', 'Neon', .5), 'back3': ('#8BEAFA', 'Neon', .6),
     'ruby': ('#C23A5E', 'Glass'), 'flame': ('#FFB040', 'Neon', .6), 'cloth': ('#2F3E66', 'Fabric'), 'leather': ('#6B4A30', 'Fabric'),
 }
 # the eggs in their nests: a warmer, paler light than the ice round them, and warmer scales (the parts keep their names)
@@ -39,7 +45,7 @@ MERGE = {
     'organ': {}, 'pipes': {}, 'heart': {'vmid': 'vglow', 'navy': 'deep', 'light': 'mid', 'violet': 'deep', 'lilac': 'mid'},
     'hoard': {'navy': 'deep', 'violet': 'deep', 'light': 'mid', 'edge': 'mid', 'iron': 'goldd', 'leather': 'wood', 'ruby': 'wood'}, 'treasure': {'navy': 'deep', 'light': 'deep', 'mid': 'deep', 'edge': 'deep', 'iron': 'goldd', 'silver': 'goldl', 'ruby': 'wood'},
     'warden': {'dim': 'deep', 'snow': 'edge', 'wood': 'iron'}, 'sleeper': {'sh5': 'sh2', 'sh4': 'sh2', 'navy': 'deep', 'violet': 'deep', 'lilac': 'light', 'mid': 'light', 'edge': 'light'}, 'slashes': {'navy': 'deep', 'snow': 'light'},
-    'claws': {'navy': 'deep', 'violet': 'deep', 'lilac': 'mid', 'light': 'mid'}, 'lantern': {'cloth': 'leather', 'wood': 'leather'}, 'shedskin': {}, 'floes': {'mid': 'deep'}, 'crack': {'mid': 'glow'}, 'spill': {'silver': 'goldl'}, 'ledge': {**_X, 'light': 'edge', 'deep': 'mid', 'navy': 'mid'},
+    'claws': {'navy': 'deep', 'violet': 'deep', 'lilac': 'mid', 'light': 'mid'}, 'lantern': {'cloth': 'leather', 'wood': 'leather'}, 'shedskin': {}, 'floes': {'mid': 'deep'}, 'crack': {'mid': 'glow'}, 'spill': {'silver': 'goldl'}, 'icewall': {}, 'icedrake': {'back3': 'back2'}, 'icehoard': {'goldd': 'wood', 'iron': 'gold', 'ruby': 'wood', 'mid': 'deep', 'silver': 'goldl'}, 'icearms': {'cloth': 'banner'}, 'exitfall': {'cliffr': 'deep'}, 'ledge': {**_X, 'light': 'edge', 'deep': 'mid', 'navy': 'mid'},
 }
 FULL = {'sh1', 'sh2', 'sh3', 'sh4', 'sh5', 'glow2', 'glow', 'vmid', 'vhot', 'sky', 'day'}
 NOW = ['']
@@ -981,21 +987,23 @@ def shells():
     rock('snow', (-2, 0, -.9), (15.5, 7.6, 1.8), 6, 14)
 
 
-def shedskin():
+def shedskin(short=False):
     """the shed skin of a wyrm, 60 long, dry and pale: thick and hollow it comes out of the hole (0, 0), winds along the wall (-X) in two low humps and thins to a tail with a fin;
     belted all along: every belt starts in a dark fold and flares to its hem. Origin = the floor of the hall"""
     K = [(2, 11, 0), (-.6, 3, 0), (-5, -4.4, 0), (-12, -8.6, 0), (-19, -8.2, 0), (-25, -12, 0), (-31, -16.6, 0), (-37.4, -16.2, 0), (-43, -18.6, 0), (-48, -18.4, 0)]
+    if short:  # a second one: mirrored, torn off half way, its belts wider
+        K = [(-x, y, z) for x, y, z in K[:7]]
     C = curve(K, 12); D = [0]
     for a, b in zip(C, C[1:]):
         D.append(D[-1] + (b - a).length)
-    L = D[-1]; n = 10; V, F, T = [], [], []; t = 0; N = 0
-    W = lambda u: 4.7 * (1 - u) ** .85 * (1 + .1 * math.sin(u * 11)) + .22
+    L = D[-1]; n = 8 if short else 10; V, F, T = [], [], []; t = 0; N = 0
+    W = lambda u: 4.7 * max(0, 1 - u) ** .85 * (1 + .1 * math.sin(u * 11)) + .22
 
     def on(t):
         t = min(L - .01, max(0, t)); i = next(i for i in range(len(D) - 1) if D[i + 1] > t); u = t / L
-        return C[i].lerp(C[i + 1], (t - D[i]) / (D[i + 1] - D[i])) + Vector((0, 0, W(u) * .86 + 3.6 * math.exp(-((u - .47) / .085) ** 2) + 2.4 * math.exp(-((u - .76) / .06) ** 2)))
+        return C[i].lerp(C[i + 1], (t - D[i]) / (D[i + 1] - D[i])) + Vector((0, 0, W(u) * .86 + (2.6 if short else 3.6) * math.exp(-((u - .47) / .085) ** 2) + 2.4 * math.exp(-((u - .76) / .06) ** 2)))
     while t < L - 1:
-        w = W(t / L); step = max(1.1, w * .66)
+        w = W(t / L); step = max(1.1, w * (.8 if short else .66))
         for tt, k in ((t, .8), (t + step * .22, .93), (t + step * 1.1, 1.08)):
             p = on(tt); d = (on(tt + .4) - on(tt - .4)).normalized(); s = d.cross(Vector((0, 0, 1))).normalized(); up = s.cross(d)
             for j in range(n):
@@ -1273,14 +1281,146 @@ def lantern():
     rock('snow', (-1, .6, -.7), (7.6, 3.6, .95), 4, 12)
 
 
+# --------------------------------------------------------------- the walls of old ice and what is frozen in them (R09)
+def rings(I, O, K, seed, tone, floor=-3, step=0):
+    """a wall broken round an opening: I / O = the inner and the outer line (x, z), closed or open, K = (how far out, y, jitter in the plane, jitter of y) from the outer rim in"""
+    R = random.Random(seed); n = len(I); V, F, T = [], [], []
+    for k, y, j, jy in K:
+        for (a, b), (c, d) in zip(I, O):
+            V.append(Vector((a + (c - a) * k + R.uniform(-j, j), y + R.uniform(-jy, jy), max(floor, b + (d - b) * k + (R.uniform(-j, j) if b > 0 else 0)))))
+    m = n if not step else n - 1
+    for i in range(len(K) - 1):
+        for j in range(m):
+            a, b, c, d = i * n + j, i * n + (j + 1) % n, i * n + n + j, i * n + n + (j + 1) % n
+            for f in ((a, c, b), (b, c, d)) if (i + j) % 2 else ((a, d, b), (a, c, d)):
+                q = sum((V[x] for x in f), Vector()) / 3; w = (V[f[1]] - V[f[0]]).cross(V[f[2]] - V[f[0]]); w = w.normalized() if w.length else w; F.append(f); T.append(tone(q, w, i, R))
+    add(T, V, F, False, None, flip=False)
+
+
+def icewall():
+    """a swell of the glacier in the wall, 60 wide, 38 high: tilted beds of old ice run round a hollow (32 x 24, 9 deep) that has broken open in it; its rim goes 9 back into the rock on every side, so it has no edge.
+    What was frozen in stands in the hollow as a model of its own: icedrake, icehoard, icearms"""
+    n = 22; I, O = [], []
+    for i in range(n):
+        a = -2 * pi * i / n; c, z = math.cos(a), math.sin(a); I.append((-1 + c * 15.4 * (1 + .07 * math.sin(3 * a + 1) + .05 * math.sin(7 * a)), max(-2, 14 + z * 11.6 * (1 + .08 * math.sin(2 * a + 2) + .05 * math.sin(5 * a)))))
+        O.append((c * 30 * (1 + .06 * math.sin(4 * a) + .05 * math.sin(9 * a + 1)), max(-3, 15 + z * 24 * (1 + .09 * math.sin(3 * a + .6) + .05 * math.sin(8 * a)))))
+    bed = lambda q: (q.z - q.x * .16 + 1.5 * math.sin(q.x * .16)) / 4.6
+
+    def tone(q, w, i, R):
+        if w.z > .62 and i < 4 and q.z > 5:
+            return 'edge'
+        k = int(math.floor(bed(q))) % 5; return 'navy' if i >= 4 else ('deep', 'navy', 'deep', 'mid', 'navy')[k]
+    rings(I, O, [(1, 9, .4, .4), (.84, 2.4, 1.1, .8), (.6, -3.2, 1.2, 1.1), (.34, -4.6, 1.1, .9), (.05, -5, .5, .8), (-.05, -.6, .4, .4), (-.02, 5, .3, .2)], 41, tone)
+    V = [(x * 1.12, 5.4, z) for x, z in I]; c = len(V); V.append((-1, 5.8, 13)); add('navy', V, [((i + 1) % c, i, c) for i in range(c)], False, None, flip=False)
+    for i, (x, y, z, dx, dz, r) in enumerate(((-21, -4, -2, -5, 17, 2.5), (-17, -6, -2, -3, 10, 1.9), (-25, -2, -2, -8, 9, 1.8), (19, -5, -2, 4, 13, 2.2), (23.6, -3, -2, 7, 20, 2.7), (15.4, -7, -2, 1.4, 6.4, 1.5))):  # split off slabs, at the two sides
+        crystal((x, y, z), (x + dx, y - 2, z + dz), r, 5, 410 + i, ('navy', 'deep', 'mid'))
+    for x, L in ((3.4, 5.6), (5.6, 3.2), (9.2, 4.2)):  # icicles on one side of the lip only
+        lathe('mid', [(.9, 2), (.55, 0), (.03, -L)], 5, at(x, -4.6, 24.6 - abs(x - 2) * .25))
+    for x, y, a, b, h, k in ((-6, -5, 11, 4, 1.7, 1), (9.6, -4.4, 8, 4.4, 2.3, 2)):
+        rock('edge', (x, y, -.8), (a, b, h), 420 + k, 11)
+
+
+def front(m, V, F, M=None):
+    """an open shape, every face turned to the hall (-Y)"""
+    V = [M @ Vector(v) if M else Vector(v) for v in V]; add(m, V, [f if (V[f[1]] - V[f[0]]).cross(V[f[2]] - V[f[0]]).y < 0 else f[::-1] for f in F], False, None, flip=False)
+
+
+def shape(m, pts, y, up, c=None):
+    """an outline (x, z) with its middle (c) raised to the hall"""
+    c = c or (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)); n = len(pts); front(m, [(x, y, z) for x, z in pts] + [(c[0], y - up, c[1])], [(i, (i + 1) % n, n) for i in range(n)])
+
+
+def limb(m, P, W, y, up, k=4):
+    """a neck, an arm, a horn as a flat body with a ridge, seen from the hall"""
+    Q = curve([(x, 0, z) for x, z in P], k); R = [w.x for w in curve([(w, 0, 0) for w in W], k)]; V, F = [], []
+    for i, p in enumerate(Q):
+        t = (Q[min(i + 1, len(Q) - 1)] - Q[max(i - 1, 0)]).normalized(); s = Vector((-t.z, 0, t.x)) * max(.05, R[i]); V += [p + s + Vector((0, y, 0)), p + Vector((0, y - up * min(1, R[i] / 2), 0)), p - s + Vector((0, y, 0))]
+    for i in range(len(Q) - 1):
+        for j in (0, 1):
+            F.append((i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3))
+    front(m, V, F); return Q, R
+
+
+def icedrake():
+    """for the hollow of icewall: an old dragon in the ice, dark before a light deep behind it: the long head with two swept horns, the bent neck with its crest, the shoulder and a forefoot spread on the ice"""
+    R = random.Random(17); V, F, T = [], [], []; nu, nv = 8, 6
+    for i in range(nv + 1):
+        for k in range(nu + 1):
+            q = 0 < k < nu and 0 < i < nv; V.append((-1 + 36 * (k / nu - .5) + (R.uniform(-1.4, 1.4) if q else 0), 4.8 + R.uniform(-.4, .4), -1 + 28 * i / nv + (R.uniform(-1.3, 1.3) if q else 0)))
+    for i in range(nv):
+        for k in range(nu):
+            a, b, c, d = i * (nu + 1) + k, i * (nu + 1) + k + 1, (i + 1) * (nu + 1) + k + 1, (i + 1) * (nu + 1) + k
+            for f in ([(a, b, c), (a, c, d)] if (i + k) % 2 else [(a, b, d), (b, c, d)]):
+                m = sum((Vector(V[x]) for x in f), Vector()) / 3; l = ((m.x + 2) / 11.5) ** 2 + ((m.z - 15) / 8) ** 2 + R.uniform(-.25, .25); F.append(f); T.append('back2' if l < 1.15 else 'back1')
+    add(T, V, F, False, None, flip=False)
+    s = 'shade'
+    limb(s, [(14.4, 14), (14.6, 8.4), (10, 2), (4, -3)], [2, 4.2, 6.4, 8.5], 3.2, 1.6, 3)  # shoulder and breast
+    Q, W = limb(s, [(-1.4, 18.6), (4, 20.4), (9.4, 18.4), (11.4, 12.6), (9, 5)], [2.0, 2.2, 2.5, 3.2, 4.6], 2.6, 1.6, 4)  # the neck
+    for i in range(1, 15, 2):  # its crest
+        t = (Q[i + 1] - Q[i - 1]).normalized(); o = Vector((-t.z, 0, t.x)); o = o if o.x + o.z > 0 else -o; p = Q[i] + o * W[i] * .8; q = p + o * (2.9 - .08 * i) - t * 0 + t * 1.5; front(s, [(p.x - t.x, 2.4, p.z - t.z), (p.x + t.x, 2.4, p.z + t.z), (q.x, 2.2, q.z)], [(0, 1, 2)])
+    shape(s, [(-14.6, 15.0), (-14.9, 16.6), (-13.4, 17.9), (-9.8, 18.4), (-6.8, 20.4), (-3.6, 21.6), (.2, 21), (1.6, 18), (-.4, 15.2), (-3.4, 14), (-6, 14.4), (-9.6, 14.9), (-12.6, 14.5)], 2, 1.7, (-4.4, 17.6))  # the head
+    shape(s, [(-13, 13.3), (-9.6, 13.7), (-6, 13.2), (-3.2, 13.6), (-.6, 15.6), (-2.6, 12.2), (-6, 11.2), (-10.2, 11.4), (-12.8, 12.2)], 2.2, 1.0, (-5, 12.4))  # the lower jaw
+    for P, w in (([(-2.6, 20.8), (1.6, 24), (7.4, 25.2), (11, 23.6)], [1.3, 1.1, .7, .05]), ([(-.4, 19.6), (3, 21.6), (7, 22)], [1.0, .8, .05]), ([(-1.4, 14.6), (1, 13.2), (3.2, 13.2)], [.9, .6, .05])):
+        limb(s, P, w, 1.6, .9, 3)
+    limb(s, [(4, 5), (-1.6, 8.4), (-6.4, 6.2)], [2.8, 2.2, 1.5], 1.4, 1.2, 3)  # the forefoot
+    for x, z in ((-12.4, 7.2), (-11.6, 3.8), (-9, 1.2), (-6, .8)):
+        limb(s, [(-6, 6.2), ((x - 6) / 2 - .4, (z + 6.2) / 2 + .9), (x, z)], [1.0, .8, .05], .9, .8, 2)
+    shape('back3', [(-5.9, 17.5), (-4.7, 18.5), (-3.3, 18.3), (-4.5, 17.4)], .55, .1)  # the eye still holds a light
+
+
+def icehoard():
+    """for the hollow of icewall: a part of the hoard the ice has taken: a hill of gold filling the hollow, a chest and a crown on it, a shield, cups; old ice has grown through it and holds it at both sides"""
+    R = random.Random(9); heap(14.5, 5.6, 11.5, 5, 9, at(-1, .8, -.6))
+    chest(at(-6.6, -1.4, 6.6, rz=20, rx=10, ry=-9, s=1.45)); crownm(at(2.6, -.6, 9.9, rx=20, ry=10), 3.0)
+    flutes([(4.1, -.4), (4.0, .5), (3.0, 1.1), (1.2, 1.2), (.02, 2.2)], 12, at(6.4, -3.4, 6.2, rx=62, rz=-12, ry=8), (('goldl',), ('gold', 'goldl'), ('gold',), ('goldl',)))  # a round shield
+    goblet(at(-.8, -5.0, 3.4, rx=20, ry=30, s=1.7)); goblet(at(-11.4, -2.6, 3.4, rx=24, ry=-40, s=1.6))
+    for i, (x, y, z, a, b, r) in enumerate(((-14.6, 2, -1, -12.4, 17, 2.6), (-10.4, 3.4, 4, -7.6, 21.6, 2.4), (-1.6, 3.6, 8, -2.4, 24, 2.2), (6.4, 3.4, 5, 8.6, 21, 2.7), (12.6, 1.6, -1, 11.4, 15.4, 2.5), (11, -2.6, -1, 13.6, 7.4, 1.5))):  # the ice through it
+        crystal((x, y, z), (a, y - 1, b), r, 5, 450 + i, ('deep', 'mid'), 'mid')
+
+
+def icearms():
+    """for the hollow of icewall: the arms of those who came before, held in the ice by the gate: two shields, spears, an axe, a curved blade, none of them upright and no two across each other"""
+    for a, b, r in (((-13, 5), (-7.6, 23.6), .34), ((11.4, 2.4), (7.6, 22.4), .34)):  # spears; the second is snapped
+        A, B = Vector((a[0], 1, a[1])), Vector((b[0], 3, b[1])); d = (B - A).normalized(); s = d.cross(Vector((0, 1, 0)))
+        if a[0] > 0:
+            M = A.lerp(B, .45); tube('wood', [A, M], r, 5); tube('wood', [M + Vector((1.6, -.4, .4)), B + Vector((2.6, 0, 0))], r, 5); B = B + Vector((2.6, 0, 0))
+        else:
+            tube('wood', [A, B], r, 5)
+        hull('silver', [B - d * .4 + s * .5, B - d * .4 - s * .5, B + d * 1.1 + s * 1.15, B + d * 1.1 - s * 1.15, B + d * 4.4, B + d * 1.1 + Vector((0, -.5, 0)), B + d * 1.1 + Vector((0, .4, 0))])
+    q = at(-4.4, -.6, 9.8, rz=-8, ry=-14, rx=6, s=1.35)  # a kite shield: cloth over boards, an iron rim and boss, three chevrons
+    K = [(-3.9, 4.6), (0, 5.4), (3.9, 4.6), (3.5, 0), (0, -6.6), (-3.5, 0)]; hull('silver', [(x * 1.12, y, z * 1.1) for x, z in K for y in (.1, .8)], q); hull('cloth', [(x, -.25, z) for x, z in K] + [(0, -1.1, .6), (0, -1.0, 3)], q); lathe('silver', [(1.2, 0), (.9, .6), (.02, 1.0)], 7, q @ at(0, -.8, 1.2, rx=90), False)
+    q = at(6, -1.4, 6, rx=62, rz=16, ry=12, s=1.2); lathe('silver', [(4.1, -.2), (4.15, .5), (3.6, .6)], 11, q, False); lathe('wood', [(3.6, .5), (2.4, .95), (1.2, 1.0)], 11, q, False); lathe('silver', [(1.25, .9), (.9, 1.7), (.02, 2)], 7, q, False)  # a round one
+    A, B = Vector((3.6, 1.4, 11.4)), Vector((-1.4, 2.2, 22.6)); d = (B - A).normalized(); s = Vector((-d.z, 0, d.x)); tube('wood', [A, B], .42, 5)  # the axe
+    hull('silver', [B - d * 2.8 + s * .4 + Vector((0, e, 0)) for e in (-.45, .45)] + [B - d * .6 + s * .4 + Vector((0, e, 0)) for e in (-.45, .45)] + [B - d * 4.4 + s * 3.4, B - d * 2.8 + s * 4.3, B - d * .8 + s * 4.4, B + d * .8 + s * 3.7])
+    P = curve([(10.4, .8, 11), (12.2, 1.4, 15), (11.8, 2, 19.6)], 4); V = []  # the curved blade, its hilt down in the ice
+    for i, p in enumerate(P):
+        w = 1.05 * (1 - (i / 8) ** 3) + .04; V += [p + Vector((-w, .1, 0)), p + Vector((0, -.3, 0)), p + Vector((w, .1, 0))]
+    front('silver', V, [(i * 3 + k, i * 3 + k + 1, i * 3 + k + 4, i * 3 + k + 3) for i in range(len(P) - 1) for k in (0, 1)]); tube('wood', [(10.5, .9, 11.2), (9.6, .4, 8.8)], .5, 5)
+
+
+def exitfall():
+    """the way out of the glacier: a fall of ice that came down through the slit over it and froze round the opening (free 27 wide, 22 high): folds of every thickness, broken blocks at the left foot, snow blown in; its rim goes into both walls and the ceiling, 76 wide, 46 high"""
+    I = [(-13.6, -3), (-14.2, 7), (-13.6, 14.6), (-10.8, 20.4), (-5.6, 23.4), (.6, 24.4), (6.4, 23), (11, 19.2), (13.8, 13), (14, 6), (13.6, -3)]
+    O = [(-38, -3), (-38, 11), (-38, 26), (-34, 46), (-18, 46), (0, 46), (17, 46), (34, 46), (38, 27), (38, 12), (38, -3)]
+    R = random.Random(77)
+    rings(I, O, [(1, 9, 0, 0), (.62, 3, 1.4, 1.4), (.3, -1.2, 1.3, 1), (.07, -3.4, .5, .8), (0, 8, 0, 0)], 78, lambda q, w, i, R: 'edge' if w.z > .6 and q.z > 6 else 'cliffr' if i < 1 or R.random() < .25 else 'deep' if R.random() < .5 or i == 3 else 'mid', step=1)
+    for x, z0, z1, r, m in ((-21, -3, 42, 3.0, 'mid'), (-17.4, -3, 34, 1.9, 'deep'), (-25.6, -3, 44, 2.4, 'deep'), (17.4, -3, 38, 2.2, 'deep'), (20.6, -3, 43, 3.3, 'mid'), (25.4, -3, 40, 2.2, 'mid'), (-11.8, 21.6, 43, 2.3, 'mid'), (-7.2, 24.4, 44, 1.6, 'deep'), (9.4, 22.6, 43, 2.6, 'mid'), (13.8, 18, 41, 1.7, 'deep'), (4.4, 25.6, 44, 1.5, 'mid')):  # the folds, thick at the foot where they reach the floor
+        b = R.uniform(-.7, .7); L = z1 - z0; ks = ((0, 1.9), (.12, 1.15), (.4, .8), (.7, 1.0), (1, 1.5)) if z0 < 0 else ((0, .05), (.14, .5), (.4, .95), (1, 1.4))
+        tube(m, [(x + b * math.sin(k * 5), -2.6 - (1.6 if z0 < 0 else .8) * (1 - k) + 5 * k * k, z0 + L * k) for k, _ in ks], [r * q for _, q in ks], 6, False, caps=False)
+    for i, (x, y, h, r) in enumerate(((-18.6, -7, 11, 2.3), (-23, -7.6, 15, 2.7), (-15.8, -8.6, 5.6, 1.6), (24, -7, 8, 2.1))):  # blocks that broke off it
+        crystal((x, y, -2), (x + (-2.6 if x < 0 else 2), y - 1, h), r, 5, 440 + i, ('deep', 'mid'))
+    rock('edge', (-22, -7, -.8), (9, 5, 2.2), 441, 11); rock('edge', (21, -6, -.8), (8, 5, 2), 442, 11)
+
+
 MODELS = {
     'colossus': lambda: colossus(1, sh_dragon, (6, 5)), 'colossus_02': lambda: colossus(2, sh_wyrm, (9, -8), friends=((1, 35, 5), (-1, 24, 4.4), (1, 13, 2.8))),
     'colossus_03': lambda: colossus(3, sh_young, (4, -11), H=43, warm=True, through=False, friends=((1, 27, 4.8), (-1, 33, 5.2), (1, 14, 3))), 'colossus_04': lambda: colossus(4, None, (11, 7), H=40, through=False, friends=((-1, 30, 5.4), (1, 16, 3.6))),
     'heart': heart, 'beam': beam, 'grove': grove, 'cluster': cluster, 'cluster_02': cluster2, 'druse': druse,
     'icicles': icicles, 'ledge': ledge, 'mouth': mouth, 'mouth_02': mouth2, 'strata': strata, 'cradle': cradle, 'gnawed': gnawed, 'prow': prow, 'scales': scales, 'slit': slit, 'stumps': stumps, 'cliff': lambda: cliff(1), 'cliff_02': lambda: cliff(4),
-    'ribs': ribs, 'ribs_02': lambda: ribs(1), 'spine': spine, 'skull': skull, 'wing': wing, 'nest': nest, 'nest_02': nest2, 'burrow': burrow, 'shells': shells, 'shedskin': shedskin,
+    'ribs': ribs, 'ribs_02': lambda: ribs(1), 'spine': spine, 'skull': skull, 'wing': wing, 'nest': nest, 'nest_02': nest2, 'burrow': burrow, 'shells': shells, 'shedskin': shedskin, 'shedskin_02': lambda: shedskin(True),
     'organ': organ, 'pipes': pipes, 'hoard': hoard, 'warden': warden, 'spill': spill, 'treasure': treasure, 'sleeper': sleeper, 'slashes': slashes, 'claws': claws,
     'vault': vault, 'floes': floes, 'crack': crack, 'prints': prints, 'lantern': lantern,
+    'icewall': icewall, 'icedrake': icedrake, 'icehoard': icehoard, 'icearms': icearms, 'exitfall': exitfall,
 }
 
 
@@ -1289,9 +1429,56 @@ def lin(h):
     return [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in v]
 
 
+# what no eye can reach between the parts of a model is left out (R09; not where the skin is glass). AIR: seen from below too
+NO_CULL = {'colossus', 'colossus_02', 'colossus_03', 'colossus_04', 'slit', 'crack', 'floes', 'prints', 'scales', 'spill', 'icewall', 'icedrake', 'exitfall', 'shedskin', 'shedskin_02', 'warden', 'wing', 'heart'}; AIR = {'beam', 'druse', 'icicles', 'ledge', 'vault', 'spine', 'ribs', 'ribs_02', 'skull', 'lantern'}
+
+
+def turn_out():
+    """the closed bodies that came inside out the right way round, as cave_models.py does it: once a body is open it cannot tell"""
+    for m, (v, f) in G.items():
+        T, of_ = [], {}
+        for k, (g, _) in enumerate(f):
+            for i in range(1, len(g) - 1):
+                T.append((g[0], g[i], g[i + 1])); of_[T[-1]] = k
+        P = np.array([tuple(x) for x in v]); bad = set()
+        for t in pieces(P, np.array(T)):
+            if closed(P, t) and judge(P, t) < 0:
+                bad.update(of_[tuple(x)] for x in t.tolist())
+        G[m] = (v, [(tuple(reversed(g)), s_) if k in bad else (g, s_) for k, (g, s_) in enumerate(f)])
+
+
+def cull():
+    """drops the faces from which (from any of their corners, their middle) hardly any ray gets out of the model"""
+    V, F, W = [], [], []
+    for m, (v, f) in G.items():
+        o = len(V); V += v
+        for k, (g, _) in enumerate(f):
+            F.append(tuple(i + o for i in g)); W.append((m, k))
+    low = -1e9 if NOW[0] in AIR else -1.5  # what lies deeper is in the ground; under a hanging model there is none
+    lid = [] if NOW[0] in AIR else [tuple(range(len(V), len(V) + 4))]  # the ground
+    tree = BVHTree.FromPolygons(V + [Vector((x, y, -1.5)) for x, y in ((-70, -70), (70, -70), (70, 70), (-70, 70))], F + lid); gone = {}; n = 90
+    ball_ = [Vector((math.sqrt(1 - z * z) * math.cos(i * 2.39996), math.sqrt(1 - z * z) * math.sin(i * 2.39996), z)) for i in range(n) for z in [1 - 2 * (i + .5) / n]]
+    for g, (m, k) in zip(F, W):
+        P = [V[i] for i in g]; c = sum(P, Vector()) / len(P); nor = Vector()
+        for i in range(1, len(P) - 1):
+            nor += (P[i] - P[0]).cross(P[i + 1] - P[0])
+        if nor.length < 1e-6:
+            continue
+        nor.normalize()
+        S = [c] + [c.lerp(p, .96) for p in P] + [c.lerp((p + P[i - 1]) / 2, .9) for i, p in enumerate(P)] + [c.lerp((p + P[i - 1]) / 2, .5) for i, p in enumerate(P)]
+        # both sides: a body may still be inside out here (cave_models.py turns it)
+        if all(sum(tree.ray_cast(p + nor * .02 * e, d)[0] is None for d in ball_ if d.dot(nor) * e > .08) <= .5 for e in (1, -1) for p in S if p.z > low) and max(V[i].z for i in g) > low:
+            gone.setdefault(m, set()).add(k)
+    for m, ks in gone.items():
+        v, f = G[m]; f = [x for k, x in enumerate(f) if k not in ks]; used = sorted({i for g, _ in f for i in g}); at_ = {i: j for j, i in enumerate(used)}
+        G[m] = ([v[i] for i in used], [(tuple(at_[i] for i in g), s_) for g, s_ in f])
+
+
 def export(name):
     pre = 'cave_heart_' + (name if name[-1].isdigit() else name + '_01')
     bpy.ops.wm.read_factory_settings(use_empty=True); G.clear(); NOW[0] = name; MODELS[name](); total = 0
+    if name not in NO_CULL:
+        turn_out(); cull()
     lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3)
     for m, (V, F) in G.items():
         d = OWN.get(name, {}).get(m, C[m]); me = bpy.data.meshes.new(pre); me.from_pydata(V, [], [f for f, _ in F]); me.polygons.foreach_set('use_smooth', [s for _, s in F]); me.update()

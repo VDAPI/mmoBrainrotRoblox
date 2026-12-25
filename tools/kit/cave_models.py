@@ -95,7 +95,7 @@ MAPS = {
     'frostpeak_cave': ('serce', 'heart', [
         'CrevasseThreshold', 'ColossalCrystal_*', 'GuardianBirth_*', 'DragonEggs_*', 'EggShells', 'IceOrgan', 'Icefall_*',
         'WyrmTraces', 'RoomTorch_*', 'IceHoard_*', 'DragonSkeleton', 'DragonSkull', 'YoungNest_*', 'VaelgrathTraces',
-        'ClawGate', 'ColdBaskets', 'HeartVeins_*']),
+        'ClawGate', 'ColdBaskets', 'HeartVeins_*', 'IceShards']),
     # R04 (Frost Peaks). Left standing: the ore veins
     'frostpeak_hold': ('twierdza', 'hold', [
         'FrozenPortcullis', 'GuardNiches', 'GateGlacier', 'BlueTorch_*', 'GiantsFire', 'GiantsSeat', 'BreachGlacier',
@@ -130,7 +130,7 @@ SOLID = {
     'crypt': (r'stone|dark|pale|wood|bone|iron',
               r'rib_|arcade|chandelier|banner|oculus|floorstrip|roundel|candles|brazier|spearhead', 8),
     'heart': (r'deep|mid|navy|light|violet|bone2?|wood|stone|gold|scale',
-              r'heart_heart|beam|slit|spine|ribs_02|druse|icicles|ledge|shedskin|floes|crack|prints|spill|lantern|wing|scales|vault', 6),
+              r'heart_heart|beam|slit|spine|ribs_02|druse|icicles|ledge|shedskin|floes|crack|prints|spill|lantern|wing|scales|vault|icedrake|icehoard|icearms', 6),
     'hold': (r'slate|trim|dark|ice\d|deep|wood|timber|iron|steel|silver',
              r'flower|roots|truss_|brow|gapwall|hang|hoar|standards|pennant|crest|rosette|oathring|floe|lane|steps|snowfield|causeway|seam|torch', 6),
     'mine': (r'wood|old|ore|iron|rust|steel|dark', r'adit|airshaft|pipes|shaftlight|track|turntable|vein', 3),
@@ -262,6 +262,9 @@ BOXES = {
                                  (21, -15, 7, 28, -8, 19)],
     'cave_lair_queennest_01': [(-13, -13, -1, 13, 13, 5)],
     # the Heart of the Glacier: nothing on the Dragon's Way (z = 0) lower than 14
+    # R09: the ice walls (the hollow is closed in front: nobody walks into it), the frozen fall round the exit
+    'cave_heart_icewall_01': [(-28, -3, -1, -15, 8, 20), (-15, -4.6, -1, 14, 6, 20), (14, -3, -1, 28, 8, 20)],
+    'cave_heart_exitfall_01': [(-36, -5, -1, -14.4, 9, 20), (14.4, -5, -1, 36, 9, 20)],
     'cave_heart_burrow_01': [(-20, -1.5, -1, -11, 6, 14), (-11, -3, -1, 20, 6, 14)],
     'cave_heart_shells_01': [(-12, -4, -1, 1.5, 9, 14), (3.5, -3, -1, 16, 9, 8), (-17.5, -7, -1, -11, -1.5, 5)],
     'cave_heart_claws_01': [(-52, -13, -1, -34, 3, 20), (34, -13, -1, 52, 3, 20)],

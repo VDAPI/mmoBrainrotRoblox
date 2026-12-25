@@ -107,3 +107,14 @@ Gdzie ta część mówi co innego niż wyżej, obowiązuje ta część.
 - **Kolosy**: wnętrze z ciemnego lodu zamiast Neonu (`CALM` w `build.py`); wij i smok narysowane od nowa (głowa z rogami i paszczą, kolce, rozpostarte skrzydło), jasny kamień z cienką świecącą obwódką. Światła 40 st. zamiast 54, blade.
 - **Serce**: jaśniejszy fiolet, pęknięcia świecą.
 - **Liczby**: 124 ustawienia, 418 siatek, bez `fine` 326, 59464 unikalnych trójkątów, 27 świateł. Paczkę `cave_pack_heart_01.glb` trzeba wgrać od nowa. Wiki nie eksportowana.
+
+## R09 (druga strona sal): sale 1, 4, 5, 6, 8 (ma pierwszeństwo przed punktami wyżej)
+- **`strata` zostaje tylko w sali 2** (tam bez zmian). W salach 4, 6, 8 zastępuje ją `icewall`: wybrzuszenie lodowca z wnęką 32 × 24, brzeg wchodzi 9 st. w skałę. W sali 5 `strata` zdjęta.
+  We wnęce stoi osobny model: `icedrake` (sala 4: ciemny smok przed światłem w lodzie), `icehoard` (sala 6: złoto, skrzynia, korona wrośnięte w lód), `icearms` (sala 8: broń i tarcze pokonanych).
+- **Sala 5**: `burrow` przy 231 st. powiększony (drugi wylot nory), wychodzi z niego `shedskin_02` (krótsza, odwrócona w drugą stronę wylinka). `cluster`, który go zatykał, zdjęty.
+- **Sala 1**: belka z ząbkami to `IceShards` ze starego generatora; dopisany do listy zastąpionych w `tools/kit/cave_models.py`. Nowy `exitfall`: zamarznięta kaskada wokół wyjścia, wolne 26 × 21, za łukiem portalu (x = -381).
+- Sala 4: `pipes` z azymutu 180 na 166, `ledge` z 180 na 164; `pipes` przy 322 ma `fine`.
+- `CaveShapes`: nisza nory (24; -187) r 10 → 14, h 20 → 27; nowa na końcu (30; 116) r 16 h 26. W sali 4 celowo bez niszy: przesuwała żyłę rudy za ścianę lodu. `tests/fixtures/caveShapes.luau` odświeżony, suma w `terrainprint` bez zmian.
+- `build.py`: `turn_out()` i `cull()` (jak w Norze) usuwają ściany, których nie widać; kolosy i modele ze szkłem są z tego wyłączone (`NO_CULL`).
+- **Import**: `do_importu/cave_pack_heart_01.glb` od nowa, razem z kodem i terenem.
+- Liczby: 127 ustawień, 427 siatek, bez `fine` 332, 59 305 unikalnych trójkątów, 31 świateł (sale 1–8: 3, 5, 4, 3, 4, 4, 4, 4).
