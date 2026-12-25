@@ -186,6 +186,7 @@ local function avoidSpots(): { AreaTypes.Circle }
 		-- the Whispering Circle, its avenue and the farmland behind the saddle
 		{ x = SITES.stonecircle.x, z = SITES.stonecircle.z, r = 200 },
 		{ x = SITES.wolfTor.x, z = SITES.wolfTor.z, r = 117 },
+		{ x = 410, z = 700, r = 80 }, -- the mouth of the coast road's canyon: nobody waits in ambush there
 		{ x = -352, z = 590, r = 66 }, -- the edges of the outflow's gorge
 		-- the farmland by the city's wall: 170 studs of peace round its strips (tests/fieldwatch.spec)
 		{ x = -400, z = -330, r = 140 },
@@ -218,7 +219,7 @@ local areas: AreaTypes.MapAreas = {
 			rect = { -745, -455, -370, 690 },
 			groups = 16,
 			profile = "exp", -- S33: wolf packs on open hills
-			arrive = { x = -440, z = -188 },
+			arrive = { x = -377, z = 81 },
 			landmark = { x = SITES.stonecircle.x, z = SITES.stonecircle.z },
 			foe = { x = -591, z = -448 }, -- before the ring's gate (inside, the altar leaves a circle of 14)
 			decor = "hills",
@@ -233,7 +234,7 @@ local areas: AreaTypes.MapAreas = {
 			rect = { -230, -165, 700, 690 },
 			groups = 20,
 			profile = "gold", -- S33: old battlefield, crows carry off trinkets
-			arrive = { x = 380, z = 185 },
+			arrive = { x = 26, z = -145 },
 			landmark = { x = SITES.burntMill.x, z = SITES.burntMill.z },
 			decor = "field",
 		},

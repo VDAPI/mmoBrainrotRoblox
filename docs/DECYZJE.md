@@ -9143,4 +9143,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   kwadratu do Doliny Młyńskiej razem z siedzibami (`wolf_den`, `whisper_circle`, `crow_field`), spalonym młynem i ich wystrojem (`Logic/LandDress`).
   Krucze Pole stoi na własnym kawałku dawnego terenu (`Data/Lands/CrowGround`, stempel `stamps` w kształcie krainy). Kilku bandytów zostało
   przy polu dla zadania „Spalony młyn”. Wieś, drogi i pola mają spokój (potwory co najmniej 170 studów od upraw). Zadanie wozu ze Wsi
-  Młyńskiej prowadzi teraz na Wilcze Wzgórza. Z Bramy Młyńskiej do wilków jest ok. 1050 studów, do Kruczego Pola ok. 1600.
+  Młyńskiej prowadzi teraz na Wilcze Wzgórza. Z Bramy Młyńskiej do Wilczych Wzgórz jest ok. 1200 studów drogą, do Kruczego Pola ok. 1100.
