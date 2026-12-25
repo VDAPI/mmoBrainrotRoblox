@@ -403,7 +403,7 @@ local data: Types.MapAreas = {
 			-- the east and the south-east: the temple's terraces, the ground round Hrimvald's barrow, the fortress
 			rect = { 420, -300, 992, 992 },
 			inward = true,
-			groups = 15,
+			groups = 14,
 			profile = "exp", -- S33: the watch's patrols
 			arrive = { x = 437, z = -11 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.icewatchGate.x, z = SITES.icewatchGate.z },
@@ -418,7 +418,7 @@ local data: Types.MapAreas = {
 			-- the whole north-east corner
 			rect = { 420, -992, 992, -300 },
 			inward = true,
-			groups = 8,
+			groups = 9,
 			arrive = { x = 436, z = -538 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.wyrmBones.x, z = SITES.wyrmBones.z },
 			foe = { x = 586, z = -524 }, -- under the ribs of the lair's gate, before the wyrms' plaza (20 studs free round it)

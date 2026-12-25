@@ -40,8 +40,8 @@ local BRIEF = {
 	{ "frostpeak_valley", { 70, 76 }, { "iceWolf", "snowLeopard" }, 16, nil },
 	{ "frostpeak_pass", { 78, 89 }, { "frostGiant", "iceMammoth", "peakHarpy" }, 16, "exp" },
 	{ "frostpeak_lake", { 82, 92 }, { "iceElemental", "iceMammoth" }, 13, "loot" },
-	{ "frostpeak_icewatch", { 85, 100 }, { "frozenKnight", "dragonspawn", "iceWraith" }, 15, "exp" },
-	{ "frostpeak_wyrmspire", { 94, 100 }, { "frostWyrm", "dragonspawn" }, 8, nil },
+	{ "frostpeak_icewatch", { 85, 100 }, { "frozenKnight", "dragonspawn", "iceWraith" }, 14, "exp" },
+	{ "frostpeak_wyrmspire", { 94, 100 }, { "frostWyrm", "dragonspawn" }, 9, nil },
 }
 
 local function inRect(r: { number }, x: number, z: number): boolean

@@ -69,7 +69,7 @@ local data: Types.RegionPacks = {
 			{ kinds = { "dragonspawn" }, size = { 4, 6 }, reach = 70, points = 4, part = TEMPLE },
 			{ kinds = { "frozenKnight" }, size = { 4, 6 }, reach = 90, points = 4 },
 			{ kinds = { "dragonspawn", "frozenKnight" }, size = { 4, 6 }, reach = 90, points = 4, part = TEMPLE },
-			{ kinds = { "iceElemental", "frozenKnight" }, size = { 4, 5 }, reach = 60, points = 3 },
+			{ kinds = { "iceWraith", "frozenKnight" }, size = { 4, 5 }, reach = 60, points = 3 },
 			{ kinds = { "dragonspawn" }, size = { 4, 6 }, reach = 80, points = 4, part = TEMPLE },
 			{ kinds = { "frozenKnight" }, size = { 4, 6 }, reach = 90, points = 4 },
 		},
