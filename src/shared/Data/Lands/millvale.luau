@@ -182,6 +182,9 @@ local function avoidSpots(): { AreaTypes.Circle }
 		-- the Whispering Circle, its avenue and the farmland behind the saddle
 		{ x = SITES.stonecircle.x, z = SITES.stonecircle.z, r = 200 },
 		{ x = SITES.wolfTor.x, z = SITES.wolfTor.z, r = 117 },
+		-- the farmland by the city's wall: 170 studs of peace round its strips (tests/fieldwatch.spec)
+		{ x = -380, z = -448, r = 254 },
+		{ x = 30, z = -342, r = 243 },
 	}
 	-- the Crows' Field: only its solid things, so the groups roam its fields (land-relative)
 	for _, c in WorldModels.keepOff("crow_field") do
@@ -203,10 +206,10 @@ local areas: AreaTypes.MapAreas = {
 			lv = { 4, 8 },
 			kinds = { "wolf", "lynx", "boar" },
 			mix = { wolf = 0.55, lynx = 0.25, boar = 0.2 },
-			rect = { -745, -560, -300, 690 },
+			rect = { -745, -480, -300, 690 },
 			groups = 16,
 			profile = "exp", -- S33: wolf packs on open hills
-			arrive = { x = -460, z = -210 },
+			arrive = { x = -500, z = -198 },
 			landmark = { x = SITES.stonecircle.x, z = SITES.stonecircle.z },
 			foe = { x = -591, z = -448 }, -- before the ring's gate (inside, the altar leaves a circle of 14)
 			decor = "hills",
@@ -215,9 +218,10 @@ local areas: AreaTypes.MapAreas = {
 			id = "meadows_crowfield",
 			nameKey = "area.meadows_crowfield",
 			lv = { 7, 11 },
-			kinds = { "carrionCrow", "boar" },
-			mix = { carrionCrow = 0.6, boar = 0.4 },
-			rect = { -230, -300, 700, 690 },
+			-- (a few of the band that burnt the mill hang about it still: side_mill's arsonist)
+			kinds = { "carrionCrow", "boar", "bandit" },
+			mix = { carrionCrow = 0.52, boar = 0.36, bandit = 0.12 },
+			rect = { -230, -260, 700, 690 },
 			groups = 20,
 			profile = "gold", -- S33: old battlefield, crows carry off trinkets
 			arrive = { x = 380, z = 185 },

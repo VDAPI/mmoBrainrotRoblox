@@ -43,12 +43,13 @@ local GROUNDS: { [string]: Ground } = {
 		-- young wolves that broke the pasture fence, one pack (no Elite: the ground starts below packLeader.fromLevel)
 		packs = { kind = "wolf", sizes = { [4] = 60, [5] = 40 }, count = 1 },
 	},
+	-- 2026-12-25: on Mill Vale (Data/Lands/millvale), the land west of the river
 	meadows_wolfhills = {
-		groups = 13,
+		groups = 26,
 		sizes = BIG,
-		-- one of the three packs is at home, on the lair's trodden bowl (Data/WorldModels wolf_den: its plaza)
+		-- one of the five packs is at home, on the lair's trodden bowl (Data/WorldModels wolf_den: its plaza)
 		camp = { kind = "wolf", sizes = PACK, at = "wolfTor", dx = 0, dz = -57 },
-		packs = { kind = "wolf", sizes = PACK, count = 2 },
+		packs = { kind = "wolf", sizes = PACK, count = 4 },
 	},
 	meadows_toadmire = {
 		groups = 10,
@@ -63,19 +64,20 @@ local GROUNDS: { [string]: Ground } = {
 		-- the ground's kinds keep their share (contracts)
 		camp = { kind = "boar", sizes = { [4] = 40, [5] = 40, [6] = 20 }, at = "wallow", dx = 43.2, dz = 37.9 },
 	},
+	-- 2026-12-25: on Mill Vale, the land east of the river
 	meadows_crowfield = {
-		groups = 12,
+		groups = 34,
 		sizes = MID,
 		-- the Crows' Field (Data/WorldModels crow_field), full of life (owner 2026-12-23): the flock on the trodden ground
 		-- before its oak, boars rooting in the stubble and by the ditch, bandits hidden behind the oak; the Elite
-		-- crow at the end of the north track is the model's own (camp.elite)
-		camp = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, at = "crowOak", dx = -30, dz = -4 },
+		-- crow at the end of the south track is the model's own (camp.elite)
+		camp = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, at = "crowOak", dx = 30, dz = 4 },
 		posts = {
-			{ kind = "boar", sizes = { [4] = 60, [5] = 40 }, at = "crowOak", dx = 50, dz = 46 },
-			{ kind = "bandit", sizes = { [4] = 60, [5] = 40 }, at = "crowOak", dx = 78, dz = -47 },
-			{ kind = "boar", sizes = { [4] = 100 }, at = "crowOak", dx = -80, dz = 80 },
+			{ kind = "boar", sizes = { [4] = 60, [5] = 40 }, at = "crowOak", dx = -50, dz = -46 },
+			{ kind = "bandit", sizes = { [4] = 60, [5] = 40 }, at = "crowOak", dx = -78, dz = 47 },
+			{ kind = "boar", sizes = { [4] = 100 }, at = "crowOak", dx = 80, dz = -80 },
 		},
-		packs = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, count = 1 }, -- a flock on its round
+		packs = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, count = 3 }, -- flocks on their rounds
 	},
 	meadows_banditroad = {
 		groups = 13,
