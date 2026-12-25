@@ -24,7 +24,6 @@ W, H = 760, 470
 GROUND = {'meadows': '#6f8f4a', 'duskwood': '#4a5a3c', 'ashen': '#8a7560', 'frostpeak': '#dfe6ee', 'coast': '#8f9a62'}
 # the first models, whose GLBs are not in do_importu
 EARLY = {'world_volcano_01': 'wulkan/v02a',
-         'world_gorge_tower_01': 'wieza-wawozu/v02',
          'world_ash_guardians_01': 'posagi-schodow/v01'}
 PAIRS = {'port_mists_town': ['port_mists'], 'crow_field': ['crow_field_grain'], 'giants_hold': ['giants_hold_keep'],
          'wyrm_lair': ['wyrm_lair_bones']}
@@ -88,6 +87,8 @@ VIEWS = {'windmill': {'door': (-5.6, -46.0), 'look': (4.0, -5.0), 'spots': [(-1.
          'cape_lighthouse': {'door': (1.4, -62.0), 'look': (4.0, 20.0), 'spots': [(3.5, -10.0), (-10.0, -15.0)], 'size': 120.0},
          # (from the south, up the path to the heart's gate; inside: the north landing's side)
          'heart_tree': {'door': (6.0, 101.0), 'look': (0.0, 2.0), 'spots': [(-1.0, 60.0), (0.0, -66.0)], 'size': 130.0},
+         # (from the city, up the road; inside: at the tower's foot, and coming back from Duskwood)
+         'gorge_tower': {'door': (1.0, -84.0), 'look': (8.0, 0.0), 'spots': [(6.0, -44.0), (-2.0, 40.0)], 'size': 100.0},
          'fisher_haven': {'door': (26.0, -72.0), 'look': (-2.0, -14.0), 'spots': [(6.0, -46.0), (-1.0, 24.0)], 'size': 92.0}}
 
 
