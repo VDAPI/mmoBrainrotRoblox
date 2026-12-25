@@ -46,7 +46,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import lantern_lib as LL  # noqa: E402
 
-VER = 'v06'
+VER = 'v07'  # R45: the signpost clear of the lantern, no green slabs in the copings and steps
 argv = sys.argv[1:]
 RENDER = '--no-render' not in argv
 SHOTS = [16, 17]
@@ -436,7 +436,7 @@ def wall_ring():
                     block(M, u0 + 0.09, u1 - 0.09, z + 0.09, z + h - 0.09, -0.6, d, m, sides=False)
                 z += h
                 row += 1
-            block(M, -0.12, L + 0.12, top, top + 0.4, -1.4, 0.3, 'mech' if rng.random() < 0.18 else 'kamien_jasny',
+            block(M, -0.12, L + 0.12, top, top + 0.4, -1.4, 0.3, 'kamien' if rng.random() < 0.18 else 'kamien_jasny',
                   bottom=True, back=True)
             if t > 2.5 and k % 2 == 0:  # flower box on the coping
                 fb = M @ Vector((L / 2, -0.5, top + 0.4))
@@ -467,7 +467,7 @@ def wall_ring():
             last = in_exit(am - 360 / N) or in_exit(am + 360 / N)  # open end by a flight
             block(Mp, -L / 2 - 0.03, L / 2 + 0.03, -0.1, 1.1, -0.45, 0.45, pm, sides=last, top=False, back=True)
             block(Mp, -L / 2 - 0.06, L / 2 + 0.06, 1.1, 1.36, -0.63, 0.63,
-                  'mech' if rng.random() < 0.12 else 'kamien_jasny', sides=last, back=True)
+                  'kamien' if rng.random() < 0.12 else 'kamien_jasny', sides=last, back=True)
             if k in (39, 56):  # piers with bollard lanterns on the south-west and south-east diagonals
                 c = polar(R0 + 0.05, am, 0.8)
                 box(c, (1.5, 1.5, 1.6), 'kamien_ciemny', rotz=am + 90)
@@ -633,7 +633,7 @@ def cheek(M, xa, xb, bot, top, yy, s, k, rng, gz):
                 block(M, ua + 0.06, ub - 0.06, za + 0.06, zb - 0.06, yy, yy + s * rng.uniform(0.6, 0.7),
                       rng.choice(('kamien', 'kamien', 'kamien_ciemny', 'kamien_jasny')), sides=False, top=False)
         c += 1
-    block(M, xa - 0.08, xb + 0.08, top, top + 0.28, yy - 0.8, yy + 0.8, 'kamien_jasny' if k % 4 else 'mech',
+    block(M, xa - 0.08, xb + 0.08, top, top + 0.28, yy - 0.8, yy + 0.8, 'kamien_jasny' if k % 4 else 'kamien',
           back=True)
 
 
@@ -1194,7 +1194,7 @@ def fountain():
         prism([(-0.25 * t, -0.25), (L / 2 - 0.05, -0.25), (L / 2 - 0.05, 1.25), (1.25 * t + 0.03, 1.25), (0.03, 0.0)],
               0.35, 'kamien_jasny', C, y0=0.0)
         prism([(L / 2 + 0.05, -0.25), (L + 0.25 * t, -0.25), (L - 0.03, 0.0), (L - 1.25 * t - 0.03, 1.25),
-               (L / 2 + 0.05, 1.25)], 0.35, 'kamien_jasny' if k % 3 else 'mech', C, y0=0.0)
+               (L / 2 + 0.05, 1.25)], 0.35, 'kamien_jasny' if k % 3 else 'kamien', C, y0=0.0)
     n = 8
     rw = 9.9 / math.cos(math.radians(22.5))
     c = bm.verts.new((0, 0, 0.95))
@@ -1259,7 +1259,7 @@ def furniture():
             p = polar(19.0, a + off)
             bench(p, a + off + 180)
         tree(polar(24.5, a))
-    signpost(10.5, -25.0)
+    signpost(14.2, -23.0)
     # lanterns: six PointLights (light over the water + five lanterns), the rest Neon only
     for s in (-1, 1):
         street_lantern(s * 8.8, -29.0, 0.0, 0.0 if s < 0 else 180.0, light=1600)

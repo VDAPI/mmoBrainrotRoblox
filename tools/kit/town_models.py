@@ -1264,7 +1264,7 @@ SPECS = {
     'city_pathsquare_01': {
         # miasto R30: v5, the plinth a third taller with four fire bowls; a light by each southern bowl
         # R34: v6, the four heroes and their plinth half as tall again; a light at the northern bowls for the knight
-        'label': 'miasto.plac-sciezek v6', 'glb': 'v06.glb', 'hide': ['skala'], 'cap': 14,
+        'label': 'miasto.plac-sciezek v7', 'glb': 'v07.glb', 'hide': ['skala'], 'cap': 14,
         'cut': [(39.0, -12.0, 60.0, 14.0), (-12.0, 38.5, 8.0, 60.0)],
         # 2026-12-25 (owner: no way down met the ground): each way's ground under its own slabs, `step` 2 for the steps
         'ground': (-54, -68, 46, 54), 'step': 2.0, 'under': 0.05,

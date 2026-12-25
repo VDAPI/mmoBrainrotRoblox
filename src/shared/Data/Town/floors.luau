@@ -109,6 +109,8 @@ return {
 	},
 	city_pathsquare_01 = {
 		{ kind = "box", x = { -22.5, -21.5 }, y = { 20.5, 21.5 }, z = { 0.5, 4.85 }, floor = true },
+		{ kind = "box", x = { 21.5, 22.5 }, y = { 20.5, 21.5 }, z = { 0.5, 3.75 }, floor = true },
+		{ kind = "box", x = { 19.5, 20.5 }, y = { 22.5, 23.5 }, z = { 0.75, 5.35 }, floor = true },
 		{ kind = "box", x = { -19.5, -18.5 }, y = { 23.5, 24.5 }, z = { 0.75, 5.85 }, floor = true },
 		{ kind = "box", x = { -18.5, -17.5 }, y = { 23.5, 24.5 }, z = { 0.5, 4.8 }, floor = true },
 	},
