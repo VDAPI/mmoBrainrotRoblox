@@ -368,6 +368,10 @@ BOXES = {
     'cave_forge_shieldwall_01': [(-14.5, -2.5, -1, 14.5, 5.5, 22)],
     # the fallen gallery: its wall in three steps, the pilaster, the drum and the fist; the leaves of a cleft; the giant in the lava
     'cave_forge_ruin_01': [(-14.5, -3.8, -1, -7.5, 5, 20), (-7.5, -.8, -1, 5, 5, 14), (5, -.8, -1, 14.5, 5, 7), (-5, -8.5, -1, 1, -2.5, 4.5), (6.5, -7.6, -1, 12.5, -.8, 5)],
+    # the fallen mill: two columns, the stump, the wheel, the trip hammer; the three furnaces and their gutter's basin; the ore bin
+    'cave_forge_millhall_01': [(-25, -4.4, -1, -16.2, 6, 25), (-7.9, -4.4, -1, .8, 6, 25), (17.6, -5, -1, 26.4, 6, 9), (.8, -5, -1, 17.6, 6, 18), (-16.2, -6.6, -1, -7.9, 6, 12)],
+    'cave_forge_battery_01': [(-29, -8.6, -1, -12, 9, 20), (-12, -11.4, -1, 12, 12, 24), (12, -8.6, -1, 28, 8, 20)],
+    'cave_forge_hopper_01': [(-7, -4.6, -1, 7, 5, 22), (-4.6, -9.4, -1, 4.6, -4.6, 5)],
     'cave_forge_cleft_01': [(-14.5, -2.8, -1, 14.5, 4, 14), (-7, -5.4, -1, 7, -2.8, 14)],
     'cave_forge_colossus_01': [(-6, -4.2, 9, 6, 6, 30)],
     'cave_forge_pier_01': [(-6, -4.8, -1, 6, 4.8, 33)],
