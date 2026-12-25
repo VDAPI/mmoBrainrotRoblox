@@ -596,9 +596,9 @@ class Painter:
             # the pen along every step in height, and round the whole
             flat = np.where(a > 0, high, floor - 8 * fine / s)
             step = np.maximum(np.abs(np.diff(flat, axis=0, prepend=flat[:1])), np.abs(np.diff(flat, axis=1, prepend=flat[:, :1])))
-            line = cv2.GaussianBlur(smooth(4 * fine / s, 10 * fine / s, step), (0, 0), 1.1 * fine / s + 0.2)
+            line = cv2.GaussianBlur(smooth(2.5 * fine / s, 6 * fine / s, step), (0, 0), min(1.1 * fine / s, 1.1) + 0.2)
             line = np.clip(line * 2.2, 0, min(0.9, 1.5 / s + 0.15)) * a
-            out = kuwahara(out, max(1, round(5 * fine / s)))
+            out = kuwahara(out, max(1, round((2.4 if s < 1.5 else 5) * fine / s)))
             tone = (out @ np.array([0.3, 0.59, 0.11], np.float32))[..., None] + 1e-3
             step = tone * 7  # a few flat tones, as laid with a brush
             out = out * (0.35 + 0.65 * (np.floor(step) + smooth(0.35, 0.65, step - np.floor(step)) + 0.35) / 7 / tone)
