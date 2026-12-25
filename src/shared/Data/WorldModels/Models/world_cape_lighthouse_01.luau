@@ -5,8 +5,8 @@
 
 return {
 	model = "world_cape_lighthouse_01",
-	box = { min = { -65.8, -64.04, -27.64 }, max = { 71, 78, 91.2 } },
-	tris = 31927,
+	box = { min = { -65.8, -64.04, -28.34 }, max = { 71, 78, 91.2 } },
+	tris = 31940,
 	meshMax = 3711,
 	colors = {
 		["latarnia_bazalt_l"] = "#4C5560",
