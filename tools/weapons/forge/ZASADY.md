@@ -21,11 +21,13 @@ malowanie: `mats.py`, ozdoby rzadkości: `ozdoby.py`, budowa: `build.py`. Każdy
 
 ## Ozdoby
 Motyw podaje `MOTIF` (`spur` = kolec 1 stud wzdłuż +Y zagięty ku +X, `noble` = ten sam lub bogatszy w szlachetnym materiale; `trim`, `gem`, `glow`,
-`cloth`) i `SPOTS` (gdzie zaczyna się głowica, promień drzewca, stacje głowni, ramię łuku...). `spur` i `noble` to dziesiątki kopii: najwyżej ok. 60
+`cloth`; części robione „na 1 stud” i pomniejszane psują gęstość tekstury, więc zmniejsz też ich UV) i `SPOTS` (gdzie zaczyna się głowica, promień drzewca, stacje głowni, ramię łuku...). `spur` i `noble` to dziesiątki kopii: najwyżej ok. 60
 trójkątów każdy. Każdy motyw ma **inny** kolec: pazur, cierń, pióro, płomień, lód, skrzydło nietoperza. Glow ma być jasny i czytelny.
 
 ## Praca
 1. `python3 tools/weapons/forge/build.py mNNN --out /tmp/wNNN --only sword1h,saber1h` = szybki szkic (`_szkic*.jpg`); `--rare --only a,b,c,d` = pięć rzadkości.
 2. Obejrzyj szkic obok ikony, popraw, dopiero potem następne.
-3. Na końcu całość bez `--only`: ma wypisać `0 problems`; obejrzyj `_plansza.jpg`.
+3. `--check` (kilkanaście sekund, bez obrazów) liczy wymiary i szuka ścian wywróconych na lewą stronę (Roblox rysuje je jako dziury) i kopii bez
+   oryginału. Puszczaj go po każdej większej zmianie. Własna funkcja `warp`, która odbija kształt, potrzebuje na końcu `.flip()`.
+4. Na końcu całość bez `--only`: ma wypisać `0 problems`; obejrzyj `_plansza.jpg`.
 Powtarzane drobiazgi (pazury, chwyty, głowice) rób funkcjami z `@shared`, bo zajmują wtedy miejsce na teksturze tylko raz.

@@ -394,11 +394,15 @@ def torus(R, r, mat, at=(0, 0, 0), axis="y", n=14, sides=6, flat=1.0, squash=1.0
     return sweep(p, r, mat, sides=sides, closed=True, up=up, flat=flat)
 
 
-def band(r, y, h, mat, sides=10, bulge=0.12, flat=1.0, thick=0.03):
-    """A metal collar round a haft of radius r at height y."""
+@shared
+def _band(r, h, mat, sides, bulge, flat, thick):
     q = r + thick
-    return turned([(r * 0.9, 0), (q, h * 0.08), (q * (1 + bulge), h * 0.5), (q, h * 0.92), (r * 0.9, h)], mat, sides=sides,
-                  at=(0, y - h / 2, 0), flat=flat, e=0.75)
+    return turned([(r * 0.9, 0), (q, h * 0.08), (q * (1 + bulge), h * 0.5), (q, h * 0.92), (r * 0.9, h)], mat, sides=sides, flat=flat, e=0.75)
+
+
+def band(r, y, h, mat, sides=10, bulge=0.12, flat=1.0, thick=0.03):
+    """A metal collar round a haft of radius r at height y (equal collars are painted once)."""
+    return _band(r, h, mat, sides, bulge, flat, thick).move(0, y - h / 2, 0)
 
 
 def horn(points, r, mat, sides=7, n=9, power=0.8, flat=1.0, root=1.0, up=None, e=None):
@@ -560,7 +564,11 @@ def _cut(q):
     pts = np.vstack(rings)[:, :2]
     ends = np.cumsum([len(r) for r in rings]).astype(np.uint32)
     t = mapbox_earcut.triangulate_float64(pts.astype(np.float64), ends)
-    return pts, np.asarray(t).reshape(-1, 3)
+    t = np.asarray(t).reshape(-1, 3)
+    a, b, c = pts[t[:, 0]], pts[t[:, 1]], pts[t[:, 2]]
+    back = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0]) < 0
+    t[back] = t[back][:, ::-1]
+    return pts, t
 
 
 def plate(shape, t, mat, bevel=0.06, edge=None, sharp=True, rim=0.0, strips=0, back=True, dome=0.0, facet=False):
@@ -574,7 +582,7 @@ def plate(shape, t, mat, bevel=0.06, edge=None, sharp=True, rim=0.0, strips=0, b
     out = Mesh()
     z0 = 0.0 if sharp and bevel > 0 else (rim if bevel > 0 else t)
     for q in _rings(shape):
-        q = shapely.segmentize(q, 10)
+        q = shapely.geometry.polygon.orient(shapely.segmentize(q, 10), 1.0)  # walls below count on it
         inner = q.buffer(-bevel, join_style=2) if bevel > 0 else q
         chart = next(_ids)
 
@@ -640,7 +648,7 @@ def plate(shape, t, mat, bevel=0.06, edge=None, sharp=True, rim=0.0, strips=0, b
                 f = [[i, k + i, k + i + 1, i + 1] for i in range(k - 1)]
                 out.add(V, f, [[(0, al[i]), (z0 - low, al[i]), (z0 - low, al[i + 1]), (0, al[i + 1])] for i in range(k - 1)],
                         [[0.35] * 4] * (k - 1), edge)
-    return out.weld().outward() if back else out.weld()
+    return out.weld()
 
 
 def crescent(r, depth, a0, a1, n=12, back=0.0):
@@ -752,13 +760,17 @@ def chain(path, mat, link=0.13, r=0.022, width=0.5):
     return copies(one, [place(i) for i in range(n)])
 
 
+@shared
+def _tuft(mat, droop):
+    return horn([(0, 0, 0), (0, 0.5, 0.04), (0, 1.0, 0.18 * droop * 3)], 0.24, mat, sides=4, n=4, power=0.7, flat=0.5)
+
+
 def tufts(places, mat, length=0.22, r=0.05, seed=0, droop=0.35):
     """Tufts of fur: places = [(root, direction), ...]; each a flattened, bent cone."""
     rng = random.Random(seed)
-    one = horn([(0, 0, 0), (0, 0.5, 0.04), (0, 1.0, 0.18 * droop * 3)], 0.24, mat, sides=4, n=4, power=0.7, flat=0.5)
     out = []
-    for i, (p, d) in enumerate(places):
-        c = one.copy(twin=i > 0)
+    for p, d in places:
+        c = _tuft(mat, droop)
         s = length * rng.uniform(0.75, 1.25)
         c.scale(r / 0.24 * rng.uniform(0.85, 1.2), s, r / 0.24)
         c.turn(y=rng.uniform(-40, 40))

@@ -13,6 +13,8 @@ cloth=material of ribbons or None) and SPOTS = {type: dict(...)}:
   heads on a haft   socket=y where the head begins, r=radius of the haft
   bows              limb=[points of the upper limb], r=its radius
   crossbows         front=y of the muzzle, tip=(x, y, z) of the prod's end
+Where the measured values do not fit: low=y of the pommel's end (without hanging charms), cheek=half thickness of a head,
+wings=degrees about the haft, wing_y / wing_out=where the wings of a staff or mace start, rim=y of the ring on round things.
 The rest is measured on the mesh. Nothing may enter the hand's zone (|y| < 0.34 round the grip).
 """
 import math
@@ -35,10 +37,16 @@ class Kit:
         self.m = motif
         self.seen = {}
 
+    # parts are built a stud big and worn small: their charts are cut to the size they are seen at, or they would eat the atlas
+    SHARE = dict(gem=0.22, collar=0.3, rune=0.35, shard=0.45, spur=0.6, noble=0.8, ribbon=0.7)
+
     def _one(self, key, make):
         first = key not in self.seen
         if first:
-            self.seen[key] = make()
+            q = self.SHARE.get(key, 0.8)
+            m = make()
+            m.UV = [[(u * q, v * q) for u, v in f] for f in m.UV]
+            self.seen[key] = m
         return self.seen[key].copy(twin=not first)
 
     def spur(self, l, fat=1.0):
@@ -116,7 +124,7 @@ def measured(kind, m, given):
     """SPOTS of an item with everything that can be read off its mesh."""
     s = dict(given)
     lo, hi = m.box()
-    s["lo"], s["hi"] = lo, hi
+    s["lo"], s["hi"] = v3(lo[0], given.get("low", lo[1]), lo[2]), hi
     if "socket" in s:
         V = m.V[m.V[:, 1] > s["socket"] + 0.02]
         s["hlo"], s["hhi"] = V.min(0), V.max(0)
@@ -244,7 +252,7 @@ def head_steps(k, kind, s):
         four += [ring(k.spur(0.42).turn(z=-90).move(R * 0.6, c[1], 0), 6, start=30).move(c[0], 0, c[2])]
     else:
         # wings opening beside the head
-        four += [ring(k.fan(3, 1.0 * big, 40, 92, 0.55, fat=1.15).move(R * 0.75, a[1] + 0.12 * H, 0), 2, start=s.get("wings", 0))]
+        four += [ring(k.fan(3, 1.0 * big, 40, 92, 0.55, fat=1.15).move(s.get('wing_out', R * 0.75), s.get('wing_y', a[1] + 0.12 * H), 0), 2, start=s.get("wings", 0))]
     halo = R * 1.28 + 0.06
     if kind in ("axe1h", "axe2h", "hammer2h"):
         halo = min(0.55 * big, halo + 0.2)

@@ -67,6 +67,54 @@ def check(kind, row):
     return bad
 
 
+def orphans(meshes):
+    """Copies whose original (the piece that carries the painting) is in no mesh: {name: [materials]}."""
+    have = {c for _, m in meshes for c, t in zip(m.C, m.T) if not t}
+    out = {}
+    for n, m in meshes:
+        lost = {m.M[i] for i, c in enumerate(m.C) if c not in have}
+        if lost:
+            out[n] = sorted(lost)
+    return out
+
+
+def inside_out(m):
+    """Closed pieces whose faces look inwards: Blender shows them, Roblox draws holes. Returns [(material, triangles)]."""
+    key = {}
+    same = [key.setdefault(tuple(np.round(p, 5)), len(key)) for p in m.V]
+    up = list(range(len(key)))
+
+    def root(i):
+        while up[i] != i:
+            up[i] = up[up[i]]
+            i = up[i]
+        return i
+    for f in m.F:
+        for a in f[1:]:
+            up[root(same[a])] = root(same[f[0]])
+    parts = {}
+    for i, f in enumerate(m.F):
+        parts.setdefault(root(same[f[0]]), []).append(i)
+    bad = []
+    for fs in parts.values():
+        edges, vol, tris, turns = {}, 0.0, 0, {}
+        c = m.V[m.F[fs[0]][0]]
+        for i in fs:
+            f = m.F[i]
+            for a, b in zip(f, f[1:] + f[:1]):
+                e = tuple(sorted((same[a], same[b])))
+                edges[e] = edges.get(e, 0) + 1
+                turns[e] = turns.get(e, 0) + (1 if same[a] < same[b] else -1)
+            for a, b in zip(f[1:], f[2:]):
+                vol += float(np.dot(np.cross(m.V[f[0]] - c, m.V[a] - c), m.V[b] - c))
+                tris += 1
+        if vol < -1e-7 and sum(n % 2 for n in edges.values()) <= 0.2 * len(edges):
+            bad.append((m.M[fs[0]], tris))
+        elif sum(abs(turns[e]) == 2 for e, n in edges.items() if n == 2) > 0.1 * len(edges):
+            bad.append((m.M[fs[0]], tris, "czesc scian"))
+    return bad
+
+
 # ------------------------------------------------------------------------------------------------ atlas
 
 # pixels per stud of a material against the others: what the eye rests on gets more
@@ -380,6 +428,7 @@ def main():
     p.add_argument("--only")
     p.add_argument("--size", type=int, default=1024)
     p.add_argument("--fast", action="store_true")
+    p.add_argument("--check", action="store_true", help="measure and check only, no pictures")
     p.add_argument("--rare", action="store_true", help="a board of --only items in all five rarities")
     a = p.parse_args(sys.argv[1:])
     theme = importlib.import_module(a.theme)
@@ -413,6 +462,18 @@ def main():
             fat = {r: n for r, n in tr.items() if n > ozdoby.MAX_TRIS}
             wrong += len(fat)
             print(f"{ids[k]:22} ozdoby {tr}" + (f"   !! za duzo trojkatow {fat}" if fat else ""), flush=True)
+    whole = [(ids[k], m) for k, m in zip(kinds, ms)] + [(f"{ids[k]}_r{r}", q) for k in kinds for r, q in dressed.get(k, {}).items()]
+    for n, m in whole:
+        for what in inside_out(m):
+            wrong += 1
+            print(f"{n}: wywrocona bryla {what}", flush=True)
+    if not a.only:
+        for n, what in orphans(whole).items():
+            wrong += 1
+            print(f"{n}: kopia bez oryginalu {what}", flush=True)
+    if a.check:
+        print(f"{wrong} problems")
+        return
     s = reset()
     matlist = [mats.build(n, q) for n, q in theme.MATS.items()]
     if a.rare:
