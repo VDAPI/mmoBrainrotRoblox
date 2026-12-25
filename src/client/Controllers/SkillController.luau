@@ -131,7 +131,7 @@ end
 
 -- S57: the character as Logic/Paths reads it (class, level, path, hotbar, equipment).
 -- 2026-12-24 (lagi): the bar asks for every slot's cost, range and weapon five times a second; what the character and its
--- build make of a skill is worked out once per change of the state. Read only.
+-- build make of a skill is worked out once per change of the character's build. Read only.
 type Memo = {
 	version: number,
 	char: Paths.Char?,
@@ -141,8 +141,8 @@ type Memo = {
 local kept: Memo = { version = -1, defs = {} }
 
 local function memoNow(): Memo
-	if kept.version ~= State.Version() then
-		kept = { version = State.Version(), defs = {} }
+	if kept.version ~= State.BuildVersion() then
+		kept = { version = State.BuildVersion(), defs = {} }
 	end
 	return kept
 end

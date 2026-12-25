@@ -25,7 +25,9 @@ local cache: { [string]: Entry } = {}
 local entries: { Entry } = {}
 local entryPaths: { Path } = {}
 local hasSnapshot = false
-local version = 0
+local buildVersion = 0
+-- parts of the character that say nothing of its build (they change all the time in a fight)
+local VITALS: { [string]: boolean } = { hp = true, mana = true, energy = true, exp = true, gold = true }
 
 local function refreshAll()
 	for _, entry in entries do
@@ -54,9 +56,10 @@ function State.Root(): any
 	return root
 end
 
--- Grows with every change, before any value or Changed tells of it (a cache over the state checks it, 2026-12-25).
-function State.Version(): number
-	return version
+-- Grows when the character changes in more than its health, resources, EXP or gold, before any value or Changed tells of
+-- it (a cache of what a build gives checks it, 2026-12-25).
+function State.BuildVersion(): number
+	return buildVersion
 end
 
 function State.HasSnapshot(): boolean
@@ -65,7 +68,7 @@ end
 
 function State.ApplySnapshot(snapshot: any)
 	root = snapshot
-	version += 1
+	buildVersion += 1
 	if root.slots == nil then
 		root.slots = {}
 	end
@@ -75,8 +78,11 @@ function State.ApplySnapshot(snapshot: any)
 end
 
 function State.ApplyDiffs(diffs: { Types.Diff })
-	version += 1
 	for _, diff in diffs do
+		local part = diff.path[2]
+		if diff.path[1] == "character" and not (type(part) == "string" and VITALS[part]) then
+			buildVersion += 1
+		end
 		PathOps.apply(root, diff)
 	end
 	-- One set per touched entry per batch (S134f: selling 60 items used to set the inventory value 60 times).
