@@ -9276,3 +9276,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Lista łowisk kwadratu to `Areas.square.frostpeak`, a `Areas.byMap.frostpeak` ma też łowiska ziemi. Uzdrowicielem w warowni jest na razie lodowy żywiołak, docelowo lodowa zjawa.
 - 2026-12-25 (potwory większych Szczytów): Lodowa Strażnica ma rycerza (40 %), smokowca (35 %) i lodową zjawę (25 %); żywiołaki zostają nad Zamarzniętym Jeziorem, a quest „Ostrogi giermka” każe przegonić zjawy. Elitą Lodowej Warowni jest zjawa.
 - 2026-12-25 (Szczyty, uwaga krytyka): stado zaczyna obchód od punktu co najmniej 40 studów od stojących grup (`FrostPacks.startAt`), więc jeden atak nie ściąga dwóch grup. Trasy bez zmian.
+- 2026-12-25 (nazwy łowisk): `area.duskwood_bearhollow` nazywa się po polsku „Miodowy Jar” (bartnik Maciej i niedźwiedzie), bo „Niedźwiedzi Jar” to już łowisko na Łąkach (`meadows_bearridge`). Angielskie nazwy (Bear Hollow, Bear Ravine) różniły się i zostają.

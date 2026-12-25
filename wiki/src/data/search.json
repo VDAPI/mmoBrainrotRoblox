@@ -1151,7 +1151,7 @@
     {"id":"duskwood_cultvillage","key":"osada kultystow cultist village","level":29,"map":"duskwood","name":{"en":"Cultist Village","pl":"Osada Kultystów"},"type":"area"},
     {"id":"duskwood_swamp","key":"trolle bagno troll swamp","level":32,"map":"duskwood","name":{"en":"Troll Swamp","pl":"Trolle Bagno"},"type":"area"},
     {"id":"duskwood_witchmarsh","key":"wiedzmie moczary witch marsh","level":36,"map":"duskwood","name":{"en":"Witch Marsh","pl":"Wiedźmie Moczary"},"type":"area"},
-    {"id":"duskwood_bearhollow","key":"niedzwiedzi jar bear hollow","level":21,"map":"duskwood","name":{"en":"Bear Hollow","pl":"Niedźwiedzi Jar"},"type":"area"},
+    {"id":"duskwood_bearhollow","key":"miodowy jar bear hollow","level":21,"map":"duskwood","name":{"en":"Bear Hollow","pl":"Miodowy Jar"},"type":"area"},
     {"id":"duskwood_bloodcliffs","key":"krwawe urwiska blood cliffs","level":38,"map":"duskwood","name":{"en":"Blood Cliffs","pl":"Krwawe Urwiska"},"type":"area"},
     {"id":"duskwood_cultfortress","key":"twierdza kultu cult fortress","level":35,"map":"duskwood","name":{"en":"Cult Fortress","pl":"Twierdza Kultu"},"type":"area"},
     {"id":"frostpeak_valley","key":"dolina lodowych wilkow ice wolf valley","level":70,"map":"frostpeak","name":{"en":"Ice Wolf Valley","pl":"Dolina Lodowych Wilków"},"type":"area"},
