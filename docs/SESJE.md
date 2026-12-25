@@ -18783,3 +18783,4 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `Util/Streamed` (`tests/streamed.spec`), `QuestAnchorController`, `BossGateController`, `FieldWatchController`, `NpcAnimController`, `GatherController`, `TownFxController`. Bez Studio.
 - Po pomiarze b4d0fb1e: `Animation/ExternalTime` i `Stopwatch` (paczka Fusion), `TownFxController.animateGlimmer`, `AnimationController.step` (`REST_EVERY`). Bez pomiaru w Studio.
 - Po pomiarze cbef36f6: woda, wodospad, piana i lawospad w `TownFxController` wracają do ruchu po ponownym wejściu części w streaming (`tests/townfx.spec`); sonda ognia bram `tools/diag/gate_fire.luau`.
+- Samodzielne Łowy: odmowa startu z komunikatem na łowisku o zbyt odległym poziomie (`AutoGrind.inReach`, `MonsterService.GroupsIn` z poziomami, `tests/autogrind.spec`); sonda `tools/diag/hunt_check.luau`.
