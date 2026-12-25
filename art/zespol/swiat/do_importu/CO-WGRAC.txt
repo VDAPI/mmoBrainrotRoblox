@@ -739,3 +739,14 @@ Drobniejsze, widać z bliska:
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Model, który jeszcze nie był wgrany (jest na liście wyżej
 w tym pliku), wgrywa się raz: w folderze leży już wersja poprawiona.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25, Obóz Traperów v02)
+
+Import 3D w Studio (podmienia dawny model o tej samej nazwie; bez dzielenia i bez skalowania):
+  world_trapper_camp_01.glb    Obóz Traperów nad Zamarzniętym Jeziorem (Lodowe Szczyty): łuk z poroży nad schodami z lodu,
+                               wielka chata z oknem w szczycie, ognisko, futra, psiarnia, sanie, domki wędkarskie;
+                               31 974 trójkąty, 44 siatki (największa 4 430)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren są już z v02, więc kod i plik
+wchodzą razem. Trzy ozdoby z zestawu (stojak, sople, drogowskaz) znikają.
