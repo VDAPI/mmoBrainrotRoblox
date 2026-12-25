@@ -759,9 +759,11 @@ local PLACEMENTS: { Placement } = {
 		scale = 1.3,
 		model = "world_harpy_rocks_01",
 		map = "frostpeak",
+		-- 2026-12-25: in the bowl at the end of the ravine on the Frost Peaks' land Szronowa Dzicz (Data/Lands/rimewilds)
+		land = "rimewilds",
 		role = "camp",
-		at = { x = -434, z = 498 }, -- south of the Harpy Tarn, where the spire forest opens
-		rot = 180, -- the plaza and the ramp's foot north towards the tarn trail's end (-530, 548)
+		world = { x = -1254, z = -3592 },
+		rot = 295, -- the plaza and the ramp's foot towards the ravine
 		ground = {
 			samples = { { 0, -38 }, { -35, -45 }, { 35, -45 }, { 0, 14 }, { -20, 30 }, { 20, 30 } },
 			sink = 0.08,
@@ -2167,9 +2169,11 @@ table.insert(PLACEMENTS, {
 	scale = 1.32,
 	model = "world_yeti_caves_01",
 	map = "frostpeak",
+	-- 2026-12-25: on the top bench of the Frost Peaks' land Szronowa Dzicz (Data/Lands/rimewilds sites.yetiDen)
+	land = "rimewilds",
 	role = "camp",
-	at = { x = -166, z = -702 }, -- Data/Areas/frostpeak sites.yetiDen: the snow bowl before the grotto
-	rot = 180, -- the bowl (Blender -Y) south, the cliff's back to the map's edge, the gate of ice west to the Grotto road
+	world = { x = -1064, z = -4997 },
+	rot = 180, -- the bowl (Blender -Y) south, the cliff's back to the land's edge, the gate of ice west to its road
 	ground = { samples = { { 0, -36 }, { -40, -44 }, { 30, -50 }, { 0, -10 }, { -60, -46 } }, sink = 0.2 },
 	pads = { { x = 0, y = -30, rIn = 58, rOut = 70, h = 0, material = "Snow" } },
 	clear = 92,

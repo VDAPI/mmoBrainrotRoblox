@@ -976,16 +976,18 @@ end
 -- Points a footprint keeps off: every spawn point of the map (generated groups, hideouts, the packs' rest points
 -- under the given layout) and the NPC places, quest anchors, arrivals and respawn points.
 local function pointsOff(env: Env.Env, on: boolean): ({ { number } }, { { number } })
-	local spawns: { { number } } = {}
+	local spawns: { { number } } = env.spawns or {}
 	local map = Maps.get("frostpeak")
 	local size = if map then map.size else { x = 1600, z = 1600 }
-	for _, s in AreaSpawns.region(env.areas, size) do
-		table.insert(spawns, { s.position.x, s.position.z })
+	if not env.spawns then
+		for _, s in AreaSpawns.region(env.areas, size) do
+			table.insert(spawns, { s.position.x, s.position.z })
+		end
+		for _, s in AreaSpawns.lairs(env.areas) do
+			table.insert(spawns, { s.position.x, s.position.z })
+		end
 	end
-	for _, s in AreaSpawns.lairs(env.areas) do
-		table.insert(spawns, { s.position.x, s.position.z })
-	end
-	local data = Packs.byMap.frostpeak
+	local data = if env.spawns then nil else Packs.byMap.frostpeak
 	if on and data then
 		for _, s in FrostPacks.spawners(env.areas, data, size) do
 			for _, p in (s.herdRoute or {}) :: { { number } } do
@@ -1019,6 +1021,9 @@ end
 
 -- The homes of the packs of every area (Logic/FrostPacks, the same plan as Data/Spawns' pack spawners).
 local function packHomes(env: Env.Env): { [string]: { { number } } }
+	if env.packHomes then
+		return env.packHomes
+	end
 	local out: { [string]: { { number } } } = {}
 	local data = Packs.byMap.frostpeak
 	local map = Maps.get("frostpeak")
@@ -1076,13 +1081,13 @@ function Homes.fits(
 		return false
 	end
 	-- R09: off the monster camps' models (Data/WorldModels: the Harpies' Rocks are their own home)
-	for _, c in WorldModels.campClearings("frostpeak") do
+	for _, c in env.models or WorldModels.campClearings("frostpeak") do
 		if (x - c[1]) ^ 2 + (z - c[2]) ^ 2 < (r + c[3]) ^ 2 then
 			return false
 		end
 	end
 	-- 2026-12-23: off the world boss's barrow
-	for _, c in WorldBossArena.clearings("frostpeak") do
+	for _, c in if env.models then {} else WorldBossArena.clearings("frostpeak") do
 		if (x - c.x) ^ 2 + (z - c.z) ^ 2 < (r + c.r) ^ 2 then
 			return false
 		end
@@ -1097,8 +1102,8 @@ local function herdPaths(env: Env.Env, plan: Plan)
 	local out, spots = plan.builds, plan.spots
 	local data = Packs.byMap.frostpeak
 	local map = Maps.get("frostpeak")
-	if not data then
-		return
+	if not data or env.spawns then
+		return -- (a land's env: no mammoths walk there)
 	end
 	for _, r in FrostPacks.routes(env.areas, data, if map then map.size else { x = 1600, z = 1600 }) do
 		if r.area.id ~= "frostpeak_pass" or r.pack.kinds[1] ~= "iceMammoth" or #r.route.points < 2 then

@@ -175,12 +175,12 @@ local data: Types.MapAreas = {
 		-- the main road: portals -> valley -> the Step -> the pass through the Giants' Gate -> temple -> Glacier Heart
 		{
 			-- 2026-12-08: from the arch at the end of its pass (Data/Terrain/frostpeak `rim`)
-			points = { -892, 2, -852, 4, -790, 0, -480, 20, -200, 0, 0, 0, 260, -40, 500, 0, 720, 0 },
+			points = { -1056, 2, -992, 2, -892, 2, -852, 4, -790, 0, -480, 20, -200, 0, 0, 0, 260, -40, 500, 0, 720, 0 },
 			width = 14,
 			material = "Ground",
 		},
 		-- from the city portal (2026-12-08: through its pass)
-		{ points = { -892, 160, -852, 158, -790, 160, -480, 20 }, width = 10, material = "Ground" },
+		{ points = { -1056, 160, -992, 160, -892, 160, -852, 158, -790, 160, -480, 20 }, width = 10, material = "Ground" },
 		{ points = { -200, 0, -260, -460, -300, -720 }, width = 10, material = "Salt" }, -- up the Yeti Slopes to the Grotto
 		{ points = { 0, 0, 120, 440 }, width = 10, material = "Salt" }, -- over the South Ridge's saddle to the lake
 		{ points = { 260, -40, 300, -720 }, width = 8, material = "Salt" }, -- across the tundra to the Frozen Hold
