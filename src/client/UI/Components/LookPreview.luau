@@ -445,7 +445,7 @@ local function LookPreview(scope: Scope, props: Props): Instance
 		end
 		local motion = SkillMotions.get(skillId)
 		if motion then
-			moving.playOnce(motion)
+			moving.playOnce(motion, classId :: any)
 		end
 		attackUntil = os.clock() + ATTACK_SECONDS
 		backTo = turn.state.yaw

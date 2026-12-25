@@ -9050,3 +9050,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   importu stary rząd, bez kodu. W danych zmienia się tylko zieleń Barw Łąk (`#4E7A34` -> `#50633A`, wełna z nowej derki).
 - Ikony `<id>_b` w `ui_shop_12.png` (pola 6-8, arkusz nadal bez id). `import_ui.py` dokłada nowe klucze za ostatnim zajętym polem, czyli do
   wgranego `ui_shop_13.png`: pola 709-711 wpisane do `ui_art.json` przed importem, następne nowe ikony tak samo od 712, póki 12 nie ma id.
+
+## 2026-12-25 chwyt broni
+- Pozy rąk mówią, dokąd celuje BROŃ; dłoń dopasowuje `Logic/HandFit` (skos w pięści `Mount.fist`, nadgarstek oddaje tyle samo), a drugą rękę na broni dwuręcznej i kuszy
+  stawia `Logic/TwoHands` (`Mount.second`). Środek dłoni liczy `Util/ArmFrames.palm`: między stawem nadgarstka a końcem dłoni (dotąd wychodził w przedramieniu).
+- Tarcza siedzi na przedramieniu (`Mount.on`), księga, kula i relikwia na pięści, kołczan za plecami od powierzchni tułowia. Przy ciosie druga ręka zostaje na miejscu.

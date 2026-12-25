@@ -15,10 +15,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local ArmFrames = require(ReplicatedStorage.Shared.Util.ArmFrames)
 local ClothSway = require(ReplicatedStorage.Shared.Logic.ClothSway)
 local Emotes = require(ReplicatedStorage.Shared.Data.Emotes)
+local HandFit = require(ReplicatedStorage.Shared.Logic.HandFit)
 local JointPose = require(script.Parent.JointPose)
 local SkillPose = require(ReplicatedStorage.Shared.Logic.SkillPose)
+local TwoHands = require(ReplicatedStorage.Shared.Logic.TwoHands)
 local WeaponLooks = require(ReplicatedStorage.Shared.Data.WeaponLooks)
 
 local PreviewRig = {}
@@ -39,7 +42,8 @@ export type Rig = {
 	-- a gesture played again and again (nil stops it); `fromStart` plays the same one again from its beginning
 	play: (emoteId: string?, fromStart: boolean?) -> (),
 	-- start-R02 kreator: a motion (Data/SkillMotions format) played once from its start, then the rest pose again
-	playOnce: (motion: SkillPose.Motion) -> (),
+	-- (`class`: whose skill it is, Logic/HandFit.skillLine)
+	playOnce: (motion: SkillPose.Motion, class: string?) -> (),
 	stop: () -> (),
 }
 
@@ -134,15 +138,17 @@ local function linksOf(model: Model, root: BasePart): { Link }
 	return order
 end
 
--- The held weapon's rest grip (as AnimationController.restPoseOf), nil without one.
-local function gripOf(model: Model): Pose?
-	local weapon = model:FindFirstChild("VaelthornWeapon")
-	local kind = if weapon then weapon:GetAttribute("WeaponType") else nil
-	if type(kind) ~= "string" then
-		return nil
-	end
-	local name = WeaponLooks.restOf(kind)
-	return if name then (WeaponLooks.REST_POSES :: any)[name] else nil
+local function typeOf(model: Model, slot: string): string?
+	local held = model:FindFirstChild(slot)
+	local kind = if held then held:GetAttribute("WeaponType") else nil
+	return if type(kind) == "string" then kind else nil
+end
+
+-- The rest grip of what the figure holds (as in AnimationController), the hands fitted to it, nil without a weapon or
+-- an off-hand.
+local function gripOf(model: Model, weapon: string?): Pose?
+	local pose: Pose? = WeaponLooks.hold(weapon, typeOf(model, "VaelthornOffhand"))
+	return if pose and weapon then TwoHands.fit(pose, weapon, ArmFrames.of(model)) else pose
 end
 
 -- The grip (at `share`) and a breath at `clock` seconds: the chest rises a little, the head and the arms follow.
@@ -189,7 +195,10 @@ function PreviewRig.start(model: Model): Rig?
 	end
 	local order = linksOf(model, root)
 	local r6 = model:FindFirstChild("Torso") ~= nil and model:FindFirstChild("UpperTorso") == nil
-	local grip = gripOf(model)
+	local weapon = typeOf(model, "VaelthornWeapon")
+	local wrist = if r6 then nil else HandFit.joint(weapon)
+	local grip = if r6 then nil else gripOf(model, weapon)
+	local onceLine: HandFit.Line? = nil
 	local clock = 0
 	local gripShare = 1
 	local emote: Emotes.Emote? = nil
@@ -207,6 +216,9 @@ function PreviewRig.start(model: Model): Rig?
 					t = JointPose.transform(key, b, link.rot, r6, base)
 				end
 				if o and over then
+					if key == wrist and weapon then
+						o = HandFit.wrist(weapon, o, weight, if once then onceLine else nil)
+					end
 					t = t:Lerp(CFrame.identity, weight) * JointPose.transform(key, o, link.rot, r6, over)
 				end
 			end
@@ -273,8 +285,9 @@ function PreviewRig.start(model: Model): Rig?
 				started = clock
 			end
 		end,
-		playOnce = function(motion: SkillPose.Motion)
+		playOnce = function(motion: SkillPose.Motion, class: string?)
 			once = motion
+			onceLine = HandFit.skillLine(class)
 			started = clock
 		end,
 		stop = function()
