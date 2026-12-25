@@ -1064,6 +1064,7 @@
     {"id":"swampToad","key":"bagienna ropucha bog toad","level":4,"name":{"en":"Bog Toad","pl":"Bagienna Ropucha"},"type":"monster"},
     {"id":"carrionCrow","key":"kruk padlinozerca carrion crow","level":6,"name":{"en":"Carrion Crow","pl":"Kruk Padlinożerca"},"type":"monster"},
     {"id":"koboldMiner","key":"kobold gornik kobold miner","level":9,"name":{"en":"Kobold Miner","pl":"Kobold Górnik"},"type":"monster"},
+    {"id":"smuggler","key":"przemytnik smuggler","level":14,"name":{"en":"Smuggler","pl":"Przemytnik"},"type":"monster"},
     {"id":"brownBear","key":"brunatny niedzwiedz brown bear","level":16,"name":{"en":"Brown Bear","pl":"Brunatny Niedźwiedź"},"type":"monster"},
     {"id":"werewolf","key":"wilkolak werewolf","level":20,"name":{"en":"Werewolf","pl":"Wilkołak"},"type":"monster"},
     {"id":"forestWraith","key":"lesna zjawa forest wraith","level":22,"name":{"en":"Forest Wraith","pl":"Leśna Zjawa"},"type":"monster"},

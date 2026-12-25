@@ -9097,6 +9097,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 (ramka celu): „Więcej ›” Elity stoi po lewej w wierszu rzucania (`Logic/TargetHud.more`), a nie na procencie życia; znika,
   gdy Elita rzuca, i w niskiej ramce pod paskiem bossa, gdzie nie ma na nie wiersza.
+- 2026-12-25 (miasto): rozmiar modelu z Kit liczy się razem z kostką `__ref` z GLB, także gdy import jej nie ma (atrybut `Mark` albo `Data/KitMarks`). Po zmianie kolizji lub ziemi modelu miasta: `python3 tools/kit/town_floors.py <folder z GLB>`.
 
 - 2026-12-25 (sale bossów, dziury): gra rysuje tylko przód trójkąta; `caveview.py --backs` na czterech salach i promienie na Kurhanie
   wskazały części widziane od tyłu (mozaiki Morvane, bębny i ozdoby tronu Grimroka, broda paszczy Azgora, nisza bramy Kurhanu). Są w
@@ -9110,3 +9111,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 (efekty broni, właściciel: „aury itp. muszą być dostosowane pod bronie”): efekt siedzi na części roboczej (`Logic/WeaponWork`), nigdy bliżej dłoni niż 0,42 studa, wielkość 0,8–1,3 wielkości typu. Wiersz modelu może podać ją dokładnie: `work = { from, to, width }` w studach (układ Grip, druga ręka od środka); siatka „Ornament” nie jest mierzona i nie świeci.
 - Ogień przy głowicach i na krótkich ostrzach jest 1,4–1,8 raza większy i leci nad ramię; smuga ciosu zaczyna się od 55% ostrza, żeby nie zasłaniać hełmu. Szeroka włócznia (ponad 0,85 studa) dostaje efekt jak topór dwuręczny.
+
+- 2026-12-25 (sprint): domyślnie lewy Shift zamiast Ctrl (właściciel: bardziej intuicyjne); własny klawisz z ustawień zostaje, a lewy
+  Shift można przypisać każdej akcji (zastępuje S17). Shift Lock Robloxa wyłącza serwer (`Player.DevEnableMouseLock`, `StatService`).
+  Shift w biegu nie jest modyfikatorem (`UI/Keybinds.shiftHeld`): Tab bierze następny cel, klik zaznacza; Shift+Tab i Shift+klik działają w miejscu.
+
+- 2026-12-25 (ramka gracza, właściciel): medalion HUD pokazuje popiersie własnej postaci zamiast godła klasy (`Hud/Bust`); godło to mały znaczek
+  na pierścieniu. Obraz stoi (składany raz, nic co klatkę), powstaje od nowa tylko po zmianie wyglądu, stroju, barwnika, klasy lub awatara Roblox.
+
+- 2026-12-25 („Idź do” po ścieżkach, właściciel): każdy marsz idzie po sieci dróg świata (`Logic/RoadNet`), także w obrębie jednej mapy. Skrót tylko, gdy ścieżka jest ponad 2,2× dłuższa (`RoadNet.OFF_ROAD`; właściciel: „2,5× czy ileś, ustal sensownie”; w danych połowa par miejsc ma 1,3×, 3% ponad 1,9×), cel do 700 studów i da się przejść z ominięciem wody, skarp i budynków; teren potworów powyżej poziomu postaci liczy się podwójnie. Cel do 45 studów bez przeszkód: prosto.
+- 2026-12-25: skróty przełęczami i tunelami ważą 4× zamiast 3× (`MapRoute.SHORTCUT_COST`), bo drogi do przełęczy liczą się teraz naprawdę, a nie po prostej.

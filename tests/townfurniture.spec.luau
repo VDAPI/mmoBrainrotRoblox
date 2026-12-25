@@ -5,11 +5,13 @@
 -- piece one kit slot with its model and its lantern's light.
 
 local Kit = require("../src/shared/Data/Kit")
+local ModelFrame = require("../src/shared/Logic/ModelFrame")
 local T = require("./Test")
 local Town = require("../src/shared/Data/Town")
 local TownFurniture = require("../src/shared/Logic/TownFurniture")
 local TownGen = require("../src/shared/Logic/TownGen")
 local TownGeom = require("../src/shared/Logic/TownGeom")
+local TownModels = require("../src/shared/Logic/TownModels")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
 
 local Furniture = TownGen.Furniture
@@ -70,6 +72,71 @@ T.describe("City street furniture (miasto R13)", function()
 			for j, q in pieces do
 				if j ~= i then
 					far(q.id, q.x, q.z, r + Furniture.KINDS[q.kind].r)
+				end
+			end
+		end
+	end)
+
+	-- 2026-12-25, the owner: "it stands before Captain Aldric's entrance and blocks the way"
+	T.it("leaves the stairs and doors of the buildings free, with room to walk round", function()
+		for _, p in pieces do
+			for _, s in TownFurniture.samples(p.kind, p.x, p.z, p.rot) do
+				T.expect({ p.id, p.kind, TownModels.inEntrance(s[1], s[2], 2) }).toEqual({ p.id, p.kind, false })
+			end
+		end
+	end)
+
+	-- the same for everything solid the generator builds (lamps, stalls, fillers, sets by the doors, greens, fences...)
+	T.it("lets nothing solid of the city stand in a building's entrance", function()
+		local OWN: { [string]: string } = { pomnik = "Fountain", tablica = "QuestBoard" } -- the model's own fallback
+		for _, build in TownGen.all(city, TownTerrain.heightAt) do
+			local turn = math.rad(build.at.rot or 0)
+			local c, s = math.cos(turn), math.sin(turn)
+			for _, model in Town.models do
+				if (build.at.x - model.x) ^ 2 + (build.at.z - model.z) ^ 2 > 130 ^ 2 then
+					continue
+				end
+				-- the generator's own building of the place, or a plain slope of the plan
+				if string.find(build.name, model.id, 1, true) or OWN[model.id] == build.name then
+					continue
+				elseif string.match(build.name, "^Slope") then
+					continue
+				end
+				local lane = TownModels.entranceLane(model)
+				for _, piece in build.bp.pieces do
+					if not piece.col then
+						continue
+					end
+					local half = {}
+					for i = 0, 2 do
+						local r, size = piece.r, piece.size
+						half[i + 1] = (
+							math.abs(r[i * 3 + 1]) * size[1]
+							+ math.abs(r[i * 3 + 2]) * size[2]
+							+ math.abs(r[i * 3 + 3]) * size[3]
+						) / 2
+					end
+					local low, high = build.at.y + piece.p[2] - half[2], build.at.y + piece.p[2] + half[2]
+					local blocks = false
+					for i = -2, 2 do
+						for j = -2, 2 do
+							local lx, lz = piece.p[1] + half[1] * i / 2, piece.p[3] + half[3] * j / 2
+							local x, z = build.at.x + lx * c + lz * s, build.at.z - lx * s + lz * c
+							local bx, by = ModelFrame.toLocal(model, x, z)
+							if
+								bx > lane[1] + 0.2
+								and bx < lane[3] - 0.2
+								and by > lane[2] + 0.2
+								and by < lane[4] - 0.2
+							then
+								local ground = TownTerrain.heightAt(x, z)
+								blocks = blocks or (high > ground + 1 and low < ground + 6)
+							end
+						end
+					end
+					if blocks then
+						T.expect({ model.id, build.name }).toEqual({ model.id, "nothing in the entrance" })
+					end
 				end
 			end
 		end

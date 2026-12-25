@@ -33,9 +33,10 @@ local BUDGETS: { [string]: Budget } = {
 	-- point (the targ)
 	-- R32: the terrace wall round the cathedral's hill (8 meshes a piece), +1% round the targ
 	-- (2026-12-25, with the world package merged in: 9307 meshes and 6804 shadows round the targ)
-	low = { parts = 20900, meshes = 9345, tris = 1583000, shadows = 6830, collide = 7930, lights = 245 },
+	-- 2026-12-25: floors that had no solid and the plaza's north flight step by step (collide +26 round the targ)
+	low = { parts = 20900, meshes = 9345, tris = 1583000, shadows = 6830, collide = 7960, lights = 245 },
 	-- R32: the second barge's lantern on the canal (lights 306 -> 307)
-	high = { parts = 22400, meshes = 11000, tris = 1706000, shadows = 7505, collide = 7930, lights = 309 },
+	high = { parts = 22400, meshes = 11000, tris = 1706000, shadows = 7505, collide = 7960, lights = 309 },
 }
 
 local items = TownCells.items()

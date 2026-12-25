@@ -190,14 +190,17 @@ kind("koboldMiner", 1, false, 10, 15, {
 	size = 0.75,
 })
 -- 2026-12-25 (owner: kinds and counts are ours to change): the coast's own kinds, whose places had none
-kind("shoreCrab", 1, false, 10, 16, {
-	family = "animal",
-	hpMul = 1.05,
-	defMul = 1.2,
-	speed = 0.95,
-	moveSpeed = 12,
-	ability = "cleave", -- the sweep of its great pincer
-})
+-- the shore crab waits for its imported model (coordinator 2026-12-25: no stand-in look in the game). To let it in:
+-- uncomment it here, in Data/MonsterLooks, MonsterAssets and MonsterRelease, give it Crab Cove (Data/Areas/coast kinds + mix, Data/WorldModels
+-- camp.kind), then tools/contracts_gen.luau
+-- kind("shoreCrab", 1, false, 10, 16, {
+-- 	family = "animal",
+-- 	hpMul = 1.05,
+-- 	defMul = 1.2,
+-- 	speed = 0.95,
+-- 	moveSpeed = 12,
+-- 	ability = "cleave", -- the sweep of its great pincer
+-- })
 kind("smuggler", 1, false, 14, 20, {
 	family = "humanoid",
 	speed = 1.1,

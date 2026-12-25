@@ -18839,6 +18839,19 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Katedra: światła przed portalem 1,8 → 1,0; teren pod przednim tarasem o ok. 2 study niżej, bo przebijał płyty (`groundtop` w `town_models.py`, siatka w `city_cathedral_01.luau` poprawiona ręcznie). Bez importu.
 - Zostaje: malowane nocne niebo jest w grze prawie czarne (silnik je przyciemnia), potrzebna próba w Studio.
 
+## Miasto: wolne wejścia (2026-12-25)
+- Teatrzyk kukiełkowy stał na dojściu do schodów Stołu Wojennego (Kapitan Aldric); przesunięty na (125, 72), między stragan z owocami a schody (`TownFurniture.SCENES`, `Data/Town/furniture`).
+- `townfurniture.spec`: żadna scena ani nic pełnego z generatora nie stoi w wejściu modelu (`TownModels.entranceLane`).
+
+## Miasto: błędy z gry, wpadanie w podłogę, rampa w domach, zejścia z placu (2026-12-25)
+- **Taras Katedry**: posadzka przed schodami nie miała kolizji, a R41 obniżyło pod nią ziemię, więc postać wpadała.
+  Nowe narzędzie `tools/kit/town_floors.py` (z `tools/town_floors.luau`) przechodzi widoczne podłogi wszystkich modeli
+  i mostów miasta i dokłada brakujące bryły do `Data/Town/floors.luau`; test `tests/townfloors.spec.luau`.
+- **Rampa Królewska przez domy**: sortowanie importu usuwało kostkę `<nazwa>__ref`, a rozmiary w danych ją liczą, więc
+  bruk ramp był 3,5 raza za duży, próg 1,7 raza. `Data/KitMarks` (`tools/kit/model_marks.py`) i `Logic/KitMark` oddają
+  właściwy rozmiar 16 modelom, `sort_imports.luau` zapisuje miejsce kostki w atrybucie `Mark`; `tests/kitmarks.spec.luau`.
+- **Plac Czterech Ścieżek**: ziemia dochodzi do końca wszystkich czterech zejść (`plac_ground`, siatka co 2 study).
+- Test: rampy, schody i mosty nie wchodzą w siebie ani w domy.
 ## Filmy: poprawki po próbie scen (2026-12-25)
 - Głowy, broń w dłoni, twarze i stroje figur (`Admin/FilmFigure`, `Util/RigJoints`, `Logic/HeadPieces.seen`, `Data/FilmScenes.LOOKS`); czekanie na siatki do 25 s.
 - Kamery scen 1, 2, 4–11 wyżej lub bliżej; sceny 13–15 otwierają się z oddaloną kamerą (`CameraController.SetZoom`), po scenie wraca poprzedni zoom; obrys celu ukryty.
@@ -18847,3 +18860,17 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Skład i liczba potworów (2026-12-25)
 - 16 łowisk dostało `mix` (wioska kultu miała 67% węży, wąwóz niedźwiedzi 58% goblinów, urwiska wywern 79% bazyliszków). Dodatkowe stada: 5 łowisk Boru, 2 Wybrzeża, 4 Mroźnych Szczytów (`Data/HuntPacks`, `Data/Packs/frostpeak`). Najwięcej potworów w zasięgu 300 studów bez zmian (Łąki, 120).
 - Nowe rodzaje `shoreCrab` i `smuggler`: statystyki, łup, opis, styl ruchu `crab`. Do importu modelu krab ma wygląd z generatora. Bez Studio.
+
+## Sprint pod lewym Shiftem (2026-12-25)
+- `Data/Keybinds`, `UI/Keybinds.shiftHeld` (cel, przeciąganie), `StatService` (Shift Lock wyłączony), `MovementController` (utrata okna kończy sprint), `keybinds.spec`, dane wiki. Bez Studio.
+
+- Nowe rodzaje `shoreCrab` i `smuggler`: statystyki, łup, opis, styl ruchu `crab`. Krab jest wyłączony, dopóki nie ma modelu (Zatoka: ropuchy 60%, kruki 40%). Bez Studio.
+
+## Postać w ramce gracza (2026-12-25)
+- `UI/Screens/Hud/Bust.luau` (popiersie na manekinie serwera, kadr od ramion po czubek nakrycia głowy), `Hud/Portrait` (znaczek klasy), `UI/Components/OwnFigure.luau` (kopia postaci wycięta z `GearPreview`). Bez Studio.
+
+## „Idź do” po ścieżkach (2026-12-25)
+- `Logic/RoadNet`: jeden graf z danych (ulice, mosty, bramy, `Data/Areas` i `Data/Lands` `roads`, `Data/WorldWays`), Dijkstra od celu, skróty A* na siatce 10 studów. `Logic/MapRoute` tnie trasę na mapy i portale. Nowa droga w danych działa bez zmian w kodzie.
+- `NavController`: plan trasy raz na cel (w kawałkach po 3 ms), marsz od zakrętu do zakrętu; zakręt nie do przejścia jest pomijany, potem nowy plan, dopiero potem „nie mogę dojść”. `AutoGrindController`: ta sama ścieżka co przewodnik i wychodzenie z zacięcia (`WalkStall`).
+- Testy: `roadnet.spec` (NPC, jaskinie, łowiska: trasa między wszystkimi w krainie). Bez Studio.
+- Braki w danych dróg (trasa idzie tam na przełaj): od wylotu Wilczego Wąwozu (−440, −1212) i Ścieżki Przemytników (392, −1160) do dróg Mrocznego Boru, od Starej Sztolni (2400, −1360) do dróg Pustkowi.

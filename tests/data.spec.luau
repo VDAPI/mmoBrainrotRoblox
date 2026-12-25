@@ -203,13 +203,13 @@ end)
 
 T.describe("Data: Monsters", function()
 	T.it(
-		"has every kind from DESIGN §15.2 (7 + 8 + 8 + 7, +5 per region in S19, +2 on the coast 2026-12-25)",
+		"has every kind from DESIGN §15.2 (7 + 8 + 8 + 7, +5 per region in S19, +1 on the coast 2026-12-25)",
 		function()
 			local perRegion = { 0, 0, 0, 0 }
 			for _, def in Monsters.list do
 				perRegion[def.region] += 1
 			end
-			T.expect(perRegion).toEqual({ 14, 13, 13, 12 })
+			T.expect(perRegion).toEqual({ 13, 13, 13, 12 })
 		end
 	)
 
@@ -269,7 +269,7 @@ T.describe("Data: Monsters", function()
 			end
 			T.expect(def.dodge >= 0 and def.dodge <= CombatData.dodgeCap).toBe(true)
 		end
-		T.expect(counts).toEqual({ animal = 18, humanoid = 13, undead = 6, beast = 5, elemental = 6, dragon = 4 })
+		T.expect(counts).toEqual({ animal = 17, humanoid = 13, undead = 6, beast = 5, elemental = 6, dragon = 4 })
 		for _, list in traits do
 			table.sort(list)
 		end

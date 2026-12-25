@@ -164,8 +164,8 @@ local data: Types.MapAreas = {
 			id = "coast_crabcove",
 			nameKey = "area.coast_crabcove",
 			lv = { 10, 16 },
-			kinds = { "shoreCrab", "carrionCrow" }, -- (the crows are its gulls)
-			mix = { shoreCrab = 0.75, carrionCrow = 0.25 },
+			kinds = { "swampToad", "carrionCrow" }, -- (the crows are its gulls; the toads until Data/Monsters shoreCrab)
+			mix = { swampToad = 0.6, carrionCrow = 0.4 },
 			rect = { -640, -60, -290, 150 },
 			groups = 5,
 			arrive = { x = -304, z = 94 }, -- S22: portal / map stone arrival (Logic/AreaArrival)

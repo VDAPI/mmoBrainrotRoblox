@@ -41,6 +41,10 @@ local ALLOWED: { [string]: { Allowed } } = {
 		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the mount button's preview" },
 		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the mount button's preview" },
 	},
+	["UI/Screens/Hud/Bust.luau"] = {
+		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the HUD portrait's bust" },
+		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the HUD portrait's bust" },
+	},
 	["UI/Screens/MountWindow.luau"] = {
 		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the mount preview" },
 		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the mount preview" },

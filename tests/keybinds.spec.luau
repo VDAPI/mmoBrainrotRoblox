@@ -26,10 +26,19 @@ T.describe("Keybinds", function()
 	end)
 
 	T.it("movement and system keys are reserved", function()
-		for _, key in { "W", "A", "S", "D", "Space", "Escape", "Slash", "I", "O", "LeftShift", "F9", "F10", "F11" } do
+		for _, key in { "W", "A", "S", "D", "Space", "Escape", "Slash", "I", "O", "RightShift", "F9", "F10", "F11" } do
 			T.expect(KeybindData.allowed[key]).toBeNil()
 			T.expect(Keybinds.assign({}, "interact", key)).toBeNil()
 		end
+	end)
+
+	-- owner 2026-12-25: who never changed the key moves to Shift, an own key stays
+	T.it("sprint is on left Shift, an own key is kept", function()
+		T.expect(Keybinds.key({}, "sprint")).toBe("LeftShift")
+		T.expect(Keybinds.label("LeftShift")).toBe("Shift")
+		T.expect(Keybinds.actionFor({}, "LeftControl")).toBeNil()
+		T.expect(Keybinds.key({ sprint = "CapsLock" }, "sprint")).toBe("CapsLock")
+		T.expect((Keybinds.assign({}, "sprint", "LeftControl") :: any).sprint).toBe("LeftControl")
 	end)
 
 	T.it("binds a free key", function()
