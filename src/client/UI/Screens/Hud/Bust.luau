@@ -28,11 +28,14 @@ export type Props = {
 
 local REBUILD_AFTER = 0.25 -- s: several changes in a row make one bust
 local FOV = 25
-local YAW = math.rad(20) -- a little from the character's right side
+-- 2026-12-25 (seen in the game: the face was dark and looked down): almost straight ahead and a little from below the
+-- eyes, so the character looks at the player
+local YAW = math.rad(6)
+local RISE = -0.05 -- the camera's height over the point it looks at, as a share of its distance
 -- the picture's edges, in heads (the Head part's height)
-local SHOULDERS = 0.45 -- under the chin
+local SHOULDERS = 0.32 -- under the chin
 local HAT_MAX = 0.8 -- over the head: a taller hat, crest or horns run out of the frame, the face stays big
-local MARGIN = 1.12 -- the round frame cuts the corners
+local MARGIN = 1.08 -- the round frame cuts the corners
 local HELD = { "VaelthornWeapon", "VaelthornOffhand" }
 
 -- The camera on the head of `model`, from a little under the chin to the top of what it wears on the head.
@@ -62,7 +65,7 @@ local function aim(camera: Camera, model: Model): boolean
 	local point = Vector3.new(at.X, (top + bottom) / 2, at.Z)
 	local distance = (top - bottom) / 2 * MARGIN / math.tan(math.rad(FOV / 2)) + unit / 2
 	-- a figure at the origin faces -Z (Logic/PreviewOrbit.FRONT)
-	local eye = point + Vector3.new(math.sin(YAW), 0.06, -math.cos(YAW)) * distance
+	local eye = point + Vector3.new(math.sin(YAW), RISE, -math.cos(YAW)) * distance
 	camera.CFrame = CFrame.lookAt(eye, point)
 	return true
 end
@@ -84,9 +87,11 @@ local function Bust(scope: Scope, props: Props): Instance
 		BackgroundColor3 = scope:Computed(function(use): Color3
 			return Theme.mix(use(props.ClassColor), Theme.Iron.Sunken, 0.6)
 		end),
-		Ambient = Color3.fromRGB(165, 165, 172),
-		LightColor = Color3.fromRGB(255, 232, 204),
-		LightDirection = Vector3.new(-0.8, -0.6, -1), -- the look window's
+		-- the light falls from the camera's side, its upper left (the direction is the way the light travels; the
+		-- figure faces -Z): the full light over this ambient would burn a pale face out
+		Ambient = Color3.fromRGB(150, 150, 158),
+		LightColor = Color3.fromRGB(165, 152, 135),
+		LightDirection = Vector3.new(-0.5, -0.35, 1),
 		Visible = props.Shown,
 		[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 	}) :: ViewportFrame
