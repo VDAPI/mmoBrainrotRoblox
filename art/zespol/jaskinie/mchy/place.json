@@ -236,11 +236,11 @@
 {
 "glb": "art/zespol/jaskinie/mchy/cave_moss_shrooms_01.glb",
 "p": [
--100.83,
--0.11,
--77.23
+-93.87,
+-0.77,
+-82.19
 ],
-"rot": 28.0,
+"rot": 23.0,
 "s": 1
 },
 {
@@ -273,33 +273,30 @@
 }
 },
 {
-"glb": "art/zespol/jaskinie/skaly/cave_rock_column_02.glb",
+"glb": "art/zespol/jaskinie/mchy/cave_moss_home_01.glb",
 "p": [
--126.04,
--0.17,
--43.58
+-125.89,
+-0.76,
+-41.65
 ],
-"rot": 63.0,
+"rot": 64.0,
 "s": [
-1.4,
-1.4,
-0.88
+1.2,
+1.2,
+1.15
 ],
-"pal": "mech",
-"paint": {
-"skala": [
-"#56625F",
-"Slate"
+"lights": [
+{
+"p": [
+2,
+-21,
+16
 ],
-"ciemna": [
-"#28312F",
-"Basalt"
-],
-"nalot": [
-"#456B35",
-"Grass"
-]
+"c": "#FF9A48",
+"range": 40,
+"b": 1.8
 }
+]
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_arch_01.glb",
@@ -459,11 +456,11 @@
 {
 "glb": "art/zespol/jaskinie/mchy/cave_moss_curtain_01.glb",
 "p": [
--100.39,
-38.93,
-16.05
+-93.08,
+38.46,
+32.85
 ],
-"rot": 135.0,
+"rot": 152.0,
 "s": [
 1.4,
 1.5,
@@ -512,9 +509,9 @@
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_hang_01.glb",
 "p": [
--76.54,
-42.27,
--25.24
+-51.63,
+47.93,
+-44.63
 ],
 "rot": -90.0,
 "s": 1.2,
@@ -608,16 +605,6 @@
 1
 ],
 "lod": "fine"
-},
-{
-"glb": "art/zespol/jaskinie/mchy/cave_moss_shroomlets_01.glb",
-"p": [
-19.68,
--0.33,
--79.86
-],
-"rot": -37.0,
-"s": 1.4
 },
 {
 "glb": "art/zespol/jaskinie/mchy/cave_moss_bearden_01.glb",
@@ -2017,25 +2004,6 @@
 -14.17,
 13,
 45.6
-],
-"lights": [
-{
-"p": [
-0,
-0,
-0
-],
-"c": "#A4D5CB",
-"range": 40,
-"b": 0.6
-}
-]
-},
-{
-"p": [
--93.15,
-13,
-0.0
 ],
 "lights": [
 {

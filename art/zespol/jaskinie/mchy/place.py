@@ -109,19 +109,21 @@ ring('shrooms_02', 2, 335, 97, turn=-10, s=[.8, .8, .85])
 ring('shrooms_02', 2, 139, 99, turn=10, s=[1, 1, .98])
 # the lamp stands off the wall: beside the torch it burnt a disc with a hard rim into the rock (R07)
 ring('avenue', 2, 289, 92, s=[.8, .7, .85], lights=[((14, -13, 8), WARM, 40, 1.8)])
-ring('shrooms', 2, 232, 98, turn=-10, s=1)
-ring('rock_column_01', 2, 310, 97, s=[2, 2, .98]); ring('rock_column_02', 2, 207, 96, s=[1.4, 1.4, .95])
+ring('shrooms', 2, 237, 98, turn=-10, s=1)
+ring('rock_column_01', 2, 310, 97, s=[2, 2, .98])
+# R08: the goblins' house in the oldest mushroom, across from the water (a bay with a higher vault: CaveShapes, last in the list). Its light
+# is the room's soft lamp of that side, moved before the house and made warm (no more lamps than before)
+ring('home', 2, 206, 95, s=[1.2, 1.2, 1.15], lights=[((2, -21, 16), WARM, 40, 1.8)])
 put('rock_arch_01', 74, 0, 90, [1.7, 1.3, 1.25])
 ring('scouts', 2, 9, 92, turn=8, s=1.15, lights=[((4.2, -4, 5), WARM, 36, 2.4)]); ring('lantern', 2, 104, 86, turn=-20, s=1.2)
 put('rock_boulders_02', 25.6, 56.4, 200, .8, y=-1.4); ring('rock_boulders_01', 2, 146, 90, turn=70)
 walls(2, (156, 250), 1.3, 9)
-for b, d, t, k in ((40, 66, 130, 1.15), (165, 62, 30, 1.1), (0, 14, 40, 1)):
+for b, d, t, k in ((40, 66, 130, 1.15), (148, 62, 30, 1.1), (0, 14, 40, 1)):
     ring('curtain', 2, b, d, turn=t, s=[1.4, 1.5, k], hang=True)
-for b, d in ((55, 34), (215, 44)):
+for b, d in ((55, 34), (256, 46)):  # none before the goblins' house
     ring('rock_hang_01', 2, b, d, turn=b, s=1.2, hang=True)
 for b, d, t, s in ((60, 52, 30, 1.7), (150, 44, 100, 1.7), (250, 48, 60, 1.6), (330, 42, 10, 1.5), (200, 12, 45, 1.2)):
     ring('carpet', 2, b, d, turn=t, s=[s, s, 1])
-ring('shroomlets', 2, 307, 100, s=1.4)
 
 # 3 the bear den ----------------------------------------------------------------------------------------------------
 put('bearden', -226, -258.6, -20, [1.25, 1.5, 1.55], [((-2, -13, 7), HONEY, 40, 1.7), ((25, -15, 13), WARM, 38, 1.9)], y=.2)
@@ -187,6 +189,8 @@ put('curtain', 296, 40, 70, [1.5, 1.2, .75], hang=True)
 for i in (1, 2, 3, 4, 5, 7, 8):
     r = R[i]; great = r['r'] >= 70 and i != 6
     for k in range(3 if great else 1):
+        if i == 2 and k == 1:
+            continue  # it lights the goblins' house
         # R07: in the grotto they stand between the game's three fill lamps (same angles as here), the middle of its floor was black
         a = (k + (.5 if i == 2 else 1)) * 2 * math.pi / 3; d = r['r'] * .5 if great else 0; x, z = r['x'] + math.cos(a) * d, r['z'] + math.sin(a) * d
         OUT.append({'p': [rnum(x), rnum(cell(x, z)[0] + (13 if i == 2 else 18)), rnum(z)], 'lights': [{'p': [0, 0, 0], 'c': '#A4D5CB', 'range': 40, 'b': .5 if great and i != 2 else .6}]})

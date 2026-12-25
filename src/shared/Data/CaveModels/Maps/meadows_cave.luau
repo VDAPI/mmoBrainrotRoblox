@@ -21,6 +21,9 @@ return {
 		"TunnelMarks",
 		"MossWarningTotem",
 	},
+	life = {
+		{ kind = "smoke", x = -121.432, y = 54.44, z = -52.159, r = 1.2 },
+	},
 	fill = { color = "#A4D5CB", brightness = 0.66 },
 	light = {
 		ambient = "#82AAA2",
@@ -104,9 +107,15 @@ return {
 				{ p = { 12.566, -57.591, 16.271 }, color = "#A4D5CB", range = 40, brightness = 0.6 },
 			},
 		} :: any,
-		{ model = "cave_moss_shrooms_01", p = { -100.83, -0.11, -77.23 }, rot = 28, s = { 1, 1, 1 } } :: any,
+		{ model = "cave_moss_shrooms_01", p = { -93.87, -0.77, -82.19 }, rot = 23, s = { 1, 1, 1 } } :: any,
 		{ model = "cave_rock_column_01", p = { 21.85, -0.23, -74.31 }, rot = -40, s = { 2, 2, 0.92 }, paint = 1 } :: any,
-		{ model = "cave_rock_column_02", p = { -126.04, -0.17, -43.58 }, rot = 63, s = { 1.4, 1.4, 0.88 }, paint = 1 } :: any,
+		{
+			model = "cave_moss_home_01",
+			p = { -125.89, -0.76, -41.65 },
+			rot = 64,
+			s = { 1.2, 1.2, 1.15 },
+			lights = { { p = { 2, -21, 16 }, color = "#FF9A48", range = 40, brightness = 1.8 } },
+		} :: any,
 		{ model = "cave_rock_arch_01", p = { 74, 0, 0 }, rot = 90, s = { 1.7, 1.3, 1.25 }, paint = 1 } :: any,
 		{
 			model = "cave_moss_scouts_01",
@@ -121,13 +130,7 @@ return {
 		{ model = "cave_moss_wall_01", p = { -140.99, -0.45, 44.74 }, rot = 109, s = { 1.3, 1.3, 1.17 }, fine = true } :: any,
 		{ model = "cave_moss_wall_01", p = { -77.1, -0.47, -100.55 }, rot = 25, s = { 1.3, 1.3, 1.3 }, fine = true } :: any,
 		{ model = "cave_moss_curtain_01", p = { 10.06, 56.11, 42.42 }, rot = 0, s = { 1.4, 1.5, 1.15 } } :: any,
-		{
-			model = "cave_moss_curtain_01",
-			p = { -100.39, 38.93, 16.05 },
-			rot = 135,
-			s = { 1.4, 1.5, 1.1 },
-			lights = { { p = { 4.45, -10.979, -23.573 }, color = "#A4D5CB", range = 40, brightness = 0.6 } },
-		} :: any,
+		{ model = "cave_moss_curtain_01", p = { -93.08, 38.46, 32.85 }, rot = 152, s = { 1.4, 1.5, 1.1 } } :: any,
 		{ model = "cave_moss_curtain_01", p = { -26.5, 41.41, 0 }, rot = -50, s = { 1.4, 1.5, 1 } } :: any,
 		{
 			model = "cave_rock_hang_01",
@@ -137,13 +140,12 @@ return {
 			paint = 2,
 			lights = { { p = { 14.792, 5.692, -30.992 }, color = "#A4D5CB", range = 40, brightness = 0.6 } },
 		} :: any,
-		{ model = "cave_rock_hang_01", p = { -76.54, 42.27, -25.24 }, rot = -90, s = { 1.2, 1.2, 1.2 }, paint = 2 } :: any,
+		{ model = "cave_rock_hang_01", p = { -51.63, 47.93, -44.63 }, rot = -90, s = { 1.2, 1.2, 1.2 }, paint = 2 } :: any,
 		{ model = "cave_moss_carpet_01", p = { -14.5, -0.51, 45.03 }, rot = -120, s = { 1.7, 1.7, 1 }, fine = true } :: any,
 		{ model = "cave_moss_carpet_01", p = { -78.61, 0, 22 }, rot = -140, s = { 1.7, 1.7, 1 }, fine = true } :: any,
 		{ model = "cave_moss_carpet_01", p = { -56.92, 0, -45.11 }, rot = 80, s = { 1.6, 1.6, 1 }, fine = true } :: any,
 		{ model = "cave_moss_carpet_01", p = { -4.13, 0, -21 }, rot = -50, s = { 1.5, 1.5, 1 }, fine = true } :: any,
 		{ model = "cave_moss_carpet_01", p = { -51.78, 0, -4.1 }, rot = 115, s = { 1.2, 1.2, 1 }, fine = true } :: any,
-		{ model = "cave_moss_shroomlets_01", p = { 19.68, -0.33, -79.86 }, rot = -37, s = { 1.4, 1.4, 1.4 } } :: any,
 		{
 			model = "cave_moss_bearden_01",
 			p = { -226, 0.2, -258.6 },

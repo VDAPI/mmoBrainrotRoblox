@@ -116,7 +116,7 @@ SOLID = {
     'warren': (r'belki|deski\w*|beczka|metal|ziemia\w*|kamien2|kolo|ruda|drewno|osmol',
                r'rope_bridge|hang_rail|high_rail|roots_|web_|cocoons|cage|boards|track|bones|eggs|mushrooms|frost_chest|bridge_post', 8),
     'moss': (r'rock\w*|stem|bark\w*|stake|hide\w*|drum|bone',
-             r'wall|curtain|stars|carpet|cocoons|web|amulet|shroomlets|lantern|bowls', 8),
+             r'wall|curtain|stars|carpet|cocoons|web|amulet|lantern|bowls', 8),
     'lair': (r'bas\w*|crust|bone\w*|char\w*|plank|iron|burnt|shield',
              r'causeway|gate|hang|fissure|backdrop|litter|ribs|nest|roost|sandfall|scales|shaft|sky|slag|wing', 6),
     'den': (r'rock\w*|moon|bark\w*|plank|canvas|stem',
@@ -134,6 +134,8 @@ SOLID = {
 LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}
 # Boxes by hand: only the beast's skull is solid (it lies askew: three steps), not its ribs and tusks
 BOXES = {
+    # the goblins' house of the Mossy Grotto: the great trunk, the small one, the firewood
+    'cave_moss_home_01': [(-9.5, -9, -1, 10.5, 9.5, 14), (-24, -6.5, -1, -14, 3.5, 13), (15.5, -8, -1, 21.5, -2, 3)],
     # the Crypt: the two wall piers of a rib (the arch over them is out of reach)
     'cave_crypt_rib_02': [(-44.8, -2.8, -1, -39.4, 2.8, 14), (39.4, -2.8, -1, 44.8, 2.8, 14)],
     # the king's shrine: its dais and the block with the shafts; the founder: the upper step, the tomb, four piers
@@ -452,6 +454,7 @@ STILL = {
     'frostpeak_hold': ['GiantsFire'],
 }
 LIFE = {
+    'cave_moss_home_01': [('smoke', 9.5, 0.5, 48, 1)],
     # the Abandoned Mine
     'cave_mine_firepit_01': [('smoke', 0, 0, 7, 1.5)],
     # the Ice Grotto: the shaft stands at the rim of the hole, 57 over the floor
