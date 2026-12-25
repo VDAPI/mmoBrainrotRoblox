@@ -334,7 +334,7 @@ def wave():
                 elif j < 8: k = 3 if w > 1 else 2
                 elif j < 10: k = (1, 1, 2, 3)[w]
                 else: k = (0, 0, 1, 2)[w] if j < 12 else (0, 0, 0, 1)[w]
-                part.setdefault(RAMP[k], []).append([P[y][x] for y, x in tri])
+                part.setdefault(RAMP[k], []).append([P[y][x] for y, x in reversed(tri)])  # turned to the hall: the game draws no backs
     for m, T in part.items(): addraw(m, [p for t in T for p in t], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(T))])
     for i, d in ((0, -1), (nu, 1)):  # the ends: a thick section of the curl
         e = [P[j][i] for j in range(n + 1)]; h = 6

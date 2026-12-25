@@ -97,3 +97,4 @@ Zostają: OreVeins, portal, `Kit.life`.
 - **Prosta krawędź za falą** (brzeg wnęki): `lip()` w `wave`, sześć brył skały ze szronem nad brzegiem i siedem kamieni muru w dół prawego narożnika.
 - Zdjęte: zaspa `snowfieldc` [−61; 78]. **Liczby**: 450 siatek (limit 450), bez `fine` 333 (≤ 335), 59 825 unikalnych trójkątów. `cavespots.py --check` zgłasza też `gapwall` (nad przejściem, bez kolizji).
   Import `cave_pack_hold_01.glb` od nowa.
+- **Dziura w fali**: ściany frontu `wave` były odwrócone tyłem do sali, a gra tyłów nie rysuje (podgląd rysuje je z obu stron), stąd w grze pusty łuk zamiast fali. Odwrócone; końcowy `vgra_2` ma tyły ukryte jak w grze.
