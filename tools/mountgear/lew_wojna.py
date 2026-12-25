@@ -630,4 +630,4 @@ CLOSE = [("grzbiet z plyt", 150, 30, (0.1, 3.3, 1.5), 3.2), ("choragwie", 172, 1
 
 if __name__ == "__main__":
     lew_board.NOT_WORN += ("Choragwie", "Kolnierz", "Kolce")
-    B.run(WarLion, styles, "gear_mountskin_lion_war", "Lew Wojenny", "art/mounts/gear/gear_mountskin_lion_war.glb", "v1", icon=7.0, close=CLOSE, beside="przy choragwiach")
+    B.run(WarLion, styles, "gear_mountskin_lion_war", "Lew Wojenny", "art/mounts/gear/gear_mountskin_lion_war.glb", "v1", icon=8.6, close=CLOSE, beside="przy choragwiach")
