@@ -20,6 +20,8 @@ v02 (2026-12-24): the junction's landmark is the Stone Guide, a colossal hooded 
 lantern at 47); the owl signpost, smaller, stands by the plaza; paved roads with milestones; cold lanterns; behind the
 stone ring the cult's yard on the game's own ground (heights: teren_podworza.json): spiral floors, hooded watchers, the
 heap of stolen lanterns, the elder's seat behind the Elite, a caravan's wreck by the east road.
+2026-12-25 (after the critic): paved spiral floors with one cold line through both, the hooded throne, watchers of many
+poses, the Guide's back and the rack's ropes, the four mouths at the ground's level, hidden faces culled (`cull_unseen`).
 
 Units: 1 Blender unit = 1 stud. Origin = the junction (the totem's foot) at road level. Blender +Y = game north
 (-Z). Blender Z up, the GLB is Y up. One object per element group (rozstaj_<group>), each with its own material
@@ -56,7 +58,7 @@ PREFIX = 'rozstaj_'
 PAL = {
     # ground: moss, forest grass (style C), dirt road, trodden plaza, flagstones
     'mech': '#3F5A3A', 'mech2': '#4A6640', 'trawa': '#4E6C46', 'trawa2': '#3F6136', 'ziemia': '#5F5242',
-    'droga': '#6A5A48', 'droga2': '#54473A', 'plac': '#655646', 'bruk': '#7E7B76', 'bruk2': '#6E6B66',
+    'droga': '#7A6A4E', 'droga2': '#64553F', 'plac': '#6F5F48', 'bruk': '#7E7B76', 'bruk2': '#6E6B66',
     # stone: grey-green standing stones, moss on stone, carved grooves, cold-glowing runes
     'kamien': '#6E7270', 'kamien2': '#5C6168', 'kamien3': '#7E807A', 'mech_k': '#4E6A3E', 'ryt': '#25292B',
     'runa': '#8FE0D0', 'zimne': '#A9E4F2',
@@ -76,7 +78,7 @@ PAL = {
 EMIT = {'zimne': 2.6, 'ogien': 3.2, 'plomien': 4.0, 'plomien2': 5.0, 'runa': 1.6, 'grzyb_sw': 1.4, 'oczy': 2.6}
 ROUGH = {'woda': 0.08, 'metal': 0.5, 'malowane': 0.7, 'czerwien': 0.7, 'ochra': 0.7}
 METAL = {'metal': 0.5}
-CTX = {'c_ground': '#3F5A3A', 'c_ground2': '#3A4834', 'c_road': '#4E4438', 'c_trunk': '#2A221C',
+CTX = {'c_ground': '#3F5A3A', 'c_ground2': '#3A4834', 'c_road': '#7A6A4E', 'c_trunk': '#2A221C',
        'c_fir': '#1C3326', 'c_fir2': '#1A2E23', 'c_leaf': '#223A28', 'c_hill': '#26303A', 'c_hill2': '#202834',
        'c_cliff': '#4A3432', 'c_cliff2': '#3E2C2C', 'c_man': '#C22A22', 'c_mist': '#AEB8CC'}
 ALPHA = {'c_mist': 0.10}
@@ -368,9 +370,13 @@ ROADS = [
     # name, half width, points (from the junction outwards)
     ('W', 6.0, [(0, 0), (-16, -1.0), (-32, -3.5), (-50, -7.5), (-74, -11)]),
     ('E', 6.0, [(0, 0), (16, -3.0), (32, -7.0), (50, -12.5), (74, -18)]),
-    ('N', 5.0, [(0, 0), (4, 16), (9, 34), (15, 52), (21, 74)]),
+    ('N', 5.0, [(0, 0), (4, 16), (9, 34), (15, 52), (16.4, 80)]),
     ('S', 3.0, [(0, 0), (-3, -14), (-8, -30), (-15, -48), (-23, -74)]),
 ]
+
+
+# where the game's own roads run on past the mouths (Data/Areas/duskwood), how far the model's lies over them, the end
+BEYOND = {'W': ([(-134, -6)], 80.0), 'E': ([(106, -18)], 84.0), 'N': ([(28, 120)], 80.0), 'S': ([(-24, -90)], 79.0)}
 
 
 def sstep(a, b, x):
@@ -400,7 +406,7 @@ def roadmask(x, y):
     m = 0.0
     for rd in ROADS:
         hw = rd[1]
-        m = max(m, 1 - sstep(hw + 1.5, hw + 8.0, road_dist(x, y, rd)))
+        m = max(m, 1 - sstep(max(hw + 1.5, 7.0), hw + 8.0, road_dist(x, y, rd)))
     return m
 
 
@@ -416,7 +422,7 @@ def H0(x, y):
     t = 1 - sstep(14.5, 21, math.hypot(x - TX, y - TY))
     h = h * (1 - t) + TERR * t
     h += 2.3 * (1 - sstep(5, 15, math.hypot(x - TRX, y - TRY)))
-    return h
+    return max(h, -0.1)  # never level with the terrain 0.3 under it
 
 
 def H(x, y):
@@ -424,20 +430,34 @@ def H(x, y):
     return H0(x, y) * (1 - m)
 
 
+def RH(x, y):
+    """A road's own ground: the bowl's, from 62.5 out easing down to the game's terrain (no lip at the mouths)."""
+    r = math.hypot(x, y)
+    t = sstep(62.5, 66.0, r)
+    return (H(x, y) * (1 - t) if t < 1 else 0.0) + (T(x, y) * t if t > 0 else 0.0)
+
+
+def GH(x, y, edge=False):
+    """The bowl's turf: `H`, in the mouths down to the terrain with the road; its outer edge tucked under the terrain."""
+    m = roadmask(x, y)
+    z = H(x, y) * (1 - m) + (RH(x, y) - 0.02) * m
+    return min(z, T(x, y) - (0.3 if m > 0.2 else 0.12)) if edge else z
+
+
 def ground():
     global G
     G = 'polana'
-    rings = [4.0, 8.0, 12.0, 15.0] + [18.0 + 3 * k for k in range(17)] + [RMAX]
+    rings = [13.6, 18.5] + [24.0 + 3 * k for k in range(15)] + [RMAX]  # (inside 13: the plaza's earth and the island)
     n = 66
     rr = random.Random(5)
     V = []
     for r in rings:
         ring = []
         for i in range(n):
-            a = 2 * math.pi * i / n + (0.5 * math.pi / n if len(V) % 2 else 0)
+            a = 2 * math.pi * i / n + (math.pi / n if len(V) % 2 else 0)
             rj = r + (rr.uniform(-0.6, 0.6) if 4 < r < RMAX else 0)
             x, y = rj * math.cos(a), rj * math.sin(a)
-            ring.append((x, y, H(x, y)))
+            ring.append((x, y, GH(x, y, r == RMAX)))
         V.append(ring)
 
     def mat_at(pts):
@@ -453,10 +473,6 @@ def ground():
         nz = noise2(cx * 1.7 + 11, cy * 1.7 - 5)
         return 'trawa' if nz > 0.25 else ('mech2' if nz > -0.2 else 'mech')
 
-    c = (0, 0, H(0, 0))
-    for i in range(n):
-        j = (i + 1) % n
-        poly(mat_at([c, V[0][i], V[0][j]]), [c, V[0][i], V[0][j]])
     for k in range(len(V) - 1):
         A, B = V[k], V[k + 1]
         for i in range(n):
@@ -469,7 +485,7 @@ def ground():
     E = V[-1]
     for i in range(n):
         j = (i + 1) % n
-        poly('ziemia', [E[i], (E[i][0], E[i][1], E[i][2] - 4), (E[j][0], E[j][1], E[j][2] - 4), E[j]])
+        poly('ziemia', [E[i], (E[i][0], E[i][1], E[i][2] - 2), (E[j][0], E[j][1], E[j][2] - 2), E[j]])
 
 
 def resample(pts, step):
@@ -484,16 +500,19 @@ def resample(pts, step):
     return out
 
 
-def road_strip(m, pts, off0, off1, lift, r0, rmax):
+def road_strip(m, pts, off0, off1, lift, r0, rmax, lift0=None):
+    """`lift0`: the lift of the strip's off0 edge (a shoulder running into the ground); its last stud goes under."""
     P = [p for p in resample(pts, 3.2) if r0 <= p.length <= rmax]
+    lift0 = lift if lift0 is None else lift0
     A, B = [], []
     for i, p in enumerate(P):
         q = P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]
         nrm = Vector((-q.y, q.x, 0)).normalized()
         a = p + nrm * off0
         b = p + nrm * off1
-        A.append((a.x, a.y, H(a.x, a.y) + lift))
-        B.append((b.x, b.y, H(b.x, b.y) + lift))
+        end = 0.32 if i == len(P) - 1 else 0.0
+        A.append((a.x, a.y, RH(a.x, a.y) + lift0 - end))
+        B.append((b.x, b.y, RH(b.x, b.y) + lift - end))
     strip(m, A, B, closed=False)
 
 
@@ -502,10 +521,14 @@ def roads():
     G = 'drogi'
     rr = random.Random(31)
     for name, hw, pts in ROADS:
-        road_strip('droga', pts, -hw, hw, 0.10, 12.5, RMAX - 0.3)
+        pts, out = pts + BEYOND[name][0], BEYOND[name][1]
+        road_strip('droga', pts, -hw, 0, 0.14, 12.5, out)
+        road_strip('droga', pts, 0, hw, 0.14, 12.5, out)
+        road_strip('droga', pts, -hw - 1.6, -hw, 0.14, 61.0, out, -0.3)  # the shoulders run into the ground
+        road_strip('droga', pts, hw + 1.6, hw, 0.14, 61.0, out, -0.3)
         if hw >= 5:
             for s in (-1, 1):
-                road_strip('droga2', pts, s * hw * 0.32 - 0.5, s * hw * 0.32 + 0.5, 0.14, 15.5, RMAX - 0.6)
+                road_strip('droga2', pts, s * hw * 0.32 - 0.5, s * hw * 0.32 + 0.5, 0.18, 15.5, out - 3)
     # the trodden plaza: a ragged earth disc over the junction
     n = 40
     loop = []
@@ -622,17 +645,14 @@ def totem_body():
         owl_body()
     with place((0, 0, zt + 3.15), rz=math.radians(255)):  # the owl looks down the old south-west trail
         owl_face()
-    # offerings on the plinth: three small lanterns standing on the step, stubs of candles, a pile of pebbles
+    # offerings on the plinth: three small lanterns standing on the step, stubs of candles
     for k, a in enumerate((40, 160, 280)):
         ar = math.radians(a)
         lantern((2.55 * math.cos(ar), 2.55 * math.sin(ar), 1.6), 0.8, light=(k != 1))
-    for k in range(5):
-        a = math.radians(200 + k * 13)
+    for k in range(3):
+        a = math.radians(200 + k * 17)
         cyl('grzyb2', (2.4 * math.cos(a), 2.4 * math.sin(a), 1.1), 0.12, 0.3 + 0.1 * (k % 3), 5)
         flame((2.4 * math.cos(a), 2.4 * math.sin(a), 1.4 + 0.1 * (k % 3)), 0.18)
-    for k in range(7):
-        a = math.radians(95 + k * 9)
-        rock('kamien3', (2.5 * math.cos(a) + rr.uniform(-0.2, 0.2), 2.5 * math.sin(a), 1.2), (0.25, 0.2, 0.18), 4300 + k, 6)
 
 
 # ---------------------------------------------------------------- v02: the Stone Guide and its watchers
@@ -721,6 +741,68 @@ def robe(rings, n, fold, seed, moss=0.62):
 
 
 GUIDE_H = 47.0
+ROBE = ((-0.2, 4.75, 4.6, 0.0), (2.2, 4.45, 4.35, 0.0), (7.5, 3.75, 3.7, 0.1), (14.0, 3.15, 3.3, 0.35), (20.0, 3.0, 3.5, 0.75),
+        (24.2, 2.75, 3.6, 1.15))
+CAPE = ((19.4, 4.15, 5.0, 0.75), (24.4, 3.5, 4.5, 1.05), (27.6, 1.7, 2.0, 1.7))
+
+
+def on_skin(rings, a, z, off=0.0):
+    """The point of a figure's skin at the turn `a` and the height z, `off` outside it."""
+    lo = max((r for r in rings if r[0] <= z), key=lambda r: r[0], default=rings[0])
+    hi = min((r for r in rings if r[0] >= z), key=lambda r: r[0], default=rings[-1])
+    t = 0.0 if hi[0] == lo[0] else (z - lo[0]) / (hi[0] - lo[0])
+    rx, ry, sx = (lo[k] + (hi[k] - lo[k]) * t for k in (1, 2, 3))
+    return Vector((sx + (rx + off) * math.cos(a), (ry + off) * math.sin(a), z))
+
+
+def fold(m, rings, a, z0, z1, w0, w1, d0, d1, lean=0.0):
+    """One heavy pleat hanging down a skin from z1 to z0: a ridge `d` proud, `w` wide."""
+    pts = []
+    for z, w, d, b in ((z0, w0, d0, a + lean), (z1, w1, d1, a)):
+        k = w / 2 / 3.6
+        pts += [on_skin(rings, b - k, z, -0.25), on_skin(rings, b + k, z, -0.25), on_skin(rings, b - k * 0.25, z, d), on_skin(rings, b + k * 0.3, z, d * 0.9)]
+    hull(m, pts)
+
+
+def rope(pts, r, m='lina', n=5):
+    for p, q in zip(pts, pts[1:]):
+        d = (Vector(q) - Vector(p)).normalized() * r * 0.4
+        limb(m, Vector(p) - d, Vector(q) + d, r, r, n)
+
+
+def guide_back():
+    """What the west road sees: heavy pleats and moss down the robe, a pleated cape, the hood's sewn seam; and the ropes
+    that carry the rack: over the shoulders, across the breast, under the arms, and one round the waist."""
+    for k, (da, w, top) in enumerate(((-1.15, 1.7, 13.0), (-0.62, 2.1, 17.5), (-0.16, 1.7, 15.5), (0.33, 2.3, 17.8), (0.86, 1.8, 14.0))):
+        a = math.pi + da
+        m = ('kamien3', 'kamien', 'kamien2')[k % 3]
+        fold(m, ROBE, a, 0.0, 6.4, w * 1.25, w * 0.85, 0.95, 0.75, 0.05 * (k - 2))
+        fold(m, ROBE, a, 6.2, top, w * 0.85, w * 0.4, 0.75, 0.2)
+        if k != 2:  # moss climbing the foot of a pleat, higher on the north side
+            fold('mech_k', ROBE, a + 0.02, 0.1, (3.4, 6.0, 0, 4.4, 7.2)[k], w * 0.95, w * 0.25, 1.06, 0.84, 0.05 * (k - 2))
+    for k, da in enumerate((-0.95, -0.5, 0.0, 0.48, 1.0)):  # the cape's pleats, longer than its hem
+        a = math.pi + da
+        fold(('kamien', 'kamien3')[k % 2], CAPE, a, 17.3 - 0.9 * (k % 2), 24.6, 1.9, 1.1, 0.5, 0.35)
+        if k in (1, 4):
+            fold('mech_k', CAPE, a, 22.2 - k * 0.4, 25.2, 1.0, 1.7, 0.56, 0.5)
+    with place((2.2, 0, 30.0), ry=0.2):  # the hood's seam: a raised welt from the crown to its tail, stitched on one side
+        with scaled(1.12):
+            top = [(1.6, 0, 4.36), (-1.0, 0, 3.86), (-2.3, 0, 2.5), (-3.55, 0, 1.08), (-5.0, 0, -2.5)]
+            for i in range(4):
+                limb('kamien3', top[i], top[i + 1], 0.34, 0.34 if i < 3 else 0.2, 4)
+                for t in (0.25, 0.75):
+                    q = Vector(top[i]).lerp(Vector(top[i + 1]), t)
+                    beam('ryt', q + Vector((0.08, 0.12, 0.1)), q + Vector((-0.12, 0.72, -0.27)), 0.2)
+            rock('mech_k', (-2.5, -0.9, 2.0), (1.2, 0.8, 0.7), 9290, 8)
+    pi = math.pi
+    for s in (-1, 1):  # the carrying ropes
+        rope([(-3.8, s * 2.5, 25.6), on_skin(CAPE, s * 2.25, 26.3, 0.25), on_skin(CAPE, s * 1.5, 27.0, 0.3), on_skin(CAPE, s * 0.8, 26.2, 0.3),
+              on_skin(CAPE, s * 0.5, 23.6, 0.3), on_skin(CAPE, s * 0.62, 20.0, 0.35), on_skin(ROBE, s * 0.95, 17.0, 0.45),
+              on_skin(ROBE, s * 1.7, 15.2, 0.4), (-3.5, s * 2.75, 14.6)], 0.27)
+        for z in (14.5, 25.5):
+            cyl('lina', (-3.35 - 0.04 * (z - 11.5), s * 2.5, z - 0.45), 0.46, 0.9, 6)
+    rope([on_skin(ROBE, a, 13.6 - 0.9 * math.cos(a), 0.35) for a in [pi - 0.75 - (2 * pi - 1.5) * i / 11 for i in range(12)]], 0.27)
+    rope([(-3.5, 2.5, 14.5), (-3.5, 0.9, 14.1), (-3.5, -0.9, 14.1), (-3.5, -2.5, 14.5)], 0.27)
 
 
 def big_lantern(c, s):
@@ -802,9 +884,11 @@ def guide():
             limb('stare2' if k % 2 else 'stare', P[k], P[k + 1], 0.62 - k * 0.05, 0.57 - k * 0.05, 7)
             cyl('metal', P[k + 1] - Vector((0, 0, 0.25)), 0.72 - k * 0.04, 0.5, 7)
         big_lantern(tuple(P[4] + Vector((0, 0, 0.9))), 1.25)
+        guide_back()
         # the peddler's rack on its back: two poles, two shelves of lanterns standing on them, a bedroll on top
         for sy in (-1, 1):
-            beam('belki', (-3.3, sy * 2.5, 11.5), (-3.9, sy * 2.5, 26.5), 0.45)
+            beam('belki', (-3.2, sy * 2.5, 9.4), (-3.9, sy * 2.5, 26.5), 0.45)
+            beam('belki', (-3.35, sy * 2.5, 9.9), (-5.9, sy * 2.5, 12.3), 0.34)  # a brace under the shelf
         for z in (12.3, 17.8):
             boxr('deski', -6.3, -3.0, -2.9, 2.9, z, z + 0.4)
             boxr('belki', -6.4, -6.1, -3.0, 3.0, z - 0.1, z + 1.0)
@@ -817,6 +901,8 @@ def guide():
         # signs cut round the hem: cold strokes between the folds
         for i in range(0, 24, 2):
             a = 2 * math.pi * i / 24
+            if math.cos(a) < -0.3:
+                continue  # (the back's heavy pleats)
             with place((4.32 * math.cos(a), 4.22 * math.sin(a), 3.7), rz=a, ry=-0.13):
                 box('runa', (0, 0, 0), (0.16, 0.16, 1.5), keep=(3, 2, 4))
                 box('runa', (0, 0.28, 0.35 - 0.7 * (i % 4 == 0)), (0.14, 0.42, 0.16), keep=(3,))
@@ -847,7 +933,7 @@ def guide():
 def flag(x, y, z, s, seed, m, thick=0.3, ry=0.8, rot=0.0):
     """A worn flagstone: an uneven many-sided plate without its underside."""
     rr = random.Random(seed)
-    k = rr.choice((5, 5, 6))
+    k = rr.choice((4, 5, 5))
     pts = []
     for i in range(k):
         a = 2 * math.pi * i / k + rr.uniform(-0.22, 0.22)
@@ -869,11 +955,14 @@ def paving():
     rr = random.Random(77)
     k = 0
     for name, hw, pts in ROADS:
-        P = [p for p in resample(pts, 1.75) if 15.5 < p.length < 64.5]
+        out = BEYOND[name][1]
+        P = [p for p in resample(pts + BEYOND[name][0], 1.75) if 15.5 < p.length < out - 1.5]
         for i, p in enumerate(P[:-1]):
             d = (P[i + 1] - p).normalized()
             nrm = Vector((-d.y, d.x, 0))
-            wear = 0.80 - 0.45 * (p.length - 15) / 50  # laid whole by the junction, broken further out
+            wear = 0.76 - 0.42 * (p.length - 15) / 50  # laid whole by the junction, broken further out
+            if p.length > 60:  # ... and whole again over the joint with the game's road, then thinning out
+                wear = 0.92 - 0.75 * sstep(74, out, p.length)
             rows = 4 if hw >= 5.5 else (3 if hw >= 5 else 2)
             for j in range(rows):
                 if rr.random() > wear:
@@ -884,7 +973,7 @@ def paving():
                 q = p + nrm * off
                 k += 1
                 if i % 2 == 0:
-                    flag(q.x, q.y, H(q.x, q.y) + 0.24 + rr.uniform(0, 0.06), rr.uniform(1.25, 1.65), 9500 + k,
+                    flag(q.x, q.y, RH(q.x, q.y) + 0.28 + rr.uniform(0, 0.06), rr.uniform(1.25, 1.65), 9500 + k,
                          ('bruk', 'bruk2', 'kamien2')[k % 3], rot=math.atan2(d.y, d.x))
 
 
@@ -915,14 +1004,17 @@ def milestones():
 # ---------------------------------------------------------------- v02: the cult's yard behind the stone ring
 YARD = (108.0, 34.0)
 ELITE = (80.0, 76.0)
-# the watchers round the plaza's far side and the Elite's circle: x, y, height, who (0 whole, 1 lantern gone out, 2 headless)
+PLAZA_R, ELITE_R = 27.0, 20.2    # the paved floors (their kerbs outside)
+SEAT = (90.2, 98.8)         # the elder's throne, behind the Elite on the level ground short of the stream's bank
+# the watchers round the plaza's far side and the Elite's circle: x, y, height, who, what it looks at.
+# who: 0 whole, 1 its lantern gone out, 2 headless, 3 kneeling, 4 broken in two, 5 holding its lantern up, 6 with a staff
 WATCHERS = [
-    (95.5, 3.6, 13.0, 0), (133.0, 5.6, 13.0, 0),                                     # either side of the way in
-    (138.5, 21.0, 10.5, 0), (133.6, 53.0, 10.5, 1), (124.4, 60.4, 12.0, 0), (113.2, 65.6, 9.5, 2),  # the plaza's far side
-    (103.6, 80.6, 11.0, 0), (99.6, 91.0, 13.0, 0), (89.8, 98.6, 15.5, 0), (57.2, 83.0, 13.0, 0), (56.6, 70.6, 10.5, 1),
+    (95.5, 3.6, 14.5, 6, 'road'), (133.0, 5.6, 11.5, 5, 'road'),                                      # either side of the way in
+    (138.5, 21.0, 9.0, 0, YARD), (133.6, 53.0, 13.0, 1, SEAT), (124.4, 60.4, 14.0, 4, SEAT), (113.2, 65.6, 13.0, 3, SEAT),  # the far side
+    (105.0, 82.0, 10.0, 0, SEAT), (102.0, 94.0, 8.5, 2, SEAT), (77.6, 100.6, 13.0, 0, SEAT), (63.6, 93.8, 15.5, 5, ELITE),
+    (55.8, 81.0, 9.0, 3, SEAT), (57.0, 67.6, 11.5, 1, ELITE),
 ]
 HEAP = (140.6, 37.0)        # the stolen lanterns, at the plaza's far end
-SEAT = (68.4, 98.6)         # the elder's seat, behind the Elite
 _T = json.load(open(os.path.join(HERE, 'teren_podworza.json')))
 
 
@@ -937,19 +1029,55 @@ def T(x, y):
 
 
 def watcher(c, h, rz, seed, who=0):
-    """A lesser hooded figure, `h` studs tall, the lantern standing in its two hands."""
+    """A lesser hooded figure, `h` studs tall when it stands whole, its lantern in its hands (`who`: WATCHERS)."""
     rr = random.Random(seed)
     s = h / 10.0
     with place(c, rz=rz, rx=rr.uniform(-0.05, 0.05), ry=rr.uniform(-0.03, 0.06)):
         with scaled(s):
             hull('kamien2', [(1.95 * math.cos(2 * math.pi * i / 8 + 0.4), 1.95 * math.sin(2 * math.pi * i / 8 + 0.4), z)
                              for i in range(8) for z in (-1.2, 0.35)])
+            if who == 3:  # on its knees, its lantern set down before it
+                robe([(0.3, 2.3, 1.75, -0.6, 1.0), (1.7, 1.75, 1.5, -0.35, 0.8), (4.0, 1.1, 1.4, 0.45, 0.4), (5.3, 0.6, 0.8, 1.0, 0.0)],
+                     10, 0.2, seed, 0.7)
+                hood((1.35, 0, 5.85), 0.42, 0.62, seed + 1, n=8, moss=0.7)
+                for sy in (-1, 1):
+                    hull('kamien', [(0.7, sy * 1.45, 4.7), (1.3, sy * 1.0, 4.7), (0.6, sy * 1.45, 3.4), (1.2, sy * 1.6, 3.0),
+                                    (2.7, sy * 0.35, 2.2), (2.7, sy * 0.9, 2.1), (2.4, sy * 0.4, 1.0), (2.4, sy * 0.85, 1.0)])
+                boxr('kamien3', 2.0, 3.9, -0.8, 0.8, -1.0, 0.5)
+                mini_lantern((3.0, 0, 1.25), 1.2)
+                return
+            if who == 4:  # snapped at the waist: the stump, and the upper half on its back beside it
+                loops = []
+                for z, rx, ry, sx, f in ((0.3, 1.6, 1.6, 0.0, 1.0), (2.6, 1.25, 1.35, 0.05, 0.9), (4.3, 1.1, 1.35, 0.15, 0.6)):
+                    loops.append([(sx + rx * (1 - 0.2 * f * (i % 2)) * math.cos(math.pi * i / 5), ry * (1 - 0.2 * f * (i % 2)) * math.sin(math.pi * i / 5),
+                                   z + (rr.uniform(-0.9, 1.0) if z > 4 else 0)) for i in range(10)])
+                loops.append([(0.15 + (x - 0.15) * 0.35, y * 0.35, 3.7) for x, y, _ in loops[-1]])
+                loft(loops, stone_mat(seed, 0.7))
+                with place((0.9, -2.0, 1.05), rz=2.3, ry=-1.45):
+                    robe([(0.0, 1.0, 1.35, 0.0, 0.8), (2.0, 1.05, 1.4, 0.2, 0.5), (3.4, 0.6, 0.8, 0.45, 0.0)], 8, 0.2, seed, 2.0)
+                    hood((0.55, 0, 4.15), 0.42, 0.24, seed + 1, n=8, moss=2.0, eyes=False)
+                rock('kamien', (1.2, 2.2, 0.0), (0.7, 0.55, 0.5), seed + 5, 8)
+                mini_lantern((2.2, -1.5, 0.15), 1.05, glass='ryt')
+                return
             robe([(0.3, 1.6, 1.6, 0.0, 1.0), (3.0, 1.2, 1.3, 0.05, 0.9), (6.2, 1.05, 1.4, 0.3, 0.5), (7.6, 0.6, 0.8, 0.55, 0.0)],
                  10, 0.2, seed, 0.7)
             if who != 2:
-                hood((0.65, 0, 8.35), 0.42, 0.24, seed + 1, n=8, moss=0.7, eyes=(who == 0))
+                hood((0.65, 0, 8.35), 0.42, 0.24 if who < 5 else 0.05, seed + 1, n=8, moss=0.7, eyes=(who != 1))
             else:
                 hood((2.6, 1.9, 0.75), 0.42, 0.9, seed + 1, n=8, eyes=False)
+            if who == 5:  # one arm up with the light, the other at its breast
+                limb('kamien', (0.45, -1.15, 6.5), (2.1, -2.0, 8.5), 0.62, 0.5, 6)
+                box('kamien3', (2.35, -2.05, 8.75), (0.95, 0.95, 0.35))
+                mini_lantern((2.35, -2.05, 9.6), 1.25)
+                limb('kamien', (0.5, 1.2, 6.5), (1.7, 0.4, 5.3), 0.6, 0.45, 6)
+                return
+            if who == 6:  # the Guide's lesser brother: a staff with a lantern on its head
+                limb('stare2', (2.0, -1.55, -0.4), (1.85, -1.6, 10.4), 0.22, 0.18, 6)
+                cyl('metal', (1.85, -1.6, 10.3), 0.3, 0.2, 6, 0.5)
+                mini_lantern((1.85, -1.6, 11.25), 1.35)
+                limb('kamien', (0.45, -1.15, 6.6), (1.75, -1.55, 6.1), 0.62, 0.55, 6)
+                limb('kamien', (0.5, 1.2, 6.5), (1.7, 0.4, 5.3), 0.6, 0.45, 6)
+                return
             for sy in (-1, 1):  # the sleeves meeting under the lantern
                 hull('kamien', [(0.4, sy * 1.45, 6.9), (0.9, sy * 1.0, 6.9), (0.2, sy * 1.4, 5.4), (0.9, sy * 1.55, 5.0),
                                 (2.1, sy * 0.1, 5.5), (2.1, sy * 0.75, 5.4), (1.9, sy * 0.15, 4.0), (1.9, sy * 0.6, 4.0)])
@@ -960,87 +1088,187 @@ def watcher(c, h, rz, seed, who=0):
                 mini_lantern((2.3, 0, 6.25), 1.05, glass='ryt')
 
 
+def facing(x, y, look):
+    """The turn (radians) of a watcher at (x, y) towards what it looks at."""
+    tx, ty = (114.0, -12.0) if look == 'road' else look
+    return math.atan2(ty - y, tx - x)
+
+
+PITCH, COURSE, CORE = 8.4, 2.8, 3.3     # the floors' spiral: three courses wound together, one of them the cult's road
+
+
+def spiral_floor(cx, cy, R, end, seed):
+    """A sunken floor of worn slabs laid along a spiral: one dark course of the three is a road that only winds inwards, a
+    cold line cut along it with a traveller's tally strokes beside it, from the rim (at the turn `end`) to the lantern's
+    sign in the middle; round it a broken kerb. All of it within half a stud: a floor to fight on."""
+    q = random.Random(seed)
+    wmax = (R - 1.2 - COURSE / 2 - CORE) / PITCH * 2 * math.pi   # how far the cold line winds
+    a0 = end - wmax
+
+    def at(r, a, up):
+        x, y = cx + r * math.cos(a), cy + r * math.sin(a)
+        return (x, y, T(x, y) + up)
+    # the bed the slabs lie in
+    rad = [r for r in (R * 0.34, R * 0.67, R * 0.87) ] + [R + 0.7]
+    n = 24
+    prev = None
+    for r in rad:
+        loop = [at(r, 2 * math.pi * i / n, 0.17) for i in range(n)]
+        if prev is None:
+            for i in range(n):
+                poly('ziemia', [at(0, 0, 0.17), loop[i], loop[(i + 1) % n]])
+        else:
+            strip('ziemia', loop, prev)
+        prev = loop
+    # the slabs
+    tone = {0: ('kamien2',), 1: ('bruk', 'bruk2', 'kamien3'), 2: ('bruk2', 'bruk', 'kamien')}
+    count = 0
+    for c in range(3):
+        th = -2 * math.pi
+        while True:
+            r_in = CORE + PITCH * th / (2 * math.pi) + c * COURSE
+            if r_in > R - 0.5:
+                break
+            r_mid = max(r_in + COURSE / 2, 1.0)
+            dth = q.uniform(3.1, 4.3) / r_mid if c else 3.3 / r_mid
+            dth = min(dth, 0.9)
+            nx = th + dth
+            r2 = CORE + PITCH * nx / (2 * math.pi) + c * COURSE
+            g = 0.09
+            A, B = th + g / r_mid, nx - g / r_mid
+            j = (lambda: q.uniform(-0.1, 0.1)) if c else (lambda: 0.0)
+            quad = [(r_in + g, A), (r2 + g, B), (r2 + COURSE - g, B), (r_in + COURSE - g, A)]
+            th = nx
+            quad = [(min(max(r + j(), CORE), R), a) for r, a in quad]
+            if (quad[3][0] - quad[0][0]) + (quad[2][0] - quad[1][0]) < 0.9:
+                continue
+            count += 1
+            roll = q.random()
+            if c and roll < 0.05:  # a slab gone: moss in its bed
+                if roll < 0.03:
+                    poly('mech', [at(r, a0 + a, 0.22) for r, a in reversed(quad)])
+                continue
+            m = tone[c][int(q.random() * len(tone[c]))]
+            up = [0.31] * 4
+            if c and roll < 0.24:  # one heaved out of its bed by a root or a foot
+                k = int(q.random() * 4)
+                up = [0.27 + 0.13 * (i in (k, (k + 1) % 4)) for i in range(4)]
+            elif c:
+                up = [0.31 + q.uniform(-0.02, 0.03)] * 4
+
+            def slab(qd, up, sides):
+                top = [at(r, a0 + a, u) for (r, a), u in zip(qd, up)][::-1]  # (counter-clockwise: its face up)
+                poly(m, top)
+                if sides:
+                    low = [(x, y, z - 0.2) for x, y, z in top]
+                    for i in range(4):
+                        k2 = (i + 1) % 4
+                        poly(m, [low[i], low[k2], top[k2], top[i]])
+            if c and 0.24 < roll < 0.36:  # one cracked across
+                t = q.uniform(0.35, 0.65)
+                u = t + q.uniform(-0.12, 0.12)
+                mix = (lambda p_, q_, w: (p_[0] + (q_[0] - p_[0]) * w, p_[1] + (q_[1] - p_[1]) * w))
+                slab([quad[0], mix(quad[0], quad[1], t - 0.025), mix(quad[3], quad[2], u - 0.025), quad[3]], up, True)
+                slab([mix(quad[0], quad[1], t + 0.025), quad[1], quad[2], mix(quad[3], quad[2], u + 0.025)], [v - 0.05 for v in up], False)
+            else:
+                slab(quad, up, roll < 0.24)
+    # the core: one round slab with the lantern's sign
+    core = [at(CORE - 0.12, 2 * math.pi * (i + 0.5) / 9, 0.33) for i in range(9)]
+    poly('kamien2', core)
+    # the cold line: a dark groove with the light in it, wound along the dark course; then into the core's sign
+
+    def line(P, w, m, up):
+        L, Rr = [], []
+        for i, p_ in enumerate(P):
+            d = (Vector(P[min(i + 1, len(P) - 1)]) - Vector(P[max(i - 1, 0)])).normalized() * w / 2
+            L.append((p_[0] - d.y, p_[1] + d.x, T(p_[0], p_[1]) + up))
+            Rr.append((p_[0] + d.y, p_[1] - d.x, T(p_[0], p_[1]) + up))
+        strip(m, Rr, L, closed=False)
+    P = []
+    th = 0.0
+    while th < wmax:
+        r = CORE + PITCH * th / (2 * math.pi) + COURSE / 2
+        P.append(at(r, a0 + th, 0)[:2])
+        th += 2.3 / r
+    # ... and off it in one bend to the middle of the threshold, where the other floor's line comes to meet it
+    P = P[:-3]
+    p0, t0 = Vector(P[-1]), (Vector(P[-1]) - Vector(P[-2])).normalized()
+    p3, t3 = Vector(THRESHOLD), Vector((math.cos(end + 0.75), math.sin(end + 0.75)))
+    b = (p3 - p0).length * 0.42
+    for i in range(1, 8):
+        t = i / 7
+        P.append(tuple(p0 * (1 - t) ** 3 + (p0 + t0 * b) * 3 * t * (1 - t) ** 2 + (p3 - t3 * b) * 3 * t * t * (1 - t) + p3 * t ** 3))
+    # the lantern: a six-sided cage, its foot where the road comes in, a flame inside
+    f = a0 + 0.1
+    ux, uy = Vector((math.cos(f), math.sin(f))), Vector((-math.sin(f), math.cos(f)))
+
+    def sign(pts):
+        return [tuple(Vector((cx, cy)) + ux * u + uy * v) for u, v in pts]
+    P = sign([(1.75, 0.0)]) + sign([(3.2, 0.1)]) + P[1:]
+    cage = sign([(1.75, 0.0), (1.6, 1.0), (-0.9, 1.3), (-2.35, 0.0), (-0.9, -1.3), (1.6, -1.0), (1.75, 0.0)])
+    fl = sign([(0.85, 0.0), (0.2, 0.5), (-1.15, 0.0), (0.2, -0.5)])
+    line(P, 1.0, 'ryt', 0.335)
+    line(P, 0.46, 'runa', 0.375)
+    line(cage, 0.72, 'ryt', 0.355)
+    line(cage, 0.36, 'runa', 0.385)
+    poly('runa', [(x, y, T(x, y) + 0.375) for x, y in fl])
+    # the tally: one, two, three strokes on the line's outer side, all along the road
+    arc, k = 5.0, 0
+    th = 0.0
+    while th < wmax - 0.25:
+        r = CORE + PITCH * th / (2 * math.pi) + COURSE / 2
+        if arc >= 7.4:
+            arc = 0.0
+            for i in range(1 + k % 3):
+                a = a0 + th + (i * 0.62) / r
+                p0, p1 = at(r + 0.42, a, 0), at(r + 1.3, a + 0.3 / r, 0)
+                line([p0[:2], p1[:2]], 0.3, 'runa', 0.375)
+            k += 1
+        th += 0.4 / r
+        arc += 0.4
+    # the kerb: broken stones sunk round it, open where the ways come in
+    n = int(2 * math.pi * (R + 0.65) / 3.0)
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        x, y = cx + (R + 0.7) * math.cos(a), cy + (R + 0.7) * math.sin(a)
+        roll = q.random()
+        if roll < 0.1 or any(math.hypot(x - wx, y - wy) < wr for wx, wy, wr in YARD_WAYS):
+            continue
+        L = 1.36 if roll > 0.3 else q.uniform(0.7, 1.05)
+        top = q.uniform(0.36, 0.5) if roll > 0.25 else q.uniform(0.2, 0.32)
+        with place((x, y, T(x, y)), rz=a + math.pi / 2 + q.uniform(-0.06, 0.06), rx=q.uniform(-0.05, 0.05), ry=q.uniform(-0.05, 0.05)):
+            hull(('kamien', 'kamien3', 'kamien2')[i % 3], [(sx * L, sy * 0.62, -0.5) for sx in (-1, 1) for sy in (-1, 1)]
+                 + [(sx * (L - q.uniform(0.02, 0.25)), sy * q.uniform(0.44, 0.56), top) for sx in (-1, 1) for sy in (-1, 1)])
+    return count
+
+
+# the middle of the gap between the two floors
+THRESHOLD = tuple(Vector(YARD).lerp(Vector(ELITE), (PLAZA_R + (math.dist(YARD, ELITE) - PLAZA_R - ELITE_R) / 2) / math.dist(YARD, ELITE)))
+# where a way crosses a kerb: from the east road, between the two floors, down from the stone ring
+YARD_WAYS = ((112.7, 6.6, 4.2), (93.3, 56.6, 4.6), (90.9, 58.9, 4.6), (80.6, 37.6, 3.2))
+
+
 def yard():
     global G, XF
     rr = random.Random(97)
-    # the ground: a trodden earth disc under each circle, worn flags in rings and a spiral of cold signs
+    # the ground: two sunken floors, their cold lines one road through the threshold between them
     G = 'podworze'
-
-    def disc(cx, cy, r, seed):
-        q = random.Random(seed)
-        n = 40
-        loop, foot, inner = [], [], []
-        for i in range(n):
-            a = 2 * math.pi * i / n
-            rad = r + 1.1 * math.sin(3 * a + seed) + (q.uniform(-2.6, 0.2) if i % 2 else q.uniform(-0.4, 0.9))
-            x, y = cx + rad * math.cos(a), cy + rad * math.sin(a)
-            loop.append((x, y, T(x, y) + 0.16))
-            foot.append((cx + (rad + 1.4) * math.cos(a), cy + (rad + 1.4) * math.sin(a), T(x, y) - 0.5))
-        strip('plac', foot, loop)
-        h = T(cx, cy) + 0.16
-        prev, m = loop[::2], n // 2
-
-        def tone(*pts):
-            x, y = sum(p[0] for p in pts) / 3, sum(p[1] for p in pts) / 3
-            return 'droga2' if noise2(x * 3.1 + seed * 7, y * 3.1) + q.uniform(-0.2, 0.2) > 0.22 else 'plac'
-        for k, f in enumerate((0.76, 0.5, 0.24)):
-            ring = []
-            for i in range(m):
-                a = 2 * math.pi * (i + 0.5 * (k % 2 == 0)) / m
-                rad = r * (f + q.uniform(-0.07, 0.07))
-                ring.append((cx + rad * math.cos(a), cy + rad * math.sin(a), h))
-            for i in range(m):
-                j = (i + 1) % m
-                if k == 0:  # the ragged edge
-                    for t in ([loop[2 * i], loop[2 * i + 1], ring[i]], [loop[2 * i + 1], prev[j], ring[i]]):
-                        poly('plac', t)
-                    poly(tone(prev[j], ring[j], ring[i]), [prev[j], ring[j], ring[i]])
-                    continue
-                tri = ([prev[i], prev[j], ring[i]], [prev[j], ring[j], ring[i]]) if k % 2 == 0 else \
-                      ([prev[i], ring[j], ring[i]], [prev[i], prev[j], ring[j]])
-                for t in tri:
-                    poly(tone(*t), t)
-            prev = ring
-        for i in range(m):
-            t = [(cx, cy, h), prev[i], prev[(i + 1) % m]]
-            poly(tone(*t), t)
-
-    disc(*YARD, 25.0, 3)
-    disc(*ELITE, 18.4, 5)
+    link = math.atan2(ELITE[1] - YARD[1], ELITE[0] - YARD[0])
+    spiral_floor(*YARD, PLAZA_R, link, 3)
+    spiral_floor(*ELITE, ELITE_R, link + math.pi, 5)
+    d = Vector((math.cos(link), math.sin(link)))
+    nrm = Vector((-d.y, d.x))
     k = 0
-    # the circles' kerbs of big worn plates, gone in places
-    for (cx, cy), radii in ((YARD, ((23.0, 0.74, 1.85),)), (ELITE, ((16.6, 0.86, 1.75),))):
-        for r, keep, size in radii:
-            n = int(2 * math.pi * r / (size * 2.0))
-            for i in range(n):
-                if rr.random() > keep:
-                    continue
-                a = 2 * math.pi * i / n
-                k += 1
-                q = r + rr.uniform(-0.45, 0.45)
-                x, y = cx + q * math.cos(a), cy + q * math.sin(a)
-                flag(x, y, T(x, y) + 0.32, size, 9800 + k, ('bruk2', 'kamien2', 'bruk')[k % 3], rot=a + math.pi / 2 + rr.uniform(-0.12, 0.12), ry=0.8)
-    cnt = [0]
-
-    def spiral(cx, cy, r0, r1, turns, a0, count, size):
-        """the plates of a road that only winds inwards, a cold sign on every third"""
-        for i in range(count):
-            t = math.sqrt(i / (count - 1) * (1 - (r0 / r1) ** 2) + (r0 / r1) ** 2)
-            a, r = a0 + turns * 2 * math.pi * t, r1 * t
-            x, y = cx + r * math.cos(a), cy + r * math.sin(a)
-            cnt[0] += 1
-            if i % 3 and rr.random() < 0.12:
-                continue
-            flag(x, y, T(x, y) + 0.32, size * rr.uniform(0.85, 1.15), 9900 + cnt[0], ('kamien2', 'bruk2', 'kamien')[i % 3],
-                 rot=a + math.pi / 2, ry=0.78)
-            if i % 3 == 0:
-                for u, turn in ((-0.28, 0.5), (0.28, -0.5)):
-                    box('runa', (x + u * -math.sin(a), y + u * math.cos(a), T(x, y) + 0.36), (0.75, 0.17, 0.1),
-                        (0, 0, a + math.pi / 2 + turn), keep=(1,))
-    spiral(*YARD, 2.6, 17.0, 2.0, -0.6, 34, 1.6)
-    spiral(*ELITE, 2.2, 11.4, 1.75, 1.2, 22, 1.45)
-    # the ways: from the east road through the gate, from the plaza to the Elite, from the stone ring's bank to the yard
-    for a, b_, w in (((112.5, -17.0), (112.8, 8.0), 3.0), ((95.5, 55.5), (89.5, 61.5), 2.4), ((62.5, 40.0), (81.5, 37.5), 2.4)):
+    for t in (1.0, 2.4):  # the threshold's slabs
+        for sg in (-1, 1):
+            c = Vector(YARD) + d * (PLAZA_R + t) + nrm * sg * 2.0
+            k += 1
+            flag(c.x, c.y, T(c.x, c.y) + 0.28, 0.98, 10050 + k, ('bruk', 'bruk2')[k % 2], rot=link + math.pi / 2, ry=0.66)
+    for t in (0.9, 2.3):
+        c = Vector(YARD) + d * (PLAZA_R + t)
+        poly('kamien2', [(*(c + d * a_ + nrm * b_), T(*(c + d * a_ + nrm * b_)) + 0.31) for a_, b_ in ((-0.66, -0.95), (0.66, -0.95), (0.66, 0.95), (-0.66, 0.95))])
+    # the ways: from the east road through the gate, from the stone ring's bank to the yard
+    for a, b_, w in (((112.5, -17.0), (112.8, 6.0), 3.0), ((62.5, 40.0), (80.0, 37.7), 2.4)):
         a, b_ = Vector((*a, 0)), Vector((*b_, 0))
         d = (b_ - a).normalized()
         nrm = Vector((-d.y, d.x, 0))
@@ -1052,18 +1280,13 @@ def yard():
                 p = a.lerp(b_, i / max(1, m)) + nrm * (sgn * w * 0.5 + rr.uniform(-0.3, 0.3)) + d * (0.7 * sgn)
                 k += 1
                 flag(p.x, p.y, T(p.x, p.y) + 0.26, rr.uniform(1.15, 1.4), 10100 + k, ('bruk', 'bruk2', 'kamien2')[k % 3], rot=math.atan2(d.y, d.x))
-    # the watchers, looking at the middle of their circle; the two at the way in look out at who comes
+    # the watchers: the two at the way in look out at who comes, most of the others to the throne
     G = 'straznicy'
-    for i, (x, y, h, who) in enumerate(WATCHERS):
-        if i < 2:
-            rz = math.atan2(-12 - y, 114 - x)
-        else:
-            c = YARD if i < 6 else ELITE
-            rz = math.atan2(c[1] - y, c[0] - x)
+    for i, (x, y, h, who, look) in enumerate(WATCHERS):
+        rz = facing(x, y, look)
         watcher((x, y, T(x, y) - 0.1), h, rz, 9600 + i * 3, who)
-    for i in (0, 1, 8):
-        x, y, h, _ = WATCHERS[i]
-        LIGHTS.append(((x, y - (3 if i < 2 else 4), T(x, y) + h * 0.63), 500, COLD))
+        if i in (0, 1, 9):
+            LIGHTS.append(((x + 0.5 * h * math.cos(rz), y + 0.5 * h * math.sin(rz), T(x, y) + h * 0.8), 500, COLD))
     # the heap of stolen lanterns: milestones pulled out of the roads and stacked, the lanterns standing on them
     G = 'stos'
     hx, hy = HEAP
@@ -1093,21 +1316,49 @@ def yard():
             with place((dx, dy, T(wx, wy) - z0 + (0.36 if tip else 0.52) * sz), rz=k2, ry=(math.pi / 2 if tip else 0)):
                 mini_lantern((0, 0, 0), sz)
     LIGHTS.append(((hx - 5.5, hy, z0 + 6.0), 2500, COLD))
-    # the elder's seat behind the Elite: a high-backed chair of road stones, a lantern standing on either arm
+    throne()
+
+
+def throne():
+    """The elder's throne behind the Elite: two low steps, a seat of road stones, its back a stone robe rising into the
+    Guide's own hood over whoever sits there, the Guide's lantern for a crown, two lantern piers beside it."""
+    global G
+    G = 'stos'
     x, y = SEAT
     with place((x, y, T(x, y)), rz=math.atan2(ELITE[1] - y, ELITE[0] - x)):
-        XF = XF @ Matrix.Scale(1.35, 4)
-        boxr('kamien2', -2.6, 3.4, -3.6, 3.6, -1.6, 0.7)
-        boxr('kamien', -2.2, 1.6, -2.4, 2.4, 0.7, 2.9)
+        for m, x0, x1, w, z0, z1 in (('kamien2', -4.6, 4.3, 6.4, -2.0, 0.55), ('kamien', -4.2, 2.9, 5.2, 0.4, 1.15)):
+            hull(m, [(px, sy * py, z) for sy in (-1, 1) for z in (z0, z1) for px, py in ((x0, w * 0.8), (x0 + 1.4, w), (x1 - 1.8, w), (x1, w * 0.62))])
+        for i in range(5):  # the tally on the step's face
+            if i != 3:
+                box('runa', (4.31, -1.6 + i * 0.8, 0.22), (0.1, 0.22, 0.42), (0.14, 0, 0), keep=(3,))
+        boxr('kamien3', -2.6, 1.7, -2.3, 2.3, 1.1, 4.1)
+        boxr('kamien2', -2.6, 2.05, -2.45, 2.45, 4.05, 4.5)
         for sy in (-1, 1):
-            hull('kamien3', [(px, sy * py, pz) for px, pz in ((-2.2, 0.7), (1.9, 0.7), (-2.2, 5.0), (1.7, 4.7)) for py in (2.3, 3.3)])
-            mini_lantern((0.9, sy * 2.8, 5.36), 1.1)
-        for i, (yy, hh) in enumerate(((-2.3, 8.6), (-0.8, 11.2), (0.85, 10.0), (2.35, 7.4))):
-            hull(('kamien', 'kamien3', 'kamien2', 'kamien')[i],
-                 [(px, yy + sy * w, pz) for sy in (-1, 1) for px, w, pz in ((-2.9, 0.8, -1.0), (-1.7, 0.8, -1.0), (-3.2, 0.72, hh - 0.8),
-                                                                            (-2.1, 0.72, hh - 0.8), (-2.9, 0.35, hh), (-2.3, 0.35, hh))])
-        for i in range(3):
-            box('runa', (-1.86 - i * 0.03, -0.8, 5.2 + i * 1.4), (0.16, 0.9, 0.18), (0.5 if i % 2 else -0.5, 0, 0))
+            hull('kamien', [(px, sy * py, pz) for px, pz in ((-2.6, 1.0), (2.3, 1.0), (-2.6, 7.4), (2.0, 6.4)) for py in (2.35, 3.5)])
+            hull('kamien3', [(px, sy * py, pz) for px, pz in ((-2.6, 7.35), (2.5, 6.25), (-2.6, 7.9), (2.5, 6.85)) for py in (2.2, 3.7)])
+            mini_lantern((1.5, sy * 2.95, 7.75), 1.15)
+        robe([(0.8, 1.9, 4.5, -3.0, 1.0), (6.0, 1.7, 4.0, -3.05, 0.9), (12.0, 1.5, 3.6, -3.0, 0.7), (15.6, 1.35, 3.3, -2.9, 0.35),
+              (18.0, 0.9, 1.8, -2.6, 0.0)], 18, 0.2, 9930, 0.55)
+        hood((-2.0, 0, 20.0), 0.86, 0.26, 9940, n=12)
+        # the plate behind the sitter's head: the same road winding to the same lantern
+        hull('kamien3', [(px, sy * w, z) for px, k in ((-1.6, 1.0), (-1.12, 0.93)) for sy in (-1, 1) for w, z in ((2.0 * k, 4.4), (2.0 * k, 12.4), (1.1 * k, 14.0))])
+        P = [((0.2 + 0.125 * t) * math.cos(t), 10.6 + (0.2 + 0.125 * t) * math.sin(t)) for t in [0.2 + math.tau * 1.5 * i / 13 for i in range(14)]]
+        P = [(-y0, z0) for y0, z0 in P] + [(1.38, 7.6), (1.3, 4.7)]
+        for (y0, z0), (y1, z1) in zip(P, P[1:]):
+            L = math.hypot(y1 - y0, z1 - z0) + 0.16
+            box('runa', (-1.1, (y0 + y1) / 2, (z0 + z1) / 2), (0.14, L, 0.27), (math.atan2(z1 - z0, y1 - y0), 0, 0), keep=(3,))
+        # the piers: one whole with its lantern, one broken off lower
+        for sy, h, lit in ((-1, 13.2, True), (1, 9.4, False)):
+            hull('kamien2' if lit else 'kamien', [(-3.2 + dx * k, sy * (5.1 + dy * k), z) for dx in (-0.95, 0.95) for dy in (-0.85, 0.85)
+                                                  for z, k in ((-1.0, 1.15), (h - (0 if lit else 1.4 * (dx > 0)), 0.8))])
+            if lit:
+                hull('kamien3', [(-3.2 + dx, sy * 5.1 + dy, h + dz) for dx in (-1.05, 1.05) for dy in (-1.05, 1.05) for dz in (-0.1, 0.45)])
+                mini_lantern((-3.2, sy * 5.1, h + 0.45 + 0.58 * 1.7), 1.7)
+        rock('kamien', (-1.6, 7.4, 0.2), (1.1, 0.9, 0.9), 9950, 9, flat=0.4)
+        cyl('kamien2', (-1.95, 0, 22.4), 1.5, 1.35, 8, 1.25)
+        big_lantern((-1.95, 0, 24.3), 0.8)
+        LIGHTS[-1] = (LIGHTS[-1][0], 3000, COLD)
+        LIGHTS.append((tuple(XF @ Vector((3.2, 0, 9.0))), 900, COLD))
 
 
 # ---------------------------------------------------------------- v02: what is left of a caravan
@@ -1120,8 +1371,8 @@ def wheel(c, r, rot):
     for i in range(n):
         a, b_ = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
         hull('belki', [(q * math.cos(t), q * math.sin(t), z) for t in (a, b_) for q in (r, r * 0.84) for z in (-0.17, 0.17)], M)
-    for i in range(7):  # an odd count of spokes
-        a = 2 * math.pi * i / 7
+    for i in range(5):  # an odd count of spokes
+        a = 2 * math.pi * i / 5
         with_m = M @ Matrix.Rotation(a, 4, 'Z')
         hull('stare2', [(x, y, z) for x in (0.1, r * 0.88) for y in (-0.12, 0.12) for z in (-0.1, 0.1)], with_m)
     hull('metal', [(0.38 * math.cos(2 * math.pi * i / 6), 0.38 * math.sin(2 * math.pi * i / 6), z) for i in range(6) for z in (-0.3, 0.3)], M)
@@ -1197,13 +1448,20 @@ def caravan():
 def chain(m, p0, d0, L, r0, r1, segs, rr, wob=0.35, n=7, up=0.0):
     p = Vector(p0)
     d = Vector(d0).normalized()
+    line = [p]
     for i in range(segs):
         d = (d + Vector((rr.uniform(-wob, wob), rr.uniform(-wob, wob), rr.uniform(-wob, wob) * 0.5 + up))).normalized()
-        q = p + d * (L / segs)
-        ra = r0 + (r1 - r0) * i / segs
-        rb = r0 + (r1 - r0) * (i + 1) / segs
-        limb(m, p, q, ra, rb, n)
-        p = q
+        p = p + d * (L / segs)
+        line.append(p)
+    # one skin along the whole bough (no hidden ends between its pieces)
+    loops, side = [], None
+    for i, c in enumerate(line):
+        t = (line[min(i + 1, segs)] - line[max(i - 1, 0)]).normalized()
+        side = (t.orthogonal() if side is None else side - t * side.dot(t)).normalized()
+        up = t.cross(side)
+        r = r0 + (r1 - r0) * i / segs
+        loops.append([c + (side * math.cos(2 * math.pi * k / n) + up * math.sin(2 * math.pi * k / n)) * r for k in range(n)])
+    loft(loops, lambda c, nrm, k: m)
     return p, d
 
 
@@ -1471,8 +1729,8 @@ def shelter():
             for j in range(5 - k):
                 cyl('polana', (W / 2 + 0.75, -D / 2 + 1.0 + j * 0.85 + k * 0.42, 0.45 + k * 0.72), 0.38, 2.3, 6,
                     None, (0, math.pi / 2, 0))
-                cyl('sloj', (W / 2 + 0.75 + 2.3, -D / 2 + 1.0 + j * 0.85 + k * 0.42, 0.45 + k * 0.72), 0.3, 0.05, 6,
-                    None, (0, math.pi / 2, 0))
+                poly('sloj', [(W / 2 + 0.75 + 2.32, -D / 2 + 1.0 + j * 0.85 + k * 0.42 + 0.3 * math.cos(math.pi * i / 3), 0.45 + k * 0.72 + 0.3 * math.sin(math.pi * i / 3))
+                              for i in range(6)])
         barrel((-W / 2 + 1.3, D / 2 - 1.2, 0.25), 2.6, 0.95)
         sack((-W / 2 + 2.9, D / 2 - 0.9, 0.25), 0.8, seed=3)
     # lantern post at the shelter's front corner by the road
@@ -1521,7 +1779,6 @@ def lantern_post(xy, h=6.5, glass='zimne'):
     cyl('belki', (x, y, z - 0.5), 0.28, h + 0.5, 6, 0.22)
     cyl('belki', (x, y, z + h - 0.05), 0.42, 0.25, 6)
     lantern((x, y, z + h + 0.75), 1.2, glass=glass)
-    cyl('metal', (x, y, z + h + 1.6), 0.15, 0.5, 4, 0.0)
 
 
 def mushroom(c, s=1.0, glow=False, seed=0):
@@ -1570,7 +1827,7 @@ def fir(x, y, h, seed, z=None):
     for k in range(tiers):
         zb = z + h * (0.18 + 0.19 * k)
         r = h * (0.32 - 0.06 * k)
-        cyl(('igly', 'igly2', 'lisc2')[k % 3], (x, y, zb), r, h * 0.3, 8, 0.0, (0, 0, rr.uniform(0, 1)))
+        cyl(('igly', 'igly2', 'lisc2')[k % 3], (x, y, zb), r, h * 0.3, 7, 0.0, (0, 0, rr.uniform(0, 1)))
 
 
 def old_tree(x, y, h, seed, dead=False, z=None):
@@ -1601,7 +1858,7 @@ def outcrop(x, y, s, seed, n=4):
 FIRS = ((-58, 28, 22), (-62, -26, 20), (-40, -50, 19), (12, -63, 21), (44, -48, 18), (50, -38, 21), (-30, 58, 21),
         (36, 58, 20), (-56, 46, 18), (2, 63, 17))
 # behind the cult's yard (its own ground's height): x, y, height, dead
-YARD_TREES = ((154.0, 44.0, 24, 0), (151.5, 29.5, 20, 0), (109.5, 92.0, 23, 0), (128.0, 72.5, 17, 1))
+YARD_TREES = ((154.0, 44.0, 24, 0), (151.5, 29.5, 20, 0), (114.5, 94.5, 23, 0), (136.0, 71.0, 17, 1))
 OLD_TREES = ((-46, -34, 15), (-18, 58, 15), (54, 44, 13))
 SNAGS = ((22, -58, 11), (-58, 4, 10), (40, 47, 9), (62, 12, 14))
 
@@ -1668,14 +1925,14 @@ def dressing():
     for k, (x, y, n) in enumerate(((-26, 18, 7), (-44, 18, 6), (-30, 36, 5), (-20, 28, 4), (24, 26, 4),
                                    (-28, -26, 4), (36, -13, 3), (10, -40, 4), (28, 47, 4),
                                    (50, 22, 3), (-8, 44, 4), (-36, -40, 4))):
-        mushroom_patch(x, y, max(3, n - 2), 7800 + k * 17, glow_every=2 if k < 5 else 3)
+        mushroom_patch(x, y, max(2, n - 3), 7800 + k * 17, glow_every=2 if k < 5 else 3)
     # a fairy ring of pale mushrooms in the open south-east (walk-through, no collision)
-    for k in range(9):
-        a = 2 * math.pi * k / 9
+    for k in range(7):
+        a = 2 * math.pi * k / 7
         x, y = 26 + 5.5 * math.cos(a), -27 + 5.5 * math.sin(a)
         mushroom((x, y, H(x, y)), 0.55 + 0.15 * (k % 3), glow=(k % 2 == 0), seed=7900 + k)
-    for k, (x, y) in enumerate(((-24, 12), (-48, 12), (-22, 40), (-44, 38), (22, 18), (46, 18), (-40, -8), (-24, -40),
-                                (8, -48), (46, -8), (-52, -24), (-6, 50), (52, -14), (-56, 26))):
+    for k, (x, y) in enumerate(((-24, 12), (-22, 40), (-44, 38), (22, 18), (46, 18), (-40, -8), (-24, -40),
+                                (8, -48), (46, -8), (-52, -24), (-6, 50), (52, -14))):
         fern(x, y, rr.uniform(0.9, 1.3), 8000 + k)
     G = 'korzenie'
     for k, (x, y, a, L) in enumerate(((-55, -30, 0.6, 9), (-6, 56, -1.4, 8), (54, 26, 3.6, 7),
@@ -1705,6 +1962,55 @@ def material(name):
         p.inputs['Emission Color'].default_value = (*c, 1)
         p.inputs['Emission Strength'].default_value = EMIT[name]
     return m
+
+
+def cull_unseen():
+    """Drops every face nobody can see: buried, or shut in by the model's own stones (rays from nine points of a triangle
+    over its outer side; a face stays when one of them gets 7 studs away). The game's ground counts as a wall."""
+    from mathutils.bvhtree import BVHTree
+    V, F = [], []
+
+    def add(pts):
+        F.append(tuple(range(len(V), len(V) + len(pts))))
+        V.extend(pts)
+    for g in BM:
+        for m, b in BM[g].items():
+            b.normal_update()
+            for f in b.faces:
+                add([v.co.copy() for v in f.verts])
+    rows, st = _T['rows'], _T['step']
+    for k in range(len(rows) - 1):
+        for i in range(len(rows[0]) - 1):
+            x, y = _T['x0'] + i * st, _T['y0'] + k * st
+            if math.hypot(x + 1, y + 1) < RMAX - 4:
+                continue  # (under the bowl's own ground)
+            add([Vector((x + a * st, y + b_ * st, rows[k + b_][i + a])) for a, b_ in ((0, 0), (1, 0), (1, 1), (0, 1))])
+    tree = BVHTree.FromPolygons(V, F)
+    N = 56
+    dirs = []
+    for i in range(N):
+        z = (i + 0.5) / N
+        a = i * 2.39996
+        dirs.append((math.sqrt(1 - z * z) * math.cos(a), math.sqrt(1 - z * z) * math.sin(a), z))
+    cut = {}
+    for g in BM:
+        for m, b in BM[g].items():
+            gone = []
+            for f in b.faces:
+                n = f.normal
+                if n.length < 0.5:
+                    gone.append(f)
+                    continue
+                M = n.to_track_quat('Z', 'Y').to_matrix()
+                D = [M @ Vector(d) for d in dirs]
+                c = f.calc_center_median()
+                vs = [v.co for v in f.verts]
+                pts = [c] + [c.lerp(v, 0.93) for v in vs] + [c.lerp((vs[i] + vs[i - 1]) / 2, 0.93) for i in range(len(vs))] + [c.lerp(v, 0.5) for v in vs]
+                if not any(tree.ray_cast(p + n * 0.012, d, 7.0)[0] is None for p in pts for d in D):
+                    gone.append(f)
+            cut[g] = cut.get(g, 0) + sum(len(f.verts) - 2 for f in gone)
+            bmesh.ops.delete(b, geom=gone, context='FACES')
+    print('CULLED', sum(cut.values()), cut)
 
 
 def build_group(g, items, coll):
@@ -1819,10 +2125,10 @@ def context_scene():
         nrm = Vector((-d.y, d.x, 0))
         A, B = [], []
         for k in range(44):
-            c = p + d * (20 + k * 5)
+            c = p + d * ((31 if name in 'EW' else 30) + k * 5)
             for L, sg in ((A, 1), (B, -1)):
                 q = c + nrm * sg * hw
-                L.append((q.x, q.y, ground_z(q.x, q.y) + 0.35))
+                L.append((q.x, q.y, ground_z(q.x, q.y) + 0.1))
         strip('c_road', A, B, closed=False)
 
     def on_road(x, y):
@@ -1932,7 +2238,7 @@ def mist_volume(coll):
 SHOTS = [
     ((105.0, -25.0, 9.5), (28.0, 4.0, 15.0), 22, 'PERSP'),           # (1) the east road: the Guide, the wreck, the way in
     ((34.0, -25.0, 7.0), (-7.0, 2.0, 19.0), 19, 'PERSP'),            # (2) inside: the junction, the owl signpost
-    ((95.0, 50.0, 10.0), (75.0, 88.0, 6.0), 21, 'PERSP'),            # (3) the Elite's place and the elder's seat
+    ((92.0, 44.0, 13.0), (86.0, 92.0, 9.0), 20, 'PERSP'),            # (3) the Elite's place and the elder's throne
     ((165.0, -78.0, 98.0), (48.0, 22.0, 0.0), 26, 'PERSP'),          # (4) from above
     ((-84.0, -18.0, 7.0), (0.0, 0.0, 17.0), 21, 'PERSP'),            # (5) check: the west road
     ((114.0, 20.0, 8.0), (140.0, 38.0, 6.0), 21, 'PERSP'),           # (6) check: the heap
@@ -2015,6 +2321,8 @@ def main():
     model = bpy.data.collections.new('mglisty_rozstaj')
     sc.collection.children.link(model)
     objs = []
+    if '--nocull' not in argv:
+        cull_unseen()
     for g in sorted(BM):
         o = build_group(g, BM[g], model)
         objs.append(o)

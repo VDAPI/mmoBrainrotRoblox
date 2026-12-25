@@ -12,19 +12,32 @@ Jorund i strażnik zostają na swoich miejscach. Opis v01 niżej dalej obowiązu
   Blender (−13, −14). Ramiona jak w v01: każde na innej wysokości, jednostronne, wznoszą się.
 - **Drogi** z wytartych płyt, gęstych przy skrzyżowaniu; 10 starych kamieni milowych z kreskami, na pięciu latarenki.
 - **Latarnie zimne** (`zimne` #A9E4F2, Neon); ciepłe zostały tylko przy schronieniu podróżnych. Wszystkie stoją.
-- **Podwórze kultystów** za kręgiem kamieni, na gruncie gry: dwa klepiska ze spiralą płyt i zimnych znaków (plac
-  r 26 i koło Elity r 19 wolne), 11 zakapturzonych strażników z latarniami w dłoniach (jeden bez głowy, dwóm zgasły),
-  **stos skradzionych latarni** na wyrwanych kamieniach milowych, **tron starszego** za Elitą, trzy jodły i suche drzewo.
+- **Podwórze kultystów** za kręgiem kamieni, na gruncie gry: dwie wpuszczone w ziemię posadzki (r 27 i r 20) z wytartych,
+  ciasno ułożonych płyt wzdłuż spirali, wokół potrzaskany krawężnik. Jeden zimny znak: droga, która tylko się zwija,
+  z kreskami wędrowców i latarnią w środku; ta sama linia przechodzi z placu na koło Elity. Wszystko płaskie (do 0.5 st.),
+  plac r 26 i koło Elity r 19 wolne. 12 zakapturzonych strażników wys. 8.5–15.5 w sześciu pozach (kostur, uniesiona
+  latarnia, dwóch klęczy, jeden bez głowy, jeden pęknięty w pasie, dwóm zgasły światła); większość patrzy na tron.
+  **Stos skradzionych latarni** na wyrwanych kamieniach milowych, trzy jodły i suche drzewo.
+- **Tron starszego** (28 st., przedtem 15): na dwóch niskich stopniach, oparcie to kamienna szata z kapturem
+  Przewodnika i jego latarnią zamiast korony, po bokach dwa słupy. Stoi teraz w (90.2, 98.8) na równym gruncie; dawne
+  miejsce (68.4, 98.6) leżało na brzegu strumienia.
 - **Wrak karawany** przy wschodniej drodze: wóz na złamanym kole, kufry, beczka, kapelusz, latarnia na skrzyni.
+- **Plecy Przewodnika** (widok z zachodniej drogi): ciężkie fałdy, mech, plisowana peleryna, szew kaptura; nosidło trzyma się
+  na linach przez ramiona i wokół pasa, półki mają podpory.
+- **Wyloty czterech dróg** schodzą do poziomu gruntu gry i biegną do r ~80 po jej drogach: ta sama szerokość, kolor
+  terenu `Ground` #7A6A4E, płyty na złączu. Wylot północny skręca na oś drogi z `Areas` (było 3.6 st. obok).
 - Drobne błędy v01: przewrócony menhir nie wisi już poza tarasem, stos drewna ma podmurówkę.
 
 ## Technicznie
-- 31 973 trójkątów, 18 obiektów (największa siatka 3 500 po złączeniu w grze), obrys x −68.4…161.5, y −69.2…104.3, wys. 48.3.
+- 31 933 trójkątów, 18 obiektów (największa siatka 4 045 po złączeniu w grze), obrys x −78…161, y −75…105, wys. 48.2.
+- `cull_unseen` w `build.py` usuwa ściany, których nikt nie zobaczy (zakopane albo zamknięte w innych bryłach; ~2 400).
 - `teren_podworza.json`: grunt gry wokół modelu (zrzut `world_audit`, co 2 st.), z niego `T(x, y)` stawia podwórze.
   Po zmianie `flats` podwórza w `Data/Terrain/duskwood` trzeba go zrobić od nowa, inaczej strażnicy zawisną.
 - W grze (commit „wiring”): kolizje `crossroads_collision` (wał gęściej, stopy mniej grzęzną), `clears` dla wraku,
   stosu, tronu i strażników, z `DuskwoodGen/Crossroads` wychodzą kamienie runiczne, dwa sztandary i ołtarz podwórza
   (zastępuje je model); namioty, krąg rytualny, gniazdo węży i ognik zostają.
+- `pads` wylotów: E i W dłuższy zjazd (rOut 24–25), nowe N (17, 67) i S (−21, −65); `keep`/`avoid` podwórza r 46 i 36 oraz
+  wrak r 18: żadna grupa nie rodzi się w strażnikach, stosie, tronie ani wraku.
 - Światła: latarnia Przewodnika (3.7, −4.1, 42.5) zasięg 45, reszta w specyfikacji modelu w `tools/kit/world_models.py`.
 
 ---

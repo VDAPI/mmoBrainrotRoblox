@@ -1,4 +1,4 @@
-# Montaż 1280x1080 z czterech renderów (karta odbioru): python3 montage.py v02 "31 973"
+# Montaż 1280x1080 z czterech renderów (karta odbioru): python3 montage.py v02 "31 933"
 import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
@@ -18,7 +18,7 @@ d.text((14, 9), f'Mglisty Rozstaj  {V}', font=fb, fill=(230, 236, 250))
 d.text((262, 12), f'Mroczny Bór · Kamienny Przewodnik (47 st.) na skrzyżowaniu, podwórze kultystów za kręgiem · {TRIS} trójkątów',
        font=fs, fill=(170, 182, 210))
 for x, y, t in ((10, 50, '1  ze wschodniej drogi (czerwona postać: gracz, 5 st.)'), (8, 822, '2  na skrzyżowaniu'),
-                (435, 822, '3  miejsce Elity'), (862, 822, '4  z góry')):
+                (435, 822, '3  miejsce Elity i tron'), (862, 822, '4  z góry')):
     w = d.textlength(t, font=fs)
     d.rectangle((x - 4, y - 3, x + w + 6, y + 19), fill=(16, 20, 34))
     d.text((x, y), t, font=fs, fill=(230, 236, 250))
