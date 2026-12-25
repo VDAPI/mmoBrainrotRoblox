@@ -18926,3 +18926,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `Data/WeaponModels` (generowane przez `dane.py`), ozdoby w `Util/WeaponBuild.attach(..., rarity)`, łup na ziemi też je nosi, `/weaponpreview <typ> <próg> <rzadkość>`, `sort_imports.luau` zna `weapons_*`. Test `weaponmodels.spec`. Bez Studio.
 ## Skrzynki w Smoczym Sklepie (2026-12-25)
 - `Data/Chests`, `Logic/Chests` (lista, szanse, losowanie), `PremiumShopService.openChest` (remote `PremiumChest`), zakładka `UI/Screens/PremiumShop/Chests`, `UI/ChestReveal`, `UI/ChestOutcome`, `Components/ChestFigure`, `LootModel.chest`, test `chests.spec`. Bez Studio.
+
+## Widmowy jeleń i gargulec (2026-12-25)
+- Modele z Blendera, mapy kości i ruch: `Data/MonsterRigs`, `Data/MonsterStyles/Stag`, `Data/MonsterStyles/Gargoyle`, testy `stagmotion`, `gargoylemotion`, import `tools/studio/import_spectral_stag.luau` i `import_gargoyle.luau`. Gatunki są wyłączone do importu. Bez Studio.
