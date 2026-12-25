@@ -35,7 +35,7 @@ local WorldSeam = require(Shared.Logic.WorldSeam)
 
 local log = Log.new("Meadows")
 
-local AREAS = Areas.byMap.meadows
+local AREAS = Areas.square.meadows -- (the grounds on the Meadows' lands: World/LandWriter)
 
 local function sketch(ctx: Build.Context)
 	-- 2026-12-08: the cliffs and mountains of the edge (Logic/MapRim) as broad bands past it

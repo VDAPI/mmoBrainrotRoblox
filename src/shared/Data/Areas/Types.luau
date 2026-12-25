@@ -74,6 +74,9 @@ export type Area = {
 	packs: Packs?,
 	-- 2026-12-25: a party hunting ground (docs/JAK-DODAC "Łowisko dla drużyny"); nil = an ordinary one
 	party: Party?,
+	-- 2026-12-25: the land (Data/Lands) of the map the ground lies on; written by Data/Areas alone when it gives a land's
+	-- grounds to its map (every coordinate of the record is then map-relative); nil = on the map's own square
+	land: string?,
 }
 
 -- 2026-12-25 (owner: grounds for 2-4 players, marked as harder): the area runs on this record alone. Its groups stand in

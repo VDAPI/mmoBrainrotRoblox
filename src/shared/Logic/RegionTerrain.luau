@@ -3159,7 +3159,7 @@ function RegionTerrain.get(mapId: string): Terrain?
 		return cached
 	end
 	local shape = Shapes.byMap[mapId]
-	local areas = Areas.byMap[mapId]
+	local areas = Areas.square[mapId]
 	if not shape or not areas then
 		return nil
 	end

@@ -109,8 +109,8 @@ local function groundOf(g: Wilds.Ground): (any, { number }, (number, number) -> 
 		streams = streams,
 		avoid = avoid,
 		caves = def.caves,
-		-- (a map's own areas: their arrival points; a land has none)
-		areas = def.areas,
+		-- the arrival points of its hunting grounds
+		areas = (if g.land then Areas.lands[g.land] else def).areas,
 		sites = {},
 	}
 	local rules = FrostPacks.ground(world)

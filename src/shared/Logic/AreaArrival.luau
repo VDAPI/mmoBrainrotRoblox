@@ -7,6 +7,7 @@
 local AreaSpawns = require("./AreaSpawns")
 local MapTerrain = require("./MapTerrain")
 local AreaTypes = require("../Data/Areas/Types")
+local Areas = require("../Data/Areas")
 
 local AreaArrival = {}
 
@@ -27,13 +28,14 @@ end
 
 -- Whether a player may arrive at x/z on this map.
 function AreaArrival.valid(
-	def: AreaTypes.MapAreas,
+	map: AreaTypes.MapAreas,
 	spawners: { { position: { x: number, z: number } } },
 	size: { x: number, z: number },
 	x: number,
 	z: number
 ): boolean
-	if math.abs(x) > size.x / 2 - AreaArrival.EDGE or math.abs(z) > size.z / 2 - AreaArrival.EDGE then
+	local def = Areas.groundAt(map, x, z)
+	if def == map and (math.abs(x) > size.x / 2 - AreaArrival.EDGE or math.abs(z) > size.z / 2 - AreaArrival.EDGE) then
 		return false
 	end
 	for _, c in def.avoid do
@@ -137,7 +139,7 @@ function AreaArrival.compute(
 	local near = if spawn and inRect(area.rect, spawn.x, spawn.z, 0) then spawn else nil
 	local best: Point? = nil
 	local bestScore = math.huge
-	for _, road in def.roads do
+	for _, road in Areas.groundOf(def, area).roads do
 		local list = samples(road.points)
 		local deep = depths(list, area.rect)
 		for i, p in list do

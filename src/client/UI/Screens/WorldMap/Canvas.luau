@@ -123,6 +123,7 @@ export type Icon = {
 	services: { string }?, -- NPCs
 	art: string?,
 	area: Areas.Area?, -- EXP spots: the monster area (its card opens on a click)
+	mapId: string?, -- the area's map, on a canvas of another one (the world)
 	nameKey: string?, -- audit 2026-12-15: a cave room's name (its caption, always shown)
 	always: boolean?, -- owner 2026-12-17: an important building whose name shows without the Labels switch
 }
@@ -509,13 +510,31 @@ end
 -- Owner 2026-12-07: an EXP spot per monster area of the map (Data/Areas), at the area's centre; colour, glyph and the
 -- level caption come from Canvas.refresh (the band follows the player's level). Owner 2026-12-09: the glyph is ◆ (★ when
 -- recommended), symbols Roblox's fonts draw (the earlier four-pointed star drew Roblox's logo).
+-- 2026-12-25: the world canvas shows those of the lands round the city (Data/Lands), which lie off their map's own canvas.
 local function expIcons(cached: Cached, layers: { [string]: Frame })
-	local data = Areas.byMap[cached.mapId]
-	for _, area in (if data then data.areas else {}) :: { Areas.Area } do
-		local x, z = AreaAdvice.centre(area)
+	local function add(area: Areas.Area, x: number, z: number): Icon
 		local entry =
 			icon(cached, layers.icons, "exp", area.id, x, z, MapSymbol.glyph("exp"), "exp", MapSymbol.art("exp"))
 		entry.area = area
+		return entry
+	end
+	if cached.world then
+		local origin = cached.origin or Vector2.zero
+		for _, region in WorldMapView.regions() do
+			local data = Areas.byMap[region.id]
+			for _, area in (if data then data.areas else {}) :: { Areas.Area } do
+				local x, z = AreaAdvice.centre(area)
+				local wx, wz = WorldMapView.toWorld(region.id, x, z)
+				if area.land and wx and wz then
+					add(area, wx - origin.X, wz - origin.Y).mapId = region.id
+				end
+			end
+		end
+		return
+	end
+	local data = Areas.byMap[cached.mapId]
+	for _, area in (if data then data.areas else {}) :: { Areas.Area } do
+		add(area, AreaAdvice.centre(area))
 	end
 end
 
@@ -1368,6 +1387,7 @@ local function buildWorld(): Cached?
 	drawRoads(cached, layers.roads, 3)
 	passIcons(cached, layers)
 	outpostIcons(cached, layers)
+	expIcons(cached, layers)
 	paint(cached)
 	print(
 		`[WorldMap] world: static layer built in {math.floor((os.clock() - started) * 1000)} ms, {#canvas:GetDescendants()} objects`
