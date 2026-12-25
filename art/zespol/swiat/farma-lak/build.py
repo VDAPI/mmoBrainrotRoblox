@@ -51,10 +51,10 @@ PAL = {
     'tynk': '#E2D6BC', 'tynk2': '#D3C5A6', 'belki': '#3B2A1F', 'deski': '#8A6240', 'deski2': '#765234', 'drewno': '#5E4029',
     'stodola': '#7E4B32', 'stodola2': '#6B3F2A', 'stodola3': '#8C5A3E', 'drzwi': '#3A5A50', 'drzwi2': '#325048',
     'okiennice': '#2F5A4E', 'okno': '#F4B862',
-    'strzecha': '#B2935A', 'strzecha2': '#9A7E4A', 'strzecha_l': '#7D6738',
+    'strzecha': '#B2935A', 'strzecha2': '#A3864F', 'strzecha_l': '#7D6738',
     'gont': '#4C5563', 'gont2': '#434B59', 'gont3': '#586272', 'dach': '#6A4436', 'dach2': '#5C3A2E', 'dach3': '#775042',
-    'mech': '#5F7A42', 'kamien': '#8E8C88', 'kamien2': '#A7A49D', 'k_dark': '#6B6964', 'k_cieply': '#9C8F7C', 'fuga': '#77736B',
-    'wnetrze2': '#33241A', 'kwiat': '#E8D27A', 'kwiat2': '#C9505E', 'kwiat3': '#E9C9D2', 'lisc': '#4E7A3A', 'lisc2': '#5F8C46',
+    'mech': '#5C5A3C', 'kamien': '#8E8C88', 'kamien2': '#A7A49D', 'k_dark': '#6B6964', 'k_cieply': '#9C8F7C', 'fuga': '#77736B',
+    'wnetrze2': '#4A3323', 'kwiat': '#E8D27A', 'kwiat2': '#C9505E', 'kwiat3': '#E9C9D2', 'lisc': '#4E7A3A', 'lisc2': '#5F8C46',
     # props
     'metal': '#2A2A2E', 'ogien': '#FFB35C', 'lina': '#A8926A', 'worek': '#B9A27A', 'worek2': '#9E8A64', 'zloto': '#C79A3E',
     'beczka': '#6E5238', 'kora': '#4A3A2E', 'sloj': '#C9A574', 'wiklina': '#8A7048', 'kapelusz': '#7A6438',
@@ -403,6 +403,8 @@ def stones(w, z0, z1, n, seed, skip=None, mats=('kamien', 'kamien2', 'k_cieply',
         x = -w / 2 + rr.uniform(0.0, 0.5)
         while x < w / 2 - 0.5 and got < n:
             L = min(rr.uniform(1.7, 3.3), w / 2 - x)
+            if L < 0.9:
+                break
             c = x + L / 2
             if rr.random() < 0.7 and not (skip and skip(c, z0 + (j + 0.5) * h)):
                 za, zb = z0 + j * h + rr.uniform(0.04, 0.12), z0 + (j + 1) * h - rr.uniform(0.04, 0.12)
@@ -476,7 +478,7 @@ def thatch(hx, yl, yr, ridge, zl, zr, rows, cols, seed=0, sag=0.35, ends=0.0, ha
     n = max(3, round(hx * 0.8))
     for i in range(n):
         xa, xb = -hx - 0.2 + (2 * hx + 0.4) * i / n, -hx - 0.2 + (2 * hx + 0.4) * (i + 1) / n
-        limb('strzecha_l' if i % 2 else 'siano2', (xa, y0, ridge + 0.5 - sg(xa)), (xb, y0, ridge + 0.5 - sg(xb)), 0.62, 0.62, 7)
+        limb('strzecha_l' if i % 2 else 'siano2', (xa, y0, ridge + 0.5 - sg(xa)), (xb, y0, ridge + 0.5 - sg(xb)), 0.62, 0.62, 6)
 
 
 def shingles(top, low, rows, n, seed, mats=('dach', 'dach', 'dach2', 'dach', 'dach3'), board=True):
@@ -641,9 +643,9 @@ def farmhouse():
         rr = random.Random(12)
         for k in range(10):
             t = k / 9
-            p = (-5.35 + rr.uniform(-0.45, 0.35), -10.9 + rr.uniform(-0.35, 0.35), 0.5 + 15.5 * t)
-            q = 1.05 - 0.35 * t
-            rock('lisc' if k % 2 else 'lisc2', p, (q * 1.05, q * 0.85, 1.15), 300 + k, 9)
+            p = (-5.25 + (0.42 if k % 2 else -0.4) * (1 + 0.5 * t) + rr.uniform(-0.15, 0.15), -11.0 + rr.uniform(-0.3, 0.3), 0.6 + 15.2 * t)
+            q = (1.15 - 0.3 * t) * rr.uniform(0.75, 1.15)
+            rock('lisc' if k % 2 else 'lisc2', p, (q * 1.05, 0.8, 1.45), 300 + k, 9)
             for j in range(2):
                 a = rr.uniform(math.pi * 0.85, math.pi * 1.7)
                 rock('kwiat2' if (k + j) % 3 else 'kwiat3', (p[0] + 0.85 * q * math.cos(a), p[1] + 0.7 * q * math.sin(a), p[2] + rr.uniform(-0.4, 0.4)), (0.36, 0.36, 0.3), 340 + k * 2 + j, 6)
@@ -773,7 +775,7 @@ def dovecote():
                 r = (5.75 - 0.6 * (z + 0.5) / 9.6)
                 w = 2 * r * math.sin(math.pi / 8)
                 with place((r * C8 * math.cos(a), r * C8 * math.sin(a), 0), rz=a + math.pi / 2):
-                    if i == 7 and j < 5:                       # the door's face (towards the yard)
+                    if i == 7:                                 # the door's face (towards the yard)
                         continue
                     stones(w, z, z + 1.5, 1 if i in (1, 2, 3) else 2, i * 20 + j, out=0.14)
         # the plastered shaft in its timber
@@ -817,7 +819,7 @@ def dovecote():
         E, F, H = octo(8.1, z0), octo(5.6, z1), octo(1.55, z2)
         for i in range(8):
             j = (i + 1) % 8
-            shingles([F[i], F[j]], [E[i], E[j]], 2, 4, 60 + i, ('gont', 'gont2', 'gont3', 'gont'))
+            shingles([F[i], F[j]], [E[i], E[j]], 2, 3, 60 + i, ('gont', 'gont2', 'gont3', 'gont'))
             shingles([H[i], H[j]], [F[i], F[j]], 5, (1, 4), 80 + i, ('gont', 'gont2', 'gont3', 'gont'), board=False)
         hull('gont2', octo(5.4, z1 - 0.15) + octo(1.45, z2))
         for p, q, r in zip(E, F, H):                                       # hips
@@ -907,14 +909,14 @@ def barn():
             with place((s * (ow + BW) / 2, -BL, 0)):
                 stones(BW - ow, 0.0, 4.2, 8, 95 + s)
             with place((s * BW, 0, 0), rz=s * math.pi / 2):
-                stones(2 * BL, 0.0, 4.2, 16, 98 + s)
+                stones(2 * BL, 0.0, 4.2, 14, 98 + s)
                 planks(-BL, BL, lambda q: 4.2, lambda q: 11.0, 11, ('stodola', 'stodola3', 'stodola2'), 8 + s)
                 for x in (-6.0, 5.0):
                     window(x, 7.6, 1.9, 2.3, shutters=False, seed=60, glow=s > 0)
             for y in (-BL, BL):
                 beam('belki', (s * (BW - 0.1), y * 1.008, 3.9), (s * (BW - 0.1), y * 1.008, 11.2), 0.7)
         with place((0, BL, 0), rz=math.pi):
-            stones(2 * BW, 0.0, 4.2, 12, 101)
+            stones(2 * BW, 0.0, 4.2, 11, 101)
             planks(-BW, BW, lambda q: 4.2, gab, 13, ('stodola2', 'stodola', 'stodola3'), 11)
             boxr('wnetrze2', -1.7, 1.7, -0.4, -0.1, 12.4, 16.2)
             for x in (-1.95, 1.95):
@@ -959,7 +961,7 @@ def barn():
         ry = 8.0
         mats = ('dach', 'dach2', 'dach3', 'dach', 'dach2', 'dach3', 'dach', 'mech')
         for s in (-1, 1):
-            shingles([(s * 4.0, -gy, zh), (s * 4.0, gy, zh)], [(s * ex, -gy, ez2), (s * ex, gy, ez2)], 5, 8, 110 + s, mats)
+            shingles([(s * 4.0, -gy, zh), (s * 4.0, gy, zh)], [(s * ex, -gy, ez2), (s * ex, gy, ez2)], 5, 7, 110 + s, mats)
             shingles([(0, -ry, rz_), (0, ry, rz_)], [(s * 4.0, -gy, zh), (s * 4.0, gy, zh)], 3, (5, 8), 115 + s, mats)
             shingles([(0.25, s * ry, rz_), (-0.25, s * ry, rz_)], [(4.0, s * gy, zh), (-4.0, s * gy, zh)], 3, (1, 4), 120 + s, mats)
             for t in (-1, 1):
@@ -993,7 +995,8 @@ def barrel(c, h=2.0, r=0.85):
         pts += [(x + r * k * math.cos(2 * math.pi * i / 8), y + r * k * math.sin(2 * math.pi * i / 8), z + zz) for i in range(8)]
     hull('beczka', pts)
     for zz in (h * 0.14, h * 0.78):
-        cyl('metal', (x, y, z + zz), r * 0.95, 0.14, 8, r * 0.95, )
+        q = r * (0.82 + 0.18 * min(1.0, min(zz + 0.07, h - zz - 0.07) / (h * 0.35))) + 0.05
+        hull('metal', [(x + q * math.cos(2 * math.pi * i / 8), y + q * math.sin(2 * math.pi * i / 8), z + zz + d) for i in range(8) for d in (0, 0.15)])
     cyl('deski', (x, y, z + h - 0.02), r * 0.7, 0.05, 8)
 
 
@@ -1289,7 +1292,7 @@ def rose_arch():
         for j in range(2):
             s = -1 if (j + k) % 3 else 1
             a = rr.uniform(0, 6.28)
-            rock('kwiat2' if (k + j) % 4 else 'kwiat3', (p[0] + 0.7 * q * math.cos(a), p[1] + s * rr.uniform(0.95, 1.15), p[2] + 0.55 * q * math.sin(a)), (0.46, 0.34, 0.44), 740 + 3 * k + j, 6)
+            rock('kwiat2' if (k + j) % 4 else 'kwiat3', (p[0] + 0.45 * q * math.cos(a), p[1] + s * 0.95, p[2] + 0.45 * q * math.sin(a)), (0.46, 0.34, 0.44), 740 + 3 * k + j, 6)
     for s in (-1, 1):
         solid_box((cx + s * r - 0.8, cx + s * r + 0.8), (cy - 1.1, cy + 1.1), (-0.4, 6.0))
         lamp_post(cx + s * (r + 3.0), cy - 1.6, 4.8)
@@ -1307,9 +1310,9 @@ def yard():
     sheet(worn, (-36, 54, -64, 48), 3.3, tone, 5)
     rim(worn, (-20, 30, -62, 20), 36, 8, -0.6, 0.55)
     # trodden-in stones: the walk to the porch, a few in the path
-    for k in range(15):
+    for k in range(13):
         pebble(8 + rr.uniform(-1.5, 1.5) + (1.1 if k % 2 else -1.1), 15.6 - k * 1.0, rr.uniform(0.7, 1.05), rr)
-    for k in range(9):
+    for k in range(6):
         pebble(rr.uniform(-14, 22), rr.uniform(-18, 10), rr.uniform(0.45, 0.7), rr, up=0.1)
     for k in range(7):
         y = -58 + k * 5.2
@@ -1362,11 +1365,12 @@ def yard():
         solid_box((-1.4, 1.4), (-1.0, 1.6), (-0.2, 2.8))
         with place((1.9, -2.5, 0), rz=-0.9):                              # it sits
             hull('kura2', [(-0.55, y, 0.02) for y in (-0.35, 0.35)] + [(0.35, y, 0.05) for y in (-0.3, 0.3)] + [(0.3, y, 1.35) for y in (-0.22, 0.22)] + [(-0.45, y, 0.75) for y in (-0.3, 0.3)] + [(0.0, 0, 1.6)])
-            blob('kura2', (0.35, 0, 1.85), (0.38, 0.3, 0.32), 1561, 9)
-            hull('plotno', [(0.6, y, z) for y in (-0.13, 0.13) for z in (1.6, 1.85)] + [(0.95, y, z) for y in (-0.1, 0.1) for z in (1.62, 1.78)])
-            box('pysk', (0.95, 0, 1.78), (0.12, 0.14, 0.12))
+            limb('kura2', (0.05, 0, 1.0), (0.32, 0, 1.8), 0.34, 0.26, 6)
+            hull('kura2', [(x, s * w, z) for s in (-1, 1) for x, w, z in ((0.02, 0.2, 1.7), (0.05, 0.2, 2.1), (0.5, 0.24, 2.12), (0.68, 0.2, 1.95), (0.66, 0.2, 1.6), (0.3, 0.24, 1.58))])
+            hull('plotno', [(0.6, y, z) for y in (-0.15, 0.15) for z in (1.62, 1.9)] + [(1.02, y, z) for y in (-0.11, 0.11) for z in (1.64, 1.8)])
+            box('pysk', (1.0, 0, 1.8), (0.14, 0.16, 0.14))
             for s in (-1, 1):
-                hull('stodola2', [(0.2, s * 0.22, 2.1), (0.42, s * 0.24, 2.08), (0.3, s * 0.42, 1.6), (0.25, s * 0.3, 1.65)])
+                hull('stodola2', [(0.12, s * 0.2, 2.12), (0.42, s * 0.22, 2.12), (0.28, s * 0.4, 1.6), (0.22, s * 0.24, 1.65)])
                 limb('kura2', (0.42, s * 0.2, 1.0), (0.5, s * 0.2, 0.0), 0.14, 0.12, 4)
             limb('kura2', (-0.5, 0, 0.15), (-1.1, 0.4, 0.25), 0.12, 0.06, 4)
     # washing on the line between the dovecote and the oak's side of the house
@@ -1452,12 +1456,12 @@ def gate_leaf(L):
     for z in (0.7, 2.2):
         boxr('drewno', 0, L, -0.12, 0.12, z, z + 0.3)
     for x in (0.12, L - 0.12):
-        boxr('belki', x - 0.16, x + 0.16, -0.17, 0.17, 0.35, 2.5)
+        boxr('belki', x - 0.16, x + 0.16, -0.17, 0.17, 0.35, 2.64)
     hull('drewno', [(x, y, z) for x, z in ((0.3, 1.0), (0.75, 1.0), (L - 0.3, 2.2), (L - 0.75, 2.2)) for y in (-0.08, 0.08)])
     solid_box((0, L), (-0.2, 0.2), (0.0, 2.5))
 
 
-def puddle(x, y, rx, ry, rot, seed, z=0.19):
+def puddle(x, y, rx, ry, rot, seed, z=0.2):
     rr = random.Random(seed)
     n = 11
     c, s_ = math.cos(rot), math.sin(rot)
@@ -1471,8 +1475,8 @@ def puddle(x, y, rx, ry, rot, seed, z=0.19):
     for k in range(n):                                                    # a soft lip of mud round it
         p, q = Vector(pts[k]), Vector(pts[(k + 1) % n])
         o = lambda w, e: Vector((x + (w.x - x) * e, y + (w.y - y) * e, 0))
-        shell('bloto', [p + Vector((0, 0, 0.0)), q, o(q, 1.18) + Vector((0, 0, z + 0.07)), o(p, 1.18) + Vector((0, 0, z + 0.07))], ((0, 1, 2, 3),), (0, 0, 1))
-        shell('bloto', [o(p, 1.18) + Vector((0, 0, z + 0.07)), o(q, 1.18) + Vector((0, 0, z + 0.07)), o(q, 1.5), o(p, 1.5)], ((0, 1, 2, 3),), (0, 0, 1))
+        shell('bloto', [p + Vector((0, 0, 0.0)), q, o(q, 1.18) + Vector((0, 0, z + 0.03)), o(p, 1.18) + Vector((0, 0, z + 0.03))], ((0, 1, 2, 3),), (0, 0, 1))
+        shell('bloto', [o(p, 1.18) + Vector((0, 0, z + 0.03)), o(q, 1.18) + Vector((0, 0, z + 0.03)), o(q, 1.5), o(p, 1.5)], ((0, 1, 2, 3),), (0, 0, 1))
 
 
 # ---------------------------------------------------------------- garden, wheat, meadow
@@ -1627,7 +1631,7 @@ def basket(x, y, m, n, r=0.8):
         rock(m, (x + q * math.cos(a), y + q * math.sin(a), 1.02), (0.36, 0.36, 0.34), k + 3, 7)
 
 
-WHEAT = (36.5, -40.5, 22.5, 14.0)
+WHEAT = (37.5, -40.5, 21.8, 13.8)
 wheat_in = lambda x, y: ellipse(x, y, WHEAT[0], WHEAT[1], WHEAT[2], WHEAT[3], -0.05, 3.2) + wob(x, y, 0.75)
 reaped = lambda x, y: capsule(x, y, (13, -27), (30, -27.5), 5.6) + wob(x, y, 0.4)
 
@@ -1653,8 +1657,8 @@ def wheat():
                         leaf('pszenica2' if rr.random() < 0.5 else 'pszenica', (p - s * 0.09, p + o * 0.6 + s * 0.24 + Vector((0, 0, h * 0.76)), p + o * 1.5 + Vector((0, 0, h)), p + o * 0.6 - s * 0.24 + Vector((0, 0, h * 0.7))))
                     else:
                         leaf('pszenica' if rr.random() < 0.7 else 'siano2', (p - s * 0.4, p + s * 0.4, p + o + Vector((0, 0, rr.uniform(2.1, 2.9) * f))))
-            x += 1.72
-        v += 1.72
+            x += 1.88
+        v += 1.95
         k += 1
     for k in range(22):                                                   # stubble
         x, y = rr.uniform(12, 34), rr.uniform(-32, -23)
@@ -1666,7 +1670,7 @@ def wheat():
             sheaf(x + 0.75 * math.cos(a), y + 0.75 * math.sin(a), 0, 1.15, a, 0.24, k * 5 + j)
         solid_cyl(x, y, 1.3, -0.2, 3.0)
     scarecrow((43.0, -38.5, 0), 0.35, 2, -0.05)
-    rails([(14.0, -55.0), (12.2, -48.0), (12.0, -40.0), (13.0, -32.5)], 26)
+    rails([(15.6, -55.0), (13.9, -48.0), (13.6, -40.0), (13.8, -32.5)], 26)
     rails([(35.0, -23.6), (42.0, -23.4), (50.0, -24.6), (57.0, -28.0), (61.0, -34.0), (61.6, -41.0)], 27)
 
 
@@ -1742,11 +1746,11 @@ def apple_tree(x, y, s, seed):
         q = p[2] + (Vector((2.1 * s * math.cos(a), 2.1 * s * math.sin(a), rr.uniform(0.6, 1.7) * s)) if k < 4 else Vector((0, 0, 2.7 * s)))
         limb('pien', p[2] - Vector((0, 0, 0.3)), q, 0.3 * s, 0.14 * s, 4)
         r = rr.uniform(1.95, 2.35) * s
-        rock(('korona2', 'korona3', 'korona')[k % 3], q + Vector((0, 0, 0.5 * s)), (r, r, r * 0.82), seed * 10 + k, 13)
-        for j in range(2 if k % 2 else 1):
+        rock(('korona2', 'korona3', 'korona')[k % 3], q + Vector((0, 0, 0.5 * s)), (r, r, r * 0.82), seed * 10 + k, 11)
+        for j in range(1):
             b_, c = rr.uniform(0, 6.28), rr.uniform(-0.8, 0.2)
             v = Vector((math.cos(b_) * math.cos(c), math.sin(b_) * math.cos(c), 0.82 * math.sin(c))) * r * 0.86
-            rock('jablko', q + v + Vector((0, 0, 0.5 * s)), (0.36, 0.36, 0.35), seed * 50 + k * 5 + j, 6)
+            rock('jablko', q + v + Vector((0, 0, 0.5 * s)), (0.31, 0.31, 0.3), seed * 50 + k * 5 + j, 6)
 
 
 def orchard():
@@ -2051,6 +2055,9 @@ def cull():
         q = math.sqrt(1 - z * z)
         dirs.append(Vector((q * math.cos(a), q * math.sin(a), z)))
     thin = lambda b: b in [BM.get(k) for k in ('nac', 'kapusta', 'pszenica', 'pszenica2', 'trawa3', 'fasola', 'siano', 'kwiat')]   # (sheets seen from both sides)
+    coarse = ('belki', 'drewno', 'deski', 'deski2', 'stodola', 'stodola2', 'stodola3', 'kamien', 'kamien2', 'k_dark', 'k_cieply', 'fuga', 'tynk',
+              'tynk2', 'dach', 'dach2', 'dach3', 'gont', 'gont2', 'strzecha', 'strzecha2', 'strzecha_l', 'drzwi', 'drzwi2', 'okiennice', 'wiklina', 'ul2', 'metal',
+              'siano', 'siano2', 'siano3', 'lina', 'kora', 'pien', 'swinia2', 'szmata', 'szmata2', 'ul', 'fasola')
     gone = {}
     for m, b in BM.items():
         layer = b.faces.layers.int['part']
@@ -2058,7 +2065,7 @@ def cull():
         for f in b.faces:
             f.normal_update()
             n, c = f.normal, f.calc_center_median()
-            if n.length < 0.5 or f.calc_area() < 0.05 or (n.z < -0.55 and max(v.co.z for v in f.verts) < 3.6 and not thin(b)):
+            if n.length < 0.5 or f.calc_area() < (0.05 if m in coarse else 0.018) or (n.z < -0.55 and max(v.co.z for v in f.verts) < 3.6 and not thin(b)):
                 dead.append(f)
                 continue
             see = False
