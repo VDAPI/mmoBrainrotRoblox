@@ -1,0 +1,22 @@
+Bronie B02: komplet 26 plików GLB (zastępuje listę B01)
+
+Pliki: /mnt/project-files/bronie/do_importu/ (ok. 270 MB, dlatego nie w repo). Odtworzenie: tools/weapons/forge/build.py <motyw>.
+
+Jak: import przez Open Cloud albo Import 3D (bez łączenia siatek w jedną), zostaw w Workspace, potem AKTUALNY
+tools/studio/sort_imports.luau (-> ReplicatedStorage.Assets.Weapons.<nazwa pliku>, siatki wprost w folderze).
+Tekstury są w plikach, osobnych obrazów nie ma. Folderu Meadows (121 broni z Łąk) nie ruszać.
+Folder weapons_m030 z próby (zapis 861) zostanie przy sortowaniu zastąpiony nowym (poprawione ozdoby).
+
+KRAINY, po 120 siatek (24 przedmioty i ozdoby _r2 .. _r5):
+  weapons_m025, m030, m035, m040, m045, m050, m055, m060, m065, m070, m075, m080, m085, m090, m095, m100
+BOSSOWIE (przedmioty i po 4 ozdoby):
+  weapons_boss_grimrok 20 siatek     weapons_boss_morvane 30     weapons_boss_azgor 25
+  weapons_boss_vaelgrath 40          weapons_boss_hrimvald 25
+ŁĄKI, same ozdoby (nazwy kończą się na _r2 .. _r5, bez siatek głównych):
+  weapons_l001, l005, l010, l015 po 96 siatek, weapons_l020 100 (razem z tasakiem Grimroka)
+
+Kadry po imporcie (Play, trzeci argument to rzadkość 1-5); ozdoby mają leżeć na broni:
+  /weaponpreview sword1h 30 2, potem 5                 odłamki mają wyrastać z głowni, okucia być widoczne
+  Łąki: sword1h 20 5, axe1h 15 5, staff 15 4, bow 10 5, crossbow 20 4, heavycrossbow 15 4, flail1h 1 4, shield 1 5, tome 15 4
+  Krainy: shield 35 5, bow 40 5, crossbow 80 5, sword2h 100 5
+Gdy ozdoba odstaje, wystarczy kadr i nazwa broni; reszty nie trzeba importować drugi raz.

@@ -9207,6 +9207,16 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   ma albo których nie założy), a serwer odmawia, gdy szanse zmieniły się od pokazania. Średnia wartość jest wyższa od ceny. Otwieranie bez bębna i bez „prawie wygranej”.
 - 2026-12-25 (potwory Boru): widmowy jeleń (`undead`, szarża, Ostępy i Niedźwiedzie Kotliny 20–29) i gargulec (`elemental`, pancerz, wolny, Krwawe Urwiska 38–45) mają modele i ruch. Do gry wchodzą razem z powiększonym Borem, po imporcie modeli (`art/zespol/potwory/<potwór>/WPISY.md`).
 
+## 2026-12-25 Stary Bór (większy Bór, część zachodnia)
+- Mroczny Bór dostał pierwszą własną ziemię: `oldwood` (`Data/Lands/oldwood`, 1424 x 2048 studów na zachód od kwadratu, krawędź otwarta na ponad 1160 studach). Silnik ziem nie zakłada już Łąk: zestaw modeli, dekoracje klienta, sceny łowisk i punkty życia (`Logic/LandLife`) bierze z mapy, do której ziemia należy. Kwadrat Boru zostaje przy 1952 dzięki `half` w `Logic/MapRim`.
+- Przeprowadziły się Niedźwiedzi Jar (teraz 22–29) i Krwawe Urwiska (teraz 38–45) razem z modelami, obozem zaginionych, pszczelarzem, kamieniarzem, kotwicami zadań i kryjówką Elity II. Na końcu traktu stoi Twierdza Kultu (35–40, 2–4 graczy), na razie z prostej palisady; modele wejdą w jej miejsce.
+- Trakt przez Stary Bór jest bez potworów na 60 studów w obie strony, bo łączy łowiska o różnych poziomach. Zlecenie wozu w Osadzie Leśnej liczy same Wilcze Ostępy, a w Oazie same Równiny Salamander, bo Jar i Urwiska nie leżą już przy tych drogach.
+- 2026-12-25 (większy Mroczny Bór, stary kwadrat): łowiska stykają się: Wilcze Ostępy 20–27 (cały zachód, z wąwozem po niedźwiedziach), Nawiedzone Ruiny 24–31,
+  Serce Puszczy 26–33, Osada Kultystów 29–37 (cała północ i wschód do Głównego Traktu), Trolle Bagno 32–44. Mglisty Rozstaj wszedł do Osady Kultystów: stare id działa przez
+  `Data/Areas/Absorbed` (zapisy, zadania, zlecenia, kamień mapy, `/tparea`), a miejsce zostaje drugą siedzibą ze swoją Elitą i mgłą (`WorldModels.camps`). Ruiny i Serce oraz Bagno Wiedźm
+  zostały osobno: dzieli je Trakt i Serce, a jeden prostokąt nie obejmie ich bez cudzej ziemi. Pas Traktu (z -40..40) jest niczyj.
+- 2026-12-25 (poziomy w głąb): łowisko z `inward` losuje przy drodze dolne 60% swoich poziomów, a 220 studów od niej górne (`AreaSpawns.levelAt`). `peace` w `Data/Areas` to miejsca wolne tylko od potworów.
+- 2026-12-25 (brakujące drogi): z Wilczego Wąwozu przez Serce i obok Drzewa Serca do Traktu w Wilczych Ostępach, ze Ścieżki Przemytników wschodnim brzegiem bagna do bagiennej ścieżki, ze Starej Sztolni doliną między wydmami do drogi wydm. Obie leśne mają 44 study spokoju.
 - 2026-12-25 (stroje męskie i kobiece): `body`, `pair`, `retiring` w `Data/Cosmetics`. Bez `body` strój pasuje obu płciom; z pary wystarczy mieć jeden, drugi jest też twój i sklep go nie sprzeda. Dopóki `Config.SexSwitch` = false, nic się nie filtruje; włącza to wątek kreatora razem z przełącznikiem (`look.sex`).
 - 2026-12-25: strój noszony kobiety trzyma `cosmetics.classOutfitsF` (klasa → strój), mężczyzny dalej `classOutfits`; bez migracji (reconcile). `retiring` mają 64 stare stroje na sprzedaż bez modelu ciała B, na razie sama informacja, sklep je sprzedaje.
 
@@ -9237,3 +9247,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25: 14 wędrujących stad w Starym Borze między osadą a Twierdzą (`Data/Wilds` `oldwood_middle`, 24–30); Bagno Wiedźm 6 stad zamiast 5.
 - 2026-12-25 (potwory Pustkowi i Szczytów): skarabeusz i lodowa zjawa wchodzą od razu na dzisiejsze łowiska: skarabeusz na Wydmach (25 %) i w Grobowcach (35 %, bazyliszek 15 %), zjawa w Lodowej Strażnicy (30 %). Zjawa bez premii `rewardMul`, imp +2 % EXP.
 - Strój z własnym kołczanem (`lb_*_kolczan*`) chowa go, gdy na plecach jest kołczan z ekwipunku (`LookBuild.isQuiver`): dwa naraz dawały pęk strzał sterczący w bok. Bez kołczana w ekwipunku strój pokazuje swój.
+- Strój z własnym kołczanem (`lb_*_kolczan*`) chowa go, gdy na plecach jest kołczan z ekwipunku (`LookBuild.isQuiver`): dwa naraz dawały pęk strzał sterczący w bok. Bez kołczana w ekwipunku strój pokazuje swój.
+- 2026-12-25 (potwory Pustkowi i Szczytów): skarabeusz grobowy (wydmy i grobowce 60–70) i lodowa zjawa (Lodowa Straż 85–100) mają modele i ruch. Do gry wchodzą razem z powiększonymi krainami, po imporcie (`art/zespol/potwory/<potwór>/WPISY.md`).
+- 2026-12-25 (bronie z Łąk): modele z Tripo zostają bez zmian, rzadkość dokłada osobna siatka dopasowana do obrysu zmierzonego w Studio. Łuki z Łąk nie mają świecącej cięciwy (nie wiadomo, którędy biegnie prawdziwa), a ciężkie kusze są zdobione u wylotu, bo ich modele prawie nie mają ramion.

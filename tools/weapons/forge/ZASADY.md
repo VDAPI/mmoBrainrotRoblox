@@ -35,3 +35,8 @@ trójkątów każdy. Każdy motyw ma **inny** kolec: pazur, cierń, pióro, pło
 Cień w teksturze bierze się z **pierwszej** kopii części: gdy pierwsze pióro lub kosmyk leży w pęku, wszystkie wychodzą szare. Pierwszą daj tam,
 gdzie nic jej nie zasłania. Szkice po ponad 3 rzeczy nadpisują `_szkic.jpg`: partie do osobnych folderów. Naraz najwyżej 3–4 budowy (pamięć).
 Powtarzane drobiazgi (pazury, chwyty, głowice) rób funkcjami z `@shared`, bo zajmują wtedy miejsce na teksturze tylko raz.
+
+## Bossowie i Łąki
+- `boss_<boss>.py`: `IDS` = funkcja -> id przedmiotu, `BASE` = jej typ, gdy nazwa jest inna.
+- `lNNN.py`: tylko `MATS` i `MOTIF`; bryły zastępcze i `SPOTS` robi `laki.py` z obrysów w `dane_laki.txt`. Szare bryły na planszach to nie są modele z gry: patrz, czy ozdoby leżą na nich, a wygląd sprawdzaj w grze.
+- Odłamki stoją na broni (`Kit.grown`), nic nie wisi w powietrzu obok niej.
