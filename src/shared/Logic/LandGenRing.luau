@@ -139,6 +139,7 @@ local function generate(id: string, zones: { Zone }, extra: (K: LandKit.Kit) -> 
 		inside = T.inside,
 	}
 	local tiles, trees = Flora.forest({
+		id = id,
 		ctx = ctx,
 		ground = floraGround,
 		rules = data.shape.flora,

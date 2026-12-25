@@ -108,7 +108,7 @@ local function gate(out: { Build })
 	end
 	for _, p in { { -716, 12 }, { -694, 13 }, { -684, -12 }, { -660, 30 }, { -672, 58 }, { -718, -34 } } do
 		local lx, lz = p[1] - g.at.x, p[2] - g.at.z
-		Nature.undergrowth(g.bp, "bush", lx, Kit.gy(g, lx, lz), lz)
+		Nature.undergrowth(g.bp, "bush", lx, Kit.gy(g, lx, lz), lz, Nature.lowAt(p[1], p[2]))
 	end
 	table.insert(out, g)
 end
