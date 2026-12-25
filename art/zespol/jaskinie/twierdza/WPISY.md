@@ -112,4 +112,5 @@ Zostają: OreVeins, portal, `Kit.life`.
   u góry ze szronem, niżej lód coraz ciemniejszy, przy podłodze `deep0`. Sople w trzech nierównych grupach. Po obu stronach poszarpane ramiona muru (42 i 36 st.); lewe stoi przed skałą, w osi `curtainx`.
 - **Lampa** lodospadu wyżej: [−14; −26; 38], świeci na górną krawędź.
 - **Skośny mur** (`wreck`): wysoki koniec wisiał przy skale; stoi pod nim filar z siedmiu warstw kamieni od podłogi do dolnej krawędzi (te same siatki).
-- **Liczby**: 450 siatek (limit 450), bez `fine` 333, 59 263 unikalnych trójkątów, `wave` 2312, `wreck` 1728, 26 świateł. Import `cave_pack_hold_01.glb` od nowa.
+- **Liczby**: 450 siatek (limit 450), bez `fine` 333, 59 253 unikalnych trójkątów, `wave` 2302, `wreck` 1728, 26 świateł. Import `cave_pack_hold_01.glb` od nowa.
+- **Kolizja** (`BOXES` w `cave_models.py`): `wave` od nowa według bloków i ramion muru, `wreck` ma skrzynkę filaru. Lodospad nie wchodzi w środek sali (`cavespots.py --check`).

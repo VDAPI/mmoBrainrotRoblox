@@ -337,13 +337,16 @@ BOXES = {
     # the roof beams: only their piers
     'cave_hold_trussb_01': [(44.5, -3, -1, 53, 3, 15)],
     'cave_hold_trussc_01': [(-53, -3, -1, -44.5, 3, 15), (44.5, -3, -1, 53, 3, 15)],
-    # the frozen wave: its body in the breach with a foot of ice, the tongue at the right, the torn walls at both sides
-    'cave_hold_wave_01': [(-46, -2, -1, 47.5, 15.8, 20), (-46, -16, -1, -24, -2, 20), (-24, -9, -1, 6, -2, 14), (-33, -12, -1, 6, -9, 4.5),
-                          (-50, -33, -1, -37, -19, 20), (18.5, -30, -1, 24.5, -2, 9), (32, -26, -1, 47, -10, 18), (6, -6, -1, 18.5, -2, 14)],
+    # the frozen fall: its two upper blocks in the breach, the third, the foot; the torn walls at both sides
+    'cave_hold_wave_01': [(-32, -9, -1, 35, 10, 20), (-45, -27, -1, -24, -4, 20), (-24, -20, -1, -16.6, -4, 20), (-16.6, -17, -1, 15, -4, 14),
+                          (-52, -43, -1, -43.6, -30, 6), (-43.6, -37, -1, -37, -26, 10), (-37, -34, -1, -31.6, -26, 9), (-31.6, -26.5, -1, -18, -18, 6),
+                          (-18, -24, -1, -1.6, -16, 6), (-1.6, -25, -1, 21.4, -9, 11), (21.4, -25, -1, 34, -9, 7.5),
+                          (-52, -38, -1, -43, -29, 20), (-44, -32, -1, -36, -22, 20), (25, -28, -1, 52, -19, 20)],
     'cave_hold_well_01': [(-3.8, -5.1, -1, 4.2, 3, 9), (-6.8, -4, -1, 6, 4, 2), (-4, -7, -1, 4, 6, 2)],
-    # the rubble of the fallen wall, the stump of the turret, the crag behind the vein of ore
+    # the rubble of the fallen wall, the stump of the turret, the crag behind the vein of ore, the pier under the high end
     'cave_hold_wreck_01': [(-38, -8.5, -1, -24, 7, 11), (-38.9, -11.2, -1, -26, -8.5, 4), (-24, -10, -1, -20.5, -3, 3),
-                           (-18, 7, -1, -1, 14.5, 20), (-13.5, 2.3, -1, -5.5, 19.2, 20), (-16, 4.5, -1, -3.5, 17, 20), (0, 17, -1, 12.5, 24.5, 9)],
+                           (-18, 7, -1, -1, 14.5, 20), (-13.5, 2.3, -1, -5.5, 19.2, 20), (-16, 4.5, -1, -3.5, 17, 20), (0, 17, -1, 12.5, 24.5, 9),
+                           (35.5, -6, -1, 48.5, 3, 20)],
     # Deepforge
     # Deepforge: the giants' plinths and legs, the frames of the ways (clear 21 and 30 wide), the cheeks of the hearths
     'cave_forge_kneeler_01': [(-8.5, -8, -1, 8.5, 8, 1.4), (-7, -6.5, 1, 7, 7.5, 14)],

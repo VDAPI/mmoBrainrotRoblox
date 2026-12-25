@@ -319,13 +319,13 @@ def wave():
     def tier(brink, back, zb, top, edge, lip, face, foot, seed):
         """one great block: a sheer front folded in upright flutes under a broken brink [(x, y, z)], a pale ledge behind it; every flute has one tone, darker at the foot"""
         q = random.Random(seed); P = []
-        for (x0, y0, z0), (x1, y1, z1) in zip(brink, brink[1:]):  # a fold in every stretch; a step between two points with almost one x is a clean break
+        for (x0, y0, z0), (x1, y1, z1) in zip(brink, brink[1:]):  # a fold in every stretch; a step between two points with almost one x is a clean break (the higher side must stand further forward, or its face looks away)
             m = 0 if x1 - x0 < 2 else 1 if x1 - x0 < 9 else 2; P.append((x0, y0, z0))
             for u in [(i + q.uniform(.7, 1.3)) / (m + 1) for i in range(m)]: P.append((x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - q.choice((.2, 1.4, 2.4)), z0 + (z1 - z0) * u + q.uniform(-.8, 1.6)))
         P.append(brink[-1]); n = len(P); V = []
         for k in range(5):  # foot, belly, under the brink, brink, ledge
             for x, y, z in P:
-                h = z - zb; V.append([(x * 1.03, y - 2.4 - .06 * h, zb), (x + q.uniform(-.6, .6), y - .9 - .02 * h + q.uniform(-.5, .5), zb + h * q.uniform(.3, .62)), (x, y - .3, z - h * q.uniform(.1, .26) - 1), (x, y, z - .8), (x * .985, y + 2.8 + q.uniform(-.6, 1.2), z + q.uniform(.6, 1.5))][k])
+                h = z - zb; V.append([(x * 1.03, y - 2.4 - .06 * h, zb), (x + q.uniform(-.6, .6), y - .9 - .02 * h + q.uniform(-.5, .5), zb + h * (q.uniform(.3, .4) if foot == ('deep0',) else q.uniform(.3, .62))), (x, y - .3, z - h * q.uniform(.1, .26) - 1), (x, y, z - .8), (x * .985, y + 2.8 + q.uniform(-.6, 1.2), z + q.uniform(.6, 1.5))][k])
         N = 5 * n; V += [(x * .97, back, z + 1.2) for x, _, z in P] + [(P[0][0], back, zb), (P[-1][0], back, zb)]; o = [q.randrange(len(face)) for _ in range(n)]
         T = [(q.choice(edge) if k == 3 else foot[(o[i] + i) % len(foot)] if k == 0 else face[(o[i] + i) % len(face)] if k == 1 else lip[(o[i] + i) % len(lip)]) for k in range(4) for i in range(n - 1)]
         F = [t for k in range(4) for i in range(n - 1) for t in (((k * n + i, k * n + i + 1, k * n + n + i + 1), (k * n + i, k * n + n + i + 1, k * n + n + i)) if (i + k) % 2 else ((k * n + i, k * n + i + 1, k * n + n + i), (k * n + i + 1, k * n + n + i + 1, k * n + n + i)))]; T = [t for t in T for _ in (0, 1)]
@@ -333,11 +333,11 @@ def wave():
         for e, a, b, sg in ((0, N, N + n, 1), (n - 1, N + n - 1, N + n + 1, -1)): L = [e, n + e, 2 * n + e, 3 * n + e, 4 * n + e, a]; F += [(b, L[k + 1], L[k])[::sg] for k in range(5)]; T += [face[-1]] * 5  # its ends
         for t in set(T): addraw(t, [Vector(v) for v in V], [f for f, t_ in zip(F, T) if t_ == t])
     tier([(-32, 2, 34), (-22, -1, 39.5), (-21.6, -3.5, 47), (-12, -5, 51.5), (1, -3, 48.5), (1.4, .5, 42), (11, -2, 44), (17, -1, 41.5), (17.4, 2, 34), (24, 4, 31)], 10, 18, 'rime', ('rime',), ('rime', 'rime', 'ice3'), ('ice3', 'ice2', 'ice3'), ('ice2', 'ice2', 'ice1'), 1)
-    tier([(-19, -6, 24), (-9, -10, 28), (-8.6, -13, 33), (6, -12, 30.5), (6.4, -9, 36), (19, -11, 33), (27, -9, 34.5), (27.4, -6, 25), (35, -3, 22)], 4, 7, 'rime', ('ice3', 'rime'), ('ice3', 'ice2'), ('ice2', 'ice1', 'ice2'), ('ice1', 'ice1', 'ice2'), 2)
-    tier([(-45, -31, 9), (-38.4, -30, 12), (-38, -29, 20.5), (-24, -22, 23), (-17, -22, 20), (-16.6, -19, 14.5), (-3, -21, 17), (6, -20, 15), (6.4, -17, 10), (15, -14, 9)], -4, -3, 'ice3', ('ice3', 'ice2'), ('ice2', 'ice1', 'ice2'), ('ice1', 'ice2', 'ice1'), ('ice1',), 3)
-    tier([(-51, -45, 4), (-41, -42, 6.4), (-40.6, -39, 11), (-29, -34, 8.6), (-28.6, -29, 4.2), (-15, -28, 6.8), (-2, -26, 5.0), (-1.6, -28, 10.4), (13, -26, 12.4), (21, -25, 10), (21.4, -25, 6.6), (30, -26, 8.4), (34, -21, 5)], -8, -3, 'ice2', ('ice2', 'ice3', 'ice2'), ('ice1', 'ice2', 'ice1'), ('ice1',), ('deep0',), 4)
+    tier([(-19, -6, 24), (-9, -10, 28), (-8.6, -13, 33), (6, -12, 30.5), (6.4, -13, 36), (19, -11, 33), (27, -9, 34.5), (27.4, -6, 25), (35, -3, 22)], 4, 7, 'rime', ('ice3', 'rime'), ('ice3', 'ice2'), ('ice2', 'ice1', 'ice2'), ('ice1', 'ice1', 'ice2'), 2)
+    tier([(-45, -30, 9), (-38.4, -25, 12), (-38, -26.5, 20.5), (-24, -18.5, 23), (-17, -18, 20), (-16.6, -15, 14.5), (-3, -16.5, 17), (6, -16, 15), (6.4, -14, 10), (15, -12, 9)], -4, -3, 'ice3', ('ice3', 'ice2'), ('ice2', 'ice1', 'ice2'), ('ice1', 'ice2', 'ice1'), ('ice1',), 3)
+    tier([(-52, -42, 4), (-44, -35.4, 6.4), (-43.6, -37, 11), (-32, -30, 8.6), (-31.6, -25, 4.2), (-18, -23, 6.8), (-2, -21.5, 5.0), (-1.6, -22, 10.4), (13, -21, 12.4), (21, -21.5, 10), (21.4, -21.5, 6.6), (30, -22.5, 8.4), (34, -19, 5)], -8, -3, 'ice2', ('ice2', 'ice3', 'ice2'), ('ice1', 'ice2', 'ice1'), ('ice1',), ('deep0',), 4)
     # icicles: three uneven bunches under a brink, long beside short
-    for x, y, z, L, w in ((-19.6, -5.2, 44.5, 11, 1.6), (-16.6, -6, 46, 5, 1.2), (24.4, -11.6, 30.5, 12.5, 1.7), (21.6, -12.4, 30, 6, 1.2), (26.6, -10.2, 30, 3.6, 1.0), (-35.6, -27.2, 18, 7, 1.2)): icicle((x, y, z), L, w, x, m='ice3')
+    for x, y, z, L, w in ((-19.6, -5.2, 44.5, 11, 1.6), (-16.6, -6, 46, 5, 1.2), (24.4, -11.6, 30.5, 12.5, 1.7), (21.6, -12.4, 30, 6, 1.2), (26.6, -10.2, 30, 3.6, 1.0), (-35.6, -24.4, 18, 7, 1.2)): icicle((x, y, z), L, w, x, m='ice3')
     # the curtain wall it broke: two shoulders with torn edges, courses in relief
     for k, x0, y0, a, w, h, sd, bite in ((1, -50, -36.4, 45, 26, 42, 5, (.98, .86, 1.0, .8, .92, .68, .5)), (-1, 51, -26, -8, 25, 36, 6, (.8, .95, .84, 1.0, .82, .66, .44))):
         q = random.Random(sd); n = len(bite); M = at(x0, y0, 0, rz=a); e = [(w * b, h * (i + u) / n) for i, b in enumerate(bite) for u in (.02, .98)]; plate('slate', [(k * x, z) for x, z in [(0, -3), (e[0][0], -3)] + e + [(0, h)]], 0, 5, M)
@@ -349,7 +349,7 @@ def wave():
                 x += l
         for i in range(3): block('slate', (k * (3.2 + i * 5.2 * (w / 30)), 1.4, h + 1.4 - .5 * (i == 2)), (4, 3.6, 4.4), i + sd, M, (0, (0, 2, 9 * k)[i], 0), .07)
     # stones of it in the ice and in front
-    for i, (x, y, z, w) in enumerate(((-37, -40, 1.2, 4.2), (-26, -34, .7, 2.8), (36, -31, 1.2, 3.8), (28, -22, 10.6, 4.6), (-33, -24, 23.6, 4.4), (17, -4, 34.6, 3.8))): block('trim' if i % 3 else 'slate', (x, y, z), (w * 1.5, w * 1.1, w * .95), i, None, (17 * i, 23 * i, 41 * i), .1)
+    for i, (x, y, z, w) in enumerate(((-48.5, -48, 1.2, 4.2), (-44, -45, .7, 2.6), (36, -29, 1.2, 3.8), (28, -19, 10.2, 4.6), (-33, -24, 23.6, 4.4), (17, -4, 34.6, 3.8))): block('trim' if i % 3 else 'slate', (x, y, z), (w * 1.5, w * 1.1, w * .95), i, None, (17 * i, 23 * i, 41 * i), .1)
     lip()
 
 
