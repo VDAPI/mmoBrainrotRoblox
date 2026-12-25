@@ -27,7 +27,7 @@ BLADES = {"sword1h", "saber1h", "sword2h"}
 BOWS = {"shortbow", "bow", "longbow"}
 CROSSBOWS = {"crossbow", "heavycrossbow"}
 LEVELS = (2, 3, 4, 5)
-MAX_TRIS = 3000
+MAX_TRIS = 3100
 
 
 class Kit:
@@ -38,7 +38,7 @@ class Kit:
         self.seen = {}
 
     # parts are built a stud big and worn small: their charts are cut to the size they are seen at, or they would eat the atlas
-    SHARE = dict(gem=0.22, collar=0.3, rune=0.35, shard=0.45, spur=0.6, noble=0.8, ribbon=0.7)
+    SHARE = dict(gem=0.3, collar=0.36, rune=0.35, shard=0.45, spur=0.6, noble=0.8, ribbon=0.7)
 
     def _one(self, key, make):
         first = key not in self.seen
@@ -76,13 +76,17 @@ class Kit:
     def shard(self, h):
         return self._one("shard", lambda: turned([(0, -0.5), (0.17, -0.08), (0.13, 0.16), (0, 0.5)], self.m["glow"], sides=4, smooth=False, e=0.5)).scale(h)
 
+    def grown(self, h, lean=0.0):
+        """A shard rooted at the origin, growing along +Y and leaning towards +X: it always touches what it stands on."""
+        return self.shard(h).move(0, 0.36 * h, 0).turn(z=-lean)
+
     def collar(self, r, y, h):
         def make():
             return turned([(0.86, -0.5), (1.18, -0.44), (1.3, 0), (1.18, 0.44), (0.86, 0.5)], self.m["trim"], sides=9, e=0.75)
         return self._one("collar", make).scale(r, h, r).move(0, y, 0)
 
-    def halo(self, R, thick=0.03, parts=3, gap=24):
-        """A broken ring round the Y axis, its pieces ending in points."""
+    def halo(self, R, thick=0.03, parts=3, gap=24, shard=0.0):
+        """A broken ring round the Y axis, its pieces ending in points; shards that tall bridge the breaks."""
         def make():
             a = 360 / parts - gap
             return sweep(arc((0, 0, 0), 1, 0, a, 9, "xz"), lambda t: 0.16 * math.sin(math.pi * min(1, max(0, t))) ** 0.5 + 0.004, self.m["glow"], sides=4, flat=0.45,
@@ -94,6 +98,9 @@ class Kit:
         rad = np.hypot(one.V[:, 0], one.V[:, 2])
         q = R + (rad - 1) * k
         one.V = np.stack([q * np.cos(ang), one.V[:, 1] * k, q * np.sin(ang)], 1)
+        if shard:
+            q = math.radians(360 / parts - gap / 2)
+            one = join(one, self.shard(shard).move(R * math.cos(q), 0, R * math.sin(q)))
         return ring(one, parts)
 
     def ribbon(self, l, w=0.055):
@@ -120,6 +127,24 @@ def both(m):
     return join(m, m.copy().turn(y=180))
 
 
+def top_at(m, x, z):
+    """The highest point of the mesh on the vertical through (x, z), None beside it."""
+    best = None
+    for f in m.F:
+        a = m.V[f[0]]
+        for i in range(1, len(f) - 1):
+            b, c = m.V[f[i]], m.V[f[i + 1]]
+            d = (b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2])
+            if abs(d) < 1e-9:
+                continue
+            u = ((x - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (z - a[2])) / d
+            v = ((b[0] - a[0]) * (z - a[2]) - (x - a[0]) * (b[2] - a[2])) / d
+            if u >= 0 and v >= 0 and u + v <= 1:
+                y = a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1])
+                best = y if best is None else max(best, y)
+    return best
+
+
 def measured(kind, m, given):
     """SPOTS of an item with everything that can be read off its mesh."""
     s = dict(given)
@@ -137,6 +162,13 @@ def measured(kind, m, given):
     if "socket" in s:
         V = m.V[m.V[:, 1] > s["socket"] + 0.02]
         s["hlo"], s["hhi"] = V.min(0), V.max(0)
+
+        def crown(x, z):
+            """How high the head reaches above a point (rays, so that big flat faces count too)."""
+            t = [top_at(m, x + i, z + j) for i in (-0.03, 0.03) for j in (-0.03, 0.03)]
+            t = [q for q in t if q is not None]
+            return max(t) if t else float(V[np.argmin(np.hypot(V[:, 0] - x, V[:, 2] - z)), 1])
+        s["crown"] = crown
     return s
 
 
@@ -211,12 +243,13 @@ def blade_steps(k, kind, s):
     a, b, t = at(y0 + 0.2 * L)
     w = (b - a) / 2
     two = [
-        both(k.gem(0.075 * big).move(0, 0, zg)).move(0, g, 0),
-        k.collar(r, s.get("neck", g - 0.14 * big), 0.1), k.collar(r, low + 0.34 * big, 0.08),
-        foot(k, s, 0.07 * big),
+        both(k.gem(0.11 * big).move(0, 0, zg)).move(0, g, 0),
+        k.collar(r * 1.08, s.get("neck", g - 0.14 * big), 0.12), k.collar(r * 1.08, low + 0.34 * big, 0.11),
+        foot(k, s, 0.095 * big),
         # a langet: a pointed fitting running up the blade
-        on_blade(y0 + 0.14 * L, plate(poly([(-w * 0.62, -0.13 * L), (w * 0.62, -0.13 * L), (w * 0.4, 0.0), (0, 0.12 * L), (-w * 0.4, 0.0)]).difference(
-            poly([(-w * 0.28, -0.1 * L), (w * 0.28, -0.1 * L), (0, 0.05 * L)])), 0.022, k.m["trim"], bevel=0.012, back=False), -0.012),
+        on_blade(y0 + 0.14 * L, plate(poly([(-w * 0.8, -0.13 * L), (w * 0.8, -0.13 * L), (w * 0.5, 0.0), (0, 0.16 * L), (-w * 0.5, 0.0)]).difference(
+            poly([(-w * 0.3, -0.02 * L), (w * 0.3, -0.02 * L), (0, 0.09 * L)])), 0.028, k.m["trim"], bevel=0.012, back=False), -0.012),
+        on_blade(y0 + 0.075 * L, k.gem(0.07 * big), 0.012),
     ]
     three = [
         mirror(join(k.spur(0.54 * big).turn(z=-38), k.spur(0.4 * big).turn(z=-74)).move(0.14 * big, g + 0.03, 0.0)),
@@ -232,7 +265,7 @@ def blade_steps(k, kind, s):
             q.move(0, low + 0.08, 0)
     five = [
         k.halo(0.46 * big, 0.034 * big).turn(x=90).move(0, g + 0.32 * big, 0),
-        *[side(y0 + f * L, k.shard(h * big).turn(z=-7).move(0.2 * big, 0, 0)) for f, h in ((0.42, 0.42), (0.62, 0.34), (0.79, 0.26))],
+        *[side(y0 + f * L, k.grown(h * big, 34), 0.02) for f, h in ((0.36, 0.42), (0.49, 0.36), (0.61, 0.3), (0.72, 0.24))],
         *[on_blade(y0 + f * L, k.rune(0.13 * big), -0.004) for f in (0.7, 0.79)],
     ]
     return two, three, four, five
@@ -251,9 +284,9 @@ def head_steps(k, kind, s):
     R = s.get("R", max(0.3, min(b[2] - a[2], b[0] - a[0]) / 2))
     rs = r + 0.02
     two = [
-        k.collar(rs, y - 0.05 * big, 0.12 * big), k.collar(rs, y - 0.3 * big, 0.08 * big),
-        ring(k.gem(0.055 * big + 0.02).turn(y=90).move(rs * 1.2, y - 0.175 * big, 0), 4, start=0 if long_ else 45),
-        k.collar(rs, low + 0.22 * big, 0.08), foot(k, s, 0.07 * big),
+        k.collar(rs * 1.1, y - 0.03 * big, 0.14 * big), k.collar(rs * 1.1, y - 0.34 * big, 0.11 * big),
+        ring(k.gem(0.08 * big + 0.02).turn(y=90).move(rs * 1.2, y - 0.175 * big, 0), 4, start=0 if long_ else 45),
+        k.collar(rs * 1.06, low + 0.24 * big, 0.11), foot(k, s, 0.09 * big),
     ]
     three = [ring(k.spur(0.55 * big).turn(z=-58).move(rs, y - 0.05 * big, 0), 4, start=45)]
     room = y - 0.4 * big - s.get("hands", 0.42)
@@ -276,14 +309,15 @@ def head_steps(k, kind, s):
         four += [ring(k.spur(0.42).turn(z=-90).move(R * 0.6, c[1], 0), 6, start=30).move(c[0], 0, c[2])]
     else:
         # wings opening beside the head
-        four += [ring(k.fan(3, 1.0 * big, 40, 92, 0.55, fat=1.15).move(s.get('wing_out', R * 0.75), s.get('wing_y', a[1] + 0.12 * H), 0), 2, start=s.get("wings", 0))]
+        four += [ring(k.fan(3, s.get('wing_size', 1.0) * big, 40, 92, 0.55, fat=1.15).move(s.get('wing_out', R * 0.75), s.get('wing_y', a[1] + 0.12 * H), 0), 2, start=s.get("wings", 0))]
     halo = R * 1.28 + 0.06
     if kind in ("axe1h", "axe2h", "hammer2h"):
         halo = min(0.55 * big, halo + 0.2)
     five = [
-        k.halo(halo, 0.036 * big + 0.008).turn(x=14, z=10).move(c[0] if kind not in ("axe1h", "hammer2h") else 0, c[1] if kind not in ("axe1h", "axe2h", "hammer2h") else y + 0.08, c[2]),
-        ring(k.shard(0.34 * big).turn(z=-10).move(halo * 1.06, 0, 0), 5, start=36).move(0, top - 0.05 * big if not kind == "spear2h" else a[1] + 0.35, 0),
-        k.shard(0.4 * big).move(c[0] if kind in ("flail1h",) else 0, top + 0.32 * big, 0) if kind != "spear2h" else None,
+        k.halo(halo, 0.036 * big + 0.008, shard=0.34 * big).turn(x=14, z=10).move(c[0] if kind not in ("axe1h", "hammer2h") else 0, c[1] if kind not in ("axe1h", "axe2h", "hammer2h") else y + 0.08, c[2]),
+        # a crown of shards standing on the top of the head
+        *[k.grown(h * big, t).move(x + 0.05 * big * np.sign(t), s["crown"](x + 0.05 * big * np.sign(t), z) - 0.02, z)
+          for x, z in [(c[0] if kind == "flail1h" else 0.0, c[2])] for h, t in ((0.46, 0), (0.34, 34), (0.34, -34)) if kind != "spear2h"],
         k.halo(rs * 2.3, 0.02 * big + 0.006, 3).turn(x=-10).move(0, y - 0.62 * big, 0) if room > 0.4 * big else None,
     ]
     return two, three, four, five
@@ -307,8 +341,8 @@ def bow_steps(k, kind, s):
         p, a = at(t)
         return piece.move(out, 0, 0).turn(z=a).move(*p)
     two = [
-        *[on(t, k.collar(r * 1.12, 0, 0.09 * big)) for t in (0.14, 0.62)],
-        on(0.07, k.gem(0.06 * big).turn(y=90), r * 1.1), on(0.9, k.gem(0.04 * big).turn(y=90), r * 0.75),
+        *[on(t, k.collar(r * 1.22, 0, 0.12 * big)) for t in (0.14, 0.38, 0.62)],
+        on(0.07, k.gem(0.09 * big).turn(y=90), r * 1.1), on(0.9, k.gem(0.06 * big).turn(y=90), r * 0.75),
     ]
     three = [
         on(0.24, k.spur(0.46 * big).turn(z=-50), r * 0.6), on(0.4, k.spur(0.36 * big).turn(z=-46), r * 0.5),
@@ -318,7 +352,7 @@ def bow_steps(k, kind, s):
         on(0.12, k.fan(3, 0.85 * big, 26, 84, 0.52, fat=1.1), r * 0.3), on(0.84, k.fan(3, 0.42 * big, 16, 66, 0.62), 0.0),
     ]
     five = [
-        *[on(t, k.shard(h * big), 0.3 * big) for t, h in ((0.5, 0.38), (0.66, 0.32), (0.8, 0.26))],
+        *[on(t, k.grown(h * big, 48), r * 0.4) for t, h in ((0.48, 0.44), (0.6, 0.38), (0.71, 0.32), (0.81, 0.26))],
         on(0.98, k.halo(0.17 * big, 0.02)),
     ]
     q = [[mirror(join(*x), "y")] for x in (two, three, four, five)]
@@ -341,10 +375,10 @@ def crossbow_steps(k, kind, s):
         p = v3(tx, f - 0.12 * big + (ty - f + 0.12 * big) * t ** 2, tz * t)
         return mirror(piece.move(*p), "z")
     two = [
-        k.gem(0.07 * big).turn(y=90).move(s["hi"][0] - 0.02 if "top" not in s else s["top"], f - 0.12, 0),
-        mirror(k.gem(0.075 * big).move(-0.02, f - 0.15 * big, z), "z"),
-        limb(0.42, k.collar(0.1 * big, 0, 0.09 * big).turn(x=80)), limb(0.8, k.collar(0.075 * big, 0, 0.07 * big).turn(x=64)),
-        mirror(k.gem(0.06 * big).move(-0.1 * big, butt + 0.12 * big, s.get("butt", 0.11 * big)), "z"),
+        k.gem(0.1 * big).turn(y=90).move(s["hi"][0] - 0.02 if "top" not in s else s["top"], f - 0.12, 0),
+        mirror(k.gem(0.1 * big).move(-0.02, f - 0.15 * big, z), "z"),
+        limb(0.42, k.collar(0.1 * big, 0, 0.1 * big).turn(x=80)), limb(0.8, k.collar(0.078 * big, 0, 0.08 * big).turn(x=64)),
+        mirror(k.gem(0.08 * big).move(-0.1 * big, butt + 0.12 * big, s.get("butt", 0.11 * big)), "z"),
     ]
     out = lambda l, a: k.spur(l).turn(y=-90).turn(x=a)
     three = [
@@ -358,7 +392,7 @@ def crossbow_steps(k, kind, s):
     ]
     five = [
         k.halo(0.3 * big, 0.03).move(0.05, f + 0.16 * big, 0), k.halo(0.2 * big, 0.022).move(0.05, f + 0.36 * big, 0),
-        limb(0.62, k.shard(0.34 * big).move(0, 0.34 * big, 0)), limb(0.92, k.shard(0.28 * big).move(0, 0.3 * big, 0)),
+        limb(0.38, k.grown(0.42 * big)), limb(0.62, k.grown(0.36 * big).turn(x=16)), limb(0.88, k.grown(0.3 * big).turn(x=30)),
     ]
     return two, three, four, five
 
@@ -390,7 +424,7 @@ def shield_steps(k, kind, s, m):
         return piece.turn(z=a - 90).move(x, y, face(x, y) if z is None else z)
     diag = s.get("corners", (45, 135, 225, 315))
     two = [
-        *[at(a, k.gem(0.085), 0.86) for a in diag], *[at(a, k.gem(0.055), 0.9) for a in (0, 90, 180, 270)],
+        *[at(a, k.gem(0.12), 0.84) for a in diag], *[at(a, k.gem(0.08), 0.88) for a in (0, 90, 180, 270)],
     ]
     three = [
         *[at(a + d, k.spur(0.4).scale(g, 1, 1) if g > 0 else mirror_only(k.spur(0.4)), 0.95, z=0.02) for a in diag for d, g in ((5, -1), (-5, 1))],
@@ -399,12 +433,13 @@ def shield_steps(k, kind, s, m):
     wing = lambda n, l: join(k.fan(n, l, 8, 66, 0.55), mirror_only(k.fan(n, l, 8, 66, 0.55)))
     four = [
         at(90, wing(3, 0.72), 0.93, z=0.03), at(270, wing(2, 0.5), 0.95, z=0.03),
-        at(0, wing(3, 0.55), 0.95, z=0.03), at(180, wing(3, 0.55), 0.95, z=0.03),
+        at(24, wing(3, 0.55), 0.95, z=0.03), at(156, wing(3, 0.55), 0.95, z=0.03),
     ]
     R = max(rim(a) for a in range(0, 360, 15))
+    wide, tall = (rim(0) + rim(180)) / 2, (rim(90) + rim(270)) / 2
     five = [
-        k.halo(R * 1.17, 0.045, 4, 30).turn(x=90).turn(z=30).move(cx, cy, 0.12),
-        *[at(a, k.shard(0.34), 1, 0.5, 0.1) for a in (22, 67, 112, 157, 202, 247, 292, 337)],
+        k.halo(1.0, 0.045, 4, 30, shard=0.3).turn(x=90).turn(z=30).scale(wide * 1.1, tall * 1.04, 1).move(cx, cy, 0.1),
+        *[at(a, k.grown(h), 0.95, z=0.05) for a, h in ((52, 0.4), (68, 0.46), (112, 0.46), (128, 0.4), (212, 0.36), (236, 0.42), (304, 0.42), (328, 0.36))],
         k.halo(R * 0.42, 0.026).turn(x=90).move(cx, cy, face(cx, cy) + 0.05),
     ]
     return [[join(*x).turn(y=90)] for x in (two, three, four, five)]
@@ -442,22 +477,23 @@ def round_steps(k, kind, s, m):
         c, q = abs(math.cos(math.radians(a))), abs(math.sin(math.radians(a)))
         x, z = radii(y_)
         return piece.move(x * z / max(1e-6, math.hypot(z * c, x * q)) + out, y_, 0).turn(y=a)
-    two = [at(a, k.gem(0.12 * big).turn(y=90)) for a in sides]
+    two = [at(a, k.gem(0.14 * big).turn(y=90)) for a in sides]
     three = [at(a, k.spur(0.42 * big).turn(z=-42), -0.02, y + 0.06 * big) for a in (*sides, *((60, 120, 240, 300) if kind == "quiver" else ()))]
     if kind == "quiver":
-        two += [at(a, k.gem(0.07).turn(y=90), -0.05, -1.0) for a in (90, 270)]
+        two += [at(a, k.gem(0.1).turn(y=90), -0.05, -1.0) for a in (90, 270)]
         three += [at(a, k.rune(0.24).turn(y=90), -0.02, q) for a in (90, 270) for q in (0.3, 0.02, -0.6)]
         four = [at(a, k.fan(3, 0.9, 14, 74, 0.52, fat=1.1), -0.04, y - 0.05) for a in (90, 270)] + [
             at(a, k.ribbon(0.8), 0.0, y - 0.1) for a in (75, 285) if k.m.get("cloth")]
         four += [at(a, k.spur(0.45).turn(z=-140), -0.06, -1.0) for a in (90, 270)]
-        five = [k.halo(0.52, 0.036).move(0, y + 0.22, 0), *[at(a, k.shard(0.36), 0.24, q) for a in (90, 270) for q in (0.2, -0.25, -0.7)]]
+        five = [k.halo(0.52, 0.036).move(0, y + 0.22, 0), *[at(a, k.grown(0.42, 44), -0.05, q) for a in (90, 270) for q in (0.2, -0.2, -0.6)]]
     else:
         three += [at(a + 36, k.rune(0.2 * big).turn(y=90), 0.0, y - 0.02) for a in sides]
         four = [at(a + 36, k.fan(2, 0.95 * big, 8, 48, 0.7), -0.02, y) for a in sides]
         top = float(hi[1])
+        top_near = top_at(m, 0.004, 0.003) or top
         R = max(rx, rz, 0.3 if kind == "orb" else 0.2) * 1.45
-        five = [k.halo(R, 0.026).turn(x=18).move(0, y + 0.45 * (top - y), 0), k.halo(R * 1.2, 0.02).turn(x=-24, z=12).move(0, y + 0.55 * (top - y), 0),
-                ring(k.shard(0.26).move(R * 0.75, top - 0.02, 0), 5, start=36), k.shard(0.3).move(0, top + 0.24, 0)]
+        five = [k.halo(R, 0.026, shard=0.26).turn(x=18).move(0, y + 0.45 * (top - y), 0), k.halo(R * 1.2, 0.02).turn(x=-24, z=12).move(0, y + 0.55 * (top - y), 0),
+                ring(k.grown(0.24, 30).move(0.05, top_near - 0.03, 0), 4, start=45), k.grown(0.36).move(0, top_near - 0.02, 0)]
     return two, three, four, five
 
 
@@ -465,14 +501,14 @@ def tome_steps(k, kind, s, m):
     lo, hi = s["lo"], s["hi"]
     W, H, z = s.get("w", 0.42), s.get("h", 0.53), s.get("face", 0.19)
     corners = [(x, y) for x in (-1, 1) for y in (-1, 1)]
-    two = [both(join(*[k.gem(0.05).move(x * (W - 0.07), y * (H - 0.07), z) for x, y in corners])),
-           *[k.gem(0.045).turn(y=-90).move(-W - z + 0.02, y, 0) for y in (-0.26, 0.26)]]
+    two = [both(join(*[k.gem(0.075).move(x * (W - 0.08), y * (H - 0.08), z) for x, y in corners])),
+           *[k.gem(0.06).turn(y=-90).move(-W - z + 0.02, y, 0) for y in (-0.26, 0.26)]]
     three = [*[k.spur(0.24).turn(z=-45 - (0 if x * y > 0 else 0)).scale(x, y, 1).move(x * (W - 0.04), y * (H - 0.04), 0.15 * q) for x, y in corners for q in (-1, 1)],
              both(join(k.rune(0.13).move(0, H - 0.1, z - 0.02), k.rune(0.13).move(0, -H + 0.1, z - 0.02)))]
     four = [*[k.fan(3, 0.5, 24, 82, 0.6).scale(x, 1, 1).move(x * (W - 0.02), H - 0.12, 0) for x in (-1, 1)],
             k.ribbon(0.5).move(0.12, -H + 0.04, 0) if k.m.get("cloth") else None]
-    five = [k.halo(0.86, 0.036).turn(x=90).move(0, 0, 0), *[k.shard(0.24).move(x * 0.3, H + 0.34 - 0.1 * abs(x), 0) for x in (-1, 0, 1)],
-            *[k.shard(0.22).move(x * 0.72, y, 0) for x in (-1, 1) for y in (-0.2, 0.2)]]
+    five = [k.halo(0.76, 0.036, shard=0.24).turn(x=90).move(0, 0, 0), *[k.grown(0.34 - 0.06 * abs(x), 16 * x).move(x * 0.2, H - 0.03, 0) for x in (-1, 0, 1)],
+            *[k.grown(0.24, 62 * x).move(x * (W - 0.02), y, 0) for x in (-1, 1) for y in (-0.2, 0.2)]]
     return two, three, four, five
 
 
