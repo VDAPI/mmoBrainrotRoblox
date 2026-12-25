@@ -79,7 +79,7 @@ MAPS = {
         'QueenNest', 'QueenTreasure', 'WyvernNests', 'ClawPillar_*', 'RoomTorch_*', 'WyvernSkeleton', 'ScorpionBurrows',
         'SandFall', 'CultHarnesses', 'Crack_*', 'Larder_*', 'ImpNest_*', 'SootPrints', 'ScorchedMaw', 'CrackedEgg', 'BlownSand',
         'WyvernRibs']),
-    # R02 (Duskwood). Left standing: the exit's frame of roots / the crypt's gate and its boss lintel, the ore veins
+    # R02 (Duskwood). Left standing: the exit's frame of roots / the crypt's boss lintel, the ore veins
     'duskwood_den': ('nora', 'den', [
         'Roots_*', 'HuntersBivouac', 'FeedingPit', 'GreatDen', 'DenBed_*', 'FallenTrunk', 'MoonChamber', 'MoonTrophies',
         'WetDen']),
@@ -87,7 +87,7 @@ MAPS = {
         'Dolmen', 'FreshOffering', 'RiteCircle', 'Menhir_*', 'CultRobes', 'BurialNiches', 'Coffin_*', 'GhoulHoles',
         'BarrowAltar', 'GhoulDen', 'FloodedCrypt', 'RoomTorch_*']),
     'duskwood_cave': ('krypta', 'crypt', [
-        'CryptMourners', 'HallPillar_*', 'PillarTorch_*', 'AisleSarcophagus_*', 'FamilyCandles',
+        'CryptGate', 'CryptMourners', 'HallPillar_*', 'PillarTorch_*', 'AisleSarcophagus_*', 'FamilyCandles',
         'EmptyNiche', 'DeadBier_*', 'GuardBanner', 'BarracksTorch', 'SoulWell', 'WellChains', 'SkullPyramid_*',
         'BoneChandelier', 'SpecterGallery', 'NobleStatue_*', 'GreenBasket_*', 'NecroProp_*', 'SummoningRunes',
         'SealKnights', 'CandlePath', 'MorvaneSeal', 'RoomTorch_*']),
@@ -157,6 +157,9 @@ BOXES = {
     # the group at the Well of Souls: the steps with the faces, the tomb, the two mourners
     'cave_crypt_soulshrine_01': [(-24, 7, -1, 24, 16, 14), (-12.5, -6.5, -1, 12.5, 7, 9)]
     + [(x - 5.6, -14, -1, x + 5.6, -2, 14) for x in (-34, 34)],
+    # the archive's wall and the scribe's stand; the leaves of the great door
+    'cave_crypt_archive_01': [(-21.5, -4.9, -1, 21.5, 0.6, 14), (-4.3, -8.4, -1, 4.3, -4.9, 7)],
+    'cave_crypt_greatdoor_01': [(-10.6, 0.4, -1, 10.6, 2, 14)],
     'cave_crypt_armory_01': [(-21.5, -2.2, -1, 21.5, 3, 14), (-20.5, -4.4, -1, -4.6, -2.2, 9), (4.6, -4.4, -1, 20.5, -2.2, 9)],
     # the Smugglers' Hideout: the quay, its jetty and the crane's staging are walked on (0.95 over the floor); the goods on
     # them, the lantern and mooring posts

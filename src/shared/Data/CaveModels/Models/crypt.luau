@@ -91,6 +91,70 @@ models.cave_crypt_aisle_02 = {
 		{ 8, -6.2, -1, 23, 6.2, 14 },
 	},
 } :: any
+models.cave_crypt_archive_01 = {
+	meshes = {
+		{
+			n = "cave_crypt_archive_01_dark__Slate",
+			part = "dark",
+			c = { 0, -4.3, 11.7 },
+			s = { 43.4, 11.6, 25.4 },
+			color = "#1C2226",
+			m = "Slate",
+		} :: any,
+		{
+			n = "cave_crypt_archive_01_dyed__Fabric",
+			part = "dyed",
+			c = { 0.37, -4.419, 10.979 },
+			s = { 39.298, 10.494, 19.958 },
+			color = "#2F5450",
+			m = "Fabric",
+		} :: any,
+		{
+			n = "cave_crypt_archive_01_flame__Neon",
+			part = "flame",
+			c = { 0.025, -7.45, 9.06 },
+			s = { 12.75, 0.84, 1.88 },
+			color = "#FF8A2C",
+			m = "Neon",
+		} :: any,
+		{
+			n = "cave_crypt_archive_01_leather__Fabric",
+			part = "leather",
+			c = { 0.674, -4.384, 10.691 },
+			s = { 38.72, 10.409, 20.24 },
+			color = "#5E3A28",
+			m = "Fabric",
+		} :: any,
+		{
+			n = "cave_crypt_archive_01_oldwood__Wood",
+			part = "oldwood",
+			c = { 0.04, -5.019, 10.826 },
+			s = { 41.96, 11.638, 21.769 },
+			color = "#4A3729",
+			m = "Wood",
+		} :: any,
+		{
+			n = "cave_crypt_archive_01_pale__Limestone",
+			part = "pale",
+			c = { 0, -4.681, 12.698 },
+			s = { 44, 11.761, 25.228 },
+			color = "#8F8A78",
+			m = "Limestone",
+		} :: any,
+		{
+			n = "cave_crypt_archive_01_stone__Slate",
+			part = "stone",
+			c = { 0.025, -3.45, 13.05 },
+			s = { 43.05, 8.9, 25.1 },
+			color = "#5F6C74",
+			m = "Slate",
+		} :: any,
+	},
+	collide = {
+		{ -21.5, -4.9, -1, 21.5, 0.6, 14 },
+		{ -4.3, -8.4, -1, 4.3, -4.9, 7 },
+	},
+} :: any
 models.cave_crypt_armory_01 = {
 	meshes = {
 		{
@@ -583,8 +647,8 @@ models.cave_crypt_gallery_01 = {
 		{
 			n = "cave_crypt_gallery_01_dark__Slate",
 			part = "dark",
-			c = { 0, -2.7, 13.75 },
-			s = { 37, 6.6, 29.5 },
+			c = { 0, -2.8, 13.75 },
+			s = { 37, 6.4, 29.5 },
 			color = "#39444B",
 			m = "Slate",
 		} :: any,
@@ -606,11 +670,12 @@ models.cave_crypt_gallery_01 = {
 		} :: any,
 	},
 	collide = {
-		{ -13.594, -3, -1, 13.9, -0.5, 13.933 },
-		{ 3.909, -5.5, -1, 13.9, -3, 13.6 },
-		{ -13.592, -5.5, -1, -3.603, -3, 13.6 },
-		{ -18.6, -5.5, -1, -16.103, 0.6, 13.998 },
-		{ 16.4, -5.5, -1, 18.9, -0.5, 13.995 },
+		{ -13.594, -5.5, -1, -3.603, -0.5, 13.933 },
+		{ 8.9, -5.483, -1, 13.9, -0.5, 13.933 },
+		{ -3.6, -3, -1, 3.893, -0.5, 13.933 },
+		{ -18.6, -5.5, -1, -16.103, -0.5, 13.933 },
+		{ 16.4, -5.5, -1, 18.9, -3.003, 13.995 },
+		{ 3.909, -5.5, -1, 6.394, -3.003, 13.6 },
 		{ -1.1, -5.483, -1, 1.393, -3, 13.6 },
 	},
 } :: any
@@ -648,6 +713,21 @@ models.cave_crypt_gateway_01 = {
 		{ -14.28, 1.01, -1, -10.058, 2.5, 13.998 },
 	},
 } :: any
+models.cave_crypt_greatdoor_01 = {
+	meshes = {
+		{
+			n = "cave_crypt_greatdoor_01_dark__Slate",
+			part = "dark",
+			c = { 0, 1.2, 11.05 },
+			s = { 21.2, 1.6, 22.1 },
+			color = "#39444B",
+			m = "Slate",
+		} :: any,
+	},
+	collide = {
+		{ -10.6, 0.4, -1, 10.6, 2, 14 },
+	},
+} :: any
 models.cave_crypt_kingbay_01 = {
 	meshes = {
 		{
@@ -661,16 +741,16 @@ models.cave_crypt_kingbay_01 = {
 		{
 			n = "cave_crypt_kingbay_01_flame__Neon",
 			part = "flame",
-			c = { -1.273, -5.615, 4.102 },
-			s = { 17.63, 3.681, 3.318 },
+			c = { -1.273, -5.615, 4.219 },
+			s = { 17.63, 3.681, 3.084 },
 			color = "#FFA845",
 			m = "Neon",
 		} :: any,
 		{
 			n = "cave_crypt_kingbay_01_pale__Limestone",
 			part = "pale",
-			c = { 0, 2.55, 24.643 },
-			s = { 39.4, 18.3, 41.765 },
+			c = { 0, 2.75, 24.643 },
+			s = { 39.4, 17.9, 41.765 },
 			color = "#93A1A4",
 			m = "Limestone",
 		} :: any,
@@ -685,8 +765,8 @@ models.cave_crypt_kingbay_01 = {
 		{
 			n = "cave_crypt_kingbay_01_wax__SmoothPlastic",
 			part = "wax",
-			c = { -1.323, -5.615, 3.03 },
-			s = { 18.23, 4.12, 3.461 },
+			c = { -1.29, -5.615, 3.03 },
+			s = { 18.162, 4.12, 3.461 },
 			color = "#CDBD98",
 			m = "SmoothPlastic",
 		} :: any,
@@ -757,16 +837,16 @@ models.cave_crypt_library_01 = {
 		{
 			n = "cave_crypt_library_01_flame__Neon",
 			part = "flame",
-			c = { 13.581, -0.689, 5.887 },
-			s = { 1.796, 1.309, 1.53 },
+			c = { 13.886, -0.689, 6.026 },
+			s = { 1.184, 1.309, 1.253 },
 			color = "#FFA845",
 			m = "Neon",
 		} :: any,
 		{
 			n = "cave_crypt_library_01_leather__Fabric",
 			part = "leather",
-			c = { 0.316, -0.152, 8.489 },
-			s = { 25.422, 2.193, 15.875 },
+			c = { 0.078, -0.152, 8.489 },
+			s = { 24.946, 2.193, 15.875 },
 			color = "#4B3227",
 			m = "Fabric",
 		} :: any,
@@ -781,8 +861,8 @@ models.cave_crypt_library_01 = {
 		{
 			n = "cave_crypt_library_01_wax__SmoothPlastic",
 			part = "wax",
-			c = { 13.569, -0.73, 4.876 },
-			s = { 1.973, 1.565, 1.552 },
+			c = { 13.89, -0.751, 4.876 },
+			s = { 1.332, 1.522, 1.552 },
 			color = "#CDBD98",
 			m = "SmoothPlastic",
 		} :: any,
@@ -802,8 +882,8 @@ models.cave_crypt_loculi_01 = {
 		{
 			n = "cave_crypt_loculi_01_dark__Slate",
 			part = "dark",
-			c = { 0, 0.4, 8.5 },
-			s = { 29.4, 4.4, 19 },
+			c = { 0, 0.4, 8.2 },
+			s = { 29.4, 4.4, 18.4 },
 			color = "#39444B",
 			m = "Slate",
 		} :: any,
