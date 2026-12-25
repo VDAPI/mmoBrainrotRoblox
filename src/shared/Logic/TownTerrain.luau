@@ -605,7 +605,7 @@ local function wornAt(x: number, z: number): boolean
 		if d < WAY_OUT + WAY_FADE + 6 then
 			local over = math.clamp((d - WAY_OUT) / WAY_FADE, 0, 1)
 			local n = TerrainLayers.hash(x // 4, z // 4, 40)
-			return d > 20 and n > 0.92 - over * 0.8
+			return d > 20 and n > 0.85 - over * 0.75
 		end
 	end
 	return false

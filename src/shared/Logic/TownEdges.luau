@@ -19,8 +19,10 @@ local TownEdges = {}
 
 TownEdges.GAP = { 6, 18 } -- studs between two clumps of a run ...
 TownEdges.BREAK = { 28, 60 } -- ... and now and then a stretch without any
-TownEdges.OUT_GAP = { 2.2, 3.4 } -- on the ways out of the gates, the first sight of the city: groups close together ...
-TownEdges.OUT_BREAK = { 6.5, 12 } -- ... with short breaks
+-- On the ways out of the gates, the first sight of the city, they stand in heaps scattered across the edge:
+TownEdges.OUT_STEP = { 6.5, 11 } -- studs between the middles of two heaps
+TownEdges.OUT_REACH = { along = 2.4, onto = -1, off = 3.6 } -- how far a clump lies from the heap's middle on the edge
+TownEdges.OUT_APART = 1.5 -- the least between two clumps of a heap
 TownEdges.HALF = 2.4 -- half a clump's length along the edge
 TownEdges.LEVEL = 0.4 -- the most the ground varies under it
 
@@ -107,7 +109,41 @@ function TownEdges.place(city: any): { { Clump } }
 		for _, side in { 1, -1 } do
 			local rng = Rng.new(Rng.seedOf(`edge:{street.id}:{side}`))
 			local run: { Clump } = {}
-			local wait, last, left = Rng.float(rng, 2, 12), "", 3
+			local wait, last = Rng.float(rng, 2, if street.out then 5 else 12), ""
+			local function put(x: number, z: number, nx: number, nz: number, askew: number)
+				local kind = if last == "B" or Rng.chance(rng, 0.7)
+					then (if Rng.chance(rng, 0.6) then "A" else "C")
+					else "B"
+				last = kind
+				-- the stones (front, local -Z) to the paving, a little askew
+				local rot = math.deg(math.atan2(nx, nz)) + Rng.float(rng, -askew, askew)
+				table.insert(run, {
+					kind = kind,
+					x = round1(x),
+					z = round1(z),
+					rot = math.floor(rot + 0.5) % 360,
+				})
+			end
+			-- a heap round (x, z) on the edge: 2-4 clumps where they fit
+			local function heap(x: number, z: number, nx: number, nz: number)
+				local reach = TownEdges.OUT_REACH
+				local from, want = #run, Rng.int(rng, 2, 4)
+				for _ = 1, 24 do
+					if #run - from >= want then
+						break
+					end
+					local along = Rng.float(rng, -reach.along, reach.along)
+					local off = Rng.float(rng, reach.onto, reach.off)
+					local cx, cz = x - nz * along + nx * off, z + nx * along + nz * off
+					local free = true
+					for k = from + 1, #run do
+						free = free and (run[k].x - cx) ^ 2 + (run[k].z - cz) ^ 2 >= TownEdges.OUT_APART ^ 2
+					end
+					if free and fits(cx, cz, nx, nz, true) then
+						put(cx, cz, nx, nz, 40)
+					end
+				end
+			end
 			for i = 1, #street.pts - 1 do
 				local a, b = street.pts[i], street.pts[i + 1]
 				local dx, dz = b[1] - a[1], b[2] - a[2]
@@ -118,37 +154,24 @@ function TownEdges.place(city: any): { { Clump } }
 				dx, dz = dx / len, dz / len
 				local nx, nz = -dz * side, dx * side
 				while wait <= len do
-					local off = street.w / 2
-						+ (if street.out then Rng.float(rng, -1.2, 1.8) else Rng.float(rng, -0.1, 0.35))
-					local x = a[1] + dx * wait + nx * off
-					local z = a[2] + dz * wait + nz * off
-					if fits(x, z, nx, nz, street.out) then
-						local kind = if last == "B" or Rng.chance(rng, 0.7)
-							then (if Rng.chance(rng, 0.6) then "A" else "C")
-							else "B"
-						last = kind
-						-- the stones (front, local -Z) to the paving, a little askew
-						local rot = math.deg(math.atan2(nx, nz)) + Rng.float(rng, -9, 9)
-						table.insert(run, {
-							kind = kind,
-							x = round1(x),
-							z = round1(z),
-							rot = math.floor(rot + 0.5) % 360,
-						})
-						if street.out then
-							left -= 1
-							local gap = if left <= 0 then TownEdges.OUT_BREAK else TownEdges.OUT_GAP
-							if left <= 0 then
-								left = Rng.int(rng, 2, 4)
-							end
-							wait += Rng.float(rng, gap[1], gap[2])
-						elseif Rng.chance(rng, 0.35) then
+					local x, z = a[1] + dx * wait, a[2] + dz * wait
+					local half = street.w / 2
+					if street.out then
+						heap(x + nx * half, z + nz * half, nx, nz)
+						wait += Rng.float(rng, TownEdges.OUT_STEP[1], TownEdges.OUT_STEP[2])
+						continue
+					end
+					local off = half + Rng.float(rng, -0.1, 0.35)
+					x, z = x + nx * off, z + nz * off
+					if fits(x, z, nx, nz, false) then
+						put(x, z, nx, nz, 9)
+						if Rng.chance(rng, 0.35) then
 							wait += Rng.float(rng, TownEdges.BREAK[1], TownEdges.BREAK[2])
 						else
 							wait += Rng.float(rng, TownEdges.GAP[1], TownEdges.GAP[2])
 						end
 					else
-						wait += if street.out then 1 else 2
+						wait += 2
 					end
 				end
 				wait -= len
