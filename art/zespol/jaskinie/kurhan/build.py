@@ -4,7 +4,12 @@
 import math, os, random, sys
 import bpy, bmesh
 from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
+import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '../../miasto/okna'))
+from odwroc import closed  # noqa: E402
+from sprawdz_belki import judge, pieces  # noqa: E402
 pi = math.pi
 # colour: hex, Roblox material, glow (Neon), alpha
 C = {
@@ -927,13 +932,13 @@ def charms():
     for x, w in ((-4.4, -1), (2.2, 1)):
         tube('rope', [(x, 0, -1.4), (x + w * 1.4, -.6, -2.6), (x + w * 2.0, -.4, -4.6)], [.36, .24, .03], 4, False)
     for k, (x, y, L) in enumerate(((-3.6, .4, 9), (-1.6, -.8, 13), (.6, .7, 7.6), (2.4, -.5, 11), (4.2, .5, 8.4))):
-        tube('rope', [(x, y * .4, -1.4), (x + .1, y, -L * .5), (x, y, -L)], .12, 3, False, caps=False); ball('rope', (x, y * .2, -1.9), (.36, .95, .85), 5, 3, smooth=False)
+        tube('bone', [(x, y * .4, -1.4), (x + .1, y, -L * .5), (x, y, -L)], .17, 4, False); ball('rope', (x, y * .2, -1.9), (.36, .95, .85), 5, 3, smooth=False)
         for i in range(int((L - 2.4) / 2.0)):
             z = -L + i * 2.0; kind = (i + k) % 3
             if i == 0 and k in (1, 3):
                 tube('bone', curve([(x, y, z + .5), (x + .2, y, z - .6), (x + .16, y, z - 1.9), (x - .2, y, z - 3.3)], 2), [.3, .52, .58, .5, .36, .2, .02], 6, False)  # a great claw
             elif kind == 0:
-                [tube('bone', [(x + g * .12, y, z + .5), (x + g * .5, y, z - .1), (x + g * .42, y, z - .8)], [.1, .2, .02], 5, False) for g in (-1, 1)]  # a pair of teeth, never a bar across the cord
+                g = (-1) ** (i + k); tube('bone', [(x, y, z + .55), (x + g * .42, y - .1, z + .1), (x + g * .5, y - .1, z - 1.0)], [.16, .3, .02], 5, False)  # one tooth, to the left or to the right: never a pair, an arrow or a bar across the cord
             elif kind == 1:
                 tube('bone', [(x, y, z + .5), (x + .15, y, z), (x - .1, y, z - .8)], [.24, .2, .02], 5, False)
             else:
@@ -993,20 +998,192 @@ def reeds():
         a = 2.2 + k * .22; x, y = math.cos(a) * 3.9, math.sin(a) * 3.3; tube('reed', [(x, y, -1), (x * 1.03, y * 1.05, 2.4), (x * 1.15, y * 1.2, r.uniform(4, 6.4))], [.13, .1, .02], 3, False)
 
 
-def rib_arch(h, R, K=1 / math.cos(pi / 8), end=1.5):
+def rib_arch(h, R, K=1 / math.cos(pi / 8), end=1.5, shaft=False):
     """one corbelled rib of a vault (Logic/CaveTerrain `corbel`: middle h, apothem R): stones under every step of the drawn
-    ceiling along a corner of the octagon (K = 1: straight across a hall), from the wall up to the middle (front = the middle)"""
+    ceiling along a corner of the octagon (K = 1: straight across a hall), from the wall up to the middle (front = the middle);
+    shaft: a half-pillar of stacked stones carries the foot from the floor (no rib ends in the air)"""
     r = random.Random(47); d = 0; k = 0
     H = lambda d: h * .55 + math.floor(h * .45 * min(1, d / R) / 4 + .5) * 4
     z = H(.2) - 3.2
-    for i, f in enumerate((5.2, 4.0, 2.8, 1.7)):  # the corbel under its foot: four steps, 4 deep in the wall
+    for i, f in enumerate((5.2, 4.6, 4.1, 3.7) if shaft else (5.2, 4.0, 2.8, 1.7)):  # the corbel under its foot: four steps, 4 deep in the wall
         stone('stone_l' if i % 2 else 'stone', (0, (4 - f * K) / 2, z - i * 2.1 - 1.05), (5.6 - i * .55, 4 + f * K, 2.05), r)
+    if shaft:
+        top = z - 8.35; n = 8; q = random.Random(61)
+        for i in range(n):
+            g = (i + .5) / n; w = 4.1 + .7 * (i % 2) + (1.3 if i == 0 else 0); f = 3.5 + .3 * (i % 2) + (.8 if i == 0 else 0); a, b = -1.5 + (top + 1.5) * i / n, -1.5 + (top + 1.5) * (i + 1) / n
+            stone('stone', (0, (3 - f) / 2, (a + b) / 2), (w, 3 + f, b - a - .1), q)
     while d < R - end:
         L = r.uniform(3.4, 4.6); w = 5.6 - d * .03; z = H(d + .2); up = H(d + L + .4) - z
         stone('stone' if k % 3 else 'stone_d', (0, -(d + L / 2) * K, z - .9 + r.uniform(-.2, .2)), (w + r.uniform(-.5, .5), L * K - .12, 5), r)
         if up > 1:  # the riser of the step
             stone('stone', (0, -(d + L + .6) * K, z + up / 2 - .6), (w + .8, 3.2, up + 3.6), r, cut=.06)
         d += L; k += 1
+
+
+# ------------------------------------------------------------------------------------ R09: the other side of the rooms
+def ladder(a, b, w=1.1, m='wood', n=6):
+    """two poles and rungs that stay between them"""
+    a, b = Vector(a), Vector(b); u = (b - a).cross(Vector((0, 1, 0))); u = u.normalized() if u.length > .1 else Vector((1, 0, 0)); u = Vector((1, 0, 0)) if abs(u.x) > .7 else u
+    for e in (-1, 1):
+        tube(m, [a + u * w * e, b + u * w * e], .2, 4, False)
+    for k in range(n):
+        c = a.lerp(b, (k + .6) / n); tube(m, [c - u * w, c + u * w], .14, 4, False, caps=False)
+
+
+def pot(c, s, M=None, full=True):
+    """a clay pot of the cult's paint: it glows by itself"""
+    q = at(*c, s=s); q = M @ q if M else q
+    lathe('wood', [(.62, 0), (.95, .5), (1.0, 1.1), (.82, 1.5), (.95, 1.75), (.74, 1.75), (.7, 1.45)], 7, q, False)
+    if full:
+        cyl('sign', (0, 0, 1.36), .74, .1, 7, M=q)
+
+
+def sign_slab():
+    """where the cult paints its signs: a raw slab stood up by the way in, 18 wide and 28 high; the eye is done, half of the crown is
+    still chalk; the painters' trestle with a ladder and pots of glowing paint, chips and wedges round its foot"""
+    r = random.Random(77); tilt = lambda z: -2.4 + z * .055
+    O = [(-8.8, -3), (-9.4, 6), (-9.0, 15), (-8.2, 22.5), (-5.2, 26.6), (-1.0, 28.4), (3.6, 27.2), (7.4, 23.4), (8.9, 16), (9.3, 7), (8.6, -3)]
+    hull('stone', [(x * .93, tilt(z), z * .985) for x, z in O] + [(x, tilt(z) + 1.0, z) for x, z in O] + [(x * .9, tilt(z) + 4.6, z * .97) for x, z in O])
+    M = at(0, tilt(12.2) - .1, 12.2, rx=-3.1, s=3.0); n = 10  # the eye, its paint still running
+    for g in (-1, 1):
+        tube('sign', [M @ Vector((-1.75 + 3.5 * i / n, 0, g * .98 * math.sin(pi * i / n))) for i in range(n + 1)], .34, 4, False)
+    ball('sign', (0, 0, 0), (.42, .12, .7), 7, 3, M, False)
+    C_ = [(-1.55, -.8), (-1.75, .75), (-.85, .05), (0, 1.25), (.85, .05), (1.75, .75), (1.55, -.8)]; M = at(0, tilt(20.4) - .1, 20.4, rx=-3.1, s=3.0)
+    P = [M @ Vector((x, 0, z)) for x, z in C_]
+    tube('sign', P[:4] + [P[3].lerp(P[4], .35)], .33, 4, False); tube('sign', [P[0], P[0].lerp(P[6], .42)], .33, 4, False)
+    tube('chalk', [P[3].lerp(P[4], .35)] + P[4:] + [P[0].lerp(P[6], .42)], .2, 4, False, caps=False)
+    for x, z, L in ((-3.6, 9.7, 2.6), (-1.0, 9.3, 1.5), (2.7, 9.9, 3.3), (-4.6, 17.6, 2.2), (-2.4, 17.7, 1.3)):
+        tube('sign', [(x, tilt(z) - .06, z), (x + .05, tilt(z - L * .6) - .06, z - L * .6), (x, tilt(z - L) - .1, z - L)], [.16, .1, .19], 4, False)
+    for k in range(9):  # chips of the slab, wedges under it
+        a = r.uniform(3.3, 6.1); d = r.uniform(5, 9.6); s = r.uniform(.5, 1.25); rock('stone', (math.cos(a) * d * 1.15, math.sin(a) * d * .7 - 1.4, .05), (s * 1.2, s, s * .6), 300 + k, 8)
+    for x in (-7.4, 7.6):
+        rock('stone', (x, -2.6, .3), (2.6, 1.9, 1.7), int(x) + 330, 10)
+
+
+def trestle():
+    """the painters' deck before `sign_slab` (same origin): splayed legs, nothing over the deck, a ladder, pots of glowing paint"""
+    r = random.Random(78)
+    # the deck
+    D = 7.4
+    for k in range(4):
+        box('wood_l', (r.uniform(-.3, .3), -7.6 + k * 1.16, D), (15.4 + (k % 2) * .7, 1.08, .42), rot=(0, 0, r.uniform(-1, 1)))
+    for x in (-6.2, 0, 6.2):
+        box('wood', (x, -5.9, D - .5), (.7, 4.7, .6))
+        for y, e in ((-7.7, -1.1), (-4.3, .6)):
+            tube('wood', [(x + (.5 if x < 0 else -.5), y, D - .4), (x + (-.4 if x < 0 else .4), y + e * .8, -1)], .36, 5, False)
+    ladder((9.8, -9.6, -.6), (7.0, -7.2, 9.0), 1.05)
+    pot((-5.6, -6.5, D + .2), 1.25); pot((-3.3, -5.4, D + .2), .95); pot((4.6, -6.4, D + .2), 1.1)
+    tube('wood', [(-1.7, -7.0, D + .35), (1.6, -6.2, D + .5)], .13, 4, False); ball('sign', (1.9, -6.13, D + .5), (.5, .26, .26), 5, 3)
+    for x, z in ((-5.9, 5.6), (4.8, 5.9)):  # paint over the edge of the deck
+        tube('sign', [(x, -8.2, D + .22), (x, -8.24, D - .3), (x + .05, -8.22, z)], [.24, .16, .12], 4, False)
+    pot((-10.8, -4.4, -.1), 1.9); pot((-8.7, -6.8, -.1), 1.3, None, False)
+
+
+def sledge():
+    """the next slab on its way to the painters: it lies on a sledge over round logs, ropes on it, levers and wedges, a lantern (24 long)"""
+    r = random.Random(79); q = at(0, 0, 3.0, ry=9, rz=0)
+    hull('stone', [(x, y * w, z) for x, w, h in ((-11.8, 1.3, 2.4), (-9.2, 3.1, 3.5), (-2, 3.9, 4.5), (5.4, 4.1, 4.1), (9.6, 3.4, 3.5), (10.9, 2.3, 2.8)) for y, z in ((-.9, .1), (.9, .1), (-1, h * .5), (1, h * .45), (-.62, h), (.7, h * .94))], q)
+    for y in (-2.7, 2.7):
+        tube('wood_l', [q @ Vector(v) for v in ((-12.6, y, .7), (-11, y, -.35), (10.8, y, -.35))], .55, 5, False)
+    for x, h in ((-8.6, .95), (-3.4, 1.05), (2.2, 1.0), (7.6, 1.15)):
+        tube('wood', [(x, -5.2 + r.uniform(-.4, .4), h - .1), (x + r.uniform(-.4, .4), 5.0, h - .1)], 1.0, 7, False)
+    for x, k, h in ((-5.4, .87, 4.2), (4.6, 1, 4.35)):  # ropes round the slab
+        P = [(x, -4.1 * k, -.2), (x + .1, -4.2 * k, 2.0), (x, -2.6 * k, h), (x - .1, 2.9 * k, h - .2), (x, 4.2 * k, 1.8), (x, 4.0 * k, -.2)]; tube('rope', [q @ Vector(v) for v in P], .24, 5, False)
+    tube('rope', [(-12.4, -2.7, 4.2), (-14.6, -3.4, .9), (-17.4, -2.6, .25), (-18.6, -4.4, .22), (-16.4, -5.6, .25), (-14.8, -4.6, .3)], .24, 5, False)
+    tube('wood', [(9.0, -8.4, 5.6), (7.6, -3.6, 1.6), (7.2, -2.2, .7)], [.26, .34, .3], 5, False); rock('stone', (7.8, -4.8, .2), (1.4, 1.1, 1.2), 341, 9)
+    rock('stone', (-12.4, 3.6, .2), (2.2, 1.8, 1.6), 343, 10); rock('stone', (12.2, 1.6, .1), (1.9, 2.2, 1.8), 344, 10)
+    L = q @ at(-1.0, -1.0, 4.35); cyl('warm', (0, 0, .35), .6, 1.4, 6, .52, L); cyl('wood', (0, 0, 0), .9, .35, 6, .75, L); cyl('wood', (0, 0, 1.75), .9, .65, 6, .14, L)
+    for k in range(3):
+        a = 2 * pi * k / 3 + .4; box('wood', (math.cos(a) * .7, math.sin(a) * .7, 1.05), (.14, .14, 1.4), L)
+    tube('wood', [L @ Vector((math.cos(a) * .6, 0, 2.35 + math.sin(a) * .6)) for a in [pi * i / 5 for i in range(6)]], .08, 4, False)
+    M = q @ at(2.4, -.8, 4.3, rz=24); tube('wood_l', [M @ Vector(v) for v in ((-1.4, 0, .2), (1.4, 0, .2))], .2, 5, False); box('wood', (1.4, 0, .4), (.8, 1.5, .8), M)  # a mallet
+
+
+def finger(p, L, A, R, side=0, stump=False, seed=0):
+    """a stone finger from p: three joints, A = how far each leans out to the hall (deg from upright); R its radius"""
+    q = random.Random(seed); c = Vector(p); P, W = [c - Vector((0, 0, 1.6))], [R * 1.02]
+    for i, (a, k) in enumerate(zip(A, (.42, .32, .26))):
+        if stump and i == 2:
+            break
+        d = Vector((math.sin(math.radians(side)), -math.sin(math.radians(a)), math.cos(math.radians(a)))).normalized() * L * k
+        P += [c + d * .12, c + d * .5, c + d * .9]; W += [R * (1.1 - .1 * i), R * (.96 - .1 * i), R * (1.04 - .1 * i)]; c = c + d
+    if not stump:
+        P.append(c + d * .06); W.append(R * .42)
+    tube('kingh', P, W, 8, False)
+    for i in (3, 6) if not stump else (3,):  # the dark crease of a joint, inside the bend
+        a, b = P[i], P[i + 1]; m = (a + b) / 2; t = (b - a).normalized(); n = Vector((1, 0, 0)).cross(t); n = n if n.y < 0 else -n; w = W[i] * 1.02
+        tube('kingh_d', [m + Vector((math.sin(g) * w, 0, 0)) + n * math.cos(g) * w for g in (-.9, -.45, 0, .45, .9)], .13, 4, False)
+    return P, W
+
+
+def hand():
+    """the forgotten king is longer than his hall: across from his head the cult has dug his hand out of the far wall. A great open
+    hand of the head's pale stone, its fingers bent, one of them broken off and laid on logs; the burst dry-stone wall round it, a digging
+    trestle with a ladder and a lantern (46 wide, 32 high)"""
+    r = random.Random(88)
+    edge = lambda z: 11.8 + 2.0 * math.sin(z * .55) - z * .06
+    courses(43, 21, lambda t: 3.2, 89, lambda x, z: abs(x + .6) < edge(z) or z > 21.5 - 2.4 * abs(math.sin(x * .31)) - (3 if abs(x) < 15 else 0), hs=(2.1, 3.0), ls=(3.4, 6.2), depth=3.2)
+    O = [(-14, -2), (-13.6, 9), (-14.6, 17), (-11, 25), (-4, 30.5), (4, 31.5), (11, 27), (14.2, 18), (13.4, 8), (14, -2)]
+    hull('gap', [(x, 5.0, z) for x, z in O] + [(x * .96, 6.4, z) for x, z in O])
+    T = at(0, 0, 0, ry=5); o = {k: len(v[0]) for k, v in G.items()}
+    # the palm: rings from the wrist up, a hollow in front
+    n = 14; S = [(-3, .4, 5.6, 3.7, 2.4), (3.4, .2, 5.1, 3.4, 2.2), (6.6, 0, 5.6, 3.5, 2.1), (10, -.3, 7.0, 3.4, 1.9), (14, -.1, 7.9, 3.1, 1.7), (18, .1, 8.0, 2.7, 1.5), (20, .1, 7.2, 1.9, 1.5)]; vs = []
+    for z, x, a, b, y in S:
+        for j in range(n):
+            t = 2 * pi * j / n; c, s = math.cos(t), math.sin(t); k = (abs(c) ** 2.6 + abs(s) ** 2.6) ** (-1 / 2.6); py = y + s * k * b
+            if s < -.75 and 8 < z < 17:
+                py += 1.0
+            vs.append((x + c * k * a, py, z))
+    add('kingh', vs, [(i * n + j, i * n + (j + 1) % n, i * n + n + (j + 1) % n, i * n + n + j) for i in range(len(S) - 1) for j in range(n)] + [tuple(range((len(S) - 1) * n, len(S) * n))])
+    ball('kingh', (-4.3, -.1, 9.6), (3.3, 2.0, 4.8), 8, 5, None, False, rz=0); ball('kingh', (4.9, .1, 9.4), (2.6, 1.7, 5.0), 8, 5, None, False)
+    for x in (-5.8, -1.9, 2.1, 5.9):  # the pads under the fingers
+        ball('kingh', (x, -.6, 17.6), (2.05, 1.3, 1.7), 7, 4, None, False)
+    F = [finger((-5.9, 1.2, 19), 11.5, (14, 38, 66), 1.85, -7, seed=1), finger((-1.9, 1.2, 19.6), 13.4, (5, 24, 48), 1.95, -1, seed=2), finger((2.1, 1.2, 19.4), 12.4, (12, 30, 0), 1.9, 4, True, 3), finger((6.0, 1.3, 18.4), 10.4, (16, 40, 70), 1.65, 9, seed=4)]
+    rock('kingh_d', F[2][0][-1], (1.7, 1.7, .7), 5, 9)  # the break
+    tube('kingh', [(-5.4, .4, 7.4), (-8.6, -1.0, 11.2), (-11.2, -1.9, 14.0), (-12.4, -2.5, 16.2), (-13.0, -3.1, 19.2), (-12.6, -3.7, 21.6)], [2.6, 2.4, 2.15, 1.75, 1.85, .8], 8, False)
+    for p in ([(-6.6, -1.7, 15.0), (-2.6, -1.0, 13.6), (1.8, -.9, 13.9), (4.6, -1.0, 14.8)], [(-6.0, -2.0, 13.2), (-1.4, -1.0, 11.8), (1.2, -1.2, 8.6), (1.6, -1.5, 5.6)]):  # the lines of the hand
+        tube('kingh_d', p, [.04, .26, .24, .04], 4, False)
+    R_ = at(-2.0, .2, 23.4, rx=14, ry=1); lathe('kingh_d', [(1.95, -.75), (2.4, -.7), (2.4, .7), (1.95, .75)], 10, R_, False)  # his ring
+    hull('kingh_d', [(math.cos(a) * w, y, math.sin(a) * w * .92) for a in [pi * (i + .5) / 4 for i in range(8)] for y, w in ((-1.9, 1.75), (-2.6, 1.45))], R_); mark('crown', R_ @ at(0, -2.64, -.1, s=.66), 'vein', .17)
+    # the violet of his veins, up the wrist as in the head
+    for p, w in (([(3.4, -1.4, -.4), (2.8, -1.7, 3.0), (3.9, -1.8, 5.6), (3.0, -1.8, 8.6), (4.6, -1.5, 11.8), (4.0, -1.0, 15.0), (5.8, -1.5, 18.4)], .27), ([(-3.4, -1.3, -.4), (-2.6, -1.6, 3.2), (-4.2, -2.1, 7.6), (-6.4, -2.0, 10.4), (-9.4, -3.2, 13.2)], .24)):
+        tube('vein', p, [w] * (len(p) - 1) + [.04], 4, False)
+    for p in ([(-7.0, -1.9, 9.0), (-5.6, -2.05, 9.9), (-4.8, -2.2, 8.6), (-3.4, -2.0, 8.9)], [(6.6, -1.2, 11.4), (5.4, -1.75, 10.6), (5.0, -1.7, 9.0)], [(-2.6, -1.6, 5.0), (-1.2, -1.75, 4.2), (.4, -1.75, 4.8), (1.4, -1.7, 3.8)]):  # cracks
+        tube('kingh_d', p, [.03] + [.2] * (len(p) - 2) + [.03], 4, False)
+    for k, v in G.items():
+        if k in ('kingh', 'kingh_d', 'vein'):
+            for i in range(o.get(k, 0), len(v[0])):
+                v[0][i] = T @ v[0][i]
+    # the broken finger on two logs, a rope round it
+    P = [Vector(p) for p in ((-20.4, .2, 2.7), (-18.4, -.5, 2.8), (-15.2, -1.5, 2.9), (-12.6, -2.2, 2.6))]; tube('kingh', P, [1.75, 1.6, 1.75, .7], 8, False); rock('kingh_d', (-20.5, .25, 2.7), (.6, 1.5, 1.5), 6, 9)
+    # rubble at the wrist
+    for x, y, a, b, c in ((-8.6, -.6, 3.6, 2.4, 3.2), (-4.6, -2.0, 2.8, 1.6, 1.7), (7.4, -.4, 3.8, 2.4, 3.8), (3.4, -2.2, 2.6, 1.4, 1.5), (-12.0, 1.6, 3, 2.2, 3.4), (11.4, 1.8, 3, 2, 4.2)):
+        rock('stone', (x, y, .1), (a, b, c), int(x * 7) + 400, 10)
+    for k in range(6):
+        x = r.uniform(-11, 9); s = r.uniform(.7, 1.3); stone('stone', (x, -r.uniform(2.2, 3.4), .2), (s * 1.8, s * 1.2, s), r, rot=(r.uniform(-20, 20), r.uniform(-20, 20), r.uniform(0, 180)))
+
+
+def digging():
+    """the diggers' deck beside `hand` (same origin): legs, a ladder, a lantern, a basket of rubble; the candles at the wrist"""
+    r = random.Random(90)
+    # the diggers' trestle at his little finger
+    D = 13.2
+    for k in range(5):
+        box('wood', (16.6 + r.uniform(-.25, .25), -3.0 + k * 1.22, D), (9.4 + (k % 2) * .5, 1.12, .44), rot=(0, 0, r.uniform(-1, 1)))
+    for x, e in ((12.8, 1), (20.4, -1)):
+        box('wood', (x, -.6, D - .55), (.8, 5.6, .7))
+        for y in (-2.6, 1.6):
+            tube('wood', [(x + e * .3, y, D - .4), (x - e * .5, y - .3, -1)], .44, 5, False)
+        tube('wood', [(x + e * .1, -2.7, D - 1), (x - e * .3, 1.4, 2.2)], .26, 4, False)
+    ladder((15.0, -3.4, -.4), (17.4, -3.0, 15.4), 1.15, n=9)
+    L = at(19.0, -1.6, D + .2, s=1.25); cyl('warm', (0, 0, .35), .55, 1.35, 6, .5, L); cyl('wood', (0, 0, 0), .8, .35, 6, .7, L); cyl('wood', (0, 0, 1.7), .8, .6, 6, .12, L)
+    for k in range(3):
+        a = 2 * pi * k / 3 + .4; box('wood', (math.cos(a) * .64, math.sin(a) * .64, 1), (.13, .13, 1.4), L)
+    lathe('wood', [(1.0, 0), (1.35, 1.5), (1.15, 1.5), (.9, .4)], 8, at(13.6, -1.8, D + .2), False); rock('wood', (13.6, -1.8, D + 1.5), (1.0, 1.0, .7), 9, 8)  # a basket of rubble
+    # the logs under the broken finger
+    for x, y in ((-19, -.3), (-15.4, -1.4)):
+        tube('wood', [(x - .7, y - 2.6, .55), (x + .7, y + 2.6, .55)], .75, 6, False)
+    candles((-14.2, -3.0, 0), 6, 12, 1.2, h=1.2); candles((10.4, -3.0, .1), 5, 15, 1.0, h=1.0)
 
 
 MERGE.update({
@@ -1022,10 +1199,11 @@ MERGE.update({
     'cages': {'stone_l': 'stone', 'stone_d': 'stone', 'iron': 'cage'}, 'boat': {'warm_l': 'warm', 'clay': 'wood_l'}, 'tomb': {'king_l': 'kingr', 'king': 'kingr', 'clay_d': 'clay', 'stone_l': 'kingr', 'wax': 'kingr', 'hole': 'stone_d'},
     'coffin': {'stone_d': 'stone'}, 'burrow': {'wood': 'root', 'stone_d': 'stone', 'stone_l': 'stone', 'bone': 'bone_o'}, 'urns': {'clay_d': 'clay', 'stone_l': 'stone', 'bone': 'stone'}, 'reeds': {}, 'offering': {'warm_l': 'warm', 'stone_l': 'stone'},
     'lantern': {'shroud': 'wood_l', 'wood': 'wood_l'}, 'charms': {'bronze': 'bone'}, 'pier': {'stone_l': 'stone'}, 'gate': {'stone_l': 'stone'},
+    'sign_slab': {'chalk': 'kingr_f'}, 'sledge': {'rope': 'wood_l'}, 'hand': {'gap': 'stone_d', 'stone_l': 'stone'}, 'trestle': {'wood_l': 'wood'}, 'digging': {'warm_l': 'warm', 'wax': 'wood_l'},
 })
-MODELS = {'wall': wall, 'niches': niches, 'pier': pier, 'rib_02': lambda: rib_arch(51.7, 67.5), 'rib_03': lambda: rib_arch(42.3, 62.1, 1, 0), 'rib_04': lambda: rib_arch(61.1, 59.4), 'rib_06': lambda: rib_arch(49.35, 60.75), 'gate': gate, 'menhirs': menhirs, 'menhirs_02': lambda: menhirs(True), 'king_01': king, 'king_02': lambda: king('bowl'),
+MODELS = {'wall': wall, 'niches': niches, 'pier': pier, 'rib_02': lambda: rib_arch(51.7, 67.5), 'rib_03': lambda: rib_arch(42.3, 62.1, 1, 0), 'rib_04': lambda: rib_arch(61.1, 59.4, shaft=True), 'rib_06': lambda: rib_arch(49.35, 60.75, shaft=True), 'gate': gate, 'menhirs': menhirs, 'menhirs_02': lambda: menhirs(True), 'king_01': king, 'king_02': lambda: king('bowl'),
           'king_03': lambda: king('throne'), 'king_04': lambda: king('shield', True), 'king_05': lambda: king('throne', dais=True), 'boat_02': lambda: boat(False), 'hoard': hoard, 'rootwall': rootwall, 'head': head, 'altar': altar, 'brazier': brazier, 'bowl': bowl, 'scribe': scribe, 'cages': cages, 'drape': drape, 'boat': boat, 'tomb': tomb, 'coffin': coffin,
-          'ribs': ribs, 'burrow': burrow, 'roots': roots, 'charms': charms, 'floor': floor, 'urns': urns, 'lantern': lantern, 'reeds': reeds, 'offering': offering}
+          'ribs': ribs, 'burrow': burrow, 'roots': roots, 'charms': charms, 'floor': floor, 'urns': urns, 'lantern': lantern, 'reeds': reeds, 'offering': offering, 'sign_slab': sign_slab, 'sledge': sledge, 'hand': hand, 'trestle': trestle, 'digging': digging}
 
 
 def lin(h):
@@ -1033,9 +1211,58 @@ def lin(h):
     return [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in v]
 
 
+# packed solids: what no eye can reach between their parts is left out (R09, as in ../leze/build.py)
+NO_CULL = {'head', 'king_04'}; AIR = {'charms', 'roots', 'bowl', 'drape'}  # AIR: seen from below
+
+
+def turn_out():
+    """the closed bodies that came inside out the right way round, as cave_models.py does it: once a body is open it cannot tell"""
+    for m, (v, f) in G.items():
+        if m in ('hole',):
+            continue
+        T, of_ = [], {}
+        for k, (g, _) in enumerate(f):
+            for i in range(1, len(g) - 1):
+                T.append((g[0], g[i], g[i + 1])); of_[T[-1]] = k
+        P = np.array([tuple(x) for x in v]); bad = set()
+        for t in pieces(P, np.array(T)):
+            if closed(P, t) and judge(P, t) < 0:
+                bad.update(of_[tuple(x)] for x in t.tolist())
+        G[m] = (v, [(tuple(reversed(g)), s_) if k in bad else (g, s_) for k, (g, s_) in enumerate(f)])
+
+
+def cull():
+    """drops the faces from which (from any of their corners, their middle) hardly any ray gets out of the model"""
+    V, F, W = [], [], []
+    for m, (v, f) in G.items():
+        o = len(V); V += v
+        for k, (g, _) in enumerate(f):
+            F.append(tuple(i + o for i in g)); W.append((m, k))
+    low = -1e9 if NOW[0] in AIR else -1.5  # what lies deeper is in the ground
+    lid = [] if NOW[0] in AIR else [tuple(range(len(V), len(V) + 4))]  # the ground
+    tree = BVHTree.FromPolygons(V + [Vector((x, y, -1.5)) for x, y in ((-70, -70), (70, -70), (70, 70), (-70, 70))], F + lid); gone = {}; n = 90
+    ball_ = [Vector((math.sqrt(1 - z * z) * math.cos(i * 2.39996), math.sqrt(1 - z * z) * math.sin(i * 2.39996), z)) for i in range(n) for z in [1 - 2 * (i + .5) / n]]
+    for g, (m, k) in zip(F, W):
+        P = [V[i] for i in g]; c = sum(P, Vector()) / len(P); nor = Vector()
+        for i in range(1, len(P) - 1):
+            nor += (P[i] - P[0]).cross(P[i + 1] - P[0])
+        if nor.length < 1e-6:
+            continue
+        nor.normalize()
+        S = [c] + [c.lerp(p, .96) for p in P] + [c.lerp((p + P[i - 1]) / 2, .9) for i, p in enumerate(P)] + [c.lerp((p + P[i - 1]) / 2, .5) for i, p in enumerate(P)]
+        # both sides: a body may still be inside out here (cave_models.py turns it)
+        if all(sum(tree.ray_cast(p + nor * .02 * e, d)[0] is None for d in ball_ if d.dot(nor) * e > .08) <= .5 for e in (1, -1) for p in S if p.z > low) and max(V[i].z for i in g) > low:
+            gone.setdefault(m, set()).add(k)
+    for m, ks in gone.items():
+        v, f = G[m]; f = [x for k, x in enumerate(f) if k not in ks]; used = sorted({i for g, _ in f for i in g}); at_ = {i: j for j, i in enumerate(used)}
+        G[m] = ([v[i] for i in used], [(tuple(at_[i] for i in g), s_) for g, s_ in f])
+
+
 def export(name):
     pre = f'cave_barrow_{name}' if name[-1].isdigit() else f'cave_barrow_{name}_01'
     bpy.ops.wm.read_factory_settings(use_empty=True); G.clear(); NOW[0] = name; MODELS[name](); total = 0
+    if name not in NO_CULL:
+        turn_out(); cull()
     lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3); big = 0
     for m, (V, F) in G.items():
         d = C[m]; me = bpy.data.meshes.new(pre); me.from_pydata(V, [], [f for f, _ in F]); me.validate()

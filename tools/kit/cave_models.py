@@ -244,6 +244,12 @@ BOXES = {
     # the Wyvern Lair: a passage's two sides (its middle stays free), the tower of the stone wyvern, the crate of the cult
     'cave_lair_arch_01': [(-22, -5, -1, -12, 5, 20), (12, -5, -1, 22, 5, 20)],
     'cave_lair_sentinel_01': [(-7.6, -7.6, -1, 7.6, 7.6, 20)],
+    # the Cultist Barrow, R09: the slab with the painters' trestle, the slab on its sledge, the king's hand and the diggers' trestle
+    'cave_barrow_sign_slab_01': [(-9, -2.6, -1, 9, 3, 26)],
+    'cave_barrow_trestle_01': [(-8, -8.4, -1, 8, -2.6, 8)],
+    'cave_barrow_sledge_01': [(-11.5, -4, -1, 11, 4, 6)],
+    'cave_barrow_hand_01': [(-23, 2.6, -1, 23, 6.4, 20), (-12, -2, -1, 12, 3, 18), (-21, -2.2, -1, -12, 2.6, 4.5)],
+    'cave_barrow_digging_01': [(12, -3.4, -1, 21.4, 2.6, 14)],
     # the ledges: only their long columns by the wall reach the ground
     'cave_lair_roost_01': [(-13.5, 4.5, -34, 13.5, 12, 0)],
     'cave_lair_fallen_01': [(-12, -3.5, -1, 12, 5.5, 9)],
