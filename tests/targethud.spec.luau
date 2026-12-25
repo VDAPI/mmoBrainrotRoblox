@@ -46,6 +46,28 @@ T.describe("TargetHud", function()
 		end
 	end)
 
+	T.it("keeps an Elite's More off the HP bar and the fought one's name (PC, tablet, phone)", function()
+		for _, size in
+			{
+				{ w = HudZones.FRAME_PC.target.w, h = HudZones.FRAME_PC.target.h },
+				{ w = HudZones.TARGET.w, h = HudZones.TARGET.h },
+				{ w = PhoneHud.TARGET_WIDTH, h = 92 },
+			}
+		do
+			local f = TargetHud.frame(size.w, size.h)
+			local more = TargetHud.more(f, 56) -- "Więcej ›"
+			inside(more, size.w, size.h)
+			apart(more, f.bar)
+			apart(more, f.name)
+			local aggroW = TargetHud.aggroMax(f, more)
+			apart(more, { x = f.cast.x + f.cast.w - aggroW, y = f.cast.y, w = aggroW, h = f.cast.h })
+			T.expect(aggroW >= 40).toBe(true) -- the swords and "You"
+			T.expect(TargetHud.aggroMax(f, TargetHud.more(f, 0))).toBe(f.cast.w)
+		end
+		local add = TargetHud.frame(HudZones.ADD_FRAME.w, HudZones.ADD_FRAME.h)
+		T.expect(TargetHud.more(add, 56).w).toBe(0) -- no free row in the low frame
+	end)
+
 	T.it("draws the add frame under the boss bar as a low frame with the cast over its name row", function()
 		local a = HudZones.ADD_FRAME
 		local f = TargetHud.frame(a.w, a.h)

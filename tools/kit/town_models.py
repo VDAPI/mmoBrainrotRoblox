@@ -336,6 +336,34 @@ def ring_walls(pts, z, thick, skip=lambda m: False, out=1.0):
     return res
 
 
+def waystones_collide():
+    """R40: the ring's solids by hand. The voxel columns gave the round rim a stair-stepped outline and a figure that
+    brushed past it caught on the notches; here the rim is an even ring of turned boxes, the dais and the altar's step
+    are round, the stairs a ramp."""
+    deep = -2.5
+    res = [{'kind': 'cyl', 'c': (0, 0), 'r': 12.4, 'z': (deep, 2.5)},
+           {'kind': 'cyl', 'c': (0, 0), 'r': 3.3, 'z': (2.4, 2.8)}]
+    # the rim stands from the right of the stairs round the back to the left side; the rest of it has fallen
+    step = 230 / 23
+    for k in range(23):
+        deg = -45 + (k + 0.5) * step
+        top = 3.4 if deg < 20 or deg > 140 else 3.95 if deg < 40 else 4.5 if deg < 70 else 4.7 if deg < 115 else 4.05
+        a, half = math.radians(deg), 13.8 * math.tan(math.radians(step / 2))
+        x, y = 12.72 * math.cos(a), 12.72 * math.sin(a)
+        res.append(box((x - half, x + half), (y - 1.05, y + 1.05), (deep, top), deg + 90))
+    # the stairs between their cheeks
+    res.append(ramp((-3.9, 3.9), (-15.7, -12.0), (0.1, 2.5), deep))
+    for x in ((-6.1, -3.85), (3.85, 6.1)):
+        res.append(box(x, (-12.5, -10.7), (deep, 3.6)))
+        res.append(box(x, (-16.5, -12.5), (deep, 2.65)))
+    # the six stones, each across the way to the middle, and the altar
+    for x, y, top in ((-4.2, -7.4, 12.3), (3.9, -7.4, 13.5), (8.3, 0.1, 14), (4.4, 7.3, 14), (-4.6, 7.2, 14),
+                      (-8.4, -0.1, 14)):
+        res.append(box((x - 1.5, x + 1.5), (y - 0.85, y + 0.85), (2.4, top), math.degrees(math.atan2(y, x)) + 90))
+    res.append(box((-2.2, 2.0), (-1.9, 0.4), (2.4, 4.95)))
+    return res
+
+
 # ================================================================================================ the forge
 def forge():
     src = os.path.join(FORGE, 'build.py')
@@ -1005,6 +1033,8 @@ def generic(name, art, spec):
         col.append(c(deep) if callable(c) else c)
     if name.startswith('city_'):
         col = (collide_merge.merge if name in collide_merge.EXACT else collide_merge.loosen)(col)  # 2026-12-24: exact where a figure gets to, roofs and spires in few boxes
+    if spec.get('handmade'):  # R40: solids by hand in place of the columns (a round model)
+        col = spec['handmade']()
 
     # the ground grid (nodes at 2 mod 4, over the whole model and a step round it)
     def node(v, up):
@@ -1252,6 +1282,7 @@ SPECS = {
         'label': 'miasto.krag-kamieni v3', 'glb': 'v03.glb', 'hide': [], 'cap': 14,
         'groundfn': lambda x, y: 0.0,
         'nocollide': ('runa', 'kanal', 'znak', 'porost', 'rowek'),
+        'handmade': waystones_collide,
         'transparent': {'runa': 0.35, 'runa_zew': 0.4, 'kanal': 0.5},
         'lights': [point((-5.9, -15.2, 6.0), 16, 1.4), point((5.9, -15.2, 6.0), 16, 1.4),
                    point((0, -0.6, 7.2), 18, 1.0, '#7FB8FF')],

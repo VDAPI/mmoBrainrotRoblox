@@ -18824,3 +18824,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Usunięte: `Logic/Transmog`, `TransmogService`, `WardrobeTransmog`, `BlacksmithWindow/Transmog`, remote `TransmogApply`, `Config.Transmog`,
   `/transmog`, `/transmoglooks`, 41 tekstów, znak ◊ w slocie, linia opisu, `transmog.spec`. Kowal ma cztery zakładki, dział „Strój” trzy rodzaje.
 - `AccountSchema.dropItemLooks`, test starego zapisu w `character.spec`. Bez przeglądu w Studio.
+
+## Miasto R40 (2026-12-25): brzegi dróg za bramami
+- Kępy trawy i luźne kamienie biegną dalej wzdłuż brukowanych 42 studów przed każdą z pięciu bram (`TownEdges` + `TownTerrain.waysOut`, 165 sztuk w skupiskach po obu stronach, coraz rzadszych ku łąkom), a przy bruku leżą płaty ziemi (`VERGES`). Dalej bruk przechodzi w drogę podłużnymi płatami przez 18 studów (`wornAt`), a bliżej bramy brakuje pojedynczych kamieni. Bez nowych modeli i bez importu. Limit `townperf` miasta: siatki +1,6%, trójkąty +0,6%.
+- Krąg Kamieni: ręczna kolizja (`waystones_collide` w `tools/kit/town_models.py`) zamiast kolumn. Brzeg kręgu jest równy, schody to rampa, 37 brył zamiast 98; postać zacinała się na ząbkach brzegu od strony Rynku.
