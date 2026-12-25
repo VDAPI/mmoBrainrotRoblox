@@ -88,6 +88,9 @@ większe koło jest przycinane do 26. Nowej Elity II nie dodajemy: gatunek jest 
 Pomiar dotyczy środka ciała, więc wolne miejsce jest o ok. 0,9 studa większe. W drugim kole stoi Elita (Czarny
 Niedźwiedź). W Niedźwiedzim Jarze nie ma kryjówki Elity II, więc nic się nie przenosiło.
 
+Od v02 modelu (2026-12-25): największe koło 33,6, miejsce Elity 20,1 (pod gołym niebem, przed otwartym leżem), wejście 44, plac do
+elity 30. Ziemię niesie teren (`relief`), `fill` i `pads` są puste.
+
 ## Szepczące Łąki
 
 Koła zmierzone środkiem ciała, największe / drugie; „elita” to zmierzone koło jej miejsca.

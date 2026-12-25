@@ -93,16 +93,6 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "bear_hollow",
-		set = "wild",
-		pieces = {
-			{ piece = "runa1", at = { -34.6, -56 }, yaw = 105 },
-			{ piece = "slup", at = { 33, 17.5 }, yaw = 0 },
-			{ piece = "kosci", at = { 33, 44.3 }, yaw = 0 },
-			{ piece = "drzewo", at = { -38.4, 0 }, yaw = 90 },
-		},
-	},
-	{
 		place = "orc_camp",
 		set = "wild",
 		pieces = {

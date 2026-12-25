@@ -87,7 +87,7 @@ Zielone #79F26A: `krag` (zasięg 22), `stol` (9). Ogień #FF9147: `zarnik` 26, `
 | cult_village | brak osi brama–ołtarz | 2 × `zarnik` po bokach drogi, `runa1`, `runa2` |
 | whisper_circle | płaski pusty krąg | `runa1`, `runa2` na skraju, `drzewo` |
 | cave_cliff, wolf_den | gołe podwórze, brak śladów wilków | `slup`, `wilk`, `kosci`, `drzewo` |
-| bear_hollow, bear_ravine | leże elity bez niczego | `slup`, `kosci` |
+| bear_ravine (`bear_hollow` od v02 ma własne) | leże elity bez niczego | `slup`, `kosci` |
 | troll_village | goły brzeg elity | `kosci`, `slup`, `palisada` |
 | heart_tree | południe: same korzenie | zdjęte 2026-12-25: model v03 ma własne wyposażenie z każdej strony |
 | rotting_grove, bat_cliffs (haunted_ruins od v02 bez zestawu) | pusty plac | `drzewo`, `runa2`, `kosci`; bat_cliffs także `krag` |

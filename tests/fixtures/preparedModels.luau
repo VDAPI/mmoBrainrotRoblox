@@ -68,7 +68,8 @@ PREPARED.bat_cliffs = { replaces = false, rim = true, bad = { 40, 0 } } -- no ge
 -- (end klify-nietoperzy)
 
 -- prepared: gawra-czarnych
-PREPARED.bear_hollow = { rim = true, flat = 102, bad = { 0, 40 }, way = { -626, 664 } } -- from the lost camp on the gorge floor
+PREPARED.bear_hollow = { rim = true, flat = 102, bad = { 28, 28 }, way = { -626, 664 } } -- from the lost camp on the gorge floor
+-- (2026-12-25, v02: its earth is the terrain, Geo.relief, so 40 studs along the gorge it still stands; 40 across, in the wall, not)
 -- (end gawra-czarnych)
 
 -- prepared: zgnily-gaj

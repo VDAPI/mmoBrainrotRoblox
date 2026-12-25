@@ -658,3 +658,12 @@ Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już z v02 (model nie ma
 własnej trawy), więc kod i plik wchodzą razem. Trzy ozdoby z zestawu (skrzynia, muszla, wręgi) znikają.
+CO WGRAĆ (2026-12-25, Gawra Czarnych Niedźwiedzi v02)
+
+Import 3D w Studio (podmienia dawny model o tej samej nazwie):
+  world_bear_hollow_01.glb     Gawra Czarnych Niedźwiedzi (Mroczny Bór): wydrążony pień olbrzyma, przez który się przechodzi,
+                               splądrowana barć, wodospad i łowisko z ośćmi, otwarte leże Elity pod najstarszym
+                               drzewem; 30 549 trójkątów, 59 siatek (największa 2 184)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren (dno potoku) są już z v02,
+więc kod i plik wchodzą razem. Cztery ozdoby z zestawu znikają: nowy model ma własne.
