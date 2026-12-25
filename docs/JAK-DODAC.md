@@ -345,9 +345,6 @@
   (28 pól to 4 × ten rytm), kosmetyk na polu 7/14/21/28 w `milestones` (`cosmetic` albo rotująca `pool` istniejących
   wyglądów; tytuł = kosmetyk `obtain.login` + wpis w `Data/Titles` z `rarity`); płomień w `flame`. Logika tylko w
   `Logic/LoginReward`, serię dni zapisuje tylko `LoginRewardService.TouchStreak` (`Logic/DayStreak`).
-- **Wygląd przedmiotu (transmog)** (S154): klucz wyglądu z `Transmog.lookOf(def)` (model progu z `ArtTiers` albo własny
-  model bossa), wygląd dla typu tylko z wpisem w `WeaponLooks`; nowy wygląd z bossa = model w `WeaponLooks.assets` pod id
-  przedmiotu.
 - **Krok samouczka / lejek onboardingu** (S155): krok w `Logic/Tutorial.STEPS` (warunek `server` albo `client` z białej
   listy) + `tutorial.<id>.pc/.touch` (PL, EN); numer kroku lejka tylko z `Tutorial.FUNNEL`.
 - **Boss świata** (S149): wpis w `Data/Bosses` z `world = true` + `Data/WorldBoss` (terminy, miejsce, udział, nagroda);

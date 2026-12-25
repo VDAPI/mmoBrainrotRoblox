@@ -33,7 +33,6 @@ local SkillData = require("../src/shared/Data/Skills")
 local Skills = require("../src/shared/Logic/Skills")
 local T = require("./Test")
 local TextCaps = require("../src/shared/Logic/TextCaps")
-local Transmog = require("../src/shared/Logic/Transmog")
 local WindowFrame = require("../src/shared/Logic/WindowFrame")
 
 type Rect = GearLayout.Rect
@@ -210,7 +209,6 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			"BlacksmithWindow/Upgrade",
 			"BlacksmithWindow/Reroll",
 			"BlacksmithWindow/Effect",
-			"BlacksmithWindow/Transmog",
 			"BlacksmithWindow/Dismantle",
 			"AuctionWindow/Browse",
 			"AuctionWindow/Sell",
@@ -712,14 +710,6 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				logic = { { "EffectReroll", "function EffectReroll%.eligible(.-)\nend\n" } },
 				costs = dearest(EffectReroll.payment),
 			},
-			{
-				-- "Przywróć własny" stands next to "Nałóż wygląd" while a look is worn: the line takes the room of two
-				view = "Transmog",
-				buttons = 2,
-				inset = "(if use(worn) ~= OWN then 2 else 1) * (FOOTER_BUTTON + Theme.Padding.Small)",
-				logic = { { "Transmog", "function Transmog%.canApply(.-)\nend\n" } },
-				costs = dearest(Transmog.cost),
-			},
 		}
 		local checked = 0
 		for _, tab in tabs do
@@ -1095,7 +1085,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		end
 		local parts = {
 			["init"] = { "GearLayout.wardrobe(", "WindowFrame.zoom(", "Sets.row(" },
-			["Shelf"] = { "WardrobeShelf.place(", "WardrobeShelf.near(", "WardrobeTransmog(" },
+			["Shelf"] = { "WardrobeShelf.place(", "WardrobeShelf.near(" },
 			["Preview"] = { "PreviewOrbit.stand(", "l.swatches", "PreviewTurn(" },
 			["Sets"] = { "m.saveSet(" },
 		}

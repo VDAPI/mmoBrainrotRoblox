@@ -1,7 +1,7 @@
 {
   "en": [
     {"id":"healer","kind":"npc","map":"city","texts":["Healer Hedwiga","Healer","Potions","Shop","Potions","potion potions elixir health mana energy","Heal me","heal healer health potions"],"x":-125,"z":113.8},
-    {"id":"blacksmith","kind":"npc","map":"city","texts":["Blacksmith Dorgan","Blacksmith","Upgrades and Essence Dust","Upgrading","smith blacksmith forge upgrade transmute effect look dismantle","Shop","Essence Dust","essence dust upgrade"],"x":-230.5,"z":-399.6},
+    {"id":"blacksmith","kind":"npc","map":"city","texts":["Blacksmith Dorgan","Blacksmith","Upgrades and Essence Dust","Upgrading","smith blacksmith forge upgrade transmute effect dismantle","Shop","Essence Dust","essence dust upgrade"],"x":-230.5,"z":-399.6},
     {"id":"weaponsmith","kind":"npc","map":"city","texts":["Weaponmaster Brannoc","Weaponsmith","Forge weapons","weaponsmith weapon shield quiver forge craft dismantle"],"x":-209.5,"z":-399.6},
     {"id":"armorer","kind":"npc","map":"city","texts":["Armourer Hedda","Armourer","Forge armour","armourer armor armour helmet gloves boots forge craft dismantle"],"x":-230.5,"z":-418.4},
     {"id":"jeweler","kind":"npc","map":"city","texts":["Jeweller Orsino","Jeweller","Forge jewellery","jeweller jeweler necklace ring talisman forge craft dismantle"],"x":-209.5,"z":-418.4},
@@ -225,7 +225,7 @@
   "limit": 12,
   "pl": [
     {"id":"healer","kind":"npc","map":"city","texts":["Lekarka Hedwiga","Lekarka","Mikstury","Sklep","Mikstury","mikstura mikstury eliksir zdrowie mana energia","Ulecz mnie","leczenie lekarz zdrowie mikstury"],"x":-125,"z":113.8},
-    {"id":"blacksmith","kind":"npc","map":"city","texts":["Kowal Dorgan","Kowal","Ulepszanie i Pył Esencji","Ulepszanie","kowal kuźnia ulepszanie przemiana efekt wygląd rozbijanie","Sklep","Pył Esencji","pył esencji esencja ulepszanie"],"x":-230.5,"z":-399.6},
+    {"id":"blacksmith","kind":"npc","map":"city","texts":["Kowal Dorgan","Kowal","Ulepszanie i Pył Esencji","Ulepszanie","kowal kuźnia ulepszanie przemiana efekt rozbijanie","Sklep","Pył Esencji","pył esencji esencja ulepszanie"],"x":-230.5,"z":-399.6},
     {"id":"weaponsmith","kind":"npc","map":"city","texts":["Mistrz Oręża Brannoc","Mistrz Oręża","Wykuj broń","płatnerz mistrz oręża broń tarcza kołczan wykuwanie kuźnia rozbijanie"],"x":-209.5,"z":-399.6},
     {"id":"armorer","kind":"npc","map":"city","texts":["Zbrojmistrzyni Hedda","Zbrojmistrzyni","Wykuj zbroję","zbrojmistrz zbroja hełm rękawice buty wykuwanie kuźnia rozbijanie"],"x":-230.5,"z":-418.4},
     {"id":"jeweler","kind":"npc","map":"city","texts":["Jubiler Orsino","Jubiler","Wykuj biżuterię","jubiler biżuteria naszyjnik pierścień talizman wykuwanie kuźnia rozbijanie"],"x":-209.5,"z":-418.4},

@@ -9081,3 +9081,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Ciosy figur pokazują tylko liczby (`CombatService.QueueFx`); potwory padają bez zabójcy: scena nie daje EXP, łupu ani nagród. W scenach z interfejsem (13-15) gra sam właściciel i to, co zabije, liczy się normalnie.
 - R39 (2026-12-25): `okna/odwroc.py` odwraca otwarte belki tylko wtedy, gdy ich ściany patrzą na siebie parami (`tube`); w R38 odwrócił też pięć pojedynczych powierzchni (spód dachu baszty i furtki, wnętrze dzwonnicy, sufit Sali Sław, tarcza na Placu Próby) i trzeba było je cofnąć.
 - 2026-12-25 (filmy): TikToki wychodzą po polsku i po angielsku. Sceny kamery są bez tekstu i nagrywa się je raz; sceny 13-15 gra się w obu językach (`/film 13 pl`, `/film 13 en`, `/film next` sam przechodzi z PL na EN). Język zmienia się tylko na czas sceny (`Text.setFilm`) i nie jest zapisywany.
+
+## 2026-12-25 postac: bez wyglądów broni
+- Właściciel usunął wyglądy przedmiotów (transmog S154: kowal, garderoba, kolekcja, komendy). Wpisy **S154** wyżej są nieaktualne; przedmiot
+  rysuje się zawsze własnym modelem. Zostają kosmetyki `weapon` (poświata, cząsteczki, sygnatury) i aury.
+- Stary zapis: `AccountSchema.migrate` przy każdym wczytaniu usuwa `account.transmog` i `tm` z przedmiotów (bez kroku schematu); `tm` z poczty
+  albo aukcji sprzed zmiany nikt nie czyta. Bez zwrotów (gra w testach).

@@ -96,9 +96,6 @@ local function Picked(scope: Scope, props: Props): Instance
 			return UDim2.fromOffset(r.right - r.left, r.bottom - r.top)
 		end),
 		BackgroundColor3 = Theme.Paper.Sunken,
-		Visible = scope:Computed(function(use): boolean
-			return use(m.kind) ~= Model.TRANSMOG or use(m.set) ~= nil or use(m.setsOpen)
-		end),
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({ Color = Theme.Paper.Rule, Thickness = Theme.Stroke.Thin }),
