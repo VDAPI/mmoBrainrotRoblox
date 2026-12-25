@@ -775,7 +775,7 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 	if not pause(run, FilmScenes.SETTLE) then
 		return
 	end
-	Net.Invoke("AdminRun", "film", { "go", tostring(scene.n), tostring(from) })
+	Net.Invoke("AdminRun", "film", { "go", scene.id, tostring(from) })
 	if run.stop then
 		return
 	end
@@ -843,7 +843,7 @@ local function playHud(run: Run, scene: FilmScenes.Scene, set: Stage.Stage)
 		if not opened or (set.time >= length and not strolling) then
 			set.time = 0
 			opened = true
-			Net.Invoke("AdminRun", "film", { "go", tostring(scene.n), "0" })
+			Net.Invoke("AdminRun", "film", { "go", scene.id, "0" })
 		end
 		set:Step(RunService.RenderStepped:Wait())
 	end
@@ -873,7 +873,7 @@ local function playScene(run: Run, scene: FilmScenes.Scene, delay: number, lang:
 		CameraController.Claim(LEASE, { lockMovement = true })
 	end
 	local function set(): boolean
-		local ok, err = Net.Invoke("AdminRun", "film", { "set", tostring(scene.n) })
+		local ok, err = Net.Invoke("AdminRun", "film", { "set", scene.id })
 		if not ok then
 			log:warn("scene %d: %s", scene.n, tostring(err))
 		end
@@ -1194,7 +1194,7 @@ function FilmController.Start()
 		if type(arg) ~= "table" then
 			return
 		end
-		local scene = if type(arg.scene) == "number" then FilmScenes.get(arg.scene) else nil
+		local scene = if type(arg.scene) == "string" then FilmScenes.get(arg.scene) else nil
 		if scene then
 			local wait = if type(arg.delay) == "number" then math.clamp(arg.delay, 0, FilmShots.MAX_DELAY) else 0
 			local lang = if type(arg.lang) == "string" then arg.lang else nil

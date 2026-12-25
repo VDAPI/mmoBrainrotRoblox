@@ -954,9 +954,32 @@ local list: { Scene } = {
 
 FilmScenes.list = list
 
--- The scene of a number ("3") or of an id ("market"), nil when there is none.
+-- Every scene with a crowd also plays without it, as "<id>_solo" (/film 3 solo): the video of the game's Roblox page may
+-- not show players who are not there.
+FilmScenes.SOLO = "solo"
+local alone: { Scene } = {}
+for _, scene in list do
+	if scene.crowd then
+		local copy = table.clone(scene)
+		copy.id = `{scene.id}_{FilmScenes.SOLO}`
+		copy.crowd = nil
+		table.insert(alone, copy)
+	end
+end
+
+-- The scene without its crowd (the same scene when it has none).
+function FilmScenes.solo(scene: Scene): Scene
+	return FilmScenes.get(`{scene.id}_{FilmScenes.SOLO}`) or scene
+end
+
+-- The scene of a number ("3") or of an id ("market", "market_solo"), nil when there is none.
 function FilmScenes.get(key: string | number): Scene?
 	local n = tonumber(key)
+	for _, scene in alone do
+		if scene.id == key then
+			return scene
+		end
+	end
 	for _, scene in list do
 		if scene.n == n or scene.id == key then
 			return scene

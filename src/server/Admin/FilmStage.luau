@@ -68,7 +68,7 @@ type Session = {
 
 local sessions: { [Player]: Session } = {}
 -- the scene played last and, for a hud scene, its language (/film r, /film next)
-local last: { [Player]: { n: number, lang: string? } } = {}
+local last: { [Player]: { n: number, id: string, lang: string? } } = {}
 local castOf: string? = nil -- the scene whose figures stand in ReplicatedStorage
 local castRun = 0
 
@@ -325,14 +325,15 @@ local function sessionFor(player: Player, scene: FilmScenes.Scene): Session?
 	return session
 end
 
--- `key`: a scene's number or id, "r" (again) or "next"; `option`: "pl" / "en" (a hud scene's language; without it
--- Polish, and /film next plays the English one) or the delay in seconds. nil: not a scene (Admin/Film goes on).
-function FilmStage.Start(player: Player, key: string, option: string?): (boolean?, string?)
+-- `key`: a scene's number or id, "r" (again) or "next". `options` in any order: "pl" / "en" (a hud scene's language;
+-- without it Polish, and /film next plays the English one), "solo" (without the crowd), a number (seconds to wait).
+-- nil: not a scene (Admin/Film goes on).
+function FilmStage.Start(player: Player, key: string, options: { string }): (boolean?, string?)
 	local scene: FilmScenes.Scene? = nil
 	local lang: string? = nil
 	local before = last[player]
 	if key == "r" then
-		scene = FilmScenes.get(if before then before.n else 1)
+		scene = FilmScenes.get(if before then before.id else 1)
 		lang = if before then before.lang else nil
 	elseif key == "next" then
 		scene, lang = FilmScenes.after(if before then before.n else 0, if before then before.lang else nil)
@@ -342,19 +343,22 @@ function FilmStage.Start(player: Player, key: string, option: string?): (boolean
 	if not scene then
 		return nil
 	end
+	local delay = 0
+	for _, option in options do
+		if option == FilmScenes.SOLO then
+			scene = FilmScenes.solo(scene)
+		elseif table.find(FilmScenes.LANGS, option) then
+			lang = option
+		else
+			delay = math.clamp(math.floor(tonumber(option) or 0), 0, 30)
+		end
+	end
+	lang = if scene.hud then lang or FilmScenes.LANGS[1] else nil
 	if not Context.services.PlayerStateService.GetCharacter(player) or not player.Character then
 		reply(player, "admin.needCharacter")
 		return false, "admin.needCharacter"
 	end
-	if not scene.hud then
-		lang = nil
-	elseif option and table.find(FilmScenes.LANGS, option) then
-		lang = option
-	else
-		lang = lang or FilmScenes.LANGS[1]
-	end
-	last[player] = { n = scene.n, lang = lang }
-	local delay = math.clamp(math.floor(tonumber(option) or 0), 0, 30)
+	last[player] = { n = scene.n, id = scene.id, lang = lang }
 	reply(player, if scene.hud then "admin.film.scenePlay" else "admin.film.scene", {
 		n = scene.n,
 		name = `@film.scene.{scene.n}`,
@@ -363,7 +367,7 @@ function FilmStage.Start(player: Player, key: string, option: string?): (boolean
 	})
 	FilmActors.Clear(player)
 	buildCast(scene)
-	Net.Fire(player, "AdminClient", "film", { scene = scene.n, delay = delay, lang = lang })
+	Net.Fire(player, "AdminClient", "film", { scene = scene.id, delay = delay, lang = lang })
 	return true, nil
 end
 
