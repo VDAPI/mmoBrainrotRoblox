@@ -405,6 +405,9 @@ export type CharacterData = {
 	-- gives other classes Trophies too). No migration: reconcile adds it to older characters.
 	hunt: HuntState,
 	visitedMaps: { [string]: boolean },
+	-- owner 2026-12-25: exact places found on the world map (Logic/WorldAtlas: mark keys, "map:<id>" for a land visited
+	-- before places were remembered); written by RegionWatcherService
+	foundPlaces: { [string]: boolean },
 	-- shop audit 2026-12-15: the buyback list (newest first, Data/Shops.BUYBACK_SIZE) and recent purchases that can be
 	-- returned (Logic/ShopSell); reconcile adds both to old characters
 	buyback: { SoldEntry },

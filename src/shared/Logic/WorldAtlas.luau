@@ -23,6 +23,7 @@ local MapMarkers = require("./MapMarkers")
 local Outposts = require("../Data/Outposts")
 local UiArt = require("./UiArt")
 local WorldBoss = require("./WorldBoss")
+local WorldLayout = require("../Data/WorldLayout")
 local WorldModels = require("./WorldModels")
 local WorldMapView = require("./WorldMapView")
 local WorldWays = require("../Data/WorldWays")
@@ -294,19 +295,61 @@ function WorldAtlas.known(mark: Mark, found: { [string]: boolean }): boolean
 	return not mark.secret or found[mark.key] == true or found[WorldAtlas.mapKey(mark.map)] == true
 end
 
--- The keys of the places a character standing at the world point finds there for the first time.
-function WorldAtlas.finds(x: number, z: number, found: { [string]: boolean }): { string }
-	local out: { string } = {}
+-- The marks the character has still to find: the server keeps this short list per player and looks through it only.
+function WorldAtlas.unfound(found: { [string]: boolean }): { Mark }
+	local out: { Mark } = {}
 	for _, mark in WorldAtlas.marks() do
 		if not WorldAtlas.known(mark, found) then
-			local r = if mark.kind == "area" then mark.rect else nil
-			local on = r ~= nil and x >= r[1] and x <= r[3] and z >= r[2] and z <= r[4]
-			if on or (mark.x - x) ^ 2 + (mark.z - z) ^ 2 <= WorldAtlas.NEAR ^ 2 then
+			table.insert(out, mark)
+		end
+	end
+	return out
+end
+
+-- The keys of the places a character standing at the world point finds there for the first time. `among`: a list of
+-- `unfound` to look through instead of every mark.
+function WorldAtlas.finds(x: number, z: number, found: { [string]: boolean }, among: { Mark }?): { string }
+	local out: { string } = {}
+	for _, mark in among or WorldAtlas.marks() do
+		local r = if mark.kind == "area" then mark.rect else nil
+		local on = r ~= nil and x >= r[1] and x <= r[3] and z >= r[2] and z <= r[4]
+		if on or (mark.x - x) ^ 2 + (mark.z - z) ^ 2 <= WorldAtlas.NEAR ^ 2 then
+			if not WorldAtlas.known(mark, found) then
 				table.insert(out, mark.key)
 			end
 		end
 	end
 	return out
+end
+
+-- The key a character inside the cave finds there for the first time: the cave's way in, which is the boss's mark for
+-- the last cave of a region (as in `collect`). nil: known already, or not a cave.
+function WorldAtlas.caveFind(mapId: string, found: { [string]: boolean }): string?
+	local cave = Areas.caves.get(mapId)
+	if not cave or found[WorldAtlas.mapKey(cave.region)] then
+		return nil
+	end
+	local boss = if cave.boss then Bosses.forRegion(cave.region) else nil
+	local key = if boss then `boss:{boss.id}` else `cave:{cave.id}`
+	return if found[key] then nil else key
+end
+
+-- foundPlaces of a character saved before places were remembered, from its visitedMaps: every place of the lands it
+-- has been to, and the way in of a cave it has been in without its land.
+function WorldAtlas.fromVisited(visited: { [string]: boolean }): { [string]: boolean }
+	local found: { [string]: boolean } = {}
+	for mapId, been in visited do
+		if been == true and WorldLayout.isOpen(mapId) then
+			found[WorldAtlas.mapKey(mapId)] = true
+		end
+	end
+	for mapId, been in visited do
+		local key = if been == true then WorldAtlas.caveFind(mapId, found) else nil
+		if key then
+			found[key] = true
+		end
+	end
+	return found
 end
 
 -- Placement ---------------------------------------------------------------------------------------------------------

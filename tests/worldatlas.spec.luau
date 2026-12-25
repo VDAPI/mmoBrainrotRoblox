@@ -2,7 +2,9 @@
 -- The one world map's marks (Logic/WorldAtlas, owner 2026-12-25: "czytelna i wiarygodna"): every mark lies on its
 -- place in the game's data, a closer look shows more, and no icon or name covers another.
 
+local AccountSchema = require("../src/shared/Logic/AccountSchema")
 local Areas = require("../src/shared/Data/Areas")
+local CharacterFactory = require("../src/shared/Logic/CharacterFactory")
 local Maps = require("../src/shared/Data/Maps")
 local Npcs = require("../src/shared/Data/Npcs")
 local Outposts = require("../src/shared/Data/Outposts")
@@ -130,5 +132,76 @@ T.describe("WorldAtlas", function()
 		T.expect(table.find(WorldAtlas.finds(area.x, area.z, {}), area.key) ~= nil).toBe(true)
 		T.expect(table.find(WorldAtlas.finds(area.x, area.z, { [area.key] = true }), area.key)).toBe(nil)
 		T.expect(#WorldAtlas.finds(0, 0, {})).toBe(0)
+	end)
+
+	T.it("finds the same through the short list of places still to find", function()
+		local found: { [string]: boolean } = { ["map:duskwood"] = true, ["area:meadows_banditroad"] = true }
+		local left = WorldAtlas.unfound(found)
+		T.expect(#left > 0 and #left < #WorldAtlas.unfound({})).toBe(true)
+		for _, mark in WorldAtlas.marks() do
+			T.expect(WorldAtlas.finds(mark.x, mark.z, found, left)).toEqual(WorldAtlas.finds(mark.x, mark.z, found))
+		end
+	end)
+
+	T.it("finds a cave's way in from inside, by the key of its mark", function()
+		for _, id in WorldLayout.PROTO_OPEN do
+			local data = Areas.byMap[id]
+			for _, entrance in if data then data.caves else {} do
+				local key = WorldAtlas.caveFind(entrance.cave, {}) :: string
+				T.expect(byKey[key].map).toBe(id)
+				T.expect(byKey[key].secret).toBe(true)
+				T.expect(WorldAtlas.caveFind(entrance.cave, { [key] = true })).toBe(nil)
+				T.expect(WorldAtlas.caveFind(entrance.cave, { [`map:{id}`] = true })).toBe(nil)
+			end
+		end
+		T.expect(WorldAtlas.caveFind("meadows_hideout", {})).toBe("cave:meadows_hideout")
+		T.expect(string.sub(WorldAtlas.caveFind("meadows_cave", {}) :: string, 1, 5)).toBe("boss:")
+		T.expect(WorldAtlas.caveFind("meadows", {})).toBe(nil)
+		T.expect(WorldAtlas.caveFind("dungeon_meadows", {})).toBe(nil)
+	end)
+
+	T.it("an old save keeps the places of the lands it has been to, once", function()
+		local visited = { city = true, meadows = true, meadows_hideout = true, duskwood_den = true, ashen = false }
+		for _, schema in { 2, AccountSchema.CURRENT } do
+			local data: any = {
+				schema = schema,
+				characters = { ["1"] = { id = "a", visitedMaps = table.clone(visited) } },
+			}
+			AccountSchema.migrate(data)
+			local character = data.characters["1"]
+			local expected = { ["map:city"] = true, ["map:meadows"] = true, ["cave:duskwood_den"] = true }
+			T.expect(character.foundPlaces).toEqual(expected)
+			T.expect(character.visitedMaps).toEqual(visited)
+			-- a land visited since is found on the way, not at the next load
+			character.visitedMaps.frostpeak = true
+			AccountSchema.migrate(data)
+			T.expect(character.foundPlaces).toEqual(expected)
+		end
+		local first: any = { characters = { ["1"] = { id = "a", visitedMaps = { meadows = true } } } } -- schema 1
+		AccountSchema.migrate(first)
+		T.expect(first.characters["1"].foundPlaces["map:meadows"]).toBe(true)
+		for _, broken in { "none", "oops" } do
+			local data: any = {
+				schema = AccountSchema.CURRENT,
+				characters = { ["1"] = { id = "a", visitedMaps = if broken == "oops" then broken else nil } },
+			}
+			AccountSchema.migrate(data)
+			T.expect(data.characters["1"].foundPlaces).toEqual({})
+		end
+	end)
+
+	T.it("a new character has found nothing, also after loads", function()
+		local character = CharacterFactory.create("Warrior", "New", {
+			newId = function()
+				return "id"
+			end,
+			now = 0,
+		})
+		T.expect(character.foundPlaces).toEqual({})
+		character.visitedMaps.meadows = true
+		character.foundPlaces["cave:meadows_hideout"] = true
+		local data: any = { schema = AccountSchema.CURRENT, characters = { ["1"] = character } }
+		AccountSchema.migrate(data)
+		T.expect(data.characters["1"].foundPlaces).toEqual({ ["cave:meadows_hideout"] = true })
 	end)
 end)
