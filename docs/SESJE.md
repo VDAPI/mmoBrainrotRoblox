@@ -18769,3 +18769,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Lagi, 2026-12-25: praca bez potrzeby (profil jaskini na 815)
 - `Animation/ExternalTime` w paczce Fusion (pilnuje `tests/fusionpatch.spec`), `ClothController`, `TownFxController`, `TargetController.hoverStep`, `UI/HudAnchors`. Bez pomiaru w Studio.
+
+## Lagi, 2026-12-25: wyciek przy streamingu
+- `Util/Streamed` (`tests/streamed.spec`), `QuestAnchorController`, `BossGateController`, `FieldWatchController`, `NpcAnimController`, `GatherController`, `TownFxController`. Bez Studio.
