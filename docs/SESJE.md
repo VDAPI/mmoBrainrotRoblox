@@ -18900,3 +18900,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `UI/Wood` (`ribbonArt`, `plaque`), `Components/Window` i `Components/Modal` (`PLAQUE_MARGIN` 6). Podgląd złożony poza grą z obrazka atlasu i fontu, bez Studio.
 ## Klik i WASD: bez powrotu do starego celu (2026-12-25)
 - `TargetController`: `steerStep` zamiast jednorazowego `haltArmed` (zużywała go klatka przerwy między klawiszami), `moveInput` ponawia szukanie `PlayerModule`. Bez Studio.
+
+## 2026-12-25 postac R21: trzy rzędy warga w grze
+- `art/mounts/gear` (3 pliki), `tools/mountgear` (`warg_najezdzca.py`, `warg_mroz.py`, `warg_cien.py`, drobne w `warg_baza.py` i `lew_board.py`),
+  `Data/Cosmetics` (światło Cienistego Warga), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`. Paczka: `garderoba/do_importu/R21-wargi`. Bez Studio.

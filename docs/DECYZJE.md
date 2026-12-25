@@ -9148,3 +9148,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (właściciel: „dźwięk do odbierania nagród jest tragiczny”): odbiór nagrody ma własny klucz `ui.reward`, nie wspólny jingiel `ui.success`.
 - 2026-12-25 (właściciel: tytuł okna wychodził na ramkę, w każdym oknie): wstęga tytułu to trzy rozciągane kawałki obrazka, nie 9-slice (przy zerowym marginesie góra/dół Roblox rysował tylko górną połowę). Tabliczka jest wyższa (pasek mniej 6 px).
 - 2026-12-25 (właściciel: „postać jak się zatrzyma zacznie iść do miejsca, gdzie się kliknęło”): każde puszczenie WASD albo joysticka kasuje niedokończony marsz (`TargetController.steerStep`), bez względu na to, kto go zlecił.
+
+## 2026-12-25 postac R21: Warg Najeźdźcy, Mroźny Warg, Cienisty Warg
+- Rzędy `mountskin_warg_raider` (v3), `mountskin_warg_frost` (v4) i `mountskin_warg_shadow` (v3) wchodzą jak w R17-R20: te same nazwy modeli i kości,
+  do importu stary rząd, bez kodu. Ikony `<id>_b` w `ui_shop_12.png` (pola 715-717, arkusz nadal bez id). Następne nowe od 718.
+- Cienisty Warg: runy świecą z maski w `SurfaceAppearance` (`EmissiveMaskContent`, mapa jest w GLB), nie z części Neon (`MountGear.attach` je ukrywa).
+  W `Data/Cosmetics` doszło światło `light` #8A5CF6 obok `wisp`; liczy się do limitu świateł gracza (`WornLights`, miejsce „mount”).
+- Warg Najeźdźcy: podpisem jest łup, inny z każdej strony (tarcza na lewym boku, broń w pochwie na prawym). Czerwień tylko na suknie i barwionej
+  skórze, z czarną lamówką: jaskrawe strzępy wyglądały jak ogień albo rany (moderacja).

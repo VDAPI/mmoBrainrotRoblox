@@ -2436,6 +2436,7 @@ mountSkin("mountskin_warg_frost", "mount_grimrok", 800, "✽", "#DCEBF5", "#6FA8
 })
 mountSkin("mountskin_warg_shadow", "mount_grimrok", 900, "◐", "#231833", "#8A5CF6", {
 	{ bone = "tripo::Spine_1", kind = "wisp", color = "#B48CFF" },
+	{ bone = "tripo::Spine_1", kind = "light", color = "#8A5CF6" },
 })
 -- Morvane (reindeer)
 mountSkin("mountskin_stag_moon", "mount_morvane", 800, "◐", "#2A2F5A", "#C9D3F2", {
