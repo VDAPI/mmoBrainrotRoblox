@@ -2,8 +2,8 @@ CO WGRAĆ (2026-12-25: Serce Puszczy v03, zastępuje model o tej samej nazwie)
 
 Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
   world_heart_tree_01.glb         Serce Puszczy (Mroczna Puszcza): pusty pień z wielkim świecącym sercem, przez który się przechodzi,
-                                  brama i ścieżka od południa, schody i galeria wokół pnia; 30 357 trójkąty, 71 siatek
-                                  (największa 2 654)
+                                  brama i ścieżka od południa, schody i galeria wokół pnia; 31 921 trójkątów, 71 siatek
+                                  (największa 2 776)
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowy model,
 więc kod i plik wchodzą razem.

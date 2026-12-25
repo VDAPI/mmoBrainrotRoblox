@@ -6,8 +6,8 @@
 return {
 	model = "world_heart_tree_01",
 	box = { min = { -72.94, -87.76, -5.55 }, max = { 85.04, 90.42, 121.15 } },
-	tris = 30357,
-	meshMax = 2654,
+	tris = 31921,
+	meshMax = 2776,
 	colors = {
 		["Drzewo_Belki"] = "#4A3526",
 		["Drzewo_Bruzda"] = "#43332A",
@@ -20,7 +20,6 @@ return {
 		["Drzewo_Kora"] = "#6F5641",
 		["Drzewo_KoraJ"] = "#8E7052",
 		["Drzewo_Mech"] = "#567A3A",
-		["Drzewo_MechJ"] = "#7E9C48",
 		["Drzewo_Serce"] = "#3FDDBB",
 		["Drzewo_SerceJ"] = "#A6FBE4",
 		["Drzewo_Wnetrze"] = "#7A5638",
@@ -35,6 +34,7 @@ return {
 		["Korzenie_A"] = "#3E6A36",
 		["Korzenie_B"] = "#4D7638",
 		["Korzenie_Bruzda"] = "#43332A",
+		["Korzenie_C"] = "#35603A",
 		["Korzenie_Ciemne"] = "#26432C",
 		["Korzenie_DrewnoJ"] = "#A5835A",
 		["Korzenie_Grzyb"] = "#4FE3C4",
