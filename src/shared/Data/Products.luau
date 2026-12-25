@@ -34,12 +34,12 @@ export type Pass = {
 -- the Creator Hub, not here; paste the id (EXP-...) into subscriptionId. Empty id: simulated in Studio, "coming soon" on
 -- live servers.
 export type Subscription = { key: string, subscriptionId: string, enabled: boolean }
-export type ShopCat = "scroll" | "service" | "travel" | "consumable" | "backpack" | "gold"
+export type ShopCat = "scroll" | "service" | "travel" | "consumable" | "backpack" | "gold" | "chest"
 export type ShopEntry = {
 	key: string,
 	-- how the server grants it (S122: "lure" = Cloak of Luring time; S134d: "autoPotion" = Auto Potions time or forever,
 	-- "autoGrind" = Auto Hunt seconds in the bank)
-	kind: "item" | "rename" | "lure" | "autoPotion" | "autoGrind" | "gold",
+	kind: "item" | "rename" | "lure" | "autoPotion" | "autoGrind" | "gold" | "chest", -- "chest": Data/Chests, never in `shop`
 	cat: ShopCat, -- the section of the "Items" tab (DESIGN-17 §1)
 	itemId: string?,
 	n: number?, -- S122: stack size of an item entry, default 1 (the price is per pack)
@@ -191,7 +191,7 @@ local SHOP: { ShopEntry } = {
 	-- active character, x its level so every level gets the same share of its income. Small limits on purpose: at
 	-- level 70 the daily packs give ~28,000 gold (about 0.8 of one level's income, Data/ItemValue), the weekly ~70,000.
 	-- 2026-12-23 (owner: "gold too dear"): 50 / 100 / 300 -> 20 / 50 / 120 shards. Only the price fell: the gold and the
-	-- limits (4,500 x level a week, tests/paywall.spec) stay, so nobody can bring more gold into the game than before.
+	-- limits (4,500 x level a week, tests/paywall.spec) stay. 2026-12-25: chests add 1,400 x level a week on average (tests/chests.spec).
 	{ key = "gold_small", kind = "gold", cat = "gold", goldPerLevel = 100, price = 20, dailyLimit = 2 },
 	{ key = "gold_medium", kind = "gold", cat = "gold", goldPerLevel = 300, price = 50, dailyLimit = 1 },
 	{ key = "gold_large", kind = "gold", cat = "gold", goldPerLevel = 1000, price = 120, weeklyLimit = 1 },

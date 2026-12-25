@@ -22,6 +22,7 @@ G = {}
 
 # close colours share one mesh (at most 8 to a model): model -> {colour: the colour it is drawn with}
 MERGE = {
+    'archive': {'wax': 'pale', 'bone': 'pale', 'iron': 'dark', 'void': 'dark', 'wood': 'oldwood'},
     'library': {'pale': 'bone', 'dark': 'oldwood', 'stone': 'oldwood', 'wood': 'oldwood', 'void': 'oldwood'}, 'crownskull': {'iron': 'dark', 'stone': 'dark'}, 'column': {'dark': 'stone'}, 'gateway': {'void': 'dark'}, 'gallery': {'void': 'dark'},
     'loculi': {'void': 'dark', 'bone': 'pale'}, 'ossarch': {'void': 'dark', 'pale': 'bone'}, 'skullwall': {'void': 'dark', 'pale': 'bone'},
     'bier': {'void': 'stone', 'dark': 'stone', 'pale': 'bone'}, 'armory': {'void': 'dark', 'iron': 'bronze'},
@@ -29,6 +30,7 @@ MERGE = {
 }
 # the same part in other colours: model -> {part: a colour of its own}. After the second screenshots: bone and wax near a lamp burn out to white
 TINT = {
+    'archive': {'oldwood': ('#4A3729', 'Wood'), 'leather': ('#5E3A28', 'Fabric'), 'dyed': ('#2F5450', 'Fabric'), 'dark': ('#1C2226', 'Slate'), 'pale': ('#8F8A78', 'Limestone'), 'flame': ('#FF8A2C', 'Neon', 1.15)},
     'chandelier': {'bone': ('#7D725C', 'Limestone'), 'underbone': ('#544B3C', 'Limestone'), 'wax': ('#9C7443', 'Sand'), 'flame': ('#FF8A2C', 'Neon', 1.15)},
     'brazier': {'flame': ('#FF8A2C', 'Neon', 1.15)}, 'soulshrine': {'wax': ('#9C7443', 'Sand'), 'flame': ('#FF8A2C', 'Neon', 1.15)},
     'pavement': {'pale': ('#77848A', 'Limestone'), 'stone': ('#66737A', 'Slate'), 'dark': ('#525F66', 'Slate')},
@@ -920,6 +922,116 @@ def library():
     candles((-4.2, -7.4, 4.1), 5, .9, 5, (.8, 2.0), D, .95); skull((4.2, -7.4, 4.1), 1.0, -20, D)
 
 
+def ledgers(x0, x1, y, z, h, r):
+    """a shelf of tall ledgers with gaps, some lean, some lie on a pile"""
+    x = x0; stop = x1 - r.choice((0, .8, 2.4))
+    while x < stop - .5:
+        g = r.random()
+        if g < .12 and x + 2.4 < stop:
+            for j in range(3):
+                box(('leather', 'dyed', 'oldwood')[j], (x + 1.15, y - .1, z + .3 + .58 * j), (2.2 - .25 * j, 2, .54), rot=(0, 0, r.uniform(-8, 8)))
+            x += 2.5; continue
+        w = r.uniform(.6, 1.05); H = h * r.uniform(.66, .92); m = r.choice(('leather', 'leather', 'dyed', 'dyed', 'oldwood'))
+        if g < .24:
+            book(m, x + .75, y, z, w, H, t=-13); x += w + .75; continue
+        book(m, x + w / 2, y + r.uniform(-.15, .25), z, w * .93, H); x += w
+        if g > .82:
+            box('pale', (x - w / 2, y - .98 + .1, z + H * .62), (w * .7, .5, .5))  # a label with a name
+
+
+def scrolls(x0, x1, y, z0, rows, cols, dx, dz, r):
+    """square pigeon holes with rolled lists of names"""
+    for i in range(cols + 1):
+        box('oldwood', (x0 + dx * i, y + .5, z0 + rows * dz / 2), (.34, 3, rows * dz))
+    for j in range(rows + 1):
+        box('oldwood', ((x0 + x1) / 2, y + .4, z0 + dz * j), (x1 - x0 + .3, 3.2, .34))
+    for i in range(cols):
+        for j in range(rows):
+            n = r.choice((0, 1, 3, 3, 4, 4)); cx, cz = x0 + dx * (i + .5), z0 + dz * j + .17
+            for a, b in ((-.62, .5), (.55, .46), (0, 1.36), (.95, 1.3))[:n]:
+                cyl('pale' if r.random() < .72 else 'leather', (cx + a, y - 1.0 + r.uniform(-.35, .3), cz + b), r.uniform(.4, .52), 2, 6, None, None, (-90, 0, 0))
+
+
+def archive():
+    """the archive of names (room 8): a wall in two storeys, 42 wide, 25 high. Below pigeon holes with rolled lists, over them a
+    gallery with tall ledgers behind a balustrade, a ladder up to it; in the middle the scribe's stand with the open book of the
+    house between two candlesticks"""
+    r = random.Random(21); slab('dark', (0, -3, -1), (43.4, 9, 1.9), b=.3); box('dark', (0, .9, 12.4), (41, 1, 24))
+    for x in (-20.2, -7.1, 7.1, 20.2):  # stone piers in courses, up to the cornice; brackets under the gallery
+        for i in range(4):
+            slab('stone', (x + .1 * (i % 2), -1.6 - .12 * (i % 2), .9 + 2.8 * i), (2.5, 4.4, 2.74), b=.14)
+        slab('stone', (x, -1.2, 13), (2, 3, 9.4), b=.1); slab('pale', (x, -1.5, 21.6), (2.7, 4, .8), b=.1)
+        hull('stone', [(x + a, b, c) for a in (-.8, .8) for b, c in ((-3.6, 8.6), (-3.6, 11.9), (-6.6, 11.9), (-6.4, 11))])
+    for k in (-1, 1):
+        scrolls(k * 13.65 - 5.2, k * 13.65 + 5.2, -1.4, 1.1, 4, 4, 2.6, 2.6, r)
+    # the middle bay below: an arched press with the oldest books
+    arch('stone', 4.6, 5.9, 6.4, -3.4, .4, 7, key='pale'); box('oldwood', (0, -.7, 4.7), (9.4, 2.6, .4)); box('oldwood', (0, -.7, 7.7), (8.8, 2.6, .4))
+    ledgers(-4.4, 4.4, -1.1, 1, 3.7, r); ledgers(-4.4, 4.4, -1.1, 4.9, 2.9, r); ledgers(-3.4, 3.4, -1.1, 7.9, 2.4, r)
+    # the gallery
+    slab('stone', (0, -3, 11.8), (43, 7.6, .7), b=.12); slab('pale', (0, -3.2, 12.5), (43.8, 8.2, .55), b=.15)
+    for a, b in ((-20.6, 10.6), (15.4, 20.6)):  # open where the ladder comes up
+        box('oldwood', ((a + b) / 2, -6.4, 16.1), (b - a, .8, .55)); n = round((b - a) / 2.6)
+        for i in range(n + 1):
+            post = i in (0, n); cyl('oldwood', (a + (b - a) * i / n, -6.4, 13), .42 if post else .3, 3.9 if post else 3, 5 if post else 4, .36 if post else .22)
+    for x, w in ((-13.65, 10.6), (0, 11.6), (13.65, 10.6)):
+        for z in (17.2, 21.5):
+            box('oldwood', (x, -.6, z), (w, 2.8, .42))
+        ledgers(x - w / 2, x + w / 2, -1.1, 13.05, 4.0, r); ledgers(x - w / 2, x + w / 2, -1.1, 17.4, 4.0, r)
+    slab('stone', (0, -1.6, 22.4), (43, 5.2, 1.2), b=.15); slab('pale', (0, -1.8, 23.6), (44, 6, .8), b=.2)
+    plate('stone', [(-6.2, 21.2), (6.2, 21.2), (6.2, 24.4), (3.4, 25.6), (-3.4, 25.6), (-6.2, 24.4)], -5.3, -1); sign('pale', (0, 23.3), 1.15, -5.8, -5.2)
+    # the ladder
+    for k in (-1, 1):
+        tube('oldwood', [(13 + k * 1.5, -10.6, 0), (13 + k * 1.25, -6.6, 17.2)], .34, 4, False)
+    for i in range(9):
+        t = (i + 1) / 11; box('oldwood', (13, -10.6 + 4 * t, 17.2 * t), (3, .36, .4))
+    # the scribe's stand, two candlesticks, what does not fit on the shelves
+    slab('dark', (0, -7.6, -.6), (12.6, 5, 1.1), b=.3); slab('stone', (0, -6.4, .5), (4.4, 3, .9), b=.25); slab('stone', (0, -6.4, 1.4), (2.6, 2, 3.6), b=.1)
+    T = at(0, -6.5, 5.3, rx=20); box('oldwood', (0, 0, .2), (8.4, 5, .6), T); box('oldwood', (0, -2.4, .7), (8.4, .4, .6), T)
+    for k in (-1, 1):
+        box('leather', (k * 1.6, -.1, .62), (3.4, 4.2, .2), T); hull('pale', [(k * a, b, c) for b in (-2, 1.8) for a, c in ((0, .7), (3, .7), (0, .95), (.9, 1.35), (3, .98))], T)
+        for j in range(4):  # lines of names
+            box('dark', (k * 1.85, -1.3 + .75 * j, 1.19), (1.7, .16, .1), T)
+        q = (k * 5.3, -7.4); lathe('dark', [(1.3, .5), (1.1, .9), (.3, 1.3), (.26, 3.8), (.55, 4.1), (.26, 4.4), (.26, 6), (1.5, 6.4), (1.5, 6.75), (.1, 6.75)], 7, at(q[0], q[1], 0), False)
+        for a, b, h in ((0, 0, 2.3), (-.95, .2, 1.4), (.9, -.3, 1.7)):
+            candle((q[0] + a, q[1] + b, 6.7), h, .4)
+    for x, y, s, n in ((-9.4, -7.6, 1.5, 5), (18.2, -8.2, 1.3, 3)):
+        for j in range(n):
+            box(('leather', 'dyed', 'oldwood')[j % 3], (x + r.uniform(-.2, .2), y, 1.0 + .85 * j * s / 1.4), (3.2 * s / 1.4, 2.3 * s / 1.4, .8 * s / 1.4), rot=(0, 0, r.uniform(-22, 22)))
+    for x, y, a in ((-17.4, -8.6, 24), (-15.2, -9.2, -38), (-16.6, -10.1, 74)):
+        cyl('pale', (x, y, 1.0 if y > -7.5 else .5), .48, 3, 6, None, None, (-90, 0, a))
+
+
+def greatdoor():
+    """the shut leaves of the Crypt's own door, stands behind `gateway` in room 1 (clear 21 x 22): two leaves of coffered stone"""
+    P = lambda k: [(k * .12, 0), (k * 10.6, 0), (k * 10.6, 11.5)] + [(k * 10.6 * math.cos(t), 11.5 + 10.6 * math.sin(t)) for t in (.4, .8, 1.2)] + [(k * .12, 22.1)]
+    for k in (-1, 1):
+        plate('dark', P(k) if k > 0 else P(k)[::-1], .9, 2)
+        for z, h in ((1, 4.2), (6.4, 4.2), (11.8, 3.8)):
+            for x in (2.9, 7.4):
+                slab('dark', (k * x, .95, z), (3.7, 1.1, h), b=.3)
+        slab('dark', (k * 3, .95, 16.6), (3.9, 1.1, 2.6), b=.3)
+
+
+def cull(parts):
+    """what stands at a wall: the faces nobody in the room can see are left out (backs, bottoms, books' sides). parts: [bmesh]"""
+    from mathutils.bvhtree import BVHTree
+    V, F = [], []
+    for b in parts:
+        o = len(V); b.verts.index_update(); V += [v.co.copy() for v in b.verts]; F += [[v.index + o for v in f.verts] for f in b.faces]
+    tree = BVHTree.FromPolygons(V, F)
+    eyes = [Vector((x, y, z)) for y, xs in ((-14, (-26, -13, 0, 13, 26)), (-30, (-45, -20, 0, 20, 45)), (-60, (-60, -25, 25, 60))) for x in xs for z in (2, 10, 22)] + [Vector((x, -8, z)) for x in (-24, -10, 4, 17, 25) for z in (4, 16, 24)]
+    for b in parts:
+        gone = []
+        for f in b.faces:
+            c, n = f.calc_center_median(), f.normal; pts = [c + n * .01] + [c.lerp(v.co, .86) + n * .01 for v in f.verts]
+            if not any(n.dot(e - p) > 0 and tree.ray_cast(p, (e - p).normalized(), (e - p).length)[0] is None for e in eyes for p in pts):
+                gone.append(f)
+        bmesh.ops.delete(b, geom=gone, context='FACES')
+
+
+CULL = {'archive', 'library', 'loculi', 'gallery', 'kingbay', 'armory'}
+
+
 def candlesgroup():
     """grave candles on two low steps, melted together (5 wide)"""
     slab('dark', (0, .4, -.6), (5.6, 4, 1.4)); slab('stone', (0, .9, .8), (4, 2.6, .9)); candles((0, .9, 1.7), 6, 1.1, 4, (1.2, 2.8), k=1.2); candles((-1.9, -.9, .8), 3, .7, 8, (.7, 1.5)); candles((1.9, -.8, .8), 3, .6, 9, (.7, 1.7))
@@ -1018,7 +1130,7 @@ def spearhead():
 MODELS = {
     'aisle': aisle, 'aisle_02': lambda: aisle(True), 'columns': columns, 'bay': bay, 'kingbay': kingbay, 'rib': rib, 'rib_02': rib2, 'gateway': gateway, 'gallery': gallery, 'loculi': loculi, 'knight': knight,
     'mourner': mourner, 'mourner_02': lambda: mourner(2), 'tomb': tomb, 'canopy': canopy, 'cortege': cortege, 'soulwell': soulwell, 'wellarch': wellarch, 'soulshrine': soulshrine,
-    'skullwall': skullwalls, 'ossarch': ossarch, 'chandelier': chandelier, 'armory': armory, 'bier': biers, 'crownskull': crownskull, 'library': library,
+    'skullwall': skullwalls, 'ossarch': ossarch, 'chandelier': chandelier, 'armory': armory, 'bier': biers, 'crownskull': crownskull, 'library': library, 'archive': archive, 'greatdoor': greatdoor,
     'candles': candlesgroup, 'brazier': brazier, 'banner': banner, 'oculus': oculus, 'floorstrip': floorstrip, 'floorstrip_02': floorstrip2, 'roundel': roundel, 'pavement': pavement, 'nameless': nameless, 'spearhead': spearhead,
 }
 
@@ -1032,10 +1144,19 @@ def export(name):
     pre = 'cave_crypt_' + (name if name[-1].isdigit() else name + '_01')
     bpy.ops.wm.read_factory_settings(use_empty=True); G.clear(); NOW[0] = name; MODELS[name](); total = big = 0
     lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3)
+    if name in CULL:
+        parts = []
+        for m, (V, F) in G.items():
+            me = bpy.data.meshes.new('t'); me.from_pydata(V, [], [f for f, _ in F]); me.polygons.foreach_set('use_smooth', [s for _, s in F])
+            b = bmesh.new(); b.from_mesh(me); bmesh.ops.recalc_face_normals(b, faces=b.faces); parts.append(b)
+        cull(parts)
+        for m, b in zip(list(G), parts):
+            b.verts.index_update(); G[m] = ([v.co.copy() for v in b.verts if v.link_faces], []); ids = {v.index: i for i, v in enumerate(v for v in b.verts if v.link_faces)}
+            G[m][1].extend((tuple(ids[v.index] for v in f.verts), f.smooth) for f in b.faces); b.free()
     for m, (V, F) in G.items():
         d = TINT.get(name, {}).get(m) or C[m]; me = bpy.data.meshes.new(pre); me.from_pydata(V, [], [f for f, _ in F])
         me.polygons.foreach_set('use_smooth', [s for _, s in F]); me.update()
-        if m not in ('veil', 'beam', 'cloth'):  # closed parts: normals outside
+        if m not in ('veil', 'beam', 'cloth') and name not in CULL:  # (culled: turned already) closed parts: normals outside
             b = bmesh.new(); b.from_mesh(me)
             if (name != 'soulwell' or m != 'soul') and m not in ('skullbone', 'underbone', 'pit'):
                 bmesh.ops.recalc_face_normals(b, faces=b.faces)

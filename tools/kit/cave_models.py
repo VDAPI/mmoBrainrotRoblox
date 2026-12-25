@@ -61,33 +61,33 @@ MAPS = {
         'FoundryCrane', 'CastingPit', 'Armoury_*', 'TornBanners', 'ArmouryLantern_*', 'ForgeHeart', 'FirstSmithAnvil',
         'MetalBowl', 'HeartKings', 'ChainedKings', 'FireBaskets', 'HelmetOffering', 'LavaFace_*']),
     'meadows_hideout': ('kryjowka', 'smugglers', [
-        'Lookout', 'LookoutLantern', 'Jetty', 'Contraband_*', 'Sinkhole', 'CouncilTable', 'BoarStakes', 'LookoutRail',
+        'SmugglersDoorway', 'RoomTorch_5', 'Lookout', 'LookoutLantern', 'Jetty', 'Contraband_*', 'Sinkhole', 'CouncilTable', 'BoarStakes', 'LookoutRail',
         'CouncilLantern', 'ChiefLoot_*', 'ChiefChandelier', 'BoarPen', 'PenLantern']),
     # R04 (Frost Peaks). Left standing: the ore veins; the haunches on the hooks go with KingDen_1
     'frostpeak_grotto': ('grota', 'grotto', [
         'Icefall_*', 'YetiIceHole', 'HarpyChimney', 'HarpyNests', 'MountainThrone', 'MammothWindow', 'KingDen_*',
         'WolfBurrows', 'TrappersCamp', 'IcicleFangs', 'SnowTracks', 'RoomTorch_*']),
     'meadows_burrow': ('kopiec', 'warren', [
-        'JunkGate', 'JunkShack_*', 'VillageCauldron', 'VillageLadders', 'Diggings', 'DiggingsWebs', 'ChiefShaft',
+        'JunkDoorway', 'JunkGate', 'JunkShack_*', 'VillageCauldron', 'VillageLadders', 'Diggings', 'DiggingsWebs', 'ChiefShaft',
         'ChoppingStump', 'ScrapThrone', 'SpiderPit', 'RoomTorch_5']),
     'meadows_cave': ('mchy', 'moss', [
         'GrottoShore', 'GrottoFire', 'GoblinTent_*', 'BarracksDrum', 'BannerAvenue', 'BearDen', 'Barracks_*', 'QueenWeb',
         'QueenAltar', 'QueenThreads', 'SpiderHall', 'GoblinBarricade', 'ShamanShrine', 'ShrineMarks', 'MossGlow_*',
-        'TunnelMarks', 'MossWarningTotem']),
+        'TunnelMarks', 'MossWarningTotem', 'MossEntrance', 'GoblinMaw']),
     # R03 (Ashen Wastes). Left standing: the lava with its lights, the vents, the ore veins
     'ashen_lair': ('leze', 'lair', [
         'QueenNest', 'QueenTreasure', 'WyvernNests', 'ClawPillar_*', 'RoomTorch_*', 'WyvernSkeleton', 'ScorpionBurrows',
         'SandFall', 'CultHarnesses', 'Crack_*', 'Larder_*', 'ImpNest_*', 'SootPrints', 'ScorchedMaw', 'CrackedEgg', 'BlownSand',
         'WyvernRibs']),
-    # R02 (Duskwood). Left standing: the exit's frame of roots / the crypt's gate and its boss lintel, the ore veins
+    # R02 (Duskwood). Left standing: the crypt's boss lintel, the ore veins
     'duskwood_den': ('nora', 'den', [
-        'Roots_*', 'HuntersBivouac', 'FeedingPit', 'GreatDen', 'DenBed_*', 'FallenTrunk', 'MoonChamber', 'MoonTrophies',
+        'RootArch', 'Roots_*', 'HuntersBivouac', 'FeedingPit', 'GreatDen', 'DenBed_*', 'FallenTrunk', 'MoonChamber', 'MoonTrophies',
         'WetDen']),
     'duskwood_barrow': ('kurhan', 'barrow', [
         'Dolmen', 'FreshOffering', 'RiteCircle', 'Menhir_*', 'CultRobes', 'BurialNiches', 'Coffin_*', 'GhoulHoles',
         'BarrowAltar', 'GhoulDen', 'FloodedCrypt', 'RoomTorch_*']),
     'duskwood_cave': ('krypta', 'crypt', [
-        'CryptMourners', 'HallPillar_*', 'PillarTorch_*', 'AisleSarcophagus_*', 'FamilyCandles',
+        'CryptGate', 'CryptMourners', 'HallPillar_*', 'PillarTorch_*', 'AisleSarcophagus_*', 'FamilyCandles',
         'EmptyNiche', 'DeadBier_*', 'GuardBanner', 'BarracksTorch', 'SoulWell', 'WellChains', 'SkullPyramid_*',
         'BoneChandelier', 'SpecterGallery', 'NobleStatue_*', 'GreenBasket_*', 'NecroProp_*', 'SummoningRunes',
         'SealKnights', 'CandlePath', 'MorvaneSeal', 'RoomTorch_*']),
@@ -95,7 +95,7 @@ MAPS = {
     'frostpeak_cave': ('serce', 'heart', [
         'CrevasseThreshold', 'ColossalCrystal_*', 'GuardianBirth_*', 'DragonEggs_*', 'EggShells', 'IceOrgan', 'Icefall_*',
         'WyrmTraces', 'RoomTorch_*', 'IceHoard_*', 'DragonSkeleton', 'DragonSkull', 'YoungNest_*', 'VaelgrathTraces',
-        'ClawGate', 'ColdBaskets', 'HeartVeins_*']),
+        'ClawGate', 'ColdBaskets', 'HeartVeins_*', 'IceShards']),
     # R04 (Frost Peaks). Left standing: the ore veins
     'frostpeak_hold': ('twierdza', 'hold', [
         'FrozenPortcullis', 'GuardNiches', 'GateGlacier', 'BlueTorch_*', 'GiantsFire', 'GiantsSeat', 'BreachGlacier',
@@ -120,17 +120,17 @@ SOLID = {
     'warren': (r'belki|deski\w*|beczka|metal|ziemia\w*|kamien2|kolo|ruda|drewno|osmol',
                r'rope_bridge|hang_rail|high_rail|roots_|web_|cocoons|cage|boards|track|bones|eggs|mushrooms|frost_chest|bridge_post', 8),
     'moss': (r'rock\w*|stem|bark\w*|stake|hide\w*|drum|bone',
-             r'wall|curtain|stars|carpet|cocoons|web|amulet|lantern|bowls', 8),
+             r'wall|curtain|stars|carpet|cocoons|web|lair|amulet|lantern|bowls', 8),
     'lair': (r'bas\w*|crust|bone\w*|char\w*|plank|iron|burnt|shield',
              r'causeway|gate|hang|fissure|backdrop|litter|ribs|nest|roost|sandfall|scales|shaft|sky|slag|wing', 6),
     'den': (r'rock\w*|moon|bark\w*|plank|canvas|stem',
-            r'vault_|wolf|beam|litter|floorroots|ferns|wallroots|antlers|bed|comblet|beast', 8),
+            r'vault_|wolf|beam|litter|floorroots|ferns|wallroots|antlers|bed|comblet|beast|pawprints', 8),
     'barrow': (r'stone\w*|king\w*|wood\w*|clay|bronze|iron|earth',
                r'floor|drape|charms|roots|rootwall|rib_|ribs_|bowl|reeds', 8),
     'crypt': (r'stone|dark|pale|wood|bone|iron',
               r'rib_|arcade|chandelier|banner|oculus|floorstrip|roundel|candles|brazier|spearhead', 8),
     'heart': (r'deep|mid|navy|light|violet|bone2?|wood|stone|gold|scale',
-              r'heart_heart|beam|slit|spine|ribs_02|druse|icicles|ledge|shedskin|floes|crack|prints|spill|lantern|wing|scales|vault', 6),
+              r'heart_heart|beam|slit|spine|ribs_02|druse|icicles|ledge|shedskin|floes|crack|prints|spill|lantern|wing|scales|vault|digger|icehoard|icearms', 6),
     'hold': (r'slate|trim|dark|ice\d|deep|wood|timber|iron|steel|silver',
              r'flower|roots|truss_|brow|gapwall|hang|hoar|standards|pennant|crest|rosette|oathring|floe|lane|steps|snowfield|causeway|seam|torch', 6),
     'mine': (r'wood|old|ore|iron|rust|steel|dark', r'adit|airshaft|pipes|shaftlight|track|turntable|vein', 3),
@@ -140,6 +140,9 @@ LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}
 BOXES = {
     # the goblins' house of the Mossy Grotto: the great trunk, the small one, the firewood
     'cave_moss_home_01': [(-9.5, -9, -1, 10.5, 9.5, 14), (-24, -6.5, -1, -14, 3.5, 13), (15.5, -8, -1, 21.5, -2, 3)],
+    # the way out: the roots with their boulders at both sides (27 wide between them); the guard post: the blockhouse, the palisade in steps
+    'cave_moss_mouth_01': [(-36, -6, -1, -13.6, 9, 14), (14, -4, -1, 36, 9, 14), (22, -8.5, -1, 29.5, -4, 14)],
+    'cave_moss_watch_01': [(-18, -5, -1, -2, 7, 14), (-2, 2, -1, 14, 7.5, 12), (14, -1.5, -1, 23.5, 5, 12), (23.5, -5, -1, 30.5, 1.5, 12)],
     # the Crypt: the two wall piers of a rib (the arch over them is out of reach)
     'cave_crypt_rib_02': [(-44.8, -2.8, -1, -39.4, 2.8, 14), (39.4, -2.8, -1, 44.8, 2.8, 14)],
     # the king's shrine: its dais and the block with the shafts; the founder: the upper step, the tomb, four piers
@@ -157,7 +160,13 @@ BOXES = {
     # the group at the Well of Souls: the steps with the faces, the tomb, the two mourners
     'cave_crypt_soulshrine_01': [(-24, 7, -1, 24, 16, 14), (-12.5, -6.5, -1, 12.5, 7, 9)]
     + [(x - 5.6, -14, -1, x + 5.6, -2, 14) for x in (-34, 34)],
+    # the archive's wall and the scribe's stand; the leaves of the great door
+    'cave_crypt_archive_01': [(-21.5, -4.9, -1, 21.5, 0.6, 14), (-4.3, -8.4, -1, 4.3, -4.9, 7)],
+    'cave_crypt_greatdoor_01': [(-10.6, 0.4, -1, 10.6, 2, 14)],
     'cave_crypt_armory_01': [(-21.5, -2.2, -1, 21.5, 3, 14), (-20.5, -4.4, -1, -4.6, -2.2, 9), (4.6, -4.4, -1, 20.5, -2.2, 9)],
+    # the goblins' court: its rows of benches in steps along the arc
+    'cave_warren_court_stand_01': [(-7, -8.4, -1, 7, 3, 9)]
+    + [(min(k * a, k * b), y, -1, max(k * a, k * b), y + 11, 9) for k in (-1, 1) for a, b, y in ((7, 13, -9), (13, 18.8, -10.2))],
     # the Smugglers' Hideout: the quay, its jetty and the crane's staging are walked on (0.95 over the floor); the goods on
     # them, the lantern and mooring posts
     'cave_smugglers_dock_01': [(-26.3, 0, -1, -9, 9, 0.95), (-18.7, 9, -1, -11.3, 31.4, 0.95), (17.2, 0.3, -1, 26.8, 9.7, 0.95),
@@ -170,6 +179,17 @@ BOXES = {
     + [(min(s * 19.5, s * 27.5), -9.8, -1, max(s * 19.5, s * 27.5), 6, 12) for s in (-1, 1)]
     + [(min(s * 27.5, s * 33), -13, -1, max(s * 27.5, s * 33), 2, 12) for s in (-1, 1)]
     + [(-18.6, -11.4, -1, -10.4, -7.4, 2)],
+    # the pack's den: the slab with its boulders closes the hole, the heads in it, the roots at its sides; the old bear:
+    # its body, the head on its paws, the haunch, the foot of the trunk, the root on the right
+    'cave_den_packden_01': [(-19, -5, -1, 19, 8, 13), (-26, -3, -1, -19, 6, 7), (19, -3, -1, 26, 6, 6), (-5, -8.4, -1, 9, -5, 6),
+                            (-17.5, -10.5, -1, -6.5, -5, 10), (17.5, -10, -1, 22.5, -3, 12)],
+    'cave_den_oldbear_01': [(-17, -5, -1, 11, 8, 12), (7.5, -13.5, -1, 21, -3, 9), (-13, -10.5, -1, -2, -5, 5),
+                            (-25, -10, -1, -17, 2, 8), (19, -7, -1, 23.5, -1, 12)],
+    # the way out: the piles with the open leaves and what stands before them; the grandstand in steps along its arc
+    'cave_smugglers_exitgate_01': [(-23.5, -7, -1, -11.6, 4, 14), (11.6, -7.5, -1, 23.5, 4, 14), (-24.6, -10, -1, -15, -6, 6),
+                                   (18.6, -9.6, -1, 25.2, -5.4, 4)],
+    'cave_smugglers_tribune_01': [(-6.5, -7.6, -1, 6.5, 2.5, 14)]
+    + [(min(k * a, k * b), y, -1, max(k * a, k * b), 2.5, 9) for k in (-1, 1) for a, b, y in ((6.5, 12, -8), (12, 17.5, -9.2))],
     'cave_den_beast_01': [(-20.5, -1.5, -1, -13, 5.5, 9.5), (-23.5, -5.5, -1, -17.5, -1.5, 7), (-26.6, -8.2, -1, -21.5, -4.5, 6.5)],
     # the Abandoned Mine
     # the shaft's collar with its middle, the four legs, the two back stays
@@ -218,6 +238,10 @@ BOXES = {
     'cave_grotto_column_01': [(-5.6, -3.2, -1, 5.6, 3.2, 20), (-3.2, -5.6, -1, 3.2, 5.6, 20)],
     'cave_grotto_crag_01': [(-9.5, -2.5, -1, 9.5, 6, 14), (-6, -5.5, -1, 6, -2.5, 7)],
     'cave_grotto_curtain_01': [(-12.5, -7, -1, 12.5, 2, 20)],
+    'cave_grotto_curtain_02': [(-13.5, -7, -1, 12.5, 2, 20)],
+    # R09: the boat with the ice that holds her stern; the harpies' tree: its root, the trunk that rises, the rock it leans on
+    'cave_grotto_boatden_01': [(-24, -8, -1, -8, 11, 20), (-8, -5.6, -1, 18.5, 11, 14)],
+    'cave_grotto_roost_01': [(-19, -5, -1, -4, 7, 11), (-4, -2.4, -1, 5, 8, 14), (5, -3.6, -1, 21, 9, 14)],
     # the ways in and out: their middle stays free (32 and 29 wide)
     'cave_grotto_door_01': [(-26, -6.5, -1, -16.5, 6.5, 20), (16.5, -6.5, -1, 26, 6.5, 20)],
     'cave_grotto_fangs_01': [(-27, -7.5, -1, -15, 5, 15), (15, -7.5, -1, 27, 5, 15)],
@@ -235,6 +259,9 @@ BOXES = {
     # the heap in three ledges, the wall behind the seat; the tusks hold nobody
     'cave_grotto_throne_01': [(-11, -6.5, -1, 13, 5.5, 2.2), (-9, -3.5, -1, 8, 5.5, 4.4), (-6.5, -1, -1, 7.5, 5.5, 7.2),
                               (-17, 5.5, -1, 18.5, 9.7, 18)],
+    # R09: the landing's bents (the hatch and the bucket between the last two), the loading stage: its wagons, the bin on its legs, under the skip way
+    'cave_mine_gallery_01': [(-15.6, -11.2, -1, -13.4, 0, 14), (-6, -11.2, -1, -4, 0, 14), (4.5, -11.2, -1, 6.5, 0, 14), (13.4, -11.2, -1, 15.6, 0, 14)],
+    'cave_mine_loader_01': [(3, -11.6, -1, 19, -7, 6.5), (1, -7, -1, 13.4, 3.6, 17), (-14.2, -5.8, -1, 1, 3, 14)],
     'cave_mine_buffer_01': [(-1.3, -4.3, -1, 6.2, 4.3, 5)],
     'cave_mine_rack_01': [(-8.8, -1.6, -1, 8.8, 1.7, 11)],
     'cave_mine_tent_01': [(x - 0.6, -5.6, -1, x + 0.6, -4.4, 10) for x in (-8.4, 0, 8.4)],
@@ -244,8 +271,18 @@ BOXES = {
     # the Wyvern Lair: a passage's two sides (its middle stays free), the tower of the stone wyvern, the crate of the cult
     'cave_lair_arch_01': [(-22, -5, -1, -12, 5, 20), (12, -5, -1, 22, 5, 20)],
     'cave_lair_sentinel_01': [(-7.6, -7.6, -1, 7.6, 7.6, 20)],
-    # the ledges: only their long columns by the wall reach the ground
-    'cave_lair_roost_01': [(-13.5, 4.5, -34, 13.5, 12, 0)],
+    # the Cultist Barrow, R09: the slab with the painters' trestle, the slab on its sledge, the king's hand and the diggers' trestle
+    'cave_barrow_sign_slab_01': [(-9, -2.6, -1, 9, 3, 26)],
+    'cave_barrow_trestle_01': [(-8, -8.4, -1, 8, -2.6, 8)],
+    'cave_barrow_sledge_01': [(-11.5, -4, -1, 11, 4, 6)],
+    'cave_barrow_hand_01': [(-23, 2.6, -1, 23, 6.4, 20), (-12, -2, -1, 12, 3, 18), (-21, -2.2, -1, -12, 2.6, 4.5)],
+    'cave_barrow_digging_01': [(12, -3.4, -1, 21.4, 2.6, 14)],
+    # the ledges: only their long columns by the wall and under the middle reach the ground
+    'cave_lair_roost_01': [(-13.5, 4.5, -34, 13.5, 12, 0), (-11, -8.5, -34, 11, 4.5, 0)],
+    # R09: the crag with the nest, the rock with the shed skin, the hunters' breastwork beside the clawed slab
+    'cave_lair_perch_01': [(-21, -5.2, -1, 20, 9, 14)],
+    'cave_lair_moult_01': [(-14, -5, -1, 13.5, 8, 14)],
+    'cave_lair_redoubt_01': [(-19, -2.4, -1, -4, 6, 20), (-4, -3.4, -1, 19, 3.8, 9)],
     'cave_lair_fallen_01': [(-12, -3.5, -1, 12, 5.5, 9)],
     'cave_lair_brood_01': [(-10.5, -4.5, -1, 11, 7, 7)],
     # the great fumarole: the spires, the foot of the great one before them (the pool is flat)
@@ -262,6 +299,10 @@ BOXES = {
                                  (21, -15, 7, 28, -8, 19)],
     'cave_lair_queennest_01': [(-13, -13, -1, 13, 13, 5)],
     # the Heart of the Glacier: nothing on the Dragon's Way (z = 0) lower than 14
+    # R09: the ice walls (the hollow is closed in front: nobody walks into it), the frozen fall round the exit
+    'cave_heart_icewall_01': [(-28, -3, -1, -15, 8, 20), (-15, -4.6, -1, 14, 6, 20), (14, -3, -1, 28, 8, 20)],
+    'cave_heart_icetomb_01': [(-31, -4.2, -1, -12, 6, 20), (-12, -2.8, -1, 12, 4, 20), (12, -2.6, -1, 27, 6, 18)],
+    'cave_heart_exitfall_01': [(-36, -5, -1, -14.4, 9, 20), (14.4, -5, -1, 36, 9, 20)],
     'cave_heart_burrow_01': [(-20, -1.5, -1, -11, 6, 14), (-11, -3, -1, 20, 6, 14)],
     'cave_heart_shells_01': [(-12, -4, -1, 1.5, 9, 14), (3.5, -3, -1, 16, 9, 8), (-17.5, -7, -1, -11, -1.5, 5)],
     'cave_heart_claws_01': [(-52, -13, -1, -34, 3, 20), (34, -13, -1, 52, 3, 20)],
@@ -368,6 +409,10 @@ BOXES = {
     'cave_forge_shieldwall_01': [(-14.5, -2.5, -1, 14.5, 5.5, 22)],
     # the fallen gallery: its wall in three steps, the pilaster, the drum and the fist; the leaves of a cleft; the giant in the lava
     'cave_forge_ruin_01': [(-14.5, -3.8, -1, -7.5, 5, 20), (-7.5, -.8, -1, 5, 5, 14), (5, -.8, -1, 14.5, 5, 7), (-5, -8.5, -1, 1, -2.5, 4.5), (6.5, -7.6, -1, 12.5, -.8, 5)],
+    # the fallen mill: two columns, the stump, the wheel, the trip hammer; the three furnaces and their gutter's basin; the ore bin
+    'cave_forge_millhall_01': [(-25, -4.4, -1, -16.2, 6, 25), (-7.9, -4.4, -1, .8, 6, 25), (17.6, -5, -1, 26.4, 6, 9), (.8, -5, -1, 17.6, 6, 18), (-16.2, -6.6, -1, -7.9, 6, 12)],
+    'cave_forge_battery_01': [(-29, -8.6, -1, -12, 9, 20), (-12, -11.4, -1, 12, 12, 24), (12, -8.6, -1, 28, 8, 20)],
+    'cave_forge_hopper_01': [(-7, -4.6, -1, 7, 5, 22), (-4.6, -9.4, -1, 4.6, -4.6, 5)],
     'cave_forge_cleft_01': [(-14.5, -2.8, -1, 14.5, 4, 14), (-7, -5.4, -1, 7, -2.8, 14)],
     'cave_forge_colossus_01': [(-6, -4.2, 9, 6, 6, 30)],
     'cave_forge_pier_01': [(-6, -4.8, -1, 6, 4.8, 33)],
@@ -459,6 +504,7 @@ STILL = {
 }
 LIFE = {
     'cave_moss_home_01': [('smoke', 9.5, 0.5, 48, 1)],
+    'cave_moss_mouth_01': [('dustBeam', 0, -4, 12, 8), ('mist', 0, 0, 1, 8)],
     # the Abandoned Mine
     'cave_mine_firepit_01': [('smoke', 0, 0, 7, 1.5)],
     # the Ice Grotto: the shaft stands at the rim of the hole, 57 over the floor
@@ -478,6 +524,7 @@ FIRES = {
     'cave_forge_brazier_01': [(0, 0, 8.2)], 'cave_forge_hearth_01': [(-2, -1, 5), (2.4, -1, 5)],
     'cave_hold_bonfire_01': [(0, 0, 3), (-1.6, 1, 2.4), (1.6, -1, 2.4)],
     'cave_warren_throne_01': [(-7, -5, 4), (7, -5, 4)],
+    'cave_warren_palisade_01': [(-15.8, -6.4, 4)],
     'cave_smugglers_banners_01': [(0, -3, 6)],
     'cave_mine_office_01': [(-15.4, -11.8, 3)],
 }

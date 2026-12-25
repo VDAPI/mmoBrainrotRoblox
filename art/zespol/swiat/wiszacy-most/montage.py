@@ -1,27 +1,28 @@
-# Montaż 1280x1080 z trzech renderów (karta odbioru): python3 montage.py v01 "29 816"
+# Montaż 1280x1080 z pięciu renderów (karta odbioru): python3 montage.py v02 "31 964"
 import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-V = sys.argv[1] if len(sys.argv) > 1 else 'v01'
+V = sys.argv[1] if len(sys.argv) > 1 else 'v02'
 TRIS = sys.argv[2] if len(sys.argv) > 2 else '?'
-im = {i: Image.open(os.path.join(HERE, f'{V}_{i}.png')).convert('RGB') for i in (1, 2, 4)}
+im = {i: Image.open(os.path.join(HERE, f'{V}_{i}.png')).convert('RGB') for i in range(1, 6)}
 M = Image.new('RGB', (1280, 1080), (16, 20, 34))
-M.paste(im[2].crop((0, 20, 1280, 660)), (0, 40))
-M.paste(im[1].resize((640, 400), Image.LANCZOS), (0, 680))
-M.paste(im[4].resize((640, 400), Image.LANCZOS), (640, 680))
-d = ImageDraw.Draw(M)
 fb = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 20)
-fs = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 15)
+fs = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 14)
+d = ImageDraw.Draw(M)
+M.paste(im[1].crop((0, 150, 1280, 710)), (0, 40))
+W, H = 638, 238
+for i, (k, x, y) in enumerate(((3, 0, 602), (4, 642, 602), (5, 0, 842), (2, 642, 842))):
+    q = im[k].resize((W, round(W * 800 / 1280)), Image.LANCZOS)
+    top = (q.height - H) // 2
+    M.paste(q.crop((0, top, W, top + H)), (x, y))
 d.text((14, 9), f'Wiszący Most  {V}', font=fb, fill=(230, 236, 250))
-d.text((240, 12), f'Mroczny Bór → Spalone Pustkowia · 102 × 162 st., wieże do 61 st. nad drogą, przepaść 48 st. · {TRIS} tri',
-       font=fs, fill=(170, 182, 210))
-for x, y, t in ((10, 50, '2  trzy czwarte z góry (ściany kanionu przycięte do podglądu)'), (10, 690, '1  wzdłuż przepaści: stary most, wóz, iglica'),
-                (650, 690, '4  z oczu gracza na drodze z Boru (ściany prawdziwe)')):
+d.text((240, 12), f'Mroczny Bór → Spalone Pustkowia · 117 × 162 st., przepaść 48 st. · {TRIS} tri · czerwony gracz: 5 st.', font=fs, fill=(170, 182, 210))
+for x, y, t in ((10, 48, 'droga z Boru: strażnicy, lina przechodzi w łańcuch'), (10, 608, 'obronny plac na iglicy'), (652, 608, 'taras Pustkowi, miejsce elity'),
+                (10, 848, 'przez poręcz w dół: lawa, żmij, stary most'), (652, 848, 'z góry (ściany kanionu przycięte)')):
     w = d.textlength(t, font=fs)
-    d.rectangle((x - 4, y - 3, x + w + 6, y + 19), fill=(16, 20, 34))
+    d.rectangle((x - 4, y - 3, x + w + 6, y + 18), fill=(16, 20, 34))
     d.text((x, y), t, font=fs, fill=(230, 236, 250))
-d.line((640, 680, 640, 1080), fill=(16, 20, 34), width=3)
 M.save(os.path.join(HERE, f'{V}_montaz.png'))
 print('ok')

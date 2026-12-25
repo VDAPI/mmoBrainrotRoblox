@@ -162,14 +162,26 @@
 "s": 1.1
 },
 {
-"glb": "art/zespol/jaskinie/kopalnia/cave_mine_adit_01.glb",
+"glb": "art/zespol/jaskinie/kopalnia/cave_mine_gallery_01.glb",
 "p": [
--177.36,
-1.2,
--62.3
+-175.24,
+0,
+-58.29
 ],
-"rot": 62.0,
-"s": 1.1
+"rot": 64.5,
+"s": 1,
+"lights": [
+{
+"p": [
+-2,
+3,
+23
+],
+"c": "#FFB35C",
+"range": 38,
+"b": 2.2
+}
+]
 },
 {
 "glb": "art/zespol/jaskinie/kopalnia/cave_mine_adit_01.glb",
@@ -268,20 +280,6 @@
 1,
 1,
 0.82
-]
-},
-{
-"glb": "art/zespol/jaskinie/kopalnia/cave_mine_crib_01.glb",
-"p": [
--152.81,
--0.31,
--77.94
-],
-"rot": -140,
-"s": [
-1,
-1,
-0.95
 ]
 },
 {
@@ -944,19 +942,7 @@
 0
 ],
 "rot": 0,
-"s": 1,
-"lights": [
-{
-"p": [
-197.09,
--46.20399999999999,
-1.89
-],
-"c": "#9FD0F0",
-"range": 30,
-"b": 1.1
-}
-]
+"s": 1
 },
 {
 "glb": "art/zespol/jaskinie/kopalnia/cave_mine_vein_2.glb",
@@ -977,6 +963,28 @@
 "c": "#9FD0F0",
 "range": 30,
 "b": 1.1
+}
+]
+},
+{
+"glb": "art/zespol/jaskinie/kopalnia/cave_mine_loader_01.glb",
+"p": [
+120.1,
+-8,
+33.04
+],
+"rot": 40.0,
+"s": 1,
+"lights": [
+{
+"p": [
+0,
+-12,
+17
+],
+"c": "#FFB35C",
+"range": 40,
+"b": 2.2
 }
 ]
 },
@@ -1027,7 +1035,7 @@
 "s": [
 0.58,
 0.58,
-0.85
+1.12
 ]
 },
 {
@@ -1098,7 +1106,7 @@
 "glb": "art/zespol/jaskinie/kopalnia/cave_mine_pipes_01.glb",
 "p": [
 119.65,
--8,
+-8.08,
 35.54
 ],
 "rot": 42.0,
@@ -1153,30 +1161,6 @@
 1,
 0.55
 ]
-},
-{
-"glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_01.glb",
-"p": [
-106.33,
--8,
-41.6
-],
-"rot": 55.0,
-"s": 1.1,
-"paint": {
-"skala": [
-"#58575C",
-"Slate"
-],
-"ciemna": [
-"#2B2A2E",
-"Basalt"
-],
-"nalot": [
-"#7D7A78",
-"Slate"
-]
-}
 },
 {
 "glb": "art/zespol/jaskinie/skaly/cave_rock_buttress_02.glb",

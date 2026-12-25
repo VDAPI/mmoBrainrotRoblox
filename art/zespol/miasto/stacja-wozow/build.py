@@ -607,7 +607,7 @@ def arrow_board(base, yaw, L, pitch, seed):
         inner = [(0.36, -h / 2 + 0.08), (L - 0.47, -h / 2 + 0.08), (L - 0.14, 0.0), (L - 0.47, h / 2 - 0.08),
                  (0.36, h / 2 - 0.08)]
         vs = [bm.verts.new((u, yy, v)) for u, v in inner]
-        f = bm.faces.new(vs if sg > 0 else vs[::-1])
+        f = bm.faces.new(vs if sg < 0 else vs[::-1])  # R45: outward (the game drew the boards without them)
         bmesh.ops.triangulate(bm, faces=[f])
         objs.append(link(bm, 'Paint'))
         bm = bmesh.new()
@@ -618,7 +618,7 @@ def arrow_board(base, yaw, L, pitch, seed):
             q = [(x0, yy + sg * 0.005, -0.08), (x0 + wl, yy + sg * 0.005, -0.08), (x0 + wl, yy + sg * 0.005, 0.08),
                  (x0, yy + sg * 0.005, 0.08)]
             vs = [bm.verts.new(p) for p in q]
-            bm.faces.new(vs if sg > 0 else vs[::-1])
+            bm.faces.new(vs if sg < 0 else vs[::-1])
         objs.append(link(bm, 'Ink'))
     objs.append(cbox((0.12, t + 0.06, h + 0.08), (0.36, 0, 0), 'Metal', drop=('-z', '+z')))
     for o in objs:

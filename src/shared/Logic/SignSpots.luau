@@ -110,10 +110,11 @@ function SignSpots.areaSigns(data: Areas.MapAreas, wet: ((x: number, z: number) 
 	return out
 end
 
--- Every signpost of a region map (Data/Areas; the city's are Logic/TownSigns.list); `wet` as for areaSigns.
+-- Every signpost of a region map's own square (Data/Areas; the city's are Logic/TownSigns.list; the grounds on a land:
+-- World/LandWriter, `areaSigns` over the land's own record); `wet` as for areaSigns.
 function SignSpots.forMap(mapId: string, wet: ((x: number, z: number) -> boolean)?): { Spot }
 	local out: { Spot } = {}
-	local data = Areas.byMap[mapId]
+	local data = Areas.square[mapId]
 	if not data then
 		return out
 	end

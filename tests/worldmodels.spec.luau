@@ -275,10 +275,10 @@ describe("World models: placements", function()
 		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads;
 		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation; the wagons of the Fisher's
 		-- Haven and the Mill Village
-		-- 2026-12-24: and the dressing of twenty-two of them, one placement a place (69 pieces; 2026-12-25: the farm, the Heart Tree, the
-		-- ruins, the lighthouse, the forge, the hollow and the goblin camp have their own)
-		expect(#WorldModelsData.placements).toBe(47 + 22 + prepared())
-		expect(#everything - #active).toBe(69)
+		-- 2026-12-24: and the dressing of twenty of them, one placement a place (63 pieces; 2026-12-25: the farm, the Heart Tree, the
+		-- ruins, the lighthouse, the forge, the hollow, the goblin camp and the wreck have their own)
+		expect(#WorldModelsData.placements).toBe(47 + 20 + prepared())
+		expect(#everything - #active).toBe(63)
 		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2 + prepared())
 		-- 2026-12-23: every model waiting for its rating is in the fixture, its file not among those to import
 		local wired: { [string]: boolean } = {}
@@ -356,8 +356,9 @@ describe("World models: placements", function()
 					expect(#p.pads + #(p.holes or {}) == 0 and p.clear == nil).toBe(true)
 					continue
 				end
-				if p.role == "landmark" and p.land then
-					-- 2026-12-23: a landmark on a land (the mill village): well inside the land's own ground
+				if (p.role == "landmark" or p.role == "camp") and p.land then
+					-- 2026-12-23: a landmark on a land (the mill village): well inside the land's own ground; 2026-12-25: and
+					-- a camp (the bandits' over Zbójecki Kanion)
 					local land = assert(Lands.at(place.x, place.z), p.id)
 					expect(land.id).toBe(p.land)
 					expect(land.map).toBe(p.map)
@@ -433,7 +434,11 @@ describe("World models: placements", function()
 			end
 			local sites = (data.sites or {}) :: { [string]: any }
 			-- 2026-12-23: the circles round a place's own solid things (the Crows' Field's `keep`)
-			local ownKeep = WorldModels.keepOff(p.id)
+			local ownKeep = {}
+			for _, k in WorldModels.keepOff(p.id) do
+				local origin = assert(WorldLayout.offset(p.map), p.map) -- (map-relative; here the land's)
+				table.insert(ownKeep, { x = k.x + origin.x - ox, z = k.z + origin.z - oz, r = k.r })
+			end
 			local function ownCircle(c: any): boolean
 				for _, k in ownKeep do
 					if math.abs(k.x - c.x) < 0.01 and math.abs(k.z - c.z) < 0.01 then
@@ -670,7 +675,7 @@ describe("World models: placements", function()
 			expect((p.walk or 0) >= wayOf("spalony_brod").half).toBe(true)
 			expect(p.replaces ~= nil).toBe(true)
 			-- the ford line (the model's stones, x 14..34) runs along the way at the river
-			local x, z = WorldModels.point(entry.place, 24, 0)
+			local x, z = WorldModels.artPoint(entry.place, 24, 0)
 			expect(lineDist(wayOf("spalony_brod").pts, x, z) < 6).toBe(true)
 		end
 	end)
@@ -688,7 +693,17 @@ describe("World models: placements", function()
 		-- the windmill, R05: the Whispering Circle and the outpost's six pieces, R08: the bandits' and goblins' camps,
 		-- R09: the fisher's haven, R13: the old quarry, the meadow farm, the merchants' waystation, the haven's wagon
 		-- (2026-12-24: the Whispering Circle v02 in five, four of them along its avenue down to the road)
-		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 5 + 6 + 2 + 1 + 3 + 1 + prepared("meadows", nil, true))
+		-- (2026-12-25: the circle, the Wolves' Lair and the Crows' Field moved to Mill Vale: that land's clearings)
+		expect(#WorldModels.clearings("meadows", true)).toBe(1 + 6 + 1 + 1 + 3 + 1 + prepared("meadows", nil, true))
+		local onLand = 0
+		for _, entry in active do
+			local p = entry.placement
+			if p.land == "millvale" then
+				onLand += if p.clears then #p.clears elseif p.clear then 1 else 0
+			end
+		end
+		expect(#WorldModels.landClearings("millvale")).toBe(onLand)
+		expect(onLand > 5 + 1).toBe(true)
 		-- the Heart of the Forest, R05: the Witch's Hut and the outpost's six pieces, R08: the trolls' and cultists',
 		-- R09: the haunted ruins, R12: the misty crossroads, R13: the cave cliff
 		-- (2026-12-24: the hut's mud island in eight circles, the crossroads' bowl and yard in four; its v02 in sixteen:
@@ -1016,6 +1031,8 @@ describe("World models: R08 monster camps", function()
 			-- Data/Areas ashen wyvernCrags)
 			local ready = PREPARED[p.id]
 			local free = p.id == "harpy_rocks" or p.id == "wyvern_crags" or (ready ~= nil and ready.replaces == false)
+			-- 2026-12-25: nor does a camp on a land (its generator draws none: Logic/LandGenCanyon)
+			free = free or p.land ~= nil
 			expect((#(p.replacesBuilds or {}) > 0 or free) and #(p.sites or {}) > 0).toBe(true)
 			expect(WorldModels.camp(camp.area).entry.placement.id).toBe(p.id)
 			-- the ground under the walls: a flat site (the trolls' village stands over the swamp's water on stilts;
@@ -1144,6 +1161,12 @@ describe("World models: R08 monster camps", function()
 		end
 	end)
 
+	-- The record whose roads and kept-off places lie round a camp: its map's, or its land's (2026-12-25)
+	local function groundOf(p: any): any
+		local area = assert(Areas.areaById(p.camp.area), p.camp.area)
+		return Areas.groundOf(Areas.byMap[p.map], area)
+	end
+
 	it("reach a road from the door before the gate (the trolls' village: the causeway from the north)", function()
 		for _, entry in camps do
 			local p = entry.placement
@@ -1167,7 +1190,7 @@ describe("World models: R08 monster camps", function()
 			end
 			-- the nearest point of the region's roads, walked to over walkable ground off every camp's walls
 			local best, target = math.huge, { 0, 0 }
-			for _, road in Areas.byMap[p.map].roads do
+			for _, road in groundOf(p).roads do
 				local pts = roadLine(road, ox, oz)
 				for i = 1, #pts - 1 do
 					local a, b = pts[i], pts[i + 1]
@@ -1253,7 +1276,7 @@ describe("World models: R08 monster camps", function()
 			for _, pts in obstacles(entry) do
 				for _, pt in pts do
 					local covered = false
-					for _, c in Areas.byMap[p.map].avoid do
+					for _, c in groundOf(p).avoid do
 						covered = covered or math.sqrt((pt[1] - ox - c.x) ^ 2 + (pt[2] - oz - c.z) ^ 2) < c.r - 6
 					end
 					expect(`{p.id} {covered}`).toBe(`{p.id} true`)
@@ -2673,6 +2696,8 @@ describe("the ladders of the world's models", function()
 		{ "world_goblin_camp_01", nil, 0.3, { 30, -36 }, 11.05 },
 		{ "world_smuggler_wreck_01", nil, 9, { -46.5, 15 }, 24 },
 		{ "world_smuggler_wreck_01", nil, 24, { -56.7, 4.3 }, 30 },
+		{ "world_smuggler_wreck_01", nil, 0.3, { -1.47, -3.65 }, 7.59 }, -- v02: up the stern's side, up the bow's
+		{ "world_smuggler_wreck_01", nil, 1.26, { 23.4, -17.63 }, 10.2 },
 		{ "world_trapper_camp_01", nil, 2, { -53, -10.9 }, 14.3 },
 		{ "world_outpost_set_01", "brama", 0, { -15, 6.2 }, 15.6 },
 		{ "world_orc_camp_01", nil, 0.3, { -42.2, -26.0 }, 11.95 },

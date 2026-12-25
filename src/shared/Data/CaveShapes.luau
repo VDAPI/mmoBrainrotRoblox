@@ -379,6 +379,9 @@ byMap.meadows_cave = {
 		-- R08: a bay with a high vault for the goblins' house in the great old mushroom, across from the water
 		{ kind = "niche", x = -96, z = -33, r = 23, h = 56 },
 		{ kind = "niche", x = -74, z = -24, r = 25, h = 50 }, -- the vault before it, so its cap shows from across the grotto
+		-- R09: a bay with a higher vault for the goblins' blockhouse in the barracks, one for the hunting spider's larder
+		{ kind = "niche", x = -186, z = 121, r = 16, h = 27 },
+		{ kind = "niche", x = 92, z = -178, r = 18, h = 26, dy = -3 },
 	},
 }
 
@@ -721,6 +724,7 @@ byMap.duskwood_den = {
 			material = "LeafyGrass",
 		},
 		{ kind = "paint", points = { -146, 38, -152, 58, -148, 78 }, width = 10, material = "LeafyGrass" },
+		{ kind = "niche", x = -28, z = -6.3, r = 19, h = 30 }, -- jaskinie R09: where the old bear sleeps
 	},
 }
 
@@ -986,6 +990,10 @@ byMap.ashen_mine = {
 		{ kind = "chimney", x = -63, z = -57, r = 10, h = 37 },
 		-- headroom over the torn bulkhead
 		{ kind = "chimney", x = 42, z = -101, r = 13, h = 30 },
+		-- R09: the mouth of the old gallery over the landing in the Lift Hall (15 over the floor)
+		{ kind = "niche", x = -136, z = -43, r = 6.5, h = 10, dy = 14.8 },
+		-- R09: the loading stage's bay in the Chief's Hall, beside the rails to the ore mill
+		{ kind = "niche", x = 88, z = 26, r = 15, h = 24, dy = -8 },
 	},
 }
 
@@ -1332,6 +1340,8 @@ byMap.frostpeak_grotto = {
 		{ kind = "paint", points = { 34, -54, 26, -58, 20, -52 }, width = 6, material = "Slate" },
 		{ kind = "paint", points = { 47, -62, 39, -66, 33, -72 }, width = 8, material = "Ice" },
 		{ kind = "paint", points = { -6, -58, -2, -64, 6, -62 }, width = 5, material = "Glacier" },
+		-- jaskinie R09, last again: room for the harpies' tree opposite their chimney
+		{ kind = "niche", x = 3, z = 14, r = 7.5, h = 46 },
 	},
 }
 
@@ -1481,7 +1491,7 @@ byMap.frostpeak_cave = {
 		{ kind = "niche", x = 60, z = -196, r = 5, h = 10 },
 		{ kind = "niche", x = 97, z = -121, r = 7, h = 14 },
 		{ kind = "niche", x = 107, z = -156, r = 21, h = 36 },
-		{ kind = "niche", x = 24, z = -187, r = 10, h = 20 },
+		{ kind = "niche", x = 24, z = -187, r = 14, h = 27 },
 		-- the Ice Hoard: the bay of the great heap, in sight of both ways in
 		{ kind = "niche", x = 90, z = 185, r = 23, h = 44 },
 		-- the Dragon's Ribs: room at both sides of the way for the skull's lower jaw
@@ -1517,6 +1527,8 @@ byMap.frostpeak_cave = {
 		{ kind = "niche", x = 148, z = 0, r = 21, h = 52 },
 		-- snow behind the monsters of the Hatchery: they are of the ice's own colour
 		{ kind = "drift", x = -132, z = -182, r = 15, h = 0.5 },
+		-- R09: the bay of the ice wall in the Hoard (the one by the Organ has none: it would swallow the ore vein beside it)
+		{ kind = "niche", x = 30, z = 116, r = 16, h = 26 },
 	},
 }
 

@@ -1,3 +1,33 @@
+CO WGRAĆ (2026-12-25: Gawra Czarnych Niedźwiedzi v02, poprawka widoku, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_bear_hollow_01.glb        Gawra Czarnych Niedźwiedzi (Mroczny Bór): 7 świerków z brzegu mniej, cztery turnie niższe, świecące
+                                  plastry miodu w dwóch bocznych gawrach; 31 237 trójkątów, 59 siatek (największa 2 184)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już pod nowy model,
+więc kod i plik wchodzą razem. Kto nie wgrał jeszcze v02, wgrywa tylko ten plik (opis z v02 niżej).
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25: Wieża straży Wilczego Wąwozu v04, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_gorge_tower_01.glb        Wieża straży (Wilczy Wąwóz, droga z miasta do Mrocznej Puszczy): wolno stojąca wieża z ogniem
+                                  sygnałowym, kamienna brama z gankiem i czatownią, schody na szczyt, izba straży, posterunek
+                                  z koniem u stóp, tablica z listami gończymi i ślady po bandytach;
+                                  27 654 trójkąty, 58 siatek (największa 2 160)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowy model,
+więc kod i plik wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25: Wrak Przemytników v03, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_smuggler_wreck_01.glb     Wrak Przemytników (Wybrzeże Mgieł): rozdarty dziób z obozem w ładowni i smokiem na dziobnicy, rufa
+                                  z kajutą kapitana, miejsce Elity w rozłupanym środku kadłuba, klif z podejściem i jaskinią;
+                                  31 923 trójkąty, 53 siatki (największa 3 206)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowy model,
+więc kod i plik wchodzą razem.
+----------------------------------------------------------------------------------------------------
 CO WGRAĆ (2026-12-25: Kuźnia przy Lawie v02, zastępuje model o tej samej nazwie)
 
 Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
@@ -384,11 +414,11 @@ Potem tools/studio/sort_imports.luau w Command Bar: przeniesie model (po znaczni
 ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku zostają dawne norki (Warren_3, Warren_5) i kosz pasterza (PastureBasket).
 
 ----------------------------------------------------------------------------------------------------
-CO WGRAĆ (2026-12-23, po ocenie właściciela: Ropuszy Mokradeł)
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Ropusze Mokradło)
 
 Import 3D w Studio:
   world_toad_mire_01.glb
-      Ropuszy Mokradeł (za Żabim Oczkiem, Szepczące Łąki): staw podkową wokół wyspy ropuch, pusty pień
+      Ropusze Mokradło (za Żabim Oczkiem, Szepczące Łąki): staw podkową wokół wyspy ropuch, pusty pień
       z salą Króla Ropuch, liście do skakania, kładka, wierzby, wielkie muchomory przy wejściu
 
 Potem tools/studio/sort_imports.luau w Command Bar: przeniesie model (po znaczniku <nazwa>__ref) do
@@ -444,13 +474,14 @@ Potem tools/studio/sort_imports.luau w Command Bar: przeniesie model (po znaczni
 ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku zostaje dawna nora 3 z generatora na spłaszczonym pagórku.
 
 ----------------------------------------------------------------------------------------------------
-CO WGRAĆ (2026-12-23, po ocenie właściciela: Wiszący Most)
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Wiszący Most; v03 z 2026-12-25)
 
-Import 3D w Studio (poniżej 30 tys. trójkątów, siatki połączone po materiale, bez dzielenia):
-  world_hanging_bridge_01.glb   Wiszący Most v01 (skrót Mroczna Puszcza -> Spalone Pustkowia): most
-                                z pni i lin nad przepaścią, dwie wieże-strażnicy, dwie iglice bazaltu,
-                                skalna iglica z placem i ogniem strażniczym, chata myta, dzwony,
-                                zerwany stary most, rozbity wóz; 29 816 trójkątów, 38 siatek
+Import 3D w Studio (poniżej 32 tys. trójkątów, siatki połączone po materiale, bez dzielenia):
+  world_hanging_bridge_01.glb   Wiszący Most v03 (skrót Mroczna Puszcza -> Spalone Pustkowia): most
+                                na linach, które w połowie przechodzą w żelazne łańcuchy, rzeźbieni
+                                strażnicy na obu brzegach, obronny plac na skalnej iglicy z drabiną
+                                z dna, na dnie lawa, kościec żmija i wrak pierwszego mostu;
+                                31 883 trójkąty, 37 siatek (największa 3 140; zastępuje v02)
 
 Potem tools/studio/sort_imports.luau w Command Bar: przeniesie go (po znaczniku <nazwa>__ref) do
 ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku stoi most z desek i lin z gry, w tym
@@ -667,3 +698,80 @@ Import 3D w Studio (podmienia dawny model o tej samej nazwie):
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren (dno potoku) są już z v02,
 więc kod i plik wchodzą razem. Cztery ozdoby z zestawu znikają: nowy model ma własne.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25, powierzchnie na lewej stronie: 26 modeli, każdy zastępuje model o tej samej nazwie)
+
+Roblox rysuje ściankę tylko z przodu. W tych modelach część ścianek była odwrócona: Blender je pokazywał, a w grze była
+w tym miejscu dziura. Kształt, nazwy, materiały, trójkąty, kolizje i światła bez zmian, więc kod na to nie czeka, a pliki
+można wgrywać po kilka, od góry listy.
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+
+Najbardziej widać:
+  world_volcano_01.glb             Wulkan: oba strumienie lawy, pęknięcia i kręta ścieżka (nie było ich widać wcale)
+  world_giant_statues_01.glb       Posągi Olbrzymów: cały śnieg na ziemi między posągami
+  world_crab_cove_01.glb           Zatoka Krabów: klif od strony lądu, darń na łuku, wielka muszla, łodzie, wodorosty
+  world_bat_cliffs_01.glb          Klify Nietoperzy: sześć skalnych półek
+  world_yeti_caves_01.glb          Jaskinie Yeti: 31 wielkich śladów stóp i udeptana ścieżka
+  world_ice_wolf_valley_01.glb     Dolina Wilków: udeptana ścieżka i lód w jaskini
+  world_dead_oasis_01.glb          Martwa Oaza: ciemne dno w szczelinach wyschniętego stawu, wylot dzbana
+  world_old_quarry_01.glb          Stary Kamieniołom: polna droga przy wejściu
+  world_troll_village_01.glb       Chaty Trolli: ryby na suszarni, wnętrze czółna, zasłona w drzwiach, brzegi dachu
+  world_orc_camp_01.glb            Obóz Orków: trójkątny szczyt szałasów
+  world_lava_forge_01.glb          Kuźnia Lawy: boki płyt placów, skóra miechów
+  world_misty_crossroads_01.glb    Mglisty Rozstaj: świecąca spirala na kamieniu Przewodnika, brzegi drogi
+  world_fisher_haven_01.glb        Przystań Rybaka: dno żaglówki, sieci, obręcz koła
+  world_wyrm_spire_01.glb          Iglica Wyrmów: spód górskiej drogi (widać z dołu), dziury w ośnieżonym szczycie
+
+Drobniejsze, widać z bliska:
+  world_giants_hold_keep_01.glb    Twierdza Olbrzymów: kocioł
+  world_cape_lighthouse_01.glb     Latarnia na Cyplu: sieć i burty łodzi
+  world_harpy_rocks_01.glb         Skały Harpii: źdźbła w gniazdach, oczodoły czaszki
+  world_wyvern_crags_01.glb        Turnie Wywern: źdźbła w gniazdach, oczodoły czaszki
+  world_ice_watch_01.glb           Lodowa Strażnica: smugi śniegu na dachu wieży
+  world_desert_tombs_01.glb        Grobowce Pustyni: sadza na ościeżach drzwi
+  world_scorpion_nests_01.glb      Gniazda Skorpionów: ścianki nogi i szczypiec olbrzyma
+  world_cult_village_01.glb        Osada Kultystów: boki zastrzałów, szpara w ziemi
+  world_mill_village_01.glb        Wioska Młyńska: boki ukośnych belek
+  world_merchant_waystation_01.glb Postój Kupców: boki ukośnych belek
+  world_rotting_grove_01.glb       Gnijący Gaj: ścianki gałęzi
+  world_heart_tree_01.glb          Drzewo-Serce: kępy pnączy
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Model, który jeszcze nie był wgrany (jest na liście wyżej
+w tym pliku), wgrywa się raz: w folderze leży już wersja poprawiona.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25, Obóz Traperów v02)
+
+Import 3D w Studio (podmienia dawny model o tej samej nazwie; bez dzielenia i bez skalowania):
+  world_trapper_camp_01.glb    Obóz Traperów nad Zamarzniętym Jeziorem (Lodowe Szczyty): łuk z poroży nad schodami z lodu,
+                               wielka chata z oknem w szczycie, ognisko, futra, psiarnia, sanie, domki wędkarskie;
+                               31 974 trójkąty, 44 siatki (największa 4 430)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren są już z v02, więc kod i plik
+wchodzą razem. Trzy ozdoby z zestawu (stojak, sople, drogowskaz) znikają.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25, Obóz Traperów v03 i niska trawa w obozach potworów: 9 modeli, każdy zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+
+Razem z kodem:
+  world_trapper_camp_01.glb        Obóz Traperów v03 (zastępuje v02 z listy wyżej, v02 już nie wgrywać): rakiety śnieżne z siatką, wiszące
+                                   parami na ścianach, ślady yeti na lodzie i przy rozerwanym płocie, słup ze śladami pazurów, złamane
+                                   sanie, zachodni domek wędkarski odsunięty; 28 407 trójkątów, 44 siatki (największa 3 344)
+
+Niższa trawa, trzciny i paprocie, żeby nie zasłaniały potworów. Zmieniły się tylko wysokości roślin: nazwy, materiały,
+trójkąty i kolizje są te same, więc kod na to nie czeka, a pliki można wgrywać po kilka, od góry listy:
+  world_salamander_springs_01.glb  Równiny Salamander: trzciny
+  world_wolf_den_01.glb            Wilcze Legowisko: trawa i kwiaty
+  world_toad_mire_01.glb           Ropusze Mokradło: trawa (wysokie trzciny na brzegu bagna zostają)
+  world_rabbit_glade_01.glb        Polana Królików: kwiaty, koniczyna, trawa
+  world_old_oakwood_01.glb         Dębowy Las: paprocie, dzwonki, trawa, krzaki przy potworach
+  world_cave_cliff_01.glb          Wilcza Nora: sucha trawa
+  world_bear_ravine_01.glb         Niedźwiedzi Jar: trawa i paprocie
+  world_old_quarry_01.glb          Stare Wyrobisko: trawa
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Model, który jeszcze nie był wgrany (jest na liście wyżej
+w tym pliku), wgrywa się raz: w folderze leży już wersja poprawiona.

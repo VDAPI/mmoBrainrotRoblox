@@ -166,6 +166,18 @@ local areas: { [string]: Mood } = {
 		haze = 0.3,
 		sounds = { day = { WIND_HILLS, BIRDS }, night = { WIND_HILLS, WOLF_HOWL } },
 	},
+	-- the lands round the city: the open downs and the mountains' foot (birds, the wind, a wolf at night)
+	meadows_sheepdowns = {
+		tint = "#F4F4E8",
+		tintMix = 0.25,
+		sounds = { day = { WIND_GRASS, BIRDS }, night = { NIGHT_CRICKETS, WOLF_HOWL } },
+	},
+	meadows_foothills = {
+		tint = "#EEF2FF",
+		tintMix = 0.2,
+		haze = 0.2,
+		sounds = { day = { WIND_HILLS, BIRDS }, night = { WIND_HILLS, OWL } },
+	},
 	-- misty, greenish
 	meadows_toadmire = {
 		fogScale = 0.55,
@@ -176,6 +188,16 @@ local areas: { [string]: Mood } = {
 		saturation = -0.06,
 		haze = 1.2,
 		density = 0.08,
+		sounds = { day = { FROGS, BIRDS }, night = { MARSH_NIGHT, FROGS } },
+	},
+	-- the flood meadows: a light mist, frogs and the brook
+	meadows_wetmeads = {
+		fogScale = 0.8,
+		fogColor = "#C2CCB4",
+		fogMix = 0.4,
+		tint = "#EAF2DC",
+		tintMix = 0.35,
+		haze = 0.7,
 		sounds = { day = { FROGS, BIRDS }, night = { MARSH_NIGHT, FROGS } },
 	},
 	-- darker under the trees
@@ -1082,7 +1104,12 @@ local points: { [string]: { Point } } = {
 			radius = 70,
 			sound = s("fire embers crackling loop (smouldering, quiet)", 0.4, IDS.FIRE_B),
 		},
-		{ x = 350, z = 470, radius = 80, sound = s("campfire crackle loop", 0.45, IDS.FIRE) },
+		-- the bandits' fire, the settlement's and the canyon's brook (Data/Lands/banditlands, Meadows-relative)
+		{ x = 196, z = 1604, radius = 80, sound = s("campfire crackle loop", 0.45, IDS.FIRE) },
+		{ x = 548, z = 1500, radius = 50, sound = s("campfire crackle loop", 0.35, IDS.FIRE) },
+		{ x = 306, z = 1314, radius = 90, sound = STREAM },
+		{ x = 346, z = 1714, radius = 90, sound = STREAM },
+		{ x = -385, z = 1366, radius = 80, sound = STREAM }, -- Mokre Łęgi's brook at the ford
 		{
 			x = 665,
 			z = -410,

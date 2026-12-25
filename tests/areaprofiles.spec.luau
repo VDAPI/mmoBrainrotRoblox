@@ -145,8 +145,10 @@ T.describe("Area profiles: spawns", function()
 				toad += spawner.count
 			end
 		end
-		-- Same number of groups, more wolves per group on the hills than toads per group in the mire.
-		T.expect(wolf / 7 > toad / 6).toBe(true)
+		-- More wolves per group on the hills than toads per group in the mire.
+		local wolves = Areas.areaById("meadows_wolfhills") :: any
+		local mire = Areas.areaById("meadows_toadmire") :: any
+		T.expect(wolf / wolves.groups > toad / mire.groups).toBe(true)
 		-- Positions come from the layout generator alone: the same with every profile removed.
 		local plain = table.clone(Areas.byMap.meadows) :: any
 		plain.areas = {}
@@ -181,14 +183,20 @@ T.describe("Area profiles: spawns", function()
 		-- limit on its own; all of them full at once would not: S6's budget (Logic/MonsterBudget, tests/monsterbudget)
 		-- keeps the server under it by waking the groups nearest to the players first
 		for mapId in Areas.byMap do
-			local total = 0
+			-- (2026-12-25: the map's square and every land round the city on its own; they lie up to 2,000 studs apart)
+			local totals: { [string]: number } = {}
 			for _, spawner in Spawns.byMap[mapId] do
 				-- (2026-12-25: the wilds' herds walk the lands round the city, up to 2,000 studs from the grounds)
 				if string.sub(spawner.id, 1, 5) ~= "wild_" then
-					total += spawner.count
+					local area = if spawner.areaId then Areas.areaById(spawner.areaId) else nil
+					local place = if area and area.land then area.land else mapId
+					totals[place] = (totals[place] or 0) + spawner.count
 				end
 			end
-			T.expect({ mapId, total < 700 }).toEqual({ mapId, true })
+			T.expect({ mapId, (totals[mapId] or 0) > 0 }).toEqual({ mapId, true })
+			for place, total in totals do
+				T.expect({ place, total < 700 }).toEqual({ place, true })
+			end
 		end
 	end)
 end)

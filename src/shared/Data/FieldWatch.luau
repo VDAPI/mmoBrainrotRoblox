@@ -5,8 +5,8 @@
 -- fields for the hunting grounds:
 --   * kupiecka  the Merchant Road out of Brama Kupiecka, at the city square's east edge: the last field before the
 --               Meadows' canyon and Polana Królików (the Map Stone's place "watch:kupiecka", Logic/StonePlaces);
---   * wawozu    Podgórze's valley road where it leaves Kamionka's strips (north of the city) for the road to Wilczy
---               Wąwóz (the Wolf Gorge into Duskwood);
+--   * wawozu    Podgórze's valley road where it leaves Kamionka's strips (north of the city) for the bridge, the wild
+--               meadow west of the river and Wilczy Wąwóz (the Wolf Gorge into Duskwood);
 --   * wilcza    Mill Vale's Wolf Road where it leaves the last strips for Wilcze Wzgórza (the wolf den, the saddle).
 -- Each site has a watchtower (the Blender model `world_field_tower_01` once imported, Data/WorldModels; until then a
 -- small timber placeholder, World/FieldWatchPosts, or nothing), guards standing at the gate posts and one guard walking
@@ -98,22 +98,23 @@ local SITES: { Site } = {
 		id = "wawozu",
 		map = "meadows",
 		nameKey = "fieldwatch.wawozu.name",
-		-- Podgórze (Data/Lands foothills): the valley road where it leaves Kamionka's fields west for the Wolf Gorge's
-		-- road (Data/WorldWays wilczy_wawoz) and the canyon into Duskwood; the gate across it (-486, -755.9), its
-		-- Meadows' side to the gorge road, the tower south of the road
-		tower = { x = -484.6, z = -730.3, rot = 277.6 },
+		-- Podgórze (Data/Lands foothills): the valley road where it leaves Kamionka's fields west for the bridge, the
+		-- meadow of the hunting ground meadows_foothills and Wilczy Wąwóz; the gate across it (40, -765.8), its
+		-- Meadows' side to the river, the tower south of the road (2026-12-25: moved here from (-486, -756), when the
+		-- strips west of the river gave way to the hunting ground)
+		tower = { x = 37.4, z = -740.3, rot = 268.6 },
 		model = FieldWatch.MODEL,
-		watch = { -501.9, -753.8 },
+		watch = { 24.0, -766.2 },
 		posts = {
-			{ x = -489.2, z = -745.8, facing = 98 }, -- behind the gate's pillars, looking to the gorge road
-			{ x = -491.7, z = -764.8, facing = 98 },
+			{ x = 35.3, z = -756.3, facing = 89 }, -- behind the gate's pillars, looking over the bridge to the meadow
+			{ x = 35.8, z = -775.5, facing = 89 },
 		},
 		patrols = {
 			{
-				-- from the gate along the valley road by the north edge of Kamionka's fields
-				points = { { -478.9, -762.9 }, { -440, -772 }, { -380, -775 }, { -440, -772 } },
+				-- from the tower south along the west edge of Kamionka's fields to the city's ridge, back
+				points = { { 51, -712 }, { 50, -680 }, { 53, -642 }, { 50, -680 } },
 				pauses = { 8, 0, 7, 0 },
-				looks = { 98, 0, 0, 0 },
+				looks = { 89, 0, 89, 0 },
 			},
 		},
 	},

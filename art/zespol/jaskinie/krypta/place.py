@@ -43,7 +43,11 @@ put('gateway', -288, 0, E, [1, 1, .84])
 for k in (-1, 1):
     put('mourner', -298, k * 23, E, 1.25, [((0, -4.6, 5), WARM, 28, 1.5)] if k < 0 else ())
     put('loculi', -333, k * 43.5, S if k > 0 else N, [1, 1, 1.05])
-put('rock_boulders_01', -379, 36, 120, .9); put('floorstrip', -314, 0, 90)
+# the way out (Data/Portals: the game's own arch stands at -371): the great door behind it, two guards of the hall beside it
+put('gateway', -385.6, 0, W, [1.05, 1, .84]); put('greatdoor', -385.6, 0, W, [1.05, 1, .84])
+for k in (-1, 1):
+    put('knight', -378.5, k * 28, W, .8, [((20, -24, 17), COLD, 40, 1.7)] if k > 0 else ())
+put('floorstrip', -314, 0, 90)
 
 # 2 the Hall of Columns -------------------------------------------------------------------------------------------
 put('gateway', -241, 0, W, 1.05); put('gateway', -53.2, 0, E, [1.05, 1, 1.1])
@@ -92,12 +96,12 @@ put('soulwell', 54, -303.5, 0, 1, [((0, -15, 10), SOUL, 40, 2.6), ((0, 0, 26), S
 put('spearhead', 59, -297, 30, .9, y=.3)
 put('wellarch', 54, -291, N, [1.28, 1, 1.02])
 for k in (-1, 1):
-    ring('candles', 5, 270 + k * 31, 57, s=1.5)
+    ring('candles', 5, 270 + k * 31, 57, s=1.5); OUT[-1]['lod'] = 'fine'
 # the main thing: the weeping faces, the sleeping king and two mourners in one group on the axis of the west door, lit by its own lamps
 put('soulshrine', 112, -229.5, E, 1, [((-17, -15, 21), COLD, 36, 1.9), ((17, -15, 21), COLD, 36, 1.9), ((0, -11, 7), WARM, 26, 1.5)])
 for b in (45, 135):
     ring('loculi', 5, b, 60, s=[.8, 1, 1], side=10 if b == 45 else 0)
-put('gateway', 54, -169.5, S, [1, 1, .82]); put('gateway', -9.5, -229.5, W, [1, 1, .84])
+put('gateway', 54, -169.5, S, [1, 1, .82]); put('gateway', -7.6, -229.5, W, [1, 1, .84])
 
 # 6 the Ossuary ---------------------------------------------------------------------------------------------------
 for b in (45, 135, 225, 315):
@@ -119,17 +123,19 @@ for x in (16, 54, 92):
         put('banner', x, 229.5 + k * 24, E, [1.15, 1, .93])
 for x, z, t in ((-10.5, 197, W), (-10.5, 262, W), (118, 196, E), (118, 263, E)):
     put('tomb', x, z, t, 1.05)
-put('gateway', 54, 174, N, [1, 1, .82]); put('gateway', -20.5, 229.5, W, [1, 1, .9])
+put('gateway', 54, 174, N, [1, 1, .82]); put('gateway', -18, 229.5, W, [1, 1, .9])
 
 # 8 the Sanctum -----------------------------------------------------------------------------------------------------
 put('candles', 188.5, -50, -40, 1.3); OUT[-1]['lod'] = 'fine'
 put('crownskull', 205.5, -68, N - 24, 1.17, [((-3, -14, 16), '#E8D6B4', 32, 1.0)])  # turned to the way in
 put('library', 206, 55.5, S, [1.1, 1, 1.1], [((17, -13, 8), WARM, 22, 1.1)])
 put('mourner_02', 226.5, -54, -12, 1.2)
-for b in (135, 225, 315):
-    ring('loculi', 8, b, 57.5, s=[1.05, 1, 1])
+ring('loculi', 8, 315, 57.5, s=[1.05, 1, 1])
+ring('gallery', 8, 135, 56.6, s=[1, 1, .84])
+# the archive of names, opposite the crowned skull's shelves: the second main thing of the room
+ring('archive', 8, 225, 57.4, lights=[((0, -12, 9.5), WARM, 34, 1.9), ((0, -13, 21), COLD, 30, 1.2)])
 ring('knight', 8, 33, 54, s=.8)  # (lower and nearer: his brow and crown stood in the ceiling, only the light of the visor came out)
-put('gateway', 264, 0, E, [1, 1, .84]); put('gateway', 141, 0, W, [1, 1, .84])
+put('gateway', 261.8, 0, E, [1, 1, .84]); put('gateway', 143.4, 0, W, [1, 1, .84])
 put('roundel', 202.5, 0, 0, 1)
 
 # 9 the antechamber of the seal: the gate and its lintel stay as they are ---------------------------------------------

@@ -73,23 +73,24 @@ for e in OUT[HALL2:]:
 gx, gz = -140, -297
 put('colossus', gx, gz, 0, 3.1, [((-6.5, -11, 19.6), HOT, 40, 3.4), ((6.5, -11, 19.6), HOT, 40, 3.4), ((0, -12, 28), WARM, 40, 2.2)], y=-49.5)  # up to his belt in the lake
 put('bigchain', -176, -224, 90, .7, y=4.4)  # along the west wall: nothing of it before the giant as one sees him from the gate
-for b, d, t, s, l in ((207, 63.5, 4, 1.05, 1), (231, 63, 0, .9, 0), (321, 65, 0, 1.0, 1), (299, 62, 6, .9, 0)):  # the walls glow
+for b, d, t, s, l in ((207, 63.5, 4, 1.05, 1), (231, 63, 0, .9, 0), (321, 65, 0, 1.0, 0), (299, 62, 6, .9, 0)):  # the walls glow
     ring('cleft', 3, b, d, t, s, [((0, -8, 7), HOT, 34, 2.4)] if l else (), y=-6)
 ring('ruin', 3, 182, 63.5, 12, .95, y=-6); ring('face', 3, 343, 62, 10, .92, y=-5.4)
-for g, b, d, t, s in (('rock_column_01', 238, 71, 0, .9), ('rock_buttress_02', 152, 65, 0, 1.0), ('rock_column_02', 24, 70, 90, .8)):
+for g, b, d, t, s in (('rock_column_01', 238, 71, 0, .9), ('rock_buttress_02', 152, 65, 0, 1.0)):
     ring(g, 3, b, d, t, s, y=-6.4)
+
+put('millhall', -96.5, -186.8, -146, [1, .85, 1], [((9, -14, 11), HOT, 40, 2.8)], y=-6)  # opposite the giant: the fallen hammer mill
+put('gatewayb', -74, -222, -97.6, [1, 1, 1.05], y=-6)
 
 # 4 the Smelter -----------------------------------------------------------------------------------------------------
 K = 2.05; t = math.radians(-160); px, pz = -135, 296  # the stream falls into the pool of the cave
 put('tiltpot', px - math.sin(t) * 11.5 * K, pz - math.cos(t) * 11.5 * K, -160, K, [((0, -15.5, 4), WARM, 40, 6), ((0, -23, 6), HOT, 40, 5)], y=-6)
 put('runner', -147, 293, 87, [.75, 1, 1], y=-4.6); put('moulds', -164, 284.5, S, 1.08, y=-4.6)
-for x, z, l in ((-86, 291, 1), (-190, 284, 1)):
+for x, z, l in ((-86, 291, 1), (-190, 284, 0)):
     put('furnace', x, z, math.degrees(math.atan2(-135 - x, 226 - z)), 1.15, [((0, -15, 7), HOT, 38, 3.4)] if l else (), y=-6)
-ring('furnace', 4, 196, 66, y=-6, s=1.05); put('spill', px, pz, S, 1, y=-6)
-ring('ingots', 4, 160, 63, y=-6, s=1.3); ring('bellows', 4, 26, 66, turn=0, y=-6, s=1.1)
+ring('battery', 4, 187, 64.2, y=-6, s=[1.05, 1, 1.15], lights=[((0, -17, 8), HOT, 40, 3.8)]); ring('hopper', 4, 331, 67, y=-6, s=1.1); put('gatewayb', -68.5, 222.5, -82.4, [1.06, 1, 1.05], y=-6); put('spill', px, pz, S, 1, y=-6)
+ring('ingots', 4, 147, 61, turn=-20, y=-6, s=1.3); ring('bellows', 4, 26, 66, turn=0, y=-6, s=1.1)
 put('gatewayb', -135, 169, N, [1.12, 1, 1.2], y=-6)  # high over the way in: nothing of it before the player's camera
-for b, g, t in ((230, 'rock_buttress_02', 0),):
-    ring(g, 4, b, 67, t, .9, y=-6.4)
 OUT.append({'p': [-135, 4, 262], 'lights': [{'p': [0, 0, 0], 'c': WARM, 'range': 40, 'b': 5.5}]})  # the glow of the metal on the floor of the hall
 
 # 5 the Golem Foundry -----------------------------------------------------------------------------------------------
@@ -117,6 +118,7 @@ put('basin', 148.5, 72.9, S)
 for b in (45, 315):
     ring('shieldwall', 7, b, 57.4, s=.95)
 put('gateway', 207.5, 0, E); put('gateway', 89, 0, W)
+for k in (-1, 1): put('gatewayb', 121.5, k * 52, 90 + k * 60, [.92, 1, .95])  # the ways to the Foundry and to the Armoury
 
 # 8 the Antechamber --------------------------------------------------------------------------------------------------
 put('gateway', 254.5, 0, W); put('bossframe', 391, 0, E, 1)

@@ -46,30 +46,28 @@ T.describe("The wilds", function()
 		end
 	end)
 
-	T.it("stands on every side of the city, in Data/Spawns once each", function()
-		local side = { north = 0, west = 0, south = 0 }
+	T.it("has monsters on every side of the city, its herds in Data/Spawns once each", function()
+		local side = { north = 0, west = 0, south = 0, southeast = 0 }
+		local OF = { foothills = "north", sheepdowns = "west", millvale = "south", banditlands = "southeast" }
 		local seen: { [string]: boolean } = {}
 		for _, mapId in { "meadows", "coast" } do
 			local o = assert(Maps.origin(mapId), mapId)
 			for _, s in Spawns.byMap[mapId] do
+				-- (2026-12-25: hunting grounds stand on the lands now, the herds walk between them)
+				local land = Lands.at(o.x + s.position.x, o.z + s.position.z)
+				if land and OF[land.id] then
+					side[OF[land.id]] += 1
+				end
 				if string.sub(s.id, 1, 5) ~= "wild_" then
 					continue
 				end
 				T.expect({ s.id, seen[s.id] }).toEqual({ s.id, nil })
 				seen[s.id] = true
 				T.expect({ s.id, s.herdRoute ~= nil, s.areaId }).toEqual({ s.id, true, nil })
-				local land = Lands.at(o.x + s.position.x, o.z + s.position.z)
-				if land then
-					local key = if land.id == "foothills"
-						then "north"
-						elseif land.id == "sheepdowns" then "west"
-						else "south"
-					side[key] += 1
-				end
 			end
 		end
 		for name, n in side do
-			T.expect({ name, n >= 5 }).toEqual({ name, true })
+			T.expect({ name, n >= 10 }).toEqual({ name, true })
 		end
 	end)
 

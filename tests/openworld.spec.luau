@@ -463,8 +463,8 @@ describe("Open world S1: squares", function()
 				between += 1
 			end
 		end
-		-- the four main roads, the two mountain shortcuts and the two tunnels (S5), Nadmorski Trakt
-		expect(between).toBe(9)
+		-- the four main roads, the two mountain shortcuts and the two tunnels (S5), Nadmorski Trakt, the postern's path
+		expect(between).toBe(10)
 		-- every open map is reached from the city by the ways alone (no portal between open maps)
 		local reached: { [string]: boolean } = { city = true }
 		local grew = true
@@ -668,8 +668,8 @@ describe("Open world: portals (owner 2026-12-17: the one world is the only versi
 			expect({ gate.id, WorldLayout.gateOpen(gate.id) }).toEqual({ gate.id, open })
 			expect({ gate.id, (gate :: any).portal }).toEqual({ gate.id, nil })
 		end
-		-- the Rabbit Postern has no road: its barrier stays
-		expect(WorldLayout.gateOpen("southeast")).toBe(false)
+		-- 2026-12-25: the Rabbit Postern's path to Żabie Oczko
+		expect(WorldLayout.gateOpen("southeast")).toBe(true)
 		-- S4: Brama Wilcza and Brama Młyńska open onto Mill Vale (Data/Lands)
 		expect(closed.west).toBeNil()
 		expect(closed.south).toBeNil()

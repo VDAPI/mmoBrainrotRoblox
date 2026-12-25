@@ -12,6 +12,9 @@ z 1, dolina obok mostu ma z 1,7–2,8, ściana kanionu zaczyna się na zachód o
 - Reszta ustawienia (`way.anchor` (28, 0), `sink` 1, `walk` 16) bez zmian; dochodzi `deck = 1.9` (płaskie kamienie brodu to podłoga;
   dopisane w commicie „wiring”). Wszystko z kolizją ma co najmniej 16 od osi drogi.
 
+- **2026-12-25:** w grze `scale = 1.3`; dolina (`hollows` 59 na 152), rzeka (`half` 9) i jej grunt (`zones`) w `Data/Terrain/Passes` są pod
+  tę wielkość, chłodne powietrze doliny to `air` w `Data/WorldWays`. GLB bez zmian.
+
 ## Co nowego
 - **Wieża rogatki** na przyczółku od Boru: 39,6 st. (ok. 37 nad doliną), dawna droga przechodzi przez jej łuk, nad nim
   spalone szachulcowe piętro pochylone ku rzece i szkielet dachu z resztą gontu. Po drugiej stronie narożnik bliźniaczej

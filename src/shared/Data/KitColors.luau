@@ -1904,9 +1904,9 @@ return table.freeze({
 		mbl_beczki_zelazo = "#2C2D33",
 	}),
 	city_street_signpost_01 = table.freeze({ -- meble-ulic v3_drogowskaz.glb
-		mbl_drogowskaz_belki = "#3B2A1F",
+		mbl_drogowskaz_belki = "#6A5038",
 		mbl_drogowskaz_dachowka = "#6E3B30",
-		mbl_drogowskaz_deski_ciemne = "#43332A",
+		mbl_drogowskaz_deski_ciemne = "#7A5E43",
 		mbl_drogowskaz_druk = "#2A2622",
 		mbl_drogowskaz_farba_jasna = "#C9BFA6",
 		mbl_drogowskaz_kamien = "#7E7A72",

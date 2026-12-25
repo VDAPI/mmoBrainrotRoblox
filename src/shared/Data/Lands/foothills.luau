@@ -27,6 +27,7 @@ local SITES: { [string]: Site } = {
 	burner = { x = 382, z = -44, rot = 250 }, -- the charcoal burner's hut under the eastern mountains
 	pool = { x = 40, z = -86, rot = 0 }, -- the pool under the White Cascade
 	lookout = { x = 92, z = -52, rot = 300 }, -- a bench on the pool's east bank, facing the cascade
+	lynxRock = { x = -300, z = 82, rot = 0 }, -- Rysia Skała: the boulders on the knoll in the western meadow
 }
 
 -- Roads (flat point lists, land-relative). 1 the Wolf Gorge's road (from the city's cut past the south edge to the
@@ -145,9 +146,26 @@ local areas: AreaTypes.MapAreas = {
 	map = "foothills",
 	roads = ROADS,
 	lakes = { { x = SITES.pool.x, z = SITES.pool.z, r = 32 } }, -- the pool under the cascade
-	avoid = {},
+	-- 170 studs off the strips of Owcze Pastwiska in the south-west corner (tests/fieldwatch.spec)
+	avoid = { { x = -560, z = 190, r = 112 }, { x = SITES.lynxRock.x, z = SITES.lynxRock.z, r = 18 } },
 	caves = {},
-	areas = {},
+	-- The hunting ground (2026-12-25): the whole meadow between the Wolf Gorge's road and the river. East of the river
+	-- lie Kamionka and its fields.
+	areas = {
+		{
+			id = "meadows_foothills",
+			nameKey = "area.meadows_foothills",
+			lv = { 3, 7 },
+			kinds = { "lynx", "boar" },
+			mix = { lynx = 0.5, boar = 0.5 },
+			rect = { -580, -110, -125, 150 },
+			groups = 8,
+			arrive = { x = -142, z = 13 }, -- tools/arrivals.luau, less the land's offset
+			landmark = { x = SITES.lynxRock.x, z = SITES.lynxRock.z },
+			profile = "gold", -- travellers of the gorge road lose their purses here
+			decor = "hills",
+		},
+	},
 	streams = STREAMS,
 	sites = SITES,
 }
@@ -219,6 +237,9 @@ local shape: ShapeTypes.Shape = {
 		{ x = -380, z = -50, rx = 70, rz = 56, rot = 20, h = 12, flat = 0.2 },
 		{ x = -230, z = -60, rx = 64, rz = 48, rot = 0, h = 9, flat = 0 },
 		{ x = -440, z = 90, rx = 60, rz = 50, rot = 0, h = 8, flat = 0 },
+		-- the hunting ground (2026-12-25): the knoll of Rysia Skała, a swell by the river
+		{ x = -300, z = 82, rx = 84, rz = 64, rot = 0, h = 8, flat = 0.2 },
+		{ x = -180, z = 90, rx = 46, rz = 56, rot = 0, h = 9, flat = 0.1 },
 		-- east of the river: the downs round Kamionka and up to the mountains
 		{ x = 300, z = -60, rx = 90, rz = 60, rot = 0, h = 10, flat = 0.1 },
 		{ x = 120, z = 90, rx = 70, rz = 50, rot = 0, h = 8, flat = 0 },
