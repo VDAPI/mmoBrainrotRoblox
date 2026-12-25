@@ -2,7 +2,7 @@
 -- Desert Tombs (66–70) (S46): the necropolis on its terrace.
 --   * the stepped pyramid (the landmark) with an entrance glowing cold turquoise (#6BE0FF) and a stair up its face,
 --   * the procession road through an avenue of guardian statues with basilisk heads, obelisks,
---   * two sunken courtyards with sarcophagi, canopic urns and altars (faint lights and turquoise wisps at night),
+--   * the sunken courtyard with sarcophagi, canopic urns and its altar (faint lights and turquoise wisps at night),
 --   * tombs carved in the scarp under the dunes: rows of niches and doorways, linen strips in the wind. Pure.
 
 local Env = require("./Env")

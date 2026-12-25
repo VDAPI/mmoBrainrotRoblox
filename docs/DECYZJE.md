@@ -9260,3 +9260,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Na ziemiach krain `MapTerrain.walkable` odrzuca grunt za krawędzią i przy lawie, więc grupy i surowce nie trafiają na szczyty skał. Pole `ragged` wydm (`Data/Terrain/Types`) łamie proste brzegi pola piasku.
 - 2026-12-25 (potwory większych Pustkowi): skarabeusz na Wydmach 25 % i w Grobowcach 35 %, dwie kolonie skarabeuszy zamiast mumii; Obóz Orków od 46 (drugi teren na 46–47). W Cytadeli Lawy zostają orkowie, impy i leczący wysłannik kultu, bo tak mówi fabuła.
 - 2026-12-25 (skrzynki): stroje w skrzynkach dobiera płeć postaci (`fitOf`), para męski/damski to jedna rzecz, a stroje `retiring` nie wypadają; ręczna lista w `Data/Chests` usunięta.
+- 2026-12-25 (większe Pustkowia, stary kwadrat): pięć stykających się łowisk: Równiny Salamander 45–52 (cały zachód i południowy zachód), Obóz Popielnych Orków 48–56 (północny zachód), Pola Golemów 52–61
+  (środek i południe), Wydmy Skorpionów 55–63 (południowy wschód z polem piramidy), Turnie Wywern 58–67 (północny wschód ze starym traktem królów). Niczyje jest tylko rozwidlenie Traktu z drogą do orków.
+  Martwa Oaza i Spalone Ruiny są siedzibami sąsiadów (`Data/Areas/Absorbed`), a Leże Bazyliszka drugą siedzibą Turni. Poziomy rosną w głąb (`inward`).
+- 2026-12-25 (siedziby na Pustkowiach): każdy obóz-model łowiska jest pierwszym domem stad (`WorldModels.camps`: siedziby z miejsc wchłoniętych na końcu), łowisko ma 7–8 domów i pętlę patrolu przez całość
+  (`AshenPatrol.search` szuka szerzej). Szczyty mes i półek bez wejścia mają koła `avoid`; pilnuje tego `tests/ashensquare.spec`.
+- 2026-12-25 (zadania po przeniesieniu): Ezra przy piramidzie i Bogna przy wozach zostają na kwadracie; ich bazyliszki, wywerny i ołtarz liczą się w Turniach i na Wydmach, a maski zbiera się z mumii Grobowców na nowej krainie. Tam, gdzie
+  teksty nazywały drogę przy posągach „Szlakiem Popiołu”, jest teraz „Stary Trakt Królów”, bo Szlak Popiołu to łowisko na wschodzie.

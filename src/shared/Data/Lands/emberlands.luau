@@ -151,7 +151,7 @@ local CITADEL: AreaTypes.Area = {
 	id = "ashen_lavacitadel",
 	nameKey = "area.ashen_lavacitadel",
 	lv = { 62, 68 },
-	kinds = { "ashOrc", "fireImp", "darkCultist" },
+	kinds = { "ashOrc", "ashVulture", "fireImp" },
 	rect = { -24, -620, 400, 20 },
 	groups = 0, -- the party record's own
 	arrive = { x = 172, z = -90 }, -- on the way up, well before the gate
@@ -160,8 +160,9 @@ local CITADEL: AreaTypes.Area = {
 	party = {
 		min = 2,
 		max = 4,
-		-- (the cult's envoy mends the orcs: the Grey Hand pays them, Data/Quests/Main chapter III)
-		roles = { guard = "ashOrc", shooter = "fireImp", healer = "darkCultist" },
+		-- the orcs with the vultures of their warcamp, the forge's imps mend (a map's own kinds only, tests/world.spec; the
+		-- Wastes have three that fight from afar, and the wyverns are too big for two groups in a courtyard)
+		roles = { guard = "ashOrc", shooter = "ashVulture", healer = "fireImp" },
 		courtyards = {
 			{ x = 172, z = -249, r = 32, groups = 2 },
 			{ x = 172, z = -333, r = 36, groups = 3 },
