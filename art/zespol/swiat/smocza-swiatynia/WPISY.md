@@ -12,7 +12,7 @@
   teraz się stykają, nie nachodzą. Tak samo ostatni stopień i posadzka oraz luźne ciosy ścian.
 - `tube` przenosi ramę wzdłuż osi: w v01 pierścienie przeskakiwały przy pionie i część ścian żeber, rogów i szponów była
   odwrócona do środka. Sigil bez poprzeczek (bez podobieństwa do krzyża).
-- 30 097 trójkątów, 33 siatki (największa `Swiatynia_zebro` 4 151), obrys −52…52 × −97…47. Nowe siatki: `Swiatynia_dz_<materiał>`.
+- 30 097 trójkątów, 33 siatki (największa `Swiatynia_zebro` 4 151), obrys −52…51 × −97…47. Nowe siatki: `Swiatynia_dz_<materiał>`.
 - `teren.json`: grunt gry wokół miejsca w studach sztuki (zrzut `world_audit terrain=` nad nową podstawą); bruk i zaspy na nim leżą.
   Po zmianie `flats` albo `at` zrobić go od nowa.
 - Zmiany w danych (zatwierdzenie „wiring”): `ground.sink` 0,3 → −0,05 (bruk leży na śniegu; model 0,53 studa wyżej), `camp.gate`
@@ -34,8 +34,8 @@
   dzięki niej: ciosy górnej warstwy platformy, wyrostki filara, sople w paszczach i pod skrzydłem, grzebienie głów, bębny na
   posadzce, odłamek skrzydła za platformą, końce żeber w kalenicy, szyje strażnic i rogi steli, łapy wyrma, rysy pazurów.
   Zostają tylko blaski leżące 0,1 nad śniegiem (rowek medalionu Elity, jedna rysa).
-- 30 097 trójkątów, 33 siatki; koła 25,7 / 24,8, plac do Elity 18 bez zmian, najszersze wejście 27 (było 31: kamień i żebro stoją przy
-  końcach murów od skarpy).
+- 30 097 trójkątów, 33 siatki; koła 25,6 / 24,8, plac do Elity 18 bez zmian, najszersze wejście 27 (było 31: kamień i żebro stoją przy
+  końcach murów od skarpy). Ozdoba `kolumna` przesunięta (42 → 46, −56,5) od leżącej głowy.
 
 # v01 (2026-12-17)
 

@@ -1780,8 +1780,8 @@ def nest_edge():
         blk((x, y, ground(x, y) + up), (sx, sy, 0.7), 'kamien', rot=rot, tilt=tl, snow=0.985)
     F = lambda a: V(-math.cos(math.radians(a)), -math.sin(math.radians(a)), 0)
     # pochylony kamień ze znakiem świątyni
-    a = -69
-    x, y = on(a, 21.2)
+    a = -70
+    x, y = on(a, 20.8)
     g = min(ground(*on(a + e, 19.4)) for e in (-6, 0, 6))
     f = F(a)
     s = Z.cross(f)
@@ -1794,9 +1794,9 @@ def nest_edge():
     pts += [o + side * q + fr * d + up * h for q, h in ((1.5, 9.4), (0.7, 9.0)) for d in (-0.6, 0.6)]      # skośnie ułamany wierzch
     MODEL.add(*hull(pts), lambda fi, n, c: 'snieg' if n.z > 0.72 else 'kamien')
     blk(o + V(0, 0, 0.2), (5.4, 3.4, 1.7), 'kamien_ciemny', rot=math.atan2(s.y, s.x), snow=0.7, taper=0.92)
-    sigil(o + fr * 0.86 + up * 4.7, fr + up * 0.0176, up, 1.3)
+    sigil(o + fr * 0.85 + up * 5.6, fr + up * 0.0176, up, 1.15)
     # ułamane kamienne żebro i wyrwane kręgi filara
-    x, y = on(-3, 22.0)
+    x, y = on(-5, 19.9)
     f = F(-3)
     q = f.cross(Z)
     g = ground(x, y)

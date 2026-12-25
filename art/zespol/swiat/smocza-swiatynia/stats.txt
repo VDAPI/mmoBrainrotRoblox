@@ -1,4 +1,4 @@
-v02 tris=30097 zmax=77.0 x=-52..52 y=-97..47
+v02 tris=30097 zmax=77.0 x=-52..51 y=-97..47
 Swiatynia_braz 356
 Swiatynia_jajo_rdzen 100
 Swiatynia_kamien 1007
