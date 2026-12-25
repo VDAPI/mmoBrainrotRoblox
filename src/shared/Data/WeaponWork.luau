@@ -78,21 +78,66 @@ WeaponWork.COVER = table.freeze({ margin = 0.5, most = 0.3 })
 -- their number the length they are spread over
 WeaponWork.MOTES = table.freeze({ size = 0.95, least = 0.85, most = 1.25, span = 1.6, few = 0.85 })
 -- The ribbon of a swing starts at this share of the working part, up to the tip: a whole blade's would cover the helmet.
-WeaponWork.SWEEP = table.freeze({ blade = 0.55, staff = 0.4 } :: { [string]: number })
--- Flames that flare (Data/CosmeticStyles `flare`: round a head, and on a blade shorter than SHORT studs) fly this many
--- times faster: 0.6-0.8 studs over the tip; on an effect smaller than SMALL.size `more` of both, so a dagger or a wand
--- burns over the shoulder in the game's camera.
+WeaponWork.SWEEP = table.freeze({ blade = 0.55, staff = 0.9 } :: { [string]: number })
+-- ... on a staff and on a hidden weapon (HIDDEN), whose tips fly by the helmet, it lies `PAST` studs farther out; the weapon's own ribbon of a signature is this share as wide there
+WeaponWork.PAST = 0.3
+WeaponWork.NARROW = 0.7
+-- Flames that flare (Data/CosmeticStyles `flare`) round a head fly this many times faster: 0.6-0.8 studs over the tip.
 WeaponWork.TONGUE = 2.2
-WeaponWork.SHORT = 1.8
--- (the lights, stars and leaves of the other effects grow by `lit` there and rise by `lift` studs per second squared)
-WeaponWork.SMALL = table.freeze({ size = 0.8, more = 1.3, lit = 1.6, lift = 3 })
+-- On a halberd they stay on the metal: no flame bigger than `share` of the head, `high` times as fast, rising by `lift`
+-- studs per second squared less.
+WeaponWork.CLING = table.freeze({ share = 0.45, high = 0.4, lift = -2.4 })
+-- A blade or a small head whose tip is nearer to the palm than `reach` studs (a dagger, a short sword, a wand) is hidden
+-- behind the wearer's pauldron in the game's camera: its particles are born on its outer part, from the share `from` of
+-- it to `past` studs over the tip, `out` studs away from the body, `lit` times bigger, and rise by `lift` studs per second
+-- squared more. A flame there is a tongue along the blade, `flame` times bigger, in a haze `haze` times as big.
+WeaponWork.BLADE = 1.2 -- the flames of a long blade
+WeaponWork.HAZE = 0.7 -- the size of a flame's haze on any blade: the steel shows through
+WeaponWork.HIDDEN = table.freeze({
+	reach = 1.95,
+	from = 0.45,
+	past = 0.25,
+	out = 0.4,
+	lit = 2.1,
+	most = 1.6, -- studs: no light, star or whirl grows bigger by it
+	lift = 1.6,
+	flame = 1.45,
+	high = 2.6, -- how many times as fast that tongue goes, along the blade and off the tip
+	fall = -1.5, -- ... and how much less it rises
+	haze = 1.1,
+	more = 1.3, -- of a flame round a small head
+	flake = 1.3, -- of a great snowflake (Data/WeaponFx flakes), which sits by the tip there
+	back = table.freeze({ wand = true } :: { [string]: boolean }), -- held the other way round: +Z is the body's side
+})
+-- The weapons of which the game's camera sees little past the helmet: layers with `behind` are that many times bigger there.
+WeaponWork.BEHIND = table.freeze({
+	sword1h = true,
+	saber1h = true,
+	axe1h = true,
+	mace1h = true,
+	flail1h = true,
+	scepter = true,
+	spear2h = true,
+	halberd = true,
+} :: { [string]: boolean })
+-- The glow of a spear ends this many studs before its butt: from behind the lit end was a lamp on the wearer's cape.
+WeaponWork.BUTT = 0.7
 -- An off-hand joins the weapon's effect with a glow and `share` of its particles (the weapon keeps the rest); it has no
 -- light, solid pieces or burning edge of its own. `veil` = how much of the glow is left on it. A shield glows on its rim
--- only, so its face stays to see: the copy is `out` studs wider on every side and `thin` of its thickness.
+-- only, so its face stays to see: the copy is `out` studs wider on every side and `thin` of its thickness. An effect with
+-- `marks` (Data/CosmeticStyles) shows them there instead, on SPOTS places of the edge, under a stronger glow (`marked`).
 WeaponWork.OFFHAND = table.freeze({
 	share = 0.35,
 	veil = table.freeze({ shield = 0.7, book = 0.3, orb = 0.45 }),
+	marked = table.freeze({ shield = 1, book = 0.45, orb = 0.7 }),
 	rim = table.freeze({ out = 0.05, thin = 0.4 }),
+})
+-- where those marks sit: degrees round the edge, and how fast each one beats against the others
+WeaponWork.SPOTS = table.freeze({
+	table.freeze({ 38, 1 }),
+	table.freeze({ 142, 0.86 }),
+	table.freeze({ 218, 1.12 }),
+	table.freeze({ 322, 0.93 }),
 })
 
 return WeaponWork

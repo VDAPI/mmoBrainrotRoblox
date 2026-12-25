@@ -246,7 +246,7 @@ local signed: { [BasePart]: Signed } = setmetatable({}, { __mode = "k" }) :: any
 local near: { BasePart } = {}
 local phases = Random.new()
 
-local function bandsOf(id: string): { Band }
+local function bandsOf(id: string, sheet: number): { Band }
 	local out: { Band } = {}
 	local sign, def = WeaponFx.get(id), Cosmetics.get(id)
 	if not sign then
@@ -269,7 +269,7 @@ local function bandsOf(id: string): { Band }
 		})
 	end
 	local own = tail.sheet or (if def then def.color else tail.color)
-	band(nil, 0, R.sheet.width, tail.sheetAlpha or R.sheet.alpha, own)
+	band(nil, 0, sheet, tail.sheetAlpha or R.sheet.alpha, own)
 	local tails: { number } = sign.tails
 	for _, i in tails do
 		band(i, tail.at, tail.width, R.alpha, tail.color)
@@ -420,13 +420,14 @@ local function pickSigned(low: boolean)
 			table.remove(near, i)
 			continue
 		end
+		local sheet, wide = WeaponWork.sheet(hold.seat, WeaponFx.RIBBON.sheet.width)
 		local entry: Signed = {
 			id = id,
 			hold = hold,
-			sheet = vec(WeaponWork.sheet(hold.seat, WeaponFx.RIBBON.sheet.width)),
+			sheet = vec(sheet),
 			pieces = {},
 			free = {},
-			bands = bandsOf(id),
+			bands = bandsOf(id, wide),
 			swing = 0,
 			way = Vector3.zero,
 			phase = if old then old.phase else phases:NextNumber(0, 60),

@@ -5,6 +5,7 @@
 -- `swing` 0..1 = how hard the weapon is swung now, `sx`, `sy`, `sz` = the way its tip flies then (a unit vector).
 
 local WeaponFx = require("../Data/WeaponFx")
+local WeaponWork = require("../Data/WeaponWork")
 
 local WeaponFxMotion = {}
 
@@ -20,8 +21,9 @@ local NEAR = 0.75 -- studs over the palm: no small piece on a handle comes neare
 -- studs a pair of wings or sickles stands higher on a staff: its head is beside the wearer's own, and the inner one of the
 -- pair cut into the helmet
 local OVER_HELMET = 0.4
--- studs from a bow's riser to the roots of the wings: clear of the fist
-local OFF_FIST = 0.35
+-- On a bow a wing or a sickle stands on each limb at this share of it, clear of the fist, and leans out of the bow's plane:
+-- the lowered bow points away from the camera and only what stands off its side and its back is seen from behind.
+local WING_ROOT, SICKLE_ROOT = 0.42, 0.45
 
 local function smooth(u: number): number
 	local v = math.clamp(u, 0, 1)
@@ -93,8 +95,8 @@ local function centre(sign: WeaponFx.Sign, seat: WeaponFx.Seat): (Vec, Vec)
 		return { 0, to + sign.past * seat.size, 0 }, tip
 	elseif sign.kind == "wings" then
 		if form == "bow" then
-			-- on the riser's front, opening forwards: the bow's own curve stays free
-			return { seat.wide + OFF_FIST, 0, 0 }, { 1, 0, 0 }
+			-- the root of the upper limb's wing
+			return { bent(seat, WING_ROOT), WING_ROOT * seat.to, 0 }, tip
 		elseif form == "crossbow" then
 			return { 0, 0.42 + to * 0.05, 0 }, tip
 		end
@@ -107,10 +109,15 @@ local function centre(sign: WeaponFx.Sign, seat: WeaponFx.Seat): (Vec, Vec)
 		return { seat.wide + (if sign.kind == "flakes" then 0.08 else 0), 0, 0 }, tip
 	elseif form == "crossbow" then
 		return { math.max(0.06, seat.wide * 0.5), to - 0.05, 0 }, tip
+	elseif sign.kind == "flakes" and form == "blade" and seat.out then
+		-- a blade behind the pauldron: by the tip and out from the body
+		return { 0, from + (to - from) * 0.8, seat.out * WeaponWork.HIDDEN.out }, tip
 	elseif sign.kind == "flakes" and form == "blade" then
 		return { 0, from + (to - from) * 0.16, 0 }, tip
 	elseif sign.kind == "crescents" and form == "staff" then
 		return { 0, middle + OVER_HELMET, 0 }, tip
+	elseif sign.kind == "crescents" and form == "spear" then
+		return { 0, to - 0.35 * (to - from), 0 }, tip -- by the point
 	end
 	return { 0, middle, 0 }, tip
 end
@@ -157,7 +164,7 @@ local function broadhead(
 		local side = if i == 1 then 1 else -1
 		local up: Vec = if i == 3 then { 1, 0, 0 } else unit({ 0.32, side, 0 })
 		local wood: Vec = if i == 3 then { seat.wide, 0, 0 } else { bent(seat, 1), side * limb(seat, side), 0 }
-		local place = add(wood, up, s.foot * size + math.min(1, open) * s.near)
+		local place = add(wood, up, 0.8 * s.foot * size + math.min(1, open) * s.near) -- whole, it bites the wood
 		local face = turn(square(up, { 0, 0, 1 }), up, 360 * flip + 45)
 		return { at = place, up = up, face = square(up, face), size = size }
 	end
@@ -264,11 +271,16 @@ local function feather(s: WeaponFx.Wings, seat: WeaponFx.Seat, i: number, t: num
 	local size = seat.size * s.scale
 	local out: Vec
 	if seat.form == "bow" then
-		-- a wing over each limb, half out of the bow's plane: at rest the bow lies along the hip with its front to the body
-		-- (WeaponLooks.REST_POSES.bow) and only what stands up from its side is seen
-		out = unit({ 0, side, 0.7 })
-		size *= 0.97
-		angle = angle * 0.8 + 25
+		-- a wing on each limb, its feathers towards the limb's end; the longest stands up from the bow's side, the shorter
+		-- ones turn to its back, so it is a wing from beside the archer and from behind
+		local reach = limb(seat, side)
+		local tip: Vec = { 0, side, 0 }
+		local fan = math.rad(12 + 30 * (k - 1) * (0.4 + 0.6 * spread))
+		out = { -math.sin(fan), 0, math.cos(fan) }
+		local up = turn(tip, unit(cross(tip, out)), 28 + 0.75 * angle)
+		local root: Vec = { bent(seat, WING_ROOT) - 0.05 * k, side * (WING_ROOT + 0.05 * (3 - k)) * reach, 0.05 }
+		local broad = add(cross(tip, out), tip, 1.3)
+		return { at = root, up = up, face = square(up, broad), size = size * 0.95 }
 	elseif seat.form == "crossbow" then
 		-- one lifted off the stock's side, one hanging off the other: two wings from the side, and the bolt's way stays free
 		out = turn({ 0, 0, side }, axis, CROSSBOW_WINGS)
@@ -285,9 +297,7 @@ local function feather(s: WeaponFx.Wings, seat: WeaponFx.Seat, i: number, t: num
 		place = add(place, out, 0.15) -- clear of an axe's blade
 	end
 	up = unit(add(up, way, -0.35 * swing))
-	-- on a bow they lie like an eagle's on a shield: broad from behind the archer and from beside the lowered bow
-	local broad = if seat.form == "bow" then add(face, axis, 1.6) else face
-	return { at = place, up = up, face = square(up, broad), size = size }
+	return { at = place, up = up, face = square(up, face), size = size }
 end
 
 -- How far the glacier stands open at `t`: three jerks, each with its own stop, and the slam.
@@ -379,25 +389,28 @@ local function crescent(s: WeaponFx.Crescents, seat: WeaponFx.Seat, i: number, t
 	local small = i > 2
 	local side = if i % 2 == 0 then -1 else 1
 	local size = seat.size * s.sizes[i]
-	if small and (seat.form == "blade" or seat.form == "crossbow") then
+	if small and (seat.form == "blade" or seat.form == "crossbow" or seat.form == "bow") then
 		-- there they would close the great pair's gaps: a duel of two
 		return { at = at, up = axis, face = square(axis, { 0, 0, 1 }), size = WeaponFxMotion.GONE }
 	end
 	local off = s.gap + (if drawn > 0 then drawn * s.back else drawn * (s.gap - s.touch))
-	if seat.form == "bow" or seat.form == "crossbow" then
-		-- a blade on each arm: they run in to the middle and strike
-		local arm: Vec = if seat.form == "bow" then { 0, side, 0 } else { 0, 0, side }
-		local reach = if seat.form == "bow" then limb(seat, side) else seat.deep
-		local share = if small then 0.86 elseif seat.form == "bow" then 0.44 else 0.78
-		local y = reach * share
-		-- (lifted off a crossbow's prod and to a bow's side: both show from beside the archer)
-		local front: Vec = if seat.form == "bow" then { 0.8, 0, 0.6 } else { 0.9, 0.7, 0 }
-		local wood: Vec = if seat.form == "bow"
-			then { bent(seat, share) + 0.28, 0, 0.21 }
-			else { at[1], seat.to - 0.1 - 0.25 * share * share, 0 }
-		size *= if seat.form == "crossbow" then 0.88 elseif small then 1.05 else 0.78
-		local place = add(wood, arm, y + (off - s.gap) * (if small then 0.35 else 0.6))
-		local out = square(arm, front)
+	if seat.form == "bow" then
+		-- one behind each limb, leaning up from the bow's side with its broad face to the archer: they run in to the
+		-- hand and strike
+		local up = unit({ -0.15, side * 0.68, 0.72 })
+		size *= 0.9
+		local y = SICKLE_ROOT * limb(seat, side) + (off - s.gap) * 0.6
+		local out = square(up, { -1, 0, 0 })
+		local place = add({ bent(seat, SICKLE_ROOT) - 0.3, side * y, 0 }, up, 0.8 * size)
+		return { at = place, up = up, face = cross({ -out[1], -out[2], -out[3] }, up), size = size }
+	elseif seat.form == "crossbow" then
+		-- a blade on each arm, lifted off the prod to show from beside the archer: they run in to the middle and strike
+		local arm: Vec = { 0, 0, side }
+		local share = 0.78
+		local wood: Vec = { at[1], seat.to - 0.1 - 0.25 * share * share, 0 }
+		size *= 0.88
+		local place = add(wood, arm, seat.deep * share + (off - s.gap) * 0.6)
+		local out = square(arm, { 0.9, 0.7, 0 })
 		return { at = place, up = arm, face = cross({ -out[1], -out[2], -out[3] }, arm), size = size }
 	end
 	local angle = s.round + s.sway * math.sin(TAU * t / s.every) * (1 - turned)
@@ -428,6 +441,9 @@ local function flake(s: WeaponFx.Flakes, seat: WeaponFx.Seat, i: number, t: numb
 	local small = i == 3 or i == 4
 	local form = seat.form
 	local size = seat.size * s.sizes[i] * (1 + s.kick * kick)
+	if form == "blade" and seat.out and not small then
+		size *= WeaponWork.HIDDEN.flake
+	end
 	local ring = i == 5
 	local fade: number? = nil
 	if ring then
@@ -506,7 +522,7 @@ local function broken(sign: WeaponFx.Sign, seat: WeaponFx.Seat, n: number): (Vec
 	local count = (sign.loose :: WeaponFx.Loose).count
 	if sign.kind == "wings" then
 		local side = if n % 2 == 0 then 1 else -1
-		local out = if seat.form == "bow" then { 0, side, 0 } else turn({ 0, 0, side }, axis, sign.round)
+		local out = if seat.form == "bow" then { -0.3, 0, 0.95 } else turn({ 0, 0, side }, axis, sign.round)
 		return add(add(at, axis, 0.35 * n * seat.size), out, (0.95 - 0.12 * n) * seat.size),
 			unit(add(out, axis, 0.7)),
 			axis

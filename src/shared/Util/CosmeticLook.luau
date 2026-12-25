@@ -633,8 +633,14 @@ local function plainCopy(source: BasePart): BasePart
 	return copy
 end
 
+-- Where a glowing copy stands: on its part, moved along it when it is shorter (glowWeapon `tucked`).
+function CosmeticLook.copyAt(copy: BasePart, source: BasePart): CFrame
+	local shift = copy:GetAttribute("GlowShift")
+	return if typeof(shift) == "Vector3" then source.CFrame * CFrame.new(shift) else source.CFrame
+end
+
 local function weldCopy(copy: BasePart, source: BasePart)
-	copy.CFrame = source.CFrame
+	copy.CFrame = CosmeticLook.copyAt(copy, source)
 	local w = Instance.new("WeldConstraint")
 	w.Part0 = source
 	w.Part1 = copy
@@ -656,12 +662,11 @@ function CosmeticLook.glowWeapon(weapon: BasePart, def: any, kind: string?, soft
 		return out
 	end
 	local c1, c2 = colorsOf(def)
-	local hold = if kind == "shield" or (not kind and (glow.edge or glow.blade or glow.haft))
-		then WeaponFxLook.hold(weapon)
-		else nil
+	local hold = if kind == "shield" or not kind then WeaponFxLook.hold(weapon) else nil
+	local O = WorkData.OFFHAND
 	local veil = if kind
-		then WorkData.OFFHAND.veil[kind] or 1
-		elseif hold then WeaponWork.veil(hold.seat, glow.haft)
+		then (if style and style.marks then O.marked else O.veil)[kind] or 1
+		elseif hold then WeaponWork.veil(hold.seat, glow.haft, glow.bare)
 		else 1
 	local alpha, dim = 1 - (1 - glow.alpha) * veil, 1 - (1 - glow.dim) * veil
 	-- the same margin on every side: a long weapon does not outgrow its tip, a thin one is still covered
@@ -687,6 +692,16 @@ function CosmeticLook.glowWeapon(weapon: BasePart, def: any, kind: string?, soft
 	local material = if soft and glow.material == "Neon"
 		then Enum.Material.ForceField
 		else (Enum.Material :: any)[glow.material] or Enum.Material.Neon
+	-- the glow of a spear ends before its butt: the copy is that much shorter and nearer to the tip
+	local tuck = if hold and not kind then WeaponWork.butt(hold.seat) else 0
+	local function tucked(copy: BasePart, source: BasePart)
+		if hold and tuck > 0 and source == weapon and not copy:FindFirstChildOfClass("SpecialMesh") then
+			local up = hold.frame.YVector
+			local long = up:Abs()
+			copy.Size -= long * long * tuck
+			copy:SetAttribute("GlowShift", up * (tuck / 2))
+		end
+	end
 	local function edged(source: BasePart)
 		if not hold or not glow.edge or kind then
 			return
@@ -710,6 +725,7 @@ function CosmeticLook.glowWeapon(weapon: BasePart, def: any, kind: string?, soft
 		else
 			copy.Size = source.Size * more
 		end
+		tucked(copy, source)
 		weldCopy(copy, source)
 		table.insert(out, { copy, source })
 	end
@@ -728,6 +744,7 @@ function CosmeticLook.glowWeapon(weapon: BasePart, def: any, kind: string?, soft
 		else
 			copy.Size = source.Size * grown(source)
 		end
+		tucked(copy, source)
 		weldCopy(copy, source)
 		if glow.pulse ~= "steady" then
 			copy:SetAttribute("GlowPulse", glow.pulse)
@@ -773,7 +790,8 @@ function CosmeticLook.pulseGlow(item: Instance, t: number)
 end
 
 -- The layers of a weapon effect on the working part of `weapon` (Logic/WeaponWork.places): each place has an invisible
--- part of its own there, and `share` of the particles are divided between them. Returns the first place's part.
+-- part of its own there, and `share` of the particles of a layer are divided between those it is born on. Returns the
+-- first place's part.
 local function dressWork(
 	weapon: BasePart,
 	hold: WeaponFxLook.Hold,
@@ -784,8 +802,14 @@ local function dressWork(
 ): BasePart
 	local places = WeaponWork.places(hold.seat)
 	local _, rate = WeaponWork.motes(hold.seat)
-	local parts: { BasePart } = {}
-	for i, place in places do
+	local parts: { [number]: BasePart } = {}
+	local first: BasePart? = nil
+	local function partAt(i: number): BasePart
+		local known = parts[i]
+		if known then
+			return known
+		end
+		local place = places[i]
 		local part = Instance.new("Part")
 		part.Name = WEAPON_FX
 		part.Size = Vector3.new(place.size[1], place.size[2], place.size[3])
@@ -802,14 +826,15 @@ local function dressWork(
 		w.Parent = part
 		part.Parent = weapon
 		parts[i] = part
+		first = first or part
+		return part
 	end
 	for _, l in layers do
-		local own = table.clone(l) :: any
-		local scale, high, lift = WeaponWork.layer(hold.seat, l)
-		own.size, own.speed = { l.size[1] * scale, l.size[2] * scale }, l.speed * high
-		own.rise = l.rise + lift
-		own.rate = l.rate * share * (if l.keep then 1 else rate) / #parts
-		for i, part in parts do
+		local own = WeaponWork.fitted(hold.seat, l) :: any
+		local on = WeaponWork.placesOf(places, l)
+		own.rate = l.rate * share * (if l.keep then 1 else rate) / math.max(1, #on)
+		for _, i in on do
+			local part = partAt(i)
 			local e = layerEmitter(own, c1, c2, WEAPON_FX)
 			if places[i].shape == "rim" then
 				e.Shape = Enum.ParticleEmitterShape.Disc
@@ -821,7 +846,28 @@ local function dressWork(
 			e.Parent = part
 		end
 	end
-	return parts[1]
+	return first or partAt(1)
+end
+
+-- The marks of an effect on the edge of an off-hand (Data/CosmeticStyles `marks`, Logic/WeaponWork.spots).
+local function markOffhand(
+	item: BasePart,
+	hold: WeaponFxLook.Hold,
+	marks: { CosmeticStyles.Layer },
+	c1: Color3,
+	c2: Color3
+)
+	for _, spot in WeaponWork.spots(hold.seat) do
+		local a = Instance.new("Attachment")
+		a.Name = WEAPON_FX
+		a.Position = hold.frame * Vector3.new(spot.at[1], spot.at[2], spot.at[3])
+		a.Parent = item
+		for _, l in marks do
+			local own = table.clone(l) :: any
+			own.rate = l.rate * spot.beat
+			layerEmitter(own, c1, c2, WEAPON_FX).Parent = a
+		end
+	end
 end
 
 -- The weapon effect on the held weapon, fitted to its working part (2026-12-25, Logic/WeaponWork). An off-hand other than a
@@ -863,7 +909,11 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 				neon += if item:IsA("BasePart") and item.Material == Enum.Material.Neon then 1 else 0
 			end
 			CosmeticLook.glowWeapon(second, def, kind, neon > WeaponFx.MAX_NEON)
-			dressWork(second, held, spread, c1, c2, WorkData.OFFHAND.share)
+			if style.marks then
+				markOffhand(second, held, style.marks, c1, c2)
+			else
+				dressWork(second, held, spread, c1, c2, WorkData.OFFHAND.share)
+			end
 		end
 	end
 
@@ -874,10 +924,7 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 		made.CFrame = CFrame.new(heart) * hold.frame.Rotation
 		made.Parent = weapon
 		for _, l in signed do
-			local own = table.clone(l) :: any
-			local scale = WeaponWork.layer(hold.seat, l)
-			own.size = { l.size[1] * scale, l.size[2] * scale }
-			layerEmitter(own, c1, c2, WEAPON_FX).Parent = made
+			layerEmitter(WeaponWork.fitted(hold.seat, l), c1, c2, WEAPON_FX).Parent = made
 		end
 	end
 	local light = addLight(work, style, c1, c2, WEAPON_FX)
@@ -905,7 +952,10 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 		trail.Attachment0, trail.Attachment1 = ends[1], ends[2]
 		trail.Lifetime = SWING.life
 		trail.LightEmission = 1
-		trail.Color = ColorSequence.new(c1, c2)
+		-- (a weapon that shifts between its two colours leaves the one between them)
+		trail.Color = if glow and glow.pulse == "shift"
+			then ColorSequence.new(c1:Lerp(c2, 0.5))
+			else ColorSequence.new(c1, c2)
 		trail.Transparency = NumberSequence.new(SWING.alpha[1], SWING.alpha[2])
 		trail.MinLength = 0.1
 		trail.Parent = weapon

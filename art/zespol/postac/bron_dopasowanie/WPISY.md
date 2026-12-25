@@ -12,11 +12,23 @@ Właściciel, 2026-12-25: „Aury itp muszą być dostosowane pod bronie”.
 - (v2) Dokładna część robocza przychodzi z wierszem modelu: `work = { from, to, width }` w studach w układzie Grip (druga ręka: od środka
   rzeczy); `Logic/WeaponWork.index` szuka jej w `WeaponLooks.assets` i, gdy jest, w `Data/WeaponModels`. Wygrywa z `models` i z pudełkiem;
   zły wiersz = pomiar jak dotąd. Druga siatka „Ornament” nie jest mierzona i nie świeci.
-- (v2) Ogień (`flare` w `CosmeticStyles`) przy głowicy na drzewcu i na ostrzu krótszym niż 1,8 studa jest 1,4 raza większy i leci wyżej,
-  przy małych efektach jeszcze 1,3 raza; drzewce świeci w 60% (`glow.haft`). Smuga ciosu od 55% ostrza (kostur: od 40% głowicy).
-- (v2) Na małej broni (efekt poniżej 0,8: sztylet, krótki miecz, różdżka, berło) gwiazdki, płatki i światełka pozostałych efektów są
-  1,6 raza większe i unoszą się nad ramię (`SMALL`).
+- (v2) Ogień (`flare` w `CosmeticStyles`) przy głowicy na drzewcu jest 1,4 raza większy i leci wyżej, na różdżce jeszcze 1,3 raza; drzewce świeci w 60% (`glow.haft`). Smuga ciosu od 55% ostrza.
+- (v3, zastępuje `SMALL` z v2) Broń, której czubek jest bliżej niż 1,95 studa od dłoni (sztylet, krótki miecz, różdżka), zasłania z kamery
+  gry naramiennik (`WeaponWork.HIDDEN`, `Seat.out`): cząstki rodzą się na górnej części ostrza i do 0,25 studa za czubkiem, 0,4 studa od
+  ciała, 2,1 raza większe (`hidden` w warstwie = jeszcze więcej); wielka śnieżynka Zamarzniętej Broni 1,3 raza większa i przy czubku.
+  Żadna cząstka nie rośnie przez to ponad 1,6 studa (`most`), przygaszone warstwy (mgła) nie rosną, a `hidden = 0` zostawia warstwę na metalu
+  (Lodowcowe Ostrze). Warstwa z `behind` jest większa na broniach, z których zza hełmu widać mało (`WeaponWork.BEHIND`).
 - (v2) Włócznia z głową szerszą niż 0,85 studa to halabarda: efekt jak na toporze dwuręcznym.
+- (v3) Ogień na ostrzu to języki wzdłuż klingi, nie kula: płomienie stoją (`lean`), miecz ma dwa miejsca ognia (połowa przy jelcu, połowa przy
+  czubku), blask broni 70% (`glow.bare`), poświata 70%. Na halabardzie ogień rodzi się na krawędziach i na szpicu, płatek najwyżej 0,45
+  głowicy (`CLING`).
+- (v3) Łuk: po jednym skrzydle i jednym sierpie na ramieniu (42% i 45% długości), wychylone w bok z płaszczyzny łuku, bo opuszczony łuk
+  celuje od kamery i w swojej płaszczyźnie jest niewidoczny; pół studa wokół dłoni wolne. Groty Ciernia wchodzą w drewno.
+- (v3) Druga ręka przy efekcie z `marks` (Święta, Gladiator, Cierń: Grot, Arcymistrz): zamiast 35% cząstek 4 znaki na krawędzi
+  (`WeaponWork.SPOTS`) i jasność z v1 (`OFFHAND.marked`). Inne efekty bez zmian.
+- (v3) Smuga ciosu kostura i ukrytej broni leży 0,3 studa dalej i jest o 30% węższa (`PAST`, `NARROW`); efekt „shift” zostawia smugę koloru
+  pośredniego. Poświata włóczni i halabardy kończy się 0,7 studa przed końcem drzewca (`BUTT`).
+- (v3) Wiersz `work` kuszy idący wzdłuż całego łoża (tak ma 8 kusz z kuźni) nie liczy się od dłoni: efekt siada na łęczysku.
 - Świecąca kopia broni rośnie o stały margines z każdej strony, nie o procent długości.
 
 ## docs/SESJE.md
@@ -34,6 +46,10 @@ Właściciel, 2026-12-25: „Aury itp muszą być dostosowane pod bronie”.
 ## docs/JAK-DODAC.md, wpis „Umiejętność / efekt broni” (v2)
 - Nowe pole warstwy w `CosmeticStyles.Layer` trzeba przepisać też w funkcji `layer()` tego pliku, inaczej po cichu znika.
 
+## docs/JAK-DODAC.md, wpis „Efekt broni” (v3)
+- Efekt, który na tarczy, kuli i księdze byłby samym zabarwieniem, dostaje w stylu `marks = { warstwa }` (`rate` = na jeden z 4 znaków).
+- Zdjęcia kontrolne na prawdziwych modelach: `tools/postac/bron/render.py` z `BRON_MODELE` (pola `model`, `offmodel`, `share` w zadaniu).
+
 ## docs/PROGRESS.md (Niedokończone)
 - Dopasowanie efektów broni (2026-12-25): nieobejrzane w Studio na prawdziwych modelach; rant tarczy, cząstki na rancie
-  (emiter Disc / Surface) i na kuli. Łuk w spoczynku leży przodem do ciała: przednie skrzydło Świętej Broni widać, tylne chowa peleryna.
+  (emiter Disc / Surface) i na kuli, płynność znaków na drugiej ręce. Sztyletu i krótkiego miecza nie ma jeszcze wśród broni.

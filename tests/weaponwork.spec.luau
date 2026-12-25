@@ -108,10 +108,13 @@ describe("WeaponWork", function()
 				local near = math.abs(place.at[2]) - place.size[2] / 2
 				local far = math.abs(place.at[2]) + place.size[2] / 2
 				expect({ kind, near >= WorkData.HAND - 1e-6 }).toEqual({ kind, true })
-				expect({ kind, far <= math.max(seat.to, seat.low) + 1e-6 }).toEqual({ kind, true })
+				-- (on a weapon the pauldron hides a little past the tip)
+				local past = if seat.out then WorkData.HIDDEN.past else 0
+				expect({ kind, far <= math.max(seat.to, seat.low) + past + 1e-6 }).toEqual({ kind, true })
 			end
 			local tip, foot = WeaponWork.sweep(seat)
-			expect({ kind, tip[2] <= seat.to + 1e-6 and foot[2] >= WorkData.HAND - 1e-6 }).toEqual({ kind, true })
+			local over = if WeaponWork.beside(seat) then WorkData.PAST else 0
+			expect({ kind, tip[2] <= seat.to + over + 1e-6 and foot[2] >= WorkData.HAND - 1e-6 }).toEqual({ kind, true })
 			local sheet = WeaponWork.sheet(seat, WeaponFx.RIBBON.sheet.width)
 			expect({ kind, sheet[2] < tip[2] and sheet[2] > foot[2] }).toEqual({ kind, true })
 		end
@@ -209,13 +212,14 @@ describe("WeaponWork", function()
 			local size, high = WeaponWork.layer(seat, fire)
 			return size / WeaponWork.motes(seat), high
 		end
-		expect({ flame(long) }).toEqual({ 1, 1 })
-		for _, seat in { dagger, staff } do
-			local size, high = flame(seat)
-			expect(size >= 1.4 - 1e-6 and high > 2).toBe(true)
-		end
+		expect({ flame(long) }).toEqual({ WorkData.BLADE, 1 })
+		local size0, high0 = flame(staff)
+		expect(size0 >= 1.4 - 1e-6 and high0 > 2).toBe(true)
+		expect((flame(dagger))).toBe(WorkData.HIDDEN.flame)
 		-- the stars of the other effects grow and rise off a dagger, and stay as they are on a long blade
 		local star = (CosmeticStyles.get("weapon_vip_starlight", "weapon") :: any).layers[1]
+		expect(dagger.out == 1 and long.out == nil and staff.out == nil).toBe(true)
+		expect(WeaponWork.of("wand", box(1.9, 0.24, 0.5, 0.3)).out).toBe(-1) -- (held the other way round)
 		local size, _, lift = WeaponWork.layer(dagger, star)
 		expect(size > WeaponWork.motes(dagger) and lift > 0).toBe(true)
 		expect(select(3, WeaponWork.layer(long, star))).toBe(0)
@@ -223,6 +227,63 @@ describe("WeaponWork", function()
 		expect(WeaponWork.veil(long, 0.6)).toBe(1)
 		local _, foot = WeaponWork.sweep(long)
 		expect(foot[2] > long.from + 0.5 * (long.to - long.from)).toBe(true)
+	end)
+
+	it("every layer of every effect has a place on every weapon", function()
+		for id in WeaponFx.SEATS do
+			local seat = WeaponWork.of(id, box(if id == "spear2h" then 6.2 else 2.2, 0.25, 1.2, 0.3))
+			local places = WeaponWork.places(seat)
+			for _, effect in { "weapon_flame", "weapon_holy", "weapon_s1_rime", "weapon_gladiator" } do
+				for _, l in (CosmeticStyles.get(effect, "weapon") :: any).layers do
+					expect({ id, effect, #WeaponWork.placesOf(places, l) > 0 }).toEqual({ id, effect, true })
+				end
+			end
+		end
+	end)
+
+	it("on a halberd no flame is bigger than half the head, and none flies off it", function()
+		local seat = WeaponWork.of("spear2h", box(6.3, 0.34, 1.5, 0.4))
+		expect(seat.kind).toBe("halberd")
+		for _, l in (CosmeticStyles.get("weapon_flame", "weapon") :: any).layers do
+			if not l.locked then
+				local own = WeaponWork.fitted(seat, l)
+				expect(math.max(own.size[1], own.size[2]) <= 0.5 * (seat.to - seat.from)).toBe(true)
+			end
+		end
+		local fire = WeaponWork.fitted(seat, (CosmeticStyles.get("weapon_flame", "weapon") :: any).layers[1])
+		expect(fire.speed * fire.life[2] + fire.rise * fire.life[2] ^ 2 / 2 <= 0.4).toBe(true)
+	end)
+
+	it("a crossbow's row along its whole stock still puts the effect on the prod", function()
+		local lo, hi = { -0.3, -0.75, -1.05 }, { 0.22, 1.67, 1.05 }
+		local seat =
+			WeaponWork.of("crossbow", lo, hi, nil, { from = { 0.05, 0, 0 }, to = { 0.05, 1.5, 0 }, width = 0.66 })
+		expect(seat.from > 0.8 and math.abs(seat.to - 1.5) < 1e-6).toBe(true)
+	end)
+
+	it("the marks stand on the edge of an off-hand, never in its middle", function()
+		for _, kind in { "shield", "tome", "orb" } do
+			local seat = WeaponWork.of(kind, { -0.2, -1.1, -0.8 }, { 0.2, 1.1, 0.8 })
+			local spots = WeaponWork.spots(seat)
+			expect(#spots).toBe(4)
+			for _, spot in spots do
+				expect({ kind, math.abs(spot.at[2]) >= 0.6 }).toEqual({ kind, true })
+			end
+		end
+	end)
+
+	it("the ribbon is narrower where the tip flies by the helmet, a spear's glow leaves its butt dark", function()
+		local W = WeaponFx.RIBBON.sheet.width
+		local _, usual = WeaponWork.sheet(WeaponWork.of("sword1h", box(3.6, 0.19, 0.9, 0.3)), W)
+		expect(usual).toBe(W)
+		for _, seat in
+			{ WeaponWork.of("dagger", box(1.75, 0.24, 0.6, 0.3)), WeaponWork.of("staff", box(5.8, 0.35, 0.85, 0.85)) }
+		do
+			local _, width = WeaponWork.sheet(seat, W)
+			expect(width <= 0.75 * W).toBe(true)
+			expect(WeaponWork.butt(seat)).toBe(0)
+		end
+		expect(WeaponWork.butt(WeaponWork.of("spear2h", box(6, 0.3, 0.5, 0.3))) > 0).toBe(true)
 	end)
 
 	it("a glowing copy stands off by the same margin on every side", function()

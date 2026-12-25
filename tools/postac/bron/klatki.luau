@@ -29,19 +29,29 @@ local function work(of: any, id: string): any
 	local style = CosmeticStyles.get(id, "weapon") :: any
 	local layers = {}
 	for i, l in style.layers do
-		local scale, high, lift = WeaponWork.layer(seat, l)
-		layers[i] = { scale, high, lift }
+		layers[i] = WeaponWork.fitted(seat, l)
 	end
+	local kind = WeaponWork.offhand(of.weapon)
+	local places = WeaponWork.places(seat)
+	local on = {}
+	for i, l in style.layers do
+		on[i] = WeaponWork.placesOf(places, l)
+	end
+	local sheet, sheetWidth = WeaponWork.sheet(seat, WeaponFx.RIBBON.sheet.width)
 	return {
 		layers = layers,
-		haft = WeaponWork.veil(seat, style.glow.haft),
+		on = on,
+		haft = WeaponWork.veil(seat, style.glow.haft, style.glow.bare),
+		butt = WeaponWork.butt(seat),
+		spots = if kind and style.marks then WeaponWork.spots(seat) else nil,
 		seat = seat,
-		places = WeaponWork.places(seat),
+		places = places,
 		size = size,
 		rate = rate,
 		sweep = { tip, foot },
-		sheet = WeaponWork.sheet(seat, WeaponFx.RIBBON.sheet.width),
-		veil = WorkData.OFFHAND.veil[WeaponWork.offhand(of.weapon) or ""],
+		sheet = sheet,
+		sheetWidth = sheetWidth,
+		veil = (if style.marks then WorkData.OFFHAND.marked else WorkData.OFFHAND.veil)[kind or ""],
 	}
 end
 

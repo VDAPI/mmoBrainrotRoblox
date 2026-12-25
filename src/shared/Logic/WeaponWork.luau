@@ -12,7 +12,9 @@ local WeaponWork = {}
 type Vec = { number }
 
 -- Where particles are born: a box (`up` = its Y) or, with `rim`, the edge of a disc square to `up`, or the skin of a ball.
-export type Place = { at: Vec, size: Vec, up: Vec, shape: string } -- "box" | "rim" | "ball"
+-- `only` = the layers it is for: "fire" the ones that flare, "rest" the others; "held" the ones that flare or are locked to
+-- the weapon, "free" the others; nil = all.
+export type Place = { at: Vec, size: Vec, up: Vec, shape: string, only: string? } -- shape "box" | "rim" | "ball"
 
 local OFFHANDS: { [string]: string } = { shield = "shield", tome = "book", relic = "book", orb = "orb" }
 
@@ -132,8 +134,8 @@ function WeaponWork.of(itemType: string, lo: Vec, hi: Vec, marks: Data.Marks?, e
 			sag = hold(hi[1], 0.06, 0.4) - (x :: number)
 		end
 	end
-	if form == "crossbow" and to - from < 0.3 then
-		from = to - 0.25 * whole -- (a row that goes along the prod)
+	if form == "crossbow" and (to - from < 0.3 or to - from > 0.35 * whole) then
+		from = to - 0.25 * whole -- (a row that goes along the prod, or along the whole stock)
 	end
 	if not two then
 		to = math.max(to, Data.HAND + 0.3)
@@ -186,6 +188,10 @@ function WeaponWork.of(itemType: string, lo: Vec, hi: Vec, marks: Data.Marks?, e
 		low = math.max(0.3, low),
 		-- the ends of a bow bend back to the string, the back of its box
 		sag = hold(sag, 0.1, 0.8),
+		kind = itemType,
+		out = if (form == "blade" or form == "head") and to < Data.HIDDEN.reach
+			then (if Data.HIDDEN.back[itemType] then -1 else 1)
+			else nil,
 	}
 end
 
@@ -230,14 +236,110 @@ function WeaponWork.places(seat: WeaponFx.Seat): { Place }
 	end
 	-- a thick head would hide what is born inside it: its box stands a little out of it
 	local round = if seat.form == "head" then 2.4 else 1.7
-	return {
-		{
-			at = { seat.x, middle, seat.z },
-			size = { seat.wide * round, long * 0.94, seat.deep * round },
-			up = tip,
-			shape = "box",
-		},
+	local whole: Place = {
+		at = { seat.x, middle, seat.z },
+		size = { seat.wide * round, long * 0.94, seat.deep * round },
+		up = tip,
+		shape = "box",
 	}
+	if seat.kind == "halberd" then
+		-- flames on the point and on the cutting edge, on both edges of a double one
+		whole.only = "rest"
+		local out: { Place } = { whole }
+		local function edge(x: number, y: number, wide: number, high: number)
+			table.insert(out, {
+				at = { x, y, seat.z },
+				size = { wide, high, seat.deep },
+				up = tip,
+				shape = "box",
+				only = "fire",
+			})
+		end
+		edge(seat.x + 0.78 * seat.wide, seat.from + 0.45 * long, 0.3 * seat.wide, 0.5 * long)
+		if math.abs(seat.x) < 0.25 * seat.wide then
+			edge(seat.x - 0.78 * seat.wide, seat.from + 0.45 * long, 0.3 * seat.wide, 0.5 * long)
+		end
+		edge(0, seat.to - 0.17 * long, 0.1, 0.3 * long)
+		return out
+	elseif seat.out then
+		-- behind the pauldron: past the tip and out from the body, the flames nearer to the metal
+		local H = Data.HIDDEN
+		whole.only = "held"
+		whole.at = { seat.x, middle + H.past / 2, seat.z + seat.out * H.out / 2 }
+		local from, to = seat.from + H.from * long, seat.to + H.past
+		return {
+			whole,
+			{
+				at = { seat.x, (from + to) / 2, seat.z + seat.out * H.out },
+				size = { math.max(0.3, seat.wide * round), to - from, 0.3 },
+				up = tip,
+				shape = "box",
+				only = "free",
+			},
+		}
+	elseif seat.form == "blade" then
+		-- fire in two halves, each with its share: from the guard to the tip, never all in one spot
+		whole.only = "rest"
+		local out: { Place } = { whole }
+		for _, share in { 0.265, 0.735 } do
+			table.insert(out, {
+				at = { seat.x, seat.from + share * long, seat.z },
+				size = { whole.size[1], long * 0.47, whole.size[3] },
+				up = tip,
+				shape = "box",
+				only = "fire",
+			})
+		end
+		return out
+	end
+	return { whole }
+end
+
+-- Whether the layer `l` of an effect is born on `place`.
+function WeaponWork.takes(place: Place, l: CosmeticStyles.Layer): boolean
+	local fire = l.flare ~= nil
+	local held = fire or l.locked == true or l.hidden == 0
+	local only = place.only
+	return only == nil
+		or (only == "fire" and fire)
+		or (only == "rest" and not fire)
+		or (only == "held" and held)
+		or (only == "free" and not held)
+end
+
+-- The places of `places` for the layer `l`.
+function WeaponWork.placesOf(places: { Place }, l: CosmeticStyles.Layer): { number }
+	local out = {}
+	for i, place in places do
+		if WeaponWork.takes(place, l) then
+			table.insert(out, i)
+		end
+	end
+	return out
+end
+
+-- Where the marks of an effect sit on the edge of an off-hand (Data/CosmeticStyles `marks`), and how fast each one beats.
+function WeaponWork.spots(seat: WeaponFx.Seat): { { at: Vec, beat: number } }
+	local out = {}
+	local middle, half = (seat.from + seat.to) / 2, (seat.to - seat.from) / 2
+	for i, spot in Data.SPOTS do
+		local a = math.rad(spot[1])
+		local c, s = math.cos(a), math.sin(a)
+		local at: Vec
+		if seat.form == "shield" then
+			-- (a shield narrows to its foot)
+			local corner = if s > 0 then { 0.95, 0.84 } else { 0.62, -0.62 }
+			local across = (if c > 0 then 1 else -1) * corner[1] * seat.deep
+			at = { seat.x + seat.wide * 0.4, middle + corner[2] * half, seat.z + across }
+		elseif seat.form == "book" then
+			-- the corners of its cover
+			at = { seat.x + (if c > 0 then 1 else -1) * seat.wide, middle + (if s > 0 then 1 else -1) * half, seat.z }
+		else
+			at = { seat.x - 0.3 * seat.wide, middle + s * half, seat.z + c * seat.deep }
+		end
+		out[i] = { at = at, beat = spot[2] }
+	end
+	return out
 end
 
 -- The size and the rate of the particles there against Data/CosmeticStyles; the rate is that of all the places together.
@@ -256,20 +358,65 @@ end
 -- its particles rise more.
 function WeaponWork.layer(seat: WeaponFx.Seat, l: CosmeticStyles.Layer): (number, number, number)
 	local size = WeaponWork.motes(seat)
-	local short = seat.form == "blade" and seat.to - seat.from < Data.SHORT
-	if l.flare and (hafted(seat) or short) then
-		local more = if seat.size < Data.SMALL.size then Data.SMALL.more else 1
+	local H = Data.HIDDEN
+	if l.flare and seat.form == "blade" then
+		if l.locked then
+			return size * (if seat.out then H.haze else Data.HAZE), 1, 0
+		end
+		if seat.out then
+			return size * H.flame, H.high, H.fall
+		end
+		return size * Data.BLADE, 1, 0
+	elseif l.flare and seat.kind == "halberd" then
+		if l.locked then
+			return size, 1, 0
+		end
+		local C = Data.CLING
+		return math.min(size, C.share * (seat.to - seat.from) / math.max(l.size[1], l.size[2])), C.high, C.lift
+	elseif l.flare and hafted(seat) then
+		local more = if seat.out then H.more else 1
 		return size * l.flare * more, Data.TONGUE * more, 0
-	elseif seat.size < Data.SMALL.size and l.light >= 1 and not l.sign and not l.locked then
-		return size * Data.SMALL.lit, 1, Data.SMALL.lift
+	elseif seat.out and not l.sign and not l.locked and l.light >= 0.9 then
+		local own = l.hidden or 1
+		local grown = size * (if own == 0 then 1.6 else H.lit * own)
+		return math.max(size, math.min(grown, H.most / math.max(l.size[1], l.size[2]))),
+			1,
+			if own == 0 then 0 else H.lift
+	elseif l.behind and Data.BEHIND[seat.kind] then
+		size *= l.behind
 	end
 	return size * (if seat.form == "bow" then l.bow or 1 else 1), 1, 0
 end
 
--- How much of a glow is left on this weapon (Data/CosmeticStyles Glow.haft): one mesh has one glow, so a lit haft would be
--- as strong as the head.
-function WeaponWork.veil(seat: WeaponFx.Seat, haft: number?): number
-	return if hafted(seat) then haft or 1 else 1
+-- How far off upright its particles are born, degrees (nil = turned any way): flames stand up on a blade.
+function WeaponWork.tilt(seat: WeaponFx.Seat, l: CosmeticStyles.Layer): number?
+	return if seat.form == "blade" then l.lean or l.tilt else l.tilt
+end
+
+-- The same layer as this weapon wears it.
+function WeaponWork.fitted(seat: WeaponFx.Seat, l: CosmeticStyles.Layer): CosmeticStyles.Layer
+	local scale, high, lift = WeaponWork.layer(seat, l)
+	local own = table.clone(l) :: any
+	own.size, own.speed = { l.size[1] * scale, l.size[2] * scale }, l.speed * high
+	own.rise = l.rise + lift
+	own.tilt = WeaponWork.tilt(seat, l)
+	return own
+end
+
+-- How much of a glow is left on this weapon (Data/CosmeticStyles Glow.haft, .bare): one mesh has one glow, so a lit haft
+-- would be as strong as the head, and a lit blade hides its own steel under the flames.
+function WeaponWork.veil(seat: WeaponFx.Seat, haft: number?, bare: number?): number
+	return if hafted(seat) then haft or 1 elseif seat.form == "blade" then bare or 1 else 1
+end
+
+-- How far from the butt the glow of this weapon ends, studs.
+function WeaponWork.butt(seat: WeaponFx.Seat): number
+	return if seat.kind == "spear2h" or seat.kind == "halberd" then Data.BUTT else 0
+end
+
+-- A weapon whose tip flies by the wearer's helmet in a swing.
+function WeaponWork.beside(seat: WeaponFx.Seat): boolean
+	return seat.form == "staff" or seat.out ~= nil
 end
 
 -- The ends of the ribbon a swing leaves, across its way: along the blade or the head; on the upper limb of a bow.
@@ -279,16 +426,18 @@ function WeaponWork.sweep(seat: WeaponFx.Seat): (Vec, Vec)
 	elseif seat.form == "crossbow" then
 		return { seat.wide * 0.5, seat.to, seat.z }, { seat.wide * 0.5, seat.from, seat.z }
 	end
-	local foot = seat.from + (Data.SWEEP[seat.form] or 0) * (seat.to - seat.from)
-	return { seat.x, seat.to, seat.z }, { seat.x, foot, seat.z }
+	local past = if WeaponWork.beside(seat) then Data.PAST else 0
+	local foot = seat.from + (if seat.out then 0.9 else Data.SWEEP[seat.form] or 0) * (seat.to - seat.from)
+	return { seat.x, seat.to + past, seat.z }, { seat.x, foot, seat.z }
 end
 
--- The middle of the weapon's own ribbon, `width` studs wide, whose outer rim runs along the tip.
-function WeaponWork.sheet(seat: WeaponFx.Seat, width: number): Vec
+-- The middle of the weapon's own ribbon, usually `usual` studs wide, whose outer rim runs along the tip, and its width here.
+function WeaponWork.sheet(seat: WeaponFx.Seat, usual: number): (Vec, number)
+	local width = usual * (if WeaponWork.beside(seat) then Data.NARROW else 1)
 	local tip, foot = WeaponWork.sweep(seat)
 	local back = math.min(0.7 * width, (tip[2] - foot[2]) / 2)
 	local k = back / math.max(0.01, tip[2] - foot[2])
-	return { tip[1] + (foot[1] - tip[1]) * k, tip[2] - back, tip[3] }
+	return { tip[1] + (foot[1] - tip[1]) * k, tip[2] - back, tip[3] }, width
 end
 
 -- How much bigger a glowing copy of a thing `size` studs along one side is, for a style that says `grow`.

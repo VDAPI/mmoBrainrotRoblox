@@ -499,6 +499,7 @@ function PreviewFx.start(
 		local at: Vector3
 		local vel: Vector3
 		local big, lift = 1, 0 -- its size against the layer's and what it rises more, on a weapon
+		local tilt = l.tilt
 		local speed = if l.even then l.speed else rng:NextNumber(l.speed * 0.5, l.speed)
 		if place then
 			at, vel = place, direction(l, root) * speed
@@ -532,7 +533,8 @@ function PreviewFx.start(
 				return
 			end
 			local hold, places = holdOf(weapon)
-			local spot = if hold then places[rng:NextInteger(1, #places)] else nil
+			local on = if hold then WeaponWork.placesOf(places, l) else {}
+			local spot = if #on > 0 then places[on[rng:NextInteger(1, #on)]] else nil
 			if hold and spot then
 				local half = spot.size
 				at = weapon.CFrame
@@ -552,6 +554,7 @@ function PreviewFx.start(
 			local high = 1
 			if hold then
 				big, high, lift = WeaponWork.layer(hold.seat, l)
+				tilt = WeaponWork.tilt(hold.seat, l)
 			end
 			vel = direction(l, root) * speed * high
 		else -- core
@@ -610,8 +613,8 @@ function PreviewFx.start(
 		)
 		if m then
 			m.hold, m.turns = l.hold, l.turns
-			if l.tilt then
-				m.roll = math.rad(rng:NextNumber(-l.tilt, l.tilt))
+			if tilt then
+				m.roll = math.rad(rng:NextNumber(-tilt, tilt))
 			end
 		end
 		if m and age and age > 0 then
@@ -715,7 +718,7 @@ function PreviewFx.start(
 		for _, pair in glows do
 			local copy, source = pair[1], pair[2]
 			if copy.Parent then
-				copy.CFrame = source.CFrame
+				copy.CFrame = CosmeticLook.copyAt(copy, source)
 				CosmeticLook.pulseGlow(copy, clock)
 			end
 		end

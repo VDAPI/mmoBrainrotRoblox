@@ -77,7 +77,7 @@ export type Broadhead = {
 	over: number, -- studs its foot stands over a wide head
 	small: number, -- its share of the size there
 	limb: { number }, -- on a bow: their sizes, at the limbs' ends and at the riser
-	near: number, -- studs it may leave a bow's wood
+	near: number, -- studs it leaves a bow's wood when it bursts
 }
 
 export type Spines = {
@@ -185,7 +185,8 @@ export type Base = { form: string, size: number }
 
 -- The working part of one held weapon, in its frame, studs: its ends `from` and `to` along Y (`to` = the tip), half of it
 -- along X and Z (on a bow and a crossbow `wide` = their front / top from the palm), its middle line at `x`, `z`; a bow's
--- lower limb is `low` long and its ends bend `sag` back.
+-- lower limb is `low` long and its ends bend `sag` back. `kind` = the item type its rules come from (a wide spear's is
+-- "halberd"); `out` = on a weapon the wearer's pauldron hides (Data/WeaponWork.HIDDEN), the way along Z away from the body.
 export type Seat = {
 	form: string,
 	size: number,
@@ -197,6 +198,8 @@ export type Seat = {
 	z: number,
 	low: number,
 	sag: number,
+	kind: string,
+	out: number?,
 }
 
 WeaponFx.FOLDER = "CosmeticWeapons" -- under ReplicatedStorage.Assets
@@ -301,7 +304,7 @@ local SIGNS: { [string]: Sign } = {
 		over = 0.05,
 		small = 0.8,
 		limb = { 0.7, 0.7, 0.42 },
-		near = 0.3,
+		near = 0.12,
 		still = 0.5,
 		tails = { 1, 2 },
 		tail = { color = "#6FB0FF", width = 0.14, at = 0.1, trim = true },

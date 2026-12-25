@@ -79,6 +79,46 @@ describe("WeaponFx", function()
 		end
 	end)
 
+	it("an off-hand's marks fit in the same 25 particles", function()
+		local count = 0
+		for _, def in Cosmetics.list do
+			local id = def.id
+			local style = if def.kind == "weapon" then CosmeticStyles.get(id, "weapon") :: any else nil
+			if style and style.marks then
+				count += 1
+				local alive = 0
+				for _, l in style.layers do
+					alive += math.ceil(l.rate * (if l.sign then 1 else 1 - WorkData.OFFHAND.share) * l.life[2])
+				end
+				local beats = 0
+				for _, spot in WorkData.SPOTS do
+					beats += spot[2]
+				end
+				for _, l in style.marks do
+					alive += math.ceil(l.rate * beats * l.life[2])
+				end
+				expect({ id, alive <= WeaponFx.MAX_ALIVE }).toEqual({ id, true })
+			end
+		end
+		expect(count).toBe(4)
+	end)
+
+	it("a bow's wings and sickles leave the hand free, one on each limb", function()
+		local seat = WeaponWork.of("bow", { -0.8, -2.1, -0.15 }, { 0.3, 2.1, 0.15 })
+		for _, id in { "weapon_holy", "weapon_gladiator" } do
+			local sign = WeaponFx.get(id) :: any
+			local sides = { [1] = 0, [-1] = 0 }
+			for i = 1, if id == "weapon_holy" then 6 else 4 do
+				local pose = WeaponFxMotion.pose(sign, seat, i, sign.still)
+				if pose.size > WeaponFxMotion.GONE then
+					expect({ id, i, math.abs(pose.at[2]) > 0.5 }).toEqual({ id, i, true })
+					sides[if pose.at[2] > 0 then 1 else -1] += 1
+				end
+			end
+			expect(sides[1] == sides[-1] and sides[1] > 0).toBe(true)
+		end
+	end)
+
 	it("at most 15 glowing parts, the weapon's own copies among them", function()
 		for id, sign in WeaponFx.list do
 			local glow = (CosmeticStyles.get(id, "weapon") :: any).glow
