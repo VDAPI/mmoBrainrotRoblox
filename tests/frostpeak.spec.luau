@@ -1260,55 +1260,58 @@ describe("Frost Peaks: side quest places (S108)", function()
 		end
 	)
 
-	it("F-T1/F-T3: the 25 fp_* anchors of the square: firm ground, in an avoid circle or 12+ studs from every group", function()
-		local anchors = sideAnchors()
-		expect(#anchors).toBe(21) -- 2026-12-25: the horn and the boulders on the land in the west
-		local groups = AreaSpawns.region(DATA, MAP.size)
-		for _, a in anchors do
-			local tag = `{a.id} at {a.x}, {a.z}`
-			expect(`{tag} {groundProblem(a.x, a.z, 3)}`).toBe(`{tag} nil`)
-			if T.ice(a.x, a.z) ~= nil then
-				-- the lake's ice only, never the frozen brook's
-				expect(`{tag} lake ice {ON_LAKE_ICE[a.id] == true and T.streamDistance(a.x, a.z) > 30}`).toBe(
-					`{tag} lake ice true`
-				)
-			end
-			if not avoidOf(a.x, a.z) then
-				for _, g in groups do
-					local d = dist(a.x, a.z, g.position.x, g.position.z)
-					expect(`{tag} group {g.id} {d >= 12}`).toBe(`{tag} group {g.id} true`)
+	it(
+		"F-T1/F-T3: the 25 fp_* anchors of the square: firm ground, in an avoid circle or 12+ studs from every group",
+		function()
+			local anchors = sideAnchors()
+			expect(#anchors).toBe(21) -- 2026-12-25: the horn and the boulders on the land in the west
+			local groups = AreaSpawns.region(DATA, MAP.size)
+			for _, a in anchors do
+				local tag = `{a.id} at {a.x}, {a.z}`
+				expect(`{tag} {groundProblem(a.x, a.z, 3)}`).toBe(`{tag} nil`)
+				if T.ice(a.x, a.z) ~= nil then
+					-- the lake's ice only, never the frozen brook's
+					expect(`{tag} lake ice {ON_LAKE_ICE[a.id] == true and T.streamDistance(a.x, a.z) > 30}`).toBe(
+						`{tag} lake ice true`
+					)
+				end
+				if not avoidOf(a.x, a.z) then
+					for _, g in groups do
+						local d = dist(a.x, a.z, g.position.x, g.position.z)
+						expect(`{tag} group {g.id} {d >= 12}`).toBe(`{tag} group {g.id} true`)
+					end
+				end
+				for _, lake in DATA.lakes do
+					expect(`{tag} hole {dist(a.x, a.z, lake.x, lake.z) >= lake.r + 4}`).toBe(`{tag} hole true`)
+				end
+				local found, mapId = Areas.anchorById(a.id)
+				expect(found).toBe(a)
+				expect(mapId).toBe("frostpeak")
+				expect(a.wiki).toBeNil() -- S109: published on the wiki
+				-- 6+ studs from the story's anchors of S105, 4+ from every other anchor
+				for _, other in assert(DATA.questAnchors, "questAnchors") do
+					if other ~= a then
+						local d = dist(a.x, a.z, other.x, other.z)
+						local least = if string.sub(other.id, 1, 3) == "fp_" then 4 else 6
+						expect(`{a.id}/{other.id} {d >= least}`).toBe(`{a.id}/{other.id} true`)
+					end
 				end
 			end
-			for _, lake in DATA.lakes do
-				expect(`{tag} hole {dist(a.x, a.z, lake.x, lake.z) >= lake.r + 4}`).toBe(`{tag} hole true`)
-			end
-			local found, mapId = Areas.anchorById(a.id)
-			expect(found).toBe(a)
-			expect(mapId).toBe("frostpeak")
-			expect(a.wiki).toBeNil() -- S109: published on the wiki
-			-- 6+ studs from the story's anchors of S105, 4+ from every other anchor
-			for _, other in assert(DATA.questAnchors, "questAnchors") do
-				if other ~= a then
-					local d = dist(a.x, a.z, other.x, other.z)
-					local least = if string.sub(other.id, 1, 3) == "fp_" then 4 else 6
-					expect(`{a.id}/{other.id} {d >= least}`).toBe(`{a.id}/{other.id} true`)
+			for _, group in SAME_OBJECTIVE do
+				for i, id in group do
+					for k = i + 1, #group do
+						local a, b = assert(Areas.anchorById(id)), assert(Areas.anchorById(group[k]))
+						expect(`{id}/{group[k]} {dist(a.x, a.z, b.x, b.z) >= 8}`).toBe(`{id}/{group[k]} true`)
+					end
 				end
 			end
+			-- no new avoid circle: the 38 of S105 (R09: and the Harpies' Rocks'; R10: and the trappers' camp's; R11: and
+			-- Gunnar's by the mammoth graveyard)
+			-- prepared: + the Ice Wolves' Valley's, + the barrow's two; 2026-12-23: + the Ice Watch's crag and plaza
+			-- 2026-12-24: + the Frost Wyrms' Lair's back and north-west crag
+			expect(#DATA.avoid).toBe(39 + 1 + 1 + 1 + 2 + 1 + 2 - 6 + 2) -- 2026-12-25: the yeti's and the harpies' six gone, two shelves of the edge
 		end
-		for _, group in SAME_OBJECTIVE do
-			for i, id in group do
-				for k = i + 1, #group do
-					local a, b = assert(Areas.anchorById(id)), assert(Areas.anchorById(group[k]))
-					expect(`{id}/{group[k]} {dist(a.x, a.z, b.x, b.z) >= 8}`).toBe(`{id}/{group[k]} true`)
-				end
-			end
-		end
-		-- no new avoid circle: the 38 of S105 (R09: and the Harpies' Rocks'; R10: and the trappers' camp's; R11: and
-		-- Gunnar's by the mammoth graveyard)
-		-- prepared: + the Ice Wolves' Valley's, + the barrow's two; 2026-12-23: + the Ice Watch's crag and plaza
-		-- 2026-12-24: + the Frost Wyrms' Lair's back and north-west crag
-		expect(#DATA.avoid).toBe(39 + 1 + 1 + 1 + 2 + 1 + 2 - 6 + 2) -- 2026-12-25: the yeti's and the harpies' six gone, two shelves of the edge
-	end)
+	)
 
 	it("F-T4: NPC places and anchors keep out of the solid parts of every generator Build (the camps too)", function()
 		local spots = assert(DATA.npcSpots, "npcSpots")
