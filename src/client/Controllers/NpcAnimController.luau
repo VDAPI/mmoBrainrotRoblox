@@ -31,6 +31,7 @@ local NpcStyles = require(ReplicatedStorage.Shared.Data.NpcStyles)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local QuestTrack = require(script.Parent.Parent.UI.QuestTrack)
 local State = require(script.Parent.Parent.UI.State)
+local Streamed = require(script.Parent.Parent.Util.Streamed)
 
 local NpcAnimController = {
 	Name = "NpcAnimController",
@@ -151,10 +152,12 @@ local function track(model: Model)
 	entries[model] = entry
 	-- its stance right away, even out of range
 	NpcRig.apply(rig, NpcMotion.step(rig.motion, { now = os.clock(), dt = 0, snap = true, work = work }))
-	model.AncestryChanged:Connect(function()
-		if not model:IsDescendantOf(Workspace) then
+	-- the anvil, the hammer and the glow go with it: they are made again when the same figure streams back in
+	Streamed.untilGone(model, {}, function()
+		if entries[model] == entry then
 			entries[model] = nil
 		end
+		NpcRig.clear(rig)
 	end)
 end
 
