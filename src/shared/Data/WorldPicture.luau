@@ -14,16 +14,16 @@ local FRAME = { x = -3446, z = -5890, w = 8192, h = 10240 }
 local TILE = 2048
 local COLUMNS, ROWS = 4, 5
 
-local OVERVIEW = ""
+local OVERVIEW = "rbxassetid://91965782371766"
 -- stylua: ignore
 local TILES = {
-	"", "", "", "",
-	"", "", "", "",
-	"", "", "", "",
-	"", "", "", "",
-	"", "", "", "",
+	"rbxassetid://121601959953953", "rbxassetid://98087387669647", "rbxassetid://131477870486791", "rbxassetid://122558540960414",
+	"rbxassetid://72508756827148", "rbxassetid://103502245494125", "rbxassetid://132690102882425", "rbxassetid://123893695265763",
+	"rbxassetid://76276270458395", "rbxassetid://105429786256531", "rbxassetid://140459046439369", "rbxassetid://130429180251799",
+	"rbxassetid://117493185580892", "rbxassetid://139824767794038", "rbxassetid://90419364688332", "rbxassetid://81679669225386",
+	"rbxassetid://105565021695864", "rbxassetid://139574161394952", "rbxassetid://125823918739168", "rbxassetid://113585087090614",
 }
-local CITY: Tile = { id = "", x = -700, z = -700, w = 1536, h = 1536 }
+local CITY: Tile = { id = "rbxassetid://97997082794181", x = -700, z = -700, w = 1536, h = 1536 }
 
 local tiles: { Tile } = {}
 for i, id in TILES do
