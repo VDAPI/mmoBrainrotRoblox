@@ -1213,11 +1213,10 @@ table.insert(PLACEMENTS, {
 })
 table.insert(PLACEMENTS, {
 	id = "lava_forge",
-	-- 2026-12-23 (owner: no room in the places): enlarged round its bridge, which stays on the Fire Vein; the Elite stands in
-	-- the yard's north-west corner. The area's Elite II keeps its own hideout: the road through the yard runs too near
+	-- 2026-12-23 (owner: no room in the places): enlarged round its bridge, which stays on the Fire Vein; the Elite stands on
+	-- the iron casting floor east of the road (model v02). The area's Elite II keeps its own hideout: the road through the
+	-- yard runs too near
 	scale = 1.22,
-	-- half a step up onto the east yard's platform, on the forecourt's side
-	fill = { { kind = "box", x = { 28.1, 29.2 }, y = { -28, -10 }, z = { 0, 0.7 } } },
 	model = "world_lava_forge_01",
 	map = "ashen",
 	role = "camp",
@@ -1241,7 +1240,7 @@ table.insert(PLACEMENTS, {
 		plaza = { { -2, -14, 20.2 } }, -- the courtyard round the bronze ring
 		elite = { x = 26, y = -38.5, r = 14.8, variant = "elite" },
 		gate = { 0, -40 },
-		door = { 0, -66 },
+		door = { 0, -78 }, -- outside the gate's pylons
 	},
 })
 

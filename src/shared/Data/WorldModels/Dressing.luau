@@ -130,15 +130,6 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "lava_forge",
-		set = "wild",
-		pieces = {
-			{ piece = "zarnik", at = { 55.7, -53.4 }, yaw = 255 },
-			{ piece = "zarzewie", at = { 66, -75.8 }, yaw = 230 },
-			{ piece = "bazalt", at = { 29.7, -2.1 }, yaw = 295 },
-		},
-	},
-	{
 		place = "scorpion_nests",
 		set = "wild",
 		pieces = {

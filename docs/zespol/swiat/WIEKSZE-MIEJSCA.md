@@ -211,8 +211,8 @@ Kolumny (w studach kwadratowych): `rowno` podłoga modelu na równi z terenem (m
 
 ## Ozdoby siedzib (2026-12-24)
 
-Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 26 siedzib
-i łąka za Bramą Kupiecką, 83 elementy (farma na Łąkach, Serce Puszczy i Nawiedzone Ruiny mają własne). Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
+Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 25 siedzib
+i łąka za Bramą Kupiecką, 80 elementów (farma na Łąkach, Serce Puszczy, Nawiedzone Ruiny i Kuźnia przy Lawie mają własne). Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
 
 - Punkt `at` jest w studach świata w układzie miejsca (ten sam, który drukuje `world_audit dump=`), bez względu na jego `scale`.
   Elementy jadą i obracają się razem z miejscem, stoją w swoim rozmiarze, wczytują się i znikają jak reszta (`persistent = false`).
