@@ -294,7 +294,7 @@ local function millvale(): Gen
 	end
 	table.insert(out, den)
 
-	local cairn = WorldKit.build(ctx, "SmugglersCairn", "landmark", S.cairn.x, S.cairn.z, S.cairn.rot)
+	local cairn = WorldKit.build(ctx, "SmugglersCairn", "landmark", S.trailCairn.x, S.trailCairn.z, S.trailCairn.rot)
 	do
 		local bp = cairn.bp
 		for k = 0, 5 do
@@ -313,7 +313,7 @@ local function millvale(): Gen
 		bp:beam(0, ry + 0.3, 6, 0, ry + 9, 11, 0.25, o(WorldKit.rope, "detail", { col = false }))
 	end
 	table.insert(out, cairn)
-	keep(S.cairn.x, S.cairn.z, 10)
+	keep(S.trailCairn.x, S.trailCairn.z, 10)
 
 	-- Krucze Pole: the burnt mill, the field and what stands for its model without it ------------------------------
 	LandCrows.all(ctx, out, S.crowOak, S.burntMill, function(x: number, z: number): boolean

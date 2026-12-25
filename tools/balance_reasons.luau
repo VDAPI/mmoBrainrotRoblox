@@ -14229,6 +14229,8 @@ do
 		"Areas/meadows:areas[meadows_oldforest].lv[*",
 		bigger .. "6-11 -> 8-12, with the old crow field's room and its bandits"
 	)
+	add("Areas/meadows:areas[meadows_wolfhills]*", bigger .. "moved to Mill Vale (Data/Lands/millvale), 3-7 -> 4-8")
+	add("Areas/meadows:areas[meadows_crowfield]*", bigger .. "moved to Mill Vale (Data/Lands/millvale), 8-12 -> 7-11")
 	add("Areas/meadows:areas[meadows_bearridge].lv[*", bigger .. "16-20 -> 15-20, over the old bandit road's room")
 end
 

@@ -44,7 +44,7 @@ local SITES: { [string]: Site } = {
 	shrine = { x = 46, z = -652, rot = 270 }, -- wayside shrine by the Mill Road, facing the road
 	stonecircle = { x = -620, z = -412, rot = 321 }, -- the Whispering Circle's hilltop, its avenue to the saddle
 	wolfTor = { x = -585, z = 60, rot = 0 }, -- the Wolves' Lair: its trodden bowl's middle, the gate north
-	cairn = { x = -700, z = -684, rot = 120 }, -- the smugglers' cairn at the trail's end under the west cliffs
+	trailCairn = { x = -700, z = -684, rot = 120 }, -- the smugglers' cairn at the trail's end under the west cliffs
 	crowOak = { x = 170, z = 230, rot = 0 }, -- the Crows' Field: the middle of its fields, its way in from the east
 	burntMill = { x = 136, z = 364, rot = 20 }, -- the burnt post mill on the rise south of the field
 	watchtower = { x = 340, z = 552, rot = 180 }, -- ruined watchtower on the south hill
@@ -182,7 +182,7 @@ local function avoidSpots(): { AreaTypes.Circle }
 		{ x = SITES.village.x, z = SITES.village.z, r = 204 },
 		{ x = SITES.woodcutter.x, z = SITES.woodcutter.z, r = 40 },
 		{ x = SITES.fisher.x, z = SITES.fisher.z, r = 45 },
-		{ x = SITES.cairn.x, z = SITES.cairn.z, r = 40 },
+		{ x = SITES.trailCairn.x, z = SITES.trailCairn.z, r = 40 },
 		{ x = SITES.watchtower.x, z = SITES.watchtower.z, r = 45 },
 		{ x = SITES.burntMill.x, z = SITES.burntMill.z, r = 32 },
 		-- the Whispering Circle, its avenue and the farmland behind the saddle
@@ -449,7 +449,7 @@ local shape: ShapeTypes.Shape = {
 		{ x = SITES.village.x, z = SITES.village.z, r = 44, blend = 30 },
 		{ x = SITES.mill.x, z = SITES.mill.z, r = 12, blend = 10 },
 		{ x = SITES.shrine.x, z = SITES.shrine.z, r = 7, blend = 8 },
-		{ x = SITES.cairn.x, z = SITES.cairn.z, r = 10, blend = 10 },
+		{ x = SITES.trailCairn.x, z = SITES.trailCairn.z, r = 10, blend = 10 },
 		-- the Whispering Circle's hilltop, the Wolves' Lair
 		{ x = SITES.stonecircle.x, z = SITES.stonecircle.z, r = 62, blend = 40, y = 18 },
 		{ x = SITES.wolfTor.x, z = SITES.wolfTor.z, r = 106, blend = 34, y = 10 },

@@ -8,6 +8,7 @@ local AreaSpawns = require("./AreaSpawns")
 local MapTerrain = require("./MapTerrain")
 local AreaTypes = require("../Data/Areas/Types")
 local Areas = require("../Data/Areas")
+local Maps = require("../Data/Maps")
 
 local AreaArrival = {}
 
@@ -136,6 +137,16 @@ function AreaArrival.compute(
 	size: { x: number, z: number },
 	spawn: { x: number, z: number }?
 ): Point?
+	local pull = 0.002
+	if area.land and spawn then
+		pull = 0.03 -- (the lands' roads enter their grounds far apart)
+		-- 2026-12-25: a ground on a land round the city: of its road entries the one nearer to the city, not to the
+		-- map's own spawn by the timber gate
+		local at = Maps.get(def.map)
+		if at then
+			spawn = { x = -at.offset.x, z = -at.offset.z }
+		end
+	end
 	local near = if spawn and inRect(area.rect, spawn.x, spawn.z, 0) then spawn else nil
 	local best: Point? = nil
 	local bestScore = math.huge
@@ -155,7 +166,7 @@ function AreaArrival.compute(
 					else math.abs(depth - AreaArrival.DEPTH_BEST)
 				-- S26: of two equally deep road entries, the one nearer to the map's spawn (the way in from the city)
 				if spawn and not near then
-					score += 0.002 * math.sqrt((p[1] - spawn.x) ^ 2 + (p[2] - spawn.z) ^ 2)
+					score += pull * math.sqrt((p[1] - spawn.x) ^ 2 + (p[2] - spawn.z) ^ 2)
 				end
 				if score < bestScore then
 					bestScore = score
