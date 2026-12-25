@@ -98,7 +98,7 @@ return {
 		{
 			id = "wild_millvale_crowfield_1",
 			y = 6,
-			points = { { -1068, 1654 }, { -1013, 1674 }, { -1055, 1715 }, { -1083, 1679 } },
+			points = { { -1068, 1654 }, { -1022, 1685 }, { -1058, 1714 }, { -1087, 1698 } },
 		},
 		{
 			id = "wild_millvale_crowfield_2",
@@ -110,8 +110,8 @@ return {
 			y = 5,
 			points = { { -1142, 1151 }, { -1205, 1183 }, { -1189, 1132 }, { -1162, 1118 } },
 		},
-		{ id = "wild_millvale_crowfield_4", y = 8, points = { { -1013, 1365 }, { -1031, 1418 }, { -1051, 1366 } } },
-		{ id = "wild_millvale_crowfield_5", y = 5, points = { { -1039, 1168 }, { -1014, 1143 }, { -1020, 1213 } } },
+		{ id = "wild_millvale_crowfield_4", y = 7, points = { { -1019, 1335 }, { -1034, 1420 }, { -1067, 1382 } } },
+		{ id = "wild_millvale_crowfield_5", y = 6, points = { { -1467, 1191 }, { -1414, 1152 }, { -1386, 1214 } } },
 	},
 	millvale_south = {
 		{

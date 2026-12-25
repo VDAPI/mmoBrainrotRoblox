@@ -17,6 +17,8 @@ local LandGen = require("../src/shared/Logic/LandGen")
 local LandTerrain = require("../src/shared/Logic/LandTerrain")
 local Lands = require("../src/shared/Data/Lands")
 local Maps = require("../src/shared/Data/Maps")
+local MapRim = require("../src/shared/Logic/MapRim")
+local MeadowsShape = require("../src/shared/Data/Terrain/meadows")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local Test = require("./Test")
 local Town = require("../src/shared/Data/Town")
@@ -37,6 +39,7 @@ local CITY_HALF = assert(Maps.get("city")).size.x / 2
 local cityGround = CityGround.open()
 local MEADOWS = assert(WorldLayout.offset("meadows", true))
 local MHALF = MeadowsTerrain.HALF
+local MEADOWS_ROADS = require("../src/shared/Data/Areas/meadows").roads
 
 local function landAt(x: number, z: number): (Lands.Land?, LandTerrain.Land?)
 	local land = Lands.at(x, z, true)
@@ -55,6 +58,9 @@ local function floorAt(x: number, z: number): number?
 	end
 	if math.abs(x) <= CITY_HALF and math.abs(z) <= CITY_HALF then
 		return math.max(cityGround(x, z), TownTerrain.WATER_LEVEL)
+	end
+	if math.abs(x - MEADOWS.x) <= MHALF and math.abs(z - MEADOWS.z) <= MHALF then
+		return MeadowsTerrain.height(x - MEADOWS.x, z - MEADOWS.z)
 	end
 	return nil
 end
@@ -405,6 +411,7 @@ describe("Szepczące Łąki round the city: the gates and the roads", function()
 		brama_wilcza = { "sheepdowns", 1 },
 		brama_mlynska = { "millvale", 1 },
 	}
+	local meadowsRim = MapRim.new(MeadowsShape.rim)
 
 	it("every open gate's way leads walkable from past the drawbridge onto its land's road", function()
 		local gates = 0
@@ -424,7 +431,7 @@ describe("Szepczące Łąki round the city: the gates and the roads", function()
 			end
 			local wy = assert(way, `gate {g.id}: no way`)
 			gates += 1
-			if wy.id == "city_meadows" or wy.id == "furtka_krolicza" then
+			if wy.id == "city_meadows" then
 				continue -- onto the Meadows' own square: tests/worldseam
 			end
 			local pts: { { number } } = {}
@@ -438,9 +445,41 @@ describe("Szepczące Łąki round the city: the gates and the roads", function()
 			if problem then
 				error(problem)
 			end
-			local r = assert(ROADS[wy.id], wy.id)
-			local land = assert(Lands.get(r[1]))
-			local road = worldPts(LandTerrain.data(r[1]).areas.roads[r[2]].points, land)
+			local road
+			if wy.id == "furtka_krolicza" then
+				-- 2026-12-25: the postern's path runs onto the Meadows' own square: the road that starts at the seam
+				for _, list in MEADOWS_ROADS do
+					local p = list.points
+					if p[1] == -MHALF and p[2] == 480 - MEADOWS.z then
+						road = worldPts(p, MEADOWS :: any)
+					end
+				end
+				road = assert(road, "no road of the Meadows at the postern's seam")
+				local rest = slopeProblem(road, "the postern's path on the Meadows")
+				if rest then
+					error(rest)
+				end
+				-- through the open edge, dry, onto the Fisher's Haven's road (the last one)
+				for _, p in along(road, 4) do
+					local x, z = p[1] - MEADOWS.x, p[2] - MEADOWS.z
+					expect({ x, z, meadowsRim.signed(x, z) < -20, MeadowsTerrain.isWater(x, z) }).toEqual({
+						x,
+						z,
+						true,
+						false,
+					})
+				end
+				local haven = worldPts(MEADOWS_ROADS[#MEADOWS_ROADS].points, MEADOWS :: any)
+				local near, e = math.huge, road[#road]
+				for _, p in along(haven, 2) do
+					near = math.min(near, math.sqrt((p[1] - e[1]) ^ 2 + (p[2] - e[2]) ^ 2))
+				end
+				expect(near < 5).toBe(true)
+			else
+				local r = assert(ROADS[wy.id], wy.id)
+				local land = assert(Lands.get(r[1]))
+				road = worldPts(LandTerrain.data(r[1]).areas.roads[r[2]].points, land)
+			end
 			-- the land's road starts by the way's crossing of the city's edge
 			local near = math.huge
 			for _, p in along(pts, 4) do

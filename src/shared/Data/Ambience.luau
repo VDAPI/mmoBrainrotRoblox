@@ -190,6 +190,16 @@ local areas: { [string]: Mood } = {
 		density = 0.08,
 		sounds = { day = { FROGS, BIRDS }, night = { MARSH_NIGHT, FROGS } },
 	},
+	-- the flood meadows: a light mist, frogs and the brook
+	meadows_wetmeads = {
+		fogScale = 0.8,
+		fogColor = "#C2CCB4",
+		fogMix = 0.4,
+		tint = "#EAF2DC",
+		tintMix = 0.35,
+		haze = 0.7,
+		sounds = { day = { FROGS, BIRDS }, night = { MARSH_NIGHT, FROGS } },
+	},
 	-- darker under the trees
 	meadows_oldforest = {
 		fogScale = 0.75,
@@ -1099,6 +1109,7 @@ local points: { [string]: { Point } } = {
 		{ x = 548, z = 1500, radius = 50, sound = s("campfire crackle loop", 0.35, IDS.FIRE) },
 		{ x = 306, z = 1314, radius = 90, sound = STREAM },
 		{ x = 346, z = 1714, radius = 90, sound = STREAM },
+		{ x = -385, z = 1366, radius = 80, sound = STREAM }, -- Mokre Łęgi's brook at the ford
 		{
 			x = 665,
 			z = -410,

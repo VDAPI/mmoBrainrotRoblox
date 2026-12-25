@@ -25,6 +25,14 @@ LandDress.SCENES = {
 		{ kind = "carcass", r = 4, count = 6 },
 		{ kind = "sheaves", r = 4, count = 5 },
 	},
+	meadows_wetmeads = {
+		{ kind = "reeds", r = 4, count = 9 },
+		{ kind = "toadstools", r = 4, count = 7 },
+		{ kind = "toadStones", r = 4, count = 5 },
+		{ kind = "rooting", r = 5, count = 6 },
+		{ kind = "fallenOak", r = 9, count = 5 }, -- willows the floods brought down
+		{ kind = "boneHeap", r = 4, count = 3 },
+	},
 } :: { [string]: { Scene } }
 
 LandDress.EDGE = 20 -- studs inside the ground's rectangle

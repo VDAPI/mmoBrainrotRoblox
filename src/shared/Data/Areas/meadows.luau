@@ -135,6 +135,10 @@ local function avoidSpots(): { Types.Circle }
 		{ x = 112, z = -226, r = 22 },
 		{ x = -418, z = 118, r = 22 },
 		{ x = 478, z = 526, r = 22 },
+		-- 2026-12-25: the first stretch of the hare postern's path inside Żabie Oczko stays calm
+		{ x = -880, z = 482, r = 46 },
+		{ x = -838, z = 452, r = 46 },
+		{ x = -790, z = 426, r = 46 },
 		-- prepared: bear_ravine
 		{ x = 716, z = 300, r = 96 }, -- the Bears' Ravine's model (Data/WorldModels bear_ravine), the bowl round the waterfall
 		-- prepared: toad_mire
@@ -275,6 +279,34 @@ local data: Types.MapAreas = {
 		{
 			points = { 100, 660, -20, 706, -170, 760, -310, 776, -410, 748, -440, 700, -448, 660 },
 			width = 8,
+			material = "Ground",
+		},
+		-- from the Toads' Mire's path over the south edge into Mokre Łęgi (Data/Lands/banditlands road 6)
+		{ points = { -310, 776, -322, 860, -318, 940, -312, 1008, -316, 1052 }, width = 8, material = "Ground" },
+		-- the hare postern's path (Data/WorldWays furtka_krolicza): from the seam with the city over the open west edge and
+		-- the low ridge onto the Fisher's Haven's road
+		{
+			points = {
+				-1008,
+				480,
+				-968,
+				508,
+				-900,
+				490,
+				-840,
+				452,
+				-770,
+				416,
+				-700,
+				392,
+				-630,
+				376,
+				-580,
+				352,
+				-519,
+				317,
+			},
+			width = 6,
 			material = "Ground",
 		},
 		-- 2026-12-25 (the larger Meadows): Handlowy Trakt, off the smugglers' road past their rock over the south edge into

@@ -110,8 +110,8 @@ local LIST: { Types.ContractQuest } = {
 		level = 6,
 		category = "contract",
 		map = "meadows",
-		area = "meadows_foothills",
-		objectives = { { type = "kill", n = 8, monster = "boar", area = "meadows_foothills" } },
+		area = "meadows_wetmeads",
+		objectives = { { type = "kill", n = 5, monster = "boar", area = "meadows_wetmeads" } },
 		reward = { exp = 743, gold = 44, marks = 2 },
 	},
 	{
@@ -137,8 +137,8 @@ local LIST: { Types.ContractQuest } = {
 		level = 9,
 		category = "contract",
 		map = "meadows",
-		area = "meadows_crowfield",
-		objectives = { { type = "kill", n = 10, monster = "carrionCrow", area = "meadows_crowfield" } },
+		area = "meadows_wetmeads",
+		objectives = { { type = "kill", n = 4, monster = "lynx", area = "meadows_wetmeads" } },
 		reward = { exp = 1564, gold = 56, marks = 2 },
 	},
 	{
