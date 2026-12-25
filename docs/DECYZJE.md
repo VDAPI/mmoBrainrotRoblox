@@ -9259,6 +9259,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 (właściciel: „przełącznik kobieta/mężczyzna”): `look.sex = "f"` (`Config.SexSwitch` włączony), brak pola = mężczyzna, stare postacie bez zmian. Twarze, brwi i fryzury każdej płci są osobne (`CharacterLook.choices`), kobieta nie ma brody; skóra, kolory, malunki, ozdoby i suwaki wspólne.
   Zmiana płci w oknie „Wygląd” kosztuje tyle co zmiana wyglądu. Przełącznik stoi w pasku tytułu okna nad zakładkami, bo na telefonie osobny rząd zabrałby miejsce kafelkom.
+- 2026-12-25 (kobiecy krój strojów): 25 gotowych strojów, które kobieta może nosić, ma własny krój w `Data/OutfitsK` (z 4 startowymi 29). Uczeń Akademii zostaje w męskim: jego torbę wycina pole (`extract.box`) podane w miejscach męskiego ciała.
+- 2026-12-25 (kobiecy krój a głowa): głowa kobiety ma rozmiar głowy ciała B, więc wysoki kołnierz zwężony razem z tułowiem wchodził w jej tył. Kołnierze Astrologa, Kapłana Świtu i Popielnego Arcymaga wracają nad szyją na miejsce z ciała B, a aureola Kapłana stoi tam cała (`HEAD_ROOM` w `roblox_k.py`).
+
 ## 2026-12-25 Kraina Żaru (większe Pustkowia, część wschodnia)
 - Pustkowia dostały własną ziemię: `emberlands` (`Data/Lands/emberlands`, 1424 x 2048 studów na wschód od kwadratu). Krawędź jest otwarta w dwóch miejscach, na północ i południe od Kuźnianej Góry; brama Głębokiej Kuźni zostaje w jej zachodniej ścianie.
 - Przeprowadziły się Szlak Popiołu (61–69, czarny płaskowyż z kanionem) i Grobowce Pustyni (teraz 63–70, całe południe) razem z modelem grobowców i kryjówką Elity II. Na końcu traktu stoi Cytadela Lawy (62–68, 2–4 graczy).
@@ -9283,3 +9286,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (potwory większych Szczytów): Lodowa Strażnica ma rycerza (40 %), smokowca (35 %) i lodową zjawę (25 %); żywiołaki zostają nad Zamarzniętym Jeziorem, a quest „Ostrogi giermka” każe przegonić zjawy. Elitą Lodowej Warowni jest zjawa.
 - 2026-12-25 (Szczyty, uwaga krytyka): stado zaczyna obchód od punktu co najmniej 40 studów od stojących grup (`FrostPacks.startAt`), więc jeden atak nie ściąga dwóch grup. Trasy bez zmian.
 - 2026-12-25 (nazwy łowisk): `area.duskwood_bearhollow` nazywa się po polsku „Miodowy Jar” (bartnik Maciej i niedźwiedzie), bo „Niedźwiedzi Jar” to już łowisko na Łąkach (`meadows_bearridge`). Angielskie nazwy (Bear Hollow, Bear Ravine) różniły się i zostają.
+- 2026-12-25 (wozy i ludzie w osadach nowych ziem): cztery nowe postoje w `Data/Outposts`, każdy z woźnicą, dwojgiem mieszkańców i zadaniem „Oczyść szlak wozu” na łowisku obok: Osada nad Kanionem
+  (`canyon_hamlet`, Zbójecki Kanion, poziom 11), Osada Drwali (`lumber_hamlet`, Miodowy Jar, 24), Żarowy Karawanseraj (`ember_caravanserai`, Szlak Popiołu, 62), Obóz Łowców (`hunters_camp`, Zbocza Yeti, 72). Stoi tam tylko wóz
+  z zestawu posterunku, bo osady mają własną zabudowę. Mieszkańcy na razie tylko rozmawiają (bez sklepów i zadań).
+- 2026-12-25 (EXP zadań wozu): nadal 12 % poziomu, ale zawsze poniżej 5 % budżetu zadań pobocznych pasma (`BAND_SHARE`). Obcina to tylko dwa nowe zadania (poziom 11 i 62), dawne płacą tyle samo.
+
+- 2026-12-25 (łąki wokół miasta, wygląd): ciemne plamy ziemi na Owczych Pastwiskach, w Dolinie Młyńskiej, na Podgórzu i w Zbójeckim Kanionie to teraz dwa odcienie łąki (LeafyGrass Łąk `#4E6B34`, zmienia też resztę mapy Łąk); goła ziemia tylko przy drogach, obozach, wodzie i w żlebach. Ściany kanionu i krawędzi mają warstwy skał (`@strata`).
+- Zieleń nowych krain jest w `Data/LandGreens` + `Logic/LandFlora` (zagajniki 5-11 drzew, stare samotne drzewa, wierzby i trzciny, sosny na skałach), z dala od potworów, dróg, NPC i miejsc zadań (`tests/landflora.spec`), najwyżej +15 % części na krainę. Kwiaty polne rysuje klient (DecorController). Układ, poziomy i miejsca potworów bez zmian.

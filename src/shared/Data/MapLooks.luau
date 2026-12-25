@@ -142,7 +142,9 @@ local BY_MAP: { [string]: Look } = {
 		-- W02: the painted rock of the border mountains (the generated grass and dirt looked worse than the plain ones)
 		materials = { Rock = "VaelthornRock" },
 		-- audit 2026-10-21: the strip beside the roads (Logic/MeadowsTerrain.VERGE) in the colour of the Grass next to it
-		terrainColors = { Limestone = TERRAIN_COLORS.Grass },
+		-- 2026-12-25 (laki-wyglad): the leafy patches a shade under the Grass (the forest's dark LeafyGrass read as dirt stains
+		-- on the open lands); Sandstone the warm ochre bed of the cliffs' strata (Data/Lands `strata`)
+		terrainColors = { Limestone = TERRAIN_COLORS.Grass, LeafyGrass = "#4E6B34", Sandstone = "#8C7352" },
 		painted = "laki",
 	}),
 	-- Overcast day under a grey sky, shafts through the crowns (the sun high enough to reach between the trees).

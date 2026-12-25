@@ -806,9 +806,10 @@ Kit.slots = {
 		},
 	},
 	["tree:pine"] = { fit = "height", size = 24, grass = SPRUCE, city = SPRUCE },
+	-- 2026-12-25 (laki-wyglad): `grass` too, the Meadows' lands plant them (they stood as the generator's green balls)
 	-- W15: the Duskwood's species (WorldGen/Flora): gnarled oaks and dark pines, the giant oaks, moss willows by water
-	["tree:gnarledOak"] = { fit = "height", size = 17, forest = FOREST_BROADLEAF },
-	["tree:darkPine"] = { fit = "height", size = 24, forest = FOREST_CONIFER },
+	["tree:gnarledOak"] = { fit = "height", size = 17, grass = BROADLEAF, forest = FOREST_BROADLEAF },
+	["tree:darkPine"] = { fit = "height", size = 24, grass = SPRUCE, forest = FOREST_CONIFER },
 	["tree:giantOak"] = {
 		fit = "height",
 		size = 22,
@@ -829,6 +830,7 @@ Kit.slots = {
 	["tree:mossWillow"] = {
 		fit = "height",
 		size = 13,
+		grass = { v("grass_tree_06", 1, 0.95, 1.05, nil, BIRCH), v("grass_tree_03", 1, 0.95, 1.05, nil, BIRCH) },
 		forest = { v("grass_tree_06", 1, 0.95, 1.05, nil, MOSS), v("grass_tree_03", 1, 0.95, 1.05, nil, MOSS) },
 	},
 	["under:bush"] = {
@@ -916,6 +918,7 @@ Kit.slots = {
 	["tree:apple"] = {
 		fit = "height",
 		size = 9,
+		grass = { v("grass_tree_14", 2, 0.9, 1.1, nil, BIRCH), v("grass_tree_03", 1, 0.65, 0.75, nil, BIRCH) }, -- 2026-12-25
 		city = { v("grass_tree_14", 2, 0.9, 1.1, nil, BIRCH), v("grass_tree_03", 1, 0.65, 0.75, nil, BIRCH) },
 		town = {
 			townTree(

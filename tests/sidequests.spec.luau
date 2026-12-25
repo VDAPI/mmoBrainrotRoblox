@@ -310,7 +310,8 @@ describe("Side quest data", function()
 				end
 			end
 		end
-		expect(count).toBe(6) -- owner 2026-12-15: the Master Angler stood by Wit's hut until Port Mgieł (Wybrzeże Mgieł)
+		-- (2026-12-25: and the two people of the hamlet over Zbójecki Kanion)
+		expect(count).toBe(6 + 2) -- owner 2026-12-15: the Master Angler stood by Wit's hut until Port Mgieł (Wybrzeże Mgieł)
 	end)
 
 	-- S108: every NPC of the Frost Peaks but the scout stands on a place of Areas/frostpeak npcSpots (position, facing)
@@ -721,7 +722,7 @@ describe("Duskwood side arcs (S106)", function()
 				end
 			end
 		end
-		expect(count).toBe(8)
+		expect(count).toBe(8 + 2) -- 2026-12-25: and the two people of the woodcutters' hamlet
 	end)
 
 	it("a side quest every two levels from 20 to 43 (with the stable arc)", function()
@@ -841,7 +842,14 @@ local ASH_ARCS = {
 	"ashCaravans",
 }
 -- NPCs of the Wastes that are not side arc NPCs of S107 (the scout and the story NPCs of S104)
-local ASH_OTHERS = { scout_ashen = true, runesmith_brokk = true, shaman_ghasha = true, hermit_kaspar = true }
+local ASH_OTHERS = {
+	caravaneer_zahra = true,
+	waterseller_harun = true,
+	scout_ashen = true,
+	runesmith_brokk = true,
+	shaman_ghasha = true,
+	hermit_kaspar = true,
+}
 local ASH_NEW =
 	{ "waterkeeper_orren", "prospector_dragan", "wyvernhunter_wieslawa", "tombwarden_ezra", "wagoner_bogna" }
 local ASH_CITY = { alchemist = true, innkeeper = true, blacksmith = true, brother_anzelm = true }
@@ -1051,7 +1059,7 @@ describe("Ashen side arcs (S107)", function()
 				end
 			end
 		end
-		expect(onSpots).toBe(3 + 5)
+		expect(onSpots).toBe(3 + 5 + 2) -- 2026-12-25: and the two people of the caravanserai
 		expect(count).toBe(5)
 		for _, id in ASH_NEW do
 			local npc = assert(Npcs.get(id), id)

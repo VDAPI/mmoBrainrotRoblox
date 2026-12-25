@@ -207,6 +207,33 @@ local function outpost(id: string, map: string, outpostId: string, x: number, z:
 	}
 end
 
+-- Of the set only the wagon, on a land of the map (a settlement with buildings of its own).
+local function wagonOnly(
+	id: string,
+	map: string,
+	land: string,
+	outpostId: string,
+	x: number,
+	z: number,
+	rot: number
+): Types.Placement
+	return {
+		id = id,
+		model = "world_outpost_set_01",
+		map = map,
+		land = land,
+		role = "outpost",
+		outpost = outpostId,
+		at = { x = x, z = z },
+		rot = rot,
+		ground = { sink = 0.3 },
+		pads = {},
+		persistent = false,
+		gateless = true,
+		pieces = { { piece = "woz", at = { 0, 0 }, yaw = 0 } },
+	}
+end
+
 -- R06: the field watchtower (swiat.wieza-polna, Data/FieldWatch): the gate over the road where it leaves the fields
 -- (the placement itself: the road's middle under it, Blender -Y the fields' side towards the city, +Y the Meadows),
 -- the walls either side closing the road's floor (`wall`), the tower beside the road (moved 1.5 studs out from the art
@@ -389,6 +416,11 @@ local PLACEMENTS: { Placement } = {
 		gateless = true,
 		pieces = { { piece = "woz", at = { 0, 0 }, yaw = 0 } },
 	},
+	-- 2026-12-25: the four settlements of the larger regions' lands: only the wagon, on the ground kept for it
+	wagonOnly("outpost_canyon", "meadows", "banditlands", "canyon_hamlet", 511, 1516, 18),
+	wagonOnly("outpost_lumber", "duskwood", "oldwood", "lumber_hamlet", -1264, 31, 265.5),
+	wagonOnly("outpost_ember", "ashen", "emberlands", "ember_caravanserai", 1222, 74, 108.8),
+	wagonOnly("outpost_hunters", "frostpeak", "rimewilds", "hunters_camp", -1280, 49, 271.2),
 	{
 		id = "witch_hut",
 		-- 2026-12-24 (owner: every place the seat of its monsters): enlarged and moved south to the marsh's shore, a mud

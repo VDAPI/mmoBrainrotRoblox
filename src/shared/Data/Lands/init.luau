@@ -121,8 +121,8 @@ Lands.list = table.freeze(LIST)
 -- rims of two neighbours end apart at a shared corner, one could climb out behind them. Written with the land `land`
 -- (server LandWriter); tests/lands.spec holds every end on a rim's wall.
 Lands.closing = table.freeze({
-	-- Owcze Pastwiska's south hills to Dolina Młyńska's west cliffs
-	{ land = "sheepdowns", points = { { -1006, 596 }, { -960, 600 } } },
+	-- Owcze Pastwiska's south hills to Dolina Młyńska's west cliffs (one cliff since the corner was rounded)
+	{ land = "sheepdowns", points = { { -961.5, 599 }, { -959.5, 601 } } },
 	-- Podgórze's east end to the Meadows' north-west mountains, past the city square's corner
 	{ land = "foothills", points = { { 530, -600 }, { 600, -546 } } },
 	-- Dolina Młyńska's east cliffs to the Meadows' south-west mountains, round the city square's corner
