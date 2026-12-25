@@ -15,7 +15,7 @@ pliku.
    wozie (zęby, tace jako oczy, uszy z łat). Elita ma własny krąg z ogrodzeniem z łóżek, burt, drzwi i kół, przed tronem.
 
 ## Kit / import
-- `v03.glb` (Y w górę), 31 903 trójkątów, 26 obiektów `oboz_<element>` (największy ok. 2,7 tys.) i znacznik
+- `v03.glb` (Y w górę), 31 905 trójkątów, 26 obiektów `oboz_<element>` (największy ok. 2,7 tys.) i znacznik
   `oboz_goblinow__ref`: `palisada`, `lupy_palisady`, `brama`, `czatownia`, `zloto`, `skarb`, `tron`, `baldachim`, `krag`,
   `chata_tun`, `chata_doors`, `chata_tower`, `chata_tent`, `chata_wagon`, `chata_turf`, `chata_deski`, `stragan`, `woz`, `kociol`,
   `kuchnia`, `nora`, `pulapki`, `podloga`, `graty`, `drobiazgi`, `choragwie`.

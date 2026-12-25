@@ -1897,7 +1897,7 @@ def houses():
     with place((50.5, -3.5, 0), rz=facing(50.5, -3.5), ry=0.04):
         shack(8.6, 6.0, 5.2, 7, 'lean', 0.75, ('deski_s', 'deski', 'blacha'), -1.2, (2.0, -1), ('rdza', 'blacha', 'lata_m'), (2.6, 1.0))
         solid(-4.4, 4.4, -3.1, 3.1, 0, 6.5)
-        with place((3.3, -4.2, 0), rz=0.3):
+        with place((3.5, -3.75, 0), rz=0.05):
             dresser(2.2, 1.2, 2.2, 'farba_z', 3, (0.5, 0.0, 0.25))
             solid(-1.2, 1.2, -1.2, 0.7, 0, 2.3)
     with place((35.0, 27.5, 0), rz=facing(35.0, 27.5), ry=-0.03):
@@ -2001,7 +2001,7 @@ def kitchen():
                 cyl('zloto_c', (s * 2.0, q, -0.1), 0.12, 0.4, 5)
         boxr('lata_m', -0.5, 0.45, -0.72, 0.3, 1.32, 1.44)
         solid(-2.7, 2.7, -0.9, 1.1, 0, 2.6)
-    for px, py, m, c in ((x + 4.8, y - 2.4, 'farba_n', 'lata_m'), (x + 4.4, y + 3.4, 'drewno', 'lata_f')):
+    for px, py, m, c in ((x + 4.8, y - 2.4, 'farba_n', 'lata_m'), (x - 3.0, y + 4.4, 'drewno', 'lata_f')):
         with place((px, py, 0), rz=math.atan2(x - px, -(y - py))):
             chair(m, c)
             solid(-0.6, 0.6, -0.6, 0.6, 0, 1.4)
@@ -2018,7 +2018,7 @@ def kitchen():
             cyl('rzepa', (1.0 + 0.4 * k, 0.55, 2.36), 0.26, 0.36, 5, 0.1)
         cyl('beczka', (-1.0, 0.45, 2.38), 0.24, 0.45, 6)
         solid(-2.6, 2.6, -1.1, 1.1, 0, 2.4)
-    with place((x + 7.4, y + 6.0, 0), rz=-1.1):          # the pantry's sacks and a barrel
+    with place((x + 10.2, y - 1.6, 0), rz=-1.1):          # the pantry's sacks and a barrel
         sack((0, 0, 0), 0.8, (0, 0, 0), 81, 'worek2')
         sack((1.5, 0.3, 0), 0.7, (0, 0.2, 1), 82)
         barrel((0.7, 1.4, 0), 2.1, 0.8)
