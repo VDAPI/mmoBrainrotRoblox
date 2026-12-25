@@ -16,6 +16,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Kit = require(ReplicatedStorage.Shared.Data.Kit)
 local KitAssets = require(script.Parent.KitAssets)
 local KitCollision = require(ReplicatedStorage.Shared.Logic.KitCollision)
+local KitPaint = require(ReplicatedStorage.Shared.Logic.KitPaint)
 local Steps = require(ReplicatedStorage.Shared.Logic.Steps)
 
 local BlueprintBuild = {}

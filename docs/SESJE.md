@@ -18758,7 +18758,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Towary przed kamienicami (`TownGen/Doors`, `Data/Kit`, `KitColors`), druga kwiaciarnia (`TownFurniture.SCENES`). 4 GLB w `art/zespol/miasto/do_importu`.
 
 ## Miasto R36 (2026-12-25): boki domów, cieplejsze światła
-- Pięć domów (`city_corner/patrician/townhouse_2f/3f/narrow_lt_01`, art `domy-boki` v2) ma wykończone boki i tyły parteru: bonie, cokół, gzyms, okna z okiennicami, drzwi z ościeżem. Import podmienia modele o tych samych nazwach.
+- Pięć domów (`city_corner/patrician/townhouse_2f/3f/narrow_lt_01`, art `domy-boki` v3) ma wykończone boki i tyły parteru: bonie, cokół, gzyms, okna z okiennicami, drzwi z ościeżem. Import podmienia modele o tych samych nazwach.
 - `Logic/KitPaint.tone`: ciepły Neon (ogień, latarnie) dostaje 0,65 zieleni, bo w grze świecił cytrynowo; to samo dla latarni w `Util/BlueprintBuild`, okna nocą `#F07A48` (`Data/MapLooks`). Test `kitpaint.spec`.
 ## 2026-12-24 postac R18: Złoty Gryf i Kupiecki juk w grze, ślady bez kwadratów
 - `art/mounts/gear` (2 pliki), `tools/mountgear` (`gryf_*.py`, `kon_kupiec.py`, `kon_baza.py`, `lew_baza.py`: pasek strzemienia jako metoda),

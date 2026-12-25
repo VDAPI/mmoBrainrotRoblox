@@ -2,7 +2,7 @@
 WPISY.md) and appends flat shaded triangles to their own meshes; nodes, names, materials and the __ref marker are copied.
 Only the small back window of the three row houses moves (makes room for the back door).
 
-python3 art/zespol/miasto/domy-boki/build.py      writes v2_<name>.glb here and prints the counts and boxes
+python3 art/zespol/miasto/domy-boki/build.py      writes v3_<name>.glb here and prints the counts and boxes
 
 A wall's coordinates: u along the wall (Blender y on the left / right wall, x on the back), z up, d out of the wall.
 """
@@ -13,7 +13,7 @@ import random
 import struct
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MAX_TRIS, MAX_GROW = 360, 0.3
+MAX_TRIS, MAX_GROW = 390, 0.3
 
 
 # ------------------------------------------------------------------------------------------------------------- GLB file
@@ -123,10 +123,10 @@ class House:
             drop = self.rnd.uniform(-0.05, 0.05)  # old hinges
             self.box(mesh, wall, min(a, b), max(a, b), z0 + drop, z1 + drop, d, 'fl' if s < 0 else 'fr')
 
-    def window(self, wall, c, z0, z1, w=1.4, sill=0.28, shut='okiennice', stone='kamien'):
+    def window(self, wall, c, z0, z1, w=1.4, sill=0.28, shut='okiennice', stone='kamien', pane='okna'):
         """Pane, one upright bar, stone jambs, lintel and sill, a pair of shutters: 38 triangles."""
         h, j, d = w / 2, 0.26, 0.2
-        self.box('okna', wall, c - h, c + h, z0, z1, 0.04, 'f')
+        self.box(pane, wall, c - h, c + h, z0, z1, 0.04, 'f')
         self.box('belki', wall, c - 0.07, c + 0.07, z0, z1, 0.08, 'f')
         self.box('kamien', wall, c - h - j, c - h, z0, z1, d, 'fr')
         self.box('kamien', wall, c + h, c + h + j, z0, z1, d, 'fl')
@@ -163,17 +163,18 @@ class House:
         s = -1 if wall == 'L' else 1
         w, y = self.at[wall], self.at['T']
         for z0, z1, a, b in rows:  # a along the side, b along the back
-            under = 'b' if z0 > 4 else ''  # seen from the street from below
+            under = 'b' if z0 > 4 else 't'  # what the street sees of a block above / below the eye
             self.box('kamien', wall, y - a, y + d, z0, z1, d, 'fl' + under)
             u = sorted((w + s * d, w - s * b))
             self.box('kamien', 'T', u[0], u[1], z0, z1, d, ('fr' if s < 0 else 'fl') + under)
 
     def band(self, mesh, z0, z1, d, front):
         """Plinth or string course round the three walls."""
+        edge = 't' if z0 < 0 else 'b'  # the side the street sees
         for wall in 'LP':
-            self.box(mesh, wall, front, self.at['T'] + d, z0, z1, d, 'f', dl=0.03)
-            self.box(mesh, wall, front, self.at['T'], z0, z1, d, 't', dl=0.03)
-        self.box(mesh, 'T', self.at['L'] - d, self.at['P'] + d, z0, z1, d, 'ft')
+            self.box(mesh, wall, front, self.at['T'] + d, z0, z1, d, 'fl', dl=0.1)
+            self.box(mesh, wall, front, self.at['T'], z0, z1, d, edge, dl=0.1)
+        self.box(mesh, 'T', self.at['L'] - d, self.at['P'] + d, z0, z1, d, 'f' + edge)
 
     def plinth_stones(self, mesh, wall, u0, u1, n, z1, d):
         """Darker facing stones on the old plinth."""
@@ -210,7 +211,7 @@ class House:
         grow = [round(a - b, 3) for a, b in zip(lo0 + hi, lo + hi0)]
         mid = [round((a + b - c - d) / 2, 4) for a, b, c, d in zip(lo, hi, lo0, hi0)]
         t = self.glb.tris()
-        self.glb.save(os.path.join(HERE, 'v2_%s.glb' % self.name))
+        self.glb.save(os.path.join(HERE, 'v3_%s.glb' % self.name))
         fmt = lambda b, c: ' '.join('%.2f..%.2f' % q for q in zip(b, c))
         print('%s tris %d -> %d (+%d) meshes %d+ref\n  box %s -> %s\n  grow %s mid shift %s\n  new %s' % (
             self.name, t0, t, t - t0, len(self.word), fmt(lo0, hi0), fmt(lo, hi), grow, mid,
@@ -242,7 +243,8 @@ def step(h, c, w, z, d=0.55):
 def dom_2f():
     h = row_house('city_townhouse_2f_lt_01', 6.0, FRONT, None)
     for wall, y in (('L', -2.6), ('L', 3.2), ('P', -3.4), ('P', 2.3)):
-        h.window(wall, y, 2.3, 4.5, sill=0.28 if wall == 'L' else 0.3, stone='kamien_ciemny')
+        h.window(wall, y, 2.3, 4.5, sill=0.28 if wall == 'L' else 0.3, stone='kamien_ciemny',
+                 pane='metal' if (y > 0) == (wall == 'L') else 'okna')  # one of the two stays dark at night
     h.move_back_window(-1.9)
     h.shutters('T', -1.9, 0.85, 2.4, 4.0)
     c = 2.9
@@ -272,7 +274,8 @@ def bench(h, wall, c):
 def dom_3f():
     h = row_house('city_townhouse_3f_lt_01', 6.0, -6.6, None)
     for wall, y in (('L', -2.4), ('L', 3.2), ('P', -3.2), ('P', 2.1)):
-        h.window(wall, y, 2.3, 4.5, sill=0.28, stone='kamien_ciemny')
+        h.window(wall, y, 2.3, 4.5, sill=0.28, stone='kamien_ciemny',
+                 pane='metal' if (y > 0) == (wall == 'L') else 'okna')  # one of the two stays dark at night
     h.move_back_window(1.9)
     h.shutters('T', 1.9, 0.85, 2.4, 4.0)
     h.door('T', -2.9, 1.9, 0.3, 4.1, 0.34, leaf='okiennice')
@@ -284,7 +287,8 @@ def dom_3f():
 def dom_waska():
     h = row_house('city_townhouse_narrow_lt_01', 4.0, FRONT, None, 0.8)
     for wall, y in (('L', -2.6), ('L', 3.2), ('P', -1.7), ('P', 4.1)):
-        h.window(wall, y, 2.3, 4.5, sill=0.28, stone='kamien_ciemny', shut='belki')
+        h.window(wall, y, 2.3, 4.5, sill=0.28, stone='kamien_ciemny', shut='belki',
+                 pane='metal' if (y > 0) == (wall == 'L') else 'okna')
     h.move_back_window(-1.65)
     h.door('T', 1.35, 1.7, 0.3, 4.1, 0.34, leaf='belki', j=0.28)
     step(h, 1.35, 2.3, 0.3)
@@ -302,7 +306,7 @@ def dom_narozny():
     h.plinth_stones('kamien', 'L', -7.2, 7.3, 4, 0.8, 0.33)
     h.plinth_stones('kamien', 'T', -7.3, 7.2, 4, 0.8, 0.33)
     for y in (-3.55, 0.2):
-        h.window('L', y, 2.7, 5.2, w=1.5, sill=0.42)
+        h.window('L', y, 2.7, 5.2, w=1.5, sill=0.42, pane='metal' if y > 0 else 'okna')
     h.shutters('T', -1.0, 1.2, 2.6, 5.4, w=0.75)
     c = 3.8
     h.door('T', c, 2.4, 0.8, 5.4, 0.34)
