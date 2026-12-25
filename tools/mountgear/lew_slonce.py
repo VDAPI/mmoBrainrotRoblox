@@ -2,9 +2,10 @@
 gold, a white cloth with a worn hem, dark leather. Signature: a broken half-disc of hammered gold blades that stands on a
 crescent behind the mane, so it is seen over and beside the rider from the player's camera.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I lew_slonce.py --variant v2 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I lew_slonce.py --variant v3 --out DIR [--only sheet,close,...] [--fast]
 
-v1 = broad flat blades; v2 = one gold, thick blades with a ridge that fan out fore and aft too. Saddle, girth and stirrups come from lew_baza.py."""
+v1 = broad flat blades; v2 = one gold, thick blades with a ridge that fan out fore and aft too;
+v3 = every blade whole, crowns that grow out of the greaves, hammered narrower stirrups, brown patina. Saddle, girth and stirrups come from lew_baza.py."""
 
 import math
 import os
@@ -18,9 +19,10 @@ import lew_baza as B  # noqa: E402
 from lew_baza import CX, P, ZL, K, leather  # noqa: E402
 from lew_pustynny import DesertLion  # noqa: E402  (its greaves and the smoothing of beaten plates)
 
-GOLD, GOLD_D, GOLD_E, GROOVE = "#D6AA3E", "#80521A", "#F8E4B4", "#24180A"  # one gold for the whole set (#D4AF37 of Data/Cosmetics, a hair
+GOLD, GOLD_D, GOLD_E, GROOVE = "#CE9F3A", "#6E4316", "#FBE3A6", "#24180A"  # one gold for the whole set (#D4AF37 of Data/Cosmetics, a hair
 #                                     warmer: the evening light turns it lemon), its shade goes to brown, never to olive
 IVORY, IVORY_D, IVORY_E = "#DDD1B4", "#A48C64", "#F7F0DD"
+GOLD_IN = "#805A24"  # the inside and the tread of the stirrups: two tones under GOLD
 CLOTH, THREAD, AMBER = "#E4DDCB", "#C29D34", "#FFD86A"
 
 for _s, _p in (("sungold", (0.46, 0.64, 0.0, 0.0)), ("ivory", (0.50, 0.0, 0.0, 0.0))):
@@ -54,6 +56,7 @@ def lay_gilt(col=GOLD, seed=1, dark=0.12, dents=1.0):
         rel, lit = hammered(cv.su + cv.W / 2, cv.sv, cv.W, cv.H, seed)
         cv.img = (np.broadcast_to(P.hexf(col), cv.img.shape) * (1 + 0.04 * n + 0.10 * dents * lit)[..., None]).astype(np.float32)
         cv.img = L.mix(cv.img, GOLD_D, dark * smooth(0.3, 0.9, n))
+        cv.img = L.mix(cv.img, GOLD_D, min(0.5, 0.32 * dents) * smooth(0.30, 1.0, -rel))  # brown patina stays in the dents
         cv.hgt = 0.26 * dents * rel
     return f
 
@@ -214,34 +217,32 @@ def lay_emblem(cx, cy, R, col=GOLD, line=GROOVE, lit=GOLD_E, cut=0.9, raised=1.0
     return f
 
 
-def lay_ray(seed=1, w=0.52, cols=(-1, -1, -0.24, 0, 0.24, 1, 1), snap=False):
-    """A blade beaten out of sheet: hammer dents, a raised ridge, a bright edge worn unevenly, dark only at the root, two
-    tones lighter on its outer half; snap: the end is a dull break. `cols` = where the columns of the mesh stand across the blade (-1..1): the outer two are its
+def lay_ray(seed=1, w=0.52, cols=(-1, -1, -0.24, 0, 0.24, 1, 1)):
+    """A blade beaten out of sheet: hammer dents, a raised ridge, a bright edge worn unevenly, brown patina at the root, in
+    the dents and along both feet of the ridge; bright yellow only on the edges. `cols` = where the columns of the mesh stand across the blade (-1..1): the outer two are its
     thickness."""
     def f(cv):
         r = np.random.default_rng(seed)
         q = cv.U * (len(cols) - 1)
         v = cv.V
-        half = np.interp(v, (0, 0.20, 0.48, 0.76, 1.0), (0.80, 1.0, 0.86, 0.74, 0.62) if snap else (0.80, 1.0, 0.74, 0.40, 0.02)) * w / 2  # the blade's true half width there
+        half = np.interp(v, (0, 0.20, 0.48, 0.76, 1.0), (0.80, 1.0, 0.74, 0.40, 0.02)) * w / 2  # the blade's true half width there
         x = np.interp(q, np.arange(len(cols)), cols) * half
         rel, lit = hammered(x + w / 2, cv.sv, w, cv.H, seed)
         n = P.value_noise(cv.h, cv.w, max(8, cv.ppu * 0.30), r)
         e = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.055), r)
-        tone = np.interp(v, (0, 0.14, 0.32, 0.50, 0.72, 1.0), (0.55, 0.40, 0.20, 0.08, 0.0, 0.0))  # how much of the brown shade
+        tone = np.interp(v, (0, 0.14, 0.32, 0.50, 0.72, 1.0), (0.90, 0.72, 0.36, 0.14, 0.03, 0.0)) * (1 + 0.25 * n)  # how much of the brown patina
         cv.img = (P.hexf(GOLD)[None, None] * (1 + 0.03 * n + 0.11 * lit * smooth(0.02, 0.07, half))[..., None]).astype(np.float32)
-        cv.img = L.mix(cv.img, GOLD_D, tone)
+        cv.img = L.mix(cv.img, GOLD_D, np.clip(tone + 0.20 * smooth(0.35, 1.0, -rel) * smooth(0.03, 0.08, half), 0, 0.92))
         thick = len(cols) > 5
-        cv.img = L.mix(cv.img, "#FFEBB4", (0.34 if thick else 0.12) * smooth(0.40, 0.72, v))
+        cv.img = L.mix(cv.img, "#FFEBB4", 0.12 * smooth(0.40, 0.72, v))
         side = (np.minimum(q, len(cols) - 1 - q) < 1) if thick else np.zeros(x.shape, bool)
         d = half - np.abs(x)
         lip = np.maximum(smooth(0.026, 0.008, d) * ~side, 0.55 * side) * (1.0 if thick else 0.6)
         cv.img = L.mix(cv.img, GOLD_E, lip * np.clip(0.62 + 0.55 * e, 0.12, 0.95) * smooth(0.04, 0.25, v))
         if thick:  # a soft shade along both feet of the ridge, its crest rubbed
             foot = np.exp(-((np.abs(x) - 0.24 * half) / np.minimum(0.014, 0.1 + half)) ** 2) * smooth(0.02, 0.06, half)
-            cv.mul(1 - 0.24 * foot)
+            cv.img = L.mix(cv.img, GOLD_D, 0.62 * foot)
         cv.img = L.mix(cv.img, GOLD_E, np.exp(-(x / 0.012) ** 2) * np.clip(0.50 + 0.40 * e, 0.1, 0.8) * smooth(0.10, 0.30, v))
-        if snap:
-            cv.img = L.mix(cv.img, "#5E3C16", 0.85 * smooth(0.90, 0.94, v))
         cv.hgt = 0.34 * rel * smooth(0.03, 0.08, half) * ~side
     return f
 
@@ -305,16 +306,15 @@ def styles():
         st["pauld%d" % k] = ivory(40 + k, [lay_halfsun()] if k == 0 else [lay_lamellar(0.165, 0.27, 0.93, seed=5 + k)],
                                   w=0.046, bottom=0.075, top=0.0 if k else 0.05, start=0.069, cracks=9 if k == 0 else 3)
     st["breast"] = ivory(50, [lay_line(lambda cv: rim_d(cv) - 0.185, 0.008, 0.012)], w=0.062, start=0.072, cracks=10, dens=1.35)
-    st["boss"] = gilt(51, [lay_emblem(0, 0.5, 0.20, col="#E3C252", rays=10)], rim=0.040)
+    st["boss"] = gilt(51, [lay_emblem(0, 0.5, 0.20, col="#D2A544", rays=10)], rim=0.040)
     st["sundisc"] = ivory(55, [lay_emblem(0, 0.5, 0.255)], w=0.045, start=0.045, cracks=3, dens=1.4)
     st["face"] = ivory(52, [lay_line(lambda cv: np.abs(cv.su) - 0.045, 0.008, 0.010, 0.7)], w=0.040, start=0.055, dens=1.4, cracks=4)
     st["greave"] = ivory(53, [lay_hoops()], w=0.05, bottom=0.060, top=0.050, start=0.125, sides=False)
     st["cres"] = ivory(54, [lay_beads()], w=0.055, cracks=9)
     for k in (0, 2):
         st["ray%d" % k] = dict(none, col=GOLD, mottle=0.0, layers=[lay_ray(k + 3)])
-    st["raysnap"] = dict(none, col=GOLD, mottle=0.0, layers=[lay_ray(7, 0.48, snap=True)])
     st["raysmall"] = dict(none, col=GOLD, mottle=0.0, layers=[lay_ray(9, 0.105, (-1, 0, 1))])
-    st["crown"] = gilt(56, [lay_rising()], rim=0.0)
+    st["crown"] = gilt(56, [lay_rising()], rim=0.0, dents=0.6)
     st["gem"] = dict(none, col="#E9A83A", mottle=0.15, layers=[L.lay_grad([(0, "#7A4310"), (0.55, "#E9A83A"), (1, "#FFF0B8")])])
     st["cloth"] = dict(kind="cloth", col=CLOTH, weave=0.06, weave_period=0.030, mottle=0.07, slub=0.04, fold_amount=0.42, edge_light=0.05, layers=[
         ZL.lay_wool_folds(0.30, 0.06), lay_embroidered(), lay_worn_hem()])
@@ -326,8 +326,8 @@ def styles():
     # the base's pieces in this set's colours
     st["cantle"] = ivory(18, [lay_emblem(0, 0.60, 0.27)], w=0.055, bottom=0.05, top=0.05, cracks=8)
     st["pommel"] = ivory(19, [lay_emblem(0, 0.60, 0.10, rays=8)], w=0.045, bottom=0.04, top=0.04)
-    st["stirrup"] = gilt(20, [lay_line(lambda cv: rim_d(cv) - 0.040, 0.008, 0.010)], rim=0.0, dents=0.35)
-    st["tread"] = gilt(21, dents=0.45)
+    st["stirrup"] = gilt(20, rim=0.036, dents=1.6)
+    st["tread"] = gilt(21, col=GOLD_IN, dents=0.7)
     st["nail"] = gilt(22)
     for sd in (-1, 1):
         st["flap%d" % sd] = leather("#4A2C1C", 3, layers=[
@@ -365,16 +365,17 @@ def lay_halfsun(n=9):
 def lay_rising():
     """The front greaves' knee: a half sun raised at the foot of the plate, a cut line from it into every point, a worn edge."""
     def f(cv):
-        x, y = cv.su, cv.sv - 0.10
+        x, y = cv.su, cv.sv - 0.06
         d, a = np.hypot(x, y), np.arctan2(x, np.maximum(y, 1e-3))
         g = np.abs(np.modf(a / 0.42 + 10.5)[0] - 0.5) * 0.42 * np.maximum(d, 0.05)
-        k = np.exp(-(g / 0.008) ** 2) * (d > 0.13) * (y > 0) * smooth(0.05, 0.08, rim_d(cv))
-        cv.img = L.mix(cv.img, GROOVE, 0.75 * k)
-        ring = np.exp(-((d - 0.115) / 0.009) ** 2) * (y > -0.02)
-        cv.img = L.mix(cv.img, GROOVE, 0.8 * ring)
+        k = np.exp(-(g / 0.008) ** 2) * (d > 0.105) * (y > 0) * smooth(0.02, 0.05, rim_d(cv))
+        cv.img = L.mix(cv.img, GOLD_D, 0.45 * k)
+        ring = np.exp(-((d - 0.092) / 0.009) ** 2) * (y > -0.02)
+        cv.img = L.mix(cv.img, GROOVE, 0.65 * ring)
         cv.img = L.mix(cv.img, GOLD_E, 0.6 * smooth(0.075, 0.03, np.hypot(x + 0.02, y - 0.045)))
-        cv.img = L.mix(cv.img, GOLD_E, 0.55 * smooth(0.068, 0.055, rim_d(cv)))
-        cv.hgt = cv.hgt - k - ring + 1.0 * smooth(0.11, 0.09, d) * (y > -0.02)
+        cv.img = L.mix(cv.img, GOLD_E, 0.55 * smooth(0.030, 0.016, np.minimum(cv.H - cv.sv, cv.edge)))
+        cv.img = L.mix(cv.img, GROOVE, 0.92 * smooth(0.062, 0.044, cv.sv))  # the dark line where it leaves the greave's rim
+        cv.hgt = cv.hgt - 0.4 * k - ring + 1.0 * smooth(0.088, 0.070, d) * (y > -0.02)
     return f
 
 
@@ -384,7 +385,8 @@ def lay_hoops(at=(0.42, 0.62)):
             d = cv.sv - v * cv.H
             cv.img = L.mix(cv.img, GROOVE, np.exp(-(d / 0.009) ** 2) * 0.85)
             cv.img = L.mix(cv.img, GOLD, smooth(0.034, 0.030, np.abs(d - 0.044)))
-            cv.img = L.mix(cv.img, GOLD_E, np.exp(-((d - 0.048) / 0.010) ** 2) * 0.8)
+            cv.img = L.mix(cv.img, GOLD_D, 0.8 * np.exp(-((np.abs(d - 0.044) - 0.030) / 0.010) ** 2))
+            cv.img = L.mix(cv.img, GOLD_E, np.exp(-((d - 0.048) / 0.008) ** 2) * 0.65)
             cv.img = L.mix(cv.img, GROOVE, np.exp(-((d - 0.084) / 0.007) ** 2) * 0.7)
             cv.hgt = cv.hgt + 1.0 * smooth(0.036, 0.026, np.abs(d - 0.044)) - np.exp(-(d / 0.009) ** 2)
     return f
@@ -463,25 +465,21 @@ class SunLion(DesertLion):
 
     EDGE = 0.070  # how thick the sunburst's blades are at their edges
 
-    def blade(self, name, p, d, back, ln, w, style, bind, part="Promienie", wave=0.0, bend=0.0, snap=False, keel=0.045, share=None):
+    def blade(self, name, p, d, back, ln, w, style, bind, part="Promienie", wave=0.0, bend=0.0, keel=0.045, share=None):
         """One blade, seen from both sides: a real edge `EDGE` thick, a bevel and a ridge that stands up from it. bend: its tip
-        toward the tail, in studs; snap: broken off, the end ragged."""
+        toward the tail, in studs."""
         s = np.array([0.0, 0.20, 0.48, 0.76, 1.0])
-        wd = np.array([0.80, 1.0, 0.74, 0.40, 0.0]) if not snap else np.array([0.80, 1.0, 0.86, 0.74, 0.62])
+        wd = np.array([0.80, 1.0, 0.74, 0.40, 0.0])
         side = unit(np.cross(d, back))
         c = np.array([p + d * ln * q + side * wave * math.sin(q * 2 * math.pi) * (1 - 0.35 * q) + back * bend * q * q for q in s])
         half = w / 2 * wd
-        th = self.EDGE / 2 * np.array([1, 1, 1, 0.92, 0.9 if snap else 0.30])
-        kl = keel * np.array([0.8, 1.0, 0.95, 0.70, 0.6 if snap else 0.0])
-        if snap:  # one more row closes the break
-            c, half, th, kl = (np.concatenate([a, a[-1:]]) for a in (c, half, th, kl))
-            th[-1] = kl[-1] = 0
-        rag = (0.03, 0.03, -0.05, -0.08, 0.0, 0.09, 0.09)
+        th = self.EDGE / 2 * np.array([1, 1, 1, 0.92, 0.30])
+        kl = keel * np.array([0.8, 1.0, 0.95, 0.70, 0.0])
         for f in (1, -1):
             rows = []
             for i in range(len(c)):
                 hs = (0, th[i], th[i] + 0.38 * kl[i], th[i] + kl[i], th[i] + 0.38 * kl[i], th[i], 0)
-                rows.append([c[i] + side * half[i] * x + back * f * h + d * (rag[j] if snap and i >= 4 else 0) for j, (x, h) in enumerate(zip((-1, -1, -0.24, 0, 0.24, 1, 1), hs))])
+                rows.append([c[i] + side * half[i] * x + back * f * h for x, h in zip((-1, -1, -0.24, 0, 0.24, 1, 1), hs)])
             self.st.grid(f"{name}{'f' if f > 0 else 'b'}", np.array(rows), "sungold", style, bind, part, uv="norm", share=share, inside=c.mean(0) - back * f * 6, dens=1.35)
             self.st.pieces[-1].flat = True  # beaten facets, a hard ridge
 
@@ -496,9 +494,9 @@ class SunLion(DesertLion):
                          inside=c.mean(0) - back * f * 6, dens=1.6)
             self.st.pieces[-1].flat = True
 
-    # angle, length from the hub, width, style (4 = broken)
+    # angle, length from the hub, width, style
     BROAD = [(13, 2.62, .42, 0), (25, 3.12, .52, 2), (37, 2.52, .46, 0), (49, 3.18, .55, 2), (61, 2.42, .46, 0), (74, 2.80, .50, 2), (87, 2.36, .46, 0),
-             (99, 2.74, .50, 2), (111, 2.38, .46, 0), (122, 3.02, .54, 2), (133, 2.05, .48, 4), (144, 3.16, .55, 2), (156, 2.52, .46, 0), (168, 2.80, .44, 2)]
+             (99, 2.74, .50, 2), (111, 2.38, .46, 0), (122, 3.02, .54, 2), (133, 2.46, .46, 0), (144, 3.16, .55, 2), (156, 2.52, .46, 0), (168, 2.80, .44, 2)]
 
     BAND = 1.16  # the crescent: its middle line, from the hub
     TILT = (8.0, 12.0)  # degrees that neighbours lean apart, one to the head, the next to the tail: a fan from the side as well
@@ -510,11 +508,11 @@ class SunLion(DesertLion):
         for i, (deg, R, w, k) in enumerate(self.BROAD):
             deg = deg + r.uniform(-1.6, 1.6)
             lean = 1 if i % 2 else -1
-            p, d, back = self.fan(deg, 0.98, 0.05 * lean)
-            a = math.radians(lean * r.uniform(*self.TILT))
+            near = i == 9  # beside the rider's left hand: upright, or the glove grazes it in the gallop
+            p, d, back = self.fan(deg, 0.98, 0.0 if near else 0.05 * lean)
+            a = math.radians(lean * r.uniform(*self.TILT) * (0.4 if near else 1.0))
             d, back = d * math.cos(a) + back * math.sin(a), back * math.cos(a) - d * math.sin(a)
-            k = "raysnap" if k == 4 else f"ray{k}"
-            self.blade(f"ray{i}", p, d, back, R - 0.98, w, k, b, bend=0.03 * lean, snap=k == "raysnap", share=k)
+            self.blade(f"ray{i}", p, d, back, R - 0.98, w, f"ray{k}", b, bend=0.03 * lean, share=f"ray{k}")
         # the crescent: an ivory band, wide over the back, narrow at its horns, closed behind and in front
         t = np.linspace(8, 172, 19)
         half = 0.085 + 0.075 * np.sin(np.radians(t)) ** 1.5
@@ -698,14 +696,45 @@ class SunLion(DesertLion):
         super().greaves()
         st = self.st
         for sd in (-1, 1):
-            sh, _ = self.limb(sd, True)
-            b = next(st.binds[id(p)] for p in st.pieces if p.name == f"greave{sd}True")
+            g = next(p for p in st.pieces if p.name == f"greave{sd}True")
             q = np.linspace(-1, 1, 9)
-            top = 0.86 + 0.16 * (1 - np.abs(q)) - 0.085 * (np.arange(9) % 2)
-            low = 0.66 + 0.06 * np.abs(q)
-            rows = np.array([sh.at(low + (top - low) * f, (0.165 * q * (1 - 0.18 * f)) % 1.0, o) for f, o in ((0, 0.125), (0.45, 0.160), (1.0, 0.160))])
-            nn = L.grid_normals(rows, V(0, 0.1, -1))
-            st.plate(f"greavetop{sd}", rows, "sungold", "crown", b, "Nagolenniki", nn, thick=0.05, share="crown", dens=1.2)
+            # columns 1..9 of the plate are its nine angles, the outer two its turned-in sides; row -2 the rim, -1 its inner edge
+            rim, inn = (np.array([[np.interp(4 + 1.75 * x, np.arange(9), [(v.x, v.z, -v.y)[c] for v in g.rows[k][1:10]]) for c in range(3)] for x in q]) for k in (-2, -1))
+            leg = unit(V(0.02 * sd, 1.11, 0.15))
+            out = unit((rim - inn) * [1, 0, 1])
+            ln = np.array([0.20, 0.08, 0.29, 0.10, 0.42, 0.10, 0.29, 0.08, 0.20])[:, None]
+            d = leg * math.cos(self.CROWN_LEAN) - out * math.sin(self.CROWN_LEAN)
+            foot = rim + (inn - rim) * 0.16 - leg * 0.012
+            rows = np.array([foot, foot + d * (0.012 + ln * 0.45) + out * 0.012, foot + d * (0.012 + ln)])
+            nn = np.stack([out * math.cos(self.CROWN_LEAN) + leg * math.sin(self.CROWN_LEAN)] * 3)
+            b = st.binds[id(g)]
+            st.plate(f"greavetop{sd}", rows, "sungold", "crown", b, "Nagolenniki", nn, thick=0.065, sides="tlr", share="crown", dens=1.3)
+            st.pieces[-1].flat = True
+            st.grid(f"greavetopin{sd}", rows - nn * 0.065, "sungold", "tread", b, "Nagolenniki", inside=rows.reshape(-1, 3).mean(0) + out[4] * 6, uv="norm", share="crownin", dens=0.6)
+
+    CROWN_LEAN = math.radians(10)  # to the leg
+
+    def stirrups(self):
+        """The base's, but the side plates are a fifth narrower and a small sun sits on the outer one."""
+        super().stirrups()
+        f = self.TOES
+        for p in self.st.pieces:
+            if p.name.startswith("eye"):  # too small for a painted rim
+                p.style = "nail"
+            if p.name.startswith("wall"):
+                m = -1 if p.name.replace("wallin", "").replace("wall", "").startswith("-1") else 1
+                d = L.vec((f[0] * m, 0, f[2]))
+                for row, k in zip(p.rows, (0.80, 0.80, 0.80, 0.90)):
+                    at = [q.dot(d) for q in row]
+                    mid = (min(at) + max(at)) / 2
+                    for q, x in zip(row, at):
+                        q += d * ((k - 1) * (x - mid))
+        for sd in (-1, 1):
+            m = V(sd, 1, 1)
+            ac = V(-f[2], 0, f[0])
+            p = (self.TREAD + ac * (0.035 + 0.300) + f * 0.222 + V(0, 0.20, 0)) * m
+            self.disc(f"wallsun{sd}", p, unit(ac + V(0, 0.38, 0)) * m, 0.088, "boss", self.b_saddle, "Strzemiona", dome=0.03, th=0.022, dens=1.0)
+            self.st.pieces[-1].share, self.st.pieces[-1].slot = "boss", "sungold"
 
     def girth(self):
         """The base's band, but its rear edge goes in under the flap: it stood out behind the stirrup as a loose pointed ear."""
@@ -833,4 +862,4 @@ CLOSE = [("zad", 150, 28, (0.1, 3.2, 1.5), 3.4), ("tarcza promieni od tylu", 170
          ("nagolennik", 60, 10, (0.9, 0.9, -1.5), 1.8)]
 
 if __name__ == "__main__":
-    B.run(SunLion, styles, "gear_mountskin_lion_sun", "Grzywa Slonca", "art/mounts/gear/gear_mountskin_lion_sun.glb", "v2", icon=7.3, close=CLOSE, beside="przy promieniach")
+    B.run(SunLion, styles, "gear_mountskin_lion_sun", "Grzywa Slonca", "art/mounts/gear/gear_mountskin_lion_sun.glb", "v3", icon=7.3, close=CLOSE, beside="przy promieniach")
