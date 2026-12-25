@@ -1,3 +1,34 @@
+# miasto.plac-sciezek v6 (R34): wpisy do integracji
+
+- `v06.glb`: 25 siatek (te same nazwy), 24 633 trójkąty (v05: 24 557, +0,3%; limit +5%).
+- Pudło: min (-52, -65, -13), max (52, 52, 45.22); było max z 29.88 (x1,51). Oś i początek bez zmian.
+- Basen, bruk, schody, skarpy, lampy, ławki: trójkąt w trójkąt jak v05 (`check_v06.py`, tolerancja 0.01).
+
+| Wymiar (z nad posadzką) | v05 | v06 |
+|---|---|---|
+| wierzch cokołu = stopy figur | 10.13 | 15.6 |
+| wysokość figury (moduł H) | 14 | 21 (x1,5) |
+| głowy / czubek kostura | ok. 24 / 29.88 | ok. 36 / 45.22 |
+| oś figury od środka | 4.7 | 6.1 |
+| trzon cokołu (r do ściany) | 5.45 | 6.1 |
+| gzyms (r do ściany) | 7.05 | 9.75 do wyjść, 8.75 na przekątnych, na z 14.8–15.3 (nad górną misą) |
+| słup pod górną misą | r 2.8 | r 3.8; misa bez zmian (r 7.7), woda basenu odsłonięta od 7.7 do 9.75 |
+| dzbany | r 6.45, z 6.1 | r 6.7, z 6.15; woda spada w to samo miejsce (r 9.2) |
+
+- **Misy ognia (4):** środek (±7.07, ±7.07), stopa z 15.0, rant 16.7, płomień do 19.8, o 20% większe. Sięgają r 11.5,
+  czyli 0.2 nad obrzeże basenu, na wysokości 15 (nie zahaczają gracza).
+- **Światła (7, kolor 255,186,110):** dwa przy południowych misach: (-9.62, -9.62, 20.0) i (9.62, -9.62, 20.0),
+  Brightness 1.8, Range 32 (było (±8.31, -8.31, 15), 1.3 / 22; Range większy, bo do twarzy jest ok. 17 studów).
+  Pięć bez zmian: (-7.07, -29.0, 6.94), (7.07, -29.0, 6.94), (28.6, 7.0, 2.61), (-28.6, -7.0, 2.61), (-5.47, 28.2, 6.94).
+  Północne misy świecą tylko Neonem. Brightness to propozycja: rendery mają moc dobraną do Cycles.
+- `posag__Slate`: #C0BCB2 (było #B7B2A6), 15% jaśniej niż najjaśniejszy kamień muru `kamien_jasny` #A7A49D.
+- Płaszcze owinięte wokół ciał, szaty węższe o ok. 6%: przy rozstawie 6.1 figury, broń i misy nie przecinają się
+  nawzajem (`check_v06.py`). Postawy bez zmian.
+- Kod: `city_pathsquare_01`: `glb` v06.glb, etykieta v6, `lights` jak wyżej, siatka wysokości i kolizje środka do przeliczenia.
+- Rendery (Cycles, 1120x630, 16 próbek): 1 z placu, 2 z ulicy, 95 studów od pomnika, oczy 6. Mury tarasu i ulica to atrapa sceny.
+
+---
+
 # miasto.plac-sciezek v5 (R30 A): wpisy do integracji
 
 - `v05.glb`: 25 siatek (te same nazwy i kolory co v04), 24 557 trójkątów (v04: 22 529, +9,0%; limit +10%).
