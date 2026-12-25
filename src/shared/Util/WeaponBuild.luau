@@ -182,9 +182,20 @@ local function buildFromModel(
 	local size = part.Size
 	local along = math.abs(up.X) * size.X + math.abs(up.Y) * size.Y + math.abs(up.Z) * size.Z
 	part.Size = size * (asset.length / math.max(0.01, along))
+	-- a shield or a quiver lies on the arm or the back by its own thickness (Studio 2026-12-25: shields 0.46 to 1.02
+	-- studs thick sank into the forearm)
+	local mount = WeaponLooks.MOUNTS[itemType]
+	local out = Vector3.zero
+	if mount and mount.deep then
+		local face = turn:VectorToObjectSpace(Vector3.xAxis)
+		local thick = (math.abs(face.X) * part.Size.X + math.abs(face.Y) * part.Size.Y + math.abs(face.Z) * part.Size.Z)
+			/ 2
+		local away = if mount.on == "forearm" then Vector3.new(math.sign(grip.X), 0, 0) else Vector3.zAxis
+		out = away * math.max(0, thick - mount.deep)
+	end
 	local hold = asset.hold or { 0, 0 }
 	local centre = CFrame.new(-hold[1] * asset.length, (0.5 - asset.grip) * asset.length, -hold[2] * asset.length)
-	local offset = grip * mountFrame(itemType) * centre * turn
+	local offset = grip * CFrame.new(out) * mountFrame(itemType) * centre * turn
 	part.Name = name
 	part.Anchored = false
 	part.CanCollide = false
