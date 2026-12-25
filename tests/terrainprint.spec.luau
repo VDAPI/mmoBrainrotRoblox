@@ -32,7 +32,7 @@ local PRINTS: { [string]: string } = {
 	ashen_lair = "33b1572d9126496d",
 	ashen_mine = "ad8349670255a682",
 	city = "61050ef721e45218", -- 2026-12-25: the plaza's ways; the postern's path to the larger Meadows
-	banditlands = "89c4c57d73420538",
+	banditlands = "cc5377ddcce838dd", -- 2026-12-25 (laki-wyglad): meadow tones for the bare blotches, beds of stone, a steeper canyon wall
 	coast = "cc7e69053493b97a",
 	dungeon_ashen = "a24a5c427875ab34",
 	dungeon_duskwood = "7d943f2e7ff690d4",
@@ -43,7 +43,7 @@ local PRINTS: { [string]: string } = {
 	duskwood_cave = "e868d262418d5097",
 	duskwood_den = "4e196c4fb1f701c6",
 	filler = "4334d33ac3384a0b", -- 2026-12-25: open to Szronowa Dzicz west of the Frost Peaks
-	foothills = "11e3a57b1fe5dea2", -- 2026-12-25: the seam with the wider Owcze Pastwiska
+	foothills = "ae9f99a06b579ac6", -- 2026-12-25 (laki-wyglad): meadow tones, beds of stone on the rim
 	frostpeak = "133afbb339684330", -- 2026-12-25: the west edge open onto rimewilds, the yeti's spur road gone
 	frostpeak_cave = "561cd2a0a1a7f68e",
 	frostpeak_grotto = "220d180c0493bf17",
@@ -52,7 +52,7 @@ local PRINTS: { [string]: string } = {
 	meadows_burrow = "6fcacf96ae508bcc",
 	meadows_cave = "9801427377c7a88f",
 	meadows_hideout = "ca1085294af7de9e",
-	millvale = "4616f1ac020baab6", -- 2026-12-25: the two grounds' places, the wolves' ravine
+	millvale = "57c6272873c5bd8e", -- 2026-12-25 (laki-wyglad): meadow tones, beds of stone; the seam with the rounded corner
 	["pass popielne_schody 2"] = "2f3f9974102c4476",
 	["pass spalony_brod 1"] = "67c8e54844a78d53",
 	["pass szlak_olbrzymow 4"] = "394428a0b2209aff",
@@ -60,7 +60,7 @@ local PRINTS: { [string]: string } = {
 	emberlands = "76ba95f8097ce583", -- 2026-12-25: Kraina Żaru, the Ashen Wastes' land
 	oldwood = "7b5f7d086cc55f70", -- 2026-12-25: Stary Bór, the Duskwood's first land
 	rimewilds = "5911484499c4b620", -- 2026-12-25: Szronowa Dzicz, the Frost Peaks' land
-	sheepdowns = "d7fb6f03aa5a013d", -- 2026-12-25: 296 studs wider, the western downs
+	sheepdowns = "f814760783dabfba", -- 2026-12-25 (laki-wyglad): meadow tones, beds of stone, three gullies in the west rim, the south-east corner rounded
 }
 
 local function describeValue(value: any): string

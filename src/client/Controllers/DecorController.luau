@@ -44,6 +44,7 @@ local Portals = require(ReplicatedStorage.Shared.Data.Portals)
 local MeadowsTerrain = require(ReplicatedStorage.Shared.Logic.MeadowsTerrain)
 local RegionTerrain = require(ReplicatedStorage.Shared.Logic.RegionTerrain)
 local State = require(script.Parent.Parent.UI.State)
+local TerrainLayers = require(ReplicatedStorage.Shared.Logic.TerrainLayers)
 local TownTerrain = require(ReplicatedStorage.Shared.Logic.TownTerrain)
 local WorldPos = require(script.Parent.Parent.UI.WorldPos)
 
@@ -880,6 +881,23 @@ local function underKey(key: string): string
 	return under
 end
 
+-- 2026-12-25 (laki-wyglad): drifts of field flowers on the lands round the city. Where a slow noise is high, half the
+-- grass bits become flowers, a few colours to a drift; the number of tries stays, so a chunk grows no more things.
+local DRIFT = { scale = 62, seed = 733, from = 0.62, share = 0.5 }
+local DRIFT_MIXES = { { "flowerY", "flowerW" }, { "flowerP", "flowerW" }, { "flowerB", "flowerW", "flowerB" } }
+local function driftKey(key: string, x: number, z: number, rng: Random): string
+	local template = T[key]
+	if not (template.blades or template.blooms) or template.water then
+		return key
+	end
+	if TerrainLayers.fbm(x, z, DRIFT.scale, DRIFT.seed, 2) < DRIFT.from or rng:NextNumber() > DRIFT.share then
+		return key
+	end
+	local hue = math.floor(TerrainLayers.fbm(x, z, 260, DRIFT.seed + 1, 1) * 3 * 0.999) + 1
+	local mix = DRIFT_MIXES[math.clamp(hue, 1, #DRIFT_MIXES)]
+	return mix[rng:NextInteger(1, #mix)]
+end
+
 -- 2026-12-25: the low look of a template (Logic/LowCover.decor), the key itself when it is low already.
 local lowKeys: { [string]: string } = {}
 local function lowKey(key: string): string
@@ -1205,6 +1223,9 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 		end
 		local land, lx, lz = landAt(map, x, z)
 		local low = if land then LowCover.at(land.land.id, lx, lz) else LowCover.at(map.id, x, z)
+		if land and map.biome == "grass" then
+			key = driftKey(key, lx, lz, rng)
+		end
 		if low then
 			key = lowKey(key)
 		end

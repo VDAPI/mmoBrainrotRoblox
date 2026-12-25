@@ -13,6 +13,7 @@ local Flora = require("./WorldGen/Flora")
 local GroundProps = require("./MeadowsGen/GroundProps")
 local GroundSpawns = require("./GroundSpawns")
 local LandDress = require("./LandDress")
+local LandFlora = require("./LandFlora")
 local LandGenRing = require("./LandGenRing")
 local LandKit = require("./LandKit")
 local LandTerrain = require("./LandTerrain")
@@ -214,6 +215,60 @@ local function lilies(K: LandKit.Kit)
 	end
 end
 
+-- 2026-12-25 (laki-wyglad): scree at the feet of the canyon's walls, outside its level floor: a boulder every 56 studs or
+-- so on either side with a smaller one by it, off the roads, the brook and the groups.
+local function scree(K: LandKit.Kit, gorge: any, off: LandFlora.Free)
+	local T = K.L.T
+	local b = WorldKit.buildAt("CanyonScree", "rocks", 0, 0, 0, 0)
+	local rng = b.bp.rng
+	for i = 1, #gorge - 1 do
+		local p, q = gorge[i], gorge[i + 1]
+		local dx, dz = q.x - p.x, q.z - p.z
+		local len = math.sqrt(dx * dx + dz * dz)
+		local n = math.max(1, math.floor(len / 56 + 0.5))
+		for k = 0, n - 1 do
+			for _, side in { -1, 1 } do
+				local t = (k + rng:float(0.2, 0.8)) / n
+				local half = p.half + (q.half - p.half) * t + rng:float(4, 7)
+				local x, z = p.x + dx * t - dz / len * half * side, p.z + dz * t + dx / len * half * side
+				local size = rng:float(3.4, 6)
+				if T.roadDistance(x, z) > size + 5 and T.streamDistance(x, z) > size + 1 and off(x, z, 2) then
+					WorldKit.rock(b.bp, x, K.L.height(x, z) - 0.8, z, size)
+					local a = rng:float(0, math.pi * 2)
+					local x2, z2 = x + math.cos(a) * size, z + math.sin(a) * size
+					WorldKit.rock(b.bp, x2, K.L.height(x2, z2) - 0.4, z2, size * 0.45, nil, "detail")
+				end
+			end
+		end
+	end
+	table.insert(K.out, b)
+end
+
+-- The way down into the canyon: two tall stones either side of the road and a lantern, `yaw` the road's direction.
+local function gateStones(K: LandKit.Kit, name: string, x: number, z: number, dx: number, dz: number)
+	local b = WorldKit.buildAt(name, "rocks", 0, 0, 0, 0)
+	local len = math.sqrt(dx * dx + dz * dz)
+	for _, side in { -1, 1 } do
+		local px, pz = x - dz / len * 12.5 * side, z + dx / len * 12.5 * side
+		WorldKit.rock(b.bp, px, K.L.height(px, pz) - 0.6, pz, 6.2)
+		K.keep(px, pz, 9)
+	end
+	local lx, lz = x - dz / len * 8 + dx / len * 6, z + dx / len * 8 + dz / len * 6
+	WorldKit.lantern(b.bp, lx, K.L.height(lx, lz), lz, nil, 6, "shell")
+	table.insert(K.out, b)
+end
+
+-- The bandits' watch on the canyon's western lip, before their camp: seen against the sky from the settlement's road.
+local BANNER = { c = "#7A2A22", m = "Fabric" }
+local function watch(K: LandKit.Kit, i: number, x: number, z: number)
+	groundProp(K, `BanditWatch_{i}`, x, z, 270, 7, function(b, gy)
+		GroundProps.lookout(b, gy)
+		local y = gy(-3.4, 0)
+		b.bp:box(0.5, 17, 0.5, -3.4, y + 8, 0, o(WorldKit.timber, "detail", { col = false }))
+		b.bp:box(0.2, 6.5, 3.4, -3.4, y + 12.6, 1.9, o(BANNER, "detail", { col = false }))
+	end)
+end
+
 local function banditlands(): LandGenRing.Gen
 	return LandGenRing.generate("banditlands", {
 		{ nameKey = "zone.banditlands.canyon", rect = { 250, -500, 430, 340 } },
@@ -242,6 +297,12 @@ local function banditlands(): LandGenRing.Gen
 		groundProp(K, "BanditCaptive", 189.9, -16.4, 71.4, 4, GroundProps.captive)
 		groundProp(K, "BanditLookout", 18, -106, 270, 6, GroundProps.lookout)
 		groundProp(K, "BanditBarrier", 58, -62, 80, 6, GroundProps.spikedBarrier)
+
+		watch(K, 1, 303, -68)
+		watch(K, 2, 297, 44)
+		gateStones(K, "CanyonGate_east", 446, -161, 60, 21)
+		gateStones(K, "CanyonGate_west", 180, -211, 70, -5)
+		scree(K, data.shape.gorges[1].pts, assert(LandFlora.keepOff("banditlands")))
 
 		K.sign(214, -470, "zone.banditlands.canyon")
 		K.sign(92, -206, "zone.banditlands.settlement")
