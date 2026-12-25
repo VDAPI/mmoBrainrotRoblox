@@ -293,7 +293,7 @@ end
 -- 2026-12-25 (bigger Meadows): old camps on the glades the moved seats left: tents, a ring of stones round cold ashes and
 -- log seats. x, z, yaw, the tents' cloth; the trees keep GLADE studs off.
 local GLADE = 30
-local COLD_CAMPS = {
+local COLD_CAMPS: { { number | string } } = {
 	{ 112, -226, 20, "#5A5040" }, -- the Old Forest's rise by the alder brook: the forest's bandits
 	{ -418, 118, 140, "#6E6A4A" }, -- the rabbits' east, where the wolves had their lair
 	{ 478, 526, 250, "#6B4A2B" }, -- before the Bears' Dell: hunters who did not stay

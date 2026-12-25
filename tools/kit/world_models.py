@@ -295,10 +295,10 @@ SPECS = {
         'transparent': {'Iglica_lod': 0.4},
         'collide': [],
     },
-    # Wilczy Wąwóz: the guards' tower on the gorge's right side, the gate to the bastion in the left cliff (v03): the
+    # Wilczy Wąwóz: the guards' tower on the gorge's right side, the gate to the bastion in the left cliff (v04): the
     # passage 17.6 wide; the stone stair, the guards' room, the gate's walk, the timber stair and the crown are walked
     'world_gorge_tower_01': {
-        'art': 'wieza-wawozu/v03.glb', 'source': 'swiat.wieza-wawozu v03',
+        'art': 'wieza-wawozu/v04.glb', 'source': 'swiat.wieza-wawozu v04',
         'rename': prefixed('wieza'),
         'drop': ['world_gorge_tower_01__ref'],
         'mats': dict([('%s%d' % (k, n), MAT[k]) for k in ('k_dark', 'k_light', 'k_mid', 'k_v', 'fuga') for n in range(2, 7)],
@@ -2903,13 +2903,13 @@ WRECK = {}
 
 def wreck_art():
     if not WRECK:
-        WRECK.update(art_namespace('wrak-przemytnikow/build.py', ['--ver', 'v02']))
+        WRECK.update(art_namespace('wrak-przemytnikow/build.py', ['--ver', 'v03']))
         WRECK['build_all']()
     return WRECK
 
 
 def wreck_collision(objs, spec):
-    """The wreck (wrak-przemytnikow/build.py v02): the art's own notes, filled while it builds: SOLIDS (hull sides, masts,
+    """The wreck (wrak-przemytnikow/build.py v03): the art's own notes, filled while it builds: SOLIDS (hull sides, masts,
     ribs, cargo), WALKS (the tilted decks and hold floors), FLIGHTS (stairs, gangways, the rope bridge), LADDERS (the two
     rope ladders up the sides); by hand the cliff (its landward slope walked up to the lookout), the cave under its roof
     and the lookout."""
@@ -3205,13 +3205,13 @@ def wyvern_collision(objs, spec):
 
 
 R10 = {
-    # Wybrzeże Mgieł, Wrak Przemytników (coast_wreck, 14-20), v02: the smugglers' ship in pieces on the east beach: the bow
+    # Wybrzeże Mgieł, Wrak Przemytników (coast_wreck, 14-20), v03: the smugglers' ship in pieces on the east beach: the bow
     # in the sand, its land side torn open (the camp in the hold), the stern on the reef with the captain's cabin, the hull's
     # burst middle round the Elite's circle, the cliff with a way up, the lookout and the sea cave (the hidden dock, the
     # landing, the rope bridge to the poop deck). The origin is the water's level at the bow's break, the land at -y (the
     # model has no sand of its own: the terrain's pads).
     'world_smuggler_wreck_01': {
-        'art': 'wrak-przemytnikow/v02.glb', 'source': 'swiat.wrak-przemytnikow v02', 'prefix': 'wrak',
+        'art': 'wrak-przemytnikow/v03.glb', 'source': 'swiat.wrak-przemytnikow v03', 'prefix': 'wrak',
         'drop': ['world_smuggler_wreck_01__ref'],
         'mats': dict(R10_MAT, rzezba2='Wood', jaskinia2='Rock', pas='WoodPlanks'),
         'shadowless': ['wrak_ogien', 'wrak_okno', 'wrak_siec', 'wrak_lina', 'wrak_glony', 'wrak_glony2', 'wrak_kaluza'],
@@ -5252,7 +5252,7 @@ def bridge_collision(objs, spec):
 # the watch fire's lookout), the terraces with the toll hut, the horns, spruces and scorched rock; under it the torn
 # old bridge and the wrecked cart, on the chasm's floor lava, a wyrm's bones, the first bridge's wreck, and the ladder up. The origin is the way over the stream, z 0 the deck's ends.
 PREPARED['world_hanging_bridge_01'] = {
-    'art': 'wiszacy-most/v02.glb', 'source': 'swiat.wiszacy-most v02', 'prefix': 'most',
+    'art': 'wiszacy-most/v03.glb', 'source': 'swiat.wiszacy-most v03', 'prefix': 'most',
     'art_build': 'wiszacy-most/build.py',
     'drop': ['world_hanging_bridge_01__ref'],
     'mats': dict(R13_MATS, **{

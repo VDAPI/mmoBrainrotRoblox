@@ -1,3 +1,18 @@
+# Wpisy do plików wspólnych: swiat.wrak-przemytnikow v03 (2026-12-25, po ocenie 83)
+
+- **Smok** wyrasta z dziobnicy: gięta stewa, szyja wpuszczona w nią na skośny zamek, dwie żelazne opaski z klinami, złota obręcz na
+  przejściu, łuski na gardle i rzeźbione wstęgi schodzące na burty. Głowa wyżej o 2,1.
+- **Żagle** mają fałdy, lik i ciężar: fok zwisa i leży zmięty u stopy, żagiel zarzucony na burtę układa się w fałdach na piasku,
+  płachta kapitana ma zwisy i marszczoną falbanę.
+- **Wejście:** oba wysokie żebra stoją po prawej (47, −59) i (54,5, −55); po lewej tylko niski pniak z latarnią.
+- **Miejsce Elity:** jeden równy krąg desek (r 16,6 w sztuce) z ciemną stępką i obwódką. Bez własnej kolizji: chodzi się po gruncie.
+- Ścianki, których nikt nie widzi, wycina `../zbedne.py`.
+
+31 923 trójkąty (limit 32 000), 53 siatki (największa 3 206). Dane: pad Elity (−19, −31) jest ostatni na liście i ma rIn 18,5, żeby
+grunt był równy pod całym kręgiem; `teren.json` odświeżony. Rendery: `v03_gracz.jpg`, `v03_przed_po.jpg` (przed: `v02_gracz.jpg`).
+
+---
+
 # Wpisy do plików wspólnych: swiat.wrak-przemytnikow v02
 
 ## v02 (2026-12-25): przebudowa po krytyce (v01: 82, powalony maszt z reją czytał się z góry jak krzyż)

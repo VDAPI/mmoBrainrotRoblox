@@ -7,22 +7,23 @@ Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już pod nowy model,
 więc kod i plik wchodzą razem. Kto nie wgrał jeszcze v02, wgrywa tylko ten plik (opis z v02 niżej).
 ----------------------------------------------------------------------------------------------------
-CO WGRAĆ (2026-12-25: Wieża straży Wilczego Wąwozu v03, zastępuje model o tej samej nazwie)
+CO WGRAĆ (2026-12-25: Wieża straży Wilczego Wąwozu v04, zastępuje model o tej samej nazwie)
 
 Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
   world_gorge_tower_01.glb        Wieża straży (Wilczy Wąwóz, droga z miasta do Mrocznej Puszczy): wolno stojąca wieża z ogniem
                                   sygnałowym, kamienna brama z gankiem i czatownią, schody na szczyt, izba straży, posterunek
-                                  z koniem u stóp; 29 137 trójkątów, 58 siatek (największa 2 408)
+                                  z koniem u stóp, tablica z listami gończymi i ślady po bandytach;
+                                  27 654 trójkąty, 58 siatek (największa 2 160)
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowy model,
 więc kod i plik wchodzą razem.
 ----------------------------------------------------------------------------------------------------
-CO WGRAĆ (2026-12-25: Wrak Przemytników v02, zastępuje model o tej samej nazwie)
+CO WGRAĆ (2026-12-25: Wrak Przemytników v03, zastępuje model o tej samej nazwie)
 
 Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
   world_smuggler_wreck_01.glb     Wrak Przemytników (Wybrzeże Mgieł): rozdarty dziób z obozem w ładowni i smokiem na dziobnicy, rufa
                                   z kajutą kapitana, miejsce Elity w rozłupanym środku kadłuba, klif z podejściem i jaskinią;
-                                  31 759 trójkątów, 53 siatki (największa 3 492)
+                                  31 923 trójkąty, 53 siatki (największa 3 206)
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowy model,
 więc kod i plik wchodzą razem.
@@ -473,14 +474,14 @@ Potem tools/studio/sort_imports.luau w Command Bar: przeniesie model (po znaczni
 ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku zostaje dawna nora 3 z generatora na spłaszczonym pagórku.
 
 ----------------------------------------------------------------------------------------------------
-CO WGRAĆ (2026-12-23, po ocenie właściciela: Wiszący Most)
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Wiszący Most; v03 z 2026-12-25)
 
 Import 3D w Studio (poniżej 32 tys. trójkątów, siatki połączone po materiale, bez dzielenia):
-  world_hanging_bridge_01.glb   Wiszący Most v02 (skrót Mroczna Puszcza -> Spalone Pustkowia): most
+  world_hanging_bridge_01.glb   Wiszący Most v03 (skrót Mroczna Puszcza -> Spalone Pustkowia): most
                                 na linach, które w połowie przechodzą w żelazne łańcuchy, rzeźbieni
                                 strażnicy na obu brzegach, obronny plac na skalnej iglicy z drabiną
                                 z dna, na dnie lawa, kościec żmija i wrak pierwszego mostu;
-                                31 964 trójkątów, 37 siatek (zastępuje v01)
+                                31 883 trójkąty, 37 siatek (największa 3 140; zastępuje v02)
 
 Potem tools/studio/sort_imports.luau w Command Bar: przeniesie go (po znaczniku <nazwa>__ref) do
 ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku stoi most z desek i lin z gry, w tym

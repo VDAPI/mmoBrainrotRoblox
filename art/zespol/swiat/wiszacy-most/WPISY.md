@@ -1,3 +1,15 @@
+# Wpisy do plików wspólnych: swiat.wiszacy-most v03 (2026-12-25, po ocenie 87)
+
+- Wiszący odłamek (czapka blanki schowanej w iglicy, kąt 37°) usunięty.
+- Ogień ma kilka języków różnej wysokości i polana, nie jest stożkiem.
+- Mniej łańcuchów: został tylko główny, z większych i rzadszych ogniw; odciągi Pustkowi to kute pręty, poręcze to gładkie drążki,
+  łańcuch na dnie przepaści usunięty.
+
+31 883 trójkąty, 37 siatek (największa 3 140). Budować z `--teren teren_gra.txt`. Dane ustawienia bez zmian.
+Rendery: `v02_gracz.jpg` (przed), `v03_gracz.jpg`, `v03_przed_po.jpg`.
+
+---
+
 # Wpisy do plików wspólnych: swiat.wiszacy-most v02
 
 ## v02 (2026-12-25, po krytyce 79 pkt)

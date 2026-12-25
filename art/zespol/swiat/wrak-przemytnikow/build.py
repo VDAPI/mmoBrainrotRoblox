@@ -1,5 +1,8 @@
 """Wrak Przemytników (swiat.wrak-przemytnikow): the smugglers' wreck on Wybrzeże Mgieł (PLAN.md §2, §9, §10), hunting
-ground lvl 14-20 (smugglers, drowned sailors, crabs). v02 (2026-12-25; v01's script is in git, its GLB and renders here).
+ground lvl 14-20 (smugglers, drowned sailors, crabs). v03 (2026-12-25; v01's and v02's scripts are in git, their GLBs here).
+v03, after a critic's 83: the drake grows out of the ship's own stem post (a scarf joint under iron straps, carved
+leaves running from its neck along the bows), the sails hang in folds with their weight, no tall rib between the way in
+and the Elite's place, the Elite's floor one level round of planks.
 
 A smugglers' ship of ~70 studs broken on the shore. The bow lies in the beach sand, heeled to the land, its land side torn
 open from the sand to the rail (walk in over planks): the smugglers' camp in the hold, a stair to the bow deck, the leaning
@@ -14,7 +17,7 @@ Units: 1 Blender unit = 1 stud. Origin: x 0 near the break, z 0 = water surface;
 game's own (teren.json: tools/world_audit.luau's dump over the placement's scale 1.15), see sand_z().
 Blender Z up, GLB Y up (game: x, z, -y). Flat colours, one material per colour (`name.001`: a second mesh of it).
 
-    /tmp/bpyenv/bin/python build.py --ver v02 [--no-render] [--samples 24] [--shots 12345] [--pct 50]
+    /tmp/bpyenv/bin/python build.py --ver v03 [--no-render] [--samples 24] [--shots 12345] [--pct 50]
 
 build_all() also fills SOLIDS, WALKS, FLIGHTS, LADDERS: the collision that tools/kit/world_models.py writes for the game.
 """
@@ -26,6 +29,7 @@ import sys
 
 import bpy  # noqa: E402
 import bmesh
+import numpy as np
 from mathutils import Euler, Matrix, Vector
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -37,7 +41,7 @@ def arg(name, default=None):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
-VER = arg('--ver', 'v02')
+VER = arg('--ver', 'v03')
 SAMPLES = int(arg('--samples', '24'))
 RENDER = '--no-render' not in argv
 REF = 'world_smuggler_wreck_01'
@@ -329,22 +333,27 @@ def loft(mats, secs, caps=(None, None)):
 
 
 def sheet(m, grid, th=0.1, keep=None, hint=(0, 0, 1)):
-    """Two-faced cloth/net from a grid of points (rows of 3D points). keep(i, j) -> False tears a hole."""
+    """Two-faced cloth from a grid of points (rows of 3D points): the face towards `hint` stands `th` off the other, both
+    whole over the creases. keep(i, j) -> False leaves a cell out."""
     b = bm(m)
     hv = X().to_3x3() @ Vector(hint)
-    V = [[(X() @ Vector(p)) if p is not None else None for p in row] for row in grid]
+    V = [[X() @ Vector(p) for p in row] for row in grid]
+    N = [[Vector() for _ in row] for row in V]
     for i in range(len(V) - 1):
         for j in range(len(V[i]) - 1):
-            q = [V[i][j], V[i][j + 1], V[i + 1][j + 1], V[i + 1][j]]
-            if any(p is None for p in q) or (keep and not keep(i, j)):
+            n = (V[i][j + 1] - V[i + 1][j]).cross(V[i + 1][j + 1] - V[i][j])
+            for a, c in ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)):
+                N[a][c] += n
+    way = 1 if sum((n for row in N for n in row), Vector()).dot(hv) >= 0 else -1
+    F = [[p + n.normalized() * th * way for p, n in zip(r, q)] for r, q in zip(V, N)]
+    for i in range(len(V) - 1):
+        for j in range(len(V[i]) - 1):
+            if keep and not keep(i, j):
                 continue
-            nrm = (q[1] - q[0]).cross(q[3] - q[0])
-            if nrm.dot(hv) < 0:
-                q.reverse()
-                nrm = -nrm
-            off = nrm.normalized() * th
-            b.faces.new([b.verts.new(p + off) for p in q])
-            b.faces.new([b.verts.new(p) for p in reversed(q)])
+            for t in (((i, j), (i + 1, j + 1), (i, j + 1)), ((i, j), (i + 1, j), (i + 1, j + 1))):
+                t = t[::-1] if way > 0 else t
+                b.faces.new([b.verts.new(F[a][c]) for a, c in t])
+                b.faces.new([b.verts.new(V[a][c]) for a, c in reversed(t)])
 
 
 # ---------------------------------------------------------------- small props
@@ -359,7 +368,7 @@ def lantern(c, size=1.0, watts=220, rng=18, chain=0.0):
     box('metal', (x, y, z - 0.6 * s), (0.85 * s, 0.85 * s, 0.2 * s))
     for dx in (-1, 1):
         for dy in (-1, 1):
-            box('metal', (x + dx * 0.36 * s, y + dy * 0.36 * s, z), (0.09 * s, 0.09 * s, 1.0 * s))
+            box('metal', (x + dx * 0.36 * s, y + dy * 0.36 * s, z), (0.09 * s, 0.09 * s, 1.0 * s), nobottom=True)
     LIGHTS.append((tuple(P((x, y, z))), watts * s * s, rng, (1.0, 0.66, 0.34)))
 
 
@@ -640,7 +649,7 @@ def ribs(x0, x1, rr, step=2.7, bare=(), broken_side=None, gap=None):
                 um = rr.uniform(0.45, 0.85)
             if gap and gap[0] == s and gap[1] < x < gap[2]:
                 continue
-            rib(x, s, um)
+            rib(x, s, um, n=3)
         x += step
     for (bx, um0, um1) in bare:       # bare ribs standing past the planking at the break
         rib(bx, -1, um0, u0=0.0)
@@ -814,28 +823,40 @@ def walk(M, x0, x1, y0, y1, z, thick=0.6, step=3.2):
 
 
 # ---------------------------------------------------------------- cloth and nets
-def torn(m, a, b_, c, d, nu, nv, belly, seed, rag=0.35, m2=None, th=0.07):
-    """A torn sail between the edges a-b (whole, its head) and d-c (its ragged foot): strips of canvas hanging to their own
-    lengths, the cloth bellied by the vector `belly`; two-faced."""
+def torn(m, a, b_, c, d, folds, nv, belly, seed, rag=0.35, m2=None, th=0.07, depth=0.45, hanks=0, sag=0.5, rope_=True):
+    """A torn sail between the edges a-b (its head, a bolt rope along it) and d-c (its ragged foot): heavy canvas in
+    `folds` pleats that deepen from the head down, bellied by the vector `belly`; `hanks`: the head is made fast at so
+    many places only and hangs between them; two-faced."""
     rr = random.Random(seed)
     a, b_, c, d, belly = Vector(a), Vector(b_), Vector(c), Vector(d), Vector(belly)
+    nu = 2 * folds
+    n = (b_ - a).cross(d - a).normalized()
     ends = [1.0 - rag * rr.random() for _ in range(nu + 1)]
+    deep = [(1 if j % 2 else -1) * depth * rr.uniform(0.45, 1.3) for j in range(nu + 1)]
+    side = [rr.uniform(-0.25, 0.25) / nu if 0 < j < nu else 0.0 for j in range(nu + 1)]
     grid = []
     for i in range(nv + 1):
         row = []
         for j in range(nu + 1):
-            u, v = j / nu, i / nv * ends[j]
-            p = a.lerp(b_, u).lerp(d.lerp(c, u), v) + belly * math.sin(math.pi * (0.15 + 0.7 * u)) * math.sin(math.pi * v * 0.9)
+            t = i / nv
+            u, v = j / nu + side[j] * (1 + math.sin(t * 4 + seed)), t * ends[j]
+            p = a.lerp(b_, u).lerp(d.lerp(c, u), v) + belly * math.sin(math.pi * (0.12 + 0.76 * u)) * math.sin(math.pi * v * 0.85)
+            p += n * deep[j] * (0.25 + 0.75 * t) * (0.6 if j in (0, nu) else 1.0)
+            if hanks:
+                p.z -= sag * abs(math.sin(math.pi * u * hanks)) * (1 - 0.8 * t)
             row.append(p)
         grid.append(row)
-    n = (b_ - a).cross(d - a)
-    old = set()         # mended with other canvas: a few pieces, some of two cells
-    for _ in range(max(2, nu * nv // 11)):
-        i, j = rr.randrange(nv), rr.randrange(nu)
-        old |= {(i, j), (i, j + 1) if rr.random() < 0.5 else (i, j)}
+    old = set()         # mended with other canvas: a few pieces, each over a whole pleat
+    for _ in range(max(1, folds * nv // 12)):
+        i, j = rr.randrange(nv), 2 * rr.randrange(folds)
+        old |= {(i, j), (i, j + 1)}
     for mm, keep in ((m, lambda i, j: (i, j) not in old or not m2), (m2, lambda i, j: (i, j) in old)):
         if mm:
             sheet(mm, grid, th, keep=keep, hint=tuple(n))
+    if rope_:
+        for p, q in zip(grid[0][::2], grid[0][2::2]):
+            beam('lina', p, q, 0.2)
+    return grid
 
 
 def net(p0, p1, drop, sag, seed, hint=(0, -1, 0), nu=7, nv=5):
@@ -1042,7 +1063,7 @@ def stern_half():
         log('drewno', (4.6, 0, ZP - 0.5), (4.4, 0.2, ZP + 7.0), 0.55, 7, 0.45)
         splinters('sloj', (4.4, 0.2, ZP + 7.0), (0, 0, 1), 0.45, 5, 5, 1.7)
         solid(4.0, 5.2, -0.6, 0.6, ZP, ZP + 6.0)
-        torn('zagiel', (4.4, 0.6, ZP + 6.4), (4.5, 0.3, ZP + 6.0), (8.9, 5.6, ZP + 2.3), (0.8, 5.7, ZP + 2.4), 5, 4, (0, 0, -0.5), 71, 0.12, 'zagiel2')
+        torn('zagiel', (4.4, 0.6, ZP + 6.4), (4.5, 0.3, ZP + 6.0), (8.9, 5.6, ZP + 2.3), (0.8, 5.7, ZP + 2.4), 4, 4, (0, 0, -0.9), 71, 0.15, 'zagiel2', depth=0.32)
         coil((7.6, -4.4, ZP), 0.85)
         barrel((1.8, 4.2, ZP - 0.05), 0.8)
 
@@ -1089,24 +1110,58 @@ def side_walls(M, x0, x1, s, u, skip=None, step=3.0):
         x = xe
 
 
+def stem_curve(t):
+    """The stem post's middle line, t 0 (the keel's end, in the sand) .. 1 (over the rail)."""
+    pts = [(63.2, 0.0), (67.0, 0.9), (69.3, 3.4), (70.5, 6.8), (71.1, 10.2), (71.5, 13.4)]
+    k = min(len(pts) - 2, int(t * (len(pts) - 1)))
+    f = t * (len(pts) - 1) - k
+    q = [pts[max(0, min(len(pts) - 1, k + i))] for i in (-1, 0, 1, 2)]
+    return tuple(0.5 * (2 * q[1][i] + (q[2][i] - q[0][i]) * f + (2 * q[0][i] - 5 * q[1][i] + 4 * q[2][i] - q[3][i]) * f * f
+                        + (3 * q[1][i] - q[0][i] - 3 * q[2][i] + q[3][i]) * f ** 3) for i in (0, 1))
+
+
 def figurehead():
-    """The sea drake under the snapped bowsprit: a carved neck rearing off the stem, a horned head with open jaws, the
-    gilding left in the grooves."""
-    from rzezba import Shape, chain, cone, ball, smin, cut
-    neck = [(68.0, 0, -0.6), (69.4, 0, 3.0), (70.8, 0, 6.6), (71.9, 0, 10.2), (71.6, 0, 13.6), (72.6, 0, 16.2)]
+    """The sea drake, one body with the ship: the keel sweeps up into the stem post, the drake's neck is scarfed to its
+    face (a long slanting joint under three iron straps, two wedges through it), square and as wide as the post at its foot,
+    rounding as it climbs; carved leaves spring from the neck and run along both bows."""
+    from rzezba import Shape, chain, cone, ball, smin, cut, slab
+    # the post: a baulk 1.3 wide from the keel up to the rail; the upper third of its face is cut away for the scarf
+    secs = []
+    for k in range(13):
+        t = k / 12
+        x, z = stem_curve(t)
+        x2, z2 = stem_curve(min(1, t + 0.02))
+        x1, z1 = stem_curve(max(0, t - 0.02))
+        d = Vector((x2 - x1, 0, z2 - z1)).normalized()
+        f = Vector((d.z, 0, -d.x))                      # forwards, square to the post
+        fore = 0.95 - 1.35 * max(0.0, (t - 0.42) / 0.58)
+        p = Vector((x, 0, z))
+        secs.append([p - f * 1.0 + Vector((0, -0.65, 0)), p + f * fore + Vector((0, -0.55, 0)), p + f * fore + Vector((0, 0.55, 0)), p - f * 1.0 + Vector((0, 0.65, 0))])
+    loft(['belki'] * 4, secs, caps=('belki', 'belki'))
+    neck = [(71.0, 0, 6.0), (71.6, 0, 8.6), (72.3, 0, 11.4), (72.5, 0, 14.0), (72.2, 0, 16.3), (73.0, 0, 18.4)]
+    rad = [0.3, 0.55, 0.85, 1.02, 0.98, 1.05]
+    H = 2.1                                             # (the head: v02's, so much higher)
 
     def fn(P):
-        d = chain(P, neck, [0.45, 0.75, 1.05, 1.2, 1.0, 1.05], 0.6)
-        d = smin(d, cone(P, (72.4, 0, 16.6), (76.6, 0, 15.9), 1.15, 0.5), 0.5)
-        d = smin(d, cone(P, (72.6, 0, 15.6), (75.9, 0, 13.5), 0.75, 0.32), 0.35)
+        d = chain(P, neck, rad, 0.6)
+        # its foot is a squared baulk, the post's own width, tapering down the scarf
+        Q = P - np.array((71.55, 0, 8.6))
+        c, s_ = math.cos(0.22), math.sin(0.22)
+        Q = np.stack([Q[..., 0] * c - Q[..., 2] * s_, Q[..., 1], Q[..., 0] * s_ + Q[..., 2] * c], -1)
+        w = np.clip((Q[..., 2] + 3.6) / 6.0, 0.12, 1.0)
+        foot = slab(np.stack([Q[..., 0] + 0.35 * (1 - w), Q[..., 1], Q[..., 2]], -1) / np.stack([0.35 + 0.65 * w, np.ones_like(w), np.ones_like(w)], -1),
+                    (0.95, 0.66, 3.5), 0.1) * 0.6
+        d = smin(d, foot, 0.45)
+        d = smin(d, cone(P, (72.8, 0, 16.6 + H), (77.0, 0, 15.9 + H), 1.15, 0.5), 0.5)
+        d = smin(d, cone(P, (73.0, 0, 15.6 + H), (76.3, 0, 13.5 + H), 0.75, 0.32), 0.35)
         for s in (-1, 1):
-            d = smin(d, cone(P, (73.0, s * 0.75, 17.4), (75.0, s * 0.5, 17.0), 0.42, 0.2), 0.25)      # the brow
-            d = smin(d, chain(P, [(72.3, s * 0.7, 17.2), (70.4, s * 1.35, 18.6), (68.3, s * 1.5, 18.5)], [0.42, 0.28, 0.08]), 0.2)
-            d = smin(d, chain(P, [(72.2, s * 0.9, 15.6), (70.6, s * 1.7, 15.8), (69.4, s * 1.9, 16.6)], [0.4, 0.22, 0.07]), 0.2)
-            d = cut(d, ball(P, (74.1, s * 0.95, 16.75), 0.3), 0.08)
-            d = cut(d, ball(P, (76.7, s * 0.4, 16.3), 0.18), 0.06)
+            d = smin(d, cone(P, (73.4, s * 0.75, 17.4 + H), (75.4, s * 0.5, 17.0 + H), 0.42, 0.2), 0.25)      # the brow
+            d = smin(d, chain(P, [(72.7, s * 0.7, 17.2 + H), (70.8, s * 1.35, 18.6 + H), (68.7, s * 1.5, 18.5 + H)], [0.42, 0.28, 0.08]), 0.2)
+            d = smin(d, chain(P, [(72.6, s * 0.9, 15.6 + H), (71.0, s * 1.7, 15.8 + H), (69.8, s * 1.9, 16.6 + H)], [0.4, 0.22, 0.07]), 0.2)
+            d = cut(d, ball(P, (74.5, s * 0.95, 16.75 + H), 0.3), 0.08)
+            d = cut(d, ball(P, (77.1, s * 0.4, 16.3 + H), 0.18), 0.06)
         return d
-    sh = Shape(fn, (66.8, -2.6, -1.4), (77.6, 2.6, 19.6), 0.24, 1000)
+    sh = Shape(fn, (67.4, -2.6, 4.2), (78.0, 2.6, 21.8), 0.22, 1050)
     b = bm('rzezba')
     vs = [b.verts.new(X() @ Vector(p)) for p in sh.v]
     for f in sh.f:
@@ -1115,22 +1170,63 @@ def figurehead():
         except ValueError:
             pass
     for s in (-1, 1):
-        ell('rdza', (74.1, s * 0.74, 16.72), (0.2, 0.16, 0.16), 6, 4)
+        ell('rdza', (74.5, s * 0.74, 16.72 + H), (0.2, 0.16, 0.16), 6, 4)
         for k in range(4):      # teeth, upper and lower
-            x = 74.2 + k * 0.62
-            cyl('pakla', (x, s * (0.6 - 0.07 * k), 15.86 - 0.08 * k), 0.13, 0.66, 4, 0.0, (math.pi, 0, 0))
+            x = 74.6 + k * 0.62
+            cyl('pakla', (x, s * (0.6 - 0.07 * k), 15.86 - 0.08 * k + H), 0.13, 0.66, 4, 0.0, (math.pi, 0, 0))
             if k < 3:
-                cyl('pakla', (x - 0.1, s * (0.42 - 0.05 * k), 14.85 - 0.38 * k), 0.12, 0.5, 4, 0.0)
-    # the crest down the neck, gilded bands round it, the carved boards that hold it to the bow
-    for k, (x, z, h) in enumerate(((71.5, 16.6, 1.5), (70.5, 14.6, 1.7), (70.6, 12.4, 1.6), (70.6, 10.2, 1.3))):
+                cyl('pakla', (x - 0.1, s * (0.42 - 0.05 * k), 14.85 - 0.38 * k + H), 0.12, 0.5, 4, 0.0)
+    # the crest down the neck runs out into the post's own top; the throat's carved plates, each lapping the one below
+    for k, (x, z, h) in enumerate(((72.1, 18.8, 1.5), (71.3, 16.8, 1.7), (71.4, 14.6, 1.6), (71.3, 12.6, 1.2))):
         hull('rzezba2', [(x, sy * 0.16, z + dz) for sy in (-1, 1) for dz in (-0.7, 0.5)] + [(x - h, 0, z + 0.75), (x + 0.7, 0, z), (x + 0.6, 0, z - 0.6)])
-    for (x, z, r, tilt) in ((71.65, 8.9, 1.33, 0.25), (72.0, 11.6, 1.22, -0.05)):
-        cyl('zloto', (x, 0, z - 0.15), r, 0.34, 10, rot=(0, tilt, 0))
+    for k in range(4):
+        z = 12.8 + k * 1.28
+        i = max(j for j in range(5) if neck[j][2] <= z)
+        t = (z - neck[i][2]) / (neck[i + 1][2] - neck[i][2])
+        x, r = neck[i][0] + (neck[i + 1][0] - neck[i][0]) * t, rad[i] + (rad[i + 1] - rad[i]) * t
+        r = max(r, 0.72)
+        w = 0.5 + 0.4 * r
+        # one broad scute: its top tucked into the throat, its lower edge standing off it
+        hull('rzezba2', [(x + r * 0.45, sy * w, z + 1.15) for sy in (-1, 1)] + [(x + r * 0.5, sy * w, z) for sy in (-1, 1)] +
+             [(x + r * 0.98, sy * w * 0.45, z + 1.15) for sy in (-1, 1)] + [(x + r + 0.3, sy * w * 0.55, z) for sy in (-1, 1)])
+    # the scarf's straps round post and neck, the wedges driven through the joint
+    for z, xa, xb, w in ((7.2, 69.35, 71.85, 0.76), (9.5, 69.9, 72.62, 0.84)):
+        M = mtx(((xa + xb) / 2, 0, z), (0, 0.2, 0))
+        with frame(M):
+            h = (xb - xa) / 2
+            for sy in (-1, 1):
+                boxr('metal', -h, h, sy * w - 0.09, sy * w + 0.09, -0.24, 0.24)
+                for x in (-h * 0.6, 0.0, h * 0.6):
+                    box('metal', (x, sy * (w + 0.12), 0), (0.24, 0.14, 0.24), (0, math.pi / 4, 0))
+            boxr('metal', h - 0.09, h + 0.09, -w - 0.09, w + 0.09, -0.24, 0.24)
+    for z, x in ((8.35, 71.05), (10.9, 71.65)):
+        box('sloj', (x, 0, z), (0.5, 1.75, 0.34), (0, 0.55, 0))
+    with frame(mtx((72.32, 0, 12.1), (0, 0.06, 0))):     # the gilt collar where the baulk becomes the neck
+        cyl('zloto', (0, 0, -0.2), 1.2, 0.42, 10)
+    # carved leaves: from the neck's sides back along the bows, lying on the planks, their ends curled
     for s in (-1, 1):
-        for k in range(3):
-            p = [sec(69.6, 0.93 + 0.03 * k, s), sec(65.0 - k * 0.8, 0.95 + 0.02 * k, s)]
-            hull('rzezba2', [p[0] + Vector((0.2, s * 0.0, 0)), p[0] + Vector((0.2, s * 0.5, 0.0)), p[0] + Vector((0.2, s * 0.2, 0.8)),
-                             p[1] + Vector((0, s * 0.02, 0)), p[1] + Vector((0, s * 0.42, 0.15)), p[1] + Vector((0, s * 0.02, 0.75))])
+        for (xe, ua, ub, za, wide) in ((61.6, 0.985, 0.94, 11.6, 1.15), (64.4, 0.9, 0.8, 9.2, 0.85)):
+            secs = []
+            for k in range(8):
+                t = k / 7
+                x = 71.7 - (71.7 - xe) * t - (0.35 if za < 10 else 0.0) * (1 - t)
+                if x > 69.4:                            # still on the post
+                    p, nn = Vector((x, s * 0.62, za + 0.35 * t)), Vector((0, s, 0))
+                else:
+                    u = ua + (ub - ua) * (t - 0.2) / 0.8
+                    p, nn = sec(x, u, s), nrm(x, u, s)
+                up = nn.cross(Vector((s, 0, 0))).normalized()
+                up = up if up.z > 0 else -up
+                w = wide * (0.62 + 0.55 * math.sin(math.pi * min(1.0, t * 1.25))) * (1 - 0.72 * t * t)
+                o = nn * 0.1
+                secs.append([p + o - nn * 0.35 - up * w * 0.5, p + o + nn * 0.32 - up * w * 0.42, p + o + nn * 0.62 + up * w * 0.05,
+                             p + o + nn * 0.3 + up * w * 0.6, p + o - nn * 0.35 + up * w * 0.62])
+            loft(['rzezba', 'rzezba', 'rzezba2', 'rzezba2', 'rzezba2'], secs, caps=('rzezba', 'rzezba'))
+            p, nn = sec(xe, ub, s), nrm(xe, ub, s)      # the curl
+            q = nn.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+            with frame(Matrix.Translation(p + nn * -0.05) @ q):
+                cyl('rzezba', (0, 0, 0), wide * 0.62, 0.6, 8, wide * 0.5)
+                cyl('zloto', (0, 0, 0.55), wide * 0.26, 0.2, 6, wide * 0.18)
 
 
 def bow_half():
@@ -1143,10 +1239,6 @@ def bow_half():
         gunwale(39.5, SL - 1.2, 1)
         gunwale(41.0, BREACH[0] + 1.0, -1)
         gunwale(BREACH[1] - 1.0, SL - 1.2, -1)
-        secs = []
-        for x, z in ((SL - 2.5, ZK(SL - 2.5)), (SL + 0.4, ZK(SL) + 2.0), (SL + 1.0, ZG(SL) + 0.6)):
-            secs.append([(x - 0.6, -0.5, z), (x + 0.6, -0.5, z), (x + 0.6, 0.5, z), (x - 0.6, 0.5, z)])
-        loft(['belki'] * 4, secs, caps=('belki', 'belki'))
         log('drewno', (SL - 7.5, 0, ZG(SL) - 1.2), (SL - 1.6, 0, ZG(SL) + 1.1), 0.6, 7, 0.52)
         splinters('sloj', (SL - 1.6, 0, ZG(SL) + 1.1), (1, 0, 0.4), 0.5, 5, 15, 1.8)
         figurehead()
@@ -1192,10 +1284,13 @@ def bow_half():
         stay = Vector((69.4, 0, ZG(SL) + 0.6))
         head = Vector((54.9, -1.2, mz + 16.2))
         beam('lina', tuple(head), tuple(stay), 0.13)
-        torn('zagiel', tuple(head.lerp(stay, 0.12)), tuple(head.lerp(stay, 0.9)), (66.5, -2.6, ZG(66) + 0.9), (58.0, -3.4, mz + 6.0), 7, 5,
-             (0.2, -1.6, 0.0), 83, 0.3, 'zagiel2')
-        cat = sec(SL - 6.0, 1.0, -1) + Vector((0, -0.6, 0.2))
-        beam('belki', tuple(cat + Vector((0, 2.0, 0))), tuple(cat + Vector((0, -0.8, 0))), 0.5)
+        torn('zagiel', tuple(head.lerp(stay, 0.12)), tuple(head.lerp(stay, 0.9)), (66.3, -2.2, ZG(66) + 0.5), (57.4, -2.6, mz + 3.6), 7, 5,
+             (0.1, -2.6, -0.4), 83, 0.34, 'zagiel2', depth=0.62, hanks=5, sag=0.55)
+        # its foot fallen in a heap over the bow deck
+        for k, (x, y, w, h) in enumerate(((59.6, -3.6, 1.7, 1.0), (61.6, -4.0, 1.5, 1.25), (63.4, -3.2, 1.3, 0.8))):
+            with local((x, y, ZG(x) - 1.4), 0.25 * (k - 1)):
+                hull('zagiel2' if k == 1 else 'zagiel', [(sx * w, sy * 0.85, 0.0) for sx in (-1, 1) for sy in (-1, 1)] +
+                     [(sx * w * 0.8 + 0.2, 0.25 * sx - 0.1, h * (0.75 + 0.25 * sx)) for sx in (-1, 1)] + [(0.1, -0.55, h * 0.8), (-0.3, 0.6, h * 0.55)])
         # the smugglers' camp in the hold: hammocks, the chart table, stools, the stacked contraband
         hammock((58.8, 0.5 - half_at(58.8, 7.0), 7.0), (65.0, 0.5 - half_at(65.0, 7.0), 7.0))
         hammock((58.8, half_at(58.8, 7.2) - 0.5, 7.2), (65.0, half_at(65.0, 7.2) - 0.5, 7.2), 'jedwab2')
@@ -1274,14 +1369,12 @@ def gap_and_beach():
                 e = rr.uniform(-0.5, 0.3)
                 beam(rr.choice(('stare', 'deski')), bot + side * off + d.normalized() * e, top + side * off, 0.25, 1.15)
             FLIGHTS.append((tuple(bot), tuple(top), 1.24 * n))
-        # the anchor on its side in the sand, one fluke dug in, its chain up to the bow
-        cat = world(MB, tuple(sec(SL - 6.0, 1.0, -1) + Vector((0, -1.4, 0.0))))
+        # the anchor on its side in the sand, one fluke dug in, a parted length of its chain running into the sand
         ax_, ay_ = 19.0, -23.4
         anc = Vector(on_sand(ax_, ay_, 0.1))
-        n = 12
+        n = 6
         for k in range(n):
-            p, q = (cat.lerp(anc, t) - Vector((0, 0, 4.4 * math.sin(math.pi * t))) for t in (k / n, (k + 1) / n))
-            p.z, q.z = max(p.z, sand_z(p.x, p.y) + 0.12), max(q.z, sand_z(q.x, q.y) + 0.12)
+            p, q = (Vector(on_sand(anc.x + 7.5 * t, anc.y - 1.6 * math.sin(t * 5.0) - 1.0 * t, 0.14 - 0.3 * t * t)) for t in (k / n, (k + 1) / n))
             beam('rdza', p, q, 0.2 if k % 2 else 0.42, 0.42 if k % 2 else 0.2)
         with local(tuple(anc), 3.6, 0.95, ry=math.pi / 2 - 0.05):
             with local((0, 0, 0), 0.45):
@@ -1316,7 +1409,7 @@ def gap_and_beach():
                 sack((x, y, z - 0.1), rz, 1.0, kw['m'])
             else:
                 chest((x, y, z - 0.1), rz, open_=False)
-        for k in range(6):
+        for k in range(3):
             x, y = bow_xy(rr.uniform(40, 56), rr.uniform(-17, -13.5))
             bottle(on_sand(x, y, 0.15), 0.9, rr.choice(('butelka', 'butelka2')), rot=(math.pi / 2, 0, rr.uniform(0, 6)))
     with group('maszt'):
@@ -1336,12 +1429,29 @@ def gap_and_beach():
         q0, q1 = Vector(on_sand(*bow_xy(58.8, -11.2), 0.35)), Vector(on_sand(*bow_xy(69.0, -7.2), 0.35))
         e = (q1 - q0).normalized()
         spar('belki', q0 - e * 1.2, q1 + e * 1.6, 0.4, 0.3, (51, 53), 7, body=False)
-        torn('zagiel', p0, p1, q1 + Vector((0, 0, 0.25)), q0 + Vector((0, 0, 0.25)), 7, 5, (0, 0, -1.3), 91, 0.1, 'zagiel2')
+        top = torn('zagiel', p0, p1, q1 + Vector((0, 0, 0.35)), q0 + Vector((0, 0, 0.35)), 6, 5, (0, 0, -3.4), 91, 0.0, 'zagiel2', depth=0.85, hanks=3, sag=0.9)
+        # past the yard the rest of it lies heaped on the sand in the same folds
+        out_ = Vector((e.y, -e.x, 0))
+        out_ = out_ if out_.dot(q0 - p0) > 0 else -out_
+        rr2 = random.Random(92)
+        foot = top[-1]
+        for j in range(0, len(foot) - 2, 2):
+            pa, pm, pb = foot[j], foot[j + 1], foot[j + 2]
+            w, h = rr2.uniform(1.7, 2.7), rr2.uniform(0.75, 1.15)
+            pts = []
+            for p, f, g in ((pa, 0.8, 0.45), (pm, 1.0, 1.0), (pb, 0.75, 0.4)):
+                for t, zz in ((-0.1, 0.9), (0.5, 1.0), (0.85, 0.5), (1.0, 0.04)):
+                    q = Vector((p.x, p.y, 0)) + out_ * w * f * t + e * (0.35 if p is pb else -0.35 if p is pa else 0)
+                    pts.append((q.x, q.y, sand_z(q.x, q.y) + h * zz * g))
+                q = Vector((p.x, p.y, 0))
+                pts.append((q.x, q.y, sand_z(q.x, q.y) - 0.1))
+            hull('zagiel2' if j == 4 else 'zagiel', pts)
 
 
 # ================================================================ the Elite's place: the hull's burst middle
 DEN = (-19.0, -31.0)        # Data/WorldModels camp.elite
 DEN_R = 18.0                # its free circle (20.7 studs in the game)
+DEN_Z = 3.14                # its floor, level: a hand over the sand's 3
 DEN_A = -21.0               # the keel's bearing: open towards the plaza
 
 
@@ -1360,22 +1470,26 @@ def burst_hold():
     rr = random.Random(43)
     F = den_frame()
     with group('zebra'), frame(F):
-        # the bottom planks, side by side along the keel, the sand drifted over them in patches
-        def bare(u, v):
-            return math.sin(u * 0.33 + 1.1) * math.sin(v * 0.29 + 0.4) + 0.55 * math.sin(u * 0.17 - v * 0.41 + 2.0) < 0.28
-        for k in range(27):
-            v = -16.9 + k * 1.3
-            half = math.sqrt(max(0.0, 17.6 ** 2 - v * v))
-            u = -min(half, 16.0) + rr.uniform(0, 1.5)
-            while u < min(half, 16.0) - 2.0:
-                e = min(u + rr.uniform(5.0, 11.0), half + rr.uniform(-1.5, 0.5))
-                if e - u > 2.0 and bare((u + e) / 2, v):
-                    zz = max(den_z(u + 0.4, v), den_z(e - 0.4, v), den_z((u + e) / 2, v))
-                    if zz - min(den_z(u, v), den_z(e, v)) < 0.35:
-                        with local(((u + e) / 2, v, zz), rr.uniform(-0.012, 0.012)):
-                            boxr(('stare2', 'stare', 'kadlub2', 'stare2', 'stare')[(k * 3 + int(e)) % 5], -(e - u) / 2, (e - u) / 2, -0.61, 0.61, -0.5,
-                                 rr.uniform(0.08, 0.2), nobottom=True)
-                u = e + rr.uniform(0.1, 0.5)
+        # the hull's bottom, laid flat by the sea: one level round of planks at DEN_Z, side by side along the keel, a dark
+        # keelson through its middle and dark strakes at its rim (no collision: the pad under it is level, a hand lower)
+        R_ = 16.6
+        for k in range(23):
+            v = -14.3 + k * 1.3
+            half = math.sqrt(max(0.0, R_ ** 2 - (abs(v) + 0.65) ** 2))
+            mid = k == 11
+            u, j = -half - (0.0 if mid else rr.uniform(-0.2, 0.6)), 0
+            end = half + (0.0 if mid else rr.uniform(-0.2, 0.6))
+            while u < end - 0.2:
+                e = end if mid else u + rr.uniform(6.0, 11.0)
+                e = end if end - e < 3.5 else e
+                boxr('kadlub2' if mid else ('stare', 'deski', 'stare', 'stare2', 'deski')[(k * 3 + j * 2) % 5], u + 0.04, e - 0.04, v - 0.61, v + 0.61,
+                     DEN_Z - 0.5, DEN_Z - (0.0 if mid else rr.uniform(0.0, 0.03)), nobottom=True)
+                u, j = e, j + 1
+        n = 20
+        for k in range(n):
+            a0, a1 = math.tau * k / n + 0.015, math.tau * (k + 1) / n - 0.015
+            low = min(den_z(17.6 * math.cos(q), 17.6 * math.sin(q)) for q in (a0, a1)) - 0.35
+            hull('kadlub2', [(r * math.cos(q), r * math.sin(q), z) for q in (a0, a1) for r in (16.3, 17.5) for z in (min(low, DEN_Z - 0.5), DEN_Z + 0.06)])
         # the ribs
         for s in (-1, 1):
             hs = ((9.0, 12.5, 14.0, 11.0, 13.0, 7.5, 4.0) if s > 0 else (8.0, 10.5, 7.0, 11.5, 9.0, 5.5, 3.2))
@@ -1430,7 +1544,13 @@ def burst_hold():
             solid(-17.9, -16.9, s * 7.1 - 0.5, s * 7.1 + 0.5, z, z + 8)
             log('belki', (-26.0, s * 7.4, g(-26.0, s * 7.4) - 0.8), (-26.2, s * 7.6, z + 7.2), 0.4, 7, 0.34)
             rope((-17.5, s * 7.3, z + 9.2), (-15.9, s * 11.0, den_z(-17.4, s * 11.0)), -0.05, 0.14)
-        torn('zagiel', (-26.4, -7.9, z + 7.3), (-26.4, 7.9, z + 7.3), (-16.2, 8.4, z + 9.2), (-16.2, -8.4, z + 9.2), 8, 5, (0, 0, -1.2), 97, 0.12, 'plachta', 0.1)
+        torn('zagiel', (-26.4, -7.9, z + 7.3), (-26.4, 7.9, z + 7.3), (-16.2, 8.4, z + 9.2), (-16.2, -8.4, z + 9.2), 7, 5, (0, 0, -1.9), 97, 0.0, 'plachta', 0.1, depth=0.42)
+        rr3, val = random.Random(98), []
+        for i, h in enumerate((0.0, 0.9, 1.9)):
+            val.append([(-16.2 + (0.3 if j % 2 else -0.22) * (0.4 + 0.5 * i), -8.4 + 16.8 * j / 14,
+                         z + 9.2 - h * (1.25 if j in (0, 1, 13, 14) else 0.8) - (rr3.uniform(0, 0.5) if i == 2 else 0)) for j in range(15)])
+        sheet('zagiel', val, 0.08, hint=(1, 0, 0))
+        beam('belki', (-16.2, -8.6, z + 9.25), (-16.2, 8.6, z + 9.25), 0.34)
         # the captain's seat: a carved chair of the ship's timbers on a step of planks
         with local((-21.0, 0, z), 0.0):
             boxr('stare', -2.6, 2.6, -3.2, 3.2, -0.5, 0.55)
@@ -1823,20 +1943,33 @@ def way_in():
     the torn side, the smugglers' boats drawn up at the plaza's edge."""
     rr = random.Random(81)
     with group('wejscie'):
-        for s, cx, cy in ((-1, 16.5, -61.5), (1, 46.0, -58.0)):
+        # (both tall ones on the right of the way, clear of the sight of the wreck and the Elite's place; on the left a
+        # rib sawn off knee high carries the other lantern)
+        for s, cx, cy, turn, tall in ((1, 47.0, -59.0, 0.0, 1.0), (1, 54.5, -55.0, 0.5, 0.74)):
             z = sand_z(cx, cy)
-            pts = [(cx - s * 0.6, cy, z - 1.0), (cx + s * 0.6, cy, z + 2.6), (cx + s * 1.0, cy, z + 6.0), (cx + s * 0.4, cy, z + 9.4), (cx - s * 1.2, cy, z + 12.2 + s)]
-            for i, (p, q) in enumerate(zip(pts, pts[1:])):
-                t = 1.5 - 0.2 * i
-                beam('kadlub2', p, Vector(q) + (Vector(q) - Vector(p)).normalized() * 0.2, t, t * 0.8)
-            splinters('sloj', pts[-1], (-s * 0.4, 0, 1), 0.45, 4, 640 + s, 1.5)
-            SOLIDS.append(('cyl', cx + s * 0.3, cy, 0.9, 0.9, 0.0, round(z - 1, 2), round(z + 6, 2)))
-            for k in range(5):
-                a = k * math.tau / 5
-                rock('skala' if k % 2 else 'skala2', (cx + 1.5 * math.cos(a), cy + 1.3 * math.sin(a), z), (1.0, 0.85, 0.9), 660 + k + s, 8, flat=0.7)
-            box('metal', (cx + s * 0.95, cy - 0.7, z + 5.5), (0.25, 0.9, 0.25))
-            lantern((cx + s * 0.95, cy - 1.05, z + 4.75), 0.9, 260, 22)
-            torn('jedwab3', (cx + s * 0.95, cy + 0.42, z + 7.2), (cx + s * 0.1, cy + 0.42, z + 10.0), (cx - s * 2.9, cy + 0.9, z + 6.6), (cx - s * 1.4, cy + 0.9, z + 3.9), 3, 3, (0, 0.6, 0), 670 + s, 0.4)
+            with local((cx, cy, z), turn):
+                pts = [(-0.6, 0, -1.0), (0.6, 0, 2.6), (1.0, 0, 6.0), (0.4, 0, 9.4), (-1.2, 0, 13.2)]
+                pts = [(x, y, zz * tall if zz > 0 else zz) for x, y, zz in pts]
+                for i, (p, q) in enumerate(zip(pts, pts[1:])):
+                    t = 1.5 - 0.2 * i
+                    beam('kadlub2', p, Vector(q) + (Vector(q) - Vector(p)).normalized() * 0.2, t, t * 0.8)
+                splinters('sloj', pts[-1], (-0.4, 0, 1), 0.45, 4, 641 + int(cx), 1.5)
+                for k in range(5):
+                    a = k * math.tau / 5
+                    rock('skala' if k % 2 else 'skala2', (1.5 * math.cos(a), 1.3 * math.sin(a), 0), (1.0, 0.85, 0.9), 661 + k + int(cx), 8, flat=0.7)
+                if tall == 1.0:
+                    box('metal', (0.95, -0.7, 5.5), (0.25, 0.9, 0.25))
+                    lantern((0.95, -1.05, 4.75), 0.9, 260, 22)
+                    torn('jedwab3', (0.95, 0.42, 7.4), (0.1, 0.42, 10.6), (-3.4, 0.9, 6.4), (-1.9, 0.9, 3.4), 3, 4, (0, 0.8, 0), 671, 0.3, depth=0.3, rope_=False)
+            SOLIDS.append(('cyl', cx + 0.3, cy, 0.9, 0.9, 0.0, round(z - 1, 2), round(z + 6, 2)))
+        cx, cy = 14.5, -62.5
+        z = sand_z(cx, cy)
+        beam('kadlub2', (cx, cy, z - 1.0), (cx - 0.25, cy, z + 2.5), 1.5, 1.2)
+        for k in range(5):
+            a = k * math.tau / 5
+            rock('skala' if k % 2 else 'skala2', (cx + 1.5 * math.cos(a), cy + 1.3 * math.sin(a), z), (1.0, 0.85, 0.8), 655 + k, 8, flat=0.7)
+        on_top((cx - 0.25, cy, z + 2.45), 0.9, 260, 22)
+        SOLIDS.append(('cyl', cx, cy, 0.9, 0.9, 0.0, round(z - 1, 2), round(z + 3.6, 2)))
         # the board walk
         a, b_ = Vector((31.0, -61.0, 0)), Vector((*bow_xy(49.5, -14.0), 0))
         c1 = Vector((27.0, -40.0, 0))
@@ -1896,7 +2029,8 @@ def build_all():
     tide_pools()
     way_in()
     hull_solids()
-
+    from zbedne import cull
+    print('CULLED', cull(BM.values(), sand_z), 'triangles nobody sees')
 
 
 # ---------------------------------------------------------------- materials, objects, export

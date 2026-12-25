@@ -1,4 +1,9 @@
-"""Wieza strazy Wilczego Wawozu v03 (swiat.wieza-wawozu): the city guard's watchtower and gate in the Wolf Gorge.
+"""Wieza strazy Wilczego Wawozu v04 (swiat.wieza-wawozu): the city guard's watchtower and gate in the Wolf Gorge.
+
+v04 (after a critic's 85): the bastion's banner hangs clear of the cliff, turf lies on the rock's own ledges (v03: slabs
+of it stood out in the air), two unlike shields on the timber stair instead of five of a kind, and the road's bandits are
+felt: arrows in the wall, the doors and the awning's post, a board of wanted men, slanted stakes by the road, a heap of
+what the guard took from them.
 
 v03 (after the critics' 76 on v02, whose tower stood on the left inside the cliff, with its face to a rock): the tower
 stands free on the gorge's wide right side and is seen whole from the road; the gate closes the narrow left side with
@@ -15,7 +20,7 @@ split in parts under 5000 triangles), named wieza_<material>. Passage 17.6 wide,
 
     /tmp/bpyenv/bin/python build.py [--no-render] [--samples 24] [--shots 1234] [--size 1.0]
 
-Writes v03.glb and v03_1..4.png. The ground (teren.json, the game's own relief round the place), the road and the red
+Writes v04.glb and v04_1..4.png. The ground (teren.json, the game's own relief round the place), the road and the red
 figures are render-only.
 """
 import json
@@ -38,7 +43,7 @@ def arg(name, default=None):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-VER = 'v03'
+VER = 'v04'
 SAMPLES = int(arg('--samples', '24'))
 RENDER = '--no-render' not in argv
 
@@ -202,15 +207,17 @@ def crag(pts, z0, z1, seed, top=0.72, m='skala'):
             for t, e in ((0.0, 1.0), (rr.uniform(0.5, 0.75), 0.97), (1.0 - rr.uniform(0, 0.16), top)):
                 out.append((c[0] + (x - c[0]) * e + lean[0] * t, c[1] + (y - c[1]) * e + lean[1] * t, z0 + (h - z0) * t))
         hull(mat, out)
+        return out[2::3]
     other = 'skala2' if m == 'skala' else 'skala'
     pillar(m, (cx, cy), 0.8, z1, rr.uniform(-0.15, 0.15))
     for i, (x, y) in enumerate(pts):
         h = z0 + (z1 - z0) * rr.uniform(0.55, 0.93)
         c = (cx + (x - cx) * 0.52, cy + (y - cy) * 0.52)
-        pillar(other if i % 2 else m, c, 0.46, h, rr.uniform(-0.6, 0.6))
+        ledge = pillar(other if i % 2 else m, c, 0.46, h, rr.uniform(-0.6, 0.6))
         if i % 2 == 0:
-            hull('mech' if i else 'mech2', [(c[0] + (px - cx) * 0.27, c[1] + (py - cy) * 0.27, h + dz)
-                                            for px, py in pts for dz in (-0.9, 0.12)])
+            # turf on the ledge itself: its own corners drawn in a little, a skin over the stone
+            mx, my = sum(q[0] for q in ledge) / len(ledge), sum(q[1] for q in ledge) / len(ledge)
+            hull('mech' if i else 'mech2', [(mx + (x - mx) * 0.94, my + (y - my) * 0.94, z + dz) for x, y, z in ledge for dz in (-0.35, 0.16)])
 
 
 # ---------------------------------------------------------------- masonry
@@ -373,6 +380,32 @@ def shield(c, r, rz, tilt=0.0, emblem=False):
             prism('papier', half, 0.32, T)
             prism('sztandar', [(-x, z) for x, z in half][::-1], 0.32, T)
             hull('metal', [T @ Vector((0.3 * r * math.cos(a), -0.15, 0.3 * r * math.sin(a))) for a in [k * 1.047 for k in range(6)]] + [T @ Vector((0, -0.45, 0))])
+
+
+def buckler(c, r, rz, tilt=0.0, marks=0):
+    """A bandit's round shield of boards, facing the local -Y: an iron boss, hewn across by `marks` blows."""
+    with local(c, rz):
+        M = Matrix.Rotation(-tilt, 4, 'X')
+        ring = lambda q, y: [M @ Vector((q * math.cos(math.tau * i / 10), y, q * math.sin(math.tau * i / 10))) for i in range(10)]
+        hull('belki', ring(r, -0.08) + ring(r, 0.1))
+        for i in range(4):
+            x0, x1 = r * (-0.92 + 0.46 * i), r * (-0.92 + 0.46 * (i + 1)) - 0.05
+            zs = [math.sqrt(max(0.05, (0.92 * r) ** 2 - x * x)) for x in (x0, x1)]
+            hull('drewno' if i % 2 else 'deski', [M @ Vector((x, y, sz * z)) for x, z in zip((x0, x1), zs) for sz in (-1, 1) for y in (-0.05, -0.17)])
+        hull('metal', [M @ Vector((0.3 * r * math.cos(k * 1.047), -0.15, 0.3 * r * math.sin(k * 1.047))) for k in range(6)] + [M @ Vector((0, -0.42, 0))])
+        for k in range(marks):
+            box('szczelina', tuple(M @ Vector((0.45 * r * (1 - 2 * k), -0.17, 0.3 * r * (k - 0.4)))), (0.1, 0.05, 0.8 * r), (-tilt, 0.7 - 0.5 * k, 0))
+
+
+def arrow(tip, way, L=2.6):
+    """A bandit's arrow stuck at `tip`, its shaft going back along `way`; a pale vane."""
+    tip, w = Vector(tip), Vector(way).normalized()
+    beam('sloj', tip - w * 0.25, tip + w * L, 0.15)
+    a = w.cross(Vector((0, 0, 1))).normalized()
+    b = a.cross(w)
+    v, n = (a + b * 0.5).normalized(), (b - a * 0.5).normalized()      # (one vane: two made a small cross seen from behind)
+    q = tip + w * (L - 0.8)
+    hull('papier', [q + v * e + n * t for e in (-0.2, 0.2) for t in (-0.04, 0.04)] + [q + w * 0.75 + v * e + n * t for e in (-0.3, 0.3) for t in (-0.04, 0.04)])
 
 
 # ---------------------------------------------------------------- small things
@@ -902,7 +935,7 @@ def gate():
     wolf_head((0.0, -GY - 1.0, 21.0))
     for sx in (-1, 1):
         shield((sx * 5.4, -GY - 1.2, WALK + 0.75), 1.55, 0.0, emblem=True)
-    banner((-12.2, -GY - 1.5, 18.2), 3.4, 10.4, 0.0)
+    banner((-10.95, -GY - 1.5, 18.2), 2.7, 7.6, 0.0)
     banner((-12.4, GY + 1.5, 18.2), 3.4, 10.4, math.pi)
     wall_lantern(Face((0, TY1, 0), (1, 0, 0), (0, 1, 0)), 16.2, 8.4)
     wall_lantern(Face((0, GY + 0.6, 0), (1, 0, 0), (0, 1, 0)), -16.0, 9.4)
@@ -1077,7 +1110,7 @@ def stone_stair():
             (((31.0, -32.5), (36.5, -33.0), (37.0, -25.5), (31.0, -25.0)), 0, 17.0, 3, 'skala'),
             (((31.0, -26.5), (36.0, -27.0), (37.0, -19.5), (31.2, -19.0)), 3, 23.4, 4, 'skala2'),
             (((31.7, -20.5), (36.0, -21.0), (37.0, -13.0), (31.7, -12.0)), 6, 27.2, 5, 'skala'),
-            (((29.7, -14.5), (34.5, -14.0), (34.0, -6.0), (29.7, -7.0)), 8, 28.4, 6, 'skala2'),
+            (((29.7, -14.5), (34.5, -14.0), (34.0, -6.0), (29.7, -7.0)), 8, 26.4, 6, 'skala2'),
             (((25.8, -8.4), (31.5, -8.0), (31.0, -1.0), (25.8, -0.6)), 4, 25.6, 7, 'skala')):
         crag(pts, za, zb, seed, 0.8, m)
 
@@ -1125,9 +1158,8 @@ def timber_stair():
     x = hx0 + 0.25
     for h, t in ((2.9, 0.42), (1.5, 0.32)):
         beam('deski', (x, FY0 + 0.28, TOP + h), (x, TY0 - OVER + 0.1, TOP + h), t)
-    for a in (24.0, 20.8, 17.6, 14.4):
-        shield((a, FY0 - 0.02, z_at(a) + 2.35), 1.25, 0.0)
-    shield((11.2, FY0 + 0.0, TOP + 2.2), 1.25, 0.0)
+    shield((20.8, FY0 - 0.02, z_at(20.8) + 2.35), 1.25, 0.0)
+    buckler((11.3, FY0 - 0.04, TOP + 2.1), 1.05, 0.0)
     # the guard's posts at the stair's foot on the landing
     lantern((SX1 - 0.6, SY1 + 1.0, WALK + 0.0), 1.0)
 
@@ -1263,6 +1295,71 @@ def yard():
         boxr('belki', 14.6, 15.7, y - 0.2, y + 0.2, -0.4, 2.2)
 
 
+Z_BOARD, Z_HEAP = -0.45, -0.42      # the ground there
+
+
+def bandits():
+    """The bandits of the road through the gorge, seen by what they left and what was taken from them."""
+    # last night's arrows: in the wall's joints round the banner, the door, the awning's post, the table, the bastion
+    F = TY0 - 0.28
+    for x, z, w in ((12.0, 12.2, (0.15, -1, 0.35)), (17.1, 11.4, (-0.2, -1, 0.3)), (16.8, 15.6, (0.1, -1, 0.42)), (21.4, 10.6, (0.0, -1, 0.35))):
+        arrow((x, F, z), w)
+    for x, z, w in ((18.5, 5.7, (0.25, -1, 0.3)), (19.7, 4.1, (0.1, -1, 0.25))):
+        arrow((x, TY0 - 0.32, z), w)
+    arrow((19.55, -35.15, 5.0), (-0.5, -1, 0.3), 2.0)
+    arrow((22.4, -31.6, 2.9), (-0.4, -0.7, 1), 2.0)
+    for x, z in ((-10.0, 7.8), (-11.6, 9.0)):
+        arrow((x, -GY - 0.86, z), (0.35, -1, 0.3))
+    # the board of wanted men by the road: three likenesses, one struck through by a knife's point
+    with local((20.2, -45.6, Z_BOARD), math.radians(-14)):
+        for sx in (-1, 1):
+            boxr('belki', sx * 2.3 - 0.22, sx * 2.3 + 0.22, -0.05, 0.4, -1.0, 6.2)
+            box('k_dark', (sx * 2.3, 0.15, 0.0), (1.2, 1.2, 0.7), (0, 0, 0.3 * sx))
+        for k in range(4):
+            boxr('deski' if k % 2 else 'drewno', -2.6, 2.6, -0.2, 0.0, 2.2 + k * 0.92, 3.08 + k * 0.92)
+        hull('listwy', [(sx * 2.95, y, z) for sx in (-1, 1) for y, z in ((-0.85, 6.0), (-0.85, 6.2), (0.75, 6.0), (0.75, 6.2), (0, 6.85))])
+        for k, (x, z, t) in enumerate(((-1.55, 4.15, 0.06), (0.05, 3.95, -0.04), (1.6, 4.2, 0.05))):
+            M = mtx((x, -0.24, z), (0, t, 0))
+            raw('papier', [(a, -0.03, b) for a, b in ((-0.66, -0.98), (0.66, -0.98), (0.66, 0.98), (-0.66, 0.98))] + [(a, 0.05, b) for a, b in ((-0.66, -0.98), (0.66, -0.98), (0.66, 0.98), (-0.66, 0.98))],
+                [(0, 1, 2, 3), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], M)
+            # a hooded head and shoulders, the sum under it
+            hood = [(-0.6, -0.42), (0.6, -0.42), (0.5, -0.12), (0.3, 0.02), (0.38, 0.32), (0.3, 0.62), (0.06, 0.84), (-0.26, 0.66), (-0.38, 0.32), (-0.3, 0.02), (-0.5, -0.12)]
+            prism('listwy' if k == 1 else 'szczelina', hood, 0.05, M @ mtx((0, -0.04, 0)))
+            prism('worek', [(-0.2, 0.12), (0.0, 0.0), (0.2, 0.12), (0.22, 0.4), (0.0, 0.58), (-0.22, 0.4)], 0.05, M @ mtx((0, -0.06, 0)))
+            if k != 1:      # a cloth over the mouth; the third has one eye covered
+                prism('listwy', [(-0.2, 0.12), (0.0, -0.02), (0.2, 0.12), (0.2, 0.24), (-0.2, 0.24)], 0.05, M @ mtx((0, -0.08, 0)))
+            for e in (-0.1, 0.1):
+                q = 0.14 if k == 2 and e > 0 else 0.07
+                box('szczelina', tuple(M @ Vector((e, -0.1, 0.34))), (q, 0.05, q))
+            for j in range(1 + k):
+                box('zloto', tuple(M @ Vector((-0.2 * k + 0.4 * j, -0.06, -0.68))), (0.24, 0.06, 0.24))
+        beam('metal', (1.75, -0.25, 4.3), (1.9, -1.0, 4.7), 0.1, 0.24)
+        beam('skora', (1.9, -1.0, 4.7), (2.02, -1.55, 5.0), 0.2)
+    # stakes against riders, all leaning one way out of a log, on the road's shoulder
+    for x, y, z, rz, n in ((12.3, -33.4, 0.0, 0.1, 4),):
+        with local((x, y, z), rz):
+            cyl('kora', (-2.0, 0, 0.35), 0.52, 4.0, 7, rot=(0, math.pi / 2, 0))
+            for k in range(n):
+                a = Vector((-1.5 + k * 1.0, 0.95, -0.5))
+                b = Vector((-1.5 + k * 1.0 + 0.08 * (k % 2), -1.9, 2.75 + 0.3 * (k % 2)))
+                beam('drewno' if k % 2 else 'belki', a, b, 0.36)
+                hull('sloj', [b + Vector((e, f, g)) for e in (-0.17, 0.17) for f, g in ((-0.1, 0.14), (0.12, -0.13))] + [b + (b - a).normalized() * 0.95])
+    # taken from them: round shields, axes, a chest broken open, their mud-brown pennant on its snapped pole
+    with local((17.4, -39.4, Z_HEAP), math.radians(-14)):
+        crate((0.9, 0.6, -0.1), (2.3, 1.7, 1.6), 0.1)
+        buckler((-1.15, 0.0, 0.95), 1.15, 0.25, 0.32, 2)
+        buckler((0.75, -0.75, 0.8), 0.95, -0.2, 0.42, 1)
+        for x, t in ((-0.2, 0.18), (1.9, -0.2)):
+            beam('drewno', (x, -0.6, -0.1), (x + t, 0.35, 3.3), 0.2)
+            hull('metal', [(x + t * 0.9 + a, 0.24 + e, z) for a, z in ((-0.12, 2.75), (-0.12, 3.15), (0.42, 2.6), (0.62, 2.95), (0.5, 3.35)) for e in (-0.09, 0.09 if a < 0 else -0.05)])
+        beam('kora', (-2.2, 0.9, -0.2), (-2.5, 1.0, 5.2), 0.22)
+        for i in range(3):
+            x0, x1 = -2.45 + 0.95 * i, -2.45 + 0.95 * (i + 1)
+            y0, y1 = 1.0 + 0.16 * (i % 2), 1.0 + 0.16 * ((i + 1) % 2)
+            u0, u1, d0, d1 = 5.0 - 0.25 * i, 5.0 - 0.25 * (i + 1), 2.9 + 0.3 * i + 0.25 * (i % 2), 2.9 + 0.3 * (i + 1) + (0.9 if i == 2 else 0.25 * ((i + 1) % 2))
+            hull('listwy' if i % 2 else 'skora', [(x, y + e, z) for x, y, zz in ((x0, y0, (u0, d0)), (x1, y1, (u1, d1))) for z in zz for e in (-0.05, 0.05)])
+
+
 # ---------------------------------------------------------------- the invisible collision (tools/kit/world_models.py)
 def collision(box, ramp, cyl):
     """What the player walks on and into; the kit's own shapes."""
@@ -1324,6 +1421,9 @@ def collision(box, ramp, cyl):
         cyl((12.9, -18.6), 1.4, (-1, 3.4)), box((22.4, 24.9), (-19.6, -17.2), (-1, 2.4)),
         box((20.2, 22.4), (-20.6, -17.2), (-1, 1.2)), box((21.4, 25.0), (-16.6, -14.2), (-1, 3.4)),
         cyl((24.5, -44.0), 1.1, (-1, 4.6)), cyl((32.3, -44.6), 1.1, (-1, 4.6)),
+        # the wanted board, the stakes, the seized heap
+        box((17.5, 22.9), (-46.0, -45.0), (-1.5, 6.2), -14), box((10.3, 14.3), (-34.6, -32.4), (-1, 2.4), 6),
+        box((15.2, 19.8), (-40.4, -38.2), (-1.5, 2.2), -14),
         # behind the gate: the firewood, the bench; the bastion's rocks
         box((16.0, 20.6), (3.0, 6.2), (-1, 3.4)), box((14.4, 15.9), (3.0, 5.8), (-1, 2.5)),
         box((-19.5, -14.2), (-10.6, -5.1), (-1, 11)), box((-19.5, -14.6), (5.1, 10.0), (-1, 9)),
@@ -1462,6 +1562,9 @@ def build():
     stone_stair()
     timber_stair()
     yard()
+    bandits()
+    from zbedne import cull
+    print('CULLED', cull(BM.values()))
 
 
 def main():

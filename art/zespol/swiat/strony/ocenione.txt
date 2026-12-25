@@ -7,7 +7,7 @@ world_desert_tombs_01 --only closed:grob_sadza
 world_fisher_haven_01 --only open:przystan_stare,open:przystan_drewno,open:przystan_siec,lined:przystan_siec,double:przystan_siec,low:przystan_siec
 world_giant_statues_01 --only open:posagi_snieg,closed:posagi_skala2
 world_giants_hold_keep_01 --only low:twierdza_metal,open:twierdza_metal
-world_gorge_tower_01 --only closed:wieza_belki,lined:wieza_sztandar,lined:wieza_sztandar2
+world_gorge_tower_01 --take lined:wieza_sztandar,lined:wieza_sztandar2
 world_hanging_bridge_01 --take low:most_bazalt3,lined:most_p_krem,lined:most_p_rdza,lined:most_p_ziel
 world_harpy_rocks_01 --only open:harpie_slomka2,lined:harpie_slomka2,double:harpie_slomka2,open:harpie_oczodol,lined:harpie_oczodol
 world_heart_tree_01 --only closed:Poszycie_Pnacza
