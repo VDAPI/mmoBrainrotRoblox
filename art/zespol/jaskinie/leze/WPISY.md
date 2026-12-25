@@ -122,3 +122,31 @@ modelach**: skrzynia Brokka z wytłoczonym znakiem klanu, górą na okrągłej p
 - **Jasne pasy** nad lewymi kominami to kolumny `arch` przejścia 2–5, doświetlone lampą komina: lampa przesunięta, kolumny ciemne (`paint`).
 - Trójkąty oddały: tył wielkiego komina i dwóch prawych (przy skale), część obrzeża sadzawki, krótsze szczeliny.
 - **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** Liczby: 413 siatek, bez `fine` 335, 59 978 unikalnych trójkątów, światła ≤ 40.
+
+## Druga strona sal (R09, sale 1, 2, 4)
+- **Kominy, ściana od wejścia (`perch`)**: skalna grzęda z trzech ław zamiast `organ_02` i `organ_04`: gniazdo z trzema jajami (24 st.), osmalona skała za nim, zrzucona skóra skrzydła przewieszona przez krawędź,
+  ślady pazurów; jedna ciepła lampa. **Kominy, cypel między przejściami (`moult`)**: cała zrzucona skóra wywerny na skale, zamiast rdzawej iglicy.
+  Iglice `chimney_*` szare (`bas_m` #514C4A, `lip` #67605A), ich ciepłe lampy zdjęte; czerwień zostaje tylko od lawy.
+- **Wejście (`redoubt`)**: szaniec łowców obok przejścia do Kominów: zwęglone bale i pale, druga balista rozbita na wale, skała z czterema śladami pazurów, jedna latarnia. Cała balista większa (1,45) i na innym tle: `organ_01` za nią zdjęty.
+  Płyta w kadrze r1b była balistą, w której stała kamera; po jej przesunięciu ten sam kadr jest wolny.
+- **Grzędy (`roost`)**: pod każdym gniazdem filar z kolumn do ziemi, tylko wierzch wystaje. Drugi Box w `SOLID` na ten filar.
+- **`cull()` w `build.py`**: wyrzuca ściany, do których nie dochodzi wzrok (styki kolumn, wnętrza stosów), po odwróceniu brył na właściwą stronę (`turn_out`). Ok. 4,6 tys. trójkątów mniej bez zmiany wyglądu; działa na wszystkie modele poza płatami i `sky_*`.
+- `wheel` (złamane koło) i spiczasta tarcza były odwrócone tyłem; poprawione. `wagon_01_burnt` (plandeka) dopisany do `BOTH_SIDES` w `sort_imports.luau`.
+- **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa** (z nowym `sort_imports.luau`). `CaveShapes`, `light.json` i `Ambience` bez zmian.
+- Liczby: 412 siatek, bez `fine` 334, 59 410 unikalnych trójkątów, światła ≤ 40.
+
+## Poprawka po krytyku (R09, sala 2)
+- **`perch`**: skóra skrzydła liczona z kształtu skały (`relief()`): ok. 1/3 leży na półce, reszta zgina się na krawędzi i wisi ok. 0,5 st. od ściany, najdłuższy palec na ziemi. Płaska płyta sadzy i skała za jajami zdjęte;
+  zamiast nich całe bazaltowe kolumny (szer. ok. 4,5 st.), ciemne (`bas_d`) tylko za gniazdem.
+- **`moult`** od nowa, o 18 % większy w `place.py`: pusta skóra pęknięta wzdłuż grzbietu (ciemne wnętrze, nowy kolor `hollow`, Fabric), skręcona po stopniach skały, głowa na ziemi, lewe skrzydło złożone, prawe opadłe do ziemi.
+  Skóra leży przed Boxem w `SOLID` bez kolizji (do ok. 10 st. przed skałą).
+- **`cull()`**: w modelach wiszących (`AIR`) nie pomija już punktów niżej niż 1,5 st. pod początkiem. Dotyczyło `roost` (+24 trójkąty) i `sentinel` (+60); `hang` i `hang_02` nic nie straciły (tyle samo trójkątów co na main).
+- **`sentinel`**: ogon schodzi teraz po przodzie wieży, od biodra do końca na widoku; przedtem jego górna część chowała się w ścianie i koniec wyglądał na oderwany.
+- **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** Liczby: 413 siatek, bez `fine` 335, 59 800 unikalnych trójkątów, światła ≤ 40.
+
+## Druga poprawka po krytyku (R09, sala 2)
+- **`moult`**: skóra ma teraz cały ogon: od bioder przez szczyt skały i w dół po jej lewej stronie, coraz cieńszy, koniec leży na ziemi. Rozcięcie na grzbiecie szersze, z grubymi, wywiniętymi brzegami (rurka koloru `shell`);
+  wnętrze (`hollow` #7A6B59 zamiast #34302D) jaśniejsze i pofałdowane w poprzek. Lewe skrzydło wychodzi z barku, jak prawe, i wisi na środku skały. Skała szersza z lewej, pod ogonem.
+- **`perch`**: skóra skrzydła odsunięta o 0,4 st. od krawędzi półki: skała nie przebija już przez nią („oko”).
+- Bez przezroczystości: siatka zasłaniałaby samą siebie w złej kolejności; „papier” robią kolor, fałdy i brzegi.
+- **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** Liczby: 413 siatek, bez `fine` 335, 59 947 unikalnych trójkątów, światła ≤ 40.

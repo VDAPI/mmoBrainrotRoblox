@@ -173,6 +173,7 @@ local BOTH_SIDES: { [string]: { string } } = {
 		"cave_lair_queennest_01_eggshell",
 		"cave_lair_stash_01_shield",
 		"cave_lair_stash_01_soot",
+		"cave_lair_wagon_01_burnt",
 		"cave_lair_wagon_01_iron",
 	},
 	cave_pack_mine_01 = {

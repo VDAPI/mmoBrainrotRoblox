@@ -262,8 +262,12 @@ BOXES = {
     'cave_barrow_sledge_01': [(-11.5, -4, -1, 11, 4, 6)],
     'cave_barrow_hand_01': [(-23, 2.6, -1, 23, 6.4, 20), (-12, -2, -1, 12, 3, 18), (-21, -2.2, -1, -12, 2.6, 4.5)],
     'cave_barrow_digging_01': [(12, -3.4, -1, 21.4, 2.6, 14)],
-    # the ledges: only their long columns by the wall reach the ground
-    'cave_lair_roost_01': [(-13.5, 4.5, -34, 13.5, 12, 0)],
+    # the ledges: only their long columns by the wall and under the middle reach the ground
+    'cave_lair_roost_01': [(-13.5, 4.5, -34, 13.5, 12, 0), (-11, -8.5, -34, 11, 4.5, 0)],
+    # R09: the crag with the nest, the rock with the shed skin, the hunters' breastwork beside the clawed slab
+    'cave_lair_perch_01': [(-21, -5.2, -1, 20, 9, 14)],
+    'cave_lair_moult_01': [(-14, -5, -1, 13.5, 8, 14)],
+    'cave_lair_redoubt_01': [(-19, -2.4, -1, -4, 6, 20), (-4, -3.4, -1, 19, 3.8, 9)],
     'cave_lair_fallen_01': [(-12, -3.5, -1, 12, 5.5, 9)],
     'cave_lair_brood_01': [(-10.5, -4.5, -1, 11, 7, 7)],
     # the great fumarole: the spires, the foot of the great one before them (the pool is flat)
