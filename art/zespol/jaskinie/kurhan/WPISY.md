@@ -84,3 +84,19 @@ Zostaje `OreVeins` i życie jaskini (`Kit.life`). Mapa traci ok. 1000 klocków.
   zdjęta, fioletowa 1,4 → 0,8. Nawa wyższa i zaczyna się bliżej sali (h 40 → 47, hz 23 → 32).
 - Sala 4: ołtarz po prawej stronie głowy, misa z płomieniem na jego prawym końcu, świece na lewym. Fioletowa lampa króla z misą 1,7 → 1,1, dalej od niego.
 - Liczby: siatki 408 (bez `fine` 319), trójkąty 59 188 unikalnych. Trzeba ponownie wgrać `cave_pack_barrow_01.glb`.
+
+## Piąta poprawka (R07, sala 2 „Krąg Rytuału”, 2026-12-25)
+- `bowl`: ciemny kuty kamień (`forged`) w stopniach, trzy obręcze, dziewięć pasów i guz (`hoop`); druga lampa odsunięta spod misy (dawała płaski róż na spodzie).
+- Gra pokazuje Neon ok. trzy razy jaśniej: `#8A35F0` wychodził jako (231, 7, 255). Nowe `sign` (znaki na `menhirs*`, `drape`, `floor`; cieńsza kreska oka i pazurów)
+  i płomień misy w trzech tonach `fire_l` / `fire_m` / `fire_d`. `violet` w salach 1, 3, 4, 6 (`brazier`, `altar`, `king_02`) bez zmian. `FX` w `cave_models.py`: nazwy części.
+- `charms`: pętla z dwóch grubych pni prosto ze stropu (14 st. w skale) z palcami po stropie; w sali 2 jedna zamiast dwóch.
+- `cages`: wszystkie klatki na ziemi, jaśniejsze pręty; w sali 2 z b 236 (pod korzeniem muru) na b 119.
+- Liczby: siatki 408 (bez `fine` 321), trójkąty 59 566 unikalnych. Trzeba ponownie wgrać `cave_pack_barrow_01.glb`.
+
+## Szósta poprawka (R07 po krytyce, 2026-12-25)
+- Sala 2: `charms` z korzeniem zdjęte (zostają w salach 3 i 6). Płomień misy wyżej i większy, środkowy język jasny prawie do końca, rdzeń `fire_l` `#9A8AD8` → `#9A90E2`.
+- Wszystkie fioletowe płomienie (`flame`: `brazier`, `altar`, `king_02`; świeczki `tomb`) w tonach `fire_l` / `fire_m` / `fire_d`; `violet` i `violet_l` usunięte z palety.
+  Poświata `fire_*` w podglądzie = 3 × kolor, tak jak pokazuje gra. `altar` ma 8 siatek. Tag `fire` na części `fire_m`. Żyły głowy (`vein` `#8438E8`) bez zmian.
+- Brązowe zęby u stóp ścian to nie model: `caveview.py` podnosi brzeg siatki podłogi do połowy ściany i maluje go materiałem podłogi. Render sali zrobiony na kopii skryptu,
+  która brzeg maluje materiałem ściany (skrypt w repo bez zmian).
+- Liczby: siatki 416 (bez `fine` 331), trójkąty 59 494 unikalnych. Trzeba ponownie wgrać `cave_pack_barrow_01.glb`.
