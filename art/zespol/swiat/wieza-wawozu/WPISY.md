@@ -61,7 +61,7 @@ Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawia
 
 # Wpisy do plików wspólnych: swiat.wieza-wawozu v03 (zastępuje v02, po ocenie krytyków 76)
 
-- `v03.glb`, buduje `build.py` (v02: `build_v02.py`), ok. 29,6 tys. trójkątów, 58 siatek (największa 2408), obrys x −23,5…37,5,
+- `v03.glb`, buduje `build.py` (v02: `build_v02.py`), 29 137 trójkątów, 58 siatek (największa 2408), obrys x −23,8…37,6,
   y −45,7…13,4, wys. 55,3. Początek, kierunek i poziom jak w v02 (środek drogi pod bramą, przód −Y do miasta).
 - Skąd zarzut „bloki w ścianie wąwozu”: wieża stała po lewej w urwisku. Teraz stoi wolno po szerokiej, prawej stronie
   (x 11…26, y −13,5…1,5), a bramę po lewej zamyka baszta świadomie wpuszczona w skałę. Podgląd krytyka rysował też zły

@@ -1254,12 +1254,13 @@ def yard():
                                  (((-17.0, 0.0), (-16.9, 7.0), (-23.0, 8.0), (-23.0, 0.0)), 2, 24.0, 14, 'skala2')):
         crag(pts, za, zb, seed, 0.75, m)
     # behind the gate: firewood under the tower's north wall, a bench, a trough
-    log_stack((21.0, 4.6, 0.6), 0.0, (6, 5, 4), 3.0, 0.45)
-    for x in (18.1, 23.9):
-        boxr('belki', x - 0.2, x + 0.2, 3.2, 6.0, -0.4, 3.6)
-    boxr('deski', 15.0, 17.4, 3.6, 4.8, 1.5, 1.8)
-    for x in (15.4, 17.0):
-        boxr('belki', x - 0.2, x + 0.2, 3.7, 4.7, -0.4, 1.5)
+    # (the ground is a stud up there, and climbs from x 21 on)
+    log_stack((18.3, 4.6, 0.75), 0.0, (4, 3, 2), 3.0, 0.45)
+    for x in (16.2, 20.4):
+        boxr('belki', x - 0.2, x + 0.2, 3.2, 6.0, -0.4, 3.4)
+    boxr('deski', 14.4, 15.9, 3.0, 5.8, 2.2, 2.5)
+    for y in (3.4, 5.4):
+        boxr('belki', 14.6, 15.7, y - 0.2, y + 0.2, -0.4, 2.2)
 
 
 # ---------------------------------------------------------------- the invisible collision (tools/kit/world_models.py)
@@ -1324,7 +1325,7 @@ def collision(box, ramp, cyl):
         box((20.2, 22.4), (-20.6, -17.2), (-1, 1.2)), box((21.4, 25.0), (-16.6, -14.2), (-1, 3.4)),
         cyl((24.5, -44.0), 1.1, (-1, 4.6)), cyl((32.3, -44.6), 1.1, (-1, 4.6)),
         # behind the gate: the firewood, the bench; the bastion's rocks
-        box((17.9, 24.1), (3.0, 6.2), (-1, 3.6)), box((15.0, 17.4), (3.6, 4.8), (-1, 1.8)),
+        box((16.0, 20.6), (3.0, 6.2), (-1, 3.4)), box((14.4, 15.9), (3.0, 5.8), (-1, 2.5)),
         box((-19.5, -14.2), (-10.6, -5.1), (-1, 11)), box((-19.5, -14.6), (5.1, 10.0), (-1, 9)),
         # in the guards' room
         box((16.2, 20.4), (-8.6, -6.4), (WALK, WALK + 2.8)), box((12.7, 15.5), (-12.0, -6.0), (WALK, WALK + 1.9)),
