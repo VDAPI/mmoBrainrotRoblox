@@ -1016,7 +1016,7 @@ table.insert(PLACEMENTS, {
 	sites = { "crabCove" },
 	camp = {
 		area = "coast_crabcove",
-		kind = "swampToad",
+		kind = "shoreCrab",
 		-- the open sand by the west burrow (WPISY's burrow (-41, -21), between plazas A and D), the walk out between
 		-- the great empty shell and the driftwood trunk (-18, -48) to the gully's mouth (WPISY's path (-6, -71) .. (0, -46))
 		plaza = { { -28.7, -27.4, 12.3 } },
