@@ -18,6 +18,7 @@ local Areas = require("../Data/Areas")
 local Bosses = require("../Data/Bosses")
 local CityLandmarks = require("./CityLandmarks")
 local Lands = require("../Data/Lands")
+local Names = require("../Data/Localization/pl") :: { [string]: string }
 local Npcs = require("../Data/Npcs")
 local MapMarkers = require("./MapMarkers")
 local Outposts = require("../Data/Outposts")
@@ -99,6 +100,8 @@ function WorldAtlas.tierAt(scale: number): number
 	return tier
 end
 
+local FAR_SEAT = 400 -- studs
+
 local built: { Mark }? = nil
 
 local function collect(): { Mark }
@@ -170,15 +173,17 @@ local function collect(): { Mark }
 		local data = Areas.byMap[id]
 		if data then
 			for _, area in data.areas do
-				-- at the place the ground is known by (its monsters' seat), else in its middle
+				-- at the place the ground is known by (its monsters' seat), else in its middle; a seat in the far corner of
+				-- a long ground would leave the rest of it without a name
 				local x: number?, z: number?
 				local seat = seats[area.id]
-				if seat then
+				local cx, cz = world(AreaAdvice.centre(area))
+				if seat and cx and cz and (seat.x - cx) ^ 2 + (seat.z - cz) ^ 2 < FAR_SEAT ^ 2 then
 					x, z = seat.x, seat.z
 				elseif area.landmark then
 					x, z = world(area.landmark.x, area.landmark.z)
 				else
-					x, z = world(AreaAdvice.centre(area))
+					x, z = cx, cz
 				end
 				local a, b = world(area.rect[1], area.rect[2])
 				local c, d = world(area.rect[3], area.rect[4])
@@ -232,7 +237,17 @@ local function collect(): { Mark }
 			end
 		end
 	end
+	-- a land called like one of its hunting grounds has no name of its own: the ground's mark carries it, at its place
+	local grounds: { [string]: boolean } = {}
+	for _, mark in out do
+		if mark.kind == "area" then
+			grounds[Names[mark.nameKey] or ""] = true
+		end
+	end
 	for _, land in Lands.list do
+		if grounds[Names[land.nameKey] or ""] then
+			continue
+		end
 		local mark = add("sub", land.id, land.map, land.x, land.z, land.nameKey, 2) :: Mark
 		mark.rect = { land.x - land.hx, land.z - land.hz, land.x + land.hx, land.z + land.hz }
 	end
