@@ -42,18 +42,18 @@ local S107_SPOTS = {
 	wagoner = "wagoner_bogna",
 }
 
--- The areas of the brief (S46 "Obszary"): id, levels, kinds, groups, profile.
+-- The grounds of the square: id, levels, kinds, groups, profile (S46 "Obszary"; 2026-12-25: five large ones, the Dead Oasis
+-- and the Burnt Ruins their seats, the Ash Road and the Desert Tombs on the land east of the square).
 local BRIEF = {
-	{ "ashen_flats", { 45, 50 }, { "salamander", "wasteHyena" }, 8, "exp" },
-	{ "ashen_oasis", { 46, 52 }, { "wasteHyena", "ashVulture" }, 6, "loot" },
-	{ "ashen_warcamp", { 48, 56 }, { "ashOrc", "ashVulture" }, 7, nil },
-	{ "ashen_golemfields", { 52, 60 }, { "fireGolem", "fireImp" }, 7, nil },
-	{ "ashen_burntruins", { 55, 61 }, { "fireImp", "desertScorpion" }, 6, "exp" },
-	{ "ashen_dunes", { 55, 63 }, { "desertScorpion", "desertMummy" }, 7, "gold" },
-	{ "ashen_crags", { 58, 66 }, { "wyvern", "basilisk" }, 6, "exp" },
-	{ "ashen_ashroad", { 61, 69 }, { "basilisk", "wyvern" }, 4, "gold" }, -- S93: to 69
-	{ "ashen_tombs", { 66, 70 }, { "desertMummy", "basilisk" }, 5, nil },
+	{ "ashen_flats", { 45, 52 }, { "salamander", "wasteHyena", "ashVulture" }, 16, "exp" },
+	{ "ashen_warcamp", { 48, 56 }, { "ashOrc", "ashVulture" }, 13, nil },
+	{ "ashen_golemfields", { 52, 61 }, { "fireGolem", "fireImp", "desertScorpion" }, 15, nil },
+	{ "ashen_dunes", { 55, 63 }, { "desertScorpion", "desertMummy" }, 16, "gold" },
+	{ "ashen_crags", { 58, 67 }, { "wyvern", "basilisk" }, 13, "exp" },
 }
+local GROUPS = 73
+-- the square's own grounds (the map's list goes on with those of its lands)
+local GROUNDS = Areas.square.ashen.areas
 
 local function inRect(r: { number }, x: number, z: number): boolean
 	return x >= r[1] and x <= r[3] and z >= r[2] and z <= r[4]
@@ -274,11 +274,11 @@ local function escortPoints(): { { name: string, x: number, z: number } }
 end
 
 describe("Ashen Wastes: data", function()
-	it("keeps the areas of the brief (ids, levels, kinds, groups, profiles; 56 groups) without overlaps", function()
-		expect(#DATA.areas).toBe(#BRIEF)
+	it("keeps the areas of the brief (ids, levels, kinds, groups, profiles) without overlaps", function()
+		expect(#GROUNDS).toBe(#BRIEF)
 		local total = 0
 		for i, b in BRIEF do
-			local a = DATA.areas[i]
+			local a = GROUNDS[i]
 			expect(a.id).toBe(b[1])
 			expect(a.nameKey).toBe(`area.{b[1]}`)
 			expect(a.lv).toEqual(b[2])
@@ -287,9 +287,9 @@ describe("Ashen Wastes: data", function()
 			expect(a.profile).toBe(b[5])
 			total += a.groups
 		end
-		expect(total).toBe(56)
-		for i, a in DATA.areas do
-			for k, other in DATA.areas do
+		expect(total).toBe(GROUPS)
+		for i, a in GROUNDS do
+			for k, other in GROUNDS do
 				if k > i then
 					local r, o = a.rect, other.rect
 					if r[1] < o[3] and o[1] < r[3] and r[2] < o[4] and o[2] < r[4] then
@@ -950,11 +950,12 @@ describe("Ashen Wastes: story places of chapter III (S104)", function()
 					expect(math.sqrt((p.x - lake.x) ^ 2 + (p.z - lake.z) ^ 2) > lake.r).toBe(true)
 				end
 			end
-			-- the S46 data (tests above pin the areas and their 56 groups): the avoid circles stay 52
+			-- the S46 data (tests above pin the areas and their groups): the avoid circles stay 52
 			-- (R10: one more, round the Wyvern Crags' world model; R11: and the lava forge's)
 			-- (2026-12-23, prepared: the scorpions' nests' and the Salamander Springs')
-			expect(#DATA.avoid).toBe(52 + 1 + 1 + 1 + 1)
-			expect(#AreaSpawns.region(DATA, MAP.size)).toBe(56)
+			-- (2026-12-25: the desert tombs' gone east with their model, nine on the tops of mesas and ledges)
+			expect(#DATA.avoid).toBe(52 + 1 + 1 + 1 + 1 - 1 + 9)
+			expect(#AreaSpawns.region(Areas.square.ashen, MAP.size)).toBe(GROUPS)
 			-- NPC places are named apart from every site of every map (/tparea looks at npcSpots first)
 			for name in spots do
 				for _, data in Areas.byMap do
@@ -1123,7 +1124,7 @@ describe("Ashen Wastes: side quest places (S107)", function()
 		end
 	end)
 
-	it("monster groups keep 12+ studs from the new places; the S46 data stays (52 circles, 56 groups)", function()
+	it("monster groups keep 12+ studs from the new places; the circles and groups stay as listed", function()
 		local points: { { name: string, x: number, z: number } } = {}
 		for key in S107_SPOTS do
 			local spot = assert(DATA.npcSpots)[key]
@@ -1141,9 +1142,9 @@ describe("Ashen Wastes: side quest places (S107)", function()
 			end
 		end
 		-- R10: the Wyvern Crags' circle, R11: the lava forge's, 2026-12-23 (prepared): the scorpions' nests'
-		-- and the Salamander Springs'
-		expect(#DATA.avoid).toBe(52 + 1 + 1 + 1 + 1)
-		expect(#AreaSpawns.region(DATA, MAP.size)).toBe(56)
+		-- and the Salamander Springs'; 2026-12-25: less the desert tombs', nine on the tops of mesas and ledges
+		expect(#DATA.avoid).toBe(52 + 1 + 1 + 1 + 1 - 1 + 9)
+		expect(#AreaSpawns.region(Areas.square.ashen, MAP.size)).toBe(GROUPS)
 	end)
 
 	it(

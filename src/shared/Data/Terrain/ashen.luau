@@ -74,7 +74,7 @@ local flats: { Types.Flat } = {
 	site("stoneCaravan", 14, 12),
 	site("robbedWagons", 12, 12),
 	site("pyramid", 44, 22),
-	-- R11: the desert tombs' model, in the open world only (Data/WorldModels desert_tombs; the frozen heights stay)
+	-- the pyramid field's level (the desert tombs' model stood on it until 2026-12-25, now Data/Lands/emberlands)
 	{ x = 480, z = 163, r = 110, blend = 18, layout = "open" },
 	-- R11: the lava forge's model on the Fire Vein (Data/WorldModels lava_forge; the river cut after it, open over the
 	-- model's channel by its hole)
@@ -330,6 +330,7 @@ local shape: Types.Shape = {
 	seed = 46,
 	writer = { bottom = -24, top = 72, margin = 64 },
 	rim = rim,
+	rimTrees = 30, -- 2026-12-25: dead trees on the lower tiers, by the larger grounds' edge
 	portals = {
 		ashen_duskwood = { -902, 0 },
 		ashen_city = { -902, 160 },
@@ -430,15 +431,16 @@ local shape: Types.Shape = {
 		{ w = 8, pts = { { 724, 170 }, { 724, 202 } } },
 	},
 	crossings = {},
+	-- (2026-12-25: the sand goes on to the square's eastern and southern edge, with the Dunes' larger ground)
 	themes = {
 		{ rect = { -470, -800, -20, -340 }, theme = "warcamp" },
 		{ rect = { -800, 440, -290, 800 }, theme = "saltflat" },
 		{ rect = { -290, -40, 330, 430 }, theme = "lavafield" },
 		{ rect = { -290, 430, 300, 800 }, theme = "burnt" },
-		{ rect = { 300, 290, 800, 800 }, theme = "dunes" },
+		{ rect = { 300, 290, 976, 976 }, theme = "dunes" },
 		{ rect = { 300, -800, 800, -300 }, theme = "crags" },
 		{ rect = { -20, -300, 500, -70 }, theme = "royalroad" },
-		{ rect = { 330, -70, 800, 290 }, theme = "necropolis" },
+		{ rect = { 330, -70, 976, 290 }, theme = "necropolis" },
 		{ rect = { -800, -800, -470, 440 }, theme = "ash" },
 	},
 	defaultTheme = "ash",
@@ -557,8 +559,8 @@ local shape: Types.Shape = {
 		},
 		dunes = {
 			spacing = 60,
-			dense = 0.05,
-			sparse = 0.005,
+			dense = 0.09, -- (2026-12-25: 0.05 and 0.005; the ground reaches farther out)
+			sparse = 0.015,
 			clump = 0.7,
 			kinds = { deadPalm = 60, blackDead = 40 },
 			under = { n = 2, kinds = { deadBush = 1 } },

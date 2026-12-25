@@ -112,13 +112,15 @@ local function leg(a: { number }, b: { number }, ok: (x: number, z: number) -> b
 end
 
 AshenPatrol.GRID = 10 -- studs of the search grid
-AshenPatrol.SEARCH_MARGIN = 80 -- studs the search box reaches past both ends
-AshenPatrol.SEARCH_NODES = 1500 -- most grid nodes a search expands
+AshenPatrol.SEARCH_MARGIN = 80 -- studs the search box reaches past both ends, at least
+AshenPatrol.SEARCH_WIDE = 0.6 -- 2026-12-25 (large grounds): and this share of the distance between them
+AshenPatrol.SEARCH_NODES = 8000 -- most grid nodes a search expands
 
 -- A* over a grid between a and b (both ends included in the box; b itself ends the path). nil when none is found.
 function AshenPatrol.search(a: { number }, b: { number }, ok: (x: number, z: number) -> boolean): { { number } }?
 	local g = AshenPatrol.GRID
-	local m = AshenPatrol.SEARCH_MARGIN
+	local far = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+	local m = math.max(AshenPatrol.SEARCH_MARGIN, far * AshenPatrol.SEARCH_WIDE)
 	local x0, z0 = math.min(a[1], b[1]) - m, math.min(a[2], b[2]) - m
 	local w = math.ceil((math.max(a[1], b[1]) + m - x0) / g)
 	local h = math.ceil((math.max(a[2], b[2]) + m - z0) / g)
