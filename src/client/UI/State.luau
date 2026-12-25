@@ -25,6 +25,7 @@ local cache: { [string]: Entry } = {}
 local entries: { Entry } = {}
 local entryPaths: { Path } = {}
 local hasSnapshot = false
+local version = 0
 
 local function refreshAll()
 	for _, entry in entries do
@@ -53,12 +54,18 @@ function State.Root(): any
 	return root
 end
 
+-- Grows with every change, before any value or Changed tells of it (a cache over the state checks it, 2026-12-25).
+function State.Version(): number
+	return version
+end
+
 function State.HasSnapshot(): boolean
 	return hasSnapshot
 end
 
 function State.ApplySnapshot(snapshot: any)
 	root = snapshot
+	version += 1
 	if root.slots == nil then
 		root.slots = {}
 	end
@@ -68,6 +75,7 @@ function State.ApplySnapshot(snapshot: any)
 end
 
 function State.ApplyDiffs(diffs: { Types.Diff })
+	version += 1
 	for _, diff in diffs do
 		PathOps.apply(root, diff)
 	end
