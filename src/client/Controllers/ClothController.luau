@@ -280,9 +280,10 @@ end
 -- heights of one of its segments in the root's frame and its pitch against the root.
 type Under = { side: string, top: number, bottom: number, pitch: number }
 
-type Motion = { forward: number, right: number, up: number, limbs: { WorldLimb }, under: { Under } }
+type Motion = { forward: number, right: number, up: number, limbs: { WorldLimb }, under: { Under }, dt: number }
 
 local WAIST = "LowerTorso"
+local waits: { [BasePart]: number } = setmetatable({}, { __mode = "k" }) :: any -- s since a far figure's last swing
 
 -- The part's own pitch against the root (around the root's X axis, as a panel's).
 local function tiltOf(root: BasePart, part: BasePart): number
@@ -404,14 +405,33 @@ function ClothController.Start()
 						continue
 					end
 					count += 1
+					-- 2026-12-24 (lagi): farther figures swing on a slower beat, over the seconds they waited
+					local spent = (waits[root] or 0) + dt
+					local rate = if far > Config.Cloth.farFrom
+						then Config.Cloth.farRate
+						elseif far > Config.Cloth.midFrom then Config.Cloth.midRate
+						else nil
+					if rate and spent + dt / 2 < 1 / rate then
+						waits[root] = spent
+						skipped[root] = true
+						continue
+					end
+					waits[root] = nil
 					local v = root.CFrame:VectorToObjectSpace(root.AssemblyLinearVelocity)
-					m = { forward = -v.Z, right = v.X, up = v.Y, limbs = limbsOf(root.Parent :: Instance), under = {} }
+					m = {
+						forward = -v.Z,
+						right = v.X,
+						up = v.Y,
+						limbs = limbsOf(root.Parent :: Instance),
+						under = {},
+						dt = math.min(spent, 0.25),
+					}
 					roots[root] = m
 				end
 				local motion = m :: Motion
 				local limbs = inFrame(part0, motion.limbs)
 				for _, group in byKey do
-					swing(group, motion, root, limbs, clock, dt)
+					swing(group, motion, root, limbs, clock, motion.dt)
 				end
 			end
 		end

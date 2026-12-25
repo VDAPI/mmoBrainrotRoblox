@@ -9001,3 +9001,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (jaskinie, elity przy wejściach): Elita i Elita II jaskini stoi tak, że do progu sali zostaje co najmniej `AreaSpawns.DOOR_MARGIN` (10) studów ponad zasięg jej ataku
   (`CavePlan.doors`, `AreaSpawns.doorDistance`); przesunięcie po losowaniu, więc inne grupy zostają na miejscach.
 - 2026-12-24 (lagi): materiał stroju postaci za kamerą, dalej niż `Config.Cloth.hiddenFrom`, nie faluje. Plan nocnych pomiarów i ich skrypty: `docs/PLYNNOSC-NOC.md`.
+- 2026-12-25 (lagi, po pomiarze A3 na 809): czworonogi z przypiętymi stopami też chodzą na rytmie `Config.MonsterLook.beat` (bliżej niż 50 studów w ruchu nadal co klatkę); `QuadPose` liczy to samo mniejszą liczbą mnożeń.
+- 2026-12-25 (lagi): `SkillController` pamięta postać, umiejętności i haki pasywek do następnej zmiany stanu (`State.Version()`, rośnie przed ustawieniem wartości, więc nic nie czyta starego wyniku); zapamiętanych definicji nie wolno zmieniać bez `table.clone`.
+- 2026-12-25 (lagi): materiał strojów dalej niż `Config.Cloth.midFrom` / `farFrom` studów buja się `midRate` / `farRate` razy na sekundę zamiast co klatkę.

@@ -18725,3 +18725,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-24 lagi: plan nocnych testów
 - `docs/PLYNNOSC-NOC.md`, `tools/diag` (`watch`, `memory_diff`, `render_ab`, `windows`, `crowd`), `ClothController`. Bez Studio.
+
+## Lagi, noc 2026-12-25: poprawki po pomiarze A3
+- Rzadsze pozy dalekich czworonogów (`AnimationController`), tańsze pozy (`Logic/QuadPose`), pamięć kosztów paska umiejętności (`SkillController`, `UI/State.Version`), rzadszy materiał dalekich strojów (`ClothController`, `Config.Cloth`). Bez przeglądu w Studio; pomiar przed i po robi laptop.
