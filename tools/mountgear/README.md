@@ -246,4 +246,7 @@ The facts of the animal are in the head of `gryf_baza.py`; the stirrups, buckles
    it, gaps of three depths, `uv="norm"` so that the hairs run to each point; equal locks with pale rims read as leaves. `ragged` is the same as a
    fringe. `rod` = a bent tube without the twist that `Set.tube` gives a path which climbs past the vertical. The stirrup rises into the rear upper
    corner of the sky set's leaf in a trot: cut that corner (`LEAF` here, gap 0.052, was 0.024). In a gallop the chest folds open beside the shoulder leaf: a breastband 0.28 broad at y 2.35 (middle) to 2.88 (sides) covers it. What stands up behind the wings needs
-   |x| > 1.7 and z > 2.15, dark (white plumage behind it). Taken by Dziki Gryf: antlers with feather fans at the hips, pelts, claws, wing ties.
+   |x| > 1.7 and z > 2.15, dark (white plumage behind it). Painted fur: big frayed tufts with pale
+   tips (`lay_fur`), hairs weak; strong streaks read as wood splinters, small clean tufts as feathers. Neighbouring locks lean together in twos and
+   threes. A flat fan is a line from somewhere: cup it (`CUP`). Dark hide that folds in a gallop goes into the slot `fur` (rough), or it flashes pale.
+   Taken by Dziki Gryf: antlers with feather fans at the hips, pelts, claws, wing ties.

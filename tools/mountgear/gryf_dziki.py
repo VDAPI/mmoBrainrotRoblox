@@ -3,7 +3,7 @@ shaggy hides over the rump, and from its lashings a pair of dark antlers with fa
 and outward behind the wings, past the rider's cape on both sides. A carved wooden saddle bow, bone toggles, plaited cords, a
 necklace of claws, hand-painted marks in rust red, feather bundles at the wing joints.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I gryf_dziki.py --variant v1 --out DIR [--only measure | sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I gryf_dziki.py --variant v2 --out DIR [--only measure | sheet,close,...] [--fast]
 
 Variants: v1a = two fans on antlers at the hips (chosen, grown into v1); v1b = one low arc of feathers along the mantle's rear.
 Saddle, girth, stirrups and the leather over the old harness come from gryf_baza.py, the shoulder leaf from gryf_niebo.py."""
@@ -26,7 +26,7 @@ from lew_baza import lay_band, lay_holes  # noqa: E402
 
 HIDE, HIDE_L, HIDE_D = "#B08A5A", "#D9BD8E", "#5E4128"
 UMBER, UMBER_D = "#4A3222", "#2A1B12"
-RUST, RUST_L, RUST_D = "#C8553D", "#E08058", "#7A2A1C"
+RUST, RUST_L, RUST_D = "#A24D36", "#B56C4D", "#672A1F"  # rust, not coral
 BONE, BONE_D = "#D8C7A0", "#7A6444"
 WOOD = "#6B4528"
 
@@ -46,18 +46,34 @@ def streaks(cv, along, across, seed):
     return np.pad(z, ((0, max(0, cv.h - z.shape[0])), (0, max(0, cv.w - z.shape[1]))), mode="edge")[:cv.h, :cv.w]
 
 
-def lay_fur(root, body, tip, seed=1, tip_at=0.30):
-    """Shaggy hair along V (V 0 = the free ends): dark at the root, pale at the ends, single hairs light and dark."""
+def lay_fur(root, body, tip, seed=1, tip_at=0.30, tuft=0.24):
+    """Soft fur along V (V 0 = the free ends): four tiers of broad painted tufts laid like thatch, each frayed into hairs at a
+    paler tip, with a soft shadow under it. Hairs over that stay weak (strong ones read as splinters of wood) and the tufts
+    big and frayed (small ones with a clean edge read as feathers)."""
     def f(cv):
-        big, mid, fine = streaks(cv, 0.7, 0.16, seed), streaks(cv, 0.6, 0.038, seed + 1), streaks(cv, 0.45, 0.013, seed + 2)
+        big, mid, fine = streaks(cv, 0.8, 0.20, seed), streaks(cv, 0.7, 0.055, seed + 1), streaks(cv, 0.5, 0.020, seed + 2)
         lum = cv.img.mean(2, keepdims=True)
         lum = lum / max(1e-4, float(lum.mean()))
-        v = np.clip(cv.V + 0.10 * big + 0.07 * mid, 0, 1)
+        v = np.clip(cv.V + 0.09 * big + 0.03 * mid, 0, 1)
         c = np.array([P.hexf(h) for h in (tip, body, body, root)])
-        cv.img = np.stack([np.interp(v, (0.02, tip_at, 0.58, 1.0), c[:, k]) for k in range(3)], -1) * lum
-        cv.mul(np.clip(1 + 0.13 * big + 0.17 * mid + 0.24 * fine, 0.35, 1.6))
-        cv.img = L.mix(cv.img, tip, smooth(0.55, 0.95, fine) * smooth(0.75, 0.15, cv.V) * 0.45)
-        cv.hgt = cv.hgt + 0.9 * mid + 0.7 * fine
+        img = np.stack([np.interp(v, (0.02, tip_at, 0.58, 1.0), c[:, k]) for k in range(3)], -1)
+        g, tone, hgt = np.random.default_rng(seed + 9), np.ones(img.shape[:2]), np.zeros(img.shape[:2])
+        pale = np.zeros(img.shape[:2])
+        n, step = max(2, int(round(cv.W / tuft))), 0.25
+        for k in range(5):  # from the hem up: every tier lies over the one below
+            x = np.modf(cv.su / cv.W * n + 0.5 * (k % 2) + 0.10 * np.sin(cv.V * 9 + k) + 50)
+            i, x = (x[1].astype(int) % (n + 1)), (x[0] - 0.5) * 2
+            at = (k * step - 0.02 + g.uniform(-0.07, 0.07, n + 1))[i] + 0.16 * np.abs(x + g.uniform(-0.45, 0.45, n + 1)[i]) ** 1.5 + 0.055 * fine + 0.05 * mid
+            d = cv.V - at  # > 0: on this tuft, counted from its tip
+            on = smooth(-0.02, 0.04, d)
+            tone = tone * (1 - 0.20 * np.exp(-np.clip(-d, 0, 1) / 0.07) * (1 - on))
+            mine = 1.03 + g.uniform(-0.07, 0.07, n + 1)[i] - 0.12 * smooth(0.05, 0.32, d)
+            tone, hgt = tone * (1 - on) + mine * on, hgt * (1 - on) + (1 - 0.5 * x * x) * on
+            pale = pale * (1 - on) + on * np.exp(-np.clip(d, 0, 1) / 0.10)
+        img = L.mix(img, tip, pale * (0.50 - 0.25 * smooth(0.5, 1.0, cv.V)))
+        cv.img = img * (0.5 + 0.5 * lum)
+        cv.mul(np.clip(tone * (1 + 0.08 * big + 0.10 * mid + 0.14 * fine), 0.35, 1.5))
+        cv.hgt = cv.hgt + 0.8 * hgt + 0.5 * mid + 0.35 * fine
     return f
 
 
@@ -167,6 +183,9 @@ def stag(d, at):
         d.line([at(*a), at(*b)], fill=255, width=w)
 
 
+STAG = (-0.352, -0.115, 0.29, 0.65)  # behind the rider's heel
+
+
 def stag_cut(d, at):
     pass
 
@@ -216,7 +235,7 @@ def draw_pad(d, q, s, cv):
 
 def styles():
     st = B.base_styles(HIDE, HIDE_D, (stag, stag_cut))
-    st["cantle"] = wood(18, [lay_marks(draw_cantle, "#B4492F", -1.3, 0.92, 0.4, edge="#24150B")])
+    st["cantle"] = wood(18, [lay_marks(draw_cantle, "#994432", -1.3, 0.92, 0.4, edge="#24150B")])
     st["pommel"] = wood(19)
     st["stirrup"] = wood(20)
     st["tread"] = wood(21)
@@ -224,7 +243,7 @@ def styles():
     st["padded"] = leather("#6E4B2E", 2, layers=[L.lay_stitches((0.07,), col=HIDE_L, seed=6)], rub_col="#A67C4E")
     for sd in (-1, 1):
         st["flap%d" % sd] = leather("#8A6440", 3, layers=[
-            L.lay_stitches((0.12,), seed=4, col=HIDE_L), lay_tooled(-sd, stag, stag_cut, box=(-0.345, -0.035, 0.24, 0.66), ground="#5A3D25", raised=RUST),
+            L.lay_stitches((0.12,), seed=4, col=HIDE_L), lay_tooled(-sd, stag, stag_cut, box=STAG, ground="#5A3D25", raised=RUST),
             lay_light_rim(col=HIDE_L)], stitch=False, rub=0.24, rub_col="#B58D5C")
     st["strap"] = leather(UMBER, 4, rub=0.30, rub_col="#8A6440")
     st["girth"] = leather(UMBER, 14, rub=0.25, rub_col="#8A6440", stitch=False, layers=[lay_band()])
@@ -232,7 +251,7 @@ def styles():
     st["fender"] = leather("#6E4B2E", 16, layers=[L.lay_stitches((0.045,), col=HIDE_L, seed=9), lay_light_rim(col=HIDE_L)], stitch=False, rub=0.35, rub_col="#A67C4E")
     st["bowrim"] = leather(UMBER, 7, layers=[lay_bow_rim(col=HIDE)], stitch=False, rub=0.0)
     st["under"] = leather(UMBER_D, 8, stitch=False, rub=0.1)
-    st["gusset"] = leather(UMBER, 26, layers=[lay_light_rim(col="#7A5636")], stitch=False, rub=0.22, rub_col="#6E4B2E")
+    st["gusset"] = leather("#3E2A1D", 26, stitch=False, rub=0.10, rub_col="#523726")
     st["tonguepad"] = leather("#6E4B2E", 5, layers=[lay_pads()], rub=0.3, rub_col="#A67C4E")
     st["cloth"] = leather(HIDE, 6, layers=[lay_hatch()], stitch=False, rub=0.25, rub_col=HIDE_L)
     st["nail"] = bone(22)
@@ -244,7 +263,7 @@ def styles():
     st["cuff"] = fur(UMBER_D, "#5C3F28", HIDE, 44)
     st["breastband"] = leather("#8A6440", 45, layers=[lay_hatch(0.040, 0.018, 0.085, 0.10), lay_light_rim(0.02, HIDE_L)], stitch=False, rub=0.2, rub_col="#B58D5C")
     st["plait"] = dict(kind="cloth", col="#7A5232", weave=0.0, mottle=0.08, fold_amount=0.0, edge_light=0.0, layers=[lay_plait()])
-    st["binding"] = dict(kind="cloth", col="#A04430", weave=0.0, mottle=0.12, fold_amount=0.0, edge_light=0.0, layers=[lay_plait(0.055, "#3A130D")])
+    st["binding"] = dict(kind="cloth", col="#893F30", weave=0.0, mottle=0.12, fold_amount=0.0, edge_light=0.0, layers=[lay_plait(0.055, "#3A130D")])
     st["antler"] = dict(kind="cloth", col="#503624", weave=0.0, mottle=0.12, fold_amount=0.0, edge_light=0.0, layers=[lay_antler])
     st["tine"] = dict(kind="cloth", col="#573B26", weave=0.0, mottle=0.10, fold_amount=0.0, edge_light=0.0, layers=[lay_antler])
     st["claw"] = dict(kind="cloth", col="#3A2A1E", weave=0.0, mottle=0.10, fold_amount=0.0, edge_light=0.0, layers=[
@@ -253,12 +272,12 @@ def styles():
     st["quill0"] = dict(kind="cloth", col=RUST, weave=0.0, mottle=0.0, fold_amount=0.0, edge_light=0.0, density=1.3, layers=[
         lay_barbs(((0.17, "#24130E"), (0.23, HIDE_L), (0.60, RUST), (0.66, "#24130E"), (1.1, RUST_D)), 71)])
     st["quill1"] = dict(kind="cloth", col=RUST, weave=0.0, mottle=0.0, fold_amount=0.0, edge_light=0.0, density=1.3, layers=[
-        lay_barbs(((0.12, "#24130E"), (0.34, RUST), (0.38, "#24130E"), (0.52, RUST), (0.56, "#24130E"), (1.1, "#A8432E")), 73)])
+        lay_barbs(((0.12, "#24130E"), (0.34, RUST), (0.38, "#24130E"), (0.52, RUST), (0.56, "#24130E"), (1.1, "#8F4030")), 73)])
     st["quill2"] = dict(kind="cloth", col=UMBER, weave=0.0, mottle=0.0, fold_amount=0.0, edge_light=0.0, density=1.2, layers=[
         lay_barbs(((0.20, "#1C110B"), (0.26, RUST_L), (1.1, "#5A3822")), 75)])
     st["shoulder"] = leather("#A98254", 40, layers=[L.lay_stitches((0.05,), col=UMBER_D, seed=41), lay_marks(draw_pad, RUST), lay_light_rim(col=HIDE_L)], stitch=False, rub=0.22, rub_col=HIDE_L)
     st["shoulderlow"] = leather("#6E4B2E", 43, layers=[L.lay_stitches((0.06,), col=HIDE_L, seed=42), lay_light_rim(col="#A67C4E")], stitch=False, rub=0.3, rub_col="#A67C4E")
-    st["strapcoat"] = dict(kind="cloth", col="#B8924F", weave=0.0, mottle=0.10, fold_amount=0.0, edge_light=0.0, layers=[])  # the griffin's own belly
+    st["strapcoat"] = leather(UMBER, 27, stitch=False, rub=0.1, rub_col="#6E4B2E")  # the loose end of the animal's own strap: dark as the girth
     return st
 
 
@@ -280,10 +299,11 @@ def lay_toggle(cv):
 class WildGriffin(SkyGriffin):
     CANTLE = (0.44, 3)
     BOSS = (0.47, 0.165)
+    ARMPIT = (0.70, 2.25, -1.86, -0.76)  # 0.1 further back than the sky set: pale coat showed there in the gallop
     # the sky griffin's leaf, its rear upper corner cut off: in the trot and gallop that corner rose to 0.024 from the stirrup
-    LEAF = SkyGriffin.LEAF[:6] + ((-1.05, 2.27, 3.02, 1.21, 1.21, 1.12), (-0.97, 2.34, 2.86, 1.17, 1.17, 1.12), (-0.91, 2.46, 2.66, 1.14, 1.14, 1.12))
+    LEAF = SkyGriffin.LEAF[:2] + tuple((r[0], r[1], r[2] + 0.15, r[3], r[4] - 0.045, r[5]) for r in SkyGriffin.LEAF[2:6]) + ((-1.05, 2.27, 3.02, 1.21, 1.21, 1.12), (-0.97, 2.34, 2.86, 1.17, 1.17, 1.12), (-0.91, 2.46, 2.66, 1.14, 1.14, 1.12))
     # its pad, the front of the upper rows 0.07 further out: the old blue strap came through there in the first gallop frame
-    PAD = (((2.76, 1.22, 0.95, 1.18), (3.16, 1.30, 0.97, 1.17), (3.62, 1.26, 0.96, 1.03), (4.00, 0.95, 0.74, 0.76)), -1.55, 0.56)
+    PAD = (((2.76, 1.24, 0.99, 1.18), (3.16, 1.30, 0.97, 1.17), (3.62, 1.26, 0.96, 1.03), (4.00, 0.95, 0.74, 0.76)), -1.55, 0.56)
 
     def __init__(self, variant):
         super().__init__(variant)
@@ -346,29 +366,34 @@ class WildGriffin(SkyGriffin):
 
     def mantle(self):
         """Three pelts, each laid over the hem of the one below. A pelt is one sheet of heavy locks: every lock has its own width,
-        length, lean and thickness and ends in one long point with a shorter one beside it; the gaps between them are deep or
-        shallow, so that they group into clumps and never read as a row of leaves."""
+        length (+-30%), and thickness and ends in one long point with a shorter one beside it. Two or three neighbours lean together
+        into a clump, a deep gap parts the clumps; toward the flanks the tips bend down along the thigh."""
         st = self.st
         for k, (r0, r1, n, base, thick, back, flank) in enumerate(self.PELTS):
             g = np.random.default_rng(60 + k)
             w = g.uniform(0.55, 1.6, n)
             e = np.concatenate([[0], np.cumsum(w)]) / w.sum() * 2 - 1
             a, tip, up, lean = [], [], [], []
-            ln = 0
+            left, size = 0, 1
             for i in range(n):
-                ln = 0.5 * ln + g.uniform(-0.05, 0.05)
+                if left == 0:
+                    left = size = int(g.integers(2, 4))
+                mate = (size - left) / (size - 1) * 2 - 1  # -1 the first of its clump .. 1 the last
+                left -= 1
+                ln = (g.uniform(-0.30, 0.22) - 0.08 * abs(mate)) * (r1 - r0)
                 big = 0.35 + 0.65 * (w[i] - 0.55) / 1.05
                 q, x = g.random() < 0.5, lambda t, i=i: e[i] + (e[i + 1] - e[i]) * t  # noqa: E731
                 split = big > 0.6
                 a += [x(0), x(0.40 if q else 0.26)] + ([x(0.64 if q else 0.44), x(0.82 if q else 0.70)] if split else [])
                 long, short = ln + 0.03 * big, ln - g.uniform(0.05, 0.10)
-                tip += [ln - g.choice([0.07, 0.11, 0.20]), long] + ([ln - 0.13, short] if split else [])
+                tip += [ln - (0.24 if mate == -1 else 0.09), long] + ([ln - 0.13, short] if split else [])
                 if split and not q:
                     tip[-3], tip[-1] = tip[-1], tip[-3]
                 up += [0.0, 0.5 + 0.6 * big] + ([0.45 + 0.4 * big, 0.45 + 0.5 * big] if split else [])
-                ll = g.uniform(-4.0, 4.0)
+                ll = -4.5 * mate + g.uniform(-1.5, 1.5)
                 lean += [ll * 0.3, ll] + ([ll, ll * 0.7] if split else [])
             a, tip, up, lean = np.array(a + [1.0]) * 90, np.array(tip + [-0.10]), np.array(up + [0.0]), np.array(lean + [0.0])
+            tip = np.minimum(tip, 0.06 - 0.42 * smooth(58, 88, np.abs(a)))
             tip[0] = tip[-1] = -0.26  # the front corners are worn away: no strip hangs there by itself
             f = np.array([0.0, 0.20, 0.55, 1.0])[:, None]  # 0 = the hem
             r = r0 + (r1 + tip[None] - r0) * (1 - f)
@@ -377,12 +402,27 @@ class WildGriffin(SkyGriffin):
             off = base + (back + (flank - back) * s) * h ** 1.5 + up[None] * thick * np.array([0.25, 0.95, 1.05, 0.3])[:, None]
             off = off - (up == 0)[None] * np.array([0.03, 0.035, 0.02, 0.0])[:, None]
             P0, N = self.mt(r, a[None] + lean[None] * h ** 2, off)
-            P0[..., 1] -= 0.06 * s * h ** 2  # hair hangs
+            P0[..., 1] -= (0.03 + 0.13 * s) * h ** 2.2  # hair hangs
             st.plate(f"pelt{k}", P0, "fur", f"pelt{k}", self.b_croup, "Futro", N, thick=0.018, sides="b", inside=V(0, 2.7, 1.0), uv="norm", dens=0.85,
                      fold=np.pad(np.broadcast_to(np.where(up > 0, 0.3, -0.8), P0.shape[:2]), ((1, 0), (0, 0)), mode="edge"))
             st.pieces[-1].soft = True
+        # three short locks over the root of the tail, from under the bow, over the hem of the top pelt: a black hole gaped there
+        u = np.linspace(-1, 1, 7)
+        ridge = np.arange(7) % 2 == 1
+        rows = []
+        for v, w, o in (((0.70, 0.86), 1.25, 0.075), ((0.63, 0.70), 1.15, 0.14), ((0.46, 0.46), 1.05, 0.205), ((0.16, 0.16), 0.9, 0.19)):
+            rows.append(self.cr(np.where(ridge, v[1], v[0]), 0.21 * w * u, o + 0.03 * ridge)[0])
+        rows = np.array(rows)
+        rows[0, 3], rows[1, 3] = V(0.03, 3.70, 2.05), V(0.01, 3.83, 1.72)  # the middle one lies on the tail itself
+        rows[0, (2, 4)] += V(0, 0.05, 0.02)
+        st.plate("tailtuft", rows, "fur", "pelt2", self.b_croup, "Futro", L.grid_normals(rows, V(0, 1, 0.6)), thick=0.03, sides="b", uv="norm", dens=0.9,
+                 fold=np.pad(np.broadcast_to(np.where(ridge, 0.3, -0.5), rows.shape[:2]), ((1, 0), (0, 0)), mode="edge"))
+        st.pieces[-1].soft = True
 
     HUB = V(1.46, 3.07, 1.74)
+    # degrees round the vertical axis, the outer edge back (a fan square to the rear camera is a line from the side), and every other
+    # feather that much to and fro: a flat fan is a line from somewhere
+    TURN, CUP = 25, 9
     # the feathers of a fan: how far round it stands (degrees up from level), how far back it leans, length, pattern
     FAN = ((44, 0.32, 1.18, 0), (31, 0.30, 1.32, 1), (13, 0.30, 1.30, 0), (-5, 0.28, 1.24, 1), (-24, 0.26, 1.10, 0), (-44, 0.24, 0.90, 1))
 
@@ -391,6 +431,10 @@ class WildGriffin(SkyGriffin):
         plumage, past any cape. A fan of long feathers is lashed to it at the hip, square to the player's camera."""
         st, b = self.st, self.b_frame
         t = np.array([0.03, 0.17, 0.32, 0.46])
+
+        def turn(v, more=0.0):
+            c, s = math.cos(math.radians(self.TURN + more)), math.sin(math.radians(self.TURN + more))
+            return V(v[0] * c - v[2] * s, v[1], v[0] * s + v[2] * c)
         face = V(-0.10, 0.45, 0.90)
         for sd in (-1, 1):
             m = V(sd, 1, 1)
@@ -398,21 +442,21 @@ class WildGriffin(SkyGriffin):
             beam = [q for q in o] + [self.HUB + V(-0.16, 0.0, -0.16), self.HUB + V(0.12, 0.06, 0.12), V(1.76, 3.42, 2.16), V(2.10, 3.66, 2.36), V(2.36, 4.06, 2.46), V(2.44, 4.54, 2.46), V(2.34, 4.98, 2.42)]
             beam = np.array(beam)
             beam[1:-1] = (beam[:-2] + beam[2:] + 6 * beam[1:-1]) / 8
-            self.rod(f"beam{sd}", [q * m for q in beam], lambda u: 0.100 * (1 - 0.82 * max(0, u - 0.45) / 0.55), "wood", "antler", b, "Poroze", sides=6, share="beam")
+            self.rod(f"beam{sd}", [q * m for q in beam], lambda u: 0.130 * (1 - 0.80 * max(0, u - 0.45) / 0.55), "wood", "antler", b, "Poroze", sides=6, share="beam")
             for k, (i, d, ln) in enumerate(((6, V(-0.05, 0.98, 0.25), 0.66), (7, V(0.10, 0.98, 0.10), 0.74), (8, V(0.92, 0.42, 0.05), 0.44), (9, V(0.80, 0.70, 0.0), 0.40))):
                 p, d = beam[i], unit(d)
-                self.spike(f"tine{k}{sd}", [q * m for q in (p, p + d * ln * 0.55 + V(0.05, -0.02, 0.02), p + d * ln + V(-0.02, 0.05, 0.0))], 0.074, 0.013, "tine", b, "Poroze", slot="wood", share="tine")
+                self.spike(f"tine{k}{sd}", [q * m for q in (p, p + d * ln * 0.55 + V(0.05, -0.02, 0.02), p + d * ln + V(-0.02, 0.05, 0.0))], 0.096, 0.017, "tine", b, "Poroze", slot="wood", share="tine")
             hub = self.HUB
             for k, (deg, z, ln, q) in enumerate(self.FAN):
-                d = V(math.cos(math.radians(deg)), math.sin(math.radians(deg)), z)
-                self.quill(f"plume{k}{sd}", (hub + unit(d) * 0.05 + V(0, 0.01, 0.025 * (k % 2))) * m, d * m, face * m, ln, 0.31, b, "Piora", q, V(0.02, -0.03, 0.07) * m)
+                d, c = V(math.cos(math.radians(deg)), math.sin(math.radians(deg)), z), self.CUP * (1 if k % 2 else -1)
+                self.quill(f"plume{k}{sd}", (hub + turn(unit(d) * 0.05 + V(0, 0.01, 0.025 * (k % 2)), c)) * m, turn(d, c) * m, turn(face, c) * m, ln, 0.35, b, "Piora", q, turn(V(0.02, -0.03, 0.07), c) * m)
             for k, (deg, ln) in enumerate(((38, 0.66), (4, 0.70), (-30, 0.58))):  # short dark coverts over the quills
                 d = V(math.cos(math.radians(deg)), math.sin(math.radians(deg)), 0.34)
-                self.quill(f"plumec{k}{sd}", (hub + V(0.0, 0.0, 0.085)) * m, d * m, face * m, ln, 0.26, b, "Piora", 2, V(0.02, 0.0, 0.06) * m)
+                self.quill(f"plumec{k}{sd}", (hub + turn(V(0.0, 0.0, 0.085))) * m, turn(d) * m, turn(face) * m, ln, 0.26, b, "Piora", 2, turn(V(0.02, 0.0, 0.06)) * m)
             q = unit(beam[3] - beam[2])
-            self.lash(f"lashb{sd}", (beam[2] + beam[3]) / 2 * m, q * m, 0.122, b)  # tied down to the saddle, a bone toggle in the knot
-            self.toggle(f"toggle{sd}", ((beam[2] + beam[3]) / 2 + V(0.02, 0.10, 0.09)) * m, (q + V(0, 0.2, 0.5)) * m, b, "Poroze", 0.26, 0.046)
-            self.lash(f"lash{sd}", (hub + V(-0.02, 0.02, 0.0)) * m, (beam[5] - beam[4]) * m, 0.128, b)
+            self.lash(f"lashb{sd}", (beam[2] + beam[3]) / 2 * m, q * m, 0.152, b)  # tied down to the saddle, a bone toggle in the knot
+            self.toggle(f"toggle{sd}", ((beam[2] + beam[3]) / 2 + V(0.02, 0.125, 0.11)) * m, (q + V(0, 0.2, 0.5)) * m, b, "Poroze", 0.26, 0.046)
+            self.lash(f"lash{sd}", (hub + V(-0.02, 0.02, 0.0)) * m, (beam[5] - beam[4]) * m, 0.158, b)
 
     def lash(self, name, p, d, r, bind, part="Poroze"):
         d = unit(d)
@@ -434,6 +478,18 @@ class WildGriffin(SkyGriffin):
             self.st.tube(f"beam{sd}", [q * m for q in beam], lambda u: 0.07 * (1 - 0.8 * u), "bone", "antler", b, "Poroze", sides=6)
             for k, i in enumerate((2, 3)):
                 self.spike(f"tine{k}{sd}", [np.array(beam[i]) * m, (beam[i] + V(0.10, -0.05, 0.35)) * m, (beam[i] + V(0.22, 0.15, 0.62)) * m], 0.045, 0.006, "tine", b, "Poroze")
+
+    LEAF_LEG = 0.26  # the share of the leaf that goes with the leg (half in the sky set: there it slid out behind the pad)
+
+    def shoulders(self):
+        """The sky set's two layers; the leaf hangs more on the pad's straps and reaches 0.15 further up under it."""
+        n = len(self.st.pieces)
+        super().shoulders()
+        for p in self.st.pieces[n:]:
+            if p.name.startswith("lame1"):
+                sd = -1 if p.name.endswith("-1") else 1
+                leg, top, k = self.rigid(V(1.21 * sd, 2.68, -1.56), self.shoulder_skin, 40), self.b_strap[sd], self.LEAF_LEG
+                self.st.binds[id(p)] = lambda pos, leg=leg, top=top, k=k: leg(pos) * k + top(pos).mean(0) * (1 - k)
 
     def signature(self):
         self.mantle()
@@ -471,8 +527,8 @@ class WildGriffin(SkyGriffin):
         y = mid(a)
         P0, N = self.on_chest(y[None] + np.array([[-0.14], [0.0], [0.14]]), a[None] * np.ones((3, 1)), np.array([[0.025], [0.045], [0.025]]) + 0 * a[None])
         self.st.plate("breastband", P0, "hide", "breastband", b, "Naszyjnik", N, thick=0.05, sides="tb", dens=1.2)
-        a = np.linspace(-74, 74, 13)
-        p, _ = self.on_chest(mid(a) - 0.13, a, np.full(13, 0.060))
+        a = np.linspace(-72, 72, 13)  # (its ends stay under the shoulder leaf, longer ones come through it)
+        p, _ = self.on_chest(mid(a) - 0.13, a, 0.060 - 0.050 * smooth(62, 72, np.abs(a)))
         self.cord("necklace", p, 0.034, b, "Naszyjnik")
         for j, x in enumerate((-45, -32, -20, 20, 32, 45, -8.5, 8.5)):
             y = float(mid(x)) - 0.13
@@ -551,6 +607,8 @@ class WildGriffin(SkyGriffin):
         swap = {"goldp": "wood", "nail": "bone", "brassp": "bone", "silverp": "bone", "brass": "bone"}
         for p in st.pieces:  # hunters' gear: nothing here is metal
             p.slot = swap.get(p.slot, p.slot)
+            if p.name.startswith(("gusset", "armpit", "strapend", "keeper", "chape")):
+                p.slot = "fur"  # rough hide: with any sheen its folds catch the sky and flash pale pink in the gallop
             if p.name.startswith("lame0"):
                 p.slot = "hide"
         return st
@@ -564,4 +622,4 @@ CLOSE = [("futro i wachlarze", 150, 28, (0.2, 3.3, 1.7), 5.2), ("piora przy skrz
 if __name__ == "__main__":
     GB.NOT_WORN = GB.NOT_WORN + ("Poroze", "Naszyjnik")
     GB.LB.CFG.update(icon_at=(-0.05, 3.05, 0.55), icon_size=7.7)  # the antlers and fans reach further back than any other set
-    B.run(WildGriffin, styles, "gear_mountskin_griffin_wild", "Dziki Gryf", "art/mounts/gear/gear_mountskin_griffin_wild.glb", "v1", CLOSE)
+    B.run(WildGriffin, styles, "gear_mountskin_griffin_wild", "Dziki Gryf", "art/mounts/gear/gear_mountskin_griffin_wild.glb", "v2", CLOSE)
