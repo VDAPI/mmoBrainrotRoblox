@@ -483,11 +483,11 @@ local function addLavafall(part: BasePart)
 end
 
 local function addEmber(part: BasePart)
+	pulses[part] = phaseOf(part)
 	if part:FindFirstChild("EmberSparks") then
-		return
+		return -- streamed in again
 	end
 	sparks(part, "EmberSparks", 0.6, 4)
-	pulses[part] = phaseOf(part)
 end
 
 -- W31 (Studio review: "flat cyan tiles on the braziers"): the tall flame of a brazier (Logic/WorldGen/Kit.brazierFlame)
@@ -529,22 +529,22 @@ local function addBrazier(part: BasePart)
 end
 
 local function addVent(part: BasePart)
+	pulses[part] = phaseOf(part)
 	if part:FindFirstChild("TownHaze") then
-		return
+		return -- streamed in again
 	end
 	haze(part, 3)
 	sparks(part, "VentSparks", 4, 10)
 	addSmoke(part)
-	pulses[part] = phaseOf(part)
 end
 
 local function addForge(part: BasePart)
+	breathers[part] = { color = part.Color, phase = phaseOf(part) }
 	if part:FindFirstChild("ForgeSparks") then
-		return
+		return -- streamed in again
 	end
 	local e = sparks(part, "ForgeSparks", 0, 14)
 	forges[e] = 0
-	breathers[part] = { color = part.Color, phase = phaseOf(part) }
 end
 
 local function addGlow(part: BasePart)
@@ -796,6 +796,23 @@ local function onRemoved(instance: Instance)
 	if flame then
 		flame:Destroy()
 	end
+	-- 2026-12-25: back to its own look: the same part may stream in again, and what it looks like then is its rest
+	local moved = flags[part] or crusts[part]
+	if moved then
+		part.CFrame = moved.base
+	end
+	local tinted = breathers[part] or hearts[part]
+	if tinted then
+		part.Color = tinted.color
+	end
+	local clear = shimmers[part]
+	if clear then
+		part.Transparency = clear
+	end
+	local original = originals[part]
+	if original then
+		part.Color, part.Material = original.color, original.material
+	end
 	flags[part] = nil
 	shimmers[part] = nil
 	pulses[part] = nil
@@ -809,11 +826,20 @@ local function onRemoved(instance: Instance)
 	local light = part:FindFirstChildOfClass("PointLight")
 	if light then
 		LightBudget.Forget(light)
+		local flicker, breath, heart = flickers[light], breathLights[light], heartLights[light]
+		local base = if flicker then flicker.base elseif breath then breath.base else heart
+		if base then
+			light.Brightness = base
+		end
 		flickers[light] = nil
 		breathLights[light] = nil
 		heartLights[light] = nil
 	end
 	for key, s in spinners do
+		local member = s.members[part]
+		if member then
+			part.CFrame = member.base
+		end
 		s.members[part] = nil
 		if s.axle == part then
 			s.axle = nil
