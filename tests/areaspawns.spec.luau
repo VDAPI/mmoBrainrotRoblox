@@ -131,13 +131,30 @@ describe("Area groups: live members follow the generated mix", function()
 			end
 		end
 	end)
-	it("the Wyrm Spire keeps frost wyrms although its generated groups are all dragonspawn", function()
-		local area = Areas.areaById("frostpeak_wyrmspire")
-		assert(area, "frostpeak_wyrmspire")
-		local w = AreaSpawns.liveWeights(area.kinds, AreaSpawns.kindShares(Spawns.byMap.frostpeak, area.id))
-		assert(w, "weights")
-		expect(w.frostWyrm >= 0.2).toBe(true)
-		expect(w.dragonspawn > w.frostWyrm).toBe(true)
+	it(
+		"a ground with its own mix lives by it whatever its generated groups are (the Wyrm Spire: all dragonspawn)",
+		function()
+			local area = Areas.areaById("frostpeak_wyrmspire")
+			assert(area, "frostpeak_wyrmspire")
+			local w = AreaSpawns.liveWeights(area.kinds, AreaSpawns.kindShares(Spawns.byMap.frostpeak, area.id))
+			assert(w, "weights")
+			expect(w.frostWyrm > w.dragonspawn).toBe(true)
+		end
+	)
+	it("every mix names the ground's own kinds, all of them, and sums to 1", function()
+		for _, def in Areas.byMap do
+			for _, area in def.areas do
+				if area.mix then
+					local sum, n = 0, 0
+					for kind, share in area.mix do
+						expect({ area.id, kind, table.find(area.kinds, kind) ~= nil }).toEqual({ area.id, kind, true })
+						sum += share
+						n += 1
+					end
+					expect({ area.id, n, math.abs(sum - 1) < 1e-9 }).toEqual({ area.id, #area.kinds, true })
+				end
+			end
+		end
 	end)
 end)
 

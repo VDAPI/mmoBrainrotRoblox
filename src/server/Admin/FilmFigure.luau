@@ -13,15 +13,14 @@ local AvatarBuild = require(Shared.Util.AvatarBuild)
 local BodyB = require(Shared.Util.BodyB)
 local BodyGroups = require(Shared.Data.BodyGroups)
 local CharacterLook = require(Shared.Logic.CharacterLook)
-local ClassLooks = require(Shared.Data.ClassLooks)
 local Config = require(Shared.Config)
 local CosmeticLook = require(Shared.Util.CosmeticLook)
 local FilmScenes = require(Shared.Data.FilmScenes)
 local Items = require(Shared.Data.Items)
+local HeadPieces = require(Shared.Logic.HeadPieces)
 local LookBuild = require(Shared.Util.LookBuild)
 local Rarities = require(Shared.Data.Rarities)
 local RigJoints = require(Shared.Util.RigJoints)
-local Rng = require(Shared.Logic.Rng)
 local WeaponBuild = require(Shared.Util.WeaponBuild)
 
 local Context = require(script.Parent.Context)
@@ -38,17 +37,12 @@ end
 
 -- The figure of `kit` (unparented), or nil when Roblox could not build the body. Yields.
 function FilmFigure.build(kit: FilmScenes.Kit): Model?
-	local look: any = table.clone(ClassLooks.DEFAULT_LOOK)
-	if kit.face then
-		local rng = Rng.new(kit.face)
-		look = CharacterLook.random(function()
-			return rng:next()
-		end)
-	end
+	local hero = FilmScenes.HEROES[kit.class]
+	local look = FilmScenes.look(kit.face or hero.face)
 	local spec = CharacterLook.resolve({
 		classId = kit.class,
 		look = look,
-		outfitId = kit.outfit,
+		outfitId = kit.outfit or hero.outfit,
 		robloxAvatar = false,
 	})
 	local ok, built = pcall(function()
@@ -60,6 +54,10 @@ function FilmFigure.build(kit: FilmScenes.Kit): Model?
 	end
 	local model = built :: Model
 	AvatarBuild.solveJoints(model)
+	-- the class look first: body B swaps the hands, and what was held in the old ones went with them (2026-12-25)
+	AvatarBuild.applyProcedural(model, spec)
+	-- one rigid body the clips still move (NpcService.Figure): the avatar joints hold the limbs as loose bodies
+	RigJoints.motorize(model, Instance.new)
 	-- the held models of a player (EquipmentService): the type's best model, the rarity colour on its accents and the
 	-- light of a valuable rarity
 	local level = kit.level or Config.MaxLevel
@@ -76,18 +74,27 @@ function FilmFigure.build(kit: FilmScenes.Kit): Model?
 	if kit.offhand then
 		WeaponBuild.attach(model, kit.offhand, accent, "VaelthornOffhand", weaponDef(kit.offhand, level))
 	end
-	-- the class look over the body (after the off-hand: a quiver in hand hides the outfit's own), then the weapon effect
-	AvatarBuild.applyProcedural(model, spec)
+	AvatarBuild.solveJoints(model) -- the weapons into the hands, then the effect on them
 	CosmeticLook.applyWeapon(model, kit.fx)
 	LookBuild.stripScripts(model)
-	-- one rigid body the clips still move (NpcService.Figure): the avatar joints hold the limbs as loose bodies
-	RigJoints.motorize(model, Instance.new)
+	RigJoints.freeze(model, Instance.new)
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not humanoid or not root then
 		model:Destroy()
 		return nil
 	end
+	local loose = RigJoints.loose(model, root)
+	for _, part in loose do
+		Context.log:warn("film figure %s: %s is not held by the body", kit.class, part:GetFullName())
+	end
+	local head = model:FindFirstChild("Head") :: BasePart?
+	if not head or table.find(loose, head) or not HeadPieces.seen(model, AvatarBuild.HEAD_SKIN) then
+		Context.log:warn("film figure %s (%s): no head, left out", kit.class, tostring(kit.outfit))
+		model:Destroy()
+		return nil
+	end
+	model.PrimaryPart = root
 	-- R10: a class outfit on body B stands on that body's legs (the joints are Motor6Ds now)
 	local hip = if BodyB.worn(model) then BodyB.hipHeight(model) else nil
 	if hip then

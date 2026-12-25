@@ -12,6 +12,7 @@
 -- the ground under the camera's own look target.
 -- Films are cut to 9:16: the action stays in the middle, cameras use a tall frame.
 
+local ClassLooks = require("./ClassLooks")
 local FilmPath = require("../Logic/FilmPath")
 
 export type Pair = { number }
@@ -21,7 +22,7 @@ export type Point = { number } -- { x, z }
 export type Kit = {
 	class: string,
 	name: string?,
-	outfit: string?, -- Data/Cosmetics "outfit" (nil: the class's own)
+	outfit: string?, -- Data/Cosmetics "outfit" (nil: the class's hero's)
 	weapon: string,
 	offhand: string?,
 	level: number?, -- picks the weapon model's tier (default 100)
@@ -30,7 +31,7 @@ export type Kit = {
 	mount: string?,
 	skin: string?, -- mount look
 	pet: string?,
-	face: number?, -- seed of a made-up face, hair and build (nil: the class's default look)
+	face: number?, -- the face, hair and build: a row of LOOKS (nil: the class's hero)
 }
 
 -- `on`: what the skill is aimed at: a pack of the scene (its number), the boss, or a hero (a heal on figure n).
@@ -72,6 +73,7 @@ export type Crowd = {
 	idle: number?,
 	path: { Point }?,
 	speed: number?,
+	side: number?, -- studs of a column's riders off its middle
 	packs: { number }?,
 	mounts: number?, -- share riding (stroll)
 	pets: number?, -- share with a pet
@@ -111,6 +113,7 @@ export type Scene = {
 	face: Point?,
 	hour: number?,
 	hud: boolean?, -- the owner plays, the interface stays, no camera; ends with /film stop
+	zoom: number?, -- a hud scene: studs the owner's camera opens at (the owner zooms on)
 	seconds: number?, -- a hud scene's length of the crowd's action
 	heroes: { Figure },
 	crowd: Crowd?,
@@ -129,11 +132,11 @@ FilmScenes.WIDE_LENS = 0.82
 FilmScenes.PREROLL = 0.6 -- seconds of the action's camera standing still before it moves
 FilmScenes.HOLD = 0.5
 FilmScenes.SETTLE = 1.2 -- seconds after everything stands before the first picture
-FilmScenes.LOAD = 8 -- seconds at most to load the figures' pictures and meshes
+FilmScenes.LOAD = 25 -- seconds at most to load the figures' pictures and meshes
 FilmScenes.BOSS_WAIT = 25 -- seconds at most until the boss stands
 FilmScenes.BOSS_SETTLE = 5 -- seconds after it rose (its own arrival scene) before the first take
 FilmScenes.HUD_COUNT = 3 -- seconds of black before a hud scene opens
-FilmScenes.MAX_CROWD = 18 -- figures besides the heroes (smooth picture)
+FilmScenes.MAX_CROWD = 34 -- figures besides the heroes (smooth picture)
 FilmScenes.CAST_GAP = { 1.7, 3.1 } :: Pair -- seconds between two casts of a crowd figure
 FilmScenes.TURN = 3 -- studs of path a walker's turn is spread over
 FilmScenes.PAUSE = 1.4 -- seconds a stroller stands at the end of its lane
@@ -150,6 +153,7 @@ FilmScenes.HEROES = {
 		outfit = "outfit_b_zelazny_lord",
 		weapon = "sword2h",
 		fx = "weapon_flame",
+		face = 1,
 	},
 	Mage = {
 		class = "Mage",
@@ -158,6 +162,7 @@ FilmScenes.HEROES = {
 		weapon = "staff",
 		offhand = "orb",
 		fx = "weapon_flame",
+		face = 2,
 	},
 	Hunter = {
 		class = "Hunter",
@@ -166,6 +171,7 @@ FilmScenes.HEROES = {
 		weapon = "longbow",
 		offhand = "quiver",
 		fx = "weapon_frost",
+		face = 3,
 	},
 	Cleric = {
 		class = "Cleric",
@@ -174,10 +180,70 @@ FilmScenes.HEROES = {
 		weapon = "scepter",
 		offhand = "relic",
 		fx = "weapon_holy",
+		face = 4,
 	},
 } :: { [string]: Kit }
 
--- What the crowd is dressed from (the wardrobe's new outfits of body B and the starting ones; Logic/FilmStage deals them
+-- The faces of the films, picked by hand (a rolled one can come out plain or odd): 1–4 the heroes, the rest dealt to
+-- the crowd, none twice in a scene. face, skin, hair, hair colour, brows, beard, eyes, build (Data/ClassLooks).
+local LOOKS: { { string } } = {
+	{ "stern", "4", "warrior", "auburn", "3", "short", "green", "strong" }, -- Kael
+	{ "sharp", "1", "mane", "copper", "2", "none", "blue", "slim" }, -- Lyra
+	{ "calm", "7", "braid", "black", "4", "goatee", "hazel", "medium" }, -- Ryn
+	{ "weary", "3", "slicked", "white", "5", "full", "grey", "medium" }, -- Elden
+	{ "young", "2", "fringe", "blond", "1", "none", "blue", "medium" },
+	{ "scarred", "5", "slicked", "dark", "3", "stubble", "brown", "strong" },
+	{ "calm", "1", "long", "paleblond", "2", "none", "green", "slim" },
+	{ "bearded", "4", "short", "chestnut", "5", "bushy", "brown", "strong" },
+	{ "sharp", "9", "curls", "black", "4", "none", "brown", "medium" },
+	{ "freckled", "1", "twinbraids", "red", "1", "none", "green", "slim" },
+	{ "stern", "11", "ponytail", "dark", "6", "vandyke", "hazel", "medium" },
+	{ "weary", "2", "mane", "grey", "3", "long", "blue", "medium" },
+	{ "young", "6", "bun", "brown", "2", "none", "hazel", "slim" },
+	{ "calm", "8", "curls", "dark", "3", "chinstrap", "brown", "strong" },
+	{ "sharp", "3", "straight", "black", "6", "none", "grey", "slim" },
+	{ "stern", "2", "braid", "blond", "5", "full", "blue", "strong" },
+	{ "young", "10", "sidetail", "black", "2", "none", "brown", "slim" },
+	{ "scarred", "3", "charmer", "auburn", "4", "short", "green", "medium" },
+	{ "calm", "5", "bob", "chestnut", "1", "none", "hazel", "slim" },
+	{ "stern", "4", "warrior", "darkblond", "3", "moustache", "grey", "strong" },
+	{ "freckled", "3", "charmer", "copper", "2", "stubble", "blue", "medium" },
+	{ "sharp", "12", "ponytail", "black", "5", "goatee", "brown", "strong" },
+	{ "weary", "11", "short", "grey", "6", "short", "brown", "medium" },
+	{ "young", "1", "straight", "red", "4", "none", "green", "slim" },
+	{ "calm", "2", "bun", "auburn", "5", "full", "hazel", "medium" },
+	{ "stern", "8", "warrior", "black", "3", "short", "amber", "strong" },
+	{ "sharp", "4", "bob", "blond", "1", "none", "blue", "slim" },
+	{ "bearded", "2", "long", "grey", "6", "long", "grey", "medium" },
+	{ "young", "7", "braid", "dark", "2", "none", "green", "slim" },
+	{ "scarred", "1", "short", "darkblond", "4", "goatee", "ice", "strong" },
+	{ "freckled", "4", "sidetail", "chestnut", "3", "none", "amber", "medium" },
+	{ "calm", "11", "slicked", "black", "2", "moustache", "darkbrown", "medium" },
+	{ "weary", "1", "curls", "white", "5", "bushy", "blue", "strong" },
+	{ "sharp", "6", "long", "brown", "6", "none", "amber", "slim" },
+	{ "young", "3", "fringe", "red", "3", "chinstrap", "green", "medium" },
+	{ "stern", "9", "slicked", "black", "4", "full", "brown", "strong" },
+	{ "calm", "3", "twinbraids", "paleblond", "1", "none", "ice", "slim" },
+	{ "scarred", "7", "mane", "dark", "5", "vandyke", "hazel", "medium" },
+}
+FilmScenes.LOOKS = LOOKS
+FilmScenes.HERO_LOOKS = 4
+
+function FilmScenes.look(face: number?): ClassLooks.Look
+	local row = LOOKS[face or 1] or LOOKS[1]
+	local out: any = table.clone(ClassLooks.DEFAULT_LOOK)
+	out.face = `face_{row[1]}`
+	out.skin = `skin_{row[2]}`
+	out.hair = `hair_{row[3]}`
+	out.hairColor = `hc_{row[4]}`
+	out.brows = `brows_{row[5]}`
+	out.beard = `beard_{row[6]}`
+	out.eyes = `ec_{row[7]}`
+	out.build = `build_{row[8]}`
+	return out
+end
+
+-- What the crowd is dressed from (the wardrobe's outfits of body B, no starting ones; Logic/FilmStage deals them
 -- out so that no outfit repeats before all of a class were worn).
 FilmScenes.WARDROBE = {
 	Warrior = {
@@ -187,8 +253,8 @@ FilmScenes.WARDROBE = {
 			"outfit_b_najemnik_polnocy",
 			"outfit_b_zelazny_lord",
 			"outfit_b_wedrowiec",
-			"outfit_start_zbrojny",
-			"outfit_start_pikinier",
+			"outfit_warrior_bannerlord",
+			"outfit_lc_nightlord_black",
 		},
 		arms = {
 			{ "sword1h", "shield" },
@@ -207,8 +273,8 @@ FilmScenes.WARDROBE = {
 			"outfit_b_uczen_akademii",
 			"outfit_b_popielny_arcymag",
 			"outfit_b_szlachcic",
-			"outfit_start_zak",
-			"outfit_start_wrozbita",
+			"outfit_lc_wizard_star",
+			"outfit_lc_rose_starry",
 		},
 		arms = { { "staff", "tome" }, { "runestaff" }, { "wand", "orb" }, { "staff", "orb" } },
 	},
@@ -219,8 +285,8 @@ FilmScenes.WARDROBE = {
 			"outfit_b_wydmowy_biegacz",
 			"outfit_b_lowca_nocy",
 			"outfit_b_zimowe_swieto",
-			"outfit_start_traper",
-			"outfit_start_zwiadowca",
+			"outfit_hunter_wolfpelt",
+			"outfit_lc_wanderer_indigo",
 		},
 		arms = { { "bow", "quiver" }, { "crossbow", "quiver" }, { "longbow", "quiver" }, { "heavycrossbow", "quiver" } },
 	},
@@ -231,8 +297,8 @@ FilmScenes.WARDROBE = {
 			"outfit_b_pielgrzym",
 			"outfit_b_kaplan_switu",
 			"outfit_b_mieszczanin",
-			"outfit_start_akolita",
-			"outfit_start_braciszek",
+			"outfit_cleric_dawnguard",
+			"outfit_cleric_inquisitor",
 		},
 		arms = { { "holystaff" }, { "mace1h", "shield" }, { "scepter", "relic" }, { "flail1h", "shield" } },
 	},
@@ -257,6 +323,22 @@ FilmScenes.NAMES = {
 	"Vesna",
 	"Halric",
 	"Petra",
+	"Alden",
+	"Bryn",
+	"Cassia",
+	"Dorrik",
+	"Elara",
+	"Falk",
+	"Greta",
+	"Hale",
+	"Isolde",
+	"Joren",
+	"Kestrel",
+	"Linnea",
+	"Marek",
+	"Odette",
+	"Perrin",
+	"Runa",
 }
 FilmScenes.WEAPON_FX = { "weapon_flame", "weapon_frost", "weapon_holy", "weapon_thorn_whole" }
 FilmScenes.PETS = { "pet_fox", "pet_owl", "pet_dragon", "pet_cat", "pet_hound", "pet_s1_snowfox", "pet_s2_wolfpup" }
@@ -353,6 +435,9 @@ local function party(): { Figure }
 	}
 end
 
+local CASTER = 15 -- studs to its pack: a hero that casts from afar
+local OUT_OF_SIGHT = 60 -- studs behind such a hero the owner's character waits
+
 -- One hero and one pack in front of it: the class scenes. `z` studs from the hero to the pack along `dir` (unit).
 local function duel(
 	n: number,
@@ -372,11 +457,14 @@ local function duel(
 	for i, c in casts do
 		table.insert(list, { at = c[1], skill = c[2], pack = 1, kill = if i == #casts then true else nil })
 	end
+	-- monsters run up to the owner's (hidden) character: a fighter's pack closes in on it, a caster's stays under the
+	-- spells instead of standing before the hero (2026-12-25)
+	local back = if reach >= CASTER then OUT_OF_SIGHT else 0
 	return {
 		n = n,
 		id = id,
 		map = map,
-		stand = at,
+		stand = { at[1] - dir[1] * back, at[2] - dir[2] * back },
 		face = spot,
 		hour = hour,
 		heroes = { figure(HEROES[class], { at }, { hero = true, face = spot, casts = list }) },
@@ -387,8 +475,9 @@ local function duel(
 	}
 end
 
--- The open strip of the southern Meadows (clear of trees and buildings 42 studs to both sides).
-local RIDE: { Point } = { { -140, 478 }, { 130, 550 } }
+-- The merchant road of the Meadows (owner 2026-12-25: the riders on a road, not through the grass): its long straight,
+-- 14 studs of bare earth, clear of trees and rocks 32 studs to both sides.
+local RIDE: { Point } = { { -800, 0 }, { -640, 0 }, { -520, 6 }, { -450, 13 } }
 local RIDE_SPEED = 42
 
 -- One rider after another on the same strip: cut on the beat it is one rider whose mount changes.
@@ -451,8 +540,20 @@ local MARKET_LANES: { Lane } = {
 	{ a = { 201, -20 }, b = { 201, 108 }, width = 10 },
 	{ a = { 157, 0 }, b = { 157, 106 }, width = 5 },
 	{ a = { 124, 105 }, b = { 264, 105 }, width = 6 },
+	{ a = { 132, -2 }, b = { 132, 74 }, width = 3 },
+	{ a = { 164, 97 }, b = { 272, 97 }, width = 3 },
 }
-local MARKET_SPOTS: { Point } = { { 138, 67 }, { 217, 68 }, { 186, 92 }, { 166, 86 }, { 215, 13 } }
+local MARKET_SPOTS: { Point } = {
+	{ 138, 67 },
+	{ 217, 68 },
+	{ 186, 92 },
+	{ 166, 86 },
+	{ 215, 13 },
+	{ 266, 80 },
+	{ 238, 112 },
+	{ 168, 116 },
+	{ 150, 30 },
+}
 
 local list: { Scene } = {
 	-- 1: four heroes against the dragon.
@@ -477,7 +578,7 @@ local list: { Scene } = {
 				fov = { 66 },
 				camera = {
 					focus = "boss",
-					orbit = { angle = { 130, 225 }, radius = { 34, 30 }, height = { 9, 7 }, lookUp = 4 },
+					orbit = { angle = { 140, 218 }, radius = { 19, 17 }, height = { 4, 3.5 }, lookUp = 3 },
 				},
 			},
 			{
@@ -486,7 +587,7 @@ local list: { Scene } = {
 				fov = { 62 },
 				camera = {
 					focus = "boss",
-					orbit = { angle = { 205, 160 }, radius = { 26, 34 }, height = { 20, 13 }, lookUp = 2 },
+					orbit = { angle = { 205, 165 }, radius = { 15, 21 }, height = { 8, 5 }, lookUp = 1.5 },
 				},
 			},
 		},
@@ -523,7 +624,7 @@ local list: { Scene } = {
 				fov = { 64, 70 },
 				camera = {
 					focus = "boss",
-					orbit = { angle = { 180, 195 }, radius = { 18, 30 }, height = { 4, 16 }, lookUp = 1.5 },
+					orbit = { angle = { 180, 195 }, radius = { 15, 22 }, height = { 3, 9 }, lookUp = 1.5 },
 				},
 			},
 		},
@@ -533,7 +634,7 @@ local list: { Scene } = {
 		n = 3,
 		id = "market",
 		map = "city",
-		stand = { 246, 104 },
+		stand = { 116, 62 }, -- nearer the middle of the city: all of it is streamed in for the last take
 		face = { 200, 60 },
 		hour = 17.6,
 		heroes = {
@@ -548,8 +649,8 @@ local list: { Scene } = {
 		},
 		crowd = {
 			plan = "stroll",
-			count = 18,
-			seed = 33,
+			count = 34,
+			seed = 38,
 			lanes = MARKET_LANES,
 			spots = MARKET_SPOTS,
 			idle = 0.4,
@@ -584,6 +685,16 @@ local list: { Scene } = {
 					look = { v(190, 6, 44), v(188, 6, 36), v(184, 6, 24) },
 				},
 			},
+			-- and on up, the whole city below (owner 2026-12-25)
+			{
+				seconds = 11,
+				from = 8,
+				fov = { 68, 74 },
+				camera = {
+					pos = { v(212, 46, 150), v(190, 120, 260), v(120, 215, 400), v(60, 270, 480) },
+					look = { v(184, 6, 24), v(150, 6, 0), v(70, 4, -20), v(10, 0, -30) },
+				},
+			},
 		},
 	},
 	-- 4: a charge of riders over the Meadows.
@@ -591,8 +702,8 @@ local list: { Scene } = {
 		n = 4,
 		id = "riders",
 		map = "meadows",
-		stand = { -10, 560 },
-		face = { 0, 512 },
+		stand = { -625, -45 },
+		face = { -625, 0 },
 		hour = 16.6,
 		heroes = {
 			figure(
@@ -601,7 +712,7 @@ local list: { Scene } = {
 				{ hero = true, speed = RIDE_SPEED, start = 26 }
 			),
 		},
-		crowd = { plan = "column", count = 8, seed = 44, path = RIDE, speed = RIDE_SPEED },
+		crowd = { plan = "column", count = 8, seed = 44, path = RIDE, speed = RIDE_SPEED, side = 3.2 },
 		takes = {
 			-- the lion runs into the camera
 			{
@@ -609,7 +720,7 @@ local list: { Scene } = {
 				ease = "linear",
 				fov = { 76 },
 				camera = {
-					follow = { side = { 3, 1 }, up = { -0.8, 0.5 }, ahead = { 20, 9 }, lookUp = 1, lookAhead = -4 },
+					follow = { side = { 4, 2 }, up = { 3, 3.5 }, ahead = { 21, 11 }, lookUp = -0.5, lookAhead = -3 },
 				},
 			},
 			{
@@ -617,7 +728,7 @@ local list: { Scene } = {
 				ease = "linear",
 				fov = { 68 },
 				camera = {
-					follow = { side = { 19, 15 }, up = { 1.5, 3 }, ahead = { 4, -12 }, lookUp = 1, lookAhead = -8 },
+					follow = { side = { 19, 16 }, up = { 6, 7 }, ahead = { 4, -12 }, lookUp = -0.5, lookAhead = -8 },
 				},
 			},
 			{
@@ -648,13 +759,13 @@ local list: { Scene } = {
 				ease = "linear",
 				fov = { 68, 62 },
 				camera = {
-					orbit = { angle = { 60, 120 }, radius = { 15, 11 }, height = { 2, 1 }, lookUp = 1, lookAhead = 2 },
+					orbit = { angle = { 60, 120 }, radius = { 15, 12 }, height = { 5, 4 }, lookUp = 1, lookAhead = 2 },
 				},
 			},
 			{
 				seconds = 6,
 				fov = { 66 },
-				camera = { orbit = { angle = { 195, 175 }, radius = { 15, 10 }, height = { 1, 2 }, lookUp = 1 } },
+				camera = { orbit = { angle = { 215, 160 }, radius = { 17, 14 }, height = { 7, 6 }, lookUp = 0.5 } },
 			},
 		}
 	),
@@ -675,7 +786,7 @@ local list: { Scene } = {
 				seconds = 7.5,
 				fov = { 72, 66 },
 				camera = {
-					orbit = { angle = { 196, 184 }, radius = { 36, 32 }, height = { 2, 4 }, lookUp = 5, lookAhead = 8 },
+					orbit = { angle = { 208, 196 }, radius = { 37, 33 }, height = { 9, 8 }, lookUp = 3, lookAhead = 8 },
 				},
 			},
 			{
@@ -683,7 +794,7 @@ local list: { Scene } = {
 				ease = "linear",
 				fov = { 68 },
 				camera = {
-					orbit = { angle = { 28, 55 }, radius = { 14, 17 }, height = { 3, 5 }, lookUp = 2, lookAhead = 12 },
+					orbit = { angle = { 28, 50 }, radius = { 11, 14 }, height = { 4, 5 }, lookUp = 2, lookAhead = 12 },
 				},
 			},
 		}
@@ -708,8 +819,8 @@ local list: { Scene } = {
 					orbit = {
 						angle = { -30, -65 },
 						radius = { 13, 15 },
-						height = { 1.5, 3 },
-						lookUp = 2,
+						height = { 4.5, 5.5 },
+						lookUp = 1,
 						lookAhead = 9,
 					},
 				},
@@ -718,7 +829,13 @@ local list: { Scene } = {
 				seconds = 6.5,
 				fov = { 70, 62 },
 				camera = {
-					orbit = { angle = { 170, 182 }, radius = { 32, 28 }, height = { 2, 3 }, lookUp = 3, lookAhead = 8 },
+					orbit = {
+						angle = { 158, 170 },
+						radius = { 33, 30 },
+						height = { 9, 8 },
+						lookUp = 1.5,
+						lookAhead = 8,
+					},
 				},
 			},
 		}
@@ -744,9 +861,9 @@ local list: { Scene } = {
 					orbit = {
 						angle = { 25, -20 },
 						radius = { 15, 13 },
-						height = { 1.5, 2.5 },
+						height = { 5.5, 5 },
 						lookUp = 3,
-						lookAhead = 6,
+						lookAhead = 5,
 					},
 				},
 			},
@@ -755,11 +872,11 @@ local list: { Scene } = {
 				fov = { 66 },
 				camera = {
 					orbit = {
-						angle = { 150, 195 },
-						radius = { 20, 16 },
-						height = { 1.5, 2 },
-						lookUp = 2,
-						lookAhead = 3,
+						angle = { 135, 160 },
+						radius = { 18, 16 },
+						height = { 8, 7.5 },
+						lookUp = 1,
+						lookAhead = 2,
 					},
 				},
 			},
@@ -796,7 +913,7 @@ local list: { Scene } = {
 				ease = "linear",
 				fov = { 68 },
 				camera = {
-					orbit = { angle = { -30, 30 }, radius = { 22, 19 }, height = { 5, 3 }, lookUp = 1, lookAhead = 8 },
+					orbit = { angle = { -30, 30 }, radius = { 22, 19 }, height = { 8, 6.5 }, lookUp = 1, lookAhead = 8 },
 				},
 			},
 			{
@@ -804,7 +921,7 @@ local list: { Scene } = {
 				from = 1,
 				fov = { 64, 70 },
 				camera = {
-					orbit = { angle = { 180, 165 }, radius = { 16, 26 }, height = { 2, 12 }, lookUp = 1, lookAhead = 5 },
+					orbit = { angle = { 180, 165 }, radius = { 17, 26 }, height = { 7, 12 }, lookUp = 1, lookAhead = 5 },
 				},
 			},
 		},
@@ -827,13 +944,13 @@ local list: { Scene } = {
 		},
 		loot = { { 392, -136 } },
 		takes = {
-			-- over the drop at the hero walking up to it
+			-- from beside the drop at the hero walking up to it: its pillar of light stands next to the hero, not before it
 			{
 				seconds = 7,
 				fov = { 70, 60 },
 				camera = {
-					pos = { v(396, 1.6, -152), v(394, 2.2, -147) },
-					look = { v(392, 7, -132), v(392, 4, -132) },
+					pos = { v(406, 2.4, -154), v(403, 2.8, -150) },
+					look = { v(392, 5, -131), v(392, 3.6, -132) },
 				},
 			},
 			{
@@ -850,8 +967,8 @@ local list: { Scene } = {
 		n = 11,
 		id = "mounts",
 		map = "meadows",
-		stand = { -10, 560 },
-		face = { 0, 512 },
+		stand = { -625, -45 },
+		face = { -625, 0 },
 		hour = 16.6,
 		heroes = rides(),
 		takes = {
@@ -860,7 +977,7 @@ local list: { Scene } = {
 				ease = "linear",
 				fov = { 70 },
 				camera = {
-					follow = { side = { 2, 2 }, up = { 0, 0 }, ahead = { 15, 15 }, lookUp = 1, lookAhead = 0 },
+					follow = { side = { 3, 3 }, up = { 3, 3 }, ahead = { 15, 15 }, lookUp = -0.3, lookAhead = 0 },
 				},
 			},
 			{
@@ -868,7 +985,7 @@ local list: { Scene } = {
 				ease = "linear",
 				fov = { 66 },
 				camera = {
-					follow = { side = { 15, 15 }, up = { 1, 1 }, ahead = { 1, 1 }, lookUp = 0.5, lookAhead = 0 },
+					follow = { side = { 14, 14 }, up = { 4.5, 4.5 }, ahead = { 1, 1 }, lookUp = -0.5, lookAhead = 0 },
 				},
 			},
 		},
@@ -904,6 +1021,7 @@ local list: { Scene } = {
 		n = 13,
 		id = "play-hunt",
 		hud = true,
+		zoom = 17,
 		seconds = 120,
 		map = "meadows",
 		stand = { -520, -168 },
@@ -922,6 +1040,7 @@ local list: { Scene } = {
 		n = 14,
 		id = "play-boss",
 		hud = true,
+		zoom = 34,
 		seconds = 120,
 		boss = "azgor",
 		heroes = {},
@@ -932,6 +1051,7 @@ local list: { Scene } = {
 		n = 15,
 		id = "play-market",
 		hud = true,
+		zoom = 17,
 		seconds = 120,
 		map = "city",
 		stand = { 252, 58 },

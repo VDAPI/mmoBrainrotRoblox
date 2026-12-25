@@ -189,6 +189,20 @@ kind("koboldMiner", 1, false, 10, 15, {
 	ability = "slam",
 	size = 0.75,
 })
+-- 2026-12-25 (owner: kinds and counts are ours to change): the coast's own kinds, whose places had none
+kind("shoreCrab", 1, false, 10, 16, {
+	family = "animal",
+	hpMul = 1.05,
+	defMul = 1.2,
+	speed = 0.95,
+	moveSpeed = 12,
+	ability = "cleave", -- the sweep of its great pincer
+})
+kind("smuggler", 1, false, 14, 20, {
+	family = "humanoid",
+	speed = 1.1,
+	ability = "cleave",
+})
 kind("brownBear", 1, false, 16, 20, {
 	family = "animal",
 	hpMul = 1.4,

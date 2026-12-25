@@ -362,6 +362,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.duskwood_werethicket",
 			lv = { 20, 25 },
 			kinds = { "werewolf", "blackBear" },
+			mix = { werewolf = 0.65, blackBear = 0.35 },
 			-- R13: north to the Wolf Den, its cave cliff's courtyard the werewolves' camp (Data/WorldModels cave_cliff)
 			rect = { -760, -780, -410, 400 },
 			groups = 8,
@@ -387,6 +388,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.duskwood_ruins",
 			lv = { 24, 31 },
 			kinds = { "forestWraith", "ghoul" },
+			mix = { forestWraith = 0.6, ghoul = 0.4 },
 			rect = { -400, -780, 60, -150 },
 			groups = 7,
 			profile = "gold", -- S33: wraiths of the old nobles keep their coin
@@ -411,6 +413,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.duskwood_cultvillage",
 			lv = { 29, 37 },
 			kinds = { "darkCultist", "bogSerpent" },
+			mix = { darkCultist = 0.7, bogSerpent = 0.3 },
 			rect = { 300, -780, 780, -300 },
 			groups = 7,
 			profile = "gold", -- S33: the cult's tithes
@@ -426,6 +429,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.duskwood_crossroads",
 			lv = { 30, 36 },
 			kinds = { "bogSerpent", "darkCultist", "forestWraith" },
+			mix = { darkCultist = 0.5, bogSerpent = 0.35, forestWraith = 0.15 },
 			rect = { 80, -280, 515, -20 },
 			groups = 5,
 			profile = "exp", -- S33: everything passes the crossroads
@@ -450,6 +454,7 @@ local data: Types.MapAreas = {
 			nameKey = "area.duskwood_witchmarsh",
 			lv = { 36, 44 },
 			kinds = { "marshWitch", "swampTroll" },
+			mix = { marshWitch = 0.65, swampTroll = 0.35 },
 			rect = { -220, 20, 300, 195 },
 			groups = 4,
 			profile = "loot", -- S33: witches' charms and trinkets

@@ -17,7 +17,7 @@ local FOLDERS = { "art/zespol/miasto/do_importu", "art/zespol/swiat/do_importu",
 local LEAST = 0.02 -- studs past the model that count (tools/kit/model_marks.py)
 -- the meshes of two sorted imports as Studio reads them (2026-12-25, save 843): width, height, length
 local PAVING = { 18, 0.4, 11 }
-local SILL = { 20.8, 0.91, 2.47 }
+local SILL = { 20.8, 0.82, 2.47 }
 
 -- The boxes of a GLB's own meshes and of its marker; nil where a node is turned or nested (the Python tool reads those).
 local function boxes(path: string): (string?, any, any)
