@@ -290,7 +290,71 @@ local function goblinTotem(out: { Build })
 	table.insert(out, b)
 end
 
+-- 2026-12-25 (bigger Meadows): old camps on the glades the moved seats left: tents, a ring of stones round cold ashes and
+-- log seats. x, z, yaw, the tents' cloth; the trees keep GLADE studs off.
+local GLADE = 30
+local COLD_CAMPS = {
+	{ 112, -226, 20, "#5A5040" }, -- the Old Forest's rise by the alder brook: the forest's bandits
+	{ -418, 118, 140, "#6E6A4A" }, -- the rabbits' east, where the wolves had their lair
+	{ 478, 526, 250, "#6B4A2B" }, -- before the Bears' Dell: hunters who did not stay
+}
+
+-- a tent (the bandits' own went with their camp)
+local function coldTent(bp: BP, x: number, y: number, z: number, yaw: number, cloth: Kit.Swatch)
+	bp:push(x, y, z, 0, yaw, 0)
+	bp:beginProp("prop:tent", 0, 0, 0, 1, "shell") -- 2026-12-08: Blender tent (Data/Kit), ridge along local X
+	for _, side in { -1, 1 } do
+		bp:rbox(8.5, 0.3, 5.6, 0, 2.4, side * 2.05, side * 52, 0, 0, o(cloth, "shell", { q = true }))
+	end
+	bp:box(0.35, 5, 0.35, 4, 2.3, 0, o(Kit.timber, "detail"))
+	bp:box(0.35, 5, 0.35, -4, 2.3, 0, o(Kit.timber, "detail"))
+	bp:box(8.6, 0.3, 0.3, 0, 4.6, 0, o(Kit.timber, "detail"))
+	for _, side in { -1, 1 } do
+		bp:beam(side * 4, 4.6, 0, side * 6.5, 0, 0, 0.1, o(Kit.rope, "fine"))
+		bp:box(0.3, 0.6, 0.3, side * 6.5, 0.2, 0, o(Kit.timber, "fine"))
+	end
+	bp:endKit()
+	bp:pop()
+end
+
+local function coldCamps(out: { Build })
+	for i, c in COLD_CAMPS do
+		local x, z = c[1] :: number, c[2] :: number
+		local b = Kit.build(`ColdCamp_{i}`, "camp", x, z, c[3] :: number)
+		local bp = b.bp
+		local cloth = { c = c[4] :: string, m = "Fabric" }
+		for _, t in { { -9, 5, 60 }, { 8, 7, -35 } } do
+			coldTent(bp, t[1], Kit.gy(b, t[1], t[2]), t[2], t[3], cloth)
+		end
+		for k = 0, 6 do
+			local a = k * math.pi * 2 / 7
+			local lx, lz = math.cos(a) * 2, -4 + math.sin(a) * 2
+			bp:add(
+				"ball",
+				1.1,
+				0.8,
+				1,
+				lx,
+				Kit.gy(b, lx, lz) + 0.25,
+				lz,
+				0,
+				k * 50,
+				0,
+				o(Kit.stone, "detail", { col = false })
+			)
+		end
+		bp:add("cyl", 0.3, 3, 3, 0, Kit.gy(b, 0, -4) + 0.08, -4, 0, 0, 90, o(Kit.ash, "detail", { col = false }))
+		for _, l in { { -5.5, -5, 80 }, { 4.8, -7.5, -40 } } do
+			bp:add("cyl", 4.4, 1.2, 1.2, l[1], Kit.gy(b, l[1], l[2]) + 0.5, l[2], 0, l[3], 0, o(Kit.bark, "detail"))
+		end
+		Kit.rect("building", x, z, 10, 8, c[3] :: number)
+		table.insert(Kit.keepClear, { x = x, z = z, r = GLADE })
+		table.insert(out, b)
+	end
+end
+
 function Camps.all(out: { Build })
+	coldCamps(out)
 	goblins(out)
 	goblinTotem(out)
 end

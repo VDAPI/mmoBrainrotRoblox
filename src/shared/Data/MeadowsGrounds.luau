@@ -36,12 +36,12 @@ local PACK: Sizes = { [4] = 25, [5] = 40, [6] = 35 } -- a leader and 3-5
 
 local GROUNDS: { [string]: Ground } = {
 	meadows_rabbitfields = {
-		groups = 13,
+		groups = 22,
 		sizes = MID,
 		-- the rabbits at home on the glade before their hill (Data/WorldModels rabbit_glade: its plaza)
 		camp = { kind = "rabbit", sizes = MID, at = "rabbitHill", dx = 0, dz = -45.6 },
-		-- young wolves that broke the pasture fence, one pack (no Elite: the ground starts below packLeader.fromLevel)
-		packs = { kind = "wolf", sizes = { [4] = 60, [5] = 40 }, count = 1 },
+		-- young wolves that broke the pasture fence, two packs (no Elite: the ground starts below packLeader.fromLevel)
+		packs = { kind = "wolf", sizes = { [4] = 60, [5] = 40 }, count = 2 },
 	},
 	-- 2026-12-25: on Mill Vale (Data/Lands/millvale), the land west of the river
 	meadows_wolfhills = {
@@ -52,13 +52,13 @@ local GROUNDS: { [string]: Ground } = {
 		packs = { kind = "wolf", sizes = PACK, count = 4 },
 	},
 	meadows_toadmire = {
-		groups = 10,
+		groups = 18,
 		sizes = SMALL,
 		-- the toads at home on their island before the Toad King's hall (Data/WorldModels toad_mire: its plaza)
 		camp = { kind = "swampToad", sizes = SMALL, at = "toadHall", dx = -27.6, dz = 0 },
 	},
 	meadows_oldforest = {
-		groups = 13,
+		groups = 22,
 		sizes = BIG,
 		-- the sounder at home in the oakwood's gate (Data/WorldModels old_oakwood: its plaza); one sounder as before, so
 		-- the ground's kinds keep their share (contracts)
@@ -87,20 +87,20 @@ local GROUNDS: { [string]: Ground } = {
 		ambush = { kind = "bandit", sizes = { [4] = 60, [5] = 40 }, pairs = 2, road = 1 },
 	},
 	meadows_diggings = {
-		groups = 10,
+		groups = 7,
 		sizes = SMALL,
 		-- R13: the kobolds' camp group on the old quarry model's floor (Data/WorldModels old_quarry: its plaza, Blender
 		-- (1, -10), 18 studs west of the pit's middle)
 		camp = { kind = "koboldMiner", sizes = SMALL, at = "quarry", dx = -18, dz = 1 },
 	},
 	meadows_goblincamp = {
-		groups = 12,
+		groups = 22,
 		sizes = BIG,
 		camp = { kind = "goblinScout", sizes = { [6] = 50, [7] = 50 }, at = "goblinCamp", dx = -25, dz = -31.7 },
-		packs = { kind = "goblinScout", sizes = { [4] = 50, [5] = 50 }, count = 1 }, -- thieves on their round
+		packs = { kind = "goblinScout", sizes = { [4] = 50, [5] = 50 }, count = 2 }, -- thieves on their round
 	},
 	meadows_bearridge = {
-		groups = 10,
+		groups = 18,
 		sizes = SMALL,
 		-- the brown bears at home in the bowl (Data/WorldModels bear_ravine: its plaza)
 		camp = { kind = "brownBear", sizes = SMALL, at = "waterfall", dx = -38, dz = 34 },

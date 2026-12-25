@@ -14,6 +14,7 @@ local WorldWays = require("../WorldWays")
 export type Zone = { rect: { number }, blend: number, amp: number }
 export type Hill = { x: number, z: number, rx: number, rz: number, rot: number, h: number, flat: number }
 export type RavinePoint = { x: number, z: number, half: number, floor: number }
+export type Gully = { wall: number, pts: { { x: number, z: number, half: number, depth: number } } }
 export type Flat = { x: number, z: number, r: number, blend: number, y: number? }
 -- Ramp point: { x, z, y? } (y = nil: the ground height there before the ramp).
 export type Ramp = { w: number, pts: { { number } } }
@@ -320,18 +321,17 @@ return table.freeze({
 	detail = { amp = 8, scale = 70 },
 	fine = { amp = 1.4, scale = 18 },
 	zones = {
-		{ rect = { -470, -330, -200, 330 }, blend = 70, amp = 18 }, -- Wolf Hills
-		{ rect = { -320, -780, 220, -380 }, blend = 60, amp = 11 }, -- Old Forest
-		{ rect = { -180, -330, 260, 60 }, blend = 60, amp = 5 }, -- Crow Field (old fields)
-		{ rect = { -150, 380, 450, 780 }, blend = 60, amp = 11 }, -- south of the merchant road
-		{ rect = { 420, -780, 780, -340 }, blend = 60, amp = 10 }, -- goblin hills
-		{ rect = { 560, 360, 800, 800 }, blend = 60, amp = 12 }, -- bear highland
-		{ rect = { -760, -330, -480, 330 }, blend = 60, amp = 6 }, -- Rabbit Glade (gentle)
+		-- 2026-12-25 (bigger Meadows): one zone per ground, the wolf hills', the crow field's and the bandit road's gone
+		{ rect = { -760, -600, -290, 330 }, blend = 60, amp = 6 }, -- Rabbit Glade (gentle)
+		{ rect = { -230, -900, 380, 40 }, blend = 60, amp = 11 }, -- Old Forest
+		{ rect = { -150, 380, 200, 900 }, blend = 60, amp = 8 }, -- south of the merchant road, the toads' dry side
+		{ rect = { 420, -900, 860, -300 }, blend = 60, amp = 10 }, -- goblin hills
+		{ rect = { 260, 400, 860, 900 }, blend = 60, amp = 12 }, -- bear land
 	} :: { Zone },
 	hills = {
-		-- Wolf Hills: the ridge with the stone circle, a southern knoll, smaller hills
-		{ x = -340, z = -150, rx = 66, rz = 150, rot = 8, h = 15, flat = 0.22 },
-		{ x = -355, z = 205, rx = 70, rz = 86, rot = -10, h = 5, flat = 0.1 },
+		-- a long ridge and soft hills round it (the old Wolf Hills, now the rabbits' east)
+		{ x = -350, z = -160, rx = 70, rz = 150, rot = 8, h = 10, flat = 0.22 },
+		{ x = -355, z = 205, rx = 70, rz = 80, rot = -10, h = 5, flat = 0.1 },
 		{ x = -425, z = -275, rx = 46, rz = 40, rot = 0, h = 7, flat = 0 },
 		{ x = -290, z = -290, rx = 34, rz = 30, rot = 0, h = 5, flat = 0 },
 		{ x = -420, z = 120, rx = 40, rz = 50, rot = 0, h = 6, flat = 0 },
@@ -345,9 +345,13 @@ return table.freeze({
 		{ x = -240, z = -680, rx = 80, rz = 60, rot = 0, h = 8, flat = 0 },
 		{ x = 110, z = -700, rx = 70, rz = 55, rot = 0, h = 7, flat = 0 },
 		{ x = -40, z = -640, rx = 50, rz = 45, rot = 0, h = 5, flat = 0 },
-		-- south: hills around the hideout
+		{ x = 60, z = -170, rx = 80, rz = 60, rot = 25, h = 7, flat = 0.3 }, -- a glade on the rise west of the alder brook
+		{ x = -110, z = -120, rx = 60, rz = 45, rot = 0, h = 4, flat = 0 },
+		-- south: hills round the hideout and the bears' west
 		{ x = 50, z = 610, rx = 70, rz = 60, rot = 0, h = 7, flat = 0 },
 		{ x = 210, z = 690, rx = 80, rz = 60, rot = 0, h = 9, flat = 0 },
+		{ x = -110, z = 590, rx = 70, rz = 50, rot = 20, h = 5, flat = 0 },
+		{ x = 400, z = 760, rx = 90, rz = 60, rot = -15, h = 8, flat = 0 },
 		{ x = -40, z = 330, rx = 55, rz = 45, rot = 0, h = 4, flat = 0 },
 		-- quarry surroundings and the goblin hills
 		{ x = 705, z = -10, rx = 60, rz = 55, rot = 0, h = 8, flat = 0 },
@@ -372,6 +376,23 @@ return table.freeze({
 			{ x = 718, z = 300, half = 44, floor = 4.8 },
 		} :: { RavinePoint },
 	},
+	-- 2026-12-25 (bigger Meadows, owner: "monsters may live in ravines too, and there is always a way out"): dells cut
+	-- `depth` studs under the ground round them, the floor `half` studs either side of the line, the walls `wall` wide. The
+	-- depth runs out to 0 at both ends, so either end is a gentle way in and out.
+	gullies = {
+		-- the Bears' Dell through the bears' highland
+		{
+			wall = 13,
+			pts = {
+				{ x = 440, z = 580, half = 20, depth = 0 },
+				{ x = 520, z = 632, half = 26, depth = 8 },
+				{ x = 600, z = 640, half = 30, depth = 14 },
+				{ x = 676, z = 610, half = 30, depth = 15 },
+				{ x = 744, z = 640, half = 28, depth = 12 },
+				{ x = 762, z = 730, half = 24, depth = 0 },
+			},
+		},
+	} :: { Gully },
 	-- Studio review 2026-10-21: the plunge pool under the waterfall. The pool's shallow rim was written as ground (a
 	-- 4-stud voxel is water only where the ground fills less than half of it), so the fall and its foam landed on a
 	-- dry bank 3-5 studs short of the water. Within `r` (blending out over `blend`) the low bank under the wall is cut
@@ -448,15 +469,15 @@ return table.freeze({
 	} :: { Crossing },
 	-- Surface themes (dithered borders, ~50 studs): what the ground is painted with outside roads and water.
 	themes = {
-		{ rect = { -800, -800, -480, 340 }, theme = "meadow" },
-		{ rect = { -480, -340, -190, 340 }, theme = "hills" },
-		{ rect = { -800, 340, -190, 800 }, theme = "wet" }, -- the marsh core comes from the marsh weight
-		{ rect = { -330, -800, 230, -350 }, theme = "forest" },
-		{ rect = { -190, -350, 270, 70 }, theme = "field" },
-		{ rect = { -190, 70, 470, 800 }, theme = "road" },
-		{ rect = { 270, -350, 800, 90 }, theme = "quarry" },
-		{ rect = { 230, -800, 800, -350 }, theme = "goblin" },
-		{ rect = { 470, 90, 800, 800 }, theme = "ravine" },
+		{ rect = { -265, 90, 330, 400 }, theme = "road" }, -- the merchant road's belt to the waystation and the crossroads
+		{ rect = { -1100, -1100, -265, 300 }, theme = "meadow" },
+		{ rect = { -1100, 300, 200, 1100 }, theme = "wet" }, -- the marsh core comes from the marsh weight
+		{ rect = { -265, -1100, 190, -340 }, theme = "forest" },
+		{ rect = { -265, -1100, 400, 90 }, theme = "grove" }, -- the forest's light south and east, where the crow field was
+		{ rect = { 400, -235, 1100, 90 }, theme = "quarry" },
+		{ rect = { 400, -1100, 1100, -235 }, theme = "goblin" },
+		{ rect = { 470, 90, 1100, 1100 }, theme = "ravine" },
+		{ rect = { 200, 90, 470, 1100 }, theme = "grove" }, -- the bears' west, over the old bandit road's room
 	} :: { Theme },
 	themeJitter = 52,
 	-- Ground patches painted over the theme (first match wins).
