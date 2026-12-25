@@ -122,3 +122,15 @@ modelach**: skrzynia Brokka z wytłoczonym znakiem klanu, górą na okrągłej p
 - **Jasne pasy** nad lewymi kominami to kolumny `arch` przejścia 2–5, doświetlone lampą komina: lampa przesunięta, kolumny ciemne (`paint`).
 - Trójkąty oddały: tył wielkiego komina i dwóch prawych (przy skale), część obrzeża sadzawki, krótsze szczeliny.
 - **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** Liczby: 413 siatek, bez `fine` 335, 59 978 unikalnych trójkątów, światła ≤ 40.
+
+## Druga strona sal (R09, sale 1, 2, 4)
+- **Kominy, ściana od wejścia (`perch`)**: skalna grzęda z trzech ław zamiast `organ_02` i `organ_04`: gniazdo z trzema jajami (24 st.), osmalona skała za nim, zrzucona skóra skrzydła przewieszona przez krawędź,
+  ślady pazurów; jedna ciepła lampa. **Kominy, cypel między przejściami (`moult`)**: cała zrzucona skóra wywerny na skale, zamiast rdzawej iglicy.
+  Iglice `chimney_*` szare (`bas_m` #514C4A, `lip` #67605A), ich ciepłe lampy zdjęte; czerwień zostaje tylko od lawy.
+- **Wejście (`redoubt`)**: szaniec łowców obok przejścia do Kominów: zwęglone bale i pale, druga balista rozbita na wale, skała z czterema śladami pazurów, jedna latarnia. Cała balista większa (1,45) i na innym tle: `organ_01` za nią zdjęty.
+  Płyta w kadrze r1b była balistą, w której stała kamera; po jej przesunięciu ten sam kadr jest wolny.
+- **Grzędy (`roost`)**: pod każdym gniazdem filar z kolumn do ziemi, tylko wierzch wystaje. Drugi Box w `SOLID` na ten filar.
+- **`cull()` w `build.py`**: wyrzuca ściany, do których nie dochodzi wzrok (styki kolumn, wnętrza stosów), po odwróceniu brył na właściwą stronę (`turn_out`). Ok. 4,6 tys. trójkątów mniej bez zmiany wyglądu; działa na wszystkie modele poza płatami i `sky_*`.
+- `wheel` (złamane koło) i spiczasta tarcza były odwrócone tyłem; poprawione. `wagon_01_burnt` (plandeka) dopisany do `BOTH_SIDES` w `sort_imports.luau`.
+- **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa** (z nowym `sort_imports.luau`). `CaveShapes`, `light.json` i `Ambience` bez zmian.
+- Liczby: 412 siatek, bez `fine` 334, 59 410 unikalnych trójkątów, światła ≤ 40.

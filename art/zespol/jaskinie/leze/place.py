@@ -76,11 +76,11 @@ def door(a, b, want=30, h_=None):
     put('arch_01', x - uz * m, z + ux * m, math.degrees(math.atan2(ux, uz)), s, y=c[0])
 
 
-DAY, LAVA, EGG, ASH, COOL, WARM = '#F3DDB4', '#FF6A24', '#FF9440', '#CBC4C0', '#9FB0C8', '#DCC2AA'
+DAY, LAVA, EGG, ASH, COOL, WARM, LAMP = '#F3DDB4', '#FF6A24', '#FF9440', '#CBC4C0', '#9FB0C8', '#DCC2AA', '#FFC07A'
 V = lambda a, d: (R[6]['x'] + math.cos(math.radians(a)) * d, R[6]['z'] + math.sin(math.radians(a)) * d)
 
 
-DEPTH = {'organ_04': (-4.4, 3.9), 'organ_01': (-5.6, 5.4), 'organ_02': (-6.4, 7.8), 'organ_03': (-6.8, 6.8), 'brood': (-7.6, 7.6), 'fallen': (-9, 6.8), 'stash': (-7, 6), 'carcass': (-7.6, 6.4), 'ribs': (-9, 11), 'chimney_01': (-7, 7), 'seam': (-6.3, 9)}
+DEPTH = {'organ_04': (-4.4, 3.9), 'organ_01': (-5.6, 5.4), 'organ_02': (-6.4, 7.8), 'organ_03': (-6.8, 6.8), 'brood': (-7.6, 7.6), 'fallen': (-9, 6.8), 'stash': (-7, 6), 'carcass': (-7.6, 6.4), 'ribs': (-9, 11), 'chimney_01': (-7, 7), 'seam': (-6.3, 9), 'perch': (-6.2, 9), 'moult': (-6, 7)}
 
 
 def wall(glb, room, b, out=2, turn=0, s=1, lights=(), fine=False):
@@ -119,21 +119,22 @@ for a, b in ((1, 2), (2, 3), (3, 4), (2, 5), (4, 6), (2, 4)):
         OUT[-1]['lights'] = [{'p': [0, -9 if a == 1 else 9, 13], 'c': ASH, 'range': 34, 'b': 1.0}]
 
 # 1 the way in: the hunters' ballista ---------------------------------------------------------------------------------
-wall('organ_01', 1, 32, 2); wall('organ_02', 1, 206, 2, lights=[((14, -24, 17), ASH, 36, 1.0)]); wall('organ_02', 1, 100, 2, s=[1, 1, .8]); wall('organ_03', 1, 262, 3); wall('organ_01', 1, 296, 3, s=[.9, 1, .75]); wall('organ_03', 1, 140, 3)
-put('ballista', -217, 7, -42, 1.25, [((-9, -11, 9), DAY, 38, 1.3)])
+wall('organ_02', 1, 206, 2, lights=[((14, -24, 17), ASH, 36, 1.0)]); wall('organ_02', 1, 100, 2, s=[1, 1, .8]); wall('organ_03', 1, 262, 3); wall('organ_01', 1, 296, 3, s=[.9, 1, .75]); wall('organ_03', 1, 140, 3)
+put('redoubt', -203, 10, -90, 1.18, [((6.4, -11.5, 10), LAMP, 38, 1.8)])  # by the way on: what is left of the wyvern hunters
+put('ballista', -220, 27, -120, 1.45, [((-6, -10, 9), DAY, 34, 1.0)])
 put('gate', -284.85, 0, 90, y=0); ceil('hang', 1, 300, 34)
 put('scales', -277, 21, 118, 1.15); put('scales', -279, -20.5, 62, 1.0); put('litter', -273, -19, 40, [1.1, 1.1, 1]); put('litter', -272, 20, 200, [1.1, 1.1, 1])
 
 # 2 the chimneys -------------------------------------------------------------------------------------------------------
-put('chimney_02', -55, -130, -42, [1.2, 1.05, 1.05], [((0, -20, 7), LAVA, 38, 2.0), ((4, -19, 25), WARM, 40, 1.6)], y=-1)  # the great one in its niche, the lava runs into the pool
-ring('chimney_01', 2, 290, 59, turn=15, s=[1.4, 1.15, 1.35], lights=[((2, -16, 12), WARM, 28, 1.5)]); ring('chimney_01', 2, 336, 58.5, turn=200, s=[1.15, 1.1, 1.05], lights=[((-3, 15, 12), WARM, 38, 1.1)])
-ring('chimney_01', 2, 30, 57, turn=70, s=[.95, .9, .85])  # between the two passages on the right
+put('chimney_02', -55, -130, -42, [1.2, 1.05, 1.05], [((0, -20, 7), LAVA, 38, 2.0), ((4, -19, 25), ASH, 40, 1.6)], y=-1)  # the great one in its niche, the lava runs into the pool
+ring('chimney_01', 2, 290, 59, turn=15, s=[1.4, 1.15, 1.35]); ring('chimney_01', 2, 336, 58.5, turn=200, s=[1.15, 1.1, 1.05])
+ring('moult', 2, 30, 53, s=.95, lights=[((2, -20, 15), DAY, 40, 1.2)])  # between the two passages on the right: a shed skin
 for b, d, t, k in ((346, 53, 30, .42), (358, 58, 200, .36)):  # low vents
     ring('chimney_01', 2, b, d, turn=t, s=[k * 1.25, k * 1.25, k], fine=True)
 wall('organ_03', 2, 182, 3, s=[.85, 1, 1.15])  # right by the way in, seen from 12 studs: low steps of columns, not a chimney
 OUT[-1]['paint'] = {'dust': ['#5B5550', 'Slate']}  # its heads lie under the lamp of the way in
 wall('seam', 2, 84, 2, turn=12, lights=[((-4, -13, 9), LAVA, 26, .8)])  # the right side: the wall split by the heat
-wall('organ_02', 2, 206, 2); wall('organ_01', 2, 236, 2, s=[.9, 1, .85])
+wall('perch', 2, 205, 2, lights=[((7, -17, 17), LAMP, 40, 1.6)]); wall('organ_01', 2, 238, 2, s=[.8, 1, .85])
 for b, d in ((226, 44), (100, 44)):
     ceil('hang_02', 2, b, d, b, 1.2); OUT[-1]['p'][1] = num(OUT[-1]['p'][1] + 1.5)
 ring('litter', 2, 60, 22, s=[1.6, 1.6, 1]); ring('scales', 2, 222, 53)
@@ -177,7 +178,7 @@ for room, b, d in ((2, 214, 48), (2, 96, 49), (4, 110, 56), (4, 256, 56), (5, 14
     ring('causeway', room, b, d, turn=b % 14 - 7, s=[1.2, 1.1, 1])
 
 # curtains of columns on the plain walls
-for room, bs in ((1, (64, 122, 168, 226)), (2, (222,)), (3, (42, 100, 262)), (4, (76,)), (5, (196, 268, 344)), (6, (60, 180, 268))):
+for room, bs in ((1, (64, 122, 168, 226)), (3, (42, 100, 262)), (4, (76,)), (5, (196, 268, 344)), (6, (60, 180, 268))):
     for k, b in enumerate(bs):
         wall('organ_04', room, b, 2.4, (0, 4, -4)[k % 3], [(1, .85, .92)[k % 3], 1, {1: .85, 2: .95, 3: .95, 4: 1.35, 5: .8, 6: 1.25}[room] * (1, .8, 1.1)[k % 3]])
 

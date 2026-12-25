@@ -5,8 +5,12 @@ lava ring. `sky_*` are made for one hole from the exported ceiling (view.json: t
 import json, math, os, random, sys
 import bpy, bmesh
 from mathutils import Vector, Matrix
+import numpy as np
 from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '../../miasto/okna'))
+from odwroc import closed  # noqa: E402
+from sprawdz_belki import judge, pieces  # noqa: E402
 pi = math.pi
 D = json.load(open(sys.argv[1])); half, st, FL, CE = D['half'], D['step'], D['floor'], D['ceiling']
 # colour: hex, Roblox material, glow (Neon), alpha
@@ -17,8 +21,9 @@ C = {
     'char': ('#40342D', 'Wood'), 'char_l': ('#84664A', 'Wood'), 'plank': ('#4B3B2F', 'WoodPlanks'),
     'iron': ('#55575E', 'Metal'), 'shield': ('#2A2523', 'Wood'), 'brass': ('#8C7040', 'Metal'), 'cloth': ('#6E614E', 'Fabric'), 'sack': ('#8A7654', 'Fabric'), 'dune': ('#FFD28B', 'Sand'),  # the game dims it to the ground's own #A98B5C (Logic/CaveModels.tone)
     'sand': ('#C2A06A', 'Sand'), 'egg': ('#FF8A28', 'Neon', 1.5), 'egg_m': ('#E2581A', 'Neon', .9), 'eggshell': ('#2B2A30', 'Basalt'), 'eggshell_d': ('#17171B', 'Slate'), 'pale': ('#CDBFA4', 'SmoothPlastic'), 'pale_d': ('#8F7C60', 'SmoothPlastic'),
-    'crust': ('#564F4D', 'Slate'), 'bas_m': ('#605046', 'Basalt'), 'lip': ('#6E5A4A', 'Slate'), 'crack': ('#2A1C15', 'Basalt'), 'stone': ('#242329', 'Slate'), 'stone_d': ('#121115', 'Slate'), 'crust_d': ('#38302E', 'Basalt'), 'ember': ('#8E2409', 'Neon', .5), 'stone_w': ('#1A191D', 'Slate'),
+    'crust': ('#564F4D', 'Slate'), 'bas_m': ('#514C4A', 'Basalt'), 'lip': ('#67605A', 'Slate'), 'crack': ('#2A1C15', 'Basalt'), 'stone': ('#242329', 'Slate'), 'stone_d': ('#121115', 'Slate'), 'crust_d': ('#38302E', 'Basalt'), 'ember': ('#8E2409', 'Neon', .5), 'stone_w': ('#1A191D', 'Slate'),
     'scale': ('#4A504C', 'SmoothPlastic'), 'burnt': ('#25201F', 'Wood'), 'petal': ('#8B8A88', 'Slate'), 'soot': ('#3B3B40', 'Metal'), 'web': ('#3D3835', 'Fabric'), 'shell': ('#A3957B', 'Limestone'),
+    'moult': ('#857563', 'Fabric'),
     'beam': ('#FFDDA2', 'Neon', 1.0, .006), 'sky': ('#EBD5A8', 'Neon', .95), 'sky_d': ('#7D7266', 'Basalt'), 'fall': ('#D8B478', 'Sand'),
 }
 G = {}
@@ -36,7 +41,9 @@ NOW = ['']
 # fewer meshes: a model's colour -> another one it has already
 MERGE = {'wagon': {'char': 'burnt', 'cloth': 'burnt'}, 'queennest': {'hide': 'eggshell_d', 'char': 'burnt', 'char_l': 'char', 'iron': 'eggshell', 'shield': 'eggshell'},
          'roost': {'bone': 'shell', 'pale': 'shell', 'pale_d': 'dust'}, 'fallen': {'hide_l': 'web', 'bone_d': 'bone', 'hole': 'web'},
-         'brood': {'egg_m': 'egg', 'eggshell_d': 'bas_d', 'eggshell': 'bas_d'}, 'stash': {'iron': 'soot', 'brass': 'soot', 'char': 'shield', 'plank': 'char'}}
+         'brood': {'egg_m': 'egg', 'eggshell_d': 'bas_d', 'eggshell': 'bas_d'}, 'stash': {'iron': 'soot', 'brass': 'soot', 'char': 'shield', 'plank': 'char', 'hole': 'shield'},
+         'perch': {'pale': 'shell', 'pale_d': 'shell', 'bone': 'shell'}, 'moult': {'bone': 'shell'},
+         'redoubt': {'bas_d': 'bas', 'char': 'burnt', 'shield': 'burnt'}, 'ballista': {'cloth': 'char', 'plank': 'char_l'}}
 
 
 def add(m, vs, fs, smooth=False, M=None):
@@ -260,9 +267,9 @@ def roost():
             if y > 11.5 or k > 12.4 and not (y > 2 and abs(x) < 15):
                 continue
             t = q.uniform(-.5, .3) if k < 9.6 else q.uniform(-7, -1.5) if y < 3 else q.uniform(1, 9.5)
-            lo = -34 if y > 5 else t - max(3.4, (y + 12.4) * 1.45 + q.uniform(-2, 3.4) - abs(x) * .2)
-            m = 'bas_d' if q.random() < .3 else 'bas'; n = len(G.get(m, ([],))[0]); hexcol(x, y, r * .985, lo, t, q, 'dust', m, 1 if y > 5 else 0)
-            if y <= 5:  # the broken end, seen from below
+            root = y > -7.6 and k < 10.4; lo = -34 if y > 5 or root else t - max(3.4, (y + 12.4) * 1.45 + q.uniform(-2, 3.4) - abs(x) * .2)
+            m = 'bas_d' if q.random() < .3 else 'bas'; n = len(G.get(m, ([],))[0]); hexcol(x, y, r * .985, lo, t, q, 'dust', m, 1 if y > 5 or root else 0)
+            if y <= 5 and not root:  # the broken end, seen from below
                 V = [G[m][0][n + v] - Vector((0, 0, q.uniform(0, 1.3))) for v in range(6)]; add('bas_d', [G[m][0][n + v].copy() for v in range(6)] + V, [(v, (v + 1) % 6, 6 + (v + 1) % 6, 6 + v)[::-1] for v in range(6)] + [tuple(reversed(range(6, 12)))])
     done = {k: len(v[0]) for k, v in G.items()}
     ringnest(9.0, ((.95, 8, 1.0, .1, 1.1), (1.0, 7, .54, 1.6, 2.6), (1.04, 10, .45, .8, 3.8)), 21)
@@ -713,8 +720,8 @@ def shield(M, r=1.9, kind=0, seed=0):
         lathe('char', [(r * .98, .02), (.05, .06)][::-1], 10, M)
     else:
         O = [(-r * .82, r), (0, r * 1.16), (r * .82, r), (r * .84, -.1 * r), (r * .5, -r * .9), (0, -r * 1.45), (-r * .5, -r * .9), (-r * .84, -.1 * r)]; n = len(O)
-        add('shield', [(x * .9, y * .9, .2) for x, y in O] + [(0, 0, .5)], [(i, (i + 1) % n, n) for i in range(n)][::1], False, M)
-        add('iron', [(x, y, 0) for x, y in O] + [(x * .9, y * .9, .22) for x, y in O], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], False, M)
+        add('shield', [(x * .9, y * .9, .2) for x, y in O] + [(0, 0, .5)], [((i + 1) % n, i, n) for i in range(n)], False, M)
+        add('iron', [(x, y, 0) for x, y in O] + [(x * .9, y * .9, .22) for x, y in O], [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)], False, M)
         add('char', [(x, y, 0) for x, y in O], [tuple(range(n)), tuple(reversed(range(n)))], False, M)
 
 
@@ -1029,7 +1036,7 @@ def wheel(M, r=2.2, broken=False):
             t = 2 * pi * j / N; vs += [(math.cos(t) * q, y, math.sin(t) * q) for q, y in ((a, -.2), (a, .2), (b, .2), (b, -.2))]
         for j in J:
             F += [(j * 4 + i, j * 4 + (i + 1) % 4, j * 4 + 4 + (i + 1) % 4, j * 4 + 4 + i) for i in range(4)]
-        add(m, vs, [f[::-1] for f in F], False, M)
+        add(m, vs, F, False, M)
     for j in range(5 if broken else 9):
         t = 2 * pi * j / 9 + .2; tube('char_l', [(0, 0, 0), (math.cos(t) * r * .9, 0, math.sin(t) * r * .9)], .16, 4, False, M, caps=False)
     cyl('char', (0, .5, 0), .5, 1, 7, M=M, rot=(90, 0, 0))
@@ -1180,7 +1187,128 @@ def scales():  # shed scales as big as shields, stuck in the ground and leaning
         onescale(at(x, y, z, rz=rz, rx=rx), s)
 
 
-NAMES = 'organ_01 organ_02 organ_03 organ_04 roost fallen brood hang hang_02 seam arch causeway gate dragon_body dragon_head dragon_wing_01 dragon_wing_02 queennest slag sandnest sentinel ribs sandfall fissure backdrop shaft carcass wagon stash harness ballista litter scales'
+# ------------------------------------------------------------------------------------ R09: the other side of the rooms
+def slab(m, x0, x1, y0, y1, z0, z1, seed, n=11, over=1.0):
+    """a bed of rock with a broken edge: x0..x1, y0 (front)..y1; over: how much wider its top is than its foot"""
+    q = random.Random(seed); cx, cy, rx, ry = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2; P = []
+    for k in range(n):
+        a = 2 * pi * k / n + q.uniform(-.13, .13); c, s_ = math.cos(a), math.sin(a); f = 1 / max(abs(c), abs(s_)) ** .72 * q.uniform(.86, 1.02)
+        P += [(cx + c * rx * f / over * q.uniform(.94, 1), cy + s_ * ry * f / over, z0), (cx + c * rx * f, cy + s_ * ry * f, z1 - (z1 - z0) * q.uniform(.12, .38)), (cx + c * rx * f * .93, cy + s_ * ry * f * .93, z1 + q.uniform(-.35, .25))]
+    hull(m, P)
+
+
+def skin(W, tips, webs, m='moult', arch=(1.6, 1.2), scallop=.24, r=.5, nu=4, nv=4):
+    """a shed wing laid over a rock: fingers from the wrist W to the tips, thin skin between them, its edge in bows
+    (one-sided: Fabric is drawn from both sides); arch: how far the fingers bulge out to the front and up"""
+    W = Vector(W); F = [spline([W, W.lerp(t, .5) + Vector((0, -arch[0], arch[1])), t], 4) for t in map(Vector, tips)]
+    for f in F:
+        n = len(f); tube('bone', f, [r * (1.15 - .85 * i / (n - 1)) for i in range(n)], 4, caps=False)
+    pt = lambda f, g: f[min(len(f) - 2, int(g))].lerp(f[min(len(f) - 2, int(g)) + 1], g - min(len(f) - 2, int(g)))
+    for a, b in webs:
+        sheet(m, lambda u, v: pt(F[a], v * .96 * (1 - scallop * math.sin(u * pi)) * (len(F[a]) - 1)).lerp(pt(F[b], v * .96 * (1 - scallop * math.sin(u * pi)) * (len(F[b]) - 1)), u) + Vector((0, .5 * math.sin(u * pi) * v, -.5 * math.sin(u * pi) * v)), nu, nv, False)
+
+
+def perch():
+    """where a wyvern of the Chimneys sleeps: a crag of rock beds grown out of the wall, a nest on it, the wall behind black
+    from its breath, a wing of its shed skin hung over the edge, claw marks under the nest; 44 wide, 27 high"""
+    q = random.Random(91)
+    slab('bas', -21, 20, -5.5, 9, -5, 4.2, 1, 13, 1.0); slab('bas_d', -18, 17.5, -4.2, 9, 3.4, 8.2, 2, 12, 1.08); slab('bas', -15, 15.5, -6.2, 9, 7.6, 12, 3, 12, 1.12)
+    slab('bas', -21, -9.5, -2.6, 9, 3, 20.5, 4, 9, .94); slab('bas_d', -20, -12, -1.4, 8, 19.6, 23, 5, 8, 1.06)
+    slab('bas_d', 11, 21, -1.0, 9, 3, 15, 6, 9, .92); slab('bas', 13.5, 22.5, -3.4, 7, -4, 7.6, 7, 8, .92)
+    for x, y, a, b in ((-15, -8, 3.2, 1.8), (6.4, -8.4, 2.6, 1.5), (18, -7.4, 3.0, 2.0)):
+        rock('bas', (x, y, .2), (a, b, a * .55), int(x) + 40, 10)
+    # the back: a face of rock, leaning; the soot on it in tongues that spread from behind the nest
+    Y = lambda z: 3.4 - z * .05
+    hull('bas', [(x, Y(z), z) for x, z in ((-13, 6), (19, 6), (20.5, 16), (16.5, 26), (8, 31.5), (-3, 30.5), (-13, 26))] + [(x, 11, z) for x, z in ((-13, 6), (18, 6), (18, 16), (6, 28), (-10, 25))])
+    n = 26; O = []
+    for k in range(n):
+        a = pi * (k / (n - 1)) * 1.08 - .13; R_ = (16 if k % 2 else 11.6) * q.uniform(.78, 1.05) * (1 + .16 * math.sin(a)); O.append((2.2 + math.cos(a) * R_ * .96, 11.5 + math.sin(a) * R_))
+    O = [(max(-12.4, min(18.6, x)), max(7, min(z, 30.2 - abs(x - 3) * .34))) for x, z in O]; add('burnt', [(x, Y(z) - .12, z) for x, z in O] + [(2.2, Y(11.5) - .12, 11.5)], [(k, (k + 1) % n, n) for k in range(n)])
+    # the nest: boughs laid round, ends out
+    for r_, k, rad, z0, z1 in ((1.0, 8, .72, 12.1, 12.7), (.97, 9, .5, 13.0, 13.9), (1.05, 9, .32, 13.8, 15.2)):
+        for i in range(k):
+            a = 2 * pi * i / k + q.uniform(-.16, .16); L = q.uniform(3.8, 5.6); o = q.uniform(-.4, .3); c = Vector((5.4 + math.cos(a) * 8.6 * r_, -.6 + math.sin(a) * 5.2 * r_, q.uniform(z0, z1))); t = Vector((-math.sin(a + o) * 1.25, math.cos(a + o) * .8, q.uniform(-.08, .24))); e = Vector((math.cos(a), math.sin(a), 0)) * -.7
+            tube('char_l' if q.random() < .34 else 'burnt', [c - t * L + e, c, c + t * L + e], [rad * .8, rad, rad * .22], 4, False, caps=rad > .6)
+    ball('burnt', (5.4, -.6, 12.3), (8, 4.8, 1.5), 9, 3)
+    for k, (x, y, s_, t) in enumerate(((1.8, -.6, 2.9, 10), (6.0, .4, 3.3, -6), (9.8, -.9, 2.6, 16))):
+        egg((x, y, 13.0), s_, t, k * 80, 0, k == 2, 60 + k)
+    for x, y, e in ((-2.8, -3.2, -1), (13.4, -3.0, 1), (14.4, 1.6, 1)):
+        tube('bone', [(x, y, 12.2), (x + e * 1.9, y - .5, 15.4), (x + e * 1.7, y - .3, 18.6)], [.5, .5, .05], 5)
+    # the shed wing: its wrist caught on the left tower, the skin down over the edge
+    skin((-14.5, -2.6, 23.2), ((-22.6, -5.2, 5.4), (-15.4, -8.4, 1.2), (-6.4, -8.8, 1.0), (.6, -8.4, 3.6), (4.4, -7.4, 9.4)), ((0, 1), (1, 2), (2, 3), (3, 4)), arch=(2.6, -1.4), r=.55, scallop=.34)
+    tube('bone', spline([(-14.5, -2.4, 23.0), (-9.5, -.6, 25.2), (-5.2, 1.2, 21.4), (-4.4, 1.0, 14.0)], 2), [.8, .62, .55, .6, .75, .6, .5], 5)
+    tube('bone', [(-14.5, -2.6, 23.2), (-15.8, -4.4, 24.8), (-15.0, -6.2, 24.6)], [.6, .42, .04], 5)
+    for k in range(3):  # claw marks on the front of the ledge
+        x = 8.4 + k * 1.9; add('burnt', [(x + a, -6.5 + b, z) for a, b, z in ((-.12, -.25, 11.6), (.5, -.25, 11.2), (.2, .45, 6.4))], [(0, 2, 1)])
+
+
+def moult():
+    """a wyvern's whole shed skin on the rock it scratched it off at: the empty neck and head hang down in front, both wings
+    lie spread over the shoulders of the rock; 30 wide, 19 high"""
+    slab('bas', -14.5, 14, -5.4, 8, -5, 6, 11, 12, .97); slab('bas_d', -12.4, 12.6, -4, 8, 5.2, 11, 12, 11, 1.03); slab('bas', -10.4, 10, -4.4, 8, 10.2, 15.8, 13, 11, 1.05)
+    slab('bas', -8.6, 3.6, .4, 9, 14.6, 24.5, 14, 9, .84); slab('bas_d', 2, 9.6, 1.4, 9, 14.6, 20, 15, 8, .9)
+    rock('bas', (-12, -6.4, 0), (3.2, 2, 2.2), 4, 10); rock('bas', (13, -5.6, 0), (2.8, 2.2, 1.7), 5, 10)
+    B = spline([(-2.4, .6, 23.4), (-1.8, -.8, 20), (-.8, -3.2, 17.2), (.6, -5.6, 13.6), (1.4, -6.2, 9.4), (.3, -7.0, 6.2)], 3); n = len(B); vs = []
+    for i, p in enumerate(B):  # flat, sagging: empty; a ribbon with a raised middle
+        w = 2.5 * (1 - i / (n - 1)) ** .8 + 1.0 + .25 * math.sin(i * 2.1); t = (B[min(i + 1, n - 1)] - B[max(i - 1, 0)]).normalized(); out = Vector((1, 0, 0)).cross(t).normalized(); out = out if out.y < 0 or out.z > .5 else -out
+        vs += [p + Vector((-w, 0, 0)) - out * .5, p + Vector((-w * .45, 0, 0)) + out * .4, p + out * 1.0, p + Vector((w * .45, 0, 0)) + out * .4, p + Vector((w, 0, 0)) - out * .5]
+        if i % 2 == 0 and i < n - 1:
+            c = p + out * .95; add('bone', [c - t * .8 + Vector((.18, 0, 0)), c - t * .8 - Vector((.18, 0, 0)), c + t * .7, c + out * 1.9 - t * .7], [(0, 1, 3), (1, 2, 3), (2, 0, 3)])
+    add('moult', vs, [(i * 5 + j, i * 5 + j + 1, i * 5 + j + 6, i * 5 + j + 5) for i in range(n - 1) for j in range(4)], True)
+    M = at(.3, -7.0, 6.4, rx=62, rz=6, s=.78)  # the head: an empty mask, jaw gone, horns
+    V, F = loft([(1.6, 1.9, .2, 2.6, .8), (-.4, 2.5, -.2, 3.2, .75), (-2.6, 1.9, -.1, 2.6, .75), (-5.2, 1.2, 0, 1.8, .8), (-7.4, .7, .2, 1.3, .9)], 8); add('moult', V, F, False, M)
+    for e in (-1, 1):
+        tube('bone', [M @ Vector(v) for v in ((e * 1.4, .8, 2.6), (e * 2.6, 4.2, 3.6), (e * 2.9, 7.4, 5.8))], [.6, .42, .04], 5)
+    # the left wing spread over the shoulder of the rock, the right one slid down, half folded
+    W = (-8.2, -2.6, 17.4); skin(W, ((-17.4, -4.4, 11.4), (-15.6, -7.4, 3.4), (-9.0, -7.8, 1.2), (-3.6, -6.8, 6.0)), ((0, 1), (1, 2), (2, 3)), arch=(1.9, .5), scallop=.32)
+    tube('bone', [(-1.6, -1.6, 18.6), (-5.0, -2.2, 16.8), W], [.75, .55, .6], 5); tube('bone', [W, (-9.2, -4.0, 19.0), (-8.6, -5.4, 19.2)], [.5, .36, .04], 4)
+    W = (9.8, -5.0, 12.6); skin(W, ((15.6, -7.0, 2.6), (11.4, -8.4, .8), (6.6, -8.0, 1.6), (4.6, -6.6, 7.4)), ((1, 0), (2, 1), (3, 2)), arch=(1.6, .3), scallop=.3)
+    tube('bone', [(1.0, -4.4, 16.0), (5.0, -5.0, 16.6), W], [.75, .55, .6], 5); tube('bone', [W, (10.8, -6.4, 14.0), (10.4, -7.6, 14.0)], [.5, .36, .04], 4)
+
+
+def redoubt():
+    """the wyvern hunters' last stand: a burnt breastwork of logs, stakes and rubble, their second ballista smashed on it, a
+    slab of rock with the marks of four great claws, one lantern still lit; 36 wide, 24 high"""
+    q = random.Random(57); Y = lambda z: -2.6 + (z + 3) * .13
+    hull('bas', [(x, Y(z), z) for x, z in ((-19, -3), (-3.6, -3), (-3.4, 9), (-5.2, 19), (-9.4, 25.5), (-14.6, 24), (-18.8, 16))] + [(x, 6, z) for x, z in ((-17, -3), (-3, -3), (-4, 14), (-9, 22), (-16.6, 16))])
+    slab('bas', -22, -12, .4, 9, -4, 18.5, 31, 8, .8); slab('bas', -8, 2, 1.6, 9, -4, 16, 32, 8, .84); rock('bas', (-19, -3.4, 0), (3, 2.4, 3.4), 33, 11)
+    for k in range(4):  # the marks: from the upper right down to the left, a little bent, deep in the middle; one bright edge
+        x0, z0, z1 = -6.6 - k * 2.5, 18.6 + (.8, 1.6, 1.2, -1.6)[k], (4.4, 2.8, 3.4, 6.2)[k]; n = 6; L, R_ = [], []
+        for i in range(n + 1):
+            t = i / n; x = x0 - 3.2 * t + 1.5 * math.sin(t * pi); z = z0 + (z1 - z0) * t; w = .82 * math.sin(pi * min(1, .1 + t * .86)) + .03; L.append((x - w, z)); R_.append((x + w, z))
+        P = lambda x, z, o: (max(-17.9, x), Y(z) - o, z)
+        add('burnt', [P(*v, .1) for a in zip(L, R_) for v in a], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2)[::-1] for i in range(n)])
+        add('dust', [v for (x, z), i in zip(R_, range(n + 1)) for v in (P(x - .05, z, .1), P(x + .14 + .1 * (i % 2), z, .3), P(x + .32 + .16 * (i % 2), z, .02))], [(3 * i + j, 3 * i + j + 1, 3 * i + j + 4, 3 * i + j + 3)[::-1] for i in range(n) for j in (0, 1)])
+    # the breastwork
+    for x, y, a, b, h in ((-15, -4.6, 3.4, 2.2, 2.2), (-1.4, .2, 4.2, 3, 3.6), (5.4, 1.2, 4.6, 3.2, 3.2), (12.4, .8, 4.6, 3.2, 3.8), (17.4, 1.4, 3, 2.8, 2.6), (8.8, -3.4, 2.4, 1.6, 1.4)):
+        rock('bas', (x, y, .2), (a, b, h), int(x * 3) + 70, 11)
+    for x0, x1, y, z, r in ((-4, 9.5, -2.7, 1.2, .85), (-2.4, 6.0, -1.9, 2.8, .75), (8.2, 19, -2.2, 1.3, .85), (10.8, 18.4, -1.5, 2.9, .7)):
+        log('burnt' if z < 2 else 'char_l', (x0, y, z), (x1, y + q.uniform(-.8, .8), z + q.uniform(-.5, .7)), r, int(x0 * 9), 5, 'char_l')
+    for k, x in enumerate((-3.0, -.4, 2.2, 4.6, 8.4, 11.0, 13.6, 16.4)):
+        h = (11.6, 10.0, 12.6, 5.6, 13.0, 10.8, 6.4, 11.8)[k]; dx = q.uniform(-.8, .8); m = 'char_l' if k in (1, 6) else 'burnt'
+        tube(m, [(x, .6, -1), (x + dx * .6, -1.6 - h * .3, h * .72), (x + dx, -2.2 - h * .42, h)], [.86, .76, .05 if k not in (3, 6) else .56], 5, False)
+    # the second ballista: thrown on its side over the logs, its stock snapped, one arm of the bow up
+    M = at(10, 1.4, 7.6, rz=24, ry=-24, rx=14, s=1.2)
+    box('char_l', (-2.6, 0, 0), (8.6, 1.7, 1.3), M); box('char_l', (5.6, -.2, -1.4), (5.6, 1.6, 1.2), M, (0, 28, 9)); box('burnt', (-1.6, 0, .85), (6.4, .6, .5), M)
+    box('iron', (-6.2, 0, .1), (1.1, 2.2, 1.9), M)
+    for e in (-1, 1):
+        box('iron', (-5.6, e * 1.9, .4), (1.7, 1.3, 3), M)
+    tube('char_l', [M @ Vector(v) for v in ((-5.6, 2.2, .4), (-6.0, 5.2, .6), (-4.4, 8.2, .7), (-2.0, 10, .7))], [.7, .62, .46, .24], 5, False); log('char_l', M @ Vector((-5.6, -2.2, .4)), M @ Vector((-6.2, -4.6, .7)), .62, 5, 5, 'char_l')
+    for e in (-1, 1):
+        tube('burnt', [M @ Vector((1.2, e * .7, -.3)), M @ Vector((2.6, e * 2.8, -5.0))], .45, 4, False)
+    wheel(at(3.6, -5.2, 2.3, rz=16, rx=-22), 2.5, True)
+    shield(at(-1.6, -5.4, 1.9, rz=-14, rx=66), 1.9, 1); shield(at(15.6, -5.2, 1.7, rz=18, rx=62), 1.7, 1)
+    for k in range(3):
+        tube('iron', [(11 + k * .7, -6 - k * .5, .3), (5.6 + k * .8, -7.4 - k * .3, .3)], .17, 4)
+    # the lantern on a bent hook of iron
+    T = Matrix.Translation((8.6, -1.0, 1.4)); tube('burnt', [(-2.0, -4.4, -3), (-1.8, -4.6, 5.4), (-2.3, -4.5, 11)], [.42, .36, .3], 5, False, T)
+    tube('iron', [(-2.25, -4.5, 9.8), (-2.1, -5.4, 11.6), (-1.8, -7.0, 12), (-1.7, -7.9, 11.1), (-1.7, -7.7, 10.4)], .16, 4, M=T)
+    L = T @ at(-1.7, -7.7, 7.6); lathe('iron', [(.05, 2.9), (.5, 2.7), (1.15, 2.0), (1.0, 1.95)][::-1], 6, L, False); lathe('egg', [(.72, .3), (.82, 1.2), (.7, 2.0)], 6, L, False); lathe('iron', [(.05, -.1), (.95, 0), (1.0, .3), (.7, .34)], 6, L, False)
+    for k in range(6):
+        a = k * pi / 3; box('iron', (math.cos(a) * .88, math.sin(a) * .88, 1.15), (.12, .12, 1.8), L)
+
+
+NAMES = 'organ_01 organ_02 organ_03 organ_04 roost fallen brood hang hang_02 seam arch causeway gate dragon_body dragon_head dragon_wing_01 dragon_wing_02 queennest slag sandnest sentinel ribs sandfall fissure backdrop shaft carcass wagon stash harness ballista litter scales perch moult redoubt'
 MODELS = {k: globals()[k] for k in NAMES.split()} | {'chimney_01': lambda: chimney(1), 'chimney_02': lambda: chimney(2)} | {k: (lambda k=k: sky(k)) for k in HOLES}
 
 
@@ -1189,9 +1317,58 @@ def lin(h):
     return [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in v]
 
 
+# these are packed solids: what no eye can reach between their parts is left out (R09)
+NO_CULL = {'fissure', 'shaft', 'slag', 'backdrop', 'sandfall', 'dragon_wing_01', 'dragon_wing_02'}; AIR = {'roost', 'hang', 'hang_02', 'gate', 'sentinel'}  # AIR: seen from below
+
+
+def turn_out():
+    """the closed bodies that came inside out the right way round, as cave_models.py does it: once a body is open it cannot tell"""
+    for m, (v, f) in G.items():
+        if m in ('hole', 'crack', 'sky', 'sky_d', 'beam'):
+            continue
+        T, of_ = [], {}
+        for k, (g, _) in enumerate(f):
+            for i in range(1, len(g) - 1):
+                T.append((g[0], g[i], g[i + 1])); of_[T[-1]] = k
+        P = np.array([tuple(x) for x in v]); bad = set()
+        for t in pieces(P, np.array(T)):
+            if closed(P, t) and judge(P, t) < 0:
+                bad.update(of_[tuple(x)] for x in t.tolist())
+        G[m] = (v, [(tuple(reversed(g)), s_) if k in bad else (g, s_) for k, (g, s_) in enumerate(f)])
+
+
+def cull():
+    """drops the faces from which (from any of their corners, their middle) hardly any ray gets out of the model"""
+    V, F, W = [], [], []
+    for m, (v, f) in G.items():
+        o = len(V); V += v
+        for k, (g, _) in enumerate(f):
+            F.append(tuple(i + o for i in g)); W.append((m, k))
+    lid = [] if NOW[0] in AIR or NOW[0].startswith('dragon') else [tuple(range(len(V), len(V) + 4))]  # the ground
+    tree = BVHTree.FromPolygons(V + [Vector((x, y, -1.5)) for x, y in ((-70, -70), (70, -70), (70, 70), (-70, 70))], F + lid); gone = {}; n = 90
+    ball_ = [Vector((math.sqrt(1 - z * z) * math.cos(i * 2.39996), math.sqrt(1 - z * z) * math.sin(i * 2.39996), z)) for i in range(n) for z in [1 - 2 * (i + .5) / n]]
+    for g, (m, k) in zip(F, W):
+        P = [V[i] for i in g]; c = sum(P, Vector()) / len(P); nor = Vector()
+        for i in range(1, len(P) - 1):
+            nor += (P[i] - P[0]).cross(P[i + 1] - P[0])
+        if nor.length < 1e-6:
+            continue
+        nor.normalize()
+        S = [c] + [c.lerp(p, .96) for p in P] + [c.lerp((p + P[i - 1]) / 2, .9) for i, p in enumerate(P)] + [c.lerp((p + P[i - 1]) / 2, .5) for i, p in enumerate(P)]
+        # both sides: a body may still be inside out here (cave_models.py turns it)
+        if all(sum(tree.ray_cast(p + nor * .02 * e, d)[0] is None for d in ball_ if d.dot(nor) * e > .08) <= .5 for e in (1, -1) for p in S if p.z > -1.5) and max(V[i].z for i in g) > -1.5:
+            gone.setdefault(m, set()).add(k)
+    for m, ks in gone.items():
+        v, f = G[m]; f = [x for k, x in enumerate(f) if k not in ks]; used = sorted({i for g, _ in f for i in g}); at_ = {i: j for j, i in enumerate(used)}
+        G[m] = ([v[i] for i in used], [(tuple(at_[i] for i in g), s_) for g, s_ in f])
+
+
 def export(name):
     pre = f'cave_lair_{name}' if name[-1].isdigit() else f'cave_lair_{name}_01'
-    bpy.ops.wm.read_factory_settings(use_empty=True); G.clear(); NOW[0] = name; MODELS[name](); total = big = 0
+    bpy.ops.wm.read_factory_settings(use_empty=True); G.clear(); NOW[0] = name; MODELS[name]()
+    if name not in NO_CULL and name not in HOLES:
+        turn_out(); cull()
+    total = big = 0
     lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3)
     for m, (V, F) in G.items():
         d = C[m]; me = bpy.data.meshes.new(pre); me.from_pydata(V, [], [f for f, _ in F])

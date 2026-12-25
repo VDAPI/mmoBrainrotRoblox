@@ -59,26 +59,18 @@ models.cave_lair_ballista_01 = {
 		{
 			n = "cave_lair_ballista_01_char__Wood",
 			part = "char",
-			c = { 1.299, 0.196, 4.21 },
-			s = { 10.199, 13.179, 8.574 },
+			c = { 2.019, 0.196, 4.359 },
+			s = { 11.638, 13.179, 8.871 },
 			color = "#40342D",
 			m = "Wood",
 		} :: any,
 		{
 			n = "cave_lair_ballista_01_char_l__Wood",
 			part = "char_l",
-			c = { 1.349, -0.578, 4.346 },
-			s = { 13.224, 11.178, 8.438 },
+			c = { -0.019, 0.402, 4.283 },
+			s = { 15.96, 13.14, 8.565 },
 			color = "#84664A",
 			m = "Wood",
-		} :: any,
-		{
-			n = "cave_lair_ballista_01_cloth__Fabric",
-			part = "cloth",
-			c = { 2.177, 0.11, 5.059 },
-			s = { 11.323, 10.071, 7.471 },
-			color = "#6E614E",
-			m = "Fabric",
 		} :: any,
 		{
 			n = "cave_lair_ballista_01_iron__Metal",
@@ -88,20 +80,13 @@ models.cave_lair_ballista_01 = {
 			color = "#55575E",
 			m = "Metal",
 		} :: any,
-		{
-			n = "cave_lair_ballista_01_plank__WoodPlanks",
-			part = "plank",
-			c = { -3.624, 0.6, 4.112 },
-			s = { 8.748, 12.744, 8.224 },
-			color = "#4B3B2F",
-			m = "WoodPlanks",
-		} :: any,
 	},
 	collide = {
 		{ -3.498, -5.175, -1, 2.5, 5.324, 9.219 },
 		{ -7.998, -4.934, -1, -5.202, -2.18, 8.05 },
-		{ 2.504, 0.863, -1, 3.8, 5.29, 3.543 },
-		{ 7.007, -0.672, -1, 7.961, 0.473, 7.313 },
+		{ 2.504, 0.863, -1, 4.002, 5.29, 6.236 },
+		{ 7.007, -0.672, -1, 7.961, 0.803, 7.313 },
+		{ 5.718, 0.862, -1, 6.96, 1.708, 6.634 },
 		{ -0.474, 5.325, -1, 0.75, 6.823, 5.884 },
 	},
 } :: any
@@ -134,8 +119,8 @@ models.cave_lair_brood_01 = {
 		{
 			n = "cave_lair_brood_01_egg__Neon",
 			part = "egg",
-			c = { -0.236, 0.561, 6.331 },
-			s = { 14.219, 7.298, 7.102 },
+			c = { -0.236, 0.561, 6.3 },
+			s = { 14.219, 7.298, 7.04 },
 			color = "#FF8A28",
 			m = "Neon",
 			fx = "glow",
@@ -212,14 +197,14 @@ models.cave_lair_chimney_01 = {
 			part = "bas_m",
 			c = { -0.269, -0.358, 11.068 },
 			s = { 19.907, 14.985, 30.136 },
-			color = "#605046",
+			color = "#514C4A",
 			m = "Basalt",
 		} :: any,
 		{
 			n = "cave_lair_chimney_01_crack__Basalt",
 			part = "crack",
-			c = { 0.15, -0.427, 13.101 },
-			s = { 17.139, 11.657, 25.553 },
+			c = { 0.15, -0.427, 13.211 },
+			s = { 17.139, 11.657, 25.333 },
 			color = "#2A1C15",
 			m = "Basalt",
 		} :: any,
@@ -228,7 +213,7 @@ models.cave_lair_chimney_01 = {
 			part = "lip",
 			c = { -0.208, -1.081, 15.274 },
 			s = { 16.887, 8.794, 22.051 },
-			color = "#6E5A4A",
+			color = "#67605A",
 			m = "Slate",
 		} :: any,
 	},
@@ -247,7 +232,7 @@ models.cave_lair_chimney_02 = {
 			part = "bas_m",
 			c = { 0.095, -1.066, 19.632 },
 			s = { 36.704, 36.184, 47.265 },
-			color = "#605046",
+			color = "#514C4A",
 			m = "Basalt",
 		} :: any,
 		{
@@ -280,7 +265,7 @@ models.cave_lair_chimney_02 = {
 			part = "lip",
 			c = { -0.703, 1.09, 24.004 },
 			s = { 30.064, 12.174, 38.521 },
-			color = "#6E5A4A",
+			color = "#67605A",
 			m = "Slate",
 		} :: any,
 	},
@@ -669,6 +654,45 @@ models.cave_lair_litter_01 = {
 	},
 	collide = {},
 } :: any
+models.cave_lair_moult_01 = {
+	meshes = {
+		{
+			n = "cave_lair_moult_01_bas__Basalt",
+			part = "bas",
+			c = { 0.25, 0.878, 9.845 },
+			s = { 30.02, 17.665, 29.691 },
+			color = "#55565E",
+			m = "Basalt",
+		} :: any,
+		{
+			n = "cave_lair_moult_01_bas_d__Basalt",
+			part = "bas_d",
+			c = { 0.275, 2.656, 12.725 },
+			s = { 23.781, 12.872, 15.05 },
+			color = "#34343B",
+			m = "Basalt",
+		} :: any,
+		{
+			n = "cave_lair_moult_01_moult__Fabric",
+			part = "moult",
+			c = { -0.832, -4.757, 12.524 },
+			s = { 32.4, 11.652, 22.448 },
+			color = "#857563",
+			m = "Fabric",
+		} :: any,
+		{
+			n = "cave_lair_moult_01_shell__Limestone",
+			part = "shell",
+			c = { -0.883, -4.664, 12.913 },
+			s = { 33.184, 9.299, 24.258 },
+			color = "#A3957B",
+			m = "Limestone",
+		} :: any,
+	},
+	collide = {
+		{ -14, -5, -1, 13.5, 8, 14 },
+	},
+} :: any
 models.cave_lair_organ_01 = {
 	meshes = {
 		{
@@ -810,6 +834,61 @@ models.cave_lair_organ_04 = {
 		{ -21.471, -0.272, -1, -17.48, 2.293, 13.877 },
 	},
 } :: any
+models.cave_lair_perch_01 = {
+	meshes = {
+		{
+			n = "cave_lair_perch_01_bas__Basalt",
+			part = "bas",
+			c = { 0.646, 0.677, 13.25 },
+			s = { 43.174, 20.646, 36.5 },
+			color = "#55565E",
+			m = "Basalt",
+		} :: any,
+		{
+			n = "cave_lair_perch_01_bas_d__Basalt",
+			part = "bas_d",
+			c = { 0.839, 2.632, 13.115 },
+			s = { 40.758, 13.395, 20.23 },
+			color = "#34343B",
+			m = "Basalt",
+		} :: any,
+		{
+			n = "cave_lair_perch_01_burnt__Wood",
+			part = "burnt",
+			c = { 2.056, -1.238, 17.964 },
+			s = { 28.913, 11.73, 23.128 },
+			color = "#25201F",
+			m = "Wood",
+		} :: any,
+		{
+			n = "cave_lair_perch_01_char_l__Wood",
+			part = "char_l",
+			c = { 7.134, -1.351, 13.074 },
+			s = { 19.387, 9.255, 2.622 },
+			color = "#84664A",
+			m = "Wood",
+		} :: any,
+		{
+			n = "cave_lair_perch_01_moult__Fabric",
+			part = "moult",
+			c = { -9.316, -5.727, 12.478 },
+			s = { 25.92, 6.255, 21.445 },
+			color = "#857563",
+			m = "Fabric",
+		} :: any,
+		{
+			n = "cave_lair_perch_01_shell__Limestone",
+			part = "shell",
+			c = { -3.002, -3.078, 13.331 },
+			s = { 39.44, 12.035, 24.764 },
+			color = "#A3957B",
+			m = "Limestone",
+		} :: any,
+	},
+	collide = {
+		{ -21, -5.2, -1, 20, 9, 14 },
+	},
+} :: any
 models.cave_lair_queennest_01 = {
 	meshes = {
 		{
@@ -839,8 +918,8 @@ models.cave_lair_queennest_01 = {
 		{
 			n = "cave_lair_queennest_01_egg__Neon",
 			part = "egg",
-			c = { -0.032, 1.323, 7.211 },
-			s = { 17.416, 16.308, 6.149 },
+			c = { -0.032, 1.323, 7.25 },
+			s = { 17.416, 16.308, 6.07 },
 			color = "#FF8A28",
 			m = "Neon",
 			fx = "glow",
@@ -848,8 +927,8 @@ models.cave_lair_queennest_01 = {
 		{
 			n = "cave_lair_queennest_01_egg_m__Neon",
 			part = "egg_m",
-			c = { -0.021, 1.575, 9.849 },
-			s = { 16.453, 15.588, 7.029 },
+			c = { -0.021, 1.575, 10.056 },
+			s = { 16.453, 15.588, 6.614 },
 			color = "#E2581A",
 			m = "Neon",
 			fx = "glow",
@@ -865,14 +944,70 @@ models.cave_lair_queennest_01 = {
 		{
 			n = "cave_lair_queennest_01_eggshell_d__Slate",
 			part = "eggshell_d",
-			c = { -0.254, 1.528, 7.959 },
-			s = { 17.861, 17.198, 16.316 },
+			c = { -0.254, 1.528, 8.468 },
+			s = { 17.861, 17.198, 15.299 },
 			color = "#17171B",
 			m = "Slate",
 		} :: any,
 	},
 	collide = {
 		{ -13, -13, -1, 13, 13, 5 },
+	},
+} :: any
+models.cave_lair_redoubt_01 = {
+	meshes = {
+		{
+			n = "cave_lair_redoubt_01_bas__Basalt",
+			part = "bas",
+			c = { -1.406, 1.585, 10.75 },
+			s = { 42.154, 16.232, 29.5 },
+			color = "#55565E",
+			m = "Basalt",
+		} :: any,
+		{
+			n = "cave_lair_redoubt_01_burnt__Wood",
+			part = "burnt",
+			c = { 0.819, 0.019, 9.293 },
+			s = { 36.503, 15.444, 21.813 },
+			color = "#25201F",
+			m = "Wood",
+		} :: any,
+		{
+			n = "cave_lair_redoubt_01_char_l__Wood",
+			part = "char_l",
+			c = { 8.862, 1.817, 4.504 },
+			s = { 22.728, 18.759, 12.017 },
+			color = "#84664A",
+			m = "Wood",
+		} :: any,
+		{
+			n = "cave_lair_redoubt_01_dust__Slate",
+			part = "dust",
+			c = { -11.233, -0.875, 11.5 },
+			s = { 11.968, 2.542, 17.4 },
+			color = "#756B5C",
+			m = "Slate",
+		} :: any,
+		{
+			n = "cave_lair_redoubt_01_egg__Neon",
+			part = "egg",
+			c = { 6.9, -8.7, 10.15 },
+			s = { 1.64, 1.42, 1.7 },
+			color = "#FF8A28",
+			m = "Neon",
+		} :: any,
+		{
+			n = "cave_lair_redoubt_01_iron__Metal",
+			part = "iron",
+			c = { 6.908, -3.352, 6.463 },
+			s = { 20.15, 12.688, 14.16 },
+			color = "#55575E",
+			m = "Metal",
+		} :: any,
+	},
+	collide = {
+		{ -19, -2.4, -1, -4, 6, 20 },
+		{ -4, -3.4, -1, 19, 3.8, 9 },
 	},
 } :: any
 models.cave_lair_ribs_01 = {
@@ -901,16 +1036,16 @@ models.cave_lair_roost_01 = {
 		{
 			n = "cave_lair_roost_01_bas__Basalt",
 			part = "bas",
-			c = { 0.093, -1.009, -15.712 },
-			s = { 29.996, 25.685, 36.575 },
+			c = { 0.054, -1.241, -15.116 },
+			s = { 29.918, 26.02, 37.769 },
 			color = "#55565E",
 			m = "Basalt",
 		} :: any,
 		{
 			n = "cave_lair_roost_01_bas_d__Basalt",
 			part = "bas_d",
-			c = { 0.171, -1.204, -12.587 },
-			s = { 29.84, 26.341, 42.825 },
+			c = { 0.199, -1.214, -13.091 },
+			s = { 29.897, 26.076, 41.817 },
 			color = "#34343B",
 			m = "Basalt",
 		} :: any,
@@ -933,8 +1068,8 @@ models.cave_lair_roost_01 = {
 		{
 			n = "cave_lair_roost_01_dust__Slate",
 			part = "dust",
-			c = { 0.093, -1.204, 1.741 },
-			s = { 29.996, 26.341, 15.777 },
+			c = { 0.054, -1.214, 0.801 },
+			s = { 29.918, 26.076, 14.894 },
 			color = "#756B5C",
 			m = "Slate",
 		} :: any,
@@ -949,6 +1084,7 @@ models.cave_lair_roost_01 = {
 	},
 	collide = {
 		{ -13.5, 4.5, -34, 13.5, 12, 0 },
+		{ -11, -8.5, -34, 11, 4.5, 0 },
 	},
 } :: any
 models.cave_lair_sandfall_01 = {
@@ -985,16 +1121,16 @@ models.cave_lair_sandnest_01 = {
 		{
 			n = "cave_lair_sandnest_01_pale__SmoothPlastic",
 			part = "pale",
-			c = { -0.445, -1.306, 1.583 },
-			s = { 10.574, 7.022, 4.216 },
+			c = { -0.445, -1.306, 1.714 },
+			s = { 10.574, 7.022, 3.955 },
 			color = "#CDBFA4",
 			m = "SmoothPlastic",
 		} :: any,
 		{
 			n = "cave_lair_sandnest_01_pale_d__SmoothPlastic",
 			part = "pale_d",
-			c = { -0.451, -3.532, 0.778 },
-			s = { 10.512, 2.51, 2.49 },
+			c = { -0.451, -3.623, 1.181 },
+			s = { 10.512, 2.312, 1.683 },
 			color = "#8F7C60",
 			m = "SmoothPlastic",
 		} :: any,
@@ -1043,8 +1179,8 @@ models.cave_lair_seam_01 = {
 		{
 			n = "cave_lair_seam_01_egg_m__Neon",
 			part = "egg_m",
-			c = { -0.921, -4.28, 2.189 },
-			s = { 23.153, 3.755, 7.001 },
+			c = { -0.921, -4.389, 2.189 },
+			s = { 23.153, 3.537, 7.001 },
 			color = "#E2581A",
 			m = "Neon",
 			fx = "glow",
@@ -1052,8 +1188,8 @@ models.cave_lair_seam_01 = {
 		{
 			n = "cave_lair_seam_01_ember__Neon",
 			part = "ember",
-			c = { -0.507, -3.933, 5.341 },
-			s = { 24.204, 4.31, 13.304 },
+			c = { -0.031, -4.184, 5.341 },
+			s = { 23.253, 3.808, 13.304 },
 			color = "#8E2409",
 			m = "Neon",
 		} :: any,
@@ -1330,18 +1466,10 @@ models.cave_lair_stash_01 = {
 			m = "Wood",
 		} :: any,
 		{
-			n = "cave_lair_stash_01_hole__SmoothPlastic",
-			part = "hole",
-			c = { 1.42, -3.214, 2.166 },
-			s = { 10.486, 6.385, 5.23 },
-			color = "#141114",
-			m = "SmoothPlastic",
-		} :: any,
-		{
 			n = "cave_lair_stash_01_shield__Wood",
 			part = "shield",
-			c = { 0.124, -2.637, 2.15 },
-			s = { 13.18, 6.522, 4.943 },
+			c = { 0.124, -2.908, 2.166 },
+			s = { 13.18, 6.999, 5.23 },
 			color = "#2A2523",
 			m = "Wood",
 		} :: any,
@@ -1355,11 +1483,11 @@ models.cave_lair_stash_01 = {
 		} :: any,
 	},
 	collide = {
-		{ -6.976, -3.187, -1, 5.519, 4.312, 4.621 },
+		{ -6.976, -3.187, -1, 5.519, 4.312, 4.781 },
 		{ 8.021, -5.01, -1, 10.514, 1.812, 3.531 },
 		{ -4.476, 4.313, -1, 3.018, 5.812, 3.061 },
 		{ -9.479, -5.688, -1, -6.986, -0.708, 2.823 },
-		{ 5.522, -3.188, -1, 8.017, -0.713, 3.531 },
+		{ 5.522, -3.188, -1, 8.013, -0.713, 3.531 },
 	},
 } :: any
 models.cave_lair_wagon_01 = {
@@ -1383,16 +1511,16 @@ models.cave_lair_wagon_01 = {
 		{
 			n = "cave_lair_wagon_01_burnt__Wood",
 			part = "burnt",
-			c = { 2.389, -2.155, 8.278 },
-			s = { 26.132, 20.158, 16.473 },
+			c = { 2.389, -2.247, 8.278 },
+			s = { 26.132, 19.972, 16.473 },
 			color = "#25201F",
 			m = "Wood",
 		} :: any,
 		{
 			n = "cave_lair_wagon_01_char_l__Wood",
 			part = "char_l",
-			c = { 0.165, -1.607, 5.763 },
-			s = { 23.696, 18.58, 12.846 },
+			c = { 0.165, -1.621, 5.763 },
+			s = { 23.696, 18.554, 12.846 },
 			color = "#84664A",
 			m = "Wood",
 		} :: any,
