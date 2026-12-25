@@ -35,6 +35,7 @@ OWN = {     # a model's own merges, on top of MERGE
     'throne': {'deska2': 'deska', 'zelazo': 'bal', 'papier': 'len'}, 'boat': {'zelazo': 'bal', 'wino': 'granat', 'papier': 'len'},
     'dock': {'zelazo': 'bal', 'wino': 'granat', 'plandeka': 'granat'}, 'rack': {'zelazo': 'bal', 'wino': 'granat'}, 'hang': {'deska2': 'deska'},
     'bell': {'zelazo': 'bal', 'deska2': 'bal', 'kosc': 'len'}, 'crane': {'zelazo': 'bal', 'deska2': 'deska'}, 'frame': {'zelazo': 'bal', 'deska2': 'deska'}, 'repair': {'deska2': 'bal', 'zelazo': 'bal', 'wino': 'granat', 'zloto': 'len', 'papier': 'len'}, 'chandelier': {'papier': 'len', 'deska': 'bal'},
+    'exitgate': {'zelazo': 'bal'}, 'tribune': {'zelazo': 'bal', 'deska2': 'deska'},
     'mapwall': {'wino': 'bal', 'tusz': 'bal', 'deska2': 'deska', 'zelazo': 'bal', 'len': 'papier'}, 'table': {'wino': 'bal', 'tusz': 'bal', 'len': 'papier', 'deska2': 'deska'}, 'stand': {'kosc': 'plandeka', 'zloto': 'len', 'deska2': 'deska', 'zelazo': 'bal'},
 }
 own = {}
@@ -1599,6 +1600,151 @@ def pit():
         box('zelazo', ((1.8 + i * .95) * math.cos(g), (1.8 + i * .95) * math.sin(g), .28), (.95, .5 if i % 2 else .2, .16), (0, 0, math.degrees(g) + 40))
 
 
+def exitgate():
+    """The way out (R09), in the exit portal's frame: a lugger's boat turned over on two pairs of piles is the roof of the gateway
+    (22 clear, 17.8 high: the portal's arch stands in it), two tarred door leaves thrown open, the gang's hook on a shield, oars, a net,
+    the sentry's crates. 54 wide, 24 high."""
+    rr = random.Random(17)
+    for s in (-1, 1):
+        for y in (-2.9, 2.9):
+            log((s * 13.2, y * 1.1, -3), (s * 12.5, y, 18.4), 1.0, 0, 7)
+            limb('lina', (s * 12.65, y, 15.0), (s * 12.55, y, 16.6), 1.22, 1.22, 7)
+        for z, y in ((5.4, 0), (11.6, 0)):
+            beam('deska', (s * 13.0, -3.6, z), (s * 12.8, 3.8, z + .5), .5, .8)
+        limb('belka', (s * 12.5, -4.4, 17.9), (s * 12.5, 4.4, 17.9), .75, .7, 6)
+    # the boat, keel up: x, half beam at the rail, z of the rail, half beam at the bilge, z of the bilge, z of the keel
+    ST = [(-20.5, .35, 15.7, .25, 17.4, 18.8), (-15, 2.9, 17.2, 2.1, 19.8, 21.8), (-8, 4.7, 18.2, 3.7, 21.4, 23.3), (0, 5.2, 18.5, 4.1, 21.9, 23.8),
+          (8, 4.8, 18.3, 3.8, 21.5, 23.4), (14, 3.9, 17.6, 2.9, 20.4, 22.2), (17.6, 3.0, 16.9, 2.0, 19.2, 20.8)]
+
+    def sec(i):
+        x, a, za, b, zb, zk = ST[i]
+        return [Vector((x, a, za)), Vector((x, a * .72 + b * .28 + .25, za + (zb - za) * .5)), Vector((x, b, zb)), Vector((x, 0, zk))]
+    for i in range(len(ST) - 1):
+        a, b = sec(i), sec(i + 1)
+        for s in (-1, 1):
+            f = Vector((1, s, 1))
+            for j, m in enumerate(('granat', 'deska', 'deska2')):
+                o = Vector((0, s * .12 * (j % 2), 0))
+                quad(m, [p * f + o for p in (a[j], b[j], b[j + 1])], False)
+                quad(m, [p * f + o for p in (a[j], b[j + 1], a[j + 1])], False)
+            beam('len', a[0] * f, b[0] * f, .5, .7)
+        beam('bal', a[3], b[3], .7, .8)
+    q = sec(len(ST) - 1)
+    quad('deska', [p * Vector((1, s, 1)) for s, ps in ((1, q), (-1, list(reversed(q))[1:])) for p in ps], False)     # (open sheets: BOTH_SIDES in tools/studio/sort_imports.luau)
+    beam('bal', (-20.3, 0, 19.4), (-21.3, 0, 15.0), .8, .9)
+    for x, a, z in ((-10.4, 4.1, 22.9), (9.6, 4.6, 23.2)):     # lashed down to the bolsters
+        P = [(x, -a - .15, z - 5.2), (x, -a * .78 - .2, z - 2.1), (x, 0, z), (x, a * .78 + .2, z - 2.1)]
+        for a_, b_ in zip(P, P[1:]):
+            beam('len', a_, b_, .4)
+    # the shield with the hook on its side
+    hull('deska2', [(x, y, z) for x, z in ((-3.1, 23.0), (3.1, 23.0), (3.0, 19.0), (0, 16.6), (-3.0, 19.0)) for y in (-5.9, -5.5)])
+    hull('granat', [(x, y, z) for x, z in ((-2.5, 22.5), (2.5, 22.5), (2.4, 19.2), (0, 17.4), (-2.4, 19.2)) for y in (-6.05, -5.8)])
+    hook((-.2, -6.2, 19.9), 2.5, 'zloto', .2)
+    for z, y in ((22.2, 3.6), (19.6, 4.9)):
+        beam('bal', (0, -5.6, z), (0, -y, z - .1), .5)
+    # the door leaves, wide open
+    for s, turn in ((-1, 14), (1, -20)):
+        with at((s * 14.0, -3.6, 0), turn):
+            x = 0
+            for i in range(5):
+                w = rr.uniform(1.7, 2.0)
+                h = 13.4 + rr.uniform(-.5, .5) - i * .25
+                box('deska' if i in (1, 3) else 'deska2', (s * (x + w / 2), 0, .4 + h / 2), (w - .1, .4, h), (0, rr.uniform(-.5, .5), 0))
+                x += w
+            for z in (2.6, 11.0):
+                box('bal', (s * x / 2, -.35, z), (x + .3, .35, 1.0))
+            beam('bal', (s * .6, -.35, 3.0), (s * (x - .6), -.35, 10.6), .3, .9)
+    # left: a net with floats, the sentry's crates and lamp; right: oars, casks, a coil
+    with at((-25.4, -2.6, 0), 24):
+        for x in (-2.6, 2.6):
+            log((x, 0, -2.5), (x, .1, 10.4), .5, 0, 6)
+        limb('belka', (-3.4, -.3, 9.9), (3.4, -.3, 10.1), .3, .28, 5)
+        net((-2.6, -.5, 9.9), (2.6, -.5, 10.0), 6.2, 4, .16)
+        for x, z in ((-2.0, 8.6), (.2, 7.4), (1.9, 5.6)):
+            ball('deska', (x, -.8, z), (.6, .6, .6), 2, 8)
+    crate((-19.4, -8.0, -.2), 3.6, 12, None, 'skrzynia', True)
+    crate((-22.8, -7.4, -.2), 3.0, -10)
+    crate((-20.6, -7.6, 3.4), 2.5, 28, None, 'deska')
+    for i, (x, z, r) in enumerate(((23.4, 14.6, -7), (24.8, 13.8, 5), (26.0, 15.0, 9))):
+        with at((x, -1.8 - i * .3, 0), 0, -7, r):
+            limb('deska', (0, 0, -.4), (0, 0, z - 3.4), .24, .2, 5)
+            box('len' if i == 1 else 'deska', (0, 0, z - 1.6), (1.2, .22, 4.0))
+    barrel((20.4, -8.0, -.2), 3.8, 1.5)
+    barrel((23.6, -7.0, -.2), 3.8, 1.5)
+    coil((17.2, -8.8, 0), 1.5)
+    for x in (-9.6, 9.6):
+        lantern((x, -4.9, 15.0), 1.5, 2.2)
+    limb('belka', (-15.8, -9.4, -1), (-15.8, -9.2, 9.8), .38, .32, 6)
+    beam('belka', (-15.8, -9.2, 9.4), (-17.8, -9.4, 9.8), .3)
+    lantern((-17.6, -9.4, 7.6), 1.4, .8)
+
+
+def tribune():
+    """The pen's grandstand (R09), in an arc round the arena (its middle 56 studs in front): rows of benches on both sides of the
+    captain's box, patched sails over them, a stout barrier of logs. 33 wide, 17 high."""
+    R0 = 56.0
+    rr = random.Random(29)
+
+    def pt(a, r, z=0.0):
+        a = math.radians(a)
+        return Vector((r * math.sin(a), r * math.cos(a) - R0, z))
+    for s in (-1, 1):
+        for k in range(3):
+            r, z = 50.3 + 2.9 * k, 1.3 + 2.4 * k
+            for i in range(2):
+                a0, a1 = 5.9 + 5.7 * i, 5.9 + 5.7 * (i + 1) - .1
+                e = rr.uniform(-.12, .12)
+                hull('deska2' if (i + k) % 2 else 'deska', [pt(s * a, q, z + d + e) for a in (a0, a1) for q in (r - .2, r + 3.0) for d in (-.35, 0)])
+                hull('bal', [pt(s * a, q, h) for a in (a0, a1) for q in (r, r + .3) for h in (z - 3.6, z - .3)])
+                if k == 0 and i == (s > 0):    # a bale of straw for the poor
+                    hull('len', [pt(s * a, q, h) for a in (a0 + .5, a1 - .6) for q in (r + 1.2, r + 2.9) for h in (z, z + 1.5)])
+                else:
+                    hull('deska', [pt(s * a, q, h) for a in (a0 + .2, a1 - .3) for q in (r + 1.2, r + 2.6) for h in (z + 1.35, z + 1.7)])
+                    for a in (a0 + .9, a1 - 1.0):
+                        box('bal', pt(s * a, r + 1.9, z + .6), (.6, 1.2, 1.4), (0, 0, -s * a))
+        for a, k in ((8, 1), (13.5, 2)):    # cushions
+            ball('wino', pt(s * (a + (s > 0) * 2.2), 52.2 + 2.9 * k, 3.35 + 2.4 * k), (1.1, .8, .4), k, 9)
+        # masts, the sail over the wing, its valance
+        for a, r, h in ((17.6, 49.6, 13.6), (17.6, 57.4, 11.6)):
+            log(pt(s * a, r, -3), pt(s * a, r, h), .62, 0, 6)
+        P = lambda u, v: pt(s * (5.6 + u * 12.6), 48.6 + v * 10.0, 13.9 - u * .7 - v * 2.4 - 1.5 * math.sin(math.pi * u) * (1 - .3 * v))
+        cloth('zagiel', P, 5, 2)
+        cloth('wino', lambda u, v: Vector(P(u, 0)) - Vector((0, 0, v * (1.5 + .7 * (round(u * 10) % 2)))), 10, 1)
+        patches(P, ((.18, .1, .42, .5),), .12)
+        log(pt(s * 5.6, 48.9, 13.5), pt(s * 18.4, 48.9, 13.3), .3, 0, 5)
+        lantern(pt(s * 11.6, 48.6, 10.0), 1.5, 2.2)
+        # the barrier
+        for a in (6.2, 11.8, 17.4):
+            log(pt(s * a, 49.0, -2.5), pt(s * a, 49.0, 5.0 + rr.uniform(-.2, .5)), .5, .9, 6)
+        for z in (2.0, 3.8):
+            limb('belka', pt(s * 5.4, 48.9, z), pt(s * 18.4, 48.9, z + rr.uniform(-.2, .2)), .36, .32, 5)
+    # the captain's box
+    for a, r, h in ((-5.5, 49.6, 15.4), (5.5, 49.6, 15.4), (-5.5, 57.4, 13.6), (5.5, 57.4, 13.6)):
+        log(pt(a, r, -3), pt(a, r, h), .75, 0, 7)
+    for i in range(6):
+        hull('deska2' if i % 3 == 1 else 'deska', [pt(-5.8 + 11.6 * (i + e) / 6, r, z) for e in (.02, .98) for r in (49.0, 58.0) for z in (6.4, 6.8)])
+    limb('belka', pt(-6.2, 49.1, 6.1), pt(6.2, 49.1, 6.1), .5, .45, 6)
+    limb('belka', pt(-6.0, 48.9, 9.9), pt(6.0, 48.9, 10.0), .36, .34, 6)
+    for a in (-2, 2):
+        beam('belka', pt(a, 49, 6.4), pt(a, 49, 9.8), .4)
+    cloth('granat', lambda u, v: pt(-3.9 + u * 7.8, 48.45 - .16 * math.sin(u * 9), 10.2 - v * (5.6 + 1.6 * (1 - abs(u - .5) * 2))), 6, 2)
+    hook(pt(-.2, 48.05, 7.1), 2.0, 'len', .2)
+    box('deska2', pt(0, 54.0, 8.1), (3.0, 2.4, 2.4))        # the chair
+    hull('wino', [(x, y, z) for x, z in ((-1.7, 7), (1.7, 7), (-1.6, 12.4), (1.6, 12.4), (0, 13.4)) for y in (-.8, -.3)])
+    box('wino', pt(0, 54.0, 9.5), (2.6, 2.2, .5))
+    for i, (x, m) in enumerate(((-3.6, 'zagiel'), (3.4, 'len'))):
+        sack((x, -2.6, 6.8), 1.0, i * 70, 3 + i, )
+    PK = lambda u, v: pt(-6.6 + 13.2 * u, 48.0 + 10.6 * v, 17.4 - 4.4 * abs(u - .5) ** 1.3 * 1.3 - 2.6 * abs(v - .35))
+    cloth('zagiel', PK, 6, 3)
+    cloth('wino', lambda u, v: Vector(PK(u, 0)) - Vector((0, 0, v * (1.6 + .7 * (round(u * 8) % 2)))), 8, 1)
+    patches(PK, ((.12, .1, .36, .5), (.6, .4, .85, .8)), .12)
+    limb('belka', pt(0, 47.9, 16.4), pt(0, 57.6, 15.6), .35, .3, 5)
+    beam('belka', pt(-5.5, 49.6, 15.0), pt(5.5, 49.6, 15.0), .5)
+    limb('belka', pt(0, 49.6, 15.0), pt(0, 49.6, 16.6), .3, .3, 5)
+    for a in (-4.4, 4.4):
+        lantern(pt(a, 49.3, 12.4), 1.3, 1.5)
+
+
 def gate_leaf(w):
     for x in (.3, w - .3):
         box('belka', (x, 0, 3.0), (.6, .5, 6.4))
@@ -1651,7 +1797,7 @@ def hay():
 
 
 MODELS = {f.__name__: f for f in (gate, bell, cargo1, cargo2, hang, frame, dock, crane, boat, rack, gallery1, gallery2, bridge, hub, moon, bar,
-                                  table, rug, deckfloor, garland, runner, stand, repair, banners, throne, chandelier, loot, mapwall, boarhouse, pit, fence, hay, ledger)}
+                                  table, rug, deckfloor, garland, runner, stand, repair, banners, throne, chandelier, loot, mapwall, boarhouse, pit, fence, hay, ledger, exitgate, tribune)}
 NAMES = {'cargo1': 'cargo_01', 'cargo2': 'cargo_02', 'gallery1': 'gallery_01', 'gallery2': 'gallery_02', 'deckfloor': 'floor_01'}
 
 

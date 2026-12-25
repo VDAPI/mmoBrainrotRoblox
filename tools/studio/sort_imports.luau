@@ -200,6 +200,7 @@ local BOTH_SIDES: { [string]: { string } } = {
 	cave_pack_smugglers_01 = {
 		"cave_smugglers_boat_01_bal",
 		"cave_smugglers_boat_01_deska2",
+		"cave_smugglers_exitgate_01_deska",
 		"cave_smugglers_moon_01_ksiezyc",
 		"cave_smugglers_repair_01_bal",
 		"cave_smugglers_repair_01_deska",

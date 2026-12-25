@@ -61,7 +61,7 @@ MAPS = {
         'FoundryCrane', 'CastingPit', 'Armoury_*', 'TornBanners', 'ArmouryLantern_*', 'ForgeHeart', 'FirstSmithAnvil',
         'MetalBowl', 'HeartKings', 'ChainedKings', 'FireBaskets', 'HelmetOffering', 'LavaFace_*']),
     'meadows_hideout': ('kryjowka', 'smugglers', [
-        'Lookout', 'LookoutLantern', 'Jetty', 'Contraband_*', 'Sinkhole', 'CouncilTable', 'BoarStakes', 'LookoutRail',
+        'SmugglersDoorway', 'RoomTorch_5', 'Lookout', 'LookoutLantern', 'Jetty', 'Contraband_*', 'Sinkhole', 'CouncilTable', 'BoarStakes', 'LookoutRail',
         'CouncilLantern', 'ChiefLoot_*', 'ChiefChandelier', 'BoarPen', 'PenLantern']),
     # R04 (Frost Peaks). Left standing: the ore veins; the haunches on the hooks go with KingDen_1
     'frostpeak_grotto': ('grota', 'grotto', [
@@ -170,6 +170,11 @@ BOXES = {
     + [(min(s * 19.5, s * 27.5), -9.8, -1, max(s * 19.5, s * 27.5), 6, 12) for s in (-1, 1)]
     + [(min(s * 27.5, s * 33), -13, -1, max(s * 27.5, s * 33), 2, 12) for s in (-1, 1)]
     + [(-18.6, -11.4, -1, -10.4, -7.4, 2)],
+    # the way out: the piles with the open leaves and what stands before them; the grandstand in steps along its arc
+    'cave_smugglers_exitgate_01': [(-23.5, -7, -1, -11.6, 4, 14), (11.6, -7.5, -1, 23.5, 4, 14), (-24.6, -10, -1, -15, -6, 6),
+                                   (18.6, -9.6, -1, 25.2, -5.4, 4)],
+    'cave_smugglers_tribune_01': [(-6.5, -7.6, -1, 6.5, 2.5, 14)]
+    + [(min(k * a, k * b), y, -1, max(k * a, k * b), 2.5, 9) for k in (-1, 1) for a, b, y in ((6.5, 12, -8), (12, 17.5, -9.2))],
     'cave_den_beast_01': [(-20.5, -1.5, -1, -13, 5.5, 9.5), (-23.5, -5.5, -1, -17.5, -1.5, 7), (-26.6, -8.2, -1, -21.5, -4.5, 6.5)],
     # the Abandoned Mine
     # the shaft's collar with its middle, the four legs, the two back stays
