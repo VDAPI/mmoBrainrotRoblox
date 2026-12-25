@@ -107,9 +107,11 @@ local GROUNDS: { [string]: Ground } = {
 	},
 	-- 2026-12-25: the grounds on the lands round the city (Data/Lands; a rule's sites and roads are its land's)
 	meadows_sheepdowns = {
-		groups = 17,
+		groups = 38, -- 2026-12-25: the whole west side of the city (15 on its wooded north alone)
 		sizes = MID,
-		packs = { kind = "wolf", sizes = { [4] = 60, [5] = 40 }, count = 2 }, -- from their den among Wilcze Głazy
+		-- one pack at home on the Wolf's Lookout, over the flocks
+		camp = { kind = "wolf", sizes = { [4] = 60, [5] = 40 }, at = "wolfLookout", dx = 30, dz = -10 },
+		packs = { kind = "wolf", sizes = { [4] = 60, [5] = 40 }, count = 4 }, -- from their den among Wilcze Głazy
 	},
 	meadows_foothills = {
 		groups = 14,

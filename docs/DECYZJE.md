@@ -9168,3 +9168,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 (właściciel: „dźwięk do odbierania nagród jest tragiczny”): odbiór nagrody ma własny klucz `ui.reward`, nie wspólny jingiel `ui.success`.
 - 2026-12-25 (właściciel: tytuł okna wychodził na ramkę, w każdym oknie): wstęga tytułu to trzy rozciągane kawałki obrazka, nie 9-slice (przy zerowym marginesie góra/dół Roblox rysował tylko górną połowę). Tabliczka jest wyższa (pasek mniej 6 px).
+- 2026-12-25 (Owcze Pastwiska na cały zachód): ziemia `sheepdowns` jest o 296 studów szersza na zachód (x -1496..-600, środek -1048), a łowisko
+  2–6 idzie od skarpy Boru do południowych wzgórz (z -903..547). Pola zostały jako pas między murami a Pasterskim Traktem; 64 dalsze pasy
+  za traktem ustąpiły, bo pole trzyma łowisko 170 studów od siebie. Owczarnia, koszary i droga do nich mają spokój, od traktu do łowiska jest
+  ponad 100 studów. Nowe miejsca: Wysokie Koszary, Wilcza Czatownia, wodopój przy Owczym Stawie; Wilcze Głazy przeszły na zachód od strumienia.
+  `Data/Farmland` przycięty ręcznie, `farmland_gen` nie ma już obu pól za traktem.

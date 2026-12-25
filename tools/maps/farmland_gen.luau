@@ -342,31 +342,10 @@ table.insert(zones, {
 	bounds = MV_BOUNDS,
 })
 
--- Owcze Pastwiska (west of the city): the downs between the Sheep Brook and the Shepherds' Road, and the strip
--- between the road and the city's west edge (strips north-south, along the road)
+-- Owcze Pastwiska (west of the city): the strip between the Shepherds' Road and the city's west edge (strips
+-- north-south, along the road). West of the road there are none (2026-12-25): the downs are the hunting ground
+-- meadows_sheepdowns, which a field keeps 170 studs off. (Data/Farmland's block was thinned by hand to this strip.)
 local SD_BOUNDS = { hedge = 40, wall = 40, none = 20 }
-table.insert(zones, {
-	land = "sheepdowns",
-	name = "westDownsNorth",
-	poly = lp({ { -930, -420 }, { -780, -420 }, { -770, 10 }, { -930, 10 } }, "sheepdowns"),
-	angle = 90,
-	seed = 8101,
-	width = { 12, 15 },
-	per = { 3, 5 },
-	len = { 60, 100 },
-	bounds = SD_BOUNDS,
-})
-table.insert(zones, {
-	land = "sheepdowns",
-	name = "westDownsSouth",
-	poly = lp({ { -920, 130 }, { -770, 130 }, { -780, 560 }, { -880, 560 } }, "sheepdowns"),
-	angle = 90,
-	seed = 8202,
-	width = { 12, 15 },
-	per = { 3, 5 },
-	len = { 60, 100 },
-	bounds = SD_BOUNDS,
-})
 table.insert(zones, {
 	land = "sheepdowns",
 	name = "byTheWalls",

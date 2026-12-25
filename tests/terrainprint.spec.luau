@@ -43,7 +43,7 @@ local PRINTS: { [string]: string } = {
 	duskwood_cave = "e868d262418d5097",
 	duskwood_den = "7b3cc5f314075815",
 	filler = "f3fdd319797692cc",
-	foothills = "dd92f68f7e8c45c2",
+	foothills = "11e3a57b1fe5dea2", -- 2026-12-25: the seam with the wider Owcze Pastwiska
 	frostpeak = "79ecb33fe88a9b6e",
 	frostpeak_cave = "561cd2a0a1a7f68e",
 	frostpeak_grotto = "caf319e8c22df213",
@@ -57,7 +57,7 @@ local PRINTS: { [string]: string } = {
 	["pass spalony_brod 1"] = "67c8e54844a78d53",
 	["pass szlak_olbrzymow 4"] = "394428a0b2209aff",
 	["pass wiszacy_most 3"] = "6de9353f4691df5b",
-	sheepdowns = "76e60e7b02f6dc35", -- 2026-12-25: the seam with Mill Vale
+	sheepdowns = "d7fb6f03aa5a013d", -- 2026-12-25: 296 studs wider, the western downs
 }
 
 local function describeValue(value: any): string

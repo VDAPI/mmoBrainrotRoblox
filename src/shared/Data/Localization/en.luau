@@ -1884,6 +1884,8 @@ return {
 	["zone.sheepdowns.crossroads"] = "Elm Crossroads",
 	["zone.sheepdowns.pond"] = "Sheep Pond",
 	["zone.sheepdowns.hut"] = "Shepherd's Hut",
+	["zone.sheepdowns.highfolds"] = "High Folds",
+	["zone.sheepdowns.lookout"] = "Wolf's Lookout",
 	["land.banditlands.name"] = "Bandits' Canyon",
 	["zone.banditlands.canyon"] = "Bandits' Canyon",
 	["zone.banditlands.settlement"] = "Canyon Hamlet",

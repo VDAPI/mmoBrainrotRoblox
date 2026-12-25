@@ -1,16 +1,20 @@
 --!strict
 -- Owcze Pastwiska (the Sheep Downs): the Meadows' land west of the city (Data/Lands; owner 2026-12-17 "Szepczące Łąki
--- should be all around the city"). Land-relative studs (x east, z south): world = local + (-900, -188), so the land's
--- rectangle x -300..300, z -788..788 is world x -1200..-600, z -976..600; its east edge is the city's west edge (z -600
--- ..600 world; north of it Podgórze, Data/Lands foothills), its north edge Duskwood's south rim, its south edge Mill
--- Vale's north edge (world x -1000..-600) and the free edge west of it.
+-- should be all around the city"). Land-relative studs (x east, z south): world = local + (-1048, -188), so the land's
+-- rectangle x -448..448, z -788..788 is world x -1496..-600, z -976..600; its east edge is the city's west edge (z -600
+-- ..600 world; north of it Podgórze, Data/Lands foothills), its north edge Duskwood's south rim (world x -1376..-600),
+-- its south edge Mill Vale's north edge (world x -1000..-600) and the free edge west of it. 2026-12-25: 296 studs wider
+-- to the west (centre -900, half side 300 before), for the hunting ground along the whole west side of the city.
 --
 --   * Brama Wilcza (W gate): its way (Data/WorldWays brama_wilcza) crosses the seam at world (-600, 60) = local
---     (300, 248); the Shepherds' Road runs on west to the crossroads under the elm, then south down the downs into
+--     (448, 248); the Shepherds' Road runs on west to the crossroads under the elm, then south down the downs into
 --     Mill Vale (its Wolf Road on to Wilcze Wzgórza and the village), north along the foot of the city's ridge to
 --     Podgórze's valley road, west over the Sheep Brook to the shepherds' hamlet Owczarnia and its folds.
---   * The Sheep Brook rises under Duskwood's rim, runs south through the downs and ends in the Sheep Pond.
---   * Pine woods under the mountains in the north, the shepherd's hut on the western hills, open downs elsewhere.
+--   * The city's fields lie between the walls and the Shepherds' Road only; west of the road all is pasture.
+--   * The Sheep Brook rises under Duskwood's rim, runs south through the downs and ends in the Sheep Pond, where the
+--     flocks drink (a path from Owczarnia by the folds).
+--   * Pine woods and the wolves' den Wilcze Głazy in the north, the shepherd's hut, the High Folds in the open downs
+--     and the Wolf's Lookout, the tor over the flocks, in the west.
 
 local AreaTypes = require("../Areas/Types")
 local ShapeTypes = require("../Terrain/Types")
@@ -18,80 +22,86 @@ local ShapeTypes = require("../Terrain/Types")
 type Site = AreaTypes.Site
 
 local SITES: { [string]: Site } = {
-	crossroads = { x = 176, z = 250, rot = 0 }, -- the elm at the crossroads
-	hamlet = { x = -172, z = 268, rot = 270 }, -- Owczarnia: the green with the well (the west road ends at its east side)
-	folds = { x = -128, z = 372, rot = 10 }, -- the sheep folds south of the hamlet
-	hut = { x = -150, z = -250, rot = 180 }, -- the shepherd's hut on the western hills
-	wolfRocks = { x = 60, z = -610, rot = 200 }, -- Wilcze Głazy: the ring of boulders on the northern downs, the wolves' den
+	crossroads = { x = 324, z = 250, rot = 0 }, -- the elm at the crossroads
+	hamlet = { x = -24, z = 268, rot = 270 }, -- Owczarnia: the green with the well (the west road ends at its east side)
+	folds = { x = 20, z = 372, rot = 10 }, -- the sheep folds south of the hamlet
+	hut = { x = -2, z = -250, rot = 180 }, -- the shepherd's hut on the western hills
+	wolfRocks = { x = -70, z = -590, rot = 200 }, -- Wilcze Głazy: the ring of boulders on the northern downs, the wolves' den
+	highFolds = { x = -230, z = 64, rot = 100 }, -- Wysokie Koszary: the dry-stone fold of the summer pastures, broken into
+	wolfLookout = { x = -290, z = 420, rot = 290 }, -- Wilcza Czatownia: the bare tor the wolves watch the flocks from
+	watering = { x = 58, z = 548, rot = 270 }, -- the watering place on the Sheep Pond's west shore
 }
 
 -- Roads (flat point lists, land-relative). 1 the Shepherds' Road from the seam at Brama Wilcza to the crossroads,
 -- 2 south into Mill Vale (past the south edge: its Wolf Road), 3 north to Podgórze (past the east edge: its valley
--- road), 4 west over the brook to Owczarnia, 5 the path up to the shepherd's hut.
+-- road), 4 west over the brook to Owczarnia, 5 the path up to the shepherd's hut, 6 past the folds to the watering place
+-- on the Sheep Pond, 7 over the downs to the High Folds.
 local ROADS: { AreaTypes.Road } = {
-	{ points = { 312, 248, 300, 248, 260, 250, 220, 250, 176, 250 }, width = 12, material = "Ground" },
+	{ points = { 460, 248, 448, 248, 408, 250, 368, 250, 324, 250 }, width = 12, material = "Ground" },
 	{
-		points = { 176, 250, 170, 330, 160, 420, 150, 520, 146, 620, 142, 720, 140, 800 },
+		points = { 324, 250, 318, 330, 308, 420, 298, 520, 294, 620, 290, 720, 288, 800 },
 		width = 10,
 		material = "Ground",
 	},
 	{
 		points = {
-			176,
+			324,
 			250,
-			170,
+			318,
 			160,
-			160,
+			308,
 			60,
-			158,
+			306,
 			-40,
-			166,
+			314,
 			-140,
-			182,
+			330,
 			-240,
-			210,
+			358,
 			-340,
-			250,
+			398,
 			-440,
-			288,
+			436,
 			-520,
-			312,
+			460,
 			-544,
 		},
 		width = 10,
 		material = "Ground",
 	},
-	{ points = { 176, 250, 100, 246, 20, 240, -40, 236, -90, 248, -150, 268 }, width = 8, material = "Ground" },
-	{ points = { -150, 268, -170, 160, -176, 40, -170, -80, -160, -180, -151, -236 }, width = 6, material = "Ground" },
+	{ points = { 324, 250, 248, 246, 168, 240, 108, 236, 58, 248, -2, 268 }, width = 8, material = "Ground" },
+	{ points = { -2, 268, -22, 160, -28, 40, -22, -80, -12, -180, -3, -236 }, width = 6, material = "Ground" },
+	{ points = { -2, 268, -30, 316, -22, 390, 0, 460, 26, 516, 48, 540 }, width = 5, material = "Ground" },
+	{ points = { -28, 40, -90, 34, -150, 46, -206, 60 }, width = 5, material = "Ground" },
 }
 
 local STREAMS: { AreaTypes.Stream } = {
 	{
 		id = "sheepBrook",
 		points = {
-			-60,
+			88,
 			-700,
-			-80,
+			68,
 			-600,
-			-90,
+			58,
 			-480,
-			-70,
+			78,
 			-360,
-			-50,
+			98,
 			-240,
-			-60,
+			88,
 			-120,
-			-40,
+			108,
 			0,
-			-30,
+			118,
 			120,
-			-54,
+			94,
 			236,
-			-60,
+			88,
 			330,
-			-40,
+			108,
 			430,
-			-20,
+			128,
 			500,
 		},
 		widths = { 6, 7, 8, 8, 9, 10, 10, 11, 11, 12, 12, 12 },
@@ -104,12 +114,22 @@ local STREAMS: { AreaTypes.Stream } = {
 local areas: AreaTypes.MapAreas = {
 	map = "sheepdowns",
 	roads = ROADS,
-	lakes = { { x = -10, z = 560, r = 66 } }, -- the Sheep Pond
-	-- 170 studs off the Shepherds' Road fields (tests/fieldwatch.spec: a leashed monster never reaches the crops)
-	avoid = { { x = 200, z = -370, r = 154 }, { x = SITES.wolfRocks.x, z = SITES.wolfRocks.z, r = 18 } },
+	lakes = { { x = 138, z = 560, r = 66 } }, -- the Sheep Pond
+	-- where the ground's groups never stand: people's places (the lane from the crossroads to Owczarnia too), and 170
+	-- studs off every field (tests/fieldwatch.spec: a leashed monster never reaches the crops)
+	avoid = {
+		{ x = SITES.hamlet.x, z = SITES.hamlet.z, r = 135 },
+		{ x = SITES.folds.x, z = SITES.folds.z, r = 62 },
+		{ x = 140, z = 240, r = 70 },
+		{ x = SITES.hut.x, z = SITES.hut.z, r = 34 },
+		{ x = SITES.watering.x, z = SITES.watering.z, r = 26 },
+		{ x = SITES.highFolds.x, z = SITES.highFolds.z, r = 30 },
+		{ x = SITES.wolfRocks.x, z = SITES.wolfRocks.z, r = 18 },
+		{ x = SITES.wolfLookout.x, z = SITES.wolfLookout.z, r = 16 },
+	},
 	caves = {},
-	-- The hunting ground (2026-12-25): the wooded north of the downs, from the western cliffs to the city's side. South of
-	-- it there is no room: the fields, Owczarnia and the folds leave a strip 60 studs wide under the cliffs.
+	-- The hunting ground (2026-12-25): the whole west side, from Duskwood's rim down to the south hills, from the western
+	-- cliffs to the edge of the peace round the city's fields and the Shepherds' Road.
 	areas = {
 		{
 			id = "meadows_sheepdowns",
@@ -117,9 +137,9 @@ local areas: AreaTypes.MapAreas = {
 			lv = { 2, 6 },
 			kinds = { "wolf", "rabbit", "lynx" },
 			mix = { wolf = 0.4, rabbit = 0.35, lynx = 0.25 },
-			rect = { -235, -725, 288, -405 },
-			groups = 8,
-			arrive = { x = 29, z = -565 }, -- tools/arrivals.luau, less the land's offset
+			rect = { -370, -715, 172, 735 },
+			groups = 18,
+			arrive = { x = -28, z = 40 }, -- tools/arrivals.luau, less the land's offset
 			landmark = { x = SITES.wolfRocks.x, z = SITES.wolfRocks.z },
 			profile = "exp", -- wolf packs after the flocks
 			decor = "hills",
@@ -129,36 +149,41 @@ local areas: AreaTypes.MapAreas = {
 	sites = SITES,
 }
 
--- The free edge (Logic/MapRim): Duskwood's rim on the north, grassy hills and grey cliffs on the west and the
--- south-west corner (meeting Mill Vale's west cliffs at world x about -940); the outline runs past the east edge (the
+-- The free edge (Logic/MapRim): Duskwood's rim on the north, grassy hills and grey cliffs on the west and along
+-- the south as far as Mill Vale's west cliffs (world x about -940); the outline runs past the east edge (the
 -- city, Podgórze) and the south edge where Mill Vale lies.
 local rim = {
 	seed = 63,
 	outline = {
-		{ 400, -726 },
-		{ 300, -730 },
-		{ 200, -724 },
-		{ 100, -732 },
-		{ 0, -726 },
-		{ -100, -720 },
-		{ -180, -700 },
+		{ 548, -726 },
+		{ 448, -730 },
+		{ 348, -724 },
+		{ 248, -732 },
+		{ 148, -726 },
+		{ 48, -720 },
+		{ -120, -716 },
+		{ -220, -726 },
+		{ -310, -704 },
 		-- west
-		{ -232, -620 },
-		{ -248, -500 },
-		{ -236, -380 },
-		{ -252, -250 },
-		{ -244, -120 },
-		{ -256, 0 },
-		{ -240, 120 },
-		{ -252, 240 },
-		{ -236, 360 },
-		{ -246, 480 },
-		{ -224, 600 },
-		-- south-west corner, round to Mill Vale's west cliffs
-		{ -180, 690 },
-		{ -110, 760 },
-		{ -60, 860 },
-		{ 400, 880 },
+		{ -368, -640 },
+		{ -392, -540 },
+		{ -380, -420 },
+		{ -398, -290 },
+		{ -386, -160 },
+		{ -402, -30 },
+		{ -384, 100 },
+		{ -398, 230 },
+		{ -382, 350 },
+		{ -396, 480 },
+		{ -376, 590 },
+		-- the south hills (the free edge) and round to Mill Vale's west cliffs
+		{ -322, 680 },
+		{ -220, 722 },
+		{ -110, 714 },
+		{ -20, 722 },
+		{ 38, 760 },
+		{ 88, 860 },
+		{ 548, 880 },
 	},
 	canyons = {},
 	calm = {},
@@ -182,52 +207,68 @@ local shape: ShapeTypes.Shape = {
 	detail = { amp = 5, scale = 80 },
 	fine = { amp = 1.2, scale = 16 },
 	zones = {
-		{ rect = { -300, -700, 0, -100 }, blend = 60, amp = 8 }, -- the western hills
-		{ rect = { -200, 220, -100, 320 }, blend = 30, amp = 1 }, -- Owczarnia
+		{ rect = { -448, -700, 148, -100 }, blend = 60, amp = 8 }, -- the western hills
+		{ rect = { -52, 220, 48, 320 }, blend = 30, amp = 1 }, -- Owczarnia
 	},
 	hills = {
 		-- the downs: long low swells
-		{ x = -120, z = -250, rx = 90, rz = 120, rot = 0, h = 16, flat = 0.3 },
-		{ x = 40, z = -420, rx = 110, rz = 80, rot = 10, h = 12, flat = 0.1 },
-		{ x = 60, z = -100, rx = 90, rz = 110, rot = 0, h = 10, flat = 0.1 },
-		{ x = 60, z = 130, rx = 80, rz = 70, rot = 0, h = 8, flat = 0 },
-		{ x = -160, z = 120, rx = 70, rz = 80, rot = 0, h = 10, flat = 0 },
-		{ x = 60, z = 420, rx = 80, rz = 70, rot = 0, h = 9, flat = 0 },
-		{ x = -150, z = 520, rx = 70, rz = 80, rot = 0, h = 11, flat = 0 },
-		{ x = 230, z = 520, rx = 60, rz = 90, rot = 0, h = 8, flat = 0 },
-		{ x = 240, z = 40, rx = 50, rz = 80, rot = 0, h = 6, flat = 0 },
-		{ x = 230, z = -620, rx = 80, rz = 70, rot = 0, h = 12, flat = 0 },
-		{ x = -40, z = -600, rx = 70, rz = 60, rot = 0, h = 10, flat = 0 },
+		{ x = 28, z = -250, rx = 90, rz = 120, rot = 0, h = 16, flat = 0.3 },
+		{ x = 188, z = -420, rx = 110, rz = 80, rot = 10, h = 12, flat = 0.1 },
+		{ x = 208, z = -100, rx = 90, rz = 110, rot = 0, h = 10, flat = 0.1 },
+		{ x = 208, z = 130, rx = 80, rz = 70, rot = 0, h = 8, flat = 0 },
+		{ x = -12, z = 120, rx = 70, rz = 80, rot = 0, h = 10, flat = 0 },
+		{ x = 208, z = 420, rx = 80, rz = 70, rot = 0, h = 9, flat = 0 },
+		{ x = -2, z = 520, rx = 70, rz = 80, rot = 0, h = 11, flat = 0 },
+		{ x = 378, z = 520, rx = 60, rz = 90, rot = 0, h = 8, flat = 0 },
+		{ x = 388, z = 40, rx = 50, rz = 80, rot = 0, h = 6, flat = 0 },
+		{ x = 378, z = -620, rx = 80, rz = 70, rot = 0, h = 12, flat = 0 },
+		{ x = 108, z = -600, rx = 70, rz = 60, rot = 0, h = 10, flat = 0 },
 		-- the hunting ground (2026-12-25): the tor of Wilcze Głazy, a ridge over the brook's west bank
-		{ x = 60, z = -610, rx = 76, rz = 64, rot = 0, h = 12, flat = 0.25 },
-		{ x = -165, z = -480, rx = 48, rz = 96, rot = 8, h = 12, flat = 0.15 },
+		{ x = -70, z = -590, rx = 76, rz = 64, rot = 0, h = 12, flat = 0.25 },
+		{ x = -17, z = -480, rx = 48, rz = 96, rot = 8, h = 12, flat = 0.15 },
+		-- the wide western downs: long swells one behind another, the tor of the Wolf's Lookout over them
+		{ x = -240, z = -330, rx = 100, rz = 130, rot = 0, h = 13, flat = 0.2 },
+		{ x = -290, z = -570, rx = 80, rz = 90, rot = 0, h = 11, flat = 0.1 },
+		{ x = -290, z = -70, rx = 80, rz = 100, rot = 0, h = 10, flat = 0.1 },
+		{ x = -120, z = 130, rx = 70, rz = 90, rot = 0, h = 8, flat = 0 },
+		{ x = -310, z = 220, rx = 74, rz = 80, rot = 0, h = 9, flat = 0.1 },
+		{ x = -290, z = 420, rx = 88, rz = 78, rot = 0, h = 19, flat = 0.28 },
+		{ x = -150, z = 470, rx = 70, rz = 60, rot = 0, h = 8, flat = 0 },
+		{ x = -190, z = 640, rx = 110, rz = 60, rot = 0, h = 9, flat = 0.1 },
+		{ x = 20, z = 670, rx = 90, rz = 50, rot = 0, h = 8, flat = 0 },
 	},
 	ridges = {},
 	plateaus = {},
 	gorges = {},
-	basins = {},
+	-- Suchy Parów: a dry dell between the downs, open at both ends (it shoals out north and south)
+	basins = {
+		{ x = -140, z = -170, rx = 34, rz = 150, rot = 12, depth = 9, flat = 0.3 },
+	},
 	marshes = {},
 	flats = {
 		{ x = SITES.hamlet.x, z = SITES.hamlet.z, r = 30, blend = 20 },
 		{ x = SITES.folds.x, z = SITES.folds.z, r = 26, blend = 16 },
 		{ x = SITES.hut.x, z = SITES.hut.z, r = 12, blend = 12 },
+		{ x = SITES.highFolds.x, z = SITES.highFolds.z, r = 26, blend = 18 },
 		{ x = SITES.crossroads.x, z = SITES.crossroads.z, r = 14, blend = 14 },
 	},
 	-- the Shepherds' Road holds the seam's height where Brama Wilcza's cutting meets it
 	ramps = {
-		{ w = 20, pts = { { 312, 248, 10 }, { 300, 248, 10 }, { 270, 249, 9.8 }, { 230, 250 } } },
+		{ w = 20, pts = { { 460, 248, 10 }, { 448, 248, 10 }, { 418, 249, 9.8 }, { 378, 250 } } },
 	},
 	crossings = {
-		{ x = -52, z = 237, kind = "wood" }, -- the road to Owczarnia over the Sheep Brook
+		{ x = 96, z = 237, kind = "wood" }, -- the road to Owczarnia over the Sheep Brook
 	},
 	themes = {
-		{ rect = { -300, -788, 300, -560 }, theme = "woods" },
-		{ rect = { -300, -560, -60, 120 }, theme = "hills" },
-		{ rect = { -220, 220, -60, 320 }, theme = "village" },
-		{ rect = { -120, 480, 100, 640 }, theme = "wet" },
-		{ rect = { 200, -400, 300, -200 }, theme = "copse" },
-		{ rect = { -100, -320, 80, -140 }, theme = "copse" },
-		{ rect = { -300, 380, -140, 560 }, theme = "copse" },
+		{ rect = { -448, -788, 448, -560 }, theme = "woods" },
+		{ rect = { -448, -560, 88, 120 }, theme = "hills" },
+		{ rect = { -72, 220, 88, 320 }, theme = "village" },
+		{ rect = { 28, 480, 248, 640 }, theme = "wet" },
+		{ rect = { 348, -400, 448, -200 }, theme = "copse" },
+		{ rect = { 48, -320, 228, -140 }, theme = "copse" },
+		{ rect = { -152, 380, 8, 560 }, theme = "copse" },
+		{ rect = { -448, 300, -200, 540 }, theme = "hills" },
+		{ rect = { -448, 580, -60, 788 }, theme = "copse" },
 	},
 	defaultTheme = "meadow",
 	themeJitter = 40,
@@ -235,6 +276,8 @@ local shape: ShapeTypes.Shape = {
 		{ x = SITES.hamlet.x, z = SITES.hamlet.z, r = 14, material = "Ground" },
 		{ x = SITES.hut.x, z = SITES.hut.z, r = 9, material = "Ground" },
 		{ x = SITES.folds.x, z = SITES.folds.z, r = 16, material = "Ground" },
+		{ x = SITES.highFolds.x, z = SITES.highFolds.z, r = 18, material = "Ground" },
+		{ x = SITES.watering.x, z = SITES.watering.z, r = 17, material = "Mud" }, -- trampled by the flocks
 	},
 	materialRules = {
 		{ minRim = 1, minSlope = 38, minNoise = 0.56, mat = "Slate" },
