@@ -87,15 +87,15 @@ Zielone #79F26A: `krag` (zasięg 22), `stol` (9). Ogień #FF9147: `zarnik` 26, `
 | cult_village | brak osi brama–ołtarz | 2 × `zarnik` po bokach drogi, `runa1`, `runa2` |
 | whisper_circle | płaski pusty krąg | `runa1`, `runa2` na skraju, `drzewo` |
 | cave_cliff, wolf_den | gołe podwórze, brak śladów wilków | `slup`, `wilk`, `kosci`, `drzewo` |
-| bear_hollow, bear_ravine | leże elity bez niczego | `slup`, `kosci` |
+| bear_ravine (`bear_hollow` od v02 ma własne) | leże elity bez niczego | `slup`, `kosci` |
 | troll_village | goły brzeg elity | `kosci`, `slup`, `palisada` |
 | heart_tree | południe: same korzenie | zdjęte 2026-12-25: model v03 ma własne wyposażenie z każdej strony |
-| haunted_ruins, rotting_grove, bat_cliffs | pusty plac | `drzewo`, `runa2`, `kosci`; bat_cliffs także `krag` |
+| rotting_grove, bat_cliffs (haunted_ruins od v02 bez zestawu) | pusty plac | `drzewo`, `runa2`, `kosci`; bat_cliffs także `krag` |
 | toad_mire | elita na gołej ziemi | `drzewo`, `krag` |
 | crab_cove | goła łacha elity | `muszla`, `lodz` |
 | smuggler_wreck, cape_lighthouse | plaża, wejście | `lodz`, `lup`, `muszla` |
 | wyvern_crags | goły popiół elity, jaja jak czaszki | `gniazdo`, `wywerna`, `bazalt` |
-| lava_forge | pusty róg elity | `bazalt`, `zarzewie`, `zarnik` |
+| lava_forge (od v02 bez zestawu) | – | model ma własne ozdoby |
 | burnt_ruins, burnt_ford | pobocza, niska sylwetka | `zarzewie`, `palisada`; przy brodzie `wywerna` |
 | desert_tombs, dead_oasis | goła ziemia elity | `wywerna`, `kosci`, `runa2` |
 | salamander_springs, scorpion_nests, basilisk_lair | plac | `zarzewie`, `bazalt`, `gniazdo` |

@@ -322,6 +322,7 @@ local DUSKWOOD_AREAS: { [string]: Mood } = {
 		tint = "#EEF0F4",
 		tintMix = 0.3,
 		saturation = -0.12,
+		brightness = 1.2, -- 2026-12-25: the bowl under its trees was too dark by day
 		haze = 1.2,
 		density = 0.06,
 		sounds = { day = { MIST_WIND }, night = { MIST_WIND } }, -- R12: no gallows' rope any more (the misty crossroads)

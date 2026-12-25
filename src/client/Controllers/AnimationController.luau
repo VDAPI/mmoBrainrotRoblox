@@ -1942,7 +1942,8 @@ local function lifeOf(
 		speed = flat.Magnitude,
 		yaw = math.atan2(-facing.X, -facing.Z),
 		vertical = velocity.Y,
-		grounded = humanoid.FloorMaterial ~= Enum.Material.Air,
+		-- (a film figure's root is anchored and moved by hand: it always stands on the ground, client/Film/Stage)
+		grounded = root.Anchored or humanoid.FloorMaterial ~= Enum.Material.Air,
 		free = free,
 		fightAgo = if type(actionAt) == "number" then now - actionAt else nil,
 		busy = busy,

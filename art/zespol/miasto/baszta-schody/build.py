@@ -861,7 +861,7 @@ def build_v1_porch(rng):
         s0 = L * r / rows - 0.1
         s1 = L * (r + 1) / rows + 0.45
         k = 0.06 + (rows - 1 - r) * 0.13
-        ang = math.atan2(t.z, -t.y)
+        ang = math.atan2(-t.z, -t.y)
         xs = [X0 - 0.7]
         while xs[-1] < X1 + 0.7 - 1.2:
             xs.append(min(xs[-1] + rng.uniform(1.6, 2.6), X1 + 0.7))
@@ -875,14 +875,14 @@ def build_v1_porch(rng):
                 (ang + jit(rng, 0.035), jit(rng, 0.04), jit(rng, 0.02)), bottom=False)
             if r == 0 and rng.random() < 0.5:   # moss creeping on the top course by the wall
                 mc = base + t * (s0 + 0.4) + up * (0.36 + k)
-                box('mech', ((xa + xb) / 2, mc.y, mc.z), ((xb - xa) * 0.6, 0.9, 0.06), (ang, 0, 0), bottom=False)
+                box('mech', ((xa + xb) / 2, mc.y, mc.z), ((xb - xa) * 0.45, 0.55, 0.06), (ang, 0, jit(rng, 0.0) + 0.25), bottom=False)
     for r in range(rows if VER < 3 else 0):
         s0 = L * r / rows - 0.1
         s1 = L * (r + 1) / rows + 0.45
         k = 0.06 + (rows - 1 - r) * 0.13
         for half, (xa, xb) in enumerate(((X0 - 0.7, -0.05), (0.05, X1 + 0.7))):
             c = base + t * ((s0 + s1) / 2) + up * (0.18 + k)
-            ang = math.atan2(t.z, -t.y)
+            ang = math.atan2(-t.z, -t.y)
             box('dach_drugi' if (r + half) % 2 == 0 else 'dach_drugi', ((xa + xb) / 2 + jit(rng, 0.05), c.y, c.z),
                 (xb - xa, s1 - s0, 0.32), (ang, 0, 0), bottom=True)
             # course line (darker strip at the lower edge of each course)

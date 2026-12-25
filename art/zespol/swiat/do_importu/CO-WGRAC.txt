@@ -1,3 +1,13 @@
+CO WGRAĆ (2026-12-25: Kuźnia przy Lawie v02, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_lava_forge_01.glb         Kuźnia przy Lawie (Spalone Pustkowia): Wielki Piec w kształcie głowy kowala, wielkie kowadło
+                                  z rozgrzaną klingą, miechy, pylony bramy, żelazna odlewnia Elity z rynną lawy i uzbrojeniem
+                                  kolosa; 31 445 trójkątów, 42 siatki (największa 4 006)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już pod nowy model,
+więc kod i plik wchodzą razem.
+----------------------------------------------------------------------------------------------------
 CO WGRAĆ (2026-12-25: Serce Puszczy v03, zastępuje model o tej samej nazwie)
 
 Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
@@ -624,3 +634,36 @@ Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już z v02, więc kod i plik
 wchodzą razem.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25, Nawiedzone Ruiny v02: dwór rodu Vael)
+
+Import 3D w Studio (podmienia dawny model o tej samej nazwie):
+  world_haunted_ruins_01.glb   Nawiedzone Ruiny (Mroczny Bór): wysoka wieża z zimnym światłem, wielka sala
+                               z nakrytym stołem, posadzka taneczna Elity, kuchnia służby z mosiężnymi
+                               żetonami, cmentarz ze spiralami, zejście do krypty
+
+Potem tools/studio/sort_imports.luau w Command Bar (jak wyżej). Zapisać miejsce. Do wgrania stoi stary model;
+kolizje, światła i teren są już z nowego, więc plik trzeba wgrać przy tej samej aktualizacji. Cztery ozdoby
+z zestawu (drzewo, dwa głazy, krąg) znikają: nowy model ma własne.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25, Latarnia na Cyplu v02, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_cape_lighthouse_01.glb Latarnia na Cyplu (Wybrzeże Mgieł): brama ze szczęk wieloryba nad schodami, brukowana
+                               ścieżka i plac, wieża na granitowej baszcie ze schodami na balkon, chata latarnika
+                               z warsztatem lamp, podwórze, skład oliwy, dzwon, schody do pomostu; 31 940 trójkątów,
+                               64 siatki (największa 3 711)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już z v02 (model nie ma
+własnej trawy), więc kod i plik wchodzą razem. Trzy ozdoby z zestawu (skrzynia, muszla, wręgi) znikają.
+CO WGRAĆ (2026-12-25, Gawra Czarnych Niedźwiedzi v02)
+
+Import 3D w Studio (podmienia dawny model o tej samej nazwie):
+  world_bear_hollow_01.glb     Gawra Czarnych Niedźwiedzi (Mroczny Bór): wydrążony pień olbrzyma, przez który się przechodzi,
+                               splądrowana barć, wodospad i łowisko z ośćmi, otwarte leże Elity pod najstarszym
+                               drzewem; 30 733 trójkąty, 59 siatek (największa 2 184)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren (dno potoku) są już z v02,
+więc kod i plik wchodzą razem. Cztery ozdoby z zestawu znikają: nowy model ma własne.

@@ -79,8 +79,14 @@ local looks: { [string]: Look } = {
 	axe1h = {
 		hand = "right",
 		pieces = {
-			{ name = "Head", size = { 0.1, 0.9, 0.75 }, pos = { 0, 0.4, -1.75 }, color = IRON, material = "Metal" },
-			{ name = "Edge", size = { 0.12, 0.12, 0.85 }, pos = { 0, 0.85, -1.75 }, color = STEEL, material = "Metal" },
+			{ name = "Head", size = { 0.1, 0.9, 0.75 }, pos = { 0, -0.4, -1.75 }, color = IRON, material = "Metal" },
+			{
+				name = "Edge",
+				size = { 0.12, 0.12, 0.85 },
+				pos = { 0, -0.85, -1.75 },
+				color = STEEL,
+				material = "Metal",
+			},
 			{ name = "Handle", size = { 0.18, 0.18, 2.4 }, pos = { 0, 0, -0.8 }, color = DARK_WOOD, material = "Wood" },
 			{
 				name = "Band",
@@ -385,12 +391,12 @@ looks.saber1h = {
 		{
 			name = "Blade",
 			size = { 0.1, 0.28, 2.5 },
-			pos = { 0, 0.12, -1.7 },
-			rot = { 6, 0, 0 },
+			pos = { 0, -0.12, -1.7 },
+			rot = { -6, 0, 0 },
 			color = STEEL,
 			material = "Metal",
 		},
-		{ name = "Guard", size = { 0.2, 0.55, 0.14 }, pos = { 0, -0.1, -0.42 }, color = GOLD, material = "Metal" },
+		{ name = "Guard", size = { 0.2, 0.55, 0.14 }, pos = { 0, 0.1, -0.42 }, color = GOLD, material = "Metal" },
 		{ name = "Grip", size = { 0.17, 0.17, 0.65 }, pos = { 0, 0, 0 }, color = LEATHER, material = "Fabric" },
 		{
 			name = "Gem",
@@ -517,7 +523,7 @@ export type Mount = {
 	deep: number?, -- lies on the body: how much of its half thickness `at` allows for (a thicker model moves out)
 }
 
-local BLADE: Mount = { y = "-Z", x = "+Y", fist = -25 } -- one-handed weapons: tip forward, edge up
+local BLADE: Mount = { y = "-Z", x = "-Y", fist = -25 } -- one-handed weapons: tip forward, edge down (it leads the cut)
 local WAND: Mount = { y = "-Z", x = "+Y", fist = 0 }
 local STAFF: Mount = { y = "+Y", x = "-Z", fist = -45 } -- staffs: head up, ornament forward
 local BOW: Mount = { y = "+Y", x = "-Z", fist = -60 } -- bows: back towards the target
@@ -525,7 +531,7 @@ local CROSSBOW: Mount = { y = "-Z", x = "+Y", fist = -25, second = -0.5, lowered
 
 -- `second`: where the other hand takes the weapon, studs from the grip point towards the tip (Logic/TwoHands).
 local function twoHanded(second: number): Mount
-	return { y = "-Z", x = "+Y", fist = -25, second = second }
+	return { y = "-Z", x = "-Y", fist = -25, second = second }
 end
 
 WeaponLooks.MOUNTS = {
@@ -540,7 +546,7 @@ WeaponLooks.MOUNTS = {
 	axe2h = twoHanded(0.8), -- the haft over it
 	hammer2h = twoHanded(0.8),
 	-- held nearer the butt than the models' grip point: a longer one ran through the body in every thrust
-	spear2h = { y = "-Z", x = "+Y", at = { 0, 0, -0.6 }, fist = -25, second = 0.8 },
+	spear2h = { y = "-Z", x = "-Y", at = { 0, 0, -0.6 }, fist = -25, second = 0.8 },
 	staff = STAFF,
 	runestaff = STAFF,
 	holystaff = STAFF,
@@ -550,7 +556,7 @@ WeaponLooks.MOUNTS = {
 	crossbow = CROSSBOW,
 	heavycrossbow = CROSSBOW,
 	-- strapped to the outside of the forearm, its back on the arm, upright while the arm is bent before the body
-	shield = { y = "+Y", x = "-X", at = { -0.1, 0, 0 }, tilt = { -72, 0, 0 }, on = "forearm", deep = 0.15 },
+	shield = { y = "+Y", x = "-X", at = { -0.1, 0, 0 }, tilt = { -72, 0, 0 }, on = "forearm", deep = 0.3 },
 	-- standing on the fist of a bent arm, clasp / front away from the body
 	tome = { y = "-Z", x = "-Y", at = { 0, 0, -0.5 } },
 	orb = { y = "-Z", x = "-Y", at = { 0, 0, -0.62 } },
@@ -568,7 +574,7 @@ WeaponLooks.REST_POSES = table.freeze({
 	-- one-handed: forearm forward and down, the blade raised about 35 degrees, held a little away from the hip
 	ready = { rShoulder = { 6, 0, 10 }, rElbow = { 52, 0, 0 }, rWrist = { -23, 0, 0 } },
 	-- two-handed swords: both hands before the belt, the blade up and forward
-	heavy = { rShoulder = { 27, 59, 10 }, rElbow = { 64, 0, 0 }, rWrist = { -7, -50, 24 } },
+	heavy = { rShoulder = { 27, 59, 10 }, rElbow = { 64, 0, 0 }, rWrist = { -9, -70, 27 } },
 	-- axes and hammers: across the body, the head up at the left
 	haft = { rShoulder = { -15, 41, 16 }, rElbow = { 90, 0, 0 }, rWrist = { -36, 9, -21 } },
 	-- spears: at the hip, the point forward and a little up
@@ -640,9 +646,9 @@ function WeaponLooks.hold(weapon: string?, offhand: string?): { [string]: { numb
 	return both
 end
 
--- Turn (degrees about +Y) of every imported mesh: 0 when Studio keeps the axes of the .glb files. If every shield
--- shows its back and every axe its spike after the import, set 180 (one switch for all models).
-WeaponLooks.IMPORT_YAW = 0
+-- Turn (degrees about +Y) of every imported mesh: Studio's import turns a .glb half round (seen in the game 2026-12-25:
+-- shields showed their straps, the handle offsets `hold` went the wrong way).
+WeaponLooks.IMPORT_YAW = 180
 
 -- Owner's Tripo models (2026-10-12, Graphics/modele_3d/bronie, 2.6-4.1k triangles each); lengths = today's Part
 -- looks (docs/GRAFIKA.md 3.4), grips and handle offsets measured on the models (tools/weapons/prepare_glb.py).

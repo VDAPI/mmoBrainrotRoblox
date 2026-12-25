@@ -456,6 +456,10 @@ local shape: Types.Shape = {
 		{ glacier = true, minSlope = 30, mat = "Glacier" },
 		{ glacier = true, minNoise = 0.68, mat = "Ice" },
 		{ glacier = true, mat = "Glacier" },
+		-- 2026-12-25: by the Dragon Temple the snow covers the moraine but for patches of gravel, and the top terrace's
+		-- riser (42 -> 48) in most places: all grey, the two read as a flat strip between the snow and the blue ice
+		{ moraine = true, theme = "dragontemple", minNoise = 0.7, mat = "Salt" },
+		{ moraine = true, theme = "dragontemple", mat = "Snow" },
 		{ moraine = true, mat = "Salt" },
 		-- 2026-12-08: the free edge: banded walls, slate and rock on the steep, glacier streaks, deep snow
 		{ minRim = 1, minSlope = 46, mat = "@strata" },
@@ -466,6 +470,7 @@ local shape: Types.Shape = {
 		-- the white horn of the Wyrm Spire (and the highest crests): snow but on the sheerest faces, glacier streaks
 		{ mountain = true, minY = 104, maxSlope = 66, maxNoise = 0.16, mat = "Glacier" },
 		{ mountain = true, minY = 104, maxSlope = 66, mat = "Snow" },
+		{ theme = "dragontemple", minY = 42, maxY = 56, minSlope = 34, maxSlope = 62, maxNoise = 0.66, mat = "Snow" },
 		-- cliffs of slate with dark basalt bands, snow in the gullies and rock on the ribs below
 		{ minSlope = 48, mat = "@strata" },
 		{ minSlope = 34, minNoise = 0.46, mat = "Slate" },

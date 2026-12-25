@@ -18784,6 +18784,9 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Po pomiarze b4d0fb1e: `Animation/ExternalTime` i `Stopwatch` (paczka Fusion), `TownFxController.animateGlimmer`, `AnimationController.step` (`REST_EVERY`). Bez pomiaru w Studio.
 - Po pomiarze cbef36f6: woda, wodospad, piana i lawospad w `TownFxController` wracają do ruchu po ponownym wejściu części w streaming (`tests/townfx.spec`); sonda ognia bram `tools/diag/gate_fire.luau`.
 - Samodzielne Łowy: odmowa startu z komunikatem na łowisku o zbyt odległym poziomie (`AutoGrind.inReach`, `MonsterService.GroupsIn` z poziomami, `tests/autogrind.spec`); sonda `tools/diag/hunt_check.luau`.
+- Podłoga Rynku (`TownGen/Floor`, art `rynek-podloga` v3, `city_rynek_floor_01`): pierścień z klepsydrami wokół pomnika, obrzeża dwóch dróg i płyta skrzyżowania jako jeden model (3 siatki), bez kolizji i cienia. Nowa rzecz na placu przy krawędzi drogi: dopisz ją do `THINGS` w `build.py`.
+- Bramy: pierwsze 42 study każdej drogi za murem brukowane (`TownTerrain` WAYS_OUT); przed Bramą Kupiecką 4 latarnie i 4 sztandary na murze (`Data/Town/merchantMeadow` `lamps`, `banners`, `Outside.merchantWay`).
+- Stoki przy schodach katedry: żywopłoty i krzewy w donicach (`TownGen/CathedralGarden`, dane w module).
 - `World/ServerOnly`, `Logic/ServerModels`, `Util/KitAssets` (najpierw `ServerStorage.ServerKit`), `tests/servermodels.spec`, sonda `tools/diag/assets_split.luau`.
 
 ## 2026-12-25 postac R19: trzy rzędy wierzchowców w grze
@@ -18797,3 +18800,14 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Chwyt broni w dłoni (2026-12-25)
 - `Logic/HandFit`, `Logic/TwoHands`, `Util/ArmFrames` (nowe), `Data/WeaponLooks` (`MOUNTS`, `REST_POSES`, `hold`), `Data/CharacterLife` (postawy, `SHIELD`), `Util/WeaponBuild`, `AnimationController`, `PreviewRig`, posągi, kilof, wędka. Test `handfit.spec`.
 - Obrazki wszystkich typów broni i umiejętności bez Studio: `tools/anim/grip/dump.luau` i `sheet.py`. Bez Studio.
+
+## Miasto R38 (2026-12-25): usterki z kadrów z gry
+- Kwiaty klienta (`DecorController`): kępki po 3 małe główki na łodygach zamiast pojedynczych kul („różowe jajka”).
+- Katedra: witraże gasną w dzień (`TownFxController` "stained"), twarze posągów, jaśniejszy taras. Szyld kuźni: czytelne kowadło.
+- 16 modeli z belkami na lewej stronie obróconych (`okna/odwroc.py`), daszek wartowni na murze naprawiony; wymagają importu.
+- Po 29 kadrach z gry: modele stały tyłem (`IMPORT_YAW` = 180, krawędź w dół dłoni), tarcza głębiej na przedramieniu, spoczynek mieczy i młotów dwuręcznych niżej, `tools/diag/grip_row.luau` z obrotem i bez interfejsu. Drugie kadry w kolejce.
+
+## Sceny do filmów (2026-12-25)
+- `Data/FilmScenes`, `Logic/FilmStage`, `Admin/FilmStage`, `Admin/FilmFigure` (wydzielone z `FilmActors`), `client/Film/Stage`, `FilmController`, `DungeonService.ForceStop`, `PetController` i `AnimationController` (figury), `CombatFxController` (bez napisów nad ukrytą postacią). Test `filmscenes.spec`. Bez Studio.
+- Po krytyku: posągi strażników w kapturach bez złotego kręgu, domknięte naroża dachów bram, brązowe daszki Placu Próby. Limity
+  trójkątów miasta (`townperf`) w górę o mniej niż 0,1% (nowe twarze i dłonie posągów, naroża dachów).

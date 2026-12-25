@@ -665,6 +665,11 @@ local function setNightLook(part: BasePart, kind: string, night: boolean)
 		part.Material = if night then Enum.Material.Neon else Enum.Material.Glass
 		return
 	end
+	if kind == "stained" then
+		part.Color = if night then original.color else original.color:Lerp(PANE_DAY, 0.45)
+		part.Material = if night then original.material else Enum.Material.Glass
+		return
+	end
 	local p = part.Position
 	if night and DayCycle.windowLit(p.X, p.Y, p.Z, MapLooks.windows.share) then
 		part.Color = WINDOW_GLOW
@@ -767,7 +772,7 @@ local function onAdded(instance: Instance)
 		addHeart(part, HEART_DEPTH)
 	elseif fx == "heartSoft" then
 		addHeart(part, HEART_SOFT)
-	elseif fx == "window" or fx == "pane" then
+	elseif fx == "window" or fx == "pane" or fx == "stained" then
 		nightParts[part] = fx
 		applyNight(part)
 	elseif fx == "lamp" then

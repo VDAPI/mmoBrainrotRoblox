@@ -255,7 +255,7 @@ end
 -- Boulder of frosted stone with a snow cap (shell collides).
 function Props.boulder(bp: BP, x: number, y: number, z: number, s: number, lod: any?)
 	Kit.rock(bp, x, y - 0.4, z, s, Props.frostStone, lod or "shell")
-	Props.snowCap(bp, x, y + s * 0.62, z, s * 1.1, s * 0.9, "detail")
+	Props.snowCap(bp, x, y + s * 0.68, z, s * 1.35, s * 1.15, "detail")
 end
 
 -- Statues and bones -------------------------------------------------------------------------------------------------

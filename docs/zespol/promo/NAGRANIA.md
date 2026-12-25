@@ -1,5 +1,10 @@
 # Nagrania do filmów: co nagrać w Roblox Player (2026-12-15)
 
+> **2026-12-25: nagrywamy scenami `/film 1`-`/film 15`** (plan filmów: https://claude.ai/artifact/NA8CE48MuEZWmBqG8ArcGy). Jedna komenda
+> ustawia wszystko; `/film r` = jeszcze raz, `/film next` = następna, Escape lub `/film stop` = koniec i powrót postaci. Nagrywać na
+> głównym komputerze: ekran Windows pionowo, Roblox na pełnym ekranie, OBS 1080x1920, 60 kl./s. Lista ujęć niżej jest starsza.
+
+
 Nagrywasz sam, w Roblox Player, po wejściu nowego wyglądu (miasto, HUD, otwarty świat). Montaż robi Claude.
 Formaty i struktura: `docs/zespol/promo/R01/FORMATY.md`. Komenda `/film actors` jest na main (56eb026).
 
