@@ -30,6 +30,15 @@ function GraphicsLevel.detail(quality: any, decor: any): string
 	return setting
 end
 
+-- 2026-12-25 (lags: the NPCs were half of the Market's triangles, most of them in other lands): whether an NPC
+-- `distance` studs from the camera is left out of the picture (`was` = it is out now: it comes back a little nearer
+-- than it goes). A person at `npcDraw` is about nine pixels tall on a 1080p screen.
+local NPC_BACK = 0.92
+function GraphicsLevel.npcFar(quality: any, was: boolean, distance: number): boolean
+	local draw = GraphicsLevel.get(quality).npcDraw
+	return distance > (if was then draw * NPC_BACK else draw)
+end
+
 -- Decorations a chunk tries at this level (DecorController: `base` tries at full density; the first ones are kept,
 -- so a lower level shows a subset of the same layout).
 function GraphicsLevel.decorTries(quality: any, base: number): number

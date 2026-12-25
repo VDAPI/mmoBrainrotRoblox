@@ -84,6 +84,17 @@ T.describe("FilmScenes", function()
 		T.expect((FilmScenes.after(15, "en")).n).toBe(1)
 	end)
 
+	T.it("plays every crowd scene also without its crowd", function()
+		for _, scene in FilmScenes.list do
+			local solo = FilmScenes.solo(scene)
+			T.expect(FilmScenes.get(solo.id)).toBe(solo)
+			T.expect(solo.n).toBe(scene.n)
+			T.expect(#FilmStage.figures(solo)).toBe(#scene.heroes)
+			T.expect(#solo.takes).toBe(#scene.takes)
+			T.expect(FilmScenes.solo(solo)).toBe(solo)
+		end
+	end)
+
 	T.it("names only what the game has", function()
 		for _, scene in FilmScenes.list do
 			if scene.boss then

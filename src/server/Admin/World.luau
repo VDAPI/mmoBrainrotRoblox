@@ -592,7 +592,7 @@ commands.film = function(player, args)
 		Film.Finish(player)
 		return
 	end
-	return Film.Start(player, what, args[2])
+	return Film.Start(player, what, args[2], args[3])
 end
 
 commands.portalpick = function(player, args)

@@ -1348,7 +1348,9 @@ local Config = {
 		-- from the camera within which the owner's NPC models breathe and gesture (NpcAnimController; farther ones keep
 		-- their relaxed stance), `npcRate` = their pose updates per second; W31: every NPC figure moves (the R15 ones in
 		-- their outfits too), `npcMax` = at most this many of the nearest at once; owner 2026-11-10 ("the NPCs we walk
-		-- up to look laggy"): the `npcSmooth` nearest within `npcSmoothRadius` studs move every frame; owner 2026-11-10
+		-- up to look laggy"): the `npcSmooth` nearest within `npcSmoothRadius` studs move every frame;
+		-- 2026-12-25 (lags): `npcDraw` = studs from the camera past which an NPC is not drawn at all (NpcController);
+		-- owner 2026-11-10
 		-- ("modele poruszają się nie poruszając głową"): the `heads` nearest monsters without bones within `headRadius`
 		-- studs turn their heads (client/Anim/MeshHead: a bone added in code; the others move as one piece).
 		levels = {
@@ -1368,6 +1370,7 @@ local Config = {
 				chevrons = 4,
 				plateEvery = 0.5,
 				fxRadius = 90,
+				npcDraw = 240,
 				npcRadius = 60,
 				npcRate = 15,
 				npcMax = 6,
@@ -1392,6 +1395,7 @@ local Config = {
 				chevrons = 7,
 				plateEvery = 0.25,
 				fxRadius = 150,
+				npcDraw = 340,
 				npcRadius = 100,
 				npcRate = 30,
 				npcMax = 12,
@@ -1416,6 +1420,7 @@ local Config = {
 				chevrons = 7,
 				plateEvery = 0.25,
 				fxRadius = 200,
+				npcDraw = 450,
 				npcRadius = 140,
 				npcRate = 30, -- 2026-12-24 (lagi): 60 before; the `npcSmooth` nearest still move every frame
 				npcMax = 20,

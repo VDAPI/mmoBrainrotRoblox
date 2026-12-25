@@ -3931,7 +3931,7 @@ return {
 	["admin.daytime.ok"] = "Time of day set to {hour}:00 (the clock keeps running).",
 	["admin.daytime.auto"] = "Time of day follows the normal cycle again.",
 	["admin.daytime.hold"] = "Time of day held at {hour}:00 (/daytime auto lets the clock run again).",
-	["admin.usage.film"] = "/film <scene number> [pl|en] | r (again) | next | stop: a whole scene on one command; /film <shot|set> [delay s] | list | stop | crew [stop] | actors [n|line|stop]: the camera plays ready shots for recordings by itself (Escape stops); crew: the other players of the server fight the nearest boss by themselves; actors: up to 4 actors (server-driven characters) fight the boss beside you, line puts everyone in a row",
+	["admin.usage.film"] = "/film <scene number> [pl|en] [solo] | r (again) | next | stop: a whole scene on one command; /film <shot|set> [delay s] | list | stop | crew [stop] | actors [n|line|stop]: the camera plays ready shots for recordings by itself (Escape stops); crew: the other players of the server fight the nearest boss by themselves; actors: up to 4 actors (server-driven characters) fight the boss beside you, line puts everyone in a row",
 	["admin.film.start"] = "Recording {id}: {shots} shots, about {seconds} s of footage. Starting in {delay} s.",
 	["admin.film.list"] = "Sets: {sets}. Shots: {shots}.",
 	["admin.film.unknown"] = "No shot or set {id} (/film list).",

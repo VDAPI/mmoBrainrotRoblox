@@ -56,8 +56,8 @@ local function holdHour(hour: number?)
 end
 
 -- /film <shot|set> [delay]: the client plays it after `delay` seconds (black screen meanwhile).
-function Film.Start(player: Player, id: string, delayText: string?): (boolean, string?)
-	local scene, sceneErr = FilmStage.Start(player, id, delayText)
+function Film.Start(player: Player, id: string, delayText: string?, more: string?): (boolean, string?)
+	local scene, sceneErr = FilmStage.Start(player, id, { delayText, more } :: { any })
 	if scene ~= nil then
 		return scene, sceneErr
 	end
