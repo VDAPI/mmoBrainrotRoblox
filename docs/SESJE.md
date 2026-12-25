@@ -18829,3 +18829,10 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `Logic/KitPaint`: liście, trawa i mech modeli miasta mniej nasycone i ciemniejsze (w grze wychodziły limonkowe), złote szyby Katedry bursztynowe zamiast cytrynowych, żar pomarańczowy zamiast czerwonego. Test `kitpaint.spec`.
 - Katedra: światła przed portalem 1,8 → 1,0; teren pod przednim tarasem o ok. 2 study niżej, bo przebijał płyty (`groundtop` w `town_models.py`, siatka w `city_cathedral_01.luau` poprawiona ręcznie). Bez importu.
 - Zostaje: malowane nocne niebo jest w grze prawie czarne (silnik je przyciemnia), potrzebna próba w Studio.
+
+## Świat (2026-12-25): Niedźwiedzia Kotlina i Spalony Bród po kadrach z gry
+- Gawra Czarnych: 7 świerków mniej i 4 niższe turnie w modelu, wejście i południe bez drzew generatora (`views`), dwa razy jaśniejsze ciepłe światła, miód
+  w bocznych gawrach. Do importu `world_bear_hollow_01.glb`.
+- Spalony Bród: model 1,3 raza większy, dolina i rzeka szersze, popielate dno, brązowa droga, żwir przy wodzie, bazaltowe zbocza (`zones`) i chłodne,
+  rzadsze powietrze (`air`, `LightBlend.air`). Bez importu.
+- Latarnia na przylądku: światło w laternie 5 → 2,2 (wybielało wieżę). Smocza Świątynia: zimny ogień i znaki niebieskie zamiast białych. Bez importu.

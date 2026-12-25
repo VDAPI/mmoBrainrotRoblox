@@ -1,3 +1,12 @@
+CO WGRAĆ (2026-12-25: Gawra Czarnych Niedźwiedzi v02, poprawka widoku, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_bear_hollow_01.glb        Gawra Czarnych Niedźwiedzi (Mroczny Bór): 7 świerków z brzegu mniej, cztery turnie niższe, świecące
+                                  plastry miodu w dwóch bocznych gawrach; 31 237 trójkątów, 59 siatek (największa 2 184)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już pod nowy model,
+więc kod i plik wchodzą razem. Kto nie wgrał jeszcze v02, wgrywa tylko ten plik (opis z v02 niżej).
+----------------------------------------------------------------------------------------------------
 CO WGRAĆ (2026-12-25: Kuźnia przy Lawie v02, zastępuje model o tej samej nazwie)
 
 Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):

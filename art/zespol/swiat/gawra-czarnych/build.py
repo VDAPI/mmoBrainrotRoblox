@@ -766,9 +766,9 @@ def rocks():
     cliff([(-28.6, -18.6), (-25.4, -33.0)], [9.5, 6.0], 17)
     G = 'turnie'
     for i, (x, y, z, L, W, H, rz) in enumerate((
-            (-58.0, 20, 29, 10, 14, 22, 0.2), (-54, 34, 41, 12, 12, 34, 0.5), 
+            (-58.0, 20, 22.5, 10, 12, 15.5, 0.2), (-57, 41, 27, 11, 11, 20, 0.5),   # (2026-12-25: low, these two and the two on the right: the den is seen over them)
             (-19, 57, 33, 13, 10, 28, 0.1), (-7.5, 60, 27, 9, 8, 18, 0.3), (28, 59.5, 31, 12, 9, 26, -0.4),
-            (57.5, 30, 29, 10, 12, 20, 0.1), (57, 43, 40, 10, 11, 31, 0.4),
+            (57.5, 30, 26, 10, 12, 17, 0.1), (57, 43, 30, 10, 11, 21, 0.4),
             (-35, -54.5, 17, 12, 10, 18, 0.6), (30, -57, 14, 10, 9, 15, -0.6), (59, -20, 23, 9, 11, 14, 0.2), (-60, -30, 22, 9, 11, 14, 0.1))):
         spire(x, y, z, L, W, H, rz, 401 + i)
     G = 'glazy'
@@ -1145,17 +1145,38 @@ def bed_heap(c, r, seed, cones=0):
         face(('liscie3', 'liscie', 'liscie2')[k % 3], [p + Vector((s * math.cos(b_), s * math.sin(b_), 0.05)), p + Vector((-s * 0.5 * math.sin(b_), s * 0.5 * math.cos(b_), 0.15)), p - Vector((s * math.cos(b_), s * math.sin(b_), -0.05)), p + Vector((s * 0.5 * math.sin(b_), -s * 0.5 * math.cos(b_), 0.15))], (0, 0, 1))
 
 
+# 2026-12-25 (a frame of the game: the den hidden behind its own firs): no fir on the left (southern) rim's middle, none on
+# the right one's back half (that frame's side) and by the walk over the lair
+OPEN_RIM = (1, 2, 5, 6, 12, 14, 15)
+
+
+def den_combs(den, zb, face_a, seed):
+    """Wild combs hung under the roots at a den's open side: the honey's glow says from afar that somebody lives there."""
+    global G
+    G = 'miod'
+    ca, sa = math.cos(face_a), math.sin(face_a)
+    for i, (u, w, hh) in enumerate(((-2.3, 2.6, 3.4), (0.5, 3.2, 4.2), (3.0, 2.2, 2.8))):
+        with place((den[0] + ca * 4.6 - sa * u, den[1] + sa * 4.6 + ca * u, zb - 2.0), rz=face_a - math.pi / 2):
+            comb(w, hh, seed + i, both=True)
+            drip(0.2, 0, -hh * 0.95, 0.9, 0.12)
+    LIGHTS.append(((den[0] + ca * 5.5, den[1] + sa * 5.5, zb - 7.0), 1500, (1.0, 0.74, 0.40)))
+
+
 def trees():
     global G
     G = 'olbrzym_l'
     giant(DEN_A, 13.5, 40, 5.4, -0.15, 21, lean=(-4, 3), snag=True)
     G = 'olbrzym_p'
     giant(DEN_B, 20.5, 64, 4.7, math.radians(200), 34, lean=(7, -3))
+    den_combs(DEN_A, 13.5, -0.15, 70)
+    den_combs(DEN_B, 20.5, math.radians(200), 75)
     lair_tree()
     G = 'swierki'
     for i, (x, y, h) in enumerate(((-54, -38, 25), (-61, 4, 27), (-43, 52, 36), (-52, 50, 29), (-30, 58, 32),
                                    (50, 60, 26), (61, 6, 30), (60, -8, 36), (56, -32, 29), (54, -45, 20), (-46, -55, 19), (-57, -49, 21),
                                    (-41, 34, 24), (54, -52, 18), (-33, 45, 25), (58, 54, 20))):
+        if i in OPEN_RIM:
+            continue
         k = max(1.0, edge_k(x, y) / 0.945)          # its foot well on the model's own ground
         x, y = x / k, 1 + (y - 1) / k
         spruce(x, y, stand_z(x, y), h, 900 + i)

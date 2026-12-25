@@ -258,7 +258,7 @@ function WorldModels.scaledPlacement(p: Placement): Placement
 		end
 		return scaled
 	end
-	out.clears, out.keep = circles(p.clears), circles(p.keep)
+	out.clears, out.keep, out.views = circles(p.clears), circles(p.keep), circles(p.views)
 	if p.way then
 		local way = table.clone(p.way)
 		way.anchor = if way.anchor then times(way.anchor, s) else nil
@@ -758,6 +758,26 @@ local function clearingsOf(p: Placement, place: Place, offset: { x: number, z: n
 		return out
 	end
 	return if p.clear then { { place.x - offset.x, place.z - offset.z, p.clear } } else {}
+end
+
+-- 2026-12-25: the circles { x, z, r } (map-relative) no generated tree of `mapId`'s square stands in: the views of its
+-- models (their `views`).
+function WorldModels.views(mapId: string): { { number } }
+	local out: { { number } } = {}
+	local offset = WorldLayout.offset(mapId)
+	if not offset then
+		return out
+	end
+	for _, entry in WorldModels.active() do
+		local p = entry.placement
+		if p.map == mapId and not p.land then
+			for _, c in p.views or {} :: { { number } } do
+				local x, z = ModelFrame.point(entry.place, c[1], c[2])
+				table.insert(out, { x - offset.x, z - offset.z, c[3] })
+			end
+		end
+	end
+	return out
 end
 
 -- 2026-12-23: the circles { x, z, r } (map-relative) round the solid things of the placement `id` (its `keep`), for its

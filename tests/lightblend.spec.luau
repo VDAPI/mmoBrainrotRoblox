@@ -189,3 +189,38 @@ describe("LightBlend: every way of the open world (S2)", function()
 		end
 	end)
 end)
+
+describe("LightBlend.air", function()
+	it("holds a way's own air over the ford's valley and lets go at its ends and off its reach", function()
+		for _, way in WorldWays do
+			local air = way.air
+			if not air then
+				continue
+			end
+			expect(air.from < air.full[1] and air.full[1] < air.full[2] and air.full[2] < air.to).toBe(true)
+			local mid = (air.full[1] + air.full[2]) / 2
+			expect(LightBlend.airWeight(air, mid, 0)).toBe(1)
+			expect(LightBlend.airWeight(air, mid, air.reach)).toBe(1)
+			expect(LightBlend.airWeight(air, mid, air.reach + LightBlend.AIR_FADE)).toBe(0)
+			expect(LightBlend.airWeight(air, air.from, 0)).toBe(0)
+			expect(LightBlend.airWeight(air, air.to, 0)).toBe(0)
+			local plain = assert(LightBlend.resolve(way.to, 12), way.to)
+			expect(sameState(LightBlend.air(plain, air, 0), plain)).toBe(true)
+			local own = LightBlend.air(plain, air, 1)
+			expect(own.density).toBeNear(assert(air.density, "air.density"), 1e-9)
+			expect(near(own.airColor, LightBlend.rgb(assert(air.airColor, "air.airColor")), 1e-9)).toBe(true)
+			expect(own.clock).toBe(plain.clock)
+		end
+		-- the Burnt Ford itself (its river crosses the way at point 7) stands in it, thinner and greyer than Ashen's
+		for _, way in WorldWays do
+			if way.id == "spalony_brod" then
+				local p = LightBlend.project(way.pts, way.pts[7][1], way.pts[7][2])
+				expect(LightBlend.airWeight(way.air, p, 60)).toBe(1)
+				local ashen = assert(LightBlend.resolve("ashen", 12), "ashen")
+				local s = LightBlend.air(ashen, way.air, 1)
+				expect(s.density < ashen.density).toBe(true)
+				expect(s.airColor.r - s.airColor.b < 0.1).toBe(true)
+			end
+		end
+	end)
+end)

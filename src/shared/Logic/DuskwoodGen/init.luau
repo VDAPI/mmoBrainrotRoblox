@@ -44,6 +44,7 @@ local Swamp = require("@self/Swamp")
 local TerrainLayers = require("./TerrainLayers")
 local Thicket = require("@self/Thicket")
 local Witch = require("@self/Witch")
+local WorldModels = require("./WorldModels")
 
 local o = Kit.o
 
@@ -301,6 +302,9 @@ local function makeAll(): { Build }
 	Dress.all(e, out) -- W15-16 part 2: warning amulets, lily pads, ground mist
 	-- exp-bor (2026-12-17, PLAN §10-§12): open world only, the scenes that make every hunting ground its monsters' home
 	homeParts = if e.T.open then Homes.all(e, out) else {}
+	for _, c in WorldModels.views("duskwood") do -- 2026-12-25: no tree before the places seen from their way in
+		Env.decorate(e, c[1], c[2], c[3])
+	end
 	local tiles, trees = Flora.forest({
 		ctx = e.ctx,
 		ground = e.T,

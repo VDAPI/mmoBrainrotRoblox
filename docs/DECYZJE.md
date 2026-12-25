@@ -9083,3 +9083,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 (ramka celu): „Więcej ›” Elity stoi po lewej w wierszu rzucania (`Logic/TargetHud.more`), a nie na procencie życia; znika,
   gdy Elita rzuca, i w niskiej ramce pod paskiem bossa, gdzie nie ma na nie wiersza.
+
+- 2026-12-25 (widok miejsc): `views` w `Data/WorldModels` to kręgi bez drzew generatora przed miejscem (skały i rekwizyty zostają), `air` w
+  `Data/WorldWays` to własne powietrze miejsca na drodze (bez niego działa samo przejście dwóch krain), `zones` w `Data/Terrain/Passes` własny
+  grunt odcinka przełęczy. Na razie: Niedźwiedzi Jar i Spalony Bród.

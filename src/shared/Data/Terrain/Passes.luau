@@ -21,6 +21,17 @@ export type At = { number } -- { segment index, t 0..1 }
 -- slopes and the gentle ground over the walls.
 export type Look = { floor: string, patch: string, rock: string, scree: string, top: string }
 
+export type Zone = {
+	at: At,
+	flat: number,
+	ease: number,
+	look: Look,
+	trail: { material: string, half: number }?,
+	bed: string?,
+	bank: string?,
+	bankWidth: number?,
+}
+
 export type Pass = {
 	way: string, -- Data/WorldWays id
 	seed: number,
@@ -54,6 +65,10 @@ export type Pass = {
 	look: Look?, -- default: grey rock, brown ground, grass over the walls (Wolf Gorge)
 	-- a second look the ground turns into between the fractions `from` and `to` of the way's length (dithered)
 	turn: { look: Look, from: number, to: number }?,
+	-- 2026-12-25: a stretch of the pass with a ground of its own (the Burnt Ford's valley): `look` within `flat` studs either
+	-- side of `at`, dithered out over `ease` more; `trail` a worn road down the middle, `half` studs each side; the river's
+	-- `bed` and a strip of `bank` (`bankWidth` studs) along its water
+	zones: { Zone }?,
 	-- the floor climbs in treads and short risers between two positions: `step` studs per stair (rounded so the
 	-- stairs meet the floor at both ends), the riser takes `riser` of each stair's length (keep 1.9 x grade / riser
 	-- under tan 35 degrees)
@@ -125,8 +140,9 @@ local passes: { [string]: Pass } = {
 		-- their own ground
 		leave = { { 14, 0.1 }, { 14, 0.9 } },
 		-- 2026-12-17: wider and longer for the burnt bridge's model beside the ford (Data/WorldModels burnt_ford: its
-		-- axis 28 studs left of the road, its abutments 34..50 studs up and down the way)
-		hollows = { { at = { 7, 0 }, half = 44, len = 100 } },
+		-- axis 28 studs left of the road, its abutments 34..50 studs up and down the way); 2026-12-25: and again with the
+		-- model's `scale` 1.3 (was 44 over 100)
+		hollows = { { at = { 7, 0 }, half = 59, len = 152 } },
 		narrows = {
 			{ at = { 4, 0.5 }, half = 12, len = 30 },
 			{ at = { 11, 0.5 }, half = 11, len = 50 },
@@ -150,8 +166,23 @@ local passes: { [string]: Pass } = {
 			from = 0.45,
 			to = 0.75,
 		},
-		-- across the hollow at point 7, out of the north-east wall into the south-west one
-		river = { pts = { { 694, -2342 }, { 671, -2304 }, { 642, -2270 } }, half = 7, below = 0.4, depth = 2.2 },
+		-- 2026-12-25 (a frame of the game: model, ground and air one orange-brown): the ford's valley under pale grey ash
+		-- between black rock, the old road worn through it, river gravel along the water over dark stones
+		zones = {
+			{
+				at = { 7, 0 },
+				flat = 105,
+				ease = 50,
+				look = { floor = "Asphalt", patch = "Slate", rock = "Basalt", scree = "Basalt", top = "Slate" },
+				trail = { material = "Ground", half = 7 },
+				bed = "Basalt",
+				bank = "Salt",
+				bankWidth = 7,
+			},
+		},
+		-- across the hollow at point 7, out of the north-east wall into the south-west one (2026-12-25: with the model's
+		-- scale wider, was 7, and longer)
+		river = { pts = { { 704, -2359 }, { 671, -2304 }, { 631, -2257 } }, half = 9, below = 0.4, depth = 2.6 },
 		ford = { off = 11, width = 6 },
 	},
 	-- Popielne Schody (PLAN §2 pass 6, lvl 70, the main road): from Ashen's mine road north through a canyon in the

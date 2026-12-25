@@ -492,6 +492,9 @@ SPECS = {
         'shadowless': ['Swiatynia_ogien_zimny', 'Swiatynia_sigil_lod', 'Swiatynia_sigil_bursztyn',
                        'Swiatynia_pekniecie', 'Swiatynia_jajo_rdzen', 'Swiatynia_lod', 'Swiatynia_plotno', 'Swiatynia_dz_ogien_zimny', 'Swiatynia_dz_sigil_lod',
                        'Swiatynia_dz_plotno'],
+        # (2026-12-25, a frame of the game: the art's #9FD4FF and #A8E8FF glowed flat white over the snow)
+        'colors': {'Swiatynia_ogien_zimny': '#5FB4F0', 'Swiatynia_dz_ogien_zimny': '#5FB4F0',
+                   'Swiatynia_sigil_lod': '#6CC4EE', 'Swiatynia_dz_sigil_lod': '#6CC4EE'},
         # the six baskets of cold fire (build.py build_braziers: the bowls' tops 5.2 x their scale over their feet)
         # and the egg's amber core (WPISY: Range 18 / 40)
         'lights': [light((sx * 12.6, -38.6, 7.0), 18, 1.2, '#A0D2FF', lamp=False) for sx in (-1, 1)] + [
@@ -3575,7 +3578,8 @@ R11 = {
                      zawciag='SmoothPlastic', mewa='SmoothPlastic', korek='Wood'),
         'shadowless': ['latarnia_latarnia', 'latarnia_okno', 'latarnia_ogien', 'latarnia_siec', 'latarnia_lina',
                        'latarnia_wodorost', 'latarnia_janowiec', 'latarnia_zawciag', 'latarnia_metal'],
-        'lights': [light((4.0, 36.0, 74.0), 60, 5.0, '#FFC773', lamp=False)] + [
+        # (2026-12-25, a frame of the game: at brightness 5 the lantern washed the white tower out by day)
+        'lights': [light((4.0, 36.0, 74.0), 60, 2.2, '#FFC773', lamp=False)] + [
             lamp(p, r, 1.0) for p, r in LIGHTHOUSE_LAMPS],
         'collide_fn': lighthouse_collision,
     },
@@ -6159,8 +6163,10 @@ PREPARED['world_bear_hollow_01'] = {
     'shadowless': ['gawra_grzyb', 'gawra_grzyb2', 'gawra_ogien', 'gawra_paproc', 'gawra_paproc2', 'gawra_miod', 'gawra_woda',
                    'gawra_woda2', 'gawra_piana', 'gawra_blotko', 'gawra_trawa2'],
     'relief': {'names': ['gawra_grunt_p', 'gawra_grunt_t'], 'step': 2.5, 'cap': gawra_cap, 'down': 1.6},
-    'lights': [light((14.0, -40.3, 2.0), 18, 1.2, '#FF9E4D', lamp=False), light((8.0, 50.5, 7.0), 26, 1.4, '#FFC070', lamp=False),
-               light((-14.1, 8.9, 7.5), 18, 0.9, '#FFC27A', lamp=False), light((-18.6, -19.5, 7.0), 14, 0.8, '#FFB04D', lamp=False)] + [
+    # (2026-12-25, a frame of the game: the hollow stood black under the Duskwood's grey sky: the warm ones twice as bright)
+    'lights': [light((14.0, -40.3, 2.0), 22, 2.4, '#FF9E4D', lamp=False), light((8.0, 50.5, 7.0), 34, 2.8, '#FFC070', lamp=False),
+               light((-14.1, 8.9, 7.5), 22, 2.0, '#FFC27A', lamp=False), light((-18.6, -19.5, 7.0), 20, 2.0, '#FFB04D', lamp=False),
+               light((-29.6, -9.9, 7.5), 20, 1.8, '#FFB04D', lamp=False), light((37.4, -22.0, 14.5), 22, 2.0, '#FFB04D', lamp=False)] + [
         light(p, 8, 0.6, '#40FFDB', lamp=False) for p in [(-3.4, 14.0, 2.3), (25.8, 31.0, 2.6), (-6.0, 41.0, 2.3)]],
     'collide_fn': gawra_collision,
 }

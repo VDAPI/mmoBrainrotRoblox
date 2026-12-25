@@ -670,7 +670,7 @@ describe("World models: placements", function()
 			expect((p.walk or 0) >= wayOf("spalony_brod").half).toBe(true)
 			expect(p.replaces ~= nil).toBe(true)
 			-- the ford line (the model's stones, x 14..34) runs along the way at the river
-			local x, z = WorldModels.point(entry.place, 24, 0)
+			local x, z = WorldModels.artPoint(entry.place, 24, 0)
 			expect(lineDist(wayOf("spalony_brod").pts, x, z) < 6).toBe(true)
 		end
 	end)

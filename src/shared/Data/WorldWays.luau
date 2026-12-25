@@ -6,6 +6,30 @@
 -- The terrain owners refine the points; keep the first point at the city gate (or on the first region's land) and the
 -- last one inside the last region's land.
 
+-- 2026-12-25: a place on a way with air of its own (the Burnt Ford's cool ash between two orange lands): full between the
+-- fractions `full` of the way's length, eased in from `from` and out by `to`, over the ways' blend (Logic/LightBlend.air).
+-- `reach`: this many studs off the way it still holds (the bridge and the valley's sides), then fades to the map's look at
+-- `reach` + 30. The rest are Data/Maps' and Data/MapLooks' numbers; one left out keeps the blend's.
+export type Air = {
+	from: number,
+	full: { number },
+	to: number,
+	reach: number,
+	ambient: string?,
+	outdoorAmbient: string?,
+	fogColor: string?,
+	fogEnd: number?,
+	sun: string?,
+	density: number?,
+	haze: number?,
+	glare: number?,
+	airColor: string?,
+	decay: string?,
+	tint: string?,
+	saturation: number?,
+	cloudColor: string?,
+}
+
 export type Way = {
 	id: string,
 	from: string, -- map at the first point
@@ -13,6 +37,7 @@ export type Way = {
 	pts: { { number } }, -- polyline { x, z } in world studs
 	half: number, -- half-width of the walkable floor (studs)
 	blend: { number }, -- { a, b }: the light and music blend from `from` to `to` between these fractions of the length
+	air: Air?,
 	-- height (y; the maps' offsets have y 0) of the way's floor where it crosses from one map's square into the next:
 	-- both terrains meet it there (the city's cutting, Logic/TownWays; the region's canyon or pass). nil = the terrain
 	-- owner of the way handles the seam its own way
@@ -127,6 +152,26 @@ local WorldWays: { Way } = {
 		-- 2026-12-25 (a frame of the game: the ford lost in the fog): the sky changes, in the fog peak, in the canyon
 		-- before the Burnt Ford (progress 0.47), which stands in Ashen's own clear air
 		blend = { 0.1, 0.46 },
+		-- 2026-12-25 (the next frame: the ford's model, ground and air one orange-brown): the river's cool air in its valley,
+		-- thinner and grey, the low sun paler; Ashen's dust comes back in the slot canyon
+		air = {
+			from = 0.34,
+			full = { 0.4, 0.57 },
+			to = 0.68,
+			reach = 70,
+			ambient = "#5C5E66",
+			outdoorAmbient = "#878A92",
+			fogColor = "#A3A5AA",
+			fogEnd = 900,
+			sun = "#FFDDBC",
+			density = 0.2,
+			haze = 0.6,
+			glare = 0.3,
+			airColor = "#A3A5AA",
+			decay = "#5A5458",
+			tint = "#F6F3F0",
+			cloudColor = "#C9BDB4",
+		},
 	},
 	{
 		-- S2: Ashen's north side -> Popielne Schody (ash stairs climbing to the snow) -> Frostpeak's south side (Ashen z
