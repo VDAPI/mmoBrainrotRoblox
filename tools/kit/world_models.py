@@ -7664,11 +7664,6 @@ def citadel_piece(part):
     """The Lava Citadel's four files: the art's own lists of what is solid and what gives light, as the cult's fortress."""
     def f(objs, spec):
         ns = art_namespace('cytadela-lawy/build.py')
-# prepared: lodowa-warownia
-def ice_hold_piece(part):
-    """As the cult's fortress: the art's own lists (build.py SOLIDS and LAMPS), all in the one frame of the four files."""
-    def f(objs, spec):
-        ns = art_namespace('lodowa-warownia/build.py')
         ns['build_scene']()
         spec['lights'] = [light(p, rng, bright, color, lamp=lantern) for p, rng, bright, color, _, lantern in ns['LAMPS'][part]]
         return art_solids({'SOLIDS': ns['SOLIDS'][part]})
@@ -7692,6 +7687,19 @@ for _part in ('gate', 'yard', 'forge', 'keep'):
 PREPARED['world_lava_citadel_forge_01']['fx'] = [{'kind': 'smoke', 'p': (-103, -41.5, 72), 'color': '#3E3638'}]
 PREPARED['world_lava_citadel_keep_01']['fx'] = [{'kind': 'smoke', 'p': (10, 193, 188), 'color': '#3E3638'}]
 # (end cytadela-lawy)
+
+
+# prepared: lodowa-warownia
+def ice_hold_piece(part):
+    """As the cult's fortress: the art's own lists (build.py SOLIDS and LAMPS), all in the one frame of the four files."""
+    def f(objs, spec):
+        ns = art_namespace('lodowa-warownia/build.py')
+        ns['build_scene']()
+        spec['lights'] = [light(p, rng, bright, color, lamp=lantern) for p, rng, bright, color, _, lantern in ns['LAMPS'][part]]
+        return art_solids({'SOLIDS': ns['SOLIDS'][part]})
+    return f
+
+
 ICE_HOLD_MATS = dict(
     PREPARED_MATS, kam='Limestone', kam2='Limestone', kam3='Slate', cokol='Slate', plyta='Slate', plyta2='Slate', plyta3='Slate', posag='Slate', posag2='Slate',
     lod='Ice', lod2='Ice', lod3='Ice', lod4='Ice', bryla='Glass', blask='Neon', blask2='Neon', snieg='Snow', snieg2='Snow',

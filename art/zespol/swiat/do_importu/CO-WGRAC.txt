@@ -799,6 +799,8 @@ Import 3D w Studio (bez dzielenia i bez skalowania). Wszystkie cztery mają jede
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Modele pokażą się w grze dopiero po wstawieniu ich wpisów
 (art/zespol/swiat/cytadela-lawy/wstaw.py) na gałęzi większych Pustkowi; wgrać można wcześniej.
+
+----------------------------------------------------------------------------------------------------
 CO WGRAĆ (2026-12-25, Lodowa Warownia v01: cztery nowe modele, Lodowe Szczyty)
 
 Import 3D w Studio (bez dzielenia i bez skalowania). Wszystkie cztery mają jeden wspólny początek, więc wgrać je razem:

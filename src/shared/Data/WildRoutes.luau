@@ -273,6 +273,10 @@ return {
 			points = { { -2084, -159 }, { -2090, -126 }, { -2138, -115 }, { -2161, -169 } },
 		},
 	},
+	emberlands_waste = {
+		{ id = "wild_emberlands_waste_1", y = 24, points = { { 1896, -673 }, { 1852, -657 }, { 1812, -681 } } },
+		{ id = "wild_emberlands_waste_2", y = 24, points = { { 1699, -665 }, { 1718, -682 }, { 1753, -661 } } },
+	},
 	rimewilds_snows = {
 		{
 			id = "wild_rimewilds_snows_1",
@@ -296,9 +300,5 @@ return {
 			y = 17,
 			points = { { -1713, 99 }, { -1731, 68 }, { -1712, 39 }, { -1678, 81 } },
 		},
-	},
-	emberlands_waste = {
-		{ id = "wild_emberlands_waste_1", y = 24, points = { { 1896, -673 }, { 1852, -657 }, { 1812, -681 } } },
-		{ id = "wild_emberlands_waste_2", y = 24, points = { { 1699, -665 }, { 1718, -682 }, { 1754, -661 } } },
 	},
 } :: { [string]: { { id: string, y: number, points: { { number } } } } }

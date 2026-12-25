@@ -394,7 +394,7 @@ local shape: ShapeTypes.Shape = {
 		},
 		-- the needles' ground round the tarn
 		{ rect = { 330, 380, 640, 900 }, blend = 90, y = 14, ragged = 20 },
-	},
+	} :: { any },
 	hills = {
 		{ x = 620, z = -120, rx = 80, rz = 90, rot = 10, h = 9, flat = 0.2 },
 		{ x = 610, z = -400, rx = 60, rz = 90, rot = 0, h = 12, flat = 0.2 },
@@ -520,10 +520,10 @@ local shape: ShapeTypes.Shape = {
 		{ x = 178, z = 262, x2 = 160, z2 = 200, r = 4, material = "Glacier" },
 		{ x = 172, z = 452, x2 = 150, z2 = 470, r = 9, material = "Ice" },
 		-- the trampled courtyards
-		{ x = -305, z = -48, r = 46, material = "Salt" },
-		{ x = -389, z = -48, r = 50, material = "Cobblestone" },
-		{ x = -473, z = -48, r = 50, material = "Salt" },
-		{ x = -562, z = -48, r = 34, material = "Cobblestone" },
+		{ x = -277, z = -48, r = 46, material = "Salt" },
+		{ x = -361, z = -48, r = 50, material = "Cobblestone" },
+		{ x = -445, z = -48, r = 50, material = "Salt" },
+		{ x = -534, z = -48, r = 34, material = "Cobblestone" },
 	},
 	materialRules = {
 		{ glacier = true, minSlope = 30, mat = "Glacier" },
@@ -653,5 +653,5 @@ return table.freeze({
 		{ kind = "harpyGlint", x = 20, z = 770, up = -6 },
 		{ kind = "harpyGlint", x = -440, z = 620, up = -6 },
 		{ kind = "harpyGlint", x = 330, z = 560, up = -6 },
-	},
+	} :: { any },
 })
