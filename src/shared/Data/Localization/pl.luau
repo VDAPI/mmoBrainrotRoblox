@@ -4893,7 +4893,7 @@ return {
 	["admin.icons.uiClient"] = "Grafiki interfejsu (klient): tryb {mode}, pliki: {files}",
 	["admin.icons.ui"] = "Grafiki interfejsu (wgrane/z plikiem/kluczy w grze): {categories}; plików do wgrania {stale}: {files}",
 	["admin.usage.artcoverage"] = "/artcoverage: które bronie mają prawdziwe modele (dane i Studio), co biorą wyższe progi, ikony z obrazków i atlasy bez id",
-	["admin.usage.weaponpreview"] = "/weaponpreview <typ|id przedmiotu> [próg]: ten wygląd w Twojej ręce bez tworzenia przedmiotu (np. sword1h 25, unique_grimrok_cleaver)",
+	["admin.usage.weaponpreview"] = "/weaponpreview <typ|id przedmiotu> [próg] [rzadkość 1-5]: ten wygląd w Twojej ręce bez tworzenia przedmiotu (np. sword1h 25, unique_grimrok_cleaver)",
 	["admin.artcoverage.type"] = "{type}: modele progów {tiers} (w Studio: {ready}); wyższe progi biorą najbliższy niższy, do {top}",
 	["admin.artcoverage.parts"] = "{type}: klocki (brak modeli)",
 	["admin.artcoverage.uniques"] = "Unikaty z własnym modelem: {list}",

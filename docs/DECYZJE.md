@@ -9148,3 +9148,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (właściciel: „dźwięk do odbierania nagród jest tragiczny”): odbiór nagrody ma własny klucz `ui.reward`, nie wspólny jingiel `ui.success`.
 - 2026-12-25 (właściciel: tytuł okna wychodził na ramkę, w każdym oknie): wstęga tytułu to trzy rozciągane kawałki obrazka, nie 9-slice (przy zerowym marginesie góra/dół Roblox rysował tylko górną połowę). Tabliczka jest wyższa (pasek mniej 6 px).
 - 2026-12-25 (właściciel: „postać jak się zatrzyma zacznie iść do miejsca, gdzie się kliknęło”): każde puszczenie WASD albo joysticka kasuje niedokończony marsz (`TargetController.steerStep`), bez względu na to, kto go zlecił.
+
+## 2026-12-25 bronie pasujące do krain
+- Każdy próg przedmiotów od 25 do 100 ma własny motyw, wzięty z ikon (30 korzenie i mech, 35 kult węża, 40 kości, 45 wampir...): 24 rzeczy trzymane w ręku na próg. Modele powstają w `tools/weapons/forge` (jeden plik `motywy/mNNN.py`, zasady w `ZASADY.md`), jeden GLB i jedna tekstura 1024 na motyw. 121 broni z Łąk zostaje.
+- Rzadkość widać w kształcie (właściciel): Zwykły to sam model, Unikatowy, Heroiczny, Legendarny i Mityczny noszą ozdobę swojego poziomu. To jedna dodatkowa siatka „Ornament” (`<przedmiot>_r2` .. `_r5`) na tej samej teksturze, bez cząsteczek i światła: poświata i aury należą do garderoby.
+- Każdy nowy model podaje `work` (część robocza: głownia, głowica, ramiona łuku), żeby aury broni pasowały do jej kształtu.

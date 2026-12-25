@@ -4895,7 +4895,7 @@ return {
 	["admin.icons.uiClient"] = "Interface pictures (client): mode {mode}, files: {files}",
 	["admin.icons.ui"] = "Interface pictures (uploaded/with a file/keys in the game): {categories}; files to upload {stale}: {files}",
 	["admin.usage.artcoverage"] = "/artcoverage: which weapons have real models (data and Studio), what higher tiers take, picture icons and atlases without an id",
-	["admin.usage.weaponpreview"] = "/weaponpreview <type|item id> [tier]: that look in your hand without creating an item (e.g. sword1h 25, unique_grimrok_cleaver)",
+	["admin.usage.weaponpreview"] = "/weaponpreview <type|item id> [tier] [rarity 1-5]: that look in your hand without creating an item (e.g. sword1h 25, unique_grimrok_cleaver)",
 	["admin.artcoverage.type"] = "{type}: models for tiers {tiers} (in Studio: {ready}); higher tiers take the nearest lower one, up to {top}",
 	["admin.artcoverage.parts"] = "{type}: Part look (no models)",
 	["admin.artcoverage.uniques"] = "Boss items with their own model: {list}",
