@@ -57,6 +57,9 @@
   (`Logic/ArtTiers`). Ikona: `art/icons/src/<grupa>/<klucz>.png` (`eq/<typ>@<próg>`, `mat/<id>` …; z folderu Graphics
   `tools/icons/import_graphics.py`), potem `py -3 tools/icons/import_png.py` i `npm run data`; testy `artassets` /
   `arttiers`. Umowa plików: `docs/GRAFIKA.md`.
+- **Efekt broni** (2026-12-25): styl w `Data/CosmeticStyles` (bez brył: kolor smugi `swing`; warstwa, którą ma być widać zza hełmu, `lead = true`; `few`,
+  `prod`, `calm`, `marks`, `spots` w nagłówku pliku). Nowe pole warstwy przepisz też w funkcji `layer()`, inaczej po cichu znika. Efekt sam znajduje ostrze albo
+  głowicę (`Logic/WeaponWork`); źle siedzący model dostaje `work` w swoim wierszu. Testy `weaponwork`, `weaponfx` (25 cząstek, 1,6 studa); zdjęcia: `tools/postac/bron/render.py`.
 - **Ikona przedmiotu z PNG** (S118): `docs/sessions/IMPORT-GRAFIK.md` (nazwa pliku = id przedmiotu, `quest_<item>` dla
   przedmiotów questowych; `import_graphics.py` sprawdza nazwy z `tools/icons/ids.luau`, wgranie atlasów przez MCP
   `upload_image`, id w `ItemIconSheets.luau`, `import_png.py --check-ids`). Przed wgraniem każdy obrazek oglądany; krew,
@@ -626,6 +629,8 @@
   wyłączony: własne wagi). Test `layeredlook.spec`.
 - **Stary strój przerobiony na ciało B** (R11): `{ bodyB = "<id>" }` przy tym samym wpisie w `Data/Cosmetics` (id i źródło bez zmian),
   wpis w `OutfitsB`, obraz kafelka `kosmetyki/<id kosmetyku>_b` w nowym arkuszu (stary obraz zostaje do jego wgrania).
+- **Strój męski albo kobiecy** (2026-12-25): id w tabeli `BODY` w `Data/Cosmetics` (brak = pasuje obu), odpowiednik dla drugiej płci w `PAIRS`
+  (męski → kobiecy; kupno jednego daje oba). Nowe wołanie `outfitOf` / `canEquip` / `applySet` dostaje `CharacterLook.fitOf(look)`.
 - **Podstawowy strój klasy** (R10): `bodyB` przy `kit` w `Data/ClassLooks`, wpis w `OutfitsB`, obraz kafelka `outfit_class_<klasa>`.
 - **Ciało B / strój warstwowy na ciele B** (postac R02, 2026-12-16): strój modelowany na `tools/postac/cialo_b.py`
   (moduł `tools/postac/stroje/<id>.py`, warstwy jako obiekty skórowane na kości R15, GLB + mapy kolor / normal / MR),

@@ -98,7 +98,7 @@ local function GearPreview(scope: Scope, props: Props): Instance
 			local spec = CharacterLook.resolve({
 				classId = class,
 				look = Fusion.peek(charLook),
-				outfitId = CharacterLook.outfitOf(acc, class),
+				outfitId = CharacterLook.outfitOf(acc, class, CharacterLook.fitOf(Fusion.peek(charLook))),
 				dye = if type(equipped) == "table" then equipped.dye else nil,
 				robloxAvatar = type(acc.settings) == "table" and acc.settings.robloxAvatar == true,
 			})

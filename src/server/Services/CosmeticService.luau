@@ -230,7 +230,7 @@ local function specOf(player: Player, char: Types.CharacterData?): CharacterLook
 	return CharacterLook.resolve({
 		classId = c.class,
 		look = c.look,
-		outfitId = CharacterLook.outfitOf(data, c.class),
+		outfitId = CharacterLook.outfitOf(data, c.class, CharacterLook.fitOf(c.look)),
 		dye = data.cosmetics.equipped.dye,
 		robloxAvatar = avatar,
 		lure = Lure.active(data.lure, os.time()),
@@ -374,6 +374,7 @@ local function watchModel(player: Player, model: Model)
 			end)
 		elseif child.Name == "VaelthornOffhand" then
 			-- S132: a quiver from the equipment hides the procedural one (and brings it back when it goes)
+			-- (its CosmeticLook.applyEffects dresses the off-hand in the weapon effect too)
 			task.defer(function()
 				if player.Character == model then
 					applyLook(player)
@@ -410,7 +411,8 @@ function CosmeticService.DyeRefusal(player: Player, id: string?): string?
 	if not def or def.kind ~= "dye" or not data or not char then
 		return nil
 	end
-	local look = CharacterLook.bodyBOf(CharacterLook.outfitOf(data, char.class), char.class)
+	local worn = CharacterLook.outfitOf(data, char.class, CharacterLook.fitOf(char.look))
+	local look = CharacterLook.bodyBOf(worn, char.class)
 	return if BodyB.takesDye(look) then nil else "wardrobe.error.noDye"
 end
 
@@ -426,7 +428,9 @@ local function equip(player: Player, kind: string, id: string?, mount: string?):
 	-- S132: an outfit is worn by the active character's class (account.cosmetics.classOutfits[class]; nil = the class
 	-- look)
 	local char = PlayerStateService.GetCharacter(player)
-	local ok, err = Premium.canEquip(kind, id, owned, if char then char.class else nil)
+	-- 2026-12-25: per class and sex (CharacterLook.outfitBranch)
+	local sex = CharacterLook.fitOf(if char then char.look else nil)
+	local ok, err = Premium.canEquip(kind, id, owned, if char then char.class else nil, sex)
 	if not ok then
 		return false, err
 	end
@@ -435,7 +439,7 @@ local function equip(player: Player, kind: string, id: string?, mount: string?):
 		return false, refusal
 	end
 	if kind == "outfit" and char then
-		PlayerStateService.Set(player, { "account", "cosmetics", "classOutfits", char.class }, id)
+		PlayerStateService.Set(player, { "account", "cosmetics", CharacterLook.outfitBranch(sex), char.class }, id)
 		CosmeticService.RefreshAppearance(player)
 	elseif kind == "pet" then
 		PlayerStateService.Set(player, { "account", "pets", "equipped" }, id)
@@ -467,7 +471,7 @@ function CosmeticService.Grant(player: Player, id: string, toastKey: string?, qu
 	end
 	local branch = if def.kind == "pet" then "pets" else "cosmetics"
 	local owned = if def.kind == "pet" then data.pets.owned else data.cosmetics.owned
-	if owned[id] then
+	if owned[id] or (def.pair and owned[def.pair]) then
 		return false
 	end
 	PlayerStateService.Set(player, { "account", branch, "owned", id }, true)
@@ -514,21 +518,34 @@ function CosmeticService.Take(player: Player, id: string): boolean
 	end
 	local isPet = def.kind == "pet"
 	local owned = if isPet then data.pets.owned else data.cosmetics.owned
-	if owned[id] ~= true then
+	-- 2026-12-25: a pair is owned with either of the two, so both go
+	local gone: { [string]: boolean } = { [id] = true }
+	if def.pair then
+		gone[def.pair] = true
+	end
+	local had = false
+	for each in gone do
+		if owned[each] == true then
+			PlayerStateService.Set(player, { "account", if isPet then "pets" else "cosmetics", "owned", each }, nil)
+			had = true
+		end
+	end
+	if not had then
 		return false
 	end
-	PlayerStateService.Set(player, { "account", if isPet then "pets" else "cosmetics", "owned", id }, nil)
 	if isPet and data.pets.equipped == id then
 		PlayerStateService.Set(player, { "account", "pets", "equipped" }, nil)
 		spawnPet(player)
 	elseif def.kind == "outfit" then
 		-- S132: off every class that wore it
 		local worn = false
-		local wornBy: { [string]: string } = data.cosmetics.classOutfits or {}
-		for classId, outfit in wornBy do
-			if outfit == id then
-				PlayerStateService.Set(player, { "account", "cosmetics", "classOutfits", classId }, nil)
-				worn = true
+		for _, branch in { CharacterLook.outfitBranch("m"), CharacterLook.outfitBranch("f") } do
+			local wornBy: { [string]: string } = (data.cosmetics :: any)[branch] or {}
+			for classId, outfit in table.clone(wornBy) do
+				if gone[outfit] then
+					PlayerStateService.Set(player, { "account", "cosmetics", branch, classId }, nil)
+					worn = true
+				end
 			end
 		end
 		if worn then
@@ -566,7 +583,12 @@ local function saveOutfit(player: Player, index: number): (boolean, string?)
 	end
 	-- S132: with the class outfit of the active character's class and the class it was saved on
 	local char = PlayerStateService.GetCharacter(player)
-	outfits[index] = Premium.snapshotOutfit(data.cosmetics, data.pets, if char then char.class else nil)
+	outfits[index] = Premium.snapshotOutfit(
+		data.cosmetics,
+		data.pets,
+		if char then char.class else nil,
+		CharacterLook.fitOf(if char then char.look else nil)
+	)
 	PlayerStateService.Set(player, { "account", "outfits" }, outfits)
 	DataService.Save(player)
 	Net.Fire(player, "Toast", "wardrobe.outfit.saved", { n = index }, "success")
@@ -592,13 +614,18 @@ local function wearOutfit(player: Player, index: number): (boolean, string?)
 	then
 		return false, "wardrobe.outfit.empty"
 	end
-	local looks, pet, classOutfit = Premium.applySet(outfit, char.class, data.cosmetics.owned, data.pets.owned)
+	local sex = CharacterLook.fitOf(char.look)
+	local looks, pet, classOutfit = Premium.applySet(outfit, char.class, data.cosmetics.owned, data.pets.owned, sex)
 	local loose: any = looks
 	loose.mountskin = nil -- owner 2026-12-13: mount looks live per mount, a saved look leaves them alone
 	PlayerStateService.Set(player, { "account", "cosmetics", "equipped" }, looks)
 	PlayerStateService.Set(player, { "account", "pets", "equipped" }, pet)
 	if classOutfit then
-		PlayerStateService.Set(player, { "account", "cosmetics", "classOutfits", char.class }, classOutfit)
+		PlayerStateService.Set(
+			player,
+			{ "account", "cosmetics", CharacterLook.outfitBranch(sex), char.class },
+			classOutfit
+		)
 	end
 	CosmeticService.RefreshAppearance(player)
 	spawnPet(player)

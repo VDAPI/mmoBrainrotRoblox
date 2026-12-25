@@ -30,6 +30,7 @@
 
 local BogSerpentStyle = require("./MonsterStyles/BogSerpent") :: any
 local RotEntStyle = require("./MonsterStyles/RotEnt") :: any
+local ScarabStyle = require("./MonsterStyles/Scarab") :: any
 
 local RigidStyles = {}
 
@@ -2263,8 +2264,8 @@ local STYLES: { [string]: Style } = {
 	cat = CAT,
 }
 
--- the kinds given a skeleton on 2026-12-23, a file each
-for id, made in { bogSerpent = BogSerpentStyle, rotEnt = RotEntStyle } :: { [string]: any } do
+-- the kinds given a skeleton since 2026-12-23, a file each
+for id, made in { bogSerpent = BogSerpentStyle, rotEnt = RotEntStyle, scarab = ScarabStyle } :: { [string]: any } do
 	STYLES[id] = made
 end
 
