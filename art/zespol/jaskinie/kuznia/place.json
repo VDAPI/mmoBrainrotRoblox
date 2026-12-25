@@ -186,7 +186,21 @@
 0
 ],
 "rot": -90,
-"s": 1
+"s": 1,
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_atlant_01.glb",
@@ -196,7 +210,21 @@
 30.42
 ],
 "rot": -112.5,
-"s": 1
+"s": 1,
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_atlantb_01.glb",
@@ -206,7 +234,21 @@
 73.45
 ],
 "rot": -157.5,
-"s": 1
+"s": 1,
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_atlant_01.glb",
@@ -216,7 +258,21 @@
 73.45
 ],
 "rot": 157.5,
-"s": 1
+"s": 1,
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_atlantb_01.glb",
@@ -226,7 +282,21 @@
 30.42
 ],
 "rot": 112.5,
-"s": 1
+"s": 1,
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_atlant_01.glb",
@@ -236,7 +306,21 @@
 -30.42
 ],
 "rot": 67.5,
-"s": 1
+"s": 1,
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_atlantb_01.glb",
@@ -246,7 +330,21 @@
 -73.45
 ],
 "rot": 22.5,
-"s": 1
+"s": 1,
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_atlant_01.glb",
@@ -256,7 +354,21 @@
 -73.45
 ],
 "rot": -22.5,
-"s": 1
+"s": 1,
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_atlantb_01.glb",
@@ -266,7 +378,21 @@
 -30.42
 ],
 "rot": -67.5,
-"s": 1
+"s": 1,
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_crucible_01.glb",
@@ -291,16 +417,6 @@
 "c": "#FF7A2A",
 "range": 40,
 "b": 2.4
-},
-{
-"p": [
-0,
-0,
-46
-],
-"c": "#A9C2E6",
-"range": 40,
-"b": 2.6
 }
 ]
 },
@@ -334,7 +450,37 @@
 62.93
 ],
 "rot": -135.0,
-"s": 1.04
+"s": 1.04,
+"lights": [
+{
+"p": [
+0,
+-13,
+7.5
+],
+"c": "#FF9444",
+"range": 40,
+"b": 3.6
+}
+],
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+],
+"ember": [
+"#FF8A2E",
+"Neon"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_hearth_01.glb",
@@ -344,7 +490,37 @@
 60.46
 ],
 "rot": 135.0,
-"s": 1.04
+"s": 1.04,
+"lights": [
+{
+"p": [
+0,
+-13,
+7.5
+],
+"c": "#FF9444",
+"range": 40,
+"b": 3.6
+}
+],
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+],
+"ember": [
+"#FF8A2E",
+"Neon"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_hearth_01.glb",
@@ -354,7 +530,37 @@
 -60.46
 ],
 "rot": 45.0,
-"s": 1.04
+"s": 1.04,
+"lights": [
+{
+"p": [
+0,
+-13,
+7.5
+],
+"c": "#FF9444",
+"range": 40,
+"b": 3.6
+}
+],
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+],
+"ember": [
+"#FF8A2E",
+"Neon"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_hearth_01.glb",
@@ -364,7 +570,37 @@
 -60.46
 ],
 "rot": -45.0,
-"s": 1.04
+"s": 1.04,
+"lights": [
+{
+"p": [
+0,
+-13,
+7.5
+],
+"c": "#FF9444",
+"range": 40,
+"b": 3.6
+}
+],
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+],
+"ember": [
+"#FF8A2E",
+"Neon"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_gateway_01.glb",
@@ -374,7 +610,21 @@
 0
 ],
 "rot": 90,
-"s": 1
+"s": 1,
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_gateway_01.glb",
@@ -384,7 +634,21 @@
 0
 ],
 "rot": -90,
-"s": 1
+"s": 1,
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_gatewayb_01.glb",
@@ -398,7 +662,21 @@
 1.05,
 1,
 1.12
+],
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_gatewayb_01.glb",
@@ -412,7 +690,21 @@
 1.05,
 1,
 1.12
+],
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_bellows_01.glb",
@@ -437,44 +729,6 @@
 "lod": "fine"
 },
 {
-"p": [
--80,
-24,
--31
-],
-"lights": [
-{
-"p": [
-0,
-0,
-0
-],
-"c": "#A9C2E6",
-"range": 38,
-"b": 3.2
-}
-]
-},
-{
-"p": [
--80,
-24,
-31
-],
-"lights": [
-{
-"p": [
-0,
-0,
-0
-],
-"c": "#A9C2E6",
-"range": 38,
-"b": 3.2
-}
-]
-},
-{
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_brazier_01.glb",
 "p": [
 -61,
@@ -482,7 +736,21 @@
 -15.5
 ],
 "rot": 0,
-"s": 1.15
+"s": 1.15,
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
+],
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_brazier_01.glb",
@@ -493,18 +761,20 @@
 ],
 "rot": 0,
 "s": 1.15,
-"lights": [
-{
-"p": [
-0,
-0,
-11
+"paint": {
+"stone": [
+"#625F5A",
+"Slate"
 ],
-"c": "#FFB35C",
-"range": 34,
-"b": 2.0
-}
+"dark": [
+"#43403C",
+"Slate"
+],
+"pale": [
+"#75716A",
+"Slate"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kuznia/cave_forge_colossus_01.glb",
@@ -653,15 +923,15 @@
 "s": 0.9,
 "paint": {
 "skala": [
-"#4A4C55",
+"#4E4B49",
 "Basalt"
 ],
 "ciemna": [
-"#26272D",
+"#292726",
 "Basalt"
 ],
 "nalot": [
-"#6C6F78",
+"#716D69",
 "Slate"
 ]
 }
@@ -677,15 +947,15 @@
 "s": 1.0,
 "paint": {
 "skala": [
-"#4A4C55",
+"#4E4B49",
 "Basalt"
 ],
 "ciemna": [
-"#26272D",
+"#292726",
 "Basalt"
 ],
 "nalot": [
-"#6C6F78",
+"#716D69",
 "Slate"
 ]
 }
@@ -701,15 +971,15 @@
 "s": 0.8,
 "paint": {
 "skala": [
-"#4A4C55",
+"#4E4B49",
 "Basalt"
 ],
 "ciemna": [
-"#26272D",
+"#292726",
 "Basalt"
 ],
 "nalot": [
-"#6C6F78",
+"#716D69",
 "Slate"
 ]
 }
@@ -882,15 +1152,15 @@
 "s": 0.9,
 "paint": {
 "skala": [
-"#4A4C55",
+"#4E4B49",
 "Basalt"
 ],
 "ciemna": [
-"#26272D",
+"#292726",
 "Basalt"
 ],
 "nalot": [
-"#6C6F78",
+"#716D69",
 "Slate"
 ]
 }

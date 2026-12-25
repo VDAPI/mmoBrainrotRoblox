@@ -348,7 +348,11 @@ function PetController.Start()
 				continue
 			end
 			local owner = Players:GetPlayerByUserId(pet:GetAttribute("OwnerId") :: number? or 0)
-			local character = owner and owner.Character
+			-- the pet of a film figure (client/Film/Stage) follows the figure
+			local film = pet:FindFirstChild("FilmOwner")
+			local character = if film and film:IsA("ObjectValue")
+				then film.Value :: Model?
+				else owner and owner.Character
 			local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 			if not root then
 				continue

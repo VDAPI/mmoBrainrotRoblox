@@ -5,6 +5,10 @@
 local Config = {
 	GameName = "Vaelthorn",
 
+	-- 2026-12-25: seconds a client waits for the folders the server makes at its start (Monsters, World.Npcs): the first
+	-- player of a new server stands there before it is done (57 s on a weak PC); at 60 a slow one left them unwatched
+	FolderWait = 600,
+
 	MaxLevel = 100,
 	MaxCharacters = 5,
 	-- S121: slots above FreeCharacters need the slot passes (Data/Products.SLOT_PASSES) to create a character; an

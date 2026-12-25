@@ -79,8 +79,14 @@ local looks: { [string]: Look } = {
 	axe1h = {
 		hand = "right",
 		pieces = {
-			{ name = "Head", size = { 0.1, 0.9, 0.75 }, pos = { 0, 0.4, -1.75 }, color = IRON, material = "Metal" },
-			{ name = "Edge", size = { 0.12, 0.12, 0.85 }, pos = { 0, 0.85, -1.75 }, color = STEEL, material = "Metal" },
+			{ name = "Head", size = { 0.1, 0.9, 0.75 }, pos = { 0, -0.4, -1.75 }, color = IRON, material = "Metal" },
+			{
+				name = "Edge",
+				size = { 0.12, 0.12, 0.85 },
+				pos = { 0, -0.85, -1.75 },
+				color = STEEL,
+				material = "Metal",
+			},
 			{ name = "Handle", size = { 0.18, 0.18, 2.4 }, pos = { 0, 0, -0.8 }, color = DARK_WOOD, material = "Wood" },
 			{
 				name = "Band",
@@ -252,12 +258,27 @@ local looks: { [string]: Look } = {
 	shield = {
 		hand = "left",
 		pieces = {
-			{ name = "Board", size = { 0.2, 2.0, 1.6 }, pos = { -0.3, 0.6, 0 }, color = IRON, material = "Metal" },
-			{ name = "Rim", size = { 0.16, 2.2, 1.8 }, pos = { -0.28, 0.6, 0 }, color = DARK_WOOD, material = "Wood" },
+			{
+				name = "Board",
+				size = { 0.2, 2.0, 1.6 },
+				pos = { -0.1, 0, 0 },
+				rot = { -72, 0, 0 },
+				color = IRON,
+				material = "Metal",
+			},
+			{
+				name = "Rim",
+				size = { 0.16, 2.2, 1.8 },
+				pos = { -0.08, 0, 0 },
+				rot = { -72, 0, 0 },
+				color = DARK_WOOD,
+				material = "Wood",
+			},
 			{
 				name = "Emblem",
 				size = { 0.08, 0.8, 0.6 },
-				pos = { -0.42, 0.6, 0 },
+				pos = { -0.22, 0, 0 },
+				rot = { -72, 0, 0 },
 				color = "rarity",
 				material = "Neon",
 			},
@@ -269,7 +290,7 @@ local looks: { [string]: Look } = {
 			{
 				name = "Tube",
 				size = { 0.6, 2.2, 0.6 },
-				pos = { 0.4, 0.2, 0.75 },
+				pos = { 0.3, 0.2, 0.3 },
 				rot = { 0, 0, -20 },
 				color = LEATHER,
 				material = "Fabric",
@@ -277,40 +298,42 @@ local looks: { [string]: Look } = {
 			{
 				name = "Fletching",
 				size = { 0.5, 0.4, 0.5 },
-				pos = { 0.8, 1.35, 0.75 },
+				pos = { 0.7, 1.35, 0.3 },
 				rot = { 0, 0, -20 },
 				color = "rarity",
 				material = "Neon",
 			},
 		},
 	},
+
 	tome = {
 		hand = "left",
 		pieces = {
 			{
 				name = "Cover",
-				size = { 0.35, 1.1, 0.85 },
-				pos = { 0, 0.1, -0.3 },
+				size = { 0.35, 0.85, 1.1 },
+				pos = { 0, 0, -0.5 },
 				color = "#6B2A2A",
 				material = "Fabric",
 			},
 			{
 				name = "Rune",
 				size = { 0.37, 0.35, 0.35 },
-				pos = { 0, 0.15, -0.3 },
+				pos = { 0, 0, -0.55 },
 				color = "rarity",
 				material = "Neon",
 			},
-			{ name = "Clasp", size = { 0.4, 0.25, 0.12 }, pos = { 0, 0.1, -0.74 }, color = GOLD, material = "Metal" },
+			{ name = "Clasp", size = { 0.4, 0.12, 0.25 }, pos = { 0, -0.44, -0.5 }, color = GOLD, material = "Metal" },
 		},
 	},
+
 	orb = {
 		hand = "left",
 		pieces = {
 			{
 				name = "Orb",
 				size = { 0.8, 0.8, 0.8 },
-				pos = { 0, -0.55, -0.2 },
+				pos = { 0, 0, -0.62 },
 				color = "rarity",
 				material = "Glass",
 				shape = "Ball",
@@ -319,7 +342,7 @@ local looks: { [string]: Look } = {
 			{
 				name = "Core",
 				size = { 0.38, 0.38, 0.38 },
-				pos = { 0, -0.55, -0.2 },
+				pos = { 0, 0, -0.62 },
 				color = "#FFFFFF",
 				material = "Neon",
 				shape = "Ball",
@@ -329,12 +352,12 @@ local looks: { [string]: Look } = {
 	relic = {
 		hand = "left",
 		pieces = {
-			{ name = "Stem", size = { 0.2, 1.1, 0.2 }, pos = { 0, 0, -0.35 }, color = GOLD, material = "Metal" },
-			{ name = "Arm", size = { 0.65, 0.2, 0.2 }, pos = { 0, 0.2, -0.35 }, color = GOLD, material = "Metal" },
+			{ name = "Stem", size = { 0.2, 0.2, 1.1 }, pos = { 0, 0, -0.4 }, color = GOLD, material = "Metal" },
+			{ name = "Arm", size = { 0.65, 0.2, 0.2 }, pos = { 0, 0, -0.6 }, color = GOLD, material = "Metal" },
 			{
 				name = "Gem",
 				size = { 0.22, 0.22, 0.22 },
-				pos = { 0, 0.2, -0.47 },
+				pos = { 0, -0.12, -0.6 },
 				color = "rarity",
 				material = "Neon",
 				shape = "Ball",
@@ -368,12 +391,12 @@ looks.saber1h = {
 		{
 			name = "Blade",
 			size = { 0.1, 0.28, 2.5 },
-			pos = { 0, 0.12, -1.7 },
-			rot = { 6, 0, 0 },
+			pos = { 0, -0.12, -1.7 },
+			rot = { -6, 0, 0 },
 			color = STEEL,
 			material = "Metal",
 		},
-		{ name = "Guard", size = { 0.2, 0.55, 0.14 }, pos = { 0, -0.1, -0.42 }, color = GOLD, material = "Metal" },
+		{ name = "Guard", size = { 0.2, 0.55, 0.14 }, pos = { 0, 0.1, -0.42 }, color = GOLD, material = "Metal" },
 		{ name = "Grip", size = { 0.17, 0.17, 0.65 }, pos = { 0, 0, 0 }, color = LEATHER, material = "Fabric" },
 		{
 			name = "Gem",
@@ -388,9 +411,9 @@ looks.saber1h = {
 looks.spear2h = {
 	hand = "right",
 	pieces = {
-		{ name = "Head", size = { 0.12, 0.4, 1.0 }, pos = { 0, 0, -4.4 }, color = STEEL, material = "Metal" },
-		{ name = "Shaft", size = { 0.2, 0.2, 5.0 }, pos = { 0, 0, -1.6 }, color = WOOD, material = "Wood" },
-		{ name = "Collar", size = { 0.26, 0.26, 0.2 }, pos = { 0, 0, -3.9 }, color = "rarity", material = "Neon" },
+		{ name = "Head", size = { 0.12, 0.4, 1.0 }, pos = { 0, 0, -5 }, color = STEEL, material = "Metal" },
+		{ name = "Shaft", size = { 0.2, 0.2, 5.0 }, pos = { 0, 0, -2.2 }, color = WOOD, material = "Wood" },
+		{ name = "Collar", size = { 0.26, 0.26, 0.2 }, pos = { 0, 0, -4.5 }, color = "rarity", material = "Neon" },
 	},
 }
 looks.runestaff = {
@@ -485,79 +508,147 @@ export type Asset = { model: string, length: number, grip: number, turn: { numbe
 
 -- Hand-frame directions of the Grip axes per item type (Logic/WeaponMount): `y` / `x` are "+X" .. "-Z"; `at` is the
 -- grip point in the hand frame (studs, default the palm); `tilt` turns the model about it (degrees, X Y Z). Off-hands
--- use grip 0.5 with `at` = the centre of today's Part look.
-export type Mount = { y: string, x: string, at: { number }?, tilt: { number }? }
+-- use grip 0.5 with `at` = the centre of today's Part look. `fist` (degrees about the hand's X, owner 2026-12-25): how
+-- the weapon lies slanted across the palm, tip away from the arm; Logic/HandFit turns the wrist back by as much, so a
+-- pose's weapon points where the pose says. `on` = "forearm": strapped to the lower arm instead of held.
+export type Mount = {
+	y: string,
+	x: string,
+	at: { number }?,
+	tilt: { number }?,
+	fist: number?,
+	second: number?,
+	lowered: boolean?, -- carried in one hand while nothing poses the arms
+	on: "forearm"?,
+	deep: number?, -- lies on the body: how much of its half thickness `at` allows for (a thicker model moves out)
+}
 
-local FORWARD: Mount = { y = "-Z", x = "+Y" } -- one- and two-handed weapons, crossbows: tip forward, edge up
-local UPRIGHT: Mount = { y = "+Y", x = "-Z" } -- staffs (head up, ornament forward), bows (back towards the target)
+local BLADE: Mount = { y = "-Z", x = "-Y", fist = -25 } -- one-handed weapons: tip forward, edge down (it leads the cut)
+local WAND: Mount = { y = "-Z", x = "+Y", fist = 0 }
+local STAFF: Mount = { y = "+Y", x = "-Z", fist = -45 } -- staffs: head up, ornament forward
+local BOW: Mount = { y = "+Y", x = "-Z", fist = -60 } -- bows: back towards the target
+local CROSSBOW: Mount = { y = "-Z", x = "+Y", fist = -25, second = -0.5, lowered = true } -- the other hand at the trigger
+
+-- `second`: where the other hand takes the weapon, studs from the grip point towards the tip (Logic/TwoHands).
+local function twoHanded(second: number): Mount
+	return { y = "-Z", x = "-Y", fist = -25, second = second }
+end
 
 WeaponLooks.MOUNTS = {
-	sword1h = FORWARD,
-	saber1h = FORWARD,
-	axe1h = FORWARD,
-	mace1h = FORWARD,
-	flail1h = FORWARD,
-	scepter = FORWARD,
-	wand = FORWARD,
-	sword2h = FORWARD,
-	axe2h = FORWARD,
-	hammer2h = FORWARD,
-	spear2h = FORWARD,
-	staff = UPRIGHT,
-	runestaff = UPRIGHT,
-	holystaff = UPRIGHT,
-	shortbow = UPRIGHT,
-	bow = UPRIGHT,
-	longbow = UPRIGHT,
-	crossbow = FORWARD,
-	heavycrossbow = FORWARD,
-	shield = { y = "+Y", x = "-X", at = { -0.3, 0.6, 0 } }, -- face outwards, along the forearm
-	tome = { y = "+Y", x = "-Z", at = { 0, 0.1, -0.3 } }, -- clasp forward
-	orb = { y = "+Y", x = "-Z", at = { 0, -0.55, -0.2 } }, -- hangs under the palm
-	relic = { y = "+Y", x = "-Z", at = { 0, 0, -0.35 } },
-	quiver = { y = "+Y", x = "-Z", at = { 0.4, 0.2, 0.75 }, tilt = { 0, 0, -20 } }, -- on the back, strap side in
+	sword1h = BLADE,
+	saber1h = BLADE,
+	axe1h = BLADE,
+	mace1h = BLADE,
+	flail1h = BLADE,
+	scepter = BLADE,
+	wand = WAND,
+	sword2h = twoHanded(-0.5), -- the hilt under the right hand
+	axe2h = twoHanded(0.8), -- the haft over it
+	hammer2h = twoHanded(0.8),
+	-- held nearer the butt than the models' grip point: a longer one ran through the body in every thrust
+	spear2h = { y = "-Z", x = "-Y", at = { 0, 0, -0.6 }, fist = -25, second = 0.8 },
+	staff = STAFF,
+	runestaff = STAFF,
+	holystaff = STAFF,
+	shortbow = BOW,
+	bow = BOW,
+	longbow = BOW,
+	crossbow = CROSSBOW,
+	heavycrossbow = CROSSBOW,
+	-- strapped to the outside of the forearm, its back on the arm, upright while the arm is bent before the body
+	shield = { y = "+Y", x = "-X", at = { -0.1, 0, 0 }, tilt = { -72, 0, 0 }, on = "forearm", deep = 0.3 },
+	-- standing on the fist of a bent arm, clasp / front away from the body
+	tome = { y = "-Z", x = "-Y", at = { 0, 0, -0.5 } },
+	orb = { y = "-Z", x = "-Y", at = { 0, 0, -0.62 } },
+	relic = { y = "-Z", x = "-Y", at = { 0, 0, -0.4 } },
+	-- on the back, strap side in, the top behind the right shoulder; `at` z is taken from the torso's back
+	quiver = { y = "+Y", x = "-Z", at = { 0.3, 0.2, 0.3 }, tilt = { 0, 0, -20 }, deep = 0.3 },
 } :: { [string]: Mount }
 
--- Owner 2026-12-07 ("weapons do not stay in the hand"): with the arm hanging in the idle and walk clips a weapon on
--- the FORWARD mount stuck straight out of the wrist and a staff ran up through the forearm. While nothing else poses
--- the arm (client AnimationController), a held weapon bends the right arm into a rest grip. Degrees like
--- AttackMotions poses; a FORWARD weapon's pitch above level is shoulder + elbow + wrist, an UPRIGHT one stands
--- straight when that sum is 0 (forearm forward, the shaft upright through the fist).
+-- Rest grips: how the arms carry what they hold while nothing else poses them (client AnimationController, the
+-- previews, the statues). Degrees like AttackMotions poses, written for the weapon: a blade's pitch above level is
+-- shoulder + elbow + wrist, a staff or a bow stands straight when that sum is 0; Logic/HandFit then seats the hand.
+-- (owner 2026-12-07: with the arm hanging a blade stuck straight out of the wrist; 2026-12-25: the off-hands, bows
+-- and crossbows too, and the second hand of two-handed weapons, Logic/TwoHands)
 WeaponLooks.REST_POSES = table.freeze({
-	-- one-handed: forearm forward and down, the blade raised about 40 degrees, held a little away from the hip
-	ready = { rShoulder = { 12, 0, 8 }, rElbow = { 55, 0, 0 }, rWrist = { -27, 0, 0 } },
-	-- two-handed and spears: higher, the weight on the forearm
-	heavy = { rShoulder = { 14, 0, 10 }, rElbow = { 62, 0, 0 }, rWrist = { -24, 0, 0 } },
-	-- staffs: the hand in front of the hip, the shaft upright (tilted back a little)
-	upright = { rShoulder = { 8, 0, 10 }, rElbow = { 82, 0, 0 }, rWrist = { -80, 0, 0 } },
+	-- one-handed: forearm forward and down, the blade raised about 35 degrees, held a little away from the hip
+	ready = { rShoulder = { 6, 0, 10 }, rElbow = { 52, 0, 0 }, rWrist = { -23, 0, 0 } },
+	-- two-handed swords: both hands before the belt, the blade up and forward
+	heavy = { rShoulder = { 27, 59, 10 }, rElbow = { 64, 0, 0 }, rWrist = { -9, -70, 27 } },
+	-- axes and hammers: across the body, the head up at the left
+	haft = { rShoulder = { -15, 41, 16 }, rElbow = { 90, 0, 0 }, rWrist = { -36, 9, -21 } },
+	-- spears: at the hip, the point forward and a little up
+	spear = { rShoulder = { -27, 45, 13 }, rElbow = { 98, 0, 0 }, rWrist = { -50, -8, -4 } },
+	-- staffs: the hand before the hip, the shaft upright (tilted forward a little)
+	upright = { rShoulder = { 10, 0, 12 }, rElbow = { 50, 0, 0 }, rWrist = { -64, 0, 0 } },
+	-- bows: low at the side, the upper limb leaning forward
+	bow = { lShoulder = { 4, 0, -14 }, lElbow = { 34, 0, 0 }, lWrist = { -84, 0, 0 } },
+	-- crossbows: before the belt, the prod forward and down
+	crossbow = { lShoulder = { 16, -24, -8 }, lElbow = { 56, 0, 0 }, lWrist = { -76, 0, 0 } },
+	-- off-hands: the shield before the left side; a book, an orb or a relic on the raised fist
+	shield = { lShoulder = { 2, -14, -10 }, lElbow = { 52, 0, 0 } },
+	carried = { lShoulder = { 6, 0, -10 }, lElbow = { 78, 0, 0 } },
 } :: { [string]: { [string]: { number } } })
 
 local REST_OF: { [string]: string } = {
 	sword2h = "heavy",
-	axe2h = "heavy",
-	hammer2h = "heavy",
-	spear2h = "heavy",
+	axe2h = "haft",
+	hammer2h = "haft",
+	spear2h = "spear",
+	crossbow = "crossbow",
+	heavycrossbow = "crossbow",
+	shield = "shield",
+	tome = "carried",
+	orb = "carried",
+	relic = "carried",
 }
 
--- Rest grip of a held right-hand weapon type (a key of REST_POSES), or nil (off-hands, the back, unknown types).
+-- Whether a type is a staff: a round shaft the hand may turn about (Logic/HandFit).
+function WeaponLooks.isStaff(itemType: string): boolean
+	return WeaponLooks.MOUNTS[itemType] == STAFF
+end
+
+-- Rest grip of a held type (a key of REST_POSES), or nil (the back, unknown types).
 function WeaponLooks.restOf(itemType: string): string?
 	local look = looks[itemType]
 	local mount = WeaponLooks.MOUNTS[itemType]
-	if not look or not mount or look.hand ~= "right" then
+	if not look or not mount or look.hand == "back" then
 		return nil
 	end
 	if REST_OF[itemType] then
 		return REST_OF[itemType]
+	elseif mount == BOW then
+		return "bow"
 	end
-	if mount.y == "+Y" then
-		return "upright"
-	end
-	return "ready"
+	return if mount == STAFF then "upright" else "ready"
 end
 
--- Turn (degrees about +Y) of every imported mesh: 0 when Studio keeps the axes of the .glb files. If every shield
--- shows its back and every axe its spike after the import, set 180 (one switch for all models).
-WeaponLooks.IMPORT_YAW = 0
+local holds: { [string]: { [string]: { number } } } = {}
+
+-- The rest pose of a character holding `weapon` and / or `offhand`, or nil. Shared tables: do not change them.
+function WeaponLooks.hold(weapon: string?, offhand: string?): { [string]: { number } }?
+	local main = weapon and WeaponLooks.restOf(weapon)
+	local off = offhand and WeaponLooks.restOf(offhand)
+	if not main or not off then
+		local one = main or off
+		return if one then WeaponLooks.REST_POSES[one] else nil
+	end
+	local key = `{main}+{off}`
+	local known = holds[key]
+	if known then
+		return known
+	end
+	local both = table.clone(WeaponLooks.REST_POSES[off])
+	for joint, a in WeaponLooks.REST_POSES[main] do
+		both[joint] = a
+	end
+	holds[key] = both
+	return both
+end
+
+-- Turn (degrees about +Y) of every imported mesh: Studio's import turns a .glb half round (seen in the game 2026-12-25:
+-- shields showed their straps, the handle offsets `hold` went the wrong way).
+WeaponLooks.IMPORT_YAW = 180
 
 -- Owner's Tripo models (2026-10-12, Graphics/modele_3d/bronie, 2.6-4.1k triangles each); lengths = today's Part
 -- looks (docs/GRAFIKA.md 3.4), grips and handle offsets measured on the models (tools/weapons/prepare_glb.py).

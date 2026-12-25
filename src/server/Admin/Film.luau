@@ -6,6 +6,7 @@
 -- the hidden interface, walking, attacking and casting are the client's. `/film crew` makes the server's other players
 -- fight the nearest boss beside the leader (the party boss fight recorded in Studio with test players). `/film actors`
 -- (PROMO-AKTORZY 2026-12-15) gives the owner recording alone server-driven stand-ins for them (Admin/FilmActors).
+-- `/film <number>` | r | next (2026-12-25) plays a whole scene on one command (Data/FilmScenes, Admin/FilmStage).
 
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
@@ -13,6 +14,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage").Shared
 
 local Config = require(Shared.Config)
+local FilmScenes = require(Shared.Data.FilmScenes)
 local FilmShots = require(Shared.Data.FilmShots)
 local Maps = require(Shared.Data.Maps)
 local Monsters = require(Shared.Data.Monsters)
@@ -20,6 +22,7 @@ local Net = require(Shared.Net)
 
 local Context = require(script.Parent.Context)
 local FilmActors = require(script.Parent.FilmActors)
+local FilmStage = require(script.Parent.FilmStage)
 
 local reply = Context.reply
 
@@ -54,6 +57,10 @@ end
 
 -- /film <shot|set> [delay]: the client plays it after `delay` seconds (black screen meanwhile).
 function Film.Start(player: Player, id: string, delayText: string?): (boolean, string?)
+	local scene, sceneErr = FilmStage.Start(player, id, delayText)
+	if scene ~= nil then
+		return scene, sceneErr
+	end
 	local character = Context.services.PlayerStateService.GetCharacter(player)
 	if not character then
 		reply(player, "admin.needCharacter")
@@ -162,6 +169,9 @@ end
 -- After the last shot (or /film stop): the shot's monsters go and the clock runs again.
 function Film.Finish(player: Player)
 	clearMonsters(player)
+	if FilmStage.Finish(player) then
+		return
+	end
 	Workspace:SetAttribute("DayHold", nil)
 	Workspace:SetAttribute("DayOffset", nil)
 end
@@ -267,11 +277,15 @@ end
 
 function Film.List(player: Player)
 	local sets, shots = FilmShots.names()
+	for _, scene in FilmScenes.list do
+		reply(player, "admin.film.listScene", { n = scene.n, name = `@film.scene.{scene.n}` })
+	end
 	reply(player, "admin.film.list", { sets = table.concat(sets, ", "), shots = table.concat(shots, ", ") })
 end
 
 Players.PlayerRemoving:Connect(function(player)
 	clearMonsters(player)
+	FilmStage.Leaving(player)
 	local list: { Player } = crews[player] or {}
 	crews[player] = nil
 	for _, member in list do

@@ -9044,9 +9044,31 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (lagi, po pomiarze b4d0fb1e): Fusion co klatkę obchodzi tylko zegary odczytane od ostatniej zmiany (`ExternalTime._read` woła `Stopwatch`), nie wszystkie. Migotanie ognia i połysk wody w `TownFxController` idą 15 razy na sekundę. Potwór, którego nie widać w ruchu (`animated`), jest sprawdzany co 0,2 s.
 - Miasto R36: wykończone boki domów to +0,8% trójkątów miasta (2 884 000 -> 2 910 000), bez nowych siatek i cieni; limit w `townperf.spec` podniesiony o tyle, na targu o 0,2% (telefon) i 1,1% (komputer).
 - 2026-12-25 (lagi): Samodzielne Łowy nie startują na łowisku, którego wszystkie zwykłe grupy są dalej niż `Config.AutoGrind.levelGap` poziomów od postaci (`AutoGrind.inReach`, `autoGrind.error.level`); dotąd postać chodziła od grupy do grupy i po 60 s kończyła jako „stuck”, tracąc minutę z banku.
+- 2026-12-25 (lagi): modele, które kopiuje tylko serwer (całe budynki i mosty miasta, miejsca świata, `Logic/ServerModels`), nieużywane `Assets.Npcs` i `Workspace.RuchDoPublikacji` serwer przenosi przy starcie do `ServerStorage` (`World/ServerOnly`), żeby gracze ich nie pobierali. Miejsce w Studio bez zmian. Model kopiowany przez klienta musi być w `ServerModels.clients`.
 
 ## 2026-12-25 postac R19: Barwy Łąk, Grzywa Słońca, Gryf Niebios
 - Rzędy `mountskin_meadow` (v2), `mountskin_lion_sun` (v3) i `mountskin_griffin_sky` (v2) wchodzą jak w R17 i R18: te same nazwy modeli i kości, do
   importu stary rząd, bez kodu. W danych zmienia się tylko zieleń Barw Łąk (`#4E7A34` -> `#50633A`, wełna z nowej derki).
 - Ikony `<id>_b` w `ui_shop_12.png` (pola 6-8, arkusz nadal bez id). `import_ui.py` dokłada nowe klucze za ostatnim zajętym polem, czyli do
   wgranego `ui_shop_13.png`: pola 709-711 wpisane do `ui_art.json` przed importem, następne nowe ikony tak samo od 712, póki 12 nie ma id.
+- 2026-12-25 (jaskinie): `/tpcave <jaskinia> <sala>` stawia w progu sali (`CavePlan.threshold`), nie na jej środku: tam często
+  stoi elita. Graczy to nie dotyczy: portal i lina prowadzą do sali wejściowej, wyjście z lochu do przedsionka.
+- 2026-12-25 (jaskinie R07): gra rysuje tylko przód trójkąta, a `caveview.py` oba: front dużej bryły sprawdzać z ukrytymi tyłami (fala w
+  Wyłomie stała tyłem do sali). Neon w grze wychodzi ok. 3 razy jaśniejszy niż jego kolor: fiolet płomieni ma ciemne tony.
+
+## 2026-12-25 chwyt broni
+- Pozy rąk mówią, dokąd celuje BROŃ; dłoń dopasowuje `Logic/HandFit` (skos w pięści `Mount.fist`, nadgarstek oddaje tyle samo), a drugą rękę na broni dwuręcznej i kuszy
+  stawia `Logic/TwoHands` (`Mount.second`). Środek dłoni liczy `Util/ArmFrames.palm`: między stawem nadgarstka a końcem dłoni (dotąd wychodził w przedramieniu).
+- Tarcza siedzi na przedramieniu (`Mount.on`), księga, kula i relikwia na pięści, kołczan za plecami od powierzchni tułowia. Przy ciosie druga ręka zostaje na miejscu.
+- 2026-12-25 (lagi): wypełnienie ostrzeżenia na ziemi (`Vfx/GroundTelegraph`) układa części tylko, gdy postęp się zmienił albo pole idzie za postacią; wygląd bez zmian. Obraz Rynku mierzy `tools/diag/scene_split.luau` (grupa po grupie wyjęta ze sceny), zmiany stanu w walce `tools/diag/state_diffs.luau`.
+- 2026-12-25 (lagi): układ HUD (`UI/HudSlots`) czyta tylko to, czy pasek bossa jest, a nie cały stan `boss` (nowa tabela przy każdym ciosie układała od nowa cały HUD); test w `hudslots.spec`. Klient czeka na foldery serwera (`Monsters`, `World.Npcs`) `Config.FolderWait` = 600 s zamiast 60: pierwszy gracz wolno startującego serwera zostałby bez ruchu potworów i NPC.
+
+- 2026-12-25 (miasto R38): witraże Katedry w dzień to zwykłe szkło (`Fx = "stained"`, KitPaint.stained), w nocy Neon.
+- 2026-12-25 (miasto R38): każdy nowy GLB miasta przechodzi przez `art/zespol/miasto/okna/odwroc.py` (bryły na lewej stronie
+  Roblox rysuje dziurawo, render Blendera tego nie pokazuje).
+- `WeaponLooks.IMPORT_YAW` = 180: import obraca broń o pół obrotu (na kadrach tarcze pokazywały pasek, a trzonek topora 10 wisiał obok dłoni). Krawędź broni idzie teraz w dół dłoni (`x = "-Y"`), więc ostrze prowadzi cięcie, a wygląd się nie zmienia.
+
+## 2026-12-25 sceny do filmów na jedną komendę
+- `/film <numer>` ustawia i odgrywa całą scenę (`Data/FilmScenes`, 15 scen): miejsce, pora, przeciwnicy lub boss, figury, kamera, plansza z numerem ujęcia. `r` powtarza, `next` puszcza następną, `stop` przywraca postać właściciela na miejsce. Jego postać nie jest przebierana, tylko niewidoczna na jego ekranie.
+- Figury buduje serwer (tylko on może), a rusza nimi klient z jednego zegara (`Logic/FilmStage`), więc każde ujęcie sceny pokazuje tę samą akcję, a ruch nie idzie przez sieć. Tłum najwyżej 18 osób, bez dwóch takich samych.
+- Ciosy figur pokazują tylko liczby (`CombatService.QueueFx`); potwory padają bez zabójcy: scena nie daje EXP, łupu ani nagród. W scenach z interfejsem (13-15) gra sam właściciel i to, co zabije, liczy się normalnie.

@@ -1,0 +1,19 @@
+Miasto R38 (2026-12-25), 18 modeli, zwykly Import 3D, PODMIEN te same nazwy w Kit.city (stare usun):
+city_bridge_mill_01.glb
+city_cathedral_01.glb
+city_fame_03.glb
+city_gate_03.glb
+city_gate_04.glb
+city_guardhouse_01.glb
+city_magespire_01.glb
+city_rynek_herald_01.glb
+city_scriptorium_01.glb
+city_shopsign_anvil_01.glb
+city_stable_01.glb
+city_tower_04.glb
+city_trainingyard_01.glb
+city_wallguard_01.glb
+city_wallstairs_01.glb
+city_wartable_01.glb
+city_watermill_01.glb
+city_workshop_lt_01.glb

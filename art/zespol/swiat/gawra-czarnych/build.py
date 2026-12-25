@@ -1,24 +1,25 @@
-"""Gawra Czarnych Niedźwiedzi v01 (swiat.gawra-czarnych): the Black Bears' Hollow of Mroczny Bór (duskwood_bearhollow,
-lvl 21-27), the home of the black bears at the dead end of the gorge.
+"""Gawra Czarnych Niedźwiedzi v02 (swiat.gawra-czarnych): the Black Bears' Hollow of Mroczny Bór (duskwood_bearhollow,
+lvl 21-27), the home of the black bears at the dead end of the gorge. (v01: this file at commit ca7a1ab3.)
 
-A deep forest gully (floor 0, banks 15 studs, open to the front, -Y). Across it lies a colossal fallen ancient tree,
-its trunk 15-18 thick, walkable along the mossy top (z 28-30); the upturned root plate stands like a wall ~50 high over
-the main den dug in the hollow beneath it. Two more dens lie under living giants with exposed root cages (left bank at
-the floor, right bank on a ledge at 8), a small one at the back left at 4. Earth ramps join the ledges: right (0 -> 8 ->
-15 -> 21 -> 27, onto the trunk) and left (0 -> 7 -> 11 -> 16 -> 20, the lookout). Mossy slabs, clawed trunks, scratching
-posts, heaps of leaves and branches, cones, berries, clean old bones, a hunter's abandoned high seat with a ladder and
-a dropped lantern still glowing, blue-green glowing mushrooms, ferns, dark spruces round the rim. The plaza r 14 round
-(-2, -26) and the way (0, -48) -> (0, -66) stay flat and empty.
+A deep forest gully (floor 0, banks 15 studs, open to the front, -Y). On its floor lies a colossal fallen tree, hollow from
+end to end: its torn root end is the main den's mouth towards the plaza, a side door opens to the brook. Beside it the raided
+bee tree. On the right a spring falls down the bedded rock into a pool and runs to the fishing pool with its picked fish. At
+the back, in line with the way in, the Elite's lair: an open mouth of rock under the oldest tree, wild combs under its brow.
+Two dens under living giants (left at the floor, right on a ledge at 8), earth ramps right (0 -> 8 -> 15 -> 21 -> 23, over the
+lair) and left (0 -> 11 -> 20, the lookout; a fallen stem leads onto the trunk's back), clawed trunks, bears' prints, brambles,
+a hunter's abandoned high seat with a ladder and a dropped lantern still glowing. The plaza r 15.5 round (-2, -28), the Elite's
+circle r 10.6 round (7.7, 37.1) and the way (0, -48) -> (0, -66) stay flat and empty.
 
 Units: 1 Blender unit = 1 stud. Origin = the middle of the gully's floor at ground level; the approach from -Y. Blender
 Z up, the GLB is Y up (game x, z, -y). One object per element group (gawra_<group>), own material slots, object origin =
 bottom centre; the 1-stud marker `world_bear_hollow_01__ref` at the origin.
 
-    /tmp/bpyenv/bin/python build.py --ver v01 [--no-render] [--samples 24] [--shots 1234] [--res 50] [--out dir] [--dbg cams]
+    /tmp/bpyenv/bin/python build.py --ver v02 [--no-render] [--samples 24] [--shots 1234] [--res 50] [--out dir] [--dbg cams]
 
-Renders (Cycles, 1 thread): _1 3/4 from above (front left), _2 from the front right along the trunk, _3 the main den from
-the plaza, _4 player eye on the approach. The context ground is the game's own terrain (Logic/RegionTerrain, sampled at
-the suggested placement); the mist is a render-only haze in the materials. Montage: python3 montage.py v01 "<tris>"
+Renders (Cycles, 1 thread): _1 the road view, _2 inside from the plaza, _3 the Elite's lair, _4 from above; --pv: the light of
+tools/swiat/podglad_gracza.py, no mist (work shots). The context ground is the game's own terrain (Logic/RegionTerrain, sampled
+at the placement); the mist is a render-only haze in the materials. The game scales the model 1.7: the red player is 5 / 1.7.
+Montage: python3 montage.py v02 "<tris>"
 """
 import math
 import os
@@ -27,7 +28,8 @@ import sys
 
 import bpy  # noqa: E402
 import bmesh
-from mathutils import Euler, Matrix, Vector
+from mathutils import Euler, Matrix, Vector, noise
+from mathutils.bvhtree import BVHTree
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 
@@ -37,7 +39,7 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v01')
+VER = arg('--ver', 'v02')
 SAMPLES = int(arg('--samples', '24'))
 RENDER = '--no-render' not in argv
 REF = 'world_bear_hollow_01'
@@ -46,26 +48,28 @@ PREFIX = 'gawra_'
 PAL = {
     # dark upland forest floor
     'sciolka': '#4A3D30', 'sciolka2': '#54463A', 'ziemia': '#3B3029', 'ziemia2': '#463930', 'ciemny': '#17171A',
-    'sciezka': '#5C4C3C', 'mech': '#3E5C40', 'mech2': '#4B6B45', 'mech3': '#304A38', 'trawa': '#3D5442',
+    'sciezka': '#5C4C3C', 'zwir': '#6A6C66', 'zwir2': '#59564C', 'mech': '#3E5C40', 'mech2': '#4B6B45', 'mech3': '#304A38', 'trawa': '#3D5442', 'trawa2': '#55784A',
     # slate
-    'skala': '#4E565E', 'skala2': '#434A52', 'skala3': '#5B646B', 'skala_c': '#363C44',
+    'skala': '#4E565E', 'skala2': '#434A52', 'skala3': '#5B646B', 
     # wood
     'kora': '#54443A', 'kora2': '#43362F', 'kora_z': '#33291F', 'kora_s': '#77695C', 'drewno_j': '#C2AA88', 'prochno': '#2A2019', 'korzen': '#6B5949', 'korzen2': '#594A3E',
     'igly': '#1E3B33', 'igly2': '#284A3D', 'igly3': '#182F2B', 'lisc': '#2B4B42', 'lisc2': '#35594A', 'lisc3': '#213C37',
     'paproc': '#4A7A5C', 'paproc2': '#3A6650',
     # beds, berries, cones
-    'liscie': '#80643E', 'liscie2': '#644A30', 'liscie3': '#96793F', 'jagoda': '#4C5AB0', 'jagoda2': '#6A5596',
-    'szyszka': '#6B4C34', 'huba': '#B98A55',
+    'liscie': '#80643E', 'liscie2': '#644A30', 'liscie3': '#96793F', 'jagoda': '#5C6CD8', 'jagoda2': '#8A5FC4',
+    'liscie4': '#8A5A34', 'huba': '#B98A55', 'prochno2': '#4A382A', 'prochno3': '#5A4533', 'blotko': '#32271F', 'skala_j': '#8B929A',
+    # honey, water
+    'plaster': '#C98A34', 'plaster_c': '#7A4E1E', 'miod': '#FFB23E', 'woda': '#3E7C86', 'woda2': '#86BCC4', 'piana': '#DCEBEC',
     # mushrooms, lantern, seat
     'grzyb': '#3FE0CC', 'grzyb2': '#7FF0DA', 'trzon': '#9CB8AE', 'ogien': '#FFB35C', 'metal': '#2E2D30',
     'deska': '#6E5D4C', 'deska2': '#5B4B3D', 'skora': '#5E4632',
     'kosc': '#D9D3C4', 'kosc2': '#BFB8A6', 'oczodol': '#231F1D',
 }
-EMIT = {'grzyb': 1.5, 'grzyb2': 2.2, 'ogien': 5.0}
-ROUGH = {'grzyb': 0.4, 'grzyb2': 0.4, 'ogien': 0.4, 'metal': 0.5}
+EMIT = {'grzyb': 1.1, 'grzyb2': 1.5, 'ogien': 5.0, 'miod': 0.9}
+ROUGH = {'woda': 0.12, 'woda2': 0.3, 'miod': 0.25, 'grzyb': 0.4, 'grzyb2': 0.4, 'ogien': 0.4, 'metal': 0.5}
 METAL = {'metal': 0.4}
 CTX = {'c_g1': '#33473A', 'c_g2': '#3A4C3C', 'c_g3': '#40392F', 'c_cliff': '#3C434B', 'c_road': '#51443A', 'c_pine': '#1B352F',
-       'c_pine2': '#234238', 'c_far': '#3A465E', 'c_far2': '#313C54', 'c_man': '#51618C', 'c_trunk': '#2C2320',
+       'c_pine2': '#234238', 'c_far': '#3A465E', 'c_far2': '#313C54', 'c_man': '#C22A22', 'c_trunk': '#2C2320',
        'c_bear': '#1D1B1E', 'c_bear2': '#6A5038', 'c_nos': '#0E0D0E'}
 ALLPAL = dict(PAL, **CTX)
 
@@ -229,6 +233,116 @@ def blob(m, c, s, seed, n=10, rot=(0, 0, 0)):
         pts.append((rad * math.cos(a) * s[0], rad * math.sin(a) * s[1], z * s[2]))
     hull(m, pts, mtx(c, rot))
 
+
+def hullm(matfn, pts, M=None):
+    """A convex hull whose every face takes its own material: matfn(normal, centre)."""
+    b = bmesh.new()
+    vs = [b.verts.new(XF @ (Vector(p) if M is None else M @ Vector(p))) for p in pts]
+    r = bmesh.ops.convex_hull(b, input=vs)
+    junk = list({g for g in r['geom_interior'] + r['geom_unused'] if isinstance(g, bmesh.types.BMVert)})
+    if junk:
+        bmesh.ops.delete(b, geom=junk, context='VERTS')
+    bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    for f in b.faces:
+        BMg = BM.setdefault(G, {}).setdefault(matfn(f.normal, f.calc_center_median()), bmesh.new())
+        BMg.faces.new([BMg.verts.new(v.co) for v in f.verts])
+    b.free()
+
+
+def nz(x, y, z=0.0, s=1.0):
+    return noise.noise(Vector((x * s + 7.3, y * s - 3.1, z * s + 1.7)))
+
+
+def rockmat(n, c, moss=0.60):
+    """Bedded rock: its tone by the bed, moss where it lies level enough."""
+    if n.z > moss and nz(c.x, c.y, c.z, 0.23) > -0.28:
+        return ('mech', 'mech3', 'mech2')[int(abs(nz(c.x, c.y, 0, 0.11)) * 9) % 3]
+    return ('skala', 'skala2', 'skala3')[int(math.floor((c.z + 2.2 * nz(c.x, c.y, 0, 0.12)) / 2.6 + 0.5 * nz(c.x, c.y, c.z, 0.6))) % 3]
+
+
+def rface(pts, out, matfn=rockmat):
+    """Two triangles (or one) of rock turned to `out`, each in its own tone."""
+    P = [Vector(p) for p in pts]
+    for t in ([(0, 1, 2), (0, 2, 3)] if len(P) == 4 else [(0, 1, 2)]):
+        a, b_, c = (P[i] for i in t)
+        n = (b_ - a).cross(c - a)
+        if n.length < 1e-4:
+            continue
+        n.normalize()
+        if n.dot(Vector(out)) < 0:
+            n = -n
+        face(matfn(n, (a + b_ + c) / 3), [a, b_, c], out)
+
+
+def vine(m, pts, r0, r1, n=5, sub=2, seed=0):
+    """A root or a bough of one skin: a tapering tube along a smooth curve through `pts` (no open joints)."""
+    P = [Vector(p) for p in pts]
+    Q = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]
+    C = []
+    for i in range(1, len(Q) - 2):
+        for k in range(sub):
+            t = k / sub
+            a, b_, c, d = Q[i - 1], Q[i], Q[i + 1], Q[i + 2]
+            C.append(0.5 * (2 * b_ + (c - a) * t + (2 * a - 5 * b_ + 4 * c - d) * t * t + (3 * b_ - a - 3 * c + d) * t ** 3))
+    C.append(P[-1])
+    rr = random.Random(seed + int(abs(P[0].x * 13 + P[-1].y * 7)))
+    side, rings = None, []
+    for i, p in enumerate(C):
+        d = (C[min(i + 1, len(C) - 1)] - C[max(i - 1, 0)]).normalized()
+        side = d.orthogonal().normalized() if side is None else (side - d * side.dot(d)).normalized()
+        up = d.cross(side)
+        r = (r0 + (r1 - r0) * (i / (len(C) - 1)) ** 0.85) * rr.uniform(0.9, 1.1)
+        rings.append([p + (side * math.cos(math.tau * k / n) + up * math.sin(math.tau * k / n)) * r for k in range(n)])
+    for i in range(len(C) - 1):
+        for k in range(n):
+            j = (k + 1) % n
+            q = [rings[i][k], rings[i][j], rings[i + 1][j], rings[i + 1][k]]
+            face(m, q, sum(q, Vector()) / 4 - (C[i] + C[i + 1]) / 2)
+    face(m, rings[-1], C[-1] - C[-2])
+    face(m, rings[0], C[0] - C[1])
+
+
+def barrel(path, rout, rin, n, seed, mo, mi, skip=lambda i, k: False, ridge=0.05, ends=(True, True), jag=(0.0, 0.0), torn=('drewno_j', 'kora_s')):
+    """A hollow trunk: bark outside, rotten wood inside, its thickness shown at both ends and round every hole (`skip`
+    (ring, side)). `mo` / `mi` (normal, centre, k) -> material. The ends torn by `jag`."""
+    rr = random.Random(seed)
+    P = [Vector(p) for p in path]
+    N = 2 * n
+    pr = [(1 + rr.uniform(-ridge, ridge)) * (1.0 if k % 2 else 1 - ridge * 1.6) for k in range(N)]
+    O, I = [], []
+    d = (P[-1] - P[0]).normalized()
+    side = d.cross(Vector((0, 0, 1)))
+    side = Vector((1, 0, 0)) if side.length < 0.2 else side.normalized()
+    up = side.cross(d)
+    for i, p in enumerate(P):
+        o, q = [], []
+        for k in range(N):
+            a = math.tau * k / N
+            v = side * math.cos(a) + up * math.sin(a)
+            t = d * ((rr.uniform(-1, 1) * jag[0]) if i == 0 else (rr.uniform(-1, 1) * jag[1]) if i == len(P) - 1 else 0)
+            o.append(p + v * rout[i] * pr[k] * (1 + rr.uniform(-0.03, 0.03)) + t)
+            q.append(p + v * rin[i] * (1 + rr.uniform(-0.04, 0.04)) + t)
+        O.append(o)
+        I.append(q)
+    for i in range(len(P) - 1):
+        c = (P[i] + P[i + 1]) / 2
+        for k in range(N):
+            j = (k + 1) % N
+            if skip(i, k):
+                continue
+            q = [O[i][k], O[i][j], O[i + 1][j], O[i + 1][k]]
+            v = sum(q, Vector()) / 4 - c
+            face(mo(v.normalized(), c + v, k), q, v)
+            q = [I[i][k], I[i][j], I[i + 1][j], I[i + 1][k]]
+            v = sum(q, Vector()) / 4 - c
+            face(mi(-v.normalized(), c + v, k), q, -v)
+            for (i2, k2), (e0, e1), w in (((i, (k - 1) % N), ((i, k), (i + 1, k)), O[i][k] - O[i][j]), ((i, j), ((i, j), (i + 1, j)), O[i][j] - O[i][k]),
+                                          ((i - 1, k), ((i, k), (i, j)), -d), ((i + 1, k), ((i + 1, k), (i + 1, j)), d)):
+                if (0 <= i2 < len(P) - 1 and skip(i2, k2)) or (i2 < 0 and ends[0]) or (i2 >= len(P) - 1 and ends[1]):
+                    face(torn[rr.randrange(len(torn))], [O[e0[0]][e0[1]], O[e1[0]][e1[1]], I[e1[0]][e1[1]], I[e0[0]][e0[1]]], w)
+    return O, I, side, up, d
+
+
 def poly(m, pts):
     b = bmesh.new()
     vs = [b.verts.new(XF @ Vector(p)) for p in pts]
@@ -255,9 +369,6 @@ def strip(m, A, B, closed=True, mats=None):
         b.free()
 
 
-
-
-
 def face(m, pts, out):
     """One polygon turned so that its normal points along `out` (local)."""
     v = [Vector(p) for p in pts]
@@ -274,25 +385,31 @@ FLOOR = [(19, -72), (18, -50), (23, -38), (27, -24), (29, -8), (30, 8), (29, 24)
          (-25, 32), (-28, 14), (-29, -2), (-28, -20), (-25, -36), (-19, -50), (-19, -72)]
 PLAZA = (-2.0, -26.0, 14.0)
 GATE, DOOR = (0.0, -48.0), (0.0, -66.0)
-PHI = math.radians(40)                      # the fallen giant's direction, root plate -> crown
-FT = (-14.0, 7.0)                           # the root plate's foot
-FL = 72.0
-UX, UY = math.cos(PHI), math.sin(PHI)
+LOG = ((-13.0, 0.0), (-16.6, 30.0))          # the fallen giant's axis on the floor: its root end (the mouth), its snapped end
+LOG_Z = 5.0                                 # the axis' height: the trunk sunk a third into the floor
+BEAM = ((-38.0, 15.0, 15.4), (-17.0, 17.6, 13.2))   # a fallen stem from the left bank onto the log's back
+LAIR = (8.0, 54.0, 0.0)                     # the Elite's lair under the back wall's oldest tree
+BEE = (-20.8, -14.2)                        # the raided bee tree
+WATER = -0.28                               # the brook's level
+POOLS = ((25.8, 9.3, 5.2), (20.6, -27.0, 3.9))   # under the fall; the fishing pool
+BROOK = [(25.8, 9.3), (22.0, 0.8), (21.2, -8.5), (19.6, -18.0), (20.6, -27.0)]
 DEN_A = (-35.5, -9.0, 0.0)                  # under the left giant, at the floor
 DEN_B = (43.0, -20.0, 8.0)                  # under the right giant, on the ledge
-DEN_C = (-22.0, 45.0, 4.0)                  # back left
 # flat shelves: x, y, r, z, blend
-FLATS = [(DEN_A[0] + 1, DEN_A[1], 6.6, 0.0, 2.6), (DEN_B[0] - 3, DEN_B[1], 10.0, 8.0, 3.0), (DEN_C[0] + 1.5, DEN_C[1] - 2, 6.5, 4.0, 3.0),
+FLATS = [(DEN_A[0] + 1, DEN_A[1], 6.6, 0.0, 2.6), (DEN_B[0] - 3, DEN_B[1], 10.0, 8.0, 3.0), (LAIR[0], LAIR[1], 9.4, 0.0, 1.5),
          (-46, -22, 7.5, 11.0, 5.0), (-50, 22, 9.0, 20.0, 6.0), (45, 14, 6.0, 15.0, 4.0), (48, 34, 7.5, 21.0, 5.0), (41, -43, 7.0, 15.5, 4.0),
          (45, 54, 7.0, 25.0, 6.0)]
 # walkable earth ramps: half width, points (x, y, z)
 RAMPS = [(3.6, [(21, -43, 0.0), (28, -33, 4.0), (33, -22, 8.0)]),
          (3.4, [(35.2, -11.5, 8.0), (39.5, 1, 11.6), (45, 14, 15.0)]),
          (3.4, [(45, 14, 15.0), (50, 24, 18.2), (48, 34, 21.0)]),
-         (3.4, [(48, 34, 21.0), (45.5, 43.5, 25.0), (36.6, 49.4, 28.3)]),
+         (3.4, [(48, 34, 21.0), (44.5, 44.0, 22.8), (33.0, 53.0, 23.4)]),
          (3.4, [(-20, -44, 0.0), (-30, -37, 4.4), (-39, -28, 8.6), (-46, -22, 11.0)]),
-         (3.4, [(-46, -22, 11.0), (-54, -8, 15.4), (-53, 8, 18.0), (-50, 22, 20.0)]),
-         (3.2, [(-9, 31, 0.0), (-15, 38, 2.6), (-20, 43, 4.0)])]
+         (3.4, [(-46, -22, 11.0), (-54, -8, 15.4), (-53, 8, 18.0), (-50, 22, 20.0)])]
+
+
+# where the bears walk: the way in, the plaza, on to the lair and to the hollow trunk, down to the fishing pool
+TRAIL = [(0, -72), (0, -48), (-2, -28), (0, 0), (7, 20), (8, 47)]
 
 
 def smooth(t):
@@ -337,16 +454,29 @@ def ramp_d(x, y):
     return min((seg_d(x, y, P[i], P[i + 1])[0] - hw) for hw, P in RAMPS for i in range(len(P) - 1))
 
 
-def trunk_local(x, y):
-    dx, dy = x - FT[0], y - FT[1]
-    return dx * UX + dy * UY, -dx * UY + dy * UX
+def log_d(x, y):
+    """Distance to the fallen trunk's axis."""
+    return seg_d(x, y, *LOG)[0]
+
+
+def brook_w(t):
+    return 1.75 + 0.35 * math.sin(t * 5.0 + 1)
+
+
+def brook_d(x, y):
+    """Distance to the water's bank: < 0 in the brook or its pools."""
+    best = min(math.hypot(x - px, y - py) - r for px, py, r in POOLS)
+    for i in range(len(BROOK) - 1):
+        d, t = seg_d(x, y, BROOK[i], BROOK[i + 1])
+        best = min(best, d - brook_w(i + t))
+    return best
 
 
 def ground_z(x, y):
     d = bank_d(x, y)
     n = math.sin(x * 0.31 + 1.3) * math.cos(y * 0.27) + 0.5 * math.sin(x * 0.7 + y * 0.5)
     if d < 0:
-        z = 0.0 if way_free(x, y, 2.5) or y < -44 else 0.22 * n * smooth(-d / 5)
+        z = 0.3 * smooth((-61 - y) / 7) if way_free(x, y, 2.5) or y < -44 else 0.22 * n * smooth(-d / 5)
     else:
         k = edge_k(x, y)
         hills = 8.0 * smooth((y - 4) / 34) + 4.0 * smooth((abs(x) - 40) / 16) + 1.1 * n
@@ -355,6 +485,11 @@ def ground_z(x, y):
         q = math.hypot(x - cx, y - cy)
         if q < r + bl:
             z += (h - z) * (1 - smooth((q - r) / bl))
+    if d < 3.5:
+        w = brook_d(x, y)
+        if w < 3.0:                              # a low bank, then the bed
+            z = max(z, 0.12) if w > 0 else z
+            z += (-1.0 - z) * (1 - smooth((w + 1.0) / 1.5))
     best = None
     for hw, P in RAMPS:
         for i in range(len(P) - 1):
@@ -400,29 +535,11 @@ def gouges(x, y, r, z, a0, seed, n=4, L=3.0):
         pts = []
         for t in (0.0, 0.5, 1.0):
             a = a0 + k * 0.62 / r + 0.35 * t / r
-            w = (0.03, 0.115, 0.03)[int(t * 2)]
+            w = (0.03, 0.13, 0.03)[int(t * 2)]
             for da in (-w, w):
-                for dr in (-0.2 * r, -0.03 * r):
+                for dr in (-0.2 * r, 0.03 * r):
                     pts.append((x + (r + dr) * math.cos(a + da / r), y + (r + dr) * math.sin(a + da / r), z - L * t + 0.25 * k))
         hull('drewno_j', pts)
-
-
-def berry_bush(x, y, s, seed):
-    rr = random.Random(seed)
-    z = ground_z(x, y)
-    parts = []
-    for k in range(3):
-        a = seed + k * 2.1
-        c = (x + math.cos(a) * s * 0.62 * (k > 0), y + math.sin(a) * s * 0.62 * (k > 0), z + s * (0.62 if k == 0 else 0.46))
-        r = s * (0.95 if k == 0 else 0.7)
-        rock(('lisc3', 'lisc', 'mech3')[k], c, (r, r, r * 0.85), seed * 5 + k, 13)
-        parts.append((c, r))
-    for k in range(9):
-        c, r = parts[k % 3]
-        a, el = rr.uniform(0, math.tau), rr.uniform(0.05, 1.2)
-        q = Vector(c) + Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el) * 0.85)) * r * 0.86
-        t = rr.uniform(0.17, 0.25) * min(1.4, s / 1.6)
-        hull('jagoda' if k % 3 else 'jagoda2', [q + Vector(v) * t for v in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))])
 
 
 # ---------------------------------------------------------------- the ground
@@ -435,9 +552,10 @@ def ground():
     for i in range(-N, N + 1):
         for j in range(-N, N + 1):
             x, y = i * st, j * st + 1
+            x = {5: 15.6, 6: 17.5, 7: 19.3, 8: 21.1, 9: 22.9, 10: 25.0, 11: 27.6, 12: 31.0, 13: 35.0, 14: 39.6, 15: 44.4}.get(i, x if i < 5 else 44.4 + (i - 15) * 3.95)
             k = edge_k(x, y) if (i or j) else 0
-            jx = 0 if k > 0.93 else rr.uniform(-0.5, 0.5)
-            jy = 0 if k > 0.93 else rr.uniform(-0.5, 0.5)
+            jx = 0 if k > 0.93 else rr.uniform(-0.95, 0.95) * (0.35 if 4 < i < 12 else 1)
+            jy = 0 if k > 0.93 else rr.uniform(-0.95, 0.95)
             x, y = x + jx, y + jy
             V[i, j] = (x, y, k)
 
@@ -450,23 +568,24 @@ def ground():
     def mat(q):
         x, y, z = (sum(p[a] for p in q) / 3 for a in range(3))
         sl = max(p[2] for p in q) - min(p[2] for p in q)
-        for cx, cy, cz in (DEN_A, DEN_B, DEN_C):
-            if math.hypot(x - cx, y - cy) < 6.8 and z < cz + 6:
-                return 'ziemia'
-        s, w = trunk_local(x, y)
-        if -1 < s < 17 and abs(w) < 8:
+        wd = brook_d(x, y)
+        if wd < 0.9 and z < 0.6:
+            return 'zwir' if wd < 0.1 else ('blotko' if nz(x, y, 0, 0.3) > 0.1 else 'zwir2')
+        if math.hypot(x - DEN_A[0], y - DEN_A[1]) < 6.8 or (math.hypot(x - DEN_B[0], y - DEN_B[1]) < 6.8 and z < 14):
             return 'ziemia'
-        rd = ramp_d(x, y)
-        if rd < -0.7:
+        if math.hypot(x - LAIR[0], y - LAIR[1]) < 9.5:
+            return 'sciezka' if nz(x, y, 0, 0.2) > 0 else 'ziemia2'
+        n1, n2 = nz(x, y, 0, 0.085), nz(x, y, 5, 0.19)
+        if ramp_d(x, y) < -0.5:
             return 'sciezka'
-        if abs(x) < 4.0 + 1.2 * math.sin(y * 0.4) and y < -36:
-            return 'sciezka'
-        if sl > 3.6:
-            return rr.choice(('ziemia', 'ziemia2', 'ziemia2', 'mech3'))
-        nn = math.sin(x * 0.16 + 2) * math.cos(y * 0.13 + 1) + 0.6 * math.sin(x * 0.33 - y * 0.29) + rr.uniform(-0.35, 0.35)
-        if bank_d(x, y) < 0:
-            return 'mech' if nn > 0.62 else ('trawa' if nn > 0.2 else ('sciolka' if nn > -0.45 else 'sciolka2'))
-        return 'mech' if nn > 0.35 else ('mech2' if nn > 0.0 else ('trawa' if nn > -0.4 else 'sciolka'))
+        trod = min(seg_d(x, y, a, b_)[0] for a, b_ in zip(TRAIL, TRAIL[1:])) + 4.5 * n2
+        if bank_d(x, y) < 1:
+            if trod < 2.6 or math.hypot(x - PLAZA[0], y - PLAZA[1]) < 8.5 + 9 * n2:
+                return 'sciezka'
+            return 'mech' if n1 + 0.5 * n2 > 0.22 else ('trawa' if n1 + 0.5 * n2 > 0.02 else 'sciolka')
+        if sl > 3.4:
+            return 'ziemia2' if n2 > 0.12 else ('mech3' if n1 > -0.12 else ('ziemia' if n2 > -0.1 else 'skala2'))
+        return 'mech' if n1 > 0.16 else ('trawa' if n1 > -0.12 else ('mech3' if n2 > 0 else 'sciolka'))
     rim = []
     for i in range(-N, N):
         for j in range(-N, N):
@@ -495,85 +614,265 @@ def ground():
 
 
 # ---------------------------------------------------------------- mossy slabs and crags
-def slab(x, y, z, L, W, H, rz, seed, moss=True):
-    """A blocky slate slab: irregular hexagon with a tilted flat top at z, a moss cap."""
-    rr = random.Random(seed)
-    prof = [(-1, -0.55), (-0.45, -1), (0.6, -0.95), (1, -0.35), (0.92, 0.6), (0.2, 1), (-0.8, 0.8)]
-    P = [(px * L / 2 * rr.uniform(0.88, 1.1), py * W / 2 * rr.uniform(0.88, 1.1)) for px, py in prof]
-    tl = rr.uniform(-0.05, 0.05)
-    with place((x, y, z), rz=rz):
-        m = ('skala', 'skala2', 'skala3')[seed % 3]
-        hull(m, [(px * 1.04, py * 1.06, -H) for px, py in P] + [(px * 1.02, py * 1.02, -0.5 + tl * px) for px, py in P] +
-             [(px * 0.9, py * 0.88, tl * px) for px, py in P])
-        if moss:
-            hull(('mech', 'mech2', 'mech3')[seed % 3], [(px * 0.95, py * 0.93, tl * px - 0.25) for px, py in P] + [(px * 0.8, py * 0.76, tl * px + 0.38) for px, py in P])
 
 
-def crag(x, y, z, L, W, H, rz, seed):
-    """A weathered rock tower: a tapering broken main block with a sloping top, two lower shoulders, moss on each."""
+def cliff(path, hs, seed, back=8.0):
+    """A bedded rock face along the gully's edge: three beds stepping back, broken along vertical joints into buttresses of
+    unlike height, moss on the ledges, its top run into the bank. `path` runs counter-clockwise like FLOOR; `hs` heights."""
+    rr = random.Random(seed)
+    P = [Vector(p) for p in path]
+    S = []
+    for i in range(len(P) - 1):
+        L = (P[i + 1] - P[i]).length
+        n = max(1, round(L / 1.75))
+        for k in range(n + (i == len(P) - 2)):
+            t = min(1.0, max(0.0, (k + (rr.uniform(-0.22, 0.22) if 0 < k < n else 0)) / n))
+            S.append((P[i].lerp(P[i + 1], t), hs[i] + (hs[i + 1] - hs[i]) * t))
+    N = len(S)
+    rows, g, left = [], [0, 0, 0, 1], 0
+    for i, (p, h) in enumerate(S):
+        u = (S[min(i + 1, N - 1)][0] - S[max(i - 1, 0)][0]).normalized()
+        o = Vector((u.y, -u.x))
+        if left <= 0:                              # the next buttress
+            g = [rr.uniform(-0.8, 0.8), rr.uniform(-0.7, 0.9), rr.uniform(-0.6, 1.0), rr.uniform(0.82, 1.14), rr.uniform(-0.05, 0.05)]
+            left = rr.choice((1, 2, 2, 3))
+        left -= 1
+        e = max(0.0, 1.0 - min(i, N - 1 - i) / 2.0) * 2.6
+        h = h * g[3] * (1.0 if 0 < i < N - 1 else 0.6)
+        f1, f2 = 0.31 + g[4], 0.66 + g[4]
+        j = lambda q: rr.uniform(-q, q)
+        prof = [(e + g[0] + j(0.2), -0.9), (e + g[0] + 0.3 + j(0.2), h * f1 + j(0.3)), (e + 1.25 + g[1] + j(0.2), h * f1 + 0.35), (e + 1.5 + g[1] + j(0.25), h * f2 + j(0.4)),
+                (e + 2.5 + g[2] + j(0.2), h * f2 + 0.45), (e + 2.8 + g[2] + j(0.2), h + j(0.4)), (e + 4.6 + j(0.3), h + 0.7)]
+        row = [Vector((p.x + o.x * a, p.y + o.y * a, z)) for a, z in prof]
+        q = p + o * back
+        row.append(Vector((q.x, q.y, min(ground_z(q.x, q.y) - 0.6, h + 2.5))))
+        rows.append((row, o))
+    for (a, oa), (b_, ob) in zip(rows, rows[1:]):
+        out = (-(oa.x + ob.x), -(oa.y + ob.y), 1.1)
+        for k in range(len(a) - 1):
+            q = [a[k], b_[k], b_[k + 1], a[k + 1]]
+            rface(q, out)
+    for (row, o), (r2, _) in ((rows[0], rows[1]), (rows[-1], rows[-2])):
+        out = row[0] - r2[0]
+        for k in range(1, len(row) - 1):
+            rface([row[0], row[k], row[k + 1]], out)
+
+
+def spire(x, y, z, L, W, H, rz, seed):
+    """A weathered tor: beds of unlike hardness stepping in and out, split by joints, leaning, a broken sloping head and a
+    lower shoulder fallen against it. `z` its top, `H` how far it goes down."""
     rr = random.Random(seed)
     with place((x, y, z), rz=rz):
-        for k in range(3):
-            if k == 0:
-                cx, cy, ll, ww, top = 0, 0, L, W, 0.0
+        for part in range(2):
+            if part == 0:
+                cx, cy, ll, ww, top, lev = 0, 0, L, W, 0.0, (0, .20, .24, .47, .52, .74, .79, 1)
             else:
-                a = rr.uniform(0, 1.2) + math.pi * k
-                cx, cy, ll, ww, top = math.cos(a) * L * 0.42, math.sin(a) * W * 0.42, L * rr.uniform(0.6, 0.75), W * rr.uniform(0.55, 0.75), -H * rr.uniform(0.22, 0.5)
-            A = [math.tau * i / 7 + rr.uniform(-0.28, 0.28) for i in range(7)]
-            tx, ty = rr.uniform(-0.2, 0.2), rr.uniform(-0.2, 0.2)
-            lx, ly = rr.uniform(-0.1, 0.1) * L, rr.uniform(-0.1, 0.1) * W
+                a = rr.uniform(0, math.tau)
+                cx, cy, ll, ww, top, lev = math.cos(a) * L * 0.5, math.sin(a) * W * 0.5, L * 0.66, W * 0.62, -H * rr.uniform(0.30, 0.5), (0, .36, .42, .74, 1)
+            n = 9 if part == 0 else 7
+            A = [math.tau * (k + rr.uniform(-0.3, 0.3)) / n for k in range(n)]
+            J = [rr.uniform(0.80, 1.16) for _ in A]
+            lx, ly = rr.uniform(-0.14, 0.14) * L, rr.uniform(-0.14, 0.14) * W
+            tx, ty = rr.uniform(-0.35, 0.35), rr.uniform(-0.35, 0.35)
+            R = []
+            for i, t in enumerate(lev):
+                q = 1.30 - 0.62 * t ** 1.15 + (0.07 if i % 2 else -0.06)
+                zz = -H + (top + H) * t
+                R.append([Vector((cx + lx * t + ll / 2 * q * math.cos(a) * j * rr.uniform(0.95, 1.05), cy + ly * t + ww / 2 * q * math.sin(a) * j * rr.uniform(0.95, 1.05),
+                                  zz + t * t * (tx * ll * math.cos(a) + ty * ww * math.sin(a)) + rr.uniform(-0.3, 0.3))) for a, j in zip(A, J)])
+            for r0, r1 in zip(R, R[1:]):
+                c = (sum(r0, Vector()) + sum(r1, Vector())) / (2 * n)
+                for k in range(n):
+                    j = (k + 1) % n
+                    q = [r0[k], r0[j], r1[j], r1[k]]
+                    v = sum(q, Vector()) / 4 - c
+                    rface(q, v)
+            c = sum(R[-1], Vector()) / n + Vector((rr.uniform(-0.8, 0.8), rr.uniform(-0.8, 0.8), 0.9))
+            for k in range(n):
+                rface([R[-1][k], R[-1][(k + 1) % n], c], (0, 0, 1))
 
-            def ring(q, zz, tilt=0.0):
-                return [(cx + lx * q + ll / 2 * q * math.cos(a) * j, cy + ly * q + ww / 2 * q * math.sin(a) * j, zz + tilt * (tx * ll * math.cos(a) + ty * ww * math.sin(a))) for a, j in zip(A, J)]
-            J = [rr.uniform(0.86, 1.14) for _ in A]
-            t = ring(0.72, top, 1.0)
-            hull(('skala', 'skala2', 'skala3')[(seed + k) % 3], ring(1.28, -H) + ring(1.02, top - (H + top) * 0.38, 1.6) + t)
-            hull(('mech', 'mech2', 'mech3')[(seed + k) % 3], [(px, py, pz - 0.5) for px, py, pz in ring(0.76, top, 1.0)] + [(px, py, pz + 0.5) for px, py, pz in ring(0.56, top, 1.0)])
+
+def boulder(x, y, r, seed, sink=0.3, z=None, flat=0.8):
+    rr = random.Random(seed)
+    z = ground_z(x, y) if z is None else z
+    P = []
+    for k in range(17):
+        u = -1 + 2 * (k + 0.5) / 17
+        a = k * 2.4 + rr.uniform(-0.4, 0.4)
+        q = rr.uniform(0.78, 1.1)
+        P.append((x + r * q * math.sqrt(1 - u * u) * math.cos(a), y + r * q * 0.86 * math.sqrt(1 - u * u) * math.sin(a), z + r * flat * (1 - 2 * sink) + r * flat * u * q))
+    hullm(lambda n, c: rockmat(n, c, 0.72), P)
+
+
+def arch_in(a, k=1.0):
+    """The lair's mouth: half width 9.8, 13.2 high, a flattened arch (a from 0 at the right foot to pi at the left)."""
+    c, s = math.cos(a), math.sin(a)
+    return LAIR[0] + k * 9.8 * math.copysign(abs(c) ** 0.72, c), 13.2 * k * abs(s) ** 0.8
+
+
+def arch_out(a):
+    c, s = math.cos(a), math.sin(a)
+    return LAIR[0] + 17.5 * math.copysign(abs(c) ** 0.8, c), 21.5 * abs(s) ** 0.72
+
+
+def lair_rock():
+    """The Elite's lair: a great open mouth of bedded rock under the oldest tree, 24 wide in all, one sees and walks into."""
+    N = 17
+    rr = random.Random(58)
+    J = [[rr.uniform(-1, 1) for _ in range(3)] for _ in range(N)]
+    rows = []
+    for (kin, mix, y, amp) in ((0.86, 0, 61.6, 0.5), (0.95, 0, 56.0, 0.55), (1.0, 0, 50.2, 0.4), (1.03, 0.02, 47.2, 0.55), (1.0, 0.30, 46.3, 0.8), (1.0, 0.36, 47.5, 0.8),
+                               (1.0, 0.66, 48.3, 0.9), (1.0, 0.72, 49.8, 0.9), (1.0, 1.0, 51.0, 1.0), (1.0, 1.05, 55.5, 0.8)):
+        row = []
+        for i in range(N):
+            a = math.pi * i / (N - 1)
+            (x0, z0), (x1, z1) = arch_in(a, kin), arch_out(a)
+            x, z = x0 + (x1 - x0) * mix, z0 + (z1 - z0) * mix
+            jx, jy, jz = J[i // 2 * 2 if mix else i]
+            z = z + amp * jz * 0.9 if 0 < i < N - 1 else -0.9
+            row.append(Vector((x + amp * jx, y + amp * jy + (0.9 * abs(math.cos(a)) if mix else 0), z)))
+        rows.append(row)
+    mid = Vector((LAIR[0], 54, 5))
+    for r, (a, b_) in enumerate(zip(rows, rows[1:])):
+        for i in range(N - 1):
+            q = [a[i], a[i + 1], b_[i + 1], b_[i]]
+            c = sum(q, Vector()) / 4
+            if r < 3:
+                rface(q, mid - c, lambda n, c_: 'skala2' if n.z < -0.75 else rockmat(n, c_, 2))
+            else:
+                out = Vector((c.x - LAIR[0], -14 if r < 8 else 0, c.z - 4))
+                rface(q, out, lambda n, c_: rockmat(n, c_, 0.52))
+    # the back wall, hewn by claws
+    B = rows[0]
+    R1 = [Vector((LAIR[0] + (p.x - LAIR[0]) * 0.58, 62.4 + 0.5 * nz(p.x, p.z, 3, 0.4), max(-0.9, p.z * 0.6))) for p in B]
+    for i in range(N - 1):
+        rface([B[i], B[i + 1], R1[i + 1], R1[i]], (0, -1, 0), lambda n, c_: rockmat(n, c_, 2))
+        rface([R1[i], R1[i + 1], Vector((LAIR[0], 62.0, 2.0))], (0, -1, 0), lambda n, c_: rockmat(n, c_, 2))
+    for x0, z0, L in ((4.6, 10.2, 4.6), (11.4, 9.0, 4.0)):
+        for k in range(4):
+            x = x0 + k * 0.95
+            hull('skala_j', [(x + 0.22 * w - 0.9 * t, 61.75 + e, z0 - L * t + 0.35 * k) for t, w in ((0, 0.1), (0.45, 1), (1, 0.1)) for w in (-w, w) for e in (0, 1.2)])
 
 
 def rocks():
     global G
     G = 'skaly'
-    rr = random.Random(17)
-    # strata breaking out of the banks: pairs of slabs along the gully's edge, ramps and dens left open
-    n = 0
-    for i in range(len(FLOOR)):
-        a, b_ = Vector(FLOOR[i]), Vector(FLOOR[(i + 1) % len(FLOOR)])
-        L = (b_ - a).length
-        if i == len(FLOOR) - 1:
-            continue
-        for k in range(max(1, int(L / 8.5))):
-            t = (k + 0.5) / max(1, int(L / 8.5))
-            p = a + (b_ - a) * t
-            u = (b_ - a).normalized()
-            o = Vector((u.y, -u.x))              # outward (the loop runs counter-clockwise)
-            rz = math.atan2(u.y, u.x)
-            for off, z, ll, ww, hh in ((2.2, 4.6, 8.5, 5.5, 6.2), (5.6, 10.0, 7.5, 5.0, 7.0), (9.0, 15.6, 8.0, 5.5, 6.5)):
-                n += 1
-                off += rr.uniform(-0.7, 0.7)
-                q = p + o * off + u * rr.uniform(-1.5, 1.5)
-                zz = z + rr.uniform(-1.0, 1.3)
-                s, w = trunk_local(q.x, q.y)
-                if rr.random() < 0.24 or q.y < -62 or ramp_d(q.x, q.y) < 4.2 or (abs(w) < 11 and s > -4 and zz > 9):
-                    continue
-                if any(math.hypot(q.x - d[0], q.y - d[1]) < 12.5 for d in (DEN_A, DEN_B, DEN_C)):
-                    continue
-                if zz - ground_z(q.x, q.y) > 3.0:
-                    continue
-                slab(q.x, q.y, zz, ll * rr.uniform(0.85, 1.25), ww * rr.uniform(0.9, 1.2), hh, rz + rr.uniform(-0.25, 0.25), 200 + n)
-    # crags: the lookout on the left, the back wall, the right shoulder
+    cliff([(29.6, 1.5), (30.4, 8), (29.6, 17), (29.2, 25)], [11.5, 14.5, 15.5, 13.0], 11)
+    cliff([(28.2, 27), (24.6, 37), (19.5, 43.6), (18.6, 47)], [13, 17, 16, 14], 12)
+    cliff([(-3.0, 48.0), (-13.8, 44.2), (-24.4, 32.8), (-27.6, 18), (-28.3, 9)], [14, 17, 16, 14, 9], 13)
+    cliff([(18.4, -65.5), (18.0, -52)], [9.5, 11.0], 14)
+    cliff([(-19.2, -53), (-19.4, -65.5)], [11.5, 9.0], 15)
+    cliff([(28.2, -21.5), (29.0, -14), (29.8, -4)], [6.6, 7.4, 7.4], 16, back=5.5)
+    cliff([(-28.6, -18.6), (-25.4, -33.0)], [9.5, 6.0], 17)
     G = 'turnie'
     for i, (x, y, z, L, W, H, rz) in enumerate((
-            (-58.5, 20, 27, 9, 14, 22, 0.2), (-55, 33, 41, 11, 11, 34, 0.5), (-47, 38, 26, 10, 9, 20, -0.3), (-59, 39, 24, 9, 10, 18, 0.2),
-            (-5, 57, 31, 13, 9, 28, 0.1), (5, 60, 40, 13, 9, 34, -0.2), (-12, 60, 21, 10, 8, 18, 0.3), (17, 60.5, 22, 9, 7, 16, 0.4),
-            (57.5, 30, 28, 9, 12, 20, 0.1), (59, 19, 22, 8, 10, 16, -0.2), (57, 42, 39, 9, 10, 30, 0.4), (55, 53, 27, 9, 9, 18, 0.7),
-            (-34, -55, 11, 10, 8, 12, 0.7), (-28, -57, 16, 9, 8, 18, 0.5), (-37, -52, 19, 9, 9, 16, 0.2), (28, -57, 12, 9, 8, 14, -0.6),
-            (59, -20, 23, 9, 11, 14, 0.2), (-60, -30, 22, 8, 11, 14, 0.1))):
-        crag(x, y, z, L, W, H, rz, 401 + i)
-    for i, (x, y, r) in enumerate(((22, -17, 2.2), (-22, 22, 2.6), (12, 40, 2.8), (24, 12, 2.4), (-26.5, -30.5, 1.9), (24.5, 27, 3.0), (3, 44, 2.0), (17, -36, 1.4))):
-        z = ground_z(x, y)
-        rock(('skala', 'skala3', 'skala2')[i % 3], (x, y, z + r * 0.25), (r, r * 0.9, r * 0.8), 460 + i, 12)
-        rock('mech2' if i % 2 else 'mech', (x, y, z + r * 0.75), (r * 0.7, r * 0.62, r * 0.36), 480 + i, 10)
+            (-58.0, 20, 29, 10, 14, 22, 0.2), (-54, 34, 41, 12, 12, 34, 0.5), 
+            (-19, 57, 33, 13, 10, 28, 0.1), (-7.5, 60, 27, 9, 8, 18, 0.3), (28, 59.5, 31, 12, 9, 26, -0.4),
+            (57.5, 30, 29, 10, 12, 20, 0.1), (57, 43, 40, 10, 11, 31, 0.4),
+            (-35, -54.5, 17, 12, 10, 18, 0.6), (30, -57, 14, 10, 9, 15, -0.6), (59, -20, 23, 9, 11, 14, 0.2), (-60, -30, 22, 9, 11, 14, 0.1))):
+        spire(x, y, z, L, W, H, rz, 401 + i)
+    G = 'glazy'
+    for i, (x, y, r) in enumerate(((26.8, -22.8, 1.9), (24.6, -31.4, 2.0), (21.4, -33.4, 1.5), (29.0, 3.2, 2.0), (19.0, 13.6, 1.3), (28.6, 14.8, 1.7), (15.2, 1.0, 1.0),
+                                   (24.6, -4.0, 1.5), (22.6, 45.0, 2.4), (-7.6, 43.6, 2.6), (-3.8, 41.8, 1.3), (-26.0, -30.5, 1.9), (17.2, -47.6, 1.5), (-17.4, -53.5, 1.7),
+                                   (-23.6, 5.0, 1.8), (16.6, -22.8, 0.9), (17.2, -7.6, 0.8), (23.4, 33.2, 2.0))):
+        if i != 8:                                 # (this one hung off the ledge beside the lair)
+            boulder(x, y, r, 460 + i)
+    for i, (x, y, r, z) in enumerate(((34.2, 6.3, 1.35, 11.7), (34.3, 13.1, 1.35, 14.1), (39.4, 13.9, 1.6, 14.2))):
+        boulder(x, y, r, 490 + i, z=z)             # the fall's lip, a stone each side; the stone its spring comes out from under
+    rr = random.Random(5)
+    for i in range(18):                            # pebbles along the brook
+        t = i / 18 * (len(BROOK) - 1)
+        a, b_ = BROOK[int(t)], BROOK[int(t) + 1]
+        u = t - int(t)
+        x, y = a[0] + (b_[0] - a[0]) * u, a[1] + (b_[1] - a[1]) * u
+        w = max(brook_w(t) + rr.uniform(-0.2, 0.7), 0.5) * (1 if i % 2 else -1)
+        dx, dy = b_[0] - a[0], b_[1] - a[1]
+        q = math.hypot(dx, dy)
+        x, y, r = x - dy / q * w, y + dx / q * w, rr.uniform(0.3, 0.62)
+        rock(('skala3', 'skala_j', 'skala')[i % 3], (x, y, stand_z(x, y) + r * 0.1), (r, r * 0.8, r * 0.6), 520 + i, 9)
+    lair_rock()
+
+
+STAND = {}
+
+
+def stand_z(x, y):
+    """The ground as its mesh is drawn (coarser than ground_z), so nothing planted on a slope hangs over it."""
+    if 'grunt_p' not in BM or 'grunt_t' not in BM:
+        return ground_z(x, y)
+    if not STAND:
+        STAND['t'] = [BVHTree.FromPolygons(*rock_faces(g)) for g in ('grunt_p', 'grunt_t')]
+    z = [h.z for h in (t.ray_cast(Vector((x, y, 90)), Vector((0, 0, -1)))[0] for t in STAND['t']) if h]
+    return min(max(z), ground_z(x, y)) if z else ground_z(x, y)
+
+
+def rock_faces(g):
+    """Every face built so far in the group `g`, for a ray to find."""
+    V, F = [], []
+    for b in BM[g].values():
+        for f in b.faces:
+            F.append([len(V) + i for i in range(len(f.verts))])
+            V += [v.co.copy() for v in f.verts]
+    return V, F
+
+
+def brook():
+    """The bears' brook: a spring falling down the right rock face into a pool, a run of clear water, the fishing pool."""
+    global G
+    G = 'woda'
+    q = 1.8                                        # one level sheet, its edge hidden under the banks: rows of long quads
+    for j in range(-22, 14):
+        run = None
+        for i in range(2, 23):
+            x, y = i * q, j * q
+            wet = i < 22 and min(brook_d(x + a, y + b_) for a in (0, q) for b_ in (0, q)) < 0.75
+            if wet and run is None:
+                run = x
+            elif not wet and run is not None:
+                face('woda', [(run, y, WATER), (x, y, WATER), (x, y + q, WATER), (run, y + q, WATER)], (0, 0, 1))
+                run = None
+    # the fall: two leaps over the rock's beds, white water at its foot
+    tree = BVHTree.FromPolygons(*rock_faces('skaly'))
+    rr = random.Random(12)
+    drawn = [tree] + [BVHTree.FromPolygons(*rock_faces(g)) for g in ('grunt_p', 'grunt_t')]
+
+    def bed(x, y):                                 # the highest rock or earth just round a point
+        return max(h.z for a in (-0.4, 0, 0.4) for b_ in (-0.4, 0, 0.4) for h in [t.ray_cast(Vector((x + a, y + b_, 40)), Vector((0, 0, -1)))[0] for t in drawn] if h)
+    ys = [7.3, 8.6, 9.4, 11.2, 12.0]
+    zs = [12.8, 11.9, 10.6, 9.0, 7.4, 5.8, 4.2, 2.6, 1.0, WATER - 0.1]
+    cols = []
+    for i, y in enumerate(ys):
+        x, col = None, []
+        for z in zs:
+            hits = [tree.ray_cast(Vector((20, y + b_, max(z + a, 0.4))), Vector((1, 0, 0)), 16)[0] for a in (-0.8, -0.4, 0, 0.4, 0.8) for b_ in (-0.7, 0, 0.7)]
+            sx = min([h.x for h in hits if h] or [33.4]) - (0.45 if i % 2 else 0.3)
+            x = sx if x is None else min(x - 0.10, sx)
+            col.append(Vector((x, y + 0.10 * (13.8 - z) * (i - 2) / 2 * 0.6 + (rr.uniform(-0.28, 0.28) if 0 < i < 4 else rr.uniform(-0.15, 0.15)), z)))
+        u = (y - 9.7) / 2.35                       # the stream on the ledge: out from under the spring's stone, widening to the lip
+        run = [(38.7 - 0.55 * u, 13.0 + 0.65 * u), (37.5 - 0.6 * u, 11.8 + 0.95 * u), (35.9 - 0.4 * u, 10.6 + 1.4 * u), (col[0].x + 0.7, y)]
+        top = [Vector((px, py, bed(px, py) + 0.14)) for px, py in run]
+        top[-1].z = max(top[-1].z, 12.95)
+        cols.append(top + col)
+    for i in range(4):
+        for a, b_, c, d in zip(cols[i], cols[i][1:], cols[i + 1][1:], cols[i + 1]):
+            face('piana' if i in (1, 3) else 'woda2', [a, d, c, b_], (-1, 0, 0.6))
+    rr = random.Random(3)
+    n = 12                                         # foam: a churned sheet, a ridge of white water along the foot
+    face('piana', [(29.4 + (1.1 if math.cos(a) > 0 else 2.6) * math.cos(a) * (1 + 0.16 * (-1) ** k), 9.7 + 3.5 * math.sin(a) * (1 - 0.1 * (k % 3)), WATER + 0.09)
+                   for k in range(n) for a in [math.tau * k / n + 0.2]], (0, 0, 1))
+    for k in range(8):
+        x, y = 29.75 - 0.5 * (k % 2), 6.7 + 0.86 * k
+        rock('piana', (x, y, max(WATER, stand_z(x, y)) + 0.1), (0.95, 0.75, 0.55 + 0.2 * (k % 3)), 580 + k, 9)
+    for k in range(9):
+        a = rr.uniform(1.7, 4.5)
+        q = rr.uniform(0.3, 2.0)
+        rock('piana', (28.2 + q * math.cos(a), 9.5 + 1.7 * q * math.sin(a), WATER + 0.03), (0.55, 0.45, 0.3), 560 + k, 8)
+    for i in range(6):                             # ripples
+        t = 0.7 + i * 0.55
+        k = min(int(t), len(BROOK) - 2)
+        x, y = (BROOK[k][m] + (BROOK[k + 1][m] - BROOK[k][m]) * (t - k) for m in (0, 1))
+        for o in (-0.7, 0.6):
+            face('piana', [(x + o - 0.09, y - 0.8 + o, WATER + 0.12), (x + o + 0.09, y - 0.7 + o, WATER + 0.12), (x + o + 0.05, y + 0.6 + o, WATER + 0.12)], (0, 0, 1))
 
 
 # ---------------------------------------------------------------- trees
@@ -623,13 +922,50 @@ def boss(x, y, z, r, seed, m='lisc'):
     hull(m, pts)
 
 
-def giant(den, zb, h, r, face_a, seed, rd=8.2, lean=(0, 0), bed=True):
+def bole(x, y, zb, h, r, seed, lean=(0, 0), snag=False):
+    """A living giant's trunk from `zb` up with its boughs and crown."""
+    rr = random.Random(seed + 5)
+    p = [Vector((x, y, zb - 1.5)), Vector((x, y, zb + 4)), Vector((x + lean[0] * 0.3, y + lean[1] * 0.3, zb + h * 0.3)),
+         Vector((x + lean[0] * 0.8, y + lean[1] * 0.8, zb + h * 0.6)), Vector((x + lean[0], y + lean[1], zb + h * 0.88))]
+    tube(p, [r * 1.55, r * 1.05, r * 0.86, r * 0.76, r * 0.62] if snag else [r * 1.55, r * 1.05, r * 0.86, r * 0.6, r * 0.22], 7, seed)
+    if snag:                                   # snapped by a storm: long splinters, two boughs still green on the bank's side
+        t = p[-1]
+        for k in range(8):
+            a = math.tau * k / 8
+            hull('drewno_j' if k % 3 == 0 else 'kora_s', [t + Vector((q * r * math.cos(a + da), q * r * math.sin(a + da), -1.2)) for q in (0.15, 0.6) for da in (-0.42, 0.42)] + [t + Vector((0.5 * r * math.cos(a), 0.5 * r * math.sin(a), rr.uniform(2.5, 9.0)))])
+        for k, (a, q) in enumerate(((2.5, 0.62), (3.7, 0.74), (4.6, 0.5))):
+            q0 = Vector((x + lean[0] * q, y + lean[1] * q, zb + h * q))
+            q1, q2 = q0 + Vector((math.cos(a) * 7, math.sin(a) * 7, 1.5)), q0 + Vector((math.cos(a) * 13, math.sin(a) * 13, 5.0))
+            vine('kora2', [q0, q1, q2], r * 0.34, r * 0.1, 5, 1)
+            boss(q2.x, q2.y, q2.z, 7.5, seed + k, ('lisc', 'lisc3', 'lisc2')[k])
+            boss(q1.x + 1.5, q1.y - 2, q1.z + 3.5, 5.0, seed + 9 + k, ('lisc3', 'lisc2', 'lisc')[k])
+        return
+    # boughs and dark pads of leaves
+    top = Vector((x + lean[0], y + lean[1], zb + h * 0.9))
+    boss(top.x, top.y, top.z + h * 0.06, h * 0.17, seed + 50, 'lisc2')
+    for k in range(7):
+        t = 0.52 + 0.052 * k
+        a = seed + k * 2.4
+        q0 = Vector((x + lean[0] * t, y + lean[1] * t, zb + h * t))
+        L = h * (0.27 - 0.018 * k)
+        q1 = q0 + Vector((math.cos(a) * L * 0.55, math.sin(a) * L * 0.55, L * 0.12))
+        q2 = q0 + Vector((math.cos(a) * L, math.sin(a) * L, L * 0.34))
+        vine('kora2', [q0, q1, q2], r * 0.36, r * 0.12, 5, 1)
+        boss(q2.x, q2.y, q2.z, h * (0.14 - 0.006 * k), seed * 3 + k, ('lisc', 'lisc3', 'lisc2')[k % 3])
+        if k < 6:
+            boss(q1.x + math.cos(a + 1.3) * 5.5, q1.y + math.sin(a + 1.3) * 5.5, q1.z + 4.5, h * 0.095, seed * 5 + k, ('lisc3', 'lisc2', 'lisc')[k % 3])
+    # two dead lower stubs
+    for k in range(2):
+        a = seed * 1.7 + 2.2 * k
+        q0 = Vector((x, y, zb + h * (0.3 + 0.1 * k)))
+        limb('kora_s', q0, q0 + Vector((math.cos(a) * r * 2.3, math.sin(a) * r * 2.3, 2.4)), r * 0.2, 0.12, 5)
+
+
+def giant(den, zb, h, r, face_a, seed, rd=8.2, lean=(0, 0), snag=False):
     """A living giant standing on its exposed roots over a den: `zb` the trunk's start, `face_a` the open side."""
     rr = random.Random(seed)
     x, y, zd = den
-    p = [Vector((x, y, zb - 1.5)), Vector((x, y, zb + 4)), Vector((x + lean[0] * 0.3, y + lean[1] * 0.3, zb + h * 0.3)),
-         Vector((x + lean[0] * 0.8, y + lean[1] * 0.8, zb + h * 0.6)), Vector((x + lean[0], y + lean[1], zb + h * 0.88))]
-    tube(p, [r * 1.55, r * 1.05, r * 0.86, r * 0.6, r * 0.22], 7, seed)
+    bole(x, y, zb, h, r, seed, lean, snag)
     # the earth its roots still hold: the den's roof
     pts = []
     for k in range(10):
@@ -648,166 +984,145 @@ def giant(den, zb, h, r, face_a, seed, rd=8.2, lean=(0, 0), bed=True):
         fz = min(ground_z(fx, fy), zb - 1)
         tw = rr.uniform(-0.22, 0.22)
         w = rr.uniform(0.75, 1.25) if k not in (0, n - 1) else 1.4
-        root([(x + ca * r * 0.7, y + sa * r * 0.7, zb + 5.0 * rr.uniform(0.8, 1.2)), (x + math.cos(a + tw) * rd * 0.62, y + math.sin(a + tw) * rd * 0.62, zb + 1.3),
-              (x + ca * rd * 0.98, y + sa * rd * 0.98, (zb + fz) / 2 + 0.8), (fx, fy, fz - 0.6)], 1.25 * w, 0.42 * w, 'korzen2' if k % 3 else 'korzen', 5)
+        vine('korzen2' if k % 3 else 'korzen', [(x + ca * r * 0.7, y + sa * r * 0.7, zb + 5.0 * rr.uniform(0.8, 1.2)), (x + math.cos(a + tw) * rd * 0.62, y + math.sin(a + tw) * rd * 0.62, zb + 1.3),
+              (x + ca * rd * 0.98, y + sa * rd * 0.98, (zb + fz) / 2 + 0.8), (fx, fy, fz - 0.6)], 1.25 * w, 0.42 * w, 5, 1, k)
         if k % 2 == 0:
             root([(x + ca * rd * 0.98, y + sa * rd * 0.98, (zb + fz) / 2 + 0.8), (x + math.cos(a + 0.3) * rf * 0.98, y + math.sin(a + 0.3) * rf * 0.98, max(fz, ground_z(x + math.cos(a + 0.3) * rf, y + math.sin(a + 0.3) * rf)) - 0.4)], 0.5, 0.2, 'kora_z', 4)
-    # boughs and dark pads of leaves
-    top = Vector((x + lean[0], y + lean[1], zb + h * 0.9))
-    boss(top.x, top.y, top.z + h * 0.06, h * 0.17, seed + 50, 'lisc2')
-    for k in range(7):
-        t = 0.52 + 0.052 * k
-        a = seed + k * 2.4
-        q0 = Vector((x + lean[0] * t, y + lean[1] * t, zb + h * t))
-        L = h * (0.27 - 0.018 * k)
-        q1 = q0 + Vector((math.cos(a) * L * 0.55, math.sin(a) * L * 0.55, L * 0.12))
-        q2 = q0 + Vector((math.cos(a) * L, math.sin(a) * L, L * 0.34))
-        root([q0, q1, q2], r * 0.36, r * 0.12, 'kora2', 5)
-        boss(q2.x, q2.y, q2.z, h * (0.14 - 0.006 * k), seed * 3 + k, ('lisc', 'lisc3', 'lisc2')[k % 3])
-        if k < 6:
-            boss(q1.x + math.cos(a + 1.3) * 5.5, q1.y + math.sin(a + 1.3) * 5.5, q1.z + 4.5, h * 0.095, seed * 5 + k, ('lisc3', 'lisc2', 'lisc')[k % 3])
-    # two dead lower stubs
-    for k in range(2):
-        a = seed * 1.7 + 2.2 * k
-        q0 = Vector((x, y, zb + h * (0.3 + 0.1 * k)))
-        limb('kora_s', q0, q0 + Vector((math.cos(a) * r * 2.3, math.sin(a) * r * 2.3, 2.4)), r * 0.2, 0.12, 5)
 
 
 def fallen():
-    """The fallen giant: local +X along the trunk from the root plate (x 0) to the broken crown."""
+    """The fallen giant: a hollow trunk lying on the gully's floor, its torn root end the main den's mouth towards the plaza,
+    walked right through (9 wide, 11 high); daylight falls in through the holes in its back."""
     global G
     rr = random.Random(77)
-    zc = 21.6
-    with place((FT[0], FT[1], 0), rz=PHI):
-        G = 'pien'
-        S = [(-1.0, 0, 11.4), (3.5, 0.2, 10.4), (9, 0.5, 9.2), (18, 0.9, 8.8), (28, 0.7, 8.5), (39, 0.0, 8.2), (50, -0.6, 7.8), (60, -0.5, 7.4), (68, 0, 7.0)]
-        ring = tube([(s, w, zc + (0.7 if s < 5 else 0)) for s, w, r in S], [r for _, _, r in S], 11, 7, ridge=0.055, squash=0.86)
-        # rotten heart and long splinters at the break
-        for k in range(9):
-            a = math.tau * k / 9
-            ca, sa = math.cos(a), math.sin(a)
-            hull('drewno_j' if k % 3 == 0 else 'kora_s', [(67.6, q * 6.6 * math.cos(a + da), zc + min(5.8, q * 6.6 * math.sin(a + da))) for q in (0.5, 0.96) for da in (-0.32, 0.32)] +
-                 [(67 + rr.uniform(3.0, 6.5), 5.2 * ca, zc + min(4.8, 5.2 * sa))])
-        hull('prochno', [(69, 5 * math.cos(t), zc + 5 * math.sin(t)) for t in [i * math.tau / 8 for i in range(8)]] + [(67, 0, zc)])
-        # the moss carpet of the top (the walk), broken into pads
-        x0 = 7.0
-        while x0 < 62:
-            L = rr.uniform(6.0, 9.0)
-            zt = zc + 0.86 * (9.2 - (x0 - 9) * 0.031)
-            wl, wr = rr.uniform(3.2, 5.6), rr.uniform(3.2, 5.6)
-            sk = rr.uniform(-1.6, 1.6)
-            P = [(x0 - 0.5, -wl * 0.6), (x0 + L * 0.35, -wl), (x0 + L * 0.8, -wl * 0.85), (x0 + L + 0.8, -wl * 0.2), (x0 + L + 0.3, wr * 0.55), (x0 + L * 0.6, wr), (x0 + L * 0.15, wr * 0.8)]
-            hull(('mech', 'mech2', 'mech3')[rr.randrange(3)], [(px + sk * py / 5, py, zt - 0.25 - 0.11 * abs(py)) for px, py in P] +
-                 [(x0 + L / 2 + (px + sk * py / 5 - x0 - L / 2) * 0.8, py * 0.66, zt + 0.32) for px, py in P])
-            x0 += L * 0.88
-        # tongues of moss down the sides, brackets
-        for k in range(12):
-            s = 10 + k * 4.5 + rr.uniform(-1, 1)
-            sd = -1 if k % 2 else 1
-            r = 9.2 - (s - 9) * 0.031
-            L = rr.uniform(3.5, 8.0)
-            pts = []
-            for q, ww in ((0, 1.7), (0.55, 1.3), (1, 0.25)):
-                a = 0.72 + q * L / r
-                for sx in (-1, 1):
-                    for dr in (-0.3, 0.42 * (1 - 0.5 * q)):
-                        pts.append((s + sx * ww, sd * (r + dr) * math.sin(a), zc + (r + dr) * math.cos(a)))
-            hull('mech3' if k % 3 else 'mech', pts)
-        for k in range(9):
-            s = 14 + (k % 3) * 1.3 + (k // 3) * 17
-            sd = -1
-            a = 1.15 + 0.32 * (k % 3)
-            r = 9.0 - (s - 9) * 0.031
-            with place((s, sd * r * math.sin(a), zc + r * math.cos(a))):
-                hull('huba', [(1.5 * math.cos(t), sd * abs(1.7 * math.sin(t)) + 0.3 * -sd, 0) for t in [i * math.pi / 5 for i in range(6)]] + [(0.9 * math.cos(t), sd * 0.8 * math.sin(t), 0.55) for t in [i * math.pi / 4 for i in range(5)]] + [(0, -sd * 0.6, -0.5)])
-        # broken boughs: stubs along the trunk, the great limbs of the crown
-        G = 'konary'
-        for s, a, L, r in ((27, 0.95, 13, 1.7), (36, -1.0, 11, 1.6), (52, 0.7, 14, 1.6), (46, -1.05, 12, 1.5)):
-            rs = 8.4
-            q0 = Vector((s, math.sin(a) * rs * 0.6, zc + math.cos(a) * rs * 0.6))
-            q1 = q0 + Vector((L * 0.3, math.sin(a) * L * 0.55, L * 0.55))
-            q2 = q1 + Vector((L * 0.35, math.sin(a) * L * 0.25, L * 0.42))
-            root([q0, q1, q2], r, r * 0.42, 'kora', 6)
-            for t, dx, dz in ((0.6, 0.5, 0.2), (0.9, -0.2, 0.5)):
-                b0 = q1 + (q2 - q1) * t
-                limb('kora_s', b0, b0 + Vector((dx * 5, math.sin(a) * 4.0, dz * 7 + 1)), r * 0.3, 0.1, 4)
-        for ay, az, L in ((0.62, 0.42, 9), (0.95, 0.8, 10)):
-            q0 = Vector((64, ay * 5, zc + 2))
-            q1 = q0 + Vector((L * 0.32, ay * L * 0.8, az * L * 0.8))
-            q2 = q1 + Vector((L * 0.25, ay * L * 0.35, az * L * 0.95))
-            root([q0, q1, q2], 2.1, 0.7, 'kora2', 6)
-            limb('kora_s', q1, q1 + Vector((1, ay * 9, 1.5)), 0.7, 0.15, 5)
-            limb('kora_s', q2, q2 + Vector((-2, ay * 3, 5)), 0.5, 0.1, 4)
+    A, B_ = Vector((LOG[0][0], LOG[0][1], LOG_Z)), Vector((LOG[1][0], LOG[1][1], LOG_Z - 0.2))
+    d = (B_ - A).normalized()
+    n = 9
+    path = [A + (B_ - A) * i / n for i in range(n + 1)]
+    rout = [10.4, 9.0, 8.5, 8.3, 8.2, 8.1, 7.9, 7.8, 7.7, 7.5]
+    rin = [7.4, 6.8, 6.7, 6.6, 6.5, 6.4, 6.3, 6.2, 6.1, 6.0]
+    holes = {(2, 5), (2, 6), (3, 5), (4, 16), (4, 17), (4, 0), (4, 1), (5, 16), (5, 17), (5, 0), (5, 1), (5, 2), (7, 4), (7, 5)}   # (a side door towards the brook)
 
-        # ---- the root plate: a wall of earth, stones and roots, an arched hollow in its foot
-        G = 'bryla'
-        R0 = 22.5
-        W = 3.4
-        n = 13
-        for i in range(n):
-            w = (i - (n - 1) / 2) * W
-            half = math.sqrt(max(4.0, R0 * R0 - w * w)) * rr.uniform(0.92, 1.07)
-            zt, z0 = 22 + half, max(-0.8, 22 - half)
-            if abs(w) < 10.5:
-                z0 = 13.6 - 0.042 * w * w + rr.uniform(-0.3, 0.4)
-            m = max(2, int((zt - z0) / 7.5))
-            for k in range(m):
-                a, b_ = z0 + (zt - z0) * k / m, z0 + (zt - z0) * (k + 1) / m
-                fr = -2.6 - 1.7 * (1 - (w / R0) ** 2) + rr.uniform(-0.8, 0.8)
-                hull(('ziemia', 'ziemia2', 'ziemia')[rr.randrange(3)], [(rr.uniform(0.2, 1.6), w + sy * W * rr.uniform(0.5, 0.8), zz + rr.uniform(-0.9, 0.9)) for sy in (-1, 1) for zz in (a - 0.6, b_ + 0.4)] +
-                     [(fr + rr.uniform(-0.5, 0.5), w + sy * W * 0.47, zz) for sy in (-1, 1) for zz in (a + 0.3, b_ - 0.3)] +
-                     [(2.6, w * 0.9, (a + b_) / 2)])
-        for k in range(16):       # stones held in the roots
-            a, q = rr.uniform(0.15, math.pi * 0.98), rr.uniform(10, 20)
-            rock(('skala', 'skala2', 'skala3')[k % 3], (-3.6, q * math.cos(a), 22 + q * math.sin(a) * 0.95), (1.3, rr.uniform(1.2, 2.4), rr.uniform(1.0, 1.9)), 700 + k, 9)
-        # moss and grass still growing on the plate's top edge
-        for k in range(9):
-            a = math.pi * (0.1 + 0.1 * k)
-            rock('mech2' if k % 2 else 'mech', (0.2, 22.3 * math.cos(a), 22 + 22.0 * math.sin(a)), (3.6, 4.0, 2.1), 740 + k, 10)
-        G = 'korzenie'
-        nr = 30
-        for k in range(nr):
-            a = math.tau * k / nr + rr.uniform(-0.07, 0.07)
-            ca, sa = math.cos(a), math.sin(a)
-            if sa < -0.55 and abs(ca) < 0.72:
-                continue                                 # the hollow stays open
-            big = k % 3 == 0
-            L = rr.uniform(27.5, 32.0) if big else rr.uniform(23.5, 27.0)
-            r = rr.uniform(1.3, 1.75) if big else rr.uniform(0.7, 1.05)
-            if sa < -0.1:
-                L = min(L, 21.0 / -sa)                   # down to the ground, no further
-            q0 = rr.uniform(3.5, 6.0) if big else rr.uniform(6.0, 13.0)
-            bend = rr.uniform(-0.3, 0.3) * (0.35 if sa < 0.15 else 1.0)
+    def bark(v, c, k):
+        low = (0.02, 0.5, 0.35, 0.6)[int(abs(nz(c.y, 3, 0, 0.16)) * 11) % 4]       # tongues of moss down the flanks
+        if v.z > low + 0.25 * nz(c.x, c.y, 0, 0.17) and c.z > 4:
+            return ('mech', 'mech3', 'mech2')[int(abs(nz(c.x, c.y, 0, 0.21)) * 8) % 3]
+        return ('korzen2', 'kora', 'kora2', 'korzen', 'kora')[(k * 7 + int(c.y / 9 + k * 0.37)) % 5]
 
-            def pt(q, aa, x):
-                return (x, q * math.cos(aa), max(0.2, 22 + q * math.sin(aa)))
-            P = [pt(q0, a - bend * 0.6, -3.2), pt(max(12, q0 + 3), a + bend * 0.8, -5.3), pt(20, a + bend * 0.3, -4.4 - rr.uniform(0, 1.2)), pt(L * 0.9, a + bend * 1.5, -3.4 - rr.uniform(0, 2.5)), pt(L, a + bend * 2.4, -5.4 - rr.uniform(0, 3.0))]
-            root(P, r, r * 0.2, ('korzen', 'korzen2', 'kora')[k % 3], 6 if big else 5)
-            if big:
-                b0 = Vector(P[2])
-                root([b0, pt(25, a + bend + 0.17, -6.8), pt(28.5, a + bend + 0.26, -6.2)], r * 0.5, r * 0.12, 'korzen2', 4)
-        # the knot in the middle, arches of root over the den's mouth
-        for k in range(5):       # a burl of twisted wood, no single hub
-            a = 1.3 * k + 0.4
-            rock(('korzen2', 'kora', 'korzen')[k % 3], (-3.6, 3.4 * math.cos(a), 22 + 3.4 * math.sin(a)), (2.0, 3.4, 3.0), 760 + k, 11)
-        root([(-4.4, -3, 19), (-6.0, -8.4, 15.6), (-6.4, -11.8, 8.4), (-7.6, -13.4, -0.5)], 1.5, 0.8, 'korzen', 6)
-        root([(-4.4, 3, 19), (-6.2, 8.8, 15.4), (-6.2, 11.9, 8.0), (-8.0, 13.6, -0.5)], 1.55, 0.85, 'korzen2', 6)
-        for w, L in ((-5.2, 3.6), (-2.4, 2.3), (0.8, 3.0), (3.6, 2.1), (5.6, 3.4)):   # rootlets fringe the arch
-            limb('kora_z', (-3.6, w * 1.2, 13.6), (-3.9, w * 1.15, 13.0 - L), 0.32, 0.07, 4)
-        # ---- the den: earth walls under the trunk, dark inside
-        G = 'gawra'
-        for sd in (-1, 1):
-            for k in range(4):
-                xx = 1.6 + k * 4.2
-                hull(('ziemia', 'ziemia2')[k % 2], [(xx + dx, sd * (w0 + rr.uniform(-0.2, 0.3)), z) for dx in (-2.7, 2.7) for w0, z in ((9.4 - 0.7 * k, -0.6), (8.4 - 0.6 * k, 9), (6.0 - 0.4 * k, 13.6), (14.0 - 0.9 * k, -0.6), (10.4 - 0.6 * k, 12.4))])
-        hull('ciemny', [(17.5, w, z) for w in (-7, 7) for z in (-0.6, 13.6)] + [(20.5, w, z) for w in (-8, 8) for z in (-0.6, 12.5)])
-        hull('ciemny', [(xx, w, 13.6) for xx in (2, 19) for w in (-6.5, 6.5)] + [(xx, w, 12.4) for xx in (2.6, 18.5) for w in (-4.0, 4.0)])
-        hull('mech3', [(xx, w, z) for xx in (18, 23) for w, z in ((-9, -0.5), (9, -0.5), (-5, 10), (5, 10))] + [(26, -5, -0.5), (26, 5, -0.5)])
-        for sd in (-1, 1):    # mossy earth heaped against the trunk's foot
-            for k in range(3):
-                rock(('mech', 'mech3', 'mech2')[k], (6 + k * 5.5, sd * (12.2 - k), 1.5), (4.4, 3.2, 6.8 - 1.2 * k), 790 + k + 5 * sd, 12)
-        bed_heap((7.0, 0, 0), 5.4, 801)
-        LIGHTS.append((tuple(XF @ Vector((3.0, 0.0, 9.0))), 1300, (1.0, 0.80, 0.58)))
+    def heart(v, c, k):
+        return ('prochno3', 'korzen2', 'prochno3')[int(abs(nz(c.x, c.y, c.z, 0.33)) * 9) % 3]
+    G = 'pien'
+    O, I, side, up, d = barrel(path, rout, rin, 9, 7, bark, heart, lambda i, k: (i, k) in holes, 0.085, (True, True), (1.3, 1.6), ('kora_s', 'korzen2', 'kora', 'ziemia2'))
+
+    def on(s, a, r):       # a point round the log: s along it, a from its right side over the top
+        return A + d * s + (side * math.cos(a) + up * math.sin(a)) * r
+    # splinters of the snapped end
+    for k in range(9):
+        a = math.tau * k / 9 + 0.2
+        s = (B_ - A).length
+        hull('drewno_j' if k % 3 == 0 else 'kora_s', [on(s - 1.0, a + da, r) for da in (-0.2, 0.2) for r in (6.2, 7.4)] + [on(s + rr.uniform(1.8, 4.5), a, 6.7)])
+    # the bed of leaves blown in, a trodden floor
+    G = 'legowiska'
+    L = (B_ - A).length
+    for k in range(6):
+        s0, s1 = -1.0 + (L + 1) * k / 6, -1.0 + (L + 1) * (k + 1) / 6
+        P = [A + d * s + side * w for s, w in ((s0, -4.7), (s0, 0), (s0, 4.7), (s1, 4.7), (s1, 0), (s1, -4.7))]
+        Z = lambda p, w: 0.42 if w else 0.24
+        for q in ((0, 1, 4, 5), (1, 2, 3, 4)):
+            face(('liscie2', 'sciolka2', 'liscie2')[(k + q[0]) % 3], [(P[i].x, P[i].y, (-0.12 if (k == 0 and i < 3) or (k == 5 and i > 2) else 0.24 if i in (1, 4) else 0.55)) for i in q], (0, 0, 1))
+    p = A + d * 14.5
+    bed_heap((p.x - 0.4, p.y, 0.1), 4.0, 801)
+    G = 'miod'
+    for s, w, ww, hh in ((8.5, 1.6, 3.0, 3.8), (10.5, -1.5, 3.4, 4.6)):
+        c = A + d * s + side * w
+        with place((c.x, c.y, LOG_Z + 6.4), rz=math.atan2(d.y, d.x) - math.pi / 2):
+            comb(ww, hh, int(s * 7), both=False)
+            drip(0.1, 0, -hh * 0.95, 0.9, 0.11)
+    # brackets on the side seen from the plaza and the lair
+    G = 'pien'
+    for k in (0, 1, 2, 3, 8, 9):                   # (4..7 would hang in the side door)
+        s, a = 5.5 + (k % 4) * 1.35 + (k // 4) * 9.5, 0.35 + 0.21 * (k % 4)
+        c = on(s, a, 7.55 - s * 0.03)
+        r = 0.75 + 0.4 * ((k * 7) % 3) / 2
+        v = side * math.cos(a) + up * math.sin(a)
+        v = Vector((v.x, v.y, 0)).normalized()
+        hull('huba', [c + d * r * 1.25 * math.cos(t) + v * r * 1.2 * math.sin(t) for t in [i * math.pi / 5 for i in range(6)]] +
+             [c + d * r * 0.7 * math.cos(t) + v * r * 0.6 * math.sin(t) + Vector((0, 0, 0.45 * r)) for t in [i * math.pi / 3 for i in range(4)]] + [c - v * 0.3 + Vector((0, 0, -0.4 * r))])
+    # the root end: a mane of roots round the mouth, earth and stones still in it
+    G = 'korzenie'
+    nr = 18
+    for k in range(nr):
+        a = -0.30 + (math.pi + 0.60) * k / (nr - 1)
+        big = k % 3 == 0
+        R = rr.uniform(16.0, 19.5) if big else rr.uniform(12.2, 15.5)
+        r = rr.uniform(1.15, 1.5) if big else rr.uniform(0.55, 0.85)
+        tw = rr.uniform(-0.16, 0.16)
+        if a < 0.75:                             # short on the side of the lair: it stays in sight
+            R = min(R, 11.8)
+        q = [on(7.5, a - tw * 0.3, 8.3), on(2.2, a, 9.4), on(-1.5, a + tw * 0.4, 9.9), on(-1.8 - rr.uniform(0, 1.6), a + tw, (11.2 + R) / 2 + 0.4), on(-0.8 - rr.uniform(0, 4.0), a + tw * 2.0, R)]
+        q = [Vector((v.x, v.y, max(v.z, r * 0.4 - 0.2 if i < 4 else -0.4))) for i, v in enumerate(q)]
+        vine(('korzen', 'korzen2', 'kora')[k % 3], q, r, r * 0.16, 6 if big else 5, 2, k)
+        if big:
+            vine('korzen2', [q[3], on(-3.6, a + tw * 1.6 + 0.16, (11.2 + R) / 2 + 2.2), on(-2.8, a + tw + 0.30, (11.2 + R) / 2 + 3.8)], r * 0.45, r * 0.08, 4, 2)
+    for k in range(13):
+        a = 0.12 + (math.pi - 0.24) * k / 12 + rr.uniform(-0.08, 0.08)
+        c = on(-0.1 + rr.uniform(-0.5, 0.5), a, rr.uniform(9.2, 10.4))
+        if k % 4 == 1:
+            rock(('skala', 'skala3')[k % 2], c, (1.5, 1.4, 1.3), 700 + k, 11)
+        else:
+            rock(('ziemia', 'ziemia2', 'mech3')[k % 3], c, (2.2, 1.7, 1.9), 720 + k, 12)
+    for k in range(7):          # rootlets fringe the mouth's upper lip
+        a = 0.75 + 0.27 * k
+        c = on(-0.2, a, 7.9) + Vector((0, 0, 0.7 if k < 5 else 1.15))
+        limb('kora_z', c, c + Vector((rr.uniform(-0.4, 0.4), -0.3, -rr.uniform(1.6, 3.2))), 0.22, 0.03, 4)
+    # broken boughs along the back, a fallen stem from the left bank onto the log (the way onto it)
+    G = 'konary'
+    for s, a, ln in ((13.5, 1.05, 8.0), (24.5, 0.8, 9.0), (21.0, 2.3, 7.0)):
+        v = side * math.cos(a) + up * math.sin(a)
+        q0 = on(s, a, 7.0)
+        q1 = q0 + v * ln * 0.55 + d * ln * 0.25
+        q2 = q1 + v * ln * 0.25 + d * ln * 0.4 + Vector((0, 0, ln * 0.2))
+        vine('kora', [q0, q1, q2], 1.25, 0.4, 6)
+        limb('kora_s', q1, q1 + v * 2.2 - d * 2.0 + Vector((0, 0, 1.6)), 0.4, 0.06, 4)
+    a, b_ = BEAM
+    vine('kora2', [a, (Vector(a) + Vector(b_)) / 2, b_], 1.35, 1.05, 7, 1)
+    m_ = (Vector(b_) - Vector(a))
+    for t in (0.12, 0.42, 0.74):
+        rock(('mech2', 'mech')[int(t * 10) % 2], Vector(a) + m_ * t + Vector((0, 0, 1.0)), (1.5, 1.2, 0.35), int(t * 100) + 31, 9)
+    LIGHTS.append((tuple(A + d * 9 + Vector((0, 0, 3))), 900, (1.0, 0.76, 0.46)))
+
+
+def lair_tree():
+    """The oldest tree over the lair: its bole on the rock's back, its roots flowed over the brow and down both sides."""
+    global G
+    G = 'olbrzym_t'
+    rr = random.Random(47)
+    x, y, zb = LAIR[0] + 1.5, 59.0, 23.0
+    h, r = 64.0, 5.2
+    bole(x, y, zb, h, r, 47, (-3, -7))
+    G = 'korzenie'
+    for k, u in enumerate((-15.5, -12.6, -10.4, -4.4, 3.4, 10.2, 13.0, 16.2)):
+        side = abs(u) > 9
+        a = math.acos(max(-1, min(1, u / 17.5)))
+        zt = arch_out(a)[1]
+        w = rr.uniform(1.0, 1.35) if side else rr.uniform(0.55, 0.8)
+        q = [(x + u * 0.12, y - 1.5, zb + 4.5), (x + u * 0.34, y - 5.0, zb + 0.8), (LAIR[0] + u * 0.80, 51.0, zt + 1.3), (LAIR[0] + u * 0.95, 47.1, zt - 1.6)]
+        if side:
+            q += [(LAIR[0] + u * 1.0 + rr.uniform(-0.7, 0.7), 45.0, zt * 0.55), (LAIR[0] + u * 1.04 + rr.uniform(-0.8, 0.8), 44.6, zt * 0.22), (LAIR[0] + u * 1.12, 43.4 - rr.uniform(0, 1.2), -0.5)]
+        else:
+            q += [(LAIR[0] + u + rr.uniform(-0.6, 0.6), 45.2, 14.8), (LAIR[0] + u * 0.98 + rr.uniform(-0.6, 0.6), 45.6, rr.uniform(10.2, 12.0))]
+        vine(('korzen', 'korzen2', 'kora')[k % 3], q, w * 1.2, w * (0.4 if side else 0.12), 6 if side else 5, 2, 90 + k)
+        if side:
+            vine('korzen2', [q[4], (q[4][0] + math.copysign(1.6, u), 44.0, zt * 0.42), (q[4][0] + math.copysign(3.4, u), 43.6, 1.6), (q[4][0] + math.copysign(4.0, u), 43.0, -0.4)], w * 0.5, w * 0.2, 4, 2)
+    # wild combs under the brow, the honey running from them
+    G = 'miod'
+    for i, (cx, cy, cz, w, hh, rz) in enumerate(((-3.9, 48.6, 12.0, 3.2, 4.6, 0.25), (-0.4, 50.4, 12.8, 3.8, 5.4, -0.1), (3.3, 49.0, 12.6, 3.0, 4.2, 0.1), (5.9, 50.8, 11.2, 2.6, 3.6, -0.35))):
+        with place((LAIR[0] + cx, cy, cz + 0.9), rz=rz):
+            comb(w, hh, 60 + i, both=False)
+            drip(0.2, 0, -hh * 0.95, 1.1, 0.12)
+    G = 'legowiska'
+    bed_heap((LAIR[0], 55.6, 0.05), 5.8, 821)
+    LIGHTS.append(((LAIR[0], 50.5, 7.0), 2200, (1.0, 0.74, 0.40)))
 
 
 def bed_heap(c, r, seed, cones=0):
@@ -819,12 +1134,12 @@ def bed_heap(c, r, seed, cones=0):
     for k in range(13):
         a = math.tau * k / 13 + rr.uniform(-0.2, 0.2)
         q = r * rr.uniform(0.82, 1.02)
-        p = Vector((x + q * math.cos(a), y + q * math.sin(a), z + rr.uniform(0.5, 1.1)))
+        p = Vector((x + q * math.cos(a), y + q * math.sin(a), z + min(0.75, max(0.05, 0.75 - (q / r - 0.82) * 5.3)) + 0.25 * rr.uniform(0.5, 1.1) - 0.25))
         t = Vector((-math.sin(a), math.cos(a), rr.uniform(-0.12, 0.12))) * rr.uniform(1.2, 2.2) * r / 4.5
         limb(('kora_s', 'kora', 'kora2')[k % 3], p - t, p + t, 0.2, 0.09, 4)
     for k in range(12):
         a, q = rr.uniform(0, math.tau), r * rr.uniform(0.1, 0.95)
-        p = Vector((x + q * math.cos(a), y + q * math.sin(a), z + 0.95))
+        p = Vector((x + q * math.cos(a), y + q * math.sin(a), z + 0.95 - max(0.0, q / r - 0.5) * 1.3))
         s = rr.uniform(0.35, 0.6)
         b_ = a * 3
         face(('liscie3', 'liscie', 'liscie2')[k % 3], [p + Vector((s * math.cos(b_), s * math.sin(b_), 0.05)), p + Vector((-s * 0.5 * math.sin(b_), s * 0.5 * math.cos(b_), 0.15)), p - Vector((s * math.cos(b_), s * math.sin(b_), -0.05)), p + Vector((s * 0.5 * math.sin(b_), -s * 0.5 * math.cos(b_), 0.15))], (0, 0, 1))
@@ -833,20 +1148,21 @@ def bed_heap(c, r, seed, cones=0):
 def trees():
     global G
     G = 'olbrzym_l'
-    giant(DEN_A, 13.5, 76, 5.2, -0.15, 21, lean=(-7, 3))
+    giant(DEN_A, 13.5, 40, 5.4, -0.15, 21, lean=(-4, 3), snag=True)
     G = 'olbrzym_p'
     giant(DEN_B, 20.5, 64, 4.7, math.radians(200), 34, lean=(7, -3))
-    G = 'olbrzym_t'
-    giant(DEN_C, 16.5, 78, 5.0, math.radians(-62), 47, rd=7.6, lean=(-3, 2))
+    lair_tree()
     G = 'swierki'
-    for i, (x, y, h) in enumerate(((-54, -38, 25), (-62, -15, 34), (-61, 4, 27), (-43, 52, 36), (-52, 50, 29), (-30, 58, 32), (27, 62, 30),
-                                   (50, 60, 26), (61, 6, 30), (60, -8, 36), (56, -32, 29), (54, -45, 20), (-46, -55, 19), (39, -57, 17), (-57, -49, 21),
-                                   (-41, 34, 24), (57, -54, 18), (-2, 63, 24), (58, 46, 20))):
-        spruce(x, y, ground_z(x, y), h, 900 + i)
-    # saplings growing on the fallen trunk
-    for i, (s, w, h) in enumerate(((22, 4.6, 9), (43, -4.4, 7), (57, 4.2, 8))):
-        x, y = FT[0] + s * UX - w * UY, FT[1] + s * UY + w * UX
-        spruce(x, y, 28.2, h, 930 + i)
+    for i, (x, y, h) in enumerate(((-54, -38, 25), (-61, 4, 27), (-43, 52, 36), (-52, 50, 29), (-30, 58, 32),
+                                   (50, 60, 26), (61, 6, 30), (60, -8, 36), (56, -32, 29), (54, -45, 20), (-46, -55, 19), (-57, -49, 21),
+                                   (-41, 34, 24), (54, -52, 18), (-33, 45, 25), (58, 54, 20))):
+        k = max(1.0, edge_k(x, y) / 0.945)          # its foot well on the model's own ground
+        x, y = x / k, 1 + (y - 1) / k
+        spruce(x, y, stand_z(x, y), h, 900 + i)
+    A, B_ = Vector(LOG[0]), Vector(LOG[1])
+    for i, (t, w, h) in enumerate(((0.52, -2.4, 7.5), (0.90, 1.6, 6.0))):     # saplings on the fallen trunk
+        p = A.lerp(B_, t)
+        spruce(p.x + w, p.y, 12.5 - 0.7 * i, h, 930 + i)
 
 
 # ---------------------------------------------------------------- the hunting ground's traces
@@ -862,8 +1178,8 @@ def clawed(x, y, h, r, a0, seed, post=False):
         for k in range(5):
             a = k * math.tau / 5 + 0.4
             limb('kora2', (0.5 * r * math.cos(a), 0.5 * r * math.sin(a), 1.3), (2.2 * r * math.cos(a), 2.2 * r * math.sin(a), -0.5), r * 0.45, r * 0.16, 5)
-        gouges(0, 0, r, h * 0.57, a0, seed, 4, h * 0.2)
-        gouges(0, 0, r * 1.03, h * 0.32, a0 + 0.5, seed + 1, 4, h * 0.17)
+        gouges(0, 0, r, h * 0.56, a0 - 0.35, seed, 4, h * 0.24)
+        gouges(0, 0, r * 1.03, h * 0.30, a0 + 0.35, seed + 1, 4, h * 0.19)
         for k in range(3):
             a = a0 + rr.uniform(-0.9, 0.9)
             d = r + rr.uniform(1.2, 2.4)
@@ -884,6 +1200,92 @@ def shroom(x, y, z, s, seed, n=4, light=0):
         LIGHTS.append((tuple(XF @ Vector((x, y, z + 2.6 * s))), light, (0.25, 1.0, 0.86)))
 
 
+def comb(w, h, seed, both=True):
+    """A wild honeycomb hanging in the local XZ plane, its top edge at z 0: a lobed slab of wax, its cells full or empty."""
+    rr = random.Random(seed)
+    P = [(-0.5, 0), (0.5, 0), (0.52, -0.34), (0.40, -0.70), (0.12, -0.98), (-0.16, -0.90), (-0.44, -0.62), (-0.53, -0.28)]
+    P = [(x * w * rr.uniform(0.92, 1.08), z * h * rr.uniform(0.94, 1.04)) for x, z in P]
+    hull('plaster', [(x, y, z) for x, z in P for y in (-0.22, 0.22)] + [(x * 0.8, y, z * 0.9 - 0.05 * h) for x, z in P for y in (-0.36, 0.36)])
+    s = 0.40
+    for i in range(-6, 7):
+        for j in range(0, 16):
+            x, z = (i + 0.5 * (j % 2)) * s * 1.74, -0.35 - j * s * 1.5
+            t = -z / h
+            if t > 0.86 or abs(x) > w * 0.41 * (1 - max(0.0, t - 0.3) ** 1.6 * 1.6) or rr.random() < 0.03:
+                continue
+            m = 'miod' if nz(i, j, seed, 0.31) > -0.32 else 'plaster_c'
+            for sy in ((-1, 1) if both else (-1,)):
+                face(m, [(x + s * 0.86 * math.sin(math.tau * k / 6), sy * 0.47, z + s * 0.86 * math.cos(math.tau * k / 6)) for k in range(6)], (0, sy, 0))
+
+
+def drip(x, y, z, L, r):
+    hull('miod', [(x + r * math.cos(a), y + r * math.sin(a), z) for a in (0, 2.1, 4.2)] + [(x + 1.2 * r * math.cos(a), y + 1.2 * r * math.sin(a), z - L * 0.86) for a in (0, 1.6, 3.1, 4.7)] + [(x, y, z - L)])
+
+
+def fish(x, y, z, a, s, seed):
+    """A picked fish: head, backbone, ribs, tail."""
+    with place((x, y, z + 0.10), rz=a):
+        with scaled(s):
+            hull('kosc', [(0.95, 0.62, 0), (0.95, -0.62, 0), (0.95, 0.35, 0.42), (0.95, -0.35, 0.42), (2.05, 0.22, 0.02), (2.05, -0.22, 0.02), (1.55, 0.5, 0.02), (1.55, -0.5, 0.02), (1.5, 0, 0.5)])
+            for sd in (-1, 1):
+                face('oczodol', [(1.42 + 0.13 * math.cos(t), sd * 0.36 + 0.10 * math.sin(t), 0.52) for t in (0, 1.05, 2.1, 3.14, 4.19, 5.24)], (0, 0, 1))
+            limb('kosc2', (1.05, 0, 0.12), (-1.25, 0, 0.10), 0.10, 0.06, 4)
+            for i in range(6):
+                xx, L = 0.75 - 0.32 * i, (0.80, 0.92, 0.88, 0.74, 0.56, 0.36)[i]
+                for sd in (-1, 1):
+                    face('kosc', [(xx + 0.12, sd * 0.04, 0.20), (xx - 0.10, sd * 0.04, 0.20), (xx - 0.30 - 0.1 * L, sd * L, 0.04), (xx - 0.10, sd * L * 0.7, 0.20)], (0, 0, 1))
+            for sd in (-1, 1):
+                face('kosc', [(-1.15, 0, 0.14), (-2.05, sd * 0.85, 0.08), (-1.65, 0, 0.12)], (0, 0, 1))
+
+
+def paw(x, y, a, s=1.0):
+    """A bear's print trodden in the mud: heel pad, five toes, claw points; lies on the ground's own slope."""
+    z = max(stand_z(x + q * math.cos(b_), y + q * math.sin(b_)) for q in (0, 1.0) for b_ in (0, 1.57, 3.14, 4.71)) + 0.09
+    with place((x, y, z), rz=a):
+        with scaled(s):
+            face('blotko', [(0.52, -0.1, 0), (0.40, 0.28, 0), (0, 0.22, 0), (-0.40, 0.28, 0), (-0.52, -0.1, 0), (-0.34, -0.55, 0), (0.34, -0.55, 0)], (0, 0, 1))
+            for k in range(5):
+                b_ = 0.62 + 0.465 * k
+                c, sn = 0.72 * math.cos(b_), 0.05 + 0.72 * math.sin(b_)
+                face('blotko', [(c + 0.15 * math.cos(t), sn + 0.19 * math.sin(t), 0) for t in (0.2, 1.57, 2.9, 4.71)], (0, 0, 1))
+                face('blotko', [(c * 1.35 - 0.04, 0.05 + (sn - 0.05) * 1.35, 0), (c * 1.35 + 0.04, 0.05 + (sn - 0.05) * 1.35, 0), (c * 1.62, 0.05 + (sn - 0.05) * 1.62, 0)], (0, 0, 1))
+
+
+def thicket(pts, s, seed, berries=16):
+    """A bank of brambles heavy with berries: overlapping leafy mounds, arching canes, bunches of fruit on the outside."""
+    rr = random.Random(seed)
+    for i, (x, y) in enumerate(pts):
+        z = ground_z(x, y)
+        r = s * rr.uniform(0.85, 1.2)
+        for q in range(2):
+            c = Vector((x + q * rr.uniform(-0.8, 0.8) * r, y + q * rr.uniform(-0.8, 0.8) * r, z + r * (0.50 if q == 0 else 0.95)))
+            rq = r * (1.0 if q == 0 else 0.68)
+            P = []
+            for k in range(15):
+                u = -0.75 + 1.75 * (k + 0.5) / 15
+                a = k * 2.4 + rr.uniform(-0.3, 0.3)
+                rad = math.sqrt(max(0, 1 - u * u)) * rr.uniform(0.82, 1.1)
+                P.append(c + Vector((rad * math.cos(a), rad * math.sin(a), u * 0.82)) * rq)
+            tone = ('lisc3', 'lisc', 'lisc2')
+            hullm(lambda n, c_: tone[min(2, max(0, int(1.2 + n.z * 1.6 + 1.6 * nz(c_.x, c_.y, c_.z, 0.9))))], P)
+            for k in range(7):                                        # leaves standing off the mound
+                a, el = rr.uniform(0, math.tau), rr.uniform(0.15, 1.2)
+                d = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el) * 0.82))
+                p = c + d * rq * 0.92
+                t = Vector((-math.sin(a), math.cos(a), 0)) * 0.42
+                face(tone[1 + k % 2], [p - t, p + d * 0.5 + Vector((0, 0, 0.25)), p + t, p - d * 0.2 - Vector((0, 0, 0.5))], d + Vector((0, 0, 0.8)))
+            for k in range(berries // (2 if q else 1) // 3):
+                a, el = rr.uniform(0, math.tau), rr.uniform(-0.1, 1.1)
+                d = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el) * 0.82))
+                for t in range(3):
+                    p = c + d * rq * 0.90 + Vector((rr.uniform(-0.2, 0.2), rr.uniform(-0.2, 0.2), -0.22 * t))
+                    e = rr.uniform(0.16, 0.22)
+                    hull('jagoda' if (k + t) % 3 else 'jagoda2', [p + Vector(v) * e for v in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))])
+        if i % 2 == 0:
+            a = rr.uniform(0, math.tau)
+            vine('kora_s', [(x, y, z), (x + math.cos(a) * r * 0.9, y + math.sin(a) * r * 0.9, z + r * 1.75), (x + math.cos(a) * r * 1.9, y + math.sin(a) * r * 1.9, z + r * 0.9)], 0.11, 0.03, 3, 2)
+
+
 def fern(x, y, s, seed, z=None):
     rr = random.Random(seed)
     z = ground_z(x, y) if z is None else z
@@ -899,11 +1301,6 @@ def fern(x, y, s, seed, z=None):
         face(m, [(p1[0] - sn * w, p1[1] + c * w, p1[2]), p2, (p1[0] + sn * w, p1[1] - c * w, p1[2])], (0, 0, 1))
 
 
-def cone(x, y, z, a, s=0.42):
-    with place((x, y, z + s * 0.6), rz=a, ry=1.45):
-        hull('szyszka', [(s * math.cos(t), s * math.sin(t), 0) for t in [i * math.tau / 5 for i in range(5)]] + [(0.5 * s * math.cos(t), 0.5 * s * math.sin(t), 1.5 * s) for t in [i * math.tau / 4 for i in range(4)]] + [(0, 0, -0.5 * s)])
-
-
 def bone(x, y, a, s, seed, z=None):
     z = ground_z(x, y) if z is None else z
     with place((x, y, z + 0.2 * s), rz=a):
@@ -911,27 +1308,6 @@ def bone(x, y, a, s, seed, z=None):
         for sx in (-1, 1):
             for sy in (-1, 1):
                 blob('kosc2', (sx * 1.45 * s, sy * 0.17 * s, 0.02), (0.26 * s, 0.22 * s, 0.22 * s), seed, 6)
-
-
-def deer_skull(x, y, z, rz, s=1.0):
-    with place((x, y, z), rz=rz):
-        hull('kosc', [(px * s, py * s, pz * s) for px, py, pz in ((-0.55, 0.5, 0), (0.55, 0.5, 0), (-0.5, 0.4, 0.95), (0.5, 0.4, 0.95), (-0.55, -0.4, 0.8), (0.55, -0.4, 0.8), (-0.24, -2.0, 0.05), (0.24, -2.0, 0.05), (0, -1.9, 0.4))])
-        for sx in (-1, 1):
-            box('oczodol', (sx * 0.45 * s, -0.35 * s, 0.6 * s), (0.24 * s, 0.3 * s, 0.26 * s))
-            root([(sx * 0.4 * s, 0.4 * s, 0.85 * s), (sx * 1.2 * s, 0.9 * s, 1.8 * s), (sx * 1.6 * s, 0.6 * s, 3.0 * s)], 0.14 * s, 0.05 * s, 'kosc2', 4)
-            limb('kosc2', (sx * 1.2 * s, 0.9 * s, 1.8 * s), (sx * 2.1 * s, 1.4 * s, 2.3 * s), 0.09 * s, 0.03, 4)
-
-
-def ribs(x, y, rz, s):
-    """An old clean ribcage half sunk in the needles."""
-    with place((x, y, ground_z(x, y)), rz=rz):
-        limb('kosc2', (-3.2 * s, 0, 0.3), (3.4 * s, 0, 0.3), 0.3 * s, 0.2 * s, 5)
-        for i in range(5):
-            xx, q = (-2.2 + i * 1.15) * s, s * (1.0, 1.15, 1.1, 0.95, 0.7)[i]
-            for sd in (-1, 1):
-                if i == 3 and sd == 1:
-                    continue                             # one rib lost
-                root([(xx, 0, 0.3), (xx + 0.1, sd * 1.35 * q, 0.75 * q), (xx + 0.25 * s, sd * 1.5 * q, 1.9 * q), (xx + 0.5 * s, sd * 0.85 * q, 2.8 * q)], 0.17 * s, 0.07 * s, 'kosc', 4)
 
 
 def seat():
@@ -967,8 +1343,8 @@ def seat():
                 continue
             t = (i + 0.9) / 8.9
             box('deska', (-1.6, -8.2 + 3.5 * t, -0.4 + (H + 0.8) * t), (2.5, 0.35, 0.28), (0, 0.06 if i == 3 else 0, 0))
-        blob('skora', (2.6, 2.4, H + 0.7), (1.0, 0.8, 0.75), 612, 10)            # a forgotten satchel
-        box('skora', (2.6, 1.55, H + 0.75), (1.3, 0.15, 0.6))
+        blob('skora', (1.3, 2.4, H + 0.7), (1.0, 0.8, 0.75), 612, 10)            # a forgotten satchel
+        box('skora', (1.3, 1.75, H + 0.75), (1.3, 0.15, 0.6))
     # the dropped lantern by the way in, still glowing
     G = 'latarnia'
     lx, ly = 14.0, -40.0
@@ -980,84 +1356,120 @@ def seat():
         for k in range(3):
             a = k * math.tau / 3
             box('metal', (0.5 * s * math.cos(a), 0.5 * s * math.sin(a), 0.05), (0.1, 0.1, 1.2 * s))
-        root([(0.42 * s, 0, 1.0 * s), (0.3 * s, 0, 1.6 * s), (-0.3 * s, 0, 1.6 * s), (-0.42 * s, 0, 1.0 * s)], 0.06, 0.06, 'metal', 4)
+        root([(0.36 * s, 0, 0.8 * s), (0.3 * s, 0, 1.6 * s), (-0.3 * s, 0, 1.6 * s), (-0.36 * s, 0, 0.8 * s)], 0.06, 0.06, 'metal', 4)
     LIGHTS.append(((lx, ly - 0.3, 2.0), 1000, (1.0, 0.62, 0.30)))
+
+
+def bee_tree():
+    """The raided bee tree: a hollow stub torn open by claws, combs in its heart, honey run down the bark, bits below."""
+    global G
+    G = 'pnie'
+    x, y = BEE
+    face_a = math.radians(-72)
+    with place((x, y, 0), rz=face_a + math.pi / 2):
+        path = [(0, 0, -0.8), (0, 0, 2.2), (0, 0.1, 5.0), (0.1, 0.2, 8.2), (0.2, 0.3, 11.4), (0.4, 0.4, 14.2), (0.6, 0.5, 17.0)]
+        # (the barrel's side vector is +x for an upright path; the open side: local -y)
+        skipk = ({(i, k) for i in (1, 2, 3) for k in (1, 2, 3, 4, 5)} | {(4, 2), (4, 3), (4, 4)}) - {(1, 1), (1, 5)}
+        O, I, side, up, d = barrel(path, [4.6, 3.7, 3.4, 3.3, 3.1, 2.7, 2.3], [2.9, 2.9, 2.9, 2.8, 2.6, 2.2, 1.8], 7, 31,
+                                   lambda v, c, k: ('kora', 'kora2', 'kora_z')[(k * 5 + int(c.z)) % 3], lambda v, c, k: 'prochno2' if k % 2 else 'prochno', lambda i, k: (i, k) in skipk, 0.07, (False, True), (0, 1.6), ('drewno_j', 'kora_s'))
+        for k in range(5):
+            a = math.tau * k / 5 + 0.5
+            hull('drewno_j' if k % 2 else 'kora_s', [(0.6 + 2.0 * math.cos(a + q), 0.5 + 2.0 * math.sin(a + q), 16.2) for q in (-0.5, 0.5)] + [(0.6 + 1.2 * math.cos(a), 0.5 + 1.2 * math.sin(a), 16.0), (0.6 + 2.0 * math.cos(a), 0.5 + 2.0 * math.sin(a), 19.0 + 1.6 * (k % 3))])
+        for k in range(7):
+            a = -math.pi / 2 + 0.75 + (math.tau - 1.5) * k / 6
+            vine('kora2', [(3.0 * math.cos(a), 3.0 * math.sin(a), 2.4), (4.6 * math.cos(a), 4.6 * math.sin(a), 0.8), (6.2 * math.cos(a + 0.2), 6.2 * math.sin(a + 0.2), -0.4)], 0.9, 0.3, 5, 1)
+        gouges(0.1, 0.2, 3.3, 10.6, math.radians(180), 1, 4, 3.6)
+        gouges(0.1, 0.2, 3.35, 9.4, math.radians(338), 1, 4, 3.2)
+        limb('prochno2', (-3.0, -0.3, 12.0), (3.0, -0.2, 11.8), 0.8, 0.9, 6)
+        limb('prochno', (-0.2, -1.6, 11.6), (0.1, 2.9, 12.6), 0.7, 0.8, 6)
+        G = 'miod'
+        for i, (cx, cy, cz, w, h) in enumerate(((-1.15, -1.0, 11.2, 1.9, 5.6), (1.05, -1.25, 11.2, 2.0, 6.4), (0.0, 0.5, 12.0, 3.0, 7.4))):
+            with place((cx, cy, cz), rz=0.12 * (i - 1)):
+                comb(w, h, 40 + i, both=False)
+        for cx, cz, L in ((-0.95, 2.6, 1.5), (0.15, 2.7, 2.3), (1.1, 2.5, 1.2)):
+            hull('miod', [(cx + sx * 0.22, -3.15 - e - 0.62 * t, cz - t * L) for t, q in ((0, 1), (1, 1)) for sx in (-1, 1) for e in (0, 0.24)] + [(cx, -4.5, cz - L - 0.3)])
+        vine('miod', [(-0.92, -1.05, 6.2), (-0.93, -1.6, 4.2), (-0.95, -2.6, 3.0), (-0.95, -3.3, 2.45)], 0.16, 0.24, 5, 2)      # honey still running from the comb over the lip
+        hull('miod', [(0.2 + q * 2.0 * math.cos(a), -5.6 + q * 1.25 * math.sin(a), z) for a in [i * math.tau / 9 for i in range(9)] for q, z in ((1.0, 0.05), (0.86, 0.32))])
+        for i, (cx, cy, rz, tilt) in enumerate(((-3.0, -6.0, 0.8, 1.35), (3.2, -6.4, -0.5, 1.25), (0.8, -7.6, 2.2, 1.4))):
+            with place((cx, cy, 0.95), rz=rz, rx=tilt):
+                comb(2.0 - 0.3 * i, 2.1, 50 + i, both=True)
+    LIGHTS.append(((x + 1.4, y - 4.0, 7.0), 350, (1.0, 0.70, 0.30)))
 
 
 def small():
     global G
     G = 'pnie'
-    clawed(-14.5, -51.0, 17, 1.6, -0.6, 111)
-    clawed(16.0, -53.5, 14, 1.4, -2.4, 112)
-    clawed(20.0, -7.0, 13, 1.3, -2.7, 113, post=True)
-    clawed(-23.0, -24.0, 11, 1.2, 0.2, 114, post=True)
-    clawed(18.0, 1.5, 9, 1.1, -2.2, 115, post=True)
+    clawed(-14.5, -51.0, 17, 1.6, -0.9, 111)
+    clawed(16.0, -53.5, 14, 1.4, -2.2, 112)
+    clawed(13.6, -9.5, 12, 1.3, -2.0, 113, post=True)
+    clawed(-22.6, -32.5, 11, 1.2, -0.9, 114, post=True)
+    clawed(15.6, 17.0, 10, 1.15, -2.0, 115, post=True)
     clawed(37.5, 5.0, 12, 1.3, -2.6, 116)
-    # logs on the floor
-    for (a, b_, r0, r1) in (((21, -30, 1.1), (15.5, -13.5, 0.9), 1.3, 1.0), ((-23.5, 12, 1.0), (-19.5, 25, 0.9), 1.2, 0.9)):
-        limb('kora', a, b_, r0, r1, 8)
-        d = (Vector(b_) - Vector(a)).normalized()
-        limb('drewno_j', Vector(b_) - d * 0.05, Vector(b_) + d * 0.1, r1 * 0.85, r1 * 0.8, 8)
-        limb('drewno_j', Vector(a) + d * 0.05, Vector(a) - d * 0.1, r0 * 0.85, r0 * 0.8, 8)
-        for t in (0.3, 0.68):
-            c = Vector(a) + (Vector(b_) - Vector(a)) * t + Vector((0, 0, r0 * 0.8))
-            rock('mech2', c, (1.3, 1.6, 0.5), int(t * 100) + 3, 9)
+    a, b_ = Vector((15.6, -14.6, 0.75)), Vector((26.4, -10.6, 0.95))      # a stem over the brook
+    limb('kora', a, b_, 1.0, 0.8, 8)
+    d = (b_ - a).normalized()
+    limb('drewno_j', b_ - d * 0.05, b_ + d * 0.12, 0.66, 0.6, 8)
+    limb('drewno_j', a + d * 0.05, a - d * 0.12, 0.85, 0.8, 8)
+    for t in (0.3, 0.66):
+        rock('mech2', a + (b_ - a) * t + Vector((0, 0, 0.75)), (1.2, 0.9, 0.35), int(t * 100) + 3, 9)
+    bee_tree()
     G = 'legowiska'
     bed_heap((DEN_A[0] + 0.5, DEN_A[1], 0), 4.2, 811)
     bed_heap((DEN_B[0] - 0.2, DEN_B[1], 8.0), 4.0, 812)
-    bed_heap((DEN_C[0], DEN_C[1], 4.0), 3.6, 813)
-    bed_heap((18.5, 21.0, ground_z(18.5, 21) - 0.1), 3.8, 814)
+    rr = random.Random(88)
+    for i in range(110):          # autumn leaves blown into drifts
+        cx, cy, q = ((-12, -10, 9), (8, 45, 8), (-22, -22, 5), (14, 28, 7), (-10, 38, 5), (12, -46, 6), (-15, -44, 5), (0, 8, 12))[i % 8]
+        x, y = cx + rr.gauss(0, q * 0.5), cy + rr.gauss(0, q * 0.4)
+        if bank_d(x, y) > -0.5 and y < 46 or brook_d(x, y) < 0.8 or log_d(x, y) < 9 or y > 60:
+            continue
+        s, a, z = rr.uniform(0.28, 0.5), rr.uniform(0, math.tau), stand_z(x, y) + 0.14
+        c, sn = math.cos(a) * s, math.sin(a) * s
+        face(('liscie3', 'liscie', 'liscie4')[i % 3], [(x + c, y + sn, z), (x - sn * 0.55, y + c * 0.55, z + 0.12), (x - c, y - sn, z + 0.02), (x + sn * 0.55, y - c * 0.55, z + 0.1)], (0, 0, 1))
     G = 'grzyby'
-    for i, (x, y, s, L) in enumerate(((-26.0, 3.5, 1.7, 130), (-25.5, -17.5, 1.4, 90), (-20.5, 18.5, 1.8, 130), (3.5, 6.0, 1.5, 110), (29.5, -12.5, 1.4, 90), (21.5, 31.0, 2.1, 150), (-7.5, 40.5, 1.9, 130),
-                                      (24.0, -21.5, 1.5, 100), (-17.5, -48.0, 1.3, 70), (-13.5, 47.5, 1.5, 0), (38.0, 14.0, 1.5, 70), (-45.0, -13.5, 1.5, 80), (12.0, 17.0, 1.3, 60), (35.5, -35.5, 1.2, 60), (-44, 14.5, 1.4, 60), (26.5, 3.5, 1.3, 0))):
+    for i, (x, y, s, L) in enumerate(((-25.6, -13.0, 0.9, 60), (-3.4, 14.0, 0.95, 90), (13.0, 2.2, 0.7, 0), (25.8, 31.0, 1.0, 90), (-6.0, 41.0, 0.9, 80),
+                                      (-17.0, -47.4, 0.8, 50), (-45.0, -13.5, 0.9, 0), (24.5, -36.5, 0.8, 50))):
         shroom(x, y, ground_z(x, y), s, 1200 + i, 4, L)
-    for i, (s, w) in enumerate(((16, -3.8), (30, 4.4), (49, -3.6), (61, 3.4))):    # on the trunk's top
-        shroom(FT[0] + s * UX - w * UY, FT[1] + s * UY + w * UX, 28.6 - s * 0.02, 1.1, 1230 + i, 4, 50 if i % 2 == 0 else 0)
-    with place((FT[0], FT[1], 0), rz=PHI):       # by the den's mouth
-        for i, (xx, w, s) in enumerate(((-6.0, -16.0, 1.6), (-5.0, 16.4, 1.7), (3.0, 7.4, 1.2), (5.5, -6.9, 1.1))):
-            shroom(xx, w, 0.1, s, 1240 + i, 5, (120, 120, 90, 90)[i])
-    G = 'kosci'
-    ribs(-21.5, -14.0, 0.9, 1.1)
-    for i, (x, y, a, s) in enumerate(((-17.5, -8.0, 0.4, 1.2), (-21.0, -4.5, 1.5, 1.0), (6.0, -4.5, 2.3, 1.1), (-25.0, -9.5, 0.2, 1.0), (34.0, -23.5, 1.0, 1.0), (13.5, 24.5, 0.7, 1.1), (-15.5, 36.0, 2.0, 0.9))):
-        bone(x, y, a, s, 1300 + i)
-    deer_skull(8.5, -2.0, 0.1, 0.5, 1.15)
-    deer_skull(35.0, -26.5, 8.0, -1.2, 0.9)
+    G = 'osci'
+    for i, (x, y, a, s) in enumerate(((16.2, -26.4, 0.5, 1.05), (15.0, -19.4, 2.4, 0.9), (17.4, 5.2, -0.6, 1.1), (18.4, -31.6, 1.3, 0.95), (14.2, 40.6, 2.8, 1.0), (3.0, 50.8, 0.7, 0.9), (17.0, -23.2, -1.9, 0.8), (18.0, -29.0, 0.2, 1.0), (15.6, -24.6, 1.4, 1.0), (15.0, -28.4, -0.7, 0.9), (17.6, -21.4, 0.4, 1.0))):
+        fish(x, y, ground_z(x, y), a, s * 0.66, 1300 + i)
+    for i, (x, y, a, s) in enumerate(((13.2, 51.8, 0.4, 1.1), (2.4, 48.6, 1.9, 1.0), (-19.6, -9.4, 0.4, 0.9), (34.0, -23.5, 1.0, 1.0))):
+        bone(x, y, a, s, 1340 + i)
+    G = 'slady'
+    for i, (x, y, a) in enumerate(((-2.6, -60, 0.1), (0.4, -56.6, 0.0), (-2.4, -53.2, 0.05), (0.6, -49.8, -0.05), (-1.6, -46.4, 0.1), (1.0, -43.2, 0.15), (12.6, -31.0, -1.3), (14.8, -29.4, -1.2),
+                                   (1.2, 8.6, -0.3), (4.0, 11.6, -0.25), (3.4, 15.4, -0.2), (6.0, 18.6, -0.2), (5.2, 22.4, -0.1), (-9.0, -9.6, 0.5), (-11.0, -6.6, 0.25), (-1.0, 4.6, -0.4))):
+        paw(x, y, a, 0.85)
     G = 'jagody'
-    for i, (x, y, s) in enumerate(((-28.0, -26.5, 1.8), (23.5, -12.0, 1.9), (-25, 25.5, 2.0), (9.5, 45, 1.9), (-38, -19.5, 1.8), (40, 24.5, 1.9), (-46, 27, 1.7), (22.5, -48.5, 1.7))):
-        berry_bush(x, y, s, 1500 + i)
-    rr = random.Random(141)
-    for i in range(36):       # fallen cones and berries
-        if i < 12:
-            x, y = 16 + rr.uniform(-6, 6), 21 + rr.uniform(-6, 6)
-        else:
-            x, y = rr.uniform(-26, 27), rr.uniform(-46, 40)
-        if math.hypot(x - PLAZA[0], y - PLAZA[1]) < 12.5 or bank_d(x, y) > -1 or abs(x) < 6 and y < -30:
-            continue
-        z = ground_z(x, y)
-        if i % 4 == 3:
-            for q in range(3):
-                p = Vector((x + rr.uniform(-0.6, 0.6), y + rr.uniform(-0.6, 0.6), z + 0.2))
-                hull('jagoda' if q else 'jagoda2', [p + Vector(v) * 0.24 for v in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))])
-        else:
-            cone(x, y, z, rr.uniform(0, 6.28), rr.uniform(0.36, 0.52))
+    thicket([(-25.0, -22.6), (-23.6, -26.0), (-26.6, -26.2)], 2.3, 1500)
+    thicket([(24.8, 21.0), (24.6, 25.0), (22.2, 28.6)], 2.4, 1510)
+    thicket([(-9.8, 40.8), (-6.2, 23.6), (-7.4, 27.2)], 1.9, 1520)
+    thicket([(20.4, -46.4), (-46, 27), (40, 24.5)], 1.7, 1530, 9)
     G = 'runo'
+    rr = random.Random(141)
+    for i in range(34):                            # tufts of grass round the trodden plaza and by the water
+        a = math.tau * i / 34 + rr.uniform(-0.1, 0.1)
+        q = rr.uniform(12.5, 17.0)
+        x, y = PLAZA[0] + q * math.cos(a), PLAZA[1] + q * math.sin(a)
+        if abs(x) < 7 and y < -36 or brook_d(x, y) < 0.3 or bank_d(x, y) > -0.5 or abs(x - 1) < 5 and y > -20:
+            continue
+        for k in range(4):
+            b_ = rr.uniform(0, math.tau)
+            p = Vector((x + 0.35 * math.cos(b_), y + 0.35 * math.sin(b_), stand_z(x, y) - 0.05))
+            t = Vector((-math.sin(b_), math.cos(b_), 0)) * 0.13
+            hull(('paproc2', 'trawa2')[k % 2], [p - t, p + t, p + Vector((0.12 * math.cos(b_), 0.12 * math.sin(b_), 0)), p + Vector((0.5 * math.cos(b_), 0.5 * math.sin(b_), rr.uniform(0.7, 1.15)))])
     n = k = 0
-    while n < 80 and k < 6000:
+    while n < 72 and k < 6000:
         k += 1
-        x, y = rr.uniform(-60, 60), rr.uniform(-60, 58)
+        x, y = rr.uniform(-60, 60), rr.uniform(-62, 58)
         d = bank_d(x, y)
-        s, w = trunk_local(x, y)
-        if way_free(x, y, 3.2) or ramp_d(x, y) < 0.8 or edge_k(x, y) > 0.94 or (abs(w) < 11 and s > -9) or (d < 0 and d < -9 and n % 4):
+        if way_free(x, y, 3.2) or ramp_d(x, y) < 0.8 or edge_k(x, y) > 0.90 or log_d(x, y) < 9.6 or brook_d(x, y) < 1.4 or (d < 0 and d < -7 and n % 3):
             continue
-        if any(math.hypot(x - q[0], y - q[1]) < 9.5 for q in (DEN_A, DEN_B, DEN_C)):
+        if any(math.hypot(x - q[0], y - q[1]) < q[2] for q in ((*DEN_A[:2], 9.5), (*DEN_B[:2], 9.5), (*BEE, 5), (7.7, 37.1, 12.5), (8, 54, 14), (3, 8, 6.5))) or (d > -0.5 and d < 6 and not -45 < y < -34):
             continue
-        sl = max(abs(ground_z(x + 1, y) - ground_z(x - 1, y)), abs(ground_z(x, y + 1) - ground_z(x, y - 1)))
-        if sl > 2.2:
+        sl = max(abs(ground_z(x + 1.6, y) - ground_z(x - 1.6, y)), abs(ground_z(x, y + 1.6) - ground_z(x, y - 1.6)))
+        if sl > 2.0:
             continue
-        fern(x, y, rr.uniform(1.8, 3.0), 1600 + n)
+        fern(x, y, rr.uniform(1.6, 2.7), 1600 + n, z=stand_z(x, y) - 0.05)
         n += 1
-    for i, (s, w) in enumerate(((12, 4.2), (25, -4.2), (33, -4.5), (38, 4.3), (52, 4.0))):
-        fern(FT[0] + s * UX - w * UY, FT[1] + s * UY + w * UX, 1.7, 1800 + i, z=28.6 - s * 0.02)
 
 
 # ---------------------------------------------------------------- render-only context
@@ -1180,17 +1592,19 @@ def context_scene():
         x = -1500 + k * 270 + rr.uniform(-60, 60)
         y = 1300 + rr.uniform(-150, 150)
         cyl('c_far' if k % 2 else 'c_far2', (x, y, -5), rr.uniform(230, 320), rr.uniform(260, 400), 6, 0.0, (0, 0, k * 0.4))
-    for (fx, fy, frz) in ((3.0, -47.0, 0.1),):
-        with place((fx, fy, ground_z(fx, fy)), rz=frz):
+    for (fx, fy, frz) in (() if '--pv' in argv else ((2.4, -50.0, 0.1), (3.6, 32.0, 0.0), (7.5, -21.0, 0.6))):
+        with place((fx, fy, ground_z(fx, fy)), rz=frz), scaled(1 / 1.7):      # a player, 5 studs tall in the game's scale
             boxr('c_man', -0.55, -0.05, -0.3, 0.3, 0, 2.2)
             boxr('c_man', 0.05, 0.55, -0.3, 0.3, 0, 2.2)
             boxr('c_man', -0.65, 0.65, -0.38, 0.38, 2.2, 4.0)
             boxr('c_man', -1.0, -0.68, -0.3, 0.3, 2.0, 3.9)
             boxr('c_man', 0.68, 1.0, -0.3, 0.3, 2.0, 3.9)
             box('c_man', (0, 0, 4.5), (0.8, 0.8, 1.0))
-    bear(-3.0, -17.0, -0.5, 1.3)
-    bear(12.0, -23.0, -0.9, 1.25)
-    bear(33.5, -16.0, -1.0, 1.25)
+    if '--pv' not in argv:
+        bear(-6.5, -10.5, -0.2, 0.95)
+        bear(14.4, -21.5, 1.9, 0.9)
+        bear(33.5, -16.0, -1.0, 0.9)
+
 
 
 HAZE = '#6F90A6'
@@ -1236,7 +1650,7 @@ def add_mist():
                     L.new(v, n.inputs[i])
             return n.outputs[0]
         low = mth('EXPONENT', mth('MULTIPLY', mth('MAXIMUM', sep.outputs['Z'], 0.0), -0.16))
-        dens = mth('ADD', mth('MULTIPLY', low, 0.0036), 0.0010)
+        dens = mth('ADD', mth('MULTIPLY', low, 0.0015), 0.0007)
         fac = mth('MINIMUM', mth('SUBTRACT', 1.0, mth('EXPONENT', mth('MULTIPLY', mth('MULTIPLY', cam.outputs['View Distance'], dens), -1.0))), 0.86)
         em = N.new('ShaderNodeEmission')
         em.name = 'haze'
@@ -1329,8 +1743,6 @@ def setup_world():
     bg.inputs['Strength'].default_value = 1.6
 
 
-
-
 def render_all():
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
@@ -1346,7 +1758,17 @@ def render_all():
     sc.view_settings.look = 'AgX - Medium High Contrast'
     sc.view_settings.exposure = float(arg('--exposure', '1.0'))
     setup_world()
-    for name, e, col, rot in (('sun', 3.6, (1.0, 0.74, 0.52), (41, 0, 2)), ('fill', 1.5, (0.52, 0.70, 1.0), (50, 0, -58))):
+    suns = (('sun', 3.6, (1.0, 0.74, 0.52), (41, 0, 2)), ('fill', 1.5, (0.52, 0.70, 1.0), (50, 0, -58)))
+    if '--pv' in argv:                         # the light of tools/swiat/podglad_gracza.py
+        nt = sc.world.node_tree
+        nt.nodes.clear()
+        bg = nt.nodes.new('ShaderNodeBackground')
+        nt.links.new(bg.outputs[0], nt.nodes.new('ShaderNodeOutputWorld').inputs[0])
+        bg.inputs[0].default_value, bg.inputs[1].default_value = (0.42, 0.55, 0.78, 1), 0.75
+        sc.view_settings.exposure = 0.3
+        suns = (('sun', 3.2, (1, 0.86, 0.68), (50, 0, -40)),)
+        LIGHTS.clear()
+    for name, e, col, rot in suns:
         L = bpy.data.lights.new(name, 'SUN')
         L.energy, L.color, L.angle = e, col, 0.05
         o = bpy.data.objects.new(name, L)
@@ -1362,10 +1784,10 @@ def render_all():
     sc.collection.objects.link(cam)
     sc.camera = cam
     shots = [
-        ((46.0, -84.0, 78.0), (4.0, 14.0, 14.0), 24, 'PERSP'),      # (1) hero 3/4 from the front left
-        ((6.0, -112.0, 46.0), (4.0, 14.0, 22.0), 26, 'PERSP'),      # (2) from the front right, the trunk across the gully
-        ((-21.0, -21.5, 7.0), (-8.5, 11.0, 14.0), 16, 'PERSP'),       # (3) the plaza: the main den under the root plate
-        ((1.5, -76.0, 5.6), (-1.0, 0.0, 17.0), 19, 'PERSP'),          # (4) player eye on the approach road
+        ((1.0, -70.0, 9.0), (-1.0, 0.0, 9.5), 23, 'PERSP'),           # (1) the road view: the way in
+        ((3.5, -36.0, 7.5), (-5.0, 10.0, 6.5), 19, 'PERSP'),          # (2) inside: the plaza, the hollow trunk, the bee tree
+        ((4.0, 17.0, 6.6), (8.0, 54.0, 7.4), 21, 'PERSP'),            # (3) the Elite's lair
+        ((6.0, -118.0, 104.0), (2.0, -1.0, 4.0), 32, 'PERSP'),        # (4) from above
         ((0.0, 0.0, 300.0), (0.0, 0.0001, 0.0), 0, 'ORTHO'),          # (5) top-down check: --shots 5 --out <dir>, not committed
     ]
     if arg('--dbg'):     # scratch close-up: --dbg x,y,z,tx,ty,tz,lens several with ';' (<ver>_dbgN.png)
@@ -1394,6 +1816,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     ground()
     rocks()
+    brook()
     fallen()
     trees()
     seat()
@@ -1434,7 +1857,11 @@ def main():
                 for o in (-2, 0, 2):
                     pts.append((a[0] + (b_[0] - a[0]) * t - (b_[1] - a[1]) / L * o, a[1] + (b_[1] - a[1]) * t + (b_[0] - a[0]) / L * o, a[2] + (b_[2] - a[2]) * t))
         probe('ramp %d' % i, pts, 7.5, 1.3)
-    probe('trunk top', [(FT[0] + s * UX - w * UY, FT[1] + s * UY + w * UX, 29.1 - (s - 9) * 0.027) for s in range(8, 66, 2) for w in (-1.5, 0, 1.5)], 7.5, 1.2)
+    probe('elite', [(7.7 + r * math.cos(a), 37.1 + r * math.sin(a), 0) for r in (0, 3, 6, 9, 10.6) for a in [i * math.tau / 24 for i in range(24)]], 9.0, 0.35)
+    probe('lair', [(x, y, 0.3) for x in (3, 5, 8, 11, 13) for y in (48, 50)], 8.0, 0.7)
+    probe('plaza to elite', [(-1 + 7 * t + o, -13 + 40 * t, 0) for t in [k / 14 for k in range(15)] for o in (-6, -3, 0, 3, 6)], 9.0, 0.35)
+    dl = (Vector(LOG[1]) - Vector(LOG[0])).normalized()
+    probe('through the log', [(LOG[0][0] + dl.x * s + dl.y * o, LOG[0][1] + dl.y * s - dl.x * o, 0.4) for s in (2, 6, 10, 20, 25, 29) for o in (-3.5, 0, 3.5)], 8.0, 0.7)
     for o in objs + [ref]:
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
@@ -1447,7 +1874,8 @@ def main():
         ctxc = bpy.data.collections.new('scena')
         sc.collection.children.link(ctxc)
         build_group('ctx', BM['ctx'], ctxc)
-        add_mist()
+        if '--pv' not in argv:
+            add_mist()
         render_all()
 
 

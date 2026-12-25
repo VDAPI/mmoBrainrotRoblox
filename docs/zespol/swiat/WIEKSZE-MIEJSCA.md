@@ -88,6 +88,9 @@ większe koło jest przycinane do 26. Nowej Elity II nie dodajemy: gatunek jest 
 Pomiar dotyczy środka ciała, więc wolne miejsce jest o ok. 0,9 studa większe. W drugim kole stoi Elita (Czarny
 Niedźwiedź). W Niedźwiedzim Jarze nie ma kryjówki Elity II, więc nic się nie przenosiło.
 
+Od v02 modelu (2026-12-25): największe koło 33,6, miejsce Elity 20,1 (pod gołym niebem, przed otwartym leżem), wejście 44, plac do
+elity 30. Ziemię niesie teren (`relief`), `fill` i `pads` są puste.
+
 ## Szepczące Łąki
 
 Koła zmierzone środkiem ciała, największe / drugie; „elita” to zmierzone koło jej miejsca.
@@ -95,7 +98,7 @@ Koła zmierzone środkiem ciała, największe / drugie; „elita” to zmierzone
 | miejsce | skala | koła przed | koła po | elita |
 | --- | --- | --- | --- | --- |
 | `bandit_camp` | 1,55 | 17,0 / 16,1 | 25,0 / 24,1 | Elita (Bandyta) na ogrodzonym dziedzińcu z lewej od bramy (model v03), 21,0 |
-| `goblin_camp` | 1,5 | 21,6 / 15,0 | 33,2 / 18,8 | Elita (Goblin Zwiadowca) przed tronem wodza, 20,1 |
+| `goblin_camp` | 1,5 | 21,6 / 15,0 | 25,1 / 19,1 (v03) | Elita (Goblin Zwiadowca) w ogrodzonym kręgu przed tronem herszta (model v03), 19,1 |
 | `old_oakwood` | 1,25 | 24,7 / 15,0 | 30,8 / 18,4 | Elita II, `meadows_poacherspen`, na polanie, 25,6 |
 | `rabbit_glade` | 1,2 | 25,3 / 16,0 | 30,4 / 18,4 | Elita (Wilk) między ogrodem a wzgórzem, 18,4 |
 | `toad_mire` | 1,15 | 24,4 / 17,0 | 27,5 / 19,4 | Elita II, `meadows_snarecamp`, na łące obok wejścia, 19,4 |
@@ -179,7 +182,7 @@ siedziby dają budowle generatora. `world_audit` i `world_room` mierzą teraz ta
 | --- | --- | --- | --- | --- | --- |
 | `misty_crossroads` | 1 | 17,5 / 16,5 (na drogach) | 30,0 / 21,1 | 15 → 32 | 42 |
 | `witch_hut` | 1 → 1,4 | 12,4 / 10,0 | sucho 25,2 / 19,0 (z płycizną 40,2 / 21,9) | 25 → 78 (z płycizną) | 41 |
-| `haunted_ruins` | 1,1 → 1,45 | 26,0 / 19,1 | 32,6 / 23,4 | 10 → 14 | 30 → 36 |
+| `haunted_ruins` | 1,1 → 1,45 | 26,0 / 19,1 | 31,4 / 22,6 (v02) | 10 → 14 | 30 → 28 (v02) |
 
 - **Rozstaj:** plac kultu za tarasem z kamiennym kręgiem, na wschód od niecki, 20 studów od drogi głównej. Głazy z runami,
   sztandary, ołtarz i namioty stawia `DuskwoodGen/Crossroads`. Niecka, drogi, Jorund i strażniczka zostają na miejscu.
@@ -205,14 +208,16 @@ Kolumny (w studach kwadratowych): `rowno` podłoga modelu na równi z terenem (m
   `sink` (−0,06…−0,2) podnosi model ponad ziemię.
 - **`relief`** (`tools/kit/world_models.py`): teren 0,35 pod własnym gruntem modelu zamiast dziesiątek padów. `skirt` ciągnie
   ziemię poza krawędź arkusza, `cap` ogranicza wysokość (skarpy), `bed` głębokość (stawy). Opis: `ground_relief`.
+- **`relief` z `art`** (2026-12-25, `latarnia-cypla`): model bez własnej murawy; wysokości daje `gz(x, y)` jego `build.py`, tylko tam, gdzie
+  `has_ground(x, y)`. Trawa terenu dochodzi wtedy do ścian i skał, bez szwu.
 - **`over = true`** w padzie: rysowany po reliefie i tylko tam, gdzie jest wyższy (wydma na piasku modelu, trawa na krawędzi).
 - **`water`** w dziurze (`holes`): dziura napełniona wodą do tej wysokości nad podstawą (niecka pod wodospadem niedźwiedzi).
 - Przy drodze przejścia (`walk`) pad nie może podnieść ziemi: robią to `levels` w `Data/Terrain/Passes` (brzegi brodu).
 
 ## Ozdoby siedzib (2026-12-24)
 
-Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 27 siedzib
-i łąka za Bramą Kupiecką, 88 elementów (farma na Łąkach ma od v02 własne). Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
+Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 24 siedziby
+i łąka za Bramą Kupiecką, 80 elementów (farma na Łąkach, Serce Puszczy, Nawiedzone Ruiny i Latarnia na Cyplu mają własne). Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
 
 - Punkt `at` jest w studach świata w układzie miejsca (ten sam, który drukuje `world_audit dump=`), bez względu na jego `scale`.
   Elementy jadą i obracają się razem z miejscem, stoją w swoim rozmiarze, wczytują się i znikają jak reszta (`persistent = false`).

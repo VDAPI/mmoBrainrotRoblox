@@ -13,20 +13,9 @@ local DRESSING: { Dressing } = {
 		place = "bandit_camp",
 		set = "wild",
 		pieces = {
-			{ piece = "palisada", at = { 95, 27 }, yaw = 95 },
 			{ piece = "lup", at = { -41, 33.5 }, yaw = 20 },
 			{ piece = "stol", at = { -6.5, -13 }, yaw = 70 },
 			{ piece = "towary", at = { 68.5, -18.5 }, yaw = 195 },
-		},
-	},
-	{
-		place = "goblin_camp",
-		set = "wild",
-		pieces = {
-			{ piece = "palisada", at = { -51.3, -37.5 }, yaw = 90 },
-			{ piece = "kosci", at = { 12.3, -56.6 }, yaw = 235 },
-			{ piece = "stol", at = { -28.4, -8.7 }, yaw = 25 },
-			{ piece = "drzewo", at = { 44.4, 2.1 }, yaw = 290 },
 		},
 	},
 	{
@@ -76,16 +65,6 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "haunted_ruins",
-		set = "wild",
-		pieces = {
-			{ piece = "drzewo", at = { -71.3, -11.3 }, yaw = 55 },
-			{ piece = "runa1", at = { -44.2, 2.2 }, yaw = 10 },
-			{ piece = "runa2", at = { 46.6, -63.9 }, yaw = 230 },
-			{ piece = "krag", at = { 39.1, -16.4 }, yaw = 330 },
-		},
-	},
-	{
 		place = "mill_village",
 		set = "wild",
 		pieces = {
@@ -101,16 +80,6 @@ local DRESSING: { Dressing } = {
 			{ piece = "drzewo", at = { -27.6, -12.9 }, yaw = 65 },
 			{ piece = "kosci", at = { 33, -35.1 }, yaw = 255 },
 			{ piece = "runa2", at = { -20.4, 14.9 }, yaw = 90 },
-		},
-	},
-	{
-		place = "bear_hollow",
-		set = "wild",
-		pieces = {
-			{ piece = "runa1", at = { -34.6, -56 }, yaw = 105 },
-			{ piece = "slup", at = { 33, 17.5 }, yaw = 0 },
-			{ piece = "kosci", at = { 33, 44.3 }, yaw = 0 },
-			{ piece = "drzewo", at = { -38.4, 0 }, yaw = 90 },
 		},
 	},
 	{
@@ -138,15 +107,6 @@ local DRESSING: { Dressing } = {
 			{ piece = "wywerna", at = { 105.4, -30 }, yaw = 270 },
 			{ piece = "kosci", at = { 78.1, -64.8 }, yaw = 195 },
 			{ piece = "runa2", at = { 53.1, -2.8 }, yaw = 30 },
-		},
-	},
-	{
-		place = "lava_forge",
-		set = "wild",
-		pieces = {
-			{ piece = "zarnik", at = { 55.7, -53.4 }, yaw = 255 },
-			{ piece = "zarzewie", at = { 66, -75.8 }, yaw = 230 },
-			{ piece = "bazalt", at = { 29.7, -2.1 }, yaw = 295 },
 		},
 	},
 	{
@@ -239,15 +199,6 @@ local DRESSING: { Dressing } = {
 			{ piece = "lodz", at = { -33.1, -66.4 }, yaw = 160 },
 			{ piece = "muszla", at = { -43.2, -14.3 }, yaw = 45 },
 			{ piece = "lup", at = { 75.6, -56.2 }, yaw = 235 },
-		},
-	},
-	{
-		place = "cape_lighthouse",
-		set = "wild",
-		pieces = {
-			{ piece = "lup", at = { 19, 5 }, yaw = 309 },
-			{ piece = "muszla", at = { 16.2, -13.5 }, yaw = 40 },
-			{ piece = "lodz", at = { -28.8, -41.9 }, yaw = 110 },
 		},
 	},
 	{

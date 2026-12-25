@@ -550,7 +550,7 @@ local motions: { [MotionName]: Motion } = {
 						rWrist = { 0, 0, 0 },
 						lShoulder = { 90, 28, 0 },
 						lElbow = { 0, 0, 0 },
-						lWrist = { -60, 0, 0 },
+						lWrist = { -90, 0, 0 },
 						waist = { 0, -28, 0 },
 					},
 					strike = {
@@ -558,7 +558,7 @@ local motions: { [MotionName]: Motion } = {
 						rElbow = { 150, 0, 0 },
 						lShoulder = { 95, 28, 0 },
 						lElbow = { 0, 0, 0 },
-						lWrist = { -60, 0, 0 },
+						lWrist = { -90, 0, 0 },
 						waist = { 0, -28, 0 },
 					},
 					follow = {
@@ -566,7 +566,7 @@ local motions: { [MotionName]: Motion } = {
 						rElbow = { 140, 0, 0 },
 						lShoulder = { 94, 28, 0 },
 						lElbow = { 0, 0, 0 },
-						lWrist = { -60, 0, 0 },
+						lWrist = { -90, 0, 0 },
 						waist = { 0, -28, 0 },
 					},
 				},
@@ -887,8 +887,8 @@ return table.freeze({
 		lShoulder = 180,
 		rElbow = 155,
 		lElbow = 155,
-		rWrist = 60,
-		lWrist = 60,
+		rWrist = 100, -- the weapon's angle; the hand itself bends less (Logic/HandFit, at most 60)
+		lWrist = 100,
 		waist = 35,
 	} :: { [Joint]: number }),
 	-- Seconds from the start of a basic attack until the blow lands / the shot leaves: the server waits this long

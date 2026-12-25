@@ -159,7 +159,7 @@ if VER >= 4:
     mat('stojak', 'Wood', '#86684A', 0.85)           # rack timber (lighter than the palisade)
     mat('zaciek', 'Slate', '#3B362F', 0.97)          # water stains down the stone
 if VER >= 5:
-    mat('dachowka', 'Slate', '#8A3E2C', 0.85)        # red tile roofs of the watchtowers (town's ordinary roofs)
+    mat('dachowka', 'Slate', '#4B3A35', 0.85)        # R38: brown roofs of the watchtowers, red only on the banners
 
 # ------------------------------------------------------------------------------------------------ accumulators
 GEO = {}        # material -> [verts, faces]

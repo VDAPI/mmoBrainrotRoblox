@@ -21,29 +21,18 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = game:GetService("ReplicatedStorage").Shared
 
-local AvatarBuild = require(Shared.Util.AvatarBuild)
-local BodyB = require(Shared.Util.BodyB)
-local BodyGroups = require(Shared.Data.BodyGroups)
 local Bosses = require(Shared.Data.Bosses)
-local CharacterLook = require(Shared.Logic.CharacterLook)
-local ClassLooks = require(Shared.Data.ClassLooks)
-local Config = require(Shared.Config)
-local CosmeticLook = require(Shared.Util.CosmeticLook)
 local FilmActorsLogic = require(Shared.Logic.FilmActors)
 local FilmShots = require(Shared.Data.FilmShots)
-local Items = require(Shared.Data.Items)
 local Locomotion = require(Shared.Data.Locomotion)
-local LookBuild = require(Shared.Util.LookBuild)
 local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
-local Rarities = require(Shared.Data.Rarities)
-local RigJoints = require(Shared.Util.RigJoints)
 local Rng = require(Shared.Logic.Rng)
 local SkillData = require(Shared.Data.Skills)
 local SkillMotions = require(Shared.Data.SkillMotions)
-local WeaponBuild = require(Shared.Util.WeaponBuild)
 
 local Context = require(script.Parent.Context)
+local FilmFigure = require(script.Parent.FilmFigure)
 
 local reply = Context.reply
 
@@ -100,15 +89,7 @@ function FilmActors.nearestBoss(at: Vector3): (any, any)
 	return best, bestEntity
 end
 
--- Building ----------------------------------------------------------------------------------------------------------
-
--- The best real model of a weapon type at the top tier (the nearest lower tier present), like the fame statues.
-local function weaponDef(weaponType: string): any
-	local ok, def = pcall(function()
-		return Items.get(`{weaponType}_{Items.generate.tierFor(Config.MaxLevel)}`)
-	end)
-	return if ok then def else nil
-end
+-- Building (Admin/FilmFigure makes the body) ----------------------------------------------------------------------
 
 local function folder(): Instance
 	local found = Workspace:FindFirstChild(FOLDER)
@@ -165,75 +146,31 @@ local function animate(humanoid: Humanoid)
 	end
 end
 
--- The figure of `class` (unparented), or nil when Roblox could not build the body. Yields.
+-- The actor of `class` (unparented), or nil when Roblox could not build the body. Yields.
 local function build(class: string, kit: FilmShots.ActorKit, leader: Player): Model?
-	local spec = CharacterLook.resolve({
-		classId = class,
-		look = table.clone(ClassLooks.DEFAULT_LOOK) :: any,
-		robloxAvatar = false,
+	local model = FilmFigure.build({
+		class = class,
+		name = kit.name,
+		weapon = kit.weapon,
+		offhand = kit.offhand,
+		fx = kit.fx,
 	})
-	local ok, built = pcall(function()
-		return Players:CreateHumanoidModelFromDescription(AvatarBuild.description(spec, nil), Enum.HumanoidRigType.R15)
-	end)
-	if not ok or not built then
-		Context.log:warn("film actor %s: no body (%s)", class, tostring(built))
+	local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+	if not model or not humanoid then
 		return nil
 	end
-	local model = built :: Model
-	AvatarBuild.solveJoints(model)
-	-- the held models of a player (EquipmentService): the type's best model, the rarity colour on its accents and the
-	-- light of a valuable rarity
-	local accent = Color3.fromHex(Rarities.get(Rarities.MYTHIC).hex)
-	local held = WeaponBuild.attach(model, kit.weapon, accent, "VaelthornWeapon", weaponDef(kit.weapon))
-	if held then
-		local light = Instance.new("PointLight")
-		light.Color = accent
-		light.Range = 6
-		light.Brightness = 1
-		light.Parent = held
-	end
-	if kit.offhand then
-		WeaponBuild.attach(model, kit.offhand, accent, "VaelthornOffhand", weaponDef(kit.offhand))
-	end
-	-- the class look over the body (after the off-hand: a quiver in hand hides the outfit's own), then the weapon effect
-	AvatarBuild.applyProcedural(model, spec)
-	CosmeticLook.applyWeapon(model, kit.fx)
-	LookBuild.stripScripts(model)
-	-- one rigid body the clips still move (NpcService.Figure): the avatar joints hold the limbs as loose bodies
-	RigJoints.motorize(model, Instance.new)
-	local humanoid = model:FindFirstChildOfClass("Humanoid")
-	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not humanoid or not root then
-		model:Destroy()
-		return nil
-	end
-	-- R10: a class outfit on body B stands on that body's legs (the joints are Motor6Ds now)
-	local hip = if BodyB.worn(model) then BodyB.hipHeight(model) else nil
-	if hip then
-		humanoid.HipHeight = hip
-	end
+	local root = model:FindFirstChild("HumanoidRootPart")
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = false
 			part.CanCollide = part == root
-			part.CanTouch = false
-			part.CanQuery = false -- never in the way of a click or a target ray
-			part.Massless = part ~= root
-			part.CollisionGroup = BodyGroups.COMPANIONS
 		end
 	end
-	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	humanoid.WalkSpeed = FilmShots.ACTOR_WALK
-	humanoid.BreakJointsOnDeath = false
-	humanoid.RequiresNeck = false
 	for _, state in OFF_STATES do
 		humanoid:SetStateEnabled(state, false)
 	end
 	model.Name = `FilmActor_{kit.name}`
-	model:SetAttribute("CharName", kit.name)
-	model:SetAttribute("Level", FilmShots.ACTOR_LEVEL)
-	model:SetAttribute("ClassId", class)
 	model:SetAttribute("FilmActorOf", leader.UserId)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	CollectionService:AddTag(model, FilmActors.TAG)

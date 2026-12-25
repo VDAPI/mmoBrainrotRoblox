@@ -71,7 +71,7 @@ atrybuty i światło jak klockom. Limit Roblox: 20 tys. trójkątów na MeshPart
    (przy `rojo serve` Rojo wstawi plik).
 5. `scripts\check.ps1` (test `artassets` sprawdza plik), Play: `/artcoverage`, `/weaponpreview sword1h 25`,
    `/weaponpreview shield`, `/weaponpreview unique_grimrok_cleaver`.
-6. Jeśli wszystkie tarcze stoją tyłem, a topory obuchem do góry: `WeaponLooks.IMPORT_YAW = 180`. Pojedynczy model źle
+6. `WeaponLooks.IMPORT_YAW` = 180, bo import obraca `.glb` o pół obrotu; tarcza z uchwytem na zewnątrz znaczy, że ten import tego nie zrobił. Pojedynczy model źle
    obrócony: wpis w `YAW` w `tools/weapons/prepare_glb.py`, kroki 1–4 jeszcze raz.
 7. Commit `assets/Weapons/Meadows.rbxm` (bez `.glb`).
 8. Ikony: wgraj w Asset Manager tylko atlasy z pustym id w `src/shared/Data/ItemIconSheets.luau`

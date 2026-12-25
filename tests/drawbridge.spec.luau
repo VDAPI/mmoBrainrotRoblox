@@ -130,7 +130,7 @@ describe("Drawbridges (miasto R21)", function()
 				local x1, z1 = toWorld(b, 0, z)
 				local h = TownTerrain.heightAt(x1, z1)
 				local mat = TownTerrain.materialAt(x1, z1, h, 0)
-				expect({ road.gate, z, mat } :: any).toEqual({ road.gate, z, "Ground" } :: any)
+				expect({ road.gate, z, mat } :: any).toEqual({ road.gate, z, "Cobblestone" } :: any) -- miasto R37: paved out of the gate
 			end
 			for _, w in WorldLayout.PROTO_WAYS do
 				if w.gate == road.gate then

@@ -2420,6 +2420,9 @@ local function onDamage(event: { [string]: any })
 		return
 	end
 	local isMe = model == player.Character
+	if isMe and model:GetAttribute("FilmHidden") == true then
+		return -- the owner's character is hidden in a film scene (FilmController): no "Immune" over an empty spot
+	end
 	local me = myEntityId()
 	local result = DamageText.format(event, me, nil, partyAllies())
 	local amount = result.amount

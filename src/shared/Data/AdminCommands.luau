@@ -324,7 +324,8 @@ cmd("world", "daytime", { str("hour"), enum("mode", { "hold" }, true) })
 -- 2026-12-10 promo recordings: the camera plays Data/FilmShots by itself (a shot or a set, then the start delay in
 -- seconds); also list, stop, crew [stop], actors [n|line|stop] (PROMO-AKTORZY: server-driven stand-ins for other
 -- players, Admin/FilmActors) and FilmController's own steps "prep <shot>" and "end" (Admin/Film)
-cmd("world", "film", { str("what"), str("arg", true) })
+-- 2026-12-25: a scene's number, "r" (again) or "next" (Data/FilmScenes); "set" / "go" are its own steps
+cmd("world", "film", { str("what"), str("arg", true), str("more", true) })
 cmd("world", "nodes", { enum("action", { "respawn", "count" }) })
 cmd("world", "fish", { enum("action", { "auto", "shoal" }) })
 cmd("world", "maps", {})

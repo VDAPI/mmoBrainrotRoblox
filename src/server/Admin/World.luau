@@ -28,6 +28,7 @@ local WorldBoss = require(Shared.Logic.WorldBoss)
 
 local Context = require(script.Parent.Context)
 local Film = require(script.Parent.Film)
+local FilmStage = require(script.Parent.FilmStage)
 
 local reply = Context.reply
 local withCharacter = Context.withCharacter
@@ -567,7 +568,7 @@ commands.daytime = function(player, args)
 	reply(player, "admin.daytime.ok", { hour = hour })
 end
 
--- /film <shot|set> [delay] | list | stop | crew [stop] | actors [n|line|stop] (promo recordings, 2026-12-10; Admin/Film, Data/FilmShots, client
+-- /film <scene number> | r | next | <shot|set> [delay] | list | stop | crew [stop] | actors [n|line|stop] (promo recordings, 2026-12-10; Admin/Film, Data/FilmShots, client
 -- FilmController): the camera plays ready shots by itself. "prep <shot>" and "end" are FilmController's own steps.
 commands.film = function(player, args)
 	local what = args[1]
@@ -583,6 +584,10 @@ commands.film = function(player, args)
 		return Film.Actors(player, args[2]) -- PROMO-AKTORZY: server-driven stand-ins for other players
 	elseif what == "prep" then
 		return Film.Prep(player, args[2])
+	elseif what == "set" then
+		return FilmStage.Set(player, args[2]) -- a film scene's own steps (client Film/Stage)
+	elseif what == "go" then
+		return FilmStage.Go(player, args[2], args[3])
 	elseif what == "end" then
 		Film.Finish(player)
 		return

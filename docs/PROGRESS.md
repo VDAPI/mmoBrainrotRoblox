@@ -246,6 +246,8 @@
   poprawkach 2026-12-11 (dystans, leczenie, lądowanie wokół bossa) nieuruchomiony.
   `/film actors` (2026-12-15, aktorzy sterowani przez serwer) nieuruchomiony: chodzenie figur, broń w dłoni, efekty
   `Preview` na bossie, emotki rzędu.
+  Sceny `/film 1`-`/film 15` (2026-12-25, `Data/FilmScenes`) nieuruchomione: kadry, chód i jazda figur, start bossów,
+  powrót postaci, płynność przy tłumie. Zasłoniętą kamerę zgłasza ostrzeżenie w konsoli klienta.
 - **Zasięg do ciała celu (2026-12-11):** umiejętności na cel, wiązki i obszarówki liczą do ciała (wielkie bossy):
   nieobejrzane w Studio Play (wojownik przy nogach Hrimvalda, stożek łowcy, linia przez Vaelgratha).
 - **Pierwsza godzina (2026-12-10):** złota strzałka po samouczku, „Fabuła od poz. X”, okno NPC wraca po przyjęciu /
@@ -610,7 +612,8 @@
   bossa między łapami).
 - **Jaskinie R04b** (2026-12-24): modele Zamarzniętej Twierdzy (ocena 100, potem poprawione koszary) czekają na import paczki (i skał z R01) oraz przegląd
   w Studio (tafla `Glass` przed Ścianą Poległych, płaskie bruki i kry 0,2–0,5 st. nad gruntem, górne krawędzie wnęk, kolizja z prostych brył).
-- **Jaskinie R06** (2026-12-24): 8 paczek (`CO-WGRAC-jaskinie-R06.txt`) czeka na ponowny import i przegląd w grze; obrazy map Nory, Kopca i Kryjówki do odświeżenia.
+- **Jaskinie R07** (2026-12-25): 6 paczek (`CO-WGRAC-jaskinie-R07.txt`) czeka na ponowny import i przegląd w grze. Omszała Grota: strona naprzeciw
+  wodospadu bez głównego widoku. Obrazy map Nory, Kopca i Kryjówki do odświeżenia.
 - **Jaskinie R05, R05b** (2026-12-24): paczki `mine`, `warren`, `smugglers` oraz sale `azgor`, `morvane`, `vaelgrath` zaimportowane, czekają
   na zrzuty z gry; minimapa Kopca i Kryjówki do odświeżenia. Otwarte: dziura w Kopalni 5, uwagi krytyka „na później” (WPISY).
 - **S134h:** jaskinie 1,35 × większe i jaśniejsze bez przeglądu w grze (ubiór na rozciągniętym planie: stałe punkty przez
@@ -692,7 +695,7 @@
   `/animlab sfx list`, `docs/SESJE.md` → S111; twórca Roblox nie ma takich dźwięków, biblioteka Pro Sound Effects to
   decyzja właściciela); muzyka `music = ""` w `Data/Maps`; kosmetyki (stroje, aury, ślady) to Party.
 - **Grafika (S52), czeka na właściciela**: Import 3D 121 modeli broni i `assets/Weapons/Meadows.rbxm` (lista w
-  `docs/ASSETS.md` → „Broń”); `IMPORT_YAW` niesprawdzony (jak Studio czyta osie `.glb`).
+  `docs/ASSETS.md` → „Broń”).
 - **Grafika (S52), kod**: potwory trzymają broń z brył (modele w `Anatomy/Weapons` nie podpięte); księgi stoją pochylone
   jak w pliku Tripo, kolby kusz `crossbow_1` i `_10` lekko ukośnie (oś z PCA, dłoń na kolbie przez `hold`).
 - **Walka**: zwykłe ataki potworów zaliczają się od razu (zamach tylko w wyglądzie, szczyt 0,03 s po zdarzeniu; gracze

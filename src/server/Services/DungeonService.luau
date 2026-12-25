@@ -1396,6 +1396,16 @@ function DungeonService.ForceStart(player: Player, bossId: string): boolean
 	return true
 end
 
+-- /film (Admin/FilmStage): the run `player` started for a scene ends without a win, a loss or a used attempt.
+function DungeonService.ForceStop(player: Player)
+	for _, run in runs do
+		if run.leader == player then
+			finish(run)
+			return
+		end
+	end
+end
+
 -- S134f /readycheck skip: every asked member of the leader's pending check answers "yes" at once.
 function DungeonService.ReadySkip(player: Player): boolean
 	for region, pending in checks do

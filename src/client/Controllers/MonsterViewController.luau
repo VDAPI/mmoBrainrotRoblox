@@ -1006,7 +1006,7 @@ function MonsterViewController.Start()
 		end
 	end)
 	task.spawn(function()
-		local folder = Workspace:WaitForChild("Monsters", 60)
+		local folder = Workspace:WaitForChild("Monsters", Config.FolderWait)
 		if not folder then
 			return
 		end

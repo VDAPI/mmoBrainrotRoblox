@@ -62,6 +62,8 @@ local SkillVfx = require("../../../src/shared/Data/SkillVfx")
 local SkillPools = require("../../../src/shared/Data/SkillPools")
 local SkillGeom = require("../../../src/shared/Logic/SkillGeom")
 local AttackMotions = require("../../../src/shared/Data/AttackMotions")
+local HandFit = require("../../../src/shared/Logic/HandFit")
+local TwoHands = require("../../../src/shared/Logic/TwoHands")
 local WeaponLooks = require("../../../src/shared/Data/WeaponLooks")
 local VfxTextures = require("../../../src/shared/Data/VfxTextures")
 local EffectStack = require("../../../src/shared/Logic/EffectStack")
@@ -253,10 +255,17 @@ local function hold(f, kind, main)
 	table.insert(f.weapons, w)
 end
 
-local GRIP = { r = Vector3.new(0.96, -0.16, -0.01), l = Vector3.new(-0.96, -0.16, -0.01) }
+local GRIP = { r = Vector3.new(0.96, -0.29, -0.01), l = Vector3.new(-0.96, -0.29, -0.01) }
+
+local playing = {} -- [model] = { motion, start, loopUntil, frozenAt, line }
 
 local function place(f, pose)
 	f.root.CFrame = f.base
+	for _, w in f.weapons do
+		-- the hand round the handle as in the game (the class's skills say what the wrist angles point)
+		local own = if w.part then playing[f.model] else nil
+		pose = TwoHands.fit(pose, w.kind, nil, if own then own.line else nil)
+	end
 	local hips = f.base * CFrame.new(0, -ROOT_UP, 0)
 	local world = {}
 	for _, spec in PARTS do
@@ -269,7 +278,7 @@ local function place(f, pose)
 		f.parts[spec[1]].CFrame = base * CFrame.new(v3(spec[4]))
 	end
 	for _, w in f.weapons do
-		w.cf = world[if w.side == "l" then "LeftHand" else "RightHand"] * CFrame.new(GRIP[w.side])
+		w.cf = world[if w.side == "l" then "LeftHand" else "RightHand"] * CFrame.new(GRIP[w.side]) * CFrame.Angles(math.rad(WeaponLooks.MOUNTS[w.kind].fist or 0), 0, 0)
 		if w.part then
 			w.part.CFrame = w.cf
 		end
@@ -278,7 +287,6 @@ end
 
 -- Animation (Controllers/AnimationController, Vfx/Library.weaponTrail ask for these) ----------------------------------
 
-local playing = {} -- [model] = { motion, start, loopUntil, frozenAt }
 local motionFile = nil
 if type(opt.motion) == "string" then
 	motionFile = require("../../../" .. string.gsub(opt.motion, "%.luau$", ""))
@@ -299,7 +307,7 @@ function AnimationController.Skill(model, skillId, loopUntil, ctx)
 			move = ctx and ctx.move,
 		})
 	end
-	playing[model] = { motion = motion, start = M.now, loopUntil = loopUntil }
+	playing[model] = { motion = motion, start = M.now, loopUntil = loopUntil, line = HandFit.skillLine((SkillData.get(skillId) or {}).class) }
 	return motion
 end
 function AnimationController.StopSkill(model)

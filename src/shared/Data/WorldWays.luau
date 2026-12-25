@@ -124,7 +124,9 @@ local WorldWays: { Way } = {
 		},
 		half = 16,
 		-- from Duskwood's canyon mouth to the slot's
-		blend = { 0.12, 0.88 },
+		-- 2026-12-25 (a frame of the game: the ford lost in the fog): the sky changes, in the fog peak, in the canyon
+		-- before the Burnt Ford (progress 0.47), which stands in Ashen's own clear air
+		blend = { 0.1, 0.46 },
 	},
 	{
 		-- S2: Ashen's north side -> Popielne Schody (ash stairs climbing to the snow) -> Frostpeak's south side (Ashen z
@@ -221,7 +223,9 @@ local WorldWays: { Way } = {
 			{ 40, -3782 },
 		},
 		half = 8,
-		blend = { 0.3, 0.8 },
+		-- 2026-12-25 (a frame of the game: the gorge unreadable in the dark): Frostpeak's bright air from the Giants'
+		-- Statues (progress 0.57) on; the sky changes in the canyon below them
+		blend = { 0.18, 0.55 },
 	},
 	{
 		-- S5 (PLAN §1 pass 2, §12 shortcuts are harder): Ścieżka Przemytników, the smugglers' path from the Meadows' north-west

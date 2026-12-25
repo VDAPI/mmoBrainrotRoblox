@@ -10,6 +10,8 @@
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Kit = require(ReplicatedStorage.Shared.Data.Kit)
@@ -23,6 +25,8 @@ local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 
 local KitAssets = {}
 
+-- 2026-12-25 (lagi): the folder of ServerStorage with the models the players do not download (server World/ServerOnly)
+KitAssets.SERVER_KIT = "ServerKit"
 KitAssets.FX_TAG = "TownFx" -- the tag of every piece with a client behaviour (Util/BlueprintBuild, TownFxController)
 
 export type Slot = {
@@ -146,8 +150,9 @@ function KitAssets.paintNamed(
 			end
 			d.Color = color
 		end
-		if city and material == "Neon" and KitPaint.pane(base) then
-			d:SetAttribute("Fx", "pane")
+		local glass = if KitPaint.pane(base) then "pane" elseif KitPaint.stained(base) then "stained" else nil
+		if city and material == "Neon" and glass then
+			d:SetAttribute("Fx", glass)
 			CollectionService:AddTag(d, KitAssets.FX_TAG)
 		end
 		local t = transparent and transparent[base]
@@ -196,9 +201,15 @@ local function prepare(name: string): Template?
 	elseif cached then
 		return cached :: Template
 	end
-	local root = folder()
-	local sub = root and root:FindFirstChild((string.split(name, "_"))[1])
-	local source = sub and sub:FindFirstChild(name)
+	local prefix = (string.split(name, "_"))[1]
+	local kept = if RunService:IsServer() then ServerStorage:FindFirstChild(KitAssets.SERVER_KIT) else nil
+	local keptSub = kept and kept:FindFirstChild(prefix)
+	local source = keptSub and keptSub:FindFirstChild(name)
+	if not source then
+		local root = folder()
+		local sub = root and root:FindFirstChild(prefix)
+		source = sub and sub:FindFirstChild(name)
+	end
 	if not source or not (source:IsA("Model") or source:IsA("BasePart")) then
 		templates[name] = false
 		if not warned[name] then
