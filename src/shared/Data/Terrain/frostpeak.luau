@@ -151,25 +151,28 @@ local lifts: { Types.Lift } = {
 -- moods { x, z, r, height, width } (Logic/MapRim Config).
 local rim = {
 	seed = 47,
+	half = 992, -- (the outline runs out into Szronowa Dzicz; the square stays)
 	outline = {
-		-- west, from the south: the valley wall rises into high snowy mountains
+		-- west, from the south: the wall over the pass from the Duskwood rises into high snowy mountains
 		{ -880, 860 },
 		{ -860, 740 },
 		{ -850, 620 },
-		{ -835, 500 },
-		{ -845, 380 },
-		{ -862, 280 },
-		{ -805, 222 },
-		{ -764, 200 },
-		{ -756, 80 },
-		{ -766, -60 },
-		{ -812, -140 },
+		{ -852, 530 },
+		-- 2026-12-25: open onto the Frost Peaks' land Szronowa Dzicz (Data/Lands/rimewilds) between that wall and the little
+		-- glacier's mountains: the outline runs out past the square's edge (x -992), and where it crosses it both grounds
+		-- have the same points and no noise, so their walls meet
+		{ -928, 470 },
+		{ -992, 470 },
+		{ -1056, 470 },
+		{ -1126, 470 },
+		{ -1126, -600 },
+		{ -1056, -600 },
+		{ -992, -600 },
+		{ -928, -600 },
 		-- NW: the mountains step in round the little glacier
-		{ -800, -262 },
-		{ -764, -380 },
-		{ -726, -480 },
-		{ -708, -580 },
-		{ -716, -680 },
+		{ -826, -622 },
+		{ -752, -664 },
+		{ -712, -716 },
 		{ -660, -770 },
 		{ -560, -800 },
 		{ -460, -832 },
@@ -241,18 +244,12 @@ local rim = {
 		{ -770, 880 },
 	},
 	canyons = {
-		-- to the Ashen Wastes: a broad glacier-carved pass
-		{ half = 18, pts = { { -728, 6 }, { -790, 0 }, { -852, 4 }, { -918, 2 } } },
-		-- to the city: a narrower pass
-		{ half = 14, pts = { { -736, 140 }, { -790, 160 }, { -852, 158 }, { -918, 160 } } },
-		-- the two passes meet behind the Sentinel, a lone rock tower between them
-		{ half = 16, pts = { { -866, 0 }, { -864, 80 }, { -866, 160 } } },
 		-- the little glacier comes down its own valley
 		{ half = 44, pts = { { -646, -700 }, { -672, -780 }, { -700, -880 }, { -712, -940 } } },
 	},
 	calm = {
-		{ -904, 2, 90 },
-		{ -904, 160, 90 },
+		{ -992, 470, 110 },
+		{ -992, -600, 110 },
 		{ -300, -752, 70, 6 },
 		{ 300, -752, 70, 6 },
 		{ 752, 0, 70, 6 },

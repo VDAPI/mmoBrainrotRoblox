@@ -87,6 +87,18 @@ local LIST: { Land } = {
 		hz = 1024,
 		nameKey = "land.oldwood.name",
 	}),
+	-- 2026-12-25 (the larger Frost Peaks): Szronowa Dzicz, x -1816..-392, z -5244..-3260, the Frost Peaks' own land: its
+	-- east edge is the west edge of their square, open north of the walled pass from the Duskwood (Szlak Olbrzymów).
+	-- Zbocza Yeti, Skały Harpii, Lodowa Warownia, the hunters' camp on the road between them
+	table.freeze({
+		id = "rimewilds",
+		map = "frostpeak",
+		x = -1104,
+		z = -4252,
+		hx = 712,
+		hz = 992,
+		nameKey = "land.rimewilds.name",
+	}),
 }
 
 local Lands = {}

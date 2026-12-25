@@ -1,5 +1,6 @@
 --!strict
--- Yeti Slopes (74–80, fast EXP) (S47): snowy benches with steep steps and dark outcrops.
+-- Yeti Slopes (71–80, fast EXP) (S47): snowy benches with steep steps and dark outcrops; 2026-12-25 on the Frost Peaks'
+-- land in the west (Data/Lands/rimewilds; Logic/LandGenRimewilds calls `all` with its env and its burrows' points).
 --   * the Yeti's Den (the landmark): a niche under a rock overhang (a slab in the shell) with a bed of furs and
 --     branches, a heap of gnawed bones, an uprooted pine as a club, huge hand prints on the rock,
 --   * smaller burrows in the steps with steam from inside, heaps of throwing boulders, giant footprints,
@@ -64,9 +65,9 @@ local function yetiDen(env: Env.Env, out: { Build })
 end
 
 -- Small burrows in the benches' steps with a breath of steam, footprints and throwing stones.
-local function burrows(env: Env.Env, out: { Build })
+local function burrows(env: Env.Env, out: { Build }, points: { { number } })
 	local ctx = env.ctx
-	for i, p in { { -420, -470, 0 }, { -160, -470, 0 }, { -380, -606, 0 }, { -60, -606, 0 } } do
+	for i, p in points do
 		local x, z = p[1], p[2]
 		if Env.isClear(env, x, z, 4) then
 			Env.clear(env, x, z, 8)
@@ -149,9 +150,10 @@ local function avalanche(env: Env.Env, out: { Build })
 	table.insert(out, b)
 end
 
-function Slopes.all(env: Env.Env, out: { Build })
+-- `points`: the burrows { x, z }, each at the foot of a step (its back north).
+function Slopes.all(env: Env.Env, out: { Build }, points: { { number } })
 	yetiDen(env, out)
-	burrows(env, out)
+	burrows(env, out, points)
 	boulders(env, out)
 	avalanche(env, out)
 end
