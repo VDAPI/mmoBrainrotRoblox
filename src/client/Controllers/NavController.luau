@@ -40,8 +40,8 @@
 --   * A monster's hit (the character's HP drops) stops the walk too, with a short note.
 --   * The trail is warm lamp dust (#FFB35C, the cold-dusk look) on the next Config.Nav.ahead studs, gone behind the
 --     player, and a column of light over the final target.
--- Open world S3 (audit R01 nawigacja P3-P6, 2026-12-17; the one world is the only layout since 2026-12-17): a target on another map follows MapRoute.route from the character itself (every
--- Config.Nav.routeEvery s, and at once when a road bend is reached): the leg's goal is the route's next point, a road
+-- Open world S3 (audit R01 nawigacja P3-P6, 2026-12-17; the one world is the only layout since 2026-12-17): a target on another map follows MapRoute.route from the character itself
+-- (since 2026-12-25 every target does, see below): the leg's goal is the route's next point, a road
 -- bend or the way out, so the pathfinding and the walk go bend by bend along the road over the passes; the dust goes
 -- on past the path's end along the road's next bends (`roadTail`). The map change on a walked way neither stops nor
 -- delays the walk. UI/NavRoute gets the walk's time at the character's speed, the soft gate (a land behind a pass
@@ -49,6 +49,13 @@
 -- the bar's "Wagon" button walks to the wagoner of an unlocked outpost on this map (his own window does the rest;
 -- no new remote, the server's checks stay as they are), shown when the target's land has an unlocked outpost too and
 -- walk + ride + walk beats walking by Config.Nav.wagonGain seconds.
+-- 2026-12-25 (owner: "Go to should walk along the paths, not take shortcuts and block on everything; the path is left
+-- only when it has to be; a path some 2.5 times longer: take the shortcut"): every walk follows a plan, also inside one
+-- map: Logic/MapRoute.route over the world's streets, roads, bridges and passes (Logic/RoadNet, from the same data the
+-- ground is painted from). The plan is made once (in slices, no long frame) and walked bend by bend; a new one only for
+-- a new target, one that moved, or a character pushed far off it. The pathfinding only leads from bend to bend, so a
+-- cart or a fence on the road is walked round; a bend it cannot reach, or one the walk gets stuck before, is skipped
+-- for the next, and only then the walk asks for a new plan and at last gives up.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -73,11 +80,13 @@ local PathAgent = require(script.Parent.Parent.Util.PathAgent)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Portals = require(ReplicatedStorage.Shared.Data.Portals)
+local RoadNet = require(ReplicatedStorage.Shared.Logic.RoadNet)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
 local Wagon = require(ReplicatedStorage.Shared.Logic.Wagon)
 local WalkStall = require(ReplicatedStorage.Shared.Logic.WalkStall)
+local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldPos = require(script.Parent.Parent.UI.WorldPos)
 
 local NavController = {
@@ -96,6 +105,13 @@ local DUST = Color3.fromHex("#FFB35C") -- the trail's warm lamp light (audit R01
 local BEACON_HEIGHT = 60 -- studs of the column of light over the final target
 local BEACON_ALPHA = 0.55
 local BEACON_RANGE = 600 -- studs within which the column shows (about what the client streams)
+local SLICE = 0.003 -- seconds of a frame the plan's making takes at most
+local PLAN_OFF = 60 -- studs off the plan that ask for a new one
+local PLAN_MOVED = 12 -- studs a target moves before a new plan
+local PLAN_AGAIN = 3 -- seconds between two plans at least
+local LEG_MAX = 160 -- studs: straight stretches of road are walked in legs up to this long
+local TAIL_STEP = 20 -- studs between the ground heights of the dust past the leg
+local SKIPS = 3 -- bends in a row the walk may skip when stuck before it plans anew
 local RESUME_DELAY = 1 -- seconds after a map change before a walk through a portal goes on
 
 local scope = Fusion.scoped(Fusion)
@@ -139,12 +155,20 @@ local travelling: string? = nil -- the portal id asked to travel by itself (one 
 -- Open world S1 (Logic/MapRoute kind "way"): the map a walk is crossing into on a walked way. No portal there: the
 -- walk goes on past the switch point and the map change (RegionWatcherService) neither stops nor delays it.
 local wayTo: string? = nil
--- Open world S3: the route from the character (MapRoute.route), when and for what it was computed, the road's next
--- bends after the leg's goal (dust only), the target a level warning was shown for.
+-- The plan (MapRoute.route, straight stretches joined): its first point is behind the character, the second the leg
+-- walked now. For what it was made (`routeKey`, `routeGoal`), when, and whether one is being made (`planToken` drops it).
 local route: { MapRoute.Waypoint }? = nil
 local routeKey = ""
+local routeGoal = Vector3.zero
 local routeAt = -math.huge
+local planning = false
+local planToken = 0
+local barAt = -math.huge -- when the bar's extras were last counted
+local skipped = 0 -- bends skipped in a row, and whether a new plan was tried after them
+local replanned = false
+local targetWorld: Vector3? = nil -- the target itself when it stands in this world (the column of light)
 local roadTail: { Point } = {}
+local legPoint: MapRoute.Waypoint? = nil -- the plan's point the path was computed to
 local warnedKey = ""
 -- The story's suggestion (Suggest): whether the target now is one, its key, and the one the player closed.
 local suggested = false
@@ -336,10 +360,10 @@ local function placeMarkers(rootPosition: Vector3)
 			part.Transparency = 1
 		end
 	end
-	local goal = goalWorld
+	local goal = targetWorld
 	local column = beacon
 	if column then
-		if goal and finalGoal and flat(goal, rootPosition) <= BEACON_RANGE then
+		if goal and flat(goal, rootPosition) <= BEACON_RANGE then
 			local y = ground(goal.X, goal.Z, goal.Y) or goal.Y
 			column.CFrame = CFrame.new(goal.X, y + BEACON_HEIGHT / 2, goal.Z) * CFrame.Angles(0, 0, math.rad(90))
 			showBeacon(true)
@@ -380,6 +404,17 @@ local function resetPath()
 	showDebug()
 end
 
+-- Forgets the plan (and one being made).
+local function dropPlan()
+	planToken += 1
+	planning = false
+	route = nil
+	routeKey = ""
+	routeAt = -math.huge
+	skipped = 0
+	replanned = false
+end
+
 -- Stops walking (keeps the target). `quiet` = no movement reset (the player is moving themselves). Also forgets a
 -- walk waiting at a portal to go on on the next map (the player took over).
 function NavController.StopWalk(quiet: boolean?)
@@ -407,11 +442,11 @@ function NavController.Clear()
 	NavTarget.Distance:set(nil)
 	NavTarget.Via:set(nil)
 	NavRoute.clear()
-	route = nil
-	routeKey = ""
+	dropPlan()
 	goalKey = ""
 	goalWorld = nil
 	hinted = ""
+	targetWorld = nil
 	resetPath()
 	hideMarkers()
 end
@@ -422,8 +457,7 @@ function NavController.Guide(target: NavTarget.Target)
 	suggested = false
 	NavTarget.Target:set(target)
 	NavRoute.clear()
-	route = nil
-	routeKey = ""
+	dropPlan()
 	goalKey = ""
 	hinted = ""
 	lastCompute = -math.huge
@@ -474,7 +508,13 @@ end
 -- false when there is no way there.
 function NavController.Walk(target: NavTarget.Target): boolean
 	local here = currentMap()
-	if here and target.map ~= here and not target.follow and not MapRoute.path(here, target.map, isOpen) then
+	if
+		here
+		and target.map ~= here
+		and not target.follow
+		and not RoadNet.busy()
+		and not MapRoute.path(here, target.map, isOpen)
+	then
 		Toast.push(Text.now("nav.noRoute"), "warning", 4)
 		return false
 	end
@@ -577,6 +617,11 @@ local function recordRecompute()
 	end
 end
 
+-- The world place of a route's point (flat).
+local function worldOf(point: MapRoute.Waypoint): Vector3
+	return offsetOf(point.map) + Vector3.new(point.x, 0, point.z)
+end
+
 -- Computes the path from the character to `goal` (yields inside a task, guarded by `token`).
 local function compute(from: Vector3, goal: Vector3)
 	if computing then
@@ -607,6 +652,17 @@ local function compute(from: Vector3, goal: Vector3)
 		-- A partial goal may land in a hill or a lake: try a closer one before the straight line.
 		if not attempt(target) and isPartial and myToken == token then
 			attempt(from + (target - from) * 0.45)
+		end
+		-- A bend nothing leads to (a cart, a stall on it): straight on to the next one.
+		local list = route
+		if #raw < 2 and not finalGoal and myToken == token and list and list[3] and not list[2].exit then
+			local after = worldOf(list[3])
+			local bend = list[2]
+			if flat(from, after) <= NAV.pathRange and attempt(Vector3.new(after.X, goal.Y, after.Z)) then
+				if myToken == token and route == list and list[2] == bend then
+					table.remove(list, 2)
+				end
+			end
 		end
 		if myToken ~= token then
 			return
@@ -821,7 +877,17 @@ local function walkStep(r: BasePart, h: Humanoid, goal: Vector3)
 			compute(r.Position, goal)
 		end
 	elseif action == "giveup" then
-		stuck("nav.stuck")
+		local list = route
+		WalkStall.reset(stall)
+		if list and #list > 2 and not list[2].exit and skipped < SKIPS then
+			skipped += 1
+			table.remove(list, 2)
+		elseif not replanned then
+			dropPlan()
+			replanned = true
+		else
+			stuck("nav.stuck")
+		end
 	end
 end
 
@@ -875,53 +941,182 @@ local function wagonOffer(
 	return { npc = start.npc, seconds = seconds, walk = walk }
 end
 
--- Open world S3: the route from the character to a target on another map, recomputed every Config.Nav.routeEvery s,
--- for a new target or map, and at once when `reached` (the leg's road bend is behind). Also the bar's extras.
-local function worldRoute(mapId: string, r: BasePart, h: Humanoid, target: NavTarget.Target, reached: boolean)
-	local key = `{mapId}>{targetKey(target)}`
-	local now = os.clock()
-	if key == routeKey and route and not reached and now - routeAt < NAV.routeEvery then
-		return
+-- Points in a straight line are one leg (up to LEG_MAX studs); ways out and their landings stay.
+local function legs(list: { MapRoute.Waypoint }): { MapRoute.Waypoint }
+	local out = { list[1] }
+	for i = 2, #list - 1 do
+		local before, point, after = out[#out], list[i], list[i + 1]
+		local keep = point.exit ~= nil or before.exit ~= nil or before.map ~= point.map or after.map ~= point.map
+		if not keep then
+			local a, p, b = worldOf(before), worldOf(point), worldOf(after)
+			local along = b - a
+			keep = along.Magnitude > LEG_MAX or along.Magnitude < 1 or (p - a):Cross(along.Unit).Magnitude > 2
+		end
+		if keep then
+			table.insert(out, point)
+		end
 	end
-	routeKey = key
-	routeAt = now
-	local offset = offsetOf(mapId)
-	local here = r.Position - offset
-	route = MapRoute.route(
-		{ map = mapId, x = here.X, z = here.Z },
-		{ map = target.map, x = target.x, z = target.z },
-		isOpen
-	)
-	local list = route
+	table.insert(out, list[#list])
+	return out
+end
+
+-- Lets a frame go by once SLICE seconds of it are used.
+local function slicer(): () -> ()
+	local since = os.clock()
+	return function()
+		if os.clock() - since > SLICE then
+			task.wait()
+			since = os.clock()
+		end
+	end
+end
+
+-- Makes the plan from the character to the target (the old one is walked until it is there).
+local function makePlan(key: string, from: MapRoute.Place, target: NavTarget.Target, goal: Vector3)
+	planning = true
+	planToken += 1
+	local mine = planToken
+	routeAt = os.clock()
+	task.spawn(function()
+		while RoadNet.busy() do
+			task.wait(0.1)
+		end
+		local level = tonumber(State.Get({ "character", "level" })) or 1
+		local ok, list =
+			pcall(MapRoute.route, from, { map = target.map, x = target.x, z = target.z }, isOpen, level, slicer())
+		if mine ~= planToken then
+			return
+		end
+		planning = false
+		if not ok then
+			warn("[Nav] " .. tostring(list))
+		end
+		if not ok or not list then
+			Toast.push(Text.now("nav.noRoute"), "warning", 4)
+			NavController.Clear()
+			return
+		end
+		route = legs(list)
+		routeKey = key
+		routeGoal = goal
+		barAt = -math.huge
+		markersDirty = true
+	end)
+end
+
+-- The dust past the leg's goal: the plan's next bends, on the ground, as far as the dust reaches.
+local function drawTail(list: { MapRoute.Waypoint }, y: number)
 	table.clear(roadTail)
-	if not list then
-		NavRoute.clear()
-		return
-	end
-	-- the road's next bends on this map after the leg's goal (route[2]), up to the way out: the dust
-	local y = r.Position.Y
+	local left = NAV.ahead
 	for i = 3, #list do
-		local point, before = list[i], list[i - 1]
-		if point.map ~= mapId or before.exit then
+		if list[i - 1].exit and (list[i - 1].exit :: MapRoute.Exit).kind ~= "way" then
 			break
 		end
-		local wx, wz = offset.X + point.x, offset.Z + point.z
-		y = ground(wx, wz, y) or y
-		table.insert(roadTail, { x = wx, y = y, z = wz })
+		local a, b = worldOf(list[i - 1]), worldOf(list[i])
+		local length = flat(a, b)
+		local count = math.max(1, math.ceil(length / TAIL_STEP))
+		for k = 1, count do
+			local p = a:Lerp(b, k / count)
+			y = ground(p.X, p.Z, y) or y
+			table.insert(roadTail, { x = p.X, y = y, z = p.Z })
+			left -= length / count
+			if left <= 0 then
+				return
+			end
+		end
 	end
-	markersDirty = true
-	local walk = MapRoute.length(list) / speed(h)
+end
+
+-- Keeps the plan up to date: makes one when it has to, and leaves the bends behind the character. Returns it when
+-- there is one to walk.
+local function followPlan(mapId: string, r: BasePart, h: Humanoid, target: NavTarget.Target): { MapRoute.Waypoint }?
+	local position = r.Position
+	local open = WorldLayout.isOpen(mapId)
+	-- (over the passes the plan stays the same: the one world is one place)
+	local key = `{if open then "world" else mapId}>{target.map}:{target.npc or target.follow or ""}`
+	local goal = offsetOf(target.map) + Vector3.new(target.x, 0, target.z)
+	local now = os.clock()
+	local list = route
+	if list and routeKey ~= key then
+		dropPlan()
+		list = nil
+	end
+	local stale = list == nil or (flat(goal, routeGoal) > PLAN_MOVED and now - routeAt >= PLAN_AGAIN)
+	if list and #list >= 2 and not stale and now - routeAt >= PLAN_AGAIN then
+		-- far off the leg walked now (pushed away, or the player walks on their own)
+		local ends = { toPoint(worldOf(list[1])), toPoint(worldOf(list[2])) }
+		local off = NavPath.progress(ends, toPoint(position)).distance
+		stale = off > PLAN_OFF
+	end
+	if stale and not planning then
+		makePlan(
+			key,
+			{ map = mapId, x = position.X - offsetOf(mapId).X, z = position.Z - offsetOf(mapId).Z },
+			target,
+			goal
+		)
+	end
+	if not list then
+		return nil
+	end
+	-- a faster walk (a mount) turns to the next bend sooner: the path to it is there in time
+	local reach = math.max(MapRoute.JOIN_REACH, speed(h) * 0.5)
+	local moved = false
+	while #list > 2 do
+		local bend, after = list[2], list[3]
+		if bend.exit and bend.exit.kind ~= "way" then
+			break
+		end
+		local at, next = worldOf(bend), worldOf(after)
+		local near = flat(position, at) <= reach
+		if not near and passed(position, toPoint(at), toPoint(next)) then
+			-- (beside the next leg, not on the other arm of a hairpin)
+			near = NavPath.progress({ toPoint(at), toPoint(next) }, toPoint(position)).distance <= MapRoute.JOIN_REACH
+		end
+		if not near then
+			break
+		end
+		table.remove(list, 1)
+		moved = true
+		skipped = 0
+		if now - routeAt > 20 then
+			replanned = false -- well on the way again
+		end
+	end
+	if moved or markersDirty then
+		drawTail(list, position.Y)
+		markersDirty = true
+	end
+	return list
+end
+
+-- Studs left of the plan from the character.
+local function left(list: { MapRoute.Waypoint }, position: Vector3): number
+	return flat(position, worldOf(list[2])) + MapRoute.length(list, 2)
+end
+
+-- The bar's extras, twice a second: the time left, the warning of a pass above the level, a faster wagon.
+local function updateBar(mapId: string, r: BasePart, h: Humanoid, target: NavTarget.Target, list: { MapRoute.Waypoint })
+	local now = os.clock()
+	if now - barAt < NAV.routeEvery then
+		return
+	end
+	barAt = now
+	local walk = left(list, r.Position) / speed(h)
 	NavRoute.Eta:set(walk)
 	local level = tonumber(State.Get({ "character", "level" })) or 1
 	local gate, gateMap = MapRoute.wayLevel(list)
-	local warn = gate > level
+	local warn = gate > level and gateMap ~= mapId
 	NavRoute.WarnLevel:set(if warn then gate else nil)
 	NavRoute.WarnMap:set(if warn then gateMap else nil)
 	if warn and warnedKey ~= targetKey(target) then
 		warnedKey = targetKey(target)
 		Toast.push(Text.now("nav.passWarn", { level = gate }), "warning", 4)
 	end
-	NavRoute.Wagon:set(wagonOffer(mapId, here, target, walk, h))
+	local here = r.Position - offsetOf(mapId)
+	local place = { map = mapId, x = here.X, z = here.Z }
+	local same = MapRoute.sameGround(place, { map = target.map, x = target.x, z = target.z })
+	NavRoute.Wagon:set(if same then nil else wagonOffer(mapId, here, target, walk, h))
 end
 
 local function step()
@@ -944,44 +1139,39 @@ local function step()
 		NavController.StopWalk(true)
 		return
 	end
-	local offset = offsetOf(mapId)
+	local list = followPlan(mapId, r, h, target)
+	if not list or #list < 2 then
+		return -- the plan is being made
+	end
 	local goal: Vector3
 	local npcPosition: Vector3? = nil
-	local exit: MapRoute.Exit? = nil
-	local roadExit: MapRoute.Exit? = nil -- S3: the route's next way out (the leg may end at a road bend before it)
-	-- (2026-12-22: a land of this map behind the city, Mill Vale, is walked to like another map: over its gate)
-	local from = { map = mapId, x = r.Position.X - offset.X, z = r.Position.Z - offset.Z }
-	if MapRoute.sameGround(from, { map = target.map, x = target.x, z = target.z }) then
-		finalGoal = true
+	local nextPoint = list[2]
+	local exit: MapRoute.Exit? = nextPoint.exit
+	local roadExit: MapRoute.Exit? = nil -- the plan's next change of the map (the leg may end at a bend before it)
+	for i = 2, #list do
+		local out = list[i].exit
+		if out and out.target ~= mapId then
+			roadExit = out
+			break
+		end
+	end
+	local together = target.map == mapId or (WorldLayout.isOpen(target.map) and WorldLayout.isOpen(mapId))
+	local targetAt = offsetOf(target.map) + Vector3.new(target.x, 0, target.z)
+	targetWorld = if together then targetAt else nil
+	-- (beside the target the plan's last bends do not matter any more)
+	finalGoal = (#list == 2 and exit == nil) or (together and flat(r.Position, targetAt) <= NAV.arriveNpc)
+	if finalGoal then
 		if target.npc then
 			local stand, position = npcStand(target.npc)
 			npcPosition = position
-			goal = stand or (offset + Vector3.new(target.x, 0, target.z))
+			goal = stand or targetAt
 		else
-			goal = offset + Vector3.new(target.x, 0, target.z)
+			goal = targetAt
 		end
-		NavTarget.Via:set(nil)
 	else
-		-- open world S3: the route's next point, a road bend or the way out
-		finalGoal = false
-		local leg = goalWorld
-		local reached = leg ~= nil and goalKey ~= "" and flat(r.Position, leg) <= MapRoute.JOIN_REACH
-		worldRoute(mapId, r, h, target, reached)
-		local list = route
-		local nextPoint = if list then list[2] else nil
-		if not list or not nextPoint or nextPoint.map ~= mapId then
-			Toast.push(Text.now("nav.noRoute"), "warning", 4)
-			NavController.Clear()
-			return
-		end
-		exit = nextPoint.exit
-		roadExit = MapRoute.firstExit(list)
-		goal = offset + Vector3.new(nextPoint.x, 0, nextPoint.z)
-		NavTarget.Via:set(if roadExit then roadExit.target else nil)
-		if reached then
-			lastCompute = -math.huge -- the next bend's path at once
-		end
+		goal = worldOf(nextPoint)
 	end
+	NavTarget.Via:set(if roadExit then roadExit.target else nil)
 	-- a walk through a portal goes on on the next map (after the loading)
 	if resumeOn == mapId and os.clock() >= resumeAt and not Fusion.peek(NavTarget.Walking) then
 		resumeOn = nil
@@ -997,19 +1187,9 @@ local function step()
 	goalWorld = goal
 
 	local distance = flat(r.Position, goal)
-	-- the bar says the way to the target itself: to the way out, then the rest of the route (Logic/MapRoute)
-	local total = distance
-	local walkRoute = route
-	if not finalGoal and walkRoute then
-		total = MapRoute.length(walkRoute) -- S3: the route starts at the character
-	else
-		NavRoute.Eta:set(distance / speed(h))
-		NavRoute.WarnLevel:set(nil)
-		NavRoute.WarnMap:set(nil)
-		NavRoute.Wagon:set(nil)
-		table.clear(roadTail)
-	end
-	NavTarget.Distance:set(total)
+	-- the bar says the whole way to the target, along the plan
+	NavTarget.Distance:set(if finalGoal then distance else left(list, r.Position))
+	updateBar(mapId, r, h, target, list)
 
 	if finalGoal then
 		-- NPCs: close to the NPC itself or at the spot in front of them (both inside the "Talk" prompt range).
@@ -1053,10 +1233,13 @@ local function step()
 	local key = `{mapId}:{math.floor(goal.X / 4)}:{math.floor(goal.Z / 4)}`
 	local now = os.clock()
 	local rootPoint = toPoint(r.Position)
-	if key ~= goalKey and (#points < 2 or now - lastCompute >= NAV.recompute) then
-		-- A new goal (or a moving one, like a party member: at most once every Config.Nav.recompute s).
+	local bend = nextPoint ~= legPoint
+	if key ~= goalKey and (bend or #points < 2 or now - lastCompute >= NAV.recompute) then
+		-- The plan's next leg, a new goal, or a moving one, like a party member: at most once every Config.Nav.recompute
+		-- s. The old path is walked on until the new one is there.
+		legPoint = nextPoint
 		goalKey = key
-		resetPath()
+		computing = false
 		compute(r.Position, goal)
 	elseif key == goalKey and #points >= 2 and now - lastCompute >= NAV.recompute then
 		local progress = NavPath.progress(points, rootPoint, segment)
@@ -1145,6 +1328,10 @@ function NavController.Init(registry)
 end
 
 function NavController.Start()
+	-- the roads' net, before the first walk or arrow asks for it
+	task.spawn(function()
+		RoadNet.prepare(slicer())
+	end)
 	local elapsed = 0
 	RunService.Heartbeat:Connect(function(dt)
 		-- Manual movement takes over at once (every frame, cheap).
@@ -1181,9 +1368,7 @@ function NavController.Start()
 		if crossed and Fusion.peek(NavTarget.Walking) then
 			-- walked across on a way (open world S1): the walk goes straight on, the guide recomputes for this map
 			wayTo = nil
-			goalKey = ""
 			hinted = ""
-			routeKey = ""
 			return
 		end
 		wayTo = nil
@@ -1193,7 +1378,8 @@ function NavController.Start()
 		resumeAt = os.clock() + RESUME_DELAY
 		goalKey = ""
 		hinted = ""
-		routeKey = ""
+		dropPlan()
+		resetPath()
 	end)
 	-- Audit R01 P2 (owner: "Idź do" stops when a monster attacks): the character's HP drops while it walks.
 	local hp = State.Value({ "character", "hp" })

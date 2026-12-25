@@ -1,0 +1,208 @@
+--!strict
+-- 2026-12-25 (owner: "Go to should walk along the paths"): the world's roads as one graph (Logic/RoadNet) and the walks
+-- over it between the places the game sends players to.
+
+local Areas = require("../src/shared/Data/Areas")
+local Lands = require("../src/shared/Data/Lands")
+local MapTerrain = require("../src/shared/Logic/MapTerrain")
+local Maps = require("../src/shared/Data/Maps")
+local Npcs = require("../src/shared/Data/Npcs")
+local Portals = require("../src/shared/Data/Portals")
+local RoadNet = require("../src/shared/Logic/RoadNet")
+local WorldLayout = require("../src/shared/Data/WorldLayout")
+local Test = require("./Test")
+
+local describe, it, expect = Test.describe, Test.it, Test.expect
+
+type Place = { id: string, region: string, x: number, z: number }
+
+-- NPCs, cave mouths and gates, the middle of every hunting ground: world studs.
+local function places(): { Place }
+	local list: { Place } = {}
+	local function add(id: string, map: string, x: number, z: number)
+		local at = Maps.origin(map)
+		if at and WorldLayout.isOpen(map) then
+			local land = Lands.at(x + at.x, z + at.z)
+			table.insert(list, { id = id, region = if land then land.id else map, x = x + at.x, z = z + at.z })
+		end
+	end
+	for _, npc in Npcs.list do
+		add(npc.id, npc.map, npc.position.x, npc.position.z)
+	end
+	for _, portal in Portals.list do
+		add(portal.id, portal.map, portal.x, portal.z)
+	end
+	local function middle(area: any): (number, number)
+		local r = area.rect
+		local mark = area.landmark
+		return if mark then mark.x else (r[1] + r[3]) / 2, if mark then mark.z else (r[2] + r[4]) / 2
+	end
+	for _, id in WorldLayout.PROTO_OPEN do
+		local def = Areas.byMap[id]
+		for _, area in (if def then def.areas else {}) :: { any } do
+			local x, z = middle(area)
+			add(area.id, id, x, z)
+		end
+	end
+	for _, land in Lands.list do
+		for _, area in RoadNet.landData(land.id).areas.areas do
+			local x, z = middle(area)
+			table.insert(list, { id = area.id, region = land.id, x = x + land.x, z = z + land.z })
+		end
+	end
+	return list
+end
+
+local function length(from: Place, route: { RoadNet.Point }): number
+	local total, x, z = 0, from.x, from.z
+	for _, p in route do
+		total += math.sqrt((p.x - x) ^ 2 + (p.z - z) ^ 2)
+		x, z = p.x, p.z
+	end
+	return total
+end
+
+local function noPause() end
+
+describe("RoadNet", function()
+	it("is one net: every road, street and pass hangs together", function()
+		local net = RoadNet.get()
+		local seen = { [1] = true }
+		local queue = { 1 }
+		local at = 1
+		while queue[at] do
+			for _, e in net.links[queue[at]] do
+				local edge = net.edges[e]
+				for _, node in { edge.a, edge.b } do
+					if not seen[node] then
+						seen[node] = true
+						table.insert(queue, node)
+					end
+				end
+			end
+			at += 1
+		end
+		expect(#queue).toBe(#net.xs)
+	end)
+
+	it("inside a map a walk exists between all places and is a sensible length", function()
+		local list = places()
+		expect(#list > 100).toBe(true)
+		local bad = {}
+		local count, long = 0, 0
+		for i, a in list do
+			for j, b in list do
+				local straight = math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
+				if a.region ~= b.region or straight < 30 or j <= i then
+					continue
+				end
+				local route = RoadNet.route(a.x, a.z, b.x, b.z, { pause = noPause })
+				if not route then
+					table.insert(bad, `{a.id} > {b.id}: no way`)
+					continue
+				end
+				count += 1
+				local last = route[#route]
+				if last.x ~= b.x or last.z ~= b.z then
+					table.insert(bad, `{a.id} > {b.id}: ends elsewhere`)
+				end
+				if length(a, route) > straight * 2.5 then
+					long += 1
+				end
+			end
+		end
+		expect(bad).toEqual({})
+		-- (the rest: a pond, a cliff or a river between them)
+		expect(long / count < 0.03).toBe(true)
+	end)
+
+	it("from one region to another there is always a way", function()
+		local list = places()
+		local bad = {}
+		for i, a in list do
+			local b = list[(i * 37) % #list + 1]
+			if a ~= b and not RoadNet.route(a.x, a.z, b.x, b.z) then
+				table.insert(bad, `{a.id} > {b.id}`)
+			end
+		end
+		expect(bad).toEqual({})
+	end)
+
+	it("a shortcut stands on dry ground", function()
+		local wet = {}
+		local list = places()
+		local shortcuts = 0
+		for i, a in list do
+			for j, b in list do
+				if a.region ~= b.region or a.region == "city" or j <= i or Lands.get(a.region) then
+					continue
+				end
+				if (a.x - b.x) ^ 2 + (a.z - b.z) ^ 2 > RoadNet.SHORTCUT ^ 2 then
+					continue
+				end
+				local route, direct = RoadNet.route(a.x, a.z, b.x, b.z, { pause = noPause })
+				if route and direct then
+					shortcuts += 1
+					local at = assert(Maps.origin(a.region))
+					for k = 1, #route - 1 do
+						local p = route[k]
+						-- (a bend may be a bridge or a ford of a road)
+						if MapTerrain.water(a.region, p.x - at.x, p.z - at.z) and not RoadNet.onRoad(p.x, p.z) then
+							table.insert(wet, `{a.id} > {b.id} at {p.x}, {p.z}`)
+						end
+					end
+				end
+			end
+		end
+		expect(shortcuts > 5).toBe(true)
+		expect(wet).toEqual({})
+	end)
+
+	it("keeps to the streets round the river and to the road in the Meadows", function()
+		local net = RoadNet.get()
+		-- from the start in the city to the goblin camp's road: all but the two ends is road
+		local route, direct = RoadNet.route(0, 150, 2300, -700)
+		assert(route, "route")
+		expect(direct).toBe(false)
+		local nodes = 0
+		for i = 2, #route - 2 do
+			for n = 1, #net.xs do
+				if math.abs(net.xs[n] - route[i].x) < 0.01 and math.abs(net.zs[n] - route[i].z) < 0.01 then
+					nodes += 1
+					break
+				end
+			end
+		end
+		expect(nodes).toBe(#route - 3)
+	end)
+
+	it("a closed way is not walked", function()
+		local route = RoadNet.route(0, 0, -400, -1900, {
+			skip = function()
+				return math.huge
+			end,
+			key = "closed",
+		})
+		expect(route).toBeNil()
+	end)
+
+	it("monsters above the character's level make the path the better way", function()
+		-- the same pairs: never more shortcuts for a novice than for a veteran
+		local list = places()
+		local novice, veteran = 0, 0
+		for i, a in list do
+			for j, b in list do
+				if a.region ~= "meadows" or b.region ~= "meadows" or j <= i then
+					continue
+				end
+				local _, low = RoadNet.route(a.x, a.z, b.x, b.z, { pause = noPause, level = 1 })
+				local _, high = RoadNet.route(a.x, a.z, b.x, b.z, { pause = noPause, level = 100 })
+				novice += if low then 1 else 0
+				veteran += if high then 1 else 0
+			end
+		end
+		expect(novice < veteran).toBe(true)
+	end)
+end)
+
+return nil

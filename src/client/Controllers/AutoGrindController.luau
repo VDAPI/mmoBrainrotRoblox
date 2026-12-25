@@ -3,8 +3,9 @@
 -- client through the state branch `autoGrind` (Types.AutoGrindRuntime); this controller only walks there:
 --   * a target: walks into attack range of it (the server attacks whenever it is in reach; TargetController shows it
 --     and turns the character towards it, SetServerDriven / ShowServerTarget), never sends SetTarget itself;
---   * no target: walks to the next group's centre on a PathfindingService path simplified by Logic/NavPath (the same
---     agent and simplification as the guide, NavController), recomputed when the goal moves or every PATH_AGE s.
+--   * no target: walks to the next group's centre on the guide's path (Util/PathAgent, Logic/NavPath), recomputed when
+--     the goal moves or every PATH_AGE s; a walk that stops at a tree or a fence gets out of it like the guide's
+--     (Logic/WalkStall: jump, new path, step aside; owner 2026-12-25).
 -- WASD / the joystick, a click on a target, Tab, the mobile attack button and talking to an NPC are the player taking
 -- over: AutoGrind(false) (the server would stop it on the client's own SetTarget too). walka-A (audit walka-autoatak
 -- P4/P5): a jump and a skill no longer end the hunt (a skill helps it); at the end the server's AutoGrindSummary opens
@@ -14,7 +15,6 @@
 -- lost to Roblox's 20 minute idle kick; disconnected at every stop (the hunt itself ends at the daily cap).
 
 local Players = game:GetService("Players")
-local PathfindingService = game:GetService("PathfindingService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local VirtualUser = game:GetService("VirtualUser")
@@ -27,9 +27,11 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Lure = require(ReplicatedStorage.Shared.Logic.Lure)
 local NavPath = require(ReplicatedStorage.Shared.Logic.NavPath)
 local Net = require(ReplicatedStorage.Shared.Net)
+local PathAgent = require(script.Parent.Parent.Util.PathAgent)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
+local WalkStall = require(ReplicatedStorage.Shared.Logic.WalkStall)
 
 local AutoGrindController = {
 	Name = "AutoGrindController",
@@ -62,6 +64,12 @@ local token = 0
 local walkIndex = 2
 local issuedIndex = 0
 local issuedAt = -math.huge
+local NAV = Config.Nav
+local STALL: WalkStall.Params = { window = NAV.stallTime, gain = NAV.stallGain, recover = NAV.stallRecover }
+local stall = WalkStall.new()
+local pathVersion = 0 -- a new path is progress for the stall watch
+local asideUntil = -math.huge -- stepping aside until then
+local asideFlip = false
 
 local function root(): BasePart?
 	local character = player.Character
@@ -119,27 +127,7 @@ local function compute(from: Vector3, goal: Vector3)
 	token += 1
 	local myToken = token
 	task.spawn(function()
-		local h, r = humanoid(), root()
-		local radius = if r then math.max(r.Size.X, r.Size.Z) / 2 + 0.5 else 2
-		local height = if h and r then h.HipHeight + r.Size.Y + 1.5 else 5
-		local path = PathfindingService:CreatePath({
-			AgentRadius = radius,
-			AgentHeight = height,
-			AgentCanJump = true,
-			AgentCanClimb = false,
-			WaypointSpacing = 4,
-			Costs = { Water = 20 },
-		})
-		local raw: { NavPath.Point } = {}
-		local ok = pcall(function()
-			path:ComputeAsync(from, goal)
-		end)
-		if ok and path.Status == Enum.PathStatus.Success then
-			for _, waypoint in path:GetWaypoints() do
-				local p = waypoint.Position
-				table.insert(raw, { x = p.X, y = p.Y, z = p.Z, jump = waypoint.Action == Enum.PathWaypointAction.Jump })
-			end
-		end
+		local raw = PathAgent.compute(from, goal) or {}
 		if myToken ~= token then
 			return
 		end
@@ -152,7 +140,44 @@ local function compute(from: Vector3, goal: Vector3)
 		end
 		walkIndex = 2
 		issuedIndex = 0
+		pathVersion += 1
 	end)
+end
+
+-- Gets a walk out of what it stopped at; true while it steps aside.
+local function unstick(h: Humanoid, r: BasePart, waypoint: Vector3, goal: Vector3): boolean
+	local now = os.clock()
+	if now < asideUntil then
+		return true
+	end
+	local action = WalkStall.step(
+		stall,
+		now,
+		pathVersion * 10000 + walkIndex,
+		flat(r.Position, waypoint),
+		flat(r.Position, goal),
+		STALL
+	)
+	if action == "jump" then
+		h.Jump = true
+	elseif action == "sidestep" then
+		asideFlip = not asideFlip
+		local aside = PathAgent.sidestep(r.Position, waypoint, asideFlip)
+		if aside then
+			asideUntil = now + NAV.sidestepTime
+			issuedIndex = 0
+			h:MoveTo(aside)
+			return true
+		end
+		h.Jump = true
+	elseif action then
+		computing = false
+		compute(r.Position, goal)
+		if action == "giveup" then
+			WalkStall.reset(stall) -- (the hunt goes on: the server picks another target when this one is out of reach)
+		end
+	end
+	return false
 end
 
 -- Walks towards `goal` until within `reach` studs (flat).
@@ -184,11 +209,11 @@ local function walkTo(goal: Vector3, reach: number)
 		return
 	end
 	local waypoint = points[walkIndex]
-	while waypoint and flat(r.Position, toVector(waypoint)) < Config.Nav.waypointReach and walkIndex < #points do
+	while waypoint and flat(r.Position, toVector(waypoint)) < NAV.waypointReach and walkIndex < #points do
 		walkIndex += 1
 		waypoint = points[walkIndex]
 	end
-	if not waypoint then
+	if not waypoint or unstick(h, r, toVector(waypoint), goal) then
 		return
 	end
 	if walkIndex ~= issuedIndex or now - issuedAt > MOVE_TO_REFRESH then

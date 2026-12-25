@@ -78,8 +78,9 @@ describe("MapRoute", function()
 		for _ = 1, 5 do
 			expect(MapRoute.path("frostpeak_hold", "meadows_burrow")).toEqual(a)
 		end
-		-- (2026-12-17, one world: on foot over the passes, no portal from the Frost Peaks to the city)
-		expect(a).toEqual({ "frostpeak_hold", "frostpeak", "ashen", "duskwood", "city", "meadows", "meadows_burrow" })
+		-- (2026-12-17, one world: on foot over the passes, no portal from the Frost Peaks to the city; 2026-12-25: along the
+		-- roads through Stara Sztolnia, more than SHORTCUT_COST times shorter than round by Duskwood and the city)
+		expect(a).toEqual({ "frostpeak_hold", "frostpeak", "ashen", "meadows", "meadows_burrow" })
 	end)
 
 	it("reaches the boss chambers through the dungeon gate", function()
@@ -225,13 +226,19 @@ describe("MapRoute in the open world (S3)", function()
 		expect(first.id).toBe("wilczy_wawoz")
 	end)
 
-	it("starts at the way's first point from afar and joins it ahead from its corridor", function()
+	it("walks the streets to the way's first point from afar and joins it ahead from its corridor", function()
 		local geo = WorldRegions.way("wilczy_wawoz")
 		local city = Maps.origin("city")
 		assert(geo and city, "geo")
 		local far = MapRoute.route({ map = "city", x = 0, z = 0 }, { map = "duskwood", x = 0, z = 0 })
 		assert(far, "far")
-		expect({ far[2].x, far[2].z }).toEqual({ geo.pts[1][1] - city.x, geo.pts[1][2] - city.z })
+		local gate = 0
+		for i, point in far do
+			if point.x == geo.pts[1][1] - city.x and point.z == geo.pts[1][2] - city.z then
+				gate = i
+			end
+		end
+		expect(gate > 5).toBe(true)
 		-- standing on the gorge's road by its 5th point: the next point is the 6th, never back to the gate
 		local sx, sz = geo.pts[5][1] - city.x + 1, geo.pts[5][2] - city.z
 		local near = MapRoute.route({ map = "city", x = sx, z = sz }, { map = "duskwood", x = 0, z = 0 })
@@ -288,7 +295,7 @@ describe("MapRoute in the open world (S3)", function()
 		-- from Owcze Pastwiska over the lands' own road, no gate and no way out
 		local downs = { map = "meadows", x = -2508, z = 200 }
 		expect(ways(downs, village)).toEqual({})
-		expect(#assert(MapRoute.route(downs, village), "route")).toBe(3)
+		expect(#assert(MapRoute.route(downs, village), "route") > 5).toBe(true)
 		-- the arrows: the way out from where the character stands
 		local out = assert(MapRoute.wayOut(village, "meadows", glade.x, glade.z), "out")
 		expect({ out.id, out.target }).toEqual({ "brama_mlynska", "city" })

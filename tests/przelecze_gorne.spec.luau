@@ -902,8 +902,8 @@ describe("Open world S5: Go-to and the shortcuts (Logic/MapRoute)", function()
 	end
 
 	it("keeps to the main roads from spawn to spawn", function()
-		expect(MapRoute.path("city", "frostpeak", nil, true)).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
-		expect(MapRoute.path("duskwood", "ashen", nil, true)).toEqual({ "duskwood", "ashen" })
+		expect(MapRoute.path("city", "frostpeak")).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
+		expect(MapRoute.path("duskwood", "ashen")).toEqual({ "duskwood", "ashen" })
 	end)
 
 	it("is a real shortcut: walked at its plain length it beats the main roads between its ends", function()
@@ -916,12 +916,12 @@ describe("Open world S5: Go-to and the shortcuts (Logic/MapRoute)", function()
 				local a, b = way.pts[1], way.pts[#way.pts]
 				local from = { map = way.from, x = a[1] - oa.x, z = a[2] - oa.z }
 				local to = { map = way.to, x = b[1] - ob.x, z = b[2] - ob.z }
-				expect(waysOf(assert(MapRoute.route(from, to, nil, true)))).toEqual({ id })
+				expect(waysOf(assert(MapRoute.route(from, to)))).toEqual({ id })
 			end
 		end)
 		MapRoute.SHORTCUT_COST = keep
 		assert(ok, err)
 		-- with the risk counted (the default) the guide keeps to the main road from spawn to spawn
-		expect(MapRoute.path("city", "frostpeak", nil, true)).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
+		expect(MapRoute.path("city", "frostpeak")).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
 	end)
 end)
