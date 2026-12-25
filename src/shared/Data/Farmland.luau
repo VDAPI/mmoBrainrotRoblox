@@ -1362,7 +1362,7 @@ return {
 			{ kind = "hedge", ax = 531.2, az = 313.4, bx = 510, bz = 334.6, f = 156, trees = {} },
 			{ kind = "hedge", ax = 535.1, az = 367.2, bx = 484.2, bz = 418.1, f = 157, trees = { { 527.8, 374.5 } } },
 			{ kind = "wall", ax = 506.2, az = 338.3, bx = 455.3, bz = 389.2, f = 157, trees = {} },
-			{ kind = "wall", ax = 480.6, az = 421.7, bx = 418.4, bz = 483.9, f = 158, trees = {} },
+			{ kind = "wall", ax = 470, az = 432.3, bx = 418.4, bz = 483.9, f = 158, trees = {} },
 			{
 				kind = "hedge",
 				ax = 427.7,
