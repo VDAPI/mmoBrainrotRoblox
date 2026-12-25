@@ -2666,6 +2666,7 @@ describe("the ladders of the world's models", function()
 	-- model (piece), the ground at the ladder's foot, the point its climber steps onto and that floor's height
 	local LADDERS = {
 		{ "world_bandit_camp_01", nil, 0.3, { -44.7, -23 }, 14.15 },
+		{ "world_bandit_camp_01", nil, 0.3, { 19.4, -15.2 }, 5.2 }, -- the fighting platform by the gate
 		{ "world_goblin_camp_01", nil, 0.3, { -28, -33 }, 14.36 },
 		{ "world_goblin_camp_01", nil, 0.3, { 30, -36 }, 11.05 },
 		{ "world_smuggler_wreck_01", nil, 9, { -46.5, 15 }, 24 },

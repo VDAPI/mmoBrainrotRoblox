@@ -1280,7 +1280,7 @@ CAMP_MAT = {
     'mul': 'SmoothPlastic', 'kupiec_czapka': 'Fabric', 'kupiec_kaftan': 'Fabric', 'kupiec_plaszcz': 'Fabric',
     'kupiec_spodnie': 'Fabric', 'lata': 'Fabric', 'lata2': 'Fabric', 'lisc': 'Grass', 'lisc2': 'Grass',
     'martwe': 'Wood', 'martwe2': 'Wood', 'obrecz': 'Metal', 'p_czerw': 'Fabric', 'p_krem': 'Fabric',
-    'p_musz': 'Fabric', 'p_nieb': 'Fabric', 'p_ziel': 'Fabric', 'pieczec': 'SmoothPlastic', 'pieczen': 'SmoothPlastic',
+    'p_musz': 'Fabric', 'p_ochra': 'Fabric', 'p_nieb': 'Fabric', 'p_ziel': 'Fabric', 'pieczec': 'SmoothPlastic', 'pieczen': 'SmoothPlastic',
     'pieczen2': 'SmoothPlastic', 'pioro': 'Fabric', 'pioro2': 'Fabric', 'plomien2': 'Neon', 'stal': 'Metal',
     'sukno_f': 'Fabric', 'sukno_s': 'Fabric', 'sukno_t': 'Fabric', 'swieca': 'SmoothPlastic', 'tarcza': 'WoodPlanks',
     'tusz': 'SmoothPlastic', 'woz2_farba': 'WoodPlanks', 'woz_farba': 'WoodPlanks', 'woz_kolo': 'Wood',
@@ -1717,7 +1717,7 @@ def fire(p, rng, bright=1.6, color='#FF9A50'):
 def bandit_lookout():
     """The dead tree with the watchman's platform (oboz-bandytow/build.py `dead_tree_lookout`, its place (-22, -7)): the
     trunk, the deck at 14.15 with its rails on three sides, the ladder's truss at the open back (the camp's side). No
-    collision on the striped canvas (3.8 .. 4.9 over the deck) and the log to sit on, where the climber steps in."""
+    collision on the canvas (3.8 .. 4.9 over the deck) and the log to sit on, where the climber steps in."""
     px, py, top = -45.9, -25.3, 14.15
     f = (px, py, 0.0)
     return [
@@ -1729,6 +1729,89 @@ def bandit_lookout():
         frame_box(f, (2.85, 3.15), (-3.2, 3.2), (top, top + 2.9)),
         ladder_truss(f, 1.2, 4.5, 0.0, top),
     ]
+
+
+def bandit_platform():
+    """The fighting platform by the gate (oboz-bandytow/build.py `fighting_platform`, PLAT): the deck at 5.2 on its posts, the
+    breastwork leaning over the palisade, a rail at the west end and along half the back (a jump down past it), the ladder's
+    truss at the open east end. No collision on the hide roof (4 over the deck), as on the other lookout."""
+    x0, x1, yf, yb, top = 13.4, 20.6, -17.3, -13.4, 5.2
+    posts = [cyl((x, y), 0.3, (0, top - 0.5)) for x in (x0 + 0.2, 17.2, x1 - 0.2) for y in (yf + 0.3, yb - 0.2)]
+    return posts + [
+        box((x0 - 0.1, x1), (yf - 0.2, yb), (top - 0.5, top)),
+        box((x0, x1), (yf - 0.6, yf - 0.1), (top, top + 2.6)),
+        box((x0, x0 + 0.35), (yf, yb), (top, top + 2.0)),
+        box((x0, 17.3), (yb - 0.35, yb - 0.05), (top, top + 2.0)),
+        ladder_truss((x1, -15.15, 0.0), 1.05, 0.0, 0.0, top),
+    ]
+
+
+def bandit_solids():
+    """The bandits' camp (oboz-bandytow/build.py v03): what stops a body, in the art's studs. The tents are canvas walls
+    with a floor to walk on, the chief's with its bed and coffer, the small ones with a strip under the ridge."""
+    out = []
+    # the chief's pavilion: twelve panels on r 7.4 round (0, 28), the door to -Y; the roof over the head
+    c, r = (0.0, 28.0), 7.3
+    at = [(c[0] + r * math.cos(math.radians(a)), c[1] + r * math.sin(math.radians(a))) for a in range(-75, 285, 30)]
+    out += [seg_box(at[k], at[k + 1], 0.2, (0, 5.0)) for k in range(11)]
+    out += [cyl(c, 7.9, (4.9, 6.6)), cyl(c, 5.2, (6.6, 9.4)), cyl(c, 2.6, (9.4, 13.0)), cyl(c, 0.25, (0, 4.9))]
+    out += [box((-5.4, -1.2), (31.0, 33.4), (0, 1.0)), rotated_box(2.2, 32.4, 1.1, 0.7, (0, 1.4), -23),
+            box((3.8, 5.4), (29.4, 31.0), (0, 1.5))]
+    out += [box((1.95, 3.55), (18.5, 19.8), (0, 3.4)), box((-3.7, -1.9), (18.3, 19.8), (0, 1.9))]  # the seat, its coffer
+    out += [cyl((x, 16.9), 0.2, (0, 4.6)) for x in (-4.0, 4.0)] + [cyl((x, 15.1), 0.3, (0, 8.6)) for x in (-6.6, 6.6)]
+    # the small tents: the two slopes as low walls either side of the strip, the back
+    for x, y, rz, half in ((-42.8, 3.4, 0.1, 3.8), (-25.5, 11.0, math.pi + 0.5, 3.5), (-44.0, -8.0, 0.55, 3.8),
+                           (42.0, 18.0, math.pi + 0.15, 3.5), (40.0, 31.0, math.pi + 0.35, 3.8),
+                           (16.0, 34.0, -math.pi / 2 + 0.2, 3.5)):
+        f = (x, y, rz)
+        out += [frame_box(f, (-half, half), (1.35, 3.0), (0, 3.2)), frame_box(f, (-half, half), (-3.0, -1.35), (0, 3.2)),
+                frame_box(f, (-half, -half + 0.4), (-1.35, 1.35), (0, 4.8))]
+    out += [
+        rotated_box(-14.5, -26.0, 4.0, 1.8, (0, 3.8), 6.9),  # the overturned wagon
+        rotated_box(30.0, -35.0, 4.1, 2.4, (0, 5.4), -10.3),  # the second one
+        rotated_box(38.6, -5.6, 4.0, 2.6, (0, 1.9), 65.9),  # the one taken apart in the camp
+        rotated_box(-16.0, -6.0, 2.3, 2.1, (0, 5.2), 17.2),  # the cage (the merchant inside)
+        rotated_box(-11.8, 14.6, 2.0, 0.4, (0, 4.8), 25.8),  # the wanted board
+        cyl((0, 4), 1.9, (0, 1.0)), cyl((-35.5, 0.5), 1.4, (0, 2.0)), cyl((-14.0, 25.0), 1.3, (0, 2.0)),  # the fires
+        rotated_box(25.4, 24.7, 5.7, 0.6, (0, 3.6), -6.9),  # the sorters' shelves
+        rotated_box(21.6, 21.4, 2.8, 0.95, (0, 1.75), -3.4), rotated_box(29.4, 20.6, 2.6, 0.95, (0, 1.75), -17.2),
+        rotated_box(17.9, 22.0, 0.8, 1.3, (0, 1.4), 0), cyl((32.8, 20.0), 0.9, (0, 2.3)),  # sacks, crates by the tables
+        rotated_box(13.0, 23.4, 2.6, 1.4, (0, 1.6), 0),  # the hoard's coffers and sacks
+        rotated_box(17.0, -14.85, 2.5, 0.5, (0, 3.0), 0), cyl((29.0, -14.6), 1.0, (0, 2.8)), cyl((33.2, -14.2), 1.0, (0, 2.8)),
+        rotated_box(48.6, -5.8, 0.7, 3.4, (0, 2.0), 2.9), rotated_box(50.2, -5.9, 0.6, 3.2, (0, 2.8), 2.9),  # the stall
+        rotated_box(-7.0, -38.0, 3.6, 0.8, (0, 1.6), 20), rotated_box(20.5, -37.0, 3.6, 0.8, (0, 1.6), -17),  # the barriers
+        rotated_box(-11.4, -27.2, 1.6, 1.3, (0, 1.6), 0),
+        rotated_box(18.8, -23.0, 3.4, 0.9, (0, 1.9), 4.6), rotated_box(18.4, -21.5, 3.6, 0.7, (0, 2.6), 2.9),  # the barricade
+        # the yard: the loot under the canvas, the wheels, the spears, the robbers' map
+        rotated_box(-34.8, -51.0, 4.7, 0.8, (0, 2.3), 1.7),
+        rotated_box(-25.2, -48.8, 2.8, 1.4, (0, 1.5), 28.6), rotated_box(-52.0, -31.5, 0.6, 2.7, (0, 3.4), 0),
+        rotated_box(-37.6, -20.6, 2.3, 0.8, (0, 1.7), 1.7),
+        cyl((-33.2, -18.5), 0.65, (0, 8.6)), cyl((-22.4, -18.3), 0.65, (0, 8.6)), cyl((-18.0, -38.8), 0.65, (0, 8.6)), cyl((-18.3, -27.2), 0.65, (0, 8.6)),
+        cyl((-32.6, -20.6), 0.25, (0, 8.0)), cyl((-19.6, -40.6), 0.25, (0, 8.4)),
+    ]
+    out += [box((-7.0, -3.5), (-17.4, -15.8), (0, 1.8))]  # behind the crate and the barrel: no hole to fall into
+    # the captain's stage: the deck 1.1 high with a step cut into its front, the seat and its high back, the chest, the fire
+    # bowls, the banners' poles
+    f = (-48.4, -44.4, math.radians(124))
+    out += [frame_box(f, x, y, z) for x, y, z in (
+        ((-4.3, 4.3), (-0.6, 2.3), (0, 1.1)), ((-4.3, -1.45), (-1.4, -0.6), (0, 1.1)), ((1.45, 4.3), (-1.4, -0.6), (0, 1.1)),
+        ((-1.45, 1.45), (-1.4, -0.6), (0, 0.55)), ((-1.35, 1.35), (0.35, 1.5), (1.1, 2.2)), ((-2.0, 2.0), (1.4, 2.1), (1.1, 5.9)),
+        ((1.9, 3.4), (0.4, 1.5), (1.1, 2.1)))]
+    out += [cyl(frame_pt(f, s * 3.45, -0.6), 0.5, (1.1, 2.6)) for s in (-1, 1)]
+    out += [cyl(frame_pt(f, s * 4.75, 1.75), 0.25, (0, 12.0)) for s in (-1, 1)]
+    out += [cyl((1.4, -8.6), 0.8, (0, 1.8)), rotated_box(-8.4, 9.4, 1.9, 0.75, (0, 2.3), 63), cyl((-9.0, -11.2), 0.8, (0, 2.1))]
+    # the paddock (x -53 .. -37, y 22.6 .. 37; its way in from the east, y 27.1 .. 31.7), the bales and the trough
+    out += [box((-53.2, -52.8), (22.5, 37), (0, 2.5)), box((-53, -37), (22.4, 22.7), (0, 2.5)),
+            box((-53, -37), (36.6, 37.1), (0, 5.0)), box((-37.2, -36.9), (22.5, 27.1), (0, 2.5)),
+            box((-37.2, -36.9), (31.7, 37), (0, 2.5))]
+    # the plaza's west edge: the netted stack of crates, the trophy pole
+    out += [rotated_box(-18.4, 11.4, 2.2, 2.2, (0, 3.5), 20), rotated_box(-18.4, 11.4, 1.3, 1.3, (3.5, 6.6), 20), cyl((-12.6, 6.2), 0.8, (0, 9.6))]
+    # barrels and stacked crates by the walls
+    out += [cyl(p, 0.75, (0, 2.0)) for p in ((26.2, -15.6), (-4.2, -15.6), (-51.6, -6.6), (-50.8, -8.6), (51.8, 23.6),
+                                             (30.2, 38.0), (-12.2, -14.8), (45.8, 12.6))]
+    out += [cyl(p, 0.85, (0, 2.6)) for p in ((-6.2, -15.4), (-52.4, 13.4), (50.4, 26.0), (28.4, 37.4), (-14.0, -14.6),
+                                             (47.2, 14.0))]
+    return out
 
 
 def goblin_lookouts():
@@ -1832,43 +1915,29 @@ def cult_collision(objs, spec):
 
 
 CAMPS = {
-    # Szepczące Łąki, Kupiecki Trakt (lvl 9-14 ground): the bandits' camp (v02). The art's road (x along the camp, y -36,
-    # 18 wide) lies on the Merchant Road; the overturned wagon, the robbed second wagon, the felled tree and the log
-    # trestle on it stay without collision (the road keeps its floor), the lookout tower and the first wagon only off
-    # it. The plaza (x -20 .. 35, y -15 .. 15) is free for the monsters.
+    # Szepczące Łąki, Kupiecki Trakt (lvl 9-14 ground): the bandits' camp (v03, sized for a player of 5 at the placement's
+    # 1.55). The open middle (19, 4) r 16 and the strippers' yard (-36, -36) r 13, the Elite's, stay free; the yard opens to
+    # the road's side (y -38 .. -28 at x -18) and through the sally gap (x -32.4 .. -23.2) into the camp. The chief's tent
+    # is walked into.
     'world_bandit_camp_01': {
-        'art': 'oboz-bandytow/v02.glb', 'source': 'swiat.oboz-bandytow v02', 'prefix': 'bandyci',
+        'art': 'oboz-bandytow/v03.glb', 'source': 'swiat.oboz-bandytow v03', 'prefix': 'bandyci',
+        'drop': ['world_bandit_camp_01__ref'],
         'mats': {'oczy': 'SmoothPlastic', 'kamien': 'Slate', 'kamien2': 'Slate'},
         'colors': {'bandyci_plomien': '#FF7A24', 'bandyci_plomien2': '#FFB347'},
-        'shadowless': ['bandyci_plomien', 'bandyci_plomien2', 'bandyci_ogien', 'bandyci_cien', 'bandyci_lina',
-                       'bandyci_swieca'],
-        'lamps': {'bandyci_ogien': (16, 1.2)},
+        'shadowless': ['bandyci_plomien', 'bandyci_plomien2', 'bandyci_ogien', 'bandyci_lina', 'bandyci_swieca'],
+        'lamps': {'bandyci_ogien': (14, 1.1)},
         'lights': [
-            fire((0, 4, 3.2), 30, 1.8), fire((-33, 0, 2.4), 20, 1.3),  # the camp's fire, the west group's
-            lamp((0, -19.4, 7)), lamp((14, -19.4, 7)),  # the gate's torches
-            lamp((-7.9, 12.5, 6.5)), lamp((7.9, 12.5, 6.5)),  # by the chief's banners
-            lamp((-8, 17, 6.5)), lamp((9, 2, 6.5)), lamp((-20, -11.5, 6.5)), lamp((22, 8, 6.5)), lamp((-36, 12, 6.5)),
-            lamp((34, 4, 6.5)), lamp((-30, 34.5, 6.5)), lamp((28, -10, 6.5)), lamp((46, 8, 6.5)),
-        ],
-        'fx': [{'kind': 'fire', 'p': (0, 4, 0.8)}, {'kind': 'fire', 'p': (-33, 0, 0.6)}],
-        'stakes': [{'names': ['oboz_palisada'], 'maxw': 2.5, 'minh': 4.0, 'gap': 3.4, 'seg': 7, 'half': 0.8}],
-        'clusters': [
-            {'names': ['oboz_namioty'], 'gap': 1.0, 'min': 4.0, 'top': 7},  # six tents in two groups
-        ],
-        'collide': [
-            box((-8.2, 8.2), (19.3, 36.0), (0, 17)),  # the chief's pavilion (the throne before it stays free)
-            box((-25.7, -15.3), (-27, -23.1), (0, 5.4)),  # the overturned wagon's bed, off the road
-            rotated_box(-16.0, -6.0, 2.8, 2.5, (0, 7), 17.2),  # the cage (the merchant inside)
-            box((45.1, 50.8), (-10.7, -1.3), (0, 6.2)),  # the stall
-            box((15.1, 23.9), (-14.2, -11.9), (0, 7)),  # the weapon rack
-            box((-13.7, -8.3), (12.5, 15.3), (0, 6.4)),  # the wanted board
-            cyl((0, 4), 2.4, (0, 2)),  # the fire's ring of stones
-            box((-53.2, -52.8), (18, 37), (0, 3.3)),  # the paddock's fence, its way in from the east (y 24 .. 30)
-            box((-53, -32), (17.8, 18.2), (0, 3.3)),
-            box((-53, -32), (36.8, 37.2), (0, 3.3)),
-            box((-32.2, -31.8), (18, 24), (0, 3.3)),
-            box((-32.2, -31.8), (30, 37), (0, 3.3)),
-        ] + bandit_lookout(),
+            fire((0, 4, 3.0), 30, 1.8), fire((-35.5, 0.5, 2.2), 18, 1.2),  # the camp's fire, the west group's
+            fire((-46.1, -47.1, 4.4), 30, 2.2), fire((-49.9, -41.4, 4.4), 30, 2.2),  # the fire bowls of the captain's stage
+        ] + [lamp((x, y, 4.4), 16, 1.2) for x, y in (
+            (-0.6, -19.8), (14.6, -19.8), (-5.4, 14.7), (5.4, 14.7),  # the gate's torches, by the chief's flags
+            (-51.4, -37.0), (-41.6, -50.2), (-27.6, -50.6), (-22.0, -21.0),  # the yard's
+            (-9.5, 17.5), (-1.4, -16.6), (-22.0, -14.5), (33.6, 14.6), (-36.0, 13.0), (36.2, 3.4), (-30.0, 34.5),
+            (25.6, -14.6), (48.4, 11.0))],
+        'fx': [{'kind': 'fire', 'p': (0, 4, 0.6)}, {'kind': 'fire', 'p': (-35.5, 0.5, 0.4)},
+               {'kind': 'fire', 'p': (-46.0, -46.9, 2.6)}, {'kind': 'fire', 'p': (-49.8, -41.2, 2.6)}],
+        'stakes': [{'names': ['oboz_palisada'], 'maxw': 2.5, 'minh': 4.0, 'gap': 3.0, 'seg': 7, 'half': 0.6}],
+        'collide': bandit_solids() + bandit_lookout() + bandit_platform(),
     },
     # Szepczące Łąki, Gobliński Obóz (lvl 13-18 ground): the goblins' camp (v02); the gate (11 between its posts) at -Y,
     # the traps before it, the scarp of the Mound with the cave and the burrows closing the back. The plaza (x -22 .. 22,
