@@ -17,6 +17,7 @@ export type Entry = {
 	walkSpeed: number,
 	visual: number?, -- filled below: the drawn model's size over the hitbox (looks only)
 	from: string?, -- filled below for variants: the base kind whose model and clips this kind uses
+	flat: boolean?, -- filled below for variants (Data/MonsterAssetVariants)
 	tint: string?, -- filled below for variants: "#RRGGBB" multiply colour of the base model's textures
 	-- template animation (owner 2026-10-25): a Data/BipedStyles style that animates the bones (Logic/BipedMotion)
 	-- instead of the clips of Data/MonsterClips (a Data/QuadStyles one: Logic/QuadMotion; Data/FlyerStyles:
@@ -510,6 +511,7 @@ for id, variant in MonsterAssetVariants do
 			remodel = base.remodel,
 			from = variant.from,
 			tint = variant.tint,
+			flat = variant.flat,
 		}
 	end
 end
