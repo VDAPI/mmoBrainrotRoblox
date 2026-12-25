@@ -2001,11 +2001,13 @@ scenes.blizzard = function(c1)
 	return s
 end
 
--- 11. Aurora: a line of light runs round over the head and unfurls into hanging curtains ------------------------------
-scenes.curtain = function(c1, c2, ready)
-	local s = begin("curtain", 2.4, 1.15, 8, c1)
-	-- the curtain mirrored in the ground, long from side to side, swaying with it; until that picture is uploaded a green
-	-- pool and a violet one, wandering round each other
+-- 11. Aurora: a line of light runs round at the knees and three curtains of the aurora stand up from it, wound into each
+-- other round the figure: over the head behind it, to the waist in front, so it stays in sight -------------------------
+scenes.curtain = function(_, c2, ready)
+	local s = begin("curtain", 2.4, 1.1, 7.6, "#A8E8DC")
+	-- on the head and shoulders alone: its reach ends over the ground, which keeps its own colour (Play, 2026-12-24)
+	s.light.range, s.light.brightness = 6.5, 0.6
+	-- a faint mirror of the curtain within its ring; until that picture is uploaded a green pool and a violet one
 	if ready("auroraGround") then
 		table.insert(s.actors, {
 			kind = "flat",
@@ -2013,17 +2015,17 @@ scenes.curtain = function(c1, c2, ready)
 			color = WHITE,
 			stay = true,
 			pose = function(t)
-				local d = 9.2 * mix(0.45, 1, out(0.35, 1.05, t))
-				return 0.3 * sin(2.2 * t),
+				local d = 5.6 * mix(0.45, 1, out(0.35, 1.05, t))
+				return 0.2 * sin(2.2 * t),
 					0.06,
-					0.7,
+					0.4,
 					0,
 					0.07 * sin(1.7 * t),
 					0,
 					d,
 					d,
 					0,
-					0.9 * shown(0.35, 0.4, 2.35, 0.7, t)
+					0.28 * shown(0.35, 0.4, 2.2, 0.7, t)
 			end,
 		})
 	end
@@ -2036,58 +2038,67 @@ scenes.curtain = function(c1, c2, ready)
 			stay = true,
 			pose = function(t)
 				local a = i * PI + 1.6 * t
-				local d = 8 * (0.3 + 0.7 * out(0.35, 1.1, t))
-				return 1.7 * cos(a),
+				local d = 4.6 * (0.3 + 0.7 * out(0.35, 1.1, t))
+				return 1.1 * cos(a),
 					0.05 + 0.01 * i,
-					1.7 * sin(a),
+					1.1 * sin(a),
 					0,
 					0,
 					0,
 					d,
 					d,
 					0,
-					0.5 * shown(0.35, 0.4, 2.35, 0.7, t)
+					0.18 * shown(0.35, 0.4, 2.2, 0.7, t)
 			end,
 		})
 	end
-	-- three arcs of one curtain: where one ends the next is already fading in on the same line, in the same colour
-	local HUES = { "#5CF0B0", c2, "#B78CFF" }
+	-- each curtain runs two thirds of a turn and winds inwards, so there are two everywhere, one behind the other. Deep
+	-- colours and little LightEmission: a body with a hem and folds, not a glow
+	local HUES = { "#2FE08C", "#3FB4F0", "#9A62F5" }
 	for k = 0, 2 do
-		local from = 0.1 * k
+		local from = 0.08 * k
 		table.insert(s.actors, {
 			kind = "band",
 			texture = "aurora",
 			color = HUES[k + 1],
 			color2 = HUES[(k + 1) % 3 + 1],
-			emission = 0.55,
+			emission = 0.2,
 			count = 5,
 			node = function(t, u)
 				local run = ease(from, from + 0.5, t)
-				local a = k * TAU / 3 + 0.35 + (u - 0.1) * run * rad(150)
-				local place = a + 0.16 * t
-				local r = 3.7 + 0.4 * sin(3 * a - 3.4 * t)
-				local fall = spring(0.5 + 0.06 * k, 1.05 + 0.06 * k, t)
-				local tall = mix(0.3, 3 + 0.35 * sin(2 * a + 2 * t), clamp01(fall)) * (1 + 0.35 * into(1.6, 2.4, t))
-				-- it hangs from its upper edge; its lower edge stays clear of the head
-				local y = 10.2 - tall / 2 + 0.2 * sin(3 * a + 2.6 * t) + 1.4 * into(1.55, 2.4, t)
-				-- at the sides, where the curtain turns its edge to the camera, it thins out
-				local side = ease(0.06, 0.62, math.abs(cos(place)))
-				local ends = math.min(1, 5 * u, 5 * (1 - u)) * mix(0.1, 1, side)
-				return sin(place) * r, y, cos(place) * r, tall, ends * shown(from, 0.1, 2.4, 0.75, t), 0, 1, 0
+				local place = k * TAU / 3 - 0.35 + u * run * rad(236) + 0.22 * t
+				local front = (1 + cos(place)) / 2
+				local fold = sin(5 * PI * u + 3 * t + 2 * k)
+				local rise = clamp01(spring(0.42 + 0.07 * k, 1 + 0.07 * k, t)) + 0.1 * sin(PI * line(1, 1.4, t))
+				-- the folds deepen as it stands up: the first line runs smooth
+				local r = mix(4, 3, u) + 0.42 * fold * math.min(1, rise)
+				local tall = mix(0.5, mix(7.2, 3, front ^ 0.8) + 0.35 * sin(2 * place - 3 * t), rise)
+				-- it stands on its hem; at the end it lifts off and goes out
+				local hem = mix(0.9, 0.35, front) + 0.15 * sin(3 * place + 2.6 * t) + 1.6 * into(1.6, 2.4, t)
+				local ends = math.min(1, 6 * u, 6 * (1 - u))
+				return sin(place) * r,
+					hem + tall / 2,
+					cos(place) * r,
+					tall,
+					ends * shown(from, 0.1, 2.4, 0.65, t),
+					0,
+					1,
+					0
 			end,
 		})
 	end
+	-- sparks of starlight along the upper edge
 	for i = 0, 5 do
-		local a = i * TAU / 6 + 0.5
+		local a = PI + (i - 2.5) * 0.62
 		gleam(
 			s,
 			"star",
 			if i % 2 == 0 then WHITE else c2,
-			sin(a) * 3.2,
-			6.3 + 2.4 * hash(i, 1),
-			cos(a) * 3.2,
-			1.1,
-			0.7 + 0.12 * i,
+			sin(a) * 3.5,
+			5.4 + 1.6 * hash(i, 1),
+			cos(a) * 3.5,
+			1,
+			0.8 + 0.12 * i,
 			0.55,
 			i % 2 == 1
 		)
@@ -2095,19 +2106,19 @@ scenes.curtain = function(c1, c2, ready)
 	table.insert(s.bursts, {
 		at = 1,
 		texture = "spark",
-		color = c1,
-		color2 = c2,
+		color = HUES[1],
+		color2 = HUES[3],
 		count = 16,
 		x = 0,
-		y = 6.6,
-		z = 0,
-		box = { 7, 0.6, 7 },
+		y = 5.6,
+		z = -1,
+		box = { 7, 1, 5 },
 		dir = -1,
 		spread = 12,
 		speed = { 0.6, 1.8 },
 		life = { 0.7, 1.2 },
 		rise = -1,
-		size = { 0.5, 0.1 },
+		size = { 0.4, 0.1 },
 		seen = { 0.9, 0 },
 	})
 	return s

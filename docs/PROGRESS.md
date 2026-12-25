@@ -144,6 +144,9 @@
 - **Zbroje konia i lwa, nowy Duszek (postac R17, 2026-12-24):** w kodzie, 3 modele czekają na import (`garderoba/do_importu/R17-zbroje-duszek`),
   do tego czasu stare. Ikony w `ui_shop_12.png` (bez id, jeszcze nie wgrywać). Nieobejrzane w Studio: strzemiona w galopie, żagle lwa a szeroka
   peleryna, ruch strzępów Duszka.
+- **Złoty Gryf, Kupiecki juk, ślady bez kwadratów (postac R18, 2026-12-24):** w kodzie, 2 modele czekają na import
+  (`garderoba/do_importu/R18-gryf-kupiec`), do tego czasu stare. Nieobejrzane w Studio: strzemiona gryfa w galopie, światło latarni, pierwsze założenie
+  śladu, aury i efektu broni w nowej sesji (bez kwadratów), pierwszy awans, jasny brzeg śladu Zorzy na dole (`TOP_END` w `Vfx/TrailFx`).
 - **Nowy Smoczek (postac R15, 2026-12-24):** w kodzie, model `pet_drake` czeka na import (`R15-zwierzaki`); do tego czasu stary Smoczek bez zmian,
   bez dymka. Ikona w sklepie nadal stara. Nieobejrzane w Studio: dymek w świecie i w podglądzie, powieki, skrzydła w ciasnych miejscach.
 - **Gwiezdna Suknia na ciele B (postac R15, 2026-12-24):** 600, w kodzie; paczka `garderoba/do_importu/R15-stroje` czeka na wgranie, razem z

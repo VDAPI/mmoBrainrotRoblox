@@ -127,6 +127,8 @@
   Tekstury efektów (S112): rejestr `Data/VfxTextures` (generator `tools/vfx/make_textures.py`, `art/vfx/`), właściwości
   tylko przez `client/Vfx/Textures`, uchwyty `Pool.holder`; nowe składniki `impactFlash`, `sparks`, `groundDecal`,
   `smokePuff`, `magicCircle`, `ringWave`, pola `SkillVfx` `decal` / `circle` / `sparks` (`docs/ANIMACJE.md` §8).
+  Obraz widać dopiero po załadowaniu (R18): poza `Vfx/Textures` wołaj `TextureLoad.hold` po ustawieniu `Texture`; instancja budowana na serwerze i
+  noszona przez postać dostaje tag `VfxTextures.TAG`, a kod włączający ją pyta `TextureLoad.held`.
   Prawdziwy klip (S113): `SkillMotions.<id>.clip` / `AttackMotions.motions.<ruch>.clips` / `clipsByWeapon` (`{ id, hit =
   "Hit", hitTime? }`, znacznik `Hit`, prędkość z `Logic/ClipFit`, zapas: poza z kodu; `docs/ANIMACJE.md` §6); czas
   trafienia ataku tylko z `AttackMotions.SERVER_HIT`, pozy ataku podgląda `lune run tools/diag/posedump.luau out.json attack:all`.

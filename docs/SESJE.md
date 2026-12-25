@@ -13240,7 +13240,6 @@ Prośba właściciela: „Żeby ramki itemów uni itp. były grubsze i bardziej 
   `src/client/Controllers/DecorController.luau`, `tests/meadows.spec.luau`, `docs/SESJE.md`.
 - Bez przeglądu w Studio (brak MCP); modele `grass_tree_11` / `12` są już w miejscu (paczka Yasu).
 
-
 ### W28: szybkie klikanie bez „Nieprawidłowe żądanie”
 - **Przyczyna:** `Net.Handle` odpowiadał `error.badRequest` także na pełny kubełek limitu (remote'y z `rate` 0.5–2,
   np. `SetPvp`, `AutoGrind`, `LureToggle`, `MailRefresh`, `ArenaSpectate`, pozwalają na 2–4 wywołania naraz). Do tego
@@ -13355,7 +13354,6 @@ Pliki: `src/shared/Data/WorldEvents.luau`, `src/shared/Logic/WorldEvents.luau`, 
   głazy i nadproże rozsunięte wokół łuku (tylko serwer, poza testem wystroju).
 - Nieobejrzane w Studio: proporcje otworu malowanego modelu `common_portal_02` (dopasowanie pola liczone z jego
   pudełka).
-
 
 ### W28: Smoczy Sklep, błąd „Nieprawidłowe żądanie”, układ okna, zakupy w Studio, odrodzenie za walutę (właściciel 2026-10-20)
 
@@ -15757,8 +15755,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `Screens/QuestBoard.luau`, `Controllers/QuestController.luau`, `Localization/pl|en.luau`, `tests/TextScan.luau`,
   `tests/textcaps.spec.luau`, `docs/UI-ZASADY.md`.
 
-
-
 ## Poprawki właściciela 2026-12-07 (Mira w „Szron w środku lata” prowadzi, a nie goni gracza)
 
 - **Szron w środku lata** (`frostRuins`): Mira miała tryb `follow`, więc chodziła za graczem. Teraz cel 1 to
@@ -16559,7 +16555,6 @@ Zgłoszenia właściciela z gry na żywo.
 - `Logic/ExpFreeze` (ceny, checkFreeze, checkLevelDown, cooldownLeft), `Config.ExpFreeze` / `Config.LevelDown` (+ powody w `tools/balance_reasons`), `ExpFreezeService` (remote `ToggleExpFreeze`, `LevelDown`), pola `character.expFrozen` / `levelDownAt` (Types, AccountSchema, bez migracji), `LevelService.GiveExp` (0 przy zamrożeniu).
 - `Data/Npcs` oblivion_monk: usługi `expfreeze`, `leveldown`; `NpcController` (okna potwierdzeń), HUD: 🧊 nad paskiem EXP z podpowiedzią, `CombatFxController` (nagroda bez EXP przy zamrożeniu), MapMarkers/Cards, teksty pl/en; test `tests/expfreeze.spec`.
 
-
 ## 2026-12-10 Łowienie z wędką
 - `Util/RodBuild` (wędka z części na prawej dłoni, `VaelthornTip`), `Logic/FishPose` (pozy hold/cast/wait/bite/reel), `Data/Fish` (łatwiejsze liczby, MISSES, CAST_*/REEL_SECONDS, CAST_RANGE, POND_RANGE).
 - `FishingService`: wędka w ręce (UseHandlers.rod, `Stow`, remote `StowRod`), zarzut z `aim`, atrybuty postaci RodOut/FishPhase/FishAt/FishCatch; `EquipmentService.SetStowed`.
@@ -16725,7 +16720,6 @@ Zgłoszenia właściciela z gry na żywo.
 - `Data/PortalShop` (kamienie krain 500/1100/1700/2300), `Logic/Dismantle.drops` + `BlacksmithService` (`cr`), `Logic/Binding`
   (`LOCKED_SOURCES`, `bl`, `canUnbind`), `ScrollService` + `UnbindPicker` (błąd `scroll.unbind.locked`), `Types` (`bl`, `cr`),
   `Transmog.KEEP`. Testy: smith, binding, paywall (opis paczek złota).
-
 
 ## 2026-12-11 Sesja balansu pancerza (decyzja właściciela)
 - `Data/Combat`: `playerArmorMul` 2,2, `monsterAtkArmourComp` 1,15, `pvp.armor` 1. `Logic/Damage`: `Defender.physTaken`
@@ -17062,7 +17056,6 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   `CosmeticLook`, `Net/Definitions`, `ItemIcons`, `TooltipModel`, `WindowRules`, `UiWindows`, `Items/init`, `Items/Types`,
   Localization (blok „alchemia: kociol”), `balance_reasons`, dane wiki, `PRZEDMIOTY.md`.
 
-
 ## 2026-12-15 start-R02: pierwsza godzina gracza (6 paczek, notatki w docs/zespol/start/R02/)
 - Audyt `docs/zespol/start/R01/` (6 kart na stronie odbioru, przyjęte przez właściciela), wdrożenie w 6 gałęziach
   `zespol/start/*` scalonych na main: wczytywanie (`src/first/Gate/`), kreator (`ClassScene`, `Data/ClassIntro`,
@@ -17101,7 +17094,6 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   widoku. Decyzje właściciela: strażniki T-SK1/2/3 drzewek z odniesieniem o tej samej liczbie punktów
   (`SkillModel.guardRef`), T-SK4 Ostatniej Kropli z Inwokacji i Odzysku, odchyłki r9 / r1 / R4 / T1 / destroyer.single
   dostrojone liczbami. Otwarte: Łąki L13 eliteEncounter Maga z węzłami 1,254 (DECYZJE).
-
 
 ## 2026-12-15 Łowca A P4: Sokół Towarzysz + Nurkuj
 - Nowe: `Logic/Falcon`, `Services/HunterFalconService` (stały sokół, Oznaczenie i wada Władcy przez
@@ -18539,7 +18531,6 @@ Modele: `tools/postac/glowa/` (rzeźba, malowanie, 15 fryzur, 15 zarostów, `eks
 - Sztuka `art/zespol/miasto/{pola-uprawy,pola-granice}/` (v3 z poprawkami krytyka), `town_models.py`, 14 GLB i `CO-WGRAC-miasto-R24.txt`;
   `sort_imports` (`BOTH_SIDES` dla zboża). Testy `townfields` (nowy), `townperf`. Chaty siół osobnym commitem. Bez Studio.
 
-
 ## 2026-12-23 postac R13: Druid Jesieni, Cień, Hrabia w grze
 - Szlif modeli przed eksportem (`tools/postac/stroje/druid_jesieni.py`, `cien.py`, `hrabia.py`, wariant v3, każdy poniżej 11 000 trójkątów);
   `roblox_b.py`: 3 wpisy, `Data/OutfitsB`. Zmiany i pomiary: `art/zespol/postac/<id>/WPISY.md`, `v3_pomiary.json`.
@@ -18769,3 +18760,18 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Miasto R36 (2026-12-25): boki domów, cieplejsze światła
 - Pięć domów (`city_corner/patrician/townhouse_2f/3f/narrow_lt_01`, art `domy-boki` v2) ma wykończone boki i tyły parteru: bonie, cokół, gzyms, okna z okiennicami, drzwi z ościeżem. Import podmienia modele o tych samych nazwach.
 - `Logic/KitPaint.tone`: ciepły Neon (ogień, latarnie) dostaje 0,65 zieleni, bo w grze świecił cytrynowo; to samo dla latarni w `Util/BlueprintBuild`, okna nocą `#F07A48` (`Data/MapLooks`). Test `kitpaint.spec`.
+## 2026-12-24 postac R18: Złoty Gryf i Kupiecki juk w grze, ślady bez kwadratów
+- `art/mounts/gear` (2 pliki), `tools/mountgear` (`gryf_*.py`, `kon_kupiec.py`, `kon_baza.py`, `lew_baza.py`: pasek strzemienia jako metoda),
+  `Data/Cosmetics` (kolory, światło latarni), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`, `Logic/WornLights`, `Util/{WornLight,MountGear}`.
+- `Vfx/TextureLoad` i jego użycie w `Vfx/*`, `CosmeticFxController`, `EffectsController`, `TrailController`; `Data/CosmeticStyles` (Zorza).
+  Paczka: `garderoba/do_importu/R18-gryf-kupiec`. Bez Studio.
+
+## 2026-12-24 lagi: plan nocnych testów
+- `docs/PLYNNOSC-NOC.md`, `tools/diag` (`watch`, `memory_diff`, `render_ab`, `windows`, `crowd`), `ClothController`. Bez Studio.
+
+## Lagi, noc 2026-12-25: poprawki po pomiarze A3
+- Rzadsze pozy dalekich czworonogów (`AnimationController`), tańsze pozy (`Logic/QuadPose`), pamięć kosztów paska umiejętności (`SkillController`, `UI/State.Version`), rzadszy materiał dalekich strojów (`ClothController`, `Config.Cloth`). Bez przeglądu w Studio; pomiar przed i po robi laptop.
+- Po A5 i `ui_ab`: mniej pracy HUD w spoczynku (`Hud/Minimap` strzałka, `Hud/PvpToggle`, `UI/State.BuildVersion`), sondy `picture_state.luau` (czy obraz drożeje z czasem), `shadow_ab.luau` (cienie miasta), `script_profile.luau` mówi, kto zleca pracę Fusion; fałszywe ostrzeżenie o braku listy postaci (`CharacterSelect`), sonda `tools/diag/ui_ab.luau`. Bez przeglądu w Studio.
+
+## Lagi, 2026-12-25: praca bez potrzeby (profil jaskini na 815)
+- `Animation/ExternalTime` w paczce Fusion (pilnuje `tests/fusionpatch.spec`), `ClothController`, `TownFxController`, `TargetController.hoverStep`, `UI/HudAnchors`. Bez pomiaru w Studio.

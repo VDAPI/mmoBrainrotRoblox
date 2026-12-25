@@ -73,8 +73,16 @@ External.bindToUpdateStep(function(
 	externalNow: number
 ): ()
 	class._EXTREMELY_DANGEROUS_usedAsValue = External.lastUpdateStep()
+	-- VAELTHORN PATCH (2026-12-25, docs/DECYZJE.md "lagi"): a timer nobody has read since its last change is left alone:
+	-- its readers are out of date already and read the time itself (shared above) when they wake. The original walked the
+	-- graph for every spring and tween of the interface every frame. tests/fusionpatch.spec.luau covers it.
 	for _, timer in allTimers do
-		change(timer)
+		for dependent in (timer :: any).dependentSet do
+			if dependent.validity ~= "invalid" then
+				change(timer)
+				break
+			end
+		end
 	end
 end)
 

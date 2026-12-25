@@ -24,6 +24,8 @@ def load(name, stop):
     """A module of ../aury without its last line, which runs it."""
     path = os.path.join(os.path.dirname(HERE), "aury", name)
     code = open(path, encoding="utf-8").read()
+    guard = "if __name__ == \"__main__\":\n    "
+    stop = guard + stop if code.rstrip().endswith(guard + stop) else stop
     assert code.rstrip().endswith(stop)
     module = importlib.util.module_from_spec(importlib.util.spec_from_loader(name, None))
     module.__file__ = path

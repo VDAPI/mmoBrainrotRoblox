@@ -76,11 +76,11 @@ def base_styles(cloth="#1E2A44", cloth_l="#2A3650", motif=None, guard=None):
     for sd in (-1, 1):  # the big flaps: the horse's front lies at su < 0 on the right side, > 0 on the left
         lay = [L.lay_stitches((0.15,), seed=4)] + ([motif(-sd)] if motif else []) + [lay_calf(-sd), lay_light_rim()]
         st["flap%d" % sd] = leather("#4C2F20", 3, layers=lay, stitch=False, rub=0.30)
-    st["skirt"] = leather("#654430", 6, layers=[lay_lames()], stitch=False, rub=0.0)
+    st["skirt"] = leather("#3A2418", 6, layers=[lay_plain()], stitch=False, rub=0.0)
     st["guard"] = guard or steel(56, dents=4, rivets=dict(where="top", offset=0.095, spacing=0.13), layers=[lay_rib()])
     st["strap"] = leather(HIDE_D, 4, rub=0.30)
-    st["hanger"] = leather("#4C2F20", 8, layers=[lay_light_rim(0.022, "#8E6A48"), lay_rivet(0.17), lay_rivet(0.88)],
-                           stitch=False, rub=0.0)
+    st["hanger"] = leather("#4C2F20", 8, layers=[lay_light_rim(0.038, "#8E6A48"), L.lay_stitches((0.052,), seed=8), lay_rivet(0.17),
+                                                 lay_rivet(0.88)], stitch=False, rub=0.0)
     st["knee"] = leather("#4C2F20", 9, layers=[lay_light_rim(0.075), L.lay_stitches((0.105,), seed=9)], stitch=False, rub=0.35)
     st["leathers"] = leather("#5A3A28", 10, layers=[lay_light_rim(0.016, "#8E6A48")], stitch=False, rub=0.25)
     st["bowrim"] = leather(HIDE_D, 7, layers=[lay_bow_rim()], stitch=False, rub=0.0)
@@ -165,26 +165,13 @@ def lay_grip(pitch=0.062, dark="#23272B", pale="#8A929A"):
     return f
 
 
-def lay_lames(step=0.085, edge="#8E6A48", thread="#B39B6E"):
-    """The leather the flank plate hangs on: narrow lames laid like roof tiles, each with a pale cut edge, a seam above it and
-    the shade of the one over it. Whatever strip of it shows between sole and plate is a made thing, not a dark filling."""
+def lay_plain(edge="#6E4E36"):
+    """The leather behind the flank plate's straps: smooth and dark, a soft sheen on its round shoulder, no lines. What shows
+    between sole and plate is the front strap (`hangers`); this only closes the pocket behind it."""
     def f(cv):
-        r = np.random.default_rng(41)
-        n = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.08), r)
-        g = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.02), r)
-        y = cv.sv + 0.004 * n
-        i = np.floor(y / step)
-        t = y - i * step  # studs above the lame's lower edge
-        cv.mul((0.94 + 0.10 * np.sin(i * 2.4)) * (1 + 0.12 * g))
-        cv.mul(1 - 0.42 * smooth(step * 0.66, step, t))  # under the edge of the next one up
-        k = 1 - smooth(0.010, 0.017, t)
-        cv.img = L.mix(cv.img, edge, k * np.clip(0.75 + 0.35 * n, 0, 1))
-        c = np.exp(-((t - 0.034) / 0.0065) ** 2)
-        on = np.modf(cv.su / 0.040 + 0.5 * i + 50)[0]
-        on = c * ((on > 0.22) & (on < 0.80))
-        cv.mul(1 - 0.35 * c)
-        cv.img = L.mix(cv.img, thread, on * 0.95)
-        cv.hgt = cv.hgt + 0.8 * k + 0.7 * on - 0.4 * c + 0.5 * smooth(step, 0, t)
+        n = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.12), np.random.default_rng(41))
+        cv.mul(0.92 + 0.10 * n)
+        cv.img = L.mix(cv.img, edge, np.exp(-((cv.V - 0.80) / 0.10) ** 2) * np.clip(0.30 + 0.25 * n, 0, 0.5))
     return f
 
 
@@ -676,6 +663,11 @@ class HorseSet:
         p = self.br(z, a, self.flap_off(z, (a - 34) / (lo - 34)))[0]
         return np.array([np.interp(-y, -p[:, 1], p[:, 0]), y, z])
 
+    # the bows, per set: height of the rim at its feet over the horse, how much its middle rises above that, how far it leans
+    # back (degrees); the slot (metal or hide) their outer face is made of. The war saddle's by default.
+    CANTLE, POMMEL, BOW_SLOT = (4.22, 0.54, 13), (4.10, 0.40, 13), "plate"
+    GIRTH_OVER = 0.0, 0.0  # a cloth that hangs under the flap: how far out the girth goes over it, the height of its lower edge
+
     def saddle(self):
         """The war saddle swallows the horse's own: flaps from under the seat down past the old flap and forward over the
         old stirrup leather, a seat whose skirt lies on the flaps, bows that grow out of the seat, a pad under the roll."""
@@ -702,7 +694,8 @@ class HorseSet:
                 d = unit(c[i] - o)
                 hit = self.skin_bvh.ray_cast(L.Vector((o + d * 2.6).tolist()), L.Vector((-d).tolist()), 2.6)
                 if k and hit[0] is not None:
-                    c[i] = c[i] * (1 - k) + (np.array(hit[0]) + d * lap[i[1]]) * k
+                    over = self.GIRTH_OVER[0] * float(smooth(self.GIRTH_OVER[1] - 0.10, self.GIRTH_OVER[1] + 0.02, hit[0][1]))
+                    c[i] = c[i] * (1 - k) + (np.array(hit[0]) + d * (lap[i[1]] + over)) * k
                     nn[i[1]] = unit(nn[i[1]] * (1 - k) + d * k)
             # below the flap the strap takes the weights of the coat's own ring of points at z 0.1, both edges nearly the same: it
             # keeps its width and stays on the skin when the flank stretches in the gallop
@@ -717,15 +710,16 @@ class HorseSet:
             p, nn = self.br(z0, 84 * sd, 0.110)
             self.buckle(f"girthb{sd}", p, nn, V(0, 1, 0), 0.17, b, "Siodlo")
         # the two bows: a line of base points on the horse and of rim points, leaning away from the rider
-        lean = math.tan(math.radians(13))
+        lean = math.tan(math.radians(self.CANTLE[2]))
         ph = np.radians(np.linspace(-82, 82, 11))
         co, si = np.cos(ph), np.sin(ph)
-        y = 4.22 + 0.54 * co ** 0.8
+        y = self.CANTLE[0] + self.CANTLE[1] * co ** 0.8
         # (the feet of both bows stand on the horse's old saddle, not in it)
         cb = self.br(0.02 + 0.24 * co, np.degrees(ph) * 0.72, 0.045)[0]
         ct = np.stack([0.60 * si, y, 0.02 + 0.26 * co + (y - 3.62) * lean], -1)
         co_ = unit(np.stack([si, 0 * si - lean, co * 0.8], -1))
-        y = 4.10 + 0.40 * co ** 0.8
+        lean = math.tan(math.radians(self.POMMEL[2]))
+        y = self.POMMEL[0] + self.POMMEL[1] * co ** 0.8
         pb = self.br(-1.06 - 0.13 * co, np.degrees(ph) * 0.68, 0.055 - 0.13 * co ** 6)[0]
         pt = np.stack([0.46 * si, y + 0.06, -1.00 - 0.15 * co - (y - 3.6) * lean * 0.5], -1)
         po = unit(np.stack([si * 0.8, 0 * si, -co], -1))
@@ -733,7 +727,7 @@ class HorseSet:
         def bow(name, base, top, out, half, far):
             """A bent board `half` * 2 thick: outer face, padded inner face, a rolled leather edge up, over and down."""
             m = base * 0.45 + top * 0.55
-            st.grid(name, np.stack([base + out * half, m + out * (half + 0.025), top + out * half]), "plate", name, b,
+            st.grid(name, np.stack([base + out * half, m + out * (half + 0.025), top + out * half]), self.BOW_SLOT, name, b,
                     "Siodlo", inside=V(0, 4.1, -far))
             st.grid(name + "_in", np.stack([base - out * half, m - out * (half + 0.01), top - out * half]), "hide", "padded",
                     b, "Siodlo", inside=V(0, 4.1, far), dens=0.8)
@@ -754,8 +748,9 @@ class HorseSet:
         rows = np.stack([x, crown[:, None] - (crown[:, None] - edge[..., 1]) * f[None] ** 2.4, z], -1)
         st.plate("seat", rows, "hide", "seat", b, "Siodlo", L.grid_normals(rows, V(0, 1, 0)), thick=0.05, sides="lr")
         # the pad behind: from under the cantle to the first scales, so nothing gapes below the roll
-        z = np.linspace(0.02, 0.62, 4)
-        P0, N = self.br(z[:, None], np.linspace(-78, 78, 9)[None], np.array([0.03, 0.03, 0.05, 0.05])[:, None])
+        # (ahead of the flaps' rear edge it is only as wide as the gap between them: two leathers in one place cut each other jagged)
+        z = np.array([0.02, 0.29, 0.355, 0.62])
+        P0, N = self.br(z[:, None], np.linspace(-1, 1, 9)[None] * np.array([38, 38, 78, 78])[:, None], np.array([0.03, 0.03, 0.03, 0.05])[:, None])
         st.plate("pad", P0, "hide", "flap", b, "Siodlo", N, thick=0.05, sides="tlr", dens=0.6)
         self.stirrups()
         self.skirt()
@@ -778,12 +773,13 @@ class HorseSet:
     BALL, TURN, HALF = (0.98, 2.815, -1.52), 15, 0.275
     TREAD_FORE, TREAD_BACK = 0.19, 0.19  # the tread's reach ahead of its middle and behind it
     TREAD_TOP = 0.034  # its top over the ball's height
-    BOW_TOP = 0.54  # the crown of the bow over the ball
-    BOW_AHEAD = 0.12  # how far the bow stands ahead of the ball
+    BOW_TOP = 0.50  # the crown of the bow over the ball
+    BOW_AHEAD = 0.18  # how far the bow stands ahead of the ball: its crown is right under LEATHER_TOP, so the leather hangs plumb
+    EYE = 0.085, 0.085  # the bow's eye, a slot forged on its crown: half its length along the horse, its bar over the crown
     BOW_IN = 0.07  # how far the bow's inner arm is bent out, off the horse's shoulder
     BOW_WIDE = 0.07  # how far both arms swell out past the ends of the tread, round the boot
-    BOW_LEAN = 0.12  # how far the bow's crown leans in toward the horse, so its leather hangs nearly plumb
-    LEATHER_HALF = 0.050
+    BOW_LEAN = 0.17  # how far the bow's crown leans in toward the horse, so its leather hangs nearly plumb
+    LEATHER_HALF = 0.066
     LEATHER_FREE = 4.3  # the height where the leather would go wholly with the saddle's skin: its buckle still follows the shin
     KNEE_Z, KNEE_Y, KNEE_OUT = (-1.24, -1.40, -1.62, -1.83), (3.36, 3.52, 3.76, 3.96), 0.13
     LEATHER_TOP = 3.70, -1.70  # where the leather is buckled to the knee roll (height, place along the horse)
@@ -831,23 +827,29 @@ class HorseSet:
             rows = rows.transpose(1, 0, 2) * m
             st.grid(f"bow{sd}", rows, "plate", "stirrup", b, "Strzemiona", closed=True, share="bow")
             st.pieces[-1].tube_path = [L.vec(np.mean(r, 0)) for r in rows]
-            # the leather: a loop round the bow's crown (counted from BALL, so it goes where the stirrup goes), then nearly plumb
-            # up to the knee roll at the flap's front edge, where it is buckled
+            # the leather: looped round the bar of the eye on the bow's crown (counted from BALL, so it goes where the stirrup
+            # goes), then straight up to the knee roll at the flap's front edge, where it is buckled. Its width runs along the
+            # horse from end to end: no twist
             crown = c + V(0, self.BOW_TOP, 0) + fw * self.BOW_AHEAD - ac * self.BOW_LEAN
-            rows = [[crown + V(0, y, 0) + ac * x * a + fw * z * b for x, z in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
-                    for y, a, b in ((-0.062, 0.050, 0.066), (0.052, 0.044, 0.068))]
+            ez, ey = self.EYE
+            path = [(crown + V(0, k, j * ez)) * m for j, k in ((-1, -0.02), (-1, ey), (1, ey), (1, -0.02))]
+            st.tube(f"eye{sd}", path, 0.021, "plate", "stirrup", b, "Strzemiona", sides=4, share="eye", cap=False)
             y, z = self.LEATHER_TOP
             lw = self.LEATHER_HALF
-            top = self.knee(y, z, 0.03)
-            for q in (crown + V(0, 0.052, 0) + (top - crown) * 0.10, top, self.knee(y + 0.15, z, 0.02)):
-                rows.append([q + V(x, x, k) for x, k in ((-0.018, -lw), (0.018, -lw), (0.018, lw), (-0.018, lw))])
+            bar, top = crown + V(0, ey, 0), self.knee(y, z, 0.03)
+            up = lambda k: bar * (1 - k) + V(top[0], y, bar[2] * 0.5 + top[2] * 0.5) * k  # noqa: E731
+            rows = []
+            for q, th in ((bar - V(0, 0.040, 0), 0.020), (bar - V(0, 0.012, 0), 0.042), (bar + V(0, 0.022, 0), 0.040),
+                          (up(0.30), 0.019), (up(1.0), 0.019), (self.knee(y + 0.15, z, 0.02), 0.019)):
+                q = V(q[0], q[1], up(1.0)[2])
+                rows.append([q + V(x * th, 0, k * lw) for x, k in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
             rows = np.array(rows) * m
             st.grid(f"sleeve{sd}", rows, "hide", "leathers", b, "Strzemiona", closed=True, share="sleeve",
                     caps=(rows[0].mean(0), rows[-1].mean(0)))
             st.pieces[-1].tube_path = [L.vec(np.mean(r, 0)) for r in rows]
             q = self.knee(y + 0.02, z, 0.05)
             n = np.cross(self.knee(y + 0.05, z) - self.knee(y - 0.05, z), self.knee(y, z + 0.05) - self.knee(y, z - 0.05))
-            self.buckle(f"leatherb{sd}", q * m, unit(n * np.sign(n[0])) * m, V(0, 1, 0), 0.145, b, "Strzemiona")
+            self.buckle(f"leatherb{sd}", q * m, unit(n * np.sign(n[0])) * m, V(0, 1, 0), 0.175, b, "Strzemiona")
             # the knee roll: a padded leaf that grows out from under the flap's front edge
 
             def bk(pos):  # its front goes with the leather buckled to it, its rear with the flap
@@ -880,9 +882,9 @@ class HorseSet:
     SK_Z = (-1.21, -1.25, -1.265, -1.26, -1.23, -1.16, -1.05)
     SK_H = (0.46, 0.53, 0.560, 0.56, 0.53, 0.44, 0.34)
     SK_LOW = 2.01  # the lower edge
-    SK_DOME, SK_AHEAD = 0.17, 0.09  # the height of the skirt's round shoulder: under the flap, ahead of it
+    SK_DOME, SK_AHEAD = 0.17, 0.12  # the height of the skirt's round shoulder: under the flap, ahead of it
     SK_REAR = 0.25  # softer still toward the rear, where the old stirrup never comes
-    SK_FRONT = 2.81  # the top of the skirt under the tread
+    SK_FRONT = 2.768  # the top of the skirt under the tread
     SK_RISE = -1.48  # where that rise begins
     SK_TOP = 0.09  # the skirt rises this much between the tread (it must stay under that) and the flap
     FLARE = 0.10  # how far the flap's front corner stands out over the old stirrup
@@ -1012,34 +1014,42 @@ class HorseSet:
             self.skirt_trim(sd, bind)
 
     # the plate's two straps: degrees round the skirt where they are riveted to it, place along the horse on the flap above
-    HANGERS = ((17, -1.085), (52, -0.80))
-    HANGER_HALF = 8.5  # half their width in degrees (0.16 studs wide)
+    # (-37 and 37 degrees = 20% and 80% of its width; the front one runs under the sole back to the flap's front corner)
+    HANGERS = ((-37, -1.235), (37, -0.93))
+    HANGER_HALF = 0.078  # half their width
 
     def hangers(self, sd, bind):
-        """Two broad straps that carry the plate: riveted to the band under its rim, over the rim, up to the saddle's flap and
-        riveted there, so the eye sees what it hangs from."""
+        """Two broad stitched straps that carry the plate: riveted to the band under its rim at a fifth and four fifths of its
+        width, over the rim, up to the saddle's flap and riveted there. The front one starts under the rider's sole, where no
+        flap is above it: it runs back to the flap's front corner in one smooth curve, a finger under the tread."""
         m = V(sd, 1, 1)
+        g = self.sk(np.linspace(0, 1, 25)[:, None], np.linspace(-80, 80, 41)[None]).reshape(-1, 3)
+        from scipy.interpolate import LinearNDInterpolator
+        leaf = LinearNDInterpolator(g[:, 1:], g[:, 0], fill_value=0.0)  # how far out the leather stands at (y, z)
         for i, (a, z) in enumerate(self.HANGERS):
-            q = np.array([a - self.HANGER_HALF, a + self.HANGER_HALF])
             hi = float(self.GUARD(np.array([a]))[2][0])
-            zz = z + np.array([-1, 1]) * 0.080
-            lo = self.flap_low(zz)
+            lo = self.flap_low(z)
 
-            def fl(up, off, zz=zz, lo=lo):
-                return self.br(zz, lo - up, self.flap_off(zz, (lo - up - 34) / (lo - 34)) + off)[0]
-            low = [self.sk_y([y, y], q, off) for y, off in ((hi - 0.13, 0.050), (hi - 0.012, 0.075))]
-            top = [fl(0.5, 0.040), fl(6.0, 0.024)]
-            mid = []
-            for f in (0.3, 0.65):  # between them it lies over the steps of the leather, never in it
-                p = low[1] * (1 - f) + top[0] * f
-                g = self.sk_y(np.full(27, p[:, 1].mean()), np.linspace(-65, 65, 27))
-                k = np.argsort(g[:, 2])
-                p[:, 0] = np.maximum(p[:, 0], np.interp(p[:, 2], g[k, 2], g[k, 0]).max() + 0.028)
-                mid.append(p)
-            P0 = np.array(low + mid + top)
+            def fl(up, off, z=z, lo=lo):
+                return self.br(z, lo - up, self.flap_off(z, (lo - up - 34) / (lo - 34)) + off)[0]
+            p0, p1 = (self.sk_y([y], [a], off)[0] for y, off in ((hi - 0.13, 0.052), (hi - 0.005, 0.070)))
+            p4, p5 = fl(1.0 if i == 0 else 3.0, 0.042), fl(6.5 if i == 0 else 9.0, 0.026)
+            q = np.array([0.33, 0.67] if i == 0 else [])[:, None]
+            t0, t1 = (V(0, 0.8, 0.25), V(0, 0.9, 0.35)) if i == 0 else (V(0, 1, 0), V(0, 1, 0))
+            ln = np.linalg.norm(p4 - p1) * 0.8
+            mid = (p1 * (2 * q ** 3 - 3 * q ** 2 + 1) + t0 * ln * (q ** 3 - 2 * q ** 2 + q) + p4 * (3 * q ** 2 - 2 * q ** 3)
+                   + t1 * ln * (q ** 3 - q ** 2))
+            c = np.vstack([p0, p1, mid, p4, p5])
+            t = unit(np.gradient(c, axis=0))
+            w = unit(np.cross(V(1, 0, 0), t))
+            w = w * np.sign(w[:, 2:])
+            w = unit(w * 0.5 + np.roll(w, 1, 0) * 0.25 + np.roll(w, -1, 0) * 0.25)
+            P0 = np.stack([c - w * self.HANGER_HALF, c + w * self.HANGER_HALF], 1)
+            for r in P0[1:-1]:  # flat across, on top of whatever leather is under it
+                r[:, 0] = max(r[:, 0].max(), max(float(leaf(p[1], p[2])) for p in (*r, r.mean(0))) + 0.022)
             N = L.grid_normals(P0, V(1, 0.1, 0))
-            self.st.plate(f"hanger{sd}{i}", (P0 * m)[:, ::sd], "hide", "hanger", bind, "Fartuch", (N * m)[:, ::sd], thick=0.02,
-                          sides="b", share="hanger", dens=1.4)
+            self.st.plate(f"hanger{sd}{i}", (P0 * m)[:, ::sd], "hide", "hanger", bind, "Fartuch", (N * m)[:, ::sd], thick=0.024,
+                          sides="blr", share="hanger%d" % i, dens=1.4)
             self.st.pieces[-1].turned[:] = True  # (it lies on the plate, not on the horse)
 
     def guard_strap(self, sd, bind):

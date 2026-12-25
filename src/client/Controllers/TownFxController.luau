@@ -110,7 +110,9 @@ local near: { [string]: { any } } = {
 	pulses = {},
 	crusts = {},
 	breathers = {},
+	spinners = {},
 }
+local nearReach = 0 -- the graphics level's fxRadius at the last rebuild
 
 local function emitter(parent: Instance, props: { [string]: any }): ParticleEmitter
 	local e = Instance.new("ParticleEmitter")
@@ -853,6 +855,12 @@ local function lightAt(light: PointLight, _value: any): Vector3?
 	return if holder and holder:IsA("BasePart") then holder.Position else nil
 end
 
+-- a spinner without its axle yet stays in the list until it streams in
+local function axleAt(_key: string, value: Spinner): Vector3?
+	local base = value.axleBase
+	return if base then base.Position else nil
+end
+
 local function rebuildNear(at: Vector3, reach: number, flagReach: number)
 	collect(near.flags, flags, flagReach, at, baseAt)
 	collect(near.flickers, flickers, reach, at, lightAt)
@@ -861,17 +869,19 @@ local function rebuildNear(at: Vector3, reach: number, flagReach: number)
 	collect(near.pulses, pulses, LAVA_RADIUS, at, partAt)
 	collect(near.crusts, crusts, LAVA_RADIUS, at, baseAt)
 	collect(near.breathers, breathers, LAVA_RADIUS * 2, at, partAt)
+	collect(near.spinners, spinners, SPIN_RADIUS, at, axleAt)
 end
 
 local function animate(now: number)
 	local at = focus()
 	-- W29: flags, flickers and water shimmer only near the camera (Config.Graphics.levels[*].fxRadius)
-	local reach = GraphicsLevel.get(State.Get({ "account", "settings", "quality" })).fxRadius
-	local flagReach = math.min(FLAG_RADIUS, reach)
 	if now - nearClock >= NEAR_EVERY then
 		nearClock = now
-		rebuildNear(at, reach, flagReach)
+		nearReach = GraphicsLevel.get(State.Get({ "account", "settings", "quality" })).fxRadius
+		rebuildNear(at, nearReach, math.min(FLAG_RADIUS, nearReach))
 	end
+	local reach = nearReach
+	local flagReach = math.min(FLAG_RADIUS, reach)
 	for _, part in near.flags do
 		local flag = flags[part]
 		if not flag then
@@ -885,8 +895,9 @@ local function animate(now: number)
 		local angle = math.sin(now * 0.9 + flag.phase) * FLAG_SWING
 		part.CFrame = top * CFrame.Angles(angle, 0, 0) * CFrame.new(0, -part.Size.Y / 2, 0)
 	end
-	for key, s in spinners do
-		local axleBase = s.axleBase
+	for _, key in near.spinners do
+		local s = spinners[key]
+		local axleBase = s and s.axleBase
 		if not axleBase or (axleBase.Position - at).Magnitude > SPIN_RADIUS then
 			continue
 		end

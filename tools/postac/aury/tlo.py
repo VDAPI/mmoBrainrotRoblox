@@ -39,6 +39,7 @@ VIEWS = {
     # the level-up scenes (tools/postac/awans): the player's camera, 11 x 14 studs of it; the wardrobe with a level-up tried on
     "awans": (180, 0.38, 35, 2.75, 56, (616, 784)),
     "awans35": (180, math.radians(35), 35, 2.2, 56, (616, 784)),  # the same from 35 degrees up
+    "awans_blisko": (180, math.radians(20), 14, 3.2, 62, (700, 700)),  # close behind the player
     "awans_garderoba": (-math.degrees(0.5), math.atan(1.3 / 11), 15.9, 3.17, 62, (576, 720)),
     "garderoba_tyl": (150, math.atan(1.3 / 11), 11, 1.2, 370 / (2 * 11 * math.tan(math.radians(20))), (330, 370)),
 }

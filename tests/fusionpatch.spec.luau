@@ -1,5 +1,6 @@
 --!strict
--- 2026-12-24 (lagi): Packages' Fusion carries two patches of ours: a spring at rest sleeps (Animation/Spring), and
+-- 2026-12-24 (lagi): Packages' Fusion carries three patches of ours: a spring at rest sleeps (Animation/Spring), the
+-- clock of a resting spring or tween is not worked out (Animation/ExternalTime), and
 -- Memory/whichLivesLonger no longer searches whole scopes
 -- on every use() (a debug warning that took 70% of the client's script time). A `wally install` brings the original back.
 local FusionGraph = require("./FusionGraph")
@@ -96,6 +97,43 @@ T.describe("Fusion patch (lagi)", function()
 		run(10)
 		T.expect(peek(spring)).toBe(2)
 		T.expect(awake()).toBe(false)
+		T.expect(#graph.errors).toBe(0)
+	end)
+
+	T.it("the clock of a resting spring stands still, and the spring still wakes at the right time", function()
+		local graph = FusionGraph.new()
+		local External = graph.require(FUSION .. "/External")
+		local Spring = graph.require(FUSION .. "/Animation/Spring")
+		local peek = graph.Fusion.peek
+		local now = 100
+		local function run(seconds: number)
+			for _ = 1, math.round(seconds * 60) do
+				now += 1 / 60
+				External.performUpdateStep(now)
+			end
+		end
+		run(0.1)
+		local goal = graph.scope:Value(0)
+		local spring = Spring(graph.scope, goal, 20, 1)
+		local timer = spring._stopwatch._timer
+		run(1)
+		local rested = timer.lastChange
+		run(30)
+		T.expect(timer.lastChange).toBe(rested)
+		-- the same motion as a spring that rested a moment only
+		local fresh = graph.scope:Value(0)
+		local other = Spring(graph.scope, fresh, 20, 1)
+		run(0.1)
+		goal:set(10)
+		fresh:set(10)
+		for _ = 1, 30 do
+			run(1 / 60)
+			T.expect(math.abs(peek(spring) - peek(other)) < 0.001).toBe(true)
+		end
+		T.expect(timer.lastChange ~= rested).toBe(true)
+		T.expect(peek(spring) > 9).toBe(true)
+		run(3)
+		T.expect(peek(spring)).toBe(10)
 		T.expect(#graph.errors).toBe(0)
 	end)
 end)

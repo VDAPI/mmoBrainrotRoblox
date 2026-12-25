@@ -6550,7 +6550,6 @@
 - Zamrożenie: 40 × poziom złota (min 400), odmrożenie u mnicha za darmo. Zamrożony nie dostaje EXP z żadnego źródła (`LevelService.GiveExp` zwraca 0); EXP przepada, nie odkłada się. Złoto, łupy i reszta nagród bez zmian. Nie na 100.
 - Cofnięcie poziomu: 250 × poziom złota (min 2500), o 1 poziom (pasek 0), najniżej 10, raz na 20 h, nie w kolejce/meczu areny, bez założonych przedmiotów powyżej nowego poziomu (żeby nie wnosić ekwipunku z wyższego przedziału). Punkty, ścieżki i rangi przez `LevelService.SetLevel`.
 
-
 ## 2026-12-10 łowienie: wędka w ręce, spławik, łatwiejsza minigra (właściciel)
 - Wędkę trzeba wziąć do ręki („Użyj” w plecaku, `use.kind = "rod"`, drugi raz chowa). Broń i druga ręka znikają z rąk na ten czas (tylko wygląd, statystyki zostają). Atak (cel ataku na kliencie, trafienie, umiejętność), obrażenia, wierzchowiec i nowa postać chowają wędkę.
 - Zarzut: E przy tabliczce rzuca w wodę przed graczem (albo w stronę stawu, gdy stoi tyłem), klik/dotyk w wodę rzuca dokładnie tam (do 22 studs od gracza, do 20 od boi łowiska, serwer sprawdza, że to woda; inaczej środek stawu). Każdy klient rysuje zarzut, spławik na żyłce, branie i zwijanie z rybą w kolorze rzadkości (atrybuty postaci).
@@ -7031,7 +7030,6 @@
 - Tablica sezonu (i Galeria Sław) od 5. meczu rankingowego w trybie (`ArenaRules.onBoard`); Rankingi: jedna zakładka
   Arena z przełącznikiem 1 na 1 | 3 na 3, kolumna herbu, (i) z zasadami.
 - Koniec sezonu: karta (`character.arena.card`, `ArenaSeasonCardSeen`) zamiast toastu, raz na sezon.
-
 
 ## 2026-12-15 lochy: jeden złoty krąg i długość walki w drużynie (audyt lochów, właściciel zaakceptował)
 - Złoty krąg („razem”, każdy atak typu split: Grimrok, Azgor, Vaelgrath, Hrimvald, Rozkaz dowódcy Inwazji): każdy w kręgu
@@ -7759,7 +7757,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   przeliczone, `ALLOWED_1_20_DIFFS` z `quest_budget allowed`.
 - Q-integracja 3: `WorldEvents.reward.expKills` 8,6 → 8,1 (reguła S101 ≤ 3 % poziomu, najgorzej L9 Mag 2,97 %, bo
   `MONSTER_EXP_MUL` 7–9 spadł po Q-pierwsza-godzina); `wolfAlpha` daje Małe mikstury (Średnie od 10, walka-E).
-
 
 ### Łowca A P8: balans drzewka Łowcy i model (2026-12-16)
 - Model (`tests/SkillModel`, sekcja „Hunter A (P8)”) zna Skupienie, Pęd, Sidło Łowcy, stałego Sokoła i Nurkuj, Trofea,
@@ -8810,13 +8807,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Strój na ciele B zawsze oddaje włosy do `AvatarBuild` (`CharacterLook.resolve`, `hooded`), nawet gdy jego zapasowy kit ma kaptur: Cień był łysy
   w oknie „Wygląd”. Uszy za kołnierzem Najemnika Północy to część futra płaszcza, nie nakrycie głowy, więc zostają.
 
-
 ## 2026-12-24 questy: drugie obejrzenie w Studio
 - Kryształ `crystal_garden` jest fioletowy, wyższy i pulsuje (reszta Kryształowego Serca jest niebieska), 9 studów przed blokami lodu (306, 612).
 - Kępka trawy w `DecorController` to 4–6 źdźbeł z jednego korzenia (`blades`); zielona trawa i kwiaty rosną tylko na Grass / LeafyGrass
   (`grows`), nie na piasku i kamieniu przy ścieżkach. Na Grass kępek nie ma: zasłania je trawa terenu.
 - Lód przy wilku: 4 spiczaste sople za grzbietem zamiast 9 słupków. Cierń z krótkich, okrągłych odcinków.
-
 
 ## 2026-12-24 obozy: małe grupy zamiast jednej dużej (Studio: jeden cios ściągał sześć wilków)
 - `Combat.pullLimit`: na expowisku do poziomu 20 grupa ma najwyżej 3 potwory, wyżej 4 (z Elitą przywódcą). `SpawnerPlan.divide` dzieli
@@ -9029,3 +9024,19 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 ## Miasto R35 (2026-12-25): towary przed domami
 - 4 modele `city_wares_{cloth,veg,pottery,spices}_01` (art `towary` v2) stoją w miejscach zestawów przy drzwiach (`TownGen/Doors`): na Kupieckiej, Młyńskiej (wschód) i Turniejowej zawsze, na innych głównych ulicach w połowie miejsc, po kolei. Kwiaciarnia na pustej stronie Kupieckiej. Limity `townperf` i `city.shell` +0,1–0,8%.
 - Miasto R36: Neon w Robloksie wzmacnia zieleń ok. 1,6 raza (kadry z gry 815), dlatego ciepłe światła maluje się z mniejszą zielenią (`KitPaint.WARM_GREEN`), a nie zmienia kolorów w każdym modelu.
+## 2026-12-24 postac R18: Złoty Gryf, Kupiecki juk, ładowanie tekstur efektów
+- Rzędy `mountskin_griffin_gold` (v4) i `mountskin_dapple` (v3) wchodzą jak w R17: te same nazwy modeli i kości, do importu stary rząd, bez kodu.
+  Ikony `<id>_b` w `ui_shop_12.png` (nadal bez id, jeszcze nie wgrywać).
+- Kupiecki juk świeci: latarnia na prawym biodrze (`OLD_FX`); stary model też ma tam latarnię, więc światło pasuje przed importem i po nim. Światła
+  wszystkich rzędów liczą się do limitu świateł gracza (`WornLights`, miejsce `mount`, za zwierzakiem).
+- Tekstura efektu (Beam, Trail, ParticleEmitter) pokazuje się dopiero po załadowaniu: `client/Vfx/TextureLoad`. Własne instancje klienta: `hold`
+  (LocalTransparencyModifier). Efekty zakładane przez serwer: tag `VfxTextures.TAG` i `watch` (Enabled), bo kamera Robloxa pisze
+  LocalTransparencyModifier na postaci. Jedno ładowanie na obraz i sesję, przy błędzie 3 ponowienia, potem ukryte.
+- Ślad Zorzy: tekstura `aurora` zamiast `auroraCurtain`, kolory kryjące zamiast świecących.
+
+- 2026-12-24 (lagi): materiał stroju postaci za kamerą, dalej niż `Config.Cloth.hiddenFrom`, nie faluje. Plan nocnych pomiarów i ich skrypty: `docs/PLYNNOSC-NOC.md`.
+- 2026-12-25 (lagi, po pomiarze A3 na 809): czworonogi z przypiętymi stopami też chodzą na rytmie `Config.MonsterLook.beat` (bliżej niż 50 studów w ruchu nadal co klatkę); `QuadPose` liczy to samo mniejszą liczbą mnożeń.
+- 2026-12-25 (lagi): `SkillController` pamięta postać, umiejętności i haki pasywek do następnej zmiany stanu (`State.BuildVersion()`, bez życia, zasobów, EXP i złota; rośnie przed ustawieniem wartości, więc nic nie czyta starego wyniku); zapamiętanych definicji nie wolno zmieniać bez `table.clone`.
+- 2026-12-25 (lagi): materiał strojów dalej niż `Config.Cloth.midFrom` / `farFrom` studów buja się `midRate` / `farRate` razy na sekundę zamiast co klatkę.
+- 2026-12-25 (lagi): minimapa zostaje jak była (chowanie kawałków szkicu poza tarczą wycofane: `ui_ab.luau` nie pokazał kosztu tarczy); tylko strzałka gracza obraca się co cały stopień. Zegar przełącznika PvP chodzi tylko w czasie przełączania, a materiał stroju stojącej postaci buja się `Config.Cloth.calmRate` razy na sekundę.
+- 2026-12-25 (lagi, po profilu jaskini na 815): trzecia łatka Fusion (`Animation/ExternalTime`): zegar sprężyny lub tweena w spoczynku nie jest liczony. `ClothController` co klatkę ogląda tylko postacie przy kamerze (lista co 0,25 s), `TownFxController` tylko bliskie koła i śmigi, a wybór pod kursorem przy nieruchomej myszy i kamerze liczy się co 0,2 s zamiast 0,05 s.

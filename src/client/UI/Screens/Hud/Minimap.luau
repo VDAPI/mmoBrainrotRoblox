@@ -1371,7 +1371,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 				local characterHeading = math.deg(math.atan2(facing.X, -facing.Z))
 				local turn = if Fusion.peek(rotating) == true then -heading else 0
 				holder.Rotation = turn
-				arrowRotation:set(characterHeading + turn)
+				-- 2026-12-25 (lagi): whole degrees: a figure breathing on the spot must not turn it every frame
+				arrowRotation:set(math.floor(characterHeading + turn + 0.5))
 				-- the compass moves in whole degrees (no rim update for a camera that barely turns)
 				local rounded = math.floor(turn + 0.5)
 				if rounded ~= Fusion.peek(mapTurn) then

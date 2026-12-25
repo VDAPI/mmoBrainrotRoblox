@@ -85,7 +85,9 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 	local SERVER_TIMEOUT = 120
 	local stalled = scope:Value(false)
 	task.delay(SERVER_TIMEOUT, function()
-		if Fusion.peek(phase) ~= "select" and not Fusion.peek(autoPick) then
+		-- (playing by then: the list did come)
+		local now = Fusion.peek(phase)
+		if now ~= "select" and now ~= "playing" and not Fusion.peek(autoPick) then
 			pcall(function()
 				stalled:set(true)
 			end)
