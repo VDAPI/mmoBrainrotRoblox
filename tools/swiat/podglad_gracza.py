@@ -89,6 +89,8 @@ VIEWS = {'windmill': {'door': (-5.6, -46.0), 'look': (4.0, -5.0), 'spots': [(-1.
          'heart_tree': {'door': (6.0, 101.0), 'look': (0.0, 2.0), 'spots': [(-1.0, 60.0), (0.0, -66.0)], 'size': 130.0},
          # (from the city, up the road; inside: at the tower's foot, and coming back from Duskwood)
          'gorge_tower': {'door': (1.0, -84.0), 'look': (8.0, 0.0), 'spots': [(6.0, -44.0), (-2.0, 40.0)], 'size': 100.0},
+         # (up the road from Duskwood; the two terraces before the bridge's ends: both the Elites' places)
+         'hanging_bridge': {'door': (0.0, -78.0), 'look': (0.0, 0.0), 'spots': [(1.0, -60.0), (0.0, 60.0)], 'size': 112.0},
          'fisher_haven': {'door': (26.0, -72.0), 'look': (-2.0, -14.0), 'spots': [(6.0, -46.0), (-1.0, 24.0)], 'size': 92.0}}
 
 

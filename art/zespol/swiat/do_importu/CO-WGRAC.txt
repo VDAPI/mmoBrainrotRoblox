@@ -475,11 +475,12 @@ ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku zostaje dawna no
 ----------------------------------------------------------------------------------------------------
 CO WGRAĆ (2026-12-23, po ocenie właściciela: Wiszący Most)
 
-Import 3D w Studio (poniżej 30 tys. trójkątów, siatki połączone po materiale, bez dzielenia):
-  world_hanging_bridge_01.glb   Wiszący Most v01 (skrót Mroczna Puszcza -> Spalone Pustkowia): most
-                                z pni i lin nad przepaścią, dwie wieże-strażnicy, dwie iglice bazaltu,
-                                skalna iglica z placem i ogniem strażniczym, chata myta, dzwony,
-                                zerwany stary most, rozbity wóz; 29 816 trójkątów, 38 siatek
+Import 3D w Studio (poniżej 32 tys. trójkątów, siatki połączone po materiale, bez dzielenia):
+  world_hanging_bridge_01.glb   Wiszący Most v02 (skrót Mroczna Puszcza -> Spalone Pustkowia): most
+                                na linach, które w połowie przechodzą w żelazne łańcuchy, rzeźbieni
+                                strażnicy na obu brzegach, obronny plac na skalnej iglicy z drabiną
+                                z dna, na dnie lawa, kościec żmija i wrak pierwszego mostu;
+                                31 964 trójkątów, 37 siatek (zastępuje v01)
 
 Potem tools/studio/sort_imports.luau w Command Bar: przeniesie go (po znaczniku <nazwa>__ref) do
 ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku stoi most z desek i lin z gry, w tym

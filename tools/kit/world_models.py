@@ -5154,7 +5154,23 @@ def bridge_collision(objs, spec):
     out.append(cyl((lx, ly), 4.5, (-6.0, 2.9)))
     r = 12.4
     out += ring_boxes((px, py), r, 60, (-5.0, 9.0), 0.4,
-                      lambda a: -40.0 < (a + 180.0) % 360.0 - 180.0 < -6.0 or abs(a - 180.0) < 37.0)
+                      lambda a: -40.0 < (a + 180.0) % 360.0 - 180.0 < -6.0 or abs(a - 180.0) < 37.0 or abs(a % 360.0 - 120.0) < 5.0)
+    # v02: the way back up from the chasm's floor: a ladder on the pinnacle's north-west side; at its head the ring is open
+    # over a sill 3 studs high (a player climbs in over it, and nobody walks out by mistake)
+    ladder = (px, py, math.radians(120.0))
+    out.append(ladder_truss(ladder, 14.1, 0.0, -50.0, plat + 3.1))
+    out.append(frame_box(ladder, (11.9, 12.9), (-2.3, 2.3), (-5.0, plat + 3.1)))
+    # its rock down to the stream, the gate piers, the stores along the north rim
+    out.append(cyl((px, py), 9.0, (-52.0, -9.0)))
+    out += [box((8.9, 12.3), (-8.7, -5.4), (-4.6, 5.8)), box((8.9, 12.3), (9.7, 13.0), (-4.6, 1.4)),
+            cyl((30.8, 4.1), 1.5, (-3.8, -1.8)), cyl((24.3, 11.8), 1.0, (-3.8, -0.9)),
+            rotated_box(26.6, 11.1, 1.05, 1.05, (-3.8, -1.5), 28.6)]
+    # the chasm's floor: the wyrm's skull, the first bridge's trunk (low enough to jump over), its pier and leaning deck
+    skull = (-13.0, 1.2, math.radians(74.0))
+    out += [frame_box(skull, (-4.0, 4.0), (-3.5, 6.0), (-51.0, -41.5)), frame_box(skull, (-2.4, 2.4), (-14.2, -3.5), (-51.0, -45.0))]
+    out += [seg_box((-9.5, -13.0), (2.2, 5.0), 1.3, (-51.0, -45.0)), seg_box((2.6, 5.2), (9.0, 10.2), 1.0, (-51.0, -46.0)),
+            box((-3.7, 5.9), (-15.2, -8.3), (-52.0, -38.7)), cyl((9.5, -12.8), 2.0, (-52.0, -40.2)),
+            ramp_between((9.6, 0.6), (9.6, -11.6), 3.3, -48.2, -39.2, -52.0)]
     for a in (math.radians(143.0), math.radians(217.0)):  # from the ring to the rails' ends
         q = (px + r * math.cos(a), py + r * math.sin(a))
         out.append(seg_box((8.2, 10.0 if q[1] > py else -6.0), (round(q[0], 2), round(q[1], 2)), 0.4, (-5.0, 9.0)))
@@ -5176,17 +5192,12 @@ def bridge_collision(objs, spec):
     out.append(cyl(tuple(round(v, 2) for v in frame_pt(hut, -6.9, -4.6)), 1.15, (-0.3, 3.0)))
     out.append(frame_box(hut, (6.5, 9.4), (-3.2, 0.2), (-0.3, 2.5)))
     out.append(frame_box((-17.5, -63.0, math.radians(24.0)), (-3.6, 3.6), (-0.8, 0.4), (-0.5, 9.0)))
-    out.append(frame_box((17.0, -66.0, math.radians(-20.0)), (-0.5, 0.6), (-0.7, 0.5), (-0.5, 6.0)))
-    # the warning bells: the tripods' legs, the bell between them over head height
-    for (x, y, h) in ((18.5, -58.5, 9.0), (-18.0, 57.0, 9.4)):
-        for k in range(3):
-            a = 2 * math.pi * k / 3 + 0.5
-            out.append(cyl((round(x + 2.9 * math.cos(a), 2), round(y + 2.9 * math.sin(a), 2)), 0.8, (-0.5, 4.0)))
-        out.append(cyl((x, y), 1.7, (round(h - 4.9, 1), round(h, 1))))
+    # the warning horns on their stone cradles
+    for (x, y, deg) in ((19.0, -59.5, 70.0), (-18.5, 57.0, -80.0)):
+        out.append(frame_box((x, y, math.radians(deg)), (-2.5, 3.0), (-1.2, 1.2), (-0.8, 3.9)))
     # the lantern posts, the spruces' trunks, the fallen one
     for (x, y) in ((-14.8, -50.5), (14.6, -50.5), (14.4, -72.0), (-14.4, -75.0), (14.4, 50.0), (-14.6, 70.0)):
         out.append(cyl((x, y), 0.4, (-0.3, 5.6)))
-    out.append(cyl((12.5, 11.1), 0.4, (-3.8, 1.9)))
     for (x, y, h) in ((-40, -38.5, 37), (-37.5, -66, 44), (-22, -73, 34), (39, -37.5, 34), (31, -45, 43), (39.5, -53, 38),
                       (27.5, -61, 33), (30.5, -71, 41), (19.5, -76, 30), (-40.5, -49.5, 28)):
         out.append(cyl((float(x), float(y)), round(0.026 * h + 0.2, 2), (-0.5, round(h * 0.5, 1))))
@@ -5197,7 +5208,7 @@ def bridge_collision(objs, spec):
     for (x, y, s) in ((-29, 47, 3), (30, 37.5, 3.2), (21.5, 56, 2.6), (-24, 58, 2.4), (-31, 38, 2.6), (18, 72, 2.2),
                       (-18, 74, 2.6), (28, 50, 2)):
         out.append(cyl((float(x), float(y)), round(s * 0.8, 1), (-0.5, round(s * 0.8 + 0.2, 1))))
-    for (x, y, h) in ((-28, 53.5, 22), (26, 69, 25), (37, 37.5, 19), (-20, 66, 15)):
+    for (x, y, h) in ((-28, 53.5, 22), (26, 69, 25)):
         out.append(cyl((float(x), float(y)), round(0.055 * h, 2), (-0.5, round(h * 0.45, 1))))
     for sx in (-1, 1):
         for y in (-63.0, 63.0):
@@ -5208,24 +5219,26 @@ def bridge_collision(objs, spec):
 # Mroczna Puszcza -> Spalone Pustkowia, the Hanging Bridge on Wiszący Most: the great bridge of whole trunks and ropes
 # over the chasm (its deck the pass's own arc, Data/Terrain/Passes `bridge`), the two leaning watcher towers on
 # Duskwood's side, the basalt spires on Ashen's, the rock pinnacle half-way (a plateau level with the deck, steps up to
-# the watch fire's lookout), the terraces with the toll hut, the bells, spruces and scorched rock; under it the torn
-# old bridge and the wrecked cart. The origin is the way over the stream, z 0 the deck's ends.
+# the watch fire's lookout), the terraces with the toll hut, the horns, spruces and scorched rock; under it the torn
+# old bridge and the wrecked cart, on the chasm's floor lava, a wyrm's bones, the first bridge's wreck, and the ladder up. The origin is the way over the stream, z 0 the deck's ends.
 PREPARED['world_hanging_bridge_01'] = {
-    'art': 'wiszacy-most/v01.glb', 'source': 'swiat.wiszacy-most v01', 'prefix': 'most',
+    'art': 'wiszacy-most/v02.glb', 'source': 'swiat.wiszacy-most v02', 'prefix': 'most',
     'art_build': 'wiszacy-most/build.py',
     'drop': ['world_hanging_bridge_01__ref'],
     'mats': dict(R13_MATS, **{
         'lupek2': 'Slate', 'lupek3': 'Slate', 'rzezba2': 'Wood', 'ciern': 'Wood', 'deski_m': 'WoodPlanks',
         'deski_p': 'WoodPlanks', 'deski_w': 'WoodPlanks', 'lina2': 'Fabric', 'mosiadz': 'Metal'}),
-    'shadowless': ['most_lina', 'most_lina2', 'most_p_ziel', 'most_p_nieb', 'most_p_krem', 'most_p_rdza', 'most_ogien',
+    'shadowless': ['most_lina', 'most_lina2', 'most_p_ziel', 'most_p_krem', 'most_p_rdza', 'most_ogien',
                    'most_plomien', 'most_zar'],
     'lights': [lamp(p, 16, 1.2) for p in [(-14.7, -50.5, 5.9), (14.7, -50.5, 5.9), (14.4, -72.0, 5.9), (-14.4, -75.0, 5.9),
-                                          (14.4, 50.0, 5.9), (-14.6, 70.0, 5.9), (12.5, 11.1, 2.3), (-23.0, -55.1, 6.4)]] + [
-        fire((36.3, -1.8, 6.8), 24, 1.6, '#FF8F42')] + [
+                                          (14.4, 50.0, 5.9), (-14.6, 70.0, 5.9), (-23.0, -55.1, 6.4)]] + [
+        fire((36.3, -1.8, 6.8), 24, 1.6, '#FF8F42'), fire((10.6, -7.0, 7.2), 22, 1.4, '#FF8F42')] + [
+        light(p, 34, 1.6, '#FF6B29', lamp=False) for p in [(-40.0, 5.4, -43.0), (-20.0, 8.2, -43.0), (0.0, 11.0, -43.0), (42.0, 17.0, -42.0)]] + [
         light(p, 8, 0.8, '#FF6B29', lamp=False) for p in [(-10.0, 35.0, 3.0), (10.0, 35.0, 3.0), (-24.0, 43.0, 1.6),
                                                           (25.0, 44.0, 1.6), (20.5, 67.0, 1.6), (-26.0, 68.0, 1.6),
                                                           (33.0, 54.0, 1.6)]],
-    'fx': [{'kind': 'fire', 'p': (36.3, -1.8, 5.2)}],
+    'fx': [{'kind': 'fire', 'p': (36.3, -1.8, 5.2)}, {'kind': 'fire', 'p': (10.6, -7.0, 5.9)},
+           {'kind': 'smoke', 'p': (-41.0, 4.0, -46.5)}, {'kind': 'smoke', 'p': (-2.0, 9.5, -46.5)}],
     'collide_fn': bridge_collision,
 }
 # (end wiszacy-most)
