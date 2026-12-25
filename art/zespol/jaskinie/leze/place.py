@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(sys.argv[1])); half, st, F, C = D['half'], D['step'], D['floor'], D['ceiling']
 R = {r['i']: r for r in D['rooms']}
 OUT = []
-FINE = {'hang', 'causeway', 'litter', 'scales', 'rock_boulders_01', 'rock_boulders_02', 'rock_rubble_01', 'rock_spikes_01'}  # low graphics leave them out
+FINE = {'hang', 'hang_02', 'causeway', 'litter', 'scales', 'rock_boulders_01', 'rock_boulders_02', 'rock_rubble_01', 'rock_spikes_01'}  # low graphics leave them out
 P = {k: [v['kolor'], v['material']] for k, v in json.load(open(os.path.join(HERE, '../skaly/palety.json')))['palety']['bazalt'].items()}
 
 
@@ -80,7 +80,7 @@ DAY, LAVA, EGG, ASH, COOL = '#F3DDB4', '#FF6A24', '#FF9440', '#CBC4C0', '#9FB0C8
 V = lambda a, d: (R[6]['x'] + math.cos(math.radians(a)) * d, R[6]['z'] + math.sin(math.radians(a)) * d)
 
 
-DEPTH = {'organ_04': (-4.4, 3.9), 'organ_01': (-5.6, 5.4), 'organ_02': (-6.4, 7.8), 'organ_03': (-6.8, 6.8), 'brood': (-7.6, 7.6), 'fallen': (-9, 6.8), 'stash': (-7, 6), 'carcass': (-7.6, 6.4), 'ribs': (-9, 11), 'chimney_01': (-7, 7), }
+DEPTH = {'organ_04': (-4.4, 3.9), 'organ_01': (-5.6, 5.4), 'organ_02': (-6.4, 7.8), 'organ_03': (-6.8, 6.8), 'brood': (-7.6, 7.6), 'fallen': (-9, 6.8), 'stash': (-7, 6), 'carcass': (-7.6, 6.4), 'ribs': (-9, 11), 'chimney_01': (-7, 7), 'seam': (-6.3, 9)}
 
 
 def wall(glb, room, b, out=2, turn=0, s=1, lights=(), fine=False):
@@ -123,15 +123,16 @@ put('gate', -284.85, 0, 90, y=0); ceil('hang', 1, 300, 34)
 put('scales', -277, 21, 118, 1.15); put('scales', -279, -20.5, 62, 1.0); put('litter', -273, -19, 40, [1.1, 1.1, 1]); put('litter', -272, 20, 200, [1.1, 1.1, 1])
 
 # 2 the chimneys -------------------------------------------------------------------------------------------------------
-put('chimney_02', -55, -130, -42, [1.2, 1.05, 1.05], [((0, -20, 7), LAVA, 36, 2.2), ((-9, -17, 32), ASH, 40, 1.8)], y=-1)  # the great one in its niche, the lava runs into the pool
-ring('chimney_01', 2, 290, 59, turn=15, s=[1.4, 1.15, 1.35], lights=[((-6, -16, 13), ASH, 40, 2.0)]); ring('chimney_01', 2, 336, 58.5, turn=200, s=[1.15, 1.1, 1.05], lights=[((-3, 15, 12), ASH, 38, 1.6)])
-ring('chimney_01', 2, 122, 66, turn=140, s=[1.5, 1.4, 1.3])
-for b, d, t, k in ((346, 53, 30, .42), (358, 58, 200, .36), (30, 57, 90, .5)):  # low vents in the empty half
+put('chimney_02', -55, -130, -42, [1.2, 1.05, 1.05], [((0, -20, 7), LAVA, 34, 1.5), ((-9, -17, 32), ASH, 40, 1.5)], y=-1)  # the great one in its niche, the lava runs into the pool
+ring('chimney_01', 2, 290, 59, turn=15, s=[1.4, 1.15, 1.35], lights=[((-6, -16, 13), ASH, 40, 1.1)]); ring('chimney_01', 2, 336, 58.5, turn=200, s=[1.15, 1.1, 1.05], lights=[((-3, 15, 12), ASH, 38, 1.0)])
+ring('chimney_01', 2, 30, 57, turn=70, s=[.95, .9, .85])  # between the two passages on the right
+for b, d, t, k in ((346, 53, 30, .42), (358, 58, 200, .36)):  # low vents
     ring('chimney_01', 2, b, d, turn=t, s=[k * 1.25, k * 1.25, k], fine=True)
 wall('chimney_01', 2, 182, 3, s=1.1)
-wall('organ_02', 2, 79, 2, s=[1, 1, .8]); wall('organ_02', 2, 206, 2); wall('organ_01', 2, 236, 2, s=[.9, 1, .85])
+wall('seam', 2, 84, 2, turn=12, lights=[((-4, -13, 9), LAVA, 34, 1.3)])  # the right side: the wall split by the heat
+wall('organ_02', 2, 206, 2); wall('organ_01', 2, 236, 2, s=[.9, 1, .85])
 for b, d in ((226, 44), (100, 44)):
-    ceil('hang', 2, b, d, b, 1.2)
+    ceil('hang_02', 2, b, d, b, 1.2); OUT[-1]['p'][1] = num(OUT[-1]['p'][1] + 1.5)
 ring('litter', 2, 60, 22, s=[1.6, 1.6, 1]); ring('scales', 2, 222, 53)
 
 # 3 the sand nests -----------------------------------------------------------------------------------------------------

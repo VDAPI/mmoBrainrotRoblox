@@ -242,8 +242,8 @@ BOXES = {
     'cave_lair_roost_01': [(-13.5, 4.5, -34, 13.5, 12, 0)],
     'cave_lair_fallen_01': [(-12, -3.5, -1, 12, 5.5, 9)],
     'cave_lair_brood_01': [(-10.5, -4.5, -1, 11, 7, 7)],
-    # the great fumarole: the spires, the cleft before them (the lava on the ground is flat)
-    'cave_lair_chimney_02': [(-17, -3.5, -1, 16, 9, 14), (-7, -11, -1, 8, -3.5, 7)],
+    # the great fumarole: the spires, the foot of the great one before them (the pool is flat)
+    'cave_lair_chimney_02': [(-17, -3.5, -1, 16, 9, 14), (-6, -6.5, -1, 6, -3.5, 9)],
     'cave_lair_harness_01': [(-3.1, -1.3, -1, 1.9, 2.3, 2.5)],
     # the columns that hold the wagon, the load before them
     'cave_lair_wagon_01': [(-14, -4, -1, 15.5, 11, 11), (-7, -8.2, -1, 7, -4, 3)],
@@ -396,7 +396,7 @@ CLEAR = {'plotno': 0.66, 'ksiezyc': 0.95, 'veil': 0.72, 'mist': 0.84, 'water': 0
          }
 FX = {'frost': 'glow', 'mroz': 'glow', 'foam': 'foam',
       'cave_lair_queennest_01:egg': 'glow', 'cave_lair_queennest_01:egg_m': 'glow',
-      'cave_lair_brood_01:egg': 'glow', 'cave_lair_fissure_01:egg': 'glow', 'cave_lair_fissure_01:egg_m': 'glow', 'cave_lair_chimney_02:egg': 'glow',
+      'cave_lair_brood_01:egg': 'glow', 'cave_lair_fissure_01:egg': 'glow', 'cave_lair_fissure_01:egg_m': 'glow', 'cave_lair_chimney_02:egg': 'glow', 'cave_lair_seam_01:egg': 'glow',
       'moss:fall': 'waterfall',  # one narrow thread: the game lays its beam over the whole mesh
       'den:water': '', 'den:fall': 'waterfall', 'den:fall2': 'waterfall', 'den:honey': 'glow', 'den:moon_g': 'glow', 'den:moon_s': 'glow', 'den:gill': 'glow',
       'barrow:frost': '', 'barrow:vein': 'glow', 'cave_barrow_menhirs_01:violet': 'glow',
