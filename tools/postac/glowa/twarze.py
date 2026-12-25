@@ -63,38 +63,38 @@ BROWS = {"face_calm": "brows_1", "face_stern": "brows_2", "face_young": "brows_5
 BERRY, ROSEWOOD, CORAL, MAUVE = (178, 62, 64), (152, 48, 46), (196, 80, 64), (162, 72, 68)
 
 FACES_K = {
-    # Mila: gentle and open, wide eyes, the softest line
-    "face_k_mila": (V(neck=0.13, chin_soft=0.05, eye_under=0.0, taper=0.20, jaw=-0.040, chin_w=-0.020, chin_z=-0.006,
-                      cheek=-0.006, cheek_full=0.010, brow=-0.022,
-                      ridge_k=0.80, nose_k=0.80, nose_y=-0.012, nose_up=0.008, nose_w=-0.012, nose_len=-0.002,
-                      eye_w=0.264, eye_top=0.088, eye_bot=0.050, eye_tilt=0.012, iris=0.082, look_z=0.002, lips=0.007,
-                      mouth_w=0.004, mound=0.006, ear=-0.10),
-                    dict(lash=1.0, lashes=4, lid=0.40, blush=0.24, bow=1.0, lip_k=0.60, lips=BERRY, smile=0.010,
-                         nose_ink=0.50, line_k=0.80)),
-    # Vera: the fighter, high cheekbones over hollow cheeks, a level, slanted look
-    "face_k_vera": (V(neck=0.13, chin_soft=0.05, eye_under=0.0, taper=0.20, jaw=-0.014, chin_w=-0.012, chin_z=0.010,
-                      cheek=0.022, cheek_full=-0.026, brow=-0.010,
-                      ridge_k=0.90, nose_k=0.86, nose_y=-0.002, nose_w=-0.010, nose_bridge=0.002,
-                      eye_w=0.264, eye_top=0.072, eye_bot=0.042, eye_tilt=0.032, iris=0.075, lips=0.009, mouth_w=0.010,
-                      mound=0.006, ear=-0.08),
-                    dict(lash=1.2, lashes=4, lid=0.65, liner=0.18, blush=0.12, contour=0.8, bow=1.0, lip_k=0.66,
-                         lips=ROSEWOOD, smile=0.004, nose_ink=0.55, line_k=0.90)),
-    # Runa: freckles, round cheeks, a wide smile
-    "face_k_runa": (V(neck=0.13, chin_soft=0.05, eye_under=0.0, taper=0.17, jaw=-0.040, chin_w=-0.016, chin_z=-0.014,
-                      cheek=-0.002, cheek_full=0.024, brow=-0.020,
-                      ridge_k=0.80, nose_k=0.84, nose_y=-0.010, nose_up=0.012, nose_w=-0.008, nose_len=-0.004,
-                      eye_w=0.256, eye_top=0.084, eye_bot=0.042, eye_tilt=0.008, iris=0.080, look_z=0.002, lips=0.005,
-                      mouth_w=0.026, mound=0.004, ear=-0.06),
-                    dict(lash=0.95, lashes=3, lid=0.30, blush=0.34, bow=1.0, lip_k=0.66, lips=CORAL, smile=0.014,
-                         freckles=0.9, seed=4, nose_ink=0.50, line_k=0.85)),
-    # Sana: about 45, a long calm face, lids a little heavy, fine lines
-    "face_k_sana": (V(neck=0.13, chin_soft=0.05, eye_under=0.0, taper=0.18, jaw=-0.018, chin_w=-0.010, chin_z=0.012,
-                      cheek=0.010, cheek_full=-0.012, brow=-0.012,
-                      ridge_k=0.90, nose_k=0.88, nose_y=0.002, nose_w=-0.008, nose_len=0.004, nose_bridge=0.004,
-                      eye_w=0.258, eye_top=0.071, eye_bot=0.042, eye_tilt=0.002, eye_hood=0.008, iris=0.075, lips=0.004,
-                      mouth_w=0.012, mound=0.004, ear=-0.04),
-                    dict(lash=0.90, lashes=2, lid=0.65, blush=0.14, contour=0.35, bow=1.0, lip_k=0.66, lips=MAUVE,
-                         smile=0.009, folds=0.20, crow=0.50, forehead=0.16, bags=0.30, nose_ink=0.60, line_k=0.90)),
+    # Mila: gentle and open, a soft oval with a broad quiet jaw, full lips
+    "face_k_mila": (V(neck=0.13, chin_soft=0.05, eye_under=-0.08, taper=0.14, jaw=-0.012, chin_w=0.004, chin_z=-0.004,
+                      cheek=-0.008, cheek_full=0.016, brow=-0.012,
+                      ridge_k=0.85, nose_k=0.88, nose_y=-0.006, nose_up=0.004, nose_w=-0.009, nose_len=0.004,
+                      eye_w=0.256, eye_top=0.075, eye_bot=0.046, eye_tilt=0.004, iris=0.074, look_z=0.004, lips=0.010,
+                      mouth_w=0.007, mound=0.012, ear=-0.10),
+                    dict(lash=0.95, lashes=3, lid=0.45, blush=0.22, bow=1.0, lip_k=0.62, lips=BERRY, smile=0.007,
+                         nose_ink=0.48, line_k=0.80)),
+    # Vera: the fighter, high cheekbones over hollow cheeks, a firm jaw, a level, slanted look
+    "face_k_vera": (V(neck=0.13, chin_soft=0.035, eye_under=-0.08, taper=0.10, jaw=0.020, chin_w=-0.008, chin_z=0.016,
+                      cheek=0.026, cheek_full=-0.032, brow=-0.010,
+                      ridge_k=0.90, nose_k=0.92, nose_y=0.002, nose_w=-0.006, nose_bridge=0.003, nose_len=0.004,
+                      eye_w=0.256, eye_top=0.065, eye_bot=0.038, eye_tilt=0.036, iris=0.071, lips=0.009, mouth_w=0.014,
+                      mound=0.008, ear=-0.08),
+                    dict(lash=1.15, lashes=3, lid=0.60, liner=0.18, blush=0.08, contour=0.9, bow=1.0, lip_k=0.55,
+                         lips=ROSEWOOD, smile=0.002, nose_ink=0.65, line_k=0.95)),
+    # Runa: a short, broad, sunny face: freckles, high round cheekbones, a wide smile
+    "face_k_runa": (V(neck=0.13, chin_soft=0.05, eye_under=-0.08, taper=0.10, jaw=0.002, chin_w=0.014, chin_z=-0.022,
+                      cheek=0.010, cheek_full=0.016, brow=-0.010,
+                      ridge_k=0.90, nose_k=0.88, nose_y=-0.004, nose_up=0.006, nose_w=-0.003, nose_len=0.000,
+                      eye_w=0.248, eye_top=0.073, eye_bot=0.036, eye_tilt=0.004, iris=0.072, look_z=0.004, lips=0.005,
+                      mouth_w=0.028, mound=0.004, ear=-0.04),
+                    dict(lash=0.80, lashes=2, lid=0.35, blush=0.20, bow=1.0, lip_k=0.58, lips=CORAL, smile=0.014,
+                         freckles=0.9, seed=4, folds=0.12, nose_ink=0.45, line_k=0.90)),
+    # Sana: about 45, a long narrow calm face, heavy lids, fine lines round the eyes and the mouth
+    "face_k_sana": (V(neck=0.13, chin_soft=0.04, eye_under=-0.08, taper=0.20, jaw=-0.018, chin_w=-0.004, chin_z=0.024,
+                      cheek=0.018, cheek_full=-0.024, brow=-0.008,
+                      ridge_k=0.95, nose_k=0.94, nose_y=0.006, nose_w=-0.004, nose_len=0.008, nose_bridge=0.008,
+                      eye_w=0.248, eye_top=0.068, eye_bot=0.040, eye_tilt=0.002, eye_hood=0.014, iris=0.069, lips=0.006,
+                      mouth_w=0.010, mound=0.006, ear=0.00),
+                    dict(lash=0.75, lashes=0, lid=0.65, blush=0.10, contour=0.45, bow=0.8, lip_k=0.60, lips=MAUVE,
+                         smile=0.009, folds=0.38, crow=0.80, forehead=0.24, bags=0.50, nose_ink=0.70, line_k=0.95)),
 }
 MEN = dict(FACES)  # beards, eye ornaments and the paints' clear zone are cut to these
 FACES.update(FACES_K)
