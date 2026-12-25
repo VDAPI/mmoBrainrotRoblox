@@ -6,8 +6,8 @@
 return {
 	model = "world_misty_crossroads_01",
 	box = { min = { -77.96, -75.35, -2.75 }, max = { 161.08, 105.2, 48.21 } },
-	tris = 31938,
-	meshMax = 4073,
+	tris = 31924,
+	meshMax = 4012,
 	colors = {
 		["rozstaj_beczka"] = "#5E4632",
 		["rozstaj_belki"] = "#3B2A1F",
