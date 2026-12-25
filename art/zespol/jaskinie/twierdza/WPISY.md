@@ -86,3 +86,32 @@ Zostają: OreVeins, portal, `Kit.life`.
 - `wreck`: ze strzelnicy pod pasem kikuta wieży robił się znak podobny do runy; w jej miejscu jedno nieregularne pęknięcie przez pas i trzy pojedyncze kamienie.
   Pod wysokim końcem zwalonego muru, za szałasem, osyp z dziesięciu kamieni w trzech tonach i ze śniegiem (te same siatki, bez kolizji: nad szałasem i za nim). Wsporników ganku 7 zamiast 12.
 - 448 siatek, bez `fine` 330, 59 993 unikalnych trójkątów (limit 60 000). Import `cave_pack_hold_01.glb` od nowa.
+
+## Wyłom po zrzucie z gry, R07 (2026-12-25, `vgra_2`)
+- **Wiszące bryły**: (1) między Wyłomem a Dziedzińcem teren zostawia nad bramą szczelinę (x −57, z 17–21, wys. 27–40), przez którą było widać kawałki Lodowego Kwiatu i `roots`; zasłania ją nowy
+  `gapwall` (urwany filar muru od blanek w sklepienie, bez kolizji, zaczyna się 13 st. nad podłogą). (2) Przejście do Koszar (`gatex` 2 → 5) siedziało w skale i wystawał z niej sam lód; wysunięte o 3 st.
+- **Ogień** (`bonfire`): siedem języków w kształcie S w trzech tonach (`flame`, `flame1`, `flame2`; bez #FFBE5A, które gra przepalała na biało). **Szałas** (`lean`): własne, poszarzałe kolory
+  (`wood_d`, `wood_g`, `hide_d`, `hide_l`), słupy z jasną i ciemną stroną, łaty skór; jedna beczka zamiast dwóch.
+- **Światło** (dalej 5 lamp w sali, 26 w jaskini, zasięg 40): zimna lampa spod grzbietu fali (świeciła w pusty strop) i ciepła [−105; 8; 123] stoją teraz po lewej: [−82; 15; 46] i [−128; 14; 41].
+  Lampa przy szałasie dalej od niego i mniej pomarańczowa [−141; 13; 126].
+- **Prosta krawędź za falą** (brzeg wnęki): `lip()` w `wave`, sześć brył skały ze szronem nad brzegiem i siedem kamieni muru w dół prawego narożnika.
+- Zdjęte: zaspa `snowfieldc` [−61; 78]. **Liczby**: 450 siatek (limit 450), bez `fine` 333 (≤ 335), 59 825 unikalnych trójkątów. `cavespots.py --check` zgłasza też `gapwall` (nad przejściem, bez kolizji).
+  Import `cave_pack_hold_01.glb` od nowa.
+- **Dziura w fali**: ściany frontu `wave` były odwrócone tyłem do sali, a gra tyłów nie rysuje (podgląd rysuje je z obu stron), stąd w grze pusty łuk zamiast fali. Odwrócone; końcowy `vgra_2` ma tyły ukryte jak w grze.
+
+## Wyłom, fala, lód w progu i szałas, R07 druga runda (2026-12-25, `vgra_2`)
+- **Fala** (`wave`) od nowa: grzbiet z ostrą, poszarpaną krawędzią zawija się w lewo w wolno wiszący hak; pod nim otwarta, prawie czarna wnęka (`deep0`, `ice1`) i jeden zamarznięty słup lodu na prawo
+  od środka (bez niego całość wyglądała jak paszcza). Sople w dwóch grupach, mur pod grzbietem niższy. Każdy trójkąt grzbietu jest odwracany na zewnątrz bryły, bo gra tyłów nie rysuje.
+- **Kontrast z rycerzami**: tafle `floeb`, `floec` ciemniejsze o jeden ton (`deep`, `ice1`; także w salach 1, 3 i 4), lampa fali wyżej: [−14; −25; 27], świeci na grzbiet, mniej na podłogę.
+- **Lód przy progu** (`gatex`, 5 przejść): zamiast kopca niski, mniejszy płat rozbity pięcioma ciemnymi kamieniami.
+- **Szałas** (`lean`): cztery pale pochylone w jedną stronę, za nimi ciemna skóra; bez belki w poprzek, bez maczugi. Z `wreck` zdjęta ukośna belka nad szałasem.
+- **Liczby**: 450 siatek (limit 450), bez `fine` 333, 58 771 unikalnych trójkątów. Import `cave_pack_hold_01.glb` od nowa.
+
+## Wyłom, lodospad zamiast fali, R07 trzecia runda (2026-12-25, `vgra_2`)
+- **Lodospad** (`wave`, nazwa modelu bez zmian): fala-hak z progu czytała się jak paszcza. Teraz cztery kanciaste bloki lodu schodzą stopniami z wyłomu na posadzkę, każdy przesunięty względem wyższego; krawędź
+  u góry ze szronem, niżej lód coraz ciemniejszy, przy podłodze `deep0`. Sople w trzech nierównych grupach. Po obu stronach poszarpane ramiona muru (42 i 36 st.); lewe stoi przed skałą, w osi `curtainx`.
+- **Lampa** lodospadu wyżej: [−14; −26; 38], świeci na górną krawędź.
+- **Skośny mur** (`wreck`): wysoki koniec wisiał przy skale; stoi pod nim filar z siedmiu warstw kamieni od podłogi do dolnej krawędzi (te same siatki).
+- **Liczby**: 450 siatek (limit 450), bez `fine` 333, 59 253 unikalnych trójkątów, `wave` 2302, `wreck` 1728, 26 świateł. Import `cave_pack_hold_01.glb` od nowa.
+- **Kolizja** (`BOXES` w `cave_models.py`): `wave` od nowa według bloków i ramion muru, `wreck` ma skrzynkę filaru. Lodospad nie wchodzi w środek sali (`cavespots.py --check`).
+- **Po ocenie krytyka**: środkowe tafle o ton jaśniejsze (`ice3`, `rime`), bez ciemnego pasa `deep0` u podstawy.
