@@ -582,7 +582,7 @@ local function merchantWay(city: any, ground: Ground, out: { Build })
 		table.insert(lit.lamps, { x = l[1], z = l[2], rot = l[3] })
 	end
 	for _, b in Structures.lamps(lit, ground) do
-		table.insert(out, b)
+		table.insert(out, b :: any)
 	end
 	for _, z in MerchantMeadow.banners do
 		for i, a in city.wall do

@@ -6,6 +6,7 @@
 
 local Blueprint = require("./Blueprint")
 local Greens = require("./Greens")
+local KitSeat = require("../KitSeat")
 local Parterre = require("./Parterre")
 local Structures = require("./Structures")
 
@@ -18,23 +19,30 @@ local CathedralGarden = {}
 CathedralGarden.AXIS = -128
 -- { from, to, z } of a hedge
 CathedralGarden.HEDGES = table.freeze({ { 17, 35, 34.5 }, { 19, 35, 20 } })
--- { kind, distance, z, scale }
+-- `d` from the axis, `s` the model's scale
 CathedralGarden.BUSHES = table.freeze({
-	{ "topiaryDouble", 16.5, 37, 1.25 },
-	{ "topiaryCone", 21, 28.5, 1.1 },
-	{ "topiaryCone", 27, 28.5, 1.1 },
-	{ "topiaryCone", 33, 28.5, 1.1 },
+	{ kind = "topiaryDouble", d = 16.5, z = 37.3, s = 1.25 },
+	{ kind = "topiaryCone", d = 21, z = 28.5, s = 1.1 },
+	{ kind = "topiaryCone", d = 27, z = 28.5, s = 1.1 },
+	{ kind = "topiaryCone", d = 33, z = 28.5, s = 1.1 },
 	-- over the upper hedge: seen from the square before it
-	{ "topiaryDouble", 17, 19.5, 0.9 },
-}) :: { any }
--- { from, to, z, step } of a bed of flowers: before the bushes, and behind the upper hedge
-CathedralGarden.FLOWERS = table.freeze({ { 19, 35, 31.6, 2.2 }, { 20, 35, 24, 2.2 } })
+	{ kind = "topiaryDouble", d = 17, z = 19.5, s = 0.9 },
+	{ kind = "topiaryCone", d = 23, z = 16.6, s = 0.9 },
+	{ kind = "topiaryCone", d = 29, z = 16.6, s = 0.9 },
+	{ kind = "topiaryCone", d = 34.5, z = 16.6, s = 0.9 },
+})
+-- { from, to, z, step } of a bed of flowers, before the bushes
+CathedralGarden.FLOWERS = table.freeze({ { 19, 35, 31.6, 1.5 } })
 
-local FLOWER = { c = "#6E8A3E", m = "LeafyGrass", lod = "detail", col = false }
+local FLOWER: Blueprint.Options = { c = "#6E8A3E", m = "LeafyGrass", lod = "detail", col = false }
 local MODULE = 8 -- a hedge's model
 
 function CathedralGarden.all(_city: any, ground: Ground): { Build }
 	local out: { Build } = {}
+	-- on the steep upper bank a planter's low edge would hang over the slope: let into the ground
+	local function dug(x: number, z: number): number
+		return ground(x, z) - (if z < 24 then 0.4 else 0)
+	end
 	for _, side in { -1, 1 } do
 		local name = if side < 0 then "West" else "East"
 		for i, h in CathedralGarden.HEDGES do
@@ -49,20 +57,20 @@ function CathedralGarden.all(_city: any, ground: Ground): { Build }
 		for i, b in CathedralGarden.BUSHES do
 			local f = {
 				id = `cathedral{name}{i}`,
-				kind = b[1],
-				x = CathedralGarden.AXIS + side * b[2],
-				z = b[3],
+				kind = b.kind,
+				x = CathedralGarden.AXIS + side * b.d,
+				z = b.z,
 				rot = 180,
-				s = b[4],
+				s = b.s,
 			}
-			table.insert(out, Parterre.build(f, if side < 0 then 800 + i else 850 + i, ground))
+			table.insert(out, Parterre.build(f, if side < 0 then 800 + i else 850 + i, dug))
 		end
 		local bp = Blueprint.new(if side < 0 then 16881 else 16882)
 		for _, row in CathedralGarden.FLOWERS do
 			for d = row[1], row[2], row[4] do
 				local x, z = CathedralGarden.AXIS + side * d, row[3]
-				local y = ground(x, z)
-				bp:beginKit("under:wildflowers", x - CathedralGarden.AXIS, y, z, 1.35, "detail")
+				local y = KitSeat.drawn(ground, x, z)
+				bp:beginKit("under:wildflowers", x - CathedralGarden.AXIS, y, z, 1.2, "detail")
 				bp:add("ball", 2, 1.1, 2, x - CathedralGarden.AXIS, y + 0.45, z, 0, 0, 0, FLOWER)
 				bp:endKit()
 			end

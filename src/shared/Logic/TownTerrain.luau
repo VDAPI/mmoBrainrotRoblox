@@ -596,13 +596,12 @@ end)
 -- miasto R37 (2026-12-25, the critic: the city's cobbles stopped at the gate): each road's first studs beyond the wall
 -- are paved too, a little wider than the dirt road they pass into
 local WAY_OUT = 42
-local WAYS_OUT = lines(city.outside.roads, function()
-	return "Cobblestone"
-end)
-for i, road in WAYS_OUT do
-	local pts, left = { road.pts[1] }, WAY_OUT
-	for k = 2, #road.pts do
-		local a, b = road.pts[k - 1], road.pts[k]
+local WAYS_OUT: { Shape } = {}
+for _, road in city.outside.roads :: { any } do
+	local line: { { number } } = road.pts
+	local pts: { { number } }, left, half = { line[1] }, WAY_OUT, road.w / 2 + 1
+	for k = 2, #line do
+		local a, b = line[k - 1], line[k]
 		local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
 		local t = math.min(1, left / len)
 		table.insert(pts, { a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t })
@@ -611,7 +610,7 @@ for i, road in WAYS_OUT do
 			break
 		end
 	end
-	WAYS_OUT[i] = { box = boxOf(pts, road.half + 1), pts = pts, half = road.half + 1, value = road.value }
+	table.insert(WAYS_OUT, { box = boxOf(pts, half), pts = pts, half = half, value = "Cobblestone" })
 end
 local CEMETERY: { Shape } = { { box = boxOf(city.cemetery, 0), poly = city.cemetery, half = 0, value = LAWN } }
 
