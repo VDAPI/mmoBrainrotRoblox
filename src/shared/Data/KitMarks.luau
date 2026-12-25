@@ -28,6 +28,9 @@ local marks: { [string]: { number } } = {
 	world_lava_citadel_gate_01 = { 2.657, -46.803, -187.068 },
 	world_lava_citadel_keep_01 = { 0.302, -91.564, 112.79 },
 	world_lava_citadel_yard_01 = { -1.817, -35.596, -124.981 },
+	world_ice_hold_gate_01 = { -0.05, -53.314, -191.107 },
+	world_ice_hold_keep_01 = { 0.489, -91.002, 108.463 },
+	world_ice_hold_yard_01 = { -1.415, -36.588, -124.672 },
 	world_whisper_circle_01 = { 2.07, -21.374, -36.309 },
 }
 

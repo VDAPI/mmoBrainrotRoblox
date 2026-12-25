@@ -1138,7 +1138,6 @@ end)
 describe("Dialogue in story chapter IV and the finale (S105)", function()
 	local Locale = require("../src/shared/Util/Locale")
 	local Maps = require("../src/shared/Data/Maps")
-	local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 	local function has(key: string): boolean
 		return Locale.has(key, "pl") and Locale.has(key, "en")
 	end

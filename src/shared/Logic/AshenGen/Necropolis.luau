@@ -90,6 +90,9 @@ local function procession(env: Env.Env, out: { Build })
 	for k = -2, 2 do
 		local lz = k * 22
 		for _, side in { -1, 1 } do
+			if k == -1 and side == 1 then
+				continue -- (2026-12-25: the road to Kraina Żaru runs here)
+			end
 			local lx = side * 13
 			local wx, wz = x + lx, z + lz
 			Env.clear(env, wx, wz, 5)

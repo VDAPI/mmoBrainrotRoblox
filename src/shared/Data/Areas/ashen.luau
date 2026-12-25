@@ -345,6 +345,16 @@ local data: Types.MapAreas = {
 		{ x = -784, z = 324, r = 44 },
 		{ x = 360, z = -776, r = 26 },
 		{ x = 500, z = -784, r = 18 },
+		-- the road to Kraina Żaru: free of groups, as on the land beyond (Data/Lands/emberlands)
+		{ x = 666, z = 140, r = 60 },
+		{ x = 704, z = 152, r = 60 },
+		{ x = 743, z = 164, r = 60 },
+		{ x = 782, z = 176, r = 60 },
+		{ x = 821, z = 188, r = 60 },
+		{ x = 859, z = 200, r = 60 },
+		{ x = 898, z = 212, r = 60 },
+		{ x = 937, z = 224, r = 60 },
+		{ x = 976, z = 236, r = 60 },
 		-- buildings and landmarks (the warcamp's single buildings, not the whole camp: the orcs stand in the yard)
 		at("ribcage", 30),
 		at("hyenaDen", 22),

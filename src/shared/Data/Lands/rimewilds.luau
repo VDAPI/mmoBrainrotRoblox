@@ -29,8 +29,8 @@ local BOWL_Y = 8 -- the floor of their bowl
 local SITES: { [string]: Site } = {
 	peakHunters = { x = 330, z = -34, rot = 0 }, -- the fire of the hunters' camp, north of the road
 	peakWagon = { x = 424, z = 62, rot = 0 }, -- level ground kept for a wagon and its wagoner (no stop yet)
-	-- the origin of the hold's models (Data/WorldModels ice_hold_*; 311 x 392); the gate's face at x -240
-	iceHold = { x = -426, z = -48, rot = 270 },
+	-- the origin of the hold's models (Data/WorldModels ice_hold_*; 311 x 392); the gate's face at x -212
+	iceHold = { x = -398, z = -48, rot = 270 },
 	-- Zbocza Yeti
 	yetiDen = { x = 40, z = -745, rot = 180 }, -- Data/WorldModels yeti_caves: the bowl south, the gate of ice west
 	avalanche = { x = -112, z = -500, rot = 160 }, -- the avalanche cone under the top bench's step
@@ -48,8 +48,8 @@ local ROADS: { AreaTypes.Road } = {
 	{
 		-- stylua: ignore
 		points = {
-			778, 2, 712, 2, 620, 10, 520, 22, 424, 24, 330, 18, 230, 0, 130, -40, 30, -64, -60, -64, -140, -52, -190, -48,
-			-246, -48,
+			778, 2, 712, 2, 620, 10, 520, 22, 424, 24, 330, 18, 230, 0, 130, -40, 30, -64, -32, -64, -112, -52, -162, -48,
+			-218, -48,
 		},
 		width = 14,
 		material = "Ground",
@@ -147,21 +147,21 @@ local HOLD: AreaTypes.Area = {
 	nameKey = "area.frostpeak_icehold",
 	lv = { 90, 95 },
 	kinds = { "frozenKnight", "peakHarpy", "iceElemental" },
-	rect = { -650, -212, -106, 78 },
+	rect = { -622, -212, -78, 78 },
 	groups = 0, -- the party record's own
-	arrive = { x = -122, z = -55 }, -- on the way up, well before the gate
-	landmark = { x = -246, z = SITES.iceHold.z },
+	arrive = { x = -94, z = -55 }, -- on the way up, well before the gate
+	landmark = { x = -218, z = SITES.iceHold.z },
 	decor = "icefort",
 	party = {
 		min = 2,
 		max = 4,
 		roles = { guard = "frozenKnight", shooter = "peakHarpy", healer = "iceElemental" },
 		courtyards = {
-			{ x = -305, z = -48, r = 32, groups = 2 },
-			{ x = -389, z = -48, r = 36, groups = 3 },
-			{ x = -473, z = -48, r = 34, groups = 3 },
+			{ x = -277, z = -48, r = 32, groups = 2 },
+			{ x = -361, z = -48, r = 36, groups = 3 },
+			{ x = -445, z = -48, r = 34, groups = 3 },
 		},
-		elite = { kind = "iceWraith", x = -555, z = -48, floor = FORT_Y + 7 },
+		elite = { kind = "iceWraith", x = -527, z = -48, floor = FORT_Y + 7 },
 	},
 }
 
@@ -174,7 +174,7 @@ do
 		local n = math.ceil(math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2) / 40)
 		for k = 0, n - 1 do
 			local x, z = ax + (bx - ax) * k / n, az + (bz - az) * k / n
-			if x > -65 then -- (the way up beyond is the hold's own ground, its arrival on it)
+			if x > -37 then -- (the way up beyond is the hold's own ground, its arrival on it)
 				table.insert(PEACE, { x = math.floor(x + 0.5), z = math.floor(z + 0.5), r = 60 })
 			end
 		end
@@ -347,7 +347,7 @@ local shape: ShapeTypes.Shape = {
 	fine = { amp = 0.8, scale = 16 },
 	zones = {
 		{ rect = { 200, -140, 480, 100 }, blend = 50, amp = 1.2 }, -- the hunters' camp
-		{ rect = { -650, -220, -100, 130 }, blend = 40, amp = 1 }, -- the hold's shelf
+		{ rect = { -622, -220, -72, 130 }, blend = 40, amp = 1 }, -- the hold's shelf
 		{ rect = { -560, -930, 640, -210 }, blend = 50, amp = 4 }, -- the benches
 	},
 	-- Lifts raise the ground in steps (the highest wins), as on the square.
@@ -357,7 +357,7 @@ local shape: ShapeTypes.Shape = {
 		-- the hold's apron, so that its way up is no dam
 		{
 			-- stylua: ignore
-			poly = { -150, -170, -110, -110, -104, 10, -150, 80, -260, 150, -480, 190, -480, -290, -260, -240 },
+			poly = { -122, -170, -82, -110, -76, 10, -122, 80, -232, 150, -480, 190, -480, -290, -232, -240 },
 			blend = 110,
 			y = 23,
 			ragged = 14,
@@ -424,8 +424,8 @@ local shape: ShapeTypes.Shape = {
 		{
 			-- stylua: ignore
 			poly = {
-				-222, -196, -214, -120, -216, 20, -224, 100, -270, 130, -350, 124, -440, 136, -540, 126, -640, 140, -720, 120,
-				-720, -220, -640, -238, -540, -226, -440, -240, -340, -228, -264, -226,
+				-194, -196, -186, -120, -188, 20, -196, 100, -242, 130, -322, 124, -412, 136, -512, 126, -612, 140, -720, 120,
+				-720, -220, -612, -238, -512, -226, -412, -240, -312, -228, -236, -226,
 			},
 			cliff = { 14, 12, 12, 14, 12, 14, 12, 14, 20, 30, 30, 20, 14, 12, 14, 12 },
 			y = FORT_Y,
@@ -467,7 +467,7 @@ local shape: ShapeTypes.Shape = {
 		-- the way up to the hold: broad, straight, to the gate
 		{
 			w = 40,
-			pts = { { -40, -64 }, { -84, -60 }, { -140, -52, 30 }, { -196, -48, FORT_Y }, { -260, -48, FORT_Y } },
+			pts = { { -12, -64 }, { -56, -60 }, { -112, -52, 30 }, { -168, -48, FORT_Y }, { -232, -48, FORT_Y } },
 		},
 		-- up the benches
 		{ w = 12, pts = { { 144, -136 }, { 148, -200, 12.5 }, { 142, -290, BENCH_1 }, { 138, -306, BENCH_1 } } },

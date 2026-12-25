@@ -2474,6 +2474,36 @@ GEO.world_lava_citadel_forge_01 = require("@self/Models/world_lava_citadel_forge
 GEO.world_lava_citadel_keep_01 = require("@self/Models/world_lava_citadel_keep_01") :: any
 -- (end cytadela-lawy)
 
+-- prepared: lodowa-warownia
+-- 2026-12-25: the frozen knights' hold (frostpeak_icehold, a party's ground): one art in four files at one origin, on the
+-- axis of the way in at the courtyards' level; the gate (Blender -Y) east to the road (art/zespol/swiat/lodowa-warownia)
+for _, part in { "gate", "yard", "hall", "keep" } do
+	local model = `world_ice_hold_{part}_01`
+	table.insert(PLACEMENTS, {
+		id = `ice_hold_{part}`,
+		model = model,
+		map = "frostpeak",
+		land = "rimewilds",
+		role = "landmark",
+		world = { x = -1502, z = -4300 },
+		rot = 270,
+		ground = { y = 40 },
+		pads = {},
+		clear = if part == "gate" then 170 else nil,
+		clears = if part == "gate"
+			then { { 0, -100, 140 }, { 0, -20, 140 }, { 0, 70, 152 }, { 0, 150, 125 }, { 0, -200, 45 } }
+			else nil,
+		throughRoad = if part == "gate" then 1 else nil, -- the main road ends in the gate
+		persistent = false,
+		sites = { "iceHold" },
+	})
+end
+GEO.world_ice_hold_gate_01 = require("@self/Models/world_ice_hold_gate_01") :: any
+GEO.world_ice_hold_yard_01 = require("@self/Models/world_ice_hold_yard_01") :: any
+GEO.world_ice_hold_hall_01 = require("@self/Models/world_ice_hold_hall_01") :: any
+GEO.world_ice_hold_keep_01 = require("@self/Models/world_ice_hold_keep_01") :: any
+-- (end lodowa-warownia)
+
 -- 2026-12-24: the seats' props (swiat.ozdoby-siedzib): two sets of small pieces for the rims of the bare plazas and the
 -- Elites' places, at the game's final size (their placements carry no `scale`, and `gateless = true`: the wild set has a
 -- piece named "brama"; art/zespol/swiat/ozdoby-siedzib/WPISY.md). Which pieces stand where: Dressing; last in the list, so

@@ -128,4 +128,11 @@ PREPARED.lava_citadel_forge = {}
 PREPARED.lava_citadel_keep = {}
 -- (end cytadela-lawy)
 
+-- prepared: lodowa-warownia
+PREPARED.ice_hold_gate = {} -- four files of one art at one origin (tests/world_ice_hold.spec)
+PREPARED.ice_hold_yard = {}
+PREPARED.ice_hold_hall = {}
+PREPARED.ice_hold_keep = {}
+-- (end lodowa-warownia)
+
 return PREPARED
