@@ -255,3 +255,31 @@ The facts of the animal are in the head of `gryf_baza.py`; the stirrups, buckles
    tips (`lay_fur`), hairs weak; strong streaks read as wood splinters, small clean tufts as feathers. Neighbouring locks lean together in twos and
    threes. A flat fan is a line from somewhere: cup it (`CUP`). Dark hide that folds in a gallop goes into the slot `fur` (rough), or it flashes pale.
    Taken by Dziki Gryf: antlers with feather fans at the hips, pelts, claws, wing ties.
+
+### Warg sets (base `warg_baza.py`, boards `lew_board.py`, first set `warg_kosc.py`)
+
+      python -I warg_kosc.py --variant v2 --out DIR [--prev OLD.glb] [--only raw,... | tris | measure | check,sheet,close,rider,player,before,capes,gaps,shoulder,icon] [--fast]
+
+The facts of the animal are in the head of `warg_baza.py`; discs, buckles and `snug` come from `lew_baza.py` (`WargSet(LionSet)`).
+1. **The red harness is painted into the body**, it cannot be taken off: `collar`, `apron`, the flaps and `girth` lie over it. `red`
+   is its mask, `hidden` the part a rider's camera can see. Keep these four shapes; a set changes their leather only.
+2. The flap hangs straight from the flank (`hang`), it does not follow the narrow of the belly: following it gave a pointed corner behind
+   the stirrup. Its front part stands 0.055 further out, or apron and girth come through it.
+3. **The room behind the saddle** (lowest underside of the three capes, standing and trot): z 1.1: y 3.6 at |x| 1.1, z 1.5: 2.7, z 1.9: 3.1,
+   z 2.3: 2.6. Anything on the croup stays below; what is seen past a cape is outside |x| 1.2. `CANTLE` over 0.24 / 3 comes through
+   Straznik Lasu's cloak while standing (in the gallop his hem cuts through the saddle and the animal's own rump whatever the set does).
+4. The animal's own grey spikes on the withers stand up through any leather: `skin_of` cases them in the set's material (`claws`).
+5. What hangs free goes in the set's `NOT_WORN`; hang it on one spot (`rigid`), clear of the chest fur (offset 0.115 or more).
+6. The next set: subclass `WargSet`, own `signature` and `styles()` on `base_styles()`; `--only raw,player` shows a shape in two minutes
+   without fitting it. Taken by the bone set: rib cage on the croup, horned skull, bone lamellae, tooth strings, beast skull on the flap.
+   The base takes about 2400 triangles.
+7. Plates on a shoulder: weights by `BoneWarg.sway` (a mix of leg and body that only depends on the plate's place: front half with the leg, rear
+   mostly with the body, lower rows a little more). One bind for all turned them as a board, a bind from the skin under each one swung the
+   lower rows up through the top one. Nothing of them behind z -1.2: `check` prints the gap to the stirrup, it must stay over 0.05 in every pose.
+   A strap ends under the leather, behind its last plate, with the plates' own weights (the skin's weights pull it out in galop1 and 6).
+8. The stirrup (`EYE`, `HALF`, `DEEP`, `BOW`) hangs under the ball of the foot, z -0.95..-0.65: only there is the boot clear of the flank, so that
+   both arms of the bow show. A set gives the styles `stirrup` and `tread`; dark, never the colour of the shoulder plates.
+9. The saddle's painters: `lay_grain` (all big leathers; `tall_collar` for the collar), `lay_panel` (under the calf), `lay_seat_rim`. A figure tooled
+   into the flap keeps to x -0.25..0.18 of its canvas: ahead of it lies the panel.
+10. The girth has two rows right over the edges of the red strap and a two-sided skin (`girthskin`) on its middle: between other rows its corners tear
+   through in galop1 and 2. What `check` still lists as `girth (lokiec obok)` is the forearm folded up past the belly in galop1.
