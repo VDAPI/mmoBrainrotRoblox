@@ -288,7 +288,7 @@ def run(h, baked, paths, a, frames, info):
         sc = bpy.context.scene
         sc.render.film_transparent = True
         pose(h, baked, body, None)
-        W.aim(cam, (0, 2.95, 0.15), 42, 18, ortho=7.0)
+        W.aim(cam, CFG.get("icon_at", (0, 2.95, 0.15)), 42, 18, ortho=CFG.get("icon_size", 7.0))
         sc.render.image_settings.color_mode = "RGBA"
         sc.render.filepath = f("ikona")
         bpy.ops.render.render(write_still=True)
