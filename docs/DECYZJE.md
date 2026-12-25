@@ -9024,3 +9024,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-24 (świat): limit trójkątów całego miasta 2 840 000 (było 2 830 000): łąka za Bramą Kupiecką (`Data/Town/merchantMeadow`).
   Limity w punktach widoku bez zmian.
 - 2026-12-24 (świat): `TerrainLayers`, `RegionTerrain` i pozostałe moduły terenu mają `--!native` (wątek lagów); sumy kontrolne bez zmian.
+- Miasto R32–R34 połączone z paczką świata: limity `city.shell` 6050 -> 6070 i punktu targu na telefonie (siatki 9310, cienie 6810), bo obie paczki się sumują.
