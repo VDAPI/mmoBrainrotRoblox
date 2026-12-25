@@ -1,7 +1,7 @@
 # postac.lew_slonce: wpięcie w grę
 
-Wersja: v1. Kosmetyk `mountskin_lion_sun` („Grzywa Słońca”, wierzchowiec `mount_azgor`, 900 odłamków).
-Źródło: `tools/mountgear/lew_slonce.py --variant v1` na wspólnej bazie lwa `lew_baza.py`; plansze i pomiary: `lew_board.py`.
+Wersja: v2. Kosmetyk `mountskin_lion_sun` („Grzywa Słońca”, wierzchowiec `mount_azgor`, 900 odłamków).
+Źródło: `tools/mountgear/lew_slonce.py --variant v2` na wspólnej bazie lwa `lew_baza.py`; plansze i pomiary: `lew_board.py`.
 Pliki: `/mnt/project-files/zespol/postac/R18/lew_slonce/`. Kod gry się nie zmienia.
 
 ## Co importuje właściciel (Studio)
@@ -9,7 +9,7 @@ Pliki: `/mnt/project-files/zespol/postac/R18/lew_slonce/`. Kod gry się nie zmie
 
 ## Co robi integrator (repo)
 - Skopiować GLB do `art/mounts/gear/gear_mountskin_lion_sun.glb` (zastępuje stary), jeśli właściciel chce go w publicznym repo.
-- Ikona: `v1_ikona.png` w miejsce `kosmetyki/mountskin_lion_sun`: `tools/icons/import_ui.py --only kosmetyki`
+- Ikona: `v2_ikona.png` w miejsce `kosmetyki/mountskin_lion_sun`: `tools/icons/import_ui.py --only kosmetyki`
   (potem przywrócić MAP_FRAMES, `tools/mountgear/README.md`).
 - `src/shared/Data/Cosmetics.luau`: bez zmian. Kolory (#F3EEDF, #D4AF37) i światło głowy (`tripo::Head_2`, #FFD86A) już pasują.
 
@@ -18,17 +18,27 @@ Pliki: `/mnt/project-files/zespol/postac/R18/lew_slonce/`. Kod gry się nie zmie
   zachodzące na siebie przy nasadzie. Z kamery gracza v1a to kilka cienkich kresek, v1b czyta się jak słońce: wybrany v1b.
 - v1: v1b z dłuższymi i szerszymi blachami po bokach (tam są widoczne za ramionami jeźdźca), jedna ułamana; półksiężyc z kości
   słoniowej na grzywie. Tarcza pochylona 13 stopni do przodu: prostopadle do kamery gracza i z dala od rąk jeźdźca.
+- v2 (po odesłaniu przez krytyka, kształt bez zmian, 8446 trójkątów):
+  - jedno złoto w całym zestawie (promienie, okucia, guzy, strzemiona; `finish` daje złoconym brzegom kości ten sam metal i połysk);
+    promienie bez żyłek i słojów: wgniecenia młotka, wytarty brzeg, ciemna nasada, jaśniejsza zewnętrzna połowa;
+  - blachy mają brzeg gruby na 0,07, wypukłą grań i odchylają się na przemian o 8-12 stopni: z boku widać wachlarz;
+  - naramiennik podniesiony u góry z tyłu i domknięty (`rise_over`: w żadnej z 18 póz skóra nie wychodzi nad blachę);
+  - klapka za strzemieniem to był tylny brzeg popręgu: schowany pod tybinkę; róg derki pod nim ścięty;
+  - napierśnik niższy przy brodzie grzywy, rogi równe (dopasowanie już go nie rusza), sierść go nie przebija;
+  - opaska z kości podniesiona i cofnięta; przednie nagolenniki ze złotym wschodzącym słońcem, 0,045 dalej od łapy (sierść je zakrywała).
 
 ## Zmiany w bazie lwa (domyślne wartości = zestaw pustynny bez zmian)
 - `GIRTH_BUCKLE` (wysokość, rozmiar, wpuszczenie w taśmę), `APRON_SPAN`, `APRON_FRONT`, `CHEST_RISE`. Zestaw pustynny sprawdzony:
   te same punkty i wagi przed i po (suma kontrolna).
 - `lew_board.py`: części `Promienie` i `Slonca`, plansza `gaps` (szczeliny w galopie), podpis peleryn z ustawień zestawu.
+- v2: haczyki `fitted` i `finish` (puste w bazie), dopasowanie wydzielone do `fit`, plansza `shoulder`, kadr ikony `icon`. Zestaw pustynny
+  po pełnym dopasowaniu: identyczna suma kontrolna punktów i wag.
 
 ## Uwagi
-- 7410 trójkątów w GLB (limit 10 000), rozpiętość 5,53 studa (lew pustynny 5,13). 18 póz, dwaj jeźdźcy: `v1_pomiary.json`.
-- Promienie nie dotykają żadnej z trzech peleryn (najbliżej 0,90 studa, `straznik_lasu`) ani jeźdźca; ich czubki są niżej niż jego głowa.
-  Płaszcz `straznik_lasu` wchodzi w siodło i zad (do 48 ścian), jak w zestawie pustynnym: tam jeździec siedzi.
-- Klamra popręgu niżej (2,33) i płaska: nie jest już najgłębszym elementem w bucie (pustynny: klamra 0,115; tu najgłębiej sama taśma popręgu, 0,10).
-- Szara uprząż lwa: 18% punktów w staniu (pustynny 24,2%); to, co zostaje, wygląda na planszach na ciemny spód grzywy (test łapie po kolorze).
-- Naramiennik: jego górna krawędź idzie za skórą, sierść w galopie przebija najwyżej 0,023 (pustynny 0,133).
+- 8446 trójkątów w GLB (limit 10 000), rozpiętość 5,47 studa (lew pustynny 5,13). 18 póz, dwaj jeźdźcy: `v2_pomiary.json`.
+- Promienie nie dotykają żadnej z trzech peleryn (najbliżej 0,72 studa, `straznik_lasu`; v1: 0,90) ani jeźdźca; ich czubki (6,10) są niżej niż jego barki (6,3).
+  Płaszcz `straznik_lasu` wchodzi w siodło i zad, jak w zestawie pustynnym: tam jeździec siedzi.
+- Sierść przez blachy: najwyżej 0,045 (w v1 napierśnik 0,169). Zostaje jedno wskazanie: derka 0,224 w `galop4`, 2 próbki zakryte popręgiem i strzemieniem.
+- „Kolec 0,30” przy klamrze popręgu to był wewnętrzny róg paska lwa, głębiej niż klamra; pominięty w pomiarze, klamra jedzie teraz z popręgiem.
+- Szara uprząż lwa: 19,4% punktów w staniu (pustynny 24,2%); to, co zostaje, wygląda na planszach na ciemny spód grzywy (test łapie po kolorze).
 - Nie sprawdzone w Studio.

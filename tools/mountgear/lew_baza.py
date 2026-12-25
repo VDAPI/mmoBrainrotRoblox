@@ -872,11 +872,32 @@ class LionSet:
     def signature(self):
         """The set's own pieces."""
 
+    def fitted(self, baked, frames):
+        """After the fit: a set's own last corrections (nothing here)."""
+
+    def finish(self, paths):
+        """After the painting: a set's own corrections of the maps (nothing here)."""
+
     def build(self):
         self.signature()
         self.harness()
         self.saddle()
         return self.st
+
+
+def fit(h, baked, frames, not_worn, rounds=6):
+    """Lifts the gear off the coat in every pose, then finishes the bands on torn skin and what the set itself asks for."""
+    st, F = h.st, [f for _, f in frames]
+    L.settle(L.Clash(st.m, baked, h.coat, not_worn + ("Popreg", "Nagolenniki", "Fartuch")), F, rounds=rounds,
+             rigid=("lame", "buckle", "tread", "wall", "eye", "sleeve", "coin", "tassel", "bell", "greave", "boss", "disc", "roll", "spike"))
+    h.snug(baked, F)
+    q, all_ = st.m.pos, h.coat | h.pads
+    h.snug(baked, F, "apron", 26, 0.03, all_ & (q[:, 1] > 2.7) & (q[:, 2] > -1.1) & (q[:, 2] < 0.1))
+    for sd in (-1, 1):  # the leather over the lion's grey tack: skin just as torn
+        side = all_ & ((q[:, 0] - CX) * sd > 0.3) & (q[:, 1] > 2.2) & (q[:, 1] < 4.0)
+        h.snug(baked, F, f"gusset{sd}", 26, 0.03, side & (q[:, 2] > -1.75) & (q[:, 2] < -0.40))
+        h.snug(baked, F, f"chestflap{sd}", 26, 0.05, side & (q[:, 2] < -1.45))
+    h.fitted(baked, frames)
 
 
 def run(make, styles, gear, title, old, variant, **cfg):
@@ -897,20 +918,13 @@ def run(make, styles, gear, title, old, variant, **cfg):
     st.density = G.pack(st.pieces, L.ATLAS, 4, mode="guillotine")
     baked = L.Baked(st, gear)
     frames = B.poses(h, a.out)
-    L.settle(L.Clash(st.m, baked, h.coat, B.NOT_WORN + ("Popreg", "Nagolenniki", "Fartuch")), [f for _, f in frames], rounds=3 if a.fast else 6,
-             rigid=("lame", "buckle", "tread", "wall", "eye", "sleeve", "coin", "tassel", "bell", "greave", "boss", "disc", "roll", "spike"))
-    h.snug(baked, [f for _, f in frames])
-    q, all_ = h.st.m.pos, h.coat | h.pads
-    h.snug(baked, [f for _, f in frames], "apron", 26, 0.03, all_ & (q[:, 1] > 2.7) & (q[:, 2] > -1.1) & (q[:, 2] < 0.1))
-    for sd in (-1, 1):  # the leather over the lion's grey tack: skin just as torn
-        side = all_ & ((q[:, 0] - CX) * sd > 0.3) & (q[:, 1] > 2.2) & (q[:, 1] < 4.0)
-        h.snug(baked, [f for _, f in frames], f"gusset{sd}", 26, 0.03, side & (q[:, 2] > -1.75) & (q[:, 2] < -0.40))
-        h.snug(baked, [f for _, f in frames], f"chestflap{sd}", 26, 0.05, side & (q[:, 2] < -1.45))
+    fit(h, baked, frames, B.NOT_WORN, 3 if a.fast else 6)
     print("tris", baked.total(), baked.tris, "density", round(st.density, 1), flush=True)
     info = dict(trojkaty=baked.total(), wierzcholki=0, czesci=baked.tris, gestosc_px_na_stud=round(st.density, 1))
     if a.only == "measure":
         return B.run(h, baked, None, a, frames, info)
     paths = L.texture(st, baked, styles(), a.out, a.variant, ao=8 if a.fast else 24)
+    h.finish(paths)
     glb = os.path.join(a.out, f"{gear}.glb")  # the file name becomes the mesh name the game looks up
     tris, verts = baked.export(glb, paths)
     # per part as exported: without the collapsed triangles at the tips, so that the parts add up to the total

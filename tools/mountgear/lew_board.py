@@ -371,12 +371,15 @@ def run(h, baked, paths, a, frames, info):
             ("bok", 90, 4, (0, 3.0, -0.95), 2.5), ("3/4 przod", 50, 14, (0.6, 3.1, -1.0), 2.6),
             ("drugi bok, 3/4 tyl", 235, 18, (-0.6, 3.2, -0.8), 2.8), ("z gory zza siodla", 160, 42, (0, 3.9, -0.6), 3.0))],
               f"{CFG['title']} {v}: szczeliny za naramiennikiem i pod fartuchem w galopie")
+    if want("shoulder"):  # the shoulder plates in every frame of the gallop, from both sides
+        views("naramiennik_galop", (480, 420), 14, 5, [(f"{t}, {lab}", y, 8, (0, 3.1, -1.2), 2.3, x, None) for lab, y in (("bok", 85), ("drugi bok", 275)) for t, x in frames if t.startswith("galop")],
+              f"{CFG['title']} {v}: naramiennik we wszystkich klatkach galopu")
     if want("icon"):
         cam = W.scene((512, 512), 48)
         sc = bpy.context.scene
         sc.render.film_transparent = True
         pose(h, baked, body, None)
-        W.aim(cam, (0.05, 2.75, 0.05), 40, 22, ortho=6.7)
+        W.aim(cam, (0.05, 2.75, 0.05), 40, 22, ortho=CFG.get("icon", 6.7))
         sc.render.image_settings.color_mode = "RGBA"
         sc.render.filepath = f("ikona")
         bpy.ops.render.render(write_still=True)

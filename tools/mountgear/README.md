@@ -32,6 +32,8 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
   weights and styles (`HorseSet`, `base_styles`, `lay_tooled`, `run`). Do not copy or re-measure any of it.
 - `lew_baza.py`: the same for the lion; `lew_pustynny.py` (desert) and `lew_slonce.py` (temple guardian, sunburst of blades) sit on it.
   Pieces that `share` a canvas take the size of the first one added: build the big ones first.
+  `fitted(baked, frames)` = a set's last corrections after the fit (`SunLion.rise_over`: a plate that no pose lets the leather under it over),
+  `finish(paths)` = of the maps (one metal for everything painted gold). Dents wider than 0.1 with a weak relief read as metal, fine grain as wood.
 - `kon_kupiec.py`: the merchant's set on that base, without armour (a rug and a saddlebag hide the old stirrups).
 - `kon_pogromca.py`: the dragonslayer set on that base; the pattern of a signature. A new species needs its own shells (axes
   and angle ranges in `HorseSet.__init__`).
