@@ -1042,8 +1042,8 @@ describe("Frost Peaks: story places (S105)", function()
 		-- 2026-12-24, the Frost Wyrms' Lair on the Spire's plateau: its circle moved the plateau's veins and the Spire's groups
 		-- (nodes -4990 / 3746, groups 3372 / -1001 before)
 		-- 2026-12-25, the larger Frost Peaks: five grounds over the whole square, its west edge open onto Szronowa Dzicz
-		-- (nodes -6065 / 2919, groups 3216 / -1362 before)
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -4511, 2985, -280, 1378
+		-- (nodes -6065 / 2919, groups 3216 / -1362 before); a group of the Watch moved to the Spire (-280 / 1378)
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -4511, 2985, -522, 1056
 
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		expect(#groups).toBe(68)
