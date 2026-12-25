@@ -926,7 +926,7 @@ q({
 			"ashen.route.ribcageToOasis"
 		),
 		use("caravan_chest", "quest.use.chest", 3, "search"),
-		kill(10, "wasteHyena", "ashen_oasis"),
+		kill(10, "wasteHyena", "ashen_flats"),
 	},
 	weight = 1.65,
 	reward = { gold = gold(47) },
@@ -1104,7 +1104,7 @@ q({
 	pages = 3,
 	objectives = {
 		talk("hermit_kaspar", "quest.burntTemple.kaspar"),
-		kill(8, "fireImp", "ashen_burntruins"),
+		kill(8, "fireImp", "ashen_golemfields"),
 		use("temple_bell", "quest.use.bell", 3, "candles"),
 	},
 	weight = 1.94,
@@ -1186,7 +1186,7 @@ q({
 	pages = 3,
 	objectives = {
 		use("stone_caravan", "quest.use.stoneWagon", 3, "search"),
-		kill(8, "basilisk", "ashen_ashroad"),
+		kill(8, "basilisk", "ashen_crags"),
 	},
 	weight = 0.95,
 	reward = { gold = gold(61) },

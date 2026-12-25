@@ -1095,14 +1095,14 @@ describe("Ashen side arcs (S107)", function()
 			local a = SideQuests.newEntry(avenue)
 			expect(#SideQuests.advance(a, avenue, "reach", { map = "ashen", x = 220, z = 0 }, rng)).toBe(0)
 			expect(#SideQuests.advance(a, avenue, "reach", { map = "ashen", x = 220, z = -153 }, rng)).toBe(1)
-			-- side_ash_wagons: basilisks of the Crags do not count, those of the Ash Road do (Q-poboczne: the mirror's
+			-- side_ash_wagons: the basilisks of the Crags by the old road count, those of the land in the east do not (Q-poboczne: the mirror's
 			-- basilisks became the Basilisk Mother, a mini-boss)
 			local wagons = assert(Quests.Side.get("side_ash_wagons"))
 			local m = SideQuests.newEntry(wagons)
-			expect(#SideQuests.advance(m, wagons, "kill", { monsterId = "basilisk", areaId = "ashen_crags" }, rng)).toBe(
+			expect(#SideQuests.advance(m, wagons, "kill", { monsterId = "basilisk", areaId = "ashen_ashroad" }, rng)).toBe(
 				0
 			)
-			expect(#SideQuests.advance(m, wagons, "kill", { monsterId = "basilisk", areaId = "ashen_ashroad" }, rng)).toBe(
+			expect(#SideQuests.advance(m, wagons, "kill", { monsterId = "basilisk", areaId = "ashen_crags" }, rng)).toBe(
 				1
 			)
 			-- side_ash_names: the list goes to Brother Anzelm, not back to Kaspar

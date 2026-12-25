@@ -4,9 +4,13 @@
 -- the trees and rocks keep away from (footprints of everything the modules build). Created by AshenGen.all and passed
 -- to every module. Pure.
 
+local AreaSpawns = require("../AreaSpawns")
 local AreaTypes = require("../../Data/Areas/Types")
 local Areas = require("../../Data/Areas/ashen")
+local AreasAll = require("../../Data/Areas")
 local Kit = require("../WorldGen/Kit")
+local LandTerrain = require("../LandTerrain")
+local Maps = require("../../Data/Maps")
 local RegionTerrain = require("../RegionTerrain")
 
 local Env = {}
@@ -19,6 +23,7 @@ export type Env = {
 	sites: { [string]: AreaTypes.Site },
 	areas: AreaTypes.MapAreas,
 	clearings: { Clear },
+	groups: { { number } }?, -- a land: its monster groups' places
 }
 
 function Env.new(): Env
@@ -29,6 +34,36 @@ function Env.new(): Env
 		sites = assert(Areas.sites, "ashen sites"),
 		areas = Areas,
 		clearings = {},
+	}
+end
+
+-- 2026-12-25: the same state for a land of the Wastes (Data/Lands), land-relative like its data (as Logic/DuskwoodGen/Env
+-- `land`): the modules that draw lava and the grounds' scenes serve the land with it. `clear`: circles { x, z, r } kept
+-- so far.
+function Env.land(L: LandTerrain.Land, ctx: Kit.Ctx, clear: { { number } }): Env
+	local data = LandTerrain.data(L.land.id)
+	local T: any = table.clone(L.T :: any)
+	T.height, T.water, T.isWater = L.height, L.water, L.isWater
+	T.slope = L.slope
+	local map = assert(Maps.get(L.land.map), L.land.map)
+	local groups: { { number } } = {}
+	for _, s in AreaSpawns.region(AreasAll.byMap[L.land.map], map.size) do
+		local x, z = s.position.x + map.offset.x - L.land.x, s.position.z + map.offset.z - L.land.z
+		if math.abs(x) <= L.hx and math.abs(z) <= L.hz then
+			table.insert(groups, { x, z })
+		end
+	end
+	local clearings: { Clear } = {}
+	for _, c in clear do
+		table.insert(clearings, { x = c[1], z = c[2], r = c[3] })
+	end
+	return {
+		ctx = ctx,
+		T = T,
+		sites = data.sites,
+		areas = data.areas,
+		clearings = clearings,
+		groups = groups,
 	}
 end
 

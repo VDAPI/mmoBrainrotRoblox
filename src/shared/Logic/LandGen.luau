@@ -21,6 +21,7 @@ local FarmBuild = require("./FarmBuild")
 local LandCrows = require("./LandCrows")
 local LandDress = require("./LandDress")
 local LandGenCanyon = require("./LandGenCanyon")
+local LandGenEmberlands = require("./LandGenEmberlands")
 local LandGenOldwood = require("./LandGenOldwood")
 local LandGenRing = require("./LandGenRing")
 local LandKit = require("./LandKit")
@@ -561,6 +562,7 @@ local GENERATORS: { [string]: () -> Gen } = {
 	foothills = LandGenRing.foothills :: any,
 	banditlands = LandGenCanyon.banditlands :: any, -- 2026-12-25: Zbójecki Kanion
 	oldwood = LandGenOldwood.oldwood :: any, -- 2026-12-25: Stary Bór, the Duskwood's land
+	emberlands = LandGenEmberlands.emberlands :: any, -- 2026-12-25: Kraina Żaru, the Ashen Wastes' land
 }
 
 local jobs: { [string]: () -> Gen } = {} -- (Logic/Steps: a paced build makes them in short steps)

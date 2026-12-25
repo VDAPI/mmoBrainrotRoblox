@@ -87,6 +87,18 @@ local LIST: { Land } = {
 		hz = 1024,
 		nameKey = "land.oldwood.name",
 	}),
+	-- 2026-12-25 (the larger Ashen Wastes): Kraina Żaru, x 2676..4100, z -3124..-1076, the Wastes' own land: its west edge
+	-- is the east edge of the Wastes' square, open north and south of the Forge Mountain. Szlak Popiołu's canyon,
+	-- Grobowce Pustyni, the Lava Citadel, the caravanserai on the road between them
+	table.freeze({
+		id = "emberlands",
+		map = "ashen",
+		x = 3388,
+		z = -2100,
+		hx = 712,
+		hz = 1024,
+		nameKey = "land.emberlands.name",
+	}),
 }
 
 local Lands = {}

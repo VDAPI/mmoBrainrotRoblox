@@ -491,6 +491,13 @@ local function sketch(env: Env.Env)
 	end
 end
 
+-- 2026-12-25: the glow of a shape's rivers, pools and cracks alone (the Wastes' land, Logic/LandGenEmberlands).
+function Lava.flows(env: Env.Env, out: { Build })
+	rivers(env, out)
+	pools(env, out)
+	cracks(env, out)
+end
+
 function Lava.all(env: Env.Env, out: { Build })
 	sketch(env)
 	crater(env, out)

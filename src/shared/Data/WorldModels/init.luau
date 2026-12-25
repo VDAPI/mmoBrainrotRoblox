@@ -744,7 +744,8 @@ local PLACEMENTS: { Placement } = {
 		replacesBuilds = { "caravanGrave" },
 		sites = { "caravanGrave", "caravanChest" },
 		camp = {
-			area = "ashen_oasis",
+			-- 2026-12-25: a second seat of the Flats' one large ground (the oasis's own before)
+			area = "ashen_flats",
 			kind = "wasteHyena",
 			plaza = { { 6, -36, 17 } },
 			elite = { x = 10, y = 52, r = 13.5, variant = "elite" },
@@ -1164,10 +1165,12 @@ table.insert(PLACEMENTS, {
 	-- II (Data/Areas/ashen ashen_sunkengrave) lies on the open ground north of the avenue
 	scale = 1.48,
 	model = "world_desert_tombs_01",
+	-- 2026-12-25: on the Wastes' land Kraina Żaru (Data/Lands/emberlands)
 	map = "ashen",
+	land = "emberlands",
 	role = "camp",
-	at = { x = 480, z = 163 }, -- Data/Areas/ashen sites.courtyardWest: the forecourt's middle
-	rot = 90, -- the avenue's mouth (Blender -Y) west to the area's arrival, the great tomb east
+	world = { x = 3326, z = -1630 }, -- its sites.greatTombs: the forecourt's middle
+	rot = 0, -- the avenue's mouth (Blender -Y) north to the tomb road, the great tomb south
 	ground = {
 		samples = { { 0, 0 }, { -40, -30 }, { 40, -30 }, { 0, -80 }, { -40, 30 }, { 40, 30 }, { 0, 50 } },
 		sink = 0,
@@ -1190,8 +1193,7 @@ table.insert(PLACEMENTS, {
 	},
 	clear = 90,
 	persistent = false,
-	replacesBuilds = { "courtyardWest", "ProcessionAvenue" },
-	sites = { "courtyardWest" },
+	sites = { "greatTombs" },
 	camp = {
 		area = "ashen_tombs",
 		kind = "desertMummy",
@@ -1320,7 +1322,8 @@ table.insert(PLACEMENTS, {
 	deck = 0.5, -- the paving over the terrain: the bridge, the street, the market, the moat's apron
 	sites = { "ruinsGate", "ruinsSquare" },
 	camp = {
-		area = "ashen_burntruins",
+		-- 2026-12-25: a second seat of the Golem Fields' one large ground (the ruins' own before)
+		area = "ashen_golemfields",
 		kind = "fireImp",
 		plaza = { { 0, -23, 14.5 } }, -- the street's mouth into the market
 		elite = { x = 25.9, y = -1.8, r = 11, variant = "elite" }, -- the market's east side
@@ -2111,7 +2114,8 @@ table.insert(PLACEMENTS, {
 	replacesBuilds = { "basiliskDen", "Detail_StoneBeast_1", "Detail_StoneBeast_2", "Detail_StoneBeast_3" },
 	sites = { "basiliskDen", "basiliskJaw" },
 	camp = {
-		area = "ashen_ashroad",
+		-- 2026-12-25: a second seat of the Crags' one large ground (the Ash Road's before, whose ground moved east)
+		area = "ashen_crags",
 		kind = "basilisk",
 		plaza = { { 0, -48, 14.9 } },
 		elite = { x = 0, y = -16, r = 17, variant = "elite" },

@@ -144,8 +144,8 @@ describe("Free edge of the shaped regions (MapRim)", function()
 			expect(map.size.z).toBe(T.HALF * 2)
 			expect(#rim.walls() > 50).toBe(true)
 			-- (the coast was born in the one world: its square never grew, its groups roll in the map's own)
-			-- 2026-12-25: the Meadows' and the Duskwood's grounds take the whole land (the bigger regions)
-			local whole = mapId == "coast" or mapId == "meadows" or mapId == "duskwood"
+			-- 2026-12-25: the grounds of the bigger regions take the whole land
+			local whole = mapId == "coast" or mapId == "meadows" or mapId == "duskwood" or mapId == "ashen"
 			expect(Areas.byMap[mapId].spawnFrame).toBe(if whole then nil else 1600)
 		end)
 	end
