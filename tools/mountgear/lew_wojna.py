@@ -191,7 +191,7 @@ def lay_tower(cx=0.0, cy=0.60, size=0.62, col=BONE, amount=0.92):
             d.polygon([(a * q, b * q) for a, b in (cv.px(cx * cv.W / 2 + (x - 0.5) * size, cy * cv.H + (y - 0.5) * size * 1.12) for x, y in poly)], fill=v)
         m = np.asarray(im.resize((cv.w, cv.h), Image.BOX), np.float32) / 255
         n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.045), np.random.default_rng(31))
-        k = (m * np.clip(amount - 0.40 * smooth(0.25, 0.8, n), 0, 1))[..., None]
+        k = (m * np.clip(amount - 0.12 * smooth(0.25, 0.8, n), 0, 1))[..., None]
         lum = np.clip(cv.img.mean(2, keepdims=True) / max(1e-4, float(cv.img.mean())), 0.4, 1.3)
         cv.img = (cv.img * (1 - k) + P.hexf(col) * lum * k).astype(np.float32)
     return f
@@ -396,7 +396,7 @@ class WarLion(SunLion):
                 self.ringed(f"ring{sty}{sd}", np.array([foot + d * ln * q for q in (q0, q1)]), d, [rr, rr * 0.94], slot, sty, b, "Choragwie", cols=6, share="ring" + sty)
                 self.st.pieces[-1].caps = tuple(L.vec(foot + d * ln * q) for q in (q0, q1))
             # torn lengths of the nine columns: one deep tear, one corner gone
-            tear = np.array([0.93, 1.0, 0.86, 0.96, 0.66, 0.88, 1.03, 0.82, 0.74])[:: sd] + r.uniform(-0.03, 0.03, 9)
+            tear = np.array([0.93, 1.0, 0.88, 0.66, 0.97, 0.90, 1.03, 0.84, 0.74])[:: sd] + r.uniform(-0.03, 0.03, 9)
             u, h = np.linspace(-1, 1, 9), np.array([0, 0.18, 0.36, 0.54, 0.77, 1.0])
             if self.fly:
                 a, c = foot + d * ln * 0.97, foot + d * ln * 0.42
@@ -414,10 +414,12 @@ class WarLion(SunLion):
             face = V(0.3 * sd, 0.1, 1)
             N = L.grid_normals(P0, face)
             fold = np.array([[math.sin(u[i] * 5.0 + 1.5 * q) * min(1, q * 2.2) for i in range(9)] for q in h])
-            back = P0 - N * 0.022
+            back = P0 - unit(N.reshape(-1, 3).mean(0)) * 0.022  # one way for all: along the normals the two skins part at the tears
             mid = P0.reshape(-1, 3).mean(0)
             self.st.grid(f"banner{sd}", P0[::-1], "canvas", "banner", b, "Choragwie", uv="norm", inside=mid - face * 6, fold=fold[::-1] * 0.9, dens=1.25, share="banner")
+            self.st.pieces[-1].vrow = self.st.pieces[-1].two_sided = True  # its rows stay level on the canvas: the tears do not shear the sign
             self.st.grid(f"bannerin{sd}", back[::-1], "canvas", "bannerin", b, "Choragwie", uv="norm", inside=mid + face * 6, dens=1.25, share="banner")
+            self.st.pieces[-1].vrow = self.st.pieces[-1].two_sided = True
 
     # ------------------------------------------------------------------------------------------------ collar
     COLLAR = (0.115, 0.095)  # half its width, half its thickness
