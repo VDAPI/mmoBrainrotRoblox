@@ -297,6 +297,46 @@ function WorldAtlas.known(mark: Mark, found: { [string]: boolean }): boolean
 	return not mark.secret or found[mark.key] == true or found[WorldAtlas.mapKey(mark.map)] == true
 end
 
+-- Whether a found thing of the search (Logic/MapSearch: `kind`, `id`, map-relative point) may show where it is: not
+-- while its place is still to be found. Monsters and gathering nodes follow the hunting grounds they stand on.
+function WorldAtlas.shows(
+	kind: string,
+	id: string,
+	mapId: string,
+	x: number,
+	z: number,
+	found: { [string]: boolean }
+): boolean
+	if not WorldLayout.isOpen(mapId) or found[WorldAtlas.mapKey(mapId)] then
+		return true
+	elseif kind == "cave" then
+		return WorldAtlas.caveFind(id, found) == nil
+	elseif kind ~= "monster" and kind ~= "node" then
+		local key = `{kind}:{id}`
+		for _, mark in WorldAtlas.marks() do
+			if mark.key == key then
+				return WorldAtlas.known(mark, found)
+			end
+		end
+		return true
+	end
+	local wx, wz = WorldMapView.toWorld(mapId, x, z)
+	if not wx or not wz then
+		return true
+	end
+	local on = false
+	for _, mark in WorldAtlas.marks() do
+		local r = if mark.kind == "area" then mark.rect else nil
+		if r and wx >= r[1] and wx <= r[3] and wz >= r[2] and wz <= r[4] then
+			if WorldAtlas.known(mark, found) then
+				return true
+			end
+			on = true
+		end
+	end
+	return not on
+end
+
 -- The marks the character has still to find: the server keeps this short list per player and looks through it only.
 function WorldAtlas.unfound(found: { [string]: boolean }): { Mark }
 	local out: { Mark } = {}

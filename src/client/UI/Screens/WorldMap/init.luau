@@ -1230,8 +1230,13 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		drawerOpen:set(false)
 		local map = Fusion.peek(listed)
 		local cx, cz = AreaAdvice.centre(area)
-		centerOn(map, cx, cz, 3)
-		highlight:set(area.id)
+		-- a ground still to be found: its card (name, levels, monsters), not its place
+		if WorldAtlas.shows("area", area.id, map, cx, cz, State.Get({ "character", "foundPlaces" }) or {}) then
+			centerOn(map, cx, cz, 3)
+			highlight:set(area.id)
+		else
+			jumpTo(map)
+		end
 		selectCard("area", area.id, { map = map })
 	end
 

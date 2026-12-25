@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 
 local Config = require(Shared.Config)
+local Lands = require(Shared.Data.Lands)
 local MapMarks = require(Shared.Data.MapMarks)
 local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
@@ -39,13 +40,30 @@ local function round(value: number): number
 	return math.floor(value * 10 + 0.5) / 10
 end
 
+-- Whether a map-relative point past the map's square lies on one of its lands (Data/Lands: the ground round the city).
+local function onLand(mapId: string, x: number, z: number): boolean
+	local at = Maps.origin(mapId)
+	if at then
+		for _, land in Lands.list do
+			if
+				land.map == mapId
+				and math.abs(at.x + x - land.x) <= land.hx
+				and math.abs(at.z + z - land.z) <= land.hz
+			then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 -- Adds a mark; returns (ok, errorKey?).
 function MapMarkService.Add(player: Player, mapId: string, x: number, z: number, icon: string): (boolean, string?)
 	local map = Maps.get(mapId)
 	if not map or map.biome == "dungeon" or not MapMarks.get(icon) then
 		return false, "error.badRequest"
 	end
-	if math.abs(x) > map.size.x / 2 or math.abs(z) > map.size.z / 2 then
+	if (math.abs(x) > map.size.x / 2 or math.abs(z) > map.size.z / 2) and not onLand(mapId, x, z) then
 		return false, "worldmap.mark.outside"
 	end
 	local marks = marksOf(player)

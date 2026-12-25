@@ -122,6 +122,16 @@ T.describe("WorldAtlas", function()
 		end
 	end)
 
+	T.it("lets the search show only places already found", function()
+		local area = Areas.byMap.meadows.areas[1]
+		local x, z = (area.rect[1] + area.rect[3]) / 2, (area.rect[2] + area.rect[4]) / 2
+		T.expect(WorldAtlas.shows("area", area.id, "meadows", x, z, {})).toBe(false)
+		T.expect(WorldAtlas.shows("monster", area.kinds[1], "meadows", x, z, {})).toBe(false)
+		T.expect(WorldAtlas.shows("monster", area.kinds[1], "meadows", x, z, { ["map:meadows"] = true })).toBe(true)
+		T.expect(WorldAtlas.shows("area", area.id, "meadows", x, z, { [`area:{area.id}`] = true })).toBe(true)
+		T.expect(WorldAtlas.shows("npc", "any", "city", 0, 0, {})).toBe(true)
+	end)
+
 	T.it("hides exact places until they are found and keeps those of lands visited before", function()
 		local area = byKey["area:meadows_banditroad"] or byKey[`area:{Areas.byMap.meadows.areas[1].id}`]
 		T.expect(WorldAtlas.known(byKey["land:meadows"], {})).toBe(true)

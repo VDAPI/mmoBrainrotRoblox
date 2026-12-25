@@ -20,10 +20,12 @@ local MapSketch = require(script.Parent.Parent.Parent.MapSketch)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local NpcMarkState = require(script.Parent.Parent.Parent.NpcMarkState)
+local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
+local WorldAtlas = require(ReplicatedStorage.Shared.Logic.WorldAtlas)
 
 local Children, OnEvent, OnChange = Fusion.Children, Fusion.OnEvent, Fusion.OnChange
 
@@ -153,16 +155,18 @@ function Search.new(scope: Scope, props: Props): Api
 		local text = use(query)
 		use(Text.Lang)
 		local hidden = use(NpcMarkState.Hidden)
+		local found = use(State.Value({ "character", "foundPlaces" })) or {} :: any
 		if string.match(text, "^%s*$") then
 			return {}
 		end
-		local extra = 0
-		for _ in hidden do
-			extra += 1
-		end
 		local out: { MapSearch.Result } = {}
-		for _, result in MapSearch.search(Search.index(), text, MapSearch.LIMIT + extra) do
-			if not (result.kind == "npc" and hidden[result.id]) and #out < MapSearch.LIMIT then
+		for _, result in MapSearch.search(Search.index(), text, math.huge) do
+			if #out >= MapSearch.LIMIT then
+				break
+			elseif
+				not (result.kind == "npc" and hidden[result.id])
+				and WorldAtlas.shows(result.kind, result.id, result.map, result.x, result.z, found)
+			then
 				table.insert(out, result)
 			end
 		end
