@@ -283,3 +283,8 @@ The facts of the animal are in the head of `warg_baza.py`; discs, buckles and `s
    into the flap keeps to x -0.25..0.18 of its canvas: ahead of it lies the panel.
 10. The girth has two rows right over the edges of the red strap and a two-sided skin (`girthskin`) on its middle: between other rows its corners tear
    through in galop1 and 2. What `check` still lists as `girth (lokiec obok)` is the forearm folded up past the belly in galop1.
+11. The shadow set (`warg_cien.py`): what stands beside the rider is free from |x| 1.45 outward at z 1.05-1.35, up to y 5.5: a crescent of two circles
+   (`MOON`) clears two of the three capes in every pose. Rays on its back read as ribs from the camera, so its outline stays bare. Its inner half is pale
+   and no metal, or it goes dark at dusk. `blade` = a sickle of real thickness between two edges. A sickle over the rump must be under y 2.65 at its
+   tip or it comes through the capes. `finish` takes the shine off what glows and writes `_emisja.png`, a mask for an emissive map.
+   Taken: crescent moon, sickles, torn veil, crescent shoulder plates, moon phases on the cantle, wolf in a crescent on the flap.
