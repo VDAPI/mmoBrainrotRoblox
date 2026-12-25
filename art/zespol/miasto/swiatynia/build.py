@@ -664,14 +664,9 @@ def guardian(x, y, rot, s=1.0, side=1):
                 rot=(0.12 * math.sin(a), -0.12 * math.cos(a), a + math.pi / 2))
         # chest, shoulders, pauldrons
         box('mur', (0, 0, z0 + 7.4), (2.6, 1.5, 1.6), bevel=0.15)
-        for sx in (-1, 1):
-            rock('mur_jasny', (sx * 1.35, 0.0, z0 + 7.9), (0.8, 0.85, 0.55), sub=1, amp=0.05, rot=(0, 0, 0))
-            if sx != side:
-                # free hand rests on the chest
-                box('mur', (-side * 0.75, -0.75, z0 + 6.9), (0.55, 0.6, 1.9), rot=(0.9, 0, side * 0.5))
         # hood + carved face (R38: the dark box read as a black hole with a lump in it): a mantle on the shoulders, a
         # peaked hood whose rim stands in front of the face
-        cyl('mur_ciemny', (0, 0.05, z0 + 7.95), 1.75, 1.1, segs=16, r2=0.85)
+        cyl('mur_ciemny', (0, 0.05, z0 + 7.85), 1.95, 1.5, segs=20, r2=0.8)
         rock('mur_ciemny', (0, 0.4, z0 + 9.0), (0.95, 0.75, 1.15), sub=2, amp=0.03, rot=(0, 0, 0))
         cyl('mur_ciemny', (0, 0.55, z0 + 10.0), 0.72, 1.3, segs=12, r2=0.06, rot=(-0.35, 0, 0))
         rock('mur_jasny', (0, -0.28, z0 + 8.8), (0.6, 0.6, 0.8), sub=2, amp=0.0, rot=(0, 0, 0), seed=3)
@@ -681,15 +676,23 @@ def guardian(x, y, rot, s=1.0, side=1):
                 box('mur', (sx * (xa + xb) / 2, -0.45, z0 + (za + zb) / 2), (0.26, 1.1, L + 0.12),
                     rot=(0, sx * math.atan2(xb - xa, zb - za), 0))
             box('mur_ciemny', (sx * 0.24, -0.82, z0 + 8.92), (0.24, 0.1, 0.09))            # closed eyes
-        box('mur_jasny', (0, -0.92, z0 + 8.8), (0.17, 0.26, 0.46), rot=(-0.22, 0, 0))      # nose
+            box('mur_jasny', (sx * 0.25, -0.84, z0 + 9.07), (0.34, 0.14, 0.09), rot=(0, sx * 0.2, 0))      # brows
+        box('mur_jasny', (0, -0.87, z0 + 8.78), (0.15, 0.16, 0.42), rot=(-0.15, 0, 0))     # nose
+        rock('mur_jasny', (0, -0.62, z0 + 8.2), (0.3, 0.26, 0.2), sub=1, amp=0.0, rot=(0, 0, 0), seed=3)   # chin
         box('mur_ciemny', (0, -0.82, z0 + 8.42), (0.3, 0.1, 0.07))                         # mouth
-        # the staff arm: a wide sleeve from the shoulder to the fist closed round the shaft
-        fist, elbow = Vector((side * 2.0, -1.0, z0 + 6.6)), Vector((side * 1.75, 0.15, z0 + 6.0))
-        for a, b, r0, r1 in ((Vector((side * 1.4, 0.0, z0 + 7.8)), elbow, 0.55, 0.6), (elbow, fist, 0.6, 0.42)):
-            q = (b - a).to_track_quat('Z', 'Y').to_euler()
-            cyl('mur', (a + b) / 2, r0, (b - a).length + 0.3, segs=12, r2=r1, rot=tuple(q))
-        box('mur_jasny', tuple(fist), (0.72, 0.72, 0.62), rot=(0, 0, 0.3))
-        box('mur_jasny', tuple(fist + Vector((0, -0.38, 0.1))), (0.5, 0.2, 0.5), rot=(0, 0, 0.3))
+        # both arms in wide sleeves out of the mantle: one fist closed round the shaft, one hand on the chest
+        fist, palm = Vector((side * 2.0, -1.0, z0 + 6.6)), Vector((-side * 0.35, -1.3, z0 + 6.75))
+        for sh, elbow, hand in ((side, Vector((side * 1.95, 0.0, z0 + 5.9)), fist),
+                                (-side, Vector((-side * 1.75, -0.35, z0 + 5.75)), palm)):
+            for a, b, r0, r1 in ((Vector((sh * 1.25, 0.0, z0 + 7.7)), elbow, 0.55, 0.66), (elbow, hand, 0.5, 0.62)):
+                q = (b - a).to_track_quat('Z', 'Y').to_euler()
+                cyl('mur', (a + b) / 2, r0, (b - a).length + 0.2, segs=14, r2=r1, rot=tuple(q))
+        for k in range(4):
+            z = z0 + 6.32 + k * 0.19
+            box('mur_jasny', (fist.x, fist.y - 0.24, z), (0.66, 0.24, 0.16))                      # fingers on the shaft
+            box('mur_jasny', (palm.x + side * 0.42, palm.y - 0.05 + 0.02 * k, z + 0.12), (0.62, 0.2, 0.16))
+        for sx in (-1, 1):
+            box('mur_jasny', (fist.x + sx * 0.3, fist.y + 0.05, z0 + 6.6), (0.16, 0.5, 0.74))
         # staff (v03, replaces the sword: no cross silhouette): stone shaft held in both hands, gold bands,
         # a gold sun disc with rays on top, above the head and in front of the halo
         SX, SY = side * 2.0, -1.0              # staff stands at the right side, clear of the head and the halo
