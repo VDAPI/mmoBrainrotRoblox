@@ -31,6 +31,48 @@ local function report(side: string, json: string)
 			)
 		)
 	end
+	-- who makes the packages (Fusion) work: their time by the first function of ours that called into them
+	local owners: { [string]: number } = {}
+	local function walk(node: any, owner: string, inside: boolean)
+		for i, functionId in node.FunctionIds or {} do
+			local f = (data.Functions or {})[functionId]
+			local child = (data.Nodes or {})[(node.NodeIds or {})[i]]
+			if f and child then
+				local package = string.find(f.Source or "", "Packages", 1, true) ~= nil
+				if package and not inside then
+					owners[owner] = (owners[owner] or 0) + (child.TotalDuration or 0)
+				end
+				walk(
+					child,
+					if package then owner else `{f.Name or "(anonymous)"}  {f.Source or "?"}:{f.Line or 0}`,
+					package
+				)
+			end
+		end
+	end
+	for _, c in data.Categories or {} do
+		local node = (data.Nodes or {})[c.NodeId]
+		if node then
+			walk(node, `(category {c.Name})`, false)
+		end
+	end
+	local byOwner = {}
+	for owner, total in owners do
+		table.insert(byOwner, { owner = owner, total = total })
+	end
+	table.sort(byOwner, function(a, b)
+		return a.total > b.total
+	end)
+	for i = 1, math.min(#byOwner, 20) do
+		print(
+			string.format(
+				"[profile] %s packages for %7.2f ms/s  %s",
+				side,
+				byOwner[i].total / 1000 / SECONDS,
+				byOwner[i].owner
+			)
+		)
+	end
 	for _, c in data.Categories or {} do
 		local node = (data.Nodes or {})[c.NodeId]
 		if node then
