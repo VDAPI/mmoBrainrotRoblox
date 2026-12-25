@@ -471,9 +471,12 @@ end
 -- Where a land's name reads best (studs from its middle): open ground, off its mountains and its places.
 local TITLES: { [string]: { { number } } } = table.freeze({
 	meadows = { { -1000, 640 }, { -760, -640 }, { 80, -700 } },
-	frostpeak = { { -330, -640 } },
+	ashen = { { 900, 520 }, { 883, 700 } },
+	frostpeak = { { -780, -560 }, { -330, -640 } },
 	coast = { { 60, 700 } },
 	oldwood = { { 0, 200 } },
+	emberlands = { { 259, 197 } },
+	rimewilds = { { 119, 298 } },
 }) :: any
 
 local CITY_WALLS = 1000 -- studs: the square a name keeps out of (its walls' ring is 1120 across, with free corners)
