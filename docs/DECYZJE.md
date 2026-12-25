@@ -9209,3 +9209,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   zostały osobno: dzieli je Trakt i Serce, a jeden prostokąt nie obejmie ich bez cudzej ziemi. Pas Traktu (z -40..40) jest niczyj.
 - 2026-12-25 (poziomy w głąb): łowisko z `inward` losuje przy drodze dolne 60% swoich poziomów, a 220 studów od niej górne (`AreaSpawns.levelAt`). `peace` w `Data/Areas` to miejsca wolne tylko od potworów.
 - 2026-12-25 (brakujące drogi): z Wilczego Wąwozu przez Serce i obok Drzewa Serca do Traktu w Wilczych Ostępach, ze Ścieżki Przemytników wschodnim brzegiem bagna do bagiennej ścieżki, ze Starej Sztolni doliną między wydmami do drogi wydm. Obie leśne mają 44 study spokoju.
+- 2026-12-25 (potwory Mrocznego Boru): widmowy jeleń w Wilczych Ostępach (25 %) i Niedźwiedzim Jarze (40 %), gargulec w Krwawych Urwiskach zamiast wiedźmy (40 %), nietoperz od 38, Niedźwiedzi Jar 21–29 (drugi teren na poziom 21). Zjawa, widmo, nekromanta i wiedźma +2 % EXP.
+- 2026-12-25: 14 wędrujących stad w Starym Borze między osadą a Twierdzą (`Data/Wilds` `oldwood_middle`, 24–30); Bagno Wiedźm 6 stad zamiast 5.

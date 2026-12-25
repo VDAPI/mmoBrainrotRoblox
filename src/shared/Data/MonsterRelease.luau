@@ -30,6 +30,7 @@ local KINDS: { [string]: Entry } = {
 	goblinShaman = "biped",
 	koboldMiner = "biped",
 	werewolf = "biped",
+	gargoyle = { plan = "biped", up = 0.72, fwd = 0.3, side = -0.2 }, -- the lump of rock leaves the left hand
 	forestWraith = "biped",
 	darkCultist = "biped",
 	swampTroll = "biped",
@@ -62,6 +63,7 @@ local KINDS: { [string]: Entry } = {
 	snowLeopard = "quadruped",
 	wasteHyena = { plan = "quadruped", up = 0.5 }, -- the head is carried low
 	boar = { plan = "quadruped", up = 0.45, fwd = 0.45 }, -- the snout and tusks low in front
+	spectralStag = { plan = "quadruped", up = 0.64, fwd = 0.38 }, -- the muzzle, well under the antlers
 	brownBear = "quadruped",
 	blackBear = "quadruped",
 	iceMammoth = { plan = "quadruped", up = 0.55, fwd = 0.4 }, -- the trunk's root

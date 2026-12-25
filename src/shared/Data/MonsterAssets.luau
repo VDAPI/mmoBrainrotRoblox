@@ -227,6 +227,14 @@ local MonsterAssets: { [string]: Entry } = {
 		walkSpeed = 7.5,
 		motion = "brute",
 	},
+	spectralStag = {
+		rig = "static",
+		rootSize = { 1.70, 2.36, 3.90 },
+		hipHeight = 3.29,
+		height = 9.53,
+		walkSpeed = 5.6,
+		motion = "stag",
+	},
 	yeti = {
 		rig = "bones",
 		rootSize = { 2.70, 3.22, 3.03 },
@@ -369,6 +377,15 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 5.13,
 		walkSpeed = 7.7,
 		motion = "bat",
+	},
+	-- 2026-12-25 (art/zespol/potwory/gargoyle, made in Blender): a biped with wings on 22 bones
+	gargoyle = {
+		rig = "static",
+		rootSize = { 2.40, 2.75, 2.00 }, -- the trunk, from the groin (1.60) to the shoulders, without arms and wings
+		hipHeight = 1.60,
+		height = 6.14, -- the wings' tips; the horns 5.35
+		walkSpeed = 4.2,
+		motion = "gargoyle",
 	},
 	carrionCrow = {
 		rig = "static",

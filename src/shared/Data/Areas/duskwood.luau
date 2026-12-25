@@ -439,8 +439,8 @@ local data: Types.MapAreas = {
 			id = "duskwood_werethicket",
 			nameKey = "area.duskwood_werethicket",
 			lv = { 20, 27 },
-			kinds = { "werewolf", "blackBear" },
-			mix = { werewolf = 0.65, blackBear = 0.35 },
+			kinds = { "werewolf", "blackBear", "spectralStag" },
+			mix = { werewolf = 0.5, blackBear = 0.25, spectralStag = 0.25 },
 			-- R13: north to the Wolf Den, its cave cliff's courtyard the werewolves' camp (Data/WorldModels cave_cliff)
 			-- 2026-12-25 (Duskwood twice as large): the whole west of the square, over the gorge the bears left (a seat of the
 			-- werewolves), up to the seam with the new land

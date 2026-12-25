@@ -434,7 +434,7 @@ describe("Stary Bór: the hamlet, the fortress and the grounds", function()
 	end)
 
 	it("the grounds: their levels, no group within 50 studs of the main road", function()
-		expect(areaOf("duskwood_bearhollow").lv).toEqual({ 22, 29 })
+		expect(areaOf("duskwood_bearhollow").lv).toEqual({ 21, 29 })
 		expect(areaOf("duskwood_bloodcliffs").lv).toEqual({ 38, 45 })
 		local main = own.roads[1]
 		local per: { [string]: number } = {}

@@ -186,6 +186,15 @@ local LOOKS: { [string]: any } = {
 		elite = ANIMAL_ELITE,
 		elite2 = ANIMAL_ELITE2,
 	},
+	spectralStag = {
+		plan = "boar", -- only until the model is in the place
+		colors = { base = "#39454F", accent = "#93A2A3", detail = "#1B2229" },
+		glow = "#86D3C8",
+		glowEyes = true,
+		fx = "mist",
+		elite = ANIMAL_ELITE,
+		elite2 = ANIMAL_ELITE2,
+	},
 	forestWraith = {
 		plan = "ghost",
 		build = { fade = 0.25 },
@@ -295,6 +304,14 @@ local LOOKS: { [string]: any } = {
 		plan = "bat",
 		colors = { base = "#4A1E24", accent = "#7A2E34", detail = "#2A1418" },
 		glow = "#FF3A3A",
+	},
+	gargoyle = {
+		plan = "golem",
+		build = { cracks = 1 },
+		colors = { base = "#6E675A", accent = "#5C6B48", detail = "#4A463E" },
+		materials = { base = "Slate", accent = "Slate", detail = "Slate" },
+		glow = "#C8642A",
+		glowEyes = true,
 	},
 
 	-- Region 3: Ashen Wastes -------------------------------------------------------------------------------

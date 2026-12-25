@@ -6,7 +6,7 @@
 --
 --   * The road (road 1) comes from the square's Dusk Gate through the foresters' hamlet (peace, warm lanterns, room for a
 --     wagon stop) and ends before the gate of the cult's fortress on its rise. Its whole strip is kept free of groups.
---   * South, Niedźwiedzi Jar (duskwood_bearhollow, 22-29): high mossy woods cut by a winding gorge from the lost hunters'
+--   * South, Niedźwiedzi Jar (duskwood_bearhollow, 21-29): high mossy woods cut by a winding gorge from the lost hunters'
 --     camp down to the black bears' home (Data/WorldModels bear_hollow). Ways out of the gorge: its head (road 4), the
 --     western ramp (road 5) and the southern one into the back woods (road 6).
 --   * North-east, Krwawe Urwiska (duskwood_bloodcliffs, 38-45): a red scarp over the road, a ravine climbing through it
@@ -100,8 +100,9 @@ local ROADS: { AreaTypes.Road } = {
 local BEARS: AreaTypes.Area = {
 	id = "duskwood_bearhollow",
 	nameKey = "area.duskwood_bearhollow",
-	lv = { 22, 29 },
-	kinds = { "blackBear", "werewolf" },
+	lv = { 21, 29 },
+	kinds = { "blackBear", "spectralStag" },
+	mix = { blackBear = 0.6, spectralStag = 0.4 },
 	rect = { -548, 176, 640, 900 },
 	groups = 18,
 	profile = "loot", -- S33: the hollow keeps the gear of lost hunters
@@ -114,7 +115,8 @@ local BATS: AreaTypes.Area = {
 	id = "duskwood_bloodcliffs",
 	nameKey = "area.duskwood_bloodcliffs",
 	lv = { 38, 45 },
-	kinds = { "bloodBat", "marshWitch" },
+	kinds = { "bloodBat", "gargoyle" },
+	mix = { bloodBat = 0.6, gargoyle = 0.4 },
 	rect = { 16, -900, 640, -84 },
 	groups = 13,
 	arrive = { x = 437, z = -102 },
@@ -222,7 +224,7 @@ local areas: AreaTypes.MapAreas = {
 			rot = 160,
 			lv = { 42, 44 },
 			elite2 = "bloodBat",
-			guards = { "bloodBat", "marshWitch" },
+			guards = { "bloodBat", "gargoyle" },
 			guardGroups = 2,
 			nodes = { "vein_silver", "bush_moonpetal" },
 			theme = "deadring",

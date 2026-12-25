@@ -221,10 +221,18 @@ kind("werewolf", 2, false, 20, 31, {
 	ability = "leap",
 	size = 1.3,
 })
+kind("spectralStag", 2, false, 20, 31, {
+	family = "undead",
+	hpMul = 1.1,
+	moveSpeed = 14,
+	ability = "charge",
+	size = 0.77,
+})
 kind("forestWraith", 2, false, 23, 31, {
 	family = "undead",
 	defence = "warded",
 	hpMul = 0.8,
+	rewardMul = 1.02,
 	attack = "ranged",
 	damageKind = "magic",
 	range = 26,
@@ -270,6 +278,7 @@ kind("specter", 2, true, 37, 45, {
 	family = "undead",
 	defence = "warded",
 	hpMul = 0.85,
+	rewardMul = 1.02,
 	attack = "ranged",
 	damageKind = "magic",
 	range = 24,
@@ -279,6 +288,7 @@ kind("specter", 2, true, 37, 45, {
 kind("necromancer", 2, true, 38, 45, {
 	family = "humanoid",
 	hpMul = 0.9,
+	rewardMul = 1.02,
 	attack = "ranged",
 	damageKind = "magic",
 	range = 28,
@@ -310,19 +320,29 @@ kind("bogSerpent", 2, false, 30, 36, {
 kind("marshWitch", 2, false, 36, 44, {
 	family = "humanoid",
 	hpMul = 0.85,
+	rewardMul = 1.02,
 	attack = "ranged",
 	damageKind = "magic",
 	range = 26,
 	element = "poison",
 	ability = "voidPool",
 })
-kind("bloodBat", 2, false, 40, 45, {
+kind("bloodBat", 2, false, 38, 45, {
 	family = "animal",
 	defence = "agile",
 	hpMul = 0.8,
 	speed = 1.35,
 	ability = "wail",
 	size = 0.7,
+})
+kind("gargoyle", 2, false, 38, 45, {
+	family = "elemental",
+	defence = "armored",
+	hpMul = 1.2,
+	speed = 0.75,
+	rewardMul = 1.3, -- its armour is outside kindReward (as the fire golem's); check with tools/balance_report
+	moveSpeed = 9,
+	ability = "slam",
 })
 
 -- Region 3: Ashen Wastes (45–70) / Deepforge (60–70)
