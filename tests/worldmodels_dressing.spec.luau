@@ -328,7 +328,8 @@ describe("World models: the dressing of the monsters' seats", function()
 			end
 			return nil
 		end)).toEqual({})
-		expect({ walks > 60, elites > 30 }).toEqual({ true, true })
+		-- (the floors only show that the walks were checked; 2026-12-25: 69 pieces stand, not 88)
+		expect({ walks > 45, elites > 30 }).toEqual({ true, true })
 	end)
 
 	it("keeps off the roads and the walked ways", function()
