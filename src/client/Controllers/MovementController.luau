@@ -1,5 +1,5 @@
 --!strict
--- Sprint (S18, DESIGN §24): hold the sprint key (LeftControl by default, rebindable) or toggle the touch
+-- Sprint (S18, DESIGN §24): hold the sprint key (left Shift by default, rebindable) or toggle the touch
 -- button. The server owns the walk speed (StatService.SetSprint); the client only reports the intent.
 -- Owner 2026-11-10 ("they may block, but no climbing"): a monster's blocker column (Data/BodyGroups) stands over the
 -- highest a player's body gets beside it, yet a character can still come down on it from above (a ledge, a cliff, a
@@ -156,6 +156,10 @@ function MovementController.Start()
 		if input.UserInputType == Enum.UserInputType.Keyboard and Keybinds.is(input.KeyCode, "sprint") then
 			set(false)
 		end
+	end)
+	-- alt-tab with the key down: its InputEnded may never come, the character would keep sprinting
+	UserInputService.WindowFocusReleased:Connect(function()
+		set(false)
 	end)
 	-- The server clears the sprint on death, respawn and mounting, already when the mount channel starts (S96);
 	-- mirror that so the button never lies, also after an interrupted channel.

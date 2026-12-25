@@ -18860,3 +18860,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Skład i liczba potworów (2026-12-25)
 - 16 łowisk dostało `mix` (wioska kultu miała 67% węży, wąwóz niedźwiedzi 58% goblinów, urwiska wywern 79% bazyliszków). Dodatkowe stada: 5 łowisk Boru, 2 Wybrzeża, 4 Mroźnych Szczytów (`Data/HuntPacks`, `Data/Packs/frostpeak`). Najwięcej potworów w zasięgu 300 studów bez zmian (Łąki, 120).
 - Nowe rodzaje `shoreCrab` i `smuggler`: statystyki, łup, opis, styl ruchu `crab`. Do importu modelu krab ma wygląd z generatora. Bez Studio.
+
+## Sprint pod lewym Shiftem (2026-12-25)
+- `Data/Keybinds`, `UI/Keybinds.shiftHeld` (cel, przeciąganie), `StatService` (Shift Lock wyłączony), `MovementController` (utrata okna kończy sprint), `keybinds.spec`, dane wiki. Bez Studio.
+
+- Nowe rodzaje `shoreCrab` i `smuggler`: statystyki, łup, opis, styl ruchu `crab`. Krab jest wyłączony, dopóki nie ma modelu (Zatoka: ropuchy 60%, kruki 40%). Bez Studio.

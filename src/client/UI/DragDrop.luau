@@ -21,6 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local Keybinds = require(script.Parent.Keybinds)
 local Sounds = require(script.Parent.Sounds)
 
 local DragDrop = {}
@@ -357,11 +358,7 @@ UserInputService.InputEnded:Connect(function(input)
 	end
 	-- A click: show in the chat (Shift), mark for selling (shop open), select, or activate on double click.
 	local link = DragDrop.LinkHandler
-	if
-		link
-		and (UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift))
-		and link(press.slotId)
-	then
+	if link and Keybinds.shiftHeld() and link(press.slotId) then
 		lastClick = nil
 		Sounds.play("click")
 		return
@@ -371,7 +368,7 @@ UserInputService.InputEnded:Connect(function(input)
 		return
 	end
 	-- Audit 2026-12-15: Shift + click = the quick move (into the open deposit, out of it)
-	if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift) then
+	if Keybinds.shiftHeld() then
 		local owner = ownerOf(press.slotId)
 		if owner and owner.quick and hasItem(press.slotId) and owner.quick(press.slotId) then
 			Sounds.play("click")

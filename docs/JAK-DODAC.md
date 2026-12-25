@@ -252,7 +252,7 @@
   (`UI/Components/Details`: nagłówek „Więcej ▸” / „Mniej ▾”, domyślnie zwinięte; `Key` pamięta stan do końca sesji,
   `Details.isOpen/setOpen`; `Build(s)` buduje treść dopiero po otwarciu) albo
   `Tooltip.attach(scope, obiekt, krótki, szczegóły?)` (dymek pokazuje krótki tekst i „Alt: szczegóły”; przytrzymany
-  klawisz `item_details`, domyślnie Alt, bo Shift ma kamera, albo dłuższe przytrzymanie na telefonie dokłada szczegóły;
+  klawisz `item_details`, domyślnie Alt, bo Shift to sprint, albo dłuższe przytrzymanie na telefonie dokłada szczegóły;
   ze szczegółami oba teksty są rich text; skład w czystym `Logic/TipText`, test `tests/tiptext.spec`). Tooltip
   przedmiotu: `TooltipModel.build(..., { view = "compact" | "more" | "full" })` (2026-12-09: skrócony pokazuje każdą
   statystykę ze zmianą, Alt / „Więcej ›” = `more`, czyli skrócony plus tylko to, czego mu brakuje, w miejscu: zakres
