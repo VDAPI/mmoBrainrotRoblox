@@ -9277,3 +9277,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (potwory większych Szczytów): Lodowa Strażnica ma rycerza (40 %), smokowca (35 %) i lodową zjawę (25 %); żywiołaki zostają nad Zamarzniętym Jeziorem, a quest „Ostrogi giermka” każe przegonić zjawy. Elitą Lodowej Warowni jest zjawa.
 - 2026-12-25 (Szczyty, uwaga krytyka): stado zaczyna obchód od punktu co najmniej 40 studów od stojących grup (`FrostPacks.startAt`), więc jeden atak nie ściąga dwóch grup. Trasy bez zmian.
 - 2026-12-25 (nazwy łowisk): `area.duskwood_bearhollow` nazywa się po polsku „Miodowy Jar” (bartnik Maciej i niedźwiedzie), bo „Niedźwiedzi Jar” to już łowisko na Łąkach (`meadows_bearridge`). Angielskie nazwy (Bear Hollow, Bear Ravine) różniły się i zostają.
+- 2026-12-25 (wozy i ludzie w osadach nowych ziem): cztery nowe postoje w `Data/Outposts`, każdy z woźnicą, dwojgiem mieszkańców i zadaniem „Oczyść szlak wozu” na łowisku obok: Osada nad Kanionem
+  (`canyon_hamlet`, Zbójecki Kanion, poziom 11), Osada Drwali (`lumber_hamlet`, Niedźwiedzi Jar, 24), Żarowy Karawanseraj (`ember_caravanserai`, Szlak Popiołu, 62), Obóz Łowców (`hunters_camp`, Zbocza Yeti, 72). Stoi tam tylko wóz
+  z zestawu posterunku, bo osady mają własną zabudowę. Mieszkańcy na razie tylko rozmawiają (bez sklepów i zadań).
+- 2026-12-25 (EXP zadań wozu): nadal 12 % poziomu, ale zawsze poniżej 5 % budżetu zadań pobocznych pasma (`BAND_SHARE`). Obcina to tylko dwa nowe zadania (poziom 11 i 62), dawne płacą tyle samo.

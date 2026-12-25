@@ -393,6 +393,22 @@ local NPCS: { [string]: Npc } = {
 	wagoner_tamir = npc("worker", { add = { g("bracers", "leather") } }),
 	wagoner_ulfa = npc("hunter", { female = true, north = true, add = { g("fur_collar", "second") } }),
 	wagoner_morwen = npc("worker", { female = true, add = { g("hood", "trim") } }), -- Wybrzeże Mgieł
+	-- 2026-12-25: the settlements on the larger regions' lands, wagoners and people
+	wagoner_czcibor = npc("worker", { add = { g("sash", "trim") }, look = { beard = "beard_short" } }),
+	settler_tomira = npc("dress", F),
+	wheelwright_bolko = npc("worker", { old = true, add = { g("bracers", "leather") } }),
+	wagoner_przemko = npc("worker", { add = { g("hood", "main") } }),
+	forewoman_gniewka = npc("worker", { female = true, add = { g("bracers", "leather") } }),
+	sawyer_mscislaw = npc(
+		"worker",
+		{ add = { g("bracers", "leather") }, look = { build = "build_strong", beard = "beard_full" } }
+	),
+	wagoner_nasim = npc("worker", { add = { g("hood", "trim") }, look = { beard = "beard_goatee" } }),
+	caravaneer_zahra = npc("merchant", { female = true, add = { g("sash", "trim") } }),
+	waterseller_harun = npc("worker", { old = true, add = { g("sash", "trim") } }),
+	wagoner_thora = npc("hunter", { female = true, north = true, add = { g("fur_collar", "second") } }),
+	huntsman_hakon = npc("north", { north = true, look = { beard = "beard_full" } }),
+	furrier_solveig = npc("hunter", { female = true, north = true, add = { g("fur_collar", "second") } }),
 	-- Frostpeak
 	trapper_sigrun = npc("hunter", { female = true, north = true, add = { g("fur_collar", "second") } }),
 	ghost_halgrim = npc("monk", { north = true }),

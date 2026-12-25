@@ -9,7 +9,7 @@
 -- quests are offered (Data/Quests `npcList`) and the stablemaster has the wagon button.
 --
 -- Every point is map-relative (x, z) on its own map (Data/Maps offsets place the maps; the S2 layout moved them); an
--- outpost in a land of the map (Data/Lands: the Mill Village) has them outside the map's square.
+-- outpost in a land of the map (Data/Lands: the Mill Village, the four settlements of 2026-12-25) has them outside the map's square.
 -- Spots: inside an existing avoid circle of Data/Areas (a respawn point by the region's west entry, where the walked way
 -- or the old portal canyon lands), so no monster group or gathering node moves; flat, dry ground (tests/outposts.spec).
 --   spot   where the wagoner stands (the city: the stablemaster's own place, Data/Town npcExtra) and its facing (yaw,
@@ -103,6 +103,20 @@ local LIST: { Outpost } = {
 		from = "city_stable",
 	},
 	{
+		-- Meadows: the hamlet over Zbójecki Kanion (Data/Lands banditlands `wagonStop`; its x is the Meadows' own, z + 1604):
+		-- on the level ground kept south-west of the green, the horses north to the road through the canyon, the wagoner
+		-- between the wagon and the goats' trail
+		id = "canyon_hamlet",
+		map = "meadows",
+		nameKey = "outpost.canyon_hamlet.name",
+		npc = "wagoner_czcibor",
+		spot = { x = 518.9, z = 1520.8, facing = 288 },
+		wagon = { x = 511, z = 1516, rot = 18 },
+		land = { x = 521, z = 1527.5 },
+		quest = "wagon_canyon",
+		from = "meadows_post",
+	},
+	{
 		-- Duskwood: the forest settlement on the main road behind the Dusk Gate (respawn point -700, 52 r 40)
 		id = "duskwood_settlement",
 		map = "duskwood",
@@ -113,6 +127,19 @@ local LIST: { Outpost } = {
 		land = { x = -718.5, z = 41.8 },
 		quest = "wagon_duskwood",
 		from = "city_stable",
+	},
+	{
+		-- Duskwood: the woodcutters' hamlet in Stary Bór (Data/Lands oldwood `woodWagon`; land-relative = this + (1688, 100)):
+		-- south of the main road, the horses east along it, the wagoner between the wagon and the road
+		id = "lumber_hamlet",
+		map = "duskwood",
+		nameKey = "outpost.lumber_hamlet.name",
+		npc = "wagoner_przemko",
+		spot = { x = -1270.5, z = 24.5, facing = 355.5 },
+		wagon = { x = -1264, z = 31, rot = 265.5 },
+		land = { x = -1277.5, z = 23.9 },
+		quest = "wagon_lumber",
+		from = "duskwood_settlement",
 	},
 	{
 		-- Ashen: the caravan oasis where Spalony Bród comes in from Duskwood (respawn point -700, 52 r 40)
@@ -127,6 +154,19 @@ local LIST: { Outpost } = {
 		from = "duskwood_settlement",
 	},
 	{
+		-- Ashen: the caravanserai in Kraina Żaru (Data/Lands emberlands `emberWagon`; land-relative = this - (1688, 0)): west
+		-- of its walls, north of the main road, the horses west along it, the wagoner by the wagon's back towards the gate
+		id = "ember_caravanserai",
+		map = "ashen",
+		nameKey = "outpost.ember_caravanserai.name",
+		npc = "wagoner_nasim",
+		spot = { x = 1230.6, z = 77.4, facing = 198.8 },
+		wagon = { x = 1222, z = 74, rot = 108.8 },
+		land = { x = 1237.2, z = 75.2 },
+		quest = "wagon_ember",
+		from = "ashen_oasis",
+	},
+	{
 		-- Frostpeak: the trappers' camp at the foot of the valley (respawn point -700, 56 r 40; Sigrun's cabin is up the
 		-- valley at -534, -160)
 		id = "frostpeak_camp",
@@ -138,6 +178,19 @@ local LIST: { Outpost } = {
 		land = { x = -718.4, z = 41.7 },
 		quest = "wagon_frostpeak",
 		from = "ashen_oasis",
+	},
+	{
+		-- Frostpeak: the hunters' camp in Szronowa Dzicz (Data/Lands rimewilds `peakWagon`; land-relative = this + (1704, 0)):
+		-- south of the main road, the horses east along it, the wagoner towards the camp
+		id = "hunters_camp",
+		map = "frostpeak",
+		nameKey = "outpost.hunters_camp.name",
+		npc = "wagoner_thora",
+		spot = { x = -1287.1, z = 43.1, facing = 1.2 },
+		wagon = { x = -1280, z = 49, rot = 271.2 },
+		land = { x = -1294.1, z = 43.3 },
+		quest = "wagon_hunters",
+		from = "frostpeak_camp",
 	},
 	{
 		-- Wybrzeże Mgieł: Port Mgieł's wagon stop on the trakt above the town (the outpost set's gate over the road at
@@ -166,6 +219,25 @@ local WAGONERS: { Wagoner } = {
 	},
 	{ id = "wagoner_tamir", outpost = "ashen_oasis", colors = { body = "#8A6A44", accent = "#A3282A" }, icon = "Ω" },
 	{ id = "wagoner_ulfa", outpost = "frostpeak_camp", colors = { body = "#5A4A3E", accent = "#C9C2B0" }, icon = "Ω" },
+	{
+		id = "wagoner_czcibor",
+		outpost = "canyon_hamlet",
+		colors = { body = "#5C5040", accent = "#8A3B2A" },
+		icon = "Ω",
+	},
+	{
+		id = "wagoner_przemko",
+		outpost = "lumber_hamlet",
+		colors = { body = "#4E4632", accent = "#8A5A2E" },
+		icon = "Ω",
+	},
+	{
+		id = "wagoner_nasim",
+		outpost = "ember_caravanserai",
+		colors = { body = "#9A7448", accent = "#4E6E6A" },
+		icon = "Ω",
+	},
+	{ id = "wagoner_thora", outpost = "hunters_camp", colors = { body = "#56606A", accent = "#D8C8A0" }, icon = "Ω" },
 	{ id = "wagoner_morwen", outpost = "coast_port", colors = { body = "#2F4652", accent = "#C9A574" }, icon = "Ω" },
 }
 

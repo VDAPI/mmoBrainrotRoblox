@@ -284,12 +284,12 @@ describe("World models: placements", function()
 		-- smugglers' wreck, the crab cove, the trappers' camp, the wyvern crags; R11: the cape's lighthouse, the mammoth
 		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads;
 		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation; the wagons of the Fisher's
-		-- Haven and the Mill Village
+		-- Haven and the Mill Village; 2026-12-25: and of the four settlements on the larger regions' lands
 		-- 2026-12-24: and the dressing of twenty of them, one placement a place (63 pieces; 2026-12-25: the farm, the Heart Tree, the
 		-- ruins, the lighthouse, the forge, the hollow, the goblin camp and the wreck have their own)
-		expect(#WorldModelsData.placements).toBe(47 + 20 + prepared())
+		expect(#WorldModelsData.placements).toBe(47 + 4 + 20 + prepared())
 		expect(#everything - #active).toBe(63)
-		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2 + prepared())
+		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2 + 4 + prepared())
 		-- 2026-12-23: every model waiting for its rating is in the fixture, its file not among those to import
 		local wired: { [string]: boolean } = {}
 		for _, p in WorldModelsData.placements do
@@ -736,6 +736,15 @@ describe("World models: R05 outposts and landmarks", function()
 		end
 	end
 
+	local WAGON_ONLY: { [string]: boolean } = {
+		fisher_haven = true,
+		mill_village = true,
+		canyon_hamlet = true,
+		lumber_hamlet = true,
+		ember_caravanserai = true,
+		hunters_camp = true,
+	}
+
 	it("give every outpost with a wagon one set and one wagon, on Data/Outposts' wagon spot", function()
 		local count = 0
 		for _, outpost in Outposts.list do
@@ -760,8 +769,8 @@ describe("World models: R05 outposts and landmarks", function()
 				expect(named).toBe(true)
 			end
 			-- all six pieces; the Fisher's Haven's own model has the stop's roof, board and signpost, the Mill Village
-			-- gets a model of its own: only the wagon
-			local want = if outpost.id == "fisher_haven" or outpost.id == "mill_village" then 0 else 1
+			-- and the settlements on the lands have buildings of their own: only the wagon
+			local want = if WAGON_ONLY[outpost.id] then 0 else 1
 			for _, name in { "brama", "stajnia", "tablica", "ognisko", "drogowskaz" } do
 				expect(`{outpost.id} {name} {pieces[name] or 0}`).toBe(`{outpost.id} {name} {want}`)
 			end
@@ -774,7 +783,7 @@ describe("World models: R05 outposts and landmarks", function()
 			local turn = (assert(rot, "rot missing") - spot.rot) % 360
 			expect(math.min(turn, 360 - turn) < 0.2).toBe(true)
 		end
-		expect(count).toBe(7)
+		expect(count).toBe(11)
 	end)
 
 	it("keep the wagoner, the landing, the respawn points, the merchant's stop and every NPC off the pieces", function()

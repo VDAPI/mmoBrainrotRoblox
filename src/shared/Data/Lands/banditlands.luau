@@ -13,7 +13,7 @@
 --     with its path back to the trakt (road 4).
 --   * The bandits' camp (Data/WorldModels bandit_camp) stands on the west shoulder between the trakt and the canyon's lip,
 --     its gate to the road; the merchant's wrecked wagon lies on the trakt before it. The settlement (no monsters) lies
---     east of the canyon: a few houses, a campfire, level ground kept for a wagon stop.
+--     east of the canyon: a few houses, a campfire, a wagon stop.
 --   * The west is Mokre Łęgi (meadows_wetmeads, 6-10): gentle flood meadows with reed ponds, a wadeable brook, the boars'
 --     wallows and fallen willows; its seat the Old Willows (`oldWillows`). A path (road 6) crosses it from the trakt to the
 --     Toads' Mire in the north, another (road 7) comes round its west side. The trakt's own strip stays free of its groups.
@@ -31,7 +31,7 @@ local SITES: { [string]: Site } = {
 	-- Mokre Łęgi: the Old Willows, the trodden ground of the toads' home between the great willow, the fallen ones and
 	-- boulders, open west to the path; the camp group in its south half, a free circle for an Elite in its north
 	oldWillows = { x = -230, z = -190, rot = 90 },
-	wagonStop = { x = 508, z = -76, rot = 0 }, -- level ground kept for a wagon and its wagoner (no stop yet)
+	wagonStop = { x = 508, z = -76, rot = 0 }, -- level ground of the wagon stop (Data/Outposts canyon_hamlet)
 }
 
 local ROADS: { AreaTypes.Road } = {
@@ -264,6 +264,8 @@ end
 -- quests side_wagon and side_goods).
 local NPC_SPOTS: { [string]: AreaTypes.NpcSpot } = {
 	merchant = { x = 26, z = -257, facing = 120 },
+	settler = { x = 551, z = -90, facing = 90 }, -- by the settlement's fire, to its road
+	wheelwright = { x = 566, z = -110, facing = 90 }, -- by the crates on the green
 }
 local QUEST_ANCHORS: { AreaTypes.QuestAnchor } = {
 	{ id = "wagon_goods", x = 37, z = -257, y = 1 },

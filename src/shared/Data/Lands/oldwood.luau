@@ -4,8 +4,8 @@
 -- world x -2800..-1376, z -3076..-1028. The Duskwood's own coordinates are (x - 1688, z - 100) from here. East it is open
 -- to the Duskwood's square over 1166 studs; west, south and north its own cliffs end the world.
 --
---   * The road (road 1) comes from the square's Dusk Gate through the foresters' hamlet (peace, warm lanterns, room for a
---     wagon stop) and ends before the gate of the cult's fortress on its rise. Its whole strip is kept free of groups.
+--   * The road (road 1) comes from the square's Dusk Gate through the foresters' hamlet (peace, warm lanterns, a wagon
+--     stop) and ends before the gate of the cult's fortress on its rise. Its whole strip is kept free of groups.
 --   * South, Niedźwiedzi Jar (duskwood_bearhollow, 21-29): high mossy woods cut by a winding gorge from the lost hunters'
 --     camp down to the black bears' home (Data/WorldModels bear_hollow). Ways out of the gorge: its head (road 4), the
 --     western ramp (road 5) and the southern one into the back woods (road 6).
@@ -26,7 +26,7 @@ local FORT_Y = 18 -- the fortress's level
 
 local SITES: { [string]: Site } = {
 	woodHamlet = { x = 352, z = 58, rot = 0 }, -- the fire on the hamlet's green, north of the road
-	woodWagon = { x = 420, z = 142, rot = 0 }, -- level ground kept for a wagon and its wagoner (no stop yet)
+	woodWagon = { x = 420, z = 142, rot = 0 }, -- level ground of the wagon stop (Data/Outposts lumber_hamlet)
 	-- the origin of the fortress's models (Data/WorldModels cult_fortress_*; 311 x 392); the gate's face at z -230
 	cultFortress = { x = -272, z = -416, rot = 180 },
 	-- Niedźwiedzi Jar
@@ -167,6 +167,8 @@ end
 local NPC_SPOTS: { [string]: AreaTypes.NpcSpot } = {
 	beekeeper = { x = 446, z = 340, facing = 60 }, -- by the way into the gorge, over the lost camp
 	mason = { x = 456, z = -72, facing = 100 }, -- beside the road at the ravine's mouth
+	forewoman = { x = 355, z = 75, facing = 180 }, -- by the hamlet's fire, to the road
+	sawyer = { x = 331, z = 80, facing = 180 }, -- by the trunk on the trestles
 }
 
 local function atSite(name: string, lx: number, lz: number): (number, number)
