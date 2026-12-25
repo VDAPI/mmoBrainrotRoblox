@@ -23,7 +23,7 @@ C = {
     'sand': ('#C2A06A', 'Sand'), 'egg': ('#FF8A28', 'Neon', 1.5), 'egg_m': ('#E2581A', 'Neon', .9), 'eggshell': ('#2B2A30', 'Basalt'), 'eggshell_d': ('#17171B', 'Slate'), 'pale': ('#CDBFA4', 'SmoothPlastic'), 'pale_d': ('#8F7C60', 'SmoothPlastic'),
     'crust': ('#564F4D', 'Slate'), 'bas_m': ('#514C4A', 'Basalt'), 'lip': ('#67605A', 'Slate'), 'crack': ('#2A1C15', 'Basalt'), 'stone': ('#242329', 'Slate'), 'stone_d': ('#121115', 'Slate'), 'crust_d': ('#38302E', 'Basalt'), 'ember': ('#8E2409', 'Neon', .5), 'stone_w': ('#1A191D', 'Slate'),
     'scale': ('#4A504C', 'SmoothPlastic'), 'burnt': ('#25201F', 'Wood'), 'petal': ('#8B8A88', 'Slate'), 'soot': ('#3B3B40', 'Metal'), 'web': ('#3D3835', 'Fabric'), 'shell': ('#A3957B', 'Limestone'),
-    'moult': ('#857563', 'Fabric'), 'hollow': ('#34302D', 'Fabric'),
+    'moult': ('#857563', 'Fabric'), 'hollow': ('#7A6B59', 'Fabric'),
     'beam': ('#FFDDA2', 'Neon', 1.0, .006), 'sky': ('#EBD5A8', 'Neon', .95), 'sky_d': ('#7D7266', 'Basalt'), 'fall': ('#D8B478', 'Sand'),
 }
 G = {}
@@ -1255,7 +1255,7 @@ def perch():
             p = on(fall(X), s_); f.append(Vector((X, p.y, p.z)))
         F.append(f); tube('bone', [p + Vector((0, -.12, .1)) for p in f], [.6 - .42 * i / n + (.16 if i in (3, 6) else 0) for i in range(n + 1)], 4, caps=False)
     for a, (end, deep) in enumerate(((.16, .8), (.12, -.8), (.15, 1.5))):  # folds: one in, one out
-        pane('moult', F[a], F[a + 1], 4 if a == 2 else 2, end, lambda u, v, deep=deep: Vector((0, -abs(deep) * (abs(math.sin(u * 2 * pi)) if deep > 1 else math.sin(u * pi) * (1 if deep < 0 else .2)) * min(1, v * 1.6), .5 * math.sin(u * pi) * (v < .45))))
+        pane('moult', F[a], F[a + 1], 4 if a == 2 else 2, end, lambda u, v, deep=deep: Vector((0, -.4 * (deep > 1) * min(1, v * 3) - abs(deep) * (abs(math.sin(u * 2 * pi)) if deep > 1 else math.sin(u * pi) * (1 if deep < 0 else .2)) * min(1, v * 1.6), .5 * math.sin(u * pi) * (v < .45))))
     c = F[0][0].lerp(F[3][0], .5) + Vector((0, 0, .5)); tube('bone', [c, c + Vector((-3.4, 1.0, 2.0)), c + Vector((-5.2, .4, 5.4)), c + Vector((-5.4, .8, 6.2))], [.75, .6, .62, .8], 5)
     tube('bone', [c, c + Vector((.8, -1.4, 2.0)), c + Vector((.5, -3.0, 2.4))], [.6, .42, .04], 5)
     # the nest: boughs laid round, ends out
@@ -1273,33 +1273,44 @@ def perch():
 
 
 def moult():
-    """a wyvern's shed skin, slid down the rock it scratched it off at: an empty hide split open along the back, dark inside, its
-    tail left on the top, twisted over the steps, the head come to rest on the ground; one wing a folded bundle over the
-    left shoulder of the rock, the other collapsed on the right down to the ground; 38 wide, 25 high"""
-    slab('bas', -14.5, 14, -5.4, 8, -5, 6, 11, 12, .97); slab('bas', -12.4, 12.6, -4, 8, 5.2, 11, 12, 11, 1.03); slab('bas', -10.4, 10, -4.4, 8, 10.2, 15.8, 13, 11, 1.05)
-    slab('bas', -8.6, 3.6, .4, 9, 14.6, 24.5, 14, 9, .84); slab('bas_d', 2, 9.6, 1.4, 9, 14.6, 20, 15, 8, .9)
-    rock('bas', (-12, -6.4, 0), (3.2, 2, 2.2), 4, 10); rock('bas', (13, -5.6, 0), (2.8, 2.2, 1.7), 5, 10)
+    """a wyvern's shed skin, hung over the rock it scratched it off at: an empty papery hide open along the back, thick lips
+    curled out of the split, pale and creased inside; its tail hangs down the left side of the rock to a thin end on the
+    ground, the neck comes down in front, the mask lies on its chin; one wing a folded bundle in the middle of the rock, the
+    other collapsed on the right down to the ground; 43 wide, 27 high"""
+    slab('bas', -14.5, 14, -5.4, 8, -5, 6, 11, 12, .97); slab('bas', -15.6, 12.6, -5, 8, 5.2, 11, 12, 11, 1.03); slab('bas', -13.4, 10, -4.8, 8, 10.2, 15.8, 13, 11, 1.05)
+    slab('bas', -10.8, 8, -2.4, 9, 14.6, 20.5, 14, 9, .9)
+    rock('bas', (-9.4, -6.0, 0), (2.6, 2, 2.0), 4, 10); rock('bas', (13, -5.6, 0), (2.8, 2.2, 1.7), 5, 10)
     q = random.Random(17); rel = relief()
     # the hide: (point, half width, half height, way out of the rock, half the gap of the split in degrees)
-    K = [((-7.6, 2.4, 25.0), .35, .3, (0, -.3, 1), 0), ((-5.6, .4, 24.8), .8, .55, (0, -.6, 1), 0), ((-4.6, -1.8, 21.6), 1.5, .9, (0, -1, .3), 0), ((-3.6, -3.4, 17.8), 2.7, 1.5, (.1, -1, .5), 9),
-         ((-.6, -5.6, 15.0), 3.9, 2.0, (.25, -1, .7), 19), ((3.2, -7.0, 11.4), 4.1, 2.1, (.25, -1, .5), 22), ((5.4, -8.4, 7.2), 3.0, 1.6, (.3, -1, .5), 15), ((4.6, -10.2, 3.6), 1.9, 1.2, (.2, -1, .9), 0),
+    K = [((-23.4, -10.6, .35), .16, .12, (0, 0, 1), 0), ((-20.4, -11.6, .5), .45, .3, (0, -.2, 1), 0), ((-17.6, -9.8, .9), .75, .5, (-.2, -.4, 1), 0), ((-16.0, -8.2, 4.8), .95, .55, (-.6, -1, .3), 0),
+         ((-14.6, -7.0, 10.0), 1.2, .7, (-.6, -1, .3), 0), ((-12.2, -6.0, 15.4), 1.45, .85, (-.6, -1, .5), 0), ((-9.4, -5.0, 19.8), 1.8, 1.0, (-.6, -1, .7), 0), ((-5.8, -4.4, 22.0), 2.2, 1.2, (-.1, -.9, 1), 0), ((-3.0, -4.6, 19.6), 2.8, 1.5, (.1, -1, .5), 12),
+         ((-.4, -5.8, 15.6), 3.9, 2.0, (.25, -1, .7), 34), ((3.2, -7.0, 11.4), 4.1, 2.1, (.25, -1, .5), 38), ((5.4, -8.4, 7.2), 3.0, 1.6, (.3, -1, .5), 24), ((4.6, -10.2, 3.6), 1.9, 1.2, (.2, -1, .9), 0),
          ((1.4, -11.6, 1.5), 1.5, 1.05, (0, -.5, 1), 0), ((-2.6, -11.9, 1.2), 1.45, 1.05, (0, -.3, 1), 0)]
     P = spline([k[0] for k in K], 2); N = len(P); val = lambda i, c: (K[i // 2][c] if i % 2 == 0 else (Vector(K[i // 2][c]) + Vector(K[i // 2 + 1][c])) / 2 if c == 3 else (K[i // 2][c] + K[i // 2 + 1][c]) / 2)
-    vs, inn, ns = [], [], 9
+    vs, inn, lips, ns = [], [], ([], []), 9
     for i, p in enumerate(P):
-        t = (P[min(i + 1, N - 1)] - P[max(i - 1, 0)]).normalized(); o = Vector(val(i, 3)); o = (o - t * o.dot(t)).normalized(); w = t.cross(o); a_, b_ = val(i, 1) * (1.05 if i % 2 else .93), val(i, 2) * (1.05 if i % 2 else .9); g = math.radians(val(i, 4) + (q.uniform(-7, 7) if val(i, 4) else 0))
-        for j in range(ns):  # from one lip of the split round under the belly to the other lip; the lips curl out
-            a = g + (2 * pi - 2 * g) * j / (ns - 1); lip = .55 if g > .1 and j in (0, ns - 1) else 0; vs.append(p + w * math.sin(a) * a_ * (1 + lip * .35) + o * (math.cos(a) * b_ + lip))
-        inn += [p + w * a_ * e * .86 + o * b_ * h for e, h in ((-1, .42), (-.5, -.35), (.5, -.35), (1, .42))]
-        if 1 < i < N - 1 and i % 2 == 0:  # the crest: on one lip, then the other
-            c = vs[-ns + (0 if i % 4 else ns - 1)]; add('bone', [c - t * .8 + w * .2, c - t * .8 - w * .2, c + t * .7, c + o * (1.0 + a_ * .3) + t * .5], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (0, 2, 1)])
+        t = (P[min(i + 1, N - 1)] - P[max(i - 1, 0)]).normalized(); o = Vector(val(i, 3)); o = (o - t * o.dot(t)).normalized(); w = t.cross(o); a_, b_ = val(i, 1) * (1.09 if i % 2 else .9), val(i, 2) * (1.05 if i % 2 else .9); g = math.radians(val(i, 4) + (q.uniform(-6, 6) if val(i, 4) else 0))
+        ring_ = []
+        for j in range(ns):  # from one edge of the split round under the belly to the other edge
+            a = g + (2 * pi - 2 * g) * j / (ns - 1); ring_.append(p + w * math.sin(a) * a_ + o * math.cos(a) * b_)
+        vs += ring_
+        if g > .01:
+            for e, l in ((0, lips[0]), (ns - 1, lips[1])):
+                l.append((ring_[e] + w * (.25 if e == 0 else -.25) + o * .2, .62 * min(1, a_ / 3) * q.uniform(.8, 1.15)))
+        k = .1 if i % 2 else -.32  # creases across, like a paper bag
+        inn += [p + w * a_ * e * .8 + o * b_ * (h + k) for e, h in ((-1, .2), (-.45, -.4), (.45, -.4), (1, .2))]
+        if 3 < i < N - 1 and i % 2 == 0:  # the crest: on one lip, then the other
+            c = vs[-ns + (0 if i % 4 else ns - 1)]; z = .55 + a_ * .32; add('bone', [c - t * z * .5 + w * .2, c - t * z * .5 - w * .2, c + t * z * .5, c + o * z + t * z * .4], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (0, 2, 1)])
     add('moult', vs, [(i * ns + j, i * ns + j + 1, i * ns + ns + j + 1, i * ns + ns + j) for i in range(N - 1) for j in range(ns - 1)], False)
-    open_ = [i for i in range(N) if val(i, 4) > 0]; add('hollow', inn, [(i * 4 + j, i * 4 + j + 1, i * 4 + 5 + j, i * 4 + 4 + j) for i in open_[:-1] for j in range(3)], True)
+    open_ = [i for i in range(N) if val(max(0, i - 1), 4) + val(min(N - 1, i + 1), 4) > 0]; add('hollow', inn, [(i * 4 + j, i * 4 + j + 1, i * 4 + 5 + j, i * 4 + 4 + j) for i in open_[:-1] for j in range(3)], False)
+    for l in lips:
+        tube('bone', [p for p, _ in l], [.12] + [r for _, r in l[1:-1]] + [.12], 4, True, caps=False)
+    p = P[0]; add('moult', [p + Vector(v) for v in ((1.2, -.2, .1), (-1.0, -1.5, .1), (-3.6, 1.0, 0), (-.6, 1.5, .1))], [(0, 2, 1), (0, 3, 2)])  # the blade at the end of the tail
     M = at(-3.6, -12.0, .1, rz=-68, ry=9, s=1.08)  # the head: an empty mask on its chin, turned away from the body
     V, F = loft([(1.8, 1.4, .2, 2.2, .8), (-.4, 2.4, 0, 3.1, .75), (-2.6, 1.9, 0, 2.6, .75), (-5.2, 1.2, .1, 1.8, .8), (-7.4, .7, .2, 1.3, .9)], 8); add('moult', V, F, False, M)
     for e in (-1, 1):
         tube('bone', [M @ Vector(v) for v in ((e * 1.4, .4, 2.5), (e * 2.7, 3.6, 3.7), (e * 2.7, 6.6, 6.0))], [.6, .42, .04], 5)
-        add('hollow', [M @ Vector((e * x, y, z)) for x, y, z in ((2.02, -2.9, 1.7), (2.2, -1.9, 1.3), (2.36, -1.0, 1.9), (1.75, -1.9, 2.72))], [(0, 1, 2, 3) if e > 0 else (3, 2, 1, 0)])
+        add('bas_d', [M @ Vector((e * x, y, z)) for x, y, z in ((2.02, -2.9, 1.7), (2.2, -1.9, 1.3), (2.36, -1.0, 1.9), (1.75, -1.9, 2.72))], [(0, 1, 2, 3) if e > 0 else (3, 2, 1, 0)])
     # the wings: each finger laid on what is under it
     def lay(p, gap=.4):
         h = rel((p.x, p.y, 40), (0, 0, -1)); f = rel((p.x, -30, p.z), (0, 1, 0)); z = max(.25, p.z)
@@ -1309,15 +1320,15 @@ def moult():
             else:
                 return Vector((p.x, f.y - gap, z))
         return Vector((p.x, p.y, z))
-    def wing_(W, tips, ends, arch, r=.55):
-        F = [[lay(p) for p in spline([W, Vector(W).lerp(Vector(t), .5) + Vector(o), t], 3)] for t, o in zip(tips, arch)]
+    def wing_(W, tips, ends, arch, r=.55, k=3):
+        F = [[lay(p) for p in spline([W, Vector(W).lerp(Vector(t), .5) + Vector(o), t], k)] for t, o in zip(tips, arch)]
         for f in F:
-            tube('bone', f, [r * (1.1 - .8 * i / 6) for i in range(7)], 4, caps=False)
+            tube('bone', f, [r * (1.1 - .4 * i / k) for i in range(2 * k + 1)], 4, caps=False)
         for a, (e, d) in enumerate(ends):
             pane('moult', F[a], F[a + 1], 3, e, lambda u, v: Vector((0, -d * math.sin(u * pi) * v, d * .5 * math.sin(u * pi) * v)))
-    W = (-10.0, -5.2, 15.6)  # left: folded, the fingers almost together, hung over the shoulder
-    wing_(W, ((-14.2, -6.6, 4.6), (-12.0, -8.4, .4), (-9.2, -8.0, 3.2), (-7.2, -7.0, 8.0)), ((.2, .7), (.12, -.5), (.24, .8)), ((-1.2, -.8, .8), (-.4, -1.2, .4), (.2, -1.2, .2), (.8, -.8, 0)))
-    tube('bone', [(-4.8, -4.0, 16.4), (-7.4, -4.8, 17.8), W], [.8, .6, .65], 5); tube('bone', [W, (-11.2, -6.2, 17.4), (-11.0, -7.6, 17.8)], [.5, .36, .04], 4)
+    W = (-6.6, -5.6, 13.6)  # left: folded, the fingers almost together, hung down the middle of the rock
+    wing_(W, ((-11.4, -6.8, 5.0), (-9.6, -7.8, 2.6), (-6.4, -8.0, 4.0), (-3.4, -7.4, 6.4)), ((.2, .7), (.12, -.5), (.24, .8)), ((-1.0, -.8, .8), (-.4, -1.2, .4), (.2, -1.2, .2), (.8, -.8, 0)), k=2)
+    tube('bone', [(-.2, -7.0, 12.4), (-3.4, -6.2, 14.6), W], [.8, .6, .65], 5); tube('bone', [W, (-7.8, -6.6, 15.2), (-7.6, -8.0, 15.6)], [.5, .36, .04], 4)
     W = (11.0, -6.6, 9.6)  # right: fallen open, down the steps and out over the ground
     wing_(W, ((20.6, -5.2, .4), (20.0, -10.4, .3), (14.6, -13.6, .3), (8.6, -12.6, .4)), ((.24, .6), (.36, -.9), (.3, .7)), ((.6, 0, 1.6), (.8, -.8, .6), (.4, -1.4, -.8), (-.6, -1.2, -.6)))
     tube('bone', [(5.6, -7.6, 11.8), (8.4, -7.4, 12.2), W], [.8, .6, .65], 5); tube('bone', [W, (12.4, -8.0, 10.8), (12.2, -9.4, 10.6)], [.5, .36, .04], 4)

@@ -143,3 +143,10 @@ modelach**: skrzynia Brokka z wytłoczonym znakiem klanu, górą na okrągłej p
 - **`cull()`**: w modelach wiszących (`AIR`) nie pomija już punktów niżej niż 1,5 st. pod początkiem. Dotyczyło `roost` (+24 trójkąty) i `sentinel` (+60); `hang` i `hang_02` nic nie straciły (tyle samo trójkątów co na main).
 - **`sentinel`**: ogon schodzi teraz po przodzie wieży, od biodra do końca na widoku; przedtem jego górna część chowała się w ścianie i koniec wyglądał na oderwany.
 - **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** Liczby: 413 siatek, bez `fine` 335, 59 800 unikalnych trójkątów, światła ≤ 40.
+
+## Druga poprawka po krytyku (R09, sala 2)
+- **`moult`**: skóra ma teraz cały ogon: od bioder przez szczyt skały i w dół po jej lewej stronie, coraz cieńszy, koniec leży na ziemi. Rozcięcie na grzbiecie szersze, z grubymi, wywiniętymi brzegami (rurka koloru `shell`);
+  wnętrze (`hollow` #7A6B59 zamiast #34302D) jaśniejsze i pofałdowane w poprzek. Lewe skrzydło wychodzi z barku, jak prawe, i wisi na środku skały. Skała szersza z lewej, pod ogonem.
+- **`perch`**: skóra skrzydła odsunięta o 0,4 st. od krawędzi półki: skała nie przebija już przez nią („oko”).
+- Bez przezroczystości: siatka zasłaniałaby samą siebie w złej kolejności; „papier” robią kolor, fałdy i brzegi.
+- **Paczkę `cave_pack_lair_01.glb` trzeba zaimportować od nowa.** Liczby: 413 siatek, bez `fine` 335, 59 947 unikalnych trójkątów, światła ≤ 40.
