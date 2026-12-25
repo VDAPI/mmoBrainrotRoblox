@@ -38,6 +38,10 @@ local QuadPose = {}
 -- Per-bone control names of the trunk (no string building per frame).
 local TRUNK_P = { "kP1", "kP2", "kP3", "kP4", "kP5", "kP6", "kP7", "kP8" }
 local TRUNK_S = { "kS1", "kS2", "kS3", "kS4", "kS5", "kS6", "kS7", "kS8" }
+local TAIL_Y: { string }, TAIL_P: { string } = {}, {}
+for i = 1, 16 do
+	TAIL_Y[i], TAIL_P[i] = "tY" .. i, "tP" .. i
+end
 local LEVEL = { FL = "FLl", FR = "FRl", HL = "HLl", HR = "HRl" }
 local PLANT = { FL = "FLk", FR = "FRk", HL = "HLk", HR = "HRk" }
 local TARGET_Y = { FL = "FLy", FR = "FRy", HL = "HLy", HR = "HRy" }
@@ -74,16 +78,33 @@ export type Skeleton = {
 export type Posed = { [string]: { rot: Mat, offset: Vec? } }
 
 local IDENTITY = NpcPose.IDENTITY
-local mul, transpose, apply, axisAngle = NpcPose.mul, NpcPose.transpose, NpcPose.apply, NpcPose.axisAngle
+local matMul, transpose, apply, mulInv = NpcPose.mul, NpcPose.transpose, NpcPose.apply, NpcPose.mulInv
+
+-- (2026-12-24, lagi: most turns of a frame are none at all; the matrices are never written to, so one may be shared)
+local function mul(a: Mat, b: Mat): Mat
+	return if a == IDENTITY then b elseif b == IDENTITY then a else matMul(a, b)
+end
 
 local function rx(a: number): Mat
-	return if a == 0 then IDENTITY else axisAngle({ 1, 0, 0 }, a)
+	if a == 0 then
+		return IDENTITY
+	end
+	local cs, sn = math.cos(a), math.sin(a)
+	return { 1, 0, 0, 0, cs, -sn, 0, sn, cs }
 end
 local function ry(a: number): Mat
-	return if a == 0 then IDENTITY else axisAngle({ 0, 1, 0 }, a)
+	if a == 0 then
+		return IDENTITY
+	end
+	local cs, sn = math.cos(a), math.sin(a)
+	return { cs, 0, sn, 0, 1, 0, -sn, 0, cs }
 end
 local function rz(a: number): Mat
-	return if a == 0 then IDENTITY else axisAngle({ 0, 0, 1 }, a)
+	if a == 0 then
+		return IDENTITY
+	end
+	local cs, sn = math.cos(a), math.sin(a)
+	return { cs, -sn, 0, sn, cs, 0, 0, 0, 1 }
 end
 QuadPose.rx, QuadPose.ry, QuadPose.rz = rx, ry, rz
 
@@ -465,8 +486,8 @@ function QuadPose.world(skel: Skeleton, controls: Controls): ({ [string]: Mat },
 	local n = #rig.tail
 	for i, name in rig.tail do
 		local share = 1 / n
-		local yaw = c(controls, "tyaw") * share + c(controls, "tY" .. i)
-		local pitch = c(controls, "tpitch") * share + c(controls, "tP" .. i)
+		local yaw = c(controls, "tyaw") * share + c(controls, TAIL_Y[i] or "")
+		local pitch = c(controls, "tpitch") * share + c(controls, TAIL_P[i] or "")
 		localTurn[name] = mul(ry(yaw), rx(-pitch))
 	end
 	local function legTurns(side: string, leg: { QuadRigs.Joint }, u: number, f: number, spreadTo: number?)
@@ -634,9 +655,11 @@ function QuadPose.transforms(skel: Skeleton, world: { [string]: Mat }, shift: Ve
 		local bone = skel.bones[name]
 		local p = skel.parent[name]
 		local pw = if p then world[p] or IDENTITY else IDENTITY
-		local turn = mul(transpose(pw), world[name])
 		local rest = bone.rest
-		local entry = { rot = mul(mul(transpose(rest), turn), rest), offset = nil :: Vec? }
+		local w = world[name]
+		-- (a bone that only follows its parent holds its rest)
+		local rot = if w == pw then IDENTITY else matMul(mulInv(rest, mulInv(pw, w)), rest)
+		local entry = { rot = rot, offset = nil :: Vec? }
 		if name == bodyName then
 			entry.offset = apply(transpose(rest), shift)
 		end

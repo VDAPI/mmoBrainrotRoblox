@@ -68,10 +68,17 @@ local function PvpToggle(scope: Scope, props: Props?): Instance
 			accumulator += dt
 			if accumulator >= 0.1 then
 				accumulator = 0
-				now:set(Workspace:GetServerTimeNow())
+				-- 2026-12-25 (lagi): the clock runs only while a switch counts down
+				local state = Fusion.peek(pvp)
+				if type(state) == "table" and state.switchAt and state.pendingTarget ~= nil then
+					now:set(Workspace:GetServerTimeNow())
+				end
 			end
 		end)
 	)
+	scope:Observer(pvp):onChange(function()
+		now:set(Workspace:GetServerTimeNow())
+	end)
 
 	local zoneType = scope:Computed(function(use): string
 		local z = use(zone)

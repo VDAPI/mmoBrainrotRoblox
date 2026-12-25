@@ -9030,3 +9030,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (LocalTransparencyModifier). Efekty zakładane przez serwer: tag `VfxTextures.TAG` i `watch` (Enabled), bo kamera Robloxa pisze
   LocalTransparencyModifier na postaci. Jedno ładowanie na obraz i sesję, przy błędzie 3 ponowienia, potem ukryte.
 - Ślad Zorzy: tekstura `aurora` zamiast `auroraCurtain`, kolory kryjące zamiast świecących.
+
+- 2026-12-24 (lagi): materiał stroju postaci za kamerą, dalej niż `Config.Cloth.hiddenFrom`, nie faluje. Plan nocnych pomiarów i ich skrypty: `docs/PLYNNOSC-NOC.md`.
+- 2026-12-25 (lagi, po pomiarze A3 na 809): czworonogi z przypiętymi stopami też chodzą na rytmie `Config.MonsterLook.beat` (bliżej niż 50 studów w ruchu nadal co klatkę); `QuadPose` liczy to samo mniejszą liczbą mnożeń.
+- 2026-12-25 (lagi): `SkillController` pamięta postać, umiejętności i haki pasywek do następnej zmiany stanu (`State.BuildVersion()`, bez życia, zasobów, EXP i złota; rośnie przed ustawieniem wartości, więc nic nie czyta starego wyniku); zapamiętanych definicji nie wolno zmieniać bez `table.clone`.
+- 2026-12-25 (lagi): materiał strojów dalej niż `Config.Cloth.midFrom` / `farFrom` studów buja się `midRate` / `farRate` razy na sekundę zamiast co klatkę.
+- 2026-12-25 (lagi): minimapa zostaje jak była (chowanie kawałków szkicu poza tarczą wycofane: `ui_ab.luau` nie pokazał kosztu tarczy); tylko strzałka gracza obraca się co cały stopień. Zegar przełącznika PvP chodzi tylko w czasie przełączania, a materiał stroju stojącej postaci buja się `Config.Cloth.calmRate` razy na sekundę.

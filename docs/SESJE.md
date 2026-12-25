@@ -18759,3 +18759,10 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
   `Data/Cosmetics` (kolory, światło latarni), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`, `Logic/WornLights`, `Util/{WornLight,MountGear}`.
 - `Vfx/TextureLoad` i jego użycie w `Vfx/*`, `CosmeticFxController`, `EffectsController`, `TrailController`; `Data/CosmeticStyles` (Zorza).
   Paczka: `garderoba/do_importu/R18-gryf-kupiec`. Bez Studio.
+
+## 2026-12-24 lagi: plan nocnych testów
+- `docs/PLYNNOSC-NOC.md`, `tools/diag` (`watch`, `memory_diff`, `render_ab`, `windows`, `crowd`), `ClothController`. Bez Studio.
+
+## Lagi, noc 2026-12-25: poprawki po pomiarze A3
+- Rzadsze pozy dalekich czworonogów (`AnimationController`), tańsze pozy (`Logic/QuadPose`), pamięć kosztów paska umiejętności (`SkillController`, `UI/State.Version`), rzadszy materiał dalekich strojów (`ClothController`, `Config.Cloth`). Bez przeglądu w Studio; pomiar przed i po robi laptop.
+- Po A5 i `ui_ab`: mniej pracy HUD w spoczynku (`Hud/Minimap` strzałka, `Hud/PvpToggle`, `UI/State.BuildVersion`), sondy `picture_state.luau` (czy obraz drożeje z czasem), `shadow_ab.luau` (cienie miasta), `script_profile.luau` mówi, kto zleca pracę Fusion; fałszywe ostrzeżenie o braku listy postaci (`CharacterSelect`), sonda `tools/diag/ui_ab.luau`. Bez przeglądu w Studio.
