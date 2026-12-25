@@ -9209,3 +9209,13 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 (stroje męskie i kobiece): `body`, `pair`, `retiring` w `Data/Cosmetics`. Bez `body` strój pasuje obu płciom; z pary wystarczy mieć jeden, drugi jest też twój i sklep go nie sprzeda. Dopóki `Config.SexSwitch` = false, nic się nie filtruje; włącza to wątek kreatora razem z przełącznikiem (`look.sex`).
 - 2026-12-25: strój noszony kobiety trzyma `cosmetics.classOutfitsF` (klasa → strój), mężczyzny dalej `classOutfits`; bez migracji (reconcile). `retiring` mają 64 stare stroje na sprzedaż bez modelu ciała B, na razie sama informacja, sklep je sprzedaje.
+
+## 2026-12-25 postac: efekty broni dopasowane do broni (v3-v5)
+- Uchwyt broni zakryty naramiennikiem (czubek bliżej niż 1,95 studa: sztylet, krótki miecz, różdżka): cząstki rodzą się na górnej części ostrza i są
+  większe (`WeaponWork.HIDDEN`). Druga ręka świeci samym brzegiem i dostaje 35% cząstek albo 4 znaki (`marks`); suma na gracza bez zmian (25 cząstek).
+- Smuga ciosu 7 zwykłych efektów to jedna zakrzywiona wstęga (`WeaponFx.RIBBON.plain`: 0,5 studa, przezroczystość 0,3) z wąską, prawie białą linią na zewnętrznym
+  brzegu (0,14 studa, 0,12). Kolor `swing` w stylu, limity 16 / 5 najbliższych bez zmian.
+- Wiersz `work` kuszy idzie wzdłuż łęczyska (from i to różnią się tylko w Z, `width` = grubość): efekt leży na nim od rogu do rogu, nie na łożu.
+- Arcymistrz: fioletowe wiry #C58CFF, na halabardzie niżej i mniejsze (`calm`, `WeaponWork.CALM`), inne efekty na halabardzie bez zmian. Cierń cały: większe płatki
+  przy czubku. Gladiator: sierpy 20% bliżej także na toporze 1H i różdżce.
+- Para Hrabia i Gwiezdna Suknia ma jedną cenę, 600 (kupno jednego daje oba).

@@ -3,7 +3,8 @@
 --   lune run tools/postac/bron/klatki.luau IN.json OUT.json
 -- IN: { { id, weapon, long, t, dt?, path? = { { speed, x, y, z } } } }: `path` = the speed of the weapon's tip and its way
 -- in the weapon's frame, frame after frame `dt` seconds apart, the last one at `t`; `down` = the world's down there. Or
--- { arc = { { x, y, z } } }: the places a ribbon went through, the newest first, `dt` apart, and `trim` -> its beams (`bows`). OUT: `jobs` with the pieces' poses at every
+-- { arc = { { x, y, z } } }: the places a ribbon went through, the newest first, `dt` apart, `trim`, and `rims` = the way
+-- to the outer rim at each (Logic/WeaponFxMotion.rim) -> its beams (`bows`). OUT: `jobs` with the pieces' poses at every
 -- `box` = { lo, hi } of the weapon in its frame and `marks` (Data/WeaponWork.Marks) give its working part (Logic/WeaponWork),
 -- `work` = Data/WeaponWork.Work, `off` = { weapon, box } an off-hand's. frame of the path (only the last without one), and what the renders need of the data (`styles`, `weapons`, `attacks`).
 
@@ -51,6 +52,7 @@ local function work(of: any, id: string): any
 		sweep = { tip, foot },
 		sheet = sheet,
 		sheetWidth = sheetWidth,
+		rim = WeaponWork.rim(seat, sheetWidth, WeaponFx.RIBBON.plain.line.width),
 		veil = (if style.marks then WorkData.OFFHAND.marked else WorkData.OFFHAND.veil)[kind or ""],
 	}
 end
@@ -62,6 +64,9 @@ for n, job in jobs do
 		local ages = {}
 		for k in job.arc do
 			ages[k] = (k - 1) * job.dt
+		end
+		if job.rims then
+			job.arc = WeaponFxMotion.rim(job.arc, job.rims, ages)
 		end
 		out[n] = { bows = WeaponFxMotion.arc(job.arc, ages, WeaponFx.RIBBON.life, WeaponFx.RIBBON.beams, job.trim) }
 		continue

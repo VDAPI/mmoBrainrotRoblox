@@ -57,6 +57,9 @@
   (`Logic/ArtTiers`). Ikona: `art/icons/src/<grupa>/<klucz>.png` (`eq/<typ>@<próg>`, `mat/<id>` …; z folderu Graphics
   `tools/icons/import_graphics.py`), potem `py -3 tools/icons/import_png.py` i `npm run data`; testy `artassets` /
   `arttiers`. Umowa plików: `docs/GRAFIKA.md`.
+- **Efekt broni** (2026-12-25): styl w `Data/CosmeticStyles` (bez brył: kolor smugi `swing`; warstwa, którą ma być widać zza hełmu, `lead = true`; `few`,
+  `prod`, `calm`, `marks`, `spots` w nagłówku pliku). Nowe pole warstwy przepisz też w funkcji `layer()`, inaczej po cichu znika. Efekt sam znajduje ostrze albo
+  głowicę (`Logic/WeaponWork`); źle siedzący model dostaje `work` w swoim wierszu. Testy `weaponwork`, `weaponfx` (25 cząstek, 1,6 studa); zdjęcia: `tools/postac/bron/render.py`.
 - **Ikona przedmiotu z PNG** (S118): `docs/sessions/IMPORT-GRAFIK.md` (nazwa pliku = id przedmiotu, `quest_<item>` dla
   przedmiotów questowych; `import_graphics.py` sprawdza nazwy z `tools/icons/ids.luau`, wgranie atlasów przez MCP
   `upload_image`, id w `ItemIconSheets.luau`, `import_png.py --check-ids`). Przed wgraniem każdy obrazek oglądany; krew,

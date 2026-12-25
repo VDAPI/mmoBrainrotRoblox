@@ -295,9 +295,11 @@ def ribbon(name, rows, color, alpha, light):
         ghost(solid(f"{name}{k}", [a, b, d, c], [(0, 1, 2, 3)], me, ROOT))
 
 
-def bands(name, lines, to, dt, tools, steps, trim):
-    """The ribbons of a swing as the game's curved beams; `lines` = [(places, newest first, width, colour, alpha)]."""
+def bands(name, lines, to, dt, tools, steps, trim, rims=None):
+    """The ribbons of a swing as the game's curved beams; `lines` = [(places, newest first, width, colour, alpha)], `rims` = the way to the outer rim at each place."""
     ask = [{"arc": [list(p) for p in places], "dt": dt, "trim": trim} for places, *_ in lines]
+    for q in ask if rims else ():
+        q["rims"] = rims
     for n, (row, (_, width, color, alpha)) in enumerate(zip(tools(ask)["jobs"], lines)):
         rows = []
         for bow in row["bows"]:
@@ -435,7 +437,7 @@ def draw(job, info, data, files, out, tools):
                       "range": lamp["range"], "color": entry["color2" if lamp["color"] == 2 else "color"]})
         if blow is not None and not new and fit:  # one curved ribbon (Controllers/CosmeticFxController)
             swing, speeds = 0, [p[0] for p in path]
-            S, on, places = data["swing"], [], []
+            S, on, places, rims = data["swing"], [], [], []
             for v in speeds:  # Logic/WeaponFxMotion.swing
                 u = max(0, min(1, (v - S["from"]) / (S["full"] - S["from"])))
                 want = u * u * (3 - 2 * u)
@@ -450,9 +452,13 @@ def draw(job, info, data, files, out, tools):
                     continue
                 if on[-1 - k]:
                     places.append(q)
+                    rims.append(list(frames[-1 - k].to_3x3() @ Vector(row["work"]["rim"])))
             if len(places) > 1 and on[-1]:
-                bands("wstega", [(places, row["work"]["sheetWidth"], style.get("swing") or entry["color"], data["ribbon"]["plain"]["alpha"])],
-                      view_dir(yaw, rise), dt, tools, data["ribbon"]["segments"], True)
+                color, plain, look = style.get("swing") or entry["color"], data["ribbon"]["plain"], view_dir(yaw, rise)
+                bands("wstega", [(places, row["work"]["sheetWidth"], color, plain["alpha"])], look, dt, tools, data["ribbon"]["segments"], True)
+                line = plain["line"]
+                white = "#%02X%02X%02X" % tuple(round(c + (255 - c) * line["white"]) for c in (int(color[i:i + 2], 16) for i in (1, 3, 5)))
+                bands("linia", [([q + look * 0.03 for q in places], line["width"], white, line["alpha"])], look, dt, tools, data["ribbon"]["segments"], True, rims)
         elif blow is not None and not new:  # the flat trail of before 2026-12-25
             rows = []
             for k in range(0, min(len(frames), 14)):

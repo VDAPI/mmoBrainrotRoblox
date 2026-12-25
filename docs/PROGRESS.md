@@ -118,6 +118,9 @@
 - **6 śladów z własnym kształtem (postac R14, 2026-12-24):** w kodzie; do wgrania 14 tekstur i 6 ikon (`garderoba/do_importu/R16-obrazy`), do tego
   czasu stary ślad. Zawieja w przeróbce (jej `snow*` bez ID). Nieobejrzane w Studio: jasny brzeg zorzy na dole (`BEAM_TOP`, `TOP_END` w
   `Vfx/TrailFx`), migotanie na zboczu, szwy pasów, kwiaty i zjawy głową do góry, bloom.
+- **Dopasowanie efektów broni (postac, 2026-12-25):** nieobejrzane w Studio na modelach z kuźni: rant tarczy, cząstki na rancie i kuli, wstęgi 7 zwykłych
+  efektów z jasną linią, bloom. Wstęga efektów z bryłami na sztylecie dalej przechodzi przy hełmie. Sztyletu i krótkiego miecza nie ma jeszcze wśród broni.
+- **Stroje męskie i kobiece (postac, 2026-12-25):** kod w grze, wyłączony (`Config.SexSwitch` = false), do czasu kobiecych strojów i ich modeli.
 - **Podpisy 6 efektów broni (postac, 2026-12-24):** w kodzie; do importu 6 plików `wfx_*.glb` (`garderoba/do_importu/efekty-broni`),
   do wgrania `mist.png` (puste ID w `Data/VfxTextures`, zapas `dust`) i ikony w `ui_shop_11.png` (`R16-obrazy`). Do tego czasu stary wygląd.
   Nieobejrzane w Studio: obwódka `edge` i wielkość brył na prawdziwych modelach broni, bloom, kierunki wstęg, telefon.

@@ -220,7 +220,8 @@ WeaponFx.SWING = table.freeze({ from = 14, full = 42, take = 22, letGo = 5, tail
 -- The ribbons of a swing (Controllers/CosmeticFxController): `beams` curved beams (Logic/WeaponFxMotion.arc) laid through
 -- where a piece has been for `life` seconds, so they stay round at any frame rate. `sheet` = the one the weapon itself
 -- leaves at the end of its working part (Logic/WeaponWork.sheet): narrow, so it never covers the wearer's helmet; `plain` =
--- the only one of an effect without a signature.
+-- the only one of an effect without a signature, with a bright `line` along its outer rim: `width` studs, `white` = how far
+-- its colour goes to white.
 WeaponFx.RIBBON = table.freeze({
 	life = 0.2,
 	beams = 6,
@@ -228,7 +229,11 @@ WeaponFx.RIBBON = table.freeze({
 	alpha = 0.3,
 	emission = 0.6,
 	sheet = table.freeze({ width = 0.5, alpha = 0.6 }),
-	plain = table.freeze({ width = 0.5, alpha = 0.4 }),
+	plain = table.freeze({
+		width = 0.5,
+		alpha = 0.3,
+		line = table.freeze({ width = 0.14, alpha = 0.12, white = 0.8 }),
+	}),
 })
 -- The burning edge of a weapon (Data/CosmeticStyles Glow.edge): a second, opaque Neon copy of it, thinner through its sides
 -- (`thin` of them, so it hides inside the weapon) and wider in its plane by `out` studs, at most by the share `most`; `tip` =
@@ -429,7 +434,7 @@ local SIGNS: { [string]: Sign } = {
 		round = -50,
 		sway = 9,
 		drag = 0.4,
-		close = { axe2h = 0.75, hammer2h = 0.75, halberd = 0.75, spear2h = 0.75 },
+		close = { axe2h = 0.75, hammer2h = 0.75, halberd = 0.75, spear2h = 0.75, axe1h = 0.8, wand = 0.8 },
 		lift = { wand = 0.3, axe1h = 0.3 },
 		still = 0.9,
 		loose = {

@@ -30,7 +30,8 @@
 -- the end of a haft; `lean` = its `tilt` on a blade, where it stands up in tongues; `bow` = its share of the size on a bow;
 -- `hidden` = that many times bigger still on a weapon the wearer's shoulder hides, 0 = it stays on the metal there;
 -- `behind` = that many times bigger on the weapons that stand behind the wearer's helmet; `lead` = it carries the effect:
--- nearer to the tip and bigger again where only that shows from behind (Data/WeaponWork.LEAD); `prod` = its share of the
+-- nearer to the tip and bigger again where only that shows from behind (Data/WeaponWork.LEAD); `calm` = smaller and lower on a halberd
+-- (WeaponWork.CALM); `prod` = its share of the
 -- size on a crossbow, where it is born on separate spots of the prod; `few` = its rate on a hidden weapon, one after another on separate spots, so the blade shows.
 -- Colour: 1 = the cosmetic's colour, 2 = its second one, 3 = from the first to the second over its life.
 
@@ -78,6 +79,7 @@ export type Layer = {
 	hidden: number?,
 	behind: number?,
 	lead: boolean?,
+	calm: boolean?,
 	prod: number?,
 	few: number?,
 }
@@ -162,6 +164,7 @@ local function layer(t: { [string]: any }): Layer
 		hidden = t.hidden,
 		behind = t.behind,
 		lead = t.lead,
+		calm = t.calm,
 		prod = t.prod,
 		few = t.few,
 		bow = t.bow,
@@ -2251,6 +2254,7 @@ local STYLES: { [string]: Style } = {
 				at = "blade",
 				texture = "swirl",
 				lead = true,
+				calm = true,
 				behind = 1.3,
 				rate = 3,
 				life = { 0.6, 0.9 },
@@ -2259,6 +2263,7 @@ local STYLES: { [string]: Style } = {
 				alpha = { 0.55, 1 },
 				spin = 120,
 				color = 2,
+				tone = "#C58CFF",
 			},
 			{
 				at = "blade",
@@ -2283,6 +2288,7 @@ local STYLES: { [string]: Style } = {
 				spin = 120,
 				locked = true,
 				color = 2,
+				tone = "#C58CFF",
 			},
 		} :: { any },
 		light = { brightness = 1.6, range = 9, color = 1 },
@@ -2424,13 +2430,14 @@ local STYLES: { [string]: Style } = {
 			{
 				at = "blade",
 				texture = "petal",
+				lead = true,
 				behind = 1.6,
 				rate = 7,
 				life = { 0.9, 1.4 },
 				speed = 0.5,
 				dir = "up",
 				spread = 35,
-				size = { 0.3, 0.15 },
+				size = { 0.4, 0.2 },
 				color = 1,
 			},
 			{

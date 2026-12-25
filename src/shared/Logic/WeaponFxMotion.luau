@@ -629,6 +629,17 @@ end
 -- handles `reach` studs long; `ua`, `ub` = the share of the ribbon at its ends.
 export type Bow = { a: Vec, b: Vec, da: Vec, db: Vec, reach: number, ua: number, ub: number }
 
+-- The bright line on a ribbon's outer rim: `points` moved by `rims` (the way to the rim when each was left), less and less
+-- with their age, as the ribbon itself gets narrower.
+function WeaponFxMotion.rim(points: { Vec }, rims: { Vec }, ages: { number }): { Vec }
+	local oldest = math.max(1e-3, ages[#ages] or 0)
+	local out = {}
+	for i, p in points do
+		out[i] = add(p, rims[i], math.max(0, 1 - ages[i] / oldest))
+	end
+	return out
+end
+
 -- The ribbon through `points` (the newest first, `ages` in seconds), at most `most` beams. Where a weapon has been are a
 -- few points a swing, 20 degrees apart or more: straight lines between them make corners. Every tangent here is the one
 -- of the circle through three neighbours, and the handles are the circle's, so a swing's arc is drawn round. `trim` = it

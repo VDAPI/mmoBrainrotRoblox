@@ -18941,3 +18941,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Stroje męskie i kobiece (2026-12-25)
 - `Data/Cosmetics` (`BODY`, `PAIRS`, `retiring`), `Logic/CharacterLook` (`sexOf`, `fitOf`, `outfitBranch`, `allowed` / `outfitOf` / `resolve` z płcią), `CosmeticRules.ownsIn` (para), `Premium` (`canEquip`, `applySet`, `snapshotOutfit`), `WardrobeShelf.body`; `CosmeticService`, `CharacterService`, garderoba (cudzy strój szary z „Dla kobiety” / „Dla mężczyzny”), sklep, podglądy. Test `outfitsex.spec`. Bez Studio.
+
+## Efekty broni dopasowane do broni (2026-12-25)
+- `Data/WeaponWork`, `Logic/WeaponWork` (`of`, `places`, `rim`), `Data/WeaponFx`, `Logic/WeaponFxMotion` (`arc`, `rim`), `Util/WeaponFxLook.hold`, `Util/CosmeticLook.applyWeapon`,
+  `CosmeticFxController`, `Vfx/PreviewFx`, `tools/postac/bron`, `tools/weapons/prepare_glb.py` (`marks_of`), testy `weaponwork.spec`, `weaponfx.spec`. Bez Studio.

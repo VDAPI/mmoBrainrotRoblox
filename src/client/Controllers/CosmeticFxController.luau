@@ -225,6 +225,8 @@ type Band = {
 	width: number,
 	alpha: number,
 	points: { { number } },
+	rim: Vector3?, -- a line on the outer rim of the weapon's own ribbon: from its middle to there, in the weapon's frame
+	rims: { { number } }, -- ... in the world, for every point
 	times: { number },
 	beams: { Beam },
 	shown: number,
@@ -272,16 +274,22 @@ local function newBeam(color: Color3): Beam
 	return beam
 end
 
--- The ribbons of the effect `id`, their beams made at once; `sheet` = how wide the weapon's own is here.
-local function bandsOf(id: string, sign: WeaponFx.Sign?, sheet: number): { Band }
+local function vec(v: { number }): Vector3
+	return Vector3.new(v[1], v[2], v[3])
+end
+
+-- The ribbons of the effect `id` on a weapon with this `seat`, their beams made at once; `sheet` = how wide the weapon's
+-- own is here.
+local function bandsOf(id: string, sign: WeaponFx.Sign?, seat: WeaponFx.Seat, sheet: number): { Band }
 	local out: { Band } = {}
 	local def = Cosmetics.get(id)
 	local R = WeaponFx.RIBBON
-	local function band(piece: number?, at: number, width: number, alpha: number, color: string)
-		local tone = Color3.fromHex(color)
+	local function band(piece: number?, at: number, width: number, alpha: number, color: string, white: number?)
+		local tone = Color3.fromHex(color):Lerp(Color3.new(1, 1, 1), white or 0)
 		local beams = {}
 		for i = 1, R.beams do
 			beams[i] = newBeam(tone)
+			beams[i].ZOffset = if white then 0.05 else 0 -- the line over the band it lies on
 		end
 		table.insert(out, {
 			piece = piece,
@@ -290,6 +298,7 @@ local function bandsOf(id: string, sign: WeaponFx.Sign?, sheet: number): { Band 
 			width = width,
 			alpha = alpha,
 			points = {},
+			rims = {},
 			times = {},
 			beams = beams,
 			shown = 0,
@@ -297,7 +306,11 @@ local function bandsOf(id: string, sign: WeaponFx.Sign?, sheet: number): { Band 
 	end
 	if not sign then
 		local style = CosmeticStyles.get(id, "weapon")
-		band(nil, 0, sheet, R.plain.alpha, (style and style.swing) or (if def then def.color else "#FFFFFF"))
+		local color = (style and style.swing) or (if def then def.color else "#FFFFFF")
+		band(nil, 0, sheet, R.plain.alpha, color)
+		local line = R.plain.line
+		band(nil, 0, line.width, line.alpha, color, line.white)
+		out[2].rim = vec(WeaponWork.rim(seat, sheet, line.width))
 		return out
 	end
 	local tail = sign.tail
@@ -320,13 +333,10 @@ local function dropBands(bands: { Band })
 		end
 		table.clear(band.beams)
 		table.clear(band.points)
+		table.clear(band.rims)
 		table.clear(band.times)
 		band.shown = 0
 	end
-end
-
-local function vec(v: { number }): Vector3
-	return Vector3.new(v[1], v[2], v[3])
 end
 
 -- X along the way of the ribbon: a beam's handles run along its attachments' X axes.
@@ -337,21 +347,24 @@ local function along(at: { number }, way: { number }): CFrame
 	return CFrame.fromMatrix(vec(at), x, z:Cross(x), z)
 end
 
--- Remembers where the ribbon's end is now (`place` nil: it leaves none) and lays its beams.
-local function drawBand(band: Band, place: Vector3?, now: number)
+-- Remembers where the ribbon's end is now (`place` nil: it leaves none), with the way to its outer rim, and lays its beams.
+local function drawBand(band: Band, place: Vector3?, rim: Vector3, now: number)
 	local R = WeaponFx.RIBBON
-	local points, times = band.points, band.times
+	local points, rims, times = band.points, band.rims, band.times
 	while #times > 0 and now - times[#times] > R.life do
 		table.remove(times)
 		table.remove(points)
+		table.remove(rims)
 	end
 	if place then
 		if band.cut then
 			table.clear(points)
+			table.clear(rims)
 			table.clear(times)
 			band.cut = nil
 		end
 		table.insert(points, 1, { place.X, place.Y, place.Z })
+		table.insert(rims, 1, { rim.X, rim.Y, rim.Z })
 		table.insert(times, 1, now)
 	elseif #times == 0 and band.shown == 0 then
 		return
@@ -360,7 +373,8 @@ local function drawBand(band: Band, place: Vector3?, now: number)
 	for i, at in times do
 		ages[i] = now - at
 	end
-	local bows = WeaponFxMotion.arc(points, ages, R.life, R.beams, band.trim)
+	local through = if band.rim then WeaponFxMotion.rim(points, rims, ages) else points
+	local bows = WeaponFxMotion.arc(through, ages, R.life, R.beams, band.trim)
 	for i, bow in bows do
 		local beam = band.beams[i]
 		local a0, a1 = beam.Attachment0 :: Attachment, beam.Attachment1 :: Attachment
@@ -461,7 +475,7 @@ local function pickSigned(low: boolean)
 			sheet = vec(sheet),
 			pieces = {},
 			free = {},
-			bands = bandsOf(id, sign, wide),
+			bands = bandsOf(id, sign, hold.seat, wide),
 			swing = 0,
 			way = Vector3.zero,
 			phase = if old then old.phase else phases:NextNumber(0, 60),
@@ -544,7 +558,8 @@ local function moveSigned(dt: number, clock: number, low: boolean)
 					end
 				end
 			end
-			drawBand(band, place, clock)
+			local rim = if band.rim then frame:VectorToWorldSpace(band.rim) else Vector3.zero
+			drawBand(band, place, rim, clock)
 		end
 	end
 end

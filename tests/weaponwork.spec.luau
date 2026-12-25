@@ -6,6 +6,7 @@ local CosmeticStyles = require("../src/shared/Data/CosmeticStyles")
 local WeaponFx = require("../src/shared/Data/WeaponFx")
 local WeaponFxMotion = require("../src/shared/Logic/WeaponFxMotion")
 local WeaponLooks = require("../src/shared/Data/WeaponLooks")
+local WeaponModels = require("../src/shared/Data/WeaponModels")
 local WeaponMount = require("../src/shared/Logic/WeaponMount")
 local WeaponWork = require("../src/shared/Logic/WeaponWork")
 local WorkData = require("../src/shared/Data/WeaponWork")
@@ -112,7 +113,7 @@ describe("WeaponWork", function()
 				local lead = WorkData.LEAD[seat.kind]
 				local past = if seat.out
 					then WorkData.HIDDEN.past
-					elseif place.only == "lead" then lead.past
+					elseif place.only == "lead" or place.only == "calm" then lead.past
 					elseif place.only == "prod" then 0.31
 					else 0
 				expect({ kind, far <= math.max(seat.to, seat.low) + past + 1e-6 }).toEqual({ kind, true })
@@ -197,7 +198,8 @@ describe("WeaponWork", function()
 			nil :: any,
 		})
 		expect(known.axe_a == work and known.axe_b == work and known.sword1h_20 == nil).toBe(true)
-		expect(next(WeaponWork.index({ WeaponLooks.assets, nil :: any }))).toBe(nil) -- (no row has one yet)
+		local real = WeaponWork.index({ WeaponLooks.assets, nil :: any })
+		expect(real.sword1h_25 ~= nil and real.sword1h_20 == nil).toBe(true)
 		expect(WeaponWork.counts("Ornament")).toBe(false)
 		expect(WeaponWork.counts("Blade")).toBe(true)
 	end)
@@ -266,6 +268,83 @@ describe("WeaponWork", function()
 		expect(seat.from > 0.8 and math.abs(seat.to - 1.5) < 1e-6).toBe(true)
 	end)
 
+	it("a crossbow's row along its prod lays the effect along it, to both horns, off the hand", function()
+		local rows, seen = WeaponWork.index({ WeaponModels }), 0
+		for key, asset in WeaponModels :: any do
+			local kind = string.match(key, "^(%a*crossbow)_")
+			if not kind then
+				continue
+			end
+			seen += 1
+			local work = asset.work
+			expect({ key, rows[asset.model] == work, work.from[2] == work.to[2] }).toEqual({ key, true, true })
+			local prod, y = work.to[3] - work.from[3], work.to[2]
+			local lo = { -0.3, -asset.grip * asset.length, -prod / 2 }
+			local seat = WeaponWork.of(kind, lo, { 0.3, lo[2] + asset.length, prod / 2 }, nil, work)
+			expect({
+				key,
+				sane(seat),
+				seat.from < y and seat.to > y and seat.to - seat.from <= math.max(0.3, work.width) + 1e-6,
+			}).toEqual({
+				key,
+				true,
+				true,
+			})
+			local left, right = false, false
+			for _, place in WeaponWork.places(seat) do
+				expect({ key, place.at[2] - place.size[2] / 2 >= WorkData.HAND - 1e-6 }).toEqual({ key, true })
+				if place.only == "prod" then
+					left = left or place.at[3] < -0.35 * prod
+					right = right or place.at[3] > 0.35 * prod
+				else
+					expect({ key, place.size[3] > 0.9 * prod and place.size[3] <= prod }).toEqual({ key, true })
+				end
+			end
+			expect({ key, left and right }).toEqual({ key, true })
+		end
+		expect(seen).toBe(32)
+	end)
+
+	it("the swirl of the Grandmaster is lower and smaller on a halberd only", function()
+		local l = (CosmeticStyles.get("weapon_arena_grandmaster", "weapon") :: any).layers[1]
+		local plain = table.clone(l)
+		plain.calm = nil
+		for kind, seat in
+			{
+				halberd = WeaponWork.of("spear2h", box(6.3, 0.34, 1.5, 0.4)),
+				spear2h = WeaponWork.of("spear2h", box(6, 0.3, 0.5, 0.3)),
+				sword1h = WeaponWork.of("sword1h", box(3.9, 0.21, 0.9, 0.3)),
+			}
+		do
+			local places = WeaponWork.places(seat)
+			local on, usual = WeaponWork.placesOf(places, l), WeaponWork.placesOf(places, plain)
+			expect({ kind, #on, #usual }).toEqual({ kind, 1, 1 })
+			local drop = places[usual[1]].at[2] - places[on[1]].at[2]
+			local share = WeaponWork.fitted(seat, l).size[2] / WeaponWork.fitted(seat, plain).size[2]
+			local calm = kind == "halberd"
+			expect({ kind, math.abs(drop - (if calm then 0.25 else 0)) < 1e-6 }).toEqual({ kind, true })
+			expect({ kind, math.abs(share - (if calm then 0.85 else 1)) < 1e-6 }).toEqual({ kind, true })
+		end
+	end)
+
+	it("the bright line of a plain ribbon runs inside its outer rim and closes up with it", function()
+		local R = WeaponFx.RIBBON.plain
+		for kind in WeaponFx.SEATS do
+			local seat = WeaponWork.of(kind, box(3.6, 0.25, 0.6, 0.3))
+			local middle, width = WeaponWork.sheet(seat, R.width)
+			local rim = WeaponWork.rim(seat, width, R.line.width)
+			local long = math.sqrt(rim[1] ^ 2 + rim[2] ^ 2 + rim[3] ^ 2)
+			expect({ kind, rim[2] > 0, math.abs(long + (R.line.width - width) / 2) < 1e-6 }).toEqual({
+				kind,
+				true,
+				true,
+			})
+			expect({ kind, WeaponWork.sweep(seat)[2] >= middle[2] }).toEqual({ kind, true })
+		end
+		local line = WeaponFxMotion.rim({ { 0, 0, 0 }, { 1, 0, 0 } }, { { 0, 1, 0 }, { 0, 1, 0 } }, { 0, 0.1 })
+		expect(line).toEqual({ { 0, 1, 0 }, { 1, 0, 0 } })
+	end)
+
 	it("the marks stand on the edge of an off-hand, never in its middle", function()
 		for _, kind in { "shield", "tome", "orb" } do
 			local seat = WeaponWork.of(kind, { -0.2, -1.1, -0.8 }, { 0.2, 1.1, 0.8 })
@@ -327,7 +406,7 @@ describe("WeaponWork", function()
 				end
 			end
 		end
-		expect(led).toBe(3 * 9)
+		expect(led).toBe(3 * 10)
 	end)
 
 	it("rime on a dagger is a few flakes on spots of their own, on a long blade as many as the style says", function()

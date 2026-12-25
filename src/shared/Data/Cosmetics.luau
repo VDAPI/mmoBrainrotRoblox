@@ -2117,7 +2117,7 @@ sheetOutfit("outfit_lc_tailcoat_noir", "kit_lc_tailcoat", 1000, "❖", {
 	metal = "#8A8A94",
 	gilt = "#D4B25A",
 }, nil, TAILCOAT_GEAR)
-sheetOutfit("outfit_lc_tailcoat_count", "kit_lc_tailcoat", 500, "❖", {
+sheetOutfit("outfit_lc_tailcoat_count", "kit_lc_tailcoat", 600, "❖", {
 	main = "#5A1420",
 	second = "#1E1A1E",
 	trim = "#EEEAE2",

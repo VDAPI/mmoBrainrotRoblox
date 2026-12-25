@@ -13,7 +13,7 @@ type Vec = { number }
 
 -- Where particles are born: a box (`up` = its Y) or, with `rim`, the edge of a disc square to `up`, or the skin of a ball.
 -- `only` = the layers it is for: "fire" the ones that flare, "rest" the others; "held" the ones that flare or are locked to
--- the weapon, "free" the others; "lead", "few" and "prod" the ones marked so, which have no other place then; nil = all.
+-- the weapon, "free" the others; "lead", "calm", "few" and "prod" the ones marked so, which have no other place then; nil = all.
 export type Place = { at: Vec, size: Vec, up: Vec, shape: string, only: string? } -- shape "box" | "rim" | "ball"
 
 local OFFHANDS: { [string]: string } = { shield = "shield", tome = "book", relic = "book", orb = "orb" }
@@ -124,6 +124,11 @@ function WeaponWork.of(itemType: string, lo: Vec, hi: Vec, marks: Data.Marks?, e
 	end
 	-- the middle of the thing, from which an off-hand's row counts
 	local low, x, z, sag = -lo[2], nil :: number?, nil :: number?, hi[1] - lo[1] - 0.12
+	-- a crossbow's row goes along its prod, from one horn to the other: Y is the prod's place on the stock
+	local prod = if work and form == "crossbow" then math.abs(work.to[3] - work.from[3]) else 0
+	if work and prod <= math.abs(work.to[2] - work.from[2]) then
+		prod = 0
+	end
 	if work then
 		local a, b = work.from, work.to
 		local centre = if OFFHANDS[itemType] then { mx, (lo[2] + hi[2]) / 2, mz } else { 0, 0, 0 }
@@ -134,8 +139,11 @@ function WeaponWork.of(itemType: string, lo: Vec, hi: Vec, marks: Data.Marks?, e
 			sag = hold(hi[1], 0.06, 0.4) - (x :: number)
 		end
 	end
-	if form == "crossbow" and (to - from < 0.3 or to - from > 0.35 * whole) then
-		from = to - 0.25 * whole -- (a row that goes along the prod, or along the whole stock)
+	if prod > 0 then
+		local half = math.max(0.15, across / 2)
+		from, to = from - half, to + half
+	elseif form == "crossbow" and (to - from < 0.3 or to - from > 0.35 * whole) then
+		from = to - 0.25 * whole -- (a row along the whole stock)
 	end
 	if not two then
 		to = math.max(to, Data.HAND + 0.3)
@@ -152,6 +160,8 @@ function WeaponWork.of(itemType: string, lo: Vec, hi: Vec, marks: Data.Marks?, e
 		deep = hold(deep, 0.05, 0.16)
 	elseif form == "crossbow" then
 		wide = hold(hi[1], 0.08, 0.5)
+		deep = if prod > 0 then prod / 2 else deep
+		x = if prod > 0 then (x :: number) + Data.PROD.over else 0.5 * wide
 	end
 	if work and not two and form ~= "crossbow" then -- (the sides of an off-hand are its own box's)
 		wide = work.width / 2
@@ -221,7 +231,7 @@ local function plainPlaces(seat: WeaponFx.Seat): { Place }
 	elseif seat.form == "crossbow" then
 		local out: { Place } = {
 			{
-				at = { seat.wide * 0.5, middle, seat.z },
+				at = { seat.x, middle, seat.z },
 				size = { 0.2, long, seat.deep * 1.9 },
 				up = tip,
 				shape = "box",
@@ -229,7 +239,11 @@ local function plainPlaces(seat: WeaponFx.Seat): { Place }
 		}
 		for _, spot in Data.PROD.spots do
 			table.insert(out, {
-				at = { seat.wide + spot[1], seat.to + spot[2], seat.z + spot[3] * seat.deep },
+				at = {
+					seat.wide + spot[1],
+					math.max(Data.HAND + 0.05, seat.to + spot[2]), -- (a prod may lie half a stud over the fist)
+					seat.z + spot[3] * seat.deep,
+				},
 				size = { 0.1, 0.1, 0.1 },
 				up = tip,
 				shape = "box",
@@ -333,6 +347,13 @@ function WeaponWork.places(seat: WeaponFx.Seat): { Place }
 			shape = "box",
 			only = "lead",
 		})
+		local calm = Data.CALM[seat.kind]
+		if calm then
+			local place = table.clone(out[#out])
+			place.at = { place.at[1], place.at[2] - calm.drop, place.at[3] }
+			place.only = "calm"
+			table.insert(out, place)
+		end
 	end
 	return out
 end
@@ -344,6 +365,7 @@ function WeaponWork.takes(place: Place, l: CosmeticStyles.Layer): boolean
 	local only = place.only
 	return only == nil
 		or (only == "lead" and l.lead == true)
+		or (only == "calm" and l.lead == true and l.calm == true)
 		or (only == "few" and l.few ~= nil)
 		or (only == "prod" and l.prod ~= nil)
 		or (only == "fire" and fire)
@@ -353,14 +375,19 @@ function WeaponWork.takes(place: Place, l: CosmeticStyles.Layer): boolean
 end
 
 -- the places for the layers marked so alone
-local OWN: { [string]: boolean } = { lead = true, few = true, prod = true }
+local OWN: { [string]: boolean } = { lead = true, calm = true, few = true, prod = true }
 
 -- The places of `places` for the layer `l`.
 function WeaponWork.placesOf(places: { Place }, l: CosmeticStyles.Layer): { number }
-	local out, own = {}, {}
+	local out: { number }, own: { number } = {}, {}
 	for i, place in places do
 		if WeaponWork.takes(place, l) then
 			table.insert(if OWN[place.only or ""] then own else out, i)
+		end
+	end
+	for _, i in own do
+		if places[i].only == "calm" then
+			return { i } -- in the place of the other layers that lead
 		end
 	end
 	return if #own > 0 then own else out
@@ -448,8 +475,9 @@ end
 function WeaponWork.sizes(seat: WeaponFx.Seat, l: CosmeticStyles.Layer, scale: number): { number }
 	local from, to = l.size[1] * scale, l.size[2] * scale
 	if l.lead and Data.LEAD[seat.kind] then
-		local most = Data.LEAD_MOST
-		return { math.min(most, from + 0.35 * math.max(0, to - most)), math.min(most, to) }
+		local most, calm = Data.LEAD_MOST, if l.calm then Data.CALM[seat.kind] else nil
+		local share = if calm then calm.share else 1
+		return { share * math.min(most, from + 0.35 * math.max(0, to - most)), share * math.min(most, to) }
 	end
 	return { from, to }
 end
@@ -516,6 +544,15 @@ function WeaponWork.sheet(seat: WeaponFx.Seat, usual: number): (Vec, number)
 	local back = math.min(0.7 * width, (tip[2] - foot[2]) / 2)
 	local k = back / math.max(0.01, tip[2] - foot[2])
 	return { tip[1] + (foot[1] - tip[1]) * k, tip[2] - back, tip[3] }, width
+end
+
+-- How far the outer rim of the weapon's own ribbon, `width` studs wide, lies from its middle: where the bright line of an
+-- effect without a signature runs (`line` studs wide), in the weapon's frame.
+function WeaponWork.rim(seat: WeaponFx.Seat, width: number, line: number): Vec
+	local tip, foot = WeaponWork.sweep(seat)
+	local d = { tip[1] - foot[1], tip[2] - foot[2], tip[3] - foot[3] }
+	local k = (width - line) / 2 / math.max(0.01, math.sqrt(d[1] ^ 2 + d[2] ^ 2 + d[3] ^ 2))
+	return { d[1] * k, d[2] * k, d[3] * k }
 end
 
 -- Whether a ribbon's end at `x` studs to the side and `y` studs over the middle of the wearer's root would lie over the

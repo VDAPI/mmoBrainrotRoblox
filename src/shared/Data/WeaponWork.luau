@@ -21,7 +21,7 @@ export type Marks = {
 -- The exact working part of a model, in the row of its own (Data/WeaponLooks.Asset.work; Logic/WeaponWork.index finds it),
 -- studs in the Grip frame at the row's `length`: the origin in the palm (for an off-hand the centre of the thing), +Y to
 -- the tip, +X the edge. A blade from the guard to the tip, a head from its bottom to its top, a bow from the end of the
--- lower limb to the end of the upper one; `width` = its whole width along X. It wins over the box and over `Marks`.
+-- lower limb to the end of the upper one, a crossbow's prod from horn to horn (along Z, one Y; `width` = its thickness); `width` = its whole width along X. It wins over the box and over `Marks`.
 export type Work = { from: { number }, to: { number }, width: number }
 
 -- The name of the second mesh of a rare weapon, under VaelthornWeapon / VaelthornOffhand: never measured, never glowing.
@@ -135,6 +135,10 @@ WeaponWork.LEAD = table.freeze({
 	saber1h = lead(1.3, 0.5, 1, 0.1, 0.3),
 } :: { [string]: Lead })
 WeaponWork.LEAD_MOST = 1.6
+-- A leading layer marked `calm` is `share` as big and `drop` studs nearer to the hand on these weapons.
+WeaponWork.CALM = table.freeze({
+	halberd = table.freeze({ drop = 0.25, share = 0.85 }),
+} :: { [string]: { drop: number, share: number } })
 -- The spots of a layer with `few` on a hidden weapon: from its tip in shares of its working part (of a stud at least), and
 -- studs away from the body. Where such a layer leads it keeps `FEW_LEAD` of that rate.
 WeaponWork.FEW = table.freeze({
@@ -145,8 +149,9 @@ WeaponWork.FEW = table.freeze({
 })
 WeaponWork.FEW_LEAD = 1.3
 -- The spots of a layer with `prod` on a crossbow: studs over the top, studs from the front end, the share of the prod's
--- half; `rate` of its rate.
+-- half; `rate` of its rate; `over` = studs over the middle line of a prod its row gives, so that it does not hide them.
 WeaponWork.PROD = table.freeze({
+	over = 0.08,
 	rate = 0.7,
 	spots = table.freeze({
 		table.freeze({ 0.15, 0.25, -0.85 }),
