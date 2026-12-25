@@ -9090,6 +9090,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 (filmy): te same sceny `/film` nagrywa się też w poziomie (filmik strony gry): przy szerokim oknie kamera sama zwęża kadr (`FilmScenes.WIDE_LENS`), bez osobnych ujęć i komend; walka z bossem zostaje w pełnym kadrze.
 - 2026-12-25 (filmy): `/film <numer> solo` = scena bez tłumu, do filmiku strony gry na Roblox (Roblox odrzuca filmy, które pokazują co innego niż gra).
+
+- 2026-12-25 (jaskinie R08): gra rysuje tylko przód trójkąta. Zamknięte bryły na lewej stronie odwraca sam `tools/kit/cave_models.py`, a otwarte
+  płaty widziane od tyłu są w `BOTH_SIDES` (`tools/studio/sort_imports.luau`), który działa też na paczki już będące w Kit.
 - 2026-12-25 (lagi): NPC to połowa trójkątów obrazu Rynku (1,19 z 2,44 mln), bo wszystkie 96 postaci świata jest stale u gracza (mapa świata je klonuje), a tylko 39 stoi bliżej niż 600 studów. `NpcController` nie rysuje NPC dalej niż `Config.Graphics.levels[*].npcDraw` od kamery (240 / 340 / 450 studów, ok. 9 pikseli wysokości na 1080p); bliżej bez zmian. Podgląd mapy klonuje je widoczne.
 
 - 2026-12-25 (ramka celu): „Więcej ›” Elity stoi po lewej w wierszu rzucania (`Logic/TargetHud.more`), a nie na procencie życia; znika,

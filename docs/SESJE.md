@@ -18809,7 +18809,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Kwiaty klienta (`DecorController`): kępki po 3 małe główki na łodygach zamiast pojedynczych kul („różowe jajka”).
 - Katedra: witraże gasną w dzień (`TownFxController` "stained"), twarze posągów, jaśniejszy taras. Szyld kuźni: czytelne kowadło.
 - 16 modeli z belkami na lewej stronie obróconych (`okna/odwroc.py`), daszek wartowni na murze naprawiony; wymagają importu.
-- Po 29 kadrach z gry: modele stały tyłem (`IMPORT_YAW` = 180, krawędź w dół dłoni), tarcza głębiej na przedramieniu, spoczynek mieczy i młotów dwuręcznych niżej, `tools/diag/grip_row.luau` z obrotem i bez interfejsu. Drugie kadry w kolejce.
+- Po 29 kadrach z gry: modele stały tyłem (`IMPORT_YAW` = 180, krawędź w dół dłoni), tarcza głębiej na przedramieniu, spoczynek mieczy i młotów dwuręcznych niżej, `tools/diag/grip_row.luau` z obrotem i bez interfejsu.
+- Drugie kadry (37) i krytyk: włócznia w spoczynku do przodu zamiast w bok, łuk odwrócony od przedramienia, kusza dalej od tułowia, tarcza niżej i bardziej na zewnątrz; `grip_row.luau` trzyma kolejność i chowa resztę rzędu.
 
 ## Sceny do filmów (2026-12-25)
 - `Data/FilmScenes`, `Logic/FilmStage`, `Admin/FilmStage`, `Admin/FilmFigure` (wydzielone z `FilmActors`), `client/Film/Stage`, `FilmController`, `DungeonService.ForceStop`, `PetController` i `AnimationController` (figury), `CombatFxController` (bez napisów nad ukrytą postacią). Test `filmscenes.spec`. Bez Studio.
@@ -18825,6 +18826,15 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
   `/transmog`, `/transmoglooks`, 41 tekstów, znak ◊ w slocie, linia opisu, `transmog.spec`. Kowal ma cztery zakładki, dział „Strój” trzy rodzaje.
 - `AccountSchema.dropItemLooks`, test starego zapisu w `character.spec`. Bez przeglądu w Studio.
 
+## Jaskinie R08 (2026-12-25): dom w grzybie i modele na właściwej stronie
+- Omszała Grota: naprzeciw wodospadu dom goblinów w starym grzybie (`home`), wodospad w trzech tonach, mech w zwartych kępach, grubsze huby (`wall`).
+- `tools/maps/caveview.py` rysuje siatki paczek jak gra (tylko przód) i ma `--backs` (co gracz widzi od tyłu, wypisane na salę).
+- `cave_models.py` odwraca zamknięte bryły (24 siatki w 6 paczkach); 73 otwarte płaty rysowane z obu stron przez `sort_imports.luau`.
 ## Miasto R40 (2026-12-25): brzegi dróg za bramami
 - Kępy trawy i luźne kamienie biegną dalej wzdłuż brukowanych 42 studów przed każdą z pięciu bram (`TownEdges` + `TownTerrain.waysOut`, 165 sztuk w skupiskach po obu stronach, coraz rzadszych ku łąkom), a przy bruku leżą płaty ziemi (`VERGES`). Dalej bruk przechodzi w drogę podłużnymi płatami przez 18 studów (`wornAt`), a bliżej bramy brakuje pojedynczych kamieni. Bez nowych modeli i bez importu. Limit `townperf` miasta: siatki +1,6%, trójkąty +0,6%.
 - Krąg Kamieni: ręczna kolizja (`waystones_collide` w `tools/kit/town_models.py`) zamiast kolumn. Brzeg kręgu jest równy, schody to rampa, 37 brył zamiast 98; postać zacinała się na ząbkach brzegu od strony Rynku.
+
+## Miasto R41 (2026-12-25): kolory po kadrach z wersji 834
+- `Logic/KitPaint`: liście, trawa i mech modeli miasta mniej nasycone i ciemniejsze (w grze wychodziły limonkowe), złote szyby Katedry bursztynowe zamiast cytrynowych, żar pomarańczowy zamiast czerwonego. Test `kitpaint.spec`.
+- Katedra: światła przed portalem 1,8 → 1,0; teren pod przednim tarasem o ok. 2 study niżej, bo przebijał płyty (`groundtop` w `town_models.py`, siatka w `city_cathedral_01.luau` poprawiona ręcznie). Bez importu.
+- Zostaje: malowane nocne niebo jest w grze prawie czarne (silnik je przyciemnia), potrzebna próba w Studio.

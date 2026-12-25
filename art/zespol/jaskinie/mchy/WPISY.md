@@ -112,3 +112,26 @@ Sekret W21 z QueenAltar (mroźny amulet, `laki.md` 4.5) ma nowy model `amulet` p
   (w grze było #504D3F) i ciemna darń `turf_d` #2C4227: te dwa kolory działają **w całej jaskini**.
 - Liczby: 424 siatki (329 bez `fine`), 58,3 tys. trójkątów, światła do 40 st. **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb` (zmienione `waterfall`, `carpet`).
 - R07, po drugiej ocenie: lampa przy totemach w Omszałej Grocie 1,4 → 1,8 (w pierwszej wersji 2,2), żeby obóz znów był ciepłym punktem sali.
+
+## Piąta poprawka (R08, gałąź `mchy-r08`), tylko sala 2, strona naprzeciw wodospadu
+- **Nowy model `home`** („Stary Kapelusz”): dom goblinów w grzybie 55 st. wysokości: drzwi pod hubą, galeria z drabiną i oświetlonym wejściem, okna, komin,
+  obok mały dom. Stoi na (−126; −42) zamiast filara `rock_column_02`. Lampa domu to dawna miękka lampa tej strony sali (przestawiona, ciepła), świateł jest tyle samo.
+  Kolizja z ręki (`BOXES`), dym z komina (`LIFE`), z tyłu brak ścian patrzących prosto w skałę (`lean_on_rock`).
+- **`wall`** (wszystkie sale): 6 hub zamiast 9, każda wyrasta z korzenia, z grubym rantem (`cap2`, nowa siatka) i świecącym paskiem pod spodem. Mech i paprocie zwrócone do sali.
+- Zdjęty model `shroomlets`; `shrooms`, `rock_hang` i jedna zasłona odsunięte od domu.
+- `CaveShapes.byMap.meadows_cave`: dwie nisze na końcu listy (zatoka domu i wyższy strop przed nią); fixture odświeżony, żyły rudy i miejsca potworów bez zmian.
+- Liczby: 436 siatek (329 bez `fine`), niecałe 60 tys. trójkątów (limit na styk), światła do 40 st. **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb`
+  (nowe `home`, zmienione `wall`, brak `shroomlets`).
+
+### Po krytyku piątej poprawki (sala 2)
+- **`waterfall`**: trzy strumienie wyraźnie różnej szerokości (ok. 1 : 2 : 5), woda w trzech tonach wzdłuż spadku (`water` → nowa siatka `mid` → `run`)
+  z długimi palcami zamiast prostych granic, gładsze brzegi, kilka cienkich nitek. Bez białych skrawków na progach; piana w nierównych kupkach u stóp,
+  smug światła na jeziorze o dwie trzecie mniej i ciemniejszych.
+- **`carpet`** (wszystkie sale): cztery zwarte kępy z jednej, nierównej skóry (najwyżej 0,45 st.) i ok. 30 luźnych kępek zamiast 300. W sali 2 cztery sztuki
+  zamiast pięciu, 58–60 st. od środka; środek wolny.
+- **`home`**: okna mają same pionowe pręty; słupki balustrady stoją obok drzwi balkonu (poręcz ze słupkiem dawała krzyż na świetle);
+  drzwi małego domu bez poprzeczki. Blaszki kapelusza zaczynają się na jego brzegu (była szczelina).
+- **`scouts`** (sale 2 i 4): włócznie leżą skosem na szałasie; stojąc, łączyły się z płytą kamiennej bramy w szubienicę.
+- Oba `rock_hang` zdjęte z sali (odstawały od stropu), `shrooms` przy domu niższe (0,86), nie wchodzą w stożki stropu.
+- Liczby: 428 siatek (324 bez `fine`), 58 274 trójkąty, światła do 40 st. **Do importu od nowa**: `do_importu/cave_pack_moss_01.glb`
+  (zmienione `waterfall`, `carpet`, `home`, `scouts`).

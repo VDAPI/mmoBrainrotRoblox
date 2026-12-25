@@ -22,9 +22,13 @@ x, y, z. Logic/CaveModels turns both into the map.
 import argparse, glob, json, math, os, re, sys
 
 import bpy
+import bmesh  # after bpy, which brings it
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+sys.path.insert(0, os.path.join(ROOT, 'art/zespol/miasto/okna'))
+from odwroc import closed  # noqa: E402
+from sprawdz_belki import judge, pieces  # noqa: E402
 ART = os.path.join(ROOT, 'art/zespol/jaskinie')
 OUT = os.path.join(ART, 'do_importu')
 DATA = os.path.join(ROOT, 'src/shared/Data/CaveModels')
@@ -116,7 +120,7 @@ SOLID = {
     'warren': (r'belki|deski\w*|beczka|metal|ziemia\w*|kamien2|kolo|ruda|drewno|osmol',
                r'rope_bridge|hang_rail|high_rail|roots_|web_|cocoons|cage|boards|track|bones|eggs|mushrooms|frost_chest|bridge_post', 8),
     'moss': (r'rock\w*|stem|bark\w*|stake|hide\w*|drum|bone',
-             r'wall|curtain|stars|carpet|cocoons|web|amulet|shroomlets|lantern|bowls', 8),
+             r'wall|curtain|stars|carpet|cocoons|web|amulet|lantern|bowls', 8),
     'lair': (r'bas\w*|crust|bone\w*|char\w*|plank|iron|burnt|shield',
              r'causeway|gate|hang|fissure|backdrop|litter|ribs|nest|roost|sandfall|scales|shaft|sky|slag|wing', 6),
     'den': (r'rock\w*|moon|bark\w*|plank|canvas|stem',
@@ -134,6 +138,8 @@ SOLID = {
 LOW = {'smugglers': (r'gallery', 10.0), 'den': (r'nest', 7.0)}
 # Boxes by hand: only the beast's skull is solid (it lies askew: three steps), not its ribs and tusks
 BOXES = {
+    # the goblins' house of the Mossy Grotto: the great trunk, the small one, the firewood
+    'cave_moss_home_01': [(-9.5, -9, -1, 10.5, 9.5, 14), (-24, -6.5, -1, -14, 3.5, 13), (15.5, -8, -1, 21.5, -2, 3)],
     # the Crypt: the two wall piers of a rib (the arch over them is out of reach)
     'cave_crypt_rib_02': [(-44.8, -2.8, -1, -39.4, 2.8, 14), (39.4, -2.8, -1, 44.8, 2.8, 14)],
     # the king's shrine: its dais and the block with the shafts; the founder: the upper step, the tomb, four piers
@@ -452,6 +458,7 @@ STILL = {
     'frostpeak_hold': ['GiantsFire'],
 }
 LIFE = {
+    'cave_moss_home_01': [('smoke', 9.5, 0.5, 48, 1)],
     # the Abandoned Mine
     'cave_mine_firepit_01': [('smoke', 0, 0, 7, 1.5)],
     # the Ice Grotto: the shaft stands at the rim of the hole, 57 over the floor
@@ -619,6 +626,37 @@ def mesh_name(name):
     return name[:50]
 
 
+# parts that are looked INTO (a shaft, a hollow, a socket): their walls face inwards on purpose
+INNER = re.compile(r'hole|void|pit|gap|abyss|sky|day|beam|ray|crack|mouth|deep0')
+
+
+def turn_out(ob):
+    """Turns the closed solids of a mesh that came inside out (Roblox draws a mesh from its front only, Blender both
+    sides, so nobody saw it in a render). Open sheets are left: tools/studio/sort_imports.luau draws those both ways."""
+    P = np.array([tuple(x.co) for x in ob.data.vertices])
+    ob.data.calc_loop_triangles()
+    F = np.array([tuple(x.vertices) for x in ob.data.loop_triangles])
+    face_of = {}
+    for x, f in zip(ob.data.loop_triangles, F.tolist()):
+        face_of[tuple(f)] = x.polygon_index
+    wrong = set()
+    for T in pieces(P, F):
+        if closed(P, T) and judge(P, T) < 0 and np.ptp(P[T.ravel()], axis=0).min() >= 0.05:
+            wrong.update(face_of[tuple(f)] for f in T.tolist())
+    if wrong:
+        me = ob.data
+        normal = {(p.index, me.loops[i].vertex_index): -me.corner_normals[i].vector if p.index in wrong
+                  else me.corner_normals[i].vector.copy() for p in me.polygons for i in p.loop_indices}
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.reverse_faces(bm, faces=[bm.faces[i] for i in sorted(wrong)])
+        bm.to_mesh(ob.data)
+        bm.free()
+        me.normals_split_custom_set([normal[p.index, me.loops[i].vertex_index] for p in me.polygons for i in p.loop_indices])
+    return len(wrong)
+
+
 def load(theme):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     models, objects = {}, []
@@ -635,6 +673,10 @@ def load(theme):
             whole, short = ob.name, mesh_name(ob.name)
             ob.name = ob.data.name = short
             assert ob.name == short, f'{path}: two meshes named {short}'
+            if not INNER.search(whole[len(name) + 1:].rsplit('__', 1)[0]):
+                turned = turn_out(ob)
+                if turned:
+                    print(f'  turned right side out: {short}, {turned} faces')
             mw = np.array(ob.matrix_world)
             v = np.array([tuple(x.co) for x in ob.data.vertices])
             v = v @ mw[:3, :3].T + mw[:3, 3]

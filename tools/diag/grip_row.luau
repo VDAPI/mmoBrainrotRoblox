@@ -69,6 +69,7 @@ if not row then
 			local held = WeaponBuild.attach(model, kind, Color3.fromHex("#6FB7FF"), slot, Items.get(id))
 			print(`[grip] {i} {id}: {if held and held:IsA("MeshPart") then held.MeshId else "Part look"}`)
 		end
+		model.Name = tostring(i) -- GetChildren() does not keep the order of PAIRS
 		PreviewRig.prepare(model)
 		model:PivotTo(CFrame.new(AT + Vector3.new(i * 7, 0, 0)))
 		model.Parent = row
@@ -79,7 +80,10 @@ interface(false)
 local middle = AT + Vector3.new((GROUP * 3 - 1) * 7, 0.2, 0)
 camera.CameraType = Enum.CameraType.Scriptable
 camera.CFrame = CFrame.lookAt(middle + Vector3.new(0, 1.2, -13), middle)
-for i, model in row:GetChildren() do
-	model:PivotTo(CFrame.new(AT + Vector3.new(i * 7, 0, 0)) * CFrame.Angles(0, math.rad(YAW), 0))
+for _, model in row:GetChildren() do
+	local i = tonumber(model.Name) :: number
+	-- The other groups stand far behind, out of the picture.
+	local away = if math.ceil(i / 3) == GROUP then 0 else 3000
+	model:PivotTo(CFrame.new(AT + Vector3.new(i * 7, 0, away)) * CFrame.Angles(0, math.rad(YAW), 0))
 end
 print(`[grip] tier {TIER}, group {GROUP}: figures {GROUP * 3 - 2}-{math.min(#PAIRS, GROUP * 3)}`)
