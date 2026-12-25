@@ -1,33 +1,36 @@
-v02 tris=31974 bbox x=-68.1..63.4 y=-61.5..51.4 z=-1.6..27.1 lights=42
-traperzy_brama                 1440  mats 8
-traperzy_brama_swiatlo           24  mats 1
-traperzy_chata                 2608  mats 15
-traperzy_chata_swiatlo           96  mats 1
-traperzy_domek_a               2471  mats 18
-traperzy_domek_a_swiatlo         48  mats 2
-traperzy_domek_b               1996  mats 17
-traperzy_domek_b_swiatlo         48  mats 2
-traperzy_futra                 1384  mats 12
-traperzy_ganek                 2879  mats 22
-traperzy_ganek_swiatlo           48  mats 2
-traperzy_jezioro               2282  mats 17
-traperzy_jezioro_swiatlo         48  mats 1
-traperzy_komin                 1264  mats 4
-traperzy_komin_swiatlo           12  mats 1
-traperzy_lod                   4125  mats 24
-traperzy_lod_swiatlo            208  mats 4
-traperzy_oboz                  4409  mats 28
-traperzy_oboz_swiatlo           236  mats 3
+v03 tris=28407 bbox x=-68.1..63.4 y=-61.5..51.4 z=-1.6..27.1 lights=42
+traperzy_brama                 1375  mats 8
+traperzy_brama_swiatlo           16  mats 1
+traperzy_chata                 2019  mats 15
+traperzy_chata_swiatlo           16  mats 1
+traperzy_domek_a               2484  mats 17
+traperzy_domek_a_swiatlo         12  mats 2
+traperzy_domek_b               1702  mats 17
+traperzy_domek_b_swiatlo         12  mats 2
+traperzy_futra                 1302  mats 12
+traperzy_ganek                 2389  mats 19
+traperzy_ganek_swiatlo           24  mats 2
+traperzy_jezioro               1907  mats 15
+traperzy_jezioro_swiatlo         32  mats 1
+traperzy_komin                 1090  mats 4
+traperzy_komin_swiatlo           10  mats 1
+traperzy_lod                   3116  mats 25
+traperzy_lod_swiatlo            116  mats 4
+traperzy_oboz                  3740  mats 27
+traperzy_oboz_swiatlo           159  mats 3
+traperzy_plot                   516  mats 5
+traperzy_sanie                  392  mats 7
 traperzy_sciezki                138  mats 1
-traperzy_skrzydlo              1480  mats 14
-traperzy_skrzydlo_swiatlo        36  mats 1
-traperzy_sosny                 1884  mats 6
-traperzy_spizarnia              808  mats 11
-traperzy_tyl                   1154  mats 16
-traperzy_tyl_swiatlo             24  mats 2
-traperzy_wieza                  812  mats 9
-traperzy_wieza_swiatlo           12  mats 1
-LIGHT (-25.8, -19.0, 6.4) 160 14
+traperzy_skrzydlo              1200  mats 14
+traperzy_skrzydlo_swiatlo         6  mats 1
+traperzy_slady                  649  mats 3
+traperzy_sosny                 1792  mats 6
+traperzy_spizarnia              693  mats 11
+traperzy_tyl                    836  mats 14
+traperzy_tyl_swiatlo              8  mats 2
+traperzy_wieza                  648  mats 9
+traperzy_wieza_swiatlo            8  mats 1
+LIGHT (-26.4, -19.0, 6.4) 160 14
 LIGHT (-19.7, -19.0, 6.8) 160 14
 LIGHT (-12.3, -19.0, 6.8) 160 14
 LIGHT (-3.0, -19.0, 6.4) 160 14
@@ -61,10 +64,10 @@ LIGHT (31.5, -20.5, 9.1) 264 18
 LIGHT (-21.3, -6.3, 4.3) 194 18
 LIGHT (-8.7, -6.3, 4.3) 194 18
 LIGHT (-50.7, -6.7, 16.4) 259 22
-LIGHT (-22.6, 7.7, 5.3) 180 14
 LIGHT (2.0, 18.4, 2.2) 520 14
 LIGHT (19.3, 6.7, 5.3) 180 14
 LIGHT (37.9, 25.7, 2.3) 153 14
+LIGHT (-34.8, 10.3, 5.3) 180 14
 LIGHT (-9.4, 38.0, 3.1) 153 16
 LIGHT (-17.4, 30.0, 3.1) 153 16
 LIGHT (-9.0, 20.0, 3.1) 153 16
@@ -88,5 +91,5 @@ SMOKE (3.1, -28.0, 24.7)
 SMOKE (-36.4, -29.7, 16.0)
 SMOKE (29.9, -30.1, 17.6)
 SMOKE (44.9, -15.8, 17.6)
-SMOKE (-19.8, 6.3, 9.9)
 SMOKE (20.7, 3.9, 9.9)
+SMOKE (-34.2, 7.3, 9.9)

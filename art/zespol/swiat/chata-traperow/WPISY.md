@@ -1,3 +1,18 @@
+# Wpisy do plików wspólnych: swiat.chata-traperow v03 (2026-12-25)
+
+## Co się zmieniło (krytyk v02: 85)
+- **Rakiety śnieżne** (oparte o słupy wyglądały jak trumny): jasna rama w kształcie łezki, otwarta siatka z rzemienia, wiązanie,
+  długi ogon; mniejsze, parami obok siebie na ścianach (chata od jeziora, chata A z przodu i od drogi), nieskrzyżowane.
+- **Ślady yeti** (`raid`): wielkie odciski stóp przez lód do stojaka z rybami i przez rozerwany tylny płot z lasu; słup bramy
+  z czterema bruzdami pazurów, drugi złamany; sanie przełamane na pół przy drodze; odcisk stopy narysowany na tablicy ogłoszeń.
+- **Zachodni domek wędkarski** odsunięty od przerębla w bok: (−35, 10), obrót −0,62 (`HUT`), widok z jeziora na chatę wolny.
+  Przeręble i stołki bez zmian.
+- `cull`: wycięte ścianki, których nie widać z żadnej strony (−5 307 trójkątów). Razem 28 407 trójkątów, 44 siatki.
+- Strony ścianek: `strony/strony.py` nie znalazł w v02 ani w v03 żadnej na lewej stronie.
+- Kolizje nowego domku, płotu, słupów i sań w `trapper_collision`; nowy kolor `slad` #7E95BC (Snow).
+
+---- v02 (historia) ----
+
 # Wpisy do plików wspólnych: swiat.chata-traperow v02 (2026-12-25)
 
 ## Co się zmieniło (krytyk v01: 78)

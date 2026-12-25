@@ -413,11 +413,11 @@ Potem tools/studio/sort_imports.luau w Command Bar: przeniesie model (po znaczni
 ReplicatedStorage.Assets.Kit.world. Zapisać miejsce. Bez pliku zostają dawne norki (Warren_3, Warren_5) i kosz pasterza (PastureBasket).
 
 ----------------------------------------------------------------------------------------------------
-CO WGRAĆ (2026-12-23, po ocenie właściciela: Ropuszy Mokradeł)
+CO WGRAĆ (2026-12-23, po ocenie właściciela: Ropusze Mokradło)
 
 Import 3D w Studio:
   world_toad_mire_01.glb
-      Ropuszy Mokradeł (za Żabim Oczkiem, Szepczące Łąki): staw podkową wokół wyspy ropuch, pusty pień
+      Ropusze Mokradło (za Żabim Oczkiem, Szepczące Łąki): staw podkową wokół wyspy ropuch, pusty pień
       z salą Króla Ropuch, liście do skakania, kładka, wierzby, wielkie muchomory przy wejściu
 
 Potem tools/studio/sort_imports.luau w Command Bar: przeniesie model (po znaczniku <nazwa>__ref) do
@@ -750,3 +750,27 @@ Import 3D w Studio (podmienia dawny model o tej samej nazwie; bez dzielenia i be
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren są już z v02, więc kod i plik
 wchodzą razem. Trzy ozdoby z zestawu (stojak, sople, drogowskaz) znikają.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25, Obóz Traperów v03 i niska trawa w obozach potworów: 9 modeli, każdy zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+
+Razem z kodem:
+  world_trapper_camp_01.glb        Obóz Traperów v03 (zastępuje v02 z listy wyżej, v02 już nie wgrywać): rakiety śnieżne z siatką, wiszące
+                                   parami na ścianach, ślady yeti na lodzie i przy rozerwanym płocie, słup ze śladami pazurów, złamane
+                                   sanie, zachodni domek wędkarski odsunięty; 28 407 trójkątów, 44 siatki (największa 3 344)
+
+Niższa trawa, trzciny i paprocie, żeby nie zasłaniały potworów. Zmieniły się tylko wysokości roślin: nazwy, materiały,
+trójkąty i kolizje są te same, więc kod na to nie czeka, a pliki można wgrywać po kilka, od góry listy:
+  world_salamander_springs_01.glb  Równiny Salamander: trzciny
+  world_wolf_den_01.glb            Wilcze Legowisko: trawa i kwiaty
+  world_toad_mire_01.glb           Ropusze Mokradło: trawa (wysokie trzciny na brzegu bagna zostają)
+  world_rabbit_glade_01.glb        Polana Królików: kwiaty, koniczyna, trawa
+  world_old_oakwood_01.glb         Dębowy Las: paprocie, dzwonki, trawa, krzaki przy potworach
+  world_cave_cliff_01.glb          Wilcza Nora: sucha trawa
+  world_bear_ravine_01.glb         Niedźwiedzi Jar: trawa i paprocie
+  world_old_quarry_01.glb          Stare Wyrobisko: trawa
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Model, który jeszcze nie był wgrany (jest na liście wyżej
+w tym pliku), wgrywa się raz: w folderze leży już wersja poprawiona.
