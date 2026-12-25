@@ -28,7 +28,7 @@ CathedralGarden.BUSHES = table.freeze({
 	{ "topiaryDouble", 17, 19.5, 0.9 },
 }) :: { any }
 -- { from, to, z, step } of a bed of flowers: before the bushes, and behind the upper hedge
-CathedralGarden.FLOWERS = table.freeze({ { 19, 35, 31.6, 1.7 }, { 20, 35, 25, 1.7 }, { 20, 35, 22.8, 1.7 } })
+CathedralGarden.FLOWERS = table.freeze({ { 19, 35, 31.6, 2.2 }, { 20, 35, 24, 2.2 } })
 
 local FLOWER = { c = "#6E8A3E", m = "LeafyGrass", lod = "detail", col = false }
 local MODULE = 8 -- a hedge's model
@@ -62,8 +62,8 @@ function CathedralGarden.all(_city: any, ground: Ground): { Build }
 			for d = row[1], row[2], row[4] do
 				local x, z = CathedralGarden.AXIS + side * d, row[3]
 				local y = ground(x, z)
-				bp:beginKit("under:wildflowers", x - CathedralGarden.AXIS, y, z, 0.8, "detail")
-				bp:add("ball", 1.4, 0.8, 1.4, x - CathedralGarden.AXIS, y + 0.3, z, 0, 0, 0, FLOWER)
+				bp:beginKit("under:wildflowers", x - CathedralGarden.AXIS, y, z, 1.35, "detail")
+				bp:add("ball", 2, 1.1, 2, x - CathedralGarden.AXIS, y + 0.45, z, 0, 0, 0, FLOWER)
 				bp:endKit()
 			end
 		end
