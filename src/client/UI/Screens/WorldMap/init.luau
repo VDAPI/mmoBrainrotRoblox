@@ -78,6 +78,7 @@ local UiArtState = require(script.Parent.Parent.UiArtState)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldMapView = require(ReplicatedStorage.Shared.Logic.WorldMapView)
+local WorldRegions = require(ReplicatedStorage.Shared.Logic.WorldRegions)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -283,7 +284,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		if icon.kind == "node" then
 			return { kind = "node", id = icon.id, extra = { map = mapOf, x = icon.x, z = icon.z } }
 		elseif icon.kind == "exp" then
-			return { kind = "area", id = icon.id, extra = { map = mapOf } }
+			return { kind = "area", id = icon.id, extra = { map = icon.mapId or mapOf } }
 		elseif icon.kind == "room" then
 			return { kind = "cave", id = mapOf } -- audit 2026-12-15: a cave room opens the cave's card
 		end
@@ -742,8 +743,12 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end
 		local x, z = MapSketch.fromPixel(current.sketch, current.scale, pixel)
 		local map = Maps.get(current.mapId)
-		if not map or math.abs(x) > map.size.x / 2 or math.abs(z) > map.size.z / 2 then
+		if not map then
 			return
+		end
+		local outside = math.abs(x) > map.size.x / 2 or math.abs(z) > map.size.z / 2
+		if outside and not WorldRegions.belongs(map.id, map.offset.x + x, map.offset.z + z) then
+			return -- (2026-12-25: a land of the map, Data/Lands, is its ground too)
 		end
 		local zm = zoom()
 		local half = viewSize() / (2 * zm)

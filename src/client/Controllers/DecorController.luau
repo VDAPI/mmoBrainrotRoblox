@@ -35,6 +35,8 @@ local CaveTerrain = require(ReplicatedStorage.Shared.Logic.CaveTerrain)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Config = require(ReplicatedStorage.Shared.Config)
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
+local Lands = require(ReplicatedStorage.Shared.Data.Lands)
+local LandTerrain = require(ReplicatedStorage.Shared.Logic.LandTerrain)
 local LowCover = require(ReplicatedStorage.Shared.Logic.LowCover)
 local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
@@ -1039,6 +1041,17 @@ local function nearWater(lakes: { any }?, x: number, z: number): boolean
 	return false
 end
 
+-- 2026-12-25: the ground of the map's land (Data/Lands) under a map-relative point with the point land-relative, nil on
+-- the map's own square.
+local function landAt(map: Maps.MapDef, x: number, z: number): (LandTerrain.Land?, number, number)
+	local wx, wz = map.offset.x + x, map.offset.z + z
+	local land = Lands.at(wx, wz)
+	if not land or land.map ~= map.id then
+		return nil, 0, 0
+	end
+	return LandTerrain.get(land.id), wx - land.x, wz - land.z
+end
+
 -- Decoration theme at a point (S26): the `decor` of the area under the point shifted by up to THEME_JITTER studs,
 -- else (outside every area) the Meadows' surface theme, else nil (the map's biome).
 local function themeAt(map: Maps.MapDef, areas: any, x: number, z: number, rng: Random): string?
@@ -1048,6 +1061,14 @@ local function themeAt(map: Maps.MapDef, areas: any, x: number, z: number, rng: 
 	local jx = x + (rng:NextNumber() - 0.5) * 2 * THEME_JITTER
 	local jz = z + (rng:NextNumber() - 0.5) * 2 * THEME_JITTER
 	local area = Areas.areaAt(map.id, jx, jz)
+	if area and area.land then
+		return area.decor
+	end
+	local ground, lx, lz = landAt(map, x, z)
+	if ground then
+		local theme = ground.T.themeAt(lx, lz)
+		return if THEMES[theme] then theme elseif theme == "woods" or theme == "copse" then "forest" else "meadow"
+	end
 	if area and area.decor then
 		-- the toad mire is a marsh only around the water; its drier edges look like a meadow
 		if area.decor == "marsh" and map.id == "meadows" and MeadowsTerrain.marshWeight(x, z) < 0.35 then
@@ -1070,6 +1091,11 @@ end
 
 -- Shore of a stream, a lake or a marsh pool on the Meadows (from the height function); other maps: lake circles.
 local function shore(map: Maps.MapDef, areas: any, x: number, z: number): boolean
+	local ground, lx, lz = landAt(map, x, z)
+	if ground then
+		local sd, ld = ground.T.streamDistance(lx, lz), ground.T.lakeDistance(lx, lz)
+		return (sd > -0.5 and sd < 5) or (ld > -1.5 and ld < 6)
+	end
 	if map.id == "meadows" then
 		local sd = MeadowsTerrain.streamDistance(x, z)
 		local ld = MeadowsTerrain.lakeDistance(x, z)
@@ -1171,12 +1197,13 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 			end
 			key = underKey(key)
 		end
-		local low = LowCover.at(map.id, x, z)
+		local land, lx, lz = landAt(map, x, z)
+		local low = if land then LowCover.at(land.land.id, lx, lz) else LowCover.at(map.id, x, z)
 		if low then
 			key = lowKey(key)
 		end
 		local template = T[key]
-		if math.abs(x) > map.size.x / 2 - 4 or math.abs(z) > map.size.z / 2 - 4 then
+		if not land and (math.abs(x) > map.size.x / 2 - 4 or math.abs(z) > map.size.z / 2 - 4) then
 			continue
 		end
 		if nearPortal(portals, x, z) then
@@ -1189,7 +1216,7 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 			if template.water and not shore(map, areas, x, z) then
 				continue
 			end
-			if AreaSpawns.nearRoad(areas.roads, x, z, 1) then
+			if AreaSpawns.nearRoad(Areas.groundAt(areas, x, z).roads, x, z, 1) then
 				continue
 			end
 		elseif template.water then
