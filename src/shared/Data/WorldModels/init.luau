@@ -1095,28 +1095,12 @@ table.insert(PLACEMENTS, {
 	at = { x = 500, z = 434 }, -- Data/Areas/coast sites.lighthouse: the middle of the cape's table
 	rot = 12, -- the land end (Blender -Y) north to the cape path's end, the tower and the tip south over the sea
 	ground = { y = 12 }, -- the terrain's rock table (Data/Terrain/coast: the cape's plateau)
-	-- the table's north-east corner under the model's own grass, which has no collision; and
-	-- the sea bed raised to the feet of the three stacks off the tip, which end 1-3 under the water (audit 2026-12-23)
+	-- the sea bed raised to the feet of the three stacks off the tip (audit 2026-12-23); v02 (2026-12-25): the model has no
+	-- turf of its own, the plateau is this terrain (Geo.relief), so no pads over its edges any more
 	pads = {
-		{ x = 27, y = -50, rIn = 6.5, rOut = 7.5, h = -0.1, material = "Grass" },
 		{ x = 24, y = 72, rIn = 5, rOut = 13, h = -14, material = "Rock" },
 		{ x = -22, y = 66, rIn = 5, rOut = 13, h = -14, material = "Rock" },
 		{ x = 32, y = 62, rIn = 5, rOut = 13, h = -15, material = "Rock" },
-		-- the cape's grass over the straight edge of the model's own turf at the way in, and the trodden earth over two
-		-- places where pieces of the model's path lie level with each other
-		{ x = -52, y = -61, rIn = 4, rOut = 9, h = 0.15, material = "Grass", over = true },
-		{ x = -44, y = -62, rIn = 5, rOut = 10, h = 0.15, material = "Grass", over = true },
-		{ x = -36, y = -62, rIn = 5, rOut = 9, h = 0.15, material = "Grass", over = true },
-		{ x = -28, y = -62, rIn = 5, rOut = 10, h = 0.15, material = "Grass", over = true },
-		{ x = -20, y = -62, rIn = 5, rOut = 9, h = 0.15, material = "Grass", over = true },
-		{ x = -12, y = -61, rIn = 4, rOut = 8, h = 0.15, material = "Grass", over = true },
-		{ x = -4.5, y = -57.5, rIn = 2.5, rOut = 4.5, h = 0.15, material = "Grass", over = true },
-		{ x = 4.5, y = -57, rIn = 2, rOut = 4, h = 0.15, material = "Ground", over = true },
-		{ x = 13, y = -62, rIn = 4, rOut = 7, h = 0.15, material = "Grass", over = true },
-		{ x = 20.5, y = -60, rIn = 3, rOut = 6, h = 0.15, material = "Grass", over = true },
-		{ x = 28, y = -60, rIn = 3, rOut = 6, h = 0.15, material = "Grass", over = true },
-		{ x = -4, y = -25, rIn = 3.5, rOut = 7, h = 0.12, material = "Ground", over = true },
-		{ x = 2, y = -45, rIn = 3.5, rOut = 7, h = 0.12, material = "Ground", over = true },
 	},
 	clear = 100,
 	persistent = false,

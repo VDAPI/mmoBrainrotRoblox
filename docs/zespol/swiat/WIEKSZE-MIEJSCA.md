@@ -205,14 +205,16 @@ Kolumny (w studach kwadratowych): `rowno` podłoga modelu na równi z terenem (m
   `sink` (−0,06…−0,2) podnosi model ponad ziemię.
 - **`relief`** (`tools/kit/world_models.py`): teren 0,35 pod własnym gruntem modelu zamiast dziesiątek padów. `skirt` ciągnie
   ziemię poza krawędź arkusza, `cap` ogranicza wysokość (skarpy), `bed` głębokość (stawy). Opis: `ground_relief`.
+- **`relief` z `art`** (2026-12-25, `latarnia-cypla`): model bez własnej murawy; wysokości daje `gz(x, y)` jego `build.py`, tylko tam, gdzie
+  `has_ground(x, y)`. Trawa terenu dochodzi wtedy do ścian i skał, bez szwu.
 - **`over = true`** w padzie: rysowany po reliefie i tylko tam, gdzie jest wyższy (wydma na piasku modelu, trawa na krawędzi).
 - **`water`** w dziurze (`holes`): dziura napełniona wodą do tej wysokości nad podstawą (niecka pod wodospadem niedźwiedzi).
 - Przy drodze przejścia (`walk`) pad nie może podnieść ziemi: robią to `levels` w `Data/Terrain/Passes` (brzegi brodu).
 
 ## Ozdoby siedzib (2026-12-24)
 
-Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 26 siedzib
-i łąka za Bramą Kupiecką, 83 elementy (farma na Łąkach, Serce Puszczy i Nawiedzone Ruiny mają własne). Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
+Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 24 siedziby
+i łąka za Bramą Kupiecką, 80 elementów (farma na Łąkach, Serce Puszczy, Nawiedzone Ruiny i Latarnia na Cyplu mają własne). Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
 
 - Punkt `at` jest w studach świata w układzie miejsca (ten sam, który drukuje `world_audit dump=`), bez względu na jego `scale`.
   Elementy jadą i obracają się razem z miejscem, stoją w swoim rozmiarze, wczytują się i znikają jak reszta (`persistent = false`).

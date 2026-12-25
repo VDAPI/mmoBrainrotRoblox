@@ -1614,6 +1614,19 @@ def top_at(trees, x, y, under=200.0):
     return best
 
 
+def art_relief(opts, step):
+    """2026-12-25: a model without a ground mesh of its own: the heights are its build.py's gz(x, y) where has_ground(x, y),
+    a hand higher by RELIEF_UNDER (Logic/WorldModels), so the drawn terrain lies at them: grass grows right up to the walls."""
+    ns = art_namespace(opts['art'])
+    xs, ys = [p[0] for p in ns['OUTLINE']], [p[1] for p in ns['OUTLINE']]
+    x0, y0 = math.floor(min(xs) / step) * step, math.floor(min(ys) / step - 3) * step
+    nx, ny = math.ceil((max(xs) - x0) / step) + 1, math.ceil((max(ys) - y0) / step) + 1
+    rows = [[round(ns['gz'](x0 + i * step, y0 + j * step) + 0.35, 2) if ns['has_ground'](x0 + i * step, y0 + j * step) else None
+             for i in range(nx)] for j in range(ny)]
+    print('RELIEF', nx, 'x', ny)
+    return {'x': x0, 'y': y0, 'step': step, 'nx': nx, 'rows': rows}
+
+
 def ground_relief(objs, opts):
     """The heights of the ground meshes `names` on a grid of `step` (4, a terrain voxel): Geo.relief. `least`: under it
     the mesh is its own skirt, no ground; `cap` (x, y -> height or None): the ground no higher there. `even` (2026-12-24):
@@ -1622,6 +1635,8 @@ def ground_relief(objs, opts):
     points past the mesh's edge the ground stays at it, a little over: grass laps over the edge, no dark lip.
     2026-12-24: at the end the grid is let down where the ground between its points would come through the mesh."""
     step = opts.get('step', 4.0)
+    if opts.get('art'):
+        return art_relief(opts, step)
     trees = ray_trees(objs, opts['names'])
     x0 = math.ceil(min(t[1][0] for t in trees) / step) * step
     x1 = math.floor(max(t[1][1] for t in trees) / step) * step
@@ -3293,72 +3308,112 @@ R11_MAT = {
 R11_MAT = dict(R10_MAT, **R11_MAT)  # the trappers' furs and pines, the crags' basalt
 
 
-def outline_rows(inside, y0, y1, x0, x1, step, z):
-    """Boxes over a plateau's top, one per row of `step` studs (y0 .. y1): each from its row's westmost to its
-    eastmost point inside the outline (sampled every half stud at the row's middle), over the heights `z`."""
-    out = []
-    y = y0
-    while y < y1 - 0.01:
-        ye = min(y1, y + step)
-        ym = (y + ye) / 2
-        xs = [x0 + 0.5 * k for k in range(int((x1 - x0) / 0.5) + 1) if inside(x0 + 0.5 * k, ym)]
-        if xs:
-            out.append(box((round(min(xs) - 0.25, 2), round(max(xs) + 0.25, 2)), (round(y, 2), round(ye, 2)), z))
-        y = ye
-    return out
-
-
 def polyline_boxes(pts, half, z):
     return [seg_box(a, b_, half, z) for a, b_ in zip(pts, pts[1:])]
 
 
+# the brightest of the lanterns (build.py prints them all): the door's two, the stairs' head and foot, the yard gate, the
+# cottage's door and workshop, the oil store, two of the path's bollards, the sea stairs' landings and the jetty's head
+LIGHTHOUSE_LAMPS = [((4.0, 24.4, 12.4), 18), ((-0.75, 9.0, 4.9), 14), ((8.75, 9.0, 4.9), 14), ((-13.4, -14.5, 5.0), 16), ((-21.6, -9.0, 3.2), 13),
+                    ((-13.6, -4.0, 4.4), 14), ((20.0, 2.7, 3.2), 14), ((-6.2, -38.0, 3.0), 14), ((7.4, -28.4, 3.0), 14),
+                    ((42.2, -29.0, 1.6), 14), ((43.7, -16.5, -2.4), 14), ((70.3, 1.9, -5.7), 14)]
+
+
 def lighthouse_collision(objs, spec):
-    """The cape by WPISY (latarnia-cypla/build.py OUTLINE, TX/TY/TZ, STAIRS, YARD): the plateau's top as rows of boxes
-    (the terrain's plateau under it may be cut by the sea's shore), the knoll's terrace (+4) with its parapet open at
-    the stairs and the ramp up them, the tower and the oil store, the cottage with its woodshed, the yard's dry stone
-    walls and gate pillars (the yard's gear by clusters), the fences along the cliffs (low), the pines' trunks and the
-    plateau's outcrops; the sea stairs as ramps along their flights with the landings, the shelf at the waterline,
-    the jetty's deck and the boat, the three sea stacks."""
+    """The cape by WPISY (latarnia-cypla/build.py v02: OUTLINE, RIM, TX/TY/TZ, TR, ST_*, BAL, STAIRS, YARD ...). The
+    plateau is the game's own ground (the relief), so only what stands on it: the rocky rim's lip along the sea with the
+    rock behind it (the terrain falls away there), the knoll's terrace with its parapet and the ramp up its stairs, the
+    drum with the outer stair as ramps up to the balcony and its parapet, the shaft, the bell's arch; the cottage with
+    its woodshed and workshop, the yard's walls, gate pillars, boat and gear, the oil store, the whale-jaw gate's feet,
+    the bollards, the fences (low), pines and outcrops; the sea stairs, the shelf, the jetty and the stacks as in v01."""
     ns = art_namespace(spec['art_build'])
-    TX, TY, TZ = ns['TX'], ns['TY'], ns['TZ']
-    # (the land end's north-east corner too, to x 42: the terrain falls away under its grass, players fell through)
-    out = outline_rows(ns["inside"], -59.0, 58.0, -56.0, 46.0, 3.0, (-8.0, 0.0))
-    # and the turf shelf past the west edge: visible grass outside the outline
-    out.append(box((-38.2, -29.0), (25.5, 31.0), (-8.0, 0.0)))
-    # the knoll's terrace and its parapet (gap for the stairs at -Y), the stairs' ramp, the tower, the oil store
-    out.append(cyl((TX, TY), 16.0, (-2.0, TZ)))
-    out += ring_boxes((TX, TY), 15.1, 28, (TZ - 0.3, TZ + 2.2), 0.5,
-                      lambda a: abs(((a + 90.0 + 180.0) % 360.0) - 180.0) < 14.0)
-    out.append(ramp((TX - 3.2, TX + 3.2), (14.2, TY - 15.4), (0.0, TZ), -1.0))
-    out.append(cyl((TX, TY), 8.0, (TZ - 0.5, 78.0)))
-    a = math.pi + 0.35
-    out.append(rotated_box(round(TX + 9.25 * math.cos(a), 2), round(TY + 9.25 * math.sin(a), 2), 3.4, 3.6,
-                           (TZ - 0.3, TZ + 6.9), round(math.degrees(a), 1)))
-    for p in ((14.2, -2.4), (14.6, 2.6)):  # the oil casks by the store
-        q = (TX + p[0] * math.cos(a) - p[1] * math.sin(a), TY + p[0] * math.sin(a) + p[1] * math.cos(a))
-        out.append(cyl((round(q[0], 2), round(q[1], 2)), 1.0, (TZ, TZ + 1.8)))
-    out.append(rotated_box(TX - 10.0, TY + 3.0, 1.6, 1.4, (TZ, TZ + 5.0), 0.0))  # the fog bell's posts and roof
-    # the cottage (17 x 10.5) with the woodshed on its west gable, turned 0.08
-    CX, CY, CRZ = ns['CX'], ns['CY'], ns['CRZ']
-    c, s_ = math.cos(CRZ), math.sin(CRZ)
-    out.append(rotated_box(round(CX - 2.9 * c, 2), round(CY - 2.9 * s_, 2), 11.8, 5.65, (0.0, 16.0),
-                           round(math.degrees(CRZ), 1)))
-    # the yard's dry stone walls (2 high), the gate pillars (the gate stands open between them)
-    out += polyline_boxes(ns['YARD'], 0.6, (0.0, 2.0))
-    out += polyline_boxes([(-12.5, -12.2), (-12.5, -8.0)], 0.6, (0.0, 2.0))
-    for yy in (-16.5, -12.2):
-        out.append(box((-13.6, -11.4), (yy - 1.1, yy + 1.1), (0.0, 3.4)))
-    out += cluster_boxes(objs, {'names': ['latarnia_podworze'], 'gap': 0.4, 'min': 1.6, 'minh': 0.8, 'top': 4,
-                                'region': lambda x, y: -38.6 < x < -14.0 and -24.4 < y < -10.6})
-    # the fences along the cliffs (low: a step over the rails is no way down)
-    for run in ([(18, -52), (27, -50), (38, -46), (36, -38), (32, -28.5)], [(31.5, -24.5), (29.5, -16), (31, -6),
-                                                                          (27.5, 5)], [(-46, 12), (-38, 21), (-30, 27), (-23, 33)]):
-        out += polyline_boxes(run, 0.3, (0.0, 3.0))
+    gz, rim, line = ns['gz'], [], ns['rim_line']()
+    TX, TY, TZ, TR = ns['TX'], ns['TY'], ns['TZ'], ns['TR']
+    out = []
+    for (p, n, lip, e), (q, m, lip2, e2) in zip(line, line[1:]):
+        if min(e, e2) < 0.3:
+            continue
+        a, b_ = (p.x - n.x * 2.6, p.y - n.y * 2.6), (q.x - m.x * 2.6, q.y - m.y * 2.6)
+        rim.append(seg_box(a, b_, 2.6, (-9.0, round(min(lip, lip2) - 0.1, 2))))
+    out += rim
+    out.append(cyl((TX, TY), TR + 1.2, (-2.0, TZ)))
+    out += ring_boxes((TX, TY), TR, 34, (TZ - 0.3, TZ + 2.5), 0.7, lambda a: abs(((a + 90.0 + 180.0) % 360.0) - 180.0) < 15.0)
+    ys, ye = ns['STAIR_Y']
+    zb = gz(TX, ys)
+    out.append(ramp((TX - 4.0, TX + 4.0), (ys - 0.4, ye), (round(zb, 2), TZ), -1.0))
+    for s in (-1, 1):       # the stairs' cheek walls by their three steps
+        for k in range(3):
+            y0, y1 = ys - 0.7 + (ye - ys + 0.9) * k / 3, ys - 0.7 + (ye - ys + 0.9) * (k + 1) / 3
+            xs = sorted((TX + s * 4.0, TX + s * 5.6))
+            out.append(box((round(xs[0], 2), round(xs[1], 2)), (round(y0, 2), round(y1, 2)), (-1.0, round(zb + (TZ - zb) * (k + 1) / 3 + 1.5, 2))))
+    # the drum, its outer stair (a ramp per eighth), the balcony with its parapet, the shaft
+    bal = TZ + ns['BAL']
+    out.append(cyl((TX, TY), 9.3, (TZ - 0.5, bal)))
+    a0, a1, r0, r1 = ns['ST_A0'], ns['ST_A1'], ns['ST_R0'], ns['ST_R1']
+    nf, rm = 14, (r0 + r1) / 2 + 0.25
+    for k in range(nf):
+        b0, b1 = a0 + (a1 - a0) * k / nf, a0 + (a1 - a0) * (k + 1) / nf
+        ext = 0.05
+        p0 = (TX + rm * math.cos(b0 - ext), TY + rm * math.sin(b0 - ext), TZ + ns['BAL'] * k / nf)
+        p1 = (TX + rm * math.cos(b1 + ext), TY + rm * math.sin(b1 + ext), TZ + ns['BAL'] * (k + 1) / nf)
+        out.append(flight(p0, p1, 3.9))
+    b0, b1, nb = a1, a0 + 2 * math.pi + math.radians(118), 12
+    for k in range(nb):
+        am = b0 + (b1 - b0) * (k + 0.5) / nb
+        half = r1 * (b1 - b0) / nb / 2 + 0.1
+        out.append(rotated_box(round(TX + 9.6 * math.cos(am), 2), round(TY + 9.6 * math.sin(am), 2), 2.8, round(half, 2), (bal - 1.0, bal), round(math.degrees(am), 1)))
+        if k:
+            out.append(rotated_box(round(TX + (r1 - 0.45) * math.cos(am), 2), round(TY + (r1 - 0.45) * math.sin(am), 2), 0.5, round(half, 2), (bal - 0.3, bal + 2.4), round(math.degrees(am), 1)))
+    out.append(cyl((TX, TY), 7.3, (bal - 1.0, TZ + 78.0)))
+    out.append(rotated_box(TX + 11.6, TY - 11.6, 4.4, 1.5, (TZ, TZ + 9.0), 0.0))   # the bell's arch
+    # the cottage (17 x 10.5) with the woodshed on its west gable, turned 0.08; the workshop's bench and posts
+    f = (ns['CX'], ns['CY'], ns['CRZ'])
+    out.append(frame_box(f, (-14.0, 8.6), (-5.6, 5.6), (-0.5, 17.0)))
+    out.append(frame_box(f, (-2.8, 2.0), (-7.0, -5.2), (-0.5, 0.8)))
+    out.append(frame_box(f, (8.6, 11.1), (-4.2, 3.6), (0.0, 4.6)))
+    out.append(frame_box(f, (8.6, 14.3), (-5.4, 5.0), (5.4, 6.8)))
+    for y in (-4.6, 4.2):
+        out.append(frame_box(f, (13.0, 13.8), (y - 0.4, y + 0.4), (0.0, 5.4)))
+    # the yard: walls (2 high), gate pillars, the boat on its trestles, the tar pot, the block, kale, barrel, pots, net
+    out += polyline_boxes(ns['YARD'], 0.65, (-0.5, 2.2))
+    out += polyline_boxes(ns['YARD2'], 0.65, (-0.5, 2.2))
+    for yy in (ns['YARD'][0][1], ns['YARD2'][0][1]):
+        out.append(box((-14.6, -12.2), (yy - 1.2, yy + 1.2), (-0.5, 3.8)))
+    out.append(rotated_box(-31.0, -17.6, 5.2, 1.9, (0.0, 3.3), 6.9))
+    out += [cyl((-24.2, -21.6), 1.1, (0.0, 1.4)), cyl((-18.2, -20.6), 1.0, (0.0, 1.4)), cyl((-34.6, -9.4), 1.1, (0.0, 2.0))]
+    out.append(box((-37.8, -32.6), (-16.1, -10.3), (0.0, 0.5)))
+    z = gz(-17.0, -28.0)
+    out.append(box((-21.0, -15.2), (-29.2, -26.9), (round(z - 0.5, 2), round(z + 1.6, 2))))
+    z = gz(-23.5, -36.5)
+    out.append(rotated_box(-23.5, -36.5, 4.9, 1.3, (round(z - 0.5, 2), round(z + 4.8, 2)), round(math.degrees(math.pi - 0.42), 1)))
+    z = gz(-30.2, -35.2)
+    out.append(cyl((-30.2, -35.2), 1.2, (round(z - 0.5, 2), round(z + 1.9, 2))))
+    # the oil store, its casks, the lamp's stone, the handcart
+    ox, oy = ns['OIL']
+    z = gz(ox, oy)
+    out.append(box((ox - 4.7, ox + 4.7), (oy - 4.2, oy + 4.2), (round(z - 1.0, 2), round(z + 6.4, 2))))
+    out.append(box((round(ox - 1.5, 2), round(ox + 2.9, 2)), (oy - 7.2, oy - 4.2), (round(z - 0.5, 2), round(z + 3.6, 2))))
+    z = gz(20.0, -19.0)
+    out.append(rotated_box(20.0, -19.0, 2.0, 1.5, (round(z, 2), round(z + 3.3, 2)), 43.0))
+    # the whale-jaw gate's feet, the kerbs of the way in, the bollards
+    for s in (-1, 1):
+        x = ns['ROAD_X'] + s * 8.0
+        z = gz(x, -46.5)
+        out.append(cyl((round(x, 2), -46.5), 1.9, (round(z - 0.5, 2), round(z + 1.1, 2))))
+        out.append(cyl((round(x, 2), -46.5), 1.2, (round(z - 0.5, 2), round(z + 8.0, 2))))
+    for (x, y) in ns['BOLLARDS']:
+        z = gz(x, y)
+        out.append(cyl((x, y), 0.9, (round(z - 0.5, 2), round(z + 3.2, 2))))
+    for run in ns['FENCES']:
+        for a, b_ in zip(run, run[1:]):
+            zs = [gz(*a), gz(*b_)]
+            out.append(seg_box(a, b_, 0.3, (round(min(zs) - 1.0, 2), round(max(zs) + 2.9, 2))))
     for (x, y, h, _) in ns['PINES']:
-        out.append(cyl((x, y), round(0.85 * h / 18.0 + 0.1, 2), (0.0, round(h * 0.5, 1))))
-    for (x, y, s) in ((-6, -46, 3.4), (16, -30, 2.6), (-44, -46, 4.2), (14, 22, 3.0), (-16, 20, 2.6), (24, -8, 2.2),
-                      (-48, -26, 3.0)):
-        out.append(cyl((x, y), round(s * 1.05, 2), (0.0, round(s * 0.8 + 0.2, 1))))
+        z = gz(x, y)
+        out.append(cyl((x, y), round(0.85 * h / 18.0 + 0.1, 2), (round(z - 0.5, 2), round(z + h * 0.5, 1))))
+    for (x, y, s) in ns['OUTCROPS']:
+        z = gz(x, y)
+        out.append(cyl((x, y), round(s * 1.05, 2), (round(z - 0.5, 2), round(z + s * 0.8, 1))))
     # the sea stairs: ramps along the flights, the landings, the shelf at the waterline (WPISY)
     st = ns['STAIRS']
     for a_, b_ in zip(st, st[1:]):
@@ -3374,7 +3429,7 @@ def lighthouse_collision(objs, spec):
     zd = lz + 0.05
     out.append(box((49.0, 71.0), (-2.3, 2.3), (round(zd - 1.0, 2), round(zd, 2))))
     out.append(box((57.0, 65.0), (-6.0, -3.2), (-15.0, -11.9)))
-    out += [cyl((24.0, 72.0), 5.0, (-16.0, 8.0)), cyl((-22.0, 66.0), 3.6, (-16.0, 0.0)), cyl((32.0, 62.0), 2.6, (-16.0, -6.0))]
+    out += [cyl((24.0, 72.0), 5.0, (-16.0, 4.0)), cyl((-22.0, 66.0), 3.8, (-16.0, -3.6)), cyl((32.0, 62.0), 3.0, (-16.0, -8.6))]
     return out
 
 
@@ -3562,17 +3617,18 @@ R11 = {
     # boat, the sea stacks off the tip. The origin is the plateau's middle at the height the path arrives (the water's
     # line 13 under it; the land side, -y, buried in the shore).
     'world_cape_lighthouse_01': {
-        'art': 'latarnia-cypla/v01.glb', 'source': 'swiat.latarnia-cypla v01', 'prefix': 'latarnia',
+        'art': 'latarnia-cypla/v02.glb', 'source': 'swiat.latarnia-cypla v02', 'prefix': 'latarnia',
         'art_build': 'latarnia-cypla/build.py',
         'drop': ['world_cape_lighthouse_01__ref'],
-        'relief': {'names': ['latarnia_cypel'], 'least': -0.5, 'cap': lambda x, y: 0.0, 'step': 3.0, 'even': 0.8},
-        'mats': dict(R11_MAT, mokry='Slate', skala='Slate', kamien='Cobblestone', k_dark='Cobblestone'),
+        'relief': {'art': 'latarnia-cypla/build.py', 'step': 3.0},
+        'mats': dict(R11_MAT, mokry='Slate', skala='Slate', skala3='Slate', kamien='Cobblestone', k_dark='Cobblestone', wapien='Limestone',
+                     bazalt_l='Slate', fuga='Concrete', tynk='Plaster', dachowka='Slate', lupek2='Slate', szklo='Glass', szklo2='Glass',
+                     boja='Wood', oliwka='Fabric', siec2='Fabric', kapusta='Grass', wrzos2='Grass', janowiec='SmoothPlastic',
+                     zawciag='SmoothPlastic', mewa='SmoothPlastic', korek='Wood'),
         'shadowless': ['latarnia_latarnia', 'latarnia_okno', 'latarnia_ogien', 'latarnia_siec', 'latarnia_lina',
-                       'latarnia_wodorost'],
-        'lights': [light((4.0, 36.0, 70.4), 60, 5.0, '#FFC773', lamp=False)] + [
-            lamp(p, 14, 1.0) for p in [(7.2, 26.2, 10.5), (0.0, 21.1, 8.5), (8.0, 21.1, 8.5), (-22.1, -8.8, 6.0),
-                                       (-12.5, -16.5, 4.1), (42.2, -29.0, 1.6), (43.7, -16.5, -2.4),
-                                       (70.3, 1.9, -5.7)]],
+                       'latarnia_wodorost', 'latarnia_janowiec', 'latarnia_zawciag', 'latarnia_metal'],
+        'lights': [light((4.0, 36.0, 74.0), 60, 5.0, '#FFC773', lamp=False)] + [
+            lamp(p, r, 1.0) for p, r in LIGHTHOUSE_LAMPS],
         'collide_fn': lighthouse_collision,
     },
     # Lodowe Szczyty, the Mammoth Graveyard (frostpeak_tundra, 82-89): the snow hollow in its ring of drifted banks

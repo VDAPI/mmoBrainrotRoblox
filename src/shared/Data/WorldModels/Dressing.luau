@@ -231,15 +231,6 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "cape_lighthouse",
-		set = "wild",
-		pieces = {
-			{ piece = "lup", at = { 19, 5 }, yaw = 309 },
-			{ piece = "muszla", at = { 16.2, -13.5 }, yaw = 40 },
-			{ piece = "lodz", at = { -28.8, -41.9 }, yaw = 110 },
-		},
-	},
-	{
 		place = "fieldwatch_kupiecka", -- the meadow beyond the Merchant Gate (Data/Town/merchantMeadow)
 		set = "wild",
 		pieces = {
