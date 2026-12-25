@@ -216,10 +216,10 @@ OUTFITS = {
         "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
         "layers": ["L1_Spodnia", "L2_Szata", "L3_Plaszcz", "L4_Pas", "L5_Ozdoby", "L6_Buty"],
         "fit": "strict",
-        # the bone mask with its horns: rigid on the head (Head weights only); R05 (Studio): it hides the hair (the long
-        # hair stood ~0.08 out behind the mask)
+        # the bone mask with its horns: rigid on the head (Head weights only); the crown of the head is bare, so
+        # all of the hair is drawn (2026-12-25); what the high collar has no room for: Data/HeadB.OUTFIT_STYLES
         "rigid": ["L5_Maska"],
-        "hood": True,
+        "hair": "all",
         # WPISY v4: two Neon embers, no PointLight: the pendant's coal (r 0.07) and the book's stone (r 0.08; the
         # positions from popielny_arcymag.py's K.CFG["neon"]); the book swings with the skirt (61% RightUpperLeg,
         # 30% LowerTorso), so its stone goes on the thigh

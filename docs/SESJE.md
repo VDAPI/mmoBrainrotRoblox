@@ -18971,3 +18971,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Kobiecy krój gotowych strojów (2026-12-25)
 - `tools/postac/roblox_k.py --outfits` dla 29 strojów naraz (25 z garderoby i 4 startowe): `Data/OutfitsK`. Warstwy, części, trójkąty i UV zgodne z męskimi FBX (168 warstw, 25 `kbk_`). Bez Ucznia Akademii i 6 strojów tylko męskich.
 - Paczka do importu poza repo: pliki projektu, `garderoba/do_importu/K01-kobiecy-kroj` i `CO-WGRAC-K01.txt`. Bez Studio.
+
+## Zamiana fryzur pod strojami (2026-12-25)
+- `Data/HeadB.OUTFIT_STYLES` (`swap`, 18 strojów, w tym 6 kobiecych, które dopiero wejdą), `Logic/HeadPieces.wornHair` (zamiast `hidesHair`), `Util/AvatarBuild.applyProcedural`, `Data/OutfitsB` i `tools/postac/roblox_b.py` (Popielny Arcymag `hair = "all"`), `headb.spec`.
+- Pary z przymiarki K01 (`PROBA.md`) i z pomiaru siatek włosów względem strojów; fryzur nieobejrzanych w przymiarce (loki, grzywka, niska kitka, warkocze) nikt nie widział na strojach. Po dodaniu strojów K02 do `OutfitsB`: skreślić ich id z listy `pending` w `headb.spec`. Bez Studio.
