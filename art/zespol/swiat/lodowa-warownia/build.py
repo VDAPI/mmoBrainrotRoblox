@@ -725,7 +725,7 @@ def iced(x, y, yaw, seed, weapon='axe', s=1.15, tall=10.0):
 
 def plinth(x, y, yaw, w, h, seed):
     with place((x, y, 0), yaw):
-        boxr('cokol', (-w / 2 - 0.6, w / 2 + 0.6), (-w / 2 - 0.6, w / 2 + 0.6), (-0.6, 1.2))
+        boxr('cokol', (-w / 2 - 0.6, w / 2 + 0.6), (-w / 2 - 0.6, w / 2 + 0.6), (-3.0, 1.2))
         boxr('kam3', (-w / 2, w / 2), (-w / 2, w / 2), (1.0, h - 0.6))
         boxr('kam2', (-w / 2 - 0.4, w / 2 + 0.4), (-w / 2 - 0.4, w / 2 + 0.4), (h - 0.7, h))
         cap((-w / 2 - 0.2, w / 2 + 0.2), (w * 0.12, w / 2 + 0.2), h, 0.7, 0.1, seed)
@@ -1106,9 +1106,9 @@ def approach():
             burst(x, y_, 0, 100 + i + (s > 0) * 5, 5, 9 + 3.0 * i, 1.7 + 0.3 * i, 0.6, False)
             drift(x - s * 4, y_ - 3, 7, 4.5, 2.2, 110 + i + (s > 0) * 5)
         # a stone knight on either side of the road, one of them fallen to its knees long ago
-        plinth(s * 21.5, -216.0, 0, 6.4, 3.4, 120 + s)
-        knight(s * 21.5, -216.0, 3.4, s * -0.35, 1.9, 7, 'posag', 'posag2', 'spear' if s > 0 else None, 0 if s > 0 else 1)
-        scyl(s * 21.5, -216.0, 2.6, (3.4, 15))
+        plinth(s * 21.5, -212.0, 0, 6.4, 3.4, 120 + s)
+        knight(s * 21.5, -212.0, 3.4, s * -0.35, 1.9, 7, 'posag', 'posag2', 'spear' if s > 0 else None, 0 if s > 0 else 1)
+        scyl(s * 21.5, -212.0, 2.6, (3.4, 15))
 
 
 def gate_file():

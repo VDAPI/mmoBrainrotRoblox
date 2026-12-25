@@ -5,7 +5,7 @@
 
 return {
 	model = "world_ice_hold_keep_01",
-	box = { min = { -153.68, -0.5, -2.98 }, max = { 152.7, 212.71, 185.99 } },
+	box = { min = { -153.68, -0.5, -3 }, max = { 152.7, 212.71, 185.99 } },
 	tris = 20619,
 	meshMax = 4313,
 	colors = {

@@ -5,7 +5,7 @@
 
 return {
 	model = "world_ice_hold_hall_01",
-	box = { min = { -131.59, -85.34, -1.94 }, max = { 133.17, 83.2, 85.6 } },
+	box = { min = { -131.59, -85.34, -3 }, max = { 133.17, 83.2, 85.6 } },
 	tris = 17994,
 	meshMax = 2729,
 	colors = {

@@ -64,7 +64,15 @@ sięgają y 213 (tam 204), smocze głowy wystają nad drogę 20 st. dalej niż l
 python3 art/zespol/swiat/lodowa-warownia/wstaw.py [--x -1530 --z -4300 --y 40 --rot 270]
 ```
 Dopisuje `ice_hold_gate/yard/hall/keep` (rola `landmark`, `sites = { "iceHold" }`, droga 1 kończy się w bramie) do `Data/WorldModels` i do
-`tests/fixtures/preparedModels.luau`. Przy obrocie 270 brama patrzy na wschód: świat `x = X − by`, `z = Z + bx` (do sprawdzenia: niżej).
+`tests/fixtures/preparedModels.luau`. Przy obrocie 270 brama patrzy na wschód: świat `x = X − by`, `z = Z − bx`.
+
+Sprawdzone 2026-12-25 na próbnym połączeniu z `swiat/szczyty-zachod` (6e1c77e95), po wstawieniu:
+- dziedzińce i Elita wypadają co do studa na rekordzie `party` lądu (x −305, −389, −473, −555), a grunt pod całym obrysem jest równy
+  (poziom 40, odchyłki 0 pod wszystkimi kolizjami; jedyny wyjątek, cokoły dwóch rycerzy przed bramą, poprawiony),
+- `world_land_models`, `world_ice_hold`, `rimewilds`, `landgrounds`, `lakidookola`, `kitmarks`: zielone,
+- `worldmodels`: 72 zielone, **1 czerwony**: „landmarks well inside its square" (wiersz 366) chce 100 st. od krawędzi lądu, a tył donżonu
+  (y 213) stoi 73 st. od zachodniej krawędzi (ląd: x −639, granica −612). To skutek ustalonego początku (−1530): twierdza tej długości nie
+  mieści się w 100 st. Do decyzji agenta lądu: przesunąć warownię, poziom i drogę o 28 st. na wschód (`--x -1502`) albo zmienić ten warunek.
 
 ## Kolizje i światła
 - Kolizje spisuje `build.py` (`SOLIDS`), proste kształty: mury i domy jako pudełka, wieże jako walce, taras walec r 30.7, schody i rampy jako pochylnie.
