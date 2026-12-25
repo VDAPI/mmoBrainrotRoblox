@@ -27,7 +27,7 @@ local BLOCK, N, BOTTOM, LAYERS = 64, 16, -24, 24
 local COLUMNS = 150
 
 local PRINTS: { [string]: string } = {
-	ashen = "e7bb19f15013c029", -- 2026-12-25: the road from the old adit
+	ashen = "8f6cceeaf6a75679", -- 2026-12-25: the bigger Wastes: open onto Kraina Żaru, the roads east, the themes to the edge
 	ashen_cave = "8cbcf78dcef3ad4b",
 	ashen_lair = "33b1572d9126496d",
 	ashen_mine = "ad8349670255a682",
@@ -57,6 +57,7 @@ local PRINTS: { [string]: string } = {
 	["pass spalony_brod 1"] = "67c8e54844a78d53",
 	["pass szlak_olbrzymow 4"] = "394428a0b2209aff",
 	["pass wiszacy_most 3"] = "6de9353f4691df5b",
+	emberlands = "bb6f880a8c7afb98", -- 2026-12-25: Kraina Żaru, the Ashen Wastes' land
 	oldwood = "7b5f7d086cc55f70", -- 2026-12-25: Stary Bór, the Duskwood's first land
 	sheepdowns = "d7fb6f03aa5a013d", -- 2026-12-25: 296 studs wider, the western downs
 }

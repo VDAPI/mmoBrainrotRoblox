@@ -14267,7 +14267,10 @@ do
 		dusk .. "the bats' hideout went with their cliffs to the new land (Data/Lands/oldwood)"
 	)
 	add("Quests/Main:byId.lostHunters.objectives[1].*", dusk .. "the lost hunters' camp stands in the bears' new gorge")
-	add("HuntPacks:*", "bigger regions (owner 2026-12-25): packs by the grounds' new room (Duskwood: the same monsters a stud as before; the Wastes' two on their land: 5 of 4-6 and 6 of 5-8 for the square's home packs and patrols)")
+	add(
+		"HuntPacks:*",
+		"bigger regions (owner 2026-12-25): packs by the grounds' new room (Duskwood: the same monsters a stud as before; the Wastes' two on their land: 5 of 4-6 and 6 of 5-8 for the square's home packs and patrols)"
+	)
 	local ember = "bigger Wastes (owner 2026-12-25: fewer and larger grounds): "
 	add(
 		"Areas/ashen:areas[ashen_ashroad]*",
