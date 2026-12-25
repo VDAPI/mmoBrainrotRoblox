@@ -18815,3 +18815,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Miasto R39 (2026-12-25)
 - Przegląd budynków z góry, z tyłu i od dołu, z jednostronnymi ścianami jak w Roblox. Cofnięte pięć błędnych odwróceń z R38; plandeka wozu na Rynku patrzy na zewnątrz, a jej wnętrze nie przebija przy brzegu.
 - Pliki: `art/zespol/miasto/okna/odwroc.py`, `art/zespol/miasto/rynek-zycie/build.py`, 6 GLB i `CO-WGRAC-miasto-R39.txt` w `art/zespol/miasto/do_importu`.
+
+## Jaskinie R08 (2026-12-25): dom w grzybie i modele na właściwej stronie
+- Omszała Grota: naprzeciw wodospadu dom goblinów w starym grzybie (`home`), wodospad w trzech tonach, mech w zwartych kępach, grubsze huby (`wall`).
+- `tools/maps/caveview.py` rysuje siatki paczek jak gra (tylko przód) i ma `--backs` (co gracz widzi od tyłu, wypisane na salę).
+- `cave_models.py` odwraca zamknięte bryły (24 siatki w 6 paczkach); 73 otwarte płaty rysowane z obu stron przez `sort_imports.luau`.

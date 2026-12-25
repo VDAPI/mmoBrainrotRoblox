@@ -81,7 +81,130 @@ local BOTH_SIDES: { [string]: { string } } = {
 	world_crow_field_grain_01 = { "lany_" },
 	cave_pack_morvane_01 = { "cave_morvane_choragiew_01_tkanina" }, -- the banners of Vael (bossy-R06)
 	world_crow_field_01 = { "krucze_trzcina", "krucze_zloto", "krucze_srebro", "krucze_klejnot" },
+	-- caves (jaskinie R08): open sheets whose back is seen from the rooms (tools/maps/caveview.py --backs)
+	cave_pack_barrow_01 = {
+		"cave_barrow_boat_01_wood_l",
+		"cave_barrow_boat_02_wood",
+		"cave_barrow_burrow_01_earth",
+		"cave_barrow_head_01_kingh",
+	},
+	cave_pack_crypt_01 = {
+		"cave_crypt_aisle_01_dark",
+		"cave_crypt_bay_01_pale",
+		"cave_crypt_columns_01_pale",
+		"cave_crypt_kingbay_01_pale",
+		"cave_crypt_knight_01_dark",
+		"cave_crypt_oculus_01_day",
+		"cave_crypt_oculus_01_void",
+		"cave_crypt_soulwell_01_void",
+	},
+	cave_pack_den_01 = {
+		"cave_den_comblet_01_comb",
+		"cave_den_fungi_01_gill",
+		"cave_den_fungi_02_gill",
+		"cave_den_moonstone_01_moon_g",
+		"cave_den_nest_01_bark_x",
+		"cave_den_nest_01_comb",
+		"cave_den_taproot_01_comb",
+		"cave_den_vault_bear_01_bark",
+		"cave_den_vault_wet_01_bark_d",
+		"cave_den_wagon_01_iron",
+	},
+	cave_pack_forge_01 = {
+		"cave_forge_heartcore_01_brass",
+		"cave_forge_mould_01_stone",
+		"cave_forge_runs_01_brass",
+		"cave_forge_runs_01_hot",
+		"cave_forge_swag_01_brass",
+	},
+	cave_pack_grotto_01 = {
+		"cave_grotto_mammoth_01_pane",
+	},
+	cave_pack_heart_01 = {
+		"cave_heart_burrow_01_drift",
+		"cave_heart_burrow_01_slate3",
+		"cave_heart_slit_01_deep",
+		"cave_heart_slit_01_light",
+		"cave_heart_wing_01_membrane",
+	},
+	cave_pack_hold_01 = {
+		"cave_hold_flower_01_ice1",
+		"cave_hold_flower_01_ice2",
+		"cave_hold_hoarwall_01_ice1",
+		"cave_hold_hoarwall_01_snow",
+		"cave_hold_keep_01_ice2",
+		"cave_hold_wave_01_ice1",
+		"cave_hold_wave_01_ice2",
+		"cave_hold_wave_01_ice3",
+		"cave_hold_wave_01_rime",
+	},
+	cave_pack_lair_01 = {
+		"cave_lair_chimney_02_egg",
+		"cave_lair_chimney_02_ember",
+		"cave_lair_queennest_01_eggshell",
+		"cave_lair_stash_01_shield",
+		"cave_lair_stash_01_soot",
+		"cave_lair_wagon_01_iron",
+	},
+	cave_pack_mine_01 = {
+		"cave_mine_airshaft_01_day",
+		"cave_mine_airshaft_01_void",
+		"cave_mine_bulkhead_01_hot",
+		"cave_mine_bulkhead_01_melt",
+		"cave_mine_shaftlight_01_day",
+		"cave_mine_shaftlight_01_void",
+	},
+	cave_pack_moss_01 = {
+		"cave_moss_bearden_01_moss",
+		"cave_moss_curtain_01_moss",
+		"cave_moss_elder_01_cap2",
+		"cave_moss_elder_01_moss",
+		"cave_moss_shrine_01_moss",
+		"cave_moss_shrooms_01_cap",
+		"cave_moss_shrooms_02_cap",
+		"cave_moss_verge_01_moss",
+		"cave_moss_web_01_hole",
+		"cave_moss_web_01_veil",
+	},
+	cave_pack_rocks_01 = {
+		"cave_rock_buttress_01_nalot",
+	},
+	cave_pack_smugglers_01 = {
+		"cave_smugglers_boat_01_bal",
+		"cave_smugglers_boat_01_deska2",
+		"cave_smugglers_moon_01_ksiezyc",
+		"cave_smugglers_repair_01_bal",
+		"cave_smugglers_repair_01_deska",
+	},
+	cave_pack_warren_01 = {
+		"cave_warren_spider_cart_01_plotno",
+		"cave_warren_web_canopy_01_plotno",
+		"cave_warren_web_wall_01_plotno",
+	},
 }
+
+-- Draws the meshes of BOTH_SIDES from both sides; returns how many were not yet.
+local function bothSides(item: Instance, name: string): number
+	local changed = 0
+	for _, d in item:GetDescendants() do
+		-- the mesh may be a "<piece>_Node" Model's only part (Import 3D)
+		local holder = if d:IsA("MeshPart") then d.Parent else nil
+		for _, prefix in BOTH_SIDES[name] or {} do
+			if
+				d:IsA("MeshPart")
+				and not d.DoubleSided
+				and (
+					string.sub(d.Name, 1, #prefix) == prefix
+					or (holder ~= nil and string.sub(holder.Name, 1, #prefix) == prefix)
+				)
+			then
+				d.DoubleSided = true
+				changed += 1
+			end
+		end
+	end
+	return changed
+end
 
 -- Layered clothing (Data/LayeredLooks): every layer's file is named lc_<look>[_<layer>].
 local function layered(name: string): boolean
@@ -476,21 +599,7 @@ for _, item in workspace:GetChildren() do
 				d.DoubleSided = true
 			end
 		end
-		for _, d in item:GetDescendants() do
-			-- the mesh may be a "<piece>_Node" Model's only part (Import 3D)
-			local holder = if d:IsA("MeshPart") then d.Parent else nil
-			for _, prefix in BOTH_SIDES[name] or {} do
-				if
-					d:IsA("MeshPart")
-					and (
-						string.sub(d.Name, 1, #prefix) == prefix
-						or (holder ~= nil and string.sub(holder.Name, 1, #prefix) == prefix)
-					)
-				then
-					d.DoubleSided = true
-				end
-			end
-		end
+		bothSides(item, name)
 		if string.sub(name, 1, 10) == "cave_pack_" then
 			-- 2026-12-24 (jaskinie R06): cloths, webs, furs and ferns are single sheets; seen from behind they vanished
 			for _, d in item:GetDescendants() do
@@ -557,6 +666,16 @@ local bodyFolder = assets:FindFirstChild("BodyB")
 local body = bodyFolder and bodyFolder:FindFirstChild("body_b")
 if body then
 	print(`[sort_imports] body_b: {fixBodyAttachments(body)} accessory attachments placed from Data/OutfitsB`)
+end
+-- the packs imported before their meshes joined BOTH_SIDES: no new import needed
+local kit = assets:FindFirstChild("Kit")
+for _, pack in if kit then kit:GetDescendants() else {} do
+	if pack:IsA("Model") and BOTH_SIDES[pack.Name] then
+		local changed = bothSides(pack, pack.Name)
+		if changed > 0 then
+			print(`[sort_imports] {pack.Name}: {changed} meshes now drawn from both sides`)
+		end
+	end
 end
 -- the heads imported before the fix above
 local faceFolder = assets:FindFirstChild("FaceLooks")

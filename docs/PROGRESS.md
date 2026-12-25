@@ -612,8 +612,8 @@
   bossa między łapami).
 - **Jaskinie R04b** (2026-12-24): modele Zamarzniętej Twierdzy (ocena 100, potem poprawione koszary) czekają na import paczki (i skał z R01) oraz przegląd
   w Studio (tafla `Glass` przed Ścianą Poległych, płaskie bruki i kry 0,2–0,5 st. nad gruntem, górne krawędzie wnęk, kolizja z prostych brył).
-- **Jaskinie R07** (2026-12-25): 6 paczek (`CO-WGRAC-jaskinie-R07.txt`) czeka na ponowny import i przegląd w grze. Omszała Grota: strona naprzeciw
-  wodospadu bez głównego widoku. Obrazy map Nory, Kopca i Kryjówki do odświeżenia.
+- **Jaskinie R08** (2026-12-25): 6 paczek (`CO-WGRAC-jaskinie-R08.txt`) czeka na ponowny import; R07 zaimportowane, sale z obu rund do przeglądu
+  w grze. Obrazy map Nory, Kopca i Kryjówki do odświeżenia.
 - **Jaskinie R05, R05b** (2026-12-24): paczki `mine`, `warren`, `smugglers` oraz sale `azgor`, `morvane`, `vaelgrath` zaimportowane, czekają
   na zrzuty z gry; minimapa Kopca i Kryjówki do odświeżenia. Otwarte: dziura w Kopalni 5, uwagi krytyka „na później” (WPISY).
 - **S134h:** jaskinie 1,35 × większe i jaśniejsze bez przeglądu w grze (ubiór na rozciągniętym planie: stałe punkty przez

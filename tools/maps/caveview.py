@@ -18,7 +18,7 @@ Game studs (x, y, z) = Blender (x, -z, y). Roblox light is imitated: every surfa
 ambient occlusion), PointLights fall off to their range, the Atmosphere is a mix towards its colour with distance. Not
 a pixel match of Studio; good for composition, density, colour and scale.
 """
-import argparse, json, math, os
+import argparse, json, math, os, re
 
 import bpy
 import numpy as np
@@ -80,6 +80,14 @@ TINT = lin(L.get('tint', '#FFFFFF'))
 
 # ------------------------------------------------------------------------------------------------------- materials
 cache = {}
+
+
+SHEETS = tuple(re.findall(r'^\t\t"(cave_\w+)"', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../studio/sort_imports.luau')).read(), re.M))
+
+
+def both(name):
+    """Drawn from both sides in the game: cloth, and the open sheets listed in tools/studio/sort_imports.luau (BOTH_SIDES)."""
+    return '__Fabric' in name or name.startswith(SHEETS)
 
 
 def shader(name, color, rough=0.9, metal=0.0, emit=0.0, alpha=1.0, noise=0.0, scale=0.2, bump=0.0, front=False):
@@ -348,7 +356,7 @@ if a.pack:
                 r, mt = ROUGH.get(q['m'], (0.95, 0)); neon = q['m'] == 'Neon'
                 me = byname[q['n']].copy(); me.materials.clear()
                 me.materials.append(shader('m', lin(q['c']), r, mt, emit=1.6 if neon else 0, alpha=1 - (q.get('t') or 0),
-                                           noise=0 if neon else 0.2, scale=0.6, bump=0 if neon else 0.35, front='__Fabric' not in q['n']))
+                                           noise=0 if neon else 0.2, scale=0.6, bump=0 if neon else 0.35, front=not both(q['n'])))
                 me['mesh'] = q['n']; painted[key] = me
             me = painted[key]
             o = bpy.data.objects.new('x', me); o.matrix_world = M; S.collection.objects.link(o)
@@ -399,7 +407,7 @@ if a.backs:
     for name, by in sorted(seen.items(), key=lambda e: -max(v[1] for v in e[1].values())):
         i, (n_, back) = max(by.items(), key=lambda e: e[1][1])
         # the ray goes on behind a back, so a closed body counts once per side it lacks
-        if back >= 12 and back > 0.12 * n_ and '__Fabric' not in name:
+        if back >= 12 and back > 0.12 * n_ and not both(name):
             print(f'BACK {name}: room {i}, {back} of {n_} hits')
     raise SystemExit
 # --------------------------------------------------------------------------------------------------------- cameras

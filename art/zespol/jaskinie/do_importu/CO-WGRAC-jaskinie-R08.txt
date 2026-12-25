@@ -1,0 +1,19 @@
+Jaskinie R08: dom goblinów w Omszałej Grocie i modele odwrócone na właściwą stronę (6 plików GLB), import OD NOWA
+
+Nowe paczki zastępują stare o tych samych nazwach.
+
+Jak: Import 3D w Studio (bez łączenia siatek w jedną), zostaw w Workspace, potem AKTUALNY tools/studio/sort_imports.luau
+w Command Bar (-> ReplicatedStorage.Assets.Kit.cave). Sprawdź liczbę siatek (bez znacznika __ref) i zapisz miejsce.
+
+  cave_pack_moss_01.glb         Jaskinia Mchów (siatki: 108)
+  cave_pack_lair_01.glb         Leże Wywerny (siatki: 144)
+  cave_pack_grotto_01.glb       Lodowa Grota (siatki: 192)
+  cave_pack_hold_01.glb         Zamarznięta Twierdza (siatki: 250)
+  cave_pack_mine_01.glb         Opuszczona Kopalnia (siatki: 153)
+  cave_pack_warren_01.glb       Gobliński Kopiec (siatki: 171)
+
+Pozostałych paczek (crypt, barrow, forge, den, heart, smugglers, rocks) NIE trzeba importować: ten sam skrypt włącza im
+rysowanie cienkich ścian z obu stron i pisze w konsoli "N meshes now drawn from both sides" dla każdej z nich.
+
+Kadry po imporcie (/tpcave <jaskinia> <sala>): meadows_cave grotto (w obie strony: wodospad i dom w grzybie),
+meadows_hideout 3 (księżyc), duskwood_den 3 (plastry miodu), ashen_cave 2 i 5, frostpeak_grotto 4 (mamut w lodzie), ashen_lair 6.
