@@ -214,7 +214,7 @@ function Marks.new(parent: Frame, corner: Vector2): Api
 		slot.name.TextSize = label.size
 		slot.name.TextColor3 = look.name
 		slot.name.Size = UDim2.new(1, 0, 0, label.size * 1.2)
-		slot.name.Position = UDim2.new(0.5, 0, 0.5, if label.sub then -small * 0.55 else 0)
+		slot.name.Position = UDim2.new(0.5, 0, 0.5, if label.sub then -small * 0.55 - WorldAtlas.LINE / 2 else 0)
 		slot.nameStroke.Thickness = thick
 		slot.sub.Visible = label.sub ~= nil
 		if label.sub then
@@ -222,7 +222,7 @@ function Marks.new(parent: Frame, corner: Vector2): Api
 			slot.sub.TextSize = small
 			slot.sub.TextColor3 = look.sub
 			slot.sub.Size = UDim2.new(1, 0, 0, small * 1.2)
-			slot.sub.Position = UDim2.new(0.5, 0, 0.5, label.size * 0.55)
+			slot.sub.Position = UDim2.new(0.5, 0, 0.5, label.size * 0.55 + WorldAtlas.LINE / 2)
 			slot.subStroke.Thickness = STROKE
 		end
 	end

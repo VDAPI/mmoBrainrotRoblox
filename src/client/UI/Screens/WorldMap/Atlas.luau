@@ -50,6 +50,7 @@ local NAME_COLORS: { [string]: Color3 } = {
 	sub = Theme.tint(MAP.nameSub),
 }
 local PLACE_NAME = Theme.tint(MAP.namePlace)
+local EASY_LEVEL = Theme.mix(Theme.tint(LevelBand.COLORS.grey), PLACE_NAME, 0.45)
 local BADGE_INK = Theme.tint(MAP.plate)
 local BADGE_COUNT = Theme.tint(MAP.cluster)
 local OUTPOST_DIM = 0.55 -- a wagon that does not run for the character yet
@@ -242,7 +243,9 @@ function Atlas.look(mark: Mark, more: number, ctx: Context): Marks.Look
 		art = mark.art or MapSymbol.art(category.id),
 		badge = badge,
 		name = NAME_COLORS[mark.kind] or PLACE_NAME,
-		sub = band or PLACE_NAME,
+		sub = if mark.lv and AreaAdvice.bandOf({ lv = mark.lv } :: any, ctx.level) == "grey"
+			then EASY_LEVEL -- the grey of an easy ground, lighter: on dark woods the ring's own would not be read
+			else band or PLACE_NAME,
 		strong = mark.kind == "land" or mark.kind == "city",
 	}
 end

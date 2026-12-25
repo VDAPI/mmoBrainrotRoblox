@@ -71,6 +71,7 @@ export type Mark = {
 WorldAtlas.TIERS = table.freeze({ 0, 0.17, 0.62 })
 WorldAtlas.ICON = table.freeze({ 40, 32, 32 }) -- icon plate per tier, screen pixels
 WorldAtlas.GAP = 3 -- screen pixels kept free round every icon and name
+WorldAtlas.LINE = 4 -- free pixels between a name and its level
 WorldAtlas.EDGE = 8 -- and along the view's edge
 WorldAtlas.ROOM = 32000 -- square screen pixels per name: a phone shows fewer places at once than a PC
 
@@ -471,10 +472,10 @@ end
 local TITLES: { [string]: { { number } } } = table.freeze({
 	meadows = { { -1000, 640 }, { -760, -640 }, { 80, -700 } },
 	frostpeak = { { -330, -640 } },
-	coast = { { 60, 860 } },
+	coast = { { 60, 700 } },
 }) :: any
 
-local CITY_WALLS = 1120 -- studs across the city's walls and moat
+local CITY_WALLS = 1000 -- studs: the square a name keeps out of (its walls' ring is 1120 across, with free corners)
 
 -- Spots of a land's name inside its ground, the middle first (shares of its half sides).
 local GROUND_SPOTS = table.freeze({
@@ -500,7 +501,7 @@ local function iconSize(mark: Mark, tier: number): number?
 	if mark.kind == "land" or mark.kind == "sub" then
 		return nil
 	elseif mark.kind == "city" then
-		return 44
+		return if tier == 1 then 40 else 44
 	elseif mark.kind == "npc" then
 		return 24
 	elseif mark.kind == "node" then
@@ -579,13 +580,13 @@ function WorldAtlas.layout(
 		if mark.named and (not size or names < most) then
 			local name, sub = nameOf(mark)
 			local text = textSize(mark, tier)
-			if mark.kind == "land" and view.scale < 0.09 then
+			if mark.kind == "land" and tier == 1 and (view.scale < 0.09 or view.h < 400) then
 				text = math.floor(text * (if view.scale < 0.05 then 0.62 else 0.74)) -- the whole world in view: the lands are small, so are their names
 			end
 			local subSize = math.max(13, math.floor(text * 0.66))
 			w, h = widthOf(name, text), text * 1.1
 			if sub then
-				w, h = math.max(w, widthOf(sub, subSize)), h + subSize * 1.15
+				w, h = math.max(w, widthOf(sub, subSize)), h + subSize * 1.15 + WorldAtlas.LINE
 			end
 			label = { x = 0, y = 0, w = w, h = h, size = text, name = name, sub = sub }
 		end
@@ -610,7 +611,7 @@ function WorldAtlas.layout(
 			if mark.kind == "sub" then
 				spots = { { x, y } } -- a small land's name has one place only
 			end
-			for _, spot in if mark.kind == "sub" then {} else GROUND_SPOTS do
+			for _, spot in (if mark.kind == "sub" then {} else GROUND_SPOTS) :: { { number } } do
 				local lx, ly = (x0 + x1) / 2 + spot[1] * (x1 - x0) / 2, (y0 + y1) / 2 + spot[2] * (y1 - y0 - h) / 2
 				table.insert(spots, { lx, ly })
 			end
@@ -678,8 +679,8 @@ function WorldAtlas.layout(
 						{
 							{ ix, iy + r + h / 2 },
 							{ ix, iy - r - star - h / 2 },
-							{ ix + r + math.max(star, 6) + w / 2, iy },
-							{ ix - r - 6 - w / 2, iy },
+							{ ix + r + math.max(star, 10) + w / 2, iy },
+							{ ix - r - 10 - w / 2, iy },
 						}
 					do
 						local box = boxAt(spot[1], spot[2], w, h)

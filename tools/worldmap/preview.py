@@ -163,8 +163,8 @@ def view(painting, scale_img, result, extra):
         sub = l.get("sub")
         if sub:
             ss = max(13, int(size * 0.66))
-            y = l["y"] - ss * 0.55
-            text(d, l["x"], l["y"] + size * 0.55, sub, ss, hexa(BAND[m["band"]]) if m.get("band") else colour, True, 1.8)
+            y = l["y"] - ss * 0.55 - 2
+            text(d, l["x"], l["y"] + size * 0.55 + 2, sub, ss, hexa({"grey": "#C2BCB0"}.get(m["band"], BAND[m["band"]])) if m.get("band") else colour, True, 1.8)
         text(d, l["x"], y, name, size, colour, kind != "sub", 2.6 if kind in ("land", "city") else 1.9)
     if "you" in extra:
         x, y = at(*extra["you"])

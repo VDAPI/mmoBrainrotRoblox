@@ -300,12 +300,19 @@ class Painter:
         grass, leaf = self.names.index("Grass"), self.names.index("LeafyGrass")
         town = (np.abs(self.X) < 640) & (np.abs(self.Z) < 640)
         self.mat[town & (self.mat == leaf)] = grass
+        # forest floor and open grass run into each other in the green lands, never along the straight belt of an edge
+        soft = ~town & (self.Z > -1000)
+        patch = noise(self.X, self.Z, 260, 56, 4)
+        self.mat[soft & (self.mat == leaf) & (patch > 0.10)] = grass
+        self.mat[soft & (self.mat == grass) & (patch < -0.30)] = leaf
         self.h = take(a["h"], cv2.INTER_LINEAR, 0)
         wet = (~np.isnan(a["w"])).astype(np.float32)
         # the city's moat is narrower than the samples in the west: its pieces joined again
         i0, i1, j0, j1 = (int((v - o) / step) for v, o in ((-640, fz), (640, fz), (-640, fx), (-300, fx)))
         moat = cv2.dilate(wet[i0:i1, j0:j1], np.ones((3, 3), np.uint8))
         wet[i0:i1, j0:j1] = cv2.morphologyEx(moat, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+        # a stream under a log or a slab runs on
+        wet = np.maximum(wet, cv2.morphologyEx(wet, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))))
         self.wet = take(wet, cv2.INTER_LINEAR, 0)
         rim = np.nan_to_num(a["rim"], nan=0)
         rim[np.isin(a["p"], [1, 3])] = -60  # the city and the ways between lands are open ground
@@ -395,6 +402,9 @@ class Painter:
             else:
                 if key not in cache:
                     cache[key] = self.mix(key)
+                    if key in ("ground", "mud"):  # worn earth in a meadow is a hint, not a second net of roads
+                        g = (0.55 * np.clip(self.w["green"], 0, 1) * smooth(560, 700, np.hypot(self.X, self.Z)))[..., None]
+                        cache[key] = cache[key] * (1 - g) + self.mix("grass") * g
                 col[m] = cache[key][m]
         col = blur(col, 9, s)
         # a cliff inside a land: bare rock with the pen's strokes down it
@@ -409,7 +419,11 @@ class Painter:
         self.wall = wall * self.open
         # in the green lands the edge is only a little darker than the meadow, or it would draw the land's square
         wall = blur(wall, 30, s) * (0.55 - 0.37 * np.clip(self.w["green"] + self.w["coast"], 0, 1))
-        k = np.maximum(wall, smooth(-6, 40, self.D) * ~self.open)[..., None]
+        # past the edge the meadow darkens slowly and unevenly towards the mountains
+        mild = np.clip(self.w["green"] + self.w["coast"], 0, 1)
+        uneven = self.D + 110 * noise(self.X, self.Z, 240, 47, 4) - 40
+        past = smooth(-6, 40, self.D) * (1 - mild) + smooth(0, 240, uneven) * mild
+        k = np.maximum(wall * (1 - 0.6 * mild), past * ~self.open)[..., None]
         low, peak, cap = self.mix("low"), self.mix("peak"), self.mix("cap")
         p = self.peak + 0.10 * noise(self.X, self.Z, 60, 77, 3)
         m = low + (peak - low) * 0.7 * smooth(0.10, 0.5, p)[..., None]
@@ -424,7 +438,8 @@ class Painter:
             g = blur(self.ground, studs, s)
             gz, gx = np.gradient(g, s)
             out += amount * np.tanh((gx * 0.75 + gz * 0.65) * 1.1)
-        shade = np.clip(out * 0.62, -1, 0.34)[..., None]
+        shade = out * 0.62
+        shade = np.where(shade < 0, -0.52 * np.tanh(-shade / 0.52), np.minimum(shade, 0.34))[..., None]  # no black pits
         hollow = np.clip((blur(self.ground, 40, s) - self.ground) / 60, -0.4, 0.8)[..., None]
         warm, cool = np.array([1.34, 1.22, 1.04]), np.array([0.44, 0.46, 0.60])
         col = np.where(shade > 0, col * (1 + shade * (warm - 1)), col * (1 + shade * (1 - cool)))
@@ -601,13 +616,17 @@ class Painter:
         for r in self.things["roofs"]:
             if r["tag"] in ("field", "ground", "outside", "retaining", "slope", "worldBossArena", "shrine") or r.get("id") in self.drawn or leafy(r):
                 continue
+            if r["tag"] == "cave":  # drawn as a cave's mouth (mouths)
+                continue
+            if r["tag"] == "landmark" and s > 1.5:
+                continue
             p = self.px(r["pts"])
             hull = cv2.convexHull(p)
             if cv2.contourArea(hull) * s * s < 14:
                 continue
             if np.abs(np.mean(r["pts"], 0)).max() > 600 and r["tag"] != "bridge":  # crumbs and bars say nothing on a map
                 sides = sorted(v * s for v in cv2.minAreaRect(hull)[1])
-                if sides[0] < 6.5 and sides[1] > 30 or s > 1.5 and sides[0] * sides[1] < 90:
+                if sides[0] < 6.5 and sides[1] > 30 or s > 1.5 and sides[0] * sides[1] < 260:
                     continue
             items.append((r.get("y", r["h"]), r, hull))
         items.sort(key=lambda t: t[0])
@@ -658,6 +677,39 @@ class Painter:
             cv2.polylines(col, [q], True, tuple(float(v) for v in rgb("#2A2330") * 0.8 + c * 0.2), max(1, round(1.3 / s)), cv2.LINE_AA, 4)
         return col
 
+    def mouths(self, col):
+        """Every cave's way in as a little rocky hill with a dark arch."""
+        s, spots = self.s, []
+        for r in self.things["roofs"]:
+            if r["tag"] == "cave":
+                c = np.mean(r["pts"], 0)
+                for q in spots:
+                    if np.hypot(*(q[0] / q[1] - c)) < 70:
+                        q[0] += c
+                        q[1] += 1
+                        break
+                else:
+                    spots.append([c.copy(), 1])
+        rock = self.mix("rock")
+
+        def fill(pts, c):
+            cv2.fillPoly(col, [np.round(np.float32(pts) * 16).astype(np.int32)], tuple(float(v) for v in np.clip(c, 0, 1)), cv2.LINE_AA, 4)
+        for total, n in sorted(spots, key=lambda q: (q[0] / q[1])[1]):
+            x, y = self.px([total / n])[0]
+            i, j = int(x), int(y)
+            if not (0 <= i < self.W and 0 <= j < self.H):
+                continue
+            k, c = 27 / s, rock[j, i]
+            hill = [(-1.25, .55), (-1.1, -.1), (-.72, -.62), (-.3, -1.0), (.12, -.92), (.5, -1.08), (.86, -.5), (1.12, -.05), (1.3, .55)]
+            at = lambda pts, g=1.0: [(x + a * k * g, y + b * k * g) for a, b in pts]
+            fill(at([(a + .22, b + .12) for a, b in hill]), c * 0.35)
+            fill(at(hill, 1.0 + 2.2 / (27 / max(s, 1))), rgb("#2A2330"))
+            fill(at(hill), c * 0.72)
+            fill(at([(-1.25, .55), (-1.1, -.1), (-.72, -.62), (-.3, -1.0), (.12, -.92), (.02, -.4), (.2, .55)]), c * 1.2 + 0.05)
+            arch = [(np.cos(t) * .44, -.02 - np.sin(t) * .42) for t in np.linspace(0, np.pi, 12)]
+            fill(at([(.44, .55)] + arch + [(-.44, .55)]), rgb("#1E1A24"))
+        return col
+
     def models(self, col):
         """The placed Blender models drawn from above out of their own art. Returns the ids it drew."""
         s, fine = self.s, 2
@@ -706,12 +758,14 @@ class Painter:
             # the pen along every step in height, and round the whole
             flat = np.where(a > 0, high, floor - 8 * fine / s)
             step = np.maximum(np.abs(np.diff(flat, axis=0, prepend=flat[:1])), np.abs(np.diff(flat, axis=1, prepend=flat[:, :1])))
-            line = cv2.GaussianBlur(smooth(2.5 * fine / s, 6 * fine / s, step), (0, 0), min(1.1 * fine / s, 1.1) + 0.2)
+            small = wild and s > 1.5  # a small picture of a place: a few broad strokes, not every beam of it
+            line = cv2.GaussianBlur((smooth(9 * fine / s, 17 * fine / s, step) if small else smooth(2.5 * fine / s, 6 * fine / s, step)), (0, 0), min(1.1 * fine / s, 1.1) + 0.2)
             line = np.clip(line * 2.2, 0, min(0.9, 1.1 / s + 0.12)) * a
-            out = kuwahara(out, max(1, round((2.4 if s < 1.5 else 5) * fine / s)))
+            out = kuwahara(out, max(1, round((2.4 if s < 1.5 else 9 if small else 5) * fine / s)))
             tone = (out @ np.array([0.3, 0.59, 0.11], np.float32))[..., None] + 1e-3
-            step = tone * 7  # a few flat tones, as laid with a brush
-            out = out * (0.35 + 0.65 * (np.floor(step) + smooth(0.35, 0.65, step - np.floor(step)) + 0.35) / 7 / tone)
+            tones = 4 if small else 7
+            step = tone * tones  # a few flat tones, as laid with a brush
+            out = out * (0.35 + 0.65 * (np.floor(step) + smooth(0.35, 0.65, step - np.floor(step)) + 0.35) / tones / tone)
             size = (x1 - x0, y1 - y0)
             out[a > 0] *= (1 - 0.42 * shadow[a > 0])[:, None]
             out = 0.05 + out * 1.18
@@ -742,6 +796,8 @@ class Painter:
                 turf = np.clip((C[..., 1:2] - np.maximum(C[..., :1], C[..., 2:])) * 14 / np.maximum(A, 0.2) - 0.35, 0, 1) * 0.8 * (1 - 0.7 * L)
                 lit = lit * (1 - turf) + wash * (0.72 + 0.75 * grey[..., None]) * turf
                 C = 0.80 * lit + 0.20 * wash * (0.6 + 1.1 * grey[..., None])
+                even = C @ np.array([0.3, 0.59, 0.11], np.float32)
+                C = np.clip(even[..., None] + (C - even[..., None]) * (1.35 if small else 1.15), 0, 1) * (1.08 if small else 1)
                 C, A = C * (1 - 0.55 * turf), A * (1 - 0.55 * turf)
             else:
                 C = 0.62 * (0.72 * C + 0.28 * grey[..., None]) + 0.38 * wash * (0.55 + 1.1 * grey[..., None])
@@ -791,7 +847,12 @@ class Painter:
         """The game's own trees as little painted crowns, plus woods on the hills past the edge."""
         s = self.s
         rng = np.random.default_rng(4)
-        T = [(t[0], t[1], t[2], 0) for t in self.things["trees"]]
+        T = []
+        for t in self.things["trees"]:  # the game's rows along a land's edge are thinned: a row reads as a ruled line
+            i, j = int((t[0] - FRAME[0]) / s), int((t[1] - FRAME[1]) / s)
+            edge = 0 <= i < self.W and 0 <= j < self.H and self.rim[j, i] > -75 and np.hypot(t[0], t[1]) > 640
+            if not edge or (t[0] * 5.7 + t[1] * 9.1) % 1 < 0.3:
+                T.append((t[0], t[1], t[2], 0))
         for r in self.things["roofs"]:  # the city's trees are built of parts
             if leafy(r):
                 x, z = np.mean(r["pts"], 0)
@@ -833,13 +894,14 @@ class Painter:
         way = np.zeros((self.H, self.W), np.uint8)  # no tree stands on a road
         for r in self.things["roads"]:
             if r["kind"] != "tunnel":
-                cv2.polylines(way, [np.round(self.px(r["pts"])).astype(np.int32)], False, 255, max(1, round((r["w"] + 15) / s)))
+                cv2.polylines(way, [np.round(self.px(r["pts"])).astype(np.int32)], False, 255, max(1, round((r["w"] * 1.25 + 22) / s)))
+        bank = blur(self.wetnow, 7, s)
         shade = np.zeros((self.H, self.W), np.uint8)
         spots = []
         for x, z, kind, extra in T:
             px, pz = (x - FRAME[0]) / s, (z - FRAME[1]) / s
             i, j = int(px), int(pz)
-            if not (0 <= i < self.W and 0 <= j < self.H) or self.wetnow[j, i] > 0.2:
+            if not (0 <= i < self.W and 0 <= j < self.H) or bank[j, i] > 0.12:
                 continue
             c = names[int(np.argmax(W[j, i]))]
             pine = "ine" in kind or kind == "any" and rng.random() < {"green": .25, "dusk": .8, "ash": .1, "frost": 1, "coast": .5}[c]
@@ -1043,7 +1105,7 @@ class Painter:
         col = np.ascontiguousarray(col)
         self.drawn = self.models(col)
         col = np.ascontiguousarray(self.roofs(col))
-        col = self.bridges(np.ascontiguousarray(self.pen(col)))
+        col = self.mouths(self.bridges(np.ascontiguousarray(self.pen(col))))
         col = self.trees(col)
         col = self.peaks(np.ascontiguousarray(col))
         col = self.book(col)
