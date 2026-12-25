@@ -13,6 +13,7 @@ local Portals = require("../../Data/Portals")
 local Props = require("./Props")
 local Structures = require("../WorldGen/Structures")
 local Tunnel = require("../WorldGen/Tunnel")
+local Pace = require("../../Util/Pace")
 
 local o = Kit.o
 
@@ -218,5 +219,7 @@ function Cliffs.all(env: Env.Env, out: { Build })
 	end
 	Kit.life(ctx, "mist", 600, env.T.height(590, -140), -140, 20)
 end
+
+Pace.tick()
 
 return Cliffs

@@ -15,6 +15,7 @@ local Packs = require("./Packs")
 local PassDangers = require("../Logic/PassDangers")
 local TunnelWay = require("../Logic/TunnelWay")
 local Types = require("@self/Types")
+local Pace = require("../Util/Pace")
 
 export type Spawner = Types.Spawner
 
@@ -55,11 +56,14 @@ for mapId, data in Areas.byMap do
 			table.insert(list, spawner)
 		end
 		byMap[mapId] = list
+		Pace.tick()
 	end
 end
 for _, cave in Areas.caves.list do
 	byMap[cave.id] = AreaSpawns.cave(cave)
 end
+
+Pace.tick()
 
 return table.freeze({
 	byMap = byMap,

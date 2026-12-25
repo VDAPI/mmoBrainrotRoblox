@@ -22,6 +22,7 @@
 -- Pure (Lune and Roblox); every table is made once per look.
 
 local NpcPose = require("./NpcPose")
+local Pace = require("../Util/Pace")
 
 local RigidLimbs = {}
 
@@ -675,5 +676,7 @@ function RigidLimbs.step(limbs: Limbs, spec: Spec, c: Controls, f: Frame)
 		write(f.bones, root.b, most)
 	end
 end
+
+Pace.tick()
 
 return RigidLimbs
