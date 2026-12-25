@@ -328,6 +328,7 @@ local M = {
 		["Data/MotionFx"] = "wygląd", -- template animation: the effects the actions release (breath, nova, dust)
 		["Data/FlyerRigs"] = "wygląd", -- template animation: bone roles of the flyer models
 		["Data/WeaponLooks"] = "wygląd",
+		["Data/WeaponModels"] = "wygląd", -- themed held models of tiers 25+ (tools/weapons/forge)
 		["Data/SkillMotions"] = "wygląd",
 		["Data/SkillVfx"] = "wygląd",
 		["Data/SgVfxPieces"] = "wygląd", -- owner 2026-12-08: the skill signatures of every class (layer, phase, cost)

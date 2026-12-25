@@ -80,7 +80,7 @@ end
 local HELD_NAMES = { weapon = "VaelthornWeapon", offhand = "VaelthornOffhand" }
 
 -- S52 /weaponpreview: a look shown in the hand without an item, until the next equipment change or respawn.
-local previews: { [Player]: { slot: string, def: Items.ItemDef } } = {}
+local previews: { [Player]: { slot: string, def: Items.ItemDef, rarity: number } } = {}
 -- Owner 2026-12-10: the fishing rod in the hand (FishingService) puts the weapon and the off-hand away until it goes.
 local stowed: { [Player]: boolean } = {}
 
@@ -107,14 +107,14 @@ local function updateHeldModel(player: Player, slot: "weapon" | "offhand")
 	local rarity = item and item.rarity
 	local preview = previews[player]
 	if preview and preview.slot == slot then
-		def, rarity = preview.def, Rarities.COMMON
+		def, rarity = preview.def, preview.rarity
 	end
 	if not def or not rarity then
 		return
 	end
 	-- S110: the build itself lives in Util/WeaponBuild (AnimLab mannequins use it too)
 	local accent = Color3.fromHex(Rarities.get(rarity).hex)
-	local held = WeaponBuild.attach(model, def.type, accent, name, def)
+	local held = WeaponBuild.attach(model, def.type, accent, name, def, rarity)
 	if held and Rarities.get(rarity).valuable then
 		local light = Instance.new("PointLight")
 		light.Color = accent
@@ -160,12 +160,12 @@ end
 
 -- S52 /weaponpreview: shows the look of `def` (a held type) in the right slot of the hand without an item. Returns
 -- the slot and the real model it uses (nil = Part look); nil slot when the type is not held.
-function EquipmentService.Preview(player: Player, def: Items.ItemDef): (string?, string?)
+function EquipmentService.Preview(player: Player, def: Items.ItemDef, rarity: number?): (string?, string?)
 	if not WeaponLooks.get(def.type) then
 		return nil, nil
 	end
 	local slot: "weapon" | "offhand" = if def.slot == "offhand" then "offhand" else "weapon"
-	previews[player] = { slot = slot, def = def }
+	previews[player] = { slot = slot, def = def, rarity = rarity or Rarities.COMMON }
 	updateHeldModel(player, slot)
 	return slot, (EquipmentService.ModelFor(def))
 end
