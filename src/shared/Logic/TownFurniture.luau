@@ -58,19 +58,19 @@ TownFurniture.SCENES = table.freeze({
 	{ "herald", 250, -19, 90 },
 	{ "wagon", 138, 112, 0 },
 	{ "fruitStall", 112, 77, 270 },
-	-- miasto R28: the minstrel south of the Founder's monument, the flower shop north of it, the cider cart by the inn,
-	-- all facing the monument
-	{ "bard", 168, 76, 0 },
+	-- miasto R28: the minstrel and the flower shop north-west of the Founder's Monument, the cider cart by the inn, all
+	-- facing it (2026-12-25: between the ways of the roundabout)
+	{ "bard", 175, 6, 180 },
 	{ "flowerShop", 156, -14, 180 },
 	{ "ciderWagon", 210, 94, 90 },
-	-- miasto R31: the puppets by the minstrel, the old linden by the flower shop, the baker east of the monument (nothing
+	-- miasto R31: the puppets by the minstrel, the old linden by the flower shop, the baker west of the monument (nothing
 	-- before its stairs or on the line from the Rynek's corners); the fishers' corner on the quay by the
 	-- Merchants' Bridge; the stall and the walls of shields before the arena
 	-- (2026-12-25, the owner: the puppets stood on the way up to Captain Aldric; no scene may stand before a model's
 	-- entrance, tests/townfurniture)
 	{ "oldLinden", 138, -26, 0 },
 	{ "puppetBooth", 125, 72, 0 },
-	{ "baker", 226, 42, 90 },
+	{ "baker", 148, 34, 270 },
 	{ "quayMarket", 110, -12, 270 },
 	{ "arenaStall", 232, -124, 180 },
 	{ "arenaShields", 206, -124, 180 },
