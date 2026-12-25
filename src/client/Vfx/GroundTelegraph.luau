@@ -105,6 +105,7 @@ type Active = {
 	simple: boolean,
 	segments: number,
 	pieces: { Telegraph.Piece }, -- reused by Telegraph.band
+	filled: number?, -- the progress the band's parts stand at (a full band that follows nobody is not placed again)
 	band: { Trapezoid },
 	areaParts: { BasePart },
 	rimParts: { BasePart },
@@ -152,6 +153,10 @@ local function newTrapezoid(color: Color3, transparency: number): Trapezoid
 	}
 end
 
+-- the two wedges' turns (placeTrapezoid)
+local TURN_RIGHT = CFrame.Angles(math.pi, 0, 0) * CFrame.Angles(0, 0, -math.pi / 2)
+local TURN_LEFT = CFrame.Angles(math.pi, 0, 0) * CFrame.Angles(0, 0, math.pi / 2)
+
 -- A trapezoid of `piece` (Logic/Telegraph) in the area frame `area` at `height` above the ground: a block of the near
 -- width between two wedges that widen it to the far width. A Wedge's slope runs from its top back edge (+Y, +Z) to its
 -- bottom front edge; turned on its side (Z roll) and flipped (X half turn) it lies flat as a right triangle whose right
@@ -179,9 +184,9 @@ local function placeTrapezoid(t: Trapezoid, area: CFrame, piece: Telegraph.Piece
 	end
 	local x = near / 2 + a / 2
 	t.right.Size = Vector3.new(thick, a, d)
-	t.right.CFrame = frame * CFrame.new(x, 0, 0) * CFrame.Angles(math.pi, 0, 0) * CFrame.Angles(0, 0, -math.pi / 2)
+	t.right.CFrame = frame * CFrame.new(x, 0, 0) * TURN_RIGHT
 	t.left.Size = Vector3.new(thick, a, d)
-	t.left.CFrame = frame * CFrame.new(-x, 0, 0) * CFrame.Angles(math.pi, 0, 0) * CFrame.Angles(0, 0, math.pi / 2)
+	t.left.CFrame = frame * CFrame.new(-x, 0, 0) * TURN_LEFT
 end
 
 local function releaseAll(list: { BasePart })
@@ -581,11 +586,13 @@ local function update(a: Active, now: number): boolean
 	local front = Telegraph.front(spec.shape, p, spec.dims)
 	-- the band
 	if #a.band > 0 then
-		local pieces = Telegraph.band(spec.shape, p, spec.dims, a.segments, a.pieces)
+		local moved = spec.follow ~= nil or a.filled ~= p
+		a.filled = p
+		local pieces = if moved then Telegraph.band(spec.shape, p, spec.dims, a.segments, a.pieces) else a.pieces
 		local fill = faded(Telegraph.fillAlpha(p, CFG) * (1 - 0.6 * flash))
 		for i, t in a.band do
 			local piece = pieces[i]
-			if piece then
+			if piece and moved then
 				placeTrapezoid(t, area, piece, CFG.lift + 0.02, BAND_THICK)
 			end
 			t.block.Color, t.left.Color, t.right.Color = lit, lit, lit
