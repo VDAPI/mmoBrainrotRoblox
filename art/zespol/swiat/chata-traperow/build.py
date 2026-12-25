@@ -1,4 +1,4 @@
-"""Chata nad Zamarzniętym Jeziorem / Obóz Traperów v02 (swiat.chata-traperow): the trappers' winter home by the frozen
+"""Chata nad Zamarzniętym Jeziorem / Obóz Traperów v03 (swiat.chata-traperow): the trappers' winter home by the frozen
 lake, Lodowe Szczyty (lvl 70-100), a safe, warmly lit settlement.
 
 From the ice (+Y) a beaten track between snow-heaped lanterns climbs log steps under an arch of shed antlers to the great
@@ -7,12 +7,15 @@ firewood, a field-stone chimney, a lower wing; a second lit gable over the back 
 it the common fire with half-log benches, the fur yard (long rack, hides laced in frames, bales), the sled dogs' long
 house, loaded sleds, the fish rack, two cabins, a cache on stilts, the lookout, the wagon stop and the notice board. On the
 ice four fishing holes in v01's places: two huts on runners, a hide tent with a fire, a hide screen; the frozen boat,
-pressure ridges, cracks. (v01: git history, v01.glb.)
+pressure ridges, cracks. v03: something big comes down from the peaks: giant footprints over the ice to the fish and in
+through the torn back fence, a gate post scored by claws, a sledge broken in two, a print drawn on the notice board; the
+snowshoes hang in pairs with their webbing open; the western hut stands off the view. `cull` drops the faces nobody can
+see. (v01, v02: git history, v01.glb, v02.glb.)
 
 Units: 1 Blender unit = 1 stud. Origin = shore line at x 0, ICE LEVEL (z 0). Land z DZ = 2. Blender Z up, GLB Y up.
 One mesh per group (multi-material), emissive parts in <group>_swiatlo; marker `world_trapper_lodge_01__ref`.
 
-    /tmp/bpyenv/bin/python build.py --ver v02 [--no-render] [--samples 24] [--shots 1234] [--threads 1] [--pct 100]
+    /tmp/bpyenv/bin/python build.py --ver v03 [--no-render] [--samples 24] [--shots 1234] [--threads 1] [--pct 100]
 
 Writes <ver>.glb, <ver>_1.png (from the lake), _2 (the fire), _3 (from the road's side), _4 (from above); montage.py joins
 them. The ground (the placement's pads), ice, far pines, mountains, smoke and the red figure are render-only.
@@ -25,6 +28,7 @@ import sys
 import bpy  # noqa: E402
 import bmesh
 from mathutils import Euler, Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 
@@ -34,7 +38,7 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v02')
+VER = arg('--ver', 'v03')
 SAMPLES = int(arg('--samples', '24'))
 RENDER = '--no-render' not in argv
 REF = 'world_trapper_lodge_01'
@@ -48,7 +52,7 @@ PAL = {
     'dach': '#474650', 'dach_l': '#34333B', 'kamien': '#8A8885', 'kamien2': '#A9A59E', 'k_dark': '#5C5A58',
     'metal': '#2B2B30', 'zloto': '#B08A4A', 'szczelina': '#14161E',
     # snow and ice
-    'snieg': '#E4EAF1', 'snieg2': '#CBD5E2', 'snieg3': '#B4C1D2', 'lod': '#A9D6EA', 'lod2': '#6EA7C4', 'rysa': '#2C4E63', 'woda': '#10252F',
+    'snieg': '#E4EAF1', 'snieg2': '#CBD5E2', 'snieg3': '#B4C1D2', 'slad': '#7E95BC', 'lod': '#A9D6EA', 'lod2': '#6EA7C4', 'rysa': '#2C4E63', 'woda': '#10252F',
     # trappers' things
     'futro': '#6B5A48', 'futro2': '#8A6E50', 'futro3': '#D9D2C4', 'futro4': '#4A3A2E', 'skora': '#B89A70',
     'wiklina': '#8A7048', 'lina': '#A8926A', 'plotno': '#8E7B5C', 'okiennice': '#2F4F5A', 'czerwien': '#8C3A2A',
@@ -391,15 +395,57 @@ def hide(c, rz, w, h, mat, rx=0.0, skin=None, frame=False):
                     rod('lina', (s * x * w, 0, z * h), (s * tx, 0, tz), 0.07)
 
 
-def snowshoe(c, rz, h=3.0, roll=0.0, rx=0.0):
-    """One snowshoe: a bent willow teardrop, the rawhide web, two bars (local XZ plane)."""
+def quad(m, pts, nrm):
+    """One flat face looking along the local direction nrm."""
+    f = bm(m).faces.new([bm(m).verts.new(P(p)) for p in pts])
+    f.normal_update()
+    if f.normal.dot(X().to_3x3() @ Vector(nrm)) < 0:
+        f.normal_flip()
+
+
+SHOE = [(0.0, 0.5), (0.115, 0.47), (0.185, 0.37), (0.2, 0.24), (0.17, 0.09), (0.1, -0.09), (0.035, -0.26),
+        (-0.035, -0.26), (-0.1, -0.09), (-0.17, 0.09), (-0.2, 0.24), (-0.185, 0.37), (-0.115, 0.47)]
+
+
+def snowshoe(c, rz, h=2.4, roll=0.0, rx=0.0):
+    """One snowshoe on a wall (local XZ plane, facing +Y): a bent ash teardrop with an open rawhide web over the logs, two
+    toe bars, the binding, a long tail."""
     with local(c, rz, 1.0, rx, roll):
-        out = [(0.0, 0.5), (0.13, 0.45), (0.19, 0.3), (0.18, 0.08), (0.1, -0.2), (0.03, -0.5), (-0.03, -0.5), (-0.1, -0.2),
-               (-0.18, 0.08), (-0.19, 0.3), (-0.13, 0.45)]
-        prism('wiklina', [(x * h * 1.15, z * h) for x, z in out], 0.14)
-        prism('skora', [(x * h * 0.85, z * h * 0.86 + 0.02 * h) for x, z in out], 0.22)
-        for z, w in ((0.24, 0.4), (0.0, 0.36)):
-            box('belki', (0, 0, z * h), (w * h, 0.3, 0.13))
+        k = 0.8
+        ring = [[(x * h * q, y, (z - 0.12) * h * (q if z > 0 else 1) + 0.12 * h) for x, z in SHOE]
+                for q, y in ((1.06, 0.0), (1.06, 0.2), (k, 0.2), (k, 0.02))]
+        n = len(SHOE)
+        for i in range(n):
+            j = (i + 1) % n
+            mid = Vector(((SHOE[i][0] + SHOE[j][0]) / 2, 0, (SHOE[i][1] + SHOE[j][1]) / 2 - 0.15))
+            for r0, r1, d in ((ring[0], ring[1], mid), (ring[1], ring[2], Vector((0, 1, 0))), (ring[2], ring[3], -mid)):
+                quad('czolo', [r0[i], r0[j], r1[j], r1[i]], d)
+
+        def half(z):        # half the frame's inner width at the height z
+            for (xa, za), (xb, zb) in zip(SHOE, SHOE[1:]):
+                if zb <= z <= za and xa >= 0 and xb > 0:
+                    return (xa + (xb - xa) * (za - z) / (za - zb)) * k * 1.06
+            return 0.0
+        t = 0.02
+        for up in (-1, 1):  # the web: strips slanting both ways, cut at the frame
+            for q in range(6):
+                z0 = -0.12 + q * 0.105
+                e = [(sx * half(z), z) for sx in (-1, 1) for z in (max(-0.24, min(0.46, z0 + up * sx * 0.075)),)]
+                (xa, za), (xb, zb) = e
+                quad('skora', [(xa * h, 0.12, (za - t) * h), (xb * h, 0.12, (zb - t) * h), (xb * h, 0.12, (zb + t) * h), (xa * h, 0.12, (za + t) * h)], (0, 1, 0))
+        for z in (0.3, 0.08):
+            w = half(z) * h
+            boxr('belki', -w, w, 0.08, 0.24, z * h - 0.07, z * h + 0.07)
+        boxr('czerwien', -0.09 * h, 0.09 * h, 0.1, 0.3, 0.13 * h, 0.23 * h)
+        beam('czolo', (0, 0.1, -0.24 * h), (0, 0.1, -0.56 * h), 0.16, 0.15)
+
+
+def shoe_pair(c, rz, h=2.4):
+    """The two of a pair side by side, tails down, each on its own peg."""
+    with local(c, rz):
+        for s in (-1, 1):
+            snowshoe((s * 0.27 * h, 0, 0), 0, h, s * 0.04)
+            box('belki', (s * 0.27 * h, 0.15, 0.44 * h), (0.14, 0.5, 0.14))
 
 
 def window(u, zc, half, w=2.6, h=2.4, shutters=True, lamp=True, seed=0):
@@ -550,6 +596,8 @@ def log_house(W, D, H, rise, seed, openings=(), ov=1.6, ovg=1.3, chimney=None, p
         with local((0, 0, 0), face_rz(face)):
             if kind == 'w':
                 window(u, o[3] if len(o) > 3 else DZ + 4.4, half, seed=seed + int(u * 7))
+            elif kind == 'wn':      # (no shutters: something hangs beside it)
+                window(u, o[3] if len(o) > 3 else DZ + 4.4, half, shutters=False, seed=seed + int(u * 7))
             elif kind == 'ws':
                 window(u, o[3], half, 2.0, 1.8, shutters=False, seed=seed + int(u * 7))
             elif kind == 'a':
@@ -717,7 +765,7 @@ def lodge():
     W, D, H = 30.0, 14.0, 9.0
     with local((-14.0, -28.0, 0), 0.0):
         ze, zr = log_house(W, D, H, 9.0, 11, openings=(
-            ('f', 'w', -11.8), ('f', 'w', -5.7, DZ + 4.8), ('f', 'w', 1.7, DZ + 4.8), ('f', 'w', 11.0),
+            ('f', 'wn', -12.4), ('f', 'wn', -5.7, DZ + 4.8), ('f', 'w', 1.7, DZ + 4.8), ('f', 'w', 11.0),
             ('b', 'w', -11.0), ('b', 'w', -1.8), ('b', 'h', -6.4, DZ + 4.9, 4.4, 5.0, 'futro'),
             ('r', 'w', 4.6, DZ + 4.4), ('r', 'ws', 0.0, DZ + 12.6)), chimney=None, gable_ends=(True, True), pipe=(-10.5, 2.4), th=1.15,
             horn=1.2)
@@ -738,8 +786,6 @@ def lodge():
                 cyl('kamien', (GX + s * x, hf, DZ - 0.3), 1.0, 0.95, 7, 0.85)
             log('log', (GX + s * 6.0, 7.2, ze - 0.5), (GX + s * 6.0, hf, ze - 0.5), 0.5, 6)
             beam('belki', (GX + s * 5.7, hf, ze - 2.3), (GX + s * 4.2, hf, ze - 0.5), 0.4)
-            snowshoe((GX + s * 4.45, hf + 0.35, DZ + 4.9), 0, 3.3, s * 0.1)
-            rod('lina', (GX + s * 4.45, hf + 0.2, DZ + 6.3), (GX + s * 4.45, hf - 0.1, ze - 0.4), 0.06)
             # porch lanterns on the inner posts
             beam('metal', (GX + s * 2.9, hf, ze - 2.6), (GX + s * 2.9, hf + 1.1, ze - 2.6), 0.16)
             lantern((GX + s * 2.9, hf + 1.0, ze - 3.55), 0.85, 260, 18)
@@ -760,8 +806,7 @@ def lodge():
         # right of it: the winter's firewood under a lean-to; left: hides drying under the eaves
         lean_to(5.8, 14.6, 7.5, 11.6, ze - 0.9, ze - 3.0, 77, 3)
         firewood(6.0, 14.2, 8.4, 10.6, 3.6, 101)
-        for (x, m, w, h) in ((-9.0 - 0.1, 'futro4', 3.2, 4.4), (-14.6, 'futro2', 2.4, 3.6)):
-            hide((x, 7.0 + LR + 0.05, DZ + 4.6), 0, w, h, m, skin='skora' if m == 'futro4' else None)
+        shoe_pair((-9.05, 7.0 + LR + 0.02, DZ + 4.9), 0, 2.7)
         # the side towards the road: a smaller gable over the back door, lit, with its own antlers; wood and tools
         G = 'tyl'
         cross_gable(7.5, 9.0, -1, 2.0, 11.0, ze, ze + 6.6, 32, (3.4, 2.2), 0.62, 1.0, 0.9, 0.7)
@@ -772,7 +817,6 @@ def lodge():
             log('log', (-5.2, 10.1, ze - 0.1), (5.2, 10.1, ze - 0.1), 0.55, 6)
             door(0.0, 7.0, 3.0, 5.8, zb=0.3)
             boxr('deski', -4.4, 4.4, 7.2, 10.8, DZ - 0.4, DZ + 0.34)
-            snowshoe((-3.1, 7.0 + LR + 0.15, DZ + 4.2), 0, 2.8, 0.12)
         with local((-2.0, 0, 0), math.pi):
             lean_to(3.2, 12.2, 7.5, 11.2, ze - 0.9, ze - 3.0, 78, 3)
         # the west wing (lower)
@@ -793,11 +837,13 @@ def cabins():
     with local((26.0, -30.0, 0), 0.45):
         log_house(13.0, 10.0, 7.0, 6.6, 21, openings=(('f', 'd', -2.5), ('f', 'w', 3.2, DZ + 4.0), 
                                                        ('l', 'w', 0.0, DZ + 4.0), ('b', 'w', 2.4, DZ + 4.0),
-                                                       ('b', 'h', -2.8, DZ + 4.2, 3.6, 4.4, 'futro2'), ('l', 'a', 0.0, DZ + 9.0, 0.75)),
+                                                       ('l', 'a', 0.0, DZ + 9.0, 0.75)),
                   ov=1.5, ovg=1.2, pipe=(3.5, -1.8))
         with local((6.5 + 0.6, 0, 0), -math.pi / 2):
             firewood(-3.4, 3.4, -0.25, 1.7, 2.4, 211)
-        snowshoe((0.45, 5.0 + LR + 0.15, DZ + 3.4), 0, 2.8, 0.1)
+        shoe_pair((-5.35, 5.0 + LR + 0.02, DZ + 4.1), 0, 2.3)
+        with local((0, 0, 0), math.pi):
+            shoe_pair((-2.6, 5.0 + LR + 0.02, DZ + 4.3), 0, 2.7)
         sled_leaning((6.0, 5.0 + LR, DZ))
     SPOTS.append(('cabin_a_door', 26.0 - 2.5 * math.cos(0.45) - 8.0 * math.sin(0.45),
                   -30.0 - 2.5 * math.sin(0.45) + 8.0 * math.cos(0.45), 0.45))
@@ -1067,7 +1113,6 @@ def sled(c, rz, z=DZ, load=True, line=True):
             for (x, y, zz, m, s) in ((-2.5, 0, 1.15, 'futro', 1.45), (-0.4, 0.1, 1.15, 'futro3', 1.35), (1.6, 0, 1.15, 'futro2', 1.3),
                                      (-1.5, -0.1, 2.25, 'futro4', 1.2)):
                 bale(x, y, zz, m, s)
-            snowshoe((0.5, 0.95, 2.5), 0, 2.6, 1.35, 0.35)
         if line:        # the gang line laid out ahead in the snow
             trail_line = [(L / 2 - 0.3, 0, 1.5), (L / 2 + 1.4, 0, 0.05), (L / 2 + 6.4, 0.3, 0.05)]
             for a, b_ in zip(trail_line, trail_line[1:]):
@@ -1130,6 +1175,12 @@ def notice_board(c, rz):
         for (x, z, w, h) in ((-1.4, 4.1, 1.0, 1.3), (-0.1, 4.3, 1.1, 0.9), (1.2, 4.0, 0.9, 1.2), (-0.8, 2.8, 1.2, 0.8), (0.9, 2.7, 1.0, 0.9)):
             for f in (-1, 1):
                 box('papier', (x * -f, f * 0.2, DZ + z), (w, 0.14, h), (0, rr.uniform(-0.08, 0.08), 0))
+        for f in (-1, 1):       # the warning: a giant's footprint drawn on the middle sheet
+            box('papier', (0, f * 0.27, DZ + 3.75), (1.7, 0.12, 2.3))
+            with local((0, f * 0.35, DZ + 3.65), 0 if f > 0 else math.pi):
+                quad('drzwi', [(x * 0.5, 0, z * 0.5) for x, z in ((-0.45, -1.7), (0.45, -1.7), (0.7, -0.4), (0.95, 0.7), (-0.8, 0.9), (-0.65, -0.4))], (0, 1, 0))
+                for (x, z, r) in ((0.78, 1.25, 0.26), (0.2, 1.55, 0.23), (-0.35, 1.55, 0.2), (-0.82, 1.35, 0.18)):
+                    quad('drzwi', [((x + r * math.cos(a)) * 0.5, 0, (z + r * 1.3 * math.sin(a)) * 0.5) for a in (0.3, 1.87, 3.44, 5.01)], (0, 1, 0))
     SPOTS.append(('notice_board', c[0], c[1], rz))
 
 
@@ -1394,7 +1445,7 @@ def ice_hole(c, rz, seed, tent=None):
             ell('ryba' if k else 'ryba2', (-2.0 + k * 0.3, -2.6, 1.05), (0.7, 0.18, 0.18), 6, 3, (0, 0.35 - k * 0.7, 0.5 + k))
             ell('ryba2' if k else 'ryba', (-3.2 + k * 0.5, -1.2 + k * 0.4, 0.22), (0.75, 0.24, 0.16), 6, 3, (0, 0, 0.4 + k * 0.5))
         if tent == 'hut':
-            with local((-3.0 if c[0] < 0 else 0.0, 0, 0)):
+            if c[0] > 0:
                 ice_hut(-8.2, 0.0, seed)
         elif tent == 'screen':
             pts = [(-3.0, -4.6), (-1.1, -5.7), (1.1, -5.7), (3.0, -4.6)]
@@ -1513,11 +1564,17 @@ def ridge(pts, seed, h=1.6):
 HOLES = (((-22.0, 16.0), 0.3, 'hut'), ((2.0, 25.0), 0.0, 'cone'), ((22.0, 14.0), -0.35, 'hut'), ((38.0, 30.0), -0.6, 'screen'))
 
 
+HUT = ((-35.0, 10.0), -0.62)     # the western hut: aside of its hole, off the line of sight from the lake to the lodge
+
+
 def ice():
     global G
     G = 'lod'
     for k, (c, rz, tent) in enumerate(HOLES):
         ice_hole(c, rz, 210 + k * 10, tent)
+    with local((*HUT[0], 0), HUT[1]):
+        ice_hut(0.0, 0.0, 210)
+    trail([(-26.2, 14.4, 0), (-28.4, 13.4, 0), (-30.8, 12.4, 0)], 2.6, seed=26)
     G = 'jezioro'
     frozen_boat((-40.0, 30.0), 0.55)
     sled((-6.5, 9.0), 1.25, 0.0)
@@ -1542,11 +1599,125 @@ def ice():
         drift((x, y, 0), rr.uniform(5.0, 8.0), rr.uniform(1.2, 2.0), rr.uniform(0.35, 0.55), 900 + k, 0.35 + rr.uniform(-0.2, 0.2), 'snieg2')
 
 
+# ================================================================ what comes down from the peaks
+SOLE = [(-1.55, -0.42), (-1.75, 0.1), (-1.4, 0.58), (-0.2, 0.72), (0.95, 1.0), (1.3, 0.3), (1.2, -0.6), (0.65, -1.0), (-0.3, -0.7)]
+
+
+def footprint(x, y, yaw, left, z, s=1.15):
+    """A giant's footprint, ~4.5 long: the snow pressed dark and hard, four toes, a rim pushed up round the sole."""
+    with local((x, y, z), yaw, s):
+        f = -1 if left else 1
+        up = (0, 0, 1)
+        q = [(u, v * f) for u, v in SOLE]
+        quad('slad', [(u, v, 0.06) for u, v in q], up)
+        n = len(q)
+        for i in range(n):
+            a, b_ = q[i], q[(i + 1) % n]
+            if a[0] > 0.9 and b_[0] > 0.9:      # (open towards the toes)
+                continue
+            o = ((a[0] + b_[0]) / 2, (a[1] + b_[1]) / 2, 0)
+            quad('snieg2', [(*a, 0.05), (*b_, 0.05), (b_[0] * 1.14, b_[1] * 1.22, 0.3), (a[0] * 1.14, a[1] * 1.22, 0.3)], (-o[0], -o[1], 2))
+            quad('snieg', [(a[0] * 1.14, a[1] * 1.22, 0.3), (b_[0] * 1.14, b_[1] * 1.22, 0.3), (b_[0] * 1.36, b_[1] * 1.55, -0.04), (a[0] * 1.36, a[1] * 1.55, -0.04)],
+                 (o[0], o[1], 2))
+        for (u, v, r) in ((2.05, 1.0, 0.44), (2.35, 0.25, 0.39), (2.2, -0.48, 0.34), (1.85, -1.1, 0.3)):
+            quad('slad', [(u + r * 1.25 * math.cos(a), (v + r * math.sin(a)) * f, 0.065) for a in [k * math.tau / 5 for k in range(5)]], up)
+
+
+def stride(pts, z=0.02, over=(), step=5.0, gap=1.3, start=0):
+    """Footprints along a line of points; `over`: (x0, x1, z) where the line crosses a beaten track that lies higher."""
+    d, k = 0.0, start
+    for a, b_ in zip(pts, pts[1:]):
+        a, b_ = Vector(a), Vector(b_)
+        L = (b_ - a).length
+        u = (b_ - a) / L
+        while d < L:
+            q = a + u * d + Vector((-u.y, u.x)) * gap * (1 if k % 2 else -1)
+            zz = next((h for x0, x1, h in over if x0 < q.x < x1), z)
+            footprint(q.x, q.y, math.atan2(u.y, u.x), bool(k % 2), zz)
+            k += 1
+            d += step
+        d -= L
+
+
+def claws(c, rz, h, r):
+    """Four parallel gouges torn slantwise into a post of the radius r, the pale wood showing (facing local +Y)."""
+    with local(c, rz):
+        for i in range(4):
+            a0, l = (1.5 - i) * 0.46, h * (0.42, 0.5, 0.48, 0.36)[i]
+
+            def at(turn, z, out):
+                a = a0 + turn
+                return (math.sin(a) * (r + out), math.cos(a) * (r + out), z)
+            hull('czolo', [at(0.3, l, -0.05), at(-0.3, -l, -0.05), at(0.02, 0.25 * l, 0.05), at(0.24, 0.25 * l, 0.05), at(-0.24, -0.25 * l, 0.05),
+                           at(-0.02, -0.25 * l, 0.05), at(0, 0, -0.1)])
+
+
+def raid():
+    """What the camp fears: a yeti came over the ice for the fish, and through the back fence from the forest."""
+    global G
+    G = 'slady'
+    stride([(-31.0, 31.5), (-20.0, 25.5), (-10.0, 21.5), (-1.0, 11.0), (9.0, 3.6)], 0.03, ((-16.4, -9.2, 0.18),))
+    stride([(-14.6, -50.6), (-13.0, -44.0), (-2.0, -42.8)], DZ + 0.03, start=1)
+    # the back fence: two rails on posts, whole on both sides, torn open towards the forest
+    G = 'plot'
+    left = [(-37.0, -44.0), (-31.0, -46.8), (-25.0, -48.4), (-19.6, -48.6)]
+    right = [(-8.6, -48.6), (-5.4, -48.3), (-2.0, -47.9)]
+    for run in (left, right):
+        for k, (x, y) in enumerate(run):
+            gate = (x, y) in (left[-1], right[0])
+            log('log2', (x, y, DZ - 0.4), (x, y, DZ + (6.0 if gate else 3.9)), 0.62 if gate else 0.3, 7 if gate else 5, 0.52 if gate else 0.24)
+            if not gate:
+                cyl('snieg', (x, y, DZ + 3.85), 0.36, 0.3, 5, 0.12)
+        for (a, b_) in zip(run, run[1:]):
+            for z in (1.5, 3.0):
+                log(('log', 'log3')[z > 2], (*a, DZ + z), (*b_, DZ + z + 0.15), 0.2, 4)
+    hull('snieg', [(-19.6 + 0.5 * math.cos(a), -48.6 + 0.5 * math.sin(a), DZ + 5.95) for a in (0.4, 1.7, 2.9, 4.2, 5.5)] + [(-19.6, -48.6, DZ + 6.4)])
+    for rz, z in ((math.pi * 0.86, 4.2), (-0.95, 4.3), (-0.55, 2.2)):     # scored from the forest and from the yard
+        claws((-19.6, -48.6, DZ + z), rz, 2.0, 0.56)
+    # the other gate post snapped off at the height of a man, its top and the rails flung into the yard
+    x, y = right[0]
+    for k in range(4):
+        a = k * 1.57 + 0.4
+        hull('czolo', [(x + 0.4 * math.cos(a + d), y + 0.4 * math.sin(a + d), DZ + 5.9) for d in (-0.6, 0.6)] + [(x, y, DZ + 5.9), (x + 0.36 * math.cos(a), y + 0.36 * math.sin(a), DZ + 6.5 + 0.35 * (k % 2))])
+    claws((x, y, DZ + 4.0), 0.5, 2.0, 0.56)
+    claws((x, y, DZ + 4.0), math.pi, 2.0, 0.56)
+    log('log3', (-18.6, -48.4, DZ + 2.9), (-16.2, -46.6, DZ + 0.15), 0.2, 4)
+    clog('log', (-12.0, -47.6, DZ + 0.2), (-8.9, -48.2, DZ + 1.5), 0.2, 4, (True, False))
+    clog('log3', (-18.2, -43.6, DZ + 0.2), (-15.4, -46.0, DZ + 0.25), 0.21, 5)
+    clog('log', (-9.6, -45.4, DZ + 0.2), (-7.4, -43.9, DZ + 0.3), 0.2, 5)
+    # the sledge that stood in the way: broken in two, one runner snapped, the load torn open
+    G = 'sanie'
+    with local((3.4, -44.0, DZ), 0.3):
+        for part, (at, rz, rx, ry) in enumerate((((-2.1, 0.2, 0.55), 0.25, 0.42, 0.12), ((2.3, -0.3, 0.75), -0.45, -0.3, -0.42))):
+            with local(at, rz, 1.0, rx, ry):
+                d = 1 if part else -1
+                for s in (-1, 1):
+                    e = 1.9 if s > 0 or part else 1.1
+                    beam('belki', (d * -1.7, s * 1.15, -0.35), (d * e, s * 1.15, -0.35), 0.24)
+                    if part:
+                        beam('belki', (e, s * 1.15, -0.35), (e + 0.8, s * 1.15, 0.5), 0.24)
+                    beam('deski', (-1.6, s * 1.15, 0.85), (1.8, s * 1.15, 0.9), 0.2)
+                    for x in (-1.1, 1.0):
+                        beam('deski', (x, s * 1.15, -0.35), (x, s * 1.15, 0.8), 0.2)
+                for k in range(3):
+                    boxr('deski', -1.6 + k * 1.1, -0.7 + k * 1.1, -1.25, 1.25 - (0.9 if d * (k - 1) < 0 else 0), 0.55, 0.75)
+                if not part:
+                    for s in (-1, 1):
+                        beam('deski', (-1.7, s * 1.15, -0.2), (-2.5, s * 1.15, 2.6), 0.24)
+        for k, (x, y, a) in enumerate(((0.1, 0.9, 0.5), (-0.1, -1.2, -0.7), (0.5, 0.1, 1.2))):      # splintered boards between
+            hull('czolo', [(x - 0.7 * math.cos(a), y - 0.7 * math.sin(a), 0.1), (x + 0.6 * math.cos(a), y + 0.6 * math.sin(a), 0.1),
+                           (x + 0.15 * math.sin(a), y - 0.15 * math.cos(a), 0.1), (x + 0.4 * math.cos(a), y + 0.4 * math.sin(a), 0.45)])
+        bale(0.3, 3.0, 0.0, 'futro2', 1.3)
+        bale(3.6, 2.2, 0.0, 'futro', 1.25)
+        hull('futro3', [(-2.6 + 1.5 * math.cos(a) * q, 3.1 + 1.0 * math.sin(a) * q, z) for a in (0.2, 1.3, 2.2, 3.5, 4.6, 5.6) for q, z in ((1, 0.0), (0.7, 0.32))])
+
+
 def build_all():
     lodge()
     cabins()
     camp()
     ice()
+    raid()
 
 
 # ================================================================ materials, objects, export
@@ -1602,6 +1773,52 @@ def build_objects(prefix, pal, coll):
         objs.append(ob)
     BM.clear()
     return objs
+
+
+def cull(objs):
+    """Drops the faces nobody can see: seen from no direction out of 60 at any of their points, past every other face (each
+    counts as solid from both sides) and the ground under the land and the ice."""
+    V, F = [], []
+    for o in objs:
+        n = len(V)
+        V += [v.co.copy() for v in o.data.vertices]
+        F += [[n + i for i in p.vertices] for p in o.data.polygons]
+    tree = BVHTree.FromPolygons(V, F)
+    ways = []
+    for k in range(90):
+        z = 1 - 2 * (k + 0.5) / 90
+        r = math.sqrt(1 - z * z)
+        ways.append(Vector((r * math.cos(k * 2.399963), r * math.sin(k * 2.399963), z)))
+    gone = 0
+    for o in objs:
+        me = o.data
+        b = bmesh.new()
+        b.from_mesh(me)
+        dead = []
+        for f in b.faces:
+            c = f.calc_center_median()
+            nn = f.normal
+            pts = [c + nn * 0.012] + [c.lerp(v.co, t) + nn * 0.012 for v in f.verts for t in (0.5, 0.93)] + \
+                  [c.lerp((e.verts[0].co + e.verts[1].co) / 2, 0.9) + nn * 0.012 for e in f.edges]
+            seen = False
+            for p in pts:
+                if p.z < (DZ - 0.35 if p.y < -6 else -0.12):      # under the snow, under the ice
+                    continue
+                for d in ways:
+                    if d.dot(nn) < 0.05 or (d.z < -0.05 and p.z / -d.z < 9):
+                        continue
+                    if tree.ray_cast(p, d, 9.0)[0] is None:
+                        seen = True
+                        break
+                if seen:
+                    break
+            if not seen:
+                dead.append(f)
+        gone += sum(len(f.verts) - 2 for f in dead)
+        bmesh.ops.delete(b, geom=dead, context='FACES')
+        b.to_mesh(me)
+        b.free()
+    print('CULLED', gone)
 
 
 def tris(objs):
@@ -1810,6 +2027,8 @@ def render_all():
         ((-31.0, 4.0, 8.0), (-43.0, -15.0, 5.5), 20, (-33.0, -6.0, 2.0)),       # (5) check: the fur yard, the lookout
         ((22.0, 27.0, 7.0), (20.0, 4.0, 4.0), 20, (17.0, 17.0, 0.2)),           # (6) check: the fishing hut
         ((-8.0, 34.0, 6.0), (4.0, 14.0, 4.0), 22, (6.0, 28.0, 0.2)),            # (7) check: the hide tent
+        ((-5.4, -41.2, 7.0), (-15.0, -49.6, 3.6), 17, (-16.6, -44.6, 2.0)),      # (8) the torn fence, the prints, the sledge
+        ((-24.6, -9.6, 6.6), (-23.0, -21.0, 6.4), 24, (-27.0, -15.0, 2.2)),     # (9) check: the snowshoes on the lodge
     ]
     only = [int(c) for c in arg('--shots', '1234')]
     for i, (loc, tgt, lens, man) in enumerate(shots, 1):
@@ -1835,6 +2054,8 @@ def main():
     model = bpy.data.collections.new('chata_traperow')
     sc.collection.children.link(model)
     objs = build_objects('traperzy_', PAL, model)
+    print('TRIS before', tris(objs))
+    cull(objs)
     mk = marker(model)
     bpy.context.view_layer.update()
     n = tris(objs)

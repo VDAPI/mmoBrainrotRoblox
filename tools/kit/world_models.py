@@ -3025,11 +3025,11 @@ def crab_collision(objs, spec):
 
 
 def trapper_collision(objs, spec):
-    """The trappers' camp v02 by chata-traperow/build.py's own frames: the lodge (hall, great gable on its posts over the
+    """The trappers' camp v03 by chata-traperow/build.py's own frames: the lodge (hall, great gable on its posts over the
     porch, back gable, wing, chimney, firewood), the two cabins, the cache on its stilts (walked under), the kennels, the
     fur yard, the fish rack, the fire and its benches (jumped on), the arch's feet, the sleds, the board, the wagon stop,
     the lookout with its ladder, the steps onto the ice, the pines' trunks; on the ice the two huts (walked into), the
-    hide tent's walls, the screen and the frozen boat."""
+    hide tent's walls, the screen and the frozen boat; the torn back fence and the broken sledge (stepped over)."""
     def at(c, rz, x, y):
         return round(c[0] + x * math.cos(rz) - y * math.sin(rz), 2), round(c[1] + x * math.sin(rz) + y * math.cos(rz), 2)
 
@@ -3091,11 +3091,17 @@ def trapper_collision(objs, spec):
     for (x, y, s_) in ((-58, -50, 1.6), (-46, -54, 1.9), (-21, -55, 1.8), (-7, -53, 1.45), (24, -55, 1.4), (55, -26, 1.5),
                        (57, -50, 1.7), (-62, -24, 1.7), (54, -39, 1.25), (57, -8, 1.1)):
         out.append(cyl((x, y), round(0.5 + 0.4 * s_, 2), (1.0, 11.0)))  # the pines' trunks (build.py PINES)
-    for c, rz, ox in (((-22.0, 16.0), 0.3, -3.0), ((22.0, 14.0), -0.35, 0.0)):  # the ice huts: floor, three walls, cheeks, roof
-        out += [rb(c, rz, ox, -8.2, 3.3, 2.8, (-0.5, 0.62)), rb(c, rz, ox, -10.9, 3.4, 0.2, (0.6, 6.3)),
-                rb(c, rz, ox, -8.2, 3.6, 3.2, (6.2, 8.6)), rb(c, rz, ox + 2.2, -9.9, 0.8, 0.8, (0.6, 2.2))]
+    for c, rz, oy in (((-35.0, 10.0), -0.62, 0.0), ((22.0, 14.0), -0.35, -8.2)):  # the ice huts: floor, three walls, cheeks, roof
+        out += [rb(c, rz, 0, oy, 3.3, 2.8, (-0.5, 0.62)), rb(c, rz, 0, oy - 2.7, 3.4, 0.2, (0.6, 6.3)),
+                rb(c, rz, 0, oy, 3.6, 3.2, (6.2, 8.6)), rb(c, rz, 2.2, oy - 1.7, 0.8, 0.8, (0.6, 2.2))]
         for s in (-1, 1):
-            out += [rb(c, rz, ox + s * 3.2, -8.2, 0.2, 2.8, (0.6, 6.3)), rb(c, rz, ox + s * 2.65, -5.5, 0.55, 0.2, (0.6, 6.3))]
+            out += [rb(c, rz, s * 3.2, oy, 0.2, 2.8, (0.6, 6.3)), rb(c, rz, s * 2.65, oy + 2.7, 0.55, 0.2, (0.6, 6.3))]
+    for run in (((-37.0, -44.0), (-31.0, -46.8), (-25.0, -48.4), (-19.6, -48.6)), ((-8.6, -48.6), (-5.4, -48.3), (-2.0, -47.9))):
+        for (xa, ya), (xb, yb) in zip(run, run[1:]):  # the back fence, open where it was torn
+            out.append(rotated_box(round((xa + xb) / 2, 2), round((ya + yb) / 2, 2), round(math.dist((xa, ya), (xb, yb)) / 2, 2), 0.3,
+                                   (1.0, 5.4), round(math.degrees(math.atan2(yb - ya, xb - xa)), 1)))
+    out += [cyl((-19.6, -48.6), 0.65, (1.0, 8.0)), cyl((-8.6, -48.6), 0.65, (1.0, 8.0))]  # its gate posts
+    out += [rb((3.4, -44.0), 0.3, -2.1, 0.2, 2.2, 1.4, (1.0, 3.5)), rb((3.4, -44.0), 0.3, 2.3, -0.3, 2.2, 1.6, (1.0, 3.7))]  # the sledge's halves
     for k in (0, 3, 4, 5, 6, 7):  # the hide tent's walls (open towards the hole)
         q = 2 * math.pi * (k + 0.5) / 8
         out.append(rb((2.0 + 3.3 * math.cos(q), 17.8 + 3.3 * math.sin(q)), q - math.pi / 2, 0, 0, 1.35, 0.3, (-0.2, 5.0)))
@@ -3235,27 +3241,28 @@ R10 = {
         'relief': {'names': ['kraby_plaza'], 'least': 0.3, 'step': 3.0, 'even': 1.0},
         'collide_fn': crab_collision,
     },
-    # Lodowe Szczyty, the trappers' camp by the Frozen Lake (a safe, warmly lit settlement; v02): the arch of shed antlers
+    # Lodowe Szczyty, the trappers' camp by the Frozen Lake (a safe, warmly lit settlement; v03): the arch of shed antlers
     # over the steps from the ice, the great log lodge (a tall gable with a lit window over its porch, another towards the
     # road, the stone chimney, the wing), two cabins, the cache on stilts, the fur yard, the kennels, the sleds, the fish
     # rack, the common fire, the lookout, the wagon stop, the board; on the ice the four fishing holes (stool, rod, flag),
-    # two huts on runners, the hide tent, a screen, the frozen boat. The origin is the shore at the ice's level (the land
+    # two huts on runners, the hide tent, a screen, the frozen boat; v03: a yeti's footprints over the ice and through the
+    # torn back fence, a clawed gate post, a sledge broken in two. The origin is the shore at the ice's level (the land
     # 2 over it, the ice and the land are the terrain's).
     'world_trapper_camp_01': {
-        'art': 'chata-traperow/v02.glb', 'source': 'swiat.chata-traperow v02', 'prefix': 'traperzy',
+        'art': 'chata-traperow/v03.glb', 'source': 'swiat.chata-traperow v03', 'prefix': 'traperzy',
         'drop': ['world_trapper_lodge_01__ref'],
-        'mats': dict(R10_MAT, snieg3='Snow', ryba2='SmoothPlastic'),
+        'mats': dict(R10_MAT, snieg3='Snow', slad='Snow', ryba2='SmoothPlastic'),
         'shadowless': ['traperzy_ogien', 'traperzy_okno', 'traperzy_plomien', 'traperzy_zar', 'traperzy_lina',
-                       'traperzy_sosna', 'traperzy_sosna2', 'traperzy_rysa', 'traperzy_woda', 'traperzy_snieg3'],
+                       'traperzy_sosna', 'traperzy_sosna2', 'traperzy_rysa', 'traperzy_woda', 'traperzy_snieg3', 'traperzy_slad'],
         'lights': [fire((1.0, -10.6, 5.0), 34, 2.2, '#FF8A3D'), fire((2.0, 18.4, 2.2), 14, 0.9, '#FF8A3D')] + [
             lamp((-16.0, -12.5, 13.5), 24, 1.4), lamp((-18.9, -14.2, 7.7), 18), lamp((-13.1, -14.2, 7.7), 18),  # the lodge
             lamp((-6.5, -39.5, 13.0), 18), lamp((-21.3, -6.3, 4.35), 16), lamp((-8.7, -6.3, 4.35), 16),  # the back, the arch
-            lamp((-22.6, 7.7, 5.3), 14), lamp((19.3, 6.7, 5.3), 14)] + [  # the huts
+            lamp((-34.8, 10.3, 5.3), 14), lamp((19.3, 6.7, 5.3), 14)] + [  # the huts
             lamp(p, 18) for p in [(8.0, -23.5, 9.1), (-26.5, -9.0, 9.1), (17.0, -44.0, 9.1), (31.5, -20.5, 9.1)]] + [
             lamp((-50.7, -6.7, 16.4), 22), lamp((-9.4, 38.0, 3.1), 16), lamp((-17.4, 30.0, 3.1), 16)],
         'fx': [{'kind': 'smoke', 'p': p, 'color': '#8C8C8C'} for p in [
             (-24.5, -25.6, 21.3), (3.1, -28.0, 24.7), (-36.4, -29.7, 16.0), (29.9, -30.1, 17.6),
-            (44.9, -15.8, 17.6), (-19.8, 6.3, 9.9), (20.7, 3.9, 9.9)]] + [
+            (44.9, -15.8, 17.6), (-34.2, 7.3, 9.9), (20.7, 3.9, 9.9)]] + [
             {'kind': 'fire', 'p': (1.0, -10.6, 3.2)}],
         'collide_fn': trapper_collision,
     },
