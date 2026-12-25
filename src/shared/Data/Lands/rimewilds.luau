@@ -27,8 +27,8 @@ local HIGH_Y = 28 -- the harpies' highlands
 local BOWL_Y = 8 -- the floor of their bowl
 
 local SITES: { [string]: Site } = {
-	hunterCamp = { x = 330, z = -34, rot = 0 }, -- the fire of the hunters' camp, north of the road
-	hunterWagon = { x = 424, z = 62, rot = 0 }, -- level ground kept for a wagon and its wagoner (no stop yet)
+	peakHunters = { x = 330, z = -34, rot = 0 }, -- the fire of the hunters' camp, north of the road
+	peakWagon = { x = 424, z = 62, rot = 0 }, -- level ground kept for a wagon and its wagoner (no stop yet)
 	-- the origin of the hold's models (Data/WorldModels ice_hold_*; 311 x 392); the gate's face at x -240
 	iceHold = { x = -426, z = -48, rot = 270 },
 	-- Zbocza Yeti
@@ -58,7 +58,7 @@ local ROADS: { AreaTypes.Road } = {
 	{
 		-- stylua: ignore
 		points = {
-			130, -40, 142, -120, 148, -200, 142, -290, 118, -372, 78, -450, 30, -530, -14, -604, -40, -650, -55, -684,
+			130, -40, 142, -120, 148, -200, 142, -290, 118, -372, 78, -450, 30, -530, -14, -604, -52, -640, -64, -684,
 		},
 		width = 9,
 		material = "Salt",
@@ -67,7 +67,7 @@ local ROADS: { AreaTypes.Road } = {
 	{
 		-- stylua: ignore
 		points = {
-			-14, -604, -100, -596, -180, -540, -226, -450, -222, -350, -186, -260, -136, -170, -84, -64,
+			-14, -604, -100, -596, -180, -540, -226, -450, -222, -350, -186, -260, -142, -176, -96, -130, -36, -106, -18, -64,
 		},
 		width = 8,
 		material = "Salt",
@@ -104,7 +104,7 @@ local ROADS: { AreaTypes.Road } = {
 	{
 		-- stylua: ignore
 		points = {
-			-10, 592, -56, 540, -108, 494, -196, 440, -290, 374, -330, 290, -300, 206, -226, 150, -150, 84, -84, -64,
+			-10, 592, -56, 540, -108, 494, -196, 440, -290, 374, -330, 290, -300, 206, -226, 150, -150, 112, -96, 84, -40, 20, -18, -64,
 		},
 		width = 7,
 		material = "Salt",
@@ -118,11 +118,11 @@ local YETI: AreaTypes.Area = {
 	id = "frostpeak_slopes",
 	nameKey = "area.frostpeak_slopes",
 	lv = { 71, 80 },
-	kinds = { "yeti", "snowLeopard" },
+	kinds = { "yeti", "snowLeopard", "iceWolf" },
 	rect = { -560, -930, 640, -212 },
 	groups = 15,
 	profile = "exp", -- S33: yeti families on the slopes
-	arrive = { x = 146, z = -240 },
+	arrive = { x = 479, z = -229 },
 	landmark = { x = SITES.yetiDen.x, z = SITES.yetiDen.z },
 	decor = "snowfield",
 }
@@ -135,7 +135,7 @@ local HARPIES: AreaTypes.Area = {
 	rect = { -600, 124, 640, 900 },
 	groups = 15,
 	profile = "loot", -- S33: nests full of fallen climbers' gear
-	arrive = { x = 520, z = 156 },
+	arrive = { x = 624, z = 150 },
 	landmark = { x = SITES.harpyQueen.x, z = SITES.harpyQueen.z },
 	decor = "harpyrocks",
 }
@@ -147,9 +147,9 @@ local HOLD: AreaTypes.Area = {
 	nameKey = "area.frostpeak_icehold",
 	lv = { 90, 95 },
 	kinds = { "frozenKnight", "peakHarpy", "iceElemental" },
-	rect = { -650, -212, -106, 124 },
+	rect = { -650, -212, -106, 78 },
 	groups = 0, -- the party record's own
-	arrive = { x = -148, z = -51 }, -- on the way up, well before the gate
+	arrive = { x = -122, z = -55 }, -- on the way up, well before the gate
 	landmark = { x = -246, z = SITES.iceHold.z },
 	decor = "icefort",
 	party = {
@@ -174,7 +174,7 @@ do
 		local n = math.ceil(math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2) / 40)
 		for k = 0, n - 1 do
 			local x, z = ax + (bx - ax) * k / n, az + (bz - az) * k / n
-			if x > -170 then
+			if x > -65 then -- (the way up beyond is the hold's own ground, its arrival on it)
 				table.insert(PEACE, { x = math.floor(x + 0.5), z = math.floor(z + 0.5), r = 60 })
 			end
 		end
@@ -194,6 +194,7 @@ local function atSite(name: string, lx: number, lz: number): (number, number)
 end
 
 local campX, campZ = atSite("climbersCamp", 0, -6)
+campX, campZ = math.floor(campX + 0.5), math.floor(campZ + 0.5)
 local cone, heaps = SITES.avalanche, SITES.yetiBoulders
 local QUEST_ANCHORS: { AreaTypes.QuestAnchor } = {
 	{ id = "climbers_camp", x = campX, z = campZ, y = 1, rot = SITES.climbersCamp.rot }, -- before the climbers' torn tent
@@ -227,8 +228,8 @@ local areas: AreaTypes.MapAreas = {
 	lakes = {},
 	avoid = (function(): { AreaTypes.Circle }
 		local list: { AreaTypes.Circle } = {
-			{ x = SITES.hunterCamp.x, z = SITES.hunterCamp.z, r = 118 },
-			{ x = SITES.hunterWagon.x, z = SITES.hunterWagon.z, r = 60 },
+			{ x = SITES.peakHunters.x, z = SITES.peakHunters.z, r = 118 },
+			{ x = SITES.peakWagon.x, z = SITES.peakWagon.z, r = 60 },
 			{ x = SITES.yetiDen.x, z = SITES.yetiDen.z, r = 125 }, -- the caves' cliff, bowl and firs
 			{ x = SITES.avalanche.x, z = SITES.avalanche.z, r = 30 },
 			{ x = SITES.yetiBoulders.x, z = SITES.yetiBoulders.z, r = 16 },
@@ -358,27 +359,27 @@ local shape: ShapeTypes.Shape = {
 			-- stylua: ignore
 			poly = { -150, -170, -110, -110, -104, 10, -150, 80, -260, 150, -480, 190, -480, -290, -260, -240 },
 			blend = 110,
-			y = 28,
+			y = 23,
 			ragged = 14,
 		},
 		-- the yeti's benches
 		{
 			-- stylua: ignore
-			poly = { 660, -300, 520, -236, 380, -262, 240, -224, 90, -240, -40, -214, -170, -244, -300, -300, -600, -300, -600, -992, 660, -992 },
+			poly = { 660, -320, 570, -246, 500, -262, 430, -206, 340, -268, 270, -212, 200, -240, 90, -240, 20, -186, -70, -256, -150, -226, -220, -290, -300, -310, -600, -300, -600, -992, 660, -992 },
 			blend = 44,
 			y = BENCH_1,
 			ragged = 26,
 		},
 		{
 			-- stylua: ignore
-			poly = { 540, -470, 430, -402, 310, -420, 190, -392, 80, -410, -60, -384, -180, -410, -300, -470, -600, -470, -600, -992, 540, -992 },
+			poly = { 560, -540, 480, -420, 430, -402, 350, -446, 290, -372, 210, -436, 150, -394, 80, -410, 10, -446, -60, -372, -130, -440, -180, -410, -260, -424, -330, -500, -420, -440, -500, -520, -600, -470, -600, -992, 560, -992 },
 			blend = 30,
 			y = BENCH_2,
 			ragged = 24,
 		},
 		{
 			-- stylua: ignore
-			poly = { 300, -690, 200, -640, 90, -592, -20, -566, -130, -556, -260, -600, -330, -700, -330, -992, 300, -992 },
+			poly = { 320, -780, 256, -640, 180, -664, 104, -588, 40, -604, -20, -566, -130, -556, -190, -624, -260, -600, -330, -700, -330, -992, 320, -992 },
 			blend = 26,
 			y = BENCH_3,
 			ragged = 18,
@@ -453,9 +454,10 @@ local shape: ShapeTypes.Shape = {
 	},
 	marshes = {},
 	flats = {
-		{ x = SITES.hunterCamp.x, z = SITES.hunterCamp.z, r = 70, blend = 40 },
-		{ x = SITES.hunterWagon.x, z = SITES.hunterWagon.z, r = 26, blend = 24 },
+		{ x = SITES.peakHunters.x, z = SITES.peakHunters.z, r = 70, blend = 40 },
+		{ x = SITES.peakWagon.x, z = SITES.peakWagon.z, r = 26, blend = 24 },
 		{ x = SITES.yetiDen.x, z = SITES.yetiDen.z, r = 104, blend = 18, y = BENCH_3 },
+		{ x = -60, z = -684, r = 40, blend = 34, y = BENCH_3 }, -- before the gate of ice
 		{ x = SITES.yetiBoulders.x, z = SITES.yetiBoulders.z, r = 12, blend = 10 },
 		{ x = SITES.harpyRocks.x, z = SITES.harpyRocks.z, r = 104, blend = 18, y = BOWL_Y },
 		{ x = SITES.climbersCamp.x, z = SITES.climbersCamp.z, r = 14, blend = 10 },
@@ -475,7 +477,7 @@ local shape: ShapeTypes.Shape = {
 		{
 			w = 11,
 			pts = {
-				{ -80, -598, BENCH_3 },
+				{ -24, -603, BENCH_3 },
 				{ -100, -596, BENCH_3 },
 				{ -180, -540, 40 },
 				{ -214, -474, BENCH_2 },
@@ -487,9 +489,15 @@ local shape: ShapeTypes.Shape = {
 		-- and in the east
 		{
 			w = 11,
-			pts = { { 390, -450, BENCH_2 }, { 412, -440, BENCH_2 }, { 476, -352, BENCH_1 }, { 480, -312, BENCH_1 } },
+			pts = {
+				{ 390, -450, BENCH_2 },
+				{ 412, -440, BENCH_2 },
+				{ 476, -352, BENCH_1 },
+				{ 486, -256, BENCH_1 },
+				{ 460, -160, 9 },
+				{ 454, -124 },
+			},
 		},
-		{ w = 11, pts = { { 484, -276, BENCH_1 }, { 486, -256, BENCH_1 }, { 460, -160, 9 }, { 454, -124 } } },
 		-- out of the ravine: south to the climbers, west over the highlands
 		{ w = 10, pts = { { 266, 438, 5 }, { 250, 510, 17 }, { 236, 580, HIGH_Y }, { 232, 610 } } },
 		{ w = 10, pts = { { -10, 592, BOWL_Y }, { -56, 540, 17.5 }, { -108, 494, HIGH_Y }, { -132, 480 } } },
@@ -503,8 +511,8 @@ local shape: ShapeTypes.Shape = {
 	defaultTheme = "snowforest",
 	themeJitter = 40,
 	patches = {
-		{ x = SITES.hunterCamp.x, z = SITES.hunterCamp.z, r = 18, material = "Ground" },
-		{ x = SITES.hunterWagon.x, z = SITES.hunterWagon.z, r = 16, material = "Ground" },
+		{ x = SITES.peakHunters.x, z = SITES.peakHunters.z, r = 18, material = "Ground" },
+		{ x = SITES.peakWagon.x, z = SITES.peakWagon.z, r = 16, material = "Ground" },
 		{ x = SITES.climbersCamp.x, z = SITES.climbersCamp.z, r = 8, material = "Rock" },
 		-- the brook that froze on its way to the fall
 		{ x = 172, z = 424, x2 = 150, z2 = 340, r = 6, material = "Ice" },
@@ -575,7 +583,7 @@ local shape: ShapeTypes.Shape = {
 		},
 	},
 	respawns = {
-		{ x = 346, z = -8, lookX = SITES.hunterCamp.x, lookZ = SITES.hunterCamp.z }, -- by the hunters' fire
+		{ x = 346, z = -8, lookX = SITES.peakHunters.x, lookZ = SITES.peakHunters.z }, -- by the hunters' fire
 	},
 	fallback = "Snow",
 	capMaterial = "Snow",

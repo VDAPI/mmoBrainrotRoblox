@@ -37,6 +37,7 @@ local data: Types.RegionPacks = {
 			{ kinds = { "yeti" }, size = { 5, 7 }, reach = 50, points = 3 },
 			{ kinds = { "yeti" }, size = { 5, 7 }, reach = 50, points = 3 },
 			{ kinds = { "snowLeopard", "yeti" }, size = { 4, 6 }, reach = 100, points = 4 },
+			{ kinds = { "iceWolf" }, size = { 4, 6 }, reach = 120, points = 5 }, -- 2026-12-25: over the wider benches
 		},
 		frostpeak_harpyrocks = {
 			{ kinds = { "peakHarpy" }, size = { 5, 7 }, reach = 100, points = 5 },
