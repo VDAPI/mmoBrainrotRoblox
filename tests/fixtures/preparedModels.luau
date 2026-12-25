@@ -114,4 +114,11 @@ PREPARED.wyrm_lair = { flat = 79, bowl = 3.6, bad = { 0, -40 } } -- its north-we
 PREPARED.wyrm_lair_bones = {} -- the second file of the same art, at the same origin
 -- (end leze-wyrmow)
 
+-- prepared: twierdza-kultu
+PREPARED.cult_fortress_gate = {} -- four files of one art at one origin (tests/world_cult_fortress.spec)
+PREPARED.cult_fortress_yard = {}
+PREPARED.cult_fortress_ritual = {}
+PREPARED.cult_fortress_keep = {}
+-- (end twierdza-kultu)
+
 return PREPARED

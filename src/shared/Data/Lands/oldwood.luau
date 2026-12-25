@@ -27,8 +27,8 @@ local FORT_Y = 18 -- the fortress's level
 local SITES: { [string]: Site } = {
 	woodHamlet = { x = 352, z = 58, rot = 0 }, -- the fire on the hamlet's green, north of the road
 	woodWagon = { x = 420, z = 142, rot = 0 }, -- level ground kept for a wagon and its wagoner (no stop yet)
-	-- the middle of the fortress's level (300 x 340); its gate in the south side, at z -232
-	cultFortress = { x = -272, z = -400, rot = 180 },
+	-- the origin of the fortress's models (Data/WorldModels cult_fortress_*; 311 x 392); the gate's face at z -230
+	cultFortress = { x = -272, z = -416, rot = 180 },
 	-- Niedźwiedzi Jar
 	lostCamp = { x = 306, z = 346, rot = 30 }, -- the lost hunters' camp at the head of the gorge
 	bearHollow = { x = -240, z = 730, rot = 301.5 }, -- Data/WorldModels bear_hollow
@@ -128,7 +128,7 @@ local FORTRESS: AreaTypes.Area = {
 	nameKey = "area.duskwood_cultfortress",
 	lv = { 35, 40 },
 	kinds = { "skeletonGuard", "darkCultist", "necromancer" },
-	rect = { -452, -620, -92, -96 },
+	rect = { -452, -640, -92, -96 },
 	groups = 0, -- the party record's own
 	arrive = { x = -272, z = -138 }, -- on the way up, well before the gate
 	landmark = { x = SITES.cultFortress.x, z = -236 },
@@ -138,11 +138,11 @@ local FORTRESS: AreaTypes.Area = {
 		max = 4,
 		roles = { guard = "skeletonGuard", shooter = "darkCultist", healer = "necromancer" },
 		courtyards = {
-			{ x = -272, z = -298, r = 32, groups = 2 },
-			{ x = -272, z = -388, r = 36, groups = 3 },
-			{ x = -272, z = -478, r = 36, groups = 3 },
+			{ x = -272, z = -295, r = 32, groups = 2 },
+			{ x = -272, z = -379, r = 36, groups = 3 },
+			{ x = -272, z = -463, r = 34, groups = 3 },
 		},
-		elite = { kind = "necromancer", x = -272, z = -548 },
+		elite = { kind = "necromancer", x = -272, z = -545 },
 	},
 }
 
@@ -371,9 +371,10 @@ local shape: ShapeTypes.Shape = {
 		{
 			-- stylua: ignore
 			poly = {
-				-430, -214, -114, -214, -92, -250, -94, -590, -120, -626, -424, -626, -452, -590, -450, -250,
+				-400, -200, -144, -204, -104, -238, -88, -300, -98, -420, -90, -520, -104, -600, -150, -640,
+				-272, -652, -394, -640, -440, -600, -454, -510, -444, -420, -458, -300, -440, -236,
 			},
-			cliff = { 14, 12, 12, 14, 30, 14, 12, 12 },
+			cliff = { 14, 12, 12, 12, 14, 12, 14, 22, 24, 14, 12, 14, 12, 12, 12 },
 			y = FORT_Y,
 			noise = 0.4,
 		},
@@ -427,7 +428,7 @@ local shape: ShapeTypes.Shape = {
 		-- the approach of the fortress: broad, straight, up to the gate
 		{
 			w = 20,
-			pts = { { -270, -60 }, { -272, -110 }, { -272, -170, 13 }, { -272, -226, FORT_Y }, { -272, -250, FORT_Y } },
+			pts = { { -270, -60 }, { -272, -100 }, { -272, -152, 13 }, { -272, -196, FORT_Y }, { -272, -250, FORT_Y } },
 		},
 		-- from the bats' plateau down the western scarp
 		{ w = 9, pts = { { 236, -606 }, { 190, -604, 24 }, { 130, -586, 17 }, { 84, -560, 11 }, { 44, -520 } } },
@@ -448,9 +449,9 @@ local shape: ShapeTypes.Shape = {
 		{ x = SITES.woodWagon.x, z = SITES.woodWagon.z, r = 18, material = "Ground" },
 		{ x = SITES.lostCamp.x, z = SITES.lostCamp.z, r = 12, material = "Ground" },
 		-- the trodden courtyards
-		{ x = fort.x, z = -298, r = 46, material = "Ground" },
-		{ x = fort.x, z = -388, r = 50, material = "Ground" },
-		{ x = fort.x, z = -478, r = 50, material = "Ground" },
+		{ x = fort.x, z = -295, r = 46, material = "Ground" },
+		{ x = fort.x, z = -379, r = 50, material = "Ground" },
+		{ x = fort.x, z = -463, r = 50, material = "Ground" },
 		{ x = fort.x, z = -552, r = 34, material = "Ground" },
 	},
 	materialRules = {

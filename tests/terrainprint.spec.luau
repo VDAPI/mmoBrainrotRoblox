@@ -38,7 +38,7 @@ local PRINTS: { [string]: string } = {
 	dungeon_duskwood = "7d943f2e7ff690d4",
 	dungeon_frostpeak = "63ff7a00a9dd2f5c",
 	dungeon_meadows = "7f92b0b032e7aec8",
-	duskwood = "00e90ded6c5fca0f", -- 2026-12-25: the roads from Wolf Gorge and the smugglers' tunnel
+	duskwood = "282100ef62aa475f", -- 2026-12-25: the roads from Wolf Gorge and the smugglers' tunnel
 	duskwood_barrow = "9e291007707bc29d",
 	duskwood_cave = "e868d262418d5097",
 	duskwood_den = "4e196c4fb1f701c6",
@@ -57,7 +57,7 @@ local PRINTS: { [string]: string } = {
 	["pass spalony_brod 1"] = "67c8e54844a78d53",
 	["pass szlak_olbrzymow 4"] = "394428a0b2209aff",
 	["pass wiszacy_most 3"] = "6de9353f4691df5b",
-	oldwood = "deee9b9649bf9cae", -- 2026-12-25: Stary Bór, the Duskwood's first land
+	oldwood = "7b5f7d086cc55f70", -- 2026-12-25: Stary Bór, the Duskwood's first land
 	sheepdowns = "d7fb6f03aa5a013d", -- 2026-12-25: 296 studs wider, the western downs
 }
 

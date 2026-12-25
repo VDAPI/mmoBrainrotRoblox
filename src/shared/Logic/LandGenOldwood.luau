@@ -7,8 +7,7 @@
 --   * Niedźwiedzi Jar: the lost hunters' camp, the wild hives, the bears' scenes (the home is Data/WorldModels bear_hollow);
 --   * Krwawe Urwiska: the bats' overhang and the boulders of the ravine, the shoring of its road, the ground's scenes (the
 --     home is Data/WorldModels bat_cliffs);
---   * Twierdza Kultu: a stand-in until its models come: a ring of stakes on the level rise, two cross walls between the
---     courtyards, the gate; the cult's banners and dead trees along the way up.
+--   * Twierdza Kultu (its walls are Data/WorldModels cult_fortress_*): the cult's banners and dead trees along the way up.
 
 local Env = require("./DuskwoodGen/Env")
 local Flora = require("./WorldGen/Flora")
@@ -104,56 +103,7 @@ local function hamlet(K: LandKit.Kit, x: number, z: number)
 	logs(K, "LogPile_3", x + 34, z + 88, 10, 2, 12)
 end
 
--- The fortress's stand-in ------------------------------------------------------------------------------------------
-
--- A wall of stakes from a to b: leaning lengths of ~15 studs sunk into the ground, a dark rail along each.
-local WALL_H = 15
-local function stakes(K: LandKit.Kit, b: LandKit.Build, ax: number, az: number, bx: number, bz: number)
-	local dx, dz = bx - ax, bz - az
-	local len = math.sqrt(dx * dx + dz * dz)
-	local n = math.max(1, math.floor(len / 15 + 0.5))
-	local yaw = math.deg(math.atan2(-dz, dx))
-	for k = 1, n do
-		local t = (k - 0.5) / n
-		local x, z = ax + dx * t, az + dz * t
-		local h = WALL_H + (k * 7 % 4) * 0.8
-		local y = WorldKit.gy(K.ctx, b, x, z)
-		b.bp:rbox(len / n + 0.5, h + 3, 1.8, x, y + h / 2 - 1.5, z, 0, yaw, 0, o(STAKE, "shell", { q = true }))
-		b.bp:rbox(len / n + 0.6, 1, 2.6, x, y + h * 0.72, z, 0, yaw, 0, o(STAKE_DARK, "detail", { col = false }))
-	end
-end
-
-local function tower(K: LandKit.Kit, b: LandKit.Build, x: number, z: number, h: number)
-	local y = WorldKit.gy(K.ctx, b, x, z)
-	b.bp:box(12, h + 3, 12, x, y + h / 2 - 1.5, z, o(STAKE, "shell", { q = true }))
-	b.bp:box(14.5, 1.4, 14.5, x, y + h, z, o(STAKE_DARK, "shell", { q = true }))
-	b.bp:box(9, 6, 9, x, y + h + 3.6, z, o(STAKE_DARK, "detail"))
-	b.bp:box(12, 1.2, 12, x, y + h + 7, z, o(STAKE, "detail"))
-end
-
-local HALF_X, NORTH, SOUTH, GATE = 146, -168, 166, 15 -- the ring off the site's middle, half the gate's width
-
-local function fortress(K: LandKit.Kit, x: number, z: number)
-	local b = WorldKit.build(K.ctx, "CultFortressStandIn", "landmark", x, z, 0)
-	stakes(K, b, -HALF_X, NORTH, HALF_X, NORTH)
-	stakes(K, b, -HALF_X, NORTH, -HALF_X, SOUTH)
-	stakes(K, b, HALF_X, NORTH, HALF_X, SOUTH)
-	stakes(K, b, -HALF_X, SOUTH, -GATE - 6, SOUTH)
-	stakes(K, b, GATE + 6, SOUTH, HALF_X, SOUTH)
-	for _, p in { { -HALF_X, NORTH }, { HALF_X, NORTH }, { -HALF_X, SOUTH }, { HALF_X, SOUTH } } do
-		tower(K, b, p[1], p[2], 20)
-	end
-	-- the gate: two towers, a beam over the way
-	tower(K, b, -GATE - 6, SOUTH, 25)
-	tower(K, b, GATE + 6, SOUTH, 25)
-	b.bp:box(2 * GATE + 4, 3, 4, 0, WorldKit.gy(K.ctx, b, 0, SOUTH) + 21, SOUTH, o(STAKE_DARK, "shell", { q = true }))
-	-- the cross walls between the courtyards, a wide way through each
-	for _, lz in { 57, -33, -119 } do
-		stakes(K, b, -HALF_X, lz, -18, lz)
-		stakes(K, b, 18, lz, HALF_X, lz)
-	end
-	table.insert(K.out, b)
-end
+-- The way up to the fortress (its walls are models, Data/WorldModels cult_fortress_*) ----------------------------------
 
 -- One of the Duskwood's ground scenes (DuskwoodGen/Homes KINDS) at a land point, its front to `rot`.
 local function scene(K: LandKit.Kit, kind: string, name: string, x: number, z: number, rot: number)
@@ -233,7 +183,7 @@ local function oldwood(): LandGenRing.Gen
 		{ nameKey = "zone.oldwood.hamlet", rect = { 262, -20, 470, 190 } },
 		{ nameKey = "area.duskwood_bearhollow", rect = { -548, 176, 640, 900 } },
 		{ nameKey = "area.duskwood_bloodcliffs", rect = { 16, -900, 640, -84 } },
-		{ nameKey = "area.duskwood_cultfortress", rect = { -452, -620, -92, -96 } },
+		{ nameKey = "area.duskwood_cultfortress", rect = { -452, -640, -92, -96 } },
 	}, function(K)
 		local data = LandTerrain.data("oldwood")
 		local S = data.sites
@@ -260,13 +210,12 @@ local function oldwood(): LandGenRing.Gen
 		end
 		-- the fortress's whole level (its models' room)
 		for lx = -120, 120, 48 do
-			for lz = -160, 160, 45 do
+			for lz = -200, 180, 47 do
 				K.keep(S.cultFortress.x + lx, S.cultFortress.z + lz, 34)
 			end
 		end
 
 		hamlet(K, S.woodHamlet.x, S.woodHamlet.z)
-		fortress(K, S.cultFortress.x, S.cultFortress.z)
 		approach(K, S.cultFortress.x)
 		overhang(K, S.batRoost.x, S.batRoost.z)
 

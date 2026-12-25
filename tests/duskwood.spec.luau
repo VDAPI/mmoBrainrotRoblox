@@ -83,9 +83,6 @@ describe("Duskwood", function()
 		for _, s in AreaSpawns.region(DATA, MAP.size) do
 			per[s.areaId] = (per[s.areaId] or 0) + 1
 			local x, z = s.position.x, s.position.z
-			if MOVES_WEST[s.areaId] then
-				continue
-			end
 			if not MapTerrain.walkable("duskwood", x, z, AreaSpawns.CLIFF_CLEARANCE) then
 				error(`group {s.id} at {x}, {z} is not on walkable ground`)
 			end
@@ -409,7 +406,7 @@ describe("Duskwood story places (S103)", function()
 		for _, g in groups do
 			gs += g.position.x + 3 * g.position.z
 		end
-		expect(#groups).toBe(79)
+		expect(#groups).toBe(67) -- (2026-12-25: without the bears and the bats, who live on Stary Bór)
 		-- (2026-12-23: the bears' home enlarged, its circle 148 (15083 before))
 		-- (2026-12-17, one world: the open world's relief and passes moved the generated points: 7475 before;
 		-- R13: the Werewolf Thicket's rect north to the Wolf Den's cave cliff, its camp: 13548 before)
@@ -420,7 +417,7 @@ describe("Duskwood story places (S103)", function()
 		-- (2026-12-24: the ruins enlarged, the crossroads' yard, the witches' island: 11282 before)
 		-- (2026-12-25: the square's grounds twice as large, 57 -> 79 groups, the crossroads joined the cultists' ground:
 		-- 10997 before)
-		expect(string.format("%.3f", gs)).toBe("27976.000")
+		expect(string.format("%.3f", gs)).toBe("17540.000")
 		local nodes = {}
 		for _, n in DuskwoodGen.nodes() do
 			if Lairs.at(DATA, n.x, n.z) == nil and math.abs(n.x) < MAP.size.x / 2 then -- (else on Stary Bór)
@@ -445,7 +442,7 @@ describe("Duskwood story places (S103)", function()
 		-- (2026-12-23: the haunted ruins enlarged, their clearing 92: 13060 before)
 		-- (2026-12-24: the ruins, the crossroads' yard, the witches' island: 13114 before)
 		-- (2026-12-25: more scenes in the larger grounds and two new roads: 13001 before)
-		expect(string.format("%.3f", ns)).toBe("9060.000")
+		expect(string.format("%.3f", ns)).toBe("14955.000")
 	end)
 end)
 

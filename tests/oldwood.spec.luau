@@ -416,14 +416,14 @@ describe("Stary Bór: the hamlet, the fortress and the grounds", function()
 		end
 	end)
 
-	it("the fortress: 300 x 340 studs of level ground, its courtyards from the gate to the Elite's place", function()
+	it("the fortress: level ground for its walls, its courtyards from the gate to the Elite's place", function()
 		local F = S.cultFortress
-		expect(rise(F.x - 148, F.z - 168, F.x + 148, F.z + 166) < 2.5).toBe(true)
+		expect(rise(F.x - 148, F.z - 90, F.x + 148, F.z + 166) < 2.5).toBe(true)
 		-- a rise: the ground round it lies well below
 		expect(L.height(F.x, F.z) - L.height(F.x, -90) > 8).toBe(true)
 		expect(L.height(F.x, F.z) - L.height(F.x + 210, F.z) > 5).toBe(true)
 		local area = areaOf("duskwood_cultfortress")
-		local last = -236
+		local last = -230
 		for _, yard in area.party.courtyards do
 			expect(yard.z + yard.r < last + 8).toBe(true)
 			last = yard.z
