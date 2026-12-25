@@ -856,7 +856,7 @@ def hall():
     ruin_wall((28.7, 50.0), (28.7, 69.0), 9.4, 33, 0.75, 2.6, HZ)
     # front: corner towers, gate piers, a low wall between them so the anvil and the furnace show from the road
     for sx in (-1, 1):
-        with place((sx * 29.2, 33.6, HZ)):
+        with place((sx * 28.1, 35.5, HZ)):
             frus('kamien_k2', (0, 0, 0), (7.0, 7.0), (6.6, 6.6), 1.4, 0.6)
             frus('bazalt2', (0, 0, 1.4), (6.0, 6.0), (4.8, 4.8), 17.0, 0.6)
             frus('braz2', (0, 0, 4.2), (5.95, 5.95), (5.9, 5.9), 0.6, 0.6)
@@ -876,8 +876,8 @@ def hall():
                     hull('zar', [at(u + d, z, o, side) for u, z in ((u0, zs[i]), (u1, zs[i + 1])) for d in (-0.2, 0.2) for o in (-0.25, 0.1)])
                 for u in (-1.7, 1.7):
                     hull('kamien_k2', [at(u + d, z, o, side) for z in (5.0, 11.4) for d in (-0.28, 0.28) for o in (-0.25, 0.25)])
-        solid_at((sx * 29.2, 33.6), 3.0, 3.0, (HZ, 24.0))
-        with place((sx * 15.6, 33.2, HZ)):
+        solid_at((sx * 28.1, 35.5), 3.0, 3.0, (HZ, 24.0))
+        with place((sx * 15.6, 33.9, HZ)):
             frus('kamien_k2', (0, 0, 0), (4.4, 4.4), (4.1, 4.1), 1.2, 0.5)
             frus('bazalt3', (0, 0, 1.2), (3.4, 3.4), (2.7, 2.7), 9.0, 0.4)
             frus('braz', (0, 0, 9.0), (3.15, 3.15), (3.1, 3.1), 0.55, 0.4)
@@ -888,13 +888,13 @@ def hall():
                 for s in (-1, 1):       # chevrons up the front
                     hull('zar', [(s * (0.05 + t * 0.85) , -1.7 + 0.04 * z - o, z) for t, zz in ((0, z0 + 0.7), (1, z0)) for z in (zz, zz + 0.32)
                                  for o in (-0.25, 0.12)])
-        solid_at((sx * 15.6, 33.2), 1.9, 1.9, (HZ, 13.0))
-        xa, xb = sorted((sx * 17.6, sx * 26.0))
-        boxr('bazalt2', xa, xb, 32.6, 34.2, HZ, 4.6)
-        boxr('kamien_k', xa, xb, 32.3, 34.5, 4.6, 5.2)
+        solid_at((sx * 15.6, 33.9), 1.9, 1.9, (HZ, 13.0))
+        xa, xb = sorted((sx * 17.6, sx * 25.0))
+        boxr('bazalt2', xa, xb, 32.9, 34.5, HZ, 4.6)
+        boxr('kamien_k', xa, xb, 32.6, 34.8, 4.6, 5.2)
         for x in (xa + 1.8, (xa + xb) / 2, xb - 1.8):
-            boxr('zar', x - 0.35, x + 0.35, 32.5, 32.7, 2.5, 4.0)
-        solid((xa, xb), (32.4, 34.4), (HZ, 5.2))
+            boxr('zar', x - 0.35, x + 0.35, 32.8, 33.0, 2.5, 4.0)
+        solid((xa, xb), (32.6, 34.8), (HZ, 5.2))
     solid((HX0 - 3.0, HX1 + 3.0), (HY0 - 3.0, HY1 + 3.0), (-0.5, HZ))
     solid((-16.0, 16.0), (CH_Y1 + 2.4, HY0 - 2.4), (-0.5, HZ))
     furnace(rr)
@@ -973,7 +973,7 @@ def furnace(rr):
     for s in (-1, 1):
         cyl('braz2', (s * 15.4, 60.0, 27.0), 3.0, 1.6, 12, 2.5, rot=(0, s * math.pi / 2, 0))
         cyl('zelazo', (s * 16.8, 60.0, 27.0), 1.2, 1.0, 8, 0.8, rot=(0, s * math.pi / 2, 0))
-        chain((s * 17.4, 60.0, 27.0), (s * 29.2, 36.2, 20.6), 4.0, 1.5)
+        chain((s * 17.4, 60.0, 27.0), (s * 28.1, 37.6, 20.6), 4.0, 1.5)
     # the back, what who comes from the north sees: a stepped breast under the stack, hot cracks in it, round vents, and
     # the slag door with its chute
     def rear(u, z, o):
@@ -1544,7 +1544,7 @@ def golem():
         cyl('zar_c', (-10.55, 0, 2.9), 1.1, 0.3, 7, rot=(0, -math.pi / 2, 0))
     solid_at((c[0] + 0.4 * math.cos(r2), c[1] + 0.4 * math.sin(r2)), 11.0, 2.7, (-0.5, 5.0), r2)
     # the leg on timber blocks
-    c, r2 = (-54.0, -38.0), -0.3
+    c, r2 = (-56.6, -36.4), -0.3
     with place((*c, 0.0), rz=r2):
         for x in (-6.0, 5.0):
             boxr('drewno', x - 1.2, x + 1.2, -2.8, 2.8, 0.0, 1.6)

@@ -1,4 +1,4 @@
-v02 tris=31741 bbox=[-67.9, -74.0, -4.8]..[77.8, 80.6, 72.3]
+v02 tris=31717 bbox=[-67.9, -74.0, -4.8]..[77.8, 80.6, 72.3]
 kuznia_brama 1460
 kuznia_bron 1176
 kuznia_dach 268
@@ -14,7 +14,7 @@ kuznia_miechy 672
 kuznia_most 1276
 kuznia_mur 760
 kuznia_odlewnia 2300
-kuznia_piec 2346
+kuznia_piec 2322
 kuznia_popiol 522
 kuznia_ruiny 2613
 kuznia_sluza 1255
