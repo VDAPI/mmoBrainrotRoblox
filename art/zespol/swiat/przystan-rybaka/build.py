@@ -855,7 +855,9 @@ def fisher():
                 with on_face(W, D, f):
                     door((0, -0.12, 0.25), '-y', 3.2, 5.6, lamp=False)
                     for x in wx:
-                        win((x, -0.02, 4.5), '-y', 2.0, 2.3)
+                        win((x, -0.02, 4.5), '-y', 2.0, 2.3, shutters=False)
+                        so = math.copysign(1.0, x)
+                        wall_box('okiennice', *sorted((x + so * 1.3, x + so * 2.25)), -0.26, 0.0, 3.25, 5.75)
                         if f == '-y':
                             flower_box(x, -0.12, 2.55)
                     wall_lamp(2.55, -0.12, 4.7, 0.75)
@@ -1142,7 +1144,7 @@ def fishing_spot(name, c, rz):
 
 def quay():
     """The walk along the shore west of the jetty: worn boards on piles between the bank and the water."""
-    deck(-25.0, -2.8, -10.6, -5.2, along='x', step=5.6, posts=(), pw_=1.55)
+    deck(-25.0, -2.8, -9.85, -5.2, along='x', step=5.6, posts=(), pw_=1.55)
     boxr('belki', -25.1, -2.65, -5.2, -4.8, 1.6, DZ + 0.12)
     for k in range(4):
         bollard(-23.6 + k * 5.6, -5.75)
@@ -1187,7 +1189,7 @@ def jetty():
         band('belki', (-8.6 + k * 1.3, 29.2, DZ + 0.4), 0.57, 0.12, 7)
     # on the quay: nets on their racks, traps, barrels, floats
     net_rack((-20.4, -7.7, DZ), math.pi / 2, 5.6)
-    net_rack((-8.7, -8.4, DZ), math.pi / 2, 4.6)
+    net_rack((-8.7, -7.75, DZ), math.pi / 2, 4.6)
     barrel((-11.9, -6.7, DZ), 0.9)
     crate_((-13.6, -6.6, DZ), 0.8, 0.2)
     for k in range(3):
@@ -1619,7 +1621,7 @@ def wagon_stop():
     G = 'rekwizyty'
     lamp_post_g(18.4, -46.0, 7.0)
     lamp_post_g(10.4, -28.4, 7.0)
-    lamp_post_g(-5.0, -41.8, 7.0)
+    lamp_post_g(-17.2, -43.4, 7.0)
     lamp_post_g(-29.5, -12.6, 6.6)
     for (c, s) in (((5.2, -10.6), 1.0), ((6.9, -9.8), 0.9), ((5.8, -8.8), 0.85)):
         barrel((*c, gz(*c) - 0.08), s)

@@ -1,7 +1,7 @@
 # swiat.przystan-rybaka v02 (2026-12-25, po ocenie krytyka 73)
 
-- `v02.glb` zastępuje `v01.glb` pod tą samą nazwą `world_fisher_haven_01`: 31 822 trójkąty, 65 siatek po złączeniu (największa
-  4 834), obrys 112 × 104, wys. 32. Początek układu, obrót, skala (1), poziom wody (0) i lądu (3) bez zmian.
+- `v02.glb` zastępuje `v01.glb` pod tą samą nazwą `world_fisher_haven_01`: 31 780 trójkątów, 65 siatek po złączeniu (największa
+  4 834), obrys 112 × 100, wys. 32. Początek układu, obrót, skala (1), poziom wody (0) i lądu (3) bez zmian.
 - **Nowe:** chata rybaka pod kadłubem starego statku (dziób nad drzwiami od drogi, rufa z trzema oknami nad gankiem od stawu),
   przy niej kwadratowa latarnia przystani (z daleka widać jej światło), wędzarnia otwarta na podwórze, nabrzeże z sieciami,
   żaglówka przy pomoście, pochylnia z łodzią, podwórze z ubitej ziemi i desek, otwarta wiata wozu, wózek z połowem.
