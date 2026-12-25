@@ -258,14 +258,35 @@ function OctoPose.skeleton(bones: { [string]: Bone }, rig: OctoRigs.Rig, ground:
 			table.insert(fangs, t)
 		end
 	end
+	local abdomen = if rig.abdomen then turnOf(bones, rig.abdomen, 0, "pump") else nil
+	local tail = if rig.tail then turnOf(bones, rig.tail, 0, "curl") else nil
+	local own = rig.axes
+	if own then
+		-- (the bones the map gives an axis and a share of their own)
+		local turns = table.clone(fangs)
+		if abdomen then
+			table.insert(turns, abdomen)
+		end
+		if tail then
+			table.insert(turns, tail)
+		end
+		for _, t in turns do
+			for i, name in t.bones do
+				local v = own[name]
+				if v then
+					t.axis[i], t.share[i] = unit(v[1], v[2], v[3]), v[4]
+				end
+			end
+		end
+	end
 	local count = #legs
 	return {
 		rig = rig,
 		legs = legs,
 		fangs = fangs,
-		abdomen = if rig.abdomen then turnOf(bones, rig.abdomen, 0, "pump") else nil,
+		abdomen = abdomen,
 		arms = arms,
-		tail = if rig.tail then turnOf(bones, rig.tail, 0, "curl") else nil,
+		tail = tail,
 		ground = ground,
 		hipH = math.max(1e-3, hy / count),
 		cx = cx / count,
