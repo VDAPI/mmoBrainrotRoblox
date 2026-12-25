@@ -191,50 +191,6 @@ def slice_points(objs, prefix, plane):
     return out
 
 
-# the five great roots of the Heart Tree: their plan directions (degrees), measured in the art's meshes
-HEART_ROOTS = ((1, 43.5), (2, 89.5), (3, 156.1), (4, -162.8), (5, -122.1))
-
-
-def heart_collision(objs, spec):
-    """The Heart Tree's foot and its great roots, coarse (a player walked through them): the flared trunk, its buttresses
-    and the small roots as one box per 10 degrees round the foot (as far out as the bark stands 3.5 over the ground;
-    the doorway and its landing at the front stay open), then each great root where it lies on the ground: its knee and
-    its foot, in boxes 5 .. 6 long as wide as the root under 8 studs. Under the arches between them (13 .. 15 clear) the
-    way stays open. All stand 12 high at most and over 7.5 (no jump gets on them) but the feet's tips."""
-    out = []
-    # the foot round the trunk's middle (0, 2)
-    ring = [(math.degrees(math.atan2(p.y - 2.0, p.x)) % 360.0, math.hypot(p.x, p.y - 2.0))
-            for prefix in ('Pien_K', 'Korzenie_male') for p in slice_points(objs, prefix, lambda p: p.z - 3.5)]
-    for deg in range(0, 360, 10):
-        if 250 <= deg < 290:
-            continue  # the doorway
-        halves = [[r for a, r in ring if a0 <= a < a0 + 5.0] for a0 in (deg, deg + 5.0)]
-        r = sum(max(h) if h else 23.0 for h in halves) / 2.0
-        if r < 24.0:
-            continue  # the trunk's own cylinder
-        a = math.radians(deg + 5.0)
-        out.append(frame_box((0.0, 2.0, a), (14.0, r), (-r * math.tan(math.radians(5.0)), r * math.tan(math.radians(5.0))),
-                             (-4.0, 12.0)))
-    for (k, deg) in HEART_ROOTS:
-        a = math.radians(deg)
-        ux, uy = math.cos(a), math.sin(a)
-        rows = {}
-        for d in range(32, 72):
-            pts = slice_points(objs, 'Korzen_%d_K' % k, lambda p: p.x * ux + p.y * uy - d)
-            low = [p.y * ux - p.x * uy for p in pts if p.z < 8.0]
-            if len(low) > 1 and min(p.z for p in pts) < 5.0 and max(p.z for p in pts) > 0.8:
-                rows[d] = (min(low), max(low), max(p.z for p in pts))
-        for run in runs(sorted(rows)):
-            n = max(1, round(len(run) / 5.5))
-            for i in range(n):
-                part = run[len(run) * i // n:len(run) * (i + 1) // n]
-                lo = sum(rows[d][0] for d in part) / len(part)
-                hi = sum(rows[d][1] for d in part) / len(part)
-                top = min(12.0, sum(rows[d][2] for d in part) / len(part))
-                out.append(frame_box((0.0, 0.0, a), (part[0] - 0.5, part[-1] + 0.5), (lo, hi), (-5.0, round(top, 1))))
-    return out
-
-
 def runs(numbers):
     """The sorted whole numbers in their runs without a gap."""
     out = []
@@ -267,18 +223,25 @@ SPECS = {
         'collide_fn': lambda objs, spec: art_scene_solids('wiatrak/build.py'),
         'spin': {'prefix': 'wiatrak_skrzydla', 'p': (0, -7.6, 30.1)},
     },
-    # Mroczny Bór: the Heart of the Forest (v02); the trunk and the landing before its door collide
+    # Mroczny Bór: the Heart of the Forest (v03): the hollow trunk is walked through, past the heart; the stair and the gallery
+    # round the trunk are walked too (the art lists what is solid)
     'world_heart_tree_01': {
-        'art': 'serce-puszczy/v02.glb', 'source': 'swiat.serce-puszczy v02',
+        'art': 'serce-puszczy/v03.glb', 'source': 'swiat.serce-puszczy v03',
         'rename': None,
-        'lamps': {'Latarnie_Ogien': (16, 1.5), 'Okna_Ogien': (12, 1.2)},
-        'lights': [light((0, -8, 8), 30, 2.0, '#FFB35C')],  # the warm hollow behind the door, seen from afar
-        'collide': [
-            cyl((0, 2), 17, (-4, 72)),  # the trunk (its flare and roots: heart_collision)
-            cyl((0, 2), 23, (-4, 9)),
-            box((-9.3, 9.3), (-36.5, -19), (-3, 1.3)),  # the landing before the door
+        'transparent': {'Drzewo_Woda': 0.25},
+        'shadowless': ['Drzewo_Serce', 'Drzewo_SerceJ', 'Drzewo_Zyla', 'Drzewo_Grzyb', 'Korzenie_Grzyb', 'Korzenie_Zyla', 'Lud_Grzyb',
+                       'Lud_Lina', 'Lud_Ogien', 'Lud_Runy', 'Lud_Sciezka', 'Lud_Ziemia', 'Latarnie_Ogien', 'Poszycie_Grzyb',
+                       'Poszycie_Paproc', 'Poszycie_PaprocJ', 'Poszycie_Mech', 'Poszycie_MechJ'],
+        'lamps': {'Latarnie_Ogien': (16, 1.4)},
+        'lights': [
+            light((0, -10, 8), 30, 1.8, '#FFB35C'),  # the folk's side of the hollow, behind the north door
+            light((0, 2.1, 12.6), 44, 2.6, '#6FF0D2', lamp=False),  # the heart
+            light((0, 27, 9), 34, 1.6, '#6FF0D2', lamp=False),  # its light on the south sill and the path
+            light((6.6, 82, 12), 24, 1.2, '#6FF0D2', lamp=False),  # the seed lamps under the south gate
+            light((-24, 40, 6), 18, 1.2, '#FFB35C'),  # the round door by the heart's gate
         ],
-        'collide_fn': heart_collision,  # the flared foot and the great roots
+        'collide': [],
+        'collide_fn': lambda objs, spec: art_scene_solids('serce-puszczy/build.py'),
     },
     # Spalone Pustkowia: the living volcano (variant A), a far backdrop: no collision, no lantern lights
     'world_volcano_01': {

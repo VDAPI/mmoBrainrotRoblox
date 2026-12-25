@@ -271,10 +271,14 @@ local PLACEMENTS: { Placement } = {
 		map = "duskwood",
 		role = "landmark",
 		at = { x = -305, z = 62 },
-		rot = 0, -- the door and the landing to the north: the main road
+		rot = 0, -- the folk's door and landing to the north: the main road; the heart's gate and its path to the south
 		ground = { samples = { { 0, 0 }, { 0, -30 }, { 0, -45 }, { -30, 0 }, { 30, 0 } }, sink = 0.5 },
 		-- a level floor round the trunk and before the door, easing into the forest's relief
-		pads = { { x = 0, y = -10, rIn = 42, rOut = 70, h = 0, material = "Ground" } },
+		-- (v03: and south of it, under the path, the guardians and the gate of saplings)
+		pads = {
+			{ x = 0, y = -10, rIn = 42, rOut = 70, h = 0, material = "Ground" },
+			{ x = -4, y = 46, rIn = 46, rOut = 74, h = 0, material = "Ground" },
+		},
 		clear = 92,
 		persistent = false,
 	},

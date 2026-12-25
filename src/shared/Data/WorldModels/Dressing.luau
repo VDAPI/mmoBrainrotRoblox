@@ -67,16 +67,6 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "heart_tree",
-		set = "wild",
-		pieces = {
-			{ piece = "runa1", at = { 3, -42.4 }, yaw = 30 },
-			{ piece = "runa2", at = { 29.1, -48.1 }, yaw = 300 },
-			{ piece = "stol", at = { -7.7, -56.3 }, yaw = 85 },
-			{ piece = "drzewo", at = { -53.2, -56.6 }, yaw = 110 },
-		},
-	},
-	{
 		place = "troll_village",
 		set = "wild",
 		pieces = {
