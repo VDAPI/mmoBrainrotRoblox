@@ -9219,3 +9219,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Arcymistrz: fioletowe wiry #C58CFF, na halabardzie niżej i mniejsze (`calm`, `WeaponWork.CALM`), inne efekty na halabardzie bez zmian. Cierń cały: większe płatki
   przy czubku. Gladiator: sierpy 20% bliżej także na toporze 1H i różdżce.
 - Para Hrabia i Gwiezdna Suknia ma jedną cenę, 600 (kupno jednego daje oba).
+
+- Strój z własnym kołczanem (`lb_*_kolczan*`) chowa go, gdy na plecach jest kołczan z ekwipunku (`LookBuild.isQuiver`): dwa naraz dawały pęk strzał sterczący w bok. Bez kołczana w ekwipunku strój pokazuje swój.

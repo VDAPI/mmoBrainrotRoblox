@@ -18945,3 +18945,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Efekty broni dopasowane do broni (2026-12-25)
 - `Data/WeaponWork`, `Logic/WeaponWork` (`of`, `places`, `rim`), `Data/WeaponFx`, `Logic/WeaponFxMotion` (`arc`, `rim`), `Util/WeaponFxLook.hold`, `Util/CosmeticLook.applyWeapon`,
   `CosmeticFxController`, `Vfx/PreviewFx`, `tools/postac/bron`, `tools/weapons/prepare_glb.py` (`marks_of`), testy `weaponwork.spec`, `weaponfx.spec`. Bez Studio.
+
+## Kołczan stroju i kołczan z ekwipunku (2026-12-25)
+- `Util/LookBuild.isQuiver`, `Util/AvatarBuild` (`placeOutfitB`), `Util/WeaponBuild.attach`. Miecz przed twarzą na kadrach `porownanie_wojownik` to sam klip biegu na figurze bez chwytu z gry, bez zmian w kodzie. Bez Studio.
