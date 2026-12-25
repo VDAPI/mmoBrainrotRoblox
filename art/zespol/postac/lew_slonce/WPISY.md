@@ -28,7 +28,7 @@ Pliki: `/mnt/project-files/zespol/postac/R18/lew_slonce/`. Kod gry się nie zmie
 - 7410 trójkątów w GLB (limit 10 000), rozpiętość 5,53 studa (lew pustynny 5,13). 18 póz, dwaj jeźdźcy: `v1_pomiary.json`.
 - Promienie nie dotykają żadnej z trzech peleryn (najbliżej 0,90 studa, `straznik_lasu`) ani jeźdźca; ich czubki są niżej niż jego głowa.
   Płaszcz `straznik_lasu` wchodzi w siodło i zad (do 48 ścian), jak w zestawie pustynnym: tam jeździec siedzi.
-- Klamra popręgu niżej (2,33) i płaska: nie wchodzi już w but w żadnej pozie (pustynny: 0,115). Sam popręg jak dawniej (0,10).
-- Szara uprząż lwa: 18% punktów w staniu (pustynny 24,2%); to, co zostaje, to głównie ciemny spód grzywy (test łapie po kolorze).
+- Klamra popręgu niżej (2,33) i płaska: nie jest już najgłębszym elementem w bucie (pustynny: klamra 0,115; tu najgłębiej sama taśma popręgu, 0,10).
+- Szara uprząż lwa: 18% punktów w staniu (pustynny 24,2%); to, co zostaje, wygląda na planszach na ciemny spód grzywy (test łapie po kolorze).
 - Naramiennik: jego górna krawędź idzie za skórą, sierść w galopie przebija najwyżej 0,023 (pustynny 0,133).
 - Nie sprawdzone w Studio.
