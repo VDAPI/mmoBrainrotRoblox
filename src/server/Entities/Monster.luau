@@ -101,6 +101,10 @@ export type Context = {
 	evaded: ((monster: any, player: Player?) -> ())?,
 	-- walka-ai P5 (2026-12-15): the monster noticed `player` by sight (the clients show "!" over it)
 	alerted: ((monster: any, player: Player) -> ())?,
+	-- 2026-12-25 (party grounds, ability.heal): the ally of the monster's group to heal (nil: none needs it), and an
+	-- ally that got `amount` HP back
+	woundedAlly: ((monster: any, heal: any) -> any?)?,
+	healed: ((monster: any, ally: any, amount: number) -> ())?,
 	-- walka-telegrafy P1: a stun broke the cast of `ability` (the clients shatter its circle, "Interrupted!")
 	interrupted: ((monster: any, ability: MonsterAbilities.Ability, area: CFrame?) -> ())?,
 }
@@ -141,6 +145,7 @@ export type Monster = typeof(setmetatable(
 		-- = priority (its own ability last), each with its own ready time, a gap after every cast (`extraGap`), the
 		-- fighters the random ones aim at and the shared blow hits when nobody stands in it, and a hook on each cast
 		castAbility: MonsterAbilities.Ability?,
+		healing: any?, -- 2026-12-25: the ally the heal being cast is for
 		extra: { MonsterAbilities.Ability }?,
 		extraNext: { [string]: number },
 		extraGap: number,
@@ -1257,7 +1262,13 @@ local function pickAbility(
 	local extras: { MonsterAbilities.Ability } = self.extra or {}
 	for _, extra in extras do
 		if now >= (self.extraNext[extra.id] or math.huge) and (extra.fromHp == nil or hpShare <= extra.fromHp) then
-			if extra.origin == "random" then
+			if extra.heal then
+				local ally = self.ctx.woundedAlly and self.ctx.woundedAlly(self, extra.heal)
+				if ally then
+					self.healing = ally
+					return extra, abilityArea(self, extra, ally.root.Position)
+				end
+			elseif extra.origin == "random" then
 				local at = randomFighterPosition(self)
 				if at then
 					return extra, abilityArea(self, extra, at)
@@ -1956,6 +1967,20 @@ function Monster.InterruptCast(self: Monster, lock: number): (boolean, MonsterAb
 	return true, ability
 end
 
+-- 2026-12-25: the heal lands on the ally it was cast for, if that one still lives.
+local function mend(self: Monster, pct: number)
+	local ally: Monster? = self.healing
+	self.healing = nil
+	if not ally or ally.state == "dead" or ally.hp <= 0 then
+		return
+	end
+	local before = ally.hp
+	setHp(ally, before + ally.stats.maxHp * pct)
+	if self.ctx.healed then
+		self.ctx.healed(self, ally, ally.hp - before)
+	end
+end
+
 local function stepCast(self: Monster, now: number)
 	if now < self.castEnd then
 		return
@@ -1996,7 +2021,11 @@ local function stepCast(self: Monster, now: number)
 				fighters = if self.fighters then self.fighters() else {},
 			}
 			else nil
-		self.ctx.resolveAbility(self, ability, area, opts)
+		if ability.heal then
+			mend(self, ability.heal.pct)
+		else
+			self.ctx.resolveAbility(self, ability, area, opts)
+		end
 		-- S134e: a leap lands only outside safe zones and within the hard leash (Logic/MonsterCast.canLand)
 		local point = area.Position
 		if

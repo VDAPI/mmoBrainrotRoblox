@@ -1418,7 +1418,7 @@ return table.freeze({
 		ryz_cider_zelazo = "#1E1E22",
 		ryz_cider_zloto = "#C9A050",
 	}),
-	city_rynek_floor_01 = table.freeze({ -- rynek-podloga v3_floor.glb
+	city_rynek_floor_03 = table.freeze({ -- rynek-podloga v5_floor.glb
 		ryp_ornament = "#5F5E5F",
 		ryp_plyty = "#9A978F",
 		ryp_plyty_ciemne = "#7F7C76",

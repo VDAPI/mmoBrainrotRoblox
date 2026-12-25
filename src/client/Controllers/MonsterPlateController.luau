@@ -146,8 +146,9 @@ local function build(model: Model)
 	end)
 	-- elites audit 2026-12-15: the variant's mark before the name (pictures since 2026-12-24, UI/Components/VariantMark)
 	-- and the arrow of a monster walking home
+	local strong = VariantMark.strong(model)
 	local markWidth = scope:Computed(function(use): number
-		return VariantMark.width(use(variant), use(view).returning, MARK)
+		return VariantMark.width(use(variant), use(view).returning, MARK, strong)
 	end)
 	local ratio = scope:Computed(function(use): number
 		local m = use(maxHp)
@@ -273,6 +274,7 @@ local function build(model: Model)
 						Returning = scope:Computed(function(use): boolean
 							return use(view).returning
 						end),
+						Strong = strong,
 						Side = MARK,
 						AnchorPoint = Vector2.new(0, 0.5),
 						Position = scope:Computed(function(use): UDim2

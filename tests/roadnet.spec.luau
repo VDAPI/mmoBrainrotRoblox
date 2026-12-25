@@ -9,6 +9,7 @@ local Maps = require("../src/shared/Data/Maps")
 local Npcs = require("../src/shared/Data/Npcs")
 local Portals = require("../src/shared/Data/Portals")
 local RoadNet = require("../src/shared/Logic/RoadNet")
+local Town = require("../src/shared/Data/Town")
 local WorldLayout = require("../src/shared/Data/WorldLayout")
 local Test = require("./Test")
 
@@ -174,6 +175,31 @@ describe("RoadNet", function()
 			end
 		end
 		expect(nodes).toBe(#route - 3)
+	end)
+
+	-- 2026-12-25: the Founder's Monument stands where the ways of the Rynek cross
+	it("goes round the fountain of the Rynek, not through it", function()
+		local fx, fz = Town.city.fountain[1], Town.city.fountain[2]
+		local walks = {
+			{ 70, 56, 320, 57 },
+			{ 320, 57, 70, 56 },
+			{ 196, -80, 200, 170 },
+			{ 130, 56, 234, 40 },
+			{ 128, -2, 280, 56 },
+			{ 110, 56, 157, 160 },
+		}
+		for i, w in walks do
+			local route = assert(RoadNet.route(w[1], w[2], w[3], w[4]), "route")
+			local x, z, near = w[1], w[2], math.huge
+			for _, p in route do
+				for k = 0, 40 do
+					local px, pz = x + (p.x - x) * k / 40, z + (p.z - z) * k / 40
+					near = math.min(near, math.sqrt((px - fx) ^ 2 + (pz - fz) ^ 2))
+				end
+				x, z = p.x, p.z
+			end
+			expect({ i, near >= 20 }).toEqual({ i, true })
+		end
 	end)
 
 	it("a closed way is not walked", function()

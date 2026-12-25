@@ -1018,7 +1018,7 @@ table.insert(PLACEMENTS, {
 	sites = { "crabCove" },
 	camp = {
 		area = "coast_crabcove",
-		kind = "swampToad",
+		kind = "shoreCrab",
 		-- the open sand by the west burrow (WPISY's burrow (-41, -21), between plazas A and D), the walk out between
 		-- the great empty shell and the driftwood trunk (-18, -48) to the gully's mouth (WPISY's path (-6, -71) .. (0, -46))
 		plaza = { { -28.7, -27.4, 12.3 } },
@@ -1900,6 +1900,7 @@ table.insert(PLACEMENTS, {
 	},
 	persistent = false,
 	replacesBuilds = { "WitheredField_1", "WitheredField_3" },
+	leave = { "krucze_trzcina" }, -- 2026-12-25: the ditches' reeds, 4-5 studs tall by the flock's ground
 	sites = { "crowOak" },
 	camp = {
 		area = "meadows_crowfield",
@@ -1917,7 +1918,11 @@ table.insert(PLACEMENTS, {
 	role = "landmark",
 	at = { x = 6, z = -16 },
 	rot = 180,
-	ground = { y = 7.2 },
+	-- 2026-12-25 (owner: what grows hides the monsters): the grain stood 4-8 studs over the ground, so its stalks and ears
+	-- and the thistles are left out (stubble in their place: Logic/MeadowsGen/Landmarks), and the weeds and stubble that
+	-- stay (up to 2.5) stand 1.3 deeper than the field
+	leave = { "lany_klos", "lany_oset", "lany_zboze", "lany_zboze2", "lany_zdzblo", "lany_zwiedle" },
+	ground = { y = 5.9 },
 	pads = {},
 	persistent = false,
 	sites = { "crowOak" },

@@ -38,7 +38,7 @@ local function send(name: string, ...: any)
 		local ok, err = Net.Invoke(name, table.unpack(args, 1, args.n))
 		busy:set(false)
 		if ok then
-			Sounds.play("success")
+			Sounds.play("reward")
 		else
 			NetCall.fail(err)
 		end

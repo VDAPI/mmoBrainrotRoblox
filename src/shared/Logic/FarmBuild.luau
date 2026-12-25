@@ -12,6 +12,8 @@
 
 local Blueprint = require("./TownGen/Blueprint")
 local Farmland = require("./Farmland")
+local LowCover = require("./LowCover")
+local LowCoverData = require("../Data/LowCover")
 local Houses = require("./TownGen/Houses")
 local KitSeat = require("./KitSeat")
 local Palette = require("./TownGen/Palette")
@@ -122,9 +124,33 @@ local function lay(
 	return y
 end
 
+-- 2026-12-25 (owner: what grows hides the monsters): a strip of standing grain that reaches into a hunting ground
+-- (Logic/LowCover) is green and low; the fields nobody fights in keep theirs. By a road alone it stays tall: a field's
+-- edge is a road's width off and a rider is taller.
+function FarmBuild.pressed(land: string, s: Farmland.Strip): boolean
+	local crop = Farmland.CROPS[s.crop]
+	if not crop or crop.h <= LowCoverData.UNDER then
+		return false
+	end
+	local n = math.ceil(s.l / 8)
+	for k = 0, n do
+		local t = s.l * (k / n - 0.5)
+		for side = -1, 1 do
+			local v = side * s.w / 2
+			if LowCover.hunted(land, s.x + s.ux * t - s.uz * v, s.z + s.uz * t + s.ux * v) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+FarmBuild.lay = lay -- (the Crows' Field's stubble, Logic/MeadowsGen/Landmarks)
+
 -- One strip into the furlong's Blueprint (local = land - at, `gy` the local ground).
 local function strip(
 	bp: BP,
+	land: string,
 	s: Farmland.Strip,
 	ox: number,
 	oz: number,
@@ -135,6 +161,11 @@ local function strip(
 	local crop = Farmland.CROPS[s.crop]
 	if not crop then
 		return
+	end
+	if FarmBuild.pressed(land, s) then
+		s = table.clone(s)
+		s.crop = "green"
+		crop = Farmland.CROPS.green
 	end
 	local cx, cz = s.x - ox, s.z - oz
 	local ux, uz = s.ux, s.uz
@@ -664,7 +695,7 @@ function FarmBuild.all(land: string, ground: Ground, on: boolean?, o: Options): 
 			return y
 		end
 		for _, s in g.strips do
-			strip(bp, s, cx, cz, gy, lean, not lean or (o.rows ~= nil and o.rows(s.x, s.z)))
+			strip(bp, land, s, cx, cz, gy, lean, not lean or (o.rows ~= nil and o.rows(s.x, s.z)))
 		end
 		for _, b in g.bounds do
 			bound(bp, b, cx, cz, gy, lean, o.free, o.crossings)

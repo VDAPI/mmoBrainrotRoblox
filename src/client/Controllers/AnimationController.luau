@@ -2254,11 +2254,10 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		written[motor] = final
 	end
 	if weapon and wristOwn > 0 and not (attackClip or skillClip) then
-		-- (an emote keeps its own arms; a light crossbow hangs in one hand until there is a fight)
+		-- (an emote keeps its own arms)
 		local mount = WeaponLooks.MOUNTS[weapon]
 		if mount and mount.second and not (play and play.emote) then
-			local up = if mount.lowered then math.max(stanceWeight, weight, skillWeight) else 1
-			holdWithBoth(model, rig, weapon, wristOwn * up, skillWeight)
+			holdWithBoth(model, rig, weapon, wristOwn, skillWeight)
 		end
 	end
 end

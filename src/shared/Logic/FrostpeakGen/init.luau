@@ -30,6 +30,7 @@ local Harpy = require("@self/Harpy")
 local Homes = require("@self/Homes")
 local Kit = require("./WorldGen/Kit")
 local KitSeat = require("./KitSeat")
+local LowCover = require("./LowCover")
 local Lairs = require("./WorldGen/Lairs")
 local Lake = require("@self/Lake")
 local Maps = require("../Data/Maps")
@@ -348,6 +349,7 @@ local function makeAll(): { Build }
 		table.insert(out, b :: any)
 	end
 	local tiles, trees = Flora.forest({
+		id = "frostpeak",
 		ctx = e.ctx,
 		ground = e.T :: any,
 		rules = SHAPE.flora,
@@ -377,6 +379,7 @@ local function makeAll(): { Build }
 	Scenery.all(e, out)
 	-- 2026-11-01: no rock on a cliff's lip, no tree with a wall in its crown (Logic/KitSeat)
 	KitSeat.prune(out, e.T.height, trees)
+	LowCover.dropLoose("frostpeak", out, trees) -- 2026-12-25: the tall plants whose tree went
 	-- open world prototype: the monsters' homes last (Homes.plan keeps clear of every Build above), so nothing moves
 	local homes = Homes.plan(e, out, true)
 	homePlan = homes

@@ -121,6 +121,34 @@ local RIGS: { [string]: { Rig } } = {
 			},
 		},
 	},
+	-- shoreCrab, made in Blender with its skeleton (2026-12-25, art/zespol/potwory/shoreCrab/build.py: 30 bones, dump
+	-- tools/anim/rigs/shoreCrab.json): four legs a side of three bones (the ankle on the straight line from the knee to the
+	-- tip, so the last segment carried on meets the ground at the tip), the great crusher on its right, the small cutter
+	-- on its left. The eight legs all bear it (front = 0): the pincers do the raising and the striking. The crusher's
+	-- upper finger is hinged like a fang: open as the pincers rise, shut on the hit, a click now and then in the idle;
+	-- the pincer points in to the left (side -1), so the hinge lies across it.
+	shoreCrab = {
+		{
+			body = "Body",
+			legs = {
+				{ name = "L1", bones = { "L1_Hip", "L1_Knee", "L1_Ankle" }, group = 0, rank = 1, front = 0 },
+				{ name = "L2", bones = { "L2_Hip", "L2_Knee", "L2_Ankle" }, group = 1, rank = 2, front = 0 },
+				{ name = "L3", bones = { "L3_Hip", "L3_Knee", "L3_Ankle" }, group = 0, rank = 3, front = 0 },
+				{ name = "L4", bones = { "L4_Hip", "L4_Knee", "L4_Ankle" }, group = 1, rank = 4, front = 0 },
+				{ name = "R1", bones = { "R1_Hip", "R1_Knee", "R1_Ankle" }, group = 1, rank = 1, front = 0 },
+				{ name = "R2", bones = { "R2_Hip", "R2_Knee", "R2_Ankle" }, group = 0, rank = 2, front = 0 },
+				{ name = "R3", bones = { "R3_Hip", "R3_Knee", "R3_Ankle" }, group = 1, rank = 3, front = 0 },
+				{ name = "R4", bones = { "R4_Hip", "R4_Knee", "R4_Ankle" }, group = 0, rank = 4, front = 0 },
+			},
+			fangs = {
+				{ bones = { "ClawR_Finger" }, side = -1 },
+			},
+			arms = {
+				{ bones = { "ArmL", "ClawL" }, side = -1 },
+				{ bones = { "ArmR", "ClawR" }, side = 1 },
+			},
+		},
+	},
 }
 
 -- The first map of `model` whose bones `has` all.

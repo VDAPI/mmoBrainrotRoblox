@@ -481,7 +481,8 @@ local function levelPlate(scope: Scope, level: Fusion.Computed<number>): Instanc
 			[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(1, 0) }),
 		})
 	end
-	return scope:New("TextLabel")({
+	-- the text stands on the plate as its own label: a gradient tints its instance's text too (it was dark on dark)
+	return scope:New("Frame")({
 		Name = "Level",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromOffset(P.level.x, P.level.y),
@@ -490,12 +491,6 @@ local function levelPlate(scope: Scope, level: Fusion.Computed<number>): Instanc
 			return UDim2.fromOffset(math.max(P.level.min, width + P.level.pad), P.level.h)
 		end),
 		BackgroundColor3 = Theme.Plain,
-		Text = text,
-		FontFace = Theme.Fonts.BodyBold,
-		TextSize = Theme.TextSize.Tiny,
-		TextColor3 = Theme.Iron.Heading,
-		TextStrokeColor3 = Theme.Shade,
-		TextStrokeTransparency = 0.4,
 		ZIndex = 8,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
@@ -514,6 +509,18 @@ local function levelPlate(scope: Scope, level: Fusion.Computed<number>): Instanc
 			}),
 			rivet(0, 0),
 			rivet(1, 1),
+			scope:New("TextLabel")({
+				Name = "Text",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Text = text,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = Theme.Iron.Heading,
+				TextStrokeColor3 = Theme.Shade,
+				TextStrokeTransparency = 0.4,
+				ZIndex = 9,
+			}),
 		},
 	})
 end

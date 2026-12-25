@@ -28,7 +28,7 @@ puste (zawsze grało „ciało”), potwory i bossowie nie mieli żadnego dźwi�
 - **Rodziny dźwięków (audyt R01)**: każdy rodzaj udanej akcji ma własną nazwę `Sounds.play` i klucz (`Sfx.EVENTS`):
   zakup i sprzedaż `buy` (monety), kowal `craft` (kowadło) i `craftTick`, mikstura `potion`, zaproszenie `invite`,
   ogłoszenie bossa `bossAnnounce`, branie i wyłowienie ryby `fishBite` / `fishCatch`, zebrano `gathered`, kilof
-  `mine`, zioło `herb`; reszta (wygląd, gildia, list, odbiór nagrody) krótkie `ui.success`; fanfara `ui.levelup`
+  `mine`, zioło `herb`; odbiór nagrody `reward`; reszta (wygląd, gildia, list) krótkie `ui.success`; fanfara `ui.levelup`
   tylko przy nowym poziomie. Nowe klucze pożyczają istniejący plik do czasu własnego (`Sfx.FALLBACK`, „Fala 1” niżej).
 - **Głośność (audyt R01)**: suwaki Główna (wszystko), Efekty (walka, świat), Muzyka, Otoczenie i Interfejs (klik,
   nagrody, alarmy); muzyka cichnie o 40% na ok. 2 s pod fanfarę poziomu, legendarny łup i alarm bossa (`duck`).
@@ -270,7 +270,9 @@ podano, czego szukać (CC0). Plik przyciąć do 0,3–1,5 s, mono, OGG, szczyt -
 Alarm ciosu bossa i 3 mechaniki bossów mają pliki z sekcji „Sygnały bossów” (`vs_boss_signal_*`, wątek lochów);
 alarm nie gra już pliku Błyskawicy, do wgrania pożycza fazę bossa (`vs_boss_phase_1`) niżej.
 Bez nowego pliku: zakup (`ui.buy`) gra monety `ui.coin`; bicie serca przy niskim HP (`ui.lowHp`) gra plik serca
-z drzwi bossów (`9043365842`). Zwykłe „udane akcje” (wygląd, gildia, list, odbiór nagrody) zostają przy `ui.success`.
+z drzwi bossów (`9043365842`). Zwykłe „udane akcje” (wygląd, gildia, list) zostają przy `ui.success`.
+**Odbiór nagrody (2026-12-25)**: `ui.reward` (logowanie, przepustka, poczta, ranking tygodnia, cel gildii, prezent powrotny),
+plik `vs_ui_reward_1` (wybrana przez właściciela wersja C: przebieg harfy z kodu + `item_coins_04`, 80 CC0 RPG SFX · rubberduck), ID 136660411806233.
 
 ## Dalej (opcjonalnie)
 

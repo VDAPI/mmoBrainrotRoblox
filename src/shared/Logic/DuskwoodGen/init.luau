@@ -28,6 +28,7 @@ local Homes = require("@self/Homes")
 local Hollow = require("@self/Hollow")
 local Kit = require("./WorldGen/Kit")
 local KitSeat = require("./KitSeat")
+local LowCover = require("./LowCover")
 local Lairs = require("./WorldGen/Lairs")
 local Maps = require("../Data/Maps")
 local PassTerrain = require("./PassTerrain")
@@ -302,6 +303,7 @@ local function makeAll(): { Build }
 	-- exp-bor (2026-12-17, PLAN §10-§12): open world only, the scenes that make every hunting ground its monsters' home
 	homeParts = if e.T.open then Homes.all(e, out) else {}
 	local tiles, trees = Flora.forest({
+		id = "duskwood",
 		ctx = e.ctx,
 		ground = e.T,
 		rules = SHAPE.flora,
@@ -322,6 +324,7 @@ local function makeAll(): { Build }
 	Dress.shafts(e, out, trees) -- W15 (bor.md A10.4): light through the gaps of the Heart's crowns
 	-- 2026-11-01: no rock on a cliff's lip, no tree with a wall in its crown (Logic/KitSeat)
 	KitSeat.prune(out, e.T.height, trees)
+	LowCover.dropLoose("duskwood", out, trees) -- 2026-12-25: the tall plants whose tree went
 	Kit.lifeOfMarks(e.ctx, out) -- 2026-11-01: the trees' perches in the world, after the prune
 	treeCache = trees
 	cache = out

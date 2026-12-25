@@ -10,6 +10,7 @@
 -- virtual pixels of the windows' layer, which covers the whole screen (the top bar included), from its top-left corner.
 
 local TextCaps = require("./TextCaps")
+local Pace = require("../Util/Pace")
 
 local WindowFrame = {}
 
@@ -271,5 +272,7 @@ function WindowFrame.modal(screen: Size, height: number, topBar: number?): Rect
 	local h = math.min(height, screen.h - bar - 2 * WindowFrame.TOP_GAP)
 	return box((screen.w - w) / 2, bar + (screen.h - bar - h) / 2, w, h)
 end
+
+Pace.tick()
 
 return WindowFrame

@@ -28,6 +28,8 @@ local WALKA_E_EXP: { Reason } = {
 local M = {
 	BALANCE_MODULES = {
 		{ path = "Data/AreaProfiles" },
+		-- 2026-12-25: party hunting grounds (groups, the healer's cast, the window of the Elite)
+		{ path = "Data/PartyGrounds" },
 		-- owner 2026-12-15: fishing rods (prices, levels, fishing numbers, upgrade steps)
 		{ path = "Data/Rods" },
 		-- owner 2026-12-16 (round lowienie-R02): fish sizes, the atlas's titles, the angler's daily orders
@@ -44,6 +46,8 @@ local M = {
 		{ path = "Data/Areas/meadows", pick = { "lv" } },
 		-- open world prototype (PLAN §11): packs and patrols per hunting ground (counts, sizes, reach, pace, respawn)
 		{ path = "Data/Packs/frostpeak" },
+		-- 2026-12-25: the loose herds of the open country (levels, sizes, cells, respawn); Data/WildRoutes is geometry
+		{ path = "Data/Wilds", omit = { "rect", "keep" } },
 		{ path = "Data/Blessings", omit = LOOKS },
 		{ path = "Data/Bonuses" },
 		-- 2026-12-15 pvp_list_gonczy: the killer's brand and the wanted poster (audit pvp_strefy P3)
@@ -234,6 +238,7 @@ local M = {
 		"MonsterBudget", -- S6: which groups live and think near the players (Logic/MonsterBudget)
 	},
 	NOT_BALANCE = {
+		["Data/WildRoutes"] = "geometry",
 		["Data/SkillKeys/*"] = "wygląd",
 		["Data/SkillFx/*"] = "wygląd", -- 2026-12-23: the look of one skill (entry, specs of its pieces)
 		["Data/SkillFxIndex"] = "wygląd",
@@ -333,6 +338,7 @@ local M = {
 		["Data/Kit"] = "wygląd", -- W02: asset kit models for the generators' props
 		["Data/KitColors"] = "wygląd", -- miasto R03: colours of the Blender kit models (generated)
 		["Data/KitMarks"] = "wygląd", -- 2026-12-25: marker cubes of the Blender kit models (generated)
+		["Data/LowCover"] = "wygląd", -- 2026-12-25: where the plants stay low, so nothing hides the monsters
 		["Data/Locomotion"] = "wygląd", -- W08: base motion clips of player characters
 		["Data/BodyLooks"] = "wygląd", -- W09: the base body, its scale and the Roblox hairstyles
 		["Data/Sfx"] = "wygląd", -- S111: sound effect keys (ids, volume, pitch, roll-off)
@@ -14195,6 +14201,18 @@ do
 	add(
 		"Packs/frostpeak:*",
 		"one pack more on Harpy Rocks, the Lake, Ice Watch and Wyrm Spire (three players found 40-48% of the monsters alive, now 43-50%, tools/spawn_sim.luau)"
+	)
+	add(
+		"PartyGrounds:*",
+		"new module (owner: grounds for 2-4 players with roles): groups of 5-6 of a healer, two defenders and shooters; the heal, 20% of an ally's HP every 14.5 s at most, is under a tenth of the damage of two players of the level, so it never makes a group unkillable; 15 minutes to clear the courtyards (8 groups take two players of the level ~8, one 8 levels above ~9)"
+	)
+	add(
+		"AreaProfiles:PARTY.*",
+		"new record (owner: x2 HP, own drop for everyone, rarer items, more EXP together): x1.6 EXP is the kills' time at x2 HP (kindReward gives x1.68), so 2-4 players gain more than on an ordinary ground and one of the level does not; everyone rolls its own drop, hence chance and materials x0.4 and gold x0.8 (per player-hour near an ordinary ground for two, below a gold ground's x1.5 for four), the top rarity x2.5"
+	)
+	add(
+		"Wilds:*",
+		"new table (owner 2026-12-25: monsters on every side and on most of the land, except where people live and trade): loose herds of 2-3 round the city, over Mill Vale and the coast, one per 90-140 studs square of free land, levels rising away from the gates (1-16, the coast 10-20), the hunting grounds' 60 s respawn; at most 70 within 300 studs"
 	)
 end
 

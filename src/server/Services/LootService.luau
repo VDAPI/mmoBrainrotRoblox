@@ -35,6 +35,7 @@ local Analytics = require(script.Parent.Parent.Analytics)
 local Products = require(Shared.Data.Products)
 
 local AreaProfiles = require(Shared.Data.AreaProfiles)
+local Areas = require(Shared.Data.Areas)
 local Binding = require(Shared.Logic.Binding)
 local ChatLoot = require(Shared.Logic.ChatLoot)
 local Config = require(Shared.Config)
@@ -741,12 +742,20 @@ function LootService.DistributeToParty(members: { Player }, position: Vector3, i
 	end
 end
 
-local function onMonsterKilled(info: any, credit: { Player })
+local function onMonsterKilled(info: any, credit: { Player }): ()
 	if info.boss or info.noLoot or #credit == 0 then
 		return
 	end
 	-- One roll per monster for the credited group (S60, ROZWOJ 6.1): the best dropBonus of the group plus Fortune
 	-- under one cap (KillInfo.luck), the top damage dealer's class preference; parties share it (S18).
+	-- 2026-12-25: on a party hunting ground every credited player has a roll of its own, nothing is shared out.
+	local place = if info.areaId then Areas.areaById(info.areaId) else nil
+	if place and place.party and #credit > 1 then
+		for _, player in credit do
+			onMonsterKilled(info, { player })
+		end
+		return
+	end
 	local killer = credit[1]
 	local character: Types.CharacterData? = PlayerStateService.GetCharacter(killer)
 	if not character then

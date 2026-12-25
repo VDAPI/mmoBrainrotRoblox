@@ -496,6 +496,57 @@ local function offWays(line: Line, ways: { Line }): { Line }
 	return out
 end
 
+-- 2026-12-25: the roundabout of the Rynek: the ring round the Founder's Monument (its paving ends at 22, the kerb lies
+-- at 30) and the paved ways from the ring outwards.
+local ROUND = 26
+local function roundabout(city: any): { { pts: { any }, w: number } }
+	local fx, fz = city.fountain[1], city.fountain[2]
+	local ring = {}
+	for k = 0, 16 do
+		local a = k * math.pi / 8
+		table.insert(ring, { fx + math.cos(a) * ROUND, fz + math.sin(a) * ROUND })
+	end
+	local out = { { pts = ring, w = 8 } }
+	for _, walk in city.paving do
+		if walk.mat ~= "Pavement" or not walk.pts then
+			continue
+		end
+		local piece: { any } = {}
+		local function done()
+			if #piece >= 2 then
+				table.insert(out, { pts = piece, w = walk.w })
+			end
+			piece = {}
+		end
+		for m, p in walk.pts do
+			local from = walk.pts[m - 1]
+			if from then
+				-- where this stretch crosses the ring
+				local dx, dz = p[1] - from[1], p[2] - from[2]
+				local ox, oz = from[1] - fx, from[2] - fz
+				local a, b, c = dx * dx + dz * dz, 2 * (ox * dx + oz * dz), ox * ox + oz * oz - ROUND * ROUND
+				local root = b * b - 4 * a * c
+				if a > 0 and root > 0 then
+					for _, sign in { -1, 1 } do
+						local t = (-b + sign * math.sqrt(root)) / (2 * a)
+						if t > 0 and t < 1 then
+							table.insert(piece, { from[1] + dx * t, from[2] + dz * t })
+							if sign == -1 then
+								done()
+							end
+						end
+					end
+				end
+			end
+			if dist(p[1], p[2], fx, fz) >= ROUND then
+				table.insert(piece, p)
+			end
+		end
+		done()
+	end
+	return out
+end
+
 local function collect(pause: () -> ()): ({ Line }, { { { number } } })
 	local ways: { Line } = {}
 	for _, geo in WorldRegions.ways() do
@@ -535,6 +586,9 @@ local function collect(pause: () -> ()): ({ Line }, { { { number } } })
 	end
 	for _, road in city.outside.roads do
 		add(road.pts, road.w, at.x, at.z)
+	end
+	for _, walk in roundabout(city) do
+		add(walk.pts, walk.w, at.x, at.z)
 	end
 	for _, square in WorldRegions.squares() do
 		local def = Areas.byMap[square.id]
@@ -683,6 +737,8 @@ local function build(pause: () -> ()): Net
 		link(node(b[1], b[2]), node(b[3], b[4]), 1, 0)
 	end
 	-- over the paved squares
+	local city = Maps.origin("city") or { x = 0, z = 0 }
+	local fx, fz = Town.city.fountain[1] + city.x, Town.city.fountain[2] + city.z
 	for _, poly in squares do
 		local on: { number } = {}
 		for i = 1, #net.xs do
@@ -695,6 +751,11 @@ local function build(pause: () -> ()): Net
 			for j = i + 1, #on do
 				pause()
 				local a, b = on[i], on[j]
+				-- (not through the fountain: the roundabout's ring goes round it)
+				local off = project(fx, fz, net.xs[a], net.zs[a], net.xs[b], net.zs[b])
+				if off < ROUND - 5 then
+					continue
+				end
 				local _, clear = offRoad(net.xs[a], net.zs[a], net.xs[b], net.zs[b])
 				link(a, b, if clear then 1 else 1.5, 0)
 			end

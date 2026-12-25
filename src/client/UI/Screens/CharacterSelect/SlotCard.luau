@@ -21,6 +21,7 @@ local AvatarBuild = require(ReplicatedStorage.Shared.Util.AvatarBuild)
 local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local FigureLight = require(script.Parent.Parent.Parent.Components.FigureLight)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
@@ -169,9 +170,8 @@ local function figure(scope: Scope, class: Classes.ClassDef?, summary: Types.Slo
 		Name = "Figure",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = Theme.Paper.Sunken,
-		Ambient = Color3.fromRGB(140, 146, 160),
-		LightColor = Color3.fromRGB(255, 226, 190),
-		LightDirection = Vector3.new(-0.8, -0.6, -1),
+		Ambient = FigureLight.AMBIENT,
+		LightColor = FigureLight.COLOR,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 		},
@@ -179,6 +179,7 @@ local function figure(scope: Scope, class: Classes.ClassDef?, summary: Types.Slo
 	local camera = Instance.new("Camera")
 	camera.FieldOfView = 40
 	camera.CFrame = CFrame.lookAt(FIGURE_AIM + Vector3.new(0, 0.4, -FIGURE_ORBIT), FIGURE_AIM)
+	viewport.LightDirection = FigureLight.direction(camera.CFrame)
 	camera.Parent = viewport
 	viewport.CurrentCamera = camera
 	local built, model = pcall(function(): Model

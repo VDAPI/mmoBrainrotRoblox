@@ -1016,12 +1016,12 @@ Kit.slots = {
 	-- the scarecrow (Logic/Scarecrow.place): leaning one way and, mirrored, the other
 	["field:scarecrow"] = filler("city_scarecrow_01", 7.052, { -0.303, 0.144 }, 0.1247),
 	["field:scarecrowB"] = filler("city_scarecrow_01b", 7.052, { 0.303, 0.144 }, 0.1247),
-	-- miasto R37 (Logic/TownGen/Floor): the Rynek's inlays, 1:1 (the box 156.35 deep), laid by the middle of its box
+	-- miasto R37 (Logic/TownGen/Floor): the Rynek's inlays, 1:1 (the box 174.144 deep), laid by the middle of its box; _03 (2026-12-25): the roundabout
 	["prop:floorRynek"] = {
 		fit = "width",
-		size = 156.35,
+		size = 174.144,
 		city = {
-			{ model = "city_rynek_floor_01", weight = 1, scale = { 1, 1 }, yaw = false, turn = 0, anchor = { 0, 0 } },
+			{ model = "city_rynek_floor_03", weight = 1, scale = { 1, 1 }, yaw = false, turn = 0, anchor = { 0, 0 } },
 		},
 	},
 	["prop:streetSignpost"] = filler("city_street_signpost_01", 10.46, { -0.24, -0.43 }, 0),
@@ -1696,6 +1696,14 @@ Kit.slots = {
 		snow = { painted(v("snow_deadtree_01", 1, 0.9, 1.15), "#7E8A96", "Wood") },
 	},
 } :: { [string]: Entry }
+
+-- 2026-12-25: the Crows' Field's stubble (Logic/MeadowsGen/Landmarks): the young crop's module, straw-coloured, 1.1 tall
+do
+	local colors = { upr_mlode_zielen = "#9A8450", upr_mlode_zielen_jasna = "#C2A968" }
+	local stubble: Entry = field("city_youngcrop_01", 1.4, 0.2171, { 0.144, 0.004 }, 20, 20.59, colors)
+	stubble.grass, stubble.city = stubble.city, nil
+	Kit.slots["field:stubble"] = stubble
+end
 
 -- miasto R24: the standing grain's two modules per crop
 for crop, colors in GRAIN do

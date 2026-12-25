@@ -44,6 +44,10 @@ export type Spawner = {
 	-- function is the ground under it
 	under: boolean?,
 	tunnel: string?, -- the tunnel way's id (Data/WorldWays)
+	-- 2026-12-25 party hunting grounds (Areas.Party): the group's courtyard (0 = the ground's Elite) and the kind of its
+	-- members that heals the others. `lair` holds the area's id: a fixed group everything that spares hideouts spares
+	court: number?,
+	healer: string?,
 }
 
 return nil

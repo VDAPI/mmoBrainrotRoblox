@@ -305,7 +305,9 @@ function AutoGrind.groundAt(mapId: string, x: number, z: number): (string?, { nu
 		return nil, nil, nil
 	end
 	local area = Areas.areaAt(mapId, rx, rz)
-	if area then
+	if area and area.party then
+		return nil, nil, nil -- 2026-12-25: a party ground is fought by hand
+	elseif area then
 		return area.id, area.rect, area.nameKey
 	end
 	local cave = Areas.caves.get(mapId)

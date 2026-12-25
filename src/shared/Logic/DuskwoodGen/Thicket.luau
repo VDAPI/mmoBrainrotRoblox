@@ -218,8 +218,8 @@ local function traces(env: Env.Env, out: { Build })
 			local lx, lz = 3 + k * 2.6, -k * 3.2
 			Props.paw(b.bp, lx, Kit.gy(ctx, b, lx, lz), lz, 200, true)
 		end
-		Flora.under.thorns(b.bp, -3, Kit.gy(ctx, b, -3, 2), 2)
-		Props.fur(b.bp, -3, Kit.gy(ctx, b, -3, 2) + 1.4, 2)
+		Flora.low(b.bp, "thorns", -3, Kit.gy(ctx, b, -3, 2), 2)
+		Props.fur(b.bp, -3, Kit.gy(ctx, b, -3, 2) + 0.7, 2)
 		table.insert(out, b)
 	end
 	-- the overturned beehive and the rubbed trunk (bear)

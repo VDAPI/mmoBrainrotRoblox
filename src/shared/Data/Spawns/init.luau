@@ -15,6 +15,8 @@ local Packs = require("./Packs")
 local PassDangers = require("../Logic/PassDangers")
 local TunnelWay = require("../Logic/TunnelWay")
 local Types = require("@self/Types")
+local WildHerds = require("../Logic/WildHerds")
+local Pace = require("../Util/Pace")
 
 export type Spawner = Types.Spawner
 
@@ -39,6 +41,10 @@ for mapId, data in Areas.byMap do
 			table.insert(list, spawner)
 		end
 		list = GroundSpawns.apply(data, list)
+		-- 2026-12-25: the party hunting grounds' groups and Elites
+		for _, spawner in AreaSpawns.partyGrounds(data) do
+			table.insert(list, spawner)
+		end
 		for _, spawner in herds(mapId) do
 			table.insert(list, spawner)
 		end
@@ -54,12 +60,19 @@ for mapId, data in Areas.byMap do
 		for _, spawner in TunnelWay.spawners(mapId) do
 			table.insert(list, spawner)
 		end
+		-- 2026-12-25: the loose herds of the open country between the grounds and round the city (Data/Wilds)
+		for _, spawner in WildHerds.spawners(mapId) do
+			table.insert(list, spawner)
+		end
 		byMap[mapId] = list
+		Pace.tick()
 	end
 end
 for _, cave in Areas.caves.list do
 	byMap[cave.id] = AreaSpawns.cave(cave)
 end
+
+Pace.tick()
 
 return table.freeze({
 	byMap = byMap,

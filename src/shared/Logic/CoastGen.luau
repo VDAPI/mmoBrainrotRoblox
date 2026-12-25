@@ -22,6 +22,7 @@ local Flora = require("./WorldGen/Flora")
 local Houses = require("./TownGen/Houses")
 local Kit = require("./WorldGen/Kit")
 local KitSeat = require("./KitSeat")
+local LowCover = require("./LowCover")
 local Maps = require("../Data/Maps")
 local Palette = require("./TownGen/Palette")
 local RegionTerrain = require("./RegionTerrain")
@@ -420,6 +421,7 @@ local function makeAll(): { Build }
 		table.insert(out, b :: any)
 	end
 	local tiles, trees = Flora.forest({
+		id = "coast",
 		ctx = e.ctx,
 		ground = e.T :: any,
 		rules = SHAPE.flora,
@@ -436,6 +438,7 @@ local function makeAll(): { Build }
 		table.insert(out, b :: any)
 	end
 	KitSeat.prune(out, e.T.height, trees)
+	LowCover.dropLoose("coast", out, trees) -- 2026-12-25: the tall plants whose tree went
 	Kit.lifeOfMarks(e.ctx, out)
 	treeCache = trees
 	cache = out
