@@ -556,7 +556,7 @@ WeaponLooks.MOUNTS = {
 	crossbow = CROSSBOW,
 	heavycrossbow = CROSSBOW,
 	-- strapped to the outside of the forearm, its back on the arm, upright while the arm is bent before the body
-	shield = { y = "+Y", x = "-X", at = { -0.1, 0, 0 }, tilt = { -72, 0, 0 }, on = "forearm", deep = 0.3 },
+	shield = { y = "+Y", x = "-X", at = { -0.1, -0.2, 0 }, tilt = { -72, 0, 0 }, on = "forearm", deep = 0.2 },
 	-- standing on the fist of a bent arm, clasp / front away from the body
 	tome = { y = "-Z", x = "-Y", at = { 0, 0, -0.5 } },
 	orb = { y = "-Z", x = "-Y", at = { 0, 0, -0.62 } },
@@ -578,13 +578,13 @@ WeaponLooks.REST_POSES = table.freeze({
 	-- axes and hammers: across the body, the head up at the left
 	haft = { rShoulder = { -15, 41, 16 }, rElbow = { 90, 0, 0 }, rWrist = { -36, 9, -21 } },
 	-- spears: at the hip, the point forward and a little up
-	spear = { rShoulder = { -27, 45, 13 }, rElbow = { 98, 0, 0 }, rWrist = { -50, -8, -4 } },
+	spear = { rShoulder = { -20, 28, 13 }, rElbow = { 98, 0, 0 }, rWrist = { -64, -17, 4 } },
 	-- staffs: the hand before the hip, the shaft upright (tilted forward a little)
 	upright = { rShoulder = { 10, 0, 12 }, rElbow = { 50, 0, 0 }, rWrist = { -64, 0, 0 } },
-	-- bows: low at the side, the upper limb leaning forward
-	bow = { lShoulder = { 4, 0, -14 }, lElbow = { 34, 0, 0 }, lWrist = { -84, 0, 0 } },
+	-- bows: low at the side, the upper limb leaning forward, turned so the string passes beside the forearm
+	bow = { lShoulder = { 4, 0, -14 }, lElbow = { 34, 0, 0 }, lWrist = { -64, -77, 76 } },
 	-- crossbows: before the belt, the prod forward and down
-	crossbow = { lShoulder = { 16, -24, -8 }, lElbow = { 56, 0, 0 }, lWrist = { -76, 0, 0 } },
+	crossbow = { lShoulder = { 28, -24, -8 }, lElbow = { 56, 0, 0 }, lWrist = { -88, 0, 0 } },
 	-- off-hands: the shield before the left side; a book, an orb or a relic on the raised fist
 	shield = { lShoulder = { 2, -14, -10 }, lElbow = { 52, 0, 0 } },
 	carried = { lShoulder = { 6, 0, -10 }, lElbow = { 78, 0, 0 } },
