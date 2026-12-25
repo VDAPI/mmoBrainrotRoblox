@@ -69,6 +69,8 @@ export type Area = {
 	-- 2026-12-17 (PLAN §10-§11, open world layout only): the area's packs (Logic/AshenPatrol) instead of its roaming
 	-- groups; nil = roaming groups as before.
 	packs: Packs?,
+	-- owner 2026-12-25: a hunting ground for a group of this many (one per region, harder): a red skull on the maps
+	party: { min: number, max: number }?,
 }
 
 -- 2026-12-17: `homePacks` packs rest at the homes the region generator dresses (round-robin), `patrols` walk its

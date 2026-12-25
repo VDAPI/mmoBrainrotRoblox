@@ -29,6 +29,7 @@ CLIMATES = {
     "frost": [(600, -4252, 992, 992)],
     "coast": [(-200, 2952, 752, 752)],
 }
+SEA = "#22393F"  # the far sea round the picture; the map window's ground has the same colour
 BACKDROPS = ("volcano", "wyrm_spire")  # skyline models past the edge, not places
 PAINT = {
     "green": dict(grass="#7C9150", leaf="#587843", ground="#97895C", mud="#76714C", rock="#85877F", sand="#C6B586",
@@ -37,14 +38,14 @@ PAINT = {
                  low="#2F4A3E", peak="#5C6570", cap="#C2CEDA", tree=("#22392F", "#2D4A3A", "#3B5945")),
     "ash": dict(grass="#8D7A5C", leaf="#6F6148", ground="#9C8264", mud="#6B5A4B", rock="#6C5F5A", sand="#BC9C6C",
                 low="#77614F", peak="#5A4C4B", cap="#83706A", tree=("#3E332E", "#54433A", "#6A5444")),
-    "frost": dict(grass="#C6D3DD", leaf="#AEC1CE", ground="#A9B3BA", mud="#8E9BA5", rock="#808E9C", sand="#BFC8CC",
-                  low="#A9BBC8", peak="#7E8DA0", cap="#F2F6FA", tree=("#38545A", "#4B6A70", "#6D8A90")),
+    "frost": dict(grass="#9FB4C6", leaf="#8AA3B6", ground="#A9B3BA", mud="#8E9BA5", rock="#808E9C", sand="#BFC8CC",
+                  low="#A9BBC8", peak="#75859A", cap="#E2EAF1", tree=("#38545A", "#4B6A70", "#6D8A90")),
     "coast": dict(grass="#86955A", leaf="#5F7D4C", ground="#A59468", mud="#7F7853", rock="#8A8A82", sand="#D8C694",
                   low="#67804E", peak="#82857F", cap="#DDE3E8", tree=("#41643C", "#587C44", "#728E4E")),
 }
 MATERIAL = {
     "Grass": "grass", "LeafyGrass": "leaf", "Ground": "ground", "Mud": "mud", "Rock": "rock", "Slate": "rock",
-    "Basalt": "#4E474B", "Sand": "sand", "Snow": "#E6EDF3", "Glacier": "#B4D0E0", "Ice": "#C6DEEA", "Salt": "#A9A69A",
+    "Basalt": "#4E474B", "Sand": "sand", "Snow": "#AABDCE", "Glacier": "#B4D0E0", "Ice": "#C6DEEA", "Salt": "#A9A69A",
     "Cobblestone": "#A59E8E", "Pavement": "#A39B8A", "Limestone": "#B0A78E", "Sandstone": "#A5684C",
     "Asphalt": "ground", "Concrete": "#C0B8A4", "CrackedLava": "#E2703A", "Void": "low",
 }
@@ -141,6 +142,12 @@ def kuwahara(img, r):
     return out
 
 
+def leafy(r):
+    """A crown or a bush built of parts (the city's trees)."""
+    p = np.asarray(r["pts"])
+    return r.get("m") in ("Grass", "LeafyGrass") and r["h"] > 2 and float(np.ptp(p, 0).max()) < 16
+
+
 def art_of(model):
     """The GLB a placed model was made from (the header of its generated geometry names it), or None."""
     ready = "art/zespol/swiat/do_importu/%s.glb" % model
@@ -154,12 +161,15 @@ def art_of(model):
             if m and os.path.exists(m[1]):
                 return m[1]
             m = re.search(r"(v\w+\.glb) \(\w+\.([\w-]+)", text)
-            found = glob.glob("art/zespol/*/%s/%s" % (m[2], m[1])) if m else []
-            return found[0] if found else None
+            if not m:
+                return None
+            # the version named there, else the newest one kept
+            found = glob.glob("art/zespol/*/%s/%s" % (m[2], m[1])) or sorted(glob.glob("art/zespol/*/%s/v*.glb" % m[2]))
+            return found[-1] if found else None
     return None
 
 
-def glb(path, hide):
+def glb(path, hide, only=""):
     """Triangles of a GLB as (n, 3, 3) glTF points and (n, 3) sRGB paints."""
     b = open(path, "rb").read()
     n = struct.unpack("<I", b[12:16])[0]
@@ -193,7 +203,8 @@ def glb(path, hide):
             L[:3, 3] = node.get("translation", (0, 0, 0))
         M = M @ L
         name = node.get("name", "")
-        if "mesh" in node and "marker" not in name.lower() and not any(name.startswith(h) for h in hide):
+        if "mesh" in node and "marker" not in name.lower() and not any(name.startswith(h) for h in hide) \
+                and name.startswith(only):
             for p in j["meshes"][node["mesh"]]["primitives"]:
                 pos = read(p["attributes"]["POSITION"]).astype(float) @ M[:3, :3].T + M[:3, 3]
                 idx = read(p["indices"])[:, 0] if "indices" in p else np.arange(len(pos))
@@ -244,8 +255,8 @@ def above(tri, paint, out, high):
 
 
 class Painter:
-    def __init__(self, folder, scale, style):
-        self.s, self.style = scale, style
+    def __init__(self, folder, scale, style, far=False):
+        self.s, self.style, self.far = scale, style, far
         self.W, self.H = round(FRAME[2] / scale), round(FRAME[3] / scale)
         x = FRAME[0] + (np.arange(self.W, dtype=np.float32) + 0.5) * scale
         z = FRAME[1] + (np.arange(self.H, dtype=np.float32) + 0.5) * scale
@@ -269,8 +280,8 @@ class Painter:
         self.place = take(a["p"], cv2.INTER_NEAREST, 5)
         # the paint of the ground wanders off its true place a little, so no square seam shows between two lands
         far = smooth(560, 640, np.hypot(self.X, self.Z)) * 1.0
-        wu = far * (38 * noise(self.X, self.Z, 150, 51, 4) + 22 * noise(self.X, self.Z, 520, 52, 2)) * 1.6 / step
-        wv = far * (38 * noise(self.X, self.Z, 150, 53, 4) + 22 * noise(self.X, self.Z, 520, 54, 2)) * 1.6 / step
+        wu = far * (60 * noise(self.X, self.Z, 150, 51, 4) + 90 * noise(self.X, self.Z, 520, 52, 2)) * 1.5 / step
+        wv = far * (60 * noise(self.X, self.Z, 150, 53, 4) + 90 * noise(self.X, self.Z, 520, 54, 2)) * 1.5 / step
         self.mat = cv2.remap(a["m"], u + wu, v + wv, cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT,
                              borderValue=self.names.index("Void"))
         grass, leaf = self.names.index("Grass"), self.names.index("LeafyGrass")
@@ -331,8 +342,8 @@ class Painter:
         return ((np.abs(self.X - x) < hx + 40) & (np.abs(self.Z - z) < hz + 40)).astype(np.float32)
 
     def weights(self):
-        X = self.X + 90 * noise(self.X, self.Z, 260, 41, 4)
-        Z = self.Z + 90 * noise(self.X, self.Z, 260, 42, 4)
+        X = self.X + 190 * noise(self.X, self.Z, 300, 41, 4)
+        Z = self.Z + 190 * noise(self.X, self.Z, 300, 42, 4)
         w = {}
         for name, rects in CLIMATES.items():
             d = np.full(X.shape, 1e9, np.float32)
@@ -364,8 +375,16 @@ class Painter:
                     cache[key] = self.mix(key)
                 col[m] = cache[key][m]
         col = blur(col, 9, s)
+        # a cliff inside a land: bare rock with the pen's strokes down it
+        ground = blur(self.h, 4, s)
+        gz, gx = np.gradient(ground, s)
+        steep = smooth(0.75, 1.5, np.hypot(gx, gz)) * (self.rim < -14) * (np.hypot(self.X, self.Z) > 520) * (self.wet < 0.1)
+        self.steep = blur(steep.astype(np.float32), 3, s)
+        col += (cache["rock"] if "rock" in cache else self.mix("rock")) * self.steep[..., None] * 0.75 - col * self.steep[..., None] * 0.75
         # the walls' bare rock round a land goes: grass runs up to the drawn mountains
-        wall = blur(smooth(-46, -22, self.rim), 8, s)
+        ragged = self.rim + 60 * noise(self.X, self.Z, 170, 44, 3)
+        wall = blur(smooth(-62, -22, np.maximum(ragged, self.rim + 26)), 10, s)
+        self.wall = wall * self.open
         k = np.maximum(wall, smooth(-6, 40, self.D) * ~self.open)[..., None]
         low, peak, cap = self.mix("low"), self.mix("peak"), self.mix("cap")
         p = self.peak + 0.10 * noise(self.X, self.Z, 60, 77, 3)
@@ -377,11 +396,11 @@ class Painter:
     def light(self, col):
         s = self.s
         out = np.zeros(self.h.shape, np.float32)
-        for studs, amount in ((4, 0.8), (16, 0.8), (48, 0.5)):
+        for studs, amount in ((4, 0.8), (16, 0.7), (48, 0.22)):
             g = blur(self.ground, studs, s)
             gz, gx = np.gradient(g, s)
             out += amount * np.tanh((gx * 0.75 + gz * 0.65) * 1.1)
-        shade = np.clip(out * 0.62, -1, 1)[..., None]
+        shade = np.clip(out * 0.62, -1, 0.34)[..., None]
         hollow = np.clip((blur(self.ground, 40, s) - self.ground) / 60, -0.4, 0.8)[..., None]
         warm, cool = np.array([1.34, 1.22, 1.04]), np.array([0.44, 0.46, 0.60])
         col = np.where(shade > 0, col * (1 + shade * (warm - 1)), col * (1 + shade * (1 - cool)))
@@ -404,27 +423,64 @@ class Painter:
         beach = np.where((self.w["frost"] > 0.5)[..., None], rgb("#DCE8EE"), rgb("#D2BE8C"))
         col = col + (beach - col) * edge * 0.75 * (1 - a)
         col = col * (1 - a) + w * a
-        r = blur(np.where(self.sea, 0, self.wet).astype(np.float32), 1.5 + s * 0.3, s)
+        # its banks swell and narrow a little, never in steps
+        wave = 0.05 * noise(self.X, self.Z, 70, 17, 3)
+        r = np.clip(blur(np.where(self.sea, 0, self.wet).astype(np.float32), 5, s) + wave * (self.wet > 0), 0, 1)
+        r = smooth(0.20, 0.52, r)
         bank = np.clip(blur(r, 7, s) * 1.6, 0, 1)[..., None]
         col = col * (1 - 0.30 * bank)
         inner = blur(r, 6, s)[..., None]
         rc = rgb("#7FB4B4") + (rgb("#3B7286") - rgb("#7FB4B4")) * smooth(0.35, 0.95, inner)
-        r = smooth(0.25, 0.6, r)[..., None]
-        return (col * (1 - r) + rc * r).astype(np.float32)
+        shore = np.clip(1 - np.abs(r - 0.45) * 2.6, 0, 1)[..., None] * 0.55
+        r = smooth(0.3, 0.6, r)[..., None]
+        col = col * (1 - r) + rc * r
+        return (col * (1 - shore) + rgb("#2B3A40") * shore).astype(np.float32)
 
     def roads(self, col):
-        for kinds, extra, colour, alpha in (
-            (("road", "way"), 9, "#4A3B2C", 0.55), (("street",), 3, "#4A3B2C", 0.3),
-            (("street",), 0, "#CDBE9C", 0.8), (("road", "way"), 2, "#DCC592", 0.95)):
+        """Trade roads broad, side roads narrower, trails in dashes; a road that ends in the wild fades out."""
+        s = self.s
+        roads = [r for r in self.things["roads"] if r["kind"] != "tunnel" and (not self.far or r["w"] >= 10)]
+        ends = np.array([p for r in roads for p in (r["pts"][0], r["pts"][-1])], np.float32)
+        points = np.concatenate([np.stack([np.linspace(a, b, 12) for a, b in zip(r["pts"], r["pts"][1:])]).reshape(-1, 2)
+                                 for r in roads]).astype(np.float32)
+        owner = np.concatenate([np.full((len(r["pts"]) - 1) * 12, i) for i, r in enumerate(roads)])
+        places = np.array([(m["x"], m["z"]) for m in self.things["models"]], np.float32)
+        keep = np.ones((self.H, self.W), np.float32)
+        for i, e in enumerate(ends):
+            other = points[owner != i // 2]
+            if np.hypot(*(other - e).T).min() < 40 or np.hypot(*(places - e).T).min() < 95:
+                continue
+            c = self.px([e])[0]
+            r = 90 / s
+            x0, y0, x1, y1 = (int(max(c[0] - r, 0)), int(max(c[1] - r, 0)), int(min(c[0] + r, self.W)), int(min(c[1] + r, self.H)))
+            gy, gx = np.mgrid[y0:y1, x0:x1]
+            keep[y0:y1, x0:x1] = np.minimum(keep[y0:y1, x0:x1], smooth(12, 88, np.hypot(gx - c[0], gy - c[1]) * s))
+
+        def draw(kinds, extra, colour, alpha, col):
             m = np.zeros((self.H, self.W), np.uint8)
-            for r in self.things["roads"]:
-                if r["kind"] in kinds:
-                    w = max(r["w"], 9) + extra
-                    cv2.polylines(m, [np.round(self.px(r["pts"]) * 16).astype(np.int32)], False, 255,
-                                  max(1, round(w / self.s)), cv2.LINE_AA, 4)
-            a = (m.astype(np.float32) / 255 * alpha)[..., None]
-            col = col * (1 - a) + rgb(colour) * a
-        return col
+            for r in roads:
+                if r["kind"] not in kinds:
+                    continue
+                w = r["w"]
+                w = (w * 1.25 if w >= 12 else max(w, 8)) + extra
+                p = np.asarray(r["pts"], np.float32)
+                if r["w"] <= 7 and r["kind"] == "road":
+                    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+                    lines = []
+                    for t in np.arange(0, d[-1], 26):
+                        q = np.linspace(t, min(t + 15, d[-1]), 4)
+                        lines.append(np.stack([np.interp(q, d, p[:, 0]), np.interp(q, d, p[:, 1])], 1))
+                else:
+                    lines = [p]
+                for q in lines:
+                    cv2.polylines(m, [np.round(self.px(q) * 16).astype(np.int32)], False, 255, max(1, round(w / s)), cv2.LINE_AA, 4)
+            a = (m.astype(np.float32) / 255 * alpha * keep)[..., None]
+            return col * (1 - a) + rgb(colour) * a
+
+        col = draw(("road", "way"), 7, "#4A3B2C", 0.62, col)
+        col = draw(("street",), 3, "#4A3B2C", 0.3, col)
+        col = draw(("street",), 0, "#CDBE9C", 0.8, col)
+        return draw(("road", "way"), 0, "#D6BD88", 0.95, col)
 
     def roofs(self, col):
         """Every built thing seen from above, lowest first, with its shadow to the south-east."""
@@ -432,7 +488,7 @@ class Painter:
         shadow = np.zeros((self.H, self.W), np.uint8)
         items = []
         for r in self.things["roofs"]:
-            if r["tag"] in ("field", "ground", "outside", "retaining", "slope", "worldBossArena") or r.get("id") in self.drawn:
+            if r["tag"] in ("field", "ground", "outside", "retaining", "slope", "worldBossArena") or r.get("id") in self.drawn or leafy(r):
                 continue
             p = self.px(r["pts"])
             hull = cv2.convexHull(p)
@@ -447,7 +503,7 @@ class Painter:
         a = blur(shadow.astype(np.float32) / 255, 2, s)[..., None] * 0.5
         col = (col * (1 - a) + col * rgb("#3A4468") * a).astype(np.float32)
         for _, r, hull in items:
-            c = rgb(r["c"]) if r.get("c") else rgb("#8E7660")
+            c = rgb(r["c"]) if r.get("c") else rgb(self.stand_in(r))
             lum = float(c @ np.array([0.3, 0.59, 0.11]))
             c = np.clip(c * 1.15 + 0.10 + 0.05 * (lum < 0.3), 0, 1)
             q = np.round(hull * 16).astype(np.int32)
@@ -465,12 +521,18 @@ class Painter:
                 continue
             if not path:
                 continue
-            if m["model"] not in cache:
-                cache[m["model"]] = glb(path, m["hide"] if isinstance(m["hide"], list) else [])
-            tri, paint = cache[m["model"]]
+            piece = m.get("piece") or {"mesh": "", "origin": (0, 0), "yaw": 0}
+            key = (m["model"], piece["mesh"])
+            if key not in cache:
+                cache[key] = glb(path, m["hide"] if isinstance(m["hide"], list) else [], piece["mesh"])
+            tri, paint = cache[key]
+            # a piece of a set in its own frame: moved to its origin, turned back by its yaw (Blender x, y)
+            yaw = np.radians(-piece["yaw"])
+            bx, by = tri[..., 0] - piece["origin"][0], -tri[..., 2] - piece["origin"][1]
+            bx, by = bx * np.cos(yaw) - by * np.sin(yaw), bx * np.sin(yaw) + by * np.cos(yaw)
             r = np.radians(m["rot"])
             c, n, k = np.cos(r), np.sin(r), m["scale"]
-            lx, lz, up = -tri[..., 0] * k, -tri[..., 2] * k, tri[..., 1] * k  # glTF (x, y, z) = Blender (x, z, -y)
+            lx, lz, up = -bx * k, by * k, tri[..., 1] * k  # Logic/ModelFrame.point; glTF (x, y, z) = Blender (x, z, -y)
             q = np.stack([(m["x"] + lx * c + lz * n - FRAME[0]) / s, (m["z"] - lx * n + lz * c - FRAME[1]) / s, up / s], -1)
             x0, y0 = np.floor(q[..., :2].min((0, 1))).astype(int) - 2
             x1, y1 = np.ceil(q[..., :2].max((0, 1))).astype(int) + 14
@@ -488,10 +550,18 @@ class Painter:
             for t in range(1, max(2, int(40 / s) + 1)):
                 M = np.float32([[1, 0, t], [0, 1, t * 0.8]])
                 shadow = np.maximum(shadow, (cv2.warpAffine(tall, M, a.shape[::-1]) > tall + t * 1.4).astype(np.float32))
+            # the pen along every step in height, and round the whole
+            flat = np.where(a > 0, high, floor - 8 * fine / s)
+            step = np.maximum(np.abs(np.diff(flat, axis=0, prepend=flat[:1])), np.abs(np.diff(flat, axis=1, prepend=flat[:, :1])))
+            line = cv2.GaussianBlur(smooth(2.2 * fine / s, 7 * fine / s, step), (0, 0), 0.7 * fine / s + 0.2)
+            line = np.clip(line * 1.5, 0, min(0.85, 1.4 / s + 0.12)) * a
+            out = kuwahara(out, max(1, round(3.2 * fine / s)))
             size = (x1 - x0, y1 - y0)
             out[a > 0] *= (1 - 0.42 * shadow[a > 0])[:, None]
-            out = np.clip(0.06 + out * 1.12, 0, 1) * a[..., None]
-            C = cv2.resize(out, size, interpolation=cv2.INTER_AREA)
+            out = 0.05 + out * 1.18
+            out = np.clip(np.where(out > 0.62, 0.62 + (out - 0.62) * 0.38, out), 0, 1) * a[..., None]
+            C = cv2.resize(out * a[..., None], size, interpolation=cv2.INTER_AREA)
+            L = cv2.resize(line, size, interpolation=cv2.INTER_AREA)[..., None]
             A = cv2.resize(a, size, interpolation=cv2.INTER_AREA)[..., None]
             S = cv2.resize(shadow * (1 - a), size, interpolation=cv2.INTER_AREA)[..., None] * 0.42
             at = col[y0:y1, x0:x1]
@@ -499,15 +569,38 @@ class Painter:
             grey = C @ np.array([0.3, 0.59, 0.11], np.float32)
             wash = blur(at.copy(), 60, s) * A
             C = 0.62 * (0.72 * C + 0.28 * grey[..., None]) + 0.38 * wash * (0.55 + 1.1 * grey[..., None])
+            C = C * (1 - L) + rgb("#2A2330") * A * L
             at[:] = (at * (1 - S) + at * rgb("#3A4468") * S) * (1 - A) + C
             done.add(m["id"])
         return done
+
+    def stand_in(self, r):
+        """The paint of a building whose art is not in the repository: its roof's over most of it, stone below."""
+        if not hasattr(self, "roofOf"):
+            self.roofOf, self.topOf = {}, {}
+            for m in self.things["models"]:
+                for folder in ("Town", "WorldModels"):
+                    path = "src/shared/Data/%s/Models/%s.luau" % (folder, m["model"])
+                    if os.path.exists(path):
+                        found = re.search(r'\["dach\w*"\] = "(#\w+)"', open(path).read())
+                        self.roofOf[m["id"]] = found[1] if found else "#7B7468"
+            for q in self.things["roofs"]:
+                if "id" in q:
+                    self.topOf[q["id"]] = max(self.topOf.get(q["id"], 0), q["h"])
+        i = r.get("id")
+        if i in self.roofOf and r["h"] > 0.32 * self.topOf[i] and r["h"] > 7:
+            return self.roofOf[i]
+        return "#A39A88"
 
     def trees(self, col):
         """The game's own trees as little painted crowns, plus woods on the hills past the edge."""
         s = self.s
         rng = np.random.default_rng(4)
         T = [(t[0], t[1], t[2], 0) for t in self.things["trees"]]
+        for r in self.things["roofs"]:  # the city's trees are built of parts
+            if leafy(r):
+                x, z = np.mean(r["pts"], 0)
+                T.append((x, z, "city" if r["h"] > 9 else "bush", 0))
         n = 26000
         xs = FRAME[0] + rng.random(n) * FRAME[2]
         zs = FRAME[1] + rng.random(n) * FRAME[3]
@@ -527,6 +620,14 @@ class Painter:
         thick = noise(self.X, self.Z, 170, 92, 3)
         ok = leaf[iz, ix] & free[iz, ix] & self.open[iz, ix] & (thick[iz, ix] > 0.12)
         T += [(x, z, "any", 1) for x, z in zip(xs[ok], zs[ok])]
+        # a belt of woods along a land's edge, so no straight line shows where the ground ends
+        belt = noise(self.X, self.Z, 120, 93, 3)
+        m = 60000
+        xs, zs = FRAME[0] + rng.random(m) * FRAME[2], FRAME[1] + rng.random(m) * FRAME[3]
+        ix, iz = ((xs - FRAME[0]) / s).astype(int), ((zs - FRAME[1]) / s).astype(int)
+        ok = (self.wall[iz, ix] > 0.12 + 0.3 * rng.random(m)) & free[iz, ix] & (belt[iz, ix] > -0.12) & ~self.sea[iz, ix]
+        ok &= (self.w["ash"][iz, ix] < 0.5) & (rng.random(m) < 1 - 0.55 * self.w["frost"][iz, ix])
+        T += [(x, z, "any", 1) for x, z in zip(xs[ok], zs[ok])]
         T.sort(key=lambda t: t[1])
         lift = self.lift
         names = list(PAINT)
@@ -544,7 +645,7 @@ class Painter:
             bare = kind in ("dead", "duskDead", "charredStump", "burntTree", "frozenDead", "blackDead", "deadPalm", "iceSpike") or (kind == "any" and c == "ash")
             if kind == "charredStump":
                 continue
-            r = (13 if kind == "giantOak" else 9.5) * (0.8 + 0.45 * rng.random()) / s
+            r = (13 if kind == "giantOak" else 5 if kind == "bush" else 9.5) * (0.8 + 0.45 * rng.random()) / s
             pz -= lift[j, i]
             spots.append((px, pz, r, c, pine, bare, rng.random()))
             cv2.ellipse(shade, ((px + r * .55) , (pz + r * .35)) and (int((px + r * .5) * 16), int((pz + r * .3) * 16)),
@@ -598,14 +699,18 @@ class Painter:
                 break
             if self.D[r, c] < 26 or near[r, c] < 60:
                 continue
-            tall = (46 + 150 * min(v, 0.62) / 0.62) * (0.8 + 0.4 * rng.random())
+            # few great peaks, many small ones, and gaps where woods stand
+            q = rng.random()
+            if q > 0.45 + 0.9 * min(v, 0.62):
+                continue
+            tall = (40 + 150 * min(v, 0.62) / 0.62) * (0.62 + 0.75 * rng.random() ** 1.6)
             # a peak never stands over open ground north of it: only as tall as the wall is deep, plus a little
             up = max(r - int(tall * 0.75 / s), 0)
             if self.open[up:r, c].any():
                 tall = min(tall, 70 + 26 * rng.random())
                 if self.open[max(r - int(tall * 0.6 / s), 0):r, c].any():
                     continue
-            gap = tall * 0.50
+            gap = tall * 0.60 + 8
             cell = (int(x // 60), int(z // 60))
             if any((x - a) ** 2 + ((z - b) * 1.5) ** 2 < ((gap + g) * 0.62) ** 2
                    for i2 in range(-3, 4) for j2 in range(-3, 4) for a, b, g in grid.get((cell[0] + i2, cell[1] + j2), ())):
@@ -751,7 +856,7 @@ class Painter:
         grey = (col @ np.array([0.3, 0.59, 0.11], np.float32))[..., None]
         col = 0.80 * col + 0.20 * grey
         sheet = rgb("#F0DDB4")
-        col = col * (0.35 + 0.65 * sheet / sheet.max()) * 1.10
+        col = col * (0.35 + 0.65 * sheet / sheet.max()) * 1.06
         grain = 1 + 0.045 * noise(self.X, self.Z, 420, 70, 5) + 0.035 * noise(self.X, self.Z, 16, 71, 2)
         return (col * grain[..., None]).astype(np.float32)
 
@@ -769,7 +874,7 @@ class Painter:
         ez = np.minimum(self.Z - FRAME[1], FRAME[1] + FRAME[3] - self.Z)
         edge = np.minimum(ex, ez) + 60 * noise(self.X, self.Z, 300, 33, 4)
         a = (1 - smooth(0, 420, edge))[..., None]
-        end = rgb("#1C3A4C") if self.style != "ink" else rgb("#C4AE80")
+        end = rgb(SEA) if self.style != "ink" else rgb("#C4AE80")
         col = col * (1 - a) + end * a
         return np.clip(col, 0, 1)
 
@@ -780,6 +885,7 @@ if __name__ == "__main__":
     p.add_argument("out")
     p.add_argument("--style", default="hybrid")
     p.add_argument("--scale", type=float, default=4)
+    p.add_argument("--far", action="store_true", help="the picture of the farthest zoom: main roads only")
     o = p.parse_args()
-    img = Painter(o.folder, o.scale, o.style).paint()
+    img = Painter(o.folder, o.scale, o.style, o.far).paint()
     cv2.imwrite(o.out, (img[..., ::-1] * 255 + 0.5).astype(np.uint8))

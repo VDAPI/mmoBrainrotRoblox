@@ -21,8 +21,8 @@ local MapLandmarks: { Landmark } = {
 	{ id = "apteka", nameKey = "map.building.apteka", art = "mapa/service_alchemy" },
 	{ id = "loza", nameKey = "map.building.loza", art = "klasy/class_hunter" },
 	{ id = "stajnia", nameKey = "map.building.stajnia", art = "mapa/service_mounts" },
-	{ id = "mlyn", nameKey = "map.building.mlyn" },
-	{ id = "spichlerz", nameKey = "map.building.spichlerz" },
+	{ id = "mlyn", nameKey = "map.building.mlyn", art = "mapa/map_herb" },
+	{ id = "spichlerz", nameKey = "map.building.spichlerz", art = "hudicons/parcel" },
 }
 
 return MapLandmarks

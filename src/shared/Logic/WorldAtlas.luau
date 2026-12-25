@@ -1,0 +1,500 @@
+--!strict
+-- The marks of the one world's map (owner 2026-12-25: "weź zrób żeby była bardziej czytelna i wiarygodna"; "w
+-- zależności jak bardzo gdzieś przybliżymy widać więcej szczegółów"): every place the world map shows, at its own world
+-- point out of the game's data, the closeness it appears at, and the placement of icons and names on screen so that
+-- nothing covers anything. Used by the map window (UI/Screens/WorldMap) and the preview of the painted map
+-- (tools/worldmap/preview.py through tools/worldmap/marks.luau).
+--
+-- Three steps of closeness (`tier`), by screen pixels per stud (TIERS):
+--   1 far    one icon with a name for the city; the lands' names with their levels
+--   2 middle the lands round the city, villages and wagon posts, hunting grounds (their ground, name, levels, monsters),
+--            the bosses, the world boss, the passes
+--   3 near   the city's buildings, NPCs, caves, Elite II hideouts, gathering
+-- Owner 2026-12-25: lands, their names and levels show from the start; exact places (`secret`: hunting grounds, caves,
+-- hideouts, bosses) once the character has been there. Pure (Lune).
+
+local AreaAdvice = require("./AreaAdvice")
+local Areas = require("../Data/Areas")
+local Bosses = require("../Data/Bosses")
+local CityLandmarks = require("./CityLandmarks")
+local Lands = require("../Data/Lands")
+local Npcs = require("../Data/Npcs")
+local MapMarkers = require("./MapMarkers")
+local Outposts = require("../Data/Outposts")
+local UiArt = require("./UiArt")
+local WorldBoss = require("./WorldBoss")
+local WorldModels = require("./WorldModels")
+local WorldMapView = require("./WorldMapView")
+
+local WorldAtlas = {}
+
+export type Kind =
+	"land" -- a map's name and levels, no icon
+	| "sub" -- a land of a map (Data/Lands), a name only
+	| "city"
+	| "village"
+	| "area"
+	| "boss"
+	| "worldboss"
+	| "pass"
+	| "building"
+	| "npc"
+	| "cave"
+	| "lair"
+
+export type Mark = {
+	key: string, -- "<kind>:<id>"
+	kind: Kind,
+	id: string,
+	map: string, -- the map it belongs to
+	x: number, -- world studs
+	z: number,
+	nameKey: string,
+	tier: number,
+	weight: number, -- the heavier one keeps its place (icon and name)
+	lv: { number }?, -- { min, max }
+	rect: { number }?, -- its ground in world studs { x0, z0, x1, z1 }
+	kinds: { string }?, -- a hunting ground's monsters
+	profile: string?,
+	party: { min: number, max: number }?, -- a hunting ground for a group: a red skull and its size
+	art: string?, -- Logic/UiArt key of its picture
+	category: string?, -- Logic/MapMarkers category (filter, shape, colour)
+	secret: boolean?, -- shows once found
+	named: boolean, -- its name stands by it (else only on hover)
+}
+
+-- Screen pixels per stud from which a tier shows.
+WorldAtlas.TIERS = table.freeze({ 0, 0.17, 0.62 })
+WorldAtlas.ICON = table.freeze({ 40, 32, 32 }) -- icon plate per tier, screen pixels
+WorldAtlas.GAP = 3 -- screen pixels kept free round every icon and name
+
+local WEIGHT: { [Kind]: number } = table.freeze({
+	city = 100,
+	land = 90,
+	worldboss = 72,
+	boss = 70,
+	village = 58,
+	area = 60,
+	sub = 55,
+	pass = 50,
+	building = 40,
+	cave = 38,
+	lair = 36,
+	npc = 20,
+}) :: any
+
+function WorldAtlas.tierAt(scale: number): number
+	local tier = 1
+	for i, from in WorldAtlas.TIERS do
+		if scale >= from then
+			tier = i
+		end
+	end
+	return tier
+end
+
+local built: { Mark }? = nil
+
+local function collect(): { Mark }
+	local out: { Mark } = {}
+	-- the monsters' seats: the first open plaza of the camp model that is a hunting ground's home
+	local seats: { [string]: { x: number, z: number } } = {}
+	for _, entry in WorldModels.active() do
+		local camp = entry.placement.camp
+		if camp and not seats[camp.area] then
+			local x, z = entry.place.x, entry.place.z
+			if camp.plaza[1] then
+				x, z = WorldModels.point(entry.place, camp.plaza[1][1], camp.plaza[1][2])
+			end
+			seats[camp.area] = { x = x, z = z }
+		end
+	end
+	local function add(kind: Kind, id: string, map: string, x: number?, z: number?, nameKey: string, tier: number): Mark?
+		if not x or not z then
+			return nil
+		end
+		local mark: Mark = {
+			key = `{kind}:{id}`,
+			kind = kind,
+			id = id,
+			map = map,
+			x = x,
+			z = z,
+			nameKey = nameKey,
+			tier = tier,
+			weight = WEIGHT[kind],
+			named = kind ~= "npc",
+		}
+		table.insert(out, mark)
+		return mark
+	end
+	for _, region in WorldMapView.regions() do
+		local id = region.id
+		local function world(x: number, z: number): (number?, number?)
+			return WorldMapView.toWorld(id, x, z)
+		end
+		if id == "city" then
+			local mark = add("city", id, id, region.cx, region.cz, region.nameKey, 1) :: Mark
+			mark.art, mark.category = "hudicons/crown", "building"
+		else
+			local mark = add("land", id, id, region.cx, region.cz, region.nameKey, 1) :: Mark
+			mark.lv = { region.minLevel, region.maxLevel }
+			mark.rect = { region.cx - region.hx, region.cz - region.hz, region.cx + region.hx, region.cz + region.hz }
+			-- a land with more ground round the city (Data/Lands) is named over all of it
+			for _, land in Lands.list do
+				local r = mark.rect
+				if land.map == id and r then
+					mark.rect = {
+						math.min(r[1], land.x - land.hx),
+						math.min(r[2], land.z - land.hz),
+						math.max(r[3], land.x + land.hx),
+						math.max(r[4], land.z + land.hz),
+					}
+				end
+			end
+		end
+		local data = Areas.byMap[id]
+		if data then
+			for _, area in data.areas do
+				-- at the place the ground is known by (its monsters' seat), else in its middle
+				local x: number?, z: number?
+				local seat = seats[area.id]
+				if seat then
+					x, z = seat.x, seat.z
+				elseif area.landmark then
+					x, z = world(area.landmark.x, area.landmark.z)
+				else
+					x, z = world(AreaAdvice.centre(area))
+				end
+				local a, b = world(area.rect[1], area.rect[2])
+				local c, d = world(area.rect[3], area.rect[4])
+				local mark = add("area", area.id, id, x, z, area.nameKey, 2)
+				if mark and a and b and c and d then
+					mark.lv, mark.kinds, mark.profile = area.lv, area.kinds, area.profile
+					mark.rect = { a, b, c, d }
+					mark.art, mark.category, mark.secret = "mapa/map_area", "exp", true
+					if area.party then
+						mark.party, mark.art, mark.category = area.party, "mapa/mark_skull", "dungeon"
+						mark.weight += 6
+					end
+				end
+			end
+			for _, lair in (data.lairs or {}) :: { Areas.Lair } do
+				local x, z = world(lair.x, lair.z)
+				local mark = add("lair", lair.id, id, x, z, lair.nameKey, 3)
+				if mark then
+					mark.lv, mark.art, mark.category, mark.secret = lair.lv, "mapa/map_lair", "lair", true
+				end
+			end
+			for _, entrance in data.caves do
+				local cave = Areas.caves.get(entrance.cave)
+				local x, z = world(entrance.x, entrance.z)
+				if not cave then
+					continue
+				end
+				-- the region's boss waits in its last cave: the way in is the boss's mark
+				local boss = if cave.boss then Bosses.forRegion(id) else nil
+				local mark = if boss
+					then add("boss", boss.id, id, x, z, boss.nameKey, 2)
+					else add("cave", cave.id, id, x, z, cave.nameKey, 3)
+				if mark then
+					mark.lv = if boss then { boss.level, boss.level } else cave.levels
+					mark.art = if boss then "mapa/map_boss" else "mapa/map_cave"
+					mark.category, mark.secret = if boss then "dungeon" else "cave", true
+				end
+			end
+		end
+		for _, npc in Npcs.list do
+			if npc.map == id and not npc.decoration then
+				local x, z = world(npc.position.x, npc.position.z)
+				local mark = add("npc", npc.id, id, x, z, npc.nameKey, 3)
+				if mark then
+					mark.art = UiArt.serviceOfNpc(npc)
+					mark.category = MapMarkers.npcCategory(npc.services :: any)
+					if mark.category ~= "npc" then
+						mark.weight += 6
+					end
+				end
+			end
+		end
+	end
+	for _, land in Lands.list do
+		local mark = add("sub", land.id, land.map, land.x, land.z, land.nameKey, 2) :: Mark
+		mark.rect = { land.x - land.hx, land.z - land.hz, land.x + land.hx, land.z + land.hz }
+	end
+	for _, post in Outposts.list do
+		if post.map ~= "city" then
+			local x, z = WorldMapView.toWorld(post.map, post.spot.x, post.spot.z)
+			local mark = add("village", post.id, post.map, x, z, post.nameKey, 2)
+			if mark then
+				mark.art, mark.category = "hudicons/wagon", "outpost"
+			end
+		end
+	end
+	for _, building in CityLandmarks.onMap("city") do
+		local mark = add("building", building.id, "city", building.x, building.z, building.nameKey, 3)
+		if mark then
+			mark.art, mark.category = building.art, "building"
+			mark.weight += if building.major then 6 else 0
+		end
+	end
+	do
+		local spot = WorldBoss.spot()
+		local x, z = WorldMapView.toWorld(WorldBoss.Data.map, spot.x, spot.z)
+		local mark = add("worldboss", spot.id, WorldBoss.Data.map, x, z, "worldmap.cat.worldboss", 2)
+		if mark then
+			mark.art, mark.category = "mapa/map_worldboss", "worldboss"
+		end
+	end
+	for _, pass in WorldMapView.passes() do
+		local mark = add("pass", pass.id, pass.from, pass.x, pass.z, `way.{pass.id}.name`, 2)
+		if mark then
+			mark.lv, mark.art, mark.category = { pass.level, pass.level }, "hudicons/guide", "pass"
+			mark.named = false
+		end
+	end
+	return out
+end
+
+-- Every mark of the one world.
+function WorldAtlas.marks(): { Mark }
+	local list = built or collect()
+	built = list
+	return list
+end
+
+-- Whether a character that found `found` (map ids and place keys, character.visitedMaps) sees a mark. Someone who
+-- visited a land before places were remembered keeps them: `old` = that land's visit is from before (server flag).
+function WorldAtlas.known(mark: Mark, found: { [string]: boolean }): boolean
+	if not mark.secret or found[mark.key] then
+		return true
+	end
+	return (mark.kind == "cave" and found[mark.id] == true)
+end
+
+-- Placement ---------------------------------------------------------------------------------------------------------
+
+export type View = {
+	scale: number, -- screen pixels per stud
+	x: number, -- world point in the view's middle
+	z: number,
+	w: number, -- the view, screen pixels
+	h: number,
+	width: ((text: string, size: number) -> number)?, -- width of a line of text
+}
+export type Label = { x: number, y: number, w: number, h: number, size: number, sub: string? } -- centre, screen pixels
+export type Shown = {
+	mark: Mark,
+	x: number, -- the icon's centre on screen (the true place)
+	y: number,
+	icon: number?, -- the plate's size, nil: a name alone
+	label: Label?,
+	more: { Mark }?, -- marks folded into this one (a badge with their number)
+}
+
+type Box = { x0: number, y0: number, x1: number, y1: number }
+
+local function free(boxes: { Box }, box: Box): boolean
+	for _, b in boxes do
+		if box.x0 < b.x1 and box.x1 > b.x0 and box.y0 < b.y1 and box.y1 > b.y0 then
+			return false
+		end
+	end
+	return true
+end
+
+local function boxAt(x: number, y: number, w: number, h: number): Box
+	local gap = WorldAtlas.GAP
+	return { x0 = x - w / 2 - gap, y0 = y - h / 2 - gap, x1 = x + w / 2 + gap, y1 = y + h / 2 + gap }
+end
+
+-- Text size of a name by kind and closeness.
+local function textSize(mark: Mark, tier: number): number
+	if mark.kind == "land" then
+		return if tier == 1 then 24 elseif tier == 2 then 26 else 0
+	elseif mark.kind == "city" then
+		return if tier == 1 then 22 else 26
+	elseif mark.kind == "sub" then
+		return if tier == 2 then 18 else 0
+	end
+	return 15
+end
+
+-- Spots of a land's name inside its ground, the middle first (shares of its half sides).
+local GROUND_SPOTS = table.freeze({
+	{ 0, 0 },
+	{ 0, -0.35 },
+	{ 0, 0.35 },
+	{ 0, -0.62 },
+	{ 0, 0.62 },
+	{ -0.35, -0.2 },
+	{ 0.35, -0.2 },
+	{ -0.35, 0.3 },
+	{ 0.35, 0.3 },
+	{ 0, -0.82 },
+	{ 0, 0.82 },
+	{ -0.45, -0.6 },
+	{ 0.45, -0.6 },
+	{ -0.45, 0.6 },
+	{ 0.45, 0.6 },
+})
+
+-- The icon's size of a mark at a tier.
+local function iconSize(mark: Mark, tier: number): number?
+	if mark.kind == "land" or mark.kind == "sub" then
+		return nil
+	elseif mark.kind == "city" then
+		return 44
+	elseif mark.kind == "npc" then
+		return 24
+	elseif mark.kind == "area" and not mark.party then
+		return 28
+	end
+	return WorldAtlas.ICON[tier]
+end
+
+-- Where a place's icon may stand when its true point is taken: one step round it, then two (icon sizes).
+local STEPS = table.freeze({ 0, 1, 1.7 })
+local AROUND = 8
+
+-- The marks a view shows, with their names placed: the heavier first, no icon or name over another. A place keeps its
+-- icon and its name together: when its point is taken it steps aside by up to STEPS[3] icons, and one that finds no
+-- room for both waits for a closer zoom. An NPC (its name on hover) folds into the nearest NPC. `nameOf` gives the
+-- name (and an optional second line) in the player's language.
+function WorldAtlas.layout(
+	marks: { Mark },
+	view: View,
+	nameOf: (mark: Mark) -> (string, string?),
+	taken: { Box }?
+): { Shown }
+	local tier = WorldAtlas.tierAt(view.scale)
+	local widthOf = view.width or MapMarkers.textWidth
+	-- from the middle on a land's own name comes after the places in it
+	local function rank(mark: Mark): number
+		return if tier >= 2 and mark.kind == "land" then WEIGHT.pass - 1 else mark.weight
+	end
+	local order: { Mark } = {}
+	for _, mark in marks do
+		if mark.tier <= tier and textSize(mark, tier) > 0 and not (mark.kind == "city" and tier == 3) then
+			table.insert(order, mark)
+		end
+	end
+	table.sort(order, function(a, b): boolean
+		if rank(a) ~= rank(b) then
+			return rank(a) > rank(b)
+		end
+		return a.key < b.key
+	end)
+	local boxes: { Box } = if taken then table.clone(taken) else {}
+	local out: { Shown } = {}
+	local function screen(x: number, z: number): (number, number)
+		return (x - view.x) * view.scale + view.w / 2, (z - view.z) * view.scale + view.h / 2
+	end
+	local function inside(box: Box): boolean
+		return box.x0 >= 0 and box.y0 >= 0 and box.x1 <= view.w and box.y1 <= view.h
+	end
+	for _, mark in order do
+		local x, y = screen(mark.x, mark.z)
+		local size = iconSize(mark, tier)
+		local label: Label? = nil
+		local w, h = 0, 0
+		if mark.named then
+			local name, sub = nameOf(mark)
+			local text = textSize(mark, tier)
+			local subSize = math.max(13, math.floor(text * 0.66))
+			w, h = widthOf(name, text), text * 1.1
+			if sub then
+				w, h = math.max(w, widthOf(sub, subSize)), h + subSize * 1.15
+			end
+			label = { x = 0, y = 0, w = w, h = h, size = text, sub = sub }
+		end
+		if not size then
+			-- the name of a ground stands in the part of it the view shows
+			local rect = mark.rect
+			if not rect or not label then
+				continue
+			end
+			local x0, y0 = screen(rect[1], rect[2])
+			local x1, y1 = screen(rect[3], rect[4])
+			x0, y0, x1, y1 = math.max(x0, 0), math.max(y0, 0), math.min(x1, view.w), math.min(y1, view.h)
+			if x1 - x0 < w * 0.6 or y1 - y0 < h * 1.4 then
+				continue
+			end
+			for _, spot in GROUND_SPOTS do
+				local lx, ly = (x0 + x1) / 2 + spot[1] * (x1 - x0) / 2, (y0 + y1) / 2 + spot[2] * (y1 - y0 - h) / 2
+				local box = boxAt(lx, ly, w, h)
+				if inside(box) and free(boxes, box) then
+					label.x, label.y = lx, ly
+					table.insert(boxes, box)
+					table.insert(out, { mark = mark, x = x, y = y, label = label })
+					break
+				end
+			end
+			continue
+		end
+		if x < 0 or y < 0 or x > view.w or y > view.h then
+			continue
+		end
+		local placed: Shown? = nil
+		for ring, step in STEPS do
+			for turn = 0, if ring == 1 then 0 else AROUND - 1 do
+				if placed or (mark.kind == "npc" and ring > 1) then
+					break
+				end
+				local a = turn * 2 * math.pi / AROUND
+				local ix, iy = x + math.cos(a) * size * step, y + math.sin(a) * size * step
+				local icon = boxAt(ix, iy, size, size)
+				if not free(boxes, icon) then
+					continue
+				elseif not label then
+					placed = { mark = mark, x = ix, y = iy, icon = size }
+					table.insert(boxes, icon)
+					break
+				end
+				local r = size / 2 + WorldAtlas.GAP
+				local q = r * 0.7
+				for _, spot in
+					{
+						{ ix, iy + r + h / 2 },
+						{ ix, iy - r - h / 2 },
+						{ ix + r + 3 + w / 2, iy },
+						{ ix - r - 3 - w / 2, iy },
+						{ ix + q + w / 2, iy + q + h / 2 },
+						{ ix - q - w / 2, iy + q + h / 2 },
+						{ ix + q + w / 2, iy - q - h / 2 },
+						{ ix - q - w / 2, iy - q - h / 2 },
+					}
+				do
+					local box = boxAt(spot[1], spot[2], w, h)
+					if inside(box) and free(boxes, box) then
+						label.x, label.y = spot[1], spot[2]
+						placed = { mark = mark, x = ix, y = iy, icon = size, label = label }
+						table.insert(boxes, icon)
+						table.insert(boxes, box)
+						break
+					end
+				end
+			end
+		end
+		if placed then
+			table.insert(out, placed)
+		elseif mark.kind == "npc" then
+			local near: Shown? = nil
+			local best = (size * 3) ^ 2
+			for _, other in out do
+				local d = (other.x - x) ^ 2 + (other.y - y) ^ 2
+				if other.mark.kind == "npc" and d < best then
+					near, best = other, d
+				end
+			end
+			if near then
+				local more = near.more or {}
+				table.insert(more, mark)
+				near.more = more
+			end
+		end
+	end
+	return out
+end
+
+return WorldAtlas

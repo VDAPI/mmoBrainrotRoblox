@@ -121,7 +121,12 @@ end
 -- the placed Blender models: their art's place, for paint.py to draw them from above, and their collision (what it
 -- falls back on without the art's file)
 local models = {}
-local function addModel(id: string, model: string, place: any, scale: number, hide: any)
+local function pieceOf(p: any): any
+	local art = if p.piece then (require("../../src/shared/Data/WorldModels") :: any).geo[p.model] else nil
+	local piece = if art and art.pieces then art.pieces[p.piece] else nil
+	return if piece then { mesh = piece.mesh, origin = piece.origin, yaw = piece.yaw } else nil
+end
+local function addModel(id: string, model: string, place: any, scale: number, hide: any, piece: any)
 	table.insert(models, {
 		id = id,
 		model = model,
@@ -131,11 +136,12 @@ local function addModel(id: string, model: string, place: any, scale: number, hi
 		rot = place.rot,
 		scale = scale,
 		hide = hide or {},
+		piece = piece, -- one piece of a set: its meshes' name, its own origin and turn
 	})
 end
 for _, entry in WorldModels.active(true) do
 	if entry.placement.role ~= "hall" then
-		addModel(entry.placement.id, entry.placement.model, entry.place, entry.geo.scale or 1, (entry.geo :: any).hide)
+		addModel(entry.placement.id, entry.placement.model, entry.place, entry.geo.scale or 1, (entry.geo :: any).hide, pieceOf(entry.placement))
 		for _, f in WorldModels.footprint(entry.geo, entry.place) do
 			table.insert(roofs, { h = round(f.z[2]), pts = f.pts, tag = "model", id = entry.placement.id })
 		end
