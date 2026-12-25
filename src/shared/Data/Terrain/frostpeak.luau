@@ -146,8 +146,8 @@ local lifts: { Types.Lift } = {
 }
 
 -- 2026-12-08 (owner: "the maps are all square"): the land ends at a free edge (Logic/MapRim): high snowy mountains
--- with slate walls, taller still round the Wyrm Spire, lower by the lake; two passes to the west portals meeting behind
--- a lone rock tower, the little glacier in its own valley, icefalls cut into the south. Calm spots { x, z, r, foot? },
+-- with slate walls, taller still round the Wyrm Spire, lower by the lake; open in the west onto Szronowa Dzicz
+-- (Data/Lands/rimewilds), the little glacier in its own valley, icefalls cut into the south. Calm spots { x, z, r, foot? },
 -- moods { x, z, r, height, width } (Logic/MapRim Config).
 local rim = {
 	seed = 47,
