@@ -315,10 +315,12 @@ return {
 		{ p = { -14.91, 17.9, 34.2 }, range = 16, brightness = 1.4, color = "#FFA857", lamp = true },
 		{ p = { 1, 28.74, 34.2 }, range = 16, brightness = 1.4, color = "#FFA857", lamp = true },
 		{ p = { 0, -10, 8 }, range = 30, brightness = 1.8, color = "#FFB35C", lamp = true },
-		{ p = { 0, 2.1, 12.6 }, range = 44, brightness = 2.6, color = "#6FF0D2", lamp = false },
+		{ p = { 0, 2.1, 12.6 }, range = 44, brightness = 1.6, color = "#6FF0D2", lamp = false },
 		{ p = { 0, 27, 9 }, range = 34, brightness = 1.6, color = "#6FF0D2", lamp = false },
 		{ p = { 6.6, 82, 12 }, range = 24, brightness = 1.2, color = "#6FF0D2", lamp = false },
 		{ p = { -24, 40, 6 }, range = 18, brightness = 1.2, color = "#FFB35C", lamp = true },
+		{ p = { -62, 20, 14 }, range = 40, brightness = 0.7, color = "#E6E2D4", lamp = false },
+		{ p = { 42, 40, 14 }, range = 40, brightness = 0.7, color = "#E6E2D4", lamp = false },
 	},
 	spin = nil,
 }
