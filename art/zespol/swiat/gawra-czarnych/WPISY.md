@@ -22,8 +22,8 @@ Początek, obrót, podłoże, `scale = 1.7`, plac (−2, −28) r 15,5, brama (0
 latarnia, prawa i lewa droga rampami. Prawa droga kończy się teraz nad leżem (33, 53, 23,4), nie na pniu.
 
 ## Kit / import
-- `v02.glb`: **30 699 trójkątów**, 23 obiekty `gawra_<element>` + `world_bear_hollow_01__ref`, każda siatka < 4 000. Po podziale na
-  materiały: 59 siatek, największa 2 184. Obrys x −67,2…68,4, y −70,0…77,8, wys. 89. Y w górę, 1 j. = 1 stud sztuki.
+- `v02.glb`: **30 549 trójkątów**, 23 obiekty `gawra_<element>` + `world_bear_hollow_01__ref`, każda siatka < 4 000. Po podziale na
+  materiały: 59 siatek, największa 2 184. Obrys x −67,2…68,4, y −66,8…77,8, wys. 89. Y w górę, 1 j. = 1 stud sztuki.
 - Nowe elementy: `glazy`, `miod`, `osci`, `slady`, `woda`. Zniknęły: `bryla`, `gawra`, `kosci`.
 - Nowe kolory: `plaster` #C98A34, `plaster_c` #7A4E1E, `miod` #FFB23E (Neon), `woda` #3E7C86 i `woda2` #86BCC4 (szkło), `piana` #DCEBEC,
   `zwir` #6A6C66, `zwir2` #59564C, `blotko` #32271F, `skala_j` #8B929A, `liscie4` #8A5A34, `trawa2` #55784A, `prochno2` #4A382A,
@@ -36,6 +36,7 @@ latarnia, prawa i lewa droga rampami. Prawa droga kończy się teraz nad leżem 
 
 ## Dane do zmiany (zrobione w commicie „wiring”)
 - `Data/WorldModels`: `fill` i `pads` puste (teren niesie `relief`). `at`, `rot`, `scale`, `camp`, `clear` bez zmian.
+- `tests/fixtures/preparedModels`: `bad` { 0, 40 } → { 28, 28 } (teren idzie z modelem, złe miejsce to teraz ściana wąwozu).
 - `Data/WorldModels/Dressing`: wszystkie 4 ozdoby `bear_hollow` usunięte (dwie stały w pniu i w potoku, model ma własne rzeczy).
 
 ---

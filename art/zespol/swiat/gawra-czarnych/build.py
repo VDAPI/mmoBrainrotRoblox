@@ -760,8 +760,8 @@ def rocks():
     cliff([(29.6, 1.5), (30.4, 8), (29.6, 17), (29.2, 25)], [11.5, 14.5, 15.5, 13.0], 11)
     cliff([(28.2, 27), (24.6, 37), (19.5, 43.6), (18.6, 47)], [13, 17, 16, 14], 12)
     cliff([(-3.0, 48.0), (-13.8, 44.2), (-24.4, 32.8), (-27.6, 18), (-28.3, 9)], [14, 17, 16, 14, 9], 13)
-    cliff([(18.6, -70), (18.0, -52)], [9.5, 11.0], 14)
-    cliff([(-19.2, -53), (-19.4, -70)], [11.5, 9.0], 15)
+    cliff([(18.4, -65.5), (18.0, -52)], [9.5, 11.0], 14)
+    cliff([(-19.2, -53), (-19.4, -65.5)], [11.5, 9.0], 15)
     cliff([(28.2, -21.5), (29.0, -14), (29.8, -4)], [6.6, 7.4, 7.4], 16, back=5.5)
     cliff([(-28.6, -18.6), (-25.4, -33.0)], [9.5, 6.0], 17)
     G = 'turnie'
@@ -788,6 +788,19 @@ def rocks():
         x, y, r = x - dy / q * w, y + dx / q * w, rr.uniform(0.3, 0.62)
         rock(('skala3', 'skala_j', 'skala')[i % 3], (x, y, ground_z(x, y) + r * 0.2), (r, r * 0.8, r * 0.6), 520 + i, 9)
     lair_rock()
+
+
+STAND = {}
+
+
+def stand_z(x, y):
+    """The ground as its mesh is drawn (coarser than ground_z), so nothing planted on a slope hangs over it."""
+    if 'grunt_p' not in BM or 'grunt_t' not in BM:
+        return ground_z(x, y)
+    if not STAND:
+        STAND['t'] = [BVHTree.FromPolygons(*rock_faces(g)) for g in ('grunt_p', 'grunt_t')]
+    z = [h.z for h in (t.ray_cast(Vector((x, y, 90)), Vector((0, 0, -1)))[0] for t in STAND['t']) if h]
+    return min(max(z), ground_z(x, y)) if z else ground_z(x, y)
 
 
 def rock_faces(g):
@@ -1126,11 +1139,11 @@ def trees():
     lair_tree()
     G = 'swierki'
     for i, (x, y, h) in enumerate(((-54, -38, 25), (-61, 4, 27), (-43, 52, 36), (-52, 50, 29), (-30, 58, 32),
-                                   (50, 60, 26), (61, 6, 30), (60, -8, 36), (56, -32, 29), (54, -45, 20), (-46, -55, 19), (40, -57, 17), (-57, -49, 21),
+                                   (50, 60, 26), (61, 6, 30), (60, -8, 36), (56, -32, 29), (54, -45, 20), (-46, -55, 19), (-57, -49, 21),
                                    (-41, 34, 24), (54, -52, 18), (-33, 45, 25), (58, 54, 20))):
         k = max(1.0, edge_k(x, y) / 0.945)          # its foot well on the model's own ground
         x, y = x / k, 1 + (y - 1) / k
-        spruce(x, y, ground_z(x, y), h, 900 + i)
+        spruce(x, y, stand_z(x, y), h, 900 + i)
     A, B_ = Vector(LOG[0]), Vector(LOG[1])
     for i, (t, w, h) in enumerate(((0.52, -2.4, 7.5), (0.90, 1.6, 6.0))):     # saplings on the fallen trunk
         p = A.lerp(B_, t)
@@ -1439,7 +1452,7 @@ def small():
         sl = max(abs(ground_z(x + 1.6, y) - ground_z(x - 1.6, y)), abs(ground_z(x, y + 1.6) - ground_z(x, y - 1.6)))
         if sl > 2.0:
             continue
-        fern(x, y, rr.uniform(1.6, 2.7), 1600 + n)
+        fern(x, y, rr.uniform(1.6, 2.7), 1600 + n, z=stand_z(x, y) - 0.05)
         n += 1
 
 
