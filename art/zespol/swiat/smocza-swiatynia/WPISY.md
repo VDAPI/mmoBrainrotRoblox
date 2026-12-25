@@ -37,6 +37,15 @@
 - 30 097 trójkątów, 33 siatki; koła 25,6 / 24,8, plac do Elity 18 bez zmian, najszersze wejście 27 (było 31: kamień i żebro stoją przy
   końcach murów od skarpy). Ozdoba `kolumna` przesunięta (42 → 46, −56,5) od leżącej głowy.
 
+### Trzecia runda (2026-12-25, po krytyce 87/100: trzy poprawki)
+- **Kołnierze wielkich rogów** były szersze od bloków (promień 5,0 przy połowie boku 4,32). Promień 4,15, brzeg leży cały na wierzchu
+  bloku ze wszystkich czterech stron obu rogów.
+- **Przełom szyi** (`fracture`; też kark leżącej głowy): zamiast gładkiej misy ukośnie złamany kamień, brzeg w nierównych zębach
+  z wyłamaniami, wnętrze płytkie, z dużych łamanych płaszczyzn.
+- **Znaki przy wejściu**: z czterech na cokołach strażnic świeci jeden (przód lewej). Trzy zgasły (`posag`), przedni prawy ma rozbity łeb
+  (`sigil(keep=…)`), więc prowadzi bursztynowy znak nad jajem.
+- 30 063 trójkąty, 33 siatki (największa 4 095); koła, wejście i kolizja bez zmian.
+
 # v01 (2026-12-17)
 
 ## Co to jest

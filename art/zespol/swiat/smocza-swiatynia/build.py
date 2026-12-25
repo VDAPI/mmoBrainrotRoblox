@@ -609,13 +609,17 @@ def _sign():
 SIGN = _sign()
 
 
-def sigil(center, normal, up, scale, depth=0.16, mat='sigil_lod', rim=None):
-    """Znak na ścianie; małe znaki bez ścianek bocznych (sama tarcza tuż przed licem)."""
+def sigil(center, normal, up, scale, depth=0.16, mat='sigil_lod', rim=None, keep=None):
+    """Znak na ścianie; małe znaki bez ścianek bocznych (sama tarcza tuż przed licem). keep(x, y): które pola zostały (znak rozbity)."""
     n = normal.normalized()
     u = (up - n * up.dot(n)).normalized()
     w = u.cross(n)
     rim = scale >= 0.74 if rim is None else rim
     v2, faces, edges = SIGN
+    if keep:
+        faces = [q for q in faces if keep(sum(v2[i][0] for i in q) / len(q), sum(v2[i][1] for i in q) / len(q))]
+        es = {(q[i], q[(i + 1) % len(q)]) for q in faces for i in range(len(q))}
+        edges = [e for e in sorted(es) if (e[1], e[0]) not in es]
     top = depth * scale if rim else 0.05
     N = len(v2)
     vs = [center + (x * w + (y - 0.1) * u) * scale + n * top for x, y in v2]
@@ -807,21 +811,35 @@ def head(P, F, U, s, jaw=0.35, mat='posag', eyes='sigil_lod', horns=True, ice=Tr
 
 
 def fracture(c, n, r, seed):
-    """Przełom szyi: jasny, świeży kamień w postrzępionej skorupie, w środku ciemniejszy rdzeń kręgu."""
+    """Przełom szyi: ukośnie złamany kamień; brzeg w nierównych zębach (jeden wysoki odłam), wnętrze płytkie, z dużych łamanych płaszczyzn."""
     rr = random.Random(seed)
     n, S, B = frame(n)
-    k = 9
-    tilt, off = rr.uniform(0, TAU), rr.uniform(0, TAU)
-    rings = []
-    for q, z0, z1, sl, o in ((1.03, -0.7, -0.35, 0.0, 0.0), (1.05, 0.12, 0.62, 0.42, 0.0), (0.84, 0.14, 0.34, 0.3, 0.06), (0.42, 0.12, 0.4, 0.1, 0.2)):
-        rings.append([c + n * (rr.uniform(z0, z1) + sl * (1 + math.cos(TAU * i / k - tilt)) / 2) * r
-                      + (S * (math.cos(TAU * i / k) * q * rr.uniform(0.9, 1.04) + o * math.cos(off)) + B * (math.sin(TAU * i / k) * q * rr.uniform(0.9, 1.04) + o * math.sin(off))) * r
-                      for i in range(k)])
-    v, f = loft(rings)
-    f.append([3 * k + i for i in range(k)])
+    k, m = 10, 5
+    c = c + n * r * 0.42                                     # płaskie cięcie szyi zostaje schowane pod przełomem
+    tilt = rr.uniform(0, TAU)
+    P = lambda a, q, z: c + (n * z + (S * math.cos(a) + B * math.sin(a)) * q) * r
+    A = [TAU * (i + rr.uniform(-.28, .28)) / k for i in range(k)]
+    teeth = [(0.5, -0.3, 0.34, -0.1, 0.72, 0.0, -0.26, 0.44, -0.36, 0.2)[(i + seed + 2) % k] + 0.2 * math.cos(a - tilt) for i, a in enumerate(A)]
+    bite = [(1.0, 0.7, 0.94, 0.78, 1.02, 0.86, 0.66, 0.98, 0.72, 0.9)[(i + seed + 2) % k] for i in range(k)]      # wyłamania brzegu widać z przodu
+    v = [P(a, 1.03, -0.95) for a in A] + [P(a, 1.06, -0.38) for a in A] + [P(a, q, t) for a, q, t in zip(A, bite, teeth)]
+    f = [[j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i] for j in (0, 1) for i in range(k)]
+    f = f[:k] + [t for q in f[k:] for t in (q[:3], [q[0], q[2], q[3]])]
+    # wnętrze: pięć przesuniętych punktów i grzbiet obok środka, duże trójkątne lica
+    v += [P(A[2 * i] + rr.uniform(0.1, 0.5), rr.uniform(0.34, 0.52), (0.24, -0.1, 0.3, 0.0, 0.14)[i] + 0.1 * math.cos(A[2 * i] - tilt)) for i in range(m)]
+    v.append(P(tilt, 0.16, 0.22))
+    for i in range(m):
+        o, q, w = 2 * k + 2 * i, 2 * k + 2 * i + 1, 2 * k + (2 * i + 2) % k
+        d, e = 3 * k + i, 3 * k + (i + 1) % m
+        f += [[o, q, d], [q, w, d], [w, e, d], [d, e, len(v) - 1]]
     if newell([v[i] for i in f[-1]]).dot(n) < 0:
         f = [q[::-1] for q in f]
-    MODEL.add(v, f, lambda fi, nn, cc: 'posag' if fi < k else ('kamien_jasny' if fi % 4 == 3 or fi >= 3 * k else 'zebro'))
+    MODEL.add(v, f, lambda fi, nn, cc: 'posag' if fi < 3 * k else ('zebro_ciemne' if nn.dot(n) < 0.8 else 'kamien_jasny'))
+    for da, q, h, w in ((0.5, 0.45, 0.6, 0.5),):      # odłupane kliny, z tego samego jasnego łomu
+        a = tilt + da
+        o = P(a, q, -0.12)
+        t, u = (S * -math.sin(a) + B * math.cos(a)) * r * w, (S * math.cos(a) + B * math.sin(a)) * r * w
+        MODEL.add(*hull([o - t, o + t * 0.8, o - u * 0.7, o + u * 0.4, o + t * 0.3 + n * r * h, o - t * 0.5 + u * 0.1 + n * r * h * 0.55]),
+                  lambda fi, nn, cc: 'zebro_ciemne' if nn.dot(n) < 0.35 else 'kamien_jasny')
 
 
 # ---------------------------------------------------------------- zwinięty smok na cokole
@@ -1925,8 +1943,9 @@ def neck_pylon(s):
     blk((x, y, 0.4), (6.4, 6.4, 1.8), 'kamien_ciemny', snow=0.8)
     blk((x, y, 2.6), (5.0, 5.0, 2.9), 'kamien', snow=0.8, taper=0.92)
     blk((x, y, 4.3), (5.6, 5.6, 0.7), 'kamien_jasny', snow=0.6)
-    sigil(V(x, y - 2.42, 2.5), V(0, -1, 0.08), Z, 0.85)
-    sigil(V(x - s * 2.42, y, 2.5), V(-s, 0, 0.08), Z, 0.85)
+    # świeci tylko jeden z czterech znaków strażnic; reszta zgasła, jeden jest rozbity (prowadzi znak nad jajem)
+    sigil(V(x, y - 2.42, 2.5), V(0, -1, 0.08), Z, 0.85, **({} if s < 0 else dict(mat='posag', keep=lambda a, b: b < 0.62 - 0.5 * a)))
+    sigil(V(x - s * 2.42, y, 2.5), V(-s, 0, 0.08), Z, 0.85, mat='posag')
     F = V(-s * 0.42, -0.86, -0.3).normalized()
     b = V(x, y + 0.4, 4.2)
     hp = V(x - s * 0.5, y - 1.7, 16.4)
@@ -1981,7 +2000,7 @@ def build_horns():
         x, y = s * 29.5, 31.5
         # róg wyrasta pionowo z głębi bloku (cięcie 3 jednostki pod wierzchem), dookoła kamienny kołnierz i śnieg
         blk((x, y, FLOOR + 1.6), (9.0, 9.0, 3.2), 'kamien_ciemny', snow=0.7, taper=0.96)
-        cyl((x, y), 5.0, FLOOR + 3.0, FLOOR + 4.3, sides=9, mat=lambda fi, n, c: 'snieg' if n.z > 0.7 else 'kamien_jasny', rot=0.2, r1=4.75)
+        cyl((x, y), 4.15, FLOOR + 3.0, FLOOR + 4.3, sides=9, mat=lambda fi, n, c: 'snieg' if n.z > 0.7 else 'kamien_jasny', rot=0.2, r1=3.95)      # cały w wierzchu bloku (połowa boku 4,32)
         path = [bezier(V(x - s * 0.9, y, FLOOR + 1.0), V(x + s * 4.5, y + 1, FLOOR + 21), V(x + s * 25, y + 1, FLOOR + 60), V(x - s * 15, y - 2, FLOOR + 68), t / 11) for t in range(12)]
         rad = [(3.2 - 0.24 * t) * (1.0 if t % 2 else 1.12) for t in range(cut)]
         rad[0] = 3.2
@@ -1989,7 +2008,7 @@ def build_horns():
         MODEL.add(v, f, lambda fi, n, c: 'snieg' if n.z > 0.68 else ('zebro_ciemne' if n.z < -0.4 else 'zebro'))
         rr = random.Random(300 + s)
         rings = [[V(x + s * o + r * math.cos(TAU * k / 9 + 0.2), y + r * math.sin(TAU * k / 9 + 0.2), FLOOR + z + rr.uniform(0, dz)) for k in range(9)]
-                 for r, z, dz, o in ((4.65, 4.25, 0.0, 0.0), (4.15, 4.5, 0.35, 0.1), (2.5, 5.0, 0.7, 0.3))]
+                 for r, z, dz, o in ((3.85, 4.25, 0.0, 0.0), (3.55, 4.5, 0.3, 0.05), (2.5, 4.95, 0.6, 0.3))]
         MODEL.add(*loft(rings), 'snieg')
         for t in range(1, cut - 1, 2):
             spike(path[t] + V(s * rad[t] * 0.8, 0, 0), V(s, 0, 0.5), 3.0, 0.6, 'zebro')
