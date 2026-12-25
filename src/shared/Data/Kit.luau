@@ -166,15 +166,15 @@ local function housePaint(
 		okiennice = shutters,
 		strzecha = thatch,
 		kalenica = thatchRidge,
-		rosliny = "#5E6241",
+		rosliny = "#5C5A3E",
 	}) :: { [string]: string }
 end
 local HOUSE_PAINTS: { { [string]: string } } = {
-	table.freeze({ rosliny = "#5E6241" }) :: { [string]: string },
-	housePaint("#C4A08A", "#9F826E", "#3F4650", "#2B3038", "#4A5A3C", "#6F6250", "#463D31"), -- faded rose, slate, moss
-	housePaint("#A9AD93", "#888C75", "#5C3E36", "#432D27", "#6E4A2E", "#97835F", "#5E503B"), -- sage, red-brown, oak
-	housePaint("#DDD5C2", "#B4AD9C", "#4B3A35", "#362A26", "#6B3533", "#7C6A52", "#4E4334"), -- lime white, umber, wine
-	housePaint("#A3ABB0", "#82898E", "#54433B", "#3C302A", "#2F4652", "#655C50", "#403930"), -- cool grey, clay, teal
+	table.freeze({ rosliny = "#5C5A3E" }) :: { [string]: string },
+	housePaint("#C4A08A", "#9F826E", "#3F4650", "#2B3038", "#5A6E45", "#77736A", "#4C4943"), -- faded rose, slate, moss
+	housePaint("#A9AD93", "#888C75", "#5C3E36", "#432D27", "#3F5A73", "#A08A5C", "#66573D"), -- sage, red-brown, blue
+	housePaint("#DDD5C2", "#B4AD9C", "#4B3A35", "#362A26", "#7A3A35", "#5E4F3C", "#3C3226"), -- lime white, umber, wine
+	housePaint("#A3ABB0", "#82898E", "#54433B", "#3C302A", "#8C7340", "#6E675C", "#45403A"), -- cool grey, clay, mustard
 }
 
 local function blenderHouse(spec: BlenderHouse): Variant
