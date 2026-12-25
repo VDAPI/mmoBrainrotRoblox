@@ -218,7 +218,7 @@ local function rimewilds(): LandGenRing.Gen
 		{ nameKey = "zone.rimewilds.camp", rect = { 220, -130, 480, 100 } },
 		{ nameKey = "area.frostpeak_slopes", rect = { -560, -930, 640, -212 } },
 		{ nameKey = "area.frostpeak_harpyrocks", rect = { -600, 124, 640, 900 } },
-		{ nameKey = "area.frostpeak_icehold", rect = { -650, -212, -106, 124 } },
+		{ nameKey = "area.frostpeak_icehold", rect = { -650, -212, -106, 78 } },
 	}, function(K)
 		local data = LandTerrain.data("rimewilds")
 		local S = data.sites
@@ -414,7 +414,7 @@ local function rimewilds(): LandGenRing.Gen
 		K.sign(156, -100, "area.frostpeak_slopes")
 		K.sign(-104, -110, "area.frostpeak_slopes")
 		K.sign(540, 90, "area.frostpeak_harpyrocks")
-		K.sign(-120, 40, "area.frostpeak_harpyrocks")
+		K.sign(-62, 57, "area.frostpeak_harpyrocks")
 		K.sign(-30, -80, "area.frostpeak_icehold")
 	end)
 end

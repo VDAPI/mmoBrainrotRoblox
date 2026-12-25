@@ -104,7 +104,7 @@ local ROADS: { AreaTypes.Road } = {
 	{
 		-- stylua: ignore
 		points = {
-			-10, 592, -56, 540, -108, 494, -196, 440, -290, 374, -330, 290, -300, 206, -226, 150, -150, 84, -86, 22, -34, 0, -18, -64,
+			-10, 592, -56, 540, -108, 494, -196, 440, -290, 374, -330, 290, -300, 206, -226, 150, -150, 112, -96, 84, -40, 20, -18, -64,
 		},
 		width = 7,
 		material = "Salt",
@@ -122,7 +122,7 @@ local YETI: AreaTypes.Area = {
 	rect = { -560, -930, 640, -212 },
 	groups = 15,
 	profile = "exp", -- S33: yeti families on the slopes
-	arrive = { x = 146, z = -240 },
+	arrive = { x = 479, z = -229 },
 	landmark = { x = SITES.yetiDen.x, z = SITES.yetiDen.z },
 	decor = "snowfield",
 }
@@ -135,7 +135,7 @@ local HARPIES: AreaTypes.Area = {
 	rect = { -600, 124, 640, 900 },
 	groups = 15,
 	profile = "loot", -- S33: nests full of fallen climbers' gear
-	arrive = { x = 520, z = 156 },
+	arrive = { x = 624, z = 150 },
 	landmark = { x = SITES.harpyQueen.x, z = SITES.harpyQueen.z },
 	decor = "harpyrocks",
 }
@@ -147,9 +147,9 @@ local HOLD: AreaTypes.Area = {
 	nameKey = "area.frostpeak_icehold",
 	lv = { 90, 95 },
 	kinds = { "frozenKnight", "peakHarpy", "iceElemental" },
-	rect = { -650, -212, -106, 124 },
+	rect = { -650, -212, -106, 78 },
 	groups = 0, -- the party record's own
-	arrive = { x = -148, z = -51 }, -- on the way up, well before the gate
+	arrive = { x = -122, z = -55 }, -- on the way up, well before the gate
 	landmark = { x = -246, z = SITES.iceHold.z },
 	decor = "icefort",
 	party = {
@@ -174,7 +174,7 @@ do
 		local n = math.ceil(math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2) / 40)
 		for k = 0, n - 1 do
 			local x, z = ax + (bx - ax) * k / n, az + (bz - az) * k / n
-			if x > -85 then -- (the way up beyond is the hold's own ground, its arrival on it)
+			if x > -65 then -- (the way up beyond is the hold's own ground, its arrival on it)
 				table.insert(PEACE, { x = math.floor(x + 0.5), z = math.floor(z + 0.5), r = 60 })
 			end
 		end
