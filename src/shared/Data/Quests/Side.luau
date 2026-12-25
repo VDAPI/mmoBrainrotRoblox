@@ -2222,7 +2222,7 @@ side({
 	requires = { "side_fp_watchNight" },
 	objectives = {
 		use({ "fp_watch_gate" }, "quest.use.spurs", 3, "candles"),
-		kill(6, "iceElemental", "frostpeak_icewatch"),
+		kill(6, "iceWraith", "frostpeak_icewatch"),
 	},
 	final = true,
 	barks = { accept = 1, near = 1, half = 1, done = 1 },

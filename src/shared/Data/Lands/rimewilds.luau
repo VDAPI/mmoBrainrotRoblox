@@ -161,7 +161,7 @@ local HOLD: AreaTypes.Area = {
 			{ x = -389, z = -48, r = 36, groups = 3 },
 			{ x = -473, z = -48, r = 34, groups = 3 },
 		},
-		elite = { kind = "frozenKnight", x = -555, z = -48, floor = FORT_Y + 7 },
+		elite = { kind = "iceWraith", x = -555, z = -48, floor = FORT_Y + 7 },
 	},
 }
 

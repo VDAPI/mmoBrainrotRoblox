@@ -398,8 +398,8 @@ local data: Types.MapAreas = {
 			id = "frostpeak_icewatch",
 			nameKey = "area.frostpeak_icewatch",
 			lv = { 85, 100 }, -- S94: to 100 (a second hunting ground on 96-100)
-			kinds = { "frozenKnight", "dragonspawn", "iceElemental" },
-			mix = { frozenKnight = 0.45, dragonspawn = 0.4, iceElemental = 0.15 },
+			kinds = { "frozenKnight", "dragonspawn", "iceWraith" },
+			mix = { frozenKnight = 0.4, dragonspawn = 0.35, iceWraith = 0.25 },
 			-- the east and the south-east: the temple's terraces, the ground round Hrimvald's barrow, the fortress
 			rect = { 420, -300, 992, 992 },
 			inward = true,
