@@ -205,7 +205,8 @@ type MonsterState = {
 	combatUntil: number, -- the stance stays this long after the last blow given or taken
 	lastYaw: number?,
 	yawRate: number,
-	renderSpeed: number?, -- (a quadruped with pinned feet) it is posed as each frame renders, at this speed
+	renderSpeed: number?, -- (a quadruped with pinned feet) it is posed as this frame renders, at this speed
+	renderSpent: number, -- ...and over these seconds
 	beatWait: number?, -- 2026-12-24 (lagi): s since its last pose while it moves on a slower beat (beatOf)
 	quadShown: string?, -- (Studio) the gait and action last put on a quadruped's look
 	quadYaw: number?, -- (Studio) the root's heading its pose was last put on the look for
@@ -629,6 +630,7 @@ local function track(model: Instance)
 		lastYaw = nil,
 		yawRate = 0,
 		renderSpeed = nil,
+		renderSpent = 0,
 		quadShown = nil,
 		quadYaw = nil,
 	}
@@ -1024,14 +1026,14 @@ end
 -- (a quadruped with pinned feet; a real spawn's chase, 2026-11-01) posed as the frame renders, by where its look then
 -- stands: posed before the simulation, its feet were pinned by the root as the last frame left it, which this frame's
 -- then moved on under them (a frame's travel of slide at a run, more as the server turns it).
-local function renderStep(dt: number)
+-- 2026-12-24 (lagi): on the beat of `beatOf` too, over the seconds it covers.
+local function renderStep(_dt: number)
 	local now = Clock.now()
-	local frame = Clock.dt(dt)
 	for model, s in monsters do
 		local speed = s.renderSpeed
 		local rig = s.biped
 		if speed and rig and rig.kind == "quad" and model.Parent and s.root.Parent and not held(s, now) then
-			bipedStep(s, rig, now, frame, speed)
+			bipedStep(s, rig, now, s.renderSpent, speed)
 		end
 	end
 end
@@ -1164,15 +1166,13 @@ local function step(dt: number)
 		s.cycle = Gait.advance(s.cycle, frame, speed, s.scale)
 		local rig = s.biped
 		if rig then
-			if rig.kind == "quad" and rig.motion.style.pinFeet then
+			local spent = beatOf(s, now, speed, frame, eye, eyeLook)
+			s.renderSpeed = nil
+			if spent and rig.kind == "quad" and rig.motion.style.pinFeet then
 				-- (posed as the frame renders: renderStep)
-				s.renderSpeed = speed
-			else
-				s.renderSpeed = nil
-				local spent = beatOf(s, now, speed, frame, eye, eyeLook)
-				if spent then
-					bipedStep(s, rig, now, spent, speed)
-				end
+				s.renderSpeed, s.renderSpent = speed, spent
+			elseif spent then
+				bipedStep(s, rig, now, spent, speed)
 			end
 			continue
 		end
