@@ -16,7 +16,7 @@ from paint import FRAME  # noqa: E402
 K = 2  # drawn at twice the size
 FONTS = "art/zespol/hud/_kit/fonts/"
 ART = json.load(open("/tmp/wm/uiart.json")) if os.path.exists("/tmp/wm/uiart.json") else {}
-BAND = {"grey": "#C9C6BE", "green": "#86DB74", "white": "#F4EBD2", "yellow": "#F2C24E", "red": "#EE6A55"}
+BAND = {"grey": "#9A978F", "green": "#86DB74", "white": "#F4EBD2", "yellow": "#F2C24E", "red": "#EE6A55"}
 INK, PAPER = (30, 22, 16), (250, 240, 214)
 
 
@@ -106,7 +106,7 @@ def view(painting, scale_img, result, extra):
         veil = Image.new("RGBA", im.size, (0, 0, 0, 0))
         d = ImageDraw.Draw(veil)
         for m in result["shown"]:
-            if m["kind"] == "area":
+            if m["kind"] == "area" and m.get("good"):  # only the grounds made for the character are tinted
                 x0, y0 = at(m["rect"][0], m["rect"][1])
                 x1, y1 = at(m["rect"][2], m["rect"][3])
                 i = 5
@@ -159,7 +159,9 @@ def view(painting, scale_img, result, extra):
         if sub:
             ss = max(13, int(size * 0.66))
             y = l["y"] - ss * 0.55
-            text(d, l["x"], l["y"] + size * 0.55, sub, ss, hexa(BAND[m["band"]]) if m.get("band") else colour, True, 1.8)
+            text(d, l["x"], l["y"] + (0 if l.get("short") else size * 0.55), sub, ss, hexa(BAND[m["band"]]) if m.get("band") else colour, True, 1.8)
+        if l.get("short"):
+            continue
         text(d, l["x"], y, name, size, colour, kind != "sub", 2.6 if kind in ("land", "city") else 1.9)
     if "you" in extra:
         x, y = at(*extra["you"])
@@ -168,6 +170,7 @@ def view(painting, scale_img, result, extra):
         d.polygon([((x + a) * K, (y + b) * K) for a, b in p], fill=(255, 255, 255, 255))
     if "quest" in extra:
         x, y = at(*extra["quest"])
+        x, y = min(max(x, 24), W - 24), min(max(y, 28), H - 24)  # past the view: held at its edge
         plate(im, d, x, y - 4, 34, "round", "#FFC83D", "mapa/map_quest")
     return im.convert("RGB")
 

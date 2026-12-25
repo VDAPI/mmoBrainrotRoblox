@@ -37,7 +37,7 @@ PAINT = {
                   low="#5E7A48", peak="#7D8084", cap="#DDE3E8", tree=("#3F6238", "#547A40", "#6B8C48")),
     "dusk": dict(grass="#4B6452", leaf="#34503F", ground="#5E5E4C", mud="#454E42", rock="#656C70", sand="#8C866C",
                  low="#2F4A3E", peak="#5C6570", cap="#C2CEDA", tree=("#22392F", "#2D4A3A", "#3B5945")),
-    "ash": dict(grass="#8D7A5C", leaf="#6F6148", ground="#9C8264", mud="#6B5A4B", rock="#6C5F5A", sand="#BC9C6C",
+    "ash": dict(grass="#8D7A5C", leaf="#6F6148", ground="#9C8264", mud="#6B5A4B", rock="#6C5F5A", sand="#A98C68",
                 low="#77614F", peak="#5A4C4B", cap="#83706A", tree=("#3E332E", "#54433A", "#6A5444")),
     "frost": dict(grass="#9FB4C6", leaf="#8AA3B6", ground="#A9B3BA", mud="#8E9BA5", rock="#808E9C", sand="#BFC8CC",
                   low="#A9BBC8", peak="#75859A", cap="#E2EAF1", tree=("#38545A", "#4B6A70", "#6D8A90")),
@@ -363,7 +363,7 @@ class Painter:
                 qx, qz = np.abs(X - cx) - hx, np.abs(Z - cz) - hz
                 out = np.hypot(np.maximum(qx, 0), np.maximum(qz, 0)) + np.minimum(np.maximum(qx, qz), 0)
                 d = np.minimum(d, out)
-            w[name] = np.exp(-np.clip(d + 200, 0, 4000) / 70)
+            w[name] = np.exp(-np.clip(d + 200, 0, 4000) / 120)
         t = sum(w.values()) + 1e-20
         self.w = {k: (v / t).astype(np.float32) for k, v in w.items()}
 
@@ -398,7 +398,7 @@ class Painter:
         wall = blur(smooth(-62, -22, np.maximum(ragged, self.rim + 26)), 10, s)
         self.wall = wall * self.open
         # in the green lands the edge is only a little darker than the meadow, or it would draw the land's square
-        wall = wall * (1 - 0.7 * np.clip(self.w["green"] + self.w["coast"], 0, 1))
+        wall = wall * (0.55 - 0.25 * np.clip(self.w["green"] + self.w["coast"], 0, 1))
         k = np.maximum(wall, smooth(-6, 40, self.D) * ~self.open)[..., None]
         low, peak, cap = self.mix("low"), self.mix("peak"), self.mix("cap")
         p = self.peak + 0.10 * noise(self.X, self.Z, 60, 77, 3)
@@ -513,7 +513,7 @@ class Painter:
         shadow = np.zeros((self.H, self.W), np.uint8)
         items = []
         for r in self.things["roofs"]:
-            if r["tag"] in ("field", "ground", "outside", "retaining", "slope", "worldBossArena") or r.get("id") in self.drawn or leafy(r):
+            if r["tag"] in ("field", "ground", "outside", "retaining", "slope", "worldBossArena", "shrine") or r.get("id") in self.drawn or leafy(r):
                 continue
             p = self.px(r["pts"])
             hull = cv2.convexHull(p)
@@ -539,6 +539,18 @@ class Painter:
             c = np.clip(c * 1.15 + 0.10 + 0.05 * (lum < 0.3), 0, 1)
             q = np.round(hull * 16).astype(np.int32)
             cv2.fillConvexPoly(col, q, tuple(float(v) for v in c), cv2.LINE_AA, 4)
+            box = cv2.minAreaRect(hull)
+            if r["h"] > 7 and min(box[1]) * s > 8 and max(box[1]) * s < 60 and cv2.contourArea(hull) > 0.85 * box[1][0] * box[1][1]:
+                p = cv2.boxPoints(box)  # a gable: a ridge along the roof, its north-west side in the light
+                if np.hypot(*(p[1] - p[0])) < np.hypot(*(p[2] - p[1])):
+                    p = np.roll(p, -1, 0)
+                e0, e1 = (p[1] + p[2]) / 2, (p[3] + p[0]) / 2
+                one, two = np.float32([p[0], p[1], e0, e1]), np.float32([p[2], p[3], e1, e0])
+                lit = one if one.mean(0).sum() < two.mean(0).sum() else two
+                cv2.fillConvexPoly(col, np.round(lit * 16).astype(np.int32), tuple(float(v) for v in np.clip(c * 1.18 + 0.03, 0, 1)), cv2.LINE_AA, 4)
+                cv2.line(col, tuple(int(v * 16) for v in e0), tuple(int(v * 16) for v in e1), tuple(float(v) for v in c * 0.55),
+                         max(1, round(1.2 / s)), cv2.LINE_AA, 4)
+            cv2.polylines(col, [q], True, tuple(float(v) for v in rgb("#2A2330") * 0.8 + c * 0.2), max(1, round(1.3 / s)), cv2.LINE_AA, 4)
         return col
 
     def models(self, col):
@@ -587,6 +599,9 @@ class Painter:
             line = cv2.GaussianBlur(smooth(4 * fine / s, 10 * fine / s, step), (0, 0), 1.1 * fine / s + 0.2)
             line = np.clip(line * 2.2, 0, min(0.9, 1.5 / s + 0.15)) * a
             out = kuwahara(out, max(1, round(5 * fine / s)))
+            tone = (out @ np.array([0.3, 0.59, 0.11], np.float32))[..., None] + 1e-3
+            step = tone * 7  # a few flat tones, as laid with a brush
+            out = out * (0.35 + 0.65 * (np.floor(step) + smooth(0.35, 0.65, step - np.floor(step)) + 0.35) / 7 / tone)
             size = (x1 - x0, y1 - y0)
             out[a > 0] *= (1 - 0.42 * shadow[a > 0])[:, None]
             out = 0.05 + out * 1.18
@@ -599,6 +614,10 @@ class Painter:
                 C = cv2.resize(out * a[..., None], size, interpolation=cv2.INTER_AREA)
                 L = cv2.resize(line, size, interpolation=cv2.INTER_AREA)[..., None]
                 a = a * solid
+                mass = (solid > 0.6).astype(np.uint8)  # and the pen round all that stands
+                ring = cv2.morphologyEx(mass, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)).astype(np.float32)
+                ring = np.clip(blur(ring, 0.5, s / fine) * 1.6, 0, 0.85) * min(1, 1.6 / s)
+                L = np.maximum(L, cv2.resize(ring, size, interpolation=cv2.INTER_AREA)[..., None])
             if self.far:  # from afar a place is a faint touch of paint
                 a, L, C = a * 0.45, L * 0.45, C * 0.45
             A = cv2.resize(a, size, interpolation=cv2.INTER_AREA)[..., None]
@@ -689,6 +708,10 @@ class Painter:
         names = list(PAINT)
         W = np.stack([self.w[c] for c in names], -1)
         paint = {c: [rgb(h) for h in PAINT[c]["tree"]] for c in names}
+        way = np.zeros((self.H, self.W), np.uint8)  # no tree stands on a road
+        for r in self.things["roads"]:
+            if r["kind"] != "tunnel":
+                cv2.polylines(way, [np.round(self.px(r["pts"])).astype(np.int32)], False, 255, max(1, round((r["w"] + 9) / s)))
         shade = np.zeros((self.H, self.W), np.uint8)
         spots = []
         for x, z, kind, extra in T:
@@ -699,7 +722,7 @@ class Painter:
             c = names[int(np.argmax(W[j, i]))]
             pine = "ine" in kind or kind == "any" and rng.random() < {"green": .25, "dusk": .8, "ash": .1, "frost": 1, "coast": .5}[c]
             bare = kind in ("dead", "duskDead", "charredStump", "burntTree", "frozenDead", "blackDead", "deadPalm", "iceSpike") or (kind == "any" and c == "ash")
-            if kind == "charredStump":
+            if kind == "charredStump" or way[j, i]:
                 continue
             r = (13 if kind == "giantOak" else 5 if kind == "bush" else 9.5) * (0.8 + 0.45 * rng.random()) / s
             pz -= lift[j, i]
@@ -715,18 +738,22 @@ class Painter:
         def disc(x, y, r, c):
             cv2.circle(col, (int(x * 16), int(y * 16)), int(r * 16), tuple(float(v) for v in np.clip(c, 0, 1)), -1, cv2.LINE_AA, 4)
 
-        pen = rgb("#262A2C")
+        pen = rgb("#22301F")  # a dark green pen, lighter than the mountains'
+        rim = 1.0 + 0.6 / max(9.5 / s, 1)
         for x, y, r, c, pine, bare, q in spots:
             dark, mid, lit = paint[c]
             if pine:
                 poly([(x - r * .98, y + r * .12), (x + r * .98, y + r * .12), (x, y - r * 2.62)], pen)
             elif not bare:
-                disc(x, y - r * .6, r * 1.04, pen)
+                disc(x, y - r * .6, r * .86 * rim + 0.4, pen)
             v = 0.9 + 0.22 * q
             if bare:
-                cv2.line(col, (int(x * 16), int(y * 16)), (int((x + (q - .5) * r) * 16), int((y - r * 1.5) * 16)),
-                         tuple(float(k) for k in dark), max(1, round(3 / s)), cv2.LINE_AA, 4)
-                disc(x, y - r * .9, r * .45, mid * v)
+                tip = x + (q - .5) * r * .5  # a bare trunk with two boughs
+                for wide, c2 in ((4.4, rgb("#2A2330")), (2.2, rgb("#8A7A66") if c != "ash" else rgb("#5B4A40"))):
+                    for a, b in (((x, y), (tip, y - r * 1.7)), ((x + (tip - x) * .45, y - r * .75), (x - r * .6, y - r * 1.35)),
+                                 ((x + (tip - x) * .6, y - r), (x + r * .6, y - r * 1.55))):
+                        cv2.line(col, (int(a[0] * 16), int(a[1] * 16)), (int(b[0] * 16), int(b[1] * 16)),
+                                 tuple(float(k) for k in c2), max(1, round(wide / s)), cv2.LINE_AA, 4)
             elif pine:
                 for k, (w, b, t) in enumerate(((.8, 0, 1.3), (.62, .7, 1.9), (.4, 1.35, 2.4))):
                     poly([(x - r * w, y - r * b), (x + r * w, y - r * b), (x, y - r * t)], dark * v)

@@ -25,6 +25,7 @@ local UiArt = require("./UiArt")
 local WorldBoss = require("./WorldBoss")
 local WorldModels = require("./WorldModels")
 local WorldMapView = require("./WorldMapView")
+local WorldWays = require("../Data/WorldWays")
 
 local WorldAtlas = {}
 
@@ -68,7 +69,7 @@ WorldAtlas.TIERS = table.freeze({ 0, 0.17, 0.62 })
 WorldAtlas.ICON = table.freeze({ 40, 32, 32 }) -- icon plate per tier, screen pixels
 WorldAtlas.GAP = 3 -- screen pixels kept free round every icon and name
 WorldAtlas.EDGE = 8 -- and along the view's edge
-WorldAtlas.ROOM = 46000 -- square screen pixels per name: a phone shows fewer places at once than a PC
+WorldAtlas.ROOM = 32000 -- square screen pixels per name: a phone shows fewer places at once than a PC
 
 local WEIGHT: { [Kind]: number } = table.freeze({
 	city = 100,
@@ -258,10 +259,15 @@ local function collect(): { Mark }
 			mark.lv = if boss then { boss.level, boss.level } else nil
 		end
 	end
+	local tunnels: { [string]: boolean } = {}
+	for _, way in WorldWays do
+		tunnels[way.id] = way.tunnel == true
+	end
 	for _, pass in WorldMapView.passes() do
 		local mark = add("pass", pass.id, pass.from, pass.x, pass.z, `way.{pass.id}.name`, 2)
 		if mark then
-			mark.lv, mark.art, mark.category = { pass.level, pass.level }, "hudicons/guide", "pass"
+			mark.lv, mark.category = { pass.level, pass.level }, "pass"
+			mark.art = if tunnels[pass.id] then "mapa/map_cave" else "hudicons/guide"
 			mark.named = false
 		end
 	end
@@ -295,7 +301,7 @@ export type View = {
 	width: ((text: string, size: number) -> number)?, -- width of a line of text
 	level: number?, -- the character's: hunting grounds made for it come first
 }
-export type Label = { x: number, y: number, w: number, h: number, size: number, sub: string? } -- centre, screen pixels
+export type Label = { x: number, y: number, w: number, h: number, size: number, sub: string?, short: boolean? } -- centre, screen pixels
 export type Shown = {
 	mark: Mark,
 	x: number, -- the icon's centre on screen (the true place)
@@ -373,7 +379,7 @@ local function iconSize(mark: Mark, tier: number): number?
 end
 
 -- Where a place's icon may stand when its true point is taken: one step round it, then two (icon sizes).
-local STEPS = table.freeze({ 0, 1, 1.7 })
+local STEPS = table.freeze({ 0, 0.5, 0.9 })
 local AROUND = 8
 
 -- The marks a view shows, with their names placed: the heavier first, no icon or name over another. A place keeps its
@@ -392,6 +398,8 @@ function WorldAtlas.layout(
 	local function rank(mark: Mark): number
 		if tier >= 2 and mark.kind == "land" then
 			return WEIGHT.pass - 1
+		elseif mark.kind == "boss" or mark.kind == "worldboss" then
+			return mark.weight -- first of a land's places: its level shows nowhere else
 		elseif mark.kind == "area" and view.level and mark.lv and AreaAdvice.fits(mark.lv, view.level) then
 			return mark.weight + 5
 		end
@@ -435,7 +443,7 @@ function WorldAtlas.layout(
 			local name, sub = nameOf(mark)
 			local text = textSize(mark, tier)
 			if mark.kind == "land" and view.scale < 0.09 then
-				text = math.floor(text * 0.8) -- the whole world in view: the lands are small, so are their names
+				text = math.floor(text * (if view.scale < 0.05 then 0.62 else 0.74)) -- the whole world in view: the lands are small, so are their names
 			end
 			local subSize = math.max(13, math.floor(text * 0.66))
 			w, h = widthOf(name, text), text * 1.1
@@ -465,6 +473,15 @@ function WorldAtlas.layout(
 			for _, spot in GROUND_SPOTS do
 				local lx, ly = (x0 + x1) / 2 + spot[1] * (x1 - x0) / 2, (y0 + y1) / 2 + spot[2] * (y1 - y0 - h) / 2
 				table.insert(spots, { lx, ly })
+			end
+			-- and at last anywhere in it: a land that fills the view is never without its name
+			for row = -4, 4 do
+				for column = -4, 4 do
+					table.insert(spots, {
+						(x0 + x1) / 2 + column / 4 * math.max(x1 - x0 - w, 0) / 2,
+						(y0 + y1) / 2 + row / 4 * math.max(y1 - y0 - h, 0) / 2,
+					})
+				end
 			end
 			for _, spot in spots do
 				local box = boxAt(spot[1], spot[2], w, h)
@@ -510,17 +527,12 @@ function WorldAtlas.layout(
 						continue -- cut by the view's edge: a name beside it would hang in the air
 					end
 					local r = size / 2 + WorldAtlas.GAP
-					local q = r * 0.7
 					for _, spot in
 						{
 							{ ix, iy + r + h / 2 },
 							{ ix, iy - r - h / 2 },
-							{ ix + r + 3 + w / 2, iy },
-							{ ix - r - 3 - w / 2, iy },
-							{ ix + q + w / 2, iy + q + h / 2 },
-							{ ix - q - w / 2, iy + q + h / 2 },
-							{ ix + q + w / 2, iy - q - h / 2 },
-							{ ix - q - w / 2, iy - q - h / 2 },
+							{ ix + r + 6 + w / 2, iy },
+							{ ix - r - 6 - w / 2, iy },
 						}
 					do
 						local box = boxAt(spot[1], spot[2], w, h)
@@ -536,6 +548,15 @@ function WorldAtlas.layout(
 			end
 		end
 		place(label)
+		if not placed and label then
+			if label.sub and (mark.kind == "boss" or mark.kind == "worldboss") then
+				-- a boss without room for its name keeps its level: nothing else tells how hard it is
+				local text = math.max(13, math.floor(label.size * 0.66))
+				w, h = widthOf(label.sub, text), text * 1.15
+				label.w, label.h, label.short = w, h, true
+				place(label)
+			end
+		end
 		if not placed and label then
 			place(nil) -- no room for the name: the icon alone still says that something is here
 		end
