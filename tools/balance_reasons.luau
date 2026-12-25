@@ -323,6 +323,7 @@ local M = {
 		["Data/MonsterStyles/Mammoth"] = "wygląd",
 		["Data/MonsterStyles/RotEnt"] = "wygląd",
 		["Data/MonsterStyles/Salamander"] = "wygląd",
+		["Data/MonsterStyles/Scarab"] = "wygląd",
 		["Data/MonsterStyles/Stag"] = "wygląd",
 		["Data/MonsterStyles/Toad"] = "wygląd",
 		["Data/MonsterStyles/Wyvern"] = "wygląd",

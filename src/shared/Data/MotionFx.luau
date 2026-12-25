@@ -308,6 +308,21 @@ local CRAB: { [string]: { Fx } } = {
 	deathCurl = { fx("dust", "body", "F0.8", nil, { size = 0.6 }) },
 }
 
+-- The tomb scarab (2026-12-25, Data/MonsterStyles/Scarab): sand wherever its weight lands.
+local SCARAB: { [string]: { Fx } } = {
+	horn = { fx("dust", "front", "W", nil, { size = 0.5 }) },
+	heavy = { fx("dust", "front", "W", nil, { size = 0.8 }) },
+	slam = { fx("slam", "front", "W", nil, { size = 0.9 }), fx("dust", "body", "W", nil, { size = 1 }) },
+	crush = { fx("slam", "front", "W", nil, { size = 1.1 }), fx("dust", "body", "W", nil, { size = 1.2 }) },
+	pounce = { fx("dust", "feet", "W") },
+	fling = { fx("dust", "front", "W", nil, { size = 0.6 }) },
+	alert = { fx("dust", "feet", "W", nil, { size = 0.5 }) },
+	spawn = { fx("dust", "feet", "S0", nil, { size = 0.8 }) },
+	summon = { fx("dust", "feet", "S0", nil, { size = 0.8 }) },
+	deathFlip = { fx("dust", "body", "F1") },
+	deathDrop = { fx("dust", "body", "F0.7") },
+}
+
 -- The salamander's fire breath, the basilisk's venom.
 local LIZARD: { [string]: { Fx } } = {
 	breath = {
@@ -593,6 +608,7 @@ MotionFx.STYLES = table.freeze({
 	spider = freezeAll(SPIDER),
 	scorpion = freezeAll(SCORPION),
 	crab = freezeAll(CRAB),
+	scarab = freezeAll(SCARAB),
 	lizard = freezeAll(LIZARD),
 	serpent = freezeAll(SERPENT),
 	crow = freezeAll(CROW),
