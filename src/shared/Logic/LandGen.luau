@@ -20,6 +20,7 @@
 local FarmBuild = require("./FarmBuild")
 local LandCrows = require("./LandCrows")
 local LandDress = require("./LandDress")
+local LandFlora = require("./LandFlora")
 local LandGenCanyon = require("./LandGenCanyon")
 local LandGenEmberlands = require("./LandGenEmberlands")
 local LandGenOldwood = require("./LandGenOldwood")
@@ -491,6 +492,7 @@ local function millvale(): Gen
 	-- trees ------------------------------------------------------------------------------------------------------
 	local half = math.max(L.hx, L.hz)
 	local seamZ = -L.hz
+	local off = LandFlora.keepOff("millvale")
 	local function clearOf(x: number, z: number, extra: number): boolean
 		if z < seamZ + 70 then
 			return false -- the seam with the city: its cuttings, the river's ravine and the bank stay bare
@@ -506,7 +508,7 @@ local function millvale(): Gen
 				return false
 			end
 		end
-		return true
+		return off == nil or off(x, z, 0)
 	end
 	local floraGround: Flora.Ground = {
 		height = ground,
@@ -533,6 +535,7 @@ local function millvale(): Gen
 	for _, b in tiles do
 		table.insert(out, b :: any)
 	end
+	LandFlora.plant(K, "millvale", trees, clearOf)
 
 	local parts = 0
 	for _, b in out do

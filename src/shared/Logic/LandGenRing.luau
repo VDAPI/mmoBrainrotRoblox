@@ -17,6 +17,7 @@ local FarmBuild = require("./FarmBuild")
 local GroundProps = require("./MeadowsGen/GroundProps")
 local Farmland = require("./Farmland")
 local Flora = require("./WorldGen/Flora")
+local LandFlora = require("./LandFlora")
 local LandKit = require("./LandKit")
 local LandTerrain = require("./LandTerrain")
 local Palette = require("./TownGen/Palette")
@@ -106,6 +107,7 @@ local function generate(id: string, zones: { Zone }, extra: (K: LandKit.Kit) -> 
 			table.insert(cityEdges, { if seam.axis == "x" then 1 else 2, line, seam.inward })
 		end
 	end
+	local off = LandFlora.keepOff(id) -- (the lands round the city: no trunk on a monster group's place)
 	local function clearOf(x: number, z: number, extra2: number): boolean
 		if math.abs(x) > L.hx - 4 or math.abs(z) > L.hz - 4 then
 			return false
@@ -127,7 +129,7 @@ local function generate(id: string, zones: { Zone }, extra: (K: LandKit.Kit) -> 
 				return false
 			end
 		end
-		return true
+		return off == nil or off(x, z, 0)
 	end
 	local floraGround: Flora.Ground = {
 		height = ground,
@@ -154,6 +156,7 @@ local function generate(id: string, zones: { Zone }, extra: (K: LandKit.Kit) -> 
 	for _, b in tiles do
 		table.insert(out, b :: any)
 	end
+	LandFlora.plant(K, id, trees, clearOf)
 
 	local parts = 0
 	for _, b in out do

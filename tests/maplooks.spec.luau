@@ -152,11 +152,13 @@ describe("Map terrain colours", function()
 		end
 	end)
 
-	it("tints the city's LeafyGrass lawns like the grass and keeps the defaults elsewhere", function()
+	it("tints the city's LeafyGrass lawns like the grass and gives the Meadows a second meadow green", function()
 		local city = MapLooks.terrainColorsOf("city")
 		expect(city.LeafyGrass).toBe(MapLooks.TERRAIN_COLORS.Grass)
 		local meadows = MapLooks.terrainColorsOf("meadows")
-		expect(meadows.LeafyGrass).toBe(MapLooks.TERRAIN_COLORS.LeafyGrass)
+		-- 2026-12-25 (laki-wyglad): the near-black default read as dirt stains on the open grass
+		expect(meadows.LeafyGrass).toBe("#4E6B34")
+		expect(meadows.LeafyGrass ~= MapLooks.TERRAIN_COLORS.LeafyGrass).toBe(true)
 		expect(meadows.Grass).toBe(MapLooks.TERRAIN_COLORS.Grass)
 	end)
 end)

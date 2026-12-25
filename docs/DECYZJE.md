@@ -9281,3 +9281,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`canyon_hamlet`, Zbójecki Kanion, poziom 11), Osada Drwali (`lumber_hamlet`, Niedźwiedzi Jar, 24), Żarowy Karawanseraj (`ember_caravanserai`, Szlak Popiołu, 62), Obóz Łowców (`hunters_camp`, Zbocza Yeti, 72). Stoi tam tylko wóz
   z zestawu posterunku, bo osady mają własną zabudowę. Mieszkańcy na razie tylko rozmawiają (bez sklepów i zadań).
 - 2026-12-25 (EXP zadań wozu): nadal 12 % poziomu, ale zawsze poniżej 5 % budżetu zadań pobocznych pasma (`BAND_SHARE`). Obcina to tylko dwa nowe zadania (poziom 11 i 62), dawne płacą tyle samo.
+
+- 2026-12-25 (łąki wokół miasta, wygląd): ciemne plamy ziemi na Owczych Pastwiskach, w Dolinie Młyńskiej, na Podgórzu i w Zbójeckim Kanionie to teraz dwa odcienie łąki (LeafyGrass Łąk `#4E6B34`, zmienia też resztę mapy Łąk); goła ziemia tylko przy drogach, obozach, wodzie i w żlebach. Ściany kanionu i krawędzi mają warstwy skał (`@strata`).
+- Zieleń nowych krain jest w `Data/LandGreens` + `Logic/LandFlora` (zagajniki 5-11 drzew, stare samotne drzewa, wierzby i trzciny, sosny na skałach), z dala od potworów, dróg, NPC i miejsc zadań (`tests/landflora.spec`), najwyżej +15 % części na krainę. Kwiaty polne rysuje klient (DecorController). Układ, poziomy i miejsca potworów bez zmian.
