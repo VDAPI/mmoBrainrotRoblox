@@ -25,7 +25,7 @@
 --     helmets and broken hammers as an offering, shimmering air before the gate,
 --   S104 (story chapter III): the posts of the chained captives by the cave's quest anchors (Data/Areas/Caves
 --     ashen_cave questAnchors: the Smelter, the Armoury, the Heart, under the cage of chains that the story calls the
---     Chains of Winter): an iron post with two hoops, a chain hanging to the floor and a wooden bowl; detail only,
+--     Chains of Winter): a squat iron bollard, a chain hanging to the floor and a wooden bowl; detail only,
 --     built last so nothing above moves. Pure.
 
 local CavePlan = require("../CavePlan")
@@ -828,12 +828,13 @@ local function captivePosts(env: Env, out: { Build })
 		local bp = b.bp
 		local y = Kit.gy(env, b, 0, 0)
 		local free = { col = false }
-		bp:box(0.6, 5, 0.6, 0, y + 2.5, 0, o(IRON, "detail", free))
-		for _, h in { 3.6, 1.4 } do
-			bp:add("cyl", 0.25, 1.1, 1.1, 0, y + h, 0, 0, 0, 90, o(IRON, "detail", free))
+		-- a squat bollard with a broad head and foot, its chain slack over the floor (R09: a thin post read as a cross)
+		bp:box(1.3, 3.2, 1.3, 0, y + 1.6, 0, o(IRON, "detail", free))
+		for _, h in { 3.2, 0.4 } do
+			bp:add("cyl", 0.8, 2.3, 2.3, 0, y + h, 0, 0, 0, 90, o(IRON, "detail", free))
 		end
-		bp:rbox(0.18, 3.4, 0.18, 0.5, y + 1.8, 0.5, 12, 0, -8, o(IRON, "fine", free))
-		bp:add("cyl", 0.35, 1.2, 1.2, -1, y + 0.18, 0.8, 0, 0, 90, o(Kit.wood, "detail", free))
+		bp:rbox(0.3, 3.6, 0.3, 1.5, y + 1.5, 0.6, 12, 0, 32, o(IRON, "fine", free))
+		bp:add("cyl", 0.35, 1.2, 1.2, -1.9, y + 0.18, 1.2, 0, 0, 90, o(Kit.wood, "detail", free))
 		table.insert(out, b)
 	end
 end
