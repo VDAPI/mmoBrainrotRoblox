@@ -15,20 +15,20 @@ pliku.
    wozie (zęby, tace jako oczy, uszy z łat). Elita ma własny krąg z ogrodzeniem z łóżek, burt, drzwi i kół, przed tronem.
 
 ## Kit / import
-- `v03.glb` (Y w górę), 31 914 trójkątów, 26 obiektów `oboz_<element>` (największy ok. 2,7 tys.) i znacznik
+- `v03.glb` (Y w górę), 31 903 trójkątów, 26 obiektów `oboz_<element>` (największy ok. 2,7 tys.) i znacznik
   `oboz_goblinow__ref`: `palisada`, `lupy_palisady`, `brama`, `czatownia`, `zloto`, `skarb`, `tron`, `baldachim`, `krag`,
   `chata_tun`, `chata_doors`, `chata_tower`, `chata_tent`, `chata_wagon`, `chata_turf`, `chata_deski`, `stragan`, `woz`, `kociol`,
   `kuchnia`, `nora`, `pulapki`, `podloga`, `graty`, `drobiazgi`, `choragwie`.
 - Ścianki, których nikt nie zobaczy (spody, wnętrza brył), usuwa `cull_hidden`.
 - Nazwa w grze bez zmian: `world_goblin_camp_01`. Nowe klucze: `farba_z`, `farba_f`, `plotno`, `plotno2`, `bloto`, `bloto2`,
   `sloma`, `mech_c`. Zniknęły: `farba_c`, `ubranie_c` (czerwienie). Aksamit jest śliwkowy, klejnot `klejnot_r` bursztynowy.
-- Początek, zwrot i wysokość podstawy jak w v02. Obrys x −61,0…60,7, y −58,8…61,2, wys. 22,2.
+- Początek, zwrot i wysokość podstawy jak w v02. Obrys x −61,0…60,7, y −57,9…61,2, wys. 22,2.
 - Gra stawia model w skali 1,5, gracz (5 st.) ma tu 3,33 j. W grze: drzwi 6,4 st., beczka 3,1, skrzynia 2,4, płot kręgu 3,7.
 
 ## Dane miejsca
 - `Data/WorldModels` (`goblin_camp`): bez zmian (skala, pady, `plaza`, `gate`, `door`, `elite`).
 - `Data/WorldModels/Dressing`: cztery ozdoby (`palisada`, `kosci`, `stol`, `drzewo`) usunięte, stały w nowym modelu; liczba
-  ozdób w `worldmodels_dressing.spec` 83 → 79.
+  ozdób w `worldmodels_dressing.spec` 83 → 79, w `worldmodels.spec` 26 → 25 siedzib.
 - Pomiar w grze: plac 25,0 (cel 24), krąg Elity 19,1 (cel 18), wejście 16, z placu do Elity 16.
 
 ## Kolizje i światła

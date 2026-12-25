@@ -764,13 +764,13 @@ def yard_floor():
         p, q = c + (a - c) * 1.03, c + (b - c) * 1.03
         face('bloto2', [(a, (p.x, p.y, -0.12), (q.x, q.y, -0.12), b)])
     # the way out to the road, laid on from the rim (its first row under the skin's)
-    rows = [(-38.6, 4.2), (-43.6, 4.4), (-48.0, 5.2), (-52.6, 4.4), (-58.5, 2.6)]
-    pts = [[Vector((u * w + rr.uniform(-0.5, 0.5), y + rr.uniform(-0.4, 0.4), z)) for u, z in ((-1.4, 0.0), (-0.85, 0.17), (0.05, 0.21), (0.87, 0.17), (1.42, 0.0))]
+    rows = [(-38.6, 4.2), (-43.6, 4.4), (-48.0, 5.2), (-55.4, 4.2), (-57.6, 3.4)]
+    pts = [[Vector((u * w + rr.uniform(-0.5, 0.5), y + rr.uniform(-0.4, 0.4), z)) for u, z in ((-1.25, -0.08), (-0.95, 0.23), (0.05, 0.27), (0.96, 0.23), (1.26, -0.08))]
            for y, w in rows]
     for v in pts[0]:
         v.z = -0.05
     for v in pts[-1]:
-        v.z = 0.0
+        v.z = -0.08
     for r0, r1 in zip(pts, pts[1:]):
         for i in range(4):
             face('bloto2' if rr.random() < 0.4 else 'bloto', [(r0[i], r1[i], r1[i + 1]), (r0[i], r1[i + 1], r0[i + 1])])
@@ -1068,7 +1068,9 @@ def gold_heap(x, y, rx, ry, h, seed, coins=30, seg=14, rows=4, rz=0.0, mats=('zl
 def loose_coins(pts, seed, spread=0.8):
     rr = random.Random(seed)
     for x, y in pts:
-        disc((x + rr.uniform(-spread, spread), y + rr.uniform(-spread, spread), 0.36),
+        x, y = x + rr.uniform(-spread, spread), y + rr.uniform(-spread, spread)
+        rugs = (abs(x) < 3.4 and -49 < y < -20) or (7.8 < x < 13.4 and 1 < y < 9)
+        disc((x, y, 0.38 if rugs else 0.12 if y > 36 else ground_z(x, y) + (0.1 if -58 < y < -41 else 0.05)),
              (rr.uniform(-0.15, 0.15), rr.uniform(-0.15, 0.15), 1), 0.17, 0.05, 'zloto', rr.uniform(0, 1))
 
 
@@ -2055,7 +2057,7 @@ def den():
     # the mouth: a vault of boulders, dark in its depth
     for k, (x, y, z, a, b, h) in enumerate(((-8.0, 43.2, -0.4, 4.0, 3.8, 10.6), (8.2, 43.4, -0.4, 4.0, 3.8, 10.0), (0.0, 44.8, 7.9, 8.6, 4.0, 5.4))):
         boulder('skala2' if k == 2 else 'skala', (x, y, z), (a, b, h), 930 + k)
-    hull('cien', [(x, y, z) for x in (-5.4, 5.4) for y in (47.0, 48.6) for z in (-0.2, 9.0)])
+    hull('cien', [(x, y, z) for x in (-5.4, 5.4) for y in (47.0, 48.6) for z in (-0.2, 8.2)])
     for s in (-1, 1):
         hull('skala2', [(s * 4.1, y, z) for y in (40.8, 48.0) for z in (-0.3, 8.6)] + [(s * 6.5, y, z) for y in (41.6, 48.0) for z in (-0.3, 8.6)])
     hull('skala2', [(x, y, z) for x in (-5.0, 5.0) for y in (41.4, 48.0) for z in (7.4, 9.0)])
