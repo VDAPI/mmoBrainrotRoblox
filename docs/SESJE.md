@@ -18728,3 +18728,4 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Lagi, noc 2026-12-25: poprawki po pomiarze A3
 - Rzadsze pozy dalekich czworonogów (`AnimationController`), tańsze pozy (`Logic/QuadPose`), pamięć kosztów paska umiejętności (`SkillController`, `UI/State.Version`), rzadszy materiał dalekich strojów (`ClothController`, `Config.Cloth`). Bez przeglądu w Studio; pomiar przed i po robi laptop.
+- Po A5: minimapa rysuje tylko to, co w tarczy (`Hud/Minimap`), fałszywe ostrzeżenie o braku listy postaci (`CharacterSelect`), sonda `tools/diag/ui_ab.luau`. Bez przeglądu w Studio.
