@@ -18788,3 +18788,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## 2026-12-25 postac R19: trzy rzędy wierzchowców w grze
 - `art/mounts/gear` (3 pliki), `tools/mountgear` (`kon_laki.py`, `lew_slonce.py`, `gryf_niebo.py`, bazy lwa i gryfa), `Data/Cosmetics` (zieleń Barw
   Łąk), `Logic/UiArt` (`REDRAWN`), `ui_shop_12.png`. Paczka: `garderoba/do_importu/R19-laki-slonce-niebo`. Bez Studio.
+
+## 2026-12-25 postac R20: trzy rzędy wierzchowców w grze
+- `art/mounts/gear` (3 pliki), `tools/mountgear` (`lew_wojna.py`, `gryf_dziki.py`, `warg_baza.py`, `warg_kosc.py`), `Logic/UiArt` (`REDRAWN`),
+  `ui_shop_12.png`. Paczka: `garderoba/do_importu/R20-lew-gryf-warg`. Bez Studio.

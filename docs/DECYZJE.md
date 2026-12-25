@@ -9050,3 +9050,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   importu stary rząd, bez kodu. W danych zmienia się tylko zieleń Barw Łąk (`#4E7A34` -> `#50633A`, wełna z nowej derki).
 - Ikony `<id>_b` w `ui_shop_12.png` (pola 6-8, arkusz nadal bez id). `import_ui.py` dokłada nowe klucze za ostatnim zajętym polem, czyli do
   wgranego `ui_shop_13.png`: pola 709-711 wpisane do `ui_art.json` przed importem, następne nowe ikony tak samo od 712, póki 12 nie ma id.
+
+## 2026-12-25 postac R20: Lew Wojenny, Dziki Gryf, Kościany Warg
+- Rzędy `mountskin_lion_war`, `mountskin_griffin_wild` i `mountskin_warg_bone` (każdy v2) wchodzą jak w R17-R19: te same nazwy modeli i kości, do
+  importu stary rząd, bez kodu i bez zmian w `Data/Cosmetics`.
+- Ikony `<id>_b` w `ui_shop_12.png` (pola 712-714, wpisane do `ui_art.json` przed importem; arkusz nadal bez id). Następne nowe od 715.
+- Warg ma wspólną bazę `tools/mountgear/warg_baza.py`: następne rzędy warga dziedziczą po niej.

@@ -150,6 +150,9 @@
 - **Barwy Łąk, Grzywa Słońca, Gryf Niebios (postac R19, 2026-12-25):** w kodzie, 3 modele czekają na import
   (`garderoba/do_importu/R19-laki-slonce-niebo`), do tego czasu stare. Ikony w `ui_shop_12.png` (bez id, jeszcze nie wgrywać). Nieobejrzane w
   Studio: strzemiona w galopie, kosze i zioła konia, tarcza promieni lwa, proporce gryfa, sierść pod naramiennikiem gryfa.
+- **Lew Wojenny, Dziki Gryf, Kościany Warg (postac R20, 2026-12-25):** w kodzie, 3 modele czekają na import
+  (`garderoba/do_importu/R20-lew-gryf-warg`), do tego czasu stare. Ikony w `ui_shop_12.png` (bez id, jeszcze nie wgrywać). Nieobejrzane w
+  Studio: strzemiona w galopie, czy chorągwie lwa nie migoczą z daleka (dwie strony sukna 0,022 studa od siebie), poroże gryfa, żebra warga.
 - **Nowy Smoczek (postac R15, 2026-12-24):** w kodzie, model `pet_drake` czeka na import (`R15-zwierzaki`); do tego czasu stary Smoczek bez zmian,
   bez dymka. Ikona w sklepie nadal stara. Nieobejrzane w Studio: dymek w świecie i w podglądzie, powieki, skrzydła w ciasnych miejscach.
 - **Gwiezdna Suknia na ciele B (postac R15, 2026-12-24):** 600, w kodzie; paczka `garderoba/do_importu/R15-stroje` czeka na wgranie, razem z
