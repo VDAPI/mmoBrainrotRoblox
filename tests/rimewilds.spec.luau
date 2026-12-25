@@ -470,7 +470,7 @@ describe("Szronowa Dzicz: the hunters' camp, the hold and the grounds", function
 			for _, s in Spawns.herds("frostpeak", true) do
 				if s.areaId == id then
 					packs += 1
-					for _, p in assert(s.herdRoute) do
+					for _, p in assert(s.herdRoute, s.id) do
 						expect({ s.id, L.T.roadDistance(p[1] - DX, p[2] - DZ) > 0 }).toEqual({ s.id, true })
 						expect({ s.id, AreaSpawns.nearRoad({ main }, p[1] - DX, p[2] - DZ, 50) }).toEqual({
 							s.id,

@@ -1137,7 +1137,10 @@ end)
 
 describe("Dialogue in story chapter IV and the finale (S105)", function()
 	local Locale = require("../src/shared/Util/Locale")
+	local Lands = require("../src/shared/Data/Lands")
+	local MapTerrain = require("../src/shared/Logic/MapTerrain")
 	local Maps = require("../src/shared/Data/Maps")
+	local WorldLayout = require("../src/shared/Data/WorldLayout")
 	local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 	local T = assert(RegionTerrain.get("frostpeak"))
 	local function has(key: string): boolean
@@ -1174,9 +1177,13 @@ describe("Dialogue in story chapter IV and the finale (S105)", function()
 				if effect and effect.kind == "hint" then
 					local map = assert(Maps.get(effect.map))
 					expect(effect.map).toBe("frostpeak")
-					expect(math.abs(effect.x) <= map.size.x / 2 and math.abs(effect.z) <= map.size.z / 2).toBe(true)
-					expect(T.isWater(effect.x, effect.z)).toBe(false)
-					expect(`{id} {T.walkable(effect.x, effect.z)}`).toBe(`{id} true`)
+					-- (2026-12-25: on the square, or on the Frost Peaks' land in the west: the harpies' climbers)
+					local onSquare = math.abs(effect.x) <= map.size.x / 2 and math.abs(effect.z) <= map.size.z / 2
+					local at = WorldLayout.offset("frostpeak") :: any
+					local land = Lands.at(at.x + effect.x, at.z + effect.z)
+					expect(onSquare or (land ~= nil and land.map == "frostpeak")).toBe(true)
+					expect(onSquare and T.isWater(effect.x, effect.z)).toBe(false)
+					expect(`{id} {MapTerrain.walkable("frostpeak", effect.x, effect.z)}`).toBe(`{id} true`)
 					expect(has(effect.place)).toBe(true)
 				elseif effect and effect.kind == "item" then
 					expect(Config.Dialogue.gifts[effect.id] ~= nil).toBe(true)
