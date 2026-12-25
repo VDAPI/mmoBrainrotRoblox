@@ -9398,6 +9398,7 @@ return {
 	["autoGrind.added"] = "Auto Hunt: {time} added. {left} in the bank.",
 	["autoGrind.error.none"] = "You have no Auto Hunt time.",
 	["autoGrind.error.daily"] = "Today's Auto Hunt limit is used up.",
+	["autoGrind.error.level"] = "The monsters here are too far from your level.",
 	["autoGrind.error.noArea"] = "Stand on a hunting ground to start Auto Hunt.",
 	["autoGrind.stop.dead"] = "Auto Hunt stopped: your character died.",
 	["autoGrind.stop.noTime"] = "Auto Hunt stopped: the time is over.",

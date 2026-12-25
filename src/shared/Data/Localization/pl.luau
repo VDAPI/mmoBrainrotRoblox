@@ -9396,6 +9396,7 @@ return {
 	["autoGrind.added"] = "Samodzielne Łowy: dodano {time}. W banku {left}.",
 	["autoGrind.error.none"] = "Nie masz czasu Samodzielnych Łowów.",
 	["autoGrind.error.daily"] = "Dzisiejszy limit Samodzielnych Łowów wyczerpany.",
+	["autoGrind.error.level"] = "Potwory tutaj są zbyt daleko od twojego poziomu.",
 	["autoGrind.error.noArea"] = "Stań na łowisku, żeby zacząć Samodzielne Łowy.",
 	["autoGrind.stop.dead"] = "Samodzielne Łowy przerwane: postać zginęła.",
 	["autoGrind.stop.noTime"] = "Samodzielne Łowy przerwane: skończył się czas.",

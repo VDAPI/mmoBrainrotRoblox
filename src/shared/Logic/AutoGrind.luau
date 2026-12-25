@@ -167,6 +167,18 @@ function AutoGrind.eligible(c: Candidate, playerLevel: number, areaId: string): 
 		and math.abs(c.level - playerLevel) <= Config.AutoGrind.levelGap
 end
 
+-- 2026-12-25: whether a group of the ground (its members' levels, both ends) is within levelGap of the player. Without
+-- one the hunt would only walk from group to group until it stops as stuck, so it does not start. No group known: yes.
+function AutoGrind.inReach(groups: { { minLevel: number, maxLevel: number } }, playerLevel: number): boolean
+	local gap = Config.AutoGrind.levelGap
+	for _, g in groups do
+		if g.minLevel <= playerLevel + gap and g.maxLevel >= playerLevel - gap then
+			return true
+		end
+	end
+	return #groups == 0
+end
+
 -- Elites audit 2026-12-15 (P6): whether an Elite attacks the hunter while its setting says stop (`fight` false). Elite
 -- IIs and bosses stop the hunt anyway (bossNear).
 function AutoGrind.eliteAttacks(candidates: { Candidate }, fight: boolean): boolean

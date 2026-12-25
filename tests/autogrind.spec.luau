@@ -104,6 +104,17 @@ T.describe("S134d AutoGrind bank", function()
 end)
 
 T.describe("S134d AutoGrind targets", function()
+	T.it("inReach: a ground whose monsters are all too low or too high does not start a hunt", function()
+		local gap = Config.AutoGrind.levelGap
+		local ground = { { minLevel = 1, maxLevel = 3 }, { minLevel = 2, maxLevel = 4 } }
+		T.expect(AutoGrind.inReach(ground, 43)).toBe(false)
+		T.expect(AutoGrind.inReach(ground, 4 + gap)).toBe(true)
+		T.expect(AutoGrind.inReach(ground, 5 + gap)).toBe(false)
+		T.expect(AutoGrind.inReach({ { minLevel = 40, maxLevel = 45 } }, 40 - gap)).toBe(true)
+		T.expect(AutoGrind.inReach({ { minLevel = 40, maxLevel = 45 } }, 39 - gap)).toBe(false)
+		T.expect(AutoGrind.inReach({}, 43)).toBe(true)
+	end)
+
 	T.it("eligible: ordinary monsters of the ground only", function()
 		T.expect(AutoGrind.eligible(candidate({}), 30, "ground")).toBe(true)
 		local cases: { { [string]: any } } = {
