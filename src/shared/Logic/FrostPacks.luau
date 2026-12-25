@@ -385,6 +385,57 @@ function FrostPacks.spawners(
 	return out
 end
 
+-- 2026-12-25: studs between the place a pack starts at and every group that stands on the map already.
+FrostPacks.START_GAP = 40
+
+-- Where a pack's loop starts among `others` ({ x, z } of the groups already standing), so that one shout does not bring
+-- two groups: the first rest point START_GAP off all of them, else the one farthest from its nearest. The same loop,
+-- begun elsewhere; the first point again when it is far enough.
+function FrostPacks.startAt(points: { { number } }, others: { { number } }): number
+	local best, bestGap = 1, -1
+	for i, p in points do
+		local gap = math.huge
+		for _, o in others do
+			gap = math.min(gap, math.sqrt((p[1] - o[1]) ^ 2 + (p[2] - o[2]) ^ 2))
+		end
+		if gap >= FrostPacks.START_GAP then
+			return i
+		end
+		if gap > bestGap then
+			best, bestGap = i, gap
+		end
+	end
+	return best
+end
+
+-- The spawner of a pack with its loop begun off `others` (see startAt); itself when nothing changes.
+function FrostPacks.apart(
+	def: AreaTypes.MapAreas,
+	spawner: SpawnTypes.Spawner,
+	others: { { number } }
+): SpawnTypes.Spawner
+	local points = spawner.herdRoute
+	local area = Areas.areaById(spawner.areaId or "")
+	local herd = spawner.herd
+	if not points or not area or not herd then
+		return spawner
+	end
+	local start = FrostPacks.startAt(points, others)
+	if start == 1 then
+		return spawner
+	end
+	local turned = {}
+	for i = 0, #points - 1 do
+		table.insert(turned, points[(start - 1 + i) % #points + 1])
+	end
+	local x, z = turned[1][1], turned[1][2]
+	local out = table.clone(spawner)
+	out.herdRoute = turned
+	out.level = AreaSpawns.levelAt(def, area, herd.kinds, x, z)
+	out.position = { x = x, y = math.floor((MapTerrain.height(def.map, x, z) or 0) + 0.5), z = z }
+	return out
+end
+
 -- A route as MonsterService keeps it (from a spawner's `herdRoute` points).
 function FrostPacks.fromPoints(points: { { number } }): Route
 	return { home = points[1], points = points, length = loopLength(points) }

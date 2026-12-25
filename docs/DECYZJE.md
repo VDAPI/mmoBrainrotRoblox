@@ -9275,3 +9275,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Lodowa Warownia 90–95 dla 2–4 osób (daleki zachód, brama od wschodu, dziedzińce na 40), Obóz Łowców bez potworów przy głównej drodze. Jaskinie Yeti, Skały Harpii, Eskil i punkty zadań przeszły tam z kwadratu.
   Lista łowisk kwadratu to `Areas.square.frostpeak`, a `Areas.byMap.frostpeak` ma też łowiska ziemi. Uzdrowicielem w warowni jest na razie lodowy żywiołak, docelowo lodowa zjawa.
 - 2026-12-25 (potwory większych Szczytów): Lodowa Strażnica ma rycerza (40 %), smokowca (35 %) i lodową zjawę (25 %); żywiołaki zostają nad Zamarzniętym Jeziorem, a quest „Ostrogi giermka” każe przegonić zjawy. Elitą Lodowej Warowni jest zjawa.
+- 2026-12-25 (Szczyty, uwaga krytyka): stado zaczyna obchód od punktu co najmniej 40 studów od stojących grup (`FrostPacks.startAt`), więc jeden atak nie ściąga dwóch grup. Trasy bez zmian.
