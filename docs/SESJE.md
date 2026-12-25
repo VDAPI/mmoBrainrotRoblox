@@ -18825,3 +18825,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `Logic/KitPaint`: liście, trawa i mech modeli miasta mniej nasycone i ciemniejsze (w grze wychodziły limonkowe), złote szyby Katedry bursztynowe zamiast cytrynowych, żar pomarańczowy zamiast czerwonego. Test `kitpaint.spec`.
 - Katedra: światła przed portalem 1,8 → 1,0; teren pod przednim tarasem o ok. 2 study niżej, bo przebijał płyty (`groundtop` w `town_models.py`, siatka w `city_cathedral_01.luau` poprawiona ręcznie). Bez importu.
 - Zostaje: malowane nocne niebo jest w grze prawie czarne (silnik je przyciemnia), potrzebna próba w Studio.
+
+## Miasto: wolne wejścia (2026-12-25)
+- Teatrzyk kukiełkowy stał na dojściu do schodów Stołu Wojennego (Kapitan Aldric); przesunięty na (125, 72), między stragan z owocami a schody (`TownFurniture.SCENES`, `Data/Town/furniture`).
+- `townfurniture.spec`: żadna scena ani nic pełnego z generatora nie stoi w wejściu modelu (`TownModels.entranceLane`).
