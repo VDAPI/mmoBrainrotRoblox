@@ -67,6 +67,8 @@ export type Mark = {
 WorldAtlas.TIERS = table.freeze({ 0, 0.17, 0.62 })
 WorldAtlas.ICON = table.freeze({ 40, 32, 32 }) -- icon plate per tier, screen pixels
 WorldAtlas.GAP = 3 -- screen pixels kept free round every icon and name
+WorldAtlas.EDGE = 8 -- and along the view's edge
+WorldAtlas.ROOM = 46000 -- square screen pixels per name: a phone shows fewer places at once than a PC
 
 local WEIGHT: { [Kind]: number } = table.freeze({
 	city = 100,
@@ -109,7 +111,15 @@ local function collect(): { Mark }
 			seats[camp.area] = { x = x, z = z }
 		end
 	end
-	local function add(kind: Kind, id: string, map: string, x: number?, z: number?, nameKey: string, tier: number): Mark?
+	local function add(
+		kind: Kind,
+		id: string,
+		map: string,
+		x: number?,
+		z: number?,
+		nameKey: string,
+		tier: number
+	): Mark?
 		if not x or not z then
 			return nil
 		end
@@ -241,9 +251,11 @@ local function collect(): { Mark }
 	do
 		local spot = WorldBoss.spot()
 		local x, z = WorldMapView.toWorld(WorldBoss.Data.map, spot.x, spot.z)
-		local mark = add("worldboss", spot.id, WorldBoss.Data.map, x, z, "worldmap.cat.worldboss", 2)
+		local boss = Bosses.world[1]
+		local mark = add("worldboss", spot.id, WorldBoss.Data.map, x, z, if boss then boss.nameKey else spot.nameKey, 2)
 		if mark then
 			mark.art, mark.category = "mapa/map_worldboss", "worldboss"
+			mark.lv = if boss then { boss.level, boss.level } else nil
 		end
 	end
 	for _, pass in WorldMapView.passes() do
@@ -281,6 +293,7 @@ export type View = {
 	w: number, -- the view, screen pixels
 	h: number,
 	width: ((text: string, size: number) -> number)?, -- width of a line of text
+	level: number?, -- the character's: hunting grounds made for it come first
 }
 export type Label = { x: number, y: number, w: number, h: number, size: number, sub: string? } -- centre, screen pixels
 export type Shown = {
@@ -319,6 +332,12 @@ local function textSize(mark: Mark, tier: number): number
 	end
 	return 15
 end
+
+-- Where a land's name reads best (studs from its map's middle): open ground, off its mountains and its places.
+local TITLES: { [string]: { { number } } } = table.freeze({
+	meadows = { { -900, 610 }, { -770, -620 } },
+	frostpeak = { { -330, -640 } },
+}) :: any
 
 -- Spots of a land's name inside its ground, the middle first (shares of its half sides).
 local GROUND_SPOTS = table.freeze({
@@ -371,7 +390,12 @@ function WorldAtlas.layout(
 	local widthOf = view.width or MapMarkers.textWidth
 	-- from the middle on a land's own name comes after the places in it
 	local function rank(mark: Mark): number
-		return if tier >= 2 and mark.kind == "land" then WEIGHT.pass - 1 else mark.weight
+		if tier >= 2 and mark.kind == "land" then
+			return WEIGHT.pass - 1
+		elseif mark.kind == "area" and view.level and mark.lv and AreaAdvice.fits(mark.lv, view.level) then
+			return mark.weight + 5
+		end
+		return mark.weight
 	end
 	local order: { Mark } = {}
 	for _, mark in marks do
@@ -391,16 +415,28 @@ function WorldAtlas.layout(
 		return (x - view.x) * view.scale + view.w / 2, (z - view.z) * view.scale + view.h / 2
 	end
 	local function inside(box: Box): boolean
-		return box.x0 >= 0 and box.y0 >= 0 and box.x1 <= view.w and box.y1 <= view.h
+		local m = WorldAtlas.EDGE
+		return box.x0 >= m and box.y0 >= m and box.x1 <= view.w - m and box.y1 <= view.h - m
 	end
+	local points: { { mark: Mark, box: Box } } = {}
+	for _, mark in order do
+		if mark.named and iconSize(mark, tier) then
+			local x, y = screen(mark.x, mark.z)
+			table.insert(points, { mark = mark, box = boxAt(x, y, 22, 22) })
+		end
+	end
+	local names, most = 0, math.max(5, math.floor(view.w * view.h / WorldAtlas.ROOM))
 	for _, mark in order do
 		local x, y = screen(mark.x, mark.z)
 		local size = iconSize(mark, tier)
 		local label: Label? = nil
 		local w, h = 0, 0
-		if mark.named then
+		if mark.named and (not size or names < most) then
 			local name, sub = nameOf(mark)
 			local text = textSize(mark, tier)
+			if mark.kind == "land" and view.scale < 0.09 then
+				text = math.floor(text * 0.8) -- the whole world in view: the lands are small, so are their names
+			end
 			local subSize = math.max(13, math.floor(text * 0.66))
 			w, h = widthOf(name, text), text * 1.1
 			if sub then
@@ -420,13 +456,23 @@ function WorldAtlas.layout(
 			if x1 - x0 < w * 0.6 or y1 - y0 < h * 1.4 then
 				continue
 			end
+			-- a land's own spot first (its open ground), then the shares of what the view shows of it
+			local spots: { { number } } = {}
+			for _, title in TITLES[mark.id] or {} do
+				local tx, ty = screen(mark.x + title[1], mark.z + title[2])
+				table.insert(spots, { tx, ty })
+			end
 			for _, spot in GROUND_SPOTS do
 				local lx, ly = (x0 + x1) / 2 + spot[1] * (x1 - x0) / 2, (y0 + y1) / 2 + spot[2] * (y1 - y0 - h) / 2
-				local box = boxAt(lx, ly, w, h)
+				table.insert(spots, { lx, ly })
+			end
+			for _, spot in spots do
+				local box = boxAt(spot[1], spot[2], w, h)
 				if inside(box) and free(boxes, box) then
-					label.x, label.y = lx, ly
+					label.x, label.y = spot[1], spot[2]
 					table.insert(boxes, box)
 					table.insert(out, { mark = mark, x = x, y = y, label = label })
+					names += 1
 					break
 				end
 			end
@@ -435,49 +481,67 @@ function WorldAtlas.layout(
 		if x < 0 or y < 0 or x > view.w or y > view.h then
 			continue
 		end
+		-- a name keeps off the other places' own spots: over one of them it would name the wrong place
+		local function astray(box: Box): boolean
+			for _, spot in points do
+				if spot.mark ~= mark and not free({ spot.box }, box) then
+					return true
+				end
+			end
+			return false
+		end
 		local placed: Shown? = nil
-		for ring, step in STEPS do
-			for turn = 0, if ring == 1 then 0 else AROUND - 1 do
-				if placed or (mark.kind == "npc" and ring > 1) then
-					break
-				end
-				local a = turn * 2 * math.pi / AROUND
-				local ix, iy = x + math.cos(a) * size * step, y + math.sin(a) * size * step
-				local icon = boxAt(ix, iy, size, size)
-				if not free(boxes, icon) then
-					continue
-				elseif not label then
-					placed = { mark = mark, x = ix, y = iy, icon = size }
-					table.insert(boxes, icon)
-					break
-				end
-				local r = size / 2 + WorldAtlas.GAP
-				local q = r * 0.7
-				for _, spot in
-					{
-						{ ix, iy + r + h / 2 },
-						{ ix, iy - r - h / 2 },
-						{ ix + r + 3 + w / 2, iy },
-						{ ix - r - 3 - w / 2, iy },
-						{ ix + q + w / 2, iy + q + h / 2 },
-						{ ix - q - w / 2, iy + q + h / 2 },
-						{ ix + q + w / 2, iy - q - h / 2 },
-						{ ix - q - w / 2, iy - q - h / 2 },
-					}
-				do
-					local box = boxAt(spot[1], spot[2], w, h)
-					if inside(box) and free(boxes, box) then
-						label.x, label.y = spot[1], spot[2]
-						placed = { mark = mark, x = ix, y = iy, icon = size, label = label }
-						table.insert(boxes, icon)
-						table.insert(boxes, box)
+		local function place(label: Label?)
+			for ring, step in STEPS do
+				for turn = 0, if ring == 1 then 0 else AROUND - 1 do
+					if placed or (mark.kind == "npc" and ring > 1) then
 						break
+					end
+					local a = turn * 2 * math.pi / AROUND
+					local ix, iy = x + math.cos(a) * size * step, y + math.sin(a) * size * step
+					local icon = boxAt(ix, iy, size, size)
+					if not free(boxes, icon) then
+						continue
+					elseif not label then
+						placed = { mark = mark, x = ix, y = iy, icon = size }
+						table.insert(boxes, icon)
+						break
+					elseif not inside(icon) then
+						continue -- cut by the view's edge: a name beside it would hang in the air
+					end
+					local r = size / 2 + WorldAtlas.GAP
+					local q = r * 0.7
+					for _, spot in
+						{
+							{ ix, iy + r + h / 2 },
+							{ ix, iy - r - h / 2 },
+							{ ix + r + 3 + w / 2, iy },
+							{ ix - r - 3 - w / 2, iy },
+							{ ix + q + w / 2, iy + q + h / 2 },
+							{ ix - q - w / 2, iy + q + h / 2 },
+							{ ix + q + w / 2, iy - q - h / 2 },
+							{ ix - q - w / 2, iy - q - h / 2 },
+						}
+					do
+						local box = boxAt(spot[1], spot[2], w, h)
+						if inside(box) and free(boxes, box) and not astray(box) then
+							label.x, label.y = spot[1], spot[2]
+							placed = { mark = mark, x = ix, y = iy, icon = size, label = label }
+							table.insert(boxes, icon)
+							table.insert(boxes, box)
+							break
+						end
 					end
 				end
 			end
 		end
+		place(label)
+		if not placed and label then
+			place(nil) -- no room for the name: the icon alone still says that something is here
+		end
 		if placed then
 			table.insert(out, placed)
+			names += if (placed :: Shown).label then 1 else 0
 		elseif mark.kind == "npc" then
 			local near: Shown? = nil
 			local best = (size * 3) ^ 2

@@ -24,7 +24,11 @@ end
 
 -- Recommended: the player's level lies in [min - 1, max].
 function AreaAdvice.isRecommended(area: Area, level: number): boolean
-	return level >= area.lv[1] - 1 and level <= area.lv[2]
+	return AreaAdvice.fits(area.lv, level)
+end
+
+function AreaAdvice.fits(lv: { number }, level: number): boolean
+	return level >= lv[1] - 1 and level <= lv[2]
 end
 
 -- Locked for the portal choice: the player is below the area's minimum level.

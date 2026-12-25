@@ -33,7 +33,7 @@ for _, view in serde.decode("json", fs.readFile(process.args[1])) do
 		local lv = mark.lv
 		if mark.kind == "city" then
 			return string.upper(words["worldmap.city"] or "Miasto"), nil
-		elseif lv and (mark.kind == "land" or mark.kind == "area" or mark.kind == "boss") then
+		elseif lv and (mark.kind == "land" or mark.kind == "area" or mark.kind == "boss" or mark.kind == "worldboss") then
 			return name, if lv[1] == lv[2] then `{lv[1]} lvl` else `{lv[1]}–{lv[2]} lvl`
 		end
 		return name, nil
@@ -46,6 +46,17 @@ for _, view in serde.decode("json", fs.readFile(process.args[1])) do
 		if at then
 			local x, y = (at[1] - view.x) * view.scale + view.w / 2, (at[2] - view.z) * view.scale + view.h / 2
 			table.insert(taken, { x0 = x - 18, y0 = y - 20, x1 = x + 18, y1 = y + 20 })
+		end
+	end
+	for _, line in (view.extra or {}).route or {} do
+		for i = 1, #line - 1 do
+			local a, b = line[i], line[i + 1]
+			local n = math.max(1, math.ceil(math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) * view.scale / 10))
+			for k = 0, n do
+				local x = (a[1] + (b[1] - a[1]) * k / n - view.x) * view.scale + view.w / 2
+				local y = (a[2] + (b[2] - a[2]) * k / n - view.z) * view.scale + view.h / 2
+				table.insert(taken, { x0 = x - 4, y0 = y - 4, x1 = x + 4, y1 = y + 4 })
+			end
 		end
 	end
 	for _, entry in WorldAtlas.layout(marks, view, nameOf, taken) do
@@ -66,7 +77,7 @@ for _, view in serde.decode("json", fs.readFile(process.args[1])) do
 			color = category and (UiPalette.map :: any)[category.color],
 			band = if lv then LevelBand.of(math.clamp(view.level, lv[1], lv[2]), view.level) else nil,
 			good = if mark.kind == "area" and lv
-				then AreaAdvice.isRecommended({ lv = lv } :: any, view.level)
+				then AreaAdvice.fits(lv, view.level)
 				else nil,
 			rect = mark.rect,
 		})

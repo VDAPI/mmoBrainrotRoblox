@@ -1,6 +1,6 @@
 """Draws views of the painted map with the game's marks on it (marks.luau), for a look before anything is built.
 
-  python tools/worldmap/preview.py <painting.png> <marks.json> <out prefix> [--phone]
+  python tools/worldmap/preview.py <painting.png> <marks.json> <out prefix> [west north width]
 """
 import json
 import os
@@ -58,7 +58,7 @@ def picture(key, size, colour, cache={}):
     return a
 
 
-def plate(im, d, x, y, size, shape, colour, art, badge=0):
+def plate(im, d, x, y, size, shape, colour, art, badge=0, ground=(26, 19, 14, 255)):
     r = size / 2 * K
     x, y = x * K, y * K
     ring = hexa(colour)
@@ -69,15 +69,15 @@ def plate(im, d, x, y, size, shape, colour, art, badge=0):
         pts = lambda t, o=0: [(x, y - t + o), (x + t, y + o), (x, y + t + o), (x - t, y + o)]
         d.polygon(pts(q + 3, 4), fill=shade)
         d.polygon(pts(q + 1), fill=ring)
-        d.polygon(pts(q - 2.4 * K), fill=(26, 19, 14, 255))
+        d.polygon(pts(q - 2.4 * K), fill=ground)
     elif shape == "square":
         d.rounded_rectangle((x - r, y - r + 5, x + r, y + r + 5), 7 * K, fill=shade)
         d.rounded_rectangle(box(r), 7 * K, fill=ring)
-        d.rounded_rectangle(box(r - 2 * K), 5.5 * K, fill=(26, 19, 14, 255))
+        d.rounded_rectangle(box(r - 2 * K), 5.5 * K, fill=ground)
     else:
         d.ellipse((x - r, y - r + 5, x + r, y + r + 5), fill=shade)
         d.ellipse(box(r), fill=ring)
-        d.ellipse(box(r - 2 * K), fill=(26, 19, 14, 255))
+        d.ellipse(box(r - 2 * K), fill=ground)
     a = picture(art, size * 0.66, ring)
     if a:
         im.alpha_composite(a, (round(x - a.width / 2), round(y - a.height / 2)))
@@ -116,10 +116,12 @@ def view(painting, scale_img, result, extra):
                 gy, gx = np.mgrid[0:h, 0:w].astype(np.float32)
                 g = np.random.default_rng(sum(map(ord, m["key"]))).random((7, 7), np.float32)
                 g = cv2.resize(g, (w, h), interpolation=cv2.INTER_CUBIC) - 0.5
-                q = (np.abs(gx / w * 2 - 1) ** 3 + np.abs(gy / h * 2 - 1) ** 3) ** (1 / 3) + g * 0.34
-                a = np.clip((0.98 - q) / 0.30, 0, 1)
+                q = (np.abs(gx / w * 2 - 1) ** 3 + np.abs(gy / h * 2 - 1) ** 3) ** (1 / 3)
+                rest = np.clip((0.96 - q) / 0.2, 0, 1)  # nothing is left at the box's edge
+                q = q + g * 0.4
+                a = np.clip((0.95 - q) / 0.45, 0, 1) * rest
                 edge = np.exp(-((q - 0.80) / 0.055) ** 2) if m.get("good") else 0
-                a = np.clip(a * (50 if m.get("good") else 34) + edge * 70, 0, 255).astype(np.uint8)
+                a = np.clip(a * (50 if m.get("good") else 34) + edge * rest * 22, 0, 255).astype(np.uint8)
                 a = Image.fromarray(a).resize((w * 4, h * 4), Image.BICUBIC)
                 stain = Image.new("RGBA", a.size, hexa(c))
                 stain.putalpha(a)
@@ -129,19 +131,23 @@ def view(painting, scale_img, result, extra):
     d = ImageDraw.Draw(im)
     for route in extra.get("route", []):
         pts = [at(*p) for p in route]
-        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-            n = max(int(np.hypot(bx - ax, by - ay) / 11), 1)
-            for i in range(n):
-                t = (i + 0.5) / n
-                x, y = ax + (bx - ax) * t, ay + (by - ay) * t
+        far = np.concatenate([[0], np.cumsum([np.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:])])])
+        if len(pts) > 1:
+            for t in np.arange(16, far[-1] - 14, 12):
+                x, y = np.interp(t, far, [p[0] for p in pts]), np.interp(t, far, [p[1] for p in pts])
                 d.ellipse(((x - 3.4) * K, (y - 3.4) * K, (x + 3.4) * K, (y + 3.4) * K), fill=INK + (220,))
                 d.ellipse(((x - 2.2) * K, (y - 2.2) * K, (x + 2.2) * K, (y + 2.2) * K), fill=hexa("#FFD45A"))
     for m in reversed(result["shown"]):
         if m.get("icon"):
             colour = BAND[m["band"]] if m["kind"] == "area" and m.get("band") else (m.get("color") or "#F2E8C9")
+            ground = (26, 19, 14, 255)
+            if m["kind"] == "npc" and colour != "#FFC83D":
+                colour = "#F2E8C9"
+            if m["kind"] in ("boss", "worldboss"):  # a boss: cream on crimson; the level's colour is only its number's
+                colour, ground = "#F6E3B4", (122, 28, 24, 255)
             if m["kind"] == "city":
                 colour = "#FFD98A"
-            plate(im, d, m["x"], m["y"], m["icon"], m.get("shape") or "round", colour, m.get("art"), m["more"] if m["kind"] == "npc" else 0)
+            plate(im, d, m["x"], m["y"], m["icon"], m.get("shape") or "round", colour, m.get("art"), m["more"] if m["kind"] == "npc" else 0, ground)
     for m in result["shown"]:
         l = m.get("label")
         if not l:
@@ -168,6 +174,8 @@ def view(painting, scale_img, result, extra):
 
 if __name__ == "__main__":
     painting = cv2.imread(sys.argv[1])
+    if len(sys.argv) > 6:  # a part of the world: its west, north and width
+        FRAME = [float(v) for v in sys.argv[4:7]]
     scale_img = FRAME[2] / painting.shape[1]
     for i, result in enumerate(json.load(open(sys.argv[2]))):
         view(painting, scale_img, result, result["view"].get("extra", {})).save("%s%d.png" % (sys.argv[3], i + 1))
