@@ -25,7 +25,7 @@ local MAP = assert(Maps.get("duskwood"))
 -- grounds, fewer changes of kind; docs/zespol/swiat/UKLAD-POTWOROW.md): the grounds of the square doubled, the crossroads
 -- joined the cultists' one (tests/duskwoodgrounds.spec).
 local BRIEF = {
-	{ "duskwood_werethicket", { 20, 27 }, { "werewolf", "blackBear" }, 14, "exp" },
+	{ "duskwood_werethicket", { 20, 27 }, { "werewolf", "blackBear", "spectralStag" }, 14, "exp" },
 	{ "duskwood_ruins", { 24, 31 }, { "forestWraith", "ghoul" }, 9, "gold" },
 	{ "duskwood_heart", { 26, 33 }, { "rotEnt", "ghoul" }, 10, "exp" },
 	{ "duskwood_cultvillage", { 29, 37 }, { "darkCultist", "bogSerpent", "forestWraith" }, 14, "gold" },

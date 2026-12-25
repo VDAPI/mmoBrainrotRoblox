@@ -18951,6 +18951,12 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Skarabeusz grobowy i lodowa zjawa (2026-12-25)
 - Modele z Blendera i ruch: `Data/MonsterStyles/Scarab`, styl lodowej zjawy, testy `scarabmotion`, `icewraithmotion`, import `tools/studio/import_tomb_scarab.luau` i `import_ice_wraith.luau`. Nowe pola opcjonalne: `Rig.axes` (OctoRigs) i `spirit.trail.chains` (SpiritMotion). Gatunki są wyłączone. Bez Studio.
+
+## Potwory większego Mrocznego Boru (2026-12-25)
+- `spectralStag` i `gargoyle` włączone (Monsters, MonsterLooks, MonsterAssets, MonsterRelease, LootTables, MotionFx, Prefabs, Localization), składy w `Data/Areas/duskwood` i `Data/Lands/oldwood`, `Data/HuntPacks`, `Data/Wilds` + `WildRoutes`, zlecenia. Bez Studio.
+
+## Skarabeusz i lodowa zjawa w grze (2026-12-25)
+- Wpisy `tombScarab` i `iceWraith` (Monsters, MonsterLooks, MonsterAssets, MonsterRelease, LootTables, Prefabs, Localization), składy w `Data/Areas/ashen` i `frostpeak`, zlecenia. Modele wgrane (zapis 876). Bez Studio.
 ## Bronie bossów i bogatsze bronie z Łąk B02 (2026-12-25)
 - `tools/weapons/forge`: motywy `boss_*` (28 broni Grimroka, Morvane, Azgora, Vaelgratha i Hrimvalda) i `l001` .. `l020` (`laki.py`: same ozdoby rzadkości dla 121 broni z Łąk). `ozdoby.py` po kadrach z gry: odłamki mityczne wyrastają z broni, unikatowe okucia i kamienie są większe.
 - `tools/studio/measure_weapons.luau` (obrysy siatek z Łąk, tylko odczyt), `Data/WeaponModels` (generowane), `Data/WeaponLooks` (broń z Łąk bierze stamtąd `work` i `ornaments`), `weaponmodels.spec`. Lista importu: `art/zespol/bronie/do_importu`. Ozdoby na broniach z Łąk nieobejrzane w Studio.

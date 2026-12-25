@@ -42,7 +42,7 @@ local BRIEF = {
 	{ "frostpeak_lake", { 82, 90 }, { "iceElemental", "iceMammoth" }, 6, "loot" },
 	{ "frostpeak_tundra", { 82, 89 }, { "iceMammoth", "frostGiant" }, 6, "exp" },
 	{ "frostpeak_temple", { 85, 95 }, { "dragonspawn", "frozenKnight" }, 7, "gold" },
-	{ "frostpeak_icewatch", { 88, 100 }, { "frozenKnight", "iceElemental" }, 5, "exp" }, -- S94: to 100
+	{ "frostpeak_icewatch", { 88, 100 }, { "frozenKnight", "iceWraith", "iceElemental" }, 5, "exp" }, -- S94: to 100
 	{ "frostpeak_wyrmspire", { 94, 100 }, { "frostWyrm", "dragonspawn" }, 5, nil },
 }
 

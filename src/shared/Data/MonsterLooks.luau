@@ -186,6 +186,15 @@ local LOOKS: { [string]: any } = {
 		elite = ANIMAL_ELITE,
 		elite2 = ANIMAL_ELITE2,
 	},
+	spectralStag = {
+		plan = "boar", -- only until the model is in the place
+		colors = { base = "#39454F", accent = "#93A2A3", detail = "#1B2229" },
+		glow = "#86D3C8",
+		glowEyes = true,
+		fx = "mist",
+		elite = ANIMAL_ELITE,
+		elite2 = ANIMAL_ELITE2,
+	},
 	forestWraith = {
 		plan = "ghost",
 		build = { fade = 0.25 },
@@ -295,6 +304,14 @@ local LOOKS: { [string]: any } = {
 		plan = "bat",
 		colors = { base = "#4A1E24", accent = "#7A2E34", detail = "#2A1418" },
 		glow = "#FF3A3A",
+	},
+	gargoyle = {
+		plan = "golem",
+		build = { cracks = 1 },
+		colors = { base = "#6E675A", accent = "#5C6B48", detail = "#4A463E" },
+		materials = { base = "Slate", accent = "Slate", detail = "Slate" },
+		glow = "#C8642A",
+		glowEyes = true,
 	},
 
 	-- Region 3: Ashen Wastes -------------------------------------------------------------------------------
@@ -410,6 +427,12 @@ local LOOKS: { [string]: any } = {
 		glow = "#6BE0FF",
 		glowEyes = true,
 	},
+	tombScarab = {
+		plan = "scorpion", -- only until the model is in the place
+		colors = { base = "#443122", accent = "#977436", detail = "#222028" },
+		materials = { base = "SmoothPlastic", accent = "SmoothPlastic", detail = "SmoothPlastic" },
+		glow = "#C47A2A",
+	},
 
 	-- Region 4: Frostpeak ----------------------------------------------------------------------------------
 	iceWolf = {
@@ -501,6 +524,15 @@ local LOOKS: { [string]: any } = {
 		weapon = "frostSword",
 		glow = "#6BC9FF",
 		glowEyes = true,
+	},
+	iceWraith = {
+		plan = "ghost",
+		colors = { base = "#262F3C", accent = "#6E8798", detail = "#555E66" },
+		parts = { "chains" },
+		glow = "#9FE3F5",
+		glowEyes = true,
+		fx = "frost",
+		elite2 = { "runes" },
 	},
 	frostWyrm = {
 		plan = "serpent",

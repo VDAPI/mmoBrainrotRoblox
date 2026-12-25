@@ -6,7 +6,6 @@
 
 local Combat = require("../src/shared/Data/Combat")
 local MonsterAbilities = require("../src/shared/Data/MonsterAbilities")
-local Monsters = require("../src/shared/Data/Monsters")
 local MotionTimeline = require("../src/shared/Logic/MotionTimeline")
 local QuadMotion = require("../src/shared/Logic/QuadMotion")
 local QuadPose = require("../src/shared/Logic/QuadPose")
@@ -62,10 +61,6 @@ local function play(name: string, hit: number, see: (number, { [string]: Vec }, 
 end
 
 T.describe("Spectral stag", function()
-	T.it("the kind is not in the game yet (art/zespol/potwory/spectralStag/WPISY.md lets it in)", function()
-		T.expect(Monsters.byId.spectralStag == nil).toBe(true)
-	end)
-
 	T.it("29 bones, each with a role in the map, and no other model takes it", function()
 		local skel, dump = stag()
 		T.expect(#dump.names).toBe(29)

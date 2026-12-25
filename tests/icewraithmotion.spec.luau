@@ -10,8 +10,6 @@ local serde = require("@lune/serde")
 local BipedPose = require("../src/shared/Logic/BipedPose")
 local BipedRigs = require("../src/shared/Data/BipedRigs")
 local BipedStyles = require("../src/shared/Data/BipedStyles")
-local MonsterAssets = require("../src/shared/Data/MonsterAssets")
-local Monsters = require("../src/shared/Data/Monsters")
 local SpiritMotion = require("../src/shared/Logic/SpiritMotion")
 local T = require("./Test")
 
@@ -265,10 +263,5 @@ T.describe("Ice wraith (Data/MonsterStyles/IceWraith)", function()
 			end
 		end
 		T.expect(SpiritMotion.fade(inst)).toBe(0)
-	end)
-
-	T.it("the kind is not in the game yet (art/zespol/potwory/iceWraith/WPISY.md)", function()
-		T.expect(Monsters.get("iceWraith")).toBeNil()
-		T.expect(MonsterAssets.iceWraith).toBeNil()
 	end)
 end)

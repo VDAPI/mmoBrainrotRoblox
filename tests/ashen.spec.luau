@@ -49,10 +49,10 @@ local BRIEF = {
 	{ "ashen_warcamp", { 48, 56 }, { "ashOrc", "ashVulture" }, 7, nil },
 	{ "ashen_golemfields", { 52, 60 }, { "fireGolem", "fireImp" }, 7, nil },
 	{ "ashen_burntruins", { 55, 61 }, { "fireImp", "desertScorpion" }, 6, "exp" },
-	{ "ashen_dunes", { 55, 63 }, { "desertScorpion", "desertMummy" }, 7, "gold" },
+	{ "ashen_dunes", { 55, 63 }, { "desertScorpion", "tombScarab", "desertMummy" }, 7, "gold" },
 	{ "ashen_crags", { 58, 66 }, { "wyvern", "basilisk" }, 6, "exp" },
 	{ "ashen_ashroad", { 61, 69 }, { "basilisk", "wyvern" }, 4, "gold" }, -- S93: to 69
-	{ "ashen_tombs", { 66, 70 }, { "desertMummy", "basilisk" }, 5, nil },
+	{ "ashen_tombs", { 66, 70 }, { "desertMummy", "tombScarab", "basilisk" }, 5, nil },
 }
 
 local function inRect(r: { number }, x: number, z: number): boolean

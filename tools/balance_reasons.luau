@@ -14211,6 +14211,33 @@ do
 		add(`Monsters:byId.{id}.*`, kinds)
 		add(`LootTables:byId.{id}.*`, kinds)
 	end
+	local stag =
+		"new kind of the larger Duskwood (docs/zespol/swiat/UKLAD-POTWOROW.md): a charging undead stag beside the werewolves and the bears, its HP and pace, the wraith's part"
+	add("Monsters:byId.spectralStag.*", stag)
+	add("LootTables:byId.spectralStag.*", stag)
+	local stone =
+		"new kind of the Blood Cliffs in place of the marsh witch: living stone, slow and armoured, as the golems (reward x1.3 for the armour); the bats start at the ground's 38"
+	add("Monsters:byId.gargoyle.*", stone)
+	add("LootTables:byId.gargoyle.*", stone)
+	add("Monsters:byId.bloodBat.*", stone)
+	local scarab =
+		"new kind of the dunes and the desert tombs (UKLAD-POTWOROW, 60-70): a slow armoured beetle beside the scorpion and the mummy, the tombs' existing parts"
+	add("Monsters:byId.tombScarab.*", scarab)
+	add("LootTables:byId.tombScarab.*", scarab)
+	add(
+		"Monsters:byId.fireImp.*",
+		"EXP +2 %: the armoured scarab lowered the Wastes' average HP per EXP, the caster stays within 1.25 of it"
+	)
+	local wraith =
+		"new kind of the Ice Watch (UKLAD-POTWOROW, 85-100): the keep's warden beside the frozen knights, warded against magic, the ground's existing parts"
+	add("Monsters:byId.iceWraith.*", wraith)
+	add("LootTables:byId.iceWraith.*", wraith)
+	for _, id in { "forestWraith", "specter", "necromancer", "marshWitch" } do
+		add(
+			`Monsters:byId.{id}.*`,
+			"EXP +2 %: the armoured gargoyle lowered the Duskwood's average HP per EXP, the casters stay within 1.25 of it"
+		)
+	end
 	add(
 		"HuntPacks:*",
 		"one or two packs more on Bear Hollow, Ruins, Crossroads, Witch Marsh (4 packs of 4), Blood Cliffs, Crab Cove and the Wreck: with the 60 s respawn three players found 27-53% of the monsters alive (tools/spawn_sim.luau), now 38-55%"

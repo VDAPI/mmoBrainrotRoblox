@@ -49,6 +49,15 @@ local MonsterAssets: { [string]: Entry } = {
 		walkSpeed = 8.0,
 		motion = "brute",
 	},
+	-- 2026-12-25 (art/zespol/potwory/tombScarab, made in Blender): six legs, a horned head, mandibles and wing covers
+	tombScarab = {
+		rig = "static",
+		rootSize = { 3.10, 2.28, 4.40 }, -- the shell, from its belly (0.62) to its crown, without the legs and the horn
+		hipHeight = 0.62,
+		height = 3.00,
+		walkSpeed = 3.6,
+		motion = "scarab",
+	},
 	dragonspawn = {
 		rig = "bones",
 		rootSize = { 1.70, 1.77, 1.11 },
@@ -151,6 +160,16 @@ local MonsterAssets: { [string]: Entry } = {
 		motion = "humanoid1h",
 		grip = { 0.31, -0.62, -0.72 },
 	},
+	-- 2026-12-25 (art/zespol/potwory/iceWraith, made in Blender): it floats on a robe of bones, 29 in all. The kind's
+	-- size is 0.77 (the model is drawn at the game's size, `visual` is at least 1.3): the hitbox here is over it
+	iceWraith = {
+		rig = "static",
+		rootSize = { 1.95, 3.90, 1.75 }, -- in the game 1.50 x 3.00 x 1.35: the robe under the belt to the hood
+		hipHeight = 2.86, -- .. 2.20
+		height = 6.44, -- the crown's tip (the drawn height: x 0.77 x 1.3)
+		walkSpeed = 5,
+		motion = "iceWraith",
+	},
 	fireGolem = {
 		rig = "bones",
 		rootSize = { 2.58, 2.75, 2.08 },
@@ -226,6 +245,14 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 4.98,
 		walkSpeed = 7.5,
 		motion = "brute",
+	},
+	spectralStag = {
+		rig = "static",
+		rootSize = { 1.70, 2.36, 3.90 },
+		hipHeight = 3.29,
+		height = 9.53,
+		walkSpeed = 5.6,
+		motion = "stag",
 	},
 	yeti = {
 		rig = "bones",
@@ -369,6 +396,15 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 5.13,
 		walkSpeed = 7.7,
 		motion = "bat",
+	},
+	-- 2026-12-25 (art/zespol/potwory/gargoyle, made in Blender): a biped with wings on 22 bones
+	gargoyle = {
+		rig = "static",
+		rootSize = { 2.40, 2.75, 2.00 }, -- the trunk, from the groin (1.60) to the shoulders, without arms and wings
+		hipHeight = 1.60,
+		height = 6.14, -- the wings' tips; the horns 5.35
+		walkSpeed = 4.2,
+		motion = "gargoyle",
 	},
 	carrionCrow = {
 		rig = "static",

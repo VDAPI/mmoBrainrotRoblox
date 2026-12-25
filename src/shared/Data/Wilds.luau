@@ -5,7 +5,7 @@
 -- per `cell` x `cell` studs of its free land (off villages, NPCs, wagon stops, fields, roads, water, the hunting
 -- grounds' own rectangles). The routes are planned offline into Data/WildRoutes: run `lune run tools/wilds_gen.luau`
 -- after every change here or of the land under them (tests/wilds.spec says when).
--- Levels rise away from the city's gates. The three northern regions wait for their enlarged land.
+-- Levels rise away from the city's gates. The Ashen Wastes and Frostpeak wait for their enlarged land.
 
 export type Ground = {
 	id: string,
@@ -92,6 +92,16 @@ local Wilds = {
 			lv = { 14, 20 },
 			kinds = { "brownBear", "goblinScout", "smuggler" },
 			cell = 140,
+		},
+		-- Stary Bor (2026-12-25): the woods round the foresters' hamlet and under the cult's fortress
+		{
+			id = "oldwood_middle",
+			map = "duskwood",
+			land = "oldwood",
+			rect = { -640, -700, 712, 176 },
+			lv = { 24, 30 },
+			kinds = { "spectralStag", "ghoul", "werewolf" },
+			cell = 130,
 		},
 	} :: { Ground },
 }
