@@ -21,6 +21,7 @@ import cialo_b  # noqa: E402
 import cialo_k  # noqa: E402
 
 HEAD_AT = 2.5371  # glowa/scena.py
+OWN = {"MoonChain": "Head", "HindWings": "UpperTorso"}  # the swinging pieces' bones and what they hang on
 CUT = 0.14  # Data/HeadB.CUT_HEIGHT: what a hat hides ("low")
 HAIR = [("hair_k_bob", "bob"), ("hair_k_crown", "warkocz-korona"), ("hair_k_lowpony", "niski kucyk"), ("hair_k_sidebraid", "warkocz na bok"),
         ("hair_k_halfup", "polupiecie"), ("hair_k_waves", "fale"), ("hair_k_pixie", "pixie"), ("hair_k_fringe", "grzywka"), ("hair_k_curls", "loki"),
@@ -30,6 +31,8 @@ HAIR = [("hair_k_bob", "bob"), ("hair_k_crown", "warkocz-korona"), ("hair_k_lowp
 def to_woman(body, objs, shape="k3"):
     """Body B, its bones and the outfit under the woman's warp (as roblox_k.warp_body does)."""
     warp = cialo_k.Warp(shape)
+    point = warp.point
+    warp.point = lambda part, p: point(OWN.get(part, part), p)
     for part, ob in body.parts.items():
         warp.mesh(ob, part)
     for ob in objs:
@@ -50,6 +53,10 @@ def to_woman(body, objs, shape="k3"):
             bone.head += d
             bone.tail += d
             n += 1
+        elif bone.name in OWN:
+            d = inv.to_3x3() @ (warp.point(bone.name, head) - head)
+            bone.head += d
+            bone.tail += d
     bpy.ops.object.mode_set(mode="OBJECT")
     print("  woman's body: bones moved", n)
     return warp
@@ -197,4 +204,85 @@ def weapon_check(K, Q, body, objs, out, name):
         sheet.paste(im, (i * 400, 0))
     sheet.save(os.path.join(out, name))
     print("  weapon depth behind the body (y):", info)
+    return info
+
+
+FRAME = Matrix(((-1, 0, 0), (0, 0, 1), (0, 1, 0)))  # Roblox (right, up, back) -> the figure's axes here (it faces -Y)
+
+
+def _turn(a):
+    """CFrame.fromEulerAnglesYXZ of a pose (degrees) in Blender's axes."""
+    x, y, z = (math.radians(v) for v in a)
+    m = Matrix.Rotation(y, 3, "Y") @ Matrix.Rotation(x, 3, "X") @ Matrix.Rotation(z, 3, "Z")
+    return FRAME @ m @ FRAME.transposed()
+
+
+def hold_staff(body, swing=0.0):
+    """The game's grip of a staff (Data/WeaponLooks.REST_POSES.upright), `swing` degrees of the stride left in the
+    shoulder (AnimationController keeps 35% of it); returns (the fist, the shaft's direction)."""
+    pb, bones = body.arm.pose.bones, body.arm.data.bones
+    turns = {"RightUpperArm": _turn((10 + swing, 0, 12)), "RightLowerArm": _turn((50, 0, 0)), "RightHand": _turn((-24, 0, 0))}
+    for name, r in turns.items():
+        rest = bones[name].matrix_local.to_3x3()
+        pb[name].matrix_basis = (rest.inverted() @ r @ rest).to_4x4()
+    bpy.context.view_layer.update()
+    arm = turns["RightUpperArm"] @ turns["RightLowerArm"]
+    wrist = body.arm.matrix_world @ pb["RightHand"].head
+    return wrist + arm @ turns["RightHand"] @ Vector((0, 0, -0.17)), (arm @ _turn((-64, 0, 0)) @ Vector((0, 0, 1))).normalized()
+
+
+def staff_check(K, Q, body, objs, out, name):
+    """A staff of the game's size (5.8 long, held at 0.35) in the right hand: in the game's own grip at rest and with the
+    stride's swing, and the critic's upright one beside the hip; what it cuts and how near it comes to the hat."""
+    wood, steel = Q.flat_mat("s_wood", "#5A4632"), Q.flat_mat("s_steel", "#C9CED6", 0.7, 0.35)
+    cases = [("gra: spoczynek", "rest", 0), ("gra: chod, w przod", "walk", 10), ("gra: chod, w tyl", "walk", -10), ("gra: bieg, w przod", "run2", 15), ("gra: bieg, w tyl", "run", -15), ("pionowo przy biodrze", "rest", None)]
+    cam, shots, info = K.setup_scene((400, 560), 20), [], {}
+
+    def box(o, ax, a, b, w, mat):
+        u = ax.cross(Vector((0, 1, 0))).normalized()
+        v = ax.cross(u)
+        pts = [o + ax * t + u * (i * w / 2) + v * (j * w / 2) for t in (a, b) for i in (-1, 1) for j in (-1, 1)]
+        m = bpy.data.meshes.new("staff")
+        m.from_pydata(pts, [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+        m.materials.append(mat)
+        ob = bpy.data.objects.new("staff", m)
+        bpy.context.scene.collection.objects.link(ob)
+        return ob
+    for lab, pose, swing in cases:
+        K.set_pose(body, pose)
+        if swing is None:
+            o, ax = Vector((-0.88, -0.24, -0.12)), Vector((-0.05, -0.05, 1)).normalized()
+        else:
+            o, ax = hold_staff(body, swing)
+        tmp = [box(o, ax, -2.03, 3.0, 0.13, wood), box(o, ax, 3.0, 3.77, 0.36, steel)]
+        dg = bpy.context.evaluated_depsgraph_get()
+        mine = [tree(t, dg) for t in tmp]
+        cut, gap = {}, 9.0
+        if sum(len(tree(body.parts["Head"], dg).overlap(m)) for m in mine):
+            cut["glowa"] = True
+        for ob in objs:
+            t = tree(ob, dg)
+            n = sum(len(t.overlap(m)) for m in mine)
+            if n:
+                cut[ob.name] = n
+                if ob.name.startswith("L7"):
+                    where = {ob.data.polygons[i].vertices[0] for m in mine for i, _ in t.overlap(m)}
+                    parts = sorted({r[0] for r in (q.split(",") for q in ob["piece_ranges"].split(";")) for i in where if int(r[1]) <= i < int(r[2])})
+                    cut["kapelusz"] = " ".join(parts)
+            if ob.name.startswith("L7"):
+                for i in range(120):
+                    d = -2.03 + 5.80 * i / 119
+                    hit = t.find_nearest(o + ax * d)
+                    gap = min(gap, hit[3] - (0.18 if d > 3.0 else 0.065))
+        info[lab] = {"do_kapelusza": round(gap, 3), "przecina": cut}
+        for v in ("three", "back") if swing in (0, None) else ("three",):
+            shots.append(K.label(K.shoot(cam, v, os.path.join(out, "_t.png")), lab))
+        for t in tmp:
+            bpy.data.objects.remove(t, do_unlink=True)
+    K.set_pose(body, "rest")
+    sheet = Image.new("RGB", (400 * len(shots), 560))
+    for i, im in enumerate(shots):
+        sheet.paste(im, (i * 400, 0))
+    sheet.save(os.path.join(out, name))
+    print("  staff in the hand:", info)
     return info
