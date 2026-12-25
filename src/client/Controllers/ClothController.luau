@@ -283,6 +283,27 @@ type Under = { side: string, top: number, bottom: number, pitch: number }
 type Motion = { forward: number, right: number, up: number, limbs: { WorldLimb }, under: { Under }, dt: number }
 
 local WAIST = "LowerTorso"
+-- 2026-12-25 (lagi): the parts with panels of the figures round the camera and their roots, listed anew every NEAR_EVERY
+-- seconds; the rest (every NPC of the map wears cloth) costs nothing between two rebuilds.
+local NEAR_EVERY = 0.25
+local NEAR_PAD = 30 -- studs the camera and a figure may close in between two rebuilds
+type Near = { part: BasePart, root: BasePart }
+
+local function rebuildNear(eye: Vector3, waist: { Near }, upper: { Near })
+	table.clear(waist)
+	table.clear(upper)
+	local reach = Config.Cloth.radius + NEAR_PAD
+	for part0 in groups do
+		if not part0.Parent or (part0.Position - eye).Magnitude > reach then
+			continue
+		end
+		local root = rootOf(part0)
+		if root then
+			table.insert(if part0.Name == WAIST then waist else upper, { part = part0, root = root })
+		end
+	end
+end
+
 local waits: { [BasePart]: number } = setmetatable({}, { __mode = "k" }) :: any -- s since a far figure's last swing
 
 -- The part's own pitch against the root (around the root's X axis, as a panel's).
@@ -367,6 +388,8 @@ function ClothController.Start()
 	CollectionService:GetInstanceAddedSignal(TAG):Connect(add)
 	CollectionService:GetInstanceRemovedSignal(TAG):Connect(remove)
 	local clock = 0
+	local nearClock = math.huge
+	local waist: { Near }, upper: { Near } = {}, {}
 	RunService.RenderStepped:Connect(function(dt)
 		clock += dt
 		for weld in waiting do
@@ -381,17 +404,21 @@ function ClothController.Start()
 			return
 		end
 		local eye, look = camera.CFrame.Position, camera.CFrame.LookVector
+		nearClock += dt
+		if nearClock >= NEAR_EVERY then
+			nearClock = 0
+			rebuildNear(eye, waist, upper)
+		end
 		local roots: { [BasePart]: Motion } = {}
 		local skipped: { [BasePart]: boolean } = {}
 		local count = 0
 		-- the panels round the waist first (their pitches are the floors of the ones hung from higher up)
-		for pass = 1, 2 do
-			for part0, byKey in groups do
-				if not part0.Parent or (part0.Name == WAIST) ~= (pass == 1) then
-					continue
-				end
-				local root = rootOf(part0)
-				if not root or skipped[root] then
+		for _, list in { waist, upper } do
+			for _, entry in list do
+				local part0, root = entry.part, entry.root
+				local byKey = groups[part0]
+				-- gone since the last rebuild, or a figure on its way out
+				if not byKey or skipped[root] or not root.Parent then
 					continue
 				end
 				local m = roots[root]
