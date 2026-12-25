@@ -9119,3 +9119,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 („Idź do” po ścieżkach, właściciel): każdy marsz idzie po sieci dróg świata (`Logic/RoadNet`), także w obrębie jednej mapy. Skrót tylko, gdy ścieżka jest ponad 2,2× dłuższa (`RoadNet.OFF_ROAD`; właściciel: „2,5× czy ileś, ustal sensownie”; w danych połowa par miejsc ma 1,3×, 3% ponad 1,9×), cel do 700 studów i da się przejść z ominięciem wody, skarp i budynków; teren potworów powyżej poziomu postaci liczy się podwójnie. Cel do 45 studów bez przeszkód: prosto.
 - 2026-12-25: skróty przełęczami i tunelami ważą 4× zamiast 3× (`MapRoute.SHORTCUT_COST`), bo drogi do przełęczy liczą się teraz naprawdę, a nie po prostej.
+
+- 2026-12-25 (Rynek, właściciel: „główna fontanna na samym środku ścieżek, okrągłe rondo, czyste połączenie”): Pomnik Założyciela stoi na skrzyżowaniu
+  (196, 56), wokół ring z płyt i 8 prostych odejść z krawężnikami. Domy i ogrody miasta zostają: `plan.py` układa je po staremu, a `finish()` przestawia Rynek na końcu.
+  „Idź do” obchodzi fontannę po ringu (`RoadNet`).

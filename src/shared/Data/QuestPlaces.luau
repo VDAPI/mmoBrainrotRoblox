@@ -45,7 +45,10 @@ local PLACES: { [string]: Place } = {
 			{ x = 420, z = 57 },
 			{ x = 340, z = 57 },
 			{ x = 262, z = 60 },
-			{ x = 196, z = 60 },
+			{ x = 220, z = 66 }, -- 2026-12-25: round the Founder's Monument, on the ring of its roundabout
+			{ x = 206, z = 80 },
+			{ x = 186, z = 80 },
+			{ x = 172, z = 66 },
 			{ x = 112, z = 62 },
 			{ x = 60, z = 56 },
 			{ x = 20, z = 56 },

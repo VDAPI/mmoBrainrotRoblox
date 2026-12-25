@@ -18874,3 +18874,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `NavController`: plan trasy raz na cel (w kawałkach po 3 ms), marsz od zakrętu do zakrętu; zakręt nie do przejścia jest pomijany, potem nowy plan, dopiero potem „nie mogę dojść”. `AutoGrindController`: ta sama ścieżka co przewodnik i wychodzenie z zacięcia (`WalkStall`).
 - Testy: `roadnet.spec` (NPC, jaskinie, łowiska: trasa między wszystkimi w krainie). Bez Studio.
 - Braki w danych dróg (trasa idzie tam na przełaj): od wylotu Wilczego Wąwozu (−440, −1212) i Ścieżki Przemytników (392, −1160) do dróg Mrocznego Boru, od Starej Sztolni (2400, −1360) do dróg Pustkowi.
+
+## Miasto: rondo na Rynku (2026-12-25)
+- `docs/miasto/tools/plan.py` (`moved`, `RONDO_PAVING`, `finish`), art `rynek-podloga` v4 (`city_rynek_floor_02`, do importu), `TownGen/Floor`, `TownFurniture.SCENES`, `RoadNet` (ring i odejścia), `QuestPlaces` (eskorta do Katedry), `FilmScenes` (Rynek). Krąg Kamieni obrócony schodami do ronda. Podgląd tylko w Blenderze, bez Studio.
