@@ -321,6 +321,8 @@ local PLACEMENTS: { Placement } = {
 	},
 	{
 		id = "burnt_ford",
+		-- 2026-12-25 (a frame of the game: small in its valley): with Data/Terrain/Passes' hollow and river
+		scale = 1.3,
 		model = "world_burnt_ford_01",
 		map = "ashen",
 		role = "pass",
@@ -1984,6 +1986,18 @@ table.insert(PLACEMENTS, {
 	-- (2026-12-25, v02: the earth is the terrain itself, Geo.relief: the banks, the brook's bed)
 	pads = {},
 	clear = 88,
+	-- 2026-12-25 (a frame of the game: the den hidden by trees): the gorge's floor before it past the lost camp to the fallen
+	-- giant, and the rise over its low southern rim
+	views = {
+		{ 3, -88, 24 },
+		{ 5, -106, 20 },
+		{ 8, -124, 18 },
+		{ 13, -141, 17 },
+		{ 20, -165, 16 },
+		{ -97, 0, 27 },
+		{ -121, 0, 27 },
+		{ -94, -32, 21 },
+	},
 	persistent = false,
 	sites = { "bearHollow" },
 	replacesBuilds = { "BearDen_1", "BearDen_2", "BearDen_3" },

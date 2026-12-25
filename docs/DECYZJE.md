@@ -9106,6 +9106,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Trawę samego terenu skraca `Workspace.Terrain.GrassLength` = 0,2, ustawiane ręcznie w Studio (skrypt może ją tylko czytać). Serwer ostrzega przy starcie, gdy jest większa niż `Config.GrassLengthMax`.
 - 2026-12-25 (miasto): rozmiar modelu z Kit liczy się razem z kostką `__ref` z GLB, także gdy import jej nie ma (atrybut `Mark` albo `Data/KitMarks`). Po zmianie kolizji lub ziemi modelu miasta: `python3 tools/kit/town_floors.py <folder z GLB>`.
 
+- 2026-12-25 (widok miejsc): `views` w `Data/WorldModels` to kręgi bez drzew generatora przed miejscem (skały i rekwizyty zostają), `air` w
+  `Data/WorldWays` to własne powietrze miejsca na drodze (bez niego działa samo przejście dwóch krain), `zones` w `Data/Terrain/Passes` własny
+  grunt odcinka przełęczy. Na razie: Niedźwiedzi Jar i Spalony Bród.
 - 2026-12-25 (sale bossów, dziury): gra rysuje tylko przód trójkąta; `caveview.py --backs` na czterech salach i promienie na Kurhanie
   wskazały części widziane od tyłu (mozaiki Morvane, bębny i ozdoby tronu Grimroka, broda paszczy Azgora, nisza bramy Kurhanu). Są w
   `BOTH_SIDES` (`tools/studio/sort_imports.luau`), bez ponownego importu; `boss_halls.py` odwraca też bryły przy następnym budowaniu.
