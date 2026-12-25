@@ -1584,6 +1584,7 @@ type Attack = {
 	start: number,
 	interval: number?,
 	from: AttackPose.Pose?,
+	fromGrip: boolean?, -- 2026-12-25: `from` is the rest grip the weapon was held in
 	pose: AttackPose.Pose?,
 	frozenAt: number?, -- S113 hitstop: the motion clock stands still since then
 	clip: CharacterClips.Play?, -- S113: a real clip plays instead of the pose
@@ -2147,8 +2148,18 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		local held = if weapon then HandFit.restIn(rest, weapon, line) else rest
 		if casting and skillPose then
 			skillPose = SkillPose.withGrip(skillPose, skillWeight, held :: any, restWeight)
-		elseif pose then
-			pose = SkillPose.withGrip(pose, weight, held :: any, restWeight)
+		elseif pose and attack then
+			-- the first blow winds up from the grip itself, not from hanging arms; only its share of the joints ramps
+			local t = (attack.frozenAt or now) - attack.start
+			local ramp = AttackPose.timing(attack.motion, attack.interval, attack.step).windup * 0.3
+			if attack.fromGrip and t < ramp then
+				weight = math.clamp(t / ramp, 0, 1)
+			else
+				pose = SkillPose.withGrip(pose, weight, held :: any, restWeight)
+			end
+			if not attack.from and restWeight >= 1 and t < ramp then
+				attack.from, attack.fromGrip = held :: any, true
+			end
 		end
 	end
 	-- 2026-12-22: a cast on the run leaves the legs and the root to the walk (Motion.run)
