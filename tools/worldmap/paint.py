@@ -38,7 +38,7 @@ PAINT = {
     "dusk": dict(grass="#4B6452", leaf="#34503F", ground="#5E5E4C", mud="#454E42", rock="#656C70", sand="#8C866C",
                  low="#2F4A3E", peak="#5C6570", cap="#C2CEDA", tree=("#22392F", "#2D4A3A", "#3B5945")),
     "ash": dict(grass="#8D7A5C", leaf="#6F6148", ground="#9C8264", mud="#6B5A4B", rock="#6C5F5A", sand="#A98C68",
-                low="#77614F", peak="#5A4C4B", cap="#83706A", tree=("#3E332E", "#54433A", "#6A5444")),
+                low="#8B735A", peak="#5A4C4B", cap="#83706A", tree=("#3E332E", "#54433A", "#6A5444")),
     "frost": dict(grass="#9FB4C6", leaf="#8AA3B6", ground="#A9B3BA", mud="#8E9BA5", rock="#808E9C", sand="#BFC8CC",
                   low="#A9BBC8", peak="#75859A", cap="#E2EAF1", tree=("#38545A", "#4B6A70", "#6D8A90")),
     "coast": dict(grass="#86955A", leaf="#5F7D4C", ground="#A59468", mud="#7F7853", rock="#8A8A82", sand="#D8C694",
@@ -380,7 +380,12 @@ class Painter:
             if not m.any():
                 continue
             key = MATERIAL.get(n, "ground")
-            if key.startswith("#"):
+            if n in ("Snow", "Glacier"):  # snow thins out into the lower land's own grass, not along its square's edge
+                if "snow" not in cache:
+                    k = smooth(0.25, 0.85, self.w["frost"] + 0.25 * noise(self.X, self.Z, 160, 46, 4))[..., None]
+                    cache["snow"] = self.mix("grass") * (1 - k) + rgb(MATERIAL["Snow"]) * k
+                col[m] = cache["snow"][m]
+            elif key.startswith("#"):
                 col[m] = rgb(key)
             else:
                 if key not in cache:
