@@ -23,22 +23,7 @@ local WorldModels = require("../WorldModels")
 
 local o = Kit.o
 
--- Owner 2026-11-01: no decorative crows on Crow Field (a crowd hanging in the air that flew off on approach); its
--- monster crows and the contracts on them stay. A world point (MeadowsGen.all checks every perch once it is in the
--- world: a tree's own x, z are in its forest tile's frame).
-local function inCrowField(x: number, z: number): boolean
-	for _, area in Areas.areas do
-		if area.id == "meadows_crowfield" then
-			local r = area.rect
-			return x >= r[1] and x <= r[3] and z >= r[2] and z <= r[4]
-		end
-	end
-	return false
-end
-
 local Nature = {}
-
-Nature.inCrowField = inCrowField
 
 export type TreeKind = "oak" | "giantOak" | "birch" | "pine" | "willow" | "dead"
 

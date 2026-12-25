@@ -917,7 +917,11 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 				return grown(polyBox(flat), ramp.w / 2 + RAMP_SHOULDER + 1)
 			end),
 			patches = pick(shape.patches, false, cx, cz, function(patch: any): { number }
-				return round(patch.x, patch.z, patch.r + 2) -- the edge wanders by 2 studs (surfaceAt)
+				local r = patch.r + 2 -- the edge wanders by 2 studs (surfaceAt)
+				if patch.x2 and patch.z2 then
+					return grown(polyBox({ patch.x, patch.z, patch.x2, patch.z2 }), r)
+				end
+				return round(patch.x, patch.z, r)
 			end),
 			roads = roadGrid[k],
 			streams = streamGrid[k] ~= nil,
@@ -1738,6 +1742,25 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 		return h
 	end
 
+	-- 2026-12-25: measured relief under a landmark model (Data/Terrain/Types Stamp)
+	local STAMPS: { ShapeTypes.Stamp } = shape.stamps or {}
+	local function stamped(x: number, z: number, h: number): number
+		for _, st in STAMPS do
+			local fx, fz = (x - st.x - st.ox) / st.step, (z - st.z - st.oz) / st.step
+			local nx, nz = st.nx, #st.heights // st.nx
+			local edge = math.min(fx, fz, nx - 1 - fx, nz - 1 - fz)
+			if edge > 0 then
+				local i, k = math.min(math.floor(fx), nx - 2), math.min(math.floor(fz), nz - 2)
+				local at = k * nx + i + 1
+				local list = st.heights
+				local a = lerp(list[at], list[at + 1], fx - i)
+				local b = lerp(list[at + nx], list[at + nx + 1], fx - i)
+				h = lerp(h, st.y + lerp(a, b, fz - k), smoothstep(math.min(1, edge * st.step / st.blend)))
+			end
+		end
+		return h
+	end
+
 	-- 2026-12-08 (owner: walk into a cave, the portal in a hall inside): the rock over the walk-in caves' passages and
 	-- halls (Logic/TunnelCover; World/Build.tunnel carves them)
 	local COVER = TunnelCover.new(shape.map, function(x: number, z: number): number
@@ -1750,6 +1773,9 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 		local h = rawIn(cell, x, z)
 		if #cell.flats > 0 then
 			h = flats(cell, x, z, h)
+		end
+		if #STAMPS > 0 then
+			h = stamped(x, z, h)
 		end
 		local cover = cell.cover
 		if cover == nil then
@@ -2777,7 +2803,10 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas, o
 				return "Mud"
 			end
 			for _, patch in cellAt(x, z).patches do
-				local d = math.sqrt((x - patch.x) ^ 2 + (z - patch.z) ^ 2)
+				local x2, z2 = patch.x2, patch.z2
+				local d = if x2 and z2
+					then TerrainLayers.segDist(patch.x, patch.z, x2, z2, x, z)
+					else math.sqrt((x - patch.x) ^ 2 + (z - patch.z) ^ 2)
 				if d < patch.r + 4 * (n - 0.5) then
 					return patch.material
 				end

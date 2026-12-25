@@ -69,11 +69,7 @@ Grounds.SCENES = {
 		scene("warren", 5, 7, "area"),
 		scene("clover", 3, 6, "area"),
 	},
-	meadows_wolfhills = {
-		-- (the lone howling tree stands in the Wolves' Lair: Data/WorldModels wolf_den, with its own dens)
-		scene("den", 6, 1, "route"),
-		scene("boneHeap", 4, 7, "route"),
-	},
+
 	meadows_toadmire = {
 		scene("reeds", 4, 9, "shore", { band = { 1, 9 } }),
 		scene("toadStones", 3, 4, "shore", { band = { 1, 7 } }),
@@ -84,11 +80,7 @@ Grounds.SCENES = {
 		scene("rooting", 4, 8, "route"),
 		scene("acorns", 3, 5, "area"),
 	},
-	meadows_crowfield = {
-		scene("brokenFence", 9, 4, "area"),
-		scene("carcass", 4, 5, "route"),
-		scene("sheaves", 4, 4, "area"),
-	},
+
 	meadows_banditroad = {
 		scene("cover", 4, 4, "cover"),
 		scene("lootPile", 6, 1, "fixed", { site = "banditCamp", at = { { -4, -35, 0 } } }),

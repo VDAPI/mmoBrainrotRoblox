@@ -8,6 +8,7 @@
 -- Pure; `on` nil = the one world (owner 2026-12-17; false = no placement, kept for the terrain generators' `on`).
 -- Requires no terrain module (Logic/PassTerrain requires this one).
 
+local Lands = require("../Data/Lands")
 local ModelFrame = require("./ModelFrame")
 local Passes = require("../Data/Terrain/Passes")
 local TerrainLayers = require("./TerrainLayers")
@@ -924,6 +925,22 @@ function WorldModels.clearings(mapId: string, on: boolean?): { { number } }
 		if p.map == mapId and not p.land then
 			for _, c in clearingsOf(p, entry.place, offset) do
 				table.insert(out, c)
+			end
+		end
+	end
+	return out
+end
+
+-- 2026-12-25: the same of the models standing on a land (Data/Lands), relative to the land.
+function WorldModels.landClearings(landId: string, on: boolean?): { { number } }
+	local out: { { number } } = {}
+	local origin = Lands.get(landId)
+	if origin then
+		for _, entry in WorldModels.active(on) do
+			if entry.placement.land == landId then
+				for _, c in clearingsOf(entry.placement, entry.place, origin) do
+					table.insert(out, c)
+				end
 			end
 		end
 	end

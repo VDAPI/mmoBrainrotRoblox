@@ -107,19 +107,12 @@ local function makeAll(): { Build }
 	KitSeat.prune(out, MeadowsTerrain.height, trees)
 	LowCover.dropLoose("meadows", out, trees) -- 2026-12-25: the tall plants whose tree went
 	-- 2026-11-01: the points the Builds marked in their own frames (a dead tree's crow, Blueprint.mark) in the world,
-	-- after the prune (a left-out tree takes its mark with it); no decorative crow on Crow Field (Nature.inCrowField,
-	-- in world space: the dead trees' own check ran in their tiles' frames)
+	-- after the prune (a left-out tree takes its mark with it)
 	for _, b in out do
 		local at = b.at
 		for _, m in b.bp.marks do
 			local x, z = Kit.toWorld(at.x, at.z, at.rot, m.p[1], m.p[3])
 			Kit.life(m.kind, x, at.y + m.p[2], z, m.r)
-		end
-	end
-	for i = #Kit.lifePoints, 1, -1 do
-		local p = Kit.lifePoints[i]
-		if p.kind == "perch" and Nature.inCrowField(p.x, p.z) then
-			table.remove(Kit.lifePoints, i)
 		end
 	end
 	treeCache = trees

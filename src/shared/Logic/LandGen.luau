@@ -6,15 +6,18 @@
 --
 --   * Wieś Młyńska: seven thatched cottages round the green facing the well, garden fences, lanterns, the watermill on
 --     the west bank with its wheel turning in the river (a flume from the mill), the timber bridge on the road east;
---   * the wayside shrine on the Mill Road, the stone circle on Wilcze Wzgórza, the wolf den (rocks, gnawed bones, no
---     blood), the smugglers' cairn at the trail's end (crates, a lantern on a post, a rope down the rocks);
---   * Krucze Pole: the farmstead (cottage, barn, haystacks, a fenced field with the scarecrow), the ruined watchtower
---     on the south hill, the woodcutter's hut in the oak grove, the fisher's hut and jetty on Młyński Staw;
+--   * the wayside shrine on the Mill Road, the smugglers' cairn at the trail's end (crates, a lantern on a post, a rope
+--     down the rocks); Wilcze Wzgórza's Whispering Circle and Wolves' Lair are models (Data/WorldModels whisper_circle,
+--     wolf_den), here only the simple stones that stand for them where a place file has no models;
+--   * Krucze Pole: the burnt mill, the stubble and the abandoned cart (Logic/LandCrows) round the Crows' Field's model
+--     (crow_field), the ruined watchtower on the south hill, the woodcutter's hut in the oak grove, the fisher's hut and
+--     jetty on Młyński Staw;
 --   * bridges and the ford where the roads cross the river and the Wolf Brook (Logic/WorldGen/Structures), the trees
 --     of the shape's flora (Logic/WorldGen/Flora; clear of the buildings, the bridges and the seam with the city).
 -- Also the land's zones (name banners), name signs and respawn points for the writer.
 
 local FarmBuild = require("./FarmBuild")
+local LandCrows = require("./LandCrows")
 local LandGenRing = require("./LandGenRing")
 local LandKit = require("./LandKit")
 local Farmland = require("./Farmland")
@@ -25,6 +28,7 @@ local Scarecrow = require("./Scarecrow")
 local Steps = require("./Steps")
 local Structures = require("./WorldGen/Structures")
 local WorldKit = require("./WorldGen/Kit")
+local WorldModels = require("./WorldModels")
 
 local o = WorldKit.o
 
@@ -46,10 +50,6 @@ local cache: { [string]: Gen } = {}
 
 -- Points the trees keep off (land-relative x, z, radius).
 type Clear = { number }
-
-local function toWorld(x: number, z: number, rot: number, lx: number, lz: number): (number, number)
-	return WorldKit.toWorld(x, z, rot, lx, lz)
-end
 
 -- The front (-sin rot, -cos rot) of a frame turned `rot` degrees faces the direction (dx, dz).
 local function facing(dx: number, dz: number): number
@@ -236,8 +236,13 @@ local function millvale(): Gen
 	table.insert(out, sh)
 	keep(S.shrine.x, S.shrine.z, 6)
 
-	-- Wilcze Wzgórza: the stone circle, the wolf den, the smugglers' cairn -----------------------------------------
-	local sc = WorldKit.build(ctx, "StoneCircle", "landmark", S.stoneCircle.x, S.stoneCircle.z, 0)
+	-- 2026-12-25: the places the hunting grounds' models stand on (Data/WorldModels): no tree in their clearings
+	for _, c in WorldModels.landClearings("millvale") do
+		keep(c[1], c[2], c[3])
+	end
+
+	-- Wilcze Wzgórza: what stands for the Whispering Circle and the Wolves' Lair without their models; the cairn ------
+	local sc = WorldKit.build(ctx, "StoneCircle", "landmark", S.stonecircle.x, S.stonecircle.z, 0)
 	do
 		local bp = sc.bp
 		for k = 0, 8 do
@@ -266,10 +271,9 @@ local function millvale(): Gen
 		bp:box(3.4, 1.2, 2.2, 0, WorldKit.gy(ctx, sc, 0, 0) + 0.4, 0, o(WorldKit.darkStone, "shell", { q = true }))
 	end
 	table.insert(out, sc)
-	keep(S.stoneCircle.x, S.stoneCircle.z, 16)
 	sign(-480, -565, "zone.millvale.wolfhills")
 
-	local den = WorldKit.build(ctx, "WolfDen", "landmark", S.wolfDen.x, S.wolfDen.z, S.wolfDen.rot)
+	local den = WorldKit.build(ctx, "WolfDen", "landmark", S.wolfTor.x, S.wolfTor.z, S.wolfTor.rot)
 	do
 		local bp = den.bp
 		for k = 0, 6 do
@@ -284,7 +288,6 @@ local function millvale(): Gen
 		bp:box(4, 0.3, 3, 0, by + 0.1, -1.5, o(WorldKit.fur, "detail", { col = false }))
 	end
 	table.insert(out, den)
-	keep(S.wolfDen.x, S.wolfDen.z, 12)
 
 	local cairn = WorldKit.build(ctx, "SmugglersCairn", "landmark", S.cairn.x, S.cairn.z, S.cairn.rot)
 	do
@@ -307,30 +310,13 @@ local function millvale(): Gen
 	table.insert(out, cairn)
 	keep(S.cairn.x, S.cairn.z, 10)
 
-	-- Krucze Pole: the farmstead and the field ---------------------------------------------------------------------
-	local F = S.farm
-	local house = cottage("FarmHouse", F.x, F.z, F.rot, 12, 9)
-	local bx, bz = toWorld(F.x, F.z, F.rot, 21, 10)
-	cottage("FarmBarn", bx, bz, F.rot + 90, 14, 10, "craft")
-	for k = 0, 2 do
-		prop(house, "prop:haystack", -12 + k * 3.5, 12 + (k % 2) * 2, 1.4, function(bp, y)
-			bp:add(
-				"ball",
-				3.2,
-				3,
-				3.2,
-				-12 + k * 3.5,
-				y + 1.3,
-				12 + (k % 2) * 2,
-				0,
-				0,
-				0,
-				o(Palette.thatch[k % 3 + 1], "shell", { q = true })
-			)
-		end)
-	end
+	-- Krucze Pole: the burnt mill, the field and what stands for its model without it ------------------------------
 	sign(300, 45, "zone.millvale.crowfield")
-	local field = WorldKit.build(ctx, "CrowField", "field", S.scarecrow.x, S.scarecrow.z, S.scarecrow.rot)
+	LandCrows.all(ctx, out, S.crowOak, S.burntMill, function(x: number, z: number): boolean
+		return T.roadDistance(x, z) > 7 and T.streamDistance(x, z) > 7
+	end)
+	keep(S.burntMill.x, S.burntMill.z, 22)
+	local field = WorldKit.build(ctx, "CrowField", "field", S.crowOak.x, S.crowOak.z, S.crowOak.rot)
 	do
 		fence(field, -26, -18, 26, -18)
 		fence(field, 26, -18, 26, 18)
@@ -339,14 +325,8 @@ local function millvale(): Gen
 		Scarecrow.draw(field.bp, 0, WorldKit.gy(ctx, field, 0, 0), 0, {
 			post = o(Palette.timber[1], "shell", { q = false }),
 		})
-		for row = -3, 3 do
-			local y = WorldKit.gy(ctx, field, 0, row * 4.5)
-			field.bp:box(46, 0.5, 1.6, 0, y + 0.15, row * 4.5, o(WorldKit.straw, "detail", { col = false }))
-		end
-		WorldKit.life(ctx, "perch", S.scarecrow.x, field.at.y + Scarecrow.TOP, S.scarecrow.z)
 	end
 	table.insert(out, field)
-	keep(S.scarecrow.x, S.scarecrow.z, 32)
 
 	-- the ruined watchtower on the south hill ---------------------------------------------------------------------
 	local W = S.watchtower
@@ -448,11 +428,14 @@ local function millvale(): Gen
 	local rocks = WorldKit.buildAt("Rocks", "rocks", 0, 0, 0, 0)
 	for _, p in
 		{
-			{ -640, -520, 4 },
-			{ -575, -600, 3 },
+			{ -705, -330, 4 },
+			{ -575, -632, 3 },
 			{ -700, -600, 5 },
-			{ -540, -420, 3 },
-			{ -680, -440, 4 },
+			{ -640, -300, 3 },
+			{ -478, -400, 4 },
+			{ -704, 180, 4 },
+			{ -530, 330, 3.5 },
+			{ -700, 420, 4 },
 			{ -470, -640, 3.5 },
 			{ 250, 560, 4 },
 			{ 420, 520, 5 },
@@ -555,9 +538,10 @@ local function millvale(): Gen
 		signs = signs,
 		zones = {
 			{ nameKey = "zone.millvale.village", rect = { -330, -390, -130, -190 } },
-			{ nameKey = "zone.millvale.wolfhills", rect = { -760, -760, -400, -380 } },
-			{ nameKey = "zone.millvale.crowfield", rect = { 230, -20, 560, 260 } },
-			{ nameKey = "zone.millvale.millpond", rect = { -580, 220, -240, 520 } },
+			{ nameKey = "zone.millvale.wolfhills", rect = { -760, -760, -400, 215 } },
+			{ nameKey = "zone.millvale.wolfhills", rect = { -760, 215, -560, 690 } },
+			{ nameKey = "zone.millvale.crowfield", rect = { -100, -20, 700, 690 } },
+			{ nameKey = "zone.millvale.millpond", rect = { -560, 220, -240, 520 } },
 		},
 		parts = parts,
 	}
