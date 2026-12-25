@@ -277,8 +277,8 @@ describe("World models: placements", function()
 		-- Haven and the Mill Village
 		-- 2026-12-24: and the dressing of twenty-five of them, one placement a place (80 pieces; 2026-12-25: the farm, the Heart Tree, the
 		-- ruins and the lighthouse have their own)
-		expect(#WorldModelsData.placements).toBe(47 + 25 + prepared())
-		expect(#everything - #active).toBe(80)
+		expect(#WorldModelsData.placements).toBe(47 + 22 + prepared())
+		expect(#everything - #active).toBe(69)
 		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2 + prepared())
 		-- 2026-12-23: every model waiting for its rating is in the fixture, its file not among those to import
 		local wired: { [string]: boolean } = {}
