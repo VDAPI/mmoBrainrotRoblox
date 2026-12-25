@@ -6,8 +6,8 @@
 return {
 	model = "world_lava_citadel_yard_01",
 	box = { min = { -143.39, -178.19, -1.81 }, max = { 147.02, 0.5, 74 } },
-	tris = 11846,
-	meshMax = 1996,
+	tris = 12098,
+	meshMax = 2040,
 	colors = {
 		["cytadela_baz"] = "#54515A",
 		["cytadela_baz2"] = "#6D6970",
@@ -90,6 +90,7 @@ return {
 		{ kind = "cyl", c = { 66, -124 }, r = 2, z = { 0, 9 } },
 		{ kind = "cyl", c = { 70, -114 }, r = 2, z = { 0, 9 } },
 		{ kind = "cyl", c = { 66, -103 }, r = 2, z = { 0, 9 } },
+		{ kind = "cyl", c = { 76, -129 }, r = 3.1, z = { 0, 5.56 } },
 		{ kind = "box", x = { -41, -27 }, y = { -161.6, -158.2 }, z = { 0, 8 } },
 		{ kind = "box", x = { 27, 41 }, y = { -161.6, -158.2 }, z = { 0, 8 } },
 		{ kind = "box", x = { 68, 82 }, y = { -89.3, -85.9 }, z = { 0, 8 } },
@@ -102,6 +103,7 @@ return {
 		{ p = { 54, -145, 7 }, range = 40, brightness = 2, color = "#FF7A2A", lamp = false },
 		{ p = { -50, -96, 7 }, range = 34, brightness = 1.6, color = "#FF7A2A", lamp = false },
 		{ p = { -71, -118, 5 }, range = 34, brightness = 1.8, color = "#FF9C50", lamp = false },
+		{ p = { 76, -129, 8.8 }, range = 40, brightness = 1.8, color = "#FF9C50", lamp = false },
 	},
 	spin = nil,
 }

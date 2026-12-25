@@ -11,7 +11,7 @@ ale **nie są postawione w świecie**: robi to jeden skrypt (niżej), gdy na ga�
   zagroda z żelaznych prętów z jamą, balista, pieńki ćwiczebne, basen do hartowania; rynna z lawą pod murem.
 - **Dziedziniec 2, kuźnia**: olbrzymie kowadło z rozżarzoną klingą i opartym młotem, palenisko z okapem i dwoma kominami, formy, sztaby;
   naprzeciw tygiel wielkości chaty, z którego leje się metal, piec szybowy i nieskończony golem z ręką obok. Środek pusty, w posadzce żar.
-- **Dziedziniec 3, straż golemów**: trzy uśpione golemy na cokołach, czwarty siedzi; dom wodza z dachem z żelaznych łusek; dwie rynny z lawą.
+- **Dziedziniec 3, straż golemów**: trzy golemy na cokołach (z młotem, siedzący, bez ręki), czwarty siedzi w kącie; dom wodza z dachem z żelaznych łusek; dwie rynny z lawą.
 - **Miejsce Elity**: taras na wysokości 7 przed paszczą donżonu, szerokie schody z pylonami ognia i dwie boczne rampy.
 - **Donżon-piec**: twarz orka z płonącą paszczą, kłami, oczami i rogatym hełmem, z boków lawospady, trzy kominy do 186 st.
 - Wieże czterech rodzajów: komin (2), graniasta baszta (2), kieł z bazaltu z lawą (2), okrągła strażnica z dachem ze skór (2). Mury przechodzą
@@ -22,10 +22,10 @@ ale **nie są postawione w świecie**: robi to jeden skrypt (niżej), gdy na ga�
 | plik | trójkąty | siatki | największa | światła | kolizje |
 |---|---|---|---|---|---|
 | `v01_gate.glb` = `world_lava_citadel_gate_01` | 5 926 | 21 | 1 078 | 4 | 17 |
-| `v01_yard.glb` = `world_lava_citadel_yard_01` | 11 846 | 26 | 1 996 | 3 | 49 |
+| `v01_yard.glb` = `world_lava_citadel_yard_01` | 12 098 | 26 | 2 040 | 4 | 50 |
 | `v01_forge.glb` = `world_lava_citadel_forge_01` | 10 002 | 26 | 1 758 | 2 | 46 |
-| `v01_keep.glb` = `world_lava_citadel_keep_01` | 16 135 | 24 | 2 514 | 6 | 66 |
-Razem **43 909 trójkątów**.
+| `v01_keep.glb` = `world_lava_citadel_keep_01` | 16 144 | 24 | 2 536 | 6 | 66 |
+Razem **44 170 trójkątów**.
 Wszystkie cztery mają **jeden początek (0, 0, 0)**: oś wjazdu, poziom dziedzińców; Y w górę w GLB, 1 j. = 1 stud.
 Budowa: `/tmp/bpyenv/bin/python build.py` (GLB + rendery), potem
 `tools/kit/world_models.py --art art/zespol/swiat --glb art/zespol/swiat/do_importu world_lava_citadel_{gate,yard,forge,keep}_01`, potem `stylua` na danych.
@@ -66,7 +66,7 @@ Teren potrzebuje `party.elite.floor = poziom + 7`.
 ## Kolizje i światła
 - Kolizje spisuje sam `build.py` (`SOLIDS`): mury i domy jako pudełka, wieże jako walce; sztandary, kosze na murach, płyty, kły na murach bez kolizji.
 - `tests/world_lava_citadel.spec.luau`: budżety, wejście 16 st. szerokie aż do Elity, boczne przejścia i rampy, wolne place i kraty, mury trzymają skaczącego gracza.
-- Światła: 15, zasięg najwyżej 60 (brama 4, plac 3, kuźnia 2, donżon 6). Najmniej ważne: (0, −150, 14), (−50, −96, 7), ogień pylonów (±27.6, 90.5).
+- Światła: 16, zasięg najwyżej 60 (brama 4, plac 4, kuźnia 2, donżon 6). Najmniej ważne: (0, −150, 14), (−50, −96, 7), ogień pylonów (±27.6, 90.5).
 - Efekty: dym nad paleniskiem (−103, −41.5, 72) i nad najwyższym kominem (10, 193, 188).
 
 ## Materiały
@@ -75,10 +75,9 @@ Teren potrzebuje `party.elite.floor = poziom + 7`.
 
 ## Słabe strony (uczciwie)
 - Nie oglądane w Studio: Neon świeci tam mocniej niż w renderach, a lawy jest dużo; w razie czego przyciemnić `lawa2` i `okno`.
-- Wschodnia połowa placu 1 (zagroda, balista) jest ciemna: stoi w cieniu muru, światło dają tylko basen i kosze.
-- Trzy golemy w rzędzie mają tę samą pozę (różnią się młotem, światłem i brakiem ręki).
+- Wschodnia połowa placu 1 (zagroda, balista) jest ciemniejsza: stoi w cieniu muru, światło dają basen, misa ognia i kosze.
 - Tył olbrzymów i zewnętrzna strona murów są proste.
 
 ## docs (PROGRESS / SESJE)
-- 2026-12-25 swiat: Cytadela Lawy v01 (Blender, 4 pliki, 43 909 trójkątów, brama z dwoma olbrzymami, trzy dziedzińce, taras Elity, donżon-piec 186 st.),
+- 2026-12-25 swiat: Cytadela Lawy v01 (Blender, 4 pliki, 44 170 trójkątów, brama z dwoma olbrzymami, trzy dziedzińce, taras Elity, donżon-piec 186 st.),
   montaż `art/zespol/swiat/cytadela-lawy/v01_montaz.png`.

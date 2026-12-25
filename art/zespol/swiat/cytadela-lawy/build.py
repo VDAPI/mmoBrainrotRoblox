@@ -1100,6 +1100,7 @@ def yard_file():
     ballista(83, -147, 0.75)
     for i, (x, y, a) in enumerate(((66, -124, 0.4), (70, -114, 1.2), (66, -103, 1.7))):
         striker(x, y, a, 20 + i)
+    brazier(76, -129, 3.4, 1.35, 73, 40)
     rack(-34, -160.0, PI, 9)
     rack(34, -160.0, PI, 10)
     rack(75, -87.5, 0.0, 11)
@@ -1531,11 +1532,13 @@ def keep_file():
     longhouse(-102, 56, PI / 2)
     for i, (x, y, a, z) in enumerate(((114, 32, 0.0, 3), (121, 58, 0.0, 3), (117, 85, 0.05, 3))):
         with place((x, y, 0), -PI / 2 + a):
-            boxr('baz3', (-12, 12), (-6.4, 6), (-0.6, 2.0))
-            boxr('plyta2', (-11, 11), (-5.6, 5.4), (2.0, 3.0))
-            sbox((-12, 12), (-6.4, 6), (0, 3.0))
-        golem(x, y, -PI / 2 + a, 1.15, 330 + i, z, lit=(i == 1), arms=((1, 1), (1, 1), (1, 0))[i])
-    for x, y in ((102.6, 32), (105.5, 85)):                 # their mauls stand before them, heads down
+            y0_ = -13.6 if i == 1 else -6.4
+            boxr('baz3', (-12, 12), (y0_, 6), (-0.6, 2.0))
+            boxr('plyta2', (-11, 11), (y0_ + 0.8, 5.4), (2.0, 3.0))
+            sbox((-12, 12), (y0_, 6), (0, 3.0))
+        # the first keeps watch over its maul, the second still sits and glows, the third has lost an arm in some old fight
+        golem(x, y, -PI / 2 + a, (1.2, 1.15, 1.05)[i], 330 + i, z, lit=(i < 2), arms=((1, 1), (1, 1), (1, 0))[i], seated=(i == 1), headed=True)
+    for x, y in ((102.6, 32),):                             # its maul stands before it, head down
         for q, w in ((0, 3.4), (1, 2.6)):
             boxr('zel2' if q == 0 else 'rdza', (x - w, x + w), (y - 4.6 + q * 1.6, y + 4.6 - q * 1.6), (0, 5.4 + q * 0.5))
         beam('drewno2', (x, y, 5), (x + 1.0, y, 20), 1.3)
