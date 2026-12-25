@@ -872,8 +872,9 @@ PLAZA = [
     # a carter's corner by the river in the south-west
     # (R26: the tables went, the inn's garden stands there: Logic/TownFurniture.SCENES)
     dict(kind="BasketRack", x=205, z=115, rot=30), dict(kind="PriceBoard", x=212, z=84, rot=0),
-    dict(kind="Cart", x=116, z=102, rot=75),
-    dict(kind="Barrels", x=114, z=112, rot=90),
+    # R44 (the critic: "the quay is bare cobbles"): the barge's load ashore by the crane, from the south-west corner
+    dict(kind="Cart", x=117, z=9, rot=75),
+    dict(kind="Barrels", x=110, z=3, rot=90),
     # 2026-12-24 (the critic: the arena stood in a meadow of ball bushes): its forecourt: two rows of the four classes'
     # flags to the porch with fire bowls at their ends, hucksters and benches for the crowd on the east side
     dict(kind="FlagWarrior", x=-355.5, z=-125.5), dict(kind="FlagWarrior", x=-320, z=-124.5),
