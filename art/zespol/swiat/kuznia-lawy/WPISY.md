@@ -5,7 +5,7 @@ Elity. Pliki `v01*` zostają obok, opis v01 jest niżej.
 
 ## Co opowiada miejsce
 Krasnoludowie zbroili tu kamiennego kolosa. Znakiem kuźni jest twarz kowala (brwi, świecące oczy, wąsy, pleciona broda): wraca na
-pylonach bramy, wieżach, śluzie, tyglu i toporze.
+pylonach bramy, wieżach i śluzie.
 - **Wejście:** dwa pylony z twarzą, świecącą szczeliną, brązowymi obręczami i misą ognia, mur po bokach. Nic nad drogą.
 - **Dziedziniec:** bruk w kręgach, w środku kowadło odlane w brązie, dookoła rowek z żarem między brązowymi obręczami.
 - **Kuźnia:** otwarty plac zamiast hali. Wielkie kowadło z rozgrzaną klingą na tle Wielkiego Pieca: głowy kowala wielkości domu,
@@ -18,8 +18,8 @@ pylonach bramy, wieżach, śluzie, tyglu i toporze.
 
 ## Pliki
 - `build.py` (`--shots 1234 --samples 24`, `--no-render`), `v02.glb`, `v02_1..4.png`, `montage.py`, `v02_montaz.png`, `stats.txt`.
-- 31 717 trójkątów, 25 obiektów `kuznia_<element>` (największy ok. 3 tys.), znacznik `world_lava_forge_01__ref`.
-  Plik do gry: 42 siatki po materiałach, największa 4 126.
+- 31 445 trójkątów, 25 obiektów `kuznia_<element>` (największy ok. 3 tys.), znacznik `world_lava_forge_01__ref`.
+  Plik do gry: 42 siatki po materiałach, największa 4 006.
 - Obrys x −67,9…77,8; y −74,0…80,6; wys. 57 (komin), dym do 72; lawa −2,0; dno −4,8.
 - Nowe materiały: `stal` #7C8088 (Metal), `popiol` #7A6756 (Slate). Skóra miechów jaśniejsza.
 - Kolizje: `SOLIDS` w `build.py` (`build_scene()`), czyta je `tools/kit/world_models.py`.

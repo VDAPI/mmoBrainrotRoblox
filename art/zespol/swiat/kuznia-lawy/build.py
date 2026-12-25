@@ -3,7 +3,7 @@
 The dwarves were arming a stone colossus here when the fire took the place. North of the channel an open forge court:
 the great anvil with a white-hot blade on it before the Great Furnace, a smith's head of stone as large as a house (the
 fire in its mouth, eyes for vents, a bronze moustache, a plaited beard, the chimney on its helm), a giant bellows either
-side. The smith's face is the makers' sign and comes back on the gate's pylons, the towers, the sluice, the crucible. In
+side. The smith's face is the makers' sign and comes back on the gate's pylons, the towers and the sluice. In
 the east the sluice tower and the crucible, whose melt runs past two flasks and half way round the iron casting floor (the
 Elite's place); round it lie the colossus's half-made helm, axe and blade, by the road its shield. West of the ringed yard
 the colossus on its cradle, one arm and a leg still off. v01 (a gabled hall) is in the git history.
@@ -120,10 +120,10 @@ class scaled:
 
 
 class place:
-    """with place(c, rz): build in local coordinates."""
+    """with place(c, rz): build in local coordinates (k: their scale)."""
 
-    def __init__(self, c, rz=0.0, rx=0.0, ry=0.0):
-        self.M = mtx(c, (rx, ry, rz))
+    def __init__(self, c, rz=0.0, rx=0.0, ry=0.0, k=1.0):
+        self.M = mtx(c, (rx, ry, rz)) @ Matrix.Scale(k, 4)
 
     def __enter__(self):
         global XF
@@ -1020,13 +1020,14 @@ def aisles(rr):
         slope(-1, y, y + 0.8, 'kamien_k2', -0.01, 1.0, 0.55, 0.85)
     slope(1, 63.5, 71.0, 'dach', 0.0, 1.0)
     slope(1, 59.6, 63.4, 'dach2', 0.5, 1.0)
-    for y in (52.0, 55.5, 59.0, 62.5):
+    for y in (55.5, 59.0, 62.5):
         slope(1, y, y + 0.8, 'belki', 0.02 if y != 55.5 else 0.45, 1.0, 0.8, -0.8)
+    beam('belki', (29.2, 49.2, 15.5), (14.8, 56.6, 22.2), 0.8, 0.8)     # slipped: the wall's end, the post, the furnace
     for sx in (-1, 1):
         for y in (52.4,):
-            frus('kamien_k2', (sx * 23.0, y, HZ), (2.4, 2.4), (1.9, 1.9), 15.6, 0.4)
+            frus('kamien_k2', (sx * 23.0, y, HZ), (2.4, 2.4), (1.9, 1.9), 16.5, 0.4)
             frus('braz2', (sx * 23.0, y, HZ + 11.0), (2.35, 2.35), (2.3, 2.3), 0.6, 0.4)
-            solid_at((sx * 23.0, y), 1.1, 1.1, (HZ, 17.0))
+            solid_at((sx * 23.0, y), 1.1, 1.1, (HZ, 18.0))
     G = 'tyl'
     for sx in (-1, 1):              # the back walls of the aisles
         xa, xb = sorted((sx * 16.0, sx * 30.0))
@@ -1114,11 +1115,12 @@ def forge_inside():
     global G
     G = 'kowadlo'
     ax, ay = 0.0, 43.6
-    frus('kamien_k2', (ax, ay, HZ - 0.2), (25.0, 12.4), (24.4, 11.8), 0.9, 1.6)
-    frus('kamien_k', (ax, ay, HZ + 0.7), (21.6, 9.6), (21.0, 9.0), 0.8, 1.4)
-    frus('braz2', (ax, ay, HZ + 0.95), (21.9, 9.9), (21.7, 9.7), 0.3, 1.4)
-    z0 = HZ + 1.5
-    with place((ax, ay, z0)):
+    K = 0.88            # low enough for the fire's mouth to show over it from the yard
+    frus('kamien_k2', (ax, ay, HZ - 0.2), (22.6, 11.6), (22.2, 11.2), 0.55, 1.6)
+    frus('kamien_k', (ax, ay, HZ + 0.35), (19.4, 8.8), (19.0, 8.4), 0.45, 1.4)
+    frus('braz2', (ax, ay, HZ + 0.42), (19.7, 9.1), (19.6, 9.0), 0.22, 1.4)
+    z0 = HZ + 0.8
+    with place((ax, ay, z0), k=K):
         # feet, waist, body, face, heel, horn
         for sx in (-1, 1):
             hull('stal', [(sx * x, y, z) for x, z in ((2.0, 0), (7.4, 0), (7.4, 0.8), (3.6, 1.9), (2.0, 1.9)) for y in (-3.5, 3.5)])
@@ -1142,10 +1144,10 @@ def forge_inside():
         hull('zar', [(4.0, y, z) for y in (-1.7, 1.7) for z in (zf - 0.1, zf + 0.6)] + [(4.0, 0, zf + 1.15), (12.0, 0, zf + 0.2), (12.0, 0, zf + 0.7),
                     (9.0, -1.4, zf + 0.1), (9.0, 1.4, zf + 0.1), (9.0, 0, zf + 1.0)])
     LIGHTS.append(((0, 41.5, z0 + 11.5), 900, (1.0, 0.45, 0.18)))
-    solid_at((ax, ay), 12.3, 6.0, (HZ - 0.3, HZ + 0.7))
-    solid_at((ax, ay), 10.6, 4.6, (HZ + 0.7, z0))
-    solid_at((ax - 1.0, ay), 7.6, 3.3, (z0, z0 + 7.6))
-    solid_at((ax + 8.2, ay), 2.6, 1.8, (z0 + 5.6, z0 + 7.4))
+    solid_at((ax, ay), 11.2, 5.7, (HZ - 0.3, HZ + 0.35))
+    solid_at((ax, ay), 9.6, 4.3, (HZ + 0.35, z0))
+    solid_at((ax - 1.0 * K, ay), 7.6 * K, 3.3 * K, (z0, z0 + 7.6 * K))
+    solid_at((ax + 8.2 * K, ay), 2.6 * K, 1.8 * K, (z0 + 5.6 * K, z0 + 7.4 * K))
     G = 'miechy'
     bellows((-20.6, 46.6, HZ), math.pi + 0.75, 1)
     bellows((20.6, 46.6, HZ), -0.75, 2)
@@ -1224,7 +1226,6 @@ def crucible():
         hull('lawa2', [(x, y, z) for x in (-0.7, 0.7) for y, z in ((-3.2, 3.3), (-3.2, 3.85), (-5.7, 3.4), (-5.7, 3.75))])
         for sx in (-1, 1):
             boxr('zelazo', min(sx * 3.4, sx * 4.8), max(sx * 3.4, sx * 4.8), -1.0, 1.0, -1.0, 1.0)
-        mask(lambda u, v, o: (u, -3.75 - 0.1 * v - o, -0.45 + v), 0.95, 'lawa2')
     lip = Matrix.Translation((cxc, cyc, AZ)) @ Euler((tilt, 0, 0)).to_matrix().to_4x4() @ Vector((0, -5.5, 3.45))
     basin = Vector((cxc, -5.6, PZ + 0.8))
     mid1 = lip + Vector((0, -0.7, -1.0))
@@ -1286,7 +1287,7 @@ def crucible():
         boxr('drewno', -3.2, 3.2, -2.6, -1.6, 0.0, 0.6)
         boxr('drewno', -3.2, 3.2, 1.6, 2.6, 0.0, 0.6)
         for j in range(3):
-            frus('golem_m', (0, 0, 0.6 + j * 0.75), (6.0 - j * 0.9, 6.0 - j * 0.6), (5.6 - j * 0.9, 5.6 - j * 0.6), 0.65, 0.9)
+            frus('golem_m', (0, 0, 0.6 + j * 0.75), (6.0 - j * 0.9, 6.0 - j * 0.6), (5.6 - j * 0.9, 5.6 - j * 0.6), 0.75, 0.9)
     solid_at((54.0, -13.0), 3.0, 3.0, (-0.5, 2.8), 0.4)
     ingots((52.6, -21.4, 0.0), 4, 3, 3, -0.2, 'braz')
     ingots((56.6, -24.4, 0.0), 3, 3, 2, 0.6, 'zelazo')
@@ -1391,7 +1392,6 @@ def weapons():
             I = [(2.7, 0.7), (3.5, 2.2), (4.0, 5.2), (3.6, 8.4), (2.7, 10.2)]
             for k in range(4):
                 hull('zar' if k in (1, 2) else 'zar_c', [(x, 0.0, zz) for x, zz in (E[k], E[k + 1])] + [(x, sy * 0.55, zz) for x, zz in (I[k], I[k + 1]) for sy in (-1, 1)])
-            mask(lambda u, v, o: (0.4 + u, -0.7 - o, 6.4 + v), 0.8)
     solid_at((44.8, -58.0), 5.2, 1.6, (-0.5, 9.5), math.radians(42))
     solid_at((44.8 + 2.0, -58.0 - 2.4), 3.8, 1.7, (-0.5, 5.0), math.radians(42))
     # the blade across three blocks (S): no guard, a bare tang; its point just out of the fire
@@ -1536,11 +1536,12 @@ def golem():
         limb('golem', (-3.4, 0.0, 2.8), (4.2, 0.0, 3.1), 1.9, 2.4, 7)
         limb('golem_m', (-1.2, 0.0, 2.9), (3.6, 0.0, 3.1), 2.3, 2.8, 7)
         limb('braz', (2.9, 0.0, 3.1), (3.8, 0.0, 3.1), 2.95, 2.95, 7)
-        hull('golem2', [(x, y, z) for x in (4.4, 7.6) for y in (-2.2, 2.2) for z in (1.3, 4.6)])
-        for j in range(4):
-            y = -2.2 + j * 1.13
-            hull('golem', [(x, y + d, z) for d in (0.0, 0.95) for x, z in ((7.5, 2.2), (7.5, 4.4), (10.2, 4.2), (11.6, 2.6), (11.4, 1.0), (10.4, 1.2))])
-        hull('golem', [(x, y, z) for x, y, z in ((4.8, 2.0, 1.6), (6.6, 2.0, 1.6), (4.8, 2.0, 3.6), (6.6, 2.0, 3.6), (7.4, 4.4, 1.0), (8.8, 3.9, 1.0), (7.4, 4.4, 2.6), (8.8, 3.9, 2.6))])
+        with place((-0.35, 0.0, 0.0)):          # the hand, set into the wrist
+            hull('golem2', [(x, y, z) for x in (4.4, 7.6) for y in (-2.2, 2.2) for z in (1.3, 4.6)])
+            for j in range(4):
+                y = -2.2 + j * 1.13
+                hull('golem', [(x, y + d, z) for d in (0.0, 0.95) for x, z in ((7.5, 2.2), (7.5, 4.4), (10.2, 4.2), (11.6, 2.6), (11.4, 1.0), (10.4, 1.2))])
+            hull('golem', [(x, y, z) for x, y, z in ((4.8, 2.0, 1.6), (6.6, 2.0, 1.6), (4.8, 2.0, 3.6), (6.6, 2.0, 3.6), (7.4, 4.4, 1.0), (8.8, 3.9, 1.0), (7.4, 4.4, 2.6), (8.8, 3.9, 2.6))])
         cyl('zar_c', (-10.55, 0, 2.9), 1.1, 0.3, 7, rot=(0, -math.pi / 2, 0))
     solid_at((c[0] + 0.4 * math.cos(r2), c[1] + 0.4 * math.sin(r2)), 11.0, 2.7, (-0.5, 5.0), r2)
     # the leg on timber blocks

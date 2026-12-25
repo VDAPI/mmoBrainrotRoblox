@@ -1,6 +1,6 @@
-v02 tris=31717 bbox=[-67.9, -74.0, -4.8]..[77.8, 80.6, 72.3]
+v02 tris=31445 bbox=[-67.9, -74.0, -4.8]..[77.8, 80.6, 72.3]
 kuznia_brama 1460
-kuznia_bron 1176
+kuznia_bron 1040
 kuznia_dach 268
 kuznia_dym 576
 kuznia_dziedziniec 1964
@@ -21,6 +21,6 @@ kuznia_sluza 1255
 kuznia_sprzet 334
 kuznia_sztolnia 643
 kuznia_tory 978
-kuznia_tygiel 1586
+kuznia_tygiel 1450
 kuznia_tyl 160
 kuznia_zuzel 1405
