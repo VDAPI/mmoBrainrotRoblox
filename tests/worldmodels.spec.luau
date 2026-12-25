@@ -275,10 +275,10 @@ describe("World models: placements", function()
 		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads;
 		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation; the wagons of the Fisher's
 		-- Haven and the Mill Village
-		-- 2026-12-24: and the dressing of twenty-two of them, one placement a place (69 pieces; 2026-12-25: the farm, the Heart Tree, the
-		-- ruins, the lighthouse, the forge, the hollow and the goblin camp have their own)
-		expect(#WorldModelsData.placements).toBe(47 + 22 + prepared())
-		expect(#everything - #active).toBe(69)
+		-- 2026-12-24: and the dressing of twenty-one of them, one placement a place (66 pieces; 2026-12-25: the farm, the Heart Tree, the
+		-- ruins, the lighthouse, the forge, the hollow, the goblin camp and the wreck have their own)
+		expect(#WorldModelsData.placements).toBe(47 + 21 + prepared())
+		expect(#everything - #active).toBe(66)
 		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2 + prepared())
 		-- 2026-12-23: every model waiting for its rating is in the fixture, its file not among those to import
 		local wired: { [string]: boolean } = {}
@@ -2673,6 +2673,8 @@ describe("the ladders of the world's models", function()
 		{ "world_goblin_camp_01", nil, 0.3, { 30, -36 }, 11.05 },
 		{ "world_smuggler_wreck_01", nil, 9, { -46.5, 15 }, 24 },
 		{ "world_smuggler_wreck_01", nil, 24, { -56.7, 4.3 }, 30 },
+		{ "world_smuggler_wreck_01", nil, 0.3, { -1.47, -3.65 }, 7.59 }, -- v02: up the stern's side, up the bow's
+		{ "world_smuggler_wreck_01", nil, 1.26, { 23.4, -17.63 }, 10.2 },
 		{ "world_trapper_camp_01", nil, 2, { -53, -10.9 }, 14.3 },
 		{ "world_outpost_set_01", "brama", 0, { -15, 6.2 }, 15.6 },
 		{ "world_orc_camp_01", nil, 0.3, { -42.2, -26.0 }, 11.95 },

@@ -17,6 +17,16 @@ Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowy model,
 więc kod i plik wchodzą razem.
 ----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-25: Wrak Przemytników v02, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_smuggler_wreck_01.glb     Wrak Przemytników (Wybrzeże Mgieł): rozdarty dziób z obozem w ładowni i smokiem na dziobnicy, rufa
+                                  z kajutą kapitana, miejsce Elity w rozłupanym środku kadłuba, klif z podejściem i jaskinią;
+                                  31 759 trójkątów, 53 siatki (największa 3 492)
+
+Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje, światła i teren w kodzie są już pod nowy model,
+więc kod i plik wchodzą razem.
+----------------------------------------------------------------------------------------------------
 CO WGRAĆ (2026-12-25: Kuźnia przy Lawie v02, zastępuje model o tej samej nazwie)
 
 Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):

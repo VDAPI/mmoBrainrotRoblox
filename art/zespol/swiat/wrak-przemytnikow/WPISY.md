@@ -1,3 +1,32 @@
+# Wpisy do plików wspólnych: swiat.wrak-przemytnikow v02
+
+## v02 (2026-12-25): przebudowa po krytyce (v01: 82, powalony maszt z reją czytał się z góry jak krzyż)
+- **Żadnych krzyży:** grotmaszt w kawałkach pod różnymi kątami (kikut na pokładzie rufy, dolny odcinek oparty o morską burtę
+  dziobu, stenga przy wodzie), reja leży osobno pod żaglem zarzuconym na burtę; żaden stojący maszt nie ma rei; kotwica bez
+  poprzeczki; latarnie stoją na słupkach albo wiszą wprost na wręgach i belkach (bez ramion).
+- **Do środka:** burta dziobu od lądu rozdarta od piasku po reling (v01 miała tam próg niski na pół postaci), w ładowni obóz
+  przemytników (hamaki, stół z mapą, kontrabanda, latarnie), nad nim dziura w pokładzie; na rufie otwarta kajuta kapitana
+  pod podniesionym pokładem rufowym, luk ze schodami, dwie drabinki linowe na burty (z podestem).
+- **Miejsce Elity:** środek kadłuba rozłupany na plaży: poszycie dna w piasku, dwa rzędy wielkich wręg z resztą klepek,
+  latarnie, od strony klifu płachta kapitana z rzeźbionym krzesłem i skarbem. Krąg wolny r 18 (sztuka) = 20,7 w grze.
+- **Rzeźbiony smok morski** na dziobnicy, przy wejściu brama z dwóch wręg i chodnik z desek do wyrwy, łodzie na brzegu placu.
+- **Klif** to jedna zamknięta bryła do dna morza (v01: sterta cegieł z zielonymi pokrywkami, bez tyłu, nad wodą), z trawiastym
+  podejściem od lądu na czatownię; jaskinia jaśniejsza, 5 latarń.
+- **Grunt:** `teren.json` = teren z gry (zrzut `tools/world_audit.luau` / 1,15), wszystko stoi na nim (v01 liczyła własną plażę
+  i część rzeczy wisiała lub tonęła).
+- Cztery słabości poza zgłoszonymi (poprawione): pusta plaża na wejściu i u Elity; klif z klocków z otwartym tyłem;
+  „wyrwa” w burcie za niska, by wejść; rzeczy wiszące nad dnem lub zasypane (skały rafy, kałuże, skrytka, żagiel).
+
+31 759 trójkątów, 53 siatki w grze (największa 3 492), obrys x −79,9…69,5, y −63,5…55,4, z −10…35,6. Ten sam początek, obrót i
+wysokość co v01. Kolizje i światła pisze sam `build.py` (`SOLIDS`, `WALKS`, `FLIGHTS`, `LADDERS`, `LIGHTS`), czyta je
+`tools/kit/world_models.py` (`wreck_collision`).
+
+Dane w grze: `pads` {29, −14}: h 1,6 → 1,1 (piasek nie wchodzi na podłogę ładowni); `Dressing.luau`: bez ozdób przy wraku
+(−1 miejsce, −3 sztuki: `lodz`, `muszla`, `lup`); `camp`, `at`, `rot`, `scale`, `clear`, `sites` bez zmian.
+
+---
+(niżej: opis v01, nieaktualny tam, gdzie v02 mówi inaczej)
+
 # Wpisy do plików wspólnych: swiat.wrak-przemytnikow v01
 
 Nie edytowałem żadnego pliku wspólnego. Poniżej to, co trzeba dopisać przy wstawianiu do gry (Wybrzeże Mgieł,

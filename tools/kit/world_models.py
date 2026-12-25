@@ -2898,91 +2898,56 @@ def game_quad(pts):
     return [(x, -z, y) for (x, y, z) in pts]
 
 
-def wreck_collision(objs, spec):
-    """The two hull halves through the art's section frames (wrak-przemytnikow/build.py MS, MB): the sides from the
-    sand to the gunwales (the bow's breach on the land side and both breaks open), the stern castle solid under the
-    poop deck; the walking surfaces of WPISY (in the game's frame) and the art's stair flights, the gangway over the
-    gap, the two plank ramps from the sand; the cliff's strata and the cave (open under its roof, the dock and the
-    landing at its mouth with their stairs), the rope bridge to the poop deck; the reef's big rocks."""
-    ns = art_namespace(spec['art_build'])
-    MS, MB, sec, world_, W, ZG = ns['MS'], ns['MB'], ns['sec'], ns['world'], ns['W'], ns['ZG']
-    ZF, CASTLE, ZP, sand_z = ns['ZF'], ns['CASTLE'], ns['ZP'], ns['sand_z']
-    out = []
+WRECK = {}
 
-    def side(M, x0, x1, s, u, skip=None, step=3.0):
-        x = x0
-        while x < x1 - 0.01:
-            xe = min(x1, x + step)
-            if skip and skip[0] < (x + xe) / 2 < skip[1]:
-                x = xe
-                continue
-            p, q = world_(M, sec(x, u, s)), world_(M, sec(xe, u, s))
-            out.append(seg_box((p.x, p.y), (q.x, q.y), 0.35, (-2.0, round(min(p.z, q.z), 1))))
-            x = xe
-    for s in (-1, 1):
-        side(MS, 0.2, CASTLE, s, 1.26)
-        side(MS, CASTLE, 28.5, s, 1.0)
-        side(MB, 39.5, ns['SL'] - 1.0, s, 1.0, skip=(45.5, 53.5) if s < 0 else None)
-    # the transom and the stern castle under the poop deck (its cabin is shut)
-    pts = [world_(MS, (x, y * W(x) * 0.9, ZF)) for x in (0.4, CASTLE) for y in (-1, 1)]
-    tops = [world_(MS, (x, y * W(x) * 0.9, ZP)) for x in (0.4, CASTLE) for y in (-1, 1)]
-    b = fitted_box(pts, -2.0)
-    b['z'] = (-2.0, round(min(p.z for p in tops) - 0.4, 1))
-    out.append(b)
-    # the walking surfaces (WPISY, the game's frame): stern hold, main deck, poop deck, bow hold, forecastle deck
-    for quad in (
-        [(-25.3, 1.2, -5.0), (1.4, -0.7, 1.1), (4.2, 2.7, -10.1), (-22.5, 4.5, -16.3)],
-        [(-17.6, 7.2, -0.7), (-1.1, 6.0, 3.1), (1.9, 9.7, -9.3), (-14.5, 10.8, -13.0)],
-        [(-26.1, 12.5, -2.1), (-17.5, 11.9, -0.1), (-14.8, 15.1, -11.0), (-23.4, 15.7, -12.9)],
-        [(9.1, -0.3, 5.0), (30.4, 1.5, 20.9), (37.1, 3.9, 11.8), (15.7, 2.1, -4.2)],
-        [(24.6, 9.0, 16.9), (31.4, 9.6, 22.0), (36.5, 11.4, 15.1), (29.7, 10.8, 10.0)],
-    ):
-        out.append(plane_ramp(game_quad(quad)))
-    zd_s, zd_b = ZG(14.0) - 1.4, ZG(58.0) - 1.4
-    for M, a, b_, w in ((MS, (24.2, 0, ZF), (14.2, 0, zd_s), 3.6), (MS, (CASTLE + 6.2, 4.0, zd_s), (CASTLE + 0.3, 4.0, ZP), 2.6),
-                        (MB, (48.0, 3.2, ZF), (57.4, 3.2, zd_b), 3.2)):
-        out.append(flight(tuple(world_(M, a)), tuple(world_(M, b_)), w))
-    # the gangway over the gap and the plank ramps from the sand into the bow
-    out.append(flight(tuple(world_(MB, (38.8, -0.6, ZF))), tuple(world_(MS, (28.0, -0.6, ZF))), 2.8))
-    for (lp, wp) in (((38.5, -3.8, ZF), (33.0, -5.5)), ((49.5, -6.0, ZF + 0.2), (49.5, -13.0))):
-        top = world_(MB, lp)
-        p = world_(MB, (wp[0], wp[1], 0.0))
-        out.append(flight((p.x, p.y, sand_z(p.x, p.y) + 0.1), tuple(top), 2.4))
-    # the cliff (its face at x -44 .. -47, strata of 6.5 along y), the cave under its roof (z 15) for y 20 .. 44
+
+def wreck_art():
+    if not WRECK:
+        WRECK.update(art_namespace('wrak-przemytnikow/build.py', ['--ver', 'v02']))
+        WRECK['build_all']()
+    return WRECK
+
+
+def wreck_collision(objs, spec):
+    """The wreck (wrak-przemytnikow/build.py v02): the art's own notes, filled while it builds: SOLIDS (hull sides, masts,
+    ribs, cargo), WALKS (the tilted decks and hold floors), FLIGHTS (stairs, gangways, the rope bridge), LADDERS (the two
+    rope ladders up the sides); by hand the cliff (its landward slope walked up to the lookout), the cave under its roof
+    and the lookout."""
+    ns = wreck_art()
+    spec['lights'] = wreck_lights()
+    out = []
+    for kind, x, y, hx, hy, yaw, z0, z1 in ns['SOLIDS']:
+        out.append(cyl((x, y), round(max(hx, hy), 2), (z0, z1)) if kind == 'cyl' else rotated_box(x, y, hx, hy, (z0, z1), yaw))
+    for corners, thick in ns['WALKS']:
+        out.append(plane_ramp(corners, thick))
+    for a, b_, w in ns['FLIGHTS']:
+        out.append(flight(a, b_, w))
+    for x, y, yaw, foot, top, _ in ns['LADDERS']:
+        out.append(ladder_truss((x, y, math.radians(yaw)), 0.0, 0.0, foot, top))
+    # the cliff: the slope from the land (y -46, 5.1) up to the level top (y -4, 24), the cave (y 20 .. 44, roof 15)
     cave = ns['CAVE']
-    y = -46.0
-    while y < 52.0:
-        y1 = min(y + 6.5, 52.5)  # the art's cliff ends at y 52.8
-        yc = (y + y1) / 2
-        top = ns['cliff_top'](yc)
-        if cave[0] - 1 < yc < cave[1] + 1:
-            out.append(box((-77.0, -68.0), (y, y1), (-2.0, round(top, 1))))
-            out.append(box((-68.0, -45.0), (y, y1), (cave[2], round(top, 1))))
-        else:
-            out.append(box((-77.0, -45.0), (y, y1), (-2.0, round(top, 1))))
-        y += 6.5
-    # the dock in the cave, the landing at its mouth, the stairs and the rope bridge (WPISY, Blender)
-    out.append(box((-61.0, -39.0), (29.0, 33.0), (0.8, 1.8)))
-    out.append(box((-61.0, -57.0), (22.5, 29.0), (0.8, 1.8)))
-    out.append(box((-45.0, -36.0), (14.0, 25.4), (8.0, 9.0)))
-    out.append(flight((-57.0, 23.8, 1.8), (-44.5, 23.8, 9.0), 2.4))
-    out.append(flight((-40.5, 14.2, 9.0), (-40.5, 1.0, 0.9), 2.4))
-    out.append(flight((-36.4, 19.0, 9.0), (-25.1, 7.6, 14.1), 2.5))
-    # the ladder from the landing up the cliff (its truss before the collision's sheer face); the lookout on the top
-    # (`lookout`): its legs, the deck at 30 with the boarded rails, their gap at the west side's south end: the corner
-    # post there climbable (the art has no other way up from the rock at 24)
-    out.append(ladder_truss((-45.0, 15.0, 0.0), 1.03, 0.0, 9.0, 25.0))
+    out.append(ramp((-75.6, -44.8), (-46.0, -4.0), (round(ns['cliff_top'](-46.0), 2), 24.0), -2.0))
+    out.append(box((-75.6, -44.8), (-4.0, cave[0]), (-6.0, 24.0)))
+    out.append(box((-75.6, -44.8), (cave[1], 52.5), (-9.0, 24.0)))
+    out.append(box((-75.6, -67.5), (cave[0], cave[1]), (-9.0, 24.0)))
+    out.append(box((-67.5, -44.8), (cave[0], cave[1]), (13.6, 24.0)))
+    # the ladder from the landing up the cliff; the lookout on the top: its legs, the deck at 30 with the boarded rails,
+    # their gap at the west side's south end: the ladder there
+    out.append(ladder_truss((-45.0, 15.0, 0.0), 1.25, 0.0, 9.0, 25.0))
     for sx in (-1, 1):
         for sy in (-1, 1):
             out.append(cyl((-55.0 + sx * 2.4, 6.0 + sy * 2.4), 0.35, (23.0, 29.7)))
     out += [box((-58.0, -52.0), (3.0, 9.0), (29.4, 30.0)), box((-58.0, -52.0), (3.0, 3.25), (30.0, 31.5)),
             box((-58.0, -52.0), (8.75, 9.0), (30.0, 31.5)), box((-52.25, -52.0), (3.0, 9.0), (30.0, 31.5)),
-            box((-58.0, -57.75), (5.0, 9.0), (30.0, 31.5)),
+            box((-58.0, -57.75), (5.0, 9.0), (30.0, 31.5)), cyl((-50.6, 10.6), 0.45, (23.0, 31.5)),
             ladder_truss((-58.0, 4.0, 0.0), -1.03, 0.0, 24.0, 30.0)]
-    # the reef's big rocks (the tide pools, the beach's props and the cargo stay open)
-    out += cluster_boxes(objs, {'names': ['wrak_skaly'], 'gap': 0.3, 'min': 5.0, 'minh': 3.0,
-                                'region': lambda x, y: y > 4.0})
     return out
+
+
+def wreck_lights():
+    """Every lantern of the art (LIGHTS): the signal far over the sea, the rest by their own ranges."""
+    ns = wreck_art()
+    return [lamp(tuple(round(c, 1) for c in p), rng, 2.0 if rng > 40 else 1.15) for p, _, rng, _ in ns['LIGHTS']]
 
 
 CRAB_SEGS = 6.0
@@ -3213,21 +3178,17 @@ def wyvern_collision(objs, spec):
 
 
 R10 = {
-    # Wybrzeże Mgieł, Wrak Przemytników (coast_wreck, 14-20): the smugglers' two-masted ship broken in two on the east
-    # beach, the bow in the sand (the breach in its side towards the land), the stern on the reef in the shallows, the
-    # cliff with the sea cave (the hidden dock, the landing, the rope bridge to the poop deck), the lookout's signal
-    # lantern on top; the beach (A) open towards the land. The origin is the water's level at the bow's break, the
-    # land at -y (the beach 3 over the water, the model has no sand of its own: the terrain's pads).
+    # Wybrzeże Mgieł, Wrak Przemytników (coast_wreck, 14-20), v02: the smugglers' ship in pieces on the east beach: the bow
+    # in the sand, its land side torn open (the camp in the hold), the stern on the reef with the captain's cabin, the hull's
+    # burst middle round the Elite's circle, the cliff with a way up, the lookout and the sea cave (the hidden dock, the
+    # landing, the rope bridge to the poop deck). The origin is the water's level at the bow's break, the land at -y (the
+    # model has no sand of its own: the terrain's pads).
     'world_smuggler_wreck_01': {
-        'art': 'wrak-przemytnikow/v01.glb', 'source': 'swiat.wrak-przemytnikow v01', 'prefix': 'wrak',
-        'art_build': 'wrak-przemytnikow/build.py',
+        'art': 'wrak-przemytnikow/v02.glb', 'source': 'swiat.wrak-przemytnikow v02', 'prefix': 'wrak',
         'drop': ['world_smuggler_wreck_01__ref'],
-        'mats': R10_MAT,
+        'mats': dict(R10_MAT, rzezba2='Wood', jaskinia2='Rock', pas='WoodPlanks'),
         'shadowless': ['wrak_ogien', 'wrak_okno', 'wrak_siec', 'wrak_lina', 'wrak_glony', 'wrak_glony2', 'wrak_kaluza'],
-        'lights': [lamp((-50.8, 10.6, 33.8), 60, 2.0, '#FFA857')] + [
-            lamp(p, 18, 1.0) for p in [(-25.2, 5.2, 16.1), (-10.5, 3.2, 5.7), (13.9, -2.7, 5.6), (21.6, -8.7, 6.9),
-                                       (30.8, -15.6, 7.9), (-58.2, 32.6, 6.3), (-45.2, 32.6, 6.3), (-63.0, 26.0, 6.5),
-                                       (-35.4, -9.1, 5.6)]] + [lamp((-37.3, 21.2, 14.5), 22, 1.2)],
+        'lights': [],
         'collide_fn': wreck_collision,
     },
     # Wybrzeże Mgieł, Zatoka Krabów (coast_crabcove, 10-16): the sheltered cove, its crescent beach in a ring of cliffs,
