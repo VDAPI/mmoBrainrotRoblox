@@ -613,5 +613,14 @@ Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world
                                   przystani, wędzarnia, nabrzeże z sieciami, żaglówka i łodzie, podwórze z desek, otwarta wiata
                                   wozu; 31 822 trójkąty, 66 siatek (największa 4 808)
 
+Potem sort_imports.luau i zapis miejsca, kod i plik wchodzą razem.
+----------------------------------------
+CO WGRAĆ (2026-12-25: Farma na Łąkach v02, zastępuje model o tej samej nazwie)
+
+Import 3D w Studio (najpierw usunąć stary z ReplicatedStorage.Assets.Kit.world; bez dzielenia i bez skalowania):
+  world_meadow_farm_01.glb        Farma Bartosza (Szepczące Łąki): dom z gankiem przodem do wejścia, wysoki gołębnik z zającem,
+                                  czerwona stodoła, spichlerz, łuk z róż, pola, ogród, sad; 31 925 trójkątów, 87 siatek
+                                  (największa 4 241)
+
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Kolizje i światła w kodzie są już z v02, więc kod i plik
 wchodzą razem.

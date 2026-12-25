@@ -86,15 +86,6 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "meadow_farm",
-		set = "wild",
-		pieces = {
-			{ piece = "wozek", at = { 27.6, -35 }, yaw = 270 },
-			{ piece = "towary", at = { 20.3, -6.4 }, yaw = 280 },
-			{ piece = "stol", at = { 18.5, 60.3 }, yaw = 115 },
-		},
-	},
-	{
 		place = "mill_village",
 		set = "wild",
 		pieces = {

@@ -1488,14 +1488,21 @@ table.insert(PLACEMENTS, {
 	model = "world_meadow_farm_01",
 	map = "meadows",
 	role = "landmark",
-	at = { x = -652, z = -196 }, -- the farm's yard (site farm)
+	at = { x = -652, z = -196 }, -- the farm's yard (site farm); v02 (2026-12-25): farmhouse, dovecote, red barn
 	rot = 180, -- its path (Blender -Y) south towards the merchant road
 	ground = {
 		samples = { { 0, -50 }, { -45, -45 }, { 45, -45 }, { 0, 0 }, { -45, 35 }, { 45, 45 } },
 		sink = 0.3,
 	},
-	-- the fields' and the orchard's corners level with the yard (the site's flat: r 66, Data/Terrain/meadows)
-	pads = { { x = 0, y = 0, rIn = 84, rOut = 96, h = 0, material = "Grass" } },
+	-- the fields' and the orchard's corners level with the yard (the site's flat: r 66, Data/Terrain/meadows); bare earth
+	-- well inside the v02 model's skins of trodden and ploughed ground, so that no blade of grass grows through them
+	pads = {
+		{ x = 0, y = 0, rIn = 84, rOut = 96, h = 0, material = "Grass" },
+		{ x = 4, y = -3, rIn = 14, rOut = 16, h = 0, material = "Ground" }, -- the yard
+		{ x = 28, y = -41, rIn = 8, rOut = 10, h = 0, material = "Ground" }, -- the wheat
+		{ x = 44, y = -41, rIn = 9, rOut = 11, h = 0, material = "Ground" },
+		{ x = -46.5, y = 34.5, rIn = 7.5, rOut = 9.5, h = 0, material = "Ground" }, -- the raided turnips
+	},
 	clear = 90,
 	persistent = false,
 	-- Logic/MeadowsGen/Homes farm(): the house, the barn, the yard; Dressing: the torn wattle by the old plot

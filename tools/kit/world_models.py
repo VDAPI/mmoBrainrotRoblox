@@ -4378,94 +4378,6 @@ def cave_collision(objs, spec):
     return out
 
 
-def farm_collision(objs, spec):
-    """The farm by WPISY (farma-lak/build.py): the house (its plinth and walls, the porch's posts), the barn, the
-    granary on its staddle stones (its body over them, the steps), the coop, the pigsty's shed, the well, the cart,
-    the woodpile, the kennel, the hives' bench, the bales; the field, garden and pen fences as thin rails of 3 (the
-    art's rail_fence: their gates, the broken span and the gaps open), the coop's wattle run; the trees' trunks (the
-    apple trees, the oaks). No collision: crops, the hay rows, roofs over the walls, animals, the raided corner."""
-    ns = art_namespace(spec['art_build'])
-    HX0, HX1, HY0, HY1 = ns['HX0'], ns['HX1'], ns['HY0'], ns['HY1']
-    BX0, BX1, BY0, BY1 = ns['BX0'], ns['BX1'], ns['BY0'], ns['BY1']
-    rec = record_steps(ns, ['rail_fence', 'wattle', 'apple_tree', 'round_bale', 'square_bale', 'woodpile', 'cart',
-                            'well', 'lamp_post', 'scarecrow'],
-                       lambda n: [n[f]() for f in ('farmhouse', 'barn', 'granary', 'coop', 'pigsty', 'yard', 'garden',
-                                                   'fields', 'orchard', 'raided')])
-    out = []
-    # the house: plinth and walls (the jettied floor over them), the barn, the granary, the coop, the pigsty's shed
-    out.append(box((HX0 - 0.4, HX1 + 0.4), (HY0 - 0.4, HY1 + 0.4), (-0.5, 17.2)))
-    out.append(box((BX0 - 0.4, BX1 + 0.4), (BY0 - 0.4, BY1 + 0.4), (-0.5, 13.0)))
-    out.append(box((41.4, 52.6), (-13.3, -4.7), (2.4, 9.0)))
-    for ix in (-4, 0, 4):
-        for iy in (-3, 0, 3):
-            out.append(cyl((47.0 + ix, -9.0 + iy), 0.8, (-0.3, 2.4)))
-    out.append(ramp_between((36.6, -9.0), (41.0, -9.0), 1.6, 0.0, 2.3, -0.3))
-    out.append(box((-24.8, -19.2), (6.8, 11.2), (1.8, 5.2)))
-    for x in (-24.4, -19.6):
-        for y in (7.2, 10.8):
-            out.append(cyl((x, y), 0.3, (-0.3, 1.8)))
-    out.append(box((45.0, 62.0), (21.0, 27.0), (-0.3, 4.2)))
-    # the kennel, the hives' bench, the trough by the pigsty
-    out.append(frame_box((38.0, 8.0, -0.2), (-1.4, 1.4), (-1.0, 1.4), (-0.2, 3.2)))
-    out.append(box((48.0, 53.0), (9.2, 10.6), (-0.2, 1.1)))
-    # the fences (posts and rails), their gates, gaps and broken spans open
-    for a, kw, _ in rec['rail_fence']:
-        pts = a[0]
-        gaps = kw.get('gaps', a[1] if len(a) > 1 else ())
-        step = kw.get('step', a[2] if len(a) > 2 else 6.0)
-        h = kw.get('h', a[3] if len(a) > 3 else 3.0)
-        broken = kw.get('broken', a[4] if len(a) > 4 else ())
-        for (p, q) in zip(pts[:-1], pts[1:]):
-            L = math.hypot(q[0] - p[0], q[1] - p[1])
-            n = max(1, round(L / step))
-            ps = [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(n + 1)]
-            for i in range(n):
-                mid = ((ps[i][0] + ps[i + 1][0]) / 2, (ps[i][1] + ps[i + 1][1]) / 2)
-                if any(math.hypot(mid[0] - gx, mid[1] - gy) < gr for gx, gy, gr in gaps):
-                    continue
-                if any(math.hypot(mid[0] - gx, mid[1] - gy) < gr for gx, gy, gr in broken):
-                    continue
-                out.append(seg_box(ps[i], ps[i + 1], 0.3, (-0.3, round(h, 1))))
-    for a, kw, _ in rec['wattle']:
-        p, q = a[0], a[1]
-        gaps = kw.get('gaps', ())
-        L = math.hypot(q[0] - p[0], q[1] - p[1])
-        n = max(1, round(L / 2.6))
-        ps = [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(n + 1)]
-        for i in range(n):
-            mid = ((ps[i][0] + ps[i + 1][0]) / 2, (ps[i][1] + ps[i + 1][1]) / 2)
-            if any(math.hypot(mid[0] - gx, mid[1] - gy) < gr + 0.8 for gx, gy, gr in gaps):
-                continue
-            out.append(seg_box(ps[i], ps[i + 1], 0.25, (-0.2, 2.6)))
-    # the well, the cart, the woodpile, the lantern posts, the bales, the scarecrows' poles
-    for a, kw, _ in rec['well']:
-        out.append(cyl((a[0], a[1]), 2.5, (-0.3, 2.9)))
-        out.append(box((a[0] - 1.5, a[0] + 2.5), (a[1] - 4.8, a[1] - 3.2), (-0.3, 1.1)))
-    for a, kw, _ in rec['cart']:
-        c, rz = a[0], a[1]
-        out.append(frame_box((c[0], c[1], rz), (-3.2, 3.2), (-2.3, 2.3), (-0.2, 4.4)))
-    for a, kw, _ in rec['woodpile']:
-        x0, y0, y1 = a[:3]
-        out.append(box((round(x0 - 2.4, 2), round(x0 + 0.2, 2)), (round(y0 - 0.4, 2), round(y1 + 0.4, 2)), (-0.2, 4.4)))
-    for a, kw, XF in rec['lamp_post']:
-        out.append(cyl((a[0], a[1]), 0.4, (-0.3, round(a[2] if len(a) > 2 else 5.0, 1))))
-    for a, kw, XF in rec['round_bale']:
-        c, rz = XF @ Vector(a[0]), a[1]
-        out.append(frame_box((c.x, c.y, rz), (-1.6, 1.6), (-1.2, 1.2), (c.z - 0.2, c.z + 3.2)))
-    for a, kw, XF in rec['square_bale']:
-        c = XF @ Vector(a[0])
-        if c.z < 0.5:
-            out.append(frame_box((c.x, c.y, a[1]), (-1.25, 1.25), (-0.7, 0.7), (-0.2, 1.25)))
-    for a, kw, XF in rec['scarecrow']:
-        c = XF @ Vector(a[0])
-        out.append(cyl((round(c.x, 2), round(c.y, 2)), 0.3, (round(c.z - 0.3, 1), round(c.z + 4.0, 1))))
-    # the trees' trunks
-    for a, kw, _ in rec['apple_tree']:
-        x, y, s_ = a[:3]
-        out.append(cyl((round(x, 2), round(y, 2)), 0.6, (-0.3, round(4.0 * s_, 1))))
-    return out
-
-
 def waystation_collision(objs, spec):
     """The waystation by its build.py (v03): the inn (stone floor, jettied floor, the bay, the stair turret, the porch's
     deck and posts), the stable wing open under its loft, the store by the wagons, the gate's posts, the well and its
@@ -4616,23 +4528,33 @@ R13 = {
             lamp((-26.0, -14.5, 3.9), 14, 1.2)],
         'collide_fn': cave_collision,
     },
-    # Szepczące Łąki, the Meadow Farm (Bartosz's farmstead): the timber-framed thatched house with its porch, the tall
-    # barn, the granary on staddle stones, the coop and its wattle run, the stone pigsty, the well, the hay cart, bales
-    # and the woodpile round the open yard; the wheat field and the mown meadow by the path from the south, the
-    # vegetable garden (west: the fence quest's plot, its north span broken), the orchard and the hives (north-east),
-    # the raided corner (north-west). The origin is the yard's middle, the path out at -Y.
+    # Szepczące Łąki, the Meadow Farm (Bartosz's farmstead) v02 (2026-12-25): the worn yard with the timber-framed farmhouse
+    # facing the way in (its gabled porch wing, thatch), the tall octagonal dovecote (the farm's landmark), the barn turned to
+    # the yard with its arched doorway open, the granary on staddle stones, the well, the cart, the hens' and the pigs' pens;
+    # an arch of roses over the path from the south between the ripe wheat and the mown meadow with its sheep; the vegetable
+    # garden (west: the fence quest's plot, its north span broken), the hives, the orchard and the oak behind the house, the
+    # raided turnip patch (north-west). The origin is the yard's middle, the path out at -Y.
     'world_meadow_farm_01': {
-        'art': 'farma-lak/v01.glb', 'source': 'swiat.farma-lak v01', 'prefix': 'farma',
+        'art': 'farma-lak/v02.glb', 'source': 'swiat.farma-lak v02', 'prefix': 'farma',
         'art_build': 'farma-lak/build.py',
         'drop': ['world_meadow_farm_01__ref'],
-        'mats': R13_MATS,
+        'mats': dict(R13_MATS, **{
+            'klepisko2': 'Ground', 'deski2': 'WoodPlanks', 'stodola3': 'WoodPlanks', 'drzwi2': 'WoodPlanks', 'gont2': 'RoofShingles',
+            'gont3': 'RoofShingles', 'dach3': 'RoofShingles', 'k_cieply': 'Cobblestone', 'wnetrze2': 'WoodPlanks', 'beczka': 'WoodPlanks',
+            'kapelusz': 'Fabric', 'plotno': 'Fabric', 'welna': 'Fabric', 'kura2': 'SmoothPlastic', 'pysk': 'SmoothPlastic', 'jablko': 'SmoothPlastic',
+            'wiklina': 'Wood', 'zloto': 'Metal', 'worek2': 'Fabric', 'trawa3': 'Grass', 'k_dark': 'Cobblestone'}),
         'transparent': {'farma_woda': 0.2, 'farma_kaluza': 0.15},
-        'shadowless': ['farma_ogien', 'farma_okno', 'farma_woda', 'farma_kaluza'],
-        'lights': [lamp(p, 14, 1.2) for p in [(28.4, 13.1, 7.4), (-6.1, 23.5, 8.4), (-4.5, -22.0, 5.4),
-                                              (8.5, -2.0, 5.4)]] + [
-            lamp(p, 8, 0.6) for p in [(26.0, 12.5, 5.0), (26.0, 12.0, 13.5)]],
-        'fx': [{'kind': 'smoke', 'p': (34.3, 22.3, 30.2)}],
-        'collide_fn': farm_collision,
+        'shadowless': ['farma_ogien', 'farma_okno', 'farma_woda', 'farma_kaluza', 'farma_trawa3', 'farma_nac', 'farma_kwiat', 'farma_kwiat2',
+                       'farma_kwiat3', 'farma_klepisko', 'farma_klepisko2', 'farma_sciezka', 'farma_gleba', 'farma_gleba2', 'farma_bloto',
+                       'farma_stern', 'farma_stern2'],
+        'lights': [lamp(p, 16, 1.2) for p in [(-6.4, -26.1, 5.7), (12.0, -26.1, 5.7), (-15.5, 9.5, 6.1), (23.6, 8.8, 6.1),
+                                              (45.5, -4.2, 5.7)]] + [
+            lamp((8.0, 17.3, 5.0), 18, 1.2),  # the two lanterns by the porch's steps
+            lamp((-15.6, 15.6, 4.6), 12, 1.0),  # by the dovecote's door
+            light((41.3, 9.3, 3.4), 18, 1.4, '#FFB060'),  # on the barn's threshing floor
+            lamp((-21.0, 22.5, 39.4), 26, 1.4)],  # the dovecote's lantern turret
+        'fx': [{'kind': 'smoke', 'p': (17.6, 31.7, 34.2)}],
+        'collide_fn': lambda objs, spec: art_scene_solids(spec['art_build']),
     },
     # Szepczące Łąki, the Merchants' Waystation on the Kupiecki Trakt: the inn "Pod Złotym Kuflem" (stone ground floor,
     # jettied timber upper floor), the two covered merchants' wagons with their unloaded goods, the horse line and the
