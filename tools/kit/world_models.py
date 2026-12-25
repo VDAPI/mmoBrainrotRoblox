@@ -2541,16 +2541,16 @@ R09 = {
                  'dachowka2': 'Slate', 'marmur': 'Slate', 'marmur2': 'Slate', 'posag': 'Slate', 'posag2': 'Slate',
                  'cyna': 'Metal', 'obraz': 'Fabric', 'bochen': 'SmoothPlastic', 'glina': 'SmoothPlastic',
                  'mosiadz': 'Metal', 'plachta': 'Fabric', 'plyty2': 'Slate',
-                 'wosk': 'SmoothPlastic', 'papier': 'SmoothPlastic', 'szyba': 'Neon', 'szyba2': 'Glass',
+                 'wosk': 'SmoothPlastic', 'papier': 'SmoothPlastic', 'szyba2': 'Glass',
                  'lustro': 'SmoothPlastic', 'lustro2': 'SmoothPlastic', 'woda': 'Glass'},
-        'transparent': {'ruiny_woda': 0.15, 'ruiny_szyba': 0.25, 'ruiny_szyba2': 0.25},
+        'transparent': {'ruiny_woda': 0.15, 'ruiny_szyba2': 0.25},
         'shadowless': ['ruiny_duch', 'ruiny_duch2', 'ruiny_znak', 'ruiny_bluszcz', 'ruiny_bluszcz2', 'ruiny_trawa_k',
-                       'ruiny_sztandar', 'ruiny_sztandar2', 'ruiny_szyba', 'ruiny_szyba2', 'ruiny_woda', 'ruiny_cyna'],
+                       'ruiny_sztandar', 'ruiny_sztandar2', 'ruiny_szyba2', 'ruiny_woda', 'ruiny_cyna'],
         'lights': [
             fire((-17.8, 27, 3.0), 26, 1.4, '#6BFFD9'),  # the hall's cold hearth
             light((0, 25.5, 18.8), 34, 1.6, '#6BFFD9', lamp=False),  # the chandelier behind the great window
             light((-44.2, 37.3, 29.1), 34, 1.6, '#80CCFF', lamp=False),  # the watch fire on the tower
-            light((0, -18.3, 8.3), 22, 1.0, '#6BFFD9', lamp=False),  # the Lady's flame
+            light((-1, -18.5, 8.9), 22, 1.0, '#6BFFD9', lamp=False),  # the Lady's flame
             light((29.2, -40.1, 5.7), 22, 1.0, '#80CCFF', lamp=False),  # the mirror
             light((-45.0, 14.4, 2.9), 20, 1.2, '#6BFFD9', lamp=False),  # the kitchen's hearth
             light((42.6, 39, -2.1), 14, 1.0, '#80CCFF', lamp=False),  # the crypt's door

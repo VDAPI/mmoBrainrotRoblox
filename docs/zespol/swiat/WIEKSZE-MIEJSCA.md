@@ -178,7 +178,7 @@ siedziby dają budowle generatora. `world_audit` i `world_room` mierzą teraz ta
 | --- | --- | --- | --- | --- | --- |
 | `misty_crossroads` | 1 | 17,5 / 16,5 (na drogach) | 30,0 / 21,1 | 15 → 32 | 42 |
 | `witch_hut` | 1 → 1,4 | 12,4 / 10,0 | sucho 25,2 / 19,0 (z płycizną 40,2 / 21,9) | 25 → 78 (z płycizną) | 41 |
-| `haunted_ruins` | 1,1 → 1,45 | 26,0 / 19,1 | 31,4 / 22,7 (v02) | 10 → 14 | 30 → 28 (v02) |
+| `haunted_ruins` | 1,1 → 1,45 | 26,0 / 19,1 | 31,4 / 22,6 (v02) | 10 → 14 | 30 → 28 (v02) |
 
 - **Rozstaj:** plac kultu za tarasem z kamiennym kręgiem, na wschód od niecki, 20 studów od drogi głównej. Głazy z runami,
   sztandary, ołtarz i namioty stawia `DuskwoodGen/Crossroads`. Niecka, drogi, Jorund i strażniczka zostają na miejscu.
