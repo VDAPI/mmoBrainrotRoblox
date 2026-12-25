@@ -199,7 +199,7 @@ describe("WeaponWork", function()
 		})
 		expect(known.axe_a == work and known.axe_b == work and known.sword1h_20 == nil).toBe(true)
 		local real = WeaponWork.index({ WeaponLooks.assets, nil :: any })
-		expect(real.sword1h_25 ~= nil and real.sword1h_20 == nil).toBe(true)
+		expect(real.sword1h_25 ~= nil and real.sword1h_20 ~= nil).toBe(true)
 		expect(WeaponWork.counts("Ornament")).toBe(false)
 		expect(WeaponWork.counts("Blade")).toBe(true)
 	end)
@@ -270,11 +270,13 @@ describe("WeaponWork", function()
 
 	it("a crossbow's row along its prod lays the effect along it, to both horns, off the hand", function()
 		local rows, seen = WeaponWork.index({ WeaponModels }), 0
-		for key, asset in WeaponModels :: any do
+		for key, row in WeaponModels :: any do
 			local kind = string.match(key, "^(%a*crossbow)_")
-			if not kind then
+			-- (the Meadows heavy crossbows have next to no prod: their row is the muzzle)
+			if not kind or (kind == "heavycrossbow" and not row.model) then
 				continue
 			end
+			local asset = WeaponLooks.assets[key]
 			seen += 1
 			local work = asset.work
 			expect({ key, rows[asset.model] == work, work.from[2] == work.to[2] }).toEqual({ key, true, true })
@@ -302,7 +304,7 @@ describe("WeaponWork", function()
 			end
 			expect({ key, left and right }).toEqual({ key, true })
 		end
-		expect(seen).toBe(32)
+		expect(seen).toBe(37)
 	end)
 
 	it("the swirl of the Grandmaster is lower and smaller on a halberd only", function()
