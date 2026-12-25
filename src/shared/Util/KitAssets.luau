@@ -17,6 +17,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Kit = require(ReplicatedStorage.Shared.Data.Kit)
 local KitColors = require(ReplicatedStorage.Shared.Data.KitColors)
 local KitPaint = require(ReplicatedStorage.Shared.Logic.KitPaint)
+local KitMark = require(ReplicatedStorage.Shared.Logic.KitMark)
 local KitPick = require(ReplicatedStorage.Shared.Logic.KitPick)
 local KitSeat = require(ReplicatedStorage.Shared.Logic.KitSeat)
 local KitShadow = require(ReplicatedStorage.Shared.Logic.KitShadow)
@@ -254,6 +255,34 @@ local function prepare(name: string): Template?
 	local look = KitColors[name]
 	if look then
 		KitAssets.paintNamed(model, look, nil, Kit.TRANSPARENT, string.sub(name, 1, 5) == "city_")
+	end
+	-- 2026-12-25: the marker cube the data's sizes count with, back where the sorted import lost it (Logic/KitMark)
+	local mark = source:GetAttribute(KitMark.ATTRIBUTE)
+	local at = KitMark.of(name)
+	local offset = if typeof(mark) == "Vector3" then mark elseif at then Vector3.new(at[1], at[2], at[3]) else nil
+	if offset then
+		local has = false
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") and KitAssets.isMarker(d) then
+				has = true
+				break
+			end
+		end
+		if not has then
+			local own = model:GetBoundingBox()
+			local cube = Instance.new("Part")
+			cube.Name = `{name}__ref`
+			cube.Size = Vector3.one * KitMark.SIZE
+			cube.CFrame = own * CFrame.new(offset)
+			cube.Transparency = 1
+			cube.CastShadow = false
+			cube.Anchored = true
+			cube.CanCollide = false
+			cube.CanQuery = false
+			cube.CanTouch = false
+			cube.Locked = true
+			cube.Parent = model
+		end
 	end
 	local box, size = model:GetBoundingBox()
 	model.WorldPivot = CFrame.new(box.Position - Vector3.new(0, size.Y / 2, 0))

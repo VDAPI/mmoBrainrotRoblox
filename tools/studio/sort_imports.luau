@@ -576,7 +576,19 @@ for _, item in workspace:GetChildren() do
 	else
 		stripScripts(item)
 		if string.sub(target, 1, 4) == "Kit/" and not item:IsA("MeshPart") then
-			-- the marker cube would count in the model's size (Util/KitAssets fits the bounding box)
+			-- the marker cube goes; 2026-12-25: the data's sizes count it, so where it reached past the model its place
+			-- stays as the attribute `Mark` (Logic/KitMark; Util/KitAssets puts an unseen cube back)
+			local cube: BasePart? = nil
+			for _, d in item:GetDescendants() do
+				if
+					d:IsA("BasePart")
+					and (string.find(d.Name, "__ref") or (d.Parent and string.find(d.Parent.Name, "__ref")))
+				then
+					cube = d
+				end
+			end
+			local _, whole = (item :: Model):GetBoundingBox()
+			local centre = if cube then cube.Position else nil
 			for _, d in item:GetDescendants() do
 				if d:IsA("BasePart") and string.match(d.Name, "__%l+$") then
 					local holder = d.Parent
@@ -585,6 +597,10 @@ for _, item in workspace:GetChildren() do
 						holder:Destroy()
 					end
 				end
+			end
+			local own, size = (item :: Model):GetBoundingBox()
+			if centre and (whole - size).Magnitude > 0.02 then
+				item:SetAttribute("Mark", own:PointToObjectSpace(centre))
 			end
 		end
 		if string.sub(target, 1, 4) == "Kit/" and item:IsA("MeshPart") then

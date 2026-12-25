@@ -18833,3 +18833,13 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Miasto: wolne wejścia (2026-12-25)
 - Teatrzyk kukiełkowy stał na dojściu do schodów Stołu Wojennego (Kapitan Aldric); przesunięty na (125, 72), między stragan z owocami a schody (`TownFurniture.SCENES`, `Data/Town/furniture`).
 - `townfurniture.spec`: żadna scena ani nic pełnego z generatora nie stoi w wejściu modelu (`TownModels.entranceLane`).
+
+## Miasto: błędy z gry, wpadanie w podłogę, rampa w domach, zejścia z placu (2026-12-25)
+- **Taras Katedry**: posadzka przed schodami nie miała kolizji, a R41 obniżyło pod nią ziemię, więc postać wpadała.
+  Nowe narzędzie `tools/kit/town_floors.py` (z `tools/town_floors.luau`) przechodzi widoczne podłogi wszystkich modeli
+  i mostów miasta i dokłada brakujące bryły do `Data/Town/floors.luau`; test `tests/townfloors.spec.luau`.
+- **Rampa Królewska przez domy**: sortowanie importu usuwało kostkę `<nazwa>__ref`, a rozmiary w danych ją liczą, więc
+  bruk ramp był 3,5 raza za duży, próg 1,7 raza. `Data/KitMarks` (`tools/kit/model_marks.py`) i `Logic/KitMark` oddają
+  właściwy rozmiar 16 modelom, `sort_imports.luau` zapisuje miejsce kostki w atrybucie `Mark`; `tests/kitmarks.spec.luau`.
+- **Plac Czterech Ścieżek**: ziemia dochodzi do końca wszystkich czterech zejść (`plac_ground`, siatka co 2 study).
+- Test: rampy, schody i mosty nie wchodzą w siebie ani w domy.

@@ -32,7 +32,7 @@ BODY = 4.0  # studs of air a figure needs over a top
 AIR = 7.0  # studs of air over a top it can stand on that nothing may grow into from above
 SOFT = 1.0  # studs a solid out of reach may move
 # their NPC stands half a stud off a bench; the mill is entered only by its door (tests/townmodels.spec)
-EXACT = ("city_guildbanners_01", "city_watermill_01")
+EXACT = ('city_pathsquare_01', "city_guildbanners_01", "city_watermill_01")
 NARROW = 10  # cells: a way this wide or narrower between two solids keeps its width
 
 
