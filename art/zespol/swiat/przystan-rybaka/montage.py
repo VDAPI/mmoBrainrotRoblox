@@ -1,4 +1,4 @@
-# Montaż 1280x1080 z czterech renderów (karta odbioru): python3 montage.py v02 "31 780"
+# Montaż 1280x1080 z czterech renderów (karta odbioru): python3 montage.py v02 "31 822"
 import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
@@ -15,7 +15,7 @@ d = ImageDraw.Draw(M)
 fb = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 20)
 fs = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 15)
 d.text((14, 9), f'Przystań Rybaka  {V}', font=fb, fill=(230, 236, 250))
-d.text((270, 12), f'Szepczące Łąki, Żabi Staw · chata pod kadłubem, latarnia, pomost · 112 × 100 st., wys. 32 · {TRIS} tri',
+d.text((270, 12), f'Szepczące Łąki, Żabi Staw · chata pod kadłubem, latarnia, pomost · 112 × 108 st., wys. 32 · {TRIS} tri',
        font=fs, fill=(170, 182, 210))
 for x, y, t in ((10, 50, '1  od drogi (postać 5 st.)'), (10, 798, '2  chata rybaka i latarnia'), (437, 798, '3  z pomostu na ląd'), (864, 798, '4  z góry')):
     w = d.textlength(t, font=fs)

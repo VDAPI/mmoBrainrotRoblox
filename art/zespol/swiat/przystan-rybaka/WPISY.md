@@ -1,13 +1,18 @@
 # swiat.przystan-rybaka v02 (2026-12-25, po ocenie krytyka 73)
 
-- `v02.glb` zastępuje `v01.glb` pod tą samą nazwą `world_fisher_haven_01`: 31 780 trójkątów, 65 siatek po złączeniu (największa
-  4 834), obrys 112 × 100, wys. 32. Początek układu, obrót, skala (1), poziom wody (0) i lądu (3) bez zmian.
+- `v02.glb` zastępuje `v01.glb` pod tą samą nazwą `world_fisher_haven_01`: 31 822 trójkąty, 66 siatek po złączeniu (największa
+  4 808), obrys 112 × 108, wys. 32. Początek układu, obrót, skala (1), poziom wody (0) i lądu (3) bez zmian.
 - **Nowe:** chata rybaka pod kadłubem starego statku (dziób nad drzwiami od drogi, rufa z trzema oknami nad gankiem od stawu),
   przy niej kwadratowa latarnia przystani (z daleka widać jej światło), wędzarnia otwarta na podwórze, nabrzeże z sieciami,
   żaglówka przy pomoście, pochylnia z łodzią, podwórze z ubitej ziemi i desek, otwarta wiata wozu, wózek z połowem.
 - **Poprawione błędy v01:** okna miały krzyże (teraz dwa pionowe pręty), latarnie wisiały na ramionach (stoją na słupach),
   pale głowicy pomostu i jazu nie sięgały dna, wiata wozu stała w zboczu, pochylnia była pod ziemią, wnętrza łodzi zakrywała
   niebieska płyta, stojaki sieci wisiały nad skarpą.
+- **Druga runda (krytyk 86):** ryby na suszarniach, pod dziobem i w wędzarni mają dłuższe ciało i rozwidlony ogon; na grzbiecie
+  trawiastego wału przy drodze stoi niski płot z wikliny (y -63…-65) z siecią i wiosłami, a w jego przerwie łódź stępką do góry
+  (4.5, -64.9), wszystko z kolizją i poza ścieżkami; kwiaty w skrzynkach to pochylone kielichy z liśćmi; w szopie na łodzie
+  druga lampa na półce wschodniej ściany (35.25, 1.25). Ściany i spody schowane w gruncie usunięte z siatki. `teren.json` sięga teraz
+  do y -80 (tam grunt jest na ok. 7).
 - **Teren:** `teren.json` to grunt gry pod modelem (zrzut `tools/world_audit.luau`, co 2 study). Każdy pal, słup, kamień i trzcina bierze
   z niego swoją stopę (`gz`). Po zmianie `pads` albo jeziora trzeba go zrobić od nowa.
 - **Bez zmian w danych miejsc:** rybak (-13.5, -16) na ganku od stawu, wędkarz (-3, -12), sieć zadania (-24, -30), 4 łowiska, 3 drabinki, wóz.

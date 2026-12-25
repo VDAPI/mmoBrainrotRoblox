@@ -8,11 +8,12 @@ slipway, a quay with drying nets, the long jetty with its T head and four fishin
 the eel weir, reeds rooted in the bed, a yard of trodden earth with sunk planks, the open wagon stop.
 
 Units: 1 Blender unit = 1 stud. Origin: x 0 = jetty axis, y 0 = shore line at the jetty root, z 0 = water surface.
-Land is -Y at z 3 (DZ), the pond is +Y, decks z 3. teren.json = the game's ground under the place (a dump of
+Land is -Y at z 3 (DZ), the pond is +Y, decks z 3. teren.json = the game's ground under the place and up to the road's bend at y -80 (a dump of
 tools/world_audit.luau, every second stud): every pile, post, reed and stone takes its foot from it (gz).
 Blender Z up, GLB Y up (game: x, z, -y). Flat colours, one material per colour.
 
     /tmp/bpyenv/bin/python build.py --ver v02 [--no-render] [--samples 24] [--shots 1234] [--pct 100]
+    ... --shots 1 --cam 29,-80,12,2,-58,8,30 --out /tmp/close.png      one close-up
 
 Writes <ver>.glb (all meshes share the origin; emissive faces in separate `*_swiatlo` meshes; marker cube
 `world_fisher_haven_01__ref`) and <ver>_1..4.png (the way in, the ship house, from the jetty, from above). The ground, water,
@@ -186,7 +187,7 @@ def hull(m, pts, M=None):
     merge(b, m)
 
 
-def beam(m, a, b_, t, w=None):
+def beam(m, a, b_, t, w=None, ends=True):
     a, b_ = Vector(a), Vector(b_)
     d = b_ - a
     L = d.length
@@ -194,7 +195,13 @@ def beam(m, a, b_, t, w=None):
     q = d.to_track_quat('Z', 'Y')
     M = Matrix.Translation((a + b_) / 2) @ q.to_matrix().to_4x4()
     hx, hy = w / 2, t / 2
-    hull(m, [(sx * hx, sy * hy, sz * L / 2) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)], M)
+    if ends:
+        hull(m, [(sx * hx, sy * hy, sz * L / 2) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)], M)
+        return
+    ring = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]      # its ends stand in other things
+    for i in range(4):
+        (x0, y0), (x1, y1) = ring[i], ring[(i + 1) % 4]
+        face(m, *[M @ Vector(p) for p in ((x0, y0, -L / 2), (x1, y1, -L / 2), (x1, y1, L / 2), (x0, y0, L / 2))])
 
 
 def rope(a, b_, sag=0.4, t=0.12, m='lina'):
@@ -477,6 +484,13 @@ def material(name, hexc):
     return m
 
 
+def buried(f):
+    """A small face with every corner more than 0.15 under the game's ground (a thing's flat bottom: at the ground)."""
+    f.normal_update()
+    d = 0.03 if f.normal.z < -0.95 else 0.15
+    return max(e.calc_length() for e in f.edges) < 5 and all(v.co.z < gz(v.co.x, v.co.y) - d for v in f.verts)
+
+
 def build_objects(prefix, pal, coll):
     groups = {}
     for key, b in BM.items():
@@ -489,6 +503,8 @@ def build_objects(prefix, pal, coll):
         mats = []
         for m, b in sorted(items):
             bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-4)
+            if prefix != 'ctx_':      # faces wholly in the ground are never seen
+                bmesh.ops.delete(b, geom=[f for f in b.faces if buried(f)], context='FACES')
             idx = len(mats)
             mats.append(m)
             mp = {v: out.verts.new(v.co) for v in b.verts}
@@ -550,7 +566,7 @@ def pile(x, y, top=DZ - 0.45, r=0.45, post=0.0):
         for i in range(4):
             j = (i + 1) % 4
             b.faces.new([va[i], va[j], vb[j], vb[i]])
-        if b_ is hi:
+        if b_ is hi and post:      # else its top is hidden under the stringer
             b.faces.new(vb)
     if post:
         cyl('mokry', (x, y, top + post - 0.05), r * 1.2, 0.14, 4, r * 0.7)
@@ -647,8 +663,16 @@ def shingle(W, D, ez, rise, ov=1.2, mats=('dachowka', 'dachowka2'), courses=6, g
             for q in range(2):
                 y0, y1 = cut[q], cut[q + 1]
                 e = 0.1 * ((k + q) % 2)
-                hull(mats[(k + q + rr.randint(0, 3) // 3) % 2],
-                     [(x, y, z) for y in (y0, y1) for x, z in ((xa, za - 0.05), (xa, za + 0.5 + e), (xb, zb - 0.05), (xb, zb + 0.2))])
+                m = mats[(k + q + rr.randint(0, 3) // 3) % 2]
+                c = ((xa, za - 0.05), (xa, za + 0.5 + e), (xb, zb + 0.2), (xb, zb - 0.05))
+                (a0, a1, a2, a3), (b0, b1, b2, b3) = [[(x, y, z) for x, z in c] for y in (y0, y1)]
+                fs = [(a0, a1, b1, b0), (a1, a2, b2, b1), (a3, a0, b0, b3)]      # not the back edge, it lies under the next course
+                if q == 0 or e:
+                    fs.append((a3, a2, a1, a0))
+                if q == 1 or e:
+                    fs.append((b0, b1, b2, b3))
+                for f in fs:
+                    face(m, *(f if s < 0 else f[::-1]))
     beam('belki', (0, -hd - 0.25, zr + 0.3), (0, hd + 0.25, zr + 0.3), 0.6)
     if barge:
         for y in (-hd - 0.1, hd + 0.1):
@@ -731,7 +755,7 @@ def fence_wattle(a, b_, h=2.4):
         (p, g), (q, k) = pts[i], pts[i + 1]
         for z in (0.55, 1.2, 1.85):
             if z < h:
-                beam('wiklina', (p.x, p.y, g + z), (q.x, q.y, k + z), 0.32, 0.14)
+                beam('wiklina', (p.x, p.y, g + z), (q.x, q.y, k + z), 0.32, 0.14, ends=False)
 
 
 # ---------------------------------------------------------------- the ship house
@@ -903,8 +927,8 @@ def fisher():
         for s in (-1, 1):
             beam('drewno', (s * 2.3, -37.55, 9.6), (s * 5.4, -37.55, 9.6), 0.16)
             for k in range(4):
-                fish_((s * (2.75 + k * 0.72), -37.55, 8.95), math.pi / 2, 0.72, hang=True, m=('ryba2', 'ryba3')[k % 2])
-                beam('lina', (s * (2.75 + k * 0.72), -37.55, 8.6 + 0.6), (s * (2.75 + k * 0.72), -37.55, 9.6), 0.06)
+                fish_((s * (2.75 + k * 0.72), -37.55, 8.76), math.pi / 2, 0.66, hang=True, m=('ryba2', 'ryba3')[k % 2])
+                beam('lina', (s * (2.75 + k * 0.72), -37.55, 9.3), (s * (2.75 + k * 0.72), -37.55, 9.6), 0.06)
         # front yard things by the walls
         barrel((-6.0, -33.4, DZ - 0.05), 1.0)
         barrel((-7.6, -33.9, DZ - 0.05), 0.85)
@@ -987,7 +1011,7 @@ def lamp_tower(x, y):
         fish_sign((0.1, 0.0, 28.6), 0.55, 0.95, 'zloto')
 
 
-def billet(a, b_, r=0.37, n=6):
+def billet(a, b_, r=0.37, n=5):
     """A split log lying along x from the pile's back a to its cut end b_: bark, a pale end with a ring."""
     a, b_ = Vector(a), Vector(b_)
     s = 1 if b_.x > a.x else -1
@@ -1047,7 +1071,7 @@ def smokehouse():
         for z in (2.85, 4.3):
             beam('drewno', (-1.75, -D / 2 - 0.5, z + 0.35), (1.75, -D / 2 - 0.5, z + 0.35), 0.13)
             for k in range(5):
-                fish_((-1.36 + k * 0.68, -D / 2 - 0.5, z - 0.36), math.pi / 2, 0.62, hang=True, m=('ryba2', 'ryba3')[(k + int(z)) % 2])
+                fish_((-1.36 + k * 0.68, -D / 2 - 0.5, z - 0.36), math.pi / 2, 0.59, hang=True, m=('ryba2', 'ryba3')[(k + int(z)) % 2])
         LIGHTS.append((tuple(P((0, -D / 2 - 0.9, 0.9))), 90, 10, (1.0, 0.45, 0.15)))
         with local((-2.05, -D / 2 - 0.32, 0), -1.95):      # the door leaf swung back
             boxr('drzwi', -3.3, 0, -0.12, 0.12, 0.1, 4.9)
@@ -1080,7 +1104,7 @@ def fish_rack(c, rz, L=6.0, rows=3, n=6, seed=1):
                     beam('drewno', (-L / 2 - 0.3, yy, z + 0.8), (L / 2 + 0.3, yy, z + 0.8), 0.15)
                     for k in range(n):
                         x = -L / 2 + 0.6 + k * (L - 1.2) / (n - 1)
-                        fish_((x, yy, z + 0.02), math.pi / 2 + rr.uniform(-0.25, 0.25), rr.uniform(0.6, 0.7), hang=True,
+                        fish_((x, yy, z - (0.12 if r < rows - 1 else 0.3)), math.pi / 2 + rr.uniform(-0.25, 0.25), rr.uniform(0.6, 0.7), hang=True,
                               m=('ryba', 'ryba2', 'ryba3', 'ryba')[(k + r) % 4])
 
 
@@ -1274,6 +1298,14 @@ def boathouse():
     with local((cx - W / 2 + 1.3, -9.2, DZ)):      # a light over the boats, on a barrel
         barrel((0, 0, 0), 0.95)
         lantern((0, 0, 1.71 + 0.63), 0.9, 160, 16)
+    # a warm lamp on a shelf of the east wall, over the walkway: it lights the boat and the boards from the water's gate on
+    with local((cx + W / 2 - 0.25, 1.6, DZ + 3.7)):
+        boxr('deski', -0.95, 0.0, -1.5, 1.5, -0.16, 0.0)
+        for y in (-1.1, 1.1):
+            beam('belki', (-0.05, y, -0.95), (-0.8, y, -0.14), 0.18)
+        lantern((-0.5, -0.35, 0.7 * 0.85), 0.85, 100, 20)
+        LIGHTS.append((tuple(P((-1.6, -0.35, 1.0))), 700, 20, (1.0, 0.66, 0.34)))      # its light, out in the room
+        cyl('wiklina', (-0.5, 0.85, 0.0), 0.32, 0.5, 6, 0.4)
     # the slipway beside it, laid on the bank: two rails on sleepers, a boat drawn halfway up
     ang = math.atan(0.24)
     for x in (19.6, 21.8):
@@ -1518,8 +1550,74 @@ def yard():
             a = rr.uniform(0, 6.28)
             hull(('trawa', 'trawa2')[j % 2], [(x + 0.2 * math.cos(a + t), y + 0.2 * math.sin(a + t), g - 0.1) for t in (0, 2.1, 4.2)] + [(x + 0.7 * math.cos(a), y + 0.7 * math.sin(a), g + rr.uniform(0.7, 1.3))])
         if k % 3 == 0:
-            box(('kwiat', 'kwiat2')[k % 2], (x, y, g + 1.0), (0.32, 0.32, 0.3), (0.3, 0.2, a))
+            bloom(('kwiat', 'kwiat2')[k % 2], (x, y, g + 1.05), 0.26, rr)
             beam('trawa', (x, y, g - 0.1), (x, y, g + 0.9), 0.08)
+
+
+# the wattle fence on the crest of the grass bank left of the way in (tools/kit/world_models.py reads the same points)
+BANK_FENCES = (((-9.0, -63.2), (-4.6, -64.6), (-0.4, -65.1)), ((9.4, -64.7), (13.2, -63.0)))
+BANK_BOAT = (4.5, -64.9, -math.pi / 2 + 0.05)
+
+
+def bank():
+    """On the crest of the bank: a low close-woven wattle fence, in its gap a boat keel up on two logs, a net thrown over the
+    fence to dry, oars. Everything takes its foot from the ground."""
+    global G
+    G = 'skarpa'
+    rr = random.Random(31)
+    for line in BANK_FENCES:
+        pts = [Vector(line[0])]
+        for a, b_ in zip(line, line[1:]):
+            a, b_ = Vector(a), Vector(b_)
+            n = max(1, round((b_ - a).length / 2.2))
+            pts += [a + (b_ - a) * (i / n) for i in range(1, n + 1)]
+        top = [gz(*p) + 2.05 + rr.uniform(-0.12, 0.12) for p in pts]
+        for p, t in zip(pts, top):
+            log('stare2', (p.x, p.y, gz(*p) - 0.7), (p.x + rr.uniform(-0.08, 0.08), p.y, t + 0.16), 0.2, 5, r2=0.15)
+        for i in range(len(pts) - 1):
+            p, q = pts[i], pts[i + 1]
+            nrm = Vector((p.y - q.y, q.x - p.x)).normalized() * 0.13
+            for k in range(6):      # the withies pass before and behind the stakes, close on each other
+                o = nrm * (1 if (i + k) % 2 else -1)
+                f0, f1 = (gz(*p) + 0.12, top[i]), (gz(*q) + 0.12, top[i + 1])
+                z0, z1 = [f[0] + (f[1] - f[0]) * (k + 0.5) / 6 for f in (f0, f1)]
+                beam(('wiklina', 'strzecha_l')[(k + i) % 2], (p.x + o.x, p.y + o.y, z0), (q.x + o.x, q.y + o.y, z1), 0.34, 0.16, ends=False)
+    # the boat: its keel along the fence, pitched as the crest falls
+    x, y, rz = BANK_BOAT
+    d = Vector((-math.sin(rz), math.cos(rz)))
+    e = Vector((d.y, -d.x))
+
+    def g(l, w):
+        return gz(x + d.x * l + e.x * w, y + d.y * l + e.y * w)
+    pitch = math.atan((max(g(2.6, -1.3), g(2.6, 1.3)) - max(g(-2.6, -1.3), g(-2.6, 1.3))) / 5.2)
+    z = max(g(l, w) - math.tan(pitch) * l for l in (-3.2, -1.9, 0, 1.9, 3.2) for w in (-1.3, 0, 1.3)) + 0.55
+    with local((x, y, z), rz, rx=pitch):
+        for l in (-1.9, 1.9):
+            beam('belki', (-1.75, l, -0.12), (1.75, l, -0.12), 0.34)
+        rowboat((0, 0, 1.12), 0.0, 6.8, 2.7, oars=False, tilt=math.pi)
+    for l in (-1.9, 1.9):
+        for w in (-1.5, 1.5):
+            px, py = x + d.x * l + e.x * w, y + d.y * l + e.y * w
+            boxr('stare2', px - 0.24, px + 0.24, py - 0.24, py + 0.24, gz(px, py) - 0.5, z + math.tan(pitch) * l - 0.2)
+    # the net over the fence towards the road, two oars against it
+    a, b_ = Vector((-4.1, -64.66)), Vector((-0.7, -65.06))
+    za, zb = gz(*a) + 2.12, gz(*b_) + 2.12
+    net((a.x, a.y - 0.2, za), (b_.x, b_.y - 0.2, zb), (a.x + 0.2, a.y - 0.62, za - 1.75), (b_.x - 0.3, b_.y - 0.62, zb - 1.55), nu=6, nv=4, sag=0.18, k=2)
+    for k, (px, lean) in enumerate(((-7.7, 0.5), (-7.0, -0.35))):
+        fy = -63.2 - 1.4 * (px + 9.0) / 4.4
+        oar((px, fy - 1.0, gz(px, fy - 1.0) + 0.02), (px + lean, fy - 0.16, gz(px, fy) + 4.0 + 0.3 * k))
+    # grass and flowers at the feet
+    for k in range(11):
+        px = -9.5 + k * 2.3 + rr.uniform(-0.6, 0.6)
+        py = -65.6 + rr.uniform(-0.7, 0.0) + max(0, abs(px - 2) - 5) * 0.36
+        gg = gz(px, py)
+        for j in range(3):
+            an = rr.uniform(0, 6.28)
+            hull(('trawa', 'trawa2')[j % 2], [(px + 0.22 * math.cos(an + t), py + 0.22 * math.sin(an + t), gg - 0.1) for t in (0, 2.1, 4.2)]
+                 + [(px + 0.6 * math.cos(an), py + 0.6 * math.sin(an), gg + rr.uniform(0.6, 1.2))])
+        if k % 2 == 0:
+            beam('trawa', (px, py, gg - 0.1), (px + 0.1, py, gg + 1.0), 0.08)
+            bloom(('kwiat', 'kwiat2')[k // 2 % 2], (px + 0.1, py, gg + 1.1), 0.27, rr)
 
 
 def hoop(m, x, r, w=0.13, n=12, k=0.8):
@@ -1637,6 +1735,7 @@ def wagon_stop():
 
 def build_all():
     yard()
+    bank()
     fisher()
     smokehouse()
     neighbours()
@@ -1741,14 +1840,26 @@ def at(c, rz=0.0):
     return local((c[0], c[1], 0), rz)
 
 
+def bloom(m, c, r, rr):
+    """A small tilted flower: a pointed cup of three petals."""
+    with local(c, rr.uniform(0, 6.28), 1.0, rr.uniform(0.25, 0.7)):
+        hull(m, [(0, 0, -r * 1.1), (0, 0, r * 0.95)] + [(r * math.cos(t), r * math.sin(t), r * 0.3) for t in (0.5, 2.6, 4.7)])
+
+
 def flower_box(x, y, z, w=2.2):
     """Window box on a -Y wall at y (wall face), bottom z, with flowers."""
     boxr('deski', x - w / 2, x + w / 2, y - 0.8, y, z, z + 0.5)
     rr = random.Random(int(x * 13 + z * 7 + y))
-    for k in range(int(w / 0.45)):
-        xx = x - w / 2 + 0.3 + k * 0.45
-        box(('kwiat', 'czerwien', 'kwiat2', 'lisc2')[rr.randint(0, 3)], (xx, y - 0.4, z + 0.72), (0.42, 0.42, 0.42),
-            (0, 0, rr.uniform(0, 1)))
+    n = int(w / 0.36)
+    for k in range(n):
+        xx, yy = x - w / 2 + 0.2 + k * (w - 0.4) / (n - 1), y - 0.4 + 0.16 * (-1) ** k
+        # a pointed leaf leaning out of the box, a bloom on every place but one
+        a, d = rr.uniform(0, 6.28), rr.uniform(0.15, 0.3)
+        hull(('lisc', 'lisc2')[k % 2], [(xx + 0.21 * math.cos(a + t), yy + 0.21 * math.sin(a + t), z + 0.45) for t in (0, 2.1, 4.2)]
+             + [(xx + d * math.cos(a), yy - abs(d * math.sin(a)), z + rr.uniform(0.95, 1.25))])
+        if k != n // 2:
+            bloom(('kwiat', 'czerwien', 'kwiat2')[(k + rr.randint(0, 1)) % 3], (xx + rr.uniform(-0.08, 0.08), yy - 0.08, z + rr.uniform(0.76, 1.0)),
+                  rr.uniform(0.19, 0.24), rr)
 
 
 def bench(c, rz=0.0, L=3.2):
@@ -1853,9 +1964,15 @@ def net(p00, p10, p01, p11, nu=8, nv=5, sag=0.5, w=0.1, m='siec', floats=True, k
 
 # ================================================================ fisherman's cottage + smokehouse
 def fish_(c, rz, s=1.0, hang=False, m='ryba'):
+    """A fish, its snout at local -Y: a long body, high behind the head and narrow at the root of the forked tail (two
+    blades, each seen from both sides). `hang`: by the tail."""
     with local(c, rz, s, rx=(math.pi / 2 if hang else 0)):
-        hull(m, [(0, -1.0, 0), (0, 0.6, 0), (0.18, -0.1, 0), (-0.18, -0.1, 0), (0, -0.1, 0.32), (0, -0.1, -0.1)])
-        hull(m, [(0, 0.5, 0), (0, 1.15, 0.3), (0, 1.15, -0.15), (0.05, 0.9, 0.05), (-0.05, 0.9, 0.05)])
+        hull(m, [(0, -1.4, 0.0), (0, -0.85, 0.31), (0, -0.05, 0.27), (0, 0.66, 0.07), (0, 0.66, -0.07), (0, -0.05, -0.23), (0, -0.85, -0.27),
+                 (0.19, -0.6, 0.02), (-0.19, -0.6, 0.02)])
+        for k in (-1, 1):
+            q = [(0.5, 0.0), (0.94, 0.0), (1.28, 0.54 * k)]
+            for x in (-0.035, 0.035):
+                face(m, *[(x, y, z) for y, z in (q if (x > 0) == (k > 0) else q[::-1])])
 
 
 # ================================================================ neighbour cottages
@@ -1935,7 +2052,7 @@ def context_scene(coll):
             bb = bm(m)
             bb.faces.new([bb.verts.new(p) for p in q])
     # the road from the south up to the wagon's bay
-    road = [(30, -210), (28, -120), (26, -75), (25.5, -60)]
+    road = [(30, -210), (28, -120), (26.5, -80), (26.2, -72), (26, -69), (25.8, -66), (25.6, -63), (25.5, -60), (25.5, -56)]
     for k in range(len(road) - 1):
         a, b_ = Vector((*road[k], 0)), Vector((*road[k + 1], 0))
         d = (b_ - a)
@@ -1944,7 +2061,7 @@ def context_scene(coll):
         for p in (a, b_):
             for sd in (-1, 1):
                 q = p + nrm * sd * 4.6
-                pts += [(q.x, q.y, land_h(q.x, q.y) + 0.06), (q.x, q.y, land_h(q.x, q.y) - 0.3)]
+                pts += [(q.x, q.y, land_h(q.x, q.y) + (0.3 if -76 < p.y < -58 else 0.06)), (q.x, q.y, land_h(q.x, q.y) - 0.3)]
         hull('c_dirt', pts)
     # land beyond the height field: sides at z DZ, far inland at DZ + 8, rolling hills behind
     boxr('c_grass', -4000, -180, -4000, -6, -6, DZ)
@@ -1962,7 +2079,7 @@ def context_scene(coll):
         if k % 4 == 0:
             rock('c_rock', (x, y, land_h(x, y)), (rr.uniform(0.4, 1.0), rr.uniform(0.4, 1.0), rr.uniform(0.3, 0.6)), 900 + k, 7, flat=0.3)
         else:
-            box('c_flower', (x, y, land_h(x, y) + 0.2), (0.35, 0.35, 0.35), (0, 0, rr.uniform(0, 3)))
+            cyl('c_flower', (x, y, land_h(x, y)), 0.15, 0.4, 5, 0.03, (0, 0, rr.uniform(0, 3)))
     # oaks and birches around the hamlet and on the far shore
     def oak(x, y, z, s):
         cyl('c_trunk', (x, y, z), 0.9 * s, 6.0 * s, 6, 0.6 * s)
@@ -2058,11 +2175,14 @@ def render_all():
     sc.collection.objects.link(cam)
     sc.camera = cam
     shots = [
-        ((29.0, -90.0, 13.5), (2.0, -30.0, 9.0), 24),       # (1) the way in, by the wagon stop
+        ((29.0, -89.0, 17.0), (3.0, -32.0, 7.5), 24),       # (1) the way in, by the wagon stop
         ((7.0, -57.0, 9.5), (-12.0, -30.0, 9.5), 24),       # (2) the ship house and the lamp tower
         ((-3.6, 32.5, 11.5), (-7.5, -14.0, 8.0), 24),        # (3) from the jetty's head to the land
         ((44.0, -88.0, 66.0), (0.0, -14.0, 0.0), 30),       # (4) from above
     ]
+    if '--cam' in argv:      # one close-up: --cam x,y,z,tx,ty,tz,lens --out file.png
+        q = [float(v) for v in arg('--cam').split(',')]
+        shots = [(tuple(q[:3]), tuple(q[3:6]), q[6])]
     only = [int(c) for c in arg('--shots', '1234')]
     for i, (loc, tgt, lens) in enumerate(shots, 1):
         if i not in only:
@@ -2072,7 +2192,7 @@ def render_all():
         cam.data.lens = lens
         cam.data.type = 'PERSP'
         cam.data.clip_end = 6000
-        sc.render.filepath = os.path.join(HERE, '%s_%d.png' % (VER, i))
+        sc.render.filepath = arg('--out', os.path.join(HERE, '%s_%d.png' % (VER, i)))
         bpy.ops.render.render(write_still=True)
         print('RENDER', sc.render.filepath)
 
