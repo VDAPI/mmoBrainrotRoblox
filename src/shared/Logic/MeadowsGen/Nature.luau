@@ -552,13 +552,21 @@ type Rule = { spacing: number, dense: number, sparse: number, clump: number, kin
 -- (sparse), and the species weights.
 local RULES: { [string]: Rule } = {
 	forest = {
-		spacing = 17,
+		spacing = 18, -- (2026-12-25: 17; the ravine 19: the same trees over more ground)
 		dense = 0.82,
 		sparse = 0.1,
 		clump = 0.47,
 		kinds = { oak = 48, pine = 22, birch = 16, giantOak = 7, dead = 5 },
 	},
-	ravine = { spacing = 17, dense = 0.62, sparse = 0.08, clump = 0.5, kinds = { pine = 80, birch = 10, dead = 10 } },
+	-- 2026-12-25 (bigger Meadows): the Old Forest's open south, a light wood with wide clearings where the crow field was
+	grove = {
+		spacing = 26,
+		dense = 0.62,
+		sparse = 0.05,
+		clump = 0.54,
+		kinds = { oak = 50, birch = 28, pine = 14, giantOak = 5, dead = 3 },
+	},
+	ravine = { spacing = 20, dense = 0.62, sparse = 0.08, clump = 0.5, kinds = { pine = 80, birch = 10, dead = 10 } },
 	meadow = { spacing = 22, dense = 0.22, sparse = 0.02, clump = 0.66, kinds = { oak = 60, birch = 40 } },
 	hills = { spacing = 22, dense = 0.16, sparse = 0.03, clump = 0.62, kinds = { pine = 70, oak = 15, dead = 15 } },
 	wet = { spacing = 22, dense = 0.14, sparse = 0.04, clump = 0.6, kinds = { willow = 40, birch = 35, dead = 25 } },
@@ -573,6 +581,7 @@ local RULES: { [string]: Rule } = {
 local UNDER: { [string]: { n: number, kinds: { [string]: number } } } = {
 	-- W13-W14: stumps and mushrooms in the Old Forest, field flowers on the glades and the hills (same counts per tile)
 	forest = { n = 26, kinds = { sapling = 5, bush = 5, stump = 1, mushrooms = 1 } },
+	grove = { n = 14, kinds = { sapling = 3, bush = 4, stump = 1, wildflowers = 2 } },
 	ravine = { n = 12, kinds = { juniper = 3, bush = 2, sapling = 2 } },
 	-- W13 (laki.md 1.7): red poppies are the accent of the Meadows: along the road, on the Rabbit Fields, by the fields
 	meadow = { n = 9, kinds = { bush = 4, sapling = 1, poppies = 3, wildflowers = 2 } },

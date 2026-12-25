@@ -28,13 +28,13 @@ local Lairs = require("../src/shared/Logic/WorldGen/Lairs")
 local EXPECTED: { [string]: { number } } = {
 	meadows_rabbitfields = { 1, 4 },
 	meadows_wolfhills = { 3, 7 },
-	meadows_toadmire = { 4, 8 },
-	meadows_oldforest = { 6, 11 },
+	meadows_toadmire = { 5, 8 },
+	meadows_oldforest = { 8, 12 },
 	meadows_crowfield = { 8, 12 },
 	meadows_banditroad = { 9, 14 },
 	meadows_diggings = { 11, 15 },
 	meadows_goblincamp = { 13, 18 },
-	meadows_bearridge = { 16, 20 },
+	meadows_bearridge = { 15, 20 },
 }
 
 local THEMES = {
