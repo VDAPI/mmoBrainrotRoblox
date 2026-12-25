@@ -39,6 +39,7 @@ local Sounds = require(script.Parent.Parent.UI.Sounds)
 local Spring = require(ReplicatedStorage.Shared.Logic.TownGen.Spring)
 local State = require(script.Parent.Parent.UI.State)
 local StoryProgress = require(ReplicatedStorage.Shared.Logic.StoryProgress)
+local Streamed = require(script.Parent.Parent.Util.Streamed)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local StoryProps = require(script.Parent.Parent.Util.StoryProps)
@@ -61,6 +62,7 @@ type Anchor = {
 	fxKind: string?,
 	thing: Model?, -- what stands there before the use (Logic/QuestThings)
 	thingKind: string?,
+	drop: () -> (), -- takes everything of ours off the part
 }
 
 local anchors: { [string]: Anchor } = {}
@@ -1545,9 +1547,7 @@ local function register(instance: Instance)
 		return
 	end
 	if existing then
-		existing.prompt:Destroy()
-		existing.marker:Destroy()
-		clear(existing)
+		existing.drop()
 	end
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "VaelthornQuestUse"
@@ -1604,11 +1604,15 @@ local function register(instance: Instance)
 	glyph.ZIndex = 2
 	glyph.Parent = marker
 	marker.Parent = instance
-	anchors[id] = { id = id, part = instance, prompt = prompt, marker = marker, fx = nil, fxKind = nil }
-	instance.AncestryChanged:Connect(function(_, parent)
-		local current = anchors[id]
-		if parent == nil and current and current.part == instance then
-			clear(current)
+	local anchor: Anchor =
+		{ id = id, part = instance, prompt = prompt, marker = marker, fx = nil, fxKind = nil, drop = function() end }
+	anchors[id] = anchor
+	-- 2026-12-25: the prompt and the mark go too: the same part comes back with them when its map streams in again
+	anchor.drop = Streamed.untilGone(instance, {}, function()
+		prompt:Destroy()
+		marker:Destroy()
+		clear(anchor)
+		if anchors[id] == anchor then
 			anchors[id] = nil
 		end
 	end)

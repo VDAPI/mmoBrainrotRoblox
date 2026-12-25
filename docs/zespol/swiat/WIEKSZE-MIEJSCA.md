@@ -94,7 +94,7 @@ Koła zmierzone środkiem ciała, największe / drugie; „elita” to zmierzone
 
 | miejsce | skala | koła przed | koła po | elita |
 | --- | --- | --- | --- | --- |
-| `bandit_camp` | 1,55 | 17,0 / 16,1 | 25,0 / 24,5 | Elita (Bandyta) przed palisadą, z lewej od bramy, 20,1 |
+| `bandit_camp` | 1,55 | 17,0 / 16,1 | 25,0 / 24,1 | Elita (Bandyta) na ogrodzonym dziedzińcu z lewej od bramy (model v03), 21,0 |
 | `goblin_camp` | 1,5 | 21,6 / 15,0 | 33,2 / 18,8 | Elita (Goblin Zwiadowca) przed tronem wodza, 20,1 |
 | `old_oakwood` | 1,25 | 24,7 / 15,0 | 30,8 / 18,4 | Elita II, `meadows_poacherspen`, na polanie, 25,6 |
 | `rabbit_glade` | 1,2 | 25,3 / 16,0 | 30,4 / 18,4 | Elita (Wilk) między ogrodem a wzgórzem, 18,4 |
@@ -105,7 +105,7 @@ Koła zmierzone środkiem ciała, największe / drugie; „elita” to zmierzone
 
 Kamieniołom nie urósł, bo jego dół w terenie (`Data/Terrain/meadows` `quarry`, obrzeże, zbocze, rampa, tunele koboldów) jest
 wycięty pod model i nie skaluje się sam. W `bandit_camp` drugie wolne miejsce w środku ma dojścia szerokie tylko na 6,
-dlatego Elita stoi przed bramą. Punkty wydarzeń świata omijają teraz okolicę kryjówki Elity II (`Logic/WorldEvents`).
+dlatego Elita stoi obok bramy, a od v03 modelu palisada obejmuje też jej dziedziniec. Punkty wydarzeń świata omijają teraz okolicę kryjówki Elity II (`Logic/WorldEvents`).
 
 ## Lodowe Szczyty (2026-12-23)
 
@@ -128,6 +128,7 @@ Druga część: dwa dawne `landmark` są teraz obozami (`role = "camp"`), a pos�
 | `ice_watch` | 1,4 | 17,5 / 14,3 | 37,5 / 36,2 | 25,2 / 21,0, Elita | 67 / 20 |
 | `giant_statues` | 1,42 | 17,1 / 11,7 | 24,2 / 16,4 | strażnicy szlaku (`WayDangers`) | 30 / – |
 
+- `dragon_temple` od v02 modelu (bruk, wyrm wokół Elity, żebra nad drogą): koła 25,6 / 24,8, wejście 27, plac do elity 18.
 - `dragon_temple`: pole przed schodami wyrównane do drugiego tarasu (`flats`), smocze pomioty na wschód od ścieżki, Elita
   na zachód. Schody i kotwica zadania `temple_colossus` zostały w tym samym miejscu, model urósł od nich na północ.
 - `ice_watch`: przesunięta o 26 na południe, bo jej północny róg dotykałby kurhanu Hrimvalda. Rycerze stoją przed
@@ -210,8 +211,8 @@ Kolumny (w studach kwadratowych): `rowno` podłoga modelu na równi z terenem (m
 
 ## Ozdoby siedzib (2026-12-24)
 
-Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 28 siedzib
-i łąka za Bramą Kupiecką, 95 elementów. Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
+Małe elementy dwóch zestawów (`art/zespol/swiat/ozdoby-siedzib/WPISY.md`) na obrzeżach pustych placów i miejsc Elit: 27 siedzib
+i łąka za Bramą Kupiecką, 88 elementów (farma na Łąkach ma od v02 własne). Tabela: `Data/WorldModels/Dressing.luau`, rola `dressing` w `Data/WorldModels`.
 
 - Punkt `at` jest w studach świata w układzie miejsca (ten sam, który drukuje `world_audit dump=`), bez względu na jego `scale`.
   Elementy jadą i obracają się razem z miejscem, stoją w swoim rozmiarze, wczytują się i znikają jak reszta (`persistent = false`).

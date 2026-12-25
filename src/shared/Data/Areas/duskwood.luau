@@ -322,9 +322,11 @@ local data: Types.MapAreas = {
 		{ x = SITES.serpentPond.x, z = SITES.serpentPond.z, r = 30 },
 		{ x = SITES.wayShrine.x, z = SITES.wayShrine.z, r = 22 }, -- R12: inside the crossroads' circle below
 		{ x = 364, z = -30, r = 70 }, -- R12: the misty crossroads' bowl (Data/WorldModels misty_crossroads)
-		-- 2026-12-24: the cult's yard behind its stone ring (the plaza, the Elite's circle)
-		{ x = 472, z = -64, r = 31 },
-		{ x = 444, z = -106, r = 23 },
+		-- 2026-12-24: the cult's yard behind its stone ring (the plaza, the Elite's circle; 2026-12-25: so wide that no
+		-- roaming group comes up in the watchers, the heap of lanterns, the throne or the caravan's wreck)
+		{ x = 472, z = -64, r = 46 },
+		{ x = 444, z = -106, r = 36 },
+		{ x = 441, z = -33, r = 18 },
 		{ x = 698, z = 662, r = 104 }, -- R08: the village's model (Data/WorldModels troll_village), its middle
 		{ x = SITES.swampJetty.x, z = SITES.swampJetty.z, r = 26 },
 		{ x = SITES.stiltVillage.x, z = SITES.stiltVillage.z, r = 40 },

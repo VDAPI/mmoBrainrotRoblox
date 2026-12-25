@@ -208,6 +208,7 @@ type MonsterState = {
 	renderSpeed: number?, -- (a quadruped with pinned feet) it is posed as this frame renders, at this speed
 	renderSpent: number, -- ...and over these seconds
 	beatWait: number?, -- 2026-12-24 (lagi): s since its last pose while it moves on a slower beat (beatOf)
+	restUntil: number?, -- (os.clock) not posed: when it is looked after again
 	quadShown: string?, -- (Studio) the gait and action last put on a quadruped's look
 	quadYaw: number?, -- (Studio) the root's heading its pose was last put on the look for
 }
@@ -1113,6 +1114,8 @@ local function beatOf(s: MonsterState, now: number, speed: number, frame: number
 	return math.min(waited, 0.25)
 end
 
+local REST_EVERY = 0.2 -- seconds between two looks at a monster that is not posed
+
 local function step(dt: number)
 	-- walka-B: the device's frame, smoothed (Hitstop's floor of HitFx.minFrames frames)
 	if dt > 0 and dt < 0.25 then
@@ -1131,7 +1134,17 @@ local function step(dt: number)
 		pickAnimated()
 	end
 	local eye, eyeLook = camera.CFrame.Position, camera.CFrame.LookVector
+	local real = os.clock()
 	for model, s in monsters do
+		-- 2026-12-25 (lagi): one that is not posed is only looked after REST_EVERY s apart
+		if not animated[model] then
+			if real < (s.restUntil or 0) then
+				continue
+			end
+			s.restUntil = real + REST_EVERY
+		else
+			s.restUntil = nil
+		end
 		if not model.Parent or not s.root.Parent then
 			untrack(model)
 			continue

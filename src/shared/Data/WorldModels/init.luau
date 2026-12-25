@@ -271,10 +271,14 @@ local PLACEMENTS: { Placement } = {
 		map = "duskwood",
 		role = "landmark",
 		at = { x = -305, z = 62 },
-		rot = 0, -- the door and the landing to the north: the main road
+		rot = 0, -- the folk's door and landing to the north: the main road; the heart's gate and its path to the south
 		ground = { samples = { { 0, 0 }, { 0, -30 }, { 0, -45 }, { -30, 0 }, { 30, 0 } }, sink = 0.5 },
 		-- a level floor round the trunk and before the door, easing into the forest's relief
-		pads = { { x = 0, y = -10, rIn = 42, rOut = 70, h = 0, material = "Ground" } },
+		-- (v03: and south of it, under the path, the guardians and the gate of saplings)
+		pads = {
+			{ x = 0, y = -10, rIn = 42, rOut = 70, h = 0, material = "Ground" },
+			{ x = -4, y = 46, rIn = 46, rOut = 74, h = 0, material = "Ground" },
+		},
 		clear = 92,
 		persistent = false,
 	},
@@ -797,6 +801,12 @@ local PLACEMENTS: { Placement } = {
 			{ x = 8, y = -30, rIn = 22, rOut = 30, h = 3, material = "Grass" },
 			{ x = 40, y = -24, rIn = 18, rOut = 26, h = 3, material = "Grass" },
 			{ x = 26, y = -52, rIn = 12, rOut = 18, h = 3, material = "Ground" },
+			-- 2026-12-25 (v02): the trodden yard under the model's planks, on the same level: from the bay to the jetty's
+			-- root and before the ship house
+			{ x = 17.5, y = -39.5, rIn = 5, rOut = 6, h = 3, material = "Ground" },
+			{ x = 6.5, y = -30, rIn = 5, rOut = 6, h = 3, material = "Ground" },
+			{ x = 1.5, y = -19.5, rIn = 5, rOut = 6, h = 3, material = "Ground" },
+			{ x = -11, y = -38.5, rIn = 4, rOut = 5, h = 3, material = "Ground" },
 		},
 		clear = 72,
 		persistent = false,
@@ -810,7 +820,7 @@ local PLACEMENTS: { Placement } = {
 			spots = { { -11, 32, 0, 1 }, { 1.5, 32, 0, 1 }, { 11.5, 32, 0, 1 }, { 5.4, 16.8, 1, 0 } },
 		},
 	},
-	-- the Ruins of the Dragon Temple (swiat.smocza-swiatynia v01): on the second terrace north of the main road, where
+	-- the Ruins of the Dragon Temple (swiat.smocza-swiatynia v02): on the second terrace north of the main road, where
 	-- the generated sanctuary stood, its stairs and path south towards the road
 	{
 		id = "dragon_temple",
@@ -826,7 +836,7 @@ local PLACEMENTS: { Placement } = {
 		rot = 180, -- the stairs and the path (to Blender y -64) south towards the main road, the back wall north
 		ground = {
 			samples = { { 0, -40 }, { -20, -40 }, { 20, -40 }, { 0, 0 }, { -25, 10 }, { 0, 20 }, { -25, 30 } },
-			sink = 0.3,
+			sink = -0.05, -- (v02: the courts' paving lies on the snow, not 0.45 under it)
 		},
 		-- the snow before the stairs and along the path levelled
 		pads = {
@@ -834,7 +844,7 @@ local PLACEMENTS: { Placement } = {
 			{ x = 0, y = -58, rIn = 8, rOut = 12, h = 0, material = "Snow" },
 		},
 		-- the platform to its back corners, the path and the two grounds before the stairs
-		clears = { { 0, 0, 62 }, { 28, -62, 21 }, { -28, -62, 21 }, { 0, -62, 14 } },
+		clears = { { 0, 0, 62 }, { 28, -62, 21 }, { -28, -62, 21 }, { 0, -82, 18 } },
 		persistent = false,
 		-- the generated sanctuary and the terraces' retaining walls on the temple's field
 		replacesBuilds = { "sanctuary", "TerraceWall_2_-1", "TerraceWall_3_-1" },
@@ -843,7 +853,7 @@ local PLACEMENTS: { Placement } = {
 			area = "frostpeak_temple",
 			kind = "dragonspawn",
 			plaza = { { 28, -62, 17 } }, -- the snow before the east dragon's plinth
-			gate = { 0, -58 }, -- past the path's waymark posts
+			gate = { 0, -64 }, -- on the way, between its pairs of stone ribs
 			door = { 0, -86 }, -- by the main road
 			elite = { x = -28, y = -62, r = 15, variant = "elite" }, -- before the west dragon
 		},
@@ -1343,16 +1353,40 @@ table.insert(PLACEMENTS, {
 	pads = {
 		{ x = 0, y = 0, rIn = 62, rOut = 70, h = -0.3, material = "Ground" },
 		-- the main road's two mouths out of the bowl (2026-12-24)
-		{ x = -64, y = -10, rIn = 11, rOut = 16, h = -0.3, material = "Ground" },
-		{ x = 63, y = -15, rIn = 10, rOut = 15, h = -0.3, material = "Ground" },
+		{ x = -64, y = -10, rIn = 11, rOut = 25, h = -0.3, material = "Ground" },
+		{ x = 63, y = -15, rIn = 10, rOut = 24, h = -0.3, material = "Ground" }, -- (its rise to the road a slope, no lip)
+		-- the village road's mouth and the old trail's (the ground stood 0.7 under the one, 4 over the other)
+		{ x = 17, y = 67, rIn = 8, rOut = 17, h = -0.3, material = "Ground" },
+		{ x = -21, y = -65, rIn = 6, rOut = 20, h = -0.3, material = "Ground" },
 		{ x = -56, y = 46, rIn = 4, rOut = 9, h = 0.4, material = "Ground" }, -- a spruce's foot
 		{ x = 60, y = 40, rIn = 6, rOut = 11, h = 1.3, material = "Ground" }, -- the way down from the stone ring to the yard
 	},
 	clear = 72,
 	-- 2026-12-24 (owner: every place the seat of its monsters): the roads fill the bowl, so its monsters' seat is the
-	-- cult's yard on the levelled ground behind the stone ring's terrace (Data/Terrain/duskwood flats, its stones and
-	-- banners Logic/DuskwoodGen/Crossroads YARD): open to the main road south of it, its narrow way down from the ring
-	clears = { { 0, 0, 72 }, { 108, 34, 30 }, { 80, 76, 23 }, { 114, 0, 14 } },
+	-- cult's yard on the levelled ground behind the stone ring's terrace (Data/Terrain/duskwood flats; v02 of the model:
+	-- its hooded watchers, the heap of stolen lanterns, the elder's seat, the caravan's wreck; the tents and the ritual
+	-- ring Logic/DuskwoodGen/Crossroads SCENES): open to the main road south of it, its narrow way down from the ring
+	clears = {
+		{ 0, 0, 72 },
+		{ 108, 34, 30 },
+		{ 80, 76, 23 },
+		{ 114, 0, 14 },
+		{ 77, 3, 12 }, -- the wreck
+		{ 137, 35, 14 }, -- the heap and the watchers either side of it
+		{ 126, 62, 11 }, -- the broken watcher, its upper half
+		{ 113, 66, 7 },
+		{ 90, 99, 11 }, -- the throne behind the Elite, the watchers round it
+		{ 103, 88, 10 },
+		{ 72, 97, 13 },
+		{ 57, 75, 13 },
+		{ 95.5, 3.6, 5 }, -- the two watchers at the way in
+		{ 133, 5.6, 5 },
+		{ 153, 37, 13 }, -- the firs behind the heap
+		{ -22, -73, 8 }, -- the old trail's mouth
+	},
+	-- its yard's own circles in the area's `avoid` (Data/Areas/duskwood): the floors with the watchers, the heap and the
+	-- throne round them, the wreck, each 8 studs (a group's own radius) wider than what stands there
+	keep = { { 108, 34, 46 }, { 80, 76, 36 }, { 77, 3, 18 } },
 	persistent = false,
 	-- Logic/DuskwoodGen/Crossroads: the way shrine and the crooked signpost (the gallows went with its site)
 	replacesBuilds = { "wayShrine", "CrookedSign" },
@@ -1454,14 +1488,21 @@ table.insert(PLACEMENTS, {
 	model = "world_meadow_farm_01",
 	map = "meadows",
 	role = "landmark",
-	at = { x = -652, z = -196 }, -- the farm's yard (site farm)
+	at = { x = -652, z = -196 }, -- the farm's yard (site farm); v02 (2026-12-25): farmhouse, dovecote, red barn
 	rot = 180, -- its path (Blender -Y) south towards the merchant road
 	ground = {
 		samples = { { 0, -50 }, { -45, -45 }, { 45, -45 }, { 0, 0 }, { -45, 35 }, { 45, 45 } },
 		sink = 0.3,
 	},
-	-- the fields' and the orchard's corners level with the yard (the site's flat: r 66, Data/Terrain/meadows)
-	pads = { { x = 0, y = 0, rIn = 84, rOut = 96, h = 0, material = "Grass" } },
+	-- the fields' and the orchard's corners level with the yard (the site's flat: r 66, Data/Terrain/meadows); bare earth
+	-- well inside the v02 model's skins of trodden and ploughed ground, so that no blade of grass grows through them
+	pads = {
+		{ x = 0, y = 0, rIn = 84, rOut = 96, h = 0, material = "Grass" },
+		{ x = 4, y = -3, rIn = 14, rOut = 16, h = 0, material = "Ground" }, -- the yard
+		{ x = 28, y = -41, rIn = 8, rOut = 10, h = 0, material = "Ground" }, -- the wheat
+		{ x = 44, y = -41, rIn = 9, rOut = 11, h = 0, material = "Ground" },
+		{ x = -46.5, y = 34.5, rIn = 7.5, rOut = 9.5, h = 0, material = "Ground" }, -- the raided turnips
+	},
 	clear = 90,
 	persistent = false,
 	-- Logic/MeadowsGen/Homes farm(): the house, the barn, the yard; Dressing: the torn wattle by the old plot

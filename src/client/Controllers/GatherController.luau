@@ -32,6 +32,7 @@ local NetCall = require(script.Parent.Parent.UI.NetCall)
 local Sounds = require(script.Parent.Parent.UI.Sounds)
 local State = require(script.Parent.Parent.UI.State)
 local StonePicker = require(script.Parent.Parent.UI.Screens.StonePicker)
+local Streamed = require(script.Parent.Parent.Util.Streamed)
 local Text = require(script.Parent.Parent.UI.Text)
 local Textures = require(script.Parent.Parent.Vfx.Textures)
 local Theme = require(script.Parent.Parent.UI.Theme)
@@ -289,7 +290,7 @@ local function tick()
 	local now = Workspace:GetServerTimeNow()
 	for model in shownSpent do
 		local node = nodeOf[model]
-		if not node or not model.Parent then
+		if not node then
 			shownSpent[model] = nil
 			continue
 		end
@@ -490,8 +491,8 @@ local function decorate(model: Instance)
 		prompt.Enabled = model:GetAttribute("Available") ~= false and not shownSpent[model]
 	end
 	refresh()
-	model:GetAttributeChangedSignal("Available"):Connect(refresh)
-	scope:Observer(Text.Lang):onChange(refresh)
+	local available = model:GetAttributeChangedSignal("Available"):Connect(refresh)
+	local unwatchLang = scope:Observer(Text.Lang):onChange(refresh)
 	if kind.category == "fishing" then
 		prompt.PromptShown:Connect(refresh) -- the rod may have come out since
 	end
@@ -502,16 +503,24 @@ local function decorate(model: Instance)
 		bySpot[node.spot] = node
 		addGlint(node)
 		refreshSpent(node)
-		model.AncestryChanged:Connect(function()
-			if not model.Parent and nodeOf[model] == node then
-				nodeOf[model] = nil
-				shownSpent[model] = nil
-				if bySpot[node.spot] == node then
-					bySpot[node.spot] = nil
-				end
-			end
-		end)
 	end
+	-- 2026-12-25: whole again and without our prompt and glint, so that the same node is set up anew when it streams in
+	-- again (it kept the prompt and was never looked after again)
+	Streamed.untilGone(model, { available }, function()
+		unwatchLang()
+		if node and nodeOf[model] == node then
+			showSpent(node, false)
+			nodeOf[model] = nil
+			if bySpot[node.spot] == node then
+				bySpot[node.spot] = nil
+			end
+		end
+		prompt:Destroy()
+		local glint = anchor:FindFirstChild("VaelthornGlint")
+		if glint then
+			glint:Destroy()
+		end
+	end)
 	prompt.Triggered:Connect(function()
 		local uid = model:GetAttribute("Uid")
 		if type(uid) ~= "string" then

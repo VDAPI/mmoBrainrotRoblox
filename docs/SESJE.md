@@ -18779,3 +18779,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Miasto R37 (2026-12-25): latarnie w dzień, okna w nocy
 - `TownGen/Structures.lamps`: szybka modelu latarni ulicznej dostaje znacznik lampy (`fx` slotu `prop:lamp`), więc w dzień gaśnie jak inne lampy (dotąd świeciła całą dobę). Test w `lotpads.spec`.
 - Okna nocą `#F06A5A` (`Data/MapLooks.windows`): na kadrze 818 poprzedni kolor wychodził żółty (243, 192, 49).
+## Lagi, 2026-12-25: wyciek przy streamingu
+- `Util/Streamed` (`tests/streamed.spec`), `QuestAnchorController`, `BossGateController`, `FieldWatchController`, `NpcAnimController`, `GatherController`, `TownFxController`. Bez Studio.
+- Po pomiarze b4d0fb1e: `Animation/ExternalTime` i `Stopwatch` (paczka Fusion), `TownFxController.animateGlimmer`, `AnimationController.step` (`REST_EVERY`). Bez pomiaru w Studio.
+- Po pomiarze cbef36f6: woda, wodospad, piana i lawospad w `TownFxController` wracają do ruchu po ponownym wejściu części w streaming (`tests/townfx.spec`); sonda ognia bram `tools/diag/gate_fire.luau`.
