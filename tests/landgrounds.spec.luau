@@ -12,7 +12,10 @@ local AreaArrival = require("../src/shared/Logic/AreaArrival")
 local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
 local Areas = require("../src/shared/Data/Areas")
 local AutoGrind = require("../src/shared/Logic/AutoGrind")
+local Combat = require("../src/shared/Data/Combat")
 local Config = require("../src/shared/Config")
+local FieldWatch = require("../src/shared/Logic/FieldWatch")
+local GroundSpawns = require("../src/shared/Logic/GroundSpawns")
 local LandDefs = require("../src/shared/Data/LandDefs")
 local LandTerrain = require("../src/shared/Logic/LandTerrain")
 local Lands = require("../src/shared/Data/Lands")
@@ -202,6 +205,60 @@ describe("grounds on the lands: their groups", function()
 		end
 	end)
 
+	it("a pack walks its loop over dry ground inside its ground, off roads and water", function()
+		for _, g in GROUNDS do
+			local L = assert(LandTerrain.get(g.land.id))
+			local packs = 0
+			for _, s in Spawns.byMap[g.land.map] do
+				local route = s.route
+				if s.areaId ~= g.area.id or not route then
+					continue
+				end
+				packs += 1
+				for i, p in route do
+					local q = route[i % #route + 1]
+					local n = math.max(1, math.ceil(math.sqrt((q[1] - p[1]) ^ 2 + (q[2] - p[2]) ^ 2) / 8))
+					for k = 0, n do
+						local x, z = p[1] + (q[1] - p[1]) * k / n, p[2] + (q[2] - p[2]) * k / n
+						local lx, lz = toLand(g, x, z)
+						local ok = inRect(g.area.rect, x, z)
+							and MapTerrain.walkable(g.land.map, x, z)
+							and L.T.roadDistance(lx, lz) >= 2
+							and L.T.streamDistance(lx, lz) >= 2
+						expect({ s.id, i, lx, lz, ok }).toEqual({ s.id, i, lx, lz, true })
+					end
+				end
+			end
+			local rules = GroundSpawns.rules(g.land.map)
+			local ground = rules and rules.grounds[g.area.id]
+			expect({ g.area.id, packs }).toEqual({
+				g.area.id,
+				if ground and ground.packs then ground.packs.count else 0,
+			})
+		end
+	end)
+
+	it("no roll of a place comes within the leash of a crop strip, no wild herd walks through a ground", function()
+		for _, g in GROUNDS do
+			local r = g.area.rect
+			for x = r[1], r[3], 12 do
+				for z = r[2], r[4], 12 do
+					if AreaSpawns.placeOk(Areas.byMap[g.land.map], x, z) then
+						local d = FieldWatch.beltDistance(g.map.offset.x + x, g.map.offset.z + z, 260)
+						local lx, lz = toLand(g, x, z)
+						local far = d > Combat.leashMax + 20
+						expect({ g.area.id, lx, lz, far }).toEqual({ g.area.id, lx, lz, true })
+					end
+				end
+			end
+			for _, s in Spawns.byMap[g.land.map] do
+				for _, p in s.herdRoute or {} do
+					expect({ s.id, inRect(r, p[1], p[2]) }).toEqual({ s.id, false })
+				end
+			end
+		end
+	end)
+
 	it("the monsters round a player in the middle of a ground fit the server's cap", function()
 		for _, g in GROUNDS do
 			local x, z = AreaAdvice.centre(g.area)
@@ -317,16 +374,14 @@ describe("grounds on the lands: everything that reads a map's grounds", function
 			local lx, lz = toLand(g, x, z)
 			expect(LowCover.at(g.land.id, lx, lz) and LowCover.at(g.land.map, x, z)).toBe(true)
 			local listed = false
-			for _, kind in PartyFinder.KINDS or {} do
+			for _, kind in PartyFinder.KINDS do
 				for _, group in PartyFinder.byMap(kind) do
 					for _, target in group.targets do
-						listed = listed or (target :: any).id == g.area.id or (target :: any).ref == g.area.id
+						listed = listed or target.id == `{g.land.map}:{g.area.id}`
 					end
 				end
 			end
-			if PartyFinder.KINDS then
-				expect({ g.area.id, listed }).toEqual({ g.area.id, true })
-			end
+			expect({ g.area.id, listed }).toEqual({ g.area.id, true })
 		end
 	end)
 

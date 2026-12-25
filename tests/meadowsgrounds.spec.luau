@@ -146,8 +146,9 @@ describe("Meadows grounds: groups (open world)", function()
 	it("walks the packs over dry ground inside their ground, off roads and water", function()
 		for _, s in ON do
 			local route = s.route
-			if route then
-				local area = areaOf((assert(s.areaId, "s.areaId missing")))
+			local area = areaOf((assert(s.areaId, "s.areaId missing")))
+			-- (2026-12-25: the packs on the lands walk their land's ground: tests/landgrounds.spec)
+			if route and not area.land then
 				expect(#route >= 3).toBe(true)
 				expect(s.kind ~= nil).toBe(true)
 				for i, p in route do
@@ -259,7 +260,8 @@ describe("Meadows grounds: set dressing (open world)", function()
 
 	it("dresses every ground, within its budget", function()
 		expect(#scenes).toBe(#plan.builds)
-		for _, area in DATA.areas do
+		-- (2026-12-25: a ground on a land is dressed with its land, Logic/LandGenRing: tests/landgrounds.spec)
+		for _, area in Areas.square.meadows.areas do
 			local report = plan.report[area.id]
 			expect(report ~= nil).toBe(true)
 			expect(report.scenes >= 8).toBe(true)

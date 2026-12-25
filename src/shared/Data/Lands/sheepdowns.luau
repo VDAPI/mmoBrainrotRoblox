@@ -22,6 +22,7 @@ local SITES: { [string]: Site } = {
 	hamlet = { x = -172, z = 268, rot = 270 }, -- Owczarnia: the green with the well (the west road ends at its east side)
 	folds = { x = -128, z = 372, rot = 10 }, -- the sheep folds south of the hamlet
 	hut = { x = -150, z = -250, rot = 180 }, -- the shepherd's hut on the western hills
+	wolfRocks = { x = 60, z = -610, rot = 200 }, -- Wilcze Głazy: the ring of boulders on the northern downs, the wolves' den
 }
 
 -- Roads (flat point lists, land-relative). 1 the Shepherds' Road from the seam at Brama Wilcza to the crossroads,
@@ -104,9 +105,26 @@ local areas: AreaTypes.MapAreas = {
 	map = "sheepdowns",
 	roads = ROADS,
 	lakes = { { x = -10, z = 560, r = 66 } }, -- the Sheep Pond
-	avoid = {},
+	-- 170 studs off the Shepherds' Road fields (tests/fieldwatch.spec: a leashed monster never reaches the crops)
+	avoid = { { x = 200, z = -370, r = 154 }, { x = SITES.wolfRocks.x, z = SITES.wolfRocks.z, r = 18 } },
 	caves = {},
-	areas = {},
+	-- The hunting ground (2026-12-25): the wooded north of the downs, from the western cliffs to the city's side. South of
+	-- it there is no room: the fields, Owczarnia and the folds leave a strip 60 studs wide under the cliffs.
+	areas = {
+		{
+			id = "meadows_sheepdowns",
+			nameKey = "area.meadows_sheepdowns",
+			lv = { 2, 6 },
+			kinds = { "wolf", "rabbit", "lynx" },
+			mix = { wolf = 0.4, rabbit = 0.35, lynx = 0.25 },
+			rect = { -235, -725, 288, -405 },
+			groups = 8,
+			arrive = { x = 29, z = -565 }, -- tools/arrivals.luau, less the land's offset
+			landmark = { x = SITES.wolfRocks.x, z = SITES.wolfRocks.z },
+			profile = "exp", -- wolf packs after the flocks
+			decor = "hills",
+		},
+	},
 	streams = STREAMS,
 	sites = SITES,
 }
@@ -180,6 +198,9 @@ local shape: ShapeTypes.Shape = {
 		{ x = 240, z = 40, rx = 50, rz = 80, rot = 0, h = 6, flat = 0 },
 		{ x = 230, z = -620, rx = 80, rz = 70, rot = 0, h = 12, flat = 0 },
 		{ x = -40, z = -600, rx = 70, rz = 60, rot = 0, h = 10, flat = 0 },
+		-- the hunting ground (2026-12-25): the tor of Wilcze Głazy, a ridge over the brook's west bank
+		{ x = 60, z = -610, rx = 76, rz = 64, rot = 0, h = 12, flat = 0.25 },
+		{ x = -165, z = -480, rx = 48, rz = 96, rot = 8, h = 12, flat = 0.15 },
 	},
 	ridges = {},
 	plateaus = {},

@@ -103,6 +103,16 @@ local GROUNDS: { [string]: Ground } = {
 		-- the brown bears at home in the bowl (Data/WorldModels bear_ravine: its plaza)
 		camp = { kind = "brownBear", sizes = SMALL, at = "waterfall", dx = -38, dz = 34 },
 	},
+	-- 2026-12-25: the grounds on the lands round the city (Data/Lands; a rule's sites and roads are its land's)
+	meadows_sheepdowns = {
+		groups = 15,
+		sizes = MID,
+		packs = { kind = "wolf", sizes = { [4] = 60, [5] = 40 }, count = 2 }, -- from their den among Wilcze Głazy
+	},
+	meadows_foothills = {
+		groups = 10,
+		sizes = MID,
+	},
 }
 
 -- How a pack walks (MonsterService): its centre moves at `speedShare` of its slowest member's walk

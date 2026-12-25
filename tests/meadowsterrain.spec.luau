@@ -128,7 +128,7 @@ describe("Meadows terrain", function()
 			end
 			expect(MeadowsTerrain.walkable(x, z)).toBe(true)
 		end
-		for _, area in DATA.areas do
+		for _, area in Areas.square.meadows.areas do
 			local a = assert(area.arrive, area.id)
 			expect(MeadowsTerrain.walkable(a.x, a.z)).toBe(true)
 		end

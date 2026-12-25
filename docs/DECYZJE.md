@@ -9136,3 +9136,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (łowiska na ziemiach wokół miasta): łowisko ziemi pisze się w `Data/Lands/<ziemia>` (`areas.areas`, współrzędne ziemi), a `Data/Areas`
   podaje je mapie w jej współrzędnych (`byMap`); teren i drogi czyta się z `Areas.square` / `Areas.groundAt`. Nową ziemię dopisuje się do
   `Data/LandDefs`. Grupy budzą się dopiero, gdy ich ziemia jest zbudowana. Jaskiń na ziemiach nie ma, siedziba bossa potrzebuje `place`.
+- 2026-12-25 (Owcze Pastwiska 2–6, Podgórze 3–7): pierwsze dwa łowiska na ziemiach. Pastwiska: zalesiona północ, bo dalej na południe pola i
+  Owczarnia zostawiają pas 60 studów. Podgórze: łąka na zachód od rzeki; jej 24 pasy pól i zagroda ustąpiły (pole trzyma łowisko 170 studów
+  od siebie), zagroda stoi na wzgórzu za Kamionką, a strażnica pól przy moście. Limit 700 potworów na mapę liczy każdą ziemię osobno.

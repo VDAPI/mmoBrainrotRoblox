@@ -74,8 +74,8 @@ local LIST: { Types.ContractQuest } = {
 		level = 2,
 		category = "contract",
 		map = "meadows",
-		area = "meadows_rabbitfields",
-		objectives = { { type = "kill", n = 7, monster = "wolf", area = "meadows_rabbitfields" } },
+		area = "meadows_sheepdowns",
+		objectives = { { type = "kill", n = 4, monster = "lynx", area = "meadows_sheepdowns" } },
 		reward = { exp = 0, gold = 28, marks = 2 },
 	},
 	{
@@ -83,8 +83,8 @@ local LIST: { Types.ContractQuest } = {
 		level = 3,
 		category = "contract",
 		map = "meadows",
-		area = "meadows_wolfhills",
-		objectives = { { type = "kill", n = 5, monster = "lynx", area = "meadows_wolfhills" } },
+		area = "meadows_foothills",
+		objectives = { { type = "kill", n = 6, monster = "boar", area = "meadows_foothills" } },
 		reward = { exp = 0, gold = 32, marks = 2 },
 	},
 	{
@@ -92,8 +92,8 @@ local LIST: { Types.ContractQuest } = {
 		level = 4,
 		category = "contract",
 		map = "meadows",
-		area = "meadows_toadmire",
-		objectives = { { type = "kill", n = 8, monster = "swampToad", area = "meadows_toadmire" } },
+		area = "meadows_wolfhills",
+		objectives = { { type = "kill", n = 7, monster = "wolf", area = "meadows_wolfhills" } },
 		reward = { exp = 362, gold = 36, marks = 2 },
 	},
 	{
@@ -101,8 +101,8 @@ local LIST: { Types.ContractQuest } = {
 		level = 5,
 		category = "contract",
 		map = "meadows",
-		area = "meadows_wolfhills",
-		objectives = { { type = "kill", n = 6, monster = "lynx", area = "meadows_wolfhills" } },
+		area = "meadows_toadmire",
+		objectives = { { type = "kill", n = 8, monster = "swampToad", area = "meadows_toadmire" } },
 		reward = { exp = 535, gold = 40, marks = 2 },
 	},
 	{
@@ -111,7 +111,7 @@ local LIST: { Types.ContractQuest } = {
 		category = "contract",
 		map = "meadows",
 		area = "meadows_oldforest",
-		objectives = { { type = "kill", n = 8, monster = "boar", area = "meadows_oldforest" } },
+		objectives = { { type = "kill", n = 8, monster = "carrionCrow", area = "meadows_oldforest" } },
 		reward = { exp = 743, gold = 44, marks = 2 },
 	},
 	{
@@ -119,8 +119,8 @@ local LIST: { Types.ContractQuest } = {
 		level = 7,
 		category = "contract",
 		map = "meadows",
-		area = "meadows_toadmire",
-		objectives = { { type = "kill", n = 10, monster = "swampToad", area = "meadows_toadmire" } },
+		area = "meadows_foothills",
+		objectives = { { type = "kill", n = 9, monster = "boar", area = "meadows_foothills" } },
 		reward = { exp = 984, gold = 48, marks = 2 },
 	},
 	{
