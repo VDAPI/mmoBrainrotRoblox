@@ -216,12 +216,12 @@ describe("Packs of a hunting ground (one hit, one pack)", function()
 			if near then
 				n += 1
 				expect(e.data.kind ~= nil and e.data.post == nil).toBe(true)
-				-- a camp's model names its door; a camp of the ground alone (the Old Willows) has its seat
+				-- a camp's model names its door; a camp of the ground alone (the Old Willows, the Wolf's Lookout) has its seat
 				local camp = WorldModels.camp(e.area.id)
 				if camp then
 					expect(near).toEqual({ camp.door[1], camp.door[2] })
 				else
-					expect(e.area.id).toBe("meadows_wetmeads")
+					expect(e.area.id == "meadows_wetmeads" or e.area.id == "meadows_sheepdowns").toBe(true)
 					local seat = assert(seats[(string.gsub(e.data.id, "_s%d+$", ""))])
 					expect(near).toEqual({ seat.x, seat.z })
 				end

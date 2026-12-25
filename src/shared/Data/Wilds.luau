@@ -67,15 +67,6 @@ local Wilds = {
 			cell = 130,
 		},
 		{
-			id = "banditlands_west",
-			map = "meadows",
-			land = "banditlands",
-			rect = { -1008, -596, -88, 596 },
-			lv = { 6, 10 },
-			kinds = { "swampToad", "boar", "carrionCrow" },
-			cell = 140,
-		},
-		{
 			id = "banditlands_east",
 			map = "meadows",
 			land = "banditlands",

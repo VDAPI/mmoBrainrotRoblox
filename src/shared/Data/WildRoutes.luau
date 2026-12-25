@@ -124,7 +124,6 @@ return {
 			points = { { -1272, 1144 }, { -1256, 1197 }, { -1310, 1207 }, { -1323, 1153 } },
 		},
 	},
-	banditlands_west = {},
 	banditlands_east = {
 		{ id = "wild_banditlands_east_1", y = 5, points = { { 191, 2049 }, { 165, 2091 }, { 144, 2071 } } },
 		{ id = "wild_banditlands_east_2", y = 6, points = { { 512, 2066 }, { 569, 2044 }, { 568, 2074 } } },
