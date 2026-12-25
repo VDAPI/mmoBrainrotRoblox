@@ -82,7 +82,8 @@ PASSAGES = {'cave_cliff': (9.0, 0.0, 34.0, 19.0)}
 # places without a camp whose way in is known (else the views stand on the widest free floors, wherever they are): the way's
 # foot, the middle looked at, two places inside, in the art's studs; `size`: the part shown from above
 VIEWS = {'windmill': {'door': (-5.6, -46.0), 'look': (4.0, -5.0), 'spots': [(-1.0, -15.5), (16.5, -17.0)], 'size': 74.0},
-         'whisper_circle': {'door': (0.8, -101.0), 'look': (0.0, 4.0), 'spots': [(3.5, -14.0), (-24.0, -26.0)], 'size': 92.0}}
+         'whisper_circle': {'door': (0.8, -101.0), 'look': (0.0, 4.0), 'spots': [(3.5, -14.0), (-24.0, -26.0)], 'size': 92.0},
+         'fisher_haven': {'door': (26.0, -72.0), 'look': (-2.0, -14.0), 'spots': [(6.0, -46.0), (-1.0, 24.0)], 'size': 92.0}}
 
 
 class Ground:

@@ -1,3 +1,23 @@
+# swiat.przystan-rybaka v02 (2026-12-25, po ocenie krytyka 73)
+
+- `v02.glb` zastępuje `v01.glb` pod tą samą nazwą `world_fisher_haven_01`: 31 822 trójkąty, 65 siatek po złączeniu (największa
+  4 834), obrys 112 × 104, wys. 32. Początek układu, obrót, skala (1), poziom wody (0) i lądu (3) bez zmian.
+- **Nowe:** chata rybaka pod kadłubem starego statku (dziób nad drzwiami od drogi, rufa z trzema oknami nad gankiem od stawu),
+  przy niej kwadratowa latarnia przystani (z daleka widać jej światło), wędzarnia otwarta na podwórze, nabrzeże z sieciami,
+  żaglówka przy pomoście, pochylnia z łodzią, podwórze z ubitej ziemi i desek, otwarta wiata wozu, wózek z połowem.
+- **Poprawione błędy v01:** okna miały krzyże (teraz dwa pionowe pręty), latarnie wisiały na ramionach (stoją na słupach),
+  pale głowicy pomostu i jazu nie sięgały dna, wiata wozu stała w zboczu, pochylnia była pod ziemią, wnętrza łodzi zakrywała
+  niebieska płyta, stojaki sieci wisiały nad skarpą.
+- **Teren:** `teren.json` to grunt gry pod modelem (zrzut `tools/world_audit.luau`, co 2 study). Każdy pal, słup, kamień i trzcina bierze
+  z niego swoją stopę (`gz`). Po zmianie `pads` albo jeziora trzeba go zrobić od nowa.
+- **Bez zmian w danych miejsc:** rybak (-13.5, -16) na ganku od stawu, wędkarz (-3, -12), sieć zadania (-24, -30), 4 łowiska, 3 drabinki, wóz.
+- **Przestawione:** chata sąsiada z (-6, -50) na (-27.5, -50), wiata z (40, -50) na (35.2, -49), drogowskaz (20.6, -36.4), tablica
+  (10.4, -21), wędzarnia (-33, -20.5). `pads` dostają cztery łaty `Ground` pod ścieżkami (bez zmiany wysokości).
+- **Kolizje i światła:** `tools/kit/world_models.py`; do wiaty i na pochylnię da się wejść.
+- **Do sprawdzenia w Studio:** trawa terenu przy deskach ścieżki, blask latarni nocą, dym z komina.
+
+---
+
 # Wpisy do plików wspólnych: swiat.przystan-rybaka v01
 
 Nie edytowałem żadnego pliku wspólnego. Poniżej to, co trzeba dopisać przy wstawianiu do gry.
