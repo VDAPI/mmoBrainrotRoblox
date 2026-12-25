@@ -14,11 +14,21 @@ pliku.
 4. **Brama jak szubienica z garnkami, Elita na środku placu.** Brama to głowa goblina z łodzi wiosłowej na szafie i na postawionym
    wozie (zęby, tace jako oczy, uszy z łat). Elita ma własny krąg z ogrodzeniem z łóżek, burt, drzwi i kół, przed tronem.
 
+## Druga runda po krytyku (83 pkt), ten sam plik v03
+- Nic nie wisi w powietrzu: lunety czatowni leżą na widełkach przy klepkach beczki, dach domu z drzwi (z krzesłem i kominem) siedzi na
+  ścianach, szyld z podkową i maska nad jaskinią dotykają podpory, kielichy i monety leżą na złocie, obręcze beczek na klepkach.
+  Sprawdza to `luzne.py v03.glb` (grupy części, które niczego nie dotykają): 0.
+- Plac: koleiny wozów od bramy do skarbca i osiem ciemniejszych, zadeptanych łat wycięte w samej powierzchni ziemi (bez warstw,
+  nic nie migocze), wzdłuż kolein szlak monet gęstniejący ku skarbowi, trzy niskie sterty łupu przy krawędzi (nowy obiekt
+  `oboz_lupy_placu`): skrzynie z dywanem (13,4, −20,7), rozbity kufer (−21,6, −3,6), baryłka ze świecznikiem (12,6, −41,2).
+- Twarz bramy: oczy z zaśniedziałych mosiężnych tac z mniejszym o ponad jedną trzecią blaskiem, ciężkie skośne brwi, nierówne, wyłamane zęby.
+- Nowe klucze: `bloto3` (koleiny), `bloto4` (zadeptane łaty).
+
 ## Kit / import
-- `v03.glb` (Y w górę), 31 905 trójkątów, 26 obiektów `oboz_<element>` (największy ok. 2,7 tys.) i znacznik
+- `v03.glb` (Y w górę), 31 976 trójkątów, 27 obiektów `oboz_<element>` (największy ok. 2,7 tys.) i znacznik
   `oboz_goblinow__ref`: `palisada`, `lupy_palisady`, `brama`, `czatownia`, `zloto`, `skarb`, `tron`, `baldachim`, `krag`,
   `chata_tun`, `chata_doors`, `chata_tower`, `chata_tent`, `chata_wagon`, `chata_turf`, `chata_deski`, `stragan`, `woz`, `kociol`,
-  `kuchnia`, `nora`, `pulapki`, `podloga`, `graty`, `drobiazgi`, `choragwie`.
+  `kuchnia`, `nora`, `pulapki`, `podloga`, `graty`, `drobiazgi`, `lupy_placu`, `choragwie`.
 - Ścianki, których nikt nie zobaczy (spody, wnętrza brył), usuwa `cull_hidden`.
 - Nazwa w grze bez zmian: `world_goblin_camp_01`. Nowe klucze: `farba_z`, `farba_f`, `plotno`, `plotno2`, `bloto`, `bloto2`,
   `sloma`, `mech_c`. Zniknęły: `farba_c`, `ubranie_c` (czerwienie). Aksamit jest śliwkowy, klejnot `klejnot_r` bursztynowy.

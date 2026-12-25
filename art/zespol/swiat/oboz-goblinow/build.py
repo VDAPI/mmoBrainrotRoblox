@@ -52,7 +52,7 @@ PAL = {
     'zeliwo': '#2E2C2C', 'zupa': '#7A7A3A', 'rzepa': '#D8C8B8', 'rzepa_l': '#5E8A3A', 'kamien': '#8E8C88',
     'kamien2': '#6E6C68', 'popiol': '#3A3532', 'skala': '#7A766C', 'skala2': '#68645B', 'mech': '#55713C',
     'ziemia': '#5E4C38', 'liscie': '#6E7A3A', 'liscie2': '#8A7A3A', 'ubranie_b': '#D9D0B8', 'plotno': '#B9AC8C', 'plotno2': '#9A8A68',
-    'bloto': '#64513C', 'bloto2': '#5D4B37', 'sloma': '#B49A58', 'mech_c': '#4A6436',
+    'bloto': '#64513C', 'bloto2': '#5D4B37', 'bloto3': '#403223', 'bloto4': '#554330', 'sloma': '#B49A58', 'mech_c': '#4A6436',
     # light
     'ogien': '#FFB35C', 'plomien': '#FF7A1F', 'plomien2': '#FFD27A', 'ref': '#FF00FF',
 }
@@ -257,7 +257,7 @@ def barrel(c, h=3.0, r=1.15, rot=(0, 0, 0), lid='deski'):
                      for (r0, z0), (r1, z1) in zip(prof, prof[1:]) for (a, b), (d, e) in zip(q, q[1:])])
         band('beczka', (r * 0.85, 0), (r, h * 0.5), (r * 0.85, h))
         for z, k in ((h * 0.18, 0.93), (h * 0.82, 0.93)):
-            band('obrecz', (r * (k + 0.05), z - 0.14), (r * (k + 0.05), z + 0.14))
+            band('obrecz', (r * k, z - 0.14), (r * k, z + 0.14))
         face(lid, [[(r * 0.85 * a, r * 0.85 * b, h) for a, b in q[:8]]])
         if rot != (0, 0, 0):
             face('deski', [[(r * 0.85 * a, r * 0.85 * b, 0.0) for a, b in q[7::-1]]])
@@ -352,7 +352,7 @@ def crown(c, r=0.7, h=0.55, m='blacha', tip=(0, 0, 0), gem=True):
 
 
 def plate(c, r=0.7, m='srebro', tip=(0, 0, 0)):
-    cyl(m, c, r, 0.08, 8, r * 1.12, tip)
+    cyl(m, c, r, 0.08, 7, r * 1.12, tip)
 
 
 def chest(c, rz, s=1.0, tilt=0.0):
@@ -502,7 +502,7 @@ def shack(L, W, H, seed, roof='gable', pitch=0.7, tints=('deski', 'deski_s', 'de
                 u = rr.uniform(-hl + 1.0, hl - 1.0)
                 t = rr.uniform(0.3, 0.7)
                 nrm = Vector((0, s * math.sin(a), math.cos(a)))
-                p = Vector((u, s * (hw + ov) * (1 - t), z0 + H - ov * pitch + t * (hw + ov) * pitch)) + nrm * 0.4
+                p = Vector((u, s * (hw + ov) * (1 - t), z0 + H - ov * pitch + t * (hw + ov) * pitch - 0.25 * math.sin(math.pi * (u + hl) / L))) + nrm * 0.35
                 m = patches[(j + (s > 0)) % len(patches)]
                 box(m, p, (rr.uniform(1.3, 2.2), rr.uniform(1.2, 1.8), 0.1), (-s * a, 0, rr.uniform(-0.3, 0.3)))
         beam('belki', (-hl - 1.0, 0, z0 + H + hw * pitch + 0.15), (hl + 1.0, 0, z0 + H + hw * pitch - 0.1), 0.3, 0.4)
@@ -598,7 +598,7 @@ def traps():
                         hull('rdza', [(1.15 * math.cos(a), sg * r * math.sin(a), z) for a in (a0, a1) for r in (1.15, 0.95)
                                       for z in (0, 0.14)])
                         am = (a0 + a1) / 2
-                        hull('blacha', [(0.92 * math.cos(am) + q * 0.12, sg * 0.92 * math.sin(am), 0.1) for q in (-1, 1)] +
+                        hull('blacha', [(0.97 * math.cos(am) + q * 0.12, sg * 0.97 * math.sin(am), 0.1) for q in (-1, 1)] +
                              [(0.92 * math.cos(am), sg * 0.92 * math.sin(am) + sg * 0.1, 0.1),
                               (0.9 * math.cos(am), sg * 0.86 * math.sin(am), 0.5)])
             beam('metal', (1.3, 0, 0.05), (2.6, 0.4, 0.05), 0.08)
@@ -733,9 +733,55 @@ def ground_z(x, y):
     return 0.15 if math.hypot(x, y + 5) < 27 else 0.2
 
 
+# the carts' way from the gate to the foot of the hoard (its middle line), and where feet have trampled the ground dark
+TRACK = [(-1.6, -39.6), (-3.6, -35.0), (-6.2, -29.4), (-7.6, -23.0), (-7.9, -16.4), (-7.4, -9.6), (-6.6, -3.0), (-5.0, 3.4), (-2.4, 8.6)]
+TRODDEN = [(5.4, -38.0, 3.4, 2.6), (-17.6, -29.4, 3.7, 3.0), (2.4, -16.0, 4.6, 3.0), (-15.0, -17.6, 4.4, 2.8), (-27.0, -9.6, 3.4, 3.0),
+           (2.2, 9.6, 3.6, 2.2), (12.0, 6.4, 4.4, 3.0), (27.6, -8.4, 3.6, 2.8)]
+YARD = []                            # the skin's triangles: what lies on it asks yard_z() for the floor under it
+
+
+def track_at(d):
+    """The point and the unit normal of the carts' way at the part d (0..1) of its length."""
+    q = [Vector(p) for p in TRACK]
+    ls = [(b - a).length for a, b in zip(q, q[1:])]
+    d *= sum(ls)
+    for a, b, l in zip(q, q[1:], ls):
+        if d <= l or b is q[-1]:
+            t = (b - a) / l
+            return a + t * d, Vector((t.y, -t.x))
+        d -= l
+
+
+def rut_lines():
+    """Both ruts: (left edge, middle, right edge) points along the way, their width uneven."""
+    rr = random.Random(77)
+    out = []
+    for side in (-1.55, 1.55):
+        row = []
+        for i in range(10):
+            p, n = track_at(i / 9)
+            c = p + n * (side + rr.uniform(-0.12, 0.12))
+            w = rr.uniform(0.3, 0.5) * (0.35 if i in (0, 9) else 1)
+            row.append((c - n * w, c, c + n * w))
+        out.append(row)
+    return out
+
+
+def yard_z(x, y):
+    """The height of the floor at a point: the skin's, or the grass round it."""
+    for a, b, c in YARD:
+        d = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)
+        u = ((x - a.x) * (c.y - a.y) - (c.x - a.x) * (y - a.y)) / d
+        v = ((b.x - a.x) * (y - a.y) - (x - a.x) * (b.y - a.y)) / d
+        if u >= 0 and v >= 0 and u + v <= 1:
+            return a.z + u * (b.z - a.z) + v * (c.z - a.z)
+    return 0.02
+
+
 def yard_floor():
     """The trampled earth of the whole camp as one uneven skin in three close browns, its rim worn in tongues to the
-    houses; the way in runs out of it through the gate."""
+    houses. The wheel ruts and the trodden patches are cut into the skin itself (nothing lies on it, nothing flickers);
+    the way in runs out of it through the gate."""
     from mathutils.geometry import delaunay_2d_cdt
     rr = random.Random(5)
     n = 34
@@ -748,43 +794,77 @@ def yard_floor():
             w = 0.9
         edge.append(Vector((56 * w * math.cos(a), -3 + 43 * w * math.sin(a))))
     pts = list(edge)
+    lines = []
+    marks, trod = [], []
+    for row in rut_lines():
+        k = len(pts)
+        for q in row:
+            pts += q
+        for i in range(len(row) - 1):
+            lines += [(k + 3 * i + j, k + 3 * i + 3 + j) for j in range(3)]
+        lines += [(k, k + 1), (k + 1, k + 2), (k + 3 * len(row) - 3, k + 3 * len(row) - 2), (k + 3 * len(row) - 2, k + 3 * len(row) - 1)]
+        marks += [[row[i][0], row[i + 1][0], row[i + 1][2], row[i][2]] for i in range(len(row) - 1)]
+    for x, y, a, b in TRODDEN:
+        k, m = len(pts), 8
+        ring = []
+        for i in range(m):
+            q, w = math.tau * (i + rr.uniform(-0.25, 0.25)) / m, rr.uniform(0.72, 1.12)
+            ring.append(Vector((x + a * w * math.cos(q), y + b * w * math.sin(q))))
+        pts += ring
+        lines += [(k + i, k + (i + 1) % m) for i in range(m)]
+        trod.append(ring)
+    firm = len(pts)
     for _ in range(4000):
         p = Vector((rr.uniform(-54, 54), rr.uniform(-46, 40)))
-        if math.hypot(p.x / 56, (p.y + 3) / 43) < 0.74 and all((p - q).length > 7.4 for q in pts):
+        if math.hypot(p.x / 56, (p.y + 3) / 43) < 0.74 and all((p - q).length > (7.6 if k < n or k >= firm else 4.4) for k, q in enumerate(pts)):
             pts.append(p)
-    co, _, tri = delaunay_2d_cdt(pts, [], [list(range(n))], 1, 1e-4)[:3]
-    v = [Vector((p.x, p.y, ground_z(p.x, p.y) + rr.uniform(-0.015, 0.03))) for p in co]
+    low = [q[1] for row in rut_lines() for q in row]
+    co, _, tri = delaunay_2d_cdt(pts, lines, [list(range(n))], 1, 1e-4)[:3]
+    v = [Vector((p.x, p.y, ground_z(p.x, p.y) + (-0.075 if any((p - q).length < 0.02 for q in low) else rr.uniform(-0.015, 0.03)))) for p in co]
+
+    def inside(p, ring):
+        hit = False
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            if (a.y > p.y) != (b.y > p.y) and p.x < a.x + (p.y - a.y) * (b.x - a.x) / (b.y - a.y):
+                hit = not hit
+        return hit
     for t in tri:
         t = [v[k] for k in t]
         if (t[1] - t[0]).cross(t[2] - t[0]).z < 0:
             t.reverse()
-        face('bloto2' if rr.random() < 0.35 else 'bloto', [t])
-    for a, b in zip(v[:n], v[1:n] + v[:1]):
+        c = ((t[0] + t[1] + t[2]) / 3).to_2d()
+        face('bloto3' if any(inside(c, m) for m in marks) else 'bloto4' if any(inside(c, m) for m in trod) else 'bloto2' if rr.random() < 0.35 else 'bloto', [t])
+        YARD.append(t)
+    rim = [min(range(len(co)), key=lambda k: (co[k] - e).length) for e in edge]
+    for a, b in zip(rim, rim[1:] + rim[:1]):
+        a, b = v[a], v[b]
         c = Vector((0, -3, 0))
         p, q = c + (a - c) * 1.03, c + (b - c) * 1.03
         face('bloto2', [(a, (p.x, p.y, -0.12), (q.x, q.y, -0.12), b)])
-    # the way out to the road, laid on from the rim (its first row under the skin's)
+    # the way out to the road, laid on from the rim (its first row under the skin's), the same two ruts in it
     rows = [(-38.6, 4.2), (-43.6, 4.4), (-48.0, 5.2), (-55.4, 4.2), (-57.6, 3.4)]
-    pts = [[Vector((u * w + rr.uniform(-0.5, 0.5), y + rr.uniform(-0.4, 0.4), z)) for u, z in ((-1.25, -0.08), (-0.95, 0.23), (0.05, 0.27), (0.96, 0.23), (1.26, -0.08))]
+    pts = [[Vector((u * w + rr.uniform(-0.5, 0.5), y + rr.uniform(-0.4, 0.4), z)) for u, z in ((-1.25, -0.08), (-0.95, 0.23))] +
+           [Vector((x + 0.25 * math.sin(y) + rr.uniform(-0.08, 0.08), y, z)) for x, z in ((-2.75, 0.24), (-2.05, 0.15), (2.05, 0.15), (2.75, 0.24))] +
+           [Vector((u * w + rr.uniform(-0.5, 0.5), y + rr.uniform(-0.4, 0.4), z)) for u, z in ((0.96, 0.23), (1.26, -0.08))]
            for y, w in rows]
     for v in pts[0]:
         v.z = -0.05
     for v in pts[-1]:
         v.z = -0.08
     for r0, r1 in zip(pts, pts[1:]):
-        for i in range(4):
-            face('bloto2' if rr.random() < 0.4 else 'bloto', [(r0[i], r1[i], r1[i + 1]), (r0[i], r1[i + 1], r0[i + 1])])
+        for i in range(7):
+            face('bloto3' if i in (2, 4) else 'bloto2' if rr.random() < 0.4 else 'bloto', [(r0[i], r1[i], r1[i + 1]), (r0[i], r1[i + 1], r0[i + 1])])
 
 
 def straw(x, y, r, seed=0):
     """Strewn straw: loose stalks every way."""
     rr = random.Random(seed * 5 + 1)
-    z = ground_z(x, y)
-    for k in range(11):
+    for k in range(9):
         a, q = rr.uniform(0, 6.28), rr.uniform(0, 0.8) * r
         b, L = a + rr.uniform(-0.9, 0.9), r * rr.uniform(0.35, 0.7)
-        c = Vector((x + q * math.cos(a), y + q * math.sin(a), z + 0.05 + 0.012 * k))
-        d, e = Vector((math.cos(b), math.sin(b), 0)) * L, Vector((-math.sin(b), math.cos(b), 0)) * 0.07
+        c = Vector((x + q * math.cos(a), y + q * math.sin(a), 0))
+        c.z = yard_z(c.x, c.y) + 0.06 + 0.008 * k          # one end pressed into the earth, the other on the stalks under it
+        d, e = Vector((math.cos(b) * L, math.sin(b) * L, 0.085 + 0.008 * k)), Vector((-math.sin(b), math.cos(b), 0)) * 0.07
         face('sloma', [(c - d - e, c + d - e, c + d + e, c - d + e)])
 
 
@@ -877,9 +957,9 @@ def hoop(m, r, ri, z0, z1, n):
 
 def cartwheel(r=1.3, m='kolo', spokes=6, t=0.2):
     """A cart's wheel in the local xy plane (thinner and lighter than v01's)."""
-    hoop(m, r, r * 0.83, -t / 2, t / 2, 9 if r < 1.9 else 12)
-    for i in range(spokes):
-        a = 2 * math.pi * i / spokes + 0.3
+    hoop(m, r, r * 0.83, -t / 2, t / 2, 8 if r < 1.9 else 11)
+    for i in range(spokes - (r < 1.4)):
+        a = 2 * math.pi * i / (spokes - (r < 1.4)) + 0.3
         c, q, e, w, h = math.cos(a), math.sin(a), r * 0.86, 0.09, 0.07
         g = [(-w, -h), (w, -h), (0, h)]
         face('deski', [[(-y0 * q, y0 * c, z0), (e * c - y0 * q, e * q + y0 * c, z0), (e * c - y1 * q, e * q + y1 * c, z1), (-y1 * q, y1 * c, z1)]
@@ -1017,6 +1097,14 @@ def disc(c, n, r=0.2, t=0.07, m='zloto', seed=0):
     face(m, [hi] + [(lo[i], lo[(i + 1) % k], hi[(i + 1) % k], hi[i]) for i in range(k)])
 
 
+GOLD = []
+
+
+def gold_z(x, y):
+    hits = [t.ray_cast(Vector((x, y, 50)), Vector((0, 0, -1)))[0] for t in GOLD]
+    return max([h.z for h in hits if h] or [0.0])
+
+
 def gold_heap(x, y, rx, ry, h, seed, coins=30, seg=14, rows=4, rz=0.0, mats=('zloto', 'zloto_c')):
     """A heap of coins: a lumpy hill of two golds, loose coins on its skin and at its foot."""
     rr = random.Random(seed)
@@ -1034,6 +1122,7 @@ def gold_heap(x, y, rx, ry, h, seed, coins=30, seg=14, rows=4, rz=0.0, mats=('zl
     g = [[p(2 * math.pi * (i + 0.5 * (j % 2)) / seg, [1.0, 0.8, 0.55, 0.28][j] if rows == 4 else [1.0, 0.66, 0.3][j]) for i in range(seg)]
          for j in range(rows)]
     top = p(0, 0)
+    skin = []
     for j in range(rows - 1):
         for i in range(seg):
             a, b = g[j][i], g[j][(i + 1) % seg]
@@ -1046,8 +1135,14 @@ def gold_heap(x, y, rx, ry, h, seed, coins=30, seg=14, rows=4, rz=0.0, mats=('zl
                 tr = [(a, b, g[j + 1][(i + 1) % seg]), (a, g[j + 1][(i + 1) % seg], g[j + 1][i])]
             for t in tr:
                 face(mats[0] if rr.random() < 0.68 else mats[1], [t])
+                skin.append(t)
     for i in range(seg):
         face(mats[0] if i % 3 else mats[1], [(g[-1][i], g[-1][(i + 1) % seg], top)])
+        skin.append((g[-1][i], g[-1][(i + 1) % seg], top))
+    from mathutils.bvhtree import BVHTree
+    # (things stuck in the gold ask gold_z() how high its skin is)
+    tree = BVHTree.FromPolygons([v for t in skin for v in t], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(skin))])
+    GOLD.append(tree)
     for k in range(coins):
         a, q = rr.uniform(0, 6.28), rr.uniform(0.15, 1.12)
         if q >= 0.97:
@@ -1056,22 +1151,96 @@ def gold_heap(x, y, rx, ry, h, seed, coins=30, seg=14, rows=4, rz=0.0, mats=('zl
                  'zloto', rr.uniform(0, 1))
             continue
         o = p(a, q)
+        o = tree.ray_cast(Vector((o.x, o.y, 50)), Vector((0, 0, -1)))[0] or o
         n = (p(a + 0.15, q) - p(a - 0.15, q)).cross(p(a, max(0.02, q - 0.12)) - p(a, min(0.98, q + 0.12)))
         n = n.normalized() if n.length > 1e-6 else Vector((0, 0, 1))
         if n.z < 0:
             n = -n
-        disc(o + n * 0.12, n + Vector((rr.uniform(-0.4, 0.4), rr.uniform(-0.4, 0.4), 0.3)), 0.23, 0.08,
+        if k % 2:                                          # every other one lies half in the gold: its face alone
+            d = (n + Vector((rr.uniform(-0.3, 0.3), rr.uniform(-0.5, 0.1), 0.3))).to_track_quat('Z', 'Y').to_matrix()
+            face(rr.choice(('zloto', 'zloto_c', 'srebro')), [[o + n * 0.03 + d @ Vector((0.25 * math.cos(i * math.tau / 5), 0.25 * math.sin(i * math.tau / 5), 0)) for i in range(5)]])
+            continue
+        disc(o + n * 0.03, n + Vector((rr.uniform(-0.4, 0.4), rr.uniform(-0.4, 0.4), 0.3)), 0.23, 0.08,
              rr.choice(('zloto', 'zloto', 'zloto_c', 'srebro')), rr.uniform(0, 1))
     return p
+
+
+def flat_coin(x, y, z, rr, r=0.18):
+    """A coin trodden into the floor: one tilted face, its lower rim in the earth."""
+    q = Vector((rr.uniform(-0.24, 0.24), rr.uniform(-0.3, 0.1), 1)).to_track_quat('Z', 'Y').to_matrix()
+    a = rr.uniform(0, 1.2)
+    face('zloto' if rr.random() < 0.75 else 'zloto_c', [[Vector((x, y, z + 0.05)) + q @ Vector((r * math.cos(a + k * math.tau / 5), r * math.sin(a + k * math.tau / 5), 0)) for k in range(5)]])
 
 
 def loose_coins(pts, seed, spread=0.8):
     rr = random.Random(seed)
     for x, y in pts:
         x, y = x + rr.uniform(-spread, spread), y + rr.uniform(-spread, spread)
-        rugs = (abs(x) < 3.4 and -49 < y < -20) or (7.8 < x < 13.4 and 1 < y < 9)
-        disc((x, y, 0.38 if rugs else 0.12 if y > 36 else ground_z(x, y) + (0.1 if -58 < y < -41 else 0.05)),
-             (rr.uniform(-0.15, 0.15), rr.uniform(-0.15, 0.15), 1), 0.17, 0.05, 'zloto', rr.uniform(0, 1))
+        if (abs(x) < 3.2 and -49 < y < -20) or (7.8 < x < 13.4 and 1 < y < 9):      # on a rug
+            disc((x, y, 0.3), (rr.uniform(-0.1, 0.1), rr.uniform(-0.1, 0.1), 1), 0.17, 0.05, 'zloto', rr.uniform(0, 1))
+        else:
+            flat_coin(x, y, 0.21 if -58 < y < -41 else yard_z(x, y), rr)
+
+
+def coin_trail(n=54):
+    """What the carts lose on their way: a coin here and there by the gate, handfuls at the foot of the hoard."""
+    rr = random.Random(19)
+    for k in range(n):
+        d = ((k + 0.5) / n) ** 0.5
+        p, q = track_at(d)
+        p = p + q * rr.gauss(0, 0.75 + 0.7 * d)
+        flat_coin(p.x, p.y, yard_z(p.x, p.y), rr, rr.uniform(0.16, 0.21))
+    for x, y, a, h in ((-4.6, 5.0, 0.55, 0.2), (-2.9, 7.0, 0.8, 0.3), (-4.4, 8.4, 0.6, 0.24), (-0.6, 8.8, 1.0, 0.4)):
+        cyl('zloto', (x, y, yard_z(x, y) - 0.04), a, h, 7, a * 0.3, (0, 0, x))
+
+
+def rolled_rug(c, L, r, rz, cols, tilt=0.0):
+    """A carpet rolled up and tied: border, field, border, its end coiled, a flap of it loose."""
+    n = 7
+    with place(c, rz=rz, ry=tilt):
+        q = [(math.cos(math.tau * i / n), math.sin(math.tau * i / n)) for i in range(n + 1)]
+        for x0, x1, m in ((-L / 2, -L / 2 + 0.5, cols[0]), (-L / 2 + 0.5, L / 2 - 0.5, cols[1]), (L / 2 - 0.5, L / 2, cols[0])):
+            face(m, [[(x0, r * d, r * e + r), (x1, r * d, r * e + r), (x1, r * a, r * b + r), (x0, r * a, r * b + r)] for (a, b), (d, e) in zip(q, q[1:])])
+        for s in (-1, 1):
+            face(cols[1], [[(s * L / 2, s * r * a, r * b + r) for a, b in q[:n]]])
+            face(cols[0], [[(s * (L / 2 + 0.03), s * r * 0.5 * a, r * 0.5 * b + r) for a, b in q[:n]]])
+        face(cols[0], [[(-L / 2, 0, 0.04), (-L / 2, -r * 2.1, 0.05), (L / 2 - 0.3, -r * 1.8, 0.07), (L / 2, 0, 0.04)]])
+
+
+def loot_pile(x, y, rz, kind):
+    """A low pile of loot dropped at the yard's edge, waiting to be counted."""
+    z = yard_z(x, y)
+    with place((x, y, z - 0.05), rz=rz):
+        if kind == 'skrzynie':          # crates and a carpet leaning on them
+            crate((0, 0, 0.8), 1.6, 0.15)
+            crate((1.75, 0.25, 0.6), 1.2, -0.25, m='deski_s')
+            crate((0.15, 0.1, 2.0), 1.0, 0.6, m='deski_z')
+            rolled_rug((-0.5, -1.25, 0.0), 4.0, 0.36, 0.12, ('lata_m', 'dywan'))
+            coin_sack((-1.55, 0.35, 0), 0.6, 21, True)
+            solid(-2.2, 2.5, -0.85, 0.9, 0, 1.6)
+            solid(-2.5, 1.5, -1.7, -0.85, 0, 0.7)          # the carpet: stepped over
+        elif kind == 'kufer':           # a chest that split when it fell: a stave out, the lid beside it, its gold run out
+            with place((0, 0, 0.0), rx=0.12):
+                boxr('beczka', -1.2, 1.2, -0.7, -0.55, 0, 0.55)
+                boxr('beczka', -1.2, 1.2, 0.55, 0.7, 0, 1.15)
+                for s in (-1, 1):
+                    boxr('beczka', s * 1.2 - 0.09, s * 1.2 + 0.09, -0.7, 0.7, 0, 1.1)
+                    boxr('obrecz', s * 0.75 - 0.12, s * 0.75 + 0.12, -0.75, 0.75, 0, 0.62)
+            with place((0.35, 1.0, 0.42), rx=0.95, rz=0.2):
+                boxr('beczka', -1.25, 1.25, -0.7, 0.7, -0.08, 0.2)
+                for s in (-1, 1):
+                    boxr('obrecz', s * 0.75 - 0.12, s * 0.75 + 0.12, -0.75, 0.75, -0.12, 0.25)
+            gold_heap(0.0, -0.55, 1.6, 1.6, 1.0, 5, 6, 8, 3)
+            goblet((-1.1, -1.75, 0.18), 0.8, 'srebro', (1.35, 0, 0.5))
+            rolled_rug((2.2, -0.3, 0.0), 3.4, 0.34, 1.35, ('lata_f', 'dywan2'))
+            solid(-1.4, 2.7, -1.2, 1.7, 0, 1.3)
+        else:                           # tonight's: a crate, a keg on its side, a candlestick, plates
+            crate((0, 0, 0.7), 1.4, 0.3, m='deski_s')
+            barrel((1.0, 0.75, 0.6), 1.7, 0.66, (0, math.pi / 2, 0.5))
+            candlestick((0.05, 0.0, 1.32), 1.5, 'zloto', False)
+            plate((-0.75, -0.75, 0.36), 0.55, 'srebro', (0.85, 0, -0.6))
+            coin_sack((-1.2, 0.35, 0), 0.6, 22)
+            solid(-1.7, 1.7, -0.8, 1.4, 0, 1.4)
 
 
 def coin_sack(c, s=0.8, seed=0, open_=False, m='worek'):
@@ -1162,7 +1331,7 @@ def junk_panel(kind, k):
         for x, r, m in ((-1.0, 1.45, 'kolo'), (1.35, 1.1, 'farba_n')):
             with place((x, 0, r - 0.1), rx=math.pi / 2 + 0.06):
                 cartwheel(r, m)
-        beam('kora', (-2.1, 0.45, 2.6), (2.1, 0.45, 2.9), 0.24)
+        beam('kora', (-2.1, 0.2, 2.4), (2.1, 0.2, 1.8), 0.24)
     elif kind == 'tin':
         for j, (x, w, h, m) in enumerate(((-1.1, 1.9, 4.2, 'blacha'), (0.75, 1.9, 3.7, 'rdza'))):
             box(m, (x, 0.13 * j, h / 2 - 0.1), (w, 0.12, h), (0, lean + 0.06 * j, 0))
@@ -1304,29 +1473,33 @@ def gate():
     # the head
     with place((0.0, gy, 7.35), ry=0.035):
         boat()
-        # eyes: brass trays on the strakes, one pupil bigger than the other; brows, a nose (a tin funnel), the ears
-        for x, r, q in ((-2.6, 1.15, 0.5), (2.5, 1.0, 0.36)):
+        # eyes: tarnished brass trays on the strakes, a small dull glow in them under heavy brows, one pupil bigger than
+        # the other; a nose (a tin funnel), the ears
+        for x, r, q in ((-2.6, 1.15, 0.42), (2.5, 1.0, 0.32)):
             with place((x, -2.42, 1.35), rx=math.pi / 2 - 0.42):
-                cyl('zloto', (0, 0, 0), r, 0.22, 10, r * 0.92)
-                cyl('ogien', (0, 0, 0.2), r * 0.66, 0.1, 8)
-                cyl('cien', (0.12, -0.05, 0.28), q * 0.7, 0.12, 6)
-        beam('belki', (-4.0, -2.35, 2.75), (-1.3, -2.45, 2.05), 0.3, 0.5)
-        beam('belki', (3.8, -2.2, 2.7), (1.2, -2.45, 2.15), 0.3, 0.5)
+                cyl('zloto_c', (0, 0, 0), r, 0.2, 9, r * 0.9)
+                cyl('rdza', (0, 0, 0.17), r * 0.76, 0.08, 9)
+                cyl('ogien', (0, -0.1, 0.2), r * 0.52, 0.1, 7)
+                cyl('cien', (0.1, -0.14, 0.27), q * 0.7, 0.12, 5)
+        beam('belki', (-4.5, -1.7, 2.5), (-1.15, -2.85, 1.5), 0.36, 0.62)
+        beam('belki', (4.3, -1.75, 2.35), (1.1, -2.85, 1.55), 0.36, 0.62)
         cyl('miedz', (0, -2.3, 0.75), 0.75, 2.1, 8, 0.16, (math.pi / 2 + 0.3, 0, 0))
         for s in (-1, 1):
             with place((s * 7.6, -0.4, 0.4), rz=s * 0.12):
                 cloth(lambda u, v: (s * (5.2 * u), 0.5 * u, 2.3 * u ** 1.3 + (1 - u) ** 0.8 * (v - 0.4) * 2.6 * s + 0.35 * math.sin(u * 3) * v),
                       4, 2, ('lata_z', 'farba_z', 'deski_z'), 31 + s, 0.16)
                 beam('kora', (0, 0.3, 0.2), (s * 5.0, 0.65, 2.1), 0.2)
-        # its teeth: stakes' ends nailed under the gunwale, a gap where one is missing
-        for k, x in enumerate((-4.7, -3.7, -2.6, -1.4, 1.3, 2.4, 3.6, 4.6)):
+        # its teeth: stakes' ends nailed under the gunwale, no two alike: long and short, crooked, two snapped off, gaps
+        for x, w, h, lean, snap, m in ((-5.1, 0.24, 0.9, 0.2, 0, 'sloj'), (-4.35, 0.36, 1.6, 0.12, 0, 'plotno'), (-3.4, 0.3, 0.55, -0.1, 1, 'sloj'), (-2.75, 0.2, 0.85, 0.16, 0, 'plotno2'),
+                                       (-1.3, 0.34, 0.6, 0.05, 1, 'plotno'), (1.7, 0.26, 1.1, -0.2, 0, 'sloj'), (2.45, 0.32, 0.7, 0.08, 0, 'zloto_c'), (3.9, 0.36, 0.5, 0.0, 1, 'plotno2'),
+                                       (4.6, 0.34, 1.75, -0.14, 0, 'plotno'), (5.3, 0.2, 0.7, -0.2, 0, 'sloj')):
             y = -2.7 * (1 - (abs(x) / 8.6) ** 2.4) - 0.1
-            h = (1.3, 0.8, 1.05, 0.7, 0.75, 1.1, 0.7, 1.35)[k]
             z = -0.55 * (x / 8.6) ** 2
-            hull('swieca' if k != 5 else 'zloto', [(x + q, y + w, z + 0.15) for q in (-0.36, 0.36) for w in (-0.1, 0.1)] + [(x + 0.05, y, z - h)])
+            end = [(x + lean * h - w * 0.75, y, z - h), (x + lean * h + w * 0.2, y, z - h * 0.6), (x + lean * h + w * 0.7, y, z - h * 0.85)] if snap else [(x + lean * h, y, z - h)]
+            hull(m, [(x + q, y + v, z + 0.15) for q in (-w, w) for v in (-0.12, 0.12)] + end)
         # inside: the way's lamps on the benches' ends, a shop's sign to whoever leaves
-        lantern((-3.4, 1.2, -0.35), 0.62, True, 0.0)
-        lantern((3.4, 1.2, -0.35), 0.62, True, 0.0)
+        lantern((-3.4, 1.2, 0.0), 0.62, True, 0.0)
+        lantern((3.4, 1.2, 0.0), 0.62, True, 0.0)
         with place((0, 2.55, 0.95), rz=math.pi, rx=0.3):
             sign('ryba', 3.0, 1.7, 'farba_n')
         for x, m, q in ((-3.3, 'blacha', 0.8), (3.4, 'miedz', 0.95)):
@@ -1350,7 +1523,7 @@ def lookout(x, y, rz, k, cols, seed):
         tops = [(-0.75, -0.45), (0.7, -0.55), (0.05, 0.85)]
         P = lambda i, z: Vector((feet[i][0] + (tops[i][0] - feet[i][0]) * z / zt, feet[i][1] + (tops[i][1] - feet[i][1]) * z / zt, z))
         for i in range(3):
-            limb('kora', P(i, -0.5), P(i, zt), 0.36, 0.27, 6)
+            limb('kora', P(i, -0.5), P(i, zt), 0.36, 0.27, 5)
         for i, (z0, z1) in enumerate(((2.2, 4.4), (4.6, 6.8), (6.9, 9.2))):
             beam('deski_s', P(i, z0), P((i + 1) % 3, z1), 0.2, 0.36)
             beam('deski', P((i + 1) % 3, z0 + 0.2), P((i + 2) % 3, z0 + 0.5), 0.2, 0.36)
@@ -1375,6 +1548,11 @@ def lookout(x, y, rz, k, cols, seed):
             cloth(lambda u, v: (0.35 + (0.1 + 2.5 * v) * math.cos(-u * math.tau), 0.3 + (0.1 + 2.5 * v) * math.sin(-u * math.tau),
                                 h + 3.8 - 1.35 * v ** 1.4 + (0.22 * math.cos(u * math.tau * 4) * v)), 8, 2, cols, seed, 0.1, True)
             beam('miedz', (-0.6, -0.9, h + 0.35), (-1.2, -2.0, h + 0.75), 0.18)
+            # its rest: a forked stick lashed to the rim, the tube in the fork
+            q = Vector((-0.71, -1.1, h + 0.42))
+            beam('kora', (-0.66, -1.02, h - 0.35), q - Vector((0, 0, 0.12)), 0.15)
+            for s in (-1, 1):
+                beam('kora', q - Vector((0, 0, 0.16)), q + Vector((s * 0.2, -s * 0.11, 0.24)), 0.09)
             with place((0, -1.5, 1.05), rx=0.1):
                 sign('ryba' if seed % 2 else 'kufel', 1.5, 1.1, 'deski_s')
     light((x, y - 1.0, 11 * k + 4.0), 160, (1.0, 0.6, 0.3))
@@ -1415,13 +1593,15 @@ def hoard():
         bust()
     with place((HX + 11.2, HY - 0.2, 0), rz=-0.9):
         bathtub()
-    goblet((HX - 4.6, HY - 1.4, 2.85), 1.2, 'zloto', (0.3, 0.2, 0))
-    goblet((HX + 3.9, HY - 1.2, 2.3), 1.0, 'srebro', (-0.2, 0.4, 0))
-    candlestick((HX - 3.9, HY + 0.2, 3.6), 2.2, 'zloto', True, (0.05, -0.12, 0))
-    candlestick((HX + 3.9, HY + 0.6, 3.3), 2.0, 'srebro', True, (0.0, 0.14, 0))
-    crown((HX + 7.2, HY - 2.7, 1.7), 0.6, 0.45, 'zloto', (0.35, -0.1, 0))
-    for x, y, z, m, t in ((HX - 8.8, HY - 2.6, 1.6, 'srebro', (0.9, 0.2, 0.3)), (HX + 5.0, HY - 2.5, 2.0, 'miedz', (0.8, -0.2, 0))):
-        plate((x, y, z), 0.75, m, t)
+    def on(x, y, sink):
+        return (HX + x, HY + y, gold_z(HX + x, HY + y) - sink)
+    goblet(on(-4.6, -1.4, 0.14), 1.2, 'zloto', (0.3, 0.2, 0))
+    goblet(on(3.9, -1.2, 0.14), 1.0, 'srebro', (-0.2, 0.4, 0))
+    candlestick(on(-3.9, 0.2, 0.12), 2.2, 'zloto', True, (0.05, -0.12, 0))
+    candlestick(on(3.9, 0.6, 0.12), 2.0, 'srebro', True, (0.0, 0.14, 0))
+    crown(on(7.2, -2.7, 0.15), 0.6, 0.45, 'zloto', (0.35, -0.1, 0))
+    for x, y, m, t in ((-8.8, -2.6, 'srebro', (0.9, 0.2, 0.3)), (5.0, -2.5, 'miedz', (0.8, -0.2, 0))):
+        plate(on(x, y, -0.3), 0.75, m, t)
     # at the foot: forced chests, sacks of coins, rolled rugs, a globe of a lamp
     for x, y, rz, s in ((HX - 10.8, HY - 7.0, 0.7, 0.85), (HX + 9.4, HY - 6.4, -0.6, 0.9), (HX - 5.2, HY - 5.4, 0.2, 0.75)):
         chest((x, y, 0), rz, s)
@@ -1434,7 +1614,7 @@ def hoard():
     with place((HX + 13.2, HY + 5.2, 0), rz=0.2):
         for k, (x, z) in enumerate(((-0.45, 0.4), (0.45, 0.4), (0.0, 1.1))):
             m = ('lata_f', 'lata_n', 'lata_m')[k]
-            cyl(m, (x, 2.0, z), 0.42, 4.0, 8, None, (math.pi / 2, 0, 0))
+            cyl(m, (x, 2.0, z), 0.42, 4.0, 7, None, (math.pi / 2, 0, 0))
             for y in (-2.02, 2.02):
                 cyl('swieca', (x, y + 0.02, z), 0.3, 0.05, 6, None, (math.pi / 2, 0, 0))
 
@@ -1496,7 +1676,7 @@ def throne():
                         c, s = math.cos(a), math.sin(a)
                         r1 = 3.6 if k % 2 else 4.2
                         beam(('srebro', 'zloto')[k % 2], (2.1 * c, 0, 2.1 * s), (r1 * c, 0, r1 * s), 0.12, 0.22)
-                        cyl(('srebro', 'miedz')[k % 2], (r1 * c + 0.3 * c, 0.1, r1 * s + 0.3 * s), 0.46 if k % 2 else 0.38, 0.16, 8, None, (math.pi / 2, 0, 0))
+                        cyl(('srebro', 'miedz')[k % 2], (r1 * c + 0.3 * c, 0.1, r1 * s + 0.3 * s), 0.46 if k % 2 else 0.38, 0.16, 6, None, (math.pi / 2, 0, 0))
                     crown((0, 0, 2.2), 0.62, 0.5, 'zloto', (0.0, 0.1, 0), False)
             solid(-2.4, 2.4, 0.8, 1.6, 0, 8.0)
             solid(-1.5, 1.5, -1.1, 0.9, 0, 1.4)
@@ -1548,7 +1728,7 @@ def canopy():
     # shop signs sewn on the front hem's ends, a chandelier's crown of lamps on the poles
     for u, kind, m in ((0.17, 'kufel', 'farba_n'), (0.83, 'podkowa', 'farba_z')):
         p = Vector(P(u, 0.0))
-        with place(p + Vector((0, -0.3, -0.35)), ry=0.32 if u > 0.5 else -0.32):
+        with place(p + Vector((0, -0.05 if u > 0.5 else -0.3, -0.35)), ry=0.32 if u > 0.5 else -0.32):
             sign(kind, 2.4, 1.8, m)
     for u, s in ((0.0, 1), (1.0, -1)):
         p = Vector(P(u, 0.0))
@@ -1592,11 +1772,11 @@ def court():
                         cartwheel(1.05, 'kolo')
                     with place((1.0, 0.1, 0.8), rx=math.pi / 2):
                         cartwheel(0.85, 'farba_n')
-                    beam('kora', (-1.8, 0.35, 1.9), (1.8, 0.35, 1.6), 0.18)
+                    beam('kora', (-1.8, 0.17, 1.9), (1.8, 0.17, 1.55), 0.18)
                 elif kind == 'crates':
                     crate((-0.8, 0, 0.75), 1.5, 0.1)
                     crate((0.9, 0.05, 0.6), 1.2, -0.2, m='deski_s')
-                    coin_sack((-0.7, 0, 1.5), 0.55, 4, True)
+                    coin_sack((-0.7, 0, 1.38), 0.55, 4, True)
                 else:
                     with place((0, 0, 1.15)):                          # a table on its side
                         boxr('drewno', -1.7, 1.7, -0.1, 0.1, -1.1, 1.1)
@@ -1613,7 +1793,7 @@ def court():
             x, y = cx + (r + 0.1) * math.cos(q), cy + (r + 0.1) * math.sin(q)
             limb('belki', (x, y, -0.4), (x, y, 6.3), 0.34, 0.26, 6)
             for z in (1.6, 3.2):
-                cyl('lina', (x, y, z), 0.42, 0.34, 6)
+                cyl('lina', (x, y, z), 0.42, 0.34, 5)
             with place((x, y, 6.5), rz=q + (math.pi / 2 if s * (1 if c == 222 else -1) else 0)):
                 goblin_mask(1.0, 0.2)
                 cyl(('blacha', 'miedz')[s > 0], (0, 0, 0.62), 0.8, 0.62, 8, 0.5, (0.0, 0.12 * s, 0))
@@ -1658,7 +1838,7 @@ def stovepipe(x, y, z, seed=0, h=3.0):
     p = Vector((x, y, z))
     for k in range(3):
         q = p + Vector((rr.uniform(-0.4, 0.4), rr.uniform(-0.2, 0.2), h / 3))
-        limb(('blacha', 'rdza', 'blacha')[k], p, q, 0.34, 0.32, 6)
+        limb(('blacha', 'rdza', 'blacha')[k], p, q, 0.34, 0.32, 5)
         p = q - Vector((0, 0, 0.05))
     cyl('rdza', p - Vector((0, 0, 0.05)), 0.62, 0.32, 7, 0.12)
 
@@ -1700,11 +1880,11 @@ def house_doors():
     """A house of nothing but doors: every one from another village."""
     cols = ('farba_n', 'lata_m', 'farba_z', 'deski_c', 'farba_f', 'deski_s', 'deski_z', 'lata_n')
     L, W, H = 7.6, 5.8, 4.9
-    hull('cien', [(sx * (L / 2 - 0.25), sy * (W / 2 - 0.25), z) for sx in (-1, 1) for sy in (-1, 1) for z in (0, H - 0.4 - 0.5 * (sy > 0))])
+    hull('cien', [(sx * (L / 2 - 0.25), sy * (W / 2 - 0.25), z) for sx in (-1, 1) for sy in (-1, 1) for z in (0, H - 0.12 - 0.62 * (sy > 0))])
     k = 0
     for x in (-2.7, 2.7):
         with place((x, -W / 2, 0), ry=0.03 * (1 if x > 0 else -1)):
-            door(2.15, H + 0.3 * (k % 2) - 0.1, cols[k], 1)
+            door(2.15, H + 0.12 * (k % 2) + 0.06, cols[k], 1)
         k += 1
     with place((1.35, -W / 2 - 0.1, 0.05), rz=-1.0):   # the one that opens
         with place((1.1, 0, 0)):
@@ -1722,16 +1902,16 @@ def house_doors():
     # the roof: doors and tin laid flat, one with its glass lit, a chair to sit and watch from
     a = math.atan(0.12)
     for j, x in enumerate((-3.4, -1.15, 1.1, 3.35)):
-        with place((x, 0, H + 0.42 + 0.06 * (j % 2)), rx=-a, rz=0.03 * (j - 1.5)):
+        with place((x, 0, H - 0.04 + 0.06 * (j % 2)), rx=-a, rz=0.03 * (j - 1.5)):
             if j == 2:
                 box('blacha', (0, 0, 0), (2.35, W + 1.6, 0.16))
             else:
                 boxr(cols[(j * 3 + 1) % 8], -1.15, 1.15, -W / 2 - 0.8, W / 2 + 0.7, -0.1, 0.1)
                 for y in (-1.8, 1.7):
                     boxr('deski_c', -0.75, 0.75, y - 1.2, y + 1.2, 0.08, 0.16)
-    with place((-1.2, -0.6, H + 0.6), rz=0.3):
+    with place((-1.2, -0.6, H + 0.1), rz=0.3):
         chair('farba_n', 'lata_m')
-    stovepipe(2.9, 1.2, H + 0.3, 9, 2.6)
+    stovepipe(2.9, 1.2, H - 0.25, 9, 2.6)
     box('ogien', (-2.7, -W / 2 - 0.2, 3.55), (1.0, 0.12, 1.1))
     light((-2.7, -W / 2 - 1.4, 3.4), 140, (1.0, 0.62, 0.3))
     solid(-L / 2, L / 2, -W / 2, W / 2, 0, H + 0.7)
@@ -2012,8 +2192,8 @@ def kitchen():
             with place((0, 0, 0), rz=math.pi / 2):
                 door(2.2, 4.8, 'farba_z')
         for k, (a, m) in enumerate(((-1.7, 'srebro'), (0.1, 'miedz'), (1.6, 'srebro'))):
-            plate((a, 0.2 * (k % 2), 2.38), 0.42, m)
-        goblet((-0.8, -0.5, 2.38), 0.7, 'zloto')
+            plate((a, 0.2 * (k % 2), 2.33), 0.42, m)
+        goblet((-0.8, -0.5, 2.33), 0.7, 'zloto')
         for k in range(3):
             cyl('rzepa', (1.0 + 0.4 * k, 0.55, 2.36), 0.26, 0.36, 5, 0.1)
         cyl('beczka', (-1.0, 0.45, 2.38), 0.24, 0.45, 6)
@@ -2065,7 +2245,7 @@ def den():
     beam('belki', (4.0, 40.6, -0.3), (3.7, 40.6, 7.5), 0.6, 0.7)
     beam('drewno', (-5.0, 40.5, 7.2), (5.0, 40.5, 7.6), 0.7, 0.8)
     with place((0.0, 40.0, 8.2), rz=0.0):
-        with place((0, 0.1, 0.35)):
+        with place((0, 0.35, 0.35)):
             goblin_mask(1.25, 0.3)
     # the strongroom's door, leaning where it was dropped
     with place((7.6, 38.6, 2.85), rz=0.5, rx=math.pi / 2 - 0.2):
@@ -2081,7 +2261,7 @@ def den():
     solid(5.0, 10.6, 37.4, 40.4, 0, 6.0)
     gold_heap(1.6, 45.6, 2.6, 1.7, 1.7, 9, 10, 10, 3)
     coin_sack((-2.8, 44.6, 0), 0.8, 7, True)
-    lantern((-2.6, 45.9, 2.6), 0.6)
+    lantern((-2.6, 45.9, 2.52), 0.6)
     cyl('kamien2', (-2.6, 45.9, -0.2), 0.7, 2.4, 7, 0.6)
     solid(-51, -30, 38.5, 59, 0, 10)
     solid(-30, -4.4, 42, 59, 0, 12)
@@ -2138,6 +2318,7 @@ def yard():
     loose_coins([(-1.5, -40.5), (2.6, -34.0), (-2.4, -28.0), (3.0, -21.0), (-5.6, -21.4), (-9.0, -16.0), (5.4, -13.4), (12.6, 7.6), (6.0, 9.0), (14.6, 8.6), (-1.0, 11.4),
                  (-3.6, 14.4), (-4.2, 21.6), (-3.0, 28.4), (-1.6, 35.6), (1.2, 38.4), (0.4, 41.6), (-25.0, -12.4),
                  (18.4, 1.4), (6.4, -9.8), (25.6, 9.6), (0.6, -49.6), (2.0, -55.0)], 4)
+    coin_trail()
     G = 'drobiazgi'
     # along the edges: chests, barrels, a pile of boots, a stack of chairs, wheels leaning on the fence
     for x, y, rz, s in ((-38.6, 2.4, 1.2, 0.8),):
@@ -2165,6 +2346,14 @@ def yard():
         solid_cyl(x, y, 0.3, 0, 9)
 
 
+def loot():
+    global G
+    G = 'lupy_placu'
+    loot_pile(13.4, -20.7, 0.06, 'skrzynie')
+    loot_pile(-21.6, -3.6, -0.35, 'kufer')
+    loot_pile(12.6, -41.2, 0.35, 'beczulka')
+
+
 def junk_hill():
     """What nobody has found a use for yet: a hill of the Meadows' furniture, wheels and pots, higher than two men."""
     global G
@@ -2182,7 +2371,7 @@ def junk_hill():
     with place((x + 0.5, y + 1.2, 3.2), rz=-0.4, ry=0.3):
         chair('drewno', 'lata_m')
     barrel((x + 3.4, y + 1.4, 0.75), 2.0, 0.78, (1.45, 0, 0.9))
-    with place((x - 3.0, y + 1.4, 1.2), rz=0.4, ry=-0.35):         # a still, its coil bent
+    with place((x - 3.0, y + 1.4, 1.0), rz=0.4, ry=-0.35):         # a still, its coil bent
         blob('miedz', (0, 0, 0.8), (1.1, 1.1, 1.0), 88, 14)
         limb('miedz', (0, 0, 1.6), (0.2, 0, 2.8), 0.4, 0.2, 7)
         limb('miedz', (0.15, 0, 2.7), (-1.5, -0.4, 2.2), 0.19, 0.12, 6)
@@ -2211,6 +2400,7 @@ def build_all():
     den()
     traps_v03()
     yard()
+    loot()
     junk_hill()
 
 
@@ -2532,13 +2722,14 @@ def cull_hidden():
                 if n.length < 0.5:
                     dead.append(f)
                     continue
-                if n.z < -0.95 and max(v.co.z for v in f.verts) < 0.16:
+                hi = max(v.co.z for v in f.verts)            # undersides nobody can get his eyes under
+                if n.z < -0.95 and hi < 1.3 or n.z < -0.8 and hi < 0.7:
                     dead.append(f)
                     continue
                 c = f.calc_center_median()
                 q = n.to_track_quat('Z', 'Y')
                 seen = False
-                for p in [c] + [c.lerp(v.co, 0.88) for v in f.verts]:
+                for p in [c] + [c.lerp(v.co, k) for k in (0.88, 0.5, 0.985) for v in f.verts]:
                     o = p + n * 0.012
                     if o.z < -0.02:
                         continue

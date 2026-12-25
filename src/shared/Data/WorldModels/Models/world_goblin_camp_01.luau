@@ -5,9 +5,9 @@
 
 return {
 	model = "world_goblin_camp_01",
-	box = { min = { -61.03, -57.89, -1 }, max = { 60.69, 61.22, 22.24 } },
-	tris = 31905,
-	meshMax = 2502,
+	box = { min = { -61.03, -57.85, -1 }, max = { 60.69, 61.22, 22.24 } },
+	tris = 31976,
+	meshMax = 2351,
 	colors = {
 		["gobliny_aksamit"] = "#5E3A78",
 		["gobliny_aksamit2"] = "#432A5A",
@@ -16,6 +16,8 @@ return {
 		["gobliny_blacha"] = "#8C8F94",
 		["gobliny_bloto"] = "#64513C",
 		["gobliny_bloto2"] = "#5D4B37",
+		["gobliny_bloto3"] = "#403223",
+		["gobliny_bloto4"] = "#554330",
 		["gobliny_cien"] = "#17130F",
 		["gobliny_deski"] = "#8A6240",
 		["gobliny_deski_c"] = "#5A4232",
@@ -80,6 +82,8 @@ return {
 		"gobliny_lina",
 		"gobliny_bloto",
 		"gobliny_bloto2",
+		"gobliny_bloto3",
+		"gobliny_bloto4",
 	},
 	collide = {
 		{ kind = "cyl", c = { -28, -33 }, r = 1.82, z = { -0.5, 13.91 } },
@@ -267,6 +271,10 @@ return {
 		{ kind = "cyl", c = { 27.6, 12 }, r = 0.3, z = { 0, 9 } },
 		{ kind = "cyl", c = { -30.4, 32.6 }, r = 0.3, z = { 0, 9 } },
 		{ kind = "cyl", c = { 28.6, 36 }, r = 0.3, z = { 0, 9 } },
+		{ kind = "box", x = { 11.2, 15.9 }, y = { -21.54, -19.8 }, z = { 0.13, 1.73 }, yaw = 3.4 },
+		{ kind = "box", x = { 10.98, 14.98 }, y = { -22.42, -21.58 }, z = { 0.13, 0.83 }, yaw = 3.4 },
+		{ kind = "box", x = { -22.95, -18.85 }, y = { -5.04, -2.14 }, z = { 0.1, 1.4 }, yaw = 159.9 },
+		{ kind = "box", x = { 10.8, 14.2 }, y = { -42.02, -39.82 }, z = { -0.03, 1.37 }, yaw = 20.1 },
 		{ kind = "cyl", c = { -25.4, 12.6 }, r = 4.2, z = { 0, 1.7 } },
 		{ kind = "cyl", c = { -25.6, 12.4 }, r = 2.7, z = { 0, 3.4 } },
 		{ kind = "box", x = { -27.3, -24.5 }, y = { 11, 13.6 }, z = { 0, 5.2 } },
