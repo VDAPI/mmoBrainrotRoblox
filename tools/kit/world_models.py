@@ -4570,13 +4570,13 @@ def near_path(points, margin):
 # three dens under tilted slabs, the Howling Rock reached by a natural ramp of rock beds, the spring and its pool, the lone
 # pine on the crest, the pack's trodden plaza between grassy banks, two leaning stones as its gate. The origin is the
 # plaza's bowl at the ground's level, the way in at -Y.
-WOLF_MATS = {'drewno_j': 'WoodPlanks', 'siersc': 'Fabric', 'siersc2': 'Fabric', 'slad': 'Ground', 'sloma2': 'Grass',
-             'wygon': 'Grass', 'oko': 'Neon'}
+WOLF_MATS = {'drewno_j': 'WoodPlanks', 'siersc': 'Fabric', 'siersc2': 'Fabric', 'sloma2': 'Grass',
+             'wygon': 'Grass', 'wygon2': 'Ground', 'oko': 'Neon', 'skala_j': 'Slate'}
 
 
 def wolf_collision(objs, spec):
     """The rocks as they stand (solid_boxes: the dens open under their slabs, their dark backs solid), the walk up the
-    ramp and out on the Howling Rock (wilcze-legowisko/build.py RAMP, LR, LT), the oaks' trunks, the fallen one."""
+    ramp and out on the Howling Rock (wilcze-legowisko/build_v03.py RAMP, LR, LT), the spruces' trunks, the fallen one."""
     grass = ray_trees(objs, ['legowisko_murawa'])
     up = [(50.0, -7.0, top_at(grass, 50.0, -7.0) + 0.1), (48.5, 9.0, 8.7), (38.5, 20.0, 14.5), (23.0, 23.0, 20.1),
           (8.0, 21.5, 24.7), (4.0, 22.0, 24.9)]
@@ -4589,9 +4589,21 @@ def wolf_collision(objs, spec):
     out.append(cyl((4.0, 22.0), 4.4, (23.2, 24.9)))
     out.append(box((0.0, 9.0), (26.0, 30.0), (0.0, 20.0)))  # the cleft behind the ramp's top: a pit without a way out
     out.append(box((-24.0, -20.0), (32.0, 36.0), (0.0, 9.5)))  # a slot between two blocks: its floor a jump under the rim
-    for (x, y, h) in ((-55.5, -9.0, 9.0), (56.5, -16.0, 7.0), (-38.0, -37.0, 7.5), (29.0, -44.0, 8.0), (60.5, -3.0, 8.0)):
+    # v02: the clefts between the higher fins behind the ramp
+    out += [box((20.0, 32.0), (30.0, 36.0), (0.0, 18.0)), box((13.0, 20.0), (30.0, 35.0), (0.0, 18.0)),
+            box((21.0, 25.0), (28.5, 31.0), (0.0, 16.0))]
+    # v03: the pits round the split and the snapped fangs
+    out += [box((9.5, 15.0), (26.6, 30.5), (0.0, 23.2)), box((23.0, 28.0), (44.0, 49.0), (0.0, 14.0)), box((21.0, 25.0), (27.4, 28.6), (0.0, 19.0)),
+            box((-1.5, 4.5), (19.5, 26.0), (0.0, 9.5))]  # the last: the gap behind the skull's boulder
+    for (x, y, h) in ((-55.5, -9.0, 9.0), (56.5, -16.0, 7.0), (-38.0, -38.5, 7.5), (29.0, -44.0, 8.0), (60.5, -3.0, 8.0),
+                      (-60.5, 12.0, 8.0), (-22.5, -53.5, 8.0), (23.0, -52.5, 8.0)):
         z = top_at(grass, x, y) or 0.0
         out.append(cyl((x, y), 1.2, (round(z - 1.0, 1), round(z + h, 1))))
+    # the leader's rock (LOOK): two steps, the slab, the leaning stone and the skull's boulder behind it
+    lx, ly = 5.9, 10.8
+    out += [box((lx - 4.5, lx - 0.4), (ly - 5.4, ly - 3.2), (-0.5, 1.2)), box((lx - 2.7, lx + 1.5), (ly - 4.2, ly - 1.6), (-0.5, 1.98)),
+            box((lx - 3.7, lx + 2.7), (ly - 1.9, ly + 2.4), (-0.5, 2.76)), box((lx + 2.7, lx + 4.8), (ly - 1.7, ly + 2.0), (-0.5, 2.35)),
+            cyl((lx - 2.0, ly + 4.0), 2.0, (-0.5, 6.2)), box((lx + 1.2, lx + 5.8), (ly + 1.4, ly + 3.6), (-0.5, 9.0))]
     a, b = (31.5, -22.5), (41.5, -25.5)
     za, zb = top_at(grass, *a), top_at(grass, *b)
     out.append(seg_box(a, b, 1.0, (round(min(za, zb) - 0.5, 1), round(max(za, zb) + 1.6, 1))))
@@ -4599,12 +4611,13 @@ def wolf_collision(objs, spec):
 
 
 PREPARED['world_wolf_den_01'] = {
-    'art': 'wilcze-legowisko/v01.glb', 'source': 'swiat.wilcze-legowisko v01', 'prefix': 'legowisko',
+    'art': 'wilcze-legowisko/v03.glb', 'source': 'swiat.wilcze-legowisko v03', 'prefix': 'legowisko',
+    'art_build': 'wilcze-legowisko/build_v03.py',
     'drop': ['world_wolf_den_01__ref'],
     'mats': dict(R13_MATS, **WOLF_MATS),
     'relief': {'names': ['legowisko_murawa'], 'least': -2.0},
     'transparent': {'legowisko_woda': 0.2, 'legowisko_woda2': 0.35, 'legowisko_woda3': 0.3},
-    'shadowless': ['legowisko_woda', 'legowisko_woda2', 'legowisko_woda3', 'legowisko_oko', 'legowisko_slad'],
+    'shadowless': ['legowisko_woda', 'legowisko_woda2', 'legowisko_woda3', 'legowisko_oko'],
     'collide_fn': wolf_collision,
 }
 # (end wilcze-legowisko)
@@ -4834,14 +4847,15 @@ KROLIK_MATS = {'brzoza2': 'Wood', 'chaber': 'SmoothPlastic', 'jaskier': 'SmoothP
                'gleb': 'Ground', 'grzadka': 'Ground', 'nora': 'Ground', 'nora2': 'Ground', 'gliniany': 'SmoothPlastic',
                'kapusta3': 'SmoothPlastic', 'marchew2': 'SmoothPlastic', 'nac2': 'Grass', 'koc_k': 'Fabric',
                'koc_n': 'Fabric', 'korzen2': 'Wood', 'lisc_d': 'Grass', 'lisc_j': 'Grass', 'trawa_j': 'Grass',
-               'plot': 'WoodPlanks', 'plot2': 'WoodPlanks'}
-# polana-krolikow/build.py: the hill's middle, its path (HX, HY, SY, A0, RHO0, PITCH, HW, TURN), the great burrow's rings
+               'plot': 'WoodPlanks', 'plot2': 'WoodPlanks', 'udept': 'Grass', 'udept2': 'Ground',
+               'marchew_j': 'SmoothPlastic', 'skala_m': 'Slate'}
+# polana-krolikow/build_v02.py: the hill's middle, its path (HX, HY, SY, A0, RHO0, PITCH, HW, TURN), the great burrow's rings
 # (depth, half width, height)
 KROLIK_RINGS = [(-1.0, 6.1, 11.2), (2.5, 5.7, 10.4), (6.5, 7.6, 11.6), (12.0, 8.6, 12.2), (17.0, 7.2, 10.2),
                 (20.5, 3.6, 5.6)]
-KROLIK_STONES = [(22.5, -9.0, 2.6), (26.0, -11.0, 1.5), (-19.0, -7.5, 2.2), (-49.0, -9.0, 2.4), (-59.0, -30.5, 2.8),
-                 (62.0, 2.0, 2.2), (44.0, 12.0, 2.7), (47.5, 9.5, 1.5), (-12.0, -61.0, 2.0), (12.5, -60.5, 1.6),
-                 (30.0, 58.0, 2.6), (-37.0, 58.0, 2.2), (62.5, 27.0, 1.9), (-61.0, 28.0, 2.4), (24.0, -58.0, 2.1),
+KROLIK_STONES = [(22.5, -9.0, 2.6), (26.0, -11.0, 1.5), (-19.0, -7.5, 2.2), (-54.2, -10.6, 2.4), (-59.0, -30.5, 2.8),
+                 (62.8, 14.5, 1.9), (37.0, 29.5, 1.5), (-12.0, -61.0, 2.0), (12.5, -60.5, 1.6),
+                 (30.0, 58.0, 2.6), (-37.0, 58.0, 2.2), (63.5, 29.0, 1.9), (-61.0, 28.0, 2.4), (24.0, -58.0, 2.1),
                  (-20.5, -10.5, 1.2)]
 
 
@@ -4850,6 +4864,16 @@ def krolik_hill(phi, rho):
     a = math.radians(phi - 62.0)
     k = rho * (1 + 0.028 * math.sin(3 * a + 0.5) + 0.02 * math.sin(5 * a + 2))
     return -2.0 + k * math.cos(a), 26.0 + k * 0.85 * math.sin(a)
+
+
+def krolik_bulge(phi, s):
+    """The outer bank's shoulders and hollows (polana-krolikow/build_v03.py BULGES, bulge)."""
+    out = 0.0
+    for c, half, amp, foot in ((302.0, 17.0, 4.4, 0.75), (280.0, 13.0, -3.1, 0.45), (222.0, 20.0, 2.8, 0.7), (190.0, 16.0, -2.2, 0.4)):
+        q = abs(phi - c) / half
+        if q < 1:
+            out += amp * 0.5 * (1 + math.cos(math.pi * q)) * (foot + (1 - foot) * s / 0.3 if s < 0.3 else (1 - s) / 0.7)
+    return out
 
 
 def krolik_bank(kind, phi, run):
@@ -4866,7 +4890,7 @@ def krolik_bank(kind, phi, run):
     else:
         lo, hi = (rho(phi, -1), 21.0 * u), (rho(720, 1) - 5.8 * (u - 1), 42.0)
     rise = {0.0: 0.0, 0.36: 0.66, 1.0: 1.0}[run]
-    x, y = krolik_hill(phi, lo[0] + (hi[0] - lo[0]) * run)
+    x, y = krolik_hill(phi, lo[0] + (hi[0] - lo[0]) * run + (krolik_bulge(phi, run) if kind == 0 else 0.0))
     return x, y, lo[1] + (hi[1] - lo[1]) * rise
 
 
@@ -4927,7 +4951,7 @@ def krolik_collision(objs, spec):
         half = round(far * math.tan(math.radians(7.5)) + 0.5, 2)
         out.append(seg_box((-2.0 + fx * half, 26.0 + fy * half), (x - fx * half, y - fy * half), half, (38.0, 42.0)))
     # the lesser mounds' round tops (a terrain voxel cuts them off): discs just under their grass
-    for x, y, r in ((-54.0, 4.0, 11.5), (50.0, 38.0, 14.0), (-49.0, 46.0, 14.0), (-26.0, -54.0, 8.5)):
+    for x, y, r in ((-54.0, 4.0, 11.5), (50.0, 39.0, 13.0), (-49.0, 46.0, 14.0), (-26.0, -54.0, 8.5), (53.5, 19.5, 12.0)):
         n = round(r)
         tops = {(i, j): top_at(grass, x + i, y + j) or 0.0 for i in range(-n, n + 1) for j in range(-n, n + 1)}
         high = max(tops.values())
@@ -4935,14 +4959,32 @@ def krolik_collision(objs, spec):
             level = high - less
             on = [p for p, z in tops.items() if z >= level]
             cx, cy = sum(p[0] for p in on) / len(on), sum(p[1] for p in on) / len(on)
-            rim = min(math.hypot(p[0] - cx, p[1] - cy) for p, z in tops.items() if z < level) - 0.4
+            rim = min((math.hypot(p[0] - cx, p[1] - cy) for p, z in tops.items() if z < level), default=0.0) - 0.4
             if rim > 1.0:
                 out.append(cyl((round(x + cx, 1), round(y + cy, 1)), round(rim, 1),
                                (round(level - 2.0, 1), round(level, 1))))
     out += rail_boxes(objs, ['krolik_plotek'])
     out += solid_boxes(objs, {'names': ['krolik_warzywnik'], 'step': 1.5, 'tol': 0.5, 'zmin': 0.5})
-    out += solid_boxes(objs, {'names': ['krolik_kapusty', 'krolik_marchewki'], 'step': 1.5, 'tol': 2.0, 'zmin': 1.6,
+    out += solid_boxes(objs, {'names': ['krolik_kapusty', 'krolik_marchewki', 'krolik_warzywnik_z'], 'step': 1.5, 'tol': 2.0, 'zmin': 1.6,
                               'fuse': 1.0, 'top': 6.0, 'keep_out': lambda x, y, lo, hi: lo > 2.0})
+    out.append(cyl((43.8, -37.2), 2.6, (-1.0, 6.5)))  # the garden's giant carrot
+    # the king's mound: the giant carrot on its top, its door's arch of roots; the stone hare
+    lift = top_at(grass, 52.5, 17.0) or 0.0
+    out.append(cyl((53.8, 20.3), 2.5, (0.0, round(lift + 7.0, 1))))
+    foot = top_at(grass, 50.5, 11.3) or 0.0
+    out.append(seg_box((47.1, 12.8), (54.2, 10.2), 0.9, (-1.0, round(foot + 6.4, 1))))
+    out.append(cyl((-24.4, -54.0), 2.5, (0.0, round((top_at(grass, -24.4, -54.0) or 0.0) + 5.2, 1))))
+    # the king's court (build_v03.py ARCHES, court): the arches' feet and tops, open to walk under; the mossy stones
+    for deg, r, wide, high in ((102.0, 18.5, 6.6, 5.6), (37.0, 21.0, 6.8, 6.2), (12.0, 19.8, 6.4, 5.4)):
+        a = math.radians(deg)
+        feet = [(43.7 + r * math.cos(a) - s * math.sin(a), -7.5 + r * math.sin(a) + s * math.cos(a)) for s in (-wide / 2, wide / 2)]
+        low = min(top_at(grass, *p) or 0.0 for p in feet)
+        out += [cyl((round(x, 2), round(y, 2)), 0.8, (round(low - 1.0, 1), round(low + high * 0.8, 1))) for x, y in feet]
+        out.append(seg_box(*[(round(x, 2), round(y, 2)) for x, y in feet], 0.7, (round(low + high * 0.86, 1), round(low + high + 0.5, 1))))
+    for deg, r, s, high in ((24.6, 20.6, 1.7, 4.8), (20.6, 21.8, 1.2, 3.0), (51.5, 20.2, 1.6, 4.0), (85.5, 20.1, 1.5, 3.9)):
+        x, y = 43.7 + r * math.cos(math.radians(deg)), -7.5 + r * math.sin(math.radians(deg))
+        z = top_at(grass, x, y) or 0.0
+        out.append(cyl((round(x, 2), round(y, 2)), round(s * 0.85, 2), (round(z - 1.0, 1), round(z + high * 0.95, 1))))
     out += solid_boxes(objs, {'names': ['krolik_spizarnia'], 'step': 1.5, 'tol': 1.5, 'zmin': 1.3,
                               'keep_out': lambda x, y, lo, hi: lo > 2.0})
     out += [cyl((x, y), r, (-1.9, 0.35)) for x, y, r in ((-26.6, -21.2, 1.5), (-29.6, -20.6, 1.6), (-32.8, -21.2, 1.6),
@@ -4958,10 +5000,11 @@ def krolik_collision(objs, spec):
 
 
 PREPARED['world_rabbit_glade_01'] = {
-    'art': 'polana-krolikow/v01.glb', 'source': 'swiat.polana-krolikow v01', 'prefix': 'krolik',
+    'art': 'polana-krolikow/v03.glb', 'source': 'swiat.polana-krolikow v03', 'prefix': 'krolik',
+    'art_build': 'polana-krolikow/build_v03.py',
     'drop': ['world_rabbit_glade_01__ref'],
     'mats': dict(R13_MATS, **KROLIK_MATS),
-    'relief': {'names': ['krolik_grunt_p', 'krolik_grunt_t'], 'least': -3.0},
+    'relief': {'names': ['krolik_grunt_p', 'krolik_grunt_t'], 'least': -3.0, 'skirt': 1},
     'transparent': {'krolik_woda': 0.3, 'krolik_piana': 0.2},
     'shadowless': ['krolik_woda', 'krolik_piana', 'krolik_ogien', 'krolik_platki'],
     'lights': [light((5.5, 1.5, 1.6), 18, 1.4, '#FFAD5C')],
@@ -7574,7 +7617,7 @@ SEAT_SETS = {
         'art': 'ozdoby-siedzib/world_seat_set_wild_01.glb', 'source': 'swiat.ozdoby-siedzib v01', 'prefix': 'dzikie',
         'pieces': {
             'slup': {'collide': [cyl((0.1, 0), 1.5, (0, 10.5))]},
-            'wilk': {'collide': [box((-2.3, 2.3), (-1.7, 1.7), (0, 2.35)), cyl((0.2, 0.1), 1.6, (2.35, 9.0))]},
+            'wilk': {'collide': [box((-2.3, 2.3), (-1.7, 1.7), (0, 2.35)), cyl((0.2, 0.1), 1.6, (2.35, 8.0))]},
             'kosci': {'collide': [box((-1.5, 2.1), (-3.4, 0.6), (0, 3.2)), box((-3.4, 3.0), (-2.0, 1.9), (0, 1.2))]},
             'palisada': {'collide': [
                 box((-6.9, -1.0), (-0.8, 1.0), (0, 7.4)), box((0.5, 2.1), (-0.8, 1.0), (0, 2.6)), box((2.1, 7.4), (-0.8, 1.0), (0, 7.4)),

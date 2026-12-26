@@ -100,9 +100,9 @@ Koła zmierzone środkiem ciała, największe / drugie; „elita” to zmierzone
 | `bandit_camp` | 1,55 | 17,0 / 16,1 | 25,0 / 24,1 | Elita (Bandyta) na ogrodzonym dziedzińcu z lewej od bramy (model v03), 21,0 |
 | `goblin_camp` | 1,5 | 21,6 / 15,0 | 25,1 / 19,1 (v03) | Elita (Goblin Zwiadowca) w ogrodzonym kręgu przed tronem herszta (model v03), 19,1 |
 | `old_oakwood` | 1,25 | 24,7 / 15,0 | 30,8 / 18,4 | Elita II, `meadows_poacherspen`, na polanie, 25,6 |
-| `rabbit_glade` | 1,2 | 25,3 / 16,0 | 30,4 / 18,4 | Elita (Wilk) między ogrodem a wzgórzem, 18,4 |
+| `rabbit_glade` | 1,2 | 25,3 / 16,0 | 31,8 / 20,0 (v03) | Elita (Wilk) na dworze przed kopcem Króla Królików (model v03), 19,6 |
 | `toad_mire` | 1,15 | 24,4 / 17,0 | 27,5 / 19,4 | Elita II, `meadows_snarecamp`, na łące obok wejścia, 19,4 |
-| `wolf_den` | 1,5 | 27,5 / 17,5 | 42,1 / 25,5 | Elita (Wilk) pod Skałą Wycia, 28,9 |
+| `wolf_den` | 1,5 | 27,5 / 17,5 | 28,8 / 26,1 (v03) | Elita (Wilk) przed wielką jamą, skała przewodnika na skraju koła (model v03), 28,3 |
 | `old_quarry` | 1 | 22,0 / 21,0 | 24,2 / 23,2 (v03) | Elita (Kobold Górnik) na dworze sztygara z lewej od wjazdu (model v03), 23,2 |
 | `bear_ravine` | 1 | 25,0 / 22,8 | bez zmian | Elita (Niedźwiedź Brunatny) przy potoku, 19,8 |
 

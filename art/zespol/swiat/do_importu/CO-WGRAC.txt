@@ -838,3 +838,12 @@ CO WGRAĆ (2026-12-26, Wioska Trolli v03: podmiana)
 Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world:
   world_troll_village_01.glb     sześć różnych chat, wielki totem, brama z kłów, szeroki tron Elity na brzegu (poprawka po krytyce 85); 31 540 trójkątów, 47 siatek
 Potem tools/studio/sort_imports.luau i zapis miejsca.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, Polana Królików v03, Wilcze Legowisko v03, zestaw dziki z nowym kamiennym wilkiem: podmiana)
+
+Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world:
+  world_rabbit_glade_01.glb      nory wkopane w kopiec, wysoki kopiec Króla Królików z dworem w kręgu łuków z korzeni, źródło w skale z wodospadem, warzywnik; 31 652 trójkąty, 63 siatki
+  world_wolf_den_01.glb          skały bramy ze śladami pazurów, wielka czaszka jelenia, źródło i strumień, ścieżka na rampie, jaśniejsza Skała Wycia; 30 937 trójkątów, 36 siatek
+  world_seat_set_wild_01.glb     zmieniony tylko wilk (niższy, wyraźne uszy, ogon na cokole)
+Potem tools/studio/sort_imports.luau i zapis miejsca.

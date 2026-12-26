@@ -31,7 +31,7 @@ local DRESSING: { Dressing } = {
 		place = "wolf_den",
 		set = "wild",
 		pieces = {
-			{ piece = "wilk", at = { -31.6, -33.7 }, yaw = 130 },
+			{ piece = "wilk", at = { -31.6, -33.7 }, yaw = 50 },
 			{ piece = "kosci", at = { -14.6, -88.3 }, yaw = 155 },
 			{ piece = "slup", at = { 24.8, -50.4 }, yaw = 285 },
 			{ piece = "drzewo", at = { 22, -30.6 }, yaw = 240 },

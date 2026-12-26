@@ -105,40 +105,38 @@ def wilk():
     stone = lambda c, n, i: 'kamien2' if n.z > 0.55 and c.z > 3 else ('mech' if n.z > 0.75 else None)  # noqa: E731
     rock('k_dark', (0, 0.1, 0.1), (3.4, 2.7, 0.95), 5, 18, up('mech', 0.8), sq=0.55, rot=(0, 0, 0.1))
     box('kamien', (0, 0, 1.4), (4.6, 3.4, 1.9), (0, 0, 0.0), ch=0.24, taper=(0.95, 0.95))
-    with at((0.25, 0.1, 2.15), (0, 0, rad(-62)), 1.12):   # it looks along its -Y; turned so its side shows
-        body = curve([(0, 1.75, 0.75), (0, 1.0, 1.5), (0, 0.05, 2.65), (0, -0.55, 3.75), (0, -0.75, 4.75)], 2)
+    with at((0.25, 0.1, 2.15), (0, 0, rad(-62)), 1.06):   # it looks along its -Y; turned so its side shows
+        body = curve([(0, 1.75, 0.75), (0, 1.05, 1.45), (0, 0.15, 2.4), (0, -0.5, 3.25), (0, -0.8, 4.05)], 2)
         tube('kamien', body, lerps([0.75, 1.2, 1.28, 1.12, 0.95, 0.7], len(body)), 10, stone, ell=1.12)
         # the ruff: rows of carved tufts
-        for row, (y, z, r, ln) in enumerate(((-0.62, 4.35, 0.82, 1.0), (-0.4, 3.6, 1.05, 1.15), (-0.1, 2.9, 1.2, 1.1))):
+        for row, (y, z, r, ln) in enumerate(((-0.66, 3.75, 0.84, 0.95), (-0.42, 3.15, 1.06, 1.05), (-0.1, 2.55, 1.2, 1.0))):
             for k in range(7):
                 a = TAU * (k + 0.5 * (row % 2)) / 7
                 p = Vector((r * math.cos(a), y + r * 0.85 * math.sin(a), z + 0.25 * math.sin(a)))
                 q = p + Vector((0.42 * math.cos(a), 0.42 * math.sin(a) + 0.1, -ln))
                 cyl_tip('kamien' if (k + row) % 2 else 'kamien2', p + (p - q) * 0.12, q, 0.4, 4)
-        # the head thrown back
-        with at((0, -0.82, 5.0), (rad(-57), 0, 0)):   # -Y along the muzzle, now up
-            loft('kamien2', [ring((0, 0.55, 0), 0.5, 0.5, 8), ring((0, 0.0, 0), 0.5, 0.5, 8)] and [
-                [(0.62 * math.cos(a) * w, y, 0.55 * math.sin(a) * h + dz) for a in [TAU * (i + 0.5) / 8 for i in range(8)]]
-                for y, w, h, dz in ((0.75, 0.75, 0.85, 0.0), (0.2, 1.18, 1.15, 0.05), (-0.35, 1.05, 1.0, 0.02), (-0.75, 0.66, 0.66, 0.0),
-                                    (-1.6, 0.5, 0.5, 0.0), (-1.95, 0.36, 0.36, 0.02))])
-            # lower jaw, open
-            loft('kamien', [[(x * w, y, z + dz) for x, z in ((-0.4, 0.0), (0.4, 0.0), (0.26, -0.24), (-0.26, -0.24))]
-                            for y, w, dz in ((-0.2, 1.1, -0.36), (-0.9, 0.9, -0.72), (-1.55, 0.55, -1.1))])
-            boxr('szczelina', -0.27, 0.27, -1.2, -0.3, -0.5, -0.2)
-            box('szczelina', (0, -1.93, 0.14), (0.34, 0.16, 0.24))
+        # the head raised in a howl: a blunt muzzle, the jaw a little open, the ears laid back and free of the ruff
+        with at((0, -0.86, 4.3), (rad(-42), 0, 0)):   # -Y along the muzzle, now up
+            loft('kamien2', [[(0.62 * math.cos(a) * w, y, 0.55 * math.sin(a) * h + dz) for a in [TAU * (i + 0.5) / 8 for i in range(8)]]
+                             for y, w, h, dz in ((0.75, 0.75, 0.85, 0.0), (0.2, 1.2, 1.15, 0.05), (-0.35, 1.08, 1.0, 0.02), (-0.7, 0.72, 0.68, -0.02),
+                                                 (-1.3, 0.58, 0.54, -0.04), (-1.62, 0.42, 0.40, -0.02))])
+            loft('kamien', [[(x * w, y, z + dz) for x, z in ((-0.4, 0.0), (0.4, 0.0), (0.26, -0.22), (-0.26, -0.22))]
+                            for y, w, dz in ((-0.2, 1.1, -0.36), (-0.75, 0.9, -0.52), (-1.32, 0.6, -0.66))])
+            boxr('szczelina', -0.25, 0.25, -1.1, -0.3, -0.48, -0.2)
+            box('szczelina', (0, -1.6, 0.1), (0.36, 0.16, 0.24))
             for s in (-1, 1):
-                hull('kamien', [(s * 0.2, 0.25, 0.45), (s * 0.68, 0.3, 0.3), (s * 0.45, 0.75, 0.3), (s * 0.45, 0.1, 0.5), (s * 0.66, 1.35, 0.95)])
-                box('szczelina', (s * 0.57, -0.42, 0.24), (0.14, 0.36, 0.1), (0, 0, s * 0.35))
-                for y in (-1.0, -1.7):
-                    cyl_tip('kamien2', (s * 0.24, y, -0.16), (s * 0.23, y - 0.03, -0.48), 0.09, 4)
+                hull('kamien', [(s * 0.14, 0.05, 0.42), (s * 0.74, 0.12, 0.22), (s * 0.5, 0.62, 0.25), (s * 0.22, 0.55, 0.42), (s * 0.62, 0.72, 1.62)])
+                hull('szczelina', [(s * 0.27, 0.0, 0.60), (s * 0.62, 0.03, 0.48), (s * 0.58, 0.45, 1.22), (s * 0.44, 0.3, 0.6)])
+                box('szczelina', (s * 0.58, -0.42, 0.22), (0.14, 0.34, 0.12), (0, 0, s * 0.35))
+                cyl_tip('kamien2', (s * 0.24, -1.4, -0.14), (s * 0.23, -1.42, -0.42), 0.09, 4)
         # legs
         for s in (-1, 1):
-            tube('kamien', [(s * 0.62, -0.45, 2.7), (s * 0.68, -0.95, 1.5), (s * 0.64, -1.0, 0.45), (s * 0.64, -1.05, 0.05)], [0.55, 0.4, 0.32, 0.36], 7, stone)
+            tube('kamien', [(s * 0.62, -0.45, 2.45), (s * 0.68, -0.95, 1.5), (s * 0.64, -1.0, 0.45), (s * 0.64, -1.05, 0.05)], [0.55, 0.4, 0.32, 0.36], 7, stone)
             ell('kamien', (s * 0.64, -1.3, 0.16), (0.38, 0.55, 0.3), 8, 4, paint=stone)
             ell('kamien', (s * 0.95, 0.95, 1.05), (0.52, 1.05, 1.05), 9, 5, (rad(20), 0, 0), stone)
             ell('kamien', (s * 1.02, -0.15, 0.2), (0.36, 0.75, 0.3), 8, 4, paint=stone)
-        tl = curve([(0, 1.7, 0.7), (0.9, 2.1, 0.35), (1.8, 1.3, 0.3), (1.9, 0.1, 0.35), (1.65, -0.6, 0.5)], 2)
-        tube('kamien2', tl, lerps([0.4, 0.55, 0.6, 0.5, 0], len(tl)), 6, seed=2)
+        tl = curve([(0, 1.7, 0.65), (1.0, 1.95, 0.45), (1.75, 1.2, 0.42), (1.8, 0.0, 0.42), (1.45, -1.15, 0.4)], 2)
+        tube('kamien2', tl, lerps([0.42, 0.55, 0.62, 0.52, 0.05], len(tl)), 6, seed=2)
     # the plinth's band: a claw rune between two moons, faintly alight
     glyph('pazur', mtx((0, -1.66, 1.6), (rad(-3), 0, 0)), 0.95)
     glyph('ksiezyc', mtx((-1.35, -1.66, 1.6), (rad(-3), 0, 0)), 0.85)
