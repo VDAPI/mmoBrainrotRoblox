@@ -875,3 +875,11 @@ CO WGRAĆ (2026-12-26, wygląd krain dla posterunków: NOWY plik)
 Nowa nazwa, nic nie usuwać (bez dzielenia i skalowania, jeden wspólny początek):
   world_outpost_lands_01.glb     śnieg i sople (Frostpeak), piasek i proporczyki (Popielne Pustkowia), sieci i liny (Wybrzeże), mech i bluszcz (Duskwood); 19 082 trójkąty, 98 siatek
 Potem tools/studio/sort_imports.luau i zapis miejsca. Wgrać razem z world_outpost_set_01.glb. Bez tego pliku posterunki mają tylko inne kolory.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, Wieś Młyńska, Źródła Salamander, Ropusze Mokradła: trzy podmiany)
+
+Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world (bez dzielenia i skalowania, jeden wspólny początek):
+  world_mill_village_01.glb         brukowany plac z kamieniem młyńskim, brama, ogrody; 31 334 trójkąty, 92 siatki
+  world_salamander_springs_01.glb   tarasy z wodospadami, wielka kamienna salamandra, legowisko Elity; 31 025 trójkątów
+  world_toad_mire_01.glb            kamienna ropucha z salą w paszczy, błotnisko Elity z martwą wierzbą; 31 041 trójkątów, 93 siatki
+Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i światła w kodzie są już z nowych modeli, więc kod i pliki wchodzą razem.
