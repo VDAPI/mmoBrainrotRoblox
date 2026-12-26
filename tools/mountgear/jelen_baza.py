@@ -365,6 +365,8 @@ class StagSet(B.WargSet):
         st.pieces[-1].tube_path = [L.vec(V(CX, self.YC, z)) for z in np.linspace(-1.3, -0.2, 9)]
         st.pieces[-1].turned = np.repeat([True, False, False, False, True], len(s))
 
+    STIRRUP_OUT = {1: 0.06}  # the body stands to the right of the rider: this one stands off the shoulder
+
     def leather_path(self, sd, o, fw):
         """From the eye straight up in front of the shin, then in to the shoulder and under the small skirt."""
         z = o[2] - 0.05

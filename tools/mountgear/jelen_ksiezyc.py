@@ -3,9 +3,9 @@ the antlers carry the phases of the moon, and a navy croup cloth is cut as a cre
 birches embroidered in silver grow up them. Up close: a map of the stars on the saddle flap, a moonstone in a crescent on the breast
 strap, small silver bells, birch leaves of silver over the shoulders, reins with studs.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I jelen_ksiezyc.py --variant v3 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I jelen_ksiezyc.py --variant v4 --out DIR [--only sheet,close,...] [--fast]
 
-v1a = one long chain from antler to antler with seven small moons (kept for comparison); v3 = the set: two gibbous moons and a small full one on the
+v1a = one long chain from antler to antler with seven small moons (kept for comparison); v4 = the set: a small full moon between two half moons on the
 chain, a big open crescent on a drop from each antler, where it shows on both sides of a caped rider. The chains go with the head bone alone; the antlers of the animal are not touched. Saddle, girth, stirrups and the leather over the old tack come from
 jelen_baza.py. The look keeps its `sparkle` effect on Head_1; the set has no light of its own, only a faint emissive map on the moons."""
 
@@ -252,7 +252,7 @@ def lay_birchbow():
         k = smooth(0.105, 0.098, r)
         cv.img = L.mix(cv.img, "#E6ECFF", k)
         cv.img = L.mix(cv.img, "#AEBBE4", 0.6 * k * smooth(0.1, 0.8, n))
-        C.tag(cv, "em", k)
+        C.tag(cv, "em", 0.64 * k)
         halo = np.exp(-((r - 0.135) / 0.006) ** 2)
         g = np.random.default_rng(5)
         w = np.zeros_like(r)
@@ -300,27 +300,49 @@ def lay_knob():
 BEVEL, INNER = 0.12, 0.10
 
 
+def front(cv):
+    """Across a `plate2`: 0 the outer edge, 1 and 2 its flat face, 3 the inner edge. Both faces give the same numbers, so they carry the same drawing."""
+    k = cv.U * 6
+    return np.minimum(k, 6 - k), k > 3
+
+
+def lay_far(col="#F4F7FF", k=0.35):
+    """The face toward whoever meets the rider: it looks away from the sun of the views, so its silver is painted lighter and the lines darker."""
+    def f(cv):
+        far = front(cv)[1]
+        lum = cv.img.mean(2)
+        cv.img = L.mix(cv.img, col, k * far * smooth(0.72, 0.86, lum))
+        cv.img = np.clip(cv.img * (1 - 0.35 * far * smooth(0.78, 0.60, lum))[..., None], 0, 1).astype(np.float32)
+    return f
+
+
+NEAR = 0.64  # how much of the emissive the face toward the rider has: the far one lies in shade in the usual light
+
+
 def lay_phase(e):
     """The bright face of a moon, cut out to the shape of its phase (its inner edge is the ellipse e: -1 full, 0 half): pale moon metal, soft seas,
     three shallow craters, a smooth white limb."""
     def f(cv):
-        fr = np.interp(cv.U * 5, (0, 1, 2, 3, 4, 5), (0, BEVEL, 1 - INNER, 1, 0.5, 0))
+        k6, far = front(cv)
+        fr = np.interp(k6, (0, 1, 2, 3), (0, BEVEL, 1 - INNER, 1))
         th = (cv.V - 0.5) * math.pi
         x, y = np.cos(th) * (1 - (1 - e) * fr), np.sin(th)
         n = noise(cv, 0.12, 61)
         c = L.mix(np.broadcast_to(P.hexf("#DCE4FA"), cv.img.shape).astype(np.float32), "#F3F6FF", 0.6 * smooth(-0.6, 0.6, n))
         for a, b, r, k in ((0.35, 0.38, 0.36, 0.8), (-0.30, 0.30, 0.30, 0.7), (0.05, -0.30, 0.34, 0.6)):  # seas
-            c = L.mix(c, "#B4C0E6", 0.75 * k * smooth(1.25, 0.6, np.hypot(x - a, y - b) / r + 0.15 * n))
+            c = L.mix(c, "#9BA8D6", 0.80 * k * smooth(1.25, 0.6, np.hypot(x - a, y - b) / r + 0.15 * n))
         h = 0.1 * n
         for a, b, r in ((0.52, -0.42, 0.15), (-0.05, 0.62, 0.11), (0.74, 0.18, 0.09)):  # craters
             d = np.hypot(x - a, y - b)
-            c = L.mix(c, "#A3B0D8", 0.65 * smooth(r, r * 0.7, d))
+            c = L.mix(c, "#8492C6", 0.75 * smooth(r, r * 0.7, d))
             c = L.mix(c, "#FFFFFF", 0.7 * np.exp(-((d - r * 1.10) / 0.03) ** 2))
             h = h - 0.6 * smooth(r, r * 0.6, d)
-        rim = np.exp(-((cv.U * 5 - 1) / 0.12) ** 2) + np.exp(-((cv.U * 5 - 2) / 0.14) ** 2)
-        cv.img = np.clip(L.mix(c, "#FFFFFF", 0.7 * np.clip(rim, 0, 1)), 0, 1).astype(np.float32)
+        rim = np.exp(-((k6 - 1) / 0.12) ** 2) + np.exp(-((k6 - 2) / 0.14) ** 2)
+        c = L.mix(c, "#6F7DB4", 0.8 * np.exp(-((k6 - 1.16) / 0.035) ** 2))
+        c = L.mix(c, "#FFFFFF", 0.7 * np.clip(rim, 0, 1))
+        cv.img = np.clip(L.mix(c, "#7D8ABB", 0.8 * smooth(0.85, 0.55, k6) + 0.6 * smooth(2.3, 2.6, k6)), 0, 1).astype(np.float32)
         cv.hgt = h
-        C.tag(cv, "em", 1.0 + 0 * x)
+        C.tag(cv, "em", np.where(far, 1.0, NEAR))
     return f
 
 
@@ -328,11 +350,11 @@ def lay_sickle():
     """The big open crescents: bright silver, a chased line of light along the outer limb, a shadow line toward the horns, small stars let in."""
     def f(cv):
         n = noise(cv, 0.12, 63)
-        k = cv.U * 5
+        k, far = front(cv)
         c = L.mix(np.broadcast_to(P.hexf("#D8E1FA"), cv.img.shape).astype(np.float32), "#F4F7FF", 0.6 * smooth(-0.5, 0.6, n))
-        face = np.where(k < 2, np.clip(k - 1, 0, 1), np.where(k > 3, np.clip(np.where(k > 4, 5 - k, 4 - k) * 0 + np.abs(k - 4), 0, 1), 0.5))
-        c = L.mix(c, "#AEBBE3", 0.45 * smooth(0.45, 1.0, np.where(k < 2, face, 0)))
-        c = L.mix(c, "#8D9BCB", 0.7 * np.clip(np.exp(-((k - 1.22) / 0.035) ** 2) + sum(np.exp(-((k - g) / 0.05) ** 2) for g in (3.22, 4.78)), 0, 1))  # the chased lines
+        c = L.mix(c, "#AEBBE3", 0.45 * smooth(1.45, 2.0, k) * (k < 2))
+        c = L.mix(c, "#6F7DB4", 0.85 * np.exp(-((k - 1.22) / 0.040) ** 2))  # the chased line
+        c = L.mix(c, "#7D8ABB", 0.8 * smooth(0.85, 0.55, k) + 0.6 * smooth(2.3, 2.6, k))  # the chamfers: a darker outline, it holds the shape on a pale sky
         c = L.mix(c, "#FFFFFF", 0.9 * np.clip(np.exp(-((k - 1) / 0.12) ** 2) + np.exp(-((k - 2) / 0.12) ** 2), 0, 1))
         for i, v in enumerate(np.linspace(0.26, 0.74, 5)):
             s = (0.030, 0.042, 0.058, 0.042, 0.030)[i]
@@ -340,7 +362,7 @@ def lay_sickle():
             c = L.mix(c, "#7886C0", 0.8 * smooth(1.15, 0.85, q))
         cv.img = np.clip(c, 0, 1).astype(np.float32)
         cv.hgt = 0.1 * n - 0.6 * np.exp(-((k - 1.22) / 0.035) ** 2)
-        C.tag(cv, "em", 1.0 + 0 * cv.U)
+        C.tag(cv, "em", np.where(far, 1.0, NEAR))
     return f
 
 
@@ -356,8 +378,8 @@ def styles():
     st["cres_cloth"] = flat(NAVY, [lay_velvet(), lay_birches(), lay_silverband()])
     st["lining"] = flat("#8893C0", [lay_lining()], density=0.45)
     for k, e in PHASES.items():
-        st["ph_" + k] = flat(MOON, [lay_phase(e)])
-    st["ph_crescent"] = flat(MOON, [lay_sickle()])
+        st["ph_" + k] = flat(MOON, [lay_phase(e), lay_far()])
+    st["ph_crescent"] = flat(MOON, [lay_sickle(), lay_far()])
     st["coat"] = flat(COAT, [lay_coat()], density=0.4)
     st["ring"] = silver(3, dark=0.15)
     st["silver"] = silver(3)
@@ -369,6 +391,7 @@ def styles():
     st["nail"] = silver(15, dark=0.6)
     st["gem"] = flat("#BFD0FF", [lay_moonstone()])
     st["boss"] = silver(6, [lay_bossmoon()], dens=1.6)
+    st["setting"] = silver(7, [lay_setting()], dark=0.3)
     st["brow"] = flat(HIDE, [lay_browplate()], density=1.6)
     lea = lambda c, s, lay=(), rub=0.35, **kw: leather(c, s, layers=list(lay), rub=rub, rub_col=HIDE_L, stitch=False, **kw)  # noqa: E731
     grain = dict(col=HIDE_L)
@@ -419,7 +442,7 @@ def lay_moonstone():
         t = cv.V + 0.12 * np.sin(cv.U * 2 * math.pi) + 0.08 * n
         cv.img = L.mix(np.broadcast_to(P.hexf("#AFC2F4"), cv.img.shape).astype(np.float32), "#7C97E6", 0.7 * smooth(0.55, 0.15, t))
         cv.img = L.mix(cv.img, "#FBFDFF", 0.9 * np.exp(-((t - 0.62) / 0.16) ** 2))
-        C.tag(cv, "em", 0.55 + 0 * cv.U)
+        C.tag(cv, "em", 0.36 + 0 * cv.U)
     return f
 
 
@@ -435,7 +458,7 @@ def lay_bossmoon():
         cv.img = L.mix(cv.img, "#E4EAFD", k)
         for p, q, s in ((0.15, 0.12, 0.15), (-0.18, 0.05, 0.12), (0.02, -0.20, 0.12)):
             cv.img = L.mix(cv.img, "#9DABD6", 0.8 * k * smooth(1.2, 0.8, np.hypot(x / R - p, y / R - q) / s + 0.2 * n))
-        C.tag(cv, "em", 0.7 * k)
+        C.tag(cv, "em", 0.45 * k)
         for i in range(8):
             t = i * math.pi / 4 + math.pi / 2
             u, v = x - math.cos(t) * R * 0.745, y - math.sin(t) * R * 0.745
@@ -446,6 +469,13 @@ def lay_bossmoon():
             cv.img = L.mix(cv.img, "#DCE4FB", on * 1.0)
             cv.img = L.mix(cv.img, "#8E9BC8", np.exp(-((d - s) / 0.005) ** 2))
         cv.mul(1 + 0 * a)
+    return f
+
+
+def lay_setting():
+    """The plate behind the moonstone: a silver wall and rim, dark enamel within."""
+    def f(cv):
+        cv.img = L.mix(cv.img, "#1E2348", 0.9 * smooth(0.90, 0.94, cv.V))
     return f
 
 
@@ -505,7 +535,7 @@ def lay_browplate():
     return f
 
 
-PHASES = dict(gibbous=-0.66, full=-1.0)
+PHASES = dict(half=0.0, full=-1.0)
 
 
 # ---------------------------------------------------------------------------------------------------------- the set
@@ -545,24 +575,32 @@ class MoonStag(J.StagSet):
             side = unit(np.cross(d, up if abs(d @ up) < 0.9 else V(0, 0, 1)))
             self.link3(f"link{name}{i}", at(u), d, side if i % 2 else np.cross(side, d), bind, part)
 
-    def moon(self, name, c, R, kind, side, bind, n=V(0, 0.32, 1), part="Fazy"):
+    def plate2(self, name, a, b, n, thick, style, bind, part, dens, bevel, inner):
+        """A sickle between its edges a (outer) and b (inner) with two equal flat faces, both chamfered all round (`blade` has a ridge for a back)."""
+        t = n * np.broadcast_to(thick, len(a))[:, None]
+        w = b - a
+        rows = np.stack([a, a + w * bevel + t, b - w * inner + t, b, b - w * inner - t, a + w * bevel - t], 1)
+        p = self.st.grid(name, rows, "moon", style, bind, part, closed=True, uv="norm", share=style, dens=dens)
+        p.tube_path = [L.vec(q) for q in (a + b) / 2]
+
+    def moon(self, name, c, R, kind, side, bind, n=V(0, 0.14, 1), part="Fazy"):
         """One phase: a bright plate of real thickness, both faces painted, in the shape of what is lit; the rest of the moon is open air in a thin
         ring. `side` = where its lit limb is (+ = +X). It hangs from the top of its ring at c + up * R."""
         n = unit(n)
         up = unit(V(0, 1, 0) - n * n[1])
         x = unit(np.cross(up, n)) * 1.0
         x = x * np.sign(x[0]) * side
-        m = 15
+        m = 13
         th = np.linspace(-math.pi / 2, math.pi / 2, m)
         a = c + (x * (np.cos(th) * R)[:, None]) + up * (np.sin(th) * R)[:, None]
         b = c + (x * (np.cos(th) * R * PHASES[kind])[:, None]) + up * (np.sin(th) * R)[:, None]
         f = np.abs(np.linspace(-1, 1, m))
-        self.blade(name, a, b, n, 0.05 * np.interp(f, (0, 0.7, 1), (1, 0.8, 0.15)), "moon", "ph_" + kind, bind, part, share="ph_" + kind, dens=1.25, bevel=BEVEL, inner=INNER, back=1.0)
+        self.plate2(name, a, b, n, 0.045 * np.interp(f, (0, 0.7, 1), (1, 0.8, 0.15)), "ph_" + kind, bind, part, 1.25, BEVEL, INNER)
         t = np.linspace(0, 2 * math.pi, 23)[:-1]
         self.st.tube(name + "ring", [c + (x * math.cos(g) + up * math.sin(g)) * (R + 0.010) for g in t], 0.026, "moon", "ring", bind, part, sides=4, closed_path=True, share="mring%d" % round(R * 100), dens=0.9)
         self.st.pieces[-1].soft = True
 
-    def sickle_moon(self, name, c, R, o, n, bind, part="Fazy", m=23, spread=132):
+    def sickle_moon(self, name, c, R, o, n, bind, part="Fazy", m=21, spread=132):
         """An open crescent, its belly toward `o`, the face toward `n`: one smooth blade of silver, thick in the middle, two sharp horns."""
         n = unit(n)
         o = unit(o - n * (o @ n))
@@ -571,7 +609,7 @@ class MoonStag(J.StagSet):
         f = np.abs(np.linspace(-1, 1, m))
         w = R * 0.62 * (1 - f ** 2.0) + 0.006
         ring = lambda k: c + o * (np.cos(th) * k)[:, None] + x * (np.sin(th) * k)[:, None]  # noqa: E731
-        self.blade(name, ring(np.full(m, R)), ring(R - w), n, 0.075 * np.interp(f, (0, 0.8, 1), (1, 0.7, 0.15)), "moon", "ph_crescent", bind, part, share="ph_crescent", dens=1.35, bevel=0.14, inner=0.12, back=1.0)
+        self.plate2(name, ring(np.full(m, R)), ring(R - w), n, 0.065 * np.interp(f, (0, 0.8, 1), (1, 0.7, 0.15)), "ph_crescent", bind, part, 1.35, 0.14, 0.12)
 
     def tine(self, sd, y, z, x0=0.6, h=0.10):
         """The middle and the radius of an antler's tine at a height, near z."""
@@ -602,24 +640,24 @@ class MoonStag(J.StagSet):
         mid = (A + B_) / 2
         sag = 0.62
         way = lambda u: V(mid[0] + u * (B_[0] - A[0]) / 2, A[1] - 0.06 - sag * (1 - abs(u) ** 2.0), mid[2] - 0.16 * (1 - u * u))  # noqa: E731
-        self.chain("arc", [way(u) for u in np.linspace(-0.97, 0.97, 15)], b, pitch=0.18)
+        self.chain("arc", [way(u) for u in np.linspace(-0.97, 0.97, 15)], b, pitch=0.195)
         if self.variant == "v1a":
-            for i, (u, R, k) in enumerate(((0.0, 0.25, "full"), (0.30, 0.20, "gibbous"), (0.55, 0.18, "half"), (0.79, 0.16, "crescent"))):
+            for i, (u, R, k) in enumerate(((0.0, 0.25, "full"), (0.30, 0.20, "half"), (0.55, 0.18, "half"), (0.79, 0.16, "crescent"))):
                 for sd in (-1, 1) if u else (1,):
                     p = way(u * sd)
                     self.moon(f"moon{i}{sd}", p - V(0, R + 0.075, -0.02), R, k, -sd, b)
             return
         #  the small full moon in the middle is for whoever meets the rider: from behind his head hides it
-        for i, (u, R, k) in enumerate(((0.0, 0.27, "full"), (0.62, 0.35, "gibbous"))):
+        for i, (u, R, k) in enumerate(((0.0, 0.27, "full"), (0.62, 0.35, "half"))):
             for sd in (-1, 1) if u else (1,):
                 p = way(u * sd)
-                self.moon(f"moon{i}{sd}", p - V(0, R + 0.075, -0.02), R, k, sd, b)
+                self.moon(f"moon{i}{sd}", p - V(0, R + 0.075, -0.02 - 0.05 * bool(u)), R, k, sd, b)
         for sd in (-1, 1):  # the crescents: on a drop from the outer beam of each antler, past the shoulders of a caped rider
             c, r = self.tine(sd, 5.93, -1.86, 1.3)
             self.wrap(f"wrapout{sd}", c, V(0, 1, 0), max(r, 0.05) + 0.02, b)
             p = c + V(sd * (r + 0.05), -0.04, r + 0.12)
             R = self.SICKLE
-            n = unit(V(sd * 0.12, 0.30, 1))
+            n = unit(V(sd * 0.12, 0.14, 1))
             o = unit(V(sd * 0.94, -0.34, 0) - n * (V(sd * 0.94, -0.34, 0) @ n))
             x = np.cross(n, o)
             hook = min((o * math.cos(t) + x * math.sin(t) for t in np.radians((-104, 104))), key=lambda e: -e[1]) * R * 0.93  # the middle of the upper horn
@@ -628,7 +666,7 @@ class MoonStag(J.StagSet):
             self.sickle_moon(f"moonc{sd}", q, R, o, n, b)
             t = tops[sd]  # a slack chain from the top tine to the outer one
             swag = lambda u, a=t, e=c, sd=sd, r=r: a + (e - a) * u + V(sd * (0.05 + 0.34 * u * (1 - u) + (r + 0.03) * u), -0.05 - 0.62 * u * (1 - u), 0.10)  # noqa: E731
-            self.chain(f"swag{sd}", [swag(u) for u in np.linspace(0.03, 0.97, 11)], b, pitch=0.19)
+            self.chain(f"swag{sd}", [swag(u) for u in np.linspace(0.03, 0.97, 11)], b, pitch=0.205)
 
     SICKLE = 0.66
 
@@ -650,7 +688,9 @@ class MoonStag(J.StagSet):
         for s, a, z0, z1 in self.HORN:
             z = z0 + (z1 - z0) * q
             if a >= 3 or s == 0:
-                p = self.rp(z, a * sd, 0.050 + off + 0.05 * smooth(0.4, 0, q))[0]
+                #  close on the back (the capes), only its front edge rises to the rear bow
+                lift = np.interp(a, (0, 40, 70), (0.014, 0.020, 0.050)) + 0.05 * smooth(0.4, 0, q) * smooth(25, 60, a) + 0.085 * smooth(0.22, 0, q) * smooth(60, 40, a)
+                p = self.rp(z, a * sd, lift + off)[0]
                 stand = smooth(50, 80, a) * 0.05 * (1 - q)
                 p[:, 0] += sd * stand
             else:
@@ -701,21 +741,28 @@ class MoonStag(J.StagSet):
             self.gem(f"tip{sd}", P0[3, -1] + V(0, 0.02, 0), V(0, -1, 0.1), 0.050, 0.22, bind, "Dzwonki")
         # the strap down the spine: it holds both halves and hides their seam
         z = np.linspace(0.86, 1.68, 7)
-        rows, nn = self.rp(z[:, None], np.array([-9, -4.5, 4.5, 9])[None], 0.075)
-        st.plate("crupper", rows, "night", "belt", self.b_croup, "Kapa", nn, thick=0.05, dens=1.4)
-        p, n = self.rp(1.32, 0.0, 0.060)
-        self.disc("bossmoon", p, n, 0.235, "boss", self.b_cage, "Kapa", up=V(0, 0, -1), dome=0.035, th=0.03, dens=1.5)
+        rows, nn = self.rp(z[:, None], np.array([-9, -4.5, 4.5, 9])[None], np.interp(z, (0.86, 1.0), (0.095, 0.034))[:, None])
+        st.plate("crupper", rows, "night", "belt", self.b_croup, "Kapa", nn, thick=0.03, dens=1.4)
+        #  behind the hem of Straznik Lasu (he dips into the bare croup down to z 1.3), before the one of Wladca Nocy (z 1.7)
+        p, n = self.rp(1.49, 0.0, 0.036)
+        self.disc("bossmoon", p, n, 0.175, "boss", self.b_cage, "Kapa", up=V(0, 0, -1), dome=0.012, th=0.012, dens=2.0)
         st.pieces[-1].slot = "moon"
 
     # ------------------------------------------------------------------------------------------------ front
     def breast(self):
         """A moonstone in a silver crescent over the old ring, bells along the lower edge, birch leaves of silver over the shoulders."""
         b = self.rigid(self.yk(0.15, 180)[0], self.yoke_skin, 16)
-        p, n = self.yk(0.29, 180.0, 0.165)
-        n = unit(V(0, n[1] * 0.3 + 0.05, n[2]))
+        #  all of it sits in a plate that lies on the leather (its crown there: y 2.9, z -2.70), nothing hangs in front of it
+        n = unit(V(0, -0.20, -1))
         up = unit(V(0, 1, 0) - n * n[1])
-        self.crescent("cres", p, up, n, 0.30, b, "Piers", thick=0.055, m=13)
-        self.gem("cresgem", p + up * 0.20 + n * 0.05, -up, 0.105, 0.30, b, "Piers", share="biggem")
+        x = np.cross(up, n)
+        p = V(CX, 2.905, -2.712)
+        g = np.linspace(0, 2 * math.pi, 13)[:-1]
+        ring = lambda r, h: [p + (x * math.cos(t) + up * math.sin(t)) * r + n * h for t in g]  # noqa: E731
+        self.st.grid("cresplate", np.array([ring(0.245, -0.10), ring(0.245, 0.004), ring(0.225, 0.022)]), "night", "setting", b, "Piers", closed=True, uv="norm", inside=p - n * 0.05,
+                     caps=(None, p + n * 0.022), dens=1.6)
+        self.crescent("cres", p + n * 0.034, up, n, 0.200, b, "Piers", thick=0.045, m=13)
+        self.gem("cresgem", p + up * 0.150 + n * 0.040, -up, 0.080, 0.24, b, "Piers", share="biggem")
         for sd in (-1, 1):
             for i, f in enumerate((158, 143, 128, 114)):
                 q, nn = self.yk(np.interp(f, (114, 125, 150, 180), (-0.30, -0.27, -0.13, -0.07)), f * sd, 0.055)
@@ -787,6 +834,8 @@ class MoonStag(J.StagSet):
             if not whole and not nm.startswith("leaf"):
                 continue
             at = np.repeat(baked.rest[own].mean(0)[None], len(own), 0) if whole else baked.rest[own]
+            if nm.startswith("cres"):  # plate, crescent and stone move as one
+                at = np.repeat(V(CX, 2.88, -2.71)[None], len(own), 0)
             d = np.linalg.norm(at[:, None] - baked.rest[col][None], axis=2)
             near = np.argsort(d, 1)[:, :6]
             k = 1 / np.maximum(np.take_along_axis(d, near, 1), 0.02) ** 2
@@ -798,7 +847,7 @@ class MoonStag(J.StagSet):
         L.set_points(baked.ob, baked.rest)
 
     def finish(self, paths):
-        """Moons, stones and the small moon on the rear bow: no mirror, a faint emissive map (`_emisja.png`, 0.45 at most)."""
+        """Moons, stones and the small moon on the rear bow: no mirror, a faint emissive map (`_emisja.png`, 0.70 at most, on the far faces)."""
         from PIL import Image
         em = np.zeros((L.ATLAS, L.ATLAS), np.float32)
         sty, done = styles(), set()
@@ -812,10 +861,10 @@ class MoonStag(J.StagSet):
             if "em" in cv.__dict__:
                 em[y:y + h, x:x + w] = cv.__dict__["em"]
         mr = np.asarray(Image.open(paths[2]).convert("RGB"), np.float32) / 255
-        k = np.clip(em * 1.3, 0, 1)[..., None]
+        k = np.clip(em * 2.0, 0, 1)[..., None]
         mr = mr * (1 - k) + np.array([0, 0.55, 0.05]) * k
         Image.fromarray((np.clip(mr, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").save(paths[2])
-        Image.fromarray((em * 0.45 * 255 + 0.5).astype(np.uint8), "L").save(paths[0].replace("_atlas", "_emisja"))
+        Image.fromarray((em * 0.70 * 255 + 0.5).astype(np.uint8), "L").save(paths[0].replace("_atlas", "_emisja"))
 
     def signature(self):
         self.cloth()
@@ -848,5 +897,5 @@ CLOSE = [("fazy ksiezyca na porozu", 170, 18, (0.14, 5.9, -1.5), 4.6), ("kapa wy
          ("tylny lek z brzozami", 178, 34, (0.14, 4.0, 1.0), 2.2), ("liscie brzozy na barku", 70, 8, (0.9, 3.3, -1.7), 2.2)]
 
 if __name__ == "__main__":
-    J.run(MoonStag, styles, "gear_mountskin_stag_moon", "Ksiezycowy Jelen", "art/mounts/gear/gear_mountskin_stag_moon.glb", "v3", close=CLOSE, not_worn=NOT_WORN,
+    J.run(MoonStag, styles, "gear_mountskin_stag_moon", "Ksiezycowy Jelen", "art/mounts/gear/gear_mountskin_stag_moon.glb", "v4", close=CLOSE, not_worn=NOT_WORN,
           hangs=("Lancuchy", "Fazy", "Wodze"), beside="przy sierpie")
