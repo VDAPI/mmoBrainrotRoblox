@@ -51,7 +51,17 @@ return {
 		["klify_ziolo2"] = "#7A7440",
 	},
 	transparent = { ["klify_oko"] = 0.35, ["klify_woda"] = 0.15 },
-	shadowless = { "klify_guano", "klify_grzyb", "klify_grzyb2", "klify_ogien", "klify_oko", "klify_wywar", "klify_woda", "klify_sciezka", "klify_sciezka2" },
+	shadowless = {
+		"klify_guano",
+		"klify_grzyb",
+		"klify_grzyb2",
+		"klify_ogien",
+		"klify_oko",
+		"klify_wywar",
+		"klify_woda",
+		"klify_sciezka",
+		"klify_sciezka2",
+	},
 	collide = {
 		{ kind = "box", x = { -43.42, -40.3 }, y = { -23.14, -19.19 }, z = { -0.5, 3.6 }, yaw = 75 },
 		{ kind = "box", x = { 17.47, 20.08 }, y = { -61.46, -58.59 }, z = { -0.5, 1.9 }, yaw = 30 },
