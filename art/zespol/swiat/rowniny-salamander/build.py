@@ -678,7 +678,7 @@ TIERS = [  # radius of the arc, height, number of pools, pool radius, first and 
 
 # how far each pool of a tier stands off the tier's height
 STEP = [(0.0, 0.5, -0.5, 1.1, -0.3, 0.7, -0.6, 0.4), (0.0, 1.9, -1.7, 0.8, -2.0, 1.5), (0.0, -2.1, 1.7, -0.9, 2.2), (0.0, 2.1, -1.9, 1.2), (0.0, -1.6)]
-NUDGE = {303: (3.4, 3.0), 204: (1.6, 0.0), 104: (1.8, 9.0)}        # basins drawn out from the hill so that the main falls reach their water
+NUDGE = {303: (3.4, 3.0), 204: (1.6, 0.0), 104: (1.8, 9.0), 4: (-0.4, 0.0)}        # basins drawn out from the hill so that the main falls reach their water
 FALLS = []          # (pool, angle, half width, the pool it lands in, height)
 WASH = [(8.6, -10.6)]        # the wash pool of the lowest fall: the stream's head
 
@@ -758,7 +758,6 @@ def terraces():
         pool_mesh(p)
     CULL = None
     G = 'woda'
-    print('FALLS', [(p.seed, round(math.degrees(a)), half, q.seed if q else None) for p, a, half, q, _ in FALLS])
     for k, (p, a, half, q, z) in enumerate(FALLS):
         spill(p, a, half, q, z, 900 + k)
 
@@ -958,7 +957,7 @@ def salamander(body, legs, hc, fwd, hs, gape, step, tris, spots, mats, up=(0, 0,
 
         def jaw(x, y, z):
             return at((x, y * c + z * sn - 0.45, -y * sn + z * c - 0.2))
-        hull('zar', [at(q) for q in ((-0.6, -0.1, -0.1), (0.6, -0.1, -0.1), (-0.45, 0.45, -0.12), (0.45, 0.45, -0.12))] + [jaw(*q) for q in ((-0.5, 0.35, -0.06), (0.5, 0.35, -0.06), (-0.4, 0.75, -0.06), (0.4, 0.75, -0.06))])
+        hull('zar', [at(q) for q in ((-0.6, -0.1, -0.1), (0.6, -0.1, -0.1), (-0.5, 0.8, -0.1), (0.5, 0.8, -0.1))] + [jaw(*q) for q in ((-0.5, 0.35, -0.06), (0.5, 0.35, -0.06), (-0.46, 0.9, -0.06), (0.46, 0.9, -0.06))])
         # the tongue on the jaw, its tip lifted; small pointed teeth along both jaws
         T = [(0.4, 0.4, 0.1), (0.95, 0.46, 0.1), (1.4, 0.38, 0.14), (1.72, 0.18, 0.26)]
         for (y0, w0, z0), (y1, w1, z1) in zip(T, T[1:]):
@@ -1188,6 +1187,9 @@ def slab_stone(c, m, edge, z, worn, z0=0.02):
     face(m, [(*p, z) for p in top])
 
 
+REEDS = ((-12.8, -10.9), (-9, -5), (3.4, -10.6), (18, -11), (35, -5.6), (57, 14))
+
+
 def creek(W, half, seed, fine=2):
     """A hot stream: a pale crust built up along both banks, a rusty shore, the water with a deep vein."""
     rr = random.Random(seed)
@@ -1209,7 +1211,7 @@ def puddle(x, y, r, seed, gates):
     n = 11
     A = [2 * math.pi * i / n for i in range(n)]
     k = [r * rr.uniform(0.88, 1.12) for _ in A]
-    shut = [min(abs((a - g + math.pi) % (2 * math.pi) - math.pi) for g in gates) > 0.5 for a in A]
+    shut = [min(abs((a - g + math.pi) % (2 * math.pi) - math.pi) for g in gates) > 0.68 for a in A]
     L = [[(x + (q + e) * math.cos(a), y + (q + e) * math.sin(a), (z if w or z < 0.13 else 0.11)) for a, q, w in zip(A, k, shut)]
          for e, z in ((1.15, 0.02), (0.55, 0.34), (0.1, 0.125), (-0.55, 0.125))]
     for a_, b_, m in zip(L, L[1:], ('trawertyn2', 'ochra', 'woda_g')):
@@ -1245,7 +1247,7 @@ def plaza():
     for k in range(26):                  # stray stones on the bare ash round it
         a = rr.uniform(0, 6.28)
         x, y = 21.6 * math.cos(a), -30 + 21.6 * math.sin(a)
-        if line_dist(STREAM, x, y) < 4 or math.hypot(x - ELITE[0], y - ELITE[1]) < 17.5 or y > -11 or min(math.hypot(x - u, y - v) for u, v in P) < 4.6 or (y < -44 and abs(x) < 12) or math.hypot(x - MOS[0], y - MOS[1]) < 9.6:
+        if min(math.hypot(x - u, y - v) for u, v in (*REEDS, (-19.8, -17.6), (-21.4, -16.4), SINK)) < 4 or line_dist(STREAM, x, y) < 4 or math.hypot(x - ELITE[0], y - ELITE[1]) < 17.5 or y > -11 or min(math.hypot(x - u, y - v) for u, v in P) < 4.6 or (y < -44 and abs(x) < 12) or math.hypot(x - MOS[0], y - MOS[1]) < 9.6:
             continue
         q = rr.uniform(0.8, 1.5)
         P.append((x, y))
@@ -1380,10 +1382,10 @@ def basking():
         ember_crack(P, w * 0.72)
     # where the hot rock meets the stream's pool it has cooled: a crust of black plates, no glow
     rr = random.Random(33)
-    for x, y, r in ((-21.4, -16.4, 1.5), (-19.8, -17.6, 1.0), (-20.4, -14.3, 1.2), (-22.6, -14.6, 0.9), (-18.6, -18.9, 0.7), (-21.0, -12.2, 0.8)):
+    for x, y, r in ((-21.4, -16.4, 1.5), (-19.8, -17.6, 1.0), (-20.4, -14.3, 1.2), (-22.6, -14.6, 0.9), (-21.0, -12.2, 0.8)):
         a0 = rr.uniform(0, 6)
         C = [(x + r * rr.uniform(0.8, 1.15) * math.cos(a0 + math.pi * i / 3), y + r * rr.uniform(0.8, 1.15) * math.sin(a0 + math.pi * i / 3)) for i in range(6)]
-        slab_stone(C, 'bazalt4', 'obsydian2', rr.uniform(0.32, 0.55), 0.3)
+        slab_stone(C, 'bazalt4', 'bazalt', rr.uniform(0.32, 0.55), 0.3)
 
 
 CRACKS = (((-8.2, 0.6), (-2.6, -0.6)), ((-2.6, -0.6), (0.6, 0.9)), ((0.6, 0.9), (8.2, 0.2)), ((0.6, 0.9), (1.8, 5.6)), ((-2.6, -0.6), (-3.8, -5.6)))
@@ -1534,14 +1536,14 @@ def life():
     G = 'gniazda'
     for k, (x, y, s, rz) in enumerate(BURROWS):
         burrow(x, y, s, rz, 60 + k)
-    for k, (x, y, s, n) in enumerate(((-45.8, -9.4, 1.2, 6), (-17.0, -7.0, 1.0, 5), (54.0, 7.5, 1.0, 4))):
+    for k, (x, y, s, n) in enumerate(((-45.8, -9.4, 1.2, 6), (-18.4, -6.7, 0.9, 5), (54.0, 7.5, 1.0, 4))):
         clutch(x, y, s, 80 + k, n)
     shed_skin(-23.4, -21.4, 0.9, 2.6, -0.28, lambda x, y: 0.05)
     shed_skin(20.5, -44.0, 0.8, 1.2, 0.25, lambda x, y: 0.05)
     G = 'detale'
     rr = random.Random(15)
     # scorched reeds by the water and the creek
-    for k, (x, y) in enumerate(((-12.8, -10.9), (-9, -5), (3.4, -10.6), (18, -11), (35, -5.6), (57, 14))):
+    for k, (x, y) in enumerate(REEDS):
         for i in range(4):
             a, d = rr.uniform(0, 6.28), rr.uniform(0.2, 1.7)
             p = Vector((x + d * math.cos(a), y + d * math.sin(a), -0.2))
@@ -1754,8 +1756,8 @@ def gate():
     rr = random.Random(41)
     for sx in (-1, 1):
         x, y = sx * GX, -55.0
-        for k, (dx, dy, h, r) in enumerate(((0, 0, PLINTH, 3.0), (sx * 5.0, 1.2, PLINTH, 2.9), (sx * 3.0, 5.2, 4.3, 2.9), (sx * 13.9, 4.6, 16.5, 3.0), (sx * 9.6, 0.6, 4.7, 2.8),
-                                            (0.2 * sx, -4.9, PLINTH - 1.2, 2.8), (sx * 4.8, -3.9, 3.5, 2.8), (sx * -1.9, 4.8, 3.6, 2.6), (sx * 8.4, 5.4, 5.2, 2.8), (4.6 if sx > 0 else -2.4, 9.6, 5.4, 2.8))):
+        for k, (dx, dy, h, r) in enumerate(((0, 0, PLINTH, 3.0), (sx * 5.0, 1.2, PLINTH, 2.9), (sx * 3.0, 5.2, 4.3, 2.9), (sx * 10.9, 3.6, 16.5, 3.0), (sx * 8.4, 1.8, 4.7, 2.8),
+                                            (0.2 * sx, -4.9, PLINTH - 1.2, 2.8), (sx * 3.4, -4.3, 3.5, 2.7), (sx * -1.9, 4.8, 3.6, 2.6), (sx * 5.6, 6.6, 5.2, 2.8), (4.6 if sx > 0 else -0.6, 9.6, 5.4, 2.8))):
             hexcol(x + dx, y + dy, h * (1 if sx < 0 else 1.12 if h > 12 else 1), r, 'bazalt' if k % 2 else 'bazalt2', math.pi / 6, cap='bazalt3' if k in (0, 1, 5) else None)
         brazier(sx * 12.4, -64.4, 0.0, 3.4, 200)
 
