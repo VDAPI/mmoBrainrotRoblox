@@ -301,3 +301,18 @@ The facts of the animal are in the head of `warg_baza.py`; discs, buckles and `s
 13. Taken by the raider set (`warg_najezdzca.py`): round shield on a chain, sheath of weapons, two files of rump plates, broad war strips. Reusable from it:
    `rag` (a cloth band of two real sides, closed at both ends, no `tube_path`: with one half of its faces turned inward), `chainrun` (real links along a path),
    `fc` (the head's surface for a browplate), `rides` (boards with a rider).
+
+### Stag sets (base `jelen_baza.py`, boards `lew_board.py`, first set `jelen_ksiezyc.py`)
+
+      python -I jelen_ksiezyc.py --variant v2 --out DIR [--only raw,... | tris | measure | check,sheet,ride,close,rider,player,capes,gallop,before,icon] [--fast]
+
+The facts of the animal are in the head of `jelen_baza.py`; shells, stirrup, buckles, `snug` and painters come from the warg's base (`StagSet(WargSet)`).
+1. The body stands at x 0.14, the rider at x 0: everything is built round `CX`, only the stirrups round 0. The left leather therefore comes from further in.
+2. The brown pad, breast strap and buckles belong to the body and are covered (`tack`, `hidden`), the bridle gets a skin of its own shape in the set's leather.
+3. Saddle, cantle and pommel are `STIFF`: `settle` must not touch them (it tore the cantle apart), they follow the back through a wide surface bind instead.
+   The rear corner of the flap stands 0.16 off: the thigh swings under it in the gallop.
+4. What hangs on the antlers takes `b_antler` (Head_2). Free of rider, back and antlers: tines at y 6.5 z -1.4 (top) and y 5.9 z -1.9 (outer), discs up to r 0.56 at |x| 1.5.
+   The rider's head hides the middle 1.2 from behind, so the big ones hang outside.
+5. A cloth and its lining never share a plane (offset 0.016 at the hem): the quads are not flat and the back shows through as black triangles.
+6. What lies on the collar takes the collar's finished weights (`fitted`), or the shoulder comes through it.
+   Taken by the moon set: moon phases on chains, crescent croup cloth with birches, star map on the flap, silver leaves, moonstone in a crescent.
