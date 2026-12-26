@@ -3,9 +3,9 @@ Signature: a raven's tail over the hindquarters. Long feathers cut of black leat
 croup cloth; the longest leave the horse and end past the rider's cape on both sides (|x| to 1.79, below y 3.3). On the cloth a raven
 in flight in silver thread. Small things: a carved raven sits on the pommel, a letter case and a sealed packet behind the saddle,
 feathers tied into the mane and the tail, moon plates on the harness, a small wing over each stirrup's cloth.
-Black on black: matt charcoal leather, blue-black satin vanes a step lighter than the coat, thin bright silver edges.
+Three darks, not one: warm black-brown leather worn at its edges, blue-black wool, near black vanes that are silver only at their tips.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_kruk.py --variant v2 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_kruk.py --variant v3 --out DIR [--only sheet,close,...] [--fast]
 
 The coat on the boards is the game's own: `raven_coat` multiplies the horse's texture as Logic/Mounts.coatTint does."""
 
@@ -21,10 +21,11 @@ from kon_baza import K, P, ZL, base_styles, lay_light_rim, lay_tooled, leather, 
 from kon_kupiec import Merchant, cloth, lay_road_dust, noise  # noqa: E402
 from kon_laki import ClothMap  # noqa: E402
 
-COAT, HORSE = (0x24, 0x22, 0x2A), (0x6B, 0x4A, 0x2B)  # Data/Cosmetics mountskin_raven base; Data/Mounts mount_horse base
+COAT, HORSE = (0x24, 0x22, 0x1E), (0x6B, 0x4A, 0x2B)  # Data/Cosmetics mountskin_raven base; Data/Mounts mount_horse base
 SILVER, SILVER_D, SILVER_E = "#AEB6C0", "#6E7681", "#E2E7EC"
-CHARCOAL, INK, VANE, VANE_L = "#2C2E35", "#171820", "#181A22", "#3C4254"
-VARIANT = "v2"
+CHARCOAL, INK, VANE, VANE_L = "#2A1E17", "#171820", "#14161D", "#2C3140"
+WORN = "#7C5B43"  # leather rubbed at its edges
+VARIANT = "v3"
 
 for _s, _p in (("satin", (0.56, 0.0, 0.0, 0.0)), ("silver", (0.36, 0.62, 0.0, 0.0)), ("wood", (0.50, 0.0, 0.0, 0.0))):
     if _s not in K.SLOTS:
@@ -34,19 +35,20 @@ MAPS = {}
 
 
 # ---------------------------------------------------------------------------------------------------------- paint
-def lay_cool(gain=1.0, tint=(0.93, 0.97, 1.10), lift=0.0):
-    """The base's leathers are painted in browns: the same work of light and wear, in blue-grey."""
+def lay_warm(gain=1.0, tint=(1.17, 0.97, 0.82)):
+    """Black-brown hide: the base's light and wear in one warm hue. What is already silver (bluer than red) keeps its colour."""
     def f(cv):
-        g = cv.img.mean(-1) * gain + lift
-        cv.img = np.clip(g[..., None] * np.array(tint, np.float32), 0, 1).astype(cv.img.dtype)
+        k = smooth(-0.015, 0.015, cv.img[..., 0] - cv.img[..., 2])[..., None]
+        g = cv.img.mean(-1) * gain * 0.80
+        cv.img = (cv.img * (1 - k) + np.clip(g[..., None] * np.array(tint, np.float32), 0, 1) * k).astype(cv.img.dtype)
     return f
 
 
-def cool(st, gain=1.0, col=None, **kw):
+def warm(st, gain=1.0, col=None, **kw):
     st = dict(st)
     if col:
         st["col"] = col
-    st["layers"] = list(st.get("layers", ())) + [lay_cool(gain, **kw)]
+    st["layers"] = list(st.get("layers", ())) + [lay_warm(gain, **kw)]
     return st
 
 
@@ -60,12 +62,12 @@ def lay_feather(col=VANE, sheen=VANE_L, rim=0.020, quill=0.019, seed=1, tip=0.05
         a = np.abs(x)
         half = cv.W * 0.5
         e = np.abs(cv.U - 0.5) * 2
-        cv.img = L.mix(cv.img, sheen, np.clip(np.where(x > 0, 0.62, 0.10) * np.exp(-((e - 0.52) / 0.30) ** 2) + 0.12 * n, 0, 0.8))
+        cv.img = L.mix(cv.img, sheen, np.clip(np.where(x > 0, 0.55, 0.06) * np.exp(-((e - 0.52) / 0.30) ** 2) + 0.12 * n, 0, 0.8))
         q = (y - a * 1.5) / 0.021
         b = 0.5 + 0.5 * np.sin(q * 2 * math.pi + 3.0 * n)
         cv.mul(0.88 + 0.13 * b + 0.12 * m)
         cv.mul(1 - 0.35 * np.exp(-((a - quill * 1.7) / 0.014) ** 2))  # shade beside the quill
-        cv.mul(0.72 + 0.32 * smooth(0.0, 0.30, cv.V))  # dark at the root, under its neighbours
+        cv.mul(0.66 + 0.30 * smooth(0.55, 0.95, cv.V))  # dark at the root and down its middle: the silver is for the tips
         for _ in range(5):  # splits: the barbs part at the edge
             s, y0, w = r.choice([-1, 1]), r.uniform(0.25, 0.92) * cv.H, r.uniform(0.006, 0.011)
             k = np.exp(-((y - a * 1.5 - (y0 - half * 1.5)) / w) ** 2) * (x * s > 0) * smooth(0.45, 0.75, e)
@@ -74,12 +76,13 @@ def lay_feather(col=VANE, sheen=VANE_L, rim=0.020, quill=0.019, seed=1, tip=0.05
         d = np.minimum(half - a, cv.H - y)
         k = (1 - smooth(rim * 0.8, rim * 1.15, d)) * smooth(0.06, 0.16, cv.V)
         cv.mul(1 - 0.45 * np.exp(-((d - rim * 1.6) / (rim * 0.5)) ** 2))
-        cv.img = L.mix(cv.img, SILVER, k * np.clip(bright + 0.30 * n, 0.25, 1))
-        cv.img = L.mix(cv.img, "#C6CDD6", (1 - smooth(tip * 0.7, tip, cv.H - y)) * 0.9)
+        end = 0.40 + 0.60 * smooth(0.62, 0.92, cv.V)
+        cv.img = L.mix(cv.img, SILVER, k * np.clip(bright + 0.25 * n, 0.12, 1) * end)
+        cv.img = L.mix(cv.img, "#D2D9E1", (1 - smooth(tip * 0.7, tip, cv.H - y)) * 0.9)
         w = quill * (1.15 - 0.80 * cv.V)
         k = 1 - smooth(w * 0.75, w * 1.1, a)
-        cv.img = L.mix(cv.img, SILVER, k)
-        cv.img = L.mix(cv.img, SILVER_E, np.exp(-((x - w * 0.25) / (w * 0.35)) ** 2) * 0.8)
+        cv.img = L.mix(cv.img, SILVER_D, k * end)
+        cv.img = L.mix(cv.img, SILVER_E, np.exp(-((x - w * 0.25) / (w * 0.35)) ** 2) * 0.7 * end ** 2)
         cv.hgt = cv.hgt + 0.14 * b + 1.3 * k
     return f
 
@@ -89,7 +92,12 @@ def lay_quill(cv):
     cv.mul(0.92 + 0.14 * n)
     for v in (0.05, 0.11, 0.17):  # wound with wire at its root
         cv.mul(1 - 0.55 * np.exp(-((cv.V - v) / 0.012) ** 2))
-    cv.img = L.mix(cv.img, SILVER_E, np.exp(-((cv.U - 0.5) / 0.16) ** 2) * 0.7)
+    cv.img = L.mix(cv.img, "#D2D9E1", smooth(0.62, 0.90, cv.V) * 0.9)
+    cv.img = L.mix(cv.img, SILVER_E, np.exp(-((cv.U - 0.5) / 0.16) ** 2) * 0.35)
+
+
+FINGERS = (((0.50, 0.42), (1.00, 0.36), 0.036), ((0.50, 0.38), (1.00, 0.13), 0.038), ((0.46, 0.34), (0.92, -0.10), 0.038),
+           ((0.37, 0.28), (0.76, -0.30), 0.038), ((0.27, 0.21), (0.55, -0.41), 0.037), ((0.16, 0.12), (0.34, -0.42), 0.035))
 
 
 def raven(d, at):
@@ -97,10 +105,13 @@ def raven(d, at):
     def fill(*q):
         d.polygon([at(*p) for p in q], fill=255)
     for s in (-1, 1):
-        fill(*[(s * x, y) for x, y in (
-            (0.03, 0.20), (0.16, 0.30), (0.30, 0.42), (0.43, 0.45), (0.62, 0.41), (0.99, 0.24), (0.77, 0.235), (0.96, 0.07), (0.73, 0.115),
-            (0.86, -0.08), (0.655, 0.005), (0.73, -0.21), (0.55, -0.085), (0.57, -0.27), (0.43, -0.13), (0.41, -0.27), (0.31, -0.13),
-            (0.27, -0.24), (0.20, -0.10), (0.08, -0.16), (0.03, -0.10))])
+        fill(*[(s * x, y) for x, y in ((0.03, 0.20), (0.16, 0.31), (0.32, 0.43), (0.46, 0.46), (0.58, 0.41), (0.50, 0.34), (0.38, 0.26), (0.24, 0.17),
+                                       (0.10, 0.05), (0.03, -0.10))])
+        for a, b, w in FINGERS:  # every feather alone, cloth between them: from afar the wing is a hand, not a patch
+            a, b = np.array(a), np.array(b)
+            t = unit(b - a)
+            n = np.array([-t[1], t[0]]) * w
+            fill(*[(s * q[0], q[1]) for q in (a + n * 0.7, a + (b - a) * 0.62 + n, b, a + (b - a) * 0.62 - n, a - n * 0.7)])
     fill((-0.075, 0.24), (-0.055, 0.40), (-0.01, 0.48), (0.055, 0.475), (0.095, 0.44), (0.225, 0.40), (0.10, 0.385), (0.075, 0.24), (0.10, 0.02),
          (0.06, -0.20), (-0.06, -0.20), (-0.10, 0.02))
     fill((-0.05, -0.16), (0.05, -0.16), (0.21, -0.50), (0.13, -0.50), (0.105, -0.585), (0.045, -0.56), (0.0, -0.64), (-0.045, -0.56),
@@ -108,10 +119,9 @@ def raven(d, at):
 
 
 def raven_lines(d, at):
-    w = max(1, int(0.020 * at.s))
+    w = max(1, int(0.016 * at.s))
     for s in (-1, 1):
-        for a, b in (((0.10, 0.17), (0.50, 0.30)), ((0.50, 0.30), (0.80, 0.24)), ((0.48, 0.27), (0.76, 0.10)), ((0.42, 0.24), (0.66, 0.0)),
-                     ((0.34, 0.21), (0.52, -0.11)), ((0.24, 0.17), (0.37, -0.13)), ((0.02, -0.24), (0.10, -0.53))):
+        for a, b in (((0.10, 0.17), (0.50, 0.33)), ((0.02, -0.24), (0.10, -0.53))):
             d.line([at(s * a[0], a[1]), at(s * b[0], b[1])], fill=255, width=w)
 
 
@@ -165,15 +175,16 @@ def lay_crest(cv):
     silver_cord(cv, d, 0.142, 0.010, s)
     x, y = (np.modf(s / 0.17 + 50)[0] - 0.5) * 0.17, d - 0.086
     k = (1 - smooth(0.030, 0.036, np.hypot(x, y))) * smooth(0.022, 0.028, np.hypot(x - 0.016, y + 0.004))
-    cv.img = L.mix(cv.img, SILVER, k * 0.9)
-    size = 0.60
+    size = 0.68
+    k = k * smooth(0.17, 0.20, np.abs(M.read(cv, M.left) - M.read(cv, M.right)) / 2)  # (the raven's tail crosses the band)
+    cv.img = L.mix(cv.img, SILVER, k * 0.75)
     x = (M.read(cv, M.left) - M.read(cv, M.right)) / 2
-    y = r - 0.215 - 0.64 * size
+    y = r - 0.055 - 0.64 * size
     a, li = (mask_of(cv, fn, x / size, y / size, size) for fn in (raven, raven_lines))
     n = noise(cv, 0.014, 61)
     st = 0.80 + 0.17 * np.sin((np.abs(x) * 0.7 - y) / 0.015 * math.pi) + 0.14 * n
     cv.mul(1 - 0.5 * np.clip(K.blur(a, cv.ppu * 0.03) * 1.6, 0, 1) * (1 - a))
-    cv.img = cv.img * (1 - a[..., None]) + np.clip(P.hexf("#B4BCC7") * st[..., None], 0, 1) * a[..., None]
+    cv.img = cv.img * (1 - a[..., None]) + np.clip(P.hexf("#A9B1BD") * st[..., None], 0, 1) * a[..., None]
     cv.img = L.mix(cv.img, "#3A4256", li * a * 0.9)
     cv.hgt = cv.hgt + 1.1 * a - 0.8 * li * a
 
@@ -273,13 +284,13 @@ def styles():
     st = base_styles(CHARCOAL, INK, motif=lambda front: lay_tooled(front, quillmoon, quillmoon_lines, box=(-0.25, 0.17, 0.10, 0.76),
                                                                    raised="#8A92A1", ground="#0D0E12"))
     for sd in (-1, 1):
-        st["flap%d" % sd] = cool(st["flap%d" % sd], 0.95, "#373940")
-    st["flap"] = cool(st["flap"], 0.80, "#34363D")
-    for k, c, g in (("seat", "#33343B", 0.80), ("padded", "#33343B", 0.80), ("strap", "#26272D", 0.95), ("knee", "#373940", 0.85),
-                    ("leathers", "#34363D", 0.85), ("hanger", "#34363D", 0.85), ("skirt", "#26272D", 0.9), ("bowrim", "#2B2C33", 0.95)):
-        st[k] = cool(st[k], g, c)
-    st["cantle"] = leather("#2E3038", 31, layers=[lay_cantle, lay_light_rim(0.055, SILVER)], stitch=False, rub=0.2, rub_col="#565C68")
-    st["pommel"] = leather("#2E3038", 32, layers=[lay_light_rim(0.055, SILVER)], stitch=False, rub=0.3, rub_col="#565C68")
+        st["flap%d" % sd] = warm(st["flap%d" % sd], 0.95, "#3A291F")
+    st["flap"] = warm(st["flap"], 0.85, "#38281E")
+    for k, c, g in (("seat", "#36261C", 0.85), ("padded", "#36261C", 0.85), ("strap", "#2A1D16", 0.95), ("knee", "#3A291F", 0.90),
+                    ("leathers", "#38281E", 0.90), ("hanger", "#38281E", 0.90), ("skirt", "#271B14", 0.9), ("bowrim", "#2E2018", 0.95)):
+        st[k] = warm(st[k], g, c)
+    st["cantle"] = warm(leather("#33241B", 31, layers=[lay_cantle, lay_light_rim(0.055, WORN)], stitch=False, rub=0.25, rub_col="#6E4F38"))
+    st["pommel"] = warm(leather("#33241B", 32, layers=[lay_light_rim(0.055, WORN)], stitch=False, rub=0.35, rub_col="#6E4F38"))
     st["stirrup"] = steel(20, dents=1, wear=10, col="#59616C")
     st["nail"] = cloth(SILVER, [lay_silver(5)], weave=0.0, fold_amount=0.0)
     plain = dict(weave=0.0, fold_amount=0.0, mottle=0.0, slub=0.0)
@@ -287,19 +298,19 @@ def styles():
     st["crest"] = cloth("#2B2E39", [lay_crest, ZL.lay_wear(0.10, 0.08)], **plain)
     st["under"] = cloth("#20222B", [lay_wool(41)], **plain)
     for i in range(3):
-        st["lot%d" % i] = cloth((VANE, "#13151B", "#1F222C")[i], [lay_feather(seed=11 + i * 7, rim=0.016, quill=0.013, tip=0.14)], **plain)
-        st["cov%d" % i] = cloth(("#1D2028", "#16181E", "#252932")[i], [lay_feather(seed=51 + i * 7, rim=0.0095, quill=0.0085, tip=0.045, bright=0.7)], **plain)
-    st["lotb"] = cloth("#1C1F29", [lay_feather("#1C1F29", "#343B4E", rim=0.012, quill=0.010, seed=91, bright=0.5)], **plain)
-    st["quill"] = cloth("#B9C1CB", [lay_quill], **plain)
+        st["lot%d" % i] = cloth((VANE, "#101218", "#191C25")[i], [lay_feather(seed=11 + i * 7, rim=0.011, quill=0.009, tip=0.15, bright=0.38)], **plain)
+        st["cov%d" % i] = cloth(("#171A21", "#12141A", "#1D2029")[i], [lay_feather(seed=51 + i * 7, rim=0.0085, quill=0.006, tip=0.050, bright=0.36)], **plain)
+    st["lotb"] = cloth("#1C1F29", [lay_feather("#14161D", "#262B38", rim=0.010, quill=0.008, seed=91, bright=0.25)], **plain)
+    st["quill"] = cloth("#4A515C", [lay_quill], **plain)
     st["silver"] = cloth("#98A0AC", [lay_silver(9)], **plain)
     for i, ph in enumerate((0.13, 0.25, 0.5, 0.75, 0.87)):
         st["moon%d" % i] = cloth(SILVER, [lay_moon(ph, 3 + i)], **plain)
-    st["breast"] = cool(leather("#303239", 12, layers=[lay_light_rim(0.040, SILVER), L.lay_stitches((0.058,), seed=3)], stitch=False, rub=0.25,
-                                rub_col="#5C626E"), 1.0)
+    st["breast"] = warm(leather("#33241B", 12, layers=[lay_light_rim(0.040, WORN), L.lay_stitches((0.058,), seed=3)], stitch=False, rub=0.25,
+                                rub_col="#6E4F38"), 1.0)
     st["carved"] = cloth("#2A2B31", [lay_carved(3)], **plain)
     st["beak"] = cloth("#8C95A2", [lay_silver(13)], **plain)
-    st["round"] = cool(leather("#2B2C33", 15, stitch=False, rub=0.2), 1.0)
-    st["case"] = cool(leather("#3A3C44", 14, layers=[L.lay_stitches((0.05,), seed=9), L.lay_ridges(3, 9, 0.2, 0)], stitch=False, rub=0.4, rub_col="#7A818E"), 1.0)
+    st["round"] = warm(leather("#2E2018", 15, stitch=False, rub=0.2), 1.0)
+    st["case"] = warm(leather("#4A3425", 14, layers=[L.lay_stitches((0.05,), seed=9), L.lay_ridges(3, 9, 0.2, 0)], stitch=False, rub=0.4, rub_col=WORN), 1.0)
     st["paper"] = cloth("#B8AC92", [lay_paper], **plain)
     st["seal"] = cloth("#38456E", [lay_seal], **plain)
     return st
@@ -422,20 +433,20 @@ class Raven(Merchant):
                 bind.keep = self.croup_skin
                 self.feather(path, nn, self.WIDE * (1.0 - 0.10 * abs(q - 0.55)), "lot%d" % ((i * 2 + (sd > 0)) % 3), bind, "Lotki", back=True, quill=True, dens=1.7)
         # two rows of coverts
-        for j, (k, v0, v1, t0, t1, w, off) in enumerate(((14, 0.62, 0.95, 0.64, 1.00, 0.165, 0.045), (12, 0.50, 0.82, 0.55, 0.86, 0.165, 0.062))):
+        for j, (k, v0, v1, t0, t1, w, off) in enumerate(((14, 0.66, 0.98, 0.66, 1.00, 0.165, 0.045), (12, 0.60, 0.90, 0.57, 0.86, 0.165, 0.062))):
             for i in range(k):
                 q = -1 + 2 * (i + 0.5) / k
                 if j == 0 and abs(q) < 0.10:  # the horse's own tail starts here
                     continue
                 e = 1 + r.uniform(-0.05, 0.05)
                 h = np.linspace(0, 1, 7)
-                va = v0 - 0.34 * q ** 2
+                va = v0 - 0.34 * q ** 2 + (0.74 - v0) * math.exp(-(q / 0.32) ** 2)  # (in the middle only their tips go under the cloth)
                 vb = min((v1 - 0.38 * q ** 2) * e, 1.0)
-                p, nn = self.cr(va + (vb - va) * h, (t0 + (t1 * e - t0) * h) * np.sign(q) * abs(q) ** 0.95, (off + 0.008 * (i % 2) + 0.055 * h ** 1.5) * (1 - 0.58 * math.exp(-(q / 0.32) ** 2)))  # (low in the middle: long capes rest there)
+                p, nn = self.cr(va + (vb - va) * h, (t0 + (t1 * e - t0) * h) * np.sign(q) * abs(q) ** 0.95, (off + 0.008 * (i % 2) + 0.055 * h ** 1.5) * (1 - 0.78 * math.exp(-(q / 0.32) ** 2)))  # (low in the middle: long capes rest there)
                 self.feather(p, nn, w, "cov%d" % int(r.integers(3)), self.b_croup, "Plaszcz", dens=1.9)
         # the cloth with the crest
-        vs, ts = np.linspace(0.02, 0.70, 9), np.linspace(-0.60, 0.60, 13)
-        P0, N = self.cr(vs[:, None] * (1 - 0.95 * ts[None] ** 2 * smooth(0.1, 0.7, vs)[:, None]), ts[None], (0.145 - 0.08 * smooth(0.30, 0.02, vs)[:, None]) * (1 - 0.60 * np.exp(-(ts / 0.30) ** 2)[None] * smooth(0.22, 0.45, vs)[:, None]))
+        vs, ts = np.linspace(0.02, 0.75, 9), np.linspace(-0.60, 0.60, 13)
+        P0, N = self.cr(vs[:, None] * (1 - 1.05 * ts[None] ** 2 * smooth(0.1, 0.75, vs)[:, None]), ts[None], (0.145 - 0.08 * smooth(0.30, 0.02, vs)[:, None]) * (1 - np.exp(-(ts / 0.30) ** 2)[None] * (0.60 * smooth(0.22, 0.45, vs) + 0.23 * smooth(0.45, 0.62, vs))[:, None]))
         st.plate("crest", P0, "felt", "crest", self.b_croup, "Plaszcz", N, thick=0.05, sides="tlr", uv="norm", dens=1.5)
         for sd in (-1, 1):  # at the hips, where the long feathers are gathered: a big crescent on a leather round
             p, n = self.cr(0.50, 0.66 * sd, 0.185)
@@ -592,9 +603,9 @@ class Raven(Merchant):
         self.moon(V(c[0], 2.62, z + 0.045), V(0, 0.1, 1), 0.10, 2, b, "Ozdoby")
 
     def bird(self):
-        """A raven carved of bog oak sits on the pommel and looks ahead: the rider's hand rests on its back."""
+        """A raven carved of bog oak on a silver perch before the pommel, over the mane: ahead of every rider's belt, clear of coat skirts."""
         st, b = self.st, self.b_saddle
-        o, g = V(0, self.POMMEL[0] + self.POMMEL[1] + 0.095, -1.185), 1.12  # (behind the mane; its tail lies down the pommel, off his belt)
+        o, g = V(0, 4.88, -1.44), 0.90  # (between the belt, z -1.15, and the mane, z -1.5, in all 18 poses)
         prof = ((0.165, -0.150, 0.026, 0.010), (0.130, -0.060, 0.048, 0.024), (0.080, 0.050, 0.088, 0.070), (0.030, 0.145, 0.112, 0.102), (-0.020, 0.245, 0.104, 0.104),
                 (-0.045, 0.330, 0.078, 0.082), (-0.060, 0.395, 0.070, 0.070), (-0.085, 0.450, 0.072, 0.072), (-0.130, 0.480, 0.058, 0.054))
         prof = [tuple(g * k for k in q) for q in prof]  # z, y, half width, half height
@@ -620,8 +631,11 @@ class Raven(Merchant):
             e = o + V(sd * 0.066, 0.470, -0.110) * g
             st.solid(f"eye{sd}", [e + V(0, 0.018, 0), e + V(0, 0, 0.018), e - V(0, 0.018, 0), e - V(0, 0, 0.018), e + V(sd * 0.012, 0, 0)],
                      [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], "silver", "silver", b, "Kruk", inside=e - V(sd, 0, 0), share="bead")
-            st.tube(f"leg{sd}", [o + V(sd * 0.050, 0.10, 0.02), o + V(sd * 0.060, -0.09, 0.0)], 0.022, "silver", "beak", b, "Kruk", sides=4, cap=False,
+            st.tube(f"leg{sd}", [o + V(sd * 0.045, 0.08, 0.01), o + V(sd * 0.050, -0.10, 0.0)], 0.018, "silver", "beak", b, "Kruk", sides=4, cap=False,
                     share="leg")
+        st.tube("perch", [o + V(x, -0.115, 0) for x in (-0.12, 0.12)], 0.024, "silver", "beak", b, "Kruk", sides=5, cap=True, share="leg")
+        # its foot is deep in the mane: a coat skirt lies over the pommel itself
+        st.tube("post", [V(0, 4.42, -1.76), o + V(0, -0.115, 0)], 0.026, "silver", "beak", b, "Kruk", sides=5, cap=False, share="leg")
 
     def letters(self):
         """Behind the saddle: on the right a hard leather case with silver caps, on the left a packet of letters under a blue seal."""
@@ -733,7 +747,7 @@ def lift_feathers(clash, frames, gap=0.022, rounds=5):
 CLOSE = [("kruczy ogon", 180, 34, (0, 3.0, 1.3), 4.2),
          ("lotki z boku", 128, 20, (1.0, 2.8, 1.2), 2.8),
          ("godlo na czapraku", 180, 58, (0, 3.6, 0.8), 2.2),
-         ("kruk na leku", 52, 20, (0, 4.6, -1.15), 1.5),
+         ("kruk na leku", 52, 20, (0, 4.8, -1.35), 1.6),
          ("siodlo i ksiezyc na tybince", 76, 18, (0.3, 3.6, -0.4), 2.9),
          ("listy, lak, pioro", 250, 18, (-0.7, 3.3, 0.6), 1.9),
          ("tuba kurierska", 110, 18, (0.7, 3.3, 0.6), 1.9),
@@ -763,4 +777,4 @@ if __name__ == "__main__":
     B.NOT_WORN = (*B.NOT_WORN, "Lotki", "Ozdoby", "Kruk", "Sprzet", "Skrzydelko")
     if "--variant" in sys.argv:
         VARIANT = sys.argv[sys.argv.index("--variant") + 1]
-    run(Raven, styles, "gear_mountskin_raven", "Kruczy", "art/mounts/gear/gear_mountskin_raven.glb", "v2", **CFG)
+    run(Raven, styles, "gear_mountskin_raven", "Kruczy", "art/mounts/gear/gear_mountskin_raven.glb", "v3", **CFG)

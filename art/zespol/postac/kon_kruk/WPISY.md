@@ -1,7 +1,7 @@
 # postac.kon_kruk (Kruczy): wpięcie w grę
 
-Wersja: v2. Kosmetyk `mountskin_raven` („Kruczy”, wierzchowiec `mount_horse`, 500 Odłamków, bez zmian).
-Źródło: `tools/mountgear/kon_kruk.py --variant v2` (baza `kon_baza.py`, krój derki z `kon_kupiec.py`; obu nie zmieniano).
+Wersja: v3. Kosmetyk `mountskin_raven` („Kruczy”, wierzchowiec `mount_horse`, 500 Odłamków, bez zmian).
+Źródło: `tools/mountgear/kon_kruk.py --variant v3` (baza `kon_baza.py`, krój derki z `kon_kupiec.py`; obu nie zmieniano).
 Pliki: `/mnt/project-files/zespol/postac/R22/kon_kruk/`.
 
 ## Co importuje właściciel (Studio)
@@ -10,15 +10,18 @@ Tylko folder `do_wgrania/` (kroki w `IMPORT.txt`). Cel: `ReplicatedStorage.Asset
 ## Co robi integrator (repo)
 - `art/mounts/gear/gear_mountskin_raven.glb` jest już podmieniony na tej gałęzi.
 - Ikona: `do_wgrania/ikona_mountskin_raven.png` do arkusza sklepu, `tools/icons/import_ui.py --only kosmetyki` (potem przywrócić MAP_FRAMES).
-- Kod i dane działają bez zmian: id, cena, nazwa, kolory zostają; rząd nie świeci i nie ma cząsteczek.
-- Do decyzji (nie jest potrzebne do wgrania): barwa sierści `#24222A` daje mnożnik `#5675F9`, więc kopyta, pysk, wodze i grzywa konia wychodzą
-  granatowe. Baza `#24221E` da mnożnik `#5675B2`: spokojniejszy błękit, sierść o ton cieplejsza. Rendery pokazują stan dzisiejszy.
+- Id, cena i nazwa bez zmian; rząd nie świeci i nie ma cząsteczek.
+- Zrobione na tej gałęzi: barwa sierści w `Data/Cosmetics` `#24222A` na `#24221E` (grzywa i wodze ciemnoszare; kopyta i pysk
+  mniej granatowe, ale nadal niebieskawe: mnożnik `#5675B2` na szarej teksturze; pełna neutralność wymaga cieplejszej bazy, np. `#221C14`),
+  przeliczone `wiki/src/data` i `docs/PRZEDMIOTY.md` (przy scalaniu z inną zmianą danych: `lune run tools/wikidump.luau`).
 
 ## Wersje
 - v1a / v1b: wachlarz kruczego ogona rozłożony na boki albo złożone skrzydła wzdłuż boków. Wybrany v1a: jego pióra stoją licem do kamery
   zza pleców i wychodzą poza każdą z trzech peleryn; złożone skrzydła widać z tyłu tylko od krawędzi. Porównanie: `v1_warianty_podpisu.png`.
 - v2: pióra czarne zamiast stalowoniebieskich, srebro tylko na dutce, brzegu i końcu; kruk na łęku siedzi nad grzywą; pióra odsunięte od ud
   we wszystkich 18 pozach; półksiężyce na biodrach, drugi rząd piór na derce, listy i tuba kurierska odsłonięte.
+- v3: kruk o 20% mniejszy, na srebrnej żerdce nad grzywą, 0,25 studa dalej od jeźdźca (0 zetknięć w 18 pozach z trzema strojami); godło
+  zsunięte na brzeg czapraka, skrzydła z osobnych piór; srebro piór tylko na końcach; siodło, tybinki i paski w czarnobrązowej skórze.
 
 ## Uwagi
 - Władca Nocy i Strażnik Lasu: ich peleryny w siodle wchodzą w grzbiet samego konia, także bez rzędu.

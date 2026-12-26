@@ -32,7 +32,7 @@
     {"color":"#4A4A52","color2":"#E8E4DA","flies":false,"icon":"◆","id":"pet_cat","kind":"pet","name":{"en":"Cat","pl":"Kotek"}},
     {"color":"#5EA83A","color2":"#E8D85A","flies":false,"icon":"◆","id":"pet_frog","kind":"pet","name":{"en":"Frog","pl":"Żaba"}},
     {"color":"#B8A27A","color2":"#6E3226","icon":"»","id":"mountskin_dapple","kind":"mountskin","name":{"en":"Merchant's Pack","pl":"Kupiecki juk"}},
-    {"color":"#24222A","color2":"#C8CCD2","icon":"»","id":"mountskin_raven","kind":"mountskin","name":{"en":"Raven Black","pl":"Kruczy"}},
+    {"color":"#24221E","color2":"#C8CCD2","icon":"»","id":"mountskin_raven","kind":"mountskin","name":{"en":"Raven Black","pl":"Kruczy"}},
     {"color":"#E8E0CC","color2":"#6E1F2E","icon":"»","id":"mountskin_ivory","kind":"mountskin","name":{"en":"Ivory","pl":"Kość słoniowa"}},
     {"color":"#E8E4DA","color2":"#B0202A","icon":"»","id":"mountskin_herald","kind":"mountskin","name":{"en":"Herald's Colours","pl":"Barwy herolda"}},
     {"color":"#4A4850","color2":"#9FE0B8","icon":"◐","id":"mountskin_shade","kind":"mountskin","name":{"en":"Morvane's Shroud","pl":"Całun Morvane"}},

@@ -304,11 +304,11 @@ add("mountskin_dapple", "mountskin", 350, "»", "#B8A27A", {
 	color2 = "#6E3226",
 	skin = { colors = { base = "#B8B4AC", accent = "#E4E0D6", detail = "#5A3E24" } },
 })
-add("mountskin_raven", "mountskin", 500, "»", "#24222A", {
+add("mountskin_raven", "mountskin", 500, "»", "#24221E", {
 	weekly = true,
 	color2 = "#C8CCD2",
 	skin = {
-		colors = { base = "#24222A", accent = "#1E1E24", detail = "#2E2A30", trim = "#C8CCD2" },
+		colors = { base = "#24221E", accent = "#1E1E24", detail = "#2E2A30", trim = "#C8CCD2" },
 		materials = { accent = "SmoothPlastic" },
 	},
 })
