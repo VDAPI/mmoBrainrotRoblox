@@ -450,7 +450,7 @@ UiArt.STAND_IN = table.freeze({
 	outfit_s2_wolfnight = "outfit_hunter_wolfpelt_b",
 } :: { [string]: string })
 
--- R16-R24: the cosmetics whose effect or model was remade and whose old picture is already in an uploaded sheet.
+-- R16-R25: the cosmetics whose effect or model was remade and whose old picture is already in an uploaded sheet.
 UiArt.REDRAWN = table.freeze({
 	"levelup_embers",
 	"levelup_frost",
@@ -461,6 +461,8 @@ UiArt.REDRAWN = table.freeze({
 	"levelup_s1_hoarfrost",
 	"mountskin_dapple",
 	"mountskin_dragonslayer",
+	"mountskin_drake_obsidian",
+	"mountskin_drake_rider",
 	"mountskin_drake_storm",
 	"mountskin_gladiator",
 	"mountskin_griffin_gold",
@@ -474,6 +476,8 @@ UiArt.REDRAWN = table.freeze({
 	"mountskin_lion_war",
 	"mountskin_meadow",
 	"mountskin_raven",
+	"mountskin_s1_frost",
+	"mountskin_shade",
 	"mountskin_spring",
 	"mountskin_stag_moon",
 	"mountskin_warg_bone",
@@ -483,8 +487,10 @@ UiArt.REDRAWN = table.freeze({
 	"pet_cat",
 	"pet_dragon",
 	"pet_fox",
+	"pet_frog",
 	"pet_hound",
 	"pet_owl",
+	"pet_s1_snowfox",
 	"pet_wisp",
 	"trail_mist",
 	"trail_spark",

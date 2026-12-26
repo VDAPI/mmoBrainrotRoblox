@@ -37,6 +37,7 @@ def main():
     ap.add_argument('--names', default='dzis w grze,nowy')  # (przed_po: the rows' names)
     ap.add_argument('--px', type=int, default=330)
     ap.add_argument('--samples', type=int, default=12)
+    ap.add_argument('--yaw', type=float, default=68)  # (ikona)
     a = ap.parse_args()
     snow = a.model == 'pet_snowfox'
     tiles, labels = [], []
@@ -197,7 +198,7 @@ def main():
         load(a.glb, GAME)
         bpy.data.objects['__floor'].hide_render = True
         sc.render.film_transparent = True
-        shoot(a.out, *fit(points(), 68, 14, 0.95), 512, 512)
+        shoot(a.out, *fit(points(), a.yaw, 14, 0.95), 512, 512)
 
 
 if __name__ == '__main__':
