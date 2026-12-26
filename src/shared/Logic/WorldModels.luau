@@ -479,7 +479,8 @@ local function expand(p: Placement, gate: Place, geo: Geo): { { placement: Place
 			role = p.role,
 			at = nil,
 			ground = { samples = footprintSamples(piece), sink = item.sink or p.ground.sink },
-			pads = if isGate then p.pads else {},
+			-- (a set's pads are in its gate's frame; of a stop with one piece only in that piece's)
+			pads = if isGate or (p.gateless and #extra == 1) then p.pads else {},
 			-- (a place's dressing keeps nothing off: it stands where the generators put nothing anyway)
 			clear = if p.dresses then nil else math.ceil(reach) + 2,
 			persistent = p.persistent,

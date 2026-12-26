@@ -711,15 +711,15 @@ def horse(c, rz, coat, mane, blaze=True, look=0.0, team=False):
             for sx in (-1, 1):
                 beam('zloto', (sx * 0.95, 0.05, -0.6), (sx * 0.75, -0.2, 1.25), 0.12, 0.16)
         # blanket with gold trim
-        hull('koc', [(sx * 1.08, y, z) for sx in (-1, 1) for (y, z) in ((-0.9, 3.1), (0.6, 3.1))]
-             + [(sx * 0.55, y, 4.78) for sx in (-1, 1) for y in (-0.95, 0.65)] + [(0, -0.95, 4.82), (0, 0.65, 4.82)])
+        # (its outline runs 0.13 outside the barrel all the way from the back down to under the flank)
+        hull('koc', [(sx * x, y, z) for sx in (-1, 1) for x, z in ((1.1, 3.08), (1.13, 3.7), (1.01, 4.25), (0.7, 4.66), (0.25, 4.87)) for y in (-0.95, 0.65)])
         for sx in (-1, 1):
-            boxr('zloto', sx * 1.1 - 0.06, sx * 1.1 + 0.06, -0.92, 0.62, 3.05, 3.22) if sx > 0 else \
-                boxr('zloto', sx * 1.1 - 0.06, sx * 1.1 + 0.06, -0.92, 0.62, 3.05, 3.22)
+            boxr('zloto', sx * 1.12 - 0.06, sx * 1.12 + 0.06, -0.98, 0.68, 3.02, 3.2)
             # traces (straps) from collar back toward the wagon
             if team:      # (made fast to the swingletree before the wagon)
-                beam('skora', (sx * 0.95, -1.7, 4.0), (sx * 1.06, 1.9, 3.5), 0.1, 0.22)
-                beam('skora', (sx * 1.06, 1.85, 3.5), (sx * 0.72, 3.85, 2.98), 0.1, 0.22)
+                q = [(0.95, -1.75, 4.0), (1.17, -1.0, 3.9), (1.17, 0.7, 3.66), (1.08, 1.9, 3.5), (0.72, 3.85, 2.98)]      # (over the blanket)
+                for a, b in zip(q, q[1:]):
+                    beam('skora', (sx * a[0], a[1] - 0.03, a[2]), (sx * b[0], b[1] + 0.03, b[2]), 0.09, 0.22)
         # belly band
         hull('skora', [(sx * 1.02, y, 3.3) for sx in (-1, 1) for y in (-0.5, -0.25)] + [(0, y, 2.55) for y in (-0.5, -0.25)])
 
@@ -1023,9 +1023,11 @@ def notice_board():
     slate_roof(-4.0, 4.0, 0, 2.2, 8.7, 11.4, 3, 96, seg=2.6)
     for x in (-3.4, 3.4):
         prism('stare', [(-1.7, 9.0), (1.7, 9.0), (0, 11.2)], 0.25, mtx((x, 0, 0), (0, 0, math.pi / 2)))
-    # the wheel on the board's crest
-    cyl('belki', (0, -1.75, 9.9), 1.15, 0.3, 10, rot=(math.pi / 2, 0, 0))
-    wheel_emblem((0, -2.12, 9.9), 0.9, (0, 0, 0), depth=0.18, n=8)
+    # the wheel on the board's roof, whole: it lies on the slates at their pitch (upright, its lower half was in them)
+    t = math.atan2(2.7, 2.2)
+    on = lambda o: (0, -2.2 + 1.6 * math.cos(t) - o * math.sin(t), 8.7 + 1.6 * math.sin(t) + o * math.cos(t))
+    cyl('belki', on(0.35), 1.2, 0.5, 10, rot=(t, 0, 0))
+    wheel_emblem(on(0.95), 0.95, (t - math.pi / 2, 0, 0), depth=0.2, n=8)
     rr = random.Random(3)
     notes = [(-1.75, 7.1, 1.25, 1.5), (-0.1, 7.2, 1.1, 1.2), (1.6, 7.0, 1.3, 1.6), (-1.5, 5.1, 1.6, 1.4),
              (0.35, 5.3, 1.1, 1.6), (1.85, 4.9, 1.0, 1.1), (-0.7, 3.8, 1.2, 0.8)]

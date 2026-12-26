@@ -6,7 +6,7 @@
 return {
 	model = "world_outpost_lands_01",
 	box = { min = { -39.49, -44.26, -1.6 }, max = { 36.99, 10.79, 43.05 } },
-	tris = 18748,
+	tris = 19082,
 	colors = {
 		["kraina_las_brama_bluszcz"] = "#2F5230",
 		["kraina_las_brama_grzyb"] = "#A8472E",
@@ -102,11 +102,9 @@ return {
 		["kraina_piach_stajnia_glina2"] = "#C08A58",
 		["kraina_piach_stajnia_ochra"] = "#D0A24A",
 		["kraina_piach_stajnia_piasek"] = "#BB9A6B",
-		["kraina_piach_stajnia_piasek2"] = "#A58559",
 		["kraina_piach_tablica_glina"] = "#A5623C",
 		["kraina_piach_tablica_glina2"] = "#C08A58",
 		["kraina_piach_tablica_piasek"] = "#BB9A6B",
-		["kraina_piach_tablica_piasek2"] = "#A58559",
 		["kraina_piach_woz_piasek"] = "#BB9A6B",
 	},
 	transparent = {},
@@ -275,7 +273,7 @@ return {
 			mesh = "kraina_mroz_tablica_",
 			origin = { 12.2, -9, 0 },
 			yaw = -35,
-			size = { min = { -5.97, -2.82, -1.2 }, max = { 4.66, 3.53, 12.77 } },
+			size = { min = { -5.97, -2.82, -1.2 }, max = { 4.66, 3.53, 12.76 } },
 			collide = {} :: { any },
 			lights = {},
 		},
@@ -291,7 +289,7 @@ return {
 			mesh = "kraina_piach_brama_",
 			origin = { 0, 0, 0 },
 			yaw = 0,
-			size = { min = { -36.97, -7.34, -1.2 }, max = { 36.99, 10.61, 27.79 } },
+			size = { min = { -36.97, -7.34, -1.2 }, max = { 36.99, 10.61, 32.72 } },
 			collide = {
 				{ kind = "box", x = { 23.5, 27.9 }, y = { 3.9, 7.2 }, z = { 0, 2.3 } },
 			} :: { any },
@@ -320,7 +318,7 @@ return {
 			mesh = "kraina_piach_stajnia_",
 			origin = { -29, -9, 0 },
 			yaw = 45,
-			size = { min = { -10.28, -7.23, -1.4 }, max = { 12.48, 8.41, 15.66 } },
+			size = { min = { -10.28, -7.19, -1.4 }, max = { 12.48, 8.41, 18.8 } },
 			collide = {
 				{ kind = "cyl", c = { 12.3, -4.7 }, r = 0.3, z = { 0, 7.2 } },
 				{ kind = "cyl", c = { 12.3, 1.3 }, r = 0.3, z = { 0, 7.2 } },
@@ -332,7 +330,7 @@ return {
 			mesh = "kraina_piach_tablica_",
 			origin = { 12.2, -9, 0 },
 			yaw = -35,
-			size = { min = { -6.45, -2.81, -1.2 }, max = { 5.62, 3.98, 10.83 } },
+			size = { min = { -6.45, -2.38, -1.2 }, max = { 5.62, 3.98, 12.04 } },
 			collide = {
 				{ kind = "cyl", c = { 4.9, -0.6 }, r = 0.7, z = { 0, 2 } },
 			} :: { any },

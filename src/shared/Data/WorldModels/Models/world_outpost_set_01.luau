@@ -6,7 +6,7 @@
 return {
 	model = "world_outpost_set_01",
 	box = { min = { -40.68, -45.64, -2.6 }, max = { 36.95, 10.32, 46.6 } },
-	tris = 30146,
+	tris = 30302,
 	meshMax = 2040,
 	colors = {
 		["posterunek_brama_belki"] = "#4E3422",

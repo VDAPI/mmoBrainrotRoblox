@@ -11,7 +11,10 @@ Nazwy części, ich początki, obroty, miejsca i prześwit bramy (16 × 14) bez 
   tuż nad najwyższym gruntem pod kołami (sprawdzone na wszystkich 11 postojach). Uprząż: postronki idą do orczyka, jarzmo leży
   pod szyjami, konie stoją przywiązane do dwóch słupków.
 - **Obozowisko**: słup z latarnią stoi obok ogniska, nie przed nim.
-- 30 146 trójkątów, 126 siatek, 16 świateł (największa siatka poniżej 20 000).
+- **Druga runda krytyki:** derka konia okrywa grzbiet i boki w jednym kawałku, 0,13 na zewnątrz ciała, a postronki idą po niej. Koło na daszku tablicy leży
+  całe na łupkach; śnieg i piasek je omijają. Piasek na dachach to cienkie kliny przy kalenicy i w koszach lukarn. W Rybackiej Przystani i Osadzie
+  Młyńskiej bruk otacza ziemny nasyp (`pads` w `Data/WorldModels`).
+- 30 302 trójkąty, 126 siatek, 16 świateł (największa siatka poniżej 20 000).
 
 ### Wygląd krain (`looks` w `Data/WorldModels`)
 | kraina | wygląd | co dochodzi |
@@ -22,8 +25,8 @@ Nazwy części, ich początki, obroty, miejsca i prześwit bramy (16 × 14) bez 
 | Duskwood | `las` | mech, bluszcz, paprocie, dodatkowe latarnie |
 
 - Przemalowanie dachu, płótna itd. jest w kodzie (`looks[..].colors`) i działa bez nowego pliku. Łąki noszą zestaw podstawowy.
-- Dodatki są w drugim pliku, `world_outpost_lands_01` (`krainy.py` → `krainy.glb`): 18 748 trójkątów, 100 siatek, z czego jedna
-  kraina używa 3 690–6 176. Gra stawia tylko części `<wygląd>_<część>` swojej krainy, dokładnie na części głównej (`over`),
+- Dodatki są w drugim pliku, `world_outpost_lands_01` (`krainy.py` → `krainy.glb`): 19 082 trójkąty, 98 siatek, z czego jedna
+  kraina używa 3 974–6 176. Gra stawia tylko części `<wygląd>_<część>` swojej krainy, dokładnie na części głównej (`over`),
   więc nie ma ani siatek, ani kolizji innej krainy. Śnieg, piasek i sieci nie mają kolizji.
 - Zagłębienie poszczególnych części: `SetPiece.sink`, liczone z gruntu pod kołami i paleniskiem. Na Łąkach, w Duskwood
   i na Wybrzeżu jest też wyrównany grunt pod obozowiskiem.

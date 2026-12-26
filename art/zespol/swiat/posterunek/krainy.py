@@ -109,12 +109,15 @@ def sides_of(k):
     return k.get('sides', (-1, 1))
 
 
-def snow_roof(roof, seed, m='snieg', thick=0.5, bare=(0.15, 1.5), step=2.2, ridge=True):
-    """Snow on both slopes of a roof, a ragged lower edge over the last slates, a rounded cap along the ridge."""
+def snow_roof(roof, seed, m='snieg', thick=0.5, bare=(0.15, 1.5), step=2.2, ridge=True, gap=None):
+    """Snow on both slopes of a roof, a ragged lower edge over the last slates, a rounded cap along the ridge. `gap`: x from
+    and to left bare on the front slope (the emblem on the board's roof)."""
     T, a, k = roof
     rr = random.Random(seed)
-    for s in sides_of(k):
+    for s, part in [(s, q) for s in sides_of(k) for q in ((0, 1) if gap and s < 0 else (None,))]:
         f, L, x0, x1 = slope_of(a, s)
+        if part is not None:
+            x0, x1 = (x0, gap[0]) if part == 0 else (gap[1], x1)
         n = max(2, round((x1 - x0) / step))
         us = [x0 + 0.05 + (x1 - x0 - 0.1) * i / n for i in range(n + 1)]
         lo = [rr.uniform(*bare) if i % 2 else rr.uniform(bare[0], sum(bare) / 2) for i in range(n + 1)]
@@ -122,12 +125,13 @@ def snow_roof(roof, seed, m='snieg', thick=0.5, bare=(0.15, 1.5), step=2.2, ridg
         ht = [rr.uniform(0.8, 1.15) * thick for _ in us]
         quilt(m, f, us, lambda i: [lo[i], lo[i] + 0.4, L], lambda i, q: 0.55 + ht[i] * (0.55, 1.0, 0.8)[q], 0.45, T)
     if ridge and len(sides_of(k)) == 2 and k.get('ridge', True):
-        x0, x1, ym, _, _, zr = a[:6]
-        n = max(2, round((x1 - x0) / 2.8))
-        us = [x0 - 0.45 + (x1 - x0 + 0.9) * i / n for i in range(n + 1)]
-        w = [rr.uniform(0.85, 1.15) for _ in us]
-        quilt(m, lambda x, v, o: (x, ym + v, zr + o), us, lambda i: [-0.95 * w[i], -0.45, 0.45, 0.95 * w[i]],
-              lambda i, q: 0.45 if q in (0, 3) else 1.2 * w[i], 0.15, T)
+        ym, zr = a[2], a[5]
+        for x0, x1 in ((a[0] - 0.45, gap[0]), (gap[1], a[1] + 0.45)) if gap else ((a[0] - 0.45, a[1] + 0.45),):
+            n = max(2, round((x1 - x0) / 2.8))
+            us = [x0 + (x1 - x0) * i / n for i in range(n + 1)]
+            w = [rr.uniform(0.85, 1.15) for _ in us]
+            quilt(m, lambda x, v, o: (x, ym + v, zr + o), us, lambda i: [-0.95 * w[i], -0.45, 0.45, 0.95 * w[i]],
+                  lambda i, q: 0.45 if q in (0, 3) else 1.2 * w[i], 0.15, T)
 
 
 def patches(roof, seed, m, count, thick=0.16, size=(1.6, 3.4), low=0.6):
@@ -147,6 +151,41 @@ def patches(roof, seed, m, count, thick=0.16, size=(1.6, 3.4), low=0.6):
         c = [rr.uniform(-0.25, 0.25) for _ in us]
         quilt(m if i % 3 else B_second(m), f, us, lambda j: [d + ln * (0.5 + c[j] * 0.6 - 0.5 * e[j] - 0.04), d + ln * (0.5 + c[j] * 0.6 + 0.5 * e[j] + 0.04)],
               lambda j, q: 0.66 + thick, 0.5, T)
+
+
+def sand_roof(roofs, seed, m='piasek', ridge=2, wide=(5.0, 8.5), long=(1.9, 3.6), keep=None):
+    """Blown sand on a roof, only where the wind drops it: wedges against the ridge and in the valleys beside a dormer. Their edges
+    run out under the slates' tops (0.4 .. 0.62 over the roof), so nothing ends in a thickness. `roofs`: the main one first,
+    then its dormers; `ridge`: wedges a side; `keep`: x from and to left bare on the front."""
+    T, a, k = roofs[0]
+    rr = random.Random(seed)
+    for s in sides_of(k):
+        f, L, x0, x1 = slope_of(a, s)
+        for i in range(ridge):
+            c = x0 + (x1 - x0) * (i + rr.uniform(0.3, 0.7)) / ridge
+            w = min(rr.uniform(*wide), (x1 - x0) / ridge * 0.9) / 2
+            c = min(max(c, x0 + w + 0.3), x1 - w - 0.3)
+            if keep and s < 0:
+                c = keep[1] + w if i % 2 else keep[0] - w
+            ln = min(rr.uniform(*long), L * 0.55)
+            us = [c + w * q for q in (-1, -0.6, -0.15, 0.35, 0.7, 1)]
+            fall = [0.12] + [ln * q * rr.uniform(0.85, 1.15) for q in (0.55, 0.9, 1.0, 0.6)] + [0.12]
+            high = (0.0, 0.7, 1.0, 1.0, 0.65, 0.0)
+            quilt(m, f, us, lambda j: [L - 0.3 - fall[j], L - 0.3 - fall[j] * 0.45, L - 0.1], lambda j, q: (0.42, 0.42 + 0.5 * high[j], 0.42 + 0.72 * high[j])[q], 0.3, T)
+        for Td, ad, _ in roofs[1:]:
+            M = T.inverted() @ Td
+            tip, eave = M @ Vector((ad[1], ad[2], ad[5])), M @ Vector((ad[1], ad[2], ad[4]))
+            if (tip.y - a[2]) * s < 0:
+                continue
+
+            def g(t, v, o, side):                       # t: up the valley, v: out of it over the main roof
+                d = (eave.z + (tip.z - eave.z) * t - a[4]) / (a[5] - a[4]) * L
+                return f(tip.x + side * (ad[3] * (1 - t) + v), min(max(d, 0.1), L - 0.1), o)
+            for side in (-1, 1):
+                ts = (0.12, 0.3, 0.5, 0.72, 0.95)
+                out = [0.1, 1.3 * rr.uniform(0.8, 1.2), 1.9 * rr.uniform(0.85, 1.15), 1.7, 0.6]
+                quilt(m, lambda t, v, o: g(t, v, o, side), ts, lambda j: [-0.45, 0.35 * (j % 4 > 0), out[j] + 0.1], lambda j, q: (0.44 + 0.95 * (0, 0.7, 1, 0.9, 0.3)[j], 0.44 + 0.66 * (0, 0.7, 1, 0.9, 0.3)[j], 0.42)[q],
+                      0.3, T)
 
 
 def B_second(m):
@@ -402,7 +441,7 @@ def mroz(piece):
     roofs = ROOFS.get(piece, [])
     for i, r in enumerate(roofs):
         small = r[1][1] - r[1][0] < 9
-        snow_roof(r, 100 + i, thick=0.42 if small else 0.55, bare=(0.1, 0.9) if small else (0.2, 1.9), step=1.9 if small else 2.5)
+        snow_roof(r, 100 + i, thick=0.42 if small else 0.55, bare=(0.1, 0.9) if small else (0.2, 1.9), step=1.9 if small else 2.5, gap=(-1.45, 1.45) if piece == 'tablica' else None)
         icicles(r, 150 + i, 0.42, 1.1 if small else 1.8)
     if piece == 'brama':
         tower_roof('snieg', 11)
@@ -489,9 +528,12 @@ def mroz(piece):
 
 def piach(piece):
     roofs = ROOFS.get(piece, [])
-    for i, r in enumerate(roofs):
-        big = r[1][1] - r[1][0] > 9
-        patches(r, 200 + i, 'piasek', 5 if big else 1, low=0.45)
+    main = max(roofs, key=lambda r: r[1][1] - r[1][0], default=None)
+    if piece == 'tablica':
+        sand_roof([main], 206, ridge=2, wide=(1.9, 2.3), long=(0.8, 1.2), keep=(-1.35, 1.35))
+    elif main:
+        axis = (main[0].to_3x3() @ Vector((1, 0, 0)))
+        sand_roof([main] + [r for r in roofs if abs((r[0].to_3x3() @ Vector((1, 0, 0))).dot(axis)) < 0.5], 200)
     if piece == 'brama':
         wing_drifts('piasek', 214, 1.22)
         wing_ledges('piasek2', 213, 0.2)

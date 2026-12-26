@@ -511,7 +511,12 @@ local PLACEMENTS: { Placement } = {
 		at = { x = -534.4, z = 367.8 },
 		rot = 330.1,
 		ground = { sink = 0.09 },
-		pads = {},
+		-- (an earth bank round the wagon's paving where the ground falls away from it: `h` just under its top, 1.2)
+		pads = {
+			{ x = -2, y = -16.5, rIn = 7, rOut = 13, h = 0.95, material = "Grass", over = true },
+			{ x = -1.5, y = -7, rIn = 7.5, rOut = 13, h = 0.95, material = "Grass", over = true },
+			{ x = -1, y = 3, rIn = 7.5, rOut = 12.5, h = 0.95, material = "Grass", over = true },
+		},
 		persistent = false,
 		gateless = true,
 		pieces = { { piece = "woz", at = { 0, 0 }, yaw = 0 } },
@@ -528,7 +533,12 @@ local PLACEMENTS: { Placement } = {
 		at = { x = -2119, z = 1154.3 },
 		rot = 290,
 		ground = { sink = 0.14 },
-		pads = {},
+		-- (an earth bank round the wagon's paving where the ground falls away from it: `h` just under its top, 1.2)
+		pads = {
+			{ x = 1, y = -16.5, rIn = 7.5, rOut = 14, h = 0.95, material = "Grass", over = true },
+			{ x = 1, y = -7, rIn = 7.5, rOut = 13.5, h = 0.95, material = "Grass", over = true },
+			{ x = 0.5, y = 3, rIn = 7.5, rOut = 12.5, h = 0.95, material = "Grass", over = true },
+		},
 		persistent = false,
 		gateless = true,
 		pieces = { { piece = "woz", at = { 0, 0 }, yaw = 0 } },
