@@ -1349,6 +1349,11 @@ def witch():
             row.append(p)
         rows.append(row)
     sheet('skora', 'plotno', rows)
+    # the hide hangs down its side towards the gate too, torn: seen from there the canopy is cloth, not a bare arm on a post
+    edge = [r[0] for r in rows[1:]]
+    drops = [2.1, 3.0, 1.9, 2.6]
+    sheet('plotno', 'skora', [edge, [p + Vector((0.2, -0.5, -d * 0.55)) for p, d in zip(edge, drops)],
+                              [p + Vector((0.1 * (-1) ** k, -0.7, -d)) for k, (p, d) in enumerate(zip(edge, drops))]])
     # herbs tied in bundles to the posts
     for p in herbs:
         cyl(rr.choice(('ziolo', 'ziolo2')), (p.x, p.y, p.z - 1.2), 0.42, 1.5, 5, 0.12)
