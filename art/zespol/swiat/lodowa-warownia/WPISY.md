@@ -24,11 +24,11 @@ Modele są zarejestrowane w `tools/kit/world_models.py` (kolizje, światła, kol
 ## Pliki
 | plik | trójkąty | siatki | największa | światła | kolizje |
 |---|---|---|---|---|---|
-| `v01_gate.glb` = `world_ice_hold_gate_01` | 17 069 | 30 | 3 641 | 4 | 23 |
+| `v01_gate.glb` = `world_ice_hold_gate_01` | 18 035 | 31 | 3 673 | 4 | 23 |
 | `v01_yard.glb` = `world_ice_hold_yard_01` | 13 347 | 34 | 2 648 | 3 | 55 |
-| `v01_hall.glb` = `world_ice_hold_hall_01` | 17 994 | 33 | 2 729 | 3 | 62 |
-| `v01_keep.glb` = `world_ice_hold_keep_01` | 20 619 | 33 | 4 313 | 5 | 61 |
-Razem **69 029 trójkątów**. Wszystkie cztery mają **jeden początek (0, 0, 0)**, ten sam co twierdza-kultu: oś wjazdu, poziom
+| `v01_hall.glb` = `world_ice_hold_hall_01` | 20 990 | 34 | 2 861 | 3 | 62 |
+| `v01_keep.glb` = `world_ice_hold_keep_01` | 21 469 | 34 | 4 349 | 5 | 61 |
+Razem **73 841 trójkątów**. Wszystkie cztery mają **jeden początek (0, 0, 0)**, ten sam co twierdza-kultu: oś wjazdu, poziom
 dziedzińców; Y w górę w GLB, 1 j. = 1 stud. Plik `hall` to dziedziniec 2 razem z ruiną sali (dziedziniec 3 do y 83).
 Budowa: `/tmp/bpyenv/bin/python build.py`, potem
 `tools/kit/world_models.py --art art/zespol/swiat --glb art/zespol/swiat/do_importu world_ice_hold_{gate,yard,hall,keep}_01`

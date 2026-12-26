@@ -6,8 +6,8 @@
 return {
 	model = "world_ice_hold_keep_01",
 	box = { min = { -153.68, -0.5, -3 }, max = { 152.7, 212.71, 185.99 } },
-	tris = 20619,
-	meshMax = 4313,
+	tris = 21469,
+	meshMax = 4349,
 	colors = {
 		["warownia_belki"] = "#4B3A31",
 		["warownia_blask"] = "#6FDCFF",
@@ -36,8 +36,9 @@ return {
 		["warownia_plyta"] = "#A3A19B",
 		["warownia_plyta2"] = "#8B8C90",
 		["warownia_plyta3"] = "#5F6979",
-		["warownia_posag"] = "#A9AAA8",
-		["warownia_posag2"] = "#8C9097",
+		["warownia_posag"] = "#6B7688",
+		["warownia_posag2"] = "#434C60",
+		["warownia_posag3"] = "#A3ACB8",
 		["warownia_snieg"] = "#F0F4F9",
 		["warownia_stal2"] = "#566278",
 		["warownia_zar"] = "#C8481C",

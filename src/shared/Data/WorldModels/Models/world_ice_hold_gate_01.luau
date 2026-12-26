@@ -6,8 +6,8 @@
 return {
 	model = "world_ice_hold_gate_01",
 	box = { min = { -104.27, -228.79, -3 }, max = { 104.37, 0.5, 109.6 } },
-	tris = 17069,
-	meshMax = 3641,
+	tris = 18035,
+	meshMax = 3673,
 	colors = {
 		["warownia_belki"] = "#4B3A31",
 		["warownia_blask"] = "#6FDCFF",
@@ -33,8 +33,9 @@ return {
 		["warownia_plomien"] = "#FFD070",
 		["warownia_plyta"] = "#A3A19B",
 		["warownia_plyta2"] = "#8B8C90",
-		["warownia_posag"] = "#A9AAA8",
-		["warownia_posag2"] = "#8C9097",
+		["warownia_posag"] = "#6B7688",
+		["warownia_posag2"] = "#434C60",
+		["warownia_posag3"] = "#A3ACB8",
 		["warownia_snieg"] = "#F0F4F9",
 		["warownia_stal"] = "#8A97AB",
 		["warownia_stal2"] = "#566278",

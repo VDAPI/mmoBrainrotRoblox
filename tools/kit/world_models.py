@@ -7701,7 +7701,7 @@ def ice_hold_piece(part):
 
 
 ICE_HOLD_MATS = dict(
-    PREPARED_MATS, kam='Limestone', kam2='Limestone', kam3='Slate', cokol='Slate', plyta='Slate', plyta2='Slate', plyta3='Slate', posag='Slate', posag2='Slate',
+    PREPARED_MATS, kam='Limestone', kam2='Limestone', kam3='Slate', cokol='Slate', plyta='Slate', plyta2='Slate', plyta3='Slate', posag='Slate', posag2='Slate', posag3='Slate',
     lod='Ice', lod2='Ice', lod3='Ice', lod4='Ice', bryla='Glass', blask='Neon', blask2='Neon', snieg='Snow', snieg2='Snow',
     lupek='RoofShingles', lupek2='RoofShingles', lupek3='RoofShingles', belki='Wood', deski='WoodPlanks', drewno='Wood', stal='Metal', stal2='Metal',
     metal='Metal', zloto='Metal', granat='Fabric', granat2='Fabric', znak='Fabric', sloma='Grass', futro='Fabric', igly='Grass', mrok='SmoothPlastic',
