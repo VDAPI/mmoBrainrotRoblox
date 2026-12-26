@@ -1,6 +1,6 @@
 --!strict
 -- 2026-12-23: the walk audit of the open world's landmark models (Data/WorldModels), offline:
---   lune run tools/world_audit.luau <map> [only=<placement id part>] [at=<world x>,<world z>] [deep] [grid] [dump=<folder>]
+--   lune run tools/world_audit.luau <map> [only=<placement id part>] [at=<world x>,<world z>] [deep] [grid] [dump=<folder> [margin=<studs>]]
 -- For every placed model of a map (its lands too) it builds the ground the server writes (Logic/MapTerrain at the
 -- 4-stud cells, the models' pads and holes as World/WorldModelWriter writes them) and every solid thing (the models'
 -- collision, the generators' Builds they do not replace), lays a 1-stud grid of standing floors over the model and its
@@ -74,6 +74,7 @@ local pit: { number }? = nil
 local shift = { 0, 0 }
 local deep, grid, questsOnly = false, false, false
 local dump: string? = nil
+local margin = 0 -- `margin=<studs>`: that much more of the ground round a dumped place (a pond beside it whole in the pictures)
 local terrainDump: string? = nil
 local rooms: string? = nil
 local tunnelId: string? = nil
@@ -101,6 +102,7 @@ for _, arg in process.args do
 	end
 	grid = grid or arg == "grid"
 	dump = string.match(arg, "^dump=(.+)$") or dump
+	margin = tonumber(string.match(arg, "^margin=(%d+)$")) or margin
 	terrainDump = string.match(arg, "^terrain=(.+)$") or terrainDump
 	rooms = string.match(arg, "^rooms=(.+)$") or rooms
 end
@@ -1548,6 +1550,7 @@ local function audit(list: { any })
 	for _, e in if dump then list else {} do
 		local p = e.placement
 		local lo, hi = dumpBox(e)
+		lo, hi = { lo[1] - margin, lo[2] - margin }, { hi[1] + margin, hi[2] + margin }
 		local own = bases[p.id]
 		local bx, by = math.floor(lo[1]) - 2, math.floor(lo[2]) - 2
 		local rows, walked, wet = {}, {}, {}
