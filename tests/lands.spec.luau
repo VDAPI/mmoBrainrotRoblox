@@ -413,7 +413,7 @@ describe("Open world S4: the world's rules", function()
 			expect({ k, pl[k] ~= nil, en[k] ~= nil }).toEqual({ k, true, true })
 		end
 		local builder = fs.readFile("src/server/World/WorldBuilder.luau")
-		expect(string.find(builder, "LandWriter.writeAll(root, Steps.pause)", 1, true) ~= nil).toBe(true)
+		expect(string.find(builder, "LandWriter.write(land, root, Steps.pause)", 1, true) ~= nil).toBe(true)
 	end)
 end)
 

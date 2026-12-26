@@ -18974,3 +18974,18 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-26: potwory z daleka (Bór po nocnym oglądaniu)
 - `MonsterViewController`, `AnimationController`, `Config.MonsterLook`: prawdziwe modele potworów widać tak daleko, jak żyją; `tools/diag/ground_kinds.luau` liczy żywe potwory na łowisko i gatunek.
+
+## Zamiana fryzur pod strojami (2026-12-25)
+- `Data/HeadB.OUTFIT_STYLES` (`swap`, 18 strojów, w tym 6 kobiecych, które dopiero wejdą), `Logic/HeadPieces.wornHair` (zamiast `hidesHair`), `Util/AvatarBuild.applyProcedural`, `Data/OutfitsB` i `tools/postac/roblox_b.py` (Popielny Arcymag `hair = "all"`), `headb.spec`.
+- Pary z przymiarki K01 (`PROBA.md`) i z pomiaru siatek włosów względem strojów; fryzur nieobejrzanych w przymiarce (loki, grzywka, niska kitka, warkocze) nikt nie widział na strojach. Po dodaniu strojów K02 do `OutfitsB`: skreślić ich id z listy `pending` w `headb.spec`. Bez Studio.
+
+## Osiem kobiecych strojów (K02, 2026-12-26)
+- Żelazna Pani, Tarczowniczka Północy, Wiedźma Księżyca, Strażniczka Płomienia, Łowczyni Jelenia, Mieszczka, Dama Dworu, Pani Nocy: `Data/Cosmetics` (`BODY`, `PAIRS`), `OutfitsB`, `OutfitsK`, `OutfitDyes`, `HeadB`, teksty pl/en. W ofercie tygodnia i skrzyniach są bez osobnych wpisów.
+- `tools/postac/roblox_k.py`: pudełka wycinane przed przełożeniem na kobiece ciało (Uczeń Akademii ma swój krój), `STACKED` (welony Wyroczni na karku). `Data/OutfitsK`: 38 strojów.
+- Kafelki 8 strojów i 5 świateł na `ui_shop_12.png` (komórki 718–730, arkusz jeszcze nie wgrany): `okno/render_postaci.py` (`WOMEN`), `okno/ikony_swiatel.py`; `UiArt.STAND_IN`.
+- Paczka poza repo: `garderoba/do_importu/K02-kobiece-stroje` i `CO-WGRAC-K02.txt`. Bez Studio.
+
+## Jaskinie R10: brama wyjścia w Kurhanie (2026-12-26)
+- `art/zespol/jaskinie/kurhan` (`exitgate`): portal wyjścia w sali 1 stoi w dolmenie zamiast sam pod ścianą; warsztat malarzy znaków przesunięty obok. Krytyk wpuścił. Do importu: `CO-WGRAC-jaskinie-R10.txt` (1 paczka).
+## Tarcza i łuk od przodu (2026-12-26)
+- `Data/CharacterLife.SHIELD`, `Data/WeaponLooks.REST_POSES.bow`, `AnimationController` (druga ręka nie puszcza tarczy przy `/weaponpreview`). Sprawdzone na bryłach, bez Studio.

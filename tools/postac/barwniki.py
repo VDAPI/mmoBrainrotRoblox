@@ -100,6 +100,15 @@ OUTFITS = {
     "wladca_nocy": {"name": "Władca Nocy", "mask": 0, "calm": 0.7},
     "wedrowiec_zmierzchu": {"name": "Wędrowiec Zmierzchu", "mask": 0, "calm": 0.7},
     "gwiezdna_suknia": {"name": "Gwiezdna Suknia", "mask": 0, "calm": 0.7},
+    # K02 (2026-12-26), the women's outfits. The Shield-Maiden's and the Townswoman's second cloth (channel 1) keeps its colour
+    "zelazna_pani": {"name": "Żelazna Pani", "mask": 0, "calm": 0.7},
+    "tarczowniczka": {"name": "Tarczowniczka Północy", "mask": 0, "calm": 0.7},
+    "wiedzma_ksiezyca": {"name": "Wiedźma Księżyca", "mask": 0, "calm": 0.55},
+    "strazniczka_plomienia": {"name": "Strażniczka Płomienia", "mask": 0, "calm": 0.7},
+    "lowczyni_jelenia": {"name": "Łowczyni Jelenia", "mask": 0, "calm": 0.7},
+    "mieszczka": {"name": "Mieszczka", "mask": 0, "calm": 0.7},
+    "dama_dworu": {"name": "Dama Dworu", "mask": 0, "calm": 0.7},
+    "pani_nocy": {"name": "Pani Nocy", "mask": 0, "calm": 0.7},
 }
 ORDER = list(OUTFITS)
 
