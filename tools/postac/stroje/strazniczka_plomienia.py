@@ -11,7 +11,7 @@ Layers (one 1024 atlas):
   L1_Spodnie   wool hose
   L2_Suknia    the cream gown's bodice and collar, tight rust undersleeves, wide pleated sleeves
   L3_Spodnica  the pleated skirt (a half for each leg, closed behind), the front panel between them
-  L4_Plaszcz   the mantle (bones Cape1..Cape3, in the game all on UpperTorso)
+  L4_Plaszcz   the mantle (R15 bones only: torso, under the hips the thighs, as the back of the skirt)
   L5_Pas       the tablet-woven belt with its flame buckle and hanging end, the censer, the coal tongs, the candle case, the
                prayer string
   L5_Napiersnik the bronze gorget with its uneven rays
@@ -23,10 +23,12 @@ Versions:
   v1a  the free mantle: one fall from shoulder to ground, a round hem, the flames upright like a crown of the shoulders
   v1b  the belted mantle: the woven belt draws it in at the waist, its hem cut in uneven tongues, the flames swept out and back
   v2   the chosen one developed (WPISY.md)
-  v3   (default) calmer bronze, forged shoulder flames, hems clear of the boots in the run, a slimmer belt over ribs that run
+  v3   calmer bronze, forged shoulder flames, hems clear of the boots in the run, a slimmer belt over ribs that run
        together at the waist, an embroidered strip down the front, tongs with a coal instead of the fire steel, no nape chain
+  v4   (default) the mantle moves with the game's bones only, four or five soft waves at its hem, lighter roots of the shoulder flames,
+       a front panel whose embroidery keeps its shape in the run, smoother bowl feet and diadem
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/strazniczka_plomienia.py --templates DIR --out DIR --variant v3
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/strazniczka_plomienia.py --templates DIR --out DIR --variant v4
      [--shots front,back,...] [--cam] [--fast] [--no-render] [--hair hair_k_crown]     (GLOWA_LIB = where scipy is)
 """
 
@@ -66,7 +68,7 @@ from gwiezdna_suknia_kit import stud, tube  # noqa: E402
 from uczen_akademii import G, K, Piece, X, Y, Z, interp, lerp, ss, torso_w  # noqa: E402
 
 ATLAS = K.ATLAS
-VARIANT = "v3"
+VARIANT = "v4"
 POSES = ("rest", "walk", "run", "run2")
 LEGS = S.LEGS
 
@@ -162,11 +164,79 @@ def skirt_pt(u, z, sx, out=0.0):
     return Vector((sx * waist_gap(x, y, z, 0.724 + out), y + 0.012, z))
 
 
+# The cloth behind has only the bones of the body. What its weights and its fall have to be so that no boot comes out through it
+# in the walk and both halves of the run was searched for (boots, legs and skirt against the mantle; the hem never in the ground,
+# no harder step along it and no sharper bend down it than needed).
+MID = 0.635  # half the breadth over which it goes over from one leg to the other
+BACK_Z = [-2.10, -1.50, -1.00, -0.60, -0.20, 0.14]
+BACK_LEG = [0.582, 0.783, 1.0, 1.0, 0.603, 0.0]  # how much of it goes with the legs; the hem lags
+BACK_SHIN = [1.0, 1.0, 0.429, 0.062, 0.062, 0.062]  # and how much of that with the shins: they swing far back and hardly forward
+FALL_Z = [-2.10, -1.50, -1.00, -0.60, -0.10]
+FALL = {"mantle": ([-0.46, 0.106, 0.228, 0.06, 0.0], 0.539), "skirt": ([0.33, 0.19, 0.115, 0.02, 0.0], 0.76)}  # how far it falls behind; its hem's lift
+FALL_MID = [0.0, 0.25, 0.55, 0.95]  # from the middle seam (0) to the front edge (1): how far it swells there at three heights, the hem's own lift
+SWELL_Z = [-1.95, -1.35, -0.85, -0.30]
+SWELL = [[-0.049, -0.073, -0.072, -0.063], [0.240, -0.063, -0.053, -0.064], [0.232, 0.046, 0.005, -0.081], [0.0, 0.0, 0.0, 0.0]]
+HEM_UP = [0.163, 0.040, 0.004, 0.041]
+
+
+def back_w(p):
+    """The cloth behind, the mantle and the skirt under it alike: the torso to the hips, under them the legs, across the middle
+    one after the other."""
+    up = ss(0.32, 0.64, p.z)
+    leg = (1 - up) * interp(p.z, BACK_Z, BACK_LEG)
+    shin, left = interp(p.z, BACK_Z, BACK_SHIN), ss(-MID, MID, p.x)
+    w = {"UpperTorso": up, "LowerTorso": 1 - up - leg}
+    for side, k in (("Left", left), ("Right", 1 - left)):
+        w[side + "UpperLeg"], w[side + "LowerLeg"] = leg * k * (1 - shin), leg * k * shin
+    return {b: v for b, v in w.items() if v > 1e-4}
+
+
+def fall(rows, kind):
+    """The cloth behind let out where a boot kicks and its hem taken up, nothing in front."""
+    out, lift = FALL[kind]
+    for row in rows:
+        for i, q in enumerate(row):
+            e = i / (len(row) - 1)
+            e = abs(2 * e - 1) if kind == "mantle" else 1 - e
+            t = math.degrees(math.atan2(q.y, abs(q.x)))
+            z = q.z
+            if z < -0.2:
+                q.z = -0.2 + (z + 0.2) * (1 - lift / 1.9 * ss(0.0 if kind == "mantle" else -70.0, 40.0, t))
+            q.y += interp(z, FALL_Z, out) * ss(0.0, 50.0, t) + interp(q.z, SWELL_Z, [interp(e, FALL_MID, k) for k in SWELL]) * ss(0.0, 30.0, t)
+            if kind == "mantle":
+                q.z += interp(e, FALL_MID, HEM_UP) * ss(-0.6, -1.9, q.z)
+
+
 def skirt_w(p):
-    """In front with its own leg; behind, under the mantle, more and more on the mantle's bones: closed at the middle seam."""
+    """In front with its own leg; behind, under the mantle, as the mantle: closed at the middle seam."""
     side = "Left" if p.x > 0 else "Right"
     t = math.degrees(math.atan2(p.y, abs(p.x)))
-    return blend(S.leg_w(p, side), S.cape_mix(p.z), 0.55 * ss(-45.0, 40.0, t) + 0.45 * ss(40.0, 82.0, t))
+    return blend(S.leg_w(p, side), back_w(p), ss(-60.0, 15.0, t))
+
+
+PANEL_MID = 0.32  # half the breadth over which the front panel goes over from thigh to thigh (the night gown's: 0.19)
+
+
+def apron_w(p, hang):
+    """S.apron_w, its middle not torn apart by the stride: the embroidery there smeared."""
+    up = ss(0.32, 0.64, p.z)
+    k = (1 - up) * ss(0.14, -0.40, p.z) * 0.99 * (1 - hang * ss(0.05, -0.40, p.z))
+    left = ss(-PANEL_MID, PANEL_MID, p.x)
+    return {b: v for b, v in {"UpperTorso": up, "LowerTorso": 1 - up - k, "LeftUpperLeg": k * left, "RightUpperLeg": k * (1 - left)}.items() if v > 1e-4}
+
+
+S.apron_w = apron_w
+
+
+def even_uv(p, frames):
+    """Lays every row of a cloth out by the mean of its length at rest and in motion: what is painted keeps its shape."""
+    ln = np.zeros((len(p.rows), len(p.rows[0]) - 1))
+    for _, mats in frames:
+        P_ = np.array([[tuple(K.deform(q, p.weights(q), mats)) for q in row] for row in p.rows])
+        ln += np.linalg.norm(np.diff(P_, axis=1), axis=-1)
+    for j, n in enumerate(p.row_len):
+        c = np.concatenate([[0.0], np.cumsum(ln[j])])
+        p.row_cum[j] = [float(v) for v in c / c[-1] * n]
 
 
 def hem_z(u):
@@ -192,6 +262,7 @@ def skirt():
                 f2.append(skirt_fold(u, z, sx) * ss(0.46, 0.0, z))
             rows.append(row)
             F.append(f2)
+        fall(rows, "skirt")
         pcs.append(Piece("skirt_" + side, L, "linen", "skirt_" + side, skirt_w, rows=rows, closed=False, fold=F, inside=Vector((0, 0, -0.5)),
                          double={"thick": 0.024, "style": "skirt_in", "slot": "linen", "density": 0.35}))
     rows, F, C = [], [], 17
@@ -261,24 +332,21 @@ def m_fold(u, z):
     w = u + 0.020 * math.sin(u * 11.0 + 0.7)
     ph = 2 * math.pi * 7.0 * w + 0.35 * math.sin(z * 1.2 + u * 4) * ss(0.6, -0.8, z)
     f = math.cos(ph)
-    return 0.86 * math.copysign(abs(f) ** 0.8, f) + 0.14 * math.cos(0.5 * ph + 0.4)
+    f = 0.86 * math.copysign(abs(f) ** 0.8, f) + 0.14 * math.cos(0.5 * ph + 0.4)
+    k = ss(-0.75, -1.65, z)  # seven pleats run together into four and a half soft waves at the hem
+    return lerp(f, math.cos(2 * math.pi * 4.5 * (u - 0.5) + 0.25 * math.sin(u * 9.0)), k)
 
 
 def mantle_pt(u, z, out=0.0):
     a, b, t0 = m_at(z)
     t = lerp(t0, 180.0 - t0, u)
-    k = interp(z, [-1.9, -1.0, 0.0, 0.5, 1.2, 1.6, 1.85], [0.060, 0.074, 0.076, 0.052, 0.046, 0.040, 0.030]) * m_fold(u, z)  # the pleats die away: the hem is one wave
+    k = interp(z, [-1.9, -1.0, 0.0, 0.5, 1.2, 1.6, 1.85], [0.105, 0.092, 0.076, 0.052, 0.046, 0.040, 0.030]) * m_fold(u, z)
     k *= 1 - 0.40 * ss(-1.25, -0.80, z) * ss(0.2, -0.3, z) * ss(30.0, 70.0, t if t < 90 else 180 - t)
-    k += 0.070 * math.cos(2 * math.pi * 1.5 * (u - 0.5)) * ss(-0.8, -2.0, z) + 0.020 * math.sin(z * 3.6 + u * 6.0) * ss(-0.2, -1.0, z)
+    k += 0.020 * math.sin(z * 3.6 + u * 6.0) * ss(-0.2, -1.0, z)
     near = 0.30 * ss(0.58, 0.96, abs(2 * u - 1)) * ss(0.0, -0.7, z)  # its front edges keep close to the skirt
     a, b = lerp(a, interp(z, SZ, SA), near), lerp(b, interp(z, SZ, SB), near)
     x, y = G.se(math.radians(t), a + k + out, b + k + out, 2.15)
     return Vector((room_for_hand(x, y, z, 0.746 + 0.6 * out), y, z))
-
-
-def mantle_w(p):
-    t = math.degrees(math.atan2(p.y, abs(p.x)))
-    return blend(S.cape_mix(p.z), {"LowerTorso": 1.0}, 0.12 * ss(80.0, 22.0, t) * ss(0.1, -0.9, p.z))
 
 
 M_LOW = (0.0, 0.05, 0.13, 0.23, 0.34, 0.46, 0.58, 0.70, 0.82, 0.92, 1.0)  # hem .. z 0.48
@@ -294,12 +362,13 @@ def mantle():
             z = lerp(m_hem(u), 0.48, v) if part == 0 else lerp(0.48, m_top(u), v)
             q = mantle_pt(u, z)
             if part == 0 and v == 0.0:
-                q.z += 0.010 * m_fold(u, z) + 0.030 * math.cos(2 * math.pi * 1.5 * (u - 0.5))
+                q.z += 0.016 * m_fold(u, z)
             row.append(q)
             f2.append(m_fold(u, z))
         rows.append(row)
         F.append(f2)
-    return Piece("mantle", "L4_Plaszcz", "linen", "mantle", mantle_w, rows=rows, closed=False, fold=F, inside=Vector((0, -0.4, 0.0)),
+    fall(rows, "mantle")
+    return Piece("mantle", "L4_Plaszcz", "linen", "mantle", back_w, rows=rows, closed=False, fold=F, inside=Vector((0, -0.4, 0.0)),
                  double={"thick": 0.026, "style": "mantle_in", "slot": "silk", "density": 0.40})
 
 
@@ -447,7 +516,11 @@ def belt(panel):
     pw = Q.surf_weights(panel)
     path = [on_panel(pw, -0.015 + 0.030 * math.sin(3.0 * s), lerp(0.27, -0.80, s), 0.040 if s > 0.1 else 0.075) for s in (0.0, 0.14, 0.32, 0.5, 0.68, 0.84, 1.0)][::-1]
     bw = torso_w
-    rows = [[q + X * (0.112 * e) - Y * (0.010 * (1 - e * e)) for e in (-1.0, 0.0, 1.0)] for q in path]
+    rows = []
+    for q in path:  # it lies on the panel's folds across its whole breadth: stretched flat over them it sank in on one side in the run
+        off = on_panel(pw, q.x, q.z, 0.0).y - q.y
+        row = [on_panel(pw, q.x + 0.112 * e, q.z, off + 0.010 * (1 - e * e)) for e in (-1.0, -0.5, 0.0, 0.5, 1.0)]
+        rows.append(row)
     pcs.append(Piece("belt_end", L, "linen", "belt_end", lambda q: blend(pw(q), bw(q), ss(0.0, 0.28, q.z)), rows=rows, closed=False, inside=Vector((0, 0.2, -0.3)),
                      double={"thick": 0.020, "rim_only": True, "style": "belt_end"}))
     for k in range(5):  # a fringe of knotted cords
@@ -705,17 +778,11 @@ def outfit(body):
             sd, sx = p.name.split("_")[-1], 1.0 if p.name.endswith("Left") else -1.0
             fit(p, (sd + "Foot", sd + "LowerLeg"), lambda q, sx=sx: Vector((q.x - sx * 0.34, q.y, 0)).normalized(), 0.10, 0.008)
     S.fit_panel(body, al["panel"], al)
+    S.off_legs(body, al["panel"], [p for p in boots if p.name.startswith(("boot_shaft", "boot_cuff"))], POSES, 0.034)
     mn = mantle()
-    frames, shoes = K.pose_frames(body, (), POSES), [p for p in boots if p.name.startswith("boot")]
-
     def back(q):
         return Vector((q.x * 0.3, 1, 0)).normalized()
     fit(mn, ("LowerTorso",) + LEGS + ("LeftFoot", "RightFoot"), back, 0.32, 0.001)
-    halves = [al["skirt_Left"], al["skirt_Right"]]
-    for p in halves:
-        print(f"  {p.name} off the boots:", clear_of(p, frames, shoes, 0.055, rad))
-    print("  mantle off the boots:", clear_of(mn, frames, shoes, 0.085, back))
-    print("  mantle off the skirt:", clear_of(mn, frames, halves, 0.034, back, 0.35))
     pcs = base + bod + sk + [mn] + belt(al["panel"]) + tools() + gorget() + bowls() + boots + diadem()
     for p in pcs:
         p.measure()
@@ -857,9 +924,6 @@ def build(variant, templates, out, a):
     lclib.clear()
     os.makedirs(out, exist_ok=True)
     body = cialo_b.build(templates)
-    ZK.add_cape_bones(body, S.CAPE_CHAIN)
-    ZK.CAPE_SWING.clear()
-    ZK.CAPE_SWING.update(S.CAPE_SWING)
     K.set_pose = S.set_pose
     pcs = outfit(body)
     K.CFG.update({"bg": "#4A2A22", "shadow_prefixes": ("chain_", "hook"), "shadow_rims": (), "receivers": ("L2_Suknia", "L3_Spodnica", "L4_Plaszcz"),
@@ -868,6 +932,9 @@ def build(variant, templates, out, a):
     for p in pcs:
         if p.name in ("mantle", "skirt_Left", "skirt_Right"):
             N.widen(p, 0.90)
+    for p in pcs:
+        if p.name in ("panel", "belt_end"):
+            even_uv(p, K.pose_frames(body, (), POSES))
     N.SEWN.update({p.name: p for p in pcs if p.kind == "grid"})
     for p in pcs:
         p.dens = sty[p.style].get("density", 1.0)
@@ -956,6 +1023,7 @@ def build(variant, templates, out, a):
             K.player_render(body, out, f"{variant}_kamera_gracza.png", 165.0, "kamera gracza")
         return
     clip_k = K.check_clipping(body, objs, POSES)
+    cuts_k = check_layers(body, objs)
     rects = {r_ for p in pcs for r_ in (p.rect, p.rect_in if p.double else None) if r_ is not None}
 
     def by(c):
@@ -966,12 +1034,14 @@ def build(variant, templates, out, a):
             "trojkaty_warstwy": tris, "trojkaty_razem": total, "limity": {"stroj": 11700, "warstwa": 4000}, "w_limicie": total <= 11700 and max(tris.values()) <= 4000,
             "warstwy": LAYER_NAMES, "sztywne": ["L5_Czary", "L7_Diadem"], "materialy": M.MATERIALS,
             "akcesoria": ["kadzielnica na lancuchu", "szczypce z weglem", "futeral z trzema swiecami", "sznur modlitewny", "klamra-plomien", "rekawica do wegli", "bransoleta", "diadem"],
-            "neon": "brak", "pointlight": "brak", "kosci_plaszcza": [b[0] for b in S.CAPE_CHAIN], "wychylenia_plaszcza_stopnie": {k: S.CAPE_SWING[k] for k in ("rest", "walk", "run")},
+            "neon": "brak", "pointlight": "brak", "kosci_plaszcza": "tylko R15 (bez Cape): UpperTorso, LowerTorso, uda, podudzia",
             "tekstury": {"atlas": 1024, "normal": 1024, "mr": 512, "maska": 1024, "wykorzystanie_atlasu": round(sum(r_[2] * r_[3] for r_ in rects) / float(ATLAS * ATLAS), 3)},
             "gestosc_px_na_stud": round(density, 1), "szerokosci_studs_k3": K.silhouette_widths(objs),
             "przebicia": {"metoda": "wierzcholki stroju w ciele glebiej niz 0.012; spoczynek, chod, dwa kroki biegu", "cialo_b": by(clip), "cialo_k3": by(clip_k),
                           "elementy_b": mannish(clip), "elementy_k3": mannish(clip_k)},
-            "warstwa_w_warstwe": {"metoda": "pary przecinajacych sie trojkatow roznych czesci (bez zszytych i przypietych), cialo B", "pary": cuts}}, fh, ensure_ascii=False, indent=2)
+            "warstwa_w_warstwe": {"metoda": "pary przecinajacych sie trojkatow roznych czesci (bez zszytych i przypietych)", "pary": cuts, "pary_k3": cuts_k},
+            "but_przez_tkanine": {n: {f"{b}:{pose}": sum(v for k, v in c.items() if k.startswith(pose + ":") and "boot" in k and cloth in k) for b, cloth in (("plaszcz", "mantle"), ("spodnica", "skirt"), ("panel", "panel"))
+                                      for pose in POSES} for n, c in (("cialo_b", cuts), ("cialo_k3", cuts_k))}}, fh, ensure_ascii=False, indent=2)
     if a.no_render:
         return
     K.shoot = S.shoot_train

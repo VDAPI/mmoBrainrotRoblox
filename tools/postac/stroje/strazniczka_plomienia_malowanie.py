@@ -16,7 +16,7 @@ import wedrowiec as W
 from gwiezdna_suknia_kit import mix, noise
 from uczen_akademii import G, K, P
 
-VARIANT = "v3"
+VARIANT = "v4"
 override = None  # the dye mask: the mantle painted in a plain grey
 
 # --- palette: a fire's colours on the cloth, cream wool, bronze --------------------------------------------------
@@ -271,12 +271,12 @@ def lay_rays(cv):
 
 
 def lay_flame_metal(marks=True):
-    """A forged tongue: dark at its root (two tones under v2), bright at the tip; a ridge rubbed bright down each face with its
+    """A forged tongue: brown at its root, dark only where the bowl's rim cuts it, bright at the tip; a ridge rubbed bright down each face with its
     flanks a tone apart, thin light edges, a few broad flats of the hammer (marks: on the shoulders' great flames)."""
     def f(cv):
         v = np.clip(cv.V, 0, 1)
         n = noise(cv, 0.05, 4)
-        root = [(0.0, "#38211A"), (0.14, "#5A3520"), (0.36, "#8C552C")] if marks else [(0.0, "#6E4526"), (0.3, "#9A6636")]
+        root = [(0.0, "#3E251B"), (0.09, "#4E2F20"), (0.14, "#85532E"), (0.36, "#AB6C39")] if marks else [(0.0, "#6E4526"), (0.3, "#9A6636")]
         cv.img = ramp(root + [(0.56, "#CB8946"), (0.78, "#F0B76E"), (1.0, "#FFE4B0")], v + 0.02 * n)
         x = (cv.U * 2) % 1.0  # 0 and 1 its edges, 0.5 the ridge
         r = np.abs(x - 0.5) * 2
@@ -298,6 +298,14 @@ def lay_flame_metal(marks=True):
         mix(cv, np.exp(-(r / 0.09) ** 2) * (0.22 + 0.55 * v), "#F6D59A", False)
         mix(cv, np.exp(-((1 - r) / 0.07) ** 2) * (0.10 + 0.35 * v), "#E8BC7C", False)
         cv.hgt = cv.hgt + 0.22 * np.exp(-(r / 0.10) ** 2)
+    return f
+
+
+def lay_soft(k, below=1.1):
+    """The relief under the height `below` weakened k times: the foot of a bowl read as crumpled foil."""
+    def f(cv):
+        m = np.clip((below - cv.V) / 0.03, 0, 1)
+        cv.hgt = cv.hgt * (1 - (1 - k) * m)
     return f
 
 
@@ -391,6 +399,7 @@ def lerp(q, t):
     return q[0] + (q[1] - q[0]) * t
 
 
+PANEL_FLAMES = hem_flames(37, 7, 0.205, (0.040, 0.062), (0.12, 0.28), 0.86)  # small: a tall one smeared over the stride's folds
 MANTLE_FLAMES = hem_flames(7, 13, 0.16, (0.085, 0.165), (0.30, 1.00))
 
 
@@ -421,8 +430,8 @@ def styles():
     st["skirt_in"] = dict(crm, col="#A8977C", layers=[W.lay_road_dust(0.5, 0.35, 49, SOOT), cap])
     st["panel"] = dict(crm, fold_amount=0.32, ridge=0.4, density=1.15, layers=[
         U.lay_linen_folds(0.18, 0.08), U.lay_creases(6, 0.3, 53, 0.10), lay_singe(0.20, 0.45, 27),
-        lay_flame_work([(-0.62, 0.20, 0.060, 0.34, 0.22), (-0.33, 0.20, 0.085, 0.62, -0.16), (0.02, 0.20, 0.105, 0.90, 0.12), (0.36, 0.20, 0.080, 0.54, 0.24), (0.66, 0.20, 0.060, 0.30, -0.2)], RUST, CREAM_D, AMBER, 0.018, 0.7),
-        lay_sparks(16, 23, 0.75, (RUST, AMBER), size=(0.018, 0.030)), lay_woven(0.030, 0.135, CARMINE, AMBER, BRONZE_L, 0.150, 12), cap])
+        lay_flame_work(PANEL_FLAMES, RUST, CREAM_D, AMBER, 0.015, 0.7),
+        lay_sparks(9, 23, 0.40, (RUST, AMBER), size=(0.014, 0.022)), lay_woven(0.030, 0.135, CARMINE, AMBER, BRONZE_L, 0.150, 12), cap])
     st["panel_in"] = dict(crm, col="#A8977C", layers=[])
     st["bell"] = dict(crm, fold_amount=0.32, ridge=0.35, density=0.95, layers=[
         S.lay_nap(0.03, 21), U.lay_linen_folds(0.12, 0.06), lay_singe(0.16, 0.30, 33), lay_flame_work(hem_flames(41, 9, 0.215, (0.045, 0.07), (0.12, 0.28)), RUST, CREAM_D, AMBER, 0.016, 0.7),
@@ -435,7 +444,7 @@ def styles():
     st["trousers_seat"] = dict(hose, density=0.30, layers=[U.lay_linen_folds(0.16, 0.08)])
     #  the belt
     st["belt"] = dict(wool, col="#7E2A22", density=1.25, layers=[lay_belt, cap])
-    st["belt_end"] = dict(wool, col=CARMINE, density=1.5, layers=[lay_flame_work([(0.0, 0.06 + 0.255 * i, 0.055, 0.225, 0.2 if i % 2 else -0.2) for i in range(4)], AMBER, "#3A0E12", EMBER, 0.013, 0.7),
+    st["belt_end"] = dict(wool, col=CARMINE, density=1.5, layers=[lay_flame_work([(0.0, 0.05 + 0.170 * i, 0.044, 0.140, 0.2 if i % 2 else -0.2) for i in range(6)], AMBER, "#3A0E12", EMBER, 0.013, 0.7),
                                                                  lay_woven(0.0, 0.026, RUST, EMBER, BRONZE_L, 0.04, 3, edge=True), cap])
     st["fringe"] = dict(col=AMBER, weave=0.0, mottle=0.10, density=1.2, layers=[lambda cv: cv.mul(0.72 + 0.35 * np.sin(cv.V * 40 + cv.U * 6) * 0.5 + 0.35 * (cv.V > 0.2))])
     #  bronze
@@ -443,9 +452,9 @@ def styles():
     st["gorget"] = dict(col="#96653B", weave=0.0, mottle=0.03, relief=0.2, edge_light=0.0, density=1.35, layers=[lay_hammered(0.070, 0.06), lay_rays])
     st["flame"] = dict(br, col="#B97F4C", density=1.6, layers=[lay_flame_metal()])
     st["flame_small"] = dict(br, col="#B97F4C", density=1.6, layers=[lay_flame_metal(False)])
-    st["bowl"] = dict(br, density=1.35, layers=[lay_hammered(0.050, 0.18, 8), lay_bowl])
+    st["bowl"] = dict(br, density=1.35, layers=[lay_hammered(0.050, 0.18, 8), lay_bowl, lay_soft(0.5, 0.34)])
     st["plate"] = dict(br, density=1.5, layers=[lay_hammered(0.040, 0.20, 9)])
-    st["diadem"] = dict(br, col="#A87848", density=1.8, layers=[lay_hammered(0.030, 0.14, 12), lambda cv: cv.mul(1 - 0.42 * np.exp(-((np.abs(cv.V - 0.5) - 0.30) / 0.05) ** 2))])
+    st["diadem"] = dict(br, col="#A87848", density=1.8, layers=[lay_hammered(0.030, 0.14, 12), lambda cv: cv.mul(1 - 0.42 * np.exp(-((np.abs(cv.V - 0.5) - 0.30) / 0.05) ** 2)), lay_soft(0.5)])
     st["bracelet"] = dict(br, density=1.3, layers=[lay_hammered(0.035, 0.18, 13), lambda cv: cv.mul(1 - 0.45 * np.exp(-((np.abs(cv.V - 0.5) - 0.24) / 0.04) ** 2))])
     st["censer"] = dict(br, col="#A27145", density=1.6, layers=[lay_hammered(0.035, 0.14, 14), lay_censer])
     st["chainlinks"] = dict(br, col=BRONZE_L, layers=[U.engrave_links()])
