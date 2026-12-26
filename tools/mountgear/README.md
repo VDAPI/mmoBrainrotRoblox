@@ -358,6 +358,12 @@ The facts of the animal are in the head of `smok_baza.py`; bows, seat rim, stirr
  17. Things that stand beside the croup: a knee at |x| 1.74, y 2.55, z 1.20, leaning out by 0.40, clears all three capes in every pose. Stand them on the spine
      (`point_bind(V(CX, 3.4, 1.1), self.back, 60)`): the haunch swings by 39 degrees in the trot; only the foot goes with it, the arm gives (`give`).
      Taken: the bank of cloud with scrolls, the bolt, lightning rods of brass, glass and copper, the torn cloth, the bows wound with copper.
+ 18. `smok_szron.py`: one closed cloth over croup and tail (`drape`): it lies on the hull of `tl` up to 80 degrees (56 on the tail), then falls plumb to a hem of its own (`WIDE`, `HEM` by s) taken
+     from the mean of both sides, because the drake stands in a stride. 0 body-through in every pose with `LEG` 0.8 of the haunch's swing at the hem. Behind the haunches keep it a wide cone
+     (`WIDE` 1.17 at s 1.35): drawn in to the tail it folds into itself. What hangs on it (crust, icicles) goes with it after the fit (`follow`, uses `start` from `fit`).
+     The export is one-sided: free-hanging cloth needs an inner side of its own (`inner`), the boards alone will not show that it is missing if `two_sided` is set.
+ 19. At 35 studs that is the clearest shape a drake can wear: a dark kite with a pale rim 0.32 high, seen under all three capes. Clear ice beside the blue hide needs a dark core and pale edges;
+     mid-blue ice is lost on it. Taken: frozen caparison with crust and icicles, frost ferns, the wave of ice blades over poll and nape, the fur edge behind the cantle.
 
 ### Stag sets (base `jelen_baza.py`, boards `lew_board.py`, first set `jelen_ksiezyc.py`)
 

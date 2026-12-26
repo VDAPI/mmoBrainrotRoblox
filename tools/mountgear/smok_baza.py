@@ -365,6 +365,7 @@ FIRM = ("cantle", "pommel", "torc", "blade", "socket")
 
 def fit(h, baked, frames, not_worn, rounds=6):
     """Lifts the gear off the hide in every pose, then finishes the girth."""
+    h.start = baked.rest.copy()  # (what hangs on another piece finds its place by it: smok_szron `follow`)
     F = [f for _, f in frames]
     cl = L.Clash(h.st.m, baked, h.coat | h.clump, not_worn + SOFT)
     # (the bows of the saddle and what hangs clear keep their drawn shape: the spikes beside them are the drake's own)
