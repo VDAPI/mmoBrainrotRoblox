@@ -5,9 +5,9 @@
 
 return {
 	model = "world_crow_field_grain_01",
-	box = { min = { -103.73, -115.27, -2.1 }, max = { 137.21, 106.1, 11.54 } },
-	tris = 4985,
-	meshMax = 1230,
+	box = { min = { -101.94, -112.11, -2.39 }, max = { 135.78, 106.27, 11.55 } },
+	tris = 4939,
+	meshMax = 1208,
 	colors = {
 		["lany_gleba"] = "#5A4D40",
 		["lany_gleba3"] = "#665645",

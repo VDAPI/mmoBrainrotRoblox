@@ -76,13 +76,14 @@ MILL, MILLZ = (-3.0, -67.0), 11.0
 BARN, BARNZ = (-13.0, 63.0), 8.0
 GIANT, GIANTZ = (95.0, -64.0), 8.0
 LANE = [(-122, -1.5), (-97, -1.5), (-72, -0.5), (-50, 1)]
-WALL, BANK = 'w', 'b'
+WALL = 'w'
+ROAD = [(-135, -160), (-126, -102), (-108, 24), (-81, 160)]      # the map's own road past the lane's mouth (millvale road 12)
 # plateaus: level, corners counter-clockwise, per edge (from corner i to i + 1): how it falls
 PLATEAUS = [
     (7.0, [(-97, -15), (-104, -40), (-102, -78), (-88, -102), (-40, -112), (8, -104), (24, -84), (27, -64), (19, -49), (4, -40), (-11, -34.5), (-26, -31.5), (-40, -28.5), (-50, -22.5), (-57, -15.5)],
      [22, 26, 26, 24, 24, 20, 13, 11, 9, WALL, WALL, WALL, WALL, WALL, WALL]),
     (MILLZ, [(-22, -62), (-20, -80), (-4, -88), (13, -80), (15, -62), (6, -50), (-12, -49)], [9, 9, 9, 9, 8, 6, 6]),
-    (8.0, [(-97, 12), (-58, 13), (-51, 22), (-42, 31), (-28, 35), (-13, 35.5), (1, 37), (11, 46), (14, 62), (8, 86), (-12, 102), (-52, 110), (-90, 100), (-105, 68), (-104, 36)],
+    (8.0, [(-97, 12), (-58, 13), (-51, 22), (-42, 31), (-28, 35), (-13, 35.5), (1, 37), (11, 46), (14, 62), (8, 86), (-12, 102), (-52, 110), (-86, 100), (-96, 68), (-100, 36)],
      [WALL, WALL, WALL, WALL, WALL, WALL, WALL, 12, 13, 20, 24, 24, 26, 26, 22]),
     # the rampart round the Elite's ring
     (8.0, [(37, -73), (43, -98), (72, -110), (110, -96), (126, -66), (118, -32), (90, -30), (88.5, -46), (85.5, -61), (76, -73.5), (64, -80), (50, -79)],
@@ -115,7 +116,12 @@ def rim_at(x, y):
     """0 in the middle of the place, 1 at its ragged outline."""
     a = math.atan2((y + 2) / 112.0, (x - 14) / 124.0)
     q = 1 + 0.035 * math.sin(3 * a + 1) + 0.03 * math.sin(7 * a) + 0.02 * math.sin(13 * a + 2)
-    return (abs((x - 14) / 124.0) ** 3 + abs((y + 2) / 112.0) ** 3) ** (1 / 3) / q
+    r = (abs((x - 14) / 124.0) ** 3 + abs((y + 2) / 112.0) ** 3) ** (1 / 3) / q
+    return max(r, 1.13 - road_d(x, y) / 40)
+
+
+def road_d(x, y):
+    return min(seg_dt(x, y, a, b)[0] for a, b in zip(ROAD, ROAD[1:]))
 
 
 def ramp_near(x, y):
@@ -140,6 +146,7 @@ def gz(x, y, terrain=False):
             for i, e in enumerate(E):
                 d, _ = seg_dt(x, y, P[i], P[(i + 1) % len(P)])
                 t = min(t, (1.0 if d > (4.0 if terrain else 0.25) else 0.0) if e == WALL else smooth(0, 1, d / e))
+            t *= 1 - smooth(0.82, 1.02, max(rim_at(x, y), 1.25 - road_d(x, y) / 40))
             h = lerp(h, lev + 0.7 * (V.noise(x, y, 15, 9) - 0.5) * smooth(0, 10, spot_d(x, y)), t)
     d, z, _ = ramp_near(x, y)
     if d < 7:
@@ -219,9 +226,9 @@ def ground():
                 line.append(c)
                 pts += [c - nrm * 0.1, c + nrm * 0.6]
     rr = random.Random(8)
-    step = 7.6
+    step = 8.1
     for j in range(-17, 18):
-        for i in range(-18, 21):
+        for i in range(-17, 20):
             x, y = (i + 0.5 * (j % 2)) * step + rr.uniform(-1.7, 1.7), j * step * 0.9 + rr.uniform(-1.6, 1.6)
             if rim_at(x, y) < 1.06 and all((c.x - x) ** 2 + (c.y - y) ** 2 > 12 for c in line):
                 pts.append(Vector((x, y)))
@@ -229,13 +236,13 @@ def ground():
     Z = []
     for v in vs:
         r = rim_at(v.x, v.y)
-        Z.append(gz(v.x, v.y) + (0.12 if r < 0.97 else -0.55))
+        Z.append(gz(v.x, v.y) + (0.03 if r < 0.97 else -0.55))
     B.G = 'ziemia'
     T3 = []
     for f in faces:
         p = [Vector((vs[i].x, vs[i].y, Z[i])) for i in f]
         c = (p[0] + p[1] + p[2]) / 3
-        if max((p[i] - p[i - 1]).xy.length for i in range(3)) > 17 or min(rim_at(q.x, q.y) for q in p) > 0.97:
+        if max((p[i] - p[i - 1]).xy.length for i in range(3)) > 18 or min(rim_at(q.x, q.y) for q in p) > 0.97:
             continue
         n = (p[1] - p[0]).cross(p[2] - p[0])
         if n.z < 0:
@@ -267,15 +274,17 @@ def ground():
 
 def behind_wall(x, y):
     """Within the stones of a wall or the solid earth behind it."""
-    for chain in wall_runs():
-        for p, q, _ in chain:
-            d = q - p
-            L = d.length
-            d /= L
-            u, v = (x - p.x) * d.x + (y - p.y) * d.y, -(x - p.x) * d.y + (y - p.y) * d.x
-            if -1.0 < u < L + 1.0 and -0.8 < v < 6.4:
-                return ramp_near((p.x + q.x) / 2, (p.y + q.y) / 2)[0] >= 1.0
+    for p, q in STAND:
+        d = q - p
+        L = d.length
+        d /= L
+        u, v = (x - p.x) * d.x + (y - p.y) * d.y, -(x - p.x) * d.y + (y - p.y) * d.x
+        if -0.6 < u < L + 0.6 and -0.8 < v < 6.4:
+            return True
     return False
+
+
+STAND = []      # the walls' pieces that stand (their ends)
 
 
 def terrain():
@@ -288,10 +297,10 @@ def terrain():
             x, y = x0 + i * st, y0 + j * st
             g = gz(x, y, True)
             hit = SHEET.ray_cast(Vector((x, y, 60)), Vector((0, 0, -1)))[0]
-            on[j][i] = hit is not None and rim_at(x, y) < 0.93
-            z[j][i] = min(g, hit.z) - 0.16 if on[j][i] else g
+            on[j][i] = hit is not None and rim_at(x, y) < 0.965
+            z[j][i] = (min(g, hit.z) if behind_wall(x, y) else hit.z) - 0.12 if on[j][i] else g
     low = [row[:] for row in z]
-    for _ in range(8):
+    for _ in range(14):
         for j in range(ny - 1):
             for i in range(nx - 1):
                 four = ((j, i), (j, i + 1), (j + 1, i), (j + 1, i + 1))
@@ -300,17 +309,28 @@ def terrain():
                 q = [z[a][b] for a, b in four]
                 steep = max(q) - min(q) > 2.6
                 over = 0.0
-                for u in (0.2, 0.5, 0.8):
-                    for v in (0.2, 0.5, 0.8):
+                for u in (0.1, 0.35, 0.65, 0.9):
+                    for v in (0.1, 0.35, 0.65, 0.9):
                         hit = SHEET.ray_cast(Vector((x0 + (i + u) * st, y0 + (j + v) * st, 60)), Vector((0, 0, -1)))[0]
                         if steep and behind_wall(x0 + (i + u) * st, y0 + (j + v) * st):
                             continue
                         if hit is not None and (steep or hit.z > min(q) - 1):
                             over = max(over, (q[0] * (1 - u) + q[1] * u) * (1 - v) + (q[2] * (1 - u) + q[3] * u) * v - hit.z)
-                if over > -0.08:
+                if over > -0.05:
                     for a, b in four:
                         if not steep or z[a][b] > min(q) + 0.8:
-                            z[a][b] = max(low[a][b] - (2.4 if steep else 0.45), z[a][b] - (over + 0.1) * 0.5)
+                            z[a][b] = max(low[a][b] - (2.6 if steep else 0.25), z[a][b] - (over + 0.06) * 0.5)
+    poke = {}
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            for u, v in ((0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75), (0.5, 0.5)):
+                x, y = x0 + (i + u) * st, y0 + (j + v) * st
+                hit = SHEET.ray_cast(Vector((x, y, 60)), Vector((0, 0, -1)))[0]
+                if hit is not None and rim_at(x, y) < 0.95 and not behind_wall(x, y):
+                    over = (z[j][i] * (1 - u) + z[j][i + 1] * u) * (1 - v) + (z[j + 1][i] * (1 - u) + z[j + 1][i + 1] * u) * v - hit.z
+                    if over > 0.02:
+                        poke[round(x), round(y)] = round(over, 1)
+    print('TERRAIN THROUGH THE SOIL', len(poke), sorted(poke.items(), key=lambda k: -k[1])[:14])
     # (a node on the model's (x, y) is the land's (-x, y): the rows run from the largest model x)
     H = [[round(z[j][nx - 1 - i] + 0.28, 1) for i in range(nx)] for j in range(ny)]
     with open(os.path.join(B.OUT, VER + '_teren.json'), 'w') as fh:
@@ -347,18 +367,19 @@ def walls():
             top = (t0 + t1) / 2
             if top - f0 < 1.2:
                 continue
+            STAND.append((p, q))
             # the dark earth core behind the stones, a turf lip behind the coping
             a, b = p - nrm * 0.2, q - nrm * 0.2
             quadf('mur_c', (a.x, a.y, f0), (b.x, b.y, f0), (b.x, b.y, top + 0.2), (a.x, a.y, top + 0.2))
             broken = rr.random() < 0.13 and k - fallen > 3
-            n = max(1, round((top - f0) / 1.95))
+            n = max(1, round((top - f0) / 2.3))
             h = (top - f0) / n
             for r in range(n - (1 if broken else 0)):
                 u = -L / 2 - (0.9 if r % 2 else 0)
                 while u < L / 2 - 0.4:
                     l = min(rr.uniform(1.9, 4.9), L / 2 + 0.6 - u)
                     o = c + d * (u + l / 2) - nrm * (0.35 + (n - r) * 0.13 + rr.uniform(-0.22, 0.22))
-                    stone(rr.choice(('mur', 'mur2', 'mur', 'mur3', 'mur2', 'mur2', 'mur_m')), (o.x, o.y, f0 + (r + 0.5) * h + rr.uniform(-0.12, 0.12)), (l - 0.1, 1.9, h * rr.uniform(0.86, 1.06)), rot + rr.uniform(-0.11, 0.11), rr, 0.24, (0, 4), rr.uniform(-0.09, 0.09))
+                    stone(rr.choice(('mur', 'mur2', 'mur', 'mur3', 'mur2', 'mur2', 'mur_m')), (o.x, o.y, f0 + (r + 0.5) * h + rr.uniform(-0.12, 0.12)), (l - 0.1, 1.9, h * rr.uniform(1.0, 1.16)), rot + rr.uniform(-0.11, 0.11), rr, 0.24, (4,), rr.uniform(-0.09, 0.09))
                     u += l
             if broken:
                 fallen = k
@@ -398,7 +419,7 @@ def tor():
     rr = random.Random(5)
     B.G = 'skala'
     cx, cy = TOR
-    tiers = [(-1.2, 5.6, 25.2, 1.9), (4.2, 10.8, 20.4, 1.5), (9.4, TORZ, 15.6, 1.2)]
+    tiers = [(-1.2, 5.6, 25.2, 1.9), (1.6, 10.8, 20.4, 1.5), (6.4, TORZ, 15.6, 1.2)]
     for q, (z0, z1, rad, bat) in enumerate(tiers):
         n = (15, 12, 9)[q]
         cut = [i / n * TAU + rr.uniform(-0.09, 0.09) for i in range(n)]
@@ -435,6 +456,8 @@ def tor():
                     w = c % 3
                     m = (('skala', 'skala2', 'skala')[w], ('skala', 'skala2', 'skala')[w], 'skala4' if c < 3 else 'skala2', ('skala3', 'skala', 'skala')[w], 'skala3', 'mech' if (w + q) % 3 == 0 else 'skala3')[k]
                 quadf(m, L0[k], L1[k], L1[k + 1], L0[k + 1])
+    cyl('skala4', (cx, cy, -1), 18.5, 6, 9, 17)     # the dark heart behind the joints
+    cyl('skala4', (cx, cy, 4.9), 15.5, 6, 9, 13.5)
     cyl('skala', (cx, cy, TORZ - 3), 12.5, 3.15, 11, 12.0)
     # the way: worn slabs between rough kerbs, its outer face down to the field
     B.G = 'sciezka_skala'
@@ -452,7 +475,7 @@ def tor():
         a, b = S[i], S[i + 1]
         cols = ('skala2', 'udept2' if i % 3 else 'plyta', 'skala3', 'skala' if i % 3 else 'skala2', 'skala2' if i % 2 else 'skala')
         for k in range(5):
-            quadf(cols[k], b[k], a[k], a[k + 1], b[k + 1])
+            quadf(cols[k], a[k], b[k], b[k + 1], a[k + 1])
     a = S[-1]
     for k in range(1, 5):
         tri('skala2', a[k], Vector((*a[0].xy, -1.2)), a[k + 1])
@@ -465,7 +488,7 @@ def tor():
     # fallen blocks round the foot
     for k in range(13):
         a = k / 13 * TAU + rr.uniform(-0.2, 0.2)
-        if min(abs(a - (A0 - 0.05)), abs(a - A0)) < 0.45:
+        if min(abs(a - (A0 - 0.05)), abs(a - A0)) < 0.45 or 3.3 < a < 5.0:
             continue
         r = rr.uniform(28.0, 31.0)
         x, y = cx + r * math.cos(a), cy + r * math.sin(a)
@@ -473,6 +496,7 @@ def tor():
         if spot_d(x, y) > s + 1:
             stone(('skala', 'skala2', 'skala3')[k % 3], (x, y, soil(x, y) + s * 0.4), (s * 1.6, s * 1.2, s * 1.2), rr.uniform(0, 3), rr, 0.3)
             solid_cyl(x, y, s * 0.75, soil(x, y) - 1, soil(x, y) + s)
+    solid_cyl(cx, cy, 14.5, -1, TORZ - 0.2)     # its hollow heart
     KEEP.append((cx, cy, 32))
     return way
 
@@ -592,7 +616,7 @@ def nest(c, r, seed, eggs=0, sticks=16, tilt=0.0):
     with place(c, rz=rr.uniform(0, 6), rx=tilt):
         rg = lambda k, z, j=0.0: [Vector((r * k * (1 + rr.uniform(-j, j)) * math.cos(TAU * i / n), r * k * (1 + rr.uniform(-j, j)) * math.sin(TAU * i / n), z * r + r * rr.uniform(-j, j))) for i in range(n)]  # noqa: E731
         L = [rg(0.82, -0.18), rg(1.12, 0.16, 0.05), rg(1.02, 0.5, 0.06), rg(0.74, 0.46, 0.03), rg(0.5, 0.14)]
-        rings(lambda i, j: 'dziupla' if i == 3 and j % 3 else ('patyk', 'patyk3', 'patyk2')[(i + j) % 3], L, False, False)
+        rings(lambda i, j: 'dziupla' if i == 3 and j % 3 else ('patyk', 'patyk3', 'patyk2')[(i + j) % 3], L, True, False)
         poly('sloma3', L[-1])
         for k in range(sticks):
             a = k * 2.4
@@ -607,8 +631,9 @@ def nest(c, r, seed, eggs=0, sticks=16, tilt=0.0):
             blob('jajo', (0.27 * r * math.cos(a), 0.27 * r * math.sin(a), 0.3 * r), (0.19 * r, 0.19 * r, 0.27 * r), k, 10, (0.5, 0.2, a))
 
 
-def feather(p, d, up, L, seed, m=('pioro', 'pioro2'), back=True):
-    """A giant crow feather from its quill p along d, its vane bent towards `up`; both sides drawn."""
+def feather(p, d, up, L, seed, m=('pioro', 'pioro2'), back=False):
+    """A giant crow feather from its quill p along d, its vane bent towards `up`. One sheet: the game draws both
+    sides of it (tools/studio/sort_imports.luau)."""
     rr = random.Random(seed)
     d = Vector(d).normalized()
     up = (Vector(up) - d * Vector(up).dot(d)).normalized()
@@ -655,7 +680,7 @@ def flock_signs():
     rr = random.Random(44)
     cx, cy, _ = YARD
     def slab(a0, a1, r0, r1):
-        n = 2 if r1 > 5 else 1
+        n = 1
         k = rr.uniform(0.0, 0.05)
         ins, out = [], []
         for i in range(n + 1):
@@ -691,17 +716,17 @@ def flock_signs():
     # nests on the ground at the yard's edge, in the barn's lee, on the crag
     B.G = 'gniazda'
     for k, (x, y, r, e) in enumerate(((-14, -26.5, 4.2, 3), (3.5, 28.5, 5.2, 3), (-33, 40, 3.6, 2), (84, 66, 4.0, 2), (91, -40, 3.8, 0))):
-        nest((x, y, soil(x, y) + 0.3), r, 50 + k, e, 14)
+        nest((x, y, soil(x, y) + 0.3), r, 50 + k, e, 8)
         solid_cyl(x, y, r * 0.95, soil(x, y) - 1, soil(x, y) + r * 0.45)
         KEEP.append((x, y, r + 3))
     for k, (q, i, r) in enumerate(((0, 3, 5.2), (1, 3, 4.4), (2, 3, 4.8), (4, 3, 4.4), (5, 3, 5.8), (0, 5, 3.0))):
         Q, rad = OAKN[q]
-        nest(Q[i] + Vector((0, 0, rad[i] * 0.4)), r, 80 + k, 0, 10, 0.06)
+        nest(Q[i] + Vector((0, 0, rad[i] * 0.4)), r, 80 + k, 0, 7, 0.06)
     # feathers as long as a man, stuck in the banks or fallen
     B.G = 'piora'
     for k, (x, y, dx, dy, dz, L) in enumerate((
             (-91, 10.8, 0.5, -0.2, 1.4, 11), (-70, -14.0, 0.7, 0.5, 1.5, 9), (-46, -22, -0.3, 0.9, 1.3, 9), (-1, 25, -0.8, -0.3, 1.2, 11), (6.5, 31.5, 0.2, -0.7, 1.6, 8.5),
-            (12, -34, -0.5, 0.6, 1.5, 10), (37, -73.5, 0.2, 0.7, 1.5, 11), (86, -46.5, -0.9, 0.1, 1.2, 12), (70, -78.5, -0.4, 0.9, 1.4, 10), (106, 48, -0.7, -0.4, 1.4, 9), (-86, 70, 0.5, -0.4, 1.5, 9), (-88, -60, 0.7, 0.2, 1.5, 9))):
+            (12, -34, -0.5, 0.6, 1.5, 10), (37, -73.5, 0.2, 0.7, 1.5, 11), (86, -46.5, -0.9, 0.1, 1.2, 12), (70, -78.5, -0.4, 0.9, 1.4, 10), (106, 48, -0.7, -0.4, 1.4, 9), (-88, -60, 0.7, 0.2, 1.5, 9))):
         feather((x, y, soil(x, y) + L * 0.05), (dx, dy, dz), (dx, dy, -0.4), L, k)
     for k, (x, y, a, L) in enumerate(((-40, 14, 0.4, 6.5), (-16, -8, 2.2, 5.5), (-62, 4, 1.0, 6), (18, -18, 2.8, 6.5), (46, -38, 0.6, 7), (70, -56, 2.0, 6.5), (-72, 68, 0.3, 6), (88, 52, 1.4, 5.5))):
         feather((x, y, soil(x, y) + 0.32), (math.cos(a), math.sin(a), 0.0), (0, 0, 1), L, 30 + k, ('pioro', 'pioro2'), False)
@@ -736,7 +761,7 @@ def mill():
                     r1 += 0.7
                 m = rr.choice(('mur', 'mur2', 'mur', 'mur3', 'mur2', 'mur_m')) if z < 22 else rr.choice(('mur2', 'mur2', 'sadza', 'mur'))
                 P = lambda a, r, zz: Vector((r * math.cos(a), r * math.sin(a), zz))  # noqa: E731
-                g = 0.09
+                g = 0.02
                 f = [P(a0, r0, z + g), P(am, r0 * 1.02, z + g), P(a1, r0, z + g), P(a1, r1, z + h - g), P(am, r1 * 1.02, z + h - g), P(a0, r1, z + h - g)]
                 b = [P(a0, r0 - 1.6, z + g), P(a1, r0 - 1.6, z + g), P(a1, r1 - 1.6, z + h - g), P(a0, r1 - 1.6, z + h - g)]
                 quadf(m, f[0], f[1], f[4], f[5])
@@ -744,8 +769,7 @@ def mill():
                 if z + h * 1.6 > min(jag(a0), jag(a1), jag(am)):
                     quadf('mur3' if m != 'mur2' else 'mur', f[5], f[4], b[2], b[3])
                     tri('mur', f[4], f[3], b[2])
-                if row % 3 == 0:
-                    quadf('mur_c', b[0], b[1], f[2], f[0])
+                poly('mur_c', [b[0], b[1], f[2], f[1], f[0]])
                 quadf('mur2', f[0], f[5], b[3], b[0])
                 quadf('mur2', f[2], b[1], b[2], f[3])
             z += h
@@ -970,9 +994,10 @@ def straw_heap(x, y, r, h, seed):
     n = 9
     lean = rr.uniform(0, TAU)
     L = []
-    for q, zz in ((1.0, -0.12), (1.16, 0.10), (0.92, 0.42), (1.0, 0.36), (0.62, 0.72), (0.70, 0.66), (0.10, 1.04)):
+    J = [(rr.uniform(0.86, 1.12), rr.uniform(-0.045, 0.045)) for _ in range(n)]
+    for q, zz in ((1.0, -0.12), (1.16, 0.10), (0.88, 0.40), (1.0, 0.40), (0.60, 0.70), (0.70, 0.70), (0.10, 1.04)):
         o = 0.16 * r * zz
-        L.append([(x + o * math.cos(lean) + r * q * rr.uniform(0.86, 1.12) * math.cos(TAU * i / n), y + o * math.sin(lean) + r * q * rr.uniform(0.86, 1.12) * math.sin(TAU * i / n), h * (zz + rr.uniform(-0.045, 0.045))) for i in range(n)])
+        L.append([(x + o * math.cos(lean) + r * q * J[i][0] * math.cos(TAU * i / n), y + o * math.sin(lean) + r * q * J[i][0] * math.sin(TAU * i / n), h * (zz + J[i][1])) for i in range(n)])
     rings(lambda i, j: 'sloma3' if i in (2, 4) else ('sloma2', 'sloma3', 'sloma2', 'sloma')[(i + j * 3 + seed) % 4], L, False, True)
     for k in range(5):
         a = rr.uniform(0, TAU)
@@ -999,8 +1024,8 @@ def giant():
             stone(('mur', 'mur2', 'mur3')[k % 3], (8.3 * math.cos(a), 8.0 * math.sin(a), 0.6), (2.8, 2.2, 2.0), a, rr, 0.25)
         B.G = 'olbrzym_sloma'
         rings(lambda i, j: ('sloma2', 'sloma3', 'sloma', 'sloma3')[(j + i) % 4], [rg(6.6, 5.4, 3.2, 0, 0, 1.2, 0.2), rg(5.6, 4.6, 9), rg(4.6, 3.8, 15)], False, False)
-        for k in range(18):
-            a = k * TAU / 18
+        for k in range(13):
+            a = k * TAU / 13
             limb(('sloma', 'sloma2')[k % 2], (5.4 * math.cos(a), 4.5 * math.sin(a), 6), (7.0 * math.cos(a), 6.0 * math.sin(a), rr.uniform(0.6, 2.6)), 0.5, 0, 3)
         # the coat: deep folds, a torn hem, patches; stooping forward
         B.G = 'olbrzym_plaszcz'
@@ -1009,7 +1034,7 @@ def giant():
         rings(lambda i, j: patch.get((i, j), 'p_plaszcz' if j % 2 else 'p_plaszcz2'), coat, False, True)
         inner = [v * 0.93 + Vector((0, 0, 0.3)) for v in coat[0]]
         for j in range(n):
-            quadf('szew', coat[0][(j + 1) % n], coat[0][j], inner[j] + Vector((0, 0, 4)), inner[(j + 1) % n] + Vector((0, 0, 4)))
+            quadf('szew', coat[0][j], coat[0][(j + 1) % n], inner[(j + 1) % n] + Vector((0, 0, 4)), inner[j] + Vector((0, 0, 4)))
         # the front torn open, straw bulging out
         blob('sloma2', (-0.4, -6.4, 22.5), (2.0, 1.8, 3.6), 4, 14, (0.2, 0, 0))
         for k in range(8):
@@ -1023,7 +1048,7 @@ def giant():
         tube('lina', [(3.0, -5.7, 19.2), (3.8, -6.6, 15.5), (3.4, -6.9, 11.5)], [0.42, 0.36, 0.3], 4, cap0=True)
         # the mantle: crow feathers over the shoulders
         B.G = 'olbrzym_piora'
-        for row, (m, rx, ry, z0, L) in enumerate(((15, 7.6, 5.6, 32.0, 11.5), (13, 5.8, 4.3, 34.8, 8.5))):
+        for row, (m, rx, ry, z0, L) in enumerate(((15, 7.6, 5.6, 32.0, 11.5), (11, 5.8, 4.3, 34.8, 8.5))):
             for k in range(m):
                 a = TAU * (k + 0.5 * row) / m
                 p = Vector((0.3 + rx * math.cos(a), -4.3 - row + ry * math.sin(a), z0))
@@ -1167,7 +1192,7 @@ def trees():
     thorn(-82, 17.5, -math.pi / 2 + 0.12, 1.32, 4, 9, 15.5)
     thorn(-78, -20.5, math.pi / 2 + 0.1, 1.3, 7, 9, 13.5)
     B.G = 'drzewa'
-    for k, (x, y, s, a) in enumerate(((-93, 50, 1.0, 0.5), (16, 74, 1.1, 2.5), (126, -18, 1.1, 3.4), (116, 68, 1.05, 3.9), (34, -92, 1.15, 1.0), (-24, 93, 0.9, 5))):
+    for k, (x, y, s, a) in enumerate(((-93, 50, 1.0, 0.5), (16, 74, 1.1, 2.5), (126, -18, 1.1, 3.4), (34, -92, 1.15, 1.0), (-24, 93, 0.9, 5))):
         thorn(x, y, a, s * 1.15, 20 + k, 1.5, 15, 4)
 
 
@@ -1199,9 +1224,9 @@ def farm():
         for x in (-4.4, 4.2):
             box('belka', (x, 0, 0.36), (0.8, 6.4, 0.34))
         beam('belka', (-4.0, -2.4, 0.4), (3.8, 2.4, 0.4), 0.3, 0.7)
-    # a plough at the yard's edge, a harrow by the ring
+    # a plough stopped in its furrow, a harrow by the ring
     B.G = 'narzedzia'
-    x, y, a = -8.5, 21.5, 2.5
+    x, y, a = -52.0, -64.0, 0.32
     with place((x, y, soil(x, y) + 0.5), rz=a, ry=0.12), scaled(1.55):
         tube('belka', [(-4.6, 0, 1.3), (-1.0, 0, 2.2), (2.2, 0, 1.5), (4.0, 0, 0.6)], [0.34, 0.4, 0.42, 0.36], 6, cap0=True, seed=2)
         for sy in (-1, 1):
@@ -1211,7 +1236,7 @@ def farm():
     c, s = math.cos(a), math.sin(a)
     solid_seg((x - 6 * c, y - 6 * s), (x + 9 * c, y + 9 * s), 1.3, soil(x, y) - 1, soil(x, y) + 3.4)
     KEEP.append((x, y, 8))
-    x, y = 33.0, -64.5
+    x, y = 31.0, -67.0
     with place((x, y, soil(x, y) + 0.9), rz=0.9, rx=0.22):
         for k in range(4):
             box('belka', (0, -3 + 2 * k, 0), (8.0, 0.6, 0.6))
@@ -1222,7 +1247,7 @@ def farm():
     solid_cyl(x, y, 3.6, soil(x, y) - 1, soil(x, y) + 1.9)
     # sodden ricks
     B.G = 'stogi'
-    for k, (x, y, r, h) in enumerate(((-37, 50, 4.4, 6.2), (112, 34, 4.6, 6.0), (-44, -88, 4.6, 6.4), (-86, 88, 4.2, 5.4), (30, 88, 4.6, 6.2), (0.5, -36.5, 3.4, 4.2))):
+    for k, (x, y, r, h) in enumerate(((-37, 50, 4.4, 6.2), (-44, -88, 4.6, 6.4), (-86, 88, 4.2, 5.4), (30, 88, 4.6, 6.2), (0.5, -36.5, 3.4, 4.2))):
         with place((0, 0, soil(x, y))):
             straw_heap(x, y, r, h, k + 30)
         solid_cyl(x, y, r * 0.95, soil(x, y) - 1, soil(x, y) + h * 0.72)
@@ -1230,7 +1255,7 @@ def farm():
     # rail fences, broken, along the terraces
     B.G = 'ploty'
     old, V.H = V.H, soil
-    for k, (P, gone, down) in enumerate((([(-98, 28), (-99, 42)], (1,), ()), ([(-98, -28), (-101, -52)], (1,), (2,)), ([(-34, 88), (-8, 92)], (2,), (1,)),
+    for k, (P, gone, down) in enumerate((([(-98, 28), (-99, 42)], (1,), ()), ([(-98, -28), (-101, -52)], (1,), (2,)),
                                          ([(108, -40), (112, -56), (112, -76)], (2,), (3,)))):
         V.fence_h(P, 60 + k, gone, down)
         q = V.resample(P, 7.0)
@@ -1241,7 +1266,7 @@ def farm():
     V.H = old
     # lanterns on stones: by the way up the crag, at the ring, on the bandits' ground
     B.G = 'latarnie'
-    for x, y in ((66, 4), (31, -46), (79, 58)):
+    for x, y in ((66, 4), (28, -56), (79, 58)):
         z = soil(x, y)
         stone('mur', (x, y, z + 0.9), (3.0, 2.8, 2.4), 0.4, rr, 0.2)
         stone('mur3', (x + 0.1, y, z + 2.5), (2.4, 2.2, 1.0), 0.1, rr, 0.15)
@@ -1251,7 +1276,7 @@ def farm():
         KEEP.append((x, y, 4))
     # burnt hedges closing the field's far sides, thorns sticking out of them
     B.G = 'zywoploty'
-    for a0, a1 in ((52, 82), (88, 124), (-10, 26), (-62, -22), (-112, -72), (-142, -120)):
+    for a0, a1 in ((52, 82), (88, 124), (-10, 26), (-62, -22), (-116, -72)):
         P = []
         for k in range(5):
             a = math.radians(lerp(a0, a1, k / 4))
@@ -1261,8 +1286,6 @@ def farm():
             P.append((14 + d * math.cos(a), -2 + d * math.sin(a)))
         Q = V.resample(P, 7.4)
         for i, (x, y) in enumerate(Q):
-            if rr.random() < 0.13:
-                continue
             x, y, z, k = x + rr.uniform(-0.8, 0.8), y + rr.uniform(-0.8, 0.8), soil(x, y), rr.uniform(0.85, 1.35)
             rock(('cierniak', 'cierniak2', 'cierniak3')[rr.randrange(3)], (x, y, z + 2.0 * k), (5.2 * k, 3.4 * k, 3.3 * k), rr.randrange(9999), 9, 0.6)
             for q in range(2):
@@ -1270,7 +1293,7 @@ def farm():
                 limb('ciern2', (x, y, z + 2.5 * k), (x + 3.4 * math.cos(a), y + 3.4 * math.sin(a), z + rr.uniform(5.5, 8.5) * k), 0.3, 0, 3)
         for a, b in zip(P, P[1:]):
             z = (soil(*a) + soil(*b)) / 2
-            solid_seg(a, b, 2.4, z - 2, z + 5.5)
+            solid_seg(a, b, 2.4, z - 2, z + 4.4)
             for t in (0.15, 0.5, 0.85):
                 KEEP.append((lerp(a[0], b[0], t), lerp(a[1], b[1], t), 6))
     # where the boars root: churned mud, clods; the bandits' cold hearth, sacks and a lean-to of the barn's boards
@@ -1314,7 +1337,7 @@ def farm():
     # field stones
     B.G = 'kamienie'
     k = 0
-    while k < 30:
+    while k < 22:
         x, y = rr.uniform(-105, 132), rr.uniform(-104, 104)
         if rim_at(x, y) > 0.95 or pale(x, y) < 2 or any(math.hypot(x - a, y - b) < r * 0.8 for a, b, r in KEEP):
             continue
@@ -1418,8 +1441,8 @@ def ridge(m, P, w, h, rr):
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     ground()
-    terrain()
     walls()
+    terrain()
     way = tor()
     oak()
     mill()

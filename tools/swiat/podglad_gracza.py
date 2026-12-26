@@ -80,8 +80,9 @@ PASSAGES = {'cave_cliff': (9.0, 0.0, 34.0, 19.0)}
 
 # places without a camp whose way in is known (else the views stand on the widest free floors, wherever they are): the way's
 # foot, the middle looked at, two places inside, in the art's studs; `size`: the part shown from above
-VIEWS = {# (from the road, down the sunken lane; inside: the yard, looking on to the oak and the scarecrow; the Elite's ring, `look3`)
-         'crow_field': {'door': (-101.0, -2.0), 'look': (60.0, -12.0), 'spots': [(-28.0, 3.0), (58.0, -50.0)], 'look3': (95.0, -64.0), 'size': 262.0},
+VIEWS = {# (from the road, down the sunken lane; inside: the yard, looking on to the oak and the scarecrow; the Elite's ring, `look3`, the camera
+         # tilted up by `rise3` to its scarecrow)
+         'crow_field': {'door': (-101.0, -2.0), 'look': (30.0, -6.0), 'spots': [(-28.0, 3.0), (58.0, -50.0)], 'look3': (95.0, -64.0), 'rise3': 29.0, 'size': 300.0},
          # (from the lake, up the beaten track to the antler arch; inside: before the fire, and coming down from the road's side)
          'trapper_camp': {'door': (-13.0, 38.0), 'look': (-10.0, -24.0), 'spots': [(3.0, -3.4), (12.0, -49.0)], 'size': 100.0},
          # (from the crossroads, up the street through the gate; inside: the green, and coming from the bridge)
@@ -308,7 +309,7 @@ def sheet(folder, out, pid):
         mid = np.array([view['look'][0] * s, view['look'][1] * s, mid[2]])
     shots = []
 
-    def third(px, py, tx, ty, label, back=15, up=8):
+    def third(px, py, tx, ty, label, back=15, up=8, rise=6):
         """the game's camera: behind and over the player, looking on to (tx, ty)"""
         v = Vector((tx - px, ty - py))
         v = v.normalized() if v.length > 1 else Vector((0, 1))
@@ -323,14 +324,15 @@ def sheet(folder, out, pid):
                           distance=away.length)
         far = (hit[1] - head).length - 1 if hit[0] else away.length
         eye = head + away.normalized() * max(far, 3)
-        aim(cam, eye, (px + v.x * 40, py + v.y * 40, z + 6))
+        aim(cam, eye, (px + v.x * 40, py + v.y * 40, z + rise))
         shots.append((label, render(sc, out, pid, len(shots))))
 
     third(door[0], door[1], mid[0], mid[1], '1 wejscie')
     a, b = spots
     third(a[0], a[1], mid[0] * 2 - a[0] if abs(mid[0] - a[0]) + abs(mid[1] - a[1]) > 12 else b[0],
           mid[1] * 2 - a[1] if abs(mid[0] - a[0]) + abs(mid[1] - a[1]) > 12 else b[1], '2 plac')
-    third(b[0], b[1], *((tuple(v * s for v in view['look3']) if 'look3' in view else (mid[0], mid[1])) if view else (a[0], a[1])), '3 miejsce elity' if camp.get('elite') else '3 drugi plac')
+    third(b[0], b[1], *((tuple(v * s for v in view['look3']) if 'look3' in view else (mid[0], mid[1])) if view else (a[0], a[1])), '3 miejsce elity' if camp.get('elite') else '3 drugi plac',
+          **({'up': 1, 'rise': view['rise3']} if view and 'rise3' in view else {}))
     near = {0: [], 1: []}
     for item in pieces:
         near[int(math.dist((item['x'], item['y']), b) < math.dist((item['x'], item['y']), a))].append(item)
