@@ -1,37 +1,26 @@
 --!strict
--- World map (M), DESIGN §23. S20/S22: a list of maps on the left (region -> map -> caves, coloured by the level
--- band, areas of the selected map under it) and the detailed map on the right (WorldMap/Canvas: the sketch,
--- monster areas, portals, caves, dungeons, NPCs, nodes), zoom with the wheel / pinch / buttons, drag to pan,
--- "Centre on me", the filter panel, the band legend and "Show only recommended".
--- S25 (interactive map): every icon is clickable. PC: hover = a small hint, click = a pinned card
--- (WorldMap/DetailCard + WorldMap/Cards) that stays until ×, a click on empty ground or another icon; the
--- selected icon gets a pulsing gold ring. Touch: tap = the card as a bottom sheet; dragging the map keeps it.
--- Cards have a 3D preview (WorldMap/Preview) and actions: Guide (NavController draws a path, the HUD shows the
--- distance), Walk (the character walks there itself), Centre, Show map, Profile, Remove. A double click / long
--- press on the ground opens a menu: Walk here, Guide here, Place a mark (own marks, Data/MapMarks). Search
--- (WorldMap/Search) over the list, quest marks (! / ?) over NPC icons,
--- party members, own marks and the guide target on the map.
--- Performance: the static layer of every map is built once and cached (Canvas), zoom is a UIScale, panning
--- moves one frame; per frame only the player, party, quest and guide markers move. No Instance.new in
--- RenderStepped; one set of connections for the shown map, dropped on map change and on close.
--- Owner 2026-10-20 "Mapa": symbols only (no captions on the map; the name on hover, everything on the card), nudged
--- apart or folded into cluster badges (a click zooms in to where they split, Logic/MapMarkers.splitZoom), and the
--- filter panel (Panels.filters: a chip per category with its count, All / None, collapsible) instead of the layer
--- toggles and service chips. The hidden categories are saved on the account (setting `mapHide`, sent a moment after
--- the last change).
+-- World map (M), DESIGN §23. Owner 2026-12-25: one map of the whole world for every closeness (WorldMap/World): from
+-- far the city and the lands' names, closer the villages, hunting grounds and bosses, closest the buildings, NPCs and
+-- gathering (Logic/WorldAtlas); places not found yet are not drawn, but the led quest's goal always is. Caves and
+-- dungeons keep their own drawing (WorldMap/Canvas), opened from the map list, a card or by standing in one.
+-- The wheel and the pinch zoom at the pointer without steps, + − and the level buttons (World / Region / Nearby / Me)
+-- beside the view, dragging pans.
+-- S25: every icon is clickable. PC: hover = a small hint, click = a pinned card (WorldMap/DetailCard + WorldMap/Cards)
+-- that stays until ×, a click on empty ground or another icon; the selected icon gets a pulsing gold ring. Touch: tap =
+-- the card as a bottom sheet; dragging the map keeps it. Cards have a 3D preview (WorldMap/Preview) and actions (Go to,
+-- Centre, Show map, Profile, Remove). A double click / long press on the ground opens a menu: Go to, Place a mark (own
+-- marks, Data/MapMarks). Search (WorldMap/Search), quest marks (! / ?) on NPC icons, party members, own marks, the
+-- guide's target and the way to the goal (WorldMap/Route).
+-- Performance: a canvas is built once and kept, the zoom is a UIScale, panning moves one frame (the marks hang on it).
+-- The marks are laid out when the map rests, at most every LAYOUT_EVERY seconds while it moves, out of a pool; per
+-- frame only the player, party, quest and guide markers move.
+-- Owner 2026-10-20 "Mapa": the filter panel (Panels.filters: a chip per category with its count, All / None,
+-- collapsible). The hidden categories are saved on the account (setting `mapHide`, sent a moment after the last change).
 -- Audit R01 (owner 2026-12-15): P7 party members and the quest goal outside the view get an arrow on the view's
 -- edge with the distance, on another map a chip "→ map" (WorldMap/Edges). P8 a "Mark" button next to the zoom: the
 -- next tap on the map opens the picker of named marks (Data/MapMarks); a mark's name shows on hover. P4 phone (touch
 -- when the window opens): the map fills the window, the map list and search are a drawer behind icons at the top,
 -- the filters open from a top icon, zoom + − ◎ and the mark button sit small on the right.
--- S3 open world (audit R01 mapa-okno P1, P3, P9; owner 2026-12-17; Logic/WorldMapView): with the open world on the
--- window shows one world at three levels, World (WorldMap/Canvas world canvas: regions, roads, passes, outposts, fog),
--- Region (a region's canvas with its neighbours dimmed round it) and Nearby (its closer zooms). The wheel, the pinch
--- and + − go on across the levels (past a region's farthest zoom into the world, past the world's closest one into
--- the region under the view's middle), the level buttons (World / Region / Nearby / ◎ Me) sit on the view's side, and
--- on PC a row of region buttons and Search / Maps over the map replaces the map list column (the list, with caves
--- and dungeons, opens as a drawer). The player, party, quest goal and marks of any open map draw on every open
--- canvas (Canvas.project). Off: the window is the same as before.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -39,9 +28,11 @@ local RunService = game:GetService("RunService")
 
 local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
+local Atlas = require(script.Atlas)
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local Canvas = require(script.Canvas)
+local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Cards = require(script.Cards)
 local DetailCard = require(script.DetailCard)
@@ -51,6 +42,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Gestures = require(script.Gestures)
 local GroundMenu = require(script.GroundMenu)
 local IconState = require(script.Parent.Parent.IconState)
+local Lands = require(ReplicatedStorage.Shared.Data.Lands)
 local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
 local MapSearch = require(ReplicatedStorage.Shared.Logic.MapSearch)
 local MapSketch = require(script.Parent.Parent.MapSketch)
@@ -65,6 +57,7 @@ local QuestTrack = require(script.Parent.Parent.QuestTrack)
 local QuestZoneState = require(script.Parent.Parent.QuestZoneState)
 local Overlay = require(script.Overlay)
 local Preview = require(script.Preview)
+local Route = require(script.Route)
 local Scale = require(script.Parent.Parent.Scale)
 local Section = require(script.Parent.Parent.Components.Section)
 local Search = require(script.Search)
@@ -72,13 +65,16 @@ local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiArtState = require(script.Parent.Parent.UiArtState)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
+local World = require(script.World)
+local WorldAtlas = require(ReplicatedStorage.Shared.Logic.WorldAtlas)
+local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
 local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldMapView = require(ReplicatedStorage.Shared.Logic.WorldMapView)
-local WorldRegions = require(ReplicatedStorage.Shared.Logic.WorldRegions)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -86,7 +82,14 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 local LIST_WIDTH = 230
 local LEGEND_WIDTH = Panels.LEGEND_WIDTH
-local ZOOMS = Canvas.ZOOMS
+local WHEEL = 1.25 -- one wheel notch zooms this many times
+local BUTTON = 1.6 -- + and −
+local EASE = 14 -- how fast the zoom reaches the wheel's goal (per second)
+local LAYOUT_REST = 0.1 -- seconds after the last move before the marks are laid out
+local LAYOUT_EVERY = 0.3 -- and at most this often while the map moves
+local CLOSE = 0.9 -- pixels per stud of "Nearby"
+local STEPS = { 0.3, WorldMapView.OPEN, 0.55, CLOSE } -- the zoom steps others ask for (NavTarget.MapFocus.zoom)
+local WALKED = 24 -- pixels the character moves on screen before the marks make room for it again
 local LIVE_REFRESH = 2 -- seconds between refreshes of live cards (party, timers)
 local SAVE_DELAY = 1.5 -- seconds after the last filter change before the setting is sent
 local MENU_SIZE = Vector2.new(200, 300) -- about the ground menu's size with the picker (unscaled px), kept in the view
@@ -94,7 +97,10 @@ local MENU_SHORT = 160 -- its height without the picker
 local SIDE = 40 -- phone: the small zoom / mark buttons on the right
 local WORLD = WorldMapView.WORLD
 local ROW = 44 -- S3, PC: the row of region buttons over the map
-local JUMPS = { "meadows", "duskwood", "ashen", "frostpeak", "coast" } -- S3: the region buttons (city: a click on the world)
+local PANELS = { Levels = true, TopIcons = true, SideButtons = true, Bands = true, Filters = true, Card = true } -- over the view
+local GUIDE_COLOR = Theme.tint(UiPalette.map.guide)
+local SEA = Theme.tint(UiPalette.map.sea)
+local JUMPS = { "city", "meadows", "duskwood", "ashen", "frostpeak", "coast" } -- S3: the region buttons
 
 -- Services handed in by WorldController.
 export type Services = {
@@ -108,6 +114,11 @@ export type Services = {
 local services: Services? = nil
 
 type Selection = { kind: string, id: string, extra: any? }
+
+-- The canvas that shows a map: the one world's for an open map, a map's own for a cave or a dungeon.
+local function canvasOf(id: string): string
+	return if WorldLayout.isOpen(id) then WORLD else id
+end
 
 type ButtonSign = { key: string, glyph: string }
 
@@ -151,9 +162,16 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	local rowHeight = if not phone then ROW else 0 -- S3: the region row over the map (PC)
 	local drawerOpen = scope:Value(false) -- phone: the map list / search drawer
 	local markMode = scope:Value(false) -- P8: the next tap on the map picks a mark's spot
-	local selected = scope:Value(Fusion.peek(mapId) or "city")
-	local zoomIndex = scope:Value(Canvas.BASE)
-	local center = scope:Value(Vector2.new(Canvas.SIZE / 2, Canvas.SIZE / 2)) -- canvas pixel in the view middle
+	local selected = scope:Value(canvasOf(Fusion.peek(mapId) or "city")) -- the shown canvas: WORLD or a cave's map id
+	local regionNow = scope:Value(Fusion.peek(mapId) or "city") -- the land in the middle of the world's view
+	local tierNow = scope:Value(2) -- its closeness (Logic/WorldAtlas.tierAt)
+	local zoom = WorldMapView.OPEN -- the canvas's scale now: on the world, screen pixels per stud
+	local center = Vector2.zero -- canvas pixel in the view's middle
+	-- the wheel's zoom on its way: where it goes and the pointer it keeps in place (pixels from the view's middle)
+	local zoomGoal, zoomPointer = zoom, Vector2.zero
+	local layoutDue = true -- the marks have to be laid out again
+	local lastMove, lastLayout = -math.huge, -math.huge
+	local settleAt = math.huge -- one more layout once the names' true widths are in (UI/TextMeasure)
 	local onlyRecommended = scope:Value(false)
 	local showProfiles = scope:Value(true) -- S33: hunting ground profile icons on the areas
 	local highlight = scope:Value(nil :: string?)
@@ -167,7 +185,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	local filterHeight = scope:Value(0)
 	-- On the phone the legend and the filters open over the map (drawers) instead.
 	local viewLeft = scope:Computed(function(use): number
-		return if not phone and Areas.byMap[use(selected)] ~= nil and use(legendOpen) then LEGEND_WIDTH + 20 else 0
+		return if not phone and use(selected) == WORLD and use(legendOpen) then LEGEND_WIDTH + 20 else 0
 	end)
 	local viewBottom = scope:Computed(function(use): number
 		return if not phone and use(filterOpen) then use(filterHeight) + 10 else 0
@@ -178,9 +196,12 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	local worldEvent = State.Value({ "worldEvent" })
 
 	local current: Canvas.Cached? = nil
+	local world: World.World? = nil -- while the one world is shown
+	local shownMarks: { WorldAtlas.Mark } = {} -- its marks for this character (WorldMap/Atlas)
 	local stack: { Selection } = {}
 	local gestures: Gestures.Api
 	local hoverEntry: Selection? = nil
+	local route: Route.Api
 
 	-- Map view -----------------------------------------------------------------------------------------------
 	local view = scope:New("Frame")({
@@ -196,7 +217,9 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				-(if phone then 0 else 48) - use(viewBottom) - rowHeight
 			)
 		end),
-		BackgroundColor3 = Theme.Paper.Sunken,
+		BackgroundColor3 = scope:Computed(function(use): Color3
+			return if use(selected) == WORLD then SEA else Theme.Paper.Sunken
+		end),
 		ClipsDescendants = true,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
@@ -243,21 +266,12 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end
 	end)
 
-	local function zoom(): number
-		return ZOOMS[Fusion.peek(zoomIndex)]
-	end
-
 	-- The view's size in unscaled pixels (the window's UIScale taken out).
 	local function viewSize(): Vector2
 		return view.AbsoluteSize / math.max(0.1, Fusion.peek(Scale.Value))
 	end
 
-	-- Canvas pixel of a map-relative point on the shown map.
-	local function pixelOf(x: number, z: number): Vector2?
-		return if current then Canvas.toPixel(current, x, z) else nil
-	end
-
-	-- S3: the player on the shown canvas: on its own map, or on any open canvas while on an open map.
+	-- The player on the shown canvas, nil while it does not show their map.
 	local function myPixel(): Vector2?
 		local map = Maps.get(Fusion.peek(mapId) or "")
 		local character = Players.LocalPlayer.Character
@@ -279,12 +293,10 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		return if Fusion.peek(touch) then Canvas.HIT_TOUCH else Canvas.HIT
 	end
 
-	-- What a symbol selects: an EXP spot opens its monster area's card.
+	-- What a symbol of a cave's or dungeon's canvas selects.
 	local function selectionOf(mapOf: string, icon: Canvas.Icon): Selection
 		if icon.kind == "node" then
 			return { kind = "node", id = icon.id, extra = { map = mapOf, x = icon.x, z = icon.z } }
-		elseif icon.kind == "exp" then
-			return { kind = "area", id = icon.id, extra = { map = icon.mapId or mapOf } }
 		elseif icon.kind == "room" then
 			return { kind = "cave", id = mapOf } -- audit 2026-12-15: a cave room opens the cave's card
 		end
@@ -301,30 +313,174 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			return (Cards.hint(selection.kind, selection.id, Fusion.peek(level) or 1, selection.extra))
 		end)
 	end
-	local function applyLayout()
-		if not current then
-			return
+
+	-- The view ------------------------------------------------------------------------------------------------
+	local function zoomLimits(): (number, number)
+		if world then
+			local size = viewSize()
+			return WorldMapView.farthest(size.X, size.Y, phone), WorldMapView.CLOSEST
 		end
-		Canvas.applyLayout(
-			current,
-			Fusion.peek(zoomIndex),
-			Fusion.peek(hidden),
-			Fusion.peek(touch),
-			Fusion.peek(labels)
-		)
-		overlay.setZoom(zoom())
-		placeRing()
+		return Canvas.ZOOMS[1], Canvas.ZOOMS[#Canvas.ZOOMS]
 	end
 
+	-- Puts the canvas where `center` and `zoom` say.
+	local drawnZoom = 0
 	local function place()
 		if not current then
 			return
 		end
-		local z = zoom()
-		uiScale.Scale = z
 		local size = viewSize()
-		local c = Fusion.peek(center)
-		current.canvas.Position = UDim2.fromOffset(size.X / 2 - c.X * z, size.Y / 2 - c.Y * z)
+		if zoom ~= drawnZoom then
+			drawnZoom = zoom
+			uiScale.Scale = zoom
+			overlay.setZoom(zoom)
+			Canvas.setZoom(current, zoom)
+			if world then
+				world.marks.setZoom(zoom)
+			end
+			placeRing()
+		end
+		current.canvas.Position = UDim2.fromOffset(size.X / 2 - center.X * zoom, size.Y / 2 - center.Y * zoom)
+	end
+
+	-- Moves the view's middle to a canvas pixel at a zoom, both kept in their limits.
+	local function setView(at: Vector2, nextZoom: number)
+		if not current then
+			return
+		end
+		local near, far = zoomLimits()
+		zoom = math.clamp(nextZoom, near, math.max(near, far))
+		local size = viewSize()
+		local canvas = current.canvas.Size
+		local w, h = canvas.X.Offset, canvas.Y.Offset
+		local x, y = WorldMapView.clampMiddle(
+			at.X,
+			at.Y,
+			zoom,
+			math.max(size.X, 1),
+			math.max(size.Y, 1),
+			{ x0 = 0, z0 = 0, x1 = w, z1 = h, cx = w / 2, cz = h / 2, w = w, h = h }
+		)
+		center = Vector2.new(x, y)
+		lastMove = os.clock()
+		layoutDue = true
+		place()
+	end
+
+	-- The same at once and for good: whatever zoom was on its way stops.
+	local function jumpView(at: Vector2, nextZoom: number)
+		setView(at, nextZoom)
+		zoomGoal = zoom
+	end
+
+	-- What the marks show for the character now.
+	local function atlasContext(): Atlas.Context
+		local target = Fusion.peek(QuestTrack.Target)
+		local tracked = target ~= nil and Fusion.peek(QuestTrack.Tracked) == true
+		return {
+			level = Fusion.peek(level) or 1,
+			hidden = Fusion.peek(hidden),
+			onlyRecommended = Fusion.peek(onlyRecommended),
+			profiles = Fusion.peek(showProfiles),
+			goal = if tracked
+					and target
+					and target.x
+					and target.z
+				then { map = target.map, x = target.x, z = target.z }
+				else nil,
+			bossLive = WorldBoss.markerLive(WorldBoss.markerOf(State.Get({ "worldBoss" }), Clock.now())),
+		}
+	end
+
+	-- Places on screen the marks keep off: the live markers.
+	local function takenBoxes(size: Vector2): { { x0: number, y0: number, x1: number, y1: number } }
+		local out = {}
+		for _, block in overlay.blocks() do
+			local p = (block.at - center) * zoom + size / 2
+			table.insert(out, {
+				x0 = p.X - block.w / 2,
+				y0 = p.Y - block.h / 2,
+				x1 = p.X + block.w / 2,
+				y1 = p.Y + block.h / 2,
+			})
+		end
+		return out
+	end
+
+	-- The window's own buttons and panels over the view (in it, or beside it in the window): no name goes under them.
+	local function panelBoxes(): { WorldAtlas.Box }
+		local out: { WorldAtlas.Box } = {}
+		local s = math.max(0.1, Fusion.peek(Scale.Value))
+		for _, parent in { view, view.Parent } :: { any } do
+			for _, part in parent:GetChildren() do
+				if part:IsA("GuiObject") and part ~= view and PANELS[part.Name] and part.Visible then
+					local at, size = (part.AbsolutePosition - view.AbsolutePosition) / s, part.AbsoluteSize / s
+					table.insert(out, { x0 = at.X, y0 = at.Y, x1 = at.X + size.X, y1 = at.Y + size.Y })
+				end
+			end
+		end
+		return out
+	end
+
+	-- Lays out what the shown canvas has at this zoom.
+	local function applyLayout()
+		layoutDue = false
+		lastLayout = os.clock()
+		if not current then
+			return
+		end
+		if not world then
+			Canvas.applyLayout(current, zoom, Fusion.peek(hidden), Fusion.peek(touch), Fusion.peek(labels))
+			placeRing()
+			return
+		end
+		local size = viewSize()
+		if size.X < 1 or size.Y < 1 then
+			return
+		end
+		local x, z = Canvas.worldOf(current, center)
+		local bounds = { x = x or 0, z = z or 0, scale = zoom, w = size.X, h = size.Y }
+		local ctx = atlasContext()
+		local shown = WorldAtlas.layout(shownMarks, {
+			scale = zoom,
+			x = bounds.x,
+			z = bounds.z,
+			w = size.X,
+			h = size.Y,
+			level = ctx.level,
+			panels = panelBoxes(),
+			width = function(text: string, textSize: number): number
+				return TextMeasure.width(Fusion.peek :: any, text, Theme.Fonts.Display, textSize)
+			end,
+		}, Atlas.nameOf, takenBoxes(size))
+		world.marks.show(shown, {
+			scale = zoom,
+			x = bounds.x,
+			z = bounds.z,
+			w = size.X,
+			h = size.Y,
+		}, function(mark, more)
+			return Atlas.look(mark, more, ctx)
+		end, Fusion.peek(touch) == true)
+		world.ground.update(bounds)
+		local tier = WorldAtlas.tierAt(zoom)
+		world.tint(shownMarks, ctx.level, Fusion.peek(highlight), tier)
+		local guided = Fusion.peek(NavTarget.Target) ~= nil
+		world.route(route.lines(), if guided then GUIDE_COLOR else Theme.Mark.Story, bounds)
+		tierNow:set(tier)
+		regionNow:set(WorldMapView.regionAt(bounds.x, bounds.z))
+		placeRing()
+	end
+
+	-- The character's marks changed (places found, filters, quests, language): built again, then laid out.
+	local function refreshAtlas()
+		if world then
+			local list, counted = Atlas.list(atlasContext())
+			shownMarks = list
+			staticCounts:set(counted)
+			settleAt = os.clock() + 0.5
+		end
+		layoutDue = true
 	end
 
 	-- Cards ---------------------------------------------------------------------------------------------------
@@ -340,22 +496,14 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 
 	-- Where a selection sits on the shown map (for the ring), or nil.
 	local function selectionPixel(entry: Selection): Vector2?
-		if not current then
-			return nil
+		if not current or entry.kind == "party" or entry.kind == "mark" then
+			return nil -- party members and own marks: the ring follows the live marker (Overlay.step)
 		end
-		if entry.kind == "area" then
-			for _, area in current.areas do
-				if area.area.id == entry.id then
-					return nil -- areas get their gold outline instead
-				end
-			end
-			return nil
-		end
-		if entry.kind == "party" or entry.kind == "mark" then
-			return nil -- follows the dynamic marker (RenderStepped)
+		if world then
+			return (world.marks.pixelOf(Atlas.keyOf(entry)))
 		end
 		if entry.kind == "node" and type(entry.extra) == "table" and entry.extra.map == current.mapId then
-			return pixelOf(entry.extra.x, entry.extra.z)
+			return Canvas.toPixel(current, entry.extra.x, entry.extra.z)
 		end
 		local iconKind = if entry.kind == "boss" then "dungeon" else entry.kind
 		for _, icon in current.icons do
@@ -376,181 +524,74 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end
 	end
 
-	-- 2026-12-22: a place in a land of the map (Mill Vale, behind the city) is off the map's own canvas: on the world's.
-	local function centerOn(map: string, x: number, z: number, zoomTo: number?)
-		if WorldMapView.offCanvas(map, x, z) and Canvas.get(WORLD) then
-			if Fusion.peek(selected) ~= WORLD then
-				selected:set(WORLD)
-			end
-			zoomIndex:set(Canvas.WORLD_TOP)
-			local at = if current then Canvas.project(current, map, x, z) else nil
-			if at then
-				center:set(at)
-			end
-			return
-		end
-		if Fusion.peek(selected) ~= map then
-			selected:set(map)
-		end
-		if zoomTo then
-			zoomIndex:set(math.max(Fusion.peek(zoomIndex), Canvas.step(zoomTo)))
-		end
-		local p = pixelOf(x, z)
-		if p then
-			center:set(p)
+	-- Shows the canvas of a map.
+	local function showMap(map: string)
+		local canvasId = canvasOf(map)
+		if Fusion.peek(selected) ~= canvasId then
+			selected:set(canvasId)
 		end
 	end
 
-	-- S3 open world: the levels -------------------------------------------------------------------------------------
-	-- Canvas pixel of a world point on the shown canvas (open canvases only).
-	local function worldPixel(wx: number, wz: number): Vector2?
-		local origin = current and current.origin
-		return if current and origin then Canvas.toPixel(current, wx - origin.X, wz - origin.Y) else nil
+	-- Puts a point of a map in the middle, at least as close as `step` (nil: as close as now).
+	local function centerOn(map: string, x: number, z: number, step: number?)
+		showMap(map)
+		local at = if current then Canvas.project(current, map, x, z) else nil
+		if at then
+			local want = if not step
+				then zoom
+				elseif world then STEPS[math.clamp(step, 1, #STEPS)]
+				else Canvas.step(step)
+			jumpView(at, math.max(zoom, want))
+		end
 	end
 
-	-- The world point under the view's middle (open canvases), else the player's.
-	local function middleWorld(): (number?, number?)
-		local wx, wz = nil, nil
+	-- A piece of the world (studs) in the whole view, a little room round it.
+	local function showGround(x0: number, z0: number, x1: number, z1: number)
+		showMap("city")
 		if current then
-			wx, wz = Canvas.worldOf(current, Fusion.peek(center))
-		end
-		if not wx then
-			local p = myPosition()
-			if p and WorldLayout.isOpen(Fusion.peek(mapId) or "") then
-				wx, wz = p.X, p.Z
-			end
-		end
-		return wx, wz
-	end
-
-	-- Pixels on screen per stud of the shown canvas now.
-	local function pxPerStud(): number
-		return if current then current.scale * zoom() else 1
-	end
-
-	-- The closest zoom (up to `hi`) at which a whole canvas fits the view.
-	local function fitIndex(cached: Canvas.Cached, hi: number): number
-		local size = viewSize()
-		return WorldMapView.fitZoom(ZOOMS, cached.canvas.Size.X.Offset, cached.canvas.Size.Y.Offset, size.X, size.Y, hi)
-	end
-
-	-- Opens a region's canvas at a zoom, on a world point (nil: the canvas's middle).
-	local function enterRegion(id: string, index: number, wx: number?, wz: number?)
-		if Fusion.peek(selected) ~= id then
-			selected:set(id)
-		end
-		zoomIndex:set(math.clamp(index, 1, #ZOOMS))
-		local p = if wx and wz then worldPixel(wx, wz) else nil
-		if p then
-			center:set(p)
-		elseif current then
-			center:set(Vector2.new(current.canvas.Size.X.Offset / 2, current.canvas.Size.Y.Offset / 2))
+			local size = viewSize()
+			local fit = WorldMapView.fit((x1 - x0) * 1.08, (z1 - z0) * 1.08, size.X, size.Y)
+			jumpView(Canvas.worldPixel(current, (x0 + x1) / 2, (z0 + z1) / 2), math.max(fit, WorldAtlas.TIERS[2]))
 		end
 	end
 
-	-- Opens the world canvas at a zoom, on a world point (nil: the world's middle).
-	local function enterWorld(index: number, wx: number?, wz: number?)
-		if not Canvas.get(WORLD) then
-			return
-		end
-		if Fusion.peek(selected) ~= WORLD then
-			selected:set(WORLD)
-		end
-		zoomIndex:set(math.clamp(index, 1, Canvas.WORLD_TOP))
-		local p = if wx and wz then worldPixel(wx, wz) else nil
-		if p then
-			center:set(p)
-		elseif current then
-			center:set(Vector2.new(current.canvas.Size.X.Offset / 2, current.canvas.Size.Y.Offset / 2))
+	local function jumpTo(id: string)
+		local region = WorldMapView.region(id)
+		if region then
+			local half = region.side / 2
+			showGround(region.cx - half, region.cz - half, region.cx + half, region.cz + half)
+		else
+			showMap(id)
 		end
 	end
 
-	-- One zoom step (wheel, pinch, + −): in the open world it goes on across the levels (Logic/WorldMapView.pickZoom
-	-- keeps the studs per pixel close), elsewhere it stays on the canvas as before.
-	local function stepZoom(delta: number)
-		local index = Fusion.peek(zoomIndex) + delta
-		if current and current.origin then
-			if current.world and delta > 0 and index > Canvas.WORLD_TOP then
-				local wx, wz = middleWorld()
-				if wx and wz then
-					local id = WorldMapView.regionAt(wx, wz)
-					local target = Canvas.get(id)
-					if target then
-						enterRegion(id, WorldMapView.pickZoom(ZOOMS, target.scale, pxPerStud(), 1), wx, wz)
-						return
-					end
-				end
-			elseif not current.world and delta < 0 and index < 1 then
-				local wx, wz = middleWorld()
-				local world = Canvas.get(WORLD)
-				if world then
-					enterWorld(WorldMapView.pickZoom(ZOOMS, world.scale, pxPerStud(), -1, 1, Canvas.WORLD_TOP), wx, wz)
-					return
-				end
-			end
-		end
-		zoomIndex:set(math.clamp(index, 1, #ZOOMS))
+	-- Zooms `factor` times closer, keeping what is under the pointer (`at`: pixels from the view's middle) in place.
+	local function zoomBy(factor: number, at: Vector2?)
+		local near, far = zoomLimits()
+		zoomGoal = math.clamp(zoomGoal * factor, near, math.max(near, far))
+		zoomPointer = at or Vector2.zero
+		overlay.hideHint()
+	end
+
+	-- A screen position as pixels from the view's middle.
+	local function fromMiddle(position: Vector2): Vector2
+		return (position - view.AbsolutePosition) / math.max(0.1, Fusion.peek(Scale.Value)) - viewSize() / 2
 	end
 
 	-- The level buttons.
 	local function showWorld()
-		local world = Canvas.get(WORLD)
-		if not world then
-			return
-		end
-		local index = fitIndex(world, Canvas.WORLD_TOP)
-		local size = viewSize()
-		local fits = world.canvas.Size.X.Offset * ZOOMS[index] <= size.X
-			and world.canvas.Size.Y.Offset * ZOOMS[index] <= size.Y
-		if fits then
-			enterWorld(index)
-		else
-			local wx, wz = middleWorld()
-			enterWorld(index, wx, wz)
+		showMap("city")
+		if current then
+			local size = current.canvas.Size
+			jumpView(if phone then center else Vector2.new(size.X.Offset / 2, size.Y.Offset / 2), 0)
 		end
 	end
-	local function showRegion(close: boolean)
-		if current and current.world then
-			local wx, wz = middleWorld()
-			if not wx or not wz then
-				return
-			end
-			local id = WorldMapView.regionAt(wx, wz)
-			local target = Canvas.get(id)
-			if not target then
-				return
-			end
-			if close then
-				enterRegion(id, Canvas.step(3), wx, wz)
-			else
-				enterRegion(id, fitIndex(target, Canvas.BASE))
-			end
-			return
+	local function showNearby()
+		if not world and Fusion.peek(selected) ~= canvasOf(Fusion.peek(mapId) or "city") then
+			showMap("city")
 		end
-		if not current then
-			return
-		end
-		if close then
-			zoomIndex:set(math.max(Fusion.peek(zoomIndex), Canvas.step(3)))
-			if Fusion.peek(selected) == Fusion.peek(mapId) then
-				local me = myPixel()
-				if me then
-					center:set(me)
-				end
-			end
-		else
-			enterRegion(current.mapId, fitIndex(current, Canvas.BASE))
-		end
+		jumpView(myPixel() or center, if world then CLOSE else Canvas.step(3))
 	end
-	local function jumpTo(id: string)
-		local target = Canvas.get(id)
-		if target then
-			enterRegion(id, fitIndex(target, Canvas.BASE))
-		end
-	end
-	local levelNow = scope:Computed(function(use): WorldMapView.Level
-		return WorldMapView.levelOf(use(selected), use(zoomIndex), Canvas.BASE)
-	end)
 
 	local function context(): Cards.Context
 		local svc = services
@@ -586,9 +627,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			center = function(map: string, x: number, z: number)
 				centerOn(map, x, z, 3)
 			end,
-			showMap = function(map: string)
-				selected:set(map)
-			end,
+			showMap = jumpTo,
 			open = function(kind: string, id: string, extra: any?)
 				selectCard(kind, id, extra, true)
 			end,
@@ -678,24 +717,14 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		return { map = point.map, x = x, z = z, kind = "point", label = Text.now("worldmap.menu.point") }
 	end
 
+	local menuScale = scope:Value(1)
 	local menu = GroundMenu.new(scope, {
 		Touch = touch,
-		Scale = scope:Computed(function(use): number
-			return 1 / ZOOMS[use(zoomIndex)]
-		end),
-		OnHere = scope:Computed(function(use): boolean
-			return use(selected) == use(mapId)
-		end),
+		Scale = menuScale,
 		OnWalk = function(point)
 			local target = pointTarget(point)
 			if target then
 				context().walk(target)
-			end
-		end,
-		OnGuide = function(point)
-			local target = pointTarget(point)
-			if target then
-				context().guide(target)
 			end
 		end,
 		OnMark = function(point, icon)
@@ -721,62 +750,51 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		if not current then
 			return
 		end
-		if current.world then
-			-- S3: on the world, the ground menu's place is a region's: open the region there (the Mark button stays on)
+		local mapOf, x, z = current.mapId, 0, 0
+		if world then
+			-- a point of the world belongs to the land under it: the sea and the mountains between are no place
 			local wx, wz = Canvas.worldOf(current, pixel)
-			if wx and wz then
-				local id = WorldMapView.regionAt(wx, wz)
-				local target = Canvas.get(id)
-				if target then
-					enterRegion(
-						id,
-						math.max(Canvas.BASE, WorldMapView.pickZoom(ZOOMS, target.scale, pxPerStud(), 1)),
-						wx,
-						wz
-					)
-				end
-				if marksOnly then
-					markMode:set(true) -- after the region opened (a new map turns it off)
-				end
+			if not wx or not wz then
+				return
 			end
-			return
+			local land = Lands.at(wx, wz)
+			local region = WorldMapView.region(if land then land.map else WorldMapView.regionAt(wx, wz))
+			if not region then
+				return
+			end
+			mapOf, x, z = region.id, wx - region.cx, wz - region.cz
+			if not land and (math.abs(x) > region.hx or math.abs(z) > region.hz) then
+				return
+			end
+		else
+			x, z = MapSketch.fromPixel(current.sketch, current.scale, pixel)
+			local map = Maps.get(mapOf)
+			if not map or math.abs(x) > map.size.x / 2 or math.abs(z) > map.size.z / 2 then
+				return
+			end
 		end
-		local x, z = MapSketch.fromPixel(current.sketch, current.scale, pixel)
-		local map = Maps.get(current.mapId)
-		if not map then
-			return
-		end
-		local outside = math.abs(x) > map.size.x / 2 or math.abs(z) > map.size.z / 2
-		if outside and not WorldRegions.belongs(map.id, map.offset.x + x, map.offset.z + z) then
-			return -- (2026-12-25: a land of the map, Data/Lands, is its ground too)
-		end
-		local zm = zoom()
-		local half = viewSize() / (2 * zm)
-		local c = Fusion.peek(center)
-		local size = Vector2.new(MENU_SIZE.X, if marksOnly then MENU_SIZE.Y else MENU_SHORT) / zm
+		local half = viewSize() / (2 * zoom)
+		local c = center
+		local size = Vector2.new(MENU_SIZE.X, if marksOnly then MENU_SIZE.Y else MENU_SHORT) / zoom
 		local at = Vector2.new(
 			math.clamp(pixel.X, c.X - half.X, math.max(c.X - half.X, c.X + half.X - size.X)),
 			math.clamp(pixel.Y, c.Y - half.Y, math.max(c.Y - half.Y, c.Y + half.Y - size.Y))
 		)
-		menu.open(at, { map = current.mapId, x = x, z = z }, zm, marksOnly)
+		menuScale:set(1 / zoom)
+		menu.open(at, { map = mapOf, x = x, z = z }, zoom, marksOnly)
 		overlay.hideHint()
 		Sounds.play("click")
 	end
 
 	-- Hover hint (PC) -------------------------------------------------------------------------------------------
-	-- A cluster: how many places, the names of the first three, "Click to zoom in".
-	local function clusterHint(cluster: any): (string, string?)
-		local members: { Canvas.Icon } = if type(cluster) == "table" then cluster.members else {}
-		local names = {}
-		for i, icon in members do
-			if i > 3 then
-				table.insert(names, "…")
-				break
-			end
-			table.insert(names, if icon.name ~= "" then icon.name else icon.id)
+	-- Several symbols in one: how many, the names of the first three, "Click to zoom in".
+	local function clusterHint(names: { string }): (string, string?)
+		local first = table.move(names, 1, math.min(3, #names), 1, {})
+		if #names > 3 then
+			table.insert(first, "…")
 		end
-		return Text.now("worldmap.cluster.title", { count = #members }),
-			`{table.concat(names, ", ")}\n{Text.now("worldmap.cluster.hint")}`
+		return Text.now("worldmap.cluster.title", { count = #names }),
+			`{table.concat(first, ", ")}\n{Text.now("worldmap.cluster.hint")}`
 	end
 
 	-- A click on a cluster badge: zoom in on it to the zoom where its symbols split.
@@ -788,9 +806,30 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				{ key = icon.button.Name, x = icon.pixel.X, y = icon.pixel.Y, priority = icon.priority }
 			)
 		end
-		local index = MapMarkers.splitZoom(points, ZOOMS, Fusion.peek(zoomIndex), hitSize())
-		center:set(Vector2.new(cluster.x, cluster.y))
-		zoomIndex:set(index)
+		local index = 1
+		for i, step in Canvas.ZOOMS do
+			if step <= zoom + 1e-3 then
+				index = i
+			end
+		end
+		index = MapMarkers.splitZoom(points, Canvas.ZOOMS, index, hitSize())
+		jumpView(Vector2.new(cluster.x, cluster.y), Canvas.ZOOMS[index])
+	end
+
+	-- A click on an NPC with others folded into it: closer, and at the closest zoom one after another.
+	local groupTurn = 0
+	local function openGroup(entry: WorldAtlas.Shown)
+		local list = { entry.mark, table.unpack(entry.more or {}) }
+		if zoomGoal < WorldMapView.CLOSEST * 0.95 then
+			local at = if current then Canvas.worldPixel(current, entry.mark.x, entry.mark.z) else nil
+			if at then
+				jumpView(at, zoom * BUTTON)
+			end
+			return
+		end
+		groupTurn = groupTurn % #list + 1
+		local pick = Atlas.selection(list[groupTurn])
+		selectCard(pick.kind, pick.id, pick.extra)
 	end
 	local function showHint(entry: Selection?, pixel: Vector2?)
 		hoverEntry = entry
@@ -800,7 +839,20 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end
 		local title, sub
 		if entry.kind == "cluster" then
-			title, sub = clusterHint(entry.extra)
+			local names = {}
+			for _, icon in (entry.extra :: Canvas.Cluster).members do
+				table.insert(names, if icon.name ~= "" then icon.name else icon.id)
+			end
+			title, sub = clusterHint(names)
+		elseif entry.kind == "group" then
+			local group = entry.extra :: WorldAtlas.Shown
+			local names = { (Atlas.nameOf(group.mark)) }
+			for _, mark in (group.more or {}) :: { WorldAtlas.Mark } do
+				table.insert(names, (Atlas.nameOf(mark)))
+			end
+			title, sub = clusterHint(names)
+		elseif entry.kind == "place" then
+			title, sub = Atlas.nameOf(entry.extra :: any)
 		elseif entry.kind == "mark" then
 			-- P8: the mark's short name, and where it is
 			local marks = Fusion.peek(marksState)
@@ -814,52 +866,54 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		else
 			title, sub = Cards.hint(entry.kind, entry.id, Fusion.peek(level) or 1, entry.extra)
 		end
-		overlay.showHint(title, sub, pixel, zoom())
+		overlay.showHint(title, sub, pixel, zoom)
 	end
 
 	-- Gestures (drag, zoom, taps, double tap / long press -> ground menu).
-	local pinchSteps = 0
+	local pinchZoom, pinchAt = zoom, Vector2.zero -- the zoom at the pinch's start and the canvas pixel it holds
 	gestures = Gestures.new(scope, {
 		View = view,
 		Canvas = function(): Canvas.Cached?
 			return current
 		end,
 		Pan = function(delta: Vector2)
-			-- owner 2026-10-20: the map does not slide away for ever: the view's middle stays over the drawn map
-			local want = Fusion.peek(center) - delta
-			local canvas = current and current.canvas
-			if canvas then
-				want = Vector2.new(
-					math.clamp(want.X, 0, canvas.Size.X.Offset),
-					math.clamp(want.Y, 0, canvas.Size.Y.Offset)
-				)
-			end
-			center:set(want)
+			overlay.hideHint()
+			jumpView(center - delta, zoom)
 		end,
-		Zoom = stepZoom,
-		-- S3: the pinch in steps from its start, so it goes on across the levels like the wheel
-		PinchStart = function(): number
-			pinchSteps = 0
-			return 0
+		Zoom = function(notches: number, at: Vector2)
+			hideMenu()
+			zoomBy(WHEEL ^ notches, fromMiddle(at))
 		end,
-		PinchSet = function(steps: number)
-			if steps ~= pinchSteps then
-				local delta = steps - pinchSteps
-				pinchSteps = steps
-				stepZoom(delta)
-			end
+		PinchStart = function(at: Vector2)
+			hideMenu()
+			pinchZoom = zoom
+			pinchAt = center + fromMiddle(at) / zoom
+		end,
+		PinchSet = function(factor: number, at: Vector2)
+			local near, far = zoomLimits()
+			local want = math.clamp(pinchZoom * factor, near, math.max(near, far))
+			jumpView(pinchAt - fromMiddle(at) / want, want)
 		end,
 		Select = function(entry: Selection)
 			hideMenu()
 			Sounds.play("click")
-			if entry.kind == "region" then
+			if entry.kind == "place" then
+				-- a land's name, the city's crown: that ground from closer by
 				overlay.hideHint()
-				jumpTo(entry.id) -- S3: a region's name plate on the world
+				local rect = (entry.extra :: WorldAtlas.Mark).rect
+				if rect then
+					showGround(rect[1], rect[2], rect[3], rect[4])
+				else
+					jumpTo((entry.extra :: WorldAtlas.Mark).map)
+				end
 				return
-			end
-			if entry.kind == "cluster" then
+			elseif entry.kind == "cluster" then
 				overlay.hideHint()
 				openCluster(entry.extra :: any)
+				return
+			elseif entry.kind == "group" then
+				overlay.hideHint()
+				openGroup(entry.extra :: any)
 				return
 			end
 			selectCard(entry.kind, entry.id, entry.extra)
@@ -883,9 +937,10 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end,
 	})
 
-	-- One set of connections for the icons and areas of the shown map.
+	-- One set of connections for the symbols of the shown map.
 	local connections: { RBXScriptConnection } = {}
 	local wiredCanvas: Canvas.Cached? = nil
+	local wiredWorld: World.World? = nil
 	local function unwire()
 		for _, connection in connections do
 			connection:Disconnect()
@@ -894,6 +949,10 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		if wiredCanvas then
 			wiredCanvas.onCluster = nil
 			wiredCanvas = nil
+		end
+		if wiredWorld then
+			wiredWorld.marks.on = nil
+			wiredWorld = nil
 		end
 	end
 	local function wire()
@@ -931,11 +990,26 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				return icon.shown
 			end)
 		end
-		-- S3: the regions' name plates on the world (a click opens the region)
-		for _, region in (cached.regions or {}) :: { Canvas.RegionEntry } do
-			hook(region.button, { kind = "region", id = region.id }, function()
-				return Vector2.new(region.button.Position.X.Offset, region.button.Position.Y.Offset)
-			end)
+		-- The marks of the one world are pooled: which one a symbol stands for is told at the event.
+		local shownWorld = world
+		if shownWorld then
+			wiredWorld = shownWorld
+			local hoverKey: string? = nil
+			shownWorld.marks.on = function(event, entry, input)
+				local key = entry.mark.key
+				local picked: Selection = if entry.more
+					then { kind = "group", id = key, extra = entry }
+					else Atlas.selection(entry.mark)
+				if event == "tap" and input then
+					gestures.buttonTap(input, picked)
+				elseif event == "enter" then
+					hoverKey = key
+					showHint(picked, (shownWorld.marks.pixelOf(key)))
+				elseif event == "leave" and hoverKey == key then
+					hoverKey = nil
+					showHint(nil, nil)
+				end
+			end
 		end
 		-- Cluster badges are pooled in the canvas; the current cluster of a badge is read at the event.
 		local clusterEntry: Selection? = nil
@@ -952,13 +1026,6 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			elseif hoverEntry ~= nil and hoverEntry == clusterEntry then
 				showHint(nil, nil)
 			end
-		end
-		for _, area in cached.areas do
-			local entry: Selection = { kind = "area", id = area.area.id, extra = { map = cached.mapId } }
-			hook(area.frame, entry, function()
-				local x, z = AreaAdvice.centre(area.area)
-				return pixelOf(x, z)
-			end)
 		end
 		for i, button in partyMarkers do
 			table.insert(
@@ -1016,46 +1083,65 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		Canvas.applyZone(cached, shown, if shown then QuestZoneState.caption(shown, Text.now) else nil)
 	end
 
+	-- The way to the guide's target, else to the led quest's goal.
+	local function followRoute()
+		local target = Fusion.peek(NavTarget.Target)
+		local to: Route.Place? = nil
+		if target then
+			to = { map = target.map, x = target.x, z = target.z }
+		elseif not Fusion.peek(hidden).objective then
+			to = atlasContext().goal
+		end
+		local here = Maps.get(Fusion.peek(mapId) or "")
+		local position = myPosition()
+		local from: Route.Place? = if here and position
+			then { map = here.id, x = position.X - here.offset.x, z = position.Z - here.offset.z }
+			else nil
+		route.follow(from, if world then to else nil, Fusion.peek(level) or 1)
+	end
+	route = Route.new(scope :: any, function()
+		layoutDue = true
+	end)
+
 	local function show(id: string)
 		if current then
 			current.canvas.Parent = nil
 		end
 		hideMenu()
 		showHint(nil, nil)
-		current = Canvas.get(id)
+		world = if id == WORLD then World.get() else nil
+		current = if world then world.cached else Canvas.get(id)
 		emptyLabel.Visible = current == nil
 		if not current then
 			unwire()
 			return
 		end
 		local cached = current
-		-- S22: open on the player (their own map) with the recommended area outlined.
-		local playerLevel = Fusion.peek(level) or 1
-		local best = if Areas.byMap[id] then AreaAdvice.best(playerLevel, id) else nil
-		highlight:set(if best then best.id else nil)
-		Canvas.refresh(cached, playerLevel, {
-			onlyRecommended = Fusion.peek(onlyRecommended),
-			highlight = Fusion.peek(highlight),
-			profiles = Fusion.peek(showProfiles),
-		})
-		Canvas.applyMarks(cached, Fusion.peek(NpcMarkState.Marks))
+		if world then
+			-- S22: the recommended ground of the land the character is in is outlined
+			local here = Fusion.peek(mapId) or ""
+			local best = if Areas.byMap[here] then AreaAdvice.best(Fusion.peek(level) or 1, here) else nil
+			highlight:set(if best then best.id else nil)
+			refreshAtlas()
+		else
+			Canvas.applyMarks(cached, Fusion.peek(NpcMarkState.Marks))
+			applyNames(cached)
+			staticCounts:set(Canvas.counts(cached))
+		end
 		applyZone(cached)
-		applyNames(cached)
-		staticCounts:set(Canvas.counts(cached))
 		uiScale.Parent = cached.canvas
 		dynamic.Parent = cached.canvas
 		cached.canvas.Parent = holder
-		center:set(Vector2.new(cached.canvas.Size.X.Offset / 2, cached.canvas.Size.Y.Offset / 2))
-		if id == Fusion.peek(mapId) then
-			local me = myPixel()
-			if me then
-				center:set(me)
-			end
-		end
-		applyLayout() -- also the ring: the pinned card stays, but its ring belongs to the old map
+		drawnZoom = 0 -- the new canvas's symbols take the zoom
+		local size = cached.canvas.Size
+		local middle = if world
+			then Canvas.worldPixel(cached, 0, 0) -- the city
+			else Vector2.new(size.X.Offset / 2, size.Y.Offset / 2)
+		jumpView(myPixel() or middle, if world then WorldMapView.OPEN else Canvas.step(1))
 		refreshMarks()
+		followRoute()
 		wire()
-		place()
+		applyLayout() -- also the ring: the pinned card stays, but its ring belongs to the old map
 	end
 
 	scope:Observer(selected):onBind(function()
@@ -1063,15 +1149,11 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		markMode:set(false)
 		show(Fusion.peek(selected))
 	end)
-	scope:Observer(zoomIndex):onChange(function()
-		overlay.hideHint()
-		applyLayout()
-		place()
-		hideMenu()
-	end)
-	scope:Observer(center):onChange(place)
-	scope:Observer(touch):onChange(applyLayout)
-	scope:Observer(labels):onChange(applyLayout)
+	local function relayout()
+		layoutDue = true
+	end
+	scope:Observer(touch):onChange(relayout)
+	scope:Observer(labels):onChange(relayout)
 	-- Filters: relayout now, save the hidden categories a moment after the last change.
 	local saveToken = 0
 	local unsaved = false
@@ -1083,8 +1165,9 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	end
 	scope:Observer(hidden):onChange(function()
 		overlay.hideHint()
-		applyLayout()
+		refreshAtlas()
 		refreshMarks()
+		followRoute()
 		if current then
 			applyZone(current)
 		end
@@ -1098,42 +1181,41 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end)
 	end)
 	table.insert(scope, saveFilters) -- closing the window right after a change still saves it
-	local function refreshView()
-		if current then
-			Canvas.refresh(current, Fusion.peek(level) or 1, {
-				onlyRecommended = Fusion.peek(onlyRecommended),
-				highlight = Fusion.peek(highlight),
-				profiles = Fusion.peek(showProfiles),
-			})
-		end
-	end
-	scope:Observer(level):onChange(refreshView)
+	for _, value in
+		{
+			level,
+			onlyRecommended,
+			showProfiles,
+			UiArtState.Loaded,
+			IconState.Mode,
+			State.Value({ "character", "foundPlaces" }),
+			State.Value({ "character", "quests" }), -- a wagon quest handed in opens its outpost
+		} :: { any }
 	do
-		-- S3: the fog follows the regions reached and the map the character stands on
-		scope:Observer(State.Value({ "character", "visitedMaps" })):onChange(refreshView)
-		scope:Observer(mapId):onChange(refreshView)
+		scope:Observer(value):onChange(refreshAtlas)
+	end
+	scope:Observer(highlight):onChange(relayout)
+	for _, value in { QuestTrack.Target, QuestTrack.Tracked, NavTarget.Target, mapId } :: { any } do
+		scope:Observer(value):onChange(function()
+			refreshAtlas()
+			followRoute()
+		end)
 	end
 	scope:Observer(Text.Lang):onChange(function()
-		refreshView()
+		refreshAtlas()
 		if current then
 			applyNames(current)
-			applyLayout()
 		end
 		if #stack > 0 then
 			renderCard(true)
 		end
 	end)
-	scope:Observer(onlyRecommended):onChange(refreshView)
-	scope:Observer(UiArtState.Loaded):onChange(refreshView) -- S119: the "recommended" badge
-	scope:Observer(IconState.Mode):onChange(refreshView)
-	scope:Observer(showProfiles):onChange(refreshView)
-	scope:Observer(highlight):onChange(refreshView)
 	scope:Observer(NpcMarkState.Kinds):onChange(function() -- R01 znaczniki: kinds change with the marks (and alone)
-		if current then
+		if current and not world then
 			Canvas.applyMarks(current, Fusion.peek(NpcMarkState.Marks))
 			staticCounts:set(Canvas.counts(current))
-			applyLayout()
 		end
+		refreshAtlas()
 	end)
 	scope:Observer(QuestZoneState.Zone):onChange(function()
 		if current then
@@ -1147,22 +1229,32 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			renderCard(true)
 		end
 	end)
-	table.insert(scope, view:GetPropertyChangedSignal("AbsoluteSize"):Connect(place))
+	table.insert(
+		scope,
+		view:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			jumpView(center, zoom) -- the limits follow the size
+		end)
+	)
+
+	-- The map the list opens on: the land in the middle of the view, or the cave shown.
+	local listed = scope:Computed(function(use): string
+		local id = use(selected)
+		return if id == WORLD then use(regionNow) else id
+	end)
 
 	-- Area rows in the list: zoom in on the area, outline it and open its card.
 	local function focusArea(area: Areas.Area)
 		drawerOpen:set(false)
-		if not current then
-			return
-		end
+		local map = Fusion.peek(listed)
 		local cx, cz = AreaAdvice.centre(area)
-		highlight:set(area.id)
-		zoomIndex:set(math.max(Fusion.peek(zoomIndex), Canvas.step(2)))
-		local p = pixelOf(cx, cz)
-		if p then
-			center:set(p)
+		-- a ground still to be found: its card (name, levels, monsters), not its place
+		if WorldAtlas.shows("area", area.id, map, cx, cz, State.Get({ "character", "foundPlaces" }) or {}) then
+			centerOn(map, cx, cz, 3)
+			highlight:set(area.id)
+		else
+			jumpTo(map)
 		end
-		selectCard("area", area.id, { map = current.mapId })
+		selectCard("area", area.id, { map = map })
 	end
 
 	-- Requests from outside (minimap click, search, the HUD): centre / open a card.
@@ -1172,36 +1264,37 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end
 		NavTarget.MapFocus:set(nil)
 		local map = focus.map or Fusion.peek(mapId) or "city"
-		if focus.x and focus.z and WorldMapView.offCanvas(map, focus.x, focus.z) then
-			centerOn(map, focus.x, focus.z)
-			if focus.card then
-				selectCard(focus.card.kind, focus.card.id, (focus.card :: any).extra)
-			end
-			return
+		showMap(map)
+		local at = if current and focus.x and focus.z then Canvas.project(current, map, focus.x, focus.z) else nil
+		if not at and map == Fusion.peek(mapId) then
+			at = myPixel()
 		end
-		if Fusion.peek(selected) ~= map then
-			selected:set(map)
-		end
-		if focus.zoom then
-			zoomIndex:set(Canvas.step(focus.zoom))
-		end
-		if focus.x and focus.z then
-			local p = pixelOf(focus.x, focus.z)
-			if p then
-				center:set(p)
-			end
-		elseif map == Fusion.peek(mapId) then
-			local me = myPixel()
-			if me then
-				center:set(me)
-			end
+		if at then
+			local step = focus.zoom
+			local want = if not step
+				then zoom
+				elseif world then STEPS[math.clamp(step, 1, #STEPS)]
+				else Canvas.step(step)
+			jumpView(at, if step == 0 then 0 else want) -- 0: the whole world
+		elseif not focus.x then
+			jumpTo(map)
 		end
 		if focus.card then
 			selectCard(focus.card.kind, focus.card.id, (focus.card :: any).extra)
 		end
 	end
-	scope:Observer(NavTarget.MapFocus):onBind(function()
-		applyFocus(Fusion.peek(NavTarget.MapFocus))
+	applyFocus(Fusion.peek(NavTarget.MapFocus))
+	-- deferred: it clears the request, which inside the observer would run the observer again (Fusion's infinite loop)
+	local open = true
+	table.insert(scope, function()
+		open = false
+	end)
+	scope:Observer(NavTarget.MapFocus):onChange(function()
+		task.defer(function()
+			if open then
+				applyFocus(Fusion.peek(NavTarget.MapFocus))
+			end
+		end)
 	end)
 
 	-- Search results: switch the map, zoom to the thing, open its card.
@@ -1235,11 +1328,11 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	-- Chip counts: the symbols of the shown map plus the live markers on it (party, own marks, quest target, event).
 	local counts = scope:Computed(function(use): { [string]: number }
 		local out = table.clone(use(staticCounts))
-		local map = use(selected)
+		local canvasId = use(selected)
 		local party = use(partyState)
 		if type(party) == "table" and type(party.members) == "table" then
 			for _, member in party.members do
-				if member.id ~= Players.LocalPlayer.UserId and member.map == map then
+				if member.id ~= Players.LocalPlayer.UserId and canvasOf(member.map or "") == canvasId then
 					out.party = (out.party or 0) + 1
 				end
 			end
@@ -1247,24 +1340,24 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		local marks = use(marksState)
 		if type(marks) == "table" then
 			for _, mark in marks do
-				if type(mark) == "table" and mark.map == map then
+				if type(mark) == "table" and canvasOf(mark.map) == canvasId then
 					out.mark = (out.mark or 0) + 1
 				end
 			end
 		end
 		local target = use(QuestTrack.Target)
-		if target and target.map == map and target.x and use(QuestTrack.Tracked) == true then
+		if target and canvasOf(target.map) == canvasId and target.x and use(QuestTrack.Tracked) == true then
 			out.objective = 1
 		end
 		local event = use(worldEvent)
-		if type(event) == "table" and event.map == map then
+		if type(event) == "table" and canvasOf(event.map) == canvasId then
 			out.event = 1
 		end
 		return out
 	end)
 
-	local function zoomBy(delta: number)
-		stepZoom(delta) -- S3: across the levels in the open world
+	local function zoomStep(delta: number)
+		zoomBy(BUTTON ^ delta)
 	end
 
 	-- P7: party members and the quest goal outside the view (arrows) or on another map (chips).
@@ -1342,11 +1435,23 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 
 	-- Moving markers (positions only) and the live card refresh.
 	local liveClock = 0
+	local bossWasLive = atlasContext().bossLive
+	local laidAt = Vector2.zero -- the character's canvas pixel at the last layout
 	table.insert(
 		scope,
 		RunService.RenderStepped:Connect(function(dt)
 			if not current then
 				return
+			end
+			-- the wheel's zoom on its way
+			if math.abs(math.log(zoomGoal / zoom)) > 1e-3 then
+				local part = 1 - math.exp(-EASE * dt)
+				local next = zoom * math.exp(math.log(zoomGoal / zoom) * part)
+				if math.abs(math.log(zoomGoal / next)) < 4e-3 then
+					next = zoomGoal
+				end
+				local x, y = WorldMapView.zoomAt(center.X, center.Y, zoom, next, zoomPointer.X, zoomPointer.Y)
+				setView(Vector2.new(x, y), next)
 			end
 			local me = myPixel()
 			local heading: number? = nil
@@ -1357,10 +1462,25 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				heading = math.deg(math.atan2(look.X, -look.Z))
 			end
 			overlay.step(current, me, heading, Fusion.peek(hidden), stack[1])
-			edges.step(edgeTargets(current), Fusion.peek(center), zoom(), viewSize())
+			edges.step(edgeTargets(current), center, zoom, viewSize())
+			local now = os.clock()
+			if now >= settleAt or (me and (me - laidAt).Magnitude * zoom > WALKED) then
+				settleAt = math.huge
+				layoutDue = true
+			end
+			if layoutDue and (now - lastMove >= LAYOUT_REST or now - lastLayout >= LAYOUT_EVERY) then
+				laidAt = me or laidAt
+				applyLayout()
+			end
 			liveClock += dt
 			if liveClock >= LIVE_REFRESH then
 				liveClock = 0
+				followRoute()
+				local live = atlasContext().bossLive
+				if live ~= bossWasLive then
+					bossWasLive = live
+					refreshAtlas()
+				end
 				local top = stack[#stack]
 				-- S149b: the world boss card counts down and follows the fight's HP
 				if
@@ -1381,6 +1501,9 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		Open = filterOpen,
 		SetOpen = setFilterOpen,
 		Labels = labels,
+		LabelsSwitch = scope:Computed(function(use): boolean
+			return use(selected) ~= WORLD
+		end),
 		Touch = touch,
 	}) :: Frame
 	filterHeight:set(filters.AbsoluteSize.Y)
@@ -1399,14 +1522,10 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	end
 
 	local function centreOnMe()
-		-- S3: an open canvas that shows the player stays (the world, a neighbour region)
-		local shown = current ~= nil and current.origin ~= nil and myPixel() ~= nil
-		if not shown and Fusion.peek(selected) ~= Fusion.peek(mapId) then
-			selected:set(Fusion.peek(mapId) or "city")
-		end
+		showMap(Fusion.peek(mapId) or "city")
 		local me = myPixel()
 		if me then
-			center:set(me)
+			jumpView(me, zoom)
 		end
 	end
 
@@ -1478,7 +1597,11 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				[Children] = {
 					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 3) }),
 					Panels.mapList(scope, {
-						Selected = selected,
+						Selected = listed,
+						OnMap = function(id: string)
+							drawerOpen:set(false)
+							jumpTo(id)
+						end,
 						MapId = mapId,
 						Level = level,
 						Highlight = highlight,
@@ -1526,12 +1649,12 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		local function levelButton(
 			order: number,
 			text: Fusion.UsedAs<string>,
-			which: string?,
+			which: number?, -- lit at this closeness of the world (Logic/WorldAtlas.tierAt)
 			onClick: () -> (),
 			sign: ButtonSign?
 		)
 			local active = scope:Computed(function(use): boolean
-				return which ~= nil and use(levelNow) == which
+				return which ~= nil and use(selected) == WORLD and use(tierNow) == which
 			end)
 			return scope:New("TextButton")({
 				Name = `Level{order}`,
@@ -1577,13 +1700,11 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			ZIndex = 26,
 			[Children] = {
 				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
-				levelButton(1, Text.T(scope, "worldmap.level.world"), "world", showWorld),
-				levelButton(2, Text.T(scope, "worldmap.level.region"), "region", function()
-					showRegion(false)
+				levelButton(1, Text.T(scope, "worldmap.level.world"), 1, showWorld),
+				levelButton(2, Text.T(scope, "worldmap.level.region"), 2, function()
+					jumpTo(Fusion.peek(regionNow))
 				end),
-				levelButton(3, Text.T(scope, "worldmap.level.local"), "local", function()
-					showRegion(true)
-				end),
+				levelButton(3, Text.T(scope, "worldmap.level.local"), 3, showNearby),
 				levelButton(
 					4,
 					Text.T(scope, "worldmap.level.me"),
@@ -1637,10 +1758,11 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				rowButton(
 					i,
 					scope:Computed(function(use): string
-						return `{Text.get(use, `worldmap.jump.{id}`)} {map.minLevel}–{map.maxLevel}`
+						local name = Text.get(use, `worldmap.jump.{id}`)
+						return if id == "city" then name else `{name} {map.minLevel}–{map.maxLevel}`
 					end),
 					scope:Computed(function(use): boolean
-						return use(selected) == id
+						return use(selected) == WORLD and use(regionNow) == id
 					end),
 					function()
 						Sounds.play("click")
@@ -1685,13 +1807,16 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		})
 	end
 
+	local onWorld = scope:Computed(function(use): boolean
+		return use(selected) == WORLD
+	end)
 	if not phone then
 		local out: { any } = {
 			left :: Instance,
 			view,
 			Panels.bands(scope, {
 				Position = UDim2.fromOffset(listWidth + 10, 10 + rowHeight),
-				Selected = selected,
+				Visible = onWorld,
 				Level = level,
 				OnlyRecommended = onlyRecommended,
 				ShowProfiles = showProfiles,
@@ -1701,7 +1826,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			Panels.bar(scope, {
 				Position = UDim2.new(0, listWidth, 1, 0),
 				Size = UDim2.new(1, -listWidth, 0, 40),
-				ZoomBy = zoomBy,
+				ZoomBy = zoomStep,
 				CentreOnMe = centreOnMe,
 			}),
 			-- P8: the Mark button right of the bar's + − "Centre on me" (34 + 34 + 140 px and the gaps)
@@ -1884,10 +2009,10 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
 			side(1, "+", function()
-				zoomBy(1)
+				zoomStep(1)
 			end),
 			side(2, "−", function()
-				zoomBy(-1)
+				zoomStep(-1)
 			end),
 			side(3, "", centreOnMe, { sideIcon(UiArt.hudIcon("target"), "◎") }),
 			side(4, "", toggleMarkMode, { markStroke, sideIcon(UiArt.mark("flag"), "▲") }),
@@ -1899,7 +2024,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		left,
 		Panels.bands(scope, {
 			Position = UDim2.fromOffset(8, 8),
-			Selected = selected,
+			Visible = onWorld,
 			Level = level,
 			OnlyRecommended = onlyRecommended,
 			ShowProfiles = showProfiles,
@@ -1919,6 +2044,7 @@ end
 -- Drops the cached static layers and search indexes (admin /mapcache clear, a rebuilt map).
 function WorldMap.clearCache()
 	Canvas.clearCache()
+	World.clearCache()
 	Search.clearCache()
 end
 

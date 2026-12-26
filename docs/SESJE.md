@@ -19003,3 +19003,9 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-26: Król Królików
 - `Data/Monsters` (`king`, `variantsOf`, `sizeOf`), `Logic/MonsterStats`, `MonsterService`, `RigBuilder`, `Data/WorldModels` (rabbit_glade), bestiariusz, karta potwora, wiki; test w `tests/world_rabbit_glade.spec`.
+
+## Malowana mapa całego świata (2026-12-26)
+- Okno M rysuje jeden świat: malowany obraz (`Data/WorldPicture`: przegląd, 20 kafli, miasto; bez obrazu rysunek z danych), znaki z danych gry w trzech poziomach przybliżenia (`Logic/WorldAtlas`, `Logic/WorldMapView`), `UI/Screens/WorldMap/` (`World`, `Ground`, `Atlas`, `Marks`, `Route`).
+- Odkrywanie: `character.foundPlaces` (`RegionWatcherService`, `AccountSchema`; odwiedzone wcześniej krainy zostają odkryte).
+- Malowanie: `tools/worldmap/` (`build.sh`, `paint.py`, `marks.luau`, `preview.py`). Oglądanie w Studio bez myszy: `UiCall` `map <x>,<z> [0-4]`, `touch on|off`, skrypt `tools/diag/world_map.luau`.
+- Obejrzane w Studio dwa razy (PC i układ telefonu), potem zgoda właściciela. Testy: `worldatlas.spec`, `worldmapview.spec`.

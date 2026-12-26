@@ -10,6 +10,9 @@
 -- the state like after a teleport, without the screen (UI/WorldPos, WorldController, DecorController...).
 -- Skipped: a dead character (the body stays where it fell), an anchored root (Placement: a teleport or a spawn is
 -- moving the character; its map is already the target's) and SETTLE s after anybody else changed the map.
+-- Owner 2026-12-25: the same loop finds the world map's exact places (Logic/WorldAtlas.finds, character.foundPlaces):
+-- on an open map every LOOK s once the character moved LOOK_MOVED studs, through the places it has still to find; being
+-- in a cave finds its way in.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,6 +21,7 @@ local Shared = ReplicatedStorage.Shared
 
 local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
+local WorldAtlas = require(Shared.Logic.WorldAtlas)
 local WorldLayout = require(Shared.Data.WorldLayout)
 local WorldRegions = require(Shared.Logic.WorldRegions)
 
@@ -41,6 +45,8 @@ local SETTLE = 1.0
 -- again after TELL_AGAIN seconds.
 local UNBUILT_REACH = 14
 local TELL_AGAIN = 20
+local LOOK = 1.0
+local LOOK_MOVED = 10
 
 local PlayerStateService: any
 local TravelService: any
@@ -53,6 +59,38 @@ local WorldService: any
 local seen: { [Player]: string } = {}
 local settleUntil: { [Player]: number } = {}
 local toldUntil: { [Player]: number } = {}
+-- What each player has still to find (rebuilt after a find), when and where it last looked round.
+type Look = { left: { WorldAtlas.Mark }?, at: number, x: number, z: number }
+local looks: { [Player]: Look } = {}
+
+local function remember(player: Player, key: string)
+	PlayerStateService.Set(player, { "character", "foundPlaces", key }, true)
+end
+
+local function lookRound(player: Player, found: { [string]: boolean }, x: number, z: number, now: number)
+	local look = looks[player]
+	if not look then
+		look = { left = nil, at = -math.huge, x = math.huge, z = math.huge }
+		looks[player] = look
+	end
+	if now - look.at < LOOK or (x - look.x) ^ 2 + (z - look.z) ^ 2 < LOOK_MOVED ^ 2 then
+		return
+	end
+	look.at, look.x, look.z = now, x, z
+	local left = look.left or WorldAtlas.unfound(found)
+	look.left = left
+	for _, key in WorldAtlas.finds(x, z, found, left) do
+		remember(player, key)
+		look.left = nil
+	end
+end
+
+local function forget(player: Player)
+	seen[player] = nil
+	settleUntil[player] = nil
+	toldUntil[player] = nil
+	looks[player] = nil
+end
 
 local function check(player: Player, now: number)
 	if PlayerStateService.GetPhase(player) ~= "playing" then
@@ -73,12 +111,18 @@ local function check(player: Player, now: number)
 		-- a teleport, a spawn or a zone volume moved the character: let the position settle first
 		seen[player] = current
 		settleUntil[player] = now + SETTLE
+		local key = WorldAtlas.caveFind(current, char.foundPlaces)
+		if key then
+			remember(player, key)
+			looks[player] = nil
+		end
 		return
 	end
 	if now < (settleUntil[player] or 0) or not WorldLayout.isOpen(current) or ResourceService.IsDead(player) then
 		return
 	end
 	local p = root.Position
+	lookRound(player, char.foundPlaces, p.X, p.Z, now)
 	local map = WorldRegions.mapAt(p.X, p.Z, current)
 	if map == current then
 		return
@@ -99,16 +143,8 @@ function RegionWatcherService.Init(registry)
 end
 
 function RegionWatcherService.Start()
-	CharacterService.CharacterLeaving:Connect(function(player: Player)
-		seen[player] = nil
-		settleUntil[player] = nil
-		toldUntil[player] = nil
-	end)
-	Players.PlayerRemoving:Connect(function(player: Player)
-		seen[player] = nil
-		settleUntil[player] = nil
-		toldUntil[player] = nil
-	end)
+	CharacterService.CharacterLeaving:Connect(forget)
+	Players.PlayerRemoving:Connect(forget)
 	task.spawn(function()
 		while true do
 			task.wait(INTERVAL)

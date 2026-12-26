@@ -31,7 +31,7 @@ export type Focus = {
 	map: string?, -- nil = the player's map
 	x: number?, -- nil = the player
 	z: number?,
-	zoom: number?, -- zoom index
+	zoom: number?, -- zoom index (0: the whole world)
 	card: { kind: string, id: string }?,
 }
 
