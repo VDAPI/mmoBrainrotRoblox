@@ -1,3 +1,28 @@
+# Wpisy: swiat.krucze-pole v03 (2026-12-26): spalone gospodarstwo na tarasach
+
+**Dlaczego v03:** v02 było płaskie (312 × 252), z drobiazgami rozsianymi po równo, bez zamknięcia i bez miejsca dla Elity. v03 to zamknięte
+miejsce z różnicami wysokości: **wąwóz drogi** między suchymi murkami, pod dwoma martwymi cierniami → **plac** ze starym klepiskiem z płyt;
+tarasy 7–8 nad placem z niskim spalonym zbożem; na północy **stodoła ze złamanym grzbietem**, na południu na pagórku (11) **wypalony wiatrak
+wieżowy** (jedno całe skrzydło, dwa ułamane, nigdy naprzeciw siebie); na wprost **czarny dąb** (87 nad polem) na rzeźbionej skale ze ścieżką do
+dziupli; za przejściem **krąg Elity**: położone zboże, mur 8 i **ogromny strach na wróble** (ok. 50; ze słomy, desek i łachmanów, płaszcz z
+piór, jedno ramię zwisa, drugie zgięte z sierpem) i trzy małe, które mu się kłaniają. Wrony: gniazda z jajami, pióra wielkości człowieka,
+trójpalczaste ślady. Dziki: rozryta ziemia na końcach tarasów. Zbóje: zimne palenisko i szałas z desek stodoły za skałą.
+Żadnych wron, krzyży ani rzeczy wiszących. Zadanie „Spalony młyn” zostaje przy osobnym spalonym koźlaku generatora (`Logic/LandCrows`).
+
+## Pliki i kolejność
+1. `build_v03.py` → `v03.glb`, `v03_teren.json` (teren co 4 studia, tuż pod glebą modelu), `v03_kolizja.json` (bryły, ścieżka na skałę,
+   latarnie, koła `keep`). Bierze narzędzia z `build.py` i `build_v02.py` (nie kasować), dawny teren z `v02_teren.json`.
+2. `teren_do_gry.py` → `src/shared/Data/Lands/CrowGround.luau` i `keep` w `Data/WorldModels`.
+3. `tools/kit/world_models.py … world_crow_field_01 world_crow_field_grain_01` → oba GLB w `do_importu` i dane.
+
+- **Trzeba zaimportować oba pliki jeszcze raz** (`world_crow_field_01.glb`, `world_crow_field_grain_01.glb`).
+- Trójkąty: 28 348 + 4 951 = 33 299 (v02: 27 619 + 17 216 = 44 835). Model zboża jest ponad trzy razy mniejszy i nadal potrzebny:
+  spalone źdźbła do 1,9, bruzdy, położone zboże kręgu, sucha trawa; nic już nie jest w nim pomijane (`leave`) ani zakopane.
+- Początek i układ jak w v02. Obrys ok. 266 × 241 × 87.
+- Pióra, źdźbła i blaszki to pojedyncze arkusze: obie strony rysuje `tools/studio/sort_imports.luau`.
+- Koła: plac 24 → 26, Elita 20 → 25, dziki 13/14 → 14/15, zbóje 11 → 13; wejście 24, plac do Elity 32.
+- Elita przeniesiona z (−66, 78) do kręgu (58, −50), dziki z (50, −46) na jej dawne miejsce.
+
 # Wpisy do plików wspólnych: swiat.krucze-pole v02
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Dom wron padlinożernych na Kruczym

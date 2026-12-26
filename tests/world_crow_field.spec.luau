@@ -53,24 +53,27 @@ describe("the Crows' Field (world_crow_field_01, world_crow_field_grain_01)", fu
 	it("stands as one place: both files at the same point, the plants without collision or shadow", function()
 		expect(grain.place.x == entry.place.x and grain.place.z == entry.place.z).toBe(true)
 		expect(grain.place.rot).toBe(entry.place.rot)
-		-- (2026-12-25: the plants that stay stand 1.3 deeper, so they do not hide the crows)
-		expect(math.round((entry.placement.ground.y - grain.placement.ground.y) * 100)).toBe(130)
+		-- (2026-12-26, v03: the burnt grain is low by itself, under 2 studs: nothing sunk, nothing left out)
+		expect(entry.placement.ground.y).toBe(grain.placement.ground.y)
+		expect(grain.placement.leave).toBeNil()
 		expect(#grain.geo.collide).toBe(0)
 		for name in grain.geo.colors do
 			expect(`{name} {table.find(grain.geo.shadowless, name) ~= nil}`).toBe(`{name} true`)
 		end
 	end)
 
-	it("lets a player walk its tracks: from the road to the oak, the tower, the barn, behind the oak, north", function()
+	it("lets a player walk it: down the lane to the yard, up both terraces, to the ring, behind the crag", function()
 		for _, way in
 			{
-				{ { -101, -2 }, { -89, -1 }, { -60, 2 }, { -30, 4 } },
-				{ { -30, 4 }, { -22, -12 }, { -10, -38 }, { 0, -56 }, { 3, -68 } },
-				{ { -10, -38 }, { 14, -42 }, { 36, -44 }, { 52, -46 }, { 78, -50 } },
-				{ { 52, -46 }, { 54, -35 }, { 68, -22 }, { 75, -4 }, { 74, 20 }, { 78, 44 } },
-				{ { -30, 4 }, { -40, 22 }, { -50, 42 }, { -58, 60 }, { -66, 76 } },
-				-- through the standing grain
-				{ { -30, 4 }, { -40, -40 }, { -76, -60 } },
+				{ { -101, -2 }, { -89, -1 }, { -60, 0 }, { -28, 3 } },
+				-- the south terrace and the boars at its end
+				{ { -34, -9 }, { -45, -16 }, { -66, -44 }, { -74, -58 }, { -80, -70 } },
+				-- the north one
+				{ { -38, 14 }, { -48, 23 }, { -64, 57 }, { -68, 76 } },
+				{ { -28, 3 }, { -3, -8 }, { 18, -21 }, { 38, -36 }, { 58, -50 } },
+				{ { 58, -50 }, { 68, -26 }, { 80, -8 }, { 86, 14 }, { 92, 47 } },
+				-- through the burnt grain
+				{ { -66, -44 }, { -44, -46 }, { -36, -70 } },
 			}
 		do
 			local _, why = walk(way)
@@ -78,26 +81,39 @@ describe("the Crows' Field (world_crow_field_01, world_crow_field_grain_01)", fu
 		end
 	end)
 
+	it("has heights: both terraces and the ring's rampart 6 to 9 studs over the yard, walls between", function()
+		local yard = drawn(-28, 3)
+		for _, p in { { -70, -45 }, { -66, 66 }, { 84, -76 } } do
+			local up = drawn(p[1], p[2]) - yard
+			expect(`{p[1]} {p[2]}: {up > 6 and up < 9.5}`).toBe(`{p[1]} {p[2]}: true`)
+		end
+		-- straight at the yard's north wall and the ring's: no step up
+		for _, way in { { { -20, 26 }, { -20, 40 } }, { { 74, -58 }, { 84, -64 } } } do
+			expect((walk(way))).toBeNil()
+		end
+	end)
+
 	it("carries a player up the rock's ramp to the oak", function()
 		local feet, why = walk({
-			{ 2, 44 },
-			{ 9.6, 38.7 },
-			{ 9, 33.7 },
-			{ 8.9, 28.9 },
-			{ 11.9, 19.6 },
-			{ 18.1, 13.4 },
-			{ 25.5, 11.2 },
-			{ 31.9, 13.1 },
-			{ 36.1, 17.4 },
+			{ 74, 3 },
+			{ 69.4, 10.5 },
+			{ 63.8, 5.0 },
+			{ 57.0, 1.9 },
+			{ 49.9, 1.3 },
+			{ 43.4, 2.9 },
+			{ 38.2, 6.2 },
+			{ 34.4, 10.4 },
+			{ 32.1, 15.1 },
+			{ 31.1, 19.7 },
 		})
 		expect(why).toBe("walked")
 		expect((assert(feet, "the rock's top")) > 12).toBe(true)
 	end)
 
-	it("gives a fight room: 24 studs free round the flock's ground, 20 round the Elite's, the others open", function()
+	it("gives a fight room: 26 studs free round the flock's ground, 25 round the Elite's, the others open", function()
 		local discs = table.clone(camp.plaza)
 		table.insert(discs, { camp.elite.x, camp.elite.y, camp.elite.r })
-		expect(camp.plaza[1][3] >= 24 and camp.elite.r >= 18).toBe(true)
+		expect(camp.plaza[1][3] >= 26 and camp.elite.r >= 25).toBe(true)
 		for _, disc in discs do
 			for dx = -disc[3], disc[3] do
 				for dy = -disc[3], disc[3] do
@@ -121,17 +137,17 @@ describe("the Crows' Field (world_crow_field_01, world_crow_field_grain_01)", fu
 		end
 	end)
 
-	it("has bare soil painted under its fields, tracks and trodden ground", function()
+	it("has bare soil painted under its fields, its yard and the ring", function()
 		local soil, all = 0, 0
 		for _, c in
 			{
-				{ -65, -40, 16 },
-				{ -16, 62, 14 },
-				{ 50, -45, 22 },
-				{ 108, 4, 16 },
-				{ -84, 42, 14 },
-				{ 102, 80, 13 },
-				{ -30, 4, 18 },
+				{ -70, -56, 20 },
+				{ -72, 54, 18 },
+				{ 100, 44, 20 },
+				{ 70, -92, 12 },
+				{ 36, 82, 14 },
+				{ 58, -50, 25 },
+				{ -28, 3, 24 },
 			}
 		do
 			for k = 0, 40 do
