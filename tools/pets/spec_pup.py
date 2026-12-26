@@ -695,6 +695,7 @@ class SnowPup(Pup):
         hangs down the flank. `pts` = (inside point, direction) along its middle. -> (last row, path, normals)"""
         path = [self.surface(c, d) for c, d in pts]
         n = len(path)
+        offs = np.broadcast_to(off, n)
         prof = ((-0.5, -0.25), (-0.46, 0.7), (-0.2, 0.95), (0.2, 1.0), (0.46, 0.7), (0.5, -0.25))
         vs, gu, gv, nrm, ln = [], [], [], [], 0.0
         for i in range(n):
@@ -709,7 +710,7 @@ class SnowPup(Pup):
                 for _ in range(4):
                     e = self.normal(q)
                     q = q - e * self.sample(q[None])[0]
-                vs.append(q + e * (off + thick * h))
+                vs.append(q + e * (offs[i] + thick * h))
                 gu.append(ln)
                 gv.append(x + 0.5)
         m = len(prof)
