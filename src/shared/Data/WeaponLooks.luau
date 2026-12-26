@@ -592,8 +592,9 @@ WeaponLooks.REST_POSES = table.freeze({
 	spear = { rShoulder = { -10, 28, 13 }, rElbow = { 90, 0, 0 }, rWrist = { -30, -18, 8 } },
 	-- staffs: the hand before the hip, the shaft upright (tilted forward a little)
 	upright = { rShoulder = { 10, 0, 12 }, rElbow = { 50, 0, 0 }, rWrist = { -64, 0, 0 } },
-	-- bows: low at the side, the upper limb leaning forward, turned so the string passes beside the forearm
-	bow = { lShoulder = { 4, 0, -14 }, lElbow = { 34, 0, 0 }, lWrist = { -64, -77, 76 } },
+	-- bows: low at the side, the upper limb leaning forward, turned outwards: the string passes beside the
+	-- forearm and the bow shows its curve from the front too
+	bow = { lShoulder = { 4, 0, -18 }, lElbow = { 34, 0, 0 }, lWrist = { -33, -78, 70 } },
 	-- crossbows: in both hands before the belt, the prod forward and down
 	crossbow = { lShoulder = { 26, -20, -8 }, lElbow = { 34, 0, 0 }, lWrist = { -92, 0, 0 } },
 	-- off-hands: the shield before the left side; a book, an orb or a relic on the raised fist

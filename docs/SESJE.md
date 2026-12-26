@@ -18977,3 +18977,5 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Jaskinie R10: brama wyjścia w Kurhanie (2026-12-26)
 - `art/zespol/jaskinie/kurhan` (`exitgate`): portal wyjścia w sali 1 stoi w dolmenie zamiast sam pod ścianą; warsztat malarzy znaków przesunięty obok. Krytyk wpuścił. Do importu: `CO-WGRAC-jaskinie-R10.txt` (1 paczka).
+## Tarcza i łuk od przodu (2026-12-26)
+- `Data/CharacterLife.SHIELD`, `Data/WeaponLooks.REST_POSES.bow`, `AnimationController` (druga ręka nie puszcza tarczy przy `/weaponpreview`). Sprawdzone na bryłach, bez Studio.

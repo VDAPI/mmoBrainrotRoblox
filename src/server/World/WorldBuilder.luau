@@ -37,8 +37,10 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapLooks = require(ReplicatedStorage.Shared.Data.MapLooks)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
+local RegionTerrain = require(ReplicatedStorage.Shared.Logic.RegionTerrain)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Steps = require(ReplicatedStorage.Shared.Logic.Steps)
+local TunnelWay = require(ReplicatedStorage.Shared.Logic.TunnelWay)
 local WorldGen = require(ReplicatedStorage.Shared.Logic.WorldGen)
 local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldPerf = require(ReplicatedStorage.Shared.Logic.WorldPerf)
@@ -468,6 +470,19 @@ function WorldBuilder.build(mode: string?): Folder
 	return root
 end
 
+-- The ground (world studs) the build of a late map writes: its square, or the wider one with its mountains, and the
+-- margin past it (World/RegionLayout).
+local function writtenGround(id: string): BuildPace.Rect
+	local at, map = Maps.origin(id), Maps.get(id)
+	assert(at and map, id)
+	local T = RegionTerrain.get(id)
+	local half = math.max(map.size.x, map.size.z) / 2
+	if T then
+		half = math.max(half, if T.rim then T.HALF else 0) + T.shape.writer.margin
+	end
+	return { x1 = at.x - half, z1 = at.z - half, x2 = at.x + half, z2 = at.z + half }
+end
+
 -- Builds the maps left by `build()` one after another, yielding between slices of work (S45; the slices and the maps'
 -- order: Logic/BuildPace, Config.WorldBuild). Called once from WorldService.Start; returns when every late map is built.
 function WorldBuilder.buildLate()
@@ -491,7 +506,7 @@ function WorldBuilder.buildLate()
 		end)
 		if ok then
 			local w = meter()
-			WorldBuilder.lateSeconds[name] = w.work + w.waited
+			WorldBuilder.lateSeconds[name] = (WorldBuilder.lateSeconds[name] or 0) + w.work + w.waited
 			log:info("background %s", WorldPerf.workLine(name, w))
 		else
 			log:error("open world %s failed: %s", name, tostring(err))
@@ -524,8 +539,43 @@ function WorldBuilder.buildLate()
 			rects[id] = { x1 = at.x - hx, z1 = at.z - hz, x2 = at.x + hx, z2 = at.z + hz }
 		end
 	end
+	-- open world: the landmark models of the regions and passes (World/WorldModelWriter), each once the ground round it is
+	-- done: the maps still to come and the tunnels write over what stood there before them
+	local models = WorldModelWriter.start(root)
+	local function near(): { BuildPace.Point }
+		local _, points = playing()
+		return if #points > 0 then points else { { x = 0, z = 0 } }
+	end
+	local function placeModels(unbuilt: { BuildPace.Rect }, go: ((distance: number) -> boolean)?)
+		if models.left == 0 or not WorldModelWriter.ready(models, unbuilt, near(), go) then
+			return
+		end
+		step("models", function()
+			WorldModelWriter.run(root, models, unbuilt, near, go, Steps.pause)
+		end)
+	end
+	local tunnelGround = TunnelWay.grounds()
 	local left = table.clone(WorldBuilder.late)
 	while #left > 0 do
+		-- the models a player is nearer to than to the next map come before it, unless somebody waits for a map
+		local unbuilt = table.clone(tunnelGround)
+		for _, id in left do
+			table.insert(unbuilt, writtenGround(id))
+		end
+		placeModels(unbuilt, function(distance: number): boolean
+			if next(WorldBuilder.waiting) ~= nil then
+				return false
+			end
+			for _, p in near() do
+				for _, id in left do
+					local rect = rects[id]
+					if rect and BuildPace.distance(p, rect) < distance then
+						return false
+					end
+				end
+			end
+			return true
+		end)
 		-- the map somebody waits for, else the one nearest to a player (the finished world is the same in any order)
 		local _, points = playing()
 		local id = BuildPace.next(left, rects, WorldBuilder.waiting, points, { x = 0, z = 0 }) or left[1]
@@ -547,10 +597,9 @@ function WorldBuilder.buildLate()
 	step("tunnels", function()
 		TunnelWriter.writeAll(root, Steps.pause)
 	end)
-	-- open world: the landmark models of the regions and passes (World/WorldModelWriter) once every terrain stands
-	step("models", function()
-		WorldModelWriter.writeAll(root, Steps.pause)
-	end)
+	-- the rest of the models: every terrain stands
+	placeModels({})
+	log:info("%d world models placed", models.count)
 	-- owner 2026-12-17 (PLAN §14 "Straż pól"): the field watch towers' placeholders where the Blender tower does not
 	-- stand yet (World/FieldWatchPosts; silent on any failure)
 	pcall(FieldWatchPosts.build, root)

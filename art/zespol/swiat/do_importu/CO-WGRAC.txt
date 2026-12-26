@@ -811,3 +811,12 @@ Import 3D w Studio (bez dzielenia i bez skalowania). Wszystkie cztery mają jede
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Modele pokażą się w grze dopiero po wstawieniu ich wpisów
 (art/zespol/swiat/lodowa-warownia/wstaw.py) na gałęzi większych Szczytów; wgrać można wcześniej.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, Lodowa Warownia: trzy poprawione modele, podmiana)
+
+Posągi rycerzy były w grze białe i gładkie. Nowe wersje zastępują te same nazwy, więc najpierw usunąć stare z Kit.world:
+  world_ice_hold_gate_01.glb     brama; 18 035 trójkątów, 31 siatek
+  world_ice_hold_hall_01.glb     dziedziniec z fontanną i sala; 20 990 trójkątów, 34 siatki
+  world_ice_hold_keep_01.glb     taras Elity i donżon; 21 469 trójkątów, 34 siatki
+Dziedziniec (world_ice_hold_yard_01) bez zmian. Potem tools/studio/sort_imports.luau i zapis miejsca.
