@@ -7013,6 +7013,11 @@ def crystal_heart_collision(objs, spec):
             if far > near + 1:
                 solid.append(ramp_between((x - f[0] * far, y - f[1] * far), (x - f[0] * near, y - f[1] * near), round(w * 0.46, 2), 0.0, round(0.42 * h, 1), -0.5))
     solid += pit_fill(solid, 2.0, 5.0, level)
+    # the low corners of the two tilted floes, beside the ramps' straight edges
+    solid += [box(x, y, (0.0, z)) for x, y, z in [((-28.6, -25.6), (4.5, 6.0), 3.1), ((-26.0, -24.4), (5.6, 6.7), 2.4), ((-23.8, -22.4), (6.7, 8.0), 1.3),
+                                                  ((-36.4, -34.4), (11.6, 13.4), 4.4), ((-32.6, -31.4), (14.4, 15.4), 2.6),
+                                                  ((33.6, 34.6), (4.7, 5.7), 2.6), ((34.6, 36.4), (4.7, 5.7), 4.0), ((36.4, 38.6), (4.7, 5.7), 4.6)]]
+    solid += [box((-41.7, -39.6), (-5.8, -3.7), (10.0, 13.8)), box((-45.4, -43.6), (-9.3, -7.7), (10.0, 14.5))]     # what lies on the ship's deck
     out += solid
     for pts, h in ways:
         # solid to the ice where nobody stands upright under them

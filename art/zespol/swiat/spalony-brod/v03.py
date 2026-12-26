@@ -127,8 +127,8 @@ def abutment3(s, seed):
     blocks(-AX - 0.5, AX + 0.5, y0 - (0.5 if s > 0 else 0), y1 + (0.5 if s < 0 else 0), 5.4, DK - 0.9, seed, ('x+', 'y-' if s > 0 else 'y+'), 0.45)
     boxr('kamien2', -AX - 0.9, AX + 0.9, y0 - (0.9 if s > 0 else -0.06), y1 + (0.9 if s < 0 else -0.06), DK - 0.8, DK)
     face_ = -1 if s > 0 else 1
-    cbox((-AX - 0.9, AX + 0.9), (s * (AY0 - 0.9), s * AY1), (-3.0, DK))
-    cbox((-AX - 1.4, AX + 1.4), (s * (AY0 - 1.4), s * AY1), (-3.0, 2.6))
+    cbox((-AX - 0.9, AX + 0.9), (s * (AY0 - 0.9), s * (AY1 + 0.4)), (-3.0, DK))
+    cbox((-AX - 1.4, AX + 1.4), (s * (AY0 - 1.4), s * (AY1 + 0.4)), (-3.0, 2.6))
     # the ramp: three broad courses of slabs a row on a dark bed between two cheek walls
     ye, zr = s * 55.0, lambda y: DK + (PAD - DK) * (abs(y) - AY1) / 11.0
     hull('bazalt', [(sx * 7.2, y, z) for sx in (-1, 1) for y, z in ((s * AY1, -2.0), (s * AY1, DK - 0.35), (ye, -2.0), (ye, PAD - 0.35))])
@@ -149,7 +149,7 @@ def abutment3(s, seed):
         c, y = (a + b_) / 2, s * 54.6
         hull('kamien2', [(c + ax * r, y + ay * r, z) for ax in (-1, 1) for ay in (-1, 1) for r, z in ((1.5, 2.0), (1.3, PAD + 4.6))])
         hull('kamien3', [(c + ax * r, y + ay * r, z) for ax in (-1, 1) for ay in (-1, 1) for r, z in ((1.65, PAD + 4.4), (1.65, PAD + 5.2), (0.3, PAD + 6.6))])
-        cbox((c - 1.4, c + 1.4), (y - 1.4, y + 1.4), (0.0, PAD + 5.8))
+        cbox((c - 1.65, c + 1.65), (y - 1.65, y + 1.65), (0.0, PAD + 5.8))
 
 
 def pointed(k, n):
@@ -313,9 +313,9 @@ def pier3(yc, seed, whole):
         cbox((-8.0, 8.0), (yc - T - 0.3, yc + T + 0.3), (-3.0, top + 0.8))
     else:
         ash(-7.0, 2.4, yc - T + 0.5, yc + T - 0.5, top - 0.75, 1.0)
-        cbox((-7.6, 2.4), (yc - T, yc + T), (-3.0, top - 0.3))
-        cbox((2.4, 5.0), (yc - T, yc + T), (-3.0, top - 1.5))
-        cbox((5.0, 7.6), (yc - T, yc + T), (-3.0, top - 2.1))
+        cbox((-7.7, 2.4), (yc - T - 0.4, yc + T + 0.4), (-3.0, top - 0.3))
+        cbox((2.4, 5.0), (yc - T - 0.4, yc + T + 0.4), (-3.0, top - 1.5))
+        cbox((5.0, 7.7), (yc - T - 0.4, yc + T + 0.4), (-3.0, top - 2.1))
     s = 1 if whole else -1
     crack('y', yc + s * T, s, [(-3.6, top - 0.5), (-2.4, 6.6), (-4.0, 5.0), (-3.2, 3.6)] if not whole else [(-3.6, 10.2), (-2.4, 8.2), (-4.0, 6.0), (-3.0, 4.0)], 0.34)
     crack('y', yc + s * T, s, [(4.6, top - 2.4), (5.4, 4.6), (4.4, 3.4)], 0.26)
@@ -437,7 +437,7 @@ def fallen():
     # in the river, under the gap
     for k, (a, b_, em) in enumerate((((-5.6, 9.2, 8.6), (-3.0, -4.0, -0.6), False), ((3.2, 9.4, 6.2), (6.4, -3.4, -0.4), False))):
         beam('wegiel', a, b_, 1.4, 1.2)
-        cbeam(a, b_, 0.6, 10)
+        cbeam(a, b_, 0.55, 14)
     hull('wegiel2', [(x, y, z + dz) for x, y, z in ((-5.4, -4.4, 0.3), (4.6, -6.0, 0.4), (5.6, -0.6, 2.2), (-4.4, 1.0, 2.0)) for dz in (-1.4, -0.6)])
     cbox((-5.0, 5.2), (-5.4, -2.7), (-1.6, 0.4))
     cbox((-4.8, 5.4), (-2.7, 0.4), (-1.6, 1.2))

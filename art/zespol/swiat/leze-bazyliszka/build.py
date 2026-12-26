@@ -823,7 +823,9 @@ def fallen():
             prism((-L / 2, 0, 0), L, (0, math.pi / 2, 0), 1.75 * sc, 340 + i, ('bazalt2', 'bazalt')[i % 2])
             prism((L / 2 + 1.3, 0.8, -0.1), 2.6, (0.2, math.pi / 2, 0.35), 1.6 * sc, 360 + i, 'bazalt2')
         c, s = math.cos(rz), math.sin(rz)
-        sline((x - c * L / 2, y - s * L / 2), (x + c * (L / 2 + 3.2), y + s * (L / 2 + 3.2)), 1.45 * sc, -0.5, z + 2.9 * sc)
+        sline((x - c * L / 2, y - s * L / 2), (x + c * (L / 2 + 0.4), y + s * (L / 2 + 0.4)), 1.5 * sc, -0.5, z + 2.9 * sc)
+        ex, ey = x + c * (L / 2 + 1.3) - s * 0.8, y + s * (L / 2 + 1.3) + c * 0.8          # the piece broken off its end, turned
+        sline((ex, ey), (ex + 2.6 * math.cos(rz + 0.35), ey + 2.6 * math.sin(rz + 0.35)), 1.45 * sc, -0.5, z + 2.8 * sc)
     rr = random.Random(17)
     for i in range(26):
         k = rr.randrange(1, 10)
@@ -1114,13 +1116,15 @@ def nest():
         a = 2 * math.pi * i / 12 + 0.1
         low = abs((math.degrees(a) - 205 + 180) % 360 - 180) < 36
         c, s = math.cos(a), math.sin(a)
-        for r, h, k in ((7.2, 0.9, 1.6), (5.9, 1.1, 1.9 if low else 2.95)):
+        for r, h, k in ((7.3, 1.05, 2.1), (5.9, 1.1, 2.3 if low else 3.2)):
             SOLIDS.append(('box', (x0 + r * c - h, x0 + r * c + h), (y0 + r * s - 1.95, y0 + r * s + 1.95), (-0.5, z0 + k), math.degrees(a)))
     scyl(x0, y0, 5.2, -0.5, z0 + 0.6)
     G = 'jaja'
     for i, (dx, dy, h, rx, ry) in enumerate(((0.4, 0.5, 6.2, 0.08, -0.05), (-2.7, 1.6, 5.2, -0.12, -0.25), (2.7, 2.2, 5.4, -0.2, 0.2), (2.6, -1.7, 4.8, 0.2, 0.28), (-1.3, -2.5, 4.6, 0.32, -0.1))):
         egg((x0 + dx, y0 + dy, z0 + 0.35), h, (rx, ry, i * 1.1), 950 + i)
-        scyl(x0 + dx, y0 + dy, h * 0.35, 0, z0 + 0.95 * h)
+        mid = mtx((x0 + dx, y0 + dy, z0 + 0.35), (rx, ry, i * 1.1)) @ Vector((0, 0, h * 0.55))      # (they lean)
+        scyl(mid.x, mid.y, h * 0.37, 0, z0 + 0.62 * h)
+        scyl(mid.x, mid.y, h * 0.24, 0, z0 + 0.97 * h)
 
 
 def sheds():
@@ -1203,11 +1207,16 @@ def sheds():
         a = (pts[i + 1] - pts[i - 1]).normalized()
         b = v.cross(a)
         hull('wylinka_c', [q + a * 0.75 * math.cos(k) + b * 0.45 * math.sin(k) + v * e for k in (0, 1.05, 2.1, 3.14, 4.2, 5.25) for e in (-0.4, 0.14)])
-    for i in range(0, n - 1, 2):                        # solid wherever one can reach it
-        a, b = pts[i], pts[min(i + 2, n - 1)]
-        if a.z < 16 and math.hypot(b.x - a.x, b.y - a.y) > 0.6:
-            w, hh = size[min(i + 1, n - 1)]
-            sline((a.x, a.y), (b.x, b.y), w * 0.96, -0.5, (a.z + b.z) / 2 + 0.35 + hh * 0.75)
+    for i in range(n - 1):                              # solid wherever one can reach it: ring by ring, as wide as drawn
+        a, b = pts[i], pts[i + 1]
+        L = math.hypot(b.x - a.x, b.y - a.y)
+        if a.z < 16 and L > 0.3:
+            e = Vector((b.x - a.x, b.y - a.y, 0)) / L
+            s = Vector((e.y, -e.x, 0))
+            across = [(q - (a + b) / 2).dot(s) for q in rows[i] + rows[i + 1]]
+            mid = (a + b) / 2 + s * (max(across) + min(across)) / 2
+            top_ = (max(q.z for q in rows[i]) + max(q.z for q in rows[i + 1])) / 2 - 0.35
+            sline(tuple(mid - e * (L / 2 + 0.3))[:2], tuple(mid + e * (L / 2 + 0.3))[:2], (max(across) - min(across)) * 0.46, -0.5, top_)
 
 
 # ---------------------------------------------------------------- the petrified: three champions, a broken one, a wyvern
@@ -1456,7 +1465,7 @@ def statues():
     a = 0.9 + math.pi / 2
     dd = (-math.sin(0.9), math.cos(0.9))
     # (the bust lies along its own up: from the break towards the head)
-    sline((x2 + dd[0] * 0.4, y2 + dd[1] * 0.4), (x2 - dd[0] * 4.4, y2 - dd[1] * 4.4), 1.2, -0.5, L0 + 1.9)
+    sline((x2 + dd[0] * 0.4, y2 + dd[1] * 0.4), (x2 - dd[0] * 4.4, y2 - dd[1] * 4.4), 1.6, -0.5, L0 + 1.9)
     rubble(x - 2.0, y - 1.4, 8, 2.6, 83, L0)
     wyvern()
 
@@ -1578,6 +1587,7 @@ def wyvern():
     sline(w(9.0, -1.0), w(12.4, 6.0), 0.9, 2.8, 9.5)
     sline(w(2.2, -0.6), w(6.2, 1.2), 0.8, 7.0, 10.4)
     sline(w(0.2, 6.5), w(2.0, 11.0), 1.1, -0.5, 4.6)
+    sline(w(1.6, 10.4), w(3.4, 12.4), 1.0, -0.5, 2.8)
     sline(w(2.6, 11.6), w(8.4, 10.4), 0.8, -0.5, 1.7)
     scyl(*w(8.9, 8.0), 0.7, -0.5, 2.6)
 

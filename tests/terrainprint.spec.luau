@@ -27,7 +27,7 @@ local BLOCK, N, BOTTOM, LAYERS = 64, 16, -24, 24
 local COLUMNS = 150
 
 local PRINTS: { [string]: string } = {
-	ashen = "8f6cceeaf6a75679", -- 2026-12-25: the bigger Wastes: open onto Kraina Żaru, the roads east, the themes to the edge
+	ashen = "cec2b4c34f6efee1", -- 2026-12-26: the basilisks' lair on a wider level round (r 97 -> 103) for its v02 model
 	ashen_cave = "8cbcf78dcef3ad4b",
 	ashen_lair = "33b1572d9126496d",
 	ashen_mine = "ad8349670255a682",

@@ -488,7 +488,7 @@ def tunnel():
                    (b0 + s * (w * 0.92 + 0.5), y - 0.5, h * 0.72), (b1 + s * (w1 * 0.92 + 0.5), y1 + 0.5, h1 * 0.72),
                    (b0 + s * (w + wo * 0.6), y, top * k0), (b1 + s * (w1 + wo * 0.65), y1, top * k1)]
             hull(('lod2', 'lod3', 'lod4')[(i + (s > 0)) % 3], pts)
-        q = [(bend(yy) + s * ww, yy + dy, hh * 0.95) for (yy, ww, hh), dy in ((TUN[i], -0.7), (TUN[i + 1], 0.7)) for s in (-1, 1)]
+        q = [(bend(yy) + s * ww, yy + dy, hh * 0.95 + 0.06 * (i % 2)) for (yy, ww, hh), dy in ((TUN[i], -0.7), (TUN[i + 1], 0.7)) for s in (-1, 1)]
         q += [(bend(yy) + u * ww, yy + dy, hh * 1.07 + rr.uniform(0.9, 2.4)) for (yy, ww, hh), dy in ((TUN[i], -0.7), (TUN[i + 1], 0.7)) for u in (-0.7, 0.7)]
         q += [(bend(yy), yy + dy, hh * 1.1) for (yy, ww, hh), dy in ((TUN[i], -0.7), (TUN[i + 1], 0.7))]
         hull(('lod3', 'lod2', 'lod4')[i % 3], q)
@@ -1040,7 +1040,7 @@ def ship():
     x, w, kz, gz = ST[0]
     hull('drewno', [(x - dx, sy * u * w, z) for sy in (-1, 1) for dx in (0, 0.5) for u, z in ((0.2, kz + 0.2), (0.82, 3.6), (0.93, DK - 0.1))])
     for sy in (-1, 1):
-        hull('burta', [(x + dx, sy * (w - dy), z) for dx in (-0.5, 0.4) for dy in (0, 0.9) for z in (DK - 1.4, gz + 0.6)])
+        hull('burta', [(x + dx, sy * (w - dy), z) for dx in (-0.58, 0.4) for dy in (-0.06, 0.9) for z in (DK - 1.4, gz + 0.6)])
     # deck boards
     for i in range(len(ST) - 1):
         a, b = ST[i], ST[i + 1]
@@ -1052,7 +1052,7 @@ def ship():
             u0, u1 = -1 + 2 * j / k, -1 + 2 * (j + 1) / k
             poly('deski' if (j + i) % 2 else 'drewno', [(a[0], u0 * wa, DK), (b[0], u0 * wb, DK), (b[0], u1 * wb, DK), (a[0], u1 * wa, DK)])
     # keel, stem post curling up, the lantern sitting on it
-    pts = [(-15, 0, 0.9), (-6, 0, -0.5), (6, 0, -0.5), (12.5, 0, 0.8), (15.6, 0, 3.4), (16.8, 0, 8.0), (17.2, 0, 13.2)]
+    pts = [(-15, 0, 0.9), (-6, 0, -0.5), (6, 0, -0.5), (12.5, 0, 0.8), (15.6, 0, 3.4), (16.8, 0, 8.0), (17.2, 0, 13.65)]
     for a, b in zip(pts, pts[1:]):
         beam('burta', a, b, 0.8, 0.8)
     with place((17.2, 0, 14.5), ry=0.10, rx=0.1):
