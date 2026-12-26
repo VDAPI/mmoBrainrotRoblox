@@ -494,6 +494,40 @@ models.cave_barrow_drape_01 = {
 	},
 	collide = {},
 } :: any
+models.cave_barrow_exitgate_01 = {
+	meshes = {
+		{
+			n = "cave_barrow_exitgate_01_sign__Neon",
+			part = "sign",
+			c = { -15.9, -8.061, 11.414 },
+			s = { 6.5, 0.827, 9.045 },
+			color = "#4C3E9C",
+			m = "Neon",
+		} :: any,
+		{
+			n = "cave_barrow_exitgate_01_stone__Slate",
+			part = "stone",
+			c = { 0.146, 0.581, 12.297 },
+			s = { 62.808, 22.233, 30.873 },
+			color = "#6C707C",
+			m = "Slate",
+		} :: any,
+		{
+			n = "cave_barrow_exitgate_01_turf__Grass",
+			part = "turf",
+			c = { 3.641, -0.145, 14.611 },
+			s = { 55.005, 22.291, 33.018 },
+			color = "#464C31",
+			m = "Grass",
+		} :: any,
+	},
+	collide = {
+		{ -20.6, -8.6, -1, -11.3, 11, 19 },
+		{ 11.4, -8.3, -1, 20.8, 11, 19 },
+		{ -27, 0, -1, -20.6, 10, 14 },
+		{ 20.8, 0, -1, 27.6, 10, 14 },
+	},
+} :: any
 models.cave_barrow_floor_01 = {
 	meshes = {
 		{
@@ -1511,16 +1545,16 @@ models.cave_barrow_trestle_01 = {
 		{
 			n = "cave_barrow_trestle_01_sign__Neon",
 			part = "sign",
-			c = { -3.326, -5.699, 6.05 },
-			s = { 17.481, 5.34, 6.751 },
+			c = { -3.396, -5.776, 6.05 },
+			s = { 17.62, 5.187, 6.751 },
 			color = "#4C3E9C",
 			m = "Neon",
 		} :: any,
 		{
 			n = "cave_barrow_trestle_01_wood__Wood",
 			part = "wood",
-			c = { -0.76, -6.144, 4.367 },
-			s = { 23.503, 7.194, 10.841 },
+			c = { -0.854, -6.248, 4.366 },
+			s = { 23.691, 6.987, 10.843 },
 			color = "#46342A",
 			m = "Wood",
 		} :: any,

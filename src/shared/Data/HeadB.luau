@@ -147,31 +147,146 @@ HeadB.nearest = table.freeze({
 export type HairMode = "all" | "low" | "none"
 HeadB.OUTFIT_HAIR = table.freeze({
 	zelazny_lord = "low", -- the helmet
-	popielny_arcymag = "low", -- the mask
 	wydmowy_biegacz = "low", -- the turban
 	wedrowiec = "low", -- the hat
 	mieszczanin = "low", -- the beret
 	wyrocznia = "none", -- the cap under the veils
 } :: { [string]: HairMode })
 
--- postac R14 (owner 2026-12-23): hairstyles a body B outfit does not take whole, whatever its HairMode. `only`: the ones
--- that fit (all others hide), `never`: the ones that do not. Measured on the sculpted hair of face_b_hair.
-export type HairRule = { only: { string }?, never: { string }? }
+-- postac R14 (owner 2026-12-23): hairstyles a body B outfit does not take as they are, whatever its HairMode. Looks
+-- only: the saved choice stays, and the look windows' face and hair tabs show it (AvatarBuild.applyProcedural
+-- `bareHead`). Logic/HeadPieces.wornHair reads it.
+-- `swap` (2026-12-25), looked at first: the hairstyle drawn in the listed one's stead, of the same set (men's, women's)
+-- and one the outfit takes. `only`: the ones that fit (all others hide), `never`: the ones that do not. A hidden
+-- hairstyle leaves the bare head, so every one but the shaved head has its swap (tests/headb.spec.luau).
+export type HairRule = { only: { string }?, never: { string }?, swap: { [string]: string }? }
+
+-- the women's hairstyles that hang to the shoulders or lower
+local LONG_K = {
+	"hair_k_curls",
+	"hair_k_waves",
+	"hair_k_fringe",
+	"hair_k_halfup",
+	"hair_k_highpony",
+	"hair_k_lowpony",
+	"hair_k_sidebraid",
+	"hair_k_twinbraids",
+}
+
+-- `to` for every one of the women's long hairstyles and for `more`, then the swaps of `own` over them
+local function longTo(to: string, more: { string }?, own: { [string]: string }?): { [string]: string }
+	local out: { [string]: string } = {}
+	for _, list in { LONG_K, more or {} } do
+		for _, id in list do
+			out[id] = to
+		end
+	end
+	local rest: { [string]: string } = own or {}
+	for id, other in rest do
+		out[id] = other
+	end
+	return out
+end
+
+local BUNS_K = { "hair_k_crown", "hair_k_chignon" }
+
+-- Measured on the hair of face_b_hair and face_b_hair_k and seen in the women's fitting (K01, PROBA.md).
 HeadB.OUTFIT_STYLES = table.freeze({
-	-- the stiff high collar cuts through hair that hangs to the shoulders at the side or the back
-	-- (the women's: as their nearest men's, to be measured on their own meshes)
+	-- the stiff high collar cuts through hair that hangs to the shoulders at the side or the back (men only)
 	wladca_nocy = {
-		never = {
-			"hair_sidetail",
-			"hair_twinbraids",
-			"hair_mane",
-			"hair_k_sidebraid",
-			"hair_k_twinbraids",
-			"hair_k_curls",
-		},
+		never = { "hair_sidetail", "hair_twinbraids", "hair_mane" },
+		swap = { hair_sidetail = "hair_ponytail", hair_twinbraids = "hair_braid", hair_mane = "hair_long" },
 	},
 	-- the straw hat and the rolled mat behind the neck
-	wedrowiec_zmierzchu = { only = { "hair_short", "hair_ponytail", "hair_warrior", "hair_k_pixie", "hair_k_lowpony" } },
+	wedrowiec_zmierzchu = {
+		only = {
+			"hair_short",
+			"hair_ponytail",
+			"hair_warrior",
+			"hair_k_pixie",
+			"hair_k_bob",
+			"hair_k_crown",
+			"hair_k_chignon",
+		},
+		swap = longTo("hair_k_crown", nil, {
+			hair_k_curls = "hair_k_bob",
+			hair_k_fringe = "hair_k_bob",
+			hair_fringe = "hair_short",
+			hair_charmer = "hair_short",
+			hair_slicked = "hair_short",
+			hair_curls = "hair_short",
+			hair_bob = "hair_short",
+			hair_long = "hair_ponytail",
+			hair_straight = "hair_ponytail",
+			hair_mane = "hair_ponytail",
+			hair_sidetail = "hair_ponytail",
+			hair_bun = "hair_ponytail",
+			hair_braid = "hair_warrior",
+			hair_twinbraids = "hair_warrior",
+		}),
+	},
+	-- the collar as high as the ears: only hair that ends inside it
+	popielny_arcymag = {
+		swap = longTo("hair_k_bob", BUNS_K, {
+			hair_charmer = "hair_fringe",
+			hair_long = "hair_bob",
+			hair_straight = "hair_bob",
+			hair_mane = "hair_bob",
+			hair_twinbraids = "hair_bob",
+			hair_braid = "hair_bun",
+			hair_ponytail = "hair_bun",
+			hair_sidetail = "hair_bun",
+			hair_warrior = "hair_bun",
+		}),
+	},
+	pogromca = { swap = longTo("hair_k_bob", BUNS_K) }, -- the high collar under the hat
+	lowca_nocy = { swap = longTo("hair_k_bob", BUNS_K) }, -- the scarf and its knot at the nape
+	-- the thick hood on the shoulders; a high ponytail hangs over it
+	pielgrzym = {
+		swap = {
+			hair_k_curls = "hair_k_bob",
+			hair_k_fringe = "hair_k_bob",
+			hair_k_waves = "hair_k_crown",
+			hair_k_halfup = "hair_k_crown",
+			hair_k_sidebraid = "hair_k_crown",
+			hair_k_twinbraids = "hair_k_crown",
+			hair_k_lowpony = "hair_k_highpony",
+		},
+	},
+	uczen_akademii = { swap = longTo("hair_k_crown") }, -- the scrolls on the back (the bob meets the quill)
+	-- the sun disc behind the head
+	kaplan_switu = {
+		swap = {
+			hair_k_highpony = "hair_k_crown",
+			hair_k_lowpony = "hair_k_crown",
+			hair_k_chignon = "hair_k_crown",
+		},
+	},
+	tropiciel = { swap = { hair_k_waves = "hair_k_crown" } }, -- the arrows
+	-- the thorns on the collar
+	czarnoksieznik = {
+		swap = {
+			hair_k_waves = "hair_k_crown",
+			hair_k_sidebraid = "hair_k_crown",
+			hair_k_twinbraids = "hair_k_crown",
+		},
+	},
+	-- a high ponytail is cut flat under the turban and the brim
+	wydmowy_biegacz = { swap = { hair_k_highpony = "hair_k_lowpony" } },
+	gwiezdny_mag = { swap = { hair_k_highpony = "hair_k_lowpony" } },
+	-- the women's own outfits (K02)
+	zelazna_pani = { swap = { hair_k_waves = "hair_k_chignon", hair_k_curls = "hair_k_crown" } },
+	wiedzma_ksiezyca = {
+		swap = { hair_k_highpony = "hair_k_lowpony", hair_k_curls = "hair_k_bob", hair_k_halfup = "hair_k_lowpony" },
+	},
+	strazniczka_plomienia = { swap = { hair_k_curls = "hair_k_waves" } },
+	lowczyni_jelenia = { swap = { hair_k_highpony = "hair_k_lowpony" } },
+	dama_dworu = {
+		swap = { hair_k_curls = "hair_k_crown", hair_k_waves = "hair_k_chignon", hair_k_fringe = "hair_k_chignon" },
+	},
+	pani_nocy = {
+		swap = { hair_k_curls = "hair_k_bob", hair_k_fringe = "hair_k_bob", hair_k_waves = "hair_k_crown" },
+	},
 } :: { [string]: HairRule })
 
 return table.freeze(HeadB)

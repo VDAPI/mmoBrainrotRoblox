@@ -180,15 +180,19 @@ function LandWriter.touches(mapId: string): boolean
 	return false
 end
 
+-- Writes one land under `root` (Workspace.World). Returns the number of terrain blocks written.
+function LandWriter.write(land: Lands.Land, root: Instance, pace: (() -> ())?): number
+	local started = BuildClock.now()
+	local blocks, parts = writeLand(land, root, pace or function() end)
+	log:info("%s: %d terrain blocks, %d parts in %.2f s", land.id, blocks, parts, BuildClock.now() - started)
+	return blocks
+end
+
 -- Writes every active land under `root` (Workspace.World). Returns the number of terrain blocks written.
 function LandWriter.writeAll(root: Instance, pace: (() -> ())?): number
-	local step = pace or function() end
 	local total = 0
 	for _, land in Lands.active() do
-		local started = BuildClock.now()
-		local blocks, parts = writeLand(land, root, step)
-		total += blocks
-		log:info("%s: %d terrain blocks, %d parts in %.2f s", land.id, blocks, parts, BuildClock.now() - started)
+		total += LandWriter.write(land, root, pace)
 	end
 	return total
 end

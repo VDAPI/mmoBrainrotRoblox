@@ -113,6 +113,16 @@ function TravelService.TeleportToMap(player: Player, mapId: string, at: CFrame?)
 		MountService.Dismount(player, "travel")
 	end
 	Net.Fire(player, "MapTransition", mapId)
+	-- 2026-12-26: whoever sends a player onto ground that is still being built: the loading screen stays up until it
+	-- stands; if it takes too long, the player stays where they are
+	local def = Maps.get(mapId)
+	if def then
+		local x, z = target.Position.X - def.offset.x, target.Position.Z - def.offset.z
+		if WorldService.IsBuildingAt(mapId, x, z) and not WorldService.WaitBuiltAt(mapId, x, z, 60, true) then
+			Net.Fire(player, "MapTransition", nil)
+			return
+		end
+	end
 	task.wait(0.4)
 	pcall(function()
 		player:RequestStreamAroundAsync(target.Position, 8)

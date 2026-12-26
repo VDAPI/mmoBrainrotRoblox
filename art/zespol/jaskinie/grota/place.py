@@ -32,6 +32,8 @@ def put(glb, x, z, rot=0, s=1, lights=(), y=None, hang=False, dy=0, fine=False):
     e = {'glb': path, 'p': [num(x), num(y + dy), num(z)], 'rot': num((rot + 180) % 360 - 180), 's': s}
     if rock:
         e['paint'] = P
+    if glb == 'boatden':  # its glowing depth is one big flat face seen from the doorway: ice, not a cyan sheet of light
+        e['paint'] = {'glow_m': ['#2C7C94', 'Ice']}
     if (glb in FINE or fine) and not lights:
         e['lod'] = 'fine'
     if lights:

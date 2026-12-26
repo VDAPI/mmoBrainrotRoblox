@@ -177,10 +177,15 @@ function UiArtState.sheet(use: Fusion.Use, file: string): string?
 end
 
 -- A cosmetic's picture; a remade one (an older outfit on body B, UiArt.REDRAWN) shows its new one as soon as that sheet is
--- loaded (R11).
+-- loaded (R11), a new outfit its stand-in's until then (K02, UiArt.STAND_IN).
 function UiArtState.cosmetic(use: Fusion.Use, id: string): string
 	local remade = UiArt.remade(id)
-	return if UiArtState.ready(use, remade) then remade else UiArt.cosmetic(id)
+	if UiArtState.ready(use, remade) then
+		return remade
+	end
+	local own = UiArt.cosmetic(id)
+	local other = UiArt.STAND_IN[id]
+	return if other and not UiArtState.ready(use, own) then UiArt.cosmetic(other) else own
 end
 
 local function waitingFor(
