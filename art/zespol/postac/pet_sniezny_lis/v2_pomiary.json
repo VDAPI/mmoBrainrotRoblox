@@ -1,0 +1,103 @@
+{
+ "pet_snowfox": {
+  "trojkaty": 7756,
+  "czesci": {
+   "cialo": 3180,
+   "oczy": 196,
+   "powieki": 192,
+   "futro": 3394,
+   "juki_paski_i_chusta": 620,
+   "sznurek": 126,
+   "pazury": 48
+  },
+  "wymiary_studs_szer_wys_dl": [
+   0.89,
+   1.187,
+   2.574
+  ],
+  "kosci": 36,
+  "glb_KB": 2145,
+  "atlas": 1024,
+  "spoczynek_cialo_przez_plyty": "2/416",
+  "spoczynek_futro_w_ciele": "64/2154",
+  "ruch": {
+   "run": {
+    "klatek": 6,
+    "najnizszy_punkt": -0.042,
+    "wierzcholki_osprzetu_w_ciele": "0/500",
+    "najglebiej": 0.0,
+    "plyty_przebite": "2/416",
+    "futro_w_ciele_nowe": "22/2154",
+    "lapy_najnizej": -0.042
+   },
+   "sit": {
+    "klatek": 3,
+    "najnizszy_punkt": -0.041,
+    "wierzcholki_osprzetu_w_ciele": "0/500",
+    "najglebiej": 0.0,
+    "plyty_przebite": "2/416",
+    "futro_w_ciele_nowe": "93/2154",
+    "lapy_najnizej": -0.041
+   },
+   "stand": {
+    "klatek": 2,
+    "najnizszy_punkt": -0.01,
+    "wierzcholki_osprzetu_w_ciele": "0/500",
+    "najglebiej": 0.0,
+    "plyty_przebite": "2/416",
+    "futro_w_ciele_nowe": "6/2154",
+    "lapy_najnizej": -0.01
+   },
+   "trot": {
+    "klatek": 3,
+    "najnizszy_punkt": -0.05,
+    "wierzcholki_osprzetu_w_ciele": "0/500",
+    "najglebiej": 0.0,
+    "plyty_przebite": "2/416",
+    "futro_w_ciele_nowe": "28/2154",
+    "lapy_najnizej": -0.05
+   },
+   "walk": {
+    "klatek": 6,
+    "najnizszy_punkt": -0.021,
+    "wierzcholki_osprzetu_w_ciele": "0/500",
+    "najglebiej": 0.0,
+    "plyty_przebite": "2/416",
+    "futro_w_ciele_nowe": "12/2154",
+    "lapy_najnizej": -0.021
+   }
+  },
+  "kepki_w_ciele_w_siadzie": [
+   122,
+   125,
+   137,
+   147,
+   150,
+   155,
+   162,
+   163,
+   164,
+   165,
+   170,
+   179,
+   189,
+   200,
+   201,
+   209,
+   210,
+   211,
+   235,
+   237,
+   239,
+   240,
+   242,
+   243,
+   245,
+   247,
+   261,
+   268,
+   272,
+   279
+  ]
+ }
+}

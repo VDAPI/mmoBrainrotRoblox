@@ -38,6 +38,7 @@ def main():
     ap.add_argument('--px', type=int, default=330)
     ap.add_argument('--samples', type=int, default=12)
     a = ap.parse_args()
+    snow = a.model == 'pet_snowfox'
     tiles, labels = [], []
     px = a.px
 
@@ -94,7 +95,7 @@ def main():
         blink = arm.data.bones
         pose(arm, frames('sit')[-1])
         look('siad: przednie lapy, kita', 60, 12, 5.0, (0, 0.1, 0.8))
-        look('siad: juki', 118, 24, 4.6, (0, -0.2, 0.9))
+        look('siad: szalik' if snow else 'siad: juki', 118, 24, 4.6, (0, -0.2, 0.9))
         pose(arm, frames('blink')[0])
         for s in 'LR':  # the lid shut: 125 degrees about its side axis (Data/PetRigs lids, blink)
             pb, b = arm.pose.bones['Lid' + s], blink['Lid' + s]
@@ -112,9 +113,14 @@ def main():
         load(a.glb, GAME)
         look('glowa', 30, 4, 3.6, head)
         look('profil', 88, 4, 3.6, head)
-        look('chusta', 12, -4, 2.9, (0, 0.65, 1.15))
-        look('juk z pieczecia', 90, 8, 2.9, (0.2, 0.05, 0.98))
-        look('juki z gory', 160, 45, 3.6, back)
+        if snow:
+            look('szalik i kryza', 0, 0, 2.9, (0, 0.65, 1.15))
+            look('zapinka', 78, 6, 2.2, (0.2, 0.62, 1.2))
+            look('szalik z gory', 160, 45, 3.6, (0, 0.1, 1.15))
+        else:
+            look('chusta', 12, -4, 2.9, (0, 0.65, 1.15))
+            look('juk z pieczecia', 90, 8, 2.9, (0.2, 0.05, 0.98))
+            look('juki z gory', 160, 45, 3.6, back)
         look('kita', 140, 22, 4.4, (0, -1.6, 0.9))
         sheet(tiles, 3, a.title, a.out, labels)
     elif a.mode == 'kamera':  # 35 studs, 35 degrees down, 70 degrees of view, 1280 x 720; a crop x4 of each
