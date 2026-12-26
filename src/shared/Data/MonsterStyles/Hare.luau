@@ -203,184 +203,6 @@ local function upright(pitch: number, over: Pose): Pose
 	}, over)
 end
 
--- The second blow: it rocks back, springs up with the knees drawn to the chest, leans away and throws both long hind
--- feet out straight at the target. The foot solver never opens a leg wholly, so the thrust is keyed in angles
--- (`<leg>k` 0): `out` 1 is the leg straight, level with the target.
-local function thrust(out: number, over: Pose): Pose
-	return merge({
-		HLk = 0,
-		HRk = 0,
-		HLf = -0.63 * out,
-		HRf = -0.60 * out,
-		HLu = deg(54) * out,
-		HRu = deg(50) * out,
-		HLp = deg(-14) * out,
-		HRp = deg(-14) * out,
-		-- the fore paws drawn up to the chest, clear of the kick
-		FLk = 0,
-		FRk = 0,
-		FLu = deg(-6),
-		FRu = deg(0),
-		FLf = deg(56),
-		FRf = deg(62),
-		FLp = deg(40),
-		FRp = deg(45),
-	}, over)
-end
-local KICK: Action = {
-	strike = 0.24,
-	follow = 0.16,
-	recover = 0.46,
-	legs = true,
-	full = true,
-	keys = {
-		{
-			seg = "A",
-			u = 0.55,
-			ease = "out",
-			pose = at(
-				{ dz = -0.2, f = { 0, 0.2 }, h = { 0, 0.2 } },
-				merge(ears(deg(20)), {
-					by = -0.24,
-					bpitch = deg(-12),
-					sflex = deg(12),
-					npitch = deg(-6),
-				})
-			),
-		},
-		{
-			seg = "A",
-			u = 1,
-			ease = "inout",
-			pose = at(
-				{ dz = 0.1, f = { 0.25, -0.3 }, h = { 0, -0.1 }, paw = 0.3 },
-				merge(ears(deg(48)), {
-					by = -0.1,
-					bpitch = deg(10),
-					sflex = deg(20),
-					npitch = deg(14),
-				})
-			),
-		},
-		{
-			seg = "S",
-			u = 0.5,
-			ease = "out",
-			pose = at(
-				{ dz = -0.7, f = { 1.2, 0 }, h = { 0.8, -0.2 }, heel = 0, paw = 0 },
-				merge(ears(deg(65)), {
-					by = 0.7,
-					bpitch = deg(34),
-					sflex = deg(30),
-					npitch = deg(34),
-					hpitch = deg(8),
-				})
-			),
-		},
-		{
-			seg = "S",
-			u = 0.78,
-			ease = "lin",
-			pose = at(
-				{ dz = -0.9, f = { 1.2, 0 }, heel = 0, paw = 0 },
-				merge(
-					ears(deg(55)),
-					thrust(0.3, {
-						by = 0.76,
-						bpitch = deg(32),
-						sflex = deg(20),
-						npitch = deg(32),
-						hpitch = deg(8),
-					})
-				)
-			),
-		},
-		{
-			seg = "S",
-			u = 1,
-			ease = "lin",
-			pose = at(
-				{ dz = -1.1, f = { 1.75, 0.15 }, fl = { 1.6, 0.3 }, heel = 0, paw = 0 },
-				merge(
-					ears(deg(20), deg(-15)),
-					thrust(1, {
-						by = 0.72,
-						bpitch = deg(28),
-						sflex = deg(6),
-						npitch = deg(26),
-						hpitch = deg(8),
-						tP1 = 0,
-					})
-				)
-			),
-		},
-		{
-			seg = "F",
-			u = 0.4,
-			ease = "out",
-			pose = at(
-				{ dz = -1.1, f = { 1.55, 0.15 }, fl = { 1.4, 0.3 }, heel = 0, paw = 0 },
-				merge(
-					ears(deg(-5), deg(-20)),
-					thrust(0.85, {
-						by = 0.62,
-						bpitch = deg(26),
-						sflex = deg(8),
-						npitch = deg(24),
-						hpitch = deg(8),
-					})
-				)
-			),
-		},
-		{
-			seg = "F",
-			u = 1,
-			ease = "in",
-			pose = at(
-				{ dz = -0.9, f = { 0.6, -0.1 }, h = { 0.05, -0.3 }, heel = 0.8, paw = 0 },
-				merge(ears(deg(20)), {
-					by = 0.08,
-					bpitch = deg(16),
-					sflex = deg(14),
-					npitch = deg(18),
-				})
-			),
-		},
-		{
-			seg = "R",
-			u = 0.3,
-			ease = "out",
-			pose = at(
-				{ dz = -0.85, f = { 0, -0.2 }, h = { 0, -0.2 } },
-				merge(ears(deg(50)), {
-					by = -0.24,
-					bpitch = deg(-4),
-					sflex = deg(16),
-				})
-			),
-		},
-		{
-			seg = "R",
-			u = 0.62,
-			ease = "lin",
-			pose = at(
-				{ dz = -0.4, f = { 0.3, -0.1 }, h = { 0.25, -0.1 }, heel = 0.5, paw = 0.3 },
-				merge(ears(deg(8)), {
-					by = 0.18,
-					bpitch = deg(5),
-				})
-			),
-		},
-		{
-			seg = "R",
-			u = 0.82,
-			ease = "out",
-			pose = at({}, merge(ears(deg(45)), { by = -0.15, bpitch = deg(-3), sflex = deg(6) })),
-		},
-		{ seg = "R", u = 1, ease = "inout", pose = STANCE },
-	},
-}
-
 -- It has seen a foe: bolt upright, the ears up, then a hind foot drums the ground (the hit).
 local function drum(up: number): Pose
 	return at(
@@ -688,7 +510,7 @@ local LISTEN: Action = {
 ---------------------------------------------------------------- the styles
 
 -- Boxing: up on the hind feet, a short left paw to measure, the right one drawn back bent to the chest and thrown out
--- straight in the hit itself (keyed in angles, `FRk` 0, as in the kick), and back down.
+-- straight in the hit itself (keyed in angles, `FRk` 0: the foot solver never opens a leg wholly), and back down.
 local function boxer(dz: number, left: { number }, right: { number }, over: Pose): Pose
 	return at(
 		{ dz = dz, h = { 0, 0 }, fl = left, f = right, paw = 0 },
@@ -791,8 +613,10 @@ local A = {
 	tailBones = 3,
 	trunk = { hz = 2.6, damp = 0.28, gain = 0.9, arm = 0.8, height = 0.6 },
 	earFlap = { every = 7.3, amp = deg(16) },
-	basic = { "bite", "kick" },
-	abilities = { leap = "kick" },
+	-- (2026-12-26, owner: it hits with its front: boxing alone; the flying kick of both hind feet
+	-- threw its rump at the player, the king's most of all, and is gone)
+	basic = { "bite" },
+	abilities = { leap = "bite" },
 	throw = nil,
 	death = { "deathL", "deathR" },
 	aggro = "alert",
@@ -811,7 +635,6 @@ local A = {
 	},
 	actions = {
 		bite = BOX,
-		kick = KICK,
 		alert = ALERT,
 		spawn = SPAWN,
 		deathL = deathSide(1),
