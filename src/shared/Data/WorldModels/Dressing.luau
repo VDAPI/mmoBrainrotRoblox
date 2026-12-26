@@ -56,15 +56,6 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "troll_village",
-		set = "wild",
-		pieces = {
-			{ piece = "runa1", at = { -70.4, -69.8 }, yaw = 100 },
-			{ piece = "slup", at = { -37.5, -89.2 }, yaw = 200 },
-			{ piece = "palisada", at = { -34.1, -32.6 }, yaw = 340 },
-		},
-	},
-	{
 		place = "mill_village",
 		set = "wild",
 		pieces = {

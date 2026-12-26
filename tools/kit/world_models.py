@@ -1887,6 +1887,17 @@ def bandit_solids():
     return out
 
 
+def troll_solids(spec):
+    """The trolls' village (chaty-trolli/build.py v03): its SOLIDS; its LIGHTS, FIRES and SMOKE go into the spec."""
+    ns = art_namespace('chaty-trolli/build.py')
+    ns['build_all']()
+    at = lambda p: tuple(round(v, 2) for v in p)
+    spec['lights'] = [light(at(p), rng, bright, '#73FFEB', lamp=False) if kind == 'cold' else (fire if kind == 'fire' else lamp)(at(p), rng, bright)
+                      for p, kind, rng, bright in ns['LIGHTS']]
+    spec['fx'] = [{'kind': 'fire', 'p': at(p)} for p in ns['FIRES']] + [{'kind': 'smoke', 'p': at(p), 'color': '#8C9AA8'} for p in ns['SMOKE']]
+    return art_solids(ns)
+
+
 def goblin_solids():
     """The goblins' camp (oboz-goblinow/build.py v03): the boxes and posts its functions note while they build."""
     ns = art_namespace('oboz-goblinow/build.py')
@@ -2053,44 +2064,20 @@ CAMPS = {
         'collide': goblin_lookouts(),
         'collide_fn': lambda objs, spec: goblin_solids(),
     },
-    # Mroczny Bór, Trolle Bagno (lvl 32-40 ground): the trolls' stilt village (v02) over the marsh's water (origin =
-    # the water level), the boardwalk from the shore at -Y, seven huts on stilts round the mud island (the plaza, top
-    # 1.2); the boardwalks walkable, the huts, the cauldron, benches, totem, bones and racks solid (the art's "_K" parts).
+    # Mroczny Bór, Trolle Bagno (lvl 32-40 ground): the trolls' village (v03) in the marsh (origin = the water level): the
+    # gate of tusks at -Y, the plaza's trodden mud, the island with the cauldron and the great totem, the chief's hall and
+    # six huts of six kinds on stilts round it (one sunk), the Elite's ring with the chief's seat west of the plaza. The
+    # solid things, the walked decks, the lamps, flames and smoke are written by the art's own build.py as it builds.
     'world_troll_village_01': {
-        'art': 'chaty-trolli/v02.glb', 'source': 'swiat.chaty-trolli v02', 'prefix': 'trolle',
-        'mats': {'grzyb': 'Neon', 'kamien': 'Slate', 'kamien2': 'Slate', 'skora': 'Leather', 'bloto': 'Mud',
-                 'bloto2': 'Mud', 'kladka': 'WoodPlanks', 'ziemia': 'Ground'},
-        'shadowless': ['trolle_plomien', 'trolle_ogien', 'trolle_zar', 'trolle_wnetrze', 'trolle_grzyb'],
-        'lamps': {'trolle_plomien': (18, 1.4)},
-        'lights': [
-            fire((-2, -4, 9.7), 40, 2.0), fire((5.5, -11, 5.2), 30, 1.0), fire((-9.5, 2, 5.2), 30, 1.0),  # the cauldron
-            fire((13, 0.5, 4.2), 24, 1.2),  # the spit
-            lamp((0, 23.7, 10.5), 22, 1.0), lamp((-30.2, 4.4, 13.5), 22, 1.0), lamp((32.5, -3.4, 10.5), 22, 1.0),
-            lamp((-26.2, 27.7, 11), 22, 1.0), lamp((28.4, 25.8, 11.5), 22, 1.0), lamp((-36.6, -24.6, 10), 22, 1.0),
-            lamp((32.8, -34.8, 9.5), 22, 1.0),  # the doors' warm glow
-            light((-11.8, -14.6, 2.7), 12, 0.8, '#73FFEB', lamp=False), light((-16.6, -12.2, 2.7), 12, 0.8, '#73FFEB',
-                                                                              lamp=False),
-            light((-34.5, 8, 2.7), 12, 0.8, '#73FFEB', lamp=False), light((16, 22, 1.7), 12, 0.8, '#73FFEB', lamp=False),
-        ],
-        'fx': [{'kind': 'fire', 'p': (-2, -4, 2.2)}, {'kind': 'fire', 'p': (13, 0.5, 1.7)}] + [
-            {'kind': 'smoke', 'p': p, 'color': '#8C9AA8'} for p in
-            [(-4, 30, 31.6), (-38, 6, 34.8), (40, -3, 29.8), (-30, 33, 28.8), (34, 30, 30.8), (-42, -22, 26.8),
-             (38, -33, 24.8)]],
-        'clusters': [
-            # the huts (walls and floors: their doors are pictures), one box each
-            {'names': ['Chata_%s_K_' % h], 'gap': 3.0, 'min': 4.0} for h in 'ABCDEFG'
-        ] + [
-            {'names': ['Chata_A_Podloga_K_'], 'gap': 1.0, 'min': 4.0, 'z0': 4.9},  # the chief's porch
-            {'names': ['Chata_B_Drewno_K_'], 'gap': 1.0, 'min': 2.0},  # the woodpile hidden under hut B
-        ] + [
-            # the cauldron, the benches, the totem, the giant's bones, the racks, the trophies and the spit, each apart
-            {'names': [n], 'gap': 0.5, 'min': 1.5, 'minh': 1.0} for n in
-            ['Kociol_K_', 'Lawy_K_', 'Totem_K_', 'Kosci_K_', 'Suszarnia_1_K_', 'Suszarnia_2_K_', 'Trofea_K_',
-             'Pal_trofeum_K_', 'Rozen_K_']
-        ],
-        'walks': [{'names': ['Kladka_%s_K_Kladka' % w for w in
-                             ('Wejscie', 'F', 'G', 'FB', 'A', 'C', 'AE', 'EC', 'B', 'BD', 'D')],
-                   'gap': 3.5, 'seg': 6, 'half': 1.9}],
+        'art': 'chaty-trolli/v03.glb', 'source': 'swiat.chaty-trolli v03', 'prefix': 'trolle',
+        'mats': {'grzyb': 'Neon', 'grzyb_c': 'Neon', 'grzyb_n': 'SmoothPlastic', 'kamien': 'Slate', 'kamien2': 'Slate', 'skora': 'Leather',
+                 'skora2': 'Leather', 'skora3': 'Leather', 'bloto': 'Mud', 'bloto2': 'Mud', 'kaluza': 'SmoothPlastic', 'kladka': 'WoodPlanks',
+                 'szary': 'Wood', 'kora3': 'Wood', 'kora4': 'Wood', 'szmata': 'Fabric', 'mech': 'Grass', 'mech2': 'Grass', 'strzecha': 'Grass', 'strzecha2': 'Grass',
+                 'skorupa': 'Slate', 'skorupa2': 'Slate', 'muszla': 'SmoothPlastic', 'kosc': 'SmoothPlastic', 'kosc2': 'SmoothPlastic',
+                 'rdza': 'CorrodedMetal', 'zloto': 'Metal', 'lisc': 'Grass', 'oczodol': 'SmoothPlastic', 'spod': 'Wood'},
+        'shadowless': ['trolle_plomien', 'trolle_ogien', 'trolle_zar', 'trolle_wnetrze', 'trolle_grzyb', 'trolle_grzyb_c', 'trolle_kaluza',
+                       'trolle_lisc', 'trolle_bloto', 'trolle_bloto2', 'trolle_rzemien'],
+        'collide_fn': lambda objs, spec: troll_solids(spec),
     },
     # Mroczny Bór, Osada Kultystów (lvl 29-37 ground): the cultists' barrow village (v04); its own ground (raised round
     # the barrow), the gate (two marked stones and a cord of amulets) at -Y, side ways out west and east, the ritual
