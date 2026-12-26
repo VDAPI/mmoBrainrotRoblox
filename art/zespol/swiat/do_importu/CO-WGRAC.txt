@@ -344,9 +344,9 @@ krótka ścieżka do lodowej bramy (z plikiem i bez). Grupa yeti stoi na placu p
 CO WGRAĆ (2026-12-23, po ocenie właściciela: Klify Nietoperzy)
 
 Import 3D w Studio:
-  world_bat_cliffs_01.glb       Klify Nietoperzy (Mroczna Puszcza, Krwawe Urwiska): pierścień rdzawych
-                                i łupkowych iglic wokół niecki, łuk bramy, okno skalne, gniazda
-                                w ścianach, półka na punkt widokowy, latarnie; 29 032 trójkąty, 35 siatek
+  world_bat_cliffs_01.glb       Klify Nietoperzy (Mroczna Puszcza, Krwawe Urwiska): v02 z 2026-12-26 (wgrać
+                                jeszcze raz): warstwowa, spękana skała, łuk, Wielkie Gniazdo nietoperzy,
+                                półka wiedźmy, miejsce Elity, ścieżka; ok. 29 900 trójkątów, 45 siatek
 
 Potem tools/studio/sort_imports.luau w Command Bar i zapis miejsca. Bez pliku zostaje płaski, pusty plac na płaskowyżu.
 Teren zmienia się z plikiem i bez: plac na poziomie 21, źródło Czarnego Strumienia dalej na północ, odnoga drogi od
