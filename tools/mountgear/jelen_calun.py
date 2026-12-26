@@ -1,11 +1,11 @@
 """Calun Morvane (postac.jelen_calun, mountskin_shade): the shroud of a necromancer queen, the rare drop of Morvane. Signature: a torn veil in three tiers
-over the croup, charcoal over ash violet over bone grey, every tier with a pale frayed hem, and two large grave lanterns with a sickly green flame that hang
+over the croup, charcoal over ash violet over bone grey, only the lowest with a bright frayed hem, a green thread that glows along the middle one, and two large grave lanterns with a sickly green flame that hang
 from the outer tines on both sides of the rider. Up close: funeral script sewn along the hems, a yoke of old silver ribs that holds the cloth, black candles
 burnt down on the antlers, a mourning veil over the brow, the keys of a crypt on the breast strap. Bones only as clean carved silver.
 
   MG_LIBS=<scipy folder> LUNE=<lune> python -I jelen_calun.py --variant v2 --out DIR [--only sheet,close,...] [--fast]
 
-v1a = lanterns on the antlers; v1b = lanterns on two silver crooks behind the saddle (kept for comparison); v2 = the set. All tiers share the same folds
+v1a = lanterns on the antlers; v1b = lanterns on two silver crooks behind the saddle (kept for comparison); v2, v3 = the set. All tiers share the same folds
 (`cols`), so they nest and never cut each other; the folds are in the mesh and painted from the same parity. What lies on the cloth or the collar names its
 `host` (jelen_wiosna.fitted). Saddle, girth, stirrups and the leather over the old tack come from jelen_baza.py. The look keeps its two `wisp` effects."""
 
@@ -26,10 +26,11 @@ from warg_cien import segs, spline, tag, lay_tint  # noqa: E402
 from kon_baza import lay_pads, lay_quilt  # noqa: E402
 
 #  cloth: base, ridge of a fold, valley
-CHAR = "#35323C", "#5B5666", "#1F1D25"
-ASHV = "#5D5468", "#82778D", "#3A3344"
-BONE = "#7E786E", "#A59D8F", "#524D48"
+CHAR = "#2F2C36", "#4D4858", "#1C1A22"
+ASHV = "#665779", "#8C7BA0", "#41374F"
+BONE = "#716B63", "#938B7F", "#4A4541"
 FRAY = "#E2DACA"
+FRAY_C, FRAY_A = "#8A8390", "#A498AE"  # the torn edge of the charcoal and of the violet: three bright hems one over another read as feathers from 35 studs
 SILV, SILV_L, SILV_D = "#96989A", "#DDDDD6", "#3E4148"
 HIDE, HIDE_D, HIDE_L, THREAD = "#35313C", "#211F27", "#77707F", "#B5AC9E"
 FLAME, FLAME_M, FLAME_D = "#DDFFB4", "#6FE27C", "#1F6B47"
@@ -72,9 +73,10 @@ def script(x, y, x0, x1, h, seed=1, pen=0.011):
     return k
 
 
-def lay_shroud(tones, seed, words=0.0, size=0.075, hem=0.16, over=0.0, folds=1.0, calm=0.0, nc=NC, thread="#CFC6B6"):
+def lay_shroud(tones, seed, words=0.0, size=0.075, hem=0.16, over=0.0, folds=1.0, calm=0.0, nc=NC, thread="#CFC6B6", fray=FRAY, glow=0.0):
     """One tier of grave cloth. U from the front to the rear in steps of the mesh's columns (odd ones are ridges), V 0 the torn hem .. 1 the top. Threads,
-    long folds in three tones, a pale hem of loose fibres, script above it, a few mended rents, the shadow of the tier above."""
+    long folds in three tones, a pale hem of loose fibres, script above it, a few mended rents, the shadow of the tier above.
+    `fray`: the colour of the hem; `glow`: a green thread couched along it, so strong in the emissive map."""
     base, ridge, valley = tones
 
     def f(cv):
@@ -95,7 +97,7 @@ def lay_shroud(tones, seed, words=0.0, size=0.075, hem=0.16, over=0.0, folds=1.0
             u, v, ln = rg.uniform(-0.42, 0.42) * cv.W, rg.uniform(0.40, 0.72) * cv.H, rg.uniform(0.10, 0.18)
             a, b = cv.su - u - 0.25 * (cv.sv - v), (cv.sv - v) / ln
             r = 0.020 * np.sqrt(np.clip(1 - b * b, 0, None))
-            put(cv, smooth(r + 0.016, r + 0.006, np.abs(a)) * (np.abs(b) < 1.05), FRAY, 0.2, 0.2)
+            put(cv, smooth(r + 0.016, r + 0.006, np.abs(a)) * (np.abs(b) < 1.05), fray, 0.2, 0.2)
             cv.img = L.mix(cv.img, valley, smooth(r + 0.002, r - 0.004, np.abs(a)) * (np.abs(b) < 1))
             cv.img = L.mix(cv.img, thread, 0.9 * (np.abs(np.modf(b * 2.5 + 5)[0] - 0.5) < 0.09) * (np.abs(a) < 0.045) * (np.abs(b) < 0.9))
         if words:
@@ -106,11 +108,19 @@ def lay_shroud(tones, seed, words=0.0, size=0.075, hem=0.16, over=0.0, folds=1.0
         if over:
             cv.mul(1 - over * smooth(0.55, 0.95, cv.V))
         fib = np.abs(np.modf(cv.su / 0.021 + 0.8 * q + 40)[0] - 0.5) * 2  # loose fibres
-        v = cv.V + 0.018 * q + 0.055 * m  # (its width wanders: an even line reads as a zigzag border)
-        cv.img = L.mix(cv.img, FRAY, 0.40 * smooth(hem * 1.5, hem * 0.8, v) * smooth(0.35, 0.8, fib))
-        cv.img = L.mix(cv.img, FRAY, (0.80 + 0.15 * smooth(-0.4, 0.4, n)) * smooth(hem * 0.92, hem * 0.72, v))
+        v = cv.V + 0.018 * q + (0.022 if glow else 0.055) * m  # (its width wanders: an even line reads as a zigzag border)
+        cv.img = L.mix(cv.img, fray, 0.40 * smooth(hem * 1.5, hem * 0.8, v) * smooth(0.35, 0.8, fib))
+        cv.img = L.mix(cv.img, fray, (0.80 + 0.15 * smooth(-0.4, 0.4, n)) * smooth(hem * 0.92, hem * 0.72, v))
         cv.img = L.mix(cv.img, valley, 0.22 * smooth(hem, hem * 0.3, v) * smooth(0.35, 0.1, fib))
         cv.hgt = cv.hgt + 0.5 * smooth(hem * 1.2, hem * 0.5, v) * fib
+        if glow:
+            y = (cv.V + 0.010 * n - hem * 1.22) * cv.H  # studs from the thread; it runs with the torn edge, laid down with small dark stitches
+            k = smooth(0.034, 0.022, np.abs(y))
+            tie = 0.35 * (np.abs(np.modf(cv.su / 0.09 + 40)[0] - 0.5) < 0.07)
+            cv.img = L.mix(cv.img, valley, 0.6 * smooth(0.055, 0.035, np.abs(y)))
+            cv.img = L.mix(cv.img, FLAME_M, k * (1 - tie))
+            cv.hgt = cv.hgt + 0.6 * k
+            tag(cv, "em", glow * k * (1 - tie))
     return f
 
 
@@ -294,18 +304,19 @@ def lay_shield(cv):
 
 def styles():
     st = J.base_styles()
-    st["t_char"] = flat(CHAR[0], [lay_shroud(CHAR, 3, words=0.32, size=0.060, hem=0.17, calm=0.9, thread="#B3AA9E")])
-    st["t_ash"] = flat(ASHV[0], [lay_shroud(ASHV, 13, words=0.37, size=0.055, hem=0.19, over=0.45, thread="#CDC4CC")])
+    st["t_char"] = flat(CHAR[0], [lay_shroud(CHAR, 3, words=0.32, size=0.060, hem=0.10, calm=0.9, thread="#8F8890", fray=FRAY_C)])
+    st["t_ash"] = flat(ASHV[0], [lay_shroud(ASHV, 13, words=0.37, size=0.055, hem=0.115, over=0.35, thread="#B3A6BC", fray=FRAY_A, glow=0.75)])
     st["t_bone"] = flat(BONE[0], [lay_shroud(BONE, 23, words=0.0, hem=0.20, over=0.55, folds=0.9)])
-    st["r_ash"] = flat(ASHV[0], [lay_shroud(ASHV, 33, words=0.0, hem=0.15, nc=7)])
+    st["r_ash"] = flat(ASHV[0], [lay_shroud(ASHV, 33, words=0.0, hem=0.09, nc=7, fray=FRAY_A, glow=0.75)])
     st["r_bone"] = flat(BONE[0], [lay_shroud(BONE, 43, words=0.0, hem=0.14, over=0.35, nc=7)])
-    st["f_char"] = flat(CHAR[0], [lay_shroud(CHAR, 53, words=0.45, size=0.060, hem=0.20, nc=11)])
+    st["f_char"] = flat(CHAR[0], [lay_shroud(CHAR, 53, words=0.45, size=0.060, hem=0.12, nc=11, fray=FRAY_C)])
     st["f_ash"] = flat(ASHV[0], [lay_shroud(ASHV, 63, words=0.0, hem=0.18, over=0.35, nc=11)])
     st["v_char"] = flat(CHAR[0], [lay_shroud(CHAR, 73, words=0.0, hem=0.20, nc=9)])
-    st["shred"] = flat(ASHV[0], [lay_shroud(ASHV, 83, words=0.0, hem=0.16, folds=0.5, nc=3)])
+    st["shred"] = flat(ASHV[0], [lay_shroud(ASHV, 83, words=0.0, hem=0.16, folds=0.5, nc=3, fray=FRAY_A)])
     st["shredb"] = flat(BONE[0], [lay_shroud(BONE, 93, words=0.0, hem=0.16, folds=0.5, nc=3)])
     st["inside"] = flat("#7A7369", [lay_inside], density=0.5)
     st["ribbone"] = old(4, [lay_ribbone])
+    st["croupbone"] = old(4, [lay_ribbone, lambda cv: cv.mul(np.full_like(cv.V, 0.60))], dark=0.6)  # (bright, six of them read as grey stripes from behind)
     st["spineplate"] = flat(HIDE_D, [lay_spineplate], density=1.5)
     st["shield"] = old(10, [lay_shield], dark=0.35)
     st["pane"] = flat("#5CD07C", [lay_pane])
@@ -342,8 +353,9 @@ def styles():
 class ShroudStag(J.StagSet):
     CARRIED = ("Zebra", "Piers", "Strzepy", "Welon")
     PATCHES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jelen_calun_laty.json")
+    LOW = 0.075  # how much lower the shroud lies on top of the croup than the spring cape: Straznik Lasu's cape comes down there
     bridle, link3, chain, tine, wrap = M.MoonStag.bridle, M.MoonStag.link3, M.MoonStag.chain, M.MoonStag.tine, M.MoonStag.wrap
-    whole, note, half, on, skeleton, reins, hosted = (getattr(S.SpringStag, k) for k in ("whole", "note", "half", "on", "skeleton", "reins", "fitted"))
+    whole, note, half, skeleton, reins, hosted = (getattr(S.SpringStag, k) for k in ("whole", "note", "half", "skeleton", "reins", "fitted"))
     NQ = 7
     CUT = ((0.00, 0, 0.78, 1.84), (0.10, 17, 0.77, 1.95), (0.20, 34, 0.74, 2.12), (0.31, 51, 0.72, 2.26), (0.42, 68, 0.74, 2.34), (0.53, 2.78, 0.80, 2.36), (0.64, 2.46, 0.94, 2.36),
            (0.75, 2.15, 1.12, 2.42), (0.86, 1.86, 1.34, 2.48), (0.94, 1.62, 1.50, 2.52), (1.00, 1.42, 1.64, 2.55))
@@ -358,6 +370,9 @@ class ShroudStag(J.StagSet):
         """Round the neck, past the breast as well (the shell only knows -190 .. 190 degrees)."""
         f = np.asarray(f, float)
         return super().yk(s, np.where(f > 185, f - 360, f), off)
+
+    def on(self, sd, s, q, off=0.0):
+        return S.SpringStag.on(self, sd, s, q, off - (self.LOW + 0.035 * float(smooth(0, 0.14, q) * smooth(0.32, 0.18, q))) * float(smooth(0.66, 0.30, s)))
 
     # ------------------------------------------------------------------------------------------------ the shroud
     def bind_cloth(self):
@@ -440,7 +455,7 @@ class ShroudStag(J.StagSet):
         """The yoke over the croup: a strap down the spine with plaques, from it three carved ribs a side that hold the first tier."""
         st = self.st
         z = np.linspace(0.90, 1.56, 7)
-        rows, nn = self.rp(z[:, None], np.array([-9, -4.5, 4.5, 9])[None], np.interp(z, (0.9, 1.05), (0.085, 0.036))[:, None])
+        rows, nn = self.rp(z[:, None], np.array([-9, -4.5, 4.5, 9])[None], np.interp(z, (0.9, 1.05), (0.050, 0.030))[:, None])
         self.note(st.plate("spine", rows, "night", "spineplate", self.b_croup, "Zebra", nn, thick=0.03, dens=1.0), "t_char1")
         for sd in (-1, 1):
             for i, (q0, s1, w) in enumerate(((0.22, 0.38, 0.080), (0.53, 0.41, 0.086), (0.84, 0.37, 0.074))):
@@ -449,11 +464,11 @@ class ShroudStag(J.StagSet):
                     s, q = self.RIB0 + (s1 - self.RIB0) * t, q0 + 0.10 * math.sin(t * 2.2) - 0.02
                     k = w * (1.15 if t == 0 else 1 - 0.25 * t if t < 0.99 else 0.08)
                     wide = np.linalg.norm(self.on(sd, s, 1)[0] - self.on(sd, s, 0)[0])
-                    rows.append([self.on(sd, s, q + e * k / wide, 0.018 + self.fold(s) * 1.6 + (0.046 if e == 0 and t < 0.99 else 0) - 0.012 * abs(e))[0] for e in (-1, 0, 1)])
-                self.rib(f"rib{sd}{i}", np.array(rows)[::-1], self.b_mantle, f"t_char{sd}", self.on(sd, 0.2, q0)[1])
+                    rows.append([self.on(sd, s, q + e * k / wide, 0.020 + self.fold(s) * 1.6 + (0.024 if e == 0 and t < 0.99 else 0) - 0.012 * abs(e))[0] for e in (-1, 0, 1)])
+                self.rib(f"rib{sd}{i}", np.array(rows)[::-1], self.b_mantle, f"t_char{sd}", self.on(sd, 0.2, q0)[1], "croupbone")
 
-    def rib(self, name, rows, bind, host, n):
-        p = self.st.grid(name, rows, "moon", "ribbone", bind, "Zebra", uv="norm", inside=rows.reshape(-1, 3).mean(0) - unit(n) * 4, share="ribbone", dens=1.6)
+    def rib(self, name, rows, bind, host, n, style="ribbone"):
+        p = self.st.grid(name, rows, "moon", style, bind, "Zebra", uv="norm", inside=rows.reshape(-1, 3).mean(0) - unit(n) * 4, share=style, dens=1.6)
         return self.note(p, host)
 
     def rear(self):
@@ -696,6 +711,59 @@ class ShroudStag(J.StagSet):
         np.put_along_axis(w, np.argsort(-w, 1)[:, 4:], 0, 1)
         baked.W[a] = baked.W[b] = w / w.sum(1, keepdims=True)
         self.hosted(baked, frames)
+        self.seat_strap(baked, names)
+
+    def seat_strap(self, baked, names, gap=0.006):
+        """The strap down the spine (and the ribs) right on the finished cloth: row by row up or down till its underside just clears it (a fold came through it before)."""
+        from mathutils import Vector
+        from mathutils.bvhtree import BVHTree
+        me = baked.ob.data
+        me.calc_loop_triangles()
+        tri = [tuple(t.vertices) for t in me.loop_triangles if names[baked.piece[t.vertices[0]]] in ("t_char1", "t_char-1")]
+        bv = BVHTree.FromPolygons([Vector(q) for q in baked.rest.tolist()], tri)
+        own = np.nonzero(baked.piece == names.index("spine"))[0]
+        q = baked.rest[own]
+        z = np.linspace(0.90, 1.56, 7)
+        row = np.abs(self.start[own][:, 2][:, None] - z[None]).argmin(1)
+        up = np.zeros(len(z))
+        for i in range(len(z)):
+            r = q[row == i]
+            top = r[r[:, 1] > r[:, 1].max() - 0.045]
+            need = []
+            for x in np.linspace(q[:, 0].min(), q[:, 0].max(), 9):
+                for d in (-0.03, 0, 0.03):
+                    hit = bv.ray_cast(Vector((x, 9.0, float(r[:, 2].mean()) + d)), Vector((0, -1, 0)))[0]
+                    if hit is not None:
+                        o = np.argsort(top[:, 0])
+                        need.append(hit[1] + gap - np.interp(x, top[o, 0], top[o, 1]))
+            up[i] = max(need) if need else 0
+        print("strap seated", np.round(up, 3))
+        baked.rest[own] = q + np.stack([0 * up[row], up[row], 0 * up[row]], 1)
+        #  and no fold of it over the flanks of a rib
+        w = np.array([(a, b, 1 - a - b) for a in np.linspace(0, 1, 6) for b in np.linspace(0, 1, 6) if a + b < 1.001])
+        for nm in [n for n in names if n[:4] in ("rib1", "rib-")]:
+            k = names.index(nm)
+            faces = np.array([t.vertices[:] for t in me.loop_triangles if baked.piece[t.vertices[0]] == k])
+            for _ in range(5):
+                T = baked.rest[faces]
+                n = unit(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]).sum(0))
+                up = {}
+                for f, t in zip(faces, T):
+                    for p in w @ t:
+                        hit = bv.ray_cast(Vector((p + n * 0.4).tolist()), Vector((-n).tolist()), 0.6)
+                        if hit[0] is not None and hit[3] - 0.4 < 0.004:
+                            for v in f:
+                                up[int(v)] = max(up.get(int(v), 0), 0.006 - (hit[3] - 0.4))
+                for v in {v for v in up}:  # (points at one place stay together)
+                    same = np.nonzero((baked.piece == k) & (np.abs(baked.rest - baked.rest[v]).max(1) < 1e-5))[0]
+                    d = max(up.get(int(x), 0) for x in same)
+                    for x in same:
+                        up[int(x)] = d
+                for v, d in up.items():
+                    baked.rest[v] = baked.rest[v] + n * d
+                if not up:
+                    break
+        L.set_points(baked.ob, baked.rest)
 
     # ------------------------------------------------------------------------------------------------ all of it
     def signature(self):
@@ -721,12 +789,12 @@ class ShroudStag(J.StagSet):
         return st
 
     RIB0 = 0.045
-    GLOWS = ("pane", "roof", "flame", "cantle", "shield")
+    GLOWS = ("pane", "roof", "flame", "cantle", "shield", "t_ash", "r_ash")
 
     def finish(self, paths):
         """The glass and the flames: no mirror, an emissive map (`_emisja.png`): the panes full, the candles a little less, the bow faint."""
         from PIL import Image
-        em = np.zeros((L.ATLAS, L.ATLAS), np.float32)
+        em, wool = (np.zeros((L.ATLAS, L.ATLAS), np.float32) for _ in range(2))  # (wool: a glowing thread stays as dull as its cloth)
         sty, done = styles(), set()
         for k, p in enumerate(self.st.pieces):
             if p.kind != "grid" or p.rect in done or p.style not in self.GLOWS:
@@ -741,8 +809,9 @@ class ShroudStag(J.StagSet):
                 a = a[y0 - y + 3:, x0 - x + 3:]
                 s = em[y0:y0 + a.shape[0], x0:x0 + a.shape[1]]
                 s[:] = a[:s.shape[0], :s.shape[1]]
+                wool[y0:y0 + a.shape[0], x0:x0 + a.shape[1]] = p.slot == "shroud"
         mr = np.asarray(Image.open(paths[2]).convert("RGB"), np.float32) / 255
-        k = np.clip(em * 3.0, 0, 1)[..., None]
+        k = (np.clip(em * 3.0, 0, 1) * (1 - wool))[..., None]
         mr = mr * (1 - k) + np.array([0, 0.45, 0.0]) * k
         Image.fromarray((np.clip(mr, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").save(paths[2])
         Image.fromarray((em * 255 + 0.5).astype(np.uint8), "L").save(paths[0].replace("_atlas", "_emisja"))
@@ -760,5 +829,5 @@ CLOSE = [("calun: trzy warstwy", 150, 22, (0.2, 2.8, 1.5), 3.8), ("latarnia grob
 
 
 if __name__ == "__main__":
-    J.run(ShroudStag, styles, "gear_mountskin_shade", "Calun Morvane", "art/mounts/gear/gear_mountskin_shade.glb", "v2", close=CLOSE, not_worn=NOT_WORN,
+    J.run(ShroudStag, styles, "gear_mountskin_shade", "Calun Morvane", "art/mounts/gear/gear_mountskin_shade.glb", "v3", close=CLOSE, not_worn=NOT_WORN,
           hangs=("Latarnie", "Swiece", "Wodze"), beside="przy trzech warstwach calunu")

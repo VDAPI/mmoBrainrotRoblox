@@ -350,5 +350,7 @@ The facts of the animal are in the head of `jelen_baza.py`; shells, stirrup, buc
 12. The shroud set (`jelen_calun.py`): three tiers of torn cloth over one surface (`on`), nested by the same folds (`fold_at`: mesh and painter read one table).
     Torn hems: shreds three to five columns wide with blunt slanting ends and one deep tear; single points on a pale tier read as feathers. A fall behind the thigh takes
     the thigh's skin (y > 2.1, z > 1.3) and ends above y 2.1. Lanterns hang from the outer tines (y 5.93), glass wider than its leads: two green lights at 35 studs.
+    One bright hem only, on the lowest tier: three over one another turn to grey noise at 1x. A green thread along the middle tier (`glow` of `lay_shroud`, in the emissive
+    map) keeps the outline at night. `LOW` sets the top as low as the coat allows (0.01 over the spine in the gallop); `seat_strap` puts strap and ribs on the finished cloth.
     `fitted` joins the halves of the first tier along the spine. `yk` past 190 degrees needs f - 360. Taken by it: tiered shroud, grave lanterns, candles on the antlers,
     silver rib yoke, veil over the brow.
