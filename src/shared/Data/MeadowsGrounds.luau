@@ -69,13 +69,13 @@ local GROUNDS: { [string]: Ground } = {
 		groups = 34,
 		sizes = MID,
 		-- the Crows' Field (Data/WorldModels crow_field), full of life (owner 2026-12-23): the flock on the trodden ground
-		-- before its oak, boars rooting in the stubble and by the ditch, bandits hidden behind the oak; the Elite
-		-- crow at the end of the south track is the model's own (camp.elite)
-		camp = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, at = "crowOak", dx = 30, dz = 4 },
+		-- in its yard, boars rooting at both terraces' ends, bandits hidden behind the crag; the Elite
+		-- crow in the ring under the scarecrow is the model's own (camp.elite)
+		camp = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, at = "crowOak", dx = 28, dz = 3 },
 		posts = {
-			{ kind = "boar", sizes = { [4] = 60, [5] = 40 }, at = "crowOak", dx = -50, dz = -46 },
-			{ kind = "bandit", sizes = { [4] = 60, [5] = 40 }, at = "crowOak", dx = -78, dz = 47 },
-			{ kind = "boar", sizes = { [4] = 100 }, at = "crowOak", dx = 80, dz = -80 },
+			{ kind = "boar", sizes = { [4] = 60, [5] = 40 }, at = "crowOak", dx = 68, dz = 76 },
+			{ kind = "bandit", sizes = { [4] = 60, [5] = 40 }, at = "crowOak", dx = -92, dz = 47 },
+			{ kind = "boar", sizes = { [4] = 100 }, at = "crowOak", dx = 80, dz = -70 },
 		},
 		packs = { kind = "carrionCrow", sizes = { [5] = 50, [6] = 50 }, count = 3 }, -- flocks on their rounds
 	},

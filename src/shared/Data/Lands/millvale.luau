@@ -26,8 +26,8 @@
 -- Owner 2026-12-25 (the Meadows' monsters all round the city, not crowded into the eastern square): the land is hunting
 -- ground. West of the river Wilcze Wzgórza (meadows_wolfhills): the Whispering Circle and the Wolves' Lair moved here
 -- (Data/WorldModels whisper_circle, wolf_den), a ravine in the south-west with ways out at both ends and in its middle. East
--- and south of the river Krucze Pole (meadows_crowfield): the Crows' Field (crow_field, crow_field_grain) on the very
--- relief it was drawn on (CrowGround, a Stamp) and the burnt mill. The village, the roads, the farmland by the city's
+-- and south of the river Krucze Pole (meadows_crowfield): the Crows' Field (crow_field, crow_field_grain) on the
+-- ground its art shaped (CrowGround, a Stamp) and the burnt mill. The village, the roads, the farmland by the city's
 -- wall, the watchtower and the huts keep the groups off (`avoid`).
 
 local AreaTypes = require("../Areas/Types")
@@ -493,8 +493,6 @@ local shape: ShapeTypes.Shape = {
 				{ -515, -550 },
 			},
 		},
-		-- the way into the Crows' Field from its track (the gate's ground as high as in the field)
-		{ w = 12, pts = { { 258, 229 }, { 266, 229, 7.8 }, { 290, 229, 7.8 }, { 306, 229 } } },
 		-- the middle way out of the wolves' ravine, up to the pond
 		{ w = 10, pts = { { -650, 430, -1 }, { -612, 420, 4 }, { -576, 414, 9 }, { -550, 410 } } },
 	},
@@ -522,44 +520,14 @@ local shape: ShapeTypes.Shape = {
 		{ x = SITES.mill.x, z = SITES.mill.z, r = 10, material = "Ground" },
 		{ x = SITES.watchtower.x, z = SITES.watchtower.z, r = 10, material = "Rock" },
 		{ x = SITES.burntMill.x, z = SITES.burntMill.z, r = 15, material = "Ground" },
-		-- the Crows' Field (Data/WorldModels crow_field: X = 170 - x, Z = 230 + y): bare soil under its fields, tracks and
-		-- trodden spots, mud under the ditches and the flooded field, so no terrain grass grows through the model's soil
-		{ x = 270, z = 166, x2 = 230, z2 = 164, r = 3.5, material = "Mud" }, -- ditch
-		{ x = 230, z = 164, x2 = 210, z2 = 167, r = 3.5, material = "Mud" }, -- ditch
-		{ x = 210, z = 167, x2 = 196, z2 = 176, r = 3.5, material = "Mud" }, -- ditch
-		{ x = 87, z = 202, x2 = 86, z2 = 220, r = 3.5, material = "Mud" }, -- ditch
-		{ x = 86, z = 220, x2 = 83, z2 = 258, r = 3.5, material = "Mud" }, -- ditch
-		{ x = 224, z = 313, x2 = 174, z2 = 316, r = 3.5, material = "Mud" }, -- ditch
-		{ x = 253, z = 188, x2 = 217, z2 = 192, r = 26.2, material = "Ground" }, -- zboze_a
-		{ x = 199, z = 297, x2 = 173, z2 = 287, r = 22.8, material = "Ground" }, -- zboze_b
-		{ x = 138, z = 180, x2 = 102, z2 = 190, r = 34.2, material = "Ground" }, -- pole_c
-		{ x = 63, z = 222, x2 = 61, z2 = 246, r = 26.2, material = "Mud" }, -- pole_d
-		{ x = 258, z = 269, x2 = 250, z2 = 275, r = 25.1, material = "Ground" }, -- pole_e
-		{ x = 228, z = 325, x2 = 180, z2 = 333, r = 14.8, material = "Ground" }, -- zboze_f
-		{ x = 78, z = 304, x2 = 58, z2 = 316, r = 21.7, material = "Ground" }, -- zboze_g
-		{ x = 236, z = 143, x2 = 196, z2 = 133, r = 18.2, material = "Ground" }, -- zboze_h
-		{ x = 304, z = 210, x2 = 300, z2 = 254, r = 14.8, material = "Ground" }, -- pole_i
-		{ x = 141, z = 131, x2 = 103, z2 = 135, r = 13.7, material = "Ground" }, -- zboze_j
-		{ x = 301, z = 289, x2 = 295, z2 = 295, r = 14.8, material = "Ground" }, -- pole_k
-		{ x = 116, z = 220, x2 = 110, z2 = 236, r = 11.4, material = "Ground" }, -- zboze_l
-		{ x = 159, z = 310, x2 = 129, z2 = 314, r = 12.5, material = "Ground" }, -- zboze_m
-		{ x = 200, z = 234, r = 23, material = "Ground" },
-		{ x = 236, z = 307, r = 12, material = "Ground" },
-		{ x = 92, z = 277, r = 14, material = "Ground" },
-		{ x = 250, z = 150, r = 11, material = "Ground" },
-		{ x = 204, z = 234, x2 = 254, z2 = 230, r = 6, material = "Ground" }, -- track
-		{ x = 254, z = 230, x2 = 270, z2 = 229, r = 6, material = "Ground" }, -- track
-		{ x = 192, z = 218, x2 = 180, z2 = 192, r = 4.5, material = "Ground" }, -- track
-		{ x = 180, z = 192, x2 = 170, z2 = 174, r = 4.5, material = "Ground" }, -- track
-		{ x = 170, z = 174, x2 = 167, z2 = 160, r = 4.5, material = "Ground" }, -- track
-		{ x = 179, z = 193, x2 = 156, z2 = 188, r = 4.5, material = "Ground" }, -- track
-		{ x = 156, z = 188, x2 = 118, z2 = 184, r = 4.5, material = "Ground" }, -- track
-		{ x = 118, z = 184, x2 = 90, z2 = 179, r = 4.5, material = "Ground" }, -- track
-		{ x = 116, z = 195, x2 = 102, z2 = 208, r = 4.2, material = "Ground" }, -- track
-		{ x = 102, z = 208, x2 = 95, z2 = 226, r = 4.2, material = "Ground" }, -- track
-		{ x = 95, z = 226, x2 = 92, z2 = 274, r = 4.2, material = "Ground" }, -- track
-		{ x = 210, z = 252, x2 = 220, z2 = 272, r = 4.2, material = "Ground" }, -- track
-		{ x = 220, z = 272, x2 = 236, z2 = 306, r = 4.2, material = "Ground" }, -- track
+		-- the Crows' Field (Data/WorldModels crow_field: X = 170 - x, Z = 230 + y): bare soil under the whole of it, so no
+		-- terrain grass grows through the model's soil; its ragged edge runs out in the turf
+		{ x = 218, z = 172, x2 = 90, z2 = 172, r = 48, material = "Ground" },
+		{ x = 218, z = 230, x2 = 80, z2 = 230, r = 50, material = "Ground" },
+		{ x = 218, z = 286, x2 = 90, z2 = 286, r = 47, material = "Ground" },
+		{ x = 268, z = 231, x2 = 230, z2 = 231, r = 14, material = "Ground" }, -- the lane
+		{ x = 252, z = 160, x2 = 252, z2 = 190, r = 24, material = "Ground" },
+		{ x = 246, z = 270, x2 = 244, z2 = 306, r = 23, material = "Ground" },
 	},
 	materialRules = {
 		-- the rim: beds of stone on the faces, turf on the ledges and in the gullies (bare earth only here and there)

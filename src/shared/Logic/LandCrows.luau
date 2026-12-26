@@ -1,8 +1,8 @@
 --!strict
 -- What stands of the Crows' Field besides its models (Data/WorldModels crow_field, crow_field_grain), on Mill Vale (Data/
--- Lands/millvale; Logic/LandGen): the burnt post mill on its rise, the stubble where the model's standing grain was left out,
--- the bandits' abandoned cart. 2026-12-25: moved here with the hunting ground from the Meadows' square (Logic/MeadowsGen/
--- Landmarks), every piece in the same place round the field's middle. Land-relative, pure and deterministic.
+-- Lands/millvale; Logic/LandGen): the burnt post mill on its rise, the stubble fields either side of it, the bandits'
+-- abandoned cart. 2026-12-25: moved here with the hunting ground from the Meadows' square (Logic/MeadowsGen/Landmarks).
+-- Land-relative, pure and deterministic.
 
 local AreaTypes = require("../Data/Areas/Types")
 local FarmBuild = require("./FarmBuild")
@@ -110,33 +110,17 @@ local function mill(ctx: Ctx, out: { Build }, s: Site)
 	table.insert(out, b)
 end
 
--- 2026-12-25 (owner: what grows hides the monsters): the Crows' Field's standing grain was 4-8 studs tall, over the crows,
--- boars and riders in it. Its model leaves the grain out (Data/WorldModels crow_field_grain `leave`); where it stood lies
--- stubble under a stud tall: a map of 8 x 12 cells from CROW_AT (studs from the field's middle, in the frame of the model turned half round), "#" grain (off the plazas, the Elite's place and
--- the solid things), drawn in strips of up to three cells like the city's fields (Logic/FarmBuild).
-local CROW_AT = { x = -150, z = -116 }
+-- 2026-12-25 (owner: what grows hides the monsters): stubble under a stud tall. 2026-12-26: the Crows' Field's model (v03)
+-- has its own low burnt grain, so the pale stubble lies outside it, in two fields either side of the burnt mill: a map of 8 x 12
+-- cells from CROW_AT (studs from the field's middle, in the frame of the model turned half round), "#" stubble, drawn in strips of
+-- up to three cells like the city's fields (Logic/FarmBuild).
+local CROW_AT = { x = -150, z = -164 }
 local CROW_CELL = { x = 8, z = 12 }
 local CROW_GRAIN = {
-	"..........##########................",
-	"............####..#....##.....##....",
-	"...............#..########....#..##.",
-	"................#########...###..##.",
-	"....#.........#..####....#.#........",
-	".#.#..........#######...............",
-	"..........#.........................",
-	"..................................#.",
-	"..........................#.........",
-	"........................####.....#..",
-	".........................##.........",
-	"......#.....##...........#......#...",
-	".......###..#####...................",
-	"......#..#######....................",
-	"......########......................",
-	"..........###.......................",
-	"...........#..###....##..#..........",
-	"...........#..####.....#..#.........",
-	"................#......#####........",
-	"....................................",
+	"...........#####...........######...",
+	"..........########........########..",
+	"...........#######.........#######..",
+	"............#####...........####....",
 }
 
 local function stubble(ctx: Ctx, out: { Build }, s: Site, free: Free)

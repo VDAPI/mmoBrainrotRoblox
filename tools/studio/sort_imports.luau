@@ -115,7 +115,7 @@ local BOTH_SIDES: { [string]: { string } } = {
 	cave_pack_azgor_01 = {
 		"cave_azgor_paszcza_broda_01_twarz2",
 	},
-	world_crow_field_01 = { "krucze_trzcina", "krucze_zloto", "krucze_srebro", "krucze_klejnot" },
+	world_crow_field_01 = { "krucze_zloto", "krucze_srebro", "krucze_klejnot", "krucze_cien" },
 	-- caves (jaskinie R08): open sheets whose back is seen from the rooms (tools/maps/caveview.py --backs)
 	cave_pack_barrow_01 = {
 		"cave_barrow_boat_01_wood_l",
