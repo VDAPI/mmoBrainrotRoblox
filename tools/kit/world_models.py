@@ -7032,7 +7032,8 @@ def hold_scene(spec):
     the things along the lower court's edges."""
     ns = art_namespace(spec['art_build'])
     rec = record_steps(ns, ['pen_stone', 'pen_rail'], lambda n: n['build_scene']())
-    rec.update({k: ns[k] for k in ('SHIELD', 'SLEDGE', 'BONES', 'BLOCKS')})
+    rec.update({k: ns[k] for k in ('SHIELD', 'SLEDGE', 'BONES', 'BLOCKS', 'HAY', 'TROUGH', 'DRIFTS')})
+    rec['PAN'] = ns['pen_at'](ns['PEN_FIRE'])
     for items in ns['BM'].values():
         for bm in items.values():
             bm.free()
@@ -7066,7 +7067,7 @@ def hold_collision(objs, spec):
     for k in range(8):
         a = math.radians(-9.5 + 25 * k)
         c = (20.6 * math.cos(a), 20.6 * math.sin(a))
-        gallery.append(rotated_box(c[0], c[1], 5.0, 5.7, (45.4, walk), round(math.degrees(a), 2)))
+        gallery.append(rotated_box(c[0], c[1], 5.0, 5.7, (45.4, walk + 0.25), round(math.degrees(a), 2)))
     for _, M in inst['baszta'] + inst['baszta_b']:
         out += [hold_put(M, c) for c in hold_tower(18.5, 15.0, 84.0, 0.0, walk) + gallery]
     for _, M in inst['brama_baszta']:
@@ -7120,6 +7121,12 @@ def hold_collision(objs, spec):
     out += [frame_box(art['SHIELD'], (-7.6, 7.6), (-0.8, 3.4), (0, 7.0)), frame_box(art['SHIELD'], (-7.0, 7.6), (-9.6, -0.8), (0, 2.4)),
             frame_box(art['SLEDGE'], (-8.2, 9.8), (-4.8, 4.8), (0, 9.0)), cyl(art['BONES'][:2], 8.0, (0, 2.4)), cyl(art['BONES'][:2], 5.0, (2.4, 6.0))]
     out += [frame_box((x, y, rz), (-6.6 * k, 6.6 * k), (-4.4 * k, 4.4 * k), (0, 6.6 * k)) for x, y, rz, _, k in art['BLOCKS']]
+    # the pen's side: the pan on its boulder, the hay by the gate, the manger, the drifts at the walls' feet as steps
+    x, y, r, h = art['HAY']
+    out += [cyl(art['PAN'], 2.8, (12.4, 17.0)), cyl((x, y), round(r * 0.85, 2), (0, round(h * 0.45, 1))), cyl((x, y), round(r * 0.5, 2), (0, round(h * 0.85, 1))),
+            frame_box(art['TROUGH'], (-8.2, 8.2), (-2.9, 2.9), (0, 4.7))]
+    for x, y, a, hw, q, h in art['DRIFTS']:
+        out += [frame_box((x, y, a + math.pi / 2), (-hw * u, hw * u), (-q * v, 1.0), (0, round(h * t, 1))) for u, v, t in ((0.8, 0.6, 0.38), (0.6, 0.3, 0.7))]
     out += storey_boxes(objs, {'names': ['twierdza_turnie'], 'step': 4.0, 'tol': 5.0, 'high': (40.0, 14.0), 'zmin': 1.6, 'foot': 30.0})
     return out
 
@@ -7208,7 +7215,7 @@ PREPARED['world_giants_hold_01'] = {
     'lights': [fire(p, 45, 2.0, '#FF8033') for p in ((-31, -169, 30), (31, -169, 30), (-46, -99, 30), (50, -101, 30))] + [
         fire((74, -58, 12), 30, 1.8, '#FF8033'),
         fire((HOLD_HEARTH, -9, 8), 34, 2.2, '#FF8033'), fire((90, -36, 16), 32, 1.8, '#FF8033'), fire((91, -11, 16), 32, 1.8, '#FF8033'),
-        fire((57, -26, 16), 30, 1.6, '#FF8033'), fire((-55, -71, 24), 40, 1.8, '#FF8033')],
+        fire((57, -26, 16), 30, 1.6, '#FF8033'), fire((-55, -71, 24), 40, 1.8, '#FF8033'), fire((-63, -36, 21), 34, 1.6, '#FF8033')],
     'fx': [{'kind': 'smoke', 'p': (93.0, -58.0, 66.0), 'color': '#6E7480'}],
     'collide_fn': hold_collision,
 }

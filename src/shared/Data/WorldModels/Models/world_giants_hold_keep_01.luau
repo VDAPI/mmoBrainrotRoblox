@@ -6,7 +6,7 @@
 return {
 	model = "world_giants_hold_keep_01",
 	box = { min = { -139.03, -117.18, -5.9 }, max = { 145.18, 150, 212.6 } },
-	tris = 30814,
+	tris = 31117,
 	meshMax = 4140,
 	colors = {
 		["twierdza_baner"] = "#6E2438",

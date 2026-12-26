@@ -11,6 +11,8 @@ king and both files' origin are v02's; what changed:
 - the Elite's place (73, -25) is a champion's seat: a floor of wedge stones, a giant's chair with a ram's skull at the
   tower's foot, a hearth in the terrace wall, two fires, shields, the king's
   likeness carved on the ramp's wall between two torches; an axe of 53 studs lies on the terrace's edge across the court.
+- the towers' galleries lie 0.25 over the walls' walks (they were in one plane); sprawdz_plaszczyzny.py looks for such faces;
+- the pen's side of the lower court is lived in: a second fire, hay, a manger, drifts at the walls' feet, trails in the snow.
 
     /tmp/bpyenv/bin/python build_v03.py [--no-render] [--samples 24] [--shots 1234] [--pct 50] [--scratch DIR] [--ter m.csv]
 """
@@ -18,10 +20,16 @@ import os
 
 _p2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build_v02.py')
 _s2 = open(_p2, encoding='utf-8').read()
+# (surfaces that lay 0.05 apart, moved from each other: the prints on the plaza, a table's planks, a bowl's soup, snow on rock)
+for _a, _b in (("y, 0.16), rz=a)", "y, 0.175), rz=a)"),
+               ("exec(compile(_src[", "_src = _src.replace('TY + 15.6, 7.6, 7.95)', 'TY + 15.6, 7.6, 8.1)').replace('TY + 4.6, 16.45), 2.1, 0.3', 'TY + 4.6, 16.55), 2.1, 0.3').replace('p[2] - 0.55) for p in top]', 'p[2] - 0.35) for p in top]').replace('cy, 0), 9.0, 1.1, 14', 'cy, 0), 9.0, 0.96, 14')\nexec(compile(_src[")):
+    assert _a in _s2, _a
+    _s2 = _s2.replace(_a, _b)
 exec(compile(_s2[:_s2.rindex('\nmain()')], _p2, 'exec'), globals())
 
 VER = arg('--ver', 'v03')
 EX, EY, ER = 73.0, -25.0, 18.0          # the Elite's circle
+GALLERY = WALK + 0.25                   # the towers' galleries lie a doorstep over the walls' walks that run in under them
 AXE = ((-77.0, -17.5, -1.0), (-70.0, 8.8, 45.0))          # (its haft lies on the terrace's edge: y -1.8, z 24.1)
 PAL.update({'futro': '#74675E', 'slad': '#A3AEC2'})
 ALLPAL.update(PAL)
@@ -225,7 +233,7 @@ def stone_ring(r, z, w, k, seed, n=8, out=0.10):
 def tower(rb, rt, h, seed, ledge=None, nc=7, blk=10.0, win=((-1, 0.55),), head=9.0, crown=26.0, zb=0.0, broken=False):
     """v02's eight sides under a head of standing stones: no battlements, no ice; a pair of tusks leaning out."""
     ap = lambda z: rb + (rt - rb) * (z - zb) / (h - zb)
-    octo('kam3', rb - 0.2, rt - 0.2, zb - 3, h)
+    octo('kam3', rb - 0.2, rt - 0.2, zb - 3, h - 1.0)          # (its top under the head's, not in one plane with it)
     t = math.tan(math.pi / 8)
     for i in range(8):
         with place((0, 0, 0), rz=i * math.pi / 4):
@@ -271,7 +279,7 @@ def stopgap(cx, w, z0, z1, y, seed):
     for i in range(n):
         x = cx - w / 2 + w * (i + 0.5) / n
         top = z1 + rr.uniform(-1.5, 2.5)
-        limb('drewno' if i % 2 else 'kora', (x, y - 2.0, z0 - rr.uniform(0.4, 1.6)), (x + rr.uniform(-0.3, 0.3), y - 2.0, top), w / n * 0.56, w / n * 0.48, 6)
+        limb('drewno' if i % 2 else 'kora', (x, y - 2.0 - i % 2 * 0.12, z0 - rr.uniform(0.4, 1.6)), (x + rr.uniform(-0.3, 0.3), y - 2.0 - i % 2 * 0.12, top), w / n * 0.56, w / n * 0.48, 6)
         rock('snieg', (x, y - 2.0, top), (w / n * 0.5, w / n * 0.5, 0.7), seed + i, 7, flat=0.2)
     for z in (z0 + 2.2, z1 - 4.4):
         boxr('metal', cx - w / 2 - 1.0, cx + w / 2 + 1.0, y - 2.0 - w / n * 0.62, y - 0.5, z, z + 1.5)
@@ -331,7 +339,7 @@ def walls():
     wall_modules()
     for v, nm in ((0, 'baszta'), (1, 'baszta_b')):
         group(nm)
-        tower(18.5, 15.0, 84, 800 + 20 * v, ledge=(WALK, 9.0), win=((0, 0.60),), broken=v == 1, nc=6, blk=11)
+        tower(18.5, 15.0, 84, 800 + 20 * v, ledge=(GALLERY, 9.0), win=((0, 0.60),), broken=v == 1, nc=6, blk=11)
     for (x, y), rz, v in TOWERS:
         inst('baszta_b' if v else 'baszta', (x, y, 0), rz)
     curtain(C1, (-GT[0], GT[1]), 15, 17, 2)
@@ -441,7 +449,7 @@ def terrace():
         for i, (a, b) in enumerate(zip(xs, xs[1:])):
             yf, yb, zl = y + rr.uniform(-1.0, 0.7), y + (7.6 if k < 3 else 9), -1.0 if k == 0 else z - 7
             w = rr.uniform(0.6, 2.2)
-            hull(('kam2', 'kam', 'plyta')[(i + k) % 3], [(x, yy, zz) for x in (a + 0.16, b - 0.16) for yy, zz in ((yf, zl), (yb, zl), (yb, z), (yf - 0.1, z - w))] +
+            hull(('kam2', 'kam', 'plyta')[(i + k) % 3], [(x, yy, zz) for x in (a + 0.16, b - 0.16) for yy, zz in ((yf, zl), (yb, zl), (yb, z if k < 3 else z - 0.14), (yf - 0.1, z - w))] +
                  [(a + rr.uniform(0.5, 2.0), yf + w, z), (b - rr.uniform(0.5, 2.0), yf + w * 0.8, z), (a + rr.uniform(0.4, 1.6), yf + rr.uniform(0.2, 0.9), zl + 0.2 if k else -1), (b - 0.16, yf - 0.5, z - 3.2)])
         for a, b, h in (((-28, -15, 2.6), (12, 28, 2.2)), ((-28, -20, 2.2), (-6, 5, 1.2), (21, 28, 2.8)), ((-28, -12, 2.4), (17, 28, 2.0)), ((-28, -19, 1.6), (20, 28, 1.8)))[k]:
             if k < 3:
@@ -493,7 +501,7 @@ def pen_stone(x, y, w, d, h, rz, seed, lean):
             P.append([(sx * a * w / 2 * q * rr.uniform(0.86, 1.1) + (rr.uniform(-0.08, 0.08) * w if z == h else 0), sy * b * d / 2 * q * rr.uniform(0.86, 1.12), z + (rr.uniform(-0.09, 0.05) * h if z > 0 else 0))
                       for sx, sy, a, b in ((-1, -1, 0.7, 1), (1, -1, 0.7, 1), (1, 0, 1, 0.2), (1, 1, 0.7, 1), (-1, 1, 0.7, 1), (-1, 0, 1, 0.2))])
         hull(('kam2', 'plyta2')[seed % 2], sum(P, []))
-        hull('snieg', [(x * 1.12, y * 1.15, z - 0.3) for x, y, z in P[3]] + [(x * 0.55, y * 0.55, z + 1.3) for x, y, z in P[3][::2]] + [(x * 0.8, y * 0.9, z + 0.3) for x, y, z in P[2][:2]])
+        hull('snieg', [(x * 1.15, y * 1.2, z - 0.25) for x, y, z in P[3]] + [(x * 0.55, y * 0.55, z + 1.3) for x, y, z in P[3][::2]] + [(x * 0.8, y * 0.9, z + 0.45) for x, y, z in P[2][:2]])
 
 
 def pen_rail(a, b, seed):
@@ -509,11 +517,11 @@ def pen_rail(a, b, seed):
     for k, z in enumerate((3.0, 7.0, 11.0)):
         p = a - d * rr.uniform(-0.6, 1.6) - n * 1.5 + Vector((0, 0, z + rr.uniform(-1.0, 1.0)))
         q = b + d * rr.uniform(-0.6, 1.6) - n * 1.5 + Vector((0, 0, z + rr.uniform(-1.0, 1.0)))
-        limb('drewno' if (k + seed) % 2 else 'kora', p, q, 0.95, 0.7, 6)
-        limb('sloj', p - d * 0.12, p + d * 0.1, 0.8, 0.8, 6)
+        limb('drewno' if (k + seed) % 2 else 'kora', p, q, 0.95, 0.7, 5)
+        limb('sloj', p - d * 0.12, p + d * 0.1, 0.8, 0.8, 5)
         m = M[k % 2] + d * (-1 if k % 2 == 0 else 1) * (0.4, 1.1, 2.4)[k]
         c = p.lerp(q, (m - a).dot(d) / (b - a).length)
-        limb('sloj', c + n * 0.75 + Vector((0, 0, -0.8)), c + n * 0.75 + Vector((0, 0, 0.8)), 1.95, 1.95, 6)
+        limb('sloj', c + n * 0.75 + Vector((0, 0, -0.8)), c + n * 0.75 + Vector((0, 0, 0.8)), 1.95, 1.95, 5)
     limb('snieg', p + Vector((0, 0, 0.75)) + d * 2, q + Vector((0, 0, 0.6)) - d * 2, 0.55, 0.45, 5)
 
 
@@ -671,6 +679,86 @@ def fallen_block(x, y, rz, seed, k=1.0):
 SHIELD, SLEDGE, BONES, BLOCKS = (-65.0, -91.0, 1.15), (-50.0, -30.0, 3.22), (80.0, -92.0, 0.5), ((62.5, -99.0, 0.5, 1850, 1.0), (-84.0, -94.0, -0.4, 1860, 0.85))
 
 
+HAY = (-49.8, -69.8, 4.9, 6.2)          # x, y, radius, height
+TROUGH = (-80.0, -36.5, 0.22)
+PEN_FIRE = 2.0                          # the boulder of the pen that bears an iron pan
+# snow blown against the walls' feet: (x, y) on the wall's inner face, the way it faces, half width, how far out, height
+DRIFTS = ((-113.0, -72.0, 0.113, 9.0, 8.0, 4.6), (-116.0, -42.0, 0.113, 8.0, 6.5, 3.6), (-77.0, -103.6, 1.307, 8.5, 8.0, 4.2), (-90.5, -2.0, -math.pi / 2, 6.5, 6.0, 3.4), (-45.6, -111.4, 1.307, 5.5, 6.0, 3.0))
+
+
+def bank(x, y, face_, hw, out, h, seed):
+    """A drift against a wall: high at the stone, two crests, running out to nothing over the court."""
+    rr = random.Random(seed)
+    with place((x, y, 0), rz=face_ + math.pi / 2):
+        for u0, u1, k in ((-hw, hw * 0.35, 1.0), (-hw * 0.2, hw, 0.72)):
+            m = u0 + (u1 - u0) * rr.uniform(0.4, 0.6)
+            q = (u1 - u0) / 2
+            hull('snieg', [(u0, 1.5, -0.3), (u1, 1.5, -0.3), (u0 + q * 0.3, 1.5, h * k * 0.55), (m, 1.5, h * k), (u1 - q * 0.3, 1.5, h * k * 0.6),
+                           (u0 + q * 0.2, -out * 0.55 * k, -0.3), (m - q * 0.3, -out * k, -0.3), (m + q * 0.45, -out * 0.9 * k, -0.3), (u1 - q * 0.1, -out * 0.4 * k, -0.3), (m + q * 0.1, -out * 0.42 * k, h * k * 0.6)])
+
+
+def steps_in_snow(pts, stride, size, z, m='slad', gap=2.2):
+    """A trail of a giant's boots: broad at the toes, left and right by turns."""
+    P = [Vector((*p, 0)) for p in pts]
+    n, left = 0, stride * 0.5
+    for a, b in zip(P, P[1:]):
+        d = (b - a).normalized()
+        w = Vector((-d.y, d.x, 0))
+        while left < (b - a).length:
+            c = a + d * left + w * (gap if n % 2 else -gap)
+            poly(m, [tuple((c + d * u * size + w * v * size).to_tuple()[:2]) + (z,) for u, v in ((-1.9, -0.8), (-0.2, -0.75), (1.0, -1.15), (1.9, -0.6), (1.9, 0.6), (1.0, 1.1), (-0.2, 0.75), (-1.9, 0.8))])
+            n, left = n + 1, left + stride
+        left -= (b - a).length
+
+
+def court_west():
+    """The pen's side of the lower court lived in: a second fire, hay by the gate, a manger, drifts at the walls' feet, trails."""
+    group('brzegi2')
+    PART['brzegi2'] = 'b'
+    # an iron pan on the pen's boulder by the way in
+    x, y = pen_at(PEN_FIRE)
+    with place((x, y, 0)):
+        octo('metal', 1.7, 3.1, 12.4, 16.2, 6)
+        octo('zar', 2.6, 2.1, 16.1, 16.8, 6)
+        fire((0, 0, 16.4), 2.5, 9.0, 1960, 5)
+    LIGHTS.append(((x + 4.0, y - 3.0, 22.0), 7000, FIRE))
+    # the hay: a heap somebody has eaten into, snow on its shoulder, wisps round it
+    x, y, r, h = HAY
+    rr = random.Random(1964)
+    for u, v, q, t, n in ((0, 0, 1.0, 1.0, 11), (3.0, 2.4, 0.6, 0.5, 8)):          # sheaves leaning together, their ends ragged
+        for k in range(n):
+            a0 = 2 * math.pi * k / n + rr.uniform(-0.12, 0.12)
+            d, w = Vector((math.cos(a0), math.sin(a0), 0)), Vector((-math.sin(a0), math.cos(a0), 0)) * r * q * 3.6 / n
+            c = Vector((x + u, y + v, 0))
+            f, g = r * q * rr.uniform(0.86, 1.14), h * t * rr.uniform(0.86, 1.08)
+            hull(('sloj', 'sloj', 'kosc')[(k * 2 + n) % 3] if k % 4 == 1 else 'sloj', [c + d * f - w + Vector((0, 0, -0.2)), c + d * f * 1.12 + w * 0.7 + Vector((0, 0, -0.2)), c + d * f * 0.8 - w * 0.9 + Vector((0, 0, g * 0.5)), c + d * f * 0.72 + w * 0.8 + Vector((0, 0, g * 0.62)),
+                          c + d * f * 0.12 - w * 0.3 + Vector((0, 0, g)), c + d * f * 0.1 + w * 0.3 + Vector((0, 0, g * 0.96)), c + Vector((0, 0, -0.2))])
+    blob('snieg', (x - 0.9, y - 0.7, h * 0.84), (r * 0.5, r * 0.44, h * 0.26), 1963, 10)
+    for k in range(6):
+        a = 1.05 * k + 0.4
+        p = Vector((x + r * 0.7 * math.cos(a), y + r * 0.7 * math.sin(a), h * (0.3 + 0.1 * (k % 3))))
+        limb('sloj', p, p + Vector((3.0 * math.cos(a), 3.0 * math.sin(a), rr.uniform(-0.6, 1.4))), 0.3, 0.0, 3)
+    # the manger: half a hollowed trunk on two stones, hay in it
+    with place((TROUGH[0], TROUGH[1], 0), rz=TROUGH[2]):
+        for u in (-5.0, 5.0):
+            hull('kam2', [(u + a, b, z) for a in (-1.1, 1.1) for b, z in ((-2.7, -0.5), (2.7, -0.5), (-2.3, 2.0), (2.3, 2.0))])
+        for s in (-1, 1):
+            hull('kora', [(u, s * v, z) for u in (-8.2, 8.2) for v, z in ((0.0, 1.4), (0.0, 2.4), (1.9, 1.7), (3.0, 4.6), (2.3, 4.7))])
+            hull('drewno', [(s * u, v, z) for u in (7.0, 7.9) for v, z in ((-1.7, 1.9), (1.7, 1.9), (-2.6, 4.4), (2.6, 4.4))])
+        hull('sloj', [(u, v, z) for u, v, z in ((-6.9, -2.2, 3.7), (-6.9, 2.2, 3.7), (6.9, -2.2, 3.7), (6.9, 2.2, 3.7), (-4.2, 0.3, 5.7), (0.4, -0.5, 5.0), (4.4, 0.4, 5.9), (-6.6, 0, 2.6), (6.6, 0, 2.6))])
+        for u, v in ((-3.6, -2.8), (1.4, 2.7), (4.8, -2.7)):
+            limb('sloj', (u, v * 0.7, 4.4), (u + 0.5, v * 1.5, 3.0), 0.35, 0.0, 3)
+    straw(HAY[0] + 5.4, HAY[1] + 6.0, 2.6, 1966, 0.4)
+    for k, d in enumerate(DRIFTS):
+        bank(*d, 1970 + k)
+    # the sledge's two runners from the gate, a giant's way to the pen and one to the split shield
+    for e in (-3.5, 3.5):
+        trodden([(-39.0, -31.0 + e), (-32.0, -35.0 + e), (-25.0 + e * 0.5, -46.0 + e * 0.6), (-20.5 + e, -62.0), (-19.0 + e, -80.0), (-20.0 + e, -98.0), (-19.0 + e, -106.0)], 0.95, 0.28, 1980 + int(e > 0))
+    steps_in_snow([(-30.0, -104.0), (-37.0, -88.0), (-40.0, -76.0), (-41.0, -62.0)], 7.4, 1.35, 0.29)
+    steps_in_snow([(-33.0, -100.0), (-50.0, -95.0), (-57.0, -84.0)], 7.4, 1.35, 0.29)
+    steps_in_snow([(-43.0, -51.0), (-40.0, -42.0), (-41.0, -22.0)], 7.0, 1.2, 0.29)
+
+
 def court_edges():
     """Things of giants along the lower court's edges: nothing within 45 of the plaza's middle."""
     group('brzegi')
@@ -680,11 +768,11 @@ def court_edges():
     bone_pile(*BONES)
     for b in BLOCKS:
         fallen_block(*b)
-    trodden([(-40.5, -61.0), (-46.0, -58.4), (-52.0, -56.6), (-58.0, -54.6), (-65.0, -53.0), (-72.0, -53.6), (-80.0, -51.0), (-88.0, -52.4)], 9.5, 0.24, 1870)
-    trodden([(-72.0, -57.8), (-79.0, -62.0), (-86.0, -63.0)], 6.5, 0.27, 1871)
+    trodden([(-40.5, -61.0), (-46.0, -58.4), (-52.0, -56.6), (-58.0, -54.6), (-65.0, -53.0), (-72.0, -53.6), (-80.0, -51.0), (-88.0, -52.4)], 9.5, 0.28, 1870)
+    trodden([(-72.0, -57.8), (-79.0, -62.0), (-86.0, -63.0)], 6.5, 0.31, 1871)
     for k in range(7):                  # broad round prints: a mammoth's, going in
         x, y = -43.0 - 5.4 * k, -59.6 + 1.0 * k + (2.0 if k % 2 else -1.4)
-        poly('plyta2', [(x + 1.5 * math.cos(j * 0.898), y + 1.3 * math.sin(j * 0.898), 0.33) for j in range(7)])
+        poly('plyta2', [(x + 1.5 * math.cos(j * 0.898), y + 1.3 * math.sin(j * 0.898), 0.37) for j in range(7)])
 
 
 def ice_foot(x0, x1, y0, y1, z, seed, n, big=1.0):
@@ -726,8 +814,7 @@ def ribs():
             if (i, s) == (1, -1):
                 pts = pts[:3]
                 pts[2] = (pts[2][0], pts[2][1], pts[2][2] - 6)
-            for q in range(len(pts) - 1):
-                limb('kosc', pts[q], pts[q + 1], R[q] * k ** 0.5, R[q + 1] * k ** 0.5, 6)
+            tube('kosc', pts, [q * k ** 0.5 for q in R[:len(pts)]], 6)
             if len(pts) == 3:           # its broken end
                 c = Vector(pts[2])
                 for e in range(3):
@@ -786,63 +873,49 @@ def shell(m, U, L):
     merge(b, m)
 
 
-def pelt():
-    """The hide of a great beast over the seat: up the back a little, across the block, down its front in folds; a dark mane
-    along its middle, locks of long hair at the hem, two paws with their claws hanging at the corners."""
-    rr = random.Random(1740)
-    path = [(-0.5, 17.4), (-0.7, 13.6), (-2.6, 12.3), (-5.4, 12.2), (-7.3, 11.0), (-7.9, 8.4), (-8.2, 6.2), (-8.2, 4.6)]
-    half = [2.6, 4.6, 6.2, 6.6, 6.7, 6.4, 6.0, 5.2]
-    amp = [0.0, 0.1, 0.18, 0.2, 0.35, 0.6, 0.8, 0.95]
-    nrm = []
-    for i in range(len(path)):
-        (y0, z0), (y1, z1) = path[max(0, i - 1)], path[min(len(path) - 1, i + 1)]
-        d = Vector((0, y1 - y0, z1 - z0)).normalized()
-        nrm.append(Vector((0, d.z, -d.y)))
-        if nrm[-1].y > 0 or nrm[-1].z < -0.2:
-            nrm[-1] = -nrm[-1]
+def hide(cols, rows, m='futro', th=0.6, seed=1, hem=None):
+    """A hide lying on what is under it: `cols` across (a point and the way out of the surface there), `rows` = how far along
+    -Y and how far down; its fur in low waves, its rim thin."""
+    rr = random.Random(seed)
     U, L = [], []
-    for i, (y, z) in enumerate(path):
-        ru, rl = [], []
-        for j in range(9):
-            u = -1 + j / 4
-            e = half[i] * (1 + (rr.uniform(-0.07, 0.07) if j in (0, 8) else 0))
-            o = amp[i] * math.sin(u * 7.3 + 0.7) + rr.uniform(-0.08, 0.08)
-            hem = (0.0 if i < 6 else (i - 5) * 0.45) * math.sin(u * 5.1 + 2.0)
-            p = Vector((u * e, y, z + hem)) + nrm[i] * o
-            ru.append(p)
-            rl.append(p - nrm[i] * (0.95 if 0 < j < 8 else 0.55))
-        U.append(ru)
-        L.append(rl)
-    shell('futro', U, L)
+    for i, (dy, dz) in enumerate(rows):
+        u, l = [], []
+        for j, (p, n) in enumerate(cols):
+            rim = i in (0, len(rows) - 1) or j in (0, len(cols) - 1)
+            q = Vector(p) + Vector((0, dy, dz * (hem[j] if hem and dz < -0.5 else 1))) + Vector((rr.uniform(-0.25, 0.25), rr.uniform(-0.4, 0.4) if rim else 0, 0))
+            n = (Vector(n) + (Vector((0, -1.2, -0.4)) if dz < -0.5 else Vector((0, 0, 0)))).normalized()
+            l.append(q - n * 0.25)
+            u.append(q + n * ((0.16 if rim else th) + rr.uniform(-0.12, 0.16)))
+        U.append(u)
+        L.append(l)
+    shell(m, U, L)
+    return U
+
+
+def pelt():
+    """The hide of a great beast thrown over the seat and the arm by it: flat on the block, a hand's breadth hanging over its
+    front edge, up the arm's inner side, across it and down outside; long hair at the hems. No head, no legs, no claws."""
+    rr = random.Random(1740)
 
     def lock(p, d, n, ln, w, m):        # a lock of hair: broad at its root, bent, lying on the hide
         s_ = d.cross(n).normalized() * w
         hull(m, [p + s_, p - s_, p + n * 0.42, p + d * ln * 0.55 + s_ * 0.7 + n * 0.25, p + d * ln * 0.55 - s_ * 0.6 + n * 0.2, p + d * ln + s_ * 0.3])
-    for j in range(13):                 # the hem, two lengths over each other
-        t = j / 12 * 8
-        k = min(7, int(t))
-        p = U[7][k].lerp(U[7][k + 1], t - k)
-        lock(p + Vector((0, -0.1, 0.9)), Vector((rr.uniform(-0.25, 0.25), -0.08, -1)).normalized(), Vector((0, -1, 0)), rr.uniform(1.7, 3.0), rr.uniform(0.55, 0.85), 'kora' if j % 3 == 1 else 'futro')
-    for i in range(6):                  # the mane down the middle
-        for e in (-1, 1):
-            a, b = U[i][4], U[i + 1][4]
-            lock(a.lerp(b, 0.25 * (e + 1)) + Vector((e * rr.uniform(0.2, 0.7), 0, 0)), ((b - a).normalized() + Vector((e * 0.35, 0, 0))).normalized(), nrm[i], (b - a).length * 1.15, 0.7, 'kora')
-    for e in (-1, 1):                   # the paws
-        a = U[6][0 if e < 0 else 8]
-        c = a + Vector((-e * 0.9, -0.5, -2.4))
-        limb('futro', a + Vector((-e * 0.5, 0.2, 0.8)), c, 1.15, 0.85, 6)
-        rock('futro', c, (1.35, 1.1, 1.2), 1750 + e, 9)
-        for q in (-0.7, 0, 0.7):
-            limb('kosc', c + Vector((q, -0.6, -0.5)), c + Vector((q * 1.2, -1.2, -1.7)), 0.28, 0.0, 4)
-
-
-def bar(m, a, b, w0, w1, y0=-1.7, y1=-2.6):
-    """A raised stroke of a carving on a wall that looks to -Y: from a to b (x, z), w0 to w1 wide, chamfered."""
-    (x0, z0), (x1, z1) = a, b
-    d = Vector((x1 - x0, z1 - z0)).normalized()
-    n = Vector((-d.y, d.x))
-    hull(m, [(x + n.x * w * s / 2, y0, z + n.y * w * s / 2) for (x, z), w in ((a, w0), (b, w1)) for s in (-1, 1)] +
-         [(x + n.x * w * s * 0.33, y1, z + n.y * w * s * 0.33) for (x, z), w in ((a, w0), (b, w1)) for s in (-1, 1)])
+    up_ = (0, 0, 1)
+    U = hide([((x, 0, 11.05), up_) for x in (-6.8, -4.2, -1.4, 1.4, 4.2, 6.75)], ((0.2, 0.12), (-3.0, 0.0), (-5.9, -0.2), (-6.55, -1.4), (-6.75, -3.0)), seed=1741, hem=(1.1, 1.5, 1.2, 1.45, 1.05, 1.3), th=0.34)
+    A = hide([((-5.6, 0, 11.5), up_), ((-6.7, 0, 12.0), (0.8, 0, 0.6)), ((-6.85, 0, 14.6), (1, 0, 0)), ((-7.3, 0, 15.9), (0.6, 0, 0.8)), ((-9.0, 0, 15.8), up_),
+              ((-10.7, 0, 15.3), (-0.7, 0, 0.7)), ((-11.2, 0, 12.8), (-1, 0, 0.1)), ((-11.5, 0, 10.2), (-1, 0, 0.1))], ((-1.7, 0.1), (-3.8, 0.0), (-7.2, 0.0), (-7.75, -1.9)), seed=1743, hem=(0.6, 0.9, 1.1, 0.9, 1.3, 1.0, 0.8, 0.7), th=0.34)
+    dn, fr = Vector((0, -0.1, -1)).normalized(), Vector((0, -1, 0))
+    for j in range(8):                  # the hem over the seat's front: broad soft locks all combed one way
+        t = j / 7 * 5
+        k = min(4, int(t))
+        p = U[4][k].lerp(U[4][k + 1], t - k)
+        lock(p + Vector((0, 0.05, 0.75)), (dn + Vector((rr.uniform(-0.3, 0.3), 0, 0))).normalized(), fr, rr.uniform(0.9, 1.6), rr.uniform(0.95, 1.3), 'futro')
+    for j, k in enumerate((1, 2, 3, 4, 5, 6)):                # along the arm's front edge
+        p = A[3][k].lerp(A[3][k + 1], 0.4)
+        lock(p + Vector((0, 0.2, 0.15)), (dn + Vector((-0.35 + rr.uniform(-0.15, 0.15), 0, 0))).normalized(), fr, rr.uniform(1.2, 1.9), 0.85, 'futro')
+    for j in range(4):                  # and down its outer side
+        p = A[0][7].lerp(A[3][7], (j + 0.4) / 4)
+        lock(p + Vector((0.05, 0, 0.5)), Vector((-0.06, rr.uniform(-0.2, 0.2), -1)).normalized(), Vector((-1, 0, 0)), rr.uniform(1.4, 2.6), 0.75, 'kora' if j == 2 else 'futro')
 
 
 def ram_skull(s, horn=1.0):
@@ -875,23 +948,31 @@ def ramp_wall():
     with place((52.0, REL, 0), rz=math.pi / 2):
         hull('kam3', [(x, y, z) for x, z in ((-8.3, 0.8), (8.2, 1.2), (8.5, 12.0), (6.2, 14.4), (-3.0, 14.7), (-8.0, 13.6)) for y in (0.4, -1.5)] +
              [(x * 0.95, -1.8, 7.6 + (z - 7.6) * 0.95) for x, z in ((-8.3, 0.8), (8.2, 1.2), (8.5, 12.0), (6.2, 14.4), (-3.0, 14.7), (-8.0, 13.6))])
-        # the king: brow, nose, cheeks, horns, the beard of ice
+        # the king's face as one carving in shallow steps, each stone grown out of the one behind it, as on the gate's head
+        def step(m, pts, y0, y1, q=0.86):
+            cx, cz = sum(x for x, _ in pts) / len(pts), sum(z for _, z in pts) / len(pts)
+            hull(m, [(x, y0, z) for x, z in pts] + [(cx + (x - cx) * q, y1, cz + (z - cz) * q) for x, z in pts])
+        step('kam2', [(s * x, z) for s in (-1, 1) for x, z in ((3.9, 12.0), (4.5, 9.6), (4.2, 6.6), (3.2, 4.0))], -1.5, -2.6, 0.95)          # the head
         for s in (-1, 1):
-            bar('plyta2', (s * 0.5, 8.6), (s * 3.3, 9.9), 1.3, 1.0, y1=-3.0)
-            bar('zimny', (s * 1.1, 8.0), (s * 2.6, 8.4), 0.7, 0.5, y1=-2.3)
-            bar('plyta2', (s * 3.2, 9.0), (s * 2.7, 6.2), 0.9, 1.1)
-            bar('kosc', (s * 3.3, 10.4), (s * 5.6, 10.7), 1.5, 1.2)
-            bar('kosc', (s * 5.5, 10.4), (s * 6.7, 13.2), 1.2, 0.2)
-            for k, (x0, x1, z1) in enumerate(((0.75, 0.9, 1.9), (2.0, 2.7, 3.0))):
-                bar('lod2' if k else 'lod', (s * x0, 6.2), (s * x1, z1), 1.4, 0.15)
-            bar('plyta2', (s * 4.0, 4.2), (s * 5.6, 6.6), 0.8, 0.7)          # the mountain and its teeth, as on the banners
-            bar('plyta2', (s * 5.6, 6.6), (s * 7.2, 4.2), 0.7, 0.8)
-            for x in (4.4, 5.6, 6.8):
-                bar('plyta2', (s * x, 3.4), (s * x, 2.1), 0.7, 0.5)
-        bar('plyta2', (0, 9.4), (0, 6.4), 0.9, 1.7, y1=-3.2)
-        bar('plyta2', (-2.8, 11.4), (2.8, 11.4), 1.0, 1.0)
-        for x, h in ((-2.2, 13.2), (0, 14.0), (2.2, 13.2)):
-            bar('lod2', (x, 11.9), (x, h), 1.2, 0.2)
+            step('plyta', [(s * x, z) for x, z in ((1.0, 7.2), (3.6, 7.7), (4.4, 7.0), (4.0, 5.0), (2.2, 4.6), (0.8, 5.4))], -2.3, -3.3, 0.74)   # a cheek
+            step('zimny', [(s * x, z) for x, z in ((1.0, 7.5), (1.2, 8.6), (3.5, 9.4), (3.3, 8.0))], -2.3, -2.85, 0.9)                          # an eye, deep under
+            hull('plyta', [(s * x, y, z) for x, y, z in ((-0.2, -2.3, 8.3), (-0.2, -2.3, 10.4), (4.7, -2.0, 9.3), (4.6, -2.0, 11.2), (1.4, -2.3, 8.3),
+                                                         (-0.2, -4.0, 8.7), (-0.2, -3.5, 10.0), (4.2, -3.3, 9.6), (4.0, -2.9, 10.8), (1.5, -4.0, 8.7))])   # the brow
+            tube('kosc', [(s * 4.0, -2.1, 10.6), (s * 5.5, -2.5, 10.2), (s * 6.8, -2.6, 11.0), (s * 7.4, -2.4, 12.4), (s * 7.1, -2.2, 13.9)], [1.15, 1.05, 0.85, 0.5, 0.0], 6)
+            limb('metal', (s * 4.5, -2.2, 10.5), (s * 5.2, -2.4, 10.3), 1.35, 1.3, 6)
+        hull('plyta2', [(sx * x, y, z) for sx in (-1, 1) for x, y, z in ((0.6, -2.3, 9.6), (0.5, -3.9, 9.3), (1.4, -2.3, 5.6), (1.2, -3.7, 5.7), (0.5, -4.7, 6.0))])     # the nose
+        # the beard: seven locks of ice side by side, one edge between two, under a moustache in two halves
+        X = (-4.5, -3.4, -2.2, -0.8, 0.8, 2.2, 3.4, 4.5)
+        for k, (a, b) in enumerate(zip(X, X[1:])):
+            zb, xm = (2.6, 1.5, 1.0, 0.5, 0.8, 1.7, 2.4)[k], (a + b) / 2
+            hull(('lod2', 'lod')[k % 2], [(x, y, z) for x in (a, b) for y, z in ((-1.5, 6.0 - abs(xm) * 0.2), (-1.5, 3.2), (-2.6, 5.4), (-2.4, 3.2))] + [(xm, -3.6, 5.2), (xm, -3.3, 3.0), (xm * 0.92, -2.0, zb), (xm * 0.92, -1.6, zb)])
+        for s in (-1, 1):
+            step('lod', [(s * x, z) for x, z in ((-0.1, 5.9), (1.4, 5.7), (3.0, 5.0), (3.7, 3.9), (1.7, 4.5), (-0.1, 5.0))], -2.9, -4.0, 0.8)
+        # the crown: a band round the brow, its teeth of ice foot to foot
+        step('metal', [(-4.4, 11.4), (4.4, 11.4), (4.2, 12.7), (-4.2, 12.7)], -1.6, -3.2, 0.97)
+        for k in range(5):
+            x, h = -3.3 + 1.65 * k, (13.9, 14.5, 15.4, 14.6, 13.8)[k]
+            hull('lod2' if k % 2 else 'lod', [(x + u, y, 12.5) for u in (-0.8, 0.8) for y in (-1.6, -2.7)] + [(x, -1.9, h)])
         cap(-7.4, 5.8, -1.7, 0.2, 14.2, 0.9, 0.1)
         drift_wedge(-9.5, -1.0, -0.6, -4.4, 0.15, 1.7, 1771)
         for k, u in enumerate((-10.0, 9.4)):
@@ -1030,6 +1111,18 @@ def great_axe():
     rock('snieg', (e.x + 2.6, -6.0, 0.2), (5.0, 3.0, 1.7), 1810, 10, flat=0.1)
 
 
+_rune = rune
+
+
+def rune(cx, y, z, k, s=1.0, m='runa'):
+    """v01's zigzag at the foot of the throne's back looked like a letter: a giant's hand there, a pad and four finger tips."""
+    if k % 4 != 2:
+        return _rune(cx, y, z, k, s, m)
+    hull(m, [(cx + x * s, y + d, z + q * s) for d in (0, 0.34) for x, q in ((-0.7, -0.9), (0.6, -0.95), (0.95, -0.1), (0.5, 0.3), (-0.55, 0.32), (-0.95, -0.15))])
+    for x, q in ((-1.25, 0.55), (-0.45, 1.05), (0.45, 1.08), (1.25, 0.6)):
+        cyl(m, (cx + x * s, y + 0.17, z + q * s), 0.32 * s, 0.34, 6, rot=(math.pi / 2, 0, 0))
+
+
 def keep():
     _keep()
     group('palenisko')                  # a fire that is seen from the plaza
@@ -1053,6 +1146,7 @@ def dress():
     champion()
     great_axe()
     court_edges()
+    court_west()
 
 
 SHOTS = [
