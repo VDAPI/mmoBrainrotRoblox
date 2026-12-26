@@ -19,6 +19,7 @@ local Classes = require(Shared.Data.Classes)
 local StarterOutfits = require(Shared.Data.StarterOutfits)
 local Log = require(Shared.Util.Log)
 local MapTerrain = require(Shared.Logic.MapTerrain)
+local Areas = require(Shared.Data.Areas)
 local Maps = require(Shared.Data.Maps)
 local NameGen = require(Shared.Logic.NameGen)
 local NameRules = require(Shared.Logic.NameRules)
@@ -233,10 +234,14 @@ local function spawnModel(player: Player, at: CFrame?, mapId: string?, reason: s
 	end
 	local loc = character.location
 	local map = mapId or loc.map
-	if not at and WorldService.IsBuilding(map) then
+	-- (2026-12-26: the saved spot itself, which may lie on a land of the map, built later than the map: Data/Lands)
+	local savedMap = Maps.get(map)
+	local sx = if savedMap and map == loc.map then loc.x - savedMap.offset.x else 0
+	local sz = if savedMap and map == loc.map then loc.z - savedMap.offset.z else 0
+	if not at and ServerMode.isWorld() and WorldService.IsBuildingAt(map, sx, sz) then
 		-- S45: saved in a region still building in the background: wait for it (the loading screen is up)
 		Net.Fire(player, "MapTransition", map, reason)
-		WorldService.WaitBuilt(map, 45, true)
+		WorldService.WaitBuiltAt(map, sx, sz, 60, true)
 		if rt.spawnToken ~= token or player.Parent ~= Players then
 			return
 		end
@@ -248,7 +253,9 @@ local function spawnModel(player: Player, at: CFrame?, mapId: string?, reason: s
 			at, map = overAt, overMap or map
 		end
 	end
-	if not at and not WorldService.IsBuilt(map) then
+	if
+		not at and (not WorldService.IsBuilt(map) or (ServerMode.isWorld() and WorldService.IsBuildingAt(map, sx, sz)))
+	then
 		map = ServerMode.homeMap() -- ResolveLocation sends a character on an unbuilt map to the capital (S127: the pit)
 	end
 	local cframe = at or WorldService.ResolveLocation(map, loc.x, loc.y, loc.z)
@@ -259,6 +266,10 @@ local function spawnModel(player: Player, at: CFrame?, mapId: string?, reason: s
 	end
 	if map ~= loc.map then
 		PlayerStateService.Set(player, { "character", "location", "map" }, map)
+	end
+	local cave = Areas.caves.get(map)
+	if cave then
+		WorldService.Want(cave.region) -- the way out of the cave leads there
 	end
 
 	Net.Fire(player, "MapTransition", map, reason)
@@ -799,6 +810,14 @@ function CharacterService.Start()
 							then WorldService.GroundCFrame(map.id, lx, lz)
 							else WorldService.GetSpawnCFrame(map.id)
 						log:warn("%s fell under %s at %s, rescued", player.Name, map.id, tostring(root.Position))
+						if WorldService.IsBuildingAt(map.id, lx, lz) then
+							-- 2026-12-26: there is no ground to put it back on yet (it fell again every 10 s until the
+							-- region stood): home
+							WorldService.Want(map.id)
+							local home = ServerMode.homeMap()
+							PlayerStateService.Set(player, { "character", "location", "map" }, home)
+							target = WorldService.GetSpawnCFrame(home)
+						end
 						task.spawn(Placement.hold, player, model, target)
 					end
 				end
