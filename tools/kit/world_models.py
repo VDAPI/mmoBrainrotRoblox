@@ -2461,38 +2461,6 @@ def harpy_collision(objs, spec):
     return out
 
 
-def oasis_palms(spec):
-    """The standing palms as the art plants them (martwa-oaza/build.py `palms`, its `palm` recorded): a trunk each,
-    the snapped ones to their broken top."""
-    ns = art_namespace(spec['art_build'])
-    out = []
-    palm0 = ns['palm']
-
-    def palm(x, y, h, lean_a, lean, kind='dead', seed=0, z0=0.0):
-        top = h * (0.55 if kind == 'snapped' else 1.0)
-        out.append(cyl((round(x, 2), round(y, 2)), 0.9, (0, round(min(top, 14), 1))))
-        return palm0(x, y, h, lean_a, lean, kind, seed, z0)
-    ns['palm'] = palm
-    ns['palms']()
-    return out
-
-
-def oasis_gate():
-    """The gate's ruin (martwa-oaza/build.py `ruins`: its frame at (-37, 35), turned -0.55 rad, scaled 1.3, sunk 1.2):
-    the tall carved pillar, the broken one, the fallen lintel's foot, the rows of fallen blocks either side."""
-    c, s_, k = math.cos(-0.55), math.sin(-0.55), 1.3
-
-    def at(x, y):
-        return -37.0 + k * (x * c - y * s_), 35.0 + k * (x * s_ + y * c)
-    yaw = round(math.degrees(-0.55), 1)
-    out = []
-    for (x, y, hx, hy, top) in ((-5.5, 1.5, 1.9, 1.9, 21.0), (5.5, 1.5, 1.9, 1.9, 10.0), (0.5, 1.2, 2.0, 1.3, 4.0),
-                                (-14.0, 1.6, 6.5, 1.0, 3.0), (14.0, 1.6, 6.5, 1.0, 3.0)):
-        cx, cy = at(x, y)
-        out.append(rotated_box(round(cx, 2), round(cy, 2), k * hx, k * hy, (0, top), yaw))
-    return out
-
-
 def mudwall_boxes(a, b, h, gaps):
     """The oasis's mud-brick wall from a to b as the art lays it (bricks of about 2.2 along it, the `gaps` left out):
     its runs as boxes 0.65 either side, up to 0.7 of its height (the art's courses are ragged)."""
@@ -2518,15 +2486,14 @@ def mudwall_boxes(a, b, h, gaps):
 
 
 def oasis_collision(objs, spec):
-    out = oasis_palms(spec) + oasis_gate()
-    # the caravan rest: its mud-brick walls (the gaps are its ways in), the three carts; the well
+    """v02: the art lists itself what is solid (martwa-oaza/build_v02.py SOLIDS: the colossus on its plinth with the jar, the
+    first two dishes, the dens' banks and mouths, the twin's head and hand, the beast, the palms, the gate's stelae, the
+    carts, the well, the stones); the caravan rest's mud-brick walls (the gaps are its ways in) as before."""
+    out = art_scene_solids(spec['art_build'])
     out += mudwall_boxes((62.0, -46.0), (62.0, -6.0), 4.0, (6, 7))
     out += mudwall_boxes((26.0, -48.0), (62.0, -48.0), 3.6, (3, 4, 5, 11))
     out += mudwall_boxes((26.0, -48.0), (24.0, -38.0), 2.6, ())
     out += mudwall_boxes((62.0, -6.0), (55.0, -2.0), 3.0, ())
-    for (x, y, rz) in ((33.5, -27.0, 0.55), (28.0, -41.0, -0.3), (55.0, -22.0, 1.75)):
-        out.append(rotated_box(x, y, 3.4, 1.7, (0, 2.6), round(math.degrees(rz), 1)))
-    out.append(cyl((31.0, 3.0), 3.3, (0, 2.6)))
     return out
 
 
@@ -2669,22 +2636,19 @@ R09 = {
                {'kind': 'fire', 'p': (-44.2, 37.9, 27.4), 'color': '#80CCFF'}],
         'collide_fn': ruins_collision,
     },
-    # Spalone Pustkowia, Martwa Oaza (ashen_oasis): the dried pond's basin (2.4 under the ground: the terrain's hole),
-    # the dead palms, the caravan rest (SE), the gate's ruin (NW), the beast's skeleton, the nests; three open fields
-    # for the monsters (south, west, north-east).
+    # Spalone Pustkowia, Martwa Oaza (the wasteland hyenas' seat): the dried pond's basin (2.4 under the ground: the terrain's
+    # hole), the colossus of the Water Mother with her dry jar over it (NW), the pack's dens, the fallen twin's head and hand
+    # (N, the Elite's place), the caravan rest (SE), the gate stelae (S). Its dunes are the placement's pads.
     'world_dead_oasis_01': {
-        'art': 'martwa-oaza/v01.glb', 'source': 'swiat.martwa-oaza v01', 'prefix': 'oaza',
-        'art_build': 'martwa-oaza/build.py',
+        'art': 'martwa-oaza/v02.glb', 'source': 'swiat.martwa-oaza v02', 'prefix': 'oaza',
+        'art_build': 'martwa-oaza/build_v02.py',
         'drop': ['world_dead_oasis_01__ref'],
-        'mats': {'kamien': 'Slate', 'kamien2': 'Slate'},
+        'mats': {'kamien': 'Slate', 'kamien2': 'Slate', 'pias': 'Sandstone', 'pias2': 'Sandstone', 'pias_j': 'Sandstone', 'pias_c': 'Sandstone',
+                 'rysa': 'Slate', 'wapien': 'Limestone', 'wapien2': 'Limestone', 'wapien_c': 'Limestone', 'kopiec2': 'Ground', 'kopiec': 'Ground',
+                 'lisc_s3': 'Grass', 'futro': 'Fabric', 'mrok': 'SmoothPlastic', 'oko': 'Neon'},
         'transparent': {'oaza_woda': 0.2},
-        'shadowless': ['oaza_zar', 'oaza_szczelina', 'oaza_woda'],
-        'lights': [fire((-14, -14.5, 3.4), 10, 0.8, '#FF6A26'), fire((-27.5, 20, 4.0), 10, 0.8, '#FF6A26'),
-                   fire((40, -24, 1.5), 10, 0.8, '#FF6A26')],
-        'clusters': [
-            {'names': ['oaza_kosci'], 'gap': 1.5, 'split': 0.6, 'min': 8.0, 'minh': 2.0, 'top': 3},
-            {'names': ['oaza_skaly'], 'gap': 0.3, 'min': 2.0, 'minh': 1.5},
-        ],
+        'shadowless': ['oaza_zar', 'oaza_szczelina', 'oaza_woda', 'oaza_oko', 'oaza_mrok'],
+        'lights': [fire((-40.0, 3.0, 3.4), 10, 0.8, '#FF6A26'), fire((40, -24, 1.5), 10, 0.8, '#FF6A26')],
         'collide_fn': oasis_collision,
     },
     # Lodowe Szczyty, Skały Harpii (frostpeak_harpyrocks): the plaza at the foot (A, open), the ramp (B) up the

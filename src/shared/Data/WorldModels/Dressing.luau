@@ -74,15 +74,6 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "dead_oasis",
-		set = "wild",
-		pieces = {
-			{ piece = "bazalt", at = { -7, 52.6 }, yaw = 135 },
-			{ piece = "runa2", at = { -22.3, -59.4 }, yaw = 105 },
-			{ piece = "wywerna", at = { 52.2, 70.5 }, yaw = 265 },
-		},
-	},
-	{
 		place = "desert_tombs",
 		set = "wild",
 		pieces = {
