@@ -837,6 +837,9 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
   `OutfitsK`, `OutfitDyes`, `bodyB` kosmetyku) robi wspólna droga krojów, ta sama co strojów startowych. 3. Fryzury, przez które przechodzi ozdoba: `nagrody_wlosy.py` → `HeadB.OUTFIT_STYLES` (`offNape`).
   4. Import 3D samego `kb_<look>.fbx`, `tools/studio/sort_imports.luau`, potem `tools/studio/import_dyes.luau` (robi `dye_<look>`). Do tego czasu widać zestaw zastępczy. Test `rewardoutfits.spec`.
 - **Droga / ścieżka świata** (2026-12-25): wpis w `roads` krainy (`Data/Areas/<mapa>`, `Data/Lands/<ziemia>`), ulicy (`Data/Town`) albo przejścia (`Data/WorldWays`). „Idź do” zobaczy ją samo (`Logic/RoadNet`); koniec drogi ma leżeć na innej drodze (do ok. 10 studów od jej brzegu), inaczej trasa dochodzi do niej na przełaj. `lune run tests/run.luau roadnet`.
+- **Obraz mapy świata**: narysuj `tools/worldmap/paint.py`, wgraj, wpisz id w `Data/WorldPicture` (`overview`, `tiles`,
+  `city`; ramka tylko tam). Puste `overview` = rysunek zastępczy z danych.
+- **Znak na mapie świata**: `Logic/WorldAtlas.marks` + wygląd w `WorldMap/Atlas.look`; `secret` = trzeba go odkryć.
 
 
 ## Łowisko dla drużyny (2026-12-25)

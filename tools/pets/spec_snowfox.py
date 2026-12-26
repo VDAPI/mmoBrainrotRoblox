@@ -9,14 +9,14 @@ import creature as cr
 import petkit as pk
 import sdf
 import texel as tx
-from quad import V, side
-from spec_fox import Fox
+from quad import Quad, V, side
+
 
 PART_SCARF = cr.PART_EXTRA
 PART_GEM = cr.PART_EXTRA + 1
 
 
-class SnowFox(Fox):
+class SnowFox(Quad):
     ID = 'pet_snowfox'
     BASE = '#F3F6F9'
     CREAM = '#FFFFFF'
@@ -30,7 +30,7 @@ class SnowFox(Fox):
     EAR_R = (0.105, 0.032)
     EAR_FLAT = 0.4
     TAIL_R = [0.085, 0.155, 0.21, 0.22, 0.175, 0.05]
-    LEG_R = dict(Fox.LEG_R, arm=(0.094, 0.072), fore=(0.066, 0.048), wrist=(0.048, 0.05),
+    LEG_R = dict(Quad.LEG_R, arm=(0.094, 0.072), fore=(0.066, 0.048), wrist=(0.048, 0.05),
                  paw=(0.064, 0.08, 0.046), thigh=(0.106, 0.074), shin=(0.068, 0.046), hock=(0.046, 0.05),
                  foot=(0.062, 0.078, 0.045), toe=0.027)
     FUR_DEPTH = 0.0045

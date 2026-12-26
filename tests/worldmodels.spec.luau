@@ -285,11 +285,12 @@ describe("World models: placements", function()
 		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads;
 		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation; the wagons of the Fisher's
 		-- Haven and the Mill Village; 2026-12-25: and of the four settlements on the larger regions' lands
-		-- 2026-12-24: and the dressing of eighteen of them, one placement a place (57 pieces; 2026-12-25: the farm, the Heart Tree, the
-		-- ruins, the lighthouse, the forge, the hollow, the goblin camp and the wreck have their own; 2026-12-26: the bat cliffs and the trolls' village too)
-		expect(#WorldModelsData.placements).toBe(47 + 4 + 18 + prepared())
-		expect(#everything - #active).toBe(57)
-		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2 + 4 + prepared())
+		-- 2026-12-24: and the dressing of seventeen of them, one placement a place (54 pieces; 2026-12-25: the farm, the Heart Tree, the
+		-- ruins, the lighthouse, the forge, the hollow, the goblin camp and the wreck have their own; 2026-12-26: the bat cliffs, the trolls' village and the dead oasis too)
+		expect(#WorldModelsData.placements).toBe(47 + 4 + 17 + prepared())
+		-- 2026-12-26: over the six pieces of four outposts and three single wagons lies what their land wears (`look`)
+		expect(#everything - #active).toBe(54)
+		expect(#active).toBe(10 + 5 * 6 + 4 * 6 + 3 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2 + 4 + prepared())
 		-- 2026-12-23: every model waiting for its rating is in the fixture, its file not among those to import
 		local wired: { [string]: boolean } = {}
 		for _, p in WorldModelsData.placements do
@@ -785,6 +786,54 @@ describe("World models: R05 outposts and landmarks", function()
 			expect(math.min(turn, 360 - turn) < 0.2).toBe(true)
 		end
 		expect(count).toBe(11)
+	end)
+
+	-- 2026-12-26 (v03): world_outpost_lands_01, Data/WorldModels `looks`
+	it("dress each land's pieces in its own look only, on the very ground of the piece and after it", function()
+		local lookOf = { frostpeak = "mroz", ashen = "piach", coast = "morze", duskwood = "las" }
+		local at: { [string]: number } = {}
+		for i, entry in active do
+			at[entry.placement.id] = i
+		end
+		local worn: { [string]: number } = {}
+		for i, entry in active do
+			local p = entry.placement
+			if p.role ~= "outpost" then
+				continue
+			end
+			local look = lookOf[p.map]
+			expect(`{p.id} {p.look or look}`).toBe(`{p.id} {look}`)
+			if not p.over then
+				-- the set's own roofs in the land's colour
+				if look and p.piece == "stajnia" then
+					local want = WorldModelsData.looks[look].colors.dach or "#4B5A69"
+					expect(`{p.id} {entry.geo.colors.posterunek_stajnia_dach}`).toBe(`{p.id} {want}`)
+				end
+				continue
+			end
+			local main = active[assert(at[p.over], p.over)]
+			worn[look] = (worn[look] or 0) + 1
+			expect(p.piece).toBe(`{look}_{main.placement.piece}`)
+			expect(entry.geo.piece).toBe(`kraina_{look}_{main.placement.piece}_`)
+			expect(at[p.over] < i).toBe(true)
+			expect({ entry.place.x, entry.place.z, entry.place.rot }).toEqual({
+				main.place.x,
+				main.place.z,
+				main.place.rot,
+			})
+			expect(p.ground).toEqual(main.placement.ground)
+			expect(#p.pads == 0 and p.clear == nil and p.gate == nil).toBe(true)
+			-- nothing of it stands in the gate's passage
+			if main.placement.piece == "brama" then
+				for _, c in entry.geo.collide do
+					local x = if c.kind == "cyl"
+						then math.abs(c.c[1]) - c.r
+						else math.min(math.abs(c.x[1]), math.abs(c.x[2]))
+					expect(x > 9.2).toBe(true)
+				end
+			end
+		end
+		expect(worn).toEqual({ mroz = 7, piach = 7, morze = 6, las = 7 })
 	end)
 
 	it("keep the wagoner, the landing, the respawn points, the merchant's stop and every NPC off the pieces", function()
@@ -2730,7 +2779,7 @@ describe("the ladders of the world's models", function()
 		{ "world_smuggler_wreck_01", nil, 0.3, { -1.47, -3.65 }, 7.59 }, -- v02: up the stern's side, up the bow's
 		{ "world_smuggler_wreck_01", nil, 1.26, { 23.4, -17.63 }, 10.2 },
 		{ "world_trapper_camp_01", nil, 2, { -53, -10.9 }, 14.3 },
-		{ "world_outpost_set_01", "brama", 0, { -15, 6.2 }, 15.6 },
+		{ "world_outpost_set_01", "brama", 0, { -13.9, 7.2 }, 17.4 },
 		{ "world_orc_camp_01", nil, 0.3, { -42.2, -26.0 }, 11.95 },
 		{ "world_orc_camp_01", nil, 0.3, { 42.2, -26.0 }, 11.95 },
 		{ "world_orc_camp_01", nil, 0.3, { -42.2, 26.0 }, 11.95 },

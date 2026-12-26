@@ -250,6 +250,7 @@ local M = {
 		["Data/Chests"] = "premium", -- 2026-12-25: Dragon Shop chests; own rules in tests/chests.spec
 		["Data/FilmScenes"] = "sekret", -- admin /film <number>: promo scenes (2026-12-25)
 		["Data/FilmShots"] = "sekret", -- admin /film camera shots for promo recordings (2026-12-10)
+		["Data/WorldPicture"] = "wygląd", -- 2026-12-25: the painted world map's frame and image ids
 		["Data/PortalShop"] = "premium", -- S160k: the Portal Master's teleport stones for Dragon Shards (convenience)
 		["Data/Localization/*"] = "teksty",
 		["Data/Spawns/*"] = "generowane",

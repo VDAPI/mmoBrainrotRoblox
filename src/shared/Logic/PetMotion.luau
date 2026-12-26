@@ -662,7 +662,7 @@ local NEEDS: { [string]: { string } } = {
 -- when Data/PetRigs has no rig for it or a bone it needs is missing. `scale`: how many times the model's own size the
 -- bones were read at (the attribute PetScale; default 1).
 function PetMotion.new(bones: { [string]: QuadPose.Bone }, model: string, seed: number, scale: number?): Instance?
-	local rig = PetRigs.get(model)
+	local rig = PetRigs.fit(model, bones)
 	if not rig then
 		return nil
 	end

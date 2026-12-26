@@ -55,7 +55,8 @@ local REGIONS = {
 }
 
 export type ListProps = {
-	Selected: Fusion.Value<string>,
+	Selected: Fusion.UsedAs<string>, -- the map in view: its areas are listed under it
+	OnMap: (id: string) -> (),
 	MapId: Fusion.UsedAs<string?>,
 	Level: Fusion.UsedAs<number?>,
 	Highlight: Fusion.UsedAs<string?>,
@@ -180,7 +181,7 @@ function Panels.mapList(scope: Scope, props: ListProps): { Instance }
 						TextXAlignment = Enum.TextXAlignment.Left,
 						TextTruncate = Enum.TextTruncate.AtEnd,
 						[OnEvent("Activated")] = function()
-							props.Selected:set(id)
+							props.OnMap(id)
 						end,
 						[Children] = {
 							scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any,
@@ -353,7 +354,7 @@ Panels.LEGEND_WIDTH = 196 -- the band legend's width (the map view keeps a colum
 
 export type BandProps = {
 	Position: UDim2,
-	Selected: Fusion.UsedAs<string>,
+	Visible: Fusion.UsedAs<boolean>, -- the one world's map (a cave has no hunting grounds)
 	Level: Fusion.UsedAs<number?>,
 	OnlyRecommended: Fusion.Value<boolean>,
 	ShowProfiles: Fusion.Value<boolean>, -- S33
@@ -361,7 +362,7 @@ export type BandProps = {
 
 -- Legend (S22, owner 2026-12-15 P6): your level; the nine filters' symbols with their names (shape and sign = kind);
 -- the five level colours from easy to dangerous (colour = level); the band names and what the shapes mean behind the
--- (i); "Show only recommended". Only on maps with areas (the window keeps a column free for it there).
+-- (i); "Show only recommended". Only on the one world's map (the window keeps a column free for it there).
 -- S33: the three hunting ground profiles (icon, name) and a switch for their icons on the map.
 function Panels.bands(scope: Scope, props: BandProps): Instance
 	local function caption(order: number, key: string): Instance
@@ -517,9 +518,7 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 		BackgroundColor3 = Theme.Paper.Surface,
 		BackgroundTransparency = 0.12,
 		ZIndex = 20,
-		Visible = scope:Computed(function(use): boolean
-			return Areas.byMap[use(props.Selected)] ~= nil
-		end),
+		Visible = props.Visible,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({ Color = Theme.Paper.Rule }),
@@ -563,6 +562,7 @@ export type FilterProps = {
 	Open: Fusion.UsedAs<boolean>, -- Section "mapFilterPanel" (Data/Folds/World), kept on the account
 	SetOpen: (open: boolean) -> (),
 	Labels: Fusion.Value<boolean>, -- names under the symbols where they fit (owner's session 2026-10-21)
+	LabelsSwitch: Fusion.UsedAs<boolean>, -- off the one world, whose map names its places by itself
 	Touch: Fusion.UsedAs<boolean>,
 }
 
@@ -774,7 +774,9 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 						function()
 							props.Labels:set(not Fusion.peek(props.Labels))
 						end,
-						props.Open
+						scope:Computed(function(use): boolean
+							return use(props.Open) == true and use(props.LabelsSwitch) == true
+						end)
 					),
 				},
 			}),

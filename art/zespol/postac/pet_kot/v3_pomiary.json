@@ -1,0 +1,83 @@
+{
+ "pet_cat": {
+  "trojkaty": 7958,
+  "czesci": {
+   "cialo": 3977,
+   "oczy": 196,
+   "powieki": 192,
+   "futro": 1204,
+   "kaptur_i_obroza": 2057,
+   "metal": 224,
+   "ziola": 48,
+   "wasy": 60
+  },
+  "wymiary_studs_szer_wys_dl": [
+   0.724,
+   1.346,
+   1.526
+  ],
+  "kosci": 36,
+  "glb_KB": 2363,
+  "atlas": 1024,
+  "spoczynek_cialo_przez_plyty": "106/1979",
+  "spoczynek_futro_w_ciele": "39/780",
+  "ruch": {
+   "run": {
+    "klatek": 12,
+    "najnizszy_punkt": -0.004,
+    "wierzcholki_osprzetu_w_ciele": "0/1476",
+    "najglebiej": 0.0,
+    "plyty_przebite": "122/1979",
+    "futro_w_ciele_nowe": "6/780",
+    "lapy_najnizej": -0.004
+   },
+   "sit": {
+    "klatek": 5,
+    "najnizszy_punkt": -0.033,
+    "wierzcholki_osprzetu_w_ciele": "0/1476",
+    "najglebiej": 0.0,
+    "plyty_przebite": "97/1979",
+    "futro_w_ciele_nowe": "23/780",
+    "lapy_najnizej": -0.004
+   },
+   "stand": {
+    "klatek": 12,
+    "najnizszy_punkt": -0.029,
+    "wierzcholki_osprzetu_w_ciele": "0/1476",
+    "najglebiej": 0.0,
+    "plyty_przebite": "113/1979",
+    "futro_w_ciele_nowe": "24/780",
+    "lapy_najnizej": -0.004
+   },
+   "trot": {
+    "klatek": 10,
+    "najnizszy_punkt": -0.01,
+    "wierzcholki_osprzetu_w_ciele": "0/1476",
+    "najglebiej": 0.0,
+    "plyty_przebite": "112/1979",
+    "futro_w_ciele_nowe": "4/780",
+    "lapy_najnizej": -0.01
+   },
+   "walk": {
+    "klatek": 10,
+    "najnizszy_punkt": -0.007,
+    "wierzcholki_osprzetu_w_ciele": "0/1476",
+    "najglebiej": 0.0,
+    "plyty_przebite": "122/1979",
+    "futro_w_ciele_nowe": "5/780",
+    "lapy_najnizej": -0.007
+   }
+  },
+  "kepki_w_ciele_w_siadzie": [
+   5,
+   6,
+   7,
+   8,
+   17,
+   18,
+   19,
+   20,
+   43
+  ]
+ }
+}

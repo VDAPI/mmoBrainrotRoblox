@@ -838,3 +838,40 @@ CO WGRAĆ (2026-12-26, Wioska Trolli v03: podmiana)
 Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world:
   world_troll_village_01.glb     sześć różnych chat, wielki totem, brama z kłów, szeroki tron Elity na brzegu (poprawka po krytyce 85); 31 540 trójkątów, 47 siatek
 Potem tools/studio/sort_imports.luau i zapis miejsca.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, Polana Królików v03, Wilcze Legowisko v03, zestaw dziki z nowym kamiennym wilkiem: podmiana)
+
+Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world:
+  world_rabbit_glade_01.glb      nory wkopane w kopiec, wysoki kopiec Króla Królików z dworem w kręgu łuków z korzeni, źródło w skale z wodospadem, warzywnik, kamienne siedzisko Króla; 31 809 trójkątów, 65 siatek
+  world_wolf_den_01.glb          skały bramy ze śladami pazurów, wielka czaszka jelenia, źródło i strumień, ścieżka na rampie, jaśniejsza Skała Wycia; 30 861 trójkątów, 37 siatek
+  world_seat_set_wild_01.glb     zmieniony tylko wilk (niższy, wyraźne uszy, ogon na cokole)
+Potem tools/studio/sort_imports.luau i zapis miejsca.
+CO WGRAĆ (2026-12-26, Twierdza Lodowych Olbrzymów v03: podmiana, OBA pliki razem)
+
+Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world (bez dzielenia i skalowania, jeden wspólny początek):
+  world_giants_hold_01.glb       mury i baszty z surowych głazów, brama z głową króla, dolny dziedziniec; 30 518 trójkątów, 23 siatki
+  world_giants_hold_keep_01.glb  donżon, żebra bestii nad schodami, siedzisko czempiona i palenisko Elity, zagroda, rzeczy olbrzymów na brzegach dziedzińca; 31 081 trójkątów, 25 siatek
+Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i światła w kodzie są już z v03, więc kod i pliki wchodzą razem.
+
+Martwa Oaza v02 (hieny, Spalone Pustkowia): jeden plik zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world (bez dzielenia i skalowania):
+  world_dead_oasis_01.glb        kolos Matki Wód z suchym dzbanem nad niecką, nory hien, głowa i dłoń powalonej bliźniaczki (miejsce Elity), stele przy wejściu; 30 264 trójkąty, 64 siatki
+Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i wydmy (teren) w kodzie są już z v02, więc kod i plik wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, Dolina Lodowych Wilków v03: podmiana)
+
+Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world (bez dzielenia i skalowania):
+  world_ice_wolf_valley_01.glb   v03: tropy jako odciski w śniegu, klatka żebrowa i czaszki od nowa, krąg Elity z wielkimi śladami i rysami pazurów; 28 793 trójkąty, 34 siatki
+Potem tools/studio/sort_imports.luau i zapis miejsca.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, zestaw posterunków v03: podmiana)
+
+Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world (bez dzielenia i skalowania, jeden wspólny początek):
+  world_outpost_set_01.glb       kamienna brama z oświetloną izbą i wieżą z latarnią, wóz na bruku, stajnia z izbą woźnicy, tablica, drogowskaz, obozowisko; 30 302 trójkąty, 126 siatek
+Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i światła w kodzie są już z v03, więc kod i plik wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, wygląd krain dla posterunków: NOWY plik)
+
+Nowa nazwa, nic nie usuwać (bez dzielenia i skalowania, jeden wspólny początek):
+  world_outpost_lands_01.glb     śnieg i sople (Frostpeak), piasek i proporczyki (Popielne Pustkowia), sieci i liny (Wybrzeże), mech i bluszcz (Duskwood); 19 082 trójkąty, 98 siatek
+Potem tools/studio/sort_imports.luau i zapis miejsca. Wgrać razem z world_outpost_set_01.glb. Bez tego pliku posterunki mają tylko inne kolory.

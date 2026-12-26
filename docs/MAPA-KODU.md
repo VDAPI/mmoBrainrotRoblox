@@ -128,4 +128,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   (VDaPi PC: `D:\Dev\mmoBrainrotRoblox`, port 34872, autopull co minutę).
 - Folder projektu (`/mnt/project-files/`): paczki do wgrania, plany, notatki z nocy.
 - Głowa B: `Data/HeadB`, `Logic/HeadPieces`, `Util/AvatarBuild` („Head B”), modele `ReplicatedStorage.Assets.FaceLooks`.
-
+- Okno mapy (2026-12-25): `WorldMap/World` (płótno świata), `Ground` (obraz / kafle / rysunek zastępczy), `Atlas` (które
+  znaki i jak wyglądają), `Marks` (pula przycisków), `Route` (droga do celu), `Canvas` (jaskinie i lochy). Logika:
+  `Logic/WorldAtlas`, `Logic/WorldMapView`; obraz: `Data/WorldPicture`, malowanie `tools/worldmap/` (`build.sh`,
+  `things.luau`, `paint.py`, makiety `marks.luau` + `preview.py`).

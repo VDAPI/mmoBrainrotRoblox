@@ -9130,6 +9130,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 („Idź do” po ścieżkach, właściciel): każdy marsz idzie po sieci dróg świata (`Logic/RoadNet`), także w obrębie jednej mapy. Skrót tylko, gdy ścieżka jest ponad 2,2× dłuższa (`RoadNet.OFF_ROAD`; właściciel: „2,5× czy ileś, ustal sensownie”; w danych połowa par miejsc ma 1,3×, 3% ponad 1,9×), cel do 700 studów i da się przejść z ominięciem wody, skarp i budynków; teren potworów powyżej poziomu postaci liczy się podwójnie. Cel do 45 studów bez przeszkód: prosto.
 - 2026-12-25: skróty przełęczami i tunelami ważą 4× zamiast 3× (`MapRoute.SHORTCUT_COST`), bo drogi do przełęczy liczą się teraz naprawdę, a nie po prostej.
 
+## Mapa świata: jeden malowany świat (2026-12-25)
+- Mapa (M): jedno płótno całego świata dla każdego zbliżenia; płótna krain, sąsiednie kwadraty i mgła usunięte. Jaskinie
+  i lochy zostają na `WorldMap/Canvas`. Z daleka MIASTO i krainy, średnio miejsca, z bliska NPC (`Logic/WorldAtlas`).
+- Krainy, nazwy i poziomy widać od razu; łowiska, jaskinie, bossów i kryjówki odkrywa się po drodze
+  (`character.foundPlaces`, `RegionWatcherService`). Stara postać dostaje raz `map:<kraina>` z `visitedMaps`.
+- Podpis „Następny: 14:00” przy śpiącym bossie świata schodzi z mapy (zostaje na karcie).
 - 2026-12-25 (łowiska dla drużyny): całe łowisko robi pole `party` w `Data/Areas`; żadne żywe jeszcze go nie ma (Twierdza Kultu czeka na
   teren). Mnożniki to rekord `AreaProfiles.PARTY` w istniejącym systemie profili, stałe grupy idą drogą kryjówek (`lair` spawnera = id
   łowiska). Życie x2, EXP x1,6 (bez niego 2–3 osoby miałyby mniej EXP niż na zwykłym), złoto x0,8, szansa i materiały x0,4, bo każdy
@@ -9307,3 +9313,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-26 (stare stroje usunięte, K03): 64 stroje starego ciała blokowego (dotąd `retiring`) wyszły z gry; faza testów, więc bez zwrotu. Migracja 15 (`Logic/RetiredOutfits`, lista wypisana, nie „każde nieznane id”) zdejmuje je z konta i z zapisanych wyglądów.
   Kalendarz logowania, pole 28: Strój Tropiciela i Płaszcz Cienia zastąpione strojami Wędrowiec Zmierzchu i Cień (po 500). Każdy strój na sprzedaż ma teraz ciało B (pilnuje tego test).
 - 2026-12-26 (Polana Królików, uwaga wątku świata): Elitą polany jest Król Królików zamiast wilka (poziom 5, życie wilka, słabszy cios, ok. 4,8 studa z uszami, walczy tylko sprowokowany). `Monsters` ma pole `king`: Elita małego gatunku z własnymi liczbami, tylko na swoim miejscu, bez Elity II, nie prowadzi stad i nie przychodzi z Krwawym Księżycem.
+- 2026-12-26 (malowana mapa świata, właściciel: „mapa jest okej”): krainy, nazwy i poziomy widać od razu; expowiska, bossów, jaskinie i kryjówki po odkryciu. Z daleka MIASTO i krainy, średnio wsie, expowiska, bossowie i wozy, z bliska NPC, budynki i jaskinie. Expowiska pod poziom mają gwiazdkę, bez zabarwionego pola; budynków miasta nie chowa żaden filtr.
+- 2026-12-26 (obrazy mapy): zmiana układu świata = nowe malowanie i nowe wgranie na konto (osobna zgoda właściciela); same znaki przesuwają się z danymi. Obraz o przezroczystości 1 Roblox w ogóle nie pobiera: kafle idą przez `PreloadAsync`.
+- 2026-12-26 (Czaprak straży latarń i Kość słoniowa): oba modele mają szkielet konia, więc oba wyglądy przeszły na konia (`MOUNT_OF`). Koń ma 8 rzędów, Królewski Gryf i Upiorny Rumak po 3; test `mounts` wymaga co najmniej 3. Światło lampki zimne `#7FB8FF`.
+- 2026-12-26 (Kotek, R23): nowy `pet_cat` (kot wiedźmy) ma styl ruchu `housecat`; stary model pod tą samą nazwą zachowuje dawny ruch przez `PetRigs.fit`, dopóki nie zostanie podmieniony. Śnieżny Lis bez własnego modelu w Assets nosi `pet_fox`, czyli teraz torby listonosza.

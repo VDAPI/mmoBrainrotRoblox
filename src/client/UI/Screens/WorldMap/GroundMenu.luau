@@ -24,9 +24,7 @@ export type Point = { map: string, x: number, z: number }
 export type Props = {
 	Touch: Fusion.UsedAs<boolean>,
 	Scale: Fusion.UsedAs<number>, -- 1 / zoom
-	OnHere: Fusion.UsedAs<boolean>, -- the shown map is the player's map (unused since "Idź do" goes anywhere)
 	OnWalk: (point: Point) -> (),
-	OnGuide: (point: Point) -> (), -- unused since 2026-12-15 (one "Idź do")
 	OnMark: (point: Point, icon: string) -> (),
 	Consume: () -> (), -- tells the window a button took this press
 }

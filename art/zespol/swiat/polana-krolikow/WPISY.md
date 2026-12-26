@@ -1,3 +1,68 @@
+# swiat.polana-krolikow v03 (2026-12-26, po krytyce 83)
+
+`build_v03.py` → `v03.glb`, **31 809 trójkątów**, 37 obiektów, 65 siatek w grze. Obrazy: `widoki_v03.py` → `v03_1_wejscie.png` … `v03_4_z_gory.png`.
+- Nory są wkopane w kopiec: w skarpie jest wycięty otwór (`cut`), płaskie dno, nierówna ziemna warga, brew z darni i zwisająca
+  trawa; najmniejsze nie mają pierścienia. Zamiast 28 nor na kopcu jest 16, na małych kopcach 5 (`mouth`: darniowy daszek wchodzący w stok).
+- Ziemia przed norami leży na stoku (raycast), nic nie wystaje w powietrze; kopczyk pod marchwią Króla też idzie po stoku.
+- Wodospad płynie po skałach tuż przy skarpie i rozszerza się u stóp; staw i potok to jedna tafla bez nakładających się płatów.
+- Nad wielką norą: okap z darni, dwie rany w ziemi, gruby korzeń wchodzący do środka.
+- Król Królików: nogi z korzeni wchodzą w ziemię z rozłożonymi palcami, nad norą korona z plecionki: siedem zębów ze stokrotkami, małe marchwie.
+- Koła (świat) bez zmian: 31,8 / 20,0, plac 29,1, Elita 19,6, wejście 33, plac do Elity 18.
+
+Poprawki v03 po szóstej krytyce (84), układ bez zmian:
+- Górna nora pod drzewem jest jedna: bez dziury w ziemi nad nią, okap z darni tuż nad otworem, oba korzenie krótsze i odsunięte.
+- Trzy największe głazy na froncie siedzą głębiej, bez brązowych pęknięć; pod nimi ziemia i darń zamiast łuku cienia. Głaz nad
+  ścieżką przy (-17, 7) zostawia co najmniej 9 st. wysokości (`HEADROOM` w wydruku `build_v03.py`).
+- Oczy kamiennego zająca wpuszczone w głowę. Dolna tafla wodospadu szersza, bez czarnej szpary, mokre głazy u stóp, mniej
+  smug, szersze i zgodne z nurtem.
+
+Poprawki v03 po piątej krytyce (83), układ bez zmian:
+- Front kopca: zamiast stosu gładkich bloków na wpół zakopane głazy różnej wielkości (`STONES`, `outcrop`): odłupane płaszczyzny,
+  darń na wierzchu i u stóp; te same przy wodospadzie. W dawnej brązowej bliźnie jest nora między korzeniami.
+- Staw: zatoczka pod prawą strużką (`BAY`), brzeg tafli liczony z wysokości ziemi, więc dno nie wystaje; niski brzeg dookoła.
+- Korzeń nad wielką norą cienki na obu końcach, schodzi wzdłuż łuku. Skraj modelu (`rim_dip`) chowa się pod trawę gry
+  (`krolik_rim` w `tools/kit/world_models.py`), nie widać linii.
+- Nora Króla to izba (`den`): stos marchwi na słomie, latarnia, trzecie światło; kolizja: tył, boki i strop. Korona z jasnego
+  złotawego drewna (`korona`), marchewki wiszą na sznurkach. Ściany ukryte w ziemi i w kopcu są wycięte (`buried`).
+
+Poprawki v03 po czwartej krytyce (80), koła i drogi bez zmian (Elita 19,6, plac 29,1, wejście 33, plac do Elity 18):
+- Kopiec: skarpy to luźna siatka z wybrzuszeniami i okapami (`SWELLS`), prawdziwymi wgłębieniami gołej ziemi (`HOLLOWS`),
+  nierównym brzegiem darni (`LIPS`), krzakami (`bushes`) i warstwową skałą (`CRAGS`); korzenie wychodzą z ziemi, rozwidlają się i wracają (`ROOTS`).
+- Wodospad: nora w skarpie (`SPOUT`), trzy różne tafle i boczna strużka (`sheet`), nieregularna piana; potok kończy okrągły staw z trzciną (`POOL`).
+- Wielka nora: pod podłogą jest ziemia modelu, więc teren gry już jej nie przebija; druga latarnia oświetla marchew.
+- Dwór: drzwi Króla ok. 7 × 8 studów, siedzisko z krzywych korzeni, złamany łuk z prawej, niskie rzeczy na skraju koła (`low`).
+- Kolizje biorą skarpy z `build_v03.py` (`bank`, `lip_of`); kopczyk w przerwie płotu przy (60, −45) jest pełny.
+
+Poprawki v03 po trzeciej krytyce (84), koła i drogi bez zmian (Elita 19,6, plac 29,1, wejście 33, plac do Elity 18):
+- Wielka marchew (`giant`): zwężona ku ziemi, ciemne rowki, u Króla lekko pochylona, pęknięte ramię, kopczyk ziemi i pięć korzeni u nasady.
+- Wodospad: cztery skalne progi (`BEDS`), cienka szersza woda zawinięta w stronę wejścia, brzegi w skarpie, kamienie po bokach, piana.
+- Dwór: łuki różne (cały, złamany, niski i gruby), siedzisko Króla z kamienia i korzeni (`SEAT`).
+- Potok kończy się przed skrajem modelu w trzcinach, kamieniach i mokrej ziemi. Koc ze zwykłego płótna. Kopce przy płocie leżą w przerwach.
+
+Poprawki v03 po drugiej krytyce (83):
+- Kopiec pod kamiennym zającem ma płaski wierzch (`HARE`), cokół jest w nim zagłębiony. Głaz sprzed nory stoi teraz przy (−54,2, −10,6).
+- Kopiec Króla (53,5, 19,5) ma 11,5 wysokości, zwykły za nim obniżony z 17 do 9; portal i korona 1,24 raza większe. Dwór: trzy łuki
+  z korzeni (`ARCHES`), omszałe głazy, nadgryzione marchwie, szersza wydeptana ziemia (`court`). Wszystko stoi poza kołem Elity.
+- Wodospad wypływa z ciemnego otworu pod kamiennym nadprożem; u stóp pierścień piany i cztery mokre kamienie.
+- Dolna skarpa ma wybrzuszenie i wklęsłość (`BULGES`; te same liczby zna `krolik_bulge` w `tools/kit/world_models.py`), a skałki
+  są zebrane w wychodnie zamiast równo rozłożonych.
+
+# swiat.polana-krolikow v02 (2026-12-26, po krytyce 82)
+
+`build_v02.py` → `v02.glb`, **30 547 trójkątów**, 36 obiektów, 62 siatki w grze. Obrazy: `widoki_v02.py` → `v02_1_wejscie.png` … `v02_4_z_gory.png`.
+- Układ, obrys, skala 1,2, wejście, ścieżka na szczyt, płot i jego przerwy, kamienie w potoku: bez zmian.
+- Kopiec: goła ziemia pod darnią, korzenie wiśni po wszystkich skarpach, łuki z korzeni nad wielkimi norami, małe otwory czatowni pod
+  krawędziami, skalne żebro zamiast ostrej fałdy przy początku ścieżki, wielka nora w ramie z trzech splecionych korzeni.
+- Wydeptane ścieżki są pomalowane w siatce ziemi (`RUNS`, `trod`), nic nie leży na trawie.
+- Marchwie i kapusty prawdziwej wielkości, nadgryzione, z dołami w grządkach. Olbrzymie marchwie są trzy: w ogrodzie, na
+  kopcu Króla, w wielkiej norze.
+- Miejsce Elity: wydeptany dwór przed kopcem Króla Królików (52,5, 17): nora pod koroną z korzeni, marchew na szczycie, małe marchwie
+  w darze. W danych Elitą jest nadal wilk (`camp.elite.kind = "wolf"`), bo króliki nie mają Elity.
+- Kamienny zając na niskim kopcu z lewej od wejścia. Zniknęły legowiska i tropy wilków (`slady`).
+- Koła (świat): plac 28,4 → 29,1, największe 30,4 → 31,8, Elita 18,4 → 19,6, trzecie 18,2 → 19,2; wejście 33, plac do Elity 18 (bez zmian).
+
+Poniżej wpisy v01 (ustawienie w grze, kolory wspólne).
+
 # Wpisy do plików wspólnych: swiat.polana-krolikow v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu duża

@@ -1,4 +1,28 @@
-# Wpisy do plików wspólnych: swiat.dolina-wilkow v01
+# Wpisy do plików wspólnych: swiat.dolina-wilkow v03
+
+## v03 (2026-12-26): odciski w śniegu, klatka żebrowa, miejsce Elity
+- **Tropy** są teraz zagłębieniami: dno tylko trochę ciemniejsze od śniegu (`slad` #8C9FBC, `slad2` #7388A9 na zacienionym stoku),
+  cienki brzeg wypchniętego śniegu, jasny z jednej strony. Trzy kształty (wyraźny, na wpół zawiany, poślizg), różne wielkości
+  i skręty. Żaden odcisk nie wypada pod kością, czaszką ani zaspą (`BONES` w `build.py`).
+- **Klatka żebrowa**: łoś leży na grzbiecie na wpół w śniegu, pochylony; każde żebro to jedna ciągła bryła (`tube`), jedno złamane,
+  jednego brak. Rogi czaszek też są jedną bryłą. Rogata czaszka leży obok kości, szlak omija ją łukiem.
+- **Miejsce Elity**: wydeptany krąg, wokół niego odciski półtora raza większe, rysy pazurów w śniegu i na skałach po obu stronach
+  (`rysa` #262B36, `rysa2` #98A0AE, w grupie `kosci`, bez kolizji), rozrzucone kości. Koło bez zmian: 20,1 (dane: 18,6).
+- Rozgrzebany śnieg z grudami przed trzema jamami.
+- **Druga runda krytyki:** żaden odcisk nie leży pod czaszką ani rogami (`BONES` zna teraz rogi, a skrypt sprawdza każdy odcisk na końcu), koniec rogu nie
+  wchodzi w śnieg, rysy na skałach wystają 0,05 i mają cienki jasny brzeg, luźne kości mają pełne kłykcie zachodzące na trzon.
+- 28 793 trójkąty, 34 siatki; kolizje, miejsca i światła bez zmian.
+
+## v02 (2026-12-26): tropy i udeptany śnieg
+- **Tropy**: odcisk 1,85 st. w świecie (było ok. 3,5), krok 4,3 st.; cztery czytelne szlaki (bliska jama → brama, daleka jama →
+  wschodnia jama, rozpadlina → brama, skała pantery → bliska jama). Odciski na siebie nie zachodzą; gdzie szlaki się krzyżują,
+  drugi trop jest zadeptany. Leżą 0,05 (sztuka) nad udeptanym śniegiem.
+- **Udeptany śnieg**: jedna płaszczyzna od bramy przez plac do dna rozpadliny (były trzy nałożone łaty), falisty brzeg w dwóch
+  tonach (`udeptany` → `snieg2`), a zewnętrzny brzeg schodzi pod śnieg.
+- `build.py` ma teraz ściany podłogi rozpadliny zwrócone do góry, tak jak poprawiony wcześniej plik w `do_importu`, więc konwersja
+  z `v02.glb` niczego nie cofa. Reszta modelu bez zmian (porównane trójkąt po trójkącie). 21 213 trójkątów.
+
+(Niżej opis v01.)
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu duża
 i wysoka (lekcja z R13: „trochę wyżej, więcej klifów”).

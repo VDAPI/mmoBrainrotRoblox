@@ -275,6 +275,7 @@ function WorldModels.scaledPlacement(p: Placement): Placement
 		for i, item in p.pieces do
 			local copy = table.clone(item)
 			copy.at = times(item.at, s)
+			copy.sink = opt(item.sink, s)
 			pieces[i] = copy
 		end
 		out.pieces = pieces
@@ -407,6 +408,32 @@ function WorldModels.pieceGeo(model: string, name: string, scale: number?): Geo?
 	return out
 end
 
+-- 2026-12-26: a piece in the colours of its land (Data/WorldModels `looks`): of the meshes it keeps, those whose name ends
+-- with one of the look's names.
+local lookCache: { [string]: Geo } = {}
+local function inLook(geo: Geo, look: string?): Geo
+	local data = look and WorldModelsData.looks[look]
+	local prefix = geo.piece
+	if not data or not prefix or geo.model == data.model then
+		return geo
+	end
+	local key = `{look}/{geo.model}/{prefix}/{geo.scale or 1}`
+	local cached = lookCache[key]
+	if cached then
+		return cached
+	end
+	local out = table.clone(geo)
+	local colors = {}
+	for name, color in geo.colors do
+		if string.sub(name, 1, #prefix) == prefix then
+			colors[name] = data.colors[string.sub(name, #prefix + 1)] or color
+		end
+	end
+	out.colors = colors
+	lookCache[key] = out
+	return out
+end
+
 -- The ground samples of a piece: its footprint's corners and middle (Blender, the piece's frame).
 local function footprintSamples(piece: Piece): { { number } }
 	local lo, hi = piece.size.min, piece.size.max
@@ -452,8 +479,9 @@ local function expand(p: Placement, gate: Place, geo: Geo): { { placement: Place
 			map = p.map,
 			role = p.role,
 			at = nil,
-			ground = { samples = footprintSamples(piece), sink = p.ground.sink },
-			pads = if isGate then p.pads else {},
+			ground = { samples = footprintSamples(piece), sink = item.sink or p.ground.sink },
+			-- (a set's pads are in its gate's frame; of a stop with one piece only in that piece's)
+			pads = if isGate or (p.gateless and #extra == 1) then p.pads else {},
 			-- (a place's dressing keeps nothing off: it stands where the generators put nothing anyway)
 			clear = if p.dresses then nil else math.ceil(reach) + 2,
 			persistent = p.persistent,
@@ -466,7 +494,19 @@ local function expand(p: Placement, gate: Place, geo: Geo): { { placement: Place
 			wall = item.wall,
 			dresses = p.dresses,
 		}
-		table.insert(out, { placement = placement, place = place, geo = pgeo })
+		table.insert(out, { placement = placement, place = place, geo = inLook(pgeo, p.look) })
+		-- the land's own piece over it: the same frame, the same ground; nothing keeps off it but its own solids
+		local look = p.look and WorldModelsData.looks[p.look]
+		local over = look and WorldModels.pieceGeo(look.model, `{p.look}_{item.piece}`, gate.scale)
+		if look and over then
+			local worn = table.clone(placement)
+			worn.id = `{p.id}_{p.look}_{item.piece}`
+			worn.model = look.model
+			worn.piece = `{p.look}_{item.piece}`
+			worn.over = placement.id
+			worn.pads, worn.clear, worn.gate, worn.wall = {}, nil, nil, nil
+			table.insert(out, { placement = worn, place = place, geo = over })
+		end
 	end
 	return out
 end

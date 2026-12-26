@@ -1,4 +1,66 @@
-# Wpisy do plików wspólnych: swiat.posterunek v01
+# Wpisy do plików wspólnych: swiat.posterunek v03
+
+## v03 (2026-12-26): poprawki po krytyce i osobny wygląd czterech krain
+Nazwy części, ich początki, obroty, miejsca i prześwit bramy (16 × 14) bez zmian.
+
+- **Stajnia**: szczelina w ścianie szczytowej zamknięta (belka oczepowa na obu końcach). Tak samo zamknięte prześwity między
+  belkami nad bramą, między palami i na zgięciach podmurówki.
+- **Wieża**: drabina stoi obok godła i świecącej szczeliny, a w poręczy jest wejście na jej wysokości.
+- **Strona przełęczy**: chorągwie na obu skrzydłach, skrzynie, beczka i worki, ława.
+- **Wóz**: bruk bez krawężnika, z płytami schodzącymi w ziemię i pochylnią na obu końcach. Wierzch leży 1,2 nad zerem części,
+  tuż nad najwyższym gruntem pod kołami (sprawdzone na wszystkich 11 postojach). Uprząż: postronki idą do orczyka, jarzmo leży
+  pod szyjami, konie stoją przywiązane do dwóch słupków.
+- **Obozowisko**: słup z latarnią stoi obok ogniska, nie przed nim.
+- **Druga runda krytyki:** derka konia okrywa grzbiet i boki w jednym kawałku, 0,13 na zewnątrz ciała, a postronki idą po niej. Koło na daszku tablicy leży
+  całe na łupkach; śnieg i piasek je omijają. Piasek na dachach to cienkie kliny przy kalenicy i w koszach lukarn. W Rybackiej Przystani i Osadzie
+  Młyńskiej bruk otacza ziemny nasyp (`pads` w `Data/WorldModels`).
+- 30 302 trójkąty, 126 siatek, 16 świateł (największa siatka poniżej 20 000).
+
+### Wygląd krain (`looks` w `Data/WorldModels`)
+| kraina | wygląd | co dochodzi |
+|---|---|---|
+| Frostpeak | `mroz` | śnieg na dachach i murach, sople, zaspy |
+| Popielne Pustkowia | `piach` | zaspy piasku, proporczyki, dzbany, żagiel nad korytem |
+| Wybrzeże | `morze` | sieci, pływaki, liny, kotwica |
+| Duskwood | `las` | mech, bluszcz, paprocie, dodatkowe latarnie |
+
+- Przemalowanie dachu, płótna itd. jest w kodzie (`looks[..].colors`) i działa bez nowego pliku. Łąki noszą zestaw podstawowy.
+- Dodatki są w drugim pliku, `world_outpost_lands_01` (`krainy.py` → `krainy.glb`): 19 082 trójkąty, 98 siatek, z czego jedna
+  kraina używa 3 974–6 176. Gra stawia tylko części `<wygląd>_<część>` swojej krainy, dokładnie na części głównej (`over`),
+  więc nie ma ani siatek, ani kolizji innej krainy. Śnieg, piasek i sieci nie mają kolizji.
+- Zagłębienie poszczególnych części: `SetPiece.sink`, liczone z gruntu pod kołami i paleniskiem. Na Łąkach, w Duskwood
+  i na Wybrzeżu jest też wyrównany grunt pod obozowiskiem.
+- Boki bruku nie mają pochylni w kolizjach (jeden stopień 1,2): w Rybackiej Przystani i Osadzie Młyńskiej woźnica stoi tuż obok.
+
+Podgląd: `lune run tools/world_audit.luau <mapa> only=outpost terrain=<katalog> wide=60`, potem
+`tools/swiat/podglad_posterunku.py` (`--postoje` = sześć miejsc z samym wozem, `--bez-krain` = bez dodatków).
+Obrazy `v03_gracz_<kraina>.jpg` i `v03_gracz_postoje.jpg`.
+
+---
+
+## v02 (2026-12-26): przebudowa całego zestawu
+v01 (17 grudnia) oceniona oczami gracza w pięciu krainach: jednolicie brązowa brama z desek, bez znaku i światła od strony
+przełęczy (stamtąd gracz widzi ją pierwszy raz), stajnia jak szopa, ognisko prawie niewidoczne z drogi, a na zboczach
+skrzynie, drewno i koła wozu tonęły w ziemi. Nazwy części, ich początki, obroty i miejsca w `OUTPOST_PIECES` **bez zmian**.
+
+- **Brama** (`brama`): kamienne filary, oświetlona izba nad drogą z wielkim złotym kołem, obie strony wykończone; wieża z latarnią
+  szlaku (47 st.), na pomost wchodzi się po drabinie; palisada na kamiennej podmurówce, słupy z lampami, drewutnia, towary.
+  Prześwit 18,4 między filarami (16,4 między otwartymi skrzydłami), 15,6 wysoki; gra wymaga 16 × 14.
+- **Wóz** (`woz`): ten sam wóz i konie, teraz na brukowanym postoju, więc koła nie toną w trawie. Tak samo w sześciu osadach,
+  gdzie z zestawu stoi tylko wóz. Postój jest wąski (8,3), bo woźnica stoi tuż obok.
+- **Stajnia** (`stajnia`): dwa boksy (w jednym koń), strych z sianem, izba woźnicy z kominem; oświetlony szczyt patrzy na wóz.
+- **Tablica, drogowskaz**: większe, na kamieniu, pod łupkiem. **Ognisko**: murowane palenisko, ławy, pasiasty daszek ze stołem
+  i posłaniem, latarnia przy drodze.
+- **Kolory** wspólne dla wszystkich krain: szary kamień, ciemny dąb, jasny tynk, niebieskawy łupek, karmazyn, złote koło.
+- Każda stopa schodzi 1,5–2,6 pod zero części, a podłogi leżą ok. 1,3 nad nim: gra stawia część na najniższym punkcie gruntu.
+- 29 125 trójkątów (było 16 466), 125 siatek (było 89), 16 świateł. To więcej niż v01, ale pod limitem 30 000.
+- Dane: kolizje w `PIECES` (`tools/kit/world_models.py`); w `Data/WorldModels` jeden `pad` pod stajnią na Łąkach (zbocze zakrywało
+  jej podłogę); w `tests/worldmodels.spec` nowy punkt pomostu wieży (17,4 zamiast 15,6).
+- Podgląd: `tools/swiat/podglad_posterunku.py`, obrazy `v02_gracz_<kraina>.jpg`.
+
+---
+
+# v01 (poprzednia wersja; liczby i kolory poniżej już nie obowiązują)
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry.
 

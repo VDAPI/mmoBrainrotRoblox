@@ -27,6 +27,7 @@ local RetiredOutfits = require("./RetiredOutfits")
 local StoneRenames = require("./StoneRenames")
 local StoryProgress = require("./StoryProgress")
 local TableUtil = require("../Util/TableUtil")
+local WorldAtlas = require("./WorldAtlas")
 
 type AccountData = Types.AccountData
 type CharacterData = Types.CharacterData
@@ -288,6 +289,7 @@ function AccountSchema.characterTemplate(): CharacterData
 		-- Hunter A (Data/HunterRules.Trophies): bound Trophies; no migration, reconcile adds it to older characters
 		hunt = { trophies = 0, week = 0, weekGot = 0 },
 		visitedMaps = { [Config.StartingMap] = true },
+		foundPlaces = {}, -- owner 2026-12-25 (Logic/WorldAtlas); older characters: rememberPlaces (no schema step)
 		buyback = {}, -- shop audit 2026-12-15 (Logic/ShopSell; reconcile, no migration)
 		bought = {},
 		mapMarks = {},
@@ -319,6 +321,7 @@ MIGRATIONS[2] = function(data, newId)
 		character.barPool = nil
 		character.respecFree = nil
 		character.poolsVersion = nil
+		character.foundPlaces = nil -- rememberPlaces reads a missing field as "not migrated yet"
 		StarterGear.apply(character, newId)
 	end
 end
@@ -834,6 +837,16 @@ local function dropItemLooks(data: any)
 	end
 end
 
+-- Owner 2026-12-25: exact places of the world map are found on the way; a character from before keeps every place of the
+-- lands it has been to. Runs once, before reconcile adds the empty field: a new character has it from the template (no
+-- schema step).
+local function rememberPlaces(character: any)
+	if type(character.foundPlaces) ~= "table" then
+		character.foundPlaces =
+			WorldAtlas.fromVisited(if type(character.visitedMaps) == "table" then character.visitedMaps else {})
+	end
+end
+
 -- Upgrades and reconciles account data in place. Returns the list of applied migration numbers.
 function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 	local counter = 0
@@ -860,6 +873,7 @@ function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 		if type(character) == "table" then
 			-- owner 2026-12-15: mount levels 1..10 -> the tiers' 1..5 once (before reconcile adds `v`; no schema step)
 			MountRules.migrateState(character.mounts)
+			rememberPlaces(character)
 			TableUtil.reconcile(character, template)
 			-- S102: every load recounts the story from mainLast / the active quest, so inserted story quests need no
 			-- migration (Logic/StoryProgress)

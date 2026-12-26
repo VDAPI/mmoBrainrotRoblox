@@ -31,7 +31,7 @@ local DRESSING: { Dressing } = {
 		place = "wolf_den",
 		set = "wild",
 		pieces = {
-			{ piece = "wilk", at = { -31.6, -33.7 }, yaw = 130 },
+			{ piece = "wilk", at = { -31.6, -33.7 }, yaw = 50 },
 			{ piece = "kosci", at = { -14.6, -88.3 }, yaw = 155 },
 			{ piece = "slup", at = { 24.8, -50.4 }, yaw = 285 },
 			{ piece = "drzewo", at = { 22, -30.6 }, yaw = 240 },
@@ -71,15 +71,6 @@ local DRESSING: { Dressing } = {
 			{ piece = "kosci", at = { 54.3, -26.6 }, yaw = 220 },
 			{ piece = "palisada", at = { 47.1, 28.2 }, yaw = 340 },
 			{ piece = "stol", at = { -10.7, -2.4 }, yaw = 25 },
-		},
-	},
-	{
-		place = "dead_oasis",
-		set = "wild",
-		pieces = {
-			{ piece = "bazalt", at = { -7, 52.6 }, yaw = 135 },
-			{ piece = "runa2", at = { -22.3, -59.4 }, yaw = 105 },
-			{ piece = "wywerna", at = { 52.2, 70.5 }, yaw = 265 },
 		},
 	},
 	{
