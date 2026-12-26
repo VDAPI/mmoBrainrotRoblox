@@ -19014,3 +19014,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `art/mounts/gear` i `art/pets` (4 GLB), `tools/mountgear` (`kon_gladiator.py`, `kon_latarnia.py`), `tools/pets` (`spec_fox.py` z `FoxBody`, `spec_cat.py`), `tools/anim/rigs`,
   `Data/Cosmetics`, `Data/PetRigs` (`fit`, `before`), `Data/QuadStyles` (`housecat`), `Logic/PetMotion`, `petrigs.spec`. Ikony w osobnym kroku.
 - Paczka poza repo: `garderoba/do_importu/R23-zbroje-zwierzaki`, `CO-WGRAC-R23.txt`. Bez Studio.
+
+## 2026-12-26: Król Królików bije przodem
+- `src/shared/Data/MonsterStyles/Hare.luau`, `src/shared/Data/MonsterFronts.luau`, `src/server/World/MonsterFronts.luau`,
+  `src/server/init.server.luau`, `tests/monsterassets.spec.luau`. Log serwera `[MonsterFronts] turned to the front: …` mówi,
+  które modele stały tyłem.

@@ -9317,3 +9317,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-26 (obrazy mapy): zmiana układu świata = nowe malowanie i nowe wgranie na konto (osobna zgoda właściciela); same znaki przesuwają się z danymi. Obraz o przezroczystości 1 Roblox w ogóle nie pobiera: kafle idą przez `PreloadAsync`.
 - 2026-12-26 (Czaprak straży latarń i Kość słoniowa): oba modele mają szkielet konia, więc oba wyglądy przeszły na konia (`MOUNT_OF`). Koń ma 8 rzędów, Królewski Gryf i Upiorny Rumak po 3; test `mounts` wymaga co najmniej 3. Światło lampki zimne `#7FB8FF`.
 - 2026-12-26 (Kotek, R23): nowy `pet_cat` (kot wiedźmy) ma styl ruchu `housecat`; stary model pod tą samą nazwą zachowuje dawny ruch przez `PetRigs.fit`, dopóki nie zostanie podmieniony. Śnieżny Lis bez własnego modelu w Assets nosi `pet_fox`, czyli teraz torby listonosza.
+- 2026-12-26 (właściciel: „elita królik bije mnie dupą nie przodem”): zając bije tylko przednią łapą (`MonsterStyles/Hare`:
+  kopniak obiema tylnymi nogami usunięty, także z umiejętności `leap`). Modele podmienione 23.12 (`swap_rigs`) nie miały
+  sprawdzonego obrotu, a import FBX obracał późniejsze modele o 180°: serwer na starcie czyta kości przodu i tyłu
+  (`Data/MonsterFronts`, `World/MonsterFronts`) i obraca tylko model stojący tyłem. Bez przeglądu w Studio.
