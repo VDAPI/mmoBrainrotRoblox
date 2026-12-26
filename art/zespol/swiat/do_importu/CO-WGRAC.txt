@@ -861,17 +861,17 @@ Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i wydmy (teren) w 
 CO WGRAĆ (2026-12-26, Dolina Lodowych Wilków v03: podmiana)
 
 Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world (bez dzielenia i skalowania):
-  world_ice_wolf_valley_01.glb   v03: tropy jako odciski w śniegu, klatka żebrowa i czaszki od nowa, krąg Elity z wielkimi śladami i rysami pazurów; 26 359 trójkątów, 34 siatki
+  world_ice_wolf_valley_01.glb   v03: tropy jako odciski w śniegu, klatka żebrowa i czaszki od nowa, krąg Elity z wielkimi śladami i rysami pazurów; 28 793 trójkąty, 34 siatki
 Potem tools/studio/sort_imports.luau i zapis miejsca.
 ----------------------------------------------------------------------------------------------------
 CO WGRAĆ (2026-12-26, zestaw posterunków v03: podmiana)
 
 Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world (bez dzielenia i skalowania, jeden wspólny początek):
-  world_outpost_set_01.glb       kamienna brama z oświetloną izbą i wieżą z latarnią, wóz na bruku, stajnia z izbą woźnicy, tablica, drogowskaz, obozowisko; 30 146 trójkątów, 126 siatek
+  world_outpost_set_01.glb       kamienna brama z oświetloną izbą i wieżą z latarnią, wóz na bruku, stajnia z izbą woźnicy, tablica, drogowskaz, obozowisko; 30 302 trójkąty, 126 siatek
 Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i światła w kodzie są już z v03, więc kod i plik wchodzą razem.
 ----------------------------------------------------------------------------------------------------
 CO WGRAĆ (2026-12-26, wygląd krain dla posterunków: NOWY plik)
 
 Nowa nazwa, nic nie usuwać (bez dzielenia i skalowania, jeden wspólny początek):
-  world_outpost_lands_01.glb     śnieg i sople (Frostpeak), piasek i proporczyki (Popielne Pustkowia), sieci i liny (Wybrzeże), mech i bluszcz (Duskwood); 18 748 trójkątów, 100 siatek
+  world_outpost_lands_01.glb     śnieg i sople (Frostpeak), piasek i proporczyki (Popielne Pustkowia), sieci i liny (Wybrzeże), mech i bluszcz (Duskwood); 19 082 trójkąty, 98 siatek
 Potem tools/studio/sort_imports.luau i zapis miejsca. Wgrać razem z world_outpost_set_01.glb. Bez tego pliku posterunki mają tylko inne kolory.
