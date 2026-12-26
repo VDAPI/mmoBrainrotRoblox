@@ -883,3 +883,9 @@ Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world
   world_salamander_springs_01.glb   tarasy z wodospadami, wielka kamienna salamandra, legowisko Elity; 31 025 trójkątów
   world_toad_mire_01.glb            kamienna ropucha z salą w paszczy, błotnisko Elity z martwą wierzbą; 31 041 trójkątów, 93 siatki
 Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i światła w kodzie są już z nowych modeli, więc kod i pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, Zgniły Gaj v02: podmiana)
+
+Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world (bez dzielenia i skalowania, jeden wspólny początek):
+  world_rotting_grove_01.glb   Matka Gaju ze szlamem z ust, niecka Elity między jej dłońmi, wóz, studnia i broń pochłonięte przez gaj; 30 777 trójkątów, 47 siatek
+Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i światła w kodzie są już z v02, więc kod i plik wchodzą razem.

@@ -46,11 +46,11 @@ PREFIX = 'gaj_'
 PAL = {
     # leaf mould, trodden earth, black mud, moss; `trawa_b`: the forest's own floor along the outline
     'sciolka': '#3B312B', 'sciolka2': '#453930', 'ziemia': '#2E2725', 'ziemia2': '#383029', 'ciemny': '#121114', 'bloto': '#292320', 'slad': '#2C2521',
-    'sciezka': '#54463A', 'mech': '#526331', 'mech2': '#67773A', 'mech3': '#3E4A2D', 'trawa_b': '#46543A',
+    'sciezka': '#5E4F41', 'mech': '#526331', 'mech2': '#67773A', 'mech3': '#3E4A2D', 'trawa_b': '#46543A',
     # slate
     'skala': '#41443F', 'skala2': '#363936', 'skala3': '#4C4F48',
     # dead wood: brown-grey bark in three tones, bare worn wood, rot; roots
-    'kora': '#5B534C', 'kora2': '#483F3A', 'kora_z': '#2D2827', 'kora_s': '#83755F', 'prochno': '#241D1B', 'korzen': '#6A5C4B', 'korzen2': '#4F4338',
+    'kora': '#675E56', 'kora2': '#4D443E', 'kora_z': '#2D2827', 'kora_s': '#83755F', 'prochno': '#241D1B', 'korzen': '#6A5C4B', 'korzen2': '#4F4338',
     # slime: a dark body, a middle tone, few bright runs; the glow only in the pods and the Mother's eyes; the pool's crust
     'sluz_c': '#2F3E1B', 'sluz': '#566B22', 'sluz_j': '#93A63E', 'zywica': '#B4CB52', 'crust': '#5C5436',
     # fungi, spore pods, dead leaves, ferns
@@ -577,7 +577,7 @@ def ground():
             return 'sciezka' if p < 1.0 else ('sciolka2' if p < 1.5 or n1 > 0.1 else 'sciolka')
         if sl > 3.0:
             return 'ziemia' if n1 < 0.1 else 'ziemia2'
-        return 'mech3' if n1 > 0.25 else ('sciolka' if n1 > -0.5 else 'mech3')
+        return 'mech' if n1 > 0.95 else ('mech3' if n1 > -0.25 or n1 < -0.95 else 'sciolka')
     for i in range(-N, N):
         for j in range(-N, N):
             c = [V[i, j], V[i + 1, j], V[i + 1, j + 1], V[i, j + 1]]
@@ -707,13 +707,14 @@ class Trunk:
     """A dead giant: a barked shell round a leaning axis with buttress folds at its foot, ridges and furrows, a broken jagged
     top, opened along a gap (half angle `gap(z)`) where it is hollow. `fa` = the gap's direction."""
 
-    def __init__(self, x, y, z, h, r, lean, fa, gap=None, seed=1, n=16, prof=None, jag=0.16, thick=0.74, levels=None, folds=5):
+    def __init__(self, x, y, z, h, r, lean, fa, gap=None, seed=1, n=16, prof=None, jag=0.16, thick=0.74, levels=None, folds=5, keep_clear=None):
         rr = self.rr = random.Random(seed)
         self.x, self.y, self.z, self.h, self.r, self.lean, self.fa, self.seed = x, y, z, h, r, lean, fa, seed
         self.wob = [rr.uniform(-1, 1) for _ in range(4)]
         self.prof = prof or [(0, 1.45), (0.07, 1.18), (0.18, 1.04), (0.4, 0.95), (0.62, 0.84), (0.82, 0.7), (1, 0.62)]
         off = rr.uniform(0, 1)
         self.fold = [fa + (0.75 if gap else 0.4) + (math.tau - (1.5 if gap else 0.8)) * (k + 0.5 + rr.uniform(-0.2, 0.2)) / folds + off * 0.1 for k in range(folds)]
+        self.fold = [a for a in self.fold if keep_clear is None or abs(math.remainder(a - keep_clear, math.tau)) > 0.75]
         self.n = n
         self.twist = rr.choice((-1, 1)) * 0.55
         spike = [rr.uniform(-jag, jag * 0.5) - (jag * 0.8 if k % 3 == 0 else 0) for k in range(n + 1)]
@@ -917,7 +918,7 @@ def giants():
         if hol:
             q = hol[1] / h
             lv = [0, q * 0.25, q * 0.6, q * 0.86, q, q + (1 - q) * 0.3, q + (1 - q) * 0.58, q + (1 - q) * 0.82, 1.0]
-        T = Trunk(x, y, zb, h, r, lean, fa, lancet(*hol) if hol else None, 51 + i * 7, levels=lv)
+        T = Trunk(x, y, zb, h, r, lean, fa, lancet(*hol) if hol else None, 51 + i * 7, levels=lv, keep_clear=-0.2 if key == 't1' else None)   # (t1: by the Mother's lowest step)
         T.roots(r * 0.3, r * 1.7)
         tw = math.atan2(-10 - y, -x)
         rr = random.Random(80 + i)
@@ -1143,6 +1144,8 @@ def mother():
             tube('korzen', [h, h.lerp(e, 0.5) + Vector((0, 0, 0.75)), h.lerp(e, 0.85) + Vector((0, 0, -0.1)), (e.x + sd * dx * 0.1, e.y + dy * 0.1, -0.4)], [1.0, 0.76, 0.52, 0.16], 4, 1, None, 'korzen2', 0.12, f)
         # the Mother's roots, over the ground to the sides and behind
         for u, L, w in ((1.0, 5, 1.9), (1.75, 10, 1.7), (2.5, 11, 1.7)):
+            if sd < 0 and u == 1.75:                       # (under the lowest steps)
+                continue
             a = -math.pi / 2 + sd * u
             Q = [T.on(5.5, a, 1.05)]
             for q, lift in ((17.5, 1.1), (17.5 + L * 0.55, 0.6), (17.5 + L, -1.6)):
@@ -1258,13 +1261,13 @@ def pods(x, y, s, seed, n=4):
     """Spore pods: ribbed bulbs on bent stalks, split at the top over a glowing core."""
     rr = random.Random(seed)
     for k in range(n):
-        a, q = k * 2.4 + rr.uniform(0, 1), 0 if k == 0 else s * rr.uniform(1.0, 1.7)
-        r = s * (0.95 if k == 0 else rr.uniform(0.45, 0.72))
+        a, q = k * 2.4 + rr.uniform(0, 1), 0 if k == 0 else s * rr.uniform(1.7, 2.3)
+        r = s * (1.25 if k == 0 else rr.uniform(0.55, 0.85))
         px, py = x + q * math.cos(a), y + q * math.sin(a)
         zz = ground_z(px, py)
-        h = r * rr.uniform(1.5, 2.3)
-        t = Vector((px + rr.uniform(-0.7, 0.7) * s, py + rr.uniform(-0.7, 0.7) * s, zz + h))
-        tube('strak2', [(px, py, zz - 0.4), t], [0.3 * r + 0.1, 0.25 * r], 4, 1, None, None, 0.1, k)
+        h = r * rr.uniform(0.45, 0.8)
+        t = Vector((px + rr.uniform(-0.25, 0.25) * s, py + rr.uniform(-0.25, 0.25) * s, zz + h))
+        tube('strak2', [(px, py, zz - 0.4), t], [0.62 * r, 0.4 * r], 5, 1, None, None, 0.1, k)
         A = [math.tau * i / 6 for i in range(6)]
         R = [[t + Vector((r * w * math.cos(b_) * (1.08 if i % 2 else 0.94), r * w * math.sin(b_) * (1.08 if i % 2 else 0.94), r * z)) for i, b_ in enumerate(A)] for w, z in ((0.42, -0.2), (1.0, 0.4), (0.92, 1.0), (0.62, 1.42))]
         c = t + Vector((0, 0, r * 0.7))
@@ -1513,10 +1516,10 @@ def swallowed():
     global G
     chest()
     G = 'lupy'
-    for i, (x, y, z, a, t, s) in enumerate(((-17.6, -4.6, -0.7, 0.5, 0.22, 1.15), (-20.3, -6.2, -0.9, 1.9, -0.3, 1.0), (15.2, 1.0, -0.8, 1.0, 0.25, 1.1), (12.4, -8.6, -0.7, 0.2, -0.2, 1.0), (-20.6, -19.4, -0.7, 2.6, 0.3, 1.05))):
+    for i, (x, y, z, a, t, s) in enumerate(((-17.6, -4.6, -0.7, 0.5, 0.22, 1.15), (-20.3, -6.2, -0.9, 1.9, -0.3, 1.0), (15.2, 1.0, -0.8, 1.0, 0.25, 1.1), (21.4, -7.2, -0.7, 0.2, -0.2, 1.0), (-20.6, -19.4, -0.7, 2.6, 0.3, 1.05))):
         axe(x, y, z, a, t, s)
         patch('sluz_c' if i in (0, 2) else 'bloto', x, y, 1.1, 0.8, 740 + i, 0.18, 7)
-    for i, (x, y, z, a, t, s) in enumerate(((-18.9, -3.2, 0.2, 0.7, 0.25, 0.95), (16.4, -2.6, 0.2, -0.8, -0.3, 0.95), (17.6, -7.4, 0.25, 2.2, 1.1, 0.9), (-25.3, -10.6, 0.3, 0.4, 0.2, 0.9))):
+    for i, (x, y, z, a, t, s) in enumerate(((-18.9, -3.2, 0.2, 0.7, 0.25, 0.95), (16.6, -8.6, 0.2, -0.8, -0.3, 0.95), (17.6, -7.4, 0.25, 2.2, 1.1, 0.9), (-25.3, -10.6, 0.3, 0.4, 0.2, 0.9))):
         helmet(x, y, z, a, t, s)
     shield(-20.8, -8.4, 0.95, 0.9, -0.42, 1.0)
     shield(26.0, -9.4, 0.9, -0.9, 0.35, 0.95)
@@ -1593,7 +1596,7 @@ def small():
     for i, (x, y, w, h, rz, tilt, roll) in enumerate(GRAVES):
         grave(x, y, w, h, rz, tilt, 1401 + i, roll)
     G = 'straki'
-    for i, (x, y, s, n) in enumerate(((-41.5, 9.0, 1.2, 2), (48, 39.0, 1.3, 3), (-19.5, 35.0, 1.1, 2))):
+    for i, (x, y, s, n) in enumerate(((-41.5, 9.0, 1.2, 2), (48, 39.0, 1.3, 3), (-29.5, 38.5, 1.1, 2))):
         pods(x, y, s, 1200 + i, n)
     G = 'grzyby'
     for i, (x, y, s, n) in enumerate(((21.8, -34.5, 1.3, 3), (26.4, -2.5, 1.3, 4), (-27.0, -4.5, 1.3, 4), (-25.0, 14.5, 1.4, 3))):

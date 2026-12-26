@@ -1,3 +1,29 @@
+# Zgniły Gaj v02 (2026-12-26): przebudowa
+
+W grze (`world_rotting_grove_01`, umiejscowienie `rotting_grove`, skala 1,35, bez zmian). Dom zgniłych entów i tylko ich:
+nory ghuli, urny, kości i płyty ze znakami z v01 zniknęły. Układ skarp, półek, ramp, olbrzymów i 12 hub-stopni jak w v01.
+- **Matka Gaju** (tylna ściana, w miejscu pniaka): najstarszy ent, martwy na stojąco, pusty pień o średnicy 28 z twarzą
+  wrośniętą w korę. Z otwartych ust leje się gęsty szlam: ciemna płachta, na niej grube sznury i trzy jasne nitki.
+  Korona złamana; ostatnia huba prowadzi do jej wnętrza (szlam stoi tam na 31).
+- **Staw** pod ustami (dno 0,7, kożuch, bąble, liście) za groblą z korzeni; przelewa się do **niecki Elity** między dłońmi
+  Matki: płaska, lita podłoga z filmem szlamu, niski wał z korzeni i strąki zarodników. `camp.elite` bez zmian.
+- **Plac**: kanały szlamu z niecki, mokre zagłębienia, odciski stóp entów od bramy, zwiane liście. Za jego brzegiem to, co
+  gaj pochłonął: wóz, studnia zalana szlamem, skrzynia, topory, hełmy, tarcze, włócznia.
+- **Wykroty** (2): tu enty wyszły z ziemi; w lewym śpi młody, zanurzony do pasa.
+- Brama i łuki: skręcone sploty korzeni z mchem. Cztery nagrobki bez znaków, z korzeniem u stóp.
+- Olbrzymy: przypory u podstawy, płaty kory, pęknięcia, huby piętrami, mech z konarów.
+
+`v02.glb`: **30 777 trójkątów**, 34 obiekty, 47 siatek po scaleniu (największa 4 411). Obrys jak v01. Kolory w `build.py`
+(`PAL`). Neon tylko `zywica` (strąki, oczy Matki) i `ogien` (latarnia). `build.py` usuwa ścianki leżące w całości pod ziemią
+albo w środku pni.
+
+Wolne koła w świecie (v01 → v02): największe 30,8 → 30,6; plac 26,9 → 26,9; Elita 18,1 → 21,4; wejście 26 → 30;
+plac do Elity 34 → 41.
+
+Skrypt v01 jest w historii pliku. Poniżej wpis v01 (ustawienie w świecie nadal aktualne).
+
+---
+
 # Wpisy do plików wspólnych: swiat.zgnily-gaj v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu duża
