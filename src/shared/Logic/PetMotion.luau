@@ -271,6 +271,30 @@ end
 
 ---------------------------------------------------------------- quadrupeds
 
+-- Hanging ears (Data/PetRigs `earFly`): in a run the air carries them back and out, and they beat once a bound, a little
+-- behind the body; a trot lifts them less, once a step.
+local function earFly(inst: Instance, out: QuadPose.Posed)
+	local fly = inst.rig.earFly
+	local quad = inst.quad
+	if not fly or not quad or quad.move < 0.005 then
+		return
+	end
+	local run = quad.weights.gallop or 0
+	local trot = quad.weights.trot or 0
+	local lift = quad.move * (run + 0.4 * trot)
+	local w = 2 * math.pi * quad.phase
+	local beat = quad.move * fly.beat * (run * math.cos(w - 1.2) + 0.4 * trot * math.cos(2 * w - 1.2))
+	for _, side in { -1, 1 } do
+		local name = if side < 0 then "EarL" else "EarR"
+		local bone, e = inst.bones[name], out[name]
+		if bone then
+			local turn = mul(rz(side * (fly.out * lift + 0.7 * beat)), rx(-fly.back * lift - beat))
+			local own = entry(bone, turn)
+			out[name] = if e then { rot = mul(own.rot, e.rot), offset = e.offset } else own
+		end
+	end
+end
+
 local function quadStep(inst: Instance, input: Input): QuadPose.Posed
 	local rig = inst.rig
 	local skel = inst.skel :: QuadPose.Skeleton
@@ -296,6 +320,7 @@ local function quadStep(inst: Instance, input: Input): QuadPose.Posed
 		poseWeight = w,
 	})
 	local out: QuadPose.Posed = table.clone(posed)
+	earFly(inst, out)
 	lids(inst, out, input.now)
 	keepOffGround(inst, out)
 	return out

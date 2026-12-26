@@ -57,4 +57,10 @@ describe("PetMesh", function()
 		expect(#cat).toBe(1)
 		expect(cat[1]).toBe("pet_cat")
 	end)
+
+	it("a wolf or a pup of a season pass never stands in the hound's harness (postac.pet_ogar 2026-12-26)", function()
+		for _, id in { "pet_s1_icewolf", "pet_s1_snowpup", "pet_s2_duskwolf", "pet_s2_wolfpup" } do
+			expect(table.find(PetMesh.candidates(id), "pet_hound")).toBeNil()
+		end
+	end)
 end)

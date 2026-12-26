@@ -13,7 +13,7 @@ import spec_hound as sh  # noqa: E402
 import wolf_qa as wq  # noqa: E402
 
 wq.sw.SPECS = [sh.SPEC]
-wq.NAMES.update({sh.ROPE: 'lina', sh.HORN: 'rog', sh.LEATHER: 'szelki', sh.METAL: 'mosiadz'})
+wq.NAMES.update({sh.ROPE: 'lina', sh.HORN: 'rog', sh.LEATHER: 'szelki', sh.METAL: 'mosiadz', sh.CLOTH: 'chusta'})
 wq.GEAR = wq.GEAR + (sh.ROPE, sh.HORN)
 
 if __name__ == '__main__':

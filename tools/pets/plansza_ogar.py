@@ -1,7 +1,7 @@
 """Review boards of the hound (postac.pet_ogar): the exported GLB at its
 size in the game (Data/PetRigs `scale` 1.5), posed by the game's own motion (qa_motion.luau).
 
-  python plansza_ogar.py --glb GLB --frames DIR --mode szybko|widoki|ruch|zblizenie|kamera|przed_po|warianty|ikona --title T
+  python plansza_ogar.py --glb GLB --frames DIR --mode szybko|szelki|widoki|ruch|zblizenie|kamera|przed_po|warianty|ikona --title T
     --out PNG [--model pet_hound] [--outfit GLB] [--old GLB] [--px 330] [--samples 12]
 
 DIR holds <model>_{stand,walk,trot,run,sit}.json (lune run tools/pets/qa_motion.luau pet_hound walk 2,2.1,...).
@@ -62,6 +62,18 @@ def main():
         look('glowa', 35, 5, 3.9, head)
         look('napiersnik', 8, 0, 3.3, (0, 0.5, 0.95))
         look('rog', -92, 16, 2.9, (-0.2, 0.0, 1.02))
+        sheet(tiles, 3, a.title, a.out, labels)
+    elif a.mode == 'szelki':  # the harness up close where the body moves most, and the shut lids
+        scene(a.samples)
+        _, arm = load(a.glb, GAME)
+        for i, fr in enumerate(frames('run')[:3]):
+            pose(arm, fr)
+            look(f'bieg {i + 1}: kark', (60, 150, 110)[i], 20, 4.0, (0, 0.6, 1.25))
+        pose(arm, frames('run')[2])
+        look('bieg, tyl z gory', 180, 35, 7)
+        pose(arm, frames('sit')[-1])
+        look('siad: brzuch', 100, -8, 4.2, (0, 0.15, 0.8))
+        look('siad: brzuch, lewy', -80, -8, 4.2, (0, 0.15, 0.8))
         sheet(tiles, 3, a.title, a.out, labels)
     elif a.mode == 'warianty':
         for path, name in ((a.old, 'v1a'), (a.glb, 'v1b')):

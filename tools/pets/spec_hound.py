@@ -1,23 +1,27 @@
 """The tracker's hound (pet_hound; postac.pet_ogar, 2026-12-26; the first one was the bare beagle of 2026-12-11): a black
 and tan scent hound on the unchanged `quad` skeleton (the first hound's joints, so Data/PetRigs' sit, tail and lids fit
 as they are). A dog by its line: a domed narrow skull, a deep square muzzle with hanging flews, ears down to the throat, a
-keel of a chest over a lean waist, a black saddle with a ragged hem on tan legs, a straight strong stern with a pale tip.
+keel of a chest over a lean waist, a black saddle with a ragged hem on tan legs, a strong stern carried low behind it (v3: it
+stood in the camera's axis and hid the back) with a thick pale brush.
 
 Its job hangs on it: a worn leather breastplate harness with a brass tag, on the right a coil of hemp rope, on the left
-a hunting horn; both lie high on the ribs, tilted to whoever walks behind. Tufts, straps and fittings are spec_wolf's
+a hunting horn; both lie high on the ribs, tilted to whoever walks behind; a madder cloth on the nape under the straps. Tufts, straps and fittings are spec_wolf's
 and spec_pup's. Budget: 8000 triangles, atlas 1024.   python build.py hound --out DIR   (HOUND_VARIANT = a | b)"""
 
 import math
 import os
 
 import numpy as np
+from mathutils import Vector
+from mathutils.kdtree import KDTree
 
 import creature as cr
+import petkit as pk
 import sdf
 import texel as tx
 from quad import V, seg_dist, side
 from spec_pup import Pup, SnowPup, WolfPup
-from spec_wolf import CLAW, LEATHER, LOCK, METAL, UP, unit
+from spec_wolf import CLAW, CLOTH, LEATHER, LOCK, METAL, UP, unit
 
 ROPE, HORN = cr.PART_EXTRA + 7, cr.PART_EXTRA + 8
 
@@ -25,7 +29,7 @@ ROPE, HORN = cr.PART_EXTRA + 7, cr.PART_EXTRA + 8
 class Hound(Pup):
     ID = 'pet_hound'
     VARIANT = 'b'
-    BOX = ((-0.62, -1.12, -0.02), (0.62, 1.32, 1.66))
+    BOX = ((-0.62, -1.42, -0.02), (0.62, 1.32, 1.66))
     SCALE = 0.9
     TRIS = 3700
     SMOOTH = 7
@@ -38,9 +42,9 @@ class Hound(Pup):
     H = V((0.0, 0.77, 1.17))
     SPINE = [(0, -0.38, 0.74), (0, -0.14, 0.75), (0, 0.1, 0.755), (0, 0.3, 0.76), (0, 0.46, 0.8), (0, 0.58, 0.95),
              (0, 0.67, 1.07)]
-    TAIL = [(0, -0.57, 0.84), (0, -0.69, 0.97), (0, -0.77, 1.1), (0, -0.82, 1.23), (0, -0.84, 1.35),
-            (0, -0.83, 1.45)]
-    TAIL_R = [0.07, 0.06, 0.052, 0.045, 0.036, 0.018]
+    TAIL = [(0, -0.57, 0.84), (0, -0.742, 0.883), (0, -0.886, 0.935), (0, -1.01, 1.0), (0, -1.105, 1.075),
+            (0, -1.175, 1.16)]
+    TAIL_R = [0.07, 0.06, 0.052, 0.05, 0.05, 0.024]
     LEGS = {
         'scap': (0.13, 0.36, 0.95), 'shoulder': (0.17, 0.44, 0.66), 'elbow': (0.175, 0.37, 0.44),
         'wrist': (0.17, 0.41, 0.15), 'fball': (0.17, 0.46, 0.05), 'ftoe': (0.17, 0.56, 0.035),
@@ -61,11 +65,13 @@ class Hound(Pup):
     NOSE = (0.0, 0.415, -0.035)
     NOSE_R = 0.05
     FLOP = None
+    EYE_FLAT = 0.7  # the eyeball's and the shut lid's depth along the gaze (v3: shut, they bulged like balls)
+    LASH = -0.36  # the lash line's lowest point down the shut lid (parts of the ball)
     IRIS = ('#B4702C', '#5A3012', '#1C0F08')
     IRIS_DEG = 72
     PUPIL = (0.38, 0.4)
     SCLERA = '#C9B49A'
-    SKIP = (33, 40, 41, 58, 60, 83)  # locks that lie buried in the skin (wolf_qa's list)
+    SKIP = (25, 26, 27, 28, 38, 40, 41, 43, 44, 45, 57, 63, 68, 69)  # locks that lie buried in the skin (wolf_qa's list)
     SINK = 0.014
     # an ear: a fold of leather from the side of the skull to the throat, widest near its end
     EAR = (((0.135, -0.055, 0.075), 0.055), ((0.198, -0.065, -0.02), 0.094), ((0.236, -0.085, -0.15), 0.116),
@@ -76,6 +82,49 @@ class Hound(Pup):
 
     def __init__(self, variant=None):
         self.VARIANT = variant or self.VARIANT
+
+    def extras(self):
+        """The wolf's; the eyes and the shut lids flattened along the gaze (as the fox's), so a blink closes flush."""
+        out = super().extras()
+        for o, part, _, _ in out:
+            if part not in (cr.PART_EYE, cr.PART_LID):
+                continue
+            co = pk.coords(o)
+            s = 1 if co[:, 0].mean() > 0 else -1
+            g, at = self.gaze(s), self.eyeball(s)
+            q = co - at
+            if part == cr.PART_LID:  # it rests turned back: flatten the direction that looks ahead once it is shut
+                sd = unit(np.cross(g, (0, 0, 1)))
+                a = math.radians(125.0)
+                g = g * math.cos(a) + np.cross(sd, g) * math.sin(a)
+            q = q - np.maximum(q @ g, 0)[:, None] * g * (1 - self.EYE_FLAT)
+            o.data.vertices.foreach_set('co', (at + q).astype(np.float32).ravel())
+            o.data.update()
+        return out
+
+    def skin(self, pet, bone, part, w):
+        """As the pup's, but the straps and the cloth never follow the ears that hang over them (v3: they lifted the yoke
+        off the nape in a run)."""
+        out = super().skin(pet, bone, part, w)
+        names = [b.name for b in self.skeleton()]
+        head = np.array([nm.startswith(('Ear', 'Head', 'Jaw', 'Lid')) for nm in names])
+        limb = np.array([nm.startswith(self.LIMBS) for nm in names])
+        co, gid = self.rest[0], self.rest[4]
+        neck = np.nonzero((part == cr.PART_BODY) & (w[:, head | limb].sum(axis=1) < 0.15))[0]
+        tree = KDTree(len(neck))
+        for i in neck:
+            tree.insert(Vector(co[i]), int(i))
+        tree.balance()
+        for i in np.nonzero((gid == -1) & np.isin(part, (LEATHER, CLOTH)) & (out[:, head].sum(axis=1) > 0))[0]:
+            hits = tree.find_n(Vector(co[i]), 6)
+            k = V([1 / (h[2] + 0.02) ** 2 for h in hits])
+            m = sum(x * w[h[1]] for x, h in zip(k, hits))
+            m[head | limb] = 0
+            own = np.where(head, 0, out[i])
+            m = 0.6 * m / m.sum() + 0.4 * (own / own.sum() if own.sum() > 0.3 else m / m.sum())
+            m[np.argsort(-m)[4:]] = 0
+            out[i] = m / m.sum()
+        return out
 
     # ------------------------------------------------------------------------------------------------ the body
 
@@ -168,10 +217,6 @@ class Hound(Pup):
 
         def flow(a, r):
             return -nx + V((0, 0, -0.35 * (1 - math.cos(math.radians(a)))))
-        first = self.gid + 1  # the hackles of the nape run under the yoke
-        self.ring(sp[5] + (sp[6] - sp[5]) * 0.5, nx, 5, 0.16, 0.1, flow, 0.3, 7, arc=(-80, 80))
-        self.ring(sp[5] - (sp[5] - sp[4]) * 0.05, nx, 5, 0.17, 0.11, flow, 0.26, 8, arc=(-88, 88))
-        self.hem |= set(range(first, self.gid + 1))
         self.ring(sp[5] + (sp[6] - sp[5]) * 0.3, nx, 5, 0.12, 0.09, flow, 0.22, 9, arc=(100, 260))
         for i, (y, a, ln) in enumerate(((-0.17, 8, 0.2), (-0.2, -24, 0.18), (-0.24, 30, 0.18), (-0.29, -6, 0.2), (-0.33, 44, 0.17),
                                         (-0.33, -42, 0.17), (-0.39, 16, 0.18), (-0.4, -20, 0.17), (-0.46, 0, 0.15), (-0.45, 52, 0.15), (-0.45, -52, 0.15))):
@@ -198,7 +243,7 @@ class Hound(Pup):
         # the stern: tight hair, its underside feathered
         tl = self.tail()
         for i, (at, n, ln, w, lift) in enumerate(((0.35, 5, 0.15, 0.09, 0.14), (1.15, 6, 0.16, 0.085, 0.18), (2.0, 6, 0.16, 0.08, 0.2),
-                                                  (2.85, 6, 0.16, 0.075, 0.22), (3.55, 5, 0.15, 0.07, 0.03), (4.15, 6, 0.17, 0.072, -0.05))):
+                                                  (2.75, 7, 0.19, 0.105, 0.3), (3.45, 7, 0.2, 0.11, 0.2), (4.1, 6, 0.2, 0.105, 0.0), (4.6, 4, 0.17, 0.085, -0.25))):
             k = min(int(at), 4)
             d = unit(tl[k + 1] - tl[k])
             self.ring(tl[k] + (tl[k + 1] - tl[k]) * (at - k), d, n, ln, w, lambda a, r, d=d: d, lift, 100 + i, jitter=0.25,
@@ -213,8 +258,9 @@ class Hound(Pup):
         self.parts[-1] = (o, LEATHER, b, e)
         return out
 
-    def hoop_strap(self, base, axis, width, off, thick, count=20, arc=(-180, 180)):
-        """A strap round `axis`: closed when the arc is the whole circle."""
+    def hoop_strap(self, base, axis, width, off, thick, count=20, arc=(-180, 180), belly=0.0, part=LEATHER, side_=(78, 118)):
+        """A strap round `axis`: closed when the arc is the whole circle; `belly`: how much further off it runs below
+        (the sit folds the belly into it)."""
         ax = unit(axis)
         top = unit(UP - ax * (UP @ ax))
         pts, nrm = [], []
@@ -222,10 +268,12 @@ class Hound(Pup):
             r = math.radians(q)
             p = self.surface(base, top * math.cos(r) + V((1.0, 0, 0)) * math.sin(r))
             n = self.normal(p)
-            pts.append(p + n * off)
+            pts.append(p + n * (off + belly * tx.smooth(*side_, np.array([abs(q)]))[0]))
             nrm.append(n)
-        self.band('strap', pts, nrm, [width] * len(pts), thick, LEATHER)
+        self.band('strap', pts, nrm, [width] * len(pts), thick, part)
         return pts, nrm
+
+    BELLY = 0.042
 
     def hang(self, s):
         return self.HANG if self.VARIANT == 'b' else (6 if s > 0 else 84)
@@ -278,17 +326,18 @@ class Hound(Pup):
         return c, a, u, n, g
 
     def horn(self, s):
-        """A cow's horn with brass at the mouthpiece, the middle and the bell; the bell opens up and back."""
+        """A cow's horn with brass at the mouthpiece, the middle and the bell; the bell opens up and back,
+        tilted off the flank."""
         g = self.rigid()
         c, a, u, n = self.frame(s)
         N = 11
         ts = np.linspace(0, 1, N)
-        rad = lambda t: 0.018 + 0.033 * t + 0.05 * t ** 2.4  # noqa: E731
+        rad = lambda t: 0.021 + 0.043 * t + 0.072 * t ** 2.4  # noqa: E731
         path = []
         for t in ts:
-            y = 0.255 - 0.5 * t + 0.03 * t * t
-            z = 0.045 - 0.27 * math.sin(math.pi * (0.08 + 0.72 * t)) + 0.24 * t ** 2
-            path.append(c + a * y + u * z + n * (rad(t) + 0.012 + 0.03 * t))
+            y = 0.27 - 0.65 * t + 0.03 * t * t
+            z = 0.075 - 0.33 * math.sin(math.pi * (0.08 + 0.72 * t)) + 0.3 * t ** 2
+            path.append(c + a * y + u * z + n * (rad(t) + 0.012 + 0.03 * t + 0.1 * t ** 2.5))
         sides = 9
         rows, gu, gv, rnd, ctr = [], [], [], [], []
 
@@ -336,9 +385,9 @@ class Hound(Pup):
         at = lambda t: V([np.interp(t, ts, [p[k] for p in path]) for k in range(3)])  # noqa: E731
         q0, d0 = path[0], dirs[0]
         self.tube('mouthpiece', [q0 - d0 * 0.055, q0 - d0 * 0.045, q0 - d0 * 0.015, q0 + d0 * 0.03], [0.027, 0.03, 0.017, 0.024], METAL, sides=7, ups=[n] * 4, gid=g, caps=True)
-        for t, h in ((0.44, 0.02), (0.955, 0.022)):
+        for t, h in ((0.44, 0.024), (0.965, 0.024)):
             p, dd = at(t), unit(at(min(t + 0.04, 1)) - at(t - 0.04))
-            self.tube('rim', [p - dd * h, p - dd * h * 0.7, p + dd * h * 0.7, p + dd * h], [rad(t) + 0.001, rad(t) + 0.008, rad(t) + 0.009, rad(t) + 0.002], METAL,
+            self.tube('rim', [p - dd * h, p - dd * h * 0.7, p + dd * h * 0.7, p + dd * h], [rad(t - 0.03) + 0.002, rad(t - 0.02) + 0.01, rad(t + 0.02) + 0.01, rad(t + 0.03) + 0.002], METAL,
                       sides=9, ups=[n] * 4, gid=g)
         return at, rad, u, n, g
 
@@ -365,22 +414,26 @@ class Hound(Pup):
         self.tags = []
         y0 = self.AT
         # the girth behind the elbows, a second strap before the loin, the yoke round the neck's root
-        self.hoop_strap((0, y0 + 0.13, 0.73), (0, 1, 0), 0.08, 0.012, 0.016, 19)
-        self.hoop_strap((0, y0 - 0.095, 0.76), (0, 1, 0), 0.06, 0.012, 0.014, 17)
+        self.hoop_strap((0, y0 + 0.075, 0.73), (0, 1, 0), 0.08, 0.012, 0.016, 19, belly=self.BELLY)
+        self.hoop_strap((0, y0 - 0.095, 0.76), (0, 1, 0), 0.06, 0.012, 0.014, 17, belly=self.BELLY)
         nx = unit(sp[5] - sp[4])
-        yoke, yn = self.hoop_strap(sp[4] + V((0, 0.0, 0.045)), unit(nx + V((0, 0.35, 0))), 0.085, 0.02, 0.022, 21)
+        neck, tilt = sp[4] + V((0, 0.0, 0.045)), unit(nx + V((0, 0.35, 0)))
+        self.hoop_strap(neck + tilt * 0.035, tilt, 0.185, 0.0, 0.014, 17, arc=(-125, 125), part=CLOTH)
+        # the neckerchief's corner lies down the withers under the strap
+        self.cloth('corner', [((0, y, 0.78), (0, 0, 1)) for y in (0.5, 0.42, 0.34, 0.26, 0.19, 0.13)], [0.36, 0.36, 0.3, 0.215, 0.12, 0.02], 0.012, 0.004)
+        self.hoop_strap(neck, tilt, 0.085, 0.012, 0.02, 21, belly=0.003, side_=(35, 75))
         # the back: a pad under the rope and the horn, then the strap to the yoke
         pts = [((0, y, 0.77), (0, 0, 1)) for y in np.linspace(0.44, y0 - 0.15, 6)]
-        self.belt('spine', pts, [0.07, 0.09, 0.1, 0.1, 0.1, 0.08], 0.012, 0.016)
+        self.belt('spine', pts, [0.06, 0.07, 0.075, 0.08, 0.09, 0.08], 0.014, 0.016)
         for s in (-1, 1):
             r = [math.radians(q) for q in (9, 32, 55, 77, 95)]
             self.belt('pad', [((0, y0, 0.76), (s * math.sin(q), 0, math.cos(q))) for q in r], [0.25, 0.32, 0.34, 0.3, 0.2], 0.003, 0.018)
         # the breastplate: a shield of boiled leather from the yoke to between the legs, a strap on to the girth
         pts = [((0, 0.42, 0.8), (0, 1, 0.3)), ((0, 0.4, 0.75), (0, 1, 0.05)), ((0, 0.38, 0.69), (0, 1, -0.05)), ((0, 0.36, 0.62), (0, 1, -0.15)),
                ((0, 0.34, 0.56), (0, 1, -0.35)), ((0, 0.32, 0.52), (0, 1, -0.75))]
-        _, front, fn = self.belt('plate', pts, [0.2, 0.27, 0.29, 0.25, 0.17, 0.075], 0.027, 0.024)
-        pts = [((0, y, 0.56), (0, 0, -1)) for y in (0.42, 0.33, 0.24, y0 + 0.14)]
-        self.belt('keel', pts, [0.07, 0.065, 0.065, 0.065], 0.012, 0.014)
+        _, front, fn = self.belt('plate', pts, [0.2, 0.27, 0.29, 0.25, 0.17, 0.075], 0.021, 0.024)
+        pts = [((0, y, 0.56), (0, 0, -1)) for y in (0.37, 0.31, 0.24, y0 + 0.085)]
+        self.belt('keel', pts, [0.07, 0.065, 0.065, 0.065], [0.012, 0.02, 0.03, 0.012 + self.BELLY], 0.014)
         # brass: the tag on its ring, rivets at the plate's shoulders, a buckle on the back
         p, m = front[1] + fn[1] * 0.056, fn[1]
         v = unit(front[1] - front[3])
@@ -436,6 +489,7 @@ class Hound(Pup):
     LINE = '#1A100D'
     SHADE = '#6E4C4A'
     HIDE = ('#6B432A', '#B98654', '#E8D3A2', '#2E1A10')  # leather, worn, thread, dark
+    MADDER = ('#8E2B22', '#B4483A', '#5C1916')  # the cloth, faded, its hem
     BRASS_COL = ('#7A5320', '#E9BE62', '#FFF0BC', '#3A2712')
 
     def paint(self, ctx):
@@ -471,10 +525,10 @@ class Hound(Pup):
         sad = np.where(np.isin(np.round(ctx.f['gid']), list(self.hem)) & locks, 1.0, sad)
         tail = ctx.group('Tail')
         ts, _ = ctx.polyline(self.tail())
-        sad = np.where(tail > 0.5, tx.smooth(-0.35, 0.05, N[:, 1] + 0.5 * cl) * tx.smooth(0.8, 0.7, ts + jag), sad)
+        sad = np.where(tail > 0.5, tx.smooth(-0.35, 0.05, N[:, 2] + 0.5 * cl) * tx.smooth(0.8, 0.7, ts + jag), sad)
         col = tx.mix(col, h(self.BLACK), sad)
         col = tx.mix(col, h(self.RIDGE), sad * tx.smooth(0.1, 0.2, rise + jag) * 0.7)
-        tip = tail * tx.smooth(0.7, 0.75, ts + 1.1 * jag)
+        tip = tail * tx.smooth(0.58, 0.63, ts + 1.1 * jag)
         col = tx.mix(col, h(self.PALE), tip)
         breast = tx.smooth(0.42, 0.5, y + 0.8 * jag) * tx.smooth(0.12, 0.08, np.abs(P[:, 0]) + jag) * tx.smooth(-0.02, -0.08, rise + 0.5 * jag) * (1 - hm)
         belly = tx.smooth(-0.1, -0.17, rise + 0.8 * jag) * tx.smooth(0.11, 0.07, np.abs(P[:, 0]) + 0.8 * jag) * (y < 0.4) * (1 - limbs)
@@ -522,11 +576,32 @@ class Hound(Pup):
         col = col * (shade + (1 - shade) * ao[:, None]) * cav[:, None]
         col = col * (0.94 + 0.1 * np.clip(N[:, 2], -0.4, 1))[:, None]
         lidm = ctx.part == cr.PART_LID
-        col[lidm] = tx.mix(np.tile(h(self.TAN) * 0.85, (lidm.sum(), 1)), h(self.LINE), tx.smooth(0.55, 0.95, ctx.f['rim'][lidm]))
+        self.lids(ctx, col, lidm)
         self.paint_gear(ctx, col, ao)
         col[ctx.part == CLAW] = h(self.LINE) * 1.3
         col = self.eyes(ctx, col)
         return np.clip(col, 0, 1)
+
+    def lids(self, ctx, col, lidm):
+        """The lids painted as they lie shut (as the cat's): the face's tan, a crease over the ball, a dark lash line
+        sagging along the lower edge."""
+        h = tx.hexc
+        for s in (-1, 1):
+            m = lidm & (np.sign(ctx.P[:, 0]) == s)
+            g = self.gaze(s)
+            sd = unit(np.cross(g, UP))
+            up = np.cross(sd, g)
+            v = (ctx.P[m] - self.eyeball(s)) @ (np.stack([sd, g, up], axis=1) @ sdf.euler(rx=125.0)) / (self.EYE_R * 1.1)
+            x, z = v[:, 0] * s, v[:, 2]  # x: + toward the ear; z: up the shut lid
+            c = np.tile(h('#7C4220'), (len(v), 1)) * (1 + 0.12 * tx.fbm(v * 3.0 + 7 * s, 1.0, 2, seed=9))[:, None]
+            c = tx.mix(c, h('#A0602F'), tx.smooth(0.3, 0.0, np.abs(z - 0.02 + 0.1 * x * x)) * 0.35)
+            c = tx.mix(c, h(self.LINE), tx.smooth(0.3, 0.6, z + 0.15 * x * x) * 0.8)
+            low = z - (self.LASH + 0.24 * x * x - 0.1 * x)
+            c = tx.mix(c, h(self.LINE), tx.smooth(0.3, 0.08, low) * 0.4)
+            c = tx.mix(c, h(self.LINE), tx.smooth(0.17, 0.1, np.abs(low)))
+            c = tx.mix(c, h(self.LINE), tx.smooth(0.0, -0.1, low) * 0.55)
+            c = tx.mix(c, h(self.LINE), tx.smooth(-0.72, -0.8, z))  # its edge, seen while it falls
+            col[m] = c
 
     def face(self, ctx, col, hd, fuzz):
         P, N, h = ctx.P, ctx.N, tx.hexc
@@ -586,15 +661,21 @@ class Hound(Pup):
         c = tx.mix(c, c * 0.5, tx.smooth(0.13, 0.06, np.abs(edge - 0.33)) * (1 - stitch))
         c = tx.mix(c, h(self.HIDE[2]), stitch * 0.85)
         col[m] = (c * shade)[m]
+        # the neckerchief: madder-dyed linen, faded on the folds, a darker hem
+        m = ctx.part == CLOTH
+        weave = tx.vnoise(P * 150)
+        c = tx.mix(np.tile(h(self.MADDER[0]), (ctx.n, 1)), h(self.MADDER[1]), tx.smooth(-0.3, 0.6, n4 + 0.5 * n3) * 0.6)
+        c = tx.mix(c, h(self.MADDER[2]), tx.smooth(0.16, 0.06, edge) * 0.7) * (1 + 0.12 * weave)[:, None]
+        col[m] = (c * shade)[m]
         # hemp: strands laid round each other, fuzz, a dirty worn side
         m = ctx.part == ROPE
         lay = np.sin(2 * math.pi * (gv * 2.0) + gu * 105)
         fine = tx.vnoise(np.stack([gu * 160, gv * 26, rnd], axis=1))
-        c = tx.mix(np.tile(h('#6F5230'), (ctx.n, 1)), h('#DDBE86'), tx.smooth(-0.85, 0.35, lay + 0.35 * fine))
-        c = tx.mix(c, h('#F0DCB0'), tx.smooth(0.5, 0.95, lay + 0.4 * fine) * 0.5)
+        c = tx.mix(np.tile(h('#46331F'), (ctx.n, 1)), h('#A78450'), tx.smooth(-0.85, 0.35, lay + 0.35 * fine))
+        c = tx.mix(c, h('#C6A46E'), tx.smooth(0.5, 0.95, lay + 0.4 * fine) * 0.5)
         turns = np.abs(np.sin(gu * 95))
-        c = np.where((np.abs(rnd - 2) < 0.4)[:, None], tx.mix(np.tile(h('#5A3A20'), (ctx.n, 1)), h('#B98C52'), tx.smooth(0.1, 0.6, turns + 0.15 * fine)), c)
-        c = tx.mix(c, h('#8A6A3E'), tx.smooth(0.1, 0.7, n4 + 0.5 * n3) * 0.4)
+        c = np.where((np.abs(rnd - 2) < 0.4)[:, None], tx.mix(np.tile(h('#3E2817'), (ctx.n, 1)), h('#7E5A32'), tx.smooth(0.1, 0.6, turns + 0.15 * fine)), c)
+        c = tx.mix(c, h('#66492A'), tx.smooth(0.1, 0.7, n4 + 0.5 * n3) * 0.4)
         col[m] = (c * shade)[m]
         # the horn: dark at the tip, honey, then cream at the bell; long streaks, a carved band
         m = ctx.part == HORN
@@ -605,9 +686,9 @@ class Hound(Pup):
         c = tx.mix(c, h('#EAD9B4'), tx.smooth(0.4, 0.72, t))
         c = c * (1 + 0.16 * streak)[:, None]
         zig = np.abs(np.modf(gv * 9)[0] - 0.5) * 0.09
-        for a, b in ((0.8, 0.0), (0.86, 0.0)):
-            c = tx.mix(c, h('#5E3B20'), tx.smooth(0.011, 0.005, np.abs(gu - a)) * 0.85 + b)
-        c = tx.mix(c, h('#5E3B20'), tx.smooth(0.011, 0.004, np.abs(gu - 0.81 - zig)) * 0.8)
+        c = tx.mix(c, h('#5E3B20'), tx.smooth(0.011, 0.005, np.abs(gu - 0.7)) * 0.85)
+        c = tx.mix(c, h('#5E3B20'), tx.smooth(0.011, 0.004, np.abs(gu - 0.71 - zig)) * 0.8)
+        c = tx.mix(c, h('#35211A') * (1 + 0.2 * streak)[:, None], tx.smooth(0.845, 0.855, gu) * tx.smooth(0.952, 0.945, gu))  # the dark band at the bell
         c = tx.mix(c, h('#C9A874'), tx.smooth(0.5, 1.0, rnd))
         c = tx.mix(c, h('#1E130D'), tx.smooth(1.15, 1.75, rnd))
         col[m] = (c * (0.15 + 0.85 * shade))[m]
@@ -628,6 +709,7 @@ class Hound(Pup):
         out = super().metal_rough(ctx)
         out[ctx.part == ROPE, 1:] = (0.95, 0)
         out[ctx.part == HORN, 1:] = (0.42, 0)
+        out[ctx.part == CLOTH, 1:] = (0.9, 0)
         out[ctx.part == LEATHER, 1:] = (0.64, 0)
         nd = np.linalg.norm(ctx.P - (self.H + self.v(self.NOSE)), axis=1)
         out[(nd < self.NOSE_R * 1.1) & (ctx.part == 0), 1] = 0.5

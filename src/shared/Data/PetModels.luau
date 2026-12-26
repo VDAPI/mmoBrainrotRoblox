@@ -18,7 +18,7 @@ PetModels.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd", pi
 -- skinned model (tools/pets); until it is imported it wears the fox's (FALLBACK).
 PetModels.MODEL = table.freeze({
 	pet_s1_snowfox = "pet_snowfox",
-	-- the season passes' pets (postac R09, 2026-12-23): their own models; until imported they wear the FALLBACK's
+	-- the season passes' pets (postac R09, 2026-12-23): their own models (FALLBACK until imported)
 	pet_s1_snowpup = "pet_pup_snow",
 	pet_s1_icewolf = "pet_wolf_ice",
 	pet_s2_wolfpup = "pet_pup_wolf",
@@ -29,12 +29,10 @@ PetModels.MODEL = table.freeze({
 } :: { [string]: string })
 
 -- A model name -> the model used while it is not in Assets.Pets.
+-- The passes' wolves and pups have none since the hound carries a harness, a rope and a horn (postac.pet_ogar,
+-- 2026-12-26): without their own model they keep their generated look (Logic/Anatomy), a wolf in its own colours.
 PetModels.FALLBACK = table.freeze({
 	pet_snowfox = "pet_fox",
-	pet_wolf_ice = "pet_hound",
-	pet_wolf_dusk = "pet_hound",
-	pet_pup_snow = "pet_hound",
-	pet_pup_wolf = "pet_hound",
 	pet_nightowl = "pet_owl",
 	pet_drake = "pet_dragon", -- the first dragon, with its own lids and no breath
 	pet_wraith = "pet_wisp", -- the first wisp, with its own lids, its glassy body and its own motion

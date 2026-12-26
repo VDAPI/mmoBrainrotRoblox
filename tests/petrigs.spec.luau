@@ -448,6 +448,59 @@ T.describe("Pets: what the motions do", function()
 		T.expect(m.sit).toBe(1)
 	end)
 
+	-- postac.pet_ogar 2026-12-26: likewise the tracker's hound, whose tail is carried low
+	T.it(
+		"the first hound, while it is still imported, keeps its own motion; the tracker's hound has the new one",
+		function()
+			local k = assert(PetRigs.get("pet_hound")).scale
+			for _, scale in { 1, k } do
+				local new = assert(PetMotion.new(QuadRigFk.load("pet_hound", scale).bones, "pet_hound", 5, scale))
+				local old = assert(PetMotion.new(QuadRigFk.load("pet_hound_first", scale).bones, "pet_hound", 5, scale))
+				T.expect(new.rig).toBe(PetRigs.get("pet_hound"))
+				T.expect(new.rig.style).toBe("hound")
+				T.expect(old.rig.style).toBe("canine")
+			end
+			local m = assert(PetMotion.new(QuadRigFk.load("pet_hound_first", k).bones, "pet_hound", 9, k))
+			run(m, 8, 0, true, function(posed) -- it sits down: no joint of the tail in the ground
+				for i = 2, 5 do
+					local at = assert(PetMotion.jointAt(m, posed, "Tail" .. i))
+					T.expect(at[2] > 0).toBe(true)
+				end
+			end)
+			T.expect(m.sit).toBe(1)
+		end
+	)
+
+	T.it("the hound carries its tail under the player's line of sight (35 degrees) in a run", function()
+		local rig = rigOf("pet_hound")
+		local m = makeMotion("pet_hound", 3)
+		run(m, 2, 16, false)
+		run(m, 1, 16, false, function(posed)
+			local at, tips = joints(rig, posed)
+			local up, back = tips.Tail5[2] - at.Tail1[2], tips.Tail5[3] - at.Tail1[3]
+			T.expect(math.deg(math.atan2(up, back)) < 32).toBe(true)
+		end)
+	end)
+
+	T.it("the hound's hanging ears fly back and out in a run and hang still when it stands", function()
+		local rig = rigOf("pet_hound")
+		local function tip(speed: number): (number, number)
+			local m = makeMotion("pet_hound", 3)
+			local far, out = -math.huge, -math.huge
+			run(m, 2, speed, false)
+			run(m, 1, speed, false, function(posed)
+				local at, tips = joints(rig, posed)
+				far = math.max(far, (tips.EarR[3] - at.EarR[3]) / m.unit)
+				out = math.max(out, (tips.EarR[1] - at.EarR[1]) / m.unit)
+			end)
+			return far, out
+		end
+		local restBack, restOut = tip(0)
+		local back, out = tip(16)
+		T.expect(back - restBack > 0.2).toBe(true)
+		T.expect(out - restOut > 0.1).toBe(true)
+	end)
+
 	T.it("the owls and the dragon beat their wings up and down", function()
 		for model, wing in
 			{ pet_owl = "Wing2R", pet_nightowl = "Wing2R", pet_dragon = "WingA2R", pet_drake = "WingA2R" }

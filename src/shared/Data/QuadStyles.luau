@@ -6011,9 +6011,26 @@ HOUSECAT.actions = {
 	stretch = FelidStyle.actions.stretch,
 }
 
+---------------------------------------------------------------- the pet hound (postac.pet_ogar, 2026-12-26)
+
+-- The canine's motion with the tail carried low: raised in a run it stood in the line of the player's camera, before the
+-- hound's back.
+local HOUND: Style = table.clone(CANINE)
+local function tailed(gait: any, tail: number, sway: number): any
+	local out = table.clone(gait)
+	out.tail, out.tailSway = tail, sway
+	return out
+end
+HOUND.gaits = {
+	walk = tailed(CANINE.gaits.walk, deg(-6), deg(8)),
+	trot = tailed(CANINE.gaits.trot, deg(-14), deg(6)),
+	gallop = tailed(CANINE.gaits.gallop, deg(-28), deg(5)),
+}
+
 local STYLES: { [string]: Style } = {
 	canine = CANINE,
 	wolf = WOLF,
+	hound = HOUND, -- (the pet)
 	housecat = HOUSECAT, -- (`cat` is the rigid monsters' style)
 	bear = BEAR,
 	boar = BOAR,
