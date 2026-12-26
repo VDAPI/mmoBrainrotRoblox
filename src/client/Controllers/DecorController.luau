@@ -67,6 +67,13 @@ type Template = {
 	water: boolean?, -- only near water
 	onWater: boolean?, -- S26: floats on the water surface (lily pads)
 	ceiling: boolean?, -- hangs from the ceiling (caves)
+	patch: Patch?, -- 2026-12-26: a whole patch of parts of other templates round the point (the lands' flowers and reeds)
+}
+type Patch = {
+	of: { string }, -- the templates its parts are drawn from
+	count: number,
+	radius: number,
+	low: number?, -- the parts' tops at most this high where monsters stand (Logic/LowCover), else they keep their height
 }
 
 local function rgb(hex: string): Color3
@@ -882,9 +889,49 @@ local function underKey(key: string): string
 end
 
 -- 2026-12-25 (laki-wyglad): drifts of field flowers on the lands round the city. Where a slow noise is high, half the
--- grass bits become flowers, a few colours to a drift; the number of tries stays, so a chunk grows no more things.
-local DRIFT = { scale = 62, seed = 733, from = 0.62, share = 0.5 }
-local DRIFT_MIXES = { { "flowerY", "flowerW" }, { "flowerP", "flowerW" }, { "flowerB", "flowerW", "flowerB" } }
+-- grass bits become flowers, a few colours to a drift. 2026-12-26 (seen in the game: nothing showed): a chunk has one try
+-- for every 370 square studs, so a drift of single flowers is a flower every 25 studs. Each is a patch now, of heads
+-- without stems (they stand in the grass), and the banks of the lands' water grow whole patches of reeds the same way.
+local DRIFT = { scale = 62, seed = 733, from = 0.62, share = 0.8 }
+local DRIFT_KEYS = { "driftY", "driftP", "driftB" }
+local function driftHead(hex: string): Template
+	return {
+		size = Vector3.one * 0.4,
+		color = rgb(hex),
+		material = Enum.Material.SmoothPlastic,
+		shape = Enum.PartType.Ball,
+		lift = 0.42,
+	}
+end
+T.headY = driftHead("#F2DC7A")
+T.headP = driftHead("#E08ABB")
+T.headB = driftHead("#7FA8EC")
+T.headW = driftHead("#F4F1E6")
+local function drift(of: { string }): Template
+	local template = table.clone(T.headW)
+	template.grows = true
+	template.patch = { of = of, count = 10, radius = 5 }
+	return template
+end
+T.driftY = drift({ "headY", "headY", "headW" })
+T.driftP = drift({ "headP", "headP", "headW" })
+T.driftB = drift({ "headB", "headB", "headW" })
+
+local function reedBlade(hex: string): Template
+	return {
+		size = Vector3.new(0.12, 2.6, 0.3),
+		color = rgb(hex),
+		material = Enum.Material.Grass,
+		shape = Enum.PartType.Wedge,
+		lift = 1.2,
+	}
+end
+T.bladeA = reedBlade("#7A8A4A")
+T.bladeB = reedBlade("#96995A")
+T.reedBank = table.clone(T.bladeA)
+T.reedBank.water = true
+T.reedBank.patch = { of = { "bladeA", "bladeA", "bladeB" }, count = 11, radius = 2.6, low = 0.85 }
+
 local function driftKey(key: string, x: number, z: number, rng: Random): string
 	local template = T[key]
 	if not (template.blades or template.blooms) or template.water then
@@ -894,8 +941,7 @@ local function driftKey(key: string, x: number, z: number, rng: Random): string
 		return key
 	end
 	local hue = math.floor(TerrainLayers.fbm(x, z, 260, DRIFT.seed + 1, 1) * 3 * 0.999) + 1
-	local mix = DRIFT_MIXES[math.clamp(hue, 1, #DRIFT_MIXES)]
-	return mix[rng:NextInteger(1, #mix)]
+	return DRIFT_KEYS[math.clamp(hue, 1, #DRIFT_KEYS)]
 end
 
 -- 2026-12-25: the low look of a template (Logic/LowCover.decor), the key itself when it is low already.
@@ -908,7 +954,7 @@ local function lowKey(key: string): string
 	local template = T[key]
 	local size = template.size
 	local out = key
-	if not template.ceiling and not template.blooms then
+	if not template.ceiling and not template.blooms and not template.patch then
 		local stalk = template.material == Enum.Material.Grass and math.max(size.X, size.Z) < size.Y / 3
 		local low = LowCover.decor(size.Y, template.lift, math.max(size.X, size.Z), template.blades, stalk)
 		if low then
@@ -933,6 +979,7 @@ local function lowKey(key: string): string
 end
 
 local THEME_MAX = 44
+local BANK_TRIES = 1.5
 local THEME_JITTER = 40
 
 -- 2026-12-25: whether the terrain's own grass is cut short (Terrain.GrassLength, set in Studio; scripts only read it)
@@ -1182,9 +1229,14 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 		State.Get({ "account", "settings", "quality" }),
 		if themed or engine then THEME_MAX else biome.count
 	)
-	for _ = 1, tries do
+	-- 2026-12-26: more tries for the lands' banks alone (a brook is 2 % of the ground, so the others hardly meet one)
+	local banks = if map.biome == "grass" then math.floor(tries * BANK_TRIES) else 0
+	for i = 1, tries + banks do
 		local x = cx * size + rng:NextNumber() * size
 		local z = cz * size + rng:NextNumber() * size
+		if i > tries and not (areas and landAt(map, x, z) and shore(map, areas, x, z)) then
+			continue
+		end
 		local mix = biome.mix
 		if themed then
 			local theme = THEMES[themeAt(map, areas, x, z, rng) or ""]
@@ -1224,7 +1276,7 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 		local land, lx, lz = landAt(map, x, z)
 		local low = if land then LowCover.at(land.land.id, lx, lz) else LowCover.at(map.id, x, z)
 		if land and map.biome == "grass" then
-			key = driftKey(key, lx, lz, rng)
+			key = if areas and shore(map, areas, x, z) then "reedBank" else driftKey(key, lx, lz, rng)
 		end
 		if low then
 			key = lowKey(key)
@@ -1289,6 +1341,29 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 			position = up.Position
 		end
 		local yaw = rng:NextNumber() * math.pi * 2
+		local patch = template.patch
+		if patch then
+			-- the parts follow the slope under the point; each turned and leaning its own way
+			local normal = hit.Normal
+			for _ = 1, patch.count do
+				local a = rng:NextNumber() * math.pi * 2
+				local d = math.sqrt(rng:NextNumber()) * patch.radius
+				local dx, dz = math.cos(a) * d, math.sin(a) * d
+				local dy = -(normal.X * dx + normal.Z * dz) / math.max(normal.Y, 0.5)
+				local of = patch.of[rng:NextInteger(1, #patch.of)]
+				local part = acquire(of)
+				local lift = T[of].lift - rng:NextNumber() * T[of].lift * 0.4
+				if low and patch.low then
+					lift = math.min(lift, patch.low - T[of].size.Y / 2)
+				end
+				part.CFrame = CFrame.new(position + Vector3.new(dx, dy + lift, dz))
+					* CFrame.Angles(0, rng:NextNumber() * math.pi * 2, 0)
+					* CFrame.Angles(-rng:NextNumber() * 0.2, 0, 0)
+				part.Parent = folder
+				table.insert(parts, part)
+			end
+			continue
+		end
 		local blades = template.blades
 		if blades then
 			-- each blade leans outward from the root; the pooled parts keep their size, a lower one stands deeper
