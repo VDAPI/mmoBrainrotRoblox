@@ -18974,3 +18974,5 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-26: potwory z daleka (Bór po nocnym oglądaniu)
 - `MonsterViewController`, `AnimationController`, `Config.MonsterLook`: prawdziwe modele potworów widać tak daleko, jak żyją; `tools/diag/ground_kinds.luau` liczy żywe potwory na łowisko i gatunek.
+## Tarcza i łuk od przodu (2026-12-26)
+- `Data/CharacterLife.SHIELD`, `Data/WeaponLooks.REST_POSES.bow`, `AnimationController` (druga ręka nie puszcza tarczy przy `/weaponpreview`). Sprawdzone na bryłach, bez Studio.

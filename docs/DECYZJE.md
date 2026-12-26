@@ -9292,3 +9292,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-26 (kwiaty i trzciny na Łąkach, po obejrzeniu w grze): `DecorController` ma jedną próbę na 370 studów kwadratowych, więc pojedyncze kwiaty i trzciny ginęły. Na ziemiach krain jedna próba stawia teraz całą kępę
   (`patch`: 10 główek w promieniu 5, 11 źdźbeł w 2,6), a brzegi wody mają własne dodatkowe próby. Przy potworach trzciny mają najwyżej 0,85 studa.
 - 2026-12-26 (posągi Lodowej Warowni): kamienni rycerze są z ciemnego kamienia z jasnymi krawędziami; jasnoszary na śniegu wypalał się w grze do bieli.
+- Tarcza w postawie bojowej trzymana pod brodą (`CharacterLife.SHIELD`), łuk w spoczynku obrócony na zewnątrz, więc widać go też od przodu. Kobieta i mężczyzna mają te same długości rąk, więc te same pozy.
