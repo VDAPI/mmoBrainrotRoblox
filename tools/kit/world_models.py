@@ -2487,7 +2487,7 @@ def mudwall_boxes(a, b, h, gaps):
 
 def oasis_collision(objs, spec):
     """v02: the art lists itself what is solid (martwa-oaza/build_v02.py SOLIDS: the colossus on its plinth with the jar, the
-    first two dishes, the dens' banks and mouths, the twin's head and hand, the beast, the palms, the gate's stelae, the
+    first dish, the dens' banks and mouths, the twin's head and hand, the beast, the palms, the gate's stelae, the
     carts, the well, the stones); the caravan rest's mud-brick walls (the gaps are its ways in) as before."""
     out = art_scene_solids(spec['art_build'])
     out += mudwall_boxes((62.0, -46.0), (62.0, -6.0), 4.0, (6, 7))

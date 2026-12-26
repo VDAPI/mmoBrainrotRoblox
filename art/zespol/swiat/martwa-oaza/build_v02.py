@@ -74,10 +74,10 @@ def scyl(x, y, r, z0, z1):
 
 
 # ---------------------------------------------------------------- lofts
-def shell(rings, mat, cap0=True, cap1=True, skip=None, bent=False):
+def shell(rings, mat, cap0=True, cap1=True, skip=None, bent=False, inside=False):
     """A skin through point loops of equal length, its faces outwards. `mat`: a key or f(i ring, j column) -> key; `skip`
     f(i, j): faces left out; `bent`: a bar turned nearly right round (its
-    first step tells its way). The caps take the first and the last ring's key."""
+    first step tells its way); `inside`: a hollow's wall, seen from within. The caps take the first and the last ring's key."""
     b = bmesh.new()
     n = len(rings[0])
     vs = [[b.verts.new(Vector(p)) for p in r] for r in rings]
@@ -101,6 +101,7 @@ def shell(rings, mat, cap0=True, cap1=True, skip=None, bent=False):
         turn = False
     else:
         turn = area.dot(axis) < 0
+    turn = turn != inside
     for f, m in tag.items():
         if m is None:
             continue
@@ -208,7 +209,7 @@ def jar(c, s=1.0, rot=(0, 0, 0), m='dzban', broken=False, seed=0):
         edge = [p + up * rr.uniform(-0.25, 0.5) for p in ring[1]]
         shell([ring[0], ring[1], edge], m, True, False)
         shell([edge, [p + (M @ Vector((0, 0, s * 0.5)) - p) * 0.12 for p in edge], [p + (M @ Vector((0, 0, s * 0.3)) - p) * 0.35 for p in ring[1]]],
-              'dzban_c' if other != m else 'pias_c', False, True)
+              'dzban_c' if other != m else 'pias_c', False, True, inside=True)
         return
     shell(ring, lambda i, j: other if i == 3 else m, True, False)
     hull('dzban_c' if other != m else 'pias_c', [M @ Vector((p[0], p[1], 2.5 * s)) for p in [(0.47 * s * math.cos(a), 0.47 * s * math.sin(a)) for a in (2 * math.pi * (i + 0.5) / n for i in range(n))]] +
@@ -360,7 +361,7 @@ def great_jar():
         return {3: 'kafel', 7: 'pias_c'}.get(i, 'pias_j' if i >= 8 else ('pias2' if (i + j // 4) % 2 else 'pias'))
     shell(rings, key, True, False)
     # the lip's thickness and the dry throat
-    inner = [jar_pt(14.3 + lip[k], 2.45, t) for k, t in enumerate(T)]
+    inner = [jar_pt(14.46 + lip[k], 2.45, t) for k, t in enumerate(T)]
     throat = [jar_pt(11.4, 1.6, t) for t in T]
     shell([rings[-1], inner], 'pias_j', False, False)
     b = [[Vector(p) for p in inner], [Vector(p) for p in throat]]
@@ -522,10 +523,10 @@ def figure():
     with place((0.2, -0.9, 37.4), rx=0.2, rz=0.06):
         hood(True)
     # her left arm: the wide sleeve, the hand under the jar's belly
-    tube('pias', [(7.0, 0.2, 32.0), (9.8, -1.6, 27.6), (9.0, -5.6, 24.4), (6.4, -8.6, 23.4)], [2.9, 3.1, 3.0, 2.3], 9)
+    tube('pias', [(7.0, 0.2, 32.0), (9.8, -1.6, 27.6), (9.0, -5.6, 24.4), (6.4, -8.6, 23.4)], [2.5, 2.65, 2.6, 2.1], 9)
     hull('pias2', [(9.8, -3.0, 24.6), (8.4, -7.6, 23.2), (7.4, -3.2, 24.6), (6.4, -7.6, 23.2), (9.4, -3.6, 17.2), (8.4, -5.4, 16.6),
                    (8.0, -3.4, 17.0)])
-    tube('pias_j', [(6.7, -8.3, 23.5), (6.2, -8.9, 23.3)], [2.5, 2.4], 9)
+    tube('pias_j', [(6.7, -8.3, 23.5), (6.2, -8.9, 23.3)], [2.3, 2.2], 9)
     c = jar_pt(5.4, 0, 0)
     tube('pias_j', [(6.4, -8.7, 23.4), (4.4, -10.2, 21.4), (2.2, -11.0, 20.4)], [1.6, 1.5, 1.4], 7, 0.7)
     great_jar()
@@ -537,8 +538,8 @@ def figure():
         path = [jar_pt(s, 5.35, low + a) for a in (0.25, -0.2, -0.65, -1.0 + 0.08 * abs(k - 1.5))]
         tube('pias_j', path, [0.66, 0.64, 0.58, 0.42], 5)
     # her right arm: broken off at the elbow, raw stone and its iron pins in the break
-    tube('pias', [(-7.0, 0.2, 32.0), (-9.6, -1.2, 28.2), (-9.9, -2.8, 25.8)], [2.9, 3.05, 2.9], 9)
-    hull('pias_c', [(-9.9 + 2.5 * math.cos(a) * k_, -2.9 + 2.3 * math.sin(a) * k_, 25.9 - 1.1 * (1 - k_) * 3 - rr.uniform(0.0, 0.9))
+    tube('pias', [(-7.0, 0.2, 32.0), (-9.6, -1.2, 28.2), (-9.9, -2.8, 25.8)], [2.5, 2.65, 2.55], 9)
+    hull('pias_c', [(-9.9 + 2.25 * math.cos(a) * k_, -2.9 + 2.05 * math.sin(a) * k_, 25.9 - 1.1 * (1 - k_) * 3 - rr.uniform(0.0, 0.9))
                     for a in [i * 0.785 for i in range(8)] for k_ in (1.0, 0.5)])
     beam('metal', (-9.4, -3.0, 25.6), (-9.2, -3.4, 23.0), 0.28)
     beam('metal', (-10.6, -2.6, 25.6), (-10.9, -2.8, 23.6), 0.28)
@@ -595,10 +596,7 @@ def terraces():
             hull('bloto3' if q % 2 else 'wapien2', [(cx + w * math.cos(b + 0.3 * q), cy + w * math.sin(b + 0.3 * q), z + dz + (0.12 if b < 1 and dz > 0 else 0))
                                                     for b in (0, 1.3, 2.6, 3.9, 5.2) for dz in (-0.12, 0.05)])
         if seed == 1:
-            scyl(x, y, 4.4, -0.8, z)
-        elif seed == 2:
-            px, py = along(18.0, -1.2)
-            scyl(px, py, 2.9, -0.8, z)
+            scyl(-14.9, 24.4, 3.8, -0.8, z)  # its outer part: nothing solid may stand over the cut basin (worldmodels spec)
     # the petrified fall: a cluster of flutes rising from the first dish, broken off
     rr = random.Random(5)
     for k, (dt, ds, h, r) in enumerate(((1.9, 0.0, 8.6, 1.25), (1.2, 1.3, 6.6, 1.0), (2.8, -1.0, 6.0, 0.95), (2.9, 1.0, 4.4, 0.85), (1.0, -1.4, 4.8, 0.9),
@@ -608,8 +606,7 @@ def terraces():
              [r * 1.6, r * 1.1, r * 0.9, r * 0.75], 7)
         hull('wapien_c', [(x + r * 0.7 * math.cos(a), y + r * 0.7 * math.sin(a), 1.75 + h + rr.uniform(0, 0.7)) for a in [i * 1.05 for i in range(6)]] +
              [(x + r * 0.7 * math.cos(a), y + r * 0.7 * math.sin(a), 1.7 + h) for a in [i * 1.05 for i in range(6)]])
-    x, y = along(17.6, 0)
-    scyl(x, y, 2.0, 1.0, 8.0)
+    scyl(-13.3, 22.7, 1.7, 1.0, 8.0)
     # splashes of lime on the plinth's face under the jar
     with place((SX, SY, 0), rz=SA):
         for k, (px, w, h) in enumerate(((-2.0, 1.3, 2.6), (0.2, 2.0, 3.0), (2.5, 1.2, 2.2))):
@@ -643,7 +640,7 @@ def bone_yard(x, y, r, n, seed, big=1.0):
     for k in range(n):
         a, d = rr.uniform(0, 6.28), r * math.sqrt(rr.random())
         px, py = x + d * math.cos(a), y + d * math.sin(a)
-        bone(px, py, rr.uniform(1.2, 2.4) * big, rr.uniform(0, 3.1), big, 0.2 + (0.25 if d < r * 0.4 else 0), rr.uniform(-0.12, 0.12),
+        bone(px, py, rr.uniform(1.2, 2.4) * big, rr.uniform(0, 3.1), big, 0.2 + (0.1 if d < r * 0.4 else 0), rr.uniform(-0.12, 0.12),
              'kosc' if k % 3 else 'kosc2')
 
 
@@ -686,15 +683,20 @@ def den(x, y, rz, W, H, back, seed, blocks=True):
                 p = (w + 0.4 + k * 0.42, -0.98 - 0.045 * k, H * 0.66 - k * 0.1)
                 hull('rysa', [(p[0] + dx, p[1] + dy, z) for dx, z in ((-0.13, p[2]), (0.13, p[2] - 0.1), (0.05, p[2] - 1.0), (0.12, p[2] - 1.9)) for dy in (0.1, -0.04)])
         else:
-            m = 9
-            for k in range(m):                                # the mouth's stones, small at the foot, the great one over it
-                a = math.pi * (0.02 + 0.96 * k / (m - 1))
-                r = 0.75 + 0.5 * math.sin(a)
-                rock('pias_c' if k % 3 else 'bazalt2', (-math.cos(a) * (w + 0.45), front - 0.45 - 0.35 * math.sin(a), 0.15 + math.sin(a) ** 0.75 * (H + 0.35)), (r * 1.15, r * 1.25, r), seed * 20 + k, 9)
+            # the bank runs out either side of the mouth, a brow of earth over it
+            for sx in (-1, 1):
+                hull('kopiec', [(sx * (w + dx), y_, z) for dx, y_, z in ((0.35, front + 0.4, -0.5), (0.3, -0.4, -0.5), (0.5, 0.2, H * 0.5), (0.45, front + 0.3, H * 0.98), (1.6, -1.8, -0.5), (1.9, -0.4, H * 0.45),
+                                                                          (back * 0.55, -1.2, -0.5), (back * 0.95, 0.9, -0.5), (back * 0.95, front + 1.5, -0.5), (back * 0.5, front + 0.6, H * 0.85),
+                                                                          (back * 0.55, 0.6, H * 0.38))])
+            hull('kopiec2', [(px, y_, z) for px, y_, z in ((-w - 0.8, front + 0.5, H * 0.9), (w + 0.8, front + 0.5, H * 0.9), (-w * 0.9, 0.9, H * 1.02), (w * 0.9, 0.7, H * 1.0), (0, 0.4, H * 1.14),
+                                                          (-w * 0.8, front + 0.6, H + 1.35), (w * 0.8, front + 0.6, H + 1.3), (-w * 0.5, 1.4, H + 1.0), (w * 0.4, 1.3, H + 1.1))])
+            for k, (px, py_, pz, r) in enumerate(((-w - 0.5, -0.5, 0.5, 1.15), (-w - 0.35, 0.2, H * 0.56, 0.95), (-w * 0.62, 0.5, H * 0.98, 1.1), (w * 0.3, 0.35, H * 1.12, 1.3), (w * 0.95, 0.4, H * 0.84, 0.95),
+                                                  (w + 0.5, -0.3, H * 0.3, 1.2), (w + 1.7, -1.5, 0.2, 0.8))):
+                rock('pias_c' if k % 3 else 'bazalt', (px, py_, pz), (r * 1.1, r * 1.0, r), seed * 20 + k, 10)
             for k, (px, ln) in enumerate(((-w * 0.55, 1.7), (-0.1, 1.2), (w * 0.5, 2.0))):      # roots hanging in it
                 tube('kora', [(px, front - 0.9, H + 0.5), (px + 0.2, front - 1.0, H - ln * 0.5), (px - 0.1, front - 0.8, H - ln)], [0.17, 0.13, 0.03], 4)
         # the trodden earth before it, the watchers
-        hull('kopiec2', [(px, py, pz) for px, py, z in ((-w, front, 0.3), (w, front, 0.3), (-w - 0.5, 0.2, 0.24), (w + 0.5, 0, 0.24), (-w * 0.8, -2.4, 0.06), (0.0, -3.4, 0.05), (w * 0.8, -2.7, 0.06))
+        hull('kopiec2', [(px, py, pz) for px, py, z in ((-w, front, 0.3), (w, front, 0.3), (-w - 0.5, 0.2, 0.16), (w + 0.5, 0, 0.16), (-w * 0.8, -2.4, 0.1), (0.0, -3.4, 0.09), (w * 0.8, -2.7, 0.1))
                          for pz in (z, -0.35)])
         eyes(-W * 0.14, front - 0.2, H * 0.42, 0.27, 0.84)
         eyes(W * 0.24, front - 0.2, H * 0.27, 0.22, 0.68)
@@ -784,14 +786,14 @@ def pack():
     den(-46.0, -45.5, 2.35, 4.6, 3.6, 4.6, 23, False)
     den(31.5, 44.5, -1.75, 5.0, 4.0, 5.0, 24, False)
     G = 'kosci'
-    bone_yard(-33.5, 13.5, 4.8, 10, 31, 1.35)
+    bone_yard(-33.5, 13.5, 4.8, 8, 31, 1.35)
     skull((-29.6, 15.6, 0), 1.3, 0.7, True, 41, tilt=0.14)
     rib(-39.4, 13.6, 2.6, 1.0)
     rib(-40.6, 14.8, 2.9, 1.2)
-    bone_yard(-50.5, 3.0, 3.2, 7, 32, 1.1)
-    bone_yard(-42.0, -41.0, 2.6, 5, 33, 1.0)
-    bone_yard(26.0, 44.0, 2.4, 5, 34, 1.0)
-    bone_yard(5.5, 57.5, 2.6, 5, 35, 1.2)
+    bone_yard(-50.5, 3.0, 3.2, 5, 32, 1.1)
+    bone_yard(-42.0, -41.0, 2.6, 4, 33, 1.0)
+    bone_yard(26.0, 44.0, 2.4, 4, 34, 1.0)
+    bone_yard(5.5, 57.5, 2.6, 4, 35, 1.2)
     skull((-52.6, -2.0, 0), 1.0, 1.9, False, 42, tilt=0.14)
 
 
@@ -817,7 +819,7 @@ def beast():
                 R_ = [0.34, 0.33, 0.29, 0.24, 0.14]
                 tube('kosc' if i % 2 else 'kosc2', P[:3] if cut_ else P, R_[:3] if cut_ else R_, 5, 0.75)
         skull((pts[-1].x + 2.4, pts[-1].y + 0.3, 0.0), 2.1, 1.45, True, 1, tilt=0.12)
-        for x, y, L, rz in ((-5, -5.4, 3.6, 0.5), (2.5, 5.8, 3.4, 1.4), (-9, 4.6, 3.0, 2.3), (6.5, -5.6, 3.2, 0.9)):
+        for x, y, L, rz in ((-5, -5.4, 3.6, 0.5), (2.5, 5.8, 3.4, 1.4), (-9, 4.6, 3.0, 2.3)):
             bone(x, y, L, rz, 2.0, 0.2)
         sbox(-11.5, 9.5, -1.0, 1.4, -0.5, 2.4)
         sbox(-8.0, 3.4, -3.2, 3.6, -0.5, 1.6)
@@ -854,8 +856,8 @@ def crown(top, rr, kind, droop_ground=False):
         shell(rings, m)
     if droop_ground:
         return
-    for k in range(5):                                       # the dead skirt down the trunk
-        a = 1.257 * k + rr.uniform(-0.2, 0.2)
+    for k in range(4):                                       # the dead skirt down the trunk
+        a = 1.571 * k + rr.uniform(-0.2, 0.2)
         d = Vector((math.cos(a), math.sin(a), 0))
         s_ = Vector((-d.y, d.x, 0))
         L = rr.uniform(3.2, 5.0)
@@ -899,13 +901,11 @@ def palms():
     with place((-24.5, -7.0, 0), rz=2.75):
         sbox(-0.6, 12.0, -0.9, 0.9, -0.5, 1.5)
     stump(-40.0, 3.0, 2.2, 401, glow=True)
-    stump(29.5, 27.0, 1.6, 402)
     stump(24.0, -13.5, 2.0, 403)
     scyl(-40.0, 3.0, 1.1, -0.5, 1.9)
-    scyl(29.5, 27.0, 1.1, -0.5, 1.4)
     scyl(24.0, -13.5, 1.1, -0.5, 1.7)
     rr = random.Random(6)
-    for k, (x, y) in enumerate(((-30, -14), (-21, -46), (41, 8), (-60, -8), (45, 30))):
+    for k, (x, y) in enumerate(((-30, -14), (-21, -46), (41, 8), (45, 30))):
         thorn_bush((x, y, dune(x, y)), rr.uniform(0.8, 1.2), 500 + k)
 
 
@@ -979,7 +979,8 @@ def way():
             for k, z in enumerate(zs[:-1]):
                 f0, f1 = 1 - 0.022 * (z - 2.5), 1 - 0.022 * (zs[k + 1] - 2.5)
                 hull('pias' if k % 2 else 'pias2', [(px * f, py * f, zz) for px, py, _ in low for f, zz in ((f0, z + 0.06), (f1, zs[k + 1] - 0.06))])
-                hull('rysa', [(px * f0 * 0.96, py * f0 * 0.96, zz) for px, py, _ in low for zz in (z - 0.1, z + 0.1)])
+                if k:
+                    hull('rysa', [(px * f0 * 0.96, py * f0 * 0.96, zz) for px, py, _ in low for zz in (z - 0.1, z + 0.1)])
             if not whole:
                 hull('pias', [(px * 0.92, py * 0.92, 5.9) for px, py, _ in low] + [(-1.75, -1.3, 8.4), (-1.75, 1.3, 7.8), (0.2, -1.3, 7.2), (0.6, 1.3, 6.4)])
             # the band of teal and the carved stream running down to a bowl
