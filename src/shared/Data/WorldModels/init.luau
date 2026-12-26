@@ -1994,11 +1994,8 @@ table.insert(PLACEMENTS, {
 	rot = 160,
 	-- on the plateau's flat (Data/Lands/oldwood)
 	ground = { samples = { { 0, 0 }, { 0, -30 }, { -30, 0 }, { 30, 0 }, { 0, 30 } }, sink = 0 },
-	-- the bank under the troll's cairn, and the boulder's foot at the gate
-	pads = {
-		{ x = 28.5, y = 36.5, rIn = 6, rOut = 11, h = 2.4, material = "Ground" },
-		{ x = -16.5, y = -43.3, rIn = 4, rOut = 8, h = 1.8, material = "Ground" },
-	},
+	-- (2026-12-26, v02: the earth is the terrain itself, Geo.relief: the banks at the walls' feet, the roost's floor)
+	pads = {},
 	clear = 88,
 	persistent = false,
 	sites = { "batCliffs" },

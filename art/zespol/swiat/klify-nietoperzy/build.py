@@ -1,18 +1,23 @@
-"""Klify Nietoperzy v01 (swiat.klify-nietoperzy): the Bat Cliffs on Krwawe Klify, Mroczny Bor (lvl 40-45).
+"""Klify Nietoperzy v02 (swiat.klify-nietoperzy): the Bat Cliffs of Krwawe Urwiska, Mroczny Bor (lvl 40-45).
 
-A ring of towering iron-red and slate rock spires (17-72 studs, the tallest silhouette of the forest) round a broad
-flat bowl where bat groups swoop. The way in runs from the road under a great natural stone arch. Tilted strata bands
-run through every spire at one height. The faces are pierced by roost hollows with a faint cold glow, pale guano
-streaks under them; overhangs carry stalactites and a few sleeping bats clinging to the rock itself. On the east side
-a switchback ledge (three legs, 7 studs wide) climbs to a lookout 27 studs over the bowl. Dead twisted trees root in
-the cracks, violet fungus glows on the walls, thin mist lies at the foot, a marsh witch keeps a small nook.
-The red is rust-coloured rock only: no blood, no red pools or drips, no fresh remains; nothing hangs on ropes.
+A ring of tall bedded rock towers (17-73 studs) round a broad bowl. The way in runs under a great natural arch; a worn
+trail leads through the bowl to the GREAT ROOST, a cave 24 wide and 21 high under the tallest towers and their high
+window: bats hang from its roof in clusters, faint eyes in the dark, guano on its floor. Before its mouth the Elite's
+place: a floor stained pale, ringed at the back by broken stalagmites and two leaning stone fangs. On the west side the
+marsh witch's perch: a rock shelf with steps, her hide canopy, cauldron, herbs and jars (the one warm light). On the east
+side the switchback ledge (three legs, 7 wide) climbs to the lookout 27 studs over the bowl.
+
+v02 (2026-12-26, after the critics): the rock is no longer turned drums: one solid (a distance field, ../rzezba.py) cut by
+tilted beds of unequal thickness, hard ones standing out, soft ones eaten back, split into blocks by upright joints; real
+ledges, overhangs, slots; the blue-lit hollows are gone; the floor has a trail, puddles, banks and fallen stalactites,
+all of them outside the free circles (CIRCLES).
 
 Units: 1 Blender unit = 1 stud. Origin = the middle of the bowl at floor level. The way in comes from -Y (game +Z).
 Blender Z up, the GLB is Y up. One object per element group (klify_<group>), each with its own material slots, object
-origin = bottom centre; the 1-stud marker cube `world_bat_cliffs_01__ref` sits at the scene origin.
+origin = bottom centre; the 1-stud marker cube `world_bat_cliffs_01__ref` sits at the scene origin. The red is rust
+coloured rock only: no blood; nothing hangs on ropes but the witch's herbs.
 
-    /tmp/bpyenv/bin/python build.py --ver v01 [--no-render] [--samples 24] [--shots 1234] [--res 100]
+    /tmp/bpyenv/bin/python build.py --ver v02 [--no-render] [--samples 24] [--shots 1234] [--res 100]
 """
 import math
 import os
@@ -21,8 +26,10 @@ import sys
 
 import bpy  # noqa: E402
 import bmesh
+import numpy as np
 from mathutils import Euler, Matrix, Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.geometry import delaunay_2d_cdt
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 
@@ -32,39 +39,48 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..'))
+import rzezba as rz  # noqa: E402
+
 OUT = arg('--out', HERE)
-VER = arg('--ver', 'v01')
+VER = arg('--ver', 'v02')
 SAMPLES = int(arg('--samples', '24'))
+STEP = float(arg('--grid', '0.8'))
 RENDER = '--no-render' not in argv
 REF = 'world_bat_cliffs_01'
 
 PAL = {
-    # rust-red iron rock (matte, brown-leaning) and slate strata
-    'rdza': '#6C433B', 'rdza2': '#5B3A35', 'rdza3': '#7A5148', 'rdza_c': '#46302F',
-    'lupek': '#5C6168', 'lupek2': '#4A4F57', 'lupek3': '#6E7076', 'polka': '#7C6A62',
-    # roost hollows: dark throat, faint cold glow at the back
-    'gardziel': '#2A2A33', 'dziupla': '#33506A', 'chlod': '#6FA6CC', 'guano': '#C2BCAC', 'guano2': '#A8A294',
+    # rust-red iron rock (matte, brown-leaning) and slate beds
+    'rdza': '#6C433B', 'rdza2': '#5B3A35', 'rdza3': '#7E5549', 'rdza_c': '#3C2A2A',
+    'lupek': '#5C6168', 'lupek2': '#454A53', 'polka': '#85736A', 'gardziel': '#211F27',
+    'guano': '#C2BCAC', 'guano2': '#A39C8A',
     # floor
-    'ziemia': '#5A4E4C', 'ziemia2': '#665753', 'ziemia3': '#4E4648', 'sciezka': '#7D6B61', 'sciezka2': '#8A776B',
-    # dead trees, bats, fungus, mist
-    'kora': '#4A413E', 'kora2': '#5E5350', 'nietoperz': '#2B2530', 'skrzydlo': '#3D3442',
-    'grzyb': '#8E3CF5', 'grzyb2': '#6A2CC8', 'trzon': '#8E86A0', 'mgla': '#AEB9CC',
-    # small things
-    'kosc': '#D6CFBE', 'kosc2': '#BEB5A0', 'metal': '#26262B', 'ogien': '#FFB35C', 'glina': '#6A5A58', 'glina2': '#4C5260',
-    'ziolo': '#4F5E45', 'swieca': '#CFC7B6', 'wegiel': '#2A2628',
+    'ziemia': '#574A47', 'ziemia2': '#665753', 'ziemia3': '#473E40', 'sciezka': '#83705F', 'sciezka2': '#917D69', 'woda': '#26343F',
+    # dead trees, bats, fungus
+    'kora': '#4A413E', 'kora2': '#5E5350', 'nietoperz': '#2B2530', 'skrzydlo': '#4A3D50', 'oko': '#D9A04A',
+    'grzyb': '#8E3CF5', 'grzyb2': '#6A2CC8', 'trzon': '#8E86A0',
+    # the witch's and other small things
+    'kosc': '#D6CFBE', 'kosc2': '#A89F8B', 'metal': '#26262B', 'ogien': '#FFB35C', 'glina': '#6A5A58', 'glina2': '#4C5260',
+    'ziolo': '#4F6A45', 'ziolo2': '#7A7440', 'swieca': '#CFC7B6', 'wegiel': '#2A2628', 'skora': '#6E5A44', 'skora2': '#574536',
+    'drewno': '#5A4636', 'drewno2': '#47382C', 'wywar': '#79C25A', 'plotno': '#6A5F78',
 }
-EMIT = {'chlod': 0.42, 'dziupla': 0.08, 'grzyb': 0.95, 'grzyb2': 0.6, 'ogien': 4.0}
-ALPHA = {'mgla': 0.13}
-ROUGH = {'metal': 0.5}
+EMIT = {'oko': 0.8, 'grzyb': 0.95, 'grzyb2': 0.6, 'ogien': 4.0, 'wywar': 1.6}
+ALPHA = {}
+ROUGH = {'metal': 0.5, 'woda': 0.12}
 METAL = {'metal': 0.5}
 CTX = {'c_ground': '#4C4543', 'c_ground2': '#433F3F', 'c_road': '#6E6058', 'c_pine': '#24442F', 'c_pine2': '#203C2A',
        'c_pine3': '#2B4C35', 'c_trunk': '#3A302B', 'c_far': '#3A3E58', 'c_far2': '#2E3350', 'c_red': '#6A4238',
        'c_man': '#3C5478', 'c_man2': '#C8A88C', 'c_bat': '#1C1822', 'c_moon': '#DDE6F4'}
-EMIT.update({'c_moon': 1.6})
 ALLPAL = dict(PAL, **CTX)
 
-R = random.Random(20261222)
 LIGHTS = []
+# the circles kept free of everything one could bump into (x, y, r): the plaza, the Elite's place, the bowl's largest
+CIRCLES = [(2.0, -24.4, 23.6), (5.0, 13.5, 17.8), (3.6, -7.3, 27.8)]
+
+
+def free(x, y, r=0.0):
+    """whether a thing of radius r at (x, y) stays out of the circles and the way in"""
+    return all(math.hypot(x - a, y - b) > c + r for a, b, c in CIRCLES) and not (abs(x) < 14 + r and y < -20)
 
 
 def lin(h):
@@ -250,394 +266,363 @@ def lantern(c, s=1.0):
     LIGHTS.append(((x, y, z + 0.2), 420, (1.0, 0.66, 0.34)))
 
 
-# ---------------------------------------------------------------- lofted rock: strata, roost hollows, guano
-WALL = []        # triangles of the rock, for ray casts (tree roots, fungus, overhangs sit on the real face)
-HOLLOWS = []
-
-
-def tri(m, a, b, c, wall=False):
-    BMg = BM.setdefault(G, {}).setdefault(m, bmesh.new())
+# ---------------------------------------------------------------- the rock: one solid of tilted beds and upright joints
+def tri(m, a, b, c):
+    b_ = BM.setdefault(G, {}).setdefault(m, bmesh.new())
     try:
-        BMg.faces.new([BMg.verts.new(p) for p in (a, b, c)])
+        b_.faces.new([b_.verts.new(p) for p in (a, b, c)])
     except ValueError:
-        return
-    if wall:
-        WALL.append((Vector(a), Vector(b), Vector(c)))
+        pass
 
 
-# two kinds of rock share one tilted set of layers: iron rock with thin slate seams, slate with iron seams
-STRATA_R = [(-9, 'lupek2'), (5.0, 'rdza_c'), (9.5, 'rdza2'), (18.0, 'rdza'), (27.5, 'lupek'), (30.0, 'rdza2'), (38.0, 'rdza'),
-            (48.0, 'rdza3'), (54.0, 'lupek2'), (57.0, 'rdza'), (64.0, 'rdza3')]
-STRATA_S = [(-9, 'lupek2'), (9.5, 'lupek'), (18.0, 'rdza_c'), (20.5, 'lupek2'), (30.0, 'lupek'), (38.0, 'rdza2'), (42.0, 'lupek'),
-            (50.0, 'lupek3')]
+DIP = (0.17, -0.08)     # how much a bed climbs per stud of x and y
+RB = random.Random(4)
+# beds from below: (bottom in bed heights, how far it stands out, family)
+BEDS = []
+_z = -24.0
+while _z < 100:
+    soft = len(BEDS) % 2 == 1
+    th = RB.uniform(1.2, 2.4) if soft else RB.choice((3.4, 5.2, 7.5, 10.0, 12.5))
+    fam = 'lupek' if _z < 3 or 27 < _z < 33 or 58 < _z < 62 else ('rdza', 'rdza2', 'rdza', 'rdza3')[len(BEDS) // 2 % 4]
+    BEDS.append((_z, RB.uniform(-1.5, -0.8) if soft else RB.uniform(-0.1, 0.9), 'soft' if soft else fam))
+    _z += th
+BED_Z = np.array([b[0] for b in BEDS])
+BED_OUT = np.array([b[1] for b in BEDS])
+RN = np.random.RandomState(7)
+CELL = 7.2
+SEEDS = RN.uniform(0.12, 0.88, (40, 40, 2))      # one joint block's middle per cell of CELL studs
+HASH = RN.uniform(-1, 1, (4096,))
 
 
-def rockmat(p, rr):
-    """The layers run at one height (and one tilt) through every spire, so the whole cliff reads as one rock."""
-    z = p.z + 0.09 * p.x - 0.06 * p.y + rr.uniform(-1.3, 1.3)
-    m = 'lupek2'
-    for z0, name in (STRATA_S if SLATE else STRATA_R):
-        if z >= z0:
-            m = name
-    if rr.random() < 0.16:
-        m = {'rdza': 'rdza2', 'rdza2': 'rdza_c', 'rdza3': 'rdza', 'lupek': 'lupek3', 'lupek2': 'lupek', 'rdza_c': 'rdza2'}.get(m, m)
-    return m
+def bed_height(x, y, z):
+    return z - DIP[0] * x - DIP[1] * y + 0.7 * np.sin(x * 0.09 + 1.0) + 0.6 * np.sin(y * 0.11 + 0.4)
 
 
-SLATE = False
+def beds_at(x, y, z):
+    return np.clip(np.searchsorted(BED_Z, bed_height(x, y, z)) - 1, 0, len(BEDS) - 2)
 
 
-def bil(q, u, v):
-    a, b, c, d = q
-    return a * (1 - u) * (1 - v) + b * u * (1 - v) + c * u * v + d * (1 - u) * v
+def blocks_at(x, y):
+    """the number of the joint block a plan point lies in, and how far it is to the joint"""
+    i0, j0 = np.floor((x + 128) / CELL).astype(int), np.floor((y + 128) / CELL).astype(int)
+    best = np.full(x.shape, 1e9)
+    second = np.full(x.shape, 1e9)
+    num = np.zeros(x.shape, int)
+    for di in (-1, 0, 1):
+        for dj in (-1, 0, 1):
+            i, j = np.clip(i0 + di, 0, 39), np.clip(j0 + dj, 0, 39)
+            s = SEEDS[i, j]
+            d = np.hypot(x + 128 - (i + s[..., 0]) * CELL, y + 128 - (j + s[..., 1]) * CELL)
+            near = d < best
+            second = np.where(near, best, np.minimum(second, d))
+            num = np.where(near, i * 40 + j, num)
+            best = np.where(near, d, best)
+    return num, (second - best) / 2
 
 
-def hollow(q, m, rr, depth):
-    """A roost hollow cut into the quad q: a hole with a dark throat and a faint cold glow at its back."""
-    a, b, c, d = q
-    n = ((b - a).cross(d - a) + (c - b).cross(a - b)).normalized()
-    inw = (-n + Vector((0, 0, 0.12))).normalized()
-    ru, rv = rr.uniform(0.27, 0.36), rr.uniform(0.28, 0.38)
-    h = []
-    for k in range(8):
-        an = math.radians(-157.5 + 45 * k + rr.uniform(-9, 9))
-        kk = rr.uniform(0.7, 1.2)
-        h.append(bil(q, 0.5 + ru * kk * math.cos(an), 0.5 + rv * kk * math.sin(an) * (1.12 if math.sin(an) > 0 else 0.85)))
-    # h0,h1 bottom-left corner .. ccw: corners a (bl), b (br), c (tr), d (tl)
-    for i in range(4):
-        k = [a, b, c, d]
-        # corner i faces hole points 2i and 2i+1 (angles -157.5/-112.5 at the bottom left, and so on)
-        tri(m, k[i], h[(2 * i + 1) % 8], h[2 * i], True)
-        j = (i + 1) % 4
-        tri(m, k[i], k[j], h[(2 * i + 1) % 8], True)
-        tri(m, k[j], h[(2 * i + 2) % 8], h[(2 * i + 1) % 8], True)
-    cen = sum(h, Vector()) / 8
-    mid = [cen + (p - cen) * 0.86 + inw * depth * 0.45 for p in h]
-    end = [cen + (p - cen) * 0.55 + inw * depth for p in h]
-    for r0, r1, mm in ((h, mid, 'gardziel'), (mid, end, 'dziupla')):
-        for k in range(8):
-            j = (k + 1) % 8
-            tri(mm, r0[k], r0[j], r1[j])
-            tri(mm, r0[k], r1[j], r1[k])
-    for k in range(1, 7):
-        tri('chlod', end[0], end[k], end[k + 1])
-    HOLLOWS.append((cen, n))
+# towers and walls: middle, radii, height, turn, corners, taper (share of the radius at the top), kind of top, lean, foot
+M = []
 
 
-FOCUS = Vector((0, -10, 0))
-
-
-def loft(rings, rr, holes=0.0, zmin=7.0, mat=None, top='polka', facing=0.25, cap=True, base=False):
-    """Quads between point loops (ccw seen from the loft's far end); chosen quads become roost hollows with a guano
-    streak running down the faces under them."""
-    n = len(rings[0])
-    done = set()
-    for i in range(len(rings) - 1):
-        for j in range(n):
-            k = (j + 1) % n
-            q = (rings[i][j], rings[i][k], rings[i + 1][k], rings[i + 1][j])
-            cen = (q[0] + q[1] + q[2] + q[3]) / 4
-            nor = (q[1] - q[0]).cross(q[3] - q[0])
-            m = mat(cen, rr) if mat else rockmat(cen, rr)
-            if holes and nor.length > 9 and cen.z > zmin and i < len(rings) - 2:
-                nn = nor.normalized()
-                w = min((q[1] - q[0]).length, (q[2] - q[3]).length)
-                hh = min((q[3] - q[0]).length, (q[2] - q[1]).length)
-                to = (FOCUS - cen)
-                to.z = 0
-                if w > 2.9 and hh > 2.9 and nn.z > -0.5 and nn.dot(to.normalized()) > facing and rr.random() < holes \
-                        and (i, j - 1) not in done and (i - 1, j) not in done:
-                    hollow(q, m, rr, min(3.4, 0.8 * min(w, hh)))
-                    done.add((i, j))
-                    guano_down(rings, i, j, rr)
-                    continue
-            if (q[0] - q[2]).length < (q[1] - q[3]).length:
-                tri(m, q[0], q[1], q[2], True)
-                tri(m, q[0], q[2], q[3], True)
-            else:
-                tri(m, q[0], q[1], q[3], True)
-                tri(m, q[1], q[2], q[3], True)
-    if cap:
-        r = rings[-1]
-        c = sum(r, Vector()) / n
-        for j in range(n):
-            tri(top, r[j], r[(j + 1) % n], c, True)
-    if base:
-        r = rings[0]
-        c = sum(r, Vector()) / n
-        for j in range(n):
-            tri('lupek2', r[(j + 1) % n], r[j], c, True)
-
-
-def guano_down(rings, i, j, rr):
-    """Pale streaks from the hollow's lip down the column of faces under it."""
-    global G
-    n = len(rings[0])
-    k = (j + 1) % n
-    for s in range(rr.choice((1, 2, 2))):
-        u = rr.uniform(0.34, 0.66)
-        wd = rr.uniform(0.05, 0.1)
-        i0 = max(0, i - rr.choice((1, 2, 2, 3)))
-        m = rr.choice(('guano', 'guano', 'guano2'))
-        prev = None
-        steps = []
-        for ii in range(i, i0 - 1, -1):
-            q = (rings[ii][j], rings[ii][k], rings[ii + 1][k], rings[ii + 1][j])
-            nn = (q[1] - q[0]).cross(q[3] - q[0])
-            if nn.length < 0.01:
-                continue
-            nn.normalize()
-            for v in ((0.2, 0.0) if ii == i else (1.0, 0.0)):
-                steps.append((q, nn, v))
-        keep, G2 = G, 'guano'
-        G = G2
-        for t, (q, nn, v) in enumerate(steps):
-            f = wd * (1 - 0.75 * t / max(1, len(steps) - 1))
-            a = bil(q, u - f, v) + nn * 0.14
-            b = bil(q, u + f, v) + nn * 0.14
-            if prev:
-                tri(m, a, b, prev[1])
-                tri(m, a, prev[1], prev[0])
-            prev = (a, b)
-        G = keep
-
-
-def spire(cx, cy, rx, ry, h, seed, lean=(0.0, 0.0), rot=0.0, n=9, taper=0.38, tip='cut', holes=0.3, zmin=7.0, z0=-1.5, step=(4.0, 7.0), slate=False, crag=1.4):
-    """A tall rock spire: vertical flutes kept over the whole height, horizontal shelves, a slanted or sharp top."""
-    global SLATE
-    SLATE = slate
+def mass(cx, cy, rx, ry, h, seed, rot=0.0, n=7, taper=0.5, top='cut', lean=(0.0, 0.0), crag=3.0, z0=-3.0, under=0.0):
     rr = random.Random(seed)
-    side = [(1.14 if j % 2 else 0.86) * rr.uniform(0.9, 1.1) for j in range(n)]
-    dang = [rr.uniform(-0.16, 0.16) for _ in range(n)]
-    tilt = (rr.uniform(-0.12, 0.12), rr.uniform(-0.12, 0.12))
-    H = h - z0
-    zs = [(z0, 0.0)]
-    z = z0
-    shelf = 0.0
-    while z < h - step[1] * 0.8:
-        z += rr.uniform(*step)
-        if z > h - 2.5:
-            break
-        if rr.random() < 0.42 and z < h * 0.85:
-            zs.append((z, shelf - 0.05))       # lip juts a little, then the shelf steps in
-            shelf += rr.uniform(0.03, 0.065)
-            zs.append((z + rr.uniform(0.5, 0.9), shelf))
-            z = zs[-1][0]
+    corners = [(2 * math.pi * (j + rr.uniform(-0.22, 0.22)) / n, rr.uniform(0.84, 1.04)) for j in range(n)]
+    slope = (rr.uniform(-0.55, 0.55), rr.uniform(-0.55, 0.55))
+    M.append(dict(c=(cx, cy), r=(rx, ry), h=h, rot=rot, corners=corners, taper=taper, top=top, lean=lean, slope=slope, crag=crag,
+                  z0=z0, seed=seed, under=under))
+
+
+def layout():
+    # north: the tallest towers over the great roost, its roof and back
+    mass(-15, 48, 13, 12.5, 73, 101, 0.3, 8, 0.36, lean=(3, 0))
+    mass(-28, 45, 9, 9, 49, 102, 0.5, 7, 0.26, 'sharp', (-2, 1))
+    mass(26, 50, 11.5, 11.5, 61, 105, 0.9, 8, 0.38, lean=(-3, 0))
+    mass(38, 48, 9, 8.5, 42, 107, 0.1, 7, 0.45)
+    mass(5, 49, 23, 15.5, 33.5, 153, 0.02, 9, 0.8, crag=2.2)
+    mass(-24, 50, 16, 10, 41, 151, 0.18, 8, 0.62, crag=4)
+    # west
+    mass(-39, 37, 10.5, 10, 56, 111, 0.7, 7, 0.36, lean=(-1, 2))
+    mass(-51, 20, 10, 16, 41, 154, 0.12, 8, 0.6, crag=4)
+    mass(-55, 7, 9.5, 11, 52, 113, 0.0, 7, 0.4, lean=(1, 1))
+    mass(-54, -13, 9.5, 14, 34, 155, -0.1, 8, 0.6, crag=4)
+    mass(-49, -27, 9.5, 9, 47, 116, 0.4, 7, 0.24, 'sharp', (1, 0))
+    mass(-40, -37, 9, 7.5, 24, 156, 0.5, 7, 0.6)
+    # east, behind the switchback, and the south-east corner
+    mass(66, 12, 7.5, 18, 41, 157, 0.0, 8, 0.6, crag=4)
+    mass(63.5, -20, 7, 15, 35, 158, 0.12, 8, 0.6, crag=4)
+    mass(53, 43, 10.5, 10, 54, 121, 0.2, 7, 0.38, lean=(1, 0))
+    mass(65.5, 27, 7.5, 9, 46, 122, 0.0, 7, 0.26, 'sharp', (0, 1))
+    mass(67, 3, 7.5, 10, 58, 123, 0.0, 7, 0.4, lean=(-1, 0))
+    mass(52, -41, 10, 8.5, 51, 125, 0.6, 7, 0.36, lean=(-1, 1))
+    mass(42, -43, 8, 6.5, 27, 159, 0.1, 7, 0.6)
+    # the gate's feet
+    mass(-28, -46, 9.5, 9.5, 55, 131, 0.5, 7, 0.36, lean=(2, 0))
+    mass(-38, -43, 7, 7, 30, 132, 0.2, 7, 0.3, 'sharp')
+    mass(29, -48, 9.5, 9, 41, 133, 0.2, 7, 0.45, lean=(-1, 0))
+    mass(39, -47, 7, 6.5, 26, 134, 0.6, 7, 0.4)
+
+
+ARCH = [(-30, 17), (-26, 26), (-20, 31.5), (-12, 35.4), (-3, 36.6), (6, 35.0), (14, 31.2), (21, 26.5), (26.5, 20.5), (30, 12)]
+ARCH_R = [(5.5, 5.5), (6.6, 6.2), (6.0, 5.4), (5.2, 4.3), (4.8, 3.8), (4.8, 3.9), (5.2, 4.5), (5.8, 5.4), (6.0, 5.8), (5.5, 5)]
+WINDOW = [(-9, 41), (-3, 46), (4, 48.4), (11, 47.4), (18, 43), (23, 36)]
+WINDOW_R = [(5, 5), (4.4, 4.0), (3.9, 3.0), (3.9, 3.0), (4.4, 3.8), (4, 4)]
+
+# the ledge: three legs (x, y, z from .. to), the landings and the lookout (plan outlines, top)
+LEGS = [((35.5, -24.0, 0.15), (37.2, 19.5, 9.0)), ((45.2, 20.5, 9.0), (45.2, -22.0, 18.0)), ((52.8, -23.0, 18.0), (52.6, 21.0, 27.0))]
+LAND1 = [(33.0, 18.6), (41, 18.0), (49.5, 19.0), (50.0, 28.5), (42, 31.0), (35.0, 29.4), (32.4, 24.5)]
+LAND2 = [(41.4, -21.0), (40.8, -28.0), (45.5, -31.5), (52.5, -31.2), (57.0, -27.5), (57.4, -21.0)]
+LOOK = [(35.0, 23.5), (38.5, 18.8), (44.0, 20.2), (49.0, 19.6), (57.5, 20.0), (58.0, 34.5), (49.0, 37.0), (40.0, 36.0), (36.4, 31.0)]
+# the witch's shelf and the steps to it (middle, half sizes, turn, top)
+PERCH_Z = 6.4
+PERCH = [(-30.0, -5.6), (-28.8, 1.5), (-30.0, 8.0), (-34.5, 12.0), (-44.0, 13.0), (-47, -8), (-38.5, -9.6), (-34.5, -8.4)]
+STAIR = [((-30.4, -18.6), (3.4, 1.7), 0.10, 1.05), ((-31.0, -16.2), (3.4, 1.7), 0.05, 2.1), ((-31.8, -13.9), (3.3, 1.7), -0.05, 3.2),
+         ((-32.6, -11.6), (3.3, 1.7), -0.12, 4.3), ((-33.6, -9.2), (3.4, 1.9), -0.2, 5.35)]
+# the great roost: ellipsoids cut out of the rock (middle, radii)
+CAVE = [((5.0, 39.0, 3.0), (12.6, 15.0, 18.5)), ((4.0, 48.0, 4.0), (14.5, 11.0, 15.5)), ((-6.5, 45.0, 1.0), (7.0, 7.0, 9.0)), ((15.5, 47.0, 0.0), (6.0, 7.0, 8.0))]
+# smaller roosts: slots under hard beds, clefts, dark holes of unlike shapes (middle, radii, turn, tilt)
+SLOTS = [((-24.5, 34.5, 20), (5.5, 4.5, 1.6), 0.5, 0.12), ((-13, 36, 38), (3.4, 4.2, 1.5), 0.1, 0.13), ((-10.5, 36.5, 52), (1.5, 4.0, 3.6), 0.0, 0.25),
+         ((-42, 23, 24), (4.0, 6.5, 1.7), 0.0, 0.1), ((-47, 5, 27), (3.6, 1.4, 5.2), 0.0, 0.12), ((-46, -13, 19), (4.0, 5.6, 1.6), 0.0, 0.1),
+         ((-31, 29.5, 33), (3.0, 3.0, 2.2), 0.7, 0.1), ((-42, -24, 25), (3.6, 1.2, 4.6), 0.4, 0.0), ((25, 40, 39), (4.2, 3.6, 1.5), 0.0, 0.13),
+         ((21, 40, 27), (1.3, 4.4, 3.8), 0.2, 0.1), ((58.5, 6, 37), (3.6, 4.6, 1.5), 0.0, 0.1), ((46, 35, 38), (3.6, 3.2, 1.8), 0.6, 0.1),
+         ((41, 1, 5.6), (4.2, 5.0, 1.5), 0.0, 0.1), ((49, -8, 14.2), (3.4, 4.0, 1.3), 0.0, 0.1), ((41, -14, 10.2), (3.4, 1.3, 3.0), 0.0, 0.1),
+         ((45, -33, 25), (3.8, 3.2, 1.6), 0.4, 0.1), ((-21, -40, 29), (3.6, 3.6, 1.6), 0.2, 0.1), ((36, 38, 24), (3.2, 3.6, 2.4), 0.2, 0.2)]
+
+
+def poly_dist(x, y, pts):
+    """distance to the outline of a convex-ish plan (ccw or cw), negative inside (the largest edge distance)"""
+    a = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(pts, pts[1:] + pts[:1]))
+    out = np.full(x.shape, -1e9)
+    for p, q in zip(pts, pts[1:] + pts[:1]):
+        dx, dy = q[0] - p[0], q[1] - p[1]
+        L = math.hypot(dx, dy)
+        s = 1 if a > 0 else -1
+        out = np.maximum(out, ((x - p[0]) * dy - (y - p[1]) * dx) * s / L)
+    return out
+
+
+def band(x, z, pts, rs):
+    """(distance to the bent line pts in the upright plane, the radii there): an arch"""
+    best = np.full(x.shape, 1e9)
+    rd, rh = np.zeros(x.shape), np.zeros(x.shape)
+    for (a, b), (r0, r1) in zip(zip(pts, pts[1:]), zip(rs, rs[1:])):
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        t = np.clip(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1)
+        d = np.hypot(x - a[0] - t * dx, z - a[1] - t * dz)
+        k = d < best
+        best = np.where(k, d, best)
+        rd, rh = np.where(k, r0[0] + (r1[0] - r0[0]) * t, rd), np.where(k, r0[1] + (r1[1] - r0[1]) * t, rh)
+    return best, rd, rh
+
+
+def leg_shape(x, y, z, leg, west, east):
+    (x0, y0, z0), (x1, y1, z1) = leg
+    t = np.clip((y - y0) / (y1 - y0), 0, 1)
+    xc, top = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
+    side = np.maximum(xc - west - x, x - xc - east)
+    return np.maximum(side, np.maximum(min(y0, y1) - y, y - max(y0, y1))), z - top, xc, top
+
+
+def carve(x, y, z):
+    """the hollows (negative inside), at any points"""
+    q = np.stack([x, y, z], -1)
+    c = np.full(x.shape, 1e3)
+    for m, r in CAVE:
+        c = np.minimum(c, rz.ball(q, m, r))
+    for m, r, turn, tilt in SLOTS:
+        near = (np.abs(x - m[0]) < 12) & (np.abs(y - m[1]) < 12) & (np.abs(z - m[2]) < 9)
+        if near.any():
+            p = rz.rot(q[near], m, 0.0, tilt, turn)
+            c[near] = np.minimum(c[near], rz.ball(p, (0, 0, 0), r))
+    return c
+
+
+def rock_field():
+    lo, hi = (-68.0, -66.0, -3.2), (76.0, 67.0, 77.0)
+    ax = [np.arange(lo[i], hi[i] + STEP, STEP) for i in range(3)]
+    F = np.full([len(a) for a in ax], 30.0)
+
+    def sub(x0, x1, y0, y1, z0, z1):
+        s = tuple(slice(max(0, int((a - ax[i][0]) / STEP)), max(0, int((b - ax[i][0]) / STEP) + 2))
+                  for i, (a, b) in enumerate(((x0, x1), (y0, y1), (z0, z1))))
+        x, y, z = np.meshgrid(*(ax[i][s[i]] for i in range(3)), indexing='ij')
+        num, joint = blocks_at(x + 0.05 * z, y - 0.04 * z)
+        bed = beds_at(x, y, z)
+        # how far the block stands out: its bed's own measure, its own, and a dark joint between two of them
+        own = HASH[(num * 31 + (bed // 3) * 977) % 4096]
+        out = BED_OUT[bed] + 1.0 * own - 0.9 * np.clip(1 - joint / 0.55, 0, 1)
+        return s, x, y, z, num, bed, out
+
+    for m in M:
+        (cx, cy), (rx, ry) = m['c'], m['r']
+        R = max(rx, ry) * 1.35 + 5 + max(map(abs, m['lean']))
+        s, x, y, z, num, bed, out = sub(cx - R, cx + R, cy - R, cy + R, m['z0'], m['h'] + 8)
+        H = m['h'] - m['z0']
+        # the tower steps in at the top of each hard bed: a ledge there
+        pair = np.minimum(bed | 1, len(BEDS) - 2)
+        ztop = BED_Z[pair] + (z - bed_height(x, y, z))
+        t = np.clip((ztop - m['z0']) / H, 0, 1)
+        k = 1 - (1 - (m['taper'] if m['top'] == 'cut' else 0.16)) * t ** 1.2 + 0.2 * np.clip(1 - t * H / 9, 0, 1) ** 1.5
+        px, py = x - cx - m['lean'][0] * t ** 1.4, y - cy - m['lean'][1] * t ** 1.4
+        c_, s_ = math.cos(m['rot']), math.sin(m['rot'])
+        px, py = px * c_ + py * s_, -px * s_ + py * c_
+        d = np.full(x.shape, -1e9)
+        for a, q in m['corners']:
+            nx, ny = math.cos(a) / rx, math.sin(a) / ry
+            L = math.hypot(nx, ny)
+            d = np.maximum(d, (px * nx + py * ny - q * k) / L)
+        amp = np.clip(k * 1.4, 0.35, 1.0)
+        d = d - out * amp
+        # the broken crown: a slanted cut, every block ending at its own height
+        jag = HASH[(num * 17 + m['seed']) % 4096] * m['crag']
+        ztip = m['h'] - 2.0 + m['slope'][0] * px + m['slope'][1] * py + jag
+        d = np.maximum(d, (z - ztip) * 0.85)
+        F[s] = np.minimum(F[s], d)
+
+    for pts, rs, yc, bend in ((ARCH, ARCH_R, -47.0, 0.0), (WINDOW, WINDOW_R, 47.6, 0.0)):
+        x0, x1 = pts[0][0] - 9, pts[-1][0] + 9
+        zz = [p[1] for p in pts]
+        s, x, y, z, num, bed, out = sub(x0, x1, yc - 11, yc + 11, min(zz) - 9, max(zz) + 9)
+        d, rd, rh = band(x, z, pts, rs)
+        a, b = d - rh, np.abs(y - yc) - rd
+        d = np.maximum(np.maximum(a, b), (a + b) * 0.72 + 0.7) - out * 0.75
+        F[s] = rz.smin(F[s], d, 1.2)
+
+    # the ledge's own rock: walls of blocks, a true walk on top
+    for leg, west, east in ((LEGS[0], 4.2, 7.0), (LEGS[1], 4.0, 5.0), (LEGS[2], 4.2, 8.0)):
+        s, x, y, z, num, bed, out = sub(28, 64, -28, 25, -3.2, 30)
+        side, over, xc, top = leg_shape(x, y, z, leg, west, east)
+        foot = np.clip((top - z) / 9.0, 0, 1) * 1.2
+        F[s] = np.minimum(F[s], np.maximum(side - (out * 0.75 + foot) * np.clip((top - z) / 1.5, 0, 1), over))
+    for outline, top, low in ((LAND1, 9.0, -3.2), (LAND2, 18.0, -3.2), (LOOK, 27.0, 20.8), (PERCH, PERCH_Z, -3.2)):
+        xs, ys = [p[0] for p in outline], [p[1] for p in outline]
+        s, x, y, z, num, bed, out = sub(min(xs) - 5, max(xs) + 5, min(ys) - 5, max(ys) + 5, low - 2, top + 3)
+        d = poly_dist(x, y, outline)
+        if low > 0:         # the lookout's slab: its underside climbs to the front edge
+            d = np.maximum(d - out * 0.4, low + 2.2 * np.clip((46 - x) / 9, 0, 1) + 0.7 * HASH[(num * 13) % 4096] - z)
         else:
-            zs.append((z, shelf))
-    if tip == 'sharp' and h - zs[-1][0] < 9:
-        zs.pop()
-    zs.append((h, shelf))
-    rings = []
-    cr, sr = math.cos(rot), math.sin(rot)
-    for i, (z, sh) in enumerate(zs):
-        t = (z - z0) / H
-        s = 1 - (1 - taper) * t ** 1.25 - sh * 0.8
-        s += 0.24 * max(0.0, 1 - t * H / 9.0) ** 1.5
-        last = i == len(zs) - 1
-        if last:
-            s = 0.12 if tip == 'sharp' else s * 0.82
-        ring = []
-        for j in range(n):
-            a = 2 * math.pi * j / n + dang[j]
-            k = s * side[j] * rr.uniform(0.95, 1.05)
-            x, y = rx * k * math.cos(a), ry * k * math.sin(a)
-            x, y = x * cr - y * sr, x * sr + y * cr
-            zz = z + (tilt[0] * x + tilt[1] * y + rr.uniform(-0.35, 0.35)) * min(1.0, t * 5)
-            if last and tip == 'cut':
-                zz += (x * math.cos(seed) + y * math.sin(seed)) * min(1.1, 0.62 * (z - zs[-2][0]) / max(1.0, s * max(rx, ry)))
-            if tip == 'cut' and i >= len(zs) - 2:
-                zz += rr.uniform(-crag, crag) * (1.0 if last else 0.5)
-            ring.append(Vector((cx + lean[0] * t ** 1.4 + x, cy + lean[1] * t ** 1.4 + y, zz)))
-        rings.append(ring)
-    loft(rings, rr, holes, zmin)
-    SLATE = False
-    return rings
+            d = d - (out * 0.7 + np.clip((top - z) / 9, 0, 1)) * np.clip((top - z) / 1.5, 0, 1)
+        F[s] = np.minimum(F[s], np.maximum(d, z - top))
+    s, x, y, z, num, bed, out = sub(49, 61, 18, 39, -3.2, 27)
+    F[s] = np.minimum(F[s], np.maximum(poly_dist(x, y, [(50, 20.5), (59, 20), (59, 36), (50, 37)]), z - 27.0))
+
+    # hollows, then the air over every walk
+    x, y, z = np.meshgrid(*ax, indexing='ij')
+    s = tuple(slice(None) for _ in range(3))
+    num, joint = blocks_at(x + 0.05 * z, y - 0.04 * z)
+    bed = beds_at(x, y, z)
+    rough = BED_OUT[bed] * 0.8 + 0.9 * HASH[(num * 31 + (bed // 3) * 977) % 4096]
+    F = np.maximum(F, -(carve(x, y, z) + rough * 0.8))
+    for leg in LEGS:
+        side, over, xc, top = leg_shape(x, y, z, leg, 3.7, 3.7)
+        F = np.maximum(F, -np.maximum(side, np.maximum(-over, over - 10.5)))
+    for outline, top, high in ((LAND1, 9.0, 10.5), (LAND2, 18.0, 11.0), (LOOK, 27.0, 14.0), (PERCH, PERCH_Z, 13.0)):
+        F = np.maximum(F, -np.maximum(poly_dist(x, y, outline) + 0.6, np.maximum(top - z, z - top - high)))
+    # the bowl's own air (the circles, the way in under the arch)
+    for a, b, c in CIRCLES:
+        F = np.maximum(F, -np.maximum(np.hypot(x - a, y - b) - c, z - 24.0))
+    F = np.maximum(F, -np.maximum(np.maximum(np.abs(x) - 14.0, y + 20.0), z - 25.0))
+    for a in range(3):
+        for e in (0, -1):
+            q = [slice(None)] * 3
+            q[a] = e
+            F[tuple(q)] = np.maximum(F[tuple(q)], 1e-3)
+    return F, [a[0] for a in ax]
 
 
-def wall(cx, cy, rx, ry, h, seed, rot=0.0, holes=0.35, zmin=7.0, slate=False):
-    """A broad cliff mass between the spires: steep, a ragged stepped crown."""
-    spire(cx, cy, rx, ry, h, seed, (0, 0), rot, 13, 0.7, 'cut', holes, zmin, step=(5.0, 8.0), slate=slate, crag=3.6)
-
-
-def bridge(pts, radii, seed, holes=0.0, n=9):
-    """A natural stone arch: rings swept along pts [(x, y, z)], radii [(half depth, half height)]."""
-    rr = random.Random(seed)
-    P = [Vector(p) for p in pts]
-    side = [(1.1 if j % 2 else 0.92) * rr.uniform(0.92, 1.08) for j in range(n)]
-    rings = []
-    for i, p in enumerate(P):
-        d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
-        v = Vector((0, 0, 1))
-        u = v.cross(d).normalized()
-        v = d.cross(u)
-        rd, rh = radii[i]
-        ring = []
-        for j in range(n):
-            a = 2 * math.pi * j / n
-            k = side[j] * rr.uniform(0.92, 1.08)
-            ring.append(p + u * (rd * k * math.cos(a)) + v * (rh * k * math.sin(a)) + d * rr.uniform(-0.7, 0.7))
-        rings.append(ring)
-    loft(rings, rr, holes, 0.0, cap=True, base=True)
-    return rings
-
-
-def mesa(outline, seed, z0=-1.2, batter=1.6, holes=0.0, zmin=5.0, fr=(0.0, 0.3, 0.62, 0.9, 1.0)):
-    """Solid ground under a ledge: outline [(x, y, ztop)] ccw; the sides fall to z0 with shelves. No top (the walk)."""
-    rr = random.Random(seed)
-    n = len(outline)
-    c = Vector((sum(p[0] for p in outline) / n, sum(p[1] for p in outline) / n, 0))
-    rings = []
-    for f in fr:
-        ring = []
-        for i, (x, y, zt) in enumerate(outline):
-            a, b = outline[i - 1], outline[(i + 1) % n]
-            t = Vector((b[0] - a[0], b[1] - a[1], 0)).normalized()
-            nrm = Vector((t.y, -t.x, 0))
-            off = 0.0 if f == 1.0 else batter * (1 - f) * min(1.0, zt / 8.0) + rr.uniform(-0.15, 0.75) * min(1.0, zt / 6.0)
-            z = z0 + (zt - z0) * f + (rr.uniform(-0.5, 0.5) if 0 < f < 0.95 else 0)
-            ring.append(Vector((x, y, z)) + nrm * off)
-        rings.append(ring)
-    loft(rings, rr, holes, zmin, cap=False)
-    return rings
-
-
-WALK = []       # centre points of the ledge, checked at the end
-
-
-def leg(path, w, seed, holes=0.0):
-    """One leg of the switchback: a walkable strip along path [(x, y, z)] on solid rock."""
-    rr = random.Random(seed)
-    P = [Vector(p) for p in path]
-    L, Rr = [], []
-    for i, p in enumerate(P):
-        d = P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]
-        d.z = 0
-        d.normalize()
-        nr = Vector((d.y, -d.x, 0))
-        L.append(p - nr * (w / 2 + rr.uniform(-0.2, 0.5)))
-        Rr.append(p + nr * (w / 2 + rr.uniform(-0.2, 0.5)))
-    out = [tuple(p) for p in Rr] + [tuple(p) for p in reversed(L)]
-    mesa(out, seed + 1, holes=holes)
-    for i in range(len(P) - 1):
-        m = ('sciezka', 'sciezka2')[i % 2]
-        tri(m, L[i], Rr[i], Rr[i + 1], True)
-        tri(m, L[i], Rr[i + 1], L[i + 1], True)
-    WALK.extend(tuple(p) for p in path)
-    return L, Rr
-
-
-def flat_top(outline, m='sciezka'):
-    c = Vector((sum(p[0] for p in outline) / len(outline), sum(p[1] for p in outline) / len(outline), outline[0][2]))
-    for i in range(len(outline)):
-        tri(m if i % 3 else 'sciezka2', Vector(outline[i]), Vector(outline[(i + 1) % len(outline)]), c, True)
-
-
-# ---------------------------------------------------------------- the cliffs
-def cliffs():
-    global G
-    G = 'iglice_n'       # north: the tallest spire and its shoulders, the high window
-    spire(-13, 47, 13.5, 12, 72, 101, (3, 1), 0.3, 11, 0.4, 'cut', 0.42)
-    spire(-25, 44, 8.5, 8, 50, 102, (-2, 1), 0.5, 9, 0.35, 'sharp', 0.4, slate=True)
-    spire(-8, 36.5, 6.5, 5.5, 31, 103, (-1, 1), 0.2, 8, 0.35, 'cut', 0.4)
-    spire(4.5, 46, 10, 7, 24, 104, (0, 0), 0.0, 9, 0.6, 'cut', 0.35)
-    spire(24, 49, 11, 10.5, 60, 105, (-3, 0), 0.9, 10, 0.42, 'cut', 0.42)
-    spire(15.5, 42, 6, 5.5, 33, 106, (1, 1), 0.4, 8, 0.32, 'sharp', 0.4, slate=True)
-    spire(37, 47, 8.5, 8, 43, 107, (1, 0), 0.1, 9, 0.5, 'cut', 0.35)
-    wall(-25, 47.5, 15, 8.5, 46, 151, 0.18, 0.42)
-    wall(33, 50, 14, 8.5, 42, 152, -0.12, 0.4, slate=True)
-    wall(5, 50, 15, 6, 27, 153, 0.05, 0.4)
-    G = 'iglice_z'       # west
-    wall(-51, 18, 8.5, 17, 39, 154, 0.12, 0.42)
-    wall(-53, -14, 8, 17, 35, 155, -0.1, 0.42, slate=True)
-    wall(-39, -37, 9, 7, 23, 156, 0.5, 0.35)
-    spire(-39, 37, 10.5, 9.5, 57, 111, (-1, 2), 0.7, 10, 0.42, 'cut', 0.42, slate=True)
-    spire(-47, 24, 9, 8.5, 40, 112, (-1, 0), 0.2, 9, 0.5, 'cut', 0.4)
-    spire(-53, 8, 10, 12, 50, 113, (1, 1), 0.0, 10, 0.46, 'cut', 0.45)
-    spire(-43, 10, 5.5, 6, 25, 114, (-1, 0), 0.3, 8, 0.4, 'cut', 0.3)
-    spire(-52, -10, 9, 9, 34, 115, (0, -1), 0.8, 9, 0.45, 'cut', 0.4, slate=True)
-    spire(-49, -27, 9.5, 9, 47, 116, (1, 0), 0.4, 9, 0.32, 'sharp', 0.42, slate=True)
-    spire(-40, -22, 5, 5, 17, 117, (0, 0), 0.4, 8, 0.4, 'cut', 0.2)
-    G = 'iglice_w'       # east, behind the switchback, and the south-east corner
-    wall(63.5, 11, 7, 20, 40, 157, 0.0, 0.4, 24, slate=True)
-    wall(61.5, -20, 7, 15, 34, 158, 0.12, 0.4, 20)
-    wall(45, -42, 11, 7, 28, 159, 0.1, 0.35)
-    spire(52, 42, 10.5, 10, 54, 121, (1, 0), 0.2, 10, 0.42, 'cut', 0.35)
-    spire(63, 22, 7.5, 9, 46, 122, (0, 1), 0.0, 9, 0.36, 'sharp', 0.35, 24, slate=True)
-    spire(65, 3, 8, 10, 58, 123, (-1, 0), 0.0, 10, 0.42, 'cut', 0.42, 24)
-    spire(62, -17, 7.5, 9, 41, 124, (0, 0), 0.0, 9, 0.5, 'cut', 0.35, 20)
-    spire(52, -39, 10, 9, 51, 125, (-1, 1), 0.6, 10, 0.42, 'cut', 0.42, slate=True)
-    spire(41, -36, 5.5, 5, 22, 126, (0, 0), 0.1, 8, 0.4, 'cut', 0.2)
-    G = 'brama'          # the gate arch over the way in
-    spire(-28, -46, 9, 9, 55, 131, (2, 0), 0.5, 10, 0.42, 'cut', 0.35, 9)
-    spire(-38, -41, 7, 7, 29, 132, (0, 0), 0.2, 8, 0.4, 'sharp', 0.35, slate=True)
-    spire(29, -48, 9, 8.5, 40, 133, (-1, 0), 0.2, 9, 0.5, 'cut', 0.35, 9)
-    spire(38.5, -46, 7, 6.5, 26, 134, (1, 0), 0.6, 8, 0.4, 'cut', 0.3, slate=True)
-    bridge([(-29, -46, 19), (-26, -46, 27), (-20, -46, 32), (-12, -46.4, 35.5), (-3, -47, 36.5), (6, -47.4, 34.6), (14, -47.6, 31), (21, -47.8, 26.5), (26.5, -48, 21), (30, -48, 13)],
-           [(2.5, 3), (5.4, 6.4), (5.8, 5.6), (5.0, 4.4), (4.6, 3.8), (4.6, 3.8), (5.0, 4.4), (5.6, 5.4), (5.0, 5.4), (2.5, 3)], 141)
-    G = 'okno'           # the high bridge between the two tallest spires
-    bridge([(-9, 47, 42), (-3, 47, 45.5), (4, 47.4, 47), (11, 47.8, 46), (18, 48.4, 42.5), (23, 48.8, 37)],
-           [(5, 5.5), (4.2, 4.0), (3.7, 3.2), (3.7, 3.1), (4.2, 4.0), (3, 3.2)], 142, n=8)
-
-
-def ledge():
-    """The switchback: leg 1 north 0-9, landing, leg 2 south 9-18, landing, leg 3 north 18-27, the lookout."""
-    global G
-    G = 'polka'
-
-    def lin_path(x0, y0, z0, x1, y1, z1, n, wob, rr):
-        return [(x0 + (x1 - x0) * i / n + (rr.uniform(-wob, wob) if 0 < i < n else 0), y0 + (y1 - y0) * i / n, z0 + (z1 - z0) * i / n)
-                for i in range(n + 1)]
-    rr = random.Random(5)
-    p3 = lin_path(52.8, -23.0, 18, 52.6, 21, 27, 7, 0.4, rr)
-    p2 = lin_path(45.2, 20.5, 9, 45.2, -22.0, 18, 7, 0.4, rr)
-    p1 = lin_path(35.5, -24.0, 0.15, 37.2, 19.5, 9, 7, 0.5, rr)
-    leg(p3, 7.2, 210, 0.3)
-    leg(p2, 7.2, 220, 0.45)
-    leg(p1, 7.0, 230, 0.3)
-    # landings
-    n1 = [(33.0, 19.0, 9), (41, 18.4, 9), (49.5, 19.5, 9), (50.0, 28.5, 9), (42, 31.0, 9), (35.0, 29.0, 9), (32.4, 24.5, 9)]
-    s1 = [(41.6, -21.5, 18), (40.8, -28.0, 18), (45.5, -31.5, 18), (52.5, -31.2, 18), (57.0, -27.5, 18), (57.2, -21.5, 18), (49, -21.0, 18)]
-    for o, sd in ((n1, 241), (s1, 242)):
-        mesa(o, sd, holes=0.3)
-        flat_top(o)
-    WALK.extend([(41, 24, 9), (49, -26, 18)])
-    # the lookout: solid behind (x > 49), a slab jutting 14 studs over the first landing in front
-    look = [(35.0, 23.5, 27), (38.5, 18.8, 27), (44.0, 20.6, 27), (49.0, 19.6, 27), (57.5, 20.5, 27), (58.0, 34.5, 27), (49.0, 37.0, 27), (40.0, 36.0, 27), (37.8, 31.0, 27)]
-    back = [(50.0, 21.5, 24), (57.5, 20.5, 24), (58.0, 34.5, 24), (50.0, 37.0, 24)]
-    mesa(back, 243, holes=0.0)
-    rr = random.Random(244)
-    rings = []
-    cx, cy = 50.0, 28.0
-    for z, k in ((21.4, 0.86), (22.6, 0.97), (25.2, 1.04), (27.0, 1.0)):
-        rings.append([Vector((cx + (x - cx) * k * (rr.uniform(0.97, 1.03) if z < 27 else 1), cy + (y - cy) * k, z + (rr.uniform(-0.4, 0.4) if z < 27 else 0)))
-                      for x, y, _ in look])
-    loft(rings, rr, 0.0, cap=False, base=True)
-    flat_top(look)
-    WALK.extend([(48, 28, 27), (40, 26, 27)])
-    # stones along the open edges (a readable rim, gaps left; low enough to look over)
-    rr = random.Random(77)
-    G = 'krawedz'
-    def rim(a, b, k, z0, z1):
-        for i in range(k):
-            t = (i + rr.uniform(0.2, 0.8)) / k
-            x, y, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z0 + (z1 - z0) * t
-            s = rr.uniform(0.5, 1.0)
-            rock(rr.choice(('lupek', 'rdza2', 'lupek3', 'rdza')), (x, y, z + s * 0.3), (s, s * rr.uniform(0.8, 1.3), s * rr.uniform(0.55, 0.85)), rr.randrange(9999), 11, 0.4)
-    rim((32.5, -14), (34.1, 18), 7, 2.0, 8.7)
-    rim((42.0, 16), (42.0, -20), 9, 10, 17.6)
-    rim((49.6, -19), (49.4, 17), 8, 18.8, 26.2)
-    rim((41.4, -23), (41.4, -28), 2, 18, 18)
-    rim((33.2, 20), (33.0, 27), 3, 9, 9)
-    rim((36.6, 23), (36.8, 29.5), 4, 27, 27)
-    rim((38, 21.4), (47, 20.0), 4, 27, 27)
-    lantern((41.2, 27.5, 9))
-    lantern((55.0, -28.6, 18))
-    lantern((38.4, 31.0, 27), 1.1)
-    lantern((31.0, -25.5, 0.1))
+def thin_seen(v, f, tris, weight):
+    """the mesh decimated to about `tris` triangles, more of them where `weight` (0..1 per vertex) is low"""
+    me = bpy.data.meshes.new('rk')
+    me.from_pydata([tuple(p) for p in v], [], [tuple(int(i) for i in q) for q in f])
+    ob = bpy.data.objects.new('rk', me)
+    bpy.context.scene.collection.objects.link(ob)
+    n = sum(len(p.vertices) - 2 for p in me.polygons)
+    g = ob.vertex_groups.new(name='w')
+    for k in range(5):
+        ids = np.nonzero((weight * 4.999).astype(int) == k)[0]
+        g.add([int(i) for i in ids], k / 4, 'REPLACE')
+    d = ob.modifiers.new('d', 'DECIMATE')
+    d.ratio = tris / n
+    d.use_collapse_triangulate = True
+    d.vertex_group = 'w'
+    d.vertex_group_factor = 0.35
+    m2 = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    m2.calc_loop_triangles()
+    vv = np.array([tuple(p.co) for p in m2.vertices])
+    ff = np.array([tuple(t.vertices) for t in m2.loop_triangles])
+    bpy.data.objects.remove(ob)
+    return vv, ff
 
 
 BVH = None
+GUANO = [(-13, 36, 33, 7), (5, 36, 33, 13), (24, 39, 30, 6), (-24, 34, 17, 6), (-42, 24, 22, 7), (-45, -12, 17, 7), (-20, -39, 27, 6), (42, 2, 27, 5), (-3, -47, 40, 9), (4, 47, 51, 9)]      # (x, y, z, reach): ledges under the roosts, stained pale
+
+
+def cliffs(tris=17500):
+    """the rock's mesh into the groups skaly_n / _z / _w / _brama by place, coloured by bed, block and slope"""
+    global BVH, G
+    F, lo = rock_field()
+    v, q = rz.nets(F, lo, STEP)
+    q = rz.solids(v, q)
+    keep = v[q].max(1)[:, 2] > -1.6        # (the feet in the ground are open below: nobody sees them)
+    q = q[keep]
+    used = np.unique(q)
+    new = np.full(len(v), -1)
+    new[used] = np.arange(len(used))
+    v, q = v[used], new[q]
+    # what the bowl does not see may be coarse: faces turned away from its middle, crowns
+    a = v[q]
+    n = np.cross(a[:, 2] - a[:, 0], a[:, 3] - a[:, 1])
+    n /= np.linalg.norm(n, axis=1)[:, None] + 1e-9
+    vn = np.zeros_like(v)
+    for k in range(4):
+        np.add.at(vn, q[:, k], n)
+    to = np.stack([3 - v[:, 0], -5 - v[:, 1]], -1)
+    to /= np.linalg.norm(to, axis=1)[:, None] + 1e-9
+    away = np.clip(0.55 - (vn[:, :2] * to).sum(1) / (np.linalg.norm(vn, axis=1) + 1e-9), 0, 1)
+    front = (v[:, 1] < -44) & (np.abs(v[:, 0]) < 46)
+    far = np.hypot(v[:, 0] - 3, v[:, 1]) > 44
+    w = np.where(front | ~far, 0.15, np.clip(away, 0.15, 0.32)) + np.clip((v[:, 2] - 45) / 90, 0, 0.15)
+    v, f = thin_seen(v, q, tris * 2, np.clip(w, 0, 0.999))
+    for _ in range(4):
+        print('  thinned to', len(f))
+        if len(f) < tris * 1.04:
+            break
+        v, f = rz.thin(v, f, tris)
+    BVH = BVHTree.FromPolygons([Vector(p) for p in v], [tuple(int(i) for i in t) for t in f])
+    a, b, c = (v[f[:, i]] for i in range(3))
+    n = np.cross(b - a, c - a)
+    n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12
+    m = (a + b + c) / 3
+    inside = m - n * 0.5
+    bed = beds_at(inside[:, 0], inside[:, 1], inside[:, 2])
+    num, _ = blocks_at(inside[:, 0] + 0.05 * inside[:, 2], inside[:, 1] - 0.04 * inside[:, 2])
+    tone = HASH[(num * 53 + (bed // 2) * 211) % 4096]
+    cut = carve(m[:, 0], m[:, 1], m[:, 2])
+    group = np.where(m[:, 1] < -36, 0, np.where(m[:, 0] > 31, 1, np.where(m[:, 1] > 27, 2, 3)))
+    names = ('skaly_brama', 'skaly_wschod', 'skaly_polnoc', 'skaly_zachod')
+    for k in range(len(f)):
+        fam = BEDS[bed[k]][2]
+        nz = n[k][2]
+        p = m[k]
+        if cut[k] < 1.0 and nz < 0.75:       # in a hollow: darker the deeper
+            deep = p[1] - 33 if abs(p[0] - 5) < 20 and p[1] > 30 and p[2] < 24 else 3 - np.linalg.norm(cut[k])
+            col = 'gardziel' if deep > 17 or (p[2] > 24 and cut[k] < -0.3) else 'rdza_c' if deep > 7 or fam == 'soft' else 'rdza2'
+        elif nz > 0.72:
+            col = 'polka' if fam != 'lupek' else 'lupek'
+        elif nz < -0.55:
+            col = 'rdza_c'
+        elif fam == 'soft':
+            col = 'rdza_c' if tone[k] < 0.3 else 'lupek2'
+        elif fam == 'lupek':
+            col = 'lupek' if tone[k] > -0.2 else 'lupek2'
+        else:
+            col = fam if tone[k] > -0.5 else {'rdza': 'rdza2', 'rdza2': 'rdza', 'rdza3': 'rdza'}[fam]
+        if nz > 0.45 and any(abs(p[2] - g[2]) < 3.5 and math.hypot(p[0] - g[0], p[1] - g[1]) < g[3] for g in GUANO):
+            col = 'guano2'
+        G = names[group[k]]
+        tri(col, *(Vector(v[i]) for i in f[k]))
+    print('ROCK', len(f))
+    return F, lo
 
 
 def cast(o, d, far=200):
@@ -645,392 +630,667 @@ def cast(o, d, far=200):
     return (h[0], h[1]) if h[0] is not None else (None, None)
 
 
-def face(ang, z, o=(0, -8)):
-    """The rock face seen from the bowl's middle at the angle (degrees) and height z: point, outward normal."""
-    a = math.radians(ang)
-    p, n = cast((o[0], o[1], z), (math.cos(a), math.sin(a), 0))
-    if p is None:
-        return None, None
-    v = Vector((math.cos(a), math.sin(a), 0))
-    if n.dot(v) > 0:
-        n = -n
-    return p, n
+# ---------------------------------------------------------------- the floor of the bowl
+def smooth(t):
+    t = min(1.0, max(0.0, t))
+    return t * t * (3 - 2 * t)
 
 
-# ---------------------------------------------------------------- floor of the bowl
-def floor_z(x, y):
-    r = math.hypot(x / 1.02, (y + 4) / 1.0)
-    if abs(x) < 15 and y < -14:
-        r = min(r, 26)
-    t = min(1.0, max(0.0, (r - 27) / 13))
-    k = 1.0
-    if x > 22 and y < -10:      # the foot of the ledge stays level with the bowl
-        k = 0.15
-    return 0.1 + 2.6 * t * t * (3 - 2 * t) * k
+def gz(x, y):
+    """the ground: level in the circles and the ways, banks up to the walls, the roost's floor climbing inwards"""
+    d = min(math.hypot(x - a, y - b) - c for a, b, c in CIRCLES)
+    k = smooth((d - 1.0) / 13.0)
+    if y < -26:
+        k *= smooth((abs(x) - 15) / 8)
+    k *= 1 - 0.85 * smooth((x - 21) / 5) * smooth((4 - y) / 8)            # the ledge's foot
+    k *= 1 - 0.8 * smooth((8.5 - math.hypot(x + 28.5, y + 21)) / 5)       # the foot of the witch's steps
+    z = 0.2 + 1.7 * k + 0.22 * k * math.sin(x * 0.55 + 1) * math.cos(y * 0.47)
+    if y > 31:
+        z = max(z * (1 - smooth((y - 31) / 4)), 0.2 + 2.2 * smooth((y - 32) / 24) + 0.25 * math.sin(x * 0.8) * smooth((y - 33) / 6))
+    return z
 
 
-def floor():
+TRAIL = [(0.4, -65, 4.6), (1.4, -57, 4.4), (-1.0, -48, 4.0), (-3.6, -38, 3.6), (-2.2, -28, 3.3), (3.4, -18, 3.1), (7.2, -8, 2.9), (5.6, 3, 2.8),
+         (2.2, 13, 2.7), (3.2, 23, 2.9), (5.4, 32, 3.4), (5.2, 40, 2.4), (3.6, 46, 0.6)]
+SIDE1 = [(-3.0, -33.5, 2.2), (6, -33.6, 2.2), (15, -31.6, 2.2), (24, -28.6, 2.2), (31, -27.0, 2.5), (35.2, -23.4, 2.9)]
+SIDE2 = [(-3.4, -31.0, 1.7), (-11, -27.4, 1.7), (-19, -25.0, 1.8), (-26, -22.6, 2.0), (-30.0, -20.4, 2.6)]
+PUDDLES = [(-20.5, 6.5, 3.6, 2.3, 0.5), (24.8, 6.0, 2.7, 4.2, 0.2), (12.5, 36.5, 3.6, 2.2, 0.3), (-13.0, -33.5, 2.6, 1.7, 0.6), (16.8, -13.6, 3.5, 2.1, 0.3),
+           (-8.5, 25.0, 2.7, 1.8, -0.3)]
+SPLATS = [(-6.5, 19.0, 1.6), (-3.6, 25.6, 1.2), (14.0, 23.6, 1.9), (17.6, 15.6, 1.3), (11.6, 28.4, 1.5), (-1.2, 29.2, 1.4), (-9.6, 11.2, 1.1), (1.2, 37.4, 2.0), (9.4, 43.0, 2.3),
+          (-2.4, 41.6, 1.7), (5.0, 50.4, 2.6), (-24.5, -2.5, 1.4), (28.6, 20.0, 1.7), (-27.0, 24.0, 2.0)]
+
+
+def ring_pts(x, y, rx, ry, rot, n, rr, jit=0.16):
+    out = []
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        q = rr.uniform(1 - jit, 1 + jit)
+        u, w = rx * q * math.cos(a), ry * q * math.sin(a)
+        out.append((x + u * math.cos(rot) - w * math.sin(rot), y + u * math.sin(rot) + w * math.cos(rot)))
+    return out
+
+
+def in_poly(x, y, pts):
+    c = False
+    for (a, b), (d, e) in zip(pts, pts[-1:] + pts[:-1]):
+        if (b > y) != (e > y) and x < (d - a) * (y - b) / (e - b) + a:
+            c = not c
+    return c
+
+
+def ribbon(path, rr, step=3.4):
+    """the ragged outline of a trodden way along path (x, y, half width)"""
+    P = []
+    for i in range(len(path) - 1):
+        p0, p1, p2, p3 = path[max(i - 1, 0)], path[i], path[i + 1], path[min(i + 2, len(path) - 1)]
+        n = max(1, round(math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / step))
+        for k in range(n):
+            t = k / n
+            P.append(tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) for a, b, c, d in zip(p0, p1, p2, p3)))
+    P.append(path[-1])
+    L, Rr = [], []
+    for i, p in enumerate(P):
+        a, b = P[max(i - 1, 0)], P[min(i + 1, len(P) - 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        q = math.hypot(dx, dy)
+        w0, w1 = p[2] * rr.uniform(0.8, 1.2), p[2] * rr.uniform(0.8, 1.2)
+        L.append((p[0] - dy / q * w0, p[1] + dx / q * w0))
+        Rr.append((p[0] + dy / q * w1, p[1] - dx / q * w1))
+    return L + Rr[::-1]
+
+
+def floor(field, lo):
     global G
     G = 'niecka'
     rr = random.Random(31)
-    n = 36
-    radii = [6, 13, 20, 27, 32, 37, 43]
-    rings = []
-    for r in radii:
-        ring = []
-        for j in range(n):
-            a = 2 * math.pi * (j + rr.uniform(-0.2, 0.2)) / n
-            q = r * (1 + (rr.uniform(-0.04, 0.04) if r > 20 else 0))
-            x, y = q * math.cos(a), -4 + q * math.sin(a)
-            z = floor_z(x, y) + (rr.uniform(-0.2, 0.35) if r > 30 and not (abs(x) < 15 and y < 0) and not (x > 22 and y < 0) else 0)
-            ring.append(Vector((x, y, z)))
-        rings.append(ring)
-    rings.append([Vector((p.x * 1.06, -4 + (p.y + 4) * 1.06, -0.9)) for p in rings[-1]])
+    k = int((1.4 - lo[2]) / STEP)
 
-    def fm(p):
-        k = math.sin(p.x * 0.21 + 1.3) * math.cos(p.y * 0.17 - 0.4) + rr.uniform(-0.35, 0.35)
-        return 'ziemia2' if k > 0.35 else 'ziemia3' if k < -0.35 else 'ziemia'
-    c = Vector((0, -4, 0.1))
-    for j in range(n):
-        tri(fm(rings[0][j]), c, rings[0][j], rings[0][(j + 1) % n])
-    for i in range(len(rings) - 1):
-        for j in range(n):
-            a, b, d, e = rings[i][j], rings[i + 1][j], rings[i + 1][(j + 1) % n], rings[i][(j + 1) % n]
-            tri(fm((a + b + d) / 3), a, b, d)
-            tri(fm((a + d + e) / 3), a, d, e)
-    # the trodden way from the gate, fading in the bowl, a branch to the foot of the ledge
-    def way(pts, w0, w1, z):
+    def solid(x, y):
+        i, j = int(round((x - lo[0]) / STEP)), int(round((y - lo[1]) / STEP))
+        return field[i, j, k] if 0 <= i < field.shape[0] and 0 <= j < field.shape[1] else 9.0
+
+    def inside(x, y):
+        if y < -45:
+            return abs(x) < 17.5 + 1.2 * math.sin(y * 1.3) - max(0, (-52 - y)) * 0.75 and y > -65
+        return math.hypot(x - 2, y - 2) < 58 and -48 < x < 62
+
+    # the bowl's own air at the ground, flooded from its middle, two studs into the rock
+    cell = 1.0
+    ok, stack = set(), [(3, -5)]
+    while stack:
+        q = stack.pop()
+        if q in ok or not inside(*q) or solid(*q) < -3.4:
+            continue
+        ok.add(q)
+        stack += [(q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1)]
+    trails = [ribbon(p, rr) for p in (TRAIL, SIDE1, SIDE2)]
+    outer = [ring_pts(x, y, a, b, r, 9, rr) for x, y, a, b, r in PUDDLES]
+    inner = [[(x + (p[0] - x) * 0.74, y + (p[1] - y) * 0.74) for p in o] for (x, y, *_), o in zip(PUDDLES, outer)]
+    splats = [ring_pts(x, y, r, r * 0.8, x, 7, rr, 0.4) for x, y, r in SPLATS]
+    pts, edges = [], []
+    for o in trails + outer + inner + splats:
+        n = len(pts)
+        pts += o
+        edges += [(n + i, n + (i + 1) % len(o)) for i in range(len(o))]
+    s = 3.7
+    for j in range(-20, 20):
+        for i in range(-16, 20):
+            x, y = (i + 0.5 * (j % 2)) * s + rr.uniform(-0.9, 0.9), j * s * 0.88 + rr.uniform(-0.9, 0.9)
+            if (round(x), round(y)) in ok and all(math.hypot(x - p[0], y - p[1]) > 1.5 for p in pts):
+                pts.append((x, y))
+    # a rim along the edge of the flooded ground
+    edge = [q for q in ok if sum((q[0] + a, q[1] + b) in ok for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) < 4]
+    for x, y in sorted(edge):
+        if all(math.hypot(x - p[0], y - p[1]) > 2.3 for p in pts):
+            pts.append((x, y))
+    vs, _, fs, *_ = delaunay_2d_cdt([Vector(p) for p in pts], edges, [], 0, 1e-4)
+    z = [gz(p.x, p.y) for p in vs]
+    wet = {}
+    for (x, y, *_), o in zip(PUDDLES, inner):
+        low = min(gz(*p) for p in o) - 0.14
+        for i, p in enumerate(vs):
+            if any(abs(p.x - a) < 1e-3 and abs(p.y - b) < 1e-3 for a, b in o) or in_poly(p.x, p.y, o):
+                z[i] = low
+                wet[i] = 1
+    used = {}
+    for f in fs:
+        if (round(sum(vs[i].x for i in f) / 3), round(sum(vs[i].y for i in f) / 3)) in ok:
+            for a, b in zip(f, f[1:] + f[:1]):
+                used[frozenset((a, b))] = used.get(frozenset((a, b)), 0) + 1
+    for e, n in used.items():
+        for i in e if n == 1 else ():
+            if vs[i].y < -44:
+                z[i] = -0.4
+    for f in fs:
+        cx, cy = sum(vs[i].x for i in f) / 3, sum(vs[i].y for i in f) / 3
+        if (round(cx), round(cy)) not in ok:
+            continue
+        pal = math.sin(cx * 0.17 + 1.3) * math.cos(cy * 0.15 - 0.4) + rr.uniform(-0.22, 0.22)
+        m = 'ziemia2' if pal > 0.35 else 'ziemia3' if pal < -0.4 else 'ziemia'
+        if math.hypot(cx - 5, cy - 13.5) < 16.5 or cy > 30:
+            m = 'ziemia3'
+        if any(in_poly(cx, cy, t) for t in trails):
+            m = 'sciezka' if rr.random() < 0.6 else 'sciezka2'
+        if any(in_poly(cx, cy, t) for t in splats):
+            m = 'guano2'
+        if any(in_poly(cx, cy, t) for t in outer):
+            m = 'woda' if all(i in wet for i in f) else 'ziemia3'
+        a, b, c = (Vector((vs[i].x, vs[i].y, z[i])) for i in f)
+        if (b - a).cross(c - a).z < 0:
+            b, c = c, b
+        tri(m, a, b, c)
+
+
+# ---------------------------------------------------------------- walks: the ledge's worn strip, its rim stones, the witch's steps
+def ledge():
+    global G
+    G = 'polka'
+    rr = random.Random(5)
+    for (a, b) in LEGS:
+        n = 9
         L, Rr = [], []
-        P = [Vector((x, y, z if i else min(z, 0.03 if y < -60 else z))) for i, (x, y) in enumerate(pts)]
-        for i, p in enumerate(P):
-            d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
-            nr = Vector((d.y, -d.x, 0))
-            w = w0 + (w1 - w0) * i / (len(P) - 1)
-            L.append(p - nr * w * rr.uniform(0.85, 1.15))
-            Rr.append(p + nr * w * rr.uniform(0.85, 1.15))
-        for i in range(len(P) - 1):
-            m = ('sciezka', 'sciezka2')[i % 2]
+        for i in range(n + 1):
+            p = Vector(a).lerp(Vector(b), i / n) + Vector((0, 0, 0.12))
+            L.append(p + Vector((-rr.uniform(1.7, 2.7), 0, 0)))
+            Rr.append(p + Vector((rr.uniform(1.7, 2.7), 0, 0)))
+        if a[1] > b[1]:
+            L, Rr = Rr, L
+        for i in range(n):
+            m = 'sciezka' if i % 3 else 'sciezka2'
             tri(m, L[i], Rr[i], Rr[i + 1])
             tri(m, L[i], Rr[i + 1], L[i + 1])
-    way([(0, -64), (0.5, -57), (-0.6, -50), (0.4, -43), (0, -36), (-1, -29), (-1, -23)], 5.0, 3.4, 0.17)
-    way([(1, -37), (8, -34), (16, -31), (24, -28), (30, -26), (35.5, -23.5)], 2.6, 3.0, 0.2)
+    G = 'krawedz'
+
+    def rim(a, b, k, z0, z1):
+        for i in range(k):
+            t = (i + rr.uniform(0.2, 0.8)) / k
+            x, y, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z0 + (z1 - z0) * t
+            s = rr.uniform(0.55, 1.1)
+            rock(rr.choice(('lupek', 'rdza2', 'lupek2', 'rdza')), (x, y, z + s * 0.3), (s, s * rr.uniform(0.8, 1.3), s * rr.uniform(0.6, 0.9)), rr.randrange(9999), 9, 0.5)
+    rim((32.4, -12), (33.6, 16), 5, 2.4, 8.4)
+    rim((41.9, 15), (41.9, -19), 6, 11.2, 17.2)
+    rim((49.4, -18), (49.2, 16), 6, 19, 26)
+    rim((33.4, 20), (33.2, 27), 2, 9, 9)
+    rim((36.6, 24), (37.2, 30.5), 3, 27, 27)
+    rim((38.6, 20.6), (47, 20.8), 3, 27, 27)
+    lantern((33.9, 28.0, 9))
+    lantern((55.0, -28.0, 18))
+    lantern((38.8, 33.6, 27), 1.1)
+    lantern((31.2, -29.6, gz(31.2, -29.6)))
+    G = 'schody'
+    for (cx, cy), (hx, hy), rot, top in STAIR:
+        ring = ring_pts(cx, cy, hx, hy, rot, 4, rr, 0.0)
+        box_ = [(-1, -1), (-0.2, -1.06), (1, -0.94), (1.04, 0.1), (0.96, 1), (0.1, 1.05), (-1, 1), (-1.05, 0.2)]
+        c, s = math.cos(rot), math.sin(rot)
+        top_, low = [], []
+        for u, w in box_:
+            u, w = u * hx * rr.uniform(0.95, 1.02), w * hy * rr.uniform(0.95, 1.02)
+            top_.append((cx + u * c - w * s, cy + u * s + w * c, top))
+            low.append((cx + 1.06 * (u * c - w * s), cy + 1.06 * (u * s + w * c), -0.8))
+        hull('lupek' if rr.random() < 0.5 else 'polka', top_ + low)
 
 
-# ---------------------------------------------------------------- overhangs, stalactites, bats
-def stalactite(p, L, r, rr, m=None):
-    p = Vector(p)
-    pts = []
-    for i in range(5):
-        a = 2 * math.pi * i / 5 + rr.uniform(-0.3, 0.3)
-        pts.append((p.x + r * math.cos(a), p.y + r * math.sin(a), p.z + 0.8))
-        pts.append((p.x + 0.6 * r * math.cos(a), p.y + 0.6 * r * math.sin(a), p.z - L * 0.4))
-    pts.append((p.x + rr.uniform(-0.1, 0.1), p.y, p.z - L))
-    hull(m or rr.choice(('rdza2', 'lupek', 'polka')), pts)
-
-
-def bat(p, rz, s=1.0):
-    """A sleeping bat: feet on the rock, wings folded round the body, clinging straight to the stone (p = the ceiling)."""
-    with place(p, rz=rz):
-        hull('nietoperz', [(x * s, y * s, z * s) for x, y, z in
-                           ((-0.35, 0, 0.25), (0.35, 0, 0.25), (0, 0.3, 0.2), (0, -0.3, 0.2), (-0.7, 0.05, -1.3), (0.7, 0.05, -1.3),
-                            (0, 0.55, -1.4), (0, -0.55, -1.5), (-0.3, 0, -2.5), (0.3, 0, -2.5), (0, -0.3, -2.4), (0, 0.3, -2.4))])
-        for sx in (-1, 1):
-            hull('skrzydlo', [(x * s, y * s, z * s) for x, y, z in
-                              ((sx * 0.25, -0.35, 0.2), (sx * 0.55, 0.3, 0.1), (sx * 1.0, -0.15, -1.1), (sx * 0.12, -0.72, -1.3),
-                               (sx * 0.75, 0.4, -1.4), (sx * 0.45, -0.3, -2.5), (sx * 0.95, 0.15, -1.9))])
-        hull('nietoperz', [(x * s, y * s, z * s) for x, y, z in
-                           ((-0.36, -0.2, -2.4), (0.36, -0.2, -2.4), (-0.3, 0.3, -2.4), (0.3, 0.3, -2.4), (-0.3, -0.3, -2.95), (0.3, -0.3, -2.95),
-                            (0, 0.2, -3.05), (0, -0.62, -2.75))])
-        for sx in (-1, 1):
-            hull('skrzydlo', [(sx * 0.14 * s, 0, -2.85 * s), (sx * 0.4 * s, 0, -2.7 * s), (sx * 0.3 * s, 0.15 * s, -2.8 * s), (sx * 0.42 * s, 0, -3.5 * s)])
-
-
-def overhang(ang, z, w, jut, seed, bats=2, stal=6):
-    """A roof slab breaking out of the face, stalactites and sleeping bats under it."""
-    global G
-    p, n = face(ang, z)
-    if p is None:
-        return
-    rr = random.Random(seed)
-    n = Vector((n.x, n.y, 0)).normalized()
-    t = Vector((-n.y, n.x, 0))
-    G = 'nawisy'
+# ---------------------------------------------------------------- stalactites, fallen ones, fangs
+def spike(m, a, b, r, rr, n=5, bend=0.25):
+    """a dripstone from its root a to its tip b: a swollen root, a waist, a point"""
+    a, b = Vector(a), Vector(b)
+    d = b - a
+    L = d.length
+    q = d.to_track_quat('Z', 'Y').to_matrix()
+    off = q @ Vector((rr.uniform(-bend, bend) * r, rr.uniform(-bend, bend) * r, 0))
+    b_ = BM.setdefault(G, {}).setdefault(m, bmesh.new())
     rings = []
-    jag = [rr.uniform(0.72, 1.0) for _ in range(7)]
-    jag[rr.choice((2, 3, 4))] = 0.6
-    for dz, jj, ww in ((-2.2, 0.72, 0.9), (-1.2, 0.95, 0.98), (1.4, 1.0, 1.0), (3.6, 0.7, 0.9), (7.0, 0.15, 0.62)):
-        ring = []
-        for iu, (u, v) in enumerate(((-1, -0.55), (-1, 0.7), (-0.5, 1.0), (-0.05, 1.0), (0.45, 1.0), (1, 0.75), (1, -0.55))):
-            ring.append(p + t * (u * w / 2 * ww * rr.uniform(0.92, 1.06)) + n * (jut * (v * jj * jag[iu] if v > 0 else v)) + Vector((0, 0, dz + rr.uniform(-0.3, 0.3) + 1.3 * u)))
-        rings.append(ring)
-    # ccw from above: the order above runs t- to t+ over the front, which is cw for this frame
-    rings = [list(reversed(r)) for r in rings]
-    loft(rings, rr, 0.0, cap=True, base=True)
-    # under it (its lower face climbs towards the front edge)
-    spots = []
-    for k in range(stal + bats):
-        u = -0.8 + 1.6 * (k + 0.5) / (stal + bats)
-        v = rr.uniform(0.2, 0.5)
-        spots.append(p + t * (u * w / 2) + n * (jut * v))
-    order = list(range(len(spots)))
-    rr.shuffle(order)
-    bv = BVHTree.FromPolygons([q for r in rings for q in r],
-                              [[i * 7 + j, i * 7 + (j + 1) % 7, (i + 1) * 7 + (j + 1) % 7, (i + 1) * 7 + j] for i in range(4) for j in range(7)] + [list(range(7))])
-    for q, k in enumerate(order):
-        s = spots[k]
-        h = bv.ray_cast(Vector((s.x, s.y, z - 12)), Vector((0, 0, 1)), 30)
-        if h[0] is None:
-            continue
-        if q < bats:
-            G = 'nietoperze'
-            bat(h[0], math.atan2(n.y, n.x) + math.pi / 2 + rr.uniform(-0.4, 0.4), rr.uniform(0.95, 1.2))
-        else:
-            G = 'stalaktyty'
-            stalactite(h[0], rr.uniform(1.8, 4.6), rr.uniform(0.4, 0.75), rr)
+    for t, k in ((-0.06, 1.15), (0.22, 0.78), (0.62, 0.44)):
+        rings.append([b_.verts.new(XF @ (a + d * t + off * (4 * t * (1 - t)) + q @ Vector((r * k * math.cos(2 * math.pi * i / n) * rr.uniform(0.88, 1.12),
+                      r * k * math.sin(2 * math.pi * i / n) * rr.uniform(0.88, 1.12), 0)))) for i in range(n)])
+    tip = b_.verts.new(XF @ b)
+    for lo_, hi_ in zip(rings, rings[1:]):
+        for i in range(n):
+            b_.faces.new([lo_[i], lo_[(i + 1) % n], hi_[(i + 1) % n], hi_[i]])
+    for i in range(n):
+        b_.faces.new([rings[-1][i], rings[-1][(i + 1) % n], tip])
+    return L
 
 
-def under(x, y, z):
-    """The first rock above the point."""
-    p, _ = cast((x, y, z), (0, 0, 1), 60)
-    return p
+def drum(m, a, b, r1, r2, rr, n=6, rag=0.35):
+    """a broken length of dripstone from a to b: both ends ragged breaks"""
+    a, b = Vector(a), Vector(b)
+    d = b - a
+    q = d.to_track_quat('Z', 'Y').to_matrix()
+    pts = []
+    for p, r, s in ((a, r1, -1), (b, r2, 1)):
+        for i in range(n):
+            w = 2 * math.pi * i / n
+            pts.append(p + q @ Vector((r * math.cos(w), r * math.sin(w), s * rr.uniform(0, rag * r))))
+    hull(m, pts)
 
 
-def roofs():
-    global G
-    for a, z, w, j, s, b, st in ((172, 25, 19, 8.5, 1, 3, 7), (133, 30, 15, 7, 2, 2, 6), (96, 17, 13, 6.5, 3, 2, 5), (207, 19, 13, 6, 4, 1, 5),
-                                 (62, 29, 12, 6, 5, 1, 5), (152, 13, 12, 5.5, 6, 1, 5)):
-        overhang(a, z, w, j, 300 + s, b, st)
-    rr = random.Random(41)
-    # under the gate arch, high over the walkers' heads
-    for k, x in enumerate((-15.5, -12.0, -8.5, -5.5, -1.5, 2.5, 5.5, 9.5, 12.5, 15)):
-        y = -47 + rr.uniform(-2.2, 2.2)
-        p = under(x, y, 12)
-        if p is None:
-            continue
-        if k in (3, 6):
-            G = 'nietoperze'
-            bat(p, rr.uniform(0, 6.2), 1.15)
-        else:
-            G = 'stalaktyty'
-            stalactite(p, rr.uniform(1.6, 3.4), rr.uniform(0.4, 0.8), rr)
-    # under the lookout's slab, over the first landing (its clearance stays 8+)
-    for k, (x, y) in enumerate(((39, 23), (41, 30.5), (44, 23.5), (43.5, 32), (39.5, 27.5), (47, 29))):
-        p = under(x, y, 13)
-        if p is None:
-            continue
-        if k in (2, 4):
-            G = 'nietoperze'
-            bat(p, 0.6 + k, 1.0)
-        else:
-            G = 'stalaktyty'
-            stalactite(p, rr.uniform(1.2, 2.6), rr.uniform(0.35, 0.6), rr)
+def lump(m, pts, radii, rr, n=7, rag=0.0, m2=None):
+    """a grown stone along pts: a bulging column of uneven rings; `rag`: its top broken off, else drawn to a point"""
+    P = [Vector(p) for p in pts]
+    skew = [rr.uniform(0.82, 1.16) for _ in range(n)]
+    rings = []
+    for i, p in enumerate(P):
+        last = i == len(P) - 1
+        rings.append([p + Vector((radii[i] * skew[k] * rr.uniform(0.9, 1.1) * math.cos(2 * math.pi * k / n + 0.25 * i), radii[i] * skew[k] * rr.uniform(0.9, 1.1) *
+                      math.sin(2 * math.pi * k / n + 0.25 * i), rr.uniform(-0.15, 0.15) * radii[i] + (rr.uniform(-0.2, 1.0) * rag if last else 0))) for k in range(n)])
+    for i, (lo_, hi_) in enumerate(zip(rings, rings[1:])):
+        mm = m2 if m2 and i % 2 else m
+        for k in range(n):
+            tri(mm, lo_[k], lo_[(k + 1) % n], hi_[(k + 1) % n])
+            tri(mm, lo_[k], hi_[(k + 1) % n], hi_[k])
+    c = sum(rings[-1], Vector()) / n - Vector((0, 0, 0.3 * rag))
+    for k in range(n):
+        tri('polka' if rag else m, rings[-1][k], rings[-1][(k + 1) % n], c)
 
 
-# ---------------------------------------------------------------- dead trees, fungus, scree, bones, mist, the witch's nook
-def dead_tree(base, d, h, seed, r0=0.9):
-    """A dead twisted tree gripping the rock: a wandering trunk that turns up to the light, crooked upward branches."""
+def fallen(x, y, L, r, yaw, seed, cuts=(0.42, 0.72)):
+    """a stalactite come down: its thick root end, one or two broken lengths, the point, all lying in one line"""
     rr = random.Random(seed)
-    p = Vector(base)
+    d = Vector((math.cos(yaw), math.sin(yaw), 0))
+    side = Vector((-d.y, d.x, 0))
+    p = Vector((x, y, 0)) - d * L / 2
+    ends = [0.0] + list(cuts) + [1.0]
+    for i, (t0, t1) in enumerate(zip(ends, ends[1:])):
+        r0, r1 = r * (1 - 0.82 * t0), r * (1 - 0.82 * t1)
+        off = side * rr.uniform(-0.5, 0.5) * (i > 0)
+        turn = side * rr.uniform(-0.1, 0.1) * L * (i > 0)
+        a, b = p + d * (t0 * L + 0.35 * i) + off, p + d * (t1 * L + 0.35 * i - 0.2) + off + turn
+        a.z, b.z = gz(a.x, a.y) + r0 * 0.62, gz(b.x, b.y) + r1 * 0.62
+        m = 'polka' if i % 2 == 0 else 'rdza3'
+        if t1 < 1:
+            drum(m, a, b, r0, r1, rr)
+        else:
+            spike(m, a, b, r0, rr, 6)
+    for k in range(4):
+        q = p + d * rr.uniform(0, L * 0.8) + side * rr.choice((-1, 1)) * rr.uniform(r + 0.4, r + 1.8)
+        if free(q.x, q.y, 0.5):
+            s = rr.uniform(0.35, 0.7)
+            rock(rr.choice(('polka', 'rdza2')), (q.x, q.y, gz(q.x, q.y) + s * 0.25), (s, s, s * 0.7), seed + k, 8, 0.5)
+
+
+FALLEN = [(-21.8, 20.0, 12.5, 1.9, 0.95, 1), (27.2, 13.2, 8.5, 1.35, 1.45, 2), (-27.5, -33.0, 9.5, 1.5, 2.35, 3), (23.6, 27.6, 6.5, 1.1, 2.5, 4),
+          (-29.6, 15.6, 5.5, 0.95, 0.2, 5), (23.0, -40.5, 6.0, 1.1, 0.3, 6)]
+STUMPS = [(24.4, 20.6, 1.5, 3.4), (22.6, 26.0, 1.9, 6.0), (-12.6, 23.6, 1.7, 5.2), (-15.2, 17.8, 1.4, 2.6), (-8.6, 34.0, 1.3, 7.0), (19.4, 35.0, 1.2, 5.0)]
+FANGS = [((-11.2, 30.8), (-6.6, 32.2), 15.0, 2.3), ((21.8, 32.0), (17.0, 32.6), 17.5, 2.5)]
+
+
+def under(x, y, z, far=60):
+    return cast((x, y, z), (0, 0, 1), far)[0]
+
+
+def dripstone():
+    global G
+    rr = random.Random(41)
+    G = 'stalaktyty'
+
+    def hang(x, y, z0, L, r, far=60):
+        p = under(x, y, z0, far)
+        if p is None:
+            return
+        spike(rr.choice(('polka', 'rdza3', 'rdza2', 'lupek')), p, p + Vector((rr.uniform(-0.2, 0.2), rr.uniform(-0.2, 0.2), -L)), r, rr)
+    # the roost's brow: a row of teeth, long at the sides, short over the way in
+    for i in range(15):
+        x = -7.5 + i * 1.75 + rr.uniform(-0.5, 0.5)
+        side = abs(x - 5) / 12
+        for y in np.arange(31.0, 37.0, 0.6):
+            p = under(x, float(y), 6, 20)
+            if p is not None:
+                hang(x, float(y) + 0.7, 6, (2.0 + 3.6 * side) * rr.uniform(0.7, 1.25), rr.uniform(0.45, 0.85), 20)
+                break
+    for i in range(12):
+        hang(rr.uniform(-6, 16), rr.uniform(38, 53), 8, rr.uniform(1.6, 4.6), rr.uniform(0.4, 0.8), 18)
+    # the gate's arch, the lookout's slab
+    for x in (-16.5, -13.2, -9.6, -3.0, 0.6, 4.2, 11.2, 14.4, 17.6):
+        hang(x, -47 + rr.uniform(-2.6, 2.6), 14, rr.uniform(1.8, 4.4), rr.uniform(0.5, 0.95), 30)
+    for x, y in ((38.5, 24), (41, 30.0), (43.5, 23.5), (40.5, 27.0), (46, 29.5)):
+        hang(x, y, 14, rr.uniform(1.2, 2.4), rr.uniform(0.35, 0.6), 14)
+    G = 'odlamki'
+    for a in FALLEN:
+        fallen(*a)
+    for x, y, r, h in STUMPS:
+        z = gz(x, y)
+        u, w = rr.uniform(-0.5, 0.5), rr.uniform(-0.5, 0.5)
+        lump('rdza2', [(x, y, z - 0.8), (x + u * 0.2, y, z + h * 0.16), (x + u * 0.5, y + w * 0.4, z + h * 0.42), (x + u * 0.7, y + w * 0.7, z + h * 0.7), (x + u, y + w, z + h)],
+             [r * 1.75, r * 1.25, r * 0.84, r * 0.9, r * 0.58], rr, 7, r * 0.9, 'rdza')
+    G = 'kly'
+    for (x, y), (tx, ty), h, r in FANGS:
+        z = gz(x, y)
+        a, b = Vector((x, y, z - 1.2)), Vector((tx, ty - 1.0, z + h))
+        pts, rad = [], []
+        for t, k in ((0, 1.6), (0.1, 1.2), (0.26, 0.86), (0.36, 0.95), (0.52, 0.66), (0.62, 0.7), (0.8, 0.36), (1.0, 0.04)):
+            pts.append(a.lerp(b, t) + Vector(((x - tx) * 0.9 * t * (1 - t), 0, 0)))
+            rad.append(r * k)
+        lump('rdza2', pts, rad, rr, 8, 0.0, 'rdza')
+        for q in (-1, 1):       # lesser ones grown at its foot
+            fx, fy = x + q * r * 1.35, y + rr.uniform(-0.6, 0.8)
+            if free(fx, fy, r * 0.4):
+                hh = h * rr.uniform(0.22, 0.36)
+                lump('rdza3', [(fx, fy, gz(fx, fy) - 0.6), (fx, fy, z + hh * 0.35), (fx + 0.2, fy, z + hh)], [r * 0.6, r * 0.36, 0.05], rr, 6)
+
+
+# ---------------------------------------------------------------- bats, guano
+def bat(p, rz_, s, rr, eyes=True):
+    """a roosting bat: hooked to the rock at p, wings folded round it, ears, two faint eyes; it looks along its local -Y"""
+    with place(p, rz=rz_, ry=rr.uniform(-0.08, 0.08)):
+        def S(*pts):
+            return [(x * s, y * s, z * s) for x, y, z in pts]
+        hull('nietoperz', S((-0.16, 0, 0.35), (0.16, 0, 0.35), (0, 0.42, -0.9), (0.44, 0, -1.2), (-0.44, 0, -1.2), (0, -0.4, -1.3), (0, 0, -2.3)))
+        for q in (-1, 1):
+            hull('skrzydlo', S((q * 0.1, -0.12, 0.25), (q * 0.78, 0.12, -0.55), (q * 0.6, -0.42, -1.2), (q * 0.08, -0.5, -1.45), (q * 0.42, 0.1, -2.15)))
+            hull('nietoperz', S((q * 0.1, -0.1, -2.5), (q * 0.36, -0.05, -2.4), (q * 0.24, 0.1, -2.45), (q * 0.42, -0.02, -3.2)))
+        hull('nietoperz', S((-0.32, 0.05, -2.2), (0.32, 0.05, -2.2), (0, 0.3, -2.35), (-0.2, -0.1, -2.72), (0.2, -0.1, -2.72), (0, -0.52, -2.4), (0, -0.2, -2.05)))
+        if eyes:
+            for q in (-1, 1):
+                poly('oko', S((q * 0.08, -0.45, -2.4), (q * 0.25, -0.3, -2.36), (q * 0.22, -0.32, -2.52), (q * 0.09, -0.42, -2.5)) if q > 0 else
+                     S((-0.08, -0.45, -2.4), (-0.09, -0.42, -2.5), (-0.22, -0.32, -2.52), (-0.25, -0.3, -2.36)))
+
+
+def bats():
+    global G
+    G = 'nietoperze'
+    rr = random.Random(23)
+    n = 0
+    for cx, cy, z0, far, r, k in ((0.0, 36.5, 7, 20, 3.4, 9), (9.6, 37.0, 7, 20, 3.6, 10), (4.6, 42.5, 7, 20, 3.6, 9), (-4.5, 44.0, 6, 16, 2.6, 5), (13.6, 44.5, 6, 16, 2.6, 5),
+                                  (-7.0, -46.6, 14, 30, 2.6, 5), (8.0, -47.4, 14, 30, 2.4, 4), (41.8, 26.5, 14, 14, 2.4, 3)):
+        done = []
+        for _ in range(60):
+            a, d = rr.uniform(0, 6.283), r * math.sqrt(rr.random())
+            x, y = cx + d * math.cos(a), cy + d * math.sin(a)
+            if len(done) >= k or any(math.hypot(x - u, y - w) < 1.5 for u, w in done):
+                continue
+            p = under(x, y, z0, far)
+            if p is None:
+                continue
+            done.append((x, y))
+            bat(p, rr.uniform(-0.7, 0.7) + (math.pi if cy < 0 and rr.random() < 0.3 else 0), rr.uniform(0.95, 1.5), rr)
+            n += 1
+    # a pair of eyes in the dark of some slots
+    G = 'oczy'
+    for i, (m, r, *_) in enumerate(SLOTS):
+        if i % 2 == 0:
+            to = Vector((3 - m[0], -5 - m[1], 0)).normalized()
+            c = Vector(m) - to * 0.6
+            sd = Vector((-to.y, to.x, 0))
+            for q in (-1, 1):
+                e = c + sd * (0.34 * q)
+                u = Vector((0, 0, 0.16))
+                tri('oko', e - sd * 0.2, e + sd * 0.2 - u * 0.4, e + u)
+    print('BATS', n)
+
+
+def streak(ang, z, L, w, rr, o=(3, -5)):
+    """guano run down the rock from the face seen from the bowl at the angle and height"""
+    a = math.radians(ang)
+    v = Vector((math.cos(a), math.sin(a), 0))
+    sd = Vector((-v.y, v.x, 0))
+    p, _ = cast((o[0], o[1], z), v)
+    if p is None:
+        return None
+    m = rr.choice(('guano', 'guano2', 'guano2'))
+    prev, t, start = None, 0.0, p
+    while t < L:
+        zz = z - t
+        c = p + Vector((0, 0, zz - p.z)) - v * 3.0
+        f = w * min(1.0, 0.45 + t * 0.4) * (1 - 0.85 * t / L) * rr.uniform(0.75, 1.2)
+        side = sd * rr.uniform(-0.12, 0.12)
+        q = []
+        for s in (-1, 1):
+            h, n = cast(c + sd * f * s + side, v, 9)
+            if h is None:
+                break
+            q.append(h - v * 0.12)
+        if len(q) < 2 or zz < 0.5:
+            break
+        if prev and max((q[i] - prev[i]).length for i in (0, 1)) < 3.2:
+            tri(m, prev[0], q[0], q[1])
+            tri(m, prev[0], q[1], prev[1])
+        prev, p = q, (q[0] + q[1]) / 2
+        t += 0.95
+    return start
+
+
+STREAKS = [(80, 25.5, 7), (86, 28, 9), (97, 27, 8), (104, 25, 6), (91, 24.6, 4), (112, 33, 9), (119, 20, 8), (122, 41, 9), (128, 19, 7), (134, 32, 8), (146, 24, 8),
+           (151, 23, 9), (163, 27, 8), (175, 25, 7), (188, 18, 7), (196, 18, 8), (206, 24, 8), (222, 28, 9), (70, 26, 7), (62, 37, 9), (58, 24, 6), (41, 25, 6), (12, 13, 5),
+           (4, 5.2, 4), (352, 9, 5), (338, 15, 5), (320, 24, 8), (108, 50, 9), (68, 45, 8), (155, 44, 9)]
+
+
+def guano():
+    global G
+    G = 'guano'
+    rr = random.Random(52)
+    for a, z, L in STREAKS:
+        for k in range(rr.choice((2, 2, 3))):
+            streak(a + k * 1.1 + rr.uniform(-0.4, 0.4), z - k * rr.uniform(0, 1.5), L * rr.uniform(0.7, 1.5), rr.uniform(0.16, 0.42), rr)
+    # heaps on the roost's floor under the clusters
+    for x, y, r in ((0, 38.5, 2.6), (9.6, 40.5, 3.0), (4.4, 46.4, 3.4), (-4.6, 44, 2.0), (13.6, 45, 2.2)):
+        z = gz(x, y)
+        n = 8
+        pts = []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            q = r * rr.uniform(0.85, 1.2)
+            pts.append((x + q * math.cos(a), y + q * math.sin(a), z - 0.4))
+            pts.append((x + 0.45 * q * math.cos(a), y + 0.45 * q * math.sin(a), z + r * 0.26))
+        pts.append((x, y, z + r * 0.4))
+        hull('guano2', pts)
+
+
+# ---------------------------------------------------------------- dead trees, fungus, scree, bones
+def dead_tree(base, d, h, seed, r0=0.9):
+    """a dead twisted tree gripping the rock: a wandering trunk that turns up to the light, crooked upward branches"""
+    rr = random.Random(seed)
     d = Vector(d).normalized()
-    p0 = p - d * 1.2
-    segs = 6
-    r = r0
-    swirl = rr.uniform(0, 6.28)
-    for i in range(segs):
-        L = h / segs * rr.uniform(0.85, 1.15)
-        q = p0 + d * L
-        r2 = r * 0.8
+    p0 = Vector(base) - d * 1.2
+    r, swirl = r0, rr.uniform(0, 6.28)
+    for i in range(5):
+        q = p0 + d * h / 5 * rr.uniform(0.85, 1.15)
+        r2 = r * 0.77
         limb('kora' if i % 2 else 'kora2', p0, q, r, r2, 5)
         if i >= 1:
-            for b in range(1 if i < 4 else 2):
-                a = swirl + i * 2.4 + b * 2.9
-                bd = (d * 0.5 + Vector((math.cos(a), math.sin(a), rr.uniform(0.15, 0.6)))).normalized()
-                bp, br = q, r2 * 0.62
-                BL = h * rr.uniform(0.13, 0.2)
-                for s in range(3):
-                    bq = bp + bd * BL
-                    limb('kora2' if s % 2 else 'kora', bp, bq, br, br * 0.55 if s < 2 else 0.0, 4)
-                    if s == 1:
-                        a2 = a + rr.choice((-1, 1)) * 1.1
-                        limb('kora', bq, bq + Vector((math.cos(a2), math.sin(a2), 0.9)).normalized() * BL * 0.8, br * 0.45, 0.0, 4)
-                    bp, br = bq, br * 0.55
-                    bd = (bd + Vector((rr.uniform(-0.6, 0.6), rr.uniform(-0.6, 0.6), rr.uniform(0.1, 0.75)))).normalized()
-                    BL *= 0.85
+            a = swirl + i * 2.4
+            bd = (d * 0.5 + Vector((math.cos(a), math.sin(a), rr.uniform(0.15, 0.6)))).normalized()
+            bp, br, BL = q, r2 * 0.62, h * rr.uniform(0.15, 0.22)
+            for s in range(3):
+                bq = bp + bd * BL
+                limb('kora2' if s % 2 else 'kora', bp, bq, br, br * 0.55 if s < 2 else 0.0, 4 if s < 1 else 3)
+                bp, br = bq, br * 0.55
+                bd = (bd + Vector((rr.uniform(-0.6, 0.6), rr.uniform(-0.6, 0.6), rr.uniform(0.1, 0.75)))).normalized()
+                BL *= 0.85
         p0, r = q, r2
         d = (d * 0.8 + Vector((math.cos(swirl + i * 1.7) * 0.42, math.sin(swirl + i * 1.7) * 0.42, 0.55))).normalized()
-    for k in range(5):       # roots over the rock
-        a = k * 1.26 + rr.uniform(-0.3, 0.3)
-        e = Vector(base) + Vector((math.cos(a) * r0 * 3.0, math.sin(a) * r0 * 3.0, -r0 * rr.uniform(0.8, 1.8)))
+    limb('kora', p0, p0 + d * h * 0.2, r, 0.0, 4)
+    for k in range(4):
+        a = k * 1.57 + rr.uniform(-0.3, 0.3)
+        e = Vector(base) + Vector((math.cos(a) * r0 * 2.6, math.sin(a) * r0 * 2.6, -r0 * rr.uniform(0.6, 1.2)))
         limb('kora', Vector(base) + Vector((0, 0, r0 * 0.5)), e, r0 * 0.5, r0 * 0.12, 4)
 
 
+TREES = [(-20.5, -57.5, 13, 9, 1.05), (56, 33.5, 11, 8, 0.85), (4.5, 47.6, 11, 7, 0.85), (-41, 18, 11, 6, 0.85)]
+
+
 def drop(x, y, z=120):
-    p, _ = cast((x, y, z), (0, 0, -1), 200)
-    return p
+    return cast((x, y, z), (0, 0, -1), 200)[0]
 
 
 def trees():
     global G
     G = 'drzewa'
-    # out of cracks in the faces: angle, height, length
-    for a, z, h, s in ((158, 33, 11, 1), (118, 21, 10, 2), (190, 11, 9, 3), (222, 24, 9, 5)):
-        p, n = face(a, z)
-        if p is not None:
-            dead_tree(p, Vector((n.x, n.y, 0.55)), h, 400 + s, 0.75)
-    # on shoulders and by the way
-    for x, y, h, s, r in ((-40.5, -21.5, 13, 6, 0.95), (4.5, 45, 13, 7, 0.95), (55, 31.5, 12, 8, 0.9), (-21, -57, 14, 9, 1.05), (41, -35.5, 10, 10, 0.8)):
+    for x, y, h, s, r in TREES:
         p = drop(x, y)
         dead_tree(p if p is not None else (x, y, 0), (0.1, 0.05, 1), h, 400 + s, r)
 
 
-def cap_shelf(p, n, s, m, rr):
-    """A shelf fungus: a half disc out of the wall."""
-    n = Vector((n.x, n.y, 0)).normalized()
-    t = Vector((-n.y, n.x, 0))
-    pts = []
-    for i in range(6):
-        a = math.pi * i / 5
-        pts.append(p + t * (math.cos(a) * s) + n * (math.sin(a) * s * 0.95) + Vector((0, 0, 0.0)))
-        pts.append(p + t * (math.cos(a) * s * 0.6) + n * (math.sin(a) * s * 0.55) + Vector((0, 0, s * 0.38)))
-    pts += [p - n * 0.5 + t * s * 0.6 - Vector((0, 0, s * 0.3)), p - n * 0.5 - t * s * 0.6 - Vector((0, 0, s * 0.3))]
-    hull(m, pts)
-
-
 def mushroom(x, y, z, s, rr):
     lx, ly = rr.uniform(-0.25, 0.25) * s, rr.uniform(-0.25, 0.25) * s
-    limb('trzon', (x, y, z - 0.3), (x + lx, y + ly, z + s * 1.5), 0.2 * s, 0.13 * s, 5)
-    cyl(rr.choice(('grzyb', 'grzyb', 'grzyb2')), (x + lx, y + ly, z + s * 1.35), 0.8 * s, 0.6 * s, 6, 0.22 * s, (rr.uniform(-0.2, 0.2), rr.uniform(-0.2, 0.2), 0))
+    limb('trzon', (x, y, z - 0.3), (x + lx, y + ly, z + s * 1.4), 0.2 * s, 0.13 * s, 4)
+    cyl(rr.choice(('grzyb', 'grzyb2')), (x + lx, y + ly, z + s * 1.25), 0.75 * s, 0.5 * s, 6, 0.2 * s, (rr.uniform(-0.2, 0.2), rr.uniform(-0.2, 0.2), 0))
 
 
-def fungus():
+def foot(ang, z=1.6, back=1.4, o=(3, -5)):
+    """a point on the ground at the wall's foot seen from the bowl's middle"""
+    a = math.radians(ang)
+    v = Vector((math.cos(a), math.sin(a), 0))
+    p, _ = cast((o[0], o[1], z), v)
+    return None if p is None else p - v * back
+
+
+def small_things():
     global G
-    G = 'grzyby'
     rr = random.Random(61)
-    # cascades of shelf fungus up the cracks
-    for a, z0, k, s in ((165, 3.5, 7, 1.7), (183, 5, 6, 1.4), (124, 4, 7, 1.6), (103, 3.2, 5, 1.3), (143, 6, 6, 1.5), (213, 4, 6, 1.5), (84, 5, 6, 1.4),
-                        (68, 4.5, 5, 1.3), (238, 5, 6, 1.4), (307, 6, 5, 1.4)):
-        first = None
-        for i in range(k):
-            p, n = face(a + rr.uniform(-3.6, 3.6), z0 + i * rr.uniform(1.0, 1.5))
-            if p is None or abs(n.z) > 0.75:
-                continue
-            cap_shelf(p, n, s * rr.uniform(0.55, 1.1) * (1 - 0.07 * i), rr.choice(('grzyb', 'grzyb', 'grzyb2')), rr)
-            first = first or (p + n * 2.0)
-        if first is not None:
-            LIGHTS.append((tuple(first + Vector((0, 0, 1.5))), 200, (0.5, 0.2, 1.0)))
-    # clusters on the ground at the foot
-    for a, k in ((172, 5), (140, 5), (110, 4), (90, 5), (202, 4), (228, 4), (60, 3)):
-        p, n = face(a, 3.6)
-        if p is None:
+    G = 'grzyby'
+    for a, k in ((118, 5), (141, 4), (208, 4), (58, 4), (232, 3)):
+        c = foot(a)
+        if c is None:
             continue
-        c = p + Vector((n.x, n.y, 0)).normalized() * 2.6
         for i in range(k):
-            x, y = c.x + rr.uniform(-2.2, 2.2), c.y + rr.uniform(-2.0, 2.0)
-            mushroom(x, y, floor_z(x, y), rr.uniform(0.6, 1.7), rr)
-    # outside, on both feet of the gate
-    for x, y in ((-18.5, -51.5), (-17.2, -50.6), (-19.4, -53.4), (19.6, -54.4), (20.8, -55.6)):
-        mushroom(x, y, 0.0, rr.uniform(0.8, 1.5), rr)
-    LIGHTS.append(((-17.5, -53, 2.4), 130, (0.5, 0.2, 1.0)))
-
-
-def scree():
-    global G
+            x, y = c.x + rr.uniform(-1.8, 1.8), c.y + rr.uniform(-1.4, 1.4)
+            if free(x, y, 1.0):
+                mushroom(x, y, gz(x, y), rr.uniform(0.5, 1.3), rr)
+        LIGHTS.append(((c.x, c.y, c.z + 1.5), 90, (0.5, 0.2, 1.0)))
     G = 'piarg'
-    rr = random.Random(71)
-    for k in range(46):
-        a = rr.uniform(45, 262)
-        p, n = face(a, 3.4)
-        if p is None:
+    for k in range(34):
+        a = 50 + k * 6.6 + rr.uniform(-3, 3)
+        s = rr.choice((0.7, 1.0, 1.4, 1.9, 2.4))
+        p = foot(a, 1.6, s * 0.6)
+        if p is None or not free(p.x, p.y, s + 0.4) or (abs(p.x - 5) < 13 and p.y > 28) or math.hypot(p.x + 31, p.y + 15) < 8.5:
             continue
-        s = rr.choice((0.8, 1.1, 1.5, 1.9, 2.6))
-        q = p + Vector((n.x, n.y, 0)).normalized() * rr.uniform(0.6, 5.0)
-        if math.hypot(q.x, q.y + 6) < 25:
-            continue
-        z = floor_z(q.x, q.y)
-        rock(rr.choice(('rdza', 'rdza2', 'lupek', 'rdza3', 'lupek2')), (q.x, q.y, z + s * 0.3), (s, s * rr.uniform(0.7, 1.1), s * rr.uniform(0.6, 0.95)), 700 + k, 10)
-    # boulders outside, along the way in and round the back
-    for x, y, s in ((-15, -60, 2.6), (15.5, -61, 2.2), (-41, -53, 3.4), (44, -52, 3.2), (-62, -20, 3.4), (-64, 2, 2.6), (-57, 28, 3.6), (-34, 53, 3.0), (6, 58, 3.4),
-                    (38, 57, 3.2), (64, 38, 3.0), (72, -8, 2.6), (62, -34, 3.4), (-20.5, -36, 1.8), (21.5, -39, 1.6)):
-        rock(rr.choice(('rdza', 'rdza2', 'lupek')), (x, y, s * 0.35), (s, s * 0.85, s * 0.85), rr.randrange(9999), 11)
-
-
-def bones():
-    """Old, clean, small bones under the roosts."""
-    global G
+        rock(rr.choice(('rdza', 'rdza2', 'lupek', 'rdza3', 'lupek2')), (p.x, p.y, gz(p.x, p.y) + s * 0.25), (s, s * rr.uniform(0.7, 1.1), s * rr.uniform(0.6, 0.95)), 700 + k, 10, 0.6)
+    for x, y, s in ((-17.4, -60.5, 2.2), (18.5, -60, 2.0), (-46, -52, 2.8), (47, -54, 2.6), (-65.5, -24, 2.6), (-66, 24, 2.8), (-38, 60, 2.6), (45, 59, 2.6)):
+        p = drop(x, y)
+        if p is None or p.z < 1:
+            rock(rr.choice(('rdza', 'rdza2', 'lupek')), (x, y, s * 0.3), (s, s * 0.85, s * 0.8), rr.randrange(9999), 11, 0.6)
+    # old, clean, small bones: under the roosts and round the Elite's place
     G = 'kosci'
-    rr = random.Random(81)
-    for x, y, k in ((-29, 7, 7), (-14, 25, 6), (17, 26, 5)):
-        z = floor_z(x, y)
+    for x, y, k in ((-14.6, 21.4, 5), (22.0, 22.6, 5), (15.0, 34.6, 5), (-6.2, 38.0, 4), (28.4, 21.6, 4)):
         for i in range(k):
             a = rr.uniform(0, 6.28)
-            px, py = x + rr.uniform(-2.4, 2.4), y + rr.uniform(-2.0, 2.0)
-            L = rr.uniform(0.8, 1.9)
-            zz = floor_z(px, py) + 0.12
-            limb('kosc' if i % 2 else 'kosc2', (px, py, zz), (px + L * math.cos(a), py + L * math.sin(a), zz + 0.1), 0.13, 0.1, 5)
-        with place((x + 0.6, y - 0.6, z), rz=rr.uniform(0, 6)):
+            px, py, L = x + rr.uniform(-1.6, 1.6), y + rr.uniform(-1.5, 1.5), rr.uniform(0.8, 1.9)
+            if not free(px, py, 0.4):
+                continue
+            q = (px + L * math.cos(a), py + L * math.sin(a))
+            limb('kosc' if i % 2 else 'kosc2', (px, py, gz(px, py) + 0.12), (q[0], q[1], gz(*q) + 0.18), 0.14, 0.1, 4)
+        with place((x + 0.5, y + 0.6, gz(x, y)), rz=rr.uniform(0, 6)):
             hull('kosc', [(-0.4, 0.4, 0), (0.4, 0.4, 0), (-0.45, 0.2, 0.75), (0.45, 0.2, 0.75), (-0.4, -0.3, 0.05), (0.4, -0.3, 0.05), (-0.18, -1.2, 0.05), (0.18, -1.2, 0.05),
                           (-0.15, -1.1, 0.32), (0.15, -1.1, 0.32), (-0.35, -0.3, 0.7), (0.35, -0.3, 0.7)])
             for sx in (-1, 1):
                 box('gardziel', (sx * 0.3, -0.45, 0.45), (0.2, 0.2, 0.22))
 
 
-def nook():
-    """The marsh witch's corner under the north-west wall: a flat stone with jars and candles, a cold pot, herbs."""
+# ---------------------------------------------------------------- the marsh witch's perch
+def sheet(m, m2, rows):
+    """cloth or hide of point rows, both sides drawn"""
+    for i in range(len(rows) - 1):
+        for j in range(len(rows[0]) - 1):
+            a, b, c, d = rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]
+            n = (b - a).cross(d - a).normalized() * 0.07
+            mm = m if (i + j) % 3 else m2
+            tri(mm, a + n, b + n, c + n)
+            tri(mm, a + n, c + n, d + n)
+            tri(mm, a - n, c - n, b - n)
+            tri(mm, a - n, d - n, c - n)
+
+
+def witch():
     global G
-    G = 'zakatek'
-    x, y = -25.5, 19.5
-    z = floor_z(x, y)
-    with place((x, y, z), rz=0.75):
-        rock('lupek', (0, 0, 0.5), (2.9, 1.7, 1.1), 5, 12)
-        top = 1.45
-        box('lupek3', (0, 0, top - 0.12), (4.0, 2.0, 0.4), (0.02, -0.03, 0.05))
-        for px, py, s, m in ((-1.4, 0.3, 0.55, 'glina'), (-0.7, 0.55, 0.42, 'glina2'), (1.4, 0.35, 0.62, 'glina2')):
-            cyl(m, (px, py, top), 0.55 * s, 0.7 * s, 7, 0.95 * s)
-            cyl(m, (px, py, top + 0.7 * s), 0.95 * s, 0.7 * s, 7, 0.45 * s)
-            cyl('metal', (px, py, top + 1.4 * s), 0.5 * s, 0.2 * s, 7)
-        for px, py, h in ((0.3, 0.4, 0.8), (0.65, 0.1, 0.55), (0.1, -0.1, 0.45)):
-            cyl('swieca', (px, py, top), 0.16, h, 6)
-            cyl('grzyb', (px, py, top + h), 0.13, 0.42, 5, 0.0)
-        for i in range(5):
-            beam('ziolo', (-1.2 + i * 0.12, -0.5, top + 0.08), (0.2 + i * 0.1, -0.75 + i * 0.06, top + 0.12), 0.1)
-        # a cold pot on three stones
-        for i in range(3):
-            a = i * 2.1
-            rock('lupek2', (4.0 + 0.8 * math.cos(a), -0.6 + 0.8 * math.sin(a), 0.2), (0.55, 0.5, 0.45), 20 + i, 8)
-        cyl('metal', (4.0, -0.6, 0.55), 0.75, 0.7, 8, 1.2)
-        cyl('metal', (4.0, -0.6, 1.25), 1.2, 0.6, 8, 0.95)
-        cyl('wegiel', (4.0, -0.6, 1.86), 0.85, 0.05, 8)
-    LIGHTS.append(((x + 0.4, y - 0.6, z + 3.4), 140, (0.6, 0.35, 1.0)))
+    G = 'wiedzma'
+    rr = random.Random(88)
+    z = PERCH_Z
+    # the canopy: two crooked posts at the edge, a beam, a patched hide back to the rock
+    posts = [(-31.6, 1.6), (-32.2, 10.2)]
+    tops = []
+    for x, y in posts:
+        a, b, c = Vector((x, y, z - 0.4)), Vector((x - 0.5, y + rr.uniform(-0.4, 0.4), z + 3.6)), Vector((x + 0.1, y, z + 7.4))
+        limb('drewno', a, b, 0.42, 0.34, 6)
+        limb('drewno2', b - (b - a) * 0.05, c, 0.35, 0.24, 6)
+        limb('drewno2', b + Vector((0, 0, 1.8)), b + Vector((0.9, 0.5, 3.2)), 0.16, 0.05, 4)
+        tops.append(c)
+    a, b = tops
+    u = (b - a).normalized()
+    limb('drewno', a - u * 1.1 - Vector((0, 0, 0.25)), b + u * 1.0 - Vector((0, 0, 0.15)), 0.24, 0.17, 5)
+    rows = []
+    for i in range(5):
+        t = i / 4
+        row = []
+        for j in range(5):
+            s = j / 4
+            p = a.lerp(b, s) + Vector((0.9 - 12.6 * t, 0, 0.12 + 2.6 * t - 1.1 * 4 * t * (1 - t) * 0.5 - 0.5 * 4 * s * (1 - s)))
+            if i == 0:
+                p += Vector((0.3, 0, -0.9 - (0.7 if j % 2 else 0)))
+            row.append(p)
+        rows.append(row)
+    sheet('skora', 'plotno', rows)
+    # herbs in bundles from the beam
+    for k in range(5):
+        p = a.lerp(b, 0.12 + 0.19 * k) + Vector((0, 0, -0.4))
+        q = p - Vector((0, 0, rr.uniform(0.3, 0.7)))
+        limb('drewno2', p, q, 0.05, 0.05, 3)
+        cyl(rr.choice(('ziolo', 'ziolo2')), q - Vector((0, 0, 1.5)), 0.42, 1.5, 5, 0.1)
+    # the cauldron over its fire, near the edge: seen from the way in
+    cx, cy = -33.4, -3.6
+    for i in range(6):
+        t = i * 1.047
+        rock('lupek2', (cx + 1.5 * math.cos(t), cy + 1.5 * math.sin(t), z + 0.2), (0.6, 0.5, 0.5), 20 + i, 8, 0.5)
+    for i in range(3):
+        t = i * 2.1 + 0.4
+        limb('wegiel', (cx + 1.0 * math.cos(t), cy + 1.0 * math.sin(t), z + 0.15), (cx - 0.3 * math.cos(t), cy - 0.3 * math.sin(t), z + 0.5), 0.2, 0.14, 4)
+        cyl('ogien', (cx + 0.4 * math.cos(t), cy + 0.4 * math.sin(t), z + 0.2), 0.3, 0.9, 4, 0.0)
+    cyl('metal', (cx, cy, z + 1.0), 0.8, 0.8, 8, 1.4)
+    cyl('metal', (cx, cy, z + 1.8), 1.4, 0.9, 8, 1.15)
+    cyl('metal', (cx, cy, z + 2.65), 1.35, 0.2, 8)
+    cyl('wywar', (cx, cy, z + 2.8), 1.05, 0.12, 8)
+    for t in (0.5, 2.6, 4.7):
+        limb('metal', (cx + 1.0 * math.cos(t), cy + 1.0 * math.sin(t), z + 1.5), (cx + 1.35 * math.cos(t), cy + 1.35 * math.sin(t), z - 0.1), 0.13, 0.1, 4)
+    limb('drewno', (cx + 0.3, cy + 0.2, z + 2.2), (cx - 1.0, cy + 1.2, z + 4.5), 0.09, 0.07, 4)
+    LIGHTS.append(((cx + 0.6, cy, z + 3.6), 420, (0.75, 0.9, 0.4)))
+    # her stump, the shelf stone with jars and candles against the rock
+    cyl('drewno', (-36.8, -2.6, z - 0.1), 0.95, 1.5, 7, 0.8)
+    cyl('drewno2', (-36.8, -2.6, z + 1.4), 0.7, 0.06, 7)
+    with place((-41.6, 1.4, z), rz=1.45):
+        rock('lupek', (0, 0, 0.6), (2.7, 1.2, 1.3), 5, 12, 0.6)
+        box('lupek2', (0, 0, 1.75), (5.0, 2.0, 0.35), (0.02, -0.02, 0.05))
+        for px, py, s, m in ((-1.9, 0.3, 0.6, 'glina'), (-1.0, 0.5, 0.45, 'glina2'), (1.7, 0.35, 0.7, 'glina2'), (0.9, 0.55, 0.4, 'glina')):
+            cyl(m, (px, py, 1.9), 0.55 * s, 0.7 * s, 6, 0.95 * s)
+            cyl(m, (px, py, 1.9 + 0.7 * s), 0.95 * s, 0.7 * s, 6, 0.45 * s)
+            cyl('wywar' if s > 0.5 else 'metal', (px, py, 1.9 + 1.4 * s), 0.42 * s, 0.18 * s, 6)
+        for px, py, h in ((-0.1, -0.3, 0.9), (0.3, 0.1, 0.6), (-0.4, 0.2, 0.5)):
+            cyl('swieca', (px, py, 1.9), 0.17, h, 5)
+            cyl('ogien', (px, py, 1.9 + h), 0.12, 0.4, 4, 0.0)
+    LIGHTS.append(((-39.6, 1.6, z + 3.6), 420, (1.0, 0.62, 0.3)))
+    # a bed of furs under the canopy, a basket, her staff against the post
+    with place((-38.6, 8.0, z), rz=0.2):
+        hull('skora2', [(-2.9, -1.5, 0), (2.9, -1.4, 0), (2.8, 1.5, 0), (-2.8, 1.6, 0), (-2.5, -1.1, 0.55), (2.5, -1.0, 0.45), (2.4, 1.1, 0.5), (-2.4, 1.2, 0.6)])
+        hull('plotno', [(-1.0, -1.7, 0.1), (2.6, -1.6, 0.1), (2.6, 1.7, 0.1), (-1.0, 1.8, 0.1), (-0.8, -1.2, 0.8), (2.3, -1.1, 0.7), (2.3, 1.2, 0.72), (-0.8, 1.3, 0.85)])
+        hull('skora', [(-2.6, -0.9, 0.5), (-1.4, -0.9, 0.5), (-1.4, 0.9, 0.5), (-2.6, 0.9, 0.5), (-2.4, -0.6, 1.05), (-1.6, -0.6, 1.05), (-1.6, 0.6, 1.05), (-2.4, 0.6, 1.05)])
+    cyl('drewno', (-34.2, 9.6, z), 0.75, 1.1, 7, 1.05)
+    cyl('ziolo', (-34.2, 9.6, z + 1.05), 0.85, 0.4, 6, 0.3)
+    limb('drewno2', (-32.6, 0.4, z), (-31.7, 1.2, z + 5.6), 0.14, 0.12, 5)
+    cyl('grzyb2', (-31.75, 1.15, z + 5.5), 0.55, 0.6, 6, 0.12)
+    # her sign at the foot of the steps: a crooked post, a lamp, a bat's wing of hide
+    x, y = -26.6, -23.6
+    zz = gz(x, y)
+    limb('drewno', (x, y, zz - 0.6), (x - 0.4, y + 0.2, zz + 3.4), 0.36, 0.28, 6)
+    limb('drewno2', (x - 0.4, y + 0.2, zz + 3.2), (x + 0.2, y, zz + 6.6), 0.28, 0.16, 6)
+    limb('drewno2', (x, y + 0.1, zz + 5.4), (x + 2.0, y - 0.6, zz + 6.3), 0.13, 0.08, 4)
+    p = Vector((x + 0.05, y + 0.08, zz + 5.2))
+    sheet('plotno', 'plotno', [[p, p + Vector((-1.4, 0.5, 0.9)), p + Vector((-2.9, 1.0, 0.7))],
+                               [p - Vector((0, 0, 1.6)), p + Vector((-1.2, 0.45, -0.5)), p + Vector((-2.6, 0.9, -0.9))]])
+    with place((x + 1.8, y - 0.55, zz + 4.9)):
+        cyl('metal', (0, 0, 0.5), 0.5, 0.45, 4, 0.08)
+        box('ogien', (0, 0, 0), (0.5, 0.5, 0.8), (0, 0, 0.78))
+        box('metal', (0, 0, -0.48), (0.75, 0.75, 0.16), (0, 0, 0.78))
+        limb('metal', (0, 0, 0.9), (0.02, 0, 1.35), 0.05, 0.05, 3)
+    LIGHTS.append(((x + 1.8, y - 0.55, zz + 5.0), 300, (1.0, 0.66, 0.34)))
 
 
-def mist():
-    """Thin banks of mist at the foot of the walls (transparent, no collision)."""
-    global G
-    G = 'mgla'
-    rr = random.Random(91)
-    for a, L in ((172, 9), (150, 8), (128, 9), (104, 9), (82, 8), (200, 8), (226, 7)):
-        p, n = face(a, 3.6)
-        if p is None:
-            continue
-        c = p + Vector((n.x, n.y, 0)).normalized() * 4.2
-        t = math.atan2(n.y, n.x) + math.pi / 2
-        for k in range(3):
-            q = c + Vector((rr.uniform(-3, 3), rr.uniform(-3, 3), 0))
-            blob('mgla', (q.x, q.y, floor_z(q.x, q.y) + 0.5 + 0.5 * k), (L * rr.uniform(0.7, 1.1) * (1 - 0.2 * k), 3.6 * (1 - 0.2 * k), 0.7), 900 + k + int(a), 18, (0, 0, t))
-
-
-def glows():
-    """Faint cold lights in the biggest groups of hollows."""
-    used = []
-    for c, n in sorted(HOLLOWS, key=lambda h: -h[0].z):
-        if len(used) >= 9 or any((c - u).length < 17 for u in used):
-            continue
-        used.append(c)
-        LIGHTS.append((tuple(c + n * 1.6), 150, (0.45, 0.72, 1.0)))
+def deep_light():
+    """the roost is dark; a little cold light on its back wall shows its depth"""
+    LIGHTS.append(((5.0, 47.0, 7.0), 2600, (0.5, 0.55, 0.95)))
+    LIGHTS.append(((5.0, 33.0, 5.0), 260, (0.55, 0.6, 1.0)))
 
 
 # ---------------------------------------------------------------- render-only context
-FIGS = [(-3.0, -27.0, 0.2, 0.1), (44.8, -2.0, 1.5, 13.75), (41.5, 27.0, 1.9, 27.0), (6, 8, 2.6, 0.1)]
+FIGS = [(-3.0, -27.0, 0.2, 0.2), (45.2, -0.8, 1.5, 13.5), (41.5, 27.0, 1.9, 27.0), (6, 8, 2.6, 0.2), (-36.8, -4.6, 0.6, 6.4)]
 
 
 def pine(x, y, h, m):
@@ -1193,7 +1453,7 @@ def render_all():
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 4
     sc.render.threads_mode = 'FIXED'
-    sc.render.threads = 1
+    sc.render.threads = 2
     sc.render.resolution_x, sc.render.resolution_y = 1280, 800
     sc.render.resolution_percentage = int(arg('--res', '100'))
     sc.view_settings.view_transform = 'AgX'
@@ -1224,15 +1484,17 @@ def render_all():
     sc.camera = cam
     shots = [
         ((-72.0, -122.0, 36.0), (2.0, -4.0, 27.0), 25, 'PERSP'),      # (1) 3/4 from the south-west
-        ((-6.0, -150.0, 118.0), (3.0, -4.0, 12.0), 27, 'PERSP'),      # (2) game camera from above: the bowl, the ledge
-        ((-12.0, -17.0, 13.0), (38.0, 12.0, 15.0), 20, 'PERSP'),      # (3) in the bowl: the switchback and the lookout
-        ((-7.0, -90.0, 5.4), (0.0, -10.0, 23.0), 19, 'PERSP'),        # (4) player eye on the way in, under the arch
-        ((0.0, 0.0, 320.0), (0.0, 0.0001, 0.0), 0, 'ORTHO'),          # (5) top-down (check only)
-        ((14.0, -22.0, 7.0), (-30.0, 22.0, 20.0), 18, 'PERSP'),       # (6) the west wall (check only)
-        ((47.0, 27.0, 32.5), (-20.0, -4.0, 14.0), 17, 'PERSP'),       # (7) from the lookout (check only)
-        ((95.0, 120.0, 50.0), (0.0, 0.0, 20.0), 25, 'PERSP'),         # (8) the back (check only)
+        ((-6.0, -150.0, 118.0), (3.0, -4.0, 12.0), 27, 'PERSP'),      # (2) from above: the bowl, the ledge
+        ((9.0, -22.0, 10.0), (3.0, 40.0, 13.0), 20, 'PERSP'),         # (3) from the plaza: the great roost
+        ((-7.0, -90.0, 5.4), (0.0, -10.0, 23.0), 19, 'PERSP'),        # (4) player's eye on the way in, under the arch
+        ((-12.0, -17.0, 9.0), (-38.0, 4.0, 10.0), 22, 'PERSP'),       # (5) the witch's perch
+        ((5.0, 24.0, 6.0), (5.0, 46.0, 11.0), 17, 'PERSP'),           # (6) in the roost's mouth
+        ((47.0, 27.0, 32.5), (-20.0, -4.0, 14.0), 17, 'PERSP'),       # (7) from the lookout
+        ((-22.0, -8.0, 10.0), (40.0, 6.0, 16.0), 19, 'PERSP'),        # (8) the switchback
+        ((0.0, 0.0, 320.0), (0.0, 0.0001, 0.0), 0, 'ORTHO'),          # (9) top-down (check only)
+        ((95.0, 120.0, 50.0), (0.0, 0.0, 20.0), 25, 'PERSP'),         # (a) the back (check only)
     ]
-    only = [int(c) for c in arg('--shots', '1234')]
+    only = [int(c, 16) for c in arg('--shots', '1234')]
     for i, (loc, tgt, lens, kind) in enumerate(shots, 1):
         if i not in only:
             continue
@@ -1245,16 +1507,16 @@ def render_all():
         else:
             cam.data.lens = lens
         cam.data.clip_end = 4000
-        sc.render.filepath = os.path.join(OUT if i < 5 else '/tmp/kn', '%s_%d.png' % (VER, i))
+        sc.render.filepath = os.path.join(OUT, '%s_%d.png' % (VER, i))
         bpy.ops.render.render(write_still=True)
         print('RENDER', sc.render.filepath)
 
 
 def check():
-    """The walk: the ledge at its heights with 7+ studs of headroom, the plaza and the way through the gate free."""
+    """the walks with their headroom, the circles and the way in free of everything but the flat floor"""
     allp, polys = [], []
     for g, ms in BM.items():
-        if g in ('mgla', 'niecka'):
+        if g == 'niecka':
             continue
         for b in ms.values():
             b.verts.index_update()
@@ -1262,45 +1524,43 @@ def check():
             allp += [v.co.copy() for v in b.verts]
             polys += [[k + v.index for v in f.verts] for f in b.faces]
     bv = BVHTree.FromPolygons(allp, polys)
-    for x, y, z in WALK:
-        up = bv.ray_cast(Vector((x, y, z + 1.0)), Vector((0, 0, 1)), 60)
-        dn = bv.ray_cast(Vector((x, y, z + 1.0)), Vector((0, 0, -1)), 60)
-        room = up[3] if up[0] is not None else 99
-        gz = dn[0].z if dn[0] is not None else None
-        if room < 7 or gz is None or abs(gz - z) > 0.4:
-            print('  WALK?', (round(x, 1), round(y, 1), z), 'ground', gz, 'room', round(room, 1))
-    bad = 0
-    for i in range(-24, 25):
-        for j in range(-34, 21):
-            if math.hypot(i, j + 6) < 24 and bv.ray_cast(Vector((i, j, 60)), Vector((0, 0, -1)), 59.9)[0] is not None:
-                bad += 1
-                hit = (i, j)
-    print('PLAZA obstacles (r 24 round (0, -6)):', bad, hit if bad else '')
+    walk = [Vector(a).lerp(Vector(b), i / 8) for a, b in LEGS for i in range(9)]
+    walk += [Vector(p) for p in ((41, 24, 9), (49, -26, 18), (48, 28, 27), (40, 26, 27), (-37, 4, PERCH_Z), (-36, -6, PERCH_Z))]
+    for p in walk:
+        up = bv.ray_cast(p + Vector((0, 0, 1)), Vector((0, 0, 1)), 60)
+        dn = bv.ray_cast(p + Vector((0, 0, 1)), Vector((0, 0, -1)), 60)
+        if (up[0] is not None and up[3] < 7) or dn[0] is None or abs(dn[0].z - p.z) > 0.4:
+            print('  WALK?', [round(c, 1) for c in p], 'ground', dn[0] and round(dn[0].z, 2), 'room', up[3] and round(up[3], 1))
+    for x, y, r in CIRCLES:
+        bad = set()
+        for i in range(-30, 31):
+            for j in range(-30, 31):
+                if math.hypot(i, j) < r - 0.2:
+                    h = bv.ray_cast(Vector((x + i, y + j, -1)), Vector((0, 0, 1)), 13)
+                    if h[0] is not None:
+                        bad.add((round(x + i), round(y + j)))
+        print('CIRCLE', (x, y, r), 'obstacles', len(bad), sorted(bad)[:6])
     low = 99
     for i in range(-13, 14):
         for j in range(-70, -24):
             h = bv.ray_cast(Vector((i, j, -0.5)), Vector((0, 0, 1)), 60)
-            if h[0] is not None:
-                low = min(low, h[0].z)
-    print('GATE x -13..13: lowest rock overhead', round(low, 1))
+            low = min(low, h[0].z) if h[0] is not None else low
+    print('GATE x -13..13: lowest overhead', round(low, 1))
 
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    global BVH
-    cliffs()
+    layout()
+    field, lo = cliffs()
+    floor(field, lo)
     ledge()
-    BVH = BVHTree.FromPolygons([p for w in WALL for p in w], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(WALL))])
-    print('HOLLOWS', len(HOLLOWS))
-    floor()
-    roofs()
+    dripstone()
+    bats()
+    guano()
     trees()
-    fungus()
-    scree()
-    bones()
-    nook()
-    mist()
-    glows()
+    small_things()
+    witch()
+    deep_light()
     check()
     sc = bpy.context.scene
     model = bpy.data.collections.new('klify_nietoperzy')

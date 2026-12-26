@@ -74,15 +74,6 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "bat_cliffs",
-		set = "wild",
-		pieces = {
-			{ piece = "drzewo", at = { -27.6, -12.9 }, yaw = 65 },
-			{ piece = "kosci", at = { 33, -35.1 }, yaw = 255 },
-			{ piece = "runa2", at = { -20.4, 14.9 }, yaw = 90 },
-		},
-	},
-	{
 		place = "orc_camp",
 		set = "wild",
 		pieces = {

@@ -6005,76 +6005,79 @@ def root_boxes(calls, least=0.9):
 
 PREPARED_MATS = dict(R13_MATS)
 # prepared: klify-nietoperzy
-KLIFY_LEGS = [(35.5, -24.0, 0.15), (37.2, 19.5, 9.0)], [(45.2, 20.5, 9.0), (45.2, -22.0, 18.0)], [(52.8, -23.0, 18.0),
-                                                                                                    (52.6, 21.0, 27.0)]
-# the landings and the lookout as rectangles (x, y, top) inside the art's outlines (klify-nietoperzy/build.py `ledge`)
-KLIFY_FLATS = [((33.4, 49.8), (19.0, 30.0), 9.0), ((41.0, 57.0), (-31.0, -21.6), 18.0), ((36.6, 57.6), (20.6, 35.6), 27.0)]
-
-
 def klify_collision(objs, spec):
-    """The cliffs' own rock (mesh_solids: the spires, the walls, the gate's arch and the window from their undersides,
-    the shelves with their stalactites over a passer-by) and the bowl's rising floor; the ledge up the east side as
-    three wedges, its two landings and the lookout, a slab over the first landing with its solid back; the rim's stones
-    left out (stepped over), the trees by the way as trunks, the scree's boulders and the witch's stone fitted."""
-    walk = path_height([(3.5, leg) for leg in KLIFY_LEGS])
-
-    def flat(x, y):
-        return [z for (x0, x1), (y0, y1), z in KLIFY_FLATS if x0 - 0.5 < x < x1 + 0.5 and y0 - 0.5 < y < y1 + 0.5]
+    """v02: the bedded rock as it stands (mesh_solids: the towers, the gate's arch and the window from their undersides,
+    the great roost open to its back wall; the earth is the terrain: `relief`); the ledge up the east side as three
+    wedges, its two landings and the lookout, a slab over the first landing with its solid back; the witch's shelf and
+    the five steps to it, her cauldron, stump, table, bed and posts; the fangs, the broken stalagmites and fallen
+    stalactites, the scree's boulders. The rim's stones, bats, bones, mushrooms and guano have none."""
+    ns = art_namespace('klify-nietoperzy/build.py')
+    legs, perch, pz = ns['LEGS'], ns['PERCH'], ns['PERCH_Z']
+    walk = path_height([(3.5, leg) for leg in legs])
+    flats = [((33.4, 49.8), (19.0, 30.0), 9.0), ((41.0, 57.0), (-31.0, -21.6), 18.0), ((36.6, 57.6), (20.6, 35.6), 27.0)]
+    shelf = [((-44.5, -30.0), (-4.5, 8.0), pz), ((-44.5, -34.0), (-8.0, 11.5), pz), ((-34.0, -31.5), (-6.5, 9.5), pz)]
 
     def walked(x, y):
-        z = flat(x, y)
+        z = [z for (x0, x1), (y0, y1), z in flats + shelf if x0 - 0.5 < x < x1 + 0.5 and y0 - 0.5 < y < y1 + 0.5]
+        z += [top for (cx, cy), (hx, hy), _, top in ns['STAIR'] if abs(x - cx) < hx and abs(y - cy) < hy]
         return min(z) if z else walk(x, y)
 
-    def keep(x, y):
-        return walked(x, y) is not None
-    rock = ['klify_iglice_', 'klify_brama', 'klify_okno', 'klify_nawisy', 'klify_polka']
-    near = path_height([(3.5, leg) for leg in KLIFY_LEGS], 2.0)
-    out = mesh_solids(objs, {'names': rock, 'keep_out': keep, 'solids': walked,
-                             'level': lambda x, y: near(x, y) and near(x, y) - 0.3 if x < 50 else None})
-    out += mesh_solids(objs, {'names': ['klify_niecka'], 'zmin': 0.45, 'tol': 0.45, 'climb': None})
-    for leg in KLIFY_LEGS:
-        a, b = leg
+    near = path_height([(3.5, leg) for leg in legs], 2.0)
+    out = mesh_solids(objs, {'names': ['klify_skaly_'], 'keep_out': lambda x, y: walked(x, y) is not None, 'solids': walked,
+                             'zmin': 1.6, 'level': lambda x, y: near(x, y) and near(x, y) - 0.3 if x < 50 else None})
+    for a, b in legs:
         out.append(ramp_between(a, b, 3.5, a[2], b[2], -1.0))
-    (x0, x1), (y0, y1), z = KLIFY_FLATS[0]
-    out.append(box((x0, x1), (y0, y1), (-1.0, z)))
-    (x0, x1), (y0, y1), z = KLIFY_FLATS[1]
-    out.append(box((x0, x1), (y0, y1), (-1.0, z)))
-    (x0, x1), (y0, y1), z = KLIFY_FLATS[2]
+    for (x0, x1), (y0, y1), z in flats[:2] + shelf:
+        out.append(box((x0, x1), (y0, y1), (-1.0, z)))
+    (x0, x1), (y0, y1), z = flats[2]
     out.append(box((x0, x1), (y0, y1), (21.6, z)))
     out.append(box((50.0, x1), (y0, y1), (-1.0, 21.6)))
-    out.append(box((38.0, 50.0), (y1, 42.0), (-1.0, z - 0.1)))  # the crack behind the lookout: no way out of it
-    for x, y, r, z0, h in ((-21.0, -57.0, 1.0, -1.0, 9.0), (55.0, 31.5, 0.9, 26.0, 9.0)):
-        out.append(cyl((x, y), r, (z0, z0 + h)))
-    # slots in the rock behind the ledge and over the walls, found by tools/world_audit: too deep to jump out of
-    out += [box((42.0, 45.0), (42.0, 48.0), (-1.0, 16.0)), box((56.3, 60.0), (12.0, 18.0), (-1.0, 21.6)),
-            box((58.0, 60.0), (26.0, 33.0), (-1.0, 21.6)), box((9.0, 12.0), (42.0, 45.0), (-1.0, 15.5))]
+    for (cx, cy), (hx, hy), rot, top in ns['STAIR']:
+        out.append(rotated_box(cx, cy, hx, hy, (-1.0, top), round(math.degrees(rot), 1)))
+    out += [cyl((-33.4, -3.6), 1.4, (pz, pz + 2.8)), cyl((-36.8, -2.6), 0.9, (pz, pz + 1.4)), cyl((-31.8, 1.6), 0.4, (pz, pz + 7.0)),
+            cyl((-32.3, 10.2), 0.4, (pz, pz + 7.0)), rotated_box(-41.6, 1.4, 2.5, 1.0, (pz, pz + 1.9), 83.1),
+            rotated_box(-38.6, 8.0, 2.7, 1.4, (pz, pz + 0.6), 11.5), cyl((-26.6, -23.6), 0.4, (-1.0, 6.0))]
+    for (x, y), (tx, ty), h, r in ns['FANGS']:
+        out.append(cyl((x, y), round(r * 1.3, 2), (-1.0, 3.0)))
+        out.append(cyl((round(x + (tx - x) * 0.3, 2), round(y + (ty - y) * 0.3, 2)), round(r * 0.85, 2), (3.0, round(h * 0.6, 1))))
+    for x, y, r, h in ns['STUMPS']:
+        out.append(cyl((x, y), round(r * 1.2, 2), (-1.0, round(ns['gz'](x, y) + h, 1))))
+    for x, y, L, r, yaw, _ in ns['FALLEN']:
+        c, s_ = math.cos(yaw), math.sin(yaw)
+        for t0, t1 in ((0.0, 0.42), (0.42, 0.78)):
+            u, half, q = (t0 + t1 - 1) / 2 * L, (t1 - t0) / 2 * L, r * (1 - 0.82 * t0)
+            out.append(rotated_box(round(x + c * u, 2), round(y + s_ * u, 2), round(half, 2), round(q * 0.85, 2),
+                                   (-1.0, round(ns['gz'](x, y) + q * 1.5, 1)), round(math.degrees(yaw), 1)))
+    for x, y, h, _, r in ns['TREES'][:2]:
+        z = -1.0 if y < 0 else 26.0
+        out.append(cyl((x, y), r, (z, z + 9.0)))
     return out
 
 
 PREPARED['world_bat_cliffs_01'] = {
-    # Mroczna Puszcza, Klify Nietoperzy (duskwood_bloodcliffs, 40-45): a ring of ragged rust-red and slate spires (17-72)
-    # round a wide flat bowl on the Blood Cliffs' plateau, a natural arch over the way in and a high window between the
-    # two tallest, 143 roosts in the walls, the switchback ledge up the east side to a lookout 27 over the bowl. The
-    # origin is the bowl's middle at its floor; the red is rust, nothing runs down the rock but pale guano.
-    'art': 'klify-nietoperzy/v01.glb', 'source': 'swiat.klify-nietoperzy v01', 'prefix': 'klify',
+    # Mroczna Puszcza, Klify Nietoperzy (duskwood_bloodcliffs, 38-45), v02: towers of tilted, jointed rust-red beds with
+    # slate seams (17-73) round a bowl, a natural arch over the way in, a trail to the great roost at the back (a cave with
+    # bats in clusters), the Elite's place before it between two stone fangs, the marsh witch's shelf in the west, the
+    # switchback ledge up the east side to a lookout 27 over the bowl. The origin is the bowl's middle at its floor; the
+    # red is rust, nothing runs down the rock but pale guano.
+    'art': 'klify-nietoperzy/v02.glb', 'source': 'swiat.klify-nietoperzy v02', 'prefix': 'klify',
     'drop': ['world_bat_cliffs_01__ref'],
-    'mats': dict(PREPARED_MATS, chlod='Neon', dziupla='SmoothPlastic', gardziel='SmoothPlastic', polka='Slate',
-                 rdza='Slate', rdza2='Slate', rdza3='Slate', rdza_c='Slate', lupek2='Slate', lupek3='Slate',
-                 grzyb='Neon', grzyb2='Neon', trzon='SmoothPlastic', guano='SmoothPlastic', guano2='SmoothPlastic',
-                 ziemia3='Ground', nietoperz='SmoothPlastic', skrzydlo='SmoothPlastic', glina='SmoothPlastic',
-                 glina2='SmoothPlastic', ziolo='Grass'),
-    'transparent': {'klify_mgla': 0.85, 'klify_chlod': 0.3},
-    'shadowless': ['klify_mgla', 'klify_guano', 'klify_guano2', 'klify_chlod', 'klify_grzyb', 'klify_grzyb2',
-                   'klify_ogien'],
-    'lights': [lamp(p, 12, 1.0) for p in [(31.0, -25.5, 1.7), (41.2, 27.5, 10.5), (55.0, -28.6, 19.6),
-                                          (38.4, 31.0, 28.6)]] + [
-        light(p, 10, 0.7, '#8033FF', lamp=False) for p in [(-41.4, 4.3, 5.4), (-26.8, 35.5, 6.0), (1.8, 38.0, 6.8),
-                                                           (19.8, 36.4, 6.2), (-20.3, -38.4, 6.6), (21.0, -40.4, 7.9),
-                                                           (-25.1, 18.9, 5.0)]],
-    'clusters': [
-        {'names': ['klify_piarg'], 'gap': 0.0, 'min': 2.2, 'minh': 1.2, 'z0': -0.5, 'low': 1.0},
-        {'names': ['klify_zakatek'], 'gap': 0.2, 'split': 0.6, 'min': 1.6, 'minh': 0.6},
-    ],
+    'mats': dict(PREPARED_MATS, gardziel='Slate', polka='Slate', rdza='Slate', rdza2='Slate', rdza3='Slate', rdza_c='Slate',
+                 lupek='Slate', lupek2='Slate', grzyb='Neon', grzyb2='Neon', trzon='SmoothPlastic', guano='SmoothPlastic',
+                 guano2='SmoothPlastic', ziemia2='Ground', ziemia3='Ground', sciezka='Ground', sciezka2='Ground', woda='Glass',
+                 nietoperz='SmoothPlastic', skrzydlo='SmoothPlastic', oko='Neon', glina='SmoothPlastic', glina2='SmoothPlastic',
+                 ziolo='Grass', ziolo2='Grass', wywar='Neon', skora='Fabric', skora2='Fabric', plotno='Fabric',
+                 drewno='Wood', drewno2='Wood', wegiel='Wood', kosc2='SmoothPlastic', swieca='SmoothPlastic'),
+    'transparent': {'klify_woda': 0.15, 'klify_oko': 0.35},
+    'shadowless': ['klify_guano', 'klify_grzyb', 'klify_grzyb2', 'klify_ogien', 'klify_oko', 'klify_wywar', 'klify_woda',
+                   'klify_sciezka', 'klify_sciezka2'],
+    'relief': {'names': ['klify_niecka'], 'step': 2.5, 'least': 0.05, 'down': 0.4},
+    'lights': [lamp(p, 14, 1.2) for p in [(33.9, 28.0, 10.5), (55.0, -28.0, 19.6), (38.8, 33.6, 28.6), (31.2, -29.6, 1.8),
+                                          (-24.8, -24.2, 5.3)]] + [
+        light((-39.6, 1.6, 10.0), 24, 2.2, '#FFA35C', lamp=False), light((-32.8, -3.6, 10.2), 20, 1.6, '#C8E070', lamp=False),
+        light((5.0, 45.0, 9.0), 34, 2.2, '#8C96F0', lamp=False), light((5.0, 32.0, 6.0), 22, 1.0, '#A6B0FF', lamp=False)] + [
+        light(p, 10, 0.7, '#8033FF', lamp=False) for p in [(-18.7, 35.8, 3.1), (-36.8, 27.3, 3.1), (28.8, 36.3, 3.1), (-21.7, -36.6, 3.1)]],
+    'clusters': [{'names': ['klify_piarg'], 'gap': 0.0, 'min': 2.2, 'minh': 1.2, 'z0': -0.5, 'low': 1.0}],
     'collide_fn': klify_collision,
 }
 # (end klify-nietoperzy)
