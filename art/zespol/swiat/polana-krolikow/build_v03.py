@@ -412,11 +412,11 @@ def bulge(phi, s):
 # The hill's shape beyond its plain round. Everything is kept by the angle PH along the path as it climbs: kind 0 has PH = phi,
 # kinds 1 and 2 PH = phi + 360. SWELLS: middle PH, middle t, their half sizes, how far the bank stands out (its turf
 # overhangs the path below) or sinks in. HOLLOWS: the earth fallen out from under the turf: a real bowl, steep under its brow,
-# run out below. LIPS: how high the turf is thrown up along the path's outer edge and the crest's rim.
+# run out below (the first is filled in: over the upper door it read as a second mouth). LIPS: how high the turf is thrown up along the path's outer edge and the crest's rim.
 SWELLS = ((646, 0.62, 30, 0.36, 4.2), (697, 0.93, 22, 0.13, 3.0), (380, 0.70, 22, 0.32, 4.4), (466, 0.70, 22, 0.32, 4.2), (550, 0.70, 26, 0.32, 4.4),
           (596, 0.60, 14, 0.36, -1.6), (735, 0.72, 16, 0.30, 2.2), (806, 0.70, 20, 0.30, 2.6), (900, 0.70, 30, 0.30, 1.6),
           (62, 0.60, 18, 0.30, 2.0), (112, 0.70, 18, 0.28, 2.4), (160, 0.82, 16, 0.20, 2.0), (267, 0.40, 8, 0.42, -2.0))
-HOLLOWS = ((700, 0.52, 9.5, 0.28, 3.0), (311, 0.77, 5.6, 0.17, 1.7), (421, 0.55, 10.5, 0.30, 2.4), (592, 0.52, 12, 0.32, 2.5), (228, 0.56, 8, 0.27, 2.0),
+HOLLOWS = ((-999, 0.52, 9.5, 0.28, 0.0), (311, 0.77, 5.6, 0.17, 1.7), (421, 0.55, 10.5, 0.30, 2.4), (592, 0.52, 12, 0.32, 2.5), (228, 0.56, 8, 0.27, 2.0),
            (793, 0.52, 13, 0.32, 1.6), (510, 0.52, 11, 0.30, 2.3), (134, 0.55, 8, 0.26, 1.9), (880, 0.5, 13, 0.3, 1.3))
 LIPS = ((303, 11, 3.3), (238, 14, 2.7), (182, 20, 2.0), (126, 14, 2.9), (84, 15, 1.5),
         (640, 24, 3.3), (694, 13, 2.2), (601, 13, 2.4), (548, 18, 1.7), (500, 14, 3.1), (455, 14, 1.9), (416, 13, 3.4), (380, 9, 1.4),
@@ -912,17 +912,17 @@ def crag(kind, phi, t, W, H, seed):
 
 
 # the hill's front: rocks the slope has half swallowed, none like another: degrees along the path, height on the bank, half
-# width, height and depth, how far it is sunk, seed, its cracks (where across it, how the crack leans)
-STONES = ((1, 300.5, 0.32, 5.0, 4.3, 3.4, 0.63, 5, ((0.22, 0.42),)), (1, 311.5, 0.57, 2.7, 3.1, 2.6, 0.45, 9, ()), (1, 289.5, 0.66, 3.7, 2.7, 2.9, 0.50, 14, ((-0.25, -0.5),)),
-          (1, 303.5, 0.86, 2.1, 1.6, 1.9, 0.45, 22, ()), (1, 286.0, 0.30, 1.7, 1.5, 1.6, 0.40, 31, ()), (1, 315.5, 0.20, 1.6, 1.3, 1.5, 0.35, 44, ()),
-          (0, 284.0, 0.20, 3.9, 3.7, 3.0, 0.42, 63, ((-0.15, 0.4),)), (0, 281.0, 0.52, 2.8, 2.4, 2.4, 0.45, 71, ()), (0, 289.0, 0.06, 2.3, 1.7, 2.2, 0.35, 84, ()))
+# width, height and depth, how far it is sunk, seed
+STONES = ((1, 300.5, 0.41, 5.0, 3.7, 3.4, 0.80, 5), (1, 311.5, 0.57, 2.7, 3.1, 2.6, 0.67, 9), (1, 289.5, 0.66, 3.7, 2.7, 2.9, 0.72, 14),
+          (1, 303.5, 0.86, 2.1, 1.6, 1.9, 0.45, 22), (1, 281.5, 0.40, 1.7, 1.5, 1.6, 0.55, 31), (1, 315.5, 0.22, 1.6, 1.3, 1.5, 0.65, 44),
+          (0, 284.0, 0.20, 3.9, 3.7, 3.0, 0.42, 63), (0, 281.0, 0.52, 2.8, 2.4, 2.4, 0.45, 71), (0, 289.0, 0.06, 2.3, 1.7, 2.2, 0.35, 84))
 
 
 def outcrop():
-    """Weathered rocks in the bank over the great burrow: planes broken off at every side, cracked, moss where they lie flat,
+    """Weathered rocks in the bank over the great burrow: planes broken off at every side, moss where they lie flat,
     the turf hanging over their brows and grown up round their feet; what is in the hill is left out."""
     up = Vector((0, 0, 1))
-    for kind, phi, t, w, h, d, sunk, seed, cracks in STONES:
+    for kind, phi, t, w, h, d, sunk, seed in STONES:
         rr = random.Random(seed)
         grp = (('kopiec_d', 'kopiec_s', 'kopiec_g')[kind],)
         p, n = bank_frame(kind, phi, t)
@@ -930,6 +930,8 @@ def outcrop():
         o = Vector((n.x, n.y, 0)).normalized()
         s = Vector((-o.y, o.x, 0))
         roll, lean = rr.uniform(-0.22, 0.22), rr.uniform(0.22, 0.38)
+        if kind == 1 and w > 4:             # the big one stands as steep as the bank: its foot goes into the earth
+            roll, lean = 0.06, -0.12
         z = (up - o * lean + s * roll).normalized()          # it leans back into the slope
         x = z.cross(o).normalized()
         x = x if x.dot(s) > 0 else -x
@@ -941,7 +943,9 @@ def outcrop():
             planes.append((Vector(q) + Vector([rr.uniform(-0.22, 0.22) for _ in q]), rr.uniform(0.80, 0.95)))
         for q in ((1, 1, 0), (-1, 1, 0), (0, 1, 1), (0, 1, -1), (1, 0, 1), (-1, 0, 1), (1, 1, 1), (-1, 1, 1), (1, 1, -1), (-1, 1, -1)):
             if rr.random() < 0.85:
-                planes.append((Vector(q) + Vector([rr.uniform(-0.35, 0.35) for _ in q]), rr.uniform(0.90, 1.12)))
+                e = (Vector(q) + Vector([rr.uniform(-0.35, 0.35) for _ in q]), rr.uniform(0.90, 1.12))
+                if not (kind == 1 and w > 2.5 and q[1] > 0 > q[2]):     # the big ones run straight down into the slope: no underside
+                    planes.append(e)
 
         def solid(more=(), k=1.0):
             b = bmesh.new()
@@ -957,16 +961,8 @@ def outcrop():
 
         def world(v):
             return c + x * v.x * w + y * v.y * d + z * v.z * h
-        parts = [(solid(), None)]
-        if cracks:
-            parts = []
-            (at_, tilt), = cracks
-            q = Vector((1, 0.10, tilt)).normalized()
-            g = 0.11 / w
-            parts.append((solid([(q + Vector((0, 0.05, 0.02)), at_ - g)]), None))
-            parts.append((solid([(-q + Vector((0, 0.05, 0.02)), -at_ - g)]), None))
-            parts.append((solid([(q, at_ + 0.12), (-q, -at_ + 0.12)], 0.93), 'gleb'))
-        for b, dark in parts:
+        SV, SF = [], []
+        for b in (solid(),):
             for f in list(b.faces):
                 P = [world(v.co) for v in f.verts]
                 m = sum(P, Vector()) / len(P)
@@ -974,13 +970,12 @@ def outcrop():
                 for i in range(len(P)):
                     nn += (P[i] - m).cross(P[(i + 1) % len(P)] - m)
                 area, nn = nn.length / 2, nn.normalized()
-                if nn.dot(m - c) < 0 and not cracks:
+                if nn.dot(m - c) < 0:
                     nn = -nn
                 if all(hill_tree(grp).ray_cast(v + (m - v) * 0.02, o, 25)[0] for v in P + [m]):
                     continue
-                if dark:
-                    face(dark, P, nn)
-                    continue
+                SF.append(list(range(len(SV), len(SV) + len(P))))
+                SV += P
                 tone = 'trawa3' if nn.z > 0.74 else 'skala3' if nn.z > 0.45 else 'skala' if nn.dot(Vector((0.35, -0.75, 0.3))) > 0.42 else 'skala2' if nn.z > -0.35 else 'skala_m'
                 if area > 7 and len(P) > 3:                  # a broad plane is broken into dull facets
                     e = m + nn * rr.uniform(0.18, 0.42) + (P[0] - m) * rr.uniform(-0.3, 0.3)
@@ -990,6 +985,37 @@ def outcrop():
                 else:
                     face(tone, P, nn)
             b.free()
+        stone = BVHTree.FromPolygons(SV, SF)
+        if kind == 1 and w > 2.5:           # the earth under it: from inside its lower edge down into the slope, no hollow
+            C, N = [], 7
+            for i in range(N + 1):
+                v = (i / N * 2 - 1) * 1.02
+                z_ = [q.z for q in SV]
+                zz, top, low_ = max(z_), min(z_), None
+                while zz > top:
+                    q = c + s * v * w
+                    q.z = zz
+                    (a_, an_), b_ = stone.ray_cast(q + o * 14, -o, 32)[:2], hill_tree(grp).ray_cast(q + o * 14, -o, 32)[0]
+                    if a_ and b_ and (a_ - b_).dot(o) > 0.05 and an_.z * (1 if an_.dot(o) > 0 else -1) > -0.30:
+                        low_ = (a_, b_)
+                    zz -= 0.1
+                if low_:
+                    a_, b_ = low_
+                    d_ = (a_ - b_).dot(o)
+                    L_ = 0.7 + 0.8 * d_ + rr.uniform(0, 0.9)
+                    q = b_ - up * L_
+                    f_ = hill_tree(grp).ray_cast(q + o * 14, -o, 32)[0] or q
+                    a_ = a_ + up * 0.35 - o * 0.30
+                    C.append((a_, a_.lerp(f_, rr.uniform(0.34, 0.58)) + o * (0.10 + 0.12 * d_) + s * rr.uniform(-0.2, 0.2), f_ - o * 0.25))
+            for e, sg in ((0, -1), (-1, 1)) if len(C) > 1 else ():      # its ends run out into the slope
+                T_ = []
+                for q in C[e]:
+                    q = C[e][1].lerp(q, 0.55) + s * sg * rr.uniform(0.8, 1.3)
+                    T_.append((hill_tree(grp).ray_cast(q + o * 14, -o, 32)[0] or q) - o * 0.15)
+                C.insert(0 if e == 0 else len(C), tuple(T_))
+            for i, (A_, B_) in enumerate(zip(C, C[1:])):
+                for k_, m in ((0, ('ziemia2', 'nora2')[i % 2] if 0 < i < len(C) - 2 else 'trawa3'), (1, ('trawa', 'trawa2', 'trawa')[i % 3])):
+                    face(m, (A_[k_], B_[k_], B_[k_ + 1], A_[k_ + 1]), o)
         # the turf: over its brow, with torn tongues; at its foot
         k = max(2, round(w * 0.8))
         for i in range(k):
@@ -1001,7 +1027,7 @@ def outcrop():
             g = w / k * rr.uniform(1.0, 1.35)
             L = rr.uniform(0.5, 1.0) * (0.7 + 0.28 * h)
             hull(('trawa2', 'trawa_j', 'trawa')[(i + seed) % 3], [q + s * g * a + o * b_ + up * z_ for a, b_, z_ in ((-1, -1.5, 0.5), (1, -1.5, 0.6), (-0.9, 0.5, 0.05), (0.85, 0.6, 0.1), (0.1, -0.3, 0.85), (-0.45, 0.85, -L * rr.uniform(0.5, 1)), (0.4, 0.8, -L), (0, -1.2, -0.5))])
-        for i in range(2 if w > 2 else 1):
+        for i in range(1 if kind == 1 and w > 4 else 2 if w > 2 else 1):
             v = (-0.62, 0.5)[i] + rr.uniform(-0.2, 0.2)
             q = world(Vector((v, 0.5, -0.8)))
             q = on_hill(q, o, 0.0, grp)
@@ -1251,8 +1277,8 @@ def on_bank(kind, phi, t, off):
 # A root in the bank: its thickness, then (degrees along the path, height on the bank, how far out of the soil) from where it
 # breaks out to where it goes back in; `F`: the forks leaving it at a corner.
 ROOTS = (
-    (1, 0.95, ((331, 0.93, -0.8), (330, 0.84, 0.45), (327.5, 0.68, 0.40), (328.5, 0.52, 0.45), (325.5, 0.36, 0.25), (327, 0.22, -0.6)), ((2, (333, 0.56, 0.5), (334, 0.42, 0.45), (337, 0.30, -0.5)),)),
-    (1, 0.85, ((345, 0.92, -0.8), (346.5, 0.82, 0.55), (350, 0.68, 0.40), (348.5, 0.52, 0.45), (352.5, 0.36, 0.25), (351, 0.22, -0.6)), ((2, (354.5, 0.56, 0.3), (356, 0.44, -0.4)), (3, (345.5, 0.44, 0.35), (346, 0.32, -0.5)))),
+    (1, 0.85, ((327, 0.93, -0.8), (325, 0.84, 0.45), (320.5, 0.75, 0.35), (318.5, 0.64, -0.6)), ((1, (326.5, 0.72, 0.3), (325, 0.62, -0.5)),)),
+    (1, 0.80, ((352.5, 0.92, -0.8), (354, 0.82, 0.5), (357.5, 0.70, 0.40), (356, 0.56, 0.35), (358.5, 0.44, -0.6)), ()),
     (0, 0.80, ((312.6, 0.90, -0.7), (312.5, 0.82, 0.45), (310, 0.70, 0.45), (311.5, 0.55, 0.40), (308.5, 0.42, 0.2), (309, 0.32, -0.6)), ((3, (314.5, 0.44, 0.3), (314, 0.30, -0.5)),)),
     (1, 0.90, ((9, 0.90, -0.8), (11.5, 0.80, 0.4), (10, 0.64, 0.4), (14, 0.48, 0.4), (12.5, 0.32, 0.2), (15, 0.20, -0.6)), ((2, (6, 0.50, 0.3), (6.5, 0.36, -0.5)),)),
     (1, 0.80, ((57, 0.88, -0.7), (58, 0.80, 0.5), (62, 0.64, 0.45), (60, 0.46, 0.4), (64, 0.30, -0.6)), ((2, (67, 0.52, 0.35), (68.5, 0.40, -0.5)),)),
@@ -1320,6 +1346,9 @@ def roots():
             o = Vector((math.cos(an), math.sin(an) * SY, 0)).normalized()
             s_ = Vector((-o.y, o.x, 0))
             w, L = rr.uniform(0.9, 1.7), rr.uniform(0.9, 2.1)
+            if c < 0:
+                rr.random(), rr.random()
+                continue
             hull(('trawa2', 'trawa', 'trawa_j')[(i + h) % 3], [p + s_ * w * x + o * y + Vector((0, 0, z)) for x, y, z in ((-1, -0.5, 0.5), (1, -0.5, 0.45), (-0.9, 0.35, 0.1), (0.85, 0.45, 0.15), (0, -0.2, 0.75), (rr.uniform(-0.5, -0.2), 0.5, -L), (rr.uniform(0.2, 0.6), 0.45, -L * 0.6), (0, -0.7, -0.3))])
     for kind, f0, f1 in ((0, 60, 316), (1, 4, 358), (2, 366, 700)):       # and along the lips, sparse
         ph = f0
@@ -1915,7 +1944,11 @@ def stone_hare():
                 hull(b, [(sx * q[0], q[1], q[2]) for q in ((0.08, -0.62, 2.85), (0.44, -0.62, 2.85), (0.08, -0.32, 2.85), (0.42, -0.32, 2.85), (0.06, -0.38, 3.8), (0.66, -0.40, 3.75), (0.14, -0.08, 3.75), (0.60, -0.1, 3.7), (0.38, 0.02, 4.7))])
                 blob(b, (sx * 0.68, 0.45, 0.6), (0.36, 0.75, 0.62), 10, 12)
                 hull(b, [(sx * 0.12, -0.7, 1.5), (sx * 0.46, -0.7, 1.5), (sx * 0.12, -1.0, 0), (sx * 0.46, -1.0, 0), (sx * 0.12, -0.45, 0), (sx * 0.46, -0.45, 0), (sx * 0.3, -1.25, 0), (sx * 0.3, -0.4, 1.6)])
-                blob('czern', (sx * 0.43, -0.98, 2.68), (0.07, 0.10, 0.10), 9, 7)
+            for sx in (-1, 1):              # the eyes: sunk by half in the head's own planes
+                head = BVHTree.FromBMesh(BM[G][a])
+                q, d = XF @ Vector((sx * 2, -0.92, 2.70)), (XF.to_3x3() @ Vector((-sx, 0, 0))).normalized()
+                h = XF.inverted() @ head.ray_cast(q, d, 6)[0]
+                blob('czern', h - Vector((sx * 0.015, 0, 0)), (0.06, 0.11, 0.12), 9, 9)
             blob('trawa3', (0, 0.62, 1.72), (0.62, 0.85, 0.28), 11, 12, (-0.45, 0, 0))
             blob('trawa3', (0.1, -0.55, 3.03), (0.3, 0.34, 0.12), 12, 9)
 
@@ -2215,23 +2248,24 @@ def sheet(rows, seed, n=6):
             q = (R[i][j], R[i][j + 1], R[i + 1][j + 1], R[i + 1][j])
             tri = ((0, 1, 2), (0, 2, 3)) if (i + j) % 2 else ((0, 1, 3), (1, 2, 3))
             for t in tri:
-                face('woda_j' if math.sin(j * 1.9 + seed) + rr.uniform(-0.5, 0.5) > 0.35 else 'woda', [q[k] for k in t], o + Vector((0, 0, 0.5)))
+                face('woda_j' if math.sin(j * 1.9 + seed) + rr.uniform(-0.25, 0.25) > 0.35 else 'woda', [q[k] for k in t], o + Vector((0, 0, 0.5)))
     N = len(R) - 1
-    for k in range(max(2, n - 1)):
-        v, t0 = rr.uniform(0.4, n - 0.4), rr.uniform(0, 0.55)
-        t1 = min(1.0, t0 + rr.uniform(0.3, 0.8))
+    K = max(1, n // 2)
+    s = (R[0][-1] - R[0][0]).normalized()
+    for k in range(K):                      # a few broad soft strands, each down its own fold of the water
+        v = (k + 0.5 + rr.uniform(-0.2, 0.2)) / K * n
+        t0 = rr.uniform(0.02, 0.30)
+        t1 = min(0.97, t0 + rr.uniform(0.50, 0.68))
+        E_ = 2 * N
         L = []
-        for e in range(4):
-            t = (t0 + (t1 - t0) * e / 3) * N
-            i = min(N - 1, int(t))
-            x = max(0.05, min(n - 0.05, v + 0.28 * math.sin(e * 1.7 + k)))
-            j = min(n - 1, int(x))
-            p = R[i][j].lerp(R[i][j + 1], x - j).lerp(R[i + 1][j].lerp(R[i + 1][j + 1], x - j), t - i)
-            L.append(p + o * 0.10 + Vector((0, 0, 0.05)))
-        s = (R[0][-1] - R[0][0]).normalized()
-        w = (0.02, rr.uniform(0.10, 0.22), rr.uniform(0.14, 0.30), 0.03)
-        for e in range(3):
-            face('woda_j' if k % 3 == 1 else 'piana', (L[e] - s * w[e], L[e] + s * w[e], L[e + 1] + s * w[e + 1], L[e + 1] - s * w[e + 1]), o + Vector((0, 0, 0.3)))
+        for e in range(E_ + 1):
+            t = (t0 + (t1 - t0) * e / E_) * N
+            i, j = min(N - 1, int(t)), min(n - 1, int(v))
+            L.append(R[i][j].lerp(R[i][j + 1], v - j).lerp(R[i + 1][j].lerp(R[i + 1][j + 1], v - j), t - i) + o * 0.14 + Vector((0, 0, 0.05)))
+        g = rr.uniform(0.09, 0.13) * (R[N][-1] - R[N][0]).length / K
+        w = [g * math.sin(math.pi * min(1.0, 0.04 + 0.92 * (e / E_) ** 0.8)) for e in range(E_ + 1)]
+        for e in range(E_):
+            face('piana' if k % 2 == seed % 2 else 'woda_j', (L[e] - s * w[e], L[e] + s * w[e], L[e + 1] + s * w[e + 1], L[e + 1] - s * w[e + 1]), o + Vector((0, 0, 0.3)))
     return R
 
 
@@ -2330,7 +2364,7 @@ def water():
     foot = at(-0.6, lv - 0.1, 2.9)
     sheet([(A[0], s, 0.95), (A[1], s, 1.15), (A[1].lerp(B1, 0.45) + o * 0.30, turn(0.10), 1.25), (B1, turn(0.16), 1.7), (C1, turn(0.05), 2.0)], 3, 4)
     sheet([(C1 - up * 0.04, turn(0.0), 2.0), (C1.lerp(B2, 0.5) + o * 0.45, turn(-0.10), 2.35), (B2, turn(-0.20), 2.9), (C2 + s * 0.6, turn(-0.14), 3.1)], 7, 6)
-    sheet([(C2 - s * 0.5 - up * 0.04, turn(0.0), 1.9), ((C2 - s * 0.7).lerp(foot, 0.5) + o * 0.45, turn(0.12), 2.1), (foot, turn(0.18), 2.7)], 12, 5)
+    sheet([(C2 + s * 0.2 - up * 0.04, turn(0.0), 2.7), ((C2 + s * 0.2).lerp(foot, 0.5) + o * 0.45, turn(0.06), 3.0), (foot + s * 0.3, turn(0.12), 3.1)], 12, 6)
     c3 = C2 + s * 3.1 - o * 0.55
     f3 = at(3.2, lv - 0.1, 2.6)
     print('FOOT', [round(c, 2) for c in f3], 'ground', round(gtop(f3.x, f3.y), 2))
@@ -2346,8 +2380,8 @@ def water():
         P_ += [q + s * x * w - o * 2.0 + up * z_ for x in (-1, 1) for z_ in (-0.1, -h)]
         hull(('skala2', 'skala_m')[sd % 2], P_)
     for k, (c, z, e, r, h) in enumerate(((-3.1, zs * 0.86, 0.35, 1.45, 1.2), (2.7, zs * 0.80, 0.45, 1.6, 1.5), (-3.6, zs * 0.55, 0.7, 1.9, 1.35), (4.3, zs * 0.50, 0.7, 1.7, 1.2), (-4.3, zs * 0.24, 1.1, 1.8, 1.4), (5.9, zs * 0.22, 0.9, 2.0, 1.5),
-                                         (-4.6, 0.3, 2.3, 1.7, 1.0), (1.75, 0.4, 2.5, 1.0, 1.5), (6.2, 0.2, 2.2, 1.5, 0.9))):
-        rock(('skala', 'skala2', 'skala3')[k % 3], at(c, z, e - 0.45 * r), (r * 1.15, r, r * h), 230 + k, 14)
+                                         (-4.6, 0.3, 2.3, 1.7, 1.0), (2.6, 0.1, 3.5, 0.95, 0.9), (6.2, 0.2, 2.2, 1.5, 0.9), (4.7, 0.75, 2.35, 1.35, 1.25))):
+        rock('skala_m' if k in (7, 9) else ('skala', 'skala2', 'skala3')[k % 3], at(c, z, e - 0.45 * r), (r * 1.15, r, r * h), 230 + k, 14)
         if k in (0, 1, 3, 4):               # turf creeping over them out of the bank
             blob(('trawa2', 'trawa')[k % 2], at(c, z + r * h * 0.72, e - 0.85 * r), (r * 0.95, r * 0.75, 0.42), 250 + k, 9)
     foam(C1 + up * 0.02, turn(0.05), 1.8, 31, 4, 0.55)
@@ -2673,6 +2707,14 @@ def main():
     probe('way in', [(x, y, 0) for y in range(-64, -24, 2) for x in (-4, -2, 0, 2, 4)], 14, 0.2)
     probe('burrow', [(x, y, 0.1) for y in range(-14, 12, 2) for x in (-2, 0, 2)], 8.5, 0.6)
     probe('path', [tuple(ledge(p, -1).lerp(ledge(p, 1), t)) for p in range(4, 720, 6) for t in (0.3, 0.5, 0.7)], 8, 0.7)
+    least = []                              # the headroom over the winding path, all its width between the turf edges
+    for p in range(4, 717, 2):
+        for t in (0.12, 0.3, 0.5, 0.7, 0.88):
+            q = ledge(p, -1).lerp(ledge(p, 1), t)
+            hit, loc, _, _, ob, _ = sc.ray_cast(dg, q + Vector((0, 0, 1.2)), Vector((0, 0, 1)), distance=9)
+            if hit and loc.z - q.z < 9:
+                least.append((round(loc.z - q.z, 1), p, t, ob.name, round(loc.x), round(loc.y)))
+    print('HEADROOM under 9', sorted(least, key=lambda e: e[1]) or 'nowhere', len(least))
     for o in objs + [ref]:
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
