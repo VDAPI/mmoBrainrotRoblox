@@ -343,3 +343,7 @@ The facts of the animal are in the head of `jelen_baza.py`; shells, stirrup, buc
     An ornament on the breast sits in a plate on the leather (crown y 2.9, z -2.70), never in front of it.
    Taken by the moon set: open silver crescents and phases on antler chains, crescent croup cloth with birches, star map on the flap, a sprig of silver leaves,
    moonstone in a crescent.
+11. The spring set (`jelen_wiosna.py`): what grows on a cloth (leaves, flowers, twigs, bells) names its `host` and takes the cloth's finished weights and lift in `fitted`,
+    leaves point by point, flowers whole. A flower is a cupped rosette of 10-20 triangles with a picture seen from above; it has no back, so on the antlers every other
+    spray looks forward. No leaf before q 0.11 at the front edge (it flies off alone), none by the spine behind z 1.5 (Wladca Nocy). A set may keep a list of
+    patches of its own (`PATCHES`). Taken by it: cape of leaves, blossom on the antlers, wicker and birch bow, the bough from winter to spring on the flap.
