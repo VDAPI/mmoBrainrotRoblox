@@ -15,10 +15,10 @@ d = ImageDraw.Draw(M)
 fb = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 20)
 fs = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 15)
 d.text((14, 9), f'Zgniły Gaj  {V}', font=fb, fill=(230, 236, 250))
-d.text((200, 12), f'Mroczny Bór, Serce Lasu (26–33) · 135 × 137 st., drzewa 45–65 st. (konary do 94) · {TRIS} tri',
+d.text((200, 12), f'Mroczny Bór, Serce Lasu (26–33) · 135 × 137 st., drzewa 45–65 st. (konary do 89) · {TRIS} tri',
        font=fs, fill=(170, 182, 210))
-for x, y, t in ((10, 50, '1  z oczu gracza na podejściu (postać 5 st.): brama z korzeni i krąg martwych olbrzymów'),
-                (10, 690, '2  rozłupany pniak i staw żywicy'),
+for x, y, t in ((10, 50, '1  z oczu gracza na podejściu (postać 5 st.): brama z korzeni, Matka w głębi'),
+                (10, 690, '2  Matka Gaju, jej szlam i miejsce Elity'),
                 (650, 690, '3  śpiący ent i schody z hub')):
     w = d.textlength(t, font=fs)
     d.rectangle((x - 4, y - 3, x + w + 6, y + 19), fill=(16, 20, 34))
