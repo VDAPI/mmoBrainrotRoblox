@@ -1,21 +1,20 @@
-"""Rowniny Salamander v01 (swiat.rowniny-salamander): the Salamander Springs of Spalone Pustkowia (lvl 45-50), the
+"""Rowniny Salamander v02 (swiat.rowniny-salamander): the Salamander Springs of Spalone Pustkowia (lvl 45-50), the
 first hunting ground after the pass into the ash desert.
 
-A travertine mountain of hot-spring pools climbs in curved tiers (3, 9, 16, 24, 32, 39 studs) with turquoise hearts and
-amber edges, the mineral water falling from pool to pool. West of it the landmark: a banded geyser cone 58 studs high
-with small shelf pools hanging on its flanks. Behind both a cliff of hexagonal basalt columns, whose lower columns form
-a natural stairway winding up the back to the top pool. On the west side warm basalt slabs over glowing cracks (the
-salamanders bask here), burrows with warm light in the cliff's foot, clutches of smooth eggs, shed skins. East the
-half-ruined bathhouse of the ash kingdom (colonnade, apse with a broken half dome, warm bath, a round mosaic). South-west
-the hyenas' corner with old clean bones. In front an open plaza of cracked ash clay and the way out between two
-stone salamanders on basalt plinths.
+A travertine mountain of hot-spring basins climbs in tiers (3 to 39 studs): lips in rounded lobes, their undersides in
+shade, flowstone in mineral bands below them, thin falls from basin to basin. West of it the landmark: a geyser cone 58
+studs high with a huge ember-spotted salamander of dark stone wound round it, her head over the plaza. Behind both a
+cliff of basalt columns, whose lower columns form a stairway winding up the back to the top basin. The plaza: worn ash
+paving round a carved medallion (a curled salamander), a hot stream running across it to the lava crack. West the Elite's
+ground of cracked basalt below its basking rock (shed skin, clutch, embers), burrows in the cliff's foot. East the
+half-ruined bathhouse of the ash kingdom. South-west the hyenas' corner with old clean bones. The way in passes between
+two stone salamanders on basalt plinths. v01: git history (e.g. edd96d721).
 
 Units: 1 Blender unit = 1 stud. Origin = middle of the model at ground level; the way in comes from -Y (game +Z).
 Blender Z up, the GLB is Y up. One object per element group (salamandry_<group>), object origin = bottom centre; the
-1-stud marker cube `world_salamander_springs_01__ref` sits at the scene origin. Steam is an in-game effect: the soft
-puffs in the renders belong to the render-only context and are not in the GLB.
+1-stud marker cube `world_salamander_springs_01__ref` sits at the scene origin. Steam is an in-game effect.
 
-    /tmp/bpyenv/bin/python build.py --ver v01 [--no-render] [--samples 24] [--shots 1234] [--scale 100]
+    /tmp/bpyenv/bin/python build.py --ver v02 [--no-render] [--samples 24] [--shots 1234] [--scale 100]
 """
 import math
 import os
@@ -370,6 +369,15 @@ def columns():
                 other = tones[rr.randrange(3)]
                 face(other if other != tone else 'bazalt4' if tone == 'bazalt' else 'bazalt', [(*p[:2], foot), (*q[:2], foot), b, a], (nx, ny, 0))
                 face(tone, [a, b, q, p], (nx, ny, 0))
+                if G in ('brama', 'klif_boki') and rr.random() < (0.5 if G == 'brama' else 0.25):       # a dark crack down from the broken edge
+                    top_z, u0 = min(p[2], q[2]), rr.uniform(0.3, 0.7)
+                    low_z = top_z - (top_z - foot) * rr.uniform(0.35, 0.6)
+
+                    def on(u, z):
+                        return (p[0] + (q[0] - p[0]) * u + nx / L * 0.04, p[1] + (q[1] - p[1]) * u + ny / L * 0.04, z)
+                    mz, du = (top_z + low_z) / 2, rr.choice((-0.12, 0.12))
+                    face('czern', [on(u0 - 0.07, top_z - 0.02), on(u0 + 0.07, top_z - 0.02), on(u0 + du + 0.05, mz), on(u0 + du - 0.04, mz + 0.3)], (nx, ny, 0))
+                    face('czern', [on(u0 + du - 0.04, mz + 0.3), on(u0 + du + 0.05, mz), on(u0 + du * 0.2, low_z)], (nx, ny, 0))
             else:
                 face(tone, [(*p[:2], foot), (*q[:2], foot), q, p], (nx, ny, 0))
         if chip:
@@ -566,13 +574,13 @@ def spill(p, a, w, ground=0.12, warm=False, dry=False):
         return True
     rr = random.Random(int(p.seed * 31 + a * 100))
     H = p.h - z
-    strands = [(0.0, 0.5 * w)] + ([(rr.choice((-1, 1)) * rr.uniform(0.95, 1.25) * w, 0.2 * w)] if p.r > 6 and p.h > 12 else [])
+    strands = [(0.0, 0.36 * w)] + ([(rr.choice((-1, 1)) * rr.uniform(0.75, 1.15) * w, 0.15 * w)] if p.r > 6 else [])
     o = (math.cos(a), math.sin(a), 0.35)
     for k, (off, half) in enumerate(strands):
         b = a + off / p.r
         deeps = [t * H for t in ((0.3, 0.62, 1.0) if H > 3.5 else (0.45, 1.0))]
         prof = [(-min(2.0, p.r * 0.27) - 0.6, p.h - 0.5, 0.8), (-0.9, p.h + 0.07, 1.0), (0.4, p.h - 0.02, 1.0)]
-        prof += [(max(wall_d(p, b + e * half / p.r, max(0.6, d + c)) for e in (-1, 0, 1) for c in (-0.8, 0, 0.4)) + 0.3, p.h - d, 1.0 + 0.25 * d / H) for d in deeps]
+        prof += [(max(wall_d(p, b + e * half / p.r, max(0.6, d + c)) for e in (-1, 0, 1) for c in (-0.8, 0, 0.4)) + 0.3, p.h - d, rr.uniform(0.8, 1.25) + 0.45 * (d / H) ** 2) for d in deeps]
         rows = []
         for d, zz, g in prof:
             t = half * g / p.r
@@ -818,7 +826,7 @@ def salamander(body, legs, hc, fwd, hs, gape, step, tris, spots, mats, up=(0, 0,
     for sx in (-1, 1):
         blob('zar2', at((sx * 0.79, 0.52, 0.4)), (0.12 * hs, 0.17 * hs, 0.1 * hs), 3, 9, M)
     if gape > 0.12:
-        hull('zar', [at(q) for q in ((-0.55, 0.05, -0.1), (0.55, 0.05, -0.1), (-0.5, 0.05, -0.42), (0.5, 0.05, -0.42), (-0.3, 1.0, -0.14), (0.3, 1.0, -0.14), (-0.3, 0.9, -0.42), (0.3, 0.9, -0.42))])
+        hull('zar', [at(q) for q in ((-0.55, 0.05, -0.1), (0.55, 0.05, -0.1), (-0.5, 0.05, -0.42), (0.5, 0.05, -0.42), (-0.3, 0.6, -0.14), (0.3, 0.6, -0.14), (-0.25, 0.7, -0.5), (0.25, 0.7, -0.5))])
     return sh
 
 
@@ -856,16 +864,16 @@ def beast():
     legs = [leg(262, 25.0, 34, -8.0, 1.9), leg(268, 28.0, 30, 9.5, 1.8), leg(100, 14.5, 34, -6.0, 2.0), leg(100, 17.0, 34, 8.0, 1.9)]
     rr = random.Random(5)
     spots = []
-    for i in range(3, len(body) - 3):
+    for i in range(3, len(body) - 3, 2):
         x, y, z, r = body[i]
         o = np.array([x - KX, y - KY, 0]) / math.hypot(x - KX, y - KY)
-        e = (0.95 if i % 2 else 0.15) + rr.uniform(-0.2, 0.2)
-        spots.append(((x, y, z) + (o * math.cos(e) + np.array([0, 0, math.sin(e)])) * r * 0.98, r * rr.uniform(0.34, 0.52)))
+        e = (1.0 if i % 4 == 1 else 0.05) + rr.uniform(-0.15, 0.15)
+        spots.append(((x, y, z) + (o * math.cos(e) + np.array([0, 0, math.sin(e)])) * r * 0.98, r * rr.uniform(0.4, 0.55)))
     fwd = (0.50, -0.80, -0.30)
     hm = head_frame(fwd)
     for q, r in (((-0.35, -0.35, 0.62), 0.3), ((0.4, -0.2, 0.62), 0.26), ((0.0, 0.75, 0.45), 0.24), ((-0.95, -0.4, 0.1), 0.28), ((0.95, -0.5, 0.1), 0.28)):
         spots.append((np.array(hc) + hm @ (np.array(q) * 4.6), r * 4.6))
-    salamander(body, legs, hc, fwd, 4.6, 0.34, 0.62, 1950, spots, ('bestia', 'bestia2', 'plama'))
+    salamander(body, legs, hc, fwd, 4.6, 0.34, 0.62, 1900, spots, ('bestia', 'bestia2', 'plama'))
     BEAST[:] = [tuple(float(u) for u in q) for q in body] + [(*hc, 4.0)]
     LIGHTS.append(((hc[0] + 3.5, hc[1] - 5.5, hc[2] - 3.0), 260, (1.0, 0.5, 0.2)))
 
@@ -1170,7 +1178,7 @@ def basking():
                  ([(-24.4, -13.8), (-22.2, -12.6), (-20.8, -10.8), (-21.4, -7.4), (-19.6, -4.6)], 0.5), ([(-46.6, -0.4), (-44.6, 3.0), (-46.0, 6.6)], 0.3),
                  ([(-50.4, -16.6), (-47.4, -15.8), (-45.4, -13.6)], 0.3), ([(18.6, -62.6), (16.4, -64.0), (17.0, -66.0)], 0.22), ([(-16.8, -63.0), (-19.6, -62.4), (-22.0, -63.6)], 0.24),
                  ([(52.4, -46.0), (49.8, -44.4), (49.0, -41.8)], 0.26)):
-        ember_crack(P, w)
+        ember_crack(P, w * 0.72)
 
 
 CRACKS = (((-8.2, 0.6), (-2.6, -0.6)), ((-2.6, -0.6), (0.6, 0.9)), ((0.6, 0.9), (8.2, 0.2)), ((0.6, 0.9), (1.8, 5.6)), ((-2.6, -0.6), (-3.8, -5.6)))
@@ -1303,7 +1311,7 @@ def life():
     for k, (x, y, r) in enumerate(((-17, -1, 2.6), (-6, -7.5, 2.2), (31, -4.6, 2.4), (47, 4, 2.8), (-57, 21.5, 3.6), (-43, 12.5, 3.0), (-18.5, 12, 3.0),
                                    (56, 26, 2.6), (59, 30, 2.8), (-51, 12, 2.2), (-13, 12.5, 2.4), (-60, 30, 3.0))):
         crust(x, y, r, 300 + k, 'siarka' if k % 3 else 'siarka2')
-    for k, (x, y, s) in enumerate(((-58, 4, 2.6), (-19, -47, 2.2), (22, -52, 2.6), (54.5, -44.5, 1.9), (-22, 48.5, 2.0), (61, 20, 2.4), (-47, -27.5, 1.7), (-61, 24, 2.2))):
+    for k, (x, y, s) in enumerate(((-58, 4, 2.6), (-19, -47, 2.2), (22, -52, 2.6), (54.5, -44.5, 1.9), (-22, 48.5, 2.0), (61, 20, 2.4), (-61, 24, 2.2))):
         shards(x, y, s, 400 + k)
     for k, (x, y, L, W, h, rz) in enumerate(((36, -56, 10, 4, 2.4, 0.2), (63, 6, 6, 3, 2.0, 1.4), (-63, -56, 6, 4, 2.4, 0.8), (61, 46, 6, 4, 3, 0.8))):
         ash_drift((x, y, 0), L, W, h, rz, 700 + k)
@@ -1505,7 +1513,7 @@ def gate():
     for sx in (-1, 1):
         x, y = sx * GX, -55.0
         for k, (dx, dy, h, r) in enumerate(((0, 0, 7.0, 3.0), (sx * 5.0, 1.2, 7.0, 2.9), (sx * 3.0, 5.2, 13.5, 2.9), (sx * 8.0, 5.0, 17.5, 3.0), (sx * 9.6, 0.6, 6.0, 2.8),
-                                            (0.2 * sx, -4.9, 5.8, 2.8), (sx * 4.8, -3.9, 4.6, 2.8), (sx * -1.9, 4.8, 5.0, 2.6), (sx * 12.6, 4.4, 9.5, 2.8), (sx * 2.0, 9.6, 8.0, 2.8))):
+                                            (0.2 * sx, -4.9, 5.8, 2.8), (sx * 4.8, -3.9, 4.6, 2.8), (sx * -1.9, 4.8, 5.0, 2.6), (sx * 12.6, 4.4, 9.5, 2.8), (4.6 if sx > 0 else -2.4, 9.6, 8.0, 2.8))):
             hexcol(x + dx, y + dy, h * (1 if sx < 0 else 1.12 if h > 12 else 1), r, 'bazalt' if k % 2 else 'bazalt2', math.pi / 6, cap='bazalt3' if k in (0, 1, 5) else None)
         brazier(sx * 12.4, -64.4, 0.0, 3.4, 200)
 
@@ -1525,7 +1533,7 @@ def hyenas():
             hull('bazalt3', [(-7.4, -1.0, 4.6), (-2.5, -3.6, 4.4), (5.0, -2.8, 5.0), (7.8, 1.6, 6.4), (4.6, 6.4, 7.6), (-6.6, 5.0, 7.0), (-6.4, -1.4, 6.0), (-1.8, -3.9, 5.8), (4.4, -3.2, 6.6), (6.6, 1.8, 8.4), (3.0, 5.4, 9.8), (-4.8, 4.4, 9.0)])
             face('czern', [(-4.6, 1.2, 0.1), (4.8, 1.2, 0.1), (4.6, 1.2, 5.4), (-4.4, 1.2, 5.0)], (0, -1, 0))
         # rib cage of an old giant beast, clean and white
-        with place((-0.5, -11.5, 0), rz=0.12):
+        with place((-6.5, -17.0, 0), rz=0.2):
             P = [Vector((-6.5 + i * 1.45, 0.3 * math.sin(i * 0.7), 3.0 - 0.05 * (i - 4) ** 2)) for i in range(10)]
             for i, p in enumerate(P):
                 box('kosc2' if i % 2 else 'kosc', p, (1.05, 0.9, 0.85), (0, 0.06 * (i - 4), 0))
@@ -1540,8 +1548,8 @@ def hyenas():
                         limb('kosc', p, q1, 0.32, 0.3, 3)
                         limb('kosc', q1, q2, 0.3, 0.26, 3)
                         limb('kosc2', q2, q3, 0.26, 0.1, 3)
-        skull((-9.6, -12.1, 0.0), 2.3, -1.4, 1, 0.05)
-        for k, (x, y, s, rz) in enumerate(((-7.0, -5.6, 1.0, 0.6), (-10.6, -10.0, 0.8, 2.4), (12.5, -7.0, 0.9, 4.2))):
+        skull((-15.2, -18.6, 0.0), 2.3, -1.35, 1, 0.05)
+        for k, (x, y, s, rz) in enumerate(((-7.0, -5.6, 1.0, 0.6), (-10.6, -10.0, 0.8, 2.4), (2.6, -14.4, 0.9, 4.2))):
             skull((x, y, 0), s, rz, k)
         for k in range(6):
             a, d = rr.uniform(0, 6.28), rr.uniform(1.0, 6.5)

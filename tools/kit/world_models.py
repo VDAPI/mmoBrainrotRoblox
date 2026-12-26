@@ -6498,7 +6498,7 @@ PREPARED['world_salamander_springs_01'] = {
                  woda_t='SmoothPlastic', woda_s='SmoothPlastic', jajo2='SmoothPlastic',
                  wylinka='SmoothPlastic', wylinka2='SmoothPlastic', glina='Slate', glina2='Slate', glina3='Slate', ochra='Limestone', rdza='Limestone', cien='Limestone',
                  bestia='Basalt', bestia2='Basalt', plama='Slate', bazalt4='Basalt'),
-    'transparent': {'salamandry_woda_s': 0.15, 'salamandry_wylinka': 0.1, 'salamandry_wylinka2': 0.1},
+    'transparent': {'salamandry_woda_s': 0.3, 'salamandry_piana': 0.2, 'salamandry_wylinka': 0.1, 'salamandry_wylinka2': 0.1},
     'shadowless': ['salamandry_zar', 'salamandry_zar2', 'salamandry_siarka', 'salamandry_siarka2', 'salamandry_szczelina',
                    'salamandry_woda_s', 'salamandry_piana', 'salamandry_trzcina', 'salamandry_trzcina2'],
     'lights': [light((-33.0, 33.0, 59.5), 30, 1.2, '#FF9947', lamp=False), light((-21.5, 14.5, 26.5), 22, 1.0, '#FF8C40', lamp=False), light((44.2, -28.0, 3.0), 16, 0.8, '#73F2E6', lamp=False)] + [
