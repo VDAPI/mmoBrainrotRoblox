@@ -44,9 +44,9 @@ PAL = {
     'bazalt': '#45434C', 'bazalt2': '#57545E', 'bazalt3': '#35343C', 
     'nora': '#33231D', 'czern': '#0E0B0C',
     # sand and ash
-    'piasek': '#A29070', 'piasek2': '#917E61', 'piasek3': '#AD9B7A', 'slad': '#806E54', 'popiol': '#7F776F', 'popiol2': '#81766A',
+    'piasek': '#A29070', 'piasek2': '#917E61', 'piasek3': '#AD9B7A', 'slad': '#8C7A5E', 'popiol': '#7F776F', 'popiol2': '#81766A',
     # the shed shell
-    'pancerz': '#E0BE86', 'pancerz2': '#CBA167', 'pancerz3': '#A67A48', 'staw': '#6B4730', 'wnetrze': '#3A2620', 'zadlo': '#4A2C22',
+    'pancerz': '#E0BE86', 'pancerz2': '#C2955C', 'pancerz3': '#A67A48', 'staw': '#6B4730', 'wnetrze': '#3A2620', 'zadlo': '#4A2C22',
     # egg sacs
     'jajo': '#E9C48C', 'jajo2': '#DDAF70', 'jajo_rdzen': '#FFA23A', 'skorupa': '#C2A273', 'skorupa2': '#8E6B47',
     # the live ones in their burrows
@@ -306,16 +306,16 @@ def ash_drift(c, L, W, h, rz, seed, m='popiol'):
     """Low asymmetric ash drift / dune: wide flat base, crest pushed to the lee side."""
     rr = random.Random(seed)
     pts = []
-    for i in range(12):
-        a = 2 * math.pi * i / 12
+    for i in range(9):
+        a = 2 * math.pi * i / 9
         k = rr.uniform(0.85, 1.08)
         pts.append((L * math.cos(a) * k, W * math.sin(a) * k, -0.25))
-    for t in (-0.55, -0.2, 0.2, 0.55):
+    for t in (-0.5, 0.0, 0.5):
         pts.append((t * L, W * 0.35 + rr.uniform(-0.1, 0.1) * W, h * (1 - 1.2 * t * t) * rr.uniform(0.85, 1.0)))
     for t in (-0.75, 0.0, 0.7):
         pts.append((t * L, -W * 0.45, h * 0.35 * (1 - t * t)))
-    for i in range(10):
-        a = 2 * math.pi * i / 10
+    for i in range(7):
+        a = 2 * math.pi * i / 7
         pts.append((0.68 * L * math.cos(a), 0.6 * W * math.sin(a) + 0.1 * W, h * 0.5 * rr.uniform(0.9, 1.05)))
     hull(m, pts, mtx(c, (0, 0, rz)))
 
@@ -409,7 +409,7 @@ SOFT_B = ['bazalt3', 'bazalt', 'bazalt3', 'bazalt', 'bazalt', 'bazalt3', 'bazalt
 HARD_B = ['bazalt', 'bazalt2', 'bazalt2', 'bazalt', 'bazalt2', 'bazalt2', 'bazalt', 'bazalt2']
 
 
-def burrow(loop, m, crust, rr, depth, fill=0.68, drop=0.0, flat=0.62):
+def burrow(loop, m, crust, rr, depth, fill=0.68, drop=0.0, flat=0.62, far=False):
     """A burrow dug into the patch bounded by `loop` (ccw from outside): the wall caves in towards an uneven mouth with a
     flat sill, then an earthen throat that loses its light. No rim is stamped on it."""
     n = len(loop)
@@ -441,9 +441,12 @@ def burrow(loop, m, crust, rr, depth, fill=0.68, drop=0.0, flat=0.62):
         j = (i + 1) % n
         quad(m, loop[i], loop[j], hole[j], hole[i])
         quad(crust, hole[i], hole[j], mid[j], mid[i])
-        quad('nora', mid[i], mid[j], end[j], end[i])
-    for i in range(1, n - 1):
-        tri('czern', end[0], end[i], end[i + 1])
+        if not far:
+            quad('nora', mid[i], mid[j], end[j], end[i])
+    e = mid if far else end
+    mc = sum(e, Vector()) / n
+    for i in range(n):
+        tri('czern', mc, e[i], e[(i + 1) % n])
     cc = c - v * drop
     MOUTHS.append((cc, nor, min(ru, rv)))
     return cc, nor, ru, rv, u, v
@@ -497,7 +500,7 @@ def tower(cx, cy, L, T, h, seed, lean=(0, 0), rot=0.0, basalt=False, n=13, holes
         p1, p2 = rr.uniform(0, 6.28), rr.uniform(0, 6.28)
         out_ = [max(-0.02, min(0.17, 0.075 + 0.075 * math.sin(a + p1) + 0.055 * math.sin(3 * a + p2) + rr.uniform(-0.02, 0.02))) for a in ang]
         th = rr.uniform(0.9, 2.0)
-        if b % 3 == 0:                                      # a thick bed with a face of its own
+        if b % 4 == 0:                                      # a thick bed with a face of its own
             rings.append(ring(z + 0.25, 0.95, [q * 0.9 for q in out_]))
             kind.append(('under', b))
             th += 0.5
@@ -528,9 +531,9 @@ def tower(cx, cy, L, T, h, seed, lean=(0, 0), rot=0.0, basalt=False, n=13, holes
         print('  BIG burrow', [round(q, 1) for q in r[0]], 'width', round(2 * r[2], 1), 'height', round(2 * r[3], 1), 'n', [round(q, 2) for q in r[1]])
         for k in range(8):                                      # rough stones the digging left round the mouth
             q = math.pi * (k / 7.0) * 1.16 - 0.25
-            p = r[0] + r[4] * (r[2] * 1.16 * math.cos(q)) + r[5] * (r[3] * 1.12 * math.sin(q)) - r[1] * 0.1
+            p = r[0] + r[4] * (r[2] * 1.12 * math.cos(q)) + r[5] * (r[3] * 1.08 * math.sin(q)) - r[1] * 0.75
             s = rr.uniform(0.75, 1.35) * min(1.0, r[2] / 5)
-            rock((H if k % 3 else S)[1], p, (s * 1.25, s * 1.1, s), seed * 7 + k, 8)
+            blob((H if k % 3 else S)[1], p, (s * 1.7, s * 1.5, s * 1.25), seed * 7 + k, 9, (0, 0, k))
         return r
     out = [mouth(*q) for q in big]
     for ang_, zt in mids:                                   # burrows as wide as two bays, higher up
@@ -582,7 +585,7 @@ def tower(cx, cy, L, T, h, seed, lean=(0, 0), rot=0.0, basalt=False, n=13, holes
             if (i, j) in pick:
                 f = pick[(i, j)]
                 loop = [p for e in range(4) for p in (q[e], (q[e] + q[(e + 1) % 4]) / 2)]
-                r = burrow(loop, S[bi], S[0], rr, 2.6 * f + 0.6 if cen.z < h * 0.6 else 1.0, f, (1 - f) * rr.uniform(-0.6, 1.0))
+                r = burrow(loop, S[bi], S[0], rr, 2.6 * f + 0.6 if cen.z < h * 0.6 else 1.0, f, (1 - f) * rr.uniform(-0.6, 1.0), far=cen.z > 22)
                 if spoils and f > 0.45 and rr.random() < 0.75:
                     low = r[3] * 0.62 + ((r[0] - r[5] * r[3] * 0.62).z - rings[i][j].z)
                     spoil(r[0], r[1], r[2] * 0.9, max(0.6, low), rr.uniform(0.8, 1.3), dust)
@@ -625,7 +628,7 @@ def fins():
     global G
     R = math.radians
     G = 'pletwa_glowna'     # east: the tallest tower with the great burrow, its two lower shoulders
-    HOLES['e'] = tower(49, 14, 40, 22, 57, 11, (-14, -7), R(114), n=14, holes=4, big=[(205, 0, 9, 3, 2.6, 10.0, 0.74)], slant=0.45, mids=((182, 18), (228, 25), (200, 36)))
+    HOLES['e'] = tower(48, 14, 40, 19, 57, 11, (-14, -7), R(114), n=14, holes=4, big=[(205, 0, 9, 3, 2.6, 10.0, 0.74)], slant=0.45, mids=((182, 18), (228, 25), (200, 36)))
     tower(45, 36, 15, 12, 33, 12, (-3, -3), R(20), n=9, holes=3, top=0.45)
     HOLES['e2'] = tower(55.5, -7, 14, 13, 38, 13, (-5, 0), R(80), n=9, holes=4, top=0.42)
     G = 'pletwa_zach'       # west
@@ -697,8 +700,8 @@ def sheet(m, cx, cy, rx, ry, h, seed, n=36, fs=(0.3, 0.58, 0.82, 0.95, 1.0), lob
     SHEETS.append(BVHTree.FromPolygons(vs, [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(T))]))
 
 
-def ribbon(m, path, w, dz, seed, wob=0.15, tip=0.0):
-    """A thin strip on the sand, narrowing to nothing at both ends."""
+def ribbon(m, path, w, dz, seed, wob=0.15, tip=0.0, edge=-0.12):
+    """A low strip on the sand, narrowing to nothing at both ends; its sides dive under the sand, so it throws no line."""
     rr = random.Random(seed)
     P = [Vector((x, y, 0)) for x, y in path]
     prev = None
@@ -708,12 +711,13 @@ def ribbon(m, path, w, dz, seed, wob=0.15, tip=0.0):
         nr = Vector((d.y, -d.x, 0))
         t = i / n
         ww = w * max(tip, min(1.0, 3.2 * min(t, 1 - t))) * rr.uniform(1 - wob, 1 + wob) / 2 + 0.02
-        cur = [p - nr * ww, p + nr * ww]
-        z = max(gz(q.x, q.y) for q in cur + [p]) + dz
-        for q in cur:
-            q.z = z
+        cur = [p - nr * ww, p.copy(), p + nr * ww]
+        z = max(gz(q.x, q.y) for q in cur + [p + d * 0.7, p - d * 0.7])
+        for q, e in zip(cur, (edge, dz, edge)):
+            q.z = (z if e == dz else gz(q.x, q.y)) + e
         if prev:
-            quad_to(m, prev[0], prev[1], cur[1], cur[0], (0, 0, 1))
+            for e in (0, 1):
+                quad_to(m, prev[e], prev[e + 1], cur[e + 1], cur[e], (0, 0, 1))
         prev = cur
 
 
@@ -747,7 +751,7 @@ def tracks(P, gap, s=1.0, m='slad'):
 def sand():
     global G
     G = 'piasek'
-    sheet('piasek', 0, -10, 41, 45, 0.24, 1, 48, lob=0.16)
+    sheet('piasek', 0, -10, 41, 45, 0.24, 1, 42, lob=0.16)
     sheet('piasek3', -4, -34, 19, 17, 0.15, 2, 30, (0.45, 0.85, 1.0), 0.3, sink=0.25)
     sheet('piasek3', -8, 4, 15, 10, 0.15, 3, 26, (0.5, 0.85, 1.0), 0.32, sink=0.25)
     # the volcano's ash lies round the feet of the towers, where the cracks breathe
@@ -755,7 +759,7 @@ def sand():
         sheet('popiol2', x, y, rx, ry, 0.17, 20 + k, 18, (0.55, 0.87, 1.0), 0.34, rz=rz, sink=0.3)
     # the Elite's sand: trodden dark inside a low thrown-up ring
     prof = {0: 0.16, 0.45: 0.14, 0.76: 0.16, 0.87: 0.62, 0.94: 0.5}
-    sheet('piasek2', ELITE[0], ELITE[1], 19.5, 19.0, 0.2, 7, 40, (0.45, 0.76, 0.87, 0.94, 1.0), 0.07, rim=lambda f: prof.get(f, 0), sink=0.35)
+    sheet('piasek2', ELITE[0], ELITE[1], 19.5, 19.0, 0.2, 7, 34, (0.45, 0.76, 0.87, 0.94, 1.0), 0.07, rim=lambda f: prof.get(f, 0), sink=0.35)
     G = 'slady'
     # wind ripples in three calm places: low ridges, thin at both ends
     rr = random.Random(3)
@@ -765,7 +769,7 @@ def sand():
             o = Vector((cx - math.sin(a) * k * 1.7 + rr.uniform(-1, 1), cy + math.cos(a) * k * 1.7))
             P = [o + Vector((math.cos(a), math.sin(a))) * L * (t / 3 - 1) + Vector((-math.sin(a), math.cos(a))) * 0.35 * math.sin(t * 1.4 + k) for t in range(7)]
             z = max(gz(p.x, p.y) for p in P)
-            A = [Vector((p.x, p.y, z + 0.02 + 0.2 * math.sin(math.pi * t / 6))) for t, p in enumerate(P)]
+            A = [Vector((p.x, p.y, z + 0.02 + 0.13 * math.sin(math.pi * t / 6))) for t, p in enumerate(P)]
             nr = Vector((-math.sin(a), math.cos(a), 0))
             for t in range(6):
                 w0, w1 = 0.75 * math.sin(math.pi * t / 6), 0.75 * math.sin(math.pi * (t + 1) / 6)
@@ -773,13 +777,13 @@ def sand():
                 quad_to(m, A[t], A[t + 1], lo1 + nr * w1 * 0.6, lo0 + nr * w0 * 0.6, (nr.x, nr.y, 1))
                 quad_to(m, A[t], A[t + 1], lo1 - nr * w1, lo0 - nr * w0, (-nr.x, -nr.y, 1))
     for k, (a, b, bend) in enumerate(TRAILS):       # drag trails from the plaza to the burrows
-        P = curve(a, b, bend, 12)
-        ribbon('slad', P, 0.95, 0.08, 40 + k, 0.35)
-        tracks(P, 1.7)
+        P = curve(a, b, bend, 9)
+        ribbon('slad', P, 1.5, 0.08, 40 + k, 0.12)
+        tracks(P, 1.8)
     for k in range(5):                              # what the Elite drags round its own circle
         a0, r = k * 1.32, (11.6, 9.4, 12.6, 6.2, 10.6)[k]
         P = [(ELITE[0] + (r - t * 0.12) * math.cos(a0 + t * 0.12), ELITE[1] + (r - t * 0.12) * math.sin(a0 + t * 0.12)) for t in range(10)]
-        ribbon('slad', P, 1.0, 0.08, 60 + k, 0.4)
+        ribbon('slad', P, 1.5, 0.08, 60 + k, 0.14)
         if k % 2 == 0:
             tracks(P, 1.5, 0.9)
     G = 'zaspy'
@@ -815,8 +819,8 @@ def funnels():
 
 
 # ember cracks: from the volcano's side through the ash to the towers' feet
-CRACKS = [(((-51, -14), (-37, -15)), 1), (((-46, -20), (-41, -7)), 0), (((-43, 41), (-31, 36)), 1), (((52, 30), (36, 27)), 1), (((41, 34), (43, 21)), 0),
-          (((52, -34), (39, -36)), 1), (((-33, -53), (-22, -50)), 0)]
+CRACKS = [(((-51, -13), (-24, -17)), 1), (((-46, -20), (-41, -7)), 0), (((-43, 41), (-31, 36)), 1), (((52, 30), (36, 27)), 0),
+          (((52, -34), (39, -36)), 1), (((-31, -53), (-13, -56)), 1), (((37, 4), (18.5, 2)), 1)]
 
 
 def cracks():
@@ -829,7 +833,7 @@ def cracks():
             a, b = Vector(a), Vector(b)
             nr = Vector((-(b - a).y, (b - a).x)).normalized()
             return [tuple(a.lerp(b, i / n) + nr * (rr.uniform(-w, w) if 0 < i < n else 0)) for i in range(n + 1)]
-        P = jag(a, b, 7, 1.0)
+        P = jag(a, b, 8 if (Vector(b) - Vector(a)).length > 16 else 6, 1.0)
         sets = [(P, 1.0)]
         if branch:
             q = Vector(P[3])
@@ -837,8 +841,8 @@ def cracks():
             sets.append((jag(q, q + Matrix.Rotation(0.9, 2) @ d * 5.5, 4, 0.5), 0.7))
         for P, w in sets:
             G = 'zar'
-            ribbon('czern', P, 1.5 * w, 0.09, 700 + k, 0.35)
-            ribbon('zar', P, 0.5 * w, 0.15, 710 + k, 0.4)
+            ribbon('czern', P, 2.4 * w, 0.13, 700 + k, 0.35, edge=0.04)
+            ribbon('zar', P, 0.85 * w, 0.24, 710 + k, 0.45, edge=0.1)
             G = 'odlamki'
             for i in range(1, len(P) - 1, 2):                      # lifted crust along it
                 x, y = P[i]
@@ -847,7 +851,7 @@ def cracks():
                 dd = (Vector(b) - Vector(a)).normalized()
                 rock('bazalt3' if i % 2 else 'bazalt', (x - dd.y * o, y + dd.x * o, gz(x, y) + 0.12), (s * 1.3, s, 0.42), 800 + k * 9 + i, 8, 0.5)
         m = Vector(sets[0][0][3])
-        if k in (0, 2, 3, 5):
+        if k in (0, 2, 4, 5, 6):
             LIGHTS.append(((m.x, m.y, 1.6), 260, (1.0, 0.42, 0.16)))
 
 
@@ -969,13 +973,16 @@ def husk():
              capm='pancerz2')
         loft('staw', [sec(-4.0, 10.2, 14.0, 1.6, 0.0), sec(-2.4, 10.2, 13.8, 1.6, 0.0)])
         plate(-4.6, 11.0, 12.2, -3.0, 11.9, 12.9, 2.0, 'pancerz3', n=8, inner=False)        # the shield's thick back rim
+        P = [(0.1, -14.2, 12.0, 0.12), (-0.5, -12.0, 13.0, 0.55), (0.35, -9.6, 13.8, 0.7), (-0.35, -6.8, 14.4, 1.0), (0.2, -3.8, 14.9, 1.35)]
+        for (x0, y0, z0, w0), (x1, y1, z1, w1) in zip(P, P[1:]):       # the split it climbed out by, wider to the back
+            quad_to('oczodol', (x0 - w0, y0, z0 + 0.1), (x0 + w0, y0, z0 + 0.1), (x1 + w1, y1, z1 + 0.1), (x1 - w1, y1, z1 + 0.1), (0, 0, 1))
         for s in (-1, 1):
             # great empty eyes; the clutch inside glows through them
             blob('oczodol', (s * 3.4, -15.9, 10.1), (2.1, 1.75, 1.8), 4, 14, (0.5, 0, 0))
-            blob('zar', (s * 3.2, -17.05, 9.75), (0.62, 0.66, 0.5), 5, 8, (0.5, 0, 0))
-            sweep('pancerz3', [(s * 0.9, -17.5, 9.9), (s * 3.2, -16.6, 12.2), (s * 6.0, -14.4, 13.2)], [(0.8, 0.6), (1.1, 0.7), (0.5, 0.4)], 5)
+            blob('zar', (s * 3.35, -17.3, 9.95), (0.72, 0.6, 0.72), 6, 14, (0.3, 0, 0))
+            sweep('pancerz3', [(s * 1.0, -17.2, 10.6), (s * 3.2, -16.5, 12.2), (s * 6.0, -14.6, 12.4)], [(0.8, 0.6), (1.1, 0.7), (0.5, 0.4)], 5)
             for e in range(3):
-                blob('oczodol', (s * (6.75 + e * 0.62), -16.6 + e * 1.7, 7.9 + e * 0.35), (0.62, 0.62, 0.6), 5, 8)
+                blob('oczodol', (s * (6.75 + e * 0.66), -16.9 + e * 1.7, 7.9 + e * 0.35), (0.75, 0.75, 0.68), 6, 12)
             # the two small jaws under the face
             sweep('pancerz2', [(s * 2.3, -16.5, 5.4), (s * 2.7, -20.2, 5.3), (s * 2.3, -22.0, 4.4)], [(1.7, 1.7), (2.0, 1.9), (1.3, 1.2)], 7)
             finger([(s * 3.0, -21.0, 4.7), (s * 3.1, -22.8, 3.9), (s * 2.6, -24.2, 2.7), (s * 1.6, -24.8, 1.7)], [0.9, 0.85, 0.65, 0.4], 'pancerz3', (-s, 0, -0.3), 0)
@@ -988,7 +995,7 @@ def husk():
         for i in range(7):
             y = -3.2 + i * 3.35
             (w, h), (w1, h1) = W[i], W[i + 1]
-            args = (y, w - 0.3, h - 0.45, y + 3.6, w1 + 0.6, h1 + 0.5, zb)
+            args = (y, w - 0.5, h - 0.85, y + 3.7, w1 + 0.95, h1 + 0.95, zb)
             m = ('pancerz', 'pancerz2')[i % 2]
             if i in (1, 2):                                  # broken open on the right flank: the eggs inside show
                 plate(*args, m, n=6, a0=math.pi * (0.40 if i == 1 else 0.46), a1=math.pi, jag=0.35, seed=10 + i)
@@ -998,7 +1005,7 @@ def husk():
             for a in ((0.5,) if i in (1, 2) else (0.5, 0.27, 0.73)):       # blunt keels along the back
                 c = Vector(((w1 + 0.5) * math.copysign(abs(math.cos(a * math.pi)) ** 0.8, 0.5 - a) if a != 0.5 else 0, y + 2.9, zb + (h1 + 0.4) * math.sin(a * math.pi) ** 0.9))
                 o = Vector((math.cos(a * math.pi), 0, math.sin(a * math.pi)))
-                limb('pancerz3', c - o * 0.4 - Vector((0, 1.0, 0)), c + o * 0.9 + Vector((0, 0.9, 0)), 0.85, 0.0, 4)
+                limb('pancerz3', c - o * 0.4 - Vector((0, 1.3, 0)), c + o * 1.9 + Vector((0, 1.3, 0)), 1.05, 0.0, 4)
         for k, (a, y, r) in enumerate(((0.33, 1.4, 1.5), (0.26, 3.9, 1.8), (0.36, 5.0, 1.2), (0.20, 1.6, 1.2), (0.30, 6.6, 1.1))):
             w, h = 11.0, 11.6
             p = Vector((w * math.cos(a * math.pi) ** 0.8, y, zb + h * math.sin(a * math.pi) ** 0.9))
@@ -1019,7 +1026,7 @@ def husk():
             tail_seg(P[i], P[i + 1], (4.7, 4.5, 4.2, 4.0, 3.7, 3.4)[i], ('pancerz', 'pancerz2')[i % 2])
         limb('staw', (0, 12.6, 42.1), (0, 10.6, 41.9), 2.2, 2.2, 7)
         sweep('pancerz', [(0, 11.4, 42.0), (0, 9.0, 42.4), (0, 5.4, 41.6), (0, 2.4, 39.4), (0, 1.2, 37.4)], [2.4, 4.0, 4.4, 3.2, 1.9], 8, 0.0, keel=0.05)
-        sweep('zadlo', [(0, 1.7, 38.2), (0, -0.2, 35.4), (0, -0.4, 32.0), (0, 1.2, 28.6)], [1.75, 1.45, 0.95, 0.06], 6, 0.0)
+        sweep('zadlo', [(0, 1.7, 38.2), (0, -0.2, 35.4), (0, -0.4, 32.0), (0, 1.2, 28.6)], [1.75, 1.45, 0.95, 0.06], 6, 0.0, up=(1, 0, 0))
         limb('pancerz3', (0, 4.2, 37.8), (0, 2.6, 34.6), 0.8, 0.0, 5)
         G = 'wylinka_kleszcze'
         claw(1)
@@ -1101,10 +1108,6 @@ def eggs(c, sizes, seed, spread=1.0, light=0):
         z = g0 + (0.55 if d < R * 0.8 else 0.3)
         o = Vector((y - c[1], x - c[0])) / max(R, 1)
         egg((x, y, z), r, seed + k, kind, rr.uniform(0.45, 0.8), (-0.32 * o.x + rr.uniform(-0.1, 0.1), 0.32 * o.y + rr.uniform(-0.1, 0.1), 0))
-        if kind == 'glow':                                      # threads down to the sand
-            for q in range(1):
-                b = rr.uniform(0, 6.28)
-                beam('nici', (x + r * 0.6 * math.cos(b), y + r * 0.6 * math.sin(b), z + r * 1.1), (x + r * 1.9 * math.cos(b), y + r * 1.9 * math.sin(b), g0 + 0.1), 0.09)
     if light:
         LIGHTS.append(((c[0] * 0.95, c[1] * 0.95, 6.0), light * 0.62, (1.0, 0.58, 0.24)))
 
@@ -1115,7 +1118,7 @@ CLUTCHES = [('jaja', (-17.5, 9.0), [(2.1, g_), (1.5, s_), (1.7, s_), (1.3, g_), 
             ('jaja', (-42, -14), [(1.9, g_), (1.4, s_), (1.5, o_), (1.1, g_), (0.8, s_), (0.7, s_)], 403, 600),
             ('jaja2', (-24.5, -50), [(1.4, s_), (1.1, g_), (0.8, s_), (1.0, o_), (0.6, g_)], 404, 380),
             ('jaja2', (42, -28), [(1.7, g_), (1.3, s_), (1.2, o_), (0.9, g_), (0.7, s_)], 406, 420),
-            ('jaja2', (-36, 38), [(1.9, s_), (1.5, g_), (1.2, s_), (0.9, g_), (0.7, s_)], 407, 500)]
+            ('jaja2', (-36, 38), [(1.9, s_), (1.5, g_), (1.2, s_)], 407, 500)]
 
 
 def nests():
@@ -1163,7 +1166,7 @@ def dwellers():
     global G
     G = 'lokatorzy'
     n = 0
-    for key, what, lo, hi, big in (('e', 'two', 5, 34, 1.0), ('w', 'tail', 4, 30, 1.0), ('gw', 'one', 4, 22, 0.9), ('ge', 'tail', 4, 20, 0.9), ('se', 'two', 3, 30, 0.9), ('w2', 'one', 3, 20, 0.9)):
+    for key, what, lo, hi, big in (('e', 'two', 5, 34, 1.0), ('w', 'tail', 4, 30, 1.0), ('gw', 'one', 4, 22, 0.9), ('ge', 'tail', 4, 20, 0.9), ('se', 'two', 3, 30, 0.9)):
         near = [b for b in HOLES[key] if b[0].z > lo and b[0].z < hi and min(b[2], b[3]) > 0.7]
         if not near:
             continue
@@ -1212,7 +1215,8 @@ def arena():
         old = XF
         with place((x, y, gz(x, y) - 1.0), rz=a + math.pi / 2, rx=math.pi / 2 + 0.22 + 0.1 * (k % 3)):
             with scaled(s):
-                plate(-0.5, 2.7, 1.5, 4.6 + (k % 2), 1.5, 0.75, 0.0, ('pancerz', 'pancerz2')[m], 0.24, 5, jag=0.7, seed=30 + k, innerm='pancerz3')
+                plate(-0.5, 2.9, 1.7, 3.0, 2.5, 1.5, 0.0, ('pancerz', 'pancerz2')[m], 0.26, 4, jag=0.12, seed=30 + k, innerm='pancerz2')
+                plate(2.5, 2.2, 1.15, 5.4 + (k % 2) * 0.7, 1.15, 0.6, 0.0, ('pancerz2', 'pancerz')[m], 0.22, 4, jag=0.6, seed=50 + k, innerm='pancerz3')
         assert XF == old
     for k, a in enumerate((-77, -55, -33, 82, 103, 125, 33, -10)):
         a = math.radians(a)
@@ -1220,9 +1224,8 @@ def arena():
         o = Vector((math.cos(a), math.sin(a), 0))
         h = rr.uniform(2.6, 4.4)
         p = Vector((x, y, gz(x, y) - 0.4))
-        sweep('kosc2', [p, p + o * 0.9 + Vector((0, 0, h * 0.5)), p + o * 0.3 + Vector((0, 0, h)), p - o * 1.2 + Vector((0, 0, h * 1.25))], [0.42, 0.38, 0.28, 0.05], 5)
+        sweep('kosc2', [p, p + o * 0.9 + Vector((0, 0, h * 0.5)), p + o * 0.3 + Vector((0, 0, h)), p - o * 1.2 + Vector((0, 0, h * 1.25))], [0.42, 0.38, 0.28, 0.05], 5, up=(-o.y, o.x, 0))
     scorp(45.2, -11.5, -0.45, 1.65)
-    scorp(12.8, 1.2 - 0.0, 2.6, 0.95, False)
 
 
 # ---------------------------------------------------------------- caravan wreck, marker, bones
@@ -1341,9 +1344,8 @@ def bones():
     skull((-27.5, -30.5, 0.2), 1.5, 2.2, True, 1, 0.12)
     skull((38.5, 0.8, 0.3), 1.35, -1.9, True, 2, 0.1)
     skull((13.5, -55, 0.1), 0.9, -1.0, False, 3, 0.0)
-    skull((37.5, -26.6, 0.35), 1.1, -2.6, False, 5, 0.0)
     rr = random.Random(77)
-    for k, (x, y) in enumerate(((30, 2.5), (12, -20), (34, -19), (-39, -4), (-33, 16), (25, 17), (17, -24), (-20, -43), (20.5, -1.5), (-14, 6))):
+    for k, (x, y) in enumerate(((12, -20), (34, -19), (-39, -4), (-33, 16), (17, -24), (-20, -43))):
         a = rr.uniform(0, 6.28)
         L = rr.uniform(1.2, 2.2)
         d = Vector((math.cos(a) * L, math.sin(a) * L, 0))
@@ -1354,14 +1356,14 @@ def bones():
         for e in (-1, 1):
             blob('kosc2', p + d * e, (0.42, 0.42, 0.34), k, 7)
     G = 'krzaki'
-    for k, (x, y, s) in enumerate(((-22, -55, 1.2), (30, -52, 1.2), (-48, 2, 1.3), (37, 31, 1.2), (12, 58, 1.3), (-47, -31, 1.1), (47, -38, 1.2), (-31, 44, 1.2))):
+    for k, (x, y, s) in enumerate(((-22, -55, 1.2), (30, -52, 1.2), (-48, 2, 1.3), (37, 31, 1.2), (-47, -31, 1.1))):
         thorn_bush((x, y, 0), s, 600 + k)
 
 
 def litter():
     global G
     G = 'wylinki_male'
-    for x, y, rz, s in ((-35, 4, 2.4, 1.2), (31.0, 14.5, 0.9, 1.15)):
+    for x, y, rz, s in ((-35, 4, 2.4, 1.2),):
         scorp(x, y, rz, s)
 
 
@@ -1656,6 +1658,9 @@ def main():
     ref = marker(model)
     bpy.context.view_layer.update()
     vs = [(o.matrix_world @ v.co) for o in objs for v in o.data.vertices]
+    for o in objs:
+        q = [o.matrix_world @ v.co for v in o.data.vertices]
+        print('   ', o.name, [round(f(v[i] for v in q)) for f in (min, max) for i in (0, 1)])
     print('TRIS', n, 'OBJECTS', len(objs), 'BBOX', [round(min(v[i] for v in vs), 1) for i in range(3)],
           [round(max(v[i] for v in vs), 1) for i in range(3)])
     print('LIGHTS', [tuple(round(c, 1) for c in p) for p, _, _ in LIGHTS])
