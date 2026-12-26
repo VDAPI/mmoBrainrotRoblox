@@ -1431,7 +1431,8 @@ def sunken_hut():
         face(N, 'spod', [V((-X, -Y + 2.6, 0)), V((X, -Y + 2.6, 0)), V((X, Y, 0)), V((-X, Y, 0))], (0, 0, 1))
         doorway(N, Y + 0.3, 5.0, 7.6, 551, glow='grzyb_c', depth=2.4, curtain='skora3', lamp=False)
         light((0, -Y - 1.0, 3.6), 'cold', 16, 1.0)
-        fungus(N, (1.5, -Y - 0.1, sill), 3, 559, 1.0, lit=False, spread=(0.8, 0.25))   # rooted in the sill
+        for x_, s_ in ((0.5, 0.75), (2.3, 1.05)):   # rooted in the sill, apart
+            fungus(N, (x_, -Y - 0.1, sill), 1, 559, s_, lit=False, spread=(0.05, 0.1))
         for sx in (-1, 1):
             face(N, 'kora2', [V((sx * X, -Y, z - 0.6)), V((sx * X, Y, z - 0.6)), V((sx * X, 0, z + 4.2))], (sx, 0, 0))
             for q in range(3):
@@ -1442,8 +1443,8 @@ def sunken_hut():
         patch(N, (-X - 0.9, 0.5, 4.0), (-1, 0, 0), 4.6, 4.4, 'skora3', 554)
         disc(N, (4.9, -Y - 1.1, 4.4), (0, -1, 0.1), 1.5, 555)
         # a hole in the thatch, ribs showing; fungus grows round it
-        for k in range(3):
-            fungus(N, (-3.5 + k * 3.4, -Y - 1.0, z + 0.35 + 0.2 * k), 1 + k % 2, 556 + k, 0.8, lit=False)
+        for x_, y_, z_, s_ in ((-3.9, -1.0, 0.35, 1.1), (-2.6, -1.3, 0.3, 0.6), (3.0, -1.0, 0.7, 0.8), (4.3, -1.2, 0.7, 1.15), (3.9, -0.4, 1.0, 0.5)):   # two uneven clumps
+            fungus(N, (x_, -Y + y_, z + z_), 1, 556, s_, lit=False, spread=(0.05, 0.05))
     c, s = math.cos(math.radians(-66)), math.sin(math.radians(-66))
     SOLIDS.append(('box', (G_C.x - 7.6, G_C.x + 7.6), (G_C.y - 6.4, G_C.y + 6.4), (-3.0, 12.0), -66.0))
     for k, (x, y) in enumerate(((44.5, -27.0), (30.6, -29.0), (45.5, -38.5))):   # stilts it slid off
@@ -1548,6 +1549,11 @@ def build_cauldron():
         tube(N, 'plomien', [b, b.lerp(t2, 0.5) + Z * 0.2, t2], lambda t: 0.95 * (1 - t) + 0.02, n=5)
         i = b - V((math.cos(a), math.sin(a), 0)) * -0.35
         tube(N, 'ogien', [i, i + V((0.2 * math.cos(a), 0.2 * math.sin(a), h * 0.55))], lambda t: 0.55 * (1 - t) + 0.02, n=4)
+    for k in range(7):                                    # low tongues between them, a bed of embers under the pot
+        a = TAU * k / 7 + 0.5
+        r, h = 2.9 + rr.uniform(-0.7, 0.9), rr.uniform(1.1, 1.9)
+        b = V((c.x + r * math.cos(a), c.y + r * math.sin(a), c.z + 0.5))
+        tube(N, 'ogien' if k % 2 else 'plomien', [b, b + V((0.25 * math.cos(a + 1), 0.25 * math.sin(a + 1), h))], lambda t: 0.6 * (1 - t) + 0.02, n=4)
     light(c + Z * 9.0, 'fire', 40, 2.0)
     light(c + V((7.5, -7.0, 3.6)), 'fire', 28, 1.0)
     light(c + V((-7.5, 6.0, 3.6)), 'fire', 28, 1.0)
@@ -1607,7 +1613,7 @@ def build_gate():
         for k in range(4):
             a = TAU * k / 4 + 0.3
             rock(N, (x + 1.9 * math.cos(a), y + 1.9 * math.sin(a), MUD + 0.2), (1.35, 1.2, 1.1), 1200 + k + 9 * sx, top='mech', side='kamien2' if k % 2 else 'kamien', sub=0, nz=0.8)
-        chime(N, P[7] + V((0, 0, -0.3)), 1.4, 1220 + sx)
+        chime(N, P[8] + V((0, 0, -0.2)), 3.0, 1220 + sx)   # the hoop clear of the sloping tusk
         scyl(x, y, 2.3, 0.0, 3.0)
         scyl(P[2].x, P[2].y, 1.6, 3.0, 11.0)
 
@@ -1755,7 +1761,7 @@ def edge_of_ring(top):
         log(N, (0.9, 0.7, 0.24), (3.0, 1.5, 0.16), 0.16, mat='kora3', n=4, rng=rr)
         for f, to in (([(2.8, 1.1, 0.2), (3.2, 1.9, 0.2), (3.3, 1.6, 0.42)], Z), ([(2.8, 1.1, 0.2), (3.3, 1.6, 0.42), (4.7, 2.15, 0.16)], Z),
                       ([(3.2, 1.9, 0.2), (3.3, 1.6, 0.42), (4.7, 2.15, 0.16)], Z)):
-            face(N, 'rdza', f, to)
+            face(N, 'metal', f, to)
     # an axe without half its haft, its blade in the mud
     with spot(294, 12.3, -12):
         log(N, (-2.6, 0, 0.16), (0.9, 0.0, 0.42), 0.2, mat='kora4', n=4, rng=rr)
