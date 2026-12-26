@@ -42,7 +42,7 @@ PAL = {
     'ziemia': '#5E4832', 'ziemia2': '#6B5338', 'bloto': '#54412E', 'bloto2': '#483727', 'woda_b': '#5F4B34',
     'woda': '#4F7F7C', 'piana': '#D3E2DB',
     # warm grey field stone
-    'skala': '#857E6E', 'skala2': '#6D6758', 'skala3': '#979080', 'szpara': '#4A463D', 'dzik1': '#6E6A5F', 'dzik2': '#565349', 'dzik3': '#827C6C',
+    'skala': '#857E6E', 'skala2': '#6D6758', 'skala3': '#979080', 'szpara': '#4A463D', 'slad': '#68502F', 'slad_m': '#5A4530', 'slad_b': '#47372A', 'dzik1': '#6E6A5F', 'dzik2': '#565349', 'dzik3': '#827C6C',
     # oak
     'kora': '#7A6048', 'kora2': '#69523D', 'kora_z': '#54412F', 'kora_j': '#8C7256', 'dziupla': '#6E4E32', 'prochno': '#4F3724',
     'ciemny': '#1E1611', 'drewno_j': '#CDAE7E', 'otarte': '#A88862', 'korzen': '#7F664B', 'korzen2': '#6B553D',
@@ -342,6 +342,7 @@ def ground_z(x, y):
     if not way_free(x, y, 2.5):
         z = 0.45 * n + 0.45
         z *= smooth((math.hypot(x - PLAZA[0], y - PLAZA[1]) - PLAZA[2] - 2) / 9) if y > -44 else smooth((abs(x) - 8) / 8)
+        z *= smooth((math.hypot(x - 21, y + 55.5) - 9.5) / 4)       # the woodcutter's yard
         # the arch through the Grandfather Oak and the glade behind it
         z *= smooth((seg_d(x, y, (OAK[0], -4), (OAK[0], 38))[0] - 5) / 6)
     for kx, ky, r, h in KN:
@@ -411,9 +412,14 @@ def flat(m, x, y, r, seed, dz=0.1, n=9, sq=0.75, a0=0.0):
         q = r * rr.uniform(0.72, 1.1)
         u, v = q * math.cos(a), q * sq * math.sin(a)
         P.append((x + u * math.cos(a0) - v * math.sin(a0), y + u * math.sin(a0) + v * math.cos(a0)))
-    z = max(gz(*p) for p in P + [(x, y)]) + dz
-    face(m, [(*p, z) for p in P], (0, 0, 1))
-    return P, z
+    if m == 'woda_b':                       # water stands level, mud follows the floor
+        z = max(gz(*p) for p in P + [(x, y)]) + dz
+        face(m, [(*p, z) for p in P], (0, 0, 1))
+        return
+    c = Vector((x, y, gz(x, y) + dz))
+    for k in range(n):
+        a, b_ = P[k], P[(k + 1) % n]
+        face(m, (c, (*a, gz(*a) + dz), (*b_, gz(*b_) + dz)), (0, 0, 1))
 
 
 LAND = None
@@ -604,7 +610,7 @@ def boar_stone():
     z0 = 0.55
     with place((bx, by, z0), rz=rz):
         with scaled(sc):
-            T = sculpt(f, (-6, -16.6, -1.2), (6, 13, 15.4), 0.36, 1220, paint)
+            T = sculpt(f, (-6, -16.6, -1.2), (6, 13, 15.4), 0.36, 1120, paint)
 
             def on(x, y, z, dx, dy=0.0, dz=0.0):
                 h = T.ray_cast(Vector((x, y, z)), Vector((dx, dy, dz)).normalized())
@@ -763,7 +769,7 @@ def block(x, y, zt, zb, L, W, rz, seed, moss=True):
             hull(m, [(px, py, lo - (0.0 if c == 0 else 0.7)) for px, py in P] + S + T)
             if last and moss:
                 turf(('mech', 'mech2')[seed % 2], T, 0.34, 0.3, (rr.randrange(4),) if rr.random() < 0.6 else ())
-            elif not last and rr.random() < (0.55 if G != 'klify_t' else 0.3):      # moss on the ledge's outer half
+            elif not last and rr.random() < (0.45 if G != 'klify_t' else 0.25):      # moss on the ledge's outer half
                 turf(('mech2', 'mech')[seed % 2], [Vector(T[k]) + Vector((0, 0.15, 0.0)) for k in (0, 1, 2, 3)] + [Vector(T[3]).lerp(Vector(T[5]), 0.5), Vector(T[0]).lerp(Vector(T[6]), 0.6)], 0.22, 0.3)
             sy += rr.uniform(0.4, 1.1) * W / 6.5
             sx += rr.uniform(-0.7, 0.7)
@@ -860,7 +866,7 @@ def cliffs():
 
 
 # ---------------------------------------------------------------- wood
-def tube(path, radii, n, seed, mats=('kora', 'kora2', 'kora_z'), ridge=0.09, squash=0.0, caps=None):
+def tube(path, radii, n, seed, mats=('kora', 'kora2', 'kora_z'), ridge=0.09, squash=0.0, caps=None, low=None):
     """A ribbed trunk: rings of 2n points, every other one pulled in; squash flattens the top (a walkable root)."""
     rr = random.Random(seed)
     P = [Vector(p) for p in path]
@@ -887,7 +893,8 @@ def tube(path, radii, n, seed, mats=('kora', 'kora2', 'kora_z'), ridge=0.09, squ
             j = (k + 1) % (2 * n)
             c = (P[i] + P[i + 1]) / 2
             q = [ring[i][k], ring[i][j], ring[i + 1][j], ring[i + 1][k]]
-            m = mats[2] if k % 2 == 0 and rr.random() < 0.55 else mats[rr.randrange(2)]
+            mt = (low or {}).get(i, mats)
+            m = mt[2] if k % 2 == 0 and rr.random() < 0.55 else mt[rr.randrange(2)]
             face(m, q, sum(q, Vector()) / 4 - c)
     if caps:
         for i, s in ((0, -1), (-1, 1)):
@@ -1094,10 +1101,8 @@ def grandfather():
                 w = arch_w(z) + 1.1 if z < 13 else 1.6
                 rf = gf_r(math.pi / 2, max(0, z), 0)
                 P.append((ox + s * (w + (2.6 if z < 0 else 0)), oy + f * (rf * math.sqrt(max(0.0, 1 - (w / rf) ** 2)) + (1.6 if z < 0 else 0.3 if z < 14 else -1.6)), z))
-            tube(P[2:], [1.5, 1.3, 0.8], 3, 60 + s + 2 * f, ('korzen', 'kora', 'korzen2'))
             # the front pair rubbed smooth by backs, muddy at the foot
-            tube(P[:2], [2.3, 1.7], 3, 60 + s + 2 * f, ('korzen2', 'korzen', 'bloto2') if f < 0 else ('korzen', 'kora', 'korzen2'))
-            tube(P[1:3], [1.7, 1.5], 3, 60 + s + 2 * f, ('otarte', 'kora_j', 'korzen') if f < 0 else ('korzen', 'kora', 'korzen2'))
+            tube(P, [2.3, 1.7, 1.5, 1.3, 0.8], 3, 60 + s + 2 * f, ('korzen', 'kora', 'korzen2'), low={0: ('korzen2', 'korzen', 'bloto2'), 1: ('otarte', 'kora_j', 'korzen')} if f < 0 else None)
             if f < 0:
                 scores(P[1][0], P[1][1], 1.75, 5.6, -math.pi / 2 + s * 0.25, 64 + s, 3, 3.6)
     G = 'korzenie'
@@ -1147,7 +1152,7 @@ def grandfather():
             n += 1
             q = R * rr.uniform(0.92, 1.10)
             t = (0, 1, 0, 2, 0, 3)[n % 6] if z < 65 else 2
-            lobe((ox + q * 1.12 * math.cos(a), oy + q * sq * math.sin(a), z + rr.uniform(-2.0, 2.0)), r * rr.uniform(0.9, 1.1), h, 700 + n, 10, TONES[t])
+            lobe((ox + q * 1.12 * math.cos(a), oy + q * sq * math.sin(a), z + rr.uniform(-2.0, 2.0)), r * rr.uniform(0.9, 1.1), h, 700 + n, 9, TONES[t])
     for k in range(3):                      # the dark inside
         a = 0.5 + k * 2.1
         lobe((ox + 9 * math.cos(a), oy + 9 * math.sin(a), 50), 10, 6, 740 + k, 8, ('lisc_d', 'lisc_d', 'lisc_d'))
@@ -1406,30 +1411,34 @@ def water():
     ribbon([(45, -13.2, -0.94), (50, -14, -1.05), (56, -14, -1.35), (65.5, -13, -1.7)], [4.2] * 4, 'woda_b')
 
 
-def furrow(x, y, a, L, seed, w=1.5, n=3, bend=0.25):
-    """Earth ripped open by snouts: a dark bent trench with a broken bank of clods on either side."""
+def furrow(x, y, a, L, seed, w=1.5, n=3, bend=0.35):
+    """Earth ripped open by snouts: one ragged dark trench in a torn edge of lighter soil, loose clods thrown to its sides."""
     rr = random.Random(seed)
-    segs = max(3, int(L / 2.4))
+    segs = max(4, int(L / 1.7))
     Q = []
     for i in range(segs + 1):
         t = i / segs - 0.5
         aa = a + bend * t
-        Q.append(Vector((x + math.cos(aa) * L * t, y + math.sin(aa) * L * t, 0)))
-    for i in range(segs):
-        p, q = Q[i], Q[i + 1]
-        d = (q - p).normalized()
-        s = Vector((-d.y, d.x, 0))
-        z0, z1 = ground_z(p.x, p.y), ground_z(q.x, q.y)
-        wa, wb = w * (0.35 if i == 0 else 1), w * (0.35 if i == segs - 1 else 1)
-        face('bloto2' if i % 2 else 'bloto', [p + s * wa * 0.5 + Vector((0, 0, z0 + 0.09)), p - s * wa * 0.5 + Vector((0, 0, z0 + 0.09)), q - s * wb * 0.5 + Vector((0, 0, z1 + 0.09)), q + s * wb * 0.5 + Vector((0, 0, z1 + 0.09))], (0, 0, 1))
+        Q.append(Vector((x + math.cos(aa) * L * t + 0.3 * math.sin(i * 1.9 + seed), y + math.sin(aa) * L * t, 0)))
+    N = [Vector((-(Q[min(i + 1, segs)] - Q[max(i - 1, 0)]).y, (Q[min(i + 1, segs)] - Q[max(i - 1, 0)]).x, 0)).normalized() for i in range(segs + 1)]
+    for m, k, dz in (('slad_m', 1.0, 0.06), ('slad_b', 0.5, 0.10)):
+        W = [(0.0 if i in (0, segs) else w * k * rr.uniform(0.42, 0.85) * (0.6 if i in (1, segs - 1) else 1), 0.0 if i in (0, segs) else w * k * rr.uniform(0.42, 0.85) * (0.6 if i in (1, segs - 1) else 1)) for i in range(segs + 1)]
+        A = [Q[i].lerp(Q[segs // 2], (1 - k) * 0.25) + N[i] * W[i][0] for i in range(segs + 1)]
+        B = [Q[i].lerp(Q[segs // 2], (1 - k) * 0.25) - N[i] * W[i][1] for i in range(segs + 1)]
+        for P in (A, B):
+            for p in P:
+                p.z = gz(p.x, p.y) + dz
+        for i in range(segs):
+            for f in ((A[i], B[i], B[i + 1]), (A[i], B[i + 1], A[i + 1])):
+                if (f[1] - f[0]).cross(f[2] - f[0]).length > 0.01:
+                    face(m, f, (0, 0, 1))
+    for i in range(1, segs):
         for sd in (-1, 1):
-            if rr.random() < 0.15:
+            if rr.random() < 0.42:
                 continue
-            c = (p + q) / 2 + s * sd * w * 0.72
-            ll, ww, hh = (q - p).length * rr.uniform(0.42, 0.62), rr.uniform(0.35, 0.6), rr.uniform(0.35, 0.85)
-            z = ground_z(c.x, c.y)
-            hull(('ziemia', 'ziemia2', 'bloto')[rr.randrange(3)], [c + d * px * ll + s * py * ww + Vector((0, 0, z - 0.25)) for px, py in ((-1, 0), (-0.4, -1), (0.7, -0.8), (1, 0.2), (0, 1))] +
-                 [c + d * px * ll * 0.55 + s * (py * 0.4 * ww + sd * 0.12) + Vector((0, 0, z + hh * rr.uniform(0.7, 1.0))) for px, py in ((-1, 0.2), (0.1, -0.8), (0.9, 0.3))], cut=True)
+            c = Q[i] + N[i] * sd * w * rr.uniform(0.7, 1.15) + (Q[i] - Q[i - 1]) * rr.uniform(-0.4, 0.4)
+            q = rr.uniform(0.32, 0.72)
+            rock(('ziemia', 'ziemia2', 'bloto')[rr.randrange(3)], (c.x, c.y, gz(c.x, c.y) - q * 0.02), (q * 1.25, q * 0.85, q * 0.62), seed * 9 + 2 * i + (sd > 0), 8, 0.4)
 
 
 def hoof(x, y, a, s, m):
@@ -1443,9 +1452,9 @@ def hoof(x, y, a, s, m):
         return
     for t in (-1, 1):
         P = [at(u, t * v) for u, v in ((-0.5, 0.08), (-0.45, 0.42), (0.1, 0.46), (0.75, 0.16), (0.2, 0.08))]
-        face(m, [(*p, gz(*p) + 0.09) for p in P], (0, 0, 1))
+        face(m, [(*p, gz(*p) + 0.06) for p in P], (0, 0, 1))
         P = [at(u, t * v) for u, v in ((-0.95, 0.35), (-0.72, 0.3), (-0.74, 0.52))]
-        face(m, [(*p, gz(*p) + 0.09) for p in P], (0, 0, 1))
+        face(m, [(*p, gz(*p) + 0.06) for p in P], (0, 0, 1))
 
 
 def churned():
@@ -1454,7 +1463,7 @@ def churned():
     rr = random.Random(23)
     # ripped earth in bands round the Elite's ground and by the sett, all low
     for i, (x, y, a, L, w) in enumerate(((17.2, -26, 0.9, 10, 1.7), (20.6, -29.5, 0.75, 7, 1.4), (12.5, 6.4, 2.5, 8, 1.5), (-19.5, -26, 2.2, 10, 1.7), (-23.5, -24, 2.3, 7, 1.4),
-                                         (-16.5, 4.0, 0.7, 8, 1.5), (-14, -56, 0.9, 7, 1.3), (27, -29, 0.3, 8, 1.5), (-28, 14, 1.5, 9, 1.5), (14.5, -39.5, 1.1, 7, 1.3))):
+                                         (-16.5, 4.0, 0.7, 8, 1.5), (-14, -56, 0.9, 7, 1.3), (-28, 14, 1.5, 9, 1.5), (14.5, -39.5, 1.1, 7, 1.3))):
         furrow(x, y, a, L, 900 + i, w)
     n = 30                                  # the churned rim of the wallow, thrown up high at the back, open to the glade
     for i in range(n):
@@ -1466,25 +1475,25 @@ def churned():
         rock(('bloto', 'bloto', 'bloto2')[i % 3], (x, y, gz(x, y) - 0.05), (rr.uniform(1.5, 2.5), rr.uniform(1.0, 1.5), rr.uniform(0.4, 0.7)), 600 + i, 18)
     G = 'slady'
     # splashes flung out of the wallow, puddles standing in the Elite's ground
-    for i, (x, y, r, m) in enumerate(((16.4, -5.0, 2.3, 'bloto'), (17.6, -14.5, 2.6, 'bloto'), (12.6, -9.5, 1.5, 'bloto2'), (14.4, -18.4, 1.3, 'bloto2'), (10.8, -14.2, 0.8, 'bloto'), (10.4, -4.4, 0.9, 'bloto'))):
+    for i, (x, y, r, m) in enumerate(((16.4, -5.0, 2.3, 'slad_m'), (17.6, -14.5, 2.6, 'slad_m'), (12.6, -9.5, 1.5, 'slad_b'), (14.4, -18.4, 1.3, 'slad_b'), (10.8, -14.2, 0.8, 'slad_m'), (10.4, -4.4, 0.9, 'slad_m'))):
         flat(m, x, y, r, 30 + i, 0.09, 10, 0.8, i)
         for k in range(3):
             a = rr.uniform(2.2, 4.0)
             flat(m, x + (r + 1.1) * math.cos(a), y + (r + 1.1) * math.sin(a), 0.32, 60 + i * 3 + k, 0.09, 5)
     for i, (x, y, r) in enumerate(((3.6, -7.2, 1.7), (-6.4, -16.4, 2.1), (6.6, -17.6, 1.2), (-2.6, -41.6, 1.3))):
-        flat('ziemia', x, y, r * 1.42, 40 + i, 0.07, 11, 0.75, i * 0.8)
-        flat('woda_b', x, y, r, 40 + i, 0.13, 11, 0.75, i * 0.8)
+        flat('slad_m', x, y, r * 1.42, 40 + i, 0.06, 11, 0.75, i * 0.8)
+        flat('woda_b', x, y, r, 40 + i, 0.10, 11, 0.75, i * 0.8)
     # prints: one great beast from the way in to the wallow, the sounder about the sett
     big = curve([(1.6, -58), (-0.6, -46), (1.0, -33), (0.5, -21), (6.5, -10.5), (15.5, -9.0)], 6)
     for i, p in enumerate(big[1:]):
         d = p - big[i]
         a = math.atan2(d.y, d.x)
         s = 0.62 * (-1) ** i
-        hoof(p.x - s * math.sin(a), p.y + s * math.cos(a), a, 1.0, 'ziemia2')
+        hoof(p.x - s * math.sin(a), p.y + s * math.cos(a), a, 1.0, 'slad')
     for i in range(18):
         t = i / 17
         x, y = -5 - 21 * t, -14.0 - 1.4 * math.sin(3 * t) + 1.7 * (-1) ** i
-        hoof(x, y, math.pi + rr.uniform(-0.5, 0.5), rr.uniform(0.55, 0.75), 'ziemia2')
+        hoof(x, y, math.pi + rr.uniform(-0.5, 0.5), rr.uniform(0.55, 0.75), 'slad')
 
 
 # ---------------------------------------------------------------- acorns, scored trunks, bushes, plants
@@ -1513,8 +1522,7 @@ def snag(x, y, h, r, a0, seed):
     z = ground_z(x, y)
     bx, by = 0.09 * h * math.cos(a0 + 2), 0.09 * h * math.sin(a0 + 2)
     P = [(x, y, z - 0.8), (x, y, z + h * 0.22), (x + bx * 0.6, y + by * 0.6, z + h * 0.5), (x + bx, y + by, z + h * 0.74)]
-    tube(P[1:], [r * 0.98, r * 0.86, r * 0.84], 4, seed, ('kora', 'kora2', 'kora_z'), 0.08)
-    tube(P[:2], [r * 1.35, r * 0.98], 4, seed, ('otarte', 'otarte', 'kora_j'), 0.08)
+    tube(P, [r * 1.35, r * 0.98, r * 0.86, r * 0.84], 4, seed, ('kora', 'kora2', 'kora_z'), 0.08, low={0: ('otarte', 'otarte', 'kora_j')})
     n = 6
     for k in range(n):                      # the break: one high side, falling round to a low one
         a = k * math.tau / n
@@ -1594,7 +1602,7 @@ def bluebells(x, y, rx, ry, a, n, seed):
         base, top = Vector((px, py, z - 0.1)), Vector((px + dx, py + dy, z + h))
         for o in (1, -1):
             face('lodyga', (base - s, base + s, top), (o * math.cos(t), o * math.sin(t), 0.2))
-        ring = [top + Vector((0.12 * math.cos(t) + 0.2 * math.cos(q), 0.12 * math.sin(t) + 0.2 * math.sin(q), -0.36)) for q in (t, t + 2.1, t + 4.2)]
+        ring = [top + Vector((0.12 * math.cos(t) + 0.16 * math.cos(q), 0.12 * math.sin(t) + 0.16 * math.sin(q), -0.34)) for q in (t, t + 2.1, t + 4.2)]
         m = 'dzwonek' if rr.random() < 0.65 else 'dzwonek2'
         for i in range(3):
             f = (ring[i], ring[(i + 1) % 3], top + Vector((0, 0, 0.06)))
@@ -1632,7 +1640,8 @@ def forester():
                 r = rr.uniform(0.48, 0.58)
                 dy = rr.uniform(-0.25, 0.25)
                 limb(('kora', 'kora2', 'kora_j')[(i + k) % 3], (x, -2.0 + dy, z), (x, 2.0 + dy, z), r, r * 0.96, 6)
-                face('drewno_j', [(x + r * 0.8 * math.cos(t), 2.03 + dy, z + r * 0.8 * math.sin(t)) for t in [math.tau * (k_ + 0.5) / 6 for k_ in range(6)]], (0, 1, 0))
+                for sy in (-1, 1):
+                    face('drewno_j', [(x + r * 0.8 * math.cos(t), 2.03 * sy + dy, z + r * 0.8 * math.sin(t)) for t in [math.tau * (k_ + 0.5) / 6 for k_ in range(6)]], (0, sy, 0))
         # the lean-to: four posts, two rails, lapped boards falling to the back, moss on them
         for sx in (-1, 1):
             limb('kora_z', (sx * 5.0, 2.6, -0.8), (sx * 5.0, 2.6, 6.3), 0.27, 0.22, 6)
@@ -1656,7 +1665,7 @@ def forester():
             hull('drewno_j' if k % 3 else 'kora_j', [(x + dx, y + dy, z + dz) for dy in (-1.0, 1.0) for dx, dz in ((-0.34, -0.36), (0.34, -0.36), (0.05, 0.36))])
         for k in range(8):
             a, d = rr.uniform(0, math.tau), rr.uniform(1.8, 3.2)
-            box('drewno_j', (9.0 + d * math.cos(a), -2.0 + d * math.sin(a), 0.12), (0.6, 0.26, 0.12), (0.1, 0.1, a * 2))
+            box('drewno_j', (9.0 + d * math.cos(a), -2.0 + d * math.sin(a), 0.07), (0.6, 0.26, 0.12), (0.1, 0.1, a * 2))
         # the lantern hung under the lean-to's front corner
         x, y, z = 4.2, 3.35, 4.5
         limb('zelazo', (x, y - 0.75, 5.9), (x, y, 5.7), 0.07, 0.07, 4)
@@ -1674,7 +1683,7 @@ def small():
     global G
     rr = random.Random(9)
     G = 'zoledzie'
-    for i, (x, y, n, s) in enumerate(((-24.5, -7.0, 7, 0.52), (17.0, 3.0, 6, 0.5), (-15.5, 1.0, 5, 0.46), (13.5, -36.5, 4, 0.45))):
+    for i, (x, y, n, s) in enumerate(((-24.5, -7.0, 7, 0.52), (17.0, 3.0, 6, 0.5), (-17.8, -4.6, 5, 0.46), (13.5, -36.5, 4, 0.45))):
         acorn_heap(x, y, n, s, 20 + i)
     G = 'pnie'
     for i, (x, y, h, r, a) in enumerate(((19.5, -36.5, 10.5, 1.5, 2.4), (-19, -38, 8.5, 1.45, 0.7), (-22, -1.5, 6.5, 1.3, -0.9))):
@@ -1692,7 +1701,7 @@ def small():
     # ferns in threes at the rocks' feet and under the trees, tufts between them
     G = 'runo'
     n, k = 0, 0
-    while n < 9 and k < 4000:
+    while n < 8 and k < 4000:
         k += 1
         x, y = rr.uniform(-60, 60), rr.uniform(-60, 40)
         if not fit(x, y) or min(abs(math.hypot(x - q[0], y - q[1]) - q[2] - 9) for q in KN) > 4 and math.hypot(x - OAK[0], y - OAK[1]) > 24:
@@ -1701,7 +1710,7 @@ def small():
             fern(x + dx, y + dy, s * rr.uniform(0.9, 1.1), 1600 + 3 * n + j)
         n += 1
     n, k = 0, 0
-    while n < 32 and k < 5000:
+    while n < 28 and k < 5000:
         k += 1
         x, y = rr.uniform(-60, 60), rr.uniform(-63, 40)
         if fit(x, y):

@@ -4851,7 +4851,8 @@ DAB_MATS = {'drewno_j': 'WoodPlanks', 'dziupla': 'Wood', 'prochno': 'Wood', 'kor
             'miseczka': 'Wood', 'zoladz': 'SmoothPlastic', 'sciolka': 'Grass', 'sciezka': 'Ground', 'sciezka2': 'Ground',
             'skraj': 'Grass', 'woda_b': 'Glass', 'otarte': 'Wood', 'sloma': 'Grass', 'sloma2': 'Grass',
             'szczecina': 'SmoothPlastic', 'kiel': 'Limestone', 'zywica': 'SmoothPlastic', 'dzik1': 'Slate',
-            'dzik2': 'Slate', 'dzik3': 'Slate', 'szpara': 'Slate', 'skala2': 'Slate', 'skala3': 'Slate'}
+            'dzik2': 'Slate', 'dzik3': 'Slate', 'szpara': 'Slate', 'slad': 'Ground', 'slad_m': 'Mud',
+            'slad_b': 'Mud', 'skala2': 'Slate', 'skala3': 'Slate'}
 # debowy-las/build.py WAYS: the walked roots, earth ridges (the terrain's own) and logs: half width, points
 DAB_ROOTS = [(2.4, [(-14, -47.8, -0.8), (-17, -47, 0.3), (-26, -45, 4.0), (-33, -42, 7.2), (-41, -38, 9.4)]),
              (2.5, [(-49, 15, 17.4), (-46, 24, 20.8), (-41, 33, 23.6), (-35, 41, 25.4)]),
@@ -4868,6 +4869,17 @@ def dab_open(x, y, lo, hi):
     c, s = math.cos(-0.35), math.sin(-0.35)
     u, v = (x + 34.0) * c + (y + 11.0) * s, (y + 11.0) * c - (x + 34.0) * s
     return lo < 5.0 and (abs(x + 2.0) < 4.6 and 2.0 < y < 40.0 or abs(v) < 3.6 and -7.0 < u < 9.0)
+
+
+def dab_cap(x, y, _g=[]):
+    """The terrain kept under the drawn floor where, between the relief's points, it stood out of it: in the fall's niche
+    and by its pool, on the slope behind the arch (there the lowest floor round the point), on the wallow's far bank."""
+    if not _g:
+        _g.append(art_namespace('debowy-las/build_v02.py')['ground_z'])
+    if 37.0 < x < 50.0 and 18.0 < y < 34.0 or -15.0 < x < 13.0 and 33.0 < y < 45.0:
+        return round(max(-2.2, min(_g[0](x + r * math.cos(k * math.pi / 4), y + r * math.sin(k * math.pi / 4))
+                                   for r in (0.0, 1.4, 2.8) for k in range(8))), 2)
+    return round(_g[0](x, y) - 0.7, 2) if 43.0 < x < 51.0 and -8.0 < y < 3.0 else None
 
 
 def dab_collision(objs, spec):
@@ -4903,6 +4915,7 @@ def dab_collision(objs, spec):
                                                          (-22.0, -1.5, 1.5, 6.0))]
     # the Stone Boar with its tusks and the slab it stands on
     out += solid_boxes(objs, {'names': ['dab_dzik'], 'step': 1.5, 'tol': 1.2, 'zmin': 1.2, 'foot': 3.0, 'ground': grass})
+    out.append(seg_box((28.4, 6.8), (34.1, 14.7), 4.6, (-2.6, 0.6)))
     out += solid_boxes(objs, {'names': ['dab_drwal'], 'step': 1.5, 'tol': 1.0, 'zmin': 1.2, 'ground': grass})
     # clefts between the cliff blocks nobody would climb out of
     out += [box(x, y, (z - 12.0, z)) for x, y, z in (
@@ -4919,9 +4932,9 @@ PREPARED['world_old_oakwood_01'] = {
     'art': 'debowy-las/v02.glb', 'source': 'swiat.debowy-las v02', 'prefix': 'dab',
     'drop': ['world_old_oakwood_01__ref'],
     'mats': dict(R13_MATS, **DAB_MATS),
-    'relief': {'names': ['dab_grunt_p', 'dab_grunt_t'], 'least': -3.4},
+    'relief': {'names': ['dab_grunt_p', 'dab_grunt_t'], 'least': -3.4, 'cap': dab_cap},
     'transparent': {'dab_woda': 0.25, 'dab_woda_b': 0.1, 'dab_piana': 0.2},
-    'shadowless': ['dab_woda', 'dab_woda_b', 'dab_piana', 'dab_ogien'],
+    'shadowless': ['dab_woda', 'dab_woda_b', 'dab_piana', 'dab_ogien', 'dab_slad', 'dab_slad_m', 'dab_slad_b', 'dab_szpara'],
     'lights': [light((20.4, -61.4, 4.9), 18, 1.2, '#FF9E4D')],
     'collide_fn': dab_collision,
 }
