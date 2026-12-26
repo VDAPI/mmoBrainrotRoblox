@@ -330,7 +330,7 @@ The facts of the animal are in the head of `smok_baza.py`; bows, seat rim, stirr
    rider set that wants wings has to bring them as gear.
 2. **What shows from behind is the tail**: it falls at 45 degrees toward the camera and no cape reaches past z 2.95. Stand things on it nearly plumb
    (`RIDGE`: lean 0.05-0.2): leaned back they are seen end-on and turn into lumps. Turn them left and right by 0.6 and stand them 0.5 studs apart: their
-   points then break the outline of the tail, the only thing that still reads at 35 studs (upright ones 0.4 apart were a dark stripe). Second free place: low on the haunches (`HIPS`, point 15).
+   points then break the outline of the tail, the only thing that still reads at 35 studs (upright ones 0.4 apart were a dark stripe). (Small blades low on the haunches were dropped in v7: from behind they were specks.)
 3. **Dark on dark disappears.** Black blades on black plates over the whole tail (v1, first draft) read as noise; on a strap 0.4 wide, with the ice-white
    spikes left bare beside it, they read at 35 studs. The body is bright blue, spikes white: black, gold, dark red stand out, silver and blue do not.
 4. Surfaces: `tl(s, f)` back and tail in one piece *over* the white spikes (s = studs along the spine, `along(s)` = its axis), `cr` croup, `br` barrel,
@@ -383,6 +383,14 @@ The facts of the animal are in the head of `smok_baza.py`; bows, seat rim, stirr
  22. Past s 1.5 a lame may reach only 78-84 degrees round the tail: further on the rays of `tl` find the thigh and the corners grow into thorns.
      Things slung on the flank stand on the spine (`point_bind`, `back`), foot |x| 1.24, y 2.32, pointing (0.34, 0.40, 0.85). A cheek strap runs behind the eye.
      Taken: oxblood lames with riveted bronze rims, tall saddle back with the blanket roll, quiver of lances, saddlebag, claw-and-ring badge, bridle with half-chamfron.
+ 23. **Gold that must read as a line at 35 studs is a real bead plus a flat even lip, half a metal** (`lay_lip`, style `bead`, tag "lip": metalness 0.60, roughness 0.44), 0.11-0.12 wide.
+     A round painted seam (`lay_frame`) is half shadow and pure metal mirrors the ground: 0.058 of it fell apart into dots.
+     Only the outer edges: six equal bright ribs looked like a wasp. The ribs beside the spine are 0.08 wide and a tone darker (`RIB`, `LIP_D`).
+ 24. White spikes that come up through thin leather get a low flat scale of glass (`thorns`): cheaper than lifting the leather into the longest cape; standing thorns read as clutter.
+ 25. Black glass at night: a wide dull cold-grey bevel (`lay_chipped`) holds the blades' outline, but under a cape only a faint emissive mask in the gold cracks (`lay_mend(glow=)`) carries to 35 studs.
+ 26. The upper arms swing across the girth in gallop frames 4-6, 0.3 thick. No place, width, height or weights of the band avoid that (all measured); buckles take the band's weights.
+     A parity test calls the overlap of arm and trunk "outside": it reports a false cure.
+ 27. A blade's two ridges must close toward the point together with its edges (`blade`: m1, m2), or the tip is cut off square. Tail blades 0.75 apart, leaning 0.78 aside, stay three shapes at 35 studs.
 
 ### Stag sets (base `jelen_baza.py`, boards `lew_board.py`, first set `jelen_ksiezyc.py`)
 
