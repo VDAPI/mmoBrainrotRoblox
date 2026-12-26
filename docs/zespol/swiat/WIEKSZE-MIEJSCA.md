@@ -120,6 +120,9 @@ dlatego Elita stoi obok bramy, a od v03 modelu palisada obejmuje też jej dziedz
 | `crystal_heart` | 1,28 | 21 / 15 | 26 / 19 | Elita |
 | `harpy_rocks` | 1,3 | 21 / 18 | 25 / 19 | Elita |
 
+`crystal_heart` od v02 modelu (2026-12-26, skala bez zmian): plac 37,3, Elita 25,1 na podniesionym kręgu pod sercem, wejście 36, plac do
+Elity 48. Mamutów i niskich potworów nic nie zasłania: posadzka jest płaska (0,3), krąg Elity ma 1,1 wysokości.
+
 Koła 16 i 14 cmentarzyska leżały na zewnątrz jego wału. Przejście z placu do Elity II miało tam 7 studów dla środka ciała
 i ma 12 (ok. 14 w świetle): zaspa (`pads`) przykryła płytę przy czubku prawego kła. Dalej zwęża je sam kieł i chata.
 

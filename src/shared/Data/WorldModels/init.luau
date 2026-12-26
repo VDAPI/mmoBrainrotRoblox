@@ -2510,8 +2510,8 @@ table.insert(PLACEMENTS, {
 GEO.world_crystal_heart_01 = require("@self/Models/world_crystal_heart_01") :: any
 table.insert(PLACEMENTS, {
 	id = "crystal_heart",
-	-- 2026-12-23 (owner: no room in the places): the open ice before the cave large enough for the elementals and, on its
-	-- other side, an Elite
+	-- 2026-12-23 (owner: no room in the places): enlarged; v02 of the art (2026-12-26) is one bowl: the pack's plaza at the
+	-- way in, behind it the Elite's raised round under the heart
 	scale = 1.28,
 	model = "world_crystal_heart_01",
 	map = "frostpeak",
@@ -2520,7 +2520,11 @@ table.insert(PLACEMENTS, {
 	rot = 0, -- the way in (Blender -Y) north to the shore's ramp and the patrol road
 	ground = { y = 22.1 }, -- 0.1 over the lake's ice (Data/Terrain/frostpeak ICE_Y)
 	-- (the shore cut back round the ice blocks of its south-east corner)
-	pads = { { x = -55, y = 48, rIn = 8, rOut = 14, h = 0, material = "Snow" } },
+	-- (v02: and round its ridge there, and before the ridge's floes east of the way in)
+	pads = {
+		{ x = -55, y = 44, rIn = 20, rOut = 28, h = -0.1, material = "Snow" },
+		{ x = -40, y = -60, rIn = 17, rOut = 28, h = -0.1, material = "Snow" },
+	},
 	clear = 90,
 	persistent = false,
 	replacesBuilds = { "crystals" }, -- (the three small ones by the shore find no room in the circle any more)
@@ -2528,10 +2532,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "frostpeak_lake",
 		kind = "iceElemental",
-		plaza = { { 11.6, -36.7, 18.8 } },
+		plaza = { { 0, -36, 25 } },
 		gate = { 0, -60 },
 		door = { 0, -67 },
-		elite = { x = -22, y = -40, r = 14.4, variant = "elite" },
+		elite = { x = 0, y = 9, r = 19, variant = "elite" },
 	},
 })
 -- (end krysztaly-jeziora)

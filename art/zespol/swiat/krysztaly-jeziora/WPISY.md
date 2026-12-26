@@ -1,3 +1,17 @@
+# Wpisy: swiat.krysztaly-jeziora v02 (2026-12-26)
+
+Przebudowa v01 (opis v01 niżej, miejsce w świecie bez zmian). `build_v02.py` → `v02.glb`, obrazy w skali świata: `widoki_v02.py`.
+
+- **Jedna czytelna scena od wejścia:** plac (0, −36), za nim podniesiony krąg Elity (0, 9) ze światłem w pęknięciach, nad nim serce w wachlarzu
+  kryształów (do 88 st. w sztuce, 112 w świecie). Setki małych odłamków, słupki i małe żywiołaki usunięte.
+- **Trzy olbrzymy:** dwa trzymają serce nad grotą, trzeci wyłazi z wału po prawej. Świecą tylko oczy i odłamek w piersi (mały Neon).
+- **Wał ciśnieniowy** z grubych kier na sztorc zamyka nieckę; ciemne, pęknięte ściany do środka, blade krawędzie i śnieg na zewnątrz.
+- **Grota niebieskiego lodu** pod sercem prowadzi na wylot na jezioro. Dwie pochyłe kry: na pokład kutra (9,9) i na punkt widokowy (12).
+- **Posadzka:** własne, ciemne płyty 0,25 nad zerem modelu (0,4 st. świata nad lodem terenu). Cień ryby, szron i rysy są wycięte w tej samej
+  powierzchni (Delaunay), nic nie leży na równi z niczym.
+- **Kolizja:** `crystal_heart_collision` w `tools/kit/world_models.py`: kry jako pochylone plastry, olbrzymy, kryształy i grota z siatki, żagiel też.
+- Import: `tools/studio/sort_imports.luau` rysuje deski kutra z obu stron.
+
 # Wpisy do plików wspólnych: swiat.krysztaly-jeziora v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu duża
