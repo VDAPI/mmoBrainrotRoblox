@@ -101,9 +101,9 @@ def main():
         scene(a.samples)
         _, arm = load(a.glb, GAME)
         look('glowa', 30, 6, 2.7, HEAD)
-        look('korona zza plecow', 180, 38, 2.5, (0, 0.12, 0.72))
+        look('zza plecow', 180, 38, 2.7, (0, -0.05, 0.66))
         look('grzbiet', 150, 42, 2.9, BACK)
-        look('grzyby i paproc', 205, 18, 2.3, (0, -0.2, 0.72))
+        look('lilia na barku', 130, 34, 2.0, (0.2, 0, 0.7))
         look('skora i lapy', 78, 14, 2.9, (0.15, 0.05, 0.38))
         look('brzuch', 8, -3, 2.9, (0, 0.2, 0.4))
         sheet(tiles, 3, a.title, a.out, labels)
@@ -151,7 +151,7 @@ def main():
         load(a.glb, GAME)
         bpy.data.objects['__floor'].hide_render = True
         sc.render.film_transparent = True
-        shoot(a.out, *fit(points(), 36, 16, 0.95), 512, 512)
+        shoot(a.out, *fit(points(), 62, 27, 0.95), 512, 512)
 
 
 if __name__ == '__main__':

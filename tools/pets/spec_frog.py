@@ -1,15 +1,15 @@
-"""The swamp king (pet_frog; postac.pet_zabka, 2026-12-26; the first frog was the bare tree frog of 2026-12-11): a broad,
-heavy old frog that has sat so long that the bog grew on him. A cushion of moss on the back with two pale glowing
-mushrooms and a fern, a crown plaited of reeds with bulrushes for its points and one water-lily bud; warty wet skin in
-three greens, a cream belly, golden eyes with level pupils, long toes with pads.
+"""The swamp stone (pet_frog; postac.pet_zabka, 2026-12-26; owner 2026-12-11: no crown): a broad, heavy old frog that has
+sat so long that the bog grew on him, a mossy stone come alive. The player sees his back: a thick mantle of moss with two
+turquoise mushrooms (one clearly taller), a fern, and an open water lily on its round leaf over the right shoulder. Warty
+wet skin in three greens, a cream belly, golden eyes with level pupils, long toes with pads. Nothing on the head: neither
+a crown nor anything that reads as one.
 
 The skeleton is the first frog's (bone names, the lids' axes, the shape of the legs), only the legs stand further apart
 for the wider body, so the hop of Logic/PetMotion stays as it was. The warts are solid; the moss is a closed mesh from
-the body's own distance field; what grows on it rides on the skin under it, the crown on the head. Laid pieces are
-spec_wolf's and spec_pup's. Budget: 8000 triangles, atlas 1024.   python build.py frog --out DIR   (FROG_VARIANT = a | b)"""
+the body's own distance field; what grows on it rides on the skin under it. Laid pieces are
+spec_wolf's and spec_pup's. Budget: 8000 triangles, atlas 1024.   python build.py frog --out DIR"""
 
 import math
-import os
 
 import bmesh
 import numpy as np
@@ -23,19 +23,19 @@ from quad import V, seg_dist, side
 from spec_pup import Pup
 from spec_wolf import Wolf, mesh, unit
 
-MOSS, REED, RUSH, PETAL, CAP, STEM, FERN, PAD = (cr.PART_EXTRA + 20 + i for i in range(8))
+MOSS, PETAL, CAP, STEM, FERN, PAD, HEART = (cr.PART_EXTRA + 20 + i for i in range(7))
 UP = V((0.0, 0.0, 1.0))
 FWD = V((0.0, 1.0, 0.0))
 
 
 class Frog(Pup):
     ID = 'pet_frog'
-    VARIANT = 'a'
     BOX = ((-0.74, -0.58, -0.03), (0.74, 0.68, 0.76))
     VOXEL = 0.0058
     TRIS = 3260
     LEG_TRIS = {'Thigh': 230, 'Shin': 150, 'Foot': 290}
-    MOSS_TRIS = 700
+    MOSS_TRIS = 1300
+    LILY = (0.15, -0.035, 0.125)  # x, y, the flower's radius
     SMOOTH = 5
     SCALE = 1.22
     BODY_BONE = 'Hips'
@@ -60,8 +60,8 @@ class Frog(Pup):
     SINK = 0.014
     SKIP = ()
 
-    def __init__(self, variant=None):
-        self.VARIANT = variant or os.environ.get('FROG_VARIANT') or self.VARIANT
+    def __init__(self):
+        pass  # (Pup's scales a wolf down)
 
     def leg(self, s):
         w = self.WIDE
@@ -74,10 +74,11 @@ class Frog(Pup):
         }
 
     def toes(self, s):
-        """Hind toes: their tips fanning forward and out from the ball of the foot, the fourth the longest."""
+        """Hind toes: their tips fanning forward and out from the ball of the foot, the fourth the longest. (No longer
+        than the bone less its pad: a hop stands on their tips.)"""
         j = self.leg(s)
         out = []
-        for ang, ln in ((-46, 0.085), (-21, 0.118), (1, 0.14), (22, 0.147), (44, 0.102)):
+        for ang, ln in ((-46, 0.08), (-21, 0.1), (1, 0.107), (22, 0.114), (44, 0.092)):
             a = np.radians(ang)
             out.append(j['ball'] + V((np.sin(a) * s, np.cos(a), 0.0)) * ln + V((0, 0, -0.008)))
         return out
@@ -192,7 +193,7 @@ class Frog(Pup):
             tips = self.toes(s)
             for tip in tips:
                 A.add(RC(j['ball'], tip, 0.02, 0.0125, tag='Toes' + t), k=0.01)
-                A.add(E(tip + V((0, 0.0, 0.002)), (0.024, 0.024, 0.016), tag='Toes' + t), k=0.006)
+                A.add(E(tip + V((0, 0.0, 0.002)), (0.023, 0.021, 0.016), tag='Toes' + t), k=0.006)
             for a, b in zip(tips[:-1], tips[1:]):
                 A.add(sdf.triangle(j['ball'] + V((0, 0, 0.002)), j['ball'] + (a - j['ball']) * 0.66,
                                    j['ball'] + (b - j['ball']) * 0.66, 0.0055, tag='Toes' + t), k=0.008)
@@ -219,6 +220,8 @@ class Frog(Pup):
             G = self.legs[leg][piece] if leg else F
             p = self.surface(c, d, 0.6)
             if not leg and self.moss_edge(p[None])[0] < 0.012:  # under the moss
+                return
+            if not leg and math.hypot(p[0] - self.LILY[0], p[1] - self.LILY[1]) < 0.2 and p[2] > 0.3:  # under the lily's leaf
                 return
             if any(np.linalg.norm(p - q) < (r + k) * 1.25 for q, k in self.warts):
                 return
@@ -259,11 +262,11 @@ class Frog(Pup):
         """< 0 on the back where the moss grows, with a ragged border running down the flanks here and there."""
         x, y = P[:, 0], P[:, 1]
         q = P * V((1, 1, 0.3))
-        r = np.sqrt((x / 0.23) ** 2 + ((y + 0.17) / 0.215) ** 2)
+        r = np.sqrt((x / 0.25) ** 2 + ((y + 0.165) / 0.235) ** 2)
         return (r - 1) * 0.19 + 0.045 * tx.vnoise(q * 9 + 3.0) + 0.02 * tx.vnoise(q * 24) + 0.6 * np.maximum(0.25 - P[:, 2], 0)
 
     def moss_field(self, F):
-        G = sdf.Field((-0.34, -0.5, 0.15), (0.34, 0.14, 0.6), F.voxel)
+        G = sdf.Field((-0.34, -0.5, 0.15), (0.34, 0.16, 0.62), F.voxel)
         x, y, z = G._grid((0, 0, 0), G.shape)
         P = np.stack([x, y, z], axis=-1).reshape(-1, 3)
         d = self.sample(P)
@@ -275,7 +278,8 @@ class Frog(Pup):
         for s, f in ((s, g['Thigh']) for s, g in self.leg_sample.items()):  # it stops short of the thighs, which move under it
             e[near] = np.maximum(e[near], np.where(P[near][:, 0] * s > 0.04, 0.03 - f(P[near]), -1))
         puff = np.full(len(P), 0.0)
-        puff[near] = (0.016 + 0.034 * tx.smooth(0.75, 0.1, f1) + 0.009 * tx.smooth(0.7, 0.1, f2)) * tx.smooth(0.006, -0.06, e[near]) ** 0.8
+        puff[near] = (0.034 + 0.044 * tx.smooth(0.75, 0.1, f1) + 0.009 * tx.smooth(0.7, 0.1, f2)) * tx.smooth(0.004, -0.1, e[near]) ** 0.75
+        puff[near] *= 1 - 0.65 * tx.smooth(0.24, 0.18, np.hypot(P[near][:, 0] - self.LILY[0], P[near][:, 1] - self.LILY[1]))  # the lily's bed
         G.d = np.maximum(d - puff, np.maximum(e, -d - 0.03)).reshape(G.shape).astype(np.float32)
         self.G = G
         self.moss_sample = tx.sdf_sampler(G)
@@ -284,14 +288,14 @@ class Frog(Pup):
         verts, faces, _ = self.G.mesh()
         o = pk.mesh_object('moss', verts, faces)
         pk.keep_largest(o, 0.05)
-        inside = self.sample(pk.coords(o)) < -0.008
+        inside = self.sample(pk.coords(o)) < -0.026  # (the rim reaches under the skin, which is drawn in by SINK)
         bm = bmesh.new()
         bm.from_mesh(o.data)
         bm.verts.ensure_lookup_table()
         bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.nonzero(inside)[0]], context='VERTS')
         bm.to_mesh(o.data)
         bm.free()
-        pk.smooth_decimate(o, self.MOSS_TRIS, 1)
+        pk.smooth_decimate(o, self.MOSS_TRIS, 3)
         n = len(o.data.vertices)
         for key, val in (('gid', -1.0), ('gv', 0.5), ('gu', 0.0), ('rnd', 0.0), ('lk', 0.0)):
             o.data.attributes.new(key, 'FLOAT', 'POINT').data.foreach_set('value', np.full(n, val, dtype=np.float32))
@@ -299,10 +303,11 @@ class Frog(Pup):
 
     def on_moss(self, x, y):
         """The top of the moss (or the skin) over (x, y)."""
-        zs = np.linspace(0.62, 0.15, 400)
+        zs = np.linspace(0.66, 0.15, 400)
         q = np.stack([np.full(400, x), np.full(400, y), zs], axis=1)
         v = np.minimum(self.sample(q), np.where(self.moss_edge(q) < 0, self.moss_sample(q), 1))
-        return V((x, y, zs[np.nonzero(v < 0)[0][0]]))
+        i = np.nonzero(v < 0)[0]
+        return V((x, y, zs[i[0]] if len(i) else 0.15))
 
     def hind_legs(self):
         for s, G in self.legs.items():
@@ -329,115 +334,6 @@ class Frog(Pup):
         for o, *_ in self.parts[-count:]:
             o.data.attributes['rnd'].data.foreach_set('value', np.full(len(o.data.vertices), value, dtype=np.float32))
 
-    def blade_leaf(self, p, d, n, length, w, part, gid=-2, bone='Head', bend=0.3, rnd=0.0, rows=3):
-        """A long folded leaf from p along d, its hollow side toward n, bending away from it."""
-        d = unit(d)
-        n = unit(V(n) - d * (V(n) @ d))
-        v = np.cross(n, d)
-        c, gu, gv = [], [], []
-        for i in range(rows):
-            t = i / rows
-            k = (0.55, 1.0, 0.72, 0.5)[i]
-            q = p + d * length * t - n * bend * length * t * t
-            c += [q + v * w * k + n * w * 0.35 * k, q, q - v * w * k + n * w * 0.35 * k]
-            gu += [t] * 3
-            gv += [0.0, 0.5, 1.0]
-        c.append(p + d * length - n * bend * length)
-        gu.append(1.0)
-        gv.append(0.5)
-        fs = []
-        for i in range(rows - 1):
-            a, b = i * 3, i * 3 + 3
-            fs += [(a, a + 1, b + 1), (a, b + 1, b), (a + 1, a + 2, b + 2), (a + 1, b + 2, b + 1)]
-        a, t = (rows - 1) * 3, rows * 3
-        fs += [(a, a + 1, t), (a + 1, a + 2, t)]
-        e = n * 0.003
-        m = len(c)
-        rn = [rnd] * m
-        self.put('leaf', [q + e for q in c], fs, part, bone, gu, gv, gid, lambda q: n, rnd=rn, lk=gu)
-        self.put('leaf', [q - e for q in c], fs, part, bone, gu, gv, gid, lambda q: -n, rnd=rn, lk=gu)
-
-    # ----------------------------------------------------------------------------------------------- the crown
-
-    def crown_at(self, a, dr=0.0, dz=0.0):
-        """A point of the wreath at the angle a (0 in front, + to the right)."""
-        c = self.H + V((0, -0.092, 0.147))
-        return c + V((math.sin(a) * (0.142 + dr), math.cos(a) * (0.13 + dr), dz + 0.02 * math.cos(a)))
-
-    def crown(self):
-        a_ = self.VARIANT == 'a'
-        # three rushes plaited round
-        seg, turns, r, th = 25, 5, 0.024, 0.021
-        for j in range(3):
-            path = []
-            for i in range(seg):
-                a = 2 * math.pi * i / seg
-                f = a * turns + 2 * math.pi * j / 3
-                path.append(self.crown_at(a, r * math.cos(f), r * math.sin(f)))
-            self.tube('plait', path, [th * (1 + 0.12 * math.sin(i * 1.7 + j)) for i in range(seg)], REED, sides=4, closed=True,
-                      ups=[V((math.sin(2 * math.pi * i / seg), math.cos(2 * math.pi * i / seg), 0.3)) for i in range(seg)], gid=-2, bone='Head')
-            self.recolour(j + 1)
-        # bulrushes stand up out of it: the crown's points
-        rush = ((180, 0.25, 0.3), (124, 0.21, 0.5), (-126, 0.22, 0.46), (74, 0.16, 0.7), (-78, 0.17, 0.62)) if a_ else \
-            ((150, 0.23, 0.4), (-160, 0.19, 0.35))
-        for i, (deg, h, lean) in enumerate(rush):
-            a = math.radians(deg)
-            o = V((math.sin(a), math.cos(a), 0))
-            self.bulrush(self.crown_at(a), unit(UP + o * lean), h, 0.03 - 0.0015 * i)
-        # and the reeds' own leaves between them
-        blades = ((152, 0.18, 0.5, 1), (-153, 0.18, 0.25, 2), (99, 0.16, 0.75, 2), (-102, 0.17, 0.7, 1), (-40, 0.11, 0.5, 1), (38, 0.12, 0.55, 2)) if a_ else \
-            tuple((d, h, l, i % 3) for i, (d, h, l) in enumerate(((180, 0.2, 0.35), (128, 0.18, 0.45), (-128, 0.19, 0.4), (84, 0.16, 0.6), (-84, 0.17, 0.55),
-                                                                  (45, 0.12, 0.5), (-45, 0.13, 0.45))))
-        for deg, h, lean, k in blades:
-            a = math.radians(deg)
-            o = V((math.sin(a), math.cos(a), 0))
-            self.blade_leaf(self.crown_at(a, 0.012, 0.0), unit(UP + o * lean), -o, h, 0.028 if a_ else 0.031, REED, bend=0.25 if a_ else 0.12, rnd=3 + k)
-        self.lily(0 if a_ else 98)
-
-    def bulrush(self, p, d, h, r):
-        q = lambda t, k=0.0: p + d * h * t + UP * k * h * t * t  # noqa: E731
-        self.tube('stalk', [p, q(0.55), q(1.02)], [0.0085, 0.0085, 0.008], REED, sides=3, gid=-2, bone='Head', ups=[FWD + V((0.1, 0, 0))] * 3)
-        self.recolour(2)
-        a, b = q(0.46), q(1.0)
-        ax = b - a
-        self.tube('rush', [a, a + ax * 0.12, a + ax * 0.86, b, b + ax * 0.06, b + ax * 0.42], [r * 0.4, r, r * 0.95, r * 0.55, 0.008, 0.004], RUSH, sides=6,
-                  gid=-2, bone='Head', ups=[FWD + V((0.1, 0, 0))] * 6, caps=True)
-
-    def lily(self, deg):
-        """A water-lily bud, half open, on its round leaf."""
-        a = math.radians(deg)
-        o = V((math.sin(a), math.cos(a), 0))
-        c = self.crown_at(a, 0.014, 0.03)
-        ax = unit(UP + o * 0.55)
-        u = unit(np.cross(ax, (0.3, 1, 0.1)))
-        w = np.cross(ax, u)
-        # the leaf: a notched disc under the bud
-        n = 9
-        pts = [c - ax * 0.006] + [c - ax * (0.004 + 0.012 * (i % 2)) + (u * math.cos(t) + w * math.sin(t)) * 0.078
-                                  for i, t in enumerate(np.linspace(0.25, 2 * math.pi - 0.25, n))]
-        gu = [0.0] + [1.0] * n
-        fs = [(0, i, i + 1) for i in range(1, n)]
-        gv = [0.5] + list(np.linspace(0, 1, n))
-        self.put('pad', [p + ax * 0.003 for p in pts], fs, PAD, gu=gu, gv=gv, out=lambda q: ax)
-        self.put('pad', [p - ax * 0.003 for p in pts], fs, PAD, gu=gu, gv=gv, out=lambda q: -ax)
-
-        def petal(t, base, wide, tip, high, k):
-            d = u * math.cos(t) + w * math.sin(t)
-            v = np.cross(ax, d)
-            g = [c + d * base * 0.3, c + d * base + ax * high * 0.4 + v * wide - d * 0.006, c + d * (base + 0.008) + ax * high * 0.38,
-                 c + d * base + ax * high * 0.4 - v * wide - d * 0.006, c + d * tip + ax * high]
-            fs = [(0, 1, 2), (0, 2, 3), (1, 4, 2), (2, 4, 3)]
-            at = dict(gu=[0, 0.4, 0.4, 0.4, 1.0], gv=[0.5, 0, 0.5, 1, 0.5], rnd=[k] * 5)
-            self.put('petal', [p + d * 0.002 for p in g], fs, PETAL, out=lambda q: d, **at)
-            self.put('petal', [p - d * 0.002 for p in g], fs, PETAL, out=lambda q: -d, **at)
-
-        for i in range(4):
-            petal(math.pi / 2 * i + 0.3, 0.05, 0.034, 0.074, 0.074, 0.0)  # the green sepals, folded back
-        for i in range(5):
-            petal(2 * math.pi / 5 * i, 0.045, 0.034, 0.03, 0.125, 1.0)
-        for i in range(3):
-            petal(2 * math.pi / 3 * i + 0.6, 0.026, 0.026, 0.008, 0.135, 2.0)
-
     # ------------------------------------------------------------------------------------------ what grows on him
 
     def mushroom(self, x, y, h, r, lean):
@@ -453,7 +349,7 @@ class Frog(Pup):
         v = np.cross(d, u)
         c = q[-1]
         prof = ((0.12, -0.02, 0.0), (0.9, -0.3, 0.25), (1.02, -0.27, 0.35), (0.93, 0.02, 0.5), (0.6, 0.38, 0.75), (0.0, 0.56, 1.0))
-        sides = 9
+        sides = 12
         vs, gu, gv = [], [], []
         for rr, z, t in prof[:-1]:
             for i in range(sides):
@@ -471,6 +367,55 @@ class Frog(Pup):
         self.put('cap', vs, fs, CAP, 'Hips', gu, gv, g, lambda m: (m - c) - d * ((m - c) @ d) * (1 if (m - c) @ d < 0 else 0) if (m - c) @ d > -0.22 * r else -d,
                  lk=[1.0] * len(vs))
         self.caps.append((c, r))
+
+    def lily(self, x, y, r):
+        """An open water lily on its round, notched leaf, which lies over the shoulder and follows it."""
+        g = self.rigid()
+        c = self.on_moss(x, y) + V((0, 0, 0.018))
+        ax = unit((0.3, -0.42, 1.0))  # turned to the player behind him
+        u = unit(np.cross(FWD, ax))
+        w = np.cross(ax, u)
+        n, big = 17, r * 1.4
+        pts, gu, gv = [c - ax * 0.004], [0.0], [0.5]
+        for k in (0.55, 1.0):
+            for e, t in enumerate(np.linspace(0.2, 2 * math.pi - 0.2, n)):
+                q = c + (u * math.cos(t - 0.5) + w * math.sin(t - 0.5)) * big * k
+                q[2] = max(q[2] - 0.03 * k, max(self.on_moss(q[0] + i, q[1] + j)[2] for i in (-0.02, 0, 0.02) for j in (-0.02, 0, 0.02)) + 0.016) + (0.006 * (e % 2) if k == 1 else 0)
+                pts.append(q)
+                gu.append(k)
+                gv.append(e / (n - 1))
+        fs = [(0, i, i + 1) for i in range(1, n)]
+        for i in range(1, n):
+            fs += [(i, i + n, i + n + 1), (i, i + n + 1, i + 1)]
+        self.put('pad', [p + ax * 0.003 for p in pts], fs, PAD, 'Spine', gu, gv, g, lambda q: ax)
+        self.put('pad', [p - ax * 0.003 for p in pts], fs, PAD, 'Spine', gu, gv, g, lambda q: -ax)
+        c = c + ax * 0.024
+
+        def petal(t, base, wide, rise, ln, k):
+            """From `base` off the middle, `ln` long, rising at `rise` degrees and curling in at the tip."""
+            d = u * math.cos(t) + w * math.sin(t)
+            v = np.cross(ax, d)
+            a = math.radians(rise)
+            e = d * math.cos(a) + ax * math.sin(a)
+            o = d * math.sin(a) - ax * math.cos(a)  # its outer side
+            m = c + d * base + e * ln * 0.55
+            q = [c + d * base, m + v * wide - o * 0.008, m + o * 0.006, m - v * wide - o * 0.008, c + d * base + e * ln - o * ln * 0.1]
+            fs = [(0, 1, 2), (0, 2, 3), (1, 4, 2), (2, 4, 3)]
+            at = dict(gu=[0, 0.5, 0.5, 0.5, 1.0], gv=[0.5, 0, 0.5, 1, 0.5], gid=g, rnd=[k] * 5, lk=[1.0] * 5)
+            self.put('petal', [p - o * 0.0015 for p in q], fs, PETAL, 'Spine', out=lambda _: -o, **at)
+            self.put('petal', [p + o * 0.0015 for p in q], fs, PETAL, 'Spine', out=lambda _: o, **at)
+
+        for i in range(8):
+            petal(2 * math.pi / 8 * i, r * 0.12, r * 0.29, 16 + 5 * (i % 2), r * 0.92, i % 2)
+        for i in range(7):
+            petal(2 * math.pi / 7 * i + 0.25, r * 0.12, r * 0.24, 44, r * 0.76, 2)
+        # the yellow heart: a low cup of stamens
+        m = 8
+        ring = lambda k, z: [c + (u * math.cos(2 * math.pi * i / m) + w * math.sin(2 * math.pi * i / m)) * r * k + ax * r * z for i in range(m)]  # noqa: E731
+        vs = ring(0.17, 0.02) + ring(0.33, 0.36) + [c + ax * r * 0.27]
+        fs = [(i, (i + 1) % m, m + (i + 1) % m, m + i) for i in range(m)] + [(m + i, m + (i + 1) % m, 2 * m) for i in range(m)]
+        self.put('heart', vs, fs, HEART, 'Spine', gv=[0.0] * m + [1.0] * m + [0.35], gid=g, lk=[1.0] * len(vs),
+                 out=lambda q: ax if (q - c) @ ax > r * 0.25 else (q - c) - ax * ((q - c) @ ax))
 
     def fern(self, x, y):
         g = self.rigid()
@@ -522,10 +467,10 @@ class Frog(Pup):
             self.parts.append(cr.lid('lid' + t, self.eyeball(s), self.EYE_R * 1.08, self.gaze(s), 'Lid' + t, segs=12, rings=7))
         self.hind_legs()
         self.moss()
-        self.crown()
-        self.mushroom(-0.075, -0.155, 0.13, 0.088, (-0.12, 0.05, 0))
-        self.mushroom(-0.14, -0.262, 0.08, 0.062, (-0.3, -0.12, 0))
-        self.fern(0.095, -0.215)
+        self.mushroom(-0.075, -0.13, 0.215, 0.122, (-0.1, 0.03, 0))
+        self.mushroom(-0.15, -0.265, 0.1, 0.086, (-0.3, -0.16, 0))
+        self.fern(0.075, -0.275)
+        self.lily(*self.LILY)
         return self.parts
 
     # -------------------------------------------------------------------------------------------------- weights
@@ -555,7 +500,7 @@ class Frog(Pup):
         out = Wolf.skin(self, pet, bone, part, w)
         # the moss and what grows in it stay with the trunk, whatever the thighs do
         limb = [names.index(n) for n in names if n.startswith(self.LIMBS)]
-        m = np.isin(part, (MOSS, CAP, STEM, FERN))
+        m = np.isin(part, (MOSS, CAP, STEM, FERN, PETAL, PAD, HEART))
         out[m, names.index('Hips')] += out[m][:, limb].sum(axis=1)
         for i in limb:
             out[m, i] = 0
@@ -576,7 +521,7 @@ class Frog(Pup):
         return d, k
 
     def fur(self, ctx):
-        """Skin: grains, pores and the fine creases between them; moss: a pile of tiny stars; reeds: fibres."""
+        """Skin: grains, pores and the fine creases between them; moss: a pile of tiny stars."""
         body = (ctx.part == cr.PART_BODY) | (ctx.part == cr.PART_LID)
         back = tx.smooth(-0.35, 0.25, ctx.N[:, 2]) * (1 - 0.6 * ctx.w('HandL', 'HandR', 'ToesL', 'ToesR'))
         ms = ctx.part == MOSS
@@ -605,22 +550,17 @@ class Frog(Pup):
 
         n, h = tx.tangent_normals(height, ctx.P, ctx.N, ctx.T, ctx.B, 0.0014, 1.0)
         n[~(body | ms)] = (0, 0, 1)
-        gu, gv = ctx.f['gu'], ctx.f['gv']
-        rd = np.isin(ctx.part, (REED, RUSH))
-        fib = tx.vnoise(np.stack([gu * 26, gv * 21, ctx.f['rnd'] * 7], axis=1))
-        self.fibre = fib
-        n[rd, 0] = np.clip(fib[rd] * 0.4, -0.45, 0.45)
         n /= np.linalg.norm(n, axis=1)[:, None]
         self.h = h
         return n
 
-    SKINS = {'a': dict(BASE='#6E9A3C', DARK='#2B4E28', TAN='#C2AE54', LIGHT='#9DBE58', BELLY='#F2E8C2', FLASH='#C8842E'),
-             'b': dict(BASE='#6C6A34', DARK='#2C2A1A', TAN='#B08A48', LIGHT='#8F9448', BELLY='#E6D6AA', FLASH='#A85A2A')}
-    GLOW = {'a': ('#EFFFF4', '#74EEDA', '#1F9C9A'), 'b': ('#FFF3C8', '#FFB850', '#C2622A')}
+    # light enough that the shape holds at night from the player's place, 35 studs off
+    SKIN = dict(BASE='#9CCB58', DARK='#528A46', TAN='#E4D272', LIGHT='#C8E67C', BELLY='#FCF4D6', FLASH='#E09C40')
+    GLOW = ('#F4FFFA', '#8CFFEC', '#46D6CC')
 
     def paint(self, ctx):
         P, N, H, h = ctx.P, ctx.N, self.H, tx.hexc
-        c_ = {k: h(v) for k, v in self.SKINS[self.VARIANT].items()}
+        c_ = {k: h(v) for k, v in self.SKIN.items()}
         n1 = tx.fbm(P, 4.0, 3)
         n2 = tx.fbm(P, 16.0, 2, seed=5)
         n3 = tx.fbm(P, 45.0, 3, seed=9)
@@ -628,7 +568,8 @@ class Frog(Pup):
         skin = (ctx.part == cr.PART_BODY) | (ctx.part == cr.PART_LID)
         vao = np.where(skin & (np.abs(P[:, 0]) > 0.1) & (P[:, 1] < 0.12), np.maximum(vao, 0.45), vao)  # bared by a hop
         vao = np.where(np.round(ctx.f['gid']) == self.LEG, np.maximum(vao, 0.7), vao)
-        ao = ctx.ao * (0.3 + 0.7 * vao)
+        by_moss = skin * tx.smooth(0.1, 0.04, self.moss_edge(P)) * (N[:, 2] > -0.4)
+        ao = np.maximum(ctx.ao * (0.3 + 0.7 * vao), 0.75 * by_moss)
         hd = self.head_mask(ctx) * skin
         limbs = np.clip(sum(ctx.group(k) for k in self.LIMBS), 0, 1)
         up = N[:, 2]
@@ -703,13 +644,13 @@ class Frog(Pup):
                 col = tx.mix(col, c_['TAN'] * 1.25, tx.smooth(0.03, 0.02, d) * 0.7 * skin)
         # a green stain runs out of the moss; duckweed sticks to the wet flanks
         e = self.moss_edge(P)
-        col = tx.mix(col, h('#3A5220'), tx.smooth(0.06, 0.0, e) * (up > -0.2) * skin * (1 - hd) * 0.6)
+        col = tx.mix(col, h('#5A7C30'), tx.smooth(0.06, 0.0, e) * (up > -0.2) * skin * (1 - hd) * 0.6)
         w1, w2 = tx.worley(P, 15.0, seed=41)
         weed = tx.smooth(0.135, 0.115, w1) * skin * tx.smooth(-0.3, 0.1, up) * tx.smooth(0.36, 0.28, P[:, 2]) * (1 - hd)
         col = tx.mix(col, h('#A8C850'), weed * 0.95)
         self.weed = weed
         # shade in the folds, a cool one below
-        shade = np.clip(0.42 + 0.58 * ao, 0, 1) * (0.72 + 0.28 * ctx.cav)
+        shade = np.clip(0.64 + 0.36 * ao, 0, 1) * (0.76 + 0.24 * ctx.cav)
         shade = shade + (1 - shade) * 0.5 * cream  # the belly lit from the ground
         col = col * tx.mix(h('#6E7C84'), V((1.03, 1.03, 1.0)), shade)
         col = col * (0.94 + 0.12 * np.clip(up, 0, 1))[:, None]
@@ -724,49 +665,40 @@ class Frog(Pup):
     def paint_growth(self, ctx, col, ao, n1, n2, n3):
         P, N, h = ctx.P, ctx.N, tx.hexc
         gu, gv, rnd = ctx.f['gu'], ctx.f['gv'], ctx.f['rnd']
-        sh = (0.36 + 0.64 * ao)[:, None]
+        sh = (0.54 + 0.46 * ao)[:, None]
         up = np.clip(N[:, 2], 0, 1)
         one = np.ones(ctx.n)
-        glow = [h(c) for c in self.GLOW[self.VARIANT]]
+        glow = [h(c) for c in self.GLOW]
         # moss: dark between the cushions, lime on their crowns, rusty here and there
         m = ctx.part == MOSS
         f1, _ = tx.worley(P, 13.0, seed=4)
         k = np.clip(self.h / 0.009, 0, 1)
-        c = tx.mix(h('#3C5A1C'), h('#8FB530'), tx.smooth(0.8, 0.25, f1 + 0.25 * n2) * 0.75 + 0.25 * up)
-        c = tx.mix(c, h('#DCEB74'), tx.smooth(0.3, 0.9, k) * (0.45 + 0.4 * tx.smooth(0.5, 0.1, f1)))
-        c = tx.mix(c, h('#8A6A2C'), tx.smooth(0.35, 0.7, n1 + 0.4 * n2) * 0.35)
-        c = c * (0.72 + 0.38 * k)[:, None] * sh
+        c = tx.mix(h('#6E9C34'), h('#BCE350'), tx.smooth(0.8, 0.25, f1 + 0.25 * n2) * 0.75 + 0.25 * up)
+        c = tx.mix(c, h('#F2FFA8'), tx.smooth(0.3, 0.9, k) * (0.45 + 0.4 * tx.smooth(0.5, 0.1, f1)))
+        c = tx.mix(c, h('#A88A3C'), tx.smooth(0.35, 0.7, n1 + 0.4 * n2) * 0.35)
+        # (its rim is no dark gap from the side)
+        c = c * (0.8 + 0.34 * k)[:, None] * np.maximum(sh, 0.92 * tx.smooth(-0.075, -0.035, self.moss_edge(P))[:, None])
         for q, r in self.caps:  # the caps' light on the moss
             d = np.linalg.norm(P - q, axis=1)
             c = tx.mix(c, glow[1] * (0.65 + 0.4 * k)[:, None], tx.smooth(r * 2.1, r * 0.9, d) * 0.5)
         col[m] = c[m]
-        # reeds: straw, green and brown
-        m = ctx.part == REED
-        cols = np.array([h(c) for c in ('#E2C468', '#F6E19A', '#B4C25E', '#C99E55', '#DCC772', '#A3B858', '#BFB060')])
-        c = cols[np.clip(np.round(rnd).astype(int), 0, 6)] * (1 + 0.22 * self.fibre + 0.1 * n2)[:, None]
-        leaf = rnd > 2.5
-        c = tx.mix(c, h('#5E4A24'), leaf * tx.smooth(0.75, 1.0, gu + 0.1 * n2) * 0.6 + leaf * tx.smooth(0.08, 0.0, np.abs(gv - 0.5)) * 0.35)
-        lit = (0.62 + 0.38 * ao)[:, None]  # the crown stays readable from the player's place
-        col[m] = (c * lit)[m]
-        m = ctx.part == RUSH
-        c = tx.mix(h('#5A3218'), h('#A4683A'), np.clip(0.5 + 0.9 * n3 + 0.3 * up, 0, 1))
-        c = tx.mix(c, h('#C9A868'), tx.smooth(0.3, 0.6, N[:, 2] + 0.4 * n3) * 0.3)
-        col[m] = (c * sh)[m]
-        # the lily: green sepals, white petals blushing to their tips, yellow deep inside
+        # the lily: cream petals, warm at their roots, a yellow heart
         m = ctx.part == PETAL
         vein = 0.5 + 0.5 * np.sin(gv * 40)
-        c = tx.mix(h('#FFF2F0'), h('#F09CBC'), tx.smooth(0.35, 1.0, gu) * 0.85) * (0.94 + 0.06 * vein)[:, None]
-        c = tx.mix(c, h('#F2C848'), tx.smooth(0.35, 0.05, gu) * (rnd > 1.5))
-        c = tx.mix(c, tx.mix(h('#4E7034'), h('#8E6A58'), tx.smooth(0.5, 1, gu)), one * (rnd < 0.5))
-        col[m] = (c * (0.72 + 0.28 * ao)[:, None])[m]
+        c = tx.mix(h('#F2D27C'), h('#FFF4D2'), tx.smooth(0.05, 0.5, gu)) * (0.95 + 0.05 * vein)[:, None]
+        c = c * (1 - 0.06 * (rnd < 0.5))[:, None]
+        col[m] = (c * (0.9 + 0.1 * ao)[:, None])[m]
+        m = ctx.part == HEART
+        c = tx.mix(h('#D88A18'), h('#FFD23C'), tx.smooth(0.1, 0.8, gv + 0.3 * n3))
+        col[m] = c[m]
         m = ctx.part == PAD
-        c = tx.mix(h('#3F6E3A'), h('#6E9A48'), tx.smooth(0.3, 1.0, gu) * 0.6 + 0.25 * (np.sin(gv * 50) > 0.75))
-        c = tx.mix(c, h('#8E4A3A'), tx.smooth(0.88, 1.0, gu) * 0.6)
+        c = tx.mix(h('#3E8A5A'), h('#74BC72'), tx.smooth(0.3, 1.0, gu) * 0.6 + 0.25 * (np.sin(gv * 50) > 0.75))
+        c = tx.mix(c, h('#A86A4A'), tx.smooth(0.9, 1.0, gu) * 0.5)
         col[m] = (c * sh)[m]
         # the mushrooms shine by their colour alone: no light in the game
         m = ctx.part == CAP
         c = tx.mix(glow[2], glow[1], tx.smooth(0.3, 0.6, gv + 0.06 * n2))
-        c = tx.mix(c, glow[0], tx.smooth(0.55, 1.0, gv + 0.12 * n2) * 0.85)
+        c = tx.mix(c, glow[0], tx.smooth(0.5, 0.95, gv + 0.12 * n2) * 0.85)
         f1, _ = tx.worley(P, 30.0, seed=8)
         c = tx.mix(c, V((1.0, 1.0, 1.0)), tx.smooth(0.3, 0.2, f1) * (gv > 0.42) * 0.8)
         gill = (gv < 0.3) * 1.0
@@ -776,7 +708,7 @@ class Frog(Pup):
         c = tx.mix(h('#C9C2A0'), glow[0], tx.smooth(0.2, 1.0, ctx.f['lk']) * 0.8) * (1 + 0.1 * n3)[:, None]
         col[m] = (c * (0.6 + 0.4 * ao)[:, None])[m]
         m = ctx.part == FERN
-        c = tx.mix(h('#357A38'), h('#93D04E'), tx.smooth(0.45, 1.0, gv) * 0.6 + 0.35 * tx.smooth(0.3, 1, gu))
+        c = tx.mix(h('#43923E'), h('#A8E45C'), tx.smooth(0.45, 1.0, gv) * 0.6 + 0.35 * tx.smooth(0.3, 1, gu))
         c = tx.mix(c, h('#6A4A24'), one * (rnd > 8.5) * 0.7)
         col[m] = (c * (0.55 + 0.45 * ao)[:, None])[m]
 
@@ -814,7 +746,7 @@ class Frog(Pup):
         n2 = tx.fbm(ctx.P, 11.0, 3, seed=51)
         g = np.clip(self.h / 0.005, 0, 1)
         out[:, 1] = np.clip(0.56 - 0.16 * g - 0.14 * tx.smooth(0.0, 0.4, n2) + 0.16 * tx.smooth(0.8, 0.3, ctx.ao) + 0.13 * self.head_mask(ctx), 0.36, 0.85)
-        for part, r in ((cr.PART_EYE, 0.1), (MOSS, 0.96), (REED, 0.8), (RUSH, 0.95), (PETAL, 0.55), (CAP, 0.38), (STEM, 0.6), (FERN, 0.8), (PAD, 0.75)):
+        for part, r in ((cr.PART_EYE, 0.1), (MOSS, 0.96), (PETAL, 0.6), (HEART, 0.8), (CAP, 0.38), (STEM, 0.6), (FERN, 0.8), (PAD, 0.75)):
             out[ctx.part == part, 1] = r
         return out
 
