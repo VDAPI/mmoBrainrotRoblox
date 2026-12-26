@@ -1,3 +1,27 @@
+# Wpisy do plików wspólnych: swiat.gniazda-skorpionow v02
+
+## v02 (2026-12-26): przebudowa całego miejsca
+
+Nazwa modelu, miejsce, skala 1,25 i koła obozu bez zmian. **29 978 trójkątów** (v01: 25 134), 24 obiekty, 47 siatek w grze,
+największa 2 092. Obrys −70,5…69,8 × −64,4…71,5.
+
+- **Pancerz olbrzyma** leży teraz przodem do placu: tarcza głowy z pękniętym grzbietem, puste oczodoły, w których tli się żar,
+  siedem zachodzących na siebie płyt (z prawej wyłamane, widać jaja), grube nogi z kolanami nad grzbietem, ogon łukiem 45 st.
+  nad ciałem. Kleszcze leżą nisko i otwarte; między nimi wchodzi się przed samą głowę (26 st. w świecie).
+- **Wieże-gniazda** z warstw gliny: twarde ławice wystają półkami (na nich pył), miękkie cofnięte, przypory przy stopie. 67 nor
+  w skupiskach zamiast 95 rozrzuconych, każda wgłębiona, z progiem i usypanym piaskiem; cztery wielkie z kamieniami wokół
+  wylotu. Z pięciu wystają szczypce albo ogon żywych skorpionów (`lokatorzy`).
+- **Piasek**: łagodne płaty, których brzeg schodzi pod teren (bez ciętej krawędzi); popiół i pęknięcia z żarem u stóp wież.
+- **Krąg Elity**: wydeptany piasek w niskim wale, płot z płyt pancerza i żeber, własna wylinka na wschodzie, ślady wleczenia.
+- **Jaja**: 6 lęgów, każdy z jajami różnej wielkości: świecące, zamknięte nakrapiane, wyklute z wieczkiem.
+- **Kamień** przy wejściu: tylko płaskorzeźba skorpiona, żadnych znaków.
+- Wolne koła w świecie (przed / po): plac 26,0 / 26,8, Elita 19,2 / 19,8, wejście 40 / 40, plac do Elity 37 / 34.
+- Ozdoby (`Data/WorldModels/Dressing`) dostały nowe miejsca: kości przy wielkiej norze, bazalt za zachodnią wieżą bramy, wywerna
+  przy drodze obok wozu.
+- Obrazy w skali świata: `v02_1` wejście, `v02_2` plac, `v02_3` krąg Elity na wielką norę, `v02_5` krąg Elity na plac, `v02_4` z góry.
+
+Niżej wpisy v01 (miejsce, teren, droga: nadal aktualne; wygląd, listy obiektów i świateł: nieaktualne).
+
 # Wpisy do plików wspólnych: swiat.gniazda-skorpionow v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu

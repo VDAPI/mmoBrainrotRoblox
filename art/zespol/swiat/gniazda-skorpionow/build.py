@@ -429,7 +429,7 @@ def burrow(loop, m, crust, rr, depth, fill=0.68, drop=0.0, flat=0.62, far=False)
     dent = min(1.1, 0.16 * min(ru, rv) + 0.12)
     for pu, pv, pw in lo:
         a = math.atan2(pv / hv, pu / hu)
-        k = rr.uniform(0.86, 1.08)
+        k = rr.uniform(0.76, 1.12)
         x, y = ru * k * math.cos(a), rv * k * math.sin(a) * (flat if pv < 0 else 1.0) - drop
         f = min(1.0, math.hypot(x, y) / max(0.1, math.hypot(pu, pv)))
         base = c + u * x + v * y + nor * (pw * f)
@@ -573,7 +573,7 @@ def tower(cx, cy, L, T, h, seed, lean=(0, 0), rot=0.0, basalt=False, n=13, holes
             break
         if (i, (j - 1) % n) in pick and (i, (j + 1) % n) in pick:
             continue
-        pick[(i, j)] = rr.choice((0.36, 0.46, 0.62, 0.86))
+        pick[(i, j)] = rr.choice((0.36, 0.46, 0.62, 0.86) if cen.z < 22 else (0.3, 0.42, 0.55))
     for i, (kd, b) in enumerate(kind):
         for j in range(n):
             if (i, j) in used:
@@ -989,7 +989,7 @@ def husk():
             finger([(s * 1.5, -21.2, 4.2), (s * 1.3, -22.6, 3.3), (s * 1.0, -23.4, 2.6), (s * 0.7, -23.8, 1.9)], [0.7, 0.6, 0.45, 0.3], 'pancerz3', (s, 0, 0), 0)
         # seven back plates over a dark hollow, each lapping over the next
         W = [(11.0, 11.6), (11.7, 12.3), (12.1, 12.6), (12.0, 12.2), (11.2, 11.3), (9.9, 9.9), (8.2, 8.3), (6.6, 6.8)]
-        core = [[Vector((w * 0.93 * x, y, 0.6 + (h * 0.93 + zb - 0.6) * z)) for x, z in
+        core = [[Vector((w * 0.93 * x, y, -0.6 + (h * 0.93 + zb + 0.6) * z)) for x, z in
                  ((0.8, 0), (1, 0.35), (0.86, 0.7), (0.5, 0.94), (0, 1.0), (-0.5, 0.94), (-0.86, 0.7), (-1, 0.35), (-0.8, 0))] for y, (w, h) in zip([-3 + 3.35 * i for i in range(8)], W)]
         loft('wnetrze', core)
         for i in range(7):
