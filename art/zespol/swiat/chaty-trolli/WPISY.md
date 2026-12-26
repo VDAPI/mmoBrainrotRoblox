@@ -15,7 +15,7 @@
 - Bez krwi, szubienic, wiszących postaci, prawdziwych run i symboli religijnych.
 
 ## Liczby
-- 31 495 trójkątów (v02: 30 763), 47 siatek, największa 3 797; 28 świateł, 161 brył kolizji.
+- 31 540 trójkątów (v02: 30 763), 47 siatek, największa 3 797; 28 świateł, 161 brył kolizji.
 - Zasięg X −58…54, Y −67…45, wysokość −4…46 (Blender); w grze × 1.45. Woda = 0, błoto placu ok. 1.4.
 - Wolne koła w grze: plac 23.6 (v02: 23.1), Elita 20.2 (20.1); wejście 24, przejście plac–Elita 28.
 

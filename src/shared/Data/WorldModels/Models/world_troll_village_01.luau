@@ -6,7 +6,7 @@
 return {
 	model = "world_troll_village_01",
 	box = { min = { -57.68, -67.35, -3.94 }, max = { 53.64, 44.58, 46.34 } },
-	tris = 31495,
+	tris = 31540,
 	meshMax = 3797,
 	colors = {
 		["trolle_belki"] = "#3B2D26",
