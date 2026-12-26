@@ -16,7 +16,16 @@ Przebudowa od nowa (v01: małe pudełkowe grobowce w jednym beżu, ciasna aleja,
 - **Piasek**: wydmy to teren gry (`pads`, `Sand`), model niesie tylko piasek na kamieniach (`piasek`, materiał Sand).
 - Posadzki 0,3 nad ziemią, `sink = -0.12`; kolizje spisuje sam `build.py` (`SOLIDS`), światła `TOMB_FIRES` w `world_models.py`.
 
-28 418 trójkątów, 33 siatki, największa 4 816. Koła (świat, zmierzone środkiem ciała): plac 16,0 → 23,7, Elita 24,5 → 24,8,
+**Poprawki po krytyce (ta sama wersja v02):**
+- Włócznie strażników: ciemny brąz, odchylone na zewnątrz, grot pod opaską, zawsze po stronie dalszej od wejścia (żaden
+  drzewiec nie krzyżuje się z opaską; pas strażnika malowany, nie złoty).
+- Król areny (`ruined_head`): inna, zniszczona twarz (jedno oko, ułamany nos i broda, pół korony), z tyłu plisowana chusta
+  z trzema ciemnymi opaskami i pęknięciem, zaspa po północnym barku, ostrze korony w piasku.
+- Trzy otwarte stojące trumny z owiniętymi postaciami (`coffins`): dwie przy drodze, jedna przy schodach. Bez krwi.
+- Nowe znaki: klepsydra popiołu, żmija piaskowa, misa ognia (wymyślone); korona została na mniej więcej połowie miejsc.
+- Urwane mury to schodkowe warstwy ciosów (`broken`), pojedyncze kamienie mają tępy przełom (`snapped`).
+
+30 088 trójkątów, 36 siatek, największa 4 568. Koła (świat, zmierzone środkiem ciała): plac 16,0 → 23,7, Elita 24,5 → 24,8,
 wejście 22 → 30, plac do Elity 22 → 36. Ozdoby `wywerna` i `runa2` przeniesione na zachód.
 
 Budowa: `build.py --ver v02`, potem `tools/kit/world_models.py … world_desert_tombs_01`.

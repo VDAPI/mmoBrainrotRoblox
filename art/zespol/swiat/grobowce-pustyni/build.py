@@ -42,7 +42,7 @@ PREFIX = 'grob_'
 PAL = {
     # the tombs' sandstone (darker than the sand it stands in), the carving's dark tone, the old paint, the gilding
     'piaskowiec': '#9A7853', 'piaskowiec2': '#7B5E43', 'piaskowiec3': '#B08F64', 'rzezba': '#432D1F',
-    'ochra': '#7C3725', 'lazur': '#2B5B60', 'braz': '#A87A36',
+    'ochra': '#7C3725', 'lazur': '#2B5B60', 'braz': '#A87A36', 'braz_c': '#4B3A26',
     # the sentinels' basalt, the crag, the dark of the doorways
     'bazalt': '#343137', 'bazalt2': '#4A464C', 'skala': '#493B35', 'skala2': '#5A4940', 'skala3': '#6C574A', 'czern': '#0C0A09',
     # paving
@@ -53,10 +53,11 @@ PAL = {
     'zar': '#FF5A14', 'plomien': '#FF7A1E', 'plomien2': '#FFB04A', 'ogien': '#FFB35C', 'tur': '#6BE0FF', 'wegiel': '#221D1B',
     # wood, rope, urns
     'metal': '#3A3836', 'drewno': '#6E5B47', 'belki': '#4E4033', 'deski': '#7E6A50', 'lina': '#9A845E',
+    'plotno': '#A5936F', 'plotno2': '#5F5139',
     'dzban': '#A8603E', 'dzban2': '#C47C52', 'dzban_c': '#5A3426',
 }
 EMIT = {'zar': 2.6, 'plomien': 2.2, 'plomien2': 2.6, 'ogien': 4.0, 'tur': 1.6}
-ROUGH = {'braz': 0.5, 'metal': 0.5, 'bazalt': 0.6}
+ROUGH = {'braz': 0.5, 'braz_c': 0.6, 'metal': 0.5, 'bazalt': 0.6}
 METAL = {'braz': 0.4, 'metal': 0.5}
 ALLPAL = PAL
 
@@ -360,6 +361,43 @@ def blades(c, s=1.0, m='braz', d=0.2, y=0.0, base=True):
         relb(m, cx - 1.3 * s, cx + 1.3 * s, cz - 0.25 * s, cz + 0.15 * s, d, y)
 
 
+def hourglass(c, s=1.0, m='braz', d=0.2, y=0.0):
+    """The ash glass: two funnels between two bars, the heap in the lower one."""
+    cx, cz = c
+    for z0, z1 in ((-0.25, 0.1), (2.35, 2.7)):
+        relb(m, cx - 1.15 * s, cx + 1.15 * s, cz + z0 * s, cz + z1 * s, d, y)
+    rel(m, [(cx + a * s, cz + b * s) for a, b in ((-0.9, 2.2), (0.9, 2.2), (0.16, 1.3), (-0.16, 1.3))], d, y)
+    rel(m, [(cx + a * s, cz + b * s) for a, b in ((-0.9, 0.25), (0.9, 0.25), (0.45, 0.72), (0, 0.95), (-0.45, 0.72))], d, y)
+
+
+def coil(c, s=1.0, m='braz', d=0.2, y=0.0):
+    """The sand viper: an angular coil with a wedge of a head lifted out of it."""
+    cx, cz = c[0], c[1] + 1.15 * s
+    p = []
+    for i in range(7):
+        a, r = math.radians(-100 + i * 66), 0.3 + 0.16 * i
+        p.append((r * math.cos(a), r * math.sin(a), 0.1 + 0.018 * i))
+    for i, ((x0, z0, w0), (x1, z1, w1)) in enumerate(zip(p, p[1:])):
+        L = math.hypot(x1 - x0, z1 - z0)
+        ux, uz = (x1 - x0) / L, (z1 - z0) / L
+        q = [(x0 - uz * w0 - ux * w0, z0 + ux * w0 - uz * w0), (x0 + uz * w0 - ux * w0, z0 - ux * w0 - uz * w0), (x1 + uz * w1, z1 - ux * w1), (x1 - uz * w1, z1 + ux * w1)]
+        rel(m, [(cx + a * s, cz + b * s) for a, b in q], d * (1.0 if i % 2 else 1.15), y)      # (no two in one plane)
+    ex, ez, _ = p[-1]
+    rel(m, [(cx + (ex + a) * s, cz + (ez + b) * s) for a, b in ((-0.16, -0.05), (0.2, -0.3), (0.62, 0.3), (0.42, 0.62), (0.0, 0.42))], d * 1.35, y)
+
+
+def firebowl(c, s=1.0, m='braz', d=0.2, y=0.0):
+    """The bowl the bearers carry: a foot, a wide bowl, three leaning tongues of fire."""
+    cx, cz = c
+    for q in (((-0.5, -0.25), (0.5, -0.25), (0.2, 0.3), (-0.2, 0.3)), ((-0.6, 0.35), (0.6, 0.35), (1.25, 1.0), (-1.25, 1.0)),
+              ((-0.95, 1.15), (-0.35, 1.15), (-0.45, 1.75), (-0.75, 2.0)), ((-0.26, 1.15), (0.3, 1.15), (0.36, 1.9), (0.02, 2.65), (-0.2, 1.9)),
+              ((0.4, 1.15), (0.95, 1.15), (0.95, 1.7), (0.62, 2.2))):
+        rel(m, [(cx + a * s, cz + b * s) for a, b in q], d, y)
+
+
+SIGNS = (blades, hourglass, coil, firebowl)
+
+
 def crack(pts, w=0.16, y=0.0, d=0.05, m='szczelina'):
     """A dark split running over a wall, narrowing to its ends."""
     n = len(pts)
@@ -411,14 +449,64 @@ def bearer(x, z, s, face_=1, m='rzezba', d=0.18, y=0.0, staff=True):
         rel('braz', p([(-1.35, 0.0), (-1.2, 0.0), (-1.2, 4.9), (-1.35, 4.9)]), d, y)
 
 
-def broken(m, x0, x1, y0, y1, z0, z1, z2, seed, n=3):
-    """A broken stub: a block whose top is torn between z1 and z2."""
+def broken(m, x0, x1, y0, y1, z0, z1, z2, seed, n=3, fall=1, ax='x', h=1.4):
+    """A torn wall: whole up to z1, over it courses of squared blocks stepping down from z2 to its end (`fall`: 1 towards
+    the greater x, -1 the lesser; ax: the way the wall runs); the last stones lie loose."""
     rr = random.Random(seed)
+    m2 = {'piaskowiec': 'piaskowiec2', 'piaskowiec2': 'piaskowiec'}.get(m, m)
+    if ax == 'y':
+        x0, x1, y0, y1 = y0, y1, x0, x1
+
+    def bx(mm, a0, a1, b0, b1, c0, c1, turn=0.0):
+        c, q = ((a0 + a1) / 2, (b0 + b1) / 2), (a1 - a0, b1 - b0)
+        if ax == 'y':
+            c, q = c[::-1], q[::-1]
+        box(mm, (*c, (c0 + c1) / 2), (*q, c1 - c0), (0, 0, turn))
+    bx(m, x0, x1, y0, y1, z0, z1)
+    rows = max(1, round((z2 - z1) / h))
+    h = (z2 - z1) / rows
     w = (x1 - x0) / n
-    for i in range(n):
-        a, b = x0 + w * i, x0 + w * (i + 1)
-        h = [rr.uniform(z1, z2) for _ in range(4)]
-        hull(m, [(a, y0, z0), (b, y0, z0), (b, y1, z0), (a, y1, z0), (a, y0, h[0]), (b, y0, h[1]), (b, y1, h[2]), (a, y1, h[3])])
+    for part, (b0, b1) in enumerate(((y0, y1),) if y1 - y0 < 4.5 else ((y0, y0 + (y1 - y0) * 0.45), (y0 + (y1 - y0) * 0.45, y1))):
+        ht = []
+        for i in range(n):
+            t = i / max(1, n - 1)
+            k = rows * min(1.0, 1.3 * (1 - t)) + rr.uniform(-0.45, 0.45) - 0.6 * part
+            ht.append(max(0, min(rows, round(k), ht[-1] if ht else rows)))
+        if n > 1 and not part:
+            ht[0] = rows
+        if fall < 0:
+            ht.reverse()
+        for c in range(rows):
+            on = [i for i in range(n) if ht[i] > c]
+            if not on:
+                continue
+            a0, a1 = x0 + w * on[0], x0 + w * (on[-1] + 1)
+            # the torn end: every other course a half stone shorter or longer
+            off = w * 0.22 * (1 if c % 2 else -1)
+            if fall > 0 and a1 < x1 - 0.01:
+                a1 += off
+            if fall < 0 and a0 > x0 + 0.01:
+                a0 -= off
+            e = 0.05 + 0.1 * (c % 2)
+            a0, a1 = max(a0, x0 + e), min(a1, x1 - e)
+            q0, q1 = b0 + (e if b0 == y0 else 0.0), b1 - (e if b1 == y1 else 0.0)
+            zc = z1 + c * h
+            L = min(w * 0.95, (a1 - a0) * 0.6)
+            if fall > 0:
+                bx(m2 if c % 2 == 0 else m, a0, a1 - L, q0, q1, zc, zc + h)
+                bx(m if c % 2 == 0 else m2, a1 - L + 0.08, a1, q0 + 0.12, q1 - 0.05, zc, zc + h * 0.96, rr.uniform(-0.05, 0.05))
+            else:
+                bx(m2 if c % 2 == 0 else m, a0 + L, a1, q0, q1, zc, zc + h)
+                bx(m if c % 2 == 0 else m2, a0, a0 + L - 0.08, q0 + 0.12, q1 - 0.05, zc, zc + h * 0.96, rr.uniform(-0.05, 0.05))
+
+
+def snapped(m, x0, x1, y0, y1, z0, z1, z2, seed):
+    """One stone broken off: a blunt slanting break with a single step in it (no spikes)."""
+    rr = random.Random(seed)
+    xm = x0 + (x1 - x0) * rr.uniform(0.5, 0.64)
+    d = (z2 - z1) * 0.3
+    for a, b, za, zb in ((x0, xm, z2 - d, z2), (xm, x1, z1 + d, z1)):
+        hull(m, [(x, y, z0) for x in (a, b) for y in (y0, y1)] + [(a, y0, za - d * 0.4), (a, y1, za), (b, y0, zb - d * 0.4), (b, y1, zb)])
 
 
 def flame(c, s=1.0):
@@ -500,6 +588,65 @@ def torso(m='piaskowiec', m3='piaskowiec3', left=True, right=True, stump=None):
     cyl(m, (0, 0.4, 9.2), 1.7, 1.6, 8)
 
 
+def ruined_head():
+    """The third king: another man, and a ruined one. The right half of his brow, the eye and that side of the crown have
+    come off and show the rough stone; the nose and the beard are stumps, the mouth hangs open. Behind: a pleated
+    headcloth held by three dark bands, split from the crown down."""
+    m, m2 = 'piaskowiec3', 'piaskowiec2'
+    hull(m2, [(sx * a, y, z) for sx in (-1, 1) for a, y, z in ((1.2, -1.25, 0.3), (1.4, -1.1, 4.3), (1.5, 1.3, 0.3), (1.55, 1.3, 4.3))])
+    # what is left of the face: the left half up to the band, the right jaw with a torn upper edge
+    hull(m, [(-0.75, -1.95, 0.0), (0.2, -2.0, 0.0), (-1.5, -1.5, 0.75), (-1.7, -1.2, 2.3), (-1.6, -1.4, 4.4), (0.75, -1.55, 4.4), (0.2, -1.72, 2.0), (-1.6, 0.0, 0.5), (-1.6, 0.0, 4.4), (0.6, -1.0, 4.4), (0.2, -1.0, 0.2)])
+    hull(m, [(0.18, -2.0, 0.0), (0.75, -1.95, 0.0), (1.5, -1.5, 0.75), (1.68, -1.2, 1.9), (0.18, -1.74, 2.0), (0.9, -1.5, 2.35), (1.6, 0.0, 0.5), (1.6, 0.0, 1.7), (0.18, -1.0, 0.2)])
+    hull(m2, [(1.0, -1.62, 3.5), (1.62, -1.3, 3.3), (1.0, -1.5, 4.3), (1.6, -1.3, 4.3), (1.1, -0.9, 3.4), (1.6, -0.6, 4.3)])
+    hull(m2, [(0.3, -1.6, 2.0), (0.62, -1.5, 2.1), (0.55, -1.5, 3.4), (0.75, -1.5, 4.35), (0.3, -1.0, 2.0), (0.8, -1.0, 4.35), (0.8, -1.0, 2.1)])
+    hull('rzezba', [(1.15, -1.45, 2.1), (1.66, -1.2, 1.8), (1.2, -1.3, 2.7), (1.62, -1.15, 3.4), (1.6, -0.6, 1.8), (1.6, -0.6, 3.4), (1.1, -0.9, 2.1)])
+    box('czern', (0.92, -1.12, 2.86), (0.66, 0.3, 0.7), (0, 0.2, 0))
+    box('rzezba', (-0.8, -1.52, 2.74), (1.1, 0.3, 0.62), (0, -0.16, -0.13))
+    box('zar', (-0.8, -1.6, 2.64), (0.74, 0.3, 0.17), (0, -0.20, -0.13))
+    hull(m2, [(-a, y, z) for a, y, z in ((-0.1, -1.5, 3.05), (-0.1, -1.98, 3.1), (-0.1, -1.95, 3.5), (-0.1, -1.4, 3.6), (1.72, -1.1, 3.5), (1.66, -1.66, 3.55), (1.66, -1.6, 4.05), (1.6, -1.1, 4.1))])
+    hull(m2, [(-0.24, -1.55, 3.2), (0.24, -1.55, 3.2), (-0.34, -2.0, 2.55), (0.3, -1.9, 2.7), (-0.4, -1.5, 2.2), (0.36, -1.5, 2.3)])
+    box('czern', (0.02, -1.84, 1.0), (1.25, 0.3, 0.42), (0.1, 0.07, 0))
+    for sx in (-1, 1):      # the deep lines beside the mouth
+        beam('rzezba', (sx * 0.6, -1.7 - 0.1 * (sx < 0), 1.75), (sx * 0.95, -1.7 - 0.06 * (sx < 0), 1.05), 0.13)
+    hull(m2, [(-0.5, -2.1, 0.4), (0.5, -2.1, 0.4), (-0.5, -1.4, 0.3), (0.5, -1.4, 0.3), (-0.42, -2.2, -0.9), (0.42, -2.15, -0.35), (-0.42, -1.5, -0.9), (0.42, -1.5, -0.35)])
+    pts = [(-0.35, -1.5, 4.4), (-0.75, -1.62, 3.7), (-0.4, -1.66, 2.95)]
+    for a, b in zip(pts, pts[1:]):
+        beam('szczelina', a, b, 0.16)
+
+    # the headcloth
+    def ring(deg, z, k=1.0):
+        t = (4.5 - z) / 6.2
+        rx, ry = 1.72 + 1.75 * t - 0.6 * t * t, 1.75 + 0.95 * t - 0.4 * t * t
+        a = math.radians(deg)
+        return (k * rx * math.cos(a), 0.1 + k * ry * math.sin(a), z)
+    A0, A1, N = -36.0, 216.0, 10
+    st = (A1 - A0) / N
+    for i in range(N):
+        a = A0 + i * st
+        low = -1.7 - 0.5 * math.sin(math.radians(max(0, min(180, a + st / 2))))
+        hull(m2 if i % 2 else 'piaskowiec', [ring(q, z, k) for z in (4.5, 1.4, low) for q, k in ((a, 0.98), (a + st / 2, 1.09), (a + st, 0.98), (a + st / 2, 0.7))])
+    for z, hh in ((2.95, 0.42), (0.95, 0.42), (-1.05, 0.42)):
+        n = 6
+        for i in range(n):
+            if (z, i) == (0.95, 4):
+                continue        # a piece of the band has come off
+            a, b = A0 + (A1 - A0) * i / n, A0 + (A1 - A0) * (i + 1) / n
+            hull('rzezba', [ring(q, zz, k) for q in (a, b) for zz in (z, z + hh) for k in (0.95, 1.18)])
+    pts = [ring(q, z, 1.1) for q, z in ((74, 4.4), (84, 3.5), (72, 2.6), (86, 1.6), (74, 0.4), (80, -0.9), (70, -1.9))]
+    for k, (a, b) in enumerate(zip(pts, pts[1:])):
+        beam('czern', a, b, 0.3, 0.26 - 0.025 * k)
+    # the cap and what is left of the crown
+    hull(m2, [(x, y, z) for x, y, z in ((-1.75, -1.66, 4.3), (0.7, -1.66, 4.3), (1.75, -0.4, 4.3), (1.8, 1.75, 4.3), (-1.8, 1.75, 4.3), (-1.45, -1.3, 5.3), (0.4, -1.3, 5.2), (1.2, 0.0, 4.9), (1.4, 1.45, 5.3), (-1.45, 1.45, 5.3))])
+    for x0, x1, y0, y1 in ((-1.92, 0.55, -1.86, -1.5), (-1.98, -1.6, -1.5, 1.6), (-1.98, 1.98, 1.6, 1.98), (1.6, 1.98, 0.3, 1.6)):
+        boxr('braz', x0, x1, y0, y1, 4.12, 4.6)
+    for k, L, whole in ((-2, 2.9, True), (-1, 3.6, True), (0, 1.9, False), (1, 0.9, False)):
+        with place((k * 0.72, -0.9 + 0.16 * abs(k), 4.9), ry=k * 0.10, rx=0.05):
+            if whole:
+                hull('braz', [(sx * w, y, z) for sx in (-1, 1) for w, y, z in ((0.33, -0.35, -0.3), (0.33, 0.4, -0.3), (0.36, -0.25, L - 1.0), (0.36, 0.25, L - 1.0))] + [(0, 0, L)])
+            else:
+                hull('braz', [(sx * 0.33, y, -0.3) for sx in (-1, 1) for y in (-0.35, 0.4)] + [(-0.35, -0.28, L), (-0.35, 0.3, L - 0.1), (0.35, -0.28, L - 0.5), (0.35, 0.3, L - 0.6)])
+
+
 def seated_king(whole=True):
     """A colossus on its throne, 33 studs with the crown; local: facing -Y, the origin under the seat."""
     # the plinth with its carved band, the throne
@@ -510,7 +657,7 @@ def seated_king(whole=True):
     for sx in (-1, 1):
         with face((sx * 6.6, 0.4, 1.5), sx * math.pi / 2):
             relb('ochra', -2.2, 2.2, 1.0, 7.8, 0.12)
-            blades((0, 2.8), 1.25, 'piaskowiec3', 0.3)
+            hourglass((0, 2.8), 1.25, 'piaskowiec3', 0.3)
         boxr('braz', min(sx * 5.9, sx * 6.9), max(sx * 5.9, sx * 6.9), -2.7, 3.2, 9.7, 10.35)
         # legs: shin, knee, thigh, foot
         x = sx * 3.1
@@ -537,49 +684,46 @@ def seated_king(whole=True):
             king_head(1.25, 'zar', 5)
         solid(0, 0, 3.4, 2.6, 21.5, 33.0)
     else:
-        broken('piaskowiec2', -1.5, 1.5, -0.8, 1.6, 21.4, 21.9, 23.4, 4, 2)
+        snapped('piaskowiec2', -1.5, 1.5, -0.8, 1.6, 21.4, 21.9, 23.2, 4)
         limb('piaskowiec', (4.4, -9.4, 2.3), (7.0, -8.9, 2.3), 1.0, 0.8, 6)     # the fallen forearm on the plinth
 
 
-def sentinel(state='whole', seed=0):
-    """A standing guardian of basalt behind its tall shield, about 17 studs on its plinth; local: facing -Y."""
+def sentinel(state='whole', seed=0, hand=1):
+    """A standing guardian of basalt behind its tall shield, about 17 studs on its plinth; local: facing -Y. `hand`: the side
+    of its spear, away from who comes up the way, so that no shaft ever stands before a head."""
     boxr('piaskowiec2', -2.7, 2.7, -2.7, 2.4, -0.4, 1.9)
     boxr('piaskowiec3', -2.95, 2.95, -2.95, 2.6, 1.9, 2.4)
     with face((0, -2.7, 0.0)):
         chevrons('rzezba', -2.5, 2.5, 1.8, 1.2, 1.0, 0.12)
     z = 2.4
-    if state == 'feet':
-        for sx in (-1, 1):
-            broken('bazalt', sx * 0.95 - 0.7, sx * 0.95 + 0.7, -1.6, 0.9, z, z + 1.0, z + 3.0, seed + sx, 2)
-        solid(0, -0.1, 2.9, 2.8, -0.3, 4.4)
-        return
     top = 4.4 if state == 'waist' else 7.4
     hull('bazalt', [(sx * a, y, zz) for sx in (-1, 1) for a, y, zz in ((2.1, -1.5, z), (2.1, 1.7, z), (1.55, -1.0, z + top), (1.55, 1.3, z + top))])
     for sx in (-1, 1):          # the robe's folds
         hull('bazalt2', [(sx * a, y, zz) for a, y, zz in ((1.5, -1.75, z), (2.35, -1.6, z), (2.35, 0.6, z), (1.25, -1.2, z + top - 0.3), (1.75, -1.1, z + top - 0.3), (1.75, 0.6, z + top - 0.3))])
     if state == 'waist':
-        broken('bazalt', -1.5, 1.5, -1.0, 1.3, z + top - 0.1, z + top + 0.3, z + top + 1.9, seed, 3)
+        snapped('bazalt', -1.5, 1.5, -1.0, 1.3, z + top - 0.1, z + top + 0.3, z + top + 1.8, seed)
         solid(0, -0.1, 2.9, 2.7, -0.3, z)
         solid(0, -0.1, 2.1, 1.7, z, z + top + 0.6)
     else:
         hull('bazalt', [(sx * a, y, zz) for sx in (-1, 1) for a, y, zz in ((1.55, -1.0, z + 7.2), (1.55, 1.3, z + 7.2), (2.5, -1.1, z + 10.4), (2.5, 1.4, z + 10.4), (1.2, -0.8, z + 11.2), (1.2, 1.0, z + 11.2))])
-        hull('braz', [(sx * a, y, zz) for sx in (-1, 1) for a, y, zz in ((1.62, -1.12, z + 7.0), (1.62, 1.4, z + 7.0), (1.66, -1.14, z + 7.5), (1.66, 1.42, z + 7.5))])
+        hull('ochra', [(sx * a, y, zz) for sx in (-1, 1) for a, y, zz in ((1.62, -1.12, z + 7.0), (1.62, 1.4, z + 7.0), (1.66, -1.14, z + 7.5), (1.66, 1.42, z + 7.5))])
         for sx in (-1, 1):
             hull('bazalt2', [(sx * a, y, zz) for a, y, zz in ((1.9, -1.2, z + 11.1), (1.9, 1.4, z + 11.1), (3.3, -0.9, z + 10.2), (3.3, 1.1, z + 10.2), (3.2, -0.8, z + 9.1), (3.2, 1.0, z + 9.1), (2.0, -1.2, z + 9.2), (2.0, 1.4, z + 9.2))])
             limb('bazalt', (sx * 2.75, 0.0, z + 9.6), (sx * 2.5, -1.4, z + 7.0), 0.55, 0.5, 5)
-            limb('bazalt', (sx * 2.5, -1.3, z + 7.1), (sx * 0.5, -2.2, z + 7.6), 0.5, 0.42, 5)
+            limb('bazalt', (sx * 2.5, -1.3, z + 7.1), (sx * 3.45, -2.9, z + 7.5) if sx == hand else (sx * 0.5, -2.2, z + 7.6), 0.5, 0.42, 5)
         # the shield it leans on
         with face((0, -1.9, z)):
             rel('bazalt2', [(-1.55, 0.6), (0, -0.05), (1.55, 0.6), (1.75, 6.6), (0, 7.5), (-1.75, 6.6)], 0.5)
             rel('ochra', [(-1.2, 0.95), (0, 0.45), (1.2, 0.95), (1.35, 6.3), (0, 6.95), (-1.35, 6.3)], 0.6)
-            blades((0, 3.1), 1.0, 'braz', 0.75)
+            (blades, hourglass, coil)[seed // 3 % 3]((0, 3.1), 1.0, 'braz', 0.75)
             relb('braz', -1.05, 1.05, 1.5, 1.8, 0.72)
-        # the glaive beside it
-        limb('drewno', (3.0, -1.7, z - 0.3), (3.0, -1.5, z + 12.0), 0.17, 0.15, 5)
-        hull('braz', [(3.0, -1.5, z + 11.8), (2.75, -1.5, z + 12.4), (3.5, -1.5, z + 12.8), (3.65, -1.5, z + 14.2), (2.85, -1.5, z + 16.0), (3.1, -1.38, z + 13.0), (3.1, -1.62, z + 13.0)])
+        # the spear in its outer hand: dark bronze, slanting away from the body, its point under the crown's band
+        with place((hand * 2.5, -2.5, z), ry=hand * 0.15, rx=0.09):
+            limb('drewno', (0, 0, 0), (0, 0, 8.9), 0.17, 0.15, 5)
+            hull('braz_c', [(0.24, 0, 8.7), (-0.24, 0, 8.7), (0.42, 0, 9.5), (-0.42, 0, 9.5), (0, 0, 11.2), (0, 0.13, 9.5), (0, -0.13, 9.5)])
         with face((0, 1.7, z), math.pi, 0.05):       # the cloak down its back
             rel('ochra', [(-1.5, 0.3), (1.5, 0.3), (1.15, 7.0), (-1.15, 7.0)], 0.22)
-            blades((0, 3.0), 0.72, 'braz', 0.34)
+            hourglass((0, 3.2), 0.72, 'braz', 0.34)
             chevrons('bazalt2', -1.35, 1.35, 2.0, 1.1, 0.9, 0.32)
         if state == 'whole':
             with place((0, 0.1, z + 11.6)):
@@ -698,7 +842,7 @@ def great_front():
                 with face((sx * 11.5, 0, 1.0 + k * 5.0)):
                     if k % 2 == 0:
                         rel('rzezba', [(-1.0, 0), (1.0, 0), (1.0, 3.2), (0, 4.4), (-1.0, 3.2)], 0.16)
-                        blades((0, 1.2), 0.75, 'piaskowiec3', 0.3)
+                        (hourglass if k == 2 else blades)((0, 1.2), 0.75, 'piaskowiec3', 0.3)
                     else:
                         chevrons('rzezba', -1.1, 1.1, 4.0, 1.4, 2.2, 0.16)
                         chevrons('ochra', -1.1, 1.1, 2.6, 1.4, 2.2, 0.16)
@@ -715,8 +859,8 @@ def great_front():
             a, b = X(10.0, hi)
             chevrons('rzezba', a, b, 32.8, 1.0, 1.4, 0.12)
             cornice(a, b, 39.6)
-        broken('piaskowiec', 24.0, 33.5, 0.2, 9, 31.5, 32.0, 38.5, 77, 5)
-        broken('piaskowiec2', 24.0, 28.0, 1.0, 8, 37.0, 38.5, 43.0, 78, 2)
+        broken('piaskowiec', 24.0, 33.5, 0.2, 9, 31.5, 32.0, 38.9, 77, 5)
+        broken('piaskowiec2', 24.0, 27.4, 0.9, 8, 38.0, 39.2, 42.0, 78, 2)
         # the middle: the stepped doorway
         for k, (w, y0, h, m) in enumerate(((7.4, -3.0, 19.2, 'piaskowiec'), (6.2, -1.6, 18.0, 'piaskowiec2'), (5.0, -0.2, 16.8, 'ochra'), (4.0, 1.2, 15.6, 'piaskowiec3'))):
             wo = (10.4, 7.4, 6.2, 5.0)[k]
@@ -781,7 +925,7 @@ def great_front():
         boxr('piaskowiec', min(sx * 8.0, sx * 10.2), max(sx * 8.0, sx * 10.2), 14.4, 18.4, -0.5, 3.6)
         boxr('piaskowiec3', min(sx * 7.8, sx * 10.4), max(sx * 7.8, sx * 10.4), 14.2, 18.6, 3.6, 4.2)
         with face((sx * 9.1, 14.4, 0)):
-            blades((0, 1.0), 0.85, 'braz', 0.2)
+            firebowl((0, 1.0), 0.85, 'braz', 0.2)
         brazier((sx * 9.1, 16.4, 4.2), 1.8, 0.95, 400)
         solid(sx * 9.1, 16.4, 1.3, 2.2, -0.5, 4.2)
     boxr('piaskowiec3', -9.4, 9.4, 19.4, 28, 2.2, POD)
@@ -880,14 +1024,14 @@ def pylon(sx, whole):
             top = 13.0 if whole else 5.0
             relb('rzezba', -2.4, 2.4, 0.8, 1.2, 0.2)
             relb('lazur', -1.8, 1.8, 1.7, top - 0.3, 0.14)
-            blades((0, 3.0), 1.0, 'braz', 0.3)
+            (firebowl if whole else hourglass)((0, 2.4), 1.0, 'braz', 0.3)
             if whole:
                 blades((0, 8.0), 1.0, 'braz', 0.3)
         if whole:
             cornice(-w1, w1, H, -d1, 2.6, 1.0, 1.3, 2 * d1)
             solid(0, 0, 5.4, 4.0, -0.5, 20.0)
         else:
-            broken('piaskowiec', -w1, w1, -d1, d1, H - 0.1, H + 0.2, H + 4.2, 12, 4)
+            broken('piaskowiec', -w1, w1, -d1, d1, H - 0.1, H + 0.3, H + 4.5, 12, 4, sx)
             for k, (x, y, s) in enumerate(((7.4, -1.5, 2.4), (8.2, 3.2, 1.8), (5.0, 6.4, 2.1), (9.8, 0.6, 1.4))):
                 box('piaskowiec' if k % 2 else 'piaskowiec2', (sx * x, y, s * 0.25), (s * 1.4, s, s), (0.2, 0.3 * (k - 1.5), k * 1.1))
                 solid(sx * x, y, s * 0.6, s * 0.5, -0.5, s * 0.7)
@@ -914,7 +1058,7 @@ def way_in():
             n = max(1, round((y1 - y0) / 4))
             for i in range(n):
                 a, b = y0 + (y1 - y0) * i / n, y0 + (y1 - y0) * (i + 1) / n
-                if (sx, i, y0) == (-1, 1, -40.5):
+                if (sx, i, y0) in ((-1, 1, -40.5), (1, 1, -55.5)):      # (the coffins' places)
                     continue
                 h = rr.choice((2.8, 2.8, 2.1))
                 x0, x1 = sorted((sx * 12.6, sx * 14.4))
@@ -927,7 +1071,7 @@ def way_in():
     G = 'straznicy'
     for k, (sx, y, state) in enumerate(SENTINELS):
         with place((sx * 13.8, y, 0), rz=-sx * math.pi / 2):
-            sentinel(state, 60 + k * 3)
+            sentinel(state, 60 + k * 3, -sx)
     # what the broken ones have lost, off the way
     with place((-19.8, -43.0, 0.2), rz=0.5, rx=-1.2, ry=0.3):
         king_head(0.62, 'czern', 3, lite=True, m='bazalt2', m2='bazalt', beard=False)
@@ -1004,7 +1148,7 @@ def forecourt():
                 with face((s2 * 2.0, 0, 0), s2 * math.pi / 2):
                     chevrons('rzezba', -5.9, 5.9, 2.1, 1.4, 1.45, 0.12)
             with face((0, -6.2, 0)):
-                blades((0, 0.6), 0.6, 'braz', 0.2)
+                coil((0, 0.35), 0.6, 'braz', 0.2)
     column(-21.5, -4.0, 9.5, 3, False)
     column(-21.5, -11.5, 6.0, 4, False)
     drum_row(-25.5, -7.0, 2.75, 4, 31)
@@ -1028,7 +1172,7 @@ def stele(h, seed, whole=True, w=2.5):
         relb('ochra' if seed % 2 else 'lazur', -w * 0.72, w * 0.72, 0.7, h - 2.6, 0.12)
         bearer(0.1, 1.0, 1.0, 1 if seed % 3 else -1, 'piaskowiec3', 0.28, 0.0, False)
         if h > 11:
-            blades((0, 7.4), 0.95, 'braz', 0.3)
+            (hourglass, coil, firebowl)[seed % 3]((0, 7.4), 0.95, 'braz', 0.3)
     with face((0, -1.0, 1.2), 0, lean):
         crack([(-w * 0.62, h - 1.4), (-w * 0.3, h - 2.7), (-w * 0.55, h - 3.9), (-w * 0.2, h - 5.0)], 0.12, 0.0, 0.17)
     if whole:
@@ -1036,7 +1180,7 @@ def stele(h, seed, whole=True, w=2.5):
         for sx in (-1, 0, 1):
             hull('piaskowiec2', [(sx * w * 0.62 + a, y, h + 1.0) for a in (-0.7, 0.7) for y in (-0.7, 0.8)] + [(sx * w * 0.62, 0, h + (3.4 if sx == 0 else 2.6))])
     else:
-        broken('piaskowiec', -w * t, w * t, -0.8, 1.0, h - 0.1, h + 0.1, h + 2.4, seed, 3)
+        snapped('piaskowiec', -w * t, w * t, -0.8, 1.0, h - 0.1, h + 0.1, h + 1.9, seed)
     with face((0, 1.2, 1.2), math.pi, lean):
         chevrons('rzezba', -w * 0.8, w * 0.8, h - 2.4, 1.5, 1.3, 0.14)
         relb('ochra', -w * 0.85, w * 0.85, 0.8, 1.6, 0.14)
@@ -1052,7 +1196,7 @@ def elite_ring():
         cyl('bazalt', (0, 0, 0.0), 4.3, FL + 0.03, 12)
         with place((0, 0, FL + 0.03), rz=-math.pi / 2):
             with place((0, -2.1, 0), rx=-math.pi / 2):
-                blades((0, 0), 1.65, 'braz', 0.05)
+                coil((0, 0.6), 1.75, 'braz', 0.05)
         rr = random.Random(33)
         for r0, r1, n, ms in ((4.5, 8.4, 12, ('plyta3', 'plyta')), (8.6, 12.4, 18, ('plyta2', 'plyta')), (12.6, 16.1, 24, ('bazalt2', 'plyta3'))):
             for i in range(n):
@@ -1074,14 +1218,23 @@ def elite_ring():
     with place((71.5, EY, -9.6), rz=-math.pi / 2 - 0.06, rx=0.06, ry=-0.05):
         with scaled(1.62):
             torso(left=False, right=False)
-            with place((0, -0.1, 10.3), rz=0.0, rx=0.1):
-                king_head(1.42, 'zar', 5)
+            with place((0, -0.1, 10.3), rz=0.0, rx=0.1), scaled(1.42):
+                ruined_head()
+            # its back: the painted collar goes round, a split down the spine
+            hull('lazur', [(sx * a, y, z) for sx in (-1, 1) for a, y, z in ((3.4, 2.9, 6.4), (4.9, 2.6, 8.4), (2.2, 2.2, 9.75), (3.4, 1.8, 6.4), (4.9, 1.6, 8.5), (2.2, 1.2, 9.8))])
+            hull('braz', [(sx * a, y, z) for sx in (-1, 1) for a, y, z in ((3.3, 3.0, 5.9), (3.5, 3.0, 6.45), (3.3, 2.0, 5.9), (3.5, 2.0, 6.45))])
     solid(71.5, EY, 4.0, 11.0, -0.5, 1.6)
     solid(71.0, EY, 3.4, 4.4, 0, 24.0)
     solid(71.5, EY, 3.6, 10.6, 1.6, 4.4)
-    # sand on its shoulders
-    for sy in (-1, 1):
-        drift([(70.0 + a, EY + sy * b, 4.0) for a, b in ((-1.4, 5.0), (3.6, 5.0), (-1.2, 10.4), (3.2, 10.4))], [(71.2, EY + sy * 6.0, 5.7), (71.4, EY + sy * 8.6, 5.2)])
+    # sand: a little on the south shoulder, a whole drift up the north one to the headcloth
+    drift([(70.0 + a, EY - b, 4.0) for a, b in ((-1.4, 5.0), (3.6, 5.0), (-1.2, 10.4), (3.2, 10.4))], [(71.2, EY - 6.0, 5.7), (71.4, EY - 8.6, 5.2)])
+    drift([(x, EY + y, -0.3) for x, y in ((67.6, 5.5), (66.8, 10.0), (69.0, 15.0), (74.0, 17.0), (80.0, 13.5), (82.0, 7.0), (79.0, 1.5))],
+          [(70.6, EY + 5.4, 8.0), (73.6, EY + 4.4, 10.6), (76.2, EY + 3.6, 8.4), (71.4, EY + 9.4, 6.6), (75.6, EY + 9.0, 6.4)])
+    solid(74.4, EY + 8.0, 3.6, 5.0, -0.5, 4.4)
+    # a blade of the crown fallen point up into the sand before it
+    solid(68.4, EY - 13.0, 1.0, 0.8, -0.5, 4.4)
+    with place((67.8, EY - 13.0, 0.4), rz=0.4, rx=0.12, ry=0.34):
+        hull('braz', [(sx * w, y, z) for sx in (-1, 1) for w, y, z in ((0.78, -0.6, -1.6), (0.78, 0.6, -1.2), (0.82, -0.5, 3.6), (0.82, 0.5, 3.6))] + [(0, 0, 5.8)])
 
 
 # ---------------------------------------------------------------- the three side tombs
@@ -1115,7 +1268,7 @@ def opened_tomb():
         cornice(-9.0, 9.0, H, 0, 2.8, 1.2, 1.5, 12.6)
     hull('piaskowiec2', [(sx * a, y, z) for sx in (-1, 1) for a, y, z in ((5.6, 3.0, H + 3.6), (5.6, 11.6, H + 3.6), (4.6, 4.2, H + 7.0), (4.6, 10.6, H + 7.0))])
     with face((0, 3.0, H + 3.6), 0, 0.34):
-        blades((0, 0.9), 0.85, 'braz', 0.25)
+        firebowl((0, 0.9), 0.85, 'braz', 0.25)
     # inside: the floor, the coffin with its lid pushed off
     boxr('plyta2', -3.0, 3.0, -0.4, 10.8, -0.4, FL)
     boxr('bazalt', -1.6, 1.6, 5.2, 9.8, FL, 2.0)
@@ -1142,7 +1295,7 @@ def fallen_tomb():
     # what stands: the west wall, the back wall with its paintings, a torn front corner
     hull('piaskowiec', [(-10.4, y, 1.0) for y in (0, 14)] + [(-7.6, y, 1.0) for y in (0, 14)] + [(-9.8, y, 13.0) for y in (0.6, 13.6)] + [(-7.6, y, 13.0) for y in (0.6, 13.6)])
     boxr('piaskowiec', -7.6, 3.0, 11.6, 14.0, 1.0, 13.0)
-    broken('piaskowiec', 3.0, 10.4, 11.6, 14.0, 1.0, 4.0, 10.5, 51, 3)
+    broken('piaskowiec', 3.0, 10.4, 11.6, 14.0, 1.0, 4.0, 11.0, 51, 4)
     with face((-2.3, 11.6, 1.0)):
         relb('ochra', -5.0, 5.0, 1.0, 10.6, 0.12)
         for k in range(3):
@@ -1151,11 +1304,11 @@ def fallen_tomb():
         relb('braz', -5.0, 5.0, 10.8, 11.2, 0.25)
     boxr('piaskowiec3', -10.6, 1.0, 10.8, 14.6, 13.0, 14.0)
     boxr('piaskowiec3', -10.6, -7.0, 0.0, 10.8, 13.0, 14.0)
-    broken('piaskowiec', -7.6, -4.0, 0.2, 2.6, 1.0, 5.0, 10.5, 52, 2)
+    broken('piaskowiec', -7.6, -4.0, 0.2, 2.6, 1.0, 5.0, 10.6, 52, 3)
     with face((-8.9, 0.0, 1.0), 0, 0.05):
         relb('ochra', -1.2, 1.2, 0.8, 9.6, 0.12)
         blades((0, 5.6), 0.85, 'braz', 0.3)
-    broken('piaskowiec', 8.0, 10.4, 0.4, 11.6, 1.0, 2.0, 6.0, 53, 1)
+    broken('piaskowiec', 8.0, 10.4, 0.4, 11.6, 1.0, 2.0, 6.2, 53, 5, -1, 'y')
     with face((-3.0, 14.0, 1.0), math.pi):
         masonry(-5.6, 6.8, 0.5, 11.5, 14, 141)
     with face((-8.9, 0.0, 1.0), 0, 0.05):
@@ -1187,7 +1340,7 @@ def buried_tomb():
             hull('piaskowiec', [(sx * a, y, z) for a, y, z in ((3.4, 0, -2), (9.6, 0, -2), (3.4, 14, -2), (9.6, 14, -2), (3.4, 0.4, 4.4), (9.2, 0.4, 4.4), (3.4, 13.6, 4.4), (9.2, 13.6, 4.4))])
             with face((sx * 6.4, 0.1, 0), 0, 0.06):
                 relb('ochra', -2.4, 2.4, -0.5, 3.6, 0.14)
-                blades((0, 1.2), 0.85, 'braz', 0.3)
+                (hourglass if sx < 0 else coil)((0, 1.0), 0.85, 'braz', 0.3)
         boxr('czern', -3.4, 3.4, 1.6, 13, -2, 2.2)
         boxr('piaskowiec3', -4.8, 4.8, -0.9, 2.0, 2.2, 4.0)
         chevrons('lazur', -4.6, 4.6, 3.8, 1.2, 1.15, 0.12, -0.9)
@@ -1276,7 +1429,7 @@ def urns():
     for k, (x, y, z, s) in enumerate(spots):
         lying = k % 4 == 3
         urn((x, y, z + (0.75 * s if lying else -0.12)), s, (math.pi / 2, 0, k * 1.3) if lying else (0.06 * (k % 3 - 1), 0.08, k), 'dzban' if k % 3 else 'dzban_c')
-        for j in range(2):
+        for j in range(1):
             shard((x + rr.uniform(-2, 2), y - rr.uniform(1.0, 2.0), z + 0.02), 0.4 * s, 700 + k * 3 + j)
 
 
@@ -1325,6 +1478,88 @@ def dig():
             solid(0, 0, 1.4, 3.1, -0.3, 1.0)
 
 
+COFFIN = [(1.3, 0.7), (2.05, 5.9), (1.5, 7.7), (0.8, 8.5)]        # half width at height
+
+
+def wrapped(lean=0.0, arms=(None, None), nod=0.12):
+    """One of the buried, whole in its linen: a dark-banded shroud, a bowed head, two cold sparks for eyes. `arms`: where
+    the hands are (None: under the linen)."""
+    with place((0, 0.1, 0.8), rx=lean):
+        hull('plotno', [(sx * a, y, z) for sx in (-1, 1) for a, y, z in ((0.55, -0.4, 0), (0.55, 0.4, 0), (0.95, -0.55, 2.6), (0.9, 0.5, 2.6), (1.25, -0.5, 4.4), (1.25, 0.5, 4.4), (0.5, -0.35, 5.1), (0.5, 0.35, 5.1))])
+        for k, (z, w, t) in enumerate(((0.75, 0.74, 0.16), (1.75, 0.9, -0.14), (2.75, 1.05, 0.15), (3.75, 1.2, -0.13))):
+            box('plotno2', (0, -0.03, z), (2 * w, 1.2, 0.24), (0, t, 0))
+        with place((0, -0.05, 5.0), rx=nod):
+            hull('plotno', [(sx * a, y, z) for sx in (-1, 1) for a, y, z in ((0.34, -0.5, 0.0), (0.34, 0.35, 0.0), (0.58, -0.55, 0.8), (0.58, 0.5, 0.8), (0.4, -0.35, 1.5), (0.4, 0.35, 1.5))])
+            box('plotno2', (0, -0.02, 1.12), (1.2, 1.16, 0.2), (0, 0.16, 0))
+            box('plotno2', (0, -0.05, 0.22), (0.92, 1.08, 0.2), (0, -0.14, 0))
+            box('czern', (0, -0.52, 0.72), (0.94, 0.16, 0.34))
+            for sx in (-1, 1):
+                box('tur', (sx * 0.24, -0.6, 0.72), (0.2, 0.1, 0.14))
+        for sx, hand in zip((-1, 1), arms):
+            if hand:
+                h = V(*hand)
+                limb('plotno', (sx * 1.1, -0.1, 4.3), tuple(h), 0.36, 0.25, 5)
+                box('plotno2', tuple(h * 0.85 + V(sx * 1.1, -0.1, 4.3) * 0.15), (0.62, 0.62, 0.24), (0.5, 0.2 * sx, 0))
+                box('plotno', tuple(h), (0.5, 0.62, 0.4), (0.2, 0, 0.2))
+                hull('plotno', [(h.x + a, h.y + b, h.z + c) for a in (-0.13, 0.13) for b, c in ((-0.05, 0.0), (0.06, 0.0), (-0.12, -1.9), (0.0, -2.1))])   # a loose end
+
+
+def coffin_lid(sign):
+    """The lid lying on its back edge: local as the coffin, its painted side -Y, the foot at z 0."""
+    pts = [(sx * w * 1.04, z - 0.7) for sx in (-1, 1) for w, z in COFFIN]
+    hull('bazalt', [(x, y, z) for x, z in pts for y in (0.0, 0.5)])
+    ring_ = [(w * 0.72, 0.35 + (z - 0.7) * 0.92) for w, z in COFFIN]
+    with face((0, 0, 0)):
+        rel('ochra', [(-ring_[0][0], ring_[0][1]), *ring_, *[(-x, z) for x, z in ring_[:0:-1]]], 0.1)
+        sign((0, 3.4), 0.85, 'braz', 0.22)
+        relb('braz', -0.95, 0.95, 1.6, 1.85, 0.2)
+
+
+def coffin(kind):
+    """An upright coffin of the court, opened from the inside; local: facing -Y on the ground, 8.5 studs high.
+    'hold': its dead stands in it, a hand on the rim; 'step': it leans out with both arms before it; 'peer': the lid pushed
+    half aside, the hand on its edge."""
+    boxr('piaskowiec2', -2.4, 2.4, -1.5, 1.5, -0.5, 0.75)
+    line = [(-w, z) for w, z in COFFIN] + [(w, z) for w, z in COFFIN[::-1]]
+    hull('bazalt', [(x, y, z) for x, z in line for y in (0.8, 1.25)])
+    n = len(line)
+    for i in range(n):
+        (x0, z0), (x1, z1) = line[i], line[(i + 1) % n]
+        k = 0.8
+        q = [(x0, z0), (x1, z1), (x1 * k, 4.4 + (z1 - 4.4) * 0.92), (x0 * k, 4.4 + (z0 - 4.4) * 0.92)]
+        hull('bazalt2', [(x, y, z) for x, z in q for y in (-0.8, 0.9)])
+    with face((0, 0.8, 0)):
+        rel('lazur', [(x * 0.86, 4.4 + (z - 4.4) * 0.95) for x, z in line], 0.08)
+        for k in range(3):
+            rel('braz', [(-0.12 + (k - 1) * 0.5, 6.9), (0.12 + (k - 1) * 0.5, 6.9), ((k - 1) * 0.6, 7.7)], 0.16)
+    if kind == 'hold':
+        wrapped(0.03, (None, (1.75, -1.0, 3.0)))
+        with place((-4.6, 0.3, 0.15), rx=-0.12, ry=0.10):
+            coffin_lid(hourglass)
+    elif kind == 'step':
+        wrapped(0.26, ((-0.75, -2.3, 3.5), (1.0, -2.0, 2.5)), -0.08)
+    else:
+        wrapped(0.05, (None, (1.35, -1.25, 3.7)), 0.16)
+        with place((-1.35, -1.32, 0.72), ry=-0.10, rz=0.06):
+            coffin_lid(coil)
+    solid(0, 0, 2.3, 1.5, -0.5, 8.6)
+
+
+def coffins():
+    """Three of the court's dead have opened their graves: two in the way's walls, one on the forecourt by the stairs."""
+    global G
+    G = 'trumny'
+    with place((-13.4, -33.9, 0), rz=math.pi / 2):
+        coffin('peer')
+    with place((14.0, -49.15, 0), rz=-math.pi / 2):
+        coffin('step')
+    with place((11.6, -53.7, 0.05), rz=-math.pi / 2, rx=-0.17):       # its lid set against the wall
+        coffin_lid(firebowl)
+        solid(0, 0.3, 1.9, 0.5, -0.4, 7.4)
+    with place((-13.9, 14.9, 0.1), rz=0.12):
+        coffin('hold')
+
+
 def stones():
     """Blocks lying about, few and by what they fell from; thin sand over the pavings' edges."""
     global G
@@ -1358,6 +1593,7 @@ def build_scene():
     obelisks()
     urns()
     dig()
+    coffins()
     stones()
 
 
