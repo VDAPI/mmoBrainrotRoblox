@@ -51,7 +51,7 @@ function ChestLogic.usable(def: Cosmetics.Def, ctx: Context): boolean
 		if ctx.sex == nil and def.pair ~= nil and def.body == "f" then
 			return false
 		end
-		return def.retiring ~= true and CharacterLook.allowed(def, ctx.classId, ctx.sex)
+		return CharacterLook.allowed(def, ctx.classId, ctx.sex)
 	elseif def.kind == "mountskin" then
 		return def.mount ~= nil and ctx.mounts[def.mount] ~= nil
 	end

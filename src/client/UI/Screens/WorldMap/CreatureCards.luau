@@ -159,6 +159,10 @@ function CreatureCards.monster(ctx: Context, kind: string, extra: any?): Spec?
 	if not def.elites then
 		variant = "normal"
 	end
+	local choices = {}
+	for _, id in Monsters.variantsOf(def) do
+		table.insert(choices, { id = id, text = T(`variant.{id}`) })
+	end
 	local lv: { number } = options.lv or { def.levels.min, def.levels.max }
 	local mid = math.floor((lv[1] + lv[2]) / 2 + 0.5)
 	local stats = MonsterStats.compute(def :: any, mid, variant :: any)
@@ -167,11 +171,7 @@ function CreatureCards.monster(ctx: Context, kind: string, extra: any?): Spec?
 	if def.elites then
 		table.insert(sections, {
 			choice = {
-				options = {
-					{ id = "normal", text = T("variant.normal") },
-					{ id = "elite", text = T("variant.elite") },
-					{ id = "elite2", text = T("variant.elite2") },
-				},
+				options = choices,
 				selected = variant,
 				onSelect = function(id: string)
 					local copy = table.clone(options)

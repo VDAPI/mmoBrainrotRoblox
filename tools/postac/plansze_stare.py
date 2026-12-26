@@ -83,7 +83,7 @@ PET_MODEL = {
 }
 PET_NOTE = {i: "dziś wygląda jak " + ("Sowa" if m == "pet_owl" else "Chart")
             for i, m in PET_MODEL.items() if m != "pet_snowfox"}
-CALENDAR = {"outfit_shadow", "outfit_ranger"}  # Data/LoginReward: also in the calendar's draw
+CALENDAR = {"outfit_lc_shade_night", "outfit_lc_wanderer_indigo"}  # Data/LoginReward: also in the calendar's draw
 
 
 def lc(name):

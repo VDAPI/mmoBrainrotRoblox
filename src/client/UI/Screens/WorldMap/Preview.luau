@@ -169,7 +169,7 @@ function Preview.new(scope: Scope, buildLook: BuildLook?, options: { portrait: b
 			local def = Monsters.get(spec.id)
 			look = def and MonsterLooks.get(def.id, def.region)
 			local mods = (Combat.variants :: any)[variant] or Combat.variants.normal
-			scale = (if def then def.size else 1) * mods.scale
+			scale = (if def then Monsters.sizeOf(def, variant) else 1) * mods.scale
 		end
 		if not look then
 			return nil

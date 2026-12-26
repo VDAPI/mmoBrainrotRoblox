@@ -466,24 +466,6 @@ local DRAW: { [string]: (ctx: Ctx) -> () } = {
 			Enum.PartType.Cylinder
 		)
 	end,
-	halo = function(ctx)
-		local h = ctx.head
-		piece(
-			ctx,
-			h,
-			Vector3.new(0.1, (h and h.Size.X or 1) * 1.15, (h and h.Size.Z or 1) * 1.15),
-			at(h, 0, 0.75, 0) * CFrame.Angles(0, 0, math.rad(90)),
-			nil,
-			Enum.Material.Neon,
-			Enum.PartType.Cylinder
-		)
-	end,
-	horns = function(ctx)
-		local h = ctx.head
-		for _, side in { -1, 1 } do
-			blob(ctx, h, rel(h, 0.16, 0.5, 0.16), at(h, 0.36 * side, 0.45, 0.05) * CFrame.Angles(0, 0, -0.45 * side))
-		end
-	end,
 	mask = function(ctx)
 		local h = ctx.head
 		blob(ctx, h, rel(h, 0.8, 0.3, 0.3), at(h, 0, -0.18, -0.38), nil, Enum.Material.Fabric)
@@ -638,19 +620,6 @@ local DRAW: { [string]: (ctx: Ctx) -> () } = {
 			Enum.Material.Grass,
 			Enum.PartType.Cylinder
 		)
-	end,
-	frost_crystals = function(ctx)
-		local t = ctx.torso
-		for _, side in { -1, 1 } do
-			piece(
-				ctx,
-				t,
-				rel(t, 0.2, 0.36, 0.2),
-				at(t, 0.55 * side, 0.62, 0) * CFrame.Angles(0, math.rad(45), 0.3 * side),
-				nil,
-				Enum.Material.Ice
-			)
-		end
 	end,
 	glow_seams = function(ctx)
 		local t = ctx.torso
@@ -2383,29 +2352,31 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean, tint: strin
 			end
 		end
 	end
-	local frame, scale = MarkerFrame.read(kit, ClassKits.MARKERS)
-	if not frame then
-		warnOnce(`kitb:{id}`, `Assets.BodyB.{def.kit} has no __ref / __up / __fwd markers: no rigid pieces`)
-	end
-	for name, partName in def.pieces do
-		if (bareHead and partName == "Head") or (quiver and LookBuild.isQuiver(name)) then
-			continue
+	type Source = { kit: Instance, frame: CFrame, scale: number, rests: { [string]: OutfitsB.Part } }
+	-- a kit with its markers read, its pieces standing where they stood on the body `rests` measures
+	local function sourceOf(from: Instance, rests: { [string]: OutfitsB.Part }): Source?
+		local frame, scale = MarkerFrame.read(from, ClassKits.MARKERS)
+		if not frame then
+			warnOnce(
+				`kitb:{from.Name}`,
+				`Assets.BodyB.{from.Name} has no __ref / __up / __fwd markers: no rigid pieces`
+			)
+			return nil
 		end
+		return { kit = from, frame = frame, scale = scale, rests = rests }
+	end
+	local function place(from: Source, name: string, partName: string, color: string?, swing: OutfitsB.Swing?)
+		local frame, scale = from.frame, from.scale
 		local to = ctx.part(partName)
-		local rest = parts[partName]
-		local source = if frame
-				and to
-				and rest
-				and (standIns or def.rigid[name])
-			then kitPiece(kit, named(name))
-			else nil
-		if not source or not frame or not to or not rest then
-			continue
+		local rest = from.rests[partName]
+		local source = if to and rest then kitPiece(from.kit, name) else nil
+		if not source or not to or not rest then
+			return
 		end
 		local item = source:Clone()
 		LookBuild.stripScripts(item)
-		if tint then
-			BodyB.dye(id, item, tint)
+		if color then
+			BodyB.dye(id, item, color)
 		end
 		for _, child in item:GetChildren() do
 			if child:IsA("JointInstance") or child:IsA("Constraint") then
@@ -2423,12 +2394,26 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean, tint: strin
 		item.Massless = true
 		item.Parent = ctx.folder
 		local seat = CFrame.new(offset.Position * grow) * offset.Rotation
-		local swing = cut.swing and cut.swing[name]
 		if swing then
 			swingWeld(item, to, seat, swing, grow)
 		else
 			weld(item, to, seat)
 		end
+	end
+	local own = sourceOf(kit, parts)
+	for name, partName in def.pieces do
+		if (bareHead and partName == "Head") or (quiver and LookBuild.isQuiver(name)) then
+			continue
+		end
+		if own and (standIns or def.rigid[name]) then
+			place(own, named(name), partName, tint, cut.swing and cut.swing[name])
+		end
+	end
+	-- a reward outfit's own piece: made on the man's body, in its own maps under any dye
+	local ornament, ornamentKit = def.ornament, BodyB.ornamentKit(id)
+	local extra = if ornamentKit then sourceOf(ornamentKit, OutfitsB.parts) else nil
+	if ornament and extra then
+		place(extra, ornament.piece, ornament.part, nil, nil)
 	end
 	local glows: { OutfitsB.Glow } = table.clone(cut.glows or {})
 	if cut.glow then
@@ -2662,8 +2647,19 @@ function AvatarBuild.applyProcedural(
 		elseif kitWorn and ClassKit.coversHair(spec.kit) then "none"
 		else "all"
 	local hatted = hairMode ~= "all"
-	-- postac R14: a hairstyle this outfit has no room for (Data/HeadB.OUTFIT_STYLES)
-	local unfit = outfitB ~= nil and not bareHead and spec.hair ~= nil and HeadPieces.hidesHair(outfitB, spec.hair.id)
+	-- postac R14: a hairstyle this outfit has no room for hides or is drawn as another one (Data/HeadB.OUTFIT_STYLES);
+	-- with the bare head of the look windows the chosen one is seen
+	local lookHair = spec.hair
+	if outfitB and not bareHead and lookHair then
+		local def = ClassLooks.hairById[HeadPieces.wornHair(outfitB, lookHair.id) or ""]
+		if not def then
+			lookHair = nil
+		elseif def.id ~= lookHair.id then
+			local swapped = table.clone(lookHair)
+			swapped.id, swapped.style, swapped.asset = def.id, def.style, def.asset
+			lookHair = swapped
+		end
+	end
 	local sculpted = sculptedFace(ctx, spec)
 	-- owner 2026-11-01: and the look's catalog pieces (cape, pauldrons, hood), so a preview is the character in the game
 	if clothed then
@@ -2671,7 +2667,7 @@ function AvatarBuild.applyProcedural(
 		for _, item in spec.accessories do
 			local template = clothes and clothes:FindFirstChild(`a{item.id}`)
 			local covered = (kitWorn and spec.kitDrop ~= nil and spec.kitDrop[item.id] == true)
-				or ((hatted or unfit) and item.type == "Hair")
+				or (hatted and item.type == "Hair")
 			if template and template:IsA("Accessory") and not covered then
 				local worn = template:Clone()
 				worn:SetAttribute(ASSET_ATTRIBUTE, true)
@@ -2702,8 +2698,8 @@ function AvatarBuild.applyProcedural(
 	end
 	-- (f) hairstyle (owner 2026-12-07: not under a kit's hat or hood, ClassKit.coversHair); on the block head the face
 	-- kit's own (owner 2026-12-08 night), else the Roblox hair; on a sculpted head the hair made on it (Data/HeadB)
-	local bare = unfit or (if sculpted then hairMode == "none" else hatted)
-	local hair = if bare or (spec.hair and spec.hair.hooded and not kitWorn) then nil else spec.hair
+	local bare = if sculpted then hairMode == "none" else hatted
+	local hair = if bare or (lookHair and lookHair.hooded and not kitWorn) then nil else lookHair
 	if hair and (hair.catalog == 0 or preview == true) then
 		ctx.color = Color3.fromHex(hair.color)
 		local draw = DRAW[`hair_{hair.style}`]

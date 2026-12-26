@@ -631,6 +631,10 @@
   wpis w `OutfitsB`, obraz kafelka `kosmetyki/<id kosmetyku>_b` w nowym arkuszu (stary obraz zostaje do jego wgrania).
 - **Strój męski albo kobiecy** (2026-12-25): id w tabeli `BODY` w `Data/Cosmetics` (brak = pasuje obu), odpowiednik dla drugiej płci w `PAIRS`
   (męski → kobiecy; kupno jednego daje oba). Nowe wołanie `outfitOf` / `canEquip` / `applySet` dostaje `CharacterLook.fitOf(look)`.
+- **Strój tylko dla kobiet na ciele B** (K02, 2026-12-26): jak każdy strój na ciele B (`roblox_b.py`, pliki `lb_` i `kb_` też trzeba wgrać: `BodyB.ready` i
+  `sort_imports` biorą z nich gotowość i wygląd) + `"f"` w `BODY`, a potem kobiecy krój `lbk_` / `kbk_`: `roblox_k.py --outfits <PEŁNA lista>`, bo `Data/OutfitsK` pisze od nowa.
+  `extract.box` (torba, kołczan) wycina się przed przełożeniem na kobiece ciało; tkanina, która na niej wychodzi przez wierzchnią: `STACKED` w `roblox_k.py`.
+  Do wgrania arkusza kafelek pokazuje obraz podobnego stroju: `UiArt.STAND_IN`. Kafelek: `okno/render_postaci.py` (`WOMEN`: głowa i fryzura), `okno/ikony.py`; światła: `okno/ikony_swiatel.py`.
 - **Podstawowy strój klasy** (R10): `bodyB` przy `kit` w `Data/ClassLooks`, wpis w `OutfitsB`, obraz kafelka `outfit_class_<klasa>`.
 - **Ciało B / strój warstwowy na ciele B** (postac R02, 2026-12-16): strój modelowany na `tools/postac/cialo_b.py`
   (moduł `tools/postac/stroje/<id>.py`, warstwy jako obiekty skórowane na kości R15, GLB + mapy kolor / normal / MR),
@@ -811,11 +815,12 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
   `Data/ClassLooks`, role `HeadB.ROLES`), eksport do jednego z trzech plików `face_b_*`, Import 3D i `sort_imports`. Nowe
   id: wpis w `HeadB.nearest` (fryzura, broda) albo `HeadB.faces` (twarz); broda na ustach albo detal na oczach w
   `HeadB.FOLLOWS`. Nakrycie głowy stroju: `hair` w `Data/OutfitsB`; pojedyncze fryzury, które
-  strój chowa w całości: `HeadB.OUTFIT_STYLES` (`never` albo `only`).
+  strój przebija kołnierzem albo nakryciem: `HeadB.OUTFIT_STYLES` (`swap` = rysowana inna fryzura tej samej płci, zapis
+  bez zmian; `never` / `only` = chowana). Strój nie może zostawić łysej głowy: test `headb`.
 - **Kobieca fryzura (twarz, brwi)** (2026-12-25): wpis na końcu listy w `Data/ClassLooks`, `woman(hair("hair_k_x", styl))`
   (albo `woman(...)` w `FACES` / `BROWS`), `look.hair.<id>` w obu językach, najbliższy męski odpowiednik w
   `BodyLooks.womanStandIn` (głowa blokowa) i `HeadB.nearest` (rzeźbiona, dopóki brak siatek), siatki `hair_k_x-<rola>` w
-  `face_b_hair`; gdy strój ją chowa albo przebija, `HeadB.OUTFIT_STYLES`. Kreator i okno „Wygląd” biorą listę z
+  `face_b_hair`; gdy strój ją przebija, `swap` w `HeadB.OUTFIT_STYLES`. Kreator i okno „Wygląd” biorą listę z
   `CharacterLook.choices(pole, płeć)`. Testy: `looksex`, `classlooks`, `headb`, `wikidump` (liczby).
 - **Własny efekt ataku bossa**: funkcja `{ wind?, blow }` w `BossFx.pieces`, nazwa w `Data/BossMotions` (`fx` ataku albo
   `events`), wpis w `EVENTS` w `tests/bossfx.spec.luau`; podgląd: `tools/vfx/bossfx/dump.luau`, potem `render.py`.
@@ -827,6 +832,10 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
 - **Strój startowy klasy** (2026-12-24): wpis w `Data/StarterOutfits` (`cut`: warstwy zdjęte, kolor) i ten sam w `CUTS` w `tools/postac/starty.py`,
   teksty `look.outfit.<id>` i `cosmetic.outfit_start_<nazwa>`; `starty.py maps`, `board` (przegląd), `pack` → Import 3D → `tools/studio/import_dyes.luau`;
   kafelek `tools/postac/kafle_startowe.py` i wgranie arkusza `ui_starters_*`.
+- **Strój-nagroda** (2026-12-26, niczego nie sprzedaje): 1. opis w `tools/postac/nagrody_stroje.py` (`look` = `nag_<nazwa>`, źródło, zdjęte części, malowanie, ozdoba), `nagrody.py maps`,
+  `sheet`, `pack`. 2. Kosmetyk z `obtain` (cena 0) w `Data/Cosmetics` i wpis w `Data/RewardOutfits` z liczb `<look>.json` (`cloth`, `off`, `normal` = `own_normal`); resztę (`OutfitsB`,
+  `OutfitsK`, `OutfitDyes`, `bodyB` kosmetyku) robi wspólna droga krojów, ta sama co strojów startowych. 3. Fryzury, przez które przechodzi ozdoba: `nagrody_wlosy.py` → `HeadB.OUTFIT_STYLES` (`offNape`).
+  4. Import 3D samego `kb_<look>.fbx`, `tools/studio/sort_imports.luau`, potem `tools/studio/import_dyes.luau` (robi `dye_<look>`). Do tego czasu widać zestaw zastępczy. Test `rewardoutfits.spec`.
 - **Droga / ścieżka świata** (2026-12-25): wpis w `roads` krainy (`Data/Areas/<mapa>`, `Data/Lands/<ziemia>`), ulicy (`Data/Town`) albo przejścia (`Data/WorldWays`). „Idź do” zobaczy ją samo (`Logic/RoadNet`); koniec drogi ma leżeć na innej drodze (do ok. 10 studów od jej brzegu), inaczej trasa dochodzi do niej na przełaj. `lune run tests/run.luau roadnet`.
 - **Obraz mapy świata**: narysuj `tools/worldmap/paint.py`, wgraj, wpisz id w `Data/WorldPicture` (`overview`, `tiles`,
   `city`; ramka tylko tam). Puste `overview` = rysunek zastępczy z danych.

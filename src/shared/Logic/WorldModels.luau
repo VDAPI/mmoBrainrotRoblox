@@ -965,6 +965,26 @@ function WorldModels.clearings(mapId: string, on: boolean?): { { number } }
 	return out
 end
 
+-- 2026-12-26: the circles { x, z, r } (map-relative) where the active models of `mapId`'s square raise the ground (their
+-- `pads`): nothing that floats on the map's own water belongs there, it would lie buried.
+function WorldModels.raised(mapId: string): { { number } }
+	local out: { { number } } = {}
+	local offset = WorldLayout.offset(mapId)
+	if not offset then
+		return out
+	end
+	for _, entry in WorldModels.active() do
+		local p = entry.placement
+		if p.map == mapId and not p.land then
+			for _, pad in p.pads or {} :: { Pad } do
+				local x, z = ModelFrame.point(entry.place, pad.x, pad.y)
+				table.insert(out, { x - offset.x, z - offset.z, pad.rOut })
+			end
+		end
+	end
+	return out
+end
+
 -- 2026-12-25: the same of the models standing on a land (Data/Lands), relative to the land.
 function WorldModels.landClearings(landId: string, on: boolean?): { { number } }
 	local out: { { number } } = {}

@@ -120,6 +120,8 @@
   `Vfx/TrailFx`), migotanie na zboczu, szwy pasów, kwiaty i zjawy głową do góry, bloom.
 - **Dopasowanie efektów broni (postac, 2026-12-25):** nieobejrzane w Studio na modelach z kuźni: rant tarczy, cząstki na rancie i kuli, wstęgi 7 zwykłych
   efektów z jasną linią, bloom. Wstęga efektów z bryłami na sztylecie dalej przechodzi przy hełmie. Sztyletu i krótkiego miecza nie ma jeszcze wśród broni.
+- **14 strojów z nagród na ciele B (K03, 2026-12-26):** w kodzie; paczka `garderoba/do_importu/K03-stroje-nagrody` czeka na wgranie, do tego czasu stary wygląd z zestawów.
+  Kafelki pokazują stare obrazy (trzeba nowego arkusza `<id>_b`). Fryzury przy ozdobach dobrane z pomiaru, nieobejrzane w Studio.
 - **Stroje męskie i kobiece (postac, 2026-12-25):** kod w grze, wyłączony (`Config.SexSwitch` = false), do czasu kobiecych strojów i ich modeli.
 - **Podpisy 6 efektów broni (postac, 2026-12-24):** w kodzie; do importu 6 plików `wfx_*.glb` (`garderoba/do_importu/efekty-broni`),
   do wgrania `mist.png` (puste ID w `Data/VfxTextures`, zapas `dust`) i ikony w `ui_shop_11.png` (`R16-obrazy`). Do tego czasu stary wygląd.
@@ -191,6 +193,7 @@
   bufy i kołnierz Szlachcica a długie fryzury, długa broń na plecach a tuba Wędrowca, buty Mieszczanina i Szlachcica
   (3–7 punktów poza klatką, do 0,25), Neony girlandy przy suwakach. Brak: barwienia (maski gotowe w rundzie), sezonowość.
 
+- **8 kobiecych strojów (K02, 2026-12-26):** w kodzie, czekają na import (`garderoba/do_importu/K02-kobiece-stroje`, `CO-WGRAC-K02.txt`) i na id arkusza `ui_shop_12.png`.
 - **4 stroje R05 na ciele B (postac R05, 2026-12-17):** Żelazny Lord, Uczeń Akademii, Tropiciel, Pielgrzym
   w kodzie; paczka `do_wgrania/postac-R05` (`LISTA.md`, import po jednym stroju) czeka na wgranie. Nieobejrzane w
   Studio: kołysanie ogona kaptura Pielgrzyma (łańcuch HoodTail+HoodTailEnd jako jedna część, bez zgięcia w węźle),
@@ -618,7 +621,7 @@
   bossa między łapami).
 - **Jaskinie R04b** (2026-12-24): modele Zamarzniętej Twierdzy (ocena 100, potem poprawione koszary) czekają na import paczki (i skał z R01) oraz przegląd
   w Studio (tafla `Glass` przed Ścianą Poległych, płaskie bruki i kry 0,2–0,5 st. nad gruntem, górne krawędzie wnęk, kolizja z prostych brył).
-- **Jaskinie R09** (2026-12-25): 11 paczek (`CO-WGRAC-jaskinie-R09.txt`) czeka na ponowny import i przegląd w grze. Budżety jaskiń są
+- **Jaskinie R09** (2026-12-25): 11 paczek i R10 (Kurhan, brama wyjścia) zaimportowane, 18 sal obejrzanych w grze 2026-12-26 (bez pełnego przejścia pieszo). Budżety jaskiń są
   pełne: nowa rzecz wymaga zdjęcia innej. Obrazy map Nory, Kopca i Kryjówki do odświeżenia.
 - **Jaskinie R05, R05b** (2026-12-24): paczki `mine`, `warren`, `smugglers` oraz sale `azgor`, `morvane`, `vaelgrath` zaimportowane, czekają
   na zrzuty z gry; minimapa Kopca i Kryjówki do odświeżenia. Otwarte: dziura w Kopalni 5, uwagi krytyka „na później” (WPISY).

@@ -230,17 +230,17 @@ def run(h, baked, paths, a, frames, info):
         for n in riders.values():
             n.show(False)
         pose(h, baked, body, None)
-    mid = (0, 2.95, -0.35)
+    mid, big = CFG.get("mid", (0, 2.95, -0.35)), CFG.get("big", 1.0)  # what the wide views aim at; > 1 = room for something tall
     if want("sheet"):
         cam = W.scene((640, 600), 12 if a.fast else 28)
         ims = []
         pose(h, baked, body, stand[0])
         for lab, y, p in (("przod", 0, 8), ("bok", 90, 4), ("3/4 przod", 38, 14), ("tyl", 180, 14), ("3/4 tyl", 145, 24)):
-            W.aim(cam, mid, y, p, ortho=6.7)
+            W.aim(cam, mid, y, p, ortho=6.7 * big)
             ims.append(W.shot(f("t"), lab))
         k = 3
         pose(h, baked, body, gal[k])
-        W.aim(cam, (0, 2.75, -0.35), 118, 12, ortho=7.4)
+        W.aim(cam, np.array(mid) - [0, 0.2, 0], 118, 12, ortho=7.4 * big)
         ims.append(W.shot(f("t"), "galop"))
         W.sheet(ims, 3, f("widoki"), f"{CFG['title']} {v}: {info['trojkaty']} trojkatow")
     if want("peek"):
@@ -368,7 +368,7 @@ def run(h, baked, paths, a, frames, info):
     if want("before"):
         cam = W.scene((800, 700), 14 if a.fast else 28)
         pose(h, baked, body, None)
-        views = ((38, 14, 6.7, mid), (150, 26, 6.7, mid), (52, 12, 2.6, (0.9, 2.85, -1.2)), (90, 5, 2.4, (0.9, 3.1, -1.2)),
+        views = ((38, 14, 6.7 * big, mid), (150, 26, 6.7 * big, mid), (52, 12, 2.6, (0.9, 2.85, -1.2)), (90, 5, 2.4, (0.9, 3.1, -1.2)),
                  (262, 16, 2.4, (-0.3, 3.4, 0.4)))
         new = []
         for y, p, o, t in views:
@@ -390,7 +390,8 @@ def run(h, baked, paths, a, frames, info):
         cam = W.scene((512, 512), 48)
         bpy.context.scene.render.film_transparent = True
         pose(h, baked, body, None)
-        W.aim(cam, (0, 3.0, -0.3), 42, 24, ortho=6.6)
+        at, wide = CFG.get("icon", ((0, 3.0, -0.3), 6.6))
+        W.aim(cam, at, 42, 24, ortho=wide)
         bpy.context.scene.render.image_settings.color_mode = "RGBA"
         bpy.context.scene.render.filepath = f("ikona")
         bpy.ops.render.render(write_still=True)
@@ -400,7 +401,7 @@ def run(h, baked, paths, a, frames, info):
         ims = []
         for lab, y, p, frm in (("3/4 przod", 38, 14, stand[0]), ("tyl", 165, 26, stand[0]), ("galop", 125, 14, gal[7])):
             pose(h, baked, body, frm)
-            W.aim(cam, mid, y, p, ortho=6.9)
+            W.aim(cam, mid, y, p, ortho=6.9 * big)
             ims.append(W.shot(f("t"), lab))
         for pth, lab in zip(paths, ("kolor 1024", "normal 1024", "szorstkosc G, metal B")):
             c = Image.new("RGB", (640, 560), (34, 38, 48))

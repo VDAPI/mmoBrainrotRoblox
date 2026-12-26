@@ -98,12 +98,12 @@ T.describe("S157 LevelLock on the monster (capLevel)", function()
 	end)
 
 	-- Owner 2026-12-24: rabbit_glade_elite (level 6) stood at full HP under /killall of a high-level developer
-	T.it("the Rabbits' Glade Elite (level 6) can be hurt by every character up to level 15", function()
-		local cap = LevelLock.capOf({ variant = "elite" }, 6)
-		for level = 1, 15 do
+	T.it("the Rabbits' Glade Elite (level 5) can be hurt by every character up to level 14", function()
+		local cap = LevelLock.capOf({ variant = "elite" }, 5)
+		for level = 1, 14 do
 			T.expect(LevelLock.over(level, cap)).toBe(false)
 		end
-		T.expect(LevelLock.over(16, cap)).toBe(true)
+		T.expect(LevelLock.over(15, cap)).toBe(true)
 	end)
 end)
 

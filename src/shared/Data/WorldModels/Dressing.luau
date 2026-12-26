@@ -56,30 +56,12 @@ local DRESSING: { Dressing } = {
 		},
 	},
 	{
-		place = "troll_village",
-		set = "wild",
-		pieces = {
-			{ piece = "runa1", at = { -70.4, -69.8 }, yaw = 100 },
-			{ piece = "slup", at = { -37.5, -89.2 }, yaw = 200 },
-			{ piece = "palisada", at = { -34.1, -32.6 }, yaw = 340 },
-		},
-	},
-	{
 		place = "mill_village",
 		set = "wild",
 		pieces = {
 			{ piece = "wozek", at = { 37.2, -30 }, yaw = 285 },
 			{ piece = "towary", at = { -9.8, 8.1 }, yaw = 320 },
 			{ piece = "stol", at = { -38.1, 0.3 }, yaw = 320 },
-		},
-	},
-	{
-		place = "bat_cliffs",
-		set = "wild",
-		pieces = {
-			{ piece = "drzewo", at = { -27.6, -12.9 }, yaw = 65 },
-			{ piece = "kosci", at = { 33, -35.1 }, yaw = 255 },
-			{ piece = "runa2", at = { -20.4, 14.9 }, yaw = 90 },
 		},
 	},
 	{
@@ -104,9 +86,9 @@ local DRESSING: { Dressing } = {
 		place = "desert_tombs",
 		set = "wild",
 		pieces = {
-			{ piece = "wywerna", at = { 105.4, -30 }, yaw = 270 },
+			{ piece = "wywerna", at = { -96, -28 }, yaw = 100 },
 			{ piece = "kosci", at = { 78.1, -64.8 }, yaw = 195 },
-			{ piece = "runa2", at = { 53.1, -2.8 }, yaw = 30 },
+			{ piece = "runa2", at = { -68, -4 }, yaw = 330 },
 		},
 	},
 	{

@@ -409,7 +409,7 @@ describe("Mounts: seat, rider pose and save", function()
 	it("adds mounts through the template and reconcile, without a new schema", function()
 		-- S96 added no schema; the next ones are S99 (7, hunting contracts), S102 (8, story progress), S132 (9, class
 		-- outfits), S134g (10, item effects), S134k (11, hunting contracts), S137 (12), binding (13, 2026-10-31)
-		expect(AccountSchema.CURRENT).toBe(SCHEMA_BEFORE_S96 + 8) -- 14 = graphics level by device
+		expect(AccountSchema.CURRENT).toBe(SCHEMA_BEFORE_S96 + 9) -- 15 = the old block-body outfits gone
 		local template = AccountSchema.characterTemplate().mounts
 		expect(template).toEqual({ owned = {}, riding = false, v = Mounts.VERSION })
 		local data: any = {
@@ -834,7 +834,7 @@ describe("S97 lookWith", function()
 		expect(Mounts.lookWith(def.look, cinder).glow).toBe((cinder.skin :: Cosmetics.Skin).glow)
 		-- nil and another kind: an unchanged copy
 		expect(Mounts.lookWith(def.look, nil).colors).toEqual(def.look.colors)
-		expect(Mounts.lookWith(def.look, Cosmetics.get("outfit_ranger")).parts).toEqual(def.look.parts)
+		expect(Mounts.lookWith(def.look, Cosmetics.get("outfit_lc_wanderer_indigo")).parts).toEqual(def.look.parts)
 	end)
 
 	it("builds every mount with every skin within the budget, with a saddle", function()
@@ -920,7 +920,7 @@ describe("coatTint: a skin over a real model", function()
 		expect(Mounts.coatTint(coat, Cosmetics.get("mountskin_ivory"))).toBe(nil)
 		expect(Mounts.coatTint(coat, Cosmetics.get("mountskin_spring"))).toBe(nil)
 		expect(Mounts.coatTint(coat, nil)).toBe(nil)
-		expect(Mounts.coatTint(coat, Cosmetics.get("outfit_ranger"))).toBe(nil)
+		expect(Mounts.coatTint(coat, Cosmetics.get("outfit_lc_wanderer_indigo"))).toBe(nil)
 		expect(Mounts.coatTint(nil, raven)).toBe(nil)
 		expect(Mounts.coatTint("bay", raven)).toBe(nil)
 	end)
@@ -998,7 +998,9 @@ describe("Mounts: looks per mount", function()
 		expect(Mounts.skinFits("mountskin_cinder", "mount_horse", owned)).toBe(false)
 		expect(Mounts.skinFits("mountskin_lion_sun", "mount_azgor", owned)).toBe(false)
 		expect(Mounts.skinFits(nil, "mount_azgor", owned)).toBe(false)
-		expect(Mounts.skinFits("outfit_ranger", "mount_azgor", { outfit_ranger = true })).toBe(false)
+		expect(Mounts.skinFits("outfit_lc_wanderer_indigo", "mount_azgor", { outfit_lc_wanderer_indigo = true })).toBe(
+			false
+		)
 	end)
 
 	it("the old account-wide slot moves to its mount on load", function()

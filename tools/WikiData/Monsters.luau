@@ -240,7 +240,7 @@ end
 local function levelStats(def: any, level: number, variant: string, ability: any?): any
 	local s = MonsterStats.compute(def, level, variant :: any)
 	local low, high = Monsters.damageRange(s, nil, def.element)
-	local kindReward = MonsterStats.kindReward(def)
+	local kindReward = MonsterStats.kindReward(def, variant)
 	local goldLow = math.max(1, math.floor(MonsterStats.gold(s.level, variant, 0) * kindReward + 0.5))
 	local goldHigh = math.max(1, math.floor(MonsterStats.gold(s.level, variant, 1) * kindReward + 0.5))
 	local row: any = {

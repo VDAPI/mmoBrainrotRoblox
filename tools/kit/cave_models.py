@@ -275,6 +275,8 @@ BOXES = {
     'cave_barrow_sign_slab_01': [(-9, -2.6, -1, 9, 3, 26)],
     'cave_barrow_trestle_01': [(-8, -8.4, -1, 8, -2.6, 8)],
     'cave_barrow_sledge_01': [(-11.5, -4, -1, 11, 4, 6)],
+    # R10: the dolmen round the exit portal, 22.6 clear between its stones
+    'cave_barrow_exitgate_01': [(-20.6, -8.6, -1, -11.3, 11, 19), (11.4, -8.3, -1, 20.8, 11, 19), (-27, 0, -1, -20.6, 10, 14), (20.8, 0, -1, 27.6, 10, 14)],
     'cave_barrow_hand_01': [(-23, 2.6, -1, 23, 6.4, 20), (-12, -2, -1, 12, 3, 18), (-21, -2.2, -1, -12, 2.6, 4.5)],
     'cave_barrow_digging_01': [(12, -3.4, -1, 21.4, 2.6, 14)],
     # the ledges: only their long columns by the wall and under the middle reach the ground

@@ -1612,7 +1612,8 @@ local function planDash(self: Monster, ability: MonsterAbilities.Ability, area: 
 	model:SetAttribute("DashFrom", from)
 	model:SetAttribute("DashTo", to)
 	model:SetAttribute("DashTime", seconds)
-	model:SetAttribute("DashArc", MonsterMove.arcHeight(dash, travel, self.def.size * self.stats.scale))
+	local bodyScale = Monsters.sizeOf(self.def, self.variant) * self.stats.scale
+	model:SetAttribute("DashArc", MonsterMove.arcHeight(dash, travel, bodyScale))
 	model:SetAttribute("DashAt", Workspace:GetServerTimeNow() + startsIn)
 	self.dashOn = true
 end

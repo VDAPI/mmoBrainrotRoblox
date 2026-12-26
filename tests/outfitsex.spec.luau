@@ -1,5 +1,5 @@
 --!strict
--- Outfits for a man and a woman (2026-12-25): Data/Cosmetics `body`, `pair` and `retiring`, what fits whom
+-- Outfits for a man and a woman (2026-12-25): Data/Cosmetics `body` and `pair`, what fits whom
 -- (Logic/CharacterLook.fitOf, allowed), owning a pair, the outfit worn per class and sex, the saved sets and the shelf.
 -- Both states of Config.SexSwitch: off (nothing is filtered) and on.
 
@@ -31,7 +31,8 @@ T.describe("Outfits for a man and a woman", function()
 				local other = def(d.pair)
 				T.expect({ d.id, other.pair, d.kind, d.class == other.class }).toEqual({ d.id, d.id, "outfit", true })
 				T.expect({ d.id, d.body ~= nil, d.body ~= other.body }).toEqual({ d.id, true, true })
-				T.expect({ d.id, d.price > 0, d.obtain == nil }).toEqual({ d.id, true, true })
+				T.expect({ d.id, d.price == other.price, d.price > 0, d.obtain == nil })
+					.toEqual({ d.id, true, true, true })
 			end
 		end
 		T.expect(bodies).toEqual({
@@ -42,11 +43,19 @@ T.describe("Outfits for a man and a woman", function()
 			outfit_lc_tailcoat_count = "m",
 			outfit_lc_nightlord_black = "m",
 			outfit_lc_rose_starry = "f",
+			outfit_b_zelazna_pani = "f",
+			outfit_b_tarczowniczka = "f",
+			outfit_b_wiedzma_ksiezyca = "f",
+			outfit_b_strazniczka_plomienia = "f",
+			outfit_b_lowczyni_jelenia = "f",
+			outfit_b_mieszczka = "f",
+			outfit_b_dama_dworu = "f",
+			outfit_b_pani_nocy = "f",
 		})
 		T.expect(def(COUNT).pair).toBe(GOWN)
 	end)
 
-	T.it("64 old outfits retire; the 32 that stay are the ones with a body B model", function()
+	T.it("every outfit for sale has a body B model (the 64 old ones are gone)", function()
 		local keepers = {
 			"outfit_warrior_bannerlord",
 			"outfit_cleric_inquisitor",
@@ -61,22 +70,22 @@ T.describe("Outfits for a man and a woman", function()
 			COUNT,
 			GOWN,
 		}
-		local retiring = 0
+		local sold = 0
 		for _, d in Cosmetics.list do
-			if d.retiring then
-				retiring += 1
-				T.expect({ d.id, d.kind, d.price > 0, d.obtain == nil, d.free == true })
-					.toEqual({ d.id, "outfit", true, true, false })
+			if d.kind == "outfit" and d.price > 0 and d.obtain == nil and d.free ~= true then
+				sold += 1
+				-- 2026-12-26: nothing of the old block body is sold any more
+				T.expect({ d.id, d.outfit ~= nil and d.outfit.bodyB ~= nil }).toEqual({ d.id, true })
 			end
 			if string.sub(d.id, 1, 9) == "outfit_b_" then
 				table.insert(keepers, d.id)
 			end
 		end
-		T.expect(retiring).toBe(64)
-		T.expect(#keepers).toBe(32)
+		T.expect(sold).toBe(#keepers)
+		T.expect(#keepers).toBe(40)
 		for _, id in keepers do
 			local look = (def(id).outfit :: any).bodyB
-			T.expect({ id, def(id).retiring == nil, OutfitsB.outfits[look] ~= nil }).toEqual({ id, true, true })
+			T.expect({ id, OutfitsB.outfits[look] ~= nil }).toEqual({ id, true })
 		end
 	end)
 
@@ -96,7 +105,7 @@ T.describe("Outfits for a man and a woman", function()
 			T.expect(CharacterLook.allowed(def(GOWN), classId, "m")).toBe(false)
 			T.expect(CharacterLook.allowed(def(GOWN), classId, "f")).toBe(true)
 			T.expect(CharacterLook.allowed(def(COUNT), classId, "f")).toBe(false)
-			T.expect(CharacterLook.allowed(def("outfit_ranger"), classId, "f")).toBe(true)
+			T.expect(CharacterLook.allowed(def("outfit_lc_wanderer_indigo"), classId, "f")).toBe(true)
 		end
 		T.expect(CharacterLook.allowed(def("outfit_b_zelazny_lord"), "Mage", "m")).toBe(false)
 		local function wears(outfitId: string?, look: any, sex: Cosmetics.Sex?): string?
@@ -138,8 +147,8 @@ T.describe("Outfits for a man and a woman", function()
 	T.it("worn per class and sex: the man's branch is the old one", function()
 		local account = {
 			cosmetics = {
-				owned = { [COUNT] = true, outfit_ranger = true },
-				classOutfits = { Mage = COUNT, Hunter = "outfit_ranger" },
+				owned = { [COUNT] = true, outfit_lc_wanderer_indigo = true },
+				classOutfits = { Mage = COUNT, Hunter = "outfit_lc_wanderer_indigo" },
 				classOutfitsF = { Mage = GOWN },
 			},
 		}

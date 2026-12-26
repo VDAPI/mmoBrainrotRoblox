@@ -1887,6 +1887,17 @@ def bandit_solids():
     return out
 
 
+def troll_solids(spec):
+    """The trolls' village (chaty-trolli/build.py v03): its SOLIDS; its LIGHTS, FIRES and SMOKE go into the spec."""
+    ns = art_namespace('chaty-trolli/build.py')
+    ns['build_all']()
+    at = lambda p: tuple(round(v, 2) for v in p)
+    spec['lights'] = [light(at(p), rng, bright, '#73FFEB', lamp=False) if kind == 'cold' else (fire if kind == 'fire' else lamp)(at(p), rng, bright)
+                      for p, kind, rng, bright in ns['LIGHTS']]
+    spec['fx'] = [{'kind': 'fire', 'p': at(p)} for p in ns['FIRES']] + [{'kind': 'smoke', 'p': at(p), 'color': '#8C9AA8'} for p in ns['SMOKE']]
+    return art_solids(ns)
+
+
 def goblin_solids():
     """The goblins' camp (oboz-goblinow/build.py v03): the boxes and posts its functions note while they build."""
     ns = art_namespace('oboz-goblinow/build.py')
@@ -2053,44 +2064,20 @@ CAMPS = {
         'collide': goblin_lookouts(),
         'collide_fn': lambda objs, spec: goblin_solids(),
     },
-    # Mroczny Bór, Trolle Bagno (lvl 32-40 ground): the trolls' stilt village (v02) over the marsh's water (origin =
-    # the water level), the boardwalk from the shore at -Y, seven huts on stilts round the mud island (the plaza, top
-    # 1.2); the boardwalks walkable, the huts, the cauldron, benches, totem, bones and racks solid (the art's "_K" parts).
+    # Mroczny Bór, Trolle Bagno (lvl 32-40 ground): the trolls' village (v03) in the marsh (origin = the water level): the
+    # gate of tusks at -Y, the plaza's trodden mud, the island with the cauldron and the great totem, the chief's hall and
+    # six huts of six kinds on stilts round it (one sunk), the Elite's ring with the chief's seat west of the plaza. The
+    # solid things, the walked decks, the lamps, flames and smoke are written by the art's own build.py as it builds.
     'world_troll_village_01': {
-        'art': 'chaty-trolli/v02.glb', 'source': 'swiat.chaty-trolli v02', 'prefix': 'trolle',
-        'mats': {'grzyb': 'Neon', 'kamien': 'Slate', 'kamien2': 'Slate', 'skora': 'Leather', 'bloto': 'Mud',
-                 'bloto2': 'Mud', 'kladka': 'WoodPlanks', 'ziemia': 'Ground'},
-        'shadowless': ['trolle_plomien', 'trolle_ogien', 'trolle_zar', 'trolle_wnetrze', 'trolle_grzyb'],
-        'lamps': {'trolle_plomien': (18, 1.4)},
-        'lights': [
-            fire((-2, -4, 9.7), 40, 2.0), fire((5.5, -11, 5.2), 30, 1.0), fire((-9.5, 2, 5.2), 30, 1.0),  # the cauldron
-            fire((13, 0.5, 4.2), 24, 1.2),  # the spit
-            lamp((0, 23.7, 10.5), 22, 1.0), lamp((-30.2, 4.4, 13.5), 22, 1.0), lamp((32.5, -3.4, 10.5), 22, 1.0),
-            lamp((-26.2, 27.7, 11), 22, 1.0), lamp((28.4, 25.8, 11.5), 22, 1.0), lamp((-36.6, -24.6, 10), 22, 1.0),
-            lamp((32.8, -34.8, 9.5), 22, 1.0),  # the doors' warm glow
-            light((-11.8, -14.6, 2.7), 12, 0.8, '#73FFEB', lamp=False), light((-16.6, -12.2, 2.7), 12, 0.8, '#73FFEB',
-                                                                              lamp=False),
-            light((-34.5, 8, 2.7), 12, 0.8, '#73FFEB', lamp=False), light((16, 22, 1.7), 12, 0.8, '#73FFEB', lamp=False),
-        ],
-        'fx': [{'kind': 'fire', 'p': (-2, -4, 2.2)}, {'kind': 'fire', 'p': (13, 0.5, 1.7)}] + [
-            {'kind': 'smoke', 'p': p, 'color': '#8C9AA8'} for p in
-            [(-4, 30, 31.6), (-38, 6, 34.8), (40, -3, 29.8), (-30, 33, 28.8), (34, 30, 30.8), (-42, -22, 26.8),
-             (38, -33, 24.8)]],
-        'clusters': [
-            # the huts (walls and floors: their doors are pictures), one box each
-            {'names': ['Chata_%s_K_' % h], 'gap': 3.0, 'min': 4.0} for h in 'ABCDEFG'
-        ] + [
-            {'names': ['Chata_A_Podloga_K_'], 'gap': 1.0, 'min': 4.0, 'z0': 4.9},  # the chief's porch
-            {'names': ['Chata_B_Drewno_K_'], 'gap': 1.0, 'min': 2.0},  # the woodpile hidden under hut B
-        ] + [
-            # the cauldron, the benches, the totem, the giant's bones, the racks, the trophies and the spit, each apart
-            {'names': [n], 'gap': 0.5, 'min': 1.5, 'minh': 1.0} for n in
-            ['Kociol_K_', 'Lawy_K_', 'Totem_K_', 'Kosci_K_', 'Suszarnia_1_K_', 'Suszarnia_2_K_', 'Trofea_K_',
-             'Pal_trofeum_K_', 'Rozen_K_']
-        ],
-        'walks': [{'names': ['Kladka_%s_K_Kladka' % w for w in
-                             ('Wejscie', 'F', 'G', 'FB', 'A', 'C', 'AE', 'EC', 'B', 'BD', 'D')],
-                   'gap': 3.5, 'seg': 6, 'half': 1.9}],
+        'art': 'chaty-trolli/v03.glb', 'source': 'swiat.chaty-trolli v03', 'prefix': 'trolle',
+        'mats': {'grzyb': 'Neon', 'grzyb_c': 'Neon', 'grzyb_n': 'SmoothPlastic', 'kamien': 'Slate', 'kamien2': 'Slate', 'skora': 'Leather',
+                 'skora2': 'Leather', 'skora3': 'Leather', 'bloto': 'Mud', 'bloto2': 'Mud', 'kaluza': 'SmoothPlastic', 'kladka': 'WoodPlanks',
+                 'szary': 'Wood', 'kora3': 'Wood', 'kora4': 'Wood', 'szmata': 'Fabric', 'mech': 'Grass', 'mech2': 'Grass', 'strzecha': 'Grass', 'strzecha2': 'Grass',
+                 'skorupa': 'Slate', 'skorupa2': 'Slate', 'muszla': 'SmoothPlastic', 'kosc': 'SmoothPlastic', 'kosc2': 'SmoothPlastic',
+                 'rdza': 'CorrodedMetal', 'zloto': 'Metal', 'lisc': 'Grass', 'oczodol': 'SmoothPlastic', 'spod': 'Wood'},
+        'shadowless': ['trolle_plomien', 'trolle_ogien', 'trolle_zar', 'trolle_wnetrze', 'trolle_grzyb', 'trolle_grzyb_c', 'trolle_kaluza',
+                       'trolle_lisc', 'trolle_bloto', 'trolle_bloto2', 'trolle_rzemien'],
+        'collide_fn': lambda objs, spec: troll_solids(spec),
     },
     # Mroczny Bór, Osada Kultystów (lvl 29-37 ground): the cultists' barrow village (v04); its own ground (raised round
     # the barrow), the gate (two marked stones and a cord of amulets) at -Y, side ways out west and east, the ritual
@@ -3499,55 +3486,10 @@ def mammoth_collision(objs, spec):
 
 
 def tombs_collision(objs, spec):
-    """The necropolis by WPISY (grobowce-pustyni/build.py): the sunken avenue's floor 2.4 under the ground with the
-    ramp down from its mouth and the stairs up to the forecourt, its retaining walls (0.9 over the ground: nobody
-    climbs out but by the stairs), the gate posts at the mouth; the sentinels on their plinths, the colonnade, the
-    braziers, the obelisks, the mausolea, the robbers' dig and the rubble by clusters; the great tomb's podium (walked
-    on), its body, the pylon with its sealed doors and the two lying beasts."""
-    ns = art_namespace(spec['art_build'])
-    FLOOR, AVX, AVT = ns['FLOOR'], ns['AVX'], ns['AVT']
-    AV_RAMP, AV_S, AV_N = ns['AV_RAMP'], ns['AV_S'], ns['AV_N']
-    base = FLOOR - 0.8
-    out = [
-        box((-AVX, AVX), (AV_S, AV_N), (base, FLOOR)),
-        ramp((-AVX, AVX), (AV_S, AV_RAMP), (FLOOR, 0.0), base),
-        ramp((-AVX, AVX), (AV_N, -10.0), (FLOOR, 0.0), base),
-    ]
-    for sx in (-1, 1):
-        x0, x1 = sorted((sx * AVX, sx * (AVX + AVT)))
-        out.append(box((x0, x1), (AV_RAMP, -10.0), (base, 0.9)))
-        px = sx * (AVX + AVT / 2)
-        out.append(box((round(px - 1.7, 2), round(px + 1.7, 2)), (AV_RAMP - 3.2, AV_RAMP + 0.2), (0.0, 9.0)))
-    # the sentinels on their plinths by the walls; their fallen pieces in the avenue's middle low (jumped over: the walk
-    # down the avenue stays open)
-    for name in ('grob_straznicy_z', 'grob_straznicy_w'):
-        out += cluster_boxes(objs, {'names': [name], 'gap': 0.4, 'min': 2.0, 'minh': 1.0, 'z0': FLOOR, 'top': 12,
-                                    'region': lambda x, y: abs(x) >= 4.5})
-        out += cluster_boxes(objs, {'names': [name], 'gap': 0.4, 'min': 1.0, 'minh': 0.5, 'z0': FLOOR, 'top': 0.4,
-                                    'region': lambda x, y: abs(x) < 4.5})
-    for name, opts in (('grob_kolumny', {'gap': 0.3, 'tier': 2.05, 'min': 1.5, 'minh': 1.0}),
-                       ('grob_paleniska', {'gap': 0.3, 'min': 1.5, 'minh': 1.0, 'top': 6,
-                                           'region': lambda x, y: y < 30}),
-                       ('grob_obeliski', {'gap': 0.3, 'min': 1.5, 'minh': 2.0}),
-                       ('grob_mauzoleum_z', {'gap': 1.0, 'split': 0.6, 'tier': 2.4, 'min': 3.0, 'minh': 1.0}),
-                       ('grob_mauzoleum_w', {'gap': 1.0, 'split': 0.6, 'tier': 2.4, 'min': 3.0, 'minh': 1.0}),
-                       ('grob_mauzoleum_pd', {'gap': 0.6, 'split': 0.6, 'tier': 2.4, 'min': 2.0, 'minh': 1.0}),
-                       ('grob_wykop', {'gap': 0.4, 'split': 0.6, 'low': 1.3, 'min': 1.5, 'minh': 1.0, 'top': 7}),
-                       ('grob_gruz', {'gap': 0.3, 'split': 0.6, 'min': 2.0, 'minh': 1.0, 'top': 3,
-                                      'region': lambda x, y: not (-19.5 < x < 19.5 and 21.5 < y < 54.5)})):
-        o = dict(opts)
-        o['names'] = [name]
-        out += cluster_boxes(objs, o)
-    # the great tomb: the podium and its front steps (walked on), the body to its crown, the pylon and the doors
-    out += [
-        box((-24.3, 24.3), (11.7, 56.3), (0.0, 1.35)),
-        ramp((-10.0, 10.0), (10.0, 12.0), (0.4, 1.35), 0.0),
-        box((-19.6, 19.6), (21.4, 54.6), (1.2, 25.0)),
-        box((-8.6, 8.6), (19.0, 22.8), (1.2, 16.2)),
-    ]
-    for sx in (-1, 1):
-        out.append(box((round(sx * 14.0 - 2.9, 1), round(sx * 14.0 + 2.9, 1)), (12.0, 22.0), (1.2, 9.0)))
-    return out
+    """v02: the necropolis's art lists itself what is solid (grobowce-pustyni/build.py SOLIDS): the way, the forecourt and
+    the Elite's ring (floors 0.26 over the ground), the pylons, walls and sentinels, the columns, the podium with the ramp
+    up its stairs, the great front and its kings, the crag, the ring's stelae and the bust, the three tombs, the rest."""
+    return art_scene_solids(spec['art_build'])
 
 
 def forge_collision(objs, spec):
@@ -3558,6 +3500,9 @@ def forge_collision(objs, spec):
     return art_scene_solids(spec['art_build'])
 
 
+# the braziers of the Desert Tombs (build.py prints them): the forecourt's three, the stairs' two, the Elite's four
+TOMB_FIRES = [(-17.5, 9.5, 5.6), (17.5, 9.5, 5.6), (-9.1, 16.4, 7.7), (9.1, 16.4, 7.7), (-17.5, -11.2, 5.6),
+              (34.6, -6.6, 5.7), (61.6, -10.1, 5.7), (61.6, -30.5, 5.7), (34.6, -34.0, 5.7)]
 R11 = {
     # Wybrzeże Mgieł, the Cape Lighthouse (the region's landmark): the rocky cape's plateau with its heath, pines and
     # fences, the knoll with the paved terrace and the tower (78 over the plateau, the beacon under its copper dome),
@@ -3597,24 +3542,23 @@ R11 = {
         'fx': [{'kind': 'fire', 'p': (19.5, -26.2, 0.8)}],
         'collide_fn': mammoth_collision,
     },
-    # Spalone Pustkowia, the Desert Tombs (ashen_tombs, 66-70): the necropolis half buried in ash, the sunken
-    # procession avenue with its ten sentinels (the ramp down from its mouth, the stairs up to the forecourt), the
-    # forecourt with its sealed ring and braziers, the colonnade, the great tomb on its podium (the basalt doors
-    # sealed), three mausolea, the obelisks, the robbers' dig. The origin is the forecourt's middle at the ground's
-    # level, the avenue's mouth at -y (its floor 2.4 under the ground: the terrain's hole).
+    # Spalone Pustkowia, the Desert Tombs (ashen_tombs, 63-70), v02: the ash kings' necropolis: the great tomb's front in a
+    # lone crag (the crowned mask over the sealed door, two colossal seated kings, one without its head), the way in
+    # between two pylons and basalt sentinels, the forecourt with the inlaid seal and the broken colonnade, the Elite's
+    # ring of painted stelae before a third king buried to the chest, three side tombs (opened, caved in, buried to the
+    # lintel), the robbers' dig. The origin is the forecourt's middle at the ground's level, the way in at -y; nothing
+    # lies under the ground any more.
     'world_desert_tombs_01': {
-        'art': 'grobowce-pustyni/v01.glb', 'source': 'swiat.grobowce-pustyni v01', 'prefix': 'grob',
+        'art': 'grobowce-pustyni/v02.glb', 'source': 'swiat.grobowce-pustyni v02', 'prefix': 'grob',
         'art_build': 'grobowce-pustyni/build.py',
         'drop': ['world_desert_tombs_01__ref'],
-        'mats': dict(R11_MAT, rzezba='Sandstone', popiol='Slate', czern='SmoothPlastic'),
-        'shadowless': ['grob_zar', 'grob_plomien', 'grob_plomien2', 'grob_ogien', 'grob_tur', 'grob_lina',
-                       'grob_plotno', 'grob_plotno2'],
-        'lights': [fire((sx * 19.0, y, 5.9), 16, 1.2, '#FF8C40') for sx in (-1, 1) for y in (-7.5, 7.0)] + [
-            fire((sx * 6.2, 16.4, 5.8), 16, 1.2, '#FF8C40') for sx in (-1, 1)] + [
-            fire((sx * 13.6, -74.6, 5.1), 16, 1.2, '#FF8C40') for sx in (-1, 1)] + [
-            fire((0.0, 40.0, 30.5), 30, 2.0, '#FF8C40'), lamp((37.5, -52.6, 2.8), 10, 0.8),
-            light((0.0, 18.0, 5.6), 10, 0.6, '#6BE0FF', lamp=False)],
-        'fx': [{'kind': 'fire', 'p': (sx * 19.0, y, 3.9)} for sx in (-1, 1) for y in (-7.5, 7.0)],
+        'mats': dict(R11_MAT, rzezba='Sandstone', ochra='Sandstone', lazur='Sandstone', czern='SmoothPlastic', piasek='Sand', skala='Slate',
+                     skala2='Slate', skala3='Slate', plyta='Slate', plyta2='Slate', plyta3='Slate', szczelina='Slate',
+                     plotno2='Fabric', braz_c='Metal'),
+        'shadowless': ['grob_zar', 'grob_plomien', 'grob_plomien2', 'grob_ogien', 'grob_tur', 'grob_lina'],
+        'lights': [fire(p, 18, 1.2, '#FF8C40') for p in TOMB_FIRES] + [lamp((36.7, -67.7, 2.9), 10, 0.8),
+                   light((0.0, 21.0, 10.0), 16, 0.8, '#6BE0FF', lamp=False), light((57.6, 18.2, 5.0), 18, 1.4, '#6BE0FF', lamp=False)],
+        'fx': [{'kind': 'fire', 'p': (x, y, round(z - 1.2, 1))} for x, y, z in TOMB_FIRES[:4]],
         'collide_fn': tombs_collision,
     },
     # Spalone Pustkowia, the Lava Forge (ashen_golemfields, 52-60), v02: the dwarves' forge over the stone channel of the
@@ -4181,156 +4125,14 @@ def record_steps(ns, names, steps):
 
 
 def quarry_collision(objs, spec):
-    """The quarry by WPISY v02 (stare-wyrobisko/build.py --ver v02): every cut face's segment as the art builds it
-    (seg_hull: from its face, the first bedding layer's, back to the next tier, up to its top layer's lower end); the
-    rock cliff and the grassy rim per rim segment (from the cliff's face to the outer edge, up to the cliff's top);
-    the four overhanging shelves, the spur's five rock columns, the rim's tors; the adit's portal, the upright and the
-    overturned carts, the block heaps, the saw table, the worker's hut, the lantern posts, the trees' trunks; the
-    timber ramp (and its landing onto the first terrace), the scaffolds' decks; the climbable trusses of the seven
-    ladders and of the scaffolds' ladders (WPISY: TrussPart under every ladder). The floor is the terrain."""
-    ns = art_namespace(spec['art_build'], ('--ver', 'v02'))
-    RXS, RYS, HS, NT, A0, A1 = ns['RXS'], ns['RYS'], ns['HS'], ns['NT'], ns['A0'], ns['A1']
-    ROX, ROY, RIM_IN = ns['ROX'], ns['ROY'], ns['RIM_IN']
-    fall, ep, frame_at = ns['fall'], ns['ep'], ns['frame_at']
-
-    def steps(n):
-        n['walls']()
-        n['moss']()
-        n['floor']()
-        n['rubble']()
-        n['cut_blocks']()
-        n['saw_table']((-24.0, -2.0, 0.0), math.radians(70))
-        ax, ay, arz = n['adit']()
-        n['track'](ax, ay, arz)
-        n['scaffold'](128.0, 0, 4, (4.0, HS[0]))
-        n['scaffold'](112.0, 1, 3, (4.0, HS[1] - HS[0]))
-        n['scaffold'](142.0, 2, 3, (4.0, HS[2] - HS[1]))
-        n['spur'](167.0, 1901)
-        n['overhang'](140.0, 8.0, 6.5, 12.0, 1902)
-        n['overhang'](98.0, 6.0, 7.0, 9.0, 1904)
-        n['overhang'](18.0, 5.5, 6.5, 8.0, 1903)
-        n['waterfall']()
-        n['timber_ramp'](10.0, 44.0)
-        n['ladders']()
-        n['hut']()
-        n['lantern_posts']()
-        n['greenery']()
-    rec = record_steps(ns, ['seg_hull', 'overhang', 'block_heap', 'cart', 'tree'], steps)
-    out = []
-    # the cut faces: one box per segment (its bedding layers stacked)
-    segs = {}
-    for a, k, _ in rec['seg_hull']:
-        m, rin0, rin1, rout_x, rout_y, a0, a1, z0, zt0, zt1, kk = a[:11]
-        segs.setdefault((kk, round(a0, 4)), []).append((rin0, rout_x, rout_y, a0, a1, z0, zt0, zt1))
-    for (kk, _), layers in sorted(segs.items()):
-        rin, rout_x, rout_y, a0, a1 = layers[0][:5]
-        top = max(min(l[6], l[7]) for l in layers)
-        if top < 0.5:
-            continue
-        pts = []
-        for a_ in (a0, a1):
-            for (rx, ry) in ((RXS[kk] + rin, RYS[kk] + rin), (rout_x, rout_y)):
-                x, y = ep(rx, ry, a_)
-                pts += [Vector((x, y, -1.0)), Vector((x, y, top))]
-        b = fitted_box(pts)
-        b['x'] = (round(b['x'][0], 2), round(b['x'][1], 2))
-        b['y'] = (round(b['y'][0], 2), round(b['y'][1], 2))
-        b['z'] = (-1.0, round(top, 1))
-        out.append(b)
-    # the rock cliff (tier 4, 32 -> 44) and the rim over it: per rim segment from the cliff's face to the outer edge
-    k = NT - 1
-    n = int(math.radians(A1 - A0) * RXS[NT] / 5.0)
-    for i in range(n):
-        a0 = A0 + (A1 - A0) * i / n
-        a1 = A0 + (A1 - A0) * (i + 1) / n
-        top = HS[k] * min(fall(a0), fall(a1))
-        if top < 0.5:
-            continue
-        pts = []
-        for a_ in (a0, a1):
-            for (rx, ry) in ((RXS[k] + 0.4, RYS[k] + 0.4), (ROX, ROY)):
-                x, y = ep(rx, ry, a_)
-                pts += [Vector((x, y, -1.0)), Vector((x, y, top))]
-        b = fitted_box(pts)
-        b['x'] = (round(b['x'][0], 2), round(b['x'][1], 2))
-        b['y'] = (round(b['y'][0], 2), round(b['y'][1], 2))
-        b['z'] = (-1.0, round(top, 1))
-        out.append(b)
-    # the overhanging shelves (walked under: their underside over the top ledge)
-    for a, kw, _ in rec['overhang']:
-        ang, jut, zb, w = a[:4]
-        x, y, rz = frame_at(RXS[k], RYS[k], ang)
-        f = fall(ang)
-        h = (HS[k] - HS[k - 1] - zb) * f + 0.4
-        z0 = HS[k - 1] * f + zb
-        out.append(frame_box((x, y, rz), (-w * 0.42, w * 0.42), (-jut * 0.95, 1.0), (round(z0 - 0.4, 1), z0 + h)))
-    # the spur's rock columns (spur(167)), leaning back on the wall
-    fs = frame_at(RXS[0], RYS[0], 167.0)
-    for (cx, cy, hx, hy, hh, lean) in ((0.0, -1.0, 4.2, 4.0, 18.5, 1.2), (-2.8, -5.0, 3.0, 3.0, 12.0, 0.9),
-                                       (2.6, -5.6, 2.8, 2.6, 9.5, 0.8), (-0.4, -8.6, 2.6, 2.0, 5.0, 0.5),
-                                       (3.6, 0.2, 2.4, 2.6, 14.0, 1.0)):
-        out.append(frame_box(fs, (cx - hx * 0.9, cx + hx * 0.9), (cy - hy * 0.9, cy + hy * 0.9 + lean * 0.5),
-                             (-0.8, hh - 1.2)))
-    # the rim's tors
-    for (a_, d, s_) in ((-8, 3.0, 2.2), (22, 5.0, 3.2), (48, 2.0, 2.6), (96, 4.5, 3.6), (118, 1.8, 2.4), (146, 5.5, 3.0),
-                        (172, 2.5, 2.8), (196, 4.0, 2.2), (70, 7.0, 2.0)):
-        x, y = ep(RXS[NT] + d, RYS[NT] + d, a_)
-        z = ns['ground_z'](x, y)
-        out.append(cyl((round(x, 2), round(y, 2)), round(s_ * 1.3, 2), (round(z - 0.5, 1), round(z + s_ * 1.1, 1))))
-    # the adit's portal (its brow, the boarded mouth, the lantern posts) at the face of tier 0
-    fa = frame_at(RXS[0], RYS[0], ns['ADIT_A'])
-    out.append(frame_box(fa, (-6.5, 6.5), (-3.6, 3.0), (-0.5, 7.4)))
-    for sx in (-1, 1):
-        p = frame_pt(fa, sx * 5.0, -4.8)
-        out.append(cyl((round(p[0], 2), round(p[1], 2)), 0.45, (-0.5, 4.2)))
-    # the carts (the upright one in the mouth, the overturned one past the rails' end)
-    for a, kw, XF in rec['cart']:
-        c = XF @ Vector(a[0])
-        out.append(cyl((round(c.x, 2), round(c.y, 2)), 1.9, (-0.5, 2.6)))
-    # the block heaps (rows of 2.6-stud blocks, 1.6 high each)
-    for a, kw, _ in rec['block_heap']:
-        c, rz, rows = a[0], a[1], a[2]
-        w = max(rows) * 2.6 / 2 + 0.1
-        out.append(frame_box((c[0], c[1], rz), (-w, w), (-1.9, 1.9), (c[2] - 0.5, c[2] + 1.6 * len(rows))))
-    # the saw table with the half-sawn block on it
-    out.append(frame_box((-24.0, -2.0, math.radians(70)), (-3.6, 3.6), (-2.0, 2.0), (0.0, 5.0)))
-    # the worker's hut (walls under the eaves; its roof over them)
-    out.append(frame_box((41.0, -27.0, math.radians(-120)), (-5.4, 5.4), (-4.4, 4.4), (-0.5, 7.5)))
-    # the lantern posts
-    for (x, y) in ((-8.5, -47.0), (6.5, -36.0), (-32.0, -14.0), (31.0, 6.0), (-12.0, 26.0)):
-        out.append(cyl((x, y), 0.55, (-0.5, 4.3)))
-    # the trees' trunks (birches and the others on the floor, the ledges and the rim)
-    for a, kw, _ in rec['tree']:
-        c, h = a[0], a[1]
-        out.append(cyl((round(c[0], 2), round(c[1], 2)), 0.6, (round(c[2] - 0.5, 1), round(c[2] + h * 0.6, 1))))
-    # the timber ramp along the north-east face (floor -> first terrace) and its landing onto the ledge
-    x0, y0 = ep(RXS[0] - 3.2, RYS[0] - 3.2, 10.0)
-    x1, y1 = ep(RXS[0] - 1.2, RYS[0] - 1.2, 44.0)
-    z1 = HS[0] * fall(44.0) + 0.1
-    out.append(ramp_between((x0, y0), (x1, y1), 2.3, 0.15, z1, -0.5))
-    dx, dy = x1 - x0, y1 - y0
-    L = math.hypot(dx, dy)
-    ux, uy = dx / L, dy / L
-    out.append(seg_box((x1, y1), (x1 + ux * 2.4, y1 + uy * 2.4), 2.3, (round(z1 - 1.0, 2), round(z1, 2))))
-    # the scaffolds (scaffold(a, k, nb, decks)): their decks and the climbable trusses of their ladders
-    for (ang, k_, nb, decks) in ((128.0, 0, 4, (4.0, HS[0])), (112.0, 1, 3, (4.0, HS[1] - HS[0])),
-                                 (142.0, 2, 3, (4.0, HS[2] - HS[1]))):
-        x, y, rz = frame_at(RXS[k_], RYS[k_], ang)
-        base = HS[k_ - 1] * fall(ang) if k_ else 0.0
-        f = (x, y, rz)
-        W = nb * 4.2
-        for d in decks:
-            out.append(frame_box(f, (-W / 2 - 0.3, W / 2 + 0.3), (-4.0, -0.55), (base + d - 0.6, base + d + 0.12)))
-        zs = [0.0] + list(decks)
-        for j in range(len(decks)):
-            lx = (-W / 2 + 1.4) if j % 2 == 0 else (W / 2 - 1.4)
-            out.append(truss(f, lx, -5.1, base + zs[j], base + zs[j + 1] + 1.0))
-    # the seven ladders onto the terraces (ladders(): at angle a against tier k's face)
-    for ang, k_ in ((104, 3), (160, 3), (30, 2), (78, 2), (68, 1), (14, 3), (122, 4)):
-        x, y, rz = frame_at(RXS[k_], RYS[k_], ang)
-        base = HS[k_ - 1] * fall(ang) if k_ else 0.0
-        top = HS[k_] * fall(ang)
-        out.append(truss((x, y, rz), 0.0, -1.05, base, top + 1.1))
+    """The quarry v03: what its build_v03.py lists as solid while it builds (SOLIDS: every bench a box a column, the wild
+    rock, the slide and the sledge ramp as ramps, the adit's frames and boards, the wheelhouse, the dens' fronts, the
+    foreman's seat ...), its ladders and the scaffold's as climbable trusses. The floor is the terrain."""
+    ns = art_namespace(spec['art_build'])
+    ns['build_scene']()
+    out = art_solids({'SOLIDS': [c for c in ns['SOLIDS'] if c[0] != 'truss']})
+    for _, (x0, x1), (y0, y1), z, yaw in [c for c in ns['SOLIDS'] if c[0] == 'truss']:
+        out.append(truss(((x0 + x1) / 2, (y0 + y1) / 2, math.radians(yaw)), 0.0, 0.0, round(z[0], 2), round(z[1], 2)))
     return out
 
 
@@ -4490,23 +4292,30 @@ R13_MATS = dict(R11_MAT, **R12_MAT)
 R13_MATS.update(R13_MAT)
 
 R13 = {
-    # Szepczące Łąki, the Old Quarry v02 (meadows_diggings' landmark): a horseshoe of four sheer cut-stone terraces
-    # (8 / 16 / 24 / 32) under a natural rock cliff to ~44 and the grassy rim (to 49), open to the west road; four
-    # overhanging shelves, the rock spur, the spring falling into a pool and trickling down the faces, three
-    # scaffolds, the timber ramp and seven ladders, the boarded adit with its rails and carts, block heaps, the broken
-    # saw table, the worker's hut, lanterns, grass, flowers and birches. The origin is the floor at the mouth line's
-    # middle (the horseshoe's centre at (0, 8)).
+    # Szepczące Łąki, the Old Quarry v03 (meadows_diggings' landmark, 2026-12-26): the bowl cut in sectors (the overgrown
+    # benches, the spring's fall into its basin, the great face over the adit, the bay with the covered treadwheel and its
+    # sledge ramp, the kobolds' dens, the slide of rubble), the adit's lit mouth under its shingled canopy, the rails, the
+    # stone yard, the overseer's hut, the foreman's court (the Elite) west of the way in. The origin is the floor at the
+    # mouth line's middle (the horseshoe's centre at (0, 8)).
     'world_old_quarry_01': {
-        'art': 'stare-wyrobisko/v02.glb', 'source': 'swiat.stare-wyrobisko v02', 'prefix': 'wyrob',
-        'art_build': 'stare-wyrobisko/build.py',
+        'art': 'stare-wyrobisko/v03.glb', 'source': 'swiat.stare-wyrobisko v03', 'prefix': 'wyrob',
+        'art_build': 'stare-wyrobisko/build_v03.py',
         'drop': ['world_old_quarry_01__ref'],
-        'mats': R13_MATS,
-        'transparent': {'wyrob_woda': 0.2, 'wyrob_woda2': 0.2, 'wyrob_woda3': 0.2},
-        'shadowless': ['wyrob_woda', 'wyrob_woda2', 'wyrob_woda3', 'wyrob_ogien', 'wyrob_okno'],
-        'lights': [lamp(p, 14, 1.2) for p in [(-0.7, 32.5, 3.9), (9.3, 31.4, 3.9), (-19.3, 27.3, 9.9), (-12.0, 37.2, 18.0),
-                                              (-32.5, 32.0, 26.0), (28.9, 9.7, 3.7), (33.7, -25.3, 4.0),
-                                              (-8.5, -47.0, 4.2), (6.5, -36.0, 4.2), (-32.0, -14.0, 4.2),
-                                              (31.0, 6.0, 4.2), (-12.0, 26.0, 4.2)]],
+        'mats': dict(R13_MATS, **{
+            'wap1': 'Limestone', 'wap2': 'Limestone', 'wap3': 'Limestone', 'wap_c': 'SmoothPlastic', 'zyla': 'Sandstone', 'zyla2': 'Sandstone', 'polka': 'Slate',
+            'skala2': 'Slate', 'mokra': 'Slate', 'glab': 'Slate', 'kurz': 'Ground', 'zwir': 'Ground', 'zwir2': 'Ground', 'koleina': 'Ground',
+            'kaluza': 'Glass', 'piana': 'SmoothPlastic', 'lata1': 'Fabric', 'lata2': 'Fabric', 'lata3': 'Fabric', 'lata4': 'Fabric'}),
+        'transparent': {'wyrob_woda': 0.2, 'wyrob_woda3': 0.15, 'wyrob_kaluza': 0.2, 'wyrob_piana': 0.1},
+        'shadowless': ['wyrob_woda', 'wyrob_piana', 'wyrob_woda3', 'wyrob_kaluza', 'wyrob_ogien', 'wyrob_okno', 'wyrob_koleina', 'wyrob_kurz',
+                       'wyrob_zwir', 'wyrob_zwir2', 'wyrob_ziemia', 'wyrob_wap_c'],
+        'lights': [light((5.7, 43.7, 4.5), 26, 1.8),                                       # deep in the adit
+                   light((4.0, 29.4, 15.4), 18, 1.2, lamp=False),                          # its canopy's candles
+                   light((-21.7, 34.5, 19.0), 22, 1.4)] + [                                # the wheelhouse
+            lamp(p, 16, 1.2) for p in [(-1.4, 33.7, 8.5), (10.3, 32.4, 8.5), (-9.5, 34.0, 1.8), (16.6, 29.9, 1.8), (5.1, 42.1, 16.8),
+                                       (-33.5, 25.4, 8.3), (37.5, 15.8, 8.1), (37.3, -22.1, 2.5), (-15.5, -31.7, 7.4), (15.7, -31.7, 7.4),
+                                       (23.8, 2.8, 5.0)]] + [
+            light((-59.9, -54.6, 3.8), 18, 1.4), light((-60.1, -46.8, 3.8), 18, 1.4)],     # the foreman's candles
+        'fx': [{'kind': 'smoke', 'p': (39.6, -29.0, 14.8), 'color': '#8C8C8C'}],
         'collide_fn': quarry_collision,
     },
     # Mroczna Puszcza, the Cave Cliff (the Wolf Den's mouth, duskwood_den): a dark slate cliff curving round a rocky
@@ -6005,76 +5814,83 @@ def root_boxes(calls, least=0.9):
 
 PREPARED_MATS = dict(R13_MATS)
 # prepared: klify-nietoperzy
-KLIFY_LEGS = [(35.5, -24.0, 0.15), (37.2, 19.5, 9.0)], [(45.2, 20.5, 9.0), (45.2, -22.0, 18.0)], [(52.8, -23.0, 18.0),
-                                                                                                    (52.6, 21.0, 27.0)]
-# the landings and the lookout as rectangles (x, y, top) inside the art's outlines (klify-nietoperzy/build.py `ledge`)
-KLIFY_FLATS = [((33.4, 49.8), (19.0, 30.0), 9.0), ((41.0, 57.0), (-31.0, -21.6), 18.0), ((36.6, 57.6), (20.6, 35.6), 27.0)]
-
-
 def klify_collision(objs, spec):
-    """The cliffs' own rock (mesh_solids: the spires, the walls, the gate's arch and the window from their undersides,
-    the shelves with their stalactites over a passer-by) and the bowl's rising floor; the ledge up the east side as
-    three wedges, its two landings and the lookout, a slab over the first landing with its solid back; the rim's stones
-    left out (stepped over), the trees by the way as trunks, the scree's boulders and the witch's stone fitted."""
-    walk = path_height([(3.5, leg) for leg in KLIFY_LEGS])
-
-    def flat(x, y):
-        return [z for (x0, x1), (y0, y1), z in KLIFY_FLATS if x0 - 0.5 < x < x1 + 0.5 and y0 - 0.5 < y < y1 + 0.5]
+    """v02: the bedded rock as it stands (mesh_solids: the towers, the gate's arch and the window from their undersides,
+    the great roost open to its back wall; the earth is the terrain: `relief`); the ledge up the east side as three
+    wedges, its two landings and the lookout, a slab over the first landing with its solid back; the witch's shelf and
+    the five steps to it, her cauldron, stump, table, bed and posts; the fangs, the broken stalagmites and fallen
+    stalactites, the scree's boulders. The rim's stones, bats, bones, mushrooms and guano have none."""
+    ns = art_namespace('klify-nietoperzy/build.py')
+    legs, perch, pz = ns['LEGS'], ns['PERCH'], ns['PERCH_Z']
+    walk = path_height([(3.5, leg) for leg in legs])
+    flats = [((33.4, 49.8), (19.0, 30.0), 9.0), ((41.0, 57.0), (-31.0, -21.6), 18.0), ((36.6, 56.4), (20.6, 35.6), 27.0)]
+    shelf = [((-44.5, -30.0), (-4.5, 8.0), pz), ((-44.5, -34.0), (-8.0, 11.5), pz), ((-34.0, -31.5), (-6.5, 9.5), pz)]
 
     def walked(x, y):
-        z = flat(x, y)
+        z = [z for (x0, x1), (y0, y1), z in flats + shelf if x0 - 0.5 < x < x1 + 0.5 and y0 - 0.5 < y < y1 + 0.5]
+        z += [top for (cx, cy), (hx, hy), _, top in ns['STAIR'] if abs(x - cx) < hx and abs(y - cy) < hy]
         return min(z) if z else walk(x, y)
 
-    def keep(x, y):
-        return walked(x, y) is not None
-    rock = ['klify_iglice_', 'klify_brama', 'klify_okno', 'klify_nawisy', 'klify_polka']
-    near = path_height([(3.5, leg) for leg in KLIFY_LEGS], 2.0)
-    out = mesh_solids(objs, {'names': rock, 'keep_out': keep, 'solids': walked,
-                             'level': lambda x, y: near(x, y) and near(x, y) - 0.3 if x < 50 else None})
-    out += mesh_solids(objs, {'names': ['klify_niecka'], 'zmin': 0.45, 'tol': 0.45, 'climb': None})
-    for leg in KLIFY_LEGS:
-        a, b = leg
+    near = path_height([(3.5, leg) for leg in legs], 2.0)
+    out = mesh_solids(objs, {'names': ['klify_skaly_'], 'keep_out': lambda x, y: walked(x, y) is not None, 'solids': walked,
+                             'zmin': 1.6, 'level': lambda x, y: near(x, y) and near(x, y) - 0.3 if x < 50 else None})
+    for a, b in legs:
         out.append(ramp_between(a, b, 3.5, a[2], b[2], -1.0))
-    (x0, x1), (y0, y1), z = KLIFY_FLATS[0]
-    out.append(box((x0, x1), (y0, y1), (-1.0, z)))
-    (x0, x1), (y0, y1), z = KLIFY_FLATS[1]
-    out.append(box((x0, x1), (y0, y1), (-1.0, z)))
-    (x0, x1), (y0, y1), z = KLIFY_FLATS[2]
+    for (x0, x1), (y0, y1), z in flats[:2] + shelf:
+        out.append(box((x0, x1), (y0, y1), (-1.0, z)))
+    (x0, x1), (y0, y1), z = flats[2]
     out.append(box((x0, x1), (y0, y1), (21.6, z)))
     out.append(box((50.0, x1), (y0, y1), (-1.0, 21.6)))
-    out.append(box((38.0, 50.0), (y1, 42.0), (-1.0, z - 0.1)))  # the crack behind the lookout: no way out of it
-    for x, y, r, z0, h in ((-21.0, -57.0, 1.0, -1.0, 9.0), (55.0, 31.5, 0.9, 26.0, 9.0)):
-        out.append(cyl((x, y), r, (z0, z0 + h)))
-    # slots in the rock behind the ledge and over the walls, found by tools/world_audit: too deep to jump out of
-    out += [box((42.0, 45.0), (42.0, 48.0), (-1.0, 16.0)), box((56.3, 60.0), (12.0, 18.0), (-1.0, 21.6)),
-            box((58.0, 60.0), (26.0, 33.0), (-1.0, 21.6)), box((9.0, 12.0), (42.0, 45.0), (-1.0, 15.5))]
+    out.append(box((56.8, 59.6), (20.0, 35.6), (-1.0, 27.5)))
+    out.append(box((59.0, 64.5), (20.5, 27.0), (-1.0, 25.5)))  # a slot behind the lookout, too deep to jump out of (tools/world_audit)
+    for (cx, cy), (hx, hy), rot, top in ns['STAIR']:
+        out.append(rotated_box(cx, cy, hx, hy, (-1.0, top), round(math.degrees(rot), 1)))
+    out += [cyl(ns['CAULDRON'], 1.7, (pz, pz + 3.1)), cyl((-38.0, -2.4), 0.9, (pz, pz + 1.4)), cyl((-32.0, 2.4), 0.4, (pz, pz + 8.5)),
+            cyl(ns['POLE'], 0.5, (pz - 1.0, pz + 14.0)),
+            cyl((-32.4, 10.2), 0.4, (pz, pz + 8.5)), rotated_box(-41.6, 1.4, 2.5, 1.0, (pz, pz + 1.9), 83.1),
+            rotated_box(-38.6, 8.0, 2.7, 1.4, (pz, pz + 0.6), 11.5), cyl((-26.6, -23.6), 0.4, (-1.0, 6.0))]
+    for (x, y), (tx, ty), h, r in ns['FANGS']:
+        out.append(cyl((x, y), round(r * 1.3, 2), (-1.0, 3.0)))
+        out.append(cyl((round(x + (tx - x) * 0.3, 2), round(y + (ty - y) * 0.3, 2)), round(r * 0.85, 2), (3.0, round(h * 0.6, 1))))
+    for x, y, r, h in ns['STUMPS']:
+        out.append(cyl((x, y), round(r * 1.2, 2), (-1.0, round(ns['gz'](x, y) + h, 1))))
+    for x, y, L, r, yaw, _ in ns['FALLEN']:
+        c, s_ = math.cos(yaw), math.sin(yaw)
+        for t0, t1 in ((0.0, 0.42), (0.42, 0.78)):
+            u, half, q = (t0 + t1 - 1) / 2 * L, (t1 - t0) / 2 * L, r * (1 - 0.82 * t0)
+            out.append(rotated_box(round(x + c * u, 2), round(y + s_ * u, 2), round(half, 2), round(q * 0.85, 2),
+                                   (-1.0, round(ns['gz'](x, y) + q * 1.5, 1)), round(math.degrees(yaw), 1)))
+    for x, y, h, _, r in ns['TREES'][:2]:
+        z = -1.0 if y < 0 else 26.0
+        out.append(cyl((x, y), r, (z, z + 9.0)))
     return out
 
 
 PREPARED['world_bat_cliffs_01'] = {
-    # Mroczna Puszcza, Klify Nietoperzy (duskwood_bloodcliffs, 40-45): a ring of ragged rust-red and slate spires (17-72)
-    # round a wide flat bowl on the Blood Cliffs' plateau, a natural arch over the way in and a high window between the
-    # two tallest, 143 roosts in the walls, the switchback ledge up the east side to a lookout 27 over the bowl. The
-    # origin is the bowl's middle at its floor; the red is rust, nothing runs down the rock but pale guano.
-    'art': 'klify-nietoperzy/v01.glb', 'source': 'swiat.klify-nietoperzy v01', 'prefix': 'klify',
+    # Mroczna Puszcza, Klify Nietoperzy (duskwood_bloodcliffs, 38-45), v02: towers of tilted, jointed rust-red beds with
+    # slate seams (17-73) round a bowl, a natural arch over the way in, a trail to the great roost at the back (a cave with
+    # bats in clusters), the Elite's place before it between two stone fangs, the marsh witch's shelf in the west, the
+    # switchback ledge up the east side to a lookout 27 over the bowl. The origin is the bowl's middle at its floor; the
+    # red is rust, nothing runs down the rock but pale guano.
+    'art': 'klify-nietoperzy/v02.glb', 'source': 'swiat.klify-nietoperzy v02', 'prefix': 'klify',
     'drop': ['world_bat_cliffs_01__ref'],
-    'mats': dict(PREPARED_MATS, chlod='Neon', dziupla='SmoothPlastic', gardziel='SmoothPlastic', polka='Slate',
-                 rdza='Slate', rdza2='Slate', rdza3='Slate', rdza_c='Slate', lupek2='Slate', lupek3='Slate',
-                 grzyb='Neon', grzyb2='Neon', trzon='SmoothPlastic', guano='SmoothPlastic', guano2='SmoothPlastic',
-                 ziemia3='Ground', nietoperz='SmoothPlastic', skrzydlo='SmoothPlastic', glina='SmoothPlastic',
-                 glina2='SmoothPlastic', ziolo='Grass'),
-    'transparent': {'klify_mgla': 0.85, 'klify_chlod': 0.3},
-    'shadowless': ['klify_mgla', 'klify_guano', 'klify_guano2', 'klify_chlod', 'klify_grzyb', 'klify_grzyb2',
-                   'klify_ogien'],
-    'lights': [lamp(p, 12, 1.0) for p in [(31.0, -25.5, 1.7), (41.2, 27.5, 10.5), (55.0, -28.6, 19.6),
-                                          (38.4, 31.0, 28.6)]] + [
-        light(p, 10, 0.7, '#8033FF', lamp=False) for p in [(-41.4, 4.3, 5.4), (-26.8, 35.5, 6.0), (1.8, 38.0, 6.8),
-                                                           (19.8, 36.4, 6.2), (-20.3, -38.4, 6.6), (21.0, -40.4, 7.9),
-                                                           (-25.1, 18.9, 5.0)]],
-    'clusters': [
-        {'names': ['klify_piarg'], 'gap': 0.0, 'min': 2.2, 'minh': 1.2, 'z0': -0.5, 'low': 1.0},
-        {'names': ['klify_zakatek'], 'gap': 0.2, 'split': 0.6, 'min': 1.6, 'minh': 0.6},
-    ],
+    'mats': dict(PREPARED_MATS, gardziel='Slate', polka='Slate', rdza='Slate', rdza2='Slate', rdza3='Slate', rdza_c='Slate',
+                 lupek='Slate', lupek2='Slate', grzyb='Neon', grzyb2='Neon', trzon='SmoothPlastic', guano='SmoothPlastic',
+                 guano2='SmoothPlastic', guano3='Ground', ziemia4='Ground', opar='Neon', tarcza='Wood', tarcza2='Wood', stal='Metal', ziemia2='Ground', ziemia3='Ground', sciezka='Ground', sciezka2='Ground', woda='Glass',
+                 nietoperz='SmoothPlastic', skrzydlo='SmoothPlastic', oko='Neon', glina='SmoothPlastic', glina2='SmoothPlastic',
+                 ziolo='Grass', ziolo2='Grass', wywar='Neon', skora='Fabric', skora2='Fabric', plotno='Fabric',
+                 drewno='Wood', drewno2='Wood', wegiel='Wood', kosc2='SmoothPlastic', swieca='SmoothPlastic'),
+    'transparent': {'klify_woda': 0.15, 'klify_oko': 0.35, 'klify_opar': 0.65},
+    'shadowless': ['klify_guano', 'klify_guano2', 'klify_guano3', 'klify_opar', 'klify_grzyb', 'klify_grzyb2', 'klify_ogien', 'klify_oko', 'klify_wywar', 'klify_woda',
+                   'klify_sciezka', 'klify_sciezka2'],
+    'relief': {'names': ['klify_niecka'], 'step': 2.5, 'least': 0.05, 'down': 0.4},
+    'lights': [lamp(p, 14, 1.2) for p in [(33.9, 28.0, 10.5), (55.0, -28.0, 19.6), (38.8, 33.6, 28.6), (31.2, -29.6, 1.8),
+                                          (-24.8, -24.2, 5.3)]] + [
+        light((-39.6, 1.6, 10.0), 24, 2.2, '#FFA35C', lamp=False), light((-30.8, -4.8, 11.0), 30, 3.4, '#78F050', lamp=False),
+        light((-29.0, -1.2, 21.8), 22, 2.0, '#78F050', lamp=False),
+        light((5.0, 45.0, 9.0), 34, 2.2, '#8C96F0', lamp=False), light((5.0, 32.0, 6.0), 22, 1.0, '#A6B0FF', lamp=False)] + [
+        light(p, 10, 0.7, '#8033FF', lamp=False) for p in [(-18.7, 35.8, 3.1), (-36.8, 27.3, 3.1), (28.8, 36.3, 3.1), (-21.7, -36.6, 3.1)]],
+    'clusters': [{'names': ['klify_piarg'], 'gap': 0.0, 'min': 2.2, 'minh': 1.2, 'z0': -0.5, 'low': 1.0}],
     'collide_fn': klify_collision,
 }
 # (end klify-nietoperzy)

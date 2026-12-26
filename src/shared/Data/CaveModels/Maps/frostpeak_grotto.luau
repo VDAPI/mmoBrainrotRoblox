@@ -31,7 +31,9 @@ return {
 		atmosphere = { density = 0.22, haze = 0.3, glare = 0, color = "#14304A", decay = "#0B1826" },
 	},
 	terrainColors = { Glacier = "#2D5173", Ice = "#1F6780", Snow = "#6C84A2", Slate = "#3C4B69", Salt = "#6B7F94" },
-	paints = {},
+	paints = {
+		{ glow_m = { color = "#2C7C94", m = "Ice" } } :: any,
+	},
 	posts = {},
 	place = {
 		{
@@ -288,6 +290,7 @@ return {
 			p = { 111.53, 4.15, -13.2 },
 			rot = 88.5,
 			s = { 1.05, 1.05, 1.05 },
+			paint = 1,
 			lights = { { p = { 6, -12, 9 }, color = "#FFA24A", range = 40, brightness = 2.6 } },
 		} :: any,
 		{ model = "cave_grotto_tracks_01", p = { 129, 4.03, -14 }, rot = 82, s = { 0.6, 0.6, 0.6 }, fine = true } :: any,

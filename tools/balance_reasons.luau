@@ -387,6 +387,7 @@ local M = {
 		["Data/LookTilesK"] = "generowane", -- 2026-12-23: where each creator thumbnail lies on the picture sheets
 		["Data/ClassLooks"] = "wygląd", -- S132: class looks, creator choices, catalog hooks (DESIGN-17 §9a)
 		["Data/StarterOutfits"] = "wygląd", -- the free starting outfits
+		["Data/RewardOutfits"] = "wygląd", -- 2026-12-26: the outfits won in the game, cut from the shop ones
 		["Data/ClassIntro"] = "wygląd", -- start-R02 kreator: creator class scene (bars for new players, backdrop, look)
 		["Data/NamePools"] = "teksty", -- start-R02 kreator: syllables of the creator's rolled names
 		["Data/LayeredLooks"] = "wygląd", -- 2026-12-07/11: layered class looks (cage-fitted layers) over the base kits
@@ -14212,6 +14213,10 @@ do
 		add(`Monsters:byId.{id}.*`, kinds)
 		add(`LootTables:byId.{id}.*`, kinds)
 	end
+	local king =
+		"2026-12-26: the Rabbits' Glade gets the rabbits' king for its Elite instead of a wolf (a manor stands there): the wolf's HP, a softer blow, level 5 instead of 6, peaceful; a rabbit gives an Elite's drops"
+	add("Monsters:byId.rabbit.*", king)
+	add("LootTables:byId.rabbit.*", king)
 	local stag =
 		"new kind of the larger Duskwood (docs/zespol/swiat/UKLAD-POTWOROW.md): a charging undead stag beside the werewolves and the bears, its HP and pace, the wraith's part"
 	add("Monsters:byId.spectralStag.*", stag)

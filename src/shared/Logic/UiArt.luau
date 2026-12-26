@@ -433,6 +433,19 @@ function UiArt.remade(id: string): string
 	return UiArt.cosmetic(`{id}_b`)
 end
 
+-- K02 (2026-12-26): new outfits have no old picture: until their sheet is uploaded their tile shows the picture of the
+-- closest outfit there is (the pair's other half, else one of the same class).
+UiArt.STAND_IN = table.freeze({
+	outfit_b_zelazna_pani = "outfit_b_zelazny_lord",
+	outfit_b_tarczowniczka = "outfit_b_najemnik_polnocy",
+	outfit_b_wiedzma_ksiezyca = "outfit_lc_wizard_star_b",
+	outfit_b_strazniczka_plomienia = "outfit_b_kaplan_switu",
+	outfit_b_lowczyni_jelenia = "outfit_b_straznik_lasu",
+	outfit_b_mieszczka = "outfit_b_mieszczanin",
+	outfit_b_dama_dworu = "outfit_b_szlachcic",
+	outfit_b_pani_nocy = "outfit_lc_nightlord_black_b",
+} :: { [string]: string })
+
 -- R16-R21: the cosmetics whose effect or model was remade and whose old picture is already in an uploaded sheet.
 UiArt.REDRAWN = table.freeze({
 	"levelup_embers",

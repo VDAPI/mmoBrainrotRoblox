@@ -211,7 +211,8 @@ function BodyB.womanKit(outfit: string): Instance?
 end
 
 -- Whether a B outfit can be worn: the body, its kit and every layer in the place (a missing layer would leave the
--- body bare there), and body B allowed (Data/BodyLooks.BODY_B).
+-- body bare there), and body B allowed (Data/BodyLooks.BODY_B). A reward outfit (Data/RewardOutfits) also needs its
+-- ornament and its colour map: without the map it would be the shop outfit it is cut from.
 function BodyB.ready(outfit: string?): boolean
 	if outfit == nil or BodyLooks.BODY_B == "off" then
 		return false
@@ -225,7 +226,15 @@ function BodyB.ready(outfit: string?): boolean
 			return false
 		end
 	end
-	return true
+	return def.ornament == nil or (BodyB.ornamentKit(outfit) ~= nil and BodyB.dyeMap(outfit) ~= nil)
+end
+
+-- The kit of a reward outfit's own piece (Data/OutfitsB `ornament`), the same for a man and a woman; nil until it is in the
+-- place, and for an outfit without one.
+function BodyB.ornamentKit(outfit: string): Instance?
+	local def = OutfitsB.outfits[outfit]
+	local f = folder()
+	return if def and def.ornament and f then f:FindFirstChild(def.ornament.kit) else nil
 end
 
 -- The dye map of a body B outfit (Data/OutfitDyes): the SurfaceAppearance Assets.BodyB.dye_<outfit>, nil until it is in

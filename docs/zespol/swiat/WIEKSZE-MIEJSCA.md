@@ -103,7 +103,7 @@ Koła zmierzone środkiem ciała, największe / drugie; „elita” to zmierzone
 | `rabbit_glade` | 1,2 | 25,3 / 16,0 | 30,4 / 18,4 | Elita (Wilk) między ogrodem a wzgórzem, 18,4 |
 | `toad_mire` | 1,15 | 24,4 / 17,0 | 27,5 / 19,4 | Elita II, `meadows_snarecamp`, na łące obok wejścia, 19,4 |
 | `wolf_den` | 1,5 | 27,5 / 17,5 | 42,1 / 25,5 | Elita (Wilk) pod Skałą Wycia, 28,9 |
-| `old_quarry` | 1 | 22,0 / 21,0 | bez zmian | Elita (Kobold Górnik) z lewej od wjazdu, 22,0 |
+| `old_quarry` | 1 | 22,0 / 21,0 | 24,2 / 23,2 (v03) | Elita (Kobold Górnik) na dworze sztygara z lewej od wjazdu (model v03), 23,2 |
 | `bear_ravine` | 1 | 25,0 / 22,8 | bez zmian | Elita (Niedźwiedź Brunatny) przy potoku, 19,8 |
 
 Kamieniołom nie urósł, bo jego dół w terenie (`Data/Terrain/meadows` `quarry`, obrzeże, zbocze, rampa, tunele koboldów) jest
@@ -164,7 +164,9 @@ zaspa wchodzi w dziurę (`holes`), podziel dziurę: dziury są cięte po padach.
 | `crab_cove` | 1,46 bez zmian | 33,4 (elita na łasze) / 18,1 (plac) | 6 → 16 | 27 → 27 |
 | `whisper_circle` | 1 → 1,5 | 12,8 → 18,0; w samym kręgu ok. 30 od środka do kamieni | 26 → 38 | – |
 
-- Grobowce: zaspa po zachodniej stronie końca alei (mur, cokół złamanego strażnika, niski gruz) i niska po wschodniej.
+- Grobowce od v02 modelu (2026-12-26): droga na poziomie ziemi, bez dziury i bez zaspy na alei; plac 23,7, Elita 24,8, wejście
+  30, plac do Elity 36.
+- Grobowce v01: zaspa po zachodniej stronie końca alei (mur, cokół złamanego strażnika, niski gruz) i niska po wschodniej.
   Aleja między posągami nadal wymaga skoku, wejściem jest zaspa.
 - Zatoka: od v02 modelu bez wydmy: pień leży pod ścianą, kopiec muszli przy drugiej, wejście nadal ma 16.
 - Krąg: między ołtarzem a bramą mieści się wolne koło 14, bo ołtarz stoi pośrodku. Koło 18 w tym miejscu wymagałoby

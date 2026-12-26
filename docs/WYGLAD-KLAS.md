@@ -67,32 +67,6 @@ miejscem; wypełnione elementy narzędzie drukuje w drugiej tabeli. Twarze i fry
 | Szata Kapłana | Stuła | second | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/ClassLooks.luau` | `classes.Cleric.outfit.garments[5].catalog` |
 | Szata Kapłana | koszula (Classic Shirt) | — | — | `src/shared/Data/ClassLooks.luau` | `classes.Cleric.outfit.shirt` |
 | Szata Kapłana | spodnie (Classic Pants) | — | — | `src/shared/Data/ClassLooks.luau` | `classes.Cleric.outfit.pants` |
-| Straż Bram (Wojownik) | Napierśnik | metal | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_vanguard.outfit.garments[1].catalog` |
-| Straż Bram (Wojownik) | Płytowe naramienniki | metal | Shoulder, Neck | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_vanguard.outfit.garments[2].catalog` |
-| Straż Bram (Wojownik) | Rękawice płytowe | metal | — | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_vanguard.outfit.garments[3].catalog` |
-| Straż Bram (Wojownik) | Nagolenniki | metal | Pants, Shorts, DressSkirt | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_vanguard.outfit.garments[4].catalog` |
-| Straż Bram (Wojownik) | Pas | leather | Waist | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_vanguard.outfit.garments[5].catalog` |
-| Straż Bram (Wojownik) | Amulet | trim | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_vanguard.outfit.garments[6].catalog` |
-| Straż Bram (Wojownik) | Peleryna | second | Back | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_vanguard.outfit.garments[7].catalog` |
-| Straż Bram (Wojownik) | koszula (Classic Shirt) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_vanguard.outfit.shirt` |
-| Straż Bram (Wojownik) | spodnie (Classic Pants) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_vanguard.outfit.pants` |
-| Czarne Żelazo (Wojownik) | Napierśnik | metal | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_blackiron.outfit.garments[1].catalog` |
-| Czarne Żelazo (Wojownik) | Płytowe naramienniki | metal | Shoulder, Neck | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_blackiron.outfit.garments[2].catalog` |
-| Czarne Żelazo (Wojownik) | Rękawice płytowe | metal | — | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_blackiron.outfit.garments[3].catalog` |
-| Czarne Żelazo (Wojownik) | Nagolenniki | metal | Pants, Shorts, DressSkirt | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_blackiron.outfit.garments[4].catalog` |
-| Czarne Żelazo (Wojownik) | Pas | leather | Waist | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_blackiron.outfit.garments[5].catalog` |
-| Czarne Żelazo (Wojownik) | Peleryna | trim | Back | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_blackiron.outfit.garments[6].catalog` |
-| Czarne Żelazo (Wojownik) | koszula (Classic Shirt) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_blackiron.outfit.shirt` |
-| Czarne Żelazo (Wojownik) | spodnie (Classic Pants) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_blackiron.outfit.pants` |
-| Szkarłatna Gwardia (Wojownik) | Napierśnik | metal | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_crimson.outfit.garments[1].catalog` |
-| Szkarłatna Gwardia (Wojownik) | Płytowe naramienniki | metal | Shoulder, Neck | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_crimson.outfit.garments[2].catalog` |
-| Szkarłatna Gwardia (Wojownik) | Rękawice płytowe | metal | — | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_crimson.outfit.garments[3].catalog` |
-| Szkarłatna Gwardia (Wojownik) | Nagolenniki | metal | Pants, Shorts, DressSkirt | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_crimson.outfit.garments[4].catalog` |
-| Szkarłatna Gwardia (Wojownik) | Tabard | trim | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_crimson.outfit.garments[5].catalog` |
-| Szkarłatna Gwardia (Wojownik) | Peleryna | trim | Back | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_crimson.outfit.garments[6].catalog` |
-| Szkarłatna Gwardia (Wojownik) | Hełm z grzebieniem | metal | Hat | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_crimson.outfit.garments[7].catalog` |
-| Szkarłatna Gwardia (Wojownik) | koszula (Classic Shirt) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_crimson.outfit.shirt` |
-| Szkarłatna Gwardia (Wojownik) | spodnie (Classic Pants) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_crimson.outfit.pants` |
 | Strażnik Boru (Wojownik) | Kolczuga | metal | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_duskwood.outfit.garments[1].catalog` |
 | Strażnik Boru (Wojownik) | Tabard | trim | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_duskwood.outfit.garments[2].catalog` |
 | Strażnik Boru (Wojownik) | Futrzany kołnierz | leather | Shoulder, Neck | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_duskwood.outfit.garments[3].catalog` |
@@ -109,19 +83,6 @@ miejscem; wypełnione elementy narzędzie drukuje w drugiej tabeli. Twarze i fry
 | Zahartowany w Popiele (Wojownik) | Peleryna | second | Back | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_ashen.outfit.garments[6].catalog` |
 | Zahartowany w Popiele (Wojownik) | koszula (Classic Shirt) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_ashen.outfit.shirt` |
 | Zahartowany w Popiele (Wojownik) | spodnie (Classic Pants) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_warrior_ashen.outfit.pants` |
-| Pielgrzym (Kapłan) | Szata do ziemi | main | Pants, Shorts, DressSkirt | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_pilgrim.outfit.garments[1].catalog` |
-| Pielgrzym (Kapłan) | Kaptur | main | Hat | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_pilgrim.outfit.garments[2].catalog` |
-| Pielgrzym (Kapłan) | Szarfa | trim | Waist | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_pilgrim.outfit.garments[3].catalog` |
-| Pielgrzym (Kapłan) | Święty symbol | second | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_pilgrim.outfit.garments[4].catalog` |
-| Pielgrzym (Kapłan) | koszula (Classic Shirt) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_pilgrim.outfit.shirt` |
-| Pielgrzym (Kapłan) | spodnie (Classic Pants) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_pilgrim.outfit.pants` |
-| Brzask (Kapłan) | Szata do ziemi | main | Pants, Shorts, DressSkirt | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_dawn.outfit.garments[1].catalog` |
-| Brzask (Kapłan) | Święty symbol | second | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_dawn.outfit.garments[2].catalog` |
-| Brzask (Kapłan) | Stuła | second | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_dawn.outfit.garments[3].catalog` |
-| Brzask (Kapłan) | Szarfa | trim | Waist | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_dawn.outfit.garments[4].catalog` |
-| Brzask (Kapłan) | Narzutka na ramiona | trim | Shoulder, Neck | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_dawn.outfit.garments[5].catalog` |
-| Brzask (Kapłan) | koszula (Classic Shirt) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_dawn.outfit.shirt` |
-| Brzask (Kapłan) | spodnie (Classic Pants) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_dawn.outfit.pants` |
 | Inkwizytor (Kapłan) | Szata do ziemi | main | Pants, Shorts, DressSkirt | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_inquisitor.outfit.garments[1].catalog` |
 | Inkwizytor (Kapłan) | Kaptur | main | Hat | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_inquisitor.outfit.garments[2].catalog` |
 | Inkwizytor (Kapłan) | Święty symbol | second | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_inquisitor.outfit.garments[3].catalog` |
@@ -141,14 +102,6 @@ miejscem; wypełnione elementy narzędzie drukuje w drugiej tabeli. Twarze i fry
 | Popielny Kapłan (Kapłan) | Żarzące się szwy | trim | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_ashen.outfit.garments[4].catalog` |
 | Popielny Kapłan (Kapłan) | koszula (Classic Shirt) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_ashen.outfit.shirt` |
 | Popielny Kapłan (Kapłan) | spodnie (Classic Pants) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_cleric_ashen.outfit.pants` |
-| Tropiciel (Łowca) | Skórzany kaftan | leather | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_tracker.outfit.garments[1].catalog` |
-| Tropiciel (Łowca) | Kaptur | main | Hat | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_tracker.outfit.garments[2].catalog` |
-| Tropiciel (Łowca) | Peleryna | main | Back | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_tracker.outfit.garments[3].catalog` |
-| Tropiciel (Łowca) | Kołczan na plecach | leather | Back | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_tracker.outfit.garments[4].catalog` |
-| Tropiciel (Łowca) | Pas | leather | Waist | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_tracker.outfit.garments[5].catalog` |
-| Tropiciel (Łowca) | Buty | leather | LeftShoe + RightShoe | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_tracker.outfit.garments[6].catalog` |
-| Tropiciel (Łowca) | koszula (Classic Shirt) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_tracker.outfit.shirt` |
-| Tropiciel (Łowca) | spodnie (Classic Pants) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_tracker.outfit.pants` |
 | Wilcza Skóra (Łowca) | Skórzany kaftan | leather | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_wolfpelt.outfit.garments[1].catalog` |
 | Wilcza Skóra (Łowca) | Kaptur | main | Hat | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_wolfpelt.outfit.garments[2].catalog` |
 | Wilcza Skóra (Łowca) | Futrzana narzutka | main | Shoulder, Neck | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_wolfpelt.outfit.garments[3].catalog` |
@@ -157,14 +110,6 @@ miejscem; wypełnione elementy narzędzie drukuje w drugiej tabeli. Twarze i fry
 | Wilcza Skóra (Łowca) | Buty | leather | LeftShoe + RightShoe | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_wolfpelt.outfit.garments[6].catalog` |
 | Wilcza Skóra (Łowca) | koszula (Classic Shirt) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_wolfpelt.outfit.shirt` |
 | Wilcza Skóra (Łowca) | spodnie (Classic Pants) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_wolfpelt.outfit.pants` |
-| Nocny Łowca (Łowca) | Skórzany kaftan | leather | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_nightstalker.outfit.garments[1].catalog` |
-| Nocny Łowca (Łowca) | Kaptur | main | Hat | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_nightstalker.outfit.garments[2].catalog` |
-| Nocny Łowca (Łowca) | Maska | second | Face | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_nightstalker.outfit.garments[3].catalog` |
-| Nocny Łowca (Łowca) | Kołczan na plecach | leather | Back | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_nightstalker.outfit.garments[4].catalog` |
-| Nocny Łowca (Łowca) | Karwasze | leather | — | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_nightstalker.outfit.garments[5].catalog` |
-| Nocny Łowca (Łowca) | Buty | leather | LeftShoe + RightShoe | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_nightstalker.outfit.garments[6].catalog` |
-| Nocny Łowca (Łowca) | koszula (Classic Shirt) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_nightstalker.outfit.shirt` |
-| Nocny Łowca (Łowca) | spodnie (Classic Pants) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_nightstalker.outfit.pants` |
 | Leśny Strzelec (Łowca) | Skórzany kaftan | leather | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_duskwood.outfit.garments[1].catalog` |
 | Leśny Strzelec (Łowca) | Kaptur | main | Hat | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_duskwood.outfit.garments[2].catalog` |
 | Leśny Strzelec (Łowca) | Wianek | trim | Hat | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_duskwood.outfit.garments[3].catalog` |
@@ -181,27 +126,6 @@ miejscem; wypełnione elementy narzędzie drukuje w drugiej tabeli. Twarze i fry
 | Łowca Salamander (Łowca) | Buty | leather | LeftShoe + RightShoe | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_ashen.outfit.garments[6].catalog` |
 | Łowca Salamander (Łowca) | koszula (Classic Shirt) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_ashen.outfit.shirt` |
 | Łowca Salamander (Łowca) | spodnie (Classic Pants) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_hunter_ashen.outfit.pants` |
-| Uczony (Mag) | Szata do ziemi | main | Pants, Shorts, DressSkirt | `src/shared/Data/Cosmetics.luau` | `outfit_mage_scholar.outfit.garments[1].catalog` |
-| Uczony (Mag) | Pas z księgą | leather | Waist | `src/shared/Data/Cosmetics.luau` | `outfit_mage_scholar.outfit.garments[2].catalog` |
-| Uczony (Mag) | Okulary | metal | Face | `src/shared/Data/Cosmetics.luau` | `outfit_mage_scholar.outfit.garments[3].catalog` |
-| Uczony (Mag) | Szarfa | trim | Waist | `src/shared/Data/Cosmetics.luau` | `outfit_mage_scholar.outfit.garments[4].catalog` |
-| Uczony (Mag) | Narzutka na ramiona | second | Shoulder, Neck | `src/shared/Data/Cosmetics.luau` | `outfit_mage_scholar.outfit.garments[5].catalog` |
-| Uczony (Mag) | koszula (Classic Shirt) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_mage_scholar.outfit.shirt` |
-| Uczony (Mag) | spodnie (Classic Pants) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_mage_scholar.outfit.pants` |
-| Żar (Mag) | Szata do ziemi | main | Pants, Shorts, DressSkirt | `src/shared/Data/Cosmetics.luau` | `outfit_mage_ember.outfit.garments[1].catalog` |
-| Żar (Mag) | Wysoki kołnierz | trim | Shoulder, Neck | `src/shared/Data/Cosmetics.luau` | `outfit_mage_ember.outfit.garments[2].catalog` |
-| Żar (Mag) | Żarzące się szwy | trim | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_mage_ember.outfit.garments[3].catalog` |
-| Żar (Mag) | Szarfa | trim | Waist | `src/shared/Data/Cosmetics.luau` | `outfit_mage_ember.outfit.garments[4].catalog` |
-| Żar (Mag) | Pas z księgą | leather | Waist | `src/shared/Data/Cosmetics.luau` | `outfit_mage_ember.outfit.garments[5].catalog` |
-| Żar (Mag) | koszula (Classic Shirt) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_mage_ember.outfit.shirt` |
-| Żar (Mag) | spodnie (Classic Pants) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_mage_ember.outfit.pants` |
-| Szronowa Tkanina (Mag) | Szata do ziemi | main | Pants, Shorts, DressSkirt | `src/shared/Data/Cosmetics.luau` | `outfit_mage_frostweave.outfit.garments[1].catalog` |
-| Szronowa Tkanina (Mag) | Wysoki kołnierz | main | Shoulder, Neck | `src/shared/Data/Cosmetics.luau` | `outfit_mage_frostweave.outfit.garments[2].catalog` |
-| Szronowa Tkanina (Mag) | Kryształy szronu | trim | Shoulder, Neck | `src/shared/Data/Cosmetics.luau` | `outfit_mage_frostweave.outfit.garments[3].catalog` |
-| Szronowa Tkanina (Mag) | Szarfa | second | Waist | `src/shared/Data/Cosmetics.luau` | `outfit_mage_frostweave.outfit.garments[4].catalog` |
-| Szronowa Tkanina (Mag) | Pas z księgą | leather | Waist | `src/shared/Data/Cosmetics.luau` | `outfit_mage_frostweave.outfit.garments[5].catalog` |
-| Szronowa Tkanina (Mag) | koszula (Classic Shirt) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_mage_frostweave.outfit.shirt` |
-| Szronowa Tkanina (Mag) | spodnie (Classic Pants) | — | — | `src/shared/Data/Cosmetics.luau` | `outfit_mage_frostweave.outfit.pants` |
 | Wiedźmi Strój Boru (Mag) | Szata do ziemi | main | Pants, Shorts, DressSkirt | `src/shared/Data/Cosmetics.luau` | `outfit_mage_duskwood.outfit.garments[1].catalog` |
 | Wiedźmi Strój Boru (Mag) | Kaptur | main | Hat | `src/shared/Data/Cosmetics.luau` | `outfit_mage_duskwood.outfit.garments[2].catalog` |
 | Wiedźmi Strój Boru (Mag) | Amulet | trim | Jacket, Sweater, Shirt, TShirt, Front | `src/shared/Data/Cosmetics.luau` | `outfit_mage_duskwood.outfit.garments[3].catalog` |

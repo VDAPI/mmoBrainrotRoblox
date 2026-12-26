@@ -634,6 +634,9 @@ end
 local PORTAL_MODEL = "common_portal_01"
 local PORTAL_MODEL_WILD = "common_portal_02"
 local PORTAL_TURN = 0
+-- 2026-12-26 (Kurhan in Play): the shrine's square base plate lay on a cave's floor as a white sheet; it stands this
+-- much lower (studs; the field and the label follow it, fitModel)
+local PORTAL_SINK = { [PORTAL_MODEL_WILD] = 0.5 }
 -- 2026-12-08: the Blender signpost (tools/kit/build_props.py): a board between two posts under a small roof, the same
 -- from both sides, 8.46 studs tall as built; the names stay on the unseen board in its middle
 local SIGN_MODEL = "common_signpost_01"
@@ -897,7 +900,9 @@ function Prefabs.portal(
 		local painted = template:Clone()
 		painted.Name = "PortalModel"
 		painted:ScaleTo(arch.height / height)
-		painted:PivotTo(base * CFrame.Angles(0, math.rad(PORTAL_TURN), 0))
+		painted:PivotTo(
+			base * CFrame.new(0, -(PORTAL_SINK[modelId] or 0), 0) * CFrame.Angles(0, math.rad(PORTAL_TURN), 0)
+		)
 		painted.Parent = model
 		local top, sides = fitModel(painted, base, field, modelId)
 		if top then

@@ -3,7 +3,7 @@
 -- Data/PetBonuses). Bought with Dragon Shards in the wardrobe and
 -- owned by the account. Visuals are placeholders built from parts/particles (Util/CosmeticLook); real
 -- models can replace them later without touching this table's shape.
---   outfit  : body colours + accessory parts ("hood", "crown", "cape", "pauldrons", "horns", "halo", "mask")
+--   outfit  : body colours + accessory parts ("hood", "crown", "cape", "pauldrons", "mask")
 --   aura    : particles around the character
 --   light   : solid things floating round the character (wisps, a lantern), worn next to the aura (2026-12-22,
 --             Data/CosmeticLights)
@@ -35,6 +35,7 @@
 --              choice is worn through the look. Made below from the choice lists, `unlock` = { field, choice }.
 
 local ClassLooks = require("./ClassLooks")
+local RewardOutfits = require("./RewardOutfits")
 local StarterOutfits = require("./StarterOutfits")
 local Pace = require("../Util/Pace")
 
@@ -163,11 +164,9 @@ export type Def = {
 	class: string?, -- the class that may wear it (nil = every class)
 	outfit: ClassLooks.OutfitSpec?, -- the full look (nil: built from color / color2 / parts)
 	-- 2026-12-25, outfits only (set from the tables at the end): `body` = who it is cut for (nil: both), `pair` = the same
-	-- outfit for the other sex (owning one is owning both, Logic/CosmeticRules.ownsIn), `retiring` = an old block-body outfit
-	-- that will leave the game (data only: the shop still sells it)
+	-- outfit for the other sex (owning one is owning both, Logic/CosmeticRules.ownsIn)
 	body: Sex?,
 	pair: string?,
-	retiring: boolean?,
 	-- owner 2026-12-07: kind "look" only, the creator choice it unlocks (Logic/CharacterLook.FIELDS key, choice id)
 	unlock: { field: string, choice: string }?,
 }
@@ -183,28 +182,6 @@ local function add(id: string, kind: Kind, price: number, icon: string, color: s
 end
 
 -- Outfits
-add("outfit_ranger", "outfit", 300, "♤", "#3E5B33", { weekly = true, color2 = "#6B4E2E", parts = { "hood", "cape" } })
-add(
-	"outfit_paladin",
-	"outfit",
-	450,
-	"⬢",
-	"#D8D2C0",
-	{ weekly = true, color2 = "#C9A45C", parts = { "pauldrons", "cape" } }
-)
-add("outfit_shadow", "outfit", 450, "◐", "#1E1E26", { weekly = true, color2 = "#5A2A7A", parts = { "hood", "mask" } })
-add("outfit_royal", "outfit", 800, "❖", "#6B1F2A", { weekly = true, color2 = "#E8C25A", parts = { "crown", "cape" } })
-add(
-	"outfit_frost",
-	"outfit",
-	600,
-	"✽",
-	"#BFE3F2",
-	{ weekly = true, color2 = "#4A8FE7", parts = { "pauldrons", "crown" } }
-)
-add("outfit_ember", "outfit", 600, "▲", "#7A2A12", { weekly = true, color2 = "#FF8A2A", parts = { "horns", "cape" } })
-add("outfit_druid", "outfit", 350, "♧", "#5E7A3A", { weekly = true, color2 = "#A88A5A", parts = { "horns", "hood" } })
-add("outfit_saint", "outfit", 900, "☆", "#F4EFE0", { weekly = true, color2 = "#FFD86A", parts = { "halo", "cape" } })
 -- Auras
 add("aura_gold", "aura", 500, "✽", "#E3BE64", { color2 = "#FFF6D0", weekly = true })
 add("aura_frost", "aura", 500, "✽", "#6FD6FF", { color2 = "#FFFFFF", weekly = true })
@@ -304,11 +281,11 @@ add("mountskin_dapple", "mountskin", 350, "»", "#B8A27A", {
 	color2 = "#6E3226",
 	skin = { colors = { base = "#B8B4AC", accent = "#E4E0D6", detail = "#5A3E24" } },
 })
-add("mountskin_raven", "mountskin", 500, "»", "#24222A", {
+add("mountskin_raven", "mountskin", 500, "»", "#24221E", {
 	weekly = true,
 	color2 = "#C8CCD2",
 	skin = {
-		colors = { base = "#24222A", accent = "#1E1E24", detail = "#2E2A30", trim = "#C8CCD2" },
+		colors = { base = "#24221E", accent = "#1E1E24", detail = "#2E2A30", trim = "#C8CCD2" },
 		materials = { accent = "SmoothPlastic" },
 	},
 })
@@ -965,39 +942,22 @@ local ROBE_BODY: { [string]: string } = {
 
 -- Variant Blender kits per wardrobe outfit (tools/kits/<kit>.json); an outfit missing here wears its class's base kit.
 local OUTFIT_KITS: { [string]: string } = {
-	outfit_warrior_blackiron = "kit_warrior_dark",
 	outfit_warrior_ashen = "kit_warrior_dark",
 	outfit_warrior_duskwood = "kit_warrior_mail",
-	outfit_cleric_pilgrim = "kit_cleric_pilgrim",
 	outfit_cleric_duskwood = "kit_cleric_pilgrim",
 	outfit_cleric_inquisitor = "kit_cleric_templar",
 	outfit_cleric_ashen = "kit_cleric_templar",
 	outfit_hunter_wolfpelt = "kit_hunter_fur",
-	outfit_hunter_nightstalker = "kit_hunter_shadow",
 	outfit_hunter_ashen = "kit_hunter_shadow",
-	outfit_mage_scholar = "kit_mage_scholar",
 	outfit_mage_duskwood = "kit_mage_scholar",
-	outfit_mage_ember = "kit_mage_arcane",
-	outfit_mage_frostweave = "kit_mage_arcane",
 	outfit_mage_ashen = "kit_mage_arcane",
-	outfit_warrior_knight = "kit_warrior_knight",
 	outfit_warrior_bannerlord = "kit_warrior_knight",
-	outfit_warrior_berserk = "kit_warrior_berserk",
-	outfit_warrior_frostborn = "kit_warrior_berserk",
-	outfit_cleric_oracle = "kit_cleric_oracle",
-	outfit_cleric_starseer = "kit_cleric_oracle",
-	outfit_cleric_warden = "kit_cleric_warden",
 	outfit_cleric_dawnguard = "kit_cleric_warden",
-	outfit_hunter_ranger = "kit_hunter_ranger",
-	outfit_hunter_greenwarden = "kit_hunter_ranger",
-	outfit_hunter_scout = "kit_hunter_scout",
-	outfit_hunter_dunerunner = "kit_hunter_scout",
 	outfit_mage_warlock = "kit_mage_warlock",
-	outfit_mage_voidcaller = "kit_mage_warlock",
-	outfit_mage_druid = "kit_mage_druid",
 	outfit_mage_autumn = "kit_mage_druid",
 	-- R05: the fallbacks until body B is in the place (apart from the same class kit's colours)
 	outfit_b_zelazny_lord = "kit_warrior_dark",
+	outfit_b_zelazna_pani = "kit_warrior_dark",
 	outfit_b_tropiciel = "kit_hunter_scout",
 }
 
@@ -1037,51 +997,6 @@ local function classOutfit(
 end
 
 -- Warrior
-classOutfit("outfit_warrior_vanguard", "Warrior", 450, "⬢", {
-	main = "#6A707A",
-	second = "#2A3550",
-	trim = "#C9A45C",
-	leather = "#5A3E26",
-	metal = "#B4BCC6",
-}, {
-	wear("breastplate", "metal"),
-	wear("plate_pauldrons", "metal"),
-	wear("gauntlets", "metal"),
-	wear("greaves", "metal"),
-	wear("belt", "leather"),
-	wear("amulet", "trim"),
-	wear("cape", "second"),
-})
-classOutfit("outfit_warrior_blackiron", "Warrior", 700, "⬢", {
-	main = "#2A2A2E",
-	second = "#4A4A50",
-	trim = "#7A7A80",
-	leather = "#3A2A1E",
-	metal = "#3C3C42",
-	gilt = "#9A9CA2",
-}, {
-	wear("breastplate", "metal"),
-	wear("plate_pauldrons", "metal"),
-	wear("gauntlets", "metal"),
-	wear("greaves", "metal"),
-	wear("belt", "leather"),
-	wear("cape", "trim"),
-})
-classOutfit("outfit_warrior_crimson", "Warrior", 900, "⬢", {
-	main = "#7A1E22",
-	second = "#5A1418",
-	trim = "#B03028",
-	leather = "#4A2E1E",
-	metal = "#B8903E",
-}, {
-	wear("breastplate", "metal"),
-	wear("plate_pauldrons", "metal"),
-	wear("gauntlets", "metal"),
-	wear("greaves", "metal"),
-	wear("tabard", "trim"),
-	wear("cape", "trim"),
-	wear("helm_crest", "metal"),
-})
 classOutfit("outfit_warrior_duskwood", "Warrior", 0, "♧", {
 	main = "#4A5A3A",
 	second = "#5A4A30",
@@ -1112,31 +1027,6 @@ classOutfit("outfit_warrior_ashen", "Warrior", 0, "▲", {
 	wear("cape", "second"),
 }, { obtain = { bossWin = ASHEN_BOSS } })
 -- Cleric
-classOutfit("outfit_cleric_pilgrim", "Cleric", 400, "⊙", {
-	main = "#8A8680",
-	second = "#6B4A2B",
-	trim = "#A8916A",
-	leather = "#5A4030",
-	metal = "#6B4A2B",
-}, {
-	wear("robe_skirt", "main"),
-	wear("hood", "main"),
-	wear("sash", "trim"),
-	wear("holy_symbol", "second"),
-})
-classOutfit("outfit_cleric_dawn", "Cleric", 700, "⊙", {
-	main = "#F4EFE0",
-	second = "#D8B24A",
-	trim = "#E8C25A",
-	leather = "#8A6A3A",
-	metal = "#D8B24A",
-}, {
-	wear("robe_skirt", "main"),
-	wear("holy_symbol", "second"),
-	wear("stole", "second"),
-	wear("sash", "trim"),
-	wear("shoulder_mantle", "trim"),
-})
 -- R11 to R15 (owner 2026-12-23, accepted at 100): older outfits remade on body B (`bodyB` on an entry that is not an
 -- outfit_b_*): the ids and the owners stay, the price is 500 or 600 (the remade ones are the cheaper ones, 400-600).
 -- Their kits and garments stand in until the models are in.
@@ -1179,20 +1069,6 @@ classOutfit("outfit_cleric_ashen", "Cleric", 0, "▲", {
 	wear("glow_seams", "trim"),
 }, { obtain = { bossWin = ASHEN_BOSS } })
 -- Hunter
-classOutfit("outfit_hunter_tracker", "Hunter", 400, "↗", {
-	main = "#3E5A2E",
-	second = "#6B4A2B",
-	trim = "#8A6A3A",
-	leather = "#6B4A2B",
-	metal = "#7A7468",
-}, {
-	wear("leather_vest", "leather"),
-	wear("hood", "main"),
-	wear("cape", "main"),
-	wear("quiver_back", "leather"),
-	wear("belt", "leather"),
-	wear("boots", "leather"),
-})
 classOutfit("outfit_hunter_wolfpelt", "Hunter", 500, "↗", {
 	main = "#6A6660",
 	second = "#4A3A2A",
@@ -1207,20 +1083,6 @@ classOutfit("outfit_hunter_wolfpelt", "Hunter", 500, "↗", {
 	wear("bracers", "leather"),
 	wear("boots", "leather"),
 }, { bodyB = "wilcza_skora" })
-classOutfit("outfit_hunter_nightstalker", "Hunter", 900, "↗", {
-	main = "#1E1E22",
-	second = "#2E2A2A",
-	trim = "#5A5A66",
-	leather = "#26222A",
-	metal = "#4A4A52",
-}, {
-	wear("leather_vest", "leather"),
-	wear("hood", "main"),
-	wear("mask", "second"),
-	wear("quiver_back", "leather"),
-	wear("bracers", "leather"),
-	wear("boots", "leather"),
-})
 classOutfit("outfit_hunter_duskwood", "Hunter", 0, "♧", {
 	main = "#4A5A2E",
 	second = "#6A5A3A",
@@ -1250,46 +1112,6 @@ classOutfit("outfit_hunter_ashen", "Hunter", 0, "▲", {
 	wear("boots", "leather"),
 }, { obtain = { bossWin = ASHEN_BOSS } })
 -- Mage
-classOutfit("outfit_mage_scholar", "Mage", 400, "❖", {
-	main = "#6B4E2E",
-	second = "#C9B98A",
-	trim = "#8A6A3A",
-	leather = "#4A3424",
-	metal = "#B8A060",
-}, {
-	wear("robe_skirt", "main"),
-	wear("belt_book", "leather"),
-	wear("spectacles", "metal"),
-	wear("sash", "trim"),
-	wear("shoulder_mantle", "second"),
-})
-classOutfit("outfit_mage_ember", "Mage", 700, "▲", {
-	main = "#5A1414",
-	second = "#2A1010",
-	trim = "#FF8A2A",
-	leather = "#3A2018",
-	metal = "#B8603A",
-	gilt = "#FFB040",
-}, {
-	wear("robe_skirt", "main"),
-	wear("high_collar", "trim"),
-	wear("glow_seams", "trim"),
-	wear("sash", "trim"),
-	wear("belt_book", "leather"),
-})
-classOutfit("outfit_mage_frostweave", "Mage", 900, "✽", {
-	main = "#E4F0F6",
-	second = "#7FB8E8",
-	trim = "#BFE8FF",
-	leather = "#5A6A7A",
-	metal = "#A8C8E0",
-}, {
-	wear("robe_skirt", "main"),
-	wear("high_collar", "main"),
-	wear("frost_crystals", "trim"),
-	wear("sash", "second"),
-	wear("belt_book", "leather"),
-})
 classOutfit("outfit_mage_duskwood", "Mage", 0, "♧", {
 	main = "#24361E",
 	second = "#4A3A2A",
@@ -1319,20 +1141,6 @@ classOutfit("outfit_mage_ashen", "Mage", 0, "▲", {
 }, { obtain = { bossWin = ASHEN_BOSS } })
 
 -- Owner 2026-12-07 ("the more outfits to buy the better"): two shop outfits per new Blender kit (tools/kits), 4 per class.
-classOutfit("outfit_warrior_knight", "Warrior", 800, "⬢", {
-	main = "#B9BEC6",
-	second = "#7A1E22",
-	trim = "#C9A45C",
-	leather = "#4A3020",
-	metal = "#B4BCC6",
-}, {
-	wear("breastplate", "metal"),
-	wear("plate_pauldrons", "metal"),
-	wear("gauntlets", "metal"),
-	wear("greaves", "metal"),
-	wear("tabard", "main"),
-	wear("cape", "second"),
-})
 classOutfit("outfit_warrior_bannerlord", "Warrior", 600, "⬢", {
 	main = "#1E2E5A",
 	second = "#D8C080",
@@ -1348,66 +1156,6 @@ classOutfit("outfit_warrior_bannerlord", "Warrior", 600, "⬢", {
 	wear("tabard", "main"),
 	wear("cape", "second"),
 }, { bodyB = "pan_choragwi" })
-classOutfit("outfit_warrior_berserk", "Warrior", 650, "⇔", {
-	main = "#5A4632",
-	second = "#3A2A1E",
-	trim = "#8A3A22",
-	leather = "#6B4A2B",
-	metal = "#8A8C90",
-}, {
-	wear("chain_mail", "metal"),
-	wear("fur_collar", "leather"),
-	wear("belt", "leather"),
-	wear("bracers", "leather"),
-	wear("boots", "leather"),
-})
-classOutfit("outfit_warrior_frostborn", "Warrior", 1000, "✽", {
-	main = "#5E6E7E",
-	second = "#2A3A4A",
-	trim = "#9EC8E8",
-	leather = "#4A3A2E",
-	metal = "#A8B6C4",
-	gilt = "#C8DCEC",
-}, {
-	wear("chain_mail", "metal"),
-	wear("fur_collar", "leather"),
-	wear("belt", "leather"),
-	wear("bracers", "leather"),
-	wear("boots", "leather"),
-})
-classOutfit("outfit_cleric_oracle", "Cleric", 750, "◉", {
-	main = "#E6E0D2",
-	second = "#4A5A8A",
-	trim = "#C9A45C",
-	leather = "#6B4A2B",
-	metal = "#C9A45C",
-}, {
-	wear("robe_skirt", "main"),
-	wear("hood", "second"),
-	wear("sash", "trim"),
-})
-classOutfit("outfit_cleric_starseer", "Cleric", 1100, "❖", {
-	main = "#22264A",
-	second = "#5A4A8A",
-	trim = "#D8C27A",
-	leather = "#3A2A1E",
-	metal = "#D8C27A",
-}, {
-	wear("robe_skirt", "main"),
-	wear("hood", "second"),
-	wear("sash", "trim"),
-})
-classOutfit("outfit_cleric_warden", "Cleric", 850, "⬢", {
-	main = "#D8D2C4",
-	second = "#3E5A7A",
-	trim = "#C9A45C",
-	leather = "#5A4030",
-	metal = "#C2C8CE",
-}, {
-	wear("robe_skirt", "main"),
-	wear("hood", "second"),
-	wear("sash", "trim"),
-})
 classOutfit("outfit_cleric_dawnguard", "Cleric", 600, "❖", {
 	main = "#F0E6D0",
 	second = "#B07A2A",
@@ -1420,59 +1168,6 @@ classOutfit("outfit_cleric_dawnguard", "Cleric", 600, "❖", {
 	wear("hood", "second"),
 	wear("sash", "trim"),
 }, { bodyB = "straz_switu" })
-classOutfit("outfit_hunter_ranger", "Hunter", 700, "↗", {
-	main = "#4A5A3A",
-	second = "#2E3E26",
-	trim = "#C9A45C",
-	leather = "#5A4028",
-	metal = "#7A7468",
-}, {
-	wear("leather_vest", "leather"),
-	wear("hood", "main"),
-	wear("cape", "main"),
-	wear("belt", "leather"),
-	wear("boots", "leather"),
-})
-classOutfit("outfit_hunter_greenwarden", "Hunter", 1000, "♧", {
-	main = "#2E4A2A",
-	second = "#3E5A2E",
-	trim = "#B8D27A",
-	leather = "#2C4026",
-	metal = "#8A9E6E",
-	gilt = "#7FA88A",
-}, {
-	wear("leather_vest", "leather"),
-	wear("hood", "main"),
-	wear("cape", "main"),
-	wear("belt", "leather"),
-	wear("boots", "leather"),
-})
-classOutfit("outfit_hunter_scout", "Hunter", 650, "↗", {
-	main = "#6B5A44",
-	second = "#3A4A5A",
-	trim = "#B0503A",
-	leather = "#5A4030",
-	metal = "#7A7A80",
-}, {
-	wear("leather_vest", "leather"),
-	wear("hood", "main"),
-	wear("cape", "main"),
-	wear("belt", "leather"),
-	wear("boots", "leather"),
-})
-classOutfit("outfit_hunter_dunerunner", "Hunter", 1000, "⊙", {
-	main = "#C8A878",
-	second = "#8A5A2E",
-	trim = "#3A7A8A",
-	leather = "#7A5A3A",
-	metal = "#B89A6A",
-}, {
-	wear("leather_vest", "leather"),
-	wear("hood", "main"),
-	wear("cape", "main"),
-	wear("belt", "leather"),
-	wear("boots", "leather"),
-})
 classOutfit("outfit_mage_warlock", "Mage", 600, "★", {
 	main = "#2A1E2E",
 	second = "#141018",
@@ -1484,29 +1179,6 @@ classOutfit("outfit_mage_warlock", "Mage", 600, "★", {
 	wear("hood", "second"),
 	wear("sash", "trim"),
 }, { bodyB = "czarnoksieznik" })
-classOutfit("outfit_mage_voidcaller", "Mage", 1200, "★", {
-	main = "#141A2A",
-	second = "#0A0E18",
-	trim = "#3AC8C0",
-	leather = "#1E1A22",
-	metal = "#3A4250",
-	gilt = "#8AD0D0",
-}, {
-	wear("robe_skirt", "main"),
-	wear("hood", "second"),
-	wear("sash", "trim"),
-})
-classOutfit("outfit_mage_druid", "Mage", 700, "♧", {
-	main = "#4A5A34",
-	second = "#6B4A2B",
-	trim = "#6E9A3A",
-	leather = "#5A4028",
-	metal = "#7A6A4A",
-}, {
-	wear("robe_skirt", "main"),
-	wear("hood", "second"),
-	wear("sash", "trim"),
-})
 classOutfit("outfit_mage_autumn", "Mage", 500, "♧", {
 	main = "#7A3A1E",
 	second = "#5A3A22",
@@ -1762,6 +1434,71 @@ classOutfit("outfit_b_pielgrzym", "Cleric", 1200, "⊙", {
 	wear("sash", "second"),
 	wear("holy_symbol", "trim"),
 }, { bodyB = "pielgrzym" })
+-- Postac K02 (2026-12-26): women's outfits (BODY, PAIRS below); the pair of a man's outfit has his price.
+classOutfit("outfit_b_zelazna_pani", "Warrior", 1800, "⇔", {
+	main = "#4B1420",
+	second = "#4A4F57",
+	trim = "#A8874A",
+	leather = "#3A2A22",
+	metal = "#565D68",
+	gilt = "#8A6838",
+}, {
+	wear("breastplate", "metal"),
+	wear("plate_pauldrons", "metal"),
+	wear("gauntlets", "metal"),
+	wear("greaves", "metal"),
+	wear("belt", "leather"),
+	wear("cape", "main"),
+}, { bodyB = "zelazna_pani" })
+classOutfit("outfit_b_tarczowniczka", "Warrior", 1500, "┳", {
+	main = "#5F7280",
+	second = "#8F877A",
+	trim = "#A2442F",
+	leather = "#4A3022",
+	metal = "#7F8EA0",
+	gilt = "#C07A34",
+}, {
+	wear("breastplate", "metal"),
+	wear("fur_collar", "second"),
+	wear("greaves", "leather"),
+	wear("belt", "leather"),
+	wear("cape", "second"),
+}, { bodyB = "tarczowniczka" })
+classOutfit("outfit_b_wiedzma_ksiezyca", "Mage", 1500, "◐", {
+	main = "#7C8674",
+	second = "#7A6A94",
+	trim = "#C9CED6",
+	leather = "#4A3322",
+	metal = "#C9CED6",
+}, {
+	wear("robe_skirt", "main"),
+	wear("shoulder_mantle", "second"),
+	wear("sash", "trim"),
+}, { bodyB = "wiedzma_ksiezyca" })
+classOutfit("outfit_b_strazniczka_plomienia", "Cleric", 1600, "▲", {
+	main = "#A2442F",
+	second = "#E2D3B0",
+	trim = "#E0A03C",
+	leather = "#4A3022",
+	metal = "#B08A4A",
+	gilt = "#FFB35C",
+}, {
+	wear("robe_skirt", "second"),
+	wear("cape", "main"),
+	wear("sash", "trim"),
+}, { bodyB = "strazniczka_plomienia" })
+classOutfit("outfit_b_lowczyni_jelenia", "Hunter", 1500, "♧", {
+	main = "#54432F",
+	second = "#A9743C",
+	trim = "#9E2F22",
+	leather = "#4A3022",
+	metal = "#D8CCAC",
+}, {
+	wear("leather_vest", "leather"),
+	wear("fur_collar", "second"),
+	wear("belt", "leather"),
+	wear("boots", "leather"),
+}, { bodyB = "lowczyni_jelenia" })
 
 -- Owner 2026-12-12 (the outfit pattern sheet: "zrób je porządnie ... na każdą profesję ze wzorca do kupna w garderobie"):
 -- own designs in the sheet's styles, every class may wear each (class nil), themed so every class has its own choice
@@ -1802,21 +1539,11 @@ local PLATE_GEAR = {
 	wear("belt", "leather"),
 	wear("cape", "second"),
 }
-local DREAD_GEAR = {
-	wear("breastplate", "metal"),
-	wear("plate_pauldrons", "metal"),
-	wear("gauntlets", "metal"),
-	wear("greaves", "metal"),
-	wear("horns", "metal"),
-	wear("fur_collar", "leather"),
-	wear("cape", "second"),
-}
 local WINTER_GEAR =
 	{ wear("robe_skirt", "main"), wear("fur_collar", "trim"), wear("stole", "trim"), wear("sash", "trim") }
 local WIZARD_GEAR = { wear("robe_skirt", "main"), wear("high_collar", "second"), wear("sash", "second") }
 local PRIEST_GEAR =
 	{ wear("robe_skirt", "main"), wear("tabard", "second"), wear("shoulder_mantle", "second"), wear("belt", "trim") }
-local MONK_GEAR = { wear("robe_skirt", "main"), wear("hood", "second"), wear("sash", "leather") }
 local RANGER_GEAR = {
 	wear("leather_vest", "leather"),
 	wear("bracers", "leather"),
@@ -1877,125 +1604,25 @@ sheetOutfit("outfit_b_zimowe_swieto", "kit_lc_winter", 1600, "✽", {
 	gilt = "#B08A4A",
 	fur = "#5A4434",
 }, ROBE_BODY, WINTER_GEAR, "zimowe_swieto")
-
--- plate (kit_lc_plate)
-sheetOutfit("outfit_lc_plate_azure", "kit_lc_plate", 1200, "⬢", {
-	main = "#3E6FB8",
-	second = "#22345E",
-	trim = "#D8E2EE",
-	leather = "#4A3322",
-	metal = "#B9C2CC",
-	gilt = "#D4AF5A",
-}, nil, PLATE_GEAR)
-sheetOutfit("outfit_lc_plate_silver", "kit_lc_plate", 1200, "⬢", {
-	main = "#E4E2DA",
-	second = "#F2F0EA",
-	trim = "#C8D4E0",
-	leather = "#5A4632",
-	metal = "#D2D8DE",
-	gilt = "#E6E9EE",
-}, nil, PLATE_GEAR)
-sheetOutfit("outfit_lc_plate_crimson", "kit_lc_plate", 1300, "⬢", {
-	main = "#8E1E26",
-	second = "#6A141A",
-	trim = "#E0C88A",
-	leather = "#3A2418",
-	metal = "#A9B0B8",
-	gilt = "#C9A04A",
-}, nil, PLATE_GEAR)
-sheetOutfit("outfit_lc_plate_gold", "kit_lc_plate", 1500, "⬢", {
-	main = "#C2541E",
-	second = "#7A1E12",
-	trim = "#F2D27A",
-	leather = "#4A2A16",
-	metal = "#D9B45A",
-	gilt = "#F4E2A0",
-}, nil, PLATE_GEAR)
-
-sheetOutfit("outfit_lc_plate_emerald", "kit_lc_plate", 1300, "⬢", {
-	main = "#2E6A3A",
-	second = "#1E3A22",
-	trim = "#D8E8C8",
-	leather = "#4A3420",
-	metal = "#A8B4AA",
-	gilt = "#D4AF5A",
-}, nil, PLATE_GEAR)
-
--- dread plate (kit_lc_dread: closed horned helm, spiked pauldrons, fur collar, ragged cape)
-sheetOutfit("outfit_lc_dread_black", "kit_lc_dread", 1400, "⇔", {
-	main = "#26262C",
-	second = "#3A1014",
-	trim = "#C0283A",
-	leather = "#2E221A",
-	metal = "#3A3C44",
-	gilt = "#9A9EA8",
-	fur = "#4A4440",
-}, ROBE_BODY, DREAD_GEAR)
-sheetOutfit("outfit_lc_dread_warlord", "kit_lc_dread", 1300, "⇔", {
-	main = "#3A2E22",
-	second = "#4A2A1A",
-	trim = "#E07A2A",
-	leather = "#3A2A1C",
-	metal = "#5A4632",
+-- K02 (2026-12-26): the women's halves of the Burgher and the Nobleman (the Night Lord's is with his kit below)
+sheetOutfit("outfit_b_mieszczka", "kit_lc_rose", 1300, "≫", {
+	main = "#294A54",
+	second = "#C08A3C",
+	trim = "#D8CCAC",
+	leather = "#4A3022",
+	metal = "#B08A4A",
 	gilt = "#B08A4A",
-	fur = "#6E5A44",
-}, ROBE_BODY, DREAD_GEAR)
-sheetOutfit("outfit_lc_dread_frost", "kit_lc_dread", 1500, "✽", {
-	main = "#2A3E5A",
-	second = "#DDE6EE",
-	trim = "#7FC8FF",
-	leather = "#3A4A5A",
-	metal = "#9DB4C8",
-	gilt = "#E8F2FA",
-	fur = "#F2F4F6",
-}, ROBE_BODY, DREAD_GEAR)
-
--- winter robe (kit_lc_winter: ermine in the outfit's fur colour)
-sheetOutfit("outfit_lc_winter_ice", "kit_lc_winter", 1100, "✽", {
-	main = "#5F97CE",
-	second = "#2E5A8A",
-	trim = "#DCEAF6",
-	leather = "#4A5A6A",
-	metal = "#4A4C52",
-	gilt = "#C9D6E3",
-	fur = "#F4F4F2",
-}, ROBE_BODY, WINTER_GEAR)
-sheetOutfit("outfit_lc_winter_royal", "kit_lc_winter", 1400, "❖", {
-	main = "#5A2A7A",
-	second = "#3A1A50",
-	trim = "#E8D8F0",
-	leather = "#3A2A30",
-	metal = "#3A3036",
-	gilt = "#D4AF5A",
-	fur = "#F2EEE6",
-}, ROBE_BODY, WINTER_GEAR)
-sheetOutfit("outfit_lc_winter_snow", "kit_lc_winter", 1200, "✽", {
-	main = "#EEF2F6",
-	second = "#9FC3E6",
-	trim = "#BFD9EE",
-	leather = "#6A7A8A",
-	metal = "#40444C",
-	gilt = "#9FC3E6",
-	fur = "#FFFFFF",
-}, ROBE_BODY, WINTER_GEAR)
+}, ROBE_BODY, GOWN_GEAR, "mieszczka")
+sheetOutfit("outfit_b_dama_dworu", "kit_lc_rose", 1500, "❖", {
+	main = "#285A48",
+	second = "#DDBE82",
+	trim = "#E8E2D2",
+	leather = "#4A3022",
+	metal = "#8A7A5A",
+	gilt = "#C0924A",
+}, ROBE_BODY, GOWN_GEAR, "dama_dworu")
 
 -- wizard's robe (kit_lc_wizard: a tall pointed hat, a fan collar)
-sheetOutfit("outfit_lc_wizard_crimson", "kit_lc_wizard", 1100, "★", {
-	main = "#8E1E2A",
-	second = "#2A3F8E",
-	trim = "#FFE38A",
-	leather = "#3A2418",
-	metal = "#8A6A3A",
-	gilt = "#D9B252",
-}, ROBE_BODY, WIZARD_GEAR)
-sheetOutfit("outfit_lc_wizard_witch", "kit_lc_wizard", 1200, "★", {
-	main = "#1E1A24",
-	second = "#5A2A7A",
-	trim = "#F08AC8",
-	leather = "#2A1E24",
-	metal = "#6A5A7A",
-	gilt = "#B8A0D8",
-}, ROBE_BODY, WIZARD_GEAR)
 sheetOutfit("outfit_lc_wizard_star", "kit_lc_wizard", 600, "★", {
 	main = "#1E2A5A",
 	second = "#E8D9A0",
@@ -2005,78 +1632,6 @@ sheetOutfit("outfit_lc_wizard_star", "kit_lc_wizard", 600, "★", {
 	gilt = "#E2C25A",
 }, ROBE_BODY, WIZARD_GEAR, "gwiezdny_mag")
 
--- priest's robe (kit_lc_priest: tabards from the belt, a chest plate with a sun, shoulder plates, a round collar)
-sheetOutfit("outfit_lc_priest_gold", "kit_lc_priest", 1200, "⊙", {
-	main = "#EDEAE2",
-	second = "#C9A44A",
-	trim = "#D9C9A0",
-	leather = "#7A5A3A",
-	metal = "#B8A27A",
-	gilt = "#D6B25A",
-}, ROBE_BODY, PRIEST_GEAR)
-sheetOutfit("outfit_lc_priest_azure", "kit_lc_priest", 1200, "⊙", {
-	main = "#EEF0F2",
-	second = "#3E6FB8",
-	trim = "#C8D8EA",
-	leather = "#5A4632",
-	metal = "#B4BCC6",
-	gilt = "#E0E4EA",
-}, ROBE_BODY, PRIEST_GEAR)
-sheetOutfit("outfit_lc_priest_dusk", "kit_lc_priest", 1300, "⊙", {
-	main = "#2A2430",
-	second = "#6A2A5A",
-	trim = "#B89AC8",
-	leather = "#2A1E24",
-	metal = "#7A6A8A",
-	gilt = "#C9A04A",
-}, ROBE_BODY, PRIEST_GEAR)
-
--- monk's robe (kit_lc_monk: a hood lying down, the rope's ends)
-sheetOutfit("outfit_lc_monk_gold", "kit_lc_monk", 900, "◉", {
-	main = "#C8962E",
-	second = "#6A4A28",
-	trim = "#E8C878",
-	leather = "#5A3A20",
-	metal = "#8A6A3A",
-}, ROBE_BODY, MONK_GEAR)
-sheetOutfit("outfit_lc_monk_ash", "kit_lc_monk", 900, "◉", {
-	main = "#6A6A70",
-	second = "#3A3A40",
-	trim = "#B8B4AC",
-	leather = "#2E2A26",
-	metal = "#5A5A60",
-}, ROBE_BODY, MONK_GEAR)
-sheetOutfit("outfit_lc_monk_forest", "kit_lc_monk", 1000, "♧", {
-	main = "#4A5A34",
-	second = "#3A2E1E",
-	trim = "#B8A878",
-	leather = "#4A3420",
-	metal = "#6A5A3A",
-}, ROBE_BODY, MONK_GEAR)
-
--- ranger's leathers (kit_lc_ranger: a short cloak, its hood down)
-sheetOutfit("outfit_lc_ranger_green", "kit_lc_ranger", 1000, "↗", {
-	main = "#4E7A3A",
-	second = "#3A4E2A",
-	trim = "#C8B48A",
-	leather = "#7A5434",
-	metal = "#A8A090",
-}, nil, RANGER_GEAR)
-sheetOutfit("outfit_lc_ranger_autumn", "kit_lc_ranger", 1000, "↗", {
-	main = "#9A4A22",
-	second = "#4A3420",
-	trim = "#E0B070",
-	leather = "#6A4428",
-	metal = "#A08A6A",
-}, nil, RANGER_GEAR)
-sheetOutfit("outfit_lc_ranger_snow", "kit_lc_ranger", 1100, "✽", {
-	main = "#DDE3E8",
-	second = "#8A9AAA",
-	trim = "#F2F4F6",
-	leather = "#9A8A7A",
-	metal = "#C8D0D8",
-}, nil, RANGER_GEAR)
-
 -- shadow's coat (kit_lc_shade: a deep hood up with a mask, a ragged shoulder cape)
 sheetOutfit("outfit_lc_shade_night", "kit_lc_shade", 500, "◐", {
 	main = "#22222A",
@@ -2085,38 +1640,8 @@ sheetOutfit("outfit_lc_shade_night", "kit_lc_shade", 500, "◐", {
 	leather = "#3A2C20",
 	metal = "#8A8A94",
 }, ROBE_BODY, SHADE_GEAR, "cien")
-sheetOutfit("outfit_lc_shade_ash", "kit_lc_shade", 1100, "◐", {
-	main = "#4A4A50",
-	second = "#2A2A2E",
-	trim = "#9A9AA0",
-	leather = "#2A2420",
-	metal = "#6A6A70",
-}, ROBE_BODY, SHADE_GEAR)
-sheetOutfit("outfit_lc_shade_crimson", "kit_lc_shade", 1300, "◐", {
-	main = "#1C1A1E",
-	second = "#7A1420",
-	trim = "#C02A3A",
-	leather = "#2A1A18",
-	metal = "#9A8A8A",
-}, ROBE_BODY, SHADE_GEAR)
-
-sheetOutfit("outfit_lc_shade_forest", "kit_lc_shade", 1200, "♧", {
-	main = "#24361E",
-	second = "#3E5A2A",
-	trim = "#8AA86A",
-	leather = "#3A2C1C",
-	metal = "#7A7A6A",
-}, ROBE_BODY, SHADE_GEAR)
 
 -- tailcoat (kit_lc_tailcoat: tails swinging behind, a cravat)
-sheetOutfit("outfit_lc_tailcoat_noir", "kit_lc_tailcoat", 1000, "❖", {
-	main = "#1E1E24",
-	second = "#7A1E2A",
-	trim = "#EEEAE2",
-	leather = "#3A2A20",
-	metal = "#8A8A94",
-	gilt = "#D4B25A",
-}, nil, TAILCOAT_GEAR)
 sheetOutfit("outfit_lc_tailcoat_count", "kit_lc_tailcoat", 600, "❖", {
 	main = "#5A1420",
 	second = "#1E1A1E",
@@ -2125,14 +1650,6 @@ sheetOutfit("outfit_lc_tailcoat_count", "kit_lc_tailcoat", 600, "❖", {
 	metal = "#8A7A7A",
 	gilt = "#D4B25A",
 }, nil, TAILCOAT_GEAR, "hrabia")
-sheetOutfit("outfit_lc_tailcoat_royal", "kit_lc_tailcoat", 1100, "❖", {
-	main = "#23408A",
-	second = "#EEEAE2",
-	trim = "#F4F2EC",
-	leather = "#2A2018",
-	metal = "#9AA0B0",
-	gilt = "#E2C25A",
-}, nil, TAILCOAT_GEAR)
 
 -- night lord's frock coat (kit_lc_nightlord: a high flared collar, fringed epaulettes, a lined cape)
 sheetOutfit("outfit_lc_nightlord_black", "kit_lc_nightlord", 600, "◐", {
@@ -2143,31 +1660,16 @@ sheetOutfit("outfit_lc_nightlord_black", "kit_lc_nightlord", 600, "◐", {
 	metal = "#8A8A94",
 	gilt = "#D4B25A",
 }, ROBE_BODY, NIGHTLORD_GEAR, "wladca_nocy")
-sheetOutfit("outfit_lc_nightlord_ash", "kit_lc_nightlord", 1300, "◐", {
-	main = "#3A3A42",
-	second = "#1E1E24",
-	trim = "#9AC8FF",
-	leather = "#24201C",
-	metal = "#9A9AA4",
-	gilt = "#C8CCD4",
-}, ROBE_BODY, NIGHTLORD_GEAR)
-sheetOutfit("outfit_lc_nightlord_violet", "kit_lc_nightlord", 1500, "❖", {
-	main = "#3A1A4A",
-	second = "#D4B25A",
-	trim = "#C88AFF",
-	leather = "#2A1A20",
-	metal = "#8A7A9A",
-	gilt = "#E2C25A",
-}, ROBE_BODY, NIGHTLORD_GEAR)
+sheetOutfit("outfit_b_pani_nocy", "kit_lc_nightlord", 600, "◐", {
+	main = "#36343B",
+	second = "#8A1424",
+	trim = "#C9CED6",
+	leather = "#2A1E18",
+	metal = "#C9CED6",
+	gilt = "#C9CED6",
+}, ROBE_BODY, NIGHTLORD_GEAR, "pani_nocy")
 
 -- wanderer's robe (kit_lc_wanderer: a wide straw hat, the sash's bow)
-sheetOutfit("outfit_lc_wanderer_rust", "kit_lc_wanderer", 1000, "⊙", {
-	main = "#A8482A",
-	second = "#1E1C20",
-	trim = "#E8DCC0",
-	leather = "#C8A060",
-	metal = "#8A7A6A",
-}, ROBE_BODY, WANDERER_GEAR)
 sheetOutfit("outfit_lc_wanderer_indigo", "kit_lc_wanderer", 500, "⊙", {
 	main = "#2A3A6A",
 	second = "#9A1E24",
@@ -2175,39 +1677,8 @@ sheetOutfit("outfit_lc_wanderer_indigo", "kit_lc_wanderer", 500, "⊙", {
 	leather = "#D2B070",
 	metal = "#8A8A94",
 }, ROBE_BODY, WANDERER_GEAR, "wedrowiec_zmierzchu")
-sheetOutfit("outfit_lc_wanderer_moss", "kit_lc_wanderer", 1000, "♧", {
-	main = "#5A6A3A",
-	second = "#4A3020",
-	trim = "#D8CCA8",
-	leather = "#BC9A5A",
-	metal = "#7A7A6A",
-}, ROBE_BODY, WANDERER_GEAR)
 
 -- gown (kit_lc_rose: puffed sleeves, a cape with a gilt hem)
-sheetOutfit("outfit_lc_rose_pink", "kit_lc_rose", 1100, "✽", {
-	main = "#D97A9A",
-	second = "#7A3E8E",
-	trim = "#F3DCE0",
-	leather = "#5A3A40",
-	metal = "#B8A0A8",
-	gilt = "#D6AE52",
-}, ROBE_BODY, GOWN_GEAR)
-sheetOutfit("outfit_lc_rose_emerald", "kit_lc_rose", 1200, "✽", {
-	main = "#2E7A4A",
-	second = "#1E4A30",
-	trim = "#F0E8D0",
-	leather = "#3A2E22",
-	metal = "#A8B0A0",
-	gilt = "#D4AF5A",
-}, ROBE_BODY, GOWN_GEAR)
-sheetOutfit("outfit_lc_rose_frost", "kit_lc_rose", 1200, "✽", {
-	main = "#A8D0EE",
-	second = "#EEF4FA",
-	trim = "#FFFFFF",
-	leather = "#5A6A7A",
-	metal = "#C8D4E0",
-	gilt = "#C9D6E3",
-}, ROBE_BODY, GOWN_GEAR)
 sheetOutfit("outfit_lc_rose_starry", "kit_lc_rose", 600, "★", {
 	main = "#1E2A5A",
 	second = "#3A2A6A",
@@ -2238,69 +1709,6 @@ local function restyle(
 	end
 	error(`Cosmetics.restyle: no outfit {id}`)
 end
-restyle("outfit_ranger", "kit_lc_ranger", {
-	main = "#3E5B33",
-	second = "#6B4E2E",
-	trim = "#D8C8A0",
-	leather = "#4A3424",
-	metal = "#7A7468",
-}, nil, RANGER_GEAR)
-restyle("outfit_paladin", "kit_lc_plate", {
-	main = "#D8D2C0",
-	second = "#C9A45C",
-	trim = "#F2E6C0",
-	leather = "#6A4A2A",
-	metal = "#CFC8B6",
-	gilt = "#E2B85A",
-}, nil, PLATE_GEAR)
-restyle("outfit_shadow", "kit_lc_shade", {
-	main = "#2A1A3A",
-	second = "#5A2A7A",
-	trim = "#C890FF",
-	leather = "#1E1622",
-	metal = "#8A7A9A",
-}, ROBE_BODY, SHADE_GEAR)
-restyle("outfit_royal", "kit_lc_nightlord", {
-	main = "#6B1F2A",
-	second = "#E8C25A",
-	trim = "#F4E2A0",
-	leather = "#2A1A14",
-	metal = "#B8A27A",
-	gilt = "#E8C25A",
-}, ROBE_BODY, NIGHTLORD_GEAR)
-restyle("outfit_frost", "kit_lc_winter", {
-	main = "#BFE3F2",
-	second = "#4A8FE7",
-	trim = "#EAF6FF",
-	leather = "#5A6A7A",
-	metal = "#8AA8C8",
-	gilt = "#DDEEFF",
-	fur = "#FFFFFF",
-}, ROBE_BODY, WINTER_GEAR)
-restyle("outfit_ember", "kit_lc_dread", {
-	main = "#7A2A12",
-	second = "#FF8A2A",
-	trim = "#FFC24A",
-	leather = "#3A1E12",
-	metal = "#4A3A34",
-	gilt = "#E0A040",
-	fur = "#3A2A22",
-}, ROBE_BODY, DREAD_GEAR)
-restyle("outfit_druid", "kit_lc_monk", {
-	main = "#5E7A3A",
-	second = "#A88A5A",
-	trim = "#E0D0A0",
-	leather = "#6A4A2A",
-	metal = "#7A6A4A",
-}, ROBE_BODY, MONK_GEAR)
-restyle("outfit_saint", "kit_lc_rose", {
-	main = "#F4EFE0",
-	second = "#FFD86A",
-	trim = "#FFF8E0",
-	leather = "#8A6A3A",
-	metal = "#D8C8A0",
-	gilt = "#F2C84A",
-}, ROBE_BODY, GOWN_GEAR)
 restyle("outfit_vip_herald", "kit_lc_priest", {
 	main = "#1F2E5A",
 	second = "#E8C25A",
@@ -2347,6 +1755,19 @@ restyle("outfit_s2_alpha", "kit_lc_nightlord", {
 	metal = "#9A9AB0",
 	gilt = "#E8D8A8",
 }, ROBE_BODY, NIGHTLORD_GEAR)
+
+-- 2026-12-26: the outfits won in the game wear body B looks (Data/RewardOutfits); their ids and sources stay, and the kits
+-- above stand in until the models are in the place, their main cloth in the look's colour.
+for _, reward in RewardOutfits.list do
+	for _, def in LIST do
+		if def.id == reward.cosmetic then
+			local spec = def.outfit :: ClassLooks.OutfitSpec
+			def.color = reward.cloth
+			spec.colors.main = reward.cloth
+			spec.bodyB = reward.id
+		end
+	end
+end
 
 -- S159w (owner 2026-10-20): the caravan dyes of the wandering merchant (Data/WanderingMerchant.dyes), one a visit for gold,
 -- never for shards (price 0, obtain.merchant, never in the offer of the week). Warm trade-road colours of his canvas.
@@ -2525,20 +1946,29 @@ local BODY: { [string]: Sex } = {
 	outfit_lc_tailcoat_count = "m",
 	outfit_lc_nightlord_black = "m",
 	outfit_lc_rose_starry = "f",
+	outfit_b_zelazna_pani = "f",
+	outfit_b_tarczowniczka = "f",
+	outfit_b_wiedzma_ksiezyca = "f",
+	outfit_b_strazniczka_plomienia = "f",
+	outfit_b_lowczyni_jelenia = "f",
+	outfit_b_mieszczka = "f",
+	outfit_b_dama_dworu = "f",
+	outfit_b_pani_nocy = "f",
 }
 -- man's outfit -> woman's outfit
 local PAIRS: { [string]: string } = {
 	outfit_lc_tailcoat_count = "outfit_lc_rose_starry",
+	outfit_b_zelazny_lord = "outfit_b_zelazna_pani",
+	outfit_b_najemnik_polnocy = "outfit_b_tarczowniczka",
+	outfit_b_mieszczanin = "outfit_b_mieszczka",
+	outfit_b_szlachcic = "outfit_b_dama_dworu",
+	outfit_lc_nightlord_black = "outfit_b_pani_nocy",
 }
 
 local byId: { [string]: Def } = {}
 for _, def in LIST do
 	if def.kind == "outfit" then
 		def.body = BODY[def.id]
-		local painted = def.outfit ~= nil and def.outfit.bodyB ~= nil
-		if def.price > 0 and def.obtain == nil and def.free ~= true and not painted then
-			def.retiring = true
-		end
 	end
 	if def.dye then
 		def.dye.bodyB = BODY_B_DYES[def.id]

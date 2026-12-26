@@ -18974,5 +18974,32 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-26: potwory z daleka (Bór po nocnym oglądaniu)
 - `MonsterViewController`, `AnimationController`, `Config.MonsterLook`: prawdziwe modele potworów widać tak daleko, jak żyją; `tools/diag/ground_kinds.luau` liczy żywe potwory na łowisko i gatunek.
+
+## Zamiana fryzur pod strojami (2026-12-25)
+- `Data/HeadB.OUTFIT_STYLES` (`swap`, 18 strojów, w tym 6 kobiecych, które dopiero wejdą), `Logic/HeadPieces.wornHair` (zamiast `hidesHair`), `Util/AvatarBuild.applyProcedural`, `Data/OutfitsB` i `tools/postac/roblox_b.py` (Popielny Arcymag `hair = "all"`), `headb.spec`.
+- Pary z przymiarki K01 (`PROBA.md`) i z pomiaru siatek włosów względem strojów; fryzur nieobejrzanych w przymiarce (loki, grzywka, niska kitka, warkocze) nikt nie widział na strojach. Po dodaniu strojów K02 do `OutfitsB`: skreślić ich id z listy `pending` w `headb.spec`. Bez Studio.
+
+## Osiem kobiecych strojów (K02, 2026-12-26)
+- Żelazna Pani, Tarczowniczka Północy, Wiedźma Księżyca, Strażniczka Płomienia, Łowczyni Jelenia, Mieszczka, Dama Dworu, Pani Nocy: `Data/Cosmetics` (`BODY`, `PAIRS`), `OutfitsB`, `OutfitsK`, `OutfitDyes`, `HeadB`, teksty pl/en. W ofercie tygodnia i skrzyniach są bez osobnych wpisów.
+- `tools/postac/roblox_k.py`: pudełka wycinane przed przełożeniem na kobiece ciało (Uczeń Akademii ma swój krój), `STACKED` (welony Wyroczni na karku). `Data/OutfitsK`: 38 strojów.
+- Kafelki 8 strojów i 5 świateł na `ui_shop_12.png` (komórki 718–730, arkusz jeszcze nie wgrany): `okno/render_postaci.py` (`WOMEN`), `okno/ikony_swiatel.py`; `UiArt.STAND_IN`.
+- Paczka poza repo: `garderoba/do_importu/K02-kobiece-stroje` i `CO-WGRAC-K02.txt`. Bez Studio.
+
+## Jaskinie R10: brama wyjścia w Kurhanie (2026-12-26)
+- `art/zespol/jaskinie/kurhan` (`exitgate`): portal wyjścia w sali 1 stoi w dolmenie zamiast sam pod ścianą; warsztat malarzy znaków przesunięty obok. Krytyk wpuścił. Do importu: `CO-WGRAC-jaskinie-R10.txt` (1 paczka).
 ## Tarcza i łuk od przodu (2026-12-26)
 - `Data/CharacterLife.SHIELD`, `Data/WeaponLooks.REST_POSES.bow`, `AnimationController` (druga ręka nie puszcza tarczy przy `/weaponpreview`). Sprawdzone na bryłach, bez Studio.
+
+## Stroje z nagród na ciele B (K03, 2026-12-26)
+- `Data/RewardOutfits` (14), `Data/OutfitsB.cutOf` (wspólny ze strojami startowymi: zdjęte części znikają też z `rigid` i `swing`, bez nakrycia widać całe włosy; pole `ornament`), `OutfitsK.of` (krój bez świateł źródła),
+  `OutfitDyes.own`, `Util/BodyB` (`ready`, `ornamentKit`), `AvatarBuild.placeOutfitB` (ozdoba z miar męskiego ciała, bez farby), generatory `roblox_b.py`, `roblox_k.py`. Test `rewardoutfits.spec`.
+- Fryzury: 12 strojów ma zamiany w `HeadB.OUTFIT_STYLES` z pomiaru (ozdoby v3) `tools/postac/nagrody_wlosy.py` (włosy przecinające ozdobę); nikt ich nie widział w grze.
+- `tools/studio/sort_imports.luau` (ozdoba `kb_nag_*`: TintMask), `import_dyes.luau` (`dye_nag_*` z `kb_nag_*` i ze stroju źródłowego). Paczka poza repo: `garderoba/do_importu/K03-stroje-nagrody`, `CO-WGRAC-K03.txt`. Bez Studio.
+
+## Stare stroje usunięte (K03, 2026-12-26)
+- `Data/Cosmetics` (64 stroje, pole `retiring`), teksty pl i en, wiersze `Data/UiArt` i `art/ui/ui_art.json` (arkusze PNG bez zmian), pula 28 `Data/LoginReward`, `UiArt.STAND_IN`, filtr w `Logic/Chests`.
+- Zestawy tylko tych strojów: `kit_warrior_berserk`, `kit_cleric_oracle`, `kit_hunter_ranger`, `kit_lc_dread`, `kit_lc_monk` (`ClassKits`, `ClassKitPieces`, `LayeredOutfits`, `LayeredKitSway`, `tools/kits`, `tools/layered`), części `fur_berserk` i dwie grupy `fold_*` w `kit_parts`, rysowane `halo`, `horns`, `frost_crystals`.
+- Zapis: `AccountSchema` 15, `Logic/RetiredOutfits`; test w `character.spec` (posiadane, noszone przez mężczyznę i kobietę, zapisane wyglądy, zapis sprzed S132). Pozostałe zestawy `kit_*` zostają: noszą je NPC, twórca i stroje, na których modele czekamy.
+
+## 2026-12-26: Król Królików
+- `Data/Monsters` (`king`, `variantsOf`, `sizeOf`), `Logic/MonsterStats`, `MonsterService`, `RigBuilder`, `Data/WorldModels` (rabbit_glade), bestiariusz, karta potwora, wiki; test w `tests/world_rabbit_glade.spec`.

@@ -40,8 +40,9 @@ local WALK = 7
 local FIRES = { zarnik = true, zarzewie = true, palenisko = true, misa = true }
 -- Another model reaching this far from its middle at most (the largest places: 200).
 local FAR = 260
--- Every piece standing (pinned: a phone pays for each).
-local PIECES = 63
+-- Every piece standing (pinned: a phone pays for each). 2026-12-26: 60 -> 57, the trolls' village (v03) dresses its own
+-- Elite's place.
+local PIECES = 57
 
 type Host = { entry: any, pieces: { any }, ox: number, oz: number }
 

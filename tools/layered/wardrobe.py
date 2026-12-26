@@ -2112,6 +2112,7 @@ def wanderer_rigid(o, objs, prof):
         o.panel(f"sashend{k}", [(solid(grid(rows), 0.03), None)], "cloth3", sw)
 
 
-LOOKS = {"rose": gown_rose, "plate": armour_plate, "dread": armour_dread, "winter": robe_winter,
-         "wizard": robe_wizard, "priest": robe_priest, "monk": robe_monk, "ranger": leathers_ranger,
+# armour_dread and robe_monk: their outfits left the game on 2026-12-26 (Logic/RetiredOutfits), never built again
+LOOKS = {"rose": gown_rose, "plate": armour_plate, "winter": robe_winter,
+         "wizard": robe_wizard, "priest": robe_priest, "ranger": leathers_ranger,
          "shade": coat_shade, "tailcoat": coat_tails, "nightlord": coat_nightlord, "wanderer": robe_wanderer}

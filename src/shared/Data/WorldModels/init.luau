@@ -635,8 +635,6 @@ local PLACEMENTS: { Placement } = {
 		-- the map's rim: the trolls' plaza on the mud round the entrance boardwalk, the Elite's circle on a mud bank under
 		-- the western hut
 		scale = 1.45,
-		-- the first step of the chief's porch, too high at this size: a bank of mud before it
-		fill = { { kind = "ramp", x = { -2.2, 1.6 }, y = { 5.6, 9.5 }, z = { 1, 2.8 }, base = 0 } },
 		model = "world_troll_village_01",
 		map = "duskwood",
 		role = "camp",
@@ -644,16 +642,28 @@ local PLACEMENTS: { Placement } = {
 		rot = 11.3, -- the boardwalk north, in line with the causeway from the islands (676, 420)
 		ground = { y = -1 }, -- the swamp's water (Data/Terrain/duskwood: the Troll Swamp), the huts on stilts
 		pads = {
-			-- the island's mud just under the model's plaza (top 1.2), the shore under the boardwalk's end (2.8)
-			{ x = -8, y = -8, rIn = 26, rOut = 36, h = 0.75, material = "Mud" },
-			{ x = 0, y = -57, rIn = 5, rOut = 10, h = 1.8, material = "Mud" },
-			-- the mud between the island and the shore a step under the boardwalk's logs (2.8), the bank west of it
-			{ x = 0, y = -37, rIn = 15, rOut = 21, h = 1.9, material = "Mud" },
-			{ x = -32, y = -47, rIn = 15, rOut = 23, h = 1.0, material = "Mud" },
-			{ x = -30, y = 3, rIn = 9, rOut = 14, h = 0.4, material = "Mud" }, -- under the west hut's mound
+			-- the terrain 0.45 under the model's own trodden mud: the island, the plaza, the way in, the Elite's bank
+			{ x = 0, y = -3, rIn = 21, rOut = 27, h = 1.0, material = "Mud" },
+			{ x = -0.5, y = -38.6, rIn = 20.5, rOut = 24, h = 0.95, material = "Mud" },
+			{ x = -33.6, y = -45.8, rIn = 19, rOut = 27, h = 0.9, material = "Mud" },
+			{ x = 0, y = -58.5, rIn = 9, rOut = 14, h = 0.85, material = "Mud" },
+		},
+		-- v03: the swamp's water under the huts and beside the ways: waded, never deep
+		holes = {
+			{ x = -28, y = 30, rx = 17, ry = 13, depth = 1.2, edge = 0.35, water = 0 },
+			{ x = 1, y = 28, rx = 21, ry = 13.5, depth = 1.2, edge = 0.3, water = 0 },
+			{ x = 32, y = 28, rx = 17, ry = 14, depth = 1.2, edge = 0.3, water = 0 },
+			{ x = -38, y = 9, rx = 15, ry = 13, depth = 1.2, edge = 0.3, water = 0 },
+			{ x = -41, y = -18, rx = 16, ry = 10.5, depth = 1.2, edge = 0.3, water = 0 },
+			{ x = 37, y = 2, rx = 15, ry = 16, depth = 1.2, edge = 0.3, water = 0 },
+			{ x = 35, y = -24, rx = 15, ry = 14, depth = 1.2, edge = 0.3, water = 0 },
+			{ x = 26, y = -53, rx = 12, ry = 9, depth = 1.2, edge = 0.3, water = 0 },
+			{ x = -17, y = -66, rx = 9, ry = 5.5, depth = 1.2, edge = 0.4, water = 0 },
 		},
 		deck = 4.1, -- the entrance boardwalk and the first logs of its two branches: walked floors
-		clear = 62,
+		-- the village, and (v03) the chief's seat and the ring of tusks round the Elite's bank
+		clears = { { 0, -2, 68 }, { -36, -50, 25 } },
+		keep = { { -36, -50, 24 } },
 		persistent = false,
 		replacesBuilds = { "trollVillage" },
 		sites = { "trollVillage" },
@@ -1207,23 +1217,28 @@ table.insert(PLACEMENTS, {
 	rot = 0, -- the avenue's mouth (Blender -Y) north to the tomb road, the great tomb south
 	ground = {
 		samples = { { 0, 0 }, { -40, -30 }, { 40, -30 }, { 0, -80 }, { -40, 30 }, { 40, 30 }, { 0, 50 } },
-		sink = 0,
+		sink = -0.12, -- (its floors 0.3 up in the art: 0.4 over the sand)
 	},
+	-- v02 (2026-12-26): everything stands on the ground: no sunken avenue, no hole. One level bed of sand, then the dunes
+	-- that swallow the place: over the buried tomb, round the crag's back, behind the side tombs and the third king, against
+	-- the way's low walls (all outside the free circles)
 	pads = {
-		{ x = 0, y = -5, rIn = 46, rOut = 55, h = 0, material = "Ground" },
-		-- 2026-12-24: the ash drifted over the avenue's head on its west side (its wall, the broken sentinel's plinth, the
-		-- low rubble before the forecourt): the wide way onto the forecourt from the open ground, no jump
-		{ x = -12, y = -18, rIn = 6.5, rOut = 10.5, h = 1.45, material = "Ground" },
-		{ x = 49.7, y = -13.9, rIn = 2, rOut = 6, h = 0.3, material = "Ground" }, -- against a block on the Elite's ground
-		-- and a low one over the wall's end on the east side: the short way to the Elite II's ground
-		{ x = 13, y = -12.5, rIn = 3.5, rOut = 6.5, h = 0.95, material = "Ground" },
-	},
-	-- the sunken avenue (its floor 2.4 under the ground) from the ramp's mouth to the stairs up to the forecourt
-	-- (2 studs in from the mouth: the enlarged cut would leave a ditch before the ramp); its head cut only between the drifts
-	holes = {
-		{ x = 0, y = -46.5, rx = 11.6, ry = 23.5, depth = 3.2, rect = true },
-		{ x = 5.3, y = -19.5, rx = 6.3, ry = 3.5, depth = 3.2, rect = true },
-		{ x = 3.2, y = -13, rx = 4.2, ry = 3, depth = 3.2, rect = true },
+		{ x = 0, y = 2, rIn = 68, rOut = 77, h = 0, material = "Sand", keep = true },
+		{ x = -57, y = -39, rIn = 5, rOut = 17, h = 5.6, material = "Sand" },
+		{ x = -60.5, y = -52, rIn = 2.5, rOut = 11, h = 3.4, material = "Sand" },
+		{ x = -40.5, y = -37.5, rIn = 2, rOut = 10, h = 3, material = "Sand" },
+		{ x = 0, y = 76, rIn = 7, rOut = 22, h = 7, material = "Sand" },
+		{ x = -45, y = 60, rIn = 4, rOut = 18, h = 5.5, material = "Sand" },
+		{ x = 43, y = 61, rIn = 4, rOut = 18, h = 5, material = "Sand" },
+		{ x = -66, y = 37, rIn = 4, rOut = 14, h = 4.5, material = "Sand" },
+		{ x = 66, y = 33, rIn = 4, rOut = 13, h = 4, material = "Sand" },
+		{ x = 80, y = -20.3, rIn = 4, rOut = 14, h = 6, material = "Sand" },
+		{ x = -40.5, y = 21, rIn = 2.5, rOut = 9, h = 5, material = "Sand" },
+		{ x = 42, y = 24, rIn = 3, rOut = 9, h = 5, material = "Sand" },
+		{ x = -30, y = -7, rIn = 2, rOut = 8.5, h = 2.6, material = "Sand" },
+		{ x = -18.5, y = -60, rIn = 2, rOut = 8, h = 2, material = "Sand" },
+		{ x = 18.5, y = -51, rIn = 2, rOut = 8, h = 2, material = "Sand" },
+		{ x = 25, y = -76, rIn = 2.5, rOut = 10, h = 3, material = "Sand" },
 	},
 	clear = 90,
 	persistent = false,
@@ -1233,8 +1248,8 @@ table.insert(PLACEMENTS, {
 		kind = "desertMummy",
 		plaza = { { 0, 0, 13.4 } }, -- the forecourt before the great tomb's steps
 		elite = { x = 46.5, y = -20.3, r = 16, variant = "elite2" },
-		gate = { 0, -40 }, -- down the avenue (the sentinels' fallen pieces in its middle are jumped over)
-		door = { 0, -80 }, -- out of the ramp's mouth between the obelisks
+		gate = { 0, -40 }, -- down the way between the sentinels
+		door = { 0, -80 }, -- before the pylons
 	},
 })
 table.insert(PLACEMENTS, {
@@ -1445,11 +1460,15 @@ table.insert(PLACEMENTS, {
 	ground = { samples = { { 0, 0 }, { 0, -30 }, { -20, 10 }, { 20, 10 }, { 0, 25 } }, sink = -0.12 }, -- (its turf at 0: over the ground, 2026-12-24)
 	-- the terrain is shaped for it (the pit's floor, the rim's ground, the hill behind; Data/Terrain/meadows)
 	pads = {},
-	clear = 80,
+	clear = 90, -- (v03: out to the foreman's seat, Blender (-65, -50))
+	keep = { { -50, -50, 39 } }, -- round the foreman's court (Data/Areas/meadows `avoid`)
 	persistent = false,
-	-- Logic/MeadowsGen/Quarry: the scaffolds, rails, heaps, lanterns, the winch and the first tunnel (the model's adit)
+	-- Logic/MeadowsGen/Quarry: the scaffolds, rails, heaps, lanterns, the winch and the three tunnels (v03: the model's adit
+	-- and the kobolds' doors at both its shoulders)
 	replacesBuilds = {
 		"QuarryTunnel_1",
+		"QuarryTunnel_2",
+		"QuarryTunnel_3",
 		"QuarryScaffold_1",
 		"QuarryScaffold_2",
 		"QuarryScaffold_3",
@@ -1472,10 +1491,11 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "meadows_diggings",
 		kind = "koboldMiner",
-		plaza = { { 1, -10, 14 } }, -- the floor's open middle (Data/MeadowsGrounds: the kobolds' camp group)
+		plaza = { { 1, -10, 19 } }, -- the floor's open middle (Data/MeadowsGrounds: the kobolds' camp group)
 		gate = { 0, -30 }, -- between the horseshoe's ends
 		door = { -1, -66 }, -- on the model's road, at the ramp's foot (Data/Terrain/meadows ramps)
-		-- (2026-12-23: not enlarged, its pit is cut to the model: Data/Terrain/meadows quarry; the Elite left of the way in)
+		-- (2026-12-23: not enlarged, its pit is cut to the model: Data/Terrain/meadows quarry; the Elite left of the way in, in v03
+		-- the foreman's court)
 		elite = { x = -34, y = -49, r = 20.5, variant = "elite" },
 	},
 })
@@ -1843,8 +1863,8 @@ GEO.world_rabbit_glade_01 = require("@self/Models/world_rabbit_glade_01") :: any
 -- arrival (-672, 0). Stands for the generator's warrens in its outline and the shepherd's basket.
 table.insert(PLACEMENTS, {
 	id = "rabbit_glade",
-	-- 2026-12-23 (owner: no room in the places): the rabbits on the glade by the gate, a wolf Elite (rabbits have
-	-- none) between the garden and the hill
+	-- 2026-12-23 (owner: no room in the places): the rabbits on the glade by the gate, their king (2026-12-26, a wolf
+	-- before) between the garden and the hill
 	scale = 1.2,
 	-- a ledge under the brook's water between the stepping stones: from the bed they are too high a step at this size
 	fill = { { kind = "box", x = { -36, -25.5 }, y = { -23, -19 }, z = { -2.2, -0.6 } } },
@@ -1866,7 +1886,7 @@ table.insert(PLACEMENTS, {
 		plaza = { { 0, -38, 19 } },
 		gate = { 0, -44 },
 		door = { 0, -66 },
-		elite = { x = 43.7, y = -7.5, r = 15.1, variant = "elite", kind = "wolf" },
+		elite = { x = 43.7, y = -7.5, r = 15.1, variant = "elite" },
 	},
 })
 -- (end polana-krolikow)
@@ -1994,11 +2014,8 @@ table.insert(PLACEMENTS, {
 	rot = 160,
 	-- on the plateau's flat (Data/Lands/oldwood)
 	ground = { samples = { { 0, 0 }, { 0, -30 }, { -30, 0 }, { 30, 0 }, { 0, 30 } }, sink = 0 },
-	-- the bank under the troll's cairn, and the boulder's foot at the gate
-	pads = {
-		{ x = 28.5, y = 36.5, rIn = 6, rOut = 11, h = 2.4, material = "Ground" },
-		{ x = -16.5, y = -43.3, rIn = 4, rOut = 8, h = 1.8, material = "Ground" },
-	},
+	-- (2026-12-26, v02: the earth is the terrain itself, Geo.relief: the banks at the walls' feet, the roost's floor)
+	pads = {},
 	clear = 88,
 	persistent = false,
 	sites = { "batCliffs" },

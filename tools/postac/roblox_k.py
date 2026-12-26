@@ -23,6 +23,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "layered"))
 import bpy  # noqa: E402,I001
 from mathutils import Vector  # noqa: E402
+from mathutils.bvhtree import BVHTree  # noqa: E402
 
 import cialo_b  # noqa: E402
 import cialo_k  # noqa: E402
@@ -111,10 +112,78 @@ def place(warp, part, p, room):
     return at.lerp(p, t * t * (3 - 2 * t))
 
 
+# Veils lying on each other: where the warp blends from the head to the back they closed in and an inner one came through
+# (the Oracle's nape, up to 0.06). (outfit, layer) -> the gap kept between them, the outer one moved out.
+STACKED = {("wyrocznia", "L6_Welony"): 0.014}
+SHEET = 150  # triangles: a veil, not a coin or a tassel on it
+
+
+def sheets_of(me):
+    """The big connected sheets of a layer (points at one place are one), each as its faces' point lists."""
+    up = list(range(len(me.vertices)))
+
+    def root(i):
+        while up[i] != i:
+            up[i] = up[up[i]]
+            i = up[i]
+        return i
+
+    at = {}
+    for v in me.vertices:
+        up[root(v.index)] = root(at.setdefault(tuple(round(c, 4) for c in v.co), v.index))
+    for poly in me.polygons:
+        for i in poly.vertices[1:]:
+            up[root(i)] = root(poly.vertices[0])
+    out = {}
+    for poly in me.polygons:
+        out.setdefault(root(poly.vertices[0]), []).append(tuple(poly.vertices))
+    return [faces for faces in out.values() if len(faces) > SHEET]
+
+
+def restack(me, sheets, gap, step=0.02, soft=0.16):
+    """Moves each sheet hanging down the back (+y) out over the one under it: one move per height, over the whole width and
+    easing out `soft` above and below, so it stays a hanging cloth."""
+    co = [v.co.copy() for v in me.vertices]
+
+    def back(tree, x, z):
+        hit = tree.ray_cast(Vector((x, 3.0, z)), Vector((0, -1, 0)), 6.0)[0]
+        return hit.y if hit is not None else None
+
+    sheets = [faces for faces in sheets if all(co[i].y > 0 for f in faces for i in f)]  # (not the one round the shoulders)
+    points = [sorted({i for f in faces for i in f}) for faces in sheets]
+    order = sorted(range(len(sheets)), key=lambda k: sum(co[i].y for i in points[k]) / len(points[k]))
+    moved = 0.0
+    for lo, hi in zip(order, order[1:]):
+        pts = points[hi]
+        trees = [BVHTree.FromPolygons(co, sheets[k]) for k in (lo, hi)]
+        half, z0, z1 = max(abs(co[i].x) for i in pts), min(co[i].z for i in pts), max(co[i].z for i in pts)
+        need = {}
+        for a in range(int((z1 - z0) / step) + 1):
+            z = z0 + a * step
+            for b in range(int(2 * half / step) + 1):
+                x = b * step - half
+                y = [back(t, x, z) for t in trees]
+                if None not in y and y[1] - y[0] < gap / 2:
+                    need[a] = max(need.get(a, 0.0), gap + y[0] - y[1])
+        for i in pts:
+            out = 0.0
+            for a, n in need.items():
+                d = min(1.0, max(0.0, abs(co[i].z - z0 - a * step) - 0.06) / soft)
+                out = max(out, n * (1 - d * d * (3 - 2 * d)))
+            co[i].y += out
+            moved = max(moved, out)
+    for v, c in zip(me.vertices, co):
+        v.co = c
+    me.update()
+    return moved
+
+
 def warp_layers(warp, layers, heads, oid=""):
     """An outfit's layers under the warp, each point by the R15 parts it is skinned to; its own bones' heads too."""
     for lname, (me, gnames) in layers.items():
         room = HEAD_ROOM.get((oid, lname))
+        stacked = STACKED.get((oid, lname))
+        sheets = sheets_of(me) if stacked else []
         for v in me.vertices:
             acc = {}
             for g in v.groups:
@@ -125,14 +194,28 @@ def warp_layers(warp, layers, heads, oid=""):
                 p = v.co.copy()
                 v.co = sum((place(warp, part, p, room) * w for part, w in acc.items()), Vector()) / total
         me.update()
+        if stacked:
+            print(oid, lname, "veils moved out by up to", round(restack(me, sheets, stacked), 3))
     return layers, {name: warp.point(R.r15(name), at) for name, at in heads.items()}
+
+
+def box_cuts(oid):
+    return {k: x for k, x in R.OUTFITS[oid].get("extract", {}).items() if "box" in x}
 
 
 def export_outfits(body, warp, ids, src, out):
     """The woman's layers and kits of the outfits `ids` (roblox_b.OUTFITS)."""
     R.LAYER, R.KIT = "lbk_", "kbk_"
     load = R.import_layers
-    R.import_layers = lambda path: warp_layers(warp, *load(path), oid=os.path.basename(os.path.dirname(path)))
+
+    def load_warped(path):
+        oid = os.path.basename(os.path.dirname(path))
+        layers, heads = load(path)
+        # a piece cut out by a box (given in body B's space) is cut before the warp
+        R.extract_pieces(oid, {"extract": box_cuts(oid)}, layers)
+        return warp_layers(warp, layers, heads, oid=oid)
+
+    R.import_layers = load_warped
     R.outfit_maps = lambda *_: {}
     R.outfit_material = lambda oid, _maps: bpy.data.materials.new(f"mat_{oid}")
     report, outfits = {}, {}
@@ -141,8 +224,9 @@ def export_outfits(body, warp, ids, src, out):
         os.makedirs(folder, exist_ok=True)
         cfg = dict(R.OUTFITS[oid])
         # boxes and glow points are given in body B's space
-        if "cage_skip" in cfg or any("box" in x for x in cfg.get("extract", {}).values()):
-            raise SystemExit(f"{oid}: cage_skip / extract box: give its boxes for the woman's body")
+        if "cage_skip" in cfg:
+            raise SystemExit(f"{oid}: cage_skip: give its box for the woman's body")
+        cfg["extract"] = {k: x for k, x in cfg.get("extract", {}).items() if "box" not in x}
         for key in ("glow", "glows"):
             if key in cfg:
                 many = cfg[key] if key == "glows" else [cfg[key]]
@@ -194,10 +278,15 @@ def write_outfits(path, outfits, rest):
     lines += [
         "} :: { [string]: Outfit })",
         "",
-        "-- The woman's cut of a look: a starting outfit (Data/StarterOutfits) is worn from its class outfit's pieces.",
+        "-- The woman's cut of a look: a cut (Data/StarterOutfits, Data/RewardOutfits) is worn from its base outfit's pieces, unlit",
+        "-- when the cut is.",
         "function OutfitsK.of(id: string): Outfit?",
         "\tlocal def = OutfitsB.outfits[id]",
-        '\treturn OutfitsK.outfits[id] or (if def then OutfitsK.outfits[string.gsub(def.kit, "^kb_", "")] else nil)',
+        '\tlocal own = OutfitsK.outfits[id] or (if def then OutfitsK.outfits[string.gsub(def.kit, "^kb_", "")] else nil)',
+        "\tif def and own and (own.glow or own.glows) and not (def.glow or def.glows) then",
+        "\t\treturn { swing = own.swing }",
+        "\tend",
+        "\treturn own",
         "end",
         "",
         "return table.freeze(OutfitsK)",
