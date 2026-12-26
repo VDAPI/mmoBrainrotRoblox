@@ -1829,10 +1829,10 @@ local MOUNT_OF: { [string]: string } = {
 	mountskin_gladiator = "mount_horse",
 	mountskin_raven = "mount_horse",
 	mountskin_dapple = "mount_horse",
-	mountskin_lantern = "mount_horse", -- 2026-12-26: its new model (tools/mountgear/kon_latarnia.py) has the horse's skeleton
 	mountskin_cinder = "mount_azgor",
 	mountskin_shade = "mount_morvane",
 	mountskin_spring = "mount_morvane",
+	mountskin_lantern = "mount_morvane",
 	mountskin_s1_frost = "mount_vaelgrath",
 	mountskin_ivory = "mount_royal",
 }

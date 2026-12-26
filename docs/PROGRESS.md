@@ -168,7 +168,8 @@
 - **Rząd Gladiatora, Czaprak straży latarń, Lisek, Kotek (postac R23, 2026-12-26):** w kodzie, 4 modele czekają na import
   (`garderoba/do_importu/R23-zbroje-zwierzaki`), do tego czasu stare; ikony stare. Nieobejrzane w Studio: maska świecenia latarń (`EmissiveMaskContent`),
   strzemiona w galopie, latarnie a peleryny, siad i ruch Kotka. Popielata maść Czapraka nie działa (`Mounts.coatTint` tylko przyciemnia).
-  **`mountskin_ivory` (R22) ma szkielet konia, a w `Data/Cosmetics.MOUNT_OF` wciąż jest na gryfie (`mount_royal`)**: do rozstrzygnięcia.
+  **Zły wierzchowiec:** nowe `mountskin_lantern` (R23) i `mountskin_ivory` (R22) mają szkielet konia, a w `Data/Cosmetics.MOUNT_OF` są na `mount_morvane` i `mount_royal`.
+  Nie importować ich do decyzji: przeniesienie na konia zostawia Rumakowi i Gryfowi po 3 rzędy (`mounts.spec` wymaga 4).
 - **Nowy Smoczek (postac R15, 2026-12-24):** w kodzie, model `pet_drake` czeka na import (`R15-zwierzaki`); do tego czasu stary Smoczek bez zmian,
   bez dymka. Ikona w sklepie nadal stara. Nieobejrzane w Studio: dymek w świecie i w podglądzie, powieki, skrzydła w ciasnych miejscach.
 - **Gwiezdna Suknia na ciele B (postac R15, 2026-12-24):** 600, w kodzie; paczka `garderoba/do_importu/R15-stroje` czeka na wgranie, razem z
