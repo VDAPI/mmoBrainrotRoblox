@@ -1,7 +1,7 @@
 """The witch's cat (pet_cat; postac.pet_kot, 2026-12-26; the first cat was the bare tabby of 2026-12-11): a slim grey
 tabby on the shared `quad` skeleton in its mistress's things: a dark patched hood with holes for the ears, a brass bell
 on its drooping point, a pouch of herbs on the collar that ties it. A cat by its line: the back arched over the loins,
-the shoulders low between the blades, a proud neck, a thick tail held as a question mark. The right ear was torn long
+the shoulders low between the blades, a short neck in the cowl's three folds, a thick tail held as a question mark. The right ear was torn long
 ago; the eyes are amber.
 
 The hood is one closed mesh from the body's own distance field (grown by the cloth's thickness, a point added, the face
@@ -41,20 +41,24 @@ def spline(pts, n):
     return out
 
 
+def lean(x, y, z, a=math.radians(25)):
+    return x * math.cos(a) - z * math.sin(a), y, 0.74 + z * math.cos(a) + x * math.sin(a)
+
+
 class Cat(Pup):
     ID = 'pet_cat'
     VARIANT = 'a'
-    BOX = ((-0.42, -0.95, -0.02), (0.42, 0.95, 1.6))
+    BOX = ((-0.6, -0.95, -0.02), (0.42, 0.95, 1.6))
     VOXEL = 0.0075
     SCALE = 0.95
     TRIS = 4060
-    HOOD_TRIS = 1150
+    HOOD_TRIS = 1500
     SMOOTH = 6
     DETAIL = {'Head': 1.7, 'Jaw': 1.7, 'EarL': 1.25, 'EarR': 1.25}
     FUR_ACROSS = (26.0, 74.0)
     FUR_ALONG = (4.0, 10.0)
     FUR_DEPTH = 0.006
-    H = V((0.0, 0.585, 0.95))
+    H = V((0.0, 0.582, 0.885))
     EYE_R = 0.039
     EYE_AT = (0.071, 0.122, 0.018)
     GAZE = (0.24, 1.0, 0.02)
@@ -70,11 +74,12 @@ class Cat(Pup):
     EAR_FLAT = 0.36
     FLOP = None
     TORN = 1  # the side of the ear with the old tear
-    SPINE = [(0, -0.3, 0.625), (0, -0.11, 0.665), (0, 0.09, 0.645), (0, 0.26, 0.6), (0, 0.375, 0.65), (0, 0.46, 0.76),
-             (0, 0.52, 0.865)]
-    # the question mark: up off the croup, out to the right, over and down to the left (seen from behind)
-    TAIL = [(0, -0.45, 0.665), (0.0, -0.585, 0.74), (-0.02, -0.655, 1.0), (0.165, -0.69, 1.21), (0.045, -0.705, 1.425),
-            (-0.19, -0.68, 1.315)]
+    SPINE = [(0, -0.3, 0.625), (0, -0.11, 0.665), (0, 0.09, 0.645), (0, 0.26, 0.6), (0, 0.375, 0.65), (0, 0.462, 0.738),
+             (0, 0.525, 0.822)]
+    # the question mark: up off the croup, out to the left, over and back to the right (seen from behind), the whole arc
+    # leant 25 degrees to the left, so from the player's place it stands beside the mantle, not before it
+    TAIL = [(0, -0.45, 0.665), (0.0, -0.585, 0.74)] + [
+        lean(x, y, z) for x, y, z in ((0.02, -0.655, 0.26), (-0.18, -0.69, 0.46), (-0.125, -0.71, 0.675), (0.035, -0.695, 0.575))]
     TAIL_R = [0.054, 0.055, 0.057, 0.059, 0.058, 0.046]
     LEGS = {
         'scap': (0.1, 0.25, 0.71), 'shoulder': (0.125, 0.325, 0.475), 'elbow': (0.13, 0.235, 0.32),
@@ -164,7 +169,7 @@ class Cat(Pup):
     def peak(self):
         H = self.H
         if self.VARIANT == 'a':  # a witch's point: up and back, its end bent over by the bell
-            return [H + V(p) for p in ((0, -0.05, 0.09), (0, -0.115, 0.24), (0.0, -0.175, 0.375), (-0.03, -0.235, 0.465), (-0.1, -0.29, 0.44))], \
+            return [H + V(p) for p in ((0, -0.055, 0.085), (0, -0.135, 0.215), (0.0, -0.21, 0.33), (-0.03, -0.285, 0.405), (-0.105, -0.335, 0.37))], \
                 [0.112, 0.08, 0.05, 0.03, 0.016]
         return [H + V(p) for p in ((0, -0.05, 0.08), (0, -0.16, 0.16), (0.01, -0.28, 0.16), (0.03, -0.38, 0.06), (0.05, -0.44, -0.08))], \
             [0.125, 0.095, 0.065, 0.045, 0.022]
@@ -206,11 +211,36 @@ class Cat(Pup):
         ang = np.arctan2(P[..., 0], q @ unit(np.cross(self.AX, (1, 0, 0))) * -1)
         low = tx.smooth(0.3, 0.0, q @ self.AX)
         G.d -= (low * 0.007 * np.sin(ang * 9 + 2 * np.sin(ang * 2)) + 0.006 * low).astype(np.float32)
+        # and its hem stands off the shoulders
+        G.d -= (0.02 * tx.smooth(0.07, -0.1, q @ self.AX)).astype(np.float32)
+        self.folds(G)
         rim = self.face(P)
         G.d = np.maximum(G.d - 0.012 * np.exp(-((rim - 0.016) / 0.014) ** 2), -rim)  # a rolled hem round the face
         G.d = np.maximum(G.d, -self.hem(P)).astype(np.float32)
         self.G = G
         self.hood_sample = tx.sdf_sampler(G)
+
+    # the cowl's heavy folds over the collar: along the neck, thickness, how far it stands out, its sag in front
+    FOLDS = ((0.028, 0.034, 0.026, -0.012), (0.086, 0.032, 0.024, 0.01), (0.138, 0.027, 0.012, 0.026))
+
+    def folds(self, G):
+        v = tx.sdf_sampler(G)
+        self.fold_line = []
+        ax = unit((0, 0.5, 0.86))
+        top, rt = unit((0, -0.86, 0.5)), V((1.0, 0, 0))
+        for i, (up, r, out, sag) in enumerate(self.FOLDS):
+            c = V(self.SPINE[5]) + V((0, -0.012, -0.0)) + ax * up
+            pts = []
+            for k in range(24):
+                a = 2 * math.pi * k / 24
+                d = top * math.cos(a) + rt * math.sin(a)
+                q = c - ax * (sag * (1 - math.cos(a)) / 2 + 0.009 * math.sin(2 * a + 1.7 * i) + 0.005 * math.sin(5 * a + i))
+                ts = np.linspace(0, 0.3, 120)
+                w = np.nonzero(v(q + ts[:, None] * d) < 0)[0]
+                pts.append((q + d * (ts[w[-1]] - r * 0.45 + out), r * (0.9 + 0.16 * math.sin(3 * a + 2.1 * i))))
+            self.fold_line.append(pts)
+            for (p, r0), (q, r1) in zip(pts, pts[1:] + pts[:1]):
+                G.add(sdf.round_cone(p, q, r0, r1), k=0.008)
 
     def hood(self):
         verts, faces, _ = self.G.mesh()
@@ -224,7 +254,7 @@ class Cat(Pup):
         bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.nonzero(inside)[0]], context='VERTS')
         bm.to_mesh(o.data)
         bm.free()
-        pk.smooth_decimate(o, self.HOOD_TRIS, 2)
+        pk.smooth_decimate(o, self.HOOD_TRIS, 1)
         n = len(o.data.vertices)
         for key, val in (('gid', -1.0), ('gv', 0.5), ('gu', 0.0), ('rnd', 5.0)):
             o.data.attributes.new(key, 'FLOAT', 'POINT').data.foreach_set('value', np.full(n, val, dtype=np.float32))
@@ -270,7 +300,7 @@ class Cat(Pup):
         """The collar over the cowl: a loop round the neck, on whatever is outermost there."""
         body = self.sample
         both = lambda p: np.minimum(body(p), self.hood_sample(p))  # noqa: E731
-        c = V(self.SPINE[5]) + V((0, -0.012, -0.035))
+        c = V(self.SPINE[5]) + V((0, -0.012, -0.045))
         ax = unit((0, 0.42, 0.9))
         top, rt = unit((0, -0.9, 0.42)), V((1.0, 0, 0))
         path, nrm = [], []
@@ -291,7 +321,18 @@ class Cat(Pup):
                 g = unit([both((m[i] + e[q])[None])[0] - both((m[i] - e[q])[None])[0] for q in range(3)])
                 m[i] = m[i] - g * (both(m[i][None])[0] - 0.003) * 0.8
         path = list(m) + [m[0]]
-        self.band('collar', path, nrm, [0.042] * 19, 0.012, LEATHER, across=[ax] * 19)
+        nrm, across = [], []
+        for i in range(18):  # flat on the cloth, not straight up off the neck
+            g = unit([both((m[i] + e[q])[None])[0] - both((m[i] - e[q])[None])[0] for q in range(3)])
+            t = unit(m[(i + 1) % 18] - m[i - 1])
+            across.append(unit(np.cross(g, t)))
+        across = [a * (1 if a @ ax > 0 else -1) for a in across]
+        across = [unit(across[i - 1] + 2 * across[i] + across[(i + 1) % 18]) for i in range(18)]
+        for i in range(18):
+            t = unit(m[(i + 1) % 18] - m[i - 1])
+            n = unit(np.cross(across[i], t))
+            nrm.append(n * (1 if n @ (m[i] - c) > 0 else -1))
+        self.band('collar', path, nrm + nrm[:1], [0.042] * 19, 0.012, LEATHER, across=across + across[:1])
         self.collar = path, nrm
         return path, nrm
 
@@ -311,8 +352,8 @@ class Cat(Pup):
             self.leaf(top, unit(UP + sd * dx + n * dn), n + sd * 0.4 * dx, l, gid)
 
     def small_bell(self, tip, gid):
-        r = 0.036
-        self.bell(tip - V((0, 0, 0.022)), r, gid)
+        r = 0.05
+        self.bell(tip - V((0, 0, 0.026)), r, gid)
         for o, part, bone, _ in self.parts[-2:]:
             pass
         self.parts[-2:] = [(o, part, 'Head', x) for o, part, _, x in self.parts[-2:]]
@@ -359,27 +400,22 @@ class Cat(Pup):
             self.fluff(j['elbow'] + V((0, 0, 0.05)), (s * 0.35, -1, 0), (s * 0.1, -0.5, -1), 0.09, 0.06, 0.16, seed=50, wisps=0.2, thick=0.3)
             for i, (dz, ln) in enumerate(((0.03, 0.12), (-0.04, 0.125), (-0.11, 0.1))):  # breeches
                 self.fluff(j['hip'] + V((s * 0.015, -0.03, dz)), (s * 0.35, -1, 0), (s * 0.1, -0.6, -1), ln, 0.085, 0.16, seed=90 + i, wisps=0.35, thick=0.3)
-            for i, (y, a, ln) in enumerate(((0.03, 66, 0.14), (-0.08, 84, 0.14), (-0.12, 50, 0.14), (-0.2, 72, 0.15), (-0.29, 48, 0.15), (-0.32, 82, 0.14))):
-                a = s * (a + rng.uniform(-8, 8))
-                r = math.radians(a)
+            for i, (y, a, ln) in enumerate(((-0.1, 84, 0.15), (-0.2, 62, 0.16), (-0.31, 80, 0.15))):  # sleek sides
+                r = math.radians(s * (a + rng.uniform(-8, 8)))
                 z = np.interp(y, [p[1] for p in self.SPINE], [p[2] for p in self.SPINE])
-                self.tuft((0, y, z), (math.sin(r), 0, math.cos(r)), (0.1 * s, -1, -0.45), ln * rng.uniform(0.85, 1.15), 0.075, 0.05,
-                          seed=200 + i, thick=0.2, wisps=0.2)
+                self.tuft((0, y, z), (math.sin(r), 0, math.cos(r)), (0.05 * s, -1, -0.35), ln * rng.uniform(0.9, 1.1), 0.085, 0.0,
+                          seed=200 + i, thick=0.12, wisps=0)
         for i, (x, z, ln) in enumerate(((-0.05, 0.6, 0.12), (0.05, 0.6, 0.12), (0.0, 0.565, 0.14), (-0.045, 0.52, 0.11), (0.045, 0.52, 0.11))):
             self.tuft((x, 0.3, z), (x, 1, -0.1), (x * 2, -0.2, -1), ln, 0.062, 0.32, seed=70 + i, wisps=0.6)
         for i, y in enumerate((0.1, 0.02, -0.07, -0.14)):  # the belly's loose fringe
             s = 1 if i % 2 else -1
             self.fluff((s * 0.03, y, 0.6), (s * 0.25, 0, -1), (s * 0.1, -1, -0.45), 0.085, 0.07, 0.16, seed=80 + i, wisps=0.2, thick=0.3)
-        for i, (y, a) in enumerate(((0.03, 6), (-0.06, -16), (-0.15, 12), (-0.24, -8), (-0.33, 16), (-0.4, -12))):  # the arched back
-            r = math.radians(a)
-            z = np.interp(y, [p[1] for p in self.SPINE], [p[2] for p in self.SPINE])
-            self.tuft((0, y, z), (math.sin(r), -0.2, math.cos(r)), (0.2 * math.sin(r), -1, -0.1), 0.14, 0.085, 0.03, seed=120 + i, thick=0.18, wisps=0.15)
         # the thick tail: fur laid along the curl, wider toward its end
         line = self.tail_line()
         for i in range(4, len(line) - 1, 2):
             d = unit(line[min(i + 1, len(line) - 1)] - line[i - 1])
             k = i / len(line)
-            self.ring(line[i], d, 4 if i % 4 else 5, 0.12, 0.078, lambda a, r, d=d: d, 0.1, 100 + i, jitter=0.35)
+            self.ring(line[i], d, 4 if i % 4 else 5, 0.1, 0.078, lambda a, r, d=d: d, 0.1, 100 + i, jitter=0.35)
         d = unit(line[-1] - line[-3])
         self.ring(line[-1] - d * 0.03, d, 5, 0.1, 0.07, lambda a, r, d=d: d - 0.35 * r, 0.0, 131, jitter=0.2)
 
@@ -432,9 +468,9 @@ class Cat(Pup):
     PATCHES = (
         ((0.075, -0.13, 0.9), (0.75, -0.5, 0.45), (0.062, 0.05), 14, '#5F6B3C'),
         ((-0.05, 0.205, 0.74), (-0.3, -0.45, 0.9), (0.07, 0.056), -22, '#7A4A34'),
-        ((-0.11, 0.43, 1.02), (-0.9, -0.3, 0.3), (0.05, 0.06), 18, '#6B5A8E'),
+        ((-0.11, 0.43, 0.955), (-0.9, -0.3, 0.3), (0.05, 0.06), 18, '#A88A54'),
         ((0.1, 0.3, 0.7), (0.8, -0.1, 0.55), (0.05, 0.046), 30, '#8A7A4C'),
-        ((0.03, 0.4, 1.2), (0.2, -0.75, 0.5), (0.05, 0.062), -10, '#6B5A8E'),
+        ((0.03, 0.4, 1.12), (0.2, -0.75, 0.5), (0.05, 0.062), -10, '#3E6A70'),
         ((-0.11, 0.42, 0.62), (-0.7, 0.6, 0.1), (0.05, 0.05), 8, '#5F6B3C'),
     )
 
@@ -490,7 +526,7 @@ class Cat(Pup):
     LINE = '#17131A'
     INNER = '#B98C88'
     SHADE = '#5A5874'
-    HOOD = ('#372A48', '#1B1526', '#66557E', '#B9A9C4')  # cloth, its depth, worn, thread
+    HOOD = ('#66568A', '#30274A', '#9685B4', '#E6DDEA')  # cloth, its depth, worn, thread
 
     def paint(self, ctx):
         P, N, H, h = ctx.P, ctx.N, self.H, tx.hexc
@@ -600,11 +636,36 @@ class Cat(Pup):
         ao = np.where(locks, ao + (1 - ao) * 0.35, ao)
         cav = np.where(ctx.part == cr.PART_BODY, 0.82 + 0.18 * ctx.cav, 1.0)
         col = col * (shade + (1 - shade) * ao[:, None]) * cav[:, None] * (0.94 + 0.1 * np.clip(N[:, 2], -0.4, 1))[:, None]
-        lidm = ctx.part == cr.PART_LID
-        col[lidm] = tx.mix(np.tile(h(c_['BASE']) * 0.85, (lidm.sum(), 1)), h(self.LINE), tx.smooth(0.55, 0.95, ctx.f['rim'][lidm]))
+        self.lids(ctx, col, c_)
         self.paint_gear(ctx, col, ao)
         col[ctx.part == WHISKER] = h('#F4F1EA')
         return np.clip(self.eyes(ctx, col), 0, 1)
+
+    def lids(self, ctx, col, c_):
+        """The lids painted as they lie shut: the face's fur and stripes run on over them, a shadow in the crease over the
+        ball, a dark lash line sagging along the lower edge of the eye."""
+        h = tx.hexc
+        for s in (-1, 1):
+            m = (ctx.part == cr.PART_LID) & (np.sign(ctx.P[:, 0]) == s)
+            g = self.gaze(s)
+            sd = unit(np.cross(g, UP))
+            up = np.cross(sd, g)
+            v = (ctx.P[m] - self.eyeball(s)) @ (np.stack([sd, g, up], axis=1) @ sdf.euler(rx=125.0)) / (self.EYE_R * 1.1)
+            x, z = v[:, 0] * s, v[:, 2]  # x: + toward the ear; z: up the shut lid
+            n = tx.fbm(v * V((3.0, 1, 1)) + 7 * s, 2.2, 2, seed=9)
+            c = np.tile(h(c_['BASE']) * 0.95, (len(v), 1)) * (1 + 0.14 * n)[:, None]
+            for at, lean_, w in ((-0.3, -0.3, 0.1), (0.24, 0.35, 0.12)):  # the brow's stripes run down over them
+                d = np.abs(x - at - lean_ * (z + 0.1) - 0.06 * n) - w * tx.smooth(-0.12, 0.4, z) + 0.05 * tx.smooth(0.05, -0.05, z)
+                c = tx.mix(c, h(c_['STRIPE']), tx.smooth(0.05, -0.03, d) * 0.85)
+            c = tx.mix(c, h(self.LINE), tx.smooth(0.2, 0.55, z + 0.12 * x * x) * 0.85)
+            low = z - (self.LASH + 0.3 * x * x)
+            c = tx.mix(c, h(self.LINE), tx.smooth(0.34, 0.1, low) * 0.35)
+            c = tx.mix(c, h(self.LINE), tx.smooth(0.16, 0.1, np.abs(low)))
+            c = tx.mix(c, h(self.LINE), tx.smooth(0.0, -0.1, low) * 0.6)
+            c = tx.mix(c, h(self.LINE), tx.smooth(-0.72, -0.8, z))  # its edge, seen while it falls
+            col[m] = c
+
+    LASH = -0.41  # the lash line's lowest point down the shut lid (parts of the ball)
 
     def own_gear(self, ctx, col, shade, n3, n4):
         h = tx.hexc
@@ -616,6 +677,11 @@ class Cat(Pup):
         c = np.tile(base, (ctx.n, 1)) * (1 + 0.12 * n4)[:, None]
         c = tx.mix(c, deep, tx.smooth(0.0, -0.45, big) * 0.75)
         c = tx.mix(c, worn, tx.smooth(0.1, 0.55, big) * 0.5)
+        ds = np.sort([np.min([seg_dist(P, a[0], b[0])[1] - a[1] for a, b in zip(l, l[1:] + l[:1])], axis=0) for l in self.fold_line], axis=0)
+        near = tx.smooth(0.03, 0.01, ds[0])
+        c = tx.mix(c, worn, near * tx.smooth(0.012, 0.03, ds[1] - ds[0]) * tx.smooth(-0.1, 0.6, N[:, 2]) * 0.4)
+        c = tx.mix(c, deep, np.clip(tx.smooth(0.016, 0.0, ds[1] - ds[0]) * near + tx.smooth(0.0, 0.012, ds[0]) * tx.smooth(0.035, 0.014, ds[0]) * 0.7
+                                    + near * tx.smooth(-0.15, -0.8, N[:, 2]) * 0.5, 0, 1) * 0.85)
         weave = np.sin(P[:, 0] * 330 + P[:, 1] * 90) * np.sin(P[:, 2] * 330 - P[:, 1] * 90)
         c = c * (1 + 0.07 * weave)[:, None]
         # the hems: a worn edge, a line of big stitches along the face and the mantle

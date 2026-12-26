@@ -129,7 +129,7 @@ def main():
         pose(arm, frames('stand')[1])
         bpy.data.objects['__floor'].hide_render = True
         sc.render.film_transparent = True
-        shoot(a.out, *fit(points(), 38, 8, 0.94), 512, 512)
+        shoot(a.out, *fit(points(), -38, 8, 0.94), 512, 512)
     elif a.mode == 'przed_po':
         views = (('przod 3/4', C, 32, 8, 6.2), ('bok', C, 90, 6, 6.2), ('tyl z gory', C, 180, 35, 6.2), ('pysk', HEAD, 28, 4, 2.8))
         for name, path in (('dzis w grze', a.old), ('nowy', a.glb)):
