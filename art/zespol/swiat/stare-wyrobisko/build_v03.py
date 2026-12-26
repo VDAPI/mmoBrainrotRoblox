@@ -1808,23 +1808,23 @@ def court():
             solid(-4.2, 4.1, -2.9, 3.4, 1.2, 3.0)
             solid(-2.9, 3.0, -1.1, 3.4, 2.9, 10.0)
             # at both sides of him two half-worked stones, his colours nailed to them
-            for sx, h, ln in ((-1, 15.5, 0.08), (1, 13.0, -0.06)):
-                with place((sx * 7.5, 3.0, 0), ry=ln):
+            for sx, h, ln in ((-1, 15.5, 0.03), (1, 13.0, -0.04)):
+                with place((sx * 8.3, 3.0, 0), ry=ln):
                     hull('wap1' if sx < 0 else 'wap2', [(dx * 2.3, dy * 1.6, -1.6) for dx in (-1, 1) for dy in (-1, 1)] +
                          [(dx * 1.9, dy * 1.3, h + (0.9 if dx * sx > 0 else -0.6)) for dx in (-1, 1) for dy in (-1, 1)])
                     for j in range(5):
                         quad('wap_c', [(-1.75 + j * 0.42, -1.72, 0.8), (-1.6 + j * 0.42, -1.72, 0.8), (-1.6 + j * 0.42, -1.66, 3.0), (-1.75 + j * 0.42, -1.66, 3.0)], (0, -1, 0))
-                solid(sx * 7.5 - 2.3, sx * 7.5 + 2.3, 1.4, 4.6, -1.2, h)
+                solid(sx * 8.3 - 2.3, sx * 8.3 + 2.3, 1.4, 4.6, -1.2, h)
             hull('wap2', [(sx * 5.9, 4.3 + dy, zz_) for sx in (-1, 1) for dy in (0, 1.9) for zz_ in (-1.4, 7.4)] + [(-1.9, 4.5, 11.0), (2.4, 4.5, 10.0), (0, 6.2, 10.2)])
             solid(-5.9, 5.9, 4.3, 6.2, -1.2, 9.0)
         for sx, h, m in ((-1, 15.0, 'lata1'), (1, 12.6, 'lata3')):
-            xx = sx * 7.4 + (0.95 if sx < 0 else -0.75)
+            xx = sx * 8.3 + (0.35 if sx < 0 else -0.4)
             for j, (z0, z1, w0, w1) in enumerate(((h - 1.4, h - 4.4, 1.5, 1.45), (h - 4.3, h - 7.4, 1.45, 1.35), (h - 7.3, h - 9.4, 1.3, 0.35))):
                 hull([m, 'lata2' if sx > 0 else m, 'lata4' if sx < 0 else m][j], [(xx + s * w + (0.05 * j), yy, z) for s in (-1, 1) for z, w in ((z0, w0), (z1, w1)) for yy in (1.0 - 0.06 * (j % 2), 1.18)])
             beam('belki', (xx - 1.9, 1.05, h - 1.3), (xx + 1.9, 1.05, h - 1.2), 0.3)
             flame_sign((xx, 0.92, h - 5.2), 0.95)
         # the seat: an ore cart on its end, stuffed with rags and coin
-        with scaled((0.05, 0.95, 4.42), 1.3), place((0, 0, 0), rx=-0.12):
+        with scaled((0.05, 0.95, 4.42), 1.45), place((0, 0, 0), rx=-0.12):
             hull('rdza', [(sx * 1.9, yy, zz_) for sx in (-1, 1) for yy, zz_ in ((0.9, 0), (1.6, 0), (0.9, 4.6), (1.6, 4.4))])
             for sx in (-1, 1):
                 hull('rdza', [(sx * q, yy, zz_) for q in (1.75, 2.05) for yy, zz_ in ((-1.5, 0), (1.5, 0), (-1.3, 2.0), (1.4, 4.4))])
@@ -1837,7 +1837,7 @@ def court():
         # the fan of tools behind it: a crown of picks and shovels
         with scaled((0, 3.9, 6.4), 1.15):
             for i in range(5):
-                t = math.radians(-46 + 23 * i)
+                t = math.radians(-30 + 15 * i)
                 L = 7.4 + (1.2 if i % 2 == 0 else 0) + (0.4 if i == 2 else 0)
                 a = Vector((math.sin(t) * 1.6, -0.1 * (i % 2), math.cos(t) * 1.6))
                 b = Vector((math.sin(t) * L, -0.1 - 0.1 * (i % 2), math.cos(t) * L))
@@ -1856,9 +1856,9 @@ def court():
             lamp_at((-3.2, -3.4, 3.0), 300)
             lamp_at((3.6, -3.2, 3.0), 300)
         with culled(flat_down):
-            loot((-9.6, -3.4, 0.5), 1.25, 105)
+            loot((-6.1, -8.1, -0.2), 1.25, 105)
             loot((8.4, -2.4, -0.3), 0.8, 106, chest=False)
-        solid_cyl(-9.6, -3.4, 2.2, -0.5, 1.8)
+        solid_cyl(-6.1, -8.1, 2.2, -0.5, 1.8)
     court_rock()
     # his ring: worn stones let into the ground, four stumps with candle ends, two leaning stones towards the slide
     G = 'dwor'
@@ -2169,7 +2169,7 @@ def build_scene():
     den(78.5, 15, 3.4, 203, 3.4, True, 1, True, (2.7, 0.3))        # (its awning stands on the adit's canopy)
     den(153.0, 6.5, 3.0, 204, 3.2, True, -1)
     den(160.0, 15, 3.0, 205, 3.0, False, 1)
-    den(9.0, 8, 3.0, 206, 3.0, True, 1)
+    den(5.0, 8, 3.0, 206, 3.0, True, 1)
     den(145.2, 15, 2.8, 207, 2.6, False, -1)
     monolith()
     scaffold(98.5, 15, (5.7, 11.4, 17.0))
