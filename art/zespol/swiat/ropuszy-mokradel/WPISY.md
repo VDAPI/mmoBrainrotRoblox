@@ -2,7 +2,7 @@
 
 Powód: krytyk dał v02 84 punkty. Buduje `build_v03.py`; układ, koła i skala jak w v02.
 
-- **31 043 trójkąty**, 93 siatki w grze, największa 1364. Obrys x −63.5…79.3, y −75.8…60.8.
+- **31 041 trójkątów**, 93 siatki w grze, największa 1364. Obrys x −63.5…79.3, y −75.8…60.8.
 - **Kończyny ropuch**: obie ropuchy przy wejściu mają zgięte przednie łapy z czterema tępymi palcami (`hand`), złożone tylne nogi i długie stopy z błoną (`webfoot`); wielka ropucha kładzie rozłożone palce na wodzie. Wszystko trzyma się gruntu (`gz`).
 - **Miejsce Elity**: martwa wierzba (68.7, −65.7) od pustej strony: sieć przerzucona przez konar i przybita kołkami, dwie klatki i tyczki przy pniu (`dead_willow`).
 - **Skóra**: brodawki (`wart`) na brwiach, grzbiecie i policzkach, mokry, jaśniejszy ton `skora_m`.
