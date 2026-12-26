@@ -21,7 +21,7 @@ import smok_baza as B  # noqa: E402
 from smok_baza import CX, K, P, lay_grain, leather  # noqa: E402
 from smok_obsydian import FLAP, ObsidianDrake, tag  # noqa: E402
 
-NAVY, NAVY_L, NAVY_D = "#0D1424", "#223150", "#060911"
+NAVY, NAVY_L, NAVY_D = "#111A2E", "#293A5E", "#0A0F1B"
 STEEL, STEEL_L, SILVER = "#191E27", "#465162", "#A9B7C4"
 RIME = ("#6C879C", "#A3BCCD", "#BDCFDB", "#CFDDE6")  # shade .. crest of the hoarfrost (whiter burns out in the sun of the game)
 ICE = ("#0D2331", "#2F566B", "#79A0B3", "#B0CAD6", "#D3E1E8")  # the core of a blade .. its edge
@@ -70,6 +70,24 @@ def canvas(cv, draw, zoom=2):
 CLOTH = {}  # piece -> its grid as (su, sv, studs from the hem, fold, place along the hem), and the hem's points with the way in
 
 
+def bough(d, p, a, ln, w, q, bend, n=8):
+    """A large branch of frost made to be read from 35 studs: a thick stem, few long twigs, each with its own short needles."""
+    p = np.array(p, float)
+    for i in range(n):
+        e = p + V(math.cos(a), math.sin(a)) * ln / n
+        d.line([tuple(p * q), tuple(e * q)], fill=255, width=max(1, int(round(w * (1.25 - 0.85 * i / n) * q))))
+        if i:
+            t = ln * 0.36 * (1 - 0.80 * i / n)
+            for sd in (-1, 1):
+                sprig(d, p, a + sd * 0.80, t * (1.0 if (i + sd) % 3 else 0.72), w * 0.52 * (1.1 - 0.5 * i / n), q, -sd * 0.35, 5, 0.34)
+        p, a = e, a + bend / n
+    sprig(d, p, a, ln * 0.12, w * 0.4, q, 0, 4, 0.5)
+
+
+# the three large branches of the caparison: station of the hem they start from (0 the tip .. 35 the front), side, turn from the way in, length, bend
+BOUGHS = {"kapa": ((27, 0, 0.02, 2.05, 0.60), (18, 1, 0.50, 1.55, 0.50), (10, 0, 0.62, 1.20, 0.40))}
+
+
 def lay_frozen(name, sprigs=0.62):
     """Heavy cloth soaked and frozen: almost black in the hollows of its folds, a cold light on their backs, a small woven fir over the field, and frost ferns
     that grow in from the hem as on a window."""
@@ -99,9 +117,22 @@ def lay_frozen(name, sprigs=0.62):
                     sprig(d, (x + cv.W / 2 + o[0], y + o[1]), a, r.uniform(0.35, 1.0) * sprigs * (0.75 if k % 3 else 1.15), 0.017, q, r.uniform(-0.7, 0.7), 9, 0.36)
         fern = canvas(cv, ferns)
         cv.img = L.mix(cv.img, "#8FAABD", np.clip(fern, 0, 1) * np.clip(1.0 - dist / (sprigs * 1.5), 0.12, 0.85))
+        big = 0.0
+        if name in BOUGHS:
+            def boughs(d, q):
+                for j, sd, turn, ln, bend in BOUGHS[name]:
+                    x, y, dx, dy = hem[2 * j + sd]
+                    k = 1 if sd == 0 else -1  # (both turn up toward the saddle)
+                    bough(d, (x + cv.W / 2, y), math.atan2(dy, dx) + k * turn, ln, 0.062, q, -k * bend)
+            big = np.clip(canvas(cv, boughs), 0, 1)
+            cv.img = L.mix(cv.img, RIME[0], np.clip(K.blur(big, cv.ppu * 0.07) * 1.1, 0, 1) * np.clip(0.42 + 0.25 * n, 0, 1))  # (a breath of hoar round them)
+            cv.img = L.mix(cv.img, RIME[1], big * np.clip(0.86 + 0.14 * m, 0, 1))
         cv.img = L.mix(cv.img, RIME[1], smooth(0.42, 0.14, dist * 0.62 / sprigs + 0.10 * n + 0.06 * m) * 0.80)
+        # past the crust the hoar breaks up into flecks, thinner and thinner
+        c = noise(cv, 0.055, 14)
+        cv.img = L.mix(cv.img, RIME[2], smooth(0.10, 0.45, 0.55 * c + 0.45 * n + 0.25 * m + 0.35 - (dist - 0.45 * sprigs) / (0.62 * sprigs)) * 0.85)
         cv.img = L.mix(cv.img, RIME[0], smooth(0.55, 1.0, m + 0.5 * n) * 0.18)  # (hoar dust on the nap)
-        cv.hgt = 0.6 * fern + 0.06 * m + 0.12 * w
+        cv.hgt = 0.6 * fern + 0.06 * m + 0.12 * w + 0.7 * big
     return f
 
 
@@ -112,13 +143,18 @@ def lay_rime_dust():
     return f
 
 
-def lay_rime(seed=1):
+def lay_rime(seed=1, scatter=False):
     """A crust of hoarfrost: grains and short needles, blue in its hollows, never pure white. V 0 the ragged upper edge .. 1 the lip underneath."""
     def f(cv):
         n, m, k = noise(cv, 0.10, seed), noise(cv, 0.030, seed + 1), noise(cv, 0.013, seed + 2)
         t = 0.62 + 0.13 * n + 0.10 * m + 0.10 * k + 0.22 * np.exp(-((cv.V - 0.40) / 0.22) ** 2) - 0.36 * smooth(0.62, 0.95, cv.V) - 0.10 * smooth(0.2, 0.0, cv.V)
         ramp(cv, np.clip(t, 0, 1), RIME)
         cv.hgt = 0.16 * n + 0.12 * m + 0.16 * k
+        if scatter:  # its upper edge comes apart into flecks and the cloth shows between them
+            c, big = noise(cv, 0.055, seed + 5), noise(cv, 0.16, seed + 6)
+            bare = smooth(0.05, -0.07, cv.V - 0.07 + 0.10 * c + 0.12 * big)
+            cv.img = L.mix(cv.img, "#5A7082", bare * 0.9)
+            cv.hgt = cv.hgt * (1 - bare) + 0.5 * (1 - bare)
     return f
 
 
@@ -251,8 +287,8 @@ def styles():
     st["kapa"] = plain(NAVY, [lay_frozen("kapa")])
     st["lining"] = plain("#0A0F1B", [lay_rime_dust()])
     st["peytral"] = plain(NAVY, [lay_frozen("peytral", 0.36)])
-    st["rim"] = plain(RIME[2], [lay_rime(21)])
-    st["rimp"] = plain(RIME[2], [lay_rime(24)])
+    st["rim"] = plain(RIME[2], [lay_rime(21, True)])
+    st["rimp"] = plain(RIME[2], [lay_rime(24, True)])
     for k in range(3):
         st["icicle%d" % k] = plain(ICE[2], [lay_ice(40 + k, 5, 0.20, 0.18)])
         st["blade%d" % k] = plain(ICE[2], [lay_ice(50 + k, 6, 0.10, 0.16)])
@@ -299,7 +335,7 @@ class FrostDrake(ObsidianDrake):
             hull[sd] = []
             for s in S:
                 c = max(s, 0.0)
-                off = 0.105 - 0.050 * self.under_cape(s, 0.3) * smooth(70, 30, F)
+                off = 0.105 - 0.105 * smooth(0.62, 0.40, s) * smooth(66, 40, F) - 0.050 * self.under_cape(s, 0.3) * smooth(70, 30, F)
                 q = self.tl(c, F * sd, off - self.low(np.full(51, c), F * sd) * smooth(80, 45, F) * smooth(-0.05, 0.1, s))[0]
                 q[:, 2] += min(s, 0)
                 q[:, 0] = (q[:, 0] - CX) * sd
@@ -387,12 +423,13 @@ class FrostDrake(ObsidianDrake):
         p = st.plate("kapa", P0, "frozen", "kapa", b, "Kapa", N, thick=0.03, sides="blr", dens=0.92)
         p.tube_path = [L.vec(q) for q in mid]
         p.soft = True
-        self.hemmed(p, "kapa", P0, N, fold[order], (1, 1), b)
+        wide = self.drift(2 * R, 5)  # along the crust: the front of one side .. the tip .. the front of the other
+        self.hemmed(p, "kapa", P0, N, fold[order], (1, 1), b, 0.32 * (1 - np.stack([wide[R - 1::-1], wide[R:]], 1)))
         # its inner side where it hangs free: the game draws one side of a mesh, and a low camera looks in under the hem
         for sd in (-1, 1):
             edge = P0[:, :5] if sd < 0 else P0[:, :-6:-1]
             n = N[:, :5] if sd < 0 else N[:, :-6:-1]
-            q = self.st.grid(f"inner{sd}", edge - n * 0.014, "frozen", "lining", b, "Podszewka", uv="norm", share="lining", dens=0.35)
+            q = self.st.grid(f"inner{sd}", edge - n * 0.008, "frozen", "lining", b, "Podszewka", uv="norm", share="lining", dens=0.35)
             q.tube_path = [L.vec(e + o * 4) for e, o in zip(edge[:, 1], n[:, 1])]
             q.turned = np.ones(R * 5, bool)
             self.led.append((f"inner{sd}", "kapa"))
@@ -402,17 +439,30 @@ class FrostDrake(ObsidianDrake):
             for i in rows:
                 a = P0[i, sd]
                 E.append(a), U.append(P0[i, :4] if sd == 0 else P0[i, :-5:-1]), O.append(N[i, sd] * [1, 0.2, 1])
-        self.crust("rim", np.array(E), np.array(U), unit(np.array(O)), "rim", "Szron", b, "kapa", 0.32)
+        self.crust("rim", np.array(E), np.array(U), unit(np.array(O)), "rim", "Szron", b, "kapa", 0.32, wide)
         self.fringe("ici", np.array(E), unit(np.array(O)), 15, b, "kapa", self.LONG)
 
-    def hemmed(self, p, name, P0, N, fold, edge, b):
-        """Remembers how far every place of a cloth lies from its hem, for the painter."""
+    @staticmethod
+    def drift(n, seed):
+        """How wide the hoarfrost lies along a hem, 0.6 .. 1.5 of its mean: blown thick in some places, thin in others, never a border of one width."""
+        r = np.random.default_rng(seed)
+        at, k, hi = [0.0], [1.0], True
+        while at[-1] < n:
+            at.append(at[-1] + r.uniform(2.6, 5.0))
+            k.append(r.uniform(1.25, 1.5) if hi else r.uniform(0.6, 0.78))
+            hi = not hi
+        return np.clip(np.interp(np.arange(n), at, k) + r.uniform(-0.09, 0.09, n), 0.6, 1.5)
+
+    def hemmed(self, p, name, P0, N, fold, edge, b, shift=None):
+        """Remembers how far every place of a cloth lies from its hem, for the painter. `shift` (rows, 2 sides): studs added where the crust is narrower."""
         rows = np.array([[tuple(L.br(np.array([tuple(q)]))[0]) for q in r] for r in p.rows])
         g = []
         R0, C0 = P0.shape[:2]
         off = (rows.shape[0] - R0, (rows.shape[1] - C0) // 2)
         arc = np.concatenate([np.zeros((R0, 1)), np.cumsum(np.linalg.norm(np.diff(P0, axis=1), axis=2), 1)], 1)
         dist = np.minimum(arc, arc[:, -1:] - arc)
+        if shift is not None:
+            dist = dist + np.where(np.arange(C0) < C0 // 2, shift[:, :1], shift[:, 1:]) * smooth(1.0, 0.4, dist) * smooth(0.0, 0.2, dist)
         d0 = np.linalg.norm(P0 - P0[:1, C0 // 2][None], axis=2)
         dist = np.minimum(dist, np.maximum(d0 * 1.5 - 0.05, 0))
         if edge != "all":  # (a thin line of frost on its front edge)
@@ -433,14 +483,15 @@ class FrostDrake(ObsidianDrake):
             hem = [(*q[1, i, :2], *(q[3, i, :2] - q[1, i, :2])) for i in range(1, rows.shape[1] - 1)]
         CLOTH[name] = g.T, hem
 
-    def crust(self, name, E, U, O, style, part, b, on, up=0.24):
+    def crust(self, name, E, U, O, style, part, b, on, up=0.24, wide=None):
         """Hoarfrost thick as a hand along a hem: E its points, U the cloth's own points in from each of them, O outward; its upper edge is ragged."""
-        r = np.random.default_rng(31)
         n = len(E)
-        h = up * (1 + 0.16 * np.sin(np.arange(n) * 1.3) + r.uniform(-0.14, 0.14, n))
+        k = self.drift(n, 8) if wide is None else wide
         arc = np.concatenate([np.zeros((n, 1)), np.cumsum(np.linalg.norm(np.diff(U, axis=1), axis=2), 1)], 1)
+        h = np.minimum(up * k * 1.12, 0.85 * arc[:, -1])  # (its upper fifth is flecks)
+        thick = (0.55 + 0.45 * k)[:, None]
         on_cloth = lambda a: np.array([[np.interp(h[i] * a, arc[i], U[i, :, k]) for k in range(3)] for i in range(n)])  # noqa: E731  (along the chord it stood off in the folds)
-        rows = np.array([on_cloth(a) + V(0, 1, 0) * c + O * o for a, c, o in ((1.0, 0, 0.004), (0.72, 0, 0.040), (0.30, 0, 0.066), (0, -0.045, 0.050), (0, -0.055, -0.035), (0.25, 0, -0.045))])
+        rows = np.array([on_cloth(a) + V(0, 1, 0) * c + O * o * (thick if o > 0.01 else 1) for a, c, o in ((1.0, 0, 0.004), (0.72, 0, 0.040), (0.30, 0, 0.066), (0, -0.045, 0.050), (0, -0.055, -0.035), (0.25, 0, -0.045))])
         p = self.st.grid(name, rows, "rime", style, b, part, uv="norm", dens=0.62)
         p.tube_path = [L.vec(e - o * 0.35 + V(0, 0.10, 0)) for e, o in zip(E, O)]
         p.soft = True
@@ -505,19 +556,21 @@ class FrostDrake(ObsidianDrake):
         q = np.linspace(-1, 1, 25)[None]
         f = np.array([0, 0.22, 0.55, 0.85, 1.0])[:, None]
         # from under the cantle back over the croup
-        far = 0.36 + 0.05 * np.sin(q * 23) + r.uniform(-0.03, 0.03, (1, 25))
+        # (its middle lies 0.1 lower and ends a little sooner: Straznik Lasu's cape rests on the back just there)
+        low = lambda u: smooth(0.62, 0.34, np.abs(u))  # noqa: E731
+        far = 0.36 + 0.05 * np.sin(q * 23) + r.uniform(-0.03, 0.03, (1, 25)) - 0.09 * low(q)
         s = -0.16 + (far + 0.16) * f
         x = q * (1.13 + 0.03 * f)
         a = np.degrees(x / self.girth_at(np.clip(s, 0, None)))
-        P0, N = self.tl(np.clip(s, 0, None), a, np.array([0.06, 0.15, 0.185, 0.15, 0.085])[:, None] + 0 * q)
+        P0, N = self.tl(np.clip(s, 0, None), a, np.array([0.06, 0.15, 0.185, 0.15, 0.085])[:, None] - np.array([0.01, 0.07, 0.10, 0.09, 0.05])[:, None] * low(q) + 0.035 * f * smooth(0.24, 0.08, np.abs(q)))
         P0[..., 2] += np.minimum(s, 0)
         st.plate("fur", P0, "fur", "fur", b, "Futro", N, thick=0.07, sides="tlr", uv="norm", dens=0.9)
         for i, u in enumerate(np.linspace(-0.97, 0.97, 27)):
             u = u + r.uniform(-0.015, 0.015)
-            c = r.uniform(0.20, 0.32)
-            p, n = self.tl(c, np.degrees(u * 1.15 / self.girth_at(c)), 0.125)
-            e = self.tl(c + 0.12, np.degrees(u * 1.17 / self.girth_at(c + 0.12)), 0.10)[0]
-            self.lock(f"lock{i}", p, unit(e - p) + V(0.25 * u + r.uniform(-0.2, 0.2), -0.25 * abs(u), 0), n, r.uniform(0.19, 0.30), r.uniform(0.060, 0.085), b, 0.18)
+            c = r.uniform(0.20, 0.32) - 0.10 * low(u) - 0.05 * smooth(0.24, 0.08, abs(u))
+            p, n = self.tl(c, np.degrees(u * 1.15 / self.girth_at(c)), 0.125 - 0.10 * low(u) + 0.022 * smooth(0.24, 0.08, abs(u)))
+            e = self.tl(c + 0.12, np.degrees(u * 1.17 / self.girth_at(c + 0.12)), 0.10 - 0.075 * low(u) + 0.022 * smooth(0.24, 0.08, abs(u)))[0]
+            self.lock(f"lock{i}", p, unit(e - p) + V(0.25 * u + r.uniform(-0.2, 0.2), -0.25 * abs(u), 0), n, r.uniform(0.19, 0.30) * (1 - 0.25 * low(u)), r.uniform(0.060, 0.085), b, 0.18 - 0.08 * low(u))
         for sd in (-1, 1):  # under the flap, as far as the boot
             z = np.linspace(0.74, 0.08, 11)
             low = self.flap_low(z)
@@ -668,6 +721,24 @@ class FrostDrake(ObsidianDrake):
     def clear_torc(self, baked, frames, sides=7, most=0.17):
         """(No torc here.)"""
 
+    @staticmethod
+    def same_split(baked, over):
+        """Splits the quads of a lining along the same diagonals as the cloth over it (`over`: point -> point of the cloth): where a gallop folds the cloth, a quad
+        split the other way comes out through it."""
+        me = baked.ob.data
+        me.calc_loop_triangles()
+        edges = {frozenset((a, b)) for t in me.loop_triangles for a, b in zip(t.vertices, (*t.vertices[1:], t.vertices[0]))}
+        uv = me.uv_layers[0].data
+        for f in me.polygons:
+            v = list(f.vertices)
+            if len(v) == 4 and v[0] in over and frozenset((over[v[0]], over[v[2]])) not in edges:
+                q = list(f.loop_indices)
+                at = [tuple(uv[k].uv) for k in q]
+                for k, a, b in zip(q, v[1:] + v[:1], at[1:] + at[:1]):
+                    me.loops[k].vertex_index = a
+                    uv[k].uv = b
+        me.update(calc_edges=True)
+
     def follow(self, baked):
         """The crust and the icicles go where the fit has moved their hem, with its weights: the crust point by point, an icicle whole."""
         names = np.array([p.name for p in self.st.pieces])[baked.piece]
@@ -680,6 +751,11 @@ class FrostDrake(ObsidianDrake):
                 k = k / k.sum()
                 baked.rest[i] = self.start[i] + (k[:, None] * (baked.rest[j[root]] - self.start[j[root]])).sum(0)
                 w = (k[:, None] * baked.W[j[root]]).sum(0)[None]
+            elif nm.startswith("inner"):  # (each point with the one point of the cloth it lies under, or it comes through the cloth in a gallop)
+                root = (d + 9.0 * baked.turned[j]).argmin(1)
+                self.same_split(baked, dict(zip(i.tolist(), j[root].tolist())))
+                baked.rest[i] = self.start[i] + baked.rest[j[root]] - self.start[j[root]]
+                w = baked.W[j[root]].copy()
             else:
                 near = np.argsort(d, 1)[:, :3]
                 k = 1 / (np.take_along_axis(d, near, 1) + 1e-2) ** 2
@@ -733,4 +809,4 @@ QUICK = ((90, 5, (0, 3.2, 0.3), 7.4, None), (150, 24, (0, 2.6, 1.4), 5.0, None),
          (180, 35, (0, 3.2, 1.0), 6.0, "tropiciel"))
 
 if __name__ == "__main__":
-    B.run(make, styles, "gear_mountskin_s1_frost", "Szronowy Smok", "art/mounts/gear/gear_mountskin_s1_frost.glb", "v2", gaps=GAPS, quick=QUICK, close=CLOSE, not_worn=NOT_WORN, beside="nad zamarznieta kapa")
+    B.run(make, styles, "gear_mountskin_s1_frost", "Szronowy Smok", "art/mounts/gear/gear_mountskin_s1_frost.glb", "v3", gaps=GAPS, quick=QUICK, close=CLOSE, not_worn=NOT_WORN, beside="nad zamarznieta kapa")

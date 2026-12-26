@@ -364,6 +364,10 @@ The facts of the animal are in the head of `smok_baza.py`; bows, seat rim, stirr
      The export is one-sided: free-hanging cloth needs an inner side of its own (`inner`), the boards alone will not show that it is missing if `two_sided` is set.
  19. At 35 studs that is the clearest shape a drake can wear: a dark kite with a pale rim 0.32 high, seen under all three capes. Clear ice beside the blue hide needs a dark core and pale edges;
      mid-blue ice is lost on it. Taken: frozen caparison with crust and icicles, frost ferns, the wave of ice blades over poll and nape, the fur edge behind the cantle.
+     v3: the middle of a dark cloth needs something as large as the rim or it is a black blot in the gallop: three branches (`BOUGHS`, stem 0.06 wide, 1.2-2.0 long) run in from the hem. A rim of one
+     width reads as piping: `drift` lets the crust run 0.6-1.5 of its mean, and both the crust (`lay_rime(scatter)`) and the cloth beside it break up into flecks. Behind the cantle Straznik Lasu's
+     cape lies on the very back at |x| < 0.35: fur there stays 0.1 lower than beside it and ends by s 0.3.
+     A lining needs the cloth's own weights point by point and the same diagonals (`same_split`), else a gallop pushes it out through the cloth in black patches.
 
 ### Stag sets (base `jelen_baza.py`, boards `lew_board.py`, first set `jelen_ksiezyc.py`)
 
