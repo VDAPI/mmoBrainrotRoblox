@@ -15,7 +15,7 @@ Pliki: `/mnt/project-files/zespol/postac/R23/pet_sniezny_lis/` (`v3_*`, starsze 
 
 **v3 wobec v2** (wszystko w `spec_snowfox.py`, Lisek bez zmian): szalik jaśniejszy, na wolnym końcu dwa kremowe pasy po 0,15 studa zamiast
 wzoru, frędzle prawie białe (`WOOL`, `BANDS`); koniec leży na grzbiecie i opada na lewy bok (`LIE`, `lying`; 0,02-0,034 studa nad skórą w ruchu),
-kępki pod nim wycięte (`blade`); kita: 42 szerokie kępki zamiast 66, koniec biały; cienie futra -35% (`CALM`), normalne kępek
+kępki pod nim wycięte (`blade`); kita: 44 szerokie kępki w rzędach zamiast 66, koniec biały; cienie futra -35% (`CALM`), normalne kępek
 zbliżone do skóry (`SOFT`: GLB ma własne normalne, import w Studio ma ich nie przeliczać); kępki na policzkach i z tyłu łap; pętla przy szyi
 (wewnętrzna połowa wałka celowo w sierści: `plyty_przebite` 83/448 w pomiarach); skóra przy oczach rozłożona osobno w UV (`own_uv`).
 
