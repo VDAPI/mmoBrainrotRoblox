@@ -704,6 +704,10 @@ from mathutils.bvhtree import BVHTree
 
 NONE = -999  # grid node the model does not shape (Logic/TownModels takes the plan's height there)
 CELL = 0.5  # collision column size
+# 2026-12-26 (owner: the Cloth Hall's side doors let nobody in): under an arch built of open faces a column's rays pair
+# the arch with the ground and wall the doorway up. The spec's `open`: { x0, y0, x1, y1, floor }, nothing solid there
+# from the floor up to HEADROOM over it.
+HEADROOM = 7.0
 MIN_FLOAT = 2.0  # floating boxes smaller than this (studs^2) are left out
 CLEAR = 5.0  # head room that makes a top a floor (the ground grid's "lowest floor")
 NOCOLLIDE_MATERIALS = {'Neon', 'Glass', 'ForceField', 'Fabric', 'Ice'}
@@ -858,6 +862,39 @@ def merge_boxes(cells, deep):
             boxes.append(box((i0 * CELL, (i1 + 1) * CELL), (j0 * CELL, (j1 + 1) * CELL), (b, t)))
     boxes.sort(key=lambda c: (c['z'][0], c['x'][0], c['y'][0]))
     return boxes
+
+
+def keep_open(col, spots, name):
+    """The merged boxes reach half a stud past the columns: they are cut back out of the spec's `open` spots."""
+    for x0, y0, x1, y1, floor in spots:
+        out = []
+        for c in col:
+            (a, b), (d, e), (lo, hi) = c['x'], c['y'], c['z']
+            if a >= x1 or b <= x0 or d >= y1 or e <= y0 or hi <= floor + 0.5 or lo >= floor + HEADROOM:
+                out.append(c)
+                continue
+            assert c['kind'] == 'box' and not c.get('yaw'), (name, c)
+            m0, m1 = max(a, x0), min(b, x1)
+            n0, n1 = max(d, y0), min(e, y1)
+            parts = [((a, m0), (d, e), (lo, hi)), ((m1, b), (d, e), (lo, hi)), ((m0, m1), (d, n0), (lo, hi)),
+                     ((m0, m1), (n1, e), (lo, hi)), ((m0, m1), (n0, n1), (lo, floor)),
+                     ((m0, m1), (n0, n1), (floor + HEADROOM, hi))]
+            out += [box(*q) for q in parts if all(v - u > 0.01 for u, v in q)]
+        col = out
+    # what the cuts left inside another box goes; of a spot's floor only the top counts
+    floors = {f[4] for f in spots}
+
+    def covers(d, c):
+        if d is c or d['kind'] != 'box' or d.get('yaw') or c['kind'] != 'box' or c.get('yaw'):
+            return False
+        (lo, hi), (dlo, dhi) = c['z'], d['z']
+        return all(d[k][0] <= c[k][0] and c[k][1] <= d[k][1] for k in 'xy') and (
+            dlo <= lo and hi <= dhi or hi in floors and dlo <= hi <= dhi <= hi + 0.5)
+
+    for c in list(col) if spots else ():
+        if any(covers(d, c) for d in col):
+            col.remove(c)
+    return col
 
 
 def clip_z(pts, x0, y0, x1, y1):
@@ -1021,6 +1058,10 @@ def generic(name, art, spec):
                 if b <= deep + 0.01 and g is not None and t <= g + 0.5:
                     continue  # lies on the model's ground (the terrain carries it)
                 runs.append((b, t))
+            for x0, y0, x1, y1, floor in spec.get('open', ()):
+                if x0 <= x <= x1 and y0 <= y <= y1:
+                    runs = [(b, t if b >= floor + HEADROOM else min(t, floor)) for b, t in runs
+                            if b >= floor + HEADROOM or b < floor]
             if runs:
                 cells[(i, j)] = runs
     smooth_floors(cells, deep)
@@ -1040,6 +1081,7 @@ def generic(name, art, spec):
         rest = [c for c in col if c not in keep]
         col = (collide_merge.merge if name in collide_merge.EXACT else collide_merge.loosen)(rest)
         col += collide_merge.merge(keep) if keep else []
+    col = keep_open(col, spec.get('open', ()), name)
     if spec.get('handmade'):  # R40: solids by hand in place of the columns (a round model)
         col = spec['handmade']()
 
@@ -1320,6 +1362,9 @@ SPECS = {
         'lights': [point((-39.0, 0, 7.8), 16, 1.4), point((-20.0, -15.4, 6.4), 16, 1.1),
                    point((16.0, -15.4, 6.4), 16, 1.1), point((-20.0, 15.4, 6.4), 16, 1.1), point((-12.0, 0, 10.7), 18, 1.1),
                    point((-20.0, 0, 13.0), 18, 1.1), point((20.0, 0, 13.0), 18, 1.1), point((0, 0, 46.1), 30, 2, '#FFA05A')],
+        # the middle bay of both arcades: the way in between its pairs of columns, and over the balusters beside them
+        'open': [(x0, y0, x1, y1, f) for y0, y1 in ((-21.0, -18.0), (18.0, 21.0))
+                 for x0, x1, f in ((-2.5, 2.5, 0.0), (-8.5, -5.5, 1.5), (5.5, 8.5, 1.5))],
         # Selma on the auction dais (2.4 over the nave), facing the west portal
         'npcs': {'auctioneer': ((-12.0, 0, 2.4), (-20.0, 0))},
         'core': [(-37.2, -20.2, 37.2, 20.2), (-43.2, -5.5, -37.2, 5.5), (-5.7, -30.3, 5.7, -20.2),
@@ -1521,6 +1566,7 @@ SPECS = {
         'label': 'miasto.skryptorium v3', 'glb': 'v3.glb', 'hide': [], 'cap': 14,
         'ground': (-12, -16, 12, 12),
         'groundfn': lambda x, y: 0.0, 'under': 0.3, 'walls': True,
+        'open': [(-3.5, -7.5, 3.5, -4.0, 0.0)],  # the porch
         'nocollide': ('piasek', 'szklo', 'papier', 'smuga', 'mech', 'okna'),
         'transparent': {'skr_szklo': 0.6},
         'lights': [point((-5.4, -9.6, 6.7), 14, 1.4), point((4.85, -8.9, 2.85), 10, 1.0),

@@ -19014,3 +19014,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `art/mounts/gear` i `art/pets` (4 GLB), `tools/mountgear` (`kon_gladiator.py`, `kon_latarnia.py`), `tools/pets` (`spec_fox.py` z `FoxBody`, `spec_cat.py`), `tools/anim/rigs`,
   `Data/Cosmetics`, `Data/PetRigs` (`fit`, `before`), `Data/QuadStyles` (`housecat`), `Logic/PetMotion`, `petrigs.spec`. Ikony w osobnym kroku.
 - Paczka poza repo: `garderoba/do_importu/R23-zbroje-zwierzaki`, `CO-WGRAC-R23.txt`. Bez Studio.
+
+## 2026-12-26 miasto: boczne wejścia Sukiennic
+- Środkowe łuki obu długich boków hali otwarte (5 studów), kolizja ganku skryptorium też. `tools/kit/town_models.py` (`open`, `keep_open`), `Data/Town/Models/city_clothhall_01`, `city_scriptorium_01`, `tests/clothhall.spec.luau` (przejście postaci przez każde wejście). Bez importu, bez Studio.
