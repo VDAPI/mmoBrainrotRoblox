@@ -1,3 +1,39 @@
+# Wpisy do plików wspólnych: swiat.martwa-oaza v02 (2026-12-26)
+
+Przebudowa siedziby hien (`dead_oasis`): `build_v02.py` → `v02.glb`, 27 733 trójkątów (v01: 27 746), 13 obiektów, po konwersji 61 siatek, każda poniżej 2 000 trójkątów.
+W świecie (skala 1,42) 187 × 186 × 78 studów (v01: wysokość 30). Obrazy w skali świata: `v02_1_wejscie.png`, `v02_2_plac.png`, `v02_3_elita.png`,
+`v02_4_z_gory.png` (robi je `widoki_v02.py`).
+
+**Historia:** kolos Matki Wód wylewał wodę z dzbana do oazy. Dzban jest suchy: z wargi wiszą nacieki wapienne, pod nim stoi ułamany słup skamieniałego
+wodospadu, wapienne misy schodzą do ostatniej kałuży. Na brzegu czekają w rzędzie puste dzbany. Oazę zajęły hieny.
+
+- `posag`, `cokol`: kolos na dwustopniowym cokole przy (−25, 35), przodem do środka niecki, szczyt 54,6 w sztuce. Prawa ręka odłamana w łokciu,
+  pęknięcia na szacie, fryz fal z turkusowych płytek. Postać wymyślona, bez znaków religijnych.
+- `wapien`: sześć mis i słup nacieków między cokołem a niecką.
+- `nory`: wielka nora pod ułamanym rogiem cokołu (−35, 21), trzy małe: (−57, 3), (−46, −45,5), (31,5, 44,5). Miejsce Elity: głowa powalonej
+  bliźniaczki przy (−2,5, 57) (dolna część twarzy odpadła i to jest wejście do nory przewodnika) i jej dłoń przy (15, 61,7) z siedziskiem ze skórą.
+- `kosci`: szkielet wielkiego zwierzęcia na zachodnim polu, zwierzę juczne przy wozach, ogryzione kości przed norami. Bez krwi.
+- `brama`: dwie stele przy (−9,5, −57) i (20,5, −57,5), druga złamana; resztki brukowanej drogi do niecki. `brzeg`: kamienny krawężnik niecki.
+- `niecka`, `studnia`, wozy i markizy: z v01 (te same miejsca); mury postoju wygładzone w jedną bryłę, tym samym śladem.
+- **Usunięte z v01:** blade wydmy, gniazda skorpionów z płytą bazaltu, brama-kapliczka, bazaltowe odłamki na placu, połowa palm.
+
+## Dla gry
+- **Wydmy to teren**, nie siatka: `DUNES` w `build_v02.py` = `pads` z `over = true` w `Data/WorldModels`. Zmiana w jednym miejscu wymaga zmiany w drugim.
+- **Kolizje:** lista `SOLIDS` w `build_v02.py` (czyta ją `oasis_collision` w `tools/kit/world_models.py`), mury postoju jak dotąd `mudwall_boxes`. Misy w niecce i druga misa przy brzegu są bez kolizji (test: nic stałego nad wycięciem terenu).
+- Miejsce Elity: `{ 13, 42, r 14,4 }` (było `{ 10, 52, 13,5 }`). Plac, brama, studnia, postój, skrzynia i postacie bez zmian.
+- Ozdoby zestawu `wild` (3) usunięte z `Dressing.luau`: miejsce ma własne.
+- Neon: `oko` #FFB02E (ślepia w norach), `zar`. Światła: pniak (−40, 3, 3,4), ognisko (40, −24, 1,5).
+- Kolory materiałów są w danych modelu (`colors`), `KitColors` bez zmian.
+
+| koła wolne (świat) | v01 | v02 |
+| --- | --- | --- |
+| największe w modelu | 28,0 | 35,4 |
+| plac (zmierzony) | 25,2 | 25,3 |
+| Elita (zmierzone) | 20,8 | 21,0 |
+| wejście / plac do Elity | 40 / 12 | 34 / 39 |
+
+---
+
 # Wpisy do plików wspólnych: swiat.martwa-oaza v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu

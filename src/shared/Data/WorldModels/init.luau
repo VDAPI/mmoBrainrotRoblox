@@ -770,7 +770,7 @@ local PLACEMENTS: { Placement } = {
 	{
 		id = "dead_oasis",
 		-- 2026-12-23 (owner: no room in the places): enlarged, and moved 25 studs east off the last pond and the old jetty;
-		-- the Elite lies behind the dry basin
+		-- the Elite lies behind the dry basin. 2026-12-26: model v02, the colossus of the Water Mother and the hyenas' dens
 		scale = 1.42,
 		model = "world_dead_oasis_01",
 		map = "ashen",
@@ -779,7 +779,23 @@ local PLACEMENTS: { Placement } = {
 		rot = 15, -- the open south field towards the end of the caravan trail (-548, 480)
 		ground = { samples = { { 0, -40 }, { -45, 0 }, { 45, -25 }, { 0, 45 }, { 40, 40 } }, sink = 0.2 },
 		-- the bed levelled to the model's ground, the basin cut into it (its floor 2.4 under, the rim easing up)
-		pads = { { x = 0, y = 0, rIn = 58, rOut = 66, h = 0, material = "Ground" } },
+		-- 2026-12-26 (v02): the dunes round it are terrain (martwa-oaza/build_v02.py DUNES), the model has none of its own
+		pads = {
+			{ x = 0, y = 0, rIn = 58, rOut = 66, h = 0, material = "Ground" },
+			{ x = -60, y = 34, rIn = 2, rOut = 15, h = 4.6, material = "Ground", over = true },
+			{ x = -52, y = 46, rIn = 2, rOut = 14, h = 5.4, material = "Ground", over = true },
+			{ x = -40, y = 55, rIn = 2, rOut = 13, h = 4.4, material = "Ground", over = true },
+			{ x = -26, y = 58, rIn = 1.5, rOut = 11, h = 3, material = "Ground", over = true },
+			{ x = 50, y = 50, rIn = 2, rOut = 15, h = 4.4, material = "Ground", over = true },
+			{ x = 58, y = 38, rIn = 2, rOut = 14, h = 4.8, material = "Ground", over = true },
+			{ x = 62, y = 24, rIn = 1.5, rOut = 11, h = 3, material = "Ground", over = true },
+			{ x = -62, y = -20, rIn = 2, rOut = 13, h = 3.4, material = "Ground", over = true },
+			{ x = -60, y = -33, rIn = 2, rOut = 13, h = 3.8, material = "Ground", over = true },
+			{ x = -50, y = -50, rIn = 2, rOut = 13, h = 3.4, material = "Ground", over = true },
+			{ x = -37, y = -56, rIn = 1.5, rOut = 10, h = 2.2, material = "Ground", over = true },
+			{ x = 39, y = 58, rIn = 2, rOut = 12, h = 3.4, material = "Ground", over = true },
+			{ x = -37, y = 41, rIn = 2, rOut = 10, h = 3, material = "Ground", over = true },
+		},
 		holes = { { x = 0, y = 6, rx = 26, ry = 19, depth = 2.5, edge = 0.25 } },
 		clear = 81,
 		persistent = false,
@@ -790,7 +806,8 @@ local PLACEMENTS: { Placement } = {
 			area = "ashen_flats",
 			kind = "wasteHyena",
 			plaza = { { 6, -36, 17 } },
-			elite = { x = 10, y = 52, r = 13.5, variant = "elite" },
+			-- before the fallen twin's head (the leader's den) and hand (its seat)
+			elite = { x = 13, y = 42, r = 14.4, variant = "elite" },
 			gate = { 5, -56 },
 			door = { 5, -70 },
 		},
