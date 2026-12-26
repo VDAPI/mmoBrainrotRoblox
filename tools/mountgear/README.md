@@ -352,6 +352,12 @@ The facts of the animal are in the head of `smok_baza.py`; bows, seat rim, stirr
      what brings the strap and the scutes under Wladca Nocy's cape. Straznik Lasu's cloak hangs into the bare drake itself (52-76 of its triangles cross in every pose):
      whatever covers the croup crosses it, so keep it flat and closed there, nothing upright before s 1.8.
  15. Blades on the haunch: root at f 95-110, sweeping out 0.45 and down, the only place that is free under all three capes in every pose.
+ 16. `smok_burza.py`: a figure that crosses several lapped plates is a ribbon of its own (`ribbon`), not paint: laid on the plates by rays (`drape`), once more after the
+     fit (`relay`), with the weights of the plate under it. A light line reads at 35 studs from half a width of 0.12 on; long strokes broad, the steps aside thin and running
+     a little back, or it looks like a pair of legs. A small emissive share (0.6 x colour) keeps it cyan: with 1.0 it burns out white.
+ 17. Things that stand beside the croup: a knee at |x| 1.74, y 2.55, z 1.20, leaning out by 0.40, clears all three capes in every pose. Stand them on the spine
+     (`point_bind(V(CX, 3.4, 1.1), self.back, 60)`): the haunch swings by 39 degrees in the trot; only the foot goes with it, the arm gives (`give`).
+     Taken: the bank of cloud with scrolls, the bolt, lightning rods of brass, glass and copper, the torn cloth, the bows wound with copper.
 
 ### Stag sets (base `jelen_baza.py`, boards `lew_board.py`, first set `jelen_ksiezyc.py`)
 
