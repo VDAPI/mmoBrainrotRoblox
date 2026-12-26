@@ -354,9 +354,11 @@ The facts of the animal are in the head of `smok_baza.py`; bows, seat rim, stirr
  15. Blades on the haunch: root at f 95-110, sweeping out 0.45 and down, the only place that is free under all three capes in every pose.
  16. **Gold that must read as a line at 35 studs is a real bead plus a flat even lip, half a metal** (`lay_lip`, style `bead`, tag "lip": metalness 0.60, roughness 0.44), 0.11-0.12 wide.
      A round painted seam (`lay_frame`) is half shadow and pure metal mirrors the ground: 0.058 of it fell apart into dots.
+     Only the outer edges: six equal bright ribs looked like a wasp. The ribs beside the spine are 0.08 wide and a tone darker (`RIB`, `LIP_D`).
  17. White spikes that come up through thin leather wear a thorn of glass (`thorns`): cheaper than lifting the leather into the longest cape.
  18. The upper arms swing across the girth in gallop frames 4-6, 0.3 thick. No place, width, height or weights of the band avoid that (all measured); buckles take the band's weights.
      A parity test calls the overlap of arm and trunk "outside": it reports a false cure.
+ 19. A blade's two ridges must close toward the point together with its edges (`blade`: m1, m2), or the tip is cut off square. Tail blades 0.75 apart, leaning 0.78 aside, stay three shapes at 35 studs.
 
 ### Stag sets (base `jelen_baza.py`, boards `lew_board.py`, first set `jelen_ksiezyc.py`)
 
