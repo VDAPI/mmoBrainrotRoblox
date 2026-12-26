@@ -377,6 +377,22 @@ class Paint:
         main = smooth(self.m * good, 60) / np.maximum(smooth(good, 60), 1e-6)
         self.m = np.where(inside, np.round(main), self.m)
 
+    def mend(self, rects, relief=True):
+        """Small marks of the source (patches, stars, stitches) taken off by their squares on the atlas (x0, y0, x1, y1):
+        every column runs on from the cloth above the square to the one below it, so the folds stay."""
+        for x0, y0, x1, y1 in rects:
+            t = np.linspace(0, 1, y1 - y0)[:, None, None]
+            grain = (1 + 0.25 * (fbm(self.P, 22, 5) - 0.5))[y0:y1, x0:x1]
+            for name in ("c", "old", "m"):
+                v = getattr(self, name)
+                a, b = v[y0 - 5:y0, x0:x1].mean(0), v[y1:y1 + 5, x0:x1].mean(0)
+                if name == "m":
+                    v[y0:y1, x0:x1] = np.round(a * (1 - t[..., 0]) + b * t[..., 0])
+                else:
+                    v[y0:y1, x0:x1] = (a * (1 - t) + b * t) * grain[..., None]
+            if relief:
+                self.even[y0:y1, x0:x1] = 1
+
     def picture(self, layers, box, draw, res=900, side="back"):
         """A picture on the back (or "front") of these layers: `draw(d, w, h)` on a see-through sheet, x to the viewer's
         right; returns its colour (linear) and alpha per texel."""

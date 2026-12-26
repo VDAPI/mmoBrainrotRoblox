@@ -339,7 +339,9 @@ def ashen_hunter(p):
     d, _, who = cells(q, 3.6, 6, 0.95)
     low = step(0.75, -0.10, p.z)
     blot = (0.16 + 0.24 * low) * (0.7 + 0.5 * who) - d - 0.22 * (fbm(p.P, 7.0, 3) - 0.5)
-    on = cape * (who > 0.45 - 0.35 * low)
+    tail = [(0.51, 1.0), (0.50, 0.89), (0.57, 0.76), (0.63, 0.61), (0.56, 0.47), (0.40, 0.39), (0.24, 0.30), (0.17, 0.16), (0.25, 0.02), (0.45, -0.03)]
+    near = np.min([np.hypot(p.x - x, p.z - z) for x, z in tail], 0)
+    on = cape * (who > 0.45 - 0.35 * low) * np.maximum(step(0.20, 0.34, near), 1 - p.back)  # dark round the salamander's tail
     p.lay("#8A2A0C", on * step(-0.06, 0.0, blot))
     p.lay("#C25A18", on * step(0.0, 0.05, blot))
     p.lay("#DE9238", on * step(0.12, 0.22, blot) * 0.6)
@@ -348,29 +350,33 @@ def ashen_hunter(p):
 
 
 def salamander(worn):
-    """A black and orange salamander asleep over the left shoulder, its tail down the back."""
+    """A fat dark orange salamander asleep over the left shoulder: its hind legs spread on the capelet, its tail an S down it."""
     o = Ornament()
     o.sharp = 70
-    line_ = [worn.front(0.56, 1.36, 0.17), worn.front(0.60, 1.58, 0.19), worn.top(0.62, -0.10, 0.15), worn.top(0.60, 0.18, 0.17),
-worn.back(0.57, 1.50, 0.17), worn.back(0.52, 1.22, 0.17), worn.back(0.44, 0.95, 0.15), worn.back(0.42, 0.68, 0.13),
-             worn.back(0.54, 0.46, 0.11), worn.back(0.76, 0.38, 0.10), worn.back(0.95, 0.50, 0.08), worn.back(0.96, 0.70, 0.06)]
-    pts = [np.array(q) for q in line_]
-    for _ in range(2):
-        pts = [pts[0]] + [(a + 2 * b + c) / 4 for a, b, c in zip(pts, pts[1:], pts[2:])] + [pts[-1]]
-    pts = [q + (0, 0.03 if i > 3 else 0, 0.02) for i, q in enumerate(pts)]
-    r = [0.150, 0.155, 0.160, 0.19, 0.205, 0.195, 0.165, 0.13, 0.10, 0.075, 0.05, 0.0]
-    o.tube(pts, r, 8, "skora", 0.85, up=(1, 0, 0), v0=0.12, v1=1.0)
-    # the head: broad and flat, asleep on the breast, a bulging eye on either side of the crown
+    body = [(None, 0.120), (None, 0.150), (None, 0.190), (None, 0.250), ((0.61, 1.50), 0.280), ((0.57, 1.28), 0.270), ((0.51, 1.06), 0.220),
+            ((0.50, 0.89), 0.180), ((0.57, 0.76), 0.162), ((0.63, 0.61), 0.148), ((0.56, 0.47), 0.135), ((0.40, 0.39), 0.122), ((0.24, 0.30), 0.108),
+            ((0.17, 0.16), 0.092), ((0.25, 0.02), 0.070), ((0.41, -0.04), 0.045), ((0.55, 0.01), 0.0)]
+    pts = [worn.front(0.56, 1.34, 0.13), worn.front(0.61, 1.56, 0.17), worn.top(0.64, -0.10, 0.15), worn.top(0.62, 0.20, 0.17)]
+    # the tail stays within x 0.1..0.7: farther out the arm lifts the capelet over it in a run
+    pts += [worn.back(*at, 0.54 * r + 0.015) for at, r in body[4:]]
+    pts = [np.array(q) for q in pts]
+    r = [q for _, q in body]
+    for _ in range(2):  # the way over the shoulder rounded, the S of the tail kept
+        pts = [pts[0]] + [(a + 2 * b + c) / 4 if i < 5 else np.array([b[0], (a[1] + 2 * b[1] + c[1]) / 4, b[2]])
+                          for i, (a, b, c) in enumerate(zip(pts, pts[1:], pts[2:]))] + [pts[-1]]
+    pts = [q + (0, 0.02 if i > 3 else 0, 0.02 if i < 5 else 0) for i, q in enumerate(pts)]
+    o.tube(pts, r, 8, "skora", 0.72, up=(1, 0, 0), v0=0.0, v1=1.0)
+    # the head: broad and flat, asleep on the breast, a small eye on either side of the crown
     a, b = pts[0], pts[1]
     d = np.array([-0.22, 0.0, -1.0])
     d /= np.linalg.norm(d)
     side = np.array([-d[2], 0, d[0]]) * -1
-    a = a + (0, -0.02, 0)
+    a = a + (0, -0.01, 0)
     where = lambda t: worn.front(*(a + d * t)[[0, 2]], 0.0)[1]  # noqa: E731
-    line_ = [a] + [np.array([*(a + d * t)[:1], where(t) - lift, (a + d * t)[2]]) for t, lift in ((0.10, 0.15), (0.26, 0.13), (0.42, 0.11), (0.58, 0.09), (0.68, 0.08))]
+    line_ = [a] + [np.array([*(a + d * t)[:1], where(t) - lift, (a + d * t)[2]]) for t, lift in ((0.08, 0.11), (0.20, 0.10), (0.32, 0.085), (0.44, 0.07), (0.51, 0.06))]
     line_[1][1] = min(line_[1][1], a[1] + 0.03)
     rings = []
-    for q, (wide, high) in zip(line_, ((0.150, 0.15), (0.165, 0.135), (0.250, 0.13), (0.225, 0.105), (0.175, 0.080), (0.085, 0.05))):
+    for q, (wide, high) in zip(line_, ((0.120, 0.115), (0.128, 0.105), (0.188, 0.100), (0.170, 0.080), (0.130, 0.060), (0.064, 0.038))):
         rings.append([q + side * wide * math.sin(k * math.pi / 5) + np.array([0, -high * math.cos(k * math.pi / 5), 0]) for k in range(10)])
     for i in range(5):
         for k in range(10):
@@ -381,42 +387,56 @@ worn.back(0.57, 1.50, 0.17), worn.back(0.52, 1.22, 0.17), worn.back(0.44, 0.95, 
             o.face(*((f, "glowa", uv) if n @ out > 0 else (f[::-1], "glowa", uv[::-1])))
     o.face(rings[5][::-1] if np.cross(rings[5][1] - rings[5][0], rings[5][2] - rings[5][0]) @ d < 0 else rings[5], "glowa", [(0.25, 0.02)] * 10)
     for s in (1, -1):
-        e = line_[2] + side * 0.165 * s + np.array([0, -0.085, 0.03])
-        o.tube([e + (0, 0.05, 0), e + (0, -0.03, 0), e + (0, -0.065, 0)], [0.070, 0.060, 0.0], 7, "oko", up=(0, 0, 1), caps=False)
-    side = np.array([1.0, 0, 0])
-    for i, s, t in ((2, 1, (0.26, -0.10, -0.16)), (2, -1, (-0.20, -0.16, -0.06)), (6, 1, (0.20, 0.0, -0.20)), (6, -1, (-0.24, 0.0, 0.06))):
-        at = pts[i] + side * 0.13 * s
-        elbow = at + np.array(t) * 0.6 + (0, 0.05 if i == 6 else 0, 0.05)
-        toe = at + np.array(t) * 1.25 + (0, -0.05 if i == 6 else 0, -0.03)
-        o.tube([at, elbow, toe], [0.06, 0.045, 0.05], 5, "skora", v0=0.42, v1=0.55)
-        for k in (-1, 0, 1):
-            o.tube([toe, toe + np.array(t) * 0.30 + np.array([0.06 * k * (0 if abs(t[0]) > 0.2 else 1), 0, 0.06 * k])], [0.035, 0], 3, "skora", caps=False, v0=0.42, v1=0.5)
+        e = line_[2] + side * 0.118 * s + np.array([0, -0.066, 0.02])
+        o.tube([e + (0, 0.03, 0), e + (0, -0.016, 0), e + (0, -0.034, 0)], [0.036, 0.031, 0.0], 6, "oko", up=(0, 0, 1), caps=False)
 
-    def hide(w, h):
+    def leg(at, elbow, toe, thick, spread):
+        """A leg lying on the cloth, three fingers fanned at its end."""
+        o.tube([at, elbow, toe], [thick * 1.25, thick, thick * 0.9], 5, "skora", v0=0.42, v1=0.55)
+        go = (toe - elbow) / np.linalg.norm(toe - elbow)
+        for k in (-0.7, 0, 0.7):
+            o.tube([toe - go * 0.02, toe + (go * math.cos(k) + spread * math.sin(k)) * 0.19 * (1 if k else 1.1)], [thick * 0.62, 0], 3, "skora", caps=False, v0=0.42, v1=0.5)
+    for s, t in ((1, (0.26, -0.10, -0.16)), (-1, (-0.20, -0.16, -0.06))):  # the fore legs hold on to the shoulder
+        at = pts[2] + np.array([0.13 * s, 0, 0])
+        t = np.array(t)
+        leg(at, at + t * 0.6 + (0, 0, 0.05), at + t * 1.25 - (0, 0, 0.03), 0.052, np.array([0.0, 0.7, 0.7]))
+    lie = lambda x, z, out: np.array(worn.back(x, z, out))  # noqa: E731
+    for hip, knee, toe in (((0.68, 1.12), (0.93, 1.20), (0.99, 0.94)), ((0.41, 1.12), (0.13, 1.20), (0.01, 0.95))):  # the hind ones to both sides
+        leg(lie(*hip, 0.12), lie(*knee, 0.09), lie(*toe, 0.09), 0.078, np.array([1.0, 0, 0]))
+
+    def hide(w, h):  # u round the body, v from the neck to the tail's end: small scales, big black blots
         u, v, q = grid(w, h)
-        c = L("#B85E1A") * (0.75 + 0.55 * fbm(q * (8, 20, 1), 1.0, 2))[..., None] * (1.15 - 0.35 * v)[..., None]
-        ring = np.stack([np.cos(u * 2 * np.pi) * 0.42, np.sin(u * 2 * np.pi) * 0.42, v * 2.8], -1)
-        d, _, who = cells(ring, 2.4, 4, 0.95)
-        k = (step(-0.03, 0.03, 0.34 + 0.12 * who - d) * (who > 0.12))[..., None]
-        return c * (1 - k) + L("#1A1412") * k
+        c = L("#8E430F") * (0.72 + 0.6 * fbm(q * (8, 20, 1), 1.0, 2))[..., None]
+        ring = np.stack([np.cos(u * 2 * np.pi) * 0.42, np.sin(u * 2 * np.pi) * 0.42, v * 3.4], -1)
+        d, _, who = cells(ring, 2.3, 4, 0.95)
+        k = (step(-0.03, 0.03, 0.31 + 0.12 * who - d) * (who > 0.22))[..., None]
+        c = c * (1 - k) + L("#1A1412") * k
+        return c * scales(u * 14, v * 46)[..., None]
+
+    def scales(a, b):
+        """Rows of round scales: a dark seam under each, its middle lit."""
+        row = np.floor(b)
+        x, y = (a + 0.5 * (row % 2)) % 1 - 0.5, b - row
+        r_ = np.hypot(x * 1.5, y - 0.75)
+        return 0.62 + 0.75 * step(0.78, 0.30, r_)
 
     def eye(w, h):
         u, v, _ = grid(w, h)
         c = L("#0E0A08") * np.ones((w * h, 1)).reshape(h, w, 1)
-        c = np.where((v < 0.35)[..., None], L("#D88A34"), c)  # the lid's rim
-        return np.where(((v > 0.6) & (v < 0.8) & (np.abs(u - 0.75) < 0.08))[..., None], L("#F4E8D0"), c)
+        return np.where((v < 0.30)[..., None], L("#6A300C"), c)  # the lid's rim
 
     def face(w, h):  # u round the head (0 = its top), v from the snout to the neck
         u, v, q = grid(w, h)
         top = np.minimum(u, 1 - u) * 2
-        c = L("#C4661E") * (0.8 + 0.45 * fbm(np.stack([np.cos(u * 6.283), np.sin(u * 6.283), v * 3], -1), 2.0, 2))[..., None]
+        c = L("#94480F") * (0.75 + 0.5 * fbm(np.stack([np.cos(u * 6.283), np.sin(u * 6.283), v * 3], -1), 2.0, 2))[..., None]
         dot = lambda t, y, r: step(0.02, -0.02, np.hypot((top - t) * 1.1, (v - y) * 0.75) - r)  # noqa: E731
         crown = np.maximum(dot(0.0, 0.80, 0.15 + 0.03 * np.sin(v * 25)), dot(0.0, 0.46, 0.07))
         crown = np.maximum(crown, step(0.03, 0.015, np.hypot(top - 0.12, (v - 0.10) * 0.8)))  # nostrils
         mouth = step(0.035, 0.015, np.abs(top - 0.48)) * step(0.72, 0.62, v)
         k = np.maximum(crown, mouth)[..., None]
-        return c * (1 - k) + L("#17110F") * k
-    return o, {"skora": (96, 160, hide), "glowa": (96, 64, face), "oko": (16, 16, eye)}
+        c = c * (1 - k) + L("#17110F") * k
+        return c * scales(u * 20, v * 13)[..., None]
+    return o, {"skora": (112, 224, hide), "glowa": (112, 80, face), "oko": (16, 16, eye)}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -497,9 +517,11 @@ def branch(worn):
         d = np.array(d) / np.linalg.norm(d)
         m = q[i] + d * long * 0.55 + (0, 0, 0.03)
         o.tube([q[i], m, q[i] + d * long + (0, 0, 0.10)], [0.05, 0.035, 0], 5, "kora", caps=False, v0=0.3)
-    for i, d in ((1, (0.9, 0.3, 0.1)), (2, (-0.9, 0.35, 0.1)), (3, (0.9, 0.3, 0.2)), (0, (-0.9, 0.5, 0.2)), (0, (0.2, 0.9, -0.1)), (4, (-0.5, 0.2, 0.4)), (3, (-0.4, 0.6, -0.5))):
+    for i, d in ((1, (0.9, 0.3, 0.1)), (2, (-0.9, 0.35, 0.1)), (3, (0.9, 0.3, 0.2)), (0, (-0.9, 0.5, 0.2)), (0, (0.2, 0.9, -0.1)), (3, (-0.4, 0.6, -0.5))):
         d = np.array(d) / np.linalg.norm(d)
         o.leaf(q[i], q[i] + d * 0.34, (d[2] * -1, 0.2, d[0]), 0.10, "lisc", 0.04, (0, 1, 0))
+    top = q[3] + (q[4] - q[3]) * 0.72  # the last one grows on from the twig's end
+    o.leaf(top, q[4] + (0.10, 0.03, 0.17), (1, 0.2, -0.5), 0.10, "lisc", 0.03, (0, 1, 0))
     return o, {"kora": (48, 96, bark), "lisc": (32, 48, leafy("#6E7F33"))}
 
 
@@ -718,13 +740,46 @@ def flake(d, w, h, ink="#E6F2FC", r=0.46, wide=0.030):
                 line(d, [(x, y), (x + math.cos(b) * r * s, y + math.sin(b) * r * s * k)], w, h, ink, wide * 0.8)
 
 
+def ferns(n, seed=3, ink="#C6DCEE"):
+    """Frost ferns as on a window: fronds that rise from the lower edge, curl, and lean apart."""
+    def f(d, w, h):
+        rng = np.random.default_rng(seed)
+        k = w / h
+        for i in range(n):
+            x, y, a = 0.12 + 0.76 * (i + 0.5) / n + rng.uniform(-0.03, 0.03), 1.0, (i + 0.5) / n * 0.9 - 0.45
+            tall = (0.95 if i % 2 == 0 else 0.62) * rng.uniform(0.85, 1.05) / k
+            curl = 0.055 * (1 if a > 0 else -1) * rng.uniform(0.6, 1.3)
+            m = 13
+            for t in range(m):
+                q = 1 - t / m
+                x2, y2 = x + math.sin(a) * tall / m, y - math.cos(a) * tall / m * k
+                line(d, [(x, y), (x2, y2)], w, h, ink, 0.007 + 0.013 * q)
+                for s in (1, -1):
+                    b, long = a + s * 0.95, 0.135 * q**0.6
+                    e = (x2 + math.sin(b) * long, y2 - math.cos(b) * long * k)
+                    line(d, [(x2, y2), e], w, h, ink, 0.009)
+                    for r in (0.45, 0.75):
+                        c, z = (x2 + (e[0] - x2) * r, y2 + (e[1] - y2) * r), long * 0.30
+                        line(d, [c, (c[0] + math.sin(a) * z, c[1] - math.cos(a) * z * k)], w, h, ink, 0.006)
+                x, y, a = x2, y2, a + curl
+    return f
+
+
 def frostwarden(p):
+    p.mend([(685, 803, 758, 920), (667, 816, 690, 857), (753, 816, 778, 857), (848, 809, 910, 874), (837, 887, 925, 935)])
     p.swap(["L2_Napiersnik", "L3_Naramienniki", "L3_Rece", "L6_Buty"], [("#41351C #5B4B27 #504734 #64512B #524224 #4C3E22", "#5C6E84"), ("#2F2615 #353028 #3C301A #281B14 #3B281D #1C130E", "#2E3848"),
                                                                        ("#7F6736 #745E31 #9B7E42 #90753D #8A713C", "#96AEC6"), ("#9B8965 #6C634E", "#C6D8E8")], g=1.0)
     p.swap(["L1_Spod"], [("#303336 #27282B #4C5055", "#3A4454"), ("#21263F #191C2F", "#1E2A4A")])
     p.swap(["L4_Tabard"], [("#202749 #1C1F34 #33313E", "#22335C"), ("#A98742 #695630 #4B443A", "#BCD2E6")])
     p.swap(["L5_Pas"], [("#38261B #251912", "#2A3442"), ("#67502E #5D523E #A3906A", "#A8BCD0"), ("#5D1F1A", "#3E6A9A")])
     p.swap(["L5_Peleryna"], [("#63462A #3E2B1A #251A0E", "*#2C4270"), ("#1A1E35 #1D1D29 #1C244D", "#BCD2E6")], g=0.9)
+    plain = np.zeros_like(p.m)  # the star studs share one square: plain steel on the plates, under ice on the clasps and the buckle
+    plain[315:372, 934:1018] = 1
+    p.lay("#94A9BF", plain)
+    # the order's stars and chevrons are off the tabard: frost ferns grow up it, one snowflake on the chest
+    bib = ["L4_Tabard"]
+    p.crest(bib, (-0.42, 0.42, -1.0, 0.16), ferns(5), 0.3, side="front")
+    p.crest(bib, (-0.27, 0.27, 0.70, 1.24), lambda d, w, h: flake(d, w, h, "#DCEBF8", 0.44, 0.045), 0.25, side="front")
     rime(p, ["L5_Peleryna"], -0.30)
     rime(p, ["L3_Naramienniki", "L2_Napiersnik", "L6_Buty", "L4_Tabard"], -1.9, 0.75, 5)
 
@@ -744,6 +799,9 @@ def snowflake(worn):
                 b = c + d * t
                 o.tube([b, b + v * 0.10, b + v * (0.24 if t < 0.3 else 0.18)], [0.025, 0.036, 0], 4, "lod", 0.7, caps=False)
     o.tube([c - (0, 0.04, 0), c + (0, 0.08, 0), c + (0, 0.14, 0)], [0.12, 0.10, 0], 6, "lod", caps=False)
+    for x, z, r in ((-0.41, 1.62, 0.13), (0.41, 1.62, 0.13), (0.0, 0.33, 0.115)):  # ice over the stars of the clasps and the buckle
+        b = min(worn.front(x + i, z + j)[1] for i in (-0.06, 0, 0.06) for j in (-0.06, 0, 0.06))
+        o.tube([(x, b + 0.06, z), (x, b - 0.015, z), (x, b - 0.05, z)], [r, r * 0.82, 0], 6, "lod", up=(0, 0, 1), caps=False, v0=0.2)
     for s in (1,):  # on the left shoulder alone: a gift stays plainer than a bought outfit
         for x, long in ((0.98, 0.42), (1.12, 0.62), (1.25, 0.36)):
             t = worn.top(x * s, 0.10, -0.03)
@@ -833,48 +891,73 @@ def paw(d, x, y, r, w, h, a, ink):
 
 
 def tracker(p):
+    """A pale coat under a dark wolf-fur mantle (the source: one teal, gold trims, patches, a map on the capelet)."""
     p.heal(["L4_Peleryna"], (-1.2, 1.2, 0.8, 1.75))
-    p.swap(["L3_Plaszcz", "L4_Peleryna"], [("#374748 #495B5C #535B55 #5A655F", "*#4E4C60"), ("#86673B #816438 #A37E47 #947951 #988366", "#8A7A9E"), ("#737365 #C6AC7F #BE9E69", "#B4A8C4")], g=0.95)
-    p.swap(["L1_Spodnia", "L2_Kamizelka", "L7_Buty"], [("#46372B #3A2E24 #302116 #3C2A1E #1E1610", "#3A3038"), ("#A0957B #938971 #C4B796", "#A09AAC"), ("#60422B #82663F #62503F", "#5A4A56")])
+    p.mend([(468, 498, 502, 532), (722, 486, 763, 521), (724, 653, 755, 687), (905, 653, 935, 687), (906, 411, 933, 437), (92, 80, 140, 124), (404, 60, 500, 124)])
+    pale, dark, edge = "*#A79F8E", "#25232C", "#6E6656"
+    coat = [("#374748 #495B5C #535B55 #5A655F", pale), ("#86673B #816438 #A37E47 #947951 #988366", edge), ("#737365 #C6AC7F #BE9E69", edge)]
+    p.swap(["L3_Plaszcz"], coat, g=0.9)
+    p.swap(["L4_Peleryna"], [("#374748 #495B5C #535B55 #5A655F", dark), ("#86673B #816438 #A37E47 #947951 #988366 #737365 #C6AC7F #BE9E69", "#5E2A2C")], g=0.9)
+    p.swap(["L1_Spodnia", "L2_Kamizelka", "L7_Buty"], [("#46372B #3A2E24 #302116 #3C2A1E #1E1610", "#2C2A32"), ("#A0957B #938971 #C4B796", "#4A4650"), ("#60422B #82663F #62503F", "#4C3A34")])
 
-    def print_(d, w, h):  # one great paw, claws and all
-        ink = "#DCD4EE"
+    rgb = D.srgb(p.old)  # the road's dust on the mantle would turn red with its trim
+    dust = p.pl.of("L4_Peleryna") * step(0.55, 0.66, rgb[..., 2] / np.maximum(rgb[..., 0], 0.02))
+    p.lay(L(dark) * np.clip(D.lum(p.old) / 0.09, 0.5, 1.6)[..., None], dust)
+    badge = np.zeros_like(p.m)  # the compass badge is a plain disc
+    badge[962:1024, 750:842] = 1
+    p.lay("#8A8890", badge)
+
+    def print_(d, w, h):  # one paw, claws and all
+        ink = "#231F28"
         paw(d, 0.5, 0.55, 0.50, w, h, 0.0, ink)
         for x, y in ((0.19, 0.225), (0.385, 0.03), (0.615, 0.03), (0.81, 0.225)):
             poly(d, [(x - 0.035, y + 0.06), (x + (x - 0.5) * 0.12, y - 0.03), (x + 0.035, y + 0.06)], w, h, ink)
-    p.flat(["L3_Plaszcz"], (-0.60, 0.60, -0.45, 0.86))
-    p.crest(["L3_Plaszcz"], (-0.60, 0.60, -0.36, 0.84), print_, 0.2)
+    p.flat(["L3_Plaszcz"], (-0.50, 0.50, 0.08, 0.90))
+    p.crest(["L3_Plaszcz"], (-0.44, 0.44, 0.04, 0.88), print_, 0.2)
 
 
 def horn(worn):
-    """A great dark hunting horn with silver bands slung across the shoulder blades."""
+    """A great dark hunting horn with silver bands slung across the shoulder blades, over the scarf's ends."""
     o = Ornament()
-    r = [0.0, 0.05, 0.075, 0.105, 0.14, 0.18, 0.235]
-    flat = [(-0.98, 1.86), (-0.80, 1.60), (-0.50, 1.36), (-0.14, 1.20), (0.26, 1.16), (0.64, 1.26), (0.96, 1.50)]
-    y = [max(worn.back(x * 0.9, min(z, 1.5))[1] for _ in (0,)) + q * 0.9 for (x, z), q in zip(flat, r)]
-    y = [y[1]] + [max(y[i], (y[i - 1] + y[i + 1]) / 2) for i in range(1, 6)] + [y[5] + 0.05]
+    r = [0.0, 0.05, 0.07, 0.095, 0.125, 0.16, 0.215]
+    flat = [(-0.98, 1.86), (-0.80, 1.62), (-0.50, 1.42), (-0.14, 1.28), (0.26, 1.24), (0.64, 1.33), (0.96, 1.54)]
+
+    def out(x, z, q):  # the farthest cloth under the horn's width
+        got = [worn.back(x * 0.92 + a, min(z, 1.55) + b) for a in (-0.12, 0, 0.12) for b in (-q * 0.6, 0, q * 0.6)]
+        return max(g[1] for g in got if g is not None) + q * 0.8
+    y = [out(x, z, q) for (x, z), q in zip(flat, r)]
+    y = [y[1]] + [max(y[i], (y[i - 1] + y[i + 1]) / 2) for i in range(1, 6)] + [y[5] + 0.03]
     pts = [np.array([x, v, z]) for (x, z), v in zip(flat, y)]
-    o.tube(pts[1:], r[1:], 10, "rog", 1.0, up=(0, 1, 0), caps=False)
+    o.tube(pts[1:], r[1:], 9, "rog", 1.0, up=(0, 1, 0), caps=False)
     d = (pts[6] - pts[5]) / np.linalg.norm(pts[6] - pts[5])
-    o.tube([pts[6], pts[6] - d * 0.20], [0.235, 0.0], 10, "ciemno", up=(0, 1, 0), caps=False)
-    o.tube([pts[1] + (0.02, 0, -0.02), pts[1] + (-0.10, 0, 0.13), pts[1] + (-0.12, 0, 0.18)], [0.075, 0.045, 0.075], 7, "srebro", up=(0, 1, 0))
+    o.tube([pts[6], pts[6] - d * 0.20], [0.215, 0.0], 9, "ciemno", up=(0, 1, 0), caps=False)
+    o.tube([pts[1] + (0.02, 0, -0.02), pts[1] + (-0.10, 0, 0.13), pts[1] + (-0.12, 0, 0.18)], [0.07, 0.04, 0.07], 6, "srebro", up=(0, 1, 0))
     for i, k, half in ((2, 1.28, 0.05), (3, 1.22, 0.06), (5, 1.14, 0.07), (6, 1.10, 0.055)):
         t = pts[min(i + 1, 6)] - pts[i - 1]
         t /= np.linalg.norm(t)
-        o.tube([pts[i] - t * half * 1.4, pts[i], pts[i] + t * half * 0.6], [r[i] * k * 0.93, r[i] * k, r[i] * k], 10, "srebro", up=(0, 1, 0), caps=i != 6)
-    for i, x in ((2, -0.42), (5, 0.42)):  # its strap goes up under the scarf
+        o.tube([pts[i] - t * half * 1.4, pts[i], pts[i] + t * half * 0.6], [r[i] * k * 0.93, r[i] * k, r[i] * k], 9, "srebro", up=(0, 1, 0), caps=i != 6)
+    for i, x in ((2, -0.42), (5, 0.42)):  # its strap goes up over the mantle to the scarf
         q = [pts[i] + (0, 0.0, r[i]), None, None]
         for k, z in ((1, 1.62), (2, 1.80)):
-            b = worn.back(x, z, 0.02)
+            b = worn.back(x, z, 0.03)
             q[k] = np.array([x, b[1] if b is not None else 0.4, z])
         o.tube(q, 0.05, 4, "rzemien", 0.4, up=(1, 0, 0), caps=False)
+    # a hunter's string of wolf fangs on the breast
+    n = 5
+    for k in range(n):
+        x = 0.27 * (k - 2) / 2
+        z = 1.44 - 0.16 * math.cos(x / 0.27 * 1.3)
+        a = np.array(worn.front(x, z, 0.03))
+        long = 0.20 if k == 2 else 0.15
+        tip = np.array(worn.front(x * 1.05, z - long, 0.045))
+        o.tube([a, a * 0.5 + tip * 0.5 - (0, 0.012, 0), tip], [0.036, 0.032, 0], 4, "kiel", caps=False)
 
     def dark(w, h):
         u, v, q = grid(w, h)
         n = fbm(q * (4, 12, 1), 1.0, 3, 3)
         c = L("#2A2024") * (0.6 + 0.9 * n)[..., None]
         return c + L("#7A6A72") * (0.35 * step(0.16, 0.0, np.abs((u * 2) % 1 - 0.5)) * n)[..., None]
-    return o, {"rog": (48, 96, dark), "ciemno": (8, 8, swatch("#120E12")), "srebro": (32, 16, swatch("#D4D8E8", 0.7, 1.3, 6, 1, rim=0.5)),
+    return o, {"kiel": (16, 32, ivory), "rog": (48, 96, dark), "ciemno": (8, 8, swatch("#120E12")), "srebro": (32, 16, swatch("#D4D8E8", 0.7, 1.3, 6, 1, rim=0.5)),
                "rzemien": (16, 32, swatch("#3A2A2C", 0.5, 1.4, 5, 1))}
 
 
@@ -891,22 +974,44 @@ def wolfnight(p):
     d, _, who = cells(p.P * (1, 0.6, 1), 5.5, 3)
     p.lay("#EEF0FF", on * (who > 0.62) * step(0.10, 0.05, d))
     d, _, who = cells(p.P * (1, 0.5, 1), 2.6, 8)
-    p.lay("#F4F4FF", on * (who > 0.45) * step(0.13, 0.09, d))
+    p.lay("#F4F4FF", on * (who > 0.45) * step(0.13, 0.09, d) * step(0.70, 0.80, np.hypot(p.x, p.z - 0.98)))
+
+    def stars(d, w, h):  # three bigger ones between the moon's horns
+        for x, y, r, turn in ((0.58, 0.18, 0.155, 0.1), (0.40, 0.51, 0.215, -0.12), (0.52, 0.83, 0.115, 0.25)):
+            q = [turn + k * math.pi / 5 for k in range(10)]
+            poly(d, [(x + math.sin(a) * r * (0.42 if k % 2 else 1), y - math.cos(a) * r * (0.42 if k % 2 else 1) * w / h) for k, a in enumerate(q)], w, h, "#DADDF2")
+    col, a = p.picture(["L3_Skora"], (-0.30, 0.56, 0.52, 1.44), stars)
+    hair = fbm(p.P * (9, 4, 1.6), 3.0, 21, 3)  # combed into the fur: the strands cut its edge and shade it
+    y = D.lum(p.c)
+    lit = np.clip(y / np.maximum(smooth(y, 12), 1e-4), 0.35, 1.7)
+    p.lay(col * (0.35 + 0.65 * lit)[..., None], smooth(a, 1) * (0.55 + 0.45 * step(0.35, 0.55, hair)))
 
 
 def crescent(worn):
-    """A silver crescent moon upright and flat on the pelt, three stars between its horns."""
+    """A thin crescent of aged silver upright on the pelt, pressed into the fur: it bends with the back."""
     o = Ornament()
     o.sharp = 30
-    y = max(worn.back(x, z)[1] for x in (-0.6, -0.3, 0, 0.2) for z in (0.4, 0.8, 1.2, 1.5) if worn.back(x, z) is not None) + 0.02
-    c = np.array([0.02, y, 0.98])
+    c = np.array([0.02, 0.0, 0.98])
     n, R = 13, 0.74
     rim = []
     for k in range(n):
         a = math.radians(58 + 244 * k / (n - 1))
         t = 0.36 * math.sin(math.pi * k / (n - 1)) ** 0.75
         u = np.array([math.cos(a), 0, math.sin(a)])
-        rim.append((c + u * R, c + u * (R - t * 0.45) + (0, 0.075 if t else 0, 0), c + u * (R - t)))
+        rim.append([c + u * R, c + u * (R - t * 0.45), c + u * (R - t)])
+
+    def pelt(q):  # the fur's height about a point, single tufts left out
+        got = [worn.back(q[0] + a, q[2] + b) for a in np.linspace(-0.13, 0.13, 7) for b in np.linspace(-0.13, 0.13, 7)]
+        return np.percentile([g[1] for g in got if g is not None and g[1] > 0.2], 80)
+    high = np.array([[pelt(q) for q in r] for r in rim])
+    high = (high + high.mean(1, keepdims=True)) / 2
+    for _ in range(2):  # bent along its length, never kinked
+        high = np.maximum(high, np.pad(high, ((1, 1), (0, 0)), "edge")[[*range(n)]] / 2 + np.pad(high, ((1, 1), (0, 0)), "edge")[[*range(2, n + 2)]] / 2)
+    for r, h in zip(rim, high):
+        for i, out in enumerate((-0.005, 0.030, -0.005)):
+            r[i] = np.array([r[i][0], h[i] + out, r[i][2]])
+    rim[0][1:] = [rim[0][0]] * 2
+    rim[-1][1:] = [rim[-1][0]] * 2
     for k in range(n - 1):
         (a0, m0, b0), (a1, m1, b1) = rim[k], rim[k + 1]
         for q, uv in (([a0, a1, m1, m0], ((0, 0), (0, 1), (0.5, 1), (0.5, 0))), ([m0, m1, b1, b0], ((0.5, 0), (0.5, 1), (1, 1), (1, 0)))):
@@ -916,26 +1021,21 @@ def crescent(worn):
             flip = np.cross(f[1] - f[0], f[2] - f[0])[1] < 0
             o.face(f[::-1] if flip else f, "srebro", v[::-1] if flip else v)
         for p, q in ((a0, a1), (b0, b1)):  # its edge, down into the fur
-            deep = np.array([0, -0.10, 0])
+            deep = np.array([0, -0.07, 0])
             f = [p, q, q + deep, p + deep]
             away = (p + q) / 2 - (m0 + m1) / 2
             if np.linalg.norm(p - q) > 1e-6:
                 flip = np.cross(f[1] - f[0], f[2] - f[0]) @ away < 0
                 o.face(f[::-1] if flip else f, "srebro", [(0, 0), (0.1, 0), (0.1, 0.1), (0, 0.1)])
-    for x, z, r in ((0.34, 1.32, 0.17), (0.52, 0.86, 0.22), (0.24, 0.62, 0.12)):
-        s = np.array([x, worn.back(x, z)[1] + 0.09, z])
-        ring = [s + (math.sin(q * math.pi / 5) * (r if q % 2 == 0 else r * 0.45), -0.05, math.cos(q * math.pi / 5) * (r if q % 2 == 0 else r * 0.45)) for q in range(10)]
-        for q in range(10):
-            o.face([s, ring[q], ring[(q + 1) % 10]], "gwiazda", [(0.5, 0.9), (0.2, 0.3), (0.8, 0.3)])
-            deep = np.array([0, -0.10, 0])
-            o.face([ring[q], ring[q] + deep, ring[(q + 1) % 10] + deep, ring[(q + 1) % 10]], "gwiazda", [(0, 0.2), (0, 0), (1, 0), (1, 0.2)])
 
     def silver(w, h):
         u, v, q = grid(w, h)
         d, _, who = cells(q * (5, 12, 1), 1.0, 4)
-        c_ = L("#CDD2E8") * (0.80 + 0.25 * step(0.35, 0.5, u) + 0.35 * fbm(q * (4, 14, 1), 1.0, 2))[..., None]
-        return c_ * (1 - 0.35 * step(0.30, 0.22, d) * (who > 0.5))[..., None]
-    return o, {"srebro": (48, 112, silver), "gwiazda": (24, 24, swatch("#F2F0E0", 0.85, 1.15, 4, 2))}
+        c_ = L("#B2B6C8") * (0.70 + 0.35 * step(0.35, 0.5, u) + 0.35 * fbm(q * (4, 14, 1), 1.0, 2))[..., None]
+        c_ = c_ * (1 - 0.40 * step(0.30, 0.22, d) * (who > 0.5))[..., None]
+        old = np.maximum(step(0.46, 0.64, fbm(q * (3, 9, 1), 1.0, 7, 4)), step(0.10, 0.0, np.minimum(u, 1 - u)))[..., None] * 0.6
+        return c_ * (1 - old) + L("#3E4152") * old  # tarnish in blots and along the edges
+    return o, {"srebro": (48, 112, silver)}
 
 
 def herald(p):
@@ -1069,7 +1169,8 @@ OUTFITS = {
     "outfit_s1_frostwarden": {"look": "nag_szron", "name": "Strażnik Szronu", "base": "pan_choragwi", "off": ["L7_Choragiew"], "paint": frostwarden, "ornament": snowflake},
     "outfit_s2_alpha": {"look": "nag_alfa", "name": "Strój Alfy", "base": "wladca_nocy", "off": ["L4_Kolnierz"], "paint": alpha, "ornament": fangs},
     "outfit_s2_tracker": {"look": "nag_tropiciel", "name": "Płaszcz Tropiciela", "base": "wedrowiec", "off": ["L5_Bagaz", "L6_Kapelusz"], "paint": tracker, "ornament": horn, "source_hair": "none"},
-    "outfit_s2_wolfnight": {"look": "nag_wilcza_noc", "name": "Peleryna Wilczej Nocy", "base": "wilcza_skora", "off": ["L4_Leb", "L6_Kolczan"], "paint": wolfnight, "ornament": crescent},
+    "outfit_s2_wolfnight": {"look": "nag_wilcza_noc", "name": "Peleryna Wilczej Nocy", "base": "wilcza_skora", "off": ["L4_Leb", "L6_Kolczan"], "paint": wolfnight, "ornament": crescent,
+                             "gloss": {"srebro": (0.55, 0.62)}},
     "outfit_vip_herald": {"look": "nag_herold", "name": "Strój Herolda", "base": "szlachcic", "off": ["L4_Kolnierz"], "paint": herald, "ornament": trumpet},
     "outfit_wayfarer": {"look": "nag_wedrowiec", "name": "Płaszcz Wędrowca", "base": "uczen_akademii", "off": ["L5_Pioro", "L4_Torba"], "paint": wayfarer, "ornament": bedroll,
                         "extract": {"L4_Torba": {"from": "L4_Pas", "box": ((-0.15, 0.55, 0.35), (1.6, 1.6, 3.25))}}},

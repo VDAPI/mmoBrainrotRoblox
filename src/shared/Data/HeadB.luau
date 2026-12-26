@@ -319,7 +319,11 @@ HeadB.OUTFIT_STYLES = table.freeze({
 		),
 	},
 	-- the salamander over the shoulder
-	nag_popiol_lowca = { swap = offNape("bob braid long mane straight k_curls k_fringe k_halfup k_twinbraids k_waves") },
+	nag_popiol_lowca = {
+		swap = offNape(
+			"bob braid long mane straight twinbraids k_curls k_fringe k_halfup k_sidebraid k_twinbraids k_waves"
+		),
+	},
 	-- the two boughs
 	nag_bor_mag = { swap = offNape("mane k_curls") },
 	-- the cape of leaves
@@ -333,17 +337,14 @@ HeadB.OUTFIT_STYLES = table.freeze({
 			"hair_bun"
 		),
 	},
-	-- the horn
+	-- the horn and the string of fangs
 	nag_tropiciel = {
-		swap = offNape("braid long sidetail straight twinbraids k_fringe k_halfup k_sidebraid k_twinbraids k_waves"),
-	},
-	-- the crescent
-	nag_wilcza_noc = {
 		swap = offNape(
-			"braid long mane ponytail sidetail straight twinbraids warrior k_fringe k_halfup k_waves",
-			"hair_bun"
+			"braid long sidetail straight twinbraids k_fringe k_halfup k_lowpony k_sidebraid k_twinbraids k_waves"
 		),
 	},
+	-- the crescent
+	nag_wilcza_noc = { swap = offNape("braid long straight twinbraids warrior k_fringe") },
 	-- the trumpet and its banner
 	nag_herold = {
 		swap = offNape(

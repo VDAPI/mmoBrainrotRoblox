@@ -87,7 +87,8 @@ local list: { Reward } = {
 		cosmetic = "outfit_s1_frostwarden",
 		base = "pan_choragwi",
 		off = { "choragiew" },
-		cloth = "#3E5586",
+		cloth = "#3E5585",
+		normal = true,
 	},
 	{
 		id = "nag_alfa",
@@ -102,7 +103,7 @@ local list: { Reward } = {
 		cosmetic = "outfit_s2_tracker",
 		base = "wedrowiec",
 		off = { "bagaz", "kapelusz" },
-		cloth = "#595770",
+		cloth = "#BDB29D",
 		normal = true,
 	},
 	{

@@ -18993,7 +18993,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Stroje z nagród na ciele B (K03, 2026-12-26)
 - `Data/RewardOutfits` (14), `Data/OutfitsB.cutOf` (wspólny ze strojami startowymi: zdjęte części znikają też z `rigid` i `swing`, bez nakrycia widać całe włosy; pole `ornament`), `OutfitsK.of` (krój bez świateł źródła),
   `OutfitDyes.own`, `Util/BodyB` (`ready`, `ornamentKit`), `AvatarBuild.placeOutfitB` (ozdoba z miar męskiego ciała, bez farby), generatory `roblox_b.py`, `roblox_k.py`. Test `rewardoutfits.spec`.
-- Fryzury: 12 strojów ma zamiany w `HeadB.OUTFIT_STYLES` z pomiaru `tools/postac/nagrody_wlosy.py` (włosy przecinające ozdobę); nikt ich nie widział w grze.
+- Fryzury: 12 strojów ma zamiany w `HeadB.OUTFIT_STYLES` z pomiaru (ozdoby v3) `tools/postac/nagrody_wlosy.py` (włosy przecinające ozdobę); nikt ich nie widział w grze.
 - `tools/studio/sort_imports.luau` (ozdoba `kb_nag_*`: TintMask), `import_dyes.luau` (`dye_nag_*` z `kb_nag_*` i ze stroju źródłowego). Paczka poza repo: `garderoba/do_importu/K03-stroje-nagrody`, `CO-WGRAC-K03.txt`. Bez Studio.
 
 ## Stare stroje usunięte (K03, 2026-12-26)
