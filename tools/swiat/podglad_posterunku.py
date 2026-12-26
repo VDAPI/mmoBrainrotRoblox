@@ -2,10 +2,12 @@
 (2026-12-26; podglad_gracza.py shows one model a sheet, the set's pieces stand each on their own ground):
 
     python (with bpy) tools/swiat/podglad_posterunku.py <ground folder> <out folder> [meadows duskwood ashen frostpeak coast]
-        [--glb <file>] [--shots 123456] [--samples 14]
+        [--glb <file>] [--shots 123456] [--samples 14] [--bez-krain]
+    ... --postoje    a sheet of the stops where of the set only the wagon stands (outpost_<id>_woz)
 
 <ground folder>: `lune run tools/world_audit.luau <map> only=outpost terrain=<folder>` (the gate's dump may be widened:
-dumpBox). The pieces' places and turns are read from Data/WorldModels (OUTPOST_PIECES), their frames from the dumps."""
+dumpBox). The pieces' places and turns are read from Data/WorldModels (OUTPOST_PIECES), their frames from the dumps, the
+lands' colours and own pieces (`looks`, world_outpost_lands_01) as the game puts them on."""
 import json
 import math
 import os
@@ -35,6 +37,72 @@ def pieces():
     return out
 
 
+def looks():
+    """{map: (look, {end of a mesh's name: colour})} from Data/WorldModels"""
+    text = open(os.path.join(HERE, '..', '..', 'src/shared/Data/WorldModels/init.luau')).read()
+    block = text.split('local LOOKS', 1)[1].split('\n}', 1)[0]
+    of = dict(re.findall(r'(\w+) = "(\w+)"', text.split('local LOOK_OF', 1)[1].split('\n', 1)[0]))
+    colours = {k: dict(re.findall(r'(\w+) = "(#\w+)"', b)) for k, b in re.findall(r'\n\t(\w+) = \{(.*?)\n\t\}', block, re.S)}
+    return {land: (k, colours[k]) for land, k in of.items()}
+
+
+def dress(sc, land, glb):
+    """the set in its land's colours, the land's own pieces with it"""
+    bpy.ops.import_scene.gltf(filepath=glb)
+    look, colours = looks().get(land, (None, {}))
+    if look and '--bez-krain' not in sys.argv:
+        for m in bpy.data.materials:
+            c = colours.get(m.name.split('.')[0]) if m.use_nodes else None
+            b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if c else None
+            if b:
+                b.inputs['Base Color'].default_value = pg.srgb(c)
+        bpy.ops.import_scene.gltf(filepath=os.path.join(pg.ART, 'world_outpost_lands_01.glb'))
+        for o in list(sc.objects):
+            if o.type == 'MESH' and o.name.startswith('kraina_'):
+                if o.name.startswith('kraina_%s_' % look):
+                    o.name = 'posterunek_' + o.name.split('_', 2)[2]      # (goes where its piece goes)
+                else:
+                    bpy.data.objects.remove(o)
+    bpy.context.view_layer.update()
+
+
+def stops(folder, out, glb):
+    """each wagon-only stop from both sides of the wagon and along it"""
+    from PIL import Image, ImageDraw
+    want = opt('--only', '').split(',') if opt('--only') else ['haven', 'mill', 'canyon', 'lumber', 'ember', 'hunters']
+    land_of = {'haven': 'meadows', 'mill': 'meadows', 'canyon': 'meadows', 'lumber': 'duskwood', 'ember': 'ashen', 'hunters': 'frostpeak'}
+    pics = []
+    for stop in want:
+        land = land_of.get(stop, stop)
+        sc, cam = pg.scene()
+        sc.cycles.samples = int(opt('--samples', '14'))
+        sc.render.threads = 2
+        dress(sc, land, glb)
+        d = json.load(open(os.path.join(folder, 'outpost_%s_woz.json' % stop)))
+        m = Matrix.Rotation(-math.radians(d['yaw']), 4, 'Z') @ Matrix.Translation(-Vector(d['origin']))
+        for o in list(sc.objects):
+            if o.type == 'MESH' and o.name.startswith('posterunek_woz_'):
+                o.matrix_world = m @ o.matrix_world
+            elif o.type == 'MESH':
+                bpy.data.objects.remove(o)
+        d.setdefault('walked', [[[] for _ in r] for r in d['rows']])
+        g = pg.Ground(d)
+        g.mesh(pg.GROUND[land])
+        bpy.context.view_layer.update()
+        for k, (ex, ey) in enumerate(((15, -22), (-15, 9))):
+            pg.aim(cam, (ex, ey, max(g.at(ex, ey), 0) + 5.5), (0, -5, 2.6))
+            pics.append(('%s %d' % (stop, k + 1), pg.render(sc, out, 'postoj_' + stop, k)))
+    W, H = pg.W, pg.H
+    im = Image.new('RGB', (W * 2, H * ((len(pics) + 1) // 2)), '#101420')
+    draw = ImageDraw.Draw(im)
+    for i, (label, path) in enumerate(pics):
+        x, y = (i % 2) * W, (i // 2) * H
+        im.paste(Image.open(path).convert('RGB'), (x, y))
+        draw.text((x + 5, y + 2), label, fill='black')
+        os.remove(path)
+    im.save(os.path.join(out, 'posterunek_postoje.jpg'), quality=88)
+
+
 def shots():
     """(label, player x, y, looks at x, y, camera back, up): the gate's frame, the region's side at -y"""
     return [('1 z przeleczy', 2, 78, 0, 0, 15, 8), ('2 z krainy', -2, -88, 0, 0, 15, 8),
@@ -50,12 +118,13 @@ def main():
     glb = opt('--glb', os.path.join(pg.ART, 'world_outpost_set_01.glb'))
     want = opt('--shots', '123456')   # (7, 8, 9: from near)
     from PIL import Image, ImageDraw
+    if '--postoje' in sys.argv:
+        return stops(folder, out, glb)
     for land in lands:
         sc, cam = pg.scene()
         sc.cycles.samples = int(opt('--samples', '14'))
         sc.render.threads = 2
-        bpy.ops.import_scene.gltf(filepath=glb)
-        bpy.context.view_layer.update()
+        dress(sc, land, glb)
         d0 = json.load(open(os.path.join(folder, 'outpost_%s_brama.json' % land)))
         for name, (x, y, yaw) in pieces().items():
             d = json.load(open(os.path.join(folder, 'outpost_%s_%s.json' % (land, name))))

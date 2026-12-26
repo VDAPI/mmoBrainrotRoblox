@@ -1,4 +1,4 @@
-"""Posterunek z wozem v02 (swiat.posterunek): the wagon road's outpost, one set for every region (the merchant post on the
+"""Posterunek z wozem v03 (swiat.posterunek): the wagon road's outpost, one set for every region (the merchant post on the
 Meadows, the forest settlement, the caravan oasis, the trappers' camp, Port Mgiel). Region-neutral on purpose: grey stone,
 dark oak, pale plaster, slate-blue roofs, crimson cloth, and one emblem, the gold wagon wheel.
 
@@ -17,7 +17,7 @@ lowest ground under it, so on a slope the grass stands up to 1.3 over its zero.
 
 Units: 1 Blender unit = 1 stud, Z up; the road runs along Y, the region's side is -Y. Flat colours (one material each).
 
-    /tmp/bpyenv/bin/python build.py --no-render          -> v02.glb
+    /tmp/bpyenv/bin/python build.py --no-render          -> v03.glb   (what only one land's outposts wear: krainy.py)
     tools/swiat/podglad_posterunku.py                     -> the set as each region's outpost stands, from the player's eye
 """
 import math
@@ -37,7 +37,7 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v02')
+VER = arg('--ver', 'v03')
 SAMPLES = int(arg('--samples', '32'))
 RENDER = '--no-render' not in argv
 
@@ -256,17 +256,23 @@ def lantern(c, size=1.0, watts=260, rng=18):
 def wheel_emblem(c, r, face_rot, depth=0.25, mat='zloto', n=10, spokes=6):
     """Carved wagon wheel (the outpost network's sign), in the local XZ plane of face_rot."""
     M = mtx(c, face_rot)
-    for i in range(n):
-        a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
-        prism(mat, [(r * math.cos(a0), r * math.sin(a0)), (r * math.cos(a1), r * math.sin(a1)),
-                    (0.78 * r * math.cos(a1), 0.78 * r * math.sin(a1)), (0.78 * r * math.cos(a0), 0.78 * r * math.sin(a0))][::-1],
-              depth, M)
+    T = X() @ M
+    b = bm(mat)
+
+    def quads(loops):
+        """the band between neighbouring outlines (x, z), closed round"""
+        vs = [[b.verts.new(T @ Vector(p)) for p in l] for l in loops]
+        for A, B in zip(vs, vs[1:] + vs[:1]):
+            for k in range(len(A)):
+                if A is not B and (len(A) > 2 or k == 0):
+                    b.faces.new((A[k], A[(k + 1) % len(A)], B[(k + 1) % len(A)], B[k]))
+    d = depth / 2
+    ang = [2 * math.pi * i / n for i in range(n)]
+    quads([[(q * r * math.cos(a), y, q * r * math.sin(a)) for a in ang] for q, y in ((0.78, d), (1.0, d), (1.0, -d), (0.78, -d))])      # the rim, one ring
     for i in range(spokes):
-        a = math.pi * i / spokes * 2
-        ca, sa = math.cos(a), math.sin(a)
-        w = 0.07 * r
-        prism(mat, [(-sa * w, ca * w), (0.8 * r * ca - sa * w, 0.8 * r * sa + ca * w),
-                    (0.8 * r * ca + sa * w, 0.8 * r * sa - ca * w), (sa * w, -ca * w)][::-1], depth * 0.9, M)
+        a = 2 * math.pi * i / spokes
+        ca, sa, w, e = math.cos(a), math.sin(a), 0.07 * r, d * 0.9
+        quads([[(q * r * ca - sa * w * s, y, q * r * sa + ca * w * s) for q in (0.1, 0.8)] for s, y in ((-1, -e), (1, -e), (1, e), (-1, e))])
     hp = [(0.2 * r * math.cos(2 * math.pi * i / 8), 0.2 * r * math.sin(2 * math.pi * i / 8)) for i in range(8)]
     prism(mat, hp, depth * 1.3, M)
 
@@ -377,10 +383,11 @@ PASS = 9.2           # inner face of the piers (18.4 clear)
 OUT = 14.4           # their outer face
 SOFFIT = 15.6        # under the lintel (the ground lies up to 1.7 over the piece's foot: 14 stay free everywhere)
 FLOOR = 17.4         # the gatehouse's and the tower deck's floor
+LADDER = -13.95      # the ladder's middle: beside the tower's lit slit and its shield
 TX, TY, TH = -17.4, 3.4, 4.5   # the tower's middle and half width
 
 
-def palisade_log(x, y, z0, h, rr, r=0.8):
+def palisade_log(x, y, z0, h, rr, r=0.92):
     lx, ly = rr.uniform(-0.25, 0.25), rr.uniform(-0.15, 0.15)
     mat = rr.choice(('pal', 'pal', 'pal2', 'drewno'))
     n = 6
@@ -397,7 +404,10 @@ def wing(side, rr):
     masonry(min(side * OUT, side * 28.6), max(side * OUT, side * 28.6), -0.7, 2.3, -2.6, 3.3, 40 + side, h=1.9, w=2.5, faces='FB')
     with local((side * 28.4, 0.8, 0), math.atan2(-0.88, side)):
         masonry(0.0, 8.6, -1.45, 1.45, -2.6, 3.1, 50 + side, h=1.9, w=2.5, faces='FB' + 'R')
-    x = OUT + 0.9
+    # the stone that closes the footing where it bends
+    with local((side * 28.6, 0.7, 0), math.atan2(-0.44, side)):
+        boxr('kamien3', -1.0, 1.0, -1.62, 1.62, -2.6, 3.5)
+    x = OUT + 0.7
     k = 0
     while x < 34.4:
         h = 11.6 + (1.5 if k % 5 == 2 else 0) + rr.uniform(-0.5, 0.5) - max(0.0, x - 27) * 0.12
@@ -457,6 +467,7 @@ def gate():
         x = -13.2 + i * 2.4
         boxr('drewno', x - 0.32, x + 0.32, -4.5, 4.5, SOFFIT + 1.0, SOFFIT + 1.55)
     boxr('deski', -OUT + 0.4, OUT + 0.1, -4.4, 4.4, SOFFIT + 1.5, FLOOR)
+    boxr('belki', -OUT + 0.5, OUT - 0.5, -3.2, 3.2, SOFFIT + 0.9, SOFFIT + 1.56)      # (no daylight between the joists)
     # --- the gatehouse: a plastered, timber-framed room over the road, lit on both sides
     X0, X1, WY, TOP = -12.3, OUT - 0.4, 3.9, 24.2
     boxr('tynk', X0, X1, -WY, WY, FLOOR, TOP)
@@ -514,14 +525,16 @@ def gate():
                 continue      # (stands in the gatehouse)
             boxr('drewno', TX + dx * E - 0.45, TX + dx * E + 0.45, TY + dy * E - 0.45, TY + dy * E + 0.45, FLOOR, 25.8)
     boxr('drewno', -12.8, -12.2, TY - E - 0.45, TY - E + 0.45, FLOOR, 25.8)
-    for i in range(7):   # the breastwork: planks with a rail, on the three free sides
+    for i in range(7):   # the breastwork: planks with a rail, on the three free sides; open where the ladder comes up
         x = TX - E + 1.0 + i * (2 * E - 2.0) / 6
         for y in (TY - E, TY + E):
-            boxr('deski' if i % 2 else 'drewno', x - 0.62, x + 0.62, y - 0.18, y + 0.18, FLOOR, FLOOR + 2.55)
+            if i < 5 or y < TY:
+                boxr('deski' if i % 2 else 'drewno', x - 0.69, x + 0.69, y - 0.18, y + 0.18, FLOOR, FLOOR + 2.55)
         y = TY - E + 1.0 + i * (2 * E - 2.0) / 6
-        boxr('drewno' if i % 2 else 'deski', TX - E - 0.18, TX - E + 0.18, y - 0.62, y + 0.62, FLOOR, FLOOR + 2.55)
+        boxr('drewno' if i % 2 else 'deski', TX - E - 0.18, TX - E + 0.18, y - 0.69, y + 0.69, FLOOR, FLOOR + 2.55)
+    boxr('drewno', TX + 1.95, TX + 2.35, TY + E - 0.25, TY + E + 0.25, FLOOR, FLOOR + 3.3)
     for y in (TY - E, TY + E):
-        boxr('belki', TX - E - 0.5, TX + E, y - 0.35, y + 0.35, FLOOR + 2.55, FLOOR + 3.0)
+        boxr('belki', TX - E - 0.5, TX + E if y < TY else TX + 2.1, y - 0.35, y + 0.35, FLOOR + 2.55, FLOOR + 3.0)
         boxr('belki', TX - E - 0.5, TX + E + 0.4, y - 0.4, y + 0.4, 24.6, 25.4)
         for s in (-1, 1):
             beam('belki', (TX + s * (E - 0.2), y, 22.9), (TX + s * (E - 2.4), y, 25.2), 0.45)
@@ -557,12 +570,26 @@ def gate():
     beam('metal', (TX, TY, zc + 7.2), (TX, TY, zc + 11.4), 0.2)
     prism('sztandar', [(0, 0), (4.0, -0.7), (3.0, -1.1), (4.0, -1.7), (0, -2.0)], 0.14, mtx((TX, TY, zc + 11.2)))
     # the ladder up to the deck, on the pass's side
-    lx, ly = TX + 1.4, TY + TH
+    lx, ly = LADDER, TY + TH
     for dx in (-0.8, 0.8):
         beam('drewno', (lx + dx, ly + 1.75, -1.0), (lx + dx, ly + 1.0, FLOOR + 3.8), 0.3)
     for k in range(13):
         z = 0.9 + k * 1.45
         beam('belki', (lx - 0.9, ly + 1.72 - 0.75 * (z + 1) / 22.0, z), (lx + 0.9, ly + 1.72 - 0.75 * (z + 1) / 22.0, z), 0.24)
+    # --- the pass's side, the first a traveller sees: the road's banners on the palisade, goods waiting for the wagon by the
+    # right wing, a bench under the tower's banner
+    for side in (-1, 1):
+        beam('belki', (side * 24.6, 1.6, 10.9), (side * 24.6, 3.0, 10.9), 0.3)
+        banner(side * 24.6, 2.75, 10.9, 2.7, 6.6, 1)
+    boxr('drewno', 15.6, 21.4, 3.9, 6.5, -1.6, 1.35)
+    for i in range(4):
+        boxr('deski' if i % 2 else 'stare', 15.5 + i * 1.5, 16.94 + i * 1.5, 3.8, 6.6, 1.35, 1.58)
+    crate((17.0, 5.2, 1.58), 1.15, 0.1)
+    crate((17.1, 5.1, 3.65), 0.8, 0.6)
+    barrel((19.2, 5.2, 1.58), 0.9)
+    sack((20.7, 5.3, 1.58), 0.4, 1.05)
+    with local((-23.7, 4.6, 0), math.pi):
+        bench((0, 0, 0), 0.0, 2.3)
     # --- the plaza's side: a lean-to of firewood along the right wing, a loading board with the road's goods by the pier
     for x in (18.4, 28.0):
         boxr('drewno', x - 0.3, x + 0.3, -4.0, -3.4, -2.0, 6.6)
@@ -612,7 +639,7 @@ def wagon_wheel(c, r, n=10):
     cyl('metal', (x - 0.55, y, z), 0.22, 1.1, 6, rot=(0, math.pi / 2, 0))
 
 
-def horse(c, rz, coat, mane, blaze=True, look=0.0):
+def horse(c, rz, coat, mane, blaze=True, look=0.0, team=False):
     """Charming draft horse, facing local -Y. Withers ~4.9, head top ~6.6, feathered hooves."""
     with local(c, rz):
         # body barrel (slightly heavier chest)
@@ -668,8 +695,8 @@ def horse(c, rz, coat, mane, blaze=True, look=0.0):
                 cyl('biel', (lx, ly + 0.02, 0.22), 0.4, 0.75, 7, 0.2)
                 cyl('kopyto', (lx, ly + 0.02, 0.0), 0.34, 0.24, 7, 0.32)
         # tail
-        hull(mane, [(0, 2.95, 4.35), (0.18, 2.85, 4.4), (-0.18, 2.85, 4.4), (0.28, 3.25, 2.6), (-0.28, 3.25, 2.6),
-                    (0, 3.4, 1.9), (0.15, 3.05, 3.2)])
+        hull(mane, [(sx * 0.2, y, z) for sx in (-1, 1) for y, z in ((2.1, 4.35), (2.35, 4.6), (2.8, 4.2), (2.45, 3.6))])
+        hull(mane, [(sx * w, y, z) for sx in (-1, 1) for w, y, z in ((0.2, 2.3, 4.3), (0.2, 2.8, 4.25), (0.36, 2.65, 2.7), (0.34, 3.1, 2.8), (0.22, 2.75, 1.45), (0.2, 3.0, 1.4))])
         # harness: collar (padded ring around the neck base), hames, saddle pad, breeching strap, blanket
         with local((0, -1.95, 4.65), 0):
             n = 10
@@ -690,27 +717,55 @@ def horse(c, rz, coat, mane, blaze=True, look=0.0):
             boxr('zloto', sx * 1.1 - 0.06, sx * 1.1 + 0.06, -0.92, 0.62, 3.05, 3.22) if sx > 0 else \
                 boxr('zloto', sx * 1.1 - 0.06, sx * 1.1 + 0.06, -0.92, 0.62, 3.05, 3.22)
             # traces (straps) from collar back toward the wagon
-            beam('skora', (sx * 0.95, -1.7, 4.0), (sx * 1.02, 2.9, 3.6), 0.08, 0.2)
+            if team:      # (made fast to the swingletree before the wagon)
+                beam('skora', (sx * 0.95, -1.7, 4.0), (sx * 1.06, 1.9, 3.5), 0.1, 0.22)
+                beam('skora', (sx * 1.06, 1.85, 3.5), (sx * 0.72, 3.85, 2.98), 0.1, 0.22)
         # belly band
         hull('skora', [(sx * 1.02, y, 3.3) for sx in (-1, 1) for y in (-0.5, -0.25)] + [(0, y, 2.55) for y in (-0.5, -0.25)])
 
 
-STAND = 1.2   # the top of the wagon's paved stand (the grass lies 0.3 to 1.3 over the piece's foot)
+STAND = 1.2   # the top of the wagon's paving; Data/WorldModels sets the piece so deep that the ground is just under it
+
+
+def slope(m, a, b, c, d, low=-1.8):
+    """A paving stone on a slope: its top a, b (the upper edge), c, d (the lower one), its foot at `low`."""
+    hull(m, [a, b, c, d] + [(p[0], p[1], low) for p in (a, b, c, d)])
 
 
 def wagon():
     global G
     G = 'woz'
-    # the stand: kerb stones round a cobbled floor, so the wheels never sink in the grass
-    masonry(-4.15, 4.15, -18.4, 5.9, -1.8, STAND, 80, h=3.0, w=2.7, mats=('kamien', 'kamien3'), core='bruk')
-    boxr('bruk', -3.7, 3.7, -17.9, 5.4, STAND - 0.3, STAND - 0.05)
+    # worn paving level with the ground, no kerb: flags of three stones across, round them stones that slope away into the
+    # grass, long ones at both ends for the wagon to roll off
     rr = random.Random(81)
+    S = STAND
+    boxr('bruk', -4.05, 4.05, -18.3, 5.8, -1.6, S - 0.09)
+    stones = ('kamien3', 'kamien3', 'bruk', 'kamien', 'k_dark')
+    ys = [-18.4 + 24.3 * i / 9 for i in range(10)]
     for i in range(9):
+        cuts = [-4.15, -1.5 + rr.uniform(-0.45, 0.45), 1.45 + rr.uniform(-0.45, 0.45), 4.15]
+        for x0, x1 in zip(cuts, cuts[1:]):
+            m = rr.choice(stones)
+            if m != 'bruk':
+                block(m, x0 + 0.05, x1 - 0.05, ys[i] + 0.05, ys[i + 1] - 0.05, S - 0.3, S - rr.uniform(0.0, 0.05))
+    for side in (-1, 1):
+        n = 7
+        yy = [-18.4 + 24.3 * i / n for i in range(n + 1)]
+        for i in range(n):
+            out = 6.5 + rr.uniform(-0.45, 0.4)
+            m = rr.choice(('kamien3', 'kamien', 'kamien3', 'bruk'))
+            slope(m, (side * 4.1, yy[i] + 0.05, S - 0.05), (side * 4.1, yy[i + 1] - 0.05, S - 0.05),
+                  (side * out, yy[i + 1] - 0.15, S - 1.5), (side * out, yy[i] + 0.15, S - 1.5))
+    for y0, y1 in ((-18.35, -21.3), (5.85, 10.2)):
+        xs = [-4.15, -1.4, 1.5, 4.15]
         for k in range(3):
-            if rr.random() < 0.55:
-                x, y = -2.4 + k * 2.4 + rr.uniform(-0.3, 0.3), -16.3 + i * 2.5 + rr.uniform(-0.3, 0.3)
-                boxr(rr.choice(('kamien3', 'kamien', 'kamien3')), x - rr.uniform(0.75, 1.1), x + rr.uniform(0.75, 1.1),
-                     y - rr.uniform(0.6, 1.1), y + rr.uniform(0.6, 1.1), STAND - 0.3, STAND + 0.02)
+            e = y1 + rr.uniform(-0.4, 0.4)
+            slope(rr.choice(('kamien3', 'kamien')), (xs[k] + 0.05, y0, S - 0.05), (xs[k + 1] - 0.05, y0, S - 0.05),
+                  (xs[k + 1] * 0.94 - 0.05, e, S - 1.5), (xs[k] * 0.94 + 0.05, e, S - 1.5))
+        s = 1 if y1 > y0 else -1
+        for side in (-1, 1):    # the corners
+            hull('kamien3', [(side * 4.1, y0, z) for z in (S - 0.06, -1.8)] + [(side * 6.2, y0, z) for z in (S - 1.5, -1.8)]
+                 + [(side * 3.95, y1 - s * 0.6, z) for z in (S - 1.5, -1.8)] + [(side * 5.6, y0 + s * 1.6, z) for z in (S - 1.5, -1.8)])
     with local((0, 0, STAND)):
         wagon_and_team()
 
@@ -803,29 +858,33 @@ def wagon_and_team():
     # spare wheel? no: a bucket hanging at the back, a coiled rope on the side
     cyl('drewno', (1.8, 6.2, 3.2), 0.38, 0.6, 7, 0.48)
     beam('metal', (1.8, 5.85, 3.7), (1.8, 5.85, 4.6), 0.06)
-    cyl('worek', (-2.95, -1.0, 4.4), 0.55, 0.22, 8, rot=(0, math.pi / 2, 0))
+    beam('belki', (-3.3, -1.3, 5.0), (-2.8, -1.3, 5.0), 0.16)
+    for rad, xx in ((0.62, -3.1), (0.5, -3.22)):      # a coil of rope on its peg
+        q = [(xx, -1.3 + rad * 0.85 * math.sin(2 * math.pi * i / 9), 4.42 + rad * math.cos(2 * math.pi * i / 9)) for i in range(9)]
+        for a, b in zip(q, q[1:] + q[:1]):
+            beam('worek', a, b, 0.17)
     # tongue (pole) to the horses, doubletree, yoke
-    beam('belki', (0, -5.2, 2.7), (0, -15.6, 4.2), 0.42)
+    beam('belki', (0, -5.2, 2.7), (0, -14.9, 3.3), 0.42)
     boxr('belki', -2.4, 2.4, -7.7, -7.3, 2.8, 3.1)
     for sx in (-1, 1):
-        beam('drewno', (sx * 0.4, -7.5, 2.95), (sx * 1.8, -7.5, 2.95), 0.25)
-    boxr('belki', -2.0, 2.0, -15.0, -14.6, 4.6, 4.95)
+        beam('drewno', (sx * 0.45, -7.5, 2.95), (sx * 2.15, -7.5, 2.95), 0.25)
+    boxr('belki', -2.0, 2.0, -14.75, -14.4, 3.05, 3.4)
     # horses: bay on the left, grey on the right
-    horse((-1.3, -11.3, 0), 0.0, 'kon1', 'kon1g', blaze=True, look=0.18)
-    horse((1.3, -11.3, 0), 0.0, 'kon2', 'kon2g', blaze=False, look=-0.12)
-    # hitching rail in front, lead ropes to the halters
+    horse((-1.3, -11.3, 0), 0.0, 'kon1', 'kon1g', blaze=True, look=0.18, team=True)
+    horse((1.3, -11.3, 0), 0.0, 'kon2', 'kon2g', blaze=False, look=-0.12, team=True)
+    # a hitching post at either side (the way ahead stays open), the lead ropes from the halters to their rings
     for sx in (-1, 1):
-        log('drewno', (sx * 3.6, -17.2, -0.3), (sx * 3.6, -17.2, 4.0), 0.32, 6)
-        cyl('sloj', (sx * 3.6, -17.2, 4.0), 0.3, 0.06, 6)
-    log('kora', (-4.1, -17.2, 3.4), (4.1, -17.2, 3.4), 0.24, 6, end='sloj')
-    for sx in (-1, 1):
-        hx = sx * 1.3 + (0.18 if sx < 0 else -0.12) * -1.6
-        beam('worek', (sx * 1.3 + (-0.3 if sx < 0 else 0.2), -14.6, 4.85), (sx * 1.6, -17.2, 3.5), 0.07)
-        boxr('worek', sx * 1.6 - 0.2, sx * 1.6 + 0.2, -17.45, -16.95, 3.1, 3.7)
+        log('drewno', (sx * 3.55, -15.2, -0.6), (sx * 3.55, -15.2, 3.9), 0.36, 6)
+        cyl('metal', (sx * 3.55, -15.2, 3.05), 0.42, 0.3, 6)
+        hull('sloj', [(sx * 3.55 + 0.36 * math.cos(1.047 * i), -15.2 + 0.36 * math.sin(1.047 * i), 3.9) for i in range(6)] + [(sx * 3.55, -15.2, 4.35)])
+        head = (sx * 1.3 + (0.33 if sx < 0 else -0.2) + sx * 0.38, -14.85, 5.25)
+        mid = (sx * 2.7, -15.1, 3.35)
+        beam('worek', head, mid, 0.09)
+        beam('worek', mid, (sx * 3.3, -15.2, 3.2), 0.09)
     # water bucket for the horses
-    cyl('drewno', (-3.0, -15.6, 0), 0.6, 0.85, 8, 0.7)
-    cyl('woda', (-3.0, -15.6, 0.7), 0.6, 0.06, 8)
-    cyl('metal', (-3.0, -15.6, 0.45), 0.66, 0.12, 8)
+    cyl('drewno', (-2.9, -17.1, 0), 0.6, 0.85, 8, 0.7)
+    cyl('woda', (-2.9, -17.1, 0.7), 0.6, 0.06, 8)
+    cyl('metal', (-2.9, -17.1, 0.45), 0.66, 0.12, 8)
 
 
 # ================================================================ STABLE
@@ -904,6 +963,8 @@ def stable_parts():
         beam('belki', (x + s * 0.12, 0, E + 0.4), (x + s * 0.12, 0, 17.0), 0.5)
         for d in (-1, 1):
             beam('belki', (x + s * 0.12, d * 3.6, E + 0.6), (x + s * 0.12, d * 0.4, E + 4.0), 0.42)
+    for x in (-W, W):      # the wall plates across the ends, from the wall up into the gable
+        boxr('belki', x - 0.36, x + 0.36, -D - 0.45, D + 0.45, E - 0.35, E + 0.62)
     # the loft's door over the stalls: a gable of its own out over the eaves, hay hanging from it
     Y = -D - 2.15
     with local((B, Y, 0), math.pi / 2):
@@ -1019,6 +1080,9 @@ def bench(c, rz, half=2.2, seat=2.0):
             boxr('belki', sx * half * 0.68 - 0.3, sx * half * 0.68 + 0.3, -0.45, 0.45, -1.6, seat - 0.5)
 
 
+LAMP = (-5.4, -10.4)      # the lamp post: beside the fire as the road sees it, not before it
+
+
 def campfire():
     global G
     G = 'ognisko'
@@ -1095,7 +1159,7 @@ def campfire():
     crate((9.3, 3.4, F), 0.9, 0.15)
     boxr('plotno2', x1 - 0.2, x1 + 0.0, -hy + 0.5, hy - 0.5, F, 6.2)
     # the lamp post at the road's edge, its arm towards the road
-    x, y = -8.1, -4.0
+    x, y = LAMP
     masonry(x - 0.95, x + 0.95, y - 0.95, y + 0.95, -2.0, 1.9, 98, h=1.9, w=1.9)
     boxr('drewno', x - 0.42, x + 0.42, y - 0.42, y + 0.42, 1.5, 10.6)
     hull('dach', [(x + sx * 1.0, y + sy * 1.0, z) for sx in (-1, 1) for sy in (-1, 1) for z in (10.5, 10.8)] + [(x, y, 11.9)])
@@ -1433,4 +1497,5 @@ def main():
         render_all()
 
 
-main()
+if __name__ == '__main__':
+    main()

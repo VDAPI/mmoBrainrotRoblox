@@ -70,7 +70,8 @@ end
 
 local function baseOf(entry: any): number?
 	local p: WorldModels.Placement = entry.placement
-	local cached = bases[p.id]
+	-- (what a land's outpost wears lies on its piece: at that one's base, also where a pad was written since)
+	local cached = bases[p.over or p.id]
 	if cached then
 		return cached
 	end
@@ -383,6 +384,9 @@ local function placeOne(entry: any, root: Instance, parent: Instance): Model?
 	local geo: WorldModels.Geo = entry.geo
 	if not TownModels.present(geo.model) then
 		return nil
+	end
+	if p.over and not parent:FindFirstChild(`WorldModel_{p.over}`) then
+		return nil -- its piece does not stand
 	end
 	local template, height = KitAssets.model(geo.model)
 	if not template or height <= 0 then
