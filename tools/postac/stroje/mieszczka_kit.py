@@ -99,7 +99,7 @@ def settle(body, al, pairs, move, rounds=20, cap=0.12, poses=ALL, say="", smooth
     move: {name: how far each point may go, a number or f(q)} (a name left out stays where it is)."""
     frames = [m for _, m in K.pose_frames(body, [], poses)]
     G_ = {}
-    for n in {n for a, b, _ in pairs for n in (a, b)}:
+    for n in dict.fromkeys(n for a, b, _ in pairs for n in (a, b)):  # a set's order would change the result run by run
         p = al[n]
         R, C = len(p.rows), len(p.rows[0])
         pts = [q for r in p.rows for q in r]
@@ -337,7 +337,7 @@ def check_layers(body, objs, big, sewn, poses=ALL):
                 if n:
                     out[f"{pose}:{a}x{b}"] = n
     set_pose(body, "rest")
-    print("  LAYERS", sum(out.values()), dict(sorted(out.items(), key=lambda kv: -kv[1])[:40]))
+    print("  LAYERS", sum(out.values()), dict(sorted(out.items(), key=lambda kv: -kv[1])[:90]))
     return out
 
 
@@ -413,6 +413,7 @@ SHOTS = {  # pose, yaw, centre z, ortho scale, pitch
     "zw1": ("walk", 180, -1.0, 2.6, 0.10), "zw2": ("walk", -90, -1.0, 2.8, 0.10), "zw3": ("walk", 90, -1.0, 2.8, 0.10), "zw4": ("walk", 0, -1.0, 2.6, 0.10),
     "zr1": ("run", -90, -0.5, 3.2, 0.15), "zr2": ("run", 0, -0.7, 2.8, 0.15), "zr3": ("run", 180, -0.8, 2.8, 0.15), "zr4": ("run2", 90, -0.5, 3.2, 0.15),
     "zc1": ("run", -35, -0.6, 2.6, 0.2), "zc2": ("run", -80, -0.5, 2.4, 0.2), "zc3": ("walk", -40, -0.8, 2.6, 0.2), "zc4": ("run2", 35, -0.6, 2.6, 0.2),
+    "znb": ("rest", 180, 1.75, 1.7, 0.7), "znb2": ("rest", 130, 1.75, 1.7, 0.5), "zlap": ("sit", 20, 0.25, 2.2, 0.7), "zlap2": ("sit", 60, 0.25, 2.2, 0.4), "zpur": ("run", 200, 0.0, 2.6, 0.2), "zpur2": ("run2", -60, -0.1, 2.6, 0.2),
     "under": ("run", 200, -0.3, 4.6, -0.35), "sitf": ("sit", 0, 0.45, 5.6, 0.18), "sit3": ("sit", 38, 0.45, 5.6, 0.22), "sits": ("sit", 90, 0.45, 5.6, 0.18), "sitb": ("sit", 180, 0.45, 5.6, 0.30),
 }
 

@@ -16,9 +16,9 @@ Layers (separate objects, one 1024 atlas):
   L5_Dodatki   the wrist pincushion and a wound tape
   L6_Buty      laced boots
 
-Versions: v1a the shawl with the big bow; v1b a wicker basket of cloth worn on the back over the shawl; v2 see WPISY.md.
+Versions: v1a the shawl with the big bow; v1b a wicker basket of cloth worn on the back over the shawl; v2, v3 see WPISY.md.
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/mieszczka.py --templates DIR --out DIR --variant v1a|v1b|v2
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/mieszczka.py --templates DIR --out DIR --variant v1a|v1b|v3
      [--shots front,back,...] [--cam]  quick views only   [--only widoki,kamera,...] [--no-render] [--man v3_mieszczanin.glb]
      GLOWA_LIB = a folder with scipy (the woman's head and hairstyles)
 """
@@ -47,10 +47,12 @@ from mieszczanin import (G, K, P, Piece, U, X, Y, Z, button, interp, lerp, on_ve
 from mieszczka_kit import ALL, radial  # noqa: E402
 
 ATLAS = K.ATLAS
-VARIANT = "v2"
+VARIANT = "v3"
 MZ.VARIANT = "v3"
 G.build_piece = KW.two_sided(G.build_piece)
-CREAM = MZ.LINEN_L
+CREAM, SIGN = "#C7B78F", "#DCCEA8"  # aged linen; the guild's sign a tone lighter, it is read from afar
+FLAX = "#C2B38F"  # the blouse
+DIRT = "#4B3B2A"
 OCHRE, OCHRE_D, OCHRE_L = "#A67637", "#6E4D25", "#CB9E58"
 WICKER, WICKER_D = "#A27B4A", "#5E4226"
 AL = {}  # the pieces by name, for the painters that work in space
@@ -96,24 +98,33 @@ def on_skirt(t, z, out=0.0, folds=True):
     return q
 
 
-BAND, SHIN, SOFT = (0.38, 0.50), (0.25, 0.63), 0.2  # in front, behind: how the cloth passes between the legs, how much follows
+BAND, SHIN, SOFT = 0.35, (0.30, 0.60), 0.2  # how the cloth passes between the legs behind; in front, behind: how much follows
 # the shins; how much more the sides behind hang from the hips
+REACH, LIFT = (-0.45, 0.60), (0.95, 0.62)  # in front: how far over the middle a thigh carries the cloth, how much of it the hem
+# follows over the leg and at the side
 
 
 def skirt_w(p):
     """The skin of everything that hangs with the skirt: the weights of one surface, taken where the ray from the axis meets
-    it, so the petticoat, the apron and the bow's ends move exactly like the skirt."""
+    it, so the petticoat, the apron and the bow's ends move exactly like the skirt. In front the middle and the hem are held
+    by the hips (v3): only its own thigh lifts a side, and the hem draws a curve instead of a corner."""
     zs = SK_Z[::-1]
     a, b, cy = (interp(p.z, zs, q[::-1]) for q in (SK_A, SK_B, SK_CY))
     d = Vector((p.x, p.y - cy, 0)).normalized()
     r = (abs(d.x / a) ** 2.3 + abs(d.y / b) ** 2.3) ** (-1 / 2.3)
     q = Vector((d.x * r, d.y * r + cy, p.z))
-    side, front = abs(d.x), ss(0.10, -0.35, d.y)
+    side, front = abs(d.x), ss(0.25, -0.45, d.y)
     k = SOFT * ss(0.3, 0.85, side) * (1 - front)
-    w = K.w_trunk(q, lerp(BAND[1], BAND[0], front), lerp(SHIN[1], SHIN[0], front))
+    w = K.w_trunk(q, BAND, SHIN[1])
     out = {n: v * (1 - k) if "Leg" in n else v for n, v in w.items()}
-    out["LowerTorso"] = out.get("LowerTorso", 0.0) + sum(v * k for n, v in w.items() if "Leg" in n)
-    return out
+    legs, lo = sum(v for n, v in w.items() if "Leg" in n), ss(-0.80, -1.45, q.z) * SHIN[0]
+    f = {n: v for n, v in w.items() if "Leg" not in n}
+    for sd, sx in (("Left", 1), ("Right", -1)):
+        v = legs * ss(*REACH, sx * q.x) * lerp(1.0, lerp(*LIFT, ss(0.35, 0.80, sx * q.x)), ss(-0.60, -1.40, q.z))
+        f[sd + "UpperLeg"], f[sd + "LowerLeg"] = v * (1 - lo), v * lo
+    out = {n: out.get(n, 0.0) * (1 - front) + f.get(n, 0.0) * front for n in dict.fromkeys((*out, *f))}
+    out["LowerTorso"] = out.get("LowerTorso", 0.0) + max(0.0, 1.0 - sum(out.values()))
+    return {n: v for n, v in out.items() if v > 1e-5}
 
 
 def waist(t, out=0.0, z=0.44):
@@ -236,6 +247,9 @@ def bodice(body):
 SKIRT_N = 44
 
 
+PET_LOW = 0.14  # how much of the petticoat shows
+
+
 def levels(t):
     """The heights of the points of a skirt at `t`: the petticoat and the apron have theirs there too, so no layer cuts across
     another one's facets when the legs move."""
@@ -268,11 +282,11 @@ def skirts():
     L = "L2_Suknia"
     rows, F = sheet(levels, 0.0)
     sk = Piece("skirt", L, "linen", "skirt", skirt_w, rows=rows, closed=True, fold=F, inside=Vector((0, 0, -0.5)), double={"thick": 0.020, "rim_only": True, "style": "skirt"})
-    rows, F = sheet(lambda t: (hem(t) - 0.17, *levels(t)[0:5]), -0.050, 0.020)
+    rows, F = sheet(lambda t: (hem(t) - PET_LOW, *levels(t)[0:5]), -0.050, 0.020)
     for i, q in enumerate(rows[0]):
         q.z += 0.012 * math.sin(i * 2.3)
     for i, q in enumerate(rows[0]):  # shorter between the legs, where the run would let it hang out
-        q.z += 0.07 * ss(35, 0, abs(ts[i] - 270))
+        q.z += 0.025 * ss(35, 0, abs(ts[i] - 270))
     pt = Piece("petticoat", L, "linen", "petticoat", skirt_w, rows=rows, closed=True, fold=F, inside=Vector((0, 0, -1.2)),
                double={"thick": 0.016, "style": "petti_in", "slot": "linen", "density": 0.30})
     return [sk, pt]
@@ -282,7 +296,7 @@ def skirts():
 # L3 the shawl
 
 MANTLE = [(0.80, 1.300, 0.590, 0.00), (1.10, 1.300, 0.580, 0.0), (1.30, 1.265, 0.565, 0.0), (1.46, 1.190, 0.540, 0.0), (1.59, 1.075, 0.505, 0.005), (1.70, 0.880, 0.462, 0.01),
-          (1.78, 0.690, 0.425, 0.015), (1.85, 0.545, 0.395, 0.02), (1.90, 0.500, 0.385, 0.02)]
+          (1.78, 0.690, 0.425, 0.015), (1.85, 0.515, 0.378, 0.02), (1.90, 0.446, 0.338, 0.02)]
 HEM = [(90, (0.00, 0.625, 0.10)), (82, (0.12, 0.635, 0.26)), (73, (0.30, 0.640, 0.50)), (63, (0.52, 0.635, 0.73)), (52, (0.79, 0.600, 0.92)), (40, (1.05, 0.510, 1.05)), (27, (1.26, 0.350, 1.10)),
        (12, (1.36, 0.120, 1.10)), (-3, (1.34, -0.110, 1.10)), (-17, (1.20, -0.300, 1.09)), (-31, (0.96, -0.460, 1.02)), (-43, (0.77, -0.535, 0.88)), (-52, (0.66, -0.555, 0.70))]
 
@@ -308,8 +322,8 @@ def shawl_w(p):
     base = torso_w(p)
     if p.z < 0.30:
         k, sk = ss(0.30, 0.05, p.z), skirt_w(p)
-        base = {n: base.get(n, 0.0) * (1 - k) + sk.get(n, 0.0) * k for n in {*base, *sk}}
-    return K.w_shoulders(0.62, 1.74, 1.34, 0.62, 1.10, lambda _: base)(p)
+        base = {n: base.get(n, 0.0) * (1 - k) + sk.get(n, 0.0) * k for n in dict.fromkeys((*base, *sk))}
+    return K.w_shoulders(SH_SHARE, 1.74, 1.34, 0.62, 1.10, lambda _: base)(p)
 
 
 def shawl():
@@ -345,25 +359,64 @@ def wraps():
     return pcs
 
 
-def fringe(edge, inner, name, wt, r, n, ln=(0.10, 0.19), layer="L3_Chusta", share=None):
-    """Yarn hanging from a hem: bunches of uneven length, never an even row of teeth. inner: the next row in (its slope)."""
+def fringe(edge, inner, name, wt, r, step=0.047, layer="L3_Chusta", sleeves=()):
+    """Yarn knotted into a hem (v3): thin three-sided strands of uneven length and lean, here and there a tassel, never flat
+    teeth. inner: the next row in (its slope). sleeves: (outer BVH test per pose) from `clear_of`, what a strand must not enter."""
     cum = [0.0]
     for a, b in zip(edge, edge[1:]):
         cum.append(cum[-1] + (b - a).length)
-    top, mid, bot = [], [], []
-    for k in range(n):
-        s = cum[-1] * min(1.0, max(0.0, (k + (r.uniform(-0.28, 0.28) if 0 < k < n - 1 else 0)) / (n - 1)))
+    pcs, s, k, last = [], step * 0.4, 0, 0
+    while s < cum[-1] - 0.01:
         i = min(len(edge) - 2, max(0, int(np.searchsorted(cum, s)) - 1))
         f = (s - cum[i]) / max(1e-6, cum[i + 1] - cum[i])
         q, p = edge[i].lerp(edge[i + 1], f), inner[i].lerp(inner[i + 1], f)
-        d = ((q - p).normalized() * 0.45 - Z * 0.75 + radial(q) * 0.10).normalized()
-        L = r.uniform(*ln) * (0.5 if abs(q.x) > 0.8 and q.y < 0.15 else 1.0) * (1.0 if k % 2 else 0.24)
-        top.append(q - d * 0.016)
-        mid.append(q + d * L * 0.45)
-        bot.append(q + d * L + radial(q) * (0.012 * r.uniform(-1, 1)))
-    p = Piece(name, layer, "linen", "fringe", wt, rows=[bot, top], closed=False, inside=sum(top, Vector()) / n - radial(top[n // 2]) * 0.5, share=share)
-    p.twosided = True
-    return p
+        tg = (edge[i + 1] - edge[i]).normalized()
+        big = k - last >= 3 and r.random() < 0.45
+        last = k if big else last
+        d0 = ((q - p).normalized() * 0.40 - Z * 0.80 + tg * r.uniform(-0.17, 0.17)).normalized()
+        L = r.uniform(0.150, 0.195) if big else r.uniform(0.070, 0.165)
+        w = wt(q)
+        o = radial(q)
+        for out in (0.08, 0.2, 0.35, 0.55, 0.8, 1.2):  # lifted off the sleeve as far as the swinging arm asks
+            d = (d0 + o * out).normalized()
+            if all(t(q + d * (L * u), w) for t in sleeves for u in (0.5, 1.0)):
+                break
+        else:
+            L *= 0.5
+        u = d.cross(tg).normalized()
+        v = d.cross(u)
+        a0 = r.uniform(0, 2.1)
+        prof = ((1.0, 0.017), (0.42, 0.027), (0.22, 0.012), (-0.10, 0.016)) if big else ((1.0, 0.007), (-0.10, 0.0145))
+        rows = [[q + d * (L * at) + (u * math.cos(a0 + g) + v * math.sin(a0 + g)) * rad for g in (0.0, 2.0944, 4.1888)] for at, rad in prof]
+        n = r.randrange(3)
+        pcs.append(Piece(f"{name}_{k}", layer, "linen", "fringe_t" if big else "fringe_" + "abc"[n], w_fixed(w), rows=rows, closed=True, uvmode="norm", inside=q + d * (L * 0.5),
+                         share="yarn_t" if big else "yarn_" + "abc"[n]))
+        s += step * (1.55 if big else r.uniform(0.75, 1.3))
+        k += 1
+    return pcs
+
+
+def clear_of(body, p, gap=0.012):
+    """A test (point at rest, its weights) -> the point stays outside the closed tube `p` in every pose."""
+    from mathutils.bvhtree import BVHTree
+    R, C = len(p.rows), len(p.rows[0])
+    faces = [(j * C + i, j * C + (i + 1) % C, (j + 1) * C + (i + 1) % C, (j + 1) * C + i) for j in range(R - 1) for i in range(C)]
+    trees = []
+    for _, m in K.pose_frames(body, [], ALL):
+        vs = [K.deform(q, p.weights(q), m) for row in p.rows for q in row]
+        trees.append((BVHTree.FromPolygons(vs, faces), m))
+    mid = sum(p.rows[R // 2], Vector()) / C
+    c, n, _, _ = BVHTree.FromPolygons([q for row in p.rows for q in row], faces).find_nearest(mid + X * 3)
+    sign = 1.0 if n.x > 0 else -1.0
+
+    def test(q, w):
+        for t, m in trees:
+            x = K.deform(q, w, m)
+            c, n, _, dist = t.find_nearest(x, 0.4)
+            if c is not None and (x - c).dot(n) * sign < gap:
+                return False
+        return True
+    return test
 
 
 def bow(sk, r):
@@ -467,43 +520,44 @@ def basket():
 # ---------------------------------------------------------------------------------------------------------------
 # L4 apron, belt, chatelaine, purse
 
-def apron():
-    pcs, m = [], 6  # on the skirt's own columns and heights
-    ts = [-90 + 360.0 * i / SKIRT_N for i in range(-m, m + 1)]
+AP_GAP, APRON_M, PURSE_OFF, AP_EDGE = 0.040, 5, 0.0, 0.55  # half its width in the skirt's columns
+
+
+def apron(sk):
+    """Cut from the settled skirt (v3): its points are the skirt's, a finger off along the normals, so in no stride one crosses
+    the other; the corners are rounded and the sides lie down on the skirt."""
+    R, C = len(sk.rows), SKIRT_N
+    nor = KW.normals(sk.rows, True)
+    sg = 1.0 if nor[C * 2 + C // 2].dot(radial(sk.rows[2][C // 2])) > 0 else -1.0
     rows, F = [], []
-    for j in range(2, 8):
+    for j in range(2, R):
         row, f2 = [], []
-        for t in ts:
-            z = min(levels(t)[j], 0.40) + (0.10 * abs((t + 90) / 44.0) ** 3 if j == 2 else 0.0)
-            row.append(on_skirt(t, z, 0.046 * ss(0.44, 0.10, z) + 0.022))
-            f2.append(fold_at(t, z) * ss(0.45, -0.4, z))
+        for i in range(C // 2 - APRON_M, C // 2 + APRON_M + 1):
+            e = abs(i - C // 2) / APRON_M
+            k, f = (j, [0.02, 0.03, 0.07, 0.17, 0.36, 0.72][min(5, round(e * 5))] if j == 2 else 0.0) if j < R - 1 else (R - 2, 0.60)
+            q = sk.rows[k][i].lerp(sk.rows[k + 1][i], f)
+            n = (nor[k * C + i].lerp(nor[(k + 1) * C + i], f) * sg).normalized()
+            row.append(q + n * (lerp(AP_GAP, 0.050, ss(0.10, -0.3, q.z)) * lerp(1.0, AP_EDGE, ss(0.5, 1.0, e))))
+            f2.append(sk.fold[k][i])
         rows.append(row)
         F.append(f2)
-    pcs.append(Piece("apron", "L4_Fartuch", "linen", "apron", skirt_w, rows=rows, closed=False, fold=F, inside=Vector((0, 0, -0.3)),
-                     double={"thick": 0.014, "rim_only": True, "style": "apron"}))
-    return pcs
+    return [Piece("apron", "L4_Fartuch", "linen", "apron", skirt_w, rows=rows, closed=False, fold=F, inside=Vector((0, 0, -0.3)), double={"thick": 0.008, "rim_only": True, "style": "apron"})]
 
 
 def apron_things(ap):
-    """The band, the pocket with its tools and the tape measure, laid on the settled apron."""
+    """The band and the pocket with its chalk, laid on the settled apron (the tape measure is painted, lay_tape)."""
     L, pcs, bvh = "L4_Fartuch", [], K.grid_bvh([ap])
 
     def on(t, z, out):
         d = radial(on_skirt(t, z, 0, False))
         h = bvh.ray_cast(Vector((0, 0.02, z)) + d * 2.5, -d, 2.4)
         return (h[0] if h[0] is not None else on_skirt(t, z, 0.05)) + d * out
-    ts = [-90 + 360.0 * i / SKIRT_N for i in range(-2, 3)]  # quad for quad over the apron's, so the legs do not tear it
-    rows = [[on(t, levels(t)[j], 0.030) for t in ts] for j in (4, 5)]
+    nor, C, m = KW.normals(ap.rows, False), len(ap.rows[0]), len(ap.rows[0]) // 2
+    sg = 1.0 if nor[C * 2 + m].dot(radial(ap.rows[2][m])) > 0 else -1.0
+    rows = [[ap.rows[j][i] + nor[j * C + i] * (0.028 * sg) for i in range(m - 2, m + 3)] for j in (2, 3)]  # quad for quad over the apron's
     pcs.append(Piece("pocket", L, "linen", "apron_pocket", skirt_w, rows=rows, closed=False, double={"thick": 0.014, "rim_only": True, "style": "apron_pocket"}, inside=Vector((0, 0, -.2))))
     c = on(-98, -0.16, 0.012)
     pcs.append(Piece("chalk", L, "linen", "chalk", skirt_w, rows=G.lathe(c, (Z + X * 0.12).normalized(), [(0.028, 0), (0.028, 0.17), (0.016, 0.20)], 6), closed=True, uvmode="norm", caps=(None, c + Z * 0.205), inside=c + Z * 0.1))
-    path = []
-    for q in range(9):  # the tape: out of the pocket, over its edge and down
-        u = q / 8
-        z = 0.02 - 0.80 * u if q else -0.10
-        path.append(on(-79 + 5 * math.sin(u * 3.6), z, 0.042 + 0.020 * (q in (1, 2)) + 0.008 * math.sin(u * 9)))
-    path[0] = on(-80, -0.05, 0.004)
-    pcs.append(strip("tape", L, "linen", "tape", skirt_w, path, X, 0.075, 0.006, Vector((0, 0, -.3))))
     rows = [[], [], [], []]
     for i in range(30):
         t = 90 + 360 * i / 30
@@ -530,7 +584,66 @@ def off(pcs, things, o, gap=0.045):
     return pcs
 
 
-def chatelaine(cloth):
+def clear_poses(body, pcs, things, o, gap=0.012, most=0.10):
+    """Moves a hanging thing along `o` until no pose brings it nearer than `gap` to the cloth it hangs on."""
+    from mathutils.bvhtree import BVHTree
+    frames = [m for _, m in K.pose_frames(body, [], ALL)]
+    grids = []
+    for p in things:
+        R, C = len(p.rows), len(p.rows[0])
+        f = [(j * C + i, j * C + (i + 1) % C, (j + 1) * C + (i + 1) % C, (j + 1) * C + i) for j in range(R - 1) for i in range(C if p.closed else C - 1)]
+        pts = [q for row in p.rows for q in row]
+        n = (pts[f[0][1]] - pts[f[0][0]]).cross(pts[f[0][3]] - pts[f[0][0]])
+        grids.append((pts, [p.weights(q) for q in pts], f, 1.0 if n.dot(radial(pts[0])) > 0 else -1.0))
+    pts = {id(q): (q, KW.wof(p, q)) for p in pcs for q in ([q for row in p.rows for q in row] + [q for q in p.caps if q is not None] if p.kind == "grid" else p.verts)}
+    near = 9.0
+    for m in frames:
+        for gp, gw, f, sg in grids:
+            t = BVHTree.FromPolygons([K.deform(q, w, m) for q, w in zip(gp, gw)], f)
+            for q, w in pts.values():
+                if q.z > 0.16:
+                    continue
+                x = K.deform(q, w, m)
+                c, n, _, _ = t.find_nearest(x, 0.4)
+                if c is not None:
+                    near = min(near, (x - c).dot(n) * sg)
+    go = max(-most, min(most, gap - near))
+    print(f"  {pcs[0].name}: nearest over the poses {near:.3f}, moved {go:.3f}")
+    for q, _ in pts.values():
+        q += o * (go * ss(0.30, 0.12, q.z))
+    return pcs
+
+
+PURSE_T, PURSE_K, PURSE_S = -144.0, 1.0, 0.82
+
+
+def purse():
+    """Mieszczanin's drawstring purse, flatter and close under the belt."""
+    L, t = "L4_Fartuch", PURSE_T
+    o = outward(t)
+    c = waist(t, 0.10 * PURSE_S, belt_z(t) - 0.055 - 0.205 * PURSE_S)
+
+    def wt(q):  # the cloth's under it, its height counted less, so it goes with the hip and keeps its shape
+        return skirt_w(Vector((q.x, q.y, c.z + (q.z - c.z) * (PURSE_K if q.z < c.z + 0.16 else 1.0))))
+    prof = [(0.045, -0.125), (0.105, -0.100), (0.138, -0.035), (0.130, 0.035), (0.085, 0.105), (0.052, 0.140), (0.076, 0.178), (0.094, 0.205)]
+    prof = [(a * PURSE_S, b * PURSE_S) for a, b in prof]
+    rows, F = K.fold_rows(G.lathe(c, Z, prof, 12), [c + Z * p[1] for p in prof], [0, 0.004, 0.006, 0.008, 0.010, 0.006, 0.012, 0.016], 6)
+
+    def flat(q):
+        return q - o * ((q - c).dot(o) * 0.38)
+    pcs = [Piece("purse", L, "linen", "purse", wt, rows=[[flat(q) for q in row] for row in rows], closed=True, fold=F, caps=(c - Z * 0.133 * PURSE_S, None), inside=c)]
+    ring = [flat(c + (Z * 0.145 + (X * math.cos(a) + Y * math.sin(a)) * 0.066) * PURSE_S) for a in [2 * math.pi * q / 10 for q in range(10)]]
+    pcs.append(Piece("purse_cord", L, "leather", "cord", wt, rows=G.tube_rows(ring, 0.017, 4), closed=True, uvmode="norm", inside=c + Z * 0.145))
+    path = [c + (Z * h + o * d) * PURSE_S for h, d in ((0.145, 0.045), (0.05, 0.103), (-0.05, 0.108))]
+    pcs.append(Piece("purse_string", L, "leather", "cord", wt, rows=G.tube_rows(path, 0.012, 4, closed_path=False), closed=True, uvmode="norm", inside=path[1], share="string"))
+    pcs.append(Piece("purse_tassel", L, "linen", "cord", wt, rows=G.lathe(path[-1], -Z, [(0.015, 0.0), (0.024, 0.03), (0.018, 0.05), (0.034, 0.13)], 7), closed=True, uvmode="norm", caps=(path[-1], path[-1] - Z * 0.13), inside=path[-1] - Z * 0.07, share="tassel"))
+    for s in (-1, 1):
+        a, b = c + (Z * 0.15 + Z.cross(o) * (0.055 * s)) * PURSE_S, waist(t + s * 5, 0.085, belt_z(t) + 0.03)
+        pcs.append(Piece(f"purse_hang_{s}", L, "leather", "cord", wt, rows=G.tube_rows([a, (a + b) / 2 + o * 0.012, b], 0.013, 4, closed_path=False), closed=True, uvmode="norm", inside=(a + b) / 2, share="string"))
+    return pcs
+
+
+def chatelaine(body, cloth):
     """A brass hook plate on the belt, three chains: the merchant's scissors, the key of the chest, a needle case."""
     L, pcs = "L4_Fartuch", []
     t0 = -38.0
@@ -566,7 +679,7 @@ def chatelaine(cloth):
             pcs.append(tube([e - Z * 0.08, e - Z * 0.27], 0.014, 5, "key_stem", L, "metal", "steel", wt, share="shank"))
             v, f = G.prism([(0.0, -0.265), (0.075, -0.265), (0.075, -0.225), (0.045, -0.225), (0.045, -0.205), (0.075, -0.205), (0.075, -0.180), (0.0, -0.180)], 0.016, e, R)
             pcs.append(Piece("key_bit", L, "metal", "steel", wt, verts=v, faces=f, inside=e + R @ Vector((0.03, 0, -0.22)), share="shank"))
-    return top + off(pcs, cloth, o, 0.030)
+    return top + clear_poses(body, off(pcs, cloth, o, 0.020), cloth, o, 0.008, 0.05)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -584,7 +697,7 @@ def boots():
 # paint
 
 
-def lay_print(h=0.30, y0=0.05, step=0.34, col=CREAM, heart=OCHRE_L, amount=0.92):
+def lay_print(h=0.30, y0=0.05, step=0.34, col=CREAM, heart=OCHRE_L, amount=0.88):
     """The printed hem: a row of pomegranates between curling leaves, lines and dots; the block's print a little uneven."""
     def f(cv):
         lay = Image.new("RGBA", (cv.w, cv.h), (0, 0, 0, 0))
@@ -623,14 +736,14 @@ def lay_print(h=0.30, y0=0.05, step=0.34, col=CREAM, heart=OCHRE_L, amount=0.92)
     return f
 
 
-def lay_lace(h=0.075):
+def lay_lace(h=0.038):
     """The petticoat's lace edge: cream scallops with holes."""
     def f(cv):
-        n = max(1, round(cv.W / 0.10))
+        n = max(1, round(cv.W / 0.060))
         x = np.abs(((cv.su / cv.W + 0.5) * n) % 1.0 - 0.5) * 2
         top = h * (1 - 0.28 * x ** 2)
         on = np.clip((top - cv.sv) * cv.ppu * 0.7 + 0.5, 0, 1)
-        hole = np.exp(-(((x * 0.05) ** 2 + (cv.sv - h * 0.45) ** 2) / 0.012 ** 2)) + np.exp(-((((1 - x) * 0.05) ** 2 + (cv.sv - h * 0.22) ** 2) / 0.009 ** 2))
+        hole = np.exp(-(((x * 0.03) ** 2 + (cv.sv - h * 0.50) ** 2) / 0.007 ** 2))
         c = P.hexf(CREAM) * (1 - 0.55 * np.clip(hole, 0, 1))[..., None]
         cv.img = cv.img * (1 - on[..., None]) + c * on[..., None]
         cv.hgt = np.maximum(cv.hgt, 0.5 * on * (1 - hole))
@@ -647,7 +760,7 @@ def shears_tile(n=1024):
         im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         c = n / 2
-        MZ.shears(d, c, c + n * 0.03, n * 0.43, (*P.rgb8(P.hexf(CREAM)), 255), (*P.rgb8(P.hexf(OCHRE_D)), 255))
+        MZ.shears(d, c, c + n * 0.03, n * 0.43, (*P.rgb8(P.hexf(SIGN)), 255), (*P.rgb8(P.hexf(OCHRE_D)), 255))
         _shears = np.asarray(im, np.float32) / 255.0
     return _shears
 
@@ -695,7 +808,7 @@ def lay_shawl():
         a = np.arctan2(z - cz, x)
         ray = R + 0.095 + 0.030 * np.cos(a * 16)
         put((ray - r) * aa * 0.6 + 0.5, brick)
-        put((R + 0.045 - r) * aa * 0.6 + 0.5, cream)
+        put((R + 0.045 - r) * aa * 0.6 + 0.5, P.hexf(SIGN))
         put((R - r) * aa * 0.6 + 0.5, ink_d * 0.5 + ink * 0.5)
         put((0.010 - np.abs(r - R * 0.90)) * aa * 0.6 + 0.5, oc)
         tl = shears_tile()
@@ -704,7 +817,7 @@ def lay_shawl():
         ix = np.clip(((-x / k) * 0.5 + 0.5) * n, 0, n - 1).astype(int)
         iz = np.clip((0.5 - (z - cz) / k * 0.5) * n, 0, n - 1).astype(int)
         s_ = tl[iz, ix] * (r < R)[..., None]
-        put(s_[..., 3], cream)
+        put(s_[..., 3], P.hexf(SIGN))
         dark = (s_[..., 3] > 0.5) & (s_[..., 0] < 0.6)
         cv.img[dark] = P.hexf(OCHRE_D)
         cv.hgt = np.maximum(cv.hgt, 0.7 * s_[..., 3])
@@ -715,15 +828,53 @@ def lay_shawl():
 ROUND = (1.15, 0.38)  # the roundel's middle (z) and radius
 
 
-def lay_yarn():
-    """The fringe: strands, darker at the root and between the bunches."""
+def lay_yarn(tassel=False):
+    """One strand of the fringe: twisted yarn, darker at the root; a tassel is bound with brick thread under its head."""
     def f(cv):
-        n = max(4, cv.W / 0.028)
-        s = np.sin((cv.su / cv.W + 0.5) * n * 2 * math.pi + 0.5 * np.sin(cv.su * 40))
-        cv.mul((0.86 + 0.24 * s) * (0.72 + 0.34 * np.clip((1 - cv.V) * 2.2, 0, 1)))
-        root = cv.V > 0.88
-        cv.img[root] = P.hexf(MZ.pal()["hd"])
+        s = np.sin((cv.U * 3 + cv.V * (2.0 if tassel else 5.0)) * 2 * math.pi)
+        cv.mul((0.90 + 0.16 * s) * (0.62 + 0.42 * np.clip((1 - cv.V) * 1.8, 0, 1)))
+        if tassel:
+            m = np.abs(cv.V - 0.71) < 0.075
+            cv.img[m] = P.hexf(MZ.pal()["h"]) * (0.85 + 0.15 * s[m])[..., None]
         cv.hgt = cv.hgt + 0.4 * s
+    return f
+
+
+def lay_dirt(h=0.22, k=0.6, seed=5, spots=0.35):
+    """What the street leaves on a hem: a ragged brown edge from below, thinner upwards, and a few splashes over it."""
+    def f(cv):
+        rng = np.random.default_rng(seed)
+        n1 = P.value_noise(cv.h, cv.w, max(8, cv.ppu * 0.32), rng)
+        n2 = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.06), rng)
+        n1, n2 = ((n - n.min()) / max(1e-3, float(n.max() - n.min())) for n in (n1, n2))
+        up = cv.sv / (h * (0.35 + 1.0 * n1))
+        m = np.clip(1.0 - up, 0, 1) ** 0.7 * (0.65 + 0.35 * n2) * k
+        m = np.maximum(m, np.clip((n2 - 0.80) * 9, 0, 1) * np.clip(1.6 - cv.sv / h * 0.7, 0, 1) * spots * k)
+        cv.img = cv.img * (1 - m[..., None]) + P.hexf(DIRT) * (0.8 + 0.3 * n2)[..., None] * m[..., None]
+    return f
+
+
+def lay_tape(path, w=0.074):
+    """The tape measure, its end out of the pocket, painted (v3): as a strip of its own it stood out of a rider's lap."""
+    def f(cv):
+        n = 40
+        pts = [cr(i / (n - 1), [k / (len(path) - 1) for k in range(len(path))], [Vector((*q, 0)) for q in path]) for i in range(n)]
+        best, along, side = np.full((cv.h, cv.w), 9.0), np.zeros((cv.h, cv.w)), np.zeros((cv.h, cv.w))
+        s = 0.0
+        for a, b in zip(pts, pts[1:]):
+            d = b - a
+            t = np.clip(((cv.su - a.x) * d.x + (cv.sv - a.y) * d.y) / d.length_squared, 0, 1)
+            dx, dy = cv.su - a.x - t * d.x, cv.sv - a.y - t * d.y
+            r_ = np.hypot(dx, dy)
+            m = r_ < best
+            best, along, side = np.where(m, r_, best), np.where(m, s + t * d.length, along), np.where(m, (dx * d.y - dy * d.x) / d.length, side)
+            s += d.length
+        cv.mul(1 - 0.38 * np.clip((w * 0.5 + 0.030 - best) / 0.030, 0, 1))  # its shadow on the apron
+        on = np.clip((w * 0.5 - best) * cv.ppu + 0.5, 0, 1) * (along > 0.0) * (along < s)
+        tick = (np.abs(along / 0.045 - np.round(along / 0.045)) * 0.045 < 0.0065) & (side > np.where(np.round(along / 0.045) % 4 == 0, -0.012, 0.010))
+        c = P.hexf("#B79A55") * (1 - 0.70 * tick)[..., None]
+        cv.img = cv.img * (1 - on[..., None]) + c * on[..., None]
+        cv.hgt = np.maximum(cv.hgt, 0.6 * on)
     return f
 
 
@@ -782,7 +933,7 @@ def styles():
     p = MZ.pal()
     M, MD, ML, H, HD, HL = (p[k] for k in ("m", "md", "ml", "h", "hd", "hl"))
     cap = MZ.lay_highlight_cap(0.90)
-    lin = dict(col=MZ.LINEN, weave=0.018, slub=0.06, mottle=0.06, relief=0.4, ridge=0.4)
+    lin = dict(col=FLAX, weave=0.018, slub=0.06, mottle=0.06, relief=0.4, ridge=0.4)
     wool = dict(weave=0.03, slub=0.03, mottle=0.08, relief=0.5, ridge=0.5)
     och = dict(col=OCHRE, weave=0.035, slub=0.05, mottle=0.07, relief=0.2)
     st["shirt"] = dict(lin, density=0.55, layers=[MZ.lay_linen_folds(0.10, 0.14), MZ.lay_creases(22, 0.5, 9, 0.14), cap])
@@ -794,23 +945,26 @@ def styles():
     st["bodice"] = dict(wool, col=H, density=1.15, layers=[
         MZ.lay_damask(HL, 0.24, 0.55), MZ.lay_linen_folds(0.34, 0.05), MZ.lay_ash_dust(0.08, 11, 0.2, HL),
         MZ.lay_sewn_seams((-0.44, 0.44), 0.70, 1.15), MZ.lay_sewn_seams((-0.24, 0.24), 0.78, 1.12), MZ.lay_side_fold((-0.5, 0.5), top_frac=0.2),
-        lay_stomacher(0.105, MZ.LINEN, OCHRE), MZ.lay_band("top", 0.055, HD, OCHRE, motif="diamonds", motif_col=OCHRE_L, spacing=0.09, lines=2, motif_size=0.30),
+        lay_stomacher(0.105, FLAX, OCHRE), MZ.lay_band("top", 0.055, HD, OCHRE, motif="diamonds", motif_col=OCHRE_L, spacing=0.09, lines=2, motif_size=0.30),
         MZ.lay_band("bottom", 0.030, HD, OCHRE, motif="dots", motif_col=OCHRE, spacing=0.06, lines=1), cap])
     st["skirt"] = dict(wool, col=M, fold_amount=0.46, density=1.0, layers=[
         MZ.lay_damask(ML, 0.30, 0.30), MZ.lay_linen_folds(0.30, 0.07), MZ.lay_creases(34, 0.45, 39, 0.22), MZ.lay_ash_dust(0.09, 13, 0.3, ML), MZ.lay_sewn_seams((-0.5, 0.0, 0.5), 0.74, 1.12),
-        MZ.lay_hem_wear(0.30, 0.08, 43), lay_print(), cap])
+        MZ.lay_hem_wear(0.30, 0.08, 43), lay_print(), lay_dirt(0.32, 0.80), cap])
     st["petticoat"] = dict(wool, col=H, fold_amount=0.42, density=0.72, layers=[
-        MZ.lay_vstripes(HD, 0.17, 0.045, 0.75), MZ.lay_vstripes(OCHRE, 0.17, 0.012, 0.8), MZ.lay_linen_folds(0.2, 0.08), MZ.lay_ash_dust(0.14, 17, 0.4, "#5E4636"), lay_lace(), cap])
+        MZ.lay_vstripes(HD, 0.17, 0.045, 0.75), MZ.lay_vstripes(OCHRE, 0.17, 0.012, 0.8), MZ.lay_linen_folds(0.2, 0.08), MZ.lay_ash_dust(0.14, 17, 0.4, "#5E4636"), lay_lace(), lay_dirt(0.17, 0.75, 9), cap])
     st["petti_in"] = dict(wool, col=HD, fold_amount=0.3, edge_light=0.0, layers=[MZ.lay_linen_folds(0.2, 0.08)])
     st["shawl"] = dict(och, fold_amount=0.30, density=1.22, layers=[MZ.lay_linen_folds(0.26, 0.07), MZ.lay_creases(12, 0.5, 71, 0.12), lay_shawl(), cap])
     st["shawl_in"] = dict(och, col=OCHRE_D, fold_amount=0.2, edge_light=0.0, layers=[MZ.lay_linen_folds(0.2, 0.08)])
-    st["fringe"] = dict(och, col=OCHRE_L, weave=0.0, edge_light=0.0, density=0.9, layers=[lay_yarn()])
+    for k, c in (("a", "#B98D4C"), ("b", OCHRE), ("c", "#8C642F"), ("t", "#B08142")):
+        st["fringe_" + k] = dict(och, col=c, weave=0.0, edge_light=0.0, density=2.2, layers=[lay_yarn(k == "t")])
     pleat = MZ.lay_vstripes(OCHRE_D, 0.062, 0.016, 0.55)
     st["wrap"] = dict(och, density=0.9, layers=[lambda cv: cv.mul(1 + 0.16 * np.sin(cv.U * 26 + np.sin(cv.V * 7))), MZ.lay_dots(CREAM, 0.15, 0.013), MZ.lay_band("edges", 0.035, H, CREAM, lines=1, motif="dots", motif_col=CREAM, spacing=0.09), cap])
     st["bow"] = dict(och, density=1.0, layers=[MZ.lay_pinch(), MZ.lay_linen_folds(0.16, 0.08), MZ.lay_dots(CREAM, 0.15, 0.016), MZ.lay_band("edges", 0.052, H, CREAM, lines=1, motif="diamonds", motif_col=CREAM, spacing=0.10, motif_size=0.32), cap])
     st["bow_end"] = dict(och, density=1.0, layers=[MZ.lay_linen_folds(0.16, 0.10), MZ.lay_dots(CREAM, 0.15, 0.016), MZ.lay_band("edges", 0.045, H, CREAM, lines=1, motif="dots", motif_col=CREAM, spacing=0.10),
                                                    MZ.lay_band("bottom", 0.20, H, CREAM, lines=2, motif="dots", motif_col=H, spacing=0.10), lay_diamonds(0.085, CREAM, 0.135, 0.055, M), cap])
     st["bow_knot"] = dict(och, layers=[pleat, cap])
+    st["apron"] = dict(st["apron"], layers=[*st["apron"]["layers"], lay_dirt(0.20, 0.45, 21, 0.7)])
+    st["apron_pocket"] = dict(st["apron_pocket"], density=1.5, layers=[*st["apron_pocket"]["layers"], lay_tape(((0.13, 0.42), (0.12, 0.25), (0.17, 0.13), (0.24, 0.05)), 0.058)])
     st["band_l"] = dict(lin, col=MZ.APRON, layers=[MZ.lay_ring(0.25, 0.012, M, 0.2), MZ.lay_ring(0.75, 0.012, M, 0.2), MZ.lay_linen_folds(0.12, 0.10), cap])
     st["bone_case"] = dict(col=CREAM, weave=0.0, slub=0.0, mottle=0.06, layers=[MZ.lay_ring(0.28, 0.022, MD, 0.4), MZ.lay_ring(0.62, 0.014, H, 0.4)])
     st["boot"] = dict(kind="leather", col=MZ.LEATHER, layers=[MZ.lay_scuffs(0.16, 79)])
@@ -825,35 +979,50 @@ def styles():
 # outfit
 
 
+PET_GAP, SK_CAP, ROUNDS, SH_SHARE = 0.045, 0.18, 40, 1.0
+
+
+def lay_skirts(body):
+    """Skirt over petticoat over stockings and boots in every pose (v3)."""
+    under = [("petticoat", b, 0.020 if b.startswith("st") else 0.012) for b in AL if b.startswith(("stocking_", "boot_cuff"))]
+    KW.settle(body, AL, [*under, ("skirt", "petticoat", PET_GAP)], {"petticoat": 1.0, "skirt": 1.0}, ROUNDS, SK_CAP, say="skirts", smooth=2)
+
+
 def outfit(body):
     K.CFG["glow"], K.CFG["neon"] = [], []
     r = random.Random(17)
     bl, bd, sk = blouse(body), bodice(body), skirts()
-    sh, wr, ap, en = shawl(), wraps(), apron(), bow_ends()
+    sh, wr, en = shawl(), wraps(), bow_ends()
     AL.clear()
-    AL.update({p.name: p for p in bl + bd + sk + [sh] + wr + ap + en})
+    AL.update({p.name: p for p in bl + bd + sk + [sh] + wr + en})
+    bo = boots()
+    AL.update({p.name: p for p in bo})
     legs = ("LowerTorso", "LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg", "LeftFoot", "RightFoot")
     KW.push(body, AL["petticoat"], legs, radial, 0.022, reach=0.24, tol=0.004)
     KW.push(body, AL["skirt"], legs, radial, 0.030, reach=0.24, tol=0.004)
     KW.push(body, AL["petticoat"], legs, radial, 0.030, reach=0.2, tol=0.0)
+    lay_skirts(body)
+    ap = apron(AL["skirt"])
+    AL["apron"] = ap[0]
     KW.settle(body, AL, [("wrap_1", "bodice", 0.030), ("wrap_-1", "bodice", 0.030), ("wrap_1", "skirt", 0.030), ("wrap_-1", "skirt", 0.030)], {"wrap_1": 1.0, "wrap_-1": 1.0}, 12, say="wraps")
     KW.settle(body, AL, [("shawl", "bodice", 0.040), ("shawl", "shirt_torso", 0.034), ("shawl", "sleeve_Left", 0.036), ("shawl", "sleeve_Right", 0.036), ("shawl", "skirt", 0.05), ("shawl", "wrap_1", 0.030), ("shawl", "wrap_-1", 0.030)],
-              {"shawl": 1.0}, 24, 0.16, say="shawl", smooth=4)
-    KW.settle(body, AL, [("bow_end_1", "skirt", 0.040), ("bow_end_-1", "skirt", 0.040), ("bow_end_1", "shawl", 0.034), ("bow_end_-1", "shawl", 0.034)], {"bow_end_1": 1.0, "bow_end_-1": 1.0}, 12, say="ends")
+              {"shawl": 1.0}, 40, 0.16, say="shawl", smooth=4)
+    KW.settle(body, AL, [("bow_end_1", "skirt", 0.040), ("bow_end_-1", "skirt", 0.040), ("bow_end_1", "shawl", 0.034), ("bow_end_-1", "shawl", 0.034)], {"bow_end_1": 1.0, "bow_end_-1": 1.0}, 24, 0.24, say="ends")
     pcs = bl + bd + sk + [sh] + wr + en + bow(AL["skirt"], r)
     n = len(sh.rows[0])
-    pcs.append(fringe(sh.rows[0], sh.rows[1], "fringe", lambda q: shawl_w(q + Z * 0.06), r, 137, (0.15, 0.24)))
+    tests = [clear_of(body, AL["sleeve_" + sd]) for sd in ("Left", "Right")]
+    pcs += fringe(sh.rows[0], sh.rows[1], "fringe", shawl_w, r, sleeves=tests)
     for s in (1, -1):
         e = AL[f"bow_end_{s}"]
-        pcs.append(fringe(e.rows[0], e.rows[1], f"fringe_end_{s}", skirt_w, r, 19, (0.13, 0.20), share="fringe_end"))
+        pcs += fringe(e.rows[0], e.rows[1], f"fringe_end{s}", skirt_w, r, 0.040)
     pcs += clasp(sh)
     if is_b():
         pcs += basket()
     pcs += ap + apron_things(AL["apron"])
     belt = MZ.belt()
-    pu = off([p for p in MZ.purse()], [AL["skirt"], AL["apron"]], outward(-141.0), 0.030)
-    pcs += belt + pu + chatelaine([AL["skirt"], AL["apron"]])
-    pcs += MZ.wrists(body) + boots()
+    pu = clear_poses(body, purse(), [AL["skirt"], AL["apron"]], outward(PURSE_T), 0.012, PURSE_OFF)
+    pcs += belt + pu + chatelaine(body, [AL["skirt"], AL["apron"]])
+    pcs += MZ.wrists(body) + bo
     layer = {"L4_Pas": "L4_Fartuch", "L5_Ozdoby": "L5_Dodatki"}
     for p in pcs:
         p.layer = layer.get(p.layer, p.layer)
@@ -868,7 +1037,7 @@ def outfit(body):
 
 TITLES = {"v1a": "Mieszczka v1a - ochrowa chusta ze znakiem cechu, zwiazana z tylu w duza kokarde z fredzlami",
           "v1b": "Mieszczka v1b - wiklinowy kosz z belami sukna na plecach, na chuscie",
-          "v2": "Mieszczka v2 - ochrowa chusta ze znakiem cechu i kokarda z fredzlami, petrolowa spodnica z drukowanym rabkiem"}
+          "v3": "Mieszczka v3 - ochrowa chusta ze znakiem cechu i kokarda z fredzlami, petrolowa spodnica z drukowanym rabkiem"}
 LAYER_NAMES = {
     "L1_Koszula": "lniana koszula z pelnymi, marszczonymi rekawami i falbanka przy szyi, ponczochy",
     "L2_Suknia": "sznurowany gorset z ceglanego adamaszku, petrolowa spodnica z drukowanym rabkiem, ceglana halka z koronka",
@@ -925,8 +1094,6 @@ def build(variant, templates, out, a):
         p.dens = sty[p.style].get("density", 1.0)
         if p.kind == "grid" and p.uvmode == "norm" and p.H > 4 * p.W:
             p.dens *= 0.4
-        if p.style == "fringe":  # its rows run up and down every strand: a tenth of that length is the hem's
-            p.dens *= 0.12
     density = G.pack(pcs, ATLAS, mode="guillotine", pad=4, fill=0.05)
     twins = {p.share: p for p in pcs if p.share and p.rect_in is not None}
     for p in pcs:
@@ -983,7 +1150,7 @@ def build(variant, templates, out, a):
             if rect is not None and slot in ("linen", "silk"):
                 x, y, w, h = [int(v) for v in rect]
                 sl = (slice(max(0, y - 4), y + h + 4), slice(max(0, x - 4), x + w + 4))
-                shade[sl] = 1.0 if p.share == "fringe_end" else 0.68 + 0.32 * sb[sl] ** 0.8
+                shade[sl] = 0.92 if p.style.startswith("fringe") else 0.68 + 0.32 * sb[sl] ** 0.8
     shade = shade * (1 - K.contact_shadows(pcs, objs, density))
     fin = load(save(albedo * shade[..., None], "atlas.png"), False)
     nodes = []
