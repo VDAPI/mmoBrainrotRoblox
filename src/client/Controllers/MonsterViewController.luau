@@ -8,6 +8,7 @@
 --     when Data/MonsterLooks names one) is built from a queue, nearest first, at most
 --     Config.MonsterLook.partsPerFrame parts per frame, within fullIn studs of the camera; past fullOut it is
 --     hidden (LocalTransparencyModifier) and the silhouette shows; past drop it is destroyed;
+--     2026-12-26: a real model shows out to meshIn / meshOut and has no silhouette past that (bosses keep theirs);
 --   * a dead monster's look fades over Config.CorpseSeconds; boss phases tint it (MonsterLooks phases);
 --   * a model that streams out keeps its children (Parent = nil), so a returning model reuses its "Look".
 -- API: top(model) = world Y of the top of the look (from the rig, never from the live HipHeight, which a
@@ -582,6 +583,8 @@ local function check()
 	local low = lowQuality()
 	local fullIn = if low then LOOK.fullInLow else LOOK.fullIn
 	local fullOut = if low then LOOK.fullOutLow else LOOK.fullOut
+	local meshIn = if low then LOOK.meshInLow else LOOK.meshIn
+	local meshOut = if low then LOOK.meshOutLow else LOOK.meshOut
 	for model, view in views do
 		if not model.Parent then
 			untrack(model)
@@ -592,15 +595,18 @@ local function check()
 		if view.deadAt then
 			continue
 		end
+		local real = view.assetName ~= nil
+		local showIn = if real then meshIn else fullIn
+		local showOut = if real then meshOut else fullOut
 		if view.pending and preloaded[view.pending] == "done" then
 			view.pending = nil
-			if view.full and d <= fullOut then
+			if view.full and d <= showOut then
 				view.fullShown = true
 				setShown(view.fullParts, true)
 				changedEvent:Fire(model)
 			end
 		end
-		if d <= fullIn then
+		if d <= showIn then
 			if view.full then
 				if not view.fullShown and not view.pending then
 					view.fullShown = true
@@ -613,12 +619,13 @@ local function check()
 			end
 		elseif d > LOOK.drop then
 			destroyFull(view)
-		elseif d > fullOut and view.full and view.fullShown then
+		elseif d > showOut and view.full and view.fullShown then
 			view.fullShown = false
 			setShown(view.fullParts, false)
 			changedEvent:Fire(model)
 		end
-		local wantFar = not (view.full and view.fullShown)
+		-- (a real model has no silhouette past its reach, only while it is built or loads)
+		local wantFar = not (view.full and view.fullShown) and (not real or view.bossId ~= nil or d <= showOut)
 		if view.far and wantFar ~= view.farShown then
 			view.farShown = wantFar
 			setShown(view.farParts, wantFar)
