@@ -2353,6 +2353,8 @@ table.insert(PLACEMENTS, {
 		{ kind = "box", x = { -63, -57 }, y = { -33, -30 }, z = { 0, 9 } },
 		{ kind = "box", x = { 42, 48 }, y = { 36, 42 }, z = { 6, 11 } },
 		{ kind = "box", x = { 48, 51 }, y = { 30, 35 }, z = { 3, 7.5 } },
+		{ kind = "box", x = { 31, 36 }, y = { 57, 61 }, z = { -1, 8 } },
+		{ kind = "box", x = { 2, 6.5 }, y = { 47.5, 52 }, z = { -1, 9 } },
 	},
 	model = "world_salamander_springs_01",
 	map = "ashen",

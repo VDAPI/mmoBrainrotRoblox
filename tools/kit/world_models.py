@@ -6429,7 +6429,7 @@ def salamandry_collision(objs, spec):
     sulphur, bones, shed skins, ash drifts and embers are walked through."""
     ns = art_namespace('rowniny-salamander/build.py')
     cones = record_calls(ns, ['cone_mesh'], ['terraces', 'geyser', 'cliffs'])['cone_mesh']
-    tops = record_calls(ns, ['hull'], ['basking'])['hull']
+    ns['basking']()
     small = record_calls(ns, ['burrow', 'clutch', 'shards'], ['life'])
     gate = record_calls(ns, ['hexcol'], ['gate'])['hexcol']
     # the walked line up the stair: the middle of its two columns abreast, from the ground up onto the top basin's rim
@@ -6479,20 +6479,22 @@ def salamandry_collision(objs, spec):
             m, t = (u + v) / 2 * top, ((u + v) / 2) ** 2
             r = next(r0 + (r1 - r0) * (m - z0) / (z1 - z0) for (z0, r0), (z1, r1) in zip(prof, prof[1:]) if z0 <= m <= z1)
             out.append(cyl((round(cx + lean[0] * t, 2), round(cy + lean[1] * t, 2)), round(r, 2), (round(u * top, 1) if u else -0.5, round(v * top, 1))))
-    for a, _, _ in tops:
-        pts = [Vector(p) for p in a[1]]
-        high = max(p.z for p in pts)
-        rim = pts[-(len(pts) // 3):]
-        cx, cy = sum(p.x for p in rim) / len(rim), sum(p.y for p in rim) / len(rim)
-        reach = sorted(math.hypot(p.x - cx, p.y - cy) for p in rim)
-        out.append(cyl((round(cx, 2), round(cy, 2)), round(sum(reach) / len(reach) * 0.92, 2), (-0.5, round(high - 0.05, 2))))
+    for x, y, reach, high in ns['TOPS']:
+        out.append(cyl((round(x, 2), round(y, 2)), round(reach * 0.92, 2), (-0.5, round(high - 0.05, 2))))
+    # the Elite's basking rock: its worn back in two steps, the slab lying tilted towards its ground
+    f = (*ns['ROCK'], 0.12)
+    for y0, y1, z in ((-5.2, -1.5, 2.6), (-1.5, 1.8, 3.1), (1.8, 5.2, 3.6)):
+        out.append(frame_box(f, (-7.6, 7.6), (y0, y1), (-0.5, z)))
+    # the great stone salamander: her tail and flanks as far up as anybody gets, and the head
+    ns['beast_path']()
+    for x, y, z, r in [q for q in ns['beast_path']()[1] if q[2] - q[3] < 26.0]:
+        out.append(cyl((round(x, 2), round(y, 2)), round(r * 0.9, 2), (round(z - r * 0.85, 1), round(z + r * 0.85, 1))))
     for a, _, _ in gate:
         out.append(cyl((round(a[0], 2), round(a[1], 2)), round(a[3] * 0.93, 2), (-0.5, round(a[2], 1))))
     for s in (-1, 1):
-        f = (s * 15.0, -54.8, s * -0.95)
-        out.append(seg_box(frame_pt(f, 0, 2.4), frame_pt(f, 0, -3.4), 1.4, (6.8, 10.4)))
-        out.append(seg_box(frame_pt(f, 0, -4.6), frame_pt(f, 0, -7.0), 0.9, (8.8, 10.8)))
-        out.append(cyl((s * 8.8, -61.5), 1.1, (-0.5, 4.3)))
+        out.append(seg_box((s * 24.2, -54.0), (s * 16.8, -57.0), 1.8, (5.4, 9.2)))
+        out.append(seg_box((s * 14.4, -58.8), (s * 11.2, -63.6), 1.9, (7.8, 10.6)))
+        out.append(cyl((s * 12.4, -64.4), 1.3, (-0.5, 4.3)))
     f = (ns['BATH'][0], ns['BATH'][1], -math.pi / 2)
     for x, y, z in ((-10.6, -14.6, 4.1), (10.2, -5.6, 4.5)):
         out.append(cyl(tuple(round(v, 2) for v in frame_pt(f, x, y)), 1.1, (-0.5, z)))
@@ -6518,24 +6520,25 @@ def salamandry_collision(objs, spec):
 
 PREPARED['world_salamander_springs_01'] = {
     # Spalone Pustkowia, Równiny Salamander (ashen_flats, 45-50): a hill of travertine basins (3-39.5) with falls from one
-    # to the next, a leaning geyser cone (59) beside it, basalt cliffs whose lower columns are a stair to the top basin,
+    # to the next, a leaning geyser cone (59) beside it with a great stone salamander wound round it, basalt cliffs whose lower columns are a stair to the top basin,
     # warm slabs over embers with burrows and clutches, a ruined bathhouse with a mosaic, the hyenas' corner; the way in
     # between two stone salamanders. The origin is the plain's level, the way in from the front.
-    'art': 'rowniny-salamander/v01.glb', 'source': 'swiat.rowniny-salamander v01', 'prefix': 'salamandry',
+    'art': 'rowniny-salamander/v03.glb', 'source': 'swiat.rowniny-salamander v03', 'prefix': 'salamandry',
     'drop': ['world_salamander_springs_01__ref'],
     'mats': dict(PREPARED_MATS, kafel3='Slate', kafel4='Slate', zar2='Neon', siarka2='SmoothPlastic', trawertyn='Limestone',
-                 trawertyn2='Limestone', trawertyn3='Limestone', woda_g='SmoothPlastic', woda_o='SmoothPlastic',
-                 woda_t='SmoothPlastic', woda_z='SmoothPlastic', woda_s='SmoothPlastic', jajo2='SmoothPlastic',
-                 wylinka='SmoothPlastic', wylinka2='SmoothPlastic', glina='Slate', glina2='Slate', glina3='Slate', ochra='Limestone', rdza='Limestone'),
-    'transparent': {'salamandry_wylinka': 0.1, 'salamandry_wylinka2': 0.1},
+                 trawertyn2='Limestone', trawertyn3='Limestone', woda_g='SmoothPlastic', 
+                 woda_t='SmoothPlastic', woda_s='SmoothPlastic', jajo2='SmoothPlastic',
+                 wylinka='SmoothPlastic', wylinka2='SmoothPlastic', glina='Slate', glina2='Slate', glina3='Slate', ochra='Limestone', rdza='Limestone', cien='Limestone',
+                 bestia='Basalt', bestia2='Basalt', plama='Slate', bazalt4='Basalt'),
+    'transparent': {'salamandry_woda_s': 0.3, 'salamandry_piana': 0.2, 'salamandry_wylinka': 0.1, 'salamandry_wylinka2': 0.1},
     'shadowless': ['salamandry_zar', 'salamandry_zar2', 'salamandry_siarka', 'salamandry_siarka2', 'salamandry_szczelina',
                    'salamandry_woda_s', 'salamandry_piana', 'salamandry_trzcina', 'salamandry_trzcina2'],
-    'lights': [light((-33.0, 33.0, 59.5), 30, 1.2, '#FF9947', lamp=False), light((44.2, -28.0, 3.0), 16, 0.8, '#73F2E6', lamp=False)] + [
+    'lights': [light((-33.0, 33.0, 59.5), 30, 1.2, '#FF9947', lamp=False), light((-17.5, 17.0, 25.0), 22, 1.0, '#FF8C40', lamp=False), light((44.2, -28.0, 3.0), 16, 0.8, '#73F2E6', lamp=False)] + [
         light(p, 10, 0.6, '#FF8C40', lamp=False) for p in [(-57.0, 15.0, 13.8), (-12.5, 8.5, 9.3), (57.0, 36.0, 11.8),
-                                                           (-60.0, 41.0, 17.8), (-49.1, -23.0, 1.8), (-47.1, -9.7, 2.4),
-                                                           (-48.9, 2.2, 1.5), (-12.9, 38.6, 2.1), (-42.0, 6.0, 4.6)]] + [
-        light(p, 16, 0.8, '#FF7330', lamp=False) for p in [(-34.0, -9.0, 3.0), (-31.0, 9.0, 3.0)]] + [
-        lamp(p, 14, 1.0) for p in [(27.4, -17.4, 5.6), (36.4, -38.2, 6.0), (8.8, -61.5, 5.8), (-8.8, -61.5, 5.8)]],
+                                                           (-60.0, 41.0, 17.8), (-50.9, -22.6, 1.5), (-49.6, -9.6, 1.9),
+                                                           (-50.4, 1.7, 1.3), (-13.4, 41.0, 1.8), (-45.8, -9.4, 4.6)]] + [
+        light(p, 16, 0.8, '#FF7330', lamp=False) for p in [(-33.0, -10.6, 4.5), (-31.0, 9.0, 3.0)]] + [
+        lamp(p, 14, 1.0) for p in [(27.4, -17.4, 5.6), (36.4, -38.2, 6.0), (12.4, -64.4, 5.8), (-12.4, -64.4, 5.8)]],
     'fx': [{'kind': 'smoke', 'p': p, 'color': '#EDE8DC'} for p in [(-31.0, 32.5, 58.0), (-57.0, 15.0, 13.2), (-52.0, 7.5, 7.2),
                                                                     (-12.5, 8.5, 8.7), (57.0, 36.0, 11.2), (-60.0, 41.0, 17.2)]],
     'collide_fn': salamandry_collision,
