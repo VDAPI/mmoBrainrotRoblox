@@ -336,6 +336,56 @@ def terrain():
     with open(os.path.join(B.OUT, VER + '_teren.json'), 'w') as fh:
         json.dump({'x': -(x0 + (nx - 1) * st), 'z': y0, 'step': st, 'nx': nx, 'heights': [v for r in H for v in r],
                    'model': {'x': x0, 'y': y0, 'z': [[round(v, 2) for v in r] for r in z]}}, fh)
+    return z, st, x0, y0
+
+
+def footing(H, st, x0, y0):
+    """Low boxes where the soil lies well over the drawn ground beside the walls (the terrain's slope is wider than theirs), so
+    nobody wades in it. H: the terrain's heights by row and column."""
+    walls_ = list(COL)
+
+    def carried(x, y):
+        """The top of what stands solid at (x, y)."""
+        top = -99.0
+        for k, *c in walls_:
+            if k == 'cyl':
+                on = math.hypot(x - c[0][0], y - c[0][1]) < c[1]
+            else:
+                (ax, ay), (bx, by), half = c[:3]
+                L = math.hypot(bx - ax, by - ay)
+                u, v = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L, ((y - ay) * (bx - ax) - (x - ax) * (by - ay)) / L
+                on = -0.2 < u < L + 0.2 and abs(v) < half
+            if on:
+                top = max(top, c[-1][1])
+        return top
+    s, n = 1.25, 0
+    near = [((p + q) / 2) for p, q in STAND]
+    for j in range(-90, 90):
+        row = []
+        for i in range(-100, 108):
+            x, y = (i + 0.5) * s, (j + 0.5) * s
+            top = None
+            if rim_at(x, y) < 0.95 and any((c.x - x) ** 2 + (c.y - y) ** 2 < 625 for c in near):
+                u, v = (x - x0) / st, (y - y0) / st
+                a, b = int(u), int(v)
+                u, v = u - a, v - b
+                g = (H[b][a] * (1 - u) + H[b][a + 1] * u) * (1 - v) + (H[b + 1][a] * (1 - u) + H[b + 1][a + 1] * u) * v
+                g = max(g, carried(x, y))
+                z = min(soil(x + dx, y + dy) for dx in (-0.4, 0, 0.4) for dy in (-0.4, 0, 0.4))
+                if soil(x, y) - g > 0.9 and z > g + 0.4:
+                    top = round(z * 2) / 2
+            row.append((x, top, y))
+        i = 0
+        while i < len(row):
+            x, top, y = row[i]
+            k = i
+            while top is not None and k + 1 < len(row) and row[k + 1][1] == top:
+                k += 1
+            if top is not None:
+                solid_seg((x - s / 2, y), (row[k][0] + s / 2, y), s / 2, top - 3, top)
+                n += 1
+            i = k + 1
+    print('FOOTING', n)
 
 
 # ---------------------------------------------------------------- dry-stone walls
@@ -458,7 +508,7 @@ def tor():
                 quadf(m, L0[k], L1[k], L1[k + 1], L0[k + 1])
     cyl('skala4', (cx, cy, -1), 18.5, 6, 9, 17)     # the dark heart behind the joints
     cyl('skala4', (cx, cy, 4.9), 15.5, 6, 9, 13.5)
-    cyl('skala', (cx, cy, TORZ - 3), 12.5, 3.15, 11, 12.0)
+    cyl('skala', (cx, cy, TORZ - 3), 12.5, 3.0, 11, 12.0)
     # the way: worn slabs between rough kerbs, its outer face down to the field
     B.G = 'sciezka_skala'
     n = 22
@@ -807,6 +857,7 @@ def mill():
                     out = ((a + b) / 2).normalized() * 0.45 + Vector((0, 0, 0.3))
                     s0 = 1.06 if t == 0 else 1.0
                     F = [a.lerp(apex, lo) * s0, b.lerp(apex, lo) * s0, b.lerp(apex, min(hi, 0.99)), a.lerp(apex, min(hi, 0.99))]
+                    F = [v + out * (0.12 * (t % 2)) for v in F]      # (a course's back never in the plane of the next)
                     hull(('gont', 'gont2')[(i + t) % 2], [v + out * 0.35 for v in F[2:]] + [v + out * 1.25 for v in F[:2]] + [v + out * 0.05 for v in F])
         # the shaft and what is left of the sails: one whole, one snapped, never two in line
         B.G = 'wiatrak_skrzydla'
@@ -1032,9 +1083,9 @@ def giant():
         coat = [rg(8.8, 7.2, 7.4, 0, 0.2, 1.7, 0.15), rg(7.4, 6.0, 13, 0, 0, 0, 0.13), rg(6.0, 4.9, 20, 0, -0.6, 0, 0.09), rg(6.5, 5.0, 26, 0, -2.0, 0, 0.1), rg(7.6, 5.0, 31.5, 0.3, -4.0, 0, 0.07), rg(5.4, 4.0, 35, 0.4, -5.6, 0, 0.04), rg(2.4, 2.2, 36.6, 0.4, -6.6, 0, 0)]
         patch = {(0, 11): 'p_wino', (1, 12): 'p_wino', (1, 9): 'p_rdza', (2, 13): 'p_rdza', (3, 10): 'p_wino', (2, 7): 'plotno', (0, 5): 'p_rdza', (1, 2): 'p_wino', (3, 14): 'plotno', (0, 14): 'plotno'}
         rings(lambda i, j: patch.get((i, j), 'p_plaszcz' if j % 2 else 'p_plaszcz2'), coat, False, True)
-        inner = [v * 0.93 + Vector((0, 0, 0.3)) for v in coat[0]]
+        inner = [Vector((v.x * 0.78, v.y * 0.78, v.z + 0.3)) for v in coat[0]]       # (clear of the coat, which narrows upwards)
         for j in range(n):
-            quadf('szew', coat[0][j], coat[0][(j + 1) % n], inner[(j + 1) % n] + Vector((0, 0, 4)), inner[j] + Vector((0, 0, 4)))
+            quadf('szew', coat[0][(j + 1) % n], coat[0][j], inner[j] + Vector((0, 0, 4)), inner[(j + 1) % n] + Vector((0, 0, 4)))
         # the front torn open, straw bulging out
         blob('sloma2', (-0.4, -6.4, 22.5), (2.0, 1.8, 3.6), 4, 14, (0.2, 0, 0))
         for k in range(8):
@@ -1428,7 +1479,7 @@ def ridge(m, P, w, h, rr):
         a, b = P[max(0, i - 1)], P[min(n - 1, i + 1)]
         d = Vector((b[0] - a[0], b[1] - a[1], 0)).normalized()
         s = Vector((-d.y, d.x, 0)) * (w / 2 * rr.uniform(0.85, 1.15))
-        z = soil(x, y)
+        z = soil(x, y) + 0.06
         L.append(Vector((x, y, z - 0.12)) + s)
         Q.append(Vector((x, y, z - 0.12)) - s)
         C.append(Vector((x, y, z + (0.02 if i in (0, n - 1) else h * rr.uniform(0.8, 1.2)))))
@@ -1442,7 +1493,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     ground()
     walls()
-    terrain()
+    drawn = terrain()
     way = tor()
     oak()
     mill()
@@ -1452,6 +1503,7 @@ def main():
     trees()
     farm()
     plants()
+    footing(*drawn)
     sc = bpy.context.scene
     model = bpy.data.collections.new('krucze_pole')
     sc.collection.children.link(model)

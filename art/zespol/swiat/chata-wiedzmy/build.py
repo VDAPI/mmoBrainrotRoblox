@@ -558,6 +558,8 @@ def willow():
     sculpt(legs_d, (-14, -11, -3), (12, 16, 10), 0.45, 960, bark)
     for P_, R_ in ROOTS:
         solid_run(P_, R_)
+    for P_, R_ in LEGS:                          # the house's own legs, up to its floor
+        solid_run(P_, [r * 0.95 for r in R_], 2, 9)
     solid_cyl(12.6, 8.6, 4.7, -2.4, 24)
     # the witch's lit windows in the hollows
     for (x, y, z), s, a in (((10.6, 6.0, 20.9), 1.0, -2.25), ((13.3, 5.9, 15.8), 1.15, -1.5)):

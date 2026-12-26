@@ -896,3 +896,13 @@ Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world
   world_scorpion_nests_01.glb   wielka zrzucona skorupa skorpiona nad placem, wieże z norami, krąg Elity; 29 978 trójkątów, 47 siatek
   world_old_oakwood_01.glb      Kamienny Dzik nad błotem, dąb z przejściem w pniu, barłóg pod korzeniami; 30 005 trójkątów, 57 siatek
 Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i światła w kodzie są już z nowych modeli, więc kod i pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, Chata Wiedźmy v03, Krucze Pole v03, Krąg Szeptów v03: cztery podmiany)
+
+Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world (bez dzielenia i skalowania, jeden wspólny początek):
+  world_witch_hut_01.glb        chata na korzeniach, wieża w kapeluszu, kocioł, Trzy Siostry nad kręgiem Elity; 31 850 trójkątów
+  world_crow_field_01.glb       spalona farma, dąb na skale, ogromny strach na wróble nad kręgiem Elity; 28 348 trójkątów, 79 siatek
+  world_crow_field_grain_01.glb niskie spalone zboże tego samego miejsca; 4 951 trójkątów, 9 siatek
+  world_whisper_circle_01.glb   brama, głóg między kamieniami, zapadnięty krąg, Kamienny Ryś; 30 240 trójkątów, 35 siatek
+Potem KONIECZNIE tools/studio/sort_imports.luau w nowej wersji (włącza rysowanie z obu stron: dachy chaty, płaszcz stracha, pióra) i zapis miejsca.
+Kolizje, światła i teren Kruczego Pola w kodzie są już z nowych modeli, więc kod i pliki wchodzą razem.

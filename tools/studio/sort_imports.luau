@@ -115,7 +115,10 @@ local BOTH_SIDES: { [string]: { string } } = {
 	cave_pack_azgor_01 = {
 		"cave_azgor_paszcza_broda_01_twarz2",
 	},
+	-- the roofs' shingles stand open at their feet: the next course's back shows through
+	world_witch_hut_01 = { "chata_dach", "chata_podbitka" },
 	world_crow_field_01 = {
+		"krucze_p_",
 		"krucze_zloto",
 		"krucze_srebro",
 		"krucze_klejnot",

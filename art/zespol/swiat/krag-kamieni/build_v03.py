@@ -455,6 +455,10 @@ def stairs():
     for y0, y1 in FLIGHTS:
         rise = way_z(y1) - way_z(y0)
         n = round(rise / 0.40)
+        for i in range(0, n, 2):        # the drawn ground lies lower than the steps: every two of them carry
+            u0, u1 = y0 + (y1 - y0) * i / n, y0 + (y1 - y0) * min(n, i + 2) / n
+            c = (u0 + u1) / 2
+            solid_box(way_x(c), c, 4.6, (u1 - u0) / 2, way_z(c) - 1.5, way_z(c) + 0.1)
         for i in range(n):
             y = y0 + (y1 - y0) * (i + 0.5) / n
             dy = (y1 - y0) / n
@@ -558,9 +562,9 @@ def paint(kind='stone', seed=0, base='k_mid', green=1.0, glow=(), foot=1.8, ligh
 STONES = []      # (name, x, y, breadth) for the plants round them
 
 
-def carve(fn, lo, hi, step, tris, M, col, solid=4.0, moss_to=None, cut=None):
+def carve(fn, lo, hi, step, tris, M, col, solid=4.0, moss_to=None, cut=None, cols=1):
     """the solid `fn` as facets in the scene, each in the material col(...) picks; its collision as boxes by height
-    (`solid` high each), in the plan frame of M"""
+    (`solid` high each, `cols` side by side), in the plan frame of M"""
     S = rz.Shape(fn, lo, hi, step, tris)
     low = None
     if moss_to is not None:
@@ -597,12 +601,16 @@ def carve(fn, lo, hi, step, tris, M, col, solid=4.0, moss_to=None, cut=None):
         k = max(1, round((z1 - z0) / solid))
         for i in range(k):
             a, b_ = z0 + (z1 - z0) * i / k, z0 + (z1 - z0) * (i + 1) / k
-            Q = U[(U[:, 2] >= a - 0.01) & (U[:, 2] <= b_ + 0.01)]
-            if len(Q) < 6:
-                continue
-            (u0, v0), (u1, v1) = np.percentile(Q[:, :2], 3 if solid > 2 else 7, 0), np.percentile(Q[:, :2], 97 if solid > 2 else 93, 0)
-            cu, cv = (u0 + u1) / 2, (v0 + v1) / 2
-            solid_box(cu * c - cv * s, cu * s + cv * c, max(0.4, (u1 - u0) / 2 + 0.15), max(0.4, (v1 - v0) / 2 + 0.15), a, b_, math.degrees(yaw) % 180)
+            e = np.linspace(U[:, 0].min() - 0.01, U[:, 0].max() + 0.01, cols + 1)
+            for e0, e1 in zip(e, e[1:]):
+                Q = U[(U[:, 2] >= a - 0.01) & (U[:, 2] <= b_ + 0.01) & (U[:, 0] >= e0) & (U[:, 0] <= e1)]
+                if len(Q) < 6:
+                    continue
+                (u0, v0), (u1, v1) = np.percentile(Q[:, :2], 3 if solid > 2 else 7, 0), np.percentile(Q[:, :2], 97 if solid > 2 else 93, 0)
+                if cols > 1:        # (no gaps between them)
+                    u0, u1 = Q[:, 0].min() - 0.15 * (e0 > e[0]), Q[:, 0].max() + 0.15 * (e1 < e[-1])
+                cu, cv = (u0 + u1) / 2, (v0 + v1) / 2
+                solid_box(cu * c - cv * s, cu * s + cv * c, max(0.4, (u1 - u0) / 2 + 0.15), max(0.4, (v1 - v0) / 2 + 0.15), a, b_, math.degrees(yaw) % 180)
     return S
 
 
@@ -956,6 +964,15 @@ def hawthorn():
     solid_cyl(0, Y - 0.6, 3.2, g0 - 1, g0 + 26)
     for s in (-1, 1):
         solid_box(s * 2.7, Y - 3.0, 1.3, 1.6, g0 - 1, g0 + 6)
+        solid_cyl(s * 2.1, Y - 3.5, 1.75, g0 - 1, g0 + 9)
+    for P, r in R3[:len(roots)]:        # the roots poured over the floor: a box along each stretch as high as it stands
+        for i, (a, b) in enumerate(zip(P, P[1:])):
+            for t0, t1 in ((0, 0.5), (0.5, 1)):
+                p, q = Vector(a).lerp(Vector(b), t0), Vector(a).lerp(Vector(b), t1)
+                w = r[i] + (r[i + 1] - r[i]) * (t0 + t1) / 2
+                c = (p + q) / 2
+                if c.z + w * 0.8 > ground(c.x, c.y) + 0.5:
+                    solid_box(c.x, c.y, (q - p).xy.length / 2 + 0.15, w * 1.05, ground(c.x, c.y) - 1, c.z + w * 0.85, math.degrees(math.atan2(q.y - p.y, q.x - p.x)) % 180)
     # the whispering hollow between its roots: dark rock, the cold light far in
     hull('mrok', [(x, y, z) for x in (-2.6, 2.6) for y in (Y - 1.4, Y + 1.5) for z in (g0 - 1, g0 + 6.8)])
     P = [(0.75, 0.9), (0.5, 1.9), (0.1, 2.7), (-0.35, 2.3), (-0.75, 1.4), (-0.35, 0.8)]
@@ -1054,12 +1071,12 @@ def offering():
     # a spiral cut in its top
     from mathutils.bvhtree import BVHTree
     t = BVHTree.FromPolygons([M @ Vector(p) for p in S.v], [tuple(int(i) for i in q) for q in S.f])
-    P = [(x - 1.6 + 1.7 * a, y + 1.7 * b) for a, b in spiral(2.6, 34)]
+    P = [(x - 1.6 + 1.7 * a, y + 1.7 * b) for a, b in spiral(2.6, 90)]
     row = []
     for i, (px, py) in enumerate(P):
         d = Vector((P[min(i + 1, len(P) - 1)][0] - P[max(i - 1, 0)][0], P[min(i + 1, len(P) - 1)][1] - P[max(i - 1, 0)][1], 0)).normalized()
         q = Vector((-d.y, d.x, 0)) * 0.12
-        row.append([t.ray_cast(Vector((px, py, 40)) + q * e, Vector((0, 0, -1)), 60)[0] + Vector((0, 0, 0.05)) for e in (-1, 1)])
+        row.append([t.ray_cast(Vector((px, py, 40)) + q * e, Vector((0, 0, -1)), 60)[0] + Vector((0, 0, 0.09)) for e in (-1, 1)])
     for A, B in zip(row, row[1:]):
         face('k_rysa', (A[0], A[1], B[1], B[0]), (0, 0, 1))
     z = FLOOR + top - 0.28
@@ -1230,7 +1247,7 @@ def outcrops():
             return f
         M = mtx((x, y, z0), (0, 0, a - math.pi / 2))
         glow = [(0.4, d * 0.22, h * 0.24, w * 0.2, 0.8, h * 0.12)] if hollow and k in (0, 4) else ()
-        carve(fn, (-w - 2, -d - 2.4, 0), (w + 2, d + 1.4, h + 1), 0.55, 300 if hollow else 230, M, paint(seed=70 + k, green=1.15, foot=1.5, glow=glow), 1.35,
+        carve(fn, (-w - 2, -d - 2.4, 0), (w + 2, d + 1.4, h + 1), 0.55, 300 if hollow else 230, M, paint(seed=70 + k, green=1.15, foot=1.5, glow=glow), 1.35, cols=4,
               cut=lambda P: all(p.z < ground(p.x, p.y) - 0.7 for p in P))
 
 
