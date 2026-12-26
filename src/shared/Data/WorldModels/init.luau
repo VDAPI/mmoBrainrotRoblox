@@ -621,14 +621,12 @@ local PLACEMENTS: { Placement } = {
 		role = "landmark",
 		world = { x = -820, z = 988 },
 		rot = 321, -- the gate and the avenue north-east down to the saddle, where the Wolf Road comes over it
-		-- the plateau (8 .. 8.9 over the origin) on the hilltop: the origin 8.4 under its lowest top
+		-- the bare hilltop is 8.4 over the origin; v03's hilltop, sunken middle, sides and way are the art's own ground
+		-- (Geo.relief), running out into the bare hill (art/zespol/swiat/krag-kamieni/teren_v03.json): no pads
 		ground = { samples = { { 0, 0 }, { 0, -18 }, { 0, 18 } }, sink = 8.4 },
-		-- the hill's top levelled round the model's own hilltop (no collision of its own: feet stand on the terrain under
-		-- it, drawn along the art's grass, its bank and the avenue's bed: Geo.relief)
-		pads = { { x = 0, y = 0, rIn = 34, rOut = 52, h = 8.6, material = "Grass" } },
-		-- (to the levelled ground's edge: a tree keeps the height the map gave it) and along the avenue down to
-		-- the saddle (v02)
-		clears = { { 0, 0, 52 }, { -6, -62, 13 }, { -6, -74, 13 }, { -3, -87, 13 }, { 0.5, -100, 14 } },
+		pads = {},
+		-- (the hill to its foot: a tree keeps the height the map gave it) and along the way down to the saddle
+		clears = { { 0, 0, 56 }, { -5, -62, 16 }, { -5.5, -74, 16 }, { -3, -87, 16 }, { 0.5, -101, 16 } },
 		persistent = false,
 		replacesBuilds = { "StoneCircle" },
 		sites = { "stonecircle" },
