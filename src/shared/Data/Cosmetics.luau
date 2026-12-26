@@ -1832,9 +1832,9 @@ local MOUNT_OF: { [string]: string } = {
 	mountskin_cinder = "mount_azgor",
 	mountskin_shade = "mount_morvane",
 	mountskin_spring = "mount_morvane",
-	mountskin_lantern = "mount_morvane",
+	mountskin_lantern = "mount_horse",
 	mountskin_s1_frost = "mount_vaelgrath",
-	mountskin_ivory = "mount_royal",
+	mountskin_ivory = "mount_horse",
 }
 local function mountSkin(
 	id: string,

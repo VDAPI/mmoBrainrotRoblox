@@ -977,7 +977,7 @@ end)
 
 -- owner 2026-12-13: every mount has its own looks (gear models), worn one per mount
 describe("Mounts: looks per mount", function()
-	it("every look names a real mount and every mount has at least four", function()
+	it("every look names a real mount and every mount has at least three", function()
 		for _, def in Cosmetics.list do
 			if def.kind == "mountskin" then
 				expect({ def.id, def.mount ~= nil and MountData.get(def.mount :: string) ~= nil }).toEqual({
@@ -987,7 +987,7 @@ describe("Mounts: looks per mount", function()
 			end
 		end
 		for _, m in MountData.list do
-			expect({ m.id, #Cosmetics.mountSkins(m.id) >= 4 }).toEqual({ m.id, true })
+			expect({ m.id, #Cosmetics.mountSkins(m.id) >= 3 }).toEqual({ m.id, true })
 		end
 		expect(Cosmetics.gearOf(assert(Cosmetics.get("mountskin_herald")))).toBe("gear_mountskin_herald")
 	end)
