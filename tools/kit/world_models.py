@@ -6771,11 +6771,11 @@ PREPARED['world_ice_wolf_valley_01'] = {
     # field, the split glacier behind it (its floor walked to the crystals at the blind end), the snow ramp and the ice
     # bridge over the split, three dens under slate slabs, the leopard's perch, a trapper's lost cache with its lantern,
     # the old trail stones. The origin is the model's middle at the snow's level, the way in at -Y.
-    'art': 'dolina-wilkow/v02.glb', 'source': 'swiat.dolina-wilkow v02', 'prefix': 'wilki',
+    'art': 'dolina-wilkow/v03.glb', 'source': 'swiat.dolina-wilkow v03', 'prefix': 'wilki',
     'art_build': 'dolina-wilkow/build.py',
     'drop': ['world_ice_wolf_valley_01__ref'],
-    'mats': dict(PREPARED_MATS, udeptany='Snow', slad='Snow', lod_g='Ice', slup='Slate', znak='SmoothPlastic'),
-    'shadowless': ['wilki_lod_blask', 'wilki_ogien', 'wilki_slad', 'wilki_udeptany', 'wilki_lina'],
+    'mats': dict(PREPARED_MATS, udeptany='Snow', slad='Snow', slad2='Snow', rysa='Slate', rysa2='Slate', lod_g='Ice', slup='Slate', znak='SmoothPlastic'),
+    'shadowless': ['wilki_lod_blask', 'wilki_ogien', 'wilki_slad', 'wilki_slad2', 'wilki_rysa', 'wilki_rysa2', 'wilki_udeptany', 'wilki_lina'],
     'lights': [light((23.6, 24, 9), 30, 1.8, '#52ADFF', lamp=False), light((19.7, 46, 10), 30, 2.0, '#52ADFF', lamp=False),
                light((22, 9, 6), 16, 1.2, '#52ADFF', lamp=False), light((-33, -8, 40), 24, 0.9, '#73CCFF', lamp=False),
                light((-14, -14, 24), 24, 0.9, '#73CCFF', lamp=False), lamp((27.5, -39, 3.2), 16, 1.2, '#FF9947')],

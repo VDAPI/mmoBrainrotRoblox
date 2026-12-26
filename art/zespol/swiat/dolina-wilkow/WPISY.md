@@ -1,4 +1,15 @@
-# Wpisy do plików wspólnych: swiat.dolina-wilkow v02
+# Wpisy do plików wspólnych: swiat.dolina-wilkow v03
+
+## v03 (2026-12-26): odciski w śniegu, klatka żebrowa, miejsce Elity
+- **Tropy** są teraz zagłębieniami: dno tylko trochę ciemniejsze od śniegu (`slad` #8C9FBC, `slad2` #7388A9 na zacienionym stoku),
+  cienki brzeg wypchniętego śniegu, jasny z jednej strony. Trzy kształty (wyraźny, na wpół zawiany, poślizg), różne wielkości
+  i skręty. Żaden odcisk nie wypada pod kością, czaszką ani zaspą (`BONES` w `build.py`).
+- **Klatka żebrowa**: łoś leży na grzbiecie na wpół w śniegu, pochylony; każde żebro to jedna ciągła bryła (`tube`), jedno złamane,
+  jednego brak. Rogi czaszek też są jedną bryłą. Rogata czaszka leży obok kości, szlak omija ją łukiem.
+- **Miejsce Elity**: wydeptany krąg, wokół niego odciski półtora raza większe, rysy pazurów w śniegu i na skałach po obu stronach
+  (`rysa` #262B36, `rysa2` #98A0AE, w grupie `kosci`, bez kolizji), rozrzucone kości. Koło bez zmian: 20,1 (dane: 18,6).
+- Rozgrzebany śnieg z grudami przed trzema jamami.
+- 26 359 trójkątów, 34 siatki; kolizje, miejsca i światła bez zmian.
 
 ## v02 (2026-12-26): tropy i udeptany śnieg
 - **Tropy**: odcisk 1,85 st. w świecie (było ok. 3,5), krok 4,3 st.; cztery czytelne szlaki (bliska jama → brama, daleka jama →

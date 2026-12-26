@@ -34,7 +34,7 @@ def arg(name, default=None):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = arg('--scratch', HERE)            # previews go elsewhere: no GLB is written there
-VER = arg('--ver', 'v02')
+VER = arg('--ver', 'v03')
 SAMPLES = int(arg('--samples', '24'))
 RENDER = '--no-render' not in argv
 REF = 'world_ice_wolf_valley_01'
@@ -42,9 +42,9 @@ PREFIX = 'wilki_'
 
 PAL = {
     # slate (a little warmer than the yetis' cliff), the dark of the dens
-    'skala': '#5F6673', 'skala2': '#757C89', 'skala3': '#4A505E', 'mrok': '#0A0E18',
+    'skala': '#5F6673', 'skala2': '#757C89', 'skala3': '#4A505E', 'rysa': '#262B36', 'rysa2': '#98A0AE', 'mrok': '#0A0E18',
     # snow: fresh, shaded, trodden, tracks
-    'snieg': '#E4EAF1', 'snieg2': '#CBD6E4', 'udeptany': '#B9C5D6', 'slad': '#5C74A0',
+    'snieg': '#E4EAF1', 'snieg2': '#CBD6E4', 'udeptany': '#B9C5D6', 'slad': '#8C9FBC', 'slad2': '#7388A9',
     # ice: wind-polished, blue, deep; the glowing walls and seams
     'lod': '#BFE3F0', 'lod2': '#86BCD6', 'lod3': '#4F8DB4', 'lod_g': '#2C86C8', 'lod_blask': '#9BEAFF',
     # dwarf pines
@@ -268,28 +268,52 @@ def star_tier(m, c, r, h, n, seed, droop=0.8, inner=0.62):
         poly(m, [ring[j], ring[i], low])
 
 
+BONES = []        # where bones lie on the ground: no print under them
+
+
 def bone(a, b_, r, m='kosc'):
     a, b_ = Vector(a), Vector(b_)
+    BONES.extend((XF @ a.lerp(b_, k)).to_2d() for k in (0, 0.5, 1))
     limb(m, a, b_, r * 0.8, r * 0.7, 4)
     for p in (a, b_):
         rock(m, p, (r * 1.6, r * 1.5, r * 1.4), int(abs(p.x * 13 + p.y * 7)) + 3, 7)
 
 
-def curve_bone(pts, r0, r1, m='kosc'):
-    n = len(pts) - 1
-    for i in range(n):
-        limb(m, pts[i], pts[i + 1], r0 + (r1 - r0) * i / n, r0 + (r1 - r0) * (i + 1) / n, 4)
+def tube(m, pts, radii, n=4, flat=1.0):
+    """One bent bone or horn: a single skin swept along `pts` with a shared ring at every bend, so no joint opens."""
+    pts = [Vector(p) for p in pts]
+    rings = []
+    d = (pts[1] - pts[0]).normalized()
+    side = d.cross(Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))).normalized()
+    b = bmesh.new()
+    for i, p in enumerate(pts):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        side = (side - d * side.dot(d)).normalized()
+        up = d.cross(side)
+        r = radii[i]
+        rings.append([b.verts.new(p + side * r * math.cos(a) + up * r * flat * math.sin(a)) for a in [2 * math.pi * (k + 0.5) / n for k in range(n)]])
+    for A, B in zip(rings, rings[1:]):
+        for k in range(n):
+            b.faces.new((A[k], A[(k + 1) % n], B[(k + 1) % n], B[k]))
+    b.faces.new(rings[0][::-1])
+    b.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    merge(b, m)
 
 
-def skull(c, s, yaw, horns=True):
-    """An old, clean skull of a mountain ram."""
-    with place(c, rz=yaw):
-        hull('kosc', [(x * s, y * s, z * s) for x in (-0.55, 0.55) for y in (-0.35, 0.45) for z in (0, 0.85)] + [(0, 0.05 * s, 1.05 * s), (0, 0.6 * s, 0.5 * s)])
-        hull('kosc', [(x * s, y * s, z * s) for x in (-0.28, 0.28) for y in (-0.35, -1.45) for z in (0.05, 0.5)])
+def skull(c, s, yaw, horns=True, roll=0.0):
+    """An old, clean skull of a mountain ram: a domed brain case, brow ridges, a tapering muzzle with its nose hollow."""
+    with place(c, rz=yaw, ry=roll):
+        hull('kosc', [(x * s, y * s, z * s) for x, y, z in ((-0.42, 0.55, 0.1), (0.42, 0.55, 0.1), (-0.5, -0.3, 0.12), (0.5, -0.3, 0.12), (-0.6, -0.22, 0.72), (0.6, -0.22, 0.72),
+                                                            (-0.45, 0.5, 0.75), (0.45, 0.5, 0.75), (-0.28, 0.05, 1.05), (0.28, 0.05, 1.05), (0, 0.72, 0.5))])
+        hull('kosc', [(x * s, y * s, z * s) for x, y, z in ((-0.4, -0.2, 0.1), (0.4, -0.2, 0.1), (-0.36, -0.2, 0.84), (0.36, -0.2, 0.84), (-0.2, -1.5, 0.05), (0.2, -1.5, 0.05),
+                                                            (-0.15, -1.45, 0.36), (0.15, -1.45, 0.36), (-0.22, -0.95, 0.5), (0.22, -0.95, 0.5))])
+        hull('oczodol', [(x * s, y * s, z * s) for x in (-0.09, 0.09) for y, z in ((-1.53, 0.14), (-1.51, 0.32), (-1.2, 0.3))])
         for sx in (-1, 1):
-            box('oczodol', (sx * 0.4 * s, -0.36 * s, 0.55 * s), (0.28 * s, 0.12 * s, 0.26 * s), (0, 0, sx * 0.5))
+            hull('oczodol', [(sx * x * s, y * s, z * s) for x, y, z in ((0.36, -0.46, 0.44), (0.4, -0.5, 0.66), (0.57, -0.3, 0.7), (0.58, -0.28, 0.42), (0.3, -0.2, 0.55))])
             if horns:
-                curve_bone([(sx * u * s, v * s, w * s) for u, v, w in ((0.35, 0.25, 0.85), (0.95, 0.7, 1.25), (1.4, 1.05, 0.85), (1.3, 0.7, 0.3), (1.05, 0.25, 0.35))], 0.26 * s, 0.07 * s, 'rog')
+                H = ((0.3, 0.12, 0.9), (0.62, 0.42, 1.28), (1.02, 0.72, 1.2), (1.3, 0.8, 0.8), (1.36, 0.55, 0.4), (1.28, 0.15, 0.25), (1.18, -0.15, 0.42))
+                tube('rog', [(sx * u * s, v * s, w * s) for u, v, w in H], [q * s for q in (0.27, 0.26, 0.23, 0.2, 0.16, 0.11, 0.04)], 5)
 
 
 def group(name):
@@ -747,19 +771,45 @@ def den(x, y, rz, w, h, seed, fur=4, tip=0.13):
             bone(p, p + Vector((math.cos(t), math.sin(t), 0)) * rr.uniform(1.5, 2.4), 0.2, 'kosc' if k % 2 else 'kosc2')
 
 
-def ribs(x, y, yaw, L, s):
-    """The clean old ribs of an elk, half sunk in the snow."""
-    with place((x, y, 0), rz=yaw):
-        sp = [(-L / 2 + L * i / 6, 0, (1.9 + 0.5 * math.sin(math.pi * i / 6)) * s) for i in range(7)]
-        curve_bone(sp, 0.3 * s, 0.22 * s)
-        for i in range(1, 6):
-            px, _, z = sp[i]
+def ribs(x, y, yaw, L, s, lean=0.2):
+    """What is left of an elk, sunk in the snow on its back: the spine lies along the ground, the ribs rise from it and bend
+    in overhead; one is broken off short, one gone. The whole cage leans."""
+    rr = random.Random(431)
+    with place((x, y, -0.1), rz=yaw, rx=lean):
+        n = 6
+        tube('kosc2', [(-L / 2 - 0.9, 0.3, -0.5), (-L / 2, 0.05, 0.1), (0, -0.05, 0.22), (L / 2, 0.05, 0.05), (L / 2 + 1.6, -0.35, -0.35)], [0.2 * s, 0.26 * s, 0.28 * s, 0.24 * s, 0.1 * s], 5)
+        for i in range(n):
+            px = -L / 2 + 0.5 + (L - 1.0) * i / (n - 1)
+            k = 0.78 + 0.3 * math.sin(math.pi * (i + 0.6) / n)
+            hull('kosc', [(px + u * s, v * s, w * s) for u in (-0.2, 0.2) for v, w in ((-0.3, 0.0), (0.3, 0.0), (-0.16, 0.42), (0.16, 0.42))])
             for side in (-1, 1):
-                if (i, side) in ((4, 1), (2, -1)):
+                if (i, side) == (4, 1):
                     continue
-                curve_bone([(px, 0, z), (px + 0.15, side * 1.1 * s, z), (px + 0.35, side * 1.6 * s, z * 0.5), (px + 0.4, side * 1.3 * s, -0.2)], 0.2 * s, 0.1 * s, 'kosc' if i % 2 else 'kosc2')
-    c, sn = math.cos(yaw), math.sin(yaw)
-    skull((x - (L / 2 + 2.2 * s) * c, y - (L / 2 + 2.2 * s) * sn, 0), 1.15 * s, yaw - math.pi / 2 - 0.3)
+                sw = rr.uniform(-0.12, 0.12)
+                q = [(px, side * 0.1 * s, 0.12 * s), (px + 0.1, side * 0.95 * s * k, 0.2 * s), (px + 0.2 + sw, side * 1.6 * s * k, 0.95 * s * k), (px + 0.3 + sw, side * 1.72 * s * k, 1.75 * s * k),
+                     (px + 0.4 + sw, side * 1.3 * s * k, 2.45 * s * k), (px + 0.45 + sw, side * 0.62 * s * k, 2.8 * s * k)]
+                rad = [0.17, 0.19, 0.18, 0.16, 0.12, 0.05]
+                if (i, side) == (1, -1):
+                    q, rad = q[:4], rad[:4]
+                tube('kosc' if (i + side) % 3 else 'kosc2', q, [r * s for r in rad], 4, 0.72)
+
+
+def scuff(x, y, yaw, r, seed, floor=True, n=7):
+    """The churned snow at a den's mouth: a worn uneven patch, clods thrown up by the paws, long scrapes out of the hole."""
+    rr = random.Random(seed)
+    with place((x, y, 0), rz=yaw):
+        if floor:
+            m = 16
+            wob = [rr.uniform(0.82, 1.12) for _ in range(m)]
+            loop = lambda k, z: [(r * 1.15 * k * w * math.cos(a), r * k * w * math.sin(a), z) for w, a in zip(wob, [2 * math.pi * i / m for i in range(m)])]
+            poly('udeptany', loop(0.8, 0.07))
+            strip('snieg2', loop(1.0, -0.06), loop(0.8, 0.07))
+        for k in range(n):
+            a, d = rr.uniform(0, 6.28), r * rr.uniform(0.62, 0.98)
+            q = rr.uniform(0.35, 0.75)
+            rock(rr.choice(('snieg', 'snieg2', 'snieg2')), (d * 1.1 * math.cos(a), d * math.sin(a), 0.0), (q * 1.5, q, q * 0.6), seed * 7 + k, 7, flat=0.2)
+        for k in range(3):
+            groove((-1.6 + k * 1.5 + rr.uniform(-0.3, 0.3), rr.uniform(-0.2, 0.8)), -math.pi / 2 + rr.uniform(-0.3, 0.3), rr.uniform(1.8, 2.9), 0.2)
 
 
 def dens():
@@ -768,9 +818,10 @@ def dens():
     den(-52.0, -14.0, 0.95, 7.5, 5.4, 402, tip=-0.16)
     den(38.5, -10.5, -0.35, 7.5, 5.4, 403, tip=-0.12)
     group('kosci')
-    ribs(-31, -23, 0.5, 7.5, 1.35)
+    ribs(-30.5, -20.3, 0.35, 7.5, 1.3)
+    skull((-25.0, -22.6, -0.15), 1.25, -0.5, roll=0.16)
     rr = random.Random(450)
-    for i, (x, y) in enumerate(((-27.5, -31), (-40, -24), (28, -19), (27, -11), (-6.5, -18), (-22, -41))):
+    for i, (x, y) in enumerate(((-27.5, -31), (-40, -24), (28, -19), (27, -11), (-6.5, -18), (-22, -41), (-35.6, -25.6), (-20.8, -31.6))):
         for k in range(2):
             t = rr.uniform(0, 6.28)
             p = Vector((x + rr.uniform(-1.4, 1.4), y + rr.uniform(-1.4, 1.4), 0.2))
@@ -798,16 +849,92 @@ def perch():
         icicle((x, y, 15.1 + (x + 50) * 0.05), (2.8, 1.8, 3.6, 2.2)[k], 0.34, 'lod', 4)
 
 
-def paw(x, y, yaw, s=0.6, z=0.12):
-    """A wolf's paw print, 2.05 * s long: the heel pad (three-lobed behind) and four toes drawn out to their claws, the two
-    middle ones ahead."""
-    ca, sa = math.cos(yaw), math.sin(yaw)
+LIT = Vector((-0.8, -0.6))      # the side of a print whose thrown-up rim is light
 
-    def P(u, v):
-        return (x + (u * ca - v * sa) * s, y + (u * sa + v * ca) * s, z)
-    poly('slad', [P(-0.8, -0.2), P(-0.88, -0.5), P(-0.5, -0.66), P(-0.02, -0.3), P(0.1, 0), P(-0.02, 0.3), P(-0.5, 0.66), P(-0.88, 0.5), P(-0.8, 0.2)])
-    for u, v, sp in ((0.12, -0.66, -0.1), (0.62, -0.27, -0.04), (0.62, 0.27, 0.04), (0.12, 0.66, 0.1)):
-        poly('slad', [P(u - 0.3, v - 0.07), P(u + 0.08, v - 0.19), P(u + 0.55, v + sp), P(u + 0.08, v + 0.19), P(u - 0.3, v + 0.07)])
+
+def dish(floor, c, rim, low, zf, zr, yaw=0.0):
+    """A hollow pressed into the snow: its floor, the slope up to a thin rim of pushed-out snow and that rim's outer side
+    down into the ground (so it lies right on any level under it). The floor is only a little darker than the snow; one
+    side of the rim is light, the opposite slope shaded. `rim`: the rim's points round `c`; `low`: how far out it runs."""
+    n = len(rim)
+    c = Vector(c)
+    R = [Vector(p) for p in rim]
+    poly(floor, [(*(c + (p - c) * (0.72 if zr > zf else 1.0)), zf) for p in R])
+    for i in range(n):
+        p, q = R[i], R[(i + 1) % n]
+        o = (p + q) / 2 - c
+        lit = (Matrix.Rotation(yaw, 2) @ o).normalized().dot(LIT)
+        if zr > zf:
+            a, b = c + (p - c) * 0.72, c + (q - c) * 0.72
+            poly('slad2' if lit > 0.1 else floor, [(*p, zr), (*q, zr), (*b, zf), (*a, zf)])
+        a, b = p + (p - c).normalized() * low, q + (q - c).normalized() * low
+        poly('snieg' if lit > 0.25 else 'udeptany', [(*a, -0.05), (*b, -0.05), (*q, zr), (*p, zr)])
+
+
+def paw(x, y, yaw, s=0.6, kind=0, seed=0):
+    """A wolf's paw print about 2 * s long, pressed into the snow: the heel pad and four toes drawn out to their claws, the
+    two middle ones ahead. kind 0: clear; 1: half filled by the wind (two or three toes, a shallow heel); 2: a slip, the
+    heel drawn out behind and the toes spread."""
+    rr = random.Random(seed)
+    j = lambda k: rr.uniform(-k, k)
+    with place((x, y, 0), rz=yaw):
+        back = 0.55 if kind == 2 else 0.0
+        w = 0.62 * (1 + j(0.08))
+        heel = [(-0.9 - back, -w * 0.45), (-0.68 - back * 0.7, -w * 0.9), (-0.3, -w * 0.95), (0.02, -w * 0.42), (0.02, w * 0.42), (-0.3, w * 0.95), (-0.7 - back * 0.7, w * 0.9), (-0.9 - back, w * 0.4)]
+        dish('udeptany' if kind == 1 else 'slad', (-0.42 * s, 0), [(u * s, v * s) for u, v in heel], 0.12 * s, 0.10, 0.12 if kind == 1 else 0.16, yaw)
+        toes = [(0.12, -0.68, -0.12), (0.62, -0.28, -0.04), (0.62, 0.28, 0.04), (0.12, 0.68, 0.12)]
+        if kind == 1:
+            del toes[rr.randrange(4)]
+        for u, v, sp in toes:
+            u, v = u + j(0.05), v * (1.14 if kind == 2 else 1) + j(0.04)
+            t = [(u - 0.3, v), (u + 0.06, v - 0.21), (u + 0.56, v + sp), (u + 0.06, v + 0.21)]
+            dish('udeptany' if kind == 1 else 'slad', ((u + 0.08) * s, v * s), [(a * s, b * s) for a, b in t], 0.08 * s, 0.11, 0.11, yaw)
+
+
+def groove(at, yaw, L, w):
+    """A long scrape of one claw in the snow (inside the current `place`)."""
+    ca, sa = math.cos(yaw), math.sin(yaw)
+    q = [(-L / 2, 0), (-L * 0.2, -w), (L * 0.3, -w * 0.7), (L / 2, 0), (L * 0.25, w * 0.7), (-L * 0.2, w)]
+    dish('slad', at, [(at[0] + u * ca - v * sa, at[1] + u * sa + v * ca) for u, v in q], 0.13, 0.13, 0.13)
+
+
+def gouges(src, eye, to, n=4, L=3.0, gap=0.5, w=0.15):
+    """The claw marks of a great wolf on a rock of the group `src`, laid on its real faces: rays from `eye` past `to`."""
+    from mathutils.bvhtree import BVHTree
+    V, T = [], []
+    for m, b in BM[src].items():
+        o = len(V)
+        b.verts.index_update()
+        V += [v.co.copy() for v in b.verts]
+        T += [[o + v.index for v in f.verts] for f in b.faces]
+    tree = BVHTree.FromPolygons(V, T)
+    eye, to = Vector(eye), Vector(to)
+    d = (to - eye).normalized()
+    side = d.cross(Vector((0, 0, 1))).normalized()
+    up = side.cross(d)
+
+    def on(u, v):
+        p, nn, _, _ = tree.ray_cast(eye + side * u + up * v, d, 60)
+        if p is None:
+            return None
+        return p - d * 0.05 + (nn if nn.dot(d) < 0 else -nn) * 0.03
+    for k in range(n):
+        u0 = (k - (n - 1) / 2) * gap
+        ln = L * (0.75, 1.0, 0.92, 0.66)[k % 4]
+        rows = []
+        for i in range(9):
+            t = i / 8
+            ww = w * math.sin(math.pi * (0.08 + 0.87 * t)) * 1.1
+            u, v = u0 + 0.5 * (t - 0.5) * ln + 0.12 * math.sin(2.6 * t), (0.5 - t) * ln
+            rows.append([on(u + o, v) for o in (-ww, ww, ww + 0.09)])
+        for a, b in zip(rows, rows[1:]):
+            if any(p is None for p in a + b) or max((a[i] - b[i]).length for i in range(3)) > 1.4:
+                continue
+            for m, i in (('rysa', 0), ('rysa2', 1)):
+                q = [a[i], b[i], b[i + 1], a[i + 1]]
+                if (q[1] - q[0]).cross(q[2] - q[0]).dot(d) > 0:
+                    q.reverse()
+                poly(m, q)
 
 
 def spline(pts, closed=False, step=0.5):
@@ -827,9 +954,24 @@ def spline(pts, closed=False, step=0.5):
 def tracks():
     group('slady')
     rr = random.Random(77)
-    done = []
+    done = [(p, 1.5) for p in BONES]
+    # the Elite's place: the great wolf's own prints, half as large again, pacing round its trampled circle, its claws'
+    # scrapes in the snow and in the rocks at both sides
+    EX, EY = -25.0, -30.0
+    for k in range(13):
+        a = 2.75 + k * 0.42
+        q = Vector((EX + 1.0, EY + 0.6)) + Vector((math.cos(a), math.sin(a) * 0.9)) * (8.3 + (0.5 if k % 2 else -0.5))
+        done.append((q, 3.1))
+        if math.hypot((q.x + 33) / 4.6, (q.y + 36.5) / 3.2) < 1 or any((q - o).length < 1.9 for o in BONES):   # (the drift, a bone)
+            continue
+        paw(q.x, q.y, a + math.pi / 2 + rr.uniform(-0.12, 0.12), 1.02, (0, 0, 2, 0, 1)[k % 5], 900 + k)
+    for x, y, yaw in ((-24.5, -33.5, 0.5), (-20.5, -27.0, -0.5)):
+        with place((x, y, 0), rz=yaw):
+            for k in range(4):
+                groove((0.3 * abs(k - 1.4), k * 0.55), 0.05 * (k - 1.5), (2.6, 3.4, 3.1, 2.2)[k], 0.15)
+        done.append((Vector((x, y)), 3.0))
 
-    def walk(pts, step=2.9, gap=0.42):
+    def walk(pts, size=0.6, step=2.9, gap=0.42):
         """One wolf's trail at a trot: the prints left and right of a nearly straight line, 4.3 studs apart in the world
         (the model stands at scale 1.5), each 1.85 long. Where trails cross, the later wolf's print is trodden out."""
         line = spline(pts, step=0.1)
@@ -840,15 +982,20 @@ def tracks():
                 continue
             d = 0.0
             u = (b - a).normalized()
-            q = a + Vector((-u.y, u.x)) * gap * (1 if k % 2 else -1)
+            q = a + Vector((-u.y, u.x)) * (gap * (1 if k % 2 else -1) + rr.uniform(-0.12, 0.12)) + u * rr.uniform(-0.25, 0.25)
             k += 1
-            if all((q - o).length > 2.3 for o in done):
-                done.append(q)
-                paw(q.x, q.y, math.atan2(u.y, u.x) + rr.uniform(-0.09, 0.09))
+            if all((q - o).length > r for o, r in done):
+                done.append((q, 2.3))
+                paw(q.x, q.y, math.atan2(u.y, u.x) + rr.uniform(-0.2, 0.2), size * rr.uniform(0.9, 1.1), rr.choice((0, 0, 0, 1, 1, 2)), len(done))
     walk([(-17, -19), (-14.5, -28), (-7, -40), (-2.5, -48), (-1.6, -60)])          # the near den, out by the gate
-    walk([(-45.5, -18.5), (-37, -28), (-22, -34.5), (-2, -32.5), (17, -25), (34, -17)])  # the far den to the east den
+    walk([(-45, -18.0), (-40.5, -18.6), (-36.6, -23), (-35.0, -28.5), (-27.5, -33.4), (-15, -36.5), (0, -32.5), (17, -25), (34, -17)], 0.56)  # the far den to the east den
     walk([(20.5, 22), (19.5, 6), (14.5, -10), (9, -20), (6.5, -36), (2.2, -50), (2.0, -59)])  # the split, out by the gate
-    walk([(-41, -52), (-36, -44), (-29.5, -39.5), (-24.5, -28), (-19.5, -21)])     # the leopard's rock to the near den
+    walk([(-41, -52), (-36, -44), (-29.5, -39.5), (-24.5, -28), (-19.5, -21)], 0.66)     # the leopard's rock to the near den
+
+    # the snow churned up before the three holes
+    scuff(-17.6, -19.6, -0.10, 4.2, 911, False, 6)
+    scuff(-46.6, -18.6, 0.95, 3.6, 912)
+    scuff(36.4, -17.0, -0.35, 3.6, 913)
 
     # The trodden floor of the pack: one patch from the gate over the field to the split's own floor, its rim uneven, in
     # two tones (half-trodden snow round the packed one), so no hard edge stands against the clean snow. One level: the
@@ -861,8 +1008,9 @@ def tracks():
     # half-trodden one reaches out of it
     rim = [((xr, 2.0), 0.0), ((25.0, -4.5), 1.4), ((22.5, -11.0), 2.4), ((23.0, -17.5), 3.0), ((26.5, -19.0), 2.0), ((22.0, -23.5), 3.2),
            ((18.4, -30.0), 2.4), ((17.5, -36.5), 3.4), ((11.5, -41.5), 2.8), ((6.0, -46.0), 2.6), ((4.0, -52.0), 1.8), ((3.4, -57.5), 1.6),
-           ((0.3, -60.5), 1.5), ((-3.2, -57.0), 1.6), ((-3.9, -51.0), 2.2), ((-7.5, -45.5), 2.6), ((-13.0, -42.0), 3.4), ((-18.0, -37.5), 2.4),
-           ((-24.0, -36.0), 1.8), ((-23.0, -31.0), 2.4), ((-19.0, -26.0), 2.6), ((-17.0, -19.5), 1.6), ((-12.0, -19.8), 2.6),
+           ((0.3, -60.5), 1.5), ((-3.2, -57.0), 1.6), ((-3.9, -51.0), 2.2), ((-7.5, -45.5), 2.6), ((-13.0, -42.0), 3.4), ((-19.0, -41.0), 2.4),
+           ((-26.0, -41.5), 2.0), ((-30.5, -37.5), 1.6), ((-36.0, -33.0), 2.0), ((-37.5, -27.0), 1.8), ((-33.5, -23.6), 1.6),
+           ((-26.0, -23.8), 1.6), ((-20.5, -22.6), 1.4), ((-17.0, -19.5), 1.6), ((-12.0, -19.8), 2.6),
            ((-5.0, -16.6), 2.8), ((2.0, -17.6), 2.4), ((7.0, -13.5), 2.6), ((9.0, -6.5), 1.6), ((xl, 2.0), 0.0)]
     line = spline([(p[0], p[1], w) for p, w in rim], step=1.7)
     inner, outer = [], []
@@ -1054,6 +1202,9 @@ def build_scene():
     ramp()
     dens()
     perch()
+    group('kosci')
+    gouges('legowiska', (-25, -30, 2.6), (-23.6, -15, 3.4), 4, 3.4, 0.55, 0.17)
+    gouges('czatownia', (-25, -30, 2.6), (-41, -33.6, 2.9), 4, 3.0, 0.5, 0.16)
     tracks()
     nature()
     cache()

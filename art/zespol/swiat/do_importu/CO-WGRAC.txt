@@ -861,7 +861,7 @@ Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i wydmy (teren) w 
 CO WGRAĆ (2026-12-26, Dolina Lodowych Wilków v02: podmiana)
 
 Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world (bez dzielenia i skalowania):
-  world_ice_wolf_valley_01.glb   mniejsze tropy łap w czytelnych szlakach, miękki brzeg udeptanego śniegu; 21 213 trójkątów, 31 siatek
+  world_ice_wolf_valley_01.glb   v03: tropy jako odciski w śniegu, klatka żebrowa i czaszki od nowa, krąg Elity z wielkimi śladami i rysami pazurów; 26 359 trójkątów, 34 siatki
 Potem tools/studio/sort_imports.luau i zapis miejsca.
 ----------------------------------------------------------------------------------------------------
 CO WGRAĆ (2026-12-26, zestaw posterunków v02: podmiana)
