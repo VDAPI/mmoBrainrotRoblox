@@ -1,3 +1,34 @@
+# Chata Wiedźmy v03 (2026-12-26): przebudowa
+
+W grze pod tą samą nazwą `world_witch_hut_01` (umiejscowienie `witch_hut`, skala 1,4, początek układu i obrót bez zmian).
+Zabawki z v02 (ślimak w czajniku, królik, ropucha, aksolotl, dynia, regał fiolek, brama z butelkami, znaki na kamieniach)
+zniknęły. Została sylwetka: wygięty, omszały dach i wieżyczka pod kapeluszem.
+- **Dom w wierzbie:** chata stoi na wygiętych korzeniach nad czarną wodą (pomost na 9), za nią olbrzymia martwa wierzba,
+  której konary sięgają nad dach, kocioł i krąg. Kalenica podciągnięta w hak, kapelusz do 45, wierzba do 52 (w grze 73 studów).
+- **Wielki kocioł** (−9,5, −13,5) w szponie z trzech korzeni: wywar kipi i ścieka rynną do kałuży na placu.
+- **Plac** (−33,8, −25,7, r 18): udeptane błoto, kałuże, ścieżka z krążków pnia od drogi do kotła i kręgu. Zamykają go wejście pod
+  wierzbą powaloną w rozwidlenie drugiej, łuki korzeni, zatopione wierzby i suszarnia ziół na palach; puste klatki z wikliny.
+- **Krąg Trzech Sióstr** (miejsce Elity, 32, −26, r 13,6): okrągła posadzka z rowkiem na wywar i trzy zakapturzone postacie
+  z omszałego kamienia (30–36 studów w grze). Środkowa leje wywar z misy do rowka, druga trzyma płomień, trzecia laskę
+  z latarnią. Bez znaków i symboli.
+- **Kolory akcentów:** zieleń wywaru, bursztyn światła, stłumiony fiolet kapelusza.
+
+`v03.glb`: **31 850 trójkątów** (v02: 31 874), 56 siatek, największa ok. 8 tys. Kolizje: `SOLIDS` w `build.py` (141); specyfikacja w
+`tools/kit/world_models.py` ma już tylko światła i efekty. Neon: `okno`, `ogien`, `plomyk`, `zar`, `wywar`, `eliksir_*`.
+
+Wolne koła w świecie (v02 → v03): plac 25,3 → 26,9; Elita 19,1 → 20,6; wejście 24 → 28; plac do Elity 22 → 28.
+
+**Teren** (`Data/Terrain/duskwood`): pod chatą zamiast wyspy jest staw (koło we `flats` z dnem −3,6 i mokradło na końcu
+`marshes`, żeby nie zmienić szumu innych). Czarną wodę daje siatka `czarna_woda` tuż nad wodą terenu, bez kolizji.
+`teren_v03.json` to grunt gry w tym miejscu: `build.py` stawia na nim rzeczy; po zmianie terenu trzeba go zapisać od nowa.
+**Data:** `clears` w dziesięciu kołach, `keep` i `avoid` szersze wokół Sióstr i wejścia, `replacesBuilds` także dwie kępy lilii.
+
+Obrazy: `widoki.py` (zmierzch; `--dzien` jak w podglądzie gracza), `montage.py`, `v03_gra.jpg` = `tools/swiat/podglad_gracza.py`.
+Do sprawdzenia w Studio: czarna tafla przy falach terenu i jasność neonowego wywaru nocą.
+Wpisy v02 i v01 poniżej są nieaktualne poza ustawieniem w świecie.
+
+---
+
 # swiat.chata-wiedzmy v02 (2026-12-24, po ocenie krytyka 71)
 
 - `v02.glb` zastępuje `v01.glb` pod tą samą nazwą `world_witch_hut_01`: 31 874 trójkąty, 88 siatek (największa poniżej

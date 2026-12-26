@@ -5,8 +5,8 @@
 
 return {
 	model = "world_witch_hut_01",
-	box = { min = { -71, -72, -3.4 }, max = { 58.99, 23.89, 52.24 } },
-	tris = 31710,
+	box = { min = { -75.17, -72, -3.4 }, max = { 58.99, 23.89, 52.24 } },
+	tris = 31850,
 	meshMax = 6673,
 	colors = {
 		["chata_belki"] = "#33271E",

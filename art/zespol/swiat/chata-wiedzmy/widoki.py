@@ -122,7 +122,6 @@ def main():
         for o in [o for o in sc.objects if o.type == 'MESH' and o.name.startswith('chata_ogien')]:      # every lantern's own
             seen = []
             for vv in o.data.vertices:
-                q = o.matrix_world @ vv.co if False else Vector([c * K for c in vv.co]) if o.parent else vv.co
                 q = Vector((vv.co.x * K, vv.co.y * K, vv.co.z * K))
                 if all((q - s).length > 4 for s in seen):
                     seen.append(q)
@@ -166,7 +165,7 @@ def main():
         'wejscie': lambda: third((-78.0, -37.4), (-14.0, -12.0), tilt=8),
         'plac': lambda: third((-36.0, -30.0), (-7.0, -4.0), tilt=8),
         'elita': lambda: third((27.0, -25.5), (50.0, -27.4), tilt=8),
-        'z_gory': lambda: free((-34.0, -96.0, 74.0), (-3.0, -17.0, 4.0), 52),
+        'z_gory': lambda: free((-36.0, -98.0, 76.0), (-1.0, -12.0, 8.0), 62),
         'kociol': lambda: third((-22.0, -20.0), (-9.0, -12.0), tilt=9),
         'polnoc': lambda: third((-34.0, -20.0), (-33.0, -48.0), tilt=9),
         'poludnie': lambda: third((-34.0, -32.0), (-34.0, 0.0), tilt=8),
@@ -174,11 +173,15 @@ def main():
         'ganek': lambda: third((3.0, -20.0), (0.0, 0.0), tilt=14),
         'daleko': lambda: free((-95.0, -75.0, 16.0), (-2.0, -8.0, 20.0), 50),
         'most': lambda: third((-6.0, -54.0), (0.0, -10.0), tilt=8),
-        'siostra': lambda: free((30.0, -26.0, 9.0), (50.0, -27.4, 14.0), 60),
+        'tyl': lambda: free((34.0, 34.0, 26.0), (0.0, 4.0, 16.0), 60),
+        'pod_domem': lambda: free((-22.0, -14.0, 4.5), (0.0, 3.0, 5.0), 65),
+        'susznia': lambda: free((-30.0, -38.0, 6.0), (-34.0, -48.4, 4.6), 65),
+        'siostra': lambda: free((33.0, -28.0, 9.0), (43.5, -10.5, 13.0), 60),
     }
     for name in arg('--shots', 'wejscie,plac,elita,z_gory').split(','):
         shots[name]()
-        sc.render.filepath = os.path.join(OUT, f"{arg('--pre', 'v03')}_{name}.png")
+        num = {'wejscie': '1_', 'plac': '2_', 'elita': '3_', 'z_gory': '4_'}.get(name, '') if OUT == HERE else ''
+        sc.render.filepath = os.path.join(OUT, f'v03_{num}{name}.png')
         bpy.ops.render.render(write_still=True)
         print('RENDER', sc.render.filepath, flush=True)
 

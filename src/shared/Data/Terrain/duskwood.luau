@@ -388,20 +388,6 @@ local shape: Types.Shape = {
 			},
 		},
 		{
-			-- 2026-12-26: the black pool the witch's house stands over on its roots (Data/WorldModels witch_hut v03)
-			x = -84,
-			z = 167,
-			rx = 31,
-			rz = 25,
-			edge = 0.3,
-			ragged = 0,
-			level = -2.4,
-			amp = 0,
-			scale = 20,
-			strength = 0.9,
-			theme = "witch",
-		},
-		{
 			-- rot pools on the floor of the Heart's hollow
 			x = 150,
 			z = 452,
@@ -415,6 +401,21 @@ local shape: Types.Shape = {
 			strength = 0.85,
 			water = -7.1,
 			theme = "rot",
+		},
+		{
+			-- 2026-12-26: the black pool the witch's house stands over on its roots (Data/WorldModels witch_hut v03; last:
+			-- a marsh's noise goes by its number)
+			x = -84,
+			z = 167,
+			rx = 31,
+			rz = 25,
+			edge = 0.3,
+			ragged = 0,
+			level = -2.4,
+			amp = 0,
+			scale = 20,
+			strength = 0.9,
+			theme = "witch",
 		},
 	},
 	flats = flats,

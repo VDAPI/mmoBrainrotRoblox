@@ -719,9 +719,9 @@ describe("World models: placements", function()
 		-- R09: the haunted ruins, R12: the misty crossroads, R13: the cave cliff
 		-- (2026-12-24: the hut's mud island in eight circles, the crossroads' bowl and yard in four; its v02 in sixteen:
 		-- the yard's watchers, the heap, the throne, the wreck, the old trail; 2026-12-26: the trolls' village in two, the
-		-- ring of tusks round its Elite's bank the second)
+		-- ring of tusks round its Elite's bank the second; the witches' island in ten with v03's willows)
 		expect(#WorldModels.clearings("duskwood", true)).toBe(
-			1 + 8 + 6 + 3 + 1 + 16 + 1 + prepared("duskwood", nil, true)
+			1 + 10 + 6 + 3 + 1 + 16 + 1 + prepared("duskwood", nil, true)
 		)
 		expect(#WorldModels.clearings("meadows", false)).toBe(0)
 	end)

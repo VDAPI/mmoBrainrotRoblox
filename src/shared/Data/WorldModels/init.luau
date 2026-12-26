@@ -27,7 +27,7 @@
 --     piece stands on the ground under its own footprint; the respawn point, the wandering merchant's spot and the
 --     scout keep their room. The city's stable needs none (its building is the station);
 --   * the Witch's Hut: Wiedźmie Moczary, its cauldron on the witches' mud island (the quest anchor dw_cauldron
---     is 4 studs before it), on stilts over the marsh's water, the boardwalk north to the shore (towards the main road);
+--     stands beside it), on bent roots over its own black pool under a dead willow (v03), the boardwalk north to the shore (towards the main road);
 --     it stands for the generated hut (Build "witchHut");
 --   * the Whispering Circle (Krąg Szeptów): on the Wolf Hills' hilltop on Mill Vale (site stonecircle, the quest's circle), sunk so
 --     its plateau is the ridge, the gate and path turned south down the ridge towards the merchant road; stands for
@@ -581,7 +581,7 @@ local PLACEMENTS: { Placement } = {
 			{ -76, -36, 9 },
 		},
 		-- the things on the plaza's rim, the Sisters and the fallen willow (Data/Areas/duskwood `avoid`)
-		keep = { { -33.7857, -25.7143, 22.857 }, { 34, -26.4, 22 }, { -58, -29.6, 15 } },
+		keep = { { -33.7857, -25.7143, 22.857 }, { 31.9286, -25.7143, 25 }, { -60.9286, -30, 18.571 } },
 		persistent = false,
 		-- (and the camp's own racks, cages, poles: the model brings its drying house, cages and lanterns)
 		replacesBuilds = {

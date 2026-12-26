@@ -352,11 +352,11 @@ def moss_rag(p, L, seed, m='mech2', w=0.45):
         face(m, f, sum(f, Vector()) / 3 - p.lerp(b, 0.3))
 
 
-def patch(m, x, y, rx, ry, seed, h=0.1, n=11, rot=0.0, k0=0.86, z=None, sink=0.3):
+def patch(m, x, y, rx, ry, seed, h=0.1, n=11, rot=0.0, k0=0.86, z=None, sink=0.3, jag=0.75):
     """A flat stain on the ground, its outline uneven, its rim sunk into the earth."""
     rr = random.Random(seed)
     A = [math.tau * (i + rr.uniform(-0.3, 0.3)) / n for i in range(n)]
-    J = [rr.uniform(0.75, 1.12) for _ in A]
+    J = [rr.uniform(jag, 1.12) for _ in A]
     z = G if z is None else z
 
     def pt(a, j, k, dz):
@@ -741,7 +741,14 @@ def house():
             e = rr.uniform(0, 0.14)
             hull(rr.choice(('deski', 'deski2', 'deski3', 'deski')), [(sx + s * q, py, pz) for q in (-0.3, 0.12 + e) for py in (y + 0.03, y + w - 0.03) for pz in (DECK, top)])
             y += w
-    hull('deski2', [(px, py, pz) for px in (HX0, HX1) for py in (HY1 - 0.2, HY1 + 0.1) for pz in (DECK, 16.4)] + [(RX - 0.6, py, 27) for py in (HY1 - 0.2, HY1 + 0.1)])
+    x, k = HX0, 0
+    while x < HX1 - 0.3:
+        w = min(rr.uniform(1.5, 2.1), HX1 - x)
+        tops = [under_roof(q, HY1) + 0.5 for q in (x + 0.03, x + w - 0.03)]
+        e = rr.uniform(0, 0.14)
+        hull(('deski2', 'deski', 'deski2', 'deski3')[k % 4], [(q, py, pz) for q, t in zip((x + 0.03, x + w - 0.03), tops) for py in (HY1 - 0.3, HY1 + 0.12 + e) for pz in (DECK, t)])
+        x += w
+        k += 1
     # posts and beams of crooked timber
     for px, py in ((HX0, HY0), (HX1, HY0), (HX0, HY1), (HX1, HY1)):
         beam('belki', (px, py - 0.1, DECK - 0.2), (px, py - 0.1, under_roof(px, py) + 0.7), 0.75)
@@ -1179,15 +1186,16 @@ def logs(P, seed, r=(1.0, 1.5)):
         acc = 0
         x, y, s = q.x + rr.uniform(-0.5, 0.5), q.y + rr.uniform(-0.5, 0.5), rr.uniform(*r)
         a = rr.uniform(0, 3)
+        g = max(G, ground(x, y) + 0.02)
         for k, (m, u, h) in enumerate((('kora_c', 1.0, 0.13), ('sloj', 0.84, 0.17), ('deski2', 0.42, 0.2))):
             n = 8 if k < 2 else 5
-            pts = [Vector((x + s * u * (1 + 0.1 * math.sin(3 * t + a)) * math.cos(t), y + s * u * (1 + 0.1 * math.sin(3 * t + a)) * math.sin(t), G + h)) for t in [math.tau * i / n + a for i in range(n)]]
+            pts = [Vector((x + s * u * (1 + 0.1 * math.sin(3 * t + a)) * math.cos(t), y + s * u * (1 + 0.1 * math.sin(3 * t + a)) * math.sin(t), g + h)) for t in [math.tau * i / n + a for i in range(n)]]
             face(m, pts, (0, 0, 1))
             if k < 1:
                 for i in range(n):
                     p, w = pts[i], pts[(i + 1) % n]
                     d = 0.25
-                    face(m, [p, w, w - Vector((0, 0, d)), p - Vector((0, 0, d))], (p + w) / 2 - Vector((x, y, G)))
+                    face(m, [p, w, w - Vector((0, 0, d)), p - Vector((0, 0, d))], (p + w) / 2 - Vector((x, y, g)))
 
 
 def rill(P, W_, seed, m='wywar', bank='kora_c', h=0.16):
@@ -1219,12 +1227,12 @@ def plaza_floor():
         patch('bloto2', px, py, a, b_, 20 + k, 0.115, 11, t)
     for k, (px, py, a, b_, t) in enumerate(((-45.4, -27.0, 2.6, 1.5, 0.5), (-36.5, -39.6, 3.2, 1.5, 0.1), (-24.6, -38.2, 1.8, 1.1, 0.9), (-22.8, -12.6, 2.6, 1.3, -0.4), (-39.8, -12.4, 2.3, 1.2, 0.2), (14.0, -21.6, 2.2, 1.2, 0.3))):
         patch('czarna_woda', px, py, a, b_, 40 + k, 0.16, 10, t)
-    logs([(-64, -32.5), (-55, -29.6), (-46, -31.5), (-37, -30), (-28, -27.5), (-19, -23.2), (-12.5, -20.6), (-4, -21.6), (6, -24.6), (17, -26)], 5)
+    logs([(-77, -37.4), (-70, -35.4), (-63, -32.4), (-55, -29.6), (-46, -31.5), (-37, -30), (-28, -27.5), (-19, -23.2), (-12.5, -20.6), (-4, -21.6), (6, -24.6), (17, -26)], 5)
     logs([(-3.6, -20.6), (1.6, -19.4)], 6)
     rill([(-13.6, -15.3), (-17.2, -17.4), (-20.6, -17.0), (-24.4, -19.6), (-28.6, -19.0), (-31.0, -20.6)], [0.42, 0.3, 0.26, 0.24, 0.3, 0.6], 3)
-    patch('kora_c', -33.6, -21.4, 4.2, 3.0, 61, 0.115, 13, 0.3)
-    patch('wywar', -33.6, -21.4, 3.1, 2.1, 61, 0.165, 13, 0.3, 0.94, None, 0.05)
-    patch('wywar_c', -34.2, -21.7, 1.5, 0.9, 62, 0.21, 9, 0.3, 0.94, None, 0.04)
+    patch('kora_c', -33.6, -21.4, 4.2, 3.0, 61, 0.115, 16, 0.3, jag=0.92)
+    patch('wywar', -33.6, -21.4, 3.1, 2.1, 61, 0.165, 16, 0.3, 0.94, None, 0.05, 0.92)
+    patch('wywar_c', -34.2, -21.7, 1.5, 0.9, 62, 0.21, 10, 0.3, 0.94, None, 0.04, 0.88)
     for k in range(5):
         a = k * 1.9
         ellipsoid('wywar', (-33.6 + 1.7 * math.cos(a), -21.4 + 1.1 * math.sin(a), G + 0.14), (0.3 + 0.08 * (k % 3),) * 2 + (0.16,), (0, 0, 0), 6, 4)
