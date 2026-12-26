@@ -183,6 +183,11 @@ export type Placement = {
 	-- the set stands without its gate, only its `pieces` round the placement's point (the Fisher's Haven's wagon)
 	gateless: boolean?,
 	piece: string?, -- an expanded piece's own placement (Logic/WorldModels.active)
+	-- 2026-12-26: what the set wears in this land (a key of Data/WorldModels `looks`): its own colours of roofs, cloth and
+	-- walls, and over every piece the land's piece `<look>_<piece>` of the look's model, once that file is imported
+	look: string?,
+	-- an expanded land's piece: the id of the placement it lies on; it stands at that one's base and only together with it
+	over: string?,
 	-- R06 the field watch (role "watch"): the site (Data/FieldWatch id) whose tower the set is, the land (Data/Lands id)
 	-- it stands on (nil: the city's square), and for an expanded piece whether it is a wall run of the gate (`wall`):
 	-- the walls close the road's floor either side of the gate's passage (tests/fieldwatch.spec)
@@ -227,6 +232,11 @@ export type CampElite = { x: number, y: number, r: number, variant: "elite" | "e
 
 -- R05: one piece of a set's placement besides its gate: the gate frame's Blender point `at` it stands on, turned by
 -- `yaw` (degrees, counter-clockwise from above); R06 `wall`: a wall run of the gate (Placement.wall).
-export type SetPiece = { piece: string, at: { number }, yaw: number, wall: boolean? }
+-- `sink`: this piece's own `ground.sink`, instead of the placement's (the wagon's paving, level with the ground).
+export type SetPiece = { piece: string, at: { number }, yaw: number, wall: boolean?, sink: number? }
+
+-- 2026-12-26: a land's look of a set (Placement.look): `colors` by the last part of a mesh's name ("dach": every roof),
+-- `model`: the file with the land's own pieces.
+export type Look = { model: string, colors: { [string]: string } }
 
 return nil

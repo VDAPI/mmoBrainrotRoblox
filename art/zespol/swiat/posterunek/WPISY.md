@@ -1,4 +1,39 @@
-# Wpisy do plików wspólnych: swiat.posterunek v02
+# Wpisy do plików wspólnych: swiat.posterunek v03
+
+## v03 (2026-12-26): poprawki po krytyce i osobny wygląd czterech krain
+Nazwy części, ich początki, obroty, miejsca i prześwit bramy (16 × 14) bez zmian.
+
+- **Stajnia**: szczelina w ścianie szczytowej zamknięta (belka oczepowa na obu końcach). Tak samo zamknięte prześwity między
+  belkami nad bramą, między palami i na zgięciach podmurówki.
+- **Wieża**: drabina stoi obok godła i świecącej szczeliny, a w poręczy jest wejście na jej wysokości.
+- **Strona przełęczy**: chorągwie na obu skrzydłach, skrzynie, beczka i worki, ława.
+- **Wóz**: bruk bez krawężnika, z płytami schodzącymi w ziemię i pochylnią na obu końcach. Wierzch leży 1,2 nad zerem części,
+  tuż nad najwyższym gruntem pod kołami (sprawdzone na wszystkich 11 postojach). Uprząż: postronki idą do orczyka, jarzmo leży
+  pod szyjami, konie stoją przywiązane do dwóch słupków.
+- **Obozowisko**: słup z latarnią stoi obok ogniska, nie przed nim.
+- 30 146 trójkątów, 126 siatek, 16 świateł (największa siatka poniżej 20 000).
+
+### Wygląd krain (`looks` w `Data/WorldModels`)
+| kraina | wygląd | co dochodzi |
+|---|---|---|
+| Frostpeak | `mroz` | śnieg na dachach i murach, sople, zaspy |
+| Popielne Pustkowia | `piach` | zaspy piasku, proporczyki, dzbany, żagiel nad korytem |
+| Wybrzeże | `morze` | sieci, pływaki, liny, kotwica |
+| Duskwood | `las` | mech, bluszcz, paprocie, dodatkowe latarnie |
+
+- Przemalowanie dachu, płótna itd. jest w kodzie (`looks[..].colors`) i działa bez nowego pliku. Łąki noszą zestaw podstawowy.
+- Dodatki są w drugim pliku, `world_outpost_lands_01` (`krainy.py` → `krainy.glb`): 18 748 trójkątów, 100 siatek, z czego jedna
+  kraina używa 3 690–6 176. Gra stawia tylko części `<wygląd>_<część>` swojej krainy, dokładnie na części głównej (`over`),
+  więc nie ma ani siatek, ani kolizji innej krainy. Śnieg, piasek i sieci nie mają kolizji.
+- Zagłębienie poszczególnych części: `SetPiece.sink`, liczone z gruntu pod kołami i paleniskiem. Na Łąkach, w Duskwood
+  i na Wybrzeżu jest też wyrównany grunt pod obozowiskiem.
+- Boki bruku nie mają pochylni w kolizjach (jeden stopień 1,2): w Rybackiej Przystani i Osadzie Młyńskiej woźnica stoi tuż obok.
+
+Podgląd: `lune run tools/world_audit.luau <mapa> only=outpost terrain=<katalog> wide=60`, potem
+`tools/swiat/podglad_posterunku.py` (`--postoje` = sześć miejsc z samym wozem, `--bez-krain` = bez dodatków).
+Obrazy `v03_gracz_<kraina>.jpg` i `v03_gracz_postoje.jpg`.
+
+---
 
 ## v02 (2026-12-26): przebudowa całego zestawu
 v01 (17 grudnia) oceniona oczami gracza w pięciu krainach: jednolicie brązowa brama z desek, bez znaku i światła od strony

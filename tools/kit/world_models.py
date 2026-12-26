@@ -965,10 +965,10 @@ def build(name, spec):
 
 
 # ------------------------------------------------------------------------------------------------ the outposts' set
-# swiat.posterunek v02: six objects (WPISY), each with several materials. The pieces' frames are the art's LAYOUT
+# swiat.posterunek v03: six objects (WPISY), each with several materials. The pieces' frames are the art's LAYOUT
 # (build.py: the point and the turn each piece was built at).
 OUTPOST = {
-    'art': 'posterunek/v02.glb', 'source': 'swiat.posterunek v02',
+    'art': 'posterunek/v03.glb', 'source': 'swiat.posterunek v03',
     'mats': dict(MAT, dach2='RoofShingles', okiennica='WoodPlanks'),
     'rename': None,
     'shadowless': [],
@@ -990,15 +990,18 @@ PIECES = {
         rotated_box(31.9, -2.3, 5.2, 1.4, (0, 12), -41.3),
         rotated_box(-31.9, -2.3, 5.2, 1.4, (0, 12), 41.3),
         # the lantern tower (posterunek/build.py TX, TY, TH): solid up to its deck (17.4), the breastwork on three sides
-        # (the gatehouse on the fourth), the ladder's truss on the pass's side up to the rail
+        # (the gatehouse on the fourth), the ladder's truss on the pass's side up to the deck
         box((-21.9, -12.9), (-1.1, 7.9), (0, 16.6)),
         box((-22.7, -12.3), (-1.9, 8.7), (16.6, 17.4)),
         box((-22.9, -12.3), (-2.0, -1.4), (17.4, 20.4)),
-        box((-22.9, -12.3), (8.2, 8.8), (17.4, 20.4)),
+        box((-22.9, -15.1), (8.2, 8.8), (17.4, 20.4)),  # open where the ladder comes up
         box((-22.8, -22.2), (-1.4, 8.2), (17.4, 20.4)),
         box((-23.4, -12.8), (-2.6, 8.8), (25.0, 28.2)),
         box((-20.4, -14.4), (0.4, 6.4), (28.2, 42.0)),
-        ladder_truss((-17.4, 3.4, 0.0), 1.4, 6.4, 0.0, 20.4),
+        ladder_truss((-17.4, 3.4, 0.0), 3.45, 6.4, 0.0, 17.4),
+        box((15.5, 21.6), (3.8, 6.6), (0, 1.6)),  # the pass's side: goods by the right wing, a bench under the left one
+        box((15.8, 20.2), (4.0, 6.3), (1.6, 3.7)),
+        box((-26.0, -21.4), (3.9, 5.3), (0, 2.0)),
         box((8.2, 9.2), (1.0, 10.2), (0, 14.6)),  # the open leaves behind the gate
         box((-9.2, -8.2), (1.0, 10.2), (0, 14.6)),
         box((18.0, 28.4), (-4.1, -0.7), (0, 6.8)),  # the firewood under its lean-to
@@ -1006,12 +1009,16 @@ PIECES = {
         box((14.0, 17.8), (-5.4, -3.4), (2.2, 5.7)),
         box((-21.7, -15.9), (-3.7, -1.1), (0, 3.3)),  # barrels by the tower's foot
     ]},
-    # the covered wagon and two horses on their paved stand, the hitching rail (front -Y: the horses)
+    # the covered wagon and two horses on their paving, a hitching post at either side (front -Y: the horses)
     'woz': {'origin': (-19.0, -26.0, 0.0), 'yaw': 35.0, 'collide': [
         box((-4.15, 4.15), (-18.4, 5.9), (0, 1.2)),
+        ramp((-3.8, 3.8), (-21.3, -18.4), (-0.3, 1.2), -1.0),  # the wagon's way off at both ends (its sides are one step up: two
+        # stops have their wagoner right beside them)
+        ramp((-3.8, 3.8), (10.2, 5.9), (-0.3, 1.2), -1.0),
         box((-3.0, 3.0), (-6.0, 6.0), (1.2, 10.9)),
         box((-2.4, 2.4), (-14.8, -8.4), (1.2, 6.2)),
-        box((-4.1, 4.1), (-17.6, -16.8), (1.2, 5.4)),
+        cyl((-3.55, -15.2), 0.45, (1.2, 5.6)),  # the hitching posts
+        cyl((3.55, -15.2), 0.45, (1.2, 5.6)),
     ]},
     # the stable, open at its front (-Y): two stalls under a loft, the wagoner's room at -X
     'stajnia': {'origin': (-29.0, -9.0, 0.0), 'yaw': 45.0, 'collide': [
@@ -1040,8 +1047,8 @@ PIECES = {
     'ognisko': {'origin': (17.0, -20.0, 0.0), 'yaw': 0.0, 'collide': [
         cyl((0.0, 0.0), 2.7, (0, 1.3)),
         cyl((0.0, 0.0), 1.5, (1.3, 3.8)),
-        cyl((-8.1, -4.0), 1.0, (0, 1.9)),
-        cyl((-8.1, -4.0), 0.5, (1.9, 11.0)),
+        cyl((-5.4, -10.4), 1.0, (0, 1.9)),
+        cyl((-5.4, -10.4), 0.5, (1.9, 11.0)),
         box((-2.2, 2.2), (-5.1, -3.9), (0, 2.0)),
         rotated_box(-4.3, 1.7, 1.9, 0.6, (0, 2.0), 66),
         box((4.8, 10.4), (-4.6, 4.6), (0, 1.3)),  # the shelter's floor, table, stores, back and canvas
@@ -1157,6 +1164,60 @@ def build_outpost(name):
                        'mesh_max': mesh_max, 'pieces': out})
     print('MODEL', name, 'tris', tris, 'meshes', len(objs), 'lights', nlights, 'box', [round(v, 1) for v in lo],
           [round(v, 1) for v in hi])
+
+
+# What one land's outposts wear over the set (posterunek/krainy.py): pieces `<land>_<piece>`, each in the frame of the
+# set's piece and on its ground (Logic/WorldModels.expand). Only the things one could walk into collide; drifts, snow, nets,
+# moss and ferns do not.
+LANDS_SET = {
+    'art': 'posterunek/krainy.glb', 'source': 'swiat.posterunek v03 (krainy.py)',
+    'mats': dict(OUTPOST['mats'], snieg2='Snow', piasek='Sand', piasek2='Sand', glina='SmoothPlastic', glina2='SmoothPlastic', ochra='Fabric',
+                 turkus='Fabric', bialy='Fabric', futro2='Fabric', siec='Fabric', plawik='SmoothPlastic', plawik2='SmoothPlastic',
+                 wiklina='Wood', bluszcz='Grass', paproc='Grass'),
+    'rename': None,
+    'shadowless': [],
+    'collide': [],
+}
+LANDS_SOLID = {
+    'mroz_brama': [box((23.4, 28.9), (4.3, 6.9), (0, 3.4))],  # the sledge
+    'piach_brama': [box((23.5, 27.9), (3.9, 7.2), (0, 2.3))],  # the jars and the carpet
+    'piach_stajnia': [cyl((12.3, -4.7), 0.3, (0, 7.2)), cyl((12.3, 1.3), 0.3, (0, 7.2)), cyl((-8.9, -4.6), 0.8, (0, 2.3))],
+    'piach_tablica': [cyl((4.9, -0.6), 0.7, (0, 2.0))],
+    'piach_ognisko': [cyl((3.6, -5.6), 0.8, (0, 2.2)), cyl((4.9, -6.2), 0.6, (0, 1.7))],
+    'morze_brama': [box((23.6, 28.0), (4.3, 6.2), (0, 2.6)), cyl((22.6, 5.6), 1.0, (0, 1.6)), box((-15.1, -11.2), (-4.9, -3.7), (0, 5.8))],
+    'morze_stajnia': [cyl((-8.6, -4.9), 0.85, (0, 1.4))],
+    'morze_ognisko': [cyl((7.6, 6.3), 0.3, (0, 6.2)), cyl((7.6, 10.2), 0.3, (0, 6.2)), cyl((3.7, -5.4), 0.95, (0, 1.5))],
+    'las_brama': [cyl((25.9, 5.3), 1.4, (0, 3.6))],
+}
+
+
+def build_lands(name):
+    objs = split_set(load(LANDS_SET), 'kraina', lambda piece, c: piece)
+    colors, pieces = {}, {}
+    for ob in objs:
+        land, piece, key = ob.name.split('_', 3)[1:]
+        mat = LANDS_SET['mats'].get(key)
+        assert mat, '%s: no Roblox material for %s' % (name, key)
+        base = 'kraina_%s_%s_%s' % (land, piece, key)
+        colors[base] = tm.colour_of(ob)
+        ob.name = ob.data.name = '%s__%s' % (base, mat)
+        pieces.setdefault((land, piece), []).append(ob)
+    lo, hi = tm.bounds(objs)
+    tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs)
+    out = {}
+    for (land, piece), pobjs in sorted(pieces.items()):
+        pts = [to_local(piece, ob.matrix_world @ v.co) for ob in pobjs for v in ob.data.vertices]
+        lights = [light(to_local(piece, tuple(c)), 16, 1.2) for ob in pobjs if tm.base_name(ob.name).endswith('_ogien') for c in islands(ob)]
+        key = '%s_%s' % (land, piece)
+        out[key] = {'mesh': 'kraina_%s_' % key, 'origin': PIECES[piece]['origin'], 'yaw': PIECES[piece]['yaw'],
+                    'box': ([min(p[i] for p in pts) for i in range(3)], [max(p[i] for p in pts) for i in range(3)]),
+                    'collide': LANDS_SOLID.get(key, []), 'lights': lights}
+        print('PIECE', key, 'meshes', len(pobjs), 'lights', len(lights))
+    if GLB:
+        tm.export(objs, name, os.path.join(GLB, name + '.glb'))
+    write(name, LANDS_SET, {'box': (lo, hi), 'colors': colors, 'lights': [], 'tris': tris, 'collide': [],
+                            'mesh_max': None, 'pieces': out})
+    print('MODEL', name, 'tris', tris, 'meshes', len(objs))
 
 
 # ------------------------------------------------------------------------------------------------ the field watchtower
@@ -3591,6 +3652,8 @@ for _name, _spec in SPECS.items():
         build(_name, _spec)
 if not ONLY or 'world_outpost_set_01' in ONLY:
     build_outpost('world_outpost_set_01')
+if not ONLY or 'world_outpost_lands_01' in ONLY:
+    build_lands('world_outpost_lands_01')
 if not ONLY or 'world_field_tower_01' in ONLY:
     build_field_tower('world_field_tower_01')
 for _name, _spec in CAMPS.items():
@@ -6771,11 +6834,11 @@ PREPARED['world_ice_wolf_valley_01'] = {
     # field, the split glacier behind it (its floor walked to the crystals at the blind end), the snow ramp and the ice
     # bridge over the split, three dens under slate slabs, the leopard's perch, a trapper's lost cache with its lantern,
     # the old trail stones. The origin is the model's middle at the snow's level, the way in at -Y.
-    'art': 'dolina-wilkow/v02.glb', 'source': 'swiat.dolina-wilkow v02', 'prefix': 'wilki',
+    'art': 'dolina-wilkow/v03.glb', 'source': 'swiat.dolina-wilkow v03', 'prefix': 'wilki',
     'art_build': 'dolina-wilkow/build.py',
     'drop': ['world_ice_wolf_valley_01__ref'],
-    'mats': dict(PREPARED_MATS, udeptany='Snow', slad='Snow', lod_g='Ice', slup='Slate', znak='SmoothPlastic'),
-    'shadowless': ['wilki_lod_blask', 'wilki_ogien', 'wilki_slad', 'wilki_udeptany', 'wilki_lina'],
+    'mats': dict(PREPARED_MATS, udeptany='Snow', slad='Snow', slad2='Snow', rysa='Slate', rysa2='Slate', lod_g='Ice', slup='Slate', znak='SmoothPlastic'),
+    'shadowless': ['wilki_lod_blask', 'wilki_ogien', 'wilki_slad', 'wilki_slad2', 'wilki_rysa', 'wilki_rysa2', 'wilki_udeptany', 'wilki_lina'],
     'lights': [light((23.6, 24, 9), 30, 1.8, '#52ADFF', lamp=False), light((19.7, 46, 10), 30, 2.0, '#52ADFF', lamp=False),
                light((22, 9, 6), 16, 1.2, '#52ADFF', lamp=False), light((-33, -8, 40), 24, 0.9, '#73CCFF', lamp=False),
                light((-14, -14, 24), 24, 0.9, '#73CCFF', lamp=False), lamp((27.5, -39, 3.2), 16, 1.2, '#FF9947')],

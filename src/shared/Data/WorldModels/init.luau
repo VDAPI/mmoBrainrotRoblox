@@ -145,6 +145,7 @@ local GEO: { [string]: Geo } = {
 	world_burnt_ford_01 = require("@self/Models/world_burnt_ford_01") :: any,
 	world_ash_guardians_01 = require("@self/Models/world_ash_guardians_01") :: any,
 	world_outpost_set_01 = require("@self/Models/world_outpost_set_01") :: any,
+	world_outpost_lands_01 = require("@self/Models/world_outpost_lands_01") :: any,
 	world_witch_hut_01 = require("@self/Models/world_witch_hut_01") :: any,
 	world_whisper_circle_01 = require("@self/Models/world_whisper_circle_01") :: any,
 	world_ice_watch_01 = require("@self/Models/world_ice_watch_01") :: any,
@@ -182,6 +183,71 @@ local GEO: { [string]: Geo } = {
 -- north side behind the stable's corner, the stable's open front to the road, board, campfire and signpost on the
 -- south side, all off the road's floor (the way's 16 studs at Ashen). The wagoner stands at (-37, -42) beside the
 -- wagon, a ride lands at (-37, -28) (Data/Outposts).
+-- 2026-12-26 (v03): what the set wears in each land (Types.Look): its own colours, and from world_outpost_lands_01 (art
+-- posterunek/krainy.py) the pieces `<look>_<piece>`: snow and icicles, blown sand and pennants, nets and floats, moss and
+-- lanterns. The Meadows have the set as it is.
+local LANDS_MODEL = "world_outpost_lands_01"
+local LOOKS: { [string]: Types.Look } = {
+	mroz = {
+		model = LANDS_MODEL,
+		colors = { tynk = "#B9B5AA", kamien = "#848B94", kamien2 = "#98A0A8", kamien3 = "#6C747E", bruk = "#666E78" },
+	},
+	piach = {
+		model = LANDS_MODEL,
+		colors = {
+			dach = "#A9825A",
+			dach2 = "#8C6844",
+			sztandar = "#B4673C",
+			czerwien = "#A65A36",
+			plotno = "#E3D2A8",
+			plotno2 = "#C4AC7C",
+			tynk = "#D0AC7C",
+			okiennica = "#5F7F78",
+			kamien = "#A48C6C",
+			kamien2 = "#B79E7A",
+			kamien3 = "#8A7458",
+			k_dark = "#5E4E3C",
+			bruk = "#80705A",
+			drewno = "#80603F",
+			deski = "#A07C54",
+			belki = "#614630",
+			pal = "#94744F",
+			pal2 = "#7F623F",
+			stare = "#97806A",
+		},
+	},
+	morze = {
+		model = LANDS_MODEL,
+		colors = {
+			dach = "#5C7274",
+			dach2 = "#465A5E",
+			sztandar = "#285A74",
+			czerwien = "#2F6680",
+			okiennica = "#8E4A34",
+			tynk = "#D6D0BE",
+			deski = "#8C7E6A",
+			stare = "#8A8378",
+			pal = "#7C7060",
+			pal2 = "#6A6052",
+			drewno = "#6E5C48",
+		},
+	},
+	las = {
+		model = LANDS_MODEL,
+		colors = {
+			dach = "#4C5A4E",
+			dach2 = "#3A473E",
+			sztandar = "#6A2E3E",
+			tynk = "#A89F80",
+			kamien = "#767A70",
+			kamien2 = "#888A7C",
+			kamien3 = "#62675E",
+			okiennica = "#4A5A38",
+		},
+	},
+}
+local LOOK_OF: { [string]: string } = { frostpeak = "mroz", ashen = "piach", coast = "morze", duskwood = "las" }
+
 local OUTPOST_PIECES: { Types.SetPiece } = {
 	{ piece = "woz", at = { -27, -38 }, yaw = 0 },
 	{ piece = "stajnia", at = { -29, -16.5 }, yaw = 90 },
@@ -198,8 +264,17 @@ local function outpost(
 	x: number,
 	z: number,
 	rot: number,
+	sinks: { [string]: number },
 	pads: { Types.Pad }?
 ): Types.Placement
+	-- the wagon's paving just over the highest ground under its wheels and hoofs, the hearth and the shelter's floor over
+	-- the ground they stand on
+	local pieces: { Types.SetPiece } = {}
+	for i, item in OUTPOST_PIECES do
+		local copy = table.clone(item)
+		copy.sink = sinks[item.piece]
+		pieces[i] = copy
+	end
 	return {
 		id = id,
 		model = "world_outpost_set_01",
@@ -212,7 +287,8 @@ local function outpost(
 		pads = pads or {},
 		persistent = false,
 		gate = { width = 16, height = 14, approach = 30 },
-		pieces = OUTPOST_PIECES,
+		look = LOOK_OF[map],
+		pieces = pieces,
 	}
 end
 
@@ -224,7 +300,8 @@ local function wagonOnly(
 	outpostId: string,
 	x: number,
 	z: number,
-	rot: number
+	rot: number,
+	sink: number
 ): Types.Placement
 	return {
 		id = id,
@@ -235,7 +312,8 @@ local function wagonOnly(
 		outpost = outpostId,
 		at = { x = x, z = z },
 		rot = rot,
-		ground = { sink = 0.3 },
+		look = LOOK_OF[map],
+		ground = { sink = sink },
 		pads = {},
 		persistent = false,
 		gateless = true,
@@ -394,12 +472,34 @@ local PLACEMENTS: { Placement } = {
 		-800,
 		-2, -- road z 0, the city way's floor z -4
 		270,
-		{ { x = -29, y = -16.5, rIn = 9.5, rOut = 15, h = 0.2, material = "Grass" } } -- the stable on the hill's foot
+		{ woz = 0.36, ognisko = -0.24 },
+		{
+			{ x = -29, y = -16.5, rIn = 9.5, rOut = 15, h = 0.2, material = "Grass" }, -- the stable on the hill's foot
+			{ x = 21.5, y = 6.5, rIn = 7.5, rOut = 13.5, h = 0.5, material = "Grass" }, -- the goods before the right wing
+		}
 	),
-	outpost("outpost_duskwood", "duskwood", "duskwood_settlement", -744, 3.07, 266.19), -- road -790,0 -> -640,10
-	outpost("outpost_ashen", "ashen", "ashen_oasis", -728, 0, 270), -- Spalony Bród's floor out of the canyon
-	outpost("outpost_frostpeak", "frostpeak", "frostpeak_camp", -744, 2.97, 266.31), -- road -790,0 -> -480,20
-	outpost("outpost_coast", "coast", "coast_port", 0, 126, 180), -- the trakt above Port Mgieł, the plaza south
+	outpost(
+		"outpost_duskwood",
+		"duskwood",
+		"duskwood_settlement",
+		-744,
+		3.07,
+		266.19,
+		{ woz = -0.1, ognisko = 0.42 },
+		{ { x = 21.5, y = 6.5, rIn = 7.5, rOut = 13.5, h = 0.5, material = "Grass" } }
+	), -- road -790,0 -> -640,10
+	outpost("outpost_ashen", "ashen", "ashen_oasis", -728, 0, 270, { woz = 0.31, ognisko = 0.45 }), -- Spalony Bród's floor out of the canyon
+	outpost("outpost_frostpeak", "frostpeak", "frostpeak_camp", -744, 2.97, 266.31, { woz = 0.56, ognisko = 0.58 }), -- road -790,0 -> -480,20
+	outpost(
+		"outpost_coast",
+		"coast",
+		"coast_port",
+		0,
+		126,
+		180,
+		{ woz = 0.08, ognisko = -0.31 },
+		{ { x = 21.5, y = 6.5, rIn = 7.5, rOut = 13.5, h = 0.5, material = "Grass" } }
+	), -- the trakt above Port Mgieł, the plaza south
 	{
 		-- 2026-12-22: the Fisher's Haven has its own roofed stop, signpost and notice board (fisher_haven below): of the
 		-- set only the wagon, beside the end of the haven's road, turned along it
@@ -410,7 +510,7 @@ local PLACEMENTS: { Placement } = {
 		outpost = "fisher_haven",
 		at = { x = -534.4, z = 367.8 },
 		rot = 330.1,
-		ground = { sink = 0.3 },
+		ground = { sink = 0.09 },
 		pads = {},
 		persistent = false,
 		gateless = true,
@@ -427,17 +527,17 @@ local PLACEMENTS: { Placement } = {
 		outpost = "mill_village",
 		at = { x = -2119, z = 1154.3 },
 		rot = 290,
-		ground = { sink = 0.3 },
+		ground = { sink = 0.14 },
 		pads = {},
 		persistent = false,
 		gateless = true,
 		pieces = { { piece = "woz", at = { 0, 0 }, yaw = 0 } },
 	},
 	-- 2026-12-25: the four settlements of the larger regions' lands: only the wagon, on the ground kept for it
-	wagonOnly("outpost_canyon", "meadows", "banditlands", "canyon_hamlet", 511, 1516, 18),
-	wagonOnly("outpost_lumber", "duskwood", "oldwood", "lumber_hamlet", -1264, 31, 265.5),
-	wagonOnly("outpost_ember", "ashen", "emberlands", "ember_caravanserai", 1222, 74, 108.8),
-	wagonOnly("outpost_hunters", "frostpeak", "rimewilds", "hunters_camp", -1280, 49, 271.2),
+	wagonOnly("outpost_canyon", "meadows", "banditlands", "canyon_hamlet", 511, 1516, 18, 1.09),
+	wagonOnly("outpost_lumber", "duskwood", "oldwood", "lumber_hamlet", -1264, 31, 265.5, 1.07),
+	wagonOnly("outpost_ember", "ashen", "emberlands", "ember_caravanserai", 1222, 74, 108.8, 1.1),
+	wagonOnly("outpost_hunters", "frostpeak", "rimewilds", "hunters_camp", -1280, 49, 271.2, 1.07),
 	{
 		id = "witch_hut",
 		-- 2026-12-24 (owner: every place the seat of its monsters): enlarged and moved south to the marsh's shore, a mud
@@ -2617,4 +2717,5 @@ end
 return table.freeze({
 	placements = PLACEMENTS,
 	geo = GEO,
+	looks = LOOKS,
 })
