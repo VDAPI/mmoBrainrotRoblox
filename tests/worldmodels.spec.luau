@@ -285,9 +285,9 @@ describe("World models: placements", function()
 		-- graveyard, the desert tombs, the lava forge; R12: the giants' statues, the burnt ruins, the misty crossroads;
 		-- R13: the old quarry, the cave cliff, the meadow farm, the merchants' waystation; the wagons of the Fisher's
 		-- Haven and the Mill Village; 2026-12-25: and of the four settlements on the larger regions' lands
-		-- 2026-12-24: and the dressing of twenty of them, one placement a place (63 pieces; 2026-12-25: the farm, the Heart Tree, the
-		-- ruins, the lighthouse, the forge, the hollow, the goblin camp and the wreck have their own)
-		expect(#WorldModelsData.placements).toBe(47 + 4 + 20 + prepared())
+		-- 2026-12-24: and the dressing of nineteen of them, one placement a place (60 pieces; 2026-12-25: the farm, the Heart Tree, the
+		-- ruins, the lighthouse, the forge, the hollow, the goblin camp and the wreck have their own; 2026-12-26: the bat cliffs too)
+		expect(#WorldModelsData.placements).toBe(47 + 4 + 19 + prepared())
 		expect(#everything - #active).toBe(63)
 		expect(#active).toBe(10 + 5 * 6 + 11 + 10 + 8 + 5 + 4 + 1 + 2 + 4 + 4 + 3 + 4 + 2 + 4 + prepared())
 		-- 2026-12-23: every model waiting for its rating is in the fixture, its file not among those to import

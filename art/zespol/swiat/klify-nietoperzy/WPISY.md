@@ -1,3 +1,27 @@
+# Klify Nietoperzy v02 (2026-12-26): co się zmieniło
+
+Ta sama nazwa (`world_bat_cliffs_01`), miejsce, obrót i skala (1,1). **29 088 trójkątów** (było 29 032), obrys 142 × 133, wys. 73.
+- **Skała** to jedna bryła z pola odległości (`../rzezba.py`), pocięta pochylonymi warstwami różnej grubości (twarde wystają,
+  miękkie są podjedzone) i pionowymi spękaniami: prawdziwe półki, nawisy i szczeliny. Zostały łuk, okno i układ wież.
+- **Wielkie Gniazdo** z tyłu, pod oknem: jaskinia 24 × 21, ok. 25 w głąb, wchodzi się do niej. 31 nietoperzy w gromadach pod stropem (43 z łukiem
+  i nawisem), słabe oczy, guano na dnie. Niebieskie dziuple zniknęły; w kilku szczelinach zostały same oczy.
+- **Miejsce Elity** przed Gniazdem: ciemniejsza, poplamiona ziemia, dwa kamienne kły, złamane stalagmity, tarcza, włócznia i hełm łowców.
+- **Półka wiedźmy** na zachodzie (6,4 nad ziemią, pięć stopni, latarnia z jej znakiem na dole): zadaszenie ze skór, kocioł, zioła, słoje, posłanie.
+- **Dno**: wydeptana ścieżka od łuku do Gniazda z odnogami do krętej półki i do stopni wiedźmy, kałuże, skarpy pod ścianami, spadłe
+  stalaktyty. Wszystko, o co można się potknąć, leży poza kołami `CIRCLES` w `build.py`; `check()` to sprawdza.
+- Kręta półka i punkt widokowy bez zmian wymiarów.
+- **Gra**: ziemię niesie teren (`relief` z `klify_niecka`), `pads` są puste; kolizje czyta `klify_collision` ze skały i ze stałych `build.py`.
+  Zestaw ozdób (`Dressing.luau`) zdjęty, bo model ma własne.
+- **Pułapka**: grupa wierzchołków przy `DECIMATE` z wagą 0 blokuje wierzchołek; reszta skały robi się wtedy płaska. Stąd najmniejsza waga 0,05.
+
+| | v01 | v02 |
+| --- | --- | --- |
+| plac / elita (zmierzone, studia świata) | 25,6 / 18,9 | 26,9 / 20,2 |
+| największe koło | 30,1 | 30,9 |
+| wejście / plac do elity | 28 / 35 | 36 / 40 |
+
+Dalej: opis v01 (historia; współrzędne na mapie sprzed przeniesienia do Starego Boru).
+
 # Wpisy do plików wspólnych: swiat.klify-nietoperzy v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu duża

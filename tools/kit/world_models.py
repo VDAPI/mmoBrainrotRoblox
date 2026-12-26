@@ -6014,7 +6014,7 @@ def klify_collision(objs, spec):
     ns = art_namespace('klify-nietoperzy/build.py')
     legs, perch, pz = ns['LEGS'], ns['PERCH'], ns['PERCH_Z']
     walk = path_height([(3.5, leg) for leg in legs])
-    flats = [((33.4, 49.8), (19.0, 30.0), 9.0), ((41.0, 57.0), (-31.0, -21.6), 18.0), ((36.6, 57.6), (20.6, 35.6), 27.0)]
+    flats = [((33.4, 49.8), (19.0, 30.0), 9.0), ((41.0, 57.0), (-31.0, -21.6), 18.0), ((36.6, 56.4), (20.6, 35.6), 27.0)]
     shelf = [((-44.5, -30.0), (-4.5, 8.0), pz), ((-44.5, -34.0), (-8.0, 11.5), pz), ((-34.0, -31.5), (-6.5, 9.5), pz)]
 
     def walked(x, y):
@@ -6032,6 +6032,8 @@ def klify_collision(objs, spec):
     (x0, x1), (y0, y1), z = flats[2]
     out.append(box((x0, x1), (y0, y1), (21.6, z)))
     out.append(box((50.0, x1), (y0, y1), (-1.0, 21.6)))
+    out.append(box((56.8, 59.6), (20.0, 35.6), (-1.0, 27.5)))
+    out.append(box((59.0, 64.5), (20.5, 27.0), (-1.0, 25.5)))  # a slot behind the lookout, too deep to jump out of (tools/world_audit)
     for (cx, cy), (hx, hy), rot, top in ns['STAIR']:
         out.append(rotated_box(cx, cy, hx, hy, (-1.0, top), round(math.degrees(rot), 1)))
     out += [cyl((-33.4, -3.6), 1.4, (pz, pz + 2.8)), cyl((-36.8, -2.6), 0.9, (pz, pz + 1.4)), cyl((-31.8, 1.6), 0.4, (pz, pz + 7.0)),
