@@ -1,58 +1,78 @@
-# Stroje z nagród na ciele B i K (14 sztuk)
+# Stroje z nagród na ciele B i K (14 sztuk, wersja 2)
 
-**Zasada.** Strój z nagrody to gotowe warstwy jednego stroju płatnego (źródło) bez kilku części, z własną mapą koloru
-1024 i jedną nową sztywną ozdobą. Zero nowych warstw, więc klatki, kształt kobiety i chód są takie jak w źródle.
-**Dane.** `Data/RewardOutfits` (nowa tabela, krewna `StarterOutfits`):
-`{ id, cosmetic, base, off = { "helm", "peleryna" }, cloth = "#7D736C", ornament = { kit = "kb_<id>", part = "UpperTorso" } }`.
-`OutfitsB` robi z tego wpis przez to samo `cutOf` co stroje startowe; nazwy w `off` to części źródła małymi literami.
-**Nowe pliki do importu: 1 na strój, 14 razem, 0 dla kobiety.** `kb_<id>.fbx`: sama ozdoba (do 600 trójkątów, znaczniki
-`__ref/__up/__fwd`) ubrana w nową mapę 1024. Z tej mapy powstaje też `dye_<id>` dla warstw źródła.
-Normalne, metal i chropowatość bierzemy z kompletu źródła. Kobieta nosi `lbk_*/kbk_*` źródła, a ozdobę mężczyzny
-ustawia `AvatarBuild` od środka części ciała i skaluje jak inne sztywne części.
-**Mapa.** Alfa mapy = główne sukno (`cloth` albo farba gracza), reszta ma kolor na stałe. Kolory ozdoby leżą w miejscu
-zdjętych warstw, dlatego strój ma jeden atlas.
-**Kod w kroku 2.** `cutOf`: odsiać też `rigid` i `swing`, skasować `glow/glows` źródła (świeciłaby zdjęta latarnia),
-nadpisać `hood/hair`. `AvatarBuild`: ozdoba zawsze z `OutfitsB.parts` (komplet męski), także przy `womanKit`.
-`BodyB.ready`: czeka na `kb_<id>` i `dye_<id>`, inaczej gracz zobaczy strój płatny w jego kolorach. `BodyB.dye`: omija
-ozdobę; ozdoba ma SurfaceAppearance tylko z mapą koloru, TintMask, Color biały. `tools/studio/import_dyes.luau`: wzór nazwy
-ma przyjąć cyfry (`s1_`, `s2_`), źródło brać z tabeli (dziś zna tylko `baza_*`), mapę z `kb_<id>`.
-**Odrzucone.** Warstwa pożyczona z innego stroju: klatki pasują, ale trzeba nowych UV i dwóch plików więcej (on i ona).
-**Narzędzia.** `tools/postac/nagrody.py` (`maps`, `sheet`, `pair`, `board`), opis strojów `tools/postac/nagrody_stroje.py`.
-Mapy, arkusze i JSON: `/mnt/project-files/zespol/postac/K03/` (nie w repo).
+**Zasada.** Strój z nagrody to gotowe warstwy jednego stroju płatnego (źródło) bez kilku części, z własną mapą koloru 1024 i
+jedną nową sztywną ozdobą. Zero nowych warstw, więc klatki, kształt kobiety i chód są takie jak w źródle. Kobieta: 0 plików
+więcej (nosi `lbk_*`/`kbk_*` źródła, ozdobę mężczyzny ustawia i skaluje `AvatarBuild`).
+
+## Pliki do gry
+
+`/mnt/project-files/zespol/postac/K03/pliki/<look>/` (nie w repo). **Import: tylko 14 plików `kb_<look>.fbx`**, tekstury są w środku.
+
+| Plik | Co to |
+|---|---|
+| `kb_<look>.fbx` | ozdoba `lb_<look>_ozdoba__UpperTorso` w przestrzeni ciała B i znaczniki `kb_<look>__ref/__up/__fwd` (eksporter `roblox_b.py`); materiał niesie mapy niżej; plik wczytany z powrotem i zmierzony |
+| `<look>_color.png` | mapa koloru 1024 całego stroju i ozdoby; **alfa = główne sukno** (maska farby i `cloth`) |
+| `<look>_maska.png` | ta sama maska osobno, do podglądu (nie importować) |
+| `<look>_normal.png` | tylko 7 strojów: `cleric_ashen`, `hunter_ashen`, `warrior_duskwood`, `mage_duskwood`, `s2_alpha`, `s2_tracker`, `wayfarer`; bez wypukłości starego znaku źródła |
+| `<look>_ozdoba_metal.png`, `_ozdoba_rough.png` | metal i chropowatość samej ozdoby, 256 (te same UV) |
+| `<look>.json` | `id`, `look`, `base`, `off` (małe litery, jak części w `OutfitsB`), `cloth`, `ornament` (kit, piece, part, offset od środka części i rozmiar w osiach Robloksa, trójkąty), `own_normal`, `source_hair` |
+
+**Nazwy.** `tools/studio/import_dyes.luau` przyjmuje w nazwach tylko małe litery i `_`, a id kosmetyków mają cyfry (`s1_`, `s2_`),
+dlatego pliki mają własną nazwę `look` (`nag_szron`). Id kosmetyków zostają bez zmian.
+
+## Co musi zrobić kod
+
+1. **Dane.** `Data/RewardOutfits` (krewna `StarterOutfits`): `{ cosmetic, look, base, off, cloth, ornament = { kit, piece, part } }`
+   z plików JSON. `OutfitsB` robi wpis przez `cutOf`; `cutOf` ma też: odsiać `rigid` i `swing`
+   zdjętych części (zostają tylko `lb_pielgrzym_ogon__HoodTail` i `lb_wilcza_skora_ogon__Tail`), skasować `glow`/`glows`
+   (`kaplan_switu`, `zakon_lampy`, `mag_szronu`: wszystkie świecą na zdjętych częściach) i dać `hood = nil`, `hair = "all"`
+   (`zelazny_lord`, `wydmowy_biegacz`, `wedrowiec` chowają włosy pod nakryciem, którego tu nie ma).
+2. **Wygląd warstw** (`dye_<look>`): `ColorMap` z `kb_<look>`, `NormalMap` z `kb_<look>`, gdy je ma, inaczej ze źródła,
+   `MetalnessMap`/`RoughnessMap` **zawsze ze źródła** (te z `kb_<look>` są tylko dla ozdoby), `AlphaMode` TintMask,
+   `Color` = `cloth` przez `Logic/OutfitDye.tint` albo farba gracza. `import_dyes.luau` zna dziś tylko źródła
+   `baza_*` i karty `dye_*`: ma brać źródło z tabeli, a mapę z `kb_<look>`.
+3. **Ozdoba.** Swoja SurfaceAppearance z importu, TintMask, `Color` biały; `BodyB.dye` ją omija. `AvatarBuild` bierze ją z
+   `OutfitsB.parts` (komplet męski), także przy `womanKit`.
+4. **`BodyB.ready`** czeka na `kb_<look>` i `dye_<look>`, inaczej gracz zobaczy strój płatny w jego kolorach.
 
 ## Tabela
 
-Części dodane z innych strojów: żadne. Każdy strój ma inne źródło. Trójkąty: ozdoba / cały strój (limit 600 / 12 000).
+Trójkąty: ozdoba / cały strój (limit 600 / 12 000). Każdy strój ma inne źródło.
 
-| Strój | Źródło (warstwy) | Zdjęte | Dodane | Kolory | Motyw z tyłu | Nowa ozdoba | Czym różni się od źródła | Trójkąty |
-|---|---|---|---|---|---|---|---|---|
-| `warrior_ashen` Zahartowany w Popiele | `zelazny_lord` | Helm, Peleryna | ozdoba | odpuszczone brązowe żelazo, szary fartuch, miedź | żar w pęknięciach blachy, młot kowalski, nadpalony brzeg | wachlarz 5 ostrzy z żużla z żarem na końcach | bez rogów i czerwonej peleryny, odkryte plecy | 104 / 8882 |
-| `mage_ashen` Popielny Arcymag | `czarnoksieznik` | Ciernie, Piora | ozdoba | węgiel i ciemny brąz, czerwona miedź | wulkan z dymem, lawa u dołu | odłamki obsydianu na barkach | bez piór, kości i fioletu | 150 / 8278 |
-| `cleric_ashen` Popielny Kapłan | `kaplan_switu` | Aureola | ozdoba | szary popiół, rdzawa stuła, miedź | płomień w pierścieniu, żarzący się brzeg | jarzmo z 7 świecami (4 palą się) | bez tarczy słońca, ciemne plecy | 550 / 10812 |
-| `hunter_ashen` Łowca Salamander | `lowca_nocy` | Kusza, Chusta | ozdoba | rdzawy kaftan, brązowa skóra, czarna pelerynka | czarna pelerynka w plamy żaru | salamandra przez lewy bark, ogon na plecach | odsłonięta twarz, bez kuszy | 426 / 10036 |
-| `warrior_duskwood` Strażnik Boru | `zakon_lampy` | Drzewce, Latarnia | ozdoba | mech, kora, zielona stal | jasne drzewo z korzeniami, mech na barkach | omszała gałąź dębu z prawego naramiennika | bez latarni na drzewcu | 130 / 10856 |
-| `mage_duskwood` Wiedźmi Strój Boru | `mag_szronu` | Krysztaly | ozdoba | ciemna zieleń, porosty, bursztyn | trzy księżyce, drzewa na brzegu | dwa krzywe konary z grzybami | bez lodu, inny obrys barków | 390 / 10820 |
-| `cleric_duskwood` Opiekun Kapliczek | `pielgrzym` | Kij | ozdoba | habit w kolorze mchu, brązowy kaptur | sama kapliczka i mech | drewniana kapliczka ze świecą | bez kija, kapliczka na plecach | 111 / 10489 |
-| `hunter_duskwood` Leśny Strzelec | `wydmowy_biegacz` | Zawoj, Luk, Szarfy | ozdoba | zielony kaftan, ciemna skóra | głowa jelenia (w połowie zasłonięta) | kołnierz z liści dębu i żołędzi | bez zawoju, łuku i szarf | 332 / 7968 |
-| `s1_frostwarden` Strażnik Szronu | `pan_choragwi` | Choragiew | ozdoba | lodowa stal, granat | szron pnący się po pelerynie | sześcioramienny płatek śniegu, sople | bez chorągwi | 450 / 10738 |
-| `s2_alpha` Strój Alfy | `wladca_nocy` | Kolnierz | ozdoba | czerń, granat, srebro | wilk wyjący do księżyca | wałek futra z kłami | futro zamiast wysokiego kołnierza | 492 / 9273 |
-| `s2_tracker` Płaszcz Tropiciela | `wedrowiec` | Bagaz, Kapelusz | ozdoba | łupkowy fiolet, liliowe obszycia | trop wilczych łap przez cały płaszcz | róg myśliwski ze srebrem i wilczym ogonem | bez kapelusza i bagażu | 248 / 8714 |
-| `s2_wolfnight` Peleryna Wilczej Nocy | `wilcza_skora` | Leb, Kolczan | ozdoba | granatowe futro, srebrne końce | rozgwieżdżone futro w świetle księżyca | srebrny półksiężyc z gwiazdami | bez wilczego łba i kołczanu | 180 / 8600 |
-| `vip_herald` Strój Herolda | `szlachcic` | Kolnierz | ozdoba | królewski granat i złoto | złota korona | trąba z kremowo-granatowym proporcem | bez kryzy, trąba na plecach | 217 / 10151 |
-| `wayfarer` Płaszcz Wędrowca | `uczen_akademii` | Pioro, Torba | ozdoba | spłowiałe płótno, ceglana pelerynka, kurz | przyszyte łaty | zwinięty koc w paski i kociołek | bez przyborów ucznia, podróżny bagaż | 382 / 8630 |
+| Strój | `look` | Źródło | Zdjęte | `cloth` | Kolory | Znak z tyłu | Ozdoba | Normalna | Trójkąty |
+|---|---|---|---|---|---|---|---|---|---|
+| `outfit_warrior_ashen`<br>Zahartowany w Popiele | `nag_popiol_wojownik` | `zelazny_lord` | helm, peleryna | `#7E736C` | odpuszczone brązowe żelazo, szary fartuch | wachlarz 5 ostrzy z żużla przy plecach, żar w pęknięciach blachy | wachlarz ostrzy | źródła | 104 / 8882 |
+| `outfit_mage_ashen`<br>Popielny Arcymag | `nag_popiol_mag` | `czarnoksieznik` | ciernie, piora | `#443936` | węgiel, ciemny brąz, czerwona miedź | wielka bryła obsydianu nad lewym barkiem, wulkan na pelerynie, żar w pęknięciach na piersi | bryła obsydianu | źródła | 80 / 8208 |
+| `outfit_cleric_ashen`<br>Popielny Kapłan | `nag_popiol_kaplan` | `kaplan_switu` | aureola | `#837C77` | szary popiół, rdzawa stuła, miedź | płomień w pierścieniu, 7 świec za karkiem (4 palą się), płomień w medalionie na piersi | jarzmo ze świecami i medalion | własna | 580 / 10842 |
+| `outfit_hunter_ashen`<br>Łowca Salamander | `nag_popiol_lowca` | `lowca_nocy` | kusza, chusta | `#7A361C` | rdzawy kaftan, brązowa skóra, czarna pelerynka | salamandra przez lewy bark, łeb na piersi, ogon na lewej połowie pleców | salamandra | własna | 464 / 10074 |
+| `outfit_warrior_duskwood`<br>Strażnik Boru | `nag_bor_wojownik` | `zakon_lampy` | drzewce, latarnia | `#2C5342` | głęboka zieleń sosny, stal, kora | jasne drzewo od pasa po kaptur, gałąź dębu nad prawym barkiem | omszała gałąź | własna | 130 / 10856 |
+| `outfit_mage_duskwood`<br>Wiedźmi Strój Boru | `nag_bor_mag` | `mag_szronu` | krysztaly | `#253F21` | ciemna zieleń, porosty, bursztyn | trzy duże księżyce, dwa konary rozchylone na boki | dwa konary z grzybami | własna | 390 / 10820 |
+| `outfit_cleric_duskwood`<br>Opiekun Kapliczek | `nag_bor_kaplan` | `pielgrzym` | kij, torba | `#787E61` | szary mech, brązowy kaptur | kapliczka z palącą się świecą | kapliczka | źródła | 111 / 10193 |
+| `outfit_hunter_duskwood`<br>Leśny Strzelec | `nag_bor_lowca` | `wydmowy_biegacz` | zawoj, luk, szarfy | `#8C753F` | oliwkowy brąz, ciemna skóra | krótka peleryna z wielkich liści dębu: złota przy szyi, zielona u dołu | peleryna z liści i żołędzie | źródła | 502 / 8138 |
+| `outfit_s1_frostwarden`<br>Strażnik Szronu | `nag_szron` | `pan_choragwi` | choragiew | `#3E5586` | lodowa stal, granat | płatek śniegu, szron u dołu peleryny, sople tylko na lewym barku | płatek i sople | źródła | 414 / 10702 |
+| `outfit_s2_alpha`<br>Strój Alfy | `nag_alfa` | `wladca_nocy` | kolnierz | `#2A2A45` | czerń, granat, srebro | głowa wilka z profilu na księżycu, jasne grube futro z 6 kłami | wał futra z kłami | własna | 592 / 9373 |
+| `outfit_s2_tracker`<br>Płaszcz Tropiciela | `nag_tropiciel` | `wedrowiec` | bagaz, kapelusz | `#595770` | łupkowy fiolet, lila | jedna wielka łapa z pazurami, nad nią ciemny róg w srebrnych okuciach | róg myśliwski | własna | 388 / 8854 |
+| `outfit_s2_wolfnight`<br>Peleryna Wilczej Nocy | `nag_wilcza_noc` | `wilcza_skora` | leb, kolczan | `#3C3D66` | granatowe futro, srebrne końce | pionowy srebrny sierp przy futrze i trzy gwiazdy | sierp i gwiazdy | źródła | 184 / 8604 |
+| `outfit_vip_herald`<br>Strój Herolda | `nag_herold` | `szlachcic` | kolnierz | `#254085` | królewski granat, kość słoniowa, złoto tylko w obszyciach | czerwony proporzec ze złotą koroną na długiej trąbie | trąba z proporcem | źródła | 217 / 10151 |
+| `outfit_wayfarer`<br>Płaszcz Wędrowca | `nag_wedrowiec` | `uczen_akademii` | pioro, torba | `#7C6849` | spłowiałe płótno, ceglana pelerynka | gruby koc w paski i miedziany kociołek, łaty | koc i kociołek | własna | 400 / 8648 |
+
+**Broń na plecach.** W grze na plecach nosi się tylko kołczan. Pole ozdoby w kołczanie: `hunter_ashen` 0,12 (peleryna źródła 2,65),
+`hunter_duskwood` 1,40 (zdjęty łuk źródła 1,36). Pozostałe ozdoby nie spotykają broni, bo te klasy nie mają kołczanu; stroje bez
+klasy (`wayfarer`, `vip_herald`, `s1_`, `s2_`) na łowcy z kołczanem przetną go tak jak plecak albo peleryna źródła.
 
 ## Słabe miejsca
 
-- **`hunter_duskwood`: najsłabszy.** Pas i liście zasłaniają jelenia, z kamery gracza brak mocnego znaku.
-- **`s2_tracker`**: obrys najbliższy Wędrowcowi, róg ma słaby kontrast; w normalnych źródła może zostać stary wzór pleców.
-- **`wayfarer`**: skromny znak z tyłu, w normalnych zostaje pieczęć Akademii.
-- **`s2_alpha`**: futro z daleka czyta się jako ciemny pas, fałdy tną wilka.
-- **`vip_herald`**: proporzec zasłania część korony.
-- `mage_ashen`: nazwa „Popielny Arcymag” powtarza nazwę stroju płatnego `popielny_arcymag`; odłamki przypominają ciernie źródła.
-- `cleric_ashen`: promienie starego słońca zostają w normalnych. `hunter_ashen`: w biegu ramię przebija pelerynkę.
-- Broń na plecach może wejść w ozdobę: wachlarz, płatek, kapliczka, trąba. Do obejrzenia w kroku 2.
+- **`s2_alpha`**: z kamery gracza (1x) księżyc czyta się od razu, wilk dopiero z bliska; but w biegu przechodzi przez pelerynę pod nim.
+- **`mage_ashen`**: w biegu z daleka ciemna plama, czyta się głównie bryła na barku; wulkan jest mały.
+- **`s2_tracker`**: obrys dalej bliski Wędrowcowi; w biegu fałda zasłania połowę łapy, róg częściowo pod szalikiem.
+- `warrior_ashen`: wachlarz stoi pionowo za karkiem, z boku nad blachą zostaje wąska szpara.
+- `s1_frostwarden`: celowo prosty.
+- `mage_ashen`: nazwa „Popielny Arcymag” powtarza nazwę stroju płatnego `popielny_arcymag`.
+- W biegu but przechodzi przez długie peleryny na podglądach, tak samo jak w źródle (w grze rusza nimi ClothSway).
+- W Studio nic jeszcze nie było sprawdzane.
 
-## Krok 2 (nie zrobiony)
+## Narzędzia
 
-Kod z góry strony, `Data/RewardOutfits`, spakowanie 14 plików `kb_<id>.fbx`, import, poprawki słabych strojów, arkusze pozostałych
-dziesięciu w biegu i z kamery gracza. W Studio nic jeszcze nie było sprawdzane.
+`tools/postac/nagrody.py`: `maps` (mapy), `draft` (szkic), `sheet`, `pair`, `pairs` (arkusze), `pack` (pliki do gry); opis strojów
+`tools/postac/nagrody_stroje.py`. Arkusze: `K03/outfit_<id>_arkusz.png`, `K03/obok_zrodla_1.png`, `K03/obok_zrodla_2.png`.
+**Odrzucone.** Warstwa pożyczona z innego stroju: klatki pasują, ale trzeba nowych UV i dwóch plików więcej (on i ona).

@@ -291,8 +291,8 @@ def candles(worn):
             f = z + 0.05 + tall
             o.tube([(x, y, f), (x, y, f + 0.075), (x + 0.02, y, f + 0.24)], [0.018, 0.055, 0], 5, "plomien", caps=False)
     # the old sun on the breast is under a round copper with a flame on it
-    c = np.array(worn.front(0, 1.10, 0.10))
-    ring = [[c + (math.cos(q) * r, y, math.sin(q) * r) for q in np.arange(10) * math.pi / 5] for r, y in ((0.215, 0.05), (0.20, -0.03), (0.165, -0.01))]
+    c = np.array(worn.front(0, 1.10, 0.02))
+    ring = [[c + (math.cos(q) * r, y, math.sin(q) * r) for q in np.arange(10) * math.pi / 5] for r, y in ((0.215, 0.09), (0.20, -0.03), (0.165, -0.01))]
     for i in range(2):
         for k in range(10):
             j = (k + 1) % 10
@@ -567,7 +567,7 @@ def shrine(worn):
     o.sharp = 20
     z0, z1, zt, w = -0.10, 0.56, 0.90, 0.35
     y0 = max((worn.back(x, z) or (0, 0.5, 0))[1] for x in np.linspace(-0.27, 0.27, 9) for z in np.linspace(0.02, 0.52, 9)) - 0.045
-    y1 = y0 + 0.30
+    y1, yb = y0 + 0.22, y0 - 0.17  # its walls run back to the cloth past the girdle: no gap from the side
 
     def quad(a, b, c, d, tile, uv=((0, 0), (1, 0), (1, 1), (0, 1))):
         o.face([a, b, c, d], tile, uv)
@@ -579,10 +579,10 @@ def shrine(worn):
                      ("t", [p(x1, ya, zb), p(x1, yb, zb), p(x0, yb, zb), p(x0, ya, zb)]), ("d", [p(x0, ya, za), p(x0, yb, za), p(x1, yb, za), p(x1, ya, za)])):
             if k in faces:
                 o.face(f, tile, [(0, 0), (1, 0), (1, 1), (0, 1)])
-    block(-w - 0.05, w + 0.05, y0, y1 + 0.05, z0 - 0.08, z0, "deska")
+    block(-w - 0.05, w + 0.05, yb, y1 + 0.05, z0 - 0.08, z0, "deska")
     block(-w, w, y0, y0 + 0.05, z0, z1, "deska")
     for s in (1, -1):
-        block(min(s * w, s * (w - 0.07)), max(s * w, s * (w - 0.07)), y0 + 0.05, y1, z0, z1, "deska")
+        block(min(s * w, s * (w - 0.07)), max(s * w, s * (w - 0.07)), yb, y1, z0, z1, "deska")
     o.face([(w - 0.07, y0 + 0.055, z0), (-w + 0.07, y0 + 0.055, z0), (-w + 0.07, y0 + 0.055, z1), (w - 0.07, y0 + 0.055, z1)], "wnetrze", [(0, 0), (1, 0), (1, 1), (0, 1)])
     # the gable and the two slopes of the roof
     for y, k in ((y1 - 0.01, 1), (y0, -1)):
@@ -590,8 +590,8 @@ def shrine(worn):
         o.face(f if k > 0 else f[::-1], "deska", [(0, 0), (1, 0), (0.5, 1)])
     for s in (1, -1):
         e, r, t = np.array([s * (w + 0.13), 0, z1 - 0.10]), np.array([0, 0, zt + 0.05]), np.array([s * 0.03, 0, 0.065])
-        ya, yb = np.array([0, y0 - 0.0, 0]), np.array([0, y1 + 0.10, 0])
-        out = [e + ya, e + yb, r + yb, r + ya]
+        near, far = np.array([0, yb, 0]), np.array([0, y1 + 0.08, 0])
+        out = [e + near, e + far, r + far, r + near]
         up = [q + t for q in out]
         for f, uv in ((up, ((0, 0), (1, 0), (1, 1), (0, 1))), (out[::-1], ((0, 0), (1, 0), (1, 0.3), (0, 0.3))),
                       ([out[1], up[1], up[2], out[2]][::1], ((0, 0), (0, 0.2), (1, 0.2), (1, 0))), ([out[0], up[0], up[1], out[1]], ((0, 0), (0, 0.2), (1, 0.2), (1, 0)))):
@@ -601,8 +601,8 @@ def shrine(worn):
             if n @ c < 0:
                 f, uv = f[::-1], uv[::-1]
             o.face(f, "dach", uv)
-    o.tube([(0, y0 + 0.20, z0), (0, y0 + 0.20, z0 + 0.24)], [0.07, 0.06], 6, "wosk")
-    o.tube([(0, y0 + 0.20, z0 + 0.24), (0, y0 + 0.20, z0 + 0.31), (0, y0 + 0.20, z0 + 0.44)], [0.015, 0.05, 0], 5, "plomien", caps=False)
+    o.tube([(0, y0 + 0.14, z0), (0, y0 + 0.14, z0 + 0.24)], [0.07, 0.06], 6, "wosk")
+    o.tube([(0, y0 + 0.14, z0 + 0.24), (0, y0 + 0.14, z0 + 0.31), (0, y0 + 0.14, z0 + 0.44)], [0.015, 0.05, 0], 5, "plomien", caps=False)
     for x, z in ((0.17, 0.03), (-0.17, 0.03)):
         o.leaf((x, y1 - 0.02, z), (x * 1.5, y1 + 0.02, z + 0.22), (1, 0, 0.3), 0.07, "lisc", 0.03, (0, 1, 0))
 
@@ -765,13 +765,14 @@ def wolf_head(d, w, h):
     d.ellipse(((0.5 - r) * w, 0.5 * h - r * w, (0.5 + r) * w, 0.5 * h + r * w), fill="#E4E4F0")
     for x, y, q in ((0.24, 0.27, 0.055), (0.36, 0.17, 0.035), (0.17, 0.72, 0.045), (0.85, 0.36, 0.035)):
         d.ellipse(((x - q) * w, y * h - q * w, (x + q) * w, y * h + q * w), fill="#C4C4D6")
-    rim = [(0.5 + r * math.cos(a), 0.5 + r * math.sin(a)) for a in np.linspace(0.62, 1.95, 14)]
+    rim = [(0.5 + r * math.cos(a), 0.5 + r * math.sin(a)) for a in np.linspace(0.92, 2.02, 14)]
     head = [(0.135, 0.520), (0.150, 0.470), (0.200, 0.455), (0.330, 0.415), (0.395, 0.345), (0.445, 0.300), (0.470, 0.115), (0.560, 0.235), (0.610, 0.250), (0.690, 0.120),
             (0.715, 0.315), (0.775, 0.420), (0.755, 0.450), (0.840, 0.560), (0.810, 0.590), (0.880, 0.700)]
     throat = [(0.335, 0.850), (0.400, 0.830), (0.335, 0.750), (0.410, 0.725), (0.350, 0.655), (0.330, 0.620), (0.215, 0.605), (0.185, 0.575), (0.300, 0.555), (0.300, 0.545), (0.165, 0.555)]
-    poly(d, head + rim + throat, w, h, ink)
-    poly(d, [(0.375, 0.420), (0.440, 0.395), (0.420, 0.435)], w, h, "#F0C050")
-    line(d, [(0.495, 0.190), (0.520, 0.275)], w, h, "#4A4A64", 0.012)
+    small = lambda q: [(0.485 + (x - 0.5) * 0.84, 0.52 + (y - 0.5) * 0.84) for x, y in q]  # noqa: E731  the moon's rim shows behind the neck
+    poly(d, small(head) + rim + small(throat), w, h, ink)
+    poly(d, small([(0.370, 0.420), (0.445, 0.390), (0.422, 0.440)]), w, h, "#F0C050")
+    line(d, small([(0.495, 0.190), (0.520, 0.275)]), w, h, "#4A4A64", 0.012)
 
 
 def alpha(p):

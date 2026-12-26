@@ -551,7 +551,7 @@ class Ornament:
 
 # metal, roughness of the ornaments' swatches by name (a cfg's "gloss" goes before)
 MATTER = {
-    "ostrze": (0.55, 0.45), "zar": (0.0, 0.9), "obsydian": (0.1, 0.18), "braz": (0.85, 0.4), "wosk": (0.0, 0.5), "plomien": (0.0, 0.9),
+    "ostrze": (0.55, 0.45), "zar": (0.0, 0.9), "obsydian": (0.1, 0.38), "braz": (0.85, 0.4), "wosk": (0.0, 0.5), "plomien": (0.0, 0.9),
     "skora": (0.0, 0.35), "glowa": (0.0, 0.35), "oko": (0.0, 0.12), "kora": (0.0, 0.9), "lisc": (0.0, 0.7), "lod": (0.05, 0.15),
     "srebro": (0.9, 0.32), "mosiadz": (0.9, 0.3), "rog": (0.0, 0.35), "kociol": (0.85, 0.42), "futro": (0.0, 0.95), "kiel": (0.0, 0.4),
     "gwiazda": (0.7, 0.3),
