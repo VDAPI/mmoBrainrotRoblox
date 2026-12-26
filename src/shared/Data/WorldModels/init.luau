@@ -1207,23 +1207,28 @@ table.insert(PLACEMENTS, {
 	rot = 0, -- the avenue's mouth (Blender -Y) north to the tomb road, the great tomb south
 	ground = {
 		samples = { { 0, 0 }, { -40, -30 }, { 40, -30 }, { 0, -80 }, { -40, 30 }, { 40, 30 }, { 0, 50 } },
-		sink = 0,
+		sink = -0.12, -- (its floors 0.3 up in the art: 0.4 over the sand)
 	},
+	-- v02 (2026-12-26): everything stands on the ground: no sunken avenue, no hole. One level bed of sand, then the dunes
+	-- that swallow the place: over the buried tomb, round the crag's back, behind the side tombs and the third king, against
+	-- the way's low walls (all outside the free circles)
 	pads = {
-		{ x = 0, y = -5, rIn = 46, rOut = 55, h = 0, material = "Ground" },
-		-- 2026-12-24: the ash drifted over the avenue's head on its west side (its wall, the broken sentinel's plinth, the
-		-- low rubble before the forecourt): the wide way onto the forecourt from the open ground, no jump
-		{ x = -12, y = -18, rIn = 6.5, rOut = 10.5, h = 1.45, material = "Ground" },
-		{ x = 49.7, y = -13.9, rIn = 2, rOut = 6, h = 0.3, material = "Ground" }, -- against a block on the Elite's ground
-		-- and a low one over the wall's end on the east side: the short way to the Elite II's ground
-		{ x = 13, y = -12.5, rIn = 3.5, rOut = 6.5, h = 0.95, material = "Ground" },
-	},
-	-- the sunken avenue (its floor 2.4 under the ground) from the ramp's mouth to the stairs up to the forecourt
-	-- (2 studs in from the mouth: the enlarged cut would leave a ditch before the ramp); its head cut only between the drifts
-	holes = {
-		{ x = 0, y = -46.5, rx = 11.6, ry = 23.5, depth = 3.2, rect = true },
-		{ x = 5.3, y = -19.5, rx = 6.3, ry = 3.5, depth = 3.2, rect = true },
-		{ x = 3.2, y = -13, rx = 4.2, ry = 3, depth = 3.2, rect = true },
+		{ x = 0, y = 2, rIn = 68, rOut = 77, h = 0, material = "Sand", keep = true },
+		{ x = -57, y = -39, rIn = 5, rOut = 17, h = 5.6, material = "Sand" },
+		{ x = -60.5, y = -52, rIn = 2.5, rOut = 11, h = 3.4, material = "Sand" },
+		{ x = -40.5, y = -37.5, rIn = 2, rOut = 10, h = 3, material = "Sand" },
+		{ x = 0, y = 76, rIn = 7, rOut = 22, h = 7, material = "Sand" },
+		{ x = -45, y = 60, rIn = 4, rOut = 18, h = 5.5, material = "Sand" },
+		{ x = 43, y = 61, rIn = 4, rOut = 18, h = 5, material = "Sand" },
+		{ x = -66, y = 37, rIn = 4, rOut = 14, h = 4.5, material = "Sand" },
+		{ x = 66, y = 33, rIn = 4, rOut = 13, h = 4, material = "Sand" },
+		{ x = 80, y = -20.3, rIn = 4, rOut = 14, h = 6, material = "Sand" },
+		{ x = -40.5, y = 21, rIn = 2.5, rOut = 9, h = 5, material = "Sand" },
+		{ x = 42, y = 24, rIn = 3, rOut = 9, h = 5, material = "Sand" },
+		{ x = -30, y = -7, rIn = 2, rOut = 8.5, h = 2.6, material = "Sand" },
+		{ x = -18.5, y = -60, rIn = 2, rOut = 8, h = 2, material = "Sand" },
+		{ x = 18.5, y = -51, rIn = 2, rOut = 8, h = 2, material = "Sand" },
+		{ x = 25, y = -76, rIn = 2.5, rOut = 10, h = 3, material = "Sand" },
 	},
 	clear = 90,
 	persistent = false,
@@ -1233,8 +1238,8 @@ table.insert(PLACEMENTS, {
 		kind = "desertMummy",
 		plaza = { { 0, 0, 13.4 } }, -- the forecourt before the great tomb's steps
 		elite = { x = 46.5, y = -20.3, r = 16, variant = "elite2" },
-		gate = { 0, -40 }, -- down the avenue (the sentinels' fallen pieces in its middle are jumped over)
-		door = { 0, -80 }, -- out of the ramp's mouth between the obelisks
+		gate = { 0, -40 }, -- down the way between the sentinels
+		door = { 0, -80 }, -- before the pylons
 	},
 })
 table.insert(PLACEMENTS, {

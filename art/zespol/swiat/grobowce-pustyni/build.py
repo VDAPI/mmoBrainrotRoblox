@@ -1,26 +1,22 @@
-"""Grobowce Pustyni v01 (swiat.grobowce-pustyni): the necropolis of Spalone Pustkowia (lvl 45-70), a hunting ground.
+"""Grobowce Pustyni v02 (swiat.grobowce-pustyni): the necropolis of the ash kings, half swallowed by sand.
 
-The burial field of an invented ash-desert kingdom, half drowned in volcanic ash. From the south the old approach
-road drops by a ramp into a sunken processional avenue (20 studs wide, 2.4 below the ground) between stone retaining
-walls; ten beast-headed sentinels (an invented ash-drake head with ram horns and a crest, ember eyes on the ones
-still whole) stand on plinths along it, most of them broken: headless, snapped at the waist with the torso lying on
-the paving, or only feet on a plinth. Stairs lead up to the forecourt: a wide cracked paved plaza with an inlaid
-seal-ring, stone-pedestal braziers glowing with embers and a ruined colonnade on both sides (standing columns, an
-architrave, snapped and toppled columns as rows of drums). North of it the great stepped tomb (three tiers on a
-podium, ~30 studs to the beacon brazier on its crown) with a pylon portal and a sealed basalt door carrying a cold
-turquoise seal-ring glyph; two lying guardian beasts flank its stairs; a corner of the second tier has collapsed.
-Three smaller stepped mausoleums with dark open doorways stand west, east and south-west (the south-west one half
-collapsed). Obelisks with invented glyphs (rings, zigzags, chevrons, lenses, claws; nothing religious) stand or
-lean half-buried in ash dunes; urns are scattered, and south-east lies the grave-robbers' abandoned dig: a pit down
-to a buried lintel, a pole tripod hoist, ladder, ropes, shovel, pick, a lantern on a crate and the urns they
-dragged out. West and east of the forecourt wide ash plains are left open for monster groups.
+A lone crag of dark rock stands over the dunes. Its north face is the great tomb: a battered front 47 studs high with a
+stepped portal, the carved mask of a crowned king over the sealed basalt door, galleries, a fluted cornice and two
+colossal seated kings in painted niches (the west one whole with embers in its eyes, the east one without its head,
+which lies in the sand below). A broad paved way runs to it between two pylons and seven shield-bearing sentinels of
+basalt; before the podium's stairs lies the forecourt with its inlaid seal and a broken colonnade. East of the way is
+the Elite's place: a round arena of radial slabs inside a ring of painted stelae, watched by the bust of a third
+colossus that stands in the sand up to its chest. Three side tombs, each another story: one opened (its door slabs
+thrown down, a cold light over the empty coffin), one caved in, one buried up to its lintel. The robbers' dig SE.
 
-Units: 1 Blender unit = 1 stud. Origin = centre of the forecourt at ground level. The approach road comes from -Y
-(game +Z). Blender Z up, the GLB is Y up. One object per element group (grob_<group>), each with its own material
-slots, object origin = bottom centre; the 1-stud marker cube `world_desert_tombs_01__ref` sits at the scene origin.
-The avenue is modelled 2.4 studs below 0: terrain must leave the rectangle x -11.6..11.6, y -72..-10 open (WPISY.md).
+Everything stands on the ground (no sunken avenue any more: no hole in the terrain, no gap along its walls); every floor
+is 0.3 over it. The dunes are the game's own terrain (pads in Data/WorldModels), the model only carries the sand lying
+on its stones. No real symbols: the kingdom's own sign is a fan of five blades.
 
-    /tmp/bpyenv/bin/python build.py --ver v01 [--no-render] [--samples 24] [--shots 1234]
+Units: 1 Blender unit = 1 stud (the placement enlarges by 1.48: a player is 3.4 here). Origin = the forecourt's middle
+at ground level, the way in from -Y (game +Z). SOLIDS lists what is solid (tools/kit/world_models.py art_scene_solids).
+
+    /tmp/bpyenv/bin/python build.py --ver v02 [--no-render] [--samples 24]
 """
 import math
 import os
@@ -39,38 +35,34 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v01')
-SAMPLES = int(arg('--samples', '24'))
-RENDER = '--no-render' not in argv
+VER = arg('--ver', 'v02')
 REF = 'world_desert_tombs_01'
 PREFIX = 'grob_'
 
 PAL = {
-    # ash, dug earth
-    'popiol': '#A8A097', 'popiol2': '#8E877F', 'popiol3': '#B5AEA4', 'popiol4': '#948D84', 'ziemia': '#6A5E52', 'ziemia2': '#7E7062',
-    'szczelina': '#2A231E',
-    # stone: sandstone of the tombs, carvings, scorch, basalt, the dark of the doorways
-    'piaskowiec': '#B9A98D', 'piaskowiec2': '#A08F74', 'piaskowiec3': '#CDBD9E', 'rzezba': '#5E5042',
-    'sadza': '#3A322C', 'wegiel': '#221D1B', 'wegiel2': '#332C28', 'bazalt': '#3E3D44', 'bazalt2': '#55535C', 'czern': '#0C0A09',
-    'plyta': '#9C9282', 'plyta2': '#928878', 'plyta3': '#A69C8D',
-    # embers, flames, the cold seal
-    'zar': '#FF5A14', 'plomien': '#FF7A1E', 'plomien2': '#FFB04A', 'ogien': '#FFB35C', 'tur': '#6BE0FF',
-    # bronze, wood, rope, cloth, urns
-    'braz': '#8A6A44', 'metal': '#3A3836', 'drewno': '#7A6A58', 'belki': '#5A4C3E', 'deski': '#8E7E68',
-    'kora': '#5E5246', 'lina': '#A8946C', 'worek': '#A8966E', 'plotno': '#CFC2A2', 'plotno2': '#B3A584',
-    'dzban': '#A8603E', 'dzban2': '#C47C52', 'dzban_c': '#5A3426', 'alabaster': '#D8CFBC',
+    # the tombs' sandstone (darker than the sand it stands in), the carving's dark tone, the old paint, the gilding
+    'piaskowiec': '#9A7853', 'piaskowiec2': '#7B5E43', 'piaskowiec3': '#B08F64', 'rzezba': '#432D1F',
+    'ochra': '#7C3725', 'lazur': '#2B5B60', 'braz': '#A87A36',
+    # the sentinels' basalt, the crag, the dark of the doorways
+    'bazalt': '#343137', 'bazalt2': '#4A464C', 'skala': '#493B35', 'skala2': '#5A4940', 'skala3': '#6C574A', 'czern': '#0C0A09',
+    # paving
+    'plyta': '#8A7359', 'plyta2': '#75624D', 'plyta3': '#9B8362', 'szczelina': '#2C231C',
+    # sand on the stones, dug earth
+    'piasek': '#C2A878', 'ziemia': '#6E5A40', 'ziemia2': '#8A7350',
+    # embers, the cold seal
+    'zar': '#FF5A14', 'plomien': '#FF7A1E', 'plomien2': '#FFB04A', 'ogien': '#FFB35C', 'tur': '#6BE0FF', 'wegiel': '#221D1B',
+    # wood, rope, urns
+    'metal': '#3A3836', 'drewno': '#6E5B47', 'belki': '#4E4033', 'deski': '#7E6A50', 'lina': '#9A845E',
+    'dzban': '#A8603E', 'dzban2': '#C47C52', 'dzban_c': '#5A3426',
 }
 EMIT = {'zar': 2.6, 'plomien': 2.2, 'plomien2': 2.6, 'ogien': 4.0, 'tur': 1.6}
-ROUGH = {'braz': 0.55, 'metal': 0.5, 'bazalt': 0.6, 'alabaster': 0.5}
-METAL = {'braz': 0.25, 'metal': 0.5}
-CTX = {'c_ash': '#8C857D', 'c_ash2': '#7E7870', 'c_ash3': '#9C958C', 'c_trail': '#77706A', 'c_rock': '#3E3C42',
-       'c_rock2': '#4A474E', 'c_far': '#4A4258', 'c_far2': '#3A3448', 'c_volc': '#2E2729', 'c_lava': '#FF6A1F',
-       'c_smoke': '#3E383E', 'c_smoke2': '#4A4248', 'c_dead': '#2A2320', 'c_man': '#3C4560'}
-EMIT.update({'c_lava': 3.0})
-ALLPAL = dict(PAL, **CTX)
+ROUGH = {'braz': 0.5, 'metal': 0.5, 'bazalt': 0.6}
+METAL = {'braz': 0.4, 'metal': 0.5}
+ALLPAL = PAL
 
-R = random.Random(20261222)
+R = random.Random(20261226)
 LIGHTS = []
+SOLIDS = []
 
 
 def lin(h):
@@ -252,30 +244,6 @@ def lantern(c, size=1.0, light=True, hang=0.0):
         LIGHTS.append((tuple(XF @ Vector((x, y, z))), 240 * s * s, (1.0, 0.66, 0.34)))
 
 
-def torch(c, h=5.0):
-    x, y, z = c
-    limb('kora', (x, y, z - 0.5), (x, y, z + h), 0.22, 0.17, 5)
-    cyl('metal', (x, y, z + h - 0.2), 0.32, 0.5, 5, 0.42)
-    flame((x, y, z + h + 0.25), 0.8)
-    LIGHTS.append((tuple(XF @ Vector((x, y, z + h + 1.0))), 260, (1.0, 0.55, 0.25)))
-
-
-def barrel(c, h=3.0, r=1.15, rot=(0, 0, 0), lid='deski'):
-    M = mtx(c, rot)
-    pts = []
-    for zz, rr_ in ((0, r * 0.85), (h * 0.5, r), (h, r * 0.85)):
-        for i in range(8):
-            a = 2 * math.pi * (i + 0.5) / 8
-            pts.append((rr_ * math.cos(a), rr_ * math.sin(a), zz))
-    hull('beczka', pts, M)
-    for zz, rr_ in ((h * 0.18, r * 0.93), (h * 0.82, r * 0.93)):
-        hull('obrecz', [(rr_ * 1.04 * math.cos(2 * math.pi * (i + 0.5) / 8),
-                         rr_ * 1.04 * math.sin(2 * math.pi * (i + 0.5) / 8), zz + dz)
-                        for i in range(8) for dz in (-0.14, 0.14)], M)
-    hull(lid, [(r * 0.8 * math.cos(2 * math.pi * (i + 0.5) / 8), r * 0.8 * math.sin(2 * math.pi * (i + 0.5) / 8),
-                h + dz) for i in range(8) for dz in (-0.05, 0.04)], M)
-
-
 def crate(c, s=2.4, rz=0.0, rot=None, m='deski'):
     rot = rot or (0, 0, rz)
     M = mtx(c, rot)
@@ -292,25 +260,6 @@ def crate(c, s=2.4, rz=0.0, rot=None, m='deski'):
                        for sx in (-1, 1) for sy in (-1, 1) for dz in (0, -sz * 0.3)], M)
 
 
-def sack(c, s=1.0, rot=(0, 0, 0), seed=0, m='worek'):
-    x, y, z = c
-    blob(m, (x, y, z + 0.9 * s), (0.95 * s, 0.85 * s, 0.95 * s), seed, 12, rot)
-    cyl(m, (x, y, z + 1.6 * s), 0.35 * s, 0.6 * s, 5, 0.5 * s, rot)
-    cyl('lina', (x, y, z + 1.65 * s), 0.38 * s, 0.14 * s, 5, None, rot)
-
-
-def apple(c, s=0.42):
-    x, y, z = c
-    cyl('jablko', (x, y, z), s, s * 0.9, 5, s * 0.75)
-
-
-def coin_heap(c, r, h, m='zloto'):
-    cyl(m, c, r, h, 7, r * 0.25)
-
-
-
-
-# ---------------------------------------------------------------- extra primitives
 def poly(m, pts):
     b = bmesh.new()
     vs = [b.verts.new(XF @ Vector(p)) for p in pts]
@@ -322,40 +271,986 @@ def poly(m, pts):
     b.free()
 
 
-def strip(m, A, B, closed=True, mats=None):
-    """Quads between two point loops of equal length (A outer/upper, B inner/lower)."""
-    n = len(A)
-    for i in range(n if closed else n - 1):
+def V(*a):
+    return Vector(a)
+
+
+# ---------------------------------------------------------------- what is solid, carved work
+def solid(cx, cy, hx, hy, z0, z1, rz=0.0, kind='box'):
+    """A solid block in the current frame (its turn and scale taken along)."""
+    c = XF @ Vector((cx, cy, 0.0))
+    s = XF.to_scale()[0]
+    yaw = XF.to_euler('XYZ').z + rz
+    SOLIDS.append((kind, (c.x - hx * s, c.x + hx * s), (c.y - hy * s, c.y + hy * s), (c.z + z0 * s, c.z + z1 * s), math.degrees(yaw)))
+
+
+def solid_cyl(cx, cy, r, z0, z1):
+    c = XF @ Vector((cx, cy, 0.0))
+    s = XF.to_scale()[0]
+    SOLIDS.append(('cyl', (round(c.x, 2), round(c.y, 2)), round(r * s, 2), (round(c.z + z0 * s, 2), round(c.z + z1 * s, 2))))
+
+
+class face:
+    """with face(p, n): local x to the right and z up on a wall seen from outside, -y out of it (as FRONT)."""
+
+    def __init__(self, p, rz=0.0, lean=0.0):
+        self.p = place(p, rz, -lean)
+
+    def __enter__(self):
+        self.p.__enter__()
+
+    def __exit__(self, *a):
+        self.p.__exit__(*a)
+
+
+def rel(m, pts, d=0.2, y=0.0):
+    """A flat figure standing `d` proud of the plane y (local FRONT: x right, z up; pts counter-clockwise, convex)."""
+    b = bmesh.new()
+    f = [b.verts.new((x, y - d, z)) for x, z in pts]
+    k = [b.verts.new((x, y + 0.02, z)) for x, z in pts]
+    n = len(pts)
+    area = sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n))
+    if area < 0:
+        f.reverse()
+        k.reverse()
+    b.faces.new(f)
+    for i in range(n):
         j = (i + 1) % n
-        mm = mats(i) if mats else m
-        b = bmesh.new()
-        vs = [b.verts.new(XF @ Vector(p)) for p in (A[i], A[j], B[j], B[i])]
-        b.faces.new(vs)
-        BMg = BM.setdefault(G, {}).setdefault(mm, bmesh.new())
-        mp = {v: BMg.verts.new(v.co) for v in b.verts}
-        BMg.faces.new([mp[v] for v in vs])
-        b.free()
+        b.faces.new([f[j], f[i], k[i], k[j]])
+    merge(b, m)
 
 
-def jar(c, s=1.0, rot=(0, 0, 0), m='dzban', broken=False, seed=0):
-    """Clay water jar: fat belly, narrow neck, lip; broken = lower half with jagged rim."""
-    M = mtx(c, rot)
+def relb(m, x0, x1, z0, z1, d=0.2, y=0.0):
+    rel(m, [(x0, z0), (x1, z0), (x1, z1), (x0, z1)], d, y)
+
+
+def slab5(m, x0, x1, y0, y1, z0, z1, dz=(0, 0, 0, 0)):
+    """A paving stone without its underside; dz: how far its four corners have sunk."""
+    b = bmesh.new()
+    lo = [b.verts.new(p) for p in ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0))]
+    hi = [b.verts.new(p) for p in ((x0, y0, z1 - dz[0]), (x1, y0, z1 - dz[1]), (x1, y1, z1 - dz[2]), (x0, y1, z1 - dz[3]))]
+    b.faces.new(hi)
+    for i in range(4):
+        j = (i + 1) % 4
+        b.faces.new([lo[i], lo[j], hi[j], hi[i]])
+    merge(b, m)
+
+
+def wedge_ring(m, r0, r1, a0, a1, z0, z1, dz=0.0):
+    """A stone of a round floor: without its underside."""
+    p = [(r * math.cos(a), r * math.sin(a)) for r, a in ((r0, a0), (r1, a0), (r1, a1), (r0, a1))]
+    b = bmesh.new()
+    lo = [b.verts.new((x, y, z0)) for x, y in p]
+    hi = [b.verts.new((x, y, z1 - (dz if i in (1, 2) else 0))) for i, (x, y) in enumerate(p)]
+    b.faces.new(hi)
+    for i in range(4):
+        j = (i + 1) % 4
+        b.faces.new([lo[i], lo[j], hi[j], hi[i]])
+    merge(b, m)
+
+
+def blades(c, s=1.0, m='braz', d=0.2, y=0.0, base=True):
+    """The kingdom's sign on a wall: a crown, five straight points falling to the sides over a bar."""
+    cx, cz = c
+    for i in range(-2, 3):
+        x, w, h = i * 0.52, 0.21, 2.5 - 0.55 * abs(i)
+        q = [(x - w, 0.35), (x + w, 0.35), (x * 1.22 + w, h - 0.55), (x * 1.28, h), (x * 1.22 - w, h - 0.55)]
+        rel(m, [(cx + a * s, cz + b * s) for a, b in q], d, y)
+    if base:
+        relb(m, cx - 1.3 * s, cx + 1.3 * s, cz - 0.25 * s, cz + 0.15 * s, d, y)
+
+
+def crack(pts, w=0.16, y=0.0, d=0.05, m='szczelina'):
+    """A dark split running over a wall, narrowing to its ends."""
+    n = len(pts)
+    for i in range(n - 1):
+        (x0, z0), (x1, z1) = pts[i], pts[i + 1]
+        w0, w1 = w * (0.25 if i == 0 else 1.0), w * (0.2 if i == n - 2 else 1.0)
+        rel(m, [(x0 - w0, z0), (x0 + w0, z0), (x1 + w1, z1), (x1 - w1, z1)], d, y)
+
+
+def masonry(x0, x1, z0, z1, n, seed, y=0.0, ms=('piaskowiec2', 'piaskowiec3'), d=0.09, h=1.5):
+    """A few blocks of a wall in another tone, a hair proud of it, in level courses."""
     rr = random.Random(seed)
-    prof = [(0, 0.45), (0.35, 0.85), (1.0, 1.0), (1.6, 0.8), (2.05, 0.38), (2.45, 0.32), (2.6, 0.45)]
-    n = 7
-    rings = []
-    for z, r in prof:
-        rings.append([(r * s * math.cos(2 * math.pi * (i + 0.5) / n), r * s * math.sin(2 * math.pi * (i + 0.5) / n), z * s)
-                      for i in range(n)])
-    if broken:
-        top = [(p[0], p[1], s * rr.uniform(0.7, 1.3)) for p in rings[2]]
-        hull(m, rings[0] + rings[1] + top, M)
-        hull('dzban_c', [(p[0] * 0.92, p[1] * 0.92, p[2] + 0.02) for p in rings[1]], M)
+    rows = max(1, int((z1 - z0) / h))
+    taken = set()
+    for k in range(n):
+        r = rr.randrange(rows)
+        w = min(rr.uniform(1.6, 2.8), (x1 - x0) * 0.6)
+        x = rr.uniform(x0, x1 - w)
+        if any(q == r and x < b + 0.2 and x + w > a - 0.2 for q, a, b in taken):
+            continue
+        taken.add((r, x, x + w))
+        relb(ms[k % len(ms)], x, x + w, z0 + r * h + 0.08, z0 + (r + 1) * h - 0.08, d + 0.02 * (k % 2), y)
+
+
+def drift(pts_low, pts_high, m='piasek'):
+    """Sand lying on a ledge or in a corner."""
+    hull(m, list(pts_low) + list(pts_high))
+
+
+def chevrons(m, x0, x1, z, h, step, d=0.12, y=0.0):
+    """A band of pointed tongues hanging from z (the carved frieze)."""
+    n = max(1, round((x1 - x0) / step))
+    w = (x1 - x0) / n
+    for i in range(n):
+        x = x0 + w * i
+        rel(m, [(x + 0.12 * w, z), (x + 0.5 * w, z - h), (x + 0.88 * w, z)], d, y)
+
+
+def bearer(x, z, s, face_=1, m='rzezba', d=0.18, y=0.0, staff=True):
+    """A hooded figure in profile walking towards `face_` with a bowl of fire held out."""
+    def p(pts):
+        return [(x + face_ * a * s, z + b * s) for a, b in pts]
+    rel(m, p([(-0.95, 0.0), (0.75, 0.0), (0.5, 2.6), (-0.5, 2.6)]), d, y)
+    rel(m, p([(-0.62, 2.6), (0.55, 2.6), (0.72, 3.5), (-0.35, 4.0), (-0.75, 3.5)]), d, y)
+    rel(m, p([(-0.5, 3.95), (0.1, 3.95), (0.55, 4.35), (0.3, 4.95), (-0.35, 5.0)]), d, y)
+    rel('ochra' if m != 'ochra' else 'rzezba', p([(0.45, 2.7), (1.5, 3.0), (1.5, 3.3), (0.5, 3.25)]), d, y)
+    rel('braz', p([(1.2, 3.35), (1.8, 3.35), (2.05, 3.85), (0.95, 3.85)]), d, y)
+    if staff:
+        rel('braz', p([(-1.35, 0.0), (-1.2, 0.0), (-1.2, 4.9), (-1.35, 4.9)]), d, y)
+
+
+def broken(m, x0, x1, y0, y1, z0, z1, z2, seed, n=3):
+    """A broken stub: a block whose top is torn between z1 and z2."""
+    rr = random.Random(seed)
+    w = (x1 - x0) / n
+    for i in range(n):
+        a, b = x0 + w * i, x0 + w * (i + 1)
+        h = [rr.uniform(z1, z2) for _ in range(4)]
+        hull(m, [(a, y0, z0), (b, y0, z0), (b, y1, z0), (a, y1, z0), (a, y0, h[0]), (b, y0, h[1]), (b, y1, h[2]), (a, y1, h[3])])
+
+
+def flame(c, s=1.0):
+    x, y, z = c
+    cyl('plomien', (x, y, z), 0.5 * s, 1.7 * s, 5, 0.0)
+    cyl('plomien2', (x + 0.3 * s, y - 0.2 * s, z), 0.3 * s, 1.1 * s, 4, 0.0, (0.1, 0.15, 0.6))
+
+
+def brazier(c, h=3.0, s=1.0, energy=420):
+    """A bronze bowl of embers on a waisted basalt foot."""
+    x, y, z = c
+    cyl('bazalt2', (x, y, z - 0.1), 1.05 * s, 0.6 * s, 6, 0.8 * s)
+    cyl('bazalt', (x, y, z + 0.45 * s), 0.5 * s, h - 0.6 * s, 6, 0.42 * s)
+    cyl('braz', (x, y, z + h - 0.3 * s), 0.6 * s, 0.95 * s, 8, 1.6 * s)
+    cyl('zar', (x, y, z + h + 0.45 * s), 1.42 * s, 0.4 * s, 8, 0.9 * s)
+    flame((x, y, z + h + 0.75 * s), 1.2 * s)
+    p = XF @ Vector((x, y, z + h + 1.8 * s))
+    LIGHTS.append(((round(p.x, 1), round(p.y, 1), round(p.z, 1)), energy * s * s, (1.0, 0.55, 0.25)))
+    solid_cyl(x, y, 1.1 * s, z - 0.3, z + h + 0.7 * s)
+
+
+# ---------------------------------------------------------------- the ash kings
+def king_head(s=1.0, eyes='zar', crown=5, lite=False, m='piaskowiec3', m2='piaskowiec2', beard=True):
+    """A stone king's head facing -Y from the neck's top: a calm mask under a heavy brow, a hanging cowl, a fan of
+    blades for a crown (`crown`: how many are left)."""
+    with scaled(s):
+        hull(m, [(sx * a, y, z) for sx in (-1, 1) for a, y, z in
+                 ((0.62, -2.0, 0.1), (1.35, -1.55, 0.9), (1.62, -1.3, 2.5), (1.5, -1.5, 3.7), (1.5, -1.45, 4.4), (1.5, 1.4, 0.3), (1.6, 1.4, 4.4))])
+        hull(m2, [(sx * a, y, z) for sx in (-1, 1) for a, y, z in ((1.7, 0.9, -1.3), (1.7, 1.65, -1.3), (1.6, 0.9, 4.4), (1.6, 1.75, 4.4))])
+        for sx in (-1, 1):
+            box('rzezba', (sx * 0.8, -1.55, 2.74), (1.1, 0.3, 0.56), (0, sx * -0.10, sx * 0.13))
+            box(eyes, (sx * 0.8, -1.63, 2.7), (0.78, 0.3, 0.2), (0, sx * -0.14, sx * 0.13))
+            hull(m2, [(sx * a, y, z) for a, y, z in ((0.12, -1.5, 3.0), (0.12, -2.0, 3.08), (0.12, -1.95, 3.6), (0.12, -1.4, 3.7),
+                                                     (1.66, -1.2, 3.2), (1.6, -1.72, 3.28), (1.6, -1.65, 3.75), (1.6, -1.2, 3.8))])
+            # the cowl's hanging sides
+            hull(m2, [(sx * a, y, z) for a, y, z in ((1.5, -1.15, 4.5), (1.62, -0.95, 1.6), (1.5, -1.25, -1.5), (2.75, -0.9, -1.5), (2.3, -0.7, 3.6),
+                                                     (1.55, 1.7, 4.5), (2.5, 1.6, -1.2), (1.4, 1.6, -1.2))])
+            if not lite:
+                for k in range(4):
+                    z = -1.0 + k * 1.05
+                    w0, w1 = 2.78 - k * 0.12, 1.5 + 0.03 * k
+                    hull('rzezba', [(sx * a, y, zz) for a in (w1, w0) for y in (-1.42 + 0.12 * k + (0.32 if a == w0 else 0.0), -0.7)
+                                    for zz in (z, z + 0.38)])
+        hull(m, [(-0.2, -1.6, 3.4), (0.2, -1.6, 3.4), (-0.42, -2.2, 1.85), (0.42, -2.2, 1.85), (-0.4, -1.4, 1.7), (0.4, -1.4, 1.7)])
+        if not lite:
+            box('rzezba', (0, -1.78, 1.12), (1.3, 0.3, 0.17))
+        if beard:
+            hull(m2, [(sx * a, y, z) for sx in (-1, 1) for a, y, z in ((0.5, -2.15, 0.45), (0.5, -1.5, 0.3), (0.36, -2.4, -2.3), (0.36, -1.9, -2.3))])
+        hull(m2, [(sx * a, y, z) for sx in (-1, 1) for a, y, z in ((1.75, -1.72, 4.3), (1.85, 1.8, 4.3), (1.5, -1.3, 5.3), (1.5, 1.5, 5.3))])
+        hull('braz', [(sx * a, y, z) for sx in (-1, 1) for a, y in ((1.88, -1.86), (1.98, 1.9)) for z in (4.15, 4.6)])
+        for i in range(5):
+            if i >= crown:
+                continue
+            k = (i + 2) % 5 - 2 if crown < 5 else i - 2
+            L = 4.2 - 0.75 * abs(k)
+            with place((k * 0.72, -0.9 + 0.16 * abs(k), 4.9), ry=k * 0.10, rx=0.05):
+                hull('braz' if not lite else m2, [(sx * w, y, z) for sx in (-1, 1) for w, y, z in ((0.33, -0.35, -0.3), (0.33, 0.4, -0.3), (0.36, -0.25, L - 1.0), (0.36, 0.25, L - 1.0))]
+                     + [(0, 0, L)])
+
+
+def torso(m='piaskowiec', m3='piaskowiec3', left=True, right=True, stump=None):
+    """A king's body from the waist (z 0) to the neck (z 10.4), arms laid down to the knees before it (-Y)."""
+    hull(m, [(sx * a, y, z) for sx in (-1, 1) for a, y, z in ((2.7, -1.0, 0), (2.7, 2.4, 0), (4.3, -2.0, 6.0), (4.3, 2.6, 6.0),
+                                                              (5.3, -1.3, 8.4), (5.3, 2.4, 8.4), (3.0, -1.0, 9.6), (3.0, 2.0, 9.6))])
+    # the broad collar: painted, edged with gold
+    hull('lazur', [(sx * a, y, z) for sx in (-1, 1) for a, y, z in ((3.4, -2.3, 6.3), (4.9, -1.75, 8.35), (2.0, -1.35, 9.85), (3.4, -1.4, 6.3), (4.9, -1.0, 8.45), (2.0, 0.2, 9.85))])
+    hull('braz', [(sx * a, y, z) for sx in (-1, 1) for a, y, z in ((3.2, -2.45, 5.75), (3.5, -2.45, 6.3), (3.2, -1.5, 5.75), (3.5, -1.5, 6.3))])
+    hull('ochra', [(sx * a, y, z) for sx in (-1, 1) for a, y, z in ((2.95, -1.35, 0.0), (2.95, 2.6, 0.0), (3.05, -1.45, 1.1), (3.05, 2.6, 1.1))])
+    for sx, on in ((-1, left), (1, right)):
+        hull(m3, [(sx * a, y, z) for a, y, z in ((4.7, -1.5, 8.9), (4.7, 2.3, 8.9), (6.6, -1.0, 8.2), (6.6, 1.9, 8.2), (6.9, -0.9, 6.0),
+                                                 (6.9, 1.7, 6.0), (4.6, -1.3, 6.0), (4.6, 1.9, 6.0))])
+        if on:
+            limb(m, (sx * 5.8, 0.3, 6.6), (sx * 5.7, -0.8, 1.7), 1.25, 1.1, 6)
+            limb(m, (sx * 5.7, -0.4, 1.9), (sx * 3.6, -6.3, 1.7), 1.1, 0.8, 6)
+            hull('braz', [(sx * a, y, z) for a, y, z in ((3.0, -5.6, 0.9), (4.9, -5.0, 0.9), (3.0, -5.6, 2.5), (4.9, -5.0, 2.5), (3.4, -4.6, 0.9), (5.3, -4.0, 0.9), (3.4, -4.6, 2.5), (5.3, -4.0, 2.5))])
+            hull(m3, [(sx * a, y, z) for a, y, z in ((2.3, -8.0, 0.8), (4.2, -8.0, 0.8), (2.4, -7.7, 1.9), (4.1, -7.7, 1.9), (2.5, -5.7, 0.8), (4.6, -5.4, 0.8), (2.6, -5.7, 2.3), (4.4, -5.4, 2.3))])
+        else:
+            limb(m, (sx * 5.8, 0.3, 6.6), (sx * 5.9, 0.0, 3.6), 1.25, 1.15, 6)
+    cyl(m, (0, 0.4, 9.2), 1.7, 1.6, 8)
+
+
+def seated_king(whole=True):
+    """A colossus on its throne, 33 studs with the crown; local: facing -Y, the origin under the seat."""
+    # the plinth with its carved band, the throne
+    boxr('piaskowiec2', -7.4, 7.4, -10.4, 3.2, 0, 1.5)
+    chevrons('rzezba', -7.2, 7.2, 1.35, 1.1, 1.2, 0.12, -10.4)
+    boxr('piaskowiec2', -6.6, 6.6, -2.4, 3.2, 1.5, 10.2)
+    boxr('piaskowiec', -5.0, 5.0, 1.6, 3.6, 10.2, 21.0)
+    for sx in (-1, 1):
+        with face((sx * 6.6, 0.4, 1.5), sx * math.pi / 2):
+            relb('ochra', -2.2, 2.2, 1.0, 7.8, 0.12)
+            blades((0, 2.8), 1.25, 'piaskowiec3', 0.3)
+        boxr('braz', min(sx * 5.9, sx * 6.9), max(sx * 5.9, sx * 6.9), -2.7, 3.2, 9.7, 10.35)
+        # legs: shin, knee, thigh, foot
+        x = sx * 3.1
+        hull('piaskowiec', [(x + a, y, z) for a in (-1.35, 1.35) for y, z in ((-7.2, 1.5), (-4.4, 1.5), (-8.2, 10.3), (-4.2, 10.3))])
+        hull('piaskowiec3', [(x + a, y, z) for a, y, z in ((-1.6, -8.5, 9.4), (1.6, -8.5, 9.4), (-1.6, -8.2, 11.6), (1.6, -8.2, 11.6), (-1.9, 0.5, 9.4),
+                                                           (1.9, 0.5, 9.4), (-1.9, 0.5, 12.2), (1.9, 0.5, 12.2))])
+        hull('piaskowiec3', [(x + a, y, z) for a, y, z in ((-1.4, -10.1, 1.5), (1.4, -10.1, 1.5), (-1.4, -4.6, 1.5), (1.4, -4.6, 1.5), (-1.2, -9.9, 2.3), (1.2, -9.9, 2.3), (-1.2, -6.8, 3.4), (1.2, -6.8, 3.4))])
+        for k in range(3):      # greaves
+            zz = 3.6 + k * 2.0
+            yf = -7.2 - (zz - 1.5) / 8.8
+            hull('rzezba', [(x + a, y, z) for a in (-1.42, 1.42) for y in (yf - 0.14, yf + 1.2) for z in (zz, zz + 0.45)])
+    # the kilt's front falling between the knees
+    hull('ochra', [(sx * a, y, z) for sx in (-1, 1) for a, y, z in ((1.75, -8.3, 11.7), (1.75, -4.0, 12.0), (1.25, -8.0, 3.4), (1.25, -5.0, 3.4))])
+    with face((0, -8.25, 7.0), 0, -0.03):
+        blades((0, 0.6), 0.9, 'braz', 0.22)
+        for k in range(3):
+            relb('braz', -1.1, 1.1, -2.9 + k * 0.7, -2.65 + k * 0.7, 0.2)
+    with place((0, 0, 11.2)):
+        torso(right=whole)
+    solid(0, -3.6, 7.4, 6.8, 0, 11.6)
+    solid(0, 0.8, 6.9, 2.8, 11.6, 21.5)
+    if whole:
+        with place((0, 0.1, 21.4)):
+            king_head(1.25, 'zar', 5)
+        solid(0, 0, 3.4, 2.6, 21.5, 33.0)
+    else:
+        broken('piaskowiec2', -1.5, 1.5, -0.8, 1.6, 21.4, 21.9, 23.4, 4, 2)
+        limb('piaskowiec', (4.4, -9.4, 2.3), (7.0, -8.9, 2.3), 1.0, 0.8, 6)     # the fallen forearm on the plinth
+
+
+def sentinel(state='whole', seed=0):
+    """A standing guardian of basalt behind its tall shield, about 17 studs on its plinth; local: facing -Y."""
+    boxr('piaskowiec2', -2.7, 2.7, -2.7, 2.4, -0.4, 1.9)
+    boxr('piaskowiec3', -2.95, 2.95, -2.95, 2.6, 1.9, 2.4)
+    with face((0, -2.7, 0.0)):
+        chevrons('rzezba', -2.5, 2.5, 1.8, 1.2, 1.0, 0.12)
+    z = 2.4
+    if state == 'feet':
+        for sx in (-1, 1):
+            broken('bazalt', sx * 0.95 - 0.7, sx * 0.95 + 0.7, -1.6, 0.9, z, z + 1.0, z + 3.0, seed + sx, 2)
+        solid(0, -0.1, 2.9, 2.8, -0.3, 4.4)
         return
-    for a, b_ in ((0, 2), (2, 4)):
-        hull(m, [p for r_ in rings[a:b_ + 1] for p in r_], M)
-    hull('dzban2', rings[4] + rings[5] + rings[6], M)
-    hull('dzban_c', [(p[0] * 0.6, p[1] * 0.6, p[2] + 0.03) for p in rings[6]], M)
+    top = 4.4 if state == 'waist' else 7.4
+    hull('bazalt', [(sx * a, y, zz) for sx in (-1, 1) for a, y, zz in ((2.1, -1.5, z), (2.1, 1.7, z), (1.55, -1.0, z + top), (1.55, 1.3, z + top))])
+    for sx in (-1, 1):          # the robe's folds
+        hull('bazalt2', [(sx * a, y, zz) for a, y, zz in ((1.5, -1.75, z), (2.35, -1.6, z), (2.35, 0.6, z), (1.25, -1.2, z + top - 0.3), (1.75, -1.1, z + top - 0.3), (1.75, 0.6, z + top - 0.3))])
+    if state == 'waist':
+        broken('bazalt', -1.5, 1.5, -1.0, 1.3, z + top - 0.1, z + top + 0.3, z + top + 1.9, seed, 3)
+        solid(0, -0.1, 2.9, 2.7, -0.3, z)
+        solid(0, -0.1, 2.1, 1.7, z, z + top + 0.6)
+    else:
+        hull('bazalt', [(sx * a, y, zz) for sx in (-1, 1) for a, y, zz in ((1.55, -1.0, z + 7.2), (1.55, 1.3, z + 7.2), (2.5, -1.1, z + 10.4), (2.5, 1.4, z + 10.4), (1.2, -0.8, z + 11.2), (1.2, 1.0, z + 11.2))])
+        hull('braz', [(sx * a, y, zz) for sx in (-1, 1) for a, y, zz in ((1.62, -1.12, z + 7.0), (1.62, 1.4, z + 7.0), (1.66, -1.14, z + 7.5), (1.66, 1.42, z + 7.5))])
+        for sx in (-1, 1):
+            hull('bazalt2', [(sx * a, y, zz) for a, y, zz in ((1.9, -1.2, z + 11.1), (1.9, 1.4, z + 11.1), (3.3, -0.9, z + 10.2), (3.3, 1.1, z + 10.2), (3.2, -0.8, z + 9.1), (3.2, 1.0, z + 9.1), (2.0, -1.2, z + 9.2), (2.0, 1.4, z + 9.2))])
+            limb('bazalt', (sx * 2.75, 0.0, z + 9.6), (sx * 2.5, -1.4, z + 7.0), 0.55, 0.5, 5)
+            limb('bazalt', (sx * 2.5, -1.3, z + 7.1), (sx * 0.5, -2.2, z + 7.6), 0.5, 0.42, 5)
+        # the shield it leans on
+        with face((0, -1.9, z)):
+            rel('bazalt2', [(-1.55, 0.6), (0, -0.05), (1.55, 0.6), (1.75, 6.6), (0, 7.5), (-1.75, 6.6)], 0.5)
+            rel('ochra', [(-1.2, 0.95), (0, 0.45), (1.2, 0.95), (1.35, 6.3), (0, 6.95), (-1.35, 6.3)], 0.6)
+            blades((0, 3.1), 1.0, 'braz', 0.75)
+            relb('braz', -1.05, 1.05, 1.5, 1.8, 0.72)
+        # the glaive beside it
+        limb('drewno', (3.0, -1.7, z - 0.3), (3.0, -1.5, z + 12.0), 0.17, 0.15, 5)
+        hull('braz', [(3.0, -1.5, z + 11.8), (2.75, -1.5, z + 12.4), (3.5, -1.5, z + 12.8), (3.65, -1.5, z + 14.2), (2.85, -1.5, z + 16.0), (3.1, -1.38, z + 13.0), (3.1, -1.62, z + 13.0)])
+        with face((0, 1.7, z), math.pi, 0.05):       # the cloak down its back
+            rel('ochra', [(-1.5, 0.3), (1.5, 0.3), (1.15, 7.0), (-1.15, 7.0)], 0.22)
+            blades((0, 3.0), 0.72, 'braz', 0.34)
+            chevrons('bazalt2', -1.35, 1.35, 2.0, 1.1, 0.9, 0.32)
+        if state == 'whole':
+            with place((0, 0.1, z + 11.6)):
+                king_head(0.62, 'zar', 5, lite=True, m='bazalt2', m2='bazalt', beard=False)
+        else:
+            cyl('bazalt2', (0, 0.1, z + 11.1), 0.8, 0.7, 6, 0.55, (0.2, 0.1, 0))
+        solid(0, -0.1, 2.9, 2.7, -0.3, z)
+        solid(0, -0.3, 3.1, 1.9, z, 13.0)
+
+
+# ---------------------------------------------------------------- the crag
+def pillar(x, y, r, h, seed, m, sand=True):
+    """A shoulder of the crag: stepped, split blocks of rock with slanting heads, sand lying on the ledges."""
+    rr = random.Random(seed)
+    n = 7
+    a0 = rr.uniform(0, 6.28)
+    z, rad = -1.0, r
+    parts = 4 if h > 45 else 3 if h > 24 else 2
+    tones = ['skala', 'skala2', 'skala3']
+    t = tones.index(m)
+    for p in range(parts):
+        last = p == parts - 1
+        z1 = h if last else h * (p + 1) / parts * rr.uniform(0.82, 1.12)
+        r1 = rad * rr.uniform(0.84, 0.94) * (0.8 if last else 1.0)
+        ks = [rr.uniform(0.72, 1.18) for _ in range(n)]
+        ox, oy = rr.uniform(-0.16, 0.16) * r, rr.uniform(-0.16, 0.16) * r
+        dip, da = (0.45 if last else 0.12) * r1, rr.uniform(0, 6.28)
+
+        def ring(q, zz, tilt=0.0, lift=0.0):
+            return [(x + ox + q * k * math.cos(a0 + i * math.tau / n), y + oy + q * k * math.sin(a0 + i * math.tau / n),
+                     zz + lift + tilt * math.cos(a0 + i * math.tau / n - da)) for i, k in enumerate(ks)]
+        hull(tones[(t + p) % 3], ring(rad, z) + ring(rad * 1.02, z + (z1 - z) * 0.55) + ring(r1, z1, dip))
+        if sand and rr.random() < (0.85 if not last else 0.3):
+            hull('piasek', ring(r1 * 0.94, z1 - 0.3, dip) + ring(r1 * 0.6, z1, dip * 0.6, 0.5))
+        z, rad = z1 - 1.5, r1 * rr.uniform(0.86, 0.96)
+
+
+CRAG = [  # x, y, r, height
+    (-38, 33, 6.0, 25), (-43, 39, 6.0, 15), (-37, 42, 7.5, 42), (-42, 51, 7.0, 25), (-32, 53, 9.5, 58), (-33, 63, 7.0, 30),
+    (-23, 42, 9.0, 64), (-17, 53, 12.0, 78), (-21, 65, 7.5, 44), (-8, 44, 9.5, 73), (-2, 55, 13.0, 92), (-8, 66, 7.5, 52),
+    (8, 44, 9.5, 66), (13, 55, 11.5, 76), (7, 67, 7.0, 42), (21, 42, 9.0, 55), (25, 53, 11.0, 60), (21, 64, 8.0, 46), (32, 41, 7.5, 40),
+    (35, 53, 8.0, 45), (32, 64, 6.5, 24), (38, 34, 6.0, 21), (43, 41, 6.0, 12), (42, 50, 6.5, 22)]
+
+
+def crag():
+    global G
+    G = 'turnia'
+    for i, (x, y, r, h) in enumerate(CRAG):
+        pillar(x, y, r, h, 300 + i, ('skala', 'skala2', 'skala3')[(i * 5 + i // 3) % 3])
+        solid_cyl(x, y, r * 0.95, -1.0, h * 0.9)
+    for i, (x, y, s) in enumerate(((-45, 34, 2.2), (-47, 46, 2.8), (47, 47, 2.4), (45, 34, 1.7), (-26, 70, 2.6), (14, 71, 2.8), (37, 66, 2.2))):
+        rock('skala2' if i % 2 else 'skala', (x, y, s * 0.3), (s * 1.2, s, s * 0.9), 940 + i, 11)
+        solid_cyl(x, y, s, -0.5, s * 0.9)
+
+
+# ---------------------------------------------------------------- the great tomb's front
+POD = 3.0                  # the podium's top
+FY = 26.0                  # the front's foot (y), leaning back
+LEAN = 0.07
+
+
+def gallery(x0, x1, z0, z1, n, y=0.0, depth=2.2):
+    """A row of dark openings between pillars."""
+    relb('czern', x0, x1, z0, z1, 0.0, y + depth)
+    w = (x1 - x0) / n
+    for i in range(n + 1):
+        x = x0 + w * i
+        boxr('piaskowiec3', x - 0.42, x + 0.42, y + 0.1, y + depth, z0, z1)
+        boxr('piaskowiec2', x - 0.62, x + 0.62, y - 0.12, y + depth, z1 - 0.7, z1)
+
+
+def cornice(x0, x1, z, y=0.0, h=3.2, out=1.7, step=1.55, back=6.0):
+    """The flared cornice over a carved roll: dark leaves on it, a slab with sand on top."""
+    boxr('ochra', x0 - 0.12, x1 + 0.12, y - 0.3, y + 1.0, z, z + 0.8)
+    hull('piaskowiec', [(x, yy, zz) for x in (x0, x1) for yy, zz in ((y - 0.1, z + 0.8), (y + back, z + 0.8), (y - out, z + h), (y + back, z + h))])
+    n = round((x1 - x0) / step)
+    w = (x1 - x0) / n
+    t = (out - 0.1) / (h - 0.8)
+    for i in range(n):
+        x = x0 + w * (i + 0.5)
+        hull('lazur' if i % 2 else 'rzezba', [(x + a, y - 0.1 - t * (zz - z - 0.8) - dd, zz) for a, zz in ((-0.38 * w, z + 1.0), (0.38 * w, z + 1.0), (0.38 * w, z + h - 0.5), (-0.38 * w, z + h - 0.5))
+                                               for dd in (0.12, -0.2)])
+    boxr('piaskowiec3', x0 - 0.3, x1 + 0.3, y - out - 0.3, y + back, z + h, z + h + 0.9)
+
+
+def great_front():
+    global G
+    G = 'grobowiec'
+    with place((0, FY, POD), rx=-LEAN):
+        # the two wings: outer and inner piers, the painted niches behind the colossi, the galleries over them
+        for sx in (-1, 1):
+            def X(a, b):
+                return min(sx * a, sx * b), max(sx * a, sx * b)
+            a, b = X(29.0, 33.5)
+            boxr('piaskowiec', a, b, 0, 9, -3, 31.5)
+            a, b = X(10.0, 13.0)
+            boxr('piaskowiec', a, b, 0, 9, -3, 31.5)
+            a, b = X(13.0, 29.0)
+            boxr('ochra', a, b, 4.2, 9, -3, 31.1)
+            boxr('piaskowiec2', a, b, 1.2, 4.4, 29.6, 31.3)
+            boxr('piaskowiec3', a, b, 0.0, 4.6, 30.6, 31.45)
+            with face((sx * 21.0, 4.2, 0)):      # rays of blades behind the king's head
+                for k in range(9):
+                    an = (k - 4) * 0.36
+                    for r0, r1, w, mm in ((7.0, 11.8, 0.55, 'braz' if k % 2 == 0 else 'lazur'),):
+                        c, s_ = math.cos(an), math.sin(an)
+                        rel(mm, [(s_ * r + c * q, 19.0 + c * r - s_ * q) for r, q in ((r0, -0.2), (r0, 0.2), (r1 - 1.2, w), (r1, 0), (r1 - 1.2, -w))][::-1], 0.25)
+            # carved piers: walking bearers one over another
+            for k in range(4):
+                if sx > 0 and k == 3:
+                    continue
+                with face((sx * 31.25, 0, 1.0 + k * 7.4)):
+                    relb('piaskowiec3', -1.95, 1.95, 0.0, 6.7, 0.1)
+                    bearer(-0.3 * -sx, 0.4, 1.12, -sx, 'rzezba' if k % 2 else 'ochra', 0.22, -0.1)
+            for k in range(6):
+                with face((sx * 11.5, 0, 1.0 + k * 5.0)):
+                    if k % 2 == 0:
+                        rel('rzezba', [(-1.0, 0), (1.0, 0), (1.0, 3.2), (0, 4.4), (-1.0, 3.2)], 0.16)
+                        blades((0, 1.2), 0.75, 'piaskowiec3', 0.3)
+                    else:
+                        chevrons('rzezba', -1.1, 1.1, 4.0, 1.4, 2.2, 0.16)
+                        chevrons('ochra', -1.1, 1.1, 2.6, 1.4, 2.2, 0.16)
+            # over the niche: the gallery, and the cornice (the east wing has lost its corner)
+            hi = 33.5 if sx < 0 else 24.0
+            a, b = X(10.0, hi)
+            boxr('piaskowiec2', a, b, 0, 9, 31.5, 33.0)
+            boxr('piaskowiec', a, b, 2.6, 9, 33.0, 38.0)
+            boxr('piaskowiec', a, b, 0, 9, 38.0, 39.6)
+            a, b = X(11.4, hi - 1.6)
+            gallery(a, b, 33.0, 38.0, 7 if sx < 0 else 4)
+            a, b = X(hi - 1.7, hi)
+            boxr('piaskowiec', a, b, 0, 3, 33.0, 38.0)
+            a, b = X(10.0, hi)
+            chevrons('rzezba', a, b, 32.8, 1.0, 1.4, 0.12)
+            cornice(a, b, 39.6)
+        broken('piaskowiec', 24.0, 33.5, 0.2, 9, 31.5, 32.0, 38.5, 77, 5)
+        broken('piaskowiec2', 24.0, 28.0, 1.0, 8, 37.0, 38.5, 43.0, 78, 2)
+        # the middle: the stepped doorway
+        for k, (w, y0, h, m) in enumerate(((7.4, -3.0, 19.2, 'piaskowiec'), (6.2, -1.6, 18.0, 'piaskowiec2'), (5.0, -0.2, 16.8, 'ochra'), (4.0, 1.2, 15.6, 'piaskowiec3'))):
+            wo = (10.4, 7.4, 6.2, 5.0)[k]
+            for sx in (-1, 1):
+                boxr(m, min(sx * w, sx * wo), max(sx * w, sx * wo), y0, 9, -3, h if k else 46.0)
+            boxr(m, -w, w, y0, 9, h, 20.6 if k == 0 else (19.2, 18.0, 16.8)[k - 1])
+        boxr('piaskowiec', -7.4, 7.4, -1.6, 9, 20.6, 46.0)      # the sunk field of the mask
+        boxr('ochra', -7.4, 7.4, -1.8, -1.55, 20.6, 42.0)
+        boxr('piaskowiec3', -8.4, 8.4, -3.9, -1.0, 19.4, 21.0)  # its sill
+        chevrons('lazur', -8.2, 8.2, 20.8, 1.1, 1.37, 0.12, -3.9)
+        boxr('piaskowiec', -7.4, 7.4, -3.0, 0, 42.0, 46.0)
+        for sx in (-1, 1):      # the jambs' figures
+            for k in range(3):
+                with face((sx * 8.9, -3.0, 0.6 + k * 6.2)):
+                    bearer(-0.15 * -sx, 0.2, 0.95, -sx, 'rzezba' if k != 1 else 'lazur', 0.22, 0.0, False)
+            for k in range(4):
+                with face((sx * 8.9, -3.0, 21.6 + k * 5.0)):
+                    rel('rzezba', [(-0.9, 0), (0.9, 0), (0.9, 3.0), (0, 4.2), (-0.9, 3.0)], 0.16)
+                    rel('piaskowiec3', [(-0.45, 0.4), (0.45, 0.4), (0.45, 2.7), (0, 3.4), (-0.45, 2.7)], 0.3)
+        with face((0, -3.0, 43.0)):
+            for k in range(-4, 5):
+                rel('rzezba', [(k * 1.6 - 0.5, 0.2), (k * 1.6 + 0.5, 0.2), (k * 1.6 + 0.5, 1.8), (k * 1.6, 2.6), (k * 1.6 - 0.5, 1.8)], 0.15)
+        cornice(-10.8, 10.8, 46.0, -3.0, 3.6, 2.0, 1.45, 11.0)
+        boxr('piaskowiec2', -6.5, 6.5, -1.0, 6.0, 50.4, 52.4)
+        # the king's mask over the door
+        with place((0, -2.6, 22.6), rx=0.10):
+            king_head(1.75, 'zar', 5)
+        # the sealed door
+        boxr('bazalt', -4.0, 4.0, 2.6, 4.0, -0.2, 15.6)
+        with face((0, 2.6, 0)):
+            relb('bazalt2', -3.6, -0.12, 0.6, 15.0, 0.25)
+            relb('bazalt2', 0.12, 3.6, 0.6, 15.0, 0.25)
+            for sx in (-1, 1):
+                for z in (1.4, 4.6, 11.0, 13.6):
+                    relb('braz', min(sx * 0.5, sx * 3.4), max(sx * 0.5, sx * 3.4), z, z + 0.55, 0.42)
+            n = 12
+            for r0, r1, mm, dd in ((2.75, 2.05, 'braz', 0.55), (1.75, 1.35, 'tur', 0.62)):
+                for i in range(n):
+                    a0, a1 = math.tau * (i + 0.04) / n, math.tau * (i + 0.96) / n
+                    rel(mm, [(r * math.cos(a), 8.0 + r * math.sin(a)) for r, a in ((r1, a0), (r0, a0), (r0, a1), (r1, a1))], dd)
+            blades((0, 7.35), 0.55, 'tur', 0.62)
+        # splits in the old stone, sand on every ledge the wind reaches
+        for pts, w, y in ((((-32.5, 31), (-31.6, 26), (-32.4, 21), (-31.8, 17), (-32.6, 12)), 0.17, 0.0), (((-9.4, 41), (-8.7, 36), (-9.6, 32), (-8.8, 27.5)), 0.15, -3.0),
+                          (((32.8, 28), (31.0, 22), (32.2, 16), (30.2, 9), (31.2, 4)), 0.2, 0.0), (((10.9, 30.5), (12.3, 25), (11.0, 19), (12.2, 13), (11.6, 8)), 0.17, 0.0),
+                          (((9.6, 21), (8.2, 15), (9.4, 10), (8.4, 5)), 0.17, -3.0), (((-19, 37.9), (-18.2, 39.6)), 0.15, 0.0)):
+            crack([(a, b) for a, b in pts], w, y - 0.1 if abs(pts[0][0]) > 25 else y, 0.16)
+        for x0, x1, z, y0, y1 in ((-32.5, -12.0, 43.6, -1.6, 5.0), (11.5, 22.5, 43.6, -1.4, 5.0), (-10.2, 3.0, 50.4, -4.8, 6.5)):
+            drift([(x, y, z) for x in (x0, x1) for y in (y0, y1)], [(x0 + 3, y1 - 1.5, z + 1.6), (x1 - 4, y1 - 2.2, z + 1.2), ((x0 + x1) / 2, y0 + 2.4, z + 0.9)])
+        for sx in (-1, 1):
+            with face((sx * 33.5, 4.5, 0), sx * math.pi / 2):
+                masonry(-4.0, 4.0, 0, 30, 16, 150 + sx, h=2.0)
+            with face((sx * 10.4, 1.0, 0), sx * math.pi / 2):
+                masonry(-3.8, -0.8, 20, 45, 7, 153 + sx, h=2.0)
+    # the podium: a carved base, stairs let into it between cheeks
+    boxr('piaskowiec2', -34, -9.8, 16.5, 32, -0.5, 2.2)
+    boxr('piaskowiec2', 9.8, 34, 16.5, 32, -0.5, 2.2)
+    boxr('piaskowiec2', -9.8, 9.8, 19.0, 32, -0.5, 2.2)
+    for sx in (-1, 1):
+        boxr('piaskowiec3', min(sx * 9.4, sx * 34.4), max(sx * 9.4, sx * 34.4), 16.1, 28, 2.2, POD)
+        with face((sx * 21.9, 16.5, 0)):
+            chevrons('rzezba', -11.8, 11.8, 2.1, 1.5, 1.7, 0.14)
+        boxr('piaskowiec', min(sx * 8.0, sx * 10.2), max(sx * 8.0, sx * 10.2), 14.4, 18.4, -0.5, 3.6)
+        boxr('piaskowiec3', min(sx * 7.8, sx * 10.4), max(sx * 7.8, sx * 10.4), 14.2, 18.6, 3.6, 4.2)
+        with face((sx * 9.1, 14.4, 0)):
+            blades((0, 1.0), 0.85, 'braz', 0.2)
+        brazier((sx * 9.1, 16.4, 4.2), 1.8, 0.95, 400)
+        solid(sx * 9.1, 16.4, 1.3, 2.2, -0.5, 4.2)
+    boxr('piaskowiec3', -9.4, 9.4, 19.4, 28, 2.2, POD)
+    for i in range(6):
+        boxr('piaskowiec3' if i % 2 else 'piaskowiec2', -8.0, 8.0, 14.6 + i * 0.8, 19.6, -0.3, 0.5 * (i + 1))
+    solid(-22, 24.0, 12.2, 7.6, -0.5, POD)
+    solid(22, 24.0, 12.2, 7.6, -0.5, POD)
+    solid(0, 25.6, 9.9, 6.0, -0.5, POD)
+    solid(0, 17.1, 8.0, 2.6, 0.1, POD, 0.0, 'ramp')
+    solid(0, 32.0, 33.5, 3.0, 0, 44.0)
+    for sx in (-1, 1):
+        solid(sx * 31.2, 28.5, 2.3, 3.5, 0, 40.0)
+        solid(sx * 11.5, 28.5, 1.6, 3.5, 0, 40.0)
+        solid(sx * 7.6, 28.0, 2.9, 5.0, 0, 44.0)
+    solid(0, 30.0, 5.0, 1.4, 0, 44.0)
+    # sand blown up against the podium's back corners, behind the thrones
+    for sx in (-1, 1):
+        drift([(sx * a, b, POD - 0.1) for a, b in ((28.6, 28.6), (34.0, 28.0), (33.8, 18.6), (30.4, 19.6), (29.2, 24.0))], [(sx * 32.6, 28.0, POD + 3.4), (sx * 33.2, 23.6, POD + 1.9), (sx * 30.4, 28.2, POD + 2.0)])
+        drift([(sx * a, b, POD - 0.1) for a, b in ((10.4, 25.6), (13.4, 27.4), (13.2, 20.4), (11.0, 19.8))], [(sx * 12.0, 25.4, POD + 1.5)])
+    G = 'kolosy'
+    with place((-21.0, 27.6, POD)):
+        seated_king(True)
+    with place((21.0, 27.6, POD)):
+        seated_king(False)
+        with face((2.0, -2.35, 11.2)):
+            crack([(1.2, 6.6), (0.3, 4.6), (1.4, 3.0), (0.6, 1.2)], 0.16, 0.0, 0.3)
+    for sx in (-1, 1):      # sand in the kings' laps
+        drift([(-sx * 21.0 + a, b, POD + 11.7) for a, b in ((-1.9, 25.4), (1.9, 25.4), (1.6, 20.0), (-1.6, 20.0))], [(-sx * 21.0, 25.2, POD + 13.4), (-sx * 21.0, 22.0, POD + 12.6)])
+    # its head, fallen to the podium's foot and half sunk
+    with place((30.6, 8.6, -0.2), rz=-0.7, rx=-0.42, ry=-0.5):
+        king_head(1.45, 'czern', 3)
+    solid_cyl(31.0, 9.6, 3.4, -0.5, 5.6)
+    # what fell from the east wing's corner
+    rr = random.Random(41)
+    G = 'gruz'
+    for k, (x, y, z) in enumerate(((31.5, 19.5, 3.4), (28.6, 17.9, 3.6), (33.0, 22.4, 3.8), (36.4, 17.0, 0.6), (37.4, 21.0, 0.9), (39.4, 16.4, 0.4), (35.0, 13.8, 0.5), (39.0, 24.5, 0.8))):
+        s = rr.uniform(1.4, 2.6)
+        box(('piaskowiec', 'piaskowiec2', 'piaskowiec3')[k % 3], (x, y, z), (s * 1.3, s, s * 0.8), (rr.uniform(-0.4, 0.4), rr.uniform(-0.4, 0.4), rr.uniform(0, 3)))
+        solid(x, y, s * 0.55, s * 0.5, z - 1.0, z + s * 0.4)
+
+
+# ---------------------------------------------------------------- the way in: pylons, paving, sentinels
+FL = 0.3                   # every floor's top
+AVX = 10.0                 # the way's half width
+
+
+def paving(x0, x1, y0, y1, nx, ny, seed, runner=None, skip=None):
+    """A floor of big slabs over a dark bed: some sunk at a corner, some gone under the sand."""
+    rr = random.Random(seed)
+    boxr('szczelina', x0, x1, y0, y1, -0.6, 0.12)
+    dx, dy = (x1 - x0) / nx, (y1 - y0) / ny
+    for i in range(nx):
+        for j in range(ny):
+            a, b = x0 + i * dx, y0 + j * dy
+            if skip and skip(a + dx / 2, b + dy / 2):
+                continue
+            k = rr.random()
+            edge = i in (0, nx - 1)
+            if edge and k < 0.16:
+                continue
+            m = runner if runner and i == nx // 2 else rr.choice(('plyta', 'plyta2', 'plyta3', 'plyta'))
+            dz = [0, 0, 0, 0]
+            if k > 0.72:
+                dz[rr.randrange(4)] = rr.uniform(0.06, 0.13)
+            slab5(m, a + 0.09, a + dx - 0.09, b + 0.09, b + dy - 0.09, -0.2, FL + rr.choice((0.0, 0.02, -0.03)), dz)
+
+
+def pylon(sx, whole):
+    """A battered gate tower at the way's mouth."""
+    with place((sx * 16.6, -73.0, 0)):
+        H = 17.0 if whole else 8.0
+        w1 = 5.4 - 1.5 * H / 17
+        d1 = 4.0 - 1.1 * H / 17
+        boxr('piaskowiec2', -6.0, 6.0, -4.6, 4.6, -0.5, 1.4)
+        hull('piaskowiec', [(a, b, 1.4) for a in (-5.4, 5.4) for b in (-4.0, 4.0)] + [(a, b, H) for a in (-w1, w1) for b in (-d1, d1)])
+        lean = 1.1 / 15.6
+        with face((0, -4.0, 1.4), 0, lean):
+            if whole:
+                relb('ochra', -3.0, 3.0, 1.2, 13.2, 0.12)
+                bearer(-0.5 * -sx, 1.6, 1.0, -sx, 'piaskowiec3', 0.3, 0.0)
+                blades((0, 8.6), 1.45, 'braz', 0.35)
+                for z in (0.5, 13.6):
+                    relb('rzezba', -4.0, 4.0, z, z + 0.45, 0.2)
+            else:
+                relb('ochra', -3.0, 3.0, 1.2, 5.0, 0.12)
+                bearer(0.5, 1.4, 0.72, -sx, 'piaskowiec3', 0.3, 0.0)
+                relb('rzezba', -4.4, 4.4, 0.5, 0.95, 0.2)
+            for a, b in ((-4.6, -3.1), (3.1, 4.6)):
+                masonry(a, b, 1.2, H - 4.4, 7 if whole else 3, 70 + int(a) + sx, 0.0, h=1.7)
+        with face((sx * 5.4, 0, 1.4), sx * math.pi / 2, 1.5 / 15.6):
+            masonry(-3.2, 3.2, 0.6, H - 4, 10 if whole else 4, 75 + sx, 0.0, h=1.7)
+            relb('rzezba', -2.4, 2.4, 0.2, 0.6, 0.2)
+        with face((0, 4.0, 1.4), math.pi, 1.1 / 15.6):
+            masonry(-4.4, 4.4, 0.6, H - 4, 11 if whole else 5, 79 + sx, 0.0, h=1.7)
+        with face((-sx * 5.4, 0, 1.4), -sx * math.pi / 2, 1.5 / 15.6):
+            top = 13.0 if whole else 5.0
+            relb('rzezba', -2.4, 2.4, 0.8, 1.2, 0.2)
+            relb('lazur', -1.8, 1.8, 1.7, top - 0.3, 0.14)
+            blades((0, 3.0), 1.0, 'braz', 0.3)
+            if whole:
+                blades((0, 8.0), 1.0, 'braz', 0.3)
+        if whole:
+            cornice(-w1, w1, H, -d1, 2.6, 1.0, 1.3, 2 * d1)
+            solid(0, 0, 5.4, 4.0, -0.5, 20.0)
+        else:
+            broken('piaskowiec', -w1, w1, -d1, d1, H - 0.1, H + 0.2, H + 4.2, 12, 4)
+            for k, (x, y, s) in enumerate(((7.4, -1.5, 2.4), (8.2, 3.2, 1.8), (5.0, 6.4, 2.1), (9.8, 0.6, 1.4))):
+                box('piaskowiec' if k % 2 else 'piaskowiec2', (sx * x, y, s * 0.25), (s * 1.4, s, s), (0.2, 0.3 * (k - 1.5), k * 1.1))
+                solid(sx * x, y, s * 0.6, s * 0.5, -0.5, s * 0.7)
+            solid(0, 0, 5.4, 4.0, -0.5, 9.5)
+        solid(0, 0, 6.0, 4.6, -0.5, 1.4)
+
+
+# x side, y, state
+SENTINELS = [(-1, -59.0, 'whole'), (1, -59.0, 'whole'), (-1, -44.0, 'waist'), (1, -44.0, 'whole'), (-1, -29.0, 'whole'), (-1, -15.5, 'headless')]
+
+
+def way_in():
+    global G
+    G = 'aleja'
+    paving(-AVX, AVX, -76.6, -14.3, 5, 13, 11, 'bazalt2')
+    solid(0, -45.45, AVX, 31.15, -0.6, FL - 0.04)
+    G = 'pylony'
+    pylon(-1, True)
+    pylon(1, False)
+    # low walls between the sentinels, broken, sand over their feet
+    rr = random.Random(17)
+    for sx in (-1, 1):
+        for y0, y1 in (((-67.0, -62.5), (-55.5, -47.5), (-40.5, -32.5), (-25.5, -19.0)) if sx < 0 else ((-67.0, -62.5), (-55.5, -47.5))):
+            n = max(1, round((y1 - y0) / 4))
+            for i in range(n):
+                a, b = y0 + (y1 - y0) * i / n, y0 + (y1 - y0) * (i + 1) / n
+                if (sx, i, y0) == (-1, 1, -40.5):
+                    continue
+                h = rr.choice((2.8, 2.8, 2.1))
+                x0, x1 = sorted((sx * 12.6, sx * 14.4))
+                boxr('piaskowiec' if i % 2 else 'piaskowiec2', x0, x1, a + 0.05, b - 0.05, -0.5, h)
+                if h > 2.5:
+                    boxr('piaskowiec3', x0 - 0.3, x1 + 0.3, a + 0.02, b - 0.02, h, h + 0.6)
+                with face((sx * 12.6, (a + b) / 2, 0), -sx * math.pi / 2):
+                    chevrons('rzezba', -(b - a) / 2 + 0.2, (b - a) / 2 - 0.2, h - 0.2, 1.3, 1.25, 0.12)
+                solid(sx * 13.5, (a + b) / 2, 1.0, (b - a) / 2, -0.5, h + 0.5)
+    G = 'straznicy'
+    for k, (sx, y, state) in enumerate(SENTINELS):
+        with place((sx * 13.8, y, 0), rz=-sx * math.pi / 2):
+            sentinel(state, 60 + k * 3)
+    # what the broken ones have lost, off the way
+    with place((-19.8, -43.0, 0.2), rz=0.5, rx=-1.2, ry=0.3):
+        king_head(0.62, 'czern', 3, lite=True, m='bazalt2', m2='bazalt', beard=False)
+    with place((-19.2, -49.2, 0.7), rz=2.2, rx=1.45):
+        hull('bazalt', [(sx * a, y, zz) for sx in (-1, 1) for a, y, zz in ((1.5, -1.0, 0), (1.5, 1.3, 0), (2.5, -1.1, 3.4), (2.5, 1.4, 3.4), (1.2, -0.8, 4.2), (1.2, 1.0, 4.2))])
+        for sx in (-1, 1):
+            hull('bazalt2', [(sx * a, y, zz) for a, y, zz in ((1.9, -1.2, 4.1), (1.9, 1.4, 4.1), (3.3, -0.9, 3.2), (3.3, 1.1, 3.2), (3.2, -0.8, 2.1), (3.2, 1.0, 2.1), (2.0, -1.2, 2.2), (2.0, 1.4, 2.2))])
+    solid(-19.4, -47.0, 2.4, 3.0, -0.5, 1.9, 0.5)
+    with place((-19.6, -17.0, 0.3), rz=-0.9, rx=-1.0, ry=-0.5):
+        king_head(0.62, 'czern', 4, lite=True, m='bazalt2', m2='bazalt', beard=False)
+    solid_cyl(-19.6, -17.4, 1.5, -0.5, 2.2)
+
+
+# ---------------------------------------------------------------- the forecourt and its colonnade
+def column(x, y, h, seed=0, cap=True, z=FL, r=1.55):
+    """A painted pillar: a drum base, a banded shaft, a spreading capital; a torn top where it has none."""
+    rr = random.Random(900 + seed)
+    cyl('piaskowiec2', (x, y, z - 0.4), r * 1.45, 1.2, 8, r * 1.35)
+    zt = z + h
+    if cap:
+        cyl('piaskowiec', (x, y, z + 0.8), r, h - 3.4, 8, r * 0.84)
+        cyl('ochra', (x, y, zt - 4.6), r * 0.98, 1.1, 8, r * 0.98)
+        cyl('piaskowiec3', (x, y, zt - 2.7), r * 0.86, 2.0, 8, r * 1.5)
+        cyl('lazur', (x, y, zt - 3.1), r * 0.98, 0.5, 8)
+        boxr('piaskowiec2', x - r * 1.35, x + r * 1.35, y - r * 1.35, y + r * 1.35, zt - 0.7, zt)
+    else:
+        n = 8
+        hull('piaskowiec', [(x + r * math.cos(math.tau * i / n), y + r * math.sin(math.tau * i / n), z + 0.8) for i in range(n)] +
+             [(x + r * 0.9 * math.cos(math.tau * i / n), y + r * 0.9 * math.sin(math.tau * i / n), zt - rr.uniform(0, 2.2)) for i in range(n)])
+    cyl('rzezba', (x, y, z + 2.0), r * 1.03, 0.5, 8)
+    solid_cyl(x, y, r * 1.3, -0.4, zt)
+
+
+def drum_row(x, y, rz, n, seed, r=1.45):
+    """A fallen pillar: its drums in a row, sunk a little."""
+    rr = random.Random(seed)
+    with place((x, y, 0), rz=rz):
+        p = 0.0
+        for i in range(n):
+            L = rr.uniform(2.4, 3.6)
+            cyl('piaskowiec' if i % 2 else 'piaskowiec3', (p, rr.uniform(-0.4, 0.4), r * 0.62), r, L, 8, r * 0.95, (0, math.pi / 2, rr.uniform(-0.16, 0.16)))
+            p += L + rr.uniform(0.2, 0.9)
+        solid(p / 2, 0, p / 2, r * 0.95, -0.4, r * 1.55)
+
+
+def forecourt():
+    global G
+    G = 'dziedziniec'
+    paving(-25.0, 25.0, -14.0, 14.3, 10, 6, 21, None, lambda x, y: math.hypot(x, y) < 8.0)
+    solid(0, 0.15, 25.0, 14.15, -0.6, FL - 0.04)
+    # the seal: rings of basalt and pale stone, the fan of blades in gold
+    zi = FL + 0.07
+    cyl('szczelina', (0, 0, -0.2), 10.2, FL + 0.22, 20)
+    for i in range(20):
+        if i in (3, 12):
+            continue
+        a0, a1 = math.tau * (i + 0.05) / 20, math.tau * (i + 0.95) / 20
+        wedge_ring('bazalt2' if i % 2 else 'bazalt', 8.0, 10.1, a0, a1, 0.0, zi, 0.05 * (i % 3 == 0))
+    for i in range(14):
+        a0, a1 = math.tau * (i + 0.05) / 14, math.tau * (i + 0.95) / 14
+        wedge_ring('piaskowiec3' if i % 2 else 'plyta3', 5.4, 7.75, a0, a1, 0.0, zi)
+    cyl('bazalt', (0, 0, 0.0), 5.15, zi, 14)
+    with place((0, -2.6, zi), rx=-math.pi / 2):
+        blades((0, 0), 2.1, 'braz', 0.06)
+    G = 'kolumny'
+    for sx in (-1, 1):
+        for y in (3.5, 11.0):
+            column(sx * 21.5, y, 15.0, int(y) + sx)
+        # the lintel over the standing pair, dark tongues on it
+        with place((sx * 21.5, 7.25, FL + 15.0)):
+            boxr('piaskowiec', -2.0, 2.0, -6.2, 6.2, 0, 2.3)
+            boxr('piaskowiec3', -2.4, 2.4, -6.5, 6.5 if sx < 0 else 4.2, 2.3, 3.1)
+            for s2 in (-1, 1):
+                with face((s2 * 2.0, 0, 0), s2 * math.pi / 2):
+                    chevrons('rzezba', -5.9, 5.9, 2.1, 1.4, 1.45, 0.12)
+            with face((0, -6.2, 0)):
+                blades((0, 0.6), 0.6, 'braz', 0.2)
+    column(-21.5, -4.0, 9.5, 3, False)
+    column(-21.5, -11.5, 6.0, 4, False)
+    drum_row(-25.5, -7.0, 2.75, 4, 31)
+    column(21.5, -4.0, 5.0, 5, False)
+    # (nothing east of the forecourt's south corner: the wide way on to the Elite's ring)
+    for x, y in ((-17.5, -11.2), (-17.5, 9.5), (17.5, 9.5)):
+        brazier((x, y, FL), 3.4, 1.05)
+
+
+# ---------------------------------------------------------------- the Elite's ring
+EX, EY = 46.5, -20.3
+
+
+def stele(h, seed, whole=True, w=2.5):
+    """A tall painted stone of the ring; local: its face -Y, towards the ring's middle."""
+    boxr('piaskowiec2', -w - 0.5, w + 0.5, -1.5, 1.7, -0.5, 1.2)
+    t = 0.86
+    hull('piaskowiec', [(sx * w, y, 1.2) for sx in (-1, 1) for y in (-1.0, 1.2)] + [(sx * w * t, y, h) for sx in (-1, 1) for y in (-0.8, 1.0)])
+    lean = 0.2 / (h - 1.2)
+    with face((0, -1.0, 1.2), 0, lean):
+        relb('ochra' if seed % 2 else 'lazur', -w * 0.72, w * 0.72, 0.7, h - 2.6, 0.12)
+        bearer(0.1, 1.0, 1.0, 1 if seed % 3 else -1, 'piaskowiec3', 0.28, 0.0, False)
+        if h > 11:
+            blades((0, 7.4), 0.95, 'braz', 0.3)
+    with face((0, -1.0, 1.2), 0, lean):
+        crack([(-w * 0.62, h - 1.4), (-w * 0.3, h - 2.7), (-w * 0.55, h - 3.9), (-w * 0.2, h - 5.0)], 0.12, 0.0, 0.17)
+    if whole:
+        boxr('piaskowiec3', -w - 0.1, w + 0.1, -1.3, 1.4, h, h + 1.0)
+        for sx in (-1, 0, 1):
+            hull('piaskowiec2', [(sx * w * 0.62 + a, y, h + 1.0) for a in (-0.7, 0.7) for y in (-0.7, 0.8)] + [(sx * w * 0.62, 0, h + (3.4 if sx == 0 else 2.6))])
+    else:
+        broken('piaskowiec', -w * t, w * t, -0.8, 1.0, h - 0.1, h + 0.1, h + 2.4, seed, 3)
+    with face((0, 1.2, 1.2), math.pi, lean):
+        chevrons('rzezba', -w * 0.8, w * 0.8, h - 2.4, 1.5, 1.3, 0.14)
+        relb('ochra', -w * 0.85, w * 0.85, 0.8, 1.6, 0.14)
+        relb('rzezba', -w * 0.62, w * 0.62, 2.6, h - 5.0, 0.1)
+    solid(0, 0.1, w + 0.2, 1.3, -0.5, h + 1.0)
+
+
+def elite_ring():
+    global G
+    G = 'krag'
+    with place((EX, EY, 0)):
+        cyl('szczelina', (0, 0, -0.4), 16.2, 0.52, 24)
+        cyl('bazalt', (0, 0, 0.0), 4.3, FL + 0.03, 12)
+        with place((0, 0, FL + 0.03), rz=-math.pi / 2):
+            with place((0, -2.1, 0), rx=-math.pi / 2):
+                blades((0, 0), 1.65, 'braz', 0.05)
+        rr = random.Random(33)
+        for r0, r1, n, ms in ((4.5, 8.4, 12, ('plyta3', 'plyta')), (8.6, 12.4, 18, ('plyta2', 'plyta')), (12.6, 16.1, 24, ('bazalt2', 'plyta3'))):
+            for i in range(n):
+                if r0 > 8 and rr.random() < 0.07:
+                    continue
+                g = 0.09 / r1
+                a0, a1 = math.tau * i / n + g, math.tau * (i + 1) / n - g
+                wedge_ring(ms[i % 2], r0, r1, a0, a1, 0.0, FL + rr.choice((0, 0.02, -0.03)), rr.choice((0, 0, 0, 0.1)))
+        solid_cyl(0, 0, 16.0, -0.5, FL - 0.04)
+        for k, (deg, h, whole) in enumerate(((112, 12.5, True), (84, 13.5, True), (56, 7.0, False), (-56, 13.5, True), (-84, 9.0, False), (-112, 12.5, True))):
+            a = math.radians(deg)
+            with place((20.0 * math.cos(a), 20.0 * math.sin(a), 0), rz=a - math.pi / 2):
+                stele(h, k + 3, whole)
+        for deg in (131, 34, -34, -131):
+            a = math.radians(deg)
+            brazier((18.7 * math.cos(a), 18.7 * math.sin(a), 0.0), 3.6, 1.15, 460)
+    # the third king in the sand up to the chest, looking down on the ring
+    G = 'krol'
+    with place((71.5, EY, -9.6), rz=-math.pi / 2 - 0.06, rx=0.06, ry=-0.05):
+        with scaled(1.62):
+            torso(left=False, right=False)
+            with place((0, -0.1, 10.3), rz=0.0, rx=0.1):
+                king_head(1.42, 'zar', 5)
+    solid(71.5, EY, 4.0, 11.0, -0.5, 1.6)
+    solid(71.0, EY, 3.4, 4.4, 0, 24.0)
+    solid(71.5, EY, 3.6, 10.6, 1.6, 4.4)
+    # sand on its shoulders
+    for sy in (-1, 1):
+        drift([(70.0 + a, EY + sy * b, 4.0) for a, b in ((-1.4, 5.0), (3.6, 5.0), (-1.2, 10.4), (3.2, 10.4))], [(71.2, EY + sy * 6.0, 5.7), (71.4, EY + sy * 8.6, 5.2)])
+
+
+# ---------------------------------------------------------------- the three side tombs
+def opened_tomb():
+    """East: open, its door slabs thrown down, a cold light over the coffin inside. Local: front -Y at y 0."""
+    H = 14.0
+    for sx in (-1, 1):
+        hull('piaskowiec', [(sx * a, y, z) for a, y, z in ((3.0, 0, 0), (9.6, 0, 0), (3.0, 14, 0), (9.6, 14, 0), (3.0, 0.8, H), (8.8, 0.8, H), (3.0, 13.2, H), (8.8, 13.2, H))])
+        with face((sx * 6.3, 0, 0), 0, 0.8 / H):
+            relb('ochra', -2.2, 2.2, 1.6, 11.0, 0.12)
+            bearer(-0.3 * -sx, 2.0, 1.25, -sx, 'piaskowiec3', 0.3)
+            relb('rzezba', -3.0, 3.0, 11.6, 12.1, 0.2)
+        with face((sx * 9.6, 7, 0), sx * math.pi / 2, 0.8 / H):
+            chevrons('rzezba', -6.0, 6.0, 11.6, 2.0, 2.0, 0.14)
+            for k in range(3):
+                relb('rzezba', -4.6 + k * 3.6, -2.6 + k * 3.6, 2.0, 8.0, 0.1)
+            for k in range(4):
+                masonry(-6.4 + k * 3.6, -4.8 + k * 3.6, 1.4, 9.0, 3, 130 + k + sx, 0.0)
+        boxr('piaskowiec2', min(sx * 2.7, sx * 10.1), max(sx * 2.7, sx * 10.1), -0.6, 14.4, -0.5, 1.2)
+        solid(sx * 6.3, 7.0, 3.3, 7.2, -0.5, 18.0)
+        # painted pillars by the door
+        hull('piaskowiec3', [(sx * a, y, z) for a in (2.7, 3.9) for y, z in ((-0.9, 0), (0.6, 0), (-0.4, 10.4), (0.9, 10.4))])
+    boxr('piaskowiec2', -3.0, 3.0, 11.0, 14.0, -0.4, H)
+    boxr('lazur', -3.0, 3.0, 10.7, 11.0, 0.2, 10.0)
+    with face((0, 10.7, 0)):
+        blades((0, 5.6), 1.2, 'braz', 0.2)
+    boxr('piaskowiec', -3.0, 3.0, 0.9, 13.0, 10.0, H - 0.15)
+    boxr('piaskowiec3', -4.4, 4.4, -1.0, 1.4, 10.0, 11.6)
+    chevrons('lazur', -4.2, 4.2, 11.4, 1.1, 1.05, 0.12, -1.0)
+    with place((0, 0.8, 0)):
+        cornice(-9.0, 9.0, H, 0, 2.8, 1.2, 1.5, 12.6)
+    hull('piaskowiec2', [(sx * a, y, z) for sx in (-1, 1) for a, y, z in ((5.6, 3.0, H + 3.6), (5.6, 11.6, H + 3.6), (4.6, 4.2, H + 7.0), (4.6, 10.6, H + 7.0))])
+    with face((0, 3.0, H + 3.6), 0, 0.34):
+        blades((0, 0.9), 0.85, 'braz', 0.25)
+    # inside: the floor, the coffin with its lid pushed off
+    boxr('plyta2', -3.0, 3.0, -0.4, 10.8, -0.4, FL)
+    boxr('bazalt', -1.6, 1.6, 5.2, 9.8, FL, 2.0)
+    boxr('tur', -1.1, 1.1, 5.7, 9.3, 1.95, 2.12)
+    box('bazalt2', (1.5, 6.6, 1.5), (2.6, 4.6, 0.5), (0, 0.95, 0.12))
+    solid(0, 7.4, 1.7, 2.4, 0, 2.6)
+    solid(0, 12.4, 3.2, 1.6, -0.5, 18.0)
+    solid(0, 5.0, 3.0, 5.6, -0.5, FL)
+    p = XF @ Vector((0, 6.0, 5.0))
+    LIGHTS.append(((round(p.x, 1), round(p.y, 1), round(p.z, 1)), 260, (0.42, 0.88, 1.0)))
+    # the two leaves of the door: one down flat and broken, one leaning on the wall
+    box('bazalt', (-1.2, -4.4, 0.3), (3.0, 5.0, 0.7), (0.05, 0.03, 0.35))
+    box('bazalt', (0.9, -8.6, 0.2), (2.8, 2.6, 0.7), (-0.1, 0.08, 0.8))
+    box('braz', (-1.2, -4.4, 0.62), (2.6, 0.5, 0.2), (0.05, 0.03, 0.35))
+    box('bazalt', (5.7, -1.9, 4.2), (3.0, 0.7, 8.6), (-0.26, 0, 0.06))
+    box('braz', (5.7, -2.3, 4.2), (2.6, 0.2, 0.5), (-0.26, 0, 0.06))
+    solid(5.7, -1.4, 1.6, 1.4, -0.5, 8.0)
+    solid(-1.2, -4.4, 1.5, 2.5, -0.5, 0.62, 0.35)
+
+
+def fallen_tomb():
+    """West: its roof and front caved in; the painted back wall stands in the open. Local: front -Y at y 0."""
+    boxr('piaskowiec2', -11.0, 11.0, -0.8, 14.6, -0.5, 1.0)
+    # what stands: the west wall, the back wall with its paintings, a torn front corner
+    hull('piaskowiec', [(-10.4, y, 1.0) for y in (0, 14)] + [(-7.6, y, 1.0) for y in (0, 14)] + [(-9.8, y, 13.0) for y in (0.6, 13.6)] + [(-7.6, y, 13.0) for y in (0.6, 13.6)])
+    boxr('piaskowiec', -7.6, 3.0, 11.6, 14.0, 1.0, 13.0)
+    broken('piaskowiec', 3.0, 10.4, 11.6, 14.0, 1.0, 4.0, 10.5, 51, 3)
+    with face((-2.3, 11.6, 1.0)):
+        relb('ochra', -5.0, 5.0, 1.0, 10.6, 0.12)
+        for k in range(3):
+            bearer(-3.4 + k * 3.1, 1.4, 1.15, 1, ('piaskowiec3', 'lazur', 'piaskowiec3')[k], 0.3, 0.0, False)
+        chevrons('rzezba', -5.0, 5.0, 10.4, 1.4, 1.4, 0.25)
+        relb('braz', -5.0, 5.0, 10.8, 11.2, 0.25)
+    boxr('piaskowiec3', -10.6, 1.0, 10.8, 14.6, 13.0, 14.0)
+    boxr('piaskowiec3', -10.6, -7.0, 0.0, 10.8, 13.0, 14.0)
+    broken('piaskowiec', -7.6, -4.0, 0.2, 2.6, 1.0, 5.0, 10.5, 52, 2)
+    with face((-8.9, 0.0, 1.0), 0, 0.05):
+        relb('ochra', -1.2, 1.2, 0.8, 9.6, 0.12)
+        blades((0, 5.6), 0.85, 'braz', 0.3)
+    broken('piaskowiec', 8.0, 10.4, 0.4, 11.6, 1.0, 2.0, 6.0, 53, 1)
+    with face((-3.0, 14.0, 1.0), math.pi):
+        masonry(-5.6, 6.8, 0.5, 11.5, 14, 141)
+    with face((-8.9, 0.0, 1.0), 0, 0.05):
+        masonry(-1.4, 1.3, 9.8, 11.6, 2, 142)
+    with face((-10.4, 7.0, 1.0), -math.pi / 2, 0.05):
+        masonry(-6.4, 6.4, 0.5, 8.6, 13, 143)
+        chevrons('rzezba', -6.0, 6.0, 11.0, 2.0, 2.0, 0.14)
+    # the roof's slabs, slid down on the rubble; a pillar left standing under nothing
+    box('piaskowiec2', (4.4, 7.4, 4.0), (5.4, 9.0, 1.3), (0.10, 0.62, 0.05))
+    box('piaskowiec3', (-1.6, 6.6, 3.2), (5.2, 8.4, 1.2), (0.42, -0.24, 0.1))
+    box('piaskowiec2', (2.4, 0.6, 1.8), (7.0, 3.0, 1.4), (0.35, 0.12, -0.25))
+    column(-4.2, 6.4, 8.0, 14, False, 1.0, 1.1)
+    rr = random.Random(57)
+    for k in range(9):
+        s = rr.uniform(1.0, 2.3)
+        x, y = rr.uniform(-3, 11), rr.uniform(-6.5, -1.0)
+        box(('piaskowiec', 'piaskowiec2', 'piaskowiec3')[k % 3], (x, y, s * 0.25), (s * 1.4, s, s * 0.9), (rr.uniform(-0.4, 0.4), rr.uniform(-0.4, 0.4), rr.uniform(0, 3)))
+        solid(x, y, s * 0.55, s * 0.5, -0.5, s * 0.6)
+    solid(-9.1, 7.0, 1.5, 7.2, -0.5, 14.0)
+    solid(0, 12.8, 10.5, 1.4, -0.5, 13.0)
+    solid(1.6, 6.0, 9.2, 6.6, -0.5, 3.4)
+    solid(-5.6, 1.4, 1.8, 1.4, -0.5, 9.0)
+
+
+def buried_tomb():
+    """South-west: only the head of its front looks out of the dune. Local: front -Y at y 0, the ground at z 0."""
+    with place((0, 0, -0.6), rx=-0.09, ry=0.05):
+        for sx in (-1, 1):
+            hull('piaskowiec', [(sx * a, y, z) for a, y, z in ((3.4, 0, -2), (9.6, 0, -2), (3.4, 14, -2), (9.6, 14, -2), (3.4, 0.4, 4.4), (9.2, 0.4, 4.4), (3.4, 13.6, 4.4), (9.2, 13.6, 4.4))])
+            with face((sx * 6.4, 0.1, 0), 0, 0.06):
+                relb('ochra', -2.4, 2.4, -0.5, 3.6, 0.14)
+                blades((0, 1.2), 0.85, 'braz', 0.3)
+        boxr('czern', -3.4, 3.4, 1.6, 13, -2, 2.2)
+        boxr('piaskowiec3', -4.8, 4.8, -0.9, 2.0, 2.2, 4.0)
+        chevrons('lazur', -4.6, 4.6, 3.8, 1.2, 1.15, 0.12, -0.9)
+        boxr('piaskowiec', -9.2, 9.2, 0.6, 13.6, 4.0, 5.0)
+        cornice(-9.6, 9.6, 4.6, 0.2, 2.8, 1.3, 1.6, 13.4)
+        hull('piasek', [(-9.6, 13, 8.0), (-9.4, 5, 8.2), (9.5, 13, 8.0), (4.0, 3.5, 8.2), (0, 9, 9.8), (-5, 10, 9.6), (9.6, 8, 8.2)])
+    solid(0, 6.6, 9.6, 7.0, -0.5, 7.4)
+    # two of its pillars' heads beside the slot
+    for x, y, t in ((-6.8, -5.4, 0.16), (6.4, -6.2, -0.22)):
+        cyl('piaskowiec3', (x, y, -0.6), 1.2, 2.2, 8, 2.1, (t, t * 0.6, 0.2))
+        box('piaskowiec2', (x + t * 1.4, y - t * 2.2, 1.95), (3.8, 3.8, 0.8), (t, t * 0.6, 0.2))
+        solid(x, y, 1.9, 1.9, -0.5, 2.2)
+
+
+def side_tombs():
+    global G
+    G = 'grobowiec_w'
+    with place((58.0, 11.5, 0), rz=-0.10), scaled(1.12):
+        opened_tomb()
+    G = 'grobowiec_z'
+    with place((-55.5, 15.0, 0), rz=0.32), scaled(1.22):
+        fallen_tomb()
+    G = 'grobowiec_pd'
+    with place((-45.0, -52.0, 0), rz=0.72):
+        buried_tomb()
+
+
+# ---------------------------------------------------------------- obelisks, urns, the robbers' dig, stones
+def obelisk(c, h, w, rz=0.0, rx=0.0, ry=0.0, seed=0, z0=0.0, tip=True):
+    """A basalt needle with gilded cap and a column of carved signs on two faces; sunk 2 studs."""
+    with place(c, rz=rz, rx=rx, ry=ry):
+        hull('bazalt', [(sx * w / 2, sy * w / 2, -2.0) for sx in (-1, 1) for sy in (-1, 1)] + [(sx * w * 0.36, sy * w * 0.36, h) for sx in (-1, 1) for sy in (-1, 1)])
+        if tip:
+            hull('braz', [(sx * w * 0.36, sy * w * 0.36, h) for sx in (-1, 1) for sy in (-1, 1)] + [(0, 0, h + w * 0.95)])
+        t = w * 0.14 / (h + 2)
+        for r_ in (0, math.pi / 2):
+            with face((math.sin(r_) * w / 2 * 0.98, -math.cos(r_) * w / 2 * 0.98, -2.0), r_, t):
+                n = int(h // 3.2)
+                for k in range(n):
+                    z = 3.2 + k * 3.1
+                    q = 1 - 0.28 * z / (h + 2)
+                    if (k + seed) % 3 == 0:
+                        blades((0, z + 0.5), 0.42 * w * q / 1.3, 'braz', 0.12)
+                    elif (k + seed) % 3 == 1:
+                        for j in range(2):
+                            relb('piaskowiec3', -w * 0.26 * q, w * 0.26 * q, z + 0.3 + j * 0.8, z + 0.65 + j * 0.8, 0.12)
+                    else:
+                        rel('piaskowiec3', [(-w * 0.24 * q, z + 0.3), (w * 0.24 * q, z + 0.3), (0, z + 1.9)], 0.12)
+
+
+def obelisks():
+    global G
+    G = 'obeliski'
+    obelisk((-37.0, -20.0, 0), 23.0, 3.4, 0.3, 0.05, -0.13, 1)
+    solid(-37.4, -20.0, 1.9, 1.8, -0.5, 14.0, 0.3)
+    obelisk((-66.0, -8.0, 0), 17.0, 3.0, -0.4, -0.12, 0.2, 2)
+    solid(-65.2, -7.8, 2.0, 1.8, -0.5, 12.0)
+    # one in three pieces on the ground
+    obelisk((-30.0, -66.0, 0.6), 7.0, 3.0, 0.9, math.pi / 2 - 0.06, 0.0, 0)
+    solid(-27.3, -68.2, 1.7, 4.8, -0.5, 1.9, 0.9)
+    with place((-21.0, -72.0, 0.7), rz=1.3, rx=0.2):
+        hull('bazalt', [(a, b, c) for a in (-1.2, 1.2) for b in (-1.8, 1.4) for c in (-1.1, 1.1)])
+    solid(-21.0, -72.0, 1.4, 1.8, -0.5, 1.7, 1.3)
 
 
 def shard(c, s, seed, m='dzban'):
@@ -363,1045 +1258,107 @@ def shard(c, s, seed, m='dzban'):
     hull(m, [(c[0] + rr.uniform(-s, s), c[1] + rr.uniform(-s, s), c[2] + rr.uniform(0, 0.12)) for _ in range(5)])
 
 
-def wheel(c, r, rot, m='drewno', spokes=6, broken=0):
-    """Cart wheel: rim segments + hub + spokes; broken = number of missing rim segments/spokes."""
+def urn(c, s=1.0, rot=(0, 0, 0), m='dzban', seed=0):
     M = mtx(c, rot)
-    n = 10
-    for i in range(n - broken):
-        a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
-        hull(m, [((r - dr) * math.cos(a), (r - dr) * math.sin(a), dz) for a in (a0, a1) for dr in (0, 0.32)
-                 for dz in (-0.2, 0.2)], M)
-    hull('belki', [(0.42 * math.cos(2 * math.pi * i / 6), 0.42 * math.sin(2 * math.pi * i / 6), dz)
-                   for i in range(6) for dz in (-0.35, 0.35)], M)
-    for i in range(spokes - (1 if broken else 0)):
-        a = 2 * math.pi * (i + 0.3) / spokes
-        hull('belki', [(rr_ * math.cos(a) + dx, rr_ * math.sin(a) + dy, dz) for rr_ in (0.35, r - 0.2)
-                       for dx, dy in ((-0.07 * math.sin(a), 0.07 * math.cos(a)), (0.07 * math.sin(a), -0.07 * math.cos(a)))
-                       for dz in (-0.09, 0.09)], M)
-
-
-def skull(c, s=1.0, rz=0.0, horns=True, seed=0, tilt=0.0):
-    """Bleached horned animal skull lying on the sand (invented beast, no blood)."""
-    with place(c, rz=rz, rx=tilt):
-        hull('kosc', [(x * s, y * s, z * s) for x, y, z in
-                      ((-0.7, -0.6, 0), (0.7, -0.6, 0), (-0.75, 0.6, 0), (0.75, 0.6, 0), (-0.65, -0.4, 0.95),
-                       (0.65, -0.4, 0.95), (-0.6, 0.55, 0.9), (0.6, 0.55, 0.9), (-0.3, -2.0, 0.05), (0.3, -2.0, 0.05),
-                       (-0.25, -1.9, 0.45), (0.25, -1.9, 0.45))])
-        for sx in (-1, 1):
-            box('oczodol', (sx * 0.42 * s, -0.62 * s, 0.6 * s), (0.36 * s, 0.12 * s, 0.32 * s), (0.3, 0, sx * 0.4))
-            box('oczodol', (sx * 0.1 * s, -1.95 * s, 0.28 * s), (0.12 * s, 0.1 * s, 0.14 * s))
-            if horns:
-                p0 = Vector((sx * 0.6 * s, 0.3 * s, 0.8 * s))
-                p1 = p0 + Vector((sx * 1.0 * s, 0.5 * s, 0.5 * s))
-                p2 = p1 + Vector((sx * 0.6 * s, 0.9 * s, -0.2 * s))
-                p3 = p2 + Vector((sx * -0.2 * s, 0.7 * s, -0.4 * s))
-                limb('kosc2', p0, p1, 0.26 * s, 0.2 * s, 5)
-                limb('kosc2', p1, p2, 0.2 * s, 0.13 * s, 5)
-                limb('kosc2', p2, p3, 0.13 * s, 0.0, 4)
-
-
-def ash_drift(c, L, W, h, rz, seed, m='popiol'):
-    """Low asymmetric ash drift / dune: wide flat base, crest pushed to the lee side."""
-    rr = random.Random(seed)
-    pts = []
-    for i in range(12):
-        a = 2 * math.pi * i / 12
-        k = rr.uniform(0.85, 1.08)
-        pts.append((L * math.cos(a) * k, W * math.sin(a) * k, -0.25))
-    for t in (-0.55, -0.2, 0.2, 0.55):
-        pts.append((t * L, W * 0.35 + rr.uniform(-0.1, 0.1) * W, h * (1 - 1.2 * t * t) * rr.uniform(0.85, 1.0)))
-    for t in (-0.75, 0.0, 0.7):
-        pts.append((t * L, -W * 0.45, h * 0.35 * (1 - t * t)))
-    for i in range(10):
-        a = 2 * math.pi * i / 10
-        pts.append((0.68 * L * math.cos(a), 0.6 * W * math.sin(a) + 0.1 * W, h * 0.5 * rr.uniform(0.9, 1.05)))
-    hull(m, pts, mtx(c, (0, 0, rz)))
-
-
-def thorn_bush(c, s, seed):
-    rr = random.Random(seed)
-    x, y, z = c
-    for k in range(7):
-        a = rr.uniform(0, 6.28)
-        el = rr.uniform(0.5, 1.1)
-        L = rr.uniform(1.6, 2.8) * s
-        p1 = Vector((x + math.cos(a) * math.cos(el) * L, y + math.sin(a) * math.cos(el) * L, z + math.sin(el) * L))
-        limb('wegiel2' if k % 2 else 'kora', (x, y, z), p1, 0.12 * s, 0.03, 4)
-        p2 = p1 + Vector((math.cos(a + 0.8) * 0.9 * s, math.sin(a + 0.8) * 0.9 * s, 0.4 * s))
-        beam('kora', p1, p2, 0.06)
-
-
-
-# ---------------------------------------------------------------- layout constants
-FLOOR = -2.4               # avenue paving level
-AVX = 10.0                 # inner face of the avenue walls (|x|)
-AVT = 1.6                  # wall thickness
-AV_RAMP = -72.0            # south mouth of the ramp (ground level)
-AV_S = -58.0               # foot of the ramp
-AV_N = -15.0               # foot of the north stairs
-FC_X, FC_Y = 27.0, 10.0    # forecourt half extents (x), y -10..10
-PAVE = 0.15                # forecourt paving top
-
-
-def V(*a):
-    return Vector(a)
-
-
-# ---------------------------------------------------------------- invented glyphs (no religious symbols)
-def glyph(p, u, v, n, kind, s=1.0, m='rzezba', t=0.14):
-    """Carved line glyph centred at p on a face (u right, v up, n out). Kinds: 0 hexagon ring with a chevron,
-    1 zigzag, 2 chevrons, 3 triangle with a base bar, 4 seed (lens with a midline), 5 double wave, 6 claw strokes,
-    7 double ring. No dots in rings or lenses (no sun or eye signs), nothing cross-shaped."""
-    p, u, v, n = Vector(p), Vector(u), Vector(v), Vector(n)
-
-    def P(a, b):
-        return p + u * (a * s) + v * (b * s) + n * 0.04
-
-    def quad(pts):
-        q = [Vector(x) for x in pts]
-        if ((q[1] - q[0]).cross(q[2] - q[1])).dot(n) < 0:
-            q.reverse()
-        poly(m, q)
-
-    def L(a0, b0, a1, b1):
-        A, B = P(a0, b0), P(a1, b1)
-        d = (B - A).normalized()
-        w = n.cross(d) * (t * s / 2)
-        A, B = A - d * (t * s / 2), B + d * (t * s / 2)
-        quad([A - w, B - w, B + w, A + w])
-
-    def dot(a, b, r=0.11):
-        quad([P(a - r, b - r), P(a + r, b - r), P(a + r, b + r), P(a - r, b + r)])
-
-    def ring(r, k=8):
-        for i in range(k):
-            a0, a1 = 2 * math.pi * i / k, 2 * math.pi * (i + 1) / k
-            L(r * math.cos(a0), r * math.sin(a0), r * math.cos(a1), r * math.sin(a1))
-
-    kind %= 8
-    if kind == 0:
-        ring(0.45, 6)
-        L(-0.22, -0.12, 0.0, 0.14)
-        L(0.0, 0.14, 0.22, -0.12)
-    elif kind == 1:
-        pts = [(-0.5, -0.12), (-0.25, 0.18), (0.0, -0.12), (0.25, 0.18), (0.5, -0.12)]
-        for a, b in zip(pts, pts[1:]):
-            L(a[0], a[1], b[0], b[1])
-    elif kind == 2:
-        for k in range(3):
-            b = 0.42 - k * 0.32
-            L(-0.4, b, 0.0, b - 0.22)
-            L(0.0, b - 0.22, 0.4, b)
-    elif kind == 3:
-        tri = [(-0.45, -0.36), (0.45, -0.36), (0.0, 0.42)]
-        for i in range(3):
-            L(*tri[i], *tri[(i + 1) % 3])
-        L(-0.22, -0.16, 0.22, -0.16)
-    elif kind == 4:
-        for sb in (1, -1):
-            pts = [(a, sb * 0.26 * math.cos(math.pi * a)) for a in (-0.5, -0.25, 0.0, 0.25, 0.5)]
-            for a, b in zip(pts, pts[1:]):
-                L(a[0], a[1], b[0], b[1])
-        L(-0.3, 0.0, 0.3, 0.0)
-    elif kind == 5:
-        for b0 in (0.2, -0.2):
-            pts = [(-0.5 + i * 0.25, b0 + (0.1 if i % 2 else -0.1)) for i in range(5)]
-            for a, b in zip(pts, pts[1:]):
-                L(a[0], a[1], b[0], b[1])
-    elif kind == 6:
-        for k in range(3):
-            L(-0.42 + k * 0.32, -0.42, -0.18 + k * 0.32, 0.42)
-    else:
-        ring(0.45)
-        ring(0.2, 6)
-
-
-def glyph_row(p, u, v, n, kinds, s, step, m='rzezba'):
-    p, u = Vector(p), Vector(u)
-    w = (len(kinds) - 1) * step
-    for i, k in enumerate(kinds):
-        glyph(p + u * (-w / 2 + i * step), u, v, n, k, s, m)
-
-
-FRONT = ((1, 0, 0), (0, 0, 1), (0, -1, 0))     # face pointing -Y: u, v, n
-
-
-# ---------------------------------------------------------------- the invented guardian beast head
-def drake_head(s=1.0, eyes='zar', m='piaskowiec', m2='piaskowiec2'):
-    """Ash-drake head facing -Y from the neck top: long snout, heavy brows, ram horns curling back, a crest fin."""
-    def S(pts):
-        return [(x * s, y * s, z * s) for x, y, z in pts]
-
-    hull(m, S([(-0.75, 0.8, 0), (0.75, 0.8, 0), (-0.8, 0.8, 1.5), (0.8, 0.8, 1.5), (-0.85, -0.5, 1.7), (0.85, -0.5, 1.7),
-               (-0.75, -0.6, 0.3), (0.75, -0.6, 0.3), (-0.42, -2.3, 0.45), (0.42, -2.3, 0.45), (-0.36, -2.4, 1.05),
-               (0.36, -2.4, 1.05), (0, -2.6, 0.75), (0, 0.2, 1.9)]))
-    hull(m2, S([(-0.6, 0.4, -0.25), (0.6, 0.4, -0.25), (-0.55, 0.4, 0.3), (0.55, 0.4, 0.3), (-0.3, -2.1, 0.15),
-                (0.3, -2.1, 0.15), (-0.28, -2.15, 0.45), (0.28, -2.15, 0.45)]))
-    for sx in (-1, 1):
-        box(eyes, (sx * 0.8 * s, -0.75 * s, 1.25 * s), (0.14 * s, 0.55 * s, 0.22 * s), (0, 0, -sx * 0.25))
-        hull(m2, S([(sx * 0.45, -0.3, 1.62), (sx * 0.95, -0.3, 1.52), (sx * 0.45, -1.05, 1.48), (sx * 0.95, -0.95, 1.38),
-                    (sx * 0.7, -0.55, 1.95)]))
-        p0 = V(sx * 0.7, 0.5, 1.5) * s
-        p1 = p0 + V(sx * 0.6, 0.9, 0.7) * s
-        p2 = p1 + V(sx * 0.35, 1.0, -0.3) * s
-        p3 = p2 + V(-sx * 0.1, 0.45, -0.85) * s
-        limb(m2, p0, p1, 0.32 * s, 0.25 * s, 6)
-        limb(m2, p1, p2, 0.25 * s, 0.16 * s, 6)
-        limb(m2, p2, p3, 0.16 * s, 0.0, 5)
-        box('rzezba', (sx * 0.2 * s, -2.45 * s, 0.88 * s), (0.14 * s, 0.08 * s, 0.1 * s))
-    hull(m2, S([(-0.08, -0.7, 1.8), (0.08, -0.7, 1.8), (-0.08, 1.3, 1.35), (0.08, 1.3, 1.35), (0, -0.1, 2.55), (0, 0.9, 2.3)]))
-
-
-# ---------------------------------------------------------------- avenue sentinels
-def jagged_top(m, hx, hy, z0, z1, z2, seed, cx=0.0, cy=0.0):
-    """Prism hx x hy from z0 with a broken top between z1 and z2."""
-    rr = random.Random(seed)
-    pts = [(cx + sx * hx, cy + sy * hy, z0) for sx in (-1, 1) for sy in (-1, 1)]
-    for sx, sy in ((-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0)):
-        pts.append((cx + sx * hx, cy + sy * hy, rr.uniform(z1, z2)))
-    hull(m, pts)
-
-
-def sentinel_base(stub, seed):
-    """Plinth, feet, legs and kilt of a standing sentinel (local, facing -Y, origin at the plinth bottom)."""
-    boxr('piaskowiec2', -1.9, 1.9, -1.9, 1.9, 0, 1.4)
-    boxr('piaskowiec', -2.1, 2.1, -2.1, 2.1, 1.4, 1.8)
-    glyph((0, -1.92, 0.72), *FRONT, kind=seed, s=0.85)
-    z0 = 1.8
-    for sx in (-1, 1):
-        boxr('piaskowiec', sx * 0.6 - 0.42, sx * 0.6 + 0.42, -1.1, 0.4, z0, z0 + 0.5)
-        if stub == 'feet':
-            jagged_top('piaskowiec', 0.36, 0.4, z0 + 0.5, z0 + 0.9, z0 + 2.2, seed * 7 + sx, sx * 0.6, -0.2)
-            continue
-        hull('piaskowiec', [(sx * 0.6 + dx, -0.2 + dy, z0 + 0.5) for dx in (-0.36, 0.36) for dy in (-0.42, 0.42)]
-             + [(sx * 0.6 + dx, -0.1 + dy, z0 + 3.2) for dx in (-0.32, 0.32) for dy in (-0.38, 0.38)])
-    if stub == 'feet':
-        return
-    hull('piaskowiec2', [(sx * 1.25, sy * 0.78, z0 + 2.8) for sx in (-1, 1) for sy in (-1, 1)]
-         + [(sx * 0.95, sy * 0.62, z0 + 4.6) for sx in (-1, 1) for sy in (-1, 1)] + [(0, -0.95, z0 + 3.0)])
-    boxr('rzezba', -1.02, 1.02, -0.68, 0.68, z0 + 4.35, z0 + 4.75)
-    # linen strips hanging from the belt
-    for k, (dx, ln) in enumerate(((-0.4, 2.2), (0.35, 1.6))):
-        box('plotno', (dx, -0.84, z0 + 4.4 - ln / 2), (0.32, 0.05, ln), (0.12, 0, 0.15 * (k * 2 - 1)))
-    if stub == 'waist':
-        jagged_top('piaskowiec', 0.95, 0.62, z0 + 4.75, z0 + 4.9, z0 + 6.3, seed * 13)
-
-
-def sentinel_upper(eyes='zar', head=True, spear=True):
-    """Torso, arms and head; origin at the waist."""
-    hull('piaskowiec', [(sx * 0.95, sy * 0.62, 0) for sx in (-1, 1) for sy in (-1, 1)]
-         + [(sx * 1.4, sy * 0.75, 2.4) for sx in (-1, 1) for sy in (-1, 1)]
-         + [(sx * 1.7, sy * 0.7, 3.15) for sx in (-1, 1) for sy in (-1, 1)] + [(sx * 0.9, -0.86, 2.2) for sx in (-1, 1)])
-    hull('piaskowiec2', [(1.85 * math.cos(a), 0.98 * math.sin(a), z) for a in [2 * math.pi * i / 10 for i in range(10)]
-                         for z in (2.75, 3.25)])
-    boxr('rzezba', -1.5, 1.5, -0.86, 0.8, 2.5, 2.72)
-    cyl('piaskowiec', (0, 0, 3.1), 0.55, 1.0, 6)
-    hull('piaskowiec2', [(sx * 0.9, y, 3.2) for sx in (-1, 1) for y in (0.45, 0.95)]
-         + [(sx * 0.62, y, z) for sx in (-1, 1) for y, z in ((0.55, 5.3), (1.15, 4.9))])
-    limb('piaskowiec', (1.75, 0, 2.95), (1.98, -0.1, 1.05), 0.5, 0.42, 6)
-    limb('piaskowiec', (1.98, -0.1, 1.05), (2.0, -0.92, 0.2), 0.42, 0.36, 6)
-    box('piaskowiec2', (2.0, -1.0, 0.1), (0.62, 0.62, 0.62))
-    limb('piaskowiec', (-1.75, 0, 2.95), (-1.98, 0.0, 1.25), 0.5, 0.42, 6)
-    limb('piaskowiec', (-1.98, 0.0, 1.25), (-0.6, -0.9, 1.9), 0.42, 0.36, 6)
-    box('piaskowiec2', (-0.45, -0.95, 1.95), (0.62, 0.55, 0.62))
-    if spear:
-        limb('bazalt', (2.0, -1.0, -4.55), (2.0, -1.0, 5.6), 0.15, 0.13, 6)
-        cyl('braz', (2.0, -1.0, 5.4), 0.22, 0.35, 6)
-        hull('braz', [(2.0, -1.0, 5.75), (1.62, -1.0, 6.5), (2.38, -1.0, 6.5), (2.0, -1.0, 7.7), (2.0, -1.1, 6.5),
-                      (2.0, -0.9, 6.5)])
-    if head:
-        with place((0, 0, 3.9)):
-            drake_head(1.1, eyes)
-
-
-def sentinel(state, seed):
-    """state: full / headless / waist / feet. Local frame: facing -Y (into the avenue), x along the wall."""
-    sentinel_base(state if state in ('waist', 'feet') else None, seed)
-    z_w = 1.8 + 4.6
-    if state in ('full', 'headless'):
-        with place((0, 0, z_w)):
-            sentinel_upper('zar' if state == 'full' else 'czern', head=state == 'full')
-    if state == 'headless':
-        with place((-1.6, -4.2, 0.95), rz=0.9, ry=1.35):
-            drake_head(1.1, 'czern')
-    if state in ('waist', 'feet'):
-        # the upper body lies face-up on the paving, the spear snapped beside it
-        with place((1.2, -4.6, 0.82), rz=-1.35 if seed % 2 else -1.75, rx=-math.pi / 2):
-            sentinel_upper('czern', head=state == 'waist', spear=False)
-        limb('bazalt', (-1.0, -2.6, 0.15), (4.5, -3.4, 0.15), 0.15, 0.13, 6)
-        if state == 'feet':
-            with place((-2.2, -6.2, 0.95), rz=2.4, ry=-1.3):
-                drake_head(1.1, 'czern')
-            jagged_top('piaskowiec2', 1.1, 0.7, 0.0, 0.9, 1.6, seed * 3, -3.6, -3.2)   # the kilt chunk
-
-
-# ---------------------------------------------------------------- the sunken processional avenue
-def slab(m, x0, x1, y0, y1, ztop, th, rr, split=False, rx=0.0):
-    g = 0.09
-    if split:
-        # a diagonal crack: two pieces, the smaller one sunk and tilted
-        t = rr.uniform(0.3, 0.7)
-        xa = x0 + g + (x1 - x0 - 2 * g) * t
-        xb = x0 + g + (x1 - x0 - 2 * g) * (1 - t)
-        a = [(x0 + g, y0 + g), (xa - 0.06, y0 + g), (xb - 0.06, y1 - g), (x0 + g, y1 - g)]
-        b = [(xa + 0.06, y0 + g), (x1 - g, y0 + g), (x1 - g, y1 - g), (xb + 0.06, y1 - g)]
-        dz = rr.uniform(0.05, 0.14)
-        hull(m, [(x, y, ztop - th) for x, y in a] + [(x, y, ztop + rr.uniform(-0.03, 0.02)) for x, y in a])
-        hull(m, [(x, y, ztop - th - dz) for x, y in b] + [(x, y, ztop - dz + (0.08 if i == 1 else 0)) for i, (x, y) in enumerate(b)])
-        return
-    box(m, ((x0 + x1) / 2, (y0 + y1) / 2, ztop - th / 2 + rr.uniform(-0.04, 0.03)), (x1 - x0 - 2 * g, y1 - y0 - 2 * g, th),
-        (rx + rr.uniform(-0.015, 0.015), rr.uniform(-0.015, 0.015), rr.uniform(-0.012, 0.012)))
-
-
-STATUES = []   # (x, y, rz, state, seed)
-
-
-def avenue():
-    global G
-    G = 'aleja'
-    rr = random.Random(11)
-    # dark bed under the paving (shows in the cracks and holes)
-    boxr('szczelina', -AVX, AVX, AV_S, AV_N, FLOOR - 0.75, FLOOR - 0.25)
-    cols = ((-10, -6, 'plyta'), (-6, -2, 'plyta2'), (-2, 2, 'bazalt2'), (2, 6, 'plyta2'), (6, 10, 'plyta'))
-    rows = 12
-    st = (AV_N - AV_S) / rows
-    for j in range(rows):
-        y0 = AV_S + j * st
-        for x0, x1, m in cols:
-            k = rr.random()
-            if k < 0.05 and m != 'bazalt2':
-                hull('popiol3', [(x0 + 0.3, y0 + 0.3, FLOOR - 0.3), (x1 - 0.3, y0 + 0.4, FLOOR - 0.3),
-                                 (x0 + 0.4, y0 + st - 0.3, FLOOR - 0.3), (x1 - 0.4, y0 + st - 0.4, FLOOR - 0.3),
-                                 ((x0 + x1) / 2, y0 + st / 2, FLOOR - 0.12)])
-                continue
-            mm = m if m == 'bazalt2' else rr.choice(('plyta', 'plyta2', 'plyta3'))
-            slab(mm, x0, x1, y0, y0 + st, FLOOR, 0.35, rr, split=k > 0.82)
-        if j % 3 == 1:      # inlaid glyph on the basalt runner
-            glyph((0, y0 + st / 2, FLOOR - 0.03), (1, 0, 0), (0, 1, 0), (0, 0, 1), j, 1.3, 'piaskowiec3')
-    # ramp from the road down into the avenue
-    nR = 4
-    stR = (AV_S - AV_RAMP) / nR
-    ang = math.atan2(-FLOOR, AV_S - AV_RAMP)
-    hull('szczelina', [(sx * AVX, AV_RAMP, -0.4) for sx in (-1, 1)] + [(sx * AVX, AV_S, FLOOR - 0.4) for sx in (-1, 1)]
-         + [(sx * AVX, AV_RAMP, -0.8) for sx in (-1, 1)] + [(sx * AVX, AV_S, FLOOR - 0.8) for sx in (-1, 1)])
-    for j in range(nR):
-        y0 = AV_RAMP + j * stR
-        zc = -(j + 0.5) / nR * (-FLOOR)
-        for x0, x1, m in cols:
-            mm = m if m == 'bazalt2' else rr.choice(('plyta', 'plyta2', 'plyta3'))
-            box(mm, ((x0 + x1) / 2, y0 + stR / 2, zc - 0.17), (x1 - x0 - 0.18, stR / math.cos(ang) - 0.18, 0.35),
-                (-ang + rr.uniform(-0.01, 0.01), rr.uniform(-0.015, 0.015), 0))
-    # north stairs up to the forecourt
+    prof = [(0, 0.4), (0.9, 0.9), (1.7, 0.95), (2.5, 0.42), (2.9, 0.4), (3.1, 0.6)]
     n = 6
-    for i in range(n):
-        ya = AV_N + i * (-10 - AV_N) / n
-        boxr('piaskowiec2' if i % 2 else 'piaskowiec', -AVX, AVX, ya, -10.0, FLOOR - 0.4, FLOOR + (i + 1) * (-FLOOR / n))
-        boxr('rzezba', -AVX, AVX, ya - 0.05, ya + 0.08, FLOOR + (i + 1) * (-FLOOR / n) - 0.12, FLOOR + (i + 1) * (-FLOOR / n) - 0.02)
-    # retaining walls: dark core + coursed blocks + coping, glyph plaques between the statues
-    for sx in (-1, 1):
-        xi, xo = sx * AVX, sx * (AVX + AVT)
-        boxr('szczelina', min(xi, xo) + (0.15 if sx > 0 else 0), max(xi, xo) - (0.15 if sx < 0 else 0), AV_S, -10.0, FLOOR - 0.5, 0.3)
-        for c, (z0, z1) in enumerate(((FLOOR - 0.4, -1.5), (-1.5, -0.6), (-0.6, 0.3))):
-            y = AV_S
-            while y < -10.0 - 0.5:
-                L = min(rr.uniform(2.4, 4.4), -10.0 - y)
-                if not (c == 2 and rr.random() < 0.07):
-                    boxr('piaskowiec' if rr.random() < 0.6 else 'piaskowiec2', min(xi, xo), max(xi, xo),
-                         y + 0.05, y + L - 0.05, z0 + 0.04, z1 - 0.04)
-                y += L
-        y = AV_S
-        while y < -10.0 - 0.5:
-            L = min(rr.uniform(3.0, 5.0), -10.0 - y)
-            if rr.random() > 0.12:
-                boxr('piaskowiec2', min(xi, xo) - 0.3, max(xi, xo) + 0.3, y + 0.04, y + L - 0.04, 0.3, 0.9)
-            else:   # a fallen coping stone lying on the paving
-                box('piaskowiec2', (sx * (AVX - 2.0), y + L / 2, FLOOR + 0.35), (2.0, L - 0.4, 0.6), (0.1, 0.15, rr.uniform(-0.5, 0.5)))
-            y += L
-        for k in range(4):
-            yy = -49.5 + k * 9
-            xa = xi - sx * 0.12
-            boxr('piaskowiec3', min(xa, xi), max(xa, xi), yy - 1.5, yy + 1.5, -1.65, -0.35)
-            with place((xi - sx * 0.12, yy, -1.0), rz=-sx * math.pi / 2):
-                glyph_row((0, 0, 0), *FRONT, kinds=[k + 2 * sx, k + 3], s=0.9, step=1.25)
-        # ramp walls: lower, stepping down to the mouth
-        for j in range(4):
-            y0 = AV_RAMP + j * stR
-            zb = -(j + 1) / nR * (-FLOOR) - 0.4
-            top = 0.3 + 0.15 * j
-            boxr('piaskowiec' if j % 2 else 'piaskowiec2', min(xi, xo), max(xi, xo), y0 + 0.05, y0 + stR - 0.05, zb, top)
-            boxr('piaskowiec2', min(xi, xo) - 0.25, max(xi, xo) + 0.25, y0 + 0.08, y0 + stR - 0.08, top, top + 0.45)
-        # gate posts at the mouth
-        px = sx * (AVX + AVT / 2)
-        boxr('piaskowiec2', px - 1.7, px + 1.7, AV_RAMP - 3.2, AV_RAMP + 0.2, -0.3, 0.9)
-        hull('piaskowiec', [(px + dx * 1.35, AV_RAMP - 1.5 + dy * 1.35, 0.9) for dx in (-1, 1) for dy in (-1, 1)]
-             + [(px + dx * 1.0, AV_RAMP - 1.5 + dy * 1.0, 6.4) for dx in (-1, 1) for dy in (-1, 1)])
-        boxr('piaskowiec2', px - 1.45, px + 1.45, AV_RAMP - 2.95, AV_RAMP - 0.05, 6.4, 7.1)
-        if sx > 0:
-            jagged_top('piaskowiec', 0.95, 0.95, 7.1, 7.3, 8.2, 5, px, AV_RAMP - 1.5)
-        else:
-            hull('piaskowiec', [(px + dx * 1.2, AV_RAMP - 1.5 + dy * 1.2, 7.1) for dx in (-1, 1) for dy in (-1, 1)]
-                 + [(px, AV_RAMP - 1.5, 9.0)])
-        glyph((px, AV_RAMP - 2.8, 4.2), *FRONT, kind=2 if sx < 0 else 6, s=1.3)
-        glyph((px, AV_RAMP - 2.75, 2.3), *FRONT, kind=0 if sx < 0 else 3, s=1.1)
-    # ash spilled in over the walls
-    ash_drift((-7.0, -52.0, FLOOR), 4.5, 2.4, 0.8, 1.5, 71, 'popiol2')
-    ash_drift((7.5, -31.0, FLOOR), 4.0, 2.2, 0.8, -1.6, 72, 'popiol3')
-
-
-def statues():
-    global G
-    rr = random.Random(5)
-    plan = {-1: ('full', 'headless', 'waist', 'full', 'feet'), 1: ('waist', 'full', 'feet', 'headless', 'full')}
-    for sx in (-1, 1):
-        G = 'straznicy_z' if sx < 0 else 'straznicy_w'
-        for k, state in enumerate(plan[sx]):
-            y = -54.0 + k * 9.0
-            seed = k * 2 + (sx > 0)
-            with place((sx * (AVX - 2.3), y, FLOOR - 0.05), rz=-sx * math.pi / 2 + rr.uniform(-0.04, 0.04)):
-                sentinel(state, seed)
-            STATUES.append((sx * (AVX - 2.3), y, state))
-
-
-# ---------------------------------------------------------------- the forecourt and its colonnade
-def drum(c, r, h, rot, m='piaskowiec'):
-    cyl(m, c, r, h, 8, r * 0.97, rot)
-
-
-def column(x, y, state, seed, z=PAVE):
-    """state: full (12.6), broken (jagged at ~5-7), stub (plinth + one drum)."""
-    rr = random.Random(seed)
-    boxr('piaskowiec2', x - 1.45, x + 1.45, y - 1.45, y + 1.45, z, z + 0.8)
-    n = {'full': 5, 'broken': 2, 'stub': 1}[state]
-    zz = z + 0.8
-    for k in range(n):
-        drum((x, y, zz), 1.05, 2.0, (0, 0, rr.uniform(0, 0.4)), 'piaskowiec' if k % 2 == 0 else 'piaskowiec3')
-        zz += 2.0
-    if state == 'full':
-        cyl('piaskowiec2', (x, y, zz), 1.05, 0.9, 8, 1.55)
-        boxr('piaskowiec', x - 1.65, x + 1.65, y - 1.65, y + 1.65, zz + 0.9, zz + 1.5)
-        boxr('rzezba', x - 1.66, x + 1.66, y - 1.66, y + 1.66, zz + 1.05, zz + 1.2)
-        return zz + 1.5
-    jag = [(x + 1.0 * math.cos(2 * math.pi * (i + 0.5) / 8), y + 1.0 * math.sin(2 * math.pi * (i + 0.5) / 8), zz + rr.uniform(0.1, 1.4))
-           for i in range(8)]
-    hull('piaskowiec', jag + [(x + 1.0 * math.cos(2 * math.pi * (i + 0.5) / 8), y + 1.0 * math.sin(2 * math.pi * (i + 0.5) / 8), zz)
-                              for i in range(8)])
-    return zz
-
-
-def fallen_column(x, y, rz, n, seed, cap=True):
-    """Toppled column: a row of drums rolled slightly apart, the capital at the end."""
-    rr = random.Random(seed)
-    d = V(math.cos(rz), math.sin(rz), 0)
-    side = V(-d.y, d.x, 0)
-    for k in range(n):
-        p = V(x, y, 0) + d * (k * 2.15 + rr.uniform(0, 0.3)) + side * rr.uniform(-0.35, 0.35)
-        rot = d.to_track_quat('Z', 'Y').to_euler()
-        drum((p.x, p.y, 1.05), 1.05, 2.0, (rot.x, rot.y, rot.z + rr.uniform(-0.12, 0.12)), 'piaskowiec' if k % 2 == 0 else 'piaskowiec3')
-    if cap:
-        p = V(x, y, 0) + d * (n * 2.15 + 1.2)
-        box('piaskowiec', (p.x, p.y, 1.2), (3.3, 3.3, 0.6), (0.25, 1.3, rz))
-        cyl('piaskowiec2', (p.x - d.x * 0.5, p.y - d.y * 0.5, 1.0), 1.05, 0.9, 8, 1.55, (math.pi / 2 + 0.2, 0, rz - math.pi / 2))
-
-
-def forecourt():
-    global G
-    G = 'dziedziniec'
-    rr = random.Random(21)
-    boxr('szczelina', -FC_X, FC_X, -FC_Y, FC_Y, -0.45, PAVE - 0.3)
-    nx, ny = 12, 5
-    sx_, sy_ = 2 * FC_X / nx, 2 * FC_Y / ny
-    for i in range(nx):
-        for j in range(ny):
-            x0, y0 = -FC_X + i * sx_, -FC_Y + j * sy_
-            k = rr.random()
-            if k < 0.04:
-                hull('popiol3', [(x0 + 0.4, y0 + 0.4, -0.25), (x0 + sx_ - 0.4, y0 + 0.5, -0.25), (x0 + 0.5, y0 + sy_ - 0.4, -0.25),
-                                 (x0 + sx_ - 0.5, y0 + sy_ - 0.5, -0.25), (x0 + sx_ / 2, y0 + sy_ / 2, 0.05)])
-                continue
-            slab(rr.choice(('plyta', 'plyta2', 'plyta3', 'plyta3')), x0, x0 + sx_, y0, y0 + sy_, PAVE, 0.45, rr, split=k > 0.8)
-    # inlaid seal-ring in the middle (three-fold: rings and outward chevrons)
-    zi = PAVE + 0.06
-    n = 18
-    for i in range(n):
-        if i == 7:
-            continue        # one stone of the ring is missing
-        a0, a1 = 2 * math.pi * (i + 0.06) / n, 2 * math.pi * (i + 0.94) / n
-        hull('bazalt2', [(r * math.cos(a), r * math.sin(a), z) for r in (6.4, 7.8) for a in (a0, a1) for z in (PAVE - 0.05, zi)])
-    for i in range(12):
-        a0, a1 = 2 * math.pi * (i + 0.05) / 12, 2 * math.pi * (i + 0.95) / 12
-        hull('piaskowiec3', [(r * math.cos(a), r * math.sin(a), z) for r in (3.9, 4.5) for a in (a0, a1) for z in (PAVE - 0.05, zi)])
-    cyl('bazalt', (0, 0, PAVE - 0.05), 1.9, 0.13, 3, None, (0, 0, math.pi / 2))
-    for k in range(3):
-        a = math.pi / 2 + k * 2 * math.pi / 3
-        d, s = V(math.cos(a), math.sin(a), 0), V(-math.sin(a), math.cos(a), 0)
-        for r0 in (2.0, 5.2):
-            tip = d * (r0 + 0.9)
-            for sg in (-1, 1):
-                beam('bazalt2' if r0 > 3 else 'piaskowiec3', d * r0 + s * (sg * 0.8) + V(0, 0, zi - 0.02), tip + V(0, 0, zi - 0.02), 0.1, 0.4)
-    # kerb round the edges (open at the avenue stairs and the tomb steps)
-    for sx in (-1, 1):
-        x0, x1 = sorted((sx * 10.2, sx * (FC_X + 0.8)))
-        boxr('piaskowiec2', x0, x1, FC_Y, FC_Y + 0.8, -0.3, PAVE + 0.25)
-        x0, x1 = sorted((sx * (AVX + AVT), sx * (FC_X + 0.8)))
-        boxr('piaskowiec2', x0, x1, -FC_Y - 0.8, -FC_Y, -0.3, PAVE + 0.25)
-        x0, x1 = sorted((sx * FC_X, sx * (FC_X + 0.8)))
-        boxr('piaskowiec2', x0, x1, -FC_Y, FC_Y, -0.3, PAVE + 0.25)
-
-
-def colonnade():
-    global G
-    G = 'kolumny'
-    cx = 24.0
-    # east: two columns carrying an architrave, the third snapped with its drums rolled out east
-    t1 = column(cx, -7, 'full', 1)
-    column(cx, 0, 'full', 2)
-    boxr('piaskowiec2', cx - 1.4, cx + 1.4, -8.8, 1.8, t1, t1 + 1.6)
-    boxr('piaskowiec', cx - 1.55, cx + 1.55, -9.0, 2.0, t1 + 1.6, t1 + 2.1)
-    with place((cx - 1.42, -3.5, t1 + 0.8), rz=math.pi / 2):
-        glyph_row((0, 0, 0), *FRONT, kinds=[1, 0, 2, 0, 1], s=0.9, step=1.9)
-    column(cx, 7, 'broken', 3)
-    fallen_column(cx + 3.5, 9.5, 0.35, 3, 31)
-    # west: a snapped column, a stub with the toppled shaft across the west plaza, and one whole column
-    column(-cx, -7, 'broken', 4)
-    column(-cx, 0, 'stub', 5)
-    fallen_column(-cx - 3.0, -0.6, math.pi + 0.28, 4, 32)
-    column(-cx, 7, 'full', 6)
-    box('piaskowiec2', (-cx - 4.5, 12.0, 0.8), (10.4, 2.8, 1.6), (0.06, 0.0, 0.5))      # its fallen architrave
-    with place((-cx - 4.5, 12.0, 0.8), rz=0.5):
-        glyph_row((0, -1.42, 0.0), *FRONT, kinds=[2, 0, 1, 0, 2], s=0.8, step=1.8)
-    # loose drums and blocks
-    rr = random.Random(33)
-    for x, y, rz in ((-31.0, 7.5, 0.4), (30.5, -9.0, 1.9), (-18.0, -13.0, 0.9)):
-        drum((x, y, 1.05), 1.05, 2.0, (math.pi / 2, 0, rz), 'piaskowiec3')
-    for k in range(6):
-        x = rr.choice((-1, 1)) * rr.uniform(26, 33)
-        y = rr.uniform(-12, 12)
-        box('piaskowiec2', (x, y, 0.5), (rr.uniform(1.2, 2.2), rr.uniform(1.0, 1.6), rr.uniform(0.7, 1.1)),
-            (rr.uniform(-0.2, 0.2), rr.uniform(-0.2, 0.2), rr.uniform(0, 3)))
-
-
-# ---------------------------------------------------------------- braziers
-def brazier(c, h=3.0, s=1.0, energy=420, tripod=False):
-    x, y, z = c
-    if tripod:
-        for k in range(3):
-            a = 2 * math.pi * k / 3 + 0.5
-            limb('braz', (x + 1.3 * s * math.cos(a), y + 1.3 * s * math.sin(a), z), (x + 0.5 * s * math.cos(a), y + 0.5 * s * math.sin(a), z + h - 0.5 * s), 0.13 * s, 0.1 * s, 5)
-        cyl('braz', (x, y, z + h * 0.45), 0.6 * s, 0.15, 6)
-    else:
-        cyl('piaskowiec2', (x, y, z), 1.0 * s, 0.55 * s, 8, 0.95 * s)
-        cyl('piaskowiec', (x, y, z + 0.55 * s), 0.62 * s, h - 1.05 * s, 8, 0.5 * s)
-        cyl('piaskowiec2', (x, y, z + h - 0.5 * s), 0.55 * s, 0.5 * s, 8, 0.95 * s)
-        glyph((x, y - 0.6 * s, z + h * 0.5), *FRONT, kind=int(x * 7 + y) % 8, s=0.55 * s, m='rzezba')
-    zb = z + h
-    cyl('braz', (x, y, zb - 0.3 * s), 0.85 * s, 0.95 * s, 8, 1.6 * s)
-    hull('braz', [(1.75 * s * math.cos(a) + x, 1.75 * s * math.sin(a) + y, zb + dz) for a in [2 * math.pi * (i + 0.5) / 8 for i in range(8)]
-                  for dz in (0.55 * s, 0.75 * s)])
-    cyl('zar', (x, y, zb + 0.35 * s), 1.4 * s, 0.35 * s, 8, 1.05 * s)
-    for k in range(4):
-        a = k * 1.7
-        blob('wegiel' if k % 2 else 'zar', (x + 0.6 * s * math.cos(a), y + 0.6 * s * math.sin(a), zb + 0.8 * s), (0.35 * s, 0.3 * s, 0.22 * s), 400 + k + int(x), 6)
-    flame((x, y, zb + 0.75 * s), 1.15 * s)
-    flame((x + 0.45 * s, y - 0.3 * s, zb + 0.7 * s), 0.7 * s)
-    LIGHTS.append((tuple(XF @ Vector((x, y, zb + 2.6 * s))), energy * s * s, (1.0, 0.55, 0.25)))
-
-
-def braziers():
-    global G
-    G = 'paleniska'
-    for sx in (-1, 1):
-        brazier((sx * 19.0, -7.5, PAVE), 3.2)
-        brazier((sx * 19.0, 7.0, PAVE), 3.2)
-        brazier((sx * 6.2, 16.4, 1.2), 2.4, 0.85, 360)
-        brazier((sx * 13.6, AV_RAMP - 2.6, 0.0), 2.8, 0.9, 380, tripod=True)
-    brazier((0.0, 40.0, 25.04), 1.0, 1.7, 520)     # beacon on the crown of the great tomb
-
-
-# ---------------------------------------------------------------- the great tomb
-def lying_beast(eyes='zar'):
-    """Lying guardian beast on a plinth (local, facing -Y, origin plinth bottom)."""
-    boxr('piaskowiec2', -2.7, 2.7, -4.8, 4.8, 0, 1.4)
-    boxr('piaskowiec', -2.9, 2.9, -5.0, 5.0, 1.4, 1.8)
-    glyph_row((0, -4.82, 0.72), *FRONT, kinds=[2, 7, 2], s=0.85, step=1.6)
-    z = 1.8
-
-    def sec(y, hw, top):
-        return [(sx * hw, y, z) for sx in (-1, 1)] + [(sx * hw, y, top - 0.6) for sx in (-1, 1)] + [(sx * hw * 0.6, y, top) for sx in (-1, 1)]
-
-    hull('piaskowiec', sec(4.4, 1.5, z + 2.9) + sec(1.5, 1.35, z + 2.5) + sec(-1.6, 1.55, z + 3.4) + sec(-2.6, 1.3, z + 3.2))
-    for sx in (-1, 1):
-        blob('piaskowiec2', (sx * 1.45, 3.0, z + 1.35), (0.65, 1.7, 1.3), 50 + sx, 10)
-        hull('piaskowiec', [(sx * 1.0 + dx, -1.6, z) for dx in (-0.45, 0.45)] + [(sx * 1.0 + dx, -1.6, z + 1.5) for dx in (-0.45, 0.45)]
-             + [(sx * 1.0 + dx, -4.3, z) for dx in (-0.42, 0.42)] + [(sx * 1.0 + dx, -4.3, z + 0.8) for dx in (-0.42, 0.42)])
-        boxr('piaskowiec2', sx * 1.0 - 0.6, sx * 1.0 + 0.6, -4.9, -4.0, z, z + 0.7)
-        for k in (-1, 0, 1):
-            boxr('rzezba', sx * 1.0 + k * 0.32 - 0.05, sx * 1.0 + k * 0.32 + 0.05, -4.93, -4.88, z + 0.05, z + 0.55)
-    hull('piaskowiec', [(sx * 1.1, y, z + 2.6) for sx in (-1, 1) for y in (-1.2, -2.7)] + [(sx * 0.8, y, z + 4.6) for sx in (-1, 1) for y in (-2.2, -3.4)])
-    hull('piaskowiec2', [(sx * 1.25, y, z + 3.0) for sx in (-1, 1) for y in (-2.0, -0.9)] + [(sx * 0.8, y, z + 5.9) for sx in (-1, 1) for y in (-2.2, -1.3)])
-    with place((0, -3.0, z + 4.3)):
-        drake_head(1.35, eyes)
-    for k in range(4):
-        y = 0.2 + k * 1.05
-        hull('piaskowiec2', [(sx * 0.12, y + dy, z + 2.6 - k * 0.12) for sx in (-1, 1) for dy in (-0.45, 0.45)] + [(0, y + 0.25, z + 3.4 - k * 0.15)])
-    pts = [V(1.3, 4.4, z + 0.5), V(2.15, 3.2, z + 0.4), V(2.3, 0.8, z + 0.35), V(2.05, -1.6, z + 0.3)]
-    for a, b, r1, r2 in zip(pts, pts[1:], (0.48, 0.36, 0.25), (0.36, 0.25, 0.12)):
-        limb('piaskowiec2', a, b, r1, r2, 6)
-
-
-def niche(x, y, z0, z1, face, w=2.4):
-    """Tall dark niche with a pilaster frame on a wall facing `face` ('-y', '-x', '+x')."""
-    if face == '-y':
-        boxr('czern', x - w / 2, x + w / 2, y - 0.12, y, z0, z1)
-        for sx in (-1, 1):
-            boxr('piaskowiec2', x + sx * (w / 2 + 0.3) - 0.3, x + sx * (w / 2 + 0.3) + 0.3, y - 0.35, y, z0 - 0.2, z1 + 0.2)
-        boxr('piaskowiec2', x - w / 2 - 0.7, x + w / 2 + 0.7, y - 0.4, y, z1, z1 + 0.8)
-        boxr('sadza', x - 0.5, x + 0.4, y - 0.05, y + 0.0, z1 + 0.8, z1 + 3.2)
-    else:
-        sgn = -1 if face == '-x' else 1
-        boxr('czern', min(x, x + sgn * 0.12), max(x, x + sgn * 0.12), y - w / 2, y + w / 2, z0, z1)
-        for sy in (-1, 1):
-            boxr('piaskowiec2', min(x, x + sgn * 0.35), max(x, x + sgn * 0.35), y + sy * (w / 2 + 0.3) - 0.3, y + sy * (w / 2 + 0.3) + 0.3, z0 - 0.2, z1 + 0.2)
-        boxr('piaskowiec2', min(x, x + sgn * 0.4), max(x, x + sgn * 0.4), y - w / 2 - 0.7, y + w / 2 + 0.7, z1, z1 + 0.8)
-
-
-def great_tomb():
-    global G
-    G = 'grobowiec'
-    rr = random.Random(41)
-    # podium and its front steps
-    boxr('piaskowiec2', -24, 24, 12, 56, 0, 1.2)
-    boxr('piaskowiec', -24.3, 24.3, 11.7, 56.3, 1.0, 1.35)
-    for i in range(3):
-        boxr('piaskowiec' if i % 2 else 'piaskowiec2', -10, 10, 10 + i * 0.67, 12, 0, 0.4 * (i + 1))
-    # tier 1 with coursing, niches and soot
-    boxr('piaskowiec', -19, 19, 22, 54, 1.2, 11)
-    boxr('piaskowiec2', -19.3, 19.3, 21.7, 54.3, 1.2, 2.3)
-    boxr('piaskowiec2', -19.6, 19.6, 21.4, 54.6, 10.2, 11.0)
-    boxr('piaskowiec', -19.4, 19.4, 21.6, 54.4, 11.0, 11.3)
-    for z in (4.2, 6.6, 8.6):
-        for x0, x1 in ((-19.05, -8.6), (8.6, 19.05)):
-            boxr('piaskowiec2', x0, x1, 21.93, 22.0, z, z + 0.14)
-        for sx in (-1, 1):
-            boxr('piaskowiec2', sx * 19.0 - 0.07, sx * 19.0 + 0.07, 22.0, 54.0, z, z + 0.14)
-    for x in (-15.5, -11.2, 11.2, 15.5):
-        niche(x, 21.98, 3.0, 8.0, '-y', 2.2)
-    for sx in (-1, 1):
-        for y in (29.0, 38.0, 47.0):
-            niche(sx * 19.0, y, 3.0, 8.0, '+x' if sx > 0 else '-x', 2.4)
-    # tier 2, its front-west corner collapsed
-    boxr('piaskowiec', -6, 14, 27, 51, 11.3, 17.5)
-    boxr('piaskowiec', -14, -6, 33, 51, 11.3, 17.5)
-    jagged_top('piaskowiec', 3.0, 3.0, 11.3, 11.8, 13.6, 7, -11.0, 30.0)
-    jagged_top('piaskowiec2', 1.0, 3.0, 11.3, 13.5, 16.0, 8, -7.0, 30.0)
-    boxr('piaskowiec2', -6.0, 14.6, 26.4, 27.0, 16.8, 17.54)
-    boxr('piaskowiec2', 14.0, 14.6, 26.4, 51.6, 16.8, 17.54)
-    boxr('piaskowiec2', -14.6, -14.0, 33.0, 51.6, 16.8, 17.54)
-    boxr('piaskowiec2', -14.6, 14.6, 51.0, 51.6, 16.8, 17.54)
-    boxr('piaskowiec2', -14.6, -6.0, 32.6, 33.2, 16.8, 17.54)
-    with place((3.0, 26.95, 14.4)):
-        glyph_row((0, 0, 0), *FRONT, kinds=[1, 0, 5, 3, 5, 0, 1], s=1.2, step=2.3)
-    # tier 3 and the crown
-    boxr('piaskowiec', -9, 9, 32, 48, 17.5, 22.5)
-    boxr('piaskowiec2', -9.5, 9.5, 31.5, 48.5, 21.8, 22.54)
-    with place((0, 31.95, 19.6)):
-        glyph_row((0, 0, 0), *FRONT, kinds=[2, 7, 2], s=1.3, step=3.0)
-    boxr('piaskowiec2', -4.5, 4.5, 36, 44, 22.5, 25.0)
-    boxr('piaskowiec', -5.0, 5.0, 35.5, 44.5, 24.4, 25.04)
-    # pylon portal: battered jambs, top block, cornice
-    for sx in (-1, 1):
-        hull('piaskowiec', [(sx * 3.6, y, 1.2) for y in (19.2, 22.2)] + [(sx * 8.6, y, 1.2) for y in (19.2, 22.2)]
-             + [(sx * 3.6, y, 14.5) for y in (19.8, 22.2)] + [(sx * 7.3, y, 14.5) for y in (19.8, 22.2)])
-        boxr('sadza', sx * 3.6 - (0.04 if sx > 0 else -0.04), sx * 3.6, 19.5, 21.0, 1.2, 9.3)
-    hull('piaskowiec', [(sx * 3.7, y, 9.2) for sx in (-1, 1) for y in (19.45, 22.2)] + [(sx * 3.7, y, 14.5) for sx in (-1, 1) for y in (19.8, 22.2)])
-    boxr('piaskowiec2', -8.0, 8.0, 19.3, 22.6, 14.5, 15.6)
-    boxr('piaskowiec', -8.4, 8.4, 19.0, 22.8, 15.6, 16.2)
-    boxr('rzezba', -7.0, 7.0, 19.25, 19.32, 14.9, 15.2)
-    boxr('piaskowiec2', -4.6, 4.6, 19.1, 19.6, 9.2, 10.6)          # lintel
-    with place((0, 19.08, 9.9)):
-        glyph_row((0, 0, 0), *FRONT, kinds=[1, 1, 1], s=0.9, step=2.4)
-    with place((0, 19.55, 12.3)):
-        glyph_row((0, 0, 0), *FRONT, kinds=[2, 7, 2], s=1.5, step=2.6)
-    for sx in (-1, 1):
-        with place((sx * 6.0, 19.35, 7.5), rx=-0.045):
-            for k, kd in enumerate((0, 4, 6) if sx < 0 else (3, 5, 0)):
-                glyph((0, 0, -k * 2.0), *FRONT, kind=kd, s=1.1)
-        boxr('sadza', sx * 6.0 - 0.6, sx * 6.0 + 0.5, 19.38, 19.42, 9.5, 13.5)
-    # the sealed basalt door with its cold seal-ring; robbers chipped its corner
-    boxr('bazalt', -3.6, 3.6, 20.9, 21.6, 1.2, 9.2)
-    for r, k in ((1.55, 14), (0.95, 10), (0.4, 6)):
-        for i in range(k):
-            a0, a1 = 2 * math.pi * i / k, 2 * math.pi * (i + 1) / k
-            beam('tur', (r * math.cos(a0), 20.86, 5.6 + r * math.sin(a0)), (r * math.cos(a1), 20.86, 5.6 + r * math.sin(a1)), 0.16, 0.16)
-    glyph((0, 20.88, 3.2), *FRONT, kind=2, s=1.3)
-    glyph_row((0, 20.88, 8.1), *FRONT, kinds=[0, 7, 0], s=0.6, step=1.6)
-    hull('czern', [(2.4, 20.86, 1.2), (3.62, 20.86, 1.2), (3.62, 20.86, 2.7), (3.62, 21.3, 1.2), (2.9, 21.2, 1.2), (3.62, 21.2, 2.2)])
-    for k in range(4):
-        beam('rzezba', (1.8 + k * 0.3, 20.85, 1.6 + k * 0.5), (2.1 + k * 0.3, 20.85, 2.0 + k * 0.5), 0.08, 0.08)
-    beam('metal', (1.8, 17.0, 1.32), (4.2, 18.4, 1.32), 0.16, 0.16)                # a dropped crowbar
-    # the lying guardian beasts flanking the steps
-    for sx in (-1, 1):
-        with place((sx * 14.0, 17.0, 1.2)):
-            lying_beast('zar')
-    # rubble of the collapsed corner down the front
-    for k in range(16):
-        if k < 7:
-            x, y, z = rr.uniform(-14, -6), rr.uniform(22.8, 26.5), 11.8
-        else:
-            x, y, z = rr.uniform(-23, -18), rr.uniform(13, 21.5), 1.7
-        box('piaskowiec' if k % 3 else 'piaskowiec2', (x, y, z), (rr.uniform(1.2, 2.6), rr.uniform(1.0, 2.0), rr.uniform(0.8, 1.5)),
-            (rr.uniform(-0.4, 0.4), rr.uniform(-0.4, 0.4), rr.uniform(0, 3)))
-    for k in range(5):
-        rock('piaskowiec2', (-25.5 - rr.uniform(0, 2), 14 + k * 2.5, 0.4), (1.4, 1.1, 0.8), 900 + k, 9)
-
-
-# ---------------------------------------------------------------- smaller mausoleums
-def mausoleum(W, D, broken, seed):
-    rr = random.Random(seed)
-    hw, hd = W / 2, D / 2
-    boxr('piaskowiec2', -hw - 1.2, hw + 1.2, -hd - 1.2, hd + 1.2, 0, 0.8)
-    if broken:
-        # the right half has caved in: a jagged stump of wall and a spill of blocks
-        boxr('piaskowiec', -hw, 3.6, -hd, hd, 0.8, 8.0)
-        for z in (2.8, 4.6, 6.2):
-            boxr('piaskowiec2', -hw - 0.06, 3.6, -hd - 0.06, hd + 0.06, z, z + 0.12)
-        jagged_top('piaskowiec', (hw - 3.6) / 2, hd, 0.8, 2.4, 5.6, seed, (hw + 3.6) / 2, 0.0)
-        boxr('piaskowiec2', -hw - 0.5, 3.6, -hd - 0.5, hd + 0.5, 7.4, 8.2)
-        jagged_top('piaskowiec', hw / 2 - 1.2, hd - 2.6, 8.2, 8.8, 11.0, seed + 1, -hw / 2, 0.6)
-        for k in range(16):
-            x = rr.uniform(2.0, hw + 6.0)
-            box('piaskowiec' if k % 2 else 'piaskowiec2', (x, rr.uniform(-hd - 1, hd + 1), rr.uniform(0.6, 1.2) + max(0.0, (hw - x) * 0.5)),
-                (rr.uniform(1.3, 2.6), rr.uniform(1.0, 2.0), rr.uniform(0.8, 1.6)), (rr.uniform(-0.5, 0.5), rr.uniform(-0.5, 0.5), rr.uniform(0, 3)))
-    else:
-        boxr('piaskowiec', -hw, hw, -hd, hd, 0.8, 8.0)
-        for z in (2.8, 4.6, 6.2):
-            boxr('piaskowiec2', -hw - 0.06, hw + 0.06, -hd - 0.06, hd + 0.06, z, z + 0.12)
-        boxr('piaskowiec2', -hw - 0.5, hw + 0.5, -hd - 0.5, hd + 0.5, 7.4, 8.2)
-        boxr('piaskowiec', -hw + 2.5, hw - 2.5, -hd + 2.5, hd - 2.5, 8.2, 12.4)
-        boxr('piaskowiec2', -hw + 2.1, hw - 2.1, -hd + 2.1, hd - 2.1, 11.8, 12.5)
-        hull('piaskowiec', [(sx * (hw - 4.2), sy * (hd - 4.2), 12.5) for sx in (-1, 1) for sy in (-1, 1)] + [(0, 0, 16.0)])
-        with place((0, -hd + 2.45, 10.3)):
-            glyph_row((0, 0, 0), *FRONT, kinds=[seed, seed + 3, seed + 6], s=1.1, step=2.2)
-    # portal and dark doorway
-    for sx in (-1, 1):
-        hull('piaskowiec2', [(sx * 1.9, y, 0.8) for y in (-hd - 1.1, -hd + 0.1)] + [(sx * 3.5, y, 0.8) for y in (-hd - 1.1, -hd + 0.1)]
-             + [(sx * 1.9, y, 7.2) for y in (-hd - 0.8, -hd + 0.1)] + [(sx * 3.1, y, 7.2) for y in (-hd - 0.8, -hd + 0.1)])
-        boxr('sadza', sx * 1.9 - (0.04 if sx > 0 else -0.04), sx * 1.9, -hd - 1.0, -hd, 0.8, 6.0)
-    boxr('piaskowiec', -3.9, 3.9, -hd - 1.25, -hd + 0.1, 6.0, 7.6)
-    glyph_row((0, -hd - 1.27, 6.8), *FRONT, kinds=[seed + 1, seed + 4], s=0.75, step=2.6)
-    boxr('czern', -1.9, 1.9, -hd - 0.05, -hd + 0.02, 0.8, 6.0)
-    boxr('czern', -1.9, 1.9, -hd - 1.0, -hd, 0.79, 0.82)
-    for i in range(2):
-        boxr('piaskowiec2' if i else 'piaskowiec', -3.2, 3.2, -hd - 3.3 + i * 1.0, -hd - 1.2, 0, 0.4 * (i + 1))
-    # the door slab lies broken in front
-    box('bazalt2', (-1.6, -hd - 5.2, 0.35), (3.0, 2.8, 0.7), (0.05, -0.12, 0.3))
-    box('bazalt2', (1.5, -hd - 5.8, 0.5), (2.2, 2.8, 0.7), (0.0, 0.35, -0.4))
-    # side walls: niches
-    for sx in (-1, 1):
-        niche(sx * hw, 0.0, 2.6, 6.2, '+x' if sx > 0 else '-x', 1.8)
-    return hd
-
-
-TOMBS = [(-50.0, 30.0, math.pi / 2, 16, 14, False, 1), (50.0, 32.0, -math.pi / 2, 16, 14, False, 2),
-         (-46.0, -44.0, math.pi / 2, 15, 13, True, 3)]
-
-
-def mausoleums():
-    global G
-    for i, (x, y, rz, W, D, broken, seed) in enumerate(TOMBS):
-        G = ('mauzoleum_z', 'mauzoleum_w', 'mauzoleum_pd')[i]
-        with place((x, y, 0), rz=rz):
-            hd = mausoleum(W, D, broken, seed)
-            urn((-4.4, -hd - 2.0, 0.0), 0.9, m='alabaster', seed=seed)
-            urn((4.6, -hd - 1.6, 0.0), 0.8, m='dzban', seed=seed + 10, broken=broken)
-            if not broken:
-                urn((5.6, -hd - 3.0, 0.4), 0.85, rot=(math.pi / 2 - 0.1, 0, 0.6), m='dzban', seed=seed + 20)
-
-
-# ---------------------------------------------------------------- obelisks
-def obelisk(c, h, w, rz=0.0, rx=0.0, ry=0.0, sink=1.5, seed=0, m='piaskowiec', gm='rzezba', cap='sadza', faces=2, base=False):
-    z1 = 0.88 * h
-    with place(c, rz=rz, rx=rx, ry=ry):
-        if base:
-            boxr('piaskowiec2', -w * 0.95, w * 0.95, -w * 0.95, w * 0.95, -0.4, 1.0)
-            boxr(m if m != 'bazalt' else 'bazalt2', -w * 0.75, w * 0.75, -w * 0.75, w * 0.75, 1.0, 1.6)
-        hull(m, [(sx * w / 2, sy * w / 2, -sink) for sx in (-1, 1) for sy in (-1, 1)]
-             + [(sx * w * 0.33, sy * w * 0.33, z1) for sx in (-1, 1) for sy in (-1, 1)])
-        hull(cap, [(sx * w * 0.35, sy * w * 0.35, z1 - 0.05) for sx in (-1, 1) for sy in (-1, 1)] + [(0, 0, h)])
-
-        def hw(z):
-            return w / 2 + (w * 0.33 - w / 2) * (z + sink) / (z1 + sink)
-
-        z = 2.2 if base else 1.0
-        k = seed
-        while z < z1 - 1.4:
-            s = hw(z) * 1.35
-            glyph((0, -hw(z) - 0.02, z), *FRONT, kind=k, s=s, m=gm)
-            if faces > 1:
-                glyph((hw(z) + 0.02, 0, z), (0, 1, 0), (0, 0, 1), (1, 0, 0), kind=k + 3, s=s, m=gm)
-            z += s * 1.25
-            k += 1
-
-
-def obelisks():
-    global G
-    G = 'obeliski'
-    obelisk((-18.5, -79.0, 0.0), 16.0, 2.8, rz=0.05, seed=0, m='bazalt', gm='piaskowiec3', cap='braz', base=True)
-    # its partner snapped: the stump on its base, the top lying in the ash
-    with place((18.5, -79.0, 0.0), rz=-0.04):
-        boxr('piaskowiec2', -2.66, 2.66, -2.66, 2.66, -0.4, 1.0)
-        boxr('bazalt2', -2.1, 2.1, -2.1, 2.1, 1.0, 1.6)
-        hull('bazalt', [(sx * 1.4, sy * 1.4, 1.6) for sx in (-1, 1) for sy in (-1, 1)]
-             + [(-1.3, -1.3, 6.8), (1.3, -1.3, 5.2), (1.3, 1.3, 4.6), (-1.3, 1.3, 6.2), (0, -1.3, 6.1), (1.3, 0, 4.9)])
-        glyph((0, -1.42, 3.0), *FRONT, kind=4, s=1.8, m='piaskowiec3')
-        glyph((0, -1.38, 5.0), *FRONT, kind=2, s=1.6, m='piaskowiec3')
-    obelisk((27.0, -70.0, 1.25), 9.0, 2.4, rz=1.9, rx=0.0, ry=math.pi / 2 - 0.08, sink=0.0, seed=3, m='bazalt', gm='piaskowiec3', cap='braz', faces=1)
-    for sx in (-1, 1):    # a tall basalt pair on the front corners of the tomb podium
-        obelisk((sx * 21.0, 15.5, 1.2), 19.0, 2.6, rz=sx * 0.02, sink=0.0, seed=1 + (sx > 0) * 3, m='bazalt', gm='piaskowiec3', cap='braz', base=True)
-    obelisk((36.0, 57.0, 0.0), 14.0, 2.6, rz=0.6, rx=0.22, ry=0.1, sink=2.5, seed=2)
-    obelisk((-35.0, 58.0, 0.0), 12.5, 2.4, rz=-0.3, rx=-0.12, ry=-0.26, sink=2.5, seed=5, m='bazalt', gm='piaskowiec3', cap='braz')
-    obelisk((-61.0, -12.0, 0.0), 11.0, 2.2, rz=0.9, rx=0.08, ry=0.3, sink=2.0, seed=4)
-    obelisk((62.0, -8.0, 0.0), 10.0, 2.2, rz=-0.6, rx=-0.15, ry=-0.12, sink=3.0, seed=6)
-
-
-# ---------------------------------------------------------------- urns
-def urn(c, s=1.0, rot=(0, 0, 0), m='dzban', broken=False, seed=0):
-    M = mtx(c, rot)
-    rr = random.Random(seed)
-    lid = 'piaskowiec2' if m == 'alabaster' else 'dzban2'
-    prof = [(0, 0.42), (0.25, 0.7), (0.9, 0.86), (1.6, 0.78), (2.1, 0.52), (2.3, 0.5), (2.45, 0.62)]
-    n = 7
-    rings = [[(r * s * math.cos(2 * math.pi * (i + 0.5) / n), r * s * math.sin(2 * math.pi * (i + 0.5) / n), z * s) for i in range(n)]
-             for z, r in prof]
-    if broken:
-        top = [(p[0], p[1], s * rr.uniform(0.8, 1.6)) for p in rings[2]]
-        hull(m, rings[0] + rings[1] + top, M)
-        hull('dzban_c', [(p[0] * 0.9, p[1] * 0.9, p[2] + 0.02) for p in rings[1]], M)
-        for k in range(3):
-            a = rr.uniform(0, 6.28)
-            d = rr.uniform(1.2, 2.2) * s
-            sh = Vector(c) + Vector((math.cos(a) * d, math.sin(a) * d, 0.02))
-            hull(m, [(sh.x + rr.uniform(-0.4, 0.4) * s, sh.y + rr.uniform(-0.4, 0.4) * s, sh.z + rr.uniform(0, 0.15)) for _ in range(5)])
-        return
-    hull(m, [p for r_ in rings[0:3] for p in r_], M)
-    hull(m, [p for r_ in rings[2:5] for p in r_], M)
-    hull(lid, rings[4] + rings[5] + rings[6], M)
-    hull(lid, rings[6] + [(0, 0, 3.05 * s)], M)
-    if m != 'alabaster':
-        hull('rzezba', [(r * 1.02 * s * math.cos(2 * math.pi * (i + 0.5) / n), r * 1.02 * s * math.sin(2 * math.pi * (i + 0.5) / n), z * s)
-                        for i in range(n) for z, r in ((1.15, 0.85), (1.3, 0.84))], M)
+    ring = [[(r * s * math.cos(math.tau * (i + 0.5) / n), r * s * math.sin(math.tau * (i + 0.5) / n), z * s) for i in range(n)] for z, r in prof]
+    hull(m, ring[0] + ring[1] + ring[2] + ring[3], M)
+    hull('dzban2', ring[3] + ring[4] + ring[5], M)
 
 
 def urns():
     global G
     G = 'urny'
     rr = random.Random(61)
-    spots = [(-21.5, 13.0), (-20.0, 14.6), (21.0, 13.5), (22.4, 15.0), (-26.0, -11.5), (25.5, 11.5), (-9.0, -12.0),
-             (12.5, -13.0), (-33.0, 22.0), (-34.5, 24.0), (34.0, 26.0), (35.0, 36.0), (-36.0, -36.0), (-31.0, -50.0),
-             (-5.5, -57.0), (6.5, -42.0), (-6.5, -33.0), (14.0, -63.0), (-14.0, -64.0), (28.0, 46.0), (-27.0, 44.0),
-             (5.0, 9.0), (-23.0, 52.0), (23.0, 54.0)]
-    for i, (x, y) in enumerate(spots):
-        z = FLOOR if (abs(x) < AVX and AV_S < y < AV_N) else (1.2 if (abs(x) < 24 and 12 < y < 56) else 0.0)
-        if abs(x) < AVX and y < AV_S:
-            z = -(y - AV_RAMP) / (AV_S - AV_RAMP) * (-FLOOR)
-        if abs(x) < FC_X and -FC_Y < y < FC_Y:
-            z = PAVE
-        m = 'alabaster' if i % 3 == 0 else 'dzban'
-        s = rr.uniform(0.75, 1.0)
-        k = rr.random()
-        if k < 0.3:
-            urn((x, y, z), s, m=m, broken=True, seed=i)
-        elif k < 0.5:
-            urn((x, y, z + 0.62 * s), s, rot=(math.pi / 2 - 0.12, 0, rr.uniform(0, 6.28)), m=m, seed=i)
-        else:
-            urn((x, y, z), s, rot=(0, 0, rr.uniform(0, 6.28)), m=m, seed=i)
+    spots = [(-13.4, 20.4, POD, 1.1), (-12.6, 22.4, POD, 0.8), (12.9, 20.6, POD, 0.95), (48.4, 9.6, 0, 1.0), (47.0, 11.0, 0, 0.75), (66.4, 8.4, 0, 0.9),
+             (-24.0, 12.6, 0.2, 1.0), (-26.4, 11.2, 0, 0.8), (-45.6, 12.0, 0, 1.0), (-36.5, -46.0, 0, 0.9), (-24.5, -58.0, 0, 1.0)]
+    for k, (x, y, z, s) in enumerate(spots):
+        lying = k % 4 == 3
+        urn((x, y, z + (0.75 * s if lying else -0.12)), s, (math.pi / 2, 0, k * 1.3) if lying else (0.06 * (k % 3 - 1), 0.08, k), 'dzban' if k % 3 else 'dzban_c')
+        for j in range(2):
+            shard((x + rr.uniform(-2, 2), y - rr.uniform(1.0, 2.0), z + 0.02), 0.4 * s, 700 + k * 3 + j)
 
 
-# ---------------------------------------------------------------- the grave-robbers' dig
-DIG = (40.0, -46.0, 0.35)
-
-
-def loop(r, z, n, seed, jit=0.08):
-    rr = random.Random(seed)
-    return [(r * (1 + rr.uniform(-jit, jit)) * math.cos(2 * math.pi * i / n), r * (1 + rr.uniform(-jit, jit)) * math.sin(2 * math.pi * i / n), z)
-            for i in range(n)]
+DIG = (38.0, -60.0)
 
 
 def dig():
     global G
     G = 'wykop'
-    with place((DIG[0], DIG[1], 0.0), rz=DIG[2]):
-        n = 14
-        cyl('czern', (0, 0, 0.0), 3.75, 0.06, 14)
-        strip('ziemia', loop(5.0, 1.0, n, 1), loop(3.65, 0.05, n, 2, 0.03))
-        strip('ziemia2', loop(7.4, -0.1, n, 3), loop(5.0, 1.0, n, 1))
-        # the top of a buried tomb lintel the robbers dug down to
-        boxr('piaskowiec2', -2.8, 2.8, 1.5, 3.4, -0.2, 0.9)
-        glyph_row((0, 1.48, 0.45), *FRONT, kinds=[0, 2, 0], s=0.55, step=1.5)
-        blob('ziemia2', (6.8, 3.2, 0.2), (3.2, 2.3, 1.7), 11, 12)
-        blob('ziemia', (4.8, 6.2, 0.1), (2.4, 1.8, 1.2), 12, 10)
-        blob('ziemia2', (-6.6, 2.6, 0.0), (2.2, 1.6, 1.0), 13, 10)
-        # pole tripod hoist with a rope and a basket
-        apex = V(0.2, 0.0, 7.4)
+    with place((DIG[0], DIG[1], 0.0), rz=0.6):
+        n = 12
+        rr = random.Random(3)
+        cyl('czern', (0, 0, 0.0), 3.5, 0.16, n)
+        ring = lambda r, z, j: [(r * (1 + rr.uniform(-j, j)) * math.cos(math.tau * i / n), r * (1 + rr.uniform(-j, j)) * math.sin(math.tau * i / n), z + rr.uniform(-j, j) * 3) for i in range(n)]
+        a, b, c = ring(3.3, 0.1, 0.0), ring(4.9, 1.3, 0.09), ring(7.6, -0.4, 0.06)
+        for lo, hi, m in ((a, b, 'ziemia'), (b, c, 'ziemia2')):
+            for i in range(n):
+                j = (i + 1) % n
+                poly(m, [lo[i], hi[i], hi[j]])
+                poly(m, [lo[i], hi[j], lo[j]])
+        boxr('piaskowiec2', -2.6, 2.6, 1.4, 3.6, -0.2, 1.1)     # the head of a grave's door they dug down to
+        with face((0, 1.4, 0.2)):
+            blades((0, 0.25), 0.3, 'braz', 0.12)
+        blob('ziemia2', (7.4, 3.4, 0.2), (3.4, 2.5, 2.0), 11, 12)
+        blob('ziemia', (4.8, 7.4, 0.1), (2.6, 2.0, 1.4), 12, 10)
+        solid_cyl(7.4, 3.4, 2.6, -0.5, 1.8)
+        apex = V(0.2, 0.0, 8.0)
         for k in range(3):
-            a = math.pi / 2 + k * 2 * math.pi / 3 + 0.2
-            limb('drewno', (5.6 * math.cos(a), 5.6 * math.sin(a), 0.0), apex + V(0.25 * math.cos(a), 0.25 * math.sin(a), 0.2), 0.2, 0.15, 5)
-        cyl('metal', (apex.x, apex.y - 0.25, apex.z - 0.35), 0.4, 0.5, 8, None, (math.pi / 2, 0, 0))
-        beam('lina', (0.2, 0.0, 7.0), (0.2, 0.0, 2.6), 0.08)
-        cyl('belki', (0.2, 0.0, 1.4), 0.65, 1.2, 7, 0.8)
-        beam('lina', apex + V(0, 0, -0.2), (6.0, -4.8, 0.9), 0.08)
-        limb('belki', (6.0, -4.8, -0.2), (6.1, -4.9, 1.3), 0.16, 0.12, 5)
-        # a ladder leaning out of the pit
-        a, b = V(-1.6, -0.9, 0.0), V(-4.4, -2.1, 4.6)
-        d = (b - a).normalized()
-        side = V(-d.y, d.x, 0).normalized() * 0.5
-        for sg in (-1, 1):
-            beam('drewno', a + side * sg - d * 0.6, b + side * sg, 0.18)
-        L = (b - a).length
-        t = 0.4
-        while t < L - 0.2:
-            p = a + d * t
-            beam('belki', p - side * 1.05, p + side * 1.05, 0.12)
-            t += 0.62
-        # shovel stuck in the spoil heap, a pick lying flat, rope coils
-        limb('drewno', (4.9, 6.6, 1.0), (5.6, 7.7, 4.4), 0.1, 0.09, 5)
-        cyl('belki', (5.6, 7.7, 4.4), 0.16, 0.3, 5)
-        hull('metal', [(4.9 + dx, 6.6 + dy, 1.2 + dz) for dx, dy, dz in ((-0.45, 0.1, 0.0), (0.45, -0.1, 0.0), (-0.4, 0.15, -1.0),
-                                                                          (0.4, -0.05, -1.0), (0.0, 0.05, -1.4), (0.0, 0.2, -0.5))])
-        beam('drewno', (-5.6, 5.2, 0.14), (-3.3, 6.8, 0.14), 0.16)
-        pd = V(-3.3, 6.8, 0.0) - V(-5.6, 5.2, 0.0)
-        pd.normalize()
-        ps = V(-pd.y, pd.x, 0)
-        hp = V(-3.3, 6.8, 0.18)
-        beam('metal', hp, hp + ps * 1.1 - pd * 0.25, 0.14, 0.2)
-        beam('metal', hp, hp - ps * 1.0 - pd * 0.15, 0.14, 0.2)
-        for k in range(2):
-            for i in range(8):
-                a0, a1 = 2 * math.pi * i / 8, 2 * math.pi * (i + 1) / 8
-                beam('lina', (-4.8 + 0.7 * math.cos(a0), -2.6 + 0.7 * math.sin(a0), 0.12 + k * 0.17),
-                     (-4.8 + 0.7 * math.cos(a1), -2.6 + 0.7 * math.sin(a1), 0.12 + k * 0.17), 0.16)
-        # crate with the lantern, sacks
-        crate((-4.6, -5.4, 1.2), 2.4, rz=0.4)
-        lantern((-4.6, -5.4, 2.4 + 0.42), 0.85)
-        crate((-6.7, -4.2, 0.9), 1.8, rz=1.1)
-        sack((-2.6, -6.6, 0.0), 1.0, seed=1)
-        sack((-7.4, -6.6, 0.0), 0.9, (0.3, 0.2, 0.0), seed=2)
-        # what they dragged out: urns on a sheet, a cracked sarcophagus lid
-        box('plotno2', (3.2, -6.6, 0.04), (4.6, 2.8, 0.08), (0, 0, 0.12))
-        urn((2.0, -6.4, 0.08), 0.75, m='alabaster', seed=71)
-        urn((3.4, -6.2, 0.08), 0.8, m='dzban', seed=72)
-        urn((4.6, -7.2, 0.55), 0.7, rot=(math.pi / 2, 0, 0.8), m='alabaster', seed=73)
-        with place((9.6, -2.5, 0.0), rz=0.6):
-            box('piaskowiec3', (0, 0, 0.45), (2.8, 6.4, 0.9), (0.0, 0.08, 0.0))
-            glyph_row((0, -3.22, 0.45), *FRONT, kinds=[4], s=0.6, step=1)
-            boxr('czern', -0.04, 0.04, -3.25, 3.25, 0.88, 0.98)
+            an = math.pi / 2 + k * math.tau / 3 + 0.2
+            limb('drewno', (5.9 * math.cos(an), 5.9 * math.sin(an), -0.2), apex + V(0.25 * math.cos(an), 0.25 * math.sin(an), 0.2), 0.22, 0.16, 5)
+        beam('lina', (0.2, 0.0, 7.6), (0.2, 0.0, 2.9), 0.1)
+        cyl('belki', (0.2, 0.0, 1.7), 0.65, 1.2, 7, 0.8)
+        solid_cyl(0, 0, 5.4, -0.5, 1.2)
+        with place((-5.4, -5.6, 0), rz=0.3):
+            crate((0, 0, 1.15), 2.4)
+            lantern((0, 0, 2.85), 0.85)
+            crate((-2.4, 0.9, 0.85), 1.8, 0.7)
+            solid(-1.0, 0.3, 2.4, 1.6, -0.3, 2.4)
+        limb('drewno', (4.6, 7.2, 1.0), (5.3, 8.3, 4.6), 0.11, 0.1, 5)
+        hull('metal', [(4.6 + dx, 7.2 + dy, 1.2 + dz) for dx, dy, dz in ((-0.45, 0.1, 0.0), (0.45, -0.1, 0.0), (-0.4, 0.15, -1.0), (0.4, -0.05, -1.0), (0, 0.05, -1.4), (0, 0.2, -0.5))])
+        urn((2.0, -7.6, 0), 0.8, m='dzban')
+        urn((3.8, -7.0, 0), 0.7, m='dzban_c')
+        with place((10.2, -3.0, 0.0), rz=0.6):
+            box('bazalt2', (0, 0, 0.5), (2.8, 6.2, 0.9), (0.0, 0.1, 0.0))
+            box('braz', (0, -1.2, 0.98), (2.4, 0.5, 0.12), (0.0, 0.1, 0.0))
+            solid(0, 0, 1.4, 3.1, -0.3, 1.0)
 
 
-# ---------------------------------------------------------------- dunes and rubble
-def dunes():
-    global G
-    G = 'wydmy'
-    rr = random.Random(81)
-    D = [((0.0, 64.0), 34, 8, 4.5, 0.0), ((-44.0, 52.0), 18, 7, 3.6, 0.4), ((44.0, 54.0), 18, 8, 3.8, -0.3),
-         ((-64.0, -28.0), 12, 7, 3.0, 1.4), ((64.0, -30.0), 10, 7, 2.8, -1.3), ((-58.0, -66.0), 16, 8, 3.2, 0.6),
-         ((56.0, -70.0), 14, 7, 3.0, -0.5), ((-17.0, -42.0), 8, 3.2, 1.4, 1.57), ((17.5, -28.0), 9, 3.0, 1.3, -1.57),
-         ((-26.0, 38.0), 7, 4, 2.4, 1.2), ((27.0, 40.0), 8, 4, 2.6, -1.1), ((36.0, 57.0), 6, 4.5, 3.0, 0.6),
-         ((-35.0, 58.0), 6, 4.5, 2.8, -0.3), ((-61.0, -12.0), 5.5, 4, 2.4, 0.9), ((62.0, -8.0), 5, 4, 2.6, -0.6),
-         ((28.0, -69.5), 6, 3.0, 1.3, 1.9), ((-58.0, 30.0), 6, 6, 2.6, 1.6), ((58.0, 32.0), 6, 7, 2.6, -1.5),
-         ((-54.0, -36.0), 7, 4, 2.2, 1.0), ((0.0, 50.0), 14, 4, 3.0, 0.0)]
-    for i, ((x, y), L, W, h, rz) in enumerate(D):
-        ash_drift((x, y, 0.0), L * 1.1, W * 1.15, h * 0.6, rz, 500 + i, ('popiol2', 'popiol4', 'popiol2', 'popiol')[i % 4])
-
-
-def rubble():
+def stones():
+    """Blocks lying about, few and by what they fell from; thin sand over the pavings' edges."""
     global G
     G = 'gruz'
     rr = random.Random(91)
-    for k in range(26):
-        a = rr.uniform(0, 6.28)
-        x, y = rr.uniform(-62, 62), rr.uniform(-66, 60)
-        if abs(x) < 30 and -16 < y < 58:
-            continue
-        if abs(x) < 13 and y < -10:
-            continue
-        if math.hypot(x - DIG[0], y - DIG[1]) < 9:
-            continue
-        if any(math.hypot(x - tx, y - ty) < 11 for tx, ty, *_ in TOMBS):
-            continue
-        if rr.random() < 0.55:
-            box('piaskowiec' if k % 2 else 'piaskowiec2', (x, y, 0.4), (rr.uniform(1.4, 2.8), rr.uniform(1.0, 2.0), rr.uniform(0.9, 1.5)),
-                (rr.uniform(-0.3, 0.3), rr.uniform(-0.3, 0.3), a))
+    for k, (x, y) in enumerate(((-30.5, 4.0), (-29.0, -2.5), (-41.0, 7.5), (26.8, -44.0), (29.6, -46.5), (-23.5, -35.5), (-58.0, -30.0), (-61.0, -33.0), (62.0, -44.5), (-68.0, 4.0), (20.0, -78.5), (-26.5, -14.5))):
+        s = rr.uniform(1.2, 2.4)
+        if k % 4 == 3:
+            rock('skala2', (x, y, s * 0.2), (s * 1.1, s, s * 0.8), 950 + k, 9)
         else:
-            rock('bazalt' if k % 3 == 0 else 'piaskowiec2', (x, y, 0.3), (rr.uniform(1.2, 2.4), rr.uniform(1.0, 2.0), rr.uniform(0.8, 1.4)), 950 + k, 9, flat=0.3)
-    for k in range(5):
-        thorn_bush((rr.uniform(-60, 60), rr.uniform(-60, -30) if k % 2 else rr.uniform(40, 60), 0.0), rr.uniform(0.8, 1.1), 970 + k)
+            box(('piaskowiec', 'piaskowiec2', 'piaskowiec3')[k % 3], (x, y, s * 0.2), (s * 1.4, s, s * 0.9), (rr.uniform(-0.35, 0.35), rr.uniform(-0.35, 0.35), rr.uniform(0, 3)))
+        solid(x, y, s * 0.6, s * 0.5, -0.5, s * 0.6)
+    G = 'piasek'
+    for k, (x, y, L, W, rz) in enumerate(((-9.4, -66.0, 5.5, 2.2, 1.4), (9.2, -52.0, 6.5, 2.4, 1.7), (-9.6, -36.5, 5.0, 1.9, 1.6), (9.6, -30.0, 7.0, 2.6, 1.5), (-24.0, -10.5, 5.0, 2.8, 0.8),
+                                          (23.5, -10.0, 6.0, 3.4, -0.5), (24.0, 13.0, 4.0, 2.4, 0.4), (-22.5, 14.0, 6.0, 2.0, 0.1), (57.5, -9.8, 5.0, 2.2, -0.8), (57.8, -31.0, 5.5, 2.4, 0.8),
+                                          (34.0, -31.5, 4.6, 2.0, -0.8), (3.0, 14.6, 5.0, 1.3, 0.05), (-14.0, -13.6, 5.5, 1.6, 0.0))):
+        # flat tongues of sand, their rims under the paving's top
+        n = 9
+        q = random.Random(800 + k)
+        rim = [(L * math.cos(math.tau * i / n) * q.uniform(0.85, 1.1), W * math.sin(math.tau * i / n) * q.uniform(0.85, 1.1), -0.3) for i in range(n)]
+        hull('piasek', [(a, b, FL - 0.25) for a, b, _ in rim] + [(a * 0.55, b * 0.55, FL + 0.28) for a, b, _ in rim] + [(0, 0, FL + 0.36)], mtx((x, y, 0), (0, 0, rz)))
 
 
-# ---------------------------------------------------------------- render-only context
-FIGS = [(-5.0, -3.0, PAVE, 2.3), (2.5, -40.0, FLOOR, 0.2), (33.5, -40.0, 0.0, 3.6)]
-
-
-def context_scene():
-    global G
-    G = 'ctx'
-    rr = random.Random(9)
-    # ground with the avenue cut open
-    HX, Y0, Y1 = AVX + AVT, AV_RAMP, -10.0
-    E = 900
-    for x0, x1, y0, y1 in ((-E, E, Y1, E), (-E, E, -E, Y0), (-E, -HX, Y0, Y1), (HX, E, Y0, Y1)):
-        poly('c_ash', [(x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0)])
-    # the old approach road from the south (worn trail)
-    poly('c_trail', [(-8, -300, 0.03), (8, -300, 0.03), (9, AV_RAMP, 0.03), (-9, AV_RAMP, 0.03)])
-    k = 0
-    while k < 40:
-        a = rr.uniform(0, 2 * math.pi)
-        d = rr.uniform(95, 230)
-        x, y = math.cos(a) * d * 1.1, math.sin(a) * d
-        if y < -70 and abs(x) < 30:
-            continue
-        ash_drift((x, y, 0), rr.uniform(25, 50), rr.uniform(9, 16), rr.uniform(3, 7), rr.uniform(0, 3), 3000 + k,
-                  'c_ash2' if k % 2 else 'c_ash3')
-        k += 1
-    k = 0
-    while k < 18:
-        a = rr.uniform(0.2, math.pi - 0.2)
-        d = rr.uniform(120, 260)
-        x, y = math.cos(a) * d * 1.3, math.sin(a) * d
-        rock('c_rock' if k % 2 else 'c_rock2', (x, y, 2), (rr.uniform(8, 16), rr.uniform(6, 12), rr.uniform(6, 15)), 3100 + k, 11, flat=0.3)
-        k += 1
-    for k in range(14):  # dead charred trees in the distance
-        a = rr.uniform(0, 6.28)
-        d = rr.uniform(85, 160)
-        x, y = math.cos(a) * d, math.sin(a) * d
-        if y < -70 and abs(x) < 30:
-            continue
-        limb('c_dead', (x, y, -0.5), (x + rr.uniform(-1, 1), y + rr.uniform(-1, 1), 9), 0.8, 0.3, 5)
-        for j in range(3):
-            aa = rr.uniform(0, 6.28)
-            limb('c_dead', (x, y, 5 + j * 1.5), (x + 3 * math.cos(aa), y + 3 * math.sin(aa), 8 + j * 1.5), 0.3, 0.05, 4)
-    for k in range(14):
-        x = -1500 + k * 230 + rr.uniform(-60, 60)
-        y = 1250 + rr.uniform(-150, 150)
-        h = rr.uniform(90, 200)
-        cyl('c_far' if k % 2 else 'c_far2', (x, y, -5), rr.uniform(180, 260), h, 6, 0.0, (0, 0, rr.uniform(0, 3)))
-    VX, VY = 320.0, 1700.0
-    cyl('c_volc', (VX, VY, -10), 520, 420, 12, 85)
-    cyl('c_lava', (VX, VY, 407), 80, 4, 12, 72)
-    for k in range(5):
-        a = -math.pi / 2 + (k - 2) * 0.28 + rr.uniform(-0.08, 0.08)
-        p0 = Vector((VX + 78 * math.cos(a), VY + 78 * math.sin(a), 404))
-        p1 = Vector((VX + 330 * math.cos(a), VY + 330 * math.sin(a), 140 + rr.uniform(-30, 30)))
-        beam('c_lava', p0, p1, 4.0, 10.0)
-    for k in range(6):
-        blob('c_smoke' if k % 2 else 'c_smoke2', (VX + k * 55 + rr.uniform(-15, 15), VY + 40 + k * 30, 470 + k * 70),
-             (80 + k * 18, 70 + k * 12, 50 + k * 8), 3300 + k, 14)
-    for (fx, fy, fz, frz) in FIGS:
-        with place((fx, fy, fz), rz=frz):
-            boxr('c_man', -0.55, -0.05, -0.3, 0.3, 0, 2.2)
-            boxr('c_man', 0.05, 0.55, -0.3, 0.3, 0, 2.2)
-            boxr('c_man', -0.65, 0.65, -0.38, 0.38, 2.2, 4.0)
-            boxr('c_man', -1.0, -0.68, -0.3, 0.3, 2.0, 3.9)
-            boxr('c_man', 0.68, 1.0, -0.3, 0.3, 2.0, 3.9)
-            box('c_man', (0, 0, 4.5), (0.8, 0.8, 1.0))
+def build_scene():
+    way_in()
+    forecourt()
+    elite_ring()
+    crag()
+    great_front()
+    side_tombs()
+    obelisks()
+    urns()
+    dig()
+    stones()
 
 
 # ---------------------------------------------------------------- materials, objects, export, render
@@ -1439,9 +1396,9 @@ def build_group(g, items, coll):
     xs = [v.co.x for v in out.verts]
     ys = [v.co.y for v in out.verts]
     zs = [v.co.z for v in out.verts]
-    org = Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, min(zs))) if g != 'ctx' else Vector()
+    org = Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, min(zs))) 
     bmesh.ops.translate(out, verts=out.verts, vec=-org)
-    name = (PREFIX if g != 'ctx' else 'ctx_') + g
+    name = PREFIX + g
     me = bpy.data.meshes.new(name)
     out.to_mesh(me)
     out.free()
@@ -1470,111 +1427,12 @@ def tris(objs):
     return sum(len(p.vertices) - 2 for o in objs for p in o.data.polygons)
 
 
-def look_at(cam, target):
-    d = Vector(target) - cam.location
-    cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
-
-
-def setup_world():
-    sc = bpy.context.scene
-    w = bpy.data.worlds.new('dusk')
-    sc.world = w
-    w.use_nodes = True
-    nt = w.node_tree
-    nt.nodes.clear()
-    tc = nt.nodes.new('ShaderNodeTexCoord')
-    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
-    ramp = nt.nodes.new('ShaderNodeValToRGB')
-    bg = nt.nodes.new('ShaderNodeBackground')
-    out = nt.nodes.new('ShaderNodeOutputWorld')
-    nt.links.new(tc.outputs['Generated'], sep.inputs[0])
-    nt.links.new(sep.outputs['Z'], ramp.inputs[0])
-    nt.links.new(ramp.outputs[0], bg.inputs['Color'])
-    nt.links.new(bg.outputs[0], out.inputs[0])
-    cr = ramp.color_ramp
-    stops = [(0.0, '#C08A64'), (0.05, '#94706A'), (0.16, '#5A5068'), (0.4, '#2E2C48'), (1.0, '#16172A')]
-    cr.elements[0].position, cr.elements[0].color = stops[0][0], (*lin(stops[0][1]), 1)
-    cr.elements[1].position, cr.elements[1].color = stops[-1][0], (*lin(stops[-1][1]), 1)
-    for pos, hx in stops[1:-1]:
-        e = cr.elements.new(pos)
-        e.color = (*lin(hx), 1)
-    bg.inputs['Strength'].default_value = 1.1
-
-
-def render_all():
-    sc = bpy.context.scene
-    sc.render.engine = 'CYCLES'
-    sc.cycles.device = 'CPU'
-    sc.cycles.samples = SAMPLES
-    sc.cycles.use_denoising = True
-    sc.cycles.max_bounces = 4
-    sc.render.threads_mode = 'FIXED'
-    sc.render.threads = 1
-    sc.render.resolution_x, sc.render.resolution_y = 1280, 800
-    sc.view_settings.view_transform = 'AgX'
-    sc.view_settings.look = 'AgX - Medium High Contrast'
-    sc.view_settings.exposure = float(arg('--exposure', '0.35'))
-    setup_world()
-    sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
-    sun.data.energy = 2.6
-    sun.data.color = (1.0, 0.62, 0.42)
-    sun.data.angle = 0.05
-    sun.rotation_euler = Euler((math.radians(66), 0, math.radians(-40)), 'XYZ')
-    sc.collection.objects.link(sun)
-    fill = bpy.data.objects.new('fill', bpy.data.lights.new('fill', 'SUN'))
-    fill.data.energy = 0.9
-    fill.data.color = (0.55, 0.65, 1.0)
-    fill.rotation_euler = Euler((math.radians(40), 0, math.radians(150)), 'XYZ')
-    sc.collection.objects.link(fill)
-    for i, (p, wgt, col) in enumerate(LIGHTS):
-        L = bpy.data.lights.new('pt%d' % i, 'POINT')
-        L.energy = wgt
-        L.color = col
-        L.shadow_soft_size = 0.6
-        o = bpy.data.objects.new('pt%d' % i, L)
-        o.location = p
-        sc.collection.objects.link(o)
-    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
-    sc.collection.objects.link(cam)
-    sc.camera = cam
-    shots = [
-        ((-64.0, -84.0, 58.0), (2.0, -6.0, 4.0), 24, 'PERSP'),       # (1) 3/4 game camera
-        ((26.0, -140.0, 30.0), (0.0, -8.0, 6.0), 24, 'PERSP'),        # (2) approach along the old road
-        ((0.0, -8.0, 300.0), (0.0, -7.9999, 0.0), 0, 'ORTHO'),         # (3) top-down footprint
-        ((3.0, -100.0, 4.6), (0.0, 20.0, 9.0), 18, 'PERSP'),           # (4) player eye on the approach road
-    ]
-    only = [int(c) for c in arg('--shots', '1234')]
-    for i, (loc, tgt, lens, kind) in enumerate(shots, 1):
-        if i not in only:
-            continue
-        cam.location = loc
-        look_at(cam, tgt)
-        cam.data.type = kind
-        if kind == 'ORTHO':
-            cam.data.ortho_scale = 240.0
-            cam.rotation_euler = (0, 0, 0)
-        else:
-            cam.data.lens = lens
-        cam.data.clip_end = 4000
-        sc.render.filepath = os.path.join(HERE, '%s_%d.png' % (VER, i))
-        bpy.ops.render.render(write_still=True)
-        print('RENDER', sc.render.filepath)
-
-
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    avenue()
-    statues()
-    forecourt()
-    colonnade()
-    braziers()
-    great_tomb()
-    mausoleums()
-    obelisks()
-    urns()
-    dig()
-    dunes()
-    rubble()
+    build_scene()
+    sys.path.insert(0, os.path.join(HERE, '..'))
+    from zbedne import cull
+    print('CULLED', cull([b for g in BM.values() for b in g.values()], lambda x, y: 0.0))
     sc = bpy.context.scene
     model = bpy.data.collections.new('grobowce_pustyni')
     sc.collection.children.link(model)
@@ -1584,13 +1442,12 @@ def main():
         objs.append(o)
         print('  %-22s %6d tris  %d mats' % (o.name, tris([o]), len(o.data.materials)))
     BM.clear()
-    n = tris(objs)
     ref = marker(model)
     bpy.context.view_layer.update()
     vs = [(o.matrix_world @ v.co) for o in objs for v in o.data.vertices]
-    print('TRIS', n, 'OBJECTS', len(objs), 'BBOX', [round(min(v[i] for v in vs), 1) for i in range(3)],
+    print('TRIS', tris(objs), 'OBJECTS', len(objs), 'BBOX', [round(min(v[i] for v in vs), 1) for i in range(3)],
           [round(max(v[i] for v in vs), 1) for i in range(3)])
-    print('LIGHTS', [tuple(round(c, 1) for c in p) for p, _, _ in LIGHTS])
+    print('LIGHTS', [p for p, _, _ in LIGHTS])
     for o in objs + [ref]:
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
@@ -1598,12 +1455,6 @@ def main():
     bpy.ops.export_scene.gltf(filepath=glb, use_selection=True, export_yup=True, export_apply=True,
                               export_format='GLB', export_materials='EXPORT')
     print('GLB', glb, os.path.getsize(glb))
-    if RENDER:
-        context_scene()
-        ctxc = bpy.data.collections.new('scena')
-        sc.collection.children.link(ctxc)
-        build_group('ctx', BM['ctx'], ctxc)
-        render_all()
 
 
 main()
