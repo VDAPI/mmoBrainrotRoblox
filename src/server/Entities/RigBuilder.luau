@@ -115,7 +115,7 @@ end
 
 -- Builds the body of a monster kind at `variantScale` (multiplied by the kind's size). Not parented.
 function RigBuilder.build(def: Monsters.MonsterDef, variant: string, variantScale: number): Model
-	local scale = def.size * variantScale
+	local scale = Monsters.sizeOf(def, variant) * variantScale
 	local region = if def.region > 0 then def.region else nil
 	if not MonsterLooks.has(def.id) then
 		warn(`[RigBuilder] no look for {def.id} in Data/MonsterLooks; using a placeholder`)

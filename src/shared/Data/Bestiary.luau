@@ -92,8 +92,8 @@ local function monsterDrops(def: Monsters.MonsterDef): ({ string }, { [string]: 
 			addUnique(out, m.id)
 			chance[m.id] = math.max(chance[m.id] or 0, m.chance)
 		end
-		if def.elites then
-			for _, variant in { "elite", "elite2" } do
+		for _, variant in Monsters.variantsOf(def) do
+			if variant ~= "normal" then
 				local extra: { LootTables.MaterialDrop } = loot.variantMaterials[variant] or {}
 				for _, m in extra do
 					addUnique(out, m.id)
@@ -209,7 +209,7 @@ for index, region in REGIONS do
 			drops = drops,
 			chance = chance,
 			ability = def.ability,
-			variants = if def.elites then { "elite", "elite2" } else {},
+			variants = if def.king then { "elite" } elseif def.elites then { "elite", "elite2" } else {},
 			loreKey = `monster.{def.id}.lore`,
 		})
 	end

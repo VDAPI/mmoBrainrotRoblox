@@ -1972,7 +1972,7 @@ local HARE: Style = {
 	flinch = { push = 0.04, tilt = deg(10), drop = -0.04, squash = -0.06 },
 	stun = { roll = deg(6), pitch = deg(3), hz = 1.2, drop = -0.04, twitch = deg(8) },
 	basic = { "bite" },
-	abilities = {},
+	abilities = { leap = "bite" },
 	throw = nil,
 	death = { { name = "deathSide", weight = 0.6 }, { name = "deathHop", weight = 0.4 } },
 	aggro = "alert",

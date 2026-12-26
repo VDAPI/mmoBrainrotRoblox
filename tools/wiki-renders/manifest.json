@@ -1389,9 +1389,9 @@
       "variant": "pet"
     },
     "rabbit": {
-      "asset": false,
+      "asset": true,
       "bytes": 20214,
-      "hash": "48805fb85a2e76388c18f2ac4f12a8c15c7ed34f9dca9bdbd77f8ce889ae1287",
+      "hash": "16c3ba85f2708fb96d12faa18432da7a442fe9fc4b9faa72b74c5e832bf71342",
       "id": "rabbit",
       "kind": "monster",
       "outputs": [
@@ -1399,6 +1399,18 @@
         "rabbit-128.webp"
       ],
       "variant": "normal"
+    },
+    "rabbit-elite": {
+      "asset": true,
+      "bytes": 22608,
+      "hash": "9b0c4049b171432aaff0fa2105a186ec701433b38e3a0cfea5e390c0756a793d",
+      "id": "rabbit",
+      "kind": "monster",
+      "outputs": [
+        "rabbit-elite.webp",
+        "rabbit-elite-128.webp"
+      ],
+      "variant": "elite"
     },
     "renegadeDwarf": {
       "asset": false,

@@ -372,7 +372,7 @@ return {
 
 	-- Monsters (DESIGN §15.2)
 	["monster.rabbit.normal"] = "Dziki Królik Polny",
-	["monster.rabbit.elite"] = "Dziki Królik Polny",
+	["monster.rabbit.elite"] = "Król Królików",
 	["monster.rabbit.elite2"] = "Dziki Królik Polny",
 	["monster.wolf.normal"] = "Szary Wilk",
 	["monster.wolf.elite"] = "Wilk Wataha",
@@ -12399,7 +12399,7 @@ return {
 	["best.toast.reveal3"] = "Odkryto: słabości i obronę",
 	["best.toast.reveal4"] = "Mistrz: złota ramka i +{pct}% obrażeń przeciw: {family}",
 	-- powroty/bestiariusz: the bestiary's lore (master tier)
-	["monster.rabbit.lore"] = "Płochliwy mieszkaniec łąk pod Vaelthorn. Nikogo nie atakuje, ale uczy młodych łowców celności.",
+	["monster.rabbit.lore"] = "Płochliwy mieszkaniec łąk pod Vaelthorn. Nikogo nie atakuje, ale uczy młodych łowców celności. Jego król też walczy tylko wtedy, gdy ktoś go sprowokuje.",
 	["monster.wolf.lore"] = "Szare wilki polują stadami na skraju łąk. Za Alfą Watahy idzie każdy wilk w okolicy.",
 	["monster.lynx.lore"] = "Ryś czeka w zaroślach, aż ofiara odwróci wzrok. Mówią, że w ciemności widzi lepiej niż sowa.",
 	["monster.swampToad.lore"] = "Bagienne ropuchy plują jadem, który wżera się w skórę. Zielarze dobrze płacą za ich gruczoły.",

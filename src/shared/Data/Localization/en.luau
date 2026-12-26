@@ -372,7 +372,7 @@ return {
 
 	-- Monsters (DESIGN §15.2)
 	["monster.rabbit.normal"] = "Wild Field Rabbit",
-	["monster.rabbit.elite"] = "Wild Field Rabbit",
+	["monster.rabbit.elite"] = "King of the Rabbits",
 	["monster.rabbit.elite2"] = "Wild Field Rabbit",
 	["monster.wolf.normal"] = "Grey Wolf",
 	["monster.wolf.elite"] = "Pack Wolf",
@@ -12401,7 +12401,7 @@ return {
 	["best.toast.reveal3"] = "Revealed: weaknesses and defence",
 	["best.toast.reveal4"] = "Master: a gold frame and +{pct}% damage against: {family}",
 	-- powroty/bestiariusz: the bestiary's lore (master tier)
-	["monster.rabbit.lore"] = "A timid dweller of the meadows below Vaelthorn. It attacks no one, but teaches young hunters to aim.",
+	["monster.rabbit.lore"] = "A timid dweller of the meadows below Vaelthorn. It attacks no one, but teaches young hunters to aim. Its king, too, fights only when provoked.",
 	["monster.wolf.lore"] = "Grey wolves hunt in packs at the meadows' edge. Every wolf around follows the Pack Alpha.",
 	["monster.lynx.lore"] = "The lynx waits in the brush until its prey looks away. They say it sees in the dark better than an owl.",
 	["monster.swampToad.lore"] = "Swamp toads spit venom that eats into the skin. Herbalists pay well for their glands.",

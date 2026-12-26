@@ -19000,3 +19000,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `Data/Cosmetics` (64 stroje, pole `retiring`), teksty pl i en, wiersze `Data/UiArt` i `art/ui/ui_art.json` (arkusze PNG bez zmian), pula 28 `Data/LoginReward`, `UiArt.STAND_IN`, filtr w `Logic/Chests`.
 - Zestawy tylko tych strojów: `kit_warrior_berserk`, `kit_cleric_oracle`, `kit_hunter_ranger`, `kit_lc_dread`, `kit_lc_monk` (`ClassKits`, `ClassKitPieces`, `LayeredOutfits`, `LayeredKitSway`, `tools/kits`, `tools/layered`), części `fur_berserk` i dwie grupy `fold_*` w `kit_parts`, rysowane `halo`, `horns`, `frost_crystals`.
 - Zapis: `AccountSchema` 15, `Logic/RetiredOutfits`; test w `character.spec` (posiadane, noszone przez mężczyznę i kobietę, zapisane wyglądy, zapis sprzed S132). Pozostałe zestawy `kit_*` zostają: noszą je NPC, twórca i stroje, na których modele czekamy.
+
+## 2026-12-26: Król Królików
+- `Data/Monsters` (`king`, `variantsOf`, `sizeOf`), `Logic/MonsterStats`, `MonsterService`, `RigBuilder`, `Data/WorldModels` (rabbit_glade), bestiariusz, karta potwora, wiki; test w `tests/world_rabbit_glade.spec`.

@@ -73,7 +73,8 @@ T.describe("Bestiary data (S151c)", function()
 					.toEqual({ entry.id, itemId, true })
 			end
 			local def = Monsters.get(entry.id)
-			T.expect({ entry.id, #entry.variants }).toEqual({ entry.id, if def and def.elites then 2 else 0 })
+			T.expect({ entry.id, #entry.variants })
+				.toEqual({ entry.id, if def and def.king then 1 elseif def and def.elites then 2 else 0 })
 			for _, variant in entry.variants do
 				local key = ((def :: any).nameKeys :: any)[variant]
 				T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
@@ -208,7 +209,7 @@ T.describe("Bestiary rules (S151c)", function()
 		T.expect(Bestiary.addVariant(branch, "wolf", "elite")).toBe(1)
 		T.expect(Bestiary.addVariant(branch, "wolf", "elite")).toBe(2)
 		T.expect(Bestiary.addVariant(branch, "wolf", "boss")).toBeNil()
-		T.expect(Bestiary.addVariant(branch, "rabbit", "elite")).toBeNil()
+		T.expect(Bestiary.addVariant(branch, "rabbit", "elite2")).toBeNil()
 		T.expect(Bestiary.addVariant(branch, "grimrok", "elite2")).toBeNil()
 		Bestiary.addKill(branch, "wolf", 2)
 		local view = Bestiary.view(branch, "wolf") :: Bestiary.View
