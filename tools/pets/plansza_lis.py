@@ -22,7 +22,7 @@ from plansza_wilk import scene  # noqa: E402
 from plansza_szczenie import night, place  # noqa: E402
 
 GAME = 1.5
-C = (0, -0.42, 0.95)
+C = (0, -0.6, 0.95)
 
 
 def main():
@@ -34,6 +34,7 @@ def main():
     ap.add_argument('--model', default='pet_fox')
     ap.add_argument('--mode', default='widoki')
     ap.add_argument('--title', default='')
+    ap.add_argument('--names', default='dzis w grze,nowy')  # (przed_po: the rows' names)
     ap.add_argument('--px', type=int, default=330)
     ap.add_argument('--samples', type=int, default=12)
     a = ap.parse_args()
@@ -150,8 +151,8 @@ def main():
         im.save(a.out)
         print('saved', a.out)
     elif a.mode == 'przed_po':
-        views = (('przod 3/4', C, 32, 10, 10.4), ('bok', C, 90, 6, 10.4), ('tyl z gory', C, 180, 35, 10.4), ('glowa', head, 32, 5, 3.9))
-        for name, path in (('dzis w grze', a.old), ('nowy', a.glb)):
+        views = (('przod 3/4', C, 32, 10, 10.4), ('bok', C, 90, 6, 10.4), ('kita z tylu', (0, -2, 0.95), 180, 30, 5.0), ('glowa', head, 32, 5, 3.9))
+        for name, path in zip(a.names.split(','), (a.old, a.glb)):
             scene(a.samples)
             load(path, GAME)
             for lab, q, yaw, pitch, dist in views:

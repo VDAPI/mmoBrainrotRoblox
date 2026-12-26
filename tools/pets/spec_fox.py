@@ -14,6 +14,7 @@ import os
 import numpy as np
 
 import creature as cr
+import petkit as pk
 import sdf
 import texel as tx
 from quad import Quad, V, seg_dist, side
@@ -39,7 +40,7 @@ class FoxBody(Pup):
                                         thigh=(0.096, 0.064), shin=(0.056, 0.038), hock=(0.037, 0.042)), Quad.TAIL
     SPINE, H = Quad.SPINE, Quad.H
     PAWS = (0.057, 0.08, 0.043)
-    TAIL_R = [0.066, 0.116, 0.158, 0.174, 0.148, 0.05]
+    TAIL_R = [0.066, 0.116, 0.16, 0.166, 0.1, 0.045]
     # the head: a low wedge
     EYE_R = 0.042
     EYE_AT = (0.083, 0.128, 0.02)
@@ -94,6 +95,14 @@ class FoxBody(Pup):
         for s in (-1, 1):
             F.cut(sdf.sphere(nose + V((s * 0.014, 0.023, 0.002)), 0.008), k=0.005)
 
+    TAIL_END = 0.3  # how far along the last bone the tail's flesh goes: past it only tufts (tests/petrigs.spec: length)
+
+    def tail_shape(self, F):
+        tl, tr = self.tail(), self.TAIL_R
+        tl[5] = tl[4] + (tl[5] - tl[4]) * self.TAIL_END
+        for i in range(5):
+            F.add(sdf.round_cone(tl[i], tl[i + 1], tr[i], tr[i + 1], tag=f'Tail{i + 1}'), k=0.1)
+
     def mouth(self, s):
         nose = self.H + self.v(self.NOSE)
         return self.H + V((s * 0.056, 0.145, -0.107)), nose + V((s * 0.016, -0.02, -0.032))
@@ -103,6 +112,27 @@ class FoxBody(Pup):
 
     def ear_regions(self, ctx, s, n2):
         return Wolf.ear_regions(self, ctx, s, n2)
+
+    EYE_FLAT = 0.8  # the eyeball's and the shut lid's depth along the gaze
+
+    def extras(self):
+        """The wolf's; the eyes and the shut lids flattened along the gaze, so a blink closes flush with the cheek."""
+        out = super().extras()
+        for o, part, bone, _ in out:
+            if part not in (cr.PART_EYE, cr.PART_LID):
+                continue
+            co = pk.coords(o)
+            s = 1 if co[:, 0].mean() > 0 else -1
+            g, at = self.gaze(s), self.eyeball(s)
+            q = co - at
+            if part == cr.PART_LID:  # it rests turned back: flatten the direction that looks ahead once it is shut
+                sd = unit(np.cross(g, (0, 0, 1)))
+                a = math.radians(125.0)
+                g = g * math.cos(a) + np.cross(sd, g) * math.sin(a)
+            q = q - np.maximum(q @ g, 0)[:, None] * g * (1 - self.EYE_FLAT)
+            o.data.vertices.foreach_set('co', (at + q).astype(np.float32).ravel())
+            o.data.update()
+        return out
 
     # -------------------------------------------------------------------------------------------------- the coat
 
@@ -115,7 +145,7 @@ class FoxBody(Pup):
         return True
 
     TAIL_ROWS = ((0.5, 6, 0.22, 0.14, 0.14), (1.05, 8, 0.3, 0.18, 0.2), (1.6, 9, 0.33, 0.205, 0.24), (2.2, 9, 0.35, 0.215, 0.25),
-                 (2.8, 9, 0.34, 0.21, 0.24), (3.35, 9, 0.32, 0.19, 0.2), (3.8, 7, 0.3, 0.165, 0.12), (4.25, 5, 0.26, 0.13, 0.02))
+                 (2.8, 9, 0.34, 0.21, 0.24), (3.3, 9, 0.32, 0.19, 0.12), (3.7, 8, 0.28, 0.16, 0.05), (4.1, 6, 0.22, 0.13, 0.02))
 
     def coat(self):
         """Clumps where a fox has them: the white cheeks, the chest, breeches, a light saddle and above all the brush."""
@@ -179,6 +209,9 @@ class FoxBody(Pup):
                 self.fluff(j['hip'] + V((s * 0.02, -0.02 + 0.03 * i, dz)), (s * 0.45, -1, 0), (s * 0.2, -0.8, -1), ln, 0.12, 0.18,
                            seed=90 + i, wisps=0.3)
             self.fluff(j['hip'] + V((0, 0.06, -0.04)), (s, 0, 0), (0, -0.8, -0.9), 0.17, 0.1, 0.16, seed=95)
+            for i, (dy, dz, ln) in enumerate(((0.14, -0.05, 0.17), (0.12, -0.14, 0.15), (0.06, -0.2, 0.13))):  # the groin's fold
+                self.fluff(j['hip'] + V((-s * 0.03, dy, dz)), (-s * 0.5, 0.8, -0.1), (-s * 0.1, -0.35, -1), ln, 0.1, 0.1,
+                           seed=100 + i, wisps=0)
         for i, (y, x) in enumerate(((0.2, 0.04), (0.02, -0.03), (-0.14, 0.03))):
             if not self.under(y, 180):
                 self.fluff((x, y, 0.68), (x, 0, -1), (0, -1, -0.45), 0.12, 0.09, 0.25, seed=80 + i, wisps=0.5)
@@ -194,7 +227,24 @@ class FoxBody(Pup):
             d1 = unit(tl[min(k + 2, 5)] - tl[min(k + 1, 4)])
             d = unit(d0 * (1 - f) + d1 * f)
             self.ring(tl[k] + (tl[k + 1] - tl[k]) * f, d, n, ln, w, lambda a, r, d=d: d, lift, 100 + i, jitter=0.25,
-                      scale=lambda a: 1 - 0.3 * max(-math.cos(math.radians(a)), 0))  # (lying in the sit)
+                      scale=lambda a, i=i: 1 - self.TAIL_UNDER * (1.6 if i < 4 else 1 if i < 6 else 0.4) * max(-math.cos(math.radians(a)), 0),
+                      skip=lambda a, i=i: i < 4 and abs(a) > (150 if i < 3 else 140))  # (it lies on them in the sit)
+        # the tip: the middle tufts, longer than the rows', closing into a point
+        d = unit(tl[5] - tl[4])
+        top = unit(UP - d * (UP @ d))
+        rng = np.random.default_rng(31)
+        n, ln, w = self.TIP_TUFTS
+        for i in range(n):
+            a = math.radians(360 * (i + rng.uniform(-0.15, 0.15)) / (n - 1) + 25)
+            m = top * math.cos(a) + np.cross(d, top) * math.sin(a)
+            mid = i == n - 1  # one on the axis, the longest, the others round it (rooted in the flesh's end)
+            b = tl[4] + d * (0.045 if mid else 0.02) - (m * 0.03 if mid else m * -0.07)
+            f = unit(d - m * (0 if mid else 0.16))
+            self.blade(b, f, unit(m - f * (m @ f)), ln * (1.02 if mid else rng.uniform(0.86, 1.05)), w * (1.2 if mid else 1), 0.04, 0.8 if mid else 0.6,
+                       rng.uniform(-0.2, 0.2))
+
+    TAIL_UNDER = 0.45  # how much shorter the tufts under the tail are
+    TIP_TUFTS = (6, 0.293, 0.145)
 
     # --------------------------------------------------------------------------------------------------- paint
 
@@ -206,7 +256,8 @@ class FoxBody(Pup):
     TIP = '#FFC27E'
     TIP_K = 0.34
     TAIL_TIP = '#FBF6EA'
-    TIP_FROM = 0.74
+    TIP_FROM = 0.7
+    TIP_GAP = '#A2958B'  # between the white tufts of the tip
     LINE = '#1C1210'
     INNER = '#E3C9B4'
     SHADE = '#7A4A4E'
@@ -223,7 +274,7 @@ class FoxBody(Pup):
         col = tx.mix(col, h(self.LIGHT), tx.smooth(0.06, -0.08, rise + jag) * 0.75)
         col = tx.mix(col, h(self.BACK), tx.smooth(0.08, 0.17, rise + jag) * 0.85 * (1 - hm))
         trunk = 1 - np.clip(ctx.group('Tail') + ctx.group('Shin') + ctx.group('Fore') + ctx.group('Hock') + ctx.group('Wrist')
-                            + ctx.group('Paw') + ctx.group('Foot'), 0, 1)
+                            + ctx.group('Paw') + ctx.group('Foot') + 1.6 * ctx.group('Thigh'), 0, 1)
         belly = tx.smooth(-0.1, -0.16, rise + 0.8 * jag) * tx.smooth(0.17, 0.13, np.abs(P[:, 0]) + 0.8 * jag)
         front = tx.smooth(0.36, 0.45, y + 0.9 * jag) * tx.smooth(0.0, -0.05, rise + 0.5 * jag) \
             * tx.smooth(0.135, 0.115, np.abs(P[:, 0]) + 0.9 * jag)
@@ -244,7 +295,8 @@ class FoxBody(Pup):
         col = tx.mix(col, h(self.LIGHT), tail * tx.smooth(0.0, -0.6, N[:, 2]) * 0.6)
         col = tx.mix(col, h(self.DARK), tail * tx.smooth(self.TIP_FROM - 0.12, self.TIP_FROM - 0.02, ts + 0.6 * jag) * 0.4)
         col = tx.mix(col, h(self.TAIL_TIP), tail * tx.smooth(self.TIP_FROM - 0.01, self.TIP_FROM + 0.02, ts + 0.9 * jag))
-        self.white = np.clip(np.maximum(belly, front) * trunk * (1 - hm) + tail * tx.smooth(self.TIP_FROM - 0.01, self.TIP_FROM + 0.02, ts), 0, 1)
+        self.tip = tail * tx.smooth(self.TIP_FROM - 0.01, self.TIP_FROM + 0.02, ts)
+        self.white = np.clip(np.maximum(belly, front) * trunk * (1 - hm) + self.tip, 0, 1)
         self.black = np.clip(fl + hl, 0, 1)
         return col
 
@@ -270,12 +322,34 @@ class FoxBody(Pup):
             col = tx.mix(col, h(self.DARK), tx.smooth(0.02 - 0.01 * st, 0.007 - 0.004 * st, sd + 0.3 * fuzz) * hd * self.MASK * (1 - 0.6 * st))
             st, sd = seg_dist(P, c + V((s * 0.024, -0.01, 0.01)), c + V((s * 0.05, -0.05, 0.03)))
             col = tx.mix(col, h(self.DARK), tx.smooth(0.02, 0.008, sd) * hd * self.MASK)
-        col = self.face_lines(ctx, col, hd, line=self.LINE, nose='#15100F', rims=0.95, mouth_w=0.01)
+        col = self.face_lines(ctx, col, hd, line=self.LINE, nose='#15100F', rims=0, mouth_w=0.01)
+        col = self.lash(ctx, col, hd)
         ny = self.NOSE[1]
         zl = np.interp(rel[:, 1], [0.12, 0.16, ny - 0.1, ny - 0.04, ny], [-0.106, -0.111, -0.112, -0.11, -0.104])
         span = tx.smooth(0.12, 0.15, rel[:, 1]) * tx.smooth(0.8, 0.5, N[:, 2]) * hd
         col = tx.mix(col, h(self.LINE), tx.smooth(0.0095, 0.0015, np.abs(rel[:, 2] - zl)) * span)
         return tx.mix(col, col * 0.8, tx.smooth(0.0, -0.02, rel[:, 2] - zl) * span)
+
+    def lash(self, ctx, col, hd):
+        """The eye's dark line: on the skin only below the eye (above it the eyeball's own dark edge, that a shut lid hides)."""
+        for s in (-1, 1):
+            r = ctx.P - self.eyeball(s)
+            d = np.linalg.norm(r, axis=1)
+            g = self.gaze(s)
+            up = (r @ np.cross(unit(np.cross(g, (0, 0, 1))), g)) / np.maximum(d, 1e-6)
+            col = tx.mix(col, tx.hexc(self.LINE), tx.smooth(self.EYE_R * 1.42, self.EYE_R * 1.12, d) * hd * 0.95 * tx.smooth(0.1, -0.35, up))
+        return col
+
+    def eyes(self, ctx, col):
+        col = super().eyes(ctx, col)
+        em = ctx.part == cr.PART_EYE
+        for s in (-1, 1):
+            r = ctx.P - self.eyeball(s)
+            g = self.gaze(s)
+            up = r @ np.cross(unit(np.cross(g, (0, 0, 1))), g) / self.EYE_R
+            m = em & (np.sign(ctx.P[:, 0]) == s)
+            col[m] = tx.mix(col, tx.hexc(self.LINE), tx.smooth(0.52, 0.68, up))[m]
+        return col
 
     EAR_BACK = 1.0
 
@@ -314,6 +388,8 @@ class FoxBody(Pup):
         lockc = tx.mix(root, h(self.TIP), np.clip(pale, 0, 1) * self.TIP_K * (0.6 + 0.5 * rnd) * (1 - self.white))
         lockc = lockc * (1 + tx.smooth(0.05, 0.5, lk) * (0.16 * (rnd - 0.5) + 0.2 * np.clip(self.strand * 1.5, -1, 0.6)))[:, None]
         col = np.where(locks[:, None], lockc, col)
+        gap = np.where(locks, tx.smooth(0.5, 0.05, lk) * 0.85, 0.9) * self.tip * furry
+        col = tx.mix(col, h(self.TIP_GAP), gap)
         vao = ctx.f['vao']
         shade = h(self.SHADE)
         ao = np.where(ctx.part == cr.PART_BODY, 0.55 + 0.45 * ctx.ao, 1.0) * (0.45 + 0.55 * tx.smooth(0.0, 0.8, vao))
@@ -324,7 +400,7 @@ class FoxBody(Pup):
         col = col * (shade + (1 - shade) * ao[:, None]) * cav[:, None]
         col = col * (0.94 + 0.1 * np.clip(N[:, 2], -0.4, 1))[:, None]
         lidm = ctx.part == cr.PART_LID
-        col[lidm] = tx.mix(np.tile(h(self.BASE) * 0.85, (lidm.sum(), 1)), h(self.LINE), tx.smooth(0.55, 0.95, ctx.f['rim'][lidm]))
+        col[lidm] = tx.mix(np.tile(h(self.BASE) * 0.74, (lidm.sum(), 1)), h(self.LINE), tx.smooth(0.12, 0.45, ctx.f['rim'][lidm]))
         self.paint_gear(ctx, col, ao)
         col[ctx.part == CLAW] = h(self.LINE) * 1.3
         col = self.eyes(ctx, col)
