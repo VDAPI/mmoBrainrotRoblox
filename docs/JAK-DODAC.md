@@ -832,6 +832,10 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
 - **Strój startowy klasy** (2026-12-24): wpis w `Data/StarterOutfits` (`cut`: warstwy zdjęte, kolor) i ten sam w `CUTS` w `tools/postac/starty.py`,
   teksty `look.outfit.<id>` i `cosmetic.outfit_start_<nazwa>`; `starty.py maps`, `board` (przegląd), `pack` → Import 3D → `tools/studio/import_dyes.luau`;
   kafelek `tools/postac/kafle_startowe.py` i wgranie arkusza `ui_starters_*`.
+- **Strój-nagroda** (2026-12-26, niczego nie sprzedaje): 1. opis w `tools/postac/nagrody_stroje.py` (`look` = `nag_<nazwa>`, źródło, zdjęte części, malowanie, ozdoba), `nagrody.py maps`,
+  `sheet`, `pack`. 2. Kosmetyk z `obtain` (cena 0) w `Data/Cosmetics` i wpis w `Data/RewardOutfits` z liczb `<look>.json` (`cloth`, `off`, `normal` = `own_normal`); resztę (`OutfitsB`,
+  `OutfitsK`, `OutfitDyes`, `bodyB` kosmetyku) robi wspólna droga krojów, ta sama co strojów startowych. 3. Fryzury, przez które przechodzi ozdoba: `nagrody_wlosy.py` → `HeadB.OUTFIT_STYLES` (`offNape`).
+  4. Import 3D samego `kb_<look>.fbx`, `tools/studio/sort_imports.luau`, potem `tools/studio/import_dyes.luau` (robi `dye_<look>`). Do tego czasu widać zestaw zastępczy. Test `rewardoutfits.spec`.
 - **Droga / ścieżka świata** (2026-12-25): wpis w `roads` krainy (`Data/Areas/<mapa>`, `Data/Lands/<ziemia>`), ulicy (`Data/Town`) albo przejścia (`Data/WorldWays`). „Idź do” zobaczy ją samo (`Logic/RoadNet`); koniec drogi ma leżeć na innej drodze (do ok. 10 studów od jej brzegu), inaczej trasa dochodzi do niej na przełaj. `lune run tests/run.luau roadnet`.
 
 

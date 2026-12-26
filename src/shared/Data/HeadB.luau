@@ -190,6 +190,31 @@ end
 
 local BUNS_K = { "hair_k_crown", "hair_k_chignon" }
 
+-- What the ornament of a reward outfit (Data/RewardOutfits) at the nape or on the shoulder goes through: the hairstyles
+-- `ids` (without their `hair_`) drawn as the closest one that ends over it. `tail`: a man's long hair, tied up.
+local function offNape(ids: string, tail: string?): { [string]: string }
+	local own: { [string]: string } =
+		{ bob = "hair_fringe", charmer = "hair_fringe", k_curls = "hair_k_bob", k_fringe = "hair_k_bob" }
+	local out: { [string]: string } = {}
+	for id in string.gmatch(ids, "%S+") do
+		out[`hair_{id}`] = own[id] or (if string.sub(id, 1, 2) == "k_" then "hair_k_crown" else tail or "hair_ponytail")
+	end
+	return out
+end
+
+-- the thick hood on the shoulders; a high ponytail hangs over it
+local PILGRIM_HOOD: HairRule = {
+	swap = {
+		hair_k_curls = "hair_k_bob",
+		hair_k_fringe = "hair_k_bob",
+		hair_k_waves = "hair_k_crown",
+		hair_k_halfup = "hair_k_crown",
+		hair_k_sidebraid = "hair_k_crown",
+		hair_k_twinbraids = "hair_k_crown",
+		hair_k_lowpony = "hair_k_highpony",
+	},
+}
+
 -- Measured on the hair of face_b_hair and face_b_hair_k and seen in the women's fitting (K01, PROBA.md).
 HeadB.OUTFIT_STYLES = table.freeze({
 	-- the stiff high collar cuts through hair that hangs to the shoulders at the side or the back (men only)
@@ -241,18 +266,8 @@ HeadB.OUTFIT_STYLES = table.freeze({
 	},
 	pogromca = { swap = longTo("hair_k_bob", BUNS_K) }, -- the high collar under the hat
 	lowca_nocy = { swap = longTo("hair_k_bob", BUNS_K) }, -- the scarf and its knot at the nape
-	-- the thick hood on the shoulders; a high ponytail hangs over it
-	pielgrzym = {
-		swap = {
-			hair_k_curls = "hair_k_bob",
-			hair_k_fringe = "hair_k_bob",
-			hair_k_waves = "hair_k_crown",
-			hair_k_halfup = "hair_k_crown",
-			hair_k_sidebraid = "hair_k_crown",
-			hair_k_twinbraids = "hair_k_crown",
-			hair_k_lowpony = "hair_k_highpony",
-		},
-	},
+	pielgrzym = PILGRIM_HOOD,
+	nag_bor_kaplan = PILGRIM_HOOD, -- cut from it, the hood stays
 	uczen_akademii = { swap = longTo("hair_k_crown") }, -- the scrolls on the back (the bob meets the quill)
 	-- the sun disc behind the head
 	kaplan_switu = {
@@ -286,6 +301,61 @@ HeadB.OUTFIT_STYLES = table.freeze({
 	},
 	pani_nocy = {
 		swap = { hair_k_curls = "hair_k_bob", hair_k_fringe = "hair_k_bob", hair_k_waves = "hair_k_crown" },
+	},
+	-- the reward outfits, by the crossings of the hair and the ornament at rest (2026-12-26, men's and women's)
+	-- the fan of blades
+	nag_popiol_wojownik = {
+		swap = offNape(
+			"braid charmer long mane sidetail straight twinbraids warrior k_curls k_fringe k_halfup k_sidebraid k_twinbraids k_waves"
+		),
+	},
+	-- the lump of obsidian
+	nag_popiol_mag = { swap = offNape("bob mane k_curls k_fringe k_sidebraid k_twinbraids k_waves") },
+	-- the yoke of candles
+	nag_popiol_kaplan = {
+		swap = offNape(
+			"braid charmer long mane ponytail sidetail twinbraids warrior k_curls k_fringe k_halfup k_highpony k_lowpony k_sidebraid k_twinbraids k_waves",
+			"hair_bun"
+		),
+	},
+	-- the salamander over the shoulder
+	nag_popiol_lowca = {
+		swap = offNape(
+			"bob braid long mane straight twinbraids k_curls k_fringe k_halfup k_sidebraid k_twinbraids k_waves"
+		),
+	},
+	-- the two boughs
+	nag_bor_mag = { swap = offNape("mane k_curls") },
+	-- the cape of leaves
+	nag_bor_lowca = { swap = offNape("bob braid long straight warrior k_curls k_fringe k_halfup") },
+	-- the snowflake on the back
+	nag_szron = { swap = offNape("braid long mane straight twinbraids warrior k_fringe k_halfup k_waves") },
+	-- the roll of fur with its fangs
+	nag_alfa = {
+		swap = offNape(
+			"bob braid charmer long mane ponytail sidetail straight twinbraids warrior k_curls k_fringe k_halfup k_highpony k_lowpony k_sidebraid k_twinbraids k_waves",
+			"hair_bun"
+		),
+	},
+	-- the horn and the string of fangs
+	nag_tropiciel = {
+		swap = offNape(
+			"braid long sidetail straight twinbraids k_fringe k_halfup k_lowpony k_sidebraid k_twinbraids k_waves"
+		),
+	},
+	-- the crescent
+	nag_wilcza_noc = { swap = offNape("braid long straight twinbraids warrior k_fringe") },
+	-- the trumpet and its banner
+	nag_herold = {
+		swap = offNape(
+			"braid long mane sidetail straight twinbraids warrior k_curls k_fringe k_halfup k_twinbraids k_waves"
+		),
+	},
+	-- the rolled blanket
+	nag_wedrowiec = {
+		swap = offNape(
+			"bob braid long mane sidetail straight twinbraids k_curls k_fringe k_halfup k_lowpony k_sidebraid k_twinbraids k_waves"
+		),
 	},
 } :: { [string]: HairRule })
 

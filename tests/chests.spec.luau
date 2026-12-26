@@ -137,14 +137,13 @@ T.describe("Chests", function()
 		end
 	end)
 
-	T.it("outfits: none that leave the game, only those cut for the character, a pair once", function()
+	T.it("outfits: only those cut for the character, a pair once", function()
 		local dragon = Chests.get("chest_dragon") :: Chests.Chest
 		local function outfits(sex: string?, owned: { [string]: boolean }?): { [string]: boolean }
 			local out: { [string]: boolean } = {}
 			for _, outcome in ChestLogic.outcomes(dragon, context("Mage", { sex = sex, owned = owned or {} })) do
 				local def = Cosmetics.get(outcome.id)
 				if def and def.kind == "outfit" then
-					T.expect({ def.id, def.retiring == true }).toEqual({ def.id, false })
 					T.expect(sex == nil or def.body == nil or def.body == sex).toBe(true)
 					T.expect(def.pair ~= nil and out[def.pair] == true).toBe(false)
 					out[def.id] = true

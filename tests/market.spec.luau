@@ -450,7 +450,7 @@ T.describe("Mail with Arena Tokens and cosmetics (S129)", function()
 			parcel("system", { tokens = -1 }),
 			parcel("player", { cosmetics = { "frame_bloodmoon" } }),
 			parcel("system", { cosmetics = { "no_such_cosmetic" } }),
-			parcel("system", { cosmetics = { "outfit_ranger" } }), -- sold in the wardrobe: never by mail
+			parcel("system", { cosmetics = { "outfit_lc_wanderer_indigo" } }), -- sold in the wardrobe: never by mail
 			parcel("system", { cosmetics = "frame_bloodmoon" }),
 		}
 		local noChar = parcel("system", { tokens = 20 })

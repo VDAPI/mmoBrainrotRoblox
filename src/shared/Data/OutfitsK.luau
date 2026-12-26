@@ -172,10 +172,15 @@ OutfitsK.outfits = table.freeze({
 	},
 } :: { [string]: Outfit })
 
--- The woman's cut of a look: a starting outfit (Data/StarterOutfits) is worn from its class outfit's pieces.
+-- The woman's cut of a look: a cut (Data/StarterOutfits, Data/RewardOutfits) is worn from its base outfit's pieces, unlit
+-- when the cut is.
 function OutfitsK.of(id: string): Outfit?
 	local def = OutfitsB.outfits[id]
-	return OutfitsK.outfits[id] or (if def then OutfitsK.outfits[string.gsub(def.kit, "^kb_", "")] else nil)
+	local own = OutfitsK.outfits[id] or (if def then OutfitsK.outfits[string.gsub(def.kit, "^kb_", "")] else nil)
+	if def and own and (own.glow or own.glows) and not (def.glow or def.glows) then
+		return { swing = own.swing }
+	end
+	return own
 end
 
 return table.freeze(OutfitsK)

@@ -1724,7 +1724,7 @@ OUTFITS_HEAD = "local outfits: { [string]: Outfit } = {"
 
 
 def old_tail(path):
-    """What stands after the outfits, by hand: the free starting outfits cut from the class ones (Data/StarterOutfits)."""
+    """What stands after the outfits, by hand: the cuts of the outfits (Data/StarterOutfits, Data/RewardOutfits)."""
     with open(path, encoding="utf-8") as fh:
         lines = fh.read().split("\n")
     return lines[lines.index("}", lines.index(OUTFITS_HEAD)) + 1 :]
@@ -1842,8 +1842,12 @@ def write_luau(path, body, rest, rigs, outfits):
         "\thood: boolean?, -- a hood among the layers: the hair is not drawn",
         "\t-- the hair under its headwear (head B: Logic/HeadPieces.hairMode); nil = Data/HeadB.OUTFIT_HAIR, else by `hood`",
         "\thair: (\"all\" | \"low\" | \"none\")?,",
+        "\t-- 2026-12-26 (Data/RewardOutfits): the outfit's own rigid piece in a kit of its own (Assets.BodyB.<kit>), wearing its",
+        "\t-- own maps; the outfit is worn in its colour map only (Util/BodyB.ready waits for both)",
+        "\tornament: { kit: string, piece: string, part: string }?,",
         "}",
         "",
+        "local RewardOutfits = require(\"./RewardOutfits\")",
         "local StarterOutfits = require(\"./StarterOutfits\")",
         "",
         "local OutfitsB = {}",
