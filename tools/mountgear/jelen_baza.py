@@ -15,6 +15,7 @@ Facts every stag set must respect (model space of the mount, studs):
 - a rider's cape covers |x| < 1.35 behind the saddle."""
 
 import argparse
+import json
 import math
 import os
 import sys
@@ -31,6 +32,7 @@ CX = 0.14  # the middle of the stag's body
 
 
 class StagSet(B.WargSet):
+    CARRIED = ()  # parts that a set lays on finished leather itself, in `fitted`
     TREAD = V(0.855, 2.750, -0.745)  # the warg's, moved with the saddle (0, +0.45, -0.2)
     BARREL = 184
     YC = 2.95
@@ -63,6 +65,8 @@ class StagSet(B.WargSet):
         self.tack = self.pad | small | self.seat_old
         self.dangle = (self.pad | small) & (p[:, 1] < 2.66) & (p[:, 2] < -0.62) & (p[:, 2] > -1.36) & (np.abs(x) > 0.30)
         self.hidden = self.tack
+        size = np.bincount(lab)[lab]
+        self.tufts = (size < 500) & ~main & ~horn & (p[:, 2] > 0.95) & (p[:, 2] < 1.9) & (p[:, 1] > 1.85) & (p[:, 1] < 3.3) & (np.abs(x) > 0.4)  # brown rags of hair on the thighs
         self.tail = main & (p[:, 2] > 2.05) & (p[:, 1] > 2.65) & (np.abs(x) < 0.55) & ((c.min(1) > 0.55) | (p[:, 2] > 2.25))
         pale = c.min(1) > 0.55
         self.mane = main & pale & (p[:, 2] < -1.0) & (p[:, 1] > 2.6) & (p[:, 1] < 4.6) & ~self.tack | main & ~brown & (p[:, 1] > 4.02) & (p[:, 2] < -1.2)
@@ -158,7 +162,7 @@ class StagSet(B.WargSet):
     # ------------------------------------------------------------------------------------------------ leather over the old tack
     COLLAR_FRONT = ((0, 60, 100, 140, 180), (0.18, 0.28, 0.36, 0.42, 0.42))
     COLLAR_BACK = ((0, 40, 90, 125, 150, 180), (-0.30, -0.34, -0.36, -0.28, -0.14, -0.08))
-    COLLAR_OFF = 0.030
+    COLLAR_OFF = 0.040
 
     APRON_A = 114
 
@@ -166,10 +170,107 @@ class StagSet(B.WargSet):
         """The leather between collar and saddle: over the shoulder buckles and the front of the torn pad, from under the seat down to where the
         straps come out of it."""
         a = self.APRON_A * np.linspace(-1, 1, 21)
-        z = np.array([-1.50, -1.32, -1.12, -0.95, -0.78, -0.58, -0.36])
-        P0, N = self.br(z[:, None], a[None], np.interp(z, (-1.50, -1.32, -0.6, -0.36), (0.014, 0.034, 0.026, -0.010))[:, None])
+        z = np.array([-1.50, -1.32, -1.12, -0.95, -0.80, -0.60, -0.36])  # (thin at its rear, under the flap: thicker it only filled the place of the boots)
+        P0, N = self.br(z[:, None], a[None], np.interp(z, (-1.50, -1.32, -0.8, -0.60, -0.36), (0.014, 0.034, 0.028, 0.018, -0.02))[:, None])
         skin = L.surface_bind(self.st, self.barrel_skin | self.shoulder_skin, 6)
         self.st.plate("apron", P0, "hide", "apron", skin, "Fartuch", N, thick=0.05, sides="lr", dens=1.0)
+        t = self.st.pieces[-1].turned.reshape(len(z), -1)
+        t[-1] = True  # (tucked into the coat under the flap on purpose)
+
+    PATCHES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jelen_laty.json")
+
+    def patches(self):
+        """The scraps of the old tack that a camera finds between the pieces in some pose (`--only patches` lists them): a skin of their very shape
+        in the set's dark leather, with their own weights, so nothing brown comes out whatever the stag does."""
+        if not os.path.exists(self.PATCHES):
+            return
+        ids = np.array(json.load(open(self.PATCHES))["faces"])
+        tuft = self.tufts[self.st.m.faces[ids]].all(1)
+        self.face_skin("patches", ids[~tuft], "hide", "strap")
+        self.face_skin("tuftskin", ids[tuft], "coat", "coat")  # (in the colour of the coat round them: they read as rags of the old tack)
+
+    def face_skin(self, name, ids, slot, style):
+        """The listed faces of the animal lifted by 0.008, with their own weights."""
+        m, p = self.st.m, self.st.m.pos
+        F = m.faces[ids]
+        c = p[F]
+        fn = np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0])
+        keep = np.linalg.norm(fn, axis=1) > 1e-6
+        F, fn = F[keep], unit(fn[keep])
+        at = np.unique(np.round(p[F.ravel()] * 500).astype(int), axis=0, return_inverse=True)[1].reshape(-1, 3)
+        pts, src, faces, seen = [], [], [], {}
+        for i, f in enumerate(F):  # (the torn pad is a sheet with two sides on the same points: each side is lifted its own way)
+            g = []
+            for k in range(3):
+                near = np.nonzero((at == at[i, k]).any(1))[0]
+                n = unit(fn[near][fn[near] @ fn[i] > 0.3].sum(0))
+                n = n / max(0.55, float(n @ fn[i]))
+                key = (int(at[i, k]), *np.round(n * 8).astype(int).tolist())
+                if key not in seen:
+                    seen[key] = len(pts)
+                    pts.append(p[f[k]] + n * 0.008)
+                    src.append(f[k])
+                g.append(seen[key])
+            if len(set(g)) == 3:
+                faces.append(tuple(g))
+        W = m.W[src]
+
+        def bind(pos):
+            return W
+        bind.keep = None
+        self.st.solid(name, pts, faces, slot, style, bind, "Laty", dens=0.35)
+        self.st.pieces[-1].no_ao = True
+        self.st.pieces[-1].turned = np.ones(len(pts), bool)
+
+    def brown_faces(self):
+        """Faces of the body with any brown of the old tack on them (by the colour of the texture at five places, not by the piece they belong to:
+        the marked zone of `hidden` holds a good deal of plain coat as well)."""
+        m, p = self.st.m, self.st.m.pos
+        t = m.d["tex"].astype(float) / 255
+        uv = m.d["uv"][m.faces]
+        w = np.array([(1, 1, 1), (8, 1, 1), (1, 8, 1), (1, 1, 8), (1, 1, 0), (0, 1, 1), (1, 0, 1)], float)
+        w /= w.sum(1, keepdims=True)
+        q = np.clip((np.einsum("sk,fkc->fsc", w, uv) * t.shape[0]).astype(int), 0, t.shape[0] - 1)
+        c = t[q[..., 1], q[..., 0]]
+        brown = ((c[..., 0] > c[..., 2] * 1.25) & (c[..., 0] > 0.16) & (c[..., 0] < 0.85)).sum(1) >= 2
+        a = p[m.faces]
+        zone = ((a[..., 1] > 1.95) & (a[..., 1] < 4.36) & (a[..., 2] > -2.8) & (a[..., 2] < 1.6) & ~((a[..., 1] > 4.15) & (a[..., 2] < -2.05)) & ~((a[..., 1] < 2.45) & (a[..., 2] > 1.1)) & ~((a[..., 1] < 2.62) & (a[..., 2] < -1.4))).all(1)  # (not the folds of the legs, they only
+        # look brown in the texture)
+        return brown & zone & ~self.antlers[m.faces].any(1) & ~self.dangle[m.faces].all(1)
+
+    def find_patches(self, baked, frames, skip=()):
+        """The faces of the old tack that show, over all the poses: a corner or the middle of the face
+        seen from outside, not edge-on."""
+        m = self.st.m
+        tri = L.Clash(m, baked, self.coat).tri
+        F = np.nonzero(self.brown_faces() | self.tufts[m.faces].all(1))[0]
+        seen, rag = np.zeros(len(F), bool), self.tufts[m.faces[F]].all(1)
+        for _, f in frames:
+            G0, P0 = (L.pose_points(m, f, *x) if f else x[0] for x in ((baked.rest, baked.W), (m.pos, m.W)))
+            bv = [L.BVHTree.FromPolygons([L.Vector(q) for q in a.tolist()], t.tolist()) for a, t in ((G0, tri), (P0, m.faces))]
+            c = P0[m.faces[F]]
+            for k in np.nonzero(~seen)[0]:
+                n = unit(np.cross(c[k, 1] - c[k, 0], c[k, 2] - c[k, 0]))
+                mid = c[k].mean(0)
+                for o in [mid] + [mid * 0.15 + v * 0.85 for v in c[k]]:
+                    o = L.Vector((o + n * 0.002).tolist())
+                    for yaw in range(0, 360, 15 if rag[k] else 30):
+                        for pitch in (0, 10, 20, 40):
+                            a, e = math.radians(yaw), math.radians(pitch)
+                            d = L.Vector((math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)))
+                            if d.dot(L.Vector(n.tolist())) > 0.25 and all(b.ray_cast(o, d, 8)[0] is None for b in bv):
+                                seen[k] = True
+                                break
+                        if seen[k]:
+                            break
+                    if seen[k]:
+                        break
+        cl, out = L.Clash(m, baked, self.coat, skip=skip), []  # and the tack that stands over a piece of the set in some pose
+        for _, f in frames:
+            out += [m.faces[(m.faces == v).any(1)] for i, d, _, _, edge in cl.find(f) if d > 0.03 and not edge for v in set(cl.idx[i].tolist()) if self.tack[v]]
+        out = {tuple(q) for x in out for q in x.tolist()}
+        more = [k for k, q in enumerate(m.faces.tolist()) if tuple(q) in out and self.tack[q].all()]
+        return np.union1d(F[seen], more).astype(int)
 
     def straps(self):
         """The two straps that hang from the old buckle on each side: a skin of their own shape in the girth's leather."""
@@ -186,26 +287,28 @@ class StagSet(B.WargSet):
         return 2.47 + 0.12 * np.abs((z - 0.05) / 0.9) ** 3 + 0.16 * smooth(0.45, 0.86, z) ** 2  # (its rear corner is cut round: the thigh swings under it)
 
     FLAP_Z = (-0.86, 0.86)
-    CANTLE = 0.24, 3
-    CANTLE_Z = 0.77
+    CANTLE = 0.10, -9  # low and leaning forward: the capes of Straznik Lasu and Wladca Nocy hang at z 0.84 here in the gallop
+    CANTLE_Z = 0.755
 
     def cantle(self):
         lean = math.tan(math.radians(self.CANTLE[1]))
         ph = np.radians(np.linspace(-75, 75, 11))
         co, si = np.cos(ph), np.sin(ph)
         y = 4.12 + self.CANTLE[0] * co ** 0.8
-        cb = self.br(self.CANTLE_Z + 0.10 * co, np.degrees(ph) * 0.52, np.interp(np.abs(ph), (1.0, 1.31), (0.120, 0.030)))[0]
-        ct = np.stack([CX + 0.60 * si, y, self.CANTLE_Z + 0.11 * co + (y - 3.7) * lean], -1)
-        self.bow("cantle", cb, ct, unit(np.stack([si, 0 * si - lean, co * 0.8], -1)), 0.045, 6.0)
+        cb = self.br(self.CANTLE_Z + 0.035 * co, np.degrees(ph) * 0.52, np.interp(np.abs(ph), (0.9, 1.31), (0.120, 0.100)))[0]
+        ct = np.stack([CX + 0.58 * si, y, self.CANTLE_Z + 0.035 * co + (y - 3.95) * lean], -1)
+        self.bow("cantle", cb, ct, unit(np.stack([0.5 * si, 0 * si - lean, co * 0.8 + 0.2], -1)), 0.030, 6.0)
         self.cantle_top, self.cantle_base = ct, cb
 
     def pommel(self):
         """A broad knob over the old orange one."""
         rows = [[V(CX + rx * math.cos(t), y, z + rz * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 11)[:-1]]
-                for y, z, rx, rz in ((3.62, -0.99, 0.51, 0.27), (3.90, -0.99, 0.43, 0.20), (4.14, -0.99, 0.40, 0.17), (4.24, -0.99, 0.43, 0.19), (4.33, -0.99, 0.35, 0.15))]
-        self.st.grid("pommel", np.array(rows), "brassp", "pommel", self.b_saddle, "Siodlo", closed=True, uv="norm", inside=V(CX, 4.0, -0.99), caps=(None, V(CX, 4.37, -0.99)))
+                for y, z, rx, rz in ((3.72, -0.97, 0.47, 0.195), (3.90, -0.975, 0.42, 0.165), (4.14, -0.98, 0.40, 0.155), (4.24, -0.98, 0.43, 0.175), (4.33, -0.98, 0.35, 0.14))]
+        #  (it goes with the old knob inside it, not with the wide average of the back: the withers push up in front of it in the trot)
+        old = L.point_bind(self.st, V(CX, 4.0, -0.97), self.seat_old & (self.st.m.pos[:, 2] < -0.84), 60)
+        self.st.grid("pommel", np.array(rows), "brassp", "pommel", old, "Siodlo", closed=True, uv="norm", inside=V(CX, 4.0, -0.99), caps=(None, V(CX, 4.37, -0.99)))
 
-    SEAT_Z = -0.80, 0.86
+    SEAT_Z = -0.80, 0.66
     SEAT_Y = 4.00  # its crown under the rider
 
     def saddle(self):
@@ -216,13 +319,14 @@ class StagSet(B.WargSet):
             lo = self.at_y(z, self.flap_low(z), sd)
             a1 = np.degrees(np.arctan2((lo[:, 0] - CX) * sd, lo[:, 1] - self.YC))
             a = a1[None] + (40 - a1[None]) * h
-            P0, N = self.br(z[None], a * sd, 0.052 - 0.012 * h + 0.040 * smooth(-0.1, -0.5, z)[None] + 0.16 * smooth(0.15, 0.75, z)[None] * (1 - h) ** 0.45)
+            P0, N = self.br(z[None], a * sd, 0.052 - 0.012 * h - 0.022 * smooth(-0.1, -0.5, z)[None] + 0.19 * smooth(0.10, 0.70, z)[None] * (1 - h) ** 0.45)
             x = (P0[..., 0] - CX) * sd  # it hangs straight, it does not curl in under the belly
             P0[..., 0] = CX + sd * (x + (np.maximum(x, 0.93 + 0.10 * smooth(0.25, 0.86, z)) - x) * smooth(82, 100, a))
             st.plate(f"flap{sd}", P0[:, ::sd], "hide", "flap%d" % sd, self.b_flap, "Siodlo", N[:, ::sd], thick=0.045, dens=1.5)
         self.apron()
         self.girth()
         self.straps()
+        self.patches()
         self.cantle()
         self.pommel()
         u, q = np.linspace(-1, 1, 11), np.linspace(0, 1, 7)
@@ -230,9 +334,9 @@ class StagSet(B.WargSet):
         z1 = self.SEAT_Z[1] + 0.06 * np.sqrt(1 - (0.9 * f) ** 2)
         z0 = self.SEAT_Z[0] + 0.10 * f ** 5
         z = z0[None] * (1 - q[:, None]) + z1[None] * q[:, None]
-        crown = self.SEAT_Y + 0.10 * smooth(0.25, 0.0, q) + 0.19 * smooth(0.60, 1.0, q)
+        crown = self.SEAT_Y + 0.10 * smooth(0.25, 0.0, q) + 0.12 * smooth(0.60, 1.0, q)
         down = 46 - 9 * smooth(0.22, 0.0, q)
-        edge, _ = self.br(z, down[:, None] * np.sign(u)[None], 0.105)
+        edge, _ = self.br(z, down[:, None] * np.sign(u)[None], 0.105 - 0.045 * smooth(0.0, -0.4, z))
         w = edge[..., 0] - CX
         xx = CX + w * np.sin(f * 1.35) / math.sin(1.35)
         rows = np.stack([xx, crown[:, None] - (crown[:, None] - edge[..., 1]) * f[None] ** 2.6, z], -1)
@@ -253,7 +357,7 @@ class StagSet(B.WargSet):
         s = (a + 180) % 360 - 180
         lo, hi = self.GIRTH_Z - self.GIRTH_H, self.GIRTH_Z + self.GIRTH_H
         rows, nn = [], []
-        for z, o in ((lo, -0.05), (lo + 0.012, 0.030), (self.GIRTH_Z, 0.040), (hi - 0.012, 0.030), (hi, -0.05)):
+        for z, o in ((lo, -0.05), (lo + 0.012, 0.045), (self.GIRTH_Z, 0.070), (hi - 0.012, 0.055), (hi, -0.05)):
             p, n = self.br(z, s, o)
             rows.append(p)
             nn.append(n)
@@ -279,10 +383,10 @@ def fit(h, baked, frames, not_worn, rounds=6):
     """Lifts the gear off the coat in every pose, then finishes the leather that lies right on it."""
     F = [f for _, f in frames]
     h.start = baked.rest.copy()
-    cl = L.Clash(h.st.m, baked, h.coat & ~h.thigh, not_worn + B.SOFT)
+    cl = L.Clash(h.st.m, baked, h.coat & ~h.thigh, not_worn + B.SOFT + h.CARRIED)
     keep = np.array([not baked.st.pieces[k].name.startswith(STIFF) for k in baked.piece[cl.tri[:, 0]]])
     cl.tri, cl.part, cl.edge = cl.tri[keep], cl.part[keep], cl.edge[keep]
-    L.settle(cl, F, rounds=rounds, rigid=RIGID, most=0.12)
+    L.settle(cl, F, rounds=rounds, rigid=RIGID, most=0.17)
     q = h.st.m.pos
     h.snug(baked, F, "girth", 26, 0.06, h.coat & (q[:, 2] > -1.3) & (q[:, 2] < -0.3) & (q[:, 1] < 3.1))
     h.snug(baked, F, "apron", 26, 0.06, h.coat & (q[:, 2] > -1.8) & (q[:, 2] < -0.1) & (q[:, 1] > 2.4))
@@ -311,6 +415,8 @@ def run(make, styles, gear, title, old, variant, **cfg):
     LW.grey_tack = B.red_tack
     LW.setup(title=title, old=old, **{**VIEWS, **dict(style="horse", saddle=(0, 3.6, 0.2)), **cfg})
     MG.reset()
+    if a.only == "patches" and os.path.exists(StagSet.PATCHES):
+        os.remove(StagSet.PATCHES)
     h = make(a.variant)
     st = h.build()
     st.density = G.pack(st.pieces, L.ATLAS, 4, mode="guillotine")
@@ -321,6 +427,10 @@ def run(make, styles, gear, title, old, variant, **cfg):
     frames = LW.poses(h, a.out)
     if "raw" not in a.only.split(","):  # (raw: a look at the shapes without the fit)
         fit(h, baked, frames, cfg.get("not_worn", LW.NOT_WORN), 3 if a.fast else 6)
+    if a.only == "patches":  # (run it on a build without the old list: it is deleted first)
+        fc = h.find_patches(baked, frames, cfg.get("not_worn", ()))
+        json.dump({"faces": fc.tolist()}, open(h.PATCHES, "w"))
+        return print("patches", len(fc))
     info = dict(trojkaty=baked.total(), wierzcholki=0, czesci=baked.tris, gestosc_px_na_stud=round(st.density, 1))
     if a.only == "measure":
         return LW.run(h, baked, None, a, frames, info)
