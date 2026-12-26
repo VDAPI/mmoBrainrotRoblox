@@ -66,6 +66,9 @@ class FaceShape:
     neck: float = 0.0  # a slimmer neck (share): women's bodies only (cialo_k), body B's own neck would show through
     oval: float = 0.0  # 0..1: a soft fill under the cheekbones, cheeks and jaw run round into the chin (no point)
     mound: float = 0.0  # the mouth's mound forward: lips that stand out in profile
+    plump: float = 0.0  # 0..1: flesh on the bones (owner 2026-12-26 "zbyt kosciste"): round low cheeks, no cheekbone edge,
+    #                     no jaw corner, a rounded underside of the chin
+    socket: float = 1.0  # how deep the eyes sit
 
 
 def smin(a, b, k):
@@ -154,17 +157,26 @@ class Sculpt:
         d = smin(d, ellipsoid(H, (0, 0.10, -0.04), (0.440, 0.405, 0.42)), 0.12)
         # the jaw: corners under the ears, the bar to the chin
         cz = -0.475 - s.chin_z
-        chin = (0.055 + 0.5 * s.chin_w, 0.345 + s.chin_y, cz + 0.004)
+        chin = (0.055 + 0.5 * s.chin_w, 0.345 + s.chin_y, cz + 0.004) if not s.plump else (
+            0.055 + 0.5 * s.chin_w, 0.315 + s.chin_y, cz + 0.030)
         corner = (0.300 + s.jaw, 0.050, -0.280)
         d = smin(d, capsule(H, corner, chin, 0.105, 0.098), 0.135)
         d = smin(d, ellipsoid(H, (0, 0.15, -0.30), (0.33 + 0.6 * s.jaw, 0.30, 0.20)), 0.12)
-        d = smin(d, ellipsoid(M, (0, 0.402 + s.chin_y, cz + 0.022), (0.110 + s.chin_w, 0.108, 0.088)), 0.09 + s.chin_soft)
+        if s.plump:  # a ball of a chin: no edge between its front and its underside
+            d = smin(d, ellipsoid(M, (0, 0.372 + s.chin_y, cz + 0.044), (0.118 + s.chin_w, 0.132, 0.118)), 0.09 + s.chin_soft)
+        else:
+            d = smin(d, ellipsoid(M, (0, 0.402 + s.chin_y, cz + 0.022), (0.110 + s.chin_w, 0.108, 0.088)), 0.09 + s.chin_soft)
         # cheekbones and cheeks
         d = smin(d, ellipsoid(M, (0.312 + s.cheek, 0.250, -0.085), (0.120, 0.125, 0.070)), 0.08)
         d = smin(d, ellipsoid(H, (0.235, 0.29, -0.215), (0.13, 0.115 + s.cheek_full, 0.12)), 0.09)
         if s.oval:
             k = 0.90 + 0.10 * s.oval
             d = smin(d, ellipsoid(M, (0, 0.105, -0.235), (0.405 * k, 0.335 * k, 0.285 * k)), 0.10)
+        if s.plump:
+            q = s.plump
+            d = smin(d, ellipsoid(M, (0, 0.075, -0.195), (0.362 + 0.045 * q, 0.325 + 0.025 * q, 0.262 + 0.022 * q)), 0.13)
+            d = smin(d, ellipsoid(M, (0.205, 0.236, -0.158), (0.158 + 0.020 * q, 0.142 + 0.020 * q, 0.125 + 0.015 * q)), 0.12)  # the round of the cheek
+            d = smin(d, ellipsoid(M, (0, 0.245, -0.415), (0.150 + 0.025 * q, 0.170 + 0.015 * q, 0.128 + 0.012 * q)), 0.12)  # chin and jaw in one curve
         # the mouth's mound
         d = smin(d, ellipsoid(M, (0, 0.384 + s.mound, MOUTH_Z), (0.16, 0.118, 0.105)), 0.08)
         # the neck
@@ -174,7 +186,7 @@ class Sculpt:
         d = smin(d, neck, 0.07)
         # sockets, then the brow ridge over them
         ex, ez = self.eye_centre(1)
-        d = smax(d, -ellipsoid(M, (ex, 0.53, ez + 0.005), (0.160, 0.100, 0.105)), 0.08)
+        d = smax(d, -ellipsoid(M, (ex, 0.53, ez + 0.005), (0.160, 0.100 * s.socket, 0.105)), 0.08 if s.socket == 1 else 0.11)
         d = smin(d, capsule(M, (0.075, 0.435 + s.brow, BROW_Z - 0.012), (0.315, 0.345 + s.brow, BROW_Z + 0.004),
                             0.048 * s.ridge_k, 0.040 * s.ridge_k), 0.075)
         # the eyeball and the lids round it
@@ -185,7 +197,7 @@ class Sculpt:
         nz = NOSE_Z - s.nose_len
         tip = (0, 0.532 + s.nose_y, nz + 0.02 + s.nose_up)
         d = smin(d, capsule(M, (0, 0.415 + 0.5 * s.nose_bridge, 0.115), (0, 0.498 + s.nose_y + s.nose_bridge, nz + 0.055),
-                            0.030 * s.nose_k, 0.036 * s.nose_k), 0.05)
+                            0.030 * s.nose_k, 0.036 * s.nose_k), 0.075 if s.plump else 0.05)
         d = smin(d, ellipsoid(M, tip, ((0.050 + 0.4 * s.nose_w) * s.nose_k, 0.046 * s.nose_k, 0.042 * s.nose_k)), 0.035)
         d = smin(d, ellipsoid(M, (0.055 + s.nose_w, 0.468 + 0.6 * s.nose_y, nz), (0.030 * s.nose_k, 0.042 * s.nose_k, 0.029 * s.nose_k)), 0.03)
         d = smax(d, -ellipsoid(M, (0.028 + 0.5 * s.nose_w, 0.505 + s.nose_y, nz - 0.040), (0.016, 0.026, 0.018)), 0.012)

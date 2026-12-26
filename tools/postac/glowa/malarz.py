@@ -77,11 +77,13 @@ class Paint:
 def face_texture(s, look=None, size=SIZE):
     """look: blush, lips (colour), lip_k, lash, liner, bags, folds, crow, forehead, freckles, stubble, scar, warm;
     nose_ink (the nose's shade), bow (0..1: full lips with a cupid's bow), lashes (how many single upper lashes an eye),
-    lid (a warm shade on the lid), contour (shade under the cheekbone), line_k (the line between the lips)"""
+    lid (a warm shade on the lid), form_k (how strong the painted hollows are, 0.5 = none under the cheeks),
+    fold_line (the drawn line in the fold beside the mouth; 0 = only its soft hollow) contour (shade under the cheekbone), line_k (the line between the lips)"""
     k = {"blush": 0.16, "lips": LIP, "lip_k": 0.42, "lash": 1.0, "liner": 0.0, "bags": 0.0, "folds": 0.0, "crow": 0.0,
          "forehead": 0.0, "freckles": 0.0, "stubble": 0.0, "scar": None, "scar2": None, "smile": 0.004, "seed": 1,
          # the women's (twarze.FACES_K); the defaults change nothing
-         "nose_ink": 1.0, "bow": 0.0, "lashes": 0, "lid": 0.0, "contour": 0.0, "line_k": 1.0}
+         "nose_ink": 1.0, "bow": 0.0, "lashes": 0, "lid": 0.0, "contour": 0.0, "line_k": 1.0,
+         "form_k": 1.0, "fold_line": 1.0}
     k.update(look or {})
     p = Paint(size)
     X, Z = p.X, p.Z
@@ -92,11 +94,11 @@ def face_texture(s, look=None, size=SIZE):
     mz = rz.MOUTH_Z
     # form shade painted in (the outfits' look: dark in the hollows, warm on what stands out)
     p.lay(p.blob(0, -0.60, 0.62, 0.17), SHADE, 0.40)  # under the jaw, the neck
-    p.lay(ss(0.36, 0.53, A) * ss(-0.55, -0.1, Z) * ss(0.60, 0.2, Z), SHADE, 0.14)  # the head's sides
+    p.lay(ss(0.36, 0.53, A) * ss(-0.55, -0.1, Z) * ss(0.60, 0.2, Z), SHADE, 0.14 * k["form_k"])  # the head's sides
     for sd in (1, -1):
-        p.lay(p.blob(sd * (ex - 0.015), ez + 0.045, 0.165, 0.105), SHADE, 0.20)  # sockets
-        p.lay(p.blob(sd * 0.080, ez + 0.02, 0.045, 0.085), SHADE, 0.12)  # beside the bridge
-        p.lay(p.blob(sd * 0.325, -0.245 , 0.13, 0.12), SHADE, 0.10 - 0.8 * min(f.cheek_full, 0))
+        p.lay(p.blob(sd * (ex - 0.015), ez + 0.045, 0.165, 0.105), SHADE, 0.20 * k["form_k"])  # sockets
+        p.lay(p.blob(sd * 0.080, ez + 0.02, 0.045, 0.085), SHADE, 0.12 * k["form_k"])  # beside the bridge
+        p.lay(p.blob(sd * 0.325, -0.245 , 0.13, 0.12), SHADE, (0.10 - 0.8 * min(f.cheek_full, 0)) * (2 * k["form_k"] - 1))
         p.lay(p.blob(sd * 0.290, -0.120, 0.135, 0.085), BLUSH, k["blush"])
         p.lay(p.blob(sd * (0.060 + f.nose_w) * f.nose_k, nz - 0.012, 0.030, 0.034), SHADE, 0.30 * k["nose_ink"])
         p.lay(p.blob(sd * (0.026 + 0.5 * f.nose_w), nz - 0.034, 0.017 * f.nose_k, 0.010 * f.nose_k, 0.2), INK, 0.62 * k["nose_ink"])  # nostrils
@@ -183,7 +185,7 @@ def face_texture(s, look=None, size=SIZE):
             fx = sd * (0.076 + f.nose_w + 0.074 * np.sin(q * 1.9) ** 0.9)
             fz = nz + 0.010 - (0.155) * q
             p.lay(p.blur(p.stroke(np.stack([fx + sd * 0.006, fz], -1), 0.020), 0.007), SHADE, 0.34 * k["folds"])
-            p.lay(p.stroke(np.stack([fx, fz], -1), 0.001 + 0.005 * np.sin(q * math.pi)), SHADE, 0.72 * k["folds"])
+            p.lay(p.stroke(np.stack([fx, fz], -1), 0.001 + 0.005 * np.sin(q * math.pi)), SHADE, 0.72 * k["folds"] * k["fold_line"])
     if k["forehead"] > 0:
         for i, z in enumerate((0.300, 0.362)):
             q = np.linspace(-1, 1, 16)
