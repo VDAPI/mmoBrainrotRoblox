@@ -244,7 +244,7 @@ class DrakeSet(WargSet):
             up = 33 + 10 * smooth(-0.55, -0.80, z)
             a = a1[None] + (up[None] - a1[None]) * h
             P0, N = self.br(z[None], a * sd, 0.040 - 0.024 * h - 0.03 * smooth(0.8, 1.0, h))
-            hang = np.interp(z, (-0.8, -0.5, -0.2, 0.05, 0.3, 0.7), (0.80, 0.84, 0.84, 0.92, 0.99, 1.03))  # clear of the thigh that comes forward in a gallop
+            hang = np.interp(z, (-0.8, -0.5, -0.2, 0.05, 0.3, 0.7), (0.84, 0.87, 0.85, 0.92, 0.99, 1.03))  # clear of the thigh that comes forward in a gallop
             x = (P0[..., 0] - CX) * sd
             P0[..., 0] = CX + sd * (x + (np.maximum(x, hang) - x) * smooth(48, 80, a))
             self.st.plate(f"flap{sd}", P0[:, ::sd], "hide", "flap%d" % sd, self.b_flap, "Siodlo", N[:, ::sd], thick=0.045, dens=1.4)
@@ -263,9 +263,9 @@ class DrakeSet(WargSet):
         """Low, close round the front lip of the old saddle: the thighs and the belly of the rider need the room."""
         ph = np.radians(np.linspace(-78, 78, 11))
         co, si = np.cos(ph), np.sin(ph)
-        pb = self.br(-0.84 - 0.03 * co, np.degrees(ph) * 0.62, 0.02)[0]
+        pb = self.br(-0.84 - 0.03 * co + 0.07 * np.abs(si) ** 4, np.degrees(ph) * 0.62, 0.02)[0]
         y = 3.58 + 0.26 * co ** 0.5 + self.POMMEL * co ** 0.8
-        pt = np.stack([0.58 * si, y, -0.80 - 0.05 * co], -1)
+        pt = np.stack([0.58 * si, y, -0.80 - 0.05 * co + 0.07 * np.abs(si) ** 4], -1)
         self.bow("pommel", pb, pt, unit(np.stack([si * 0.8, 0 * si, -co], -1)), 0.040, -5.0)
         self.pommel_top = pt
 
@@ -294,20 +294,20 @@ class DrakeSet(WargSet):
     def girth(self):
         """One closed band over the drake's own strap and its rings, from flap to flap round the belly."""
         st = self.st
-        a = np.concatenate([np.linspace(100, 140, 7), np.linspace(149, 211, 8), np.linspace(220, 260, 7)])
+        a = np.concatenate([[88], np.linspace(100, 140, 7), np.linspace(149, 211, 8), np.linspace(220, 260, 7), [272]])
         s = (a + 180) % 360 - 180
         rows, nn = [], []
-        for dz, o in ((-1.0, -0.05), (-0.93, 0.030), (0, 0.045), (0.93, 0.030), (1.0, -0.05)):
+        for dz, o in ((-1.0, -0.03), (-0.93, 0.050), (0, 0.062), (0.93, 0.048), (1.0, -0.03)):
             p, n = self.br(self.GIRTH_Z + dz * self.GIRTH_H, s, o)
             rows.append(p)
             nn.append(n)
         rows, nn = np.array(rows), np.array(nn)
-        st.grid("girth", rows, "hide", "girth", L.surface_bind(st, self.barrel_skin | self.hidden & (st.m.pos[:, 1] < 2.8), 8), "Popreg", uv="trap", dens=0.8)
+        st.grid("girth", rows, "hide", "girth", L.surface_bind(st, self.barrel_skin & (st.m.vgroup == "torso") | self.hidden & (st.m.pos[:, 1] < 2.8), 40), "Popreg", uv="trap", dens=0.8)
         st.pieces[-1].tube_path = [L.vec(V(CX, self.YC, z)) for z in np.linspace(-0.9, 0.3, 9)]
         st.pieces[-1].turned = np.repeat([True, False, False, False, True], len(s))
         for sd in (-1, 1):
             i = min((k for k in range(len(a)) if s[k] * sd > 0), key=lambda k: abs(rows[2, k, 1] - 2.13))
-            self.buckle(f"girthb{sd}", rows[2, i] + nn[2, i] * 0.01, nn[2, i], V(0, 1, 0), 0.22, L.point_bind(st, rows[2, i], self.barrel_skin, 12), "Popreg")
+            self.buckle(f"girthb{sd}", rows[2, i] + nn[2, i] * 0.03, nn[2, i], V(0, 1, 0), 0.22, L.point_bind(st, rows[2, i], self.barrel_skin, 12), "Popreg")
 
     REIN = dict(bit=(4.42, -2.52), way=((0.84, 88), (0.66, 72), (0.46, 58), (0.30, 44)), half=0.030, end=(0.13, 0.03))
 
@@ -372,7 +372,7 @@ def fit(h, baked, frames, not_worn, rounds=6):
     cl.tri, cl.part, cl.edge = cl.tri[keep], cl.part[keep], cl.edge[keep]
     L.settle(cl, F, rounds=rounds, rigid=RIGID, most=0.08)
     q = h.st.m.pos
-    h.snug(baked, F, "girth", 20, 0.06, h.coat & (q[:, 2] > -0.9) & (q[:, 2] < 0.2) & (q[:, 1] < 2.9))
+    h.snug(baked, F, "girth", 20, 0.06, h.coat & (h.st.m.vgroup == "torso") & (q[:, 2] > -0.9) & (q[:, 2] < 0.2) & (q[:, 1] < 2.9))
     h.fitted(baked, frames)
 
 

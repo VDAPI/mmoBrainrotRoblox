@@ -338,6 +338,12 @@ The facts of the animal are in the head of `smok_baza.py`; bows, seat rim, stirr
 8. Reusable from `smok_obsydian.py`: `blade` (a knapped blade, flat facets, two broad halves), `socket`, `lay_flakes` (volcanic glass), `pour` / `lay_mend` /
    `lay_frame` (gold in a crack or on a rim, tagged as metal), `maps` + `finish` (tags "glass" and "gold" into the MR map).
    Taken: obsidian ridge, blades at the hips, torc with two knobs, split chamfron, crown of shards on the flap, shards along the cantle.
+ 9. Room under the capes over the spine, by `tl`'s s (standing, the lowest of the three capes): 0.2: 1.4, 0.35: 1.0, 0.5: 0.78, 0.65: 0.47, 0.8: 0.27, then 0.95-1.25 the cape lies on the
+    hide itself (nothing there but thin leather), free again from 1.5. In the gallop they hang 1.1-1.2 over the whole tail: blades of the ridge stay under that (1.12) up to s 1.8.
+ 10. A figure on the flap is drawn in the world's (z, y) (`FLAP`, `lay_crown`): the flap's own rows run askew at 40 degrees and tilt anything tooled along them.
+ 11. After the fit (`ObsidianDrake.fitted`): `clear_torc` bends the ring round the neck's spikes, the flaps swell where an elbow comes up, `lift_out` takes the girth out of the trunk, the
+     flaps end under the seat and its rolled rim closes the seam. The girth follows the trunk only (bound to the limbs, too, it tore in the gallop).
+ 12. Glass reads at 35 studs by a pale lip (`rim`) round a dark face and one gold seam, in shapes of 0.9 studs and more; three seams and a clasp on each of five blades were crumbs.
 
 ### Stag sets (base `jelen_baza.py`, boards `lew_board.py`, first set `jelen_ksiezyc.py`)
 
