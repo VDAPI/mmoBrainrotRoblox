@@ -7,6 +7,7 @@
 -- takes no dye (Util/BodyB.takesDye).
 -- `cloth`: the mean colour of the main cloth as painted (printed by the tool), for OutfitDye.same.
 
+local RewardOutfits = require("./RewardOutfits")
 local StarterOutfits = require("./StarterOutfits")
 
 local OutfitDyes = {}
@@ -68,11 +69,21 @@ local cloth: { [string]: string } = {
 	dama_dworu = "#22493A",
 	pani_nocy = "#312F36",
 }
+-- The cuts (Data/StarterOutfits, Data/RewardOutfits) have no painted cloth: their own colour is a tint of their dye map,
+-- worn until the player picks a dye (Logic/CharacterLook.resolve).
+local own: { [string]: string } = {}
 for _, classId in StarterOutfits.ROWS do
 	for _, starter in StarterOutfits.of(classId) do
-		cloth[starter.id] = starter.cloth or cloth[starter.id] -- a cut's own colour is a tint of its map
+		own[starter.id] = starter.cloth :: any
 	end
 end
+for _, reward in RewardOutfits.list do
+	own[reward.id] = reward.cloth
+end
+for id, color in own do
+	cloth[id] = color
+end
+OutfitDyes.own = table.freeze(own)
 OutfitDyes.cloth = table.freeze(cloth)
 -- The outfits whose dyed cloth hangs on the back (a wrap, a short cape): the wardrobe shows a tried dye from behind.
 OutfitDyes.back = table.freeze({

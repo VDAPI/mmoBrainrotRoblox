@@ -10331,7 +10331,7 @@ return {
 	["cosmetic.outfit_mage_ember"] = "Żar",
 	["cosmetic.outfit_mage_frostweave"] = "Szronowa Tkanina",
 	["cosmetic.outfit_mage_duskwood"] = "Wiedźmi Strój Boru",
-	["cosmetic.outfit_mage_ashen"] = "Popielny Arcymag",
+	["cosmetic.outfit_mage_ashen"] = "Mag Popielisk",
 	["cosmetic.outfit_warrior_knight"] = "Rycerz Zakonu",
 	["cosmetic.outfit_warrior_bannerlord"] = "Pan Chorągwi",
 	["cosmetic.outfit_warrior_berserk"] = "Berserker",

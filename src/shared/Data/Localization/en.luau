@@ -10333,7 +10333,7 @@ return {
 	["cosmetic.outfit_mage_ember"] = "Ember",
 	["cosmetic.outfit_mage_frostweave"] = "Frostweave",
 	["cosmetic.outfit_mage_duskwood"] = "Witch-Garb of the Wood",
-	["cosmetic.outfit_mage_ashen"] = "Ashen Archmage",
+	["cosmetic.outfit_mage_ashen"] = "Ashlands Mage",
 	["cosmetic.outfit_warrior_knight"] = "Knight of the Order",
 	["cosmetic.outfit_warrior_bannerlord"] = "Banner Lord",
 	["cosmetic.outfit_warrior_berserk"] = "Berserker",

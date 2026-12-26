@@ -22,6 +22,8 @@ dlatego pliki mają własną nazwę `look` (`nag_szron`). Id kosmetyków zostaj�
 
 ## Co musi zrobić kod
 
+**Zrobione 2026-12-26** (`Data/RewardOutfits`, `Util/BodyB`, `AvatarBuild`, `sort_imports`, `import_dyes`; przepis „Strój-nagroda” w `docs/JAK-DODAC.md`).
+
 1. **Dane.** `Data/RewardOutfits` (krewna `StarterOutfits`): `{ cosmetic, look, base, off, cloth, ornament = { kit, piece, part } }`
    z plików JSON. `OutfitsB` robi wpis przez `cutOf`; `cutOf` ma też: odsiać `rigid` i `swing`
    zdjętych części (zostają tylko `lb_pielgrzym_ogon__HoodTail` i `lb_wilcza_skora_ogon__Tail`), skasować `glow`/`glows`
@@ -42,7 +44,7 @@ Trójkąty: ozdoba / cały strój (limit 600 / 12 000). Każdy strój ma inne ź
 | Strój | `look` | Źródło | Zdjęte | `cloth` | Kolory | Znak z tyłu | Ozdoba | Normalna | Trójkąty |
 |---|---|---|---|---|---|---|---|---|---|
 | `outfit_warrior_ashen`<br>Zahartowany w Popiele | `nag_popiol_wojownik` | `zelazny_lord` | helm, peleryna | `#7E736C` | odpuszczone brązowe żelazo, szary fartuch | wachlarz 5 ostrzy z żużla przy plecach, żar w pęknięciach blachy | wachlarz ostrzy | źródła | 104 / 8882 |
-| `outfit_mage_ashen`<br>Popielny Arcymag | `nag_popiol_mag` | `czarnoksieznik` | ciernie, piora | `#443936` | węgiel, ciemny brąz, czerwona miedź | wielka bryła obsydianu nad lewym barkiem, wulkan na pelerynie, żar w pęknięciach na piersi | bryła obsydianu | źródła | 80 / 8208 |
+| `outfit_mage_ashen`<br>Mag Popielisk | `nag_popiol_mag` | `czarnoksieznik` | ciernie, piora | `#443936` | węgiel, ciemny brąz, czerwona miedź | wielka bryła obsydianu nad lewym barkiem, wulkan na pelerynie, żar w pęknięciach na piersi | bryła obsydianu | źródła | 80 / 8208 |
 | `outfit_cleric_ashen`<br>Popielny Kapłan | `nag_popiol_kaplan` | `kaplan_switu` | aureola | `#837C77` | szary popiół, rdzawa stuła, miedź | płomień w pierścieniu, 7 świec za karkiem (4 palą się), płomień w medalionie na piersi | jarzmo ze świecami i medalion | własna | 580 / 10842 |
 | `outfit_hunter_ashen`<br>Łowca Salamander | `nag_popiol_lowca` | `lowca_nocy` | kusza, chusta | `#7A361C` | rdzawy kaftan, brązowa skóra, czarna pelerynka | salamandra przez lewy bark, łeb na piersi, ogon na lewej połowie pleców | salamandra | własna | 464 / 10074 |
 | `outfit_warrior_duskwood`<br>Strażnik Boru | `nag_bor_wojownik` | `zakon_lampy` | drzewce, latarnia | `#2C5342` | głęboka zieleń sosny, stal, kora | jasne drzewo od pasa po kaptur, gałąź dębu nad prawym barkiem | omszała gałąź | własna | 130 / 10856 |
@@ -67,7 +69,6 @@ klasy (`wayfarer`, `vip_herald`, `s1_`, `s2_`) na łowcy z kołczanem przetną g
 - **`s2_tracker`**: obrys dalej bliski Wędrowcowi; w biegu fałda zasłania połowę łapy, róg częściowo pod szalikiem.
 - `warrior_ashen`: wachlarz stoi pionowo za karkiem, z boku nad blachą zostaje wąska szpara.
 - `s1_frostwarden`: celowo prosty.
-- `mage_ashen`: nazwa „Popielny Arcymag” powtarza nazwę stroju płatnego `popielny_arcymag`.
 - W biegu but przechodzi przez długie peleryny na podglądach, tak samo jak w źródle (w grze rusza nimi ClothSway).
 - W Studio nic jeszcze nie było sprawdzane.
 

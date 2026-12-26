@@ -42,6 +42,7 @@
 --                     the B outfits' kits of stand-ins and rigid pieces, both sides drawn; body B's accessory
 --                     attachments, which Import 3D of a rig leaves at the model's origin, moved to where
 --                     ReplicatedStorage.Shared.Data.OutfitsB puts them, also on a body_b already in the folder;
+--                     kb_nag_* = a reward outfit's ornament (Data/RewardOutfits): run tools/studio/import_dyes.luau after;
 --                     body_k = the woman's body, tools/postac/roblox_k.py, its attachments from Data/BodyK)
 --   lb_*           -> ReplicatedStorage.Assets.Layered.<name> (the B outfits' layers, like lc_* below)
 --   lc_*           -> ReplicatedStorage.Assets.Layered.<name> (2026-12-11: the layers of the layered class looks,
@@ -257,6 +258,31 @@ local function isBodyB(item: Instance): boolean
 	end
 	local lower = item:FindFirstChild("LowerTorso", true) or item:FindFirstChild("LowerTorso_Geo", true)
 	return lower ~= nil and lower:FindFirstChildWhichIsA("WrapTarget") ~= nil
+end
+
+-- 2026-12-26: the ornament of a reward outfit (Data/RewardOutfits, kb_nag_*) wears the outfit's own colour map, whose alpha
+-- is the dyed cloth: AlphaMode TintMask under a white Color, so the ornament is drawn as painted. A mesh the importer
+-- left with a TextureID (no normal map in the file) gets its SurfaceAppearance here. Returns how many it set.
+local function ornamentTextures(model: Instance): number
+	local set = 0
+	for _, d in model:GetDescendants() do
+		if not d:IsA("MeshPart") then
+			continue
+		end
+		local look: any = d:FindFirstChildOfClass("SurfaceAppearance")
+		if not look and d.TextureID ~= "" then
+			look = Instance.new("SurfaceAppearance")
+			look.ColorMap = d.TextureID
+			look.Parent = d
+			d.TextureID = ""
+		end
+		if look then
+			look.AlphaMode = Enum.AlphaMode.TintMask
+			look.Color = Color3.new(1, 1, 1)
+			set += 1
+		end
+	end
+	return set
 end
 
 -- 2026-12-23 (owner: "the face's colour does not change"): Import 3D makes a SurfaceAppearance only for a mesh with a
@@ -777,6 +803,11 @@ for _, item in workspace:GetChildren() do
 						d.DoubleSided = true
 					end
 				end
+			end
+		end
+		if string.sub(name, 1, 7) == "kb_nag_" then
+			if ornamentTextures(item) == 0 then
+				warn(`[sort_imports] {name}: its ornament has no texture; import the file again or set its TextureID`)
 			end
 		end
 		if string.sub(name, 1, 7) == "face_b_" then

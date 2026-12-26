@@ -1056,7 +1056,7 @@ def bedroll(worn):
 OUTFITS = {
     "outfit_warrior_ashen": {"look": "nag_popiol_wojownik", "name": "Zahartowany w Popiele", "base": "zelazny_lord", "off": ["L7_Helm", "L5_Peleryna"],
                              "paint": ashen_warrior, "ornament": blades, "source_hair": "none"},
-    "outfit_mage_ashen": {"look": "nag_popiol_mag", "name": "Popielny Arcymag", "base": "czarnoksieznik", "off": ["L3_Ciernie", "L4_Piora"],
+    "outfit_mage_ashen": {"look": "nag_popiol_mag", "name": "Mag Popielisk", "base": "czarnoksieznik", "off": ["L3_Ciernie", "L4_Piora"],
                           "paint": ashen_mage, "ornament": obsidian, "shade": 0.25},
     "outfit_cleric_ashen": {"look": "nag_popiol_kaplan", "name": "Popielny Kapłan", "base": "kaplan_switu", "off": ["L5_Aureola"], "paint": ashen_cleric, "ornament": candles},
     "outfit_hunter_ashen": {"look": "nag_popiol_lowca", "name": "Łowca Salamander", "base": "lowca_nocy", "off": ["Kusza", "Chusta"], "paint": ashen_hunter,

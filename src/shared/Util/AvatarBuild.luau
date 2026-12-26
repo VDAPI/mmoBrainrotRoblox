@@ -2383,29 +2383,31 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean, tint: strin
 			end
 		end
 	end
-	local frame, scale = MarkerFrame.read(kit, ClassKits.MARKERS)
-	if not frame then
-		warnOnce(`kitb:{id}`, `Assets.BodyB.{def.kit} has no __ref / __up / __fwd markers: no rigid pieces`)
-	end
-	for name, partName in def.pieces do
-		if (bareHead and partName == "Head") or (quiver and LookBuild.isQuiver(name)) then
-			continue
+	type Source = { kit: Instance, frame: CFrame, scale: number, rests: { [string]: OutfitsB.Part } }
+	-- a kit with its markers read, its pieces standing where they stood on the body `rests` measures
+	local function sourceOf(from: Instance, rests: { [string]: OutfitsB.Part }): Source?
+		local frame, scale = MarkerFrame.read(from, ClassKits.MARKERS)
+		if not frame then
+			warnOnce(
+				`kitb:{from.Name}`,
+				`Assets.BodyB.{from.Name} has no __ref / __up / __fwd markers: no rigid pieces`
+			)
+			return nil
 		end
+		return { kit = from, frame = frame, scale = scale, rests = rests }
+	end
+	local function place(from: Source, name: string, partName: string, color: string?, swing: OutfitsB.Swing?)
+		local frame, scale = from.frame, from.scale
 		local to = ctx.part(partName)
-		local rest = parts[partName]
-		local source = if frame
-				and to
-				and rest
-				and (standIns or def.rigid[name])
-			then kitPiece(kit, named(name))
-			else nil
-		if not source or not frame or not to or not rest then
-			continue
+		local rest = from.rests[partName]
+		local source = if to and rest then kitPiece(from.kit, name) else nil
+		if not source or not to or not rest then
+			return
 		end
 		local item = source:Clone()
 		LookBuild.stripScripts(item)
-		if tint then
-			BodyB.dye(id, item, tint)
+		if color then
+			BodyB.dye(id, item, color)
 		end
 		for _, child in item:GetChildren() do
 			if child:IsA("JointInstance") or child:IsA("Constraint") then
@@ -2423,12 +2425,26 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean, tint: strin
 		item.Massless = true
 		item.Parent = ctx.folder
 		local seat = CFrame.new(offset.Position * grow) * offset.Rotation
-		local swing = cut.swing and cut.swing[name]
 		if swing then
 			swingWeld(item, to, seat, swing, grow)
 		else
 			weld(item, to, seat)
 		end
+	end
+	local own = sourceOf(kit, parts)
+	for name, partName in def.pieces do
+		if (bareHead and partName == "Head") or (quiver and LookBuild.isQuiver(name)) then
+			continue
+		end
+		if own and (standIns or def.rigid[name]) then
+			place(own, named(name), partName, tint, cut.swing and cut.swing[name])
+		end
+	end
+	-- a reward outfit's own piece: made on the man's body, in its own maps under any dye
+	local ornament, ornamentKit = def.ornament, BodyB.ornamentKit(id)
+	local extra = if ornamentKit then sourceOf(ornamentKit, OutfitsB.parts) else nil
+	if ornament and extra then
+		place(extra, ornament.piece, ornament.part, nil, nil)
 	end
 	local glows: { OutfitsB.Glow } = table.clone(cut.glows or {})
 	if cut.glow then

@@ -9302,3 +9302,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-26 (jaskinie, po zrzucie z gry): malowany portal poza miastem stoi 0,5 studa niżej (`Prefabs.PORTAL_SINK`), żeby jego kwadratowa płyta nie leżała na podłodze; fioletowe światło warsztatu w Kurhanie 1,5 → 0,7, bo kamień był wyprany.
 - 2026-12-26 (jaskinie, Kurhan przy wyjściu): kamień bramy, malowanego głazu i sań ciemniejszy (`paint`), światła warsztatu 0,5 i latarni 1,0: przy dwóch światłach portalu jasny łupek w grze się wypala.
 - 2026-12-26 (Lodowa Grota 4): duża płaska ściana `glow_m` w `boatden` jest z lodu, nie z Neonu (w grze świeciła jednolitym cyjanem). Neon tylko na małych i wąskich kształtach.
+- 2026-12-26 (stroje z nagród na ciele B, K03): 14 strojów to kroje strojów płatnych z własną mapą i ozdobą (`Data/RewardOutfits`); id i źródła bez zmian. `BodyB.ready` czeka na ozdobę i mapę, do tego czasu
+  strój wygląda jak dotychczasowy zestaw, nigdy jak strój płatny. Barwniki działają od razu, bo mapa ma maskę głównego sukna. Nagroda maga nazywa się teraz „Mag Popielisk” (Ashlands Mage), bo Popielny Arcymag to strój ze sklepu.

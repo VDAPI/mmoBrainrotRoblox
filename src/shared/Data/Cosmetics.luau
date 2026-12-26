@@ -35,6 +35,7 @@
 --              choice is worn through the look. Made below from the choice lists, `unlock` = { field, choice }.
 
 local ClassLooks = require("./ClassLooks")
+local RewardOutfits = require("./RewardOutfits")
 local StarterOutfits = require("./StarterOutfits")
 local Pace = require("../Util/Pace")
 
@@ -2438,6 +2439,19 @@ restyle("outfit_s2_alpha", "kit_lc_nightlord", {
 	metal = "#9A9AB0",
 	gilt = "#E8D8A8",
 }, ROBE_BODY, NIGHTLORD_GEAR)
+
+-- 2026-12-26: the outfits won in the game wear body B looks (Data/RewardOutfits); their ids and sources stay, and the kits
+-- above stand in until the models are in the place, their main cloth in the look's colour.
+for _, reward in RewardOutfits.list do
+	for _, def in LIST do
+		if def.id == reward.cosmetic then
+			local spec = def.outfit :: ClassLooks.OutfitSpec
+			def.color = reward.cloth
+			spec.colors.main = reward.cloth
+			spec.bodyB = reward.id
+		end
+	end
+end
 
 -- S159w (owner 2026-10-20): the caravan dyes of the wandering merchant (Data/WanderingMerchant.dyes), one a visit for gold,
 -- never for shards (price 0, obtain.merchant, never in the offer of the week). Warm trade-road colours of his canvas.
