@@ -1,3 +1,22 @@
+# Równiny Salamander v02 (2026-12-26): przebudowa
+
+Zostają: nazwa, początek, miejsce, skala 1,2, schody z bazaltu, łaźnia, układ wysokości basenów. `v02.glb`, 30 tys. trójkątów
+(v01: 29 831), największa siatka ok. 2 200.
+
+- **Znak miejsca**: wielka kamienna salamandra (ciemny bazalt, plamy ochry, żar w pysku i oczach) owinięta wokół stożka
+  gejzeru, głowa ok. 30 st. nad ziemią, zwrócona do placu. Rzeźba z pól odległości (`../rzezba.py`), `salamander()`.
+- **Tarasy**: brzegi w okrągłych płatach, cień pod brzegiem, nacieki w pasach mineralnych, szeroka stopa; barwy
+  przygaszone (trawertyn #BCA684 zamiast prawie białego); cienkie, półprzezroczyste kaskady; trzy niskie misy u stóp.
+- **Plac**: wytarte, fazowane kamienie, które na brzegu nikną w popiele; medalion ze zwiniętą salamandrą; gorący strumień do
+  szczeliny z żarem.
+- **Miejsce Elity**: popękany bazalt, za kołem płyty nad żarem i wielka skała do wygrzewania z wylinką i jajami.
+  Koło (−32, −32) r 15,1 jest puste (kości hien przeniesione pod schron).
+- **Brama**: dwie rzeźbione salamandry, cokoły rozsunięte: wejście 26 st. (było 16). Bazalt: odłupane szczyty,
+  drugi odcień, pęknięcia. Nowe kosze ognia.
+- Kolizja: `salamandry_collision` w `tools/kit/world_models.py` czyta `TOPS`, `ROCK` i `beast_path` z `build.py`.
+
+---
+
 # Wpisy do plików wspólnych: swiat.rowniny-salamander v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu duża.

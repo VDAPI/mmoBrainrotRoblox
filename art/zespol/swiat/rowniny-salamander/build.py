@@ -1028,11 +1028,11 @@ def plaza():
     mx, my = MEDAL
 
     def site(x, y):
-        return on_clay(x, y) and line_dist(STREAM, x, y) > 2.9 and not 7.0 < math.hypot(x - mx, y - my) < 11.4
+        return on_clay(x, y) and line_dist(STREAM, x, y) > 2.9 and math.hypot(x - MOS[0], y - MOS[1]) > 10.4 and not 7.0 < math.hypot(x - mx, y - my) < 11.4
     P = scatter(-20, 20, -68, -10, 4.1, site, 6)
     # the ring of the carved medallion keeps its own sites, so that the wild plates end cleanly at it
     ringd = [(mx + 9.3 * math.cos(2 * math.pi * i / 14), my + 9.3 * math.sin(2 * math.pi * i / 14)) for i in range(14)]
-    out = scatter(-27, 27, -75, -3, 4.1, lambda x, y: not on_clay(x, y) or line_dist(STREAM, x, y) <= 2.9, 7)
+    out = scatter(-27, 27, -75, -3, 4.1, lambda x, y: not on_clay(x, y) or line_dist(STREAM, x, y) <= 2.9 or math.hypot(x - MOS[0], y - MOS[1]) <= 10.4, 7)
     C = cells(P + ringd + out, 7)
     for (x, y), c in zip(P, C):
         r = math.hypot(x - mx, y - my)
@@ -1046,12 +1046,13 @@ def plaza():
         face('szczelina', [(u, v, 0.05) for u, v in shrink(c, -0.1)]) if edge >= 4.6 else None
         slab_stone(shrink(c, 0.16), ('glina', 'glina2', 'glina3')[rr.randrange(3)], 'glina2' if rr.random() < 0.5 else 'szczelina',
                    rr.uniform(0.2, 0.27) if edge > 4.6 else rr.uniform(0.12, 0.2), 0.34)
-    for k in range(16):                  # stray stones on the bare ash round it
+    for k in range(26):                  # stray stones on the bare ash round it
         a = rr.uniform(0, 6.28)
-        x, y = 1.18 * 17.5 * math.cos(a), -30 + 1.16 * 17.5 * math.sin(a)
-        if line_dist(STREAM, x, y) < 4 or (y < -44 and abs(x) < 12) or math.hypot(x - MOS[0], y - MOS[1]) < 9:
+        x, y = 21.6 * math.cos(a), -30 + 21.6 * math.sin(a)
+        if line_dist(STREAM, x, y) < 4 or math.hypot(x - ELITE[0], y - ELITE[1]) < 17.5 or y > -11 or min(math.hypot(x - u, y - v) for u, v in P) < 4.6 or (y < -44 and abs(x) < 12) or math.hypot(x - MOS[0], y - MOS[1]) < 9.6:
             continue
         q = rr.uniform(0.8, 1.5)
+        P.append((x, y))
         slab_stone([(x + q * rr.uniform(0.8, 1.15) * math.cos(t), y + q * rr.uniform(0.8, 1.15) * math.sin(t)) for t in [2 * math.pi * i / 6 for i in range(6)]],
                    ('glina', 'glina2')[k % 2], 'glina2', rr.uniform(0.1, 0.18), 0.3)
     # the medallion: a ring of dressed stones, in it the salamander of the ash kingdom in low relief
@@ -1113,7 +1114,7 @@ def plaza():
 ROCK = (-33.0, -5.6)        # the Elite's basking rock
 
 
-def ember_crack(P, w, z=0.11):
+def ember_crack(P, w, z=0.29):
     """A glowing crack in the ground: a dark scorched edge, the ember in it, thinning to its ends."""
     V = [Vector(p) for p in P]
     n = len(V)
@@ -1125,8 +1126,8 @@ def ember_crack(P, w, z=0.11):
         for lst, e in ((A, -k - 0.28), (B, -k), (C, k), (D, k + 0.28)):
             lst.append((p.x + u.x * e, p.y + u.y * e))
     for i in range(n - 1):
-        face('obsydian2', [(*A[i], z - 0.03), (*D[i], z - 0.03), (*D[i + 1], z - 0.03), (*A[i + 1], z - 0.03)])
-        face('zar' if i % 2 else 'zar2', [(*B[i], z + 0.03), (*C[i], z + 0.03), (*C[i + 1], z + 0.03), (*B[i + 1], z + 0.03)])
+        face('obsydian2', [(*A[i], z - 0.015), (*D[i], z - 0.015), (*D[i + 1], z - 0.015), (*A[i + 1], z - 0.015)])
+        face('zar' if i % 2 else 'zar2', [(*B[i], z + 0.015), (*C[i], z + 0.015), (*C[i + 1], z + 0.015), (*B[i + 1], z + 0.015)])
 
 
 def basking():

@@ -6,7 +6,7 @@
 return {
 	model = "world_salamander_springs_01",
 	box = { min = { -68.28, -66.96, -1.02 }, max = { 68.2, 64.78, 59.35 } },
-	tris = 30374,
+	tris = 30163,
 	meshMax = 2212,
 	colors = {
 		["salamandry_bazalt"] = "#454249",
