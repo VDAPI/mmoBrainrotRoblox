@@ -359,6 +359,14 @@ The facts of the animal are in the head of `smok_baza.py`; bows, seat rim, stirr
      (`point_bind(V(CX, 3.4, 1.1), self.back, 60)`): the haunch swings by 39 degrees in the trot; only the foot goes with it, the arm gives (`give`).
      Taken: the bank of cloud with scrolls, the bolt, lightning rods of brass, glass and copper, the torn cloth, the bows wound with copper.
 
+ 18. `smok_jezdziec.py`: the second drake cape map (saddle's own frame, every pose): behind the cantle nothing hangs in front of z 0.85 at |x| < 0.7 up to y 4.8, so
+     the saddle back may rise to 4.35 (`CANTLE` 0.56, 5) and a flat roll (half depth 0.125) fits behind it at z 0.79-1.04; Straznik Lasu's hem touches the roll in the gallop only.
+ 19. Rims of croup lames end before s 0.92 or after s 1.45. Between them Wladca Nocy's cape lies on the hide: only smooth leather there, no rim, no keel.
+     `layered` (after the fit) keeps each lame clear over the next: hidden rows go down, the free edge comes up, its turned-in edge stays and closes the gap.
+ 20. Past s 1.5 a lame may reach only 78-84 degrees round the tail: further on the rays of `tl` find the thigh and the corners grow into thorns.
+     Things slung on the flank stand on the spine (`point_bind`, `back`), foot |x| 1.24, y 2.32, pointing (0.34, 0.40, 0.85). A cheek strap runs behind the eye.
+     Taken: oxblood lames with riveted bronze rims, tall saddle back with the blanket roll, quiver of lances, saddlebag, claw-and-ring badge, bridle with half-chamfron.
+
 ### Stag sets (base `jelen_baza.py`, boards `lew_board.py`, first set `jelen_ksiezyc.py`)
 
       python -I jelen_ksiezyc.py --variant v4 --out DIR [--only raw,... | tris | patches | measure | check,sheet,ride,close,rider,player,capes,gallop,before,icon] [--fast]
