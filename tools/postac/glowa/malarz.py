@@ -91,7 +91,7 @@ def face_texture(s, look=None, size=SIZE):
     f = s.s
     ex, ez = s.eye_centre(1)
     nz = rz.NOSE_Z - f.nose_len
-    mz = rz.MOUTH_Z
+    mz = rz.MOUTH_Z + f.mouth_dz
     # form shade painted in (the outfits' look: dark in the hollows, warm on what stands out)
     p.lay(p.blob(0, -0.60, 0.62, 0.17), SHADE, 0.40)  # under the jaw, the neck
     p.lay(ss(0.36, 0.53, A) * ss(-0.55, -0.1, Z) * ss(0.60, 0.2, Z), SHADE, 0.14 * k["form_k"])  # the head's sides

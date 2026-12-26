@@ -69,6 +69,10 @@ class FaceShape:
     plump: float = 0.0  # 0..1: flesh on the bones (owner 2026-12-26 "zbyt kosciste"): round low cheeks, no cheekbone edge,
     #                     no jaw corner, a rounded underside of the chin
     socket: float = 1.0  # how deep the eyes sit
+    block: float = 0.0  # 0..1: a short, wide lower face (owner 2026-12-26 "spiczaste, dziwnie wertykalnie"): the cheeks go
+    #                     straight down into a broad round chin, no V
+    square: float = 0.0  # the block's corners tighter (studs): a man's square jaw
+    mouth_dz: float = 0.0  # the mouth higher (+)
 
 
 def smin(a, b, k):
@@ -145,6 +149,7 @@ class Sculpt:
     def sdf(self, P):
         s = self.s
         P = np.asarray(P, float)
+        mz = MOUTH_Z + s.mouth_dz
         ax = np.abs(P[..., 0])
         M = np.stack([ax, P[..., 1], P[..., 2]], -1)  # the left half mirrored
         H = M
@@ -176,9 +181,12 @@ class Sculpt:
             q = s.plump
             d = smin(d, ellipsoid(M, (0, 0.075, -0.195), (0.362 + 0.045 * q, 0.325 + 0.025 * q, 0.262 + 0.022 * q)), 0.13)
             d = smin(d, ellipsoid(M, (0.205, 0.236, -0.158), (0.158 + 0.020 * q, 0.142 + 0.020 * q, 0.125 + 0.015 * q)), 0.12)  # the round of the cheek
-            d = smin(d, ellipsoid(M, (0, 0.245, -0.415), (0.150 + 0.025 * q, 0.170 + 0.015 * q, 0.128 + 0.012 * q)), 0.12)  # chin and jaw in one curve
+            d = smin(d, ellipsoid(M, (0, 0.245, cz + 0.060 if s.block else -0.415), (0.150 + 0.025 * q, 0.170 + 0.015 * q, 0.128 + 0.012 * q)), 0.12)  # chin and jaw in one curve
+        if s.block:
+            q = s.block
+            d = smin(d, rbox(M, (0, 0.070, -0.175 + 0.5 * (cz + 0.475)), (0.375 + 0.055 * q - 0.35 * s.square, 0.360 - 0.2 * s.square, 0.275 - 0.5 * (cz + 0.475)), 0.215 - s.square), 0.10)
         # the mouth's mound
-        d = smin(d, ellipsoid(M, (0, 0.384 + s.mound, MOUTH_Z), (0.16, 0.118, 0.105)), 0.08)
+        d = smin(d, ellipsoid(M, (0, 0.384 + s.mound, mz), (0.16, 0.118, 0.105)), 0.08)
         # the neck
         neck = np.maximum(np.linalg.norm((M[..., :2] - np.array([0, -0.01])) / np.array([1, 0.86]), axis=-1)
                           - 0.262 * (1 - s.neck),
@@ -205,11 +213,11 @@ class Sculpt:
         w = 0.105 + s.mouth_w
         t = np.linspace(0, 1, 7)
         y = 0.485 + s.mound - 0.058 * (t * w / 0.13) ** 2
-        for z, rad, reach, k in ((MOUTH_Z + 0.019, 0.020 + 0.6 * s.lips, 1.0, 0.03),
-                                 (MOUTH_Z - 0.024, 0.024 + 0.8 * s.lips, 0.82, 0.03)):
-            z1 = np.where(t < 1, MOUTH_Z + (z - MOUTH_Z) * np.sqrt(1 - t ** 2), MOUTH_Z)
+        for z, rad, reach, k in ((mz + 0.019, 0.020 + 0.6 * s.lips, 1.0, 0.03),
+                                 (mz - 0.024, 0.024 + 0.8 * s.lips, 0.82, 0.03)):
+            z1 = np.where(t < 1, mz + (z - mz) * np.sqrt(1 - t ** 2), mz)
             d = smin(d, chain(M, np.stack([t * w * reach, y, z1], -1), rad * (1 - 0.75 * t ** 2)), k)
-        d = smax(d, -chain(M, np.stack([t * w, y + 0.021, np.full_like(t, MOUTH_Z - 0.002)], -1),
+        d = smax(d, -chain(M, np.stack([t * w, y + 0.021, np.full_like(t, mz - 0.002)], -1),
                            0.0065 * (1 - 0.6 * t)), 0.014)
         return d
 
