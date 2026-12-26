@@ -1,3 +1,23 @@
+# v03 (2026-12-26): czynna kopalnia koboldów
+
+W grze stoi **v03** (`build_v03.py`, `v03.glb`); wpisy w plikach wspólnych są zrobione. v02 i v01 niżej to historia.
+Obrys, dno i wysokość krawędzi jak w v02, bo teren jest pod nie wycięty.
+
+- Podkowa jest cięta w sektorach, każdy z własnymi półkami: zarośnięty wschód, wodospad z półką i basenem, wielkie lico nad
+  sztolnią (ślady wierteł, piły, niedocięty monolit, rusztowanie), kołowrót deptakowy w szopie z rampą i saniami, nory koboldów,
+  osuwisko (można po nim wejść).
+- Sztolnia w środku kadru: trzy ramy z bali, daszek z płomieniem, światło w głębi za deskami, tor do hałdy.
+- Dwór sztygara (Elita): tron z wózka na stopniach (1,3×), wachlarz narzędzi, sztandary, krąg kamieni, świece; za nim wyłamana
+  skała z pięcioma na wpół wyciętymi blokami (11–20 wys.), boki zamykają hałdy (deski zdjęte).
+- Kałuże są wpuszczone w dno (woda na 0, brzeg ze spadkiem), koleiny leżą ciągiem 0,03–0,05 nad żwirem.
+- Drabiny stoją z dala od daszków nor; tyczki daszków sięgają półki, która naprawdę jest pod nimi.
+- Szew ochry w ścianach to cienkie warstwy, nie jednolite bloki. Przy kołowrocie stanowisko łupania bloku (kliny, młot).
+- Znaki mają tylko obrazki (płomień nad ogarkiem, kilof, oczy i zęby).
+- Kolizję spisuje sam `build_v03.py` (`SOLIDS`), 7 drabin i 3 biegi rusztowania to `TrussPart`.
+- `QuarryTunnel_2` i `_3` zastąpiły drzwi nor po bokach sztolni; kotwice `tunnel_1..3` bez zmian.
+- Ozdoby `dressing_old_quarry_*` zostają na swoich miejscach.
+- Obrazy: `widoki_v03.py` (v03_1 wejście, v03_2 plac, v03_3 Elita, v03_4 z góry).
+
 # Wpisy do plików wspólnych: swiat.stare-wyrobisko v02 (i v01 poniżej)
 
 Nie edytowałem plików wspólnych. Do gry wstawiamy **v02**. Sekcja v01 niżej zostaje jako historia i dla tego, co się

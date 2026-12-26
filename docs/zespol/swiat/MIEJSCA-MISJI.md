@@ -32,6 +32,8 @@ postać nie stoi na placu obozu potworów. Żadne miejsce nie leży w bryle.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `tunnel_2` | kotwica, walka | 584, -125 | 16 | 15,6 | 6,7 | pieszo | ogranicza ściana `old_quarry` |
 
+(2026-12-26, model v03: `tunnel_2` ma już r 17,0, a deski zastąpiły drzwi nor w samym modelu. Poniżej stan sprzed v03.)
+
 Zostaje: brakuje 0,4 (ciało ma swoje 0,9), a deski sztolni stoją 3 study za kotwicą, więc jej odsunięcie odkleiłoby je od
 ściany wyrobiska.
 
