@@ -1255,7 +1255,13 @@
 "range": 40,
 "b": 2.6
 }
+],
+"paint": {
+"glow_m": [
+"#2C7C94",
+"Ice"
 ]
+}
 },
 {
 "glb": "art/zespol/jaskinie/grota/cave_grotto_tracks_01.glb",
