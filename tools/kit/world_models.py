@@ -6460,8 +6460,8 @@ def salamandry_collision(objs, spec):
     for a, _, _ in gate:
         out.append(cyl((round(a[0], 2), round(a[1], 2)), round(a[3] * 0.93, 2), (-0.5, round(a[2], 1))))
     for s in (-1, 1):
-        out.append(seg_box((s * 22.6, -54.0), (s * 15.2, -57.0), 1.8, (6.8, 10.6)))
-        out.append(seg_box((s * 13.0, -58.4), (s * 10.6, -61.2), 1.9, (9.4, 12.0)))
+        out.append(seg_box((s * 24.2, -54.0), (s * 16.8, -57.0), 1.8, (5.4, 9.2)))
+        out.append(seg_box((s * 14.4, -58.8), (s * 11.2, -63.6), 1.9, (7.8, 10.6)))
         out.append(cyl((s * 12.4, -64.4), 1.3, (-0.5, 4.3)))
     f = (ns['BATH'][0], ns['BATH'][1], -math.pi / 2)
     for x, y, z in ((-10.6, -14.6, 4.1), (10.2, -5.6, 4.5)):
@@ -6491,7 +6491,7 @@ PREPARED['world_salamander_springs_01'] = {
     # to the next, a leaning geyser cone (59) beside it with a great stone salamander wound round it, basalt cliffs whose lower columns are a stair to the top basin,
     # warm slabs over embers with burrows and clutches, a ruined bathhouse with a mosaic, the hyenas' corner; the way in
     # between two stone salamanders. The origin is the plain's level, the way in from the front.
-    'art': 'rowniny-salamander/v02.glb', 'source': 'swiat.rowniny-salamander v02', 'prefix': 'salamandry',
+    'art': 'rowniny-salamander/v03.glb', 'source': 'swiat.rowniny-salamander v03', 'prefix': 'salamandry',
     'drop': ['world_salamander_springs_01__ref'],
     'mats': dict(PREPARED_MATS, kafel3='Slate', kafel4='Slate', zar2='Neon', siarka2='SmoothPlastic', trawertyn='Limestone',
                  trawertyn2='Limestone', trawertyn3='Limestone', woda_g='SmoothPlastic', 
@@ -6501,10 +6501,10 @@ PREPARED['world_salamander_springs_01'] = {
     'transparent': {'salamandry_woda_s': 0.3, 'salamandry_piana': 0.2, 'salamandry_wylinka': 0.1, 'salamandry_wylinka2': 0.1},
     'shadowless': ['salamandry_zar', 'salamandry_zar2', 'salamandry_siarka', 'salamandry_siarka2', 'salamandry_szczelina',
                    'salamandry_woda_s', 'salamandry_piana', 'salamandry_trzcina', 'salamandry_trzcina2'],
-    'lights': [light((-33.0, 33.0, 59.5), 30, 1.2, '#FF9947', lamp=False), light((-21.5, 14.5, 26.5), 22, 1.0, '#FF8C40', lamp=False), light((44.2, -28.0, 3.0), 16, 0.8, '#73F2E6', lamp=False)] + [
+    'lights': [light((-33.0, 33.0, 59.5), 30, 1.2, '#FF9947', lamp=False), light((-17.5, 17.0, 25.0), 22, 1.0, '#FF8C40', lamp=False), light((44.2, -28.0, 3.0), 16, 0.8, '#73F2E6', lamp=False)] + [
         light(p, 10, 0.6, '#FF8C40', lamp=False) for p in [(-57.0, 15.0, 13.8), (-12.5, 8.5, 9.3), (57.0, 36.0, 11.8),
-                                                           (-60.0, 41.0, 17.8), (-49.1, -23.0, 1.8), (-47.1, -9.7, 2.4),
-                                                           (-48.9, 2.2, 1.5), (-12.9, 38.6, 2.1), (-45.8, -9.4, 4.6)]] + [
+                                                           (-60.0, 41.0, 17.8), (-50.9, -22.6, 1.5), (-49.6, -9.6, 1.9),
+                                                           (-50.4, 1.7, 1.3), (-13.4, 41.0, 1.8), (-45.8, -9.4, 4.6)]] + [
         light(p, 16, 0.8, '#FF7330', lamp=False) for p in [(-33.0, -10.6, 4.5), (-31.0, 9.0, 3.0)]] + [
         lamp(p, 14, 1.0) for p in [(27.4, -17.4, 5.6), (36.4, -38.2, 6.0), (12.4, -64.4, 5.8), (-12.4, -64.4, 5.8)]],
     'fx': [{'kind': 'smoke', 'p': p, 'color': '#EDE8DC'} for p in [(-31.0, 32.5, 58.0), (-57.0, 15.0, 13.2), (-52.0, 7.5, 7.2),
