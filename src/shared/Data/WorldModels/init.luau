@@ -2520,7 +2520,11 @@ table.insert(PLACEMENTS, {
 	rot = 0, -- the way in (Blender -Y) north to the shore's ramp and the patrol road
 	ground = { y = 22.1 }, -- 0.1 over the lake's ice (Data/Terrain/frostpeak ICE_Y)
 	-- (the shore cut back round the ice blocks of its south-east corner)
-	pads = { { x = -55, y = 48, rIn = 8, rOut = 14, h = 0, material = "Snow" } },
+	-- (v02: and round its ridge there, and before the ridge's floes east of the way in)
+	pads = {
+		{ x = -55, y = 44, rIn = 20, rOut = 28, h = -0.1, material = "Snow" },
+		{ x = -40, y = -60, rIn = 17, rOut = 28, h = -0.1, material = "Snow" },
+	},
 	clear = 90,
 	persistent = false,
 	replacesBuilds = { "crystals" }, -- (the three small ones by the shore find no room in the circle any more)
