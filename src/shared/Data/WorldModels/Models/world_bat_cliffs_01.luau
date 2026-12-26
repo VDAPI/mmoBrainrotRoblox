@@ -6,7 +6,7 @@
 return {
 	model = "world_bat_cliffs_01",
 	box = { min = { -67.21, -65.72, -2.22 }, max = { 74.51, 67.28, 72.86 } },
-	tris = 29876,
+	tris = 29900,
 	meshMax = 3305,
 	colors = {
 		["klify_drewno"] = "#5A4636",
@@ -56,20 +56,7 @@ return {
 		["klify_ziolo"] = "#4F6A45",
 	},
 	transparent = { ["klify_oko"] = 0.35, ["klify_opar"] = 0.65, ["klify_woda"] = 0.15 },
-	shadowless = {
-		"klify_guano",
-		"klify_guano2",
-		"klify_guano3",
-		"klify_opar",
-		"klify_grzyb",
-		"klify_grzyb2",
-		"klify_ogien",
-		"klify_oko",
-		"klify_wywar",
-		"klify_woda",
-		"klify_sciezka",
-		"klify_sciezka2",
-	},
+	shadowless = { "klify_guano", "klify_guano2", "klify_guano3", "klify_opar", "klify_grzyb", "klify_grzyb2", "klify_ogien", "klify_oko", "klify_wywar", "klify_woda", "klify_sciezka", "klify_sciezka2" },
 	collide = {
 		{ kind = "box", x = { -43.42, -40.3 }, y = { -23.14, -19.19 }, z = { -0.5, 3.6 }, yaw = 75 },
 		{ kind = "box", x = { 17.47, 20.08 }, y = { -61.46, -58.59 }, z = { -0.5, 1.9 }, yaw = 30 },
