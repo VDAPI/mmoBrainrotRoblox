@@ -167,6 +167,9 @@
 - **Warg Najeźdźcy, Mroźny Warg, Cienisty Warg (postac R21, 2026-12-25):** w kodzie, 3 modele czekają na import
   (`garderoba/do_importu/R21-wargi`), do tego czasu stare. Ikony w `ui_shop_12.png` (bez id, jeszcze nie wgrywać). Nieobejrzane w
   Studio: czy import sam ustawia maskę świecenia run Cienistego Warga (`EmissiveMaskContent`), strzemiona w galopie, lód i księżyc a peleryny.
+- **Szronowy Smok, Rząd Smoczego Jeźdźca, Całun Morvane, Śnieżny Lis, Żaba (postac R25, 2026-12-26):** w kodzie, 5 modeli czeka na import
+  (`garderoba/do_importu/R25-smoki-calun-lis-zaba`), do tego czasu stare. Sześć kafelków na `ui_shop_12.png` (pola 757–762) jeszcze pustych, arkusza nie wgrywać.
+  Nieobejrzane w Studio: maska świecenia Całunu (`EmissiveMaskContent`), szron za siodłem, peleryny a zad smoka, strzemiona w galopie, siad Śnieżnego Lisa, skok Żaby.
 - **Smok Burzy, Rząd Pierwszej Wiosny, Ogar, Sowa (postac R24, 2026-12-26):** w kodzie, 4 modele czekają na import
   (`garderoba/do_importu/R24-smok-wiosna-ogar-sowa`), do tego czasu stare; ikony stare. Nieobejrzane w Studio: maska świecenia błyskawicy (`EmissiveMaskContent`),
   iskry między piorunochronami, peleryny a zad smoka, strzemiona w galopie, uszy Ogara w biegu. Wilki i szczenięta do importu `R09-zwierzaki` mają wygląd generowany.

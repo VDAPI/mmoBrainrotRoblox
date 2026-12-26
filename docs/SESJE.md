@@ -19031,3 +19031,9 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `art/mounts/gear` i `art/pets` (4 GLB), `tools/mountgear` (`smok_baza.py`, `smok_burza.py`; `jelen_wiosna.py` na `jelen_baza.py`, łaty `jelen_wiosna_laty.json`; zasady w `README.md`: Drake sets, Stag sets), `tools/pets` (`spec_hound.py`, `spec_owl.py`),
   `tools/anim/rigs`, `Data/Cosmetics` (iskry Smoka Burzy), `Data/PetRigs` (`earFly`, `before` z progiem `above`), `Data/PetModels.FALLBACK`, `Data/QuadStyles` (`hound`), `Logic/PetMotion`, testy `petrigs.spec`, `petmesh.spec`. Ikony w osobnym kroku.
 - Szkielety sprawdzone przed scaleniem: Smok Burzy ma kości Vaelgratha, Pierwsza Wiosna Morvane'a. Paczka poza repo: `garderoba/do_importu/R24-smok-wiosna-ogar-sowa`, `CO-WGRAC-R24.txt`. Bez Studio.
+
+## 2026-12-26 postac R25: Szronowy Smok, Rząd Smoczego Jeźdźca, Całun Morvane, Śnieżny Lis, Żaba, kafelki R24
+- `art/mounts/gear` i `art/pets` (5 GLB), `tools/mountgear` (`smok_szron.py`, `smok_jezdziec.py` na `smok_baza.py`; `jelen_calun.py` na `jelen_baza.py`, łaty `jelen_calun_laty.json`; zasady w `README.md`: Drake sets 18–22, Stag sets 12), `tools/pets` (`spec_snowfox.py`, `spec_frog.py`, `plansza_zabka.py`, `zabka_qa.py`),
+  `tools/anim/rigs`, `Data/Cosmetics` (efekt `frost` Szronowego Smoka).
+- Kafelki R24: `tools/postac/okno/render_nagrod.py` (stroje z nagród: mapy z `nagrody.py maps`, kamera i światło `render_postaci.py`), `okno/ikony.py`, `art/ui/ui_shop_12.png`, `ui_art.json`, `Data/UiArt`, `Logic/UiArt`. Źródła 512 px i przegląd poza repo: `zespol/postac/R24/ikony/`.
+- Szkielety sprawdzone przed scaleniem: Szronowy Smok i Smoczy Jeździec mają kości Vaelgratha, Całun Morvane'a. Paczka poza repo: `garderoba/do_importu/R25-smoki-calun-lis-zaba`, `CO-WGRAC-R25.txt`; Obsydianowy Smok dojdzie do niej osobno. Bez Studio.
