@@ -59,6 +59,14 @@ local cloth: { [string]: string } = {
 	wladca_nocy = "#363132",
 	wedrowiec_zmierzchu = "#2F3544",
 	gwiezdna_suknia = "#25274A",
+	zelazna_pani = "#48151F",
+	tarczowniczka = "#464544",
+	wiedzma_ksiezyca = "#545A4D",
+	strazniczka_plomienia = "#8F4A2A",
+	lowczyni_jelenia = "#594731",
+	mieszczka = "#223B42",
+	dama_dworu = "#22493A",
+	pani_nocy = "#312F36",
 }
 for _, classId in StarterOutfits.ROWS do
 	for _, starter in StarterOutfits.of(classId) do
@@ -67,6 +75,11 @@ for _, classId in StarterOutfits.ROWS do
 end
 OutfitDyes.cloth = table.freeze(cloth)
 -- The outfits whose dyed cloth hangs on the back (a wrap, a short cape): the wardrobe shows a tried dye from behind.
-OutfitDyes.back = table.freeze({ zimowe_swieto = true, baza_wojownik = true } :: { [string]: boolean })
+OutfitDyes.back = table.freeze({
+	zimowe_swieto = true,
+	baza_wojownik = true,
+	zelazna_pani = true,
+	strazniczka_plomienia = true,
+} :: { [string]: boolean })
 
 return OutfitDyes

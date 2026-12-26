@@ -7,9 +7,11 @@ local fs = require("@lune/fs")
 local BodyLooks = require("../src/shared/Data/BodyLooks")
 local CharacterLook = require("../src/shared/Logic/CharacterLook")
 local ClassLooks = require("../src/shared/Data/ClassLooks")
+local Cosmetics = require("../src/shared/Data/Cosmetics")
 local FaceKit = require("../src/shared/Data/FaceKit")
 local HeadB = require("../src/shared/Data/HeadB")
 local HeadPieces = require("../src/shared/Logic/HeadPieces")
+local LookShots = require("../src/shared/Logic/LookShots")
 local OutfitsB = require("../src/shared/Data/OutfitsB")
 local Test = require("./Test")
 
@@ -114,32 +116,55 @@ describe("Head B: hair under headwear", function()
 		expect(HeadPieces.hairMode("wyrocznia")).toBe("none")
 	end)
 
-	it("hides the hairstyles an outfit has no room for (OUTFIT_STYLES)", function()
-		local known: { [string]: boolean } = {}
-		for _, id in ids(ClassLooks.HAIRS) do
-			known[id] = true
-		end
+	it("draws another hairstyle, or none, where an outfit has no room for the chosen one (OUTFIT_STYLES)", function()
+		local known = ClassLooks.hairById
 		for outfit, rule in HeadB.OUTFIT_STYLES do
-			expect(`{outfit} {OutfitsB.outfits[outfit] ~= nil}`).toBe(`{outfit} true`)
+			local there = OutfitsB.outfits[outfit] ~= nil
+			expect(`{outfit} {there}`).toBe(`{outfit} true`)
 			for _, list in { rule.only or {}, rule.never or {} } do
 				for _, id in list do
-					expect(`{id} {known[id] == true}`).toBe(`{id} true`)
+					expect(`{id} {known[id] ~= nil}`).toBe(`{id} true`)
+				end
+			end
+			for id, other in rule.swap or {} do
+				local from, to = known[id], known[other]
+				local name = `{outfit} {id} {other}`
+				expect(`{name} {from ~= nil and to ~= nil and id ~= other}`).toBe(`{name} true`)
+				expect(`{name} {from.sex}`).toBe(`{name} {to.sex}`)
+				-- the stand-in is worn as it is: neither swapped again nor hidden
+				expect(HeadPieces.wornHair(outfit, id)).toBe(other)
+				expect(HeadPieces.wornHair(outfit, other)).toBe(other)
+			end
+			-- nobody goes bald but the shaved head
+			for _, id in ids(ClassLooks.HAIRS) do
+				if id ~= HeadB.BARE then
+					expect(`{outfit} {id} {HeadPieces.wornHair(outfit, id) ~= nil}`).toBe(`{outfit} {id} true`)
 				end
 			end
 		end
-		local shown: { string } = {}
-		for _, id in ids(ClassLooks.HAIRS) do
-			if not HeadPieces.hidesHair("wedrowiec_zmierzchu", id) then
-				table.insert(shown, id)
+		expect(HeadPieces.wornHair("wedrowiec_zmierzchu", "hair_short")).toBe("hair_short")
+		expect(HeadPieces.wornHair("wedrowiec_zmierzchu", HeadB.BARE)).toBe(nil)
+		expect(HeadPieces.wornHair("wladca_nocy", "hair_sidetail")).toBe("hair_ponytail")
+		expect(HeadPieces.wornHair("wladca_nocy", "hair_long")).toBe("hair_long")
+		expect(HeadPieces.wornHair("popielny_arcymag", "hair_k_crown")).toBe("hair_k_bob")
+		expect(HeadPieces.hairMode("popielny_arcymag")).toBe("all")
+		expect(HeadPieces.wornHair("hrabia", "hair_sidetail")).toBe("hair_sidetail")
+		expect(HeadPieces.wornHair(nil, "hair_sidetail")).toBe("hair_sidetail")
+	end)
+
+	it("lists no women's hairstyle for an outfit only men wear", function()
+		for _, def in Cosmetics.list do
+			local rule = if def.body == "m" and def.outfit then HeadB.OUTFIT_STYLES[def.outfit.bodyB or ""] else nil
+			for id in (if rule then rule.swap else nil) or {} do
+				expect(`{def.id} {id} {ClassLooks.hairById[id].sex}`).toBe(`{def.id} {id} nil`)
 			end
 		end
-		table.sort(shown)
-		expect(table.concat(shown, " ")).toBe("hair_k_lowpony hair_k_pixie hair_ponytail hair_short hair_warrior")
-		expect(HeadPieces.hidesHair("wladca_nocy", "hair_sidetail")).toBe(true)
-		expect(HeadPieces.hidesHair("wladca_nocy", "hair_twinbraids")).toBe(true)
-		expect(HeadPieces.hidesHair("wladca_nocy", "hair_long")).toBe(false)
-		expect(HeadPieces.hidesHair("hrabia", "hair_sidetail")).toBe(false)
-		expect(HeadPieces.hidesHair(nil, "hair_sidetail")).toBe(false)
+	end)
+
+	it("shows the chosen hairstyle where it is picked: the hair tab takes the headwear and the swap off", function()
+		expect(LookShots.bareHead("hair")).toBe(true)
+		expect(LookShots.bareHead("outfit")).toBe(false)
+		expect(LookShots.bareHead("body")).toBe(false)
 	end)
 end)
 

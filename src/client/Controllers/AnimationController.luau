@@ -2257,9 +2257,11 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		written[motor] = final
 	end
 	if weapon and wristOwn > 0 and not (attackClip or skillClip) then
-		-- (an emote keeps its own arms)
+		-- (an emote keeps its own arms; a hand with a shield or a book in it does not leave it for the handle: only
+		-- /weaponpreview gives a two-handed weapon an off-hand)
 		local mount = WeaponLooks.MOUNTS[weapon]
-		if mount and mount.second and not (play and play.emote) then
+		local carried = offhand ~= nil and WeaponLooks.restOf(offhand) ~= nil
+		if mount and mount.second and not carried and not (play and play.emote) then
 			holdWithBoth(model, rig, weapon, wristOwn, skillWeight)
 		end
 	end

@@ -3,7 +3,6 @@ world_cape_lighthouse_01 --only open:latarnia_siec,lined:latarnia_siec,open:lata
 world_crab_cove_01 --shells --only lined:kraby_deski,open:kraby_stare,lined:kraby_kelp,lined:kraby_kelp2,double:kraby_kelp,double:kraby_kelp2
 world_cult_village_01 --only open:kult_rygle,low:kult_rygle,open:kult_ziemia
 world_dead_oasis_01 --only double:oaza_szczelina,lined:oaza_dzban_c
-world_desert_tombs_01 --only closed:grob_sadza
 world_fisher_haven_01 --only open:przystan_stare,open:przystan_drewno,open:przystan_siec,lined:przystan_siec,double:przystan_siec,low:przystan_siec
 world_giant_statues_01 --only open:posagi_snieg,closed:posagi_skala2
 world_giants_hold_keep_01 --only low:twierdza_metal,open:twierdza_metal

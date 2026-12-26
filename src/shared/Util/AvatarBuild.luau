@@ -2662,8 +2662,19 @@ function AvatarBuild.applyProcedural(
 		elseif kitWorn and ClassKit.coversHair(spec.kit) then "none"
 		else "all"
 	local hatted = hairMode ~= "all"
-	-- postac R14: a hairstyle this outfit has no room for (Data/HeadB.OUTFIT_STYLES)
-	local unfit = outfitB ~= nil and not bareHead and spec.hair ~= nil and HeadPieces.hidesHair(outfitB, spec.hair.id)
+	-- postac R14: a hairstyle this outfit has no room for hides or is drawn as another one (Data/HeadB.OUTFIT_STYLES);
+	-- with the bare head of the look windows the chosen one is seen
+	local lookHair = spec.hair
+	if outfitB and not bareHead and lookHair then
+		local def = ClassLooks.hairById[HeadPieces.wornHair(outfitB, lookHair.id) or ""]
+		if not def then
+			lookHair = nil
+		elseif def.id ~= lookHair.id then
+			local swapped = table.clone(lookHair)
+			swapped.id, swapped.style, swapped.asset = def.id, def.style, def.asset
+			lookHair = swapped
+		end
+	end
 	local sculpted = sculptedFace(ctx, spec)
 	-- owner 2026-11-01: and the look's catalog pieces (cape, pauldrons, hood), so a preview is the character in the game
 	if clothed then
@@ -2671,7 +2682,7 @@ function AvatarBuild.applyProcedural(
 		for _, item in spec.accessories do
 			local template = clothes and clothes:FindFirstChild(`a{item.id}`)
 			local covered = (kitWorn and spec.kitDrop ~= nil and spec.kitDrop[item.id] == true)
-				or ((hatted or unfit) and item.type == "Hair")
+				or (hatted and item.type == "Hair")
 			if template and template:IsA("Accessory") and not covered then
 				local worn = template:Clone()
 				worn:SetAttribute(ASSET_ATTRIBUTE, true)
@@ -2702,8 +2713,8 @@ function AvatarBuild.applyProcedural(
 	end
 	-- (f) hairstyle (owner 2026-12-07: not under a kit's hat or hood, ClassKit.coversHair); on the block head the face
 	-- kit's own (owner 2026-12-08 night), else the Roblox hair; on a sculpted head the hair made on it (Data/HeadB)
-	local bare = unfit or (if sculpted then hairMode == "none" else hatted)
-	local hair = if bare or (spec.hair and spec.hair.hooded and not kitWorn) then nil else spec.hair
+	local bare = if sculpted then hairMode == "none" else hatted
+	local hair = if bare or (lookHair and lookHair.hooded and not kitWorn) then nil else lookHair
 	if hair and (hair.catalog == 0 or preview == true) then
 		ctx.color = Color3.fromHex(hair.color)
 		local draw = DRAW[`hair_{hair.style}`]
