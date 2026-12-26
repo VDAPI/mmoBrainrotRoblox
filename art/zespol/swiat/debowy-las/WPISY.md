@@ -1,3 +1,21 @@
+# swiat.debowy-las v02 (2026-12-26)
+
+Przebudowa pod dziki: ta sama rama co v01 (Dziadek Dąb z łukiem, huby, dziupla, podkowa siedmiu skałek, korzenie-mosty,
+kłody), nowe wszystko, co mówi „dziki”. `build_v02.py` (samodzielny), zdjęcia `widoki_v02.py`, `v02_*.png`.
+**30 017 trójkątów** (v01: 28 674), 26 obiektów `dab_*`, każda siatka < 2 500, obrys 143 x 142 bez zmian.
+
+- **Kamienny Dzik** (`dzik`, (30, 9), 14 studów sztuki wysoki) nad kąpieliskiem, twarzą do miejsca Elity: omszały grzbiet, grzebień
+  z płyt, szable, oczy z żywicy, szczecina ryta w bokach. Stoi na spękanej płycie na brzegu błota.
+- **Kąpielisko** większe (30 x 27, środek (35, -10)) i bliżej Elity, z błotnym wałem, odpryskami, kałużami; tropy racic od wejścia.
+- **Nora**: wielki korzeń wygięty nad wejściem, reszta jak grzywa wokół bryły ziemi, w środku ciemno, barłóg ze słomy, szczecina na korzeniach.
+- **Ziemia**: trzy bliskie zielenie, jedna wydeptana droga z miękkim brzegiem (siatka idzie po linii brzegu, `trod`), ryjowiska jako poszarpane bruzdy.
+- **Skały** w 1-3 piętrach z półkami, mchem i pęknięciami zamiast słupów; **wodospad** spada w wyciętej niszy prosto do stawu.
+- **Drwal**: wiata nad sągiem, pniak z wbitą siekierą, szczapy, latarnia (20.4, -61.4, 4.5). Dzwonki w łanach, żołędzie o połowę mniejsze.
+- Teren: `dab_cap` w `tools/kit/world_models.py` trzyma teren pod rysowaną ziemią w niszy wodospadu, za łukiem i na dalekim brzegu błota.
+- Koła bez strat (świat): polana 31,6 (było 30,8), plac 21,9 (21,0), miejsce Elity 25,6 (25,6), wejście 43 (40).
+
+---
+
 # Wpisy do plików wspólnych: swiat.debowy-las v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu duża

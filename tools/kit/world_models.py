@@ -4848,8 +4848,11 @@ PREPARED['world_toad_mire_01'] = {
 DAB_MATS = {'drewno_j': 'WoodPlanks', 'dziupla': 'Wood', 'prochno': 'Wood', 'kora_j': 'Wood', 'kora_z': 'Wood',
             'korzen2': 'Wood', 'dzwonek': 'SmoothPlastic', 'dzwonek2': 'SmoothPlastic', 'huba': 'SmoothPlastic',
             'huba2': 'SmoothPlastic', 'lisc_d': 'Grass', 'lisc_j': 'Grass', 'zloty': 'Grass', 'zloty2': 'Grass',
-            'miseczka': 'Wood', 'zoladz': 'SmoothPlastic', 'zoladz2': 'SmoothPlastic', 'sciolka': 'Ground',
-            'sciolka2': 'Ground', 'woda_b': 'Glass'}
+            'miseczka': 'Wood', 'zoladz': 'SmoothPlastic', 'sciolka': 'Grass', 'sciezka': 'Ground', 'sciezka2': 'Ground',
+            'skraj': 'Grass', 'woda_b': 'Glass', 'otarte': 'Wood', 'sloma': 'Grass', 'sloma2': 'Grass',
+            'szczecina': 'SmoothPlastic', 'kiel': 'Limestone', 'zywica': 'SmoothPlastic', 'dzik1': 'Slate',
+            'dzik2': 'Slate', 'dzik3': 'Slate', 'szpara': 'Slate', 'slad': 'Ground', 'slad_m': 'Mud',
+            'slad_b': 'Mud', 'skala2': 'Slate', 'skala3': 'Slate'}
 # debowy-las/build.py WAYS: the walked roots, earth ridges (the terrain's own) and logs: half width, points
 DAB_ROOTS = [(2.4, [(-14, -47.8, -0.8), (-17, -47, 0.3), (-26, -45, 4.0), (-33, -42, 7.2), (-41, -38, 9.4)]),
              (2.5, [(-49, 15, 17.4), (-46, 24, 20.8), (-41, 33, 23.6), (-35, 41, 25.4)]),
@@ -4868,9 +4871,22 @@ def dab_open(x, y, lo, hi):
     return lo < 5.0 and (abs(x + 2.0) < 4.6 and 2.0 < y < 40.0 or abs(v) < 3.6 and -7.0 < u < 9.0)
 
 
+def dab_cap(x, y, _g=[]):
+    """The terrain kept under the drawn floor where, between the relief's points, it stood out of it: in the fall's niche
+    and by its pool, on the slopes behind the arch and over the wallow (there the lowest floor round the point), on its far bank."""
+    if not _g:
+        _g.append(art_namespace('debowy-las/build_v02.py')['ground_z'])
+    if (37.0 < x < 50.0 and 18.0 < y < 34.0 or -15.0 < x < 13.0 and 33.0 < y < 45.0 or -29.0 < x < -17.0 and 30.0 < y < 41.0
+            or 46.0 < x < 54.0 and 0.0 < y < 9.0):
+        return round(max(-2.2, min(_g[0](x + r * math.cos(k * math.pi / 4), y + r * math.sin(k * math.pi / 4))
+                                   for r in (0.0, 1.4, 2.8) for k in range(8))), 2)
+    return round(_g[0](x, y) - 0.9, 2) if 41.0 < x < 53.0 and -8.0 < y < 7.0 else None
+
+
 def dab_collision(objs, spec):
     """The knolls' cliffs, the great trunk with its roots and the den as they stand (solid_boxes: arch and hollow open),
     the walked roots and logs, the climb up the right-hand root and the nine brackets, the trunks, the woodpile."""
+    ns = art_namespace('debowy-las/build_v02.py')
     grass = ray_trees(objs, ['dab_grunt_p', 'dab_grunt_t'])
     climb = [(23.0, 27.0, 0.4), (20.0, 25.0, 3.2), (17.0, 23.6, 4.3), (14.0, 21.8, 5.9), (11.6, 20.6, 7.4)]
     paths = tuple((p, h) for h, p in DAB_ROOTS + DAB_EARTH)
@@ -4896,9 +4912,36 @@ def dab_collision(objs, spec):
                            (round(hi - 0.9, 1), round(hi, 1))))
     out += [cyl((x, y), 2.3, (z - 1.0, z + h)) for x, y, z, h in (
         (-51.7, -40.7, 9.0, 16.0), (-56.6, 11.2, 17.0, 17.0), (-36.4, 51.6, 25.0, 16.0), (8.4, 58.9, 31.0, 16.0),
-        (49.1, 44.5, 20.0, 18.0), (55.5, -44.0, 11.0, 15.0))]
-    out += [cyl((x, y), r, (-1.0, h)) for x, y, r, h in ((19.0, -36.0, 1.6, 8.7), (-18.5, -37.5, 1.5, 6.9),
-                                                         (24.0, 12.0, 1.6, 7.8), (-22.0, -1.5, 1.4, 6.0))]
+        (47.1, 43.0, 20.0, 18.0), (55.5, -44.0, 11.0, 15.0))]
+    out += [cyl((x, y), r, (-1.0, h)) for x, y, r, h in ((19.5, -36.5, 1.7, 9.5), (-19.0, -38.0, 1.6, 7.7),
+                                                         (-22.0, -1.5, 1.5, 6.0))]
+    # the wallow and its banks, where the terrain's coarse voxels lie well under the drawn mud: a floor in small steps
+    low, inside, side = ns['ground_z'], ns['wallow_e'], 2.5
+    tops = {}
+    for i in range(6, 23):
+        for j in range(-11, 5):
+            x, y = (i + 0.5) * side, (j + 0.5) * side
+            if inside(x, y) < (1.5 if x > 41.0 else 0.85):
+                z = min(low(x + a * side / 2, y + b * side / 2) for a in (-1, 0, 1) for b in (-1, 0, 1)) - 0.1
+                if z < 5.0:
+                    tops[i, j] = max(-1.7, round(math.floor(z / 0.5) * 0.5, 1))
+    while tops:                                           # equal neighbours joined
+        i, j = min(tops)
+        z, w, h = tops[i, j], 1, 1
+        while tops.get((i, j + h)) == z:
+            h += 1
+        while all(tops.get((i + w, j + k)) == z for k in range(h)):
+            w += 1
+        for a in range(w):
+            for k in range(h):
+                del tops[i + a, j + k]
+        out.append(box((i * side, (i + w) * side), (j * side, (j + h) * side), (-4.0, z)))
+    out += [box(x, (-5.2, -2.8), (-4.0, z)) for x, z in (((50.4, 51.5), -0.2), ((51.5, 52.5), 0.8), ((52.5, 54.0), 1.7))]
+    out.append(box((46.5, 51.0), (6.0, 9.0), (-3.0, 3.5)))  # the rock's foot east of the brook
+    out += [cyl((x, y), r, (-3.0, -0.75)) for x, y, r in ((28.5, -14.0, 2.6), (39.5, -6.5, 2.2), (33.5, -4.0, 1.6), (37.5, -17.0, 1.9))]
+    # the Stone Boar with its tusks and the slab it stands on
+    out += solid_boxes(objs, {'names': ['dab_dzik'], 'step': 1.5, 'tol': 1.2, 'zmin': 1.2, 'foot': 3.0, 'ground': grass})
+    out.append(seg_box((28.4, 6.8), (34.1, 14.7), 4.6, (-2.6, 0.6)))
     out += solid_boxes(objs, {'names': ['dab_drwal'], 'step': 1.5, 'tol': 1.0, 'zmin': 1.2, 'ground': grass})
     # clefts between the cliff blocks nobody would climb out of
     out += [box(x, y, (z - 12.0, z)) for x, y, z in (
@@ -4912,13 +4955,13 @@ def dab_collision(objs, spec):
 
 
 PREPARED['world_old_oakwood_01'] = {
-    'art': 'debowy-las/v01.glb', 'source': 'swiat.debowy-las v01', 'prefix': 'dab',
+    'art': 'debowy-las/v02.glb', 'source': 'swiat.debowy-las v02', 'prefix': 'dab',
     'drop': ['world_old_oakwood_01__ref'],
     'mats': dict(R13_MATS, **DAB_MATS),
-    'relief': {'names': ['dab_grunt_p', 'dab_grunt_t'], 'least': -3.4},
+    'relief': {'names': ['dab_grunt_p', 'dab_grunt_t'], 'least': -3.4, 'cap': dab_cap},
     'transparent': {'dab_woda': 0.25, 'dab_woda_b': 0.1, 'dab_piana': 0.2},
-    'shadowless': ['dab_woda', 'dab_woda_b', 'dab_piana', 'dab_ogien'],
-    'lights': [light((17.2, -59.6, 1.7), 16, 1.2, '#FF9E4D')],
+    'shadowless': ['dab_woda', 'dab_woda_b', 'dab_piana', 'dab_ogien', 'dab_slad', 'dab_slad_m', 'dab_slad_b', 'dab_szpara'],
+    'lights': [light((20.4, -61.4, 4.5), 18, 1.2, '#FF9E4D')],
     'collide_fn': dab_collision,
 }
 # (end debowy-las)
@@ -6197,21 +6240,27 @@ PREPARED['world_bear_hollow_01'] = {
 # prepared: zgnily-gaj
 def grove_steps(ns):
     ns['giants']()
-    ns['stump']()
+    ns['mother']()
 
 
 def gaj_collision(objs, spec):
-    """The grove's banks, shelves, crags, burrows and the stump's roots with its sap from the art's meshes; the five
-    earth ramps as wedges; the eight hollow giants as leaning boles (four with an open hollow, a ring of walls round
-    it); the split stump as a ring closed by its sap; the twelve shelf fungi climbed by jumps as flat boxes; the feet
-    of the root arches, the standing slabs and the lantern's post."""
+    """v02: the grove's banks, shelves, crags, the Mother's arms and roots, the pool with its dam and the holes' heaps from the
+    art's meshes; the five earth ramps as wedges; the eight giants as leaning boles (four with an open hollow, a ring of
+    walls round it); the Mother as a stack of boles, her brow over her open mouth; the twelve shelf fungi climbed by
+    jumps as flat boxes; the feet of the root arches, the gravestones, the cart, the well, the chest, the young one, the
+    lantern's post. The basin's floor, the slime's channels, pods, toadstools and arms have none."""
     ns = art_namespace('zgnily-gaj/build.py')
     calls = record_steps(ns, ['fungus', 'root'], grove_steps)
     paths, ground = ns['RAMPS'], ns['ground_z']
     walk, level = path_height(paths, 0.4), path_level(paths)
-    out = mesh_solids(objs, {'names': ['gaj_grunt', 'gaj_skaly', 'gaj_turnie', 'gaj_nory', 'gaj_pniak_korzenie', 'gaj_zywica'],
+    out = mesh_solids(objs, {'names': ['gaj_grunt', 'gaj_skaly', 'gaj_turnie', 'gaj_matka_rece'],
                              'solids': walk, 'level': level, 'tol': 1.0})
+    # under the arms' rising ends one walks: no cell of theirs there
+    out = [c for c in out if not (c['kind'] == 'box' and 14.9 < min(abs(c['x'][0]), abs(c['x'][1])) and max(abs(c['x'][0]), abs(c['x'][1])) < 18.1
+                                  and 20.9 < c['y'][0] and c['y'][1] < 24.1)]
     out += path_shapes(paths)
+    out += [box((-11.4, 11.4), (22.4, 31.0), (-1.0, 0.78)), box((-7.4, 7.4), (20.2, 22.4), (-1.0, 0.8))]   # the pool, its dam
+    out += ring_boxes(ns['ELITE'][:2], 18.0, 24, (-1.0, 0.75), 1.3, lambda a: 40.0 < a < 140.0 or 205.0 < a < 335.0)   # the bank
     out += [cyl((x, y), r - 0.4, (-1.0, z)) for x, y, r, z, _ in ns['FLATS']]
     for key, (x, y, h, r, lean, deg, hollow, face) in ns['GIANTS'].items():
         t = ns['TREES'][key]
@@ -6226,12 +6275,16 @@ def gaj_collision(objs, spec):
             if z1 > z0:
                 c = t.axis((z0 + z1) / 2 / h)
                 out.append(cyl((round(c.x, 2), round(c.y, 2)), round(t.rad((z0 + z1) / 2 / h) * 0.97, 1),
-                               (round(t.z + z0 - (1.0 if z0 == 0 else 0.0), 1), round(t.z + z1, 1))))
+                               (round(t.z + z0 - (12.0 if z0 == 0 else 0.0), 1), round(t.z + z1, 1))))
     s = ns['TREES']['pniak']
-    out.append(cyl((0.0, 45.6), 10.6, (0.0, 26.0)))
-    for z0, z1 in ((-1.0, 12.0), (12.0, 31.0)):
+    for z0, z1, k in ((-1.0, 7.0, 0.96), (7.0, 17.0, 0.62), (17.0, 24.0, 0.98), (24.0, 31.1, 0.95)):
         c = s.axis((z0 + z1) / 2 / s.h)
-        out += ring_boxes((c.x, c.y), s.rad((z0 + z1) / 2 / s.h) * 0.84, 20, (z0, z1), 2.1, lambda a: abs(a - 270.0) < 14.0)
+        r = s.rad((z0 + z1) / 2 / s.h)
+        out.append(cyl((round(c.x, 2), round(c.y + (r * 0.3 if k < 0.7 else 0.0), 2)), round(r * k, 1), (z0, z1)))
+    c = s.axis(0.86)                                      # the broken crown's wall, low at the back where the fungi lead in
+    out += ring_boxes((c.x, c.y), s.rad(0.86) * 0.92, 18, (31.0, 36.0), 1.0, lambda a: abs(a - 90.0) < 28.0)
+    c = s.axis(0.3)                                       # her cheeks, either side of the open mouth
+    out += ring_boxes((c.x, c.y), s.rad(0.3) * 0.88, 20, (7.0, 17.0), 1.5, lambda a: abs(a - 270.0) < 42.0)
     for (c, a, r, seed, *_), _, _ in calls['fungus']:
         if 930 <= seed < 936 or 990 <= seed < 996:
             u, v = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
@@ -6239,33 +6292,41 @@ def gaj_collision(objs, spec):
             mid = ((p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2)
             out.append(rotated_box(round(mid[0], 2), round(mid[1], 2), round(0.62 * r, 2), round(0.95 * r, 2),
                                    (round(c[2] - 1.2, 1), round(c[2], 1)), round(math.degrees(a) % 180.0, 1)))
-    trees = [c for c in calls['root'] if ns['STUMP'][1] - 18 > c[0][0][0][1] or abs(c[0][0][0][0]) > 18]
-    out += root_boxes([c for c in trees if c[0][0][0][2] < 24.0 and c[0][1] < 2.2])
+    out += root_boxes([c for c in calls['root'] if c[0][0][0][2] < 24.0])
     for x, y, r, top in ((-18.6, -49.0, 1.9, 11.0), (17.0, -50.4, 1.0, 5.0), (19.9, -43.6, 1.7, 13.0), (-21.8, -41.6, 1.1, 15.0),
                          (-30.0, -2.6, 1.3, 15.0), (-43.6, -5.0, 1.1, 14.0), (30.2, 8.8, 1.3, 16.0), (45.0, 12.4, 1.1, 14.0),
                          (13.6, -39.5, 0.6, 8.0)):
         out.append(cyl((x, y), r, (-1.0, top)))
+    for x, y, w, h, rz, _, _ in ns['GRAVES']:
+        z = ground(x, y)
+        out.append(frame_box((x, y, rz), (-w * 0.5, w * 0.5), (-0.6, 0.6), (z - 1.0, z + h * 0.72)))
+    out.append(frame_box(ns['CART'], (-4.2, 3.6), (-2.2, 2.2), (-0.5, 2.6)))
+    x, y, r = ns['WELL']
+    out.append(cyl((x, y), r + 0.1, (-0.5, 2.5)))
+    out.append(frame_box(ns['CHEST'], (-1.7, 1.7), (-1.1, 1.3), (-0.5, 1.5)))
+    x, y, r = ns['PITS'][0]
+    out.append(cyl((x, y), 1.7, (-0.5, 6.0)))
     return out
 
 
 PREPARED['world_rotting_grove_01'] = {
-    # Mroczna Puszcza, Zgniły Gaj (duskwood_heart, 26-33): a ring of eight dead hollow giants (45-65) on earth banks, three
-    # with a sleeping gnarled face, the great split stump at the back with thick glowing sap running into a pool, shelf
-    # fungi to climb round it, ghoul burrows and old urns, worn slabs with invented signs (waves, scales, a coil). The
-    # origin is the floor's middle, the way in under two root arches. Sap only, nothing red.
-    'art': 'zgnily-gaj/v01.glb', 'source': 'swiat.zgnily-gaj v01', 'prefix': 'gaj',
+    # Mroczna Puszcza, Zgniły Gaj v02 (duskwood_heart, 26-33), the rot ents' home: a ring of eight dead giants (45-65) on
+    # earth banks, three with a sleeping face; at the back the Mother, the oldest ent, dead on her feet, slime running out of
+    # her open mouth into a pool and on into the Elite's basin between her hands; its channels past a cart, a well and arms the
+    # grove has swallowed. The origin is the floor's middle, the way in under two arches of wound roots.
+    'art': 'zgnily-gaj/v02.glb', 'source': 'swiat.zgnily-gaj v02', 'prefix': 'gaj',
     'drop': ['world_rotting_grove_01__ref'],
-    'mats': dict(PREPARED_MATS, zywica='Neon', zywica2='Neon', ogien='Neon', zywica_c='SmoothPlastic', kora_s='Wood',
-                 kora_z='Wood', korzen2='Wood', prochno='Wood', sciolka='Ground', sciolka2='Ground', sciolka3='Ground',
-                 ciemny='SmoothPlastic', huba='SmoothPlastic', huba2='SmoothPlastic', huba_j='SmoothPlastic',
-                 sluz='SmoothPlastic', glif='Slate', purchawka='SmoothPlastic', purchawka2='SmoothPlastic',
-                 urna='SmoothPlastic', urna2='SmoothPlastic'),
-    'transparent': {'gaj_zywica': 0.15, 'gaj_zywica2': 0.15, 'gaj_sluz': 0.2},
-    'shadowless': ['gaj_zywica', 'gaj_zywica2', 'gaj_zywica_c', 'gaj_ogien', 'gaj_sluz', 'gaj_paproc', 'gaj_paproc2'],
-    'lights': [light((0.5, 15.5, 5.0), 22, 0.9, '#CCF238', lamp=False), light((0.0, 34.0, 20.0), 18, 0.8, '#F2DF40', lamp=False),
-               light((0.0, 45.0, 29.0), 18, 0.8, '#F2DF40', lamp=False), light((14.3, -41.9, 7.4), 18, 1.2, '#FF9E4D', lamp=False)],
+    'mats': dict(PREPARED_MATS, zywica='Neon', ogien='Neon', sluz='SmoothPlastic', sluz_c='SmoothPlastic', sluz_j='SmoothPlastic',
+                 crust='Ground', bloto='Mud', slad='Mud', trawa_b='Grass', kora_s='Wood', kora_z='Wood', korzen2='Wood', prochno='Wood',
+                 sciolka='Ground', sciolka2='Ground', ciemny='SmoothPlastic', huba='SmoothPlastic', huba2='SmoothPlastic',
+                 huba_j='SmoothPlastic', strak='SmoothPlastic', strak2='SmoothPlastic', lisc='Grass', lisc2='Grass', lisc3='Grass',
+                 stal='Metal', plyta='Slate', plyta2='Slate'),
+    'transparent': {'gaj_sluz': 0.08, 'gaj_sluz_j': 0.08},
+    'shadowless': ['gaj_zywica', 'gaj_ogien', 'gaj_sluz', 'gaj_sluz_c', 'gaj_sluz_j', 'gaj_crust', 'gaj_bloto', 'gaj_slad', 'gaj_lisc',
+                   'gaj_lisc2', 'gaj_lisc3', 'gaj_paproc', 'gaj_paproc2'],
+    'lights': [light((0.0, 20.0, 6.0), 22, 0.9, '#B8D65A', lamp=False), light((0.0, 33.5, 11.5), 16, 0.8, '#B8D65A', lamp=False),
+               light((14.3, -41.9, 7.4), 18, 1.2, '#FF9E4D', lamp=False)],
     'clusters': [
-        {'names': ['gaj_plyty'], 'gap': 0.0, 'min': 1.6, 'minh': 1.5, 'z0': -0.5},
         {'names': ['gaj_uschniete'], 'gap': 0.2, 'split': 0.8, 'min': 0.8, 'minh': 6.0},
     ],
     'collide_fn': gaj_collision,
@@ -6274,31 +6335,46 @@ PREPARED['world_rotting_grove_01'] = {
 
 # prepared: gniazda-skorpionow
 def skorp_collision(objs, spec):
-    """The wind-cut fins, the low stumps and the stone arch from the art's meshes (the great burrow and the fins' leaning
-    sides open under them); the giant shed shell as two flanks and a back one walks between, its claws' palms and arms,
-    the legs' feet and the tail; the half-buried wagon, crates, the warning stone, the old ribcage."""
+    """The nest towers, the low stumps and the stone arch from the art's meshes (the great burrow and the towers' leaning
+    sides open under them); the giant shed shell as its head, back, tail, two lying claws and the legs' feet; the Elite's
+    fence of moulted plates; the half-buried wagon, crates, the warning stone, the old ribcage."""
     ns = art_namespace('gniazda-skorpionow/build.py')
     out = mesh_solids(objs, {'names': ['skorp_pletwa', 'skorp_odlamki'], 'tol': 2.0, 'reach': 9.0})
-    k = ns['HUSK_S']
     husk = (ns['HUSK'][0], ns['HUSK'][1], ns['HUSK_RZ'])
 
     def part(x, y, z):
-        return frame_box(husk, (x[0] * k, x[1] * k), (y[0] * k, y[1] * k), (z[0], z[1]))
+        return frame_box(husk, x, y, z)
+
+    def turned(x, y, hx, hy, z, deg):
+        px, py = frame_pt(husk, x, y)
+        return rotated_box(round(px, 2), round(py, 2), hx, hy, z, round((deg + math.degrees(husk[2])) % 180.0, 1))
 
     def post(x, y, r, z):
-        px, py = frame_pt(husk, x * k, y * k)
-        return cyl((round(px, 2), round(py, 2)), round(r * k, 2), z)
+        px, py = frame_pt(husk, x, y)
+        return cyl((round(px, 2), round(py, 2)), r, z)
+    out += [part((-7.6, 7.6), (-17.6, -13.0), (-1.0, 10.8)), part((-10.2, 10.2), (-13.0, 1.0), (-1.0, 14.4)),
+            part((-11.6, 11.6), (1.0, 13.0), (-1.0, 14.6)), part((-8.6, 8.6), (13.0, 20.5), (-1.0, 12.0)),
+            part((-4.6, 4.6), (20.5, 27.0), (-1.0, 14.0)), post(0.5, 29.2, 4.4, (5.0, 36.0)),
+            part((-3.9, 3.9), (2.0, 26.0), (36.0, 46.0)), part((-3.6, 3.6), (-22.0, -17.6), (-1.0, 7.0))]
     for s in (-1, 1):
-        def side(a, b):
-            return (a, b) if s > 0 else (-b, -a)
-        out += [part(side(6.6, 9.4), (-20.5, -7.0), (-1.0, 8.5)), part(side(8.8, 11.6), (-7.0, 14.5), (-1.0, 9.0)),
-                part(side(5.0, 9.4), (-7.0, 14.5), (9.0, 12.4)),
-                post(s * 13.6, -38.0, 4.6, (-1.5, 17.0)), part(side(12.4, 16.9), (-34.0, -20.0), (4.4, 11.5))]
-        for i, (yk, yt, reach) in enumerate(((-18.0, -21.0, 15.5), (-8.0, -7.0, 18.5), (3.0, 7.0, 18.5), (13.0, 20.0, 16.0))):
-            if (i, s) not in ((1, -1), (3, 1)):
-                out.append(post(s * (reach + 6.8), (yk + 3 * yt) / 4 + 0.2, 0.8, (-1.0, 6.0)))
-    out += [part((-5.4, 5.4), (-7.0, 16.5), (12.2, 14.0)), part((-8.0, 8.0), (14.5, 18.5), (-1.0, 12.4)),
-            part((-4.6, 4.6), (18.5, 27.0), (4.0, 14.0)), post(1.0, 30.6, 4.6, (9.0, 42.0))]
+        out += [turned(s * 13.2, -10.8, 6.2, 2.6, (5.0, 11.0), s * 14.0), turned(s * 21.4, -13.35, 1.85, 2.65, (-1.0, 9.6), s * 14.0),
+                turned(s * 22.0, -20.8, 4.6, 5.2, (-1.0, 8.8), -s * 6.0), turned(s * 19.0, -28.6, 3.0, 3.6, (-1.0, 8.0), s * 14.0),
+                turned(s * 15.6, -33.4, 1.7, 3.0, (-1.0, 3.2), -s * 58.0), turned(s * 12.5, -35.2, 1.9, 1.1, (-1.0, 2.8), 0.0)]
+        for i, (x, y) in enumerate(((26.2, -3.6), (28.0, 6.2), (26.2, 14.6), (20.8, 22.2))):
+            if (i, s) != (2, -1):
+                out.append(post(s * x, y, 1.2, (-1.0, 9.0)))
+    # the high sand heaps behind and between the towers: two steps each, the crest on the lee side
+    for (c, long, wide, h, rz, *_), _, _ in record_steps(ns, ['ash_drift'], lambda n: (n['sand'](), n['husk']()))['ash_drift']:
+        if h >= 2.5:
+            f = (c[0], c[1], rz)
+            out.append(frame_box(f, (-0.72 * long, 0.72 * long), (-0.5 * wide, 0.62 * wide), (-1.0, 0.45 * h)))
+            out.append(frame_box(f, (-0.45 * long, 0.45 * long), (0.0, 0.5 * wide), (-1.0, 0.85 * h)))
+    ex, ey = ns['ELITE']
+    for a, size, _ in ns['ARENA']:
+        q = math.radians(a)
+        out.append(rotated_box(round(ex + 19.0 * math.cos(q), 2), round(ey + 19.0 * math.sin(q), 2), round(0.9 * size, 2), round(2.4 * size, 2),
+                               (-1.0, round(4.6 * size, 2)), round(a % 180.0, 1)))
+    out.append(frame_box((45.2, -11.5, -0.45), (-2.2, 2.2), (-4.0, 5.0), (-1.0, 2.0)))
     wagon = (25.0, -35.0, 2.35)
     for x, lift in (((-6.5, -0.2), 0.8), ((-0.2, 6.2), -0.7)):
         out.append(frame_box(wagon, x, (-2.8, 2.8), (-2.0, 0.4 + lift)))
@@ -6306,30 +6382,30 @@ def skorp_collision(objs, spec):
             out.append(frame_box(wagon, x, y, (-2.0, 3.0 + lift)))
     out.append(frame_box(wagon, (-6.6, -6.2), (-2.9, 2.9), (0.0, 4.2)))
     out += [rotated_box(21.5, -47.5, 1.1, 1.1, (-0.5, 1.9), 23), rotated_box(35.0, -35.0, 1.2, 1.2, (-0.5, 1.8), 57),
-            frame_box((-14.5, -60.0, 0.28), (-3.0, 3.0), (-1.3, 1.3), (-1.0, 11.5)),
-            frame_box((-28.0, -23.0, 0.7), (-5.2, 5.2), (-2.6, 2.6), (-0.5, 4.0))]
+            frame_box((-16.5, -60.5, 0.32), (-3.5, 3.5), (-1.4, 1.4), (-1.0, 11.0)),
+            frame_box((-33.0, -24.0, 0.9), (-5.2, 5.2), (-2.6, 2.6), (-0.5, 4.0))]
     return out
 
 
 PREPARED['world_scorpion_nests_01'] = {
-    # Spalone Pustkowia, Gniazda Skorpionów (ashen_dunes, 55-63): a flat sandy bowl in a ring of wind-cut sandstone and
-    # basalt fins (37-63) riddled with burrows, a giant's dry shed shell half in the ash (one walks between its raised
-    # claws and into the hollow back), glowing egg clusters, a half-buried wagon by the way in. The origin is the bowl's
-    # middle at the sand, the way in from the front. Old clean bones and empty shell only.
-    'art': 'gniazda-skorpionow/v01.glb', 'source': 'swiat.gniazda-skorpionow v01', 'prefix': 'skorp',
+    # Spalone Pustkowia, Gniazda Skorpionów (ashen_dunes, 55-63): a bowl of soft sand in a ring of layered, wind-worn clay
+    # towers (17-57) with clustered burrows, a giant's dry shed shell crouched over the plaza (one walks between its open
+    # claws up to the face), egg clutches, the Elite's circle fenced with moulted plates, a half-buried wagon by the way
+    # in. The origin is the bowl's middle at the sand, the way in from the front. Old clean bones and empty shell only.
+    'art': 'gniazda-skorpionow/v02.glb', 'source': 'swiat.gniazda-skorpionow v02', 'prefix': 'skorp',
     'drop': ['world_scorpion_nests_01__ref'],
     'mats': dict(PREPARED_MATS, jajo='Glass', jajo2='Glass', jajo_rdzen='Neon', ogien='Neon', zar='Neon', nici='Fabric',
-                 glaz='Slate', glaz2='Slate', glif='Slate', turkus='SmoothPlastic', piasek3='Sand', slad='Sand',
-                 popiol='Sand', popiol3='Sand', piask='Sandstone', piask2='Sandstone', piask3='Sandstone',
-                 piask4='Sandstone', warga='Sandstone', warga2='Basalt', pancerz3='SmoothPlastic', staw='SmoothPlastic',
+                 skorupa='Limestone', skorupa2='Limestone', skor='SmoothPlastic', skor2='SmoothPlastic',
+                 glaz='Slate', glaz2='Slate', glaz3='Slate', piasek3='Sand', slad='Sand',
+                 popiol='Sand', popiol2='Sand', piask='Sandstone', piask2='Sandstone', piask3='Sandstone',
+                 piask4='Sandstone', pancerz3='SmoothPlastic', staw='SmoothPlastic',
                  wnetrze='SmoothPlastic', zadlo='SmoothPlastic'),
     'transparent': {'skorp_jajo': 0.5, 'skorp_jajo2': 0.5},
     'shadowless': ['skorp_jajo', 'skorp_jajo2', 'skorp_jajo_rdzen', 'skorp_zar', 'skorp_ogien', 'skorp_slad', 'skorp_nici'],
     'lights': [light(p, 18, 0.8, '#FF9440', lamp=False) for p in [
-        (25.0, 19.0, 8.0), (33.0, -5.0, 7.0), (-38.0, -8.0, 8.0), (-20.0, -28.0, 6.0), (9.0, 38.0, 8.0), (41.0, -29.0, 7.0),
-        (-38.0, 35.0, 8.0)]] + [light((-7.0, 29.0, 7.0), 22, 1.2, '#FF9440', lamp=False),
-                                light((15.6, -52.0, 2.6), 16, 1.2, '#FFA857', lamp=False)] + [
-        light(p, 10, 0.8, '#FF6B29', lamp=False) for p in [(-49.0, -13.0, 1.6), (-33.5, 41.0, 1.6), (53.0, 32.0, 1.6)]],
+        (-16.0, 6.5, 6.0), (31.8, 22.8, 6.0), (-39.9, -13.3, 6.0), (-23.3, -47.5, 6.0), (39.9, -26.6, 6.0), (-34.2, 36.1, 6.0)]] + [
+        light((-5.6, 14.4, 8.5), 16, 0.7, '#FF7A33', lamp=False), light((15.6, -52.0, 2.6), 16, 1.2, '#FFA857', lamp=False)] + [
+        light(p, 10, 0.8, '#FF6B29', lamp=False) for p in [(-37.0, -14.8, 1.8), (-37.0, 38.6, 1.8), (45.7, -36.0, 1.8), (-23.0, -54.3, 1.8), (28.5, 3.2, 1.8)]],
     'collide_fn': skorp_collision,
 }
 # (end gniazda-skorpionow)
