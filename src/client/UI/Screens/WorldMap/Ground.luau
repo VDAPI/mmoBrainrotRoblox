@@ -185,7 +185,7 @@ end
 
 -- The painted picture ------------------------------------------------------------------------------------------------
 
-type Piece = { tile: WorldPicture.Tile, image: ImageLabel, shown: boolean, loading: RBXScriptConnection? }
+type Piece = { tile: WorldPicture.Tile, image: ImageLabel, shown: boolean }
 
 local function picture(
 	parent: Instance,
@@ -229,7 +229,7 @@ local function painted(parent: Frame, onFail: () -> ()): Api
 	local function piece(tile: WorldPicture.Tile, name: string, zIndex: number): Piece
 		local image = picture(parent, name, tile.x, tile.z, tile.w, tile.h, zIndex)
 		image.Visible = false
-		return { tile = tile, image = image, shown = false, loading = nil }
+		return { tile = tile, image = image, shown = false }
 	end
 	for i, tile in WorldPicture.tiles do
 		pieces[i] = piece(tile, `Tile{i}`, 2)
@@ -240,10 +240,6 @@ local function painted(parent: Frame, onFail: () -> ()): Api
 			return
 		end
 		p.shown = on
-		if p.loading then
-			p.loading:Disconnect()
-			p.loading = nil
-		end
 		local image = p.image
 		image.Visible = on
 		if not on then
@@ -252,20 +248,16 @@ local function painted(parent: Frame, onFail: () -> ()): Api
 		end
 		image.ImageTransparency = 1
 		image.Image = p.tile.id
-		local function fadeIn()
-			TweenService:Create(image, FADE, { ImageTransparency = 0 }):Play()
-		end
-		if image.IsLoaded then
-			fadeIn()
-		else
-			p.loading = image:GetPropertyChangedSignal("IsLoaded"):Connect(function()
-				if image.IsLoaded and p.loading then
-					p.loading:Disconnect()
-					p.loading = nil
-					fadeIn()
-				end
+		-- asked for by name: Roblox never fetches the picture of an image that is wholly transparent (seen in Studio
+		-- 2026-12-26), nor does IsLoaded signal its change
+		task.spawn(function()
+			pcall(function()
+				ContentProvider:PreloadAsync({ image })
 			end)
-		end
+			if p.shown and image.Parent then
+				TweenService:Create(image, FADE, { ImageTransparency = 0 }):Play()
+			end
+		end)
 	end
 	return {
 		update = function(view: View)

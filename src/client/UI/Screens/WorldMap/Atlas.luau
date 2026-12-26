@@ -141,7 +141,8 @@ function Atlas.list(ctx: Context): ({ Mark }, { [string]: number })
 			return
 		end
 		local category = mark.category
-		if category and mark.kind ~= "city" then
+		-- the city and its buildings are the map's own ground, as a village: the filter of the services hides the people
+		if category and mark.kind ~= "city" and mark.kind ~= "building" then
 			counts[category] = (counts[category] or 0) + 1
 			if ctx.hidden[category] and not isGoal then
 				return

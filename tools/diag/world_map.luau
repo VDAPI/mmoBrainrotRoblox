@@ -6,8 +6,9 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local PHONE = false
 local HOLD = 6
--- name, world x, world z, zoom step (1 far - 4 near)
+-- name, world x, world z, zoom step (0 the whole world, 1 far - 4 near)
 local VIEWS: { { any } } = {
+	{ "world", 650, -770, 0 },
 	{ "far", 650, -770, 1 },
 	{ "city", 0, 0, 2 },
 	{ "city near", 0, 0, 4 },

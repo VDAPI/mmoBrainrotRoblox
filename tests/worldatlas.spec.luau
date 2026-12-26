@@ -122,6 +122,33 @@ T.describe("WorldAtlas", function()
 		end
 	end)
 
+	T.it("puts no name under the window's panels, and still names the land", function()
+		local panels = { { x0 = 634, y0 = 6, x1 = 720, y1 = 124 }, { x0 = 6, y0 = 6, x1 = 156, y1 = 44 } }
+		for _, scale in { 0.2, 0.3, 0.55 } do
+			for _, region in WorldMapView.regions() do
+				local view = { scale = scale, x = region.cx, z = region.cz, w = 726, h = 348, panels = panels }
+				local under, named = 0, false
+				for _, entry in WorldAtlas.layout(WorldAtlas.marks(), view, name) do
+					local label = entry.label
+					named = named or label ~= nil and (entry.mark.kind == "land" or entry.mark.kind == "city")
+					for _, p in (if label then panels else {}) :: { any } do
+						local l = label :: WorldAtlas.Label
+						if
+							l.x - l.w / 2 < p.x1
+							and l.x + l.w / 2 > p.x0
+							and l.y - l.h / 2 < p.y1
+							and l.y + l.h / 2 > p.y0
+						then
+							under += 1
+						end
+					end
+				end
+				T.expect(under).toBe(0)
+				T.expect(named or region.id == "city").toBe(true)
+			end
+		end
+	end)
+
 	T.it("lets the search show only places already found", function()
 		local area = Areas.byMap.meadows.areas[1]
 		local x, z = (area.rect[1] + area.rect[3]) / 2, (area.rect[2] + area.rect[4]) / 2

@@ -97,6 +97,7 @@ local MENU_SHORT = 160 -- its height without the picker
 local SIDE = 40 -- phone: the small zoom / mark buttons on the right
 local WORLD = WorldMapView.WORLD
 local ROW = 44 -- S3, PC: the row of region buttons over the map
+local PANELS = { Levels = true, TopIcons = true, SideButtons = true, Bands = true, Filters = true, Card = true } -- over the view
 local GUIDE_COLOR = Theme.tint(UiPalette.map.guide)
 local SEA = Theme.tint(UiPalette.map.sea)
 local JUMPS = { "city", "meadows", "duskwood", "ashen", "frostpeak", "coast" } -- S3: the region buttons
@@ -406,6 +407,21 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		return out
 	end
 
+	-- The window's own buttons and panels over the view (in it, or beside it in the window): no name goes under them.
+	local function panelBoxes(): { WorldAtlas.Box }
+		local out: { WorldAtlas.Box } = {}
+		local s = math.max(0.1, Fusion.peek(Scale.Value))
+		for _, parent in { view, view.Parent } :: { any } do
+			for _, part in parent:GetChildren() do
+				if part:IsA("GuiObject") and part ~= view and PANELS[part.Name] and part.Visible then
+					local at, size = (part.AbsolutePosition - view.AbsolutePosition) / s, part.AbsoluteSize / s
+					table.insert(out, { x0 = at.X, y0 = at.Y, x1 = at.X + size.X, y1 = at.Y + size.Y })
+				end
+			end
+		end
+		return out
+	end
+
 	-- Lays out what the shown canvas has at this zoom.
 	local function applyLayout()
 		layoutDue = false
@@ -432,6 +448,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			w = size.X,
 			h = size.Y,
 			level = ctx.level,
+			panels = panelBoxes(),
 			width = function(text: string, textSize: number): number
 				return TextMeasure.width(Fusion.peek :: any, text, Theme.Fonts.Display, textSize)
 			end,
@@ -1258,7 +1275,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				then zoom
 				elseif world then STEPS[math.clamp(step, 1, #STEPS)]
 				else Canvas.step(step)
-			jumpView(at, want)
+			jumpView(at, if step == 0 then 0 else want) -- 0: the whole world
 		elseif not focus.x then
 			jumpTo(map)
 		end
@@ -1266,8 +1283,18 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			selectCard(focus.card.kind, focus.card.id, (focus.card :: any).extra)
 		end
 	end
-	scope:Observer(NavTarget.MapFocus):onBind(function()
-		applyFocus(Fusion.peek(NavTarget.MapFocus))
+	applyFocus(Fusion.peek(NavTarget.MapFocus))
+	-- deferred: it clears the request, which inside the observer would run the observer again (Fusion's infinite loop)
+	local open = true
+	table.insert(scope, function()
+		open = false
+	end)
+	scope:Observer(NavTarget.MapFocus):onChange(function()
+		task.defer(function()
+			if open then
+				applyFocus(Fusion.peek(NavTarget.MapFocus))
+			end
+		end)
 	end)
 
 	-- Search results: switch the map, zoom to the thing, open its card.

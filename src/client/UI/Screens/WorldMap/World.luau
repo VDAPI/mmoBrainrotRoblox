@@ -2,12 +2,11 @@
 -- The one world's canvas (owner 2026-12-25: "mapa to takie powklejane lokacje"; "przy max oddaleniu nie widac all npc
 -- itp tylko jedna ikonke z oznaczeniem np MIASTO, po przyblizeniu widac co raz wiecej"): one canvas in world studs (a
 -- pixel a stud at zoom 1, so its zoom is the screen's pixels per stud) for every closeness. From the bottom: the
--- ground (WorldMap/Ground), the hunting grounds made for the character as a tint, the route to the goal, the marks
+-- ground (WorldMap/Ground), the tint of the picked hunting ground, the route to the goal, the marks
 -- (WorldMap/Marks). Built once and kept between openings; the window lays the marks out (Logic/WorldAtlas).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local Atlas = require(script.Parent.Atlas)
 local Canvas = require(script.Parent.Canvas)
 local Ground = require(script.Parent.Ground)
@@ -46,49 +45,39 @@ local function layer(parent: Instance, name: string, z: number): Frame
 	return f
 end
 
--- One tint a hunting ground, all made with the canvas.
+-- The hunting ground picked on the map or in its card: its ground tinted in the colour of its levels, a brass edge.
+-- (Studio 2026-12-26: a tint on every ground made for the character's level read as the edge of a picture's tile; their
+-- marks carry a star.)
 local function tints(
 	parent: Frame
 ): (marks: { WorldAtlas.Mark }, level: number, highlight: string?, closeness: number) -> ()
 	local b = WorldMapView.bounds()
-	local frames: { [string]: { frame: Frame, stroke: UIStroke } } = {}
-	for _, mark in WorldAtlas.marks() do
-		local r = mark.rect
-		if mark.kind == "area" and r then
-			local f = Instance.new("Frame")
-			f.Name = mark.id
-			f.Position = UDim2.fromOffset(r[1] - b.x0, r[2] - b.z0)
-			f.Size = UDim2.fromOffset(r[3] - r[1], r[4] - r[2])
-			f.BackgroundTransparency = TINT
-			f.BorderSizePixel = 0
-			f.Visible = false
-			local corner = Instance.new("UICorner")
-			corner.CornerRadius = UDim.new(0.22, 0)
-			corner.Parent = f
-			local stroke = Instance.new("UIStroke")
-			stroke.Parent = f
-			f.Parent = parent
-			frames[mark.id] = { frame = f, stroke = stroke }
-		end
-	end
+	local ground = Instance.new("Frame")
+	ground.Name = "Picked"
+	ground.BackgroundTransparency = TINT
+	ground.BorderSizePixel = 0
+	ground.Visible = false
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.22, 0)
+	corner.Parent = ground
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Theme.Brass.Bright
+	stroke.Thickness = 3
+	stroke.Transparency = 0.1
+	stroke.Parent = ground
+	ground.Parent = parent
 	return function(marks, level, highlight, closeness)
-		for _, entry in frames do
-			entry.frame.Visible = false
-		end
-		if closeness < 2 then
+		ground.Visible = false
+		if closeness < 2 or not highlight then
 			return
 		end
 		for _, mark in marks do
-			local entry = if mark.kind == "area" then frames[mark.id] else nil
-			local lv = mark.lv
-			if entry and lv then
-				local lit = mark.id == highlight
-				local color = Atlas.bandColor(lv, level)
-				entry.frame.Visible = lit or AreaAdvice.fits(lv, level)
-				entry.frame.BackgroundColor3 = color
-				entry.stroke.Color = if lit then Theme.Brass.Bright else color
-				entry.stroke.Thickness = if lit then 3 else 1.5
-				entry.stroke.Transparency = if lit then 0.1 else 0.65
+			local r, lv = mark.rect, mark.lv
+			if mark.kind == "area" and mark.id == highlight and r and lv then
+				ground.Position = UDim2.fromOffset(r[1] - b.x0, r[2] - b.z0)
+				ground.Size = UDim2.fromOffset(r[3] - r[1], r[4] - r[2])
+				ground.BackgroundColor3 = Atlas.bandColor(lv, level)
+				ground.Visible = true
 			end
 		end
 	end

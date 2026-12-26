@@ -420,6 +420,7 @@ export type View = {
 	h: number,
 	width: ((text: string, size: number) -> number)?, -- width of a line of text
 	level: number?, -- the character's: hunting grounds made for it come first
+	panels: { Box }?, -- the window's buttons and panels over the view: no name under them
 }
 -- centre, screen pixels
 export type Label = {
@@ -440,7 +441,7 @@ export type Shown = {
 	more: { Mark }?, -- marks folded into this one (a badge with their number)
 }
 
-type Box = { x0: number, y0: number, x1: number, y1: number }
+export type Box = { x0: number, y0: number, x1: number, y1: number }
 
 local function free(boxes: { Box }, box: Box, from: number?): boolean
 	for i = from or 1, #boxes do
@@ -481,6 +482,31 @@ local TITLES: { [string]: { { number } } } = table.freeze({
 }) :: any
 
 local CITY_WALLS = 1000 -- studs: the square a name keeps out of (its walls' ring is 1120 across, with free corners)
+
+-- The ground the painted places stand on (the world's Blender models), world studs: a land's name keeps off them where
+-- it has room elsewhere.
+local drawn: { Box }? = nil
+local function drawings(): { Box }
+	local known = drawn
+	if known then
+		return known
+	end
+	local out: { Box } = {}
+	for _, entry in WorldModels.active() do
+		local box: Box = { x0 = math.huge, y0 = math.huge, x1 = -math.huge, y1 = -math.huge }
+		for _, part in WorldModels.footprint(entry.geo, entry.place) do
+			for _, p in part.pts do
+				box.x0, box.y0 = math.min(box.x0, p[1]), math.min(box.y0, p[2])
+				box.x1, box.y1 = math.max(box.x1, p[1]), math.max(box.y1, p[2])
+			end
+		end
+		if box.x0 < box.x1 then
+			table.insert(out, box)
+		end
+	end
+	drawn = out
+	return out
+end
 
 -- Spots of a land's name inside its ground, the middle first (shares of its half sides).
 local GROUND_SPOTS = table.freeze({
@@ -566,7 +592,21 @@ function WorldAtlas.layout(
 	end
 	local function inside(box: Box): boolean
 		local m = WorldAtlas.EDGE
-		return box.x0 >= m and box.y0 >= m and box.x1 <= view.w - m and box.y1 <= view.h - m
+		return box.x0 >= m
+			and box.y0 >= m
+			and box.x1 <= view.w - m
+			and box.y1 <= view.h - m
+			and free(view.panels or {}, box)
+	end
+	local art: { Box } = {} -- the painted places in the view, on screen
+	if tier > 1 then
+		for _, place in drawings() do
+			local ax, ay = screen(place.x0, place.y0)
+			local bx, by = screen(place.x1, place.y1)
+			if bx > 0 and by > 0 and ax < view.w and ay < view.h then
+				table.insert(art, { x0 = ax, y0 = ay, x1 = bx, y1 = by })
+			end
+		end
 	end
 	-- no land's name lies over the city: under MIASTO it would read as the city's own second line
 	local cx, cy = screen(0, 0)
@@ -631,15 +671,22 @@ function WorldAtlas.layout(
 					})
 				end
 			end
+			local best: { number }? = nil
 			for _, spot in spots do
 				local box = boxAt(spot[1], spot[2], w, h)
 				if inside(box) and free(boxes, box) and free({ city }, box) then
-					label.x, label.y = spot[1], spot[2]
-					table.insert(boxes, box)
-					table.insert(out, { mark = mark, x = x, y = y, label = label })
-					names += 1
-					break
+					best = best or spot
+					if free(art, box) then
+						best = spot
+						break
+					end
 				end
+			end
+			if best then
+				label.x, label.y = best[1], best[2]
+				table.insert(boxes, boxAt(best[1], best[2], w, h))
+				table.insert(out, { mark = mark, x = x, y = y, label = label })
+				names += 1
 			end
 			continue
 		end
