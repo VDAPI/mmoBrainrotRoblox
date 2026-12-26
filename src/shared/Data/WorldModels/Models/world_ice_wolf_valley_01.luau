@@ -6,8 +6,8 @@
 return {
 	model = "world_ice_wolf_valley_01",
 	box = { min = { -65.37, -65.31, -2.58 }, max = { 70.87, 74.44, 61.25 } },
-	tris = 26359,
-	meshMax = 5338,
+	tris = 28793,
+	meshMax = 5298,
 	colors = {
 		["wilki_deski"] = "#8A6644",
 		["wilki_drewno"] = "#6B4A30",

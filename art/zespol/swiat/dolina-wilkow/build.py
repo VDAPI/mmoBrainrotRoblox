@@ -274,9 +274,16 @@ BONES = []        # where bones lie on the ground: no print under them
 def bone(a, b_, r, m='kosc'):
     a, b_ = Vector(a), Vector(b_)
     BONES.extend((XF @ a.lerp(b_, k)).to_2d() for k in (0, 0.5, 1))
-    limb(m, a, b_, r * 0.8, r * 0.7, 4)
-    for p in (a, b_):
-        rock(m, p, (r * 1.6, r * 1.5, r * 1.4), int(abs(p.x * 13 + p.y * 7)) + 3, 7)
+    d = (b_ - a).normalized()
+    side = d.cross(Vector((0, 0, 1))).normalized()
+    up = side.cross(d)
+    # the shaft widens into its ends; on each two solid knuckles that overlap it and one another
+    tube(m, [a, a + d * r * 2.2, b_ - d * r * 2.0, b_], [r * 1.05, r * 0.72, r * 0.66, r * 0.95], 5)
+    for p, e, k in ((a, -1, 1.0), (b_, 1, 0.9)):
+        for o in (-1, 1):
+            q = p + d * e * r * 0.35 + side * o * r * 0.72
+            hull(m, [q + (d * u + side * v + up * w) * r * k for u, v, w in ((-1.15, 0, 0), (1.0, 0.15 * o, 0), (0, -1, 0), (0, 1, 0), (0.1, 0, -1), (0.1, 0, 1),
+                                                                             (0.7, 0.65, 0.6), (0.7, -0.65, 0.6), (0.7, 0.65, -0.6), (0.7, -0.65, -0.6))])
 
 
 def tube(m, pts, radii, n=4, flat=1.0):
@@ -304,6 +311,7 @@ def tube(m, pts, radii, n=4, flat=1.0):
 def skull(c, s, yaw, horns=True, roll=0.0):
     """An old, clean skull of a mountain ram: a domed brain case, brow ridges, a tapering muzzle with its nose hollow."""
     with place(c, rz=yaw, ry=roll):
+        BONES.extend((XF @ Vector((0, y * s, 0))).to_2d() for y in (0.6, 0.0, -0.7, -1.4))
         hull('kosc', [(x * s, y * s, z * s) for x, y, z in ((-0.42, 0.55, 0.1), (0.42, 0.55, 0.1), (-0.5, -0.3, 0.12), (0.5, -0.3, 0.12), (-0.6, -0.22, 0.72), (0.6, -0.22, 0.72),
                                                             (-0.45, 0.5, 0.75), (0.45, 0.5, 0.75), (-0.28, 0.05, 1.05), (0.28, 0.05, 1.05), (0, 0.72, 0.5))])
         hull('kosc', [(x * s, y * s, z * s) for x, y, z in ((-0.4, -0.2, 0.1), (0.4, -0.2, 0.1), (-0.36, -0.2, 0.84), (0.36, -0.2, 0.84), (-0.2, -1.5, 0.05), (0.2, -1.5, 0.05),
@@ -312,7 +320,8 @@ def skull(c, s, yaw, horns=True, roll=0.0):
         for sx in (-1, 1):
             hull('oczodol', [(sx * x * s, y * s, z * s) for x, y, z in ((0.36, -0.46, 0.44), (0.4, -0.5, 0.66), (0.57, -0.3, 0.7), (0.58, -0.28, 0.42), (0.3, -0.2, 0.55))])
             if horns:
-                H = ((0.3, 0.12, 0.9), (0.62, 0.42, 1.28), (1.02, 0.72, 1.2), (1.3, 0.8, 0.8), (1.36, 0.55, 0.4), (1.28, 0.15, 0.25), (1.18, -0.15, 0.42))
+                H = ((0.3, 0.12, 0.9), (0.62, 0.42, 1.28), (1.02, 0.72, 1.2), (1.3, 0.8, 0.8), (1.36, 0.55, 0.52), (1.28, 0.17, 0.46), (1.18, -0.12, 0.66))
+                BONES.extend((XF @ Vector((sx * u * s, v * s, w * s))).to_2d() for u, v, w in H)      # (the horns reach the snow far out)
                 tube('rog', [(sx * u * s, v * s, w * s) for u, v, w in H], [q * s for q in (0.27, 0.26, 0.23, 0.2, 0.16, 0.11, 0.04)], 5)
 
 
@@ -871,12 +880,16 @@ def dish(floor, c, rim, low, zf, zr, yaw=0.0):
         poly('snieg' if lit > 0.25 else 'udeptany', [(*a, -0.05), (*b, -0.05), (*q, zr), (*p, zr)])
 
 
+PRINTS = []       # every print's middle and half its length
+
+
 def paw(x, y, yaw, s=0.6, kind=0, seed=0):
     """A wolf's paw print about 2 * s long, pressed into the snow: the heel pad and four toes drawn out to their claws, the
     two middle ones ahead. kind 0: clear; 1: half filled by the wind (two or three toes, a shallow heel); 2: a slip, the
     heel drawn out behind and the toes spread."""
     rr = random.Random(seed)
     j = lambda k: rr.uniform(-k, k)
+    PRINTS.append((Vector((x, y)), s))
     with place((x, y, 0), rz=yaw):
         back = 0.55 if kind == 2 else 0.0
         w = 0.62 * (1 + j(0.08))
@@ -917,24 +930,43 @@ def gouges(src, eye, to, n=4, L=3.0, gap=0.5, w=0.15):
         p, nn, _, _ = tree.ray_cast(eye + side * u + up * v, d, 60)
         if p is None:
             return None
-        return p - d * 0.05 + (nn if nn.dot(d) < 0 else -nn) * 0.03
+        return p + (nn if nn.dot(d) < 0 else -nn) * 0.035          # (0.05 in the world: a cut, not a bar on the rock)
     for k in range(n):
         u0 = (k - (n - 1) / 2) * gap
         ln = L * (0.75, 1.0, 0.92, 0.66)[k % 4]
         rows = []
-        for i in range(9):
-            t = i / 8
-            ww = w * math.sin(math.pi * (0.08 + 0.87 * t)) * 1.1
+        for i in range(19):
+            t = i / 18
+            ww = w * math.sin(math.pi * (0.03 + 0.94 * t)) * 1.1
             u, v = u0 + 0.5 * (t - 0.5) * ln + 0.12 * math.sin(2.6 * t), (0.5 - t) * ln
-            rows.append([on(u + o, v) for o in (-ww, ww, ww + 0.09)])
+            rows.append([on(u + o, v) for o in (-ww, 0, ww, ww + 0.035)])
+        runs = [[]]                                  # (only its longest whole piece: no crumb past the rock's edge)
         for a, b in zip(rows, rows[1:]):
-            if any(p is None for p in a + b) or max((a[i] - b[i]).length for i in range(3)) > 1.4:
-                continue
-            for m, i in (('rysa', 0), ('rysa2', 1)):
+            if any(p is None for p in a + b) or max((a[i] - b[i]).length for i in range(4)) > 0.4:
+                runs.append([])
+            else:
+                runs[-1].append((a, b))
+        run = max(runs, key=len)
+        for _ in range(3):                           # an edge of the rock between the points: lift the piece just clear of it
+            for a, b in run:
+                for i in range(3):
+                    low = 0.0
+                    for e in range(5):
+                        for f in range(5):
+                            q = a[i].lerp(b[i], e / 4).lerp(a[i + 1].lerp(b[i + 1], e / 4), f / 4)
+                            hit = tree.ray_cast(q - d * 2, d, 4)[0]
+                            if hit:
+                                low = max(low, (q - hit).dot(d) + 0.03)
+                    for v in (a[i], b[i], a[i + 1], b[i + 1]) if low > 0 else ():
+                        v -= d * low
+        for a, b in run:
+            for m, i in (('rysa', 0), ('rysa', 1), ('rysa2', 2)):
                 q = [a[i], b[i], b[i + 1], a[i + 1]]
                 if (q[1] - q[0]).cross(q[2] - q[0]).dot(d) > 0:
                     q.reverse()
-                poly(m, q)
+                for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
+                    if (t[1] - t[0]).cross(t[2] - t[0]).length > 1e-6:
+                        poly(m, t)
 
 
 def spline(pts, closed=False, step=0.5):
@@ -965,7 +997,7 @@ def tracks():
         if math.hypot((q.x + 33) / 4.6, (q.y + 36.5) / 3.2) < 1 or any((q - o).length < 1.9 for o in BONES):   # (the drift, a bone)
             continue
         paw(q.x, q.y, a + math.pi / 2 + rr.uniform(-0.12, 0.12), 1.02, (0, 0, 2, 0, 1)[k % 5], 900 + k)
-    for x, y, yaw in ((-24.5, -33.5, 0.5), (-20.5, -27.0, -0.5)):
+    for x, y, yaw in ((-23.9, -35.1, 0.5), (-20.5, -27.0, -0.5)):
         with place((x, y, 0), rz=yaw):
             for k in range(4):
                 groove((0.3 * abs(k - 1.4), k * 0.55), 0.05 * (k - 1.5), (2.6, 3.4, 3.1, 2.2)[k], 0.15)
@@ -991,6 +1023,10 @@ def tracks():
     walk([(-45, -18.0), (-40.5, -18.6), (-36.6, -23), (-35.0, -28.5), (-27.5, -33.4), (-15, -36.5), (0, -32.5), (17, -25), (34, -17)], 0.56)  # the far den to the east den
     walk([(20.5, 22), (19.5, 6), (14.5, -10), (9, -20), (6.5, -36), (2.2, -50), (2.0, -59)])  # the split, out by the gate
     walk([(-41, -52), (-36, -44), (-29.5, -39.5), (-24.5, -28), (-19.5, -21)], 0.66)     # the leopard's rock to the near den
+
+    hit = [(round(p.x, 1), round(p.y, 1)) for p, s in PRINTS for o in BONES if (p - o).length < s + 0.35]
+    assert not hit, ('prints under bones, skulls or horns', hit)
+    print('PRINTS', len(PRINTS), 'clear of', len(BONES), 'bone points')
 
     # the snow churned up before the three holes
     scuff(-17.6, -19.6, -0.10, 4.2, 911, False, 6)

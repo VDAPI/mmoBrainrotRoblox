@@ -9,7 +9,9 @@
 - **Miejsce Elity**: wydeptany krąg, wokół niego odciski półtora raza większe, rysy pazurów w śniegu i na skałach po obu stronach
   (`rysa` #262B36, `rysa2` #98A0AE, w grupie `kosci`, bez kolizji), rozrzucone kości. Koło bez zmian: 20,1 (dane: 18,6).
 - Rozgrzebany śnieg z grudami przed trzema jamami.
-- 26 359 trójkątów, 34 siatki; kolizje, miejsca i światła bez zmian.
+- **Druga runda krytyki:** żaden odcisk nie leży pod czaszką ani rogami (`BONES` zna teraz rogi, a skrypt sprawdza każdy odcisk na końcu), koniec rogu nie
+  wchodzi w śnieg, rysy na skałach wystają 0,05 i mają cienki jasny brzeg, luźne kości mają pełne kłykcie zachodzące na trzon.
+- 28 793 trójkąty, 34 siatki; kolizje, miejsca i światła bez zmian.
 
 ## v02 (2026-12-26): tropy i udeptany śnieg
 - **Tropy**: odcisk 1,85 st. w świecie (było ok. 3,5), krok 4,3 st.; cztery czytelne szlaki (bliska jama → brama, daleka jama →
