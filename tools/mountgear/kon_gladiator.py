@@ -6,7 +6,7 @@ behind the capes while the horse stands and under them in the gallop.)
 Small things: a dented brass chamfron under a red horsehair crest, victory notches cut into the breast strap between its medals, bound
 legs, the wooden sword of a freed gladiator, an oil flask, a gladiator's helmet tooled in the flaps, patches, sand in every lower edge.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_gladiator.py --variant v2 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_gladiator.py --variant v3 --out DIR [--only sheet,close,...] [--fast]
 
 The haunch surface (`haunch`, `on`, `hind_bind`) is that of kon_kosc.py (the ivory set), whose net hung on it."""
 
@@ -28,7 +28,7 @@ RUST, RUST_L, RUST_D = "#7A2E1E", "#9A4A30", "#421810"
 BRASS, BRASS_L, BRASS_D = "#9E7C44", "#DBBE82", "#4C381E"
 SAND, HAIR = "#B79C6C", "#8C2A1C"
 COAT, HORSE = (0x5A, 0x3E, 0x24), (0x6B, 0x4A, 0x2B)  # Data/Cosmetics mountskin_gladiator base; Data/Mounts mount_horse base
-VARIANT = "v2"
+VARIANT = "v3"
 
 for _s, _p in (("brass", (0.50, 0.62, 0.0, 0.0)), ("shield", (0.66, 0.0, 0.0, 0.0)), ("hair", (0.70, 0.0, 0.0, 0.0))):
     if _s not in K.SLOTS:
@@ -198,6 +198,33 @@ def lay_shield(cv):
     cv.img = L.mix(cv.img, "#F2D48C", ring * np.exp(-((q - 0.90) / 0.035) ** 2) * np.clip(0.55 + 0.5 * m, 0, 1))
     cv.hgt = cv.hgt + 1.2 * ring
     cv.img = L.mix(cv.img, SAND, np.clip(-y - 0.35, 0, 1) * np.clip(0.35 + 0.8 * m, 0, 1) * 0.55 * (1 - 0.6 * ring))
+
+
+def lay_spear(cv):
+    """A javelin's head (V 0 = its point): dark forged iron, a filed rib down the middle, a whetted edge with nicks in it."""
+    n, m = noise(cv, 0.09, 41), noise(cv, 0.018, 42)
+    x = np.abs(np.modf(cv.U * 2)[0] - 0.5) * 2  # 0 on the rib of either face, 1 on the edge
+    cv.mul(0.88 + 0.26 * n + 0.10 * m)
+    cv.img = L.mix(cv.img, "#4A3022", np.clip(n - 0.30, 0, 0.5) * 0.7)
+    cv.mul(1 - 0.55 * np.exp(-((x - 0.20) / 0.07) ** 2))
+    cv.img = L.mix(cv.img, "#9BA2A3", np.exp(-(x / 0.09) ** 2) * np.clip(0.75 + 0.4 * m, 0, 1))
+    e = smooth(0.80, 0.86, x)
+    cv.mul(1 - 0.35 * np.exp(-((x - 0.77) / 0.05) ** 2))
+    cv.img = L.mix(cv.img, "#AEB4B3", e * np.clip(0.70 + 0.40 * m, 0, 1))
+    r = np.random.default_rng(8)
+    k = np.zeros_like(x)
+    for _ in range(6):
+        v, d, w = r.uniform(0.12, 0.70), r.uniform(0.14, 0.30), r.uniform(0.008, 0.016)
+        k = np.maximum(k, (smooth(1 - d, 1.0, x) > np.abs(cv.V - v) / w) * ((cv.U > 0.5) == (r.uniform() > 0.5)))
+    cv.img = L.mix(cv.img, "#1E1A17", k * 0.9)
+    cv.hgt = cv.hgt + 1.2 * np.exp(-(x / 0.12) ** 2) - 0.8 * k - 0.3 * e
+
+
+def lay_tipwear(cv):
+    """The point and the rim of a tip rubbed bright by the one under it."""
+    n = noise(cv, 0.05, 23)
+    cv.img = L.mix(cv.img, BRASS_L, np.exp(-cv.V / 0.22) * np.clip(0.45 + 0.7 * n, 0, 0.85))
+    cv.mul(1 - 0.30 * smooth(0.80, 1.0, cv.V))
 
 
 def lay_medal(kind):
@@ -413,10 +440,10 @@ def styles():
     st["stirrup"] = steel(20, dents=2, wear=12, col="#54504A")
     for i in range(3):
         st["strip%d" % i] = cloth((HIDE_L, "#4B3520", "#6A4B2A")[i], [lay_strip(10 + i * 7, dust=0.45)], **plain)
-    st["stripup"] = cloth("#523920", [lay_strip(40)], **plain)
+    st["stripup"] = cloth("#644628", [lay_strip(40)], **plain)
     st["stripsm"] = cloth("#533A21", [lay_strip(50, dust=0.8)], **plain)
     st["tip"] = brass(6, dents=1, scratches=3)
-    st["tipd"] = cloth("#7E6238", [lay_brass(9, dents=1, scratches=3, dirt=0.95)], **plain)
+    st["tipd"] = cloth("#987643", [lay_brass(9, dents=1, scratches=4, dirt=0.80), lay_tipwear], **plain)
     st["under"] = cloth(RUST, [lay_wool(0.75, 2)], weave=0.12, weave_period=0.034, fold_amount=0.0)
     st["rug"] = cloth("#6E2C1D", [lay_wool(0.0, 4), lay_bands, lay_patch(at=((0.80, 0.56, 0.10, "#54402A"), (0.60, 0.70, 0.07, "#8E4E32"))), lay_rughem,
                              lay_road_dust(0.16, col=SAND), ZL.lay_wear(0.12, 0.10)], weave=0.12, weave_period=0.034)
@@ -426,7 +453,8 @@ def styles():
     for i in range(3):
         st["medal%d" % i] = cloth(BRASS, [lay_medal(i)], **plain)
     st["haft"] = cloth("#7E5C38", [lay_haft], **plain)
-    st["head"] = steel(31, dents=1, wear=14, col="#5F6361")
+    st["head"] = cloth("#5A5F60", [lay_spear], **plain)
+    st["hold"] = cloth("#76512E", [lay_strip(60)], **plain)
     st["socket"] = brass(8, dents=0, scratches=3)
     st["tuft"] = cloth(HAIR, [lay_hair()], **plain)
     st["crest"] = cloth("#8E2C1C", [lay_crest], **plain)
@@ -678,10 +706,11 @@ class Gladiator(Merchant):
             up[i] = max([0.0] + [float((np.array(k) - P0[i]) @ N[i]) + 0.095 for k in hit if k])
         from scipy.ndimage import gaussian_filter, maximum_filter
         P0 = P0 + N * np.maximum(up, gaussian_filter(maximum_filter(up, 3), 0.8))[..., None] * (0.25 + 0.75 * smooth(0.25, 0.75, np.abs(ts)))[None, :, None]
+        self.yoke = P0, N
         self.st.plate("yoke", P0, "hide", "yoke", self.b_croup, "Pteryges", N, thick=0.05, sides="tlr", uv="norm", dens=1.2)
 
     # ------------------------------------------------------------------------------------------------ shield and javelins
-    SHIELD = (0.0, 3.27, 2.36), 44, 0.60, 22  # its middle, how far its face looks up (degrees), radius, the javelins' slant
+    SHIELD = (0.0, 3.25, 2.21), 44, 0.60, 22  # its middle, how far its face looks up (degrees), radius, the javelins' slant
 
     def trophy(self):
         st, tail = self.st, self.st.m.vgroup == "tail"
@@ -706,7 +735,7 @@ class Gladiator(Merchant):
             w = np.cross(n, d)
             at = lambda t, d=d, o=o: o + d * t  # noqa: E731
             self.cord([at(t) for t in np.linspace(-1.42, 1.32, 6)], 0.055, b, "Oszczepy", sides=5, style="haft", slot="felt", dens=1.0)
-            self.ringrow("head", [at(t) for t in (1.34, 1.42, 1.50, 1.60, 1.86)], w, n, [0.050, 0.050, 0.150, 0.135, 0.008], [0.045, 0.040, 0.030, 0.028, 0.008], "tread", "head", b,
+            self.ringrow("head", [at(t) for t in (1.34, 1.42, 1.50, 1.60, 1.86)], w, n, [0.050, 0.050, 0.150, 0.135, 0.008], [0.045, 0.040, 0.044, 0.040, 0.008], "tread", "head", b,
                          "Oszczepy", dens=1.6)
             self.ringrow("socket", [at(t) for t in (1.20, 1.30, 1.44)], w, n, [0.080, 0.070, 0.058], [0.080, 0.070, 0.058], "brass", "socket", b, "Oszczepy")
             self.ringrow("butt", [at(t) for t in (-1.38, -1.45, -1.62)], w, n, [0.066, 0.060, 0.006], [0.066, 0.060, 0.006], "brass", "socket", b, "Oszczepy")
@@ -727,6 +756,34 @@ class Gladiator(Merchant):
             rows = [[p - x * 0.05, p + np.cross(q, x) * 0.018, p + x * 0.05, p - np.cross(q, x) * 0.012] for p, q in zip(path, y)]
             g = st.grid(self.nm("crup"), np.array(rows), "hide", "strap", bs, "Tarcza", closed=True, uv="norm", share="crup", dens=1.2)
             g.tube_path, g.turned = dense(path), np.ones(16, bool)
+            # what holds it: a broad pale strap from the nailed border of the croup's hide, over the rim, nailed on its face
+            P0, N = self.yoke
+            t = math.radians(28) * sd
+            o = x * math.sin(t) + v * math.cos(t)
+            i = np.argsort(P0[-1, :, 0])
+            (a0, n0), (a1, n1) = (([np.interp(q, P0[k, i, 0], P0[k, i, j]) for j in range(3)], unit([np.interp(q, P0[k, i, 0], N[k, i, j]) for j in range(3)])) for k, q in ((-3, 0.27 * sd), (-1, 0.28 * sd)))
+            a0, a1 = V(*a0) + n0 * 0.018, V(*a1) + n1 * 0.045
+            path = np.array([a0, a1, c + o * r * 1.07 - n * 0.045, c + o * r * 1.07 + n * 0.040, c + o * r * 0.90 + n * 0.066, c + o * r * 0.74 + n * 0.062])
+            d = [unit(a1 - a0), unit(path[2] - path[0]), unit(n - o * 0.6), unit(n - o * 0.8), -o, -o]
+            wide = [x, x, *[unit(np.cross(o, n)) * np.sign(np.cross(o, n)[0]) + x * 0.6] * 4]
+            up = [n0, n1, o, o, n, n]
+
+            def hs(pos):
+                k = smooth(a1[2] - 0.02, path[2][2] - 0.03, pos[:, 2])[:, None]
+                return self.b_croup(pos) * (1 - k) + b(pos) * k
+            rows = []
+            for i, p in enumerate(path):
+                y, h = unit(wide[i]), 0.068 if i < 5 else 0.050
+                z = np.cross(d[i], y)
+                z = unit(z * np.sign(z @ up[i]))
+                rows.append([p - y * h, p + z * 0.018, p + y * h, p - z * 0.014])
+            g = st.grid(self.nm("hold"), np.array(rows), "hide", "hold", hs, "Tarcza", closed=True, uv="norm", share="hold", dens=1.8, caps=(None, path[-1] - o * 0.02))
+            g.tube_path, g.turned = dense(path), np.ones(24, bool)
+            self.stud(path[0] + n0 * 0.02 + d[0] * 0.05, n0, 0.045, self.b_croup, "Tarcza")
+            self.stud(path[4] + n * 0.02, n, 0.045, b, "Tarcza")
+            y = unit(path[2] - path[1])  # its buckle, halfway
+            q, z = path[1] + (path[2] - path[1]) * 0.45, unit(n1 + o)
+            self.ringrow("buckle", [q - y * 0.045, q + y * 0.045], x, unit(z - y * (z @ y)), [0.095, 0.095], [0.035, 0.035], "brass", "nail", hs, "Tarcza")
         if VARIANT != "v1b":  # the padded roll it rests on
             self.cord([c - n * 0.21 + x * k for k in (-0.34, 0, 0.34)], 0.085, b, "Tarcza", sides=6, style="strap")
 
@@ -794,12 +851,23 @@ class Gladiator(Merchant):
         P0 = P0 + N * (0.032 * np.exp(-(ts / 0.25) ** 2))[None, :, None]
         r = np.random.default_rng(4)
         P0[1:-1, 1:-1] -= N[1:-1, 1:-1] * (r.uniform(0, 1, (6, 7)) ** 4 * 0.030)[..., None]  # dents
-        head = L.BVHTree.FromPolygons([L.Vector(q) for q in st.m.pos.tolist()], L.face_mask(st.m, ~self.ear & ~self.rein).tolist())
-        up = np.zeros(P0.shape[:2])
-        for i in np.ndindex(up.shape):  # the forelock lies under the plate, not through it
-            hit = head.ray_cast(L.Vector((P0[i] + N[i] * 0.5).tolist()), L.Vector((-N[i]).tolist()), 0.5)[0]
-            up[i] = min(0.13, max(0, float((np.array(hit) - P0[i]) @ N[i]) + 0.03)) if hit else 0
+        # (kon_baza counts the ends of the forelock as an ear: the real ears stand behind z -2.64)
+        head = L.BVHTree.FromPolygons([L.Vector(q) for q in st.m.pos.tolist()], L.face_mask(st.m, ~(self.ear & (st.m.pos[:, 2] > -2.64)) & ~self.rein).tolist())
         from scipy.ndimage import gaussian_filter, gaussian_filter1d, maximum_filter
+
+        def over(P0, N, q=np.linspace(0, 1, 6)):
+            """How much a plate has to rise at each point for the forelock to lie under it, strands between the points as well."""
+            up = np.zeros(P0.shape[:2])
+            for i, j in np.ndindex(up.shape[0] - 1, up.shape[1] - 1):
+                for a, c in ((a, c) for a in q for c in q):
+                    f = lambda A: (A[i, j] * (1 - c) + A[i, j + 1] * c) * (1 - a) + (A[i + 1, j] * (1 - c) + A[i + 1, j + 1] * c) * a  # noqa: E731
+                    p, w = f(P0), unit(f(N))
+                    hit = head.ray_cast(L.Vector((p + w * 0.5).tolist()), L.Vector((-w).tolist()), 0.5)[0]
+                    if hit:
+                        up[i:i + 2, j:j + 2] = np.maximum(up[i:i + 2, j:j + 2], min(0.20, float((np.array(hit) - p) @ w) + 0.03))
+            return up
+        up = over(P0, N)
+        print("grzywka pod naczolkiem", up.round(2).tolist())
         P0 = P0 + N * np.maximum(up, gaussian_filter(maximum_filter(up, 3), 0.8))[..., None]
         st.plate("chamfron", P0, "brass", "chamfron", b, "Naczolek", N, thick=0.045, roll=0.012, dens=1.5)
         for sd in (-1, 1):
@@ -811,8 +879,11 @@ class Gladiator(Merchant):
                 p, n = self.fc(s, t0 + sd * a * 0.15 * np.sin(np.pi * q) ** 0.6, off * (0.55 + 0.45 * np.sin(np.pi * q)))
                 rows.append(p)
                 nn.append(n)
+            rows, nn = np.array(rows), np.array(nn)
+            rows = rows + nn * gaussian_filter1d(maximum_filter(over(rows, nn).max(0), 3), 0.8)[None, :, None]  # (both edges alike: no folds)
             st.plate(f"brow{sd}", np.array(rows)[::-1][:, ::sd], "brass", "tip", b, "Naczolek", np.array(nn)[::-1][:, ::sd], thick=0.03, sides="blr", dens=0.8)
-        p, n = self.fc(0.70, 0.0, 0.085)
+        n = self.fc(0.70, 0.0)[1]
+        p = P0[5, 4] + n * 0.035
         self.medal(p, n, 0.115, 2, b, "Naczolek")
         for sd in (-1, 1):  # two more on the bridle's temples
             p, n = self.fc(0.88, 0.80 * sd, 0.055)
@@ -937,4 +1008,4 @@ if __name__ == "__main__":
         VARIANT = sys.argv[sys.argv.index("--variant") + 1]
     if os.environ.get("MG_DRAFT"):  # a look at the shapes without the fit
         L.settle = lambda *a, **k: None
-    run(Gladiator, styles, "gear_mountskin_gladiator", "Rząd Gladiatora", "art/mounts/gear/gear_mountskin_gladiator.glb", "v2", **CFG)
+    run(Gladiator, styles, "gear_mountskin_gladiator", "Rząd Gladiatora", "art/mounts/gear/gear_mountskin_gladiator.glb", "v3", **CFG)
