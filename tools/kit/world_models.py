@@ -1012,10 +1012,9 @@ PIECES = {
     # the covered wagon and two horses on their paving, a hitching post at either side (front -Y: the horses)
     'woz': {'origin': (-19.0, -26.0, 0.0), 'yaw': 35.0, 'collide': [
         box((-4.15, 4.15), (-18.4, 5.9), (0, 1.2)),
-        ramp((-4.0, 4.0), (-21.3, -18.4), (-0.3, 1.2), -1.0),  # the paving's edges run out into the ground (at +x one step up:
-        # the Fisher's Haven's wagoner stands there)
-        ramp((-4.0, 4.0), (10.2, 5.9), (-0.3, 1.2), -1.0),
-        ramp((-16.85, 7.25), (-6.9, -5.7), (0.4, 1.2), -1.0, -90),
+        ramp((-3.8, 3.8), (-21.3, -18.4), (-0.3, 1.2), -1.0),  # the wagon's way off at both ends (its sides are one step up: two
+        # stops have their wagoner right beside them)
+        ramp((-3.8, 3.8), (10.2, 5.9), (-0.3, 1.2), -1.0),
         box((-3.0, 3.0), (-6.0, 6.0), (1.2, 10.9)),
         box((-2.4, 2.4), (-14.8, -8.4), (1.2, 6.2)),
         cyl((-3.55, -15.2), 0.45, (1.2, 5.6)),  # the hitching posts

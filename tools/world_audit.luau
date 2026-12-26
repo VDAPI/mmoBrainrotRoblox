@@ -28,7 +28,8 @@
 -- is over 2.2 now. tools/world_room.py reads a dump's free circles.
 -- cells' middles, a kit model may be a little smaller than its stand-in pieces.
 -- `terrain=<folder>` (2026-12-24) writes only the ground under each model (the dump without `walked`) in seconds and ends:
--- for tools/swiat/styk_z_terenem.py.
+-- for tools/swiat/styk_z_terenem.py. `wide=<studs>` with it: so much more ground round each model
+-- (tools/swiat/podglad_posterunku.py).
 -- `quests` (2026-12-23): only the quest anchors: BARE = the player is told to use or read something at the anchor, but
 -- nothing is built within 10 studs of it and Logic/QuestThings has no thing for it (run it after a place is rebuilt).
 -- `rooms=<file>` (2026-12-24): the free circle round each world point { x, z } of the json file and the way to it from the
@@ -75,6 +76,7 @@ local shift = { 0, 0 }
 local deep, grid, questsOnly = false, false, false
 local dump: string? = nil
 local terrainDump: string? = nil
+local wide = 0 -- `wide=<studs>`: so much more ground round each model in that dump
 local rooms: string? = nil
 local tunnelId: string? = nil
 local trace: { number }? = nil
@@ -102,6 +104,7 @@ for _, arg in process.args do
 	grid = grid or arg == "grid"
 	dump = string.match(arg, "^dump=(.+)$") or dump
 	terrainDump = string.match(arg, "^terrain=(.+)$") or terrainDump
+	wide = tonumber(string.match(arg, "^wide=(%d+)$")) or wide
 	rooms = string.match(arg, "^rooms=(.+)$") or rooms
 end
 local offset = assert(WorldLayout.offset(mapId, true), `no open map {mapId}`)
@@ -1249,6 +1252,9 @@ if terrainDump then
 			continue
 		end
 		local lo, hi = dumpBox(e)
+		if wide > 0 then
+			lo, hi = { lo[1] - wide, lo[2] - wide }, { hi[1] + wide, hi[2] + wide }
+		end
 		local own = bases[p.id]
 		local bx, by = math.floor(lo[1]) - 2, math.floor(lo[2]) - 2
 		local rows, wet = {}, {}

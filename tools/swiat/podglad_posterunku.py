@@ -5,8 +5,7 @@
         [--glb <file>] [--shots 123456] [--samples 14] [--bez-krain]
     ... --postoje    a sheet of the stops where of the set only the wagon stands (outpost_<id>_woz)
 
-<ground folder>: `lune run tools/world_audit.luau <map> only=outpost terrain=<folder>` (the gate's dump may be widened:
-dumpBox). The pieces' places and turns are read from Data/WorldModels (OUTPOST_PIECES), their frames from the dumps, the
+<ground folder>: `lune run tools/world_audit.luau <map> only=outpost terrain=<folder> wide=60`. The pieces' places and turns are read from Data/WorldModels (OUTPOST_PIECES), their frames from the dumps, the
 lands' colours and own pieces (`looks`, world_outpost_lands_01) as the game puts them on."""
 import json
 import math

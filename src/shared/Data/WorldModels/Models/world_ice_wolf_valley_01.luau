@@ -45,7 +45,16 @@ return {
 		["wilki_znak"] = "#8F5A3E",
 	},
 	transparent = {},
-	shadowless = { "wilki_lod_blask", "wilki_ogien", "wilki_slad", "wilki_slad2", "wilki_rysa", "wilki_rysa2", "wilki_udeptany", "wilki_lina" },
+	shadowless = {
+		"wilki_lod_blask",
+		"wilki_ogien",
+		"wilki_slad",
+		"wilki_slad2",
+		"wilki_rysa",
+		"wilki_rysa2",
+		"wilki_udeptany",
+		"wilki_lina",
+	},
 	collide = {
 		{ kind = "box", x = { -62, -60 }, y = { -34, -26 }, z = { 0, 7.4 } },
 		{ kind = "box", x = { -62, -58 }, y = { -26, -22 }, z = { 0, 3.3 } },
