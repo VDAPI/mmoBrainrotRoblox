@@ -1,7 +1,8 @@
-"""Obsydianowy Smok (postac.smok_obsydian, mountskin_drake_obsidian): volcanic royalty for the blue drake. Signature: a ridge of
-knapped obsidian blades from the saddle to the tail (three low ones that grow behind the cantle, three great ones on the tail, turned left
-and right, each broken once and mended with gold) over slates of the same glass down both sides of the croup. Up close: glassy flakes
-against matt black leather, a chamfron of one plate split and mended with gold, a gold torc on the neck, a crown of shards on the flap.
+"""Obsydianowy Smok (postac.smok_obsydian, mountskin_drake_obsidian): volcanic royalty for the blue drake. Signature: a mantle of
+three broad obsidian plates a side that fan from under the cantle over the whole croup like a folded wing, each edged with gold, and
+three great knapped blades on the tail, turned left and right, each broken once and mended with gold. Up close: glassy flakes against
+matt black leather, two blades on each haunch, a chamfron of one plate split and mended with gold, a gold torc on the neck, a crown of
+shards on the flap, shards along the cantle.
 
   MG_LIBS=<scipy folder> LUNE=<lune> python -I smok_obsydian.py --out DIR [--only raw,quick | measure | ...] [--fast]
 
@@ -135,10 +136,12 @@ def lay_mend(lines, seed=1):
     return f
 
 
-def lay_frame(width=0.045, sides="tblr", inset=0.04, seed=3):
+def lay_frame(width=0.045, sides="tblr", inset=0.04, seed=3, tip=0.0):
     """A round gold rim along the edges of an open plate (its first `inset` studs are the turned-in edge)."""
     def f(cv):
         d = [x for s, x in (("b", cv.sv), ("t", cv.H - cv.sv), ("l", cv.half + cv.su), ("r", cv.half - cv.su)) if s in sides]
+        if tip:  # the left edge, too, but only round the point (its lowest `tip` of the plate)
+            d.append(cv.half + cv.su + 9.0 * smooth(tip - 0.02, tip + 0.02, cv.sv / cv.H))
         d = np.min(d, axis=0)
         pour(cv, np.where(d < inset + width / 2, 0.0, d - inset - width / 2), width / 2, seed)
     return f
@@ -167,6 +170,20 @@ def cracked_blade(seed):
         a, b = r.uniform(0.26, 0.32), r.uniform(0.44, 0.52)
         out.append((jag((u0, a), (u0 + 0.5, b), seed + 1, 4, 0.03), 0.036))
     return out
+
+
+def lay_root(dark=0.40, light=2.1):
+    """A lapped plate: dark where the next one lies over it (its root and its upper, inner edge), lighter toward the point."""
+    def f(cv):
+        v = cv.sv / cv.H
+        g = 1 - cv.__dict__.get("gold", np.zeros(cv.U.shape, np.float32))
+        k = (light + (dark - light) * smooth(0.05, 0.95, v)) * (0.70 + 0.30 * smooth(0.0, 0.45, cv.U))
+        cv.img = cv.img * (1 + (k - 1) * g)[..., None] + (0.085 * smooth(0.60, 0.0, v) * (0.35 + 0.65 * smooth(0.2, 0.9, cv.U)) * g)[..., None] * np.array([0.9, 0.95, 1.2])
+        cv.img = L.mix(cv.img, "#A9B0C2", smooth(0.075, 0.045, v) * g * 0.5)
+        cv.hgt = cv.hgt * (1 - 0.5 * g)
+        cv.glass = cv.glass * 0
+        tag(cv, "satin", g)  # (less polished than the blades: a broad plate under the sky turns into one white blot)
+    return f
 
 
 FLAP = {}  # side -> the flap's own grid as (su, sv, z, y): its lower edge runs askew, so what is tooled in is drawn as the world sees it
@@ -224,15 +241,15 @@ def styles():
                                                       lay_frame(0.034, "blr", 0.045)], stitch=False, rub=0.30, rub_col=rub)
     for k in range(4):
         st["blade%d" % k] = stone(10 + k, cracked_blade(20 + 7 * k), None, 0.30 + 0.03 * k, True, pale=0.45, dens=1.0, rim=0.055)
-    for k in range(2):
-        st["low%d" % k] = stone(60 + k, [], None, 0.20, True, pale=0.45, rim=0.036)
-    for k in range(3):
-        st["shard%d" % k] = stone(70 + k, [(jag((0.0, 0.55 - 0.1 * k), (1.0, 0.72), 50 + k, 4, 0.05), 0.024)] if k == 1 else [], None, 0.22, False, pale=0.45, rim=0.020, turned=0.080)
+    for k in range(3):  # broad flakes, one seam across and a gold lip on the lower edge; the pale edge is only at the point
+        st["mantle%d" % k] = stone(70 + k, [(jag((0.0, 0.30), (1.0, 0.44), 50 + k, 5, 0.035), 0.032)] if k != 1 else [], dict(width=0.058, sides="r", inset=0.055, tip=0.30), 0.34, False, pale=0.22, extra=[lay_root()])
+    st["scute"] = stone(60, [], dict(width=0.032, sides="lr", inset=0.045), 0.26, False, pale=0.2, extra=[lay_root()])
     st["chip"] = stone(17, [], None, 0.12, True)
-    st["spine"] = leather("#1A1616", 21, layers=[lay_grain(k=0.20, col=rub), L.lay_stitches((0.085,), seed=6, col="#8C7440"), lay_light_rim(col="#A08A62")], stitch=False, rub=0.22, rub_col=rub)
+    st["spine"] = leather("#1A1616", 21, layers=[lay_grain(k=0.20, col=rub)], stitch=False, rub=0.22, rub_col=rub)
     st["socket"] = metal(43, [], None, 0, 5, sheen=None)
-    st["hipstrap"] = leather("#1E1919", 24, layers=[lay_grain(k=0.18, col=rub), lay_frame(0.030, "lr", 0.05)], stitch=False, rub=0.3, rub_col=rub)
-    st["hip"] = stone(25, [(jag((0.10, 0.62), (0.88, 0.36), 9, 6, 0.05), 0.028), (jag((0.46, 0.50), (0.62, 0.95), 4, 4, 0.04), 0.020)], dict(width=0.055, inset=0.045), 0.17)
+    st["hip"] = stone(25, [], dict(width=0.045, inset=0.045), 0.30, pale=0.15)
+    for k in range(2):
+        st["horn%d" % k] = stone(64 + k, [], None, 0.30, True, pale=0.35, rim=0.040)
     st["breast"] = stone(26, [(jag((0.36, 0.03), (0.60, 0.97), 12, 7, 0.06), 0.034), (jag((0.46, 0.42), (0.92, 0.66), 5, 4, 0.05), 0.024), (jag((0.52, 0.66), (0.14, 0.86), 6, 4, 0.05), 0.020)], dict(width=0.060, sides="blr", inset=0.045), 0.22)
     st["breastside"] = stone(27, [(jag((0.10, 0.40), (0.92, 0.62), 15, 5, 0.05), 0.024)], dict(width=0.055, sides="blr", inset=0.045), 0.19)
     for k in range(2):
@@ -306,29 +323,29 @@ class ObsidianDrake(DrakeSet):
     # ------------------------------------------------------------------------------------------------ the ridge
     # place along the spine, height of the blade, its half width, how far it leans back (0 = straight up). Seen from the player's camera each
     # stands clear of the next one: about its own height apart
-    RIDGE = (1.78, 1.10, 0.45, 0.14), (2.38, 1.44, 0.50, 0.02), (2.98, 1.34, 0.44, 0.02)
-    # behind the saddle it is low: Wladca Nocy's cape hangs 0.47 over the spine at s 0.65, 0.27 at 0.8 and lies on the hide itself from 0.95 to 1.25
-    LOW = (0.13, 0.31, 0.135, 0.10), (0.36, 0.41, 0.17, 0.10), (0.60, 0.45, 0.200, 0.0)
+    RIDGE = (1.86, 1.02, 0.45, 0.12), (2.38, 1.38, 0.50, 0.02), (2.98, 1.34, 0.44, 0.02)
+    # from the saddle to the first great blade three scutes lie flat on the strap: (from s, to s, half width, height of the keel). Nothing stands here:
+    # Straznik Lasu's cloak hangs into the bare back at s 0.25-0.7, Wladca Nocy's cape lies on it from 0.95 to 1.25
+    SCUTES = (0.02, 0.44, 0.23, 0.022), (0.34, 0.80, 0.21, 0.020), (1.42, 1.80, 0.19, 0.045)
     STRAP = 0.04, 3.60  # where the strap that carries them starts and ends
 
     def ridge(self):
-        """Black leather down the spine, over the drake's own white spikes. Blades from the saddle on: three low ones that grow toward the
-        tail, a flat stretch where the longest cape lies, then three great ones on the tail, leaning left and right."""
+        """Black leather down the spine between the drake's own white spikes, three flat scutes on it, then the three great blades on the tail,
+        leaning left and right."""
         st = self.st
-        s = np.linspace(*self.STRAP, 26)
-        half = np.interp(s, (0.0, 1.2, 2.2, 3.0, 3.60), (0.20, 0.19, 0.20, 0.17, 0.08))
-        q = np.linspace(-1, 1, 5)
-        mid = np.array([self.tl(x, 0, 0)[0] for x in s])
-        rows, nn = [], []
-        for x, w, m in zip(s, half, mid):
-            r = np.linalg.norm(m - self.along(x)[0])
-            low = 0.021 * float(smooth(0.72, 0.90, x) * smooth(1.5, 1.3, x))
-            p, n = self.tl(np.full(5, x), np.degrees(q * w / r), 0.030 - low + (0.015 - low * 0.6) * (np.abs(q) < 0.9))
-            rows.append(p)
-            nn.append(n)
-        rows, nn = np.array(rows), np.array(nn)
+        s = np.linspace(*self.STRAP, 40)
+        half = np.interp(s, (0.0, 1.2, 2.2, 3.0, 3.60), (0.29, 0.26, 0.20, 0.17, 0.08))
+        q = np.linspace(-1, 1, 7)
+        from scipy.ndimage import gaussian_filter
+        far = np.array([np.linalg.norm(self.tl(x, 0, 0)[0] - self.along(x)[0]) for x in s])
+        a, sv = np.degrees(q[None] * (half / far)[:, None]), np.repeat(s[:, None], 7, 1)
+        up = 0.054 * (smooth(0.95, 0.80, sv) + smooth(1.30, 1.45, sv)) + 0.010 * smooth(1.5, 1.7, sv)
+        drop = self.low(sv, a, 0.0)
+        # one soft wave: raised over each spike, but never more than the cape allows
+        off = gaussian_filter(np.maximum(-0.014 + up, 0.034 * smooth(0.06, 0.02, drop) - 0.014) - drop, (1.0, 0.8), mode="nearest")
+        rows, nn = self.tl(sv, a, off + 0.008 * (np.abs(q) < 0.9))
         b = L.surface_bind(st, self.back, 60)
-        st.plate("spinestrap", rows, "hide", "spine", b, "Grzbiet", nn, thick=0.07, sides="tblr", dens=0.9)
+        st.plate("spinestrap", rows, "hide", "spine", b, "Grzbiet", nn, thick=0.05, sides="tblr", dens=0.9)
         for i, (x, ln, w, lean) in enumerate(self.RIDGE):
             root, _ = self.tl(x, 0, 0.035)
             bb = L.point_bind(st, root - self.along(x)[2] * 0.1, self.back, 60)
@@ -338,79 +355,97 @@ class ObsidianDrake(DrakeSet):
             d, face = unit(V(0, math.cos(lean), math.sin(lean)) + V(sd * 0.62, 0, 0)), V(sd * 0.30, 0.30, 1.0)
             self.blade(f"blade{i}", root, d, face, ln, w, th, bb, "Ostrza", k=i, bury=0.16)
             self.socket(f"socket{i}", root, d, face, w * 0.70, th * 0.88, bb, "Ostrza", h=0.06, bury=0.12)
-        for i, (x, ln, w, lean) in enumerate(self.LOW):
-            root, _ = self.tl(x, 0, 0.030)
-            bb = L.point_bind(st, root - self.along(x)[2] * 0.1, self.back, 60)
-            d, face = unit(V((1 if i % 2 else -1) * 0.36, math.cos(lean), math.sin(lean))), V(0, 0.35, 1.0)
-            self.blade(f"bladelow{i}", root, d, face, ln, w, 0.05 + 0.24 * w, bb, "Ostrza", k=40 + i, bury=0.10, style="low%d" % (i % 2))
+        for i, (s0, s1, w, keel) in enumerate(self.SCUTES):
+            f, q = np.linspace(0, 1, 5)[:, None], np.linspace(-1, 1, 5)[None]
+            ss = s0 + (s1 - s0) * f
+            half = np.interp(f, (0, 0.3, 0.6, 0.85, 1), (0.85, 1.0, 0.92, 0.50, 0.08)) * w
+            sv, a = ss - 0.05 * np.abs(q) * (1 - f), np.degrees(q * half / self.girth_at(ss))
+            P0, N = self.tl(sv, a, 0.056 + 0.014 * f + keel * (1 - np.abs(q)) * (0.6 + 0.4 * f) - self.low(sv, a))
+            p = st.plate(f"scute{i}", P0[::-1], "obsid", "scute", L.surface_bind(st, self.back, 60), "Grzbiet", N[::-1], thick=0.05, uv="norm", share="scute", dens=1.3)
+            p.flat = True
 
     # ------------------------------------------------------------------------------------------------ the sides of the croup
-    SHARDS = ((0.075, 0.125, 0.50, 0.088), (0.24, 0.125, 0.52, 0.095), (0.41, 0.125, 0.53, 0.105), (0.575, 0.135, 0.51, 0.090)), \
-             ((0.155, 0.43, 0.70, 0.095), (0.325, 0.44, 0.73, 0.105), (0.50, 0.44, 0.72, 0.100))
+    # the mantle, a folded wing of glass a side: (degrees from the spine at the root, at the point; where the point lies along the spine; half its
+    # width in studs; height over the hide at the root, at the point). The first runs along the tail's root, the last hangs down the haunch
+    MANTLE = (29, 42, 1.58, 0.285, 0.060, 0.012), (50, 74, 1.26, 0.280, 0.040, 0.060), (72, 96, 0.92, 0.280, 0.030, 0.060)
 
-    def shards(self):
-        """Knapped plates down both sides of the croup, lapped like slates in two rows, each its own shape: points down, the row above over the
-        row below. (rows of: v along the back, t from the spine to its point, half its width in v)"""
+    def girth_at(self, s):
+        """How far the skin of the back lies from the spine's middle at s: studs across = radians times this."""
+        if not hasattr(self, "_far"):
+            x = np.linspace(0, 3.6, 25)
+            self._far = x, np.array([np.linalg.norm(self.tl(np.full(5, v), (-60, -30, 0, 30, 60))[0] - self.along(v)[0], axis=1).mean() for v in x])
+        return np.interp(s, *self._far)
+
+    def low(self, s, f, keep=0.02):
+        """How far below the smooth hull of `tl` a plate may lie at (s, f) without baring a spike: the hull runs over the tips of the spikes, 0.1-0.27 above
+        the hide between them, just where the capes come down."""
+        if not hasattr(self, "_low"):
+            from scipy.ndimage import gaussian_filter, map_coordinates, minimum_filter
+            m = self.st.m
+            bv = L.BVHTree.FromPolygons([L.Vector(q) for q in m.pos.tolist()], m.faces.tolist())
+            S, A = np.arange(0, 2.41, 0.03), np.arange(-120, 121, 4.0)
+            P, N = self.tl(S[:, None], A[None], 0.03)
+            d = np.array([[(bv.ray_cast(L.Vector(p.tolist()), L.Vector((-n).tolist()), 0.33)[3] or 0.33) - 0.03 for p, n in zip(a, b)] for a, b in zip(P, N)])
+            wide, tight = (minimum_filter(np.maximum(d, -0.04), n, mode="nearest") for n in ((7, 7), (5, 3)))
+            wide, tight = (np.minimum(x, gaussian_filter(x, 0.8, mode="nearest")) for x in (wide, tight))
+            # (where Wladca Nocy's cape lies on the hide itself it goes down closer round the spikes)
+            k = (smooth(0.86, 0.95, S) * smooth(1.40, 1.30, S))[:, None]
+            self._low = wide * (1 - k) + tight * k, map_coordinates
+        d, at = self._low
+        s, f = np.broadcast_arrays(np.asarray(s, float), np.asarray(f, float))
+        return smooth(1.75, 1.50, s) * np.maximum(at(d, [np.clip(s, 0, 2.4) / 0.03, (np.clip(f, -120, 120) + 120) / 4], order=1) - keep, -0.035)
+
+    def mantle(self):
+        """Three broad plates a side that fan from under the cantle, each lapped over the one below: one shape, dark, with a gold lip down each lower
+        edge and a pale point."""
         st = self.st
+        f, q = np.linspace(0, 1, 15)[:, None], np.linspace(-1, 1, 7)[None]
         for sd in (-1, 1):
-            for k, row in reversed(list(enumerate(self.SHARDS))):
-                for j, (v, t0, t1, w) in enumerate(row):
-                    r = np.random.default_rng(500 + 10 * k + j)
-                    f = np.linspace(0, 1, 6)[:, None]
-                    q = np.linspace(-1, 1, 5)[None]
-                    half = np.interp(f, (0, 0.2, 0.45, 0.68, 0.86, 1.0), (0.78, 1.0, 1.06, 0.88, 0.50, 0.12)) * w
-                    jit = r.uniform(-0.10, 0.10, (6, 5)) * w * (np.abs(q) > 0.9)
-                    vv = v + q * half + jit + 0.10 * f ** 1.4 * (0.6 + 0.4 * j)  # (their points sweep back toward the tail)
-                    tt = (t0 + (t1 - t0) * f) * np.ones_like(q)
-                    ridge = np.array([0.0, 0.035, 0.055, 0.028, 0.0])[None] * (1 - 0.4 * f)
-                    P0, N = self.cr(np.clip(vv, 0, 1), tt * sd, 0.055 + 0.065 * f + 0.045 * (1 - k) + ridge + 0.012 * (j % 2))
-                    b = self.rigid(P0[2, 2], self.croup_skin, 80)
-                    style = "shard%d" % ((j + 2 * k) % 3)
-                    p = st.plate(f"shard{k}{j}{sd}", P0[::-1, ::sd], "obsid", style, b, "Lupki", N[::-1, ::sd], thick=0.075, uv="norm", share=style, dens=1.3)
-                    p.flat = True
-            # beside the root of the tail, where the longest cape lies on the spine: two flat ones a side, low down
-            for j, (s0, w, t1) in enumerate(((0.92, 0.155, 92), (1.24, 0.150, 88))):
-                f = np.linspace(0, 1, 6)[:, None]
-                q = np.linspace(-1, 1, 5)[None]
-                half = np.interp(f, (0, 0.2, 0.45, 0.68, 0.86, 1.0), (0.78, 1.0, 1.06, 0.88, 0.50, 0.12)) * w
-                P0, N = self.tl(s0 + q * half + 0.20 * f ** 1.4, (34 + (t1 - 34) * f) * sd, 0.025 + 0.055 * f + np.array([0.0, 0.03, 0.045, 0.02, 0.0])[None] * f + 0.012 * j)
-                p = st.plate(f"shardt{j}{sd}", P0[::-1, ::sd], "obsid", "shard%d" % (2 * j), L.point_bind(st, P0[2, 2], self.back | self.croup_skin, 80), "Lupki", N[::-1, ::sd], thick=0.07, uv="norm",
-                             share="shard%d" % (2 * j), dens=1.3)
+            for k, (a0, a1, s1, w, o0, o1) in enumerate(self.MANTLE):
+                r = np.random.default_rng(500 + k)
+                half = np.interp(f, (0, 0.2, 0.45, 0.65, 0.80, 0.92, 1.0), (0.82, 0.98, 1.05, 0.93, 0.66, 0.32, 0.04)) * w
+                ss = -0.10 + (s1 + 0.10) * f
+                mid = a0 + (a1 - a0) * f ** 1.25
+                chip = r.uniform(-0.05, 0.03, (15, 7)) * w * (np.abs(q) > 0.9) * (f > 0.1) * (f < 0.95)
+                # (across the plate, square to its own middle line, not to the spine)
+                far = self.girth_at(ss)
+                run = np.gradient(np.radians(mid[:, 0]) * far[:, 0], ss[:, 0])[:, None]
+                c = 1 / np.hypot(1, run)
+                across = q * half + np.sign(q) * chip
+                sv, off = ss - across * run * c, np.radians(mid) * far + across * c
+                keel = np.array([0, 0.018, 0.034, 0.058, 0.036, 0.018, 0.0])[None] * (1 - 0.5 * f)
+                keel = keel + 0.010 * r.uniform(-1, 1, (15, 7)) * (np.abs(q) < 0.9)
+                a = np.degrees(off / self.girth_at(np.clip(sv, 0, None))) * sd
+                P0, N = self.tl(np.clip(sv, 0, None), a, o0 + (o1 - o0) * f + keel + 0.030 * (q + 1) - (self.low(sv, a) * smooth(0.2, -0.8, q) + np.clip(self.low(sv, a, 0.0) - 0.03, 0, 0.016) * smooth(0.75, 0.95, sv) * smooth(1.45, 1.25, sv) * smooth(0.9, 0.0, q) if k == 0 else 0))
+                P0[..., 2] += np.minimum(sv, 0)  # (its root runs in under the cantle)
+                b = L.surface_bind(st, self.back | self.croup_skin, 160)
+                p = st.plate(f"mantle{k}{sd}", P0[::-1], "obsid", "mantle%d" % k, b, "Lupki", N[::-1], thick=0.065, uv="norm", share="mantle%d" % k, dens=1.35)
                 p.flat = True
 
     # ------------------------------------------------------------------------------------------------ croup
-    def hipstraps(self):
-        """What holds the hip plates: a gold-edged strap a side, out from under the cantle."""
-        for sd in (-1, 1):
-            v = np.linspace(-0.02, 0.36, 5)
-            t = 0.50 + 0.10 * np.linspace(0, 1, 5)
-            P0, N = self.cr(np.clip(v, 0, 1)[:, None], (t[:, None] + np.array([-0.075, -0.03, 0.03, 0.075])[None]) * sd, 0.045)
-            P0[0] -= N[0] * 0.05
-            self.st.plate(f"hipstrap{sd}", P0[:, ::-sd], "hide", "hipstrap", self.b_croup, "Paski", N[:, ::-sd], thick=0.05, sides="lr", share="hipstrap", dens=1.0)
-
     def hips(self):
-        """A plate of glass on each haunch with three blades that stand out past any cape."""
+        """A plate of glass on each haunch, tucked under the mantle, with two blades side by side that sweep out and back."""
         for sd in (-1, 1):
-            p, n = self.cr(0.40, 0.60 * sd, 0.05)
+            p, n = self.tl(0.06, 100 * sd, 0.045)
             b = self.rigid(p, self.croup_skin, 60)
             u = unit(V(0, 1, 0) - n * n[1])
-            x = np.cross(u, n)  # (+ = toward the head on one side, the tail on the other)
+            x = np.cross(u, n)
             back = x * np.sign(x[2])
-            q = np.linspace(-1, 1, 7)
-            rows = []
-            for y in (-0.42, -0.22, 0.0, 0.2, 0.36):
-                half = 0.34 * math.sqrt(max(0.05, 1 - (abs(y + 0.02) / 0.46) ** 1.6))
-                r = [p + u * y + back * half * e - n * (0.55 * (half * e) ** 2 + 0.35 * y ** 2) + n * 0.06 for e in q]
-                rows.append(r)
-            rows = np.array(rows)
-            nn = L.grid_normals(rows, n)
-            self.st.plate(f"hipplate{sd}", rows[:, ::int(np.sign((np.cross(back, u) @ n)) or 1)], "obsid", "hip", b, "Biodra", nn, thick=0.05, uv="norm", share="hip", dens=1.4)
-            for j, (a, h, ln, d) in enumerate(((0.02, 0.13, 0.74, (0.80, 0.36, 0.45)), (0.05, -0.10, 0.62, (0.86, 0.02, 0.48)))):
-                root = p + back * a + u * h + n * 0.06
+            y, q = np.array([-0.40, -0.24, 0.0, 0.2, 0.36])[:, None], np.linspace(-1, 1, 7)[None]
+            sv = 0.06 + 0.36 * np.sqrt(np.maximum(0.05, 1 - (np.abs(y + 0.02) / 0.46) ** 1.6)) * q
+            a = (100 - np.degrees(y / 1.12)) * np.ones_like(q)
+            rows, nn = self.tl(np.clip(sv, 0, None), a * sd, 0.050 + 0.03 * (1 - q ** 2))  # (it follows the haunch: its rim stands nowhere clear of it)
+            rows[..., 2] += np.minimum(sv, 0)
+            self.st.plate(f"hipplate{sd}", rows, "obsid", "hip", b, "Biodra", nn, thick=0.05, uv="norm", share="hip", dens=1.4)
+            for j, (a, h, ln, d) in enumerate(self.HIPS):
+                root = p + back * a + u * h + n * 0.05
                 d = unit(V(*d) * [sd, 1, 1])
-                face = V(0.0, 0.45, 1.0)
-                w, th = 0.04 + 0.27 * ln, 0.05 + 0.12 * ln
-                self.blade(f"bladeh{sd}{j}", root, d, face, ln, w, th, b, "Ostrza", k=j + (sd > 0))
+                face = V(sd * 0.75, 0.55, -0.30)  # (their broad sides look out and up: two clear leaves from the side and from the player's camera)
+                w, th = 0.02 + 0.15 * ln, 0.03 + 0.09 * ln
+                self.blade(f"bladeh{sd}{j}", root, d, face, ln, w, th, b, "Ostrza", k=j, style="horn%d" % j)
+
+    # (place on the plate (back, up), length, direction: under the hem of all three capes in every pose; higher or closer to the body they cut Wladca Nocy's)
+    HIPS = (-0.16, 0.10, 1.08, (0.45, -0.16, 0.88)), (-0.14, -0.17, 0.95, (0.45, -0.40, 0.86))
 
     # ------------------------------------------------------------------------------------------------ neck and breast
     def torc(self):
@@ -541,10 +576,12 @@ class ObsidianDrake(DrakeSet):
             d = unit(V((p[0]) * 0.75, 1.0, 0.22))
             self.blade(f"bladet{j}", p + V(0, 0.01, 0), d, V(0, 0.1, 1), 0.22 - 0.028 * e, 0.062, 0.036, b, "Siodlo", k=30 + j, small=True)
 
+    # the strap down the spine is laid between the spikes by hand (`low`): lifted off every one of them it cut the longest cape
+    FIRM = ("spinestrap", "scute")
+
     def signature(self):
         self.ridge()
-        self.shards()
-        self.hipstraps()
+        self.mantle()
         self.hips()
         self.torc()
         self.breast()
@@ -685,7 +722,7 @@ class ObsidianDrake(DrakeSet):
             x, y, w, h = [int(q) for q in p.rect]
             cv = P.Canvas(w * 2, h * 2, p.W, p.H, row_v=p.row_v if p.uvmode == "trap" else None, row_len=p.row_len if p.uvmode == "trap" else None, closed=p.closed, seed=k * 7 + 1)
             P.paint_piece(cv, sty[p.style], p.fold, p.row_v)
-            for key in ("glass", "gold"):
+            for key in ("glass", "gold", "satin"):
                 if key in cv.__dict__:
                     a = cv.__dict__[key].astype(np.float32).reshape(h, 2, w, 2).mean((1, 3))
                     y0, x0 = max(0, y - 3), max(0, x - 3)  # (with a bleed, like the colour)
@@ -703,6 +740,7 @@ class ObsidianDrake(DrakeSet):
         lum = np.asarray(Image.open(paths[0]).convert("L"), np.float32)[..., None] / 255
         put = lambda a, k, rough, met: a * (1 - k) + np.concatenate([0 * k, rough + 0 * k, met + 0 * k], -1) * k  # noqa: E731
         mr = put(mr, m["glass"], 0.17, 0.0)
+        mr = put(mr, m["satin"], 0.40, 0.0)
         mr = put(mr, m["gold"], 0.42 - 0.16 * smooth(0.25, 0.75, lum), 0.92)
         Image.fromarray((np.clip(mr, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").save(paths[2])
 
@@ -711,10 +749,9 @@ NOT_WORN = ("Ostrza", "Strzemiona", "Naczolek", "Obroza", "Biodra", "Nagolenniki
 GAPS = tuple((f"{lab}", y, p, t, o) for lab, y, p, t, o in (("bok", 90, 4, (0, 2.8, -0.5), 2.6), ("drugi bok", 270, 4, (0, 2.8, -0.5), 2.6), ("obroza", 40, 18, (0.3, 3.4, -1.3), 2.6), ("obroza z tylu", 215, 35, (-0.3, 3.6, -1.0), 2.6)))
 CLOSE = [("grzbiet od tylu", 172, 30, (0, 2.6, 2.4), 3.4), ("ostrza ze zlotymi peknieciami", 140, 18, (0, 2.6, 2.6), 2.2), ("naczolek", 32, 18, (-0.05, 4.95, -2.5), 2.0),
          ("obroza i piers", 12, 4, (0, 3.2, -1.9), 2.6), ("siodlo i strzemie", 90, 14, (0.6, 3.1, -0.1), 2.6), ("tron siodla", 160, 30, (0, 3.7, 0.7), 2.4),
-         ("naramiennik", 70, 8, (0.9, 2.9, -1.4), 2.2), ("biodro", 120, 16, (0.9, 2.9, 1.2), 2.4)]
-QUICK = ((90, 5, (0, 3.0, 0.8), 6.6, None), (150, 26, (0, 2.9, 1.2), 5.6, None), (180, 35, (0, 2.9, 1.4), 4.6, None), (90, 12, (0.6, 3.1, 0.0), 2.4, None), (270, 12, (-0.6, 3.1, 0.0), 2.4, None),
-         (270, 8, (-0.6, 2.8, -0.4), 2.6, None), (40, 25, (0.5, 3.5, -1.0), 1.8, None), (120, 25, (0.3, 3.4, 1.2), 3.0, None),
-         (180, 35, (0, 3.0, 1.4), 5.0, "wladca_nocy"), (215, 35, (-0.3, 3.6, -1.0), 2.6, None), (30, 30, (0, 3.6, -1.0), 2.6, None))
+         ("naramiennik", 70, 8, (0.9, 2.9, -1.4), 2.2), ("biodro", 100, 14, (0.9, 2.9, 1.0), 2.6)]
+QUICK = ((90, 5, (0, 3.0, 0.8), 6.6, None), (150, 26, (0, 2.9, 1.2), 5.0, None), (180, 35, (0, 2.9, 1.4), 4.6, None), (105, 14, (0.6, 3.0, 1.1), 3.0, None), (145, 40, (0.3, 3.2, 1.2), 3.0, None),
+         (180, 24, (0, 3.4, 0.9), 5.0, "straznik_lasu"), (180, 35, (0, 3.0, 1.4), 5.0, "wladca_nocy"), (158, 35, (0, 3.4, 1.0), 5.6, "tropiciel"))
 
 if __name__ == "__main__":
-    B.run(ObsidianDrake, styles, "gear_mountskin_drake_obsidian", "Obsydianowy Smok", "art/mounts/gear/gear_mountskin_drake_obsidian.glb", "v3", gaps=GAPS, quick=QUICK, close=CLOSE, not_worn=NOT_WORN, beside="nad grzbietem")
+    B.run(ObsidianDrake, styles, "gear_mountskin_drake_obsidian", "Obsydianowy Smok", "art/mounts/gear/gear_mountskin_drake_obsidian.glb", "v4", gaps=GAPS, quick=QUICK, close=CLOSE, not_worn=NOT_WORN, beside="nad grzbietem")

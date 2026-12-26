@@ -368,7 +368,7 @@ def fit(h, baked, frames, not_worn, rounds=6):
     F = [f for _, f in frames]
     cl = L.Clash(h.st.m, baked, h.coat | h.clump, not_worn + SOFT)
     # (the bows of the saddle and what hangs clear keep their drawn shape: the spikes beside them are the drake's own)
-    keep = np.array([not p.name.startswith(FIRM) for p in h.st.pieces])[baked.piece[cl.tri[:, 0]]]
+    keep = np.array([not p.name.startswith(FIRM + getattr(h, "FIRM", ())) for p in h.st.pieces])[baked.piece[cl.tri[:, 0]]]
     cl.tri, cl.part, cl.edge = cl.tri[keep], cl.part[keep], cl.edge[keep]
     L.settle(cl, F, rounds=rounds, rigid=RIGID, most=0.08)
     q = h.st.m.pos
