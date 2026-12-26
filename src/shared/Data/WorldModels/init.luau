@@ -635,8 +635,6 @@ local PLACEMENTS: { Placement } = {
 		-- the map's rim: the trolls' plaza on the mud round the entrance boardwalk, the Elite's circle on a mud bank under
 		-- the western hut
 		scale = 1.45,
-		-- the first step of the chief's porch, too high at this size: a bank of mud before it
-		fill = { { kind = "ramp", x = { -2.2, 1.6 }, y = { 5.6, 9.5 }, z = { 1, 2.8 }, base = 0 } },
 		model = "world_troll_village_01",
 		map = "duskwood",
 		role = "camp",
@@ -644,13 +642,23 @@ local PLACEMENTS: { Placement } = {
 		rot = 11.3, -- the boardwalk north, in line with the causeway from the islands (676, 420)
 		ground = { y = -1 }, -- the swamp's water (Data/Terrain/duskwood: the Troll Swamp), the huts on stilts
 		pads = {
-			-- the island's mud just under the model's plaza (top 1.2), the shore under the boardwalk's end (2.8)
-			{ x = -8, y = -8, rIn = 26, rOut = 36, h = 0.75, material = "Mud" },
-			{ x = 0, y = -57, rIn = 5, rOut = 10, h = 1.8, material = "Mud" },
-			-- the mud between the island and the shore a step under the boardwalk's logs (2.8), the bank west of it
-			{ x = 0, y = -37, rIn = 15, rOut = 21, h = 1.9, material = "Mud" },
-			{ x = -32, y = -47, rIn = 15, rOut = 23, h = 1.0, material = "Mud" },
-			{ x = -30, y = 3, rIn = 9, rOut = 14, h = 0.4, material = "Mud" }, -- under the west hut's mound
+			-- the terrain 0.45 under the model's own trodden mud: the island, the plaza, the way in, the Elite's bank
+			{ x = 0, y = -3, rIn = 21, rOut = 27, h = 1.0, material = "Mud" },
+			{ x = -0.5, y = -38.6, rIn = 21, rOut = 27, h = 0.95, material = "Mud" },
+			{ x = -33.6, y = -45.8, rIn = 19, rOut = 27, h = 0.9, material = "Mud" },
+			{ x = 0, y = -58.5, rIn = 9, rOut = 14, h = 0.85, material = "Mud" },
+		},
+		-- v03: the swamp's water under the huts and beside the ways: waded, never deep
+		holes = {
+			{ x = -28, y = 30, rx = 17, ry = 13, depth = 1.2, edge = 0.35, water = 0 },
+			{ x = 1, y = 28, rx = 21, ry = 13.5, depth = 1.2, edge = 0.3, water = 0 },
+			{ x = 32, y = 28, rx = 17, ry = 14, depth = 1.2, edge = 0.3, water = 0 },
+			{ x = -38, y = 9, rx = 15, ry = 13, depth = 1.2, edge = 0.3, water = 0 },
+			{ x = -41, y = -18, rx = 16, ry = 10.5, depth = 1.2, edge = 0.3, water = 0 },
+			{ x = 37, y = 2, rx = 15, ry = 16, depth = 1.2, edge = 0.3, water = 0 },
+			{ x = 35, y = -24, rx = 15, ry = 14, depth = 1.2, edge = 0.3, water = 0 },
+			{ x = 26, y = -53, rx = 12, ry = 9, depth = 1.2, edge = 0.3, water = 0 },
+			{ x = -17, y = -66, rx = 9, ry = 5.5, depth = 1.2, edge = 0.4, water = 0 },
 		},
 		deck = 4.1, -- the entrance boardwalk and the first logs of its two branches: walked floors
 		clear = 62,
