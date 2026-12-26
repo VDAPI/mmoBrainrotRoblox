@@ -4,9 +4,9 @@ long tassels under it that swing with the thighs; the horse's coat shows through
 necks bend into a heart, open between them. The tail wears a silk sleeve with white roses at its root.
 Small things: a hunt carved on the saddle flaps (stag and hounds), an ivory horn on a gold cord, a purse, pearls on the bridle,
 a white rose and a string of pearls in the mane.
-Old ivory: honey-brown in every cut, pale only where hands polish it. Wine velvet (the cosmetic's second colour) only on the seat.
+Ivory: a cream ground, honey-brown only in the cuts. Wine velvet (the cosmetic's second colour) only on the seat.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_kosc.py --variant v2 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_kosc.py --variant v3 --out DIR [--only sheet,close,...] [--fast]
 
 The horse in the game is bay whatever `base` says (coatTint only darkens): the set is drawn against brown."""
 
@@ -22,11 +22,11 @@ from lux import V, unit, smooth  # noqa: E402
 from kon_baza import K, P, ZL, base_styles, lay_light_rim, leather, run, steel  # noqa: E402
 from kon_kupiec import Merchant, cloth, noise  # noqa: E402
 
-IVORY, IVORY_L, IVORY_D, CUT = "#C6A873", "#E9D5A8", "#8E6536", "#43260F"
+IVORY, IVORY_L, IVORY_D, CUT = "#E4D2A8", "#F6EBD0", "#B8955F", "#4A2B12"
 SILK, SILK_L, SILK_D = "#E6D6B0", "#F6EACF", "#B09566"
 GOLD, GOLD_L, GOLD_D = "#B8862F", "#EBC772", "#6E4A17"
 WINE, WINE_L, WALNUT = "#3E1019", "#64202B", "#4A2E1D"
-VARIANT = "v2"
+VARIANT = "v3"
 
 for _s, _p in (("ivory", (0.40, 0.0, 0.0, 0.0)), ("satin", (0.50, 0.0, 0.0, 0.0)), ("goldthread", (0.46, 0.45, 0.0, 0.0)),
                ("pearl", (0.24, 0.0, 0.0, 0.0)), ("petal", (0.72, 0.0, 0.0, 0.0))):
@@ -206,13 +206,13 @@ def lay_flap(front):
     def f(cv):
         d = np.minimum(np.minimum(cv.sv, cv.H - cv.sv), cv.edge) - 0.075
         img = cv.img.copy()
-        cv.img = L.mix(cv.img, "#B8965E", np.ones_like(d))
-        cv.mul(0.95 + 0.10 * noise(cv, 0.12, 3) + 0.05 * noise(cv, 0.012, 4))
+        cv.img = L.mix(cv.img, "#E2CFA3", np.ones_like(d))
+        cv.mul(0.96 + 0.07 * noise(cv, 0.12, 3) + 0.05 * noise(cv, 0.012, 4))
         x, y = cv.su * front, cv.sv
         T = pic("hunt", 1.70, 0.84, hunt)
         k = min(cv.W * 0.80 / T[1], (cv.H - 0.22) / T[2])
         h = read(T, x / k + T[1] / 2, (y - 0.115) / k)
-        cv.img = L.mix(cv.img, IVORY_D, (h < 0.05) * (0.40 + 0.22 * noise(cv, 0.02, 8)) * smooth(0.03, 0.07, d))  # the sunk ground
+        cv.img = L.mix(cv.img, IVORY_D, (h < 0.05) * (0.12 + 0.20 * noise(cv, 0.02, 8)) * smooth(0.03, 0.07, d))  # the sunk ground
         carve(cv, h, 1.0)
         gilt_edge(cv, np.where(d > 0, d, 9), 0.026)
         out = d <= 0
@@ -233,8 +233,8 @@ def lay_board(cv):
     T = pic("vine", 1.2, 0.24, vine)
     k = 1.25
     h = read(T, np.modf(cv.su / k / T[1] + 10.5)[0] * T[1], (cv.sv - cv.H * 0.45) / k + T[2] / 2)
-    cv.img = L.mix(cv.img, IVORY_D, (h < 0.05) * 0.5 * (np.abs(cv.sv - cv.H * 0.45) < T[2] * k / 2))
-    carve(cv, h, 1.0)
+    cv.img = L.mix(cv.img, IVORY_D, (h < 0.05) * 0.20 * (np.abs(cv.sv - cv.H * 0.45) < T[2] * k / 2))
+    carve(cv, h, 0.75)
     for v in (cv.H * 0.45 - T[2] * k / 2 - 0.02, cv.H * 0.45 + T[2] * k / 2 + 0.02):
         e = np.exp(-((cv.sv - v) / 0.010) ** 2)
         cv.img = L.mix(cv.img, GOLD, e * 0.9)
@@ -251,7 +251,7 @@ def lay_quill(seed=1):
         h = 0.55 + 0.35 * np.sin(q * math.pi) * (np.abs(x) < 0.90)
         h = np.maximum(h, np.exp(-(x / 0.13) ** 2) * 1.0) * smooth(1.0, 0.82, np.abs(x))
         carve(cv, h.astype(np.float32), 0.85)
-        cv.mul(0.70 + 0.34 * smooth(0.0, 0.35, cv.V))
+        cv.mul(0.80 + 0.22 * smooth(0.0, 0.35, cv.V))
     return f
 
 
@@ -274,7 +274,7 @@ def lay_neck(cv):
     cv.mul(1 - 0.26 * k * smooth(0.2, 1.0, a))
     cv.hgt = cv.hgt - 0.4 * k * smooth(0.2, 1.0, a)
     cv.img = L.mix(cv.img, IVORY_L, 0.45 * np.exp(-((cv.U - 0.25) / 0.10) ** 2))
-    cv.img = L.mix(cv.img, "#8A6236", 0.55 * np.exp(-((cv.U - 0.75) / 0.14) ** 2))
+    cv.img = L.mix(cv.img, "#A07A48", 0.35 * np.exp(-((cv.U - 0.75) / 0.14) ** 2))
     cv.img = L.mix(cv.img, "#2A1608", 1 - smooth(0.010, 0.014, np.hypot((cv.U - 0.25) * cv.W, (cv.V - 0.92) * cv.H)))
 
 
@@ -558,6 +558,7 @@ def styles():
     st["mouth"] = cloth("#2A1A10", [lambda cv: setattr(cv, "img", L.mix(cv.img, GOLD, smooth(0.42, 0.34, cv.V)))], **plain)
     st["purse"] = cloth(WINE, [lay_purse], **plain)
     st["collar"] = cloth(SILK, [lay_collar], **plain)
+    st["lining"] = cloth("#3A1D12", [], **plain)
     st["petalv"] = cloth(IVORY, [lay_quill(61)], **plain)
     return st
 
@@ -572,7 +573,7 @@ def lay_velvet(cv):
 class Palfrey(Merchant):
     CANTLE, POMMEL, BOW_SLOT = (3.80, 0.24, 7), (3.94, 0.41, 10), "ivory"
     # the net's hem from above, front to tail (+X side), and its height
-    HEM = np.array([(0.90, 0.66), (1.03, 0.82), (1.13, 1.03), (1.15, 1.29), (1.08, 1.57), (0.90, 1.82), (0.66, 1.96), (0.40, 1.97)])
+    HEM = np.array([(0.90, 0.66), (1.03, 0.82), (1.13, 1.03), (1.15, 1.29), (1.08, 1.57), (0.97, 1.80), (0.86, 1.91), (0.73, 1.97)])  # (nearer the middle its roses go into the swinging tail)
     HEM_Y = (2.40, 2.24, 2.10, 2.02, 1.98, 1.99, 2.05, 2.14)
     COLS, LEVELS = 8, 3  # half meshes along the hem, and up
     TOP = 0.26  # where the net comes out from under the yoke, of the way from the spine to the hem
@@ -814,13 +815,13 @@ class Palfrey(Merchant):
                     for e in (-1, 1):
                         if i < R and 0 <= j + e <= C:
                             q = np.linspace(0, 1, 3)
-                            self.cord([at(lev(i + k), (j + e * k) / C, 0.022 + 0.010 * (1 - 4 * (k - .5) ** 2))[0] for k in q], 0.037, bind, "Siatka")
+                            self.cord([at(lev(i + k), (j + e * k) / C, (0.022 if i + k > 0.6 else 0.006) + 0.010 * (1 - 4 * (k - .5) ** 2))[0] for k in q], 0.037, bind, "Siatka")
                 for i, j in nodes:
                     if i == 0 or i == R:
                         continue
                     p, n = at(lev(i), j / C, 0.045)
                     if i == 2 or (i == 1 and j % 4 == 0 and 0 < j < C):
-                        self.rosette(p, n, (0, 0.135, 0.190)[i], self.fixed(p, bind), "Rozety")
+                        self.rosette(p, n, (0, 0.135, 0.190 if j < C - 1 else 0.165)[i], self.fixed(p, bind), "Rozety")
                     else:
                         self.bead(p, n, 0.066, self.fixed(p, bind), "Rozety")
                 # its upper edge behind the yoke, from side to side over the root of the tail
@@ -856,6 +857,11 @@ class Palfrey(Merchant):
                     p = self.st.grid(self.nm("band"), g, "satin", "band", bind, "Siatka", uv="norm", inside=mid, share="band", dens=1.3 if face > 0 else 1.0)
                     p.tube_path = dense(g.mean(0) - np.array([r[2] for r in rows]) * face * 0.06)  # (round the last bend one middle is not enough)
                     p.turned = np.ones(12, bool)
+                if a >= 4 and not b1:  # a lining the colour of the shaded coat: in the gallop the sky showed between the thighs here
+                    g = np.array([[at(v, (a + 2 * k) / C, 0.010)[0] for k in np.linspace(0, 1, 4)] for v in (0.93, 0.70)])
+                    p = self.st.grid(self.nm("lining"), g, "satin", "lining", bind, "Siatka", uv="norm", inside=g.reshape(-1, 3).mean(0) - at(0.8, (a + 1) / C, 0)[1] * 4,
+                                     share="lining", dens=0.3)
+                    p.turned = np.ones(8, bool)
             r = np.random.default_rng(7 + sd)
             for j in range(C + 1):
                 big = j % 2 == 0
@@ -890,13 +896,13 @@ class Palfrey(Merchant):
         """Two ivory swans stand on the saddle's back board, breast to breast; their necks bend into a heart, open in the middle. Low:
         the capes lie over them."""
         b = self.b_saddle
-        lean = math.tan(math.radians(self.CANTLE[2]))
+        lean, TILT = math.tan(math.radians(self.CANTLE[2])), 0.70  # above the board the necks (hardly the wings) bow forward, towards the rider and the light
 
         def C(x, y, o=0.0):
             c = math.sqrt(max(1 - (x / 0.72) ** 2, 0.02))
-            y = 3.90 + (y - 3.90) * 0.80  # (higher, they come out through the shortest cloak)
-            return V(x, y, 0.025 + 0.26 * c + (y - 3.62) * lean + o)
-        N = lambda x: unit(V(x * 0.55, -lean, 1.0))  # noqa: E731
+            y = 3.90 + (y - 3.90) * 0.76  # (higher or further back, they come out through the shortest cloak in the gallop)
+            return V(x, y, 0.025 + 0.26 * c + (y - 3.62) * lean - TILT * (1 - 0.8 * smooth(0.27, 0.42, x)) * max(y - 4.13, 0) + o)
+        N = lambda x: unit(V(x * 0.55, TILT * 0.6 * (1 - 0.8 * smooth(0.27, 0.42, x)) - lean, 1.0))  # noqa: E731
         for sd in (-1, 1):
             def pt(x, y, o=0.0, sd=sd):
                 return C(x, y, o) * [sd, 1, 1]
@@ -1145,9 +1151,9 @@ if __name__ == "__main__":
     def aim(cam, target, yaw, pitch, **kw):
         """The wardrobe icon (512 px) shows this set from behind: its signature is there."""
         if B.bpy.context.scene.render.resolution_x == 512:
-            target, yaw, pitch, kw = (0, 2.95, -0.25), 132, 24, dict(ortho=6.5)
+            target, yaw, pitch, kw = (0, 2.80, -0.25), 132, 24, dict(ortho=6.8)
         return _aim(cam, target, yaw, pitch, **kw)
     B.W.aim = aim
     if "--variant" in sys.argv:
         VARIANT = sys.argv[sys.argv.index("--variant") + 1]
-    run(Palfrey, styles, "gear_mountskin_ivory", "Kosc sloniowa", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../art/mounts/gear/gear_mountskin_ivory.glb"), "v2", **CFG)
+    run(Palfrey, styles, "gear_mountskin_ivory", "Kosc sloniowa", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../art/mounts/gear/gear_mountskin_ivory.glb"), "v3", **CFG)
