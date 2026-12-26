@@ -1,4 +1,28 @@
-# Wpisy do plików wspólnych: swiat.posterunek v01
+# Wpisy do plików wspólnych: swiat.posterunek v02
+
+## v02 (2026-12-26): przebudowa całego zestawu
+v01 (17 grudnia) oceniona oczami gracza w pięciu krainach: jednolicie brązowa brama z desek, bez znaku i światła od strony
+przełęczy (stamtąd gracz widzi ją pierwszy raz), stajnia jak szopa, ognisko prawie niewidoczne z drogi, a na zboczach
+skrzynie, drewno i koła wozu tonęły w ziemi. Nazwy części, ich początki, obroty i miejsca w `OUTPOST_PIECES` **bez zmian**.
+
+- **Brama** (`brama`): kamienne filary, oświetlona izba nad drogą z wielkim złotym kołem, obie strony wykończone; wieża z latarnią
+  szlaku (47 st.), na pomost wchodzi się po drabinie; palisada na kamiennej podmurówce, słupy z lampami, drewutnia, towary.
+  Prześwit 18,4 między filarami (16,4 między otwartymi skrzydłami), 15,6 wysoki; gra wymaga 16 × 14.
+- **Wóz** (`woz`): ten sam wóz i konie, teraz na brukowanym postoju, więc koła nie toną w trawie. Tak samo w sześciu osadach,
+  gdzie z zestawu stoi tylko wóz. Postój jest wąski (8,3), bo woźnica stoi tuż obok.
+- **Stajnia** (`stajnia`): dwa boksy (w jednym koń), strych z sianem, izba woźnicy z kominem; oświetlony szczyt patrzy na wóz.
+- **Tablica, drogowskaz**: większe, na kamieniu, pod łupkiem. **Ognisko**: murowane palenisko, ławy, pasiasty daszek ze stołem
+  i posłaniem, latarnia przy drodze.
+- **Kolory** wspólne dla wszystkich krain: szary kamień, ciemny dąb, jasny tynk, niebieskawy łupek, karmazyn, złote koło.
+- Każda stopa schodzi 1,5–2,6 pod zero części, a podłogi leżą ok. 1,3 nad nim: gra stawia część na najniższym punkcie gruntu.
+- 29 125 trójkątów (było 16 466), 125 siatek (było 89), 16 świateł. To więcej niż v01, ale pod limitem 30 000.
+- Dane: kolizje w `PIECES` (`tools/kit/world_models.py`); w `Data/WorldModels` jeden `pad` pod stajnią na Łąkach (zbocze zakrywało
+  jej podłogę); w `tests/worldmodels.spec` nowy punkt pomostu wieży (17,4 zamiast 15,6).
+- Podgląd: `tools/swiat/podglad_posterunku.py`, obrazy `v02_gracz_<kraina>.jpg`.
+
+---
+
+# v01 (poprzednia wersja; liczby i kolory poniżej już nie obowiązują)
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry.
 

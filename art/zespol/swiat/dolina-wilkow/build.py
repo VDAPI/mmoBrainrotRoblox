@@ -23,6 +23,7 @@ import sys
 import bpy  # noqa: E402
 import bmesh
 from mathutils import Euler, Matrix, Vector
+from mathutils.geometry import tessellate_polygon
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 
@@ -33,7 +34,7 @@ def arg(name, default=None):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = arg('--scratch', HERE)            # previews go elsewhere: no GLB is written there
-VER = arg('--ver', 'v01')
+VER = arg('--ver', 'v02')
 SAMPLES = int(arg('--samples', '24'))
 RENDER = '--no-render' not in argv
 REF = 'world_ice_wolf_valley_01'
@@ -547,10 +548,10 @@ def glacier():
     for y in (2, 9, 16, 24, 32, 40, 48, 56, 60):
         L_.append((split(y) - half(y) - 0.6, y, 0.06))
         R_.append((split(y) + half(y) + 0.6, y, 0.06))
-    strip('udeptany', L_, R_, closed=False)
+    strip('udeptany', R_, L_, closed=False)   # (its face up: Roblox draws a mesh from its front only)
     A = [(split(y) - half(y) * k, y, 0.1) for y, k in ((26, 0.1), (32, 0.45), (40, 0.6), (48, 0.6), (56, 0.5))]
     B = [(split(y) + half(y) * k, y, 0.1) for y, k in ((26, 0.1), (32, 0.4), (40, 0.55), (48, 0.62), (56, 0.5))]
-    strip('lod_g', A, B, closed=False)
+    strip('lod_g', B, A, closed=False)
     LIGHTS.append(((split(24), 24, 9), 1500, (0.32, 0.68, 1.0)))
     LIGHTS.append(((split(46), 46, 10), 2200, (0.32, 0.68, 1.0)))
     LIGHTS.append(((split(12), 9, 6), 500, (0.4, 0.74, 1.0)))
@@ -797,43 +798,100 @@ def perch():
         icicle((x, y, 15.1 + (x + 50) * 0.05), (2.8, 1.8, 3.6, 2.2)[k], 0.34, 'lod', 4)
 
 
-def paw(x, y, yaw, s=1.0, z=0.09):
-    """A wolf's paw print: the pad and four toes with claw points."""
+def paw(x, y, yaw, s=0.6, z=0.12):
+    """A wolf's paw print, 2.05 * s long: the heel pad (three-lobed behind) and four toes drawn out to their claws, the two
+    middle ones ahead."""
     ca, sa = math.cos(yaw), math.sin(yaw)
 
     def P(u, v):
         return (x + (u * ca - v * sa) * s, y + (u * sa + v * ca) * s, z)
-    poly('slad', [P(-0.75, -0.42), P(-0.5, -0.8), P(0.05, -0.55), P(0.35, 0), P(0.05, 0.55), P(-0.5, 0.8), P(-0.75, 0.42)])
-    for u, v in ((0.35, -0.86), (0.9, -0.36), (0.9, 0.36), (0.35, 0.86)):
-        poly('slad', [P(u - 0.32, v - 0.05), P(u - 0.05, v - 0.24), P(u + 0.5, v), P(u - 0.05, v + 0.24)])
+    poly('slad', [P(-0.8, -0.2), P(-0.88, -0.5), P(-0.5, -0.66), P(-0.02, -0.3), P(0.1, 0), P(-0.02, 0.3), P(-0.5, 0.66), P(-0.88, 0.5), P(-0.8, 0.2)])
+    for u, v, sp in ((0.12, -0.66, -0.1), (0.62, -0.27, -0.04), (0.62, 0.27, 0.04), (0.12, 0.66, 0.1)):
+        poly('slad', [P(u - 0.3, v - 0.07), P(u + 0.08, v - 0.19), P(u + 0.55, v + sp), P(u + 0.08, v + 0.19), P(u - 0.3, v + 0.07)])
+
+
+def spline(pts, closed=False, step=0.5):
+    """Points `step` apart along a Catmull-Rom curve through `pts`."""
+    n = len(pts)
+    out = []
+    for i in range(n if closed else n - 1):
+        q = [Vector(pts[(i + k) % n] if closed else pts[min(max(i + k, 0), n - 1)]) for k in (-1, 0, 1, 2)]
+        m = max(2, int((q[2] - q[1]).length / step))
+        for j in range(m):
+            t = j / m
+            out.append(0.5 * (2 * q[1] + (q[2] - q[0]) * t + (2 * q[0] - 5 * q[1] + 4 * q[2] - q[3]) * t * t
+                              + (3 * q[1] - q[0] - 3 * q[2] + q[3]) * t ** 3))
+    return out if closed else out + [Vector(pts[-1])]
 
 
 def tracks():
     group('slady')
+    rr = random.Random(77)
+    done = []
 
-    def walk(pts, step=3.4, gap=0.75, s=1.05):
+    def walk(pts, step=2.9, gap=0.42):
+        """One wolf's trail at a trot: the prints left and right of a nearly straight line, 4.3 studs apart in the world
+        (the model stands at scale 1.5), each 1.85 long. Where trails cross, the later wolf's print is trodden out."""
+        line = spline(pts, step=0.1)
         d, k = 0.0, 0
-        P = [Vector((*p, 0)) for p in pts]
-        for a, b in zip(P, P[1:]):
-            L = (b - a).length
-            u = (b - a) / L
-            while d < L:
-                q = a + u * d + Vector((-u.y, u.x, 0)) * gap * (1 if k % 2 else -1)
-                paw(q.x, q.y, math.atan2(u.y, u.x), s)
-                k += 1
-                d += step
-            d -= L
-    walk([(-16.5, -20), (-13, -30), (-4, -44), (-2, -58)])
-    walk([(-45.5, -18.5), (-33, -30), (-16, -36), (4, -32), (19, -24), (34, -17)])
-    walk([(20.5, 22), (20, 4), (15, -14), (6, -27)])
-    walk([(-15, -24), (-24, -36), (-37, -46), (-41, -53)])
-    # the trodden floor of the pack: a ragged patch of packed snow and the way to the gate
+        for a, b in zip(line, line[1:]):
+            d += (b - a).length
+            if d < step:
+                continue
+            d = 0.0
+            u = (b - a).normalized()
+            q = a + Vector((-u.y, u.x)) * gap * (1 if k % 2 else -1)
+            k += 1
+            if all((q - o).length > 2.3 for o in done):
+                done.append(q)
+                paw(q.x, q.y, math.atan2(u.y, u.x) + rr.uniform(-0.09, 0.09))
+    walk([(-17, -19), (-14.5, -28), (-7, -40), (-2.5, -48), (-1.6, -60)])          # the near den, out by the gate
+    walk([(-45.5, -18.5), (-37, -28), (-22, -34.5), (-2, -32.5), (17, -25), (34, -17)])  # the far den to the east den
+    walk([(20.5, 22), (19.5, 6), (14.5, -10), (9, -20), (6.5, -36), (2.2, -50), (2.0, -59)])  # the split, out by the gate
+    walk([(-41, -52), (-36, -44), (-29.5, -39.5), (-24.5, -28), (-19.5, -21)])     # the leopard's rock to the near den
+
+    # The trodden floor of the pack: one patch from the gate over the field to the split's own floor, its rim uneven, in
+    # two tones (half-trodden snow round the packed one), so no hard edge stands against the clean snow. One level: the
+    # two tones share their border, nothing lies over anything, and the outer rim runs out under the snow (no lip, no
+    # shadow line).
     group('plac')
     rr = random.Random(520)
-    ring = [(0 + 20.5 * rr.uniform(0.88, 1.08) * math.cos(a), -30 + 16.5 * rr.uniform(0.9, 1.08) * math.sin(a), 0.05) for a in [2 * math.pi * i / 22 for i in range(22)]]
-    poly('udeptany', ring)
-    strip('udeptany', [(-5.2, -40, 0.045), (-4.4, -48, 0.045), (-4.8, -56, 0.045), (-4.0, -64, 0.045)], [(5.4, -40, 0.045), (4.6, -48, 0.045), (4.9, -56, 0.045), (4.0, -64, 0.045)], closed=False)
-    strip('udeptany', [(9, -19, 0.04), (12.5, -8, 0.04), (13.0, 2.5, 0.04)], [(17.5, -22, 0.04), (23.0, -9, 0.04), (26.4, 2.5, 0.04)], closed=False)
+    xl, xr = split(2) - half(2) - 0.6, split(2) + half(2) + 0.6
+    # from the split's right corner round by the gate to its left corner: the packed snow's rim, and how far the
+    # half-trodden one reaches out of it
+    rim = [((xr, 2.0), 0.0), ((25.0, -4.5), 1.4), ((22.5, -11.0), 2.4), ((23.0, -17.5), 3.0), ((26.5, -19.0), 2.0), ((22.0, -23.5), 3.2),
+           ((18.4, -30.0), 2.4), ((17.5, -36.5), 3.4), ((11.5, -41.5), 2.8), ((6.0, -46.0), 2.6), ((4.0, -52.0), 1.8), ((3.4, -57.5), 1.6),
+           ((0.3, -60.5), 1.5), ((-3.2, -57.0), 1.6), ((-3.9, -51.0), 2.2), ((-7.5, -45.5), 2.6), ((-13.0, -42.0), 3.4), ((-18.0, -37.5), 2.4),
+           ((-24.0, -36.0), 1.8), ((-23.0, -31.0), 2.4), ((-19.0, -26.0), 2.6), ((-17.0, -19.5), 1.6), ((-12.0, -19.8), 2.6),
+           ((-5.0, -16.6), 2.8), ((2.0, -17.6), 2.4), ((7.0, -13.5), 2.6), ((9.0, -6.5), 1.6), ((xl, 2.0), 0.0)]
+    line = spline([(p[0], p[1], w) for p, w in rim], step=1.7)
+    inner, outer = [], []
+    for i, p in enumerate(line):
+        a, b = line[max(i - 1, 0)], line[min(i + 1, len(line) - 1)]
+        u = Vector((b.x - a.x, b.y - a.y)).normalized()
+        out = Vector((u.y, -u.x)) * -1.0   # the rim runs clockwise seen from above: its outside is on the left
+        w = max(p.z, 0.0)
+        end = i in (0, len(line) - 1)
+        inner.append(Vector((p.x, p.y)) + out * (0 if end else rr.uniform(-0.45, 0.45) * min(w, 1)))
+        outer.append(Vector((p.x, p.y)) + out * (0 if end else max(0.5, w * rr.uniform(0.85, 1.15))))
+    low = {tuple(p) for p in outer[1:-1]}
+    zz = lambda p: -0.06 if tuple(p) in low else 0.06 if p.y > 1.99 else 0.07
+    for tone, loop in (('udeptany', inner), ('snieg2', None)):
+        if loop:
+            tri = tessellate_polygon([[Vector((p.x, p.y, 0)) for p in loop]])
+            for t in tri:
+                q = [loop[i] for i in t]
+                if (q[1] - q[0]).cross(q[2] - q[0]) < 0:
+                    q.reverse()
+                poly(tone, [(p.x, p.y, zz(p)) for p in q])
+        else:
+            for i in range(len(inner) - 1):
+                for q in ((inner[i], outer[i], outer[i + 1]), (inner[i], outer[i + 1], inner[i + 1])):
+                    q = [p for k, p in enumerate(q) if all((p - o).length > 1e-4 for o in q[:k])]
+                    if len(q) == 3:
+                        if (q[1] - q[0]).cross(q[2] - q[0]) < 0:
+                            q.reverse()
+                        poly(tone, [(p.x, p.y, zz(p)) for p in q])
 
 
 # ---------------------------------------------------------------- drifts, pines, boulders

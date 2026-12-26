@@ -2730,7 +2730,7 @@ describe("the ladders of the world's models", function()
 		{ "world_smuggler_wreck_01", nil, 0.3, { -1.47, -3.65 }, 7.59 }, -- v02: up the stern's side, up the bow's
 		{ "world_smuggler_wreck_01", nil, 1.26, { 23.4, -17.63 }, 10.2 },
 		{ "world_trapper_camp_01", nil, 2, { -53, -10.9 }, 14.3 },
-		{ "world_outpost_set_01", "brama", 0, { -15, 6.2 }, 15.6 },
+		{ "world_outpost_set_01", "brama", 0, { -16, 7.2 }, 17.4 },
 		{ "world_orc_camp_01", nil, 0.3, { -42.2, -26.0 }, 11.95 },
 		{ "world_orc_camp_01", nil, 0.3, { 42.2, -26.0 }, 11.95 },
 		{ "world_orc_camp_01", nil, 0.3, { -42.2, 26.0 }, 11.95 },

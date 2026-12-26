@@ -857,3 +857,15 @@ Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i światła w kodz
 Martwa Oaza v02 (hieny, Spalone Pustkowia): jeden plik zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world (bez dzielenia i skalowania):
   world_dead_oasis_01.glb        kolos Matki Wód z suchym dzbanem nad niecką, nory hien, głowa i dłoń powalonej bliźniaczki (miejsce Elity), stele przy wejściu; 27 733 trójkąty, 61 siatek
 Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i wydmy (teren) w kodzie są już z v02, więc kod i plik wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, Dolina Lodowych Wilków v02: podmiana)
+
+Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world (bez dzielenia i skalowania):
+  world_ice_wolf_valley_01.glb   mniejsze tropy łap w czytelnych szlakach, miękki brzeg udeptanego śniegu; 21 213 trójkątów, 31 siatek
+Potem tools/studio/sort_imports.luau i zapis miejsca.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, zestaw posterunków v02: podmiana)
+
+Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world (bez dzielenia i skalowania, jeden wspólny początek):
+  world_outpost_set_01.glb       kamienna brama z oświetloną izbą i wieżą z latarnią, wóz na bruku, stajnia z izbą woźnicy, tablica, drogowskaz, obozowisko; 29 125 trójkątów, 125 siatek
+Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i światła w kodzie są już z v02, więc kod i plik wchodzą razem.
