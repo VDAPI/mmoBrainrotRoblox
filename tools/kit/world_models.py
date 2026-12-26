@@ -6958,30 +6958,28 @@ PREPARED['world_ice_wolf_valley_01'] = {
 
 # prepared: krysztaly-jeziora
 def crystal_heart_collision(objs, spec):
-    """The great crystals, the cave's shell, the piers, the leaning plates, the gate and the unborn from their meshes
-    (storey_boxes: the cave open from mouth to mouth, the ways over it cut free), the loop over the plates as thin ramps
-    along the art's own points with the platforms, the ship's deck as strips along its tilted keel line with its
-    bulwarks, deckhouse and mast; the pillars' shards. No collision: the heart and its claws, small crystals, the
-    windows, drifts, icicles, the sail on the deck."""
+    """v02: the broken sheet as low flat boxes over its plates, the Elite's stage as a disc; the ridge's floes, the fan, the
+    cavern's shell (open from mouth to mouth), the three colossi, the crown and the piers from their meshes (storey_boxes);
+    the ways up over the tilted floes as thin ramps along the art's own points; the ship's deck as strips along its tilted
+    keel line with its bulwarks, deckhouse and mast, its belly from the keel up. No collision: the heart and its claws, icicles,
+    drifts, the sail on the deck."""
     ns = art_namespace(spec['art_build'])
     V, SHIP, DK, ST = ns['Vector'], ns['SHIP'], ns['DK'], ns['ST']
     inv = SHIP.inverted()
-    bendw, prow, s_in, s_out = (tuple(ns[k]) for k in ('BENDW', 'PROW', 'SHIP_IN', 'SHIP_OUT'))
+    pt = lambda p: tuple(round(c, 2) for c in p)
+    foot, s_out, a0, a1, b0, b1, prow = (pt(p) for p in (ns['SHIP_FOOT'], ns['SHIP_OUT'], *ns['WAY_A'], *ns['WAY_B'], ns['PROW']))
+    d1, fz = ns['D1'], ns['FLOOR_Z']
 
     def at(u, v, w=DK):
-        return tuple(round(c, 2) for c in SHIP @ V((u, v, w)))
+        return pt(SHIP @ V((u, v, w)))
 
     def half(u):
         for a, b in zip(ST, ST[1:]):
             if a[0] <= u <= b[0]:
                 return a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0])
         return 0.0
-    end = tuple(prow[i] + (prow[i] - (42, 27.5, 17)[i]) * 0.09 for i in range(3))  # the lookout's tip
-    ways = [([(21.5, -26, 0.05), (42, -13.2, 8), (49, -9, 8), (49.7, -1.5, 8), (47.3, 21.5, 17), (45, 29.5, 17)], 4.6),
-            ([(42, 27.5, 17), (31.0, 6.2, 22.7), prow, end], 4.2),
-            ([(45, 29.5, 17), (41.5, 34, 17), (10, 53.5, 22), (4, 53.5, 22), (-3.5, 53, 22), bendw], 4.4),
-            ([bendw, s_in], 4.2), ([(-30, -34, 0.05), s_out], 4.2)]
-    plates = [(49, -9, 8.0, 8.2), (45, 29.5, 17.0, 8.7), (-33, 42, 14.6, 5.2), (4, 53.5, 22.0, 7.8)]
+    ways = [([foot, s_out], 5.5), ([a0, a1, d1[:3]], 5.5), ([d1[:3], b0, b1], 5.3)]
+    plates = [(d1[0], d1[1], d1[2], 7.6), (*prow, 6.7)]
     paths = [{'pts': p, 'half': h + 0.6} for p, h in ways]
 
     def deck(x, y):
@@ -7000,38 +6998,82 @@ def crystal_heart_collision(objs, spec):
             if math.hypot(x - px, y - py) < r:
                 return pz
         return way_level(paths, x, y)
-    rock = ['krysztal_wielkie_przod', 'krysztal_srednie', 'krysztal_filary', 'krysztal_kra', 'krysztal_brama',
-            'krysztal_pod_statkiem', 'krysztal_nienarodzone', 'krysztal_dziob', 'krysztal_statek']
-    out = storey_boxes(objs, {'names': rock, 'clip': lambda x, y: deck(x, y) is None, 'step': 2.0, 'tol': 4.0, 'high': (26.0, 40.0), 'thin': 1.4, 'zmin': 1.6,
-                             'below': 10.0, 'foot': 6.0, 'level': level})
-    out += storey_boxes(objs, {'names': ['krysztal_kopiec', 'krysztal_wielkie_tyl'], 'step': 2.0, 'tol': 4.0, 'high': (26.0, 40.0),
-                              'thin': 0.8, 'zmin': 1.6, 'below': 18.0, 'level': level})
-    # the ship's belly on its crystals and broken ice: solid from the ice to under the deck
-    for j in range(-6, 14):
-        row = [(i * 2, deck(i * 2 + 1, j * 2 + 1)) for i in range(-36, -10)]
-        row = [(x, z) for x, z in row if z is not None]
-        for k in range(0, len(row), 3):
-            part = row[k:k + 3]
-            out.append(box((part[0][0], part[-1][0] + 2), (j * 2, j * 2 + 2), (0.0, round(min(z for _, z in part) - 0.7, 1))))
-    # the mound and the crystals' feet as one block 15 high round the cave: from the ground a wall, over it a roof to run
-    # off, no crevices between them to fall into
-    for b in out:
-        cx, cy = (b['x'][0] + b['x'][1]) / 2, (b['y'][0] + b['y'][1]) / 2
-        if math.hypot(cx, cy - 20) < 27.0 and 5.5 <= b['z'][1] < 15.0 and level(cx, cy) is None:
-            b['z'] = (b['z'][0], 15.0)
-    out += [box((-20, -12), (4, 32), (0.0, 15.0)), box((12, 20), (4, 32), (0.0, 15.0)), box((-54, -50), (-34, -28), (0.0, 9.0)),
-            box((-24, -20), (8, 12), (0.0, 15.0))]
-    # the hollows between the mound, the crystals and the plates; not the cave (open at both ends under its roof)
-    out += pit_fill(out, 2.0, 5.0, level)
+    # the sheet: a flat floor over its plates (runs of cells, alike rows together)
+    trees, runs_ = ray_trees(objs, ['krysztal_tafla']), {}
+    for j in range(-40, 40):
+        run = None
+        for i in range(-36, 38):
+            z = top_at(trees, i * 2 + 1, j * 2 + 1)
+            if z is not None and z > -0.2:
+                run = [i, i + 1] if run is None else [run[0], i + 1]
+            elif run:
+                runs_.setdefault(tuple(run), []).append(j)
+                run = None
+    out = []
+    for (i0, i1), rows in sorted(runs_.items()):
+        start = rows[0]
+        for a, b in zip(rows, rows[1:] + [None]):
+            if b != a + 1:
+                out.append(box((i0 * 2, i1 * 2), (start * 2, a * 2 + 2), (-0.5, fz)))
+                start = b
+    sx, sy, sr = ns['STAGE']
+    out.append(cyl((sx, sy), sr + 1.1, (-0.5, ns['STAGE_Z'])))
+    rock = ['krysztal_wielkie_przod', 'krysztal_srednie', 'krysztal_filary', 'krysztal_korona',
+            'krysztal_kolos', 'krysztal_paszcza', 'krysztal_kopiec', 'krysztal_wielkie_tyl']
+    solid = storey_boxes(objs, {'names': rock, 'step': 2.0, 'tol': 4.0, 'high': (24.0, 40.0), 'thin': 0.8, 'zmin': 1.6, 'below': 20.0,
+                                'foot': 3.0, 'level': level})
+    # the ship's belly, from the hull's outside up to under the deck
+    prof = [(0.0, 0.0), (0.55, 0.10), (0.84, 0.34), (0.97, 0.62), (1.0, 0.82)]
+    for j in range(-14, 9):
+        for i in range(-36, -10):
+            x, y = i * 2 + 1, j * 2 + 1
+            z = deck(x, y)
+            if z is None:
+                continue
+            p = inv @ V((x, y, z))
+            u = max(-14.5, min(p.x, 15.1))
+            a, b = next((a, b) for a, b in zip(ST, ST[1:]) if a[0] <= u <= b[0])
+            t = (u - a[0]) / (b[0] - a[0])
+            kz, gz = a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t
+            q = min(1.0, abs(p.y) / max(0.1, half(u)))
+            v = next((v0 + (v1 - v0) * (q - q0) / (q1 - q0) for (q0, v0), (q1, v1) in zip(prof, prof[1:]) if q0 <= q <= q1), 0.8)
+            low = at(p.x, p.y, kz + (gz - kz) * v)[2]
+            solid.append(box((x - 1, x + 1), (y - 1, y + 1), (round(low, 1) if low > 5.0 else 0.0, round(z - 0.7, 1))))
+    solid += storey_boxes(objs, {'names': ['krysztal_pod_statkiem'], 'step': 2.0, 'tol': 2.5, 'zmin': 1.6, 'foot': 3.0, 'level': level,
+                                 'below': 6.0})
+    # the floes on edge as they lean: slices across, each as high as a body, the snow blown up behind them as a slope
+    for a, kw, _ in record_steps(ns, ['floe'], lambda n: n['build_scene']())['floe']:
+        x, y, face_to, h, w, back, th = a[:7]
+        if 980 <= a[7] < 990:
+            continue  # (under the ship: from the mesh above)
+        t, b = math.radians(face_to), math.radians(back)
+        f, s_ = (math.cos(t), math.sin(t)), (-math.sin(t), math.cos(t))
+        n = max(1, round(h / 4.5), math.ceil(h * math.tan(b) / 2.2))
+        for k in range(n):
+            z0, z1 = h * k / n, h * (k + 1) / n * (0.96 if k == n - 1 else 1.0)
+            thick = th / math.cos(b) + (z1 - z0) * math.tan(b)
+            off = -z0 * math.tan(b) - thick / 2 - 0.1
+            wide = max(1.0, w * (0.53 if k < n - 1 or n == 1 else 0.46) - thick / 2)
+            c = (x + f[0] * off, y + f[1] * off)
+            if any(level(c[0] + s_[0] * u, c[1] + s_[1] * u) is not None and level(c[0] + s_[0] * u, c[1] + s_[1] * u) < z1 for u in (-wide, 0, wide)):
+                continue
+            solid.append(seg_box((c[0] - s_[0] * wide, c[1] - s_[1] * wide), (c[0] + s_[0] * wide, c[1] + s_[1] * wide), round(thick / 2, 2),
+                                 (0.0 if k == 0 else round(z0, 1), round(z1, 1))))
+        if a[8] if len(a) > 8 else True:
+            far, near = th / math.cos(b) + 3.2, th / math.cos(b) + 0.42 * h * math.tan(b) - 0.4
+            if far > near + 1:
+                solid.append(ramp_between((x - f[0] * far, y - f[1] * far), (x - f[0] * near, y - f[1] * near), round(w * 0.46, 2), 0.0, round(0.42 * h, 1), -0.5))
+    solid += pit_fill(solid, 2.0, 5.0, level)
+    out += solid
     for pts, h in ways:
         # solid to the ice where nobody stands upright under them
-        for w in thin_way(pts, h, 1.4, 8.0, 3.0):
-            if w['kind'] == 'ramp' and w['base'] < 5.5:
+        for w in thin_way(pts, h, 1.6, 8.0, 3.0):
+            if w['kind'] == 'ramp' and w['base'] < 5.0:
                 w['base'] = 0
-            elif w['kind'] != 'ramp' and w['z'][0] < 5.5:
+            elif w['kind'] != 'ramp' and w['z'][0] < 5.0:
                 w['z'] = (0.0, w['z'][1])
             out.append(w)
-    out += [cyl((x, y), r, (0.0 if z < 9 else z - 2.0, z)) for x, y, z, r in plates]
+    out += [cyl((x, y), r, (round(z - 2.6, 1), z)) for x, y, z, r in plates]
     # the deck: three strips along the keel line, each at its own height, as wide as the hull lets them
     for v0, v1, u0, u1 in ((-1.7, 1.7, -14.8, 12.6), (1.7, 5.0, -10.5, 7.5), (-5.0, -1.7, -10.5, 7.5)):
         vm = (v0 + v1) / 2
@@ -7043,36 +7085,37 @@ def crystal_heart_collision(objs, spec):
             p, q = at(a[0], s_ * (a[1] - 0.2)), at(b[0], s_ * (b[1] - 0.2))
             top = max(at(a[0], s_ * a[1], a[3])[2], at(b[0], s_ * b[1], b[3])[2])
             out.append(seg_box(p[:2], q[:2], 0.45, (round(min(p[2], q[2]) - 1.0, 1), round(top, 1))))
+    p, q = at(-12.0, -2.9, DK + 1.0), at(4.4, -3.4, DK + 1.0)  # the mast's upper part with the furled sail
+    for k in range(4):
+        a, b = (V(p).lerp(V(q), t) for t in (k / 4, (k + 1) / 4))
+        out.append(seg_box(tuple(a)[:2], tuple(b)[:2], 0.9, (round(min(a.z, b.z) - 2.0, 1), round((a.z + b.z) / 2 + 0.9, 1))))
     p, q = at(6.0, -0.35), at(10.8, -0.35)
-    out.append(seg_box(p[:2], q[:2], 2.9, (round(q[2] - 1.5, 1), round(p[2] + 7.0, 1))))
+    out.append(seg_box(p[:2], q[:2], 2.9, (round(p[2] - 1.5, 1), round(q[2] + 7.0, 1))))
     p = at(1.1, -1.3)
     out.append(cyl(p[:2], 0.8, (round(p[2] - 0.5, 1), round(p[2] + 15.0, 1))))
-    # the shards on their pillars
-    for x, y, h, s_ in ((-37, -50, 13, 2.9), (-31, -59, 8, 2.0), (52, -58, 11, 2.5), (62, -10, 15, 3.0), (-63, 3, 12, 2.6),
-                        (-56, 46, 14, 3.0), (62, 28, 10, 2.3), (-64, -16, 8, 1.9)):
-        out.append(cyl((x, y), round(s_ * 0.6 + 0.6, 2), (0.0, float(h))))
     return out
 
 
 PREPARED['world_crystal_heart_01'] = {
-    # Lodowe Szczyty, the Crystal Heart of the Frozen Lake (frostpeak_lake, 82-90): great crystals burst through the ice
-    # to 76, the pale heart (28) in claws of ice over a cave from the plaza to the lake behind, the loop over the thrown
-    # up plates (8 / 17 / the lookout at 25.5 / 22) to the fishing boat lifted out of the ice and back down, the unborn
-    # elementals, shards on pillars, clear windows with fish. The origin is the middle at the ice's level.
-    'art': 'krysztaly-jeziora/v01.glb', 'source': 'swiat.krysztaly-jeziora v01', 'prefix': 'krysztal',
-    'art_build': 'krysztaly-jeziora/build.py',
+    # Lodowe Szczyty, the Crystal Heart of the Frozen Lake (frostpeak_lake, 82-90), v02: a bowl of dark cracked ice in a
+    # pressure ridge of floes on edge; the plaza, behind it the Elite's raised round of clear ice, over it the pale heart in
+    # the great fan (to 88), held by two colossi of ice over a cavern open to the lake behind; a third colossus crawls out of
+    # the ridge, the lifted fishing boat with its lantern on the other side; two tilted floes lead up to its deck and to a
+    # lookout at 13. The origin is the middle at the ice's level.
+    'art': 'krysztaly-jeziora/v02.glb', 'source': 'swiat.krysztaly-jeziora v02', 'prefix': 'krysztal',
+    'art_build': 'krysztaly-jeziora/build_v02.py',
     'drop': ['world_crystal_heart_01__ref'],
-    'mats': dict(PREPARED_MATS, tafla='Ice', tafla2='Ice', lod2='Ice', lod3='Ice', grota='Ice', grota2='Ice', zar_lodu='Ice',
-                 zyw='Ice', zyw2='Ice', zyw3='Ice', babel='Ice', nieb='Glass', nieb2='Glass', nieb3='Glass', turk='Glass',
-                 turk2='Glass', turk3='Glass', fiol='Glass', fiol2='Glass', fiol3='Glass', krawedz='Glass', glebia='Glass',
-                 serce='Neon', serce2='Neon', swiatlo='Neon', ryba='SmoothPlastic', mrok='SmoothPlastic', burta='WoodPlanks',
-                 pas='WoodPlanks', zagiel='Fabric', siec='Fabric'),
+    'mats': dict(PREPARED_MATS, lod_c='Ice', lod_c2='Ice', lod_c3='Ice', lod_k='Ice', lod_t='Ice', lod2='Ice', lod3='Ice', lod4='Ice',
+                 grota='Ice', grota2='Ice', zar_lodu='Ice', zyw='Ice', zyw2='Ice', zyw3='Ice', babel='Ice', nieb='Glass', nieb2='Glass',
+                 nieb3='Glass', turk='Glass', turk2='Glass', turk3='Glass', fiol='Glass', fiol2='Glass', fiol3='Glass', krawedz='Glass',
+                 krawedz2='Ice', szron='Ice', glebia='Glass', serce='Neon', serce2='Neon', swiatlo='Neon', ryba='SmoothPlastic', mrok='SmoothPlastic',
+                 burta='WoodPlanks', pas='WoodPlanks', zagiel='Fabric', siec='Fabric'),
     'shadowless': ['krysztal_serce', 'krysztal_serce2', 'krysztal_swiatlo', 'krysztal_ogien', 'krysztal_ryba', 'krysztal_babel',
-                   'krysztal_glebia'],
-    'lights': [light((0, 8, 27), 60, 2.2, '#8CD9FF', lamp=False), light((-9, 18, 46), 40, 1.0, '#8CD9FF', lamp=False),
-               light((9, 26, 44), 40, 1.0, '#8CD9FF', lamp=False), light((0, 20, 9), 24, 1.6, '#59B8FF', lamp=False),
-               light((0, 4, 7), 14, 1.0, '#59B8FF', lamp=False), light((0, 38, 7), 14, 1.0, '#59B8FF', lamp=False),
-               lamp((-64.5, -7.8, 25.1), 18, 1.3, '#FF9947'), lamp((-55.1, -2.7, 14.8), 8, 0.9, '#FF9947')],
+                   'krysztal_glebia', 'krysztal_lod_c', 'krysztal_lod_c2', 'krysztal_lod_c3', 'krysztal_lod_k', 'krysztal_szron'],
+    'lights': [light((0, 28, 31), 60, 2.2, '#8CD9FF', lamp=False), light((-10, 40, 50), 40, 1.0, '#8CD9FF', lamp=False),
+               light((10, 46, 48), 40, 1.0, '#8CD9FF', lamp=False), light((0, 40, 9), 26, 1.7, '#59B8FF', lamp=False),
+               light((0, 29, 8), 20, 1.2, '#59B8FF', lamp=False), light((0, 58, 7), 14, 1.0, '#59B8FF', lamp=False),
+               lamp((-29.0, -13.4, 26.6), 20, 1.4, '#FF9947'), lamp((-36.2, -6.3, 15.8), 8, 0.9, '#FF9947')],
     'collide_fn': crystal_heart_collision,
 }
 # (end krysztaly-jeziora)

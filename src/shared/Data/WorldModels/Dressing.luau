@@ -142,9 +142,9 @@ local DRESSING: { Dressing } = {
 		place = "crystal_heart",
 		set = "frost",
 		pieces = {
-			{ piece = "sople", at = { -30.8, -81.9 }, yaw = 175 },
-			{ piece = "rycerz1", at = { -53, -42.2 }, yaw = 70 },
-			{ piece = "oreze", at = { 43.9, -60.5 }, yaw = 245 },
+			{ piece = "sople", at = { 39, -2 }, yaw = 300 },
+			{ piece = "rycerz1", at = { -40, -4 }, yaw = 60 },
+			{ piece = "oreze", at = { -38.4, -64 }, yaw = 120 },
 		},
 	},
 	{
