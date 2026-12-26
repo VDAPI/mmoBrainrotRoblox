@@ -965,10 +965,11 @@ def build(name, spec):
 
 
 # ------------------------------------------------------------------------------------------------ the outposts' set
-# swiat.posterunek v01: seven objects (WPISY), each with several materials. The pieces' frames are the art's LAYOUT
-# (build.py: the point and the turn each piece was built at); the loose props go to the piece they stand by.
+# swiat.posterunek v02: six objects (WPISY), each with several materials. The pieces' frames are the art's LAYOUT
+# (build.py: the point and the turn each piece was built at).
 OUTPOST = {
-    'art': 'posterunek/v01.glb', 'source': 'swiat.posterunek v01',
+    'art': 'posterunek/v02.glb', 'source': 'swiat.posterunek v02',
+    'mats': dict(MAT, dach2='RoofShingles', okiennica='WoodPlanks'),
     'rename': None,
     'shadowless': [],
     'collide': [],
@@ -976,65 +977,84 @@ OUTPOST = {
 
 PIECES = {
     # the gate over the road (origin = the road's middle under it, the front -Y towards the approach); passage 18.4
-    # between the posts' plinths, nothing under 14.2 over it; the palisade's wings bend towards the approach
+    # between the piers (the open leaves stand 8.2 off the middle), nothing under 15.6 over it; the palisade's wings bend
+    # towards the approach
     'brama': {'origin': (0.0, 0.0, 0.0), 'yaw': 0.0, 'collide': [
-        box((9.2, 11.8), (-1.4, 1.4), (0, 21)),  # the posts
-        box((-11.8, -9.2), (-1.4, 1.4), (0, 21)),
-        box((-11.8, 11.8), (-1.4, 1.4), (14.2, 18)),  # the lintel and its board
-        box((11.2, 28.5), (-0.4, 2.2), (0, 13)),  # the palisade
-        box((-28.5, -11.2), (-0.4, 2.2), (0, 13)),
-        rotated_box(32.0, -3.0, 5.4, 0.9, (0, 12.5), -42),
-        rotated_box(-32.0, -3.0, 5.4, 0.9, (0, 12.5), 42),
-        # the watch box on its legs (posterunek/build.py: LX -16.6, LY 3.6): the braced legs up to the deck (15.6), the
-        # breastwork on three sides (the gate's side open), the ladder's truss at the yard's side up to its top
-        box((-20.6, -12.6), (-0.4, 7.6), (0, 15.6)),
-        box((-20.6, -12.6), (-0.6, -0.1), (15.6, 18.8)),
-        box((-20.8, -20.3), (-0.4, 7.6), (15.6, 18.5)),
-        box((-20.6, -12.6), (7.35, 7.8), (15.6, 18.4)),
-        ladder_truss((-16.6, 3.6, 0.0), 1.6, 5.25, 0.0, 18.4),
-        box((8.3, 9.1), (1.2, 10), (0, 14)),  # the open leaves behind the gate
-        box((-9.1, -8.3), (1.2, 10), (0, 14)),
-        box((10.9, 16.9), (-4.6, -2.1), (0, 3.2)),  # crates and a barrel against the palisade
-        box((19.3, 26.8), (-2.9, -0.4), (0, 2.8)),  # the woodpile
-        cyl((18.0, -5.0), 0.6, (0, 1.3)),  # the chopping block
+        box((9.2, 14.8), (-3.6, 3.6), (0, 15.6)),  # the piers
+        box((-14.8, -9.2), (-3.6, 3.6), (0, 15.6)),
+        box((-12.4, 14.5), (-4.5, 4.5), (15.6, 24.2)),  # the gatehouse and its roof
+        box((-12.8, 15.1), (-5.4, 5.4), (24.2, 28.0)),
+        box((-12.8, 15.1), (-2.8, 2.8), (28.0, 32.2)),
+        box((14.4, 28.6), (-0.7, 2.3), (0, 12)),  # the palisade on its footing
+        box((-28.6, -14.4), (-0.7, 2.3), (0, 12)),
+        rotated_box(31.9, -2.3, 5.2, 1.4, (0, 12), -41.3),
+        rotated_box(-31.9, -2.3, 5.2, 1.4, (0, 12), 41.3),
+        # the lantern tower (posterunek/build.py TX, TY, TH): solid up to its deck (17.4), the breastwork on three sides
+        # (the gatehouse on the fourth), the ladder's truss on the pass's side up to the rail
+        box((-21.9, -12.9), (-1.1, 7.9), (0, 16.6)),
+        box((-22.7, -12.3), (-1.9, 8.7), (16.6, 17.4)),
+        box((-22.9, -12.3), (-2.0, -1.4), (17.4, 20.4)),
+        box((-22.9, -12.3), (8.2, 8.8), (17.4, 20.4)),
+        box((-22.8, -22.2), (-1.4, 8.2), (17.4, 20.4)),
+        box((-23.4, -12.8), (-2.6, 8.8), (25.0, 28.2)),
+        box((-20.4, -14.4), (0.4, 6.4), (28.2, 42.0)),
+        ladder_truss((-17.4, 3.4, 0.0), 1.4, 6.4, 0.0, 20.4),
+        box((8.2, 9.2), (1.0, 10.2), (0, 14.6)),  # the open leaves behind the gate
+        box((-9.2, -8.2), (1.0, 10.2), (0, 14.6)),
+        box((18.0, 28.4), (-4.1, -0.7), (0, 6.8)),  # the firewood under its lean-to
+        box((13.9, 17.8), (-7.1, -3.1), (0, 1.55)),  # the loading board, its crates and barrel
+        box((14.0, 17.8), (-5.4, -3.4), (1.55, 5.0)),
+        box((-21.7, -15.9), (-3.7, -1.1), (0, 3.3)),  # barrels by the tower's foot
     ]},
-    # the covered wagon, two horses and the hitching rail (front -Y: the horses)
+    # the covered wagon and two horses on their paved stand, the hitching rail (front -Y: the horses)
     'woz': {'origin': (-19.0, -26.0, 0.0), 'yaw': 35.0, 'collide': [
-        box((-3.0, 3.0), (-6.0, 6.0), (0, 9.7)),
-        box((-4.1, 4.1), (-17.6, -16.8), (0, 4.2)),
+        box((-4.15, 4.15), (-18.4, 5.9), (0, 1.2)),
+        box((-3.0, 3.0), (-6.0, 6.0), (1.2, 10.9)),
+        box((-2.4, 2.4), (-14.8, -8.4), (1.2, 6.2)),
+        box((-4.1, 4.1), (-17.6, -16.8), (1.2, 5.4)),
     ]},
-    # the stable, open at its front (-Y): two stalls under a loft; barrels by its side
+    # the stable, open at its front (-Y): two stalls under a loft, the wagoner's room at -X
     'stajnia': {'origin': (-29.0, -9.0, 0.0), 'yaw': 45.0, 'collide': [
-        box((-7.5, 7.5), (4.0, 5.0), (0, 8.2)),  # the back wall
-        box((-7.5, -6.6), (-4.8, 5.0), (0, 8.2)),  # the sides
-        box((6.6, 7.5), (-4.8, 5.0), (0, 8.2)),
-        box((-8.8, 8.8), (-7.2, 6.2), (8.2, 13.3)),  # loft and roof
-        cyl((-2.33, -4.5), 0.45, (0, 8.2)),  # the front posts
-        cyl((2.33, -4.5), 0.45, (0, 8.2)),
-        box((-12.3, -9.3), (-5.2, -1.1), (0, 3.2)),  # the barrels
+        box((-7.7, 7.7), (-5.1, 5.1), (0, 1.45)),  # the floor
+        box((-7.4, -2.2), (-4.7, 4.8), (1.45, 10.0)),  # the room
+        box((-2.2, 7.5), (4.3, 5.0), (1.45, 10.0)),  # the stalls' walls
+        box((6.9, 7.5), (-4.6, 4.3), (1.45, 10.0)),
+        box((2.2, 2.6), (-4.2, 4.3), (1.45, 5.4)),  # the divider and the front posts
+        cyl((2.4, -4.6), 0.5, (1.45, 10.0)),
+        cyl((7.2, -4.6), 0.5, (1.45, 10.0)),
+        box((3.7, 5.8), (-2.5, 3.6), (1.45, 6.4)),  # the horse at its manger
+        box((-8.7, 8.7), (-6.6, 6.6), (9.7, 14.0)),  # loft and roof
+        box((-8.7, 8.7), (-2.8, 2.8), (14.0, 18.4)),
+        box((8.5, 10.7), (-4.4, 1.0), (0, 2.2)),  # the trough
+        box((-9.9, -7.9), (1.2, 4.1), (0, 2.8)),  # the bales
     ]},
     'tablica': {'origin': (12.2, -9.0, 0.0), 'yaw': -35.0, 'collide': [
-        box((-3.8, 3.8), (-0.5, 0.5), (0, 9.6)),
+        box((-4.0, 4.0), (-1.6, 1.4), (0, 1.0)),
+        box((-3.4, 3.4), (-0.5, 0.5), (1.0, 11.4)),
     ]},
     'drogowskaz': {'origin': (11.5, -41.0, 0.0), 'yaw': 10.0, 'collide': [
-        cyl((0.0, 0.0), 0.9, (0, 10.2)),
+        cyl((0.0, 0.0), 1.4, (0, 1.6)),
+        cyl((0.0, 0.0), 0.65, (1.6, 12.4)),
     ]},
-    # the campfire (logs to sit on round it) and the lantern post at the road's edge
+    # the campfire, its benches, the canvas shelter and the lantern post at the road's edge
     'ognisko': {'origin': (17.0, -20.0, 0.0), 'yaw': 0.0, 'collide': [
-        cyl((0.0, 0.0), 2.0, (0, 2.5)),
-        cyl((-8.1, -4.0), 0.5, (0, 9.0)),
-    ], 'lights': [light((0.0, 0.0, 1.8), 30, 1.6, '#FF9950', lamp=False)],
-        'fx': [{'kind': 'fire', 'p': (0.0, 0.0, 0.8)}]},
+        cyl((0.0, 0.0), 2.7, (0, 1.3)),
+        cyl((0.0, 0.0), 1.5, (1.3, 3.8)),
+        cyl((-8.1, -4.0), 1.0, (0, 1.9)),
+        cyl((-8.1, -4.0), 0.5, (1.9, 11.0)),
+        box((-2.2, 2.2), (-5.1, -3.9), (0, 2.0)),
+        rotated_box(-4.3, 1.7, 1.9, 0.6, (0, 2.0), 66),
+        box((4.8, 10.4), (-4.6, 4.6), (0, 1.3)),  # the shelter's floor, table, stores, back and canvas
+        box((7.1, 9.0), (-3.4, 0.2), (1.3, 3.9)),
+        box((8.4, 10.2), (2.5, 4.3), (1.3, 3.0)),
+        box((10.0, 10.4), (-4.6, 4.6), (1.3, 6.2)),
+        cyl((5.25, 4.25), 0.3, (1.3, 9.2)),
+        cyl((5.25, -4.25), 0.3, (1.3, 9.2)),
+        box((3.4, 7.7), (-5.0, 5.0), (8.3, 9.7)),
+        box((7.7, 10.7), (-5.0, 5.0), (6.4, 7.8)),
+    ], 'lights': [light((0.0, 0.0, 2.6), 34, 1.6, '#FF9950', lamp=False)],
+        'fx': [{'kind': 'fire', 'p': (0.0, 0.0, 1.5)}]},
 }
-
-
-def prop_owner(c):
-    """The piece a loose prop (posterunek_rekwizyty) belongs to, by where it stands in the layout."""
-    if c.x < -25:
-        return 'stajnia'  # the barrels by the stable
-    if (c.x - 9.6) ** 2 + (c.y + 24) ** 2 < 16:
-        return 'ognisko'  # the lantern post at the road's edge
-    return 'brama'  # crates, sacks, the woodpile and the chopping block by the gate
 
 
 def to_local(piece, p):
@@ -1087,13 +1107,13 @@ def split_set(objs, prefix, owner_of):
 
 def split_outpost(objs):
     """Every (piece, material) its own object "posterunek_<piece>_<material>", in the art's layout."""
-    return split_set(objs, 'posterunek', lambda piece, c: prop_owner(c) if piece == 'rekwizyty' else piece)
+    return split_set(objs, 'posterunek', lambda piece, c: piece)
 
 
 def build_outpost(name):
     spec = OUTPOST
     objs = split_outpost(load(spec))
-    mats = dict(MAT)
+    mats = spec['mats']
     colors = {}
     pieces = {}
     for ob in objs:
@@ -1132,8 +1152,9 @@ def build_outpost(name):
               [round(v, 1) for v in phi])
     if GLB:
         tm.export(objs, name, os.path.join(GLB, name + '.glb'))
+    mesh_max = max(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs) if tris > 20000 else None
     write(name, spec, {'box': (lo, hi), 'colors': colors, 'lights': [], 'tris': tris, 'collide': [],
-                       'pieces': out})
+                       'mesh_max': mesh_max, 'pieces': out})
     print('MODEL', name, 'tris', tris, 'meshes', len(objs), 'lights', nlights, 'box', [round(v, 1) for v in lo],
           [round(v, 1) for v in hi])
 

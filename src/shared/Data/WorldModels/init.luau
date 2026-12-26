@@ -190,7 +190,16 @@ local OUTPOST_PIECES: { Types.SetPiece } = {
 	{ piece = "drogowskaz", at = { 19, -44 }, yaw = 10 },
 }
 
-local function outpost(id: string, map: string, outpostId: string, x: number, z: number, rot: number): Types.Placement
+-- 2026-12-26 (v02): `pads` levels the ground under a piece where the hillside would bury a part of it.
+local function outpost(
+	id: string,
+	map: string,
+	outpostId: string,
+	x: number,
+	z: number,
+	rot: number,
+	pads: { Types.Pad }?
+): Types.Placement
 	return {
 		id = id,
 		model = "world_outpost_set_01",
@@ -200,7 +209,7 @@ local function outpost(id: string, map: string, outpostId: string, x: number, z:
 		at = { x = x, z = z },
 		rot = rot, -- the front (the plaza) east along the road into the region
 		ground = { sink = 0.3 },
-		pads = {},
+		pads = pads or {},
 		persistent = false,
 		gate = { width = 16, height = 14, approach = 30 },
 		pieces = OUTPOST_PIECES,
@@ -378,7 +387,15 @@ local PLACEMENTS: { Placement } = {
 		gate = { width = 16, height = 40 },
 	},
 	-- R05: the outposts (Data/Outposts; the gate over the main road, x where the entry's canyon opens)
-	outpost("outpost_meadows", "meadows", "meadows_post", -800, -2, 270), -- road z 0, the city way's floor z -4
+	outpost(
+		"outpost_meadows",
+		"meadows",
+		"meadows_post",
+		-800,
+		-2, -- road z 0, the city way's floor z -4
+		270,
+		{ { x = -29, y = -16.5, rIn = 9.5, rOut = 15, h = 0.2, material = "Grass" } } -- the stable on the hill's foot
+	),
 	outpost("outpost_duskwood", "duskwood", "duskwood_settlement", -744, 3.07, 266.19), -- road -790,0 -> -640,10
 	outpost("outpost_ashen", "ashen", "ashen_oasis", -728, 0, 270), -- Spalony Bród's floor out of the canyon
 	outpost("outpost_frostpeak", "frostpeak", "frostpeak_camp", -744, 2.97, 266.31), -- road -790,0 -> -480,20
