@@ -44,7 +44,7 @@ PAL = {
     # the heart and the light in the ice
     'serce': '#DDF8FF', 'serce2': '#8FDCFF', 'swiatlo': '#5CC4F5',
     # the lake's sheet: its plates, their pale edges, the deep; the ridge's old ice in three depths; frost and snow
-    'lod_c': '#33698C', 'lod_c2': '#3F7A9B', 'lod_c3': '#285777', 'lod_k': '#5389A8', 'szron': '#5E90AD', 'lod_t': '#5E93B0',
+    'lod_c': '#33698C', 'lod_c2': '#3F7A9B', 'lod_c3': '#285777', 'lod_k': '#5389A8', 'szron': '#4F88A8', 'lod_t': '#5E93B0',
     'lod2': '#4386AE', 'lod3': '#2A6188', 'lod4': '#1B4668', 'grota': '#2A6FA8', 'grota2': '#1D4F86',
     'glebia': '#123A5C', 'ryba': '#07192B', 'babel': '#9CCFE2', 'snieg': '#C3D0DF', 'snieg2': '#A5B8CC',
     # the unborn colossi: rough, dull ice
@@ -508,7 +508,7 @@ def tunnel():
                     for e, d in ((0, -0.55), (0.18, -1), (0.75, -0.85), (1, -0.3), (1, 0.5), (0.6, 1), (0, 0.7)):
                         pts.append(P.lerp(Q, f) + Vector((0, d * th * k, 0)) + v * (e * wid * k) + u * rr.uniform(-0.5, 0.5))
                 hull(m, pts)
-                hull('krawedz2', [P.lerp(Q, f) + v * (e * k) + Vector((0, s * d * k, 0)) for f, th in ((0.06, ta), (0.96, tb)) for e, d in ((-0.18, th * 0.2), (-0.1, th * 1.0), (0.7, th * 1.06), (0.7, th * 0.3))])
+                hull('krawedz2', [P.lerp(Q, f) + v * (e * k) + Vector((0, s * d * k, 0)) for f, th in ((0.06 + 0.12 * j, ta), (0.96, tb)) for e, d in ((-0.18, th * 0.2), (-0.1, th * 1.0), (0.7 - 0.3 * j, th * 1.06), (0.7 - 0.3 * j, th * 0.3))])
         for k in range(7):
             u = -0.66 + 0.22 * k
             ww, hh = (10.6, 15.2) if s < 0 else (6.4, 12.0)
@@ -661,8 +661,8 @@ def floor():
             if rr.random() < 0.55:        # rime blown over it in long tongues, all with the same wind
                 fx, fy, L, W = x + rr.uniform(-3, 3), y + rr.uniform(-3, 3), rr.uniform(4.5, 9.0), rr.uniform(1.0, 2.2)
                 cw, sw = math.cos(0.45), math.sin(0.45)
-                sh.append(('szron', [(fx + u * L * cw - v * W * sw, fy + u * L * sw + v * W * cw) for u, v in
-                                     ((-1, 0.1), (-0.5, -0.6), (0.1, -0.35), (0.7, -0.9), (0.55, -0.1), (1.0, 0.3), (0.2, 0.5), (-0.1, 1.0), (-0.45, 0.45))]))
+                T = [(2 * math.pi * (t + rr.uniform(-0.3, 0.3)) / 14, rr.uniform(0.72, 1.12)) for t in range(14)]
+                sh.append(('szron', [(fx + u * L * cw - v * W * sw, fy + u * L * sw + v * W * cw) for u, v in ((math.cos(t) * e, math.sin(t) * e + 0.35 * math.sin(2 * t)) for t, e in T)]))
             for _ in range(rr.choice((0, 1, 1, 2))):        # hair cracks that end in the plate
                 e = q[rr.randrange(len(q))]
                 a = Vector(e)
@@ -1023,14 +1023,16 @@ def ship():
                     for v in (2, 3):
                         q[v] = Vector((q[v].x, q[v].y, DK + 0.05))
                 m = ('burta', 'drewno', 'deski', 'drewno', 'pas')[k]
-                c = Vector((q[0].x, 0, 4))
-                face(m, [q[0], q[1], q[2]], c)
-                face(m, [q[0], q[2], q[3]], c)
+                for t in ([q[0], q[1], q[2]], [q[0], q[2], q[3]]):        # outwards also where the bow draws in
+                    nn = (t[1] - t[0]).cross(t[2] - t[0])
+                    if nn.length > 1e-6:
+                        poly(m, t if nn.y * s - 0.5 * nn.z > 0 else t[::-1])
             # the bulwark's inside and its cap
             if not gap(i, s):
                 a, b = L[i][5], L[i + 1][5]
                 wa, wb = max(0.05, abs(a.y) - 0.45), max(0.05, abs(b.y) - 0.45)
-                q = [Vector((a.x, s * wa, DK - 0.1)), Vector((b.x, s * wb, DK - 0.1)), Vector((b.x, s * wb, b.z)), Vector((a.x, s * wa, a.z))]
+                q = [Vector((a.x - (0.45 if a.x > 11 else 0), s * wa * (0.86 if a.x > 11 else 1), DK - 0.1)), Vector((b.x - (0.6 if b.x > 11 else 0), s * wb * (0.86 if b.x > 11 else 1), DK - 0.1)),
+                     Vector((b.x - (0.2 if b.x > 11 else 0), s * wb, b.z)), Vector((a.x - (0.2 if a.x > 11 else 0), s * wa, a.z))]
                 n = (q[1] - q[0]).cross(q[2] - q[0])
                 poly('drewno', q if n.y * -s > 0 else q[::-1])
                 hull('burta', [a + Vector((0, s * 0.2, z)) for z in (0, 0.35)] + [b + Vector((0, s * 0.2, z)) for z in (0, 0.35)] + [Vector((a.x, s * (wa - 0.12), a.z + z)) for z in (0, 0.35)] + [Vector((b.x, s * max(0, wb - 0.12), b.z + z)) for z in (0, 0.35)])
