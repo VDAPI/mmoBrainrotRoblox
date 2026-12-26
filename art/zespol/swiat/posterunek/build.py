@@ -1129,7 +1129,7 @@ def crate(c, s=1.0, rz=0.0):
 
 def sack(c, r=0.0, s=1.0):
     x, y, z = c
-    with local((x, y, 0), r, s):
+    with local((x, y, z), r, s):
         hull('worek', [(sx * 0.72, sy * 0.5, 0.0) for sx in (-1, 1) for sy in (-1, 1)]
              + [(sx * 0.8, sy * 0.58, 0.45) for sx in (-1, 1) for sy in (-1, 1)]
              + [(sx * 0.55, sy * 0.4, 1.05) for sx in (-1, 1) for sy in (-1, 1)] + [(0, 0, 1.25)])
