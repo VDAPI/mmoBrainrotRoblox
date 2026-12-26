@@ -1099,7 +1099,10 @@ local function beatOf(s: MonsterState, now: number, speed: number, frame: number
 	if distance > hiddenFrom and offset:Dot(look) < distance * BEAT.hiddenDot then
 		rate = BEAT.hiddenRate
 	elseif s.bossId == nil and distance > BEAT.smooth then
-		rate = if distance > BEAT.mid then BEAT.farRate else BEAT.midRate
+		rate = if distance > BEAT.distant
+			then BEAT.distantRate
+			elseif distance > BEAT.mid then BEAT.farRate
+			else BEAT.midRate
 	end
 	if
 		s.bossId == nil
