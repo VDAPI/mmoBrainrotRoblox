@@ -13,6 +13,7 @@ The horse in the game is bay whatever `base` says (coatTint only darkens): the s
 import math
 import os
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lux as L  # noqa: E402,I001
@@ -741,7 +742,13 @@ class Palfrey(Merchant):
                 break
             lift = lift + np.maximum(need, gaussian_filter(need, 1.2)) * 0.9
             lift = np.minimum(np.maximum(lift, gaussian_filter(lift, 1.0)), 0.30)
-        self.U, self.Ns = U + N * lift[..., None], L.grid_normals(U + N * lift[..., None], V(1, 0.4, 0.5))
+        # (the lift folds the last columns a little: the way out is read from the even surface under it, or the hem's two faces cross)
+        Q = U + N * lift[..., None]
+        k = smooth(0.45, 0.85, np.linspace(0, 1, nr))[:, None, None]
+        self.U = Q * (1 - k) + gaussian_filter1d(Q, 2.2, axis=1, mode="nearest") * k + N * (0.035 + 0.17 * smooth(0.5, 0.75, c)[None, :, None]) * k  # (no cusp in the hem where it turns in under the tail)
+        self.Ns = unit(gaussian_filter(L.grid_normals(self.U, V(1, 0.4, 0.5)), (2, 2, 0)) + 1.5 * gaussian_filter(N, (1, 1, 0)))
+        fold = np.einsum("ijk,ijk->ij", np.cross(np.diff(self.U, axis=1)[:-1], np.diff(self.U, axis=0)[:, :-1]), self.Ns[:-1, :-1])
+        print("siatka zagiecia", np.argwhere(fold * np.sign(np.median(fold)) <= 0).tolist())
         print("siatka lift", round(float(lift.max()), 2))
         self.S = S
 
@@ -770,7 +777,7 @@ class Palfrey(Merchant):
             k = smooth(3.15, 2.45, pos[:, 1])
             w = np.zeros((len(pos), len(b)))
             leg = 0.18 + 0.82 * smooth(0.35, 1.45, pos[:, 2])
-            low = 0.75 * smooth(2.55, 1.95, pos[:, 1]) * smooth(1.10, 1.65, pos[:, 2])  # (the hem's rear end lies on the back of the gaskin)
+            low = 0.42 * smooth(2.55, 1.95, pos[:, 1]) * smooth(1.10, 1.65, pos[:, 2])  # (the hem's rear end lies on the back of the gaskin)
             w[:, hip], w[:, shin] = leg * (1 - low), leg * low
             w[:, sp1] = (1 - leg) * smooth(0.9, 0.3, pos[:, 2])
             w[:, sp] = 1 - w.sum(1)
@@ -816,6 +823,8 @@ class Palfrey(Merchant):
                         self.rosette(p, n, (0, 0.135, 0.190)[i], self.fixed(p, bind), "Rozety")
                     else:
                         self.bead(p, n, 0.066, self.fixed(p, bind), "Rozety")
+                # its upper edge behind the yoke, from side to side over the root of the tail
+                self.cord([at(v, c, 0.030)[0] for v, c in ((T, 0.50), (T, 0.625), (T, 0.75), (T, 0.875), (T, 1.0), (0.0, 1.0))], 0.037, bind, "Siatka")
                 for c in (0.0, 1.0):  # its two free edges
                     self.cord([at(v, c, 0.024)[0] for v in np.linspace(T, 0.93, 6)], 0.034, bind, "Siatka")
             else:  # v1b: a fan of carved slats, two rows, laid like a swan's wing
@@ -845,7 +854,7 @@ class Palfrey(Merchant):
                     g = np.array([[r[w] - r[2] * s for r in rows] for w in (0, 1)])
                     mid = g.reshape(-1, 3).mean(0) - rows[2][2] * face * 4
                     p = self.st.grid(self.nm("band"), g, "satin", "band", bind, "Siatka", uv="norm", inside=mid, share="band", dens=1.3 if face > 0 else 1.0)
-                    p.soft = True
+                    p.tube_path = dense(g.mean(0) - np.array([r[2] for r in rows]) * face * 0.06)  # (round the last bend one middle is not enough)
                     p.turned = np.ones(12, bool)
             r = np.random.default_rng(7 + sd)
             for j in range(C + 1):
@@ -1024,8 +1033,8 @@ class Palfrey(Merchant):
         on, hold = self.on_mane(), self.neck_skin | self.mane
         near = L.surface_bind(self.st, hold, 8)
         for sd in (-1, 1):
-            k = np.linspace(0, 1, 11)
-            pts, nn = zip(*[on(0.47 + 0.47 * u, math.radians(38 + 13 * math.sin(u * 4 * math.pi)) * sd, 0.045) for u in k])
+            k = np.linspace(0, 1, 9)
+            pts, nn = zip(*[on(0.47 + 0.47 * u, math.radians(38 + 13 * math.sin(u * 3 * math.pi)) * sd, 0.045) for u in k])
             pts = np.array(pts)
             pts[1:-1] = pts[1:-1] * 0.5 + (pts[2:] + pts[:-2]) * 0.25 + np.array(nn)[1:-1] * 0.02
             self.cord(pts, 0.030, near, "Ozdoby", sides=4, style="pearls", slot="pearl", dens=1.5)
@@ -1058,8 +1067,8 @@ class Palfrey(Merchant):
             p = V(x, back[1] + y - 0.02, back[2] + 0.03 - 0.9 * abs(x) ** 1.4)
             self.rose(p, V(x * 1.6, 0.42, 1), r, L.point_bind(st, p, tail, 12), "Roze", leaves=2 if x else 0)
         low = np.array(rows[0])
-        for t, ln in ((1, 0.50), (2, 0.40), (3, 0.40), (4, 0.50)):
-            p = low[t] + V(0, 0.04, 0.03)
+        for t, ln in ((1, 0.46), (2.5, 0.56), (4, 0.46)):
+            p = (low[int(t)] + low[int(t + 0.5)]) / 2 + V(0, 0.04, 0.03)
             self.tassel(p, V((t - 2.5) * -0.10, -1, 0.10), V(0, 0, 1), ln, 0.066, L.point_bind(st, p, tail, 12), "Ogon")
 
     def horn(self):
@@ -1098,8 +1107,7 @@ class Palfrey(Merchant):
 
     def signature(self):
         import lux_board as B
-        os.makedirs("/tmp/ivory", exist_ok=True)
-        self.frames = B.poses(self, "/tmp/ivory")
+        self.frames = B.poses(self, tempfile.mkdtemp())
         self.net()
         self.swans()
         self.front()
@@ -1142,4 +1150,4 @@ if __name__ == "__main__":
     B.W.aim = aim
     if "--variant" in sys.argv:
         VARIANT = sys.argv[sys.argv.index("--variant") + 1]
-    run(Palfrey, styles, "gear_mountskin_ivory", "Kosc sloniowa", "/tmp/ivory/old.glb", "v2", **CFG)
+    run(Palfrey, styles, "gear_mountskin_ivory", "Kosc sloniowa", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../art/mounts/gear/gear_mountskin_ivory.glb"), "v2", **CFG)
