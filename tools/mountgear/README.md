@@ -40,6 +40,12 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
   `fitted(baked, frames)` = a set's last corrections after the fit (`SunLion.rise_over`: a plate that no pose lets the leather under it over),
   `finish(paths)` = of the maps (one metal for everything painted gold). Dents wider than 0.1 with a weak relief read as metal, fine grain as wood.
 - `kon_kupiec.py`: the merchant's set on that base, without armour (a rug and a saddlebag hide the old stirrups).
+- `kon_kosc.py`: the ivory palfrey (net of gold cords over the bare croup, swan cantle) on that base and the merchant's cloth. Take from it: `haunch` +
+  `on` + `hind_bind` (a free surface over the hindquarters, lifted till no pose of the walk, trot or gallop puts the thigh through it; anything hung
+  on it by v, c clears the leg), `cord` (a rope without the twist of `Set.tube`), `rosette`, `bead`, `drop`, `tassel`, `rose`, `pic` + `carve` (a relief drawn
+  from strokes and blobs: `hunt`), `lay_ivory` (cream, honey-brown only in the cuts). A net reads from 35 studs only with big meshes, thick pale cords and a broad
+  hem; many small rosettes turn to yellow dots. Swans over 0.76 of their height, or necks not bowed
+  forward, come through Straznik Lasu's cloak. `wiszace_w_koniu` counts the swinging tail as horse.
 - `kon_laki.py`: the meadow set (herb panniers, flower wreath) on that base and the merchant's cloth. Take from it: `ClothMap` + `lay_border`
   (an embroidered border drawn once and laid at true size along a cloth's real edge: it cannot stretch round the stirrup), solid flower
   heads (`head`; no cap in the middle, a cap's fan smears one row of the texture), ribbons with two sides (`strip`, `bow`).
