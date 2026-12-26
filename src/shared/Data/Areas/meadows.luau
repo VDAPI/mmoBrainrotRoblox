@@ -126,8 +126,8 @@ local function avoidSpots(): { Types.Circle }
 		{ x = SITES.minerShed.x, z = SITES.minerShed.z, r = 26 },
 		-- R13: the old quarry's model (Data/WorldModels old_quarry, the diggings' camp): its horseshoe and the mouth
 		{ x = SITES.quarry.x, z = SITES.quarry.z, r = 86 },
-		-- 2026-12-26: and the foreman's court left of its way in (v03: his seat, the stumps and the boards round it)
-		{ x = 492, z = -166, r = 36 },
+		-- 2026-12-26: and the foreman's court left of its way in (v03: his seat, the rock behind it, the heaps)
+		{ x = 502, z = -170, r = 39 },
 		-- R13: the merchants' waystation (Data/WorldModels merchant_waystation; the respawn point in its yard)
 		{ x = SITES.waystation.x, z = SITES.waystation.z, r = 66 },
 		{ x = SITES.goblinCamp.x, z = SITES.goblinCamp.z, r = 124 },

@@ -33,18 +33,18 @@ PREFIX = 'wyrob_'
 
 PAL = {
     # cut limestone: warm, a step darker than v02 (pale stone burns out in the game), its strata, joints and tool marks
-    'wap1': '#AFA083', 'wap2': '#998A6F', 'wap3': '#C2B495', 'wap_c': '#6C5F4C', 'zyla': '#A67C4C',
+    'wap1': '#AFA083', 'wap2': '#998A6F', 'wap3': '#C2B495', 'wap_c': '#6C5F4C', 'zyla': '#9E7A50', 'zyla2': '#B79C70',
     # ledges, natural rock, wet rock, the adit's inside
     'polka': '#8A7D66', 'skala': '#8A8272', 'skala2': '#6F695D', 'skala3': '#9F9682', 'mokra': '#4E5552', 'glab': '#4A4036',
     # floor: gravel, dust, damp earth, ruts
-    'zwir': '#978B73', 'zwir2': '#8A7E67', 'kurz': '#A99C80', 'ziemia': '#7C6A50', 'koleina': '#66543D', 'kaluza': '#63716C',
+    'zwir': '#978B73', 'zwir2': '#8A7E67', 'kurz': '#A99C80', 'ziemia': '#7C6A50', 'koleina': '#5B5040', 'kaluza': '#63716C',
     'trawa': '#6A9145', 'trawa2': '#557F39', 'mech': '#4A7038', 'lisc': '#4F7A3A', 'lisc2': '#628F40', 'brzoza': '#CFC9BA',
     'kora': '#4A3A2E', 'kwiat_z': '#E2BE45', 'kwiat_f': '#8E70B8',
     'drewno': '#6E4A2E', 'deski': '#8A6240', 'belki': '#3F2D20', 'stare': '#7E6A55', 'stare2': '#635443',
     'dach': '#5A4238', 'dach2': '#43322B', 'lina': '#B09A70',
     'metal': '#34343A', 'rdza': '#7A4A34', 'ruda2': '#3F8F72', 'zloto': '#D9A93A', 'czern': '#14100D',
     # the kobolds' rags, candles
-    'lata1': '#A2402F', 'lata2': '#C98B35', 'lata3': '#3E6F6B', 'lata4': '#CDB98C', 'wosk': '#E6D9B4',
+    'lata1': '#8E4A3D', 'lata2': '#AF8447', 'lata3': '#466461', 'lata4': '#B8AA88', 'wosk': '#E6D9B4',
     'ogien': '#FFB35C', 'okno': '#F4B862',
     'woda': '#7FB6CC', 'piana': '#DCEBF0', 'woda3': '#467485',
 }
@@ -126,6 +126,13 @@ class place:
     def __exit__(self, *a):
         global XF
         XF = self.old
+
+
+class scaled(place):
+    """with scaled(c, s): the current frame moved to c and s times larger (no solids in it: `solid` knows no scale)."""
+
+    def __init__(self, c, s):
+        self.M = Matrix.Translation(Vector(c)) @ Matrix.Scale(s, 4)
 
 
 CUBE_F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
@@ -529,6 +536,15 @@ def inward(a):
     return Vector((math.sin(rz), -math.cos(rz), 0))
 
 
+SEAM = (('wap2', 0.0), ('zyla', 0.16), ('wap1', 0.38), ('zyla2', 0.5), ('zyla', 0.68), ('wap2', 0.84))
+
+
+def seam_z(k, a, z0, z1):
+    """The k-th joint of the ochre seam at the angle a: neighbours meet in it, it runs crooked along the face."""
+    t = SEAM[k][1] + (random.Random(round(a * 100) * 31 + k).uniform(-0.055, 0.055) if k else 0) if k < len(SEAM) else 1.0
+    return z0 + (z1 - z0) * t
+
+
 def walls():
     global G
     rr = random.Random(11)
@@ -538,7 +554,13 @@ def walls():
         G = 'sciany' if am < 72 else 'sciany2' if am < 142 else 'sciany3'
         inn = inward(am)
         for i, (z0, z1, d, m) in enumerate(c):
-            quad(m, (P(a0, d, zz(z0, a0)), P(a1, d, zz(z0, a1)), P(a1, d, zz(z1, a1)), P(a0, d, zz(z1, a0))), inn)
+            if m == 'zyla':                      # no flat orange block: thin beds of ochre between the pale ones
+                for k, (bed, _) in enumerate(SEAM):
+                    lo, hi = [[zz(seam_z(k + e, q, z0, z1), q) for q in (a0, a1)] for e in (0, 1)]
+                    quad(bed, (P(a0, d, lo[0]), P(a1, d, lo[1]), P(a1, d, hi[1]), P(a0, d, hi[0])), inn)
+                m = 'wap2'
+            else:
+                quad(m, (P(a0, d, zz(z0, a0)), P(a1, d, zz(z0, a1)), P(a1, d, zz(z1, a1)), P(a0, d, zz(z1, a0))), inn)
             d2 = c[i + 1][2] if i + 1 < len(c) else 24.0
             if abs(d2 - d) > 0.01:
                 up = d2 > d
@@ -555,7 +577,7 @@ def walls():
                 p = next(b for b in left if b[0] <= u and b[1] >= v)
                 q = next(b for b in right if b[0] <= u and b[1] >= v)
                 if p[2] < q[2] - 0.01:
-                    quad(p[3] if p[3] != 'glab' else 'wap_c', (P(a1, p[2], zz(u, a1)), P(a1, q[2], zz(u, a1)), P(a1, q[2], zz(v, a1)),
+                    quad({'glab': 'wap_c', 'zyla': 'wap2'}.get(p[3], p[3]), (P(a1, p[2], zz(u, a1)), P(a1, q[2], zz(u, a1)), P(a1, q[2], zz(v, a1)),
                                 P(a1, p[2], zz(v, a1))), along)
         if ci == 0:
             for b in c:
@@ -610,7 +632,11 @@ def marks(a0, a1, c, s, inn, rr):
         lo, hi = zz(z0, a0) if z0 else 0.0, z1 * f
         if hi - lo < 1.4:
             continue
-        pt = lambda t, z: tuple(p.lerp(q, t) + inn * 0.07 + Vector((0, 0, z)))
+        ends = [(zz(z0, a) if z0 else 0.0, zz(z1, a)) for a in (a0, a1)]          # the courses run down with the horseshoe
+
+        def pt(t, z):
+            foot_, head_ = [ends[0][i] + (ends[1][i] - ends[0][i]) * t for i in (0, 1)]
+            return tuple(p.lerp(q, t) + inn * 0.07 + Vector((0, 0, foot_ + (z - lo) / (hi - lo) * (head_ - foot_))))
         k = rr.random()
         fresh = s in ('face', 'wheel', 'dens')
         if k < (0.36 if fresh else 0.08):                                  # half drill holes down from the edge
@@ -861,6 +887,18 @@ def waterfall():
                                                               (-3.3, 11.0, 2.5, -3.9, 0.3, 0.9, 0.35, 0.8), (-1.7, 9.0, 2.0, -1.4, 0.3, 0.7, 0.08, 0.8),
                                                               (2.3, 11.3, 2.1, 1.9, 0.3, 0.7, 0.2, 0.7), (3.4, 8.0, 1.9, 4.1, 0.3, 0.9, 0.06, 0.6))):
             streak((x0, y0, z0), (x1, y1, z1), w0, w1, 0.75, 10 + i)
+        G = 'urwisko'
+        with culled(flat_down):
+            hull('skala2', [(-1.5, 0.3, -0.5), (2.2, 0.2, -0.5), (0.3, -1.3, -0.5), (-1.35, 0.7, 4.6), (1.9, 0.6, 4.0), (0.5, -0.6, 3.4),
+                           (-1.1, 1.3, 9.0), (1.75, 1.2, 8.8), (0.2, 0.5, 8.0), (-0.9, 2.2, 11.2), (1.6, 2.0, 11.1), (0.3, 1.5, 10.7),
+                           (-1.4, 4.0, -0.5), (2.1, 4.0, -0.5), (-0.9, 4.0, 11.0), (1.6, 4.0, 11.0)])
+            rock('mokra', (1.4, -0.7, 0.9), (1.2, 0.9, 1.5), 4103, 9)
+            rock('skala3', (-1.0, -0.6, 0.6), (0.9, 0.8, 1.0), 4104, 8)
+        G = 'woda'
+        streak((-0.35, 2.0, 11.3), (-0.75, -0.1, 2.2), 0.2, 0.32, 0.25, 31)
+        streak((1.0, 1.9, 11.2), (0.75, 0.5, 5.2), 0.16, 0.1, 0.25, 32)
+        blob('piana', (0.35, 1.7, 11.5), (1.75, 0.8, 0.5), 4146, 9)
+        blob('piana', (0.4, -1.3, 0.3), (2.2, 0.8, 0.5), 4147, 9)
         for i, (px, py, s) in enumerate(((-2.6, 0.4, 1.9), (2.9, 0.3, 1.7), (0.2, 0.6, 1.2))):
             blob('piana', (px, py, 0.3), (s, 1.2, 0.75), 4140 + i, 9)
         blob('piana', (0.8, 2.6, 11.7), (1.7, 0.7, 0.4), 4145, 8)
@@ -1200,7 +1238,7 @@ def wheelhouse():
 
 
 # ---------------------------------------------------------------- dens, scaffold, ladders
-def den(a, zt, w=3.1, seed=0, awn=3.2, light=True, sx_=1, chimney=True):
+def den(a, zt, w=3.1, seed=0, awn=3.2, light=True, sx_=1, chimney=True, feet=None):
     """A kobold's door in the rock: a frame of odd timbers and stones, a small crooked door (4 high), a round window of
     light, an awning of rags, a lantern, a stove pipe up the face."""
     global G
@@ -1234,7 +1272,10 @@ def den(a, zt, w=3.1, seed=0, awn=3.2, light=True, sx_=1, chimney=True):
             hw = w / 2 + 1.7
             patchwork([(-hw, -0.6, 6.4), (hw, -0.6, 6.1), (hw + 0.3, -awn - 1.2, 5.0), (-hw - 0.2, -awn - 1.2, 4.7)], 5, seed + 1, 0.35)
             for sx in (-1, 1):
-                limb('drewno', (sx * (hw + 0.1), -awn - 0.9, -0.2), (sx * (hw - 0.1), -awn - 0.7, 5.2), 0.2, 0.16, 5)
+                # each stick stands on what is really under it: the bench falls away, or ends and the next is a man lower
+                at = XF @ Vector((sx * (hw + 0.1), -awn - 0.9, 0))
+                foot = feet[(sx + 1) // 2] if feet else min(-0.2, bench_z(at.x, at.y) - zg - 0.25)
+                limb('drewno', (sx * (hw + 0.1), -awn - 0.9, foot), (sx * (hw - 0.1), -awn - 0.7, 5.2), 0.2, 0.16, 5)
         lx = -sx_ * (w / 2 + 1.3)
         box('stare2', (lx, -1.7, 0.6), (1.1, 1.1, 1.2), (0, 0, 0.3))
         lantern((lx, -1.7, 1.2), 0.95, light)
@@ -1352,9 +1393,41 @@ def stone_yard():
     stack((33.4, -14.4, 0), 1.3, (3, 2, 1), 91)
     stack((-29.0, -3.4, 0), -1.15, (3, 2), 92)
     with culled(flat_down):
-        for i, (x, y, s) in enumerate(((27.0, -13.0, 1.5), (24.6, 13.2, 1.2), (-15.4, 21.6, 1.5), (-11.6, 27.6, 1.3), (12.4, 31.4, 1.1), (-28.4, -11.4, 1.4))):
+        for i, (x, y, s) in enumerate(((27.0, -13.0, 1.5), (24.6, 13.2, 1.2), (-15.4, 21.6, 1.5), (12.4, 31.4, 1.1), (-28.4, -11.4, 1.4))):
             box(['wap1', 'wap3', 'wap2'][i % 3], (x, y, s * 0.45), (s * 1.5, s * 2.1, s), (0.0, 0.0, i * 1.1))
             solid_cyl(x, y, s, -0.4, s)
+
+
+def work_spot(c, rz):
+    """A block being split at the plaza's edge: the row of wedges half driven, the crack opening, the mallet left on it."""
+    global G
+    G = 'bloki'
+    with place(c, rz=rz):
+        with culled(flat_down):
+            for sx in (-1, 1):
+                box('stare2', (sx * 1.7, 0, 0.25), (0.7, 3.9, 0.5))
+            # two halves leaning a finger's breadth apart, the crack dark between them
+            hull('wap3', [(xx, yy, zz_) for yy in (-1.6, 1.6) for xx, zz_ in ((-2.9, 0.5), (-0.06, 0.5), (-2.9, 3.5), (-0.24, 3.55))])
+            hull('wap1', [(xx, yy, zz_) for yy in (-1.6, 1.65) for xx, zz_ in ((0.06, 0.5), (2.7, 0.5), (0.22, 3.5), (2.7, 3.35))])
+        quad('czern', [(-0.1, -1.5, 0.5), (0.1, -1.5, 0.5), (0.24, -1.5, 3.4), (-0.24, -1.5, 3.4)], (0, -1, 0))
+        quad('czern', [(-0.24, -1.6, 3.2), (0.22, -1.6, 3.2), (0.22, 1.6, 3.2), (-0.24, 1.6, 3.2)], (0, 0, 1))
+        for j in range(5):
+            y = -1.25 + j * 0.62
+            up = 0.0 if j < 2 else 0.35
+            hull('metal', [(dx, y + dy, zz_ + up) for dx, zz_ in ((-0.22, 3.95), (0.22, 3.95), (0, 3.0)) for dy in (-0.13, 0.13)])
+        for j in range(4):                       # the next row is only drilled
+            quad('wap_c', [(1.2 + j * 0.42, -1.64, 2.1), (1.34 + j * 0.42, -1.64, 2.1), (1.34 + j * 0.42, -1.64, 3.34), (1.2 + j * 0.42, -1.64, 3.34)], (0, -1, 0))
+        limb('deski', (-2.75, -1.15, 3.68), (-1.35, 0.55, 3.9), 0.12, 0.11, 5)             # the mallet, its handle to us
+        with place((-1.35, 0.55, 3.9), rz=-0.69):
+            box('drewno', (0, 0, 0), (1.5, 0.7, 0.72))
+            for sx in (-1, 1):
+                box('metal', (sx * 0.55, 0, 0), (0.16, 0.78, 0.8))
+        with culled(flat_down):
+            crate((-4.3, 0.6, 0), 1.3, 0.3)
+            for i, (x, y, s) in enumerate(((0.6, -2.7, 0.5), (-1.2, -2.5, 0.35), (2.4, -2.3, 0.42), (3.6, 0.8, 0.55), (0.2, 2.5, 0.4))):
+                rock(['wap1', 'wap3', 'wap2'][i % 3], (x, y, s * 0.35), (s * 1.3, s, s * 0.8), 2300 + i, 7, flat=0.35)
+        lantern((-4.3, 0.6, 1.3), 0.8, False)
+        solid(-2.9, 2.7, -1.7, 1.7, -0.4, 3.5)
 
 
 def tool_rack(c, rz, seed):
@@ -1429,7 +1502,96 @@ def on_floor(x, y):
         return True
     if math.hypot(x - ELITE[0], y - ELITE[1]) < 21.5 + w * 6 or math.hypot(x + 56, y + 50) < 9 + w * 4:
         return True
+    r, q = math.hypot(x - ELITE[0], y - ELITE[1]), math.degrees(math.atan2(y - ELITE[1], x - ELITE[0])) % 360
+    if 128 < q < 236 and r < 36.5 and ter(x, y) < 2.4:          # the trodden yard of the foreman's court, to its rock
+        return True
     return abs(x - road_x(y)) < 6.5 + w * 4 and y > -67
+
+
+PUDDLES = ((28.6, 13.8, 1.8, 0.3, 1.5), (17.6, 19.0, 1.5, 0.5, 1.6), (-14.2, -17.6, 2.0, 2.1, 1.8), (17.6, -37.6, 1.8, 0.75, 1.8),
+           (-6.5, 18.0, 1.7, 1.2, 1.4), (7.6, -47.0, 1.4, 1.2, 1.9), (-22, -36, 1.7, 0.2, 1.6))
+WATER = 0.0                         # the puddles' water: 0.1 over the terrain, 0.05-0.1 under the gravel round it
+
+
+def ground_z(x, y):
+    return (max(0.0, ter(x, y) + 0.1) if y < -24 else 0.0) + 0.05 + 0.05 * noise(x, y, 5, 2)
+
+
+def inside(p, ring, grow=0.0):
+    """Is the point in the ring (2D; `grow`: or as near to it as that)?"""
+    x, y, hit = p[0], p[1], False
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        if (a[1] > y) != (b[1] > y) and x < a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]):
+            hit = not hit
+        if grow:
+            d = b - a
+            t = max(0.0, min(1.0, (Vector((x, y)) - a).dot(d) / d.length_squared))
+            if (a + d * t - Vector((x, y))).length < grow:
+                return True
+    return hit
+
+
+def ruts(skin, shores):
+    """The carts' ruts: whole lines of dark trodden earth lying on the gravel (0.03-0.05 over it wherever it rises), thin
+    where they begin and end and where they run into a puddle."""
+    global G
+    G = 'slady'
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons([Vector(p) for q in skin for p in q], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(skin))])
+
+    def top(x, y):
+        hit = tree.ray_cast(Vector((x, y, 30)), Vector((0, 0, -1)))[0]
+        return hit.z if hit else None
+
+    rr = random.Random(17)
+    ways = (((-1, -65), (1.5, -52), (1.0, -40), (-4, -24), (-11, -10), (-15.2, -2), (-17.2, 3.4)),
+            ((1.0, -44), (6, -30), (15, -21), (22, -14), (25.5, -9)), ((2, -50), (-1, -33), (3, -12), (12, 1), (20, 6)))
+    for w, line in enumerate(ways):
+        P_ = [Vector((x, y, 0)) for x, y in line]
+        P_ = [P_[0] * 2 - P_[1]] + P_ + [P_[-1] * 2 - P_[-2]]
+        cur = []
+        for i in range(1, len(P_) - 2):
+            for j in range(7):
+                t = j / 7
+                a, b, c, d = P_[i - 1:i + 3]
+                cur.append(0.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+        cur.append(P_[-2])
+        for sd in (-1.25, 1.25):
+            runs, run = [], []
+            for i, p in enumerate(cur):
+                t = (cur[min(i + 1, len(cur) - 1)] - cur[max(i - 1, 0)]).normalized()
+                n = Vector((-t.y, t.x, 0))
+                c = p + n * sd
+                if top(c.x, c.y) is None or any(inside(c, r[0], 0.25) for r in shores):
+                    runs, run = runs + [run], []
+                else:
+                    run.append((c, n))
+            for run in runs + [run]:
+                if len(run) < 4:
+                    continue
+                N = len(run) - 1
+                rows = []
+                for i, (c, n) in enumerate(run):
+                    wd = rr.uniform(0.3, 0.42) * min(1.0, (min(i, N - i) + 0.1) / 4.5)
+                    e = [c - n * wd, c + n * wd]
+                    for v in e:
+                        z = top(v.x, v.y)
+                        v.z = (z if z is not None else top(c.x, c.y)) + 0.035 + 0.005 * w
+                    rows.append(e)
+                for _ in range(3):                   # nowhere under the skin's own ridges between two rows
+                    for (a, b), (d, c) in zip(rows, rows[1:]):
+                        need = 0.0
+                        for u in (0.2, 0.4, 0.6, 0.8):
+                            for v in (0.0, 0.5, 1.0):
+                                q = a.lerp(b, v).lerp(d.lerp(c, v), u)
+                                z = top(q.x, q.y)
+                                need = max(need, (z if z is not None else -9) + 0.03 - q.z)
+                        if need > 0:
+                            for v in (a, b, c, d):
+                                v.z += need
+                for (a, b), (d, c) in zip(rows, rows[1:]):
+                    quad('koleina', (a, b, c), (0, 0, 1))
+                    quad('koleina', (a, c, d), (0, 0, 1))
 
 
 def floor():
@@ -1437,62 +1599,63 @@ def floor():
     G = 'dno'
     rr = random.Random(13)
     S = 4.7
-    pts = {}
-    for k in range(-15, 11):
-        for i in range(-13, 14):
+    pts, ok = [], []
+    for k in range(-18, 11):
+        for i in range(-16, 14):
             x = (i + 0.5 * (k % 2)) * S + rr.uniform(-1, 1)
             y = k * S * 0.866 + rr.uniform(-0.9, 0.9)
-            ok = on_floor(x, y)
-            up = max(0.0, ter(x, y) + 0.1) if y < -24 else 0.0
-            z = up + (0.05 + 0.05 * noise(x, y, 5, 2) if ok else -0.4)
-            pts[i, k] = (x, y, z, ok)
+            good = on_floor(x, y)
+            pts.append((x, y, ground_z(x, y) if good else ground_z(x, y) - 0.45))
+            ok.append(good)
+    # the puddles are let into the skin: an outer ring in the gravel, the damp bank sloping from it down to the water's edge
+    edges, shores = [], []
+    for i, (x, y, s, turn, k) in enumerate(PUDDLES):
+        rag = random.Random(1300 + i)
+        n = 13
+        rings = []
+        ks = [1 + rag.uniform(-0.13, 0.13) for _ in range(n)]
+        for grow, z in ((1.0, None), (0.72, WATER)):
+            at = len(pts)
+            for j in range(n):
+                q = math.tau * j / n
+                u, v = s * k * 1.3 * grow * ks[j] * math.cos(q), s * 1.25 * grow * ks[j] * math.sin(q)
+                px, py = x + u * math.cos(turn) - v * math.sin(turn), y + u * math.sin(turn) + v * math.cos(turn)
+                pts.append((px, py, ground_z(px, py) if z is None else z))
+                ok.append(True)
+            edges += [(at + j, at + (j + 1) % n) for j in range(n)]
+            rings.append([Vector(p[:2]) for p in pts[at:at + n]])
+        shores.append(rings)
+        quad('kaluza', pts[at:at + n], (0, 0, 1))
+    from mathutils.geometry import delaunay_2d_cdt
+    # (no grid point inside a puddle: its bank stays even)
+    drop = {i for i, p in enumerate(pts) if i < len(pts) - 26 * len(PUDDLES) and any(inside(p, r[0], 0.7) for r in shores)}
+    back = [i for i in range(len(pts)) if i not in drop]
+    new = {o: n for n, o in enumerate(back)}
+    co, _, faces, orig, _, _ = delaunay_2d_cdt([Vector(pts[i][:2]) for i in back], [(new[a], new[b]) for a, b in edges], [], 0, 1e-4)
     wet = lambda x, y: math.hypot(x - BASIN[0], y - BASIN[1])
-    for (i, k), p in pts.items():
-        o = k % 2
-        for tri in (((i, k), (i + 1, k), (i + o, k + 1)), ((i, k), (i + o, k + 1), (i + o - 1, k + 1))):
-            if any(t not in pts for t in tri):
-                continue
-            q = [pts[t] for t in tri]
-            if not any(t[3] for t in q):
-                continue
-            x, y = sum(t[0] for t in q) / 3, sum(t[1] for t in q) / 3
-            n = 0.62 * noise(x, y, 13, 1) + 0.38 * noise(x, y, 5, 3) + rr.uniform(-0.05, 0.05)
-            m = 'kurz' if n < 0.36 else 'zwir' if n < 0.56 else 'zwir2' if n < 0.72 else 'ziemia'
-            if wet(x, y) < 10.5:
-                m = 'koleina' if wet(x, y) < 8.6 else 'ziemia'
-            elif math.hypot(x - 31, y + 5) < 8:
-                m = 'kurz'
-            elif abs(x - road_x(y)) < 4.6 and y < -26 or math.hypot(x - ELITE[0], y - ELITE[1]) < 15 and n > 0.42:
-                m = 'ziemia'
-            quad(m, [t[:3] for t in q], (0, 0, 1))
-    G = 'slady'
-    ways = (((-1, -65), (1.5, -52), (1.0, -40), (-4, -24), (-11, -10), (-15.5, -1)),
-            ((1.0, -41), (6, -30), (15, -21), (22, -14), (25.5, -9)), ((3, -47), (-3, -30), (3, -12), (12, 1), (21, 6)))
-    for w, line in enumerate(ways):
-        P_ = [Vector((x, y, 0)) for x, y in line]
-        P_ = [P_[0] * 2 - P_[1]] + P_ + [P_[-1] * 2 - P_[-2]]
-        cur = []
-        for i in range(1, len(P_) - 2):
-            for j in range(5):
-                t = j / 5
-                a, b, c, d = P_[i - 1:i + 3]
-                cur.append(0.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
-        for sd in (-1.25, 1.25):
-            wd = [rr.uniform(0.16, 0.36) for _ in cur]
-            for i in range(1, len(cur) - 1):
-                if rr.random() < (0.03 if w < 2 else 0.16) or i + 1 >= len(cur):
-                    continue
-                t0, t1 = (cur[i + 1] - cur[i - 1]).normalized(), (cur[min(i + 2, len(cur) - 1)] - cur[i]).normalized()
-                n0, n1 = Vector((-t0.y, t0.x, 0)), Vector((-t1.y, t1.x, 0))
-                z = Vector((0, 0, 0.14 + 0.03 * w))
-                quad('koleina', [cur[i] + n0 * (sd - wd[i]) + z, cur[i] + n0 * (sd + wd[i]) + z, cur[i + 1] + n1 * (sd + wd[i + 1]) + z,
-                                 cur[i + 1] + n1 * (sd - wd[i + 1]) + z], (0, 0, 1))
-    # puddles in a dark rim, most of them under the wall the basin drains along
-    for i, (x, y, s, turn, k) in enumerate(((28.6, 13.8, 1.8, 0.3, 1.5), (17.6, 19.0, 1.5, 0.5, 1.6), (-7.4, -16.6, 2.0, 2.1, 2.0), (11.6, -26.6, 1.8, 0.75, 1.9),
-                                           (-6.5, 18.0, 1.7, 1.2, 1.4), (2.6, -46.0, 1.4, 1.5, 2.0), (-22, -36, 1.7, 0.2, 1.6))):
-        with place((x, y, 0), rz=turn):
-            quad('ziemia', ring_pts(0, 0, s * k * 1.35, s * 1.25, 11, 1300 + i, 0.235, 0.22), (0, 0, 1))
-            quad('kaluza', ring_pts(0.1, 0, s * k, s * 0.8, 11, 1330 + i, 0.27, 0.26), (0, 0, 1))
+    skin = []
+    for f in faces:
+        ids = [back[orig[v][0]] for v in f]
+        q = [pts[i] for i in ids]
+        x, y = sum(t[0] for t in q) / 3, sum(t[1] for t in q) / 3
+        if not any(ok[i] for i in ids) or any(inside((x, y), r[1]) for r in shores):
+            continue
+        if max(math.dist(q[i][:2], q[i - 1][:2]) for i in range(3)) > 12:
+            continue
+        n = 0.62 * noise(x, y, 13, 1) + 0.38 * noise(x, y, 5, 3) + rr.uniform(-0.05, 0.05)
+        m = 'kurz' if n < 0.36 else 'zwir' if n < 0.56 else 'zwir2' if n < 0.72 else 'ziemia'
+        if any(inside((x, y), r[0]) for r in shores):
+            m = 'ziemia'
+        elif wet(x, y) < 10.5:
+            m = 'koleina' if wet(x, y) < 8.6 else 'ziemia'
+        elif math.hypot(x - 31, y + 5) < 8:
+            m = 'kurz'
+        elif abs(x - road_x(y)) < 4.6 and y < -26 or math.hypot(x - ELITE[0], y - ELITE[1]) < 15 and n > 0.42:
+            m = 'ziemia'
+        quad(m, q, (0, 0, 1))
+        skin.append(q)
+    ruts(skin, shores)
+    G = 'dno'
     # chips and pebbles swept to the edges
     G = 'bloki'
     with culled(flat_down):
@@ -1506,68 +1669,197 @@ def floor():
 
 
 # ---------------------------------------------------------------- the foreman's court (the Elite)
+def at_court(q, r):
+    return ELITE[0] + r * math.cos(math.radians(q)), ELITE[1] + r * math.sin(math.radians(q))
+
+
+def cut_block(q, r, w, dp, h, seed, ln=0.0, wedges=False):
+    """A block half cut out of the rock behind the court, its face r studs from the ring's middle at the angle q: courses
+    out of line, the ochre seam through it, drill rows down from the head, turf left on top."""
+    rr = random.Random(seed)
+    x, y = at_court(q, r)
+    z = ter(x, y)
+    with place((x, y, z), rz=math.radians(q - 90) + ln):
+        cuts = [-1.0 - z, h * rr.uniform(0.24, 0.34), h * rr.uniform(0.42, 0.5), h * rr.uniform(0.54, 0.6), h * rr.uniform(0.74, 0.82)]
+        lev = [[c + (rr.uniform(-0.5, 0.5) if 0 < i else 0) for i, c in enumerate(cuts)] for _ in range(3)]
+        split = rr.uniform(-0.22, 0.22) * w          # the joint that parts the lower courses
+        for i, m in enumerate(('wap2', 'wap1', 'zyla', rr.choice(['wap1', 'wap3']))):
+            hw = w / 2 + [0.6, 0.0, -0.15, 0.1][i]
+            ends = ((-hw, split + rr.uniform(-0.8, 0.8), 0, 1), (None, hw, 1, 2)) if i in (0, 1, 3) else ((-hw, hw, 0, 2),)
+            last = None
+            for e0, e1, l0, l1 in ends:
+                e0 = last if e0 is None else e0
+                last = e1
+                out = [-1.1, 0.0, 0.3, -0.2][i] + rr.uniform(-0.75, 0.45) * (i != 2)
+                pts = []
+                for xx, l in ((e0, l0), (e1, l1)):
+                    lo, hi = lev[l][i], lev[l][i + 1]
+                    pts += [(xx, out, lo), (xx, dp + 1.6 - i * 0.4, lo), (xx, out + rr.uniform(0.0, 0.4), hi), (xx, dp + 1.3 - i * 0.4, hi)]
+                hull(['wap2', 'wap1', 'wap3', 'wap1'][(i + l0 + seed) % 4] if i != 2 else m, pts)
+                wide = e1 - e0
+                if i == 1 and l0 == seed % 2 or i == 3 and l0 != seed % 2:        # a drill row, never the whole face
+                    lo, hi = max(lev[l0][i], lev[l1][i]) + 0.25, min(lev[l0][i + 1], lev[l1][i + 1]) - 0.12
+                    n = max(2, int(wide * 0.7))
+                    for j in range(n):
+                        xx = e0 + 0.6 + j * 0.92
+                        if xx < e1 - 0.4:
+                            e = rr.uniform(0.35, 1.0) * (hi - lo)
+                            quad('wap_c', [(xx - 0.1, out - 0.03, hi - e), (xx + 0.1, out - 0.03, hi - e)] +
+                                 [(xx + 0.1, out - 0.03, hi), (xx - 0.1, out - 0.03, hi)], (0, -1, 0))
+                elif i == 0 and l0 == 0:                                           # a saw line
+                    quad('wap_c', [(e0 + 0.3, out - 0.04, h * 0.13), (e1 - 0.3, out - 0.04, h * 0.15), (e1 - 0.3, out - 0.04, h * 0.15 + 0.18), (e0 + 0.3, out - 0.04, h * 0.13 + 0.18)], (0, -1, 0))
+        # the head: broken off, one shoulder far lower than the other, no even crown
+        hi_side = -1 if seed % 2 else 1
+        zb = min(l[4] for l in lev) - 0.2
+        big = w * rr.uniform(0.52, 0.66)
+        x0, x1 = (-w / 2 + 0.3, -w / 2 + big) if hi_side < 0 else (w / 2 - big, w / 2 - 0.3)
+        hull('wap1', [(xx + rr.uniform(-0.3, 0.3), yy + rr.uniform(-0.3, 0.3), zz_) for xx in (x0, x1) for yy, zz_ in ((0.5, zb), (dp + 0.5, zb), (1.0, h - 0.4), (dp - 0.2, h + 0.5))] +
+             [(x0 + (x1 - x0) * rr.uniform(0.3, 0.7), 0.4, h - 1.6), ((x0 + x1) / 2, 2.4, h + 0.7)])
+        u0, u1 = (x1 - 0.2, w / 2 - 0.2) if hi_side < 0 else (-w / 2 + 0.2, x0 + 0.2)
+        low = zb + (h - zb) * rr.uniform(0.3, 0.55)
+        rock('skala3', ((u0 + u1) / 2, dp * 0.55, zb + 0.3), (abs(u1 - u0) * 0.62, dp * 0.5, low - zb + 0.6), seed + 7, 10)
+        if wedges:
+            for j in range(4):
+                xx = x0 + 0.9 + j * (x1 - x0 - 1.8) / 3
+                hull('metal', [(xx + dx, 1.9 + dy, h + zz_) for dx, zz_ in ((-0.2, 0.55), (0.2, 0.55), (0, -0.8)) for dy in (-0.14, 0.14)])
+        else:
+            blob('trawa', ((x0 + x1) / 2, dp * 0.6, h + 0.2), ((x1 - x0) * 0.56, dp * 0.5, 0.75), seed + 9, 11)
+        solid(-w / 2 - 0.3, w / 2 + 0.3, -0.6, dp + 1.2, -1.2, h * 0.8)
+        solid(x0, x1, 0.7, dp + 0.3, h * 0.7, h)
+
+
+def spoil(q0, q1, r0, r1, h, seed, n):
+    """A heap of quarry waste along the ring from q0 to q1: its foot r0 from the middle, steep, with blocks stuck in it."""
+    rr = random.Random(seed)
+    prof = (0.0, 0.62, 1.0, 0.7, 0.0)
+    grid = []
+    for i in range(n + 1):
+        u = i / n
+        k = min(1.0, 0.25 + 2.6 * min(u, 1 - u)) * (0.86 + 0.28 * rr.random())
+        row = []
+        for j, p in enumerate(prof):
+            q = q0 + (q1 - q0) * u + rr.uniform(-0.8, 0.8)
+            x, y = at_court(q, r0 + (r1 - r0) * j / 4 + (rr.uniform(-0.5, 0.5) if 0 < j < 4 else rr.uniform(0, 0.6)))
+            edge = j in (0, 4) or i in (0, n)
+            row.append(Vector((x, y, ter(x, y) + (-0.5 if edge else h * k * p + rr.uniform(-0.4, 0.4)))))
+        grid.append(row)
+    for i in range(n):
+        for j in range(4):
+            a, b, c, d = grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]
+            for t in ((a, b, c), (a, c, d)):
+                quad(rr.choice(['zwir2', 'polka', 'ziemia', 'zwir']), t, (0, 0, 1))
+        if 0 < i < n:
+            f, r = grid[i][0], grid[i][2]
+            f, r = (f + grid[i + 1][0]) / 2, (r + grid[i + 1][2]) / 2
+            half = (grid[i][1] - grid[i + 1][1]).length / 2 + 0.6
+            z0, z1 = ter(f.x, f.y), max(ter(r.x, r.y) + 0.4, r.z)
+            solid_ramp((f.x, f.y), (r.x, r.y), half, z0, z1)
+            b = (grid[i][4] + grid[i + 1][4]) / 2
+            solid_ramp((b.x, b.y), (r.x, r.y), half, min(z1 - 0.3, ter(b.x, b.y)), z1)
+    with culled(flat_down):
+        for i in range(n * 2 + 2):
+            u, j = rr.uniform(0.04, 0.96), rr.uniform(0.1, 3.2)
+            a = grid[int(u * n)][int(j)].lerp(grid[int(u * n) + 1][int(j) + 1], 0.5)
+            s = rr.uniform(0.6, 1.5)
+            if i % 3 == 0:
+                box(rr.choice(['wap1', 'wap3', 'wap2']), (a.x, a.y, a.z + s * 0.2), (s * 1.6, s * 2.2, s * 1.3), (rr.uniform(-0.5, 0.5), rr.uniform(-0.5, 0.5), rr.uniform(0, 3)))
+            else:
+                rock(rr.choice(['skala', 'wap2', 'skala2']), (a.x, a.y, a.z + s * 0.15), (s * 1.2, s, s), seed + i, 8, flat=0.6)
+
+
+def court_rock():
+    """What the court was cut out of: a broken rock face with five half-cut blocks behind the seat, wild rock between and
+    over them, heaps of waste closing both sides. The ring's middle (23 studs) and its way to the plaza stay open."""
+    global G
+    G = 'dwor_skala'
+    for a in ((181, 36.6, 11.5, 4.6, 17.5, 2101, 0.02), (163.5, 38.0, 10.5, 4.6, 20.0, 2102, -0.05, True), (147.0, 38.5, 9.5, 4.4, 14.6, 2103, 0.08),
+              (196.6, 34.7, 9.0, 2.6, 15.4, 2104, 0.04), (209.5, 31.4, 7.4, 2.8, 11.0, 2105, -0.1)):
+        cut_block(*a)
+    for i, (q, r, sx, sz, m) in enumerate(((171, 40.8, 4.2, 17.0, 'skala2'), (169.4, 37.9, 2.1, 10.5, 'skala3'), (189.5, 40.6, 4.0, 18.6, 'skala'), (155, 42.0, 4.0, 14.6, 'skala3'), (204.5, 34.8, 2.6, 13.0, 'skala2'),
+                                           (138.5, 38.2, 4.4, 8.4, 'skala'), (220, 32.6, 3.2, 8.6, 'skala3'))):
+        x, y = at_court(q, r)                    # the uncut rock standing behind the joints
+        z, rr = ter(x, y), random.Random(2150 + i)
+        with place((x, y, z), rz=math.radians(q - 90)):
+            hull(m, [(sx_ * sx * k * rr.uniform(0.85, 1.1), sy * 2.6 * k * rr.uniform(0.85, 1.1), sz * t + (rr.uniform(-1.4, 1.0) if t == 1 else -1.2 if t == 0 else 0))
+                     for sx_ in (-1, 1) for sy in (-1, 1) for t, k in ((0, 1.15), (0.6, 1.0), (1, 0.6))])
+            solid(-sx, sx, -2.4, 2.4, -1.2, sz - 0.5)
+    with culled(flat_down):                      # what fell from the face, at its foot
+        for i, (q, r, s) in enumerate(((190.5, 35.2, 1.5), (146.0, 36.9, 1.4), (203.5, 31.4, 1.2), (141.0, 34.6, 1.7))):
+            x, y = at_court(q, r)
+            rock(['wap2', 'skala', 'wap1'][i % 3], (x, y, ter(x, y) + s * 0.35), (s * 1.3, s, s), 2170 + i, 9, flat=0.4)
+            solid_cyl(x, y, s, -0.6, ter(x, y) + s)
+    G = 'dwor_haldy'
+    spoil(119, 135.5, 26.8, 33.2, 6.2, 2201, 5)
+    spoil(215, 256, 27.0, 33.0, 6.6, 2202, 11)
+
+
 def court():
     global G
     rr = random.Random(101)
     G = 'dwor'
-    with place((-62.8, -50.0, 0.35), rz=math.pi / 2):              # front -Y looks east over his ring
+    with place((-63.8, -50.9, 0.35), rz=math.pi / 2):              # front -Y looks east over his ring
         with culled(flat_down):
             # the seat's steps: odd blocks, no two level
-            for (x, y, w, d, h, m) in ((-3.4, -1.0, 3.6, 6.4, 1.1, 'wap2'), (0.4, -1.2, 3.8, 6.8, 1.3, 'wap1'), (4.0, -0.8, 3.2, 6.2, 1.0, 'wap2'),
-                                       (-1.9, 0.0, 3.4, 5.0, 2.5, 'wap1'), (1.7, 0.1, 3.6, 5.2, 2.7, 'wap3'), (0.1, 0.8, 5.0, 3.6, 3.9, 'wap2')):
-                box(m, (x, y, h / 2 - 0.9), (w, d, h + 1.8), (0, 0, rr.uniform(-0.05, 0.05)))
-            solid(-5.4, 5.7, -4.3, 2.6, -1.2, 1.1)
-            solid(-3.7, 3.6, -2.5, 2.8, 1.0, 2.6)
-            solid(-2.5, 2.6, -1.0, 2.8, 2.5, 8.0)
-            # behind him two half-worked stones, his colours nailed to them
-            for sx, h, ln in ((-1, 14.5, 0.09), (1, 12.0, -0.07)):
-                with place((sx * 6.6, 3.0, 0), ry=ln):
+            with scaled((0, 0, 0), 1.15):
+                for (x, y, w, d, h, m) in ((-3.4, -1.0, 3.6, 6.4, 1.1, 'wap2'), (0.4, -1.2, 3.8, 6.8, 1.3, 'wap1'), (4.0, -0.8, 3.2, 6.2, 1.0, 'wap2'),
+                                           (-1.9, 0.0, 3.4, 5.0, 2.5, 'wap1'), (1.7, 0.1, 3.6, 5.2, 2.7, 'wap3'), (0.1, 0.8, 5.0, 3.6, 3.9, 'wap2')):
+                    box(m, (x, y, h / 2 - 0.9), (w, d, h + 1.8), (0, 0, rr.uniform(-0.05, 0.05)))
+            solid(-6.2, 6.5, -4.9, 3.2, -1.2, 1.3)
+            solid(-4.2, 4.1, -2.9, 3.4, 1.2, 3.0)
+            solid(-2.9, 3.0, -1.1, 3.4, 2.9, 10.0)
+            # at both sides of him two half-worked stones, his colours nailed to them
+            for sx, h, ln in ((-1, 15.5, 0.08), (1, 13.0, -0.06)):
+                with place((sx * 7.5, 3.0, 0), ry=ln):
                     hull('wap1' if sx < 0 else 'wap2', [(dx * 2.3, dy * 1.6, -1.6) for dx in (-1, 1) for dy in (-1, 1)] +
                          [(dx * 1.9, dy * 1.3, h + (0.9 if dx * sx > 0 else -0.6)) for dx in (-1, 1) for dy in (-1, 1)])
                     for j in range(5):
                         quad('wap_c', [(-1.75 + j * 0.42, -1.72, 0.8), (-1.6 + j * 0.42, -1.72, 0.8), (-1.6 + j * 0.42, -1.66, 3.0), (-1.75 + j * 0.42, -1.66, 3.0)], (0, -1, 0))
-                solid(sx * 6.6 - 2.3, sx * 6.6 + 2.3, 1.4, 4.6, -1.2, h)
-            hull('wap2', [(sx * 4.8, 3.4 + dy, zz_) for sx in (-1, 1) for dy in (0, 2.2) for zz_ in (-1.4, 6.6)] + [(-1.5, 3.7, 9.6), (2.0, 3.7, 8.8), (0, 5.4, 9.0)])
-            solid(-4.8, 4.8, 3.4, 5.6, -1.2, 8.0)
-        for sx, h, m in ((-1, 14.0, 'lata1'), (1, 11.6, 'lata3')):
-            xx = sx * 6.5 + (0.95 if sx < 0 else -0.75)
+                solid(sx * 7.5 - 2.3, sx * 7.5 + 2.3, 1.4, 4.6, -1.2, h)
+            hull('wap2', [(sx * 5.9, 4.3 + dy, zz_) for sx in (-1, 1) for dy in (0, 1.9) for zz_ in (-1.4, 7.4)] + [(-1.9, 4.5, 11.0), (2.4, 4.5, 10.0), (0, 6.2, 10.2)])
+            solid(-5.9, 5.9, 4.3, 6.2, -1.2, 9.0)
+        for sx, h, m in ((-1, 15.0, 'lata1'), (1, 12.6, 'lata3')):
+            xx = sx * 7.4 + (0.95 if sx < 0 else -0.75)
             for j, (z0, z1, w0, w1) in enumerate(((h - 1.4, h - 4.4, 1.5, 1.45), (h - 4.3, h - 7.4, 1.45, 1.35), (h - 7.3, h - 9.4, 1.3, 0.35))):
                 hull([m, 'lata2' if sx > 0 else m, 'lata4' if sx < 0 else m][j], [(xx + s * w + (0.05 * j), yy, z) for s in (-1, 1) for z, w in ((z0, w0), (z1, w1)) for yy in (1.0 - 0.06 * (j % 2), 1.18)])
             beam('belki', (xx - 1.9, 1.05, h - 1.3), (xx + 1.9, 1.05, h - 1.2), 0.3)
             flame_sign((xx, 0.92, h - 5.2), 0.95)
         # the seat: an ore cart on its end, stuffed with rags and coin
-        with place((0.05, 0.9, 3.85), rx=-0.12):
+        with scaled((0.05, 0.95, 4.42), 1.3), place((0, 0, 0), rx=-0.12):
             hull('rdza', [(sx * 1.9, yy, zz_) for sx in (-1, 1) for yy, zz_ in ((0.9, 0), (1.6, 0), (0.9, 4.6), (1.6, 4.4))])
             for sx in (-1, 1):
                 hull('rdza', [(sx * q, yy, zz_) for q in (1.75, 2.05) for yy, zz_ in ((-1.5, 0), (1.5, 0), (-1.3, 2.0), (1.4, 4.4))])
                 box('metal', (sx * 1.92, 0.0, 0.9), (0.5, 3.1, 0.3))
+                cyl('zloto', (sx * 1.9, -1.2, 2.0), 0.3, 0.3, 6, 0.12)
             box('metal', (0, 1.2, 4.55), (4.3, 0.9, 0.3))
             box('lata1', (0, -0.2, 0.55), (3.4, 2.7, 0.9), (0.05, 0, 0.03))
             box('lata2', (0.5, 0.72, 2.2), (1.7, 0.3, 2.3), (0.05, 0.12, 0))
             box('lata4', (-0.8, 0.74, 2.0), (1.3, 0.28, 1.9), (0.05, -0.1, 0))
         # the fan of tools behind it: a crown of picks and shovels
-        for i in range(7):
-            t = math.radians(-69 + 23 * i)
-            L = 7.2 + (1.4 if i % 2 else 0) + (1.0 if i == 3 else 0)
-            a = Vector((math.sin(t) * 1.6, 3.0 - 0.1 * (i % 2), 5.6 + math.cos(t) * 1.6))
-            b = Vector((math.sin(t) * L, 2.9 - 0.1 * (i % 2), 5.6 + math.cos(t) * L))
-            limb('drewno', a, b, 0.24, 0.18, 5)
-            with place(tuple(b), ry=t):
-                if i % 2:
-                    hull('metal', [(sx * w, yy, zz_) for sx in (-1, 1) for w, zz_ in ((0.62, -0.4), (0.72, 0.9), (0.2, 1.9)) for yy in (-0.12, 0.1)])
-                else:
-                    pick_head((0, 0, -0.1), 1.05)
-        cyl('zloto', (0, 2.75, 9.4), 0.9, 0.25, 9, None, (math.pi / 2, 0, 0))
-        candles((-3.7, -2.6, 0.2), 6, 1.1, 1010)
-        candles((4.2, -2.4, 0.1), 5, 1.0, 1011)
-        candles((-2.6, -1.6, 1.6), 3, 0.6, 1012)
-        candles((2.8, -1.5, 1.8), 4, 0.6, 1013)
-        lamp_at((-3.2, -3.4, 3.0), 300)
-        lamp_at((3.6, -3.2, 3.0), 300)
+        with scaled((0, 3.9, 6.4), 1.15):
+            for i in range(5):
+                t = math.radians(-46 + 23 * i)
+                L = 7.4 + (1.2 if i % 2 == 0 else 0) + (0.4 if i == 2 else 0)
+                a = Vector((math.sin(t) * 1.6, -0.1 * (i % 2), math.cos(t) * 1.6))
+                b = Vector((math.sin(t) * L, -0.1 - 0.1 * (i % 2), math.cos(t) * L))
+                limb('drewno', a, b, 0.24, 0.18, 5)
+                with place(tuple(b), ry=t):
+                    if i % 2 == 0:
+                        hull('metal', [(sx * w, yy, zz_) for sx in (-1, 1) for w, zz_ in ((0.62, -0.4), (0.72, 0.9), (0.2, 1.9)) for yy in (-0.12, 0.1)])
+                    else:
+                        pick_head((0, 0, -0.1), 1.05)
+            cyl('zloto', (0, -0.25, 4.6), 0.95, 0.25, 9, None, (math.pi / 2, 0, 0))
+        with scaled((0, 0, 0), 1.15):
+            candles((-3.7, -2.6, 0.95), 6, 1.1, 1010)
+            candles((4.2, -2.4, 0.85), 5, 1.0, 1011)
+            candles((-2.6, -1.6, 2.35), 3, 0.6, 1012)
+            candles((2.8, -1.5, 2.55), 4, 0.6, 1013)
+            lamp_at((-3.2, -3.4, 3.0), 300)
+            lamp_at((3.6, -3.2, 3.0), 300)
         with culled(flat_down):
-            loot((-8.6, -1.0, 0.3), 1.25, 105)
-            loot((6.6, -3.0, -0.3), 0.8, 106, chest=False)
-        solid_cyl(-8.6, -1.0, 2.2, -0.5, 1.6)
+            loot((-9.6, -3.4, 0.5), 1.25, 105)
+            loot((8.4, -2.4, -0.3), 0.8, 106, chest=False)
+        solid_cyl(-9.6, -3.4, 2.2, -0.5, 1.8)
+    court_rock()
     # his ring: worn stones let into the ground, four stumps with candle ends, two leaning stones towards the slide
     G = 'dwor'
     with culled(flat_down):
@@ -1588,20 +1880,6 @@ def court():
                  [(x + sx * 0.95, y + sy * 0.9, z + 2.5 + 0.3 * sx) for sx in (-1, 1) for sy in (-1, 1)])
             solid_cyl(x, y, 1.15, z - 0.8, z + 2.6)
             candles((x, y, z + 2.5), 5, 0.7, 1020 + i, light=i in (0, 2))
-        # crooked boards round the back of it, on both sides of the seat
-        for q0, q1, n in ((123, 139, 5), (201, 215, 5), (229, 254, 8)):
-            for i in range(n):
-                q = math.radians(q0 + (q1 - q0) * i / (n - 1))
-                x, y = ELITE[0] + 26.6 * math.cos(q), ELITE[1] + 26.6 * math.sin(q)
-                h, z = rr.uniform(3.4, 6.4), ter(x, y)
-                with place((x, y, z), rz=q + math.pi / 2 + rr.uniform(-0.1, 0.1), ry=rr.uniform(-0.1, 0.1)):
-                    hull(['stare', 'deski', 'stare2'][i % 3], [(sx * 0.75, yy, -1.0) for sx in (-1, 1) for yy in (-0.16, 0.16)] + [(sx * 0.7, yy, h + 0.5 * sx) for sx in (-1, 1) for yy in (-0.16, 0.16)])
-            a, b = [(ELITE[0] + 26.4 * math.cos(math.radians(q)), ELITE[1] + 26.4 * math.sin(math.radians(q))) for q in (q0 - 1, q1 + 1)]
-            za, zb = ter(*a), ter(*b)
-            beam('belki', (a[0], a[1], za + 2.4), (b[0], b[1], zb + 2.6), 0.24, 0.4)
-            with place(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0), rz=math.atan2(b[1] - a[1], b[0] - a[0])):
-                L = math.hypot(b[0] - a[0], b[1] - a[1]) / 2
-                solid(-L, L, -0.5, 0.5, -0.5, max(za, zb) + 4.5)
         for x, y, h, ln, m in ((-46.5, -26.4, 9.0, 0.14, 'wap1'), (-38.0, -23.6, 6.4, -0.1, 'wap2')):
             with place((x, y, 0), rz=0.4, ry=ln):
                 hull(m, [(sx * 1.9, sy * 1.3, -0.8) for sx in (-1, 1) for sy in (-1, 1)] + [(sx * 1.5, sy * 1.1, h + sx * 0.7) for sx in (-1, 1) for sy in (-1, 1)])
@@ -1610,11 +1888,10 @@ def court():
             solid_cyl(x, y, 1.9, -0.5, h)
     G = 'szmaty'
     rags((-45.6, -26.6, 8.2), (-38.6, -23.9, 5.8), 6, 0.5, 1030)
-    rags((-63.6, -43.6, 11.6), (-47.4, -27.0, 9.2), 12, 1.3, 1031)
     q = math.radians(222)
     x, y = ELITE[0] + 25.2 * math.cos(q), ELITE[1] + 25.2 * math.sin(q)
     limb('belki', (x, y, ter(x, y) + 1), (x - 0.6, y - 0.4, 10.5), 0.3, 0.22, 5)
-    rags((-63.6, -56.4, 13.6), (x - 0.6, y - 0.4, 10.2), 7, 0.8, 1032)
+    rags((-65.3, -58.2, 14.6), (x - 0.6, y - 0.4, 10.2), 7, 0.8, 1032)
 
 
 # ---------------------------------------------------------------- the overseer's hut, signs, posts, lines of rags
@@ -1728,13 +2005,10 @@ def way_in():
 
 
 def lines():
-    """Rags on ropes from the wheelhouse to the scaffold and on to the great stone."""
+    """One line of rags from the scaffold to the great stone."""
     global G
     G = 'szmaty'
-    a = Vector(P(114.5, 3.0, 21.0))
-    b = Vector(P(100.5, 4.6, 33.4))
     c = Vector(P(64.0, 5.4, 26.2))
-    rags(a, b, 7, 0.6, 1601)
     rags(Vector(P(95.5, 4.2, 33.0)), c, 13, 1.2, 1602)
 
 
@@ -1812,7 +2086,7 @@ def moss():
 def greenery():
     global G
     rr = random.Random(71)
-    kept = [(-62, -50, 11), (41, -27, 10), (-61, -36.4, 6), (-15.8, -70.7, 6), (-26.3, -20.2, 6), (30.6, -4.4, 6), (33.4, -14.4, 5), (-29, -3.4, 5)]
+    kept = [(-64, -50, 14), (-12.4, 27.6, 4), (41, -27, 10), (-61, -36.4, 6), (-15.8, -70.7, 6), (-26.3, -20.2, 6), (30.6, -4.4, 6), (33.4, -14.4, 5), (-29, -3.4, 5)]
     free = lambda x, y: all(math.hypot(x - a, y - b) > r for a, b, r in kept)
     G = 'trawa'
     n = f = tries = 0
@@ -1850,13 +2124,13 @@ def greenery():
                                    (186, 21, 1.4), (199, 10, 1.4), (118, 24.8, 1.2), (72, 28, 1.6))):
         x, y, _ = P(a, d)
         bush((x, y, bench_z(x, y)), s, 80 + i)
-    for (x, y, s) in ((-52, -27, 1.5), (53, -40, 1.6), (57, -20, 1.5), (30, -57, 1.4), (-57, -64, 1.6), (47, -50, 1.3)):
+    for (x, y, s) in ((-52, -27, 1.5), (53, -40, 1.6), (57, -20, 1.5), (30, -57, 1.4), (-68, -78, 1.6), (47, -50, 1.3)):
         bush((x, y, ter(x, y)), s, int(abs(x * 7 + y)))
     for i, (a, d, h, birch) in enumerate(((8, 28.5, 10.5, False), (30, 29.5, 9.0, True), (62, 28.0, 11.0, False), (88, 29.5, 8.5, True), (110, 29.0, 12.0, False),
                                           (130, 28.0, 9.0, True), (157, 29.0, 11.5, False), (190, 28.5, 8.5, True), (-14, 27.5, 7.5, True))):
         x, y, _ = P(a, d)
         tree((x, y, bench_z(x, y)), h, 90 + i, birch)
-    for (x, y, h, birch) in ((54, -46, 9.5, False), (-49, -70, 9.0, True)):
+    for (x, y, h, birch) in ((54, -46, 9.5, False), (-47, -80, 9.0, True)):
         tree((x, y, ter(x, y)), h, int(abs(x + y)), birch)
 
 
@@ -1891,19 +2165,20 @@ def build_scene():
     wheelhouse()
     # the quest's two side tunnels stand at the adit's shoulders (Data/Areas anchors tunnel_2, tunnel_3)
     den(101.5, 0, 3.2, 201, 3.0, True, 1)
-    den(63.5, 0, 3.2, 202, 3.0, True, -1)
-    den(78.5, 15, 3.4, 203, 3.4, True, 1)
+    den(64.2, 0, 3.2, 202, 3.0, True, -1)
+    den(78.5, 15, 3.4, 203, 3.4, True, 1, True, (2.7, 0.3))        # (its awning stands on the adit's canopy)
     den(153.0, 6.5, 3.0, 204, 3.2, True, -1)
-    den(159.0, 15, 3.0, 205, 3.0, False, 1)
+    den(160.0, 15, 3.0, 205, 3.0, False, 1)
     den(9.0, 8, 3.0, 206, 3.0, True, 1)
-    den(146.5, 15, 2.8, 207, 2.6, False, -1)
+    den(145.2, 15, 2.8, 207, 2.6, False, -1)
     monolith()
     scaffold(98.5, 15, (5.7, 11.4, 17.0))
-    for a, z0, z1 in ((55.0, 0, 15), (147.5, 0, 6.5), (161.0, 6.5, 15), (149.8, 15, 24), (143.8, 24, 32), (14.5, 8, 16), (121.0, 32, 43.5)):
+    for a, z0, z1 in ((54.2, 0, 15), (147.5, 0, 6.5), (162.2, 6.5, 15), (152.4, 15, 24), (143.8, 24, 32), (-1.0, 8, 16), (121.0, 32, 43.5)):
         face_ladder(a, z0, z1)
     stone_yard()
     x, y, rz = fr(112.0, -1.3)
     tool_rack((x, y, 0), rz, 1701)
+    work_spot((-12.4, 27.6, 0), 0.3)
     court()
     G = 'bloki'
     x, y, _ = P(147, 2.6, 0)

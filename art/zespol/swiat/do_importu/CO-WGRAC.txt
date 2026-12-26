@@ -832,5 +832,5 @@ Potem tools/studio/sort_imports.luau i zapis miejsca.
 CO WGRAĆ (2026-12-26, Stare Wyrobisko v03: podmiana)
 
 Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world:
-  world_old_quarry_01.glb        czynna kopalnia koboldów: sztolnia, kołowrót, wodospad, nory, dwór sztygara; 27 815 trójkątów, 49 siatek
+  world_old_quarry_01.glb        czynna kopalnia koboldów: sztolnia, kołowrót, wodospad, nory, dwór sztygara; 29 741 trójkątów, 50 siatek
 Potem tools/studio/sort_imports.luau i zapis miejsca.

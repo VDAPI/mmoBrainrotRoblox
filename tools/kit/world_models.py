@@ -4315,7 +4315,7 @@ R13 = {
         'art_build': 'stare-wyrobisko/build_v03.py',
         'drop': ['world_old_quarry_01__ref'],
         'mats': dict(R13_MATS, **{
-            'wap1': 'Limestone', 'wap2': 'Limestone', 'wap3': 'Limestone', 'wap_c': 'SmoothPlastic', 'zyla': 'Sandstone', 'polka': 'Slate',
+            'wap1': 'Limestone', 'wap2': 'Limestone', 'wap3': 'Limestone', 'wap_c': 'SmoothPlastic', 'zyla': 'Sandstone', 'zyla2': 'Sandstone', 'polka': 'Slate',
             'skala2': 'Slate', 'mokra': 'Slate', 'glab': 'Slate', 'kurz': 'Ground', 'zwir': 'Ground', 'zwir2': 'Ground', 'koleina': 'Ground',
             'kaluza': 'Glass', 'piana': 'SmoothPlastic', 'lata1': 'Fabric', 'lata2': 'Fabric', 'lata3': 'Fabric', 'lata4': 'Fabric'}),
         'transparent': {'wyrob_woda': 0.2, 'wyrob_woda3': 0.15, 'wyrob_kaluza': 0.2, 'wyrob_piana': 0.1},
@@ -4324,10 +4324,10 @@ R13 = {
         'lights': [light((5.7, 43.7, 4.5), 26, 1.8),                                       # deep in the adit
                    light((4.0, 29.4, 15.4), 18, 1.2, lamp=False),                          # its canopy's candles
                    light((-21.7, 34.5, 19.0), 22, 1.4)] + [                                # the wheelhouse
-            lamp(p, 16, 1.2) for p in [(-1.4, 33.7, 8.5), (10.3, 32.4, 8.5), (-9.5, 34.0, 1.8), (16.9, 29.8, 1.8), (5.1, 42.1, 16.8),
+            lamp(p, 16, 1.2) for p in [(-1.4, 33.7, 8.5), (10.3, 32.4, 8.5), (-9.5, 34.0, 1.8), (16.6, 29.9, 1.8), (5.1, 42.1, 16.8),
                                        (-33.5, 25.4, 8.3), (37.5, 15.8, 8.1), (37.3, -22.1, 2.5), (-15.5, -31.7, 7.4), (15.7, -31.7, 7.4),
                                        (23.8, 2.8, 5.0)]] + [
-            light((-59.4, -53.2, 3.3), 18, 1.4), light((-59.6, -46.4, 3.3), 18, 1.4)],     # the foreman's candles
+            light((-59.9, -54.6, 3.8), 18, 1.4), light((-60.1, -46.8, 3.8), 18, 1.4)],     # the foreman's candles
         'fx': [{'kind': 'smoke', 'p': (39.6, -29.0, 14.8), 'color': '#8C8C8C'}],
         'collide_fn': quarry_collision,
     },
