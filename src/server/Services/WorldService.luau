@@ -354,17 +354,40 @@ end
 function WorldService.IsBuildingAt(mapId: string, x: number, z: number): boolean
 	local map = Maps.get(mapId)
 	local land = if map and WorldLayout.isOpen(mapId) then Lands.at(map.offset.x + x, map.offset.z + z) else nil
-	if land and land.map == mapId and WorldBuilder.lateSeconds.lands == nil then
+	if land and land.map == mapId and not WorldBuilder.landBuilt[land.id] then
 		return true
 	end
 	return WorldService.IsBuilding(mapId)
 end
 
--- WaitBuilt for that ground.
-function WorldService.WaitBuiltAt(mapId: string, x: number, z: number, timeout: number): boolean
+-- A character waits to stand on `mapId` (or, by its id, on a land of a map that stands): the build takes it next.
+local function waits(key: string, more: number)
+	local left = (WorldBuilder.waiting[key] or 0) + more
+	WorldBuilder.waiting[key] = (if left > 0 then left else nil) :: any
+end
+
+-- 2026-12-26: somebody will walk into `mapId` next (a player in one of its caves): it is built before the merely near.
+function WorldService.Want(mapId: string)
+	if WorldService.IsBuilding(mapId) then
+		WorldBuilder.wanted[mapId] = true
+	end
+end
+
+-- WaitBuilt for that ground (`character` as there).
+function WorldService.WaitBuiltAt(mapId: string, x: number, z: number, timeout: number, character: boolean?): boolean
 	local deadline = os.clock() + timeout
+	local key: string? = nil
+	if character and WorldService.IsBuildingAt(mapId, x, z) then
+		local map = Maps.get(mapId)
+		local land = if map then Lands.at(map.offset.x + x, map.offset.z + z) else nil
+		key = if land and not WorldService.IsBuilding(mapId) then land.id else mapId
+		waits(key :: string, 1)
+	end
 	while WorldService.IsBuildingAt(mapId, x, z) and os.clock() < deadline do
 		task.wait(0.25)
+	end
+	if key then
+		waits(key, -1)
 	end
 	return WorldService.IsBuilt(mapId) and not WorldService.IsBuildingAt(mapId, x, z)
 end
@@ -375,16 +398,14 @@ end
 -- slices meanwhile (Logic/BuildPace); the services' own waits (NPCs, letter boxes) change nothing.
 function WorldService.WaitBuilt(mapId: string, timeout: number, character: boolean?): boolean
 	local deadline = os.clock() + timeout
-	local waiting = WorldBuilder.waiting
 	if character then
-		waiting[mapId] = (waiting[mapId] or 0) + 1
+		waits(mapId, 1)
 	end
 	while WorldService.IsBuilding(mapId) and os.clock() < deadline do
 		task.wait(0.25)
 	end
 	if character then
-		local left = (waiting[mapId] or 1) - 1
-		waiting[mapId] = (if left > 0 then left else nil) :: any
+		waits(mapId, -1)
 	end
 	return WorldService.IsBuilt(mapId)
 end

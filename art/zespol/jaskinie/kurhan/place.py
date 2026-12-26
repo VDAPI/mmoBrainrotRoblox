@@ -33,6 +33,8 @@ def put(glb, x, z, rot=0, s=1, lights=(), y=None, hang=False):
          'p': [round(x, 2), round(y, 2), round(z, 2)], 'rot': round((rot + 180) % 360 - 180, 2), 's': s}
     if rock:
         e['pal'] = 'granat'; e['paint'] = PAINT
+    if glb in ('exitgate', 'sign_slab', 'sledge'):  # by the exit portal's own two lights: a darker stone, or it washes out in the game
+        e['paint'] = {'stone': ['#484B56', 'Slate']}
     if glb in FINE:
         e['lod'] = 'fine'
     if lights:
@@ -65,8 +67,8 @@ put('wall', -250, -32, 0, [1.5, 1, .98]); put('wall', -250, 32, 180, [1.5, 1, .9
 put('brazier', -213, 21, -110, 1.1, FLAME(8, 1.7)); put('cages', -216, -25, -30, 1)
 # R10: the exit portal stands in the barrow's old dolmen; the slab being painted takes the place of a standing stone at its right, the next one lies at its left
 put('exitgate', -284.85, 0, 90, y=0)
-put('sign_slab', -267, -28, 42, 1, [((-9, -10, 12), VIOLET, 30, .7)]); put('trestle', -267, -28, 42)
-put('sledge', -272.5, 25, 12, 1, [((-5, .5, 10), WARM, 36, 1.5)])
+put('sign_slab', -267, -28, 42, 1, [((-9, -10, 12), VIOLET, 30, .5)]); put('trestle', -267, -28, 42)
+put('sledge', -272.5, 25, 12, 1, [((-5, .5, 10), WARM, 32, 1.0)])
 put('drape', -204, 26, -90, [1, 1, 1]); put('drape', -204, -26, -90, [1, 1, 1])
 
 # 2 the rite circle: ribs of the corbelled vault, the hanging bowl, standing stones, the scribes' corner ---------------------

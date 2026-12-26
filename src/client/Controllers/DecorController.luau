@@ -73,7 +73,7 @@ type Patch = {
 	of: { string }, -- the templates its parts are drawn from
 	count: number,
 	radius: number,
-	low: number?, -- the parts' tops at most this high where monsters stand (Logic/LowCover), else they keep their height
+	stem: boolean?, -- each part is a flower's head: a stem and a leaf go under it
 }
 
 local function rgb(hex: string): Color3
@@ -890,17 +890,18 @@ end
 
 -- 2026-12-25 (laki-wyglad): drifts of field flowers on the lands round the city. Where a slow noise is high, half the
 -- grass bits become flowers, a few colours to a drift. 2026-12-26 (seen in the game: nothing showed): a chunk has one try
--- for every 370 square studs, so a drift of single flowers is a flower every 25 studs. Each is a patch now, of heads
--- without stems (they stand in the grass), and the banks of the lands' water grow whole patches of reeds the same way.
+-- for every 370 square studs, so a drift of single flowers is a flower every 25 studs. Each is a patch now, of whole small
+-- flowers (heads alone read as pink balls on the grass), their tops under Logic/LowCover's 0.9 studs, and the banks of the
+-- lands' water grow patches of reeds and cattails the same way: a few thin stalks at the very edge, tall also where
+-- monsters stand (cut low nobody saw them; they hide nothing).
 local DRIFT = { scale = 62, seed = 733, from = 0.62, share = 0.8 }
 local DRIFT_KEYS = { "driftY", "driftP", "driftB" }
 local function driftHead(hex: string): Template
 	return {
-		size = Vector3.one * 0.4,
+		size = Vector3.new(0.62, 0.28, 0.62),
 		color = rgb(hex),
 		material = Enum.Material.SmoothPlastic,
-		shape = Enum.PartType.Ball,
-		lift = 0.42,
+		lift = 0.74,
 	}
 end
 T.headY = driftHead("#F2DC7A")
@@ -910,7 +911,7 @@ T.headW = driftHead("#F4F1E6")
 local function drift(of: { string }): Template
 	local template = table.clone(T.headW)
 	template.grows = true
-	template.patch = { of = of, count = 10, radius = 5 }
+	template.patch = { of = of, count = 6, radius = 3.2, stem = true }
 	return template
 end
 T.driftY = drift({ "headY", "headY", "headW" })
@@ -919,18 +920,37 @@ T.driftB = drift({ "headB", "headB", "headW" })
 
 local function reedBlade(hex: string): Template
 	return {
-		size = Vector3.new(0.12, 2.6, 0.3),
+		size = Vector3.new(0.12, 2.8, 0.3),
 		color = rgb(hex),
 		material = Enum.Material.Grass,
 		shape = Enum.PartType.Wedge,
-		lift = 1.2,
+		lift = 1.3,
 	}
 end
+T.flowerLeaf = {
+	size = Vector3.new(0.1, 0.55, 0.26),
+	color = rgb("#5E8A3C"),
+	material = Enum.Material.Grass,
+	shape = Enum.PartType.Wedge,
+	lift = 0.3,
+}
+T.cattailHead = {
+	size = Vector3.new(0.24, 0.7, 0.24),
+	color = rgb("#5A3A22"),
+	material = Enum.Material.SmoothPlastic,
+	lift = 2.5,
+}
+T.cattailStalk = {
+	size = Vector3.new(0.09, 2.4, 0.09),
+	color = rgb("#7A8A4A"),
+	material = Enum.Material.SmoothPlastic,
+	lift = 1.2,
+}
 T.bladeA = reedBlade("#7A8A4A")
 T.bladeB = reedBlade("#96995A")
 T.reedBank = table.clone(T.bladeA)
 T.reedBank.water = true
-T.reedBank.patch = { of = { "bladeA", "bladeA", "bladeB" }, count = 11, radius = 2.6, low = 0.85 }
+T.reedBank.patch = { of = { "bladeA", "bladeA", "bladeB", "cattailHead" }, count = 10, radius = 1.9 }
 
 local function driftKey(key: string, x: number, z: number, rng: Random): string
 	local template = T[key]
@@ -1352,15 +1372,28 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 				local dy = -(normal.X * dx + normal.Z * dz) / math.max(normal.Y, 0.5)
 				local of = patch.of[rng:NextInteger(1, #patch.of)]
 				local part = acquire(of)
-				local lift = T[of].lift - rng:NextNumber() * T[of].lift * 0.4
-				if low and patch.low then
-					lift = math.min(lift, patch.low - T[of].size.Y / 2)
-				end
-				part.CFrame = CFrame.new(position + Vector3.new(dx, dy + lift, dz))
+				-- how much deeper than its full height it stands
+				local sunk = rng:NextNumber() * T[of].lift * 0.3
+				local root = CFrame.new(position + Vector3.new(dx, dy - sunk, dz))
 					* CFrame.Angles(0, rng:NextNumber() * math.pi * 2, 0)
 					* CFrame.Angles(-rng:NextNumber() * 0.2, 0, 0)
+				part.CFrame = root * CFrame.new(0, T[of].lift, 0)
 				part.Parent = folder
 				table.insert(parts, part)
+				local under: { string } = if patch.stem
+					then { "stem", "flowerLeaf" }
+					elseif of == "cattailHead" then { "cattailStalk" }
+					else {}
+				for _, piece in under do
+					local extra = acquire(piece)
+					local y = if piece == "stem" then T[of].lift - T.stem.size.Y / 2 else T[piece].lift
+					extra.CFrame = root * CFrame.new(0, y, 0)
+					if piece == "flowerLeaf" then
+						extra.CFrame *= CFrame.new(0, 0, -0.14) * CFrame.Angles(-0.5, 0, 0)
+					end
+					extra.Parent = folder
+					table.insert(parts, extra)
+				end
 			end
 			continue
 		end

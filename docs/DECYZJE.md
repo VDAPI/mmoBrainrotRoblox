@@ -9300,3 +9300,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-26 (posągi Lodowej Warowni): kamienni rycerze są z ciemnego kamienia z jasnymi krawędziami; jasnoszary na śniegu wypalał się w grze do bieli.
 - Tarcza w postawie bojowej trzymana pod brodą (`CharacterLife.SHIELD`), łuk w spoczynku obrócony na zewnątrz, więc widać go też od przodu. Kobieta i mężczyzna mają te same długości rąk, więc te same pozy.
 - 2026-12-26 (jaskinie, po zrzucie z gry): malowany portal poza miastem stoi 0,5 studa niżej (`Prefabs.PORTAL_SINK`), żeby jego kwadratowa płyta nie leżała na podłodze; fioletowe światło warsztatu w Kurhanie 1,5 → 0,7, bo kamień był wyprany.
+- 2026-12-26 (jaskinie, Kurhan przy wyjściu): kamień bramy, malowanego głazu i sań ciemniejszy (`paint`), światła warsztatu 0,5 i latarni 1,0: przy dwóch światłach portalu jasny łupek w grze się wypala.
+- 2026-12-26 (Lodowa Grota 4): duża płaska ściana `glow_m` w `boatden` jest z lodu, nie z Neonu (w grze świeciła jednolitym cyjanem). Neon tylko na małych i wąskich kształtach.

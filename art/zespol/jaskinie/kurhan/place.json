@@ -112,7 +112,13 @@
 0
 ],
 "rot": 90,
-"s": 1
+"s": 1,
+"paint": {
+"stone": [
+"#484B56",
+"Slate"
+]
+}
 },
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_sign_slab_01.glb",
@@ -123,6 +129,12 @@
 ],
 "rot": 42,
 "s": 1,
+"paint": {
+"stone": [
+"#484B56",
+"Slate"
+]
+},
 "lights": [
 {
 "p": [
@@ -132,7 +144,7 @@
 ],
 "c": "#A45CFF",
 "range": 30,
-"b": 0.7
+"b": 0.5
 }
 ]
 },
@@ -156,6 +168,12 @@
 ],
 "rot": 12,
 "s": 1,
+"paint": {
+"stone": [
+"#484B56",
+"Slate"
+]
+},
 "lod": "fine",
 "lights": [
 {
@@ -165,8 +183,8 @@
 10
 ],
 "c": "#FFB35C",
-"range": 36,
-"b": 1.5
+"range": 32,
+"b": 1.0
 }
 ]
 },
@@ -979,6 +997,12 @@
 ],
 "rot": -151.0,
 "s": 0.92,
+"paint": {
+"stone": [
+"#484B56",
+"Slate"
+]
+},
 "lod": "fine"
 },
 {

@@ -90,7 +90,7 @@ Zielone #79F26A: `krag` (zasięg 22), `stol` (9). Ogień #FF9147: `zarnik` 26, `
 | bear_ravine (`bear_hollow` od v02 ma własne) | leże elity bez niczego | `slup`, `kosci` |
 | troll_village | goły brzeg elity | `kosci`, `slup`, `palisada` |
 | heart_tree | południe: same korzenie | zdjęte 2026-12-25: model v03 ma własne wyposażenie z każdej strony |
-| rotting_grove, bat_cliffs (haunted_ruins od v02 bez zestawu) | pusty plac | `drzewo`, `runa2`, `kosci`; bat_cliffs także `krag` |
+| rotting_grove (haunted_ruins i bat_cliffs od v02 bez zestawu) | pusty plac | `drzewo`, `runa2`, `kosci` |
 | toad_mire | elita na gołej ziemi | `drzewo`, `krag` |
 | crab_cove | goła łacha elity | `muszla`, `lodz` |
 | smuggler_wreck, cape_lighthouse | plaża, wejście | `lodz`, `lup`, `muszla` |
