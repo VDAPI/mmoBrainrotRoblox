@@ -45,7 +45,7 @@ PREFIX = 'legowisko_'
 
 PAL = {
     # weathered grey rock in layers, dark undersides, the dens' dark
-    'skala': '#5F6469', 'skala2': '#4A4E54', 'skala3': '#747A7D', 'skala_j': '#888D8D', 'skala_c': '#2F3237', 'mrok': '#0B0A0C',
+    'skala': '#5F6469', 'skala2': '#4A4E54', 'skala3': '#747A7D', 'skala_j': '#979B9D', 'skala_w': '#C2C0C5', 'skala_c': '#2F3237', 'mrok': '#0B0A0C',
     # bright grass, trodden and flattened grass, earth
     'trawa': '#668E46', 'trawa2': '#577D3D', 'trawa3': '#749A4C', 'mech': '#4B6B38', 'wygon': '#7F8C4C',
     'sloma': '#A08E56', 'sloma2': '#857748', 'ziemia': '#786448', 'ziemia2': '#67553D', 'wygon2': '#7C784A',
@@ -507,7 +507,12 @@ def lookout():
     rock('skala2', (x0 - 2.0, y0 + 4.3, 2.3), (2.4, 1.9, 4.2), 674, 15)
     T = bvh(['skala_wodza'])
     G = 'kosci'
-    stag_skull((x0 - 2.0, y0 + 2.5, PLZ + 5.9), 2.0, -0.30)
+    stag_skull((x0 - 2.0, y0 + 2.5, PLZ + 5.72), 2.0, -0.30)
+    G = 'skala_wodza'                       # two stones wedged against its muzzle hold it up
+    M = mtx((x0 - 2.0, y0 + 2.5, 0), (0, 0, -0.30))
+    for sg, w, h, m in ((-1, 1.15, 1.75, 'skala2'), (1, 1.35, 1.35, 'skala')):
+        z = PLZ + 2.36
+        hull(m, [(sg * a, b, z + c) for a, b, c in ((0.10, -3.3, -0.5), (0.05, -1.5, -0.5), (0.3 + w, -3.4, -0.5), (0.4 + w, -1.4, -0.5), (0.34, -3.05, h * 0.45), (0.50, -1.7, h), (0.1 + w, -2.9, h * 0.5), (0.2 + w, -1.6, h * 0.8), (0.3 + w * 0.5, -3.7, -0.3))], M)
 
 
 def drape(m, T, x, y, r, seed, n=9):
@@ -656,11 +661,11 @@ def tor():
                                    (17, 57.5, 1.8), (38, 52, 1.8), (-34, -33, 2.0), (-31, -36, 1.1), (35, -36, 2.4), (38, -33, 1.2),
                                    (46, -28, 2.0), (-56, -28, 2.2), (-26, -51, 1.4), (27, -51, 1.6), (27.5, -9, 1.9), (24.5, -11.5, 0.9))):
         m = ('skala', 'skala2', 'skala3')[k % 3]
-        z = gz(x, y)
-        rock(m, (x, y, z + s * 0.35), (s * 1.25, s, s * rr.uniform(0.8, 1.15)), 500 + k, 12, 0.5)
+        z = min(gz(x + s * 1.1 * math.cos(a), y + s * 1.1 * math.sin(a)) for a in [math.tau * i / 8 for i in range(8)])      # seated: its foot is under the lowest ground round it
+        z = max(z, gz(x, y) - 0.45 * s)
+        rock(m, (x, y, z + s * 0.30), (s * 1.25, s, s * rr.uniform(0.8, 1.15)), 500 + k, 12, 0.5)
         if s > 1.8:
-            tp = top(bvh(['glazy']), x, y)       # moss on its real top
-            blob('mech', (x, y, tp - 0.12), (s * 0.55, s * 0.45, 0.32), 560 + k, 9)
+            drape('mech', bvh(['glazy']), x, y, s * 0.62, 560 + k, 7)      # moss lying on its real top
     # the natural gate: two leaning stones with smaller ones at their feet
     for k, (x, y) in enumerate(GATE):
         sg = -1 if x < 0 else 1
@@ -753,45 +758,38 @@ def howling_rock():
         p = LR + d * u + s * v
         return Vector((p.x, p.y, p.z + dz))
     S = []
-    for i, (u, wl, wr, t) in enumerate(((-0.16, 8.2, 7.8, 20.0), (0.0, 7.8, 7.3, 17.5), (0.16, 7.0, 7.1, 13.6), (0.33, 6.9, 6.3, 10.2), (0.50, 6.0, 6.4, 7.4), (0.67, 6.1, 5.5, 5.0), (0.82, 5.2, 5.4, 3.3), (0.94, 4.9, 4.3, 2.0), (1.05, 3.1, 1.3, 1.0))):
+    # few, large breaks: five spans, one keel, the tip one blunt point
+    for i, (u, wl, wr, t) in enumerate(((-0.16, 8.2, 7.8, 20.0), (0.10, 7.3, 7.2, 14.6), (0.36, 6.6, 6.5, 9.0), (0.64, 6.0, 5.8, 5.4), (0.93, 4.8, 4.7, 2.7), (1.12, 0.9, 0.5, 0.8))):
         j = lambda a: rr.uniform(-a, a)  # noqa: E731
-        k = 0.6 + 0.07 * t
-        t *= 1.10 if i % 2 else 0.92         # beds broken off one after another
-        e = -0.05 if i == 8 else 0.0         # the tip is broken aslant
-        S.append([P(u + e, wl, 0), P(u - 2 * e, wl * 0.1, 0), P(u, -wr, 0),
-                  P(u + j(0.02), -wr - 0.7 * (t > 1.5), -0.24 * t + j(0.05) * t), P(u + j(0.03), -wr * 0.80 + j(k), -0.58 * t + j(0.06) * t), P(u + j(0.02), -wr * 0.28 + j(k), -0.96 * t),
-                  P(u + j(0.03), wl * 0.42 + j(k), -0.88 * t + j(0.05) * t), P(u + j(0.02), wl * 0.92 + j(0.5 * k), -0.46 * t + j(0.06) * t), P(u, wl + 0.6 * (t > 1.5), -0.16 * t)])
+        k = 0.4 + 0.05 * t
+        last = i == 5
+        S.append([P(u, wl, 0), P(u + 0.03 * last, wl * 0.1, 0), P(u, -wr, 0),
+                  P(u + j(0.02), -wr - 0.6 * (not last), -0.26 * t), P(u + j(0.03), -wr * 0.62 + j(k), -0.68 * t + j(0.05) * t), P(u + j(0.02), (0.9 if i % 2 else -0.8) * (not last), -1.0 * t),
+                  P(u + j(0.03), wl * 0.66 + j(k), -0.60 * t + j(0.05) * t), P(u, wl + 0.6 * (not last), -0.20 * t)])
     n = len(S[0])
     for i in range(len(S) - 1):
         c = (sum(S[i], Vector()) + sum(S[i + 1], Vector())) / (2 * n)
         for k in range(n):
             q = (S[i][k], S[i][(k + 1) % n], S[i + 1][(k + 1) % n], S[i + 1][k])
-            m = ('skala3', 'skala3', 'skala', 'skala3', ('skala_j', 'skala', 'skala3')[i % 3], ('skala3', 'skala_j', 'skala')[i % 3], ('skala', 'skala3', 'skala_j')[i % 3], 'skala3', 'skala3')[k]     # beds of three greys, paler underneath
+            m = ('skala3', 'skala3', 'skala3', 'skala_j', 'skala_w', 'skala_w', 'skala_j', 'skala3')[k]     # paler underneath
             for t in (((0, 1, 2), (0, 2, 3)) if (i + k) % 2 else ((0, 1, 3), (1, 2, 3))):
                 p3 = [q[e] for e in t]
                 nn = (p3[1] - p3[0]).cross(p3[2] - p3[0])
-                if k in (2, 8) and nn.dot(s) * (1 if k == 8 else -1) < 0 or 2 < k < 8 and nn.dot(sum(p3, Vector()) / 3 - c) < 0 or k < 2 and nn.z < 0:
+                if k in (2, 7) and nn.dot(s) * (1 if k == 7 else -1) < 0 or 2 < k < 7 and nn.dot(sum(p3, Vector()) / 3 - c) < 0 or k < 2 and nn.z < 0:
                     p3.reverse()
-                poly('skala' if m == 'skala3' and k > 1 and rr.random() < 0.25 else m, p3)
+                poly(m, p3)
     nn = S[-1]
     a = sum(nn, Vector()) / n
     for k in range(n):
         p3 = [nn[k], nn[(k + 1) % n], a + f * 0.25]
         if (p3[1] - p3[0]).cross(p3[2] - p3[0]).dot(f) < 0:
             p3.reverse()
-        poly('skala_j' if k > 2 else 'skala3', p3)
-    for (u, v, w, q, t) in ((0.50, -3.6, 1.6, 0.13, 3.6), (0.70, 2.4, 1.5, 0.12, 2.6), (0.74, -3.4, 1.1, 0.10, 2.2), (0.36, 3.2, 1.9, 0.10, 4.2), (0.60, -0.6, 1.5, 0.09, 3.4)):
-        # broken blocks standing out of its underside along the beds
-        h = (17.5 * (1 - u) ** 1.35 + 1.0) * 0.62
-        hull('skala_j' if v > 0 else 'skala3', [P(u + e * q, v + g * w, -h + b * t * 0.5) for e in (-1, 1) for g in (-1, 1) for b in (-1 + 0.35 * (e > 0), 1)])
-    hull('skala', [p - Vector((0, 0, 0.07)) for p in S[-2] + S[-1]])        # the tip's core
+        poly('skala3', p3)
     # buttresses of the crag run up into it
     for (u, v, r, h, m) in ((0.20, 4.6, 2.5, 5.6, 'skala2'), (0.22, -4.4, 2.7, 6.5, 'skala'), (0.33, 0.6, 2.2, 8.8, 'skala')):
         p, q = P(u, v, -h), P(-0.10, v * 1.2, -h - 11)
         limb(m, q, p + (p - q) * 0.12, r * 1.7, r * 0.55, 6)
     T = bvh(['skala_wycia'])
-    for (u0, v0, u1, v1, w) in ((0.96, 0.6, 0.62, 1.8, 0.16), (0.84, -2.6, 0.44, -1.4, 0.20), (0.66, 1.7, 0.30, 2.6, 0.22), (0.56, -2.2, 0.22, -3.8, 0.20), (0.90, 2.8, 0.60, 4.2, 0.13)):    # cracks run up its underside
-        seam('skala_c', T, [P(u0 + (u1 - u0) * t, v0 + (v1 - v0) * t + (0.45 if i % 2 else -0.35), -8) for i, t in enumerate((0, 0.2, 0.4, 0.6, 0.8, 1))], Vector((0, 0, -1)) + f * 0.45, w)
     for (u, sg, r) in ((0.30, 1, 1.7), (0.52, -1, 1.5), (0.70, 1, 1.3), (0.88, -1, 1.0), (0.12, -1, 1.8)):      # moss hanging over its rims
         w = {0.30: 6.9, 0.52: 6.3, 0.70: 6.0, 0.88: 4.8, 0.12: 7.2}[u]
         hull('mech', [P(u + a * r / 27, sg * (w + b), c) for a, b, c in ((-1, -0.9, 0.02), (1, -0.9, 0.02), (-1.1, 0.55, 0.05), (1.1, 0.5, 0.05), (0, -1.0, 0.16), (-0.7, 0.95, -0.7 * r), (0.6, 0.9, -1.0 * r), (0.1, 0.95, -1.5 * r), (0, 0.2, -1.3 * r))])

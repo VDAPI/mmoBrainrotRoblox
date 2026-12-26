@@ -1,6 +1,6 @@
 # swiat.wilcze-legowisko v03 (2026-12-26, po krytyce 84)
 
-`build_v03.py` → `v03.glb`, **30 937 trójkątów**, 17 obiektów, 36 siatek w grze. Obrazy: `widoki_v03.py` → `v03_1_wejscie.png` … `v03_4_z_gory.png`.
+`build_v03.py` → `v03.glb`, **30 861 trójkątów**, 17 obiektów, 37 siatek w grze. Obrazy: `widoki_v03.py` → `v03_1_wejscie.png` … `v03_4_z_gory.png`.
 - Wodospad spada do własnej misy u stóp skały, stamtąd strumień z kamieniami na brzegach i małym progiem płynie do sadzawki (`STREAM`).
 - Rampa ma jedną skórę z darni z wymalowaną wydeptaną ścieżką, od ziemi po Skałę Wycia (bez luźnych prostokątów).
 - Skała przewodnika stoi na skraju koła Elity (`LOOK`), 3,5 studa nad ziemią, z dwoma stopniami; pochylony głaz ze śladami pazurów i
@@ -10,6 +10,11 @@
 - Kamienny wilk to element zestawu `world_seat_set_wild_01` (`ozdoby-siedzib/build_wild.py`): niższy, pysk prawie zamknięty, uszy
   wyraźne, ogon wzdłuż cokołu; obrócony przodem do wejścia (yaw 130 → 50). Pozostałe 20 elementów zestawu bez zmian.
 - Koła (świat): największe 30,4 → 28,8, Elita 29,1 → 28,3, plac 20,8 bez zmian, boczne 26,1 i 25,0; wejście 29 → 40.
+
+Poprawki v03 po trzeciej krytyce (89), koła i wejście bez zmian:
+- Głazy na łące osadzone w najniższym punkcie gruntu wokół nich, mech leży na skale (`drape`).
+- Skała Wycia: spód z kilku dużych, jaśniejszych płaszczyzn (`skala_w`), bez pęknięć i luźnych bloków, jeden czubek.
+- Czaszka jelenia zaklinowana dwoma kamieniami.
 
 Poprawki v03 po drugiej krytyce (85), koła i wejście bez zmian:
 - Skały bramy (`gatestone`): trzy warstwy w trzech szarościach, półki z mchem, pęknięcia; ślady pazurów to ciemne rysy leżące na jednej
