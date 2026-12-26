@@ -366,6 +366,16 @@ The facts of the animal are in the head of `smok_baza.py`; bows, seat rim, stirr
  17. Things that stand beside the croup: a knee at |x| 1.74, y 2.55, z 1.20, leaning out by 0.40, clears all three capes in every pose. Stand them on the spine
      (`point_bind(V(CX, 3.4, 1.1), self.back, 60)`): the haunch swings by 39 degrees in the trot; only the foot goes with it, the arm gives (`give`).
      Taken: the bank of cloud with scrolls, the bolt, lightning rods of brass, glass and copper, the torn cloth, the bows wound with copper.
+ 18. `smok_szron.py`: one closed cloth over croup and tail (`drape`): it lies on the hull of `tl` up to 80 degrees (56 on the tail), then falls plumb to a hem of its own (`WIDE`, `HEM` by s) taken
+     from the mean of both sides, because the drake stands in a stride. 0 body-through in every pose with `LEG` 0.8 of the haunch's swing at the hem. Behind the haunches keep it a wide cone
+     (`WIDE` 1.17 at s 1.35): drawn in to the tail it folds into itself. What hangs on it (crust, icicles) goes with it after the fit (`follow`, uses `start` from `fit`).
+     The export is one-sided: free-hanging cloth needs an inner side of its own (`inner`), the boards alone will not show that it is missing if `two_sided` is set.
+ 19. At 35 studs that is the clearest shape a drake can wear: a dark kite with a pale rim 0.32 high, seen under all three capes. Clear ice beside the blue hide needs a dark core and pale edges;
+     mid-blue ice is lost on it. Taken: frozen caparison with crust and icicles, frost ferns, the wave of ice blades over poll and nape, the fur edge behind the cantle.
+     v3: the middle of a dark cloth needs something as large as the rim or it is a black blot in the gallop: three branches (`BOUGHS`, stem 0.06 wide, 1.2-2.0 long) run in from the hem. A rim of one
+     width reads as piping: `drift` lets the crust run 0.6-1.5 of its mean, and both the crust (`lay_rime(scatter)`) and the cloth beside it break up into flecks. Behind the cantle Straznik Lasu's
+     cape lies on the very back at |x| < 0.35: fur there stays 0.1 lower than beside it and ends by s 0.3.
+     A lining needs the cloth's own weights point by point and the same diagonals (`same_split`), else a gallop pushes it out through the cloth in black patches.
 
 ### Stag sets (base `jelen_baza.py`, boards `lew_board.py`, first set `jelen_ksiezyc.py`)
 
