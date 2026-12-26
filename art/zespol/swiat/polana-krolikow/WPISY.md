@@ -1,6 +1,6 @@
 # swiat.polana-krolikow v03 (2026-12-26, po krytyce 83)
 
-`build_v03.py` → `v03.glb`, **31 705 trójkątów**, 37 obiektów, 65 siatek w grze. Obrazy: `widoki_v03.py` → `v03_1_wejscie.png` … `v03_4_z_gory.png`.
+`build_v03.py` → `v03.glb`, **31 809 trójkątów**, 37 obiektów, 65 siatek w grze. Obrazy: `widoki_v03.py` → `v03_1_wejscie.png` … `v03_4_z_gory.png`.
 - Nory są wkopane w kopiec: w skarpie jest wycięty otwór (`cut`), płaskie dno, nierówna ziemna warga, brew z darni i zwisająca
   trawa; najmniejsze nie mają pierścienia. Zamiast 28 nor na kopcu jest 16, na małych kopcach 5 (`mouth`: darniowy daszek wchodzący w stok).
 - Ziemia przed norami leży na stoku (raycast), nic nie wystaje w powietrze; kopczyk pod marchwią Króla też idzie po stoku.

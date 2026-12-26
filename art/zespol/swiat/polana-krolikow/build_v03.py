@@ -1327,9 +1327,9 @@ def roots():
         v = -v if v.z < 0 else v
         for sg in (-1, 1) if (kind, phi) in ((1, 264), (0, 299), (1, 36)) else (1,):   # two roots, crossing over the door
             P = []
-            for a, k in ((-0.50, 1.62), (0.05, 1.50), (0.65, 1.52), (1.30, 1.62), (1.85, 1.95)):
-                P.append(on_hill(p + (u * sg * math.cos(a) + v * math.sin(a)) * r * k * 0.98, n, 0.10 * r + (0.25 if sg > 0 and a > 1 else 0) - (0.55 if a < -0.4 or a > 1.8 else 0)))
-            tube(P, [r * q for q in (0.25, 0.22, 0.19, 0.14, 0.05)], 3, 560 + 2 * i + (sg > 0), M, 0.06)
+            for a, k in ((-0.86, 1.72), (-0.46, 1.60), (0.05, 1.50), (0.65, 1.52), (1.30, 1.62), (1.85, 1.95)):
+                P.append(on_hill(p + (u * sg * math.cos(a) + v * math.sin(a)) * r * k * 0.98, n, 0.10 * r + (0.25 if sg > 0 and a > 1 else 0) - (0.75 + 0.1 * r if a < -0.8 else 0.55 if a > 1.8 else 0.15 if a < -0.4 else 0)))    # its foot tapers into the soil
+            tube(P, [r * q for q in (0.05, 0.17, 0.22, 0.19, 0.14, 0.05)], 3, 560 + 2 * i + (sg > 0), M, 0.06)
     front(M)
     G = 'darn'
     for h, (c, m, half, high, _) in enumerate(HOLLOWS):         # torn turf over each hollow's brow
