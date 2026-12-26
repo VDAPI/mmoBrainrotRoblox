@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 V = sys.argv[1] if len(sys.argv) > 1 else 'v02'
-INFO = 'Krwawe Urwiska (38–45) · nietoperze, wiedźmy z moczarów · 142 × 133 st., wys. 73 · ok. 29 100 tri'
+INFO = 'Krwawe Urwiska (38–45) · nietoperze, wiedźmy z moczarów · 142 × 133 st., wys. 73 · ok. 29 900 tri'
 im = {i: Image.open(os.path.join(HERE, f'{V}_{i}.png')).convert('RGB') for i in (1, 2, 3, 4, 5, 6)}
 M = Image.new('RGB', (1280, 1480), (16, 20, 34))
 M.paste(im[4].crop((0, 80, 1280, 720)), (0, 40))

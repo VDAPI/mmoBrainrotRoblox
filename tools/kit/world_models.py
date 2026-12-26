@@ -6036,8 +6036,9 @@ def klify_collision(objs, spec):
     out.append(box((59.0, 64.5), (20.5, 27.0), (-1.0, 25.5)))  # a slot behind the lookout, too deep to jump out of (tools/world_audit)
     for (cx, cy), (hx, hy), rot, top in ns['STAIR']:
         out.append(rotated_box(cx, cy, hx, hy, (-1.0, top), round(math.degrees(rot), 1)))
-    out += [cyl((-33.4, -3.6), 1.4, (pz, pz + 2.8)), cyl((-36.8, -2.6), 0.9, (pz, pz + 1.4)), cyl((-31.8, 1.6), 0.4, (pz, pz + 7.0)),
-            cyl((-32.3, 10.2), 0.4, (pz, pz + 7.0)), rotated_box(-41.6, 1.4, 2.5, 1.0, (pz, pz + 1.9), 83.1),
+    out += [cyl(ns['CAULDRON'], 1.7, (pz, pz + 3.1)), cyl((-38.0, -2.4), 0.9, (pz, pz + 1.4)), cyl((-32.0, 2.4), 0.4, (pz, pz + 8.5)),
+            cyl(ns['POLE'], 0.5, (pz - 1.0, pz + 14.0)),
+            cyl((-32.4, 10.2), 0.4, (pz, pz + 8.5)), rotated_box(-41.6, 1.4, 2.5, 1.0, (pz, pz + 1.9), 83.1),
             rotated_box(-38.6, 8.0, 2.7, 1.4, (pz, pz + 0.6), 11.5), cyl((-26.6, -23.6), 0.4, (-1.0, 6.0))]
     for (x, y), (tx, ty), h, r in ns['FANGS']:
         out.append(cyl((x, y), round(r * 1.3, 2), (-1.0, 3.0)))
@@ -6066,17 +6067,18 @@ PREPARED['world_bat_cliffs_01'] = {
     'drop': ['world_bat_cliffs_01__ref'],
     'mats': dict(PREPARED_MATS, gardziel='Slate', polka='Slate', rdza='Slate', rdza2='Slate', rdza3='Slate', rdza_c='Slate',
                  lupek='Slate', lupek2='Slate', grzyb='Neon', grzyb2='Neon', trzon='SmoothPlastic', guano='SmoothPlastic',
-                 guano2='SmoothPlastic', ziemia2='Ground', ziemia3='Ground', sciezka='Ground', sciezka2='Ground', woda='Glass',
+                 guano2='SmoothPlastic', guano3='Ground', ziemia4='Ground', opar='Neon', tarcza='Wood', tarcza2='Wood', stal='Metal', ziemia2='Ground', ziemia3='Ground', sciezka='Ground', sciezka2='Ground', woda='Glass',
                  nietoperz='SmoothPlastic', skrzydlo='SmoothPlastic', oko='Neon', glina='SmoothPlastic', glina2='SmoothPlastic',
                  ziolo='Grass', ziolo2='Grass', wywar='Neon', skora='Fabric', skora2='Fabric', plotno='Fabric',
                  drewno='Wood', drewno2='Wood', wegiel='Wood', kosc2='SmoothPlastic', swieca='SmoothPlastic'),
-    'transparent': {'klify_woda': 0.15, 'klify_oko': 0.35},
-    'shadowless': ['klify_guano', 'klify_grzyb', 'klify_grzyb2', 'klify_ogien', 'klify_oko', 'klify_wywar', 'klify_woda',
+    'transparent': {'klify_woda': 0.15, 'klify_oko': 0.35, 'klify_opar': 0.65},
+    'shadowless': ['klify_guano', 'klify_guano2', 'klify_guano3', 'klify_opar', 'klify_grzyb', 'klify_grzyb2', 'klify_ogien', 'klify_oko', 'klify_wywar', 'klify_woda',
                    'klify_sciezka', 'klify_sciezka2'],
     'relief': {'names': ['klify_niecka'], 'step': 2.5, 'least': 0.05, 'down': 0.4},
     'lights': [lamp(p, 14, 1.2) for p in [(33.9, 28.0, 10.5), (55.0, -28.0, 19.6), (38.8, 33.6, 28.6), (31.2, -29.6, 1.8),
                                           (-24.8, -24.2, 5.3)]] + [
-        light((-39.6, 1.6, 10.0), 24, 2.2, '#FFA35C', lamp=False), light((-32.8, -3.6, 10.2), 20, 1.6, '#C8E070', lamp=False),
+        light((-39.6, 1.6, 10.0), 24, 2.2, '#FFA35C', lamp=False), light((-30.8, -4.8, 11.0), 30, 3.4, '#78F050', lamp=False),
+        light((-29.0, -1.2, 21.8), 22, 2.0, '#78F050', lamp=False),
         light((5.0, 45.0, 9.0), 34, 2.2, '#8C96F0', lamp=False), light((5.0, 32.0, 6.0), 22, 1.0, '#A6B0FF', lamp=False)] + [
         light(p, 10, 0.7, '#8033FF', lamp=False) for p in [(-18.7, 35.8, 3.1), (-36.8, 27.3, 3.1), (28.8, 36.3, 3.1), (-21.7, -36.6, 3.1)]],
     'clusters': [{'names': ['klify_piarg'], 'gap': 0.0, 'min': 2.2, 'minh': 1.2, 'z0': -0.5, 'low': 1.0}],

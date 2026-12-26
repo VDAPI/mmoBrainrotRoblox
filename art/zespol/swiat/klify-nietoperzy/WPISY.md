@@ -1,24 +1,30 @@
 # Klify Nietoperzy v02 (2026-12-26): co się zmieniło
 
-Ta sama nazwa (`world_bat_cliffs_01`), miejsce, obrót i skala (1,1). **29 088 trójkątów** (było 29 032), obrys 142 × 133, wys. 73.
+Ta sama nazwa (`world_bat_cliffs_01`), miejsce, obrót i skala (1,1). **ok. 29 900 trójkątów** (v01: 29 032), obrys 142 × 133, wys. 73.
 - **Skała** to jedna bryła z pola odległości (`../rzezba.py`), pocięta pochylonymi warstwami różnej grubości (twarde wystają,
   miękkie są podjedzone) i pionowymi spękaniami: prawdziwe półki, nawisy i szczeliny. Zostały łuk, okno i układ wież.
 - **Wielkie Gniazdo** z tyłu, pod oknem: jaskinia 24 × 21, ok. 25 w głąb, wchodzi się do niej. 31 nietoperzy w gromadach pod stropem (43 z łukiem
   i nawisem), słabe oczy, guano na dnie. Niebieskie dziuple zniknęły; w kilku szczelinach zostały same oczy.
-- **Miejsce Elity** przed Gniazdem: ciemniejsza, poplamiona ziemia, dwa kamienne kły, złamane stalagmity, tarcza, włócznia i hełm łowców.
+- **Miejsce Elity** przed Gniazdem: ciemniejsza, poplamiona ziemia, dwa kamienne kły, trzy duże złamane stalagmity
+  (6–11 st.), ciemniejszy pierścień kości i odchodów, malowane tarcze, hełm i włócznia z proporcem (czytelne z placu).
 - **Półka wiedźmy** na zachodzie (6,4 nad ziemią, pięć stopni, latarnia z jej znakiem na dole): zadaszenie ze skór, kocioł, zioła, słoje, posłanie.
 - **Dno**: wydeptana ścieżka od łuku do Gniazda z odnogami do krętej półki i do stopni wiedźmy, kałuże, skarpy pod ścianami, spadłe
   stalaktyty. Wszystko, o co można się potknąć, leży poza kołami `CIRCLES` w `build.py`; `check()` to sprawdza.
-- Kręta półka i punkt widokowy bez zmian wymiarów.
+- Kręta półka i punkt widokowy bez zmian wymiarów; wydeptany pas ma boki zagłębione w skałę (bez szczeliny pod krawędzią).
+- **Po uwagach krytyka (84)**: smugi guana (`streak`) to teraz cienkie, zwężające się kształty rzutowane na ściany skały, w nierównych
+  grupach od krawędzi półek w dół (43 zamiast ok. 70), bardziej szare; plamy na dnie to niskie, poszarpane rozbryzgi (`splash`).
+  Dno poza kołami walk lekko faluje (do 0,85), wychodzą z niego niskie płyty skały.
+- **Wiedźma widoczna od wejścia**: kocioł z zielonym wywarem i oparem, zielone światła, krzywy słup z amuletem (14 st. nad półką, słój
+  światła, skrzydło ze skóry po jednej stronie); zadaszenie bez belki, zioła przywiązane do słupków.
 - **Gra**: ziemię niesie teren (`relief` z `klify_niecka`), `pads` są puste; kolizje czyta `klify_collision` ze skały i ze stałych `build.py`.
   Zestaw ozdób (`Dressing.luau`) zdjęty, bo model ma własne.
 - **Pułapka**: grupa wierzchołków przy `DECIMATE` z wagą 0 blokuje wierzchołek; reszta skały robi się wtedy płaska. Stąd najmniejsza waga 0,05.
 
 | | v01 | v02 |
 | --- | --- | --- |
-| plac / elita (zmierzone, studia świata) | 25,6 / 18,9 | 26,9 / 20,2 |
-| największe koło | 30,1 | 30,9 |
-| wejście / plac do elity | 28 / 35 | 36 / 40 |
+| plac / elita (zmierzone, studia świata) | 25,6 / 18,9 | 26,9 / 22,5 |
+| największe koło | 30,1 | 31,0 |
+| wejście / plac do elity | 28 / 35 | 36 / 44 |
 
 Dalej: opis v01 (historia; współrzędne na mapie sprzed przeniesienia do Starego Boru).
 

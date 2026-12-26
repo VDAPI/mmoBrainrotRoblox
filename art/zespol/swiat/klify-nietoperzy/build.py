@@ -53,19 +53,21 @@ PAL = {
     # rust-red iron rock (matte, brown-leaning) and slate beds
     'rdza': '#6C433B', 'rdza2': '#5B3A35', 'rdza3': '#7E5549', 'rdza_c': '#3C2A2A',
     'lupek': '#5C6168', 'lupek2': '#454A53', 'polka': '#85736A', 'gardziel': '#211F27',
-    'guano': '#C2BCAC', 'guano2': '#A39C8A',
+    'guano': '#A29B90', 'guano2': '#8B847A', 'guano3': '#665C57',
     # floor
-    'ziemia': '#574A47', 'ziemia2': '#665753', 'ziemia3': '#473E40', 'sciezka': '#83705F', 'sciezka2': '#917D69', 'woda': '#4B5F6B',
+    'ziemia': '#574A47', 'ziemia2': '#665753', 'ziemia3': '#473E40', 'ziemia4': '#372F32', 'sciezka': '#83705F', 'sciezka2': '#917D69', 'woda': '#4B5F6B',
     # dead trees, bats, fungus
     'kora': '#4A413E', 'kora2': '#5E5350', 'nietoperz': '#2B2530', 'skrzydlo': '#4A3D50', 'oko': '#BC8440',
     'grzyb': '#8E3CF5', 'grzyb2': '#6A2CC8', 'trzon': '#8E86A0',
     # the witch's and other small things
     'kosc': '#D6CFBE', 'kosc2': '#A89F8B', 'metal': '#26262B', 'ogien': '#FFB35C', 'glina': '#6A5A58', 'glina2': '#4C5260',
     'ziolo': '#4F6A45', 'ziolo2': '#7A7440', 'swieca': '#CFC7B6', 'wegiel': '#2A2628', 'skora': '#6E5A44', 'skora2': '#574536',
-    'drewno': '#5A4636', 'drewno2': '#47382C', 'wywar': '#79C25A', 'plotno': '#6A5F78',
+    'drewno': '#5A4636', 'drewno2': '#47382C', 'wywar': '#7BE04E', 'opar': '#8BE868', 'plotno': '#6A5F78',
+    # what the hunters left: painted wood, steel, dyed cloth
+    'tarcza': '#94783F', 'tarcza2': '#3C525F', 'stal': '#8E969E',
 }
-EMIT = {'oko': 0.8, 'grzyb': 0.95, 'grzyb2': 0.6, 'ogien': 4.0, 'wywar': 1.6}
-ALPHA = {}
+EMIT = {'oko': 0.8, 'grzyb': 0.95, 'grzyb2': 0.6, 'ogien': 4.0, 'wywar': 3.0, 'opar': 1.2}
+ALPHA = {'opar': 0.35}
 ROUGH = {'metal': 0.5, 'woda': 0.12}
 METAL = {'metal': 0.5}
 CTX = {'c_ground': '#4C4543', 'c_ground2': '#433F3F', 'c_road': '#6E6058', 'c_pine': '#24442F', 'c_pine2': '#203C2A',
@@ -376,6 +378,7 @@ LAND2 = [(41.4, -21.0), (40.8, -28.0), (45.5, -31.5), (52.5, -31.2), (57.0, -27.
 LOOK = [(35.0, 23.5), (38.5, 18.8), (44.0, 20.2), (49.0, 19.6), (57.5, 20.0), (58.0, 34.5), (49.0, 37.0), (40.0, 36.0), (36.4, 31.0)]
 # the witch's shelf and the steps to it (middle, half sizes, turn, top)
 PERCH_Z = 6.4
+CAULDRON, POLE = (-32.4, -3.6), (-30.6, 0.2)
 PERCH = [(-30.0, -5.6), (-28.8, 1.5), (-30.0, 8.0), (-34.5, 12.0), (-44.0, 13.0), (-47, -8), (-38.5, -9.6), (-34.5, -8.4)]
 STAIR = [((-30.4, -18.6), (3.4, 1.7), 0.10, 1.05), ((-31.0, -16.2), (3.4, 1.7), 0.05, 2.1), ((-31.8, -13.9), (3.3, 1.7), -0.05, 3.2),
          ((-32.6, -11.6), (3.3, 1.7), -0.12, 4.3), ((-33.6, -9.2), (3.4, 1.9), -0.2, 5.35)]
@@ -556,10 +559,11 @@ def thin_seen(v, f, tris, weight):
 
 
 BVH = None
+ROCK = []     # the rock's corners a, b, c and normals (arrays), kept for what is laid on it
 GUANO = [(-13, 36, 33, 7), (5, 36, 33, 13), (24, 39, 30, 6), (-24, 34, 17, 6), (-42, 24, 22, 7), (-45, -12, 17, 7), (-20, -39, 27, 6), (42, 2, 27, 5)]      # (x, y, z, reach): ledges under the roosts, stained pale
 
 
-def cliffs(tris=17400):
+def cliffs(tris=16700):
     """the rock's mesh into the groups skaly_n / _z / _w / _brama by place, coloured by bed, block and slope"""
     global BVH, G
     F, lo = rock_field()
@@ -626,6 +630,7 @@ def cliffs(tris=17400):
             col = 'guano2'
         G = names[group[k]]
         tri(col, *(Vector(v[i]) for i in f[k]))
+    ROCK.extend((a, b, c, n))
     print('ROCK', len(f))
     return F, lo
 
@@ -650,6 +655,11 @@ def gz(x, y):
     k *= 1 - 0.85 * smooth((x - 21) / 5) * smooth((4 - y) / 8)            # the ledge's foot
     k *= 1 - 0.8 * smooth((8.5 - math.hypot(x + 28.5, y + 21)) / 5)       # the foot of the witch's steps
     z = 0.2 + 1.7 * k + 0.22 * k * math.sin(x * 0.55 + 1) * math.cos(y * 0.47)
+    # between the two fight circles and the walls the bowl's floor swells and dips a little
+    f = min(math.hypot(x - a, y - b) - c for a, b, c in CIRCLES[:2])
+    if y > -26:
+        z += 0.85 * smooth((f - 0.4) / 6.5) * (1 - k) * (0.62 + 0.38 * math.sin(x * 0.42 + 0.6) * math.cos(y * 0.36 + 0.5)) * \
+            (1 - smooth((x - 27) / 4) * smooth((4 - y) / 8)) * (1 - smooth((13 - math.hypot(x + 28.5, y + 21)) / 5))
     if y > 31:
         z = max(z * (1 - smooth((y - 31) / 4)), 0.2 + 2.2 * smooth((y - 32) / 24) + 0.25 * math.sin(x * 0.8) * smooth((y - 33) / 6))
     return z
@@ -661,8 +671,10 @@ SIDE1 = [(-3.0, -33.5, 2.2), (6, -33.6, 2.2), (15, -31.6, 2.2), (24, -28.6, 2.2)
 SIDE2 = [(-3.4, -31.0, 1.7), (-11, -27.4, 1.7), (-19, -25.0, 1.8), (-26, -22.6, 2.0), (-30.0, -20.4, 2.6)]
 PUDDLES = [(-20.5, 6.5, 3.6, 2.3, 0.5), (24.8, 6.0, 2.7, 4.2, 0.2), (12.5, 36.5, 3.6, 2.2, 0.3), (-13.0, -33.5, 2.6, 1.7, 0.6), (16.8, -13.6, 3.5, 2.1, 0.3),
            (-8.5, 25.0, 2.7, 1.8, -0.3)]
-SPLATS = [(-6.5, 19.0, 1.6), (-3.6, 25.6, 1.2), (14.0, 23.6, 1.9), (17.6, 15.6, 1.3), (11.6, 28.4, 1.5), (-1.2, 29.2, 1.4), (-9.6, 11.2, 1.1), (1.2, 37.4, 2.0), (9.4, 43.0, 2.3),
-          (-2.4, 41.6, 1.7), (5.0, 50.4, 2.6), (-24.5, -2.5, 1.4), (28.6, 20.0, 1.7), (-27.0, 24.0, 2.0)]
+SLABS = [(-19.4, 0.4, 3.0, 1.8, 0.4), (-15.8, 2.4, 1.6, 1.1, 1.0), (-22.6, -2.6, 1.8, 1.2, -0.3), (25.6, -3.4, 1.9, 2.9, 0.1), (23.2, -0.2, 1.2, 1.6, 0.5),
+         (-21.8, 13.6, 1.8, 1.2, 0.2), (24.4, 11.0, 1.2, 1.9, 0.2)]
+SPLATS = [(-8.6, 20.6, 1.5), (-4.6, 27.2, 1.2), (17.0, 24.4, 1.7), (19.8, 14.6, 1.3), (13.0, 28.4, 1.2), (-1.2, 30.4, 1.4), (-10.4, 11.8, 1.1),
+          (-2.6, 40.6, 1.5), (9.4, 44.6, 1.7), (-25.0, -2.0, 1.2), (28.6, 20.0, 1.4), (17.4, 5.0, 1.0)]
 
 
 def ring_pts(x, y, rx, ry, rot, n, rr, jit=0.16):
@@ -731,9 +743,10 @@ def floor(field, lo):
     trails = [ribbon(p, rr) for p in (TRAIL, SIDE1, SIDE2)]
     outer = [ring_pts(x, y, a, b, r, 9, rr) for x, y, a, b, r in PUDDLES]
     inner = [[(x + (p[0] - x) * 0.86, y + (p[1] - y) * 0.86) for p in o] for (x, y, *_), o in zip(PUDDLES, outer)]
-    splats = [ring_pts(x, y, r, r * 0.8, x, 7, rr, 0.4) for x, y, r in SPLATS]
+    ex, ey, _ = CIRCLES[1]
+    ring = [ring_pts(ex, ey, r, r, 0.1, 20, rr, 0.09) for r in (12.6, 18.4)]
     pts, edges = [], []
-    for o in trails + outer + inner + splats:
+    for o in trails + outer + inner + ring:
         n = len(pts)
         pts += o
         edges += [(n + i, n + (i + 1) % len(o)) for i in range(len(o))]
@@ -772,12 +785,10 @@ def floor(field, lo):
             continue
         pal = math.sin(cx * 0.17 + 1.3) * math.cos(cy * 0.15 - 0.4) + rr.uniform(-0.22, 0.22)
         m = 'ziemia2' if pal > 0.35 else 'ziemia3' if pal < -0.4 else 'ziemia'
-        if math.hypot(cx - 5, cy - 13.5) < 16.5 or cy > 30:
-            m = 'ziemia3'
+        if in_poly(cx, cy, ring[1]) or cy > 30:
+            m = 'ziemia3' if in_poly(cx, cy, ring[0]) or rr.random() < 0.14 else 'ziemia4'
         if any(in_poly(cx, cy, t) for t in trails):
             m = 'sciezka' if rr.random() < 0.6 else 'sciezka2'
-        if any(in_poly(cx, cy, t) for t in splats):
-            m = 'guano2'
         if any(in_poly(cx, cy, t) for t in outer):
             m = 'woda' if all(i in wet for i in f) else 'ziemia3'
         a, b, c = (Vector((vs[i].x, vs[i].y, z[i])) for i in f)
@@ -792,18 +803,32 @@ def ledge():
     G = 'polka'
     rr = random.Random(5)
     for (a, b) in LEGS:
-        n = 9
-        L, Rr = [], []
+        n = 11
+        rows = []
         for i in range(n + 1):
-            p = Vector(a).lerp(Vector(b), i / n) + Vector((0, 0, 0.12))
-            L.append(p + Vector((-rr.uniform(1.7, 2.7), 0, 0)))
-            Rr.append(p + Vector((rr.uniform(1.7, 2.7), 0, 0)))
+            p = Vector(a).lerp(Vector(b), i / n)
+            row = []
+            for q in (-1, 1):       # each side: the worn edge, and its skirt sunk into the rock beside it
+                w = rr.uniform(1.7, 2.6)
+                e = p + Vector((q * w, 0, 0.1))
+                o = p + Vector((q * (w + 0.45), 0, 0))
+                low = [h.z for h in (cast((o.x, o.y + d, p.z + 2.5), (0, 0, -1), 6)[0] for d in (-1.5, 0, 1.5)) if h is not None]
+                o.z = min(low + [p.z - 0.3]) - 0.35
+                row.append((o, e))
+            rows.append([row[0][0], row[0][1], p + Vector((0, 0, 0.1)), row[1][1], row[1][0]])
         if a[1] > b[1]:
-            L, Rr = Rr, L
-        for i in range(n):
-            m = 'sciezka' if i % 3 else 'sciezka2'
-            tri(m, L[i], Rr[i], Rr[i + 1])
-            tri(m, L[i], Rr[i + 1], L[i + 1])
+            rows = [k[::-1] for k in rows]
+        for i, (u, w) in enumerate(zip(rows, rows[1:])):
+            for j in range(4):
+                m = 'polka' if j in (0, 3) else 'sciezka' if (i + j) % 3 else 'sciezka2'
+                tri(m, u[j], u[j + 1], w[j + 1])
+                tri(m, u[j], w[j + 1], w[j])
+        for u, t in ((rows[0], -1), (rows[-1], 1)):      # its two ends go down into the landing
+            y = Vector((0, 0.5 * t * (1 if a[1] < b[1] else -1), -0.6))
+            for j in range(1, 3):
+                c, d = (u[j], u[j + 1]) if t < 0 else (u[j + 1], u[j])
+                tri('polka', c, c + y, d + y)
+                tri('polka', c, d + y, d)
     G = 'krawedz'
 
     def rim(a, b, k, z0, z1):
@@ -813,7 +838,7 @@ def ledge():
             s = rr.uniform(0.55, 1.1)
             p = cast((x, y, z + 3), (0, 0, -1), 8)[0]
             z = p.z if p is not None else z
-            rock(rr.choice(('lupek', 'rdza2', 'lupek2', 'rdza')), (x, y, z + s * 0.2), (s, s * rr.uniform(0.8, 1.3), s * rr.uniform(0.6, 0.9)), rr.randrange(9999), 9, 0.5)
+            rock(rr.choice(('lupek', 'rdza2', 'lupek2', 'rdza')), (x, y, z - s * 0.12), (s, s * rr.uniform(0.8, 1.3), s * rr.uniform(0.6, 0.9)), rr.randrange(9999), 9, 0.5)
     rim((32.4, -12), (33.6, 16), 5, 2.4, 8.4)
     rim((41.9, 15), (41.9, -19), 6, 11.2, 17.2)
     rim((49.4, -18), (49.2, 16), 6, 19, 26)
@@ -916,9 +941,9 @@ def fallen(x, y, L, r, yaw, seed, cuts=(0.42, 0.72)):
             rock(rr.choice(('polka', 'rdza2')), (q.x, q.y, gz(q.x, q.y) + s * 0.25), (s, s, s * 0.7), seed + k, 8, 0.5)
 
 
-FALLEN = [(-21.8, 20.0, 12.5, 1.9, 0.95, 1), (27.2, 13.2, 8.5, 1.35, 1.45, 2), (-27.5, -33.0, 9.5, 1.5, 2.35, 3), (23.6, 27.6, 6.5, 1.1, 2.5, 4),
+FALLEN = [(-26.0, 21.6, 11.0, 1.8, 1.2, 1), (27.2, 13.2, 8.5, 1.35, 1.45, 2), (-27.5, -33.0, 9.5, 1.5, 2.35, 3), (30.6, 25.0, 6.0, 1.1, 1.9, 4),
           (-29.6, 15.6, 5.5, 0.95, 0.2, 5), (23.0, -40.5, 6.0, 1.1, 0.3, 6)]
-STUMPS = [(24.4, 20.6, 1.5, 3.4), (22.6, 26.0, 1.9, 6.0), (-13.6, 24.2, 1.7, 5.2), (-15.2, 17.8, 1.4, 2.6), (-8.6, 34.0, 1.3, 7.0), (19.4, 35.0, 1.2, 5.0)]
+STUMPS = [(26.2, 19.0, 1.3, 3.2), (24.8, 25.4, 2.6, 11.5), (-16.4, 25.6, 2.6, 10.0), (-18.0, 17.2, 1.9, 6.4), (-8.6, 34.0, 1.3, 7.0), (19.4, 35.0, 1.2, 5.0)]
 FANGS = [((-11.2, 30.8), (-6.6, 32.2), 15.0, 2.3), ((21.8, 32.0), (17.0, 32.6), 17.5, 2.5)]
 
 
@@ -959,7 +984,7 @@ def dripstone():
         z = gz(x, y)
         u, w = rr.uniform(-0.5, 0.5), rr.uniform(-0.5, 0.5)
         lump('rdza2', [(x, y, z - 0.8), (x + u * 0.2, y, z + h * 0.16), (x + u * 0.5, y + w * 0.4, z + h * 0.42), (x + u * 0.7, y + w * 0.7, z + h * 0.7), (x + u, y + w, z + h)],
-             [r * 1.75, r * 1.25, r * 0.84, r * 0.9, r * 0.58], rr, 7, r * 0.9, 'rdza')
+             [r * 1.75, r * 1.25, r * 0.84, r * 0.9, r * 0.58] if h < 6.4 else [r * 1.7, r * 1.15, r * 0.88, r * 0.7, r * 0.44], rr, 7, r * 0.9, 'rdza')
     G = 'kly'
     for (x, y), (tx, ty), h, r in FANGS:
         z = gz(x, y)
@@ -1026,56 +1051,118 @@ def bats():
     print('BATS', n)
 
 
-def streak(ang, z, L, w, rr, o=(3, -5)):
-    """guano run down the rock from the face seen from the bowl at the angle and height"""
+def clip(pts, uv, outline):
+    """the polygon pts (its plan uv alongside) cut to a convex counter-clockwise outline"""
+    for (ax, ay), (bx, by) in zip(outline, outline[1:] + outline[:1]):
+        side = [(bx - ax) * (w - ay) - (by - ay) * (u - ax) for u, w in uv]
+        np_, nu = [], []
+        for i in range(len(pts)):
+            j = (i + 1) % len(pts)
+            if side[i] >= 0:
+                np_.append(pts[i])
+                nu.append(uv[i])
+            if (side[i] >= 0) != (side[j] >= 0):
+                t = side[i] / (side[i] - side[j])
+                np_.append(pts[i].lerp(pts[j], t))
+                nu.append((uv[i][0] + (uv[j][0] - uv[i][0]) * t, uv[i][1] + (uv[j][1] - uv[i][1]) * t))
+        pts, uv = np_, nu
+        if len(pts) < 3:
+            return []
+    return pts
+
+
+def lip(ang, z, reach=9.0, o=(3, -5)):
+    """the ledge's lip or the overhang's foot nearest to height z on the face seen at the angle: (point, view)"""
     a = math.radians(ang)
     v = Vector((math.cos(a), math.sin(a), 0))
+    best, last, flat = None, None, False
+    for zz in np.arange(z + reach, z - reach, -0.3):
+        p, n = cast((o[0], o[1], zz), v)
+        d = None if p is None else (p - Vector((o[0], o[1], zz))).length
+        if last is not None and d is not None and (abs(d - last) > 0.55 or flat) and abs(n.z) < 0.7 and (best is None or abs(zz - z) < abs(best[0].z - z)):
+            best = (p, v)
+        last, flat = d, d is not None and abs(n.z) > 0.5
+    return best
+
+
+def streak(p, v, L, w, m, lean):
+    """a thin run of guano from p down, wide near its root and drawn to a point: a shape projected on the rock's faces"""
     sd = Vector((-v.y, v.x, 0))
-    p, _ = cast((o[0], o[1], z), v)
-    if p is None:
-        return None
-    m = rr.choice(('guano', 'guano2', 'guano2'))
-    prev, t, start = None, 0.0, p
-    while t < L:
-        zz = z - t
-        c = p + Vector((0, 0, zz - p.z)) - v * 3.0
-        f = w * min(1.0, 0.45 + t * 0.4) * (1 - 0.85 * t / L) * rr.uniform(0.75, 1.2)
-        side = sd * rr.uniform(-0.12, 0.12)
-        q = []
-        for s in (-1, 1):
-            h, n = cast(c + sd * f * s + side, v, 9)
-            if h is None:
-                break
-            q.append(h - v * 0.12)
-        if len(q) < 2 or zz < 0.5:
-            break
-        if (q[1] - q[0]).length > 2.6 * f + 0.2:      # (the two edges lie on different blocks)
-            prev, p = None, (q[0] + q[1]) / 2
-            t += 0.95
+    out = [(x * w + lean * t, 0.1 - t * L) for x, t in ((-0.6, 0), (-1, 0.18), (-0.6, 0.6), (0, 1), (0.55, 0.65), (1, 0.22), (0.7, 0))]
+    A, B, C, N = ROCK
+    mid = (A + B + C) / 3 - np.array(p)
+    lo_, hi_ = np.minimum(np.minimum(A, B), C), np.maximum(np.maximum(A, B), C)
+    S = np.stack([(q - np.array(p)) @ np.array(sd) for q in (A, B, C)])
+    keep = (S.min(0) < w + abs(lean)) & (S.max(0) > -w - abs(lean)) & (hi_[:, 2] > p.z - L) & (lo_[:, 2] < p.z + 0.2) & \
+        (N @ np.array(v) < -0.25) & (np.abs(N[:, 2]) < 0.8) & (np.abs(mid @ np.array(v)) < 14)
+    for k in np.nonzero(keep)[0]:
+        P = [Vector(q[k]) for q in (A, B, C)]
+        uv = [((q - p).dot(sd), q.z - p.z) for q in P]
+        n = Vector(N[k])
+        q = clip(P, uv, out)
+        if len(q) < 3:
             continue
-        if prev and max((q[i] - prev[i]).length for i in (0, 1)) < 3.2:
-            for t3 in ((prev[0], q[0], q[1]), (prev[0], q[1], prev[1])):
-                if abs((t3[1] - t3[0]).cross(t3[2] - t3[0]).normalized().z) > 0.75:
-                    continue        # (a ledge's top: stained by GUANO)
-                turned = (t3[1] - t3[0]).cross(t3[2] - t3[0]).dot(v) > 0      # (the face looks back at the bowl)
-                tri(m, t3[0], t3[2 if turned else 1], t3[1 if turned else 2])
-        prev, p = q, (q[0] + q[1]) / 2
-        t += 0.95
-    return start
+        c = sum(q, Vector()) / len(q)
+        if abs((c - p).dot(v)) > 2.6 or c.z < 0.8 or BVH.ray_cast(c + n * 0.05, -v, 6)[0] is not None:
+            continue
+        q = [e + n * 0.05 for e in q]
+        for i in range(1, len(q) - 1):
+            if (q[i] - q[0]).cross(q[i + 1] - q[0]).length > 0.004:
+                tri(m, q[0], q[i], q[i + 1])
 
 
-STREAKS = [(80, 25.5, 7), (86, 28, 9), (97, 27, 8), (104, 25, 6), (91, 24.6, 4), (112, 33, 9), (119, 20, 8), (122, 41, 9), (128, 19, 7), (134, 32, 8), (146, 24, 8),
-           (151, 23, 9), (163, 27, 8), (175, 25, 7), (188, 18, 7), (196, 18, 8), (206, 24, 8), (222, 28, 9), (70, 26, 7), (62, 37, 9), (58, 24, 6), (41, 25, 6), (12, 13, 5),
-           (4, 5.2, 4), (352, 9, 5), (338, 15, 5), (320, 24, 8), (108, 50, 9), (68, 45, 8), (155, 44, 9)]
+# groups of runs: the angle from the bowl, about what height, how many, the longest
+STREAKS = [(97, 33, 4, 6.5), (74, 27, 3, 6), (111, 36, 3, 8), (121, 21, 4, 5), (128, 38, 3, 9), (147, 24, 5, 7), (166, 28, 3, 7), (189, 19, 4, 6),
+           (207, 25, 3, 7), (61, 38, 4, 8), (46, 25, 2, 5), (12, 14, 3, 4), (338, 14, 3, 4), (318, 25, 3, 6), (104, 51, 3, 9), (24, 38, 2, 7)]
+
+
+def splash(x, y, r, rr):
+    """a low, ragged splash of droppings: a grey middle running out into the ground, a few drops round it"""
+    n = rr.choice((9, 10, 11))
+    turn = rr.uniform(0, 6.28)
+    R = [rr.choice((0.55, 0.8, 1.05, 1.35)) * rr.uniform(0.85, 1.15) for _ in range(n)]
+    P = [(math.cos(turn + 2 * math.pi * i / n), math.sin(turn + 2 * math.pi * i / n)) for i in range(n)]
+
+    def at(i, k, up):
+        u, w = x + P[i % n][0] * r * k, y + P[i % n][1] * r * k * 0.8
+        return Vector((u, w, gz(u, w) + up))
+    mid = Vector((x, y, gz(x, y) + 0.2))
+    for i in range(n):
+        j = (i + 1) % n
+        a, b = at(i, 0.5 * R[i], 0.15), at(j, 0.5 * R[j], 0.15)
+        c, d = at(i, R[i], -0.08), at(j, R[j], -0.08)
+        tri('guano2', mid, a, b)
+        tri('guano3', a, c, d)
+        tri('guano3', a, d, b)
+    for _ in range(2):
+        a, q = rr.uniform(0, 6.28), r * rr.uniform(1.4, 2.0)
+        u, w, e = x + q * math.cos(a), y + q * math.sin(a) * 0.8, rr.uniform(0.2, 0.42)
+        ring = [Vector((u + e * math.cos(t * 1.257), w + e * 0.8 * math.sin(t * 1.257), gz(u, w) - 0.05)) for t in range(5)]
+        for t in range(5):
+            tri('guano3', Vector((u, w, gz(u, w) + 0.13)), ring[t], ring[(t + 1) % 5])
 
 
 def guano():
     global G
     G = 'guano'
     rr = random.Random(52)
-    for a, z, L in STREAKS:
-        for k in range(rr.choice((2, 2, 3))):
-            streak(a + k * 1.1 + rr.uniform(-0.4, 0.4), z - k * rr.uniform(0, 1.5), L * rr.uniform(0.7, 1.5), rr.uniform(0.16, 0.42), rr)
+    n = 0
+    for a, z, k, L in STREAKS:
+        first = lip(a, z)
+        if first is None:
+            print('  no ledge at', a, z)
+            continue
+        off = 0.0
+        for i in range(k):
+            at = lip(a + off, first[0].z, 2.4)
+            off += rr.choice((0.5, 0.8, 1.3, 2.0)) * 20 / max(14, (first[0] - Vector((3, -5, 0))).length)
+            if at is None:
+                continue
+            streak(at[0], at[1], L * rr.choice((0.35, 0.5, 0.75, 1.0)) * rr.uniform(0.85, 1.15), rr.uniform(0.09, 0.24), rr.choice(('guano', 'guano2', 'guano2')), rr.uniform(-0.25, 0.25))
+            n += 1
+    print('STREAKS', n)
+    for x, y, r in SPLATS:
+        splash(x, y, r, rr)
     # heaps on the roost's floor under the clusters
     for x, y, r in ((0, 38.5, 2.6), (9.6, 40.5, 3.0), (4.4, 46.4, 3.4), (-4.6, 44, 2.0), (13.6, 45, 2.2)):
         z = gz(x, y)
@@ -1083,10 +1170,10 @@ def guano():
         pts = []
         for i in range(n):
             a = 2 * math.pi * i / n
-            q = r * rr.uniform(0.85, 1.2)
+            q = r * rr.uniform(0.7, 1.25)
             pts.append((x + q * math.cos(a), y + q * math.sin(a), z - 0.4))
-            pts.append((x + 0.45 * q * math.cos(a), y + 0.45 * q * math.sin(a), z + r * 0.26))
-        pts.append((x, y, z + r * 0.4))
+            pts.append((x + 0.5 * q * math.cos(a), y + 0.5 * q * math.sin(a), z + r * rr.uniform(0.12, 0.22)))
+        pts.append((x + 0.2, y, z + r * 0.3))
         hull('guano2', pts)
 
 
@@ -1176,7 +1263,7 @@ def small_things():
             rock(rr.choice(('rdza', 'rdza2', 'lupek')), (x, y, s * 0.3), (s, s * 0.85, s * 0.8), rr.randrange(9999), 11, 0.6)
     # old, clean, small bones: under the roosts and round the Elite's place
     G = 'kosci'
-    for x, y, k in ((-14.6, 21.4, 5), (22.0, 22.6, 5), (15.0, 34.6, 5), (-6.2, 38.0, 4), (28.4, 21.6, 4)):
+    for x, y, k in ((-14.0, 15.6, 4), (15.0, 34.6, 4), (-6.2, 38.0, 4), (23.6, 11.8, 4)):
         for i in range(k):
             a = rr.uniform(0, 6.28)
             px, py, L = x + rr.uniform(-1.6, 1.6), y + rr.uniform(-1.5, 1.5), rr.uniform(0.8, 1.9)
@@ -1189,6 +1276,34 @@ def small_things():
                           (-0.15, -1.1, 0.32), (0.15, -1.1, 0.32), (-0.35, -0.3, 0.7), (0.35, -0.3, 0.7)])
             for sx in (-1, 1):
                 box('gardziel', (sx * 0.3, -0.45, 0.45), (0.2, 0.2, 0.22))
+
+
+    # flat ones strewn along the dark ring round the Elite's place: nothing to stumble on
+    ex, ey, _ = CIRCLES[1]
+    for i in range(24):
+        a, q = rr.uniform(0, 6.28), rr.uniform(13.8, 18.0)
+        x, y, L, t = ex + q * math.cos(a), ey + q * math.sin(a), rr.uniform(0.7, 1.7), rr.uniform(0, 6.28)
+        if abs(x - 5) < 6 or y > 29:
+            continue
+        e = (x + L * math.cos(t), y + L * math.sin(t))
+        limb('kosc' if i % 3 == 0 else 'kosc2', (x, y, gz(x, y) + 0.08), (*e, gz(*e) + 0.1), 0.13, 0.1, 4)
+        if i % 2:
+            blob('kosc2', (x, y, gz(x, y) + 0.1), (0.24, 0.2, 0.17), i, 6)
+    # the ribs of a stag, half sunk, west of it
+    with place((-21.5, 10.6, gz(-21.5, 10.6)), rz=0.5):
+        limb('kosc2', (0, -2.6, 0.1), (0, 2.8, 0.2), 0.2, 0.14, 5)
+        for i in range(4):
+            y, h = -1.8 + i * 1.15, (1.7, 2.0, 1.8, 1.3)[i]
+            for q in (-1, 1):
+                if (i, q) != (3, 1):
+                    limb('kosc', (q * h * 0.62, y, -0.3), (q * h * 0.7, y + 0.1, h * 0.6), 0.13, 0.12, 4)
+                    limb('kosc', (q * h * 0.7, y + 0.1, h * 0.6), (q * h * 0.3, y + 0.3, h * 1.15), 0.12, 0.04, 4)
+    # low shelves of the bed rock coming through the floor, outside both fight circles
+    G = 'plyty'
+    for x, y, a, b, t in SLABS:
+        z = gz(x, y)
+        o = ring_pts(x, y, a, b, t, 7, rr, 0.2)
+        hull(rr.choice(('rdza2', 'rdza3')), [(p, q, z - 0.7) for p, q in o] + [(x + (p - x) * 0.86, y + (q - y) * 0.86, z + 0.16) for p, q in o])
 
 
 # ---------------------------------------------------------------- the marsh witch's perch
@@ -1210,38 +1325,56 @@ def witch():
     G = 'wiedzma'
     rr = random.Random(88)
     z = PERCH_Z
-    # the canopy: two crooked posts at the edge, a beam, a patched hide back to the rock
-    posts = [(-31.6, 1.6), (-32.2, 10.2)]
-    tops = []
+    # the canopy: two crooked posts at the edge, a patched hide drawn over them and back to the rock, its front hem ragged
+    posts = [(-31.8, 2.4), (-32.2, 10.2)]
+    tops, herbs = [], []
     for x, y in posts:
-        a, b, c = Vector((x, y, z - 0.4)), Vector((x - 0.5, y + rr.uniform(-0.4, 0.4), z + 3.6)), Vector((x + 0.1, y, z + 7.4))
+        a, b, c = Vector((x, y, z - 0.4)), Vector((x - 0.5, y + rr.uniform(-0.4, 0.4), z + 4.2)), Vector((x + 0.1, y, z + 9.0))
         limb('drewno', a, b, 0.42, 0.34, 6)
         limb('drewno2', b - (b - a) * 0.05, c, 0.35, 0.24, 6)
-        limb('drewno2', b + Vector((0, 0, 1.8)), b + Vector((0.9, 0.5, 3.2)), 0.16, 0.05, 4)
         tops.append(c)
+        herbs += [b.lerp(c, t) + Vector((0.34, q, 0)) for t, q in ((0.34, 0.1), (0.1, -0.2))[:1 if y < 5 else 2]]
     a, b = tops
     u = (b - a).normalized()
-    limb('drewno', a - u * 1.1 - Vector((0, 0, 0.25)), b + u * 1.0 - Vector((0, 0, 0.15)), 0.24, 0.17, 5)
+    a, b = a - u * 1.0, b + u * 0.8
     rows = []
     for i in range(5):
-        t = i / 4
+        t = (i - 1) / 3
         row = []
         for j in range(5):
             s = j / 4
-            p = a.lerp(b, s) + Vector((0.9 - 12.6 * t, 0, 0.12 + 2.6 * t - 1.1 * 4 * t * (1 - t) * 0.5 - 0.5 * 4 * s * (1 - s)))
+            p = a.lerp(b, s) + Vector((0.5 - 12.4 * t, 0, 0.1 + 1.6 * t - 2.0 * t * (1 - t) - 0.35 * math.sin(math.pi * s) + (0.5 if j in (1, 3) else 0)))
             if i == 0:
-                p += Vector((0.3, 0, -0.9 - (0.7 if j % 2 else 0)))
+                p = a.lerp(b, s) + Vector((1.5, 0, -1.5 - (1.0 if j % 2 else 0)))
             row.append(p)
         rows.append(row)
     sheet('skora', 'plotno', rows)
-    # herbs in bundles from the beam
-    for k in range(5):
-        p = a.lerp(b, 0.12 + 0.19 * k) + Vector((0, 0, -0.4))
-        q = p - Vector((0, 0, rr.uniform(0.3, 0.7)))
-        limb('drewno2', p, q, 0.05, 0.05, 3)
-        cyl(rr.choice(('ziolo', 'ziolo2')), q - Vector((0, 0, 1.5)), 0.42, 1.5, 5, 0.1)
+    # herbs tied in bundles to the posts
+    for p in herbs:
+        cyl(rr.choice(('ziolo', 'ziolo2')), (p.x, p.y, p.z - 1.2), 0.42, 1.5, 5, 0.12)
+    # her charm pole at the shelf's edge, seen from under the arch: a tall crooked stem bound with cloth, a bat's wing of
+    # hide on one side, a jar of her brew alight in its forked top
+    px, py = POLE
+    stem = [Vector((px, py, z - 0.8)), Vector((px + 0.5, py - 0.3, z + 4.6)), Vector((px + 0.1, py + 0.1, z + 9.6)), Vector((px + 0.8, py - 0.4, z + 14.2))]
+    for i, (p, q) in enumerate(zip(stem, stem[1:])):
+        limb('drewno' if i % 2 == 0 else 'drewno2', p, q + (q - p).normalized() * 0.15, 0.5 - 0.1 * i, 0.42 - 0.1 * i, 6)
+    for t, m in ((0.35, 'plotno'), (0.62, 'skora'), (0.9, 'plotno')):
+        p = stem[1].lerp(stem[2], t)
+        cyl(m, (p.x, p.y, p.z), 0.52, 0.55, 7, 0.46, (0.12, 0.1, 0))
+    top = stem[-1]
+    for t in (0.6, 2.7, 4.8):
+        d = Vector((math.cos(t), math.sin(t), 0))
+        limb('drewno2', top - Vector((0, 0, 0.3)), top + d * 0.95 + Vector((0, 0, 0.7)), 0.17, 0.13, 4)
+        limb('drewno2', top + d * 0.95 + Vector((0, 0, 0.7)), top + d * 0.75 + Vector((0, 0, 2.3)), 0.13, 0.02, 4)
+    cyl('wywar', (top.x, top.y, top.z + 0.15), 0.42, 0.75, 7, 0.66)
+    cyl('wywar', (top.x, top.y, top.z + 0.9), 0.66, 0.6, 7, 0.3)
+    LIGHTS.append(((top.x + 0.9, top.y - 1.0, top.z + 1.2), 500, (0.45, 1.0, 0.3)))
+    p = stem[2] + Vector((0, 0, 3.0))
+    d = Vector((0.8, 0.6, 0))
+    sheet('plotno', 'plotno', [[p, p + d * 1.8 + Vector((0, 0, 0.9)), p + d * 3.6 + Vector((0, 0, 0.5)), p + d * 5.0 + Vector((0, 0, -0.9))],
+                               [p - Vector((0, 0, 3.6)), p + d * 1.4 + Vector((0, 0, -2.2)), p + d * 2.7 + Vector((0, 0, -2.6)), p + d * 4.6 + Vector((0, 0, -2.0))]])
     # the cauldron over its fire, near the edge: seen from the way in
-    cx, cy = -33.4, -3.6
+    cx, cy = CAULDRON
     for i in range(6):
         t = i * 1.047
         rock('lupek2', (cx + 1.5 * math.cos(t), cy + 1.5 * math.sin(t), z + 0.2), (0.6, 0.5, 0.5), 20 + i, 8, 0.5)
@@ -1249,17 +1382,25 @@ def witch():
         t = i * 2.1 + 0.4
         limb('wegiel', (cx + 1.0 * math.cos(t), cy + 1.0 * math.sin(t), z + 0.15), (cx - 0.3 * math.cos(t), cy - 0.3 * math.sin(t), z + 0.5), 0.2, 0.14, 4)
         cyl('ogien', (cx + 0.4 * math.cos(t), cy + 0.4 * math.sin(t), z + 0.2), 0.3, 0.9, 4, 0.0)
-    cyl('metal', (cx, cy, z + 1.0), 0.8, 0.8, 8, 1.4)
-    cyl('metal', (cx, cy, z + 1.8), 1.4, 0.9, 8, 1.15)
-    cyl('metal', (cx, cy, z + 2.65), 1.35, 0.2, 8)
-    cyl('wywar', (cx, cy, z + 2.8), 1.05, 0.12, 8)
+    cyl('metal', (cx, cy, z + 1.0), 0.95, 0.9, 9, 1.7)
+    cyl('metal', (cx, cy, z + 1.9), 1.7, 1.0, 9, 1.4)
+    cyl('metal', (cx, cy, z + 2.85), 1.6, 0.22, 9)
+    # the brew stands over the rim, runs down the pot's side and gives off a slow green vapour
+    cyl('wywar', (cx, cy, z + 3.0), 1.42, 0.35, 9, 1.05)
+    cyl('wywar', (cx, cy, z + 3.33), 1.05, 0.25, 9, 0.4)
+    for t, h in ((-0.9, 1.5), (-0.2, 0.9), (-1.9, 1.1), (0.7, 1.3), (-2.8, 0.8)):
+        d = Vector((math.cos(t), math.sin(t), 0))
+        o = Vector((cx, cy, z))
+        limb('wywar', o + d * 1.6 + Vector((0, 0, 3.15)), o + d * 1.72 + Vector((0, 0, 3.05 - h)), 0.24, 0.09, 4)
+    lump('opar', [(cx + a, cy + b, z + 3.3 + h) for a, b, h in ((0, 0, 0), (0.25, -0.2, 0.8), (0.1, 0.1, 1.8), (-0.35, 0.3, 2.8), (-0.1, 0.1, 3.9), (0.35, -0.2, 5.2))],
+         [0.7, 0.62, 0.5, 0.42, 0.26, 0.04], rr, 6)
     for t in (0.5, 2.6, 4.7):
-        limb('metal', (cx + 1.0 * math.cos(t), cy + 1.0 * math.sin(t), z + 1.5), (cx + 1.35 * math.cos(t), cy + 1.35 * math.sin(t), z - 0.1), 0.13, 0.1, 4)
-    limb('drewno', (cx + 0.3, cy + 0.2, z + 2.2), (cx - 1.0, cy + 1.2, z + 4.5), 0.09, 0.07, 4)
-    LIGHTS.append(((cx + 0.6, cy, z + 3.6), 420, (0.75, 0.9, 0.4)))
+        limb('metal', (cx + 1.2 * math.cos(t), cy + 1.2 * math.sin(t), z + 1.6), (cx + 1.6 * math.cos(t), cy + 1.6 * math.sin(t), z - 0.1), 0.15, 0.11, 4)
+    limb('drewno', (cx - 0.5, cy + 0.4, z + 3.0), (cx - 1.7, cy + 1.6, z + 5.4), 0.11, 0.08, 4)
+    LIGHTS.append(((cx + 1.6, cy - 1.2, z + 4.6), 1500, (0.4, 1.0, 0.25)))
     # her stump, the shelf stone with jars and candles against the rock
-    cyl('drewno', (-36.8, -2.6, z - 0.1), 0.95, 1.5, 7, 0.8)
-    cyl('drewno2', (-36.8, -2.6, z + 1.4), 0.7, 0.06, 7)
+    cyl('drewno', (-38.0, -2.4, z - 0.1), 0.95, 1.5, 7, 0.8)
+    cyl('drewno2', (-38.0, -2.4, z + 1.4), 0.7, 0.06, 7)
     with place((-41.6, 1.4, z), rz=1.45):
         rock('lupek', (0, 0, 0.6), (2.7, 1.2, 1.3), 5, 12, 0.6)
         box('lupek2', (0, 0, 1.75), (5.0, 2.0, 0.35), (0.02, -0.02, 0.05))
@@ -1278,8 +1419,8 @@ def witch():
         hull('skora', [(-2.6, -0.9, 0.5), (-1.4, -0.9, 0.5), (-1.4, 0.9, 0.5), (-2.6, 0.9, 0.5), (-2.4, -0.6, 1.05), (-1.6, -0.6, 1.05), (-1.6, 0.6, 1.05), (-2.4, 0.6, 1.05)])
     cyl('drewno', (-34.2, 9.6, z), 0.75, 1.1, 7, 1.05)
     cyl('ziolo', (-34.2, 9.6, z + 1.05), 0.85, 0.4, 6, 0.3)
-    limb('drewno2', (-32.6, 0.4, z), (-31.7, 1.2, z + 5.6), 0.14, 0.12, 5)
-    cyl('grzyb2', (-31.75, 1.15, z + 5.5), 0.55, 0.6, 6, 0.12)
+    limb('drewno2', (-32.9, 1.4, z), (-32.1, 2.1, z + 5.6), 0.14, 0.12, 5)
+    cyl('grzyb2', (-32.15, 2.05, z + 5.5), 0.55, 0.6, 6, 0.12)
     # her sign at the foot of the steps: a crooked post, a lamp, a bat's wing of hide
     x, y = -26.6, -23.6
     zz = gz(x, y)
@@ -1297,30 +1438,49 @@ def witch():
     LIGHTS.append(((x + 1.8, y - 0.55, zz + 5.0), 300, (1.0, 0.66, 0.34)))
 
 
+def shield(at, yaw, tilt, s, quarters=3):
+    """a round shield leaning back, its painted face quartered, a steel rim and boss"""
+    with place(at, rz=yaw, rx=tilt), scaled(s):
+        cyl('drewno2', (0, 0, -0.14), 1.45, 0.18, 12)
+        for k in range(12):
+            a, b = 2 * math.pi * k / 12, 2 * math.pi * (k + 1) / 12
+            tri('tarcza' if k // quarters % 2 else 'tarcza2', Vector(XF @ Vector((0, 0, 0.1))), XF @ Vector((1.35 * math.cos(a), 1.35 * math.sin(a), 0.07)), XF @ Vector((1.35 * math.cos(b), 1.35 * math.sin(b), 0.07)))
+            if k != 4:
+                beam('stal', (1.42 * math.cos(a), 1.42 * math.sin(a), 0.02), (1.42 * math.cos(b), 1.42 * math.sin(b), 0.02), 0.34, 0.2)
+        cyl('stal', (0, 0, 0.05), 0.46, 0.34, 8, 0.2)
+
+
 def trophies():
-    """what hunters left at the Elite's place: a round shield against a stump, a broken spear, a dented helm"""
+    """what hunters left at the Elite's place, bright enough to be read from the plaza: a painted shield against the
+    western stalagmite and a helm beside it; in the east a planted spear with a torn pennon, a second shield, a pack"""
     global G
     G = 'lupy'
-    x, y, r, _ = STUMPS[2]
-    with place((x + r * 0.5, y - r * 1.5, gz(x + 0.8, y - 2) + 1.3), rz=0.15, rx=1.2):
-        cyl('drewno', (0, 0, -0.12), 1.45, 0.24, 10)
-        for k in range(10):
-            a = 2 * math.pi * (k + 0.5) / 10
-            b = a + 2 * math.pi / 10
-            if k != 3:
-                beam('metal', (1.42 * math.cos(a), 1.42 * math.sin(a), 0.05), (1.42 * math.cos(b), 1.42 * math.sin(b), 0.05), 0.36, 0.2)
-        cyl('metal', (0, 0, 0.1), 0.5, 0.3, 8, 0.22)
-    x, y = 24.8, 24.0
-    z = gz(x, y)
-    a, b = Vector((x, y, z - 0.4)), Vector((x + 0.9, y - 0.5, z + 4.6))
-    limb('drewno2', a, b, 0.13, 0.12, 5)
-    limb('drewno2', (x + 1.6, y - 1.5, gz(x + 1.6, y - 1.5) + 0.15), (x + 0.4, y + 2.4, gz(x + 0.4, y + 2.4) + 0.2), 0.13, 0.12, 5)
-    limb('metal', (x + 0.4, y + 2.35, gz(x, y + 2.4) + 0.2), (x + 0.05, y + 3.7, gz(x, y + 3.7) + 0.2), 0.3, 0.0, 4)
-    x, y = -16.4, 22.4
-    with place((x, y, gz(x, y) + 0.45), rz=0.8, ry=0.5):
-        cyl('metal', (0, 0, -0.5), 0.72, 0.6, 8, 0.7)
-        cyl('metal', (0, 0, 0.1), 0.7, 0.55, 8, 0.25)
-        beam('kosc2', (0, -0.72, -0.45), (0, -0.7, 0.15), 0.12, 0.22)
+    x, y, r, _ = STUMPS[3]
+    sx, sy = x + 1.3, y - r * 1.5
+    shield((sx, sy, gz(sx, sy) + 1.75), 0.3, 1.15, 1.35)
+    x, y = -14.6, 20.8
+    with place((x, y, gz(x, y) + 0.62), rz=0.5, ry=0.35), scaled(1.35):
+        cyl('stal', (0, 0, -0.5), 0.72, 0.6, 8, 0.7)
+        cyl('stal', (0, 0, 0.1), 0.7, 0.55, 8, 0.25)
+        cyl('tarcza', (0, 0, 0.02), 0.76, 0.14, 8)
+        box('gardziel', (0, -0.62, -0.22), (0.7, 0.16, 0.22))
+    x, y = 22.6, 20.6
+    a = Vector((x, y, gz(x, y) - 0.5))
+    b = Vector((x + 1.1, y + 0.5, gz(x, y) + 8.4))
+    limb('drewno', a, b, 0.17, 0.14, 6)
+    u = (b - a).normalized()
+    limb('stal', b - u * 0.2, b + u * 0.6, 0.18, 0.4, 4)
+    limb('stal', b + u * 0.6, b + u * 2.0, 0.4, 0.0, 4)
+    p = b - u * 0.5
+    d = Vector((-0.94, -0.34, 0))
+    sheet('tarcza', 'tarcza2', [[p, p + d * 1.5 + Vector((0, 0.15, -0.2)), p + d * 3.0 + Vector((0, 0, -0.1)), p + d * 4.3 + Vector((0, 0.2, -0.9))],
+                                [p - u * 2.2, p - u * 2.0 + d * 1.4 + Vector((0, 0.15, 0)), p - u * 1.3 + d * 2.6, p - u * 1.2 + d * 3.9 + Vector((0, 0.2, -0.3))]])
+    x, y, r, _ = STUMPS[0]
+    shield((x - 0.6, y - r * 1.6, gz(x, y - 2) + 1.2), -0.35, 1.0, 1.0, 6)
+    x, y = 23.9, 22.2
+    with place((x, y, gz(x, y)), rz=0.5):
+        hull('skora', [(-0.9, -0.6, -0.1), (0.9, -0.6, -0.1), (0.9, 0.6, -0.1), (-0.9, 0.6, -0.1), (-0.7, -0.5, 1.3), (0.7, -0.5, 1.2), (0.7, 0.5, 1.3), (-0.7, 0.5, 1.4)])
+        limb('skora2', (-1.1, 0, 1.55), (1.1, 0, 1.5), 0.36, 0.36, 6)
 
 
 def deep_light():
@@ -1330,7 +1490,7 @@ def deep_light():
 
 
 # ---------------------------------------------------------------- render-only context
-FIGS = [(-3.0, -27.0, 0.2, 0.2), (45.2, -0.8, 1.5, 13.5), (41.5, 27.0, 1.9, 27.0), (6, 8, 2.6, 0.2), (-36.8, -4.6, 0.6, 6.4)]
+FIGS = [(-3.0, -27.0, 0.2, 0.2), (45.2, -0.8, 1.5, 13.5), (41.5, 27.0, 1.9, 27.0), (6, 8, 2.6, 0.2), (-36.4, -5.4, 0.6, 6.4)]
 
 
 def pine(x, y, h, m):
@@ -1581,8 +1741,8 @@ def check():
         for i in range(-30, 31):
             for j in range(-30, 31):
                 if math.hypot(i, j) < r - 0.2:
-                    h = bv.ray_cast(Vector((x + i, y + j, -1)), Vector((0, 0, 1)), 13)
-                    if h[0] is not None:
+                    h = bv.ray_cast(Vector((x + i, y + j, 13)), Vector((0, 0, -1)), 14)
+                    if h[0] is not None and h[0].z > gz(x + i, y + j) + 0.4:
                         bad.add((round(x + i), round(y + j)))
         print('CIRCLE', (x, y, r), 'obstacles', len(bad), sorted(bad)[:6])
     low = 99
