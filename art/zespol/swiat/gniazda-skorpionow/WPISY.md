@@ -7,7 +7,7 @@ największa 2 092. Obrys −70,5…69,8 × −64,4…71,5.
 
 - **Pancerz olbrzyma** leży teraz przodem do placu: tarcza głowy z pękniętym grzbietem, puste oczodoły, w których tli się żar,
   siedem zachodzących na siebie płyt (z prawej wyłamane, widać jaja), grube nogi z kolanami nad grzbietem, ogon łukiem 45 st.
-  nad ciałem. Kleszcze leżą nisko i otwarte; między nimi wchodzi się przed samą głowę (26 st. w świecie).
+  nad ciałem. Kleszcze leżą nisko i otwarte; między nimi wchodzi się przed samą głowę (ok. 25 st. w świecie).
 - **Wieże-gniazda** z warstw gliny: twarde ławice wystają półkami (na nich pył), miękkie cofnięte, przypory przy stopie. 67 nor
   w skupiskach zamiast 95 rozrzuconych, każda wgłębiona, z progiem i usypanym piaskiem; cztery wielkie z kamieniami wokół
   wylotu. Z pięciu wystają szczypce albo ogon żywych skorpionów (`lokatorzy`).
