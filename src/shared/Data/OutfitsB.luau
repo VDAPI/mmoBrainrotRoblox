@@ -714,7 +714,7 @@ local outfits: { [string]: Outfit } = {
 			{ part = "UpperTorso", at = { -0.4, 0.03, -0.595 }, color = "#FF8A3C", size = 0.14 },
 			{ part = "RightUpperLeg", at = { 1.089, -0.577, 0.666 }, color = "#FF8A3C", size = 0.16 },
 		},
-		hood = true,
+		hair = "all",
 	},
 	wyrocznia = {
 		layers = {

@@ -18974,3 +18974,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-26: potwory z daleka (Bór po nocnym oglądaniu)
 - `MonsterViewController`, `AnimationController`, `Config.MonsterLook`: prawdziwe modele potworów widać tak daleko, jak żyją; `tools/diag/ground_kinds.luau` liczy żywe potwory na łowisko i gatunek.
+## Zamiana fryzur pod strojami (2026-12-25)
+- `Data/HeadB.OUTFIT_STYLES` (`swap`, 18 strojów, w tym 6 kobiecych, które dopiero wejdą), `Logic/HeadPieces.wornHair` (zamiast `hidesHair`), `Util/AvatarBuild.applyProcedural`, `Data/OutfitsB` i `tools/postac/roblox_b.py` (Popielny Arcymag `hair = "all"`), `headb.spec`.
+- Pary z przymiarki K01 (`PROBA.md`) i z pomiaru siatek włosów względem strojów; fryzur nieobejrzanych w przymiarce (loki, grzywka, niska kitka, warkocze) nikt nie widział na strojach. Po dodaniu strojów K02 do `OutfitsB`: skreślić ich id z listy `pending` w `headb.spec`. Bez Studio.
