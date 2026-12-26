@@ -1,6 +1,6 @@
 # swiat.polana-krolikow v03 (2026-12-26, po krytyce 83)
 
-`build_v03.py` → `v03.glb`, **31 652 trójkąty**, 36 obiektów, 63 siatki w grze. Obrazy: `widoki_v03.py` → `v03_1_wejscie.png` … `v03_4_z_gory.png`.
+`build_v03.py` → `v03.glb`, **31 685 trójkątów**, 36 obiektów, 62 siatki w grze. Obrazy: `widoki_v03.py` → `v03_1_wejscie.png` … `v03_4_z_gory.png`.
 - Nory są wkopane w kopiec: w skarpie jest wycięty otwór (`cut`), płaskie dno, nierówna ziemna warga, brew z darni i zwisająca
   trawa; najmniejsze nie mają pierścienia. Zamiast 28 nor na kopcu jest 16, na małych kopcach 5 (`mouth`: darniowy daszek wchodzący w stok).
 - Ziemia przed norami leży na stoku (raycast), nic nie wystaje w powietrze; kopczyk pod marchwią Króla też idzie po stoku.
@@ -8,6 +8,12 @@
 - Nad wielką norą: okap z darni, dwie rany w ziemi, gruby korzeń wchodzący do środka.
 - Król Królików: nogi z korzeni wchodzą w ziemię z rozłożonymi palcami, nad norą korona z plecionki: siedem zębów ze stokrotkami, małe marchwie.
 - Koła (świat) bez zmian: 31,8 / 20,0, plac 29,1, Elita 19,6, wejście 33, plac do Elity 18.
+
+Poprawki v03 po trzeciej krytyce (84), koła i drogi bez zmian (Elita 19,6, plac 29,1, wejście 33, plac do Elity 18):
+- Wielka marchew (`giant`): zwężona ku ziemi, ciemne rowki, u Króla lekko pochylona, pęknięte ramię, kopczyk ziemi i pięć korzeni u nasady.
+- Wodospad: cztery skalne progi (`BEDS`), cienka szersza woda zawinięta w stronę wejścia, brzegi w skarpie, kamienie po bokach, piana.
+- Dwór: łuki różne (cały, złamany, niski i gruby), siedzisko Króla z kamienia i korzeni (`SEAT`).
+- Potok kończy się przed skrajem modelu w trzcinach, kamieniach i mokrej ziemi. Koc ze zwykłego płótna. Kopce przy płocie leżą w przerwach.
 
 Poprawki v03 po drugiej krytyce (83):
 - Kopiec pod kamiennym zającem ma płaski wierzch (`HARE`), cokół jest w nim zagłębiony. Głaz sprzed nory stoi teraz przy (−54,2, −10,6).

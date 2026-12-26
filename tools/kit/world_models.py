@@ -4571,7 +4571,7 @@ def near_path(points, margin):
 # pine on the crest, the pack's trodden plaza between grassy banks, two leaning stones as its gate. The origin is the
 # plaza's bowl at the ground's level, the way in at -Y.
 WOLF_MATS = {'drewno_j': 'WoodPlanks', 'siersc': 'Fabric', 'siersc2': 'Fabric', 'sloma2': 'Grass',
-             'wygon': 'Grass', 'wygon2': 'Ground', 'oko': 'Neon', 'skala_j': 'Slate'}
+             'wygon': 'Grass', 'wygon2': 'Ground', 'oko': 'Neon', 'skala_j': 'Slate', 'skala_w': 'Slate'}
 
 
 def wolf_collision(objs, spec):
@@ -4975,16 +4975,29 @@ def krolik_collision(objs, spec):
     out.append(seg_box((47.1, 12.8), (54.2, 10.2), 0.9, (-1.0, round(foot + 6.4, 1))))
     out.append(cyl((-24.4, -54.0), 2.5, (0.0, round((top_at(grass, -24.4, -54.0) or 0.0) + 5.2, 1))))
     # the king's court (build_v03.py ARCHES, court): the arches' feet and tops, open to walk under; the mossy stones
-    for deg, r, wide, high in ((102.0, 18.5, 6.6, 5.6), (37.0, 21.0, 6.8, 6.2), (12.0, 19.8, 6.4, 5.4)):
+    for deg, r, wide, high, fat in ((102.0, 18.5, 6.6, 5.8, 0.8), (32.0, 21.2, 5.6, 7.0, 0.8), (13.5, 19.9, 6.6, 5.0, 1.2)):
         a = math.radians(deg)
         feet = [(43.7 + r * math.cos(a) - s * math.sin(a), -7.5 + r * math.sin(a) + s * math.cos(a)) for s in (-wide / 2, wide / 2)]
         low = min(top_at(grass, *p) or 0.0 for p in feet)
-        out += [cyl((round(x, 2), round(y, 2)), 0.8, (round(low - 1.0, 1), round(low + high * 0.8, 1))) for x, y in feet]
+        if deg == 32.0:  # the broken one: two stubs, its middle lying between them
+            out += [cyl((round(x, 2), round(y, 2)), 0.8, (round(low - 1.0, 1), round(low + up, 1))) for (x, y), up in zip(feet, (5.6, 3.2))]
+            out.append(seg_box(*[(round(x, 2), round(y, 2)) for x, y in feet], 0.7, (round(low - 1.0, 1), round(low + 1.3, 1))))
+            continue
+        out += [cyl((round(x, 2), round(y, 2)), fat, (round(low - 1.0, 1), round(low + high * 0.8, 1))) for x, y in feet]
         out.append(seg_box(*[(round(x, 2), round(y, 2)) for x, y in feet], 0.7, (round(low + high * 0.86, 1), round(low + high + 0.5, 1))))
-    for deg, r, s, high in ((24.6, 20.6, 1.7, 4.8), (20.6, 21.8, 1.2, 3.0), (51.5, 20.2, 1.6, 4.0), (85.5, 20.1, 1.5, 3.9)):
+    for deg, r, s, high in ((23.6, 20.9, 1.6, 4.4), (18.6, 22.0, 1.2, 3.0), (85.5, 20.1, 1.5, 3.9)):
         x, y = 43.7 + r * math.cos(math.radians(deg)), -7.5 + r * math.sin(math.radians(deg))
         z = top_at(grass, x, y) or 0.0
         out.append(cyl((round(x, 2), round(y, 2)), round(s * 0.85, 2), (round(z - 1.0, 1), round(z + high * 0.95, 1))))
+    # the king's seat (build_v03.py SEAT): its flat stone, the slab and the roots behind it
+    a = math.radians(47.8)
+
+    def seat(b, c):
+        r = 19.7 + b
+        return round(43.7 + r * math.cos(a) - c * math.sin(a), 2), round(-7.5 + r * math.sin(a) + c * math.cos(a), 2)
+    z = top_at(grass, *seat(0.0, 0.0)) or 0.0
+    out.append(seg_box(seat(-0.2, -2.0), seat(-0.2, 2.0), 1.4, (round(z - 1.5, 1), round(z + 1.9, 1))))
+    out.append(seg_box(seat(1.5, -2.4), seat(1.5, 2.4), 0.6, (round(z - 1.5, 1), round(z + 5.4, 1))))
     out += solid_boxes(objs, {'names': ['krolik_spizarnia'], 'step': 1.5, 'tol': 1.5, 'zmin': 1.3,
                               'keep_out': lambda x, y, lo, hi: lo > 2.0})
     out += [cyl((x, y), r, (-1.9, 0.35)) for x, y, r in ((-26.6, -21.2, 1.5), (-29.6, -20.6, 1.6), (-32.8, -21.2, 1.6),
