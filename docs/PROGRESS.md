@@ -68,8 +68,8 @@
   `art/zespol/bossy/do_importu/world_hrimvald_barrow_01.glb` (`CO-WGRAC-bossy-R04.txt`), do tego czasu proste trony z klocków. Nieobejrzane w Studio.
 - **Stroje startowe w kreatorze (2026-12-24):** kod gotowy; czekają import 16 map koloru (`starts_1..4.fbx` + `tools/studio/import_dyes.luau`; bez
   nich strój ma barwy stroju klasy) i wgranie `ui_starters_01.png`, `ui_starters_02.png` (bez nich kafelki mają same nazwy). Nieobejrzane w Studio.
-- **Twarze D (2026-12-26):** krótsze i szersze twarze w kodzie; czekają import 3 plików (`art/zespol/kreator/do_importu`) i 5 arkuszy
-  miniatur (`ui_looks_01..03`, `ui_looks_k_01..02`; do tego czasu kafelki pokazują stare twarze). Nieobejrzane w Studio.
+- **Twarze D (2026-12-26):** krótsze i szersze twarze w grze: 3 modele zaimportowane, 5 arkuszy miniatur wgranych i wpiętych.
+  Nieobejrzane w Play.
 - **Kreator, głowa B (2026-12-23):** komplet w grze i zaimportowany: 8 twarzy, 15 fryzur, 15 zarostów, 7 ozdób, 9 malunków, okno „Nowy
   bohater” i „Wygląd” (PC i telefon), miniatury. Nieobejrzane w Studio: światło, kadr i przejście podglądu, pokaz ataku z kamerą 9,4,
   szczypanie na telefonie, malunek (Decal) na siatce z teksturą, włosy pod nakryciami.
