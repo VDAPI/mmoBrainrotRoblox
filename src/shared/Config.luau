@@ -660,7 +660,14 @@ local Config = {
 		fullOut = 180,
 		fullInLow = 110,
 		fullOutLow = 130,
-		drop = 320,
+		-- 2026-12-26 (night test: monsters past fullIn were smooth pawns, a ball on a ball): a look with a real model (one
+		-- skinned mesh, cheaper than a generated look) shows it as far as monsters live (MonsterBudget.wakeRadius), and
+		-- past meshOut nothing: the silhouette is only for the moment its model loads (bosses keep their dark one)
+		meshIn = 300,
+		meshOut = 320,
+		meshInLow = 200,
+		meshOutLow = 220,
+		drop = 360,
 		partsPerFrame = 300,
 		checkEvery = 0.25,
 		maxAnimated = { touch = 25, desktop = 60 },
@@ -672,6 +679,9 @@ local Config = {
 			mid = 100,
 			midRate = 30,
 			farRate = 15,
+			-- (2026-12-26: real models past `distant`, seen since the silhouettes went)
+			distant = 160,
+			distantRate = 6,
 			hiddenRate = 8,
 			hiddenFrom = 14,
 			hiddenFromBoss = 40,

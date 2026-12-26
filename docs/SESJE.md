@@ -18971,3 +18971,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## Kobiecy krój gotowych strojów (2026-12-25)
 - `tools/postac/roblox_k.py --outfits` dla 29 strojów naraz (25 z garderoby i 4 startowe): `Data/OutfitsK`. Warstwy, części, trójkąty i UV zgodne z męskimi FBX (168 warstw, 25 `kbk_`). Bez Ucznia Akademii i 6 strojów tylko męskich.
 - Paczka do importu poza repo: pliki projektu, `garderoba/do_importu/K01-kobiecy-kroj` i `CO-WGRAC-K01.txt`. Bez Studio.
+
+## 2026-12-26: potwory z daleka (Bór po nocnym oglądaniu)
+- `MonsterViewController`, `AnimationController`, `Config.MonsterLook`: prawdziwe modele potworów widać tak daleko, jak żyją; `tools/diag/ground_kinds.luau` liczy żywe potwory na łowisko i gatunek.
+## Tarcza i łuk od przodu (2026-12-26)
+- `Data/CharacterLife.SHIELD`, `Data/WeaponLooks.REST_POSES.bow`, `AnimationController` (druga ręka nie puszcza tarczy przy `/weaponpreview`). Sprawdzone na bryłach, bez Studio.

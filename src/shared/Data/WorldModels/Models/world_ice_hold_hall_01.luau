@@ -6,8 +6,8 @@
 return {
 	model = "world_ice_hold_hall_01",
 	box = { min = { -131.59, -85.34, -3 }, max = { 133.17, 83.2, 85.6 } },
-	tris = 17994,
-	meshMax = 2729,
+	tris = 20990,
+	meshMax = 2861,
 	colors = {
 		["warownia_belki"] = "#4B3A31",
 		["warownia_blask"] = "#6FDCFF",
@@ -35,8 +35,9 @@ return {
 		["warownia_plyta"] = "#A3A19B",
 		["warownia_plyta2"] = "#8B8C90",
 		["warownia_plyta3"] = "#5F6979",
-		["warownia_posag"] = "#A9AAA8",
-		["warownia_posag2"] = "#8C9097",
+		["warownia_posag"] = "#6B7688",
+		["warownia_posag2"] = "#434C60",
+		["warownia_posag3"] = "#A3ACB8",
 		["warownia_snieg"] = "#F0F4F9",
 		["warownia_stal"] = "#8A97AB",
 		["warownia_stal2"] = "#566278",

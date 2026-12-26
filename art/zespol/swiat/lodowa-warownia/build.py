@@ -45,7 +45,7 @@ PREFIX = 'warownia_'
 PAL = {
     # pale stone, its shaded courses and foot; the hall's dark tiles
     'kam': '#B4B0A6', 'kam2': '#C6C2B7', 'kam3': '#97958F', 'cokol': '#74767E', 'plyta': '#A3A19B', 'plyta2': '#8B8C90', 'plyta3': '#5F6979',
-    'posag': '#A9AAA8', 'posag2': '#8C9097',
+    'posag': '#6B7688', 'posag2': '#434C60', 'posag3': '#A3ACB8',
     # ice, snow
     'lod': '#8CC6E6', 'lod2': '#5B9FD0', 'lod3': '#3C76AE', 'lod4': '#2C598C', 'bryla': '#7CC4EA', 'blask': '#6FDCFF', 'blask2': '#CBF5FF',
     'snieg': '#F0F4F9', 'snieg2': '#D6E1EE',
@@ -670,6 +670,8 @@ def knight(x, y, z, yaw, s, seed=0, m='posag', m2='posag2', weapon='spear', brok
     """A knight of the hold, about 6.6 high, front -Y: plate, a long tabard, a helm with the ice crown's shards. broken 1: no
     head, 2: only the legs and the tabard's hem."""
     rr = random.Random(seed)
+    if m == 'posag':
+        carving(x, y, z, yaw, s, broken, shield, eyes is None)
     with place((x, y, z), yaw, s=s):
         for sx in (-1, 1):
             loft(m2, [ring((sx * 0.62, 0), 0.52, 5, 0), ring((sx * 0.58, 0), 0.5, 5, 2.4)])
@@ -709,6 +711,64 @@ def knight(x, y, z, yaw, s, seed=0, m='posag', m2='posag2', weapon='spear', brok
         if snow:
             for sx in (-1, 1):
                 hull('snieg', [(sx * a, b, c) for a, b, c in ((1.05, -0.5, 5.02), (1.05, 0.5, 5.02), (1.95, 0, 4.6), (1.75, 0.45, 4.7), (1.75, -0.45, 4.7), (1.45, 0, 5.4))])
+
+
+def crown_mark(m, x, y, z, w, d=0.12, lean=0.0):
+    """The Ice Crown in low relief on a front at y: a bent band and five teeth."""
+    for i in range(5):
+        a = (i - 2) / 2
+        h = w * (1.25 - 0.45 * abs(a))
+        y0 = y + lean * abs(a)
+        hull(m, [(x + a * w * 0.8 + q, y0 + e, z + w * 0.12) for q in (-w * 0.17, w * 0.17) for e in (-d, d)] + [(x + a * w * 0.95, y0, z + h)])
+    hull(m, [(x + q, y + lean * (abs(q) / w) + e, z + c) for q in (-w, 0, w) for e in (-d, d) for c in (-w * 0.12, w * 0.2)])
+
+
+def carving(x, y, z, yaw, s, broken, shield, glow):
+    """What the sculptor cut into the stone knights: read from the road, in a dark, a middle and a pale stone (one light grey
+    on snow burned out to plain white in the game). broken as knight()."""
+    with place((x, y, z), yaw, s=s):
+        # the snow that settled on the feet
+        hull('snieg', [(a, b, c) for a, b, c in ((-1.5, -1.0, 0), (1.5, -1.0, 0), (1.6, 0.9, 0), (-1.6, 0.9, 0), (-0.8, -0.5, 0.55), (0.9, -0.4, 0.5), (0.6, 0.6, 0.7), (-0.7, 0.6, 0.65))])
+        if broken == 2:
+            return
+        # the tabard's front panel with its pale hem, the pleats of the skirt on either side
+        hull('posag2', [(a, b, c) for a, b, c in ((-0.55, -0.72, 2.8), (0.55, -0.72, 2.8), (-0.68, -1.16, 0.85), (0.68, -1.16, 0.85), (-0.55, -0.4, 2.8), (0.55, -0.4, 2.8), (-0.68, -0.7, 0.85), (0.68, -0.7, 0.85))])
+        boxr('posag3', (-0.72, 0.72), (-1.22, -0.8), (0.72, 0.98))
+        crown_mark('posag3', 0, -1.0, 1.45, 0.42, 0.13)
+        for sx in (-1, 1):
+            beam('posag2', (sx * 0.95, -0.62, 2.75), (sx * 1.18, -0.86, 1.1), 0.16)
+            beam('posag2', (sx * 1.08, -0.1, 2.75), (sx * 1.42, -0.1, 1.1), 0.16)
+            # greaves and knees
+            hull('posag3', [(sx * 0.62 + a, b, c) for a, b, c in ((-0.4, -0.45, 1.0), (0.4, -0.45, 1.0), (0, -0.75, 1.15), (0, -0.62, 0.55), (-0.25, -0.4, 0.55), (0.25, -0.4, 0.55))])
+            # the rims of the shoulder plates
+            beam('posag3', (sx * 1.0, -0.84, 4.24), (sx * 2.08, -0.68, 3.92), 0.18)
+            beam('posag3', (sx * 2.12, -0.66, 3.94), (sx * 2.12, 0.62, 3.94), 0.18)
+            hull('posag3', [(sx * 1.9 + a, -0.55 + b, 2.85 + c) for a in (-0.4, 0.4) for b in (-0.4, 0.4) for c in (-0.2, 0.2)])       # gauntlet cuffs
+        # the belt's buckle, the breastplate's keel and its lower edge
+        boxr('posag3', (-0.34, 0.34), (-1.0, -0.6), (2.68, 3.16))
+        hull('posag3', [(0, -1.08, 4.0), (-0.14, -0.86, 4.55), (0.14, -0.86, 4.55), (-0.16, -0.8, 3.2), (0.16, -0.8, 3.2), (0, -0.92, 3.2), (0, -0.3, 3.9)])
+        for sx in (-1, 1):
+            beam('posag2', (sx * 0.15, -0.95, 3.75), (sx * 1.05, -0.68, 4.05), 0.13)
+        if not broken:
+            # the helm: brow, nose guard, cheeks, and a cold light behind the slit
+            boxr('posag3', (-0.66, 0.66), (-0.86, -0.4), (5.7, 5.92))
+            boxr('posag3', (-0.1, 0.1), (-0.94, -0.5), (4.95, 5.75))
+            for sx in (-1, 1):
+                hull('posag', [(sx * a, b, c) for a, b, c in ((0.18, -0.86, 5.46), (0.62, -0.6, 5.46), (0.2, -0.8, 4.85), (0.5, -0.45, 4.85), (0.5, -0.2, 5.4), (0.2, -0.2, 5.0))])
+            if glow:
+                boxr('blask', (-0.44, 0.44), (-0.8, -0.55), (5.5, 5.68))
+            hull('snieg', [(a, b, c) for a, b, c in ((-0.5, 0.1, 6.0), (0.5, 0.1, 6.0), (0.4, 0.6, 6.0), (-0.4, 0.6, 6.0), (0, 0.3, 6.75))])
+        else:
+            hull('posag2', [(-0.6, -0.4, 4.8), (0.6, -0.4, 4.8), (0.5, 0.5, 4.8), (-0.5, 0.5, 4.8), (0.35, 0.1, 5.5), (-0.3, -0.1, 5.05)])
+        if shield:
+            q = [(-2.8, -1.12, 4.62), (-0.7, -1.12, 4.62), (-0.75, -1.12, 2.8), (-1.75, -1.24, 1.15), (-2.75, -1.12, 2.8)]
+            for a, b_ in zip(q, q[1:] + q[:1]):
+                beam('posag3', a, b_, 0.24)
+            hull('posag2', [(-1.75 + a, b, c) for a, b, c in ((-0.72, -1.36, 4.3), (0.72, -1.36, 4.3), (0, -1.62, 4.4), (-0.7, -1.36, 2.9), (0.7, -1.36, 2.9), (0, -1.62, 2.9), (0, -1.3, 1.75), (0, -1.1, 3.5))])
+            crown_mark('blask' if glow else 'posag3', -1.75, -1.62, 3.05, 0.5, 0.1, 0.2)
+        # ice hanging from the arm and the hem
+        for a, b, c, h in ((1.75, -0.95, 2.75, 0.9), (1.95, -0.6, 2.7, 0.6), (-2.3, -1.0, 2.9, 0.7), (0.5, -1.05, 0.75, 0.5), (-0.4, -1.05, 0.75, 0.4)):
+            hull('lod', [(a + 0.12 * math.cos(t), b + 0.12 * math.sin(t), c) for t in (0, 2.1, 4.2)] + [(a, b, c - h)])
 
 
 def iced(x, y, yaw, seed, weapon='axe', s=1.15, tall=10.0):
@@ -1105,9 +1165,9 @@ def approach():
             x, y_ = s * (30 + i * 10), -203 + i * 4.0
             burst(x, y_, 0, 100 + i + (s > 0) * 5, 5, 9 + 3.0 * i, 1.7 + 0.3 * i, 0.6, False)
             drift(x - s * 4, y_ - 3, 7, 4.5, 2.2, 110 + i + (s > 0) * 5)
-        # a stone knight on either side of the road, one of them fallen to its knees long ago
+        # a stone knight on either side of the road, spear and axe
         plinth(s * 21.5, -212.0, 0, 6.4, 3.4, 120 + s)
-        knight(s * 21.5, -212.0, 3.4, s * -0.35, 1.9, 7, 'posag', 'posag2', 'spear' if s > 0 else None, 0 if s > 0 else 1)
+        knight(s * 21.5, -212.0, 3.4, s * -0.35, 1.9, 7, 'posag', 'posag2', 'spear' if s > 0 else 'axe', 0)
         scyl(s * 21.5, -212.0, 2.6, (3.4, 15))
 
 
@@ -1883,8 +1943,11 @@ SHOTS = [
     ((30, 40, 9), (-90, 50, 14), 18, 'PERSP'),                # i the hall's west side
     ((250, 260, 170), (0, 40, 40), 30, 'PERSP'),              # j from behind
     ((-72, 24, 9), (-110, 110, 16), 18, 'PERSP'),             # k the west aisle
+    ((9, -243, 7), (21.5, -212, 10.5), 38, 'PERSP'),          # l the stone knight by the gate, close
+    ((-6, -246, 7), (-21.5, -212, 10.5), 38, 'PERSP'),        # m the other one
+    ((0, 64, 9), (0, 100, 24), 17, 'PERSP'),                  # n the colossi beside the stair
 ]
-KEYS = '123456789abcdefghijk'
+KEYS = '123456789abcdefghijklmn'
 
 
 def material(name):
