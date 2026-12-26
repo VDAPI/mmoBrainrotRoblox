@@ -5958,9 +5958,63 @@ WOLF.gaits = {
 }
 WOLF.ground = WOLF_FEET
 
+---------------------------------------------------------------- the pet cat (postac.pet_kot, 2026-12-26)
+
+-- A house cat on the wolf's planted feet: the back arched over the loins, the shoulders carried low between the blades
+-- (`stoop`), long soft steps that roll the spine, a run that bends and stretches it; the head steady, the tail up. Its
+-- fidgets are the big cats' (a look round, a lick at the paw, the long stretch).
+local HOUSECAT: Style = table.clone(CANINE)
+HOUSECAT.gaits = {
+	walk = planted(CANINE.gaits.walk, 0.1, 0.14, 0.05, 1, {
+		bob = 0.008,
+		pawFront = deg(-14),
+		pawHind = deg(-10),
+		stoop = deg(4),
+		flex = 0,
+		roll = deg(2.5),
+		spineYaw = deg(7),
+		neck = deg(6),
+		headLevel = 0.9,
+		tail = deg(2),
+		tailSway = deg(7),
+	}),
+	trot = planted(CANINE.gaits.trot, 0.14, 0.18, 0.05, 0.9, {
+		bob = 0.018,
+		pawFront = deg(-20),
+		pawHind = deg(-10),
+		stoop = deg(4),
+		spineYaw = deg(4),
+		neck = deg(8),
+		headLevel = 0.9,
+		tail = deg(4),
+		tailSway = deg(5),
+	}),
+	gallop = planted(CANINE.gaits.gallop, 0.24, 0.3, 0.07, 1, {
+		bob = 0.05,
+		pawFront = deg(-30),
+		pawHind = deg(-15),
+		stoop = deg(2),
+		pitch = deg(3),
+		flex = deg(4),
+		neck = deg(12),
+		headLevel = 0.8,
+		tail = deg(-22),
+		tailSway = deg(4),
+	}),
+}
+HOUSECAT.ground = merge(WOLF_FEET, { by = -0.02, bz = -0.05, sflex = deg(4), npitch = deg(-5) })
+HOUSECAT.idle = { tail = 0 }
+HOUSECAT.fidgets = { "listen", "stretch", "listen" }
+HOUSECAT.actions = {
+	listen = FelidStyle.actions.listen,
+	lick = FelidStyle.actions.lick,
+	stretch = FelidStyle.actions.stretch,
+}
+
 local STYLES: { [string]: Style } = {
 	canine = CANINE,
 	wolf = WOLF,
+	housecat = HOUSECAT, -- (`cat` is the rigid monsters' style)
 	bear = BEAR,
 	boar = BOAR,
 	mammoth = MAMMOTH,

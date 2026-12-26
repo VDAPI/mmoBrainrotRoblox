@@ -427,6 +427,27 @@ T.describe("Pets: what the motions do", function()
 		end
 	end)
 
+	-- postac.pet_kot 2026-12-26: the code of the witch's cat came before its import
+	T.it("the first cat, while it is still imported, keeps its own motion; the witch's cat has the new one", function()
+		local k = assert(PetRigs.get("pet_cat")).scale
+		for _, scale in { 1, k } do
+			local new = assert(PetMotion.new(QuadRigFk.load("pet_cat", scale).bones, "pet_cat", 5, scale))
+			local old = assert(PetMotion.new(QuadRigFk.load("pet_cat_first", scale).bones, "pet_cat", 5, scale))
+			T.expect(new.rig).toBe(PetRigs.get("pet_cat"))
+			T.expect(new.rig.style).toBe("housecat")
+			T.expect(old.rig.style).toBe("canine")
+		end
+		local dump = QuadRigFk.load("pet_cat_first", k)
+		local m = assert(PetMotion.new(dump.bones, "pet_cat", 9, k))
+		run(m, 8, 0, true, function(posed) -- it sits down: no joint of the tail in the ground
+			for i = 2, 5 do
+				local at = assert(PetMotion.jointAt(m, posed, "Tail" .. i))
+				T.expect(at[2] > 0).toBe(true)
+			end
+		end)
+		T.expect(m.sit).toBe(1)
+	end)
+
 	T.it("the owls and the dragon beat their wings up and down", function()
 		for model, wing in
 			{ pet_owl = "Wing2R", pet_nightowl = "Wing2R", pet_dragon = "WingA2R", pet_drake = "WingA2R" }
