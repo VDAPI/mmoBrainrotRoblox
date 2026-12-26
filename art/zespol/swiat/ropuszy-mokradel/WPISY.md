@@ -1,3 +1,38 @@
+# swiat.ropuszy-mokradel v03 (2026-12-26, wpięte: `world_toad_mire_01`, obóz `toad_mire`)
+
+Powód: krytyk dał v02 84 punkty. Buduje `build_v03.py`; układ, koła i skala jak w v02.
+
+- **31 041 trójkątów**, 93 siatki w grze, największa 1364. Obrys x −63.5…79.3, y −75.8…60.8.
+- **Kończyny ropuch**: obie ropuchy przy wejściu mają zgięte przednie łapy z czterema tępymi palcami (`hand`), złożone tylne nogi i długie stopy z błoną (`webfoot`); wielka ropucha kładzie rozłożone palce na wodzie. Wszystko trzyma się gruntu (`gz`).
+- **Miejsce Elity**: martwa wierzba (68.7, −65.7) od pustej strony: sieć przerzucona przez konar i przybita kołkami, dwie klatki i tyczki przy pniu (`dead_willow`).
+- **Skóra**: brodawki (`wart`) na brwiach, grzbiecie i policzkach, mokry, jaśniejszy ton `skora_m`.
+- **Trawa przy wejściu**: bliższe tony, brzeg błota wyznaczają same ścianki murawy (`mud_line`).
+- **Poprawione**: korona nasunięta na środkowy liść tronu; ości, ważka i pancerze chrząszczy leżą na gruncie; kładka kończy się na belce i słupkach w błotnym progu paszczy (`DRY`), bez pasa wody; brzuchy ropuch schodzą w ziemię; kropki siedzą na kapeluszach; kwiaty mają łodygi; lilie leżą na liściach i wodzie, nie nad nimi.
+- Przestawione: latarnia kładki (31.8, 7.7), muchomory (29.4, −58.2) i (−35, −44.6).
+- Koła w studach świata, przed / po: plac 25,1 / 25,1, Elita 22,0 / 22,0, wejście 34 / 34, plac do Elity 25 / 25.
+- Obrazy: `v03_1` wejście, `v03_2` plac, `v03_3` miejsce Elity, `v03_4` z góry.
+
+---
+
+# swiat.ropuszy-mokradel v02 (2026-12-26, wpięte: `world_toad_mire_01`, obóz `toad_mire`)
+
+Powód: v01 było za jasne i zabawkowe. Buduje `build_v02.py` (v01: `build.py`); rzeźby to pola odległości pocięte na ścianki (`sculpt`).
+
+- **29 913 trójkątów** (v01: 29 852), 88 siatek w grze, największa 1446. Obrys x −63.5…76.1, y −73.9…60.8 (doszło miejsce Elity).
+- **Znak miejsca**: wielka kamienna ropucha wrośnięta w pień; jej paszcza to wejście do sali. Bursztynowe oczy, korzenie na czole.
+- **Sala**: tron z błota i liści grzybieni pod koroną z trzcin, skrzek po bokach, świecące grzyby.
+- **Wejście**: dwie na wpół zapadłe kamienne ropuchy zamiast wielkich muchomorów; grzyby brązowe i rdzawe, podarte, trzy czerwone.
+- **Woda** mętna, trzy głębokości, rzęsa, ciemne brzegi. **Błoto** jest w siatce murawy i strzępi się na brzegach (`mud`).
+- **Ślady ropuch**: odciski łap, skrzek ze słabym blaskiem, resztki ważki i chrząszczy, ości, muszle.
+- **Miejsce Elity** (50, −50): rozdeptane błoto z kałużami i wałem; dookoła daszek ze skór, sieć na stojaku, klatki, więcierz, kłoda z ościeniami.
+  Od południa stoją wnyki i klatki generatora (`PoacherTraps`), więc model zostawia tam wolne.
+- Kolizja: `toad_collision` (`TOAD_GEAR`, `TOAD_STONES`, `toad_gape`). `clears` i `keep` w `Data/WorldModels` obejmują sprzęt wnykarzy.
+- Naprawione z v01: boki wejścia do pnia były odwrócone (w Roblox niewidoczne od środka).
+- Koła w studach świata, przed / po: plac 25,1 / 25,1, Elita 20,0 / 22,0, wejście 28 / 34, plac do Elity 24 / 25.
+- Obrazy: `v02_1` wejście, `v02_2` plac, `v02_3` miejsce Elity, `v02_4` z góry, `v02_5` sala, `v02_podglad_gry.jpg` arkusz z `podglad_gracza.py`.
+
+---
+
 # Wpisy do plików wspólnych: swiat.ropuszy-mokradel v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Dom ropuch na Żabim Oczku

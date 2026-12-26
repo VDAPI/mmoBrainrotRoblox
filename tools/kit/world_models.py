@@ -4737,13 +4737,21 @@ TOAD_MATS = {'belka': 'WoodPlanks', 'deska': 'WoodPlanks', 'deska2': 'WoodPlanks
              'lisc_w': 'SmoothPlastic', 'lisc_w2': 'SmoothPlastic', 'lisc_z': 'SmoothPlastic', 'platek_b': 'SmoothPlastic',
              'platek_r': 'SmoothPlastic', 'skrzek': 'Glass', 'slom': 'Wood', 'srodek': 'SmoothPlastic', 'swiecik': 'Neon',
              'swiecik2': 'Neon', 'swietlik': 'Neon', 'trzon': 'SmoothPlastic', 'wierzba': 'Wood', 'wierzba2': 'Wood',
-             'wit': 'Grass', 'wit2': 'Grass', 'wit3': 'Grass', 'wygon': 'Grass', 'dno': 'Ground'}
-# ropuszy-mokradel/build.py PADS and BRIDGE
+             'wit': 'Grass', 'wit2': 'Grass', 'wit3': 'Grass', 'wygon': 'Ground', 'dno': 'Ground', 'skraj': 'Grass',
+             'bloto': 'Mud', 'bloto2': 'Mud', 'bloto3': 'Mud', 'bloto_c': 'Mud', 'woda3': 'Glass', 'kaluza': 'Glass',
+             'rzesa': 'Grass', 'rzesa2': 'Grass', 'ikra': 'Neon', 'skora': 'Slate', 'skora2': 'Slate', 'skora_c': 'Slate',
+             'gardlo': 'Slate', 'paszcza': 'Slate', 'bursztyn': 'SmoothPlastic', 'zrenica': 'SmoothPlastic', 'belka2': 'Wood',
+             'sucha': 'Grass', 'kapelusz_r': 'SmoothPlastic', 'kapelusz_r2': 'SmoothPlastic', 'osc': 'SmoothPlastic',
+             'muszla': 'SmoothPlastic', 'muszla2': 'SmoothPlastic', 'skrzydlo': 'SmoothPlastic', 'chityna': 'SmoothPlastic',
+             'chityna2': 'SmoothPlastic', 'wiklina': 'Wood', 'wiklina2': 'Wood', 'skora_z': 'Fabric', 'skora_z2': 'Fabric',
+             'skora_z3': 'Fabric', 'sloj': 'Glass', 'skala_c': 'Slate', 'mech': 'Grass', 'mech2': 'Grass',
+             'skora_m': 'SmoothPlastic', 'gardlo_c': 'Slate', 'suche': 'Wood', 'suche2': 'Wood', 'suche_c': 'Wood'}
+# ropuszy-mokradel/build_v03.py PADS and BRIDGE
 TOAD_PADS = [(-3.5, -3.6, 4.6), (4.2, 3.6, 4.2), (-6.2, 6.6, 5.6), (-17.0, 1.5, 5.0), (-28.5, 6.5, 6.0),
              (-36.0, -8.5, 4.6), (-38.0, 17.0, 5.0), (-26.0, 24.0, 4.4), (-41.0, -23.5, 4.8), (14.2, -0.6, 3.8),
              (31.0, -7.0, 5.2), (36.5, -27.0, 4.6), (37.0, 23.5, 5.4), (46.5, -17.0, 4.0), (27.0, 17.8, 4.0)]
-TOAD_BRIDGE = [(14.2, -19.0), (22.5, -14.0), (32.5, -18.5), (41.0, -10.5), (37.5, 1.0), (28.5, 4.5), (20.5, 6.6),
-               (10.2, 13.2)]
+TOAD_BRIDGE = [(14.2, -19.0), (22.5, -14.0), (32.5, -18.5), (41.0, -10.5), (37.5, 1.0), (28.5, 4.5), (20.5, 5.6),
+               (13.0, 7.6), (7.5, 13.0)]
 
 
 def catmull_points(pts, step):
@@ -4761,14 +4769,31 @@ def catmull_points(pts, step):
     return out + [pts[-1]]
 
 
+# build_v03.py snarers(): plan middle, half sizes, top, turn: the lean-to's back, the net rack, the cages, the log, the barrel,
+# the dead willow's trunk (it leans over the lean-to), its cages, the net's fan
+TOAD_GEAR = [(73.8, -51.3, 5.0, 1.8, 4.0, 87), (68.7, -38.8, 5.0, 0.9, 5.5, 121), (59.5, -31.8, 3.6, 1.9, 4.6, -30),
+             (52.8, -30.2, 1.6, 1.6, 2.0, None), (46.0, -29.4, 3.4, 0.8, 1.6, 11), (50.9, -28.6, 1.0, 1.0, 2.0, None),
+             (68.9, -65.5, 2.0, 2.0, 7.0, 50), (72.0, -61.2, 3.2, 1.6, 2.6, 17), (62.7, -69.2, 4.2, 0.7, 3.0, 51)]
+# the stone toads at the way in: middle, radius, top
+TOAD_STONES = [(-20.4, -50.0, 5.4, 6.0), (20.3, -52.8, 4.4, 4.6)]
+
+
+def toad_gape(x, y, lo, hi):
+    """The great toad's gape and the hall's doorway behind it (build_v03.py toad_arch)."""
+    return lo < 5.0 and abs(x - 2.0) < 10.6 and y > 5.0
+
+
 def toad_collision(objs, spec):
-    """The hollow stump as it stands (its hall and doorway open), its roots, the ramp along the right-hand root's back and
+    """The stone toad's head with its gape open into the hall and its forelegs, the hollow stump as it stands (its hall and doorway open), its roots, the ramp along the right-hand root's back and
     the seven brackets as steps, the pads and the boardwalk as floors, the willows', the toadstools' and the rocks'
     trunks, the punt, the king's seat."""
     grass = ray_trees(objs, ['mokradel_murawa'])
     root = [(31.4, 31.4, 0.3), (28.5, 30.9, 2.9), (25.0, 30.4, 4.8), (20.0, 30.4, 7.2), (16.6, 29.6, 9.0)]
     out = solid_boxes(objs, {'names': ['mokradel_pien'], 'step': 2.0, 'tol': 2.0, 'zmin': 1.6, 'foot': 4.0,
                              'ground': grass})
+    head = solid_boxes(objs, {'names': ['mokradel_glowa'], 'step': 2.0, 'tol': 1.6, 'zmin': 1.0, 'foot': 1.6, 'fuse': 4.0,
+                              'ground': grass, 'keep_out': toad_gape})
+    out += [dict(b, z=(-3.2, b['z'][1])) if b['z'][0] < 1.0 else b for b in head]  # (its forelegs down to the pond's bed)
     out += solid_boxes(objs, {'names': ['mokradel_korzenie'], 'step': 2.0, 'tol': 1.5, 'zmin': 1.0, 'foot': 4.0,
                               'ground': grass, 'paths': ((root, 1.3),)})
     out += walk_path(root, 1.4)
@@ -4786,24 +4811,31 @@ def toad_collision(objs, spec):
     out += [cyl((x, y), r, (-2.5, h)) for x, y, r, h in ((-51.0, 9.0, 2.7, 12.0), (50.5, 8.5, 2.6, 12.0),
                                                          (-47.5, -36.0, 2.2, 9.0), (31.0, 47.0, 2.6, 12.0))]
     out += [cyl((x, y), r, (-1.0, h)) for x, y, r, h in (
-        (-14.0, -50.5, 1.7, 14.0), (14.2, -49.0, 1.5, 11.0), (19.5, -53.0, 1.0, 5.0), (-20.5, -53.5, 1.0, 5.0),
-        (-13.0, 53.0, 1.0, 8.0), (55.0, -31.0, 1.2, 5.5), (-57.0, -12.0, 1.0, 5.5), (47.5, 30.5, 1.3, 7.0))]
+        (29.4, -58.2, 0.9, 6.0), (-35.0, -44.6, 1.0, 7.0), (-13.0, 53.0, 1.0, 8.0), (-57.0, -12.0, 1.0, 5.5),
+        (47.5, 30.5, 1.2, 7.0))]
+    out += [cyl((x, y), r, (-1.0, h)) for x, y, r, h in TOAD_STONES]
     out += solid_boxes(objs, {'names': ['mokradel_glazy'], 'step': 3.0, 'tol': 2.5, 'zmin': 1.6, 'ground': grass})
     out.append(seg_box((-30.3, -17.9), (-23.4, -7.8), 1.9, (-2.0, 0.3)))
     out += [box((-1.8, 6.4), (33.2, 37.2), (0.0, 2.8)), box((-1.8, 6.4), (35.6, 38.0), (2.8, 6.0))]
+    # the snarers' gear round the Elite's wallow (TOAD_GEAR)
+    out += [box((x - a, x + a), (y - b, y + b), (-0.8, h), yaw) for x, y, a, b, h, yaw in TOAD_GEAR]
     return out
 
 
 PREPARED['world_toad_mire_01'] = {
-    'art': 'ropuszy-mokradel/v01.glb', 'source': 'swiat.ropuszy-mokradel v01', 'prefix': 'mokradel',
+    'art': 'ropuszy-mokradel/v03.glb', 'source': 'swiat.ropuszy-mokradel v03', 'prefix': 'mokradel',
+    'art_build': 'ropuszy-mokradel/build_v03.py',
     'drop': ['world_toad_mire_01__ref'],
     'mats': dict(R13_MATS, **TOAD_MATS),
     'relief': {'names': ['mokradel_murawa'], 'least': -2.9, 'bed': -2.4, 'down': 0.0},
-    'transparent': {'mokradel_woda': 0.3, 'mokradel_woda2': 0.35, 'mokradel_skrzek': 0.35},
-    'shadowless': ['mokradel_woda', 'mokradel_woda2', 'mokradel_skrzek', 'mokradel_swiecik', 'mokradel_swiecik2',
-                   'mokradel_ogien', 'mokradel_swietlik'],
-    'lights': [lamp(p, 18, 1.2) for p in ((15.9, -22.8, 7.6), (39.4, -15.1, 8.7), (26.6, 8.9, 8.3), (-30.0, -17.4, 5.6))] + [
-        light((2.0, 32.0, 5.5), 16, 1.0, '#8FF0C4', lamp=False)],
+    'transparent': {'mokradel_woda': 0.18, 'mokradel_woda2': 0.25, 'mokradel_woda3': 0.12, 'mokradel_skrzek': 0.35,
+                    'mokradel_kaluza': 0.15, 'mokradel_skrzydlo': 0.3},
+    'shadowless': ['mokradel_woda', 'mokradel_woda2', 'mokradel_woda3', 'mokradel_kaluza', 'mokradel_rzesa',
+                   'mokradel_rzesa2', 'mokradel_bloto_c', 'mokradel_skrzek', 'mokradel_ikra', 'mokradel_swiecik',
+                   'mokradel_swiecik2', 'mokradel_ogien', 'mokradel_swietlik'],
+    'lights': [lamp(p, 18, 1.2) for p in ((15.9, -22.8, 7.6), (39.4, -15.1, 8.7), (31.8, 7.7, 8.3), (-30.0, -17.4, 5.6),
+                                          (70.1, -45.3, 6.9))] + [
+        light((2.0, 30.0, 6.5), 22, 1.6, '#B4E08C', lamp=False)],
     'collide_fn': toad_collision,
 }
 # (end ropuszy-mokradel)
