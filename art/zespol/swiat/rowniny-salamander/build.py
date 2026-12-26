@@ -45,12 +45,12 @@ REF = 'world_salamander_springs_01'
 
 PAL = {
     # travertine: worn lip, wall, lower wall, the shade under the lip; mineral stains
-    'trawertyn': '#BCA684', 'trawertyn2': '#9F8565', 'trawertyn3': '#7F6850', 'cien': '#4E3F35', 'ochra': '#91603A', 'rdza': '#6E422C',
+    'trawertyn': '#BCA684', 'trawertyn2': '#9F8565', 'trawertyn3': '#7F6850', 'cien': '#4E3F35', 'ochra': '#8A6342', 'rdza': '#6B4733',
     'siarka': '#A08E4C', 'siarka2': '#83743A',
     # water: deep heart, shallows, falling water, foam
-    'woda_t': '#25727E', 'woda_g': '#5B9A93', 'woda_s': '#6FA39E', 'piana': '#A9C4BC',
+    'woda_t': '#25727E', 'woda_g': '#5B9A93', 'woda_s': '#8AB4AE', 'piana': '#BDD2CB',
     # basalt (body, second tone, worn edges, shaded sides), obsidian, ash clay
-    'bazalt': '#454249', 'bazalt2': '#55515A', 'bazalt3': '#7A726D', 'bazalt4': '#322F36', 'obsydian': '#15131B', 'obsydian2': '#2A2536',
+    'bazalt': '#454249', 'bazalt2': '#55515A', 'bazalt3': '#7A726D', 'bazalt4': '#38353C', 'obsydian': '#15131B', 'obsydian2': '#2A2536',
     'glina': '#8E7F70', 'glina2': '#7C6D60', 'glina3': '#A09080', 'szczelina': '#352B27', 'popiol': '#827A72',
     # embers and warm light
     'zar': '#FF5A14', 'zar2': '#FF9A3A', 'czern': '#14110F',
@@ -58,7 +58,7 @@ PAL = {
     'bestia': '#4A434C', 'bestia2': '#2F2A33', 'plama': '#C07F2E',
     # bathhouse of the ash kingdom
     'kamien': '#978C82', 'kamien2': '#746A64', 'kamien3': '#B0A596', 'kafel': '#3A807F', 'kafel2': '#22525C',
-    'kafel3': '#B07434', 'kafel4': '#BFB195', 'braz': '#7E5830',
+    'kafel3': '#B07434', 'kafel4': '#A99C82', 'braz': '#7E5830',
     # life
     'jajo': '#D9BA92', 'jajo2': '#C08E66', 'wylinka': '#C9B48C', 'wylinka2': '#A67C50', 'trzcina': '#4A3A2C',
     'trzcina2': '#6E5638', 'kosc': '#D3C8B0', 'kosc2': '#B5A88C',
@@ -227,9 +227,10 @@ CULL = None        # the pool being built: its faces buried inside higher pools 
 
 def buried(p, pts):
     zt = max(q[2] for q in pts)
-    for q in POOLS:
-        if q is not p and q.group != 'gejzer' and q.h > zt + 0.2 and all(q.holds(v[0], v[1], -1.5) for v in pts):
-            return True
+    over = [q for q in POOLS if q is not p and q.group != 'gejzer' and q.h > zt + 0.2]
+    mid = tuple(sum(q[i] for q in pts) / len(pts) for i in range(2))
+    if over and all(any(q.holds(v[0], v[1], -0.9) for q in over) for v in list(pts) + [mid]):
+        return True
     return all(math.hypot(v[0] - KX, v[1] - KY) < cone_r(max(0, v[2])) * 0.86 for v in pts)
 
 
@@ -337,7 +338,7 @@ def columns():
     for c in COLS:
         G, x, y, h, r, m, rz, z0, cap = c
         near = [q for i in (-1, 0, 1) for j in (-1, 0, 1) for q in cell.get((int(x // 8) + i, int(y // 8) + j), ()) if q is not c]
-        chip = h < 9.5 and not cap
+        chip = h < 9.5 and not cap and G != 'klif_tyl'
         low = {rr.randrange(6): rr.uniform(0.5, 1.5)} if not cap else {}
         if low and rr.random() < 0.5:
             k = next(iter(low))
@@ -362,7 +363,7 @@ def columns():
             if foot > min(p[2], q[2]) - 0.05:
                 continue
             tone = tones[rr.randrange(3)]
-            if min(p[2], q[2]) - foot > 5.5:       # a joint across the side: the lower length in another tone
+            if min(p[2], q[2]) - foot > (99 if G == 'klif_tyl' else 9 if G == 'schody' else 4.5):       # a joint across the side: the lower length in another tone
                 z = foot + (min(p[2], q[2]) - foot) * rr.uniform(0.35, 0.7)
                 dz = rr.uniform(-0.5, 0.5)
                 a, b = (p[0], p[1], z - dz), (q[0], q[1], z + dz)
@@ -514,7 +515,7 @@ def pool_mesh(p, base=-0.5, shelf=None):
         ds = [0.3, 0.9] if h < 5 else [d for d, _, _ in WALL if d < h - 0.8]
         L = [lip]
         for k, d in enumerate(ds):
-            L.append([p.pt(a, wall_d(p, a, d), h - d * (1 + rr.uniform(-0.12, 0.12)) - (0.55 * f if k == 1 else 0)) for a, f in zip(A, fl)])
+            L.append([p.pt(a, wall_d(p, a, d), h - d * (1 + rr.uniform(-0.12, 0.12)) - (rr.choice((0.0, 0.2, 0.5, 1.5)) * min(1, f * 1.5) * min(1, h / 8) if k == 1 else 0)) for a, f in zip(A, fl)])
         L.append([p.pt(a, wall_d(p, a, h - base) + 0.1, base) for a in A])
         mats = ['trawertyn', 'cien', 'trawertyn3', 'trawertyn2', 'trawertyn3', 'trawertyn3'] if h >= 5 else ['trawertyn', 'cien', 'trawertyn3']
 
@@ -565,7 +566,7 @@ def spill(p, a, w, ground=0.12, warm=False, dry=False):
         return True
     rr = random.Random(int(p.seed * 31 + a * 100))
     H = p.h - z
-    strands = [(0.0, 0.5 * w)] + ([(rr.choice((-1, 1)) * rr.uniform(0.95, 1.25) * w, 0.2 * w)] if p.r > 6 else [])
+    strands = [(0.0, 0.5 * w)] + ([(rr.choice((-1, 1)) * rr.uniform(0.95, 1.25) * w, 0.2 * w)] if p.r > 6 and p.h > 12 else [])
     o = (math.cos(a), math.sin(a), 0.35)
     for k, (off, half) in enumerate(strands):
         b = a + off / p.r
@@ -601,8 +602,8 @@ def terraces():
             hh = h + (rr.uniform(-0.9, 0.9) * (0.5 if t == 0 else 1.5) if D else 0)
             POOLS.append(Pool(TX + d * math.cos(a), TY + d * math.sin(a), r * rr.uniform(0.9, 1.1), hh,
                               100 * t + k, 'tarasy_dol' if t < 1 else 'tarasy_srodek' if t < 3 else 'tarasy_gora'))
-    for k, (deg, D, h, r) in enumerate(((205, 32.5, 6.2, 3.9), (243, 33.5, 5.8, 3.6), (282, 32.0, 6.4, 4.0), (318, 32.5, 6.0, 3.7), (228, 25.5, 12.8, 3.8),
-                                        (268, 26.0, 13.2, 3.6), (305, 25.5, 12.6, 3.9), (246, 19.0, 20.4, 3.7), (290, 19.0, 20.0, 3.8), (262, 12.5, 28.4, 3.6))):
+    for k, (deg, D, h, r) in enumerate(((205, 32.5, 6.2, 3.9), (282, 32.0, 6.4, 4.0), (318, 32.5, 6.0, 3.7), (228, 25.5, 12.8, 3.8),
+                                        (268, 26.0, 13.2, 3.6), (246, 19.0, 20.4, 3.7), (262, 12.5, 28.4, 3.6))):
         a = math.radians(deg)
         POOLS.append(Pool(TX + D * math.cos(a), TY + D * math.sin(a), r, h, 700 + k, 'tarasy_male'))
     # the low rimstone pools at the foot, a step up from the ground
@@ -701,7 +702,7 @@ def geyser():
     G = 'gejzer'
     cone_mesh(KX, KY, CONE, 18, 21, lean=(4.0, -1.5))
     # shelf pools hanging on the flanks, spilling one into another
-    shelves = [(185, 9.5, 4.6), (228, 5.6, 5.6), (262, 2.6, 6.2), (300, 3.8, 6.0), (150, 4.0, 5.0)]
+    shelves = [(185, 9.5, 4.6), (228, 5.6, 5.6), (262, 2.6, 6.2), (300, 3.8, 6.0)]
     mine = []
     for k, (deg, z, r) in enumerate(shelves):
         a = math.radians(deg)
@@ -772,11 +773,14 @@ def salamander_field(body, legs, hc, hm, hs, gape):
                 d = RZ.smin(d, RZ.cone(P, h[:3], t, h[3] * 0.62, h[3] * 0.42), 0.15 * k)
                 d = np.minimum(d, RZ.ball(P, t, h[3] * 0.55))
         Q = (P - np.array(hc)) @ hm / hs
-        h = RZ.ball(Q, (0, 0, 0.06), (1.0, 1.1, 0.6))
-        h = RZ.smin(h, RZ.ball(Q, (0, 0.95, 0.0), (0.76, 0.8, 0.4)), 0.25)
+        h = RZ.ball(Q, (0, 0, 0.06), (1.0, 1.1, 0.52))
+        h = RZ.smin(h, RZ.ball(Q, (0, 1.05, 0.0), (0.72, 0.9, 0.36)), 0.22)
         for sx in (-1, 1):
             h = RZ.smin(h, RZ.ball(Q, (sx * 0.72, -0.5, 0.0), (0.42, 0.62, 0.42)), 0.12)
-            h = RZ.smin(h, RZ.ball(Q, (sx * 0.62, 0.42, 0.44), 0.3), 0.08)
+            h = RZ.smin(h, RZ.ball(Q, (sx * 0.6, 0.36, 0.46), (0.34, 0.42, 0.24)), 0.08)
+        if gape < 0.1:       # a shut mouth: only its line round the snout
+            line = np.maximum(np.abs(Q[..., 2] + 0.08 - 0.06 * Q[..., 1]) - 0.055, 0.1 - Q[..., 1])
+            return RZ.smin(d, RZ.smax(h, -np.maximum(line, -h - 0.13), 0.03) * hs, 0.5 * hs)
         h = RZ.smax(h, -(Q[..., 2] + 0.16 + 0.05 * np.abs(Q[..., 0])), 0.06)
         # the jaw, hinged at the back of the skull
         c, sn = math.cos(gape), math.sin(gape)
@@ -812,13 +816,9 @@ def salamander(body, legs, hc, fwd, hs, gape, step, tris, spots, mats, up=(0, 0,
         return np.array(hc) + hm @ (np.array(q, float) * hs)
     M = Matrix([[*hm[i], 0] for i in range(3)] + [[0, 0, 0, 1]]).to_euler()
     for sx in (-1, 1):
-        blob('zar2', at((sx * 0.8, 0.54, 0.47)), (0.13 * hs, 0.17 * hs, 0.11 * hs), 3, 9, M)
-        # a heavy lid over the eye
-        hull(mats[1], [at((sx * u, v, w)) for u, v, w in ((0.5, 0.2, 0.68), (0.98, 0.16, 0.5), (0.52, 0.82, 0.62), (0.96, 0.8, 0.5), (0.55, 0.3, 0.8), (0.86, 0.25, 0.68), (0.58, 0.72, 0.72))])
+        blob('zar2', at((sx * 0.79, 0.52, 0.4)), (0.12 * hs, 0.17 * hs, 0.1 * hs), 3, 9, M)
     if gape > 0.12:
-        z = -0.17 - 1.25 * math.sin(gape)
-        hull('zar', [at(q) for q in ((-0.5, 0.0, -0.18), (0.5, 0.0, -0.18), (-0.4, 0.95, -0.2), (0.4, 0.95, -0.2), (-0.45, 0.1, -0.36), (0.45, 0.1, -0.36),
-                                     (-0.35, 0.8, z * 0.75), (0.35, 0.8, z * 0.75))])
+        hull('zar', [at(q) for q in ((-0.55, 0.05, -0.1), (0.55, 0.05, -0.1), (-0.5, 0.05, -0.42), (0.5, 0.05, -0.42), (-0.3, 1.0, -0.14), (0.3, 1.0, -0.14), (-0.3, 0.9, -0.42), (0.3, 0.9, -0.42))])
     return sh
 
 
@@ -865,7 +865,7 @@ def beast():
     hm = head_frame(fwd)
     for q, r in (((-0.35, -0.35, 0.62), 0.3), ((0.4, -0.2, 0.62), 0.26), ((0.0, 0.75, 0.45), 0.24), ((-0.95, -0.4, 0.1), 0.28), ((0.95, -0.5, 0.1), 0.28)):
         spots.append((np.array(hc) + hm @ (np.array(q) * 4.6), r * 4.6))
-    salamander(body, legs, hc, fwd, 4.6, 0.34, 0.62, 2300, spots, ('bestia', 'bestia2', 'plama'))
+    salamander(body, legs, hc, fwd, 4.6, 0.34, 0.62, 1950, spots, ('bestia', 'bestia2', 'plama'))
     BEAST[:] = [tuple(float(u) for u in q) for q in body] + [(*hc, 4.0)]
     LIGHTS.append(((hc[0] + 3.5, hc[1] - 5.5, hc[2] - 3.0), 260, (1.0, 0.5, 0.2)))
 
@@ -909,10 +909,10 @@ def cliffs():
         if rr.random() < 0.12:
             cyl('popiol', (x, y, h - 0.05), r * 0.85, 0.35, 6, r * 0.5)
     G = 'klif_tyl'
-    s = 5.0
+    s = 5.7
     row = 0
     y = 47.0
-    while y < 67:
+    while y < 64:
         x = -64.0 + (s / 2 if row % 2 else 0)
         while x < 62:
             d, sh = near_stair(x, y)
@@ -927,7 +927,7 @@ def cliffs():
             if any(p.holds(x, y, -1) and p.h > top - 1 for p in POOLS):
                 ok = False
             if ok and (x < 44 or y < 58):
-                put(x, y, max(2.0, top * rr.uniform(0.78, 1.12)))
+                put(x, y, max(2.0, top * rr.uniform(0.74, 1.14)), 3.35)
             x += s
         y += s * 0.87
         row += 1
@@ -975,7 +975,7 @@ CREEK = [(28.6, -11.6), (32.0, -9.4), (36.6, -9.2), (39.6, -10.8), (40.0, -13.6)
 
 
 def on_clay(x, y):
-    return math.hypot(x, y + 30) < 17.5 or (abs(x) < 6.8 and -68 < y < -40) or (12 < x < 17.5 and abs(y + 28) < 6)
+    return math.hypot(x, y + 30) < 17.5 or (abs(x) < 6.8 and -66 < y < -40) or (12 < x < 17.5 and abs(y + 28) < 6)
 
 
 def line_dist(W, x, y):
@@ -998,10 +998,10 @@ def slab_stone(c, m, edge, z, worn, z0=0.02):
     face(m, [(*p, z) for p in top])
 
 
-def creek(W, half, seed):
+def creek(W, half, seed, fine=2):
     """A hot stream: a pale crust built up along both banks, a rusty shore, the water with a deep vein."""
     rr = random.Random(seed)
-    P = [Vector(q[:2]) for q in spline([(*q, 0) for q in W], 2)]
+    P = [Vector(q[:2]) for q in spline([(*q, 0) for q in W], fine)]
     rows = []
     for i, p in enumerate(P):
         d = P[min(len(P) - 1, i + 1)] - P[max(0, i - 1)]
@@ -1098,7 +1098,7 @@ def plaza():
     # the hot stream across the plaza to the lava crack, the warm creek to the bathhouse
     G = 'woda'
     creek(STREAM, 0.95, 4)
-    creek(CREEK, 1.0, 5)
+    creek(CREEK, 1.0, 5, 1)
 
 
 # ---------------------------------------------------------------- basking slabs, burrows, eggs, skins
@@ -1162,18 +1162,18 @@ def basking():
         d = math.hypot(x - ex, y - ey)
         if d > 10.5 and rr.random() < 0.22:
             continue
-        hot = math.hypot(x - ROCK[0], y - ROCK[1]) < 19
         c = shrink(c, 0.18 if d < 10.5 else rr.uniform(0.4, 1.1))
         if d < 12:
-            face('zar' if hot else 'szczelina', [(u, v, 0.06) for u, v in shrink(c, -0.16)])
+            face('szczelina', [(u, v, 0.06) for u, v in shrink(c, -0.16)])
         slab_stone(c, ('bazalt', 'bazalt2', 'bazalt')[rr.randrange(3)], 'bazalt4' if rr.random() < 0.6 else 'bazalt3', rr.uniform(0.18, 0.26) if d < 10.5 else rr.uniform(0.13, 0.2), 0.36)
-    for P, w in (([(-44.5, -19.5), (-46.6, -23.0), (-45.8, -26.4), (-47.8, -29.6)], 0.32), ([(-20.8, -11.2), (-19.2, -15.6), (-20.6, -19.8), (-18.4, -24.4), (-17.6, -28.6)], 0.42),
+    for P, w in (([(-31.0, -15.4), (-32.6, -17.6), (-31.4, -20.0), (-33.0, -22.6)], 0.34), ([(-38.6, -15.8), (-39.4, -18.4), (-38.0, -20.6)], 0.3), ([(-44.5, -19.5), (-46.6, -23.0), (-45.8, -26.4), (-47.8, -29.6)], 0.32), ([(-20.8, -11.2), (-19.2, -15.6), (-20.6, -19.8), (-18.4, -24.4), (-17.6, -28.6)], 0.42),
                  ([(-24.4, -13.8), (-22.2, -12.6), (-20.8, -10.8), (-21.4, -7.4), (-19.6, -4.6)], 0.5), ([(-46.6, -0.4), (-44.6, 3.0), (-46.0, 6.6)], 0.3),
-                 ([(-50.4, -16.6), (-47.4, -15.8), (-45.4, -13.6)], 0.3), ([(14.6, -58.4), (12.0, -60.4), (12.6, -63.2)], 0.22), ([(-14.6, -61.0), (-17.4, -60.2), (-19.8, -61.6)], 0.24),
+                 ([(-50.4, -16.6), (-47.4, -15.8), (-45.4, -13.6)], 0.3), ([(18.6, -62.6), (16.4, -64.0), (17.0, -66.0)], 0.22), ([(-16.8, -63.0), (-19.6, -62.4), (-22.0, -63.6)], 0.24),
                  ([(52.4, -46.0), (49.8, -44.4), (49.0, -41.8)], 0.26)):
         ember_crack(P, w)
 
 
+CRACKS = (((-8.2, 0.6), (-2.6, -0.6)), ((-2.6, -0.6), (0.6, 0.9)), ((0.6, 0.9), (8.2, 0.2)), ((0.6, 0.9), (1.8, 5.6)), ((-2.6, -0.6), (-3.8, -5.6)))
 TOPS = []           # the slabs' walked tops: (x, y, reach, height)
 ELITE = (-32.0, -32.0)
 
@@ -1190,17 +1190,19 @@ def basking_rock():
         top = 3.0 + 0.16 * Q[..., 1] - 0.05 * Q[..., 0] + 0.012 * Q[..., 0] ** 2 * (Q[..., 1] > -99)
         d = RZ.slab(Q - np.array([0, 0, -1.0]), (7.6, 4.9, 9.0), 1.6)
         d = RZ.smax(d, (Q[..., 2] - top) * 0.95, 0.5)
-        d = RZ.smin(d, RZ.ball(Q, (-6.2, 2.6, 1.0), (3.6, 3.4, 4.6)), 0.8)
-        for (a, b), (u, v) in (((-7.6, -1.0), (0.6, 0.6)), ((0.6, 0.6), (7.8, -1.8)), ((0.6, 0.6), (1.6, 5.4)), ((-2.6, -0.1), (-4.0, -5.4))):
+        for (a, b), (u, v) in CRACKS:
             ab = np.array([u - a, v - b])
             t = np.clip(((Q[..., 0] - a) * ab[0] + (Q[..., 1] - b) * ab[1]) / (ab @ ab), 0, 1)
             w = np.sqrt((Q[..., 0] - a - t * ab[0]) ** 2 + (Q[..., 1] - b - t * ab[1]) ** 2) - 0.02
-            d = RZ.smax(d, np.minimum(0.42 - w, (top - 0.75) - Q[..., 2] + 0.0) * 1.0, 0.12)
+            d = RZ.smax(d, np.minimum(0.55 - w, Q[..., 2] - (top - 1.2)), 0.1)
         return d + 0.12 * RZ.noise(P, 0.5, 3)
+    def groove(m):
+        Q = RZ.rot(m, (x0, y0, 0), 0, 0, 0.12)
+        return np.min([np.linalg.norm(Q[:, :2] - (np.array(a) + np.clip(((Q[:, :2] - np.array(a)) @ (np.array(b) - a)) / ((np.array(b) - a) @ (np.array(b) - a)), 0, 1)[:, None] * (np.array(b) - a)), axis=1) for a, b in CRACKS], 0)
     s = RZ.Shape(fn, (x0 - 11, y0 - 7.5, -0.6), (x0 + 9.5, y0 + 7.5, 7.0), 0.42, 760)
     m, n, _ = s.tone(0.8)
     names = np.where(n[:, 2] > 0.75, 'bazalt2', np.where(n[:, 2] > 0.3, 'bazalt3', np.where(n[:, 0] + n[:, 1] > 0.2, 'bazalt', 'bazalt4')))
-    names[(n[:, 2] > 0.55) & (fn(m + np.array([0, 0, 0.55])) < 0.36)] = 'zar'       # the bottoms of the cracks
+    names[(n[:, 2] > 0.55) & (groove(m) < 0.42)] = 'zar'       # the bottoms of the cracks
     tris_in(list(names), s.v, s.f)
     LIGHTS.append(((x0, y0 - 5, 4.5), 200, (1.0, 0.45, 0.18)))
 
@@ -1286,8 +1288,7 @@ def life():
         clutch(x, y, s, 80 + k, n)
     shed_skin(ROCK[0] + 5.8, ROCK[1] - 2.6, 3.0, 1.45, 2.75, -0.2)
     shed_skin(-24.0, -20.5, 0.1, 0.9, 2.6, -0.28)
-    shed_skin(47.0, -6.0, 0.1, 1.05, 0.2, 0.2)
-    shed_skin(18.5, -43.0, 0.1, 0.8, 1.2, 0.25)
+    shed_skin(20.5, -44.0, 0.1, 0.8, 1.2, 0.25)
     G = 'detale'
     rr = random.Random(15)
     # scorched reeds by the water and the creek
@@ -1332,8 +1333,8 @@ def brazier(x, y, z0, h=3.0, power=170):
     for k in range(3):
         a = 2 * math.pi * k / 3 + 0.5
         c, sn = math.cos(a), math.sin(a)
-        limb('braz', (x + 0.95 * c, y + 0.95 * sn, z0 + 0.3), (x + 0.6 * c, y + 0.6 * sn, z0 + h * 0.55), 0.17, 0.12, 4)
-        limb('braz', (x + 0.6 * c, y + 0.6 * sn, z0 + h * 0.55), (x + 1.3 * c, y + 1.3 * sn, z0 + h + 0.7), 0.12, 0.17, 4)
+        limb('braz', (x + 0.95 * c, y + 0.95 * sn, z0 + 0.3), (x + 0.6 * c, y + 0.6 * sn, z0 + h * 0.55), 0.17, 0.12, 3)
+        limb('braz', (x + 0.6 * c, y + 0.6 * sn, z0 + h * 0.55), (x + 1.3 * c, y + 1.3 * sn, z0 + h + 0.7), 0.12, 0.17, 3)
     cyl('braz', (x, y, z0 + h - 0.55), 0.5, 0.95, 8, 1.35)
     cyl('kamien2', (x, y, z0 + h + 0.4), 1.5, 0.28, 8, 1.42)
     cyl('zar', (x, y, z0 + h + 0.6), 1.15, 0.35, 7, 0.75)
@@ -1468,6 +1469,7 @@ def bathhouse():
 
 # ---------------------------------------------------------------- the way in: two stone salamanders on basalt plinths
 PLINTH = 7.0
+GX = 15.6           # the plinths' distance from the way's middle
 
 
 def statues():
@@ -1477,9 +1479,9 @@ def statues():
     G = 'brama'
     for sx in (-1, 1):
         def q(u, v, z, r):
-            return (sx * (13.0 + u), -55.0 + v, PLINTH + z, r)
-        body = spline([q(9.4, -3.4, 0.0, 0.3), q(9.7, -1.0, 0.5, 0.8), q(7.6, 1.2, 1.1, 1.35), q(4.4, 0.9, 1.7, 1.95), q(1.4, -0.3, 2.0, 2.15), q(-0.8, -2.4, 2.7, 1.75), q(-2.4, -4.6, 3.6, 1.6)], 3)
-        hc = q(-2.8, -5.4, 3.9, 0)[:3]
+            return (sx * (GX + u), -55.0 + v, PLINTH + z, r)
+        body = spline([q(9.4, -3.4, 0.0, 0.3), q(9.7, -1.0, 0.5, 0.8), q(7.6, 1.2, 1.1, 1.35), q(4.4, 0.9, 1.7, 1.95), q(1.4, -0.3, 2.0, 2.15), q(-0.8, -2.2, 2.7, 1.75), q(-2.8, -4.0, 3.4, 1.6)], 3)
+        hc = q(-3.5, -4.9, 3.6, 0)[:3]
 
         def leg(a, b, c, r):
             c = q(*c, 0)[:3]
@@ -1491,9 +1493,9 @@ def statues():
         legs = [leg((0.4, -1.6, 2.2), (-2.1, 0.4, 1.7), (-2.3, 0.2, 0.35), 0.95), leg((0.6, -2.4, 2.2), (3.0, -3.4, 1.7), (2.3, -4.2, -0.75), 0.95),
                 leg((5.2, 0.4, 1.7), (4.0, -2.0, 1.6), (4.4, -2.0, 0.3), 0.95), leg((4.4, 1.2, 1.7), (2.6, 3.0, 1.5), (2.0, 2.4, 0.3), 0.95)]
         spots = [((x, y - 0.35 * r, z + 0.9 * r), 0.45 * r) for x, y, z, r in body[4:-2:2]] + [((x - sx * 0.3 * r, y - 0.9 * r, z + 0.2 * r), 0.4 * r) for x, y, z, r in body[5:-3:2]]
-        spots += [((hc[0] + e * 1.0, hc[1] - g, hc[2] + 1.45), 0.5) for e, g in ((-0.9, -0.6), (0.9, -0.4), (0, 0.9))]
-        fwd = (-0.34 * sx, -0.92, -0.16)
-        salamander(body, legs, hc, fwd, 2.4, 0.1, 0.4, 820, spots, ('kamien', 'kamien2', 'plama'))
+        spots += [((hc[0] + e * 1.0, hc[1] - g, hc[2] + 1.2), 0.75) for e, g in ((-0.9, -0.6), (0.9, -0.4), (0, 0.9))]
+        fwd = (-0.62 * sx, -0.76, -0.24)
+        salamander(body, legs, hc, fwd, 2.5, 0.07, 0.4, 790, spots, ('kamien', 'kamien2', 'plama'))
 
 
 def gate():
@@ -1501,11 +1503,11 @@ def gate():
     G = 'brama'
     rr = random.Random(41)
     for sx in (-1, 1):
-        x, y = sx * 13.0, -55.0
+        x, y = sx * GX, -55.0
         for k, (dx, dy, h, r) in enumerate(((0, 0, 7.0, 3.0), (sx * 5.0, 1.2, 7.0, 2.9), (sx * 3.0, 5.2, 13.5, 2.9), (sx * 8.0, 5.0, 17.5, 3.0), (sx * 9.6, 0.6, 6.0, 2.8),
-                                            (0.2 * sx, -4.9, 5.8, 2.8), (sx * 4.8, -3.9, 4.6, 2.8), (sx * -1.9, 4.8, 5.0, 2.6), (sx * 12.6, 4.4, 9.5, 2.8), (sx * 5.6, 9.6, 8.0, 2.8))):
+                                            (0.2 * sx, -4.9, 5.8, 2.8), (sx * 4.8, -3.9, 4.6, 2.8), (sx * -1.9, 4.8, 5.0, 2.6), (sx * 12.6, 4.4, 9.5, 2.8), (sx * 2.0, 9.6, 8.0, 2.8))):
             hexcol(x + dx, y + dy, h * (1 if sx < 0 else 1.12 if h > 12 else 1), r, 'bazalt' if k % 2 else 'bazalt2', math.pi / 6, cap='bazalt3' if k in (0, 1, 5) else None)
-        brazier(sx * 8.8, -61.5, 0.0, 3.4, 200)
+        brazier(sx * 12.4, -64.4, 0.0, 3.4, 200)
 
 
 # ---------------------------------------------------------------- the hyenas' corner
@@ -1515,7 +1517,6 @@ def hyenas():
     rr = random.Random(51)
     cx, cy = -40.0, -43.0
     with place((cx, cy, 0)):
-        face('glina2', [((9.5 + 1.2 * math.sin(3 * a)) * math.cos(a), (8.5 + math.sin(2 * a + 1)) * math.sin(a), 0.07) for a in [2 * math.pi * i / 18 for i in range(18)]])
         # rock shelter: two flanks and a leaning roof slab over a dark hollow
         with place((-13.0, -3.0, 0), rz=1.25):
             rock('bazalt2', (-5.6, 1.5, 1.8), (3.4, 4.2, 4.4), 1, 12, 0.5)
@@ -1524,7 +1525,7 @@ def hyenas():
             hull('bazalt3', [(-7.4, -1.0, 4.6), (-2.5, -3.6, 4.4), (5.0, -2.8, 5.0), (7.8, 1.6, 6.4), (4.6, 6.4, 7.6), (-6.6, 5.0, 7.0), (-6.4, -1.4, 6.0), (-1.8, -3.9, 5.8), (4.4, -3.2, 6.6), (6.6, 1.8, 8.4), (3.0, 5.4, 9.8), (-4.8, 4.4, 9.0)])
             face('czern', [(-4.6, 1.2, 0.1), (4.8, 1.2, 0.1), (4.6, 1.2, 5.4), (-4.4, 1.2, 5.0)], (0, -1, 0))
         # rib cage of an old giant beast, clean and white
-        with place((3.5, -11.0, 0), rz=0.12):
+        with place((-0.5, -11.5, 0), rz=0.12):
             P = [Vector((-6.5 + i * 1.45, 0.3 * math.sin(i * 0.7), 3.0 - 0.05 * (i - 4) ** 2)) for i in range(10)]
             for i, p in enumerate(P):
                 box('kosc2' if i % 2 else 'kosc', p, (1.05, 0.9, 0.85), (0, 0.06 * (i - 4), 0))
@@ -1536,15 +1537,15 @@ def hyenas():
                         q1 = p + Vector((0.1, sy * w * 0.7, 0.35))
                         q2 = p + Vector((0.3, sy * w, -1.2))
                         q3 = Vector((p.x + 0.5, p.y + sy * w * 0.78, 0.0))
-                        limb('kosc', p, q1, 0.3, 0.28, 4)
-                        limb('kosc', q1, q2, 0.28, 0.24, 4)
-                        limb('kosc2', q2, q3, 0.24, 0.1, 4)
-        skull((-5.6, -11.6, 0.0), 2.3, -1.4, 1, 0.05)
-        for k, (x, y, s, rz) in enumerate(((3.0, -5.0, 1.0, 0.6), (-2.6, -4.0, 0.8, 2.4), (6.0, -1.5, 0.9, 4.2))):
+                        limb('kosc', p, q1, 0.32, 0.3, 3)
+                        limb('kosc', q1, q2, 0.3, 0.26, 3)
+                        limb('kosc2', q2, q3, 0.26, 0.1, 3)
+        skull((-9.6, -12.1, 0.0), 2.3, -1.4, 1, 0.05)
+        for k, (x, y, s, rz) in enumerate(((-7.0, -5.6, 1.0, 0.6), (-10.6, -10.0, 0.8, 2.4), (12.5, -7.0, 0.9, 4.2))):
             skull((x, y, 0), s, rz, k)
-        for k in range(9):
-            a, d = rr.uniform(0, 6.28), rr.uniform(2.0, 7.5)
-            x, y, t = d * math.cos(a), d * math.sin(a) - 1.5, rr.uniform(0, 3.1)
+        for k in range(6):
+            a, d = rr.uniform(0, 6.28), rr.uniform(1.0, 6.5)
+            x, y, t = d * math.cos(a) - 7.0, 0.7 * d * math.sin(a) - 10.0, rr.uniform(0, 3.1)
             L = rr.uniform(1.6, 2.8)
             u = Vector((math.cos(t), math.sin(t), 0))
             p = Vector((x, y, 0.3))
@@ -1807,7 +1808,7 @@ def main():
     for o in objs:
         for poly in o.data.polygons:
             c = o.matrix_world @ poly.center
-            if c.z > 0.3 and (math.hypot(c.x, c.y + 30) < 15 or (abs(c.x) < 5.5 and -70 < c.y < -30)):
+            if c.z > 0.5 and (math.hypot(c.x, c.y + 30) < 15 or (abs(c.x) < 5.5 and -70 < c.y < -30)):
                 bad[o.name] = bad.get(o.name, 0) + 1
     print('PLAZA', bad or 'clear')
     print('LIGHTS', [tuple(round(c, 1) for c in p) for p, _, _ in LIGHTS])
