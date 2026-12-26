@@ -22,54 +22,63 @@ describe("World models: the Crystal Heart", function()
 	end
 	local AT = { x = 306, z = 638 }
 
-	it("lead through the cave under the heart from the plaza to the lake behind", function()
+	it("lead over the plaza and the Elite's round through the cavern under the heart to the lake behind", function()
 		local _, stop = walk({
 			{ 0, -72, 0 },
-			{ 0, -32, 0 },
-			{ 0, -4, 0 },
-			{ 0, 4, 0 },
-			{ 1.5, 14, 0 },
-			{ 0, 24, 0 },
-			{ -1.5, 34, 0 },
-			{ 0, 44, 0 },
-			{ 0, 50, 0 },
-			{ 4, 66, 0 },
+			{ 0, -36, 0.25 },
+			{ 0, -14, 0.25 },
+			{ 0, 9, 0.85 },
+			{ 0, 30, 0.25 },
+			{ 0, 40, 0.25 },
+			{ -1.5, 52, 0.25 },
+			{ -1, 61, 0.25 },
+			{ 0, 69, 0 },
+			{ 0, 78, 0 },
 		})
 		expect(stop).toBeNil()
 	end)
 
-	it(
-		"lead the loop over the plates: the lookout, the back of the cave, the ship's deck and down to the plaza",
-		function()
-			local _, stop = walk({
-				{ 14, -31, 0 },
-				{ 21.5, -26, 0 },
-				{ 42, -13.2, 8 },
-				{ 49, -9, 8 },
-				{ 49.7, -1.5, 8 },
-				{ 47.3, 21.5, 17 },
-				{ 45, 29.5, 17 },
-				{ 42, 27.5, 17 },
-				{ 31, 6.2, 22.7 },
-				{ 25.5, -4.5, 25.5 }, -- the lookout
-				{ 31, 6.2, 22.7 },
-				{ 42, 27.5, 17 },
-				{ 45, 29.5, 17 },
-				{ 41.5, 34, 17 },
-				{ 10, 53.5, 22 },
-				{ -3.5, 53, 22 },
-				{ -33, 42, 14.6 },
-				{ -34.5, 18.9, 9.8 }, -- over the broken stern
-				{ -42.1, 13.6, 10.7 },
-				{ -49.3, 5.6, 11.4 }, -- amidships, by the mast's foot
-				{ -46.1, 1.2, 10.6 }, -- the gap in the rail
-				{ -38, -16.4, 5.4 },
-				{ -30, -34, 0 },
-				{ -14, -33, 0 },
-			})
-			expect(stop).toBeNil()
+	it("lead up the tilted floes: to the ship's deck and to the lookout over both circles, and back down", function()
+		local _, ship = walk({
+			{ -10, -14, 0.25 },
+			{ -23.9, 13.5, 0.3 },
+			{ -33, 7.3, 5.4 },
+			{ -42.5, 0.9, 9.9 }, -- the gap in the rail
+			{ -45, -3, 9.9 }, -- amidships
+			{ -42.5, 0.9, 9.9 },
+			{ -23.9, 13.5, 0.3 },
+		})
+		expect(ship).toBeNil()
+		local _, lookout = walk({
+			{ 14, 9, 0.85 },
+			{ 27, 12, 0.3 },
+			{ 42.5, 10, 7 },
+			{ 47.5, 9.5, 7 },
+			{ 48, 3, 7 },
+			{ 44.5, -8, 12 },
+			{ 40.5, -11.8, 12 }, -- the lookout
+			{ 44.5, -8, 12 },
+			{ 48, 3, 7 },
+			{ 47.5, 9.5, 7 },
+			{ 27, 12, 0.3 },
+		})
+		expect(lookout).toBeNil()
+	end)
+
+	it("give the pack and the Elite each a wide round of level ice, one behind the other from the way in", function()
+		local scale = entry.place.scale or 1
+		for _, spot in { { 0, -36, 25, 0.25 }, { 0, 9, 19, 0.85 } } do
+			for k = 0, 11 do
+				local a = k * math.pi / 6
+				local r = (spot[3] - 1) * scale
+				local _, stop = ModelWalk.walk(geo, {
+					{ spot[1] * scale, spot[2] * scale, spot[4] * scale },
+					{ spot[1] * scale + r * math.cos(a), spot[2] * scale + r * math.sin(a), spot[4] * scale },
+				}, ModelFloor.STEP)
+				expect(`{spot[3]} {k} {stop}`).toBe(`{spot[3]} {k} nil`)
+			end
 		end
-	)
+	end)
 
 	it("hold the story's crystals on open ice before the cave, in the clear sight of their scene", function()
 		local anchor = assert(Areas.anchorById("crystal_garden"), "crystal_garden")

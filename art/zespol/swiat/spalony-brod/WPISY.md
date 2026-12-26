@@ -1,3 +1,26 @@
+# Wpisy do plików wspólnych: swiat.spalony-brod v03 (2026-12-26)
+
+Uwaga testera: nieczytelne, gęsta pomarańczowa mgła, mały model zgubiony w dolinie. Teraz kilka wielkich, ciemnych brył.
+Budowa: `v03.py --ver v03`; obrazy w skali świata i w powietrzu przełęczy: `widok_v03.py` (mgła to przybliżenie, nie Studio).
+
+- **Wieża od Boru** 61 st. sztuki (ok. 77 nad doliną w grze): dwie nogi, ostry łuk nad dawną drogą, spalona galeria, szkielet dachu.
+- **Wielki łuk z belek**: połowa mostu wisi urwana nad rzeką, końce się żarzą; po pokładzie da się dojść do urwiska i zejść
+  skokiem do płytkiej rzeki (bez niewidzialnej bariery z v02).
+- **Bliźniacza wieża** rozłupana przez ogień, z połową łuku i trzema słupami; zwalony kawałek łuku leży na brzegu.
+- **Bród**: zatopiony próg i sześć szerokich półek skalnych (stopnie w grze do 1,5 st., nie trzeba skakać), cztery pylony z lampami.
+- Zniknęły wóz, skrzynie, szlaban, słup milowy, lina i drobny gruz.
+
+## Kit / import
+- `v03.glb`: **7 992 trójkąty** (v02: 9 980), 8 obiektów `brod_<element>`, największa siatka 1 802. Obrys x −12…55,1, y ±56,2,
+  z −3…61,2. Wszystkie bryły zamknięte, bez jednostronnych płacht: nic do `BOTH_SIDES`.
+- Kolizję pisze sama budowa (`COLL` w `v03.py`), czyta ją `burnt_ford_collision`. Poza podłogą brodu (`deck` 1,9) wszystko stoi
+  co najmniej 16 od osi drogi (20,8 w grze), jak w v02.
+- Teren, pady, skala i kotwica bez zmian: suma `pass spalony_brod 1` ta sama.
+- `Data/WorldWays` spalony_brod: `air.from` 0,34 → 0,30, jedna liczba tylko tej przełęczy: szczyt mgły przejścia sięgał miejsca, z którego
+  widać most (gęstość 0,49 na 125 st. przed brodem, teraz 0,39).
+
+---
+
 # Wpisy do plików wspólnych: swiat.spalony-brod v02 (2026-12-24)
 
 Zaprojektowany na **prawdziwy teren gry** (`teren_gry.json`, zrzut `world_audit`): rzeka to koryto y −10…3 z wodą na

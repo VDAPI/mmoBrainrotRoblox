@@ -906,3 +906,12 @@ Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world
   world_whisper_circle_01.glb   brama, głóg między kamieniami, zapadnięty krąg, Kamienny Ryś; 30 240 trójkątów, 35 siatek
 Potem KONIECZNIE tools/studio/sort_imports.luau w nowej wersji (włącza rysowanie z obu stron: dachy chaty, płaszcz stracha, pióra) i zapis miejsca.
 Kolizje, światła i teren Kruczego Pola w kodzie są już z nowych modeli, więc kod i pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, Kryształy Jeziora v02, Leże Bazyliszka v02, Spalony Bród v03: trzy podmiany)
+
+Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world (bez dzielenia i skalowania, jeden wspólny początek):
+  world_crystal_heart_01.glb   kryształowe serce trzymane przez lodowe olbrzymy, jaskinia pod nim, uniesiona łódź z latarnią; 21 749 trójkątów, 44 siatki
+  world_basilisk_lair_01.glb   kamienny łeb węża z leżem w paszczy, skamieniali wojownicy i wywerna, wylinka, gniazdo; 30 136 trójkątów, 46 siatek
+  world_burnt_ford_01.glb      spalona wieża z bramą, pół łuku mostu nad rzeką, bród z szerokich płyt; 7 992 trójkąty
+Potem KONIECZNIE tools/studio/sort_imports.luau w nowej wersji (deski łodzi rysowane z obu stron) i zapis miejsca.
+Kolizje, światła i teren w kodzie są już z nowych modeli, więc kod i pliki wchodzą razem.

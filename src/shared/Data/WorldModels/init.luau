@@ -433,6 +433,7 @@ local PLACEMENTS: { Placement } = {
 	{
 		id = "burnt_ford",
 		-- 2026-12-25 (a frame of the game: small in its valley): with Data/Terrain/Passes' hollow and river
+		-- 2026-12-26 (v03): two towers and the burnt arch over the river, 80 studs high; the ford a floor of broad rock shelves
 		scale = 1.3,
 		model = "world_burnt_ford_01",
 		map = "ashen",
@@ -446,7 +447,7 @@ local PLACEMENTS: { Placement } = {
 		},
 		persistent = false,
 		walk = 16,
-		deck = 1.9, -- the ford's flat stones, walked on
+		deck = 1.9, -- the ford's sill and shelves, walked on
 		replaces = { folder = "Pass_spalony_brod", names = { "BurntPost", "BurntBeam" } },
 	},
 	{
@@ -2362,13 +2363,9 @@ table.insert(PLACEMENTS, {
 GEO.world_basilisk_lair_01 = require("@self/Models/world_basilisk_lair_01") :: any
 table.insert(PLACEMENTS, {
 	id = "basilisk_lair",
-	-- 2026-12-23 (owner: no room in the places): enlarged; the pack lies in the way in, the Elite in the basin before the jaw
+	-- 2026-12-23 (owner: no room in the places): enlarged; model v02 (2026-12-26): the pack's own yard inside the walls,
+	-- the Elite on its stage of basalt before the jaw
 	scale = 1.4,
-	-- two hollows in the rock of the way in's shoulders a jump does not lead out of at this size (world_audit TRAP)
-	fill = {
-		{ kind = "box", x = { -33, -30 }, y = { -48, -45 }, z = { 0, 5 } },
-		{ kind = "box", x = { 27, 30 }, y = { -48, -45 }, z = { 3, 9 } },
-	},
 	model = "world_basilisk_lair_01",
 	map = "ashen",
 	role = "camp",
@@ -2377,7 +2374,7 @@ table.insert(PLACEMENTS, {
 	-- on its flat (Data/Terrain/ashen, the open world only: over the old pit and a cold crack)
 	ground = { samples = { { 0, -45 }, { -40, -20 }, { 40, -20 }, { -30, 30 }, { 30, 35 } }, sink = 0 },
 	pads = {},
-	clear = 78,
+	clear = 80,
 	persistent = false,
 	replacesBuilds = { "basiliskDen", "Detail_StoneBeast_1", "Detail_StoneBeast_2", "Detail_StoneBeast_3" },
 	sites = { "basiliskDen", "basiliskJaw" },
@@ -2385,10 +2382,10 @@ table.insert(PLACEMENTS, {
 		-- 2026-12-25: a second seat of the Crags' one large ground (the Ash Road's before, whose ground moved east)
 		area = "ashen_crags",
 		kind = "basilisk",
-		plaza = { { 0, -48, 14.9 } },
-		elite = { x = 0, y = -16, r = 17, variant = "elite" },
-		gate = { 0, -62 },
-		door = { 0, -70 },
+		plaza = { { 0, -37, 21 } },
+		elite = { x = 0, y = 7.5, r = 17.4, variant = "elite" },
+		gate = { 0, -64 },
+		door = { 0, -78 },
 	},
 })
 -- (end leze-bazyliszka)
@@ -2510,8 +2507,8 @@ table.insert(PLACEMENTS, {
 GEO.world_crystal_heart_01 = require("@self/Models/world_crystal_heart_01") :: any
 table.insert(PLACEMENTS, {
 	id = "crystal_heart",
-	-- 2026-12-23 (owner: no room in the places): the open ice before the cave large enough for the elementals and, on its
-	-- other side, an Elite
+	-- 2026-12-23 (owner: no room in the places): enlarged; v02 of the art (2026-12-26) is one bowl: the pack's plaza at the
+	-- way in, behind it the Elite's raised round under the heart
 	scale = 1.28,
 	model = "world_crystal_heart_01",
 	map = "frostpeak",
@@ -2520,7 +2517,11 @@ table.insert(PLACEMENTS, {
 	rot = 0, -- the way in (Blender -Y) north to the shore's ramp and the patrol road
 	ground = { y = 22.1 }, -- 0.1 over the lake's ice (Data/Terrain/frostpeak ICE_Y)
 	-- (the shore cut back round the ice blocks of its south-east corner)
-	pads = { { x = -55, y = 48, rIn = 8, rOut = 14, h = 0, material = "Snow" } },
+	-- (v02: and round its ridge there, and before the ridge's floes east of the way in)
+	pads = {
+		{ x = -55, y = 44, rIn = 20, rOut = 28, h = -0.1, material = "Snow" },
+		{ x = -40, y = -60, rIn = 17, rOut = 28, h = -0.1, material = "Snow" },
+	},
 	clear = 90,
 	persistent = false,
 	replacesBuilds = { "crystals" }, -- (the three small ones by the shore find no room in the circle any more)
@@ -2528,10 +2529,10 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "frostpeak_lake",
 		kind = "iceElemental",
-		plaza = { { 11.6, -36.7, 18.8 } },
+		plaza = { { 0, -36, 25 } },
 		gate = { 0, -60 },
 		door = { 0, -67 },
-		elite = { x = -22, y = -40, r = 14.4, variant = "elite" },
+		elite = { x = 0, y = 9, r = 19, variant = "elite" },
 	},
 })
 -- (end krysztaly-jeziora)
