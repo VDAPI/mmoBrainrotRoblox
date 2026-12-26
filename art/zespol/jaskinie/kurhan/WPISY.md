@@ -112,3 +112,13 @@ Zostaje `OreVeins` i życie jaskini (`Kit.life`). Mapa traci ok. 1000 klocków.
 - **`cull()` w `build.py`** (z `leze`): bez ścian, których nie widać; ok. 5 tys. unikalnych trójkątów mniej. Dla modeli wiszących (`AIR`) nie ma granicy ziemi −1,5: z nią znikała górna część sznurów. Pominięte `head`, `king_04`.
 - Pełne pudełka kolizji nowych modeli w `BOXES` (`cave_models.py`). `CaveShapes`, `light.json`, `Ambience`, `BOTH_SIDES` bez zmian.
 - **Paczkę `cave_pack_barrow_01.glb` trzeba zaimportować od nowa.** Liczby: 433 siatki, bez `fine` 335 (limit), 59,3 tys. unikalnych trójkątów, zasięg świateł ≤ 40.
+
+## Brama wyjścia (R10, sala 1; 2026-12-26)
+- **Nowy `exitgate`** w osi portalu wyjścia (−284,85; 0; obrót 90): dolmen, dawne wejście do kurhanu. Dwie pary głazów, jedna płyta na wierzchu, darń wchodząca w skałę, korzenie przylegające do kamieni.
+  Znak kultu (korona i oko) jest na lewym głazie, nie na płycie: nad portalem wisi napis z nazwą mapy (`LabelHeight`), a oko nad otworem dawałoby twarz. 3 siatki (`stone`, `turf`, `sign`), 770 trójkątów.
+- Światło otworu 22,5 × 18,8 st. Portal w grze (`common_portal_02`): 16 × 18 × 20,9 st., od −293,1 do −272,2 w osi x; pole przejścia 5,9 × 11,8 przy x −277,2. Pojawienie się gracza: (−241,75; 0).
+- Kolizja: cztery pudełka w `BOXES` (`cave_models.py`), otwór 22,7 wolny.
+- Warsztat przesunięty: `sign_slab` z `trestle` na (−267, −28; obrót 42) w miejsce trójki głazów `menhirs` (zdjęta, 3 siatki), `sledge` na (−272,5; 25; obrót 12), `menhirs_02` na (−249,5; 28,5).
+  Lampa warsztatu przesunięta o 6 st. w stronę bramy; liczba, kolory i zasięgi lamp bez zmian.
+- `trestle`: garnki i nogi o jeden bok mniej (budżet trójkątów).
+- Liczby: 433 siatki, bez `fine` 335 (limit), 59 982 unikalnych trójkątów, 29 lamp. **Paczkę `cave_pack_barrow_01.glb` trzeba zaimportować od nowa.** `CaveShapes`, `light.json`, `Ambience`, `BOTH_SIDES` bez zmian.

@@ -59,13 +59,14 @@ FLAME = lambda z, b=1.8, r=36, y=0: [((0, y, z), VIOLET, r, b)]
 
 # 1 the entry: an avenue of standing stones to the first gate, a robber's lantern, the cult's cages -----------------------
 gate(1, 1, 45, [1.02, 1, 1.05])
-for x, z, g, t, s in ((-262, -28, 'menhirs', 6, .95), (-232, -28, 'menhirs_02', -8, 1), (-266, 28.5, 'menhirs_02', 5, 1.08), (-228, 28, 'menhirs', -5, .92)):
+for x, z, g, t, s in ((-232, -28, 'menhirs_02', -8, 1), (-249.5, 28.5, 'menhirs_02', 5, 1.08), (-228, 28, 'menhirs', -5, .92)):
     put(g, x, z, (0 if z < 0 else 180) + t, s)
 put('wall', -250, -32, 0, [1.5, 1, .98]); put('wall', -250, 32, 180, [1.5, 1, .98])
 put('brazier', -213, 21, -110, 1.1, FLAME(8, 1.7)); put('cages', -216, -25, -30, 1)
-# R09, the wall by the way out (the portal stands before its middle, 21 wide): left of it the next slab on its sledge, right of it the slab being painted
-put('sign_slab', -290.6, -23.4, 86, 1, [((-3, -11, 12), VIOLET, 34, 1.5)]); put('trestle', -290.6, -23.4, 86)
-put('sledge', -281, 23.5, 47, 1, [((-5, .5, 10), WARM, 36, 1.5)])
+# R10: the exit portal stands in the barrow's old dolmen; the slab being painted takes the place of a standing stone at its right, the next one lies at its left
+put('exitgate', -284.85, 0, 90, y=0)
+put('sign_slab', -267, -28, 42, 1, [((-9, -10, 12), VIOLET, 34, 1.5)]); put('trestle', -267, -28, 42)
+put('sledge', -272.5, 25, 12, 1, [((-5, .5, 10), WARM, 36, 1.5)])
 put('drape', -204, 26, -90, [1, 1, 1]); put('drape', -204, -26, -90, [1, 1, 1])
 
 # 2 the rite circle: ribs of the corbelled vault, the hanging bowl, standing stones, the scribes' corner ---------------------

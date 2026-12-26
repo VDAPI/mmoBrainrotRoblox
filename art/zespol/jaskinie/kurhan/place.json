@@ -14,16 +14,6 @@
 ]
 },
 {
-"glb": "art/zespol/jaskinie/kurhan/cave_barrow_menhirs_01.glb",
-"p": [
--262,
-0,
--28
-],
-"rot": 6,
-"s": 0.95
-},
-{
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_menhirs_02.glb",
 "p": [
 -232,
@@ -36,7 +26,7 @@
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_menhirs_02.glb",
 "p": [
--266,
+-249.5,
 0,
 28.5
 ],
@@ -115,19 +105,29 @@
 "lod": "fine"
 },
 {
+"glb": "art/zespol/jaskinie/kurhan/cave_barrow_exitgate_01.glb",
+"p": [
+-284.85,
+0,
+0
+],
+"rot": 90,
+"s": 1
+},
+{
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_sign_slab_01.glb",
 "p": [
--290.6,
+-267,
 0,
--23.4
+-28
 ],
-"rot": 86,
+"rot": 42,
 "s": 1,
 "lights": [
 {
 "p": [
--3,
--11,
+-9,
+-10,
 12
 ],
 "c": "#A45CFF",
@@ -139,22 +139,22 @@
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_trestle_01.glb",
 "p": [
--290.6,
+-267,
 0,
--23.4
+-28
 ],
-"rot": 86,
+"rot": 42,
 "s": 1,
 "lod": "fine"
 },
 {
 "glb": "art/zespol/jaskinie/kurhan/cave_barrow_sledge_01.glb",
 "p": [
--281,
+-272.5,
 0,
-23.5
+25
 ],
-"rot": 47,
+"rot": 12,
 "s": 1,
 "lod": "fine",
 "lights": [
