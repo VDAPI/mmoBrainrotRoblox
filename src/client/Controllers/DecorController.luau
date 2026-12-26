@@ -1380,7 +1380,7 @@ local function buildChunk(map: Maps.MapDef, cx: number, cz: number): { BasePart 
 				part.CFrame = root * CFrame.new(0, T[of].lift, 0)
 				part.Parent = folder
 				table.insert(parts, part)
-				local under = if patch.stem
+				local under: { string } = if patch.stem
 					then { "stem", "flowerLeaf" }
 					elseif of == "cattailHead" then { "cattailStalk" }
 					else {}
