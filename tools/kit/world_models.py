@@ -2659,14 +2659,14 @@ R09 = {
     },
     # Spalone Pustkowia, Martwa Oaza (the wasteland hyenas' seat): the dried pond's basin (2.4 under the ground: the terrain's
     # hole), the colossus of the Water Mother with her dry jar over it (NW), the pack's dens, the fallen twin's head and hand
-    # (N, the Elite's place), the caravan rest (SE), the gate stelae (S). Its dunes are the placement's pads.
+    # with the pack's trodden floor (N, the Elite's place), the caravan rest (SE), the gate stelae (S). Its dunes are the placement's pads.
     'world_dead_oasis_01': {
         'art': 'martwa-oaza/v02.glb', 'source': 'swiat.martwa-oaza v02', 'prefix': 'oaza',
         'art_build': 'martwa-oaza/build_v02.py',
         'drop': ['world_dead_oasis_01__ref'],
         'mats': {'kamien': 'Slate', 'kamien2': 'Slate', 'pias': 'Sandstone', 'pias2': 'Sandstone', 'pias_j': 'Sandstone', 'pias_c': 'Sandstone',
                  'rysa': 'Slate', 'wapien': 'Limestone', 'wapien2': 'Limestone', 'wapien_c': 'Limestone', 'kopiec2': 'Ground', 'kopiec': 'Ground',
-                 'lisc_s3': 'Grass', 'futro': 'Fabric', 'mrok': 'SmoothPlastic', 'oko': 'Neon'},
+                 'udep0': 'Ground', 'udep': 'Ground', 'udep2': 'Ground', 'lisc_s3': 'Grass', 'futro': 'Fabric', 'mrok': 'SmoothPlastic', 'oko': 'Neon'},
         'transparent': {'oaza_woda': 0.2},
         'shadowless': ['oaza_zar', 'oaza_szczelina', 'oaza_woda', 'oaza_oko', 'oaza_mrok'],
         'lights': [fire((-40.0, 3.0, 3.4), 10, 0.8, '#FF6A26'), fire((40, -24, 1.5), 10, 0.8, '#FF6A26')],

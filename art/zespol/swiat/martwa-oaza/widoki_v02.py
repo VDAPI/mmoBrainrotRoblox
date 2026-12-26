@@ -1,6 +1,6 @@
 """Pictures of v02 in the world's scale on the game's ground (the red figure: a player, 5 studs):
 
-    lune run tools/world_audit.luau ashen only=dead_oasis dump=<folder>
+    lune run tools/world_audit.luau ashen only=dead_oasis dump=<folder> margin=70   (the last pond whole)
     /tmp/bpyenv/bin/python widoki_v02.py <folder> <out folder> [names...] [--w 1280] [--samples 20]
 """
 import json
