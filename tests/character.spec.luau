@@ -6,6 +6,8 @@ local CharacterLook = require("../src/shared/Logic/CharacterLook")
 local ClassLooks = require("../src/shared/Data/ClassLooks")
 local Classes = require("../src/shared/Data/Classes")
 local Config = require("../src/shared/Config")
+local Cosmetics = require("../src/shared/Data/Cosmetics")
+local RetiredOutfits = require("../src/shared/Logic/RetiredOutfits")
 local T = require("./Test")
 local TableUtil = require("../src/shared/Util/TableUtil")
 local TooltipModel = require("../src/shared/Logic/TooltipModel")
@@ -141,7 +143,7 @@ T.describe("AccountSchema", function()
 	end)
 
 	T.it("S121: vip and outfits come from the template without a migration, nothing saved is overwritten", function()
-		T.expect(AccountSchema.CURRENT).toBe(14) -- S132: 9 = class outfits; S134g: 10 = item effects; S134k: 11 = contracts; S137: 12 = skill points; 13 = binding; 14 = graphics level by device
+		T.expect(AccountSchema.CURRENT).toBe(15) -- S132: 9 = class outfits; S134g: 10 = item effects; S134k: 11 = contracts; S137: 12 = skill points; 13 = binding; 14 = graphics level by device; 15 = the old outfits gone
 		local template = AccountSchema.accountTemplate()
 		T.expect(template.vip).toEqual({ shardDay = 0, respawnDay = 0, respawnN = 0, recallAt = 0, months = {} })
 		T.expect(template.outfits).toEqual({})
@@ -167,7 +169,7 @@ T.describe("AccountSchema", function()
 	T.it(
 		"S133: social lists, whisper and alert settings, the mail counter and the hint flag come from reconcile",
 		function()
-			T.expect(AccountSchema.CURRENT).toBe(14) -- S133: no migration; S134g: 10 = item effects; S134k: 11 = contracts; S137: 12 = skill points; 13 = binding; 14 = graphics level by device
+			T.expect(AccountSchema.CURRENT).toBe(15) -- S133: no migration; S134g: 10 = item effects; S134k: 11 = contracts; S137: 12 = skill points; 13 = binding; 14 = graphics level by device; 15 = the old outfits gone
 			local friend = { name = "Borys", class = "Hunter", since = 100 }
 			local old: any = {
 				schema = AccountSchema.CURRENT,
@@ -307,7 +309,7 @@ T.describe("AccountSchema", function()
 	end)
 
 	T.it("S101b: dialogue answers and the comments switch come from the templates, without a migration", function()
-		T.expect(AccountSchema.CURRENT).toBe(14) -- S102: 8 = story progress (mainLast), S132: 9 = class outfits; S134g: 10 = item effects; S134k: 11 = contracts; S137: 12 = skill points; 13 = binding; 14 = graphics level by device
+		T.expect(AccountSchema.CURRENT).toBe(15) -- S102: 8 = story progress (mainLast), S132: 9 = class outfits; S134g: 10 = item effects; S134k: 11 = contracts; S137: 12 = skill points; 13 = binding; 14 = graphics level by device; 15 = the old outfits gone
 		T.expect(AccountSchema.characterTemplate().quests.said).toEqual({})
 		-- S102: cutscenes start empty, the story anchor has no default
 		T.expect(AccountSchema.characterTemplate().quests.scenes).toEqual({})
@@ -366,7 +368,7 @@ T.describe("AccountSchema", function()
 		local older: any = AccountSchema.accountTemplate()
 		older.schema = 6
 		older.login = nil
-		T.expect(AccountSchema.migrate(older)).toEqual({ 7, 8, 9, 10, 11, 12, 13, 14 }) -- S134g: 10 = item effects; S134k: 11 = contracts; S137: 12 = skill points
+		T.expect(AccountSchema.migrate(older)).toEqual({ 7, 8, 9, 10, 11, 12, 13, 14, 15 }) -- S134g: 10 = item effects; S134k: 11 = contracts; S137: 12 = skill points
 		T.expect(older.login).toEqual({ day = 0, last = 0, cycle = 0 })
 	end)
 
@@ -431,7 +433,7 @@ end
 T.describe("Migration 6 (S56)", function()
 	T.it("level 1 Warrior", function()
 		local data, c = oldSave("Warrior", 1, { skills = { mightyStrike = 1 }, skillPoints = 0 })
-		T.expect(AccountSchema.migrate(data)).toEqual({ 6, 7, 8, 9, 10, 11, 12, 13, 14 }) -- S99: 7 = hunting contracts, S102: 8 = story progress, S132: 9, S134g: 10, S134k: 11, S137: 12
+		T.expect(AccountSchema.migrate(data)).toEqual({ 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 }) -- S99: 7 = hunting contracts, S102: 8 = story progress, S132: 9, S134g: 10, S134k: 11, S137: 12
 		T.expect(data.schema).toBe(AccountSchema.CURRENT)
 		T.expect(c.skills).toBeNil()
 		T.expect(c.skillPoints).toBeNil()
@@ -563,13 +565,13 @@ T.describe("Class looks: creation and migration 9 (S132)", function()
 
 	T.it("moves a known outfit to every class, drops an unknown one, keeps the rest", function()
 		local data = account({
-			owned = { outfit_ranger = true },
-			equipped = { outfit = "outfit_ranger", aura = "aura_gold", dye = "dye_crimson" },
+			owned = { outfit_lc_wanderer_indigo = true },
+			equipped = { outfit = "outfit_lc_wanderer_indigo", aura = "aura_gold", dye = "dye_crimson" },
 		})
-		T.expect(AccountSchema.migrate(data)).toEqual({ 9, 10, 11, 12, 13, 14 }) -- S134g: 10 = item effects; S134k: 11 = contracts; S137: 12 = skill points
+		T.expect(AccountSchema.migrate(data)).toEqual({ 9, 10, 11, 12, 13, 14, 15 }) -- S134g: 10 = item effects; S134k: 11 = contracts; S137: 12 = skill points
 		local want = {}
 		for _, classId in Classes.order do
-			want[classId] = "outfit_ranger"
+			want[classId] = "outfit_lc_wanderer_indigo"
 		end
 		T.expect(data.cosmetics.classOutfits).toEqual(want)
 		T.expect(data.cosmetics.equipped).toEqual({ aura = "aura_gold", dye = "dye_crimson" })
@@ -590,13 +592,70 @@ T.describe("Class looks: creation and migration 9 (S132)", function()
 		T.expect(unknown.cosmetics.equipped.outfit).toBeNil()
 	end)
 
+	T.it("migration 15: the old block-body outfits leave a save, everything else stays", function()
+		local ids = RetiredOutfits.list
+		T.expect(#ids).toBe(64)
+		local owned: { [string]: boolean } = {
+			outfit_b_szlachcic = true,
+			outfit_warrior_ashen = true, -- a reward: its id stays with the new look
+			outfit_from_a_newer_server = true,
+			aura_gold = true,
+		}
+		local kept = TableUtil.deepCopy(owned)
+		for _, id in ids do
+			-- gone from the game, the ids that stay are none of them
+			T.expect({ id, Cosmetics.get(id) }).toEqual({ id, nil })
+			T.expect({ id, string.find(id, "baza_") }).toEqual({ id, nil })
+			owned[id] = true
+		end
+		local data: any = AccountSchema.accountTemplate()
+		data.schema = 14
+		data.cosmetics.owned = owned
+		data.cosmetics.equipped = { outfit = "outfit_ranger", aura = "aura_gold" }
+		data.cosmetics.classOutfits = {
+			Warrior = "outfit_warrior_crimson",
+			Mage = "outfit_b_szlachcic",
+			Hunter = "outfit_from_a_newer_server",
+		}
+		data.cosmetics.classOutfitsF = { Cleric = "outfit_lc_rose_pink", Warrior = "outfit_warrior_ashen" }
+		data.outfits = {
+			{ equipped = { outfit = "outfit_lc_dread_black", dye = "dye_crimson" }, class = "Warrior" },
+			{ equipped = { outfit = "outfit_b_szlachcic" }, pet = "pet_fox" },
+			"broken",
+			{ equipped = "broken" },
+		}
+		T.expect(AccountSchema.migrate(data)).toEqual({ 15 })
+		T.expect(data.cosmetics.owned).toEqual(kept)
+		T.expect(data.cosmetics.equipped).toEqual({ aura = "aura_gold" })
+		T.expect(data.cosmetics.classOutfits)
+			.toEqual({ Mage = "outfit_b_szlachcic", Hunter = "outfit_from_a_newer_server" })
+		T.expect(data.cosmetics.classOutfitsF).toEqual({ Warrior = "outfit_warrior_ashen" })
+		T.expect(data.outfits).toEqual({
+			{ equipped = { dye = "dye_crimson" }, class = "Warrior" },
+			{ equipped = { outfit = "outfit_b_szlachcic" }, pet = "pet_fox" },
+			"broken",
+			{ equipped = "broken" },
+		})
+		-- undressed, the class wears its own look, a man and a woman
+		T.expect(CharacterLook.outfitOf(data, "Warrior", "m")).toBeNil()
+		T.expect(CharacterLook.outfitOf(data, "Cleric", "f")).toBeNil()
+		-- idempotent
+		local copy = TableUtil.deepCopy(data)
+		RetiredOutfits.strip(data)
+		T.expect(data).toEqual(copy)
+		-- a save from before S132 with an old outfit in the one slot
+		local old = account({ owned = { outfit_shadow = true }, equipped = { outfit = "outfit_shadow" } })
+		AccountSchema.migrate(old)
+		T.expect({ old.cosmetics.owned, old.cosmetics.equipped, old.cosmetics.classOutfits }).toEqual({ {}, {}, {} })
+	end)
+
 	T.it("broken cosmetics become the template, saved looks stay", function()
 		local empty = { owned = {}, equipped = {}, classOutfits = {}, classOutfitsF = {}, mountSkins = {} }
 		local broken = account("broken")
-		broken.outfits = { { equipped = { outfit = "outfit_ranger" } } }
+		broken.outfits = { { equipped = { outfit = "outfit_lc_wanderer_indigo" } } }
 		AccountSchema.migrate(broken)
 		T.expect(broken.cosmetics).toEqual(empty)
-		T.expect(broken.outfits).toEqual({ { equipped = { outfit = "outfit_ranger" } } })
+		T.expect(broken.outfits).toEqual({ { equipped = { outfit = "outfit_lc_wanderer_indigo" } } })
 		local noEquipped = account({ owned = {} })
 		AccountSchema.migrate(noEquipped)
 		T.expect(noEquipped.cosmetics).toEqual(empty)

@@ -842,7 +842,7 @@ T.describe("S125 weekly Diligence Points and the guilds' week", function()
 		T.expect(template.weekPts).toEqual(WeekPoints.new())
 		local character = AccountSchema.characterTemplate()
 		T.expect(character.timedTitles).toEqual({})
-		T.expect(AccountSchema.CURRENT).toBe(14) -- S132: 9 = class outfits; S134g: 10 = item effects; S134k: 11 = contracts; S137: 12 = skill points
+		T.expect(AccountSchema.CURRENT).toBe(15) -- S132: 9 = class outfits; S134g: 10 = item effects; S134k: 11 = contracts; S137: 12 = skill points
 		local data: any = {
 			schema = AccountSchema.CURRENT,
 			characters = { ["1"] = { id = "x", name = "Old", class = "Mage", level = 40 } },

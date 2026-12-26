@@ -18989,3 +18989,14 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `art/zespol/jaskinie/kurhan` (`exitgate`): portal wyjścia w sali 1 stoi w dolmenie zamiast sam pod ścianą; warsztat malarzy znaków przesunięty obok. Krytyk wpuścił. Do importu: `CO-WGRAC-jaskinie-R10.txt` (1 paczka).
 ## Tarcza i łuk od przodu (2026-12-26)
 - `Data/CharacterLife.SHIELD`, `Data/WeaponLooks.REST_POSES.bow`, `AnimationController` (druga ręka nie puszcza tarczy przy `/weaponpreview`). Sprawdzone na bryłach, bez Studio.
+
+## Stroje z nagród na ciele B (K03, 2026-12-26)
+- `Data/RewardOutfits` (14), `Data/OutfitsB.cutOf` (wspólny ze strojami startowymi: zdjęte części znikają też z `rigid` i `swing`, bez nakrycia widać całe włosy; pole `ornament`), `OutfitsK.of` (krój bez świateł źródła),
+  `OutfitDyes.own`, `Util/BodyB` (`ready`, `ornamentKit`), `AvatarBuild.placeOutfitB` (ozdoba z miar męskiego ciała, bez farby), generatory `roblox_b.py`, `roblox_k.py`. Test `rewardoutfits.spec`.
+- Fryzury: 12 strojów ma zamiany w `HeadB.OUTFIT_STYLES` z pomiaru (ozdoby v3) `tools/postac/nagrody_wlosy.py` (włosy przecinające ozdobę); nikt ich nie widział w grze.
+- `tools/studio/sort_imports.luau` (ozdoba `kb_nag_*`: TintMask), `import_dyes.luau` (`dye_nag_*` z `kb_nag_*` i ze stroju źródłowego). Paczka poza repo: `garderoba/do_importu/K03-stroje-nagrody`, `CO-WGRAC-K03.txt`. Bez Studio.
+
+## Stare stroje usunięte (K03, 2026-12-26)
+- `Data/Cosmetics` (64 stroje, pole `retiring`), teksty pl i en, wiersze `Data/UiArt` i `art/ui/ui_art.json` (arkusze PNG bez zmian), pula 28 `Data/LoginReward`, `UiArt.STAND_IN`, filtr w `Logic/Chests`.
+- Zestawy tylko tych strojów: `kit_warrior_berserk`, `kit_cleric_oracle`, `kit_hunter_ranger`, `kit_lc_dread`, `kit_lc_monk` (`ClassKits`, `ClassKitPieces`, `LayeredOutfits`, `LayeredKitSway`, `tools/kits`, `tools/layered`), części `fur_berserk` i dwie grupy `fold_*` w `kit_parts`, rysowane `halo`, `horns`, `frost_crystals`.
+- Zapis: `AccountSchema` 15, `Logic/RetiredOutfits`; test w `character.spec` (posiadane, noszone przez mężczyznę i kobietę, zapisane wyglądy, zapis sprzed S132). Pozostałe zestawy `kit_*` zostają: noszą je NPC, twórca i stroje, na których modele czekamy.

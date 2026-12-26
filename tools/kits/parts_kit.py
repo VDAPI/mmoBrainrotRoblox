@@ -509,14 +509,6 @@ def wolf():
     thong("fur_wolf", y=1.06, half=0.3, z=-0.9)
 
 
-def berserk():
-    """The berserker's bear fur over kit_warrior_berserk: bigger and shaggier, its chest short of the leather harness
-    (its top at 1.19), its own arm pads (wb_furpad) kept."""
-    pelt("fur_berserk", seed=23, open_front=24.0, lengths=(0.34, 0.72, 1.15), count=30, ruff=0.3, shaggy=1.4,
-         bulk=0.1, width=0.17, depth=0.13, clump=0.42, light=0.1)
-    thong("fur_berserk", y=1.25, half=0.3, z=-0.92, toggle_role="dark")
-
-
 def mail():
     """The fur collar of kit_warrior_mail (it was a flat, even band, Studio review 2026-12-09): a short ring of fur round
     the neck over the mail's shoulders, short over the chest (the tabard's top at 1.21), down to the spaulders' inner
@@ -558,7 +550,7 @@ def tube_along(path, radius, ring=8):
 # crease fills, and in the walk it shows where the legs part. Its hem band, piping and underskirt line up with the
 # legs'. Measured on the kits' GLBs (Studio session, kits_boxes 2026-12-09): (Roblox y, tube half size, tube centre x).
 
-CLERIC_SKIRT = {  # kit_cleric and its variants (oracle, warden), pilgrim, templar, npc_dress, npc_monk
+CLERIC_SKIRT = {  # kit_cleric and its variant (warden), pilgrim, templar, npc_dress, npc_monk
     "body": [(-0.61, 0.700, 0.500), (-0.70, 0.705, 0.505), (-0.85, 0.715, 0.515), (-1.00, 0.730, 0.520),
              (-1.15, 0.740, 0.520), (-1.30, 0.750, 0.530), (-1.45, 0.765, 0.535), (-1.60, 0.775, 0.545),
              (-1.75, 0.790, 0.550), (-1.90, 0.805, 0.555), (-2.05, 0.825, 0.505), (-2.20, 0.845, 0.515),
@@ -1261,8 +1253,6 @@ def tatters_warlock(gid="tatters_warlock"):
 GROUPS = {
     # the hunter's wolf pelt: a mantle over the shoulders and down the back, open at the throat
     "fur_wolf": wolf,
-    # the berserker's bear fur
-    "fur_berserk": berserk,
     # the chainmail warrior's fur collar
     "fur_mail": mail,
     # robe cores: the middle of a skirt the kits model round each leg (the cleric's, without its piping, the mage's)

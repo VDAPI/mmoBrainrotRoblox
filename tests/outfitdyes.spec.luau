@@ -25,10 +25,9 @@ end
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
 describe("dyes on body B outfits", function()
-	it("finds the body B look of the worn outfit, none for a kit outfit", function()
+	it("finds the body B look of the worn outfit", function()
 		expect(CharacterLook.bodyBOf("outfit_b_astrolog", "Mage")).toBe("astrolog")
 		expect(CharacterLook.bodyBOf("outfit_b_szlachcic", "Hunter")).toBe("szlachcic")
-		expect(CharacterLook.bodyBOf("outfit_lc_plate_azure", "Warrior")).toBeNil()
 	end)
 
 	it("falls back to the class's own outfit when nothing is worn or it is another class's", function()
@@ -83,7 +82,10 @@ describe("dyes on body B outfits", function()
 			OutfitDye.tint(OutfitDye.colorOf((Cosmetics.get("dye_crimson") :: any).dye))
 		)
 		expect(look("outfit_b_astrolog", nil).bodyBTint).toBeNil()
-		expect(look("outfit_lc_plate_azure", "dye_crimson").bodyBTint).toBeNil()
+		-- a kit look (body B in none of its fields) takes the dye on its colours, never on the body B map
+		local kitOnly: any = table.clone((Cosmetics.get("outfit_b_astrolog") :: any).outfit)
+		kitOnly.bodyB = nil
+		expect(CharacterLook.resolve({ classId = "Mage", spec = kitOnly, dye = "dye_crimson" }).bodyBTint).toBeNil()
 	end)
 
 	it("keeps every two dyes apart on a body B outfit", function()

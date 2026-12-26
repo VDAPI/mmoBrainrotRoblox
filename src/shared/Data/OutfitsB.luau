@@ -34,8 +34,12 @@ export type Outfit = {
 	hood: boolean?, -- a hood among the layers: the hair is not drawn
 	-- the hair under its headwear (head B: Logic/HeadPieces.hairMode); nil = Data/HeadB.OUTFIT_HAIR, else by `hood`
 	hair: ("all" | "low" | "none")?,
+	-- 2026-12-26 (Data/RewardOutfits): the outfit's own rigid piece in a kit of its own (Assets.BodyB.<kit>), wearing its
+	-- own maps; the outfit is worn in its colour map only (Util/BodyB.ready waits for both)
+	ornament: { kit: string, piece: string, part: string }?,
 }
 
+local RewardOutfits = require("./RewardOutfits")
 local StarterOutfits = require("./StarterOutfits")
 
 local OutfitsB = {}
@@ -2348,8 +2352,9 @@ local outfits: { [string]: Outfit } = {
 	},
 }
 
--- The free starting outfits (Data/StarterOutfits): a class outfit without the pieces they leave out.
-local function cutOf(starter: StarterOutfits.Starter): Outfit
+-- The cuts of finished outfits (the free starting outfits of Data/StarterOutfits, the rewards of Data/RewardOutfits): an
+-- outfit without the pieces they leave out. One that leaves out the headwear shows the whole hair.
+local function cutOf(starter: { base: string, off: { string } }): Outfit
 	local out = table.clone(outfits[starter.base])
 	local gone: { [string]: boolean } = {}
 	for _, piece in starter.off do
@@ -2361,11 +2366,26 @@ local function cutOf(starter: StarterOutfits.Starter): Outfit
 			table.insert(out.layers, layer)
 		end
 	end
-	out.pieces = {}
-	for piece, part in outfits[starter.base].pieces do
-		if not gone[string.match(piece, "^(.-)__") or piece] then
-			out.pieces[piece] = part
+	local function kept<T>(pieces: { [string]: T }): { [string]: T }
+		local rest: { [string]: T } = {}
+		for piece, value in pieces do
+			if not gone[string.match(piece, "^(.-)__") or piece] then
+				rest[piece] = value
+			end
 		end
+		return rest
+	end
+	out.pieces, out.rigid = kept(out.pieces), kept(out.rigid)
+	if out.swing then
+		local swing = kept(out.swing)
+		out.swing = if next(swing) then swing else nil
+	end
+	local covered = false
+	for _, part in out.pieces do
+		covered = covered or part == "Head"
+	end
+	if out.hood and not covered then
+		out.hood, out.hair = nil, "all"
 	end
 	return out
 end
@@ -2375,6 +2395,12 @@ for _, classId in StarterOutfits.ROWS do
 			outfits[starter.id] = cutOf(starter)
 		end
 	end
+end
+for _, reward in RewardOutfits.list do
+	local out = cutOf(reward)
+	out.glow, out.glows = nil, nil -- the lit pieces of the shop outfits are among those left out
+	out.ornament = RewardOutfits.ornament(reward.id)
+	outfits[reward.id] = out
 end
 
 OutfitsB.outfits = table.freeze(outfits)

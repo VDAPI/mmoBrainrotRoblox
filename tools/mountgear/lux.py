@@ -355,6 +355,13 @@ def pbr(name, paths, roblox=False):
     nt.links.new(im[2].outputs[0], sep.inputs[0])
     nt.links.new(sep.outputs["Green"], b.inputs["Roughness"])
     nt.links.new(sep.outputs["Blue"], b.inputs["Metallic"])
+    glow = paths[0].replace("_atlas", "_emisja")
+    if glow != paths[0] and os.path.exists(glow):  # colour x mask, as SurfaceAppearance.EmissiveMaskContent does it
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(glow)
+        t.image.colorspace_settings.name = "Non-Color"
+        nt.links.new(im[0].outputs[0], b.inputs["Emission Color"])
+        nt.links.new(t.outputs[0], b.inputs["Emission Strength"])
     m.use_backface_culling = True  # Roblox draws front faces only
     # Cycles ignores the flag: a back face is made clear, so a hole shows in the renders as it would in the game
     geo, tr, mix = (nt.nodes.new(k) for k in ("ShaderNodeNewGeometry", "ShaderNodeBsdfTransparent",
