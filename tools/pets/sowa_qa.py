@@ -1,10 +1,11 @@
-"""Builds the night owl and measures it (postac.pet_nocna_sowa): triangles by part, size, and what the game's motion and
+"""Builds an owl (`--pet nightowl|owl`) and measures it (postac.pet_nocna_sowa, postac.pet_sowa): triangles by part, size, and what the game's motion and
 the perch do to it: feathers and gear sinking into the skin, body feathers standing out through a folded wing.
 
-  python sowa_qa.py --out DIR --frames DIR        (frames: pet_nightowl_<scenario>.json of qa_motion.luau)"""
+  python sowa_qa.py --pet owl --out DIR --frames DIR        (frames: <pet id>_<scenario>.json of qa_motion.luau)"""
 
 import argparse
 import glob
+import importlib
 import json
 import os
 import sys
@@ -44,8 +45,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
     ap.add_argument('--frames', required=True)
+    ap.add_argument('--pet', default='nightowl')
     a = ap.parse_args()
-    spec = sn.SPEC
+    spec = importlib.import_module(f'spec_{a.pet}').SPEC
     res = cr.build(spec, a.out, preview=False)
     pet, arm = res['pet'], res['arm']
     part, gid, t = spec.rest['part'], spec.rest['gid'], spec.rest['t']
@@ -105,7 +107,7 @@ def main():
             pose(arm, fr)
             rs.append(state(False))
         add('lot_' + data['scenario'], rs)
-    perch(arm)
+    perch(arm, spec)
     add('siad', [state(True)])
     json.dump(r, open(os.path.join(a.out, 'pomiary.json'), 'w'), indent=1, ensure_ascii=False)
     print(json.dumps(r, indent=1, ensure_ascii=False))
