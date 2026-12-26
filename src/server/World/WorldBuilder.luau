@@ -296,6 +296,15 @@ local function lateSlice(): number
 	return BUILD.slice[BuildPace.mode(count, next(WorldBuilder.waiting) ~= nil, near)]
 end
 
+-- How many of the background build's maps stand.
+local function builtLate(): number
+	local count = 0
+	for _, id in WorldBuilder.late do
+		count += if WorldBuilder.built[id] then 1 else 0
+	end
+	return count
+end
+
 -- Pacer of a build: waits for the next frame once `slice` seconds of work passed since the last wait (none given: the
 -- background build's, asked again twice a second).
 local ASK = 0.5
@@ -303,6 +312,7 @@ local function pacer(slice: number?): () -> ()
 	local limit = slice or lateSlice()
 	local asked = os.clock()
 	local last = asked
+	local told = asked
 	return function()
 		local run = os.clock() - last
 		if run >= limit then
@@ -315,6 +325,17 @@ local function pacer(slice: number?): () -> ()
 			if not slice and last - asked > ASK then
 				asked = last
 				limit = lateSlice()
+			end
+			-- 2026-12-26: a long step says it is still at work (a quiet log was once taken for a build that hung)
+			if not slice and last - told > BUILD.tell then
+				told = last
+				log:info(
+					"background build at work: %s, %d terrain blocks in %.0f s of terrain work so far, %d maps to come",
+					building,
+					TerrainWriter.totals.blocks,
+					TerrainWriter.totals.seconds,
+					#WorldBuilder.late - builtLate()
+				)
 			end
 		end
 	end
@@ -779,7 +800,7 @@ function WorldBuilder.rebuild(mapId: string): boolean
 		return false
 	end
 	if busy then
-		log:warn("rebuild of %s refused: another build is running", mapId)
+		log:warn("rebuild of %s refused: another build is running (%s)", mapId, building)
 		return false
 	end
 	busy = true

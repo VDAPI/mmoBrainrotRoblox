@@ -382,12 +382,14 @@ local Config = {
 	-- `near` studs of the closed edge of the built world. A run past its slice rests one frame per slice it took, at most
 	-- `maxRest`. `rebuild`: what an admin rebuild writes again round
 	-- its map. `longRun`: a background run without a pause worth a warning.
+	-- `tell`: seconds between the background build's "at work" lines in the log.
 	-- `nodesPerStep`: gathering nodes placed per frame when a map stands.
 	WorldBuild = {
 		slice = { startup = 0.25, empty = 0.025, play = 0.005, wanted = 0.012, rebuild = 0.01 },
 		maxRest = 10,
 		near = 200,
 		longRun = 0.1,
+		tell = 60,
 		nodesPerStep = 4,
 	},
 
