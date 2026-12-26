@@ -20,7 +20,7 @@ from fryzury.hair_warrior import LINE
 from scipy.interpolate import CubicSpline
 from wlosy import HEAD, Kit, V, smooth, unit, vertex_normals
 
-SKINS = [(rz.Sculpt(shape), dopasowanie.fit(face)[0]["brow"]) for face, (shape, _) in twarze.MEN.items()]
+SKINS = [(rz.Sculpt(shape), dopasowanie.fit(face, True)[0]["brow"]) for face, (shape, _) in twarze.MEN.items()]
 UP = V(0, 1.0, 0)
 
 # the flap's outline from the front (x, z), clockwise from the inner side: under the brow, clear of the nose

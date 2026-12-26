@@ -17,13 +17,15 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 import rzezba as rz
+import twarze
 import wlosy as w
-from zarost._skorupa import curve, grids
+from zarost._skorupa import curve
 
 SIZE = 512
 LIFT = 0.004
 DROP = 0.25  # the picture's centre under the head's
 SIDE = 40.0  # degrees: past it the sheet runs on by azimuth
+UP = 0.020  # the mouth over rzezba.MOUTH_Z (twarze.short)
 _cache = {}
 
 # the growth's edges on the unrolled sheet, height by |x|: the cheek (up to the hair before the ear) and the throat
@@ -46,7 +48,7 @@ def sheet(v, az):
 
 
 def build_face(face_id):
-    v, n, uv, quads, _ = grids()[face_id]
+    v, n, uv, quads, _ = rz.head_grid(rz.Sculpt(twarze.FACES[face_id][0]))
     cols = rz.COLS // 2 * 2 + 1
     v, n = v[: cols * rz.ROWS], n[: cols * rz.ROWS]  # without the second points of the neck's seam
     P = v.reshape(cols, -1, 3)
@@ -58,8 +60,8 @@ def build_face(face_id):
     front = np.abs(np.repeat(np.degrees(az), P.shape[1])) < 88
     at = np.stack([uv[:, 0], 1 - uv[:, 1]], -1) * SIZE
     used = []
-    for q in quads:
-        if max(q) >= len(front) or not front[list(q)].all():
+    for q in map(list, quads):
+        if max(q) >= len(front) or not front[q].all():
             continue
         lo, hi = np.clip([at[q].min(0) - 1, at[q].max(0) + 2], 0, SIZE).astype(int)
         if a[lo[1]:hi[1], lo[0]:hi[0]].max(initial=0) > 3:  # something is drawn there
@@ -75,10 +77,10 @@ def growth(x, z):
     d = w.smooth((CHEEK(ax) - z) / (0.034 + 0.066 * w.smooth((ax - 0.12) / 0.15))) * w.smooth((z - THROAT(ax)) / 0.16)
     d = d * w.smooth((0.545 - ax) / 0.055)
     # bare round the lips, and thin between the moustache and the chin at the mouth's corners
-    lips = np.hypot(x / 0.150, (z - rz.MOUTH_Z + 0.002) / 0.056)
+    lips = np.hypot(x / 0.150, (z - rz.MOUTH_Z - UP + 0.002) / 0.058)
     d = d * w.smooth((lips - 0.82) / 0.38)
-    d = d * (1 - 0.30 * np.exp(-((ax - 0.205) / 0.045) ** 2 - ((z + 0.300) / 0.07) ** 2))
-    return d * (1 - 0.35 * w.smooth((0.022 - ax) / 0.022) * w.smooth((z + 0.250) / 0.02))  # the furrow under the nose
+    d = d * (1 - 0.30 * np.exp(-((ax - 0.205) / 0.045) ** 2 - ((z + 0.300 - UP) / 0.07) ** 2))
+    return d * (1 - 0.35 * w.smooth((0.022 - ax) / 0.022) * w.smooth((z + 0.250 - UP) / 0.02))  # the furrow under the nose
 
 
 def lie(x, z):

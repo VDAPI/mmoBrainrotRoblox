@@ -86,7 +86,7 @@ def figure(face, brow, hair=None, beard=None, color=WHITE, skin=WHITE, eyes="#5C
             scena.wear(ob, module.material(color))
             g["wlosy"].append(ob)
             continue
-        for role, ob in wlosy.to_blender(module.build(), name, color).items():
+        for role, ob in wlosy.to_blender(dopasowanie.settled(name, module.build()), name, color).items():
             if folder == "zarost":
                 ob.data.transform(Matrix(dopasowanie.matrix(face, dopasowanie.feature_of(name))))
             g["wlosy" if role.startswith("hair") else "stale"].append(ob)

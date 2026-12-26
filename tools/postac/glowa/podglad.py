@@ -75,10 +75,10 @@ def main():
         if hasattr(m, "build_face"):
             skins[o.beard] = m
         else:
-            kits[o.beard] = m.build()
+            kits[o.beard] = dopasowanie.settled(o.beard, m.build())
 
     if o.detail:
-        kits[o.detail] = importlib.import_module(f"detale.{o.detail}").build()
+        kits[o.detail] = dopasowanie.settled(o.detail, importlib.import_module(f"detale.{o.detail}").build())
     moved = (o.beard, o.detail)  # made on the middle face, moved to this one as the game does
 
     def face_kit(m):

@@ -19021,3 +19021,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `src/shared/Data/MonsterStyles/Hare.luau`, `src/shared/Data/MonsterFronts.luau`, `src/server/World/MonsterFronts.luau`,
   `src/server/init.server.luau`, `tests/monsterassets.spec.luau`. Log serwera `[MonsterFronts] turned to the front: …` mówi,
   które modele stały tyłem.
+
+## 2026-12-26 postac: twarze D
+- `tools/postac/glowa` (`rzezba.py`: `plump`, `block`, `square`, `socket`, `mouth_dz`; `twarze.short`; `dopasowanie.settle`; `malarz.py`: `form_k`,
+  `fold_line`), `Data/HeadB.faces`, `art/zespol/kreator/do_importu`: `face_b_heads.glb`, `face_b_heads_k.glb`, `face_b_beards.glb`. Podgląd:
+  `zespol/kreator/K01/podglad_5_*.png` w plikach projektu. Nieobejrzane w Studio.

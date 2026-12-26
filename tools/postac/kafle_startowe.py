@@ -104,7 +104,7 @@ def build(entry, colors, src):
             v, nor, uv, q = m.build_face(k["face"])
             scena.wear(scena.mesh(name, v, q, nor, uv), m.material(hair))
             continue
-        for ob in wlosy.to_blender(m.build(), name, hair).values():
+        for ob in wlosy.to_blender(dopasowanie.settled(name, m.build()), name, hair).values():
             if kind != "hair":
                 ob.data.transform(Matrix(dopasowanie.matrix(k["face"], dopasowanie.feature_of(name))))
     head = [ob for ob in set(bpy.data.objects) - before if ob.parent is None]
