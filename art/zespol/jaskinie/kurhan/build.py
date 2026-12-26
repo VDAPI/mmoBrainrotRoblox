@@ -1113,7 +1113,7 @@ def crag(m, rings, seed, n=9, jit=.05, sq=3.2):
 def exitgate():
     """The way out (R10), in the exit portal's frame: the barrow's own old entrance, a dolmen grown into the rock. Two pairs of great stones
     (clear 22.6 x 18.9: the portal, 16 wide, 18 high, from y -12.7 to 8.3, stands in it), one capstone over them, sods on it, roots down the
-    stones, the cult's crown and eye on the face of the left one. Nothing hangs in the opening."""
+    right one, the cult's crown and eye on the face of the left one. Nothing hangs in the opening."""
     # the left stone: its face (y = F(z)) is dressed flat for the sign
     F = lambda z: -8.6 + z * .06
     r = random.Random(101)
@@ -1125,7 +1125,7 @@ def exitgate():
     for s in (-1, 1):
         crag('stone', [(-3, s * 15.8, 6.6, 4.2, 5, 0), (11, s * 15.9, 6.8, 4.3, 5, 0), (20, s * 15.8, 7, 3.6, 4.4, 0)], 20 + s, 6)
     # the capstone: thicker at its left, a worn lip over the way
-    crag('stone', [(19.0, -.4, .4, 18.8, 8.2, .1), (20.6, -.6, 0, 22.2, 10.4, .2), (23.4, -.9, 0, 22.6, 10.6, -.5), (25.8, -1.8, .8, 19.6, 9.0, -1.0), (27.0, -3.4, 1.6, 13.5, 6.4, -.7)], 33, 13, .045, 3.6)
+    crag('stone', [(19.0, -.4, .4, 18.8, 8.2, .1), (20.6, -.6, 0, 22.2, 10.4, .2), (23.4, -.9, 0, 22.6, 10.6, -.5), (25.8, -1.8, .8, 19.6, 9.0, -1.0), (27.0, -3.4, 1.6, 13.5, 6.4, -.7)], 33, 13, .02, 3.6)
     # packed between the gate and the rock: lower stones, half in it, and boulders
     crag('stone', [(-3, -23.8, 5.2, 4.6, 5.0, 0), (8, -23.6, 5.6, 4.4, 4.8, .3), (13.6, -23.2, 6.4, 3.2, 3.6, .8)], 51, 7)
     crag('stone', [(-3, 24.2, 4.8, 4.6, 5.0, 0), (6, 24.2, 5.2, 4.6, 4.9, -.3), (11, 23.6, 6.0, 3.4, 3.8, -.8)], 52, 7)
@@ -1134,7 +1134,7 @@ def exitgate():
     # the sods: a thick mat over the capstone back into the rock, its worn edge lies on the front of the stone in tongues of uneven length
     tree = BVHTree.FromPolygons([Vector(v) for v in G['stone'][0]], [f for f, _ in G['stone'][1]])
     q = random.Random(80); vs = []
-    lip = ((-22.0, 23.6), (-19.6, 21.4), (-15.4, 24.2), (-11.6, 25.0), (-8.2, 22.7), (-4.2, 24.6), (.8, 25.6), (5.0, 23.8), (9.4, 24.9), (13.4, 22.8), (17.4, 21.2), (21.4, 22.4))
+    lip = ((-22.0, 24.6), (-19.6, 24.0), (-15.4, 24.6), (-11.6, 25.0), (-8.2, 22.7), (-4.2, 24.6), (.8, 25.6), (5.0, 23.8), (9.4, 24.9), (13.4, 22.8), (17.4, 21.2), (21.4, 22.4))
     for k, (x, z) in enumerate(lip):
         hit = tree.ray_cast(Vector((max(-21.2, min(20.2, x)), -40, z)), Vector((0, 1, 0)))[0]; y = hit.y if hit else -4
         vs += [(x, y + .4, z), (x, y - .8, z + .8), (x * .99, min(y, -6) - q.uniform(1.0, 1.7), 26.4 - abs(x) * .06 + q.uniform(-.4, .6)), (x * .94, -5 + q.uniform(-1, 1), 29.3 - abs(x) * .1 + q.uniform(-.5, .6)), (x * .92, 11, 31.2 - abs(x) * .1)]
@@ -1142,8 +1142,8 @@ def exitgate():
     for x, y, z, w, d, h in ((-19.6, -6.4, -.1, 4.4, 3.4, 1.5), (27.6, .6, -.1, 3.6, 3.0, 1.3)):
         hull('turf', [(x + math.cos(a) * w * k * q.uniform(.85, 1.08), y + math.sin(a) * d * k * q.uniform(.85, 1.08), z + h * v) for k, v in ((1, -.4), (.6, .75)) for a in [2 * pi * j / 7 for j in range(7)]])
     # roots out of the sods, pressed to the stones and forking; none over the opening
-    for R, W in ((.95, ((19.2, 25.0), (18.0, 21.2), (18.7, 16.6), (16.9, 12.0), (17.5, 7.0), (15.6, 2.6), (15.0, -.6))), (.6, ((17.4, 13.4), (14.9, 10.4), (14.3, 6.2), (13.0, 2.0), (12.9, -.6))),
-                 (.5, ((17.2, 8.6), (19.0, 5.2), (19.3, 1.4), (20.6, -.6))), (.62, ((-19.4, 23.6), (-18.7, 18.6), (-20.4, 14.6), (-19.8, 10.4), (-21.3, 5.2), (-20.4, .4)))):
+    for R, W in ((.95, ((19.2, 25.0), (18.0, 21.2), (18.7, 16.6), (16.9, 12.0), (17.5, 7.0), (15.6, 2.6), (15.0, -1.8))), (.6, ((17.4, 13.4), (14.9, 10.4), (14.3, 6.2), (13.0, 2.0), (12.9, -1.8))),
+                 (.5, ((17.2, 8.6), (19.0, 5.2), (19.3, 1.4), (20.6, -1.8)))):
         P = []
         for x, z in W:
             hit = tree.ray_cast(Vector((x, -40, max(z, .2))), Vector((0, 1, 0)))[0]; P.append((x, (hit.y if hit else -2) - R * .1, z))
@@ -1157,11 +1157,11 @@ def exitgate():
             for d, o in ((q, -.02), (Vector((0, 0)), -.3), (-q, -.02)):
                 e = p + d; vs.append((e.x, F(e.y / .96 - .4) + o, e.y))
         add('sign', vs, [(i * 3 + j, i * 3 + j + 1, (i + 1) % n * 3 + j + 1, (i + 1) % n * 3 + j) for i in range(n if close else n - 1) for j in (0, 1)])
-    X, Z = -15.9, 8.4; n = 7
-    stroke([(X - 3.4 + 6.8 * i / n, Z + 2.0 * math.sin(pi * i / n)) for i in range(n)] + [(X + 3.4 - 6.8 * i / n, Z - 2.0 * math.sin(pi * i / n)) for i in range(n)], .36, True)
-    vs = [(X + a, F((Z + b) / .96 - .4) + o, Z + b) for a, b, o in ((0, 1.25, -.02), (-.72, 0, -.02), (0, -1.25, -.02), (.72, 0, -.02), (0, 0, -.35))]
+    X, Z = -15.9, 8.8; n = 7
+    stroke([(X - 2.8 + 5.6 * i / n, Z + 1.65 * math.sin(pi * i / n)) for i in range(n)] + [(X + 2.8 - 5.6 * i / n, Z - 1.65 * math.sin(pi * i / n)) for i in range(n)], .3, True)
+    vs = [(X + a, F((Z + b) / .96 - .4) + o, Z + b) for a, b, o in ((0, 1.0, -.02), (-.58, 0, -.02), (0, -1.0, -.02), (.58, 0, -.02), (0, 0, -.35))]
     add('sign', vs, [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)])
-    Z = 14.4; stroke([(X + a * 1.72, Z + b * 1.72) for a, b in ((-1.45, -.95), (-1.7, .75), (-.8, -.05), (0, 1.2), (.8, -.05), (1.7, .75), (1.45, -.95))], .36, True)
+    Z = 13.7; stroke([(X + a * 1.4, Z + b * 1.4) for a, b in ((.5, -.95), (-1.45, -.95), (-1.7, .75), (-.8, -.05), (0, 1.2), (.8, -.05), (1.7, .75), (1.45, -.95))], .3)  # its foot worn open
 
 
 def finger(p, L, A, R, side=0, stump=False, seed=0):

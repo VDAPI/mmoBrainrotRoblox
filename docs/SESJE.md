@@ -18974,3 +18974,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-26: potwory z daleka (Bór po nocnym oglądaniu)
 - `MonsterViewController`, `AnimationController`, `Config.MonsterLook`: prawdziwe modele potworów widać tak daleko, jak żyją; `tools/diag/ground_kinds.luau` liczy żywe potwory na łowisko i gatunek.
+
+## Jaskinie R10: brama wyjścia w Kurhanie (2026-12-26)
+- `art/zespol/jaskinie/kurhan` (`exitgate`): portal wyjścia w sali 1 stoi w dolmenie zamiast sam pod ścianą; warsztat malarzy znaków przesunięty obok. Krytyk wpuścił. Do importu: `CO-WGRAC-jaskinie-R10.txt` (1 paczka).
