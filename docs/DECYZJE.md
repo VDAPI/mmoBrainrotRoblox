@@ -9329,3 +9329,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`tools/postac/glowa/twarze.py: short`). Nowa twarz = wiersz w `FACES` / `FACES_K`, kształt dokłada `short`.
 - Brody i ozdoby dalej rzeźbi się na pierwszym kształcie (`dopasowanie.CAST`), a eksport i podglądy przenoszą je na nowe twarze
   (`dopasowanie.settled`). Fryzury i obrazy malunków bez zmian.
+- 2026-12-26 (Smok Burzy, R24): zad jak ława chmur z jedną błyskawicą od naczółka po ogon i dwoma piorunochronami; iskry z siedziska (`Spine_2`, pod jeźdźcem) przeszły na zad (`Spine_0`), między pręty. Id, cena i nazwa bez zmian.
+- 2026-12-26 (Rząd Pierwszej Wiosny, R24): od nowa, płaszcz z liści na zadzie z rąbkiem z gałązek jabłoni i kwitnące poroże; bez świecenia, efekt płatków zostaje.
+- 2026-12-26 (`pet_hound`, R24): nazwa Ogar zamiast Chart, bo model to pies gończy z węchem, nie chart. Ogon niesiony nisko (styl `hound`), bo uniesiony zasłaniał grzbiet w kamerze gracza. Wilki i szczenięta przepustek nie mają już zastępnika `pet_hound`: do importu własnych modeli noszą wygląd generowany.
+- 2026-12-26 (Sowa, R24): `pet_owl` to puchacz Akademii (pędzle uszu, okulary, futerał, odznaka); te same kości i powieki, więc kod ruchu bez zmian.

@@ -1876,7 +1876,7 @@ mountSkin("mountskin_stag_moon", "mount_morvane", 800, "◐", "#2A2F5A", "#C9D3F
 mountSkin("mountskin_drake_rider", "mount_vaelgrath", 700, "◈", "#8C1C1C", "#D4AF37")
 mountSkin("mountskin_drake_obsidian", "mount_vaelgrath", 1000, "◆", "#141418", "#D4AF37")
 mountSkin("mountskin_drake_storm", "mount_vaelgrath", 900, "※", "#203A5A", "#7FE8FF", {
-	{ bone = "tripo::Spine_2", kind = "sparkle", color = "#7FE8FF" },
+	{ bone = "tripo::Spine_0", kind = "sparkle", color = "#7FE8FF" },
 	{ bone = "tripo::Head_2", kind = "light", color = "#6FE0FF" },
 })
 -- Royal griffin
