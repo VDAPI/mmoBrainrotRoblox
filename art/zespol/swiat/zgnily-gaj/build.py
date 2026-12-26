@@ -487,7 +487,7 @@ def patch(m, x, y, rx, ry, seed, h=0.13, n=11, rz=0.0, edge=None, z=None, k0=0.7
         face(edge or m, [I[i], O[i], O[j], I[j]], (0, 0, 1))
 
 
-def stream(P, W, seed, m='sluz_c', bank='bloto', h=0.2):
+def stream(P, W, seed, m='sluz_c', bank='bloto', h=0.28):
     """A slime channel along P (x, y) of half widths W: the wet mud's band with the slime in it."""
     Q = curve([(x, y, 0) for x, y in P], 2)
     k = len(Q)
@@ -666,7 +666,7 @@ def crag(x, y, z, L, W, H, rz, seed):
                 return [(cx + lx * q + ll / 2 * q * math.cos(a) * j, cy + ly * q + ww / 2 * q * math.sin(a) * j, zz + tilt * (tx * ll * math.cos(a) + ty * ww * math.sin(a))) for a, j in zip(A, J)]
             J = [rr.uniform(0.86, 1.14) for _ in A]
             t = ring(0.72, top, 1.0)
-            hull(('skala', 'skala2', 'skala3')[(seed + k) % 3], ring(1.28, -H) + ring(1.02, top - (H + top) * 0.38, 1.6) + t)
+            hull(('skala', 'skala2', 'skala3')[(seed + k) % 3], ring(1.28, min(-H, max(-H - 6.0, -3.5 - z))) + ring(1.02, top - (H + top) * 0.38, 1.6) + t)
             if k == 0:
                 hull(('mech', 'mech3')[seed % 2], [(px, py, pz - 0.5) for px, py, pz in ring(0.76, top, 1.0)] + [(px, py, pz + 0.5) for px, py, pz in ring(0.56, top, 1.0)])
 
@@ -707,7 +707,7 @@ class Trunk:
     """A dead giant: a barked shell round a leaning axis with buttress folds at its foot, ridges and furrows, a broken jagged
     top, opened along a gap (half angle `gap(z)`) where it is hollow. `fa` = the gap's direction."""
 
-    def __init__(self, x, y, z, h, r, lean, fa, gap=None, seed=1, n=16, prof=None, jag=0.16, thick=0.74, levels=None, folds=5, keep_clear=None):
+    def __init__(self, x, y, z, h, r, lean, fa, gap=None, seed=1, n=16, prof=None, jag=0.16, thick=0.74, levels=None, folds=5, keep_clear=None, foot=None):
         rr = self.rr = random.Random(seed)
         self.x, self.y, self.z, self.h, self.r, self.lean, self.fa, self.seed = x, y, z, h, r, lean, fa, seed
         self.wob = [rr.uniform(-1, 1) for _ in range(4)]
@@ -734,6 +734,12 @@ class Trunk:
                 ri.append(c + Vector((math.cos(a) * self.rad(tt) * thick, math.sin(a) * self.rad(tt) * thick, 0)))
             O.append(ro)
             I.append(ri)
+        if foot:                                         # the flare runs down the falling bank and into it: foot(x, y) = the ground
+            for p in O[0] + I[0]:
+                low = min(foot(p.x + dx, p.y + dy) for dx in (-1.2, 0, 1.2) for dy in (-1.2, 0, 1.2)) - 0.8
+                if low < p.z:
+                    p.x, p.y = p.x + (p.x - x) * 0.012 * (p.z - low), p.y + (p.y - y) * 0.012 * (p.z - low)
+                    p.z = low
         self.O, self.I, self.T = O, I, T
         L = len(T)
         for i in range(L - 1):
@@ -918,7 +924,7 @@ def giants():
         if hol:
             q = hol[1] / h
             lv = [0, q * 0.25, q * 0.6, q * 0.86, q, q + (1 - q) * 0.3, q + (1 - q) * 0.58, q + (1 - q) * 0.82, 1.0]
-        T = Trunk(x, y, zb, h, r, lean, fa, lancet(*hol) if hol else None, 51 + i * 7, levels=lv, keep_clear=-0.2 if key == 't1' else None)   # (t1: by the Mother's lowest step)
+        T = Trunk(x, y, zb, h, r, lean, fa, lancet(*hol) if hol else None, 51 + i * 7, levels=lv, keep_clear=-0.2 if key == 't1' else None, foot=ground_z)   # (t1: by the Mother's lowest step)
         T.roots(r * 0.3, r * 1.7)
         tw = math.atan2(-10 - y, -x)
         rr = random.Random(80 + i)
@@ -952,7 +958,7 @@ def giants():
 
 
 TREES = {}
-STEPS = [(196, 14.4), (172, 18.2), (148, 21.5), (124, 24.4), (100, 27.2), (83, 29.6)]
+STEPS = [(196, 14.4), (172, 18.2), (148, 21.5), (124, 24.4), (100, 27.2), (72, 29.6)]
 
 
 # ---------------------------------------------------------------- the Mother of the grove
@@ -1223,7 +1229,7 @@ def mother():
     for i in range(6):
         a = math.radians(140 + 42 * i)
         z = 8.6 + 3.2 * i
-        fungus(t.on(z - t.z, a, 0.95), a, 4.5, 990 + i, 1.25)
+        fungus(t.on(z - t.z, a, 0.95 if i else 0.85), a, 4.5, 990 + i, 1.25)
     LIGHTS.append(((0.0, 25.0, 8.0), 1500, (0.72, 0.9, 0.35)))
     LIGHTS.append(((0.0, 33.0, 11.5), 900, (0.72, 0.9, 0.35)))
 
@@ -1447,11 +1453,15 @@ def well():
         beam('deski2', (0, -r - 0.5, 5.0), (0, r + 0.5, 6.4), 0.42)
         for k in range(5):                                # what is left of the roof
             v = -r - 0.6 + k * 1.15
-            z = 5.3 + (v + r) / (2 * r) * 1.3
+            z = 4.6 + (v + r) / (2 * r) * 1.25
             if k not in (1,):
                 hull(('deski', 'deski2')[k % 2], [(u, v + t, z + dz + h) for t in (0, 1.0) for u, dz in ((0, 0.75), (2.5, -0.9)) for h in (0, 0.18)])
             if k > 2:
                 hull(('deski2', 'deski')[k % 2], [(u, v + t, z + dz + h) for t in (0, 1.0) for u, dz in ((0, 0.75), (-2.5, -0.9)) for h in (0, 0.18)])
+        for v in (-r + 0.1, r - 0.1):                     # the rafters under the boards
+            z = 4.6 + (v + r) / (2 * r) * 1.25
+            for s in ((1,) if v < 0 else (1, -1)):
+                beam('deski2', (0, v, z + 0.62), (s * 2.5, v, z - 1.03), 0.26)
         a = math.tau * 6.75 / n                          # over the broken lip
         P = [(q * math.cos(a), q * math.sin(a), z) for q, z in ((r - 1.6, 1.9), (r - 0.4, 1.98), (r + 0.25, 1.2), (r + 0.5, 0.3), (r + 1.8, 0.05))]
         tube('sluz', P, [0.6, 0.85, 0.75, 0.9, 0.7], 6, 2, None, None, 0.12, 4, 0.5)
@@ -1579,6 +1589,7 @@ def snag(x, y, h, r, seed, lean=(0, 0)):
     z = ground_z(x, y)
     top = Vector((x + lean[0], y + lean[1], z + h))
     b0 = Vector((x, y, z - 1))
+    b0.z = min(ground_z(x + dx, y + dy) for dx in (-2.4, 0, 2.4) for dy in (-2.4, 0, 2.4)) - 0.8     # (its foot in the falling bank)
     tube('kora2' if seed % 2 else 'kora_z', [b0, b0.lerp(top, 0.35) + Vector((0.6, -0.3, 0)), b0.lerp(top, 0.7), top], [r * 1.3, r * 0.85, r * 0.55, 0.1], 5, 1, 'mech3', None, 0.12, seed, tip=False)
     for k in range(3):
         q = b0.lerp(top, 0.42 + 0.17 * k + rr.uniform(-0.03, 0.03))

@@ -6212,6 +6212,9 @@ def gaj_collision(objs, spec):
     walk, level = path_height(paths, 0.4), path_level(paths)
     out = mesh_solids(objs, {'names': ['gaj_grunt', 'gaj_skaly', 'gaj_turnie', 'gaj_matka_rece'],
                              'solids': walk, 'level': level, 'tol': 1.0})
+    # under the arms' rising ends one walks: no cell of theirs there
+    out = [c for c in out if not (c['kind'] == 'box' and 14.9 < min(abs(c['x'][0]), abs(c['x'][1])) and max(abs(c['x'][0]), abs(c['x'][1])) < 18.1
+                                  and 20.9 < c['y'][0] and c['y'][1] < 24.1)]
     out += path_shapes(paths)
     out += [box((-11.4, 11.4), (22.4, 31.0), (-1.0, 0.78)), box((-7.4, 7.4), (20.2, 22.4), (-1.0, 0.8))]   # the pool, its dam
     out += ring_boxes(ns['ELITE'][:2], 18.0, 24, (-1.0, 0.75), 1.3, lambda a: 40.0 < a < 140.0 or 205.0 < a < 335.0)   # the bank
@@ -6229,7 +6232,7 @@ def gaj_collision(objs, spec):
             if z1 > z0:
                 c = t.axis((z0 + z1) / 2 / h)
                 out.append(cyl((round(c.x, 2), round(c.y, 2)), round(t.rad((z0 + z1) / 2 / h) * 0.97, 1),
-                               (round(t.z + z0 - (1.0 if z0 == 0 else 0.0), 1), round(t.z + z1, 1))))
+                               (round(t.z + z0 - (12.0 if z0 == 0 else 0.0), 1), round(t.z + z1, 1))))
     s = ns['TREES']['pniak']
     for z0, z1, k in ((-1.0, 7.0, 0.96), (7.0, 17.0, 0.62), (17.0, 24.0, 0.98), (24.0, 31.1, 0.95)):
         c = s.axis((z0 + z1) / 2 / s.h)
