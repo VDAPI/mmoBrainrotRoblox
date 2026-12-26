@@ -531,7 +531,7 @@ def tower(cx, cy, L, T, h, seed, lean=(0, 0), rot=0.0, basalt=False, n=13, holes
         print('  BIG burrow', [round(q, 1) for q in r[0]], 'width', round(2 * r[2], 1), 'height', round(2 * r[3], 1), 'n', [round(q, 2) for q in r[1]])
         for k in range(8):                                      # rough stones the digging left round the mouth
             q = math.pi * (k / 7.0) * 1.16 - 0.25
-            p = r[0] + r[4] * (r[2] * 1.12 * math.cos(q)) + r[5] * (r[3] * 1.08 * math.sin(q)) - r[1] * 0.75
+            p = r[0] + r[4] * (r[2] * 1.12 * math.cos(q)) + r[5] * (r[3] * 1.08 * math.sin(q)) - r[1] * 1.45
             s = rr.uniform(0.75, 1.35) * min(1.0, r[2] / 5)
             blob((H if k % 3 else S)[1], p, (s * 1.7, s * 1.5, s * 1.25), seed * 7 + k, 9, (0, 0, k))
         return r
