@@ -531,6 +531,7 @@ def roof(x0, x1, f, r, b, mats, rows=4, segs=5, sag=1.0, gov=1.1, ov=1.6, bell=0
     us = [i / segs for i in range(segs + 1)]
     xs = [xa + (xb - xa) * u for u in us]
     dip = [-sag * (1 - (2 * u - 1) ** 2) + (rr.uniform(-0.18, 0.18) if 0 < u < 1 else 0) for u in us]
+    fall, wide = {}, 0.6
     for sg, (yw, zw) in ((-1, f), (1, b)):
         run = abs(r[0] - yw)
         tw = ov / (ov + run)
@@ -562,6 +563,8 @@ def roof(x0, x1, f, r, b, mats, rows=4, segs=5, sag=1.0, gov=1.1, ov=1.6, bell=0
                     quad('wnetrze', [(xs[i], ya, za + d0 * w0 - 0.1 - f_ + hi), (xs[i + 1], ya, za + d1 * w0 - 0.1 - f_ + hi),
                                      (xs[i + 1], P[e][0], P[e][1] + d1 * we - 0.1 - f_), (xs[i], P[e][0], P[e][1] + d0 * we - 0.1 - f_)], (0, sg * 0.3, 1))
                     G = old
+                if k == rows - 1:                  # how far the slope falls in the ridge cap's half width
+                    fall[sg, i], fall[sg, i + 1] = ((q[2] - e[2]) * wide / max(0.1, abs(yb - ya)) for q, e in ((b0, a0), (b1, a1)))
             # soffit from the eave to the wall
             yi, zi = yw - sg * 0.1, zw + 0.1
             quad('belki', [(xs[i], ye, P[0][1] + dip[i] * 0.25), (xs[i + 1], ye, P[0][1] + dip[i + 1] * 0.25),
@@ -580,7 +583,7 @@ def roof(x0, x1, f, r, b, mats, rows=4, segs=5, sag=1.0, gov=1.1, ov=1.6, bell=0
             t_ = ov / (ov + run)
             zf = zo + (P[1][1] - zo) * min(1, t_ * rows)
             if xb - xa > 7:
-                quad(barge, [(xw, ye_, zo - low), (xw, yw, zf - low), (xw, yw, zf), (xw, ye_, zo + 0.02)], (-out, 0, 0))
+                quad(barge, [(xw, ye_, zo - low), (xw, yw - sg * 0.2, zf - low), (xw, yw - sg * 0.2, zf), (xw, ye_, zo + 0.02)], (-out, 0, 0))
             # gable wall
             if gable:
                 zlow = min(f[1], b[1]) - 0.12           # over the wall's top edge: no slit seen from below
@@ -607,10 +610,10 @@ def roof(x0, x1, f, r, b, mats, rows=4, segs=5, sag=1.0, gov=1.1, ov=1.6, bell=0
     for i in range(segs):
         for sg in (-1, 1):
             quad(ridge or mats[2], [(xs[i], r[0], r[1] + dip[i] + 0.55), (xs[i + 1], r[0], r[1] + dip[i + 1] + 0.55),
-                                    (xs[i + 1], r[0] + sg * 0.85, r[1] + dip[i + 1] - 0.35), (xs[i], r[0] + sg * 0.85, r[1] + dip[i] - 0.35)],
+                                    (xs[i + 1], r[0] + sg * wide, r[1] + dip[i + 1] - fall[sg, i + 1]), (xs[i], r[0] + sg * wide, r[1] + dip[i] - fall[sg, i])],
                  (0, sg, 0.5))
     for x, out in ((xa, -1), (xb, 1)):
-        quad(ridge or mats[2], [(x + out * 0.06, r[0], r[1] + 0.55), (x + out * 0.06, r[0] - 0.85, r[1] - 0.35), (x + out * 0.06, r[0] + 0.85, r[1] - 0.35)], (out, 0, 0))
+        quad(ridge or mats[2], [(x + out * 0.06, r[0], r[1] + 0.55), (x + out * 0.06, r[0] - wide, r[1] - fall[-1, 0 if out < 0 else segs]), (x + out * 0.06, r[0] + wide, r[1] - fall[1, 0 if out < 0 else segs])], (out, 0, 0))
 
 
 def cone_roof(c, r, z0, h, n, mats, rows=4, bell=0.45, seed=1, tip=(0, 0), th=0.6):
@@ -1396,7 +1399,7 @@ def cottage_catslide():
         boxr('tynk_o', -W / 2, W / 2, -D / 2, D / 2 - 4.5, 4.6, 8.0)
         with side(W, D, 'f'):
             posts(W, 1.0, 8.0, (-5.4, -1.0, 3.2, 6.2 - 0.2), [(-7.6, -5.8), (7.6, 6.4)])
-            door(1.0, 3.2, 1.0, 7.0, 'drzwi2')
+            door(1.0, 3.2, 1.0, 6.5, 'drzwi2')
             win(-3.3, 2.6, 3.3, 6.4, sh='okiennice2', fl=True)
             win(4.7, 1.8, 3.3, 6.4, fl=True)
         for n in ('l', 'r'):
@@ -1595,7 +1598,7 @@ def cottage_turf():
                     fbox('stare' if k % 2 else 'deski2', -L / 2 - 0.5, L / 2 + 0.5, -0.3, 0, 1.1 + k * 1.58, 2.5 + k * 1.58)
                 if n == 'f':
                     with place((0, -0.25, 0)):
-                        door(-1.6, 3.2, 1.0, 6.9, 'okiennice3')
+                        door(-1.6, 3.2, 1.0, 6.1, 'okiennice3')
                         win(3.8, 2.8, 3.0, 6.0, sh='okiennice', fl=True)
                         win(-6.0, 1.8, 3.0, 6.0, fl=True)
                 else:
@@ -2197,9 +2200,9 @@ def gate():
                         F = [(p.x, y1_, p.z + lo), (q.x, y1_, q.z + lo), (q.x, y1_, q.z + hi), (p.x, y1_, p.z + hi)]
                         quad(m, F, (0, sy, 0))
                         quad(m, [F[0], F[1], (q.x, y0_, q.z + lo), (p.x, y0_, p.z + lo)], (0, 0, -1))
-                        if h:
-                            quad(m, [F[0], F[3], (p.x, y0_, p.z + hi), (p.x, y0_, p.z + lo)], (-1, 0, 0))
-                            quad(m, [F[1], F[2], (q.x, y0_, q.z + hi), (q.x, y0_, q.z + lo)], (1, 0, 0))
+                        if h:                                    # its side towards the middle of the road
+                            i, j, e, o_ = (1, 2, q, 1) if k < 5 else (0, 3, p, -1)
+                            quad(m, [F[i], F[j], (e.x, y0_, e.z + hi), (e.x, y0_, e.z + lo)], (o_, 0, 0))
                 if k in (2, 4, 6, 8):                            # an iron strap round the rib
                     y1_ = sy * 1.4
                     F = [(a.x - 0.2, y1_, a.z - 1.57), (a.x + 0.2, y1_, a.z - 1.57), (a.x + 0.2, y1_, a.z + 0.3), (a.x - 0.2, y1_, a.z + 0.3)]
@@ -2228,7 +2231,7 @@ def gate():
             p = arc(k)
             quad('belki', [(p.x + out * 0.02, y, p.z + z) for y, z in ((-2.7, 0.0), (0, 0.6), (2.7, 0.0), (1.4, 1.5), (0, 2.75), (-1.4, 1.5))], (out, 0, 0))
         # the keystone and, standing off it on an iron axle, the village's sign: a carved mill wheel, on both sides; ears of wheat
-        hull('kamien2', [(x, sy * y, z) for sy in (-1, 1) for x, y, z in ((-1.45, 1.34, 12.85), (1.45, 1.34, 12.85), (-2.45, 1.34, 16.35), (2.45, 1.34, 16.35))])
+        hull('kamien2', [(x, sy * y, z) for sy in (-1, 1) for x, y, z in ((-1.4, 1.34, 12.65), (1.4, 1.34, 12.65), (-2.45, 1.34, 16.35), (2.45, 1.34, 16.35))])
         for sy in (-1, 1):
             with place((0, sy * 1.34, 14.75), rz=0 if sy < 0 else math.pi):
                 level('kraweznik', -1.45, 1.45, 0.2, -1.75, -1.3)
@@ -2813,7 +2816,8 @@ def main():
         render_all()
 
 
-TINY = float(arg('--tiny', '4e-4'))
+# how large on a screen a face must be to count as seen, in steradians (5e-4: about 20 x 20 pixels); deep in a corner 4 times that
+TINY = float(arg('--tiny', '5e-4'))
 LEAST = float(arg('--least', '0.25'))                               # the share of rays that must get away for a face to stay
 
 
@@ -2867,14 +2871,14 @@ def cull(objs):
                 if inside < 2:
                     eyes.append(e)
 
-    def met(spots, n, area):
+    def met(spots, n, area, least):
         """Somebody sees it, from two places at least and not as a speck."""
         times = 0
         for e in eyes:
             for p in spots:
                 d = e - p
                 far = d.length
-                if d.dot(n) <= 0 or area * d.dot(n) / far ** 3 < TINY:         # 4e-4: about 18 x 18 pixels
+                if d.dot(n) <= 0 or area * d.dot(n) / far ** 3 < least:
                     continue
                 d /= far
                 p, left = p + n * 0.012, far
@@ -2916,7 +2920,7 @@ def cull(objs):
                 if seen > need:
                     break
             else:
-                if seen == 0 or not met(spots[:9], n, f.calc_area()):
+                if seen == 0 or not met(spots[:9], n, f.calc_area(), TINY if seen > need / 5 else 4 * TINY):
                     dead.append(f)
         gone += sum(len(f.verts) - 2 for f in dead)
         bmesh.ops.delete(b, geom=dead, context='FACES')

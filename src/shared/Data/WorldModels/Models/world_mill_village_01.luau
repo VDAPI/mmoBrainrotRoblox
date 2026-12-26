@@ -6,8 +6,8 @@
 return {
 	model = "world_mill_village_01",
 	box = { min = { -75.65, -58.5, -9 }, max = { 71.5, 63.2, 56.6 } },
-	tris = 31725,
-	meshMax = 7502,
+	tris = 31285,
+	meshMax = 7393,
 	colors = {
 		["wies_beczka"] = "#6E5238",
 		["wies_belki"] = "#3B2A1F",
