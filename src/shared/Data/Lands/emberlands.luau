@@ -12,7 +12,7 @@
 --     the caravans' road (road 2) through its southern mouth up to the basilisks' cauldron; a third way (road 4) climbs
 --     over the upland and comes back down the Black Valley beside a river of lava.
 --   * The south, Grobowce Pustyni (ashen_tombs, 63-70): golden-grey dunes with half-buried colonnades, the great tombs'
---     sunken avenue (Data/WorldModels desert_tombs), a scarp of rock tombs in the west, the sunken temple in the east.
+--     way of sentinels (Data/WorldModels desert_tombs), a scarp of rock tombs in the west, the sunken temple in the east.
 --   * North-east, Cytadela Lawy (ashen_lavacitadel, 62-68, a party's ground): a level rise for a walled fortress of
 --     three courtyards (Data/WorldModels lava_citadel_*).
 -- Shape types: Data/Terrain/Types (Logic/RegionTerrain through Logic/LandTerrain); roads, areas: Data/Areas/Types.
@@ -35,7 +35,7 @@ local SITES: { [string]: Site } = {
 	-- Szlak Popiołu
 	basiliskCauldron = { x = -312, z = -742, rot = 180 }, -- the round bowl at the canyon's end
 	-- Grobowce Pustyni
-	-- Data/WorldModels desert_tombs: the forecourt; the sunken avenue's mouth north to the caravans' road (on the square
+	-- Data/WorldModels desert_tombs: the forecourt; the way in's mouth north to the caravans' road (on the square
 	-- before: `courtyardWest`)
 	greatTombs = { x = -62, z = 470, rot = 0 },
 	sunkenTemple = { x = 330, z = 500, rot = 0 }, -- the long hall of columns half under the sand
@@ -81,7 +81,7 @@ local ROADS: { AreaTypes.Road } = {
 		width = 8,
 		material = "Ground",
 	},
-	-- 5 the tomb road: to the sunken avenue's mouth
+	-- 5 the tomb road: to the pylons of the great tombs' way
 	{
 		-- stylua: ignore
 		points = { 10, 48, 4, 120, -24, 200, -52, 280, -62, 348 },

@@ -1,3 +1,39 @@
+# Wpisy: swiat.grobowce-pustyni v02 (2026-12-26)
+
+Przebudowa od nowa (v01: małe pudełkowe grobowce w jednym beżu, ciasna aleja, goła ziemia Elity). Ta sama nazwa
+`world_desert_tombs_01`, ten sam początek (środek dziedzińca), obrót, skala 1,48 i miejsce.
+
+- **Wielki grobowiec**: fasada 52 st. sztuki (77 w świecie) w samotnej skale (do 94, w świecie 139): schodkowy portal, maska
+  króla w koronie nad zapieczętowanymi drzwiami z turkusową pieczęcią, galerie, żłobiony gzyms, dwa siedzące kolosy w malowanych
+  niszach (wschodni bez głowy, głowa leży pod podium), wschodni narożnik urwany. Podium 3 st., schody z rampą w kolizji.
+- **Droga**: 20 st. szeroka (30 w świecie), dwa pylony (jeden złamany), sześciu bazaltowych strażników z tarczami (4 z głowami,
+  1 bez głowy, 1 złamany), niskie mury. Bez zapadniętej alei: **nie ma już dziury w terenie** (`holes` usunięte).
+- **Dziedziniec**: pieczęć z koroną, złamana kolumnada, dwie pary kolumn z architrawem.
+- **Miejsce Elity**: okrągła arena z promienistych płyt, sześć malowanych stel, cztery paleniska, popiersie trzeciego króla po
+  pierś w piasku.
+- **Boczne grobowce**: otwarty (wschód, można wejść, zimne światło nad trumną), zawalony (zachód), zasypany do nadproża (SW).
+- Znak królestwa: korona o pięciu ostrzach (wymyślona; żadnych hieroglifów, run ani symboli religijnych).
+- **Piasek**: wydmy to teren gry (`pads`, `Sand`), model niesie tylko piasek na kamieniach (`piasek`, materiał Sand).
+- Posadzki 0,3 nad ziemią, `sink = -0.12`; kolizje spisuje sam `build.py` (`SOLIDS`), światła `TOMB_FIRES` w `world_models.py`.
+
+**Poprawki po krytyce (ta sama wersja v02):**
+- Włócznie strażników: ciemny brąz, odchylone na zewnątrz, grot pod opaską, zawsze po stronie dalszej od wejścia (żaden
+  drzewiec nie krzyżuje się z opaską; pas strażnika malowany, nie złoty).
+- Król areny (`ruined_head`): inna, zniszczona twarz (jedno oko, ułamany nos i broda, pół korony), z tyłu plisowana chusta
+  z trzema ciemnymi opaskami i pęknięciem, zaspa po północnym barku, ostrze korony w piasku.
+- Trzy otwarte stojące trumny z owiniętymi postaciami (`coffins`): dwie przy drodze, jedna przy schodach. Bez krwi.
+- Nowe znaki: klepsydra popiołu, żmija piaskowa, misa ognia (wymyślone); korona została na mniej więcej połowie miejsc.
+- Urwane mury to schodkowe warstwy ciosów (`broken`), pojedyncze kamienie mają tępy przełom (`snapped`).
+
+30 088 trójkątów, 36 siatek, największa 4 568. Koła (świat, zmierzone środkiem ciała): plac 16,0 → 23,7, Elita 24,5 → 24,8,
+wejście 22 → 30, plac do Elity 22 → 36. Ozdoby `wywerna` i `runa2` przeniesione na zachód.
+
+Budowa: `build.py --ver v02`, potem `tools/kit/world_models.py … world_desert_tombs_01`.
+
+---
+
+# Historia: v01
+
 # Wpisy do plików wspólnych: swiat.grobowce-pustyni v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu

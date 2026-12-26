@@ -164,7 +164,9 @@ zaspa wchodzi w dziurę (`holes`), podziel dziurę: dziury są cięte po padach.
 | `crab_cove` | 1,46 bez zmian | 33,4 (elita na łasze) / 18,1 (plac) | 6 → 16 | 27 → 27 |
 | `whisper_circle` | 1 → 1,5 | 12,8 → 18,0; w samym kręgu ok. 30 od środka do kamieni | 26 → 38 | – |
 
-- Grobowce: zaspa po zachodniej stronie końca alei (mur, cokół złamanego strażnika, niski gruz) i niska po wschodniej.
+- Grobowce od v02 modelu (2026-12-26): droga na poziomie ziemi, bez dziury i bez zaspy na alei; plac 23,7, Elita 24,8, wejście
+  30, plac do Elity 36.
+- Grobowce v01: zaspa po zachodniej stronie końca alei (mur, cokół złamanego strażnika, niski gruz) i niska po wschodniej.
   Aleja między posągami nadal wymaga skoku, wejściem jest zaspa.
 - Zatoka: od v02 modelu bez wydmy: pień leży pod ścianą, kopiec muszli przy drugiej, wejście nadal ma 16.
 - Krąg: między ołtarzem a bramą mieści się wolne koło 14, bo ołtarz stoi pośrodku. Koło 18 w tym miejscu wymagałoby

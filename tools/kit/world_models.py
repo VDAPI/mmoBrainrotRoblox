@@ -3499,55 +3499,10 @@ def mammoth_collision(objs, spec):
 
 
 def tombs_collision(objs, spec):
-    """The necropolis by WPISY (grobowce-pustyni/build.py): the sunken avenue's floor 2.4 under the ground with the
-    ramp down from its mouth and the stairs up to the forecourt, its retaining walls (0.9 over the ground: nobody
-    climbs out but by the stairs), the gate posts at the mouth; the sentinels on their plinths, the colonnade, the
-    braziers, the obelisks, the mausolea, the robbers' dig and the rubble by clusters; the great tomb's podium (walked
-    on), its body, the pylon with its sealed doors and the two lying beasts."""
-    ns = art_namespace(spec['art_build'])
-    FLOOR, AVX, AVT = ns['FLOOR'], ns['AVX'], ns['AVT']
-    AV_RAMP, AV_S, AV_N = ns['AV_RAMP'], ns['AV_S'], ns['AV_N']
-    base = FLOOR - 0.8
-    out = [
-        box((-AVX, AVX), (AV_S, AV_N), (base, FLOOR)),
-        ramp((-AVX, AVX), (AV_S, AV_RAMP), (FLOOR, 0.0), base),
-        ramp((-AVX, AVX), (AV_N, -10.0), (FLOOR, 0.0), base),
-    ]
-    for sx in (-1, 1):
-        x0, x1 = sorted((sx * AVX, sx * (AVX + AVT)))
-        out.append(box((x0, x1), (AV_RAMP, -10.0), (base, 0.9)))
-        px = sx * (AVX + AVT / 2)
-        out.append(box((round(px - 1.7, 2), round(px + 1.7, 2)), (AV_RAMP - 3.2, AV_RAMP + 0.2), (0.0, 9.0)))
-    # the sentinels on their plinths by the walls; their fallen pieces in the avenue's middle low (jumped over: the walk
-    # down the avenue stays open)
-    for name in ('grob_straznicy_z', 'grob_straznicy_w'):
-        out += cluster_boxes(objs, {'names': [name], 'gap': 0.4, 'min': 2.0, 'minh': 1.0, 'z0': FLOOR, 'top': 12,
-                                    'region': lambda x, y: abs(x) >= 4.5})
-        out += cluster_boxes(objs, {'names': [name], 'gap': 0.4, 'min': 1.0, 'minh': 0.5, 'z0': FLOOR, 'top': 0.4,
-                                    'region': lambda x, y: abs(x) < 4.5})
-    for name, opts in (('grob_kolumny', {'gap': 0.3, 'tier': 2.05, 'min': 1.5, 'minh': 1.0}),
-                       ('grob_paleniska', {'gap': 0.3, 'min': 1.5, 'minh': 1.0, 'top': 6,
-                                           'region': lambda x, y: y < 30}),
-                       ('grob_obeliski', {'gap': 0.3, 'min': 1.5, 'minh': 2.0}),
-                       ('grob_mauzoleum_z', {'gap': 1.0, 'split': 0.6, 'tier': 2.4, 'min': 3.0, 'minh': 1.0}),
-                       ('grob_mauzoleum_w', {'gap': 1.0, 'split': 0.6, 'tier': 2.4, 'min': 3.0, 'minh': 1.0}),
-                       ('grob_mauzoleum_pd', {'gap': 0.6, 'split': 0.6, 'tier': 2.4, 'min': 2.0, 'minh': 1.0}),
-                       ('grob_wykop', {'gap': 0.4, 'split': 0.6, 'low': 1.3, 'min': 1.5, 'minh': 1.0, 'top': 7}),
-                       ('grob_gruz', {'gap': 0.3, 'split': 0.6, 'min': 2.0, 'minh': 1.0, 'top': 3,
-                                      'region': lambda x, y: not (-19.5 < x < 19.5 and 21.5 < y < 54.5)})):
-        o = dict(opts)
-        o['names'] = [name]
-        out += cluster_boxes(objs, o)
-    # the great tomb: the podium and its front steps (walked on), the body to its crown, the pylon and the doors
-    out += [
-        box((-24.3, 24.3), (11.7, 56.3), (0.0, 1.35)),
-        ramp((-10.0, 10.0), (10.0, 12.0), (0.4, 1.35), 0.0),
-        box((-19.6, 19.6), (21.4, 54.6), (1.2, 25.0)),
-        box((-8.6, 8.6), (19.0, 22.8), (1.2, 16.2)),
-    ]
-    for sx in (-1, 1):
-        out.append(box((round(sx * 14.0 - 2.9, 1), round(sx * 14.0 + 2.9, 1)), (12.0, 22.0), (1.2, 9.0)))
-    return out
+    """v02: the necropolis's art lists itself what is solid (grobowce-pustyni/build.py SOLIDS): the way, the forecourt and
+    the Elite's ring (floors 0.26 over the ground), the pylons, walls and sentinels, the columns, the podium with the ramp
+    up its stairs, the great front and its kings, the crag, the ring's stelae and the bust, the three tombs, the rest."""
+    return art_scene_solids(spec['art_build'])
 
 
 def forge_collision(objs, spec):
@@ -3558,6 +3513,9 @@ def forge_collision(objs, spec):
     return art_scene_solids(spec['art_build'])
 
 
+# the braziers of the Desert Tombs (build.py prints them): the forecourt's three, the stairs' two, the Elite's four
+TOMB_FIRES = [(-17.5, 9.5, 5.6), (17.5, 9.5, 5.6), (-9.1, 16.4, 7.7), (9.1, 16.4, 7.7), (-17.5, -11.2, 5.6),
+              (34.6, -6.6, 5.7), (61.6, -10.1, 5.7), (61.6, -30.5, 5.7), (34.6, -34.0, 5.7)]
 R11 = {
     # Wybrzeże Mgieł, the Cape Lighthouse (the region's landmark): the rocky cape's plateau with its heath, pines and
     # fences, the knoll with the paved terrace and the tower (78 over the plateau, the beacon under its copper dome),
@@ -3597,24 +3555,23 @@ R11 = {
         'fx': [{'kind': 'fire', 'p': (19.5, -26.2, 0.8)}],
         'collide_fn': mammoth_collision,
     },
-    # Spalone Pustkowia, the Desert Tombs (ashen_tombs, 66-70): the necropolis half buried in ash, the sunken
-    # procession avenue with its ten sentinels (the ramp down from its mouth, the stairs up to the forecourt), the
-    # forecourt with its sealed ring and braziers, the colonnade, the great tomb on its podium (the basalt doors
-    # sealed), three mausolea, the obelisks, the robbers' dig. The origin is the forecourt's middle at the ground's
-    # level, the avenue's mouth at -y (its floor 2.4 under the ground: the terrain's hole).
+    # Spalone Pustkowia, the Desert Tombs (ashen_tombs, 63-70), v02: the ash kings' necropolis: the great tomb's front in a
+    # lone crag (the crowned mask over the sealed door, two colossal seated kings, one without its head), the way in
+    # between two pylons and basalt sentinels, the forecourt with the inlaid seal and the broken colonnade, the Elite's
+    # ring of painted stelae before a third king buried to the chest, three side tombs (opened, caved in, buried to the
+    # lintel), the robbers' dig. The origin is the forecourt's middle at the ground's level, the way in at -y; nothing
+    # lies under the ground any more.
     'world_desert_tombs_01': {
-        'art': 'grobowce-pustyni/v01.glb', 'source': 'swiat.grobowce-pustyni v01', 'prefix': 'grob',
+        'art': 'grobowce-pustyni/v02.glb', 'source': 'swiat.grobowce-pustyni v02', 'prefix': 'grob',
         'art_build': 'grobowce-pustyni/build.py',
         'drop': ['world_desert_tombs_01__ref'],
-        'mats': dict(R11_MAT, rzezba='Sandstone', popiol='Slate', czern='SmoothPlastic'),
-        'shadowless': ['grob_zar', 'grob_plomien', 'grob_plomien2', 'grob_ogien', 'grob_tur', 'grob_lina',
-                       'grob_plotno', 'grob_plotno2'],
-        'lights': [fire((sx * 19.0, y, 5.9), 16, 1.2, '#FF8C40') for sx in (-1, 1) for y in (-7.5, 7.0)] + [
-            fire((sx * 6.2, 16.4, 5.8), 16, 1.2, '#FF8C40') for sx in (-1, 1)] + [
-            fire((sx * 13.6, -74.6, 5.1), 16, 1.2, '#FF8C40') for sx in (-1, 1)] + [
-            fire((0.0, 40.0, 30.5), 30, 2.0, '#FF8C40'), lamp((37.5, -52.6, 2.8), 10, 0.8),
-            light((0.0, 18.0, 5.6), 10, 0.6, '#6BE0FF', lamp=False)],
-        'fx': [{'kind': 'fire', 'p': (sx * 19.0, y, 3.9)} for sx in (-1, 1) for y in (-7.5, 7.0)],
+        'mats': dict(R11_MAT, rzezba='Sandstone', ochra='Sandstone', lazur='Sandstone', czern='SmoothPlastic', piasek='Sand', skala='Slate',
+                     skala2='Slate', skala3='Slate', plyta='Slate', plyta2='Slate', plyta3='Slate', szczelina='Slate',
+                     plotno2='Fabric', braz_c='Metal'),
+        'shadowless': ['grob_zar', 'grob_plomien', 'grob_plomien2', 'grob_ogien', 'grob_tur', 'grob_lina'],
+        'lights': [fire(p, 18, 1.2, '#FF8C40') for p in TOMB_FIRES] + [lamp((36.7, -67.7, 2.9), 10, 0.8),
+                   light((0.0, 21.0, 10.0), 16, 0.8, '#6BE0FF', lamp=False), light((57.6, 18.2, 5.0), 18, 1.4, '#6BE0FF', lamp=False)],
+        'fx': [{'kind': 'fire', 'p': (x, y, round(z - 1.2, 1))} for x, y, z in TOMB_FIRES[:4]],
         'collide_fn': tombs_collision,
     },
     # Spalone Pustkowia, the Lava Forge (ashen_golemfields, 52-60), v02: the dwarves' forge over the stone channel of the

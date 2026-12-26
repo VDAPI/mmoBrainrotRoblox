@@ -820,3 +820,10 @@ Posągi rycerzy były w grze białe i gładkie. Nowe wersje zastępują te same 
   world_ice_hold_hall_01.glb     dziedziniec z fontanną i sala; 20 990 trójkątów, 34 siatki
   world_ice_hold_keep_01.glb     taras Elity i donżon; 21 469 trójkątów, 34 siatki
 Dziedziniec (world_ice_hold_yard_01) bez zmian. Potem tools/studio/sort_imports.luau i zapis miejsca.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, Grobowce Pustyni v02: podmiana)
+
+Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world:
+  world_desert_tombs_01.glb      wielka fasada w skale, kolosy, droga strażników, arena Elity, trzy grobowce; 30 088 trójkątów, 36 siatek
+Potem tools/studio/sort_imports.luau i zapis miejsca.
