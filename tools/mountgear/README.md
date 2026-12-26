@@ -352,6 +352,11 @@ The facts of the animal are in the head of `smok_baza.py`; bows, seat rim, stirr
      what brings the strap and the scutes under Wladca Nocy's cape. Straznik Lasu's cloak hangs into the bare drake itself (52-76 of its triangles cross in every pose):
      whatever covers the croup crosses it, so keep it flat and closed there, nothing upright before s 1.8.
  15. Blades on the haunch: root at f 95-110, sweeping out 0.45 and down, the only place that is free under all three capes in every pose.
+ 16. **Gold that must read as a line at 35 studs is a real bead plus a flat even lip, half a metal** (`lay_lip`, style `bead`, tag "lip": metalness 0.60, roughness 0.44), 0.11-0.12 wide.
+     A round painted seam (`lay_frame`) is half shadow and pure metal mirrors the ground: 0.058 of it fell apart into dots.
+ 17. White spikes that come up through thin leather wear a thorn of glass (`thorns`): cheaper than lifting the leather into the longest cape.
+ 18. The upper arms swing across the girth in gallop frames 4-6, 0.3 thick. No place, width, height or weights of the band avoid that (all measured); buckles take the band's weights.
+     A parity test calls the overlap of arm and trunk "outside": it reports a false cure.
 
 ### Stag sets (base `jelen_baza.py`, boards `lew_board.py`, first set `jelen_ksiezyc.py`)
 
