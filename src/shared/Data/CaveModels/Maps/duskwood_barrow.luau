@@ -62,7 +62,7 @@ return {
 			p = { -267, 0, -28 },
 			rot = 42,
 			s = { 1, 1, 1 },
-			lights = { { p = { -9, -10, 12 }, color = "#A45CFF", range = 34, brightness = 1.5 } },
+			lights = { { p = { -9, -10, 12 }, color = "#A45CFF", range = 30, brightness = 0.7 } },
 		} :: any,
 		{ model = "cave_barrow_trestle_01", p = { -267, 0, -28 }, rot = 42, s = { 1, 1, 1 } } :: any,
 		{

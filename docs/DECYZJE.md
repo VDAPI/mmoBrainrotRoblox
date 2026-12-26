@@ -9294,3 +9294,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`patch`: 10 główek w promieniu 5, 11 źdźbeł w 2,6), a brzegi wody mają własne dodatkowe próby. Przy potworach trzciny mają najwyżej 0,85 studa.
 - 2026-12-26 (posągi Lodowej Warowni): kamienni rycerze są z ciemnego kamienia z jasnymi krawędziami; jasnoszary na śniegu wypalał się w grze do bieli.
 - Tarcza w postawie bojowej trzymana pod brodą (`CharacterLife.SHIELD`), łuk w spoczynku obrócony na zewnątrz, więc widać go też od przodu. Kobieta i mężczyzna mają te same długości rąk, więc te same pozy.
+- 2026-12-26 (jaskinie, po zrzucie z gry): malowany portal poza miastem stoi 0,5 studa niżej (`Prefabs.PORTAL_SINK`), żeby jego kwadratowa płyta nie leżała na podłodze; fioletowe światło warsztatu w Kurhanie 1,5 → 0,7, bo kamień był wyprany.

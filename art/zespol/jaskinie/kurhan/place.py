@@ -65,7 +65,7 @@ put('wall', -250, -32, 0, [1.5, 1, .98]); put('wall', -250, 32, 180, [1.5, 1, .9
 put('brazier', -213, 21, -110, 1.1, FLAME(8, 1.7)); put('cages', -216, -25, -30, 1)
 # R10: the exit portal stands in the barrow's old dolmen; the slab being painted takes the place of a standing stone at its right, the next one lies at its left
 put('exitgate', -284.85, 0, 90, y=0)
-put('sign_slab', -267, -28, 42, 1, [((-9, -10, 12), VIOLET, 34, 1.5)]); put('trestle', -267, -28, 42)
+put('sign_slab', -267, -28, 42, 1, [((-9, -10, 12), VIOLET, 30, .7)]); put('trestle', -267, -28, 42)
 put('sledge', -272.5, 25, 12, 1, [((-5, .5, 10), WARM, 36, 1.5)])
 put('drape', -204, 26, -90, [1, 1, 1]); put('drape', -204, -26, -90, [1, 1, 1])
 
