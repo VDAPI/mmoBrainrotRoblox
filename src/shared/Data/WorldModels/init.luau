@@ -1451,6 +1451,7 @@ table.insert(PLACEMENTS, {
 	-- the terrain is shaped for it (the pit's floor, the rim's ground, the hill behind; Data/Terrain/meadows)
 	pads = {},
 	clear = 90, -- (v03: out to the foreman's seat, Blender (-65, -50))
+	keep = { { -46, -60, 36 } }, -- round the foreman's court (Data/Areas/meadows `avoid`)
 	persistent = false,
 	-- Logic/MeadowsGen/Quarry: the scaffolds, rails, heaps, lanterns, the winch and the three tunnels (v03: the model's adit
 	-- and the kobolds' doors at both its shoulders)

@@ -2479,7 +2479,7 @@ describe("World models: R13 (the old quarry, the cave cliff, the meadow farm, th
 		end
 	)
 
-	it("make the quarry's seven ladders and six scaffold posts climbable", function()
+	it("make the quarry's seven ladders and the scaffold's three climbable", function()
 		local trusses = 0
 		for _, c in WorldModelsData.geo.world_old_quarry_01.collide do
 			if c.kind == "truss" then
@@ -2490,7 +2490,7 @@ describe("World models: R13 (the old quarry, the cave cliff, the meadow farm, th
 				expect(math.abs(h - math.floor(h + 0.5)) < 0.01).toBe(true)
 			end
 		end
-		expect(trusses).toBe(7 + 6)
+		expect(trusses).toBe(7 + 3) -- (v03: one tall scaffold of three lifts)
 	end)
 
 	it("open the cave cliff's mouth onto the den's passage, its courtyard flat before it", function()

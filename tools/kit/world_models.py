@@ -4320,7 +4320,7 @@ R13 = {
             'kaluza': 'Glass', 'piana': 'SmoothPlastic', 'lata1': 'Fabric', 'lata2': 'Fabric', 'lata3': 'Fabric', 'lata4': 'Fabric'}),
         'transparent': {'wyrob_woda': 0.2, 'wyrob_woda3': 0.15, 'wyrob_kaluza': 0.2, 'wyrob_piana': 0.1},
         'shadowless': ['wyrob_woda', 'wyrob_piana', 'wyrob_woda3', 'wyrob_kaluza', 'wyrob_ogien', 'wyrob_okno', 'wyrob_koleina', 'wyrob_kurz',
-                       'wyrob_zwir', 'wyrob_ziemia', 'wyrob_wap_c'],
+                       'wyrob_zwir', 'wyrob_zwir2', 'wyrob_ziemia', 'wyrob_wap_c'],
         'lights': [light((5.7, 43.7, 4.5), 26, 1.8),                                       # deep in the adit
                    light((4.0, 29.4, 15.4), 18, 1.2, lamp=False),                          # its canopy's candles
                    light((-21.7, 34.5, 19.0), 22, 1.4)] + [                                # the wheelhouse

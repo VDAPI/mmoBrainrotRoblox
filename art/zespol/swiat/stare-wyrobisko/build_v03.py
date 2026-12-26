@@ -46,7 +46,7 @@ PAL = {
     # the kobolds' rags, candles
     'lata1': '#A2402F', 'lata2': '#C98B35', 'lata3': '#3E6F6B', 'lata4': '#CDB98C', 'wosk': '#E6D9B4',
     'ogien': '#FFB35C', 'okno': '#F4B862',
-    'woda': '#7FB6CC', 'piana': '#DCEBF0', 'woda3': '#3F7488',
+    'woda': '#7FB6CC', 'piana': '#DCEBF0', 'woda3': '#467485',
 }
 ROUGH = {'kaluza': 0.1, 'metal': 0.5, 'rdza': 0.7, 'woda': 0.15, 'piana': 0.4, 'woda3': 0.08, 'zloto': 0.4}
 METAL = {'metal': 0.5, 'zloto': 0.6}
@@ -695,7 +695,7 @@ def rim():
     global G
     rr = random.Random(29)
     n = 46
-    prof = lambda q, k: ((24.2 + rr2[k][0], 44.7), (28.5, 47.6 + rr2[k][1]), (33.2, 49.2), (35.0, 43.0))
+    prof = lambda q, k: ((24.2 + rr2[k][0], 44.7), (28.5, 47.6 + rr2[k][1]), (35.9, 49.0), (37.0, 44.0))
     foot = lambda z, q, j: z * fall(q) - (6.0 * (1 - fall(q)) if j == 3 else 0)
     rr2 = [(rr.uniform(-1.4, 1.2), rr.uniform(-0.5, 0.6)) for _ in range(n + 1)]
     G = 'skarpa'
@@ -706,19 +706,26 @@ def rim():
             pts = [P(q0, A[j][0], A[j][1] * fall(q0)), P(q1, B[j][0], B[j][1] * fall(q1)),
                    P(q1, B[j + 1][0], foot(B[j + 1][1], q1, j + 1)), P(q0, A[j + 1][0], foot(A[j + 1][1], q0, j + 1))]
             for tri in ((0, 1, 2), (0, 2, 3)):
-                quad('trawa' if (i * 2 + j) % 3 else 'trawa2', [pts[t] for t in tri], (0, 0, 1))
+                quad('trawa2' if noise(i, j * 2.2, 3.1, 9) > 0.62 else 'trawa', [pts[t] for t in tri], (0, 0, 1))
         lip = [rr.uniform(0.5, 2.6), rr.uniform(0.5, 2.6)]
         quad('mech', (P(q0, A[0][0], A[0][1] * fall(q0)), P(q1, B[0][0], B[0][1] * fall(q1)),
                       P(q1, B[0][0] - 0.3, B[0][1] * fall(q1) - lip[1]), P(q0, A[0][0] - 0.3, A[0][1] * fall(q0) - lip[0])), inward((q0 + q1) / 2))
-    for i in range(0, n, 2):                     # what carries a player on it: a wedge up into the hill
-        q = A0 + (A1 - A0) * (i + 1) / n
-        if fall(q) > 0.2:
-            half = (Vector(P(q - 2.6, 29)) - Vector(P(q + 2.6, 29))).length / 2 + 0.3
-            solid_ramp(P(q, 25.4), P(q, 33.4), half, 45.4 * fall(q), 49.0 * fall(q))
+    step = (A1 - A0) / n
+    q = A0
+    while q < A1 - 0.1:                          # what carries a player on it: wedges up into the hill, short ones where
+        w = step if q < 26 or q > 153 else 2 * step                                       # it climbs along the arc
+        m = q + w / 2
+        if fall(m) > 0.2:
+            half = (Vector(P(q, 36)) - Vector(P(q + w, 36))).length / 2 + 0.3
+            solid_ramp(P(m, 25.4), P(m, 35.8), half, 45.6 * fall(m), 49.4 * fall(m))
+            x, y, rz = fr(m, 26.0)
+            with place((x, y, 0), rz=rz):
+                solid(-half, half, 0, 11.4, -1.0, 45.0 * fall(m))
+        q += w
     for q, sg in ((A0, -1), (A1, 1)):            # its two ends, closed
         A = prof(q, 0 if sg < 0 else n)
         along = (-math.sin(math.radians(q)) * sg, math.cos(math.radians(q)) * sg, 0)
-        quad('trawa2', [P(q, A[0][0], -1)] + [P(q, d_, z_ * fall(q)) for d_, z_ in A[:3]] + [P(q, 35, -1.5)], along)
+        quad('trawa2', [P(q, A[0][0], -1)] + [P(q, d_, z_ * fall(q)) for d_, z_ in A[:3]] + [P(q, 37, -1.5)], along)
     G = 'urwisko'
     with culled(flat_down):
         for i, (q, d, s) in enumerate(((-12, 28, 2.4), (22, 29, 3.0), (48, 27, 2.4), (94, 29, 3.6), (120, 27.5, 2.6), (146, 29, 3.2),
@@ -738,7 +745,7 @@ def rim():
 
 def rim_z(x, y):
     a, d = polar(x, y)
-    pr = ((24.2, 44.7), (28.5, 47.6), (33.2, 49.2), (35.0, 43.0))
+    pr = ((24.2, 44.7), (28.5, 47.6), (35.9, 49.0), (37.0, 44.0))
     for (d0, z0), (d1, z1) in zip(pr, pr[1:]):
         if d <= d1:
             return (z0 + (z1 - z0) * max(0, (d - d0) / (d1 - d0))) * fall(a)
@@ -826,8 +833,9 @@ def waterfall():
                 solid(cx - hx * 0.85, cx + hx * 0.85, cy - hy * 0.85, cy + hy, -0.8, h - 1.2)
             # the shelf's lip and the block half-way that breaks the fall
             hull('mokra', [(sx * 4.2, yy, zz_) for sx in (-1, 1) for yy, zz_ in ((5.0, 21.3), (5.4, 19.2), (9, 21.5), (9, 19))])
-            rock('mokra', (0.9, 4.4, 10.2), (2.6, 2.2, 1.7), 4101, 11)
-            rock('mokra', (-2.6, 4.9, 6.2), (1.7, 1.6, 1.3), 4102, 9)
+            rock('skala2', (0.4, 3.6, 9.4), (2.7, 2.6, 2.2), 4101, 12)
+            hull('skala2', [(0.4 + sx * w, yy, zz_) for sx in (-1, 1) for w, yy, zz_ in ((1.9, 1.5, -0.5), (1.5, 2.2, 4.6), (1.0, 3.2, 8.6), (2.2, 6.5, -0.5), (1.6, 6.5, 8.8))] + [(0.7, 0.9, 2.4)])
+            rock('mokra', (-0.6, 0.7, 1.0), (1.3, 1.0, 1.1), 4102, 9)
             for i in range(9):                    # wet boulders behind and beside the basin
                 q = math.pi * (0.04 + 0.92 * i / 8)
                 s = rr.uniform(0.9, 1.9)
@@ -1016,8 +1024,8 @@ def adit():
             quad('okno', [(-2.6, 0.25, 1.0), (2.4, 0.25, 0.8), (2.9, 0.25, 5.6), (0.4, 0.25, 7.4), (-2.4, 0.25, 6.0)], (0, -1, 0))
             for j, (z, tilt, w) in enumerate(((1.0, 0.06, 7.8), (2.7, -0.09, 8.0), (4.5, 0.05, 7.6), (6.2, -0.14, 7.0))):
                 box(['stare', 'stare2', 'deski', 'stare'][j], (rr.uniform(-0.4, 0.4), 0, z), (w, 0.3, 1.1), (0, tilt, 0))
-        for x0, x1, m in ((-6.4, -1.9, 'ziemia'), (-1.9, 1.9, 'zwir2'), (1.9, 6.4, 'ziemia')):
-            quad(m, [(x0, 0.8, 0.06), (x1, 0.8, 0.06), (x1, 12.2, 0.06), (x0, 12.2, 0.06)], (0, 0, 1))
+        for x0, x1, m in ((-7.6, -1.9, 'ziemia'), (-1.9, 1.9, 'zwir2'), (1.9, 7.6, 'ziemia')):
+            quad(m, [(x0, -2.6, 0.16), (x1, -2.6, 0.16), (x1, 12.2, 0.16), (x0, 12.2, 0.16)], (0, 0, 1))
         solid(-5.6, 5.6, 10.6, 13.0, -0.5, 12.4)
         lamp_at((0, 7.0, 4.5), 420, (1.0, 0.6, 0.28))
         for i, (px, py, s) in enumerate(((-4.4, 7.4, 1.0), (4.2, 6.6, 1.2), (-4.6, 2.2, 0.8), (4.6, 1.4, 0.7))):
@@ -1094,7 +1102,7 @@ def wheelhouse():
         for j in range(8):
             if j != 5:
                 box(['stare2', 'stare', 'stare2'][j % 3], (-W + 1.1 + j * 2.03, Y1 + 0.1, H / 2), (1.95, 0.3, H))
-        solid(-W, W, Y1 - 0.4, Y1 + 0.5, 0, H)
+        solid(-W - 1, W + 1, Y1 - 0.4, Y1 + 5.0, 0, H)
         beam('belki', (-W - 0.8, Y0, H), (W + 0.8, Y0, H + 0.35), 0.85)
         # gable: boards of all lengths under the ridge, the flame, a patch of cloth nailed on
         for j in range(8):
@@ -1139,7 +1147,13 @@ def wheelhouse():
         limb('lina', (0, Y0 - 0.9, zc), (0, 3.4, zc), 1.15, 1.15, 9)
         for yy in (Y0 - 1.0, 3.35):
             limb('deski', (0, yy, zc), (0, yy + 0.25, zc), 1.6, 1.6, 9)
-        solid(-6.2, 6.2, 4.6, 9.0, 0, 12.4)
+        solid(-W, W, 4.6, 12.4, 0, 12.4)
+        for sx in (-1, 1):
+            solid_ramp((sx * (W + 2), 7.0), (0, 7.0), 6.6, 12.6, RZ + 0.3)
+        for (xx, yy, h, m) in ((W + 2.6, 7.4, 6.6, 'wap2'), (W + 2.4, 11.0, 7.4, 'wap1')):      # blocks stowed in the corner
+            with culled(flat_down):
+                box(m, (xx, yy, h / 2), (3.9, 3.5, h), (0, 0, 0.05))
+        solid(W, W + 4.6, 5.4, 13.4, 0, 7.0)
         lantern((-6.9, 3.4, 0.4), 1.1)
         barrel((6.9, 10.6, 0.3))
         lamp_at((0, 3.2, 11.0), 260)
@@ -1429,7 +1443,8 @@ def floor():
             x = (i + 0.5 * (k % 2)) * S + rr.uniform(-1, 1)
             y = k * S * 0.866 + rr.uniform(-0.9, 0.9)
             ok = on_floor(x, y)
-            z = 0.03 + 0.1 * noise(x, y, 5, 2) if ok else -0.4
+            up = max(0.0, ter(x, y) + 0.1) if y < -24 else 0.0
+            z = up + (0.05 + 0.05 * noise(x, y, 5, 2) if ok else -0.4)
             pts[i, k] = (x, y, z, ok)
     wet = lambda x, y: math.hypot(x - BASIN[0], y - BASIN[1])
     for (i, k), p in pts.items():
@@ -1465,19 +1480,19 @@ def floor():
         for sd in (-1.25, 1.25):
             wd = [rr.uniform(0.16, 0.36) for _ in cur]
             for i in range(1, len(cur) - 1):
-                if rr.random() < (0.06 if w < 2 else 0.3) or i + 1 >= len(cur):
+                if rr.random() < (0.03 if w < 2 else 0.16) or i + 1 >= len(cur):
                     continue
                 t0, t1 = (cur[i + 1] - cur[i - 1]).normalized(), (cur[min(i + 2, len(cur) - 1)] - cur[i]).normalized()
                 n0, n1 = Vector((-t0.y, t0.x, 0)), Vector((-t1.y, t1.x, 0))
-                z = Vector((0, 0, 0.175))
+                z = Vector((0, 0, 0.14 + 0.03 * w))
                 quad('koleina', [cur[i] + n0 * (sd - wd[i]) + z, cur[i] + n0 * (sd + wd[i]) + z, cur[i + 1] + n1 * (sd + wd[i + 1]) + z,
                                  cur[i + 1] + n1 * (sd - wd[i + 1]) + z], (0, 0, 1))
     # puddles in a dark rim, most of them under the wall the basin drains along
     for i, (x, y, s, turn, k) in enumerate(((28.6, 13.8, 1.8, 0.3, 1.5), (17.6, 19.0, 1.5, 0.5, 1.6), (-7.4, -16.6, 2.0, 2.1, 2.0), (11.6, -26.6, 1.8, 0.75, 1.9),
                                            (-6.5, 18.0, 1.7, 1.2, 1.4), (2.6, -46.0, 1.4, 1.5, 2.0), (-22, -36, 1.7, 0.2, 1.6))):
         with place((x, y, 0), rz=turn):
-            quad('ziemia', ring_pts(0, 0, s * k * 1.35, s * 1.25, 11, 1300 + i, 0.155, 0.22), (0, 0, 1))
-            quad('kaluza', ring_pts(0.1, 0, s * k, s * 0.8, 11, 1330 + i, 0.2, 0.26), (0, 0, 1))
+            quad('ziemia', ring_pts(0, 0, s * k * 1.35, s * 1.25, 11, 1300 + i, 0.235, 0.22), (0, 0, 1))
+            quad('kaluza', ring_pts(0.1, 0, s * k, s * 0.8, 11, 1330 + i, 0.27, 0.26), (0, 0, 1))
     # chips and pebbles swept to the edges
     G = 'bloki'
     with culled(flat_down):
@@ -1560,15 +1575,33 @@ def court():
             q = math.radians(12 * i + rr.uniform(-3, 3))
             if 40 < math.degrees(q) % 360 < 66 or 325 < math.degrees(q) % 360 or math.degrees(q) % 360 < 14:
                 continue                                     # open towards the plaza and the road
-            x, y = ELITE[0] + 19.4 * math.cos(q), ELITE[1] + 19.4 * math.sin(q)
-            box(['wap2', 'wap1', 'zwir2'][i % 3], (x, y, max(ter(x, y), -0.1) + 0.02), (1.5, rr.uniform(2.2, 3.2), 0.44), (0, 0, q + rr.uniform(-0.1, 0.1)))
-        for i, q in enumerate((112, 222, 262, 300)):
+            x, y = ELITE[0] + 22.0 * math.cos(q), ELITE[1] + 22.0 * math.sin(q)
+            if math.hypot(x + 57, y + 50) < 5.6:
+                continue                                     # before the seat
+            w, h, z = rr.uniform(1.4, 2.0), rr.uniform(0.35, 0.75), max(ter(x, y), -0.1)
+            with place((x, y, z), rz=q + rr.uniform(-0.12, 0.12)):
+                hull(['wap2', 'wap1', 'skala2'][i % 3], [(sx * k, sy * w * k, zz_) for sx in (-0.85, 0.85) for sy in (-1, 1) for k, zz_ in ((1, -0.6), (0.94, h * rr.uniform(0.5, 1)), (0.6, h + 0.12))])
+        for i, q in enumerate((112, 222, 262, 288)):
             x, y = ELITE[0] + 25.2 * math.cos(math.radians(q)), ELITE[1] + 25.2 * math.sin(math.radians(q))
             z = ter(x, y)
             hull('wap1' if i % 2 else 'wap2', [(x + sx * 1.2, y + sy * 1.1, z - 1.0) for sx in (-1, 1) for sy in (-1, 1)] +
                  [(x + sx * 0.95, y + sy * 0.9, z + 2.5 + 0.3 * sx) for sx in (-1, 1) for sy in (-1, 1)])
             solid_cyl(x, y, 1.15, z - 0.8, z + 2.6)
             candles((x, y, z + 2.5), 5, 0.7, 1020 + i, light=i in (0, 2))
+        # crooked boards round the back of it, on both sides of the seat
+        for q0, q1, n in ((123, 139, 5), (201, 215, 5), (229, 254, 8)):
+            for i in range(n):
+                q = math.radians(q0 + (q1 - q0) * i / (n - 1))
+                x, y = ELITE[0] + 26.6 * math.cos(q), ELITE[1] + 26.6 * math.sin(q)
+                h, z = rr.uniform(3.4, 6.4), ter(x, y)
+                with place((x, y, z), rz=q + math.pi / 2 + rr.uniform(-0.1, 0.1), ry=rr.uniform(-0.1, 0.1)):
+                    hull(['stare', 'deski', 'stare2'][i % 3], [(sx * 0.75, yy, -1.0) for sx in (-1, 1) for yy in (-0.16, 0.16)] + [(sx * 0.7, yy, h + 0.5 * sx) for sx in (-1, 1) for yy in (-0.16, 0.16)])
+            a, b = [(ELITE[0] + 26.4 * math.cos(math.radians(q)), ELITE[1] + 26.4 * math.sin(math.radians(q))) for q in (q0 - 1, q1 + 1)]
+            za, zb = ter(*a), ter(*b)
+            beam('belki', (a[0], a[1], za + 2.4), (b[0], b[1], zb + 2.6), 0.24, 0.4)
+            with place(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0), rz=math.atan2(b[1] - a[1], b[0] - a[0])):
+                L = math.hypot(b[0] - a[0], b[1] - a[1]) / 2
+                solid(-L, L, -0.5, 0.5, -0.5, max(za, zb) + 4.5)
         for x, y, h, ln, m in ((-46.5, -26.4, 9.0, 0.14, 'wap1'), (-38.0, -23.6, 6.4, -0.1, 'wap2')):
             with place((x, y, 0), rz=0.4, ry=ln):
                 hull(m, [(sx * 1.9, sy * 1.3, -0.8) for sx in (-1, 1) for sy in (-1, 1)] + [(sx * 1.5, sy * 1.1, h + sx * 0.7) for sx in (-1, 1) for sy in (-1, 1)])
@@ -1641,13 +1674,13 @@ def hut():
         with culled(flat_down):
             barrel((-4.4, -D - 1.5, 0))
             crate((-2.4, -D - 1.7, 0), 1.8, 0.4)
-            crate((6.6, 0.6, 0), 2.2, 0.2)
-            crate((6.7, 0.4, 2.2), 1.5, 0.7)
-            barrel((6.9, -1.9, 0), 2.4, 0.95)
+            crate((1.6, 5.7, 0), 2.2, 0.2)
+            crate((1.5, 5.6, 2.2), 1.5, 0.7)
+            barrel((3.9, 5.5, 0), 2.4, 0.95)
         lantern((-2.4, -D - 1.7, 1.85), 1.0)
         solid(-5.4, 5.4, -4.4, 4.4, -0.5, 8.6)
         solid(-5.4, -1.5, -6.7, -4.4, -0.5, 2.4)
-        solid(5.4, 7.9, -2.9, 1.8, -0.5, 3.4)
+        solid(0.4, 4.9, 4.4, 6.9, -0.5, 3.4)
 
 
 def sign(c, rz, kind, h=4.6, arrow=1):
