@@ -60,7 +60,7 @@ def main():
         body = [f for f, p in zip(faces, fp) if p == 0]
         # the plates' visible faces, the locks' free length (their roots are sunk in the skin on purpose)
         plates = np.array([f for f, p in zip(faces, fp) if p == sw.LEATHER and not skirt[list(f)].any()])
-        fur = np.array([f for f, p in zip(faces, fp) if p == sw.LOCK and lk[list(f)].min() > 0.2])
+        fur = np.array([f for f, p in zip(faces, fp) if p == sw.LOCK and lk[list(f)].min() > 0.2], dtype=int).reshape(-1, 3)
         gear = np.nonzero(np.isin(part, GEAR))[0]
         inner = np.array([(1, 1, 1), (4, 1, 1), (1, 4, 1), (1, 1, 4)]) / np.array([[3], [6], [6], [6]])
         paws = {b: [v.index for v in pet.data.vertices if any(e.group == pet.vertex_groups[b].index and e.weight > 0.5

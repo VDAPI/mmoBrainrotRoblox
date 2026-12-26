@@ -1,0 +1,67 @@
+{
+ "pet_frog": {
+  "trojkaty": 7963,
+  "czesci": {
+   "cialo": 4600,
+   "oczy": 396,
+   "powieki": 336,
+   "mech": 699,
+   "sitowie": 780,
+   "palki": 340,
+   "lilia": 96,
+   "kapelusze": 162,
+   "trzony": 48,
+   "paproc": 490,
+   "lisc_lilii": 16
+  },
+  "wymiary_studs_szer_wys_dl": [
+   1.392,
+   0.999,
+   1.118
+  ],
+  "kosci": 22,
+  "glb_KB": 2633,
+  "atlas": 1024,
+  "spoczynek_cialo_przez_plyty": "11/699",
+  "spoczynek_futro_w_ciele": "0/0",
+  "ruch": {
+   "hop": {
+    "klatek": 30,
+    "najnizszy_punkt": -0.053,
+    "wierzcholki_osprzetu_w_ciele": "0/2267",
+    "najglebiej": 0.0,
+    "plyty_przebite": "11/699",
+    "futro_w_ciele_nowe": "0/0",
+    "lapy_najnizej": -0.053
+   },
+   "run": {
+    "klatek": 30,
+    "najnizszy_punkt": -0.044,
+    "wierzcholki_osprzetu_w_ciele": "0/2267",
+    "najglebiej": 0.0,
+    "plyty_przebite": "11/699",
+    "futro_w_ciele_nowe": "0/0",
+    "lapy_najnizej": -0.044
+   },
+   "stand": {
+    "klatek": 30,
+    "najnizszy_punkt": -0.008,
+    "wierzcholki_osprzetu_w_ciele": "0/2267",
+    "najglebiej": 0.0,
+    "plyty_przebite": "11/699",
+    "futro_w_ciele_nowe": "0/0",
+    "lapy_najnizej": -0.005
+   },
+   "walk": {
+    "klatek": 30,
+    "najnizszy_punkt": -0.056,
+    "wierzcholki_osprzetu_w_ciele": "0/2267",
+    "najglebiej": 0.0,
+    "plyty_przebite": "11/699",
+    "futro_w_ciele_nowe": "0/0",
+    "lapy_najnizej": -0.056
+   }
+  },
+  "kepki_w_ciele_w_siadzie": []
+ }
+}
