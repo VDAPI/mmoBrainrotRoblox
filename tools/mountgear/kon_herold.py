@@ -3,7 +3,7 @@ Signature: a full crimson brocade caparison that wraps the haunches to the hocks
 embroidered sun on the croup, whose rays run down over the whole cloth, so a rider's cape hides the sun but never its rays; over his
 shoulder stands a tall ostrich plume. A herald's trumpet with its banner on the right, a proclamation in a leather tube on the left.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_herold.py --variant v2 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_herold.py --variant v3 --out DIR [--only sheet,close,...] [--fast]
 
 Saddle, girth, stirrups: kon_baza.py; the cloth over the old stirrup: kon_kupiec.Merchant.skirt; the border that cannot stretch:
 kon_laki.ClothMap + lay_border (with this set's own tile). The haunch cloth is `hind`: vertical planes fan out from the spine, in each the
@@ -36,6 +36,11 @@ def px(col):
     return tuple(int(255 * c) for c in P.hexf(col)) + (255,)
 
 
+# a trumpet's outline (place along it, half width / the bell's): a cup to blow in, a thin pipe with a knob, a bell that opens late and wide
+HORN = ((0.0, 0.25), (0.045, 0.25), (0.085, 0.075), (0.36, 0.085), (0.37, 0.20), (0.43, 0.20), (0.44, 0.095), (0.68, 0.13), (0.80, 0.25), (0.90, 0.52),
+        (0.96, 0.82), (1.0, 1.0))
+
+
 def trumpet(d, p, q, w, gold=GOLD, dark=GOLD_D):
     """A straight herald's trumpet from the mouthpiece p to the bell q, `w` its bell's half width (px)."""
     p, q = np.array(p, float), np.array(q, float)
@@ -43,8 +48,7 @@ def trumpet(d, p, q, w, gold=GOLD, dark=GOLD_D):
     n = np.array([-u[1], u[0]])
     ln = np.linalg.norm(q - p)
     for grow, col in ((w * 0.22, dark), (0, gold)):
-        g = np.array([(0.0, 0.20), (0.03, 0.20), (0.05, 0.10), (0.22, 0.10), (0.23, 0.22), (0.27, 0.22), (0.28, 0.11), (0.52, 0.12), (0.53, 0.26),
-                      (0.58, 0.26), (0.59, 0.14), (0.78, 0.22), (0.92, 0.50), (1.0, 1.0)])
+        g = np.array(HORN)
         a = [p + u * (t * ln + (grow if t == 1 else -grow if t == 0 else 0)) + n * (r * w + grow) for t, r in g]
         b = [p + u * (t * ln + (grow if t == 1 else -grow if t == 0 else 0)) - n * (r * w + grow) for t, r in g]
         d.polygon([tuple(x) for x in a + b[::-1]], fill=px(col))
@@ -78,7 +82,7 @@ def crest_tile(size=640):
     for g, col in ((0.010 * size, CR_D), (0, IV)):
         dn = np.array([0, 0.98 * s])
         d.polygon([tuple(A - [g, g]), tuple(B + [g, -g]), tuple(B + dn + [g, g]), tuple((A + B) / 2 + dn * 0.72 + [0, g]), tuple(A + dn + [-g, g])], fill=px(col))
-    trumpet(d, p, q, 0.092 * size, GOLD_L, CR_D)
+    trumpet(d, p, q, 0.125 * size, GOLD_L, CR_D)
     return np.asarray(im, np.float32) / 255
 
 
@@ -190,22 +194,32 @@ def lay_brocade(cv, x, y, ground=CR, light=CR_L, dark=CR_D, seed=1):
     cv.hgt = cv.hgt + 0.30 * f + 0.05 * m
 
 
+def silk_tile(n=256):
+    """Threads laid side by side: fine streaks along y (one repeat 1 stud across, 1.2 along), of uneven length and tone; -1..1."""
+    r = np.random.default_rng(12)
+    a = sum(k * np.stack(
+        [np.convolve(np.tile(c, 3), np.hanning(m) / np.hanning(m).sum(), "same")[n:2 * n] for c in r.normal(size=(n, n))], 1) * m ** 0.5
+        for k, m in ((0.5, 40), (0.5, 90)))
+    return np.clip(a / (2.2 * a.std()), -1, 1).astype(np.float32)
+
+
 def stitched(cv, rgb, a, along, across, up=1.0):
-    """Lays embroidery: colour `rgb` where `a`, padded gold work with the lie of its stitches and a shadow at its foot."""
+    """Lays embroidery: colour `rgb` where `a`, padded satin stitch, its fine low threads running the way `along` grows, a shadow at its foot."""
     sh = np.clip(L.K.blur(a.astype(np.float32), cv.ppu * 0.016) * 1.7, 0, 1) * (1 - a)
     cv.mul(1 - 0.45 * sh)
     n = noise(cv, 0.05, 71)
-    st = 0.90 + 0.14 * np.sin(along / 0.017 * math.pi) + 0.09 * n + 0.05 * np.sin(across / 0.05)
+    th = sample(pic("silk", silk_tile), across + 0.0 * along, along / 1.2, wrap=True)
+    st = 0.93 + 0.065 * th + 0.06 * n
     cv.img = cv.img * (1 - a[..., None]) + np.clip(rgb * st[..., None], 0, 1) * a[..., None]
     soft = L.K.blur(a.astype(np.float32), cv.ppu * 0.014)
-    cv.hgt = cv.hgt * (1 - 0.7 * a) + up * 1.2 * soft + 0.12 * a * np.sin(along / 0.017 * math.pi)
+    cv.hgt = cv.hgt * (1 - 0.7 * a) + up * 1.2 * soft + 0.10 * a * th
 
 
-SUN = 0.93  # the place of the sun's middle along the horse
+SUN, DISC = 1.12, 1.26  # the place of the sun's middle along the horse (low: a cape ends over it), its size
 RAYS = 6  # rays a side: straight gold ones, in turn long and short, wavy ivory flames between
 
 
-def flame(p, r, ends, half, r0=0.36):
+def flame(p, r, ends, half, r0=0.42):
     """Pointed rays: `p` counts the rays, `r` = the way from the sun's middle, `ends` = where the rays end, in turn; 0..1."""
     i = np.round(p).astype(int)
     q = np.clip((r - r0) / (np.array(ends)[i % len(ends)] - r0), 0, 1.2)
@@ -217,7 +231,7 @@ def sun_rays(X, Y, Z):
     """The great sun's rays at a place on the haunches: (gold, ivory)."""
     p = (np.arctan2(Z - SUN, np.abs(X)) / math.pi + 0.5) * RAYS  # 0 straight ahead .. RAYS straight back
     r = np.hypot(X, Z - SUN) * 0.75 + 0.95 * np.clip(3.45 - Y, 0, 9)
-    return (flame(p - 0.5, r, (2.25, 1.72), 0.31), flame(p + 0.17 * np.sin(np.clip(r - 0.4, 0, 9) * 6.0) * smooth(0.4, 0.9, r), r, (1.45, 1.85), 0.18), r)
+    return (p, flame(p - 0.5, r, (2.25, 1.72), 0.31), flame(p + 0.17 * np.sin(np.clip(r - 0.4, 0, 9) * 6.0) * smooth(0.4, 0.9, r), r, (1.45, 1.85), 0.18), r)
 
 
 def lay_hind(sd):
@@ -242,20 +256,24 @@ def lay_hind(sd):
         
         top = np.hypot(X, Z - SUN)
         if VARIANT != "v1b":
-            a, b, R = sun_rays(X, Y, Z)
-            on = smooth(0.40, 0.44, top)
+            p, a, b, R = sun_rays(X, Y, Z)
+            on = smooth(0.40, 0.44, top / DISC * 0.98)
             n = noise(cv, 0.10, 9)
             gold = np.broadcast_to(P.hexf(GOLD), cv.img.shape) * (0.94 + 0.16 * n)[..., None]
             pale = np.broadcast_to(P.hexf(IV), cv.img.shape) * (0.92 + 0.12 * n)[..., None]
-            stitched(cv, pale, b * on, R, s, 0.7)
-            stitched(cv, gold, a * on, R, s, 1.0)
+            arc = p * math.pi / RAYS * 1.25  # the way across the rays, in studs at the middle of their length
+            stitched(cv, pale, b * on, R, arc, 0.7)
+            # a gold ray is two rows of stitches that meet on its ridge, as on a coat of arms: one side catches the light
+            t = p - 0.5 - np.round(p - 0.5)
+            stitched(cv, gold * (1 + 0.13 * np.tanh(t / 0.02) * np.sign(X + 1e-6))[..., None], a * on, R, arc, 1.0)
+            cv.mul(1 - 0.22 * np.exp(-(t / 0.022) ** 2) * a * on)
         else:  # the sign on both haunches
             T = pic("crest", crest_tile)
             q = sample(T, (s - M.crest[0]) / 1.16 * sd + 0.5, (Y - M.crest[1]) / 1.16 + 0.5)
             stitched(cv, q[..., :3] / np.maximum(q[..., 3:], 1e-3), q[..., 3], s + Y, s)
         # the sun itself, across the spine
         T = pic("crest", crest_tile)
-        q = sample(T, X / 0.98 + 0.5, (SUN - Z) / 0.98 + 0.5) * (np.maximum(np.abs(X), np.abs(Z - SUN)) < 0.5)[..., None]
+        q = sample(T, X / DISC + 0.5, (SUN - Z) / DISC + 0.5) * (np.maximum(np.abs(X), np.abs(Z - SUN)) < DISC / 2)[..., None]
         stitched(cv, q[..., :3] / np.maximum(q[..., 3:], 1e-3), q[..., 3], X + Z, X)
         KL.lay_border(cv, up, s, dark=BAND_G)
         # the folds: dark in the valleys, a sheen on the crests, over cloth and embroidery alike
@@ -271,14 +289,34 @@ def lay_hind(sd):
     return f
 
 
-def seme(cv, x, y, low, step=0.52):
-    """The field sown with small gold suns, every other row half a step on; none cut by the border."""
+def seme(cv, x, y, low, step=0.52, M=None):
+    """The field sown with small gold suns, every other row half a step on; none cut by the border. With `M` (the cloth's map) each is drawn by
+    its distance on the horse from its own middle, so it stays round where the cloth swells over the stirrup."""
     T = pic("sun", small_sun)
-    j = np.floor((y - low) / (step * 0.86))
-    v = y - low - (j + 0.5) * step * 0.86
-    u = x / step + 0.5 * (j % 2)
-    u = (u - np.floor(u) - 0.5) * step
-    q = sample(T, u / 0.23 + 0.5, v / 0.23 + 0.5) * (j >= 0)[..., None]
+    if M is None:
+        j = np.floor((y - low) / (step * 0.86))
+        v = y - low - (j + 0.5) * step * 0.86
+        u = x / step + 0.5 * (j % 2)
+        u = (u - np.floor(u) - 0.5) * step
+        q = sample(T, u / 0.23 + 0.5, v / 0.23 + 0.5) * (j >= 0)[..., None]
+    else:
+        A = np.stack([M.read(cv, k) for k in (M.X, M.Y, M.Z)], -1)
+        q = np.zeros((*x.shape, 4))
+        for j in range(6):
+            for i in range(int(x.max() / step) + 2):
+                cy, cx = low + (j + 0.5) * step * 0.86, (i + 0.5 - 0.5 * (j % 2)) * step
+                k = np.unravel_index(np.argmin((x - cx) ** 2 + (y - cy) ** 2), x.shape)
+                if np.hypot(x[k] - cx, y[k] - cy) > 0.03 or min(k[1], x.shape[1] - 1 - k[1]) < cv.ppu * 0.10:
+                    continue
+                o = A - A[k]
+                w = np.exp(-(np.linalg.norm(o, axis=-1) / 0.10) ** 2)[..., None]  # the cloth's own plane there
+                n = np.linalg.eigh((o * w).reshape(-1, 3).T @ (o * w).reshape(-1, 3))[1][:, 0]
+                t = unit(np.cross(V(0, 1, 0), n))
+                b = np.cross(n, t)
+                b = b * np.sign(b[1])
+                r, th = np.linalg.norm(o, axis=-1), np.arctan2(o @ b, o @ t)
+                z = sample(T, r * np.cos(th) / 0.23 + 0.5, r * np.sin(th) / 0.23 + 0.5) * (r < 0.12)[..., None]
+                q = np.where(z[..., 3:] > q[..., 3:], z, q)
     stitched(cv, q[..., :3] / np.maximum(q[..., 3:], 1e-3), q[..., 3], x + y, x)
 
 
@@ -307,7 +345,7 @@ def lay_front(sd):
         d, s, z = M.read(cv, M.up), M.read(cv, M.along), M.read(cv, M.Z)
         light = VARIANT == "v1b" and sd > 0
         lay_brocade(cv, s, d, *((IV, "#EADFC4", "#B7A680") if light else (CR, CR_L, CR_D)), seed=15)
-        seme(cv, s, d, KL.BAND + 0.12)
+        seme(cv, s, d, KL.BAND + 0.12, M=M)
         KL.lay_border(cv, d, s, dark=BAND_G)
         e = np.exp(-((d - KL.BAND - 0.045) / 0.012) ** 2)
         cv.img = L.mix(cv.img, GOLD_L, e * 0.8)
@@ -489,8 +527,8 @@ def sunsign(d, at):
         return at(c[0] + r * math.cos(a), c[1] + r * math.sin(a) / asp * 0.72)
     for k in range(16):
         a = k * math.pi / 8
-        d.polygon([pt(0.27, a - 0.13), pt(0.50 if k % 2 == 0 else 0.42, a), pt(0.27, a + 0.13)], fill=255)
-    d.polygon([pt(0.24, t) for t in np.linspace(0, 2 * math.pi, 40)], fill=255)
+        d.polygon([pt(0.30, a - 0.13), pt(0.50 if k % 2 == 0 else 0.44, a), pt(0.30, a + 0.13)], fill=255)
+    d.polygon([pt(0.285, t) for t in np.linspace(0, 2 * math.pi, 40)], fill=255)
 
 
 def sunsign_cut(d, at):
@@ -498,12 +536,11 @@ def sunsign_cut(d, at):
 
     def pt(r, a):
         return at(c[0] + r * math.cos(a), c[1] + r * math.sin(a) / asp * 0.72)
-    d.line([pt(0.20, t) for t in np.linspace(0, 2 * math.pi, 40)], fill=255, width=int(0.016 * at.s))
-    p, q = np.array(at(0.355, 0.40)), np.array(at(0.645, 0.60))
+    d.line([pt(0.255, t) for t in np.linspace(0, 2 * math.pi, 40)], fill=255, width=int(0.014 * at.s))
+    p, q = np.array(pt(0.225, math.radians(217))), np.array(pt(0.205, math.radians(37)))
     u = unit(q - p)
-    n, ln, w = np.array([-u[1], u[0]]), np.linalg.norm(q - p), 0.075 * at.s
-    g = ((0, 0.25), (0.05, 0.25), (0.07, 0.13), (0.30, 0.13), (0.31, 0.27), (0.37, 0.27), (0.38, 0.14), (0.66, 0.20), (0.86, 0.50), (1, 1.0))
-    d.polygon([tuple(p + u * t * ln + n * r * w) for t, r in g] + [tuple(p + u * t * ln - n * r * w) for t, r in g[::-1]], fill=255)
+    n, ln, w = np.array([-u[1], u[0]]), np.linalg.norm(q - p), 0.125 * at.s
+    d.polygon([tuple(p + u * t * ln + n * r * w) for t, r in HORN] + [tuple(p + u * t * ln - n * r * w) for t, r in HORN[::-1]], fill=255)
 
 
 def styles():
@@ -653,7 +690,12 @@ class Herald(Merchant):
         hip, shin, sp = (b.index("tripo::" + n) for n in (f"1_{side}_Limb_0", f"1_{side}_Limb_1", "Spine_0"))
         sp1 = b.index("tripo::Spine_1")
         own = np.sign(self.st.m.pos[:, 0]) == sd
-        skin = L.surface_bind(self.st, self.croup_skin & (own | (np.abs(self.st.m.pos[:, 0]) < 0.12)), 16)
+        near = L.surface_bind(self.st, self.croup_skin & (own | (np.abs(self.st.m.pos[:, 0]) < 0.12)), 16)
+        ridge = L.surface_bind(self.st, self.spine_skin, 16)
+
+        def skin(pos):  # on the spine both halves take the same weights: the sun's two halves never part
+            j = smooth(0.30, 0.06, np.abs(pos[:, 0]))[:, None]
+            return near(pos) * (1 - j) + ridge(pos * [0, 1, 1]) * j
 
         def f(pos):
             k = smooth(3.15, 2.45, pos[:, 1])
@@ -673,6 +715,16 @@ class Herald(Merchant):
         st = self.st
         P0, N, F, S, U = self.hind_rows()
         self.hind_pts = P0
+        self.spine_skin = self.croup_skin & (np.abs(self.st.m.pos[:, 0]) < 0.30)
+        # what lies under the leather behind the saddle is pressed down there, so no tip of it comes through; the halves lap on the spine
+        z1, end = 0.62, float(self.br(0.60, 78)[0][1])
+        sunk = smooth(z1 + 0.06, z1 - 0.06, P0[..., 2]) * smooth(end - 0.05, end + 0.12, P0[..., 1])
+        P0 = P0 - N * (0.055 * sunk)[..., None]
+        # by the tail's root it lies close (a long cape rests there); on the spine it stands a little prouder, so no pose bares the coat
+        z, x = P0[..., 2], P0[..., 0]
+        P0 = P0 - N * (0.034 * smooth(1.44, 1.54, z) * smooth(0.30, 0.16, x) * smooth(3.10, 3.25, P0[..., 1]))[..., None]
+        P0[..., 1] += 0.018 * smooth(0.16, 0.0, x) * smooth(1.40, 1.25, z) * smooth(0.55, 0.68, z)
+        P0[-1, :, 0] = -0.022
         for sd in (-1, 1):
             m, b = V(sd, 1, 1), self.hind_bind(sd)
             g = (P0 * m)[:, ::sd]
@@ -681,6 +733,7 @@ class Herald(Merchant):
             p.extra = (F[:, ::sd], S[::sd])
             t = np.zeros(g.shape[:2], bool)
             t[0] = True
+            t |= sunk[:, ::sd] > 0.4
             p.turned = t.ravel()
             # the lining: what a low camera sees of the inside
             q = np.concatenate([U[:1] - V(0, 0.10, 0), U[1:7:2]])  # (it hangs straight, behind the folds)
@@ -689,10 +742,9 @@ class Herald(Merchant):
             back = st.grid(f"hindin{sd}", (q * m)[:, ::2][:, ::sd], "felt", "lining", b, "Kapa", inside=V(sd * 8, 2.6, 5), uv="norm", dens=0.35, share="hindin")
             back.turned = np.ones(len(back.rows) * len(back.rows[0]), bool)
             self.dags(f"hd{sd}", (P0 * m)[0], (N * m)[0], b, "Kapa", seed=sd + 3)
-        # a gold cord along the back, over the seam of the two halves
-        z = np.linspace(0.40, 1.50, 7)
-        y = [float(np.interp(k, *zip(*sorted((float(p[2]), float(p[1])) for p in P0[-1])))) for k in z]
-        st.tube("ridge", np.stack([0 * z, np.array(y) + 0.012, z], -1), 0.026, "felt", "cord", self.b_croup, "Kapa", sides=4, share="cord", dens=1.5)
+        # a gold cord on the rear edge of that leather, where the cloth comes out from under it: it ends at the sun's upper edge
+        c, n = self.br(0.612, np.linspace(-78, 78, 13), 0.085)
+        st.tube("padcord", c, 0.034, "felt", "cord", self.b_saddle, "Siodlo", sides=4, share="cord", dens=1.5)
 
     def dags(self, name, path, nrm, bind, part, seed=0, step=0.285, ln=0.30, out=None):
         """The hem cut into round-ended dags, crimson and ivory in turn, each with a gold braid and fringe."""
@@ -834,7 +886,7 @@ class Herald(Merchant):
             p = p + d * ln / (nr - 1)
         pts = np.array(pts)
         T = unit(np.gradient(pts, axis=0))
-        prof = np.interp(np.linspace(0, 1, nr), (0, 0.10, 0.30, 0.62, 0.86, 1), (0.10, 0.45, 0.85, 1.0, 0.86, 0.06))
+        prof = np.interp(np.linspace(0, 1, nr), (0, 0.10, 0.30, 0.62, 0.86, 1), (0.10, 0.45, 0.88, 1.16, 1.10, 0.02))
         rows = []
         for k, (c, t) in enumerate(zip(pts, T)):
             f = unit(np.cross(t, unit(np.cross(back, t))))  # its face
@@ -857,9 +909,9 @@ class Herald(Merchant):
         self.lathe("socket", p, ((-0.05, 0.13), (0.02, 0.15), (0.06, 0.10), (0.17, 0.085), (0.21, 0.13), (0.25, 0.125)), "nail", "gilt", b, "Naczolek", 8,
                    axis=up, caps=(None, 0.22), dens=1.3, share="gilt1")
         r = p + up * 0.20
-        for i, (dx, dz, side, ln, w, curl, sty) in enumerate(((0.0, 0.02, 0.0, 1.95, 0.27, 1.75, "feather"), (0.46, 0.10, 1.0, 1.85, 0.26, 1.6, "feather"),
-                                                          (-0.46, 0.10, -1.0, 1.85, 0.26, 1.6, "feather"), (1.05, 0.02, 1.0, 1.50, 0.23, 1.5, "feather2"),
-                                                          (-1.05, 0.02, -1.0, 1.50, 0.23, 1.5, "feather2"))):
+        for i, (dx, dz, side, ln, w, curl, sty) in enumerate(((0.0, 0.02, 0.0, 1.95, 0.27, 1.75, "feather"), (0.74, 0.10, 1.0, 1.95, 0.26, 1.6, "feather"),
+                                                          (-0.74, 0.10, -1.0, 1.95, 0.26, 1.6, "feather"), (1.62, 0.02, 1.0, 1.60, 0.23, 1.5, "feather2"),
+                                                          (-1.62, 0.02, -1.0, 1.60, 0.23, 1.5, "feather2"))):
             self.feather(i, r + V(dx * 0.10, 0, 0.03 * i), V(dx, 1, dz), side, ln, w, curl, sty, b)
 
     # ------------------------------------------------------------------------------------------------ the herald's things
@@ -999,7 +1051,8 @@ class Herald(Merchant):
         return self.st
 
 
-CLOSE = [("slonce i promienie na zadzie", 172, 42, (0, 3.2, 1.0), 3.6),
+CLOSE = [("szew za siodlem", 105, 30, (0.6, 3.5, 0.5), 1.8),
+         ("slonce i promienie na zadzie", 172, 42, (0, 3.2, 1.0), 3.6),
          ("traba z choragiewka", 112, 16, (1.2, 2.9, 1.0), 2.9),
          ("obwieszczenie w skorzanej tubie", 238, 16, (-1.1, 3.0, 0.9), 2.6),
          ("naczolek i pioropusz", 32, 8, (0, 5.7, -2.5), 3.6),
@@ -1014,4 +1067,4 @@ if __name__ == "__main__":
     B.NOT_WORN = (*B.NOT_WORN, "Traba", "Pioropusz", "Dzwonki", "Ozdoby", "Wstazki")
     if "--variant" in sys.argv:
         VARIANT = sys.argv[sys.argv.index("--variant") + 1]
-    run(Herald, styles, "gear_mountskin_herald", "Barwy herolda", "art/mounts/gear/gear_mountskin_herald.glb", "v2", **CFG)
+    run(Herald, styles, "gear_mountskin_herald", "Barwy herolda", "art/mounts/gear/gear_mountskin_herald.glb", "v3", **CFG)
