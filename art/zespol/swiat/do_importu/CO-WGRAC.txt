@@ -843,7 +843,7 @@ Potem tools/studio/sort_imports.luau i zapis miejsca.
 CO WGRAĆ (2026-12-26, Polana Królików v03, Wilcze Legowisko v03, zestaw dziki z nowym kamiennym wilkiem: podmiana)
 
 Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world:
-  world_rabbit_glade_01.glb      nory wkopane w kopiec, wysoki kopiec Króla Królików z dworem w kręgu łuków z korzeni, źródło w skale z wodospadem, warzywnik, kamienne siedzisko Króla; 31 897 trójkątów, 63 siatki
+  world_rabbit_glade_01.glb      nory wkopane w kopiec, wysoki kopiec Króla Królików z dworem w kręgu łuków z korzeni, źródło w skale z wodospadem, warzywnik, kamienne siedzisko Króla; 31 705 trójkątów, 65 siatek
   world_wolf_den_01.glb          skały bramy ze śladami pazurów, wielka czaszka jelenia, źródło i strumień, ścieżka na rampie, jaśniejsza Skała Wycia; 30 861 trójkątów, 37 siatek
   world_seat_set_wild_01.glb     zmieniony tylko wilk (niższy, wyraźne uszy, ogon na cokole)
 Potem tools/studio/sort_imports.luau i zapis miejsca.

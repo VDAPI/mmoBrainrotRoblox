@@ -1,6 +1,6 @@
 # swiat.polana-krolikow v03 (2026-12-26, po krytyce 83)
 
-`build_v03.py` → `v03.glb`, **31 897 trójkątów**, 37 obiektów, 63 siatki w grze. Obrazy: `widoki_v03.py` → `v03_1_wejscie.png` … `v03_4_z_gory.png`.
+`build_v03.py` → `v03.glb`, **31 705 trójkątów**, 37 obiektów, 65 siatek w grze. Obrazy: `widoki_v03.py` → `v03_1_wejscie.png` … `v03_4_z_gory.png`.
 - Nory są wkopane w kopiec: w skarpie jest wycięty otwór (`cut`), płaskie dno, nierówna ziemna warga, brew z darni i zwisająca
   trawa; najmniejsze nie mają pierścienia. Zamiast 28 nor na kopcu jest 16, na małych kopcach 5 (`mouth`: darniowy daszek wchodzący w stok).
 - Ziemia przed norami leży na stoku (raycast), nic nie wystaje w powietrze; kopczyk pod marchwią Króla też idzie po stoku.
@@ -8,6 +8,22 @@
 - Nad wielką norą: okap z darni, dwie rany w ziemi, gruby korzeń wchodzący do środka.
 - Król Królików: nogi z korzeni wchodzą w ziemię z rozłożonymi palcami, nad norą korona z plecionki: siedem zębów ze stokrotkami, małe marchwie.
 - Koła (świat) bez zmian: 31,8 / 20,0, plac 29,1, Elita 19,6, wejście 33, plac do Elity 18.
+
+Poprawki v03 po szóstej krytyce (84), układ bez zmian:
+- Górna nora pod drzewem jest jedna: bez dziury w ziemi nad nią, okap z darni tuż nad otworem, oba korzenie krótsze i odsunięte.
+- Trzy największe głazy na froncie siedzą głębiej, bez brązowych pęknięć; pod nimi ziemia i darń zamiast łuku cienia. Głaz nad
+  ścieżką przy (-17, 7) zostawia co najmniej 9 st. wysokości (`HEADROOM` w wydruku `build_v03.py`).
+- Oczy kamiennego zająca wpuszczone w głowę. Dolna tafla wodospadu szersza, bez czarnej szpary, mokre głazy u stóp, mniej
+  smug, szersze i zgodne z nurtem.
+
+Poprawki v03 po piątej krytyce (83), układ bez zmian:
+- Front kopca: zamiast stosu gładkich bloków na wpół zakopane głazy różnej wielkości (`STONES`, `outcrop`): odłupane płaszczyzny,
+  darń na wierzchu i u stóp; te same przy wodospadzie. W dawnej brązowej bliźnie jest nora między korzeniami.
+- Staw: zatoczka pod prawą strużką (`BAY`), brzeg tafli liczony z wysokości ziemi, więc dno nie wystaje; niski brzeg dookoła.
+- Korzeń nad wielką norą cienki na obu końcach, schodzi wzdłuż łuku. Skraj modelu (`rim_dip`) chowa się pod trawę gry
+  (`krolik_rim` w `tools/kit/world_models.py`), nie widać linii.
+- Nora Króla to izba (`den`): stos marchwi na słomie, latarnia, trzecie światło; kolizja: tył, boki i strop. Korona z jasnego
+  złotawego drewna (`korona`), marchewki wiszą na sznurkach. Ściany ukryte w ziemi i w kopcu są wycięte (`buried`).
 
 Poprawki v03 po czwartej krytyce (80), koła i drogi bez zmian (Elita 19,6, plac 29,1, wejście 33, plac do Elity 18):
 - Kopiec: skarpy to luźna siatka z wybrzuszeniami i okapami (`SWELLS`), prawdziwymi wgłębieniami gołej ziemi (`HOLLOWS`),

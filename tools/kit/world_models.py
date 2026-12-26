@@ -1636,7 +1636,8 @@ def ground_relief(objs, opts):
     the mesh is its own skirt, no ground; `cap` (x, y -> height or None): the ground no higher there. `even` (2026-12-24):
     a height more than that over the middle one of its neighbours is a moss tuft or a stone, not the ground, and a point
     missing among them (a wall's foot) is filled: both take the neighbours' middle height. `skirt` (2026-12-24): so many
-    points past the mesh's edge the ground stays at it, a little over: grass laps over the edge, no dark lip.
+    points past the mesh's edge the ground stays at it, a little over: grass laps over the edge, no dark lip. `rim`
+    (x, y -> height or None): the ground's own height where the mesh's rim dives under it, never let down.
     2026-12-24: at the end the grid is let down where the ground between its points would come through the mesh."""
     step = opts.get('step', 4.0)
     if opts.get('art'):
@@ -1649,7 +1650,7 @@ def ground_relief(objs, opts):
     skirt = opts.get('skirt', 0)
     x0, x1, y0, y1 = x0 - skirt * step, x1 + skirt * step, y0 - skirt * step, y1 + skirt * step
     nx, ny = round((x1 - x0) / step) + 1, round((y1 - y0) / step) + 1
-    rows = []
+    rows, rims = [], set()
     for j in range(ny):
         row = []
         for i in range(nx):
@@ -1658,6 +1659,10 @@ def ground_relief(objs, opts):
             if z is not None and z < opts.get('least', -9.0):
                 z = None
             cap = opts['cap'](x, y) if z is not None and opts.get('cap') else None
+            rim = opts['rim'](x, y) if z is not None and opts.get('rim') else None
+            if rim is not None:
+                rims.add((i, j))
+                z = rim
             row.append(None if z is None else round(z if cap is None else min(z, cap), 1))
         rows.append(row)
     for _ in range(4 if opts.get('even') else 0):  # (a tuft wider than a cell goes from its rim in)
@@ -1674,6 +1679,8 @@ def ground_relief(objs, opts):
     under = {}  # cell -> [(share x, share y, the mesh's height there)]
     for j in range(ny - 1):
         for i in range(nx - 1):
+            if rims & {(i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)}:
+                continue
             if inner[j][i] and inner[j][i + 1] and inner[j + 1][i] and inner[j + 1][i + 1]:
                 spots = [(u, v, top_at(trees, x0 + (i + u) * step, y0 + (j + v) * step)) for u in shares for v in shares]
                 four = rows[j][i], rows[j][i + 1], rows[j + 1][i], rows[j + 1][i + 1]
@@ -4848,7 +4855,7 @@ KROLIK_MATS = {'brzoza2': 'Wood', 'chaber': 'SmoothPlastic', 'jaskier': 'SmoothP
                'kapusta3': 'SmoothPlastic', 'marchew2': 'SmoothPlastic', 'nac2': 'Grass', 'koc_k': 'Fabric',
                'koc_n': 'Fabric', 'korzen2': 'Wood', 'lisc_d': 'Grass', 'lisc_j': 'Grass', 'trawa_j': 'Grass',
                'plot': 'WoodPlanks', 'plot2': 'WoodPlanks', 'udept': 'Grass', 'udept2': 'Ground',
-               'marchew_j': 'SmoothPlastic', 'skala_m': 'Slate', 'woda_j': 'Glass'}
+               'marchew_j': 'SmoothPlastic', 'skala_m': 'Slate', 'woda_j': 'Glass', 'korona': 'Wood', 'korona2': 'Wood'}
 # polana-krolikow/build_v02.py: the hill's middle, its path (HX, HY, SY, A0, RHO0, PITCH, HW, TURN), the great burrow's rings
 # (depth, half width, height)
 KROLIK_RINGS = [(-1.0, 6.1, 11.2), (2.5, 5.7, 10.4), (6.5, 7.6, 11.6), (12.0, 8.6, 12.2), (17.0, 7.2, 10.2),
@@ -4969,8 +4976,13 @@ def krolik_collision(objs, spec):
     # the king's mound: the giant carrot on its top, its door's arch of roots; the stone hare
     lift = top_at(grass, 52.5, 17.0) or 0.0
     out.append(cyl((53.8, 20.3), 2.5, (0.0, round(lift + 7.0, 1))))
-    # the king's door: the dark behind its mouth, the arch's two legs
-    out.append(seg_box((47.3, 13.9), (54.9, 11.1), 0.9, (-1.0, 6.6)))
+    # the king's door: his room behind it (its back, its sides, its roof under the turf, the hoard), the arch's two legs
+    def room(f, b):
+        return round(53.5 - 0.341 * f + 0.940 * b, 2), round(19.5 - 0.940 * f - 0.341 * b, 2)
+    out.append(seg_box(room(3.4, -4.2), room(3.4, 4.2), 0.9, (-1.0, 6.6)))
+    out += [seg_box(room(3.4, 4.6 * sg), room(8.6, 4.6 * sg), 0.7, (-1.0, 6.6)) for sg in (-1, 1)]
+    out.append(seg_box(room(5.9, -1.8), room(5.9, 1.8), 2.6, (6.2, 7.0)))
+    out.append(seg_box(room(5.4, -2.2), room(5.4, 1.2), 1.0, (-1.0, 2.4)))
     out += [cyl(p, 0.9, (-1.0, 5.2)) for p in ((45.7, 12.0), (54.7, 8.8))]
     out.append(cyl((-24.4, -54.0), 2.5, (0.0, round((top_at(grass, -24.4, -54.0) or 0.0) + 5.2, 1))))
     # the king's court (build_v03.py ARCHES, court): the arches' feet and tops, open to walk under; the mossy stones
@@ -5019,15 +5031,25 @@ def krolik_low(x, y):
     return 0.0 if abs(b) < 6.0 and 1.5 < a < 12.0 else None
 
 
+def krolik_rim(x, y, known={}):
+    """The glade's rim dives under the meadow (build_v03.py rim_dip): there the ground runs on at the height it had, just over it."""
+    ns = known.setdefault('ns', None) or art_namespace('polana-krolikow/build_v03.py')
+    known['ns'] = ns
+    if ns['edge_k'](x, y) < 0.955:
+        return None
+    return ns['ground_z'](x, y) + ns['rim_dip'](x, y) + 0.4
+
+
 PREPARED['world_rabbit_glade_01'] = {
     'art': 'polana-krolikow/v03.glb', 'source': 'swiat.polana-krolikow v03', 'prefix': 'krolik',
     'art_build': 'polana-krolikow/build_v03.py',
     'drop': ['world_rabbit_glade_01__ref'],
     'mats': dict(R13_MATS, **KROLIK_MATS),
-    'relief': {'names': ['krolik_grunt_p', 'krolik_grunt_t'], 'least': -3.0, 'skirt': 1, 'cap': krolik_low},
+    'relief': {'names': ['krolik_grunt_p', 'krolik_grunt_t'], 'least': -3.0, 'skirt': 1, 'cap': krolik_low, 'rim': krolik_rim},
     'transparent': {'krolik_woda': 0.3, 'krolik_woda_j': 0.25, 'krolik_piana': 0.2},
     'shadowless': ['krolik_woda', 'krolik_woda_j', 'krolik_piana', 'krolik_ogien', 'krolik_platki'],
-    'lights': [light((5.5, 1.5, 1.6), 18, 1.4, '#FFAD5C'), light((-2.4, 7.0, 1.9), 16, 1.6, '#FFAD5C')],
+    'lights': [light((5.5, 1.5, 1.6), 18, 1.4, '#FFAD5C'), light((-2.4, 7.0, 1.9), 16, 1.6, '#FFAD5C'),
+               light((53.5, 12.5, 1.9), 11, 0.9, '#FFA050')],
     'collide_fn': krolik_collision,
 }
 # (end polana-krolikow)
