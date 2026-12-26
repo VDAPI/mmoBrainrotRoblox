@@ -834,7 +834,13 @@ def dens():
         for k in range(2):
             t = rr.uniform(0, 6.28)
             p = Vector((x + rr.uniform(-1.4, 1.4), y + rr.uniform(-1.4, 1.4), 0.2))
-            bone(p, p + Vector((math.cos(t), math.sin(t), 0)) * rr.uniform(1.6, 2.6), 0.2, 'kosc' if k else 'kosc2')
+            d = Vector((math.cos(t), math.sin(t), 0)) * rr.uniform(1.6, 2.6)
+            if k:               # two bones never lie across each other: the second moves aside, away from the first
+                mid = p + d / 2 - (first[0] + first[1]) / 2
+                if mid.length < 2.6:
+                    p = p + (mid.normalized() if mid.length > 0.05 else Vector((1, 0, 0))) * (2.8 - mid.length)
+            first = (p, p + d)
+            bone(p, p + d, 0.2, 'kosc' if k else 'kosc2')
     skull((27.6, -14.6, 0.1), 1.0, 0.7)
     skull((-43.5, -21.5, 0.1), 0.95, -0.7, False)
 
