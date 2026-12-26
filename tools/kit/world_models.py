@@ -5329,8 +5329,7 @@ def mill_village_collision(objs, spec):
     for x, y in ((25.5, 1.5), (46.0, 3.0), (45.5, 16.5), (26.0, 17.5)):
         out.append(cyl((x, y), 0.45, (-0.2, 11.0)))
     out += [box((46.2, 49.0), (7.7, 10.3), (0.0, 4.2)), cyl((23.8, -0.2), 0.8, (-0.2, 3.0)), cyl((47.6, 4.6), 0.8, (-0.2, 3.0))]
-    # the green's low middle, walked over: the ring of slabs, the millstone in it (v03)
-    out += [cyl((18.5, -15.0), 4.8, (-0.3, 0.3)), cyl((18.5, -15.0), 3.25, (-0.3, 0.62))]
+    # (the millstone in the green has none: it is 0.42 high and the village road runs over its edge)
     # the lamp posts, the notice board
     for x, y in ((1.4, -20.6), (0.9, -4.4), (12.4, 8.6), (-10.6, 20.4)):
         out.append(cyl((x, y), 0.6, (-0.3, 8.5)))

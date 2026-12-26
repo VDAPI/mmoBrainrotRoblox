@@ -6,7 +6,7 @@
 return {
 	model = "world_mill_village_01",
 	box = { min = { -75.65, -58.5, -9 }, max = { 71.5, 63.2, 56.6 } },
-	tris = 31285,
+	tris = 31334,
 	meshMax = 7393,
 	colors = {
 		["wies_beczka"] = "#6E5238",
@@ -103,7 +103,22 @@ return {
 		["wies_zywoplot2"] = "#406238",
 	},
 	transparent = {},
-	shadowless = { "wies_kwiat", "wies_kwiat2", "wies_kwiat3", "wies_piana", "wies_ogien", "wies_okno", "wies_zar", "wies_sciezka", "wies_lina", "wies_papier", "wies_jablko", "wies_bruk", "wies_bruk2", "wies_bruk3" },
+	shadowless = {
+		"wies_kwiat",
+		"wies_kwiat2",
+		"wies_kwiat3",
+		"wies_piana",
+		"wies_ogien",
+		"wies_okno",
+		"wies_zar",
+		"wies_sciezka",
+		"wies_lina",
+		"wies_papier",
+		"wies_jablko",
+		"wies_bruk",
+		"wies_bruk2",
+		"wies_bruk3",
+	},
 	collide = {
 		{ kind = "box", x = { -50, -28 }, y = { 22.5, 43.5 }, z = { -1.5, 13 } },
 		{ kind = "box", x = { -51.8, -26.2 }, y = { 20.7, 45.3 }, z = { 13, 34 } },
@@ -182,8 +197,6 @@ return {
 		{ kind = "box", x = { 46.2, 49 }, y = { 7.7, 10.3 }, z = { 0, 4.2 } },
 		{ kind = "cyl", c = { 23.8, -0.2 }, r = 0.8, z = { -0.2, 3 } },
 		{ kind = "cyl", c = { 47.6, 4.6 }, r = 0.8, z = { -0.2, 3 } },
-		{ kind = "cyl", c = { 18.5, -15 }, r = 4.8, z = { -0.3, 0.3 } },
-		{ kind = "cyl", c = { 18.5, -15 }, r = 3.25, z = { -0.3, 0.62 } },
 		{ kind = "cyl", c = { 1.4, -20.6 }, r = 0.6, z = { -0.3, 8.5 } },
 		{ kind = "cyl", c = { 0.9, -4.4 }, r = 0.6, z = { -0.3, 8.5 } },
 		{ kind = "cyl", c = { 12.4, 8.6 }, r = 0.6, z = { -0.3, 8.5 } },
@@ -317,5 +330,8 @@ return {
 		{ kind = "smoke", p = { -45.4, 38.1, 56.2 } },
 		{ kind = "smoke", p = { -18, -22.5, 17.2 } },
 	} :: { any },
-	spin = { { prefix = "wies_kolo_1", p = { -39, 54.5, 4.9 }, speed = 12 }, { prefix = "wies_kolo_2", p = { -60, 54, 2.9 }, speed = 15 } },
+	spin = {
+		{ prefix = "wies_kolo_1", p = { -39, 54.5, 4.9 }, speed = 12 },
+		{ prefix = "wies_kolo_2", p = { -60, 54, 2.9 }, speed = 15 },
+	},
 }

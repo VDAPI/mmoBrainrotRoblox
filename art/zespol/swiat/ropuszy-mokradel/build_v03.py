@@ -1856,7 +1856,7 @@ def dead_willow():
     for k in range(6):                   # roots gripping the rim
         q = k * 1.05 + 0.4
         e = Vector((x + math.cos(q) * 6.0, y + math.sin(q) * 6.0, 0))
-        e.z = gz(e.x, e.y) - 0.5
+        e.z = gz(e.x, e.y) - 1.1
         limb('suche2' if k % 2 else 'suche', (x + math.cos(q) * 1.3, y + math.sin(q) * 1.3, z + 2.2), e, 0.95, 0.25, 5)
     # the split: a dark hollow in the trunk towards the wallow, its lips of pale wood
     n = -o_
@@ -1881,8 +1881,8 @@ def dead_willow():
             strand(b, rr.uniform(2.6, 5.2), rr.uniform(0.6, 1.0), 'sucha' if q % 2 else 'wit2', rr.uniform(-0.6, 0.6), rr.uniform(0, 3))
     blob('mech', P[2] + Vector((0, 0, 1.0)) - t_ * 0.9, (1.7, 1.6, 0.9), 4, 11)
     blob('mech2', P[3] + Vector((0, 0, 1.1)) - t_ * 0.6, (1.6, 1.3, 0.7), 5, 10)
-    shelf(B + Vector((0, 0, 5.4)) - t_ * 1.7, math.atan2(-t_.y, -t_.x), 1.7, 2)
-    shelf(B + Vector((0, 0, 7.4)) - t_ * 1.0, math.atan2(-t_.y, -t_.x), 1.25, 3)
+    shelf(B + Vector((0, 0, 5.4)) + t_ * 2.3, math.atan2(t_.y, t_.x), 1.7, 2)      # the net hangs on the other side
+    shelf(B + Vector((0, 0, 7.4)) + t_ * 2.8, math.atan2(t_.y, t_.x), 1.25, 3)
     # the toad net thrown over the lowest bough and pegged out in a fan, floats on its hem
     top_a, top_b = P[2] - t_ * 1.6 + n * 0.9 + Vector((0, 0, 1.3)), P[2] - t_ * 6.2 + n * 0.2 + Vector((0, 0, 5.0))
     N, K = 6, 5

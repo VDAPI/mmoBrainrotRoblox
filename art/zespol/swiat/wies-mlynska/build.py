@@ -1081,7 +1081,7 @@ def paving():
 def millstone(gx, gy):
     """The green's low middle, two steps one walks over: a ring of dressed slabs with ears of wheat, in it the village's first
     millstone in its iron hoop, dressed in seven harps of furrows, the iron rynd with three arms in its eye."""
-    n, R0, R1, z0, z1 = 21, 3.3, 4.85, 0.3, 0.62
+    n, R0, R1, z0, z1 = 21, 3.3, 4.85, 0.3, 0.42              # low: the village road runs over its edge
 
     def ring(r_, k, z, m_=n):
         a = 2 * math.pi * k / m_
@@ -1255,7 +1255,7 @@ def mill():
         G = 'mlyn_dach'
         chimney(-7.6, 4.6, z3 + 4, zr + 2.6, 2.8, lean=-0.4)
         # weather vane: a fish on a rod
-        cyl('metal', (10.4, 0, zr), 0.14, 3.6, 5)
+        cyl('metal', (10.4, 0, zr - 1.4), 0.14, 5.0, 5)
         hull('metal', [(8.6, 0.1, zr + 3.9), (10.4, 0.1, zr + 4.6), (10.4, 0.1, zr + 3.2), (11.7, 0.1, zr + 3.9), (10.4, -0.1, zr + 3.9)])
         hull('metal', [(8.8, 0.08, zr + 3.9), (7.8, 0.08, zr + 4.5), (7.8, 0.08, zr + 3.3), (8.4, -0.08, zr + 3.9)])
     # the lower wing over the second wheel
@@ -2908,6 +2908,8 @@ def cull(objs):
             W = [o.matrix_world @ v.co for v in f.verts]
             c = sum(W, Vector()) / len(W)
             spots = [c] + [c.lerp(w, 0.93) for w in W] + [c.lerp((w + W[i - 1]) / 2, 0.93) for i, w in enumerate(W)]
+            if abs(n.z) < 0.35 and any(k in o.data.materials[f.material_index].name for k in ('lupek', 'sliwka', 'rdza', 'gont')):
+                continue                                         # the steps between the courses of a roof all stay
             big = f.calc_area() > 2.5
             if big:                                              # a wall between its timbers: every stud and a half of it
                 for i in range(1, len(W) - 1):
