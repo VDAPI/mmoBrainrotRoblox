@@ -1,3 +1,19 @@
+# swiat.ropuszy-mokradel v03 (2026-12-26, wpięte: `world_toad_mire_01`, obóz `toad_mire`)
+
+Powód: krytyk dał v02 84 punkty. Buduje `build_v03.py`; układ, koła i skala jak w v02.
+
+- **31 043 trójkąty**, 93 siatki w grze, największa 1364. Obrys x −63.5…79.3, y −75.8…60.8.
+- **Kończyny ropuch**: obie ropuchy przy wejściu mają zgięte przednie łapy z czterema tępymi palcami (`hand`), złożone tylne nogi i długie stopy z błoną (`webfoot`); wielka ropucha kładzie rozłożone palce na wodzie. Wszystko trzyma się gruntu (`gz`).
+- **Miejsce Elity**: martwa wierzba (68.7, −65.7) od pustej strony: sieć przerzucona przez konar i przybita kołkami, dwie klatki i tyczki przy pniu (`dead_willow`).
+- **Skóra**: brodawki (`wart`) na brwiach, grzbiecie i policzkach, mokry, jaśniejszy ton `skora_m`.
+- **Trawa przy wejściu**: bliższe tony, brzeg błota wyznaczają same ścianki murawy (`mud_line`).
+- **Poprawione**: korona nasunięta na środkowy liść tronu; ości, ważka i pancerze chrząszczy leżą na gruncie; kładka kończy się na belce i słupkach w błotnym progu paszczy (`DRY`), bez pasa wody; brzuchy ropuch schodzą w ziemię; kropki siedzą na kapeluszach; kwiaty mają łodygi; lilie leżą na liściach i wodzie, nie nad nimi.
+- Przestawione: latarnia kładki (31.8, 7.7), muchomory (29.4, −58.2) i (−35, −44.6).
+- Koła w studach świata, przed / po: plac 25,1 / 25,1, Elita 22,0 / 22,0, wejście 34 / 34, plac do Elity 25 / 25.
+- Obrazy: `v03_1` wejście, `v03_2` plac, `v03_3` miejsce Elity, `v03_4` z góry.
+
+---
+
 # swiat.ropuszy-mokradel v02 (2026-12-26, wpięte: `world_toad_mire_01`, obóz `toad_mire`)
 
 Powód: v01 było za jasne i zabawkowe. Buduje `build_v02.py` (v01: `build.py`); rzeźby to pola odległości pocięte na ścianki (`sculpt`).
