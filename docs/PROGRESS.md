@@ -619,7 +619,7 @@
   bossa między łapami).
 - **Jaskinie R04b** (2026-12-24): modele Zamarzniętej Twierdzy (ocena 100, potem poprawione koszary) czekają na import paczki (i skał z R01) oraz przegląd
   w Studio (tafla `Glass` przed Ścianą Poległych, płaskie bruki i kry 0,2–0,5 st. nad gruntem, górne krawędzie wnęk, kolizja z prostych brył).
-- **Jaskinie R09** (2026-12-25): 11 paczek (`CO-WGRAC-jaskinie-R09.txt`) czeka na ponowny import i przegląd w grze. Budżety jaskiń są
+- **Jaskinie R09** (2026-12-25): 11 paczek zaimportowanych, część sal obejrzana w grze. R10 (Kurhan, brama wyjścia): `cave_pack_barrow_01.glb` czeka na ponowny import. Budżety jaskiń są
   pełne: nowa rzecz wymaga zdjęcia innej. Obrazy map Nory, Kopca i Kryjówki do odświeżenia.
 - **Jaskinie R05, R05b** (2026-12-24): paczki `mine`, `warren`, `smugglers` oraz sale `azgor`, `morvane`, `vaelgrath` zaimportowane, czekają
   na zrzuty z gry; minimapa Kopca i Kryjówki do odświeżenia. Otwarte: dziura w Kopalni 5, uwagi krytyka „na później” (WPISY).

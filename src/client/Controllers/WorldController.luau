@@ -1060,6 +1060,11 @@ decoratePortal = function(instance: Instance)
 			gui.Destroying:Connect(function()
 				connection:Disconnect()
 			end)
+			-- the sketch may have come while this waited for the folder: ChildAdded would never fire for it
+			if MapSketch.isBuilt(target.id) then
+				connection:Disconnect()
+				refresh()
+			end
 		end)
 	end
 	prompt.Triggered:Connect(function()

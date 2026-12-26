@@ -9294,3 +9294,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-25 (Popielny Arcymag): włosy rysowane w całości (było `low`, łysy czubek); długie fryzury i koki zamieniane na takie, które mieszczą się w kołnierzu.
 - 2026-12-26 (K02, stroje tylko dla kobiet): 8 nowych strojów (`BODY = "f"`), 5 z nich to pary męskich w tej samej cenie. Wgrywa się obie wersje, `lb_`/`kb_` i `lbk_`/`kbk_`, jak przy Gwiezdnej Sukni, bo gotowość i wygląd stroju idą z pierwszej.
 - 2026-12-26 (kafelki K02): do wgrania `ui_shop_12.png` nowy strój pokazuje obraz podobnego stroju (`UiArt.STAND_IN`), światła znak. Welony Wyroczni są odsunięte od siebie tylko w kobiecym kroju, męskie pliki bez zmian.
+- 2026-12-26 (jaskinie R10): portal wyjścia zawsze stoi w bramie z miejsca, nigdy sam; znak kultu jest z boku portalu, nie nad nim (napis z nazwą mapy, a oko nad otworem dawałoby twarz).
+- 2026-12-26 (kwiaty i trzciny na Łąkach, po obejrzeniu w grze): `DecorController` ma jedną próbę na 370 studów kwadratowych, więc pojedyncze kwiaty i trzciny ginęły. Na ziemiach krain jedna próba stawia teraz całą kępę
+  (`patch`: 10 główek w promieniu 5, 11 źdźbeł w 2,6), a brzegi wody mają własne dodatkowe próby. Przy potworach trzciny mają najwyżej 0,85 studa.
+- 2026-12-26 (posągi Lodowej Warowni): kamienni rycerze są z ciemnego kamienia z jasnymi krawędziami; jasnoszary na śniegu wypalał się w grze do bieli.
+- Tarcza w postawie bojowej trzymana pod brodą (`CharacterLife.SHIELD`), łuk w spoczynku obrócony na zewnątrz, więc widać go też od przodu. Kobieta i mężczyzna mają te same długości rąk, więc te same pozy.
+- 2026-12-26 (jaskinie, po zrzucie z gry): malowany portal poza miastem stoi 0,5 studa niżej (`Prefabs.PORTAL_SINK`), żeby jego kwadratowa płyta nie leżała na podłodze; fioletowe światło warsztatu w Kurhanie 1,5 → 0,7, bo kamień był wyprany.

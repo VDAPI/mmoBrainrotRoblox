@@ -18984,3 +18984,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `tools/postac/roblox_k.py`: pudełka wycinane przed przełożeniem na kobiece ciało (Uczeń Akademii ma swój krój), `STACKED` (welony Wyroczni na karku). `Data/OutfitsK`: 38 strojów.
 - Kafelki 8 strojów i 5 świateł na `ui_shop_12.png` (komórki 718–730, arkusz jeszcze nie wgrany): `okno/render_postaci.py` (`WOMEN`), `okno/ikony_swiatel.py`; `UiArt.STAND_IN`.
 - Paczka poza repo: `garderoba/do_importu/K02-kobiece-stroje` i `CO-WGRAC-K02.txt`. Bez Studio.
+
+## Jaskinie R10: brama wyjścia w Kurhanie (2026-12-26)
+- `art/zespol/jaskinie/kurhan` (`exitgate`): portal wyjścia w sali 1 stoi w dolmenie zamiast sam pod ścianą; warsztat malarzy znaków przesunięty obok. Krytyk wpuścił. Do importu: `CO-WGRAC-jaskinie-R10.txt` (1 paczka).
+## Tarcza i łuk od przodu (2026-12-26)
+- `Data/CharacterLife.SHIELD`, `Data/WeaponLooks.REST_POSES.bow`, `AnimationController` (druga ręka nie puszcza tarczy przy `/weaponpreview`). Sprawdzone na bryłach, bez Studio.

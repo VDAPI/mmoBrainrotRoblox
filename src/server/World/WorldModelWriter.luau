@@ -18,7 +18,8 @@
 --   * the invisible collision (Util/TownModels.collide, "Collide" parts in WorldModelCollision_<id>), and the
 --     placeholder parts a model replaces (the burnt ford's grey timbers of World/PassWriter) removed.
 -- A model not imported yet (or the kit switched off) is skipped without a word, and its pads are not written: the
--- world stays as it was. Called by WorldBuilder.buildLate last, and again after an admin rebuild of a map (the base
+-- world stays as it was. 2026-12-26: WorldBuilder.buildLate places each model as soon as the ground round it is done, the
+-- nearest to a player first (start + run, Logic/ModelOrder), not all of them after the last map. Called again after an admin rebuild of a map (the base
 -- heights are kept, so the pads land where they did).
 
 local CollectionService = game:GetService("CollectionService")
@@ -29,6 +30,7 @@ local Shared = ReplicatedStorage.Shared
 local BlueprintBuild = require(Shared.Util.BlueprintBuild)
 local KitAssets = require(Shared.Util.KitAssets)
 local Log = require(Shared.Util.Log)
+local ModelOrder = require(Shared.Logic.ModelOrder)
 local Steps = require(Shared.Logic.Steps)
 local TownModels = require(Shared.Util.TownModels)
 local TerrainLayers = require(Shared.Logic.TerrainLayers)
@@ -441,9 +443,19 @@ local function placeOne(entry: any, root: Instance, parent: Instance): Model?
 	return placed
 end
 
--- Places every imported model of the open world into Workspace.World.WorldModels (rebuilt from scratch: idempotent).
--- Returns how many stand.
-function WorldModelWriter.writeAll(root: Instance, pace: (() -> ())?): number
+-- The models still to be placed (WorldModelWriter.start) and which of them were tried.
+export type Job = {
+	folder: Folder,
+	entries: { any },
+	spots: { ModelOrder.Spot },
+	after: { { number } },
+	done: { [number]: boolean },
+	left: number,
+	count: number, -- how many stand
+}
+
+-- Clears Workspace.World.WorldModels and lists what goes into it.
+function WorldModelWriter.start(root: Instance): Job
 	local old = root:FindFirstChild(WorldModelWriter.FOLDER)
 	if old then
 		old:Destroy()
@@ -451,22 +463,80 @@ function WorldModelWriter.writeAll(root: Instance, pace: (() -> ())?): number
 	local folder = Instance.new("Folder")
 	folder.Name = WorldModelWriter.FOLDER
 	folder.Parent = root
-	local count = 0
+	local entries = {}
+	local spots = {}
 	for _, entry in WorldModels.active() do
-		local ok, result = pcall(placeOne, entry, root, folder)
+		if TownModels.present(entry.geo.model) then
+			table.insert(entries, entry)
+			table.insert(spots, ModelOrder.spot(entry))
+		end
+	end
+	return {
+		folder = folder,
+		entries = entries,
+		spots = spots,
+		after = ModelOrder.after(spots),
+		done = {},
+		left = #entries,
+		count = 0,
+	}
+end
+
+-- Whether WorldModelWriter.run would place anything now.
+function WorldModelWriter.ready(
+	job: Job,
+	unbuilt: { ModelOrder.Rect },
+	from: { ModelOrder.Point },
+	go: ((distance: number) -> boolean)?
+): boolean
+	local i, distance = ModelOrder.next(job.spots, job.after, job.done, unbuilt, from)
+	return i ~= nil and (go == nil or go(distance))
+end
+
+-- Places the models of `job` whose ground no step of `unbuilt` will write any more (Logic/ModelOrder), the nearest to
+-- `from()` first, while `go(distance)` says so. Returns how many it tried.
+function WorldModelWriter.run(
+	root: Instance,
+	job: Job,
+	unbuilt: { ModelOrder.Rect },
+	from: () -> { ModelOrder.Point },
+	go: ((distance: number) -> boolean)?,
+	pace: (() -> ())?
+): number
+	local tried = 0
+	while job.left > 0 do
+		local i, distance = ModelOrder.next(job.spots, job.after, job.done, unbuilt, from())
+		if not i or (go and not go(distance)) then
+			break
+		end
+		job.done[i] = true
+		job.left -= 1
+		tried += 1
+		local entry = job.entries[i]
+		local ok, result = pcall(placeOne, entry, root, job.folder)
 		if not ok then
 			log:error("world model %s failed: %s", entry.placement.id, tostring(result))
 		elseif result then
-			count += 1
+			job.count += 1
 		end
 		if pace then
 			pace()
 		end
 	end
-	if count > 0 then
-		log:info("%d world models placed", count)
+	return tried
+end
+
+-- Places every imported model of the open world into Workspace.World.WorldModels (rebuilt from scratch: idempotent).
+-- Returns how many stand.
+function WorldModelWriter.writeAll(root: Instance, pace: (() -> ())?): number
+	local job = WorldModelWriter.start(root)
+	WorldModelWriter.run(root, job, {}, function()
+		return {}
+	end, nil, pace)
+	if job.count > 0 then
+		log:info("%d world models placed", job.count)
 	end
-	return count
+	return job.count
 end
 
 return WorldModelWriter
