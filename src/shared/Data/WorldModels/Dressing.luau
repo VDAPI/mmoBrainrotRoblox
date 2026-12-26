@@ -51,7 +51,7 @@ local DRESSING: { Dressing } = {
 		set = "wild",
 		pieces = {
 			{ piece = "drzewo", at = { 41.4, -85.4 }, yaw = 150 },
-			{ piece = "runa2", at = { 72.8, -35.7 }, yaw = 325 },
+			{ piece = "runa2", at = { -44, -84 }, yaw = 25 },
 			{ piece = "kosci", at = { 66.3, -24.5 }, yaw = 345 },
 		},
 	},
