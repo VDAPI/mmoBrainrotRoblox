@@ -152,30 +152,15 @@
   paczka `do_wgrania/najemnik-fix` (płaszcz jako Layered + `kb_najemnik_polnocy`) czeka na wgranie, do tego czasu
   w grze bez łba wilka.
 
-- **Zbroje konia i lwa, nowy Duszek (postac R17, 2026-12-24):** w kodzie, 3 modele czekają na import (`garderoba/do_importu/R17-zbroje-duszek`),
-  do tego czasu stare. Ikony w `ui_shop_12.png` (bez id, jeszcze nie wgrywać). Nieobejrzane w Studio: strzemiona w galopie, żagle lwa a szeroka
-  peleryna, ruch strzępów Duszka.
-- **Złoty Gryf, Kupiecki juk, ślady bez kwadratów (postac R18, 2026-12-24):** w kodzie, 2 modele czekają na import
-  (`garderoba/do_importu/R18-gryf-kupiec`), do tego czasu stare. Nieobejrzane w Studio: strzemiona gryfa w galopie, światło latarni, pierwsze założenie
-  śladu, aury i efektu broni w nowej sesji (bez kwadratów), pierwszy awans, jasny brzeg śladu Zorzy na dole (`TOP_END` w `Vfx/TrailFx`).
-- **Barwy Łąk, Grzywa Słońca, Gryf Niebios (postac R19, 2026-12-25):** w kodzie, 3 modele czekają na import
-  (`garderoba/do_importu/R19-laki-slonce-niebo`), do tego czasu stare. Ikony w `ui_shop_12.png` (bez id, jeszcze nie wgrywać). Nieobejrzane w
-  Studio: strzemiona w galopie, kosze i zioła konia, tarcza promieni lwa, proporce gryfa, sierść pod naramiennikiem gryfa.
-- **Lew Wojenny, Dziki Gryf, Kościany Warg (postac R20, 2026-12-25):** w kodzie, 3 modele czekają na import
-  (`garderoba/do_importu/R20-lew-gryf-warg`), do tego czasu stare. Ikony w `ui_shop_12.png` (bez id, jeszcze nie wgrywać). Nieobejrzane w
-  Studio: strzemiona w galopie, czy chorągwie lwa nie migoczą z daleka (dwie strony sukna 0,022 studa od siebie), poroże gryfa, żebra warga.
-- **Warg Najeźdźcy, Mroźny Warg, Cienisty Warg (postac R21, 2026-12-25):** w kodzie, 3 modele czekają na import
-  (`garderoba/do_importu/R21-wargi`), do tego czasu stare. Ikony w `ui_shop_12.png` (bez id, jeszcze nie wgrywać). Nieobejrzane w
-  Studio: czy import sam ustawia maskę świecenia run Cienistego Warga (`EmissiveMaskContent`), strzemiona w galopie, lód i księżyc a peleryny.
-- **Szronowy Smok, Rząd Smoczego Jeźdźca, Całun Morvane, Śnieżny Lis, Żaba (postac R25, 2026-12-26):** w kodzie, 5 modeli czeka na import
-  (`garderoba/do_importu/R25-smoki-calun-lis-zaba`), do tego czasu stare. Sześć kafelków na `ui_shop_12.png` (pola 757–762) jeszcze pustych, arkusza nie wgrywać.
-  Nieobejrzane w Studio: maska świecenia Całunu (`EmissiveMaskContent`), szron za siodłem, peleryny a zad smoka, strzemiona w galopie, siad Śnieżnego Lisa, skok Żaby.
-- **Smok Burzy, Rząd Pierwszej Wiosny, Ogar, Sowa (postac R24, 2026-12-26):** w kodzie, 4 modele czekają na import
-  (`garderoba/do_importu/R24-smok-wiosna-ogar-sowa`), do tego czasu stare; ikony stare. Nieobejrzane w Studio: maska świecenia błyskawicy (`EmissiveMaskContent`),
-  iskry między piorunochronami, peleryny a zad smoka, strzemiona w galopie, uszy Ogara w biegu. Wilki i szczenięta do importu `R09-zwierzaki` mają wygląd generowany.
-- **Rząd Gladiatora, Czaprak straży latarń, Lisek, Kotek (postac R23, 2026-12-26):** w kodzie, 4 modele czekają na import
-  (`garderoba/do_importu/R23-zbroje-zwierzaki`), do tego czasu stare; ikony stare. Nieobejrzane w Studio: maska świecenia latarń (`EmissiveMaskContent`),
-  strzemiona w galopie, latarnie a peleryny, siad i ruch Kotka. Popielata maść Czapraka nie działa (`Mounts.coatTint` tylko przyciemnia).
+- **Ikony i mapy świecenia Garderoby (2026-12-26):** `ui_shop_12.png` i 4 mapy (latarnie, Smok Burzy, Obsydianowy Smok, Całun) wgrane i podpięte. Do obejrzenia w grze.
+- **Zbroje konia i lwa, nowy Duszek (postac R17, 2026-12-24):** w kodzie i w Studio (`garderoba/do_importu/R17-zbroje-duszek`). Nieobejrzane w grze: strzemiona w galopie, żagle lwa a szeroka peleryna, ruch strzępów Duszka.
+- **Złoty Gryf, Kupiecki juk, ślady bez kwadratów (postac R18, 2026-12-24):** w kodzie i w Studio (`garderoba/do_importu/R18-gryf-kupiec`). Nieobejrzane w grze: strzemiona gryfa w galopie, światło latarni, pierwsze założenie śladu, aury i efektu broni w nowej sesji (bez kwadratów), pierwszy awans, jasny brzeg śladu Zorzy na dole (`TOP_END` w `Vfx/TrailFx`).
+- **Barwy Łąk, Grzywa Słońca, Gryf Niebios (postac R19, 2026-12-25):** w kodzie i w Studio (`garderoba/do_importu/R19-laki-slonce-niebo`). Nieobejrzane w grze: strzemiona w galopie, kosze i zioła konia, tarcza promieni lwa, proporce gryfa, sierść pod naramiennikiem gryfa.
+- **Lew Wojenny, Dziki Gryf, Kościany Warg (postac R20, 2026-12-25):** w kodzie i w Studio (`garderoba/do_importu/R20-lew-gryf-warg`). Nieobejrzane w grze: strzemiona w galopie, czy chorągwie lwa nie migoczą z daleka (dwie strony sukna 0,022 studa od siebie), poroże gryfa, żebra warga.
+- **Warg Najeźdźcy, Mroźny Warg, Cienisty Warg (postac R21, 2026-12-25):** w kodzie i w Studio (`garderoba/do_importu/R21-wargi`). Nieobejrzane w grze: czy import sam ustawia maskę świecenia run Cienistego Warga (`EmissiveMaskContent`), strzemiona w galopie, lód i księżyc a peleryny.
+- **Szronowy Smok, Rząd Smoczego Jeźdźca, Obsydianowy Smok, Całun Morvane, Śnieżny Lis, Żaba (postac R25, 2026-12-26):** w kodzie i w Studio (`garderoba/do_importu/R25-smoki-calun-lis-zaba`). Nieobejrzane w grze: maska świecenia Całunu (`EmissiveMaskContent`), szron za siodłem, peleryny a zad smoka, strzemiona w galopie, siad Śnieżnego Lisa, skok Żaby.
+- **Smok Burzy, Rząd Pierwszej Wiosny, Ogar, Sowa (postac R24, 2026-12-26):** w kodzie i w Studio (`garderoba/do_importu/R24-smok-wiosna-ogar-sowa`). Nieobejrzane w grze: maska świecenia błyskawicy (`EmissiveMaskContent`), iskry między piorunochronami, peleryny a zad smoka, strzemiona w galopie, uszy Ogara w biegu.
+- **Rząd Gladiatora, Czaprak straży latarń, Lisek, Kotek (postac R23, 2026-12-26):** w kodzie i w Studio (`garderoba/do_importu/R23-zbroje-zwierzaki`). Nieobejrzane w grze: maska świecenia latarń (`EmissiveMaskContent`), strzemiona w galopie, latarnie a peleryny, siad i ruch Kotka. Popielata maść Czapraka nie działa (`Mounts.coatTint` tylko przyciemnia).
 - **Nowy Smoczek (postac R15, 2026-12-24):** w kodzie, model `pet_drake` czeka na import (`R15-zwierzaki`); do tego czasu stary Smoczek bez zmian,
   bez dymka. Ikona w sklepie nadal stara. Nieobejrzane w Studio: dymek w świecie i w podglądzie, powieki, skrzydła w ciasnych miejscach.
 - **Gwiezdna Suknia na ciele B (postac R15, 2026-12-24):** 600, w kodzie; paczka `garderoba/do_importu/R15-stroje` czeka na wgranie, razem z
@@ -204,7 +189,7 @@
   bufy i kołnierz Szlachcica a długie fryzury, długa broń na plecach a tuba Wędrowca, buty Mieszczanina i Szlachcica
   (3–7 punktów poza klatką, do 0,25), Neony girlandy przy suwakach. Brak: barwienia (maski gotowe w rundzie), sezonowość.
 
-- **8 kobiecych strojów (K02, 2026-12-26):** w kodzie, czekają na import (`garderoba/do_importu/K02-kobiece-stroje`, `CO-WGRAC-K02.txt`) i na id arkusza `ui_shop_12.png`.
+- **8 kobiecych strojów (K02, 2026-12-26):** w kodzie i w Studio, razem z ikonami; nieobejrzane w grze.
 - **4 stroje R05 na ciele B (postac R05, 2026-12-17):** Żelazny Lord, Uczeń Akademii, Tropiciel, Pielgrzym
   w kodzie; paczka `do_wgrania/postac-R05` (`LISTA.md`, import po jednym stroju) czeka na wgranie. Nieobejrzane w
   Studio: kołysanie ogona kaptura Pielgrzyma (łańcuch HoodTail+HoodTailEnd jako jedna część, bez zgięcia w węźle),

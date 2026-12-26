@@ -430,6 +430,7 @@ end)
 -- without its picture, fails here. After an upload add the file with its new id and hash (the message prints them).
 local UPLOADED: { [string]: { id: string, sha: string } } = {
 	["ui_status_02.png"] = { id = "rbxassetid://108983529824976", sha = "de853ad03546a7d9" },
+	["ui_shop_12.png"] = { id = "rbxassetid://92924989546331", sha = "fe05569f43ad6e1c" },
 	["ui_shop_13.png"] = { id = "rbxassetid://124958586765894", sha = "fc2c46ae5e1061c7" },
 	["ui_map_02.png"] = { id = "rbxassetid://111388835024993", sha = "7db5da1137f5bbff" },
 	["ui_hudicons_05.png"] = { id = "rbxassetid://109936963476298", sha = "fc32de0000fcea2a" },

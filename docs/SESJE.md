@@ -19037,3 +19037,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
   `tools/anim/rigs`, `Data/Cosmetics` (efekt `frost` Szronowego Smoka).
 - Kafelki R24: `tools/postac/okno/render_nagrod.py` (stroje z nagród: mapy z `nagrody.py maps`, kamera i światło `render_postaci.py`), `okno/ikony.py`, `art/ui/ui_shop_12.png`, `ui_art.json`, `Data/UiArt`, `Logic/UiArt`. Źródła 512 px i przegląd poza repo: `zespol/postac/R24/ikony/`.
 - Szkielety sprawdzone przed scaleniem: Szronowy Smok i Smoczy Jeździec mają kości Vaelgratha, Całun Morvane'a. Paczka poza repo: `garderoba/do_importu/R25-smoki-calun-lis-zaba`, `CO-WGRAC-R25.txt`; Obsydianowy Smok v7 (`smok_obsydian.py`, zasady 23–27 w README) jest w tej samej paczce, ma mapę świecenia w złotych pęknięciach. Bez Studio.
+
+## 2026-12-26 postac: ikony Garderoby wgrane
+- `Data/UiArtSheets` (id `ui_shop_12.png`), `UPLOADED` w `tests/uiart.spec.luau`. 59 kafelków z tego arkusza zastępuje stare obrazy i zastępniki (`UiArt.STAND_IN`).
