@@ -2362,13 +2362,9 @@ table.insert(PLACEMENTS, {
 GEO.world_basilisk_lair_01 = require("@self/Models/world_basilisk_lair_01") :: any
 table.insert(PLACEMENTS, {
 	id = "basilisk_lair",
-	-- 2026-12-23 (owner: no room in the places): enlarged; the pack lies in the way in, the Elite in the basin before the jaw
+	-- 2026-12-23 (owner: no room in the places): enlarged; model v02 (2026-12-26): the pack's own yard inside the walls,
+	-- the Elite on its stage of basalt before the jaw
 	scale = 1.4,
-	-- two hollows in the rock of the way in's shoulders a jump does not lead out of at this size (world_audit TRAP)
-	fill = {
-		{ kind = "box", x = { -33, -30 }, y = { -48, -45 }, z = { 0, 5 } },
-		{ kind = "box", x = { 27, 30 }, y = { -48, -45 }, z = { 3, 9 } },
-	},
 	model = "world_basilisk_lair_01",
 	map = "ashen",
 	role = "camp",
@@ -2377,7 +2373,7 @@ table.insert(PLACEMENTS, {
 	-- on its flat (Data/Terrain/ashen, the open world only: over the old pit and a cold crack)
 	ground = { samples = { { 0, -45 }, { -40, -20 }, { 40, -20 }, { -30, 30 }, { 30, 35 } }, sink = 0 },
 	pads = {},
-	clear = 78,
+	clear = 80,
 	persistent = false,
 	replacesBuilds = { "basiliskDen", "Detail_StoneBeast_1", "Detail_StoneBeast_2", "Detail_StoneBeast_3" },
 	sites = { "basiliskDen", "basiliskJaw" },
@@ -2385,10 +2381,10 @@ table.insert(PLACEMENTS, {
 		-- 2026-12-25: a second seat of the Crags' one large ground (the Ash Road's before, whose ground moved east)
 		area = "ashen_crags",
 		kind = "basilisk",
-		plaza = { { 0, -48, 14.9 } },
-		elite = { x = 0, y = -16, r = 17, variant = "elite" },
-		gate = { 0, -62 },
-		door = { 0, -70 },
+		plaza = { { 0, -37, 21 } },
+		elite = { x = 0, y = 7.5, r = 17.4, variant = "elite" },
+		gate = { 0, -64 },
+		door = { 0, -78 },
 	},
 })
 -- (end leze-bazyliszka)

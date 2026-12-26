@@ -95,9 +95,9 @@ local DRESSING: { Dressing } = {
 		place = "basilisk_lair",
 		set = "wild",
 		pieces = {
-			{ piece = "gniazdo", at = { -30.3, -14.3 }, yaw = 75 },
-			{ piece = "bazalt", at = { 34.5, -19.4 }, yaw = 275 },
-			{ piece = "kosci", at = { 34, -79.6 }, yaw = 250 },
+			{ piece = "gniazdo", at = { 37.5, -45 }, yaw = 75 },
+			{ piece = "bazalt", at = { -68, -98 }, yaw = 275 },
+			{ piece = "kosci", at = { 56, -100 }, yaw = 250 },
 		},
 	},
 	{
