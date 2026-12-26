@@ -433,6 +433,7 @@ local PLACEMENTS: { Placement } = {
 	{
 		id = "burnt_ford",
 		-- 2026-12-25 (a frame of the game: small in its valley): with Data/Terrain/Passes' hollow and river
+		-- 2026-12-26 (v03): two towers and the burnt arch over the river, 80 studs high; the ford a floor of broad rock shelves
 		scale = 1.3,
 		model = "world_burnt_ford_01",
 		map = "ashen",
@@ -446,7 +447,7 @@ local PLACEMENTS: { Placement } = {
 		},
 		persistent = false,
 		walk = 16,
-		deck = 1.9, -- the ford's flat stones, walked on
+		deck = 1.9, -- the ford's sill and shelves, walked on
 		replaces = { folder = "Pass_spalony_brod", names = { "BurntPost", "BurntBeam" } },
 	},
 	{

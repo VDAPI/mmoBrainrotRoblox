@@ -3815,36 +3815,19 @@ def burnt_ruins_collision(objs, spec):
 
 
 def burnt_ford_collision(objs, spec):
-    """The burnt bridge by WPISY (spalony-brod/v02.py): the piers, the abutments and their ramps from the pads, the toll
-    tower on the forest one (its arch open along the deck, its storey over it), the forest span's deck to its broken
-    end, the wastes' corner, and the art's SOLID (the lamps, the wagon, the barrier's feet, the milestone, the basalt,
-    the tree; the ford's stones as cylinders)."""
-    ns = art_namespace(spec['art_build'], ('--ver', 'v02'))
-    for fn in ('ford2', 'banks'):
-        ns[fn]()
-    out = [box((-8, 8), (-44.0, -34.0), (-4, 12.55)), box((-8, 8), (34.0, 44.0), (-4, 12.55)),
-           ramp((-7, 7), (-55.4, -44.0), (7.1, 12.55), -4), ramp((-7, 7), (55.4, 44.0), (7.1, 12.55), -4),
-           box((-10.4, 10.2), (-15.2, -8.8), (-4, 11.6)), box((-10.4, 10.2), (8.8, 15.2), (-4, 11.6)),
-           box((-6.5, 6.5), (-34.0, -11.4), (11.1, 12.5)), box((-6.4, 6.4), (-11.8, -11.4), (12.5, 16.5))]
-    for sx in (-1, 1):
-        a, b_ = sorted((sx * 3.4, sx * 7.6))
-        out += [box((a, b_), (-44.0, -42.6), (12.5, 24.0)), box((a, b_), (-36.0, -34.6), (12.5, 24.0))]
-        a, b_ = sorted((sx * 6.2, sx * 7.6))
-        out.append(box((a, b_), (-42.6, -36.0), (12.5, 24.0)))
-        a, b_ = sorted((sx * 5.8, sx * 6.6))
-        out.append(box((a, b_), (-34.0, -19.5), (12.5, 16.3)))  # the railing
-        a, b_ = sorted((sx * 5.9, sx * 7.5))
-        out.append(box((a, b_), (-56.0, -54.0), (3.0, 12.0)))  # the ramps' end posts
-        out.append(box((a, b_), (54.0, 56.0), (3.0, 12.0)))
-    out.append(box((-6.5, 8.5), (-5.8, 1.6), (-2.5, 1.3)))  # the fallen span in the river
-    out += [box((-7.6, 7.6), (-44.8, -33.6), (23.6, 25.0)),
-            box((-7.6, -3.4), (42.6, 44.0), (12.5, 20.0)), box((3.4, 7.6), (42.6, 44.0), (12.5, 17.0)),
-            box((-7.6, -6.2), (35.4, 42.8), (12.5, 18.0)), box((6.2, 7.6), (36.0, 42.8), (12.5, 15.5))]
-    for q in ns['SOLID']:
+    """The burnt bridge by its art (spalony-brod/v03.py COLL: every piece writes its own collision as it is built): the
+    abutments and ramps, the two towers with the arch open along the deck, the piers, the great arch's timbers in short
+    steps with its hangers, rails and deck to the torn end, the fallen crown, the ford's sill and shelves, the pylons,
+    columns and the tree. No invisible barrier: past the deck's end a player drops into the shallow river."""
+    ns = art_namespace(spec['art_build'], ('--ver', 'v03'))
+    ns['model_v02']()
+    out = []
+    for q in ns['COLL']:
         if q[0] == 'cyl':
-            out.append(cyl((round(q[1], 2), round(q[2], 2)), round(q[3], 2), (q[4], q[5])))
+            out.append(cyl(q[1], q[2], q[3]))
         else:
-            out.append(box((round(q[1], 2), round(q[2], 2)), (round(q[3], 2), round(q[4], 2)), (q[5], round(q[6], 2))))
+            x, y, z = (tuple(round(v, 2) for v in q[k]) for k in (1, 2, 3))
+            out.append(ramp(x, y, z, q[4]) if q[0] == 'ramp' else box(x, y, z, q[4]))
     return out
 
 
@@ -4020,16 +4003,16 @@ R12 = {
     # with the dry fountain, the cracked bell and the stalls, the lone chimneys; embers glowing in the cracks and the
     # cellars. The origin is the square's middle at the ground's level, the gate at -y.
     'world_burnt_ford_01': {
-        'art': 'spalony-brod/v02.glb', 'source': 'swiat.spalony-brod v02', 'prefix': 'brod',
-        'art_build': 'spalony-brod/v02.py',
+        'art': 'spalony-brod/v03.glb', 'source': 'swiat.spalony-brod v03', 'prefix': 'brod',
+        'art_build': 'spalony-brod/v03.py',
         'drop': ['world_burnt_ford_01__ref'],
         'mats': dict(R11_MAT, **R12_MAT),
-        'shadowless': ['brod_zar', 'brod_ogien', 'brod_lina'],
-        'lights': [lamp(p, 18, 1.2) for p in [(12.8, -18.4, 5.6), (11.2, 18.2, 5.7)]] + [
-            light(p, 9, 0.8, '#FF6020', lamp=False) for p in [(-3.8, -8.0, 7.0), (3.0, -8.0, 7.0), (-3.8, 8.0, 7.0),
-                                                              (3.0, 8.0, 7.0), (-2.2, 32.6, 8.0), (-2.0, 23.0, 4.0)]] + [
-            light((0.0, -39.3, 16.5), 14, 0.9, '#FF8A40', lamp=False)],
-        'fx': [{'kind': 'smoke', 'p': p, 'color': '#3E3A3A'} for p in [(1.0, 9.0, 11.4), (3.0, -37.0, 32.0)]],
+        'shadowless': ['brod_zar', 'brod_ogien'],
+        # the ford's four pylons; the embers' glow: the tower's arch, the split twin, the broken pier, the coals
+        'lights': [lamp(p, 26, 1.4) for p in [(12.3, -19.6, 9.5), (48.0, -14.4, 9.4), (10.2, 18.6, 9.4), (46.2, 16.4, 9.3)]] + [
+            light(p, r, 1.0, '#FF6020', lamp=False) for p, r in [((0.0, -39.2, 18.0), 16), ((-5.8, 32.6, 26.0), 14), ((3.0, 7.0, 5.6), 12),
+                                                                ((9.6, 24.8, 3.4), 9)]],
+        'fx': [{'kind': 'smoke', 'p': p, 'color': '#3E3A3A'} for p in [(-6.8, 42.4, 54.0), (6.4, 3.0, 37.0)]],
         'collide_fn': burnt_ford_collision,
     },
     'world_burnt_ruins_01': {

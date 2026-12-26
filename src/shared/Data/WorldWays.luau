@@ -156,7 +156,9 @@ local WorldWays: { Way } = {
 		-- 2026-12-25 (the next frame: the ford's model, ground and air one orange-brown): the river's cool air in its valley,
 		-- thinner and grey, the low sun paler; Ashen's dust comes back in the slot canyon
 		air = {
-			from = 0.34,
+			-- 2026-12-26 (was 0.34: density 0.49 where the bridge first shows, 125 studs before the ford; now 0.39, and 0.29
+			-- instead of 0.39 at 100): right after the fog peak at 0.28, which still hides the sky's change
+			from = 0.3,
 			full = { 0.4, 0.57 },
 			to = 0.68,
 			reach = 70,
