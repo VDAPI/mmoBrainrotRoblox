@@ -25,6 +25,8 @@ OUT = os.path.join(HERE, OUTN)
 MATS = {
     'kora': ('#66503F', 0.92, 0, 'Wood', 'Kora'),          # bark logs
     'kora2': ('#4D3C31', 0.94, 0, 'Wood', 'Kora2'),        # darker logs
+    'kora3': ('#85633E', 0.92, 0, 'Wood', 'Kora3'),        # yellowish bark: the huts' walls, apart from the mud
+    'kora4': ('#704C3A', 0.92, 0, 'Wood', 'Kora4'),        # reddish bark, the same
     'szary': ('#7B7265', 0.94, 0, 'Wood', 'Szary'),        # weathered grey wood, driftwood, the dead tree
     'czolo': ('#B08C5E', 0.85, 0, 'Wood', 'Czolo'),        # cut log ends
     'belki': ('#3B2D26', 0.92, 0, 'Wood', 'Belki'),        # joists, braces
@@ -317,11 +319,11 @@ def antler(part, base, out, up, size, seed):
     return P
 
 
-def fungus(part, c, n, seed, scale=1.0, lit=True):
+def fungus(part, c, n, seed, scale=1.0, lit=True, spread=(1.2, 1.2)):
     rr = random.Random(seed)
     c = V(c)
     for k in range(n):
-        p = c + V((rr.uniform(-1.2, 1.2), rr.uniform(-1.2, 1.2), 0)) * scale
+        p = c + V((rr.uniform(-spread[0], spread[0]), rr.uniform(-spread[1], spread[1]), 0)) * scale
         h = rr.uniform(0.6, 1.8) * scale
         log(part, p - V((0, 0, 0.8)), p + V((0, 0, h)), 0.16 * scale, mat='grzyb_n', end='grzyb_n', n=4, rng=rr)
         lathe(part, [(0.05, 0.0), (0.8 * scale * rr.uniform(0.8, 1.2), 0.15), (0.01, 0.6 * scale)],
@@ -586,15 +588,22 @@ def lily(x, y, r, seed):
     poly('Rosliny', 'mech2' if seed % 3 == 0 else 'lisc', [V((x, y, 0.1))] + pts)
 
 
-def beast_skull(part, c, yaw, s, tusks=None, horns=None, eyes=None):
-    """A giant beast's skull (long dead, clean), looking along -y of its own frame; `tusks`: (length, curl), `horns`: spread."""
-    with at(c[0], c[1], c[2], yaw, scale=s):
+def beast_skull(part, c, yaw, s, tusks=None, horns=None, eyes=None, tilt=0.0):
+    """A giant beast's skull (long dead, clean), looking along -y of its own frame; `tusks`: (length, curl), `horns`: spread;
+    `tilt`: degrees the snout is raised."""
+    with at(c[0], c[1], c[2], yaw, lean=(-tilt, 0), scale=s):
         # (y, half width, z top, z bottom)
         prof = ((1.5, 0.75, 1.0, -0.4), (1.0, 1.45, 1.7, -0.7), (0.1, 1.75, 1.95, -0.8), (-0.8, 1.5, 1.5, -0.8),
                 (-1.5, 0.95, 0.75, -0.75), (-2.4, 0.85, 0.35, -0.8), (-3.2, 0.7, 0.1, -0.85))
         rings = []
         for y, w, zt, zb in prof:
             m = (zt + zb) / 2
+            if y == -3.2:
+                b = lambda z: y + 0.55 * (z - zb) / (zt - zb)
+                z1 = m + (zt - m) * 0.65
+                rings.append([V((sx * w * u, b(z), z)) for sx, us in ((1, ((0.6, zb), (1, m - 0.1), (0.85, z1), (0.35, zt))),
+                                                                       (-1, ((0.35, zt), (0.85, z1), (1, m - 0.1), (0.6, zb)))) for u, z in us])
+                continue
             rings.append([V((w * 0.6, y, zb)), V((w, y, m - 0.1)), V((w * 0.85, y, m + (zt - m) * 0.65)), V((w * 0.35, y, zt)),
                           V((-w * 0.35, y, zt)), V((-w * 0.85, y, m + (zt - m) * 0.65)), V((-w, y, m - 0.1)), V((-w * 0.6, y, zb))])
         for i in range(len(prof) - 1):
@@ -602,7 +611,22 @@ def beast_skull(part, c, yaw, s, tusks=None, horns=None, eyes=None):
                 k2 = (k + 1) % 8
                 poly(part, 'kosc2' if k == 7 or (i + k) % 5 == 0 else 'kosc', [rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]])
         poly(part, 'kosc2', rings[0][::-1])
-        poly(part, 'oczodol', rings[-1])
+        # the snout's end: bone, cut back towards the top, with the two holes of the nose sunk in it
+        y, w, zt, zb = prof[-1]
+        m = (zt + zb) / 2
+        for sx in (-1, 1):
+            q = lambda u, z: V((sx * w * u, y + 0.55 * (z - zb) / (zt - zb), z))
+            O = [q(0, zt), q(0.35, zt), q(0.85, m + (zt - m) * 0.65), q(1.0, m - 0.1), q(0.6, zb), q(0, zb)]
+            I = [q(0.1, zt - 0.09), q(0.34, zt - 0.13), q(0.72, m + 0.06), q(0.6, m - 0.16), q(0.1, m - 0.1)]
+            to, deep = V((0, -1, 0.55)), V((0, 0.4, -0.1))
+            for f in ([O[0], O[1], I[1], I[0]], [O[1], O[2], I[2], I[1]], [O[2], O[3], I[3], I[2]], [O[3], O[4], I[3]],
+                      [O[4], O[5], I[4], I[3]], [O[5], O[0], I[0], I[4]]):
+                face(part, 'kosc', f, to)
+            mid = sum(I, V()) / 5
+            for k in range(5):
+                a, b = I[k], I[(k + 1) % 5]
+                face(part, 'kosc2', [a, b, b + deep, a + deep], mid - (a + b) / 2)
+            face(part, 'oczodol', [p + deep for p in I], to)
         for sx in (-1, 1):
             # the socket: a dark hollow in the front of the brow, a heavy ridge over it, a cheekbone under it
             c0 = V((sx * 1.02, -1.18, 0.62))
@@ -857,7 +881,7 @@ def doorway(part, y0, w, h, seed, glow='wnetrze', depth=2.6, posts='kora2', curt
                 face(part, 'skora3', [p + V((0, 0.12, 0)) for p in q], (0, 1, 0))
 
 
-def stakes(part, r, h, door_w, seed, r_top=None, rad=0.8, mats=('kora', 'kora2', 'kora', 'szary'), skip=(), jit=1.0):
+def stakes(part, r, h, door_w, seed, r_top=None, rad=0.8, mats=('kora4', 'kora2', 'kora4', 'szary'), skip=(), jit=1.0):
     """A wall of stakes round the frame's middle, the door open at -y; a dark lining behind the chinks."""
     rr = random.Random(seed)
     r_top = r_top or r
@@ -921,6 +945,7 @@ def gable_roof(part, x0, x1, ridge_y, z_r, front, back, seed, sag=1.0, nx=7, cou
             zz = ridge(u) * t + (ze - sag * 0.55 * math.sin(math.pi * u) + skew * (u - 0.5)) * (1 - t)
             return V((x, ye + (ridge_y - ye) * t, zz + up - 0.35 * math.sin(math.pi * t)))
         for c in range(courses):
+            lip = th if c == 0 else th * 2.3   # (an upper course's lip reaches down into the one under it: no gap)
             t0, t1 = c / courses, min(1.0, (c + 1.12) / courses)
             lo = [pt(i / nx, max(0, t0 + rr.uniform(-0.05, 0.05) * (c > 0)), th) + V((rr.uniform(-0.5, 0.5) if i in (0, nx) else 0,
                   side * rr.uniform(-0.2, 0.75), rr.uniform(-0.4, 0.05))) for i in range(nx + 1)]
@@ -928,9 +953,9 @@ def gable_roof(part, x0, x1, ridge_y, z_r, front, back, seed, sag=1.0, nx=7, cou
             for i in range(nx):
                 m = mats[(c + (rr.random() < 0.3)) % len(mats)]
                 face(part, m, [lo[i], lo[i + 1], hi[i + 1], hi[i]], (0, side * 0.5, 1))
-                face(part, 'strzecha2' if m != 'strzecha2' else 'spod', [lo[i], lo[i + 1], lo[i + 1] - Z * th, lo[i] - Z * th], (0, side, 0))
+                face(part, 'strzecha2' if m != 'strzecha2' else 'spod', [lo[i], lo[i + 1], lo[i + 1] - Z * lip, lo[i] - Z * lip], (0, side, 0))
             for i, sx in ((0, -1), (nx, 1)):
-                face(part, 'strzecha2', [lo[i], hi[i], hi[i] - Z * th, lo[i] - Z * th], (sx, 0, 0))
+                face(part, 'strzecha2', [lo[i], hi[i], hi[i] - Z * th, lo[i] - Z * lip], (sx, 0, 0))
             if c == 0:
                 for i in range(nx):
                     face(part, 'spod', [lo[i] - Z * th, lo[i + 1] - Z * th, pt((i + 1) / nx, 1.0, -0.5), pt(i / nx, 1.0, -0.5)], (0, side * 0.5, -1))
@@ -983,9 +1008,9 @@ def hall():
                 if front and 5.0 < z < 8.4:
                     segs = [(a, -3.2), (3.2, 6.6), (9.4, b)]
                 for s0, s1 in segs:
-                    log(N, (s0, y, z), (s1, y, z), r, mat=rr.choice(('kora', 'kora2', 'kora', 'szary')), n=5, jit=0.06, rng=rr)
+                    log(N, (s0, y, z), (s1, y, z), r, mat=rr.choice(('kora3', 'kora2', 'kora3', 'szary')), n=5, jit=0.06, rng=rr)
             for x in (x0, x1):
-                log(N, (x, y0 - rr.uniform(0.9, 2.0), z + r * 0.8), (x, y1 + rr.uniform(0.9, 2.0), z + r * 0.8), r, mat=rr.choice(('kora', 'kora2')), n=5,
+                log(N, (x, y0 - rr.uniform(0.9, 2.0), z + r * 0.8), (x, y1 + rr.uniform(0.9, 2.0), z + r * 0.8), r, mat=rr.choice(('kora3', 'kora2')), n=5,
                     jit=0.06, rng=rr)
             z += r * 0.88
             k += 1
@@ -996,7 +1021,7 @@ def hall():
             zz = zt
             while zz < zt + 7.4:
                 half = (D / 2 + 0.2) * (1 - (zz - zt) / 9.0)
-                log(N, (x, -half, zz), (x, half, zz), 0.85, mat=rr.choice(('kora', 'kora2')), n=5, rng=rr)
+                log(N, (x, -half, zz), (x, half, zz), 0.85, mat=rr.choice(('kora3', 'kora2')), n=5, rng=rr)
                 zz += 1.55
         # the smoky window
         face(N, 'wnetrze', [V((6.4, y0 + 0.7, 4.4)), V((9.6, y0 + 0.7, 4.4)), V((9.6, y0 + 0.7, 9.0)), V((6.4, y0 + 0.7, 9.0))], (0, -1, 0))
@@ -1007,12 +1032,16 @@ def hall():
         disc(N, (-5.2, y0 - 1.3, 3.0), (0.15, -1, 0.15), 1.7, 44)
         patch(N, (x1 + 1.1, 1.5, 6), (1, 0, 0), 6, 5, 'skora2', 45)
         patch(N, (x0 - 1.1, -2, 6.5), (-1, 0, 0), 5.5, 5.5, 'skora2', 46)
-        # two great tusks standing at the door, the beast's skull over it
+        # two great tusks standing at the door, their tips under the eaves; the beast's skull over it, on two beams out of the
+        # thatch, roped back to the ridge
         for sx in (-1, 1):
-            tusk(N, (sx * 5.0, y0 - 1.9, -0.2), (sx, -0.35), 14.5, 3.2, 0.95, seg=8, solid=0.9)
+            tusk(N, (sx * 5.0, y0 - 1.9, -0.2), (sx, -0.35), 10.0, 2.4, 0.95, seg=7, solid=0.9)
         gable_roof(N, x0 - 4.4, x1 + 4.4, 0.0, zt + 9.6, (y0 - 4.6, zt - 1.6), (y1 + 4.2, zt - 1.6), 47, sag=2.3, nx=8, moss=14)
         beast_skull(N, (0, y0 - 5.4, zt + 2.4), 0, 1.75, horns=3.1)
-        log(N, (0, y0 - 3.0, zt + 1.6), (0, y0 + 3.0, zt + 2.4), 0.6, mat='kora2', n=5, rng=rr)
+        for sx in (-1, 1):
+            log(N, (sx * 1.25, y0 + 0.6, zt + 0.95), (sx * 1.0, y0 - 8.4, zt + 0.5), 0.62, mat='szary', n=5, jit=0.04, rng=random.Random(4100 + sx))
+            tube(N, 'rzemien', [(sx * 2.3, y0 - 4.6, zt + 4.6), (sx * 3.0, y0 - 1.0, zt + 5.6), (sx * 3.8, -0.4, zt + 8.6)], lambda t: 0.2, n=4)
+        log(N, (-2.6, y0 - 6.3, zt + 0.95), (2.6, y0 - 6.3, zt + 0.95), 0.42, mat='kora2', n=5, jit=0.04, rng=random.Random(4103))
         for sx in (-1, 1):   # tusks at the ridge's ends, bowed out like horns
             with at(sx * (x1 + 4.2), 0, zt + 9.4):
                 tusk(N, (0, 0, -0.4), (sx, 0), 6.0, 2.0, 0.6, mat='kosc2', n=5, seg=5)
@@ -1108,7 +1137,7 @@ def tree_hut():
     with at(C_C.x, C_C.y, zf, -90.0):
         platform(N, r + 1.4, 323)
         scyl(0, 0, r + 1.4, -1.0, 0.0)
-        stakes(N, r, 8.6, 5.6, 324, rad=0.95, mats=('kora2', 'szary', 'kora', 'skora3'), jit=0.6)
+        stakes(N, r, 8.6, 5.6, 324, rad=0.95, mats=('kora2', 'szary', 'kora3', 'skora3'), jit=0.6)
         doorway(N, r + 0.4, 5.4, 8.2, 325)
         for a, z, w, h, m in ((0.3, 4.6, 5.0, 5.5, 'skora2'), (2.8, 4.2, 5.0, 5.0, 'skora'), (4.0, 5.2, 3.6, 4.5, 'skora3')):
             round_patch(N, r + 0.6, a, z, w, h, m, 326 + int(a * 10))
@@ -1352,7 +1381,7 @@ def scrap_shack():
                 if to == (0, -1) and abs(p.x) < 2.6 + w / 2:
                     continue
                 h = H + rr.uniform(-1.2, 0.8)
-                box(N, rr.choice(('kladka', 'szary', 'kora2', 'kora', 'szary', 'szmata')), p + o * rr.uniform(0.15, 0.4) + Z * (h / 2 - 0.4), (w * 0.96, 0.4, h + 0.6),
+                box(N, rr.choice(('kladka', 'szary', 'kora2', 'kora4', 'szary', 'szmata')), p + o * rr.uniform(0.15, 0.4) + Z * (h / 2 - 0.4), (w * 0.96, 0.4, h + 0.6),
                     (0, rr.uniform(-0.035, 0.035), math.atan2(f.y, f.x)))
         for sx in (-1, 1):
             for sy in (-1, 1):
@@ -1385,25 +1414,28 @@ def sunken_hut():
     rr = random.Random(550)
     with at(G_C.x, G_C.y, G_F, -66.0, lean=(-11.0, 17.0)):
         X, Y = 6.6, 5.6
-        z = -3.6
+        z, sill = -3.6, 0.0
         while z < 8.2:
             r = rr.uniform(0.7, 1.0)
             z += r
+            sill = z + r * 0.9 if z <= 0 else sill
+            last = z + r * 0.88 >= 8.2   # (the top trunks end under the thatch)
             for y in (-Y, Y):
                 a, b = -X - rr.uniform(0.6, 1.8), X + rr.uniform(0.6, 1.8)
                 for s0, s1 in ([(a, -2.6), (2.6, b)] if y < 0 and 0 < z < 7.8 else [(a, b)]):
-                    log(N, (s0, y, z), (s1, y, z), r, mat=rr.choice(('kora2', 'szary', 'kora')), n=5, jit=0.08, rng=rr)
+                    log(N, (s0, y, z), (s1, y, z), r, mat=rr.choice(('kora2', 'szary', 'kora3')), n=5, jit=0.08, rng=rr)
             for x in (-X, X):
-                log(N, (x, -Y - rr.uniform(0.6, 1.4), z + r * 0.8), (x, Y + rr.uniform(0.6, 1.4), z + r * 0.8), r, mat=rr.choice(('kora2', 'szary')), n=5, rng=rr)
+                e0, e1 = Y + rr.uniform(0.6, 1.4), Y + rr.uniform(0.6, 1.4)
+                log(N, (x, -min(e0, 4.4) if last else -e0, z + r * 0.8), (x, min(e1, 4.4) if last else e1, z + r * 0.8), r, mat=rr.choice(('kora2', 'szary')), n=5, rng=rr)
             z += r * 0.88
         face(N, 'spod', [V((-X, -Y + 2.6, 0)), V((X, -Y + 2.6, 0)), V((X, Y, 0)), V((-X, Y, 0))], (0, 0, 1))
         doorway(N, Y + 0.3, 5.0, 7.6, 551, glow='grzyb_c', depth=2.4, curtain='skora3', lamp=False)
         light((0, -Y - 1.0, 3.6), 'cold', 16, 1.0)
-        fungus(N, (0.4, -Y + 1.6, 1.6), 3, 559, 1.1, lit=False)
+        fungus(N, (1.5, -Y - 0.1, sill), 3, 559, 1.0, lit=False, spread=(0.8, 0.25))   # rooted in the sill
         for sx in (-1, 1):
-            face(N, 'kora2', [V((sx * X, -Y, z - 0.6)), V((sx * X, Y, z - 0.6)), V((sx * X, 0, z + 5.0))], (sx, 0, 0))
+            face(N, 'kora2', [V((sx * X, -Y, z - 0.6)), V((sx * X, Y, z - 0.6)), V((sx * X, 0, z + 4.2))], (sx, 0, 0))
             for q in range(3):
-                h = (Y + 0.2) * (1 - (q * 1.5) / 5.6)
+                h = 4.5 - 1.95 * q
                 log(N, (sx * (X + 0.2), -h, z + q * 1.5), (sx * (X + 0.2), h, z + q * 1.5), 0.72, mat='szary', n=5, rng=rr)
         gable_roof(N, -X - 2.6, X + 2.6, 0.0, z + 5.6, (-Y - 3.0, z - 1.2), (Y + 3.0, z - 1.2), 552, sag=1.9, nx=6, courses=3, mats=('mech', 'mech2', 'strzecha2'), moss=14)
         patch(N, (-4.7, -Y - 0.9, 4.0), (0, -1, 0), 3.4, 4.4, 'skora2', 553)
@@ -1596,15 +1628,34 @@ def build_elite():
         # the dais: three great slabs
         boulder(N, (0, 0.6, 0.35), (5.6, 4.6, 1.0), 1301, mat='kamien2', top='kamien', n=11, face_z=1.0)
         boulder(N, (0.2, 1.2, 1.6), (4.4, 3.5, 0.75), 1302, mat='kamien', top='kamien2', n=10, yaw=30, face_z=1.0)
-        # the seat: a stump under a hide
-        log(N, (0, 0.6, 1.9), (0, 0.7, 4.4), 1.9, mat='kora', n=8, r2=1.65, rng=rr)
-        patch(N, (0, 0.5, 4.35), (0, -0.12, 1), 4.6, 3.8, 'skora', 1303, th=0.35)
-        patch(N, (0, -1.35, 3.0), (0, -1, 0.1), 3.0, 2.6, 'szmata', 1304, th=0.3)
-        # the back: the skull of a giant beast rearing over the seat, its tusks sweeping round it
-        beast_skull(N, (0, 3.4, 8.4), 0, 2.5, tusks=(3.6, 1.5), horns=1.9)
+        # the seat, broad enough for a troll chief: a slab of split trunk on two fat stumps, a hide over it hanging down its
+        # front, arms of tree trunks, a back of five broad planks
         for sx in (-1, 1):
-            log(N, (sx * 1.6, 4.0, 1.6), (sx * 1.3, 4.0, 7.6), 0.8, mat='kora2', n=6, rng=rr)
-            tusk(N, (sx * 3.6, 3.4, 0.6), (sx, 0.2), 11.5, 2.4, 0.7, n=5, seg=6)
+            log(N, (sx * 2.0, 0.5, 1.0), (sx * 2.0, 0.5, 4.2), 1.35, mat='kora2', n=7, r2=1.25, rng=rr)
+            log(N, (sx * 3.5, -1.9, 6.3), (sx * 3.5, 3.4, 6.6), 0.68, mat='kora3', n=6, rng=rr)          # the arm
+            log(N, (sx * 3.5, -1.2, 0.6), (sx * 3.5, -1.2, 6.2), 0.55, mat='kora4', n=5, rng=rr)         # its post
+            rock(N, (sx * 3.5, -2.0, 6.5), (0.95, 0.85, 0.85), 1330 + sx, top=None, side='kosc2', sub=0)  # a knuckle bone on its end
+        box(N, 'kladka', (0, 0.7, 4.35), (6.4, 4.6, 0.7), (0.0, 0.015, 0))
+        for k, (w, h, m) in enumerate(((1.35, 9.4, 'kora4'), (1.5, 10.4, 'szary'), (1.6, 10.9, 'kora3'), (1.5, 10.2, 'szary'), (1.35, 9.6, 'kora4'))):
+            box(N, m, ((k - 2) * 1.5, 3.0 + 0.12 * (k % 2), 1.6 + h / 2 - 0.6), (w * 0.97, 0.55, h - 1.0), (-0.03, 0.02 * (k - 2), 0))
+        # the hide: over the seat, down its front to the dais in three uneven tongues, thick enough to be seen from the side
+        H = [(-2.5, 4.0), (-1.5, 2.45), (-0.55, 3.1), (0.4, 2.2), (1.4, 3.0), (2.45, 2.7), (2.5, 4.0)]
+        yf, yb, zs = -1.78, 2.6, 4.84
+        face(N, 'skora', [V((-2.5, yb, zs)), V((2.4, yb, zs)), V((2.5, yf, zs)), V((-2.5, yf, zs))], Z)
+        for sx in (-1, 1):
+            face(N, 'skora3', [V((sx * 2.5, yb, zs)), V((sx * 2.5, yf, zs)), V((sx * 2.5, yf, zs - 0.2)), V((sx * 2.5, yb, zs - 0.2))], (sx, 0, 0))
+        for k in range(len(H) - 1):
+            (xa, za), (xb, zb) = H[k], H[k + 1]
+            q = [V((xa, yf - 0.1 * (k % 2), za)), V((xb, yf - 0.1 * ((k + 1) % 2), zb)), V((xb, yf, zs)), V((xa, yf, zs))]
+            face(N, 'skora', q, (0, -1, 0))
+            face(N, 'skora3', [v + V((0, 0.16, 0)) for v in q], (0, 1, 0))
+        # a second hide on the back
+        patch(N, (0, 2.68, 7.6), (0, -1, 0.03), 3.6, 4.2, 'skora2', 1303, th=0.22, stitch=False)
+        # over it all the skull of a giant beast on two leaning posts, its snout raised: a seated chief has 8 studs over the seat
+        beast_skull(N, (0, 5.4, 12.6), 0, 2.5, tusks=(3.6, 1.5), horns=1.9, tilt=9.0)
+        for sx in (-1, 1):
+            log(N, (sx * 3.0, 5.0, -0.6), (sx * 1.7, 5.6, 11.6), 0.85, mat='kora2', n=6, rng=rr)
+            tusk(N, (sx * 5.0, 3.6, -0.5), (sx, 0.2), 11.2, 2.0, 0.7, n=5, seg=6)
             # the fire bowls
             boulder(N, (sx * 7.4, -1.0, 0.6), (1.4, 1.3, 1.3), 1306 + sx, mat='kamien', n=8)
             lathe(N, [(0.6, 1.6), (1.7, 2.4), (1.9, 3.1), (1.5, 3.05), (0.01, 2.7)], (sx * 7.4, -1.0, 0), 9, lambda i: 'rdza' if i < 2 else 'zar' if i == 3 else 'metal')
@@ -1618,15 +1669,16 @@ def build_elite():
         # skulls and a cup on the steps, the chief's club against the seat
         rock(N, (-3.3, -1.7, 1.45), (0.8, 0.7, 0.65), 1310, top=None, side='kosc', sub=0)
         rock(N, (3.6, -1.6, 1.6), (0.7, 0.8, 0.6), 1311, top=None, side='kosc2', sub=0)
-        log(N, (3.0, -0.6, 1.2), (2.5, 1.2, 6.2), 0.25, mat='kora2', r2=0.85, n=6, rng=rr)
+        log(N, (5.3, -2.0, -0.1), (4.5, 0.0, 6.2), 0.25, mat='kora2', r2=0.85, n=6, rng=rr)
         for q in range(5):
             a = TAU * q / 5
-            tube(N, 'kosc', [V((2.55 + 0.6 * math.cos(a), 1.05 + 0.4 * math.sin(a), 5.7)), V((2.55 + 1.35 * math.cos(a), 1.05 + 0.9 * math.sin(a), 6.0))], lambda t: 0.2 * (1 - t) + 0.03, n=3)
+            tube(N, 'kosc', [V((4.55 + 0.6 * math.cos(a), -0.15 + 0.4 * math.sin(a), 5.7)), V((4.55 + 1.35 * math.cos(a), -0.15 + 0.9 * math.sin(a), 6.0))], lambda t: 0.2 * (1 - t) + 0.03, n=3)
         sbox(0, 1.0, 4.9, 4.2, -0.5, 1.3)
-        sbox(0, 2.2, 3.4, 2.6, 1.3, 10.0)
+        sbox(0, 0.9, 4.1, 2.7, 1.3, 4.9)
+        sbox(0, 4.0, 4.1, 1.7, 1.3, 14.0)
     # the ring: great tusks leaning out round the outer half
     M = 'Krag_klow'
-    for k, (deg, r, h) in enumerate(((127, 16.4, 8.0), (166, 17.2, 11.5), (184, 17.6, 9.5), (246, 17.2, 11.5), (263, 16.6, 10.0), (280, 16.0, 8.5), (297, 15.8, 6.5))):
+    for k, (deg, r, h) in enumerate(((127, 16.4, 8.0), (158, 17.4, 11.5), (171, 17.6, 9.5), (256, 17.2, 11.5), (269, 16.6, 10.0), (283, 16.0, 8.5), (298, 15.8, 6.5))):
         a = math.radians(deg)
         o = V((math.cos(a), math.sin(a), 0))
         p = V((ex, ey, 0)) + o * r
@@ -1642,12 +1694,12 @@ def build_elite():
     p = V((ex, ey, 0)) + V((math.cos(a), math.sin(a), 0)) * 17.6
     log(M, (p.x, p.y, -0.6), (p.x - 0.8, p.y + 0.4, 10.4), 1.15, mat='szary', n=7, r2=0.8, seg=2, bend=0.4, rng=rr)
     beast_skull(M, (p.x + 0.2, p.y + 0.1, 8.0), 90 - 30, 0.75, horns=1.6)
-    for k, z in enumerate((5.6,)):
-        antler(M, V((p.x + 0.9, p.y - 0.4, z)), V((0.35, -1 if k else 1, 0.1)), V((0.2, 0, 1)), 3.2, 1350 + k)
+    for z in (6.5, 7.1):   # what holds the skull to the trunk
+        lathe(M, [(1.16, -0.2), (1.26, 0.0), (1.16, 0.2)], (p.x - 0.5, p.y + 0.25, z), 7, lambda i: 'rzemien')
     for sg, z in ((1, 10.2), (-1, 9.6)):
         antler(M, V((p.x - 0.7, p.y + 0.3 + sg * 0.4, z)), V((0.1, sg, 0.2)), Z, 4.6, 1352 + sg)
     scyl(p.x, p.y, 1.3, 0.0, 10.0)
-    a = math.radians(229)
+    a = math.radians(243)
     p = V((ex, ey, 0)) + V((math.cos(a), math.sin(a), 0)) * 17.4
     for k, (dx, dy, z, tx, r, m) in enumerate(((0, 0, 1.5, 0.35, 1.7, 'rdza'), (1.9, -1.0, 1.4, 0.5, 1.5, 'szmata'), (-1.4, 1.4, 1.3, 0.55, 1.4, 'metal'), (0.6, -1.9, 1.3, 0.3, 1.35, 'rdza'))):
         disc(M, (p.x + dx * 0.9, p.y + dy * 0.9, top + z), (0.62, 0.72, tx), r, 1360 + k, mat=m, boss='metal' if m != 'metal' else 'rdza')
@@ -1663,6 +1715,7 @@ def build_elite():
         for sg in (-1, 1):
             log(M, (sg * 0.7, -0.6, 3.4), (sg * 1.5, 0.9, 3.55), 0.16, mat='kosc', end='kosc', n=4, r2=0.3)
     scyl(q.x, q.y, 2.0, 0.0, 4.2)
+    edge_of_ring(top)
     # flat stones set in the mud: the ring itself
     for k in range(18):
         a = TAU * k / 18 + rr.uniform(-0.08, 0.08)
@@ -1671,6 +1724,61 @@ def build_elite():
                 continue
         x, y = ex + (er + 0.4) * math.cos(a), ey + (er + 0.4) * math.sin(a)
         rock('Krag_klow', (x, y, top - 0.16), (1.3, 0.95, 0.42), 1380 + k, top=None, side='kamien2' if k % 3 else 'kamien', sub=0)
+
+
+def edge_of_ring(top):
+    """The rim of the Elite's ring, 10 to 16 studs out: trampled planks, claw marks, broken weapons, a few bones. All of it
+    flat enough to walk over (no solids), the middle bare."""
+    N = 'Krag_brzeg'
+    ex, ey, er = ELITE
+    rr = random.Random(1390)
+    def spot(deg, r, turn=0.0):
+        a = math.radians(deg)
+        return at(ex + r * math.cos(a), ey + r * math.sin(a), top, deg + 90 + turn)
+    # planks trodden into the mud, split and askew
+    for deg, r, n in ((133, 14.2, 3), (216, 13.0, 3), (262, 13.6, 3), (313, 14.6, 4)):
+        with spot(deg, r, rr.uniform(-14, 14)):
+            for k in range(n):
+                L, w = rr.uniform(3.0, 5.4), rr.uniform(0.8, 1.15)
+                box(N, ('kladka', 'szary', 'kora3')[(k + n) % 3], (rr.uniform(-0.9, 0.9), (k - (n - 1) / 2) * 1.25, 0.1),
+                    (L, w, 0.3), (rr.uniform(-0.05, 0.05), rr.uniform(-0.045, 0.045), rr.uniform(-0.16, 0.16)))
+    # claw marks: four gouges side by side, broad where the claw struck, running out to a point
+    for deg, r, turn in ((118, 11.4, 50), (153, 12.0, -30), (195, 11.2, 20), (240, 11.6, 70), (285, 11.8, -20)):
+        with spot(deg, r, turn):
+            for k in range(4):
+                x, L, w = (k - 1.5) * 0.62, 3.4 - 0.5 * abs(k - 1.4), 0.17
+                poly(N, 'bloto2', [V((x - w, -L / 2 + 0.2 * k, 0.07)), V((x + w, -L / 2 + 0.2 * k, 0.07)), V((x + w * 1.1 + 0.25, 0.2 * k, 0.07)),
+                                   V((x + 0.7, L / 2 + 0.2 * k, 0.07)), V((x - w + 0.25, 0.2 * k, 0.07))])
+    # a snapped spear, its head a stride away
+    with spot(172, 13.8, 12):
+        log(N, (-3.4, 0, 0.16), (0.4, 0.2, 0.3), 0.17, mat='kora3', n=4, rng=rr)
+        log(N, (0.9, 0.7, 0.24), (3.0, 1.5, 0.16), 0.16, mat='kora3', n=4, rng=rr)
+        for f, to in (([(2.8, 1.1, 0.2), (3.2, 1.9, 0.2), (3.3, 1.6, 0.42)], Z), ([(2.8, 1.1, 0.2), (3.3, 1.6, 0.42), (4.7, 2.15, 0.16)], Z),
+                      ([(3.2, 1.9, 0.2), (3.3, 1.6, 0.42), (4.7, 2.15, 0.16)], Z)):
+            face(N, 'rdza', f, to)
+    # an axe without half its haft, its blade in the mud
+    with spot(294, 12.3, -12):
+        log(N, (-2.6, 0, 0.16), (0.9, 0.0, 0.42), 0.2, mat='kora4', n=4, rng=rr)
+        for up, m in ((1, 'metal'), (-1, 'metal')):
+            face(N, m, [V((0.2, 0.2, 0.42 + 0.12 * up)), V((1.1, 0.2, 0.42 + 0.12 * up)), V((1.7, 1.8, 0.3)), V((0.7, 2.15, 0.3)), V((-0.4, 1.8, 0.3))], (0, 0, up))
+        for q in ([(0.2, 0.2), (-0.4, 1.8)], [(1.1, 0.2), (1.7, 1.8)]):
+            (xa, ya), (xb, yb) = q
+            face(N, 'rdza', [V((xa, ya, 0.54)), V((xa, ya, 0.30)), V((xb, yb, 0.3))], (xa - 0.65, 0, 0))
+    # half a shield, a cudgel with its head split off
+    with spot(97, 13.0, 200):
+        P = [V((1.7 * math.cos(math.pi * k / 6), 1.7 * math.sin(math.pi * k / 6), 0.32)) for k in range(7)]
+        jag = [V((-0.9, 0.35, 0.32)), V((-0.2, -0.3, 0.36)), V((0.6, 0.3, 0.34))]
+        face(N, 'rdza', P + jag, Z)
+        for k in range(6):
+            face(N, 'metal', [P[k], P[k + 1], P[k + 1] * 1.06 - Z * 0.4, P[k] * 1.06 - Z * 0.4], P[k] + P[k + 1])
+        for a, b in zip([P[6]] + jag, jag + [P[0]]):
+            face(N, 'kora2', [a, b, b - Z * 0.4, a - Z * 0.4], (0, -1, 0))
+    # a few old bones
+    for deg, r, L in ((139, 11.3, 1.5), (232, 13.4, 1.5), (277, 12.0, 1.4)):
+        with spot(deg, r, rr.uniform(0, 180)):
+            log(N, (-L, 0, 0.22), (L, 0.1, 0.24), 0.2, mat='kosc2', end='kosc2', n=4, rng=rr)
+            for sg in (-1, 1):
+                rock(N, (sg * L, 0.05, 0.24), (0.4, 0.42, 0.3), 1395 + sg + int(deg), top=None, side='kosc', sub=0)
 
 
 # ------------------------------------------------------------------------------------------------- props
@@ -1833,8 +1941,11 @@ def build_props():
     for k, (x, y, n) in enumerate(((-26.6, 10.6, 7), (-24.0, -17.0, 6), (26.5, 1.5, 7), (23.6, 15.0, 7), (-20.0, 20.4, 6), (20.0, -15.6, 6), (31.0, -14.6, 7), (28.4, -26.8, 6), (-15.8, -60.2, 7), (17.4, -56.8, 7),
                                    (-51.0, -28.0, 6), (24.6, -45.6, 5))):
         reeds((x, y, -0.4), n, 1500 + k, 4.2)
-    for k, (x, y) in enumerate(((-24.6, 14.0), (-31.6, -9.0), (-26.0, -13.2), (27.0, 4.6), (30.4, 9.6), (25.0, 9.4), (22.8, -18.2), (30.6, -19.0), (29.4, -23.4), (21.6, -47.6), (25.6, -55.0),
-                                (-13.2, -61.6), (-10.8, -63.4), (13.4, -60.0), (16.6, 21.0), (-15.0, 20.6), (35.4, 14.6), (33.0, -25.0), (-38.4, 17.6), (-47.6, -9.0), (19.0, 18.6), (-20.6, 23.4), (36.6, -20.6))):
+    # (each on open water, by the walk audit's dump: none on the mud, none under it)
+    for k, x, y in ((0, -26.4, 12.6), (1, -33.0, -12.0), (2, -29.8, -14.2), (3, 27.0, 4.6), (4, 30.4, 9.6), (5, 26.0, 8.4), (6, 24.2,
+                            -18.8), (7, 30.6, -19.0), (8, 29.4, -23.4), (9, 21.6, -47.6), (10, 25.6, -55.0), (11, -13.4, -63.4), (12, -11.4, -66.0),
+                            (13, 18.0, -56.6), (14, 15.6, 22.4), (15, -14.8, 22.0), (16, 35.4, 14.6), (17, 33.0, -25.0), (18, -38.4, 17.6), (19,
+                            -47.8, -11.6), (20, 21.2, 20.4), (21, -20.6, 23.4), (22, 36.6, -20.6)):
         lily(x, y, 0.9 + 0.5 * ((k * 7) % 5) / 4, k)
     fungus('Grzyby', (-25.0, 0.6, MUD - 0.7), 4, 120)
     fungus('Grzyby', (16.6, 15.0, 0.4), 3, 121, 0.9)

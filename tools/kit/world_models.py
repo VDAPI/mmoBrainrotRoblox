@@ -2072,7 +2072,7 @@ CAMPS = {
         'art': 'chaty-trolli/v03.glb', 'source': 'swiat.chaty-trolli v03', 'prefix': 'trolle',
         'mats': {'grzyb': 'Neon', 'grzyb_c': 'Neon', 'grzyb_n': 'SmoothPlastic', 'kamien': 'Slate', 'kamien2': 'Slate', 'skora': 'Leather',
                  'skora2': 'Leather', 'skora3': 'Leather', 'bloto': 'Mud', 'bloto2': 'Mud', 'kaluza': 'SmoothPlastic', 'kladka': 'WoodPlanks',
-                 'szary': 'Wood', 'szmata': 'Fabric', 'mech': 'Grass', 'mech2': 'Grass', 'strzecha': 'Grass', 'strzecha2': 'Grass',
+                 'szary': 'Wood', 'kora3': 'Wood', 'kora4': 'Wood', 'szmata': 'Fabric', 'mech': 'Grass', 'mech2': 'Grass', 'strzecha': 'Grass', 'strzecha2': 'Grass',
                  'skorupa': 'Slate', 'skorupa2': 'Slate', 'muszla': 'SmoothPlastic', 'kosc': 'SmoothPlastic', 'kosc2': 'SmoothPlastic',
                  'rdza': 'CorrodedMetal', 'zloto': 'Metal', 'lisc': 'Grass', 'oczodol': 'SmoothPlastic', 'spod': 'Wood'},
         'shadowless': ['trolle_plomien', 'trolle_ogien', 'trolle_zar', 'trolle_wnetrze', 'trolle_grzyb', 'trolle_grzyb_c', 'trolle_kaluza',

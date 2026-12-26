@@ -20,6 +20,7 @@ local Kit = require("../WorldGen/Kit")
 local Maps = require("../../Data/Maps")
 local Nature = require("./Nature")
 local Props = require("./Props")
+local WorldModels = require("../WorldModels")
 
 local o = Kit.o
 
@@ -158,6 +159,16 @@ local PATCHES = { { 604, 566, 230 }, { -60, 110, 110 }, { 436, -640, 14 } }
 local CELL = 64
 
 local function lilies(env: Env.Env, out: { Build })
+	-- 2026-12-26: none where a landmark model's ground stands over the marsh (the trolls' mud buried two dozen)
+	local raised = WorldModels.raised("duskwood")
+	local function buried(x: number, z: number): boolean
+		for _, c in raised do
+			if (x - c[1]) ^ 2 + (z - c[2]) ^ 2 < c[3] * c[3] then
+				return true
+			end
+		end
+		return false
+	end
 	for i, p in PATCHES do
 		local cx, cz, r = p[1], p[2], p[3]
 		local level = env.T.water(cx, cz) or -1
@@ -176,6 +187,9 @@ local function lilies(env: Env.Env, out: { Build })
 					and hash(x, z) < 0.3
 				then
 					count += 1
+					if buried(x, z) then
+						continue
+					end
 					local kx, kz = math.floor(x / CELL), math.floor(z / CELL)
 					local key = `{kx}_{kz}`
 					if cells[key] == nil then
