@@ -1,4 +1,4 @@
-"""Wieś Młyńska v02 (swiat.wies-mlynska): the Mill Village of Dolina Młyńska (Data/Lands/millvale), the cosiest place
+"""Wieś Młyńska v03 (swiat.wies-mlynska): the Mill Village of Dolina Młyńska (Data/Lands/millvale), the cosiest place
 on the way from the capital to the coast.
 
 A tall crooked watermill (stone base on the river's quay, three jettied timber storeys, a sagging shingle roof with
@@ -16,7 +16,7 @@ are the game's (render-only context here; teren.luau samples Logic/LandTerrain i
 Blender Z up, the GLB is Y up. One object per element group (wies_<group>), own material slots, object origin =
 bottom centre (the wheels: the axle's middle); marker cube `world_mill_village_01__ref` at the scene origin.
 
-    /tmp/bpyenv/bin/python build.py --ver v02 [--no-render] [--samples 24] [--shots 1234] [--pct 100]
+    /tmp/bpyenv/bin/python build.py --ver v03 [--no-render] [--samples 24] [--shots 1234] [--pct 100]
         [--teren teren.json]
 """
 import json
@@ -37,7 +37,7 @@ def arg(name, default=None):
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = arg('--ver', 'v02')
+VER = arg('--ver', 'v03')
 OUT = arg('--out', HERE)
 SAMPLES = int(arg('--samples', '24'))
 RENDER = '--no-render' not in argv
@@ -274,17 +274,17 @@ def barrel(c, h=3.0, r=1.15, rot=(0, 0, 0), lid='deski'):
     M = mtx(c, rot)
     pts = []
     for zz, rr_ in ((0, r * 0.85), (h * 0.5, r), (h, r * 0.85)):
-        for i in range(8):
-            a = 2 * math.pi * (i + 0.5) / 8
+        for i in range(7):
+            a = 2 * math.pi * (i + 0.5) / 7
             pts.append((rr_ * math.cos(a), rr_ * math.sin(a), zz))
     hull('beczka', pts, M)
     for zz, rr_ in ((h * 0.18, r * 0.93), (h * 0.82, r * 0.93)):
-        P = [Vector((rr_ * 1.05 * math.cos(2 * math.pi * (i + 0.5) / 8), rr_ * 1.05 * math.sin(2 * math.pi * (i + 0.5) / 8), zz)) for i in range(8)]
+        P = [Vector((rr_ * 1.05 * math.cos(2 * math.pi * (i + 0.5) / 7), rr_ * 1.05 * math.sin(2 * math.pi * (i + 0.5) / 7), zz)) for i in range(7)]
         for p, q in zip(P, P[1:] + P[:1]):
             up = Vector((0, 0, 0.15))
             quad('obrecz', [M @ (p - up), M @ (q - up), M @ (q + up), M @ (p + up)], M.to_3x3() @ (p + q - Vector((0, 0, 2 * zz))))
-    hull(lid, [(r * 0.8 * math.cos(2 * math.pi * (i + 0.5) / 8), r * 0.8 * math.sin(2 * math.pi * (i + 0.5) / 8),
-                h + dz) for i in range(8) for dz in (-0.05, 0.04)], M)
+    hull(lid, [(r * 0.8 * math.cos(2 * math.pi * (i + 0.5) / 7), r * 0.8 * math.sin(2 * math.pi * (i + 0.5) / 7),
+                h + dz) for i in range(7) for dz in (-0.05, 0.04)], M)
 
 
 def crate(c, s=2.4, rz=0.0, rot=None, m='deski'):
@@ -361,6 +361,9 @@ def level(m, x0, x1, d, z0, z1, top=True, low=True):
         quad(m, [(x0, -d, z0), (x1, -d, z0), (x1, 0, z0), (x0, 0, z0)], (0, 0, -1))
 
 
+KNOTS = []                                                     # heights at which the house being built bends
+
+
 class bent:
     """Everything built inside leans: knots (z, dx, dy, scale), linear between the storeys, so walls, posts and
     windows stay together."""
@@ -383,13 +386,13 @@ class bent:
         return Vector((v.x * s + dx, v.y * s + dy, z))
 
     def __enter__(self):
-        global BM, XF
+        global BM, XF, KNOTS
         self.bm, self.xf, self.nl, self.nf = BM, XF, len(LIGHTS), len(FX)
-        BM, XF = {}, Matrix.Identity(4)
+        BM, XF, KNOTS = {}, Matrix.Identity(4), [q[0] for q in self.k]
 
     def __exit__(self, *a):
-        global BM, XF, G
-        new, BM, XF = BM, self.bm, self.xf
+        global BM, XF, G, KNOTS
+        new, BM, XF, KNOTS = BM, self.bm, self.xf, []
         for g, items in new.items():
             for m, b in items.items():
                 for v in b.verts:
@@ -522,6 +525,7 @@ def roof(x0, x1, f, r, b, mats, rows=4, segs=5, sag=1.0, gov=1.1, ov=1.6, bell=0
          barge='belki', ends=(True, True), ridge=None):
     """Sagging bell-cast shingle roof, ridge along x. f/b = (wall y, wall top z) of the front and back eaves,
     r = (ridge y, ridge z). mats = three shades mixed per shingle patch. Also closes the gables."""
+    global G
     rr = random.Random(seed)
     xa, xb = x0 - gov, x1 + gov
     us = [i / segs for i in range(segs + 1)]
@@ -535,18 +539,29 @@ def roof(x0, x1, f, r, b, mats, rows=4, segs=5, sag=1.0, gov=1.1, ov=1.6, bell=0
         ze = (zw + over - r[1] * c) / (1 - c)
         ye = yw + sg * ov
         ts = [k / rows for k in range(rows + 1)]
+        # one lip for every corner, shared by the shingle patches that meet there: no slit between them
+        lips = [[(th if k == 0 else 0.34) + rr.uniform(-0.06, 0.08) for _ in xs] for k in range(rows)]
         P = [(ye + (r[0] - ye) * t, ze + (r[1] - ze) * curve(t, bell)) for t in ts]
         for i in range(segs):
             for k in range(rows):
                 (ya, za), (yb, zb) = P[k], P[k + 1]
                 d0, d1 = dip[i], dip[i + 1]
                 w0, w1 = 0.25 + 0.75 * ts[k], 0.25 + 0.75 * ts[k + 1]
-                lip = (th if k == 0 else 0.34) + rr.uniform(-0.06, 0.08)
+                l0, l1 = lips[k][i], lips[k][i + 1]
                 m = mats[rr.choice((0, 0, 1, 2))]
-                a0, a1 = (xs[i], ya, za + d0 * w0 + lip), (xs[i + 1], ya, za + d1 * w0 + lip)
+                a0, a1 = (xs[i], ya, za + d0 * w0 + l0), (xs[i + 1], ya, za + d1 * w0 + l1)
                 b1, b0 = (xs[i + 1], yb, zb + d1 * w1 + 0.03), (xs[i], yb, zb + d0 * w1 + 0.03)
                 quad(m, [a0, a1, b1, b0], (0, sg * 0.3, 1))
-                quad(mats[2], [a0, a1, (a1[0], ya, a1[2] - lip - 0.05), (a0[0], ya, a0[2] - lip - 0.05)], (0, sg, 0))
+                quad(mats[2], [a0, a1, (a1[0], ya, a1[2] - l1 - 0.05), (a0[0], ya, a0[2] - l0 - 0.05)], (0, sg, 0))
+                if xb - xa > 12 and (k == 0 or k % 2):   # a house's roof: dark boards close under the shingles, over the soffit
+                    e = min(k + 2, rows) if k else 1
+                    hi = 0 if k else 0.4
+                    we = 0.25 + 0.75 * ts[e]
+                    f_ = (P[e][1] - P[k][1]) / 2 + P[k][1] - P[min(k + 1, rows)][1] if e == k + 2 else 0
+                    old, G = G, 'podklad'
+                    quad('wnetrze', [(xs[i], ya, za + d0 * w0 - 0.1 - f_ + hi), (xs[i + 1], ya, za + d1 * w0 - 0.1 - f_ + hi),
+                                     (xs[i + 1], P[e][0], P[e][1] + d1 * we - 0.1 - f_), (xs[i], P[e][0], P[e][1] + d0 * we - 0.1 - f_)], (0, sg * 0.3, 1))
+                    G = old
             # soffit from the eave to the wall
             yi, zi = yw - sg * 0.1, zw + 0.1
             quad('belki', [(xs[i], ye, P[0][1] + dip[i] * 0.25), (xs[i + 1], ye, P[0][1] + dip[i + 1] * 0.25),
@@ -554,26 +569,48 @@ def roof(x0, x1, f, r, b, mats, rows=4, segs=5, sag=1.0, gov=1.1, ov=1.6, bell=0
         for e, (x, xw, out) in enumerate(((xa, x0, -1), (xb, x1, 1))):
             if not ends[e]:
                 continue
-            for k in range(rows):
+            o_, low = x, 0.6
+            for k in range(rows):                  # the bargeboard: one unbroken strip, over the shingles' ends, and its underside
                 (ya, za), (yb, zb) = P[k], P[k + 1]
-                o_ = x + out * 0.03
-                quad(barge, [(o_, ya, za + 0.62), (o_, yb, zb + 0.5), (o_, yb, zb - 0.75), (o_, ya, za - 0.45)], (out, 0, 0))
-                quad(barge, [(o_, ya, za - 0.45), (o_, yb, zb - 0.75), (xw, yb, zb - 0.75), (xw, ya, za - 0.45)], (0, 0, -1))
+                up = max(0.5, max(q[0 if e == 0 else -1] for q in lips[k:k + 1]) + 0.08)
+                quad(barge, [(o_, ya, za + up), (o_, yb, zb + 0.5), (o_, yb, zb - low), (o_, ya, za - low)], (out, 0, 0))
+                quad(barge, [(o_, ya, za - low), (o_, yb, zb - low), (xw, yb, zb - low), (xw, ya, za - low)], (0, 0, -1))
+            ye_, zo = P[0]                         # its foot at the eaves: closed in front and towards the wall
+            quad(barge, [(o_, ye_, zo - low), (xw, ye_, zo - low), (xw, ye_, zo + 0.02), (o_, ye_, zo + 0.02)], (0, sg, 0))
+            t_ = ov / (ov + run)
+            zf = zo + (P[1][1] - zo) * min(1, t_ * rows)
+            if xb - xa > 7:
+                quad(barge, [(xw, ye_, zo - low), (xw, yw, zf - low), (xw, yw, zf), (xw, ye_, zo + 0.02)], (-out, 0, 0))
             # gable wall
             if gable:
-                zlow = min(f[1], b[1])
+                zlow = min(f[1], b[1]) - 0.12           # over the wall's top edge: no slit seen from below
                 xg = xw + out * 0.03
                 ks = [yw] + [p[0] for p in P if (p[0] - yw) * -sg > 0.01]
-                zs = [zw + over] + [p[1] for p in P if (p[0] - yw) * -sg > 0.01]
+                sink = dip[1 if e == 0 else -2] * (gov / (xs[1] - xs[0]))         # the slope has begun to sag over the wall
+                zs = [zw + over + sink * 0.4 - 0.06] + [p[1] + sink * (0.25 + 0.75 * t) - 0.06 for p, t in zip(P, ts) if (p[0] - yw) * -sg > 0.01]
                 for j in range(len(ks) - 1):
-                    quad(gable, [(xg, ks[j], zlow), (xg, ks[j + 1], zlow), (xg, ks[j + 1], zs[j + 1]), (xg, ks[j], zs[j])], (out, 0, 0))
+                    lo = [zlow] + [q for q in KNOTS if zlow + 0.1 < q < max(zs[j], zs[j + 1]) - 0.1]
+                    for za, zb in zip(lo, lo[1:] + [1e3]):       # cut where the house bends, so it stays behind its windows
+                        poly = [(ks[j], zlow), (ks[j + 1], zlow), (ks[j + 1], zs[j + 1]), (ks[j], zs[j])]
+                        for lim, s_ in ((za, 1), (zb, -1)):
+                            new = []
+                            for p, q in zip(poly, poly[1:] + poly[:1]):
+                                dp, dq = (p[1] - lim) * s_, (q[1] - lim) * s_
+                                if dp >= -1e-6:
+                                    new.append(p)
+                                if dp * dq < -1e-9:
+                                    new.append((p[0] + (q[0] - p[0]) * dp / (dp - dq), lim))
+                            poly = new
+                        if len(poly) > 2:
+                            quad(gable, [(xg, y_, z_) for y_, z_ in poly], (out, 0, 0))
+    xs[0], xs[-1] = xa - 0.06, xb + 0.06           # the ridge's cap closes over the bargeboards
     for i in range(segs):
         for sg in (-1, 1):
             quad(ridge or mats[2], [(xs[i], r[0], r[1] + dip[i] + 0.55), (xs[i + 1], r[0], r[1] + dip[i + 1] + 0.55),
                                     (xs[i + 1], r[0] + sg * 0.85, r[1] + dip[i + 1] - 0.35), (xs[i], r[0] + sg * 0.85, r[1] + dip[i] - 0.35)],
                  (0, sg, 0.5))
     for x, out in ((xa, -1), (xb, 1)):
-        quad(ridge or mats[2], [(x + out * 0.1, r[0], r[1] + 0.55), (x + out * 0.1, r[0] - 0.85, r[1] - 0.35), (x + out * 0.1, r[0] + 0.85, r[1] - 0.35)], (out, 0, 0))
+        quad(ridge or mats[2], [(x + out * 0.06, r[0], r[1] + 0.55), (x + out * 0.06, r[0] - 0.85, r[1] - 0.35), (x + out * 0.06, r[0] + 0.85, r[1] - 0.35)], (out, 0, 0))
 
 
 def cone_roof(c, r, z0, h, n, mats, rows=4, bell=0.45, seed=1, tip=(0, 0), th=0.6):
@@ -627,6 +664,61 @@ def flowers(x, y, n, r, seed):
         a, d = rr.uniform(0, 6.28), r * math.sqrt(rr.random())
         blob(('kwiat', 'kwiat2', 'kwiat3', 'lisc')[k % 4], (x + d * math.cos(a), y + d * math.sin(a), 0.32),
              (0.52, 0.52, 0.48), k, 6)
+
+
+def daisy(c, r, m, tilt=(0, 0), heart='siano'):
+    """An open flower: five pointed petals bent up round a raised heart."""
+    with place(c, rx=tilt[0], ry=tilt[1]):
+        for k in range(5):
+            a = 2 * math.pi * k / 5
+            q = [(0, 0, 0)] + [(e * r * math.cos(a + d), e * r * math.sin(a + d), z * r) for e, d, z in ((0.62, -0.5, 0.1), (1.0, 0, 0.16), (0.62, 0.5, 0.1))]
+            quad(m, q, (0, 0, 1))
+        cyl(heart, (0, 0, -0.02), 0.3 * r, 0.3 * r, 5, 0.16 * r)
+
+
+def tulip(c, h, m, lean=(0, 0), r=0.24):
+    """A cup on a stalk."""
+    x, y, z = c
+    top = Vector((x + lean[0], y + lean[1], z + h))
+    limb('lisc', (x, y, z), top, 0.07, 0.07, 3)
+    hull(m, [(top.x + q * r * math.cos(a), top.y + q * r * math.sin(a), top.z + e * r) for q, e in ((0.55, -0.25), (1.0, 0.9), (0.72, 2.2))
+             for a in (0.3, 0.3 + 2 * math.pi / 3, 0.3 + 4 * math.pi / 3)])
+
+
+def long_loaf(c, L, r, rz, m='chleb', rx=0.0):
+    """A long loaf with three pale cuts across its flat back."""
+    with place(c, rz=rz, rx=rx):
+        hull(m, [(sx * L * u, sy * w * r, z * r) for sx in (-1, 1) for u, q in ((0.5, 0.45), (0.32, 1.0)) for sy in (-1, 1)
+                 for w, z in ((0.95 * q, 0), (0.6 * q, 0.5 + 0.55 * q))])
+        for x in (-0.2, 0.0, 0.2):
+            quad('sloj', [(x * L + dx + dy * 0.5, dy * r * 0.95, 1.05 * r + 0.03) for dx, dy in ((-0.06, -0.55), (0.06, -0.55), (0.06, 0.55), (-0.06, 0.55))], (0, 0, 1))
+
+
+def ring_loaf(c, r, t, m='chleb2', n=7):
+    x, y, z = c
+    prof = ((r + t, 0.0), (r, 1.15 * t), (r - t, 0.0))
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        for (ra, za), (rb, zb), o_ in ((prof[0], prof[1], 1), (prof[1], prof[2], -1)):
+            am = (a0 + a1) / 2
+            quad(m if k % 2 else 'chleb', [(x + q * math.cos(a), y + q * math.sin(a), z + h) for q, h, a in ((ra, za, a0), (ra, za, a1), (rb, zb, a1), (rb, zb, a0))],
+                 (o_ * math.cos(am), o_ * math.sin(am), 1))
+
+
+def wheat_ear(p, d, out, L, w, m='siano'):
+    """An ear of wheat in relief from p along d (unit), lying on a face that looks along `out`: a stalk and five grains."""
+    p, d, out = Vector(p), Vector(d).normalized(), Vector(out).normalized()
+    s_ = out.cross(d)
+    quad(m, [p + s_ * a + d * b_ for a, b_ in ((-0.12 * w, 0), (0.12 * w, 0), (0.12 * w, L * 0.95), (-0.12 * w, L * 0.95))], out)
+    for k in range(5):
+        t = 0.42 + 0.125 * k if k < 4 else 0.95
+        e = (d + s_ * (0.75 if k % 2 else -0.75)).normalized() if k < 4 else d
+        c = p + d * (L * t) + s_ * ((0.42 if k % 2 else -0.42) * w if k < 4 else 0)
+        f, g_ = out.cross(e) * 0.3 * w, e * 0.62 * w
+        top = c + out * 0.22 * w
+        P = [c - g_, c + f, c + g_, c - f]
+        for a, b_ in zip(P, P[1:] + P[:1]):
+            quad(m, [a, b_, top], (a + b_) / 2 - c + out)
 
 
 def bush(x, y, s, seed, m='zywoplot2'):
@@ -863,7 +955,7 @@ def paving():
         a, b_ = P[0], P[-1]
         k, d = max(((i, seg_dist(*P[i], a, b_) if a != b_ else math.dist(P[i], a)) for i in range(1, len(P) - 1)), key=lambda q: q[1])
         return [a, b_] if d < tol else thin(P[:k + 1], tol)[:-1] + thin(P[k:], tol)
-    rings = [thin(r_ + [r_[0]], 0.36)[:-1] for r_ in rings]
+    rings = [thin(r_ + [r_[0]], 0.48)[:-1] for r_ in rings]
     pts, edges = [], []
     for r_ in rings:
         n0 = len(pts)
@@ -901,15 +993,12 @@ def paving():
     def wedge(m, r0, r1, a0, a1, z=0.1, cx=gx, cy=gy):
         g0, g1 = 0.09 / max(r0, 0.6), 0.09 / r1
         stone(m, [(cx + q * math.cos(a), cy + q * math.sin(a)) for q, a in ((r0, a0 + g0), (r1, a0 + g1), (r1, a1 - g1), (r0, a1 - g0))], z)
-    stone('kraweznik', [(gx + 0.95 * math.cos(2 * math.pi * k / 7), gy + 0.95 * math.sin(2 * math.pi * k / 7)) for k in range(7)], 0.12)
-    for k in range(14):
-        a = 2 * math.pi * (k + 0.5) / 14
-        wedge('kraweznik' if k % 2 else 'bruk3', 1.15, 3.7, a - math.pi / 14, a + math.pi / 14)
+    millstone(gx, gy)
     r0 = 3.9
-    for q, (n, w, ms) in enumerate(((16, 0.9, ('kraweznik',)), (20, 2.6, ('bruk', 'bruk2')), (26, 2.7, ('bruk2', 'bruk', 'bruk3')), (30, 2.7, ('bruk', 'bruk3', 'bruk')), (30, 1.7, ('bruk3', 'bruk')))):
+    for q, (n, w, ms) in enumerate(((0, 0.9, ()), (20, 2.6, ('bruk', 'bruk2')), (26, 2.7, ('bruk2', 'bruk', 'bruk3')), (30, 2.7, ('bruk', 'bruk3', 'bruk')), (30, 1.7, ('bruk3', 'bruk')))):
         a = rr.uniform(0, 1)
         W = [rr.uniform(0.8, 1.2) for _ in range(n)]
-        for k in range(n):
+        for k in range(n):                                       # (the first ring is the millstone's own)
             b_ = a + 2 * math.pi * W[k] / sum(W)
             near = min(math.hypot(gx + r_ * math.cos(c) - WELL[0], gy + r_ * math.sin(c) - WELL[1]) for r_ in (r0, r0 + w) for c in (a, (a + b_) / 2, b_)) < 6.45
             if not near and (q < 3 or rr.random() > (0.04 if q == 3 else 0.14)):                    # a stone gone here and there, worn ground
@@ -974,9 +1063,9 @@ def paving():
                 cell = new
         out = []
         for a in cell:                                           # corners closer than half a stud are one
-            if not out or (a - out[-1]).length > 0.75:
+            if not out or (a - out[-1]).length > 0.95:
                 out.append(a)
-        if len(out) > 3 and (out[0] - out[-1]).length < 0.75:
+        if len(out) > 3 and (out[0] - out[-1]).length < 0.95:
             out.pop()
         if len(out) >= 3 and all(math.hypot(a.x - gx, a.y - gy) > gr + 1.1 and math.hypot(a.x - wx, a.y - wy) > 6.4 for a in out) \
                 and max(trod(a.x, a.y) for a in out) < 0.1:
@@ -984,6 +1073,41 @@ def paving():
     for a, r_ in ((-1.4, 6.6), (-0.3, 6.6)):                   # the benches look at the well
         with place((wx + r_ * math.cos(a), wy + r_ * math.sin(a), 0), rz=a + math.pi / 2):
             bench(4.6)
+
+
+def millstone(gx, gy):
+    """The green's low middle, two steps one walks over: a ring of dressed slabs with ears of wheat, in it the village's first
+    millstone in its iron hoop, dressed in seven harps of furrows, the iron rynd with three arms in its eye."""
+    n, R0, R1, z0, z1 = 21, 3.3, 4.85, 0.3, 0.62
+
+    def ring(r_, k, z, m_=n):
+        a = 2 * math.pi * k / m_
+        return (gx + r_ * math.cos(a), gy + r_ * math.sin(a), z)
+    for k in range(14):
+        g = 0.02
+        slab4(('kraweznik', 'bruk3')[k % 2], [ring(q, k + e, 0, 14)[:2] for q, e in ((R0 - 0.1, g), (R1, g), (R1, 1 - g), (R0 - 0.1, 1 - g))], z0)
+        if k % 2:
+            a = 2 * math.pi * (k + 0.5) / 14
+            wheat_ear(ring(R0 + 0.12, k + 0.5, z0 + 0.03, 14), (math.cos(a), math.sin(a), 0), (0, 0, 1), 1.25, 0.42)
+    for k in range(n):
+        a = 2 * math.pi * (k + 0.5) / n
+        o_ = (math.cos(a), math.sin(a), 0)
+        quad('metal', [ring(R0, k, -0.1), ring(R0, k + 1, -0.1), ring(R0, k + 1, z1 - 0.06), ring(R0, k, z1 - 0.06)], o_)
+        quad('metal', [ring(R0, k, z1 - 0.06), ring(R0, k + 1, z1 - 0.06), ring(R0 - 0.2, k + 1, z1), ring(R0 - 0.2, k, z1)], (0, 0, 1))
+        quad('kamien2', [ring(R0 - 0.2, k, z1), ring(R0 - 0.2, k + 1, z1), ring(0.9, k + 1, z1), ring(0.9, k, z1)], (0, 0, 1))
+    quad('wnetrze', [ring(0.9, k, z1 - 0.05) for k in range(n)], (0, 0, 1))
+    for h in range(7):
+        a = 2 * math.pi * h / 7
+        d, e = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        for j, (r_, off) in enumerate(((1.0, 0.0), (1.55, 0.62), (2.15, 1.2))):     # each harp: one long furrow, two shorter beside it
+            far = math.sqrt((R0 - 0.3) ** 2 - off ** 2)
+            c = Vector((gx, gy, z1 + 0.04)) + e * off
+            quad('k_dark', [c + d * r_ - e * 0.07, c + d * far - e * 0.11, c + d * far + e * 0.11, c + d * r_ + e * 0.07], (0, 0, 1))
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + 0.4
+        with place((gx, gy, z1), rz=a):
+            lid('metal', (0.55, 0, 0.02), (1.1, 0.34, 0.16))
+    cyl('metal', (gx, gy, z1 - 0.04), 0.42, 0.24, 7, 0.34)
 
 
 def slab4(m, P4, z):
@@ -1026,12 +1150,12 @@ def mill():
         boxr('tynk', -W / 2 - j2, W / 2 + j2, -D / 2 - j2, D / 2 + j2, z2 + 0.7, z3)
         boxr('belki', -W / 2 - j2 - 0.3, W / 2 + j2 + 0.3, -D / 2 - j2 - 0.3, D / 2 + j2 + 0.3, z2, z2 + 0.75)
         for sy in (-1, 1):                                            # joist ends
-            for k in range(6):
-                x = -W / 2 + 1.4 + k * (W - 2.8) / 5
+            for k in range(5):
+                x = -W / 2 + 1.4 + k * (W - 2.8) / 4
                 hull('belki', [(x + dx, sy * (D / 2 + y), z) for dx in (-0.3, 0.3) for y, z in ((0, z1 - 1.4), (0, z1), (1.0, z1))])
         for sx in (-1, 1):
-            for k in range(5):
-                y = -D / 2 + 1.4 + k * (D - 2.8) / 4
+            for k in range(4):
+                y = -D / 2 + 1.4 + k * (D - 2.8) / 3
                 hull('belki', [(sx * (W / 2 + x), y + dy, z) for dy in (-0.3, 0.3) for x, z in ((0, z1 - 1.4), (0, z1), (1.0, z1))])
         # stone storey: the big door to the yard, small windows
         with side(W, D, 'f'):
@@ -1198,13 +1322,17 @@ def mill_race():
     G = 'mlynowka'
     # the quay under the mill, wet foot
     for x, sx in ((-70.0, -1), (-25.0, 1)):
-        quad('k_dark', [(x, 41, -6.8), (x, 48.6, -6.8), (x, 48.6, 0), (x, 41, 0)], (sx, 0, 0))
+        quad('k_dark', [(x, 41, -6.8), (x, 48.6, -6.8), (x, 48.6, 0.12), (x, 41, 0.12)], (sx, 0, 0))
     with place((0, 48.6, 0), rz=math.pi):
+        ds = [0.0] + [(k % 3) * 0.18 for k in range(9)] + [0.0]
         for k in range(9):
-            x0 = 25.0 + k * 5.0
-            d = (k % 3) * 0.18
-            quad('kamien' if k % 2 else 'k_dark', [(x0, -d, -6.8), (x0 + 5, -d, -6.8), (x0 + 5, -d, 0), (x0, -d, 0)], (0, -1, 0))
-            level('kamien2', x0 + 0.1, x0 + 4.9, 0.6, -0.1, 0.4)
+            x0, d = 25.0 + k * 5.0, ds[k + 1]
+            m = 'kamien' if k % 2 else 'k_dark'
+            quad(m, [(x0, -d, -6.8), (x0 + 5, -d, -6.8), (x0 + 5, -d, 0.1), (x0, -d, 0.1)], (0, -1, 0))
+            for x, e, o_ in ((x0, ds[k], -1), (x0 + 5, ds[k + 2], 1)):       # the side of a panel that stands out
+                if d > e:
+                    quad(m, [(x, -d, -6.8), (x, -e, -6.8), (x, -e, 0.1), (x, -d, 0.1)], (o_, 0, 0))
+            boxr('kamien2', x0 + 0.1, x0 + 4.9, -0.6, 0.3, -0.1, 0.4)
         fbox('mokry', 24.8, 70.2, -0.75, 0, -7.2, WATER + 0.6)
     quad('kamien2', [(-70, 41, 0.12), (-25, 41, 0.12), (-25, 48.7, 0.12), (-70, 48.7, 0.12)], (0, 0, 1))
     # axles and their inner bearings on the quay, the outer ones on the race wall
@@ -1240,7 +1368,7 @@ def mill_race():
         boxr('belki', sx - 2.95, sx - 2.55, y - 0.2, y + 0.2, 3.0, 4.6)
     lantern((sx - 1.5, 48.2, 1.3), 0.9)
     for x in (-48.6, -25.8):
-        boxr('belki', x - 0.25, x + 0.25, 47.2, 47.7, 0.4, 5.6)
+        boxr('belki', x - 0.25, x + 0.25, 47.2, 47.7, 0.0, 5.76)
         lantern((x, 47.45, 6.3), 1.0)
     # foam where the paddles leave the water, mossy stones at the quay's foot
     rr = random.Random(4)
@@ -1262,13 +1390,13 @@ def mill_race():
 def cottage_catslide():
     """C1: broad, low, the back roof sweeping almost to the ground, one eyebrow dormer."""
     W, D = 16.0, 11.0
-    with place((58.0, -31.5, 0), rz=math.radians(-112)), bent([(0, 0, 0, 1), (8, 0.3, 0, 1.02), (21, -0.9, 0.3, 1)]):
+    with place((58.0, -31.5, 0), rz=math.radians(-112)), bent([(0, 0, 0, 1), (9.3, 0.3, 0, 1.02), (21, -0.9, 0.3, 1)]):
         boxr('kamien', -W / 2 - 0.3, W / 2 + 0.3, -D / 2 - 0.3, D / 2 + 3.3, -0.6, 1.0)
         boxr('tynk_o', -W / 2, W / 2, -D / 2, D / 2 + 3, 1.0, 4.6)
         boxr('tynk_o', -W / 2, W / 2, -D / 2, D / 2 - 4.5, 4.6, 8.0)
         with side(W, D, 'f'):
             posts(W, 1.0, 8.0, (-5.4, -1.0, 3.2, 6.2 - 0.2), [(-7.6, -5.8), (7.6, 6.4)])
-            door(1.0, 3.2, 1.0, 7.0, 'drzwi2', canopy='sliwka')
+            door(1.0, 3.2, 1.0, 7.0, 'drzwi2')
             win(-3.3, 2.6, 3.3, 6.4, sh='okiennice2', fl=True)
             win(4.7, 1.8, 3.3, 6.4, fl=True)
         for n in ('l', 'r'):
@@ -1467,7 +1595,7 @@ def cottage_turf():
                     fbox('stare' if k % 2 else 'deski2', -L / 2 - 0.5, L / 2 + 0.5, -0.3, 0, 1.1 + k * 1.58, 2.5 + k * 1.58)
                 if n == 'f':
                     with place((0, -0.25, 0)):
-                        door(-1.6, 3.2, 1.0, 6.9, 'okiennice3', canopy='mech')
+                        door(-1.6, 3.2, 1.0, 6.9, 'okiennice3')
                         win(3.8, 2.8, 3.0, 6.0, sh='okiennice', fl=True)
                         win(-6.0, 1.8, 3.0, 6.0, fl=True)
                 else:
@@ -1500,8 +1628,11 @@ def bakery():
                 boxr('deski', 0.6, 6.8, -2.0, 0, 3.0, 3.35)
                 for x in (1.0, 6.4):
                     boxr('belki', x - 0.18, x + 0.18, -1.9, -1.5, 0, 3.0)
-                for k in range(6):
-                    blob('chleb' if k % 2 else 'chleb2', (1.3 + k * 1.0, -1.1 + (k % 2) * 0.35, 3.62), (0.62, 0.42, 0.36), k, 8)
+                blob('chleb2', (1.35, -1.15, 3.62), (0.62, 0.55, 0.4), 0, 9)
+                blob('chleb', (6.1, -1.0, 3.62), (0.6, 0.55, 0.42), 3, 9)
+                for k, (x, y, z, a) in enumerate(((2.75, -1.35, 3.35, 0.12), (2.85, -0.65, 3.35, -0.1), (2.8, -1.0, 3.75, 0.3))):
+                    long_loaf((x, y, z), 1.7, 0.36, a, ('chleb', 'chleb2', 'chleb')[k])
+                ring_loaf((4.65, -1.05, 3.36), 0.44, 0.24)
                 for k in range(6):
                     xa = 0.3 + k * 1.1
                     hull('obrus' if k % 2 else 'plotno', [(x, y, z) for x in (xa, xa + 1.1) for y, z in ((-0.1, 8.8), (-0.1, 8.95), (-3.0, 7.3), (-3.0, 7.45), (-3.0, 6.8))])
@@ -1595,7 +1726,7 @@ def linden():
             lobes.append((7.6 * math.cos(a), 7.6 * math.sin(a), pz + 6.5, 5.6, 4.8))
             lobes.append((11.4 * math.cos(a), 11.4 * math.sin(a), pz - 1.4, 3.9, 3.0))
         for k, (px, py, pz, s, h) in enumerate(lobes):
-            blob(('korona2', 'korona3', 'korona')[1 if pz > 27 else (0 if k % 3 else 2)], (px, py, pz), (s, s, h), 500 + k, 23)
+            blob(('korona2', 'korona3', 'korona')[1 if pz > 27 else (0 if k % 3 else 2)], (px, py, pz), (s, s, h), 500 + k, 20)
         for k in range(9):                      # sprigs that break the outline
             a, d = rr.uniform(0, 6.28), rr.uniform(9, 14)
             blob('korona3' if k % 2 else 'korona2', (d * math.cos(a), d * math.sin(a), rr.uniform(16, 25)), (1.9, 1.9, 1.5), 540 + k, 8)
@@ -1659,6 +1790,32 @@ def path(pts, w, seed, m='sciezka', stones=0.5):
             flag(px, py, rr.uniform(0.6, 1.0), rr.randrange(999), 0.27 + rr.uniform(0, 0.03))
 
 
+def surface(p, d=(0, 0, -1)):
+    """The first front met from p along d in what is built so far."""
+    from mathutils.bvhtree import BVHTree
+    best = None
+    for g, items in BM.items():
+        for b in () if g == 'podklad' else items.values():
+            b.normal_update()
+            hit, n, _, far = BVHTree.FromBMesh(b).ray_cast(Vector(p), Vector(d), 60)
+            if hit is not None and n.dot(Vector(d)) < 0 and (best is None or far < best[1]):
+                best = (hit, far)
+    return best[0]
+
+
+def mast(p, foot=(0, 0)):
+    """An iron rod on a roof with a plate at its foot and a ring that a string's end is tied to; a stay leans against it."""
+    p = Vector(p)
+    h = surface(p + Vector((0, 0, 0.6)))
+    print('  mast', tuple(round(q, 2) for q in p), 'on the roof at', round(h.z, 2))
+    cyl('metal', (p.x, p.y, h.z - 0.35), 0.13, p.z - h.z + 0.75, 5, 0.1)
+    cyl('metal', (p.x, p.y, h.z - 0.3), 0.42, 0.55, 6, 0.24)
+    cyl('metal', (p.x, p.y, p.z - 0.16), 0.27, 0.32, 6)
+    q = p + Vector((foot[0], foot[1], 0))
+    k = surface(q + Vector((0, 0, 0.6)))
+    beam('metal', (p.x, p.y, p.z - 0.3), k - Vector((0, 0, 0.15)), 0.12)
+
+
 def string(a, b_, sag=1.8, n=7, bulbs=True, light=True):
     """A rope with little lanterns."""
     P = [Vector(a).lerp(Vector(b_), i / n) - Vector((0, 0, sag * 4 * (i / n) * (1 - i / n))) for i in range(n + 1)]
@@ -1691,11 +1848,11 @@ def table(x, y, rz, L=13.0, seed=0):
             if c == 0:
                 blob('chleb', (u, s * 0.6, 3.5), (0.7, 0.45, 0.35), k, 8)
             elif c == 1:
-                cyl('drewno', (u, s, 3.2), 0.28, 0.7, 6, 0.32)
+                cyl('drewno', (u, s, 3.2), 0.28, 0.7, 5, 0.32)
             elif c == 2:
                 blob('dynia', (u, 0, 3.6), (0.55, 0.55, 0.42), k, 8)
             else:
-                cyl('kamien2', (u, s, 3.2), 0.55, 0.12, 7, 0.6)
+                cyl('kamien2', (u, s, 3.2), 0.55, 0.12, 6, 0.6)
         for u in (-L * 0.22, L * 0.22):
             cyl('plotno', (u, 0, 3.2), 0.16, 0.6, 5)
             cyl('ogien', (u, 0, 3.8), 0.14, 0.42, 4, 0.0)
@@ -1735,12 +1892,13 @@ def green():
     string(T[1], T[2], 1.6)
     string(T[3], T[2], 1.8)
     string(T[3], (27.6, 24.0, 10.6), 0.8, 4)
-    string((-9.6, -5.0, 16.6), (lx - 9.0, ly + 1.5, 19.0), 3.0, 12)
+    mast((-9.6, -5.0, 17.6), (-1.3, 0))
+    string((-9.6, -5.0, 17.6), (lx - 9.0, ly + 1.5, 19.0), 3.0, 12)
     # harvest: a barrel with a tap, pumpkins, a wheat sheaf
     barrel((47.6, 9.0, 1.2), 3.0, 1.2, (0, 0, 0))
     boxr('belki', 46.2, 49.0, 7.7, 10.3, 0, 1.2)
     for k, (x, y, s) in enumerate(((48.2, 12.6, 1.1), (49.8, 12.0, 0.8), (22.6, 19.6, 1.0), (21.2, 18.6, 0.7), (44.0, 20.4, 0.9))):
-        blob('dynia', (x, y, s * 0.7), (s, s, s * 0.78), k, 12)
+        blob('dynia', (x, y, s * 0.7), (s, s, s * 0.78), k, 10)
         cyl('lisc', (x, y, s * 1.35), 0.14, 0.4, 4, 0.08)
     for x, y in ((23.8, -0.2), (47.6, 4.6)):
         cyl('siano', (x, y, 0), 0.9, 1.6, 7, 0.45)
@@ -1918,10 +2076,19 @@ def barrow(x, y, rz):
             sack((a, b_, z), 0.75, (0, 0, k), 90 + k, ('worek', 'maka', 'worek2')[k])
 
 
-def tub(x, y, seed):
-    """Half a barrel full of flowers."""
+def tub(x, y, seed, rich=False):
+    """Half a barrel full of flowers; a rich one with open daisies and tulips."""
     cyl('beczka', (x, y, -0.1), 0.95, 1.35, 6, 1.1)
     blob('lisc', (x, y, 1.4), (1.15, 1.15, 0.6), seed, 8)
+    if rich:
+        for k in range(5):
+            a = seed + k * 1.257
+            c, s_ = math.cos(a), math.sin(a)
+            if k % 2:
+                daisy((x + 0.55 * c, y + 0.55 * s_, 2.02), 0.52, ('plotno', 'kwiat3')[k // 2], (-0.1 * s_, 0.1 * c))
+            else:
+                tulip((x + 0.42 * c, y + 0.42 * s_, 1.6), 0.95 + 0.12 * k, ('jablko', 'kwiat', 'kwiat2')[k // 2], (0.3 * c, 0.3 * s_))
+        return
     for k in range(3):
         a = seed + k * 2.1
         blob(('kwiat2', 'kwiat', 'kwiat3')[(seed + k) % 3], (x + 0.62 * math.cos(a), y + 0.62 * math.sin(a), 1.85), (0.48, 0.48, 0.42), k, 5)
@@ -2020,6 +2187,25 @@ def gate():
             return Vector((t * (GATE_X + 0.4), 0, 11.0 + 5.4 * math.cos(t * math.pi / 2) ** 0.8 + off if abs(t) < 0.999 else 11.0 + off))
         for k in range(n):
             a, b_ = arc(k), arc(k + 1)
+            for sy in (-1, 1):                                   # carved wedges on the ribs, light and dark, proud by turns
+                if k not in (4, 5):
+                    for h in (0, 1):
+                        p, q, w_ = a.lerp(b_, h / 2 + 0.03), a.lerp(b_, h / 2 + 0.47), 0.2 if h else 0.09
+                        y0_, y1_ = sy * 1.09, sy * (1.1 + w_)
+                        m = ('deski', 'drewno')[h]
+                        lo, hi = -1.49 if h else -1.38, 0.3
+                        F = [(p.x, y1_, p.z + lo), (q.x, y1_, q.z + lo), (q.x, y1_, q.z + hi), (p.x, y1_, p.z + hi)]
+                        quad(m, F, (0, sy, 0))
+                        quad(m, [F[0], F[1], (q.x, y0_, q.z + lo), (p.x, y0_, p.z + lo)], (0, 0, -1))
+                        if h:
+                            quad(m, [F[0], F[3], (p.x, y0_, p.z + hi), (p.x, y0_, p.z + lo)], (-1, 0, 0))
+                            quad(m, [F[1], F[2], (q.x, y0_, q.z + hi), (q.x, y0_, q.z + lo)], (1, 0, 0))
+                if k in (2, 4, 6, 8):                            # an iron strap round the rib
+                    y1_ = sy * 1.4
+                    F = [(a.x - 0.2, y1_, a.z - 1.57), (a.x + 0.2, y1_, a.z - 1.57), (a.x + 0.2, y1_, a.z + 0.3), (a.x - 0.2, y1_, a.z + 0.3)]
+                    quad('metal', F, (0, sy, 0))
+                    for i, j, o_ in ((0, 1, (0, 0, -1)), (0, 3, (-1, 0, 0)), (1, 2, (1, 0, 0))):
+                        quad('metal', [F[i], F[j], (F[j][0], sy * 0.6, F[j][2]), (F[i][0], sy * 0.6, F[i][2])], o_)
             for sy in (-1, 1):                                   # the two ribs, a boarded band between them
                 for y_ in (-0.25, 0.25):
                     quad('belki', [(a.x, sy * 0.85 + y_, a.z - 1.5), (b_.x, sy * 0.85 + y_, b_.z - 1.5), (b_.x, sy * 0.85 + y_, b_.z + 0.4), (a.x, sy * 0.85 + y_, a.z + 0.4)], (0, y_, 0))
@@ -2041,18 +2227,30 @@ def gate():
         for k, out in ((0, -1), (n, 1)):
             p = arc(k)
             quad('belki', [(p.x + out * 0.02, y, p.z + z) for y, z in ((-2.7, 0.0), (0, 0.6), (2.7, 0.0), (1.4, 1.5), (0, 2.75), (-1.4, 1.5))], (out, 0, 0))
-        # the sign on both sides: the wheel on a round board
+        # the keystone and, standing off it on an iron axle, the village's sign: a carved mill wheel, on both sides; ears of wheat
+        hull('kamien2', [(x, sy * y, z) for sy in (-1, 1) for x, y, z in ((-1.45, 1.34, 12.85), (1.45, 1.34, 12.85), (-2.45, 1.34, 16.35), (2.45, 1.34, 16.35))])
         for sy in (-1, 1):
-            with place((0, sy * 1.12, 15.2), rz=0 if sy < 0 else math.pi):
-                cyl('deski', (0, 0, 0), 2.35, 0.3, 14, None, (math.pi / 2, 0, 0))
-                for k in range(14):
-                    a0, a1 = 2 * math.pi * k / 14, 2 * math.pi * (k + 1) / 14
-                    quad('lupek', [(q * math.cos(a), -0.36, q * math.sin(a)) for q, a in ((1.5, a0), (2.05, a0), (2.05, a1), (1.5, a1))], (0, -1, 0))
+            with place((0, sy * 1.34, 14.75), rz=0 if sy < 0 else math.pi):
+                level('kraweznik', -1.45, 1.45, 0.2, -1.75, -1.3)
+                n_, ro, ri, y0_, y1_ = 14, 1.72, 1.24, -0.42, -0.8       # local -y looks at the traveller
+                C = lambda q, k, y: (q * math.cos(2 * math.pi * k / n_), y, q * math.sin(2 * math.pi * k / n_))
+                for k in range(n_):
+                    am = 2 * math.pi * (k + 0.5) / n_
+                    c, s_ = math.cos(am), math.sin(am)
+                    quad('deski', [C(ro, k, y1_), C(ro, k + 1, y1_), C(ri, k + 1, y1_), C(ri, k, y1_)], (0, -1, 0))
+                    quad('drewno', [C(ro, k, y0_), C(ro, k + 1, y0_), C(ri, k + 1, y0_), C(ri, k, y0_)], (0, 1, 0))
+                    quad('drewno', [C(ro, k, y1_), C(ro, k + 1, y1_), C(ro, k + 1, y0_), C(ro, k, y0_)], (c, 0, s_))
+                    quad('drewno', [C(ri, k, y1_), C(ri, k + 1, y1_), C(ri, k + 1, y0_), C(ri, k, y0_)], (-c, 0, -s_))
+                    if k % 2:                                    # paddles
+                        with place(C(ro + 0.12, k + 0.5, (y0_ + y1_) / 2), ry=-am):
+                            lid('belki', (0, 0, 0), (0.36, 0.5, 0.2))
                 for k in range(7):
                     a = 2 * math.pi * (k + 0.25) / 7
-                    c, s_ = math.cos(a), math.sin(a)
-                    quad('lupek', [(0.25 * c - s_ * w, -0.35, 0.25 * s_ + c * w) for w in (-0.13, 0.13)] + [(1.55 * c - s_ * w, -0.35, 1.55 * s_ + c * w) for w in (0.13, -0.13)], (0, -1, 0))
-                quad('kraweznik', [(0.5 * math.cos(2 * math.pi * k / 7), -0.39, 0.5 * math.sin(2 * math.pi * k / 7)) for k in range(7)], (0, -1, 0))
+                    tube('belki', (0.2 * math.cos(a), -0.6, 0.2 * math.sin(a)), (1.3 * math.cos(a), -0.6, 1.3 * math.sin(a)), 0.2, 0.2)
+                cyl('metal', (0, 0.05, 0), 0.2, 1.1, 6, None, (math.pi / 2, 0, 0))
+                cyl('kwiat', (0, -0.5, 0), 0.42, 0.45, 7, 0.3, (math.pi / 2, 0, 0))
+                for sx in (-1, 1):                               # beside the stone, following the arch
+                    wheat_ear((sx * 2.35, -0.02, 1.0), (sx * 1.0, 0, -0.13), (0, -1, 0), 3.0, 0.8)
         # roses up the west pier, tubs at both feet
         rr = random.Random(13)
         for k in range(9):
@@ -2061,8 +2259,8 @@ def gate():
             x, y, z = -GATE_X + r_ * max(-0.95, min(0.95, 1.4 * math.cos(a))), r_ * max(-0.95, min(0.95, 1.4 * math.sin(a))), 1.2 + k * 1.05
             blob(('lisc', 'zywoplot2')[k % 2], (x, y, z), (0.95, 0.95, 0.85), 300 + k, 8)
             blob('kwiat2', (x * 1.0 + 0.5 * math.cos(a), y + 0.6 * math.sin(a), z + 0.3), (0.46, 0.46, 0.42), k, 6)
-        tub(GATE_X - 2.9, -0.2, 71)
-        tub(-GATE_X + 2.9, 0.2, 72)
+        tub(GATE_X - 2.9, -0.2, 71, True)
+        tub(-GATE_X + 2.9, 0.2, 72, True)
 
 
 def bridgehead():
@@ -2103,15 +2301,36 @@ def life():
         for k, (x, m, s) in enumerate(((-2.7, 'jablko', 0.4), (-0.9, 'kapusta', 0.5), (0.9, 'dynia', 0.5), (2.7, 'chleb', 0.45))):
             with place((x, -0.95, 3.0), rx=0.25):
                 lid('wiklina', (0, 0, 0.32), (1.6, 1.5, 0.64))
-                for a, b_ in ((-0.4, -0.38), (0.4, -0.36), (-0.38, 0.38), (0.42, 0.36), (0, 0)):
-                    blob(m, (a, b_, 0.66 + (0.22 if a == 0 else 0)), (s, s, s * 0.85), k, 7)
+                if m == 'chleb':                                  # long loaves on end in their basket, a round one before them
+                    for a, b_, q in ((-0.45, 0.2, 0.2), (0.05, 0.3, -0.1), (0.5, 0.15, -0.25)):
+                        with place((a, b_, 1.0), rx=math.pi / 2 - 0.3):
+                            long_loaf((0, 0, -0.14), 1.6, 0.27, math.pi / 2 + q, 'chleb2' if a > 0.4 else 'chleb')
+                    blob('chleb2', (0.0, -0.36, 0.72), (0.5, 0.36, 0.3), 5, 8)
+                    continue
+                for a, b_ in ((-0.35, -0.3), (0.35, -0.29), (-0.34, 0.3), (0.35, 0.3), (0, 0)):
+                    blob(m, (a, b_, 0.76 + (0.24 if a == 0 else 0)), (s * 0.9, s * 0.88, s * 0.8), k, 7)
         lantern((3.1, -1.2, 4.0), 0.0001 + 0.55, light=False)
+        # a bucket of cut flowers by the counter's foot
+        cyl('drewno', (-4.7, -1.3, 0.05), 0.62, 1.15, 7, 0.8)
+        blob('lisc', (-4.7, -1.3, 1.25), (0.8, 0.8, 0.4), 6, 8)
+        for k in range(6):
+            a = k * 1.05
+            c, s_ = math.cos(a), math.sin(a)
+            if k % 2:
+                daisy((-4.7 + 0.5 * c, -1.3 + 0.5 * s_, 1.72), 0.44, ('plotno', 'kwiat2', 'kwiat')[k // 2], (-0.1 * s_, 0.1 * c), 'dynia')
+            else:
+                tulip((-4.7 + 0.3 * c, -1.3 + 0.3 * s_, 1.3), 1.0, ('jablko', 'kwiat3', 'kwiat')[k // 2], (0.28 * c, 0.28 * s_), 0.2)
         crate((-2.6, 3.0, 0.9), 1.7, 0.2)
         crate((-0.6, 3.1, 0.75), 1.5, -0.3)
     for k, (x, y, rz) in enumerate(((-6.4, -24.4, 0.6), (-8.4, -31.2, 2.4), (-5.4, 7.2, 4.0), (-50.4, 6.2, 1.2))):
         hen(x, y, rz, k)
     # pennants over the street, from the bakery's gable to the round cottage's eave
-    pennants((-11.4, 0.0, 16.0), (22.4, 26.4, 13.2), 1.5, 13)
+    mast((22.4, 26.4, 13.2), (1.0, 1.0))
+    h = surface((0, -0.6, 15.95), (-1, 0, 0))
+    print('  eye on the eaves', tuple(round(q, 2) for q in h))
+    box('metal', (h.x, h.y, h.z), (0.24, 0.5, 0.5))
+    cyl('metal', (h.x + 0.3, h.y, h.z - 0.16), 0.24, 0.32, 6)
+    pennants((h.x + 0.3, h.y, h.z), (22.4, 26.4, 13.2), 1.3, 13)
 
 
 def hen(x, y, rz, k):
@@ -2594,14 +2813,15 @@ def main():
         render_all()
 
 
-LEAST = float(arg('--least', '0.03'))                               # the share of rays that must get away for a face to stay
+TINY = float(arg('--tiny', '4e-4'))
+LEAST = float(arg('--least', '0.25'))                               # the share of rays that must get away for a face to stay
 
 
 def cull(objs):
     """Faces nobody can see go: the back of a beam in a wall, the bottom of a post in the ground. From points just over a
     face rays leave over its half sphere; a ray is stopped by the front of another face or by the ground."""
     from mathutils.bvhtree import BVHTree
-    solid = [o for o in objs if 'kolo_' not in o.name]
+    solid = [o for o in objs if 'kolo_' not in o.name and 'podklad' not in o.name]
     V, F = [], []
     for o in solid:
         n0 = len(V)
@@ -2634,6 +2854,45 @@ def cull(objs):
                 return False
             p = hit + d * 1e-3
         return False
+    # the eyes of the players on the ground (and a jump over it), every five studs, none in a house
+    eyes = []
+    for i in range(-18, 19):
+        for j in range(-15, 13):
+            for h in (5, 11):
+                e = Vector((i * 5.0 + 0.7, j * 5.0 + 0.4, max(gz(i * 5.0, j * 5.0), WATER) + h))
+                inside = 0
+                for d in (Vector((1, 0.02, 0)), Vector((-1, 0.02, 0)), Vector((0.02, 1, 0)), Vector((0.02, -1, 0))):
+                    hit, n, _i, _d = T.ray_cast(e, d, 60)
+                    inside += hit is not None and n.dot(d) > 0
+                if inside < 2:
+                    eyes.append(e)
+
+    def met(spots, n, area):
+        """Somebody sees it, from two places at least and not as a speck."""
+        times = 0
+        for e in eyes:
+            for p in spots:
+                d = e - p
+                far = d.length
+                if d.dot(n) <= 0 or area * d.dot(n) / far ** 3 < TINY:         # 4e-4: about 18 x 18 pixels
+                    continue
+                d /= far
+                p, left = p + n * 0.012, far
+                clear = False
+                while True:
+                    hit, m, _i, k = T.ray_cast(p, d, left)
+                    if hit is None:
+                        clear = True
+                        break
+                    if m.dot(d) > 0:
+                        break
+                    p, left = hit + d * 1e-3, left - k - 1e-3
+                if clear:
+                    times += 1
+                    if times > 1:
+                        return True
+                    break
+        return False
     gone = 0
     for o in solid:
         b = bmesh.new()
@@ -2657,7 +2916,8 @@ def cull(objs):
                 if seen > need:
                     break
             else:
-                dead.append(f)
+                if seen == 0 or not met(spots[:9], n, f.calc_area()):
+                    dead.append(f)
         gone += sum(len(f.verts) - 2 for f in dead)
         bmesh.ops.delete(b, geom=dead, context='FACES')
         b.to_mesh(o.data)

@@ -5297,6 +5297,8 @@ def mill_village_collision(objs, spec):
     for x, y in ((25.5, 1.5), (46.0, 3.0), (45.5, 16.5), (26.0, 17.5)):
         out.append(cyl((x, y), 0.45, (-0.2, 11.0)))
     out += [box((46.2, 49.0), (7.7, 10.3), (0.0, 4.2)), cyl((23.8, -0.2), 0.8, (-0.2, 3.0)), cyl((47.6, 4.6), 0.8, (-0.2, 3.0))]
+    # the green's low middle, walked over: the ring of slabs, the millstone in it (v03)
+    out += [cyl((18.5, -15.0), 4.8, (-0.3, 0.3)), cyl((18.5, -15.0), 3.25, (-0.3, 0.62))]
     # the lamp posts, the notice board
     for x, y in ((1.4, -20.6), (0.9, -4.4), (12.4, 8.6), (-10.6, 20.4)):
         out.append(cyl((x, y), 0.6, (-0.3, 8.5)))
@@ -5334,6 +5336,7 @@ def mill_village_collision(objs, spec):
     for x, y in ((44.9, -44.0), (51.6, -44.6)):
         out.append(cyl((x, y), 1.0, (-0.3, 3.6)))
     c = f(-1.6, -27.4, 78.0)
+    out.append(cyl(at(c, -4.7, -1.3), 0.75, (-0.1, 1.6)))
     out += [frame_box(c, (-3.9, 3.9), (-1.95, 0.2), (0.0, 3.5)), frame_box(c, (-3.5, 0.2), (2.2, 3.9), (0.0, 1.7))]
     for x in (-3.6, 3.6):
         for y, h in ((-1.8, 6.6), (1.8, 7.9)):
@@ -5373,7 +5376,7 @@ def mill_village_collision(objs, spec):
 # wash-house. The origin is the village's middle on the ground, the river along +Y (its water 3.9 under it), the
 # crossroads at -Y; the game's road and timber bridge run through and stay the game's.
 PREPARED['world_mill_village_01'] = {
-    'art': 'wies-mlynska/v02.glb', 'source': 'swiat.wies-mlynska v02', 'prefix': 'wies',
+    'art': 'wies-mlynska/v03.glb', 'source': 'swiat.wies-mlynska v03', 'prefix': 'wies',
     'art_build': 'wies-mlynska/build.py',
     'drop': ['world_mill_village_01__ref'],
     'apart': ['wies_kolo_1', 'wies_kolo_2'],
