@@ -1425,6 +1425,32 @@ function TunnelWay.paths(t: Tunnel): { Path }
 	}
 end
 
+-- 2026-12-26: the ground (world studs) World/TunnelWriter may write or read for every tunnel: squares along
+-- its way (the paths to the mouths, the passage) as wide as the largest hall or side passage reaches.
+function TunnelWay.grounds(on: boolean?): { { x1: number, z1: number, x2: number, z2: number } }
+	local out = {}
+	for _, t in TunnelWay.all(on) do
+		local wide = t.w + 48
+		for _, hall in t.halls do
+			wide = math.max(wide, hall.r + 48)
+		end
+		for _, niche in t.shape.niches do
+			wide = math.max(wide, t.w + niche.len + 48)
+		end
+		-- the paths outside are only painted, a few studs wide; the passage's floor and rock reach past its halls
+		local mouths = wide + 24
+		local s, step = 0, 24
+		while s <= t.line.length + step do
+			local x, z = TerrainLayers.pointAt(t.line, math.min(s, t.line.length))
+			local inside = s > t.s0 - mouths and s < t.s1 + mouths
+			local r = if inside then wide else TunnelWay.PATH_W / 2 + step
+			table.insert(out, { x1 = x - r, z1 = z - r, x2 = x + r, z2 = z + r })
+			s += step
+		end
+	end
+	return out
+end
+
 -- Places a map's generators keep their trees, rocks and props off (map-relative { x, z, r }): the paths to the mouths,
 -- the mouths' fronts and the signpost.
 function TunnelWay.clearings(mapId: string, on: boolean?): { { number } }
