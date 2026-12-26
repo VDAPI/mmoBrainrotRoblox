@@ -320,6 +320,8 @@ def run(h, baked, paths, a, frames, info):
         views("peek", (800, 680), 10, 3, [("", y, p, t, o, stand, None) for y, p, t, o in (
             (180, 32, (0, 3.4, 1.0), 4.4), (125, 20, (0, 3.2, 0.6), 4.6), (25, 10, (0, 3.2, -1.8), 4.6))]
             + [("", y, p, t, o, stand, "tropiciel") for y, p, t, o in ((90, 6, (0, 3.4, 0.0), 3.6), (30, 12, (0.6, 3.3, -0.4), 3.0), (160, 28, (0, 3.6, 0.8), 4.6))])
+    if want("quick"):  # one fast look while the shapes are drawn (cfg `quick`)
+        views("szybki", (560, 500), 12, 3, [(f"{rn or ''}", y, p, t, o, stand, rn) for y, p, t, o, rn in CFG["quick"]])
     if want("close"):
         views("zblizenie", (900, 760), 40, 2, [(lab, y, p, t, o, stand, None) for lab, y, p, t, o in CFG["close"]])
     if want("rider"):
