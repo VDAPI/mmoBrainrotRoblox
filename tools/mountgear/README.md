@@ -56,6 +56,11 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
   fall inside out), `TIPS` (a fan that ends past every cape: |x| 1.3-1.79, y 2.1-2.8, z 1.3-2.3, its face to the camera behind), `lift_feathers` (long free
   pieces cleared of the thighs in all 18 poses, row by row), `raven_coat` (the boards show the coat with the game's own tint), `warm` (the base's
   leathers in one black-brown, silver marks kept), `mask_of` (a drawing laid on a cloth in true studs), `lay_moon`, `crescent`.
+- `kon_latarnia.py`: the lamplighter's set (two iron crooks with lanterns past the rider's shoulders) on that base and the merchant's cloth. Take from it: `POLES` (a way
+  round every cape: out below them, |x| 1.95 at y 3.55, back in to 1.5 above y 4.9 at z 0.9; 4.43 studs wide in all, the only set past 3.6), a pole with one steady frame
+  (`Set.tube` tears in a tight curl), `b_iron` (half saddle, half croup: a load on the back that neither sinks nor drifts from the rider), `glow` + `write_glow`
+  (a layer marks what shines, the emissive map and the GLB follow), panes that lean in toward the top, `lay_blanket` (pictures that stand upright for the camera
+  behind), `scarf`, `tuck_rug` (after `settle` a point of the rug came through the flap). Set `B.NOT_WORN` as it does.
 - `kon_pogromca.py`: the dragonslayer set on that base; the pattern of a signature. A new species needs its own shells (axes
   and angle ranges in `HorseSet.__init__`).
 
