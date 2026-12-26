@@ -299,7 +299,7 @@ local data: Types.MapAreas = {
 		},
 		-- prepared: basilisk_lair
 		-- 2026-12-23 (prepared): from the old royal road to the basilisks' lair (Data/WorldModels basilisk_lair)
-		{ points = { 166.8, -131, 159, -149.4 }, width = 10, material = "Ground" },
+		{ points = { 166.8, -131, 160.8, -145.2 }, width = 10, material = "Ground" },
 		-- prepared: salamander_springs
 		-- 2026-12-23 (prepared): from the town's road to the Salamander Springs (Data/WorldModels salamander_springs)
 		{ points = { -637, 81, -634.2, 94.4 }, width = 8, material = "Ground" },
@@ -399,7 +399,7 @@ local data: Types.MapAreas = {
 		-- prepared: salamander_springs
 		at("salamanderSprings", 113), -- 2026-12-23 (prepared): the springs, the cone and the cliffs
 		-- prepared: basilisk_lair
-		at("basiliskDen", 107), -- 2026-12-23 (prepared): the lair's columns (30 round the old pit)
+		at("basiliskDen", 110), -- 2026-12-23 (prepared; 2026-12-26 v02): the lair's columns (30 round the old pit)
 		at("pyramid", 56), -- its walls end 38 out; Ezra stands before it
 		at("lavaBridge", 119), -- R11: the lava forge's model (Data/WorldModels lava_forge)
 		at("courtyardEast", 40),

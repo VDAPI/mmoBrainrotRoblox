@@ -2384,7 +2384,7 @@ table.insert(PLACEMENTS, {
 		plaza = { { 0, -37, 21 } },
 		elite = { x = 0, y = 7.5, r = 17.4, variant = "elite" },
 		gate = { 0, -64 },
-		door = { 0, -75 },
+		door = { 0, -78 },
 	},
 })
 -- (end leze-bazyliszka)

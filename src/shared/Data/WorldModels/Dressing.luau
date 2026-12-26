@@ -96,8 +96,8 @@ local DRESSING: { Dressing } = {
 		set = "wild",
 		pieces = {
 			{ piece = "gniazdo", at = { 37.5, -45 }, yaw = 75 },
-			{ piece = "bazalt", at = { -56, -106 }, yaw = 275 },
-			{ piece = "kosci", at = { 40, -108 }, yaw = 250 },
+			{ piece = "bazalt", at = { -68, -98 }, yaw = 275 },
+			{ piece = "kosci", at = { 56, -100 }, yaw = 250 },
 		},
 	},
 	{

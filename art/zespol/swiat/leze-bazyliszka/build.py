@@ -367,7 +367,7 @@ HEX = 2.3                    # circumradius of one column
 MOUTH = 12.4                 # half width of the passage into the lair
 YARD = (0.0, -37.0, 21.4)    # the pack's yard
 STAGE = (0.0, 7.5, 18.4)     # the Elite's stage before the jaw
-L0, L1, L2, LS = 0.3, 0.78, 1.26, 1.74    # yard, two steps, stage
+L0, L1, L2, LS = 0.3, 0.7, 1.1, 1.49    # yard, two steps, stage
 
 HALF_IN = [(17.5, -72), (17.5, -62), (22, -57), (29.5, -51), (35, -42), (38, -30), (38.5, -12), (38, 6), (35.5, 18), (29, 27), (20, 32), (12.6, 34), (12.6, 62)]
 HALF_OUT = [(17.5, -71), (26, -68), (37, -60), (46, -50), (54, -36), (58.5, -18), (60, 2), (58, 20), (53, 36), (44.5, 49), (33, 58.5), (20, 65), (0, 67)]
@@ -474,7 +474,7 @@ def cell(x, y, rr):
     din = side(HALF_IN, ax, y)
     if din < 0 and y < 62:
         d, a = math.hypot(x - STAGE[0], y - STAGE[1]), math.degrees(math.atan2(y - STAGE[1], x - STAGE[0]))
-        if 20.7 < d < 24.0 and y < 24 and (-50 < a < 42 or a > 138 or a < -130) and not (-4 < a < 16 and x > 0) and rr.random() < 0.94:
+        if (21.6 if y < 0 else 20.9) < d < 24.6 and y < 24 and (-50 < a < 42 or a > 138 or a < -130) and not (-4 < a < 16 and x > 0) and rr.random() < 0.94:
             return -1.5, LS + 1.2 + 2.6 * smooth(-8, 20, y) + rr.choice((-0.4, 0.4, 1.4)) + rr.uniform(-0.2, 0.2), 'rim'
         return -1.0, floor_level(x, y, -din), 'floor'
     dout = side(HALF_OUT, ax, y)
@@ -516,6 +516,8 @@ def cell(x, y, rr):
         dd, pb, rb = min(((math.hypot(x - p.x, y - p.y), p, r) for p, r in BLINE[:NB_ + 2]), key=lambda q: q[0])
         if dd < rb + 1.0 and dt > 6:                  # under the body: no window between it and the wall
             return -1.5, pb.z - rb * 0.45, 'rock'
+        if dd < rb + 5.5 and dt > 8 and y > TOWER[1] + 4:
+            return -1.5, pb.z - rb * 0.55 - (dd - rb) * 0.5, 'rock'
         if dt < 11.8:
             return -1.5, 5.6 + rr.uniform(-2.2, 1.8) - max(0.0, dt - 8) * 0.6, 'rock'
         d, p, r = min(((math.hypot(x - p.x, y - p.y), p, r) for p, r in BLINE[:NB_]), key=lambda q: q[0])
@@ -742,7 +744,7 @@ def columns():
                 continue
             b0, b1 = min(b0, hi0 - 0.01), min(b1, hi1 - 0.01)
             m = t0
-            if not near and hi0 - b0 > 15 and side(HALF_IN, abs(mid[0]), mid[1]) < 14:             # a cross joint: the upper part a shade off
+            if not near and hi0 - b0 > 15 and side(HALF_IN, abs(mid[0]), mid[1]) < 10:             # a cross joint: the upper part a shade off
                 f = rr.uniform(0.35, 0.7)
                 m2 = rr.choice(('bazalt', 'bazalt2', 'bazalt3'))
                 z_, y_ = lerp(b0, hi0, f), lerp(b1, hi1, f)
@@ -823,7 +825,7 @@ def fallen():
         c, s = math.cos(rz), math.sin(rz)
         sline((x - c * L / 2, y - s * L / 2), (x + c * (L / 2 + 3.2), y + s * (L / 2 + 3.2)), 1.45 * sc, -0.5, z + 2.9 * sc)
     rr = random.Random(17)
-    for i in range(44):
+    for i in range(26):
         k = rr.randrange(1, 10)
         (ax, ay), (bx, by) = HALF_IN[k], HALF_IN[k + 1]
         t, sg = rr.random(), rr.choice((-1, 1))
@@ -838,7 +840,7 @@ def fallen():
 
 
 # ---------------------------------------------------------------- the serpent's head over the lair, its body on the wall
-HEAD = (0.0, 10.0, 1.2)
+HEAD = (0.0, 10.0, 0.95)
 # from the nape in the cliff to the snout: (y, half width, roof z, brow z, lip z, palate z)
 SK = [(47, 16.0, 36.0, 31.5, 16.0, 18.0), (42, 17.8, 38.0, 33.5, 15.0, 17.5), (36, 18.2, 37.4, 33.0, 13.5, 17.0), (31, 16.4, 34.0, 30.0, 12.8, 16.6),
       (26, 13.8, 29.0, 25.0, 12.9, 16.2), (21, 11.8, 25.4, 21.8, 13.2, 15.8), (17, 9.4, 22.8, 19.6, 13.8, 15.6), (14.2, 6.0, 20.0, 17.6, 14.4, 15.4)]
@@ -1112,12 +1114,13 @@ def nest():
         a = 2 * math.pi * i / 12 + 0.1
         low = abs((math.degrees(a) - 205 + 180) % 360 - 180) < 36
         c, s = math.cos(a), math.sin(a)
-        SOLIDS.append(('box', (x0 + 6.3 * c - 1.75, x0 + 6.3 * c + 1.75), (y0 + 6.3 * s - 1.85, y0 + 6.3 * s + 1.85), (-0.5, z0 + (1.8 if low else 3.2)), math.degrees(a)))
+        for r, h, k in ((7.2, 0.95, 1.9), (5.9, 1.2, 2.3 if low else 3.2)):
+            SOLIDS.append(('box', (x0 + r * c - h, x0 + r * c + h), (y0 + r * s - 1.95, y0 + r * s + 1.95), (-0.5, z0 + k), math.degrees(a)))
     scyl(x0, y0, 5.2, -0.5, z0 + 0.6)
     G = 'jaja'
     for i, (dx, dy, h, rx, ry) in enumerate(((0.4, 0.5, 6.2, 0.08, -0.05), (-2.7, 1.6, 5.2, -0.12, -0.25), (2.7, 2.2, 5.4, -0.2, 0.2), (2.6, -1.7, 4.8, 0.2, 0.28), (-1.3, -2.5, 4.6, 0.32, -0.1))):
         egg((x0 + dx, y0 + dy, z0 + 0.35), h, (rx, ry, i * 1.1), 950 + i)
-        scyl(x0 + dx, y0 + dy, h * 0.3, 0, z0 + 0.9 * h)
+        scyl(x0 + dx, y0 + dy, h * 0.35, 0, z0 + 0.95 * h)
 
 
 def sheds():
@@ -1149,7 +1152,7 @@ def sheds():
         pts = [pts[0]] + [Vector(((pts[i - 1].x + pts[i].x * 2 + pts[i + 1].x) / 4, (pts[i - 1].y + pts[i].y * 2 + pts[i + 1].y) / 4, max(pts[i].z, (pts[i - 1].z + pts[i].z * 2 + pts[i + 1].z) / 4))) for i in range(1, n - 1)] + [pts[-1]]
     rr = random.Random(4)
     m = 10
-    rows = []
+    rows, size = [], []
     for i, p in enumerate(pts):
         d = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized()
         h = Vector((d.x, d.y, 0)).normalized()
@@ -1163,6 +1166,7 @@ def sheds():
         if left < 11:                                   # the mask: neck, jowls, snout
             w = interp([(0, 0.9), (1.6, 1.9), (3.2, 2.2), (4.8, 3.0), (6.4, 3.9), (8.0, 3.5), (9.6, 2.3), (11, 2.6)], left)
             hh = interp([(0, 0.7), (1.6, 1.3), (3.2, 1.6), (4.8, 2.5), (6.4, 2.5), (8.0, 2.0), (9.6, 1.3), (11, 1.3)], left)
+        size.append((w, hh))
         rib = 1.0 + (0.07 if i % 2 else -0.04)
         crum = 0.05 * math.sin(i * 1.9) * min(1, max(0, left - 9) / 4)
         ring = []
@@ -1201,9 +1205,9 @@ def sheds():
         hull('wylinka_c', [q + a * 0.75 * math.cos(k) + b * 0.45 * math.sin(k) + v * e for k in (0, 1.05, 2.1, 3.14, 4.2, 5.25) for e in (-0.4, 0.14)])
     for i in range(0, n - 1, 2):                        # solid wherever one can reach it
         a, b = pts[i], pts[min(i + 2, n - 1)]
-        if a.z < 11.5 and math.hypot(b.x - a.x, b.y - a.y) > 0.8:
-            left = (n - 1 - i) * 1.6
-            sline((a.x, a.y), (b.x, b.y), 3.0 if left > 3 else 1.6, -0.5, max(a.z, b.z) + (1.5 if left > 3 else 1.1))
+        if a.z < 16 and math.hypot(b.x - a.x, b.y - a.y) > 0.6:
+            w, hh = size[min(i + 1, n - 1)]
+            sline((a.x, a.y), (b.x, b.y), w * 0.96, -0.5, (a.z + b.z) / 2 + 0.35 + hh * 0.75)
 
 
 # ---------------------------------------------------------------- the petrified: three champions, a broken one, a wyvern
@@ -1248,7 +1252,7 @@ def champion(c, rz, s, J, helm='crest', cloak=None, skip=(), seed=0):
         def at(t, rx, ry, zig=0.0, off=0.0):
             x = hs.lerp(sh, min(1, max(0, t))).normalized()
             y = up.cross(x)
-            return ring_at(hip + up * L * t + y * off, x, y, rx, ry, 10, zig)
+            return ring_at(hip + up * L * t + y * off, x, y, rx, ry, 8, zig)
         if 'torso' not in skip:
             # the cuirass: ribs, a cut under the breast, the breastplate, the gorget
             skin_rings(['posag2', 'posag', 'posag', 'posag', 'posag', 'posag3', 'posag2', 'posag2'],

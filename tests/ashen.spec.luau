@@ -22,6 +22,9 @@ local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 local Shapes = require("../src/shared/Data/Terrain")
 local TerrainLayers = require("../src/shared/Logic/TerrainLayers")
 local Test = require("./Test")
+local ModelFloor = require("./ModelFloor")
+local WorldLayout = require("../src/shared/Data/WorldLayout")
+local WorldModels = require("../src/shared/Logic/WorldModels")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
@@ -230,8 +233,9 @@ local AT_THING: { [string]: string } = {
 	ash_wagon_1 = "robbedWagons",
 	ash_wagon_2 = "robbedWagons",
 	ash_wagon_3 = "robbedWagons",
-	ash_basilisk_den = "basiliskDen",
 }
+-- 2026-12-26: things that are world models, by their placement (the lair's tongue and fangs; no build stands there)
+local AT_MODEL = { ash_basilisk_den = "basilisk_lair" }
 -- the nest mesa's top is rock (walkable): the one place where the rock rule is waived
 local ON_ROCK = { ash_great_nest = true }
 
@@ -1128,6 +1132,21 @@ describe("Ashen Wastes: side quest places (S107)", function()
 							local px, _, pz = Kit.worldOf(b, p.p[1], p.p[2], p.p[3])
 							best = math.min(best, dist(a.x, a.z, px, pz) - math.max(p.size[1], p.size[3]) / 2)
 						end
+					end
+				end
+			end
+			expect(`{id} {best <= Config.SideQuest.useRange}`).toBe(`{id} true`)
+			expect(Quest.kindOf(id)).toBeNil()
+		end
+		for id, placement in AT_MODEL do
+			local a = assert(Areas.anchorById(id), id)
+			local entry = ModelFloor.entry(placement)
+			local square = assert(WorldLayout.offset("ashen"))
+			local best = math.huge
+			for _, piece in WorldModels.footprint(entry.geo, entry.place) do
+				if piece.z[2] > 3 then -- (over the floor: a thing one sees)
+					for _, pt in piece.pts do
+						best = math.min(best, dist(a.x, a.z, pt[1] - square.x, pt[2] - square.z))
 					end
 				end
 			end
