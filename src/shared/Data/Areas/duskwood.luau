@@ -412,12 +412,13 @@ local data: Types.MapAreas = {
 		{ x = 734.98, z = 580.68, r = 34.8 }, -- 2026-12-26: its chief's seat and ring of tusks (its `keep`)
 		{ x = SITES.swampJetty.x, z = SITES.swampJetty.z, r = 26 },
 		{ x = SITES.stiltVillage.x, z = SITES.stiltVillage.z, r = 40 },
-		-- 2026-12-24: the witches' mud island: the hut, the plaza, the Elite's circle, the spit (Data/WorldModels witch_hut)
+		-- 2026-12-24: the witches' mud island: the hut, the plaza, the Elite's circle, the spit (Data/WorldModels witch_hut;
+		-- 2026-12-26: the last two as wide as its `keep`, round the Three Sisters and the fallen willow over the way in)
 		{ x = -83, z = 158, r = 36 },
 		{ x = SITES.witchHut.x, z = SITES.witchHut.z, r = 30 },
 		{ x = -36, z = 122, r = 32 },
-		{ x = -128, z = 122, r = 24 },
-		{ x = 2, z = 116, r = 14 },
+		{ x = -128, z = 122, r = 35 },
+		{ x = 2, z = 116, r = 26 },
 		{ x = SITES.hangingTree.x, z = SITES.hangingTree.z, r = 22 },
 		{ x = SITES.cryptGate.x, z = SITES.cryptGate.z, r = 30 },
 		{ x = SITES.blackFall.x, z = SITES.blackFall.z, r = 26 },

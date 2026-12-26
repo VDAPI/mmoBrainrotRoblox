@@ -167,9 +167,6 @@ def walk_segment(a, b, half, top):
     return rotated_box(cx, cy, length / 2 + 0.5, half, (top - 0.5, top), yaw)
 
 
-WALKWAY = [(-5.0, -64.0), (-6.5, -50.0), (-1.5, -38.0), (0.8, -30.0), (0.5, -23.5)]
-
-
 # the Fisher's Haven's wagon stop (przystan-rybaka/build.py wagon_stop)
 HAVEN_STOP = (35.2, -49.0, -math.pi / 2 + 0.05)
 # the wattle fence on the crest of its grass bank (build.py BANK_FENCES): each stretch with the ground at its ends
@@ -328,54 +325,41 @@ SPECS = {
             rotated_box(18, -4, 6.0, 5.0, (5.9 * K, 44), -8),
         ],
     },
-    # Wiedźmie Moczary (Duskwood): the witch's hut on stilts over the bog (v01); the origin is the water level under
-    # the hut, the porch, steps, islet and boardwalk to the shore face -Y. Walkable: the deck (6), the steps down to the
-    # islet (1.1), the boardwalk (1.35); the walls, the cauldron and the cage (its captive stays inside) collide.
+    # Wiedźmie Moczary (Duskwood): the witch's house on bent roots over its black pool, a huge dead willow behind it (v03); the
+    # origin is the water level under the hut, the porch, steps and boardwalk to the shore face -Y. Walkable: the deck (9),
+    # the steps down to the mud, the drying house's floor (1.4), the boardwalk (1.35). All collision is the art's own
+    # list; the sheet `czarna_woda` lies just over the terrain's water (a swimmer goes through it).
     'world_witch_hut_01': {
-        'art': 'chata-wiedzmy/v02.glb', 'source': 'swiat.chata-wiedzmy v02',
+        'art': 'chata-wiedzmy/v03.glb', 'source': 'swiat.chata-wiedzmy v03',
         'rename': prefixed('chata'),
-        'mats': {'hat': 'RoofShingles', 'hat2': 'RoofShingles', 'hat3': 'RoofShingles', 'wstega': 'Fabric', 'wstega2': 'Fabric',
-                 'mosiadz': 'Metal', 'miedz': 'Metal', 'kamien4': 'Slate', 'kamien2': 'Slate', 'drewno_ciete': 'Wood', 'paproc': 'Grass',
-                 'dzbanek': 'SmoothPlastic', 'dzbanek2': 'SmoothPlastic', 'grzyb_f': 'SmoothPlastic', 'kamizelka': 'Fabric',
-                 'obrus': 'Fabric', 'porcelana': 'SmoothPlastic', 'slimak': 'SmoothPlastic', 'ropucha': 'SmoothPlastic',
-                 'ropucha2': 'SmoothPlastic', 'pysk_r': 'SmoothPlastic', 'skrzydlo': 'Fabric', 'skrzydlo2': 'Fabric', 'szklo': 'Glass',
-                 'plyn': 'Neon', 'aksolotl': 'SmoothPlastic', 'dynia': 'SmoothPlastic', 'dynia2': 'SmoothPlastic',
-                 'atrament': 'SmoothPlastic', 'plomyk': 'Neon',
-                 'ciemno': 'SmoothPlastic'},
-        'transparent': {'chata_szklo': 0.6},
-        'lamps': {'chata_ogien': (14, 1.1)},
+        'mats': {'kora_c': 'Wood', 'kora_j': 'Wood', 'wic': 'Wood', 'dach2': 'RoofShingles', 'dach3': 'RoofShingles',
+                 'podbitka': 'Wood', 'ciemno': 'SmoothPlastic', 'hat': 'RoofShingles', 'hat2': 'RoofShingles', 'hat3': 'RoofShingles',
+                 'wstega': 'Fabric', 'mosiadz': 'Metal', 'kamien2': 'Slate', 'posag': 'Slate', 'posag_c': 'Slate', 'posag_j': 'Slate',
+                 'plyta': 'Slate', 'plyta2': 'Slate', 'czarna_woda': 'Glass', 'rzesa': 'Grass', 'wywar_c': 'SmoothPlastic',
+                 'sloik': 'Glass', 'wiklina': 'Wood', 'plomyk': 'Neon', 'mech2': 'Grass'},
+        'transparent': {'chata_czarna_woda': 0.12},
+        'lamps': {'chata_ogien': (16, 1.2)},
         'lights': [
-            light((0.2, -2.0, 9.5), 12, 1.0, '#FFA352'),  # the door ajar
-            light((0.5, -2.6, 18.6), 10, 0.8, '#FFA352'),  # the round window
-            light((-5.6, -15.5, 2.0), 20, 1.4, '#FF8030', lamp=False),  # the fire under the cauldron
-            light((-5.6, -15.5, 6.0), 14, 0.8, '#73FF59', lamp=False),  # the brew's green glow
-            light((-33.0, -8.4, 5.0), 18, 1.1, '#B9F0C8'),  # the great shelf of vials
-            light((-17.7, -14.6, 5.4), 16, 1.0, '#7DF0DC'),  # the flask with its creature
-            light((-45.5, -10.4, 5.0), 14, 0.8, '#7DF0DC'),  # the toadstools
-            light((-33.8, -43.5, 5.0), 16, 1.0, '#FFB060'),  # the work bench
-            light((6.6, -18.0, 5.0), 12, 0.9, '#FFB876'),  # the tea table
-            light((32.0, -11.5, 4.2), 16, 0.9, '#B690FF'),  # the ring: three pools of the signs' light
-            light((43.0, -34.5, 4.2), 16, 0.9, '#B690FF'),
-            light((24.0, -38.5, 4.2), 16, 0.9, '#B690FF'),
+            light((0.4, -2.6, 12.4), 14, 1.0, '#FFA352'),  # the door ajar
+            light((-0.6, -2.6, 21.6), 12, 0.8, '#FFA352'),  # the round window over it
+            light((-18.4, 0.8, 21.4), 12, 0.7, '#FFA352'),  # the tower's window to the plaza
+            light((12.6, 3.6, 17.0), 12, 0.7, '#FFA352'),  # the window in the willow
+            light((-9.5, -18.6, 2.4), 20, 1.3, '#FF8030', lamp=False),  # the fire under the great cauldron
+            light((-9.5, -13.5, 9.0), 26, 1.6, '#7CE04A', lamp=False),  # and its brew
+            light((-33.6, -21.4, 3.0), 14, 0.8, '#7CE04A', lamp=False),  # the pool of spilt brew on the plaza
+            light((34.5, -26.4, 3.0), 20, 1.0, '#7CE04A', lamp=False),  # the ring of it in the Sisters' floor
+            light((41.6, -27.6, 11.0), 18, 1.0, '#7CE04A', lamp=False),  # the middle Sister's bowl
+            light((36.6, -35.0, 13.4), 18, 1.0, '#FFB060'),  # the flame in her sister's
+            light((-35.6, -46.6, 5.4), 14, 0.9, '#FFB876'),  # the drying house
         ],
         'fx': [
-            {'kind': 'smoke', 'p': (8.6, 6.8, 27.6), 'color': '#B4CCA8'},  # the chimney (WPISY: greenish, wind +X)
-            {'kind': 'fire', 'p': (-5.6, -15.5, 1.6)},  # under the cauldron
+            {'kind': 'smoke', 'p': (5.6, 5.4, 32.4), 'color': '#B4CCA8'},  # the chimney
+            {'kind': 'smoke', 'p': (-9.5, -13.5, 7.2), 'color': '#9CCB82'},  # the brew's steam
+            {'kind': 'fire', 'p': (-9.5, -13.5, 1.5)},  # under the cauldron
         ],
-        'shadowless': ['chata_papier', 'chata_trzcina', 'chata_palka', 'chata_ziola', 'chata_ziola2', 'chata_lawenda', 'chata_paproc', 'chata_runa',
-                       'chata_plomyk', 'chata_porost', 'chata_szklo', 'chata_plyn'],
-        'collide': [
-            box((-8.4, 8.4), (-6.6, 10.4), (5.4, 6.0)),  # the deck
-            box((-6.4, 7.0), (-1.3, 9.4), (6.0, 15.5)),  # the hut's walls (the door is a picture)
-            box((-7.9, -2.4), (-6.4, -5.8), (6.0, 8.8)),  # the porch rails either side of the steps
-            box((2.8, 8.1), (-6.4, -5.8), (6.0, 8.8)),
-            box((-8.0, -7.3), (-6.4, -1.0), (6.0, 8.8)),
-            box((7.5, 8.2), (-6.4, -1.0), (6.0, 8.8)),
-            box((-8.4, 8.4), (-7.4, 10.4), (0.4, 5.4)),  # the stilts' thicket under the deck
-            ramp((-1.9, 1.9), (-12.9, -6.6), (1.1, 6.0), 0.4),  # the steps down to the islet
-            cyl((-5.6, -15.5), 2.0, (1.0, 5.0)),  # the cauldron on its ring of stones
-        ] + [walk_segment(a, b, 2.0, 1.35) for a, b in zip(WALKWAY, WALKWAY[1:])],
-        # the turret, the tea table, the plaza's rim, the gate of roots, the ring's stones: the art's own list
+        'shadowless': ['chata_trzcina', 'chata_palka', 'chata_ziola', 'chata_ziola2', 'chata_lawenda', 'chata_plomyk', 'chata_czarna_woda',
+                       'chata_rzesa', 'chata_wic', 'chata_wywar'],
+        'collide': [],
         'collide_fn': lambda objs, spec: art_scene_solids('chata-wiedzmy/build.py'),
     },
     # Dolina Młyńska, Wilcze Wzgórza: the Whispering Circle on its hill's top (Data/Lands/millvale). The hill is its own: the

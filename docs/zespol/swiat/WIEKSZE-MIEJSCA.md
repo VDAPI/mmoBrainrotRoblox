@@ -183,13 +183,14 @@ siedziby dają budowle generatora. `world_audit` i `world_room` mierzą teraz ta
 | miejsce | skala | koła przed | koła po (plac / elita) | wejście przed → po | plac → elita |
 | --- | --- | --- | --- | --- | --- |
 | `misty_crossroads` | 1 | 17,5 / 16,5 (na drogach) | 30,0 / 21,1 | 15 → 32 | 42 |
-| `witch_hut` | 1 → 1,4 | 12,4 / 10,0 | sucho 25,2 / 19,0 (z płycizną 40,2 / 21,9) | 25 → 78 (z płycizną) | 41 |
+| `witch_hut` | 1 → 1,4 | 12,4 / 10,0 | sucho 26,9 / 20,6 (v03) | 25 → 28 (v03) | 28 (v03) |
 | `haunted_ruins` | 1,1 → 1,45 | 26,0 / 19,1 | 31,4 / 22,6 (v02) | 10 → 14 | 30 → 28 (v02) |
 
 - **Rozstaj:** plac kultu za tarasem z kamiennym kręgiem, na wschód od niecki, 20 studów od drogi głównej. Głazy z runami,
   sztandary, ołtarz i namioty stawia `DuskwoodGen/Crossroads`. Niecka, drogi, Jorund i strażniczka zostają na miejscu.
 - **Chata Wiedźmy:** chata przesunięta 20 studów na południe, wokół niej wyspa z błota: plac na wschód, Elita na zachód,
   grobla do wschodniego brzegu. Kładka biegnie nad wodą do północnego brzegu. Miejsce zadania (`witchHut`) idzie za kotłem.
+  Od v03 modelu (2026-12-26) chata stoi nad stawem, a plac i krąg zamykają wierzby, korzenie i Trzy Siostry.
 - **Nawiedzone Ruiny:** szerokie wejście to wyrwa w zachodnim murze. Brama między basztami ma w sztuce 6,5, teraz 9,4;
   14 w samej bramie wymagałoby skali 2,2.
 
