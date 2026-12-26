@@ -1,0 +1,95 @@
+diff --git a/src/shared/Data/PetRigs.luau b/src/shared/Data/PetRigs.luau
+index ede5de507..0539a0506 100644
+--- a/src/shared/Data/PetRigs.luau
++++ b/src/shared/Data/PetRigs.luau
+@@ -48,6 +48,9 @@ export type Rig = {
+ 	map: QuadRigs.Rig?, -- quad: the bone roles
+ 	sit: { [string]: number }?, -- quad: QuadPose controls of the sit (added with the sit's weight)
+ 	sitAfter: number?, -- quad: seconds standing before it sits
++	-- quad with hanging ears (postac.pet_ogar 2026-12-26): how far they fly back and out in a run and how much they beat
++	-- with its bounds (radians); a trot lifts them a part of it
++	earFly: { back: number, out: number, beat: number }?,
+ 	lids: Lids,
+ 	blink: number, -- radians the lids turn to close
+ 	ground: { Grounded }?, -- chains kept out of the ground (a walker's tail, a frog's legs)
+@@ -230,6 +233,7 @@ local RIGS: { [string]: Rig } = {
+ 		sit = sitPose({ -54, -15, -4, -2, -2 }, { 19, 30, 30, 27, 25 }, 45, -35),
+ 		sitAfter = 6,
+ 		ground = tailGround({ 0, 0.09, -0.009 }, 0.03),
++		earFly = { back = rad(38), out = rad(30), beat = rad(16) },
+ 		lids = lids(0.968, 0.251),
+ 		blink = QUAD_BLINK,
+ 	},
+diff --git a/src/shared/Logic/PetMotion.luau b/src/shared/Logic/PetMotion.luau
+index eb5ee3e21..1b1d2d58c 100644
+--- a/src/shared/Logic/PetMotion.luau
++++ b/src/shared/Logic/PetMotion.luau
+@@ -271,6 +271,30 @@ end
+ 
+ ---------------------------------------------------------------- quadrupeds
+ 
++-- Hanging ears (Data/PetRigs `earFly`): in a run the air carries them back and out, and they beat once a bound, a little
++-- behind the body; a trot lifts them less, once a step.
++local function earFly(inst: Instance, out: QuadPose.Posed)
++	local fly = inst.rig.earFly
++	local quad = inst.quad
++	if not fly or not quad or quad.move < 0.005 then
++		return
++	end
++	local run = quad.weights.gallop or 0
++	local trot = quad.weights.trot or 0
++	local lift = quad.move * (run + 0.4 * trot)
++	local w = 2 * math.pi * quad.phase
++	local beat = quad.move * fly.beat * (run * math.cos(w - 1.2) + 0.4 * trot * math.cos(2 * w - 1.2))
++	for _, side in { -1, 1 } do
++		local name = if side < 0 then "EarL" else "EarR"
++		local bone, e = inst.bones[name], out[name]
++		if bone then
++			local turn = mul(rz(side * (fly.out * lift + 0.7 * beat)), rx(-fly.back * lift - beat))
++			local own = entry(bone, turn)
++			out[name] = if e then { rot = mul(own.rot, e.rot), offset = e.offset } else own
++		end
++	end
++end
++
+ local function quadStep(inst: Instance, input: Input): QuadPose.Posed
+ 	local rig = inst.rig
+ 	local skel = inst.skel :: QuadPose.Skeleton
+@@ -296,6 +320,7 @@ local function quadStep(inst: Instance, input: Input): QuadPose.Posed
+ 		poseWeight = w,
+ 	})
+ 	local out: QuadPose.Posed = table.clone(posed)
++	earFly(inst, out)
+ 	lids(inst, out, input.now)
+ 	keepOffGround(inst, out)
+ 	return out
+diff --git a/tests/petrigs.spec.luau b/tests/petrigs.spec.luau
+index 3c638fc0d..625536143 100644
+--- a/tests/petrigs.spec.luau
++++ b/tests/petrigs.spec.luau
+@@ -427,6 +427,25 @@ T.describe("Pets: what the motions do", function()
+ 		end
+ 	end)
+ 
++	T.it("the hound's hanging ears fly back and out in a run and hang still when it stands", function()
++		local rig = rigOf("pet_hound")
++		local function tip(speed: number): (number, number)
++			local m = makeMotion("pet_hound", 3)
++			local far, out = -math.huge, -math.huge
++			run(m, 2, speed, false)
++			run(m, 1, speed, false, function(posed)
++				local at, tips = joints(rig, posed)
++				far = math.max(far, (tips.EarR[3] - at.EarR[3]) / m.unit)
++				out = math.max(out, (tips.EarR[1] - at.EarR[1]) / m.unit)
++			end)
++			return far, out
++		end
++		local restBack, restOut = tip(0)
++		local back, out = tip(16)
++		T.expect(back - restBack > 0.2).toBe(true)
++		T.expect(out - restOut > 0.1).toBe(true)
++	end)
++
+ 	T.it("the owls and the dragon beat their wings up and down", function()
+ 		for model, wing in
+ 			{ pet_owl = "Wing2R", pet_nightowl = "Wing2R", pet_dragon = "WingA2R", pet_drake = "WingA2R" }

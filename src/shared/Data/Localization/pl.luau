@@ -9566,7 +9566,7 @@ return {
 	["cosmetic.dye_ivory"] = "Barwnik: kość słoniowa",
 	["cosmetic.dye_gold"] = "Barwnik: złoto",
 	["cosmetic.outfit_wayfarer"] = "Płaszcz Wędrowca",
-	["cosmetic.pet_hound"] = "Chart",
+	["cosmetic.pet_hound"] = "Ogar",
 	["cosmetic.aura_valor"] = "Aura Męstwa",
 	["title.pilgrim"] = "Pielgrzym",
 	["title.lorekeeper"] = "Skryba",
