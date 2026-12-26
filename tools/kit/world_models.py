@@ -6786,7 +6786,7 @@ PREPARED['world_ice_wolf_valley_01'] = {
     # field, the split glacier behind it (its floor walked to the crystals at the blind end), the snow ramp and the ice
     # bridge over the split, three dens under slate slabs, the leopard's perch, a trapper's lost cache with its lantern,
     # the old trail stones. The origin is the model's middle at the snow's level, the way in at -Y.
-    'art': 'dolina-wilkow/v01.glb', 'source': 'swiat.dolina-wilkow v01', 'prefix': 'wilki',
+    'art': 'dolina-wilkow/v02.glb', 'source': 'swiat.dolina-wilkow v02', 'prefix': 'wilki',
     'art_build': 'dolina-wilkow/build.py',
     'drop': ['world_ice_wolf_valley_01__ref'],
     'mats': dict(PREPARED_MATS, udeptany='Snow', slad='Snow', lod_g='Ice', slup='Slate', znak='SmoothPlastic'),

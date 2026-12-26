@@ -853,3 +853,9 @@ Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world
   world_giants_hold_01.glb       mury i baszty z surowych głazów, brama z głową króla, dolny dziedziniec; 30 518 trójkątów, 23 siatki
   world_giants_hold_keep_01.glb  donżon, żebra bestii nad schodami, siedzisko czempiona i palenisko Elity, zagroda, rzeczy olbrzymów na brzegach dziedzińca; 31 081 trójkątów, 25 siatek
 Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i światła w kodzie są już z v03, więc kod i pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, Dolina Lodowych Wilków v02: podmiana)
+
+Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world (bez dzielenia i skalowania):
+  world_ice_wolf_valley_01.glb   mniejsze tropy łap w czytelnych szlakach, miękki brzeg udeptanego śniegu; 21 213 trójkątów, 31 siatek
+Potem tools/studio/sort_imports.luau i zapis miejsca.
