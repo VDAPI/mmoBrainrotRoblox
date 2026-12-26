@@ -42,7 +42,7 @@ T.describe("Look dump: wiki entries", function()
 	T.it("has one entry per monster variant, boss and pet", function()
 		local expected = 0
 		for _, def in Monsters.list do
-			expected += if def.elites then 3 else 1
+			expected += #Monsters.variantsOf(def)
 		end
 		expected += #Bosses.list
 		for _, def in Cosmetics.list do
@@ -92,11 +92,11 @@ T.describe("Look dump: wiki entries", function()
 			byFile[e.file] = e
 		end
 		for _, def in Monsters.list do
-			for _, v in (if def.elites then { "normal", "elite", "elite2" } else { "normal" }) do
+			for _, v in Monsters.variantsOf(def) do
 				local e = byFile[if v == "normal" then def.id else `{def.id}-{v}`]
 				T.expect(e.kind).toBe("monster")
 				T.expect(e.region).toBe(def.region)
-				T.expect(e.scale).toBeNear(def.size * Combat.variants[v].scale, 1e-4)
+				T.expect(e.scale).toBeNear(Monsters.sizeOf(def, v) * Combat.variants[v].scale, 1e-4)
 			end
 		end
 		for _, boss in Bosses.list do

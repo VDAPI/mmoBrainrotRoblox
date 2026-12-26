@@ -39,7 +39,10 @@ function GroupSpots.body(kind: string, variant: string?): number
 	local out = GroupSpots.MIN_BODY
 	if def and asset then
 		local rules = (Combat.variants :: any)[variant or "normal"]
-		local scale = def.size * (asset.scale or 1) * (asset.visual or 1) * (if rules then rules.scale else 1)
+		local scale = Monsters.sizeOf(def, variant)
+			* (asset.scale or 1)
+			* (asset.visual or 1)
+			* (if rules then rules.scale else 1)
 		out = math.max(
 			out,
 			math.max(asset.rootSize[1], asset.rootSize[3]) * scale * GroupSpots.LENGTH,

@@ -1600,7 +1600,7 @@ local function onMonsterDied(monster: any)
 				1,
 				math.floor(
 					MonsterStats.gold(monster.stats.level, monster.variant, rng:next())
-							* MonsterStats.kindReward(monster.def)
+							* MonsterStats.kindReward(monster.def, monster.variant)
 							* mods.goldMul
 						+ 0.5
 				)
@@ -1612,7 +1612,7 @@ local function onMonsterDied(monster: any)
 		local livingPool = table.move(pool, 1, #credit, 1, {})
 		-- S134d: an Invasion zone monster pays x its expMul
 		local expTotal = Exp.monsterExp(level, monster.variant)
-			* MonsterStats.kindReward(monster.def)
+			* MonsterStats.kindReward(monster.def, monster.variant)
 			* (mods.expMul * varietyMul)
 			* (monster.expMul or 1)
 		local expShares = PartyLoot.expShares(expTotal, pool, level)

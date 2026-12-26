@@ -20,6 +20,7 @@ export type Kind = {
 	attack: "melee" | "ranged",
 	damageKind: ("phys" | "magic")?,
 	range: number?,
+	king: { hpMul: number, atkMul: number, size: number }?, -- its Elite's own multipliers (Data/Monsters King)
 }
 
 export type MonsterStats = {
@@ -91,6 +92,7 @@ function MonsterStats.compute(
 	local v: Variant = variant or "normal"
 	local variantMods = Combat.variants[v]
 	assert(variantMods, `MonsterStats: unknown variant {v}`)
+	local own: { hpMul: number, atkMul: number } = if v == "elite" and kind.king then kind.king else kind
 	local hpMul = if mods and mods.hpMul then mods.hpMul else 1
 	local atkMul = if mods and mods.atkMul then mods.atkMul else 1
 	local finalLevel = math.max(1, math.floor(level + variantMods.levelAdd))
@@ -103,9 +105,9 @@ function MonsterStats.compute(
 	return {
 		level = finalLevel,
 		maxHp = math.floor(
-			MonsterStats.baseHp(finalLevel) * kind.hpMul * variantMods.hpMul * curveHp * hpMul * groupHp + 0.5
+			MonsterStats.baseHp(finalLevel) * own.hpMul * variantMods.hpMul * curveHp * hpMul * groupHp + 0.5
 		),
-		attack = MonsterStats.baseAttack(finalLevel) * kind.atkMul * variantMods.dmgMul * curveDmg * atkMul * groupDmg,
+		attack = MonsterStats.baseAttack(finalLevel) * own.atkMul * variantMods.dmgMul * curveDmg * atkMul * groupDmg,
 		-- S66 (STATY 7): magic resistance has its own multiplier; dodge only against basic attacks (Damage.paramsVsMonster)
 		armor = Combat.monsterArmorPerLevel * finalLevel * kind.defMul,
 		mres = Combat.monsterMresPerLevel * finalLevel * (kind.mresMul or 1),
@@ -139,12 +141,23 @@ end
 
 -- EXP and gold factor of a kind (S32): tougher kinds pay more, weak ones less. Bosses use 1. S92: times the kind's
 -- own `rewardMul` (Data/Monsters, nil = 1) for kinds whose defence or attack the S32 formula misses.
-function MonsterStats.kindReward(kind: { hpMul: number, atkMul: number, speed: number, rewardMul: number? }?): number
+-- (`variant`: a king's reward follows its own numbers.)
+function MonsterStats.kindReward(
+	kind: {
+		hpMul: number,
+		atkMul: number,
+		speed: number,
+		rewardMul: number?,
+		king: { hpMul: number, atkMul: number, size: number }?,
+	}?,
+	variant: string?
+): number
 	if not kind then
 		return 1
 	end
-	local hp = math.max(0.05, kind.hpMul or 1) ^ Combat.kindRewardHpExponent
-	local danger = math.max(0.05, (kind.atkMul or 1) * (kind.speed or 1)) ^ Combat.kindRewardAtkExponent
+	local own: { hpMul: number, atkMul: number } = if variant == "elite" and kind.king then kind.king else kind
+	local hp = math.max(0.05, own.hpMul or 1) ^ Combat.kindRewardHpExponent
+	local danger = math.max(0.05, (own.atkMul or 1) * (kind.speed or 1)) ^ Combat.kindRewardAtkExponent
 	return hp * danger * (kind.rewardMul or 1)
 end
 

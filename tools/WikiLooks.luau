@@ -211,10 +211,10 @@ function WikiLooks.entries(): { Entry }
 	for _, def in Monsters.list do
 		if visible(def) then
 			local look = MonsterLooks.get(def.id, def.region)
-			local variants = if def.elites then { "normal", "elite", "elite2" } else { "normal" }
+			local variants = Monsters.variantsOf(def)
 			for _, v in variants do
 				local file = if v == "normal" then def.id else `{def.id}-{v}`
-				local e = entry(file, def.id, "monster", v, look, def.size * Combat.variants[v].scale)
+				local e = entry(file, def.id, "monster", v, look, Monsters.sizeOf(def, v) * Combat.variants[v].scale)
 				e.region = def.region
 				table.insert(out, e)
 			end

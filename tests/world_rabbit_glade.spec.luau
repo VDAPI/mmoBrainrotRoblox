@@ -4,6 +4,8 @@
 
 local Areas = require("../src/shared/Data/Areas/meadows")
 local ModelFloor = require("./ModelFloor")
+local MonsterStats = require("../src/shared/Logic/MonsterStats")
+local Monsters = require("../src/shared/Data/Monsters")
 local Spawns = require("../src/shared/Data/Spawns")
 local Test = require("./Test")
 
@@ -78,6 +80,30 @@ describe("the Rabbits' Glade (world_rabbit_glade_01, prepared)", function()
 			end
 		end
 	)
+
+	it("is the seat of the King of the Rabbits, a real Elite that starts no fight (2026-12-26)", function()
+		local king = nil
+		for _, s in Spawns.byMap.meadows do
+			if s.id == "rabbit_glade_elite" then
+				king = s
+			end
+			-- nowhere else: a king leads no pack
+			if s.variant ~= "normal" and s.id ~= "rabbit_glade_elite" then
+				expect(`{s.id} {s.monster == "rabbit"}`).toBe(`{s.id} false`)
+			end
+		end
+		local at = assert(king, "the king")
+		expect(`{at.monster} {at.variant}`).toBe("rabbit elite")
+		local def = assert(Monsters.get("rabbit"), "rabbit")
+		expect(def.passive).toBe(true)
+		expect(Monsters.variantsOf(def)).toEqual({ "normal", "elite" })
+		local mine = MonsterStats.compute(def, at.level.max, "elite")
+		local wolf = MonsterStats.compute(assert(Monsters.get("wolf"), "wolf"), at.level.max, "elite")
+		expect(mine.maxHp).toBe(wolf.maxHp)
+		expect(mine.attack < wolf.attack).toBe(true)
+		-- about a player's height with his ears, not a rabbit a quarter larger
+		expect(Monsters.sizeOf(def, "elite") / def.size > 2).toBe(true)
+	end)
 
 	it("is the rabbits' home; the ground has rabbits enough for the first hunt and its wolves", function()
 		local kinds, camp = {}, nil

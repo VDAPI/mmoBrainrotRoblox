@@ -1863,8 +1863,8 @@ GEO.world_rabbit_glade_01 = require("@self/Models/world_rabbit_glade_01") :: any
 -- arrival (-672, 0). Stands for the generator's warrens in its outline and the shepherd's basket.
 table.insert(PLACEMENTS, {
 	id = "rabbit_glade",
-	-- 2026-12-23 (owner: no room in the places): the rabbits on the glade by the gate, a wolf Elite (rabbits have
-	-- none) between the garden and the hill
+	-- 2026-12-23 (owner: no room in the places): the rabbits on the glade by the gate, their king (2026-12-26, a wolf
+	-- before) between the garden and the hill
 	scale = 1.2,
 	-- a ledge under the brook's water between the stepping stones: from the bed they are too high a step at this size
 	fill = { { kind = "box", x = { -36, -25.5 }, y = { -23, -19 }, z = { -2.2, -0.6 } } },
@@ -1886,7 +1886,7 @@ table.insert(PLACEMENTS, {
 		plaza = { { 0, -38, 19 } },
 		gate = { 0, -44 },
 		door = { 0, -66 },
-		elite = { x = 43.7, y = -7.5, r = 15.1, variant = "elite", kind = "wolf" },
+		elite = { x = 43.7, y = -7.5, r = 15.1, variant = "elite" },
 	},
 })
 -- (end polana-krolikow)

@@ -14212,6 +14212,10 @@ do
 		add(`Monsters:byId.{id}.*`, kinds)
 		add(`LootTables:byId.{id}.*`, kinds)
 	end
+	local king =
+		"2026-12-26: the Rabbits' Glade gets the rabbits' king for its Elite instead of a wolf (a manor stands there): the wolf's HP, a softer blow, level 5 instead of 6, peaceful; a rabbit gives an Elite's drops"
+	add("Monsters:byId.rabbit.*", king)
+	add("LootTables:byId.rabbit.*", king)
 	local stag =
 		"new kind of the larger Duskwood (docs/zespol/swiat/UKLAD-POTWOROW.md): a charging undead stag beside the werewolves and the bears, its HP and pace, the wraith's part"
 	add("Monsters:byId.spectralStag.*", stag)

@@ -213,7 +213,9 @@ local function monsterEntries(translate: Translate, out: { Entry })
 			local texts = { translate(def.nameKeys.normal) }
 			if def.elites then
 				table.insert(texts, translate(def.nameKeys.elite))
-				table.insert(texts, translate(def.nameKeys.elite2))
+				if not def.king then
+					table.insert(texts, translate(def.nameKeys.elite2))
+				end
 			end
 			table.insert(out, {
 				kind = "monster",

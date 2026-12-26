@@ -792,7 +792,7 @@ local A = {
 	trunk = { hz = 2.6, damp = 0.28, gain = 0.9, arm = 0.8, height = 0.6 },
 	earFlap = { every = 7.3, amp = deg(16) },
 	basic = { "bite", "kick" },
-	abilities = {},
+	abilities = { leap = "kick" },
 	throw = nil,
 	death = { "deathL", "deathR" },
 	aggro = "alert",

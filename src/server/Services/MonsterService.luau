@@ -1401,7 +1401,7 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 	if hook and variant == "normal" and data.lair == nil and hook(spawner.mapId, data) == "elite" then
 		for _, kind in kinds do
 			local def = Monsters.get(kind)
-			if def and def.elites ~= false then
+			if def and def.elites and not def.king then
 				kinds = { kind }
 				variant = "elite"
 				break
@@ -1414,7 +1414,7 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 	if spawner.leader and variant == "normal" then
 		for _, kind in kinds do
 			local def = Monsters.get(kind)
-			if def and def.elites ~= false then
+			if def and def.elites and not def.king then
 				spawner.leaderKind = kind
 				break
 			end

@@ -36,7 +36,12 @@ export type MonsterDef = {
 	size: number, -- model scale before the variant scale (looks: Data/MonsterLooks, S24)
 	aura: string?, -- bosses: aura colour (Data/Bosses look.aura)
 	nameKeys: { normal: string, elite: string, elite2: string },
+	king: King?,
 }
+
+-- 2026-12-26: a kind too small for Elites whose one Elite is its king: it lives only at its seat (Data/WorldModels
+-- camp.elite), never leads a pack or comes with the Blood Moon, has no Elite II and its own numbers instead of the kind's.
+export type King = { hpMul: number, atkMul: number, size: number }
 
 type Options = {
 	family: Families.FamilyId,
@@ -57,6 +62,7 @@ type Options = {
 	elites: boolean?,
 	ability: string?,
 	size: number?,
+	king: King?,
 }
 
 local LIST: { MonsterDef } = {}
@@ -101,6 +107,7 @@ local function kind(id: string, region: number, cave: boolean, minLevel: number,
 			elite = `monster.{id}.elite`,
 			elite2 = `monster.{id}.elite2`,
 		},
+		king = o.king,
 	})
 end
 
@@ -110,9 +117,10 @@ kind("rabbit", 1, false, 1, 3, {
 	hpMul = 0.6,
 	atkMul = 0.5,
 	passive = true,
-	elites = false,
 	moveSpeed = 11,
+	ability = "leap",
 	size = 0.5,
+	king = { hpMul = 1, atkMul = 0.8, size = 1.3 }, -- the King of the Rabbits' Glade: as peaceful as his subjects
 })
 kind("wolf", 1, false, 2, 6, {
 	family = "animal",
@@ -598,11 +606,22 @@ for _, def in LIST do
 	byId[def.id] = def
 end
 
+local ONLY_NORMAL, WITH_ELITE = { "normal" }, { "normal", "elite" }
+local EVERY = { "normal", "elite", "elite2" }
+
 return table.freeze({
 	list = LIST,
 	byId = byId,
 	get = function(id: string): MonsterDef?
 		return byId[id]
 	end,
-	variants = { "normal", "elite", "elite2" },
+	variants = EVERY,
+	-- The variants a kind has in the game.
+	variantsOf = function(def: MonsterDef): { string }
+		return if not def.elites then ONLY_NORMAL elseif def.king then WITH_ELITE else EVERY
+	end,
+	-- The model scale of a kind before the variant's own (a king is no small beast grown a little).
+	sizeOf = function(def: MonsterDef, variant: string?): number
+		return if def.king and variant == "elite" then def.king.size else def.size
+	end,
 })
