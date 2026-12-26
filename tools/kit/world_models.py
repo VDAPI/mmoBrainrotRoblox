@@ -5227,7 +5227,8 @@ def mill_village_collision(objs, spec):
     """The Mill Village (its build.py: mill, mill_race, the six cottages, bakery, linden, green, yards, jetty): the
     houses as turned boxes under their roofs, the outside stair and the jetty's steps as ramps, the quay, the race's wall
     and sluice in the river, the linden with its round bench, the well, the tables, the walls and hedges. The turning
-    wheels carry none (the race between the quay and its wall is all theirs)."""
+    wheels carry none (the race between the quay and its wall is all theirs). v02: the gate's and the bridgehead's piers, the
+    greengrocer's stall, the closed yards; the paving lies flat on the ground and has none."""
     out = []
 
     def f(x, y, deg):
@@ -5284,7 +5285,7 @@ def mill_village_collision(objs, spec):
     # the linden and its bench, the well, the feast tables with their benches, the poles, the barrel
     out.append(cyl((40.0, -12.0), 2.8, (-0.3, 14.0)))
     out += ring_boxes((40.0, -12.0), 5.3, 10, (0.0, 2.1), 0.8, lambda _: False)
-    out += [cyl((27.5, -31.0), 2.8, (-0.3, 2.6)), box((25.0, 30.0), (-35.4, -33.9), (-0.2, 0.4))]
+    out += [cyl((27.5, -31.0), 2.8, (-0.3, 2.6)), cyl((27.5, -31.0), 3.9, (-0.3, 0.42))]
     for sx in (-1, 1):
         for sy in (-1, 1):
             out.append(cyl((round(27.5 + sx * 1.66, 2), round(-31.0 + sy * 1.66, 2)), 0.3, (2.4, 6.8)))
@@ -5296,36 +5297,66 @@ def mill_village_collision(objs, spec):
     for x, y in ((25.5, 1.5), (46.0, 3.0), (45.5, 16.5), (26.0, 17.5)):
         out.append(cyl((x, y), 0.45, (-0.2, 11.0)))
     out += [box((46.2, 49.0), (7.7, 10.3), (0.0, 4.2)), cyl((23.8, -0.2), 0.8, (-0.2, 3.0)), cyl((47.6, 4.6), 0.8, (-0.2, 3.0))]
+    # the green's low middle, walked over: the ring of slabs, the millstone in it (v03)
+    out += [cyl((18.5, -15.0), 4.8, (-0.3, 0.3)), cyl((18.5, -15.0), 3.25, (-0.3, 0.62))]
     # the lamp posts, the notice board
-    for x, y in ((9.2, -42.2), (26.4, -41.6), (0.0, -14.5), (17.0, 9.5), (-7.5, 21.0), (10.5, 34.0)):
+    for x, y in ((1.4, -20.6), (0.9, -4.4), (12.4, 8.6), (-10.6, 20.4)):
         out.append(cyl((x, y), 0.6, (-0.3, 8.5)))
-    out.append(frame_box(f(6.6, -36.6, 62.0), (-3.4, 3.4), (-0.5, 0.5), (-0.3, 8.0)))
+    out.append(frame_box(f(2.4, -39.4, 66.0), (-3.4, 3.4), (-0.5, 0.5), (-0.3, 8.0)))
     # the yards: the flour cart with its sacks, the stacks of hay, the hives, the piles of wood, the fences
     out += [box((-47.1, -39.2), (13.8, 19.0), (-0.2, 4.4)), box((-53.3, -50.7), (18.9, 21.5), (-0.2, 2.4)),
             cyl((-29.6, 20.6), 1.15, (-0.2, 3.0)), cyl((-27.4, 21.0), 0.9, (-0.2, 1.6)), cyl((-36.8, 19.7), 1.5, (-0.2, 1.7)),
             cyl((-49.6, 21.3), 1.4, (-0.2, 1.7)), cyl((-60.0, 2.0), 3.3, (-0.3, 6.0)), cyl((-65.0, 10.0), 2.6, (-0.3, 4.8)),
             cyl((-52.6, 4.4), 2.0, (-0.3, 3.4)), frame_box(f(-63.0, -10.0, 72.0), (-5.8, 5.8), (-1.6, 1.2), (-0.2, 5.6)),
-            frame_box(f(-13.2, -50.3, 80.0), (-2.8, 2.8), (-1.3, 1.3), (-0.2, 2.7)),
-            frame_box(f(65.6, 5.6, 90.0), (-2.8, 2.8), (-1.3, 1.3), (-0.2, 2.7)), box((-36.6, -34.8), (-39.4, -37.6), (-0.2, 1.5))]
-    for a, b in (((-27.6, -15.5), (-27.0, -3.5)), ((-27.0, -3.5), (-33.0, -2.0)), ((-27.6, -15.5), (-35.0, -16.8)),
-                 ((-35.0, -16.8), (-35.6, -10.0)), ((-62.5, -21.0), (-50.5, -21.0)), ((-50.5, -14.0), (-62.5, -14.0)),
-                 ((-62.5, -14.0), (-62.5, -21.0)), ((58.5, 12.0), (69.0, 12.0)), ((69.0, 12.0), (69.0, 18.0)),
-                 ((69.0, 18.0), (58.5, 18.0))):
+            frame_box(f(65.6, 5.6, 90.0), (-2.8, 2.8), (-1.3, 1.3), (-0.2, 2.7)), box((-37.8, -36.0), (-39.4, -37.6), (-0.2, 1.5))]
+    pen = [(-27.6, -15.4), (-27.0, -4.2), (-33.0, -3.2), (-37.6, -6.6), (-38.2, -14.6), (-35.4, -16.8), (-27.6, -15.4)]
+    for a, b in [q for k, q in enumerate(zip(pen[:-1], pen[1:])) if k != 2] + [
+            ((-62.5, -21.0), (-50.5, -21.0)), ((-50.5, -14.0), (-62.5, -14.0)), ((-62.5, -14.0), (-62.5, -21.0)),
+            ((58.5, 12.0), (69.0, 12.0)), ((69.0, 12.0), (69.0, 18.0)), ((69.0, 18.0), (58.5, 18.0)),
+            ((-35.6, -27.6), (-26.4, -27.6)), ((-26.4, -27.6), (-26.4, -20.2)), ((-26.4, -20.2), (-35.6, -20.2)),
+            ((-70.2, -0.6), (-68.6, -7.0))]:
         out.append(seg_box(a, b, 0.2, (-0.3, 1.8)))
-    # the dry-stone walls, the hedges, the orchard's two trees
-    for pts, h in ((((-9.0, -43.4), (6.4, -43.2)), 2.3), (((28.4, -42.4), (43.5, -44.0)), 2.3),
-                   (((-31.5, -51.5), (-43.0, -47.0), (-53.5, -40.5)), 2.3), (((-20.0, 23.5), (-20.4, 38.0)), 2.3),
-                   (((7.6, 26.0), (17.4, 25.6)), 2.1), (((36.6, 37.6), (41.4, 38.4)), 2.0), (((48.4, 38.4), (60.0, 36.6)), 2.0)):
+    # the benches, the tubs of flowers, the grindstone, the spare millstones, the handcart, the wood behind the bakery
+    for a in (-1.4, -0.3):
+        out.append(frame_box((27.5 + 6.6 * math.cos(a), -31.0 + 6.6 * math.sin(a), a + math.pi / 2), (-2.3, 2.3), (-0.65, 0.65), (0.0, 1.85)))
+    for x, y, a in ((52.7, -36.2, 158.0), (54.6, 4.0, 92.0), (-41.6, -21.6, 38.0), (-10.7, -15.6, 184.0)):
+        out.append(frame_box(f(x, y, a), (-2.1, 2.1), (-0.65, 0.65), (0.0, 1.85)))
+    x0 = 26.9 - 21.24 * 28.8 / 77.76                              # the road's middle at the gate (y -43.3)
+    for x, y in ((51.6, -26.4), (55.0, -5.2), (44.4, 25.8), (-9.8, -4.0), (-38.6, -31.6), (-16.4, -34.6), (-13.6, 34.6),
+                 (3.8, 34.4), (round(x0 + 10.3, 2), -43.5), (round(x0 - 10.3, 2), -43.1)):
+        out.append(cyl((x, y), 1.05, (-0.2, 1.6)))
+    out += [frame_box((-30.2, 11.2, 0.35), (-1.6, 1.6), (-0.95, 0.95), (-0.1, 4.2)), cyl((-55.7, 11.3), 1.85, (-0.1, 1.55)),
+            frame_box((-24.6, 18.4, 2.5), (-1.8, 1.8), (-1.5, 1.5), (0.0, 2.6)),
+            frame_box(f(-23.5, -9.4, -86.0), (-3.6, 6.6), (-2.6, 0.0), (-0.2, 2.7)), box((12.8, 14.4), (28.0, 29.6), (-0.1, 1.6))]
+    # the gate's piers and the bridgehead's, the side gate's posts, the greengrocer's stall
+    for x in (x0 - 13.2, x0 + 13.2):
+        out.append(box((round(x - 1.6, 2), round(x + 1.6, 2)), (-44.9, -41.7), (-0.4, 11.0)))
+    for x in (-13.2, 3.4):
+        out.append(box((x - 1.3, x + 1.3), (36.3, 38.9), (-0.8, 5.6)))
+    for x, y in ((44.9, -44.0), (51.6, -44.6)):
+        out.append(cyl((x, y), 1.0, (-0.3, 3.6)))
+    c = f(-1.6, -27.4, 78.0)
+    out.append(cyl(at(c, -4.7, -1.3), 0.75, (-0.1, 1.6)))
+    out += [frame_box(c, (-3.9, 3.9), (-1.95, 0.2), (0.0, 3.5)), frame_box(c, (-3.5, 0.2), (2.2, 3.9), (0.0, 1.7))]
+    for x in (-3.6, 3.6):
+        for y, h in ((-1.8, 6.6), (1.8, 7.9)):
+            out.append(cyl(at(c, x, y), 0.25, (-0.1, h)))
+    # the dry-stone walls, the hedges, the orchards' trees
+    for pts, h in ((((4.2, -43.3), (-13.0, -43.6)), 2.3), (((33.8, -43.3), (44.6, -44.0)), 2.3), (((52.0, -44.6), (58.0, -45.6)), 2.3),
+                   (((-30.4, -46.2), (-31.5, -51.5), (-43.0, -47.0), (-53.5, -40.5)), 2.3),
+                   (((-12.8, 37.6), (-20.4, 38.0), (-20.0, 23.5)), 2.3), (((14.6, 25.0), (6.6, 26.0), (5.6, 36.6)), 2.1),
+                   (((4.0, 37.6), (19.8, 37.4)), 2.1), (((34.6, 34.6), (41.4, 38.4)), 2.0), (((48.4, 38.4), (61.0, 36.0)), 2.0)):
         for a, b in zip(pts[:-1], pts[1:]):
-            out.append(seg_box(a, b, 0.75, (-0.4, h)))
-    for pts, h in ((((58.0, -45.5), (69.0, -40.0), (70.0, -24.0)), 2.6), (((70.5, -12.0), (70.5, 9.0)), 2.6),
-                   (((70.5, 21.0), (62.0, 34.0)), 2.6), (((-54.5, -39.5), (-61.0, -31.0), (-64.5, -22.5)), 2.6),
-                   (((-70.5, 14.0), (-70.0, 30.0)), 2.6), (((5.6, -28.0), (2.8, -21.0)), 2.0)):
+            out.append(seg_box(a, b, 0.75, (-0.7, h)))
+    for pts in (((58.0, -45.5), (69.0, -40.0), (70.0, -24.0), (70.5, 9.0)), ((70.5, 21.0), (62.0, 34.0)),
+                ((-54.5, -39.5), (-61.0, -31.0), (-64.5, -22.5)), ((-70.5, 14.0), (-70.0, 30.0))):
         for a, b in zip(pts[:-1], pts[1:]):
-            out.append(seg_box(a, b, 0.85, (-0.4, h)))
-    out += [cyl((-65.8, -2.0), 0.6, (-0.3, 6.0)), cyl((64.8, 29.0), 0.7, (-0.3, 6.5))]
+            out.append(seg_box(a, b, 0.85, (-0.4, 2.6)))
+    for x, y, s in ((-39.4, -44.2, 0.8), (-34.0, -45.6, 0.72), (11.4, 32.4, 0.85), (17.0, 31.6, 0.7), (-66.0, -14.6, 0.85), (64.5, 29.0, 1.0)):
+        out.append(cyl((round(x + 0.25 * s, 2), y), 0.6, (-0.3, 6.0)))
     # the jetty: its steps down the bank, the deck, the wash-house's posts and its boards; the line's posts, the ducks' house
-    out += [ramp_between((45.0, 50.6), (45.0, 38.2), 2.8, -2.9, 0.05, -7.0), box((40.0, 52.0), (50.0, 62.5), (-3.6, -2.9))]
+    out += [ramp_between((45.0, 42.4), (45.0, 38.2), 2.8, -0.95, 0.05, -4.0), ramp_between((45.0, 46.5), (45.0, 42.4), 2.8, -1.93, -0.95, -5.0),
+            ramp_between((45.0, 50.6), (45.0, 46.5), 2.8, -2.9, -1.93, -7.0), box((40.0, 52.0), (50.0, 62.5), (-3.6, -2.9))]
     for x in (40.6, 51.4):
         for y in (50.8, 56.4, 62.1):
             out.append(cyl((x, y), 0.45, (-9.0, -1.4 if y > 60 else -3.0)))
@@ -5335,7 +5366,7 @@ def mill_village_collision(objs, spec):
     out += [box((42.2, 50.0), (59.2, 61.3), (-3.0, -2.0)), box((40.0, 52.0), (54.0, 60.8), (4.3, 6.0)),
             cyl((52.0, 41.6), 0.25, (-1.6, 6.0)), cyl((62.6, 40.0), 0.25, (-1.6, 6.0)),
             frame_box(f(26.5, 44.6, 172.0), (-2.2, 2.2), (-1.8, 1.8), (-4.2, 4.4)),
-            frame_box(f(57.6, 58.6, 11.5), (-3.8, 3.6), (-1.4, 1.4), (-4.4, -3.4))]
+            frame_box(f(57.6, 58.6, 11.5), (-3.8, 3.6), (-1.4, 1.4), (-6.2, -3.4))]
     return out
 
 
@@ -5345,7 +5376,7 @@ def mill_village_collision(objs, spec):
 # wash-house. The origin is the village's middle on the ground, the river along +Y (its water 3.9 under it), the
 # crossroads at -Y; the game's road and timber bridge run through and stay the game's.
 PREPARED['world_mill_village_01'] = {
-    'art': 'wies-mlynska/v01.glb', 'source': 'swiat.wies-mlynska v01', 'prefix': 'wies',
+    'art': 'wies-mlynska/v03.glb', 'source': 'swiat.wies-mlynska v03', 'prefix': 'wies',
     'art_build': 'wies-mlynska/build.py',
     'drop': ['world_mill_village_01__ref'],
     'apart': ['wies_kolo_1', 'wies_kolo_2'],
@@ -5355,12 +5386,13 @@ PREPARED['world_mill_village_01'] = {
             'tynk_b': 'SmoothPlastic', 'tynk_o': 'SmoothPlastic', 'tynk_r': 'SmoothPlastic', 'tynk_z': 'SmoothPlastic',
             'chleb2': 'SmoothPlastic', 'drzwi2': 'WoodPlanks', 'okiennice3': 'WoodPlanks', 'ges': 'SmoothPlastic',
             'kaczka': 'SmoothPlastic', 'kaczka2': 'SmoothPlastic', 'maka': 'Fabric', 'obrus': 'Fabric',
-            'zywoplot': 'Grass', 'zywoplot2': 'Grass'})),
+            'bruk3': 'Cobblestone', 'kraweznik': 'Cobblestone', 'jablko': 'SmoothPlastic', 'zywoplot': 'Grass', 'zywoplot2': 'Grass'})),
     'shadowless': ['wies_kwiat', 'wies_kwiat2', 'wies_kwiat3', 'wies_piana', 'wies_ogien', 'wies_okno', 'wies_zar',
-                   'wies_sciezka', 'wies_lina', 'wies_papier'],
+                   'wies_sciezka', 'wies_lina', 'wies_papier', 'wies_jablko', 'wies_bruk',
+                   'wies_bruk2', 'wies_bruk3'],
     'lights': [light((-9.2, -22.2, 4.2), 16, 1.5, '#FF7A35')] + [
-        lamp(p, 18, 1.2) for p in [(9.2, -42.2, 7.8), (26.4, -41.6, 7.8), (0.0, -14.5, 7.8), (17.0, 9.5, 7.8),
-                                   (-7.5, 21.0, 7.8), (10.5, 34.0, 7.8)]] + [
+        lamp(p, 18, 1.2) for p in [(1.4, -20.6, 7.8), (0.9, -4.4, 7.8), (12.4, 8.6, 7.8), (-10.6, 20.4, 7.8),
+                                   (5.8, -45.5, 6.2), (32.2, -45.5, 6.2), (-13.2, 37.6, 6.1), (3.4, 37.6, 5.9)]] + [
         lamp(p, 16, 1.1) for p in [(34.4, 17.1, 7.6), (25.7, 8.4, 7.8), (45.8, 8.8, 7.8), (-48.6, 47.5, 6.3),
                                    (-25.8, 47.5, 6.3)]],
     'fx': [{'kind': 'smoke', 'p': (-45.4, 38.1, 56.2)}, {'kind': 'smoke', 'p': (-18.0, -22.5, 17.2)}],
