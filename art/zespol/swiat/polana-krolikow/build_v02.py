@@ -616,7 +616,7 @@ def hill():
     face('trawa2', (rim[-1], mid[-1], mid[0], rim[0]), (math.cos(A0 + 1.6), math.sin(A0 + 1.6), 1))
     # pale rock faces peeping out of the banks
     G = 'skalki'
-    for i, (kind, phi, t, s, n) in enumerate(((0, 303, 0.35, 5.2, 2), (0, 226, 0.4, 5.0, 3), (0, 180, 0.35, 4.6, 2), (0, 120, 0.4, 3.6, 2), (1, 20, 0.30, 4.8, 3), (1, 58, 0.45, 4.0, 2),
+    for i, (kind, phi, t, s, n) in enumerate(((0, 310, 0.28, 4.6, 1), (0, 229, 0.4, 5.0, 2), (0, 180, 0.35, 4.6, 2), (0, 120, 0.4, 3.6, 2), (1, 20, 0.30, 4.8, 3), (1, 58, 0.45, 4.0, 2),
                                               (1, 95, 0.35, 5.0, 2), (1, 185, 0.4, 5.2, 2), (1, 236, 0.35, 5.0, 2), (1, 286, 0.42, 5.0, 2), (1, 334, 0.30, 4.6, 2), (2, 384, 0.40, 4.8, 3),
                                               (2, 445, 0.45, 5.0, 2), (2, 505, 0.4, 4.6, 2), (2, 590, 0.4, 4.0, 2))):
         for k in range(n):
@@ -673,7 +673,7 @@ def burrow(p, n, r, seed, spill=True, stones=False):
     v = n.cross(u)
     if v.z < 0:
         v = -v
-    N = 9 if r > 1.8 else 8
+    N = 9 if r > 2.2 else 8 if r > 1.2 else 7
     j = [rr.uniform(0.93, 1.09) for _ in range(N)]
 
     def ring(k, d):
@@ -719,11 +719,11 @@ def doors():
             (_, z0), (_, z1) = bank_ends(kind, phi)
             up = (r * 0.8) / (z1 - z0)
             fan = []
-            for e, w in enumerate((0.8, 1.1, 1.15, 0.7)):
-                tt = max(0.01, t - up * 0.75 - e / 3 * min(t, r * 1.7 / (z1 - z0)))
+            for e, w in enumerate((0.62, 0.85, 1.0, 0.95)):
+                tt = max(0.01, t - up * 0.75 - e / 3 * min(t, r * 1.45 / (z1 - z0)))
                 for sx in (-1, 0, 1):
                     q, nn = bank_frame(kind, phi + sx * math.degrees(w * r / rho), tt)
-                    fan.append(q + nn * ((0.55 if sx == 0 else -0.25) if e < 3 else -0.35))
+                    fan.append(q + nn * ((0.5 if sx == 0 else 0.12) if e < 2 else (0.32 if sx == 0 else -0.05) if e < 3 else -0.4))
             for e in range(3):
                 for k in range(2):
                     c = e * 3 + k
@@ -1124,7 +1124,7 @@ def garden():
                 crop(x, yc + 0.35 * (1 if s % 2 else -1), 0.86, 300 + 20 * k + s)
             else:
                 G = 'kapusty'
-                cabbage((x, yc, 0.68), rr.uniform(0.66, 0.92), 400 + 20 * k + s, 5, (s + k) % 3 == 0)
+                cabbage((x, yc, 0.68), rr.uniform(0.66, 0.92), 400 + 20 * k + s, 4, (s + k) % 3 == 0)
     G = 'olbrzymka'                         # the wonder of the garden: the rabbits dig at it
     giant(GIANT[0], GIANT[1], 0.3, 2.5, 6.4, (0.9, -0.5), 351, (2.3, 5.0))
     G = 'warzywnik_z'
@@ -1313,7 +1313,7 @@ def cherry():
         m = T + (e - T) * 0.5 + Vector((0, 0, 1.3))
         root([T - Vector((0, 0, 0.8)), m, e], 1.05, 0.4, 'kora2', 5)
         G = 'kwiaty_w'
-        lobe(e + Vector((0, 0, 0.8)), rr.uniform(6.3, 7.2), 5.4, 500 + k, 9, BLOOM[k % 4])
+        lobe(e + Vector((0, 0, 0.8)), rr.uniform(6.3, 7.2), 5.4, 500 + k, 8, BLOOM[k % 4])
     for k in range(4):
         a = 0.7 + math.tau * k / 4
         lobe(T + Vector((5.6 * math.cos(a), 5.4 * math.sin(a), 9.0 + 0.8 * (k % 2))), 6.4, 5.4, 520 + k, 8, BLOOM[(k + 1) % 4])
@@ -1523,7 +1523,7 @@ def small():
                 clover(x, y, 900 + k, 5, rr.uniform(0.5, 0.75))
     k = 0
     for cx, cy, R, n, kind in ((-12, -52, 6, 4, 'rum'), (11, -50, 5, 4, 'jas'), (22, -18, 5, 5, 'rum'), (-22, -31, 4, 4, 'cha'), (-60, -18, 5, 3, 'jas'), (-47, -31, 4, 3, 'rum'), (38, 3, 5, 4, 'cha'),
-                               (-47, 25, 6, 3, 'rum'), (14, -62, 6, 4, 'cha'), (62, -30, 3, 3, 'jas'), (50, 22, 5, 4, 'rum'), (-24, -64, 5, 2, 'cha'), (-20, 62, 6, 2, 'jas'), (35, 58, 5, 3, 'jas'), (-15, -13, 5, 3, 'jas')):
+                               (14, -62, 6, 4, 'cha'), (62, -30, 3, 3, 'jas'), (50, 22, 5, 4, 'rum'), (-15, -13, 5, 3, 'jas')):
         for _ in range(n):
             a, q = rr.uniform(0, math.tau), R * math.sqrt(rr.random())
             x, y = cx + q * math.cos(a), cy + q * math.sin(a)

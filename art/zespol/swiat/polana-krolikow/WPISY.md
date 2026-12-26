@@ -1,3 +1,19 @@
+# swiat.polana-krolikow v02 (2026-12-26, po krytyce 82)
+
+`build_v02.py` → `v02.glb`, **30 547 trójkątów**, 36 obiektów, 62 siatki w grze. Obrazy: `widoki_v02.py` → `v02_1_wejscie.png` … `v02_4_z_gory.png`.
+- Układ, obrys, skala 1,2, wejście, ścieżka na szczyt, płot i jego przerwy, kamienie w potoku: bez zmian.
+- Kopiec: goła ziemia pod darnią, korzenie wiśni po wszystkich skarpach, łuki z korzeni nad wielkimi norami, małe otwory czatowni pod
+  krawędziami, skalne żebro zamiast ostrej fałdy przy początku ścieżki, wielka nora w ramie z trzech splecionych korzeni.
+- Wydeptane ścieżki są pomalowane w siatce ziemi (`RUNS`, `trod`), nic nie leży na trawie.
+- Marchwie i kapusty prawdziwej wielkości, nadgryzione, z dołami w grządkach. Olbrzymie marchwie są trzy: w ogrodzie, na
+  kopcu Króla, w wielkiej norze.
+- Miejsce Elity: wydeptany dwór przed kopcem Króla Królików (52,5, 17): nora pod koroną z korzeni, marchew na szczycie, małe marchwie
+  w darze. W danych Elitą jest nadal wilk (`camp.elite.kind = "wolf"`), bo króliki nie mają Elity.
+- Kamienny zając na niskim kopcu z lewej od wejścia. Zniknęły legowiska i tropy wilków (`slady`).
+- Koła (świat): plac 28,4 → 29,1, największe 30,4 → 31,8, Elita 18,4 → 19,6, trzecie 18,2 → 19,2; wejście 33, plac do Elity 18 (bez zmian).
+
+Poniżej wpisy v01 (ustawienie w grze, kolory wspólne).
+
 # Wpisy do plików wspólnych: swiat.polana-krolikow v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu duża

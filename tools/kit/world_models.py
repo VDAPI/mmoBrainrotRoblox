@@ -4592,7 +4592,7 @@ def wolf_collision(objs, spec):
     # v02: the clefts between the higher fins behind the ramp
     out += [box((20.0, 32.0), (30.0, 36.0), (0.0, 18.0)), box((13.0, 20.0), (30.0, 35.0), (0.0, 18.0)),
             box((21.0, 25.0), (28.5, 31.0), (0.0, 16.0))]
-    for (x, y, h) in ((-55.5, -9.0, 9.0), (56.5, -16.0, 7.0), (-38.0, -37.0, 7.5), (29.0, -44.0, 8.0), (60.5, -3.0, 8.0),
+    for (x, y, h) in ((-55.5, -9.0, 9.0), (56.5, -16.0, 7.0), (-38.0, -38.5, 7.5), (29.0, -44.0, 8.0), (60.5, -3.0, 8.0),
                       (-60.5, 12.0, 8.0), (-22.5, -53.5, 8.0), (23.0, -52.5, 8.0)):
         z = top_at(grass, x, y) or 0.0
         out.append(cyl((x, y), 1.2, (round(z - 1.0, 1), round(z + h, 1))))
@@ -4608,7 +4608,7 @@ PREPARED['world_wolf_den_01'] = {
     'art_build': 'wilcze-legowisko/build_v02.py',
     'drop': ['world_wolf_den_01__ref'],
     'mats': dict(R13_MATS, **WOLF_MATS),
-    'relief': {'names': ['legowisko_murawa'], 'least': -2.0, 'skirt': 1},
+    'relief': {'names': ['legowisko_murawa'], 'least': -2.0},
     'transparent': {'legowisko_woda': 0.2, 'legowisko_woda2': 0.35, 'legowisko_woda3': 0.3},
     'shadowless': ['legowisko_woda', 'legowisko_woda2', 'legowisko_woda3', 'legowisko_oko'],
     'collide_fn': wolf_collision,

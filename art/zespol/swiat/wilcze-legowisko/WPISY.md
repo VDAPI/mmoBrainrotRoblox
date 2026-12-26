@@ -1,3 +1,17 @@
+# swiat.wilcze-legowisko v02 (2026-12-26, po krytyce 83)
+
+`build_v02.py` → `v02.glb`, **29 009 trójkątów**, 17 obiektów, 35 siatek w grze, czubek sosny 78,8. Obrazy: `widoki_v02.py` → `v02_1_wejscie.png` … `v02_4_z_gory.png`.
+- Układ, obrys, skala 1,5, rampa, Skała Wycia, sadzawka, trzy jamy: bez zmian miejsca.
+- Ziemia i ścieżki pomalowane w siatce trawy (trzy odcienie, lekko wgłębione), koniec płyt z ciemnym brzegiem. Odcisków łap nie ma.
+- Turnia ciemniejsza i wyższa o ok. 13; środkowa jama to wielka paszcza jaskini: złamane brwi, skalne zęby, korona odłamków.
+- Kości prawdziwej wielkości, czyste; stos przed wielką jamą. Ślady pazurów na głazach bramy, węgarach jam i pniach.
+- Świerki w miejscu okrągłych dębów (te same pnie w kolizji), trzy nowe: (−60,5, 12), (−22,5, −53,5), (23, −52,5).
+- Skała przewodnika: płaska skała na niskim wzniesieniu (−5, −9), środek koła Elity.
+- Usunięta strużka, która szła pod górę wału.
+- Koła (świat): plac 20,8 bez zmian, największe 29,5 → 30,4, Elita 28,6 → 29,1; dwa boczne 25,5 → 25,0 i 25,0 → 24,7; wejście 29, plac do Elity 40.
+
+Poniżej wpisy v01 (ustawienie w grze, kolory wspólne).
+
 # Wpisy do plików wspólnych: swiat.wilcze-legowisko v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Dom wilków na Wilczych

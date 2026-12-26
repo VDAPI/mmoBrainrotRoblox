@@ -291,7 +291,7 @@ def land(x, y):
     q = trod(x, y)
     sunk = 0.22 * smooth((0.6 - q) / 1.6)             # the runs lie a little under the grass
     rise = 1.0 * (1 - smooth((math.hypot(x - LOOK[0], (y - LOOK[1]) * 1.15) - 4.6) / 4.6))
-    return PLZ - sunk + rise + (bank + 0.35 * smooth((d - 20) / 8) * math.sin(x * 0.4) * math.cos(y * 0.37)) * f - 1.5 * (1 - smooth((1 - edge(x, y)) / 0.07))
+    return PLZ - sunk + rise + (bank + 0.35 * smooth((d - 20) / 8) * math.sin(x * 0.4) * math.cos(y * 0.37)) * f - 0.95 * (1 - smooth((1 - edge(x, y)) / 0.05))
 
 
 def dseg(px, py, pts):
@@ -436,6 +436,11 @@ def ground():
         b = BM.setdefault(G, {}).setdefault(m, bmesh.new())
         b.faces.new([b.verts.new(p) for p in P])
     LAND = bvh(['murawa'])
+    G = 'skraj'                                 # the sheet's edge closed down into the terrain
+    for i in range(n):
+        q = [outline(2 * math.pi * (i + e) / n) for e in (0, 1)]
+        a, b = [(x, y, land(x, y)) for x, y in q]
+        poly('trawa', [(q[0][0] * 1.012, q[0][1] * 1.012, a[2] - 1.3), (q[1][0] * 1.012, q[1][1] * 1.012, b[2] - 1.3), b, a])
 
 
 def lookout():
@@ -560,7 +565,7 @@ def tor():
     for k, (x, y, s) in enumerate(((-31, 13.5, 2.0), (5, 13, 1.8), (9.5, 11.5, 1.1), (-4.0, 14.5, 1.5), (31.5, 9, 2.4), (35, 5, 1.2), (-52, 6, 2.4),
                                    (-48, 1, 1.2), (57, 12, 2.6), (59, 5, 1.4), (-59, 25, 2.6), (53, 36, 2.6), (-46, 38, 3.0), (-20, 57, 2.2),
                                    (17, 57.5, 1.8), (38, 52, 1.8), (-34, -33, 2.0), (-31, -36, 1.1), (35, -36, 2.4), (38, -33, 1.2),
-                                   (47, -31, 2.0), (-56, -28, 2.2), (-26, -51, 1.4), (27, -51, 1.6), (27.5, -9, 1.9), (24.5, -11.5, 0.9))):
+                                   (46, -28, 2.0), (-56, -28, 2.2), (-26, -51, 1.4), (27, -51, 1.6), (27.5, -9, 1.9), (24.5, -11.5, 0.9))):
         m = ('skala', 'skala2', 'skala3')[k % 3]
         z = gz(x, y)
         rock(m, (x, y, z + s * 0.35), (s * 1.25, s, s * rr.uniform(0.8, 1.15)), 500 + k, 12, 0.5)
@@ -688,12 +693,12 @@ def bed(x, y, r, seed, z=None):
     strip('sloma2', list(reversed(A)), list(reversed(B)))
     strip('sloma', list(reversed(B)), list(reversed(C)))
     poly('sloma2', list(reversed(C)))
-    for k in range(int(9 * r / 2.5)):
+    for k in range(int(19 * r / 2.5)):
         a = rr.uniform(0, 6.28)
-        q = r * rr.uniform(0.75, 1.0)
+        q = r * rr.uniform(0.62, 1.12)
         px, py = x + q * math.cos(a), y + q * math.sin(a)
         p = Vector((px, py, (gz(px, py) if z is None else z) + 0.22))
-        limb(rr.choice(['sloma', 'sloma2', 'wygon']), p, p + Vector((-math.sin(a), math.cos(a), 0)) * rr.uniform(0.9, 1.6) + Vector((math.cos(a) * 0.4, math.sin(a) * 0.4, rr.uniform(0.0, 0.25))), 0.13, 0.0, 3)
+        limb(rr.choice(['sloma', 'sloma2', 'wygon']), p, p + Vector((-math.sin(a), math.cos(a), 0)) * rr.uniform(0.8, 1.5) + Vector((math.cos(a) * 0.5, math.sin(a) * 0.5, rr.uniform(-0.05, 0.4))), 0.12, 0.0, 3)
 
 
 def fur(x, y, z, seed, s=1.0):
@@ -1023,7 +1028,7 @@ def trees():
     G = 'drzewa'
     spruce(-55.5, -9, 27, 21, 0.1)
     spruce(56.5, -16, 23, 22, 3.0)
-    oak(-38, -37, 12.5, (0.9, 0.2), 23, 0.6, False)
+    oak(-38, -38.5, 12.5, (0.9, 0.2), 23, 0.6, False)
     spruce(29.0, -44.0, 21, 24, 2.6)
     spruce(60.5, -3, 28, 25, 3.3)
     spruce(-60.5, 12, 22, 26, 0.0, False)
