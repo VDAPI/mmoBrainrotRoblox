@@ -5,7 +5,7 @@ Data/ClassKits.SWAY swung and kept off the legs like Controllers/ClothController
 rendered with Cycles from the front, three-quarter, side and back.
 
     python tools/kits/fitting.py --glb art/kits_src/kit_cleric.glb --out DIR [--kit kit_cleric]
-                                 [--outfit outfit_cleric_dawn] [--poses idle,walk,run,reach] [--res 360]
+                                 [--outfit outfit_cleric_dawnguard] [--poses idle,walk,run,reach] [--res 360]
                                  [--only fur_wolf,...]  (only the pieces whose names start so: kit_parts' groups)
                                  [--hide mw_tabard_b,fold_mage_warlock-mw_tabard_b]  (leaves out the pieces, its
                                                                     own or the parts kit's, whose names start so)

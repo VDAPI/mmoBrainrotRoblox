@@ -334,9 +334,7 @@ describe("ClothSway", function()
 	it("2026-12-12: the layered outfits' capes give the face below the hinge, behind the torso", function()
 		-- their tops lie forward over the shoulders: the box would put the face inside the torso (0.08) and push
 		-- the cape out to its widest push for good
-		for _, name in
-			{ "lplate_cape", "ldread_cape", "lnightlord_cape", "lrose_cape", "lranger_cloak", "lshade_mantle" }
-		do
+		for _, name in { "lplate_cape", "lnightlord_cape", "lrose_cape", "lranger_cloak", "lshade_mantle" } do
 			local sway = ClassKits.SWAY[name]
 			assert(sway, name)
 			local face = sway.face

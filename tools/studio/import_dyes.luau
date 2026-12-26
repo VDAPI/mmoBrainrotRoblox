@@ -5,7 +5,9 @@
 -- makes the SurfaceAppearance the game reads, ReplicatedStorage.Assets.BodyB.dye_<outfit>: the card's colour map, the
 -- outfit's own (a starting outfit baza_<class>_<cut>, tools/postac/starty.py: those of baza_<class>) normal, metalness and roughness maps, AlphaMode TintMask (Util/BodyB.dye sets its Color). The cards then
 -- leave Workspace; one whose outfit is not in the place yet stays there and is listed: import the outfit, run this
--- again. One undo step (Ctrl+Z) reverts it all. Then save the place. Only Studio may write the maps, no game script.
+-- again. 2026-12-26: a reward outfit (Data/RewardOutfits) needs no card, its map comes with its ornament: from every
+-- kb_<look> sorted into Assets.BodyB (tools/studio/sort_imports.luau) it makes dye_<look>: the colour map (and the normal map,
+-- when the look has its own) of the kb_, the rest of the shop outfit it is cut from. One undo step (Ctrl+Z) reverts it all. Then save the place. Only Studio may write the maps, no game script.
 
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -42,6 +44,40 @@ local function outfitLook(folder: Instance, outfit: string): SurfaceAppearance?
 	return nil
 end
 
+-- The SurfaceAppearance the game reads for `outfit`: `map` as its colours, `own` for the surface.
+local function makeDye(folder: Instance, outfit: string, map: string, normal: string, own: SurfaceAppearance)
+	local old = folder:FindFirstChild(PREFIX .. outfit)
+	if old then
+		old:Destroy()
+	end
+	local dye = Instance.new("SurfaceAppearance")
+	dye.Name = PREFIX .. outfit
+	dye.ColorMap = map
+	dye.NormalMap = normal
+	dye.MetalnessMap = own.MetalnessMap
+	dye.RoughnessMap = own.RoughnessMap
+	dye.AlphaMode = Enum.AlphaMode.TintMask
+	dye.Parent = folder
+end
+
+type Reward = { id: string, base: string, normal: boolean? }
+
+-- Data/RewardOutfits as the game has it; empty (and said so) when Rojo has not brought it
+local function rewards(): { Reward }
+	local shared = ReplicatedStorage:FindFirstChild("Shared")
+	local data = shared and shared:FindFirstChild("Data")
+	local module = data and data:FindFirstChild("RewardOutfits")
+	local ok, found = false, nil :: any
+	if module and module:IsA("ModuleScript") then
+		ok, found = pcall(require, module)
+	end
+	if not ok then
+		warn("[import_dyes] no ReplicatedStorage.Shared.Data.RewardOutfits (Rojo not synced?): the reward outfits left")
+		return {}
+	end
+	return found.list
+end
+
 local assets = ReplicatedStorage:FindFirstChild("Assets")
 local folder = assets and assets:FindFirstChild("BodyB")
 if not folder then
@@ -67,18 +103,7 @@ for _, card in Workspace:GetDescendants() do
 		table.insert(waiting, `{outfit} (kb_{outfit} is not in the place)`)
 		continue
 	end
-	local old = folder:FindFirstChild(PREFIX .. outfit)
-	if old then
-		old:Destroy()
-	end
-	local dye = Instance.new("SurfaceAppearance")
-	dye.Name = PREFIX .. outfit
-	dye.ColorMap = map
-	dye.NormalMap = own.NormalMap
-	dye.MetalnessMap = own.MetalnessMap
-	dye.RoughnessMap = own.RoughnessMap
-	dye.AlphaMode = Enum.AlphaMode.TintMask
-	dye.Parent = folder
+	makeDye(folder, outfit, map, own.NormalMap, own)
 	table.insert(made, outfit)
 	local root: Instance = card
 	while root.Parent and root.Parent ~= Workspace do
@@ -92,6 +117,30 @@ for root in roots do
 		root:Destroy()
 	end
 end
+local missing: { string } = {} -- reward outfits not made, and why
+for _, reward in rewards() do
+	local kit = folder:FindFirstChild("kb_" .. reward.id)
+	if not kit then
+		continue -- not imported yet
+	end
+	local look = outfitLook(folder, reward.id)
+	local base = outfitLook(folder, reward.base)
+	if not look then
+		table.insert(missing, `{reward.id} (kb_{reward.id} has no texture)`)
+	elseif not base then
+		table.insert(missing, `{reward.id} (kb_{reward.base} is not in the place)`)
+	else
+		local own = reward.normal == true and look.NormalMap ~= ""
+		if reward.normal and not own then
+			warn(
+				`[import_dyes] kb_{reward.id} came without its normal map: upload {reward.id}_normal.png, put its id in`
+			)
+			warn(`    Assets.BodyB.{PREFIX}{reward.id}.NormalMap (the shop outfit's stands there now)`)
+		end
+		makeDye(folder, reward.id, look.ColorMap, if own then look.NormalMap else base.NormalMap, base)
+		table.insert(made, reward.id)
+	end
+end
 if recording then
 	ChangeHistoryService:FinishRecording(recording, Enum.FinishRecordingOperation.Commit)
 end
@@ -100,4 +149,7 @@ table.sort(waiting)
 print(`[import_dyes] {#made} dye maps in Assets.BodyB: {table.concat(made, ", ")}`)
 if #waiting > 0 then
 	warn(`[import_dyes] left in Workspace: {table.concat(waiting, "; ")}`)
+end
+if #missing > 0 then
+	warn(`[import_dyes] reward outfits not made: {table.concat(missing, "; ")}`)
 end

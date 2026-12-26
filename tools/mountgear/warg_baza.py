@@ -394,6 +394,8 @@ class WargSet(LionSet):
 
     BUCKLE = 0.15
 
+    STIRRUP_OUT = {}  # side -> how much further out its stirrup stands
+
     def leather_path(self, sd, o, fw):
         """From the eye straight up in front of the shin, then in to the shoulder and under the small skirt."""
         z = o[2] - 0.06
@@ -414,11 +416,11 @@ class WargSet(LionSet):
         for sd in (-1, 1):
             m = V(sd, 1, 1)
             c = self.TREAD + fw * ea + ac * es
-            pt = lambda a, s, y: (c + fw * a + ac * s + V(0, y, 0)) * m  # noqa: E731,B023
+            pt = lambda a, s, y: (c + fw * a + ac * s + V(self.STIRRUP_OUT.get(sd, 0), y, 0)) * m  # noqa: E731,B023
             w = self.HALF
             rows = np.array([[pt(a, s * w, h + y) for s, h in ((-1, 0), (1, 0), (1, -0.045), (-1, -0.045))]
                              for a, y in ((-self.DEEP, 0.0), (0.0, -0.012), (self.DEEP, 0.0))])
-            st.grid(f"tread{sd}", rows, "brassp", "tread", b, "Strzemiona", closed=True, inside=c * m - V(0, 0.02, 0), share="tread",
+            st.grid(f"tread{sd}", rows, "brassp", "tread", b, "Strzemiona", closed=True, inside=pt(0, 0, -0.02), share="tread",
                     caps=(rows[0].mean(0), rows[-1].mean(0)), dens=1.3)
             half = np.array(self.BOW)
             line = np.concatenate([half * (-1, 1), half[-2::-1]])

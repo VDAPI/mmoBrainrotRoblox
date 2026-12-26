@@ -23,6 +23,7 @@ local Skills = require("./Skills")
 local Time = require("./Time")
 local Types = require("../Types")
 local StarterGear = require("./StarterGear")
+local RetiredOutfits = require("./RetiredOutfits")
 local StoneRenames = require("./StoneRenames")
 local StoryProgress = require("./StoryProgress")
 local TableUtil = require("../Util/TableUtil")
@@ -32,7 +33,7 @@ type CharacterData = Types.CharacterData
 
 local AccountSchema = {}
 
-AccountSchema.CURRENT = 14
+AccountSchema.CURRENT = 15
 
 function AccountSchema.accountTemplate(): AccountData
 	return {
@@ -740,6 +741,12 @@ MIGRATIONS[14] = function(data, _newId)
 		settings.qualityPicked = false
 		settings.qualityByDevice = true
 	end
+end
+
+-- 15 (2026-12-26, Logic/RetiredOutfits): the outfits of the old block body are gone, from the owned list and from
+-- everything worn or saved with them.
+MIGRATIONS[15] = function(data, _newId)
+	RetiredOutfits.strip(data)
 end
 
 -- Owner 2026-12-13: a mount look fits one mount (Data/Cosmetics `mount`), so the one account-wide slot became one per

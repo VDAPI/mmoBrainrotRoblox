@@ -73,7 +73,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 - **Ślady z kształtem**: `Logic/TrailWalk`, `Logic/TrailPieces`, `client/Vfx/TrailFx`, `client/Vfx/PreviewTrail`, `client/Controllers/TrailController`, `tools/postac/slady/`
 - **Kreator i okno „Wygląd”**: `UI/Screens/CharacterSelect/Creator`, `UI/Screens/LookWindow` z tych samych części:
   `UI/Components/LookPicker/` (zakładki, kafelki, suwaki, przełącznik płci `sexSwitch`), `UI/Components/LookPreview` (rzutnia, kadry `Logic/LookShots`),
-  układ `Logic/LookLayout`, miniatury `Data/LookTiles`, stroje startowe `Data/StarterOutfits`; projekt `docs/zespol/kreator/okno/OKNO.md`.
+  układ `Logic/LookLayout`, miniatury `Data/LookTiles`, stroje startowe `Data/StarterOutfits` (stroje z nagród: `Data/RewardOutfits`); projekt `docs/zespol/kreator/okno/OKNO.md`.
 - **Sklep Robux, VIP, przepustka**: `MonetizationService`, `PremiumShopService`, `VipService`, `SeasonService` →
   `PremiumController`, `UI/Screens/PremiumShop/` → `Data/Products` (id produktów: `docs/SKLEP-ID.md`). Skrzynki: `Data/Chests`, `Logic/Chests`.
 - **Społeczne**: `PartyService`, `GuildService`, `TradeService`, `MailService`, `AuctionService`, `FriendService`.

@@ -42,13 +42,14 @@
 --                     the B outfits' kits of stand-ins and rigid pieces, both sides drawn; body B's accessory
 --                     attachments, which Import 3D of a rig leaves at the model's origin, moved to where
 --                     ReplicatedStorage.Shared.Data.OutfitsB puts them, also on a body_b already in the folder;
+--                     kb_nag_* = a reward outfit's ornament (Data/RewardOutfits): run tools/studio/import_dyes.luau after;
 --                     body_k = the woman's body, tools/postac/roblox_k.py, its attachments from Data/BodyK)
 --   lb_*           -> ReplicatedStorage.Assets.Layered.<name> (the B outfits' layers, like lc_* below)
 --   lc_*           -> ReplicatedStorage.Assets.Layered.<name> (2026-12-11: the layers of the layered class looks,
 --                     tools/layered; an Accessory whose MeshPart "Handle" keeps the WrapLayer and the attachment, made
 --                     here from the imported model)
 -- Import 3D names the root of every .glb "Scene" (and wraps each piece in a "<piece>_Node" Model): such a model is
--- named after its marker part (`ClericOracle__ref` -> kit_cleric_oracle, `NpcGuard__ref` -> npc_guard,
+-- named after its marker part (`ClericWarden__ref` -> kit_cleric_warden, `NpcGuard__ref` -> npc_guard,
 -- `pet_cat__ref` -> pet_cat) or, for an effect, after its only MeshPart (fx_*). A model of the same name already in
 -- the folder is replaced; scripts inside are removed. 2026-12-24: also takes a model inserted as an asset
 -- (InsertService, the Asset Manager) instead of Import 3D: its PackageLinks go first, at any depth, so nothing in Assets
@@ -259,6 +260,31 @@ local function isBodyB(item: Instance): boolean
 	return lower ~= nil and lower:FindFirstChildWhichIsA("WrapTarget") ~= nil
 end
 
+-- 2026-12-26: the ornament of a reward outfit (Data/RewardOutfits, kb_nag_*) wears the outfit's own colour map, whose alpha
+-- is the dyed cloth: AlphaMode TintMask under a white Color, so the ornament is drawn as painted. A mesh the importer
+-- left with a TextureID (no normal map in the file) gets its SurfaceAppearance here. Returns how many it set.
+local function ornamentTextures(model: Instance): number
+	local set = 0
+	for _, d in model:GetDescendants() do
+		if not d:IsA("MeshPart") then
+			continue
+		end
+		local look: any = d:FindFirstChildOfClass("SurfaceAppearance")
+		if not look and d.TextureID ~= "" then
+			look = Instance.new("SurfaceAppearance")
+			look.ColorMap = d.TextureID
+			look.Parent = d
+			d.TextureID = ""
+		end
+		if look then
+			look.AlphaMode = Enum.AlphaMode.TintMask
+			look.Color = Color3.new(1, 1, 1)
+			set += 1
+		end
+	end
+	return set
+end
+
 -- 2026-12-23 (owner: "the face's colour does not change"): Import 3D makes a SurfaceAppearance only for a mesh with a
 -- normal map; the heads, the eyes and the stubble came with their texture in TextureID, which hides the part's colour.
 -- Every textured mesh of a face_b_* model gets one, so the skin, eye or hair colour of the look shows through its
@@ -320,7 +346,7 @@ local function route(name: string): string?
 	return nil
 end
 
--- "ClericOracle" -> "cleric_oracle"
+-- "ClericWarden" -> "cleric_warden"
 local function snake(camel: string): string
 	return string.lower((string.gsub(camel, "(%l)(%u)", "%1_%2")))
 end
@@ -777,6 +803,11 @@ for _, item in workspace:GetChildren() do
 						d.DoubleSided = true
 					end
 				end
+			end
+		end
+		if string.sub(name, 1, 7) == "kb_nag_" then
+			if ornamentTextures(item) == 0 then
+				warn(`[sort_imports] {name}: its ornament has no texture; import the file again or set its TextureID`)
 			end
 		end
 		if string.sub(name, 1, 7) == "face_b_" then

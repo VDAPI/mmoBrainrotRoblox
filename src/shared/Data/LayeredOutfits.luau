@@ -9,26 +9,6 @@ export type Layer = { asset: string, role: string }
 export type Item = { layers: { Layer }, replaces: { string } }
 
 local items: { [string]: Item } = {
-	dread = {
-		layers = {
-			{ asset = "lc_dread_hose", role = "lining" },
-			{ asset = "lc_dread_under", role = "cloth2" },
-			{ asset = "lc_dread_plate", role = "metal" },
-			{ asset = "lc_dread_limbs", role = "metal" },
-			{ asset = "lc_dread_trim", role = "gold" },
-			{ asset = "lc_dread_straps", role = "darkleather" },
-		},
-		replaces = { "^lr_" },
-	},
-	monk = {
-		layers = {
-			{ asset = "lc_monk_hose", role = "lining" },
-			{ asset = "lc_monk_robe", role = "cloth2" },
-			{ asset = "lc_monk_trim", role = "cloth" },
-			{ asset = "lc_monk_belt", role = "leather" },
-		},
-		replaces = { "^lr_" },
-	},
 	nightlord = {
 		layers = {
 			{ asset = "lc_nightlord_trousers", role = "lining" },
@@ -132,8 +112,6 @@ local items: { [string]: Item } = {
 }
 
 local byKit: { [string]: { string } } = {
-	kit_lc_dread = { "dread" },
-	kit_lc_monk = { "monk" },
 	kit_lc_nightlord = { "nightlord" },
 	kit_lc_plate = { "plate" },
 	kit_lc_priest = { "priest" },

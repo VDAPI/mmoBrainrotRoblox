@@ -14,7 +14,7 @@ local CosmeticRules = require("./CosmeticRules")
 local Cosmetics = require("../Data/Cosmetics")
 local HairTint = require("./HairTint")
 local OutfitDye = require("./OutfitDye")
-local StarterOutfits = require("../Data/StarterOutfits")
+local OutfitDyes = require("../Data/OutfitDyes")
 
 type Def = Cosmetics.Def
 type OutfitSpec = ClassLooks.OutfitSpec
@@ -37,8 +37,6 @@ CharacterLook.GARMENTS = table.freeze({
 	-- the outfits before S132 (Data/Cosmetics `parts`)
 	hood = g("head", 2, "main", true), -- owner 2026-10-21: a round hood and its tail
 	crown = g("head", 1, "second"),
-	halo = g("head", 1, "second"),
-	horns = g("head", 2, "second"),
 	mask = g("face", 1, "second"),
 	cape = g("back", 1, "second"),
 	pauldrons = g("shoulders", 2, "second"),
@@ -64,7 +62,6 @@ CharacterLook.GARMENTS = table.freeze({
 	fur_collar = g("shoulders", 1, "second"),
 	spectacles = g("face", 2, "metal"),
 	wreath = g("head", 1, "second"),
-	frost_crystals = g("shoulders", 2, "trim"),
 	glow_seams = g("chest", 2, "trim"),
 	ember_arrows = g("back", 1, "trim"),
 	amulet = g("chest", 1, "trim"),
@@ -1178,8 +1175,7 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 	end
 	if spec and not bare and spec.bodyB then
 		out.bodyB = spec.bodyB
-		local starter = StarterOutfits.get(spec.bodyB)
-		local cloth = dyeMain or (if starter then starter.cloth else nil) -- a starting outfit's own colour is a tint
+		local cloth = dyeMain or OutfitDyes.own[spec.bodyB] -- the own colour of a starting or reward outfit is a tint
 		out.bodyBTint = if cloth then OutfitDye.tint(cloth) else nil
 	end
 	-- the head, lashes and brows come from the description too: a change re-applies it

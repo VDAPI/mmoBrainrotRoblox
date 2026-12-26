@@ -118,7 +118,6 @@ local COSMETIC_FIELDS = {
 	hidden = true, -- 2026-12-22: not released: never sold
 	body = true, -- 2026-12-25: the sex an outfit is cut for, its pair and an old outfit that will leave the game
 	pair = true,
-	retiring = true,
 	-- S123
 	frame = true,
 	chat = true,
