@@ -16,7 +16,7 @@ Układ, obrys murów, początek, przejścia, place i kotwice z v02 (opis niżej)
   przy zagrodzie drugi ogień, stóg siana, żłób, zaspy pod murami, ślady sań i butów.
 - Światła w grze: dodane (57, −26, 16) i (−55, −71, 24), (−63, −36, 21). Kolor `futro` #74675E, nowy `slad` #A3AEC2 (Snow).
 - Topór olbrzyma oparty o taras, starte schody ze śniegiem w kątach, większy ogień w sali tronowej.
-- `v03_a.glb` 30 518 i `v03_b.glb` 31 117 trójkątów. Zagroda, gniazda i miejsce Elity są w pliku b (limit pliku a), ich kolizje w a.
+- `v03_a.glb` 30 518 i `v03_b.glb` 31 081 trójkątów. Zagroda, gniazda i miejsce Elity są w pliku b (limit pliku a), ich kolizje w a.
 - Budowa: `build_v03.py --ter teren_v02.csv --exposure 0.75 --shots 523467` (czyta `build_v02.py` i `build.py`, więc zostają), `montage_v03.py`.
 
 ---
