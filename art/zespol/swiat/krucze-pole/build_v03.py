@@ -1247,7 +1247,7 @@ def farm():
     solid_cyl(x, y, 3.6, soil(x, y) - 1, soil(x, y) + 1.9)
     # sodden ricks
     B.G = 'stogi'
-    for k, (x, y, r, h) in enumerate(((-37, 50, 4.4, 6.2), (-44, -88, 4.6, 6.4), (-86, 88, 4.2, 5.4), (30, 88, 4.6, 6.2), (0.5, -36.5, 3.4, 4.2))):
+    for k, (x, y, r, h) in enumerate(((-37, 50, 4.4, 6.2), (-44, -88, 4.6, 6.4), (30, 88, 4.6, 6.2), (0.5, -36.5, 3.4, 4.2))):
         with place((0, 0, soil(x, y))):
             straw_heap(x, y, r, h, k + 30)
         solid_cyl(x, y, r * 0.95, soil(x, y) - 1, soil(x, y) + h * 0.72)
@@ -1319,7 +1319,7 @@ def farm():
     cyl('zwegl', (x, y, soil(x, y) - 0.3), 1.9, 0.5, 8, 1.2)
     for i in range(3):
         limb('zwegl', (x + 1.5 * math.cos(i * 2.1), y + 1.5 * math.sin(i * 2.1), soil(x, y) + 0.3), (x - 0.6 * math.cos(i * 2.1 + 0.6), y - 0.6 * math.sin(i * 2.1 + 0.6), soil(x, y) + 0.9), 0.3, 0.25, 4)
-    x, y = bx + 15.5, by + 8.5
+    x, y = bx + 17.6, by + 9.6
     with place((x, y, soil(x, y)), rz=math.atan2(by - y, bx - x) + math.pi / 2):
         for i in (-1, 1):
             limb('belka', (4.8 * i, -3, -0.5), (4.5 * i, -2.6, 7.4), 0.4, 0.34, 5)
@@ -1332,7 +1332,7 @@ def farm():
         blob('worek', (-1.8, 2.6, 1.0), (1.2, 0.8, 0.6), 3, 10)
         blob('worek2', (2.4, 0.6, 1.0), (1.3, 1.1, 1.2), 5, 11)
         blob('worek', (3.4, -1.0, 0.8), (1.1, 1.0, 1.0), 8, 11)
-    solid_cyl(x, y, 4.8, soil(x, y) - 1, soil(x, y) + 5)
+    solid_cyl(x, y, 4.6, soil(x, y) - 1, soil(x, y) + 5)
     KEEP.append((x, y, 7))
     # field stones
     B.G = 'kamienie'
@@ -1349,7 +1349,6 @@ def farm():
 # ---------------------------------------------------------------- the plants: burnt grain, low; the ring's swirl
 def tuft(x, y, h, rr, a0=None):
     """Burnt stubble: four blades leaning with the wind, a straw one here and there."""
-    z = soil(x, y)
     a0 = rr.uniform(0, 3.1) if a0 is None else a0
     wind = 0.5 + 0.9 * V.noise(x, y, 30, 12)
     lx, ly = 0.55 * math.cos(wind), 0.55 * math.sin(wind)
@@ -1358,6 +1357,7 @@ def tuft(x, y, h, rr, a0=None):
         c, s = math.cos(a), math.sin(a)
         w = rr.uniform(0.24, 0.42)
         ox, oy, hh = x + rr.uniform(-0.75, 0.75), y + rr.uniform(-0.75, 0.75), h * rr.uniform(0.7, 1.15)
+        z = soil(ox, oy)
         t = Vector((ox + lx * hh + rr.uniform(-0.3, 0.3), oy + ly * hh + rr.uniform(-0.3, 0.3), z + hh))
         tri(('zwegl', 'zwegl2', 'zwegl3', 'zwegl', 'zwegl2', 'niedopal')[rr.randrange(6)], (ox - c * w, oy - s * w, z - 0.2), (ox + c * w, oy + s * w, z - 0.2), t)
 
@@ -1380,7 +1380,7 @@ def plants():
                         run.append((x, y))
                     if rr.random() < 0.95 * smooth(0.10, 0.34, V.noise(x, y, 14, 70)):
                         B.G = 'pole_%d' % k
-                        tuft(x + rr.uniform(-0.4, 0.4), y + rr.uniform(-0.4, 0.4), rr.uniform(1.1, 1.75), rr)
+                        tuft(x + rr.uniform(-0.4, 0.4), y + rr.uniform(-0.4, 0.4), rr.uniform(1.05, 1.65), rr)
                 if (not ok or j == 33) and run:
                     if len(run) > 1:
                         B.G = 'pole_bruzdy'
@@ -1418,7 +1418,7 @@ def plants():
         z = soil(x, y)
         for q in range(3):
             aa = rr.uniform(0, 3.1)
-            tri(('sucha', 'sucha3', 'sloma3')[q], (x - 0.35 * math.cos(aa), y - 0.35 * math.sin(aa), z - 0.2), (x + 0.35 * math.cos(aa), y + 0.35 * math.sin(aa), z - 0.2), (x + rr.uniform(-0.9, 0.9), y + rr.uniform(-0.9, 0.9), z + rr.uniform(1.2, 2.4)))
+            tri(('sucha', 'sucha3', 'sloma3')[q], (x - 0.35 * math.cos(aa), y - 0.35 * math.sin(aa), z - 0.2), (x + 0.35 * math.cos(aa), y + 0.35 * math.sin(aa), z - 0.2), (x + rr.uniform(-0.9, 0.9), y + rr.uniform(-0.9, 0.9), z + rr.uniform(1.0, 1.8)))
 
 
 def ridge(m, P, w, h, rr):
@@ -1461,6 +1461,13 @@ def main():
         objs.append(o)
         print('  %-24s %6d' % (o.name, B.tris([o])))
     B.BM.clear()
+    bpy.context.view_layer.update()
+    # what grows hides no monster (the owner, 2026-12-25)
+    tall, *where = max(((o.matrix_world @ v.co).z - soil(*(o.matrix_world @ v.co).xy), o.name, *(o.matrix_world @ v.co).xy) for o in objs if o.name.startswith(('krucze_pole_', 'krucze_trawy'))
+               for v in o.data.vertices if rim_at(*(o.matrix_world @ v.co).xy) < 0.95
+               and not behind_wall(*(o.matrix_world @ v.co).xy))      # (a blade may lean out over a wall's edge)
+    print('TALLEST PLANT', round(tall, 2), where)
+    assert tall < 2.4, 'plants over a monster'       # (at most 1.9 from the foot; a slope falls away under a leaning tip)
     grain = [o for o in objs if o.name.startswith(('krucze_pole_', 'krucze_trawy'))]
     print('TRIS', B.tris(objs), 'grain', B.tris(grain), 'largest', max(B.tris([o]) for o in objs))
     ref = B.marker(model)

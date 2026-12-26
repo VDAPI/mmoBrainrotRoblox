@@ -59,7 +59,9 @@ PREPARED.rabbit_glade = {}
 -- (end polana-krolikow)
 
 -- krucze-pole (its plants are a file and a placement of their own)
-PREPARED.crow_field = { bad = { 0, -60 } }
+-- (2026-12-26, v03: `flat` ends before its terraces' walls, which hold up its own shaped ground, Data/Lands/CrowGround; their heights:
+-- tests/world_crow_field.spec)
+PREPARED.crow_field = { flat = 33, bad = { 0, -60 } }
 PREPARED.crow_field_grain = {}
 -- (end krucze-pole)
 

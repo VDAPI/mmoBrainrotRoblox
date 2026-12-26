@@ -734,6 +734,10 @@ Z 105, grup jest 9: wrony na głównym placu, trzy stałe miejsca (dziki, bandyc
 północnej ścieżki. Stada omijają tylko lite rzeczy (`keep`). Suche drzewo i głaz ze szkicu stały na leśnej ścieżce: w
 eksporcie drzewo jest 11 studów na wschód, głaz 10 na zachód. Bez ozdobnych wron. Do sprawdzenia w Studio: trawa na skrajach
 pól i widoczność zboża z obu stron (włącza ją `tools/studio/sort_imports.luau`).
+**Od v03 (2026-12-26):** spalone gospodarstwo na tarasach zamiast płaskiego pola: wąwóz drogi, plac z klepiskiem, czarny dąb na skale, stodoła,
+wiatrak wieżowy, krąg Elity pod ogromnym strachem na wróble. Teren pod nim pochodzi z modelu (`Data/Lands/CrowGround`, pisze go
+`art/zespol/swiat/krucze-pole/teren_do_gry.py`). Elita stoi w kręgu (58, −50), dziki na końcach tarasów, zbóje za skałą. Trójkąty 33 299
+(44 835 przedtem). Opis: `WPISY.md` modelu.
 <!-- (end krucze-pole v02) -->
 
 ## Strony ścianek: sprawdzić każdy GLB świata przed wydaniem

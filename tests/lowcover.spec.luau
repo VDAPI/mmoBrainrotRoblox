@@ -291,15 +291,21 @@ describe("what grows in low cover", function()
 		expect(FarmBuild.pressed("meadows", strip)).toBe(false)
 	end)
 
-	it("leaves the tall grain out of the Crows' Field's model, by names it has", function()
-		local found = 0
+	-- (2026-12-26: v03 of the Crows' Field has no tall grain at all; its build_v03.py stops at a plant over 2.4 studs)
+	it("has no tall grain in the Crows' Field's model; what a model leaves out are names it has", function()
+		local seen = 0
 		for _, entry in WorldModels.active(true) do
 			for _, name in entry.placement.leave or {} do
-				found += 1
 				expect(`{name} {entry.geo.colors[name] ~= nil}`).toBe(`{name} true`)
 			end
+			if entry.placement.id == "crow_field_grain" then
+				seen += 1
+				for _, tall in { "klos", "oset", "zboze", "zboze2", "zdzblo", "zwiedle" } do
+					expect({ tall, entry.geo.colors["lany_" .. tall] }).toEqual({ tall, nil })
+				end
+			end
 		end
-		expect(found >= 6).toBe(true)
+		expect(seen).toBe(1)
 	end)
 
 	it("lowers the client's small decorations over the limit and no others", function()

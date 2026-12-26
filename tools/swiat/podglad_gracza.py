@@ -82,7 +82,7 @@ PASSAGES = {'cave_cliff': (9.0, 0.0, 34.0, 19.0)}
 # foot, the middle looked at, two places inside, in the art's studs; `size`: the part shown from above
 VIEWS = {# (from the road, down the sunken lane; inside: the yard, looking on to the oak and the scarecrow; the Elite's ring, `look3`, the camera
          # tilted up by `rise3` to its scarecrow)
-         'crow_field': {'door': (-101.0, -2.0), 'look': (30.0, -6.0), 'spots': [(-28.0, 3.0), (58.0, -50.0)], 'look3': (95.0, -64.0), 'rise3': 29.0, 'size': 300.0},
+         'crow_field': {'door': (-101.0, -2.0), 'look': (30.0, -6.0), 'spots': [(-28.0, 3.0), (58.0, -50.0)], 'look3': (95.0, -64.0), 'rise3': 25.0, 'size': 300.0},
          # (from the lake, up the beaten track to the antler arch; inside: before the fire, and coming down from the road's side)
          'trapper_camp': {'door': (-13.0, 38.0), 'look': (-10.0, -24.0), 'spots': [(3.0, -3.4), (12.0, -49.0)], 'size': 100.0},
          # (from the crossroads, up the street through the gate; inside: the green, and coming from the bridge)

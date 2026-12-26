@@ -5,9 +5,9 @@
 
 return {
 	model = "world_crow_field_grain_01",
-	box = { min = { -101.94, -112.11, -2.39 }, max = { 135.78, 106.27, 11.55 } },
-	tris = 4939,
-	meshMax = 1208,
+	box = { min = { -97.67, -114.67, -2.69 }, max = { 136.25, 107.91, 9.99 } },
+	tris = 4951,
+	meshMax = 1207,
 	colors = {
 		["lany_gleba"] = "#5A4D40",
 		["lany_gleba3"] = "#665645",
@@ -20,7 +20,17 @@ return {
 		["lany_zwegl3"] = "#6B573E",
 	},
 	transparent = {},
-	shadowless = { "lany_gleba", "lany_gleba3", "lany_niedopal", "lany_sloma3", "lany_sucha", "lany_sucha3", "lany_zwegl", "lany_zwegl2", "lany_zwegl3" },
+	shadowless = {
+		"lany_gleba",
+		"lany_gleba3",
+		"lany_niedopal",
+		"lany_sloma3",
+		"lany_sucha",
+		"lany_sucha3",
+		"lany_zwegl",
+		"lany_zwegl2",
+		"lany_zwegl3",
+	},
 	collide = {} :: { any },
 	lights = {},
 	spin = nil,

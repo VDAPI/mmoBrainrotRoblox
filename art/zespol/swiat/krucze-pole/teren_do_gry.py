@@ -32,12 +32,34 @@ return table.freeze({
 })
 """ % (t['x'], t['z'], t['step'], t['nx'], '\n'.join('\t\t' + ', '.join(num(v) for v in r) + ',' for r in rows))
 open(os.path.join(SRC, 'Lands', 'CrowGround.luau'), 'w').write(text)
-# circles that lie in a larger one say nothing
-keep = sorted(json.load(open(os.path.join(HERE, 'v03_kolizja.json')))['keep'], key=lambda c: -c[2])
-out = []
-for x, y, r in keep:
-    if all(math.hypot(x - a, y - b) + r > c + 1.5 for a, b, c in out):
-        out.append((x, y, r))
+# every corner of every solid lies 6 studs or more inside a circle (tests/worldmodels.spec); the fewest circles that do it, greedily
+art = json.load(open(os.path.join(HERE, 'v03_kolizja.json')))
+MARGIN = 6.4
+pts, mids = [], []
+for kind, *c in art['solids']:
+    if kind == 'cyl':
+        (x, y), r = c[0], c[1]
+        own = [(x + r * math.cos(k * math.pi / 4), y + r * math.sin(k * math.pi / 4)) for k in range(8)]
+    else:
+        (ax, ay), (bx, by), half = c[0], c[1], c[2]
+        L = math.hypot(bx - ax, by - ay)
+        ux, uy = (bx - ax) / L, (by - ay) / L
+        x, y = (ax + bx) / 2, (ay + by) / 2
+        own = [(x + s * (L / 2 + 0.2) * ux - t * half * uy, y + s * (L / 2 + 0.2) * uy + t * half * ux) for s in (-1, 0, 1) for t in (-1, 1)]
+    pts += own
+    mids.append((x, y, max(math.dist((x, y), q) for q in own)))
+out = [(46, 24, 38), (80, 82, 9)]  # the crag with the roots; the generator's abandoned cart (Logic/LandCrows)
+left = {q for q in pts if math.dist(q, out[0][:2]) > out[0][2] - MARGIN}
+while left:
+    best = None
+    for x, y, r in mids:
+        for R in {math.ceil(r + MARGIN), 12, 16, 20, 24}:
+            n = sum(1 for q in left if math.dist(q, (x, y)) <= R - MARGIN)
+            if n and (best is None or n / (R * R + 40) > best[0]):
+                best = (n / (R * R + 40), (round(x, 1), round(y, 1), R))
+    c = best[1]
+    out.append(c)
+    left = {q for q in left if math.dist(q, c[:2]) > c[2] - MARGIN + 0.1}
 path = os.path.join(SRC, 'WorldModels', 'init.luau')
 s = open(path).read()
 at = s.index('id = "crow_field",')
