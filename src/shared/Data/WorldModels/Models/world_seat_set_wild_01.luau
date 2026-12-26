@@ -6,7 +6,7 @@
 return {
 	model = "world_seat_set_wild_01",
 	box = { min = { -70.73, -45.32, -1.29 }, max = { 69.9, 42.38, 15.96 } },
-	tris = 29805,
+	tris = 29767,
 	meshMax = 802,
 	colors = {
 		["dzikie_bazalt_bazalt"] = "#4B4A52",
@@ -429,10 +429,10 @@ return {
 			mesh = "dzikie_wilk_",
 			origin = { -39, -39, 0 },
 			yaw = 0,
-			size = { min = { -3.56, -2.49, -0.82 }, max = { 3.73, 2.44, 9.8 } },
+			size = { min = { -3.56, -2.49, -0.82 }, max = { 3.73, 2.44, 8.07 } },
 			collide = {
 				{ kind = "box", x = { -2.3, 2.3 }, y = { -1.7, 1.7 }, z = { 0, 2.35 } },
-				{ kind = "cyl", c = { 0.2, 0.1 }, r = 1.6, z = { 2.35, 9 } },
+				{ kind = "cyl", c = { 0.2, 0.1 }, r = 1.6, z = { 2.35, 8 } },
 			} :: { any },
 			lights = {},
 		},

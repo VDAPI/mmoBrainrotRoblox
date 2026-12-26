@@ -4576,7 +4576,7 @@ WOLF_MATS = {'drewno_j': 'WoodPlanks', 'siersc': 'Fabric', 'siersc2': 'Fabric', 
 
 def wolf_collision(objs, spec):
     """The rocks as they stand (solid_boxes: the dens open under their slabs, their dark backs solid), the walk up the
-    ramp and out on the Howling Rock (wilcze-legowisko/build_v02.py RAMP, LR, LT), the spruces' trunks, the fallen one."""
+    ramp and out on the Howling Rock (wilcze-legowisko/build_v03.py RAMP, LR, LT), the spruces' trunks, the fallen one."""
     grass = ray_trees(objs, ['legowisko_murawa'])
     up = [(50.0, -7.0, top_at(grass, 50.0, -7.0) + 0.1), (48.5, 9.0, 8.7), (38.5, 20.0, 14.5), (23.0, 23.0, 20.1),
           (8.0, 21.5, 24.7), (4.0, 22.0, 24.9)]
@@ -4592,11 +4592,17 @@ def wolf_collision(objs, spec):
     # v02: the clefts between the higher fins behind the ramp
     out += [box((20.0, 32.0), (30.0, 36.0), (0.0, 18.0)), box((13.0, 20.0), (30.0, 35.0), (0.0, 18.0)),
             box((21.0, 25.0), (28.5, 31.0), (0.0, 16.0))]
+    # v03: the pits round the split and the snapped fangs
+    out += [box((9.5, 15.0), (26.6, 30.5), (0.0, 23.2)), box((23.0, 28.0), (44.0, 49.0), (0.0, 14.0)), box((21.0, 25.0), (27.4, 28.6), (0.0, 19.0))]
     for (x, y, h) in ((-55.5, -9.0, 9.0), (56.5, -16.0, 7.0), (-38.0, -38.5, 7.5), (29.0, -44.0, 8.0), (60.5, -3.0, 8.0),
                       (-60.5, 12.0, 8.0), (-22.5, -53.5, 8.0), (23.0, -52.5, 8.0)):
         z = top_at(grass, x, y) or 0.0
         out.append(cyl((x, y), 1.2, (round(z - 1.0, 1), round(z + h, 1))))
-    out.append(cyl((-6.0, -8.7), 3.4, (-0.5, 1.55)))  # the leader's lookout
+    # the leader's rock (LOOK): two steps, the slab, the leaning stone and the skull's boulder behind it
+    lx, ly = 5.9, 10.8
+    out += [box((lx - 4.5, lx - 0.4), (ly - 5.4, ly - 3.2), (-0.5, 1.2)), box((lx - 2.7, lx + 1.5), (ly - 4.2, ly - 1.6), (-0.5, 1.98)),
+            box((lx - 3.7, lx + 2.7), (ly - 1.9, ly + 2.4), (-0.5, 2.76)), box((lx + 2.7, lx + 4.8), (ly - 1.7, ly + 2.0), (-0.5, 2.35)),
+            cyl((lx - 2.0, ly + 3.4), 1.8, (-0.5, 5.2)), box((lx + 1.2, lx + 5.8), (ly + 1.4, ly + 3.6), (-0.5, 9.0))]
     a, b = (31.5, -22.5), (41.5, -25.5)
     za, zb = top_at(grass, *a), top_at(grass, *b)
     out.append(seg_box(a, b, 1.0, (round(min(za, zb) - 0.5, 1), round(max(za, zb) + 1.6, 1))))
@@ -4604,8 +4610,8 @@ def wolf_collision(objs, spec):
 
 
 PREPARED['world_wolf_den_01'] = {
-    'art': 'wilcze-legowisko/v02.glb', 'source': 'swiat.wilcze-legowisko v02', 'prefix': 'legowisko',
-    'art_build': 'wilcze-legowisko/build_v02.py',
+    'art': 'wilcze-legowisko/v03.glb', 'source': 'swiat.wilcze-legowisko v03', 'prefix': 'legowisko',
+    'art_build': 'wilcze-legowisko/build_v03.py',
     'drop': ['world_wolf_den_01__ref'],
     'mats': dict(R13_MATS, **WOLF_MATS),
     'relief': {'names': ['legowisko_murawa'], 'least': -2.0},
@@ -4972,8 +4978,8 @@ def krolik_collision(objs, spec):
 
 
 PREPARED['world_rabbit_glade_01'] = {
-    'art': 'polana-krolikow/v02.glb', 'source': 'swiat.polana-krolikow v02', 'prefix': 'krolik',
-    'art_build': 'polana-krolikow/build_v02.py',
+    'art': 'polana-krolikow/v03.glb', 'source': 'swiat.polana-krolikow v03', 'prefix': 'krolik',
+    'art_build': 'polana-krolikow/build_v03.py',
     'drop': ['world_rabbit_glade_01__ref'],
     'mats': dict(R13_MATS, **KROLIK_MATS),
     'relief': {'names': ['krolik_grunt_p', 'krolik_grunt_t'], 'least': -3.0, 'skirt': 1},
@@ -7589,7 +7595,7 @@ SEAT_SETS = {
         'art': 'ozdoby-siedzib/world_seat_set_wild_01.glb', 'source': 'swiat.ozdoby-siedzib v01', 'prefix': 'dzikie',
         'pieces': {
             'slup': {'collide': [cyl((0.1, 0), 1.5, (0, 10.5))]},
-            'wilk': {'collide': [box((-2.3, 2.3), (-1.7, 1.7), (0, 2.35)), cyl((0.2, 0.1), 1.6, (2.35, 9.0))]},
+            'wilk': {'collide': [box((-2.3, 2.3), (-1.7, 1.7), (0, 2.35)), cyl((0.2, 0.1), 1.6, (2.35, 8.0))]},
             'kosci': {'collide': [box((-1.5, 2.1), (-3.4, 0.6), (0, 3.2)), box((-3.4, 3.0), (-2.0, 1.9), (0, 1.2))]},
             'palisada': {'collide': [
                 box((-6.9, -1.0), (-0.8, 1.0), (0, 7.4)), box((0.5, 2.1), (-0.8, 1.0), (0, 2.6)), box((2.1, 7.4), (-0.8, 1.0), (0, 7.4)),

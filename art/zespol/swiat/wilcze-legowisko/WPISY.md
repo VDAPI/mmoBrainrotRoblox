@@ -1,3 +1,16 @@
+# swiat.wilcze-legowisko v03 (2026-12-26, po krytyce 84)
+
+`build_v03.py` → `v03.glb`, **30 224 trójkąty**, 17 obiektów, 35 siatek w grze. Obrazy: `widoki_v03.py` → `v03_1_wejscie.png` … `v03_4_z_gory.png`.
+- Wodospad spada do własnej misy u stóp skały, stamtąd strumień z kamieniami na brzegach i małym progiem płynie do sadzawki (`STREAM`).
+- Rampa ma jedną skórę z darni z wymalowaną wydeptaną ścieżką, od ziemi po Skałę Wycia (bez luźnych prostokątów).
+- Skała przewodnika stoi na skraju koła Elity (`LOOK`), 3,5 studa nad ziemią, z dwoma stopniami; pochylony głaz ze śladami pazurów i
+  czaszka wielkiego jelenia za nią. Środek koła (`ELITE`) jest płaski i pusty.
+- Skała Wycia to jeden zwężający się nawis wyrastający z turni. Dwa kły ułamane, jeden rozszczepiony, jeden mocno pochylony.
+- Ślady pazurów leżą na skale (raycast), każdy zestaw inny. Mech na dachach jam leży na skale (`drape`).
+- Kamienny wilk to element zestawu `world_seat_set_wild_01` (`ozdoby-siedzib/build_wild.py`): niższy, pysk prawie zamknięty, uszy
+  wyraźne, ogon wzdłuż cokołu; obrócony przodem do wejścia (yaw 130 → 50). Pozostałe 20 elementów zestawu bez zmian.
+- Koła (świat): największe 30,4 → 28,8, Elita 29,1 → 28,3, plac 20,8 bez zmian, boczne 26,1 i 25,0; wejście 29 → 40.
+
 # swiat.wilcze-legowisko v02 (2026-12-26, po krytyce 83)
 
 `build_v02.py` → `v02.glb`, **29 009 trójkątów**, 17 obiektów, 35 siatek w grze, czubek sosny 78,8. Obrazy: `widoki_v02.py` → `v02_1_wejscie.png` … `v02_4_z_gory.png`.
