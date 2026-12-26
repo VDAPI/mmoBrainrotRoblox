@@ -6274,31 +6274,40 @@ PREPARED['world_rotting_grove_01'] = {
 
 # prepared: gniazda-skorpionow
 def skorp_collision(objs, spec):
-    """The wind-cut fins, the low stumps and the stone arch from the art's meshes (the great burrow and the fins' leaning
-    sides open under them); the giant shed shell as two flanks and a back one walks between, its claws' palms and arms,
-    the legs' feet and the tail; the half-buried wagon, crates, the warning stone, the old ribcage."""
+    """The nest towers, the low stumps and the stone arch from the art's meshes (the great burrow and the towers' leaning
+    sides open under them); the giant shed shell as its head, back, tail, two lying claws and the legs' feet; the Elite's
+    fence of moulted plates; the half-buried wagon, crates, the warning stone, the old ribcage."""
     ns = art_namespace('gniazda-skorpionow/build.py')
     out = mesh_solids(objs, {'names': ['skorp_pletwa', 'skorp_odlamki'], 'tol': 2.0, 'reach': 9.0})
-    k = ns['HUSK_S']
     husk = (ns['HUSK'][0], ns['HUSK'][1], ns['HUSK_RZ'])
 
     def part(x, y, z):
-        return frame_box(husk, (x[0] * k, x[1] * k), (y[0] * k, y[1] * k), (z[0], z[1]))
+        return frame_box(husk, x, y, z)
+
+    def turned(x, y, hx, hy, z, deg):
+        px, py = frame_pt(husk, x, y)
+        return rotated_box(round(px, 2), round(py, 2), hx, hy, z, round((deg + math.degrees(husk[2])) % 180.0, 1))
 
     def post(x, y, r, z):
-        px, py = frame_pt(husk, x * k, y * k)
-        return cyl((round(px, 2), round(py, 2)), round(r * k, 2), z)
+        px, py = frame_pt(husk, x, y)
+        return cyl((round(px, 2), round(py, 2)), r, z)
+    out += [part((-7.6, 7.6), (-17.6, -13.0), (-1.0, 10.8)), part((-10.2, 10.2), (-13.0, 1.0), (-1.0, 14.4)),
+            part((-11.6, 11.6), (1.0, 13.0), (-1.0, 14.6)), part((-8.6, 8.6), (13.0, 20.5), (-1.0, 12.0)),
+            part((-4.6, 4.6), (20.5, 27.0), (-1.0, 14.0)), post(0.5, 29.2, 4.4, (5.0, 36.0)),
+            part((-3.9, 3.9), (2.0, 26.0), (36.0, 46.0)), part((-3.6, 3.6), (-22.0, -17.6), (-1.0, 7.0))]
     for s in (-1, 1):
-        def side(a, b):
-            return (a, b) if s > 0 else (-b, -a)
-        out += [part(side(6.6, 9.4), (-20.5, -7.0), (-1.0, 8.5)), part(side(8.8, 11.6), (-7.0, 14.5), (-1.0, 9.0)),
-                part(side(5.0, 9.4), (-7.0, 14.5), (9.0, 12.4)),
-                post(s * 13.6, -38.0, 4.6, (-1.5, 17.0)), part(side(12.4, 16.9), (-34.0, -20.0), (4.4, 11.5))]
-        for i, (yk, yt, reach) in enumerate(((-18.0, -21.0, 15.5), (-8.0, -7.0, 18.5), (3.0, 7.0, 18.5), (13.0, 20.0, 16.0))):
-            if (i, s) not in ((1, -1), (3, 1)):
-                out.append(post(s * (reach + 6.8), (yk + 3 * yt) / 4 + 0.2, 0.8, (-1.0, 6.0)))
-    out += [part((-5.4, 5.4), (-7.0, 16.5), (12.2, 14.0)), part((-8.0, 8.0), (14.5, 18.5), (-1.0, 12.4)),
-            part((-4.6, 4.6), (18.5, 27.0), (4.0, 14.0)), post(1.0, 30.6, 4.6, (9.0, 42.0))]
+        out += [turned(s * 13.2, -10.8, 6.2, 2.6, (3.0, 11.0), s * 14.0), turned(s * 20.8, -12.0, 2.7, 4.0, (-1.0, 9.6), s * 14.0),
+                turned(s * 22.0, -20.8, 4.6, 5.2, (-1.0, 8.8), -s * 6.0), turned(s * 19.0, -28.6, 3.0, 3.6, (-1.0, 8.0), s * 14.0),
+                turned(s * 15.6, -33.4, 1.7, 3.0, (-1.0, 3.2), -s * 58.0), turned(s * 10.4, -35.2, 2.6, 1.1, (-1.0, 2.8), 0.0)]
+        for i, (x, y) in enumerate(((26.2, -3.6), (28.0, 6.2), (26.2, 14.6), (20.8, 22.2))):
+            if (i, s) != (2, -1):
+                out.append(post(s * x, y, 1.2, (-1.0, 9.0)))
+    ex, ey = ns['ELITE']
+    for a, size, _ in ns['ARENA']:
+        q = math.radians(a)
+        out.append(rotated_box(round(ex + 19.0 * math.cos(q), 2), round(ey + 19.0 * math.sin(q), 2), round(0.9 * size, 2), round(2.4 * size, 2),
+                               (-1.0, round(4.6 * size, 2)), round(a % 180.0, 1)))
+    out.append(frame_box((45.2, -11.5, -0.45), (-2.2, 2.2), (-4.0, 5.0), (-1.0, 2.0)))
     wagon = (25.0, -35.0, 2.35)
     for x, lift in (((-6.5, -0.2), 0.8), ((-0.2, 6.2), -0.7)):
         out.append(frame_box(wagon, x, (-2.8, 2.8), (-2.0, 0.4 + lift)))
@@ -6306,30 +6315,30 @@ def skorp_collision(objs, spec):
             out.append(frame_box(wagon, x, y, (-2.0, 3.0 + lift)))
     out.append(frame_box(wagon, (-6.6, -6.2), (-2.9, 2.9), (0.0, 4.2)))
     out += [rotated_box(21.5, -47.5, 1.1, 1.1, (-0.5, 1.9), 23), rotated_box(35.0, -35.0, 1.2, 1.2, (-0.5, 1.8), 57),
-            frame_box((-14.5, -60.0, 0.28), (-3.0, 3.0), (-1.3, 1.3), (-1.0, 11.5)),
-            frame_box((-28.0, -23.0, 0.7), (-5.2, 5.2), (-2.6, 2.6), (-0.5, 4.0))]
+            frame_box((-16.5, -60.5, 0.32), (-3.5, 3.5), (-1.4, 1.4), (-1.0, 11.0)),
+            frame_box((-33.0, -24.0, 0.9), (-5.2, 5.2), (-2.6, 2.6), (-0.5, 4.0))]
     return out
 
 
 PREPARED['world_scorpion_nests_01'] = {
-    # Spalone Pustkowia, Gniazda Skorpionów (ashen_dunes, 55-63): a flat sandy bowl in a ring of wind-cut sandstone and
-    # basalt fins (37-63) riddled with burrows, a giant's dry shed shell half in the ash (one walks between its raised
-    # claws and into the hollow back), glowing egg clusters, a half-buried wagon by the way in. The origin is the bowl's
-    # middle at the sand, the way in from the front. Old clean bones and empty shell only.
-    'art': 'gniazda-skorpionow/v01.glb', 'source': 'swiat.gniazda-skorpionow v01', 'prefix': 'skorp',
+    # Spalone Pustkowia, Gniazda Skorpionów (ashen_dunes, 55-63): a bowl of soft sand in a ring of layered, wind-worn clay
+    # towers (17-57) with clustered burrows, a giant's dry shed shell crouched over the plaza (one walks between its open
+    # claws up to the face), egg clutches, the Elite's circle fenced with moulted plates, a half-buried wagon by the way
+    # in. The origin is the bowl's middle at the sand, the way in from the front. Old clean bones and empty shell only.
+    'art': 'gniazda-skorpionow/v02.glb', 'source': 'swiat.gniazda-skorpionow v02', 'prefix': 'skorp',
     'drop': ['world_scorpion_nests_01__ref'],
     'mats': dict(PREPARED_MATS, jajo='Glass', jajo2='Glass', jajo_rdzen='Neon', ogien='Neon', zar='Neon', nici='Fabric',
-                 glaz='Slate', glaz2='Slate', glif='Slate', turkus='SmoothPlastic', piasek3='Sand', slad='Sand',
-                 popiol='Sand', popiol3='Sand', piask='Sandstone', piask2='Sandstone', piask3='Sandstone',
-                 piask4='Sandstone', warga='Sandstone', warga2='Basalt', pancerz3='SmoothPlastic', staw='SmoothPlastic',
+                 skorupa='Limestone', skorupa2='Limestone', skor='SmoothPlastic', skor2='SmoothPlastic',
+                 glaz='Slate', glaz2='Slate', glaz3='Slate', piasek3='Sand', slad='Sand',
+                 popiol='Sand', popiol2='Sand', piask='Sandstone', piask2='Sandstone', piask3='Sandstone',
+                 piask4='Sandstone', pancerz3='SmoothPlastic', staw='SmoothPlastic',
                  wnetrze='SmoothPlastic', zadlo='SmoothPlastic'),
     'transparent': {'skorp_jajo': 0.5, 'skorp_jajo2': 0.5},
     'shadowless': ['skorp_jajo', 'skorp_jajo2', 'skorp_jajo_rdzen', 'skorp_zar', 'skorp_ogien', 'skorp_slad', 'skorp_nici'],
     'lights': [light(p, 18, 0.8, '#FF9440', lamp=False) for p in [
-        (25.0, 19.0, 8.0), (33.0, -5.0, 7.0), (-38.0, -8.0, 8.0), (-20.0, -28.0, 6.0), (9.0, 38.0, 8.0), (41.0, -29.0, 7.0),
-        (-38.0, 35.0, 8.0)]] + [light((-7.0, 29.0, 7.0), 22, 1.2, '#FF9440', lamp=False),
-                                light((15.6, -52.0, 2.6), 16, 1.2, '#FFA857', lamp=False)] + [
-        light(p, 10, 0.8, '#FF6B29', lamp=False) for p in [(-49.0, -13.0, 1.6), (-33.5, 41.0, 1.6), (53.0, 32.0, 1.6)]],
+        (-16.0, 6.5, 6.0), (31.8, 22.8, 6.0), (-39.9, -13.3, 6.0), (-23.3, -47.5, 6.0), (39.9, -26.6, 6.0), (-34.2, 36.1, 6.0)]] + [
+        light((-5.6, 14.4, 8.5), 16, 0.7, '#FF7A33', lamp=False), light((15.6, -52.0, 2.6), 16, 1.2, '#FFA857', lamp=False)] + [
+        light(p, 10, 0.8, '#FF6B29', lamp=False) for p in [(-45.0, -14.1, 1.6), (-37.8, 39.0, 1.6), (45.2, 28.6, 1.6), (46.6, -35.8, 1.6)]],
     'collide_fn': skorp_collision,
 }
 # (end gniazda-skorpionow)
