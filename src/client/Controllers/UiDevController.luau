@@ -14,17 +14,22 @@
 --                            the same mannequin, viewport and VfxController.Preview as its "Preview" button) of any
 --                            active skill of any class, played at once in a panel of its own (540x340, `small` = the
 --                            window's 360x150); the same id again replays it, `close` takes it away
+--   map <x>,<z> [1-4]        2026-12-26 (UiCall only, as `touch`): the world map with that point (studs of the world) in its middle at a zoom step
+--                            (far to near, NavTarget.MapFocus), opened when it is closed
+--   touch on|off             the interface's touch layout on this client (UI/Device), for a phone's look in Studio
 -- Nothing here reaches players or the wiki: the texts of the preview are the tooltip's own.
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Device = require(script.Parent.Parent.UI.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
+local NavTarget = require(script.Parent.Parent.UI.NavTarget)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local Rng = require(ReplicatedStorage.Shared.Logic.Rng)
@@ -311,6 +316,17 @@ local function run(op: string, id: string?, option: string?): { [string]: any }
 		return showTooltip(target, if option ~= "" then option else nil)
 	elseif op == "state" then
 		return stateOf()
+	elseif op == "map" then
+		local x, z = string.match(target or "", "^(%-?%d+),(%-?%d+)$")
+		if not x or not z then
+			return { ok = false, error = "map <x>,<z> [1-4]" }
+		end
+		NavTarget.MapFocus:set({ map = "city", x = tonumber(x), z = tonumber(z), zoom = tonumber(option) or 2 })
+		WindowManager.Open("map")
+		return stateOf()
+	elseif op == "touch" then
+		Device.Touch:set(target == "on")
+		return { ok = true, touch = target == "on" }
 	elseif op == "skill" then
 		if not target then
 			return { ok = false, error = "no skill" }
