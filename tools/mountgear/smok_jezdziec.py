@@ -21,9 +21,9 @@ from smok_baza import CX, K, P, lay_grain, leather  # noqa: E402
 from smok_burza import StormDrake, lay_metal, metal, noise  # noqa: E402
 from smok_obsydian import FLAP, dist_line, tag  # noqa: E402
 
-OX, OX_RUB = "#561714", "#8C4A34"
+OX, OX_RUB = "#5A1815", "#904C37"
 BROWN, BROWN_D, BROWN_L, RUB = "#33201A", "#22150F", "#4A2F22", "#8F6748"
-BRONZE, BRONZE_E, BRONZE_D = "#B8863C", "#F3D08A", "#4A3014"
+BRONZE, BRONZE_E, BRONZE_D = "#8E682F", "#BFA069", "#3A2610"
 WOOL, WOOL_D, THREAD = "#B39D76", "#4B3527", "#C9A878"
 K.SLOT_PROPS["hide"] = (0.74, 0.0, 0.0, 0.0)
 for _s, _p in (("wool", (0.96, 0.0, 0.0, 0.0)), ("wood", (0.70, 0.0, 0.0, 0.0))):
@@ -33,27 +33,28 @@ for _s, _p in (("wool", (0.96, 0.0, 0.0, 0.0)), ("wood", (0.70, 0.0, 0.0, 0.0)))
 
 
 # ---------------------------------------------------------------------------------------------------------- painters
-def bronze_at(cv, k, q, seed=1):
-    """Old bronze where k = 1; q = -1..1 across the band (its crown at 0)."""
+def bronze_at(cv, k, q, seed=1, shine=1.0):
+    """Old bronze where k = 1; q = -1..1 across the band (its crown at 0). `shine`: 1 = polished, 0 = dull, browned."""
     n = noise(cv, 0.07, seed + 3)
     c = L.mix(np.broadcast_to(P.hexf(BRONZE), cv.img.shape), BRONZE_D, np.clip(np.abs(q) ** 2.5 * 0.7 + 0.22 * n, 0, 1))
-    c = L.mix(c, BRONZE_E, np.exp(-((q + 0.15) / 0.36) ** 2) * np.clip(0.50 + 0.6 * n, 0, 1))
+    c = L.mix(c, BRONZE_E, np.exp(-((q + 0.15) / 0.36) ** 2) * np.clip(0.50 + 0.6 * n, 0, 1) * (0.25 + 0.75 * shine))
+    c = c * (0.80 + 0.20 * shine)
     cv.img = cv.img * (1 - k[..., None]) + c * k[..., None]
     cv.hgt = cv.hgt * (1 - k) + k * (0.8 + 0.8 * np.sqrt(np.clip(1 - q * q, 0, 1)))
-    tag(cv, "gold", k)
+    tag(cv, "gold", k * (0.35 + 0.65 * shine))
 
 
-def rivets(cv, d, along, at, step=0.17, r=0.027):
+def rivets(cv, d, along, at, step=0.17, r=0.027, shine=1.0):
     """Domed heads along a band: `d` = distance from its edge, `at` = where their middle lies."""
     x = (np.modf(along / step + 100)[0] - 0.5) * step
     q = np.hypot(x, d - at)
     cv.mul(1 - 0.75 * np.exp(-((q - r * 1.35) / (r * 0.35)) ** 2))
     k = smooth(r * 1.1, r * 0.85, q)
     lit = np.exp(-(np.hypot(x + r * 0.25, d - at - r * 0.25) / (r * 0.6)) ** 2)
-    c = L.mix(np.broadcast_to(P.hexf("#C99A50"), cv.img.shape), "#FFF0C4", lit * 0.9)
+    c = L.mix(np.broadcast_to(P.hexf("#A67E40"), cv.img.shape), "#F2DCA8", lit * (0.35 + 0.55 * shine)) * (0.78 + 0.22 * shine)
     cv.img = cv.img * (1 - k[..., None]) + c * k[..., None]
     cv.hgt = cv.hgt + 1.4 * k * np.sqrt(np.clip(1 - (q / r) ** 2, 0, 1))
-    tag(cv, "gold", k)
+    tag(cv, "gold", k * (0.35 + 0.65 * shine))
 
 
 def lay_worn(seed=1, amount=1.0, col=OX_RUB):
@@ -79,11 +80,12 @@ def lay_worn(seed=1, amount=1.0, col=OX_RUB):
     return f
 
 
-def lay_lame(seed=1, rim=0.105, inset=0.07, sides=True, top=False, dark=0.62, step=0.18):
+def lay_lame(seed=1, rim=0.070, inset=0.07, sides=True, top=False, dark=0.56, step=0.18, shine=1.0, glow=0.20):
     """A lame: bronze bound round its free edges with rivets through it, a double row of saddler's stitches inside, the belly rubbed pale,
-    darkness where the lame before it lies over it."""
+    darkness where the lame before it lies over it. `glow`: how much lighter the middle of the plate is, so that the red holds at night."""
     def f(cv):
         v = np.clip((cv.sv - inset) / max(0.1, cv.H - inset), 0, 1)
+        cv.mul(1 + glow * np.exp(-((v - 0.36) / 0.24) ** 2) * (1 - 0.6 * np.abs(cv.U * 2 - 1) ** 3))
         n = noise(cv, 0.10, seed + 5)
         cv.mul(1.06 - dark * 0.9 * 1.15 * smooth(0.50, 0.92, v) + 0.10 * np.exp(-((v - 0.36) / 0.15) ** 2))
         cv.img = L.mix(cv.img, OX_RUB, np.exp(-((v - 0.34) / 0.13) ** 2) * np.clip(0.18 + 0.5 * n, 0, 0.45))
@@ -98,13 +100,13 @@ def lay_lame(seed=1, rim=0.105, inset=0.07, sides=True, top=False, dark=0.62, st
         for o in (0.045, 0.085):
             g = np.exp(-((d - rim - o) / 0.009) ** 2)
             on = np.modf(along / 0.058 + 100)[0]
-            cv.mul(1 - 0.45 * g)
-            cv.img = L.mix(cv.img, THREAD, g * ((on > 0.2) & (on < 0.8)) * 0.85)
+            cv.mul(1 - 0.35 * g)
+            cv.img = L.mix(cv.img, THREAD, g * ((on > 0.2) & (on < 0.8)) * 0.55)
             cv.hgt = cv.hgt - 0.4 * g + 0.8 * g * ((on > 0.2) & (on < 0.8))
         cv.mul(1 - 0.80 * np.exp(-((d - rim - 0.008) / 0.014) ** 2))
-        bronze_at(cv, smooth(rim, rim * 0.92, d), np.clip(d / rim, 0, 1) * 2 - 1, seed)
+        bronze_at(cv, smooth(rim, rim * 0.92, d), np.clip(d / rim, 0, 1) * 2 - 1, seed, shine)
         cv.mul(1 - 0.5 * smooth(0.0, -0.02, d))
-        rivets(cv, d, along, rim * 0.5, step, 0.030)
+        rivets(cv, d, along, rim * 0.5, step, min(0.030, rim * 0.36), shine)
     return f
 
 
@@ -243,7 +245,7 @@ def lay_head():
         e = np.abs(np.modf(cv.U * 2)[0] - 0.5) * 2  # 0 on the ridge .. 1 on the edge
         n = noise(cv, 0.04, 7)
         cv.mul(0.80 + 0.12 * n)
-        cv.img = L.mix(cv.img, "#E9EEF2", smooth(0.62, 0.80, e) * 0.85)
+        cv.img = L.mix(cv.img, "#E4E9EE", smooth(0.62, 0.80, e) * 0.85)
         cv.img = L.mix(cv.img, "#FFFFFF", np.exp(-(e / 0.12) ** 2) * 0.55)
         cv.mul(1 - 0.35 * np.exp(-((e - 0.42) / 0.14) ** 2))
     return f
@@ -267,12 +269,12 @@ def styles():
         st["flap%d" % sd] = ox(3, "#431412", [lay_stamp(sd), L.lay_stitches((0.115, 0.15), seed=4, col=THREAD), lay_edge()], 0.7)
     st["fender"] = ox(16, "#431412", [L.lay_stitches((0.10,), col=THREAD, seed=9), lay_edge()], 0.6)
     for k in range(7):
-        st["lame%d" % k] = ox(20 + k, layers=[lay_lame(20 + k, sides=k < 7)])
+        st["lame%d" % k] = ox(20 + k, layers=[lay_lame(20 + k, shine=1.0 - k % 2)])
     for k in range(2):
-        st["breast%d" % k] = ox(40 + k, layers=[lay_lame(40 + k, inset=0.055, rim=0.085, dark=0.5)])
-        st["should%d" % k] = ox(44 + k, layers=[lay_lame(44 + k, inset=0.055, rim=0.085, dark=0.5)])
-    st["crin"] = ox(48, layers=[lay_lame(48, inset=0.055, rim=0.075, dark=0.5, step=0.15)])
-    st["front"] = ox(50, layers=[lay_lame(50, inset=0.055, rim=0.060, top=True, dark=0.1, step=0.15), lay_ridge()])
+        st["breast%d" % k] = ox(40 + k, layers=[lay_lame(40 + k, inset=0.055, rim=0.057, dark=0.45, shine=1.0 - k % 2)])
+        st["should%d" % k] = ox(44 + k, layers=[lay_lame(44 + k, inset=0.055, rim=0.057, dark=0.45, shine=1.0 - k % 2)])
+    st["crin"] = ox(48, layers=[lay_lame(48, inset=0.055, rim=0.050, dark=0.45, step=0.15, shine=0.0)])
+    st["front"] = ox(50, layers=[lay_lame(50, inset=0.055, rim=0.042, top=True, dark=0.1, step=0.15), lay_ridge()])
     st["cuff"] = ox(52, "#481512", [lay_cuff()], 0.8)
     st["knee"] = leather("#50321F", 53, layers=[lay_grain(k=0.2, col=RUB), lay_roll()], stitch=False, rub=0.4, rub_col="#8F6748")
     st["belt"] = leather(BROWN, 54, layers=[L.lay_stitches((0.022,), ends=False, col="#A88A62", seed=8)], stitch=False, rub=0.55, rub_col=RUB)
@@ -397,7 +399,7 @@ class RiderDrake(StormDrake):
             q = np.linspace(-1, 1, 27 if k < 3 else 17)
             q = (np.sign(q) * np.abs(q) ** 0.9)[None]
             ln = s1 - s0
-            f = np.array([0, 0.085, 0.125, 0.24, ln * 0.62, ln])[:, None]  # studs from the free edge
+            f = np.array([0, 0.055, 0.090, 0.22, ln * 0.62, ln])[:, None]  # studs from the free edge
             aq = np.abs(q)
             edge = s1 - ends * aq ** 1.6 + 0.075 * np.clip(1 - aq / 0.20, 0, 1) - 0.10 * smooth(0.86, 1.0, aq) - 0.03
             if tongues:
@@ -479,7 +481,7 @@ class RiderDrake(StormDrake):
             q.soft = True
 
     # ------------------------------------------------------------------------------------------------ the flanks
-    QUIVER = V(1.24, 2.32, 0.30), V(0.34, 0.40, 0.85), 1.02  # its foot, the way it points, its length
+    QUIVER = V(1.24, 2.32, 0.30), V(0.50, 0.65, 0.57), 1.02  # its foot, the way it points, its length
 
     def quiver(self):
         """Three short dragon lances in a case low on the right flank, their heads out past the haunch, under the hem of every cape."""
@@ -502,9 +504,9 @@ class RiderDrake(StormDrake):
             self.lathe(f"lancebind{i}", e, d, ((-0.10, 0.038), (-0.09, 0.058), (0.02, 0.052), (0.06, 0.036)), "goldp", "ring", b, "Lance", sides=6, share="bind")
             x = unit(np.cross(d, V(0.35, 1, 0.55)))  # (their broad sides look up and back, at the player)
             y = np.cross(x, d)
-            rows = np.array([[e + d * k + x * wd, e + d * k + y * th, e + d * k - x * wd, e + d * k - y * th] for k, wd, th in ((0.03, 0.032, 0.030), (0.16, 0.150, 0.050), (0.32, 0.115, 0.042))])
-            st.grid(f"lancehead{i}", rows, "goldp", "head", b, "Lance", closed=True, uv="norm", share="head", inside=e + d * 0.2, caps=(None, e + d * 0.68), dens=1.8).flat = True
-        for k, h in enumerate((0.20, 0.72)):
+            rows = np.array([[e + d * k + x * wd, e + d * k + y * th, e + d * k - x * wd, e + d * k - y * th] for k, wd, th in ((0.03, 0.036, 0.034), (0.20, 0.200, 0.065), (0.42, 0.150, 0.055))])
+            st.grid(f"lancehead{i}", rows, "goldp", "head", b, "Lance", closed=True, uv="norm", share="head", inside=e + d * 0.2, caps=(None, e + d * 0.90), dens=1.8).flat = True
+        for k, h in enumerate((0.20, 0.52)):
             c = o + ax * h
             top = self.back_at(0.02 + 0.52 * k, 1.12, 0.045)[0]
             m = c + unit(V(1, 0.25, 0)) * 0.195
@@ -723,6 +725,13 @@ class RiderDrake(StormDrake):
                     a = np.pad(cv.__dict__[key], 3, mode="edge")[y0 - y + 3:, x0 - x + 3:]
                     s = m[key][y0:y0 + a.shape[0], x0:x0 + a.shape[1]]
                     s[:] = a[:s.shape[0], :s.shape[1]]
+        im = np.asarray(Image.open(paths[0]).convert("RGB"), np.float32).copy()
+        for p in self.st.pieces:  # the painter of metals lights every edge in gold: the lance heads are steel to the tip
+            if p.kind == "grid" and p.style == "head":
+                x, y, w, h = [int(q) for q in p.rect]
+                a = im[max(0, y - 3):y + h + 3, max(0, x - 3):x + w + 3]
+                a[:] = a.mean(-1, keepdims=True) * np.array([0.97, 1.0, 1.03])
+        Image.fromarray(np.clip(im, 0, 255).astype(np.uint8), "RGB").save(paths[0])
         mr = np.asarray(Image.open(paths[2]).convert("RGB"), np.float32) / 255
         lum = np.asarray(Image.open(paths[0]).convert("L"), np.float32)[..., None] / 255
         put = lambda a, k, rough, met: a * (1 - k) + np.concatenate([0 * k, rough + 0 * k, met + 0 * k], -1) * k  # noqa: E731
@@ -740,4 +749,4 @@ QUICK = ((90, 5, (0, 3.2, 0.3), 7.4, None), (150, 28, (0, 3.0, 1.0), 5.0, None),
 CFG = dict(gaps=GAPS, quick=QUICK, close=CLOSE, not_worn=NOT_WORN, beside="przy kocu i lancach")
 
 if __name__ == "__main__":
-    B.run(RiderDrake, styles, "gear_mountskin_drake_rider", "Rząd Smoczego Jeźdźca", "art/mounts/gear/gear_mountskin_drake_rider.glb", "v2", **CFG)
+    B.run(RiderDrake, styles, "gear_mountskin_drake_rider", "Rząd Smoczego Jeźdźca", "art/mounts/gear/gear_mountskin_drake_rider.glb", "v3", **CFG)
