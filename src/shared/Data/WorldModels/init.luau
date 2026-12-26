@@ -557,30 +557,33 @@ local PLACEMENTS: { Placement } = {
 		model = "world_witch_hut_01",
 		map = "duskwood",
 		role = "landmark",
-		at = { x = -83.3, z = 158 }, -- its cauldron (-5.6, -15.5) 4 studs behind the quest anchor dw_cauldron
-		rot = 0, -- the porch, the islet and the boardwalk north to the shore
+		at = { x = -83.3, z = 158 }, -- its cauldron (-9.5, -13.5), r 4.4, beside the quest anchor dw_cauldron (-6.2, -18.4)
+		rot = 0, -- the porch, the steps and the boardwalk north to the shore
 		ground = { y = -1 }, -- the marsh's water (Data/Terrain/duskwood: the Witch Marsh)
 		pads = {
 			-- the islet's mud just under the model's islet (top 1.1), the shore lowered under the boardwalk's end (1.35)
 			{ x = 0.5, y = -17, rIn = 7, rOut = 11, h = 0.93, material = "Mud" },
 			{ x = -5, y = -62, rIn = 4, rOut = 9, h = 1.0, material = "Mud" },
 		},
-		clear = 72,
-		-- (the hut, its islet and boardwalk, the plaza, the Elite's circle, the spit)
+		clear = 76,
+		-- (the house, its pool and the willow, the cauldron, the boardwalk, the plaza with its rim, the Sisters' floor, the
+		-- fallen willow over the way in, the spit)
 		clears = {
-			{ 0, 0, 17 },
+			{ 0, 4, 21 },
+			{ 16, 8, 16 },
 			{ 0, -22, 16 },
 			{ -4, -42, 12 },
 			{ -5, -60, 13 },
-			{ -33.8, -25.7, 23 },
-			{ 32, -26, 17 },
-			{ -62, -31, 9 },
+			{ -33.8, -25.7, 27 },
+			{ -34, -48, 14 },
+			{ 34, -26, 24 },
+			{ -58, -29, 17 },
 			{ -76, -36, 9 },
 		},
-		-- v02: the things on the plaza's rim, the ring's stones and the gate of roots (Data/Areas/duskwood `avoid`)
-		keep = { { -33.7857, -25.7143, 22.857 }, { 31.9286, -25.7143, 17.143 }, { -60.9286, -30, 10 } },
+		-- the things on the plaza's rim, the Sisters and the fallen willow (Data/Areas/duskwood `avoid`)
+		keep = { { -33.7857, -25.7143, 22.857 }, { 34, -26.4, 22 }, { -58, -29.6, 15 } },
 		persistent = false,
-		-- (and the camp's own racks, cages, poles: the model brings its shelf, bench, plants and experiments)
+		-- (and the camp's own racks, cages, poles: the model brings its drying house, cages and lanterns)
 		replacesBuilds = {
 			"witchHut",
 			"WitchPole_1",
@@ -598,6 +601,9 @@ local PLACEMENTS: { Placement } = {
 			"WitchYard_3_herbRack",
 			"WitchYard_4_cauldron",
 			"WitchYard_5_cageRabbit",
+			-- (the pond's lilies under the drying house and the fallen willow)
+			"Lilies_2_-1_1",
+			"Lilies_2_-2_2",
 		},
 		sites = { "witchHut" },
 		camp = {

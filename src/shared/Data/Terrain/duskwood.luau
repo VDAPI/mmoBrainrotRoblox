@@ -65,11 +65,12 @@ local flats: { Types.Flat } = {
 	{ x = 452, z = -84, r = 16, blend = 10, y = 3, layout = "open" },
 	{ x = 478, z = -34, r = 12, blend = 12, y = 3, layout = "open" },
 	-- 2026-12-24: the witches' mud island (Data/WorldModels witch_hut, water at -1): the plaza, the Elite's circle, the
-	-- ground before the hut, the hut's own, the spit to the east shore
+	-- ground before the hut, the black pool it stands over (2026-12-26, its water: `marshes`), the spit to the
+	-- east shore
 	{ x = -36, z = 122, r = 28, blend = 7, y = 0.3, layout = "open" },
 	{ x = -128, z = 121.6, r = 22, blend = 7, y = 0.3, layout = "open" },
 	{ x = -84, z = 125, r = 17, blend = 6, y = 0.3, layout = "open" },
-	{ x = -83, z = 158, r = 21, blend = 12, y = 0.3, layout = "open" },
+	{ x = -84, z = 164.5, r = 13, blend = 9, y = -3.6, layout = "open" },
 	{ x = -2, z = 117, r = 12, blend = 6, y = 0.4, layout = "open" },
 	{ x = 16, z = 111, r = 11, blend = 8, y = 0.9, layout = "open" },
 	site("cultHall", 16, 14),
@@ -385,6 +386,20 @@ local shape: Types.Shape = {
 			islands = {
 				{ x = sites.witchHut.x, z = sites.witchHut.z, r = 18, h = 1.2 },
 			},
+		},
+		{
+			-- 2026-12-26: the black pool the witch's house stands over on its roots (Data/WorldModels witch_hut v03)
+			x = -84,
+			z = 167,
+			rx = 31,
+			rz = 25,
+			edge = 0.3,
+			ragged = 0,
+			level = -2.4,
+			amp = 0,
+			scale = 20,
+			strength = 0.9,
+			theme = "witch",
 		},
 		{
 			-- rot pools on the floor of the Heart's hollow
