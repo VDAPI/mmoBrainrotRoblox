@@ -79,7 +79,7 @@ local SITES: { [string]: Site } = {
 	-- the basilisks' lair (2026-12-23, prepared: Leże Bazyliszka, Data/WorldModels basilisk_lair, open to the south; the
 	-- rocky pit at 120, -252 before) and the inside of its serpent's jaw
 	basiliskDen = { x = 118, z = -246, rot = 203 },
-	basiliskJaw = { x = 101, z = -285, rot = 203 },
+	basiliskJaw = { x = 92.8, z = -305.3, rot = 203 },
 	-- prepared: salamander_springs
 	-- the Salamander Springs (2026-12-23, prepared: Równiny Salamander, Data/WorldModels salamander_springs, open north)
 	salamanderSprings = { x = -618.5, z = 180, rot = 12 },
@@ -185,7 +185,7 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	free("ash_wagon_1", 445, -184, 250), -- by the robbed wagons
 	free("ash_wagon_2", 460, -204, 250),
 	free("ash_wagon_3", 444, -206, 250),
-	free("ash_basilisk_den", 113.6, -256.3, 0), -- before the jaw of the basilisks' lair (2026-12-23; 146, -246 before)
+	free("ash_basilisk_den", 97.2, -275.2, 0), -- between the tongue and the fangs of the basilisks' lair (2026-12-26)
 }
 
 local data: Types.MapAreas = {
@@ -299,7 +299,7 @@ local data: Types.MapAreas = {
 		},
 		-- prepared: basilisk_lair
 		-- 2026-12-23 (prepared): from the old royal road to the basilisks' lair (Data/WorldModels basilisk_lair)
-		{ points = { 166.8, -131, 156.3, -155.8 }, width = 10, material = "Ground" },
+		{ points = { 166.8, -131, 159, -149.4 }, width = 10, material = "Ground" },
 		-- prepared: salamander_springs
 		-- 2026-12-23 (prepared): from the town's road to the Salamander Springs (Data/WorldModels salamander_springs)
 		{ points = { -637, 81, -634.2, 94.4 }, width = 8, material = "Ground" },
