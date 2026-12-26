@@ -18,7 +18,8 @@ export type Point = { x: number, z: number }
 export type Rect = { x1: number, z1: number, x2: number, z2: number }
 
 function BuildPace.mode(players: number, waiting: boolean, near: boolean): Mode
-	if waiting or (near and players > 0) then
+	-- 2026-12-26: nobody in the world yet and one waits at the loading screen (a fresh server's first player): full speed
+	if players > 0 and (waiting or near) then
 		return "wanted"
 	end
 	return if players > 0 then "play" else "empty"
@@ -38,18 +39,20 @@ end
 
 -- The map of `ids` to build next (nil: none left). `waiting`: characters waiting per map id. `home`: the point the
 -- order starts from while no player stands in the world. A map without a rectangle comes last.
+-- `wanted` (2026-12-26): maps somebody will walk into next (a player in one of their caves): before the merely near.
 function BuildPace.next(
 	ids: { string },
 	rects: { [string]: Rect },
 	waiting: { [string]: number },
 	players: { Point },
-	home: Point
+	home: Point,
+	wanted: { [string]: boolean }?
 ): string?
 	local from: { Point } = if #players > 0 then players else { home }
 	local best: string? = nil
 	local bestWaiting, bestDistance = 0, math.huge
 	for _, id in ids do
-		local w = waiting[id] or 0
+		local w = (waiting[id] or 0) + (if wanted and wanted[id] then 0.5 else 0)
 		local rect = rects[id]
 		local d = math.huge
 		if rect then

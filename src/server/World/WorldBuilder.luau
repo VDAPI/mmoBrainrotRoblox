@@ -34,11 +34,14 @@ local WorldModelWriter = require(script.Parent.WorldModelWriter)
 local TerrainWriter = require(script.Parent.TerrainWriter)
 local BuildPace = require(ReplicatedStorage.Shared.Logic.BuildPace)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Lands = require(ReplicatedStorage.Shared.Data.Lands)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapLooks = require(ReplicatedStorage.Shared.Data.MapLooks)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
+local RegionTerrain = require(ReplicatedStorage.Shared.Logic.RegionTerrain)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Steps = require(ReplicatedStorage.Shared.Logic.Steps)
+local TunnelWay = require(ReplicatedStorage.Shared.Logic.TunnelWay)
 local WorldGen = require(ReplicatedStorage.Shared.Logic.WorldGen)
 local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 local WorldPerf = require(ReplicatedStorage.Shared.Logic.WorldPerf)
@@ -57,6 +60,8 @@ WorldBuilder.portals = {} :: { [string]: Portal }
 WorldBuilder.partCounts = {} :: { [string]: number } -- parts per built map (/perf, S20)
 WorldBuilder.late = {} :: { string } -- S45: maps waiting for the background build, in build order
 WorldBuilder.lateSeconds = {} :: { [string]: number } -- S45: wall-clock seconds of each background build
+WorldBuilder.landBuilt = {} :: { [string]: boolean } -- 2026-12-26: the lands (Data/Lands) whose ground stands
+WorldBuilder.wanted = {} :: { [string]: boolean } -- 2026-12-26: maps to build before the merely near (WorldService.Want)
 WorldBuilder.waiting = {} :: { [string]: number } -- characters waiting to stand on a late map (WorldService.WaitBuilt)
 WorldBuilder.MapBuilt = Signal.new() -- S45: (mapId) after a background build or a rebuild
 -- 2026-12-08: the longest stretch a paced build ran without a pause, and the map it was in. Logged after the startup
@@ -468,6 +473,20 @@ function WorldBuilder.build(mode: string?): Folder
 	return root
 end
 
+-- The ground (world studs) the build of a late map writes: its square, or the wider one with its mountains, and the
+-- margin past it (World/RegionLayout).
+local LAND_MARGIN = 64 -- past a land's rectangle (World/LandWriter)
+local function writtenGround(id: string): BuildPace.Rect
+	local at, map = Maps.origin(id), Maps.get(id)
+	assert(at and map, id)
+	local T = RegionTerrain.get(id)
+	local half = math.max(map.size.x, map.size.z) / 2
+	if T then
+		half = math.max(half, if T.rim then T.HALF else 0) + T.shape.writer.margin
+	end
+	return { x1 = at.x - half, z1 = at.z - half, x2 = at.x + half, z2 = at.z + half }
+end
+
 -- Builds the maps left by `build()` one after another, yielding between slices of work (S45; the slices and the maps'
 -- order: Logic/BuildPace, Config.WorldBuild). Called once from WorldService.Start; returns when every late map is built.
 function WorldBuilder.buildLate()
@@ -491,7 +510,7 @@ function WorldBuilder.buildLate()
 		end)
 		if ok then
 			local w = meter()
-			WorldBuilder.lateSeconds[name] = w.work + w.waited
+			WorldBuilder.lateSeconds[name] = (WorldBuilder.lateSeconds[name] or 0) + w.work + w.waited
 			log:info("background %s", WorldPerf.workLine(name, w))
 		else
 			log:error("open world %s failed: %s", name, tostring(err))
@@ -510,12 +529,6 @@ function WorldBuilder.buildLate()
 			PassWriter.writeAll(root, Steps.pause)
 		end)
 	end
-	-- open world S4: the lands a map owns outside its square (World/LandWriter; Mill Vale behind the city's west and
-	-- south gates), after the filler and the passes so their ground wins over the filler's margin
-	step("lands", function()
-		LandWriter.writeAll(root, Steps.pause)
-	end)
-	BuildGuard.open(BuildGuard.STANDING) -- the ground past the city's gates stands
 	local rects: { [string]: BuildPace.Rect } = {}
 	for _, id in WorldBuilder.late do
 		local at, map = Maps.origin(id), Maps.get(id)
@@ -524,33 +537,118 @@ function WorldBuilder.buildLate()
 			rects[id] = { x1 = at.x - hx, z1 = at.z - hz, x2 = at.x + hx, z2 = at.z + hz }
 		end
 	end
+	-- open world S4: the lands a map owns outside its square (World/LandWriter; Mill Vale behind the city's west and
+	-- south gates), after the filler and the passes so their ground wins over the filler's margin. 2026-12-26: a late
+	-- map's lands come with that map (before, every land of the world came first and nobody got anywhere for minutes)
 	local left = table.clone(WorldBuilder.late)
-	while #left > 0 do
-		-- the map somebody waits for, else the one nearest to a player (the finished world is the same in any order)
+	local function writeLand(land: Lands.Land)
+		local ok = step("lands", function()
+			LandWriter.write(land, root, Steps.pause)
+		end)
+		WorldBuilder.landBuilt[land.id] = ok
+	end
+	local homeLands: { Lands.Land } = {}
+	for _, land in Lands.active() do
+		if not table.find(left, land.map) then
+			table.insert(homeLands, land)
+		end
+	end
+	-- the late map somebody waits for, else the one a player wants or stands nearest to, with its lands
+	local function buildNext()
 		local _, points = playing()
-		local id = BuildPace.next(left, rects, WorldBuilder.waiting, points, { x = 0, z = 0 }) or left[1]
+		local id = BuildPace.next(left, rects, WorldBuilder.waiting, points, { x = 0, z = 0 }, WorldBuilder.wanted)
+			or left[1]
 		table.remove(left, table.find(left, id) or 1)
 		local map = Maps.get(id)
-		if map and not WorldBuilder.built[id] then
-			local meter = newMeter(id)
-			if buildMap(map, root, true, pace) then
-				local w = meter()
-				WorldBuilder.lateSeconds[id] = w.work + w.waited
-				log:info("background %s", WorldPerf.workLine(id, w))
-				BuildGuard.open(id)
-				WorldBuilder.MapBuilt:Fire(id)
+		if not map or WorldBuilder.built[id] then
+			return
+		end
+		for _, land in Lands.active() do
+			if land.map == id then
+				writeLand(land)
 			end
 		end
+		local meter = newMeter(id)
+		if buildMap(map, root, true, pace) then
+			local w = meter()
+			WorldBuilder.lateSeconds[id] = w.work + w.waited
+			log:info("background %s", WorldPerf.workLine(id, w))
+			BuildGuard.open(id)
+			WorldBuilder.MapBuilt:Fire(id)
+		end
+	end
+	while #homeLands > 0 do
+		local index = 1
+		for i, land in homeLands do
+			if (WorldBuilder.waiting[land.id] or 0) > (WorldBuilder.waiting[homeLands[index].id] or 0) then
+				index = i
+			end
+		end
+		local mapFirst = false -- a character at the loading screen comes before the ground past the gates
+		if (WorldBuilder.waiting[homeLands[index].id] or 0) == 0 then
+			for _, id in left do
+				mapFirst = mapFirst or (WorldBuilder.waiting[id] or 0) > 0
+			end
+		end
+		if mapFirst then
+			buildNext()
+		else
+			writeLand(table.remove(homeLands, index) :: Lands.Land)
+		end
+	end
+	BuildGuard.open(BuildGuard.STANDING) -- the ground past the city's gates stands
+	-- open world: the landmark models of the regions and passes (World/WorldModelWriter), each once the ground round it is
+	-- done: the maps still to come and the tunnels write over what stood there before them
+	local models = WorldModelWriter.start(root)
+	local function near(): { BuildPace.Point }
+		local _, points = playing()
+		return if #points > 0 then points else { { x = 0, z = 0 } }
+	end
+	local function placeModels(unbuilt: { BuildPace.Rect }, go: ((distance: number) -> boolean)?)
+		if models.left == 0 or not WorldModelWriter.ready(models, unbuilt, near(), go) then
+			return
+		end
+		step("models", function()
+			WorldModelWriter.run(root, models, unbuilt, near, go, Steps.pause)
+		end)
+	end
+	local tunnelGround = TunnelWay.grounds()
+	while #left > 0 do
+		-- the models a player is nearer to than to the next map come before it, unless somebody waits for a map
+		local unbuilt = table.clone(tunnelGround)
+		for _, id in left do
+			table.insert(unbuilt, writtenGround(id))
+			for _, land in Lands.active() do
+				if land.map == id then
+					local hx, hz = land.hx + LAND_MARGIN, land.hz + LAND_MARGIN
+					table.insert(unbuilt, { x1 = land.x - hx, z1 = land.z - hz, x2 = land.x + hx, z2 = land.z + hz })
+				end
+			end
+		end
+		placeModels(unbuilt, function(distance: number): boolean
+			if next(WorldBuilder.waiting) ~= nil then
+				return false
+			end
+			for _, p in near() do
+				for _, id in left do
+					local rect = rects[id]
+					if rect and BuildPace.distance(p, rect) < distance then
+						return false
+					end
+				end
+			end
+			return true
+		end)
+		buildNext()
 	end
 	table.clear(WorldBuilder.late)
 	-- open world S5: the tunnel ways cut through what the maps and the filler wrote (World/TunnelWriter), so last
 	step("tunnels", function()
 		TunnelWriter.writeAll(root, Steps.pause)
 	end)
-	-- open world: the landmark models of the regions and passes (World/WorldModelWriter) once every terrain stands
-	step("models", function()
-		WorldModelWriter.writeAll(root, Steps.pause)
-	end)
+	-- the rest of the models: every terrain stands
+	placeModels({})
+	log:info("%d world models placed", models.count)
 	-- owner 2026-12-17 (PLAN §14 "Straż pól"): the field watch towers' placeholders where the Blender tower does not
 	-- stand yet (World/FieldWatchPosts; silent on any failure)
 	pcall(FieldWatchPosts.build, root)

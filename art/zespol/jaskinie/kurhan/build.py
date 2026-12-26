@@ -33,6 +33,7 @@ C = {
     # in red (the flames' glow here = what the game shows, 3 x the colour)
     'sign': ('#4C3E9C', 'Neon', 1.3), 'fire_d': ('#3E3089', 'Neon', 11.9), 'fire_m': ('#5C48B8', 'Neon', 6.3), 'fire_l': ('#9A90E2', 'Neon', 3.95),
     'forged': ('#292832', 'Slate'), 'hoop': ('#41424E', 'Metal'), 'cage': ('#4B443F', 'Metal'),
+    'turf': ('#464C31', 'Grass'),  # the sods over the way out and the mossy roots in them
     'fungus': ('#A8C45E', 'Neon', 1.4), 'reed': ('#5C5538', 'Fabric'), 'egg': ('#CFCBB4', 'SmoothPlastic'),
 }
 G = {}
@@ -1033,9 +1034,9 @@ def ladder(a, b, w=1.1, m='wood', n=6):
 def pot(c, s, M=None, full=True):
     """a clay pot of the cult's paint: it glows by itself"""
     q = at(*c, s=s); q = M @ q if M else q
-    lathe('wood', [(.62, 0), (.95, .5), (1.0, 1.1), (.82, 1.5), (.95, 1.75), (.74, 1.75), (.7, 1.45)], 7, q, False)
+    lathe('wood', [(.62, 0), (.95, .5), (1.0, 1.1), (.82, 1.5), (.95, 1.75), (.74, 1.75), (.7, 1.45)], 6, q, False)
     if full:
-        cyl('sign', (0, 0, 1.36), .74, .1, 7, M=q)
+        cyl('sign', (0, 0, 1.36), .74, .1, 6, M=q)
 
 
 def sign_slab():
@@ -1070,7 +1071,7 @@ def trestle():
     for x in (-6.2, 0, 6.2):
         box('wood', (x, -5.9, D - .5), (.7, 4.7, .6))
         for y, e in ((-7.7, -1.1), (-4.3, .6)):
-            tube('wood', [(x + (.5 if x < 0 else -.5), y, D - .4), (x + (-.4 if x < 0 else .4), y + e * .8, -1)], .36, 5, False)
+            tube('wood', [(x + (.5 if x < 0 else -.5), y, D - .4), (x + (-.4 if x < 0 else .4), y + e * .8, -1)], .36, 4, False)
     ladder((9.8, -9.6, -.6), (7.0, -7.2, 9.0), 1.05)
     pot((-5.6, -6.5, D + .2), 1.25); pot((-3.3, -5.4, D + .2), .95); pot((4.6, -6.4, D + .2), 1.1)
     tube('wood', [(-1.7, -7.0, D + .35), (1.6, -6.2, D + .5)], .13, 4, False); ball('sign', (1.9, -6.13, D + .5), (.5, .26, .26), 5, 3)
@@ -1097,6 +1098,70 @@ def sledge():
         a = 2 * pi * k / 3 + .4; box('wood', (math.cos(a) * .7, math.sin(a) * .7, 1.05), (.14, .14, 1.4), L)
     tube('wood', [L @ Vector((math.cos(a) * .6, 0, 2.35 + math.sin(a) * .6)) for a in [pi * i / 5 for i in range(6)]], .08, 4, False)
     M = q @ at(2.4, -.8, 4.3, rz=24); tube('wood_l', [M @ Vector(v) for v in ((-1.4, 0, .2), (1.4, 0, .2))], .2, 5, False); box('wood', (1.4, 0, .4), (.8, 1.5, .8), M)  # a mallet
+
+
+def crag(m, rings, seed, n=9, jit=.05, sq=3.2):
+    """a great worn stone from its level outlines [(z, x, y, half width, half depth, tilt)]: rounded squares, uneven; `tilt` lifts its +x side"""
+    r = random.Random(seed); pts = []
+    for k, (z, x, y, w, d, t) in enumerate(rings):
+        for j in range(n):
+            a = 2 * pi * (j + .5 * (k % 2)) / n; c, s = math.cos(a), math.sin(a); q = (abs(c) ** sq + abs(s) ** sq) ** (-1 / sq) * r.uniform(1 - jit * 2, 1)
+            pts.append((x + c * q * w, y + s * q * d, z + t * c + r.uniform(-1, 1) * jit * 3))
+    hull(m, pts); return pts
+
+
+def exitgate():
+    """The way out (R10), in the exit portal's frame: the barrow's own old entrance, a dolmen grown into the rock. Two pairs of great stones
+    (clear 22.6 x 18.9: the portal, 16 wide, 18 high, from y -12.7 to 8.3, stands in it), one capstone over them, sods on it, roots down the
+    right one, the cult's crown and eye on the face of the left one. Nothing hangs in the opening."""
+    # the left stone: its face (y = F(z)) is dressed flat for the sign
+    F = lambda z: -8.6 + z * .06
+    r = random.Random(101)
+    L = [(-20.9, -3), (-20.6, 5), (-20.2, 12), (-19.2, 17.2), (-17.4, 19.6), (-13.0, 19.8), (-11.9, 16.5), (-11.35, 9), (-11.3, 3), (-11.5, -3)]
+    hull('stone', [(-15.9 + (x + 15.9) * .86, F(z), .4 + z * .96) for x, z in L] + [(x, F(z) + 1.5 + r.uniform(-.2, .3), z) for x, z in L] + [(-15.9 + (x + 15.9) * .95, 1.4, z) for x, z in L[::2]])
+    # the right one leans out, cracked: its fallen half lies at its foot
+    crag('stone', [(-3, 16.2, -3.4, 4.7, 4.9, 0), (4, 16.1, -3.5, 4.7, 5.0, 0), (10.5, 16.3, -3.3, 4.7, 4.7, .3), (16, 16.4, -3.1, 4.3, 4.3, .4), (20, 16.6, -3, 3.3, 3.4, .5)], 7, 9)
+    # the pair behind them, into the rock
+    for s in (-1, 1):
+        crag('stone', [(-3, s * 15.8, 6.6, 4.2, 5, 0), (11, s * 15.9, 6.8, 4.3, 5, 0), (20, s * 15.8, 7, 3.6, 4.4, 0)], 20 + s, 6)
+    # the capstone: thicker at its left, a worn lip over the way
+    crag('stone', [(19.0, -.4, .4, 18.8, 8.2, .1), (20.6, -.6, 0, 22.2, 10.4, .2), (23.4, -.9, 0, 22.6, 10.6, -.5), (25.8, -1.8, .8, 19.6, 9.0, -1.0), (27.0, -3.4, 1.6, 13.5, 6.4, -.7)], 33, 13, .02, 3.6)
+    # packed between the gate and the rock: lower stones, half in it, and boulders
+    crag('stone', [(-3, -23.8, 5.2, 4.6, 5.0, 0), (8, -23.6, 5.6, 4.4, 4.8, .3), (13.6, -23.2, 6.4, 3.2, 3.6, .8)], 51, 7)
+    crag('stone', [(-3, 24.2, 4.8, 4.6, 5.0, 0), (6, 24.2, 5.2, 4.6, 4.9, -.3), (11, 23.6, 6.0, 3.4, 3.8, -.8)], 52, 7)
+    for i, (x, y, z, a, b, c) in enumerate(((29.0, 4.6, 1.2, 3.4, 4.2, 3.6), (-28.6, 5.0, .8, 3.0, 4.0, 2.8), (20.6, -6.8, .9, 3.3, 2.4, 2.3), (13.6, -9.6, .1, 1.2, 1.0, .7))):
+        rock('stone', (x, y, z), (a, b, c), 60 + i, 11 if i < 3 else 8)
+    # the sods: a thick mat over the capstone back into the rock, its worn edge lies on the front of the stone in tongues of uneven length
+    tree = BVHTree.FromPolygons([Vector(v) for v in G['stone'][0]], [f for f, _ in G['stone'][1]])
+    q = random.Random(80); vs = []
+    lip = ((-22.0, 24.6), (-19.6, 24.0), (-15.4, 24.6), (-11.6, 25.0), (-8.2, 22.7), (-4.2, 24.6), (.8, 25.6), (5.0, 23.8), (9.4, 24.9), (13.4, 22.8), (17.4, 21.2), (21.4, 22.4))
+    for k, (x, z) in enumerate(lip):
+        hit = tree.ray_cast(Vector((max(-21.2, min(20.2, x)), -40, z)), Vector((0, 1, 0)))[0]; y = hit.y if hit else -4
+        vs += [(x, y + .4, z), (x, y - .8, z + .8), (x * .99, min(y, -6) - q.uniform(1.0, 1.7), 26.4 - abs(x) * .06 + q.uniform(-.4, .6)), (x * .94, -5 + q.uniform(-1, 1), 29.3 - abs(x) * .1 + q.uniform(-.5, .6)), (x * .92, 11, 31.2 - abs(x) * .1)]
+    n = 5; add('turf', vs, [(a, a + n, a + n + 1, a + 1) for k in range(len(lip) - 1) for a in range(k * n, k * n + n - 1)] + [tuple(range(n)), tuple(len(vs) - 1 - e for e in range(n))])
+    for x, y, z, w, d, h in ((-19.6, -6.4, -.1, 4.4, 3.4, 1.5), (27.6, .6, -.1, 3.6, 3.0, 1.3)):
+        hull('turf', [(x + math.cos(a) * w * k * q.uniform(.85, 1.08), y + math.sin(a) * d * k * q.uniform(.85, 1.08), z + h * v) for k, v in ((1, -.4), (.6, .75)) for a in [2 * pi * j / 7 for j in range(7)]])
+    # roots out of the sods, pressed to the stones and forking; none over the opening
+    for R, W in ((.95, ((19.2, 25.0), (18.0, 21.2), (18.7, 16.6), (16.9, 12.0), (17.5, 7.0), (15.6, 2.6), (15.0, -1.8))), (.6, ((17.4, 13.4), (14.9, 10.4), (14.3, 6.2), (13.0, 2.0), (12.9, -1.8))),
+                 (.5, ((17.2, 8.6), (19.0, 5.2), (19.3, 1.4), (20.6, -1.8)))):
+        P = []
+        for x, z in W:
+            hit = tree.ray_cast(Vector((x, -40, max(z, .2))), Vector((0, 1, 0)))[0]; P.append((x, (hit.y if hit else -2) - R * .1, z))
+        P = curve(P, 1); m = len(P) - 1; tube('turf', P, [R * (1.1 - .72 * i / m) for i in range(m + 1)], 5 if R > .9 else 4, False, caps=False)
+    # the sign, as on the banners: strokes with a ridge, open at the stone
+    def stroke(P, w=.4, close=False):
+        P = [Vector((x, z)) for x, z in P]; n = len(P); vs = []
+        for i, p in enumerate(P):
+            a = P[(i - 1) % n] if close or i else p; b = P[(i + 1) % n] if close or i < n - 1 else p; u, v = (p - a), (b - p); u = u.normalized() if u.length else v.normalized(); v = v.normalized() if v.length else u
+            t = (u + v).normalized(); k = w / max(.45, t.dot(u)); q = Vector((-t.y, t.x)) * k
+            for d, o in ((q, -.02), (Vector((0, 0)), -.3), (-q, -.02)):
+                e = p + d; vs.append((e.x, F(e.y / .96 - .4) + o, e.y))
+        add('sign', vs, [(i * 3 + j, i * 3 + j + 1, (i + 1) % n * 3 + j + 1, (i + 1) % n * 3 + j) for i in range(n if close else n - 1) for j in (0, 1)])
+    X, Z = -15.9, 8.8; n = 7
+    stroke([(X - 2.8 + 5.6 * i / n, Z + 1.65 * math.sin(pi * i / n)) for i in range(n)] + [(X + 2.8 - 5.6 * i / n, Z - 1.65 * math.sin(pi * i / n)) for i in range(n)], .3, True)
+    vs = [(X + a, F((Z + b) / .96 - .4) + o, Z + b) for a, b, o in ((0, 1.0, -.02), (-.58, 0, -.02), (0, -1.0, -.02), (.58, 0, -.02), (0, 0, -.35))]
+    add('sign', vs, [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)])
+    Z = 13.7; stroke([(X + a * 1.4, Z + b * 1.4) for a, b in ((.5, -.95), (-1.45, -.95), (-1.7, .75), (-.8, -.05), (0, 1.2), (.8, -.05), (1.7, .75), (1.45, -.95))], .3)  # its foot worn open
 
 
 def finger(p, L, A, R, side=0, stump=False, seed=0):
@@ -1203,7 +1268,7 @@ MERGE.update({
 })
 MODELS = {'wall': wall, 'niches': niches, 'pier': pier, 'rib_02': lambda: rib_arch(51.7, 67.5), 'rib_03': lambda: rib_arch(42.3, 62.1, 1, 0), 'rib_04': lambda: rib_arch(61.1, 59.4, shaft=True), 'rib_06': lambda: rib_arch(49.35, 60.75, shaft=True), 'gate': gate, 'menhirs': menhirs, 'menhirs_02': lambda: menhirs(True), 'king_01': king, 'king_02': lambda: king('bowl'),
           'king_03': lambda: king('throne'), 'king_04': lambda: king('shield', True), 'king_05': lambda: king('throne', dais=True), 'boat_02': lambda: boat(False), 'hoard': hoard, 'rootwall': rootwall, 'head': head, 'altar': altar, 'brazier': brazier, 'bowl': bowl, 'scribe': scribe, 'cages': cages, 'drape': drape, 'boat': boat, 'tomb': tomb, 'coffin': coffin,
-          'ribs': ribs, 'burrow': burrow, 'roots': roots, 'charms': charms, 'floor': floor, 'urns': urns, 'lantern': lantern, 'reeds': reeds, 'offering': offering, 'sign_slab': sign_slab, 'sledge': sledge, 'hand': hand, 'trestle': trestle, 'digging': digging}
+          'ribs': ribs, 'burrow': burrow, 'roots': roots, 'charms': charms, 'floor': floor, 'urns': urns, 'lantern': lantern, 'reeds': reeds, 'offering': offering, 'sign_slab': sign_slab, 'sledge': sledge, 'hand': hand, 'trestle': trestle, 'digging': digging, 'exitgate': exitgate}
 
 
 def lin(h):

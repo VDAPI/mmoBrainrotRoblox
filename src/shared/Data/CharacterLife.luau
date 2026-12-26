@@ -180,8 +180,8 @@ CharacterLife.STANCES = table.freeze({
 
 -- The left arm of a stance with a shield: the forearm across the body, the shield's face to the enemy.
 CharacterLife.SHIELD = table.freeze({
-	lShoulder = { 26, -52, -8 },
-	lElbow = { 66, 0, 0 },
+	lShoulder = { 8, -44, -12 },
+	lElbow = { 62, 0, 0 },
 	lWrist = { 0, 0, 0 },
 } :: Pose)
 

@@ -1720,7 +1720,9 @@ T.describe("Wiki export: class looks (S132)", function()
 		T.expect(looks ~= nil).toBe(true)
 		T.expect(#looks.classes).toBe(4)
 		for _, look in looks.classes do
-			T.expect({ look.class, #look.garments >= 3, #look.outfits }).toEqual({ look.class, true, 17 })
+			-- K02 (2026-12-26): + two women's outfits of the Warrior, one of every other class
+			local outfits = if look.class == "Warrior" then 19 else 18
+			T.expect({ look.class, #look.garments >= 3, #look.outfits }).toEqual({ look.class, true, outfits })
 			T.expect(type(look.colors.main)).toBe("string")
 			T.expect(type(look.name.pl) == "string" and type(look.name.en) == "string").toBe(true)
 		end

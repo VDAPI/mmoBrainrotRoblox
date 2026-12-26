@@ -31,7 +31,8 @@ T.describe("Outfits for a man and a woman", function()
 				local other = def(d.pair)
 				T.expect({ d.id, other.pair, d.kind, d.class == other.class }).toEqual({ d.id, d.id, "outfit", true })
 				T.expect({ d.id, d.body ~= nil, d.body ~= other.body }).toEqual({ d.id, true, true })
-				T.expect({ d.id, d.price > 0, d.obtain == nil }).toEqual({ d.id, true, true })
+				T.expect({ d.id, d.price == other.price, d.price > 0, d.obtain == nil })
+					.toEqual({ d.id, true, true, true })
 			end
 		end
 		T.expect(bodies).toEqual({
@@ -42,11 +43,19 @@ T.describe("Outfits for a man and a woman", function()
 			outfit_lc_tailcoat_count = "m",
 			outfit_lc_nightlord_black = "m",
 			outfit_lc_rose_starry = "f",
+			outfit_b_zelazna_pani = "f",
+			outfit_b_tarczowniczka = "f",
+			outfit_b_wiedzma_ksiezyca = "f",
+			outfit_b_strazniczka_plomienia = "f",
+			outfit_b_lowczyni_jelenia = "f",
+			outfit_b_mieszczka = "f",
+			outfit_b_dama_dworu = "f",
+			outfit_b_pani_nocy = "f",
 		})
 		T.expect(def(COUNT).pair).toBe(GOWN)
 	end)
 
-	T.it("64 old outfits retire; the 32 that stay are the ones with a body B model", function()
+	T.it("64 old outfits retire; the 40 that stay are the ones with a body B model", function()
 		local keepers = {
 			"outfit_warrior_bannerlord",
 			"outfit_cleric_inquisitor",
@@ -73,7 +82,7 @@ T.describe("Outfits for a man and a woman", function()
 			end
 		end
 		T.expect(retiring).toBe(64)
-		T.expect(#keepers).toBe(32)
+		T.expect(#keepers).toBe(40)
 		for _, id in keepers do
 			local look = (def(id).outfit :: any).bodyB
 			T.expect({ id, def(id).retiring == nil, OutfitsB.outfits[look] ~= nil }).toEqual({ id, true, true })

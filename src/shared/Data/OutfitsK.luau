@@ -36,6 +36,7 @@ OutfitsK.outfits = table.freeze({
 		},
 	},
 	czarnoksieznik = {},
+	dama_dworu = {},
 	druid_jesieni = {},
 	gwiezdna_suknia = {},
 	gwiezdny_mag = {},
@@ -56,6 +57,7 @@ OutfitsK.outfits = table.freeze({
 			lb_lowca_nocy_chusta__ScarfTailR = { hinge = { -0.13, -0.3071, 0.7817 }, amp = 1.7, most = 0.7 },
 		},
 	},
+	lowczyni_jelenia = {},
 	mag_szronu = {
 		glows = {
 			{
@@ -78,11 +80,13 @@ OutfitsK.outfits = table.freeze({
 			},
 		},
 	},
+	mieszczka = {},
 	pan_choragwi = {
 		swing = {
 			lb_pan_choragwi_choragiew__Banner = { hinge = { 1.04, 2.56, 0.7229 }, amp = 1.3, most = 0.45 },
 		},
 	},
+	pani_nocy = {},
 	pielgrzym = {
 		swing = {
 			lb_pielgrzym_ogon__HoodTail = { hinge = { 0.0578, -0.22, 0.6366 }, amp = 1.6, most = 0.6 },
@@ -113,13 +117,21 @@ OutfitsK.outfits = table.freeze({
 		},
 	},
 	straz_switu = {},
+	strazniczka_plomienia = {},
 	straznik_bramy = {},
 	straznik_lasu = {},
+	tarczowniczka = {},
 	tropiciel = {},
+	uczen_akademii = {},
 	wedrowiec = {},
 	wedrowiec_zmierzchu = {
 		swing = {
 			lb_wedrowiec_zmierzchu_konce__PasTail = { hinge = { 0, 0.22, 0.4896 }, amp = 0.8, most = 0.36 },
+		},
+	},
+	wiedzma_ksiezyca = {
+		swing = {
+			lb_wiedzma_ksiezyca_kapelusz__MoonChain = { hinge = { -1.9168, 0.4961, 0.3095 }, amp = 1.3, most = 0.5 },
 		},
 	},
 	wilcza_skora = {
@@ -150,6 +162,7 @@ OutfitsK.outfits = table.freeze({
 			},
 		},
 	},
+	zelazna_pani = {},
 	zimowe_swieto = {
 		glows = {
 			{ part = "UpperTorso", at = { -0.4331, -0.162, -0.4951 }, color = "#FFA23C", size = 0.145 },

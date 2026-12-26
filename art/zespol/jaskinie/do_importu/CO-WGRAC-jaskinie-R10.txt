@@ -1,0 +1,12 @@
+Jaskinie R10: brama wokół portalu wyjścia w Kurhanie Kultystów (1 plik GLB), import OD NOWA
+
+Nowa paczka zastępuje starą o tej samej nazwie.
+Jak: Import 3D w Studio (bez łączenia siatek w jedną), zostaw w Workspace, potem AKTUALNY tools/studio/sort_imports.luau
+w Command Bar (-> ReplicatedStorage.Assets.Kit.cave). Sprawdź liczbę siatek (bez znacznika __ref) i zapisz miejsce.
+
+  cave_pack_barrow_01.glb       Kurhan Kultystów (siatki: 156)
+
+Reszta paczek jaskiń bez zmian, nie importować.
+
+Kadry po imporcie: duskwood_barrow 1, w stronę wyjścia: jeden od przodu, jeden z boku bramy. Ważne: czy portal mieści się
+pod płytą (zapas nad nim ok. 0,8 studa) i czy napis z nazwą mapy da się przeczytać na tle płyty.

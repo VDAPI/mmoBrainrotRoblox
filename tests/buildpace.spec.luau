@@ -35,7 +35,9 @@ describe("the build's pace", function()
 		expect(BuildPace.mode(0, false, false)).toBe("empty")
 		expect(BuildPace.mode(3, false, false)).toBe("play")
 		expect(BuildPace.mode(3, false, true)).toBe("wanted")
-		expect(BuildPace.mode(0, true, false)).toBe("wanted")
+		expect(BuildPace.mode(1, true, false)).toBe("wanted")
+		-- the first player of a fresh server, still at the loading screen: nobody's game to slow down
+		expect(BuildPace.mode(0, true, false)).toBe("empty")
 		local s = BUILD.slice
 		expect(s.play < s.wanted and s.wanted < s.empty and s.empty < s.startup).toBe(true)
 	end)
@@ -72,6 +74,10 @@ describe("the build's pace", function()
 		end
 		expect(order).toEqual({ "duskwood", "ashen", "coast", "frostpeak" })
 		expect(BuildPace.next(LATE, rects, {}, { { x = -200, z = 1900 } }, home)).toBe("coast")
+		-- a player in a cave of the Frost Peaks comes before the near one, a waiting character before both
+		local far = { { x = -200, z = 1900 } }
+		expect(BuildPace.next(LATE, rects, {}, far, home, { frostpeak = true })).toBe("frostpeak")
+		expect(BuildPace.next(LATE, rects, { ashen = 1 }, far, home, { frostpeak = true })).toBe("ashen")
 		expect(BuildPace.next(LATE, rects, { frostpeak = 1 }, { { x = -200, z = 1900 } }, home)).toBe("frostpeak")
 		expect(BuildPace.next({}, rects, {}, {}, home)).toBeNil()
 	end)
@@ -197,8 +203,8 @@ describe("ground still being built", function()
 		expect(
 			at("BuildGuard.raise(root, standing, WorldBuilder.late, pace)") < at("function WorldBuilder.buildLate()")
 		).toBe(true)
-		expect(at("LandWriter.writeAll(root, Steps.pause)") < at("BuildGuard.open(BuildGuard.STANDING)")).toBe(true)
-		expect(at("if buildMap(map, root, true, pace) then\n				local w") < at("BuildGuard.open(id)")).toBe(true)
+		expect(at("writeLand(table.remove(homeLands, index)") < at("BuildGuard.open(BuildGuard.STANDING)")).toBe(true)
+		expect(at("if buildMap(map, root, true, pace) then\n			local w") < at("BuildGuard.open(id)")).toBe(true)
 		local watcher = fs.readFile("src/server/Services/RegionWatcherService.luau")
 		expect(string.find(watcher, "WorldService.ByUnbuilt(", 1, true) ~= nil).toBe(true)
 	end)

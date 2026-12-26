@@ -55,6 +55,9 @@ R13 (2026-12-23), three more: druid_jesieni.py, cien.py and hrabia.py, all --var
 R14 (2026-12-23), two more: wladca_nocy.py and wedrowiec_zmierzchu.py, both --variant v3, built with
 `--only wladca_nocy,wedrowiec_zmierzchu`.
 R15 (2026-12-24), one more: gwiezdna_suknia.py --variant v7, built with `--only gwiezdna_suknia`.
+K02 (2026-12-26), eight women's outfits: zelazna_pani.py v3, tarczowniczka.py v4, wiedzma_ksiezyca.py v4,
+strazniczka_plomienia.py v4, lowczyni_jelenia.py v3, mieszczka.py v3, dama_dworu.py v3 and pani_nocy.py v3, built with
+`--only` those eight; their woman's cut: roblox_k.py.
 """
 
 import itertools
@@ -216,10 +219,10 @@ OUTFITS = {
         "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
         "layers": ["L1_Spodnia", "L2_Szata", "L3_Plaszcz", "L4_Pas", "L5_Ozdoby", "L6_Buty"],
         "fit": "strict",
-        # the bone mask with its horns: rigid on the head (Head weights only); R05 (Studio): it hides the hair (the long
-        # hair stood ~0.08 out behind the mask)
+        # the bone mask with its horns: rigid on the head (Head weights only); the crown of the head is bare, so
+        # all of the hair is drawn (2026-12-25); what the high collar has no room for: Data/HeadB.OUTFIT_STYLES
         "rigid": ["L5_Maska"],
-        "hood": True,
+        "hair": "all",
         # WPISY v4: two Neon embers, no PointLight: the pendant's coal (r 0.07) and the book's stone (r 0.08; the
         # positions from popielny_arcymag.py's K.CFG["neon"]); the book swings with the skirt (61% RightUpperLeg,
         # 30% LowerTorso), so its stone goes on the thigh
@@ -527,6 +530,85 @@ OUTFITS = {
         "loose": ["L4_Tren"],
         "fit": "strict",
         "rigid": [],
+        "hair": "all",
+    },
+    # postac K02 (owner 2026-12-25): eight outfits only a woman wears. Made and skinned on body B like the rest, so the man's
+    # files carry their maps (Studio copies them onto the woman's cut); swapped hairstyles: Data/HeadB.OUTFIT_STYLES.
+    "zelazna_pani": {
+        "glb": "v3_zelazna_pani.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spod", "L6_Nogi", "L2_Plyta", "L3_Spodnica", "L7_Ozdoby", "L4_Peleryna"],
+        # the cape on Cape1..Cape3 (-> UpperTorso)
+        "loose": ["L4_Peleryna"],
+        "fit": "strict",
+        # the gate of forged petals on UpperTorso, the diadem on the head, over the hair
+        "rigid": ["L5_Kolnierz", "L8_Diadem"],
+        "hair": "all",
+    },
+    "tarczowniczka": {
+        "glb": "v4_tarczowniczka.glb",
+        "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
+        "layers": ["L1_Spodnia", "L7_Buty", "L2_Tunika", "L3_Kolczuga", "L4_Zbroja", "L6_Pas", "L5_Plaszcz"],
+        # the cloak with the folded raven wings
+        "loose": ["L5_Plaszcz"],
+        "fit": "strict",
+        "rigid": ["L8_Opaska"],
+        "hair": "all",
+    },
+    "wiedzma_ksiezyca": {
+        "glb": "v4_wiedzma_ksiezyca.glb",
+        "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Suknia", "L6_Buty", "L5_Pas", "L3_Szal"],
+        "loose": ["L2_Suknia", "L3_Szal"],
+        "fit": "strict",
+        # the hat, the hair below its brim shows; three silver moons on strings swing from its bent tip
+        "rigid": ["L7_Kapelusz"],
+        "swing": {"MoonChain": {"amp": 1.3, "most": 0.5}},
+        "hair": "low",
+    },
+    "strazniczka_plomienia": {
+        "glb": "v4_strazniczka_plomienia.glb",
+        "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
+        # the mantle hangs over the belt, the gorget lies on its upper edge
+        "layers": ["L1_Spodnie", "L6_Buty", "L2_Suknia", "L3_Spodnica", "L5_Pas", "L4_Plaszcz", "L5_Napiersnik"],
+        "loose": ["L4_Plaszcz"],
+        "fit": "strict",
+        "rigid": ["L5_Czary", "L7_Diadem"],
+        "hair": "all",
+    },
+    "lowczyni_jelenia": {
+        "glb": "v3_lowczyni_jelenia.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Kaftan", "L3_Spodnica", "L4_Skora", "L5_Pas", "L6_Buty", "L7_Rece"],
+        "loose": ["L3_Spodnica", "L4_Skora"],
+        "fit": "strict",
+        # the wreath with the antlers lies on the hair
+        "rigid": ["L8_Wieniec"],
+        "hair": "all",
+    },
+    "mieszczka": {
+        "glb": "v3_mieszczka.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Koszula", "L2_Suknia", "L3_Chusta", "L4_Fartuch", "L6_Buty"],
+        "fit": "strict",
+        # the wrist tape and the pincushion, one bone each (RightLowerArm, LeftLowerArm)
+        "rigid": ["L5_Dodatki"],
+        "hair": "all",
+    },
+    "dama_dworu": {
+        "glb": "v3_dama_dworu.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spodnia", "L6_Buty", "L2_Suknia", "L3_Rekawy", "L5_Pas"],
+        "fit": "strict",
+        "rigid": ["L4_Kolnierz"],
+        "hair": "all",
+    },
+    "pani_nocy": {
+        "glb": "v3_pani_nocy.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_normal.png", "mr": "v3_mr.png"},
+        "layers": ["L1_Spod", "L6_Buty", "L2_Gorset", "L3_Spodnica", "L4_Plaszcz", "L7_Ozdoby"],
+        "fit": "strict",
+        "rigid": ["L5_Kolnierz"],
         "hair": "all",
     },
 }
