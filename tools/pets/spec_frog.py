@@ -1,17 +1,19 @@
 """The swamp stone (pet_frog; postac.pet_zabka, 2026-12-26; owner 2026-12-11: no crown): a broad, heavy old frog that has
-sat so long that the bog grew on him, a mossy stone come alive. The player sees his back: a thick mantle of moss with two
-turquoise mushrooms (one clearly taller), a fern, and an open water lily on its round leaf over the right shoulder. Warty
-wet skin in three greens, a cream belly, golden eyes with level pupils, long toes with pads. Nothing on the head: neither
-a crown nor anything that reads as one.
+sat so long that he turned to stone and the bog grew on him. The player sees his back: three angular slabs of grey rock
+like a broken shell, moss only in the cracks and round their edges, two turquoise mushrooms low on the left, a small fern
+and an open water lily on its round leaf over the right shoulder; golden eyes stand out on their turrets, also from
+behind. Warty wet skin in three dull greens, darker on the back, a cream belly, long toes with pads. Nothing on the head:
+neither a crown nor anything that reads as one.
 
 The skeleton is the first frog's (bone names, the lids' axes, the shape of the legs), only the legs stand further apart
 for the wider body, so the hop of Logic/PetMotion stays as it was. The warts are solid; the moss is a closed mesh from
-the body's own distance field; what grows on it rides on the skin under it. Laid pieces are
+the body's own distance field, thinning out to nothing at its border; the slabs are bevelled hulls; what grows on it rides on the skin under it. Laid pieces are
 spec_wolf's and spec_pup's. Budget: 8000 triangles, atlas 1024.   python build.py frog --out DIR"""
 
 import math
 
 import bmesh
+import bpy
 import numpy as np
 from scipy.spatial import cKDTree
 
@@ -23,7 +25,7 @@ from quad import V, seg_dist, side
 from spec_pup import Pup
 from spec_wolf import Wolf, mesh, unit
 
-MOSS, PETAL, CAP, STEM, FERN, PAD, HEART = (cr.PART_EXTRA + 20 + i for i in range(7))
+MOSS, PETAL, CAP, STEM, FERN, PAD, HEART, STONE = (cr.PART_EXTRA + 20 + i for i in range(8))
 UP = V((0.0, 0.0, 1.0))
 FWD = V((0.0, 1.0, 0.0))
 
@@ -34,8 +36,12 @@ class Frog(Pup):
     VOXEL = 0.0058
     TRIS = 3260
     LEG_TRIS = {'Thigh': 230, 'Shin': 150, 'Foot': 290}
-    MOSS_TRIS = 1300
-    LILY = (0.15, -0.035, 0.125)  # x, y, the flower's radius
+    MOSS_TRIS = 1150
+    # the slabs: middle x, y, radii, turn in degrees, rise over the skin, lean of the top (x, y), seed
+    SLABS = ((0.058, -0.213, 0.188, 0.15, 12, 0.052, (0.0, 0.16), 3), (-0.075, 0.0, 0.168, 0.105, -10, 0.05, (-0.14, 0.12), 8),
+             (-0.182, -0.142, 0.066, 0.058, 30, 0.04, (0.3, 0.0), 5))
+    TUFTS = ((-0.172, -0.25, 0.06), (-0.085, -0.375, 0.05), (0.2, -0.1, 0.05))  # moss under what grows: x, y, radius
+    LILY = (0.195, 0.03, 0.1)  # x, y, the flower's radius
     SMOOTH = 5
     SCALE = 1.22
     BODY_BONE = 'Hips'
@@ -46,18 +52,18 @@ class Frog(Pup):
     SHARP = {'Jaw': 2}
     H = V((0.0, 0.2, 0.39))
     EYE_R = 0.066
-    EYE_AT = (0.172, 0.035, 0.112)
+    EYE_AT = (0.192, 0.026, 0.14)
     GAZE = (0.64, 0.58, 0.52)  # the lids' axes in Data/PetRigs come from it
     EYE_SINK = 0.004
-    TURRET = 0.083
+    TURRET = 0.074
     IRIS = ('#F8CE4C', '#C07818', '#1A1006')
-    IRIS_DEG = 82
+    IRIS_DEG = 95
     PUPIL = (0.6, 0.2)
     SCLERA = '#7A5A1E'
     LEG = -5  # gid of the hind legs' own meshes
     WIDE = 0.036  # how much further out the legs stand than the first frog's
-    COVERS = (MOSS,)
-    SINK = 0.014
+    COVERS = (MOSS, STONE)
+    SINK = 0.006
     SKIP = ()
 
     def __init__(self):
@@ -92,7 +98,7 @@ class Frog(Pup):
         return out
 
     def turret(self, s):
-        return self.eye_centre(s) - self.gaze(s) * 0.03
+        return self.eye_centre(s) - self.gaze(s) * 0.036 - V((0, 0, 0.012))
 
     def tympanum(self, s):
         return self.H + V((s * 0.262, -0.105, 0.0))
@@ -159,7 +165,7 @@ class Frog(Pup):
 
         # eye turrets under a heavy brow, the sockets
         side(lambda s: F.add(S(self.turret(s), self.TURRET, tag='Head'), k=0.05))
-        side(lambda s: F.add(E(self.turret(s) + V((-s * 0.004, -0.012, 0.05)), (0.068, 0.062, 0.034), sdf.euler(ry=s * 16) @ sdf.euler(rx=-8), tag='Head'), k=0.02))
+        side(lambda s: F.add(E(self.turret(s) + V((-s * 0.016, 0.0, 0.058)), (0.056, 0.058, 0.03), sdf.euler(ry=s * 16) @ sdf.euler(rx=-8), tag='Head'), k=0.02))
         side(lambda s: F.cut(S(self.eyeball(s), self.EYE_R * 1.035), k=0.006))
         side(lambda s: F.cut(S(H + V((s * 0.045, 0.248, 0.012)), 0.011), k=0.008))
 
@@ -258,29 +264,58 @@ class Frog(Pup):
 
     # ------------------------------------------------------------------------------------------------ the moss
 
+    def outline(self, k):
+        """Slab k's angular outline seen from above (n x 2)."""
+        x, y, rx, ry, turn, _, _, seed = self.SLABS[k]
+        rng = np.random.default_rng(seed)
+        n = 7 if rx > 0.1 else 5
+        a = np.radians(turn) + 2 * math.pi * (np.arange(n) + rng.uniform(-0.24, 0.24, n)) / n
+        q = rng.uniform(0.9, 1.1, n)
+        return np.stack([x + np.cos(a) * rx * q, y + np.sin(a) * ry * q], axis=1)
+
+    def slab_dist(self, P):
+        """How far from the nearest slab's outline seen from above; < 0 under a slab."""
+        out = np.full(len(P), 9.0)
+        for k in range(len(self.SLABS)):
+            o = self.outline(k)
+            d, inside = np.full(len(P), 9.0), np.ones(len(P), dtype=bool)
+            for a, b in zip(o, np.roll(o, -1, axis=0)):
+                e, v = b - a, P[:, :2] - a
+                t = np.clip(v @ e / (e @ e), 0, 1)
+                d = np.minimum(d, np.linalg.norm(v - t[:, None] * e, axis=1))
+                inside &= e[0] * v[:, 1] - e[1] * v[:, 0] > 0
+            out = np.minimum(out, np.where(inside, -d, d))
+        return out
+
     def moss_edge(self, P):
-        """< 0 on the back where the moss grows, with a ragged border running down the flanks here and there."""
-        x, y = P[:, 0], P[:, 1]
+        """< 0 where the moss grows: in the cracks between the slabs, a ragged fringe round them and under the plants."""
         q = P * V((1, 1, 0.3))
-        r = np.sqrt((x / 0.25) ** 2 + ((y + 0.165) / 0.235) ** 2)
-        return (r - 1) * 0.19 + 0.045 * tx.vnoise(q * 9 + 3.0) + 0.02 * tx.vnoise(q * 24) + 0.6 * np.maximum(0.25 - P[:, 2], 0)
+        d = self.slab_dist(P)
+        for x, y, r in self.TUFTS:
+            d = np.minimum(d, np.hypot(P[:, 0] - x, P[:, 1] - y) - r + 0.04)
+        return d - 0.036 + 0.05 * tx.vnoise(q * 11 + 3.0) + 0.016 * tx.vnoise(q * 27) + 0.6 * np.maximum(0.31 - P[:, 2], 0) \
+            + 0.7 * np.maximum(P[:, 1] - 0.08, 0)
 
     def moss_field(self, F):
-        G = sdf.Field((-0.34, -0.5, 0.15), (0.34, 0.16, 0.62), F.voxel)
+        G = sdf.Field((-0.36, -0.52, 0.15), (0.36, 0.2, 0.62), F.voxel)
         x, y, z = G._grid((0, 0, 0), G.shape)
         P = np.stack([x, y, z], axis=-1).reshape(-1, 3)
         d = self.sample(P)
         near = np.abs(d) < 0.08
-        e = np.full(len(P), 1.0)
-        e[near] = self.moss_edge(P[near])
-        f1, _ = tx.worley(P[near], 13.0, seed=4)
-        f2, _ = tx.worley(P[near], 34.0, seed=9)
+        Q = P[near]
+        e = self.moss_edge(Q)
+        f1, _ = tx.worley(Q, 15.0, seed=4)
+        f2, _ = tx.worley(Q, 34.0, seed=9)
         for s, f in ((s, g['Thigh']) for s, g in self.leg_sample.items()):  # it stops short of the thighs, which move under it
-            e[near] = np.maximum(e[near], np.where(P[near][:, 0] * s > 0.04, 0.03 - f(P[near]), -1))
-        puff = np.full(len(P), 0.0)
-        puff[near] = (0.034 + 0.044 * tx.smooth(0.75, 0.1, f1) + 0.009 * tx.smooth(0.7, 0.1, f2)) * tx.smooth(0.004, -0.1, e[near]) ** 0.75
-        puff[near] *= 1 - 0.65 * tx.smooth(0.24, 0.18, np.hypot(P[near][:, 0] - self.LILY[0], P[near][:, 1] - self.LILY[1]))  # the lily's bed
-        G.d = np.maximum(d - puff, np.maximum(e, -d - 0.03)).reshape(G.shape).astype(np.float32)
+            e = np.maximum(e, np.where(Q[:, 0] * s > 0.04, 0.03 - f(Q), -1))
+        full = 0.018 + 0.02 * tx.smooth(0.75, 0.1, f1) + 0.008 * tx.smooth(0.7, 0.1, f2)
+        k = np.clip(-e / 0.062, 0, 1)
+        full = full * (1 - 0.6 * tx.smooth(0.2, 0.15, np.hypot(Q[:, 0] - self.LILY[0], Q[:, 1] - self.LILY[1])))  # the lily's bed
+        # it thins out to nothing at its border and dives under the skin there: no step, no gap
+        puff = np.where(e < 0, full * k ** 1.25, -0.5 * np.minimum(e, 0.05))
+        grown = np.full(len(P), 1.0)
+        grown[near] = np.maximum(d[near] - puff, -d[near] - 0.034)
+        G.d = np.where(near, grown, 0.05).reshape(G.shape).astype(np.float32)
         self.G = G
         self.moss_sample = tx.sdf_sampler(G)
 
@@ -288,7 +323,9 @@ class Frog(Pup):
         verts, faces, _ = self.G.mesh()
         o = pk.mesh_object('moss', verts, faces)
         pk.keep_largest(o, 0.05)
-        inside = self.sample(pk.coords(o)) < -0.026  # (the rim reaches under the skin, which is drawn in by SINK)
+        co = pk.coords(o)
+        # (its underside goes, and what a slab hides; the rim reaches just under the skin)
+        inside = (self.sample(co) < -0.012) | (self.slab_dist(co) < -0.016)
         bm = bmesh.new()
         bm.from_mesh(o.data)
         bm.verts.ensure_lookup_table()
@@ -296,10 +333,76 @@ class Frog(Pup):
         bm.to_mesh(o.data)
         bm.free()
         pk.smooth_decimate(o, self.MOSS_TRIS, 3)
+        bm = bmesh.new()  # its edge pressed into the skin all round (the decimation lifts it into a step)
+        bm.from_mesh(o.data)
+        for v in bm.verts:
+            if v.is_boundary:
+                q = V(v.co)
+                for _ in range(3):
+                    q = q - self.normal(q) * (self.sample(q[None])[0] + 0.013)
+                v.co = q
+        bm.to_mesh(o.data)
+        bm.free()
         n = len(o.data.vertices)
         for key, val in (('gid', -1.0), ('gv', 0.5), ('gu', 0.0), ('rnd', 0.0), ('lk', 0.0)):
             o.data.attributes.new(key, 'FLOAT', 'POINT').data.foreach_set('value', np.full(n, val, dtype=np.float32))
         self.parts.append((o, MOSS, 'Hips', {}))
+
+    def slab(self, k):
+        """A flat-topped angular rock, bevelled, its foot in the skin."""
+        x, y, rx, ry, _, rise, lean, seed = self.SLABS[k]
+        rng = np.random.default_rng(seed + 50)
+        o = self.outline(k)
+        c = V((x, y))
+        ground = lambda q: self.on_skin(q[0], q[1])  # noqa: E731
+        foot = V([ground(q) for q in o])
+        mid = V([ground(c + (q - c) * 0.5) for q in o])
+        top = max(mid[:, 2].mean(), foot[:, 2].mean() + 0.02) + rise
+        plane = lambda q: top + (q[0] - x) * lean[0] + (q[1] - y) * lean[1]  # noqa: E731
+        pts = []
+        for i, q in enumerate(o):
+            h = foot[i][2]
+            t = max(plane(q), h + 0.03)
+            pts.append(V((*(c + (q - c) * 0.97), h - 0.03)))
+            pts.append(V((*q, h + (t - h) * rng.uniform(0.42, 0.62))))
+            p = c + (q - c) * rng.uniform(0.7, 0.84)
+            pts.append(V((*p, plane(p) + rng.uniform(-0.008, 0.004))))
+        for j in range(2 if rx > 0.1 else 1):  # a low ridge
+            a = (0.6 + math.pi * j) + rng.uniform(-0.3, 0.3)
+            p = c + V((math.cos(a) * rx, math.sin(a) * ry)) * 0.3
+            pts.append(V((*p, plane(p) + rng.uniform(0.012, 0.02))))
+        bm = bmesh.new()
+        for p in pts:
+            bm.verts.new(p)
+        hull = bmesh.ops.convex_hull(bm, input=bm.verts[:])
+        bmesh.ops.delete(bm, geom=[v for v in set(hull['geom_interior'] + hull['geom_unused']) if isinstance(v, bmesh.types.BMVert)], context='VERTS')
+        bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(13), verts=bm.verts[:], edges=bm.edges[:])
+        self.edges += [(V(e.verts[0].co), V(e.verts[1].co)) for e in bm.edges if e.calc_face_angle(0) > 0.5]
+        bm.normal_update()
+        low = [f for f in bm.faces if f.normal.z < -0.3]
+        bmesh.ops.delete(bm, geom=low, context='FACES')
+        bmesh.ops.bevel(bm, geom=[e for e in bm.edges if not e.is_boundary and e.calc_face_angle(0) > 0.3], offset=0.0065, segments=1, affect='EDGES')
+        bmesh.ops.triangulate(bm, faces=bm.faces[:])
+        me = bpy.data.meshes.new('slab')
+        bm.to_mesh(me)
+        bm.free()
+        ob = bpy.data.objects.new('slab', me)
+        bpy.context.scene.collection.objects.link(ob)
+        for f in me.polygons:
+            f.use_smooth = False
+        g = self.rigid()
+        n = len(me.vertices)
+        co = pk.coords(ob)
+        lk = (co[:, 2] - co[:, 2].min()) / np.ptp(co[:, 2])
+        lk[np.argsort(co[:, 2])[:4]] = 0
+        for key, val in (('gid', np.full(n, g)), ('gv', lk), ('gu', np.zeros(n)), ('rnd', np.full(n, k)), ('lk', lk)):
+            me.attributes.new(key, 'FLOAT', 'POINT').data.foreach_set('value', val.astype(np.float32))
+        self.parts.append((ob, STONE, 'Hips', {}))
+
+    def on_skin(self, x, y):
+        zs = np.linspace(0.66, 0.1, 400)
+        i = np.nonzero(self.sample(np.stack([np.full(400, x), np.full(400, y), zs], axis=1)) < 0)[0]
+        return V((x, y, zs[i[0]] if len(i) else 0.1))
 
     def on_moss(self, x, y):
         """The top of the moss (or the skin) over (x, y)."""
@@ -349,7 +452,7 @@ class Frog(Pup):
         v = np.cross(d, u)
         c = q[-1]
         prof = ((0.12, -0.02, 0.0), (0.9, -0.3, 0.25), (1.02, -0.27, 0.35), (0.93, 0.02, 0.5), (0.6, 0.38, 0.75), (0.0, 0.56, 1.0))
-        sides = 12
+        sides = 14
         vs, gu, gv = [], [], []
         for rr, z, t in prof[:-1]:
             for i in range(sides):
@@ -421,7 +524,7 @@ class Frog(Pup):
         g = self.rigid()
         p = self.on_moss(x, y) - V((0, 0, 0.01))
         s = 1 if x > 0 else -1
-        fronds = ((s * 0.75, -0.75, 0.28), (s * 1.0, 0.05, 0.25), (s * 0.0, -1.0, 0.28), (s * 0.35, 0.75, 0.2), (-s * 0.85, -0.45, 0.2))
+        fronds = ((s * 0.75, -0.75, 0.2), (s * 1.0, -0.1, 0.17), (s * 0.1, -1.0, 0.18), (s * 1.0, 0.5, 0.13))
         for i, (dx, dy, ln) in enumerate(fronds):
             o = unit((dx, dy, 0))
             v = np.cross(UP, o)
@@ -462,14 +565,17 @@ class Frog(Pup):
         self.gid = 0
         self.parts = []
         self.caps = []
+        self.edges = []
         for s, t in ((-1, 'L'), (1, 'R')):
-            self.parts.append(cr.eye('eye' + t, self.eyeball(s), self.EYE_R, self.gaze(s), 'Head', segments=18, rings=12, keep_deg=100))
-            self.parts.append(cr.lid('lid' + t, self.eyeball(s), self.EYE_R * 1.08, self.gaze(s), 'Lid' + t, segs=12, rings=7))
+            self.parts.append(cr.eye('eye' + t, self.eyeball(s), self.EYE_R, self.gaze(s), 'Head', segments=18, rings=12, keep_deg=112))
+            self.parts.append(cr.lid('lid' + t, self.eyeball(s), self.EYE_R * 1.08, self.gaze(s), 'Lid' + t, segs=12, rings=7, cover=(-98, 80) if s > 0 else (-80, 98)))
         self.hind_legs()
         self.moss()
-        self.mushroom(-0.075, -0.13, 0.215, 0.122, (-0.1, 0.03, 0))
-        self.mushroom(-0.15, -0.265, 0.1, 0.086, (-0.3, -0.16, 0))
-        self.fern(0.075, -0.275)
+        for k in range(len(self.SLABS)):
+            self.slab(k)
+        self.mushroom(-0.17, -0.25, 0.14, 0.112, (-0.22, -0.1, 0))
+        self.mushroom(-0.085, -0.375, 0.07, 0.07, (-0.2, -0.4, 0))
+        self.fern(0.225, -0.115)
         self.lily(*self.LILY)
         return self.parts
 
@@ -500,7 +606,7 @@ class Frog(Pup):
         out = Wolf.skin(self, pet, bone, part, w)
         # the moss and what grows in it stay with the trunk, whatever the thighs do
         limb = [names.index(n) for n in names if n.startswith(self.LIMBS)]
-        m = np.isin(part, (MOSS, CAP, STEM, FERN, PETAL, PAD, HEART))
+        m = np.isin(part, (MOSS, CAP, STEM, FERN, PETAL, PAD, HEART, STONE))
         out[m, names.index('Hips')] += out[m][:, limb].sum(axis=1)
         for i in limb:
             out[m, i] = 0
@@ -525,6 +631,7 @@ class Frog(Pup):
         body = (ctx.part == cr.PART_BODY) | (ctx.part == cr.PART_LID)
         back = tx.smooth(-0.35, 0.25, ctx.N[:, 2]) * (1 - 0.6 * ctx.w('HandL', 'HandR', 'ToesL', 'ToesR'))
         ms = ctx.part == MOSS
+        st = ctx.part == STONE
 
         hdm = self.head_mask(ctx)
         self.wart_r = V([r for _, r in self.warts])
@@ -546,17 +653,25 @@ class Frog(Pup):
             f1, _ = tx.worley(p[ms], 62.0, seed=5)
             g1, _ = tx.worley(p[ms], 150.0, seed=6)
             h[ms] = 0.0065 * tx.smooth(0.7, 0.05, f1) + 0.0028 * tx.smooth(0.7, 0.05, g1)
+            q = p[st] + 0.012 * np.stack([tx.vnoise(p[st] * 22), tx.vnoise(p[st] * 22 + 5), tx.vnoise(p[st] * 22 + 11)], axis=1)
+            crack = np.full(len(q), 1.0)  # rock: a long crack or two across each slab, chipped planes, grain
+            for k, (x, y, rx, *_) in enumerate(self.SLABS):
+                for a, off in ((0.5 + k, 0.3), (2.0 + 0.6 * k, -0.35)):
+                    on = np.abs((q[:, 0] - x) * math.cos(a) + (q[:, 1] - y) * math.sin(a) - off * rx)
+                    crack = np.where(np.round(ctx.f['rnd'][st]) == k, np.minimum(crack, on), crack)
+            g1, _ = tx.worley(p[st], 70.0, seed=13)
+            h[st] = -0.006 * tx.smooth(0.0036, 0.0004, crack) + 0.003 * tx.fbm(p[st], 24.0, 3, seed=14) - 0.0016 * tx.smooth(0.35, 0.1, g1)
             return h
 
         n, h = tx.tangent_normals(height, ctx.P, ctx.N, ctx.T, ctx.B, 0.0014, 1.0)
-        n[~(body | ms)] = (0, 0, 1)
+        n[~(body | ms | st)] = (0, 0, 1)
         n /= np.linalg.norm(n, axis=1)[:, None]
         self.h = h
         return n
 
     # light enough that the shape holds at night from the player's place, 35 studs off
     SKIN = dict(BASE='#9CCB58', DARK='#528A46', TAN='#E4D272', LIGHT='#C8E67C', BELLY='#FCF4D6', FLASH='#E09C40')
-    GLOW = ('#F4FFFA', '#8CFFEC', '#46D6CC')
+    GLOW = ('#D6F6EA', '#6FD6CA', '#2F9A98')
 
     def paint(self, ctx):
         P, N, H, h = ctx.P, ctx.N, self.H, tx.hexc
@@ -657,10 +772,18 @@ class Frog(Pup):
         lidm = ctx.part == cr.PART_LID
         if lidm.any():
             rim = ctx.f['rim'][lidm]
-            c = tx.mix(c_['BASE'], c_['TAN'], 0.35) * (0.9 + 0.25 * g[lidm] + 0.15 * n2[lidm])[:, None]
+            c = self.dull(tx.mix(c_['BASE'], h('#E8B040'), 0.45)[None]) * (0.9 + 0.25 * g[lidm] + 0.15 * n2[lidm])[:, None]
             col[lidm] = tx.mix(c, c_['DARK'] * 0.7, tx.smooth(0.6, 0.95, rim))
+        # wet bog skin, not plastic: a quarter less colour, the back a tone darker than the flanks and the face
+        back = tx.smooth(0.1, 0.75, up + 0.4 * jag) * skin * (1 - 0.65 * hd) * (1 - 0.3 * limbs)
+        col = self.dull(col, 0.3) * (1.06 - 0.42 * back)[:, None]
         self.paint_growth(ctx, col, ao, n1, n2, n3)
         return np.clip(self.eyes(ctx, col), 0, 1)
+
+    @staticmethod
+    def dull(c, k=0.25):
+        g = c @ V((0.3, 0.59, 0.11))
+        return c + (g[:, None] - c) * k
 
     def paint_growth(self, ctx, col, ao, n1, n2, n3):
         P, N, h = ctx.P, ctx.N, tx.hexc
@@ -673,15 +796,32 @@ class Frog(Pup):
         m = ctx.part == MOSS
         f1, _ = tx.worley(P, 13.0, seed=4)
         k = np.clip(self.h / 0.009, 0, 1)
-        c = tx.mix(h('#6E9C34'), h('#BCE350'), tx.smooth(0.8, 0.25, f1 + 0.25 * n2) * 0.75 + 0.25 * up)
-        c = tx.mix(c, h('#F2FFA8'), tx.smooth(0.3, 0.9, k) * (0.45 + 0.4 * tx.smooth(0.5, 0.1, f1)))
+        c = tx.mix(h('#4E7428'), h('#92B440'), tx.smooth(0.8, 0.25, f1 + 0.25 * n2) * 0.75 + 0.25 * up)
+        c = tx.mix(c, h('#C8DC7C'), tx.smooth(0.3, 0.9, k) * (0.35 + 0.35 * tx.smooth(0.5, 0.1, f1)))
         c = tx.mix(c, h('#A88A3C'), tx.smooth(0.35, 0.7, n1 + 0.4 * n2) * 0.35)
         # (its rim is no dark gap from the side)
-        c = c * (0.8 + 0.34 * k)[:, None] * np.maximum(sh, 0.92 * tx.smooth(-0.075, -0.035, self.moss_edge(P))[:, None])
+        c = c * (0.8 + 0.34 * k)[:, None] * np.maximum(sh, 0.76 * tx.smooth(-0.05, -0.015, self.moss_edge(P))[:, None])
+        c = self.dull(c)
         for q, r in self.caps:  # the caps' light on the moss
             d = np.linalg.norm(P - q, axis=1)
-            c = tx.mix(c, glow[1] * (0.65 + 0.4 * k)[:, None], tx.smooth(r * 2.1, r * 0.9, d) * 0.5)
+            c = tx.mix(c, glow[1] * (0.65 + 0.4 * k)[:, None], tx.smooth(r * 1.7, r * 0.9, d) * 0.22)
         col[m] = c[m]
+        # the slabs: cool grey rock, pale worn edges, dark cracks; moss and damp creep in from the foot, ochre lichen
+        m = ctx.part == STONE
+        Q = P[m]
+        ed = np.full(len(Q), 9.0)
+        for a, b in self.edges:
+            ed = np.minimum(ed, seg_dist(Q, a, b)[1])
+        c = tx.mix(h('#ADB3B2'), h('#DCDDD3'), tx.smooth(-0.35, 0.45, n1[m] + 0.5 * n2[m]))
+        c = c * (0.93 + 0.07 * (rnd[m] % 2) + 0.1 * n3[m])[:, None]
+        c = c * (0.74 + 0.3 * tx.smooth(-0.1, 0.9, N[m][:, 2]))[:, None]
+        c = tx.mix(c, h('#F6F4EA'), tx.smooth(0.011, 0.003, ed + 0.012 * n2[m] + 0.006 * n3[m]) * tx.smooth(0.25, 0.6, gv[m]) * 0.5)
+        c = tx.mix(c, h('#3E4446'), tx.smooth(-0.0024, -0.0056, self.h[m]) * 0.65)
+        lich, _ = tx.worley(Q + 0.01 * n2[m][:, None], 13.0, seed=15)
+        c = tx.mix(c, h('#C2B068'), tx.smooth(0.26, 0.14, lich + 0.16 * n3[m] + 0.1 * n2[m]) * 0.45)
+        grown = tx.smooth(-0.022, 0.0, self.slab_dist(Q) + 0.03 * n2[m] + 0.018 * n1[m]) * tx.smooth(0.8, 0.45, gv[m])
+        c = tx.mix(c, h('#64793E') * (0.85 + 0.3 * n3[m])[:, None], grown * 0.75)
+        col[m] = c * (0.74 + 0.26 * ao[m])[:, None]
         # the lily: cream petals, warm at their roots, a yellow heart
         m = ctx.part == PETAL
         vein = 0.5 + 0.5 * np.sin(gv * 40)
@@ -697,18 +837,22 @@ class Frog(Pup):
         col[m] = (c * sh)[m]
         # the mushrooms shine by their colour alone: no light in the game
         m = ctx.part == CAP
-        c = tx.mix(glow[2], glow[1], tx.smooth(0.3, 0.6, gv + 0.06 * n2))
-        c = tx.mix(c, glow[0], tx.smooth(0.5, 0.95, gv + 0.12 * n2) * 0.85)
-        f1, _ = tx.worley(P, 30.0, seed=8)
-        c = tx.mix(c, V((1.0, 1.0, 1.0)), tx.smooth(0.3, 0.2, f1) * (gv > 0.42) * 0.8)
+        rag = gv + 0.05 * n2 + 0.03 * np.sin(gu * 2 * math.pi * 9)
+        c = tx.mix(glow[2], glow[1], tx.smooth(0.4, 0.68, rag))
+        c = tx.mix(c, glow[0], tx.smooth(0.66, 1.0, gv + 0.12 * n2) * 0.7)
+        c = c * (0.94 + 0.12 * np.sin(gu * 2 * math.pi * 26 + 3 * n2) * tx.smooth(0.8, 0.45, gv))[:, None]  # furrows run up from the rim
+        c = tx.mix(c, h('#1E5E62'), tx.smooth(0.76, 0.46, rag) * 0.85)  # a dark rim
+        f1, _ = tx.worley(P, 26.0, seed=8)
+        c = tx.mix(c, h('#E9EBDC'), tx.smooth(0.27, 0.19, f1) * (gv > 0.45) * 0.75)
+        c = tx.mix(c, h('#5C4C30'), tx.smooth(0.12, 0.42, n1 + 0.7 * n2) * tx.smooth(0.95, 0.4, gv) * 0.6)  # dirt
         gill = (gv < 0.3) * 1.0
-        c = tx.mix(c, tx.mix(glow[1], glow[0], 0.5 + 0.5 * np.sin(gu * 2 * math.pi * 22)), gill)
-        col[m] = (c * (0.8 + 0.2 * ao)[:, None])[m]
+        c = tx.mix(c, tx.mix(h('#2E6A68'), h('#C8E6D2'), 0.5 + 0.5 * np.sin(gu * 2 * math.pi * 24)), gill)
+        col[m] = (c * (0.7 + 0.3 * ao)[:, None])[m]
         m = ctx.part == STEM
-        c = tx.mix(h('#C9C2A0'), glow[0], tx.smooth(0.2, 1.0, ctx.f['lk']) * 0.8) * (1 + 0.1 * n3)[:, None]
+        c = tx.mix(h('#C9C2A0'), glow[0], tx.smooth(0.3, 1.0, ctx.f['lk']) * 0.4) * (1 + 0.16 * n3)[:, None]
         col[m] = (c * (0.6 + 0.4 * ao)[:, None])[m]
         m = ctx.part == FERN
-        c = tx.mix(h('#43923E'), h('#A8E45C'), tx.smooth(0.45, 1.0, gv) * 0.6 + 0.35 * tx.smooth(0.3, 1, gu))
+        c = tx.mix(h('#3C7A3A'), h('#8CBC58'), tx.smooth(0.45, 1.0, gv) * 0.6 + 0.35 * tx.smooth(0.3, 1, gu))
         c = tx.mix(c, h('#6A4A24'), one * (rnd > 8.5) * 0.7)
         col[m] = (c * (0.55 + 0.45 * ao)[:, None])[m]
 
@@ -727,14 +871,15 @@ class Frog(Pup):
             v /= np.linalg.norm(v, axis=1)[:, None]
             ang = np.degrees(np.arccos(np.clip(v @ g, -1, 1)))
             u, w = v @ sd, v @ up
-            c = tx.mix(h(self.IRIS[0]), h(self.IRIS[1]), tx.smooth(28, 70, ang) ** 1.2)
+            c = tx.mix(h(self.IRIS[0]), h(self.IRIS[1]), tx.smooth(28, 84, ang) ** 1.4)
             net = tx.vnoise(np.stack([np.arctan2(w, u) * 7, ang * 0.16, np.full(len(u), s * 3.0)], axis=1))
             c = tx.mix(c, h('#6A3A10'), tx.smooth(0.15, 0.6, net) * 0.55)
             pu = np.sqrt((u / self.PUPIL[0]) ** 2 + (w / (self.PUPIL[1] * (1 - 0.35 * (u / self.PUPIL[0]) ** 2))) ** 2)
             c = tx.mix(c, h('#FFE58A'), tx.smooth(1.35, 1.12, pu) * 0.8)
             c = tx.mix(c, h('#0A0705'), tx.smooth(1.1, 0.95, pu))
-            c = tx.mix(c, h(self.IRIS[2]), tx.smooth(66, 80, ang))
+            c = tx.mix(c, h(self.IRIS[2]), tx.smooth(88, 97, ang))
             c = c * (1 - 0.5 * tx.smooth(0.35, 0.85, w))[:, None]
+            c = tx.mix(c, h('#4A5C2C'), tx.smooth(-0.72, -0.8, w))  # the lower lid: a closed eye shows no gold
             c = tx.mix(c, V((1.0, 1.0, 0.96)), tx.smooth(0.978, 0.988, v @ unit(g + 0.38 * up + 0.3 * s * sd)))
             out[sel] = c
         col[em] = out
@@ -746,7 +891,7 @@ class Frog(Pup):
         n2 = tx.fbm(ctx.P, 11.0, 3, seed=51)
         g = np.clip(self.h / 0.005, 0, 1)
         out[:, 1] = np.clip(0.56 - 0.16 * g - 0.14 * tx.smooth(0.0, 0.4, n2) + 0.16 * tx.smooth(0.8, 0.3, ctx.ao) + 0.13 * self.head_mask(ctx), 0.36, 0.85)
-        for part, r in ((cr.PART_EYE, 0.1), (MOSS, 0.96), (PETAL, 0.6), (HEART, 0.8), (CAP, 0.38), (STEM, 0.6), (FERN, 0.8), (PAD, 0.75)):
+        for part, r in ((cr.PART_EYE, 0.1), (MOSS, 0.96), (STONE, 0.88), (PETAL, 0.6), (HEART, 0.8), (CAP, 0.5), (STEM, 0.6), (FERN, 0.8), (PAD, 0.75)):
             out[ctx.part == part, 1] = r
         return out
 

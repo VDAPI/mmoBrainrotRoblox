@@ -17,8 +17,8 @@ wq.sw.SPECS = [sf.SPEC]
 wq.PAWS = ('HandL', 'HandR', 'ToesL', 'ToesR')
 # (the moss counts as a plate: is the skin through it; the rest as gear: does it sink in the skin)
 wq.NAMES.update({wq.sw.LEATHER: 'mech', sf.PETAL: 'lilia', sf.HEART: 'serce_lilii', sf.PAD: 'lisc_lilii', sf.CAP: 'kapelusze',
-                 sf.STEM: 'trzony', sf.FERN: 'paproc'})
-wq.GEAR = (wq.sw.LEATHER, sf.PETAL, sf.HEART, sf.PAD, sf.CAP, sf.STEM, sf.FERN)
+                 sf.STEM: 'trzony', sf.FERN: 'paproc', sf.STONE: 'glazy'})
+wq.GEAR = (wq.sw.LEATHER, sf.PETAL, sf.HEART, sf.PAD, sf.CAP, sf.STEM, sf.FERN, sf.STONE)
 build = wq.cr.build
 
 

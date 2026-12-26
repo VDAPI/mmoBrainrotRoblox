@@ -164,7 +164,7 @@ zależy. Cenę nowej rzeczy pytamy w tle, praca nie czeka.
 **`postac.pet_drobne`** · modelarz-postaci · `spec_{cat,owl,frog}.py`
 1. Kotek: kaptur zaklinaczki z dziurami na uszy i dzwoneczek; ogon grubszy, pręgi mniej równe.
 2. Sowa: tarcza twarzy i pióra piersi jako zachodzące bryły zamiast kratki; na łapie obrączka, przy pasku zwój.
-3. Żaba: korona z sitowia i omszały grzbiet z dwoma grzybkami; mniej połysku skóry.
+3. Żaba „Bagienny głaz”: na grzbiecie 3 kanciaste płyty szarego kamienia, mech tylko w szczelinach i na brzegach, z lewej dwa niskie turkusowe grzyby, na prawym barku lilia; złote oczy widać też zza pleców; skóra przygaszona, nie plastikowa. Bez korony i niczego, co ją przypomina (właściciel 2026-12-11: „no crown”).
 4. Podpis musi być widać z góry pod 35 stopni, bo tak widzi go gracz.
 5. Każde ≤ 7000 trójkątów, szkielety i powieki bez zmian.
 

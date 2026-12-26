@@ -4,7 +4,7 @@ by the game's own motion (qa_motion.luau).
   python plansza_zabka.py --glb GLB --frames DIR --mode warianty|widoki|ruch|zblizenie|mrugniecie|kamera|przed_po|ikona
     --title T --out PNG [--outfit GLB] [--old GLB] [--px 330] [--samples 12]
 
-DIR holds pet_frog_{stand,hop,run}.json (lune run tools/pets/qa_motion.luau pet_frog hop 2,2.05,...,2.4).
+DIR holds pet_frog_{stand,walk,hop,run}.json (lune run tools/pets/qa_motion.luau pet_frog hop 2,2.05,...,2.4).
 `warianty` puts two GLBs (--old = the first) side by side; the old model is posed with --old_frames."""
 
 import argparse
@@ -90,12 +90,12 @@ def main():
     elif a.mode == 'ruch':
         scene(a.samples)
         _, arm = load(a.glb, GAME)
-        for name, lab in (('hop', 'skok 6 studow/s'), ('run', 'bieg 16 studow/s')):
+        for name, lab in (('walk', 'chod 2,5 studa/s'), ('hop', 'skok 6 studow/s'), ('run', 'bieg 16 studow/s')):
             fr = frames(name)
             for n, i in enumerate((1, 3, 5, 7)):
                 pose(arm, fr[i])
-                look(f'{lab} {n + 1}/4', (90, 60, 120, 90)[n] if name == 'hop' else (90, 90, 178, 90)[n], (4, 10, 8, 4)[n] if n != 2 or name == 'hop' else 35,
-                     6.8, (0, -0.35, 0.85 if name == 'hop' else (0.8, 0.9, 1.2, 1.5)[n]))
+                look(f'{lab} {n + 1}/4', (90, 90, 178, 90)[n] if name == 'run' else (90, 60, 120, 90)[n], (4, 10, 8, 4)[n] if n != 2 or name != 'run' else 35,
+                     6.8, (0, -0.35, {'walk': 0.65, 'hop': 0.85}.get(name) or (0.8, 0.9, 1.2, 1.5)[n]))
         sheet(tiles, 4, a.title, a.out, labels)
     elif a.mode == 'zblizenie':
         scene(a.samples)
