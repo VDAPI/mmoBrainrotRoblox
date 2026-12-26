@@ -1,7 +1,7 @@
 """Review boards of the foxes (postac.pet_lis; the snow fox can use them with --model pet_snowfox): the exported GLB at its
 size in the game (Data/PetRigs `scale` 1.5), posed by the game's own motion (qa_motion.luau).
 
-  python plansza_lis.py --glb GLB --frames DIR --mode szybko|widoki|ruch|zblizenie|kamera|przed_po|warianty|ikona --title T
+  python plansza_lis.py --glb GLB --frames DIR --mode szybko|widoki|ruch|zblizenie|kamera|snieg|przed_po|warianty|ikona --title T
     --out PNG [--model pet_fox] [--outfit GLB] [--old GLB] [--px 330] [--samples 12]
 
 DIR holds <model>_{stand,walk,trot,run,sit}.json (lune run tools/pets/qa_motion.luau pet_fox walk 2,2.1,...).
@@ -154,6 +154,34 @@ def main():
             im.paste(s.resize((192, 108), Image.LANCZOS), (x + 440, y + 244))
             d.rectangle((x + 439, y + 243, x + 632, y + 352), outline='#E8E4D8')
             d.text((x + 8, y + 6), lab + ' (wycinek x4, w rogu caly ekran)', font=f, fill='#FFFFFF')
+        im.save(a.out)
+        print('saved', a.out)
+    elif a.mode == 'snieg':  # the player's camera on snow: the whole screen at 1x, a crop x4 from behind and from the front
+        from PIL import Image, ImageDraw, ImageFont
+        shots = []
+        for yaw in (180, 0):
+            scene(a.samples)
+            bpy.data.objects['__floor'].data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.8, 0.84, 0.9, 1)
+            new, _ = load(a.outfit, 1)
+            stand_outfit(new)
+            objs, arm = load(a.glb, GAME)
+            if a.frames:
+                pose(arm, frames('trot')[1])
+            place(objs, 3.2, -0.6, -20)
+            t, p = (0, 0, 2.4), f'{a.out}.{len(shots)}.png'
+            shoot(p, around(t, 35, yaw, 35), t, 1280, 720, fov=70)
+            shots.append(Image.open(p).convert('RGB'))
+            os.remove(p)
+        im = Image.new('RGB', (1280, 34 + 720 + 360), '#1E222B')
+        d = ImageDraw.Draw(im)
+        f = ImageFont.truetype(FONT, 14)
+        d.text((10, 8), a.title, font=f, fill='#E8E4D8')
+        im.paste(shots[0], (0, 34))
+        for k, lab in enumerate(('zza plecow (wycinek x4)', 'z przodu (wycinek x4)')):
+            x0 = 520 if k else 600
+            im.paste(shots[k].crop((x0, 330, x0 + 160, 420)).resize((640, 360), Image.LANCZOS), (k * 640, 754))
+            d.text((k * 640 + 8, 760), lab, font=f, fill='#1E222B')
+        d.text((8, 40), 'caly ekran 1:1, 1280 x 720', font=f, fill='#1E222B')
         im.save(a.out)
         print('saved', a.out)
     elif a.mode == 'przed_po':

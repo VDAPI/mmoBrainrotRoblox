@@ -1,7 +1,7 @@
 """The snow fox (pet_snowfox, the season s1 pet; postac.pet_sniezny_lis, 2026-12-26): an arctic fox on the red fox's body
 (`FoxBody`), but another animal: a round head on a short blunt muzzle, small round ears, a trunk that is all winter coat,
 a ruff in rows, thick furred legs and a tail as thick as the trunk. White that is never flat: every tuft is cold
-blue-grey at its root. It wears a woollen scarf of the frozen north: blue, two broad cream bands on its end lined with white
+blue-grey at its root. It wears a woollen scarf of the frozen north: blue, one cream band on its broad end lined with white
 fur; the end lies on the back (no bone of its own) and falls over the left flank; a brass snowflake holds it.
 
 Same skeleton as before (Data/PetRigs fits as it is). Budget: 8000 triangles, atlas 1024.
@@ -35,11 +35,12 @@ class SnowFox(FoxBody):
     LEG_R = dict(FoxBody.LEG_R, arm=(0.092, 0.074), fore=(0.074, 0.063), wrist=(0.06, 0.061), thigh=(0.108, 0.084),
                  shin=(0.077, 0.06), hock=(0.056, 0.058))
     PAWS = (0.073, 0.092, 0.044)
-    TAIL_R = [0.095, 0.165, 0.205, 0.205, 0.115, 0.045]
-    TAIL_ROWS = ((0.45, 6, 0.32, 0.25, 0.08), (1.1, 7, 0.46, 0.33, 0.05), (1.75, 8, 0.52, 0.36, 0.06),
-                 (2.4, 8, 0.54, 0.36, -0.05), (3.05, 8, 0.5, 0.33, -0.17), (3.7, 7, 0.42, 0.27, -0.16))  # few, broad
+    TAIL_R = [0.095, 0.165, 0.205, 0.205, 0.142, 0.055]
+    TAIL_ROWS = ((0.45, 6, 0.32, 0.25, 0.08), (1.1, 8, 0.44, 0.32, -0.03), (1.75, 9, 0.44, 0.31, -0.12),
+                 (2.35, 11, 0.44, 0.25, -0.12), (2.85, 13, 0.4, 0.2, -0.16), (3.3, 13, 0.38, 0.18, -0.19),
+                 (3.75, 11, 0.36, 0.16, -0.22), (4.2, 9, 0.34, 0.135, -0.2))  # broad, the last third in narrow close ones
     TAIL_UNDER = 0.66
-    TIP_TUFTS = (6, 0.39, 0.19)
+    TIP_TUFTS = (7, 0.42, 0.135)
     CALM = 0.35  # how much of the coat's painted light and shade is taken back (the coat's own colour kept)
     SOFT = 0.6  # how far a tuft's normals on the trunk and the tail turn to the skin's under it: no glitter from afar
     # the head: round, a short muzzle, small round ears far apart
@@ -70,6 +71,8 @@ class SnowFox(FoxBody):
     LINE = '#141722'
     INNER = '#C4AEB0'
     SHADE = '#A6B7D0'
+    COOL = '#5F93D6'  # the back and the tail's root lean to it (snow is white too)
+    COOL_K = 0.17
     MASK = 0.3
     EAR_BACK = 0.35
 
@@ -230,7 +233,7 @@ class SnowFox(FoxBody):
 
     # (0.02-0.034 studs over the skin through the motion)
     LIE = ((0.37, 40), (0.3, 26), (0.21, 13), (0.11, 1), (0.005, -10), (-0.1, -21), (-0.195, -33), (-0.275, -47), (-0.335, -62))
-    END_W = (0.19, 0.215, 0.235, 0.245, 0.25, 0.255, 0.26, 0.26, 0.26)
+    END_W = (0.2, 0.25, 0.295, 0.32, 0.33, 0.335, 0.34, 0.34, 0.34)
 
     def lying(self):
         """Where the long end lies: (inside point, direction), from under the wrap over the withers down the left flank."""
@@ -377,6 +380,11 @@ class SnowFox(FoxBody):
         self.field = col.copy()
         self.end = tail * tx.smooth(0.7, 0.8, ts)
         self.black = np.zeros(ctx.n)
+        self.cool = np.maximum(tx.smooth(0.0, 0.14, rise + jag) * (1 - tail) * (1 - 0.75 * hm), tail * tx.smooth(0.55, 0.25, ts + jag))
+        # the brush's end: its gaps light, no dark scales from behind
+        rear = tail * tx.smooth(0.3, 0.5, ts)
+        self.tip = self.tip * (1 - 0.25 * rear)
+        self.white = np.maximum(self.white, rear)
         return col
 
     def face(self, ctx, col, hd, cl, fuzz):
@@ -392,10 +400,12 @@ class SnowFox(FoxBody):
         """The coat's light and shade drawn together, the tail's point plain white."""
         m = np.where(ctx.part == LOCK, 1.0, (ctx.part == cr.PART_BODY) * (1 - self.head_mask(ctx)))
         col[:] = tx.mix(col, self.field, m * self.CALM)
-        col[:] = tx.mix(col, tx.hexc(self.PALE), np.where((ctx.part == LOCK) | (ctx.part == cr.PART_BODY), self.end, 0) * 0.85)
+        col[:] = tx.mix(col, tx.hexc(self.PALE), np.where((ctx.part == LOCK) | (ctx.part == cr.PART_BODY), self.end, 0) * 0.45)
+        fur = (ctx.part == LOCK) | (ctx.part == cr.PART_BODY)
+        col[:] = tx.mix(col, tx.hexc(self.COOL) * (col.mean(axis=1) / 0.95)[:, None], self.cool * fur * self.COOL_K)
 
     WOOL = ('#294C88', '#101F40', '#F1EAD6', '#5F8AC0')  # blue, its shade, cream wool, ice blue
-    BANDS = ((0.15, 0.266), (0.345, 0.461))  # the cream bands of a free end: from its end back (0.15 studs in the game)
+    BANDS = ((0.24, 0.35),)  # the cream band of a free end: from its end back, blue on both sides of it
 
     def paint_gear(self, ctx, col, ao):
         self.calm(ctx, col)
@@ -406,7 +416,7 @@ class SnowFox(FoxBody):
         n4 = tx.fbm(P, 9.0, 2, seed=2)
         shade = (0.35 + 0.65 * ao)[:, None]
         m = ctx.part == CLOTH
-        fly = gu >= 0  # (below 0: a free end, plain with two broad bands)
+        fly = gu >= 0  # (below 0: a free end, plain with one broad band)
         # thick yarn: columns of V stitches
         row, rib = gu * 60, gv * 15
         v = np.abs(np.modf(np.abs(rib))[0] - 0.5) * 2
