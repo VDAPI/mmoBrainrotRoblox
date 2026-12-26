@@ -48,7 +48,7 @@ PAL = {
     'sciolka': '#3B312B', 'sciolka2': '#453930', 'ziemia': '#2E2725', 'ziemia2': '#383029', 'ciemny': '#121114', 'bloto': '#292320', 'slad': '#2C2521',
     'sciezka': '#54463A', 'mech': '#526331', 'mech2': '#67773A', 'mech3': '#3E4A2D', 'trawa_b': '#46543A',
     # slate
-    'skala': '#484B47', 'skala2': '#3B3E3B', 'skala3': '#555851',
+    'skala': '#41443F', 'skala2': '#363936', 'skala3': '#4C4F48',
     # dead wood: brown-grey bark in three tones, bare worn wood, rot; roots
     'kora': '#5B534C', 'kora2': '#483F3A', 'kora_z': '#2D2827', 'kora_s': '#83755F', 'prochno': '#241D1B', 'korzen': '#6A5C4B', 'korzen2': '#4F4338',
     # slime: a dark body, a middle tone, few bright runs; the glow only in the pods and the Mother's eyes; the pool's crust
@@ -277,9 +277,9 @@ GATE, DOOR = (0.0, -46.0), (0.0, -66.0)
 STUMP = (0.0, 45.0)
 ELITE = (1.0, 8.6, 14.4)                     # the Elite's basin (Data/WorldModels camp.elite)
 POOL = (0.0, 25.2, 11.6, 5.0)                # the pool under the Mother's mouth: x, y, half axes
-POOL_Z = 1.05
-CART = (21.0, -14.5, 0.62)
-WELL = (-23.2, -13.8, 2.5)
+POOL_Z = 0.72
+CART = (25.2, -10.8, 0.9)
+WELL = (-25.8, -12.2, 2.5)
 CHEST = (19.4, -5.2, 0.55)
 # flat shelves: x, y, r, z, blend
 FLATS = [(-35, 1, 6.0, 7.0, 4.0), (-24, 35, 5.5, 11.0, 4.0), (34, -4, 6.0, 5.5, 4.0), (36, 17, 5.5, 10.0, 4.0), (43, 36, 7.5, 16.0, 5.0),
@@ -353,7 +353,7 @@ def ground_z(x, y):
         z = 0.0 if way_free(x, y, 3.5) or y < -44 or q < 21 else 0.24 * n * smooth(-d / 5)
         t = math.degrees(math.atan2(y - ELITE[1], x - ELITE[0]))
         side = smooth((abs(t + 90) - 48) / 22) if t < 90 and t > -270 else 1.0        # open towards the plaza
-        z += 1.15 * side * max(0.0, 1 - ((q - 18.0) / 3.1) ** 2) if abs(q - 18.0) < 3.1 and y < 24 else 0.0
+        z += 0.95 * side * max(0.0, 1 - ((q - 18.0) / 3.1) ** 2) if abs(q - 18.0) < 3.1 and y < 24 else 0.0
     else:
         k = edge_k(x, y)
         f = smooth((y + 62) / 34)                       # the banks die out towards the way in
@@ -501,7 +501,7 @@ def stream(P, W, seed, m='sluz_c', bank='bloto', h=0.2):
         row = []
         for off, dz in ((w * 1.55 + 0.7 * hsh(seed, i, 3), -0.1), (w * 1.2, 0.11), (w, h), (-w, h), (-w * 1.2, 0.11), (-w * 1.55 - 0.7 * hsh(seed, i, 5), -0.1)):
             p = q + s * off
-            row.append(Vector((p.x, p.y, ground_z(p.x, p.y) + dz)))
+            row.append(Vector((p.x, p.y, ground_z(p.x, p.y) + (dz if 0 < i < k - 1 else -0.1))))
         rows.append(row)
     for a, b_ in zip(rows, rows[1:]):
         for c in range(5):
@@ -617,16 +617,16 @@ def floor_wear():
     global G
     G = 'kaluze'
     stream([(-9.5, -4.0), (-13.5, -11), (-11.0, -19), (-14.5, -27), (-12.0, -36), (-9.8, -44)], [1.5, 1.15, 0.95, 0.8, 0.6, 0.25], 3)
-    stream([(11.5, -4.0), (16.0, -11.5), (19.5, -17)], [1.4, 1.1, 1.5], 8)
-    stream([(-13.5, -11), (-17.6, -13.5), (-20.6, -14.2)], [0.8, 0.7, 0.9], 9)
-    for i, (x, y, rx, ry, rz) in enumerate(((20.5, -15.5, 6.2, 4.2, 0.5), (-22.0, -14.5, 4.8, 4.2, 0.2), (3.5, -33.5, 3.0, 1.7, 0.4), (6.5, -17.0, 3.6, 2.0, -0.5), (-3.5, -46, 2.0, 1.2, 0.8))):
+    stream([(11.5, -4.0), (15.4, -9.0), (20.5, -12.0)], [1.4, 1.1, 1.5], 8)
+    stream([(-13.5, -11), (-18.0, -13.8), (-22.6, -13.4)], [0.8, 0.7, 0.9], 9)
+    for i, (x, y, rx, ry, rz) in enumerate(((22.6, -11.4, 5.6, 4.4, 0.8), (-24.0, -13.2, 4.8, 4.2, 0.2), (3.5, -33.5, 3.0, 1.7, 0.4), (6.5, -17.0, 3.6, 2.0, -0.5), (-3.5, -46, 2.0, 1.2, 0.8))):
         patch('bloto', x, y, rx, ry, 40 + i, 0.12, 12, rz)
         patch('sluz_c', x, y, rx * 0.66, ry * 0.62, 60 + i, 0.21, 10, rz, z=None)
-    for i, (x, y, r) in enumerate(((-13.6, -27.5, 0.5), (-11.4, -18.6, 0.6), (16.6, -12.4, 0.55), (19.0, -16.8, 0.8), (7.2, -17.3, 0.6), (-13.2, -10.3, 0.7), (3.0, -33.4, 0.45), (-21.0, -12.4, 0.6))):
+    for i, (x, y, r) in enumerate(((-13.6, -27.5, 0.5), (-11.4, -18.6, 0.6), (15.8, -9.6, 0.55), (20.4, -13.4, 0.7), (7.2, -17.3, 0.6), (-13.2, -10.3, 0.7), (3.0, -33.4, 0.45), (-21.6, -11.6, 0.6))):
         bubble(x, y, 0.22, r, i, 'sluz')
         bubble(x + r * 1.5, y + r * 0.7, 0.22, r * 0.55, i + 3, 'sluz_j' if i % 2 else 'sluz')
     G = 'slady'
-    for i, (x, y, a, s) in enumerate(((1.8, -52.5, 1.45, 1.0), (-2.4, -43.8, 1.75, 1.05), (3.2, -39.5, 1.4, 1.05), (-3.4, -29.5, 1.7, 1.1), (2.2, -21.0, 1.3, 1.1), (13.0, -25.5, 0.6, 0.85))):
+    for i, (x, y, a, s) in enumerate(((0.8, -51.5, 1.45, 1.0), (-2.4, -42.8, 1.75, 1.05), (3.2, -39.5, 1.4, 1.05), (-3.4, -29.5, 1.7, 1.1), (2.2, -21.0, 1.3, 1.1))):
         ent_print(x, y, a, s, 100 + 7 * i)
     G = 'liscie'
     for i, (x, y, r, n) in enumerate(((-7.5, -51, 5, 9), (8.5, -45, 4, 8), (-19, -24, 5, 12), (17.5, -30, 4, 9), (8, -10, 5, 7), (-6, -20, 6, 9), (22, -5, 4, 9), (-22, -4, 4, 9), (6, -58, 4, 6))):
@@ -667,7 +667,8 @@ def crag(x, y, z, L, W, H, rz, seed):
             J = [rr.uniform(0.86, 1.14) for _ in A]
             t = ring(0.72, top, 1.0)
             hull(('skala', 'skala2', 'skala3')[(seed + k) % 3], ring(1.28, -H) + ring(1.02, top - (H + top) * 0.38, 1.6) + t)
-            hull(('mech', 'mech2', 'mech3')[(seed + k) % 3], [(px, py, pz - 0.5) for px, py, pz in ring(0.76, top, 1.0)] + [(px, py, pz + 0.5) for px, py, pz in ring(0.56, top, 1.0)])
+            if k == 0:
+                hull(('mech', 'mech3')[seed % 2], [(px, py, pz - 0.5) for px, py, pz in ring(0.76, top, 1.0)] + [(px, py, pz + 0.5) for px, py, pz in ring(0.56, top, 1.0)])
 
 
 def rocks():
@@ -706,7 +707,7 @@ class Trunk:
     """A dead giant: a barked shell round a leaning axis with buttress folds at its foot, ridges and furrows, a broken jagged
     top, opened along a gap (half angle `gap(z)`) where it is hollow. `fa` = the gap's direction."""
 
-    def __init__(self, x, y, z, h, r, lean, fa, gap=None, seed=1, n=18, prof=None, jag=0.16, thick=0.74, levels=None, folds=5):
+    def __init__(self, x, y, z, h, r, lean, fa, gap=None, seed=1, n=16, prof=None, jag=0.16, thick=0.74, levels=None, folds=5):
         rr = self.rr = random.Random(seed)
         self.x, self.y, self.z, self.h, self.r, self.lean, self.fa, self.seed = x, y, z, h, r, lean, fa, seed
         self.wob = [rr.uniform(-1, 1) for _ in range(4)]
@@ -840,7 +841,7 @@ class Trunk:
                 tube('kora2', [q, p1, q + e * L], [w * r_ * 1.1, w * r_ * 0.65, 0.05], 3, 1, None, None, 0.1, 2, tip=False)
             if moss:
                 for q, r_ in ((q0.lerp(q1, 0.75), 1.3), (q2, 0.8)):
-                    curtain(q - Vector((0, 0, w * r_ * 0.55)), d, self.h * rr.uniform(0.09, 0.17), 4, L * 0.09, self.seed + i)
+                    curtain(q - Vector((0, 0, w * r_ * 0.55)), d, self.h * rr.uniform(0.09, 0.17), 3, L * 0.09, self.seed + i)
 
 
 def fungus(c, a, R, seed, th=1.0, m=None, n=7):
@@ -931,19 +932,21 @@ def giants():
             for sd in (-1, 1):                            # the arms: two old boughs sunk down, the fingers in the earth
                 a = fa + sd * 1.35
                 q0 = T.on(h * 0.42, a, 0.7)
-                q1 = q0 + Vector((math.cos(a) * r * 0.9, math.sin(a) * r * 0.9, 0.6))
-                px, py = T.x + math.cos(fa + sd * 1.15) * r * 1.95, T.y + math.sin(fa + sd * 1.15) * r * 1.95
+                q1 = q0 + Vector((math.cos(a) * r * 0.75, math.sin(a) * r * 0.75, -h * 0.035))
+                k = 1.55 if key == 't1' and sd > 0 else 1.95        # (clear of the Mother's lowest step)
+                px, py = T.x + math.cos(fa + sd * 1.15) * r * k, T.y + math.sin(fa + sd * 1.15) * r * k
                 q2 = Vector((px, py, ground_z(px, py) + h * 0.15))
                 fx, fy = T.x + math.cos(fa + sd * 0.75) * r * 1.8, T.y + math.sin(fa + sd * 0.75) * r * 1.8
                 q3 = Vector((fx, fy, ground_z(fx, fy) + 1.0))
-                tube('kora2', [q0, q1, q2, q3], [r * 0.27, r * 0.25, r * 0.17, r * 0.2], 5, 2, 'mech3', 'kora_z', 0.14, i + sd)
-                curtain(q1.lerp(q2, 0.35) - Vector((0, 0, r * 0.15)), (px - T.x, py - T.y), r * 0.9, 4, r * 0.25, 340 + i)
+                qm = q1.lerp(q2, 0.45) + Vector((math.cos(a), math.sin(a), 0)) * r * 0.3
+                Q = tube('kora2', [q0, q1, qm, q2, q3], [r * 0.34, r * 0.32, r * 0.26, r * 0.18, r * 0.21], 5, 1, 'mech3', 'kora_z', 0.14, i + sd)
+                curtain(Q[1] - Vector((0, 0, r * 0.12)), Q[2] - Q[0], r * 0.9, 4, r * 0.18, 340 + i)
                 for f in range(3):
                     b_ = fa + sd * 0.62 + (f - 1) * 0.6
                     ex, ey = fx + math.cos(b_) * 3.0, fy + math.sin(b_) * 3.0
                     tube('kora_s', [q3, q3.lerp(Vector((ex, ey, ground_z(ex, ey))), 0.55) + Vector((0, 0, 0.7)), (ex, ey, ground_z(ex, ey) - 0.4)], [r * 0.12, r * 0.1, 0.12], 4, 1, None, None, 0.1, f)
         a = tw + (1.05 if fc else rr.choice((-0.9, 0.9)))
-        tier(T, a, h * (0.3 if key != 'p2' else 0.62), 3 if fc else 4, r * 0.42, 900 + i * 7, h * 0.05)
+        tier(T, a, h * (0.3 if key != 'p2' else 0.62), 3, r * 0.42, 900 + i * 7, h * 0.05)
         TREES[key] = T
 
 
@@ -997,6 +1000,10 @@ class Mother:
         for i in range(n):                                # the broken crown: two horns of wood over the temples, low at the brow
             u = abs(U[i])
             grid[i, k - 1][1] += 9.0 * math.exp(-((u - 0.95) / 0.28) ** 2) - 3.5 * math.exp(-(u / 0.4) ** 2) + (2.2 if i % 2 else -1.8) + rr.uniform(-1, 1)
+            if u > 2.7:
+                grid[i, k - 1][1] = 31.3 + 0.5 * (i % 2)
+                grid[i, k - 2][1] = 30.4
+                grid[i, k - 3][1] = 29.2
         S = {key: self.skin(u, z, key[0], key[1]) for key, (u, z) in grid.items()}
         self.S = S
 
@@ -1035,7 +1042,12 @@ class Mother:
                 c.z = sum(p.z for p in q) / 4
                 face('prochno', q, c - sum(q, Vector()) / 4)
             face('kora_s', [S[i, k - 1], S[i2, k - 1], inner[i2, k - 1], inner[i, k - 1]], (0, 0, 1))
-            face('ciemny', [inner[i, k - 3], inner[i2, k - 3], Vector((self.x, self.y, 30.0))], (0, 0, 1))
+            c = Vector((self.x, self.y + 1.0, 31.2))       # filled with the slime that finds its way out below
+            p, q = inner[i, k - 3].copy(), inner[i2, k - 3].copy()
+            p.z = q.z = 31.1
+            a, b = c.lerp(p, 0.45 + 0.25 * hsh(i, 6)), c.lerp(q, 0.45 + 0.25 * hsh(i2, 6))
+            face('sluz_c', [p, q, b, a], (0, 0, 1))
+            face('sluz', [a, b, c], (0, 0, 1))
         for h_, (i0, i1, j0, j1) in enumerate(holes):     # the cavities: a lip of torn wood, rot, darkness
             loop = [(i, j0) for i in range(i0, i1)] + [(i1, j) for j in range(j0, j1)] + [(i, j1) for i in range(i1, i0, -1)] + [(i0, j) for j in range(j1, j0, -1)]
             A = [S[p] for p in loop]
@@ -1095,16 +1107,15 @@ def mother():
     rr = random.Random(77)
     yc = STUMP[1]
     for sd in (-1, 1):                                    # the brows over the relief, grown on into the antlers
-        tube('kora_s', [(sd * 1.0, yc - 16.6, 24.0), (sd * 4.2, yc - 16.4, 26.2), (sd * 8.4, yc - 13.6, 26.7), (sd * 12.0, yc - 9.6, 23.6), (sd * 13.8, yc - 6.0, 19.0)], [0.6, 1.35, 1.45, 1.0, 0.3], 6, 2, 'mech3', 'kora_z', 0.16, 5 + sd)
+        tube('kora_s', [(sd * 1.0, yc - 16.6, 24.0), (sd * 4.2, yc - 16.4, 26.2), (sd * 8.4, yc - 13.6, 26.7), (sd * 12.0, yc - 9.6, 23.6), (sd * 13.8, yc - 6.0, 19.0)], [0.6, 1.35, 1.45, 1.0, 0.3], 6, 2, 'mech3', 'kora_z', 0.3, 5 + sd)
         # the antlers: two great dead boughs from the temples
         P = [(sd * 8, yc - 1, 28.0), (sd * 14.0, yc - 4, 36.0), (sd * 15.5, yc - 7.5, 45.0), (sd * 21.5, yc - 9, 51.0), (sd * 23.0, yc - 13, 60.0)]
-        tube('kora2', P, [3.0, 2.3, 1.7, 1.1, 0.12], 7, 2, 'mech3', 'kora_z', 0.14, 9 + sd, tip=False)
+        Q = tube('kora2', P, [3.0, 2.3, 1.7, 1.1, 0.12], 6, 2, 'mech3', 'kora_z', 0.14, 9 + sd, tip=False)
         for q, e, w in ((P[1], (sd * 9.5, -5, 4.5), 1.1), (P[2], (sd * -5.5, -4.5, 9.0), 0.95), (P[2], (sd * 10.5, -1, 2.0), 0.8), (P[3], (sd * 6.5, 1, 8.0), 0.7), (P[3], (sd * -1.5, -8.5, 3.0), 0.6)):
             q, e = Vector(q), Vector(e)
             tube('kora', [q, q + e * 0.5 + Vector((0, 0, -0.8)), q + e], [w, w * 0.6, 0.08], 5, 1, None, 'kora_z', 0.12, 3, tip=False)
-        for q0, q1, L, sp in ((P[1], P[2], 7.5, 1.5), (P[2], P[3], 9.5, 2.4), (P[3], P[4], 6.0, 0.9)):
-            c = Vector(q0).lerp(Vector(q1), 0.5)
-            curtain(c - Vector((0, 0, 1.0)), (q1[0] - q0[0], q1[1] - q0[1]), L, 7, sp, 41 + sd)
+        for q, L, sp in ((3, 7.5, 1.0), (5, 9.5, 2.0), (6, 6.0, 0.8)):
+            curtain(Q[q] - Vector((0, 0, 0.8)), Q[q + 1] - Q[q - 1], L, 6, sp, 41 + sd)
         c = Vector(P[1]) + Vector((sd * 4.8, -2.5, 0.9))
         curtain(c, (sd * 9.5, -5), 7.0, 5, 2.4, 45 + sd)
     for u, z, l_, w, m in ((0.0, 29.6, 2.6, 0.13, 'kora_s'), (0.24, 30.6, 2.2, 0.1, 'kora'), (-0.27, 31.0, 2.8, 0.11, 'kora2'), (0.55, 30.2, 2.6, 0.12, 'kora'), (-0.6, 29.8, 2.4, 0.12, 'kora_s'),
@@ -1121,15 +1132,15 @@ def mother():
         curtain(T.on(10.8, a, 1.13), (-math.sin(a), math.cos(a)), 6.0, 6, 2.2, 51 + sd)
         curtain((sd * 12.8, yc - 8.4, 21.0), (1, sd), 5.0, 4, 1.2, 54 + sd)
     G = 'matka_rece'
-    for sd in (-1, 1):                                    # the arms: from the shoulders round the basin, the hands on the ground
-        P = [(sd * 11.5, 36.5, 14.5), (sd * 17.2, 30.0, 11.5), (sd * 18.6, 22.0, 5.8), (sd * 18.4, 14.0, 2.6), (sd * 17.8, 7.5, 1.6)]
-        tube('korzen', P, [3.0, 2.5, 2.0, 1.55, 1.6], 7, 2, 'mech3', 'korzen2', 0.16, 21 + sd)
-        tube('korzen2', [(sd * 12.5, 34.0, 10.0), (sd * 18.6, 28.5, 8.6), (sd * 17.0, 21.5, 6.3), (sd * 19.9, 15.0, 2.6), (sd * 19.2, 10.0, 0.2)], [1.3, 1.1, 0.9, 0.75, 0.4], 5, 2, 'mech3', None, 0.14, 31 + sd)
+    for sd, o in ((-1, 0.3), (1, 1.3)):                   # the arms: from the shoulders round the basin, the hands on the ground
+        P = [(sd * 11.5, 36.5, 14.5), (sd * 17.2, 30.0, 11.5), (sd * (18.6 + o * 0.5), 22.0, 5.8), (sd * (18.4 + o), 14.0, 2.6), (sd * (17.8 + o), 7.5, 1.6)]
+        tube('korzen', P, [3.0, 2.5, 2.0, 1.55, 1.6], 6, 2, 'mech3', 'korzen2', 0.16, 21 + sd)
+        tube('korzen2', [(sd * 12.5, 34.0, 10.0), (sd * 18.6, 28.5, 8.6), (sd * 17.0, 21.5, 6.3), (sd * (19.9 + o), 15.0, 2.6), (sd * (19.2 + o), 10.0, 0.2)], [1.3, 1.1, 0.9, 0.75, 0.4], 5, 2, 'mech3', None, 0.14, 31 + sd)
         curtain((sd * 17.8, 26.0, 7.2), (0, 1), 4.6, 7, 3.2, 47 + sd)
         for f, (dx, dy) in enumerate(((-3.6, -3.4), (-1.3, -5.6), (1.6, -5.4), (3.9, -2.8))):
-            h = Vector((sd * 17.8, 7.2, 1.5))
-            e = Vector((sd * (17.8 + dx), 7.2 + dy, 0))
-            tube('korzen', [h, h.lerp(e, 0.5) + Vector((0, 0, 0.75)), h.lerp(e, 0.85) + Vector((0, 0, -0.1)), (e.x + sd * dx * 0.1, e.y + dy * 0.1, -0.4)], [0.95, 0.72, 0.5, 0.16], 5, 1, None, 'korzen2', 0.12, f)
+            h = Vector((sd * (17.8 + o), 7.2, 1.5))
+            e = Vector((sd * (17.8 + o + dx), 7.2 + dy, 0))
+            tube('korzen', [h, h.lerp(e, 0.5) + Vector((0, 0, 0.75)), h.lerp(e, 0.85) + Vector((0, 0, -0.1)), (e.x + sd * dx * 0.1, e.y + dy * 0.1, -0.4)], [1.0, 0.76, 0.52, 0.16], 4, 1, None, 'korzen2', 0.12, f)
         # the Mother's roots, over the ground to the sides and behind
         for u, L, w in ((1.0, 5, 1.9), (1.75, 10, 1.7), (2.5, 11, 1.7)):
             a = -math.pi / 2 + sd * u
@@ -1150,7 +1161,7 @@ def mother():
     for a, b_ in zip(rows, rows[1:]):
         for i in range(len(xs) - 1):
             face('sluz_c' if (i + 1) % 3 else 'sluz', [a[i], a[i + 1], b_[i + 1], b_[i]], (0, -1, 0.5))
-    for i, (x, w, m) in enumerate(((-4.6, 0.85, 'sluz'), (-2.5, 0.6, 'sluz_c'), (-1.1, 1.05, 'sluz'), (1.3, 0.7, 'sluz'), (3.0, 1.0, 'sluz'), (5.0, 0.6, 'sluz_c'), (-3.4, 0.27, 'sluz_j'), (0.3, 0.34, 'sluz_j'), (4.0, 0.24, 'sluz_j'))):
+    for i, (x, w, m) in enumerate(((-4.6, 0.85, 'sluz'), (-1.1, 1.05, 'sluz'), (1.3, 0.7, 'sluz'), (3.0, 1.0, 'sluz'), (-3.4, 0.27, 'sluz_j'), (0.3, 0.34, 'sluz_j'), (4.0, 0.24, 'sluz_j'))):
         d = -0.75 if m != 'sluz_j' else -1.45
         slime_rope([(x * 0.8, yl + 4.2, 8.0), (x * 0.95, yl + 0.4 + d, 7.35), (x, yl - 1.7 + d, 5.4), (x * 0.96, yl - 2.1 + d, 3.2), (x * 1.04, yl - 3.0 + d, zp + 0.1)], [w * 0.7, w * 1.05, w * 0.8, w * 0.62, w * 1.5], m, 70 + i)
         if w > 0.7:
@@ -1168,7 +1179,7 @@ def mother():
 
     def ring(k, z, j=0.0, sd=0):
         return [Vector((px + ax * k * w * (1 + j * (hsh(i, sd) - 0.5)) * math.cos(a), py + ay * k * w * (1 + j * (hsh(i, sd) - 0.5)) * math.sin(a), z)) for i, (a, w) in enumerate(zip(A, W))]
-    R = [ring(1.28, -0.4), ring(1.13, zp + 0.25, 0.08, 1), ring(1.0, zp + 0.2, 0.06, 2), ring(0.95, zp, 0.05, 3), ring(0.74, zp + 0.05, 0.3, 4), ring(0.42, zp, 0.5, 5)]
+    R = [ring(1.28, -0.4), ring(1.13, zp + 0.2, 0.08, 1), ring(1.0, zp + 0.17, 0.06, 2), ring(0.95, zp, 0.05, 3), ring(0.74, zp + 0.05, 0.3, 4), ring(0.42, zp, 0.5, 5)]
     for k, m in enumerate((None, 'bloto', 'bloto', 'crust', 'sluz_c')):
         for i in range(n):
             j = (i + 1) % n
@@ -1199,7 +1210,7 @@ def mother():
     G = 'huby'
     for i, (deg, z) in enumerate(STEPS):
         a = math.radians(deg)
-        fungus(T.on(z + 0.6, a, 0.97), a, 5.0 if i else 5.4, 930 + i, 1.25)
+        fungus(T.on(z + 0.6, a, 0.97), a, 5.0 if i else 5.4, 930 + i, 1.25, None, 7)
     for i, (deg, z, R_) in enumerate(((-28, 21.0, 3.6), (-22, 17.6, 4.4), (-16, 14.0, 5.0), (-34, 25.0, 2.7), (-150, 24.6, 2.6), (-143, 28.0, 2.0))):
         a = math.radians(deg)
         fungus(T.on(z + 0.6, a, 0.98), a, R_, 960 + i, 1.0, None, 6)
@@ -1226,7 +1237,7 @@ def basin():
     stream([(6.2, 17.6), (7.6, 12.0), (7.6, 6.0), (10.2, 0.5), (11.5, -4.0)], [1.2, 0.5, 1.0, 0.45, 0.8], 6, 'sluz', 'sluz_c', 0.24)
     for i, (x, y, rx, ry, rz) in enumerate(((-3.0, 1.8, 2.6, 1.1, 0.4), (4.4, 8.4, 1.9, 1.0, -0.5), (-9.4, 9.0, 1.3, 2.2, 0.2), (11.4, 9.0, 1.2, 2.0, -0.2))):    # rafts of crust
         patch('crust', x, y, rx, ry, 164 + i, 0.27, 8, rz)
-    for i in range(8):
+    for i in range(6):
         a, q = i * 2.4, 4 + 8.5 * hsh(i, 2)
         bubble(ex + q * math.cos(a), ey + q * math.sin(a), 0.22, 0.35 + 0.35 * hsh(i, 4), i, 'sluz_j' if i % 4 == 0 else 'sluz')
     G = 'wieniec'
@@ -1291,7 +1302,7 @@ def braid(P, r0, r1, seed, strands=3):
             a = math.tau * s / strands + 4.4 * t + 0.5 * math.sin(3 * t + seed + s)
             S.append(Q[i] + (u * math.cos(a) + v * math.sin(a)) * w * (0.62 + 0.25 * math.sin(7 * t + s * 2)))
             R.append(w * (0.78 if s == 0 else 0.6) * (1 + 0.2 * math.sin(5 * t + 2 * s)))
-        tube(('korzen', 'kora2', 'korzen2')[s % 3], S, R, 6 if s == 0 else 5, 1, 'mech3' if s % 2 == 0 else 'mech', 'kora_z', 0.14, seed + s)
+        tube(('korzen', 'kora2', 'korzen2')[s % 3], S, R, 6 if s == 0 else (5 if s == 1 else 4), 1, 'mech3' if s % 2 == 0 else 'mech', 'kora_z', 0.14, seed + s)
     return Q
 
 
@@ -1306,7 +1317,7 @@ def arches():
     for i, (Q, ks, L) in enumerate(((a1, (3, 5, 7, 9), 5.0), (a2, (3, 5, 7, 9, 11), 6.0), (a3, (3, 5), 4.5), (a4, (3, 5), 4.5))):
         for k in ks:
             d = Q[k + 1] - Q[k - 1]
-            curtain(Q[k] - Vector((0, 0, 1.2)), d, L, 6, 1.7, 1000 + 20 * i + k)
+            curtain(Q[k] - Vector((0, 0, 1.2)), d, L, 5, 1.7, 1000 + 20 * i + k)
             if k % 4 == 3:                               # dead twigs on the back
                 e = Vector((d.x * 0.25, (hsh(i, k) - 0.5) * 5, 4.2 + 2 * hsh(k, i)))
                 tube('kora2', [Q[k], Q[k] + e * 0.55 + Vector((0.5, 0.3, 0)), Q[k] + e], [0.55, 0.32, 0.05], 4, 1, None, None, 0.1, k, tip=False)
@@ -1396,10 +1407,10 @@ def cart():
         wheel((-2.4, -2.7, 0.35), 1.9, 0.0, math.pi / 2)
         wheel((-2.4, 2.7, 0.35), 1.9, 0.3, math.pi / 2, True)
     with place((x, y, 0), rz=rz):
-        wheel((5.4, -4.0, 0.45), 1.8, 0.7, 0.24)
+        wheel((-2.6, 4.6, 0.5), 1.8, 0.7, 0.2)
         for i, (u, v, m) in enumerate(((3.4, -0.6, 'sluz'), (2.0, 1.2, 'sluz_c'), (4.2, 1.0, 'sluz_c'))):    # slime climbing the boards
             blob(m, (u, v, 0.7), (1.6, 1.0, 0.75), 720 + i, 11)
-        for i, (u, v, a) in enumerate(((0.9, -3.6, 0.3), (-5.9, 1.6, 1.0))):    # sacks and a box
+        for i, (u, v, a) in enumerate(((-5.4, 0.2, 0.3), (2.2, 4.0, 1.0))):    # sacks and a box
             with place((u, v, 0), rz=a):
                 if i:
                     box('deski', (0, 0, 0.75), (2.0, 1.6, 1.7), (0.1, 0.12, 0))
@@ -1502,7 +1513,7 @@ def swallowed():
     global G
     chest()
     G = 'lupy'
-    for i, (x, y, z, a, t, s) in enumerate(((-17.6, -4.6, -0.7, 0.5, 0.22, 1.15), (-20.3, -6.2, -0.9, 1.9, -0.3, 1.0), (15.2, 1.0, -0.8, 1.0, 0.25, 1.1), (16.8, -19.4, -0.7, 0.2, -0.2, 1.0), (-20.6, -19.4, -0.7, 2.6, 0.3, 1.05))):
+    for i, (x, y, z, a, t, s) in enumerate(((-17.6, -4.6, -0.7, 0.5, 0.22, 1.15), (-20.3, -6.2, -0.9, 1.9, -0.3, 1.0), (15.2, 1.0, -0.8, 1.0, 0.25, 1.1), (12.4, -8.6, -0.7, 0.2, -0.2, 1.0), (-20.6, -19.4, -0.7, 2.6, 0.3, 1.05))):
         axe(x, y, z, a, t, s)
         patch('sluz_c' if i in (0, 2) else 'bloto', x, y, 1.1, 0.8, 740 + i, 0.18, 7)
     for i, (x, y, z, a, t, s) in enumerate(((-18.9, -3.2, 0.2, 0.7, 0.25, 0.95), (16.4, -2.6, 0.2, -0.8, -0.3, 0.95), (17.6, -7.4, 0.25, 2.2, 1.1, 0.9), (-25.3, -10.6, 0.3, 0.4, 0.2, 0.9))):
@@ -1567,10 +1578,10 @@ def snag(x, y, h, r, seed, lean=(0, 0)):
     b0 = Vector((x, y, z - 1))
     tube('kora2' if seed % 2 else 'kora_z', [b0, b0.lerp(top, 0.35) + Vector((0.6, -0.3, 0)), b0.lerp(top, 0.7), top], [r * 1.3, r * 0.85, r * 0.55, 0.1], 5, 1, 'mech3', None, 0.12, seed, tip=False)
     for k in range(3):
-        q = b0.lerp(top, rr.uniform(0.4, 0.85))
-        a = seed + k * 2.2
+        q = b0.lerp(top, 0.42 + 0.17 * k + rr.uniform(-0.03, 0.03))
+        a = seed + k * 1.3
         L = h * rr.uniform(0.14, 0.26)
-        tube('kora2', [q, q + Vector((math.cos(a) * L * 0.6, math.sin(a) * L * 0.6, L * 0.2)), q + Vector((math.cos(a) * L, math.sin(a) * L, L * 0.6))], [r * 0.36, r * 0.24, 0.04], 3, 1, None, None, 0.1, k, tip=False)
+        tube('kora2', [q, q + Vector((math.cos(a) * L * 0.6, math.sin(a) * L * 0.6, L * 0.55)), q + Vector((math.cos(a) * L * 0.8, math.sin(a) * L * 0.8, L * 1.25))], [r * 0.36, r * 0.24, 0.04], 3, 1, None, None, 0.1, k, tip=False)
 
 
 GRAVES = [(-13.2, -54.5, 4.0, 8.2, 0.35, -0.12, 0.10), (13.8, -55.5, 3.8, 6.6, -0.42, 0.14, -0.12), (-23.6, -37.5, 3.6, 6.4, 0.9, -0.16, 0.08), (26.8, 9.0, 3.4, 6.0, -1.2, -0.18, 0.1)]
@@ -1582,19 +1593,19 @@ def small():
     for i, (x, y, w, h, rz, tilt, roll) in enumerate(GRAVES):
         grave(x, y, w, h, rz, tilt, 1401 + i, roll)
     G = 'straki'
-    for i, (x, y, s, n) in enumerate(((-41.5, 9.0, 1.2, 3), (48, 39.0, 1.3, 3), (-19.5, 35.0, 1.1, 3))):
+    for i, (x, y, s, n) in enumerate(((-41.5, 9.0, 1.2, 2), (48, 39.0, 1.3, 3), (-19.5, 35.0, 1.1, 2))):
         pods(x, y, s, 1200 + i, n)
     G = 'grzyby'
-    for i, (x, y, s, n) in enumerate(((21.8, -34.5, 1.3, 3), (26.4, -2.5, 1.3, 4), (-27.0, -4.5, 1.3, 4), (-25.0, 14.5, 1.4, 3), (38.5, -10.5, 1.0, 3))):
+    for i, (x, y, s, n) in enumerate(((21.8, -34.5, 1.3, 3), (26.4, -2.5, 1.3, 4), (-27.0, -4.5, 1.3, 4), (-25.0, 14.5, 1.4, 3))):
         toadstools(x, y, s, 1250 + i, n)
     G = 'uschniete'
     for i, (x, y, h, r, l_) in enumerate(((-58, -20, 27, 0.9, (3, 1)), (-60, 20, 31, 1.0, (4, -2)), (-37, 57, 34, 1.1, (3, -4)), (57, -22, 25, 0.9, (-4, 1)), (60, 26, 30, 1.0, (-5, -2)), (35, 58, 33, 1.0, (-2, -5)), (-24, -56, 17, 0.7, (3, 2)),
-                                         (26, -57, 18, 0.7, (-3, 3)), (-54, 46, 24, 0.9, (4, -2)))):
+                                         (26, -57, 18, 0.7, (-3, 3)))):
         snag(x, y, h, r, 1600 + i, l_)
     G = 'runo'
     rr = random.Random(151)
     n = k = 0
-    while n < 36 and k < 6000:
+    while n < 30 and k < 6000:
         k += 1
         x, y = rr.uniform(-60, 60), rr.uniform(-60, 56)
         d = bank_d(x, y)
@@ -1810,10 +1821,28 @@ def buried(p):
     return p.z < ground_z(p.x, p.y) - (0.13 if bank_d(p.x, p.y) < -3.5 else 0.7)
 
 
+def in_wood(p):
+    """Inside a solid stretch of a bole."""
+    for key, T in TREES.items():
+        t = (p.z - T.z) / T.h
+        lo = (GIANTS[key][6][1] + 2.0) / T.h if key in GIANTS and GIANTS[key][6] else 0.03
+        if key == 'pniak':
+            if t < 0.03 or t > 0.74 or (p.y < T.y - 3 and 5 < p.z < 27):
+                continue
+        elif not lo < t < 0.62:
+            continue
+        c = T.axis(t)
+        if math.hypot(p.x - c.x, p.y - c.y) < T.rad(t) * 0.84:
+            return True
+    return False
+
+
 def build_group(g, items, coll):
     if g != 'ctx' and not g.startswith('grunt'):         # faces wholly in the earth are never seen
-        for b in items.values():
+        for m, b in items.items():
             bmesh.ops.delete(b, geom=[f for f in b.faces if all(buried(v.co) for v in f.verts)], context='FACES')
+            if m not in ('prochno', 'ciemny'):
+                bmesh.ops.delete(b, geom=[f for f in b.faces if all(in_wood(v.co) for v in f.verts)], context='FACES')
             bmesh.ops.delete(b, geom=[v for v in b.verts if not v.link_faces], context='VERTS')
     items = {m: b for m, b in items.items() if b.faces}
     out = bmesh.new()
