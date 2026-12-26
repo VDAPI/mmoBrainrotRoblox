@@ -4848,8 +4848,10 @@ PREPARED['world_toad_mire_01'] = {
 DAB_MATS = {'drewno_j': 'WoodPlanks', 'dziupla': 'Wood', 'prochno': 'Wood', 'kora_j': 'Wood', 'kora_z': 'Wood',
             'korzen2': 'Wood', 'dzwonek': 'SmoothPlastic', 'dzwonek2': 'SmoothPlastic', 'huba': 'SmoothPlastic',
             'huba2': 'SmoothPlastic', 'lisc_d': 'Grass', 'lisc_j': 'Grass', 'zloty': 'Grass', 'zloty2': 'Grass',
-            'miseczka': 'Wood', 'zoladz': 'SmoothPlastic', 'zoladz2': 'SmoothPlastic', 'sciolka': 'Ground',
-            'sciolka2': 'Ground', 'woda_b': 'Glass'}
+            'miseczka': 'Wood', 'zoladz': 'SmoothPlastic', 'sciolka': 'Grass', 'sciezka': 'Ground', 'sciezka2': 'Ground',
+            'skraj': 'Grass', 'woda_b': 'Glass', 'otarte': 'Wood', 'sloma': 'Grass', 'sloma2': 'Grass',
+            'szczecina': 'SmoothPlastic', 'kiel': 'Limestone', 'zywica': 'SmoothPlastic', 'dzik1': 'Slate',
+            'dzik2': 'Slate', 'dzik3': 'Slate', 'szpara': 'Slate', 'skala2': 'Slate', 'skala3': 'Slate'}
 # debowy-las/build.py WAYS: the walked roots, earth ridges (the terrain's own) and logs: half width, points
 DAB_ROOTS = [(2.4, [(-14, -47.8, -0.8), (-17, -47, 0.3), (-26, -45, 4.0), (-33, -42, 7.2), (-41, -38, 9.4)]),
              (2.5, [(-49, 15, 17.4), (-46, 24, 20.8), (-41, 33, 23.6), (-35, 41, 25.4)]),
@@ -4897,8 +4899,10 @@ def dab_collision(objs, spec):
     out += [cyl((x, y), 2.3, (z - 1.0, z + h)) for x, y, z, h in (
         (-51.7, -40.7, 9.0, 16.0), (-56.6, 11.2, 17.0, 17.0), (-36.4, 51.6, 25.0, 16.0), (8.4, 58.9, 31.0, 16.0),
         (49.1, 44.5, 20.0, 18.0), (55.5, -44.0, 11.0, 15.0))]
-    out += [cyl((x, y), r, (-1.0, h)) for x, y, r, h in ((19.0, -36.0, 1.6, 8.7), (-18.5, -37.5, 1.5, 6.9),
-                                                         (24.0, 12.0, 1.6, 7.8), (-22.0, -1.5, 1.4, 6.0))]
+    out += [cyl((x, y), r, (-1.0, h)) for x, y, r, h in ((19.5, -36.5, 1.7, 9.5), (-19.0, -38.0, 1.6, 7.7),
+                                                         (-22.0, -1.5, 1.5, 6.0))]
+    # the Stone Boar with its tusks and the slab it stands on
+    out += solid_boxes(objs, {'names': ['dab_dzik'], 'step': 1.5, 'tol': 1.2, 'zmin': 1.2, 'foot': 3.0, 'ground': grass})
     out += solid_boxes(objs, {'names': ['dab_drwal'], 'step': 1.5, 'tol': 1.0, 'zmin': 1.2, 'ground': grass})
     # clefts between the cliff blocks nobody would climb out of
     out += [box(x, y, (z - 12.0, z)) for x, y, z in (
@@ -4912,13 +4916,13 @@ def dab_collision(objs, spec):
 
 
 PREPARED['world_old_oakwood_01'] = {
-    'art': 'debowy-las/v01.glb', 'source': 'swiat.debowy-las v01', 'prefix': 'dab',
+    'art': 'debowy-las/v02.glb', 'source': 'swiat.debowy-las v02', 'prefix': 'dab',
     'drop': ['world_old_oakwood_01__ref'],
     'mats': dict(R13_MATS, **DAB_MATS),
     'relief': {'names': ['dab_grunt_p', 'dab_grunt_t'], 'least': -3.4},
     'transparent': {'dab_woda': 0.25, 'dab_woda_b': 0.1, 'dab_piana': 0.2},
     'shadowless': ['dab_woda', 'dab_woda_b', 'dab_piana', 'dab_ogien'],
-    'lights': [light((17.2, -59.6, 1.7), 16, 1.2, '#FF9E4D')],
+    'lights': [light((20.4, -61.4, 4.9), 18, 1.2, '#FF9E4D')],
     'collide_fn': dab_collision,
 }
 # (end debowy-las)
