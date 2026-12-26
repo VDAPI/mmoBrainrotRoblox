@@ -1002,8 +1002,8 @@ PIECES = {
         box((8.2, 9.2), (1.0, 10.2), (0, 14.6)),  # the open leaves behind the gate
         box((-9.2, -8.2), (1.0, 10.2), (0, 14.6)),
         box((18.0, 28.4), (-4.1, -0.7), (0, 6.8)),  # the firewood under its lean-to
-        box((13.9, 17.8), (-7.1, -3.1), (0, 1.55)),  # the loading board, its crates and barrel
-        box((14.0, 17.8), (-5.4, -3.4), (1.55, 5.0)),
+        box((13.9, 17.8), (-7.1, -3.1), (0, 2.2)),  # the loading board, its crates and barrel
+        box((14.0, 17.8), (-5.4, -3.4), (2.2, 5.7)),
         box((-21.7, -15.9), (-3.7, -1.1), (0, 3.3)),  # barrels by the tower's foot
     ]},
     # the covered wagon and two horses on their paved stand, the hitching rail (front -Y: the horses)

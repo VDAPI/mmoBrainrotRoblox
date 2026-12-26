@@ -568,21 +568,21 @@ def gate():
         boxr('drewno', x - 0.3, x + 0.3, -4.0, -3.4, -2.0, 6.6)
     beam('belki', (18.0, -3.7, 6.7), (28.4, -3.7, 6.7), 0.5)
     slate_roof(17.8, 28.6, 0.0, 4.5, 6.6, 9.1, 3, 77, seg=2.7, ridge=False, sides=(-1,))
-    boxr('belki', 18.2, 28.2, -3.5, -0.7, -1.6, 1.5)
+    boxr('belki', 18.2, 28.2, -3.5, -0.7, -1.6, 2.3)
     for row in range(4):
         for k in range(10 - row):
             xx = 18.9 + k * 0.93 + row * 0.46
-            log('kora', (xx, -0.8, 1.95 + row * 0.8), (xx, -3.35 - 0.12 * ((k * 7 + row) % 3), 1.95 + row * 0.8), 0.43, 5, end=None)
-            hull('sloj', [(xx + 0.36 * math.cos(1.2566 * i), -3.37 - 0.12 * ((k * 7 + row) % 3) - e, 1.95 + row * 0.8 + 0.36 * math.sin(1.2566 * i)) for i in range(5) for e in (0, 0.06)])
-    boxr('drewno', 14.0, 17.7, -7.0, -3.2, -1.6, 1.35)
+            log('kora', (xx, -0.8, 2.75 + row * 0.8), (xx, -3.35 - 0.12 * ((k * 7 + row) % 3), 2.75 + row * 0.8), 0.43, 5, end=None)
+            hull('sloj', [(xx + 0.36 * math.cos(1.2566 * i), -3.37 - 0.12 * ((k * 7 + row) % 3) - e, 2.75 + row * 0.8 + 0.36 * math.sin(1.2566 * i)) for i in range(5) for e in (0, 0.06)])
+    boxr('drewno', 14.0, 17.7, -7.0, -3.2, -1.6, 2.0)
     for i in range(4):
-        boxr('deski', 13.95 + i * 0.95, 14.82 + i * 0.95, -7.1, -3.1, 1.35, 1.55)
-    crate((15.1, -4.4, 1.55), 1.1, 0.12)
-    crate((14.95, -4.5, 3.53), 0.85, 0.5)
-    barrel((16.9, -4.3, 1.55), 0.85)
-    sack((15.0, -6.3, 1.55), 0.3)
-    sack((16.5, -6.2, 1.55), -0.5)
-    # a mounting block and a rack of road tools by the tower's foot
+        boxr('deski', 13.95 + i * 0.95, 14.82 + i * 0.95, -7.1, -3.1, 2.0, 2.2)
+    crate((15.1, -4.4, 2.2), 1.1, 0.12)
+    crate((14.95, -4.5, 4.18), 0.85, 0.5)
+    barrel((16.9, -4.3, 2.2), 0.85)
+    sack((15.0, -6.3, 2.2), 0.3)
+    sack((16.5, -6.2, 2.2), -0.5)
+    # barrels and a sack on a board by the tower's foot
     boxr('drewno', -21.6, -16.0, -3.6, -1.6, -1.6, 1.35)
     boxr('deski', -21.7, -15.9, -3.7, -1.5, 1.35, 1.6)
     barrel((-20.7, -2.6, 1.6), 0.9)
