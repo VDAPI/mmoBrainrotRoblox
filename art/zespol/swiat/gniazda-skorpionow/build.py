@@ -635,8 +635,8 @@ def fins():
     HOLES['w'] = tower(-55, 13, 34, 17, 54, 23, (12, -4), R(82), n=12, holes=5, big=[(-20, 0, 5, 2, 1.2, 7.0, 0.68)], slant=-0.4, mids=((10, 17), (-45, 26), (-8, 36)))
     HOLES['w2'] = tower(-56, -9, 14, 12, 29, 24, (4, -1), R(70), n=9, holes=3, top=0.45)
     G = 'pletwa_pln'        # the north pair
-    tower(-50, 50, 25, 16, 47, 31, (6, -8), R(38), True, n=11, holes=4, slant=-0.4, mids=((-50, 14), (-35, 27)))
-    tower(38, 55, 26, 15, 45, 47, (-3, -9), R(-34), n=11, holes=4, slant=0.4, mids=((-110, 18),))
+    tower(-47, 47.5, 24, 15, 47, 31, (6, -8), R(38), True, n=11, holes=4, slant=-0.4, mids=((-50, 14), (-35, 27)))
+    tower(36.5, 53, 25, 14, 45, 47, (-3, -9), R(-34), n=11, holes=4, slant=0.4, mids=((-110, 18),))
     G = 'pletwa_brama'      # the two that lean together over the way in
     HOLES['gw'] = tower(-36, -46, 25, 14, 46, 53, (10, 3), R(66), n=12, holes=5, big=[(5, 0, 5, 2, 1.2, 5.0, 0.66)], slant=0.3, focus=(0, -34), mids=((20, 14), (-15, 24)))
     HOLES['ge'] = tower(38, -47, 23, 14, 40, 61, (-9, 3), R(116), True, n=11, holes=4, big=[(172, 0, 5, 2, 1.2, 5.0, 0.62)], slant=0.35, focus=(0, -34), mids=((160, 13), (195, 22)))
@@ -649,7 +649,7 @@ def fins():
     tower(53, -42, 13, 8, 20, 103, (-2, 2), R(120), True, n=7, holes=1, top=0.5)
     tower(56, 41, 14, 9, 27, 107, (-4, -2), R(130), True, n=7, holes=1)
     tower(-60, 36, 13, 9, 25, 109, (4, -2), R(60), n=7, holes=1)
-    bridge([(-52, 24, 27), (-52, 29, 31), (-50.5, 35, 32.5), (-48, 41, 30), (-46, 46, 25)], [(4.5, 4.5), (3.0, 2.8), (2.4, 2.2), (3.0, 3.0), (4.5, 4.8)], 5)
+    bridge([(-52, 24, 27), (-52, 29, 31), (-50.5, 35, 32.5), (-46.5, 40, 30), (-44, 44, 25)], [(4.5, 4.5), (3.0, 2.8), (2.4, 2.2), (3.0, 3.0), (4.5, 4.8)], 5)
     for k, (x, y, s) in enumerate(((-43, -4, 2.6), (-40, 1, 1.4), (45, -3, 2.2), (-31, -33, 1.7), (31, 36, 2.4), (28, 40, 1.4), (24, -46, 1.5),
                                    (-46, 33, 2.8), (48, -46, 2.2), (-18, -60, 1.3), (47, -34, 1.6), (33, 2, 0.9), (42, 4.5, 1.1))):
         rock(('piask2', 'bazalt', 'piask', 'bazalt3')[k % 4], (x, y, s * 0.35), (s * 1.3, s, s * 0.85), 200 + k, 11, 0.5)
@@ -714,7 +714,7 @@ def ribbon(m, path, w, dz, seed, wob=0.15, tip=0.0, edge=-0.12):
         cur = [p - nr * ww, p.copy(), p + nr * ww]
         z = max(gz(q.x, q.y) for q in cur + [p + d * 0.7, p - d * 0.7])
         for q, e in zip(cur, (edge, dz, edge)):
-            q.z = (z if e == dz else gz(q.x, q.y)) + e
+            q.z = (z if e > 0 else gz(q.x, q.y)) + e
         if prev:
             for e in (0, 1):
                 quad_to(m, prev[e], prev[e + 1], cur[e + 1], cur[e], (0, 0, 1))
@@ -743,7 +743,7 @@ def tracks(P, gap, s=1.0, m='slad'):
                 c = p + (q - p) * e + Vector((d.y, -d.x)) * sd * (gap + 0.4 * ((i + int(2 * e)) % 2))
                 f = Matrix.Rotation(sd * 0.5, 2) @ d
                 r = Vector((f.y, -f.x))
-                z = gz(c.x, c.y) + 0.12
+                z = gz(c.x, c.y) + 0.07
                 a, b_, c_ = c - f * 0.5 * s + r * 0.2 * s, c + f * 0.6 * s, c - f * 0.5 * s - r * 0.2 * s
                 tri(m, (a.x, a.y, z), (c_.x, c_.y, z), (b_.x, b_.y, z))
 
@@ -763,7 +763,7 @@ def sand():
     G = 'slady'
     # wind ripples in three calm places: low ridges, thin at both ends
     rr = random.Random(3)
-    for cx, cy, a, m, w in ((-12, -44, 0.25, 'piasek', 7), (6, -52, 0.1, 'piasek3', 6), (-17, -18, 0.5, 'piasek3', 6.5), (10, -31, 0.3, 'piasek', 6)):
+    for cx, cy, a, m, w in ((-12, -44, 0.25, 'piasek', 7), (6, -52, 0.1, 'piasek3', 6), (-17, -18, 0.5, 'piasek3', 6.5)):
         for k in range(3):
             L = w * rr.uniform(0.6, 1.0)
             o = Vector((cx - math.sin(a) * k * 1.7 + rr.uniform(-1, 1), cy + math.cos(a) * k * 1.7))
@@ -794,7 +794,7 @@ def sand():
         ash_drift((x, y, 0), L, W, h, rz, 60 + k, ('piasek', 'popiol2', 'piasek2')[k % 3])
 
 
-FUNNELS = [(-30, -8, 4.0), (-27, -38, 3.0), (-37, 27, 3.4), (15, -48.5, 2.6)]
+FUNNELS = [(-30, -8, 4.0), (-27, -38, 3.0), (-37, 27, 3.4)]
 
 
 def funnels():
@@ -841,8 +841,8 @@ def cracks():
             sets.append((jag(q, q + Matrix.Rotation(0.9, 2) @ d * 5.5, 4, 0.5), 0.7))
         for P, w in sets:
             G = 'zar'
-            ribbon('czern', P, 2.4 * w, 0.13, 700 + k, 0.35, edge=0.04)
-            ribbon('zar', P, 0.85 * w, 0.24, 710 + k, 0.45, edge=0.1)
+            ribbon('czern', P, 2.4 * w, 0.13, 700 + k, 0.35, edge=0.08)
+            ribbon('zar', P, 0.85 * w, 0.24, 710 + k, 0.45, edge=0.12)
             G = 'odlamki'
             for i in range(1, len(P) - 1, 2):                      # lifted crust along it
                 x, y = P[i]

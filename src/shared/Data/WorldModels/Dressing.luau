@@ -86,9 +86,9 @@ local DRESSING: { Dressing } = {
 		place = "scorpion_nests",
 		set = "wild",
 		pieces = {
-			{ piece = "kosci", at = { 41.4, 9.5 }, yaw = 335 },
-			{ piece = "wywerna", at = { -46.8, -27.4 }, yaw = 65 },
-			{ piece = "bazalt", at = { 52.7, -34 }, yaw = 230 },
+			{ piece = "kosci", at = { 34, 20 }, yaw = 345 },
+			{ piece = "wywerna", at = { 30, -75 }, yaw = 10 },
+			{ piece = "bazalt", at = { -64, -62 }, yaw = 0 },
 		},
 	},
 	{
