@@ -1,8 +1,9 @@
-"""Owl (pet_owl, flies; postac.pet_sowa v2): the academy's eagle owl, 2 studs tall with its ear tufts. A broad bird: a flat
+"""Owl (pet_owl, flies; postac.pet_sowa v3): the academy's eagle owl, 2 studs tall with its ear tufts. A broad bird: a flat
 wide head low on the shoulders, two deep facial dishes with amber eyes under a scowling brow that runs out into the tufts,
 a deep breast of overlapping feathers, thick feathered legs. Umber, tawny and cream. Its mark from behind: the two horned
-tufts, and wings barred dark and cream right across when they open. It is a scholar: a scroll case slung on a belt across
-the breast (a brass badge holds the belt on the back), wire spectacles pushed up on the brow, a brass ring on the left leg.
+tufts, wings barred dark and cream right across when they open, and a cream band across the rump that holds the bars together
+when the wings lie edge-on in fast flight. It is a scholar: a scroll case slung on a belt across
+the breast (a big brass badge holds the belt on the back), wire spectacles pushed up on the brow.
 
 The feather meshes, the skinning and the skeleton's names are the night owl's (spec_nightowl.py); the bird, its colours
 and its gear are this file's. Bones, eyelids and size are those Data/PetRigs has for `pet_owl`.
@@ -18,13 +19,13 @@ import sdf
 import texel as tx
 from quad import V, seg_dist, side
 from spec_nightowl import (BODY, BREAST, BROW, CLAW, COV, FEATHER, HEAD, LEATHER, LEG, METAL, PAPER, PRIM, RUFF, SEC, TAIL,
-                           UNDER, UP, NightOwl, mesh, unit)
+                           UNDER, UP, NightOwl, mesh, turn, unit)
 
 
 class Owl(NightOwl):
     ID = 'pet_owl'
     BOX = ((-1.15, -0.6, -0.02), (1.15, 0.6, 1.85))
-    TRIS = 1360
+    TRIS = 1270
     DETAIL = {'Head': 1.4}
     H = V((0.0, 0.06, 1.37))
     EYE_R = 0.08
@@ -41,6 +42,7 @@ class Owl(NightOwl):
     TAWNY = '#B57A42'
     BUFF = '#DDB67C'
     CREAM = '#F0E2C2'
+    RUMP = (0.6, 0.735)  # the cream band across the back, heights
     BAR = 0.19  # one dark and one pale bar of the flight feathers, studs
 
     # ------------------------------------------------------------------------------------------------- the skeleton
@@ -64,10 +66,11 @@ class Owl(NightOwl):
     def shapes(self, F):
         E, RC = sdf.ellipsoid, sdf.round_cone
         H = self.H
-        F.add(E((0, 0.0, 0.92), (0.345, 0.285, 0.29), tag='Chest'), k=0.06)
+        F.add(E((0, 0.0, 0.92), (0.43, 0.29, 0.3), tag='Chest'), k=0.06)
         F.add(E((0, -0.01, 0.68), (0.285, 0.245, 0.27), sdf.euler(rx=6), tag='Hips'), k=0.1)
         F.add(RC((0, -0.12, 0.6), (0, -0.28, 0.45), 0.15, 0.08, tag='Hips'), k=0.08)
         F.add(RC((0, 0.0, 1.08), (0, 0.03, 1.24), 0.265, 0.25, tag='Neck'), k=0.1)
+        side(lambda s: F.add(E((s * 0.2, -0.03, 1.02), (0.175, 0.19, 0.14), sdf.euler(ry=s * 22), tag='Chest'), k=0.08))  # the shoulders
         # a broad flat skull; the two dishes of the face, the ridge between them down to the beak
         F.add(E(H + V((0, -0.02, 0.0)), (0.33, 0.25, 0.23), tag='Head'), k=0.08)
         side(lambda s: F.add(E(H + V((s * 0.14, 0.1, 0.0)), (0.185, 0.14, 0.19), sdf.euler(rz=-s * 12), tag='Head'), k=0.03))
@@ -208,10 +211,14 @@ class Owl(NightOwl):
             return q[2] > -0.24 and q[1] < 0.12 - 0.25 * max(q[2], 0) and (q[1] < 0.05 or q[2] > 0.15) \
                 and not (q[1] > -0.12 and abs(q[0]) < 0.24 and q[2] > 0.1)
 
-        for p in self.scatter(rng, 1500, hray, lambda p: 0.1 if p[1] < H[1] - 0.05 else 0.11, hkeep):
+        for p in self.scatter(rng, 3200, hray, lambda p: 0.08 if p[1] < H[1] - 0.05 else 0.1, hkeep):
             q = p - H
-            self.lay(HEAD, p, (q[0] * 0.8, -1.0, -0.9 if q[1] < -0.05 else 0.05), rng.uniform(0.14, 0.21), rng.uniform(0.09, 0.125),
-                     rng.uniform(0.03, 0.14), 'Head', rng.uniform(-0.2, 0.2), sheet=q[2] < 0.1 and q[1] < -0.08)
+            if q[1] < -0.05:  # the nape: close rows of uneven, soft feathers that lie down
+                self.lay(HEAD, p, (q[0] * 0.8 + rng.uniform(-0.12, 0.12), -1.0, -0.9), 0.175 * rng.uniform(0.8, 1.2), rng.uniform(0.095, 0.125),
+                         rng.uniform(0.0, 0.07), 'Head', rng.uniform(-0.3, 0.3), sheet=True)
+                continue
+            self.lay(HEAD, p, (q[0] * 0.8, -1.0, 0.05), rng.uniform(0.14, 0.21), rng.uniform(0.09, 0.125),
+                     rng.uniform(0.03, 0.14), 'Head', rng.uniform(-0.2, 0.2))
         for x, y in ((-0.17, -0.03), (-0.06, -0.01), (0.06, -0.02), (0.17, -0.03), (-0.11, -0.1), (0.0, -0.1), (0.11, -0.1)):  # the crown's top
             self.lay(HEAD, self.surface(H + V((x, y, 0)), UP, 0.4), (x * 0.6, -1, 0), 0.17, 0.115, 0.05, 'Head', sheet=True)
         self.face()
@@ -262,15 +269,18 @@ class Owl(NightOwl):
         for s in (-1, 1):  # the bare shoulder by the neck
             for x, y, ln in ((0.2, 0.15, 0.19), (0.24, 0.07, 0.18)):
                 p = self.surface((0, 0, 1.13), (s * x, y, 0), 0.36)
-                self.lay(BODY, p, (s * 0.5, 0.15, -1), ln, 0.12, 0.08, root=2.0, sheet=True)
+                if s > 0 or abs(self.belt_off(p)) > 0.13:  # (none through the belt)
+                    self.lay(BODY, p, (s * 0.5, 0.15, -1), ln, 0.12, 0.08, root=2.0, sheet=True)
 
     HEART = ([0, 12, 25, 42, 60, 90, 115, 135, 155, 180],
              [0.1, 0.15, 0.2, 0.265, 0.305, 0.315, 0.29, 0.255, 0.225, 0.205])
 
     def tuft(self):
         """The feathers of one ear tuft: (across, length as a share of the tuft's, lean outward, width, back)."""
-        return ((0.0, 1.0, 0.0, 0.17, 0.0), (0.05, 0.82, 0.1, 0.15, -0.025), (-0.05, 0.72, -0.05, 0.14, -0.02),
-                (0.03, 0.55, 0.04, 0.14, 0.035), (0.09, 0.5, 0.25, 0.12, -0.03))
+        return ((0.0, 1.0, 0.0, 0.2, 0.0), (0.065, 0.82, 0.12, 0.185, -0.025), (-0.065, 0.72, -0.08, 0.175, -0.02),
+                (0.035, 0.55, 0.04, 0.175, 0.035), (0.115, 0.5, 0.28, 0.15, -0.03))
+
+    TUFT_OUT = 12  # the tufts spread wider than their bones by this much (deg): the skeleton stays v2's
 
     def face(self):
         rng = np.random.default_rng(9)
@@ -299,7 +309,8 @@ class Owl(NightOwl):
                 self.feather(BROW, p, (s * 1.0, -0.12, -0.75), (s * 0.2, 1, 0.1), ln, 0.05, 'Head', lift=0.02, ridge=0.12, sheet=True)
             base, tip = self.ear_points(s)
             d = tip - base
-            size = np.linalg.norm(d)
+            size = np.linalg.norm(d) * 1.05
+            d = turn(unit(d), V((0, 1, 0)), s * self.TUFT_OUT) * size
             for x, k, lean, w, back in self.tuft():
                 b = base + V((s * x, back, -0.05 - 0.3 * abs(x)))
                 self.feather(BROW, b, d / size + V((s * lean, 0, 0)), (s * 0.12, 0.92, 0.1), size * k, w, 'Ear' + t, lift=-0.05,
@@ -332,7 +343,7 @@ class Owl(NightOwl):
                  out=lambda q: q - min(pts, key=lambda p: np.linalg.norm(q - p)))
         self.parts.append((o, part, bone, {}))
 
-    def belt(self, width=0.075, off=0.055, sides=26):
+    def belt(self, width=0.075, off=0.068, sides=26):
         c, ax = self.BELT_AT, self.BELT_AX
         e1 = unit(np.cross(ax, (0, 1, 0)))
         e2 = np.cross(ax, e1)
@@ -391,14 +402,9 @@ class Owl(NightOwl):
             q = lo + (hi - lo) * z - n * 0.012
             self.cuff(q - al * 0.016, q + al * 0.016, ((0, 0.077), (1, 0.077)), LEATHER, 'Chest', sides=8)
         # the academy's badge on the belt between the wings
-        q, m, _ = self.on_belt((0.02, -1, 0), 0.06)
+        q, m, _ = self.on_belt((0.02, -1, 0), 0.084)
         self.badge = q
-        self.disc(q, m, 0.088, METAL, 'Chest')
-        # the ring on the left leg, a small plate with its number on it
-        _, knee, ank, _ = self.leg_pts(-1)
-        r = ank + (knee - ank) * 0.2
-        self.cuff(r - UP * 0.03, r + UP * 0.03, ((0, 0.094), (0.18, 0.106), (0.82, 0.106), (1, 0.094)), METAL, 'ShinL', sides=10)
-        self.disc(r + unit((-0.45, 1, 0)) * 0.106, unit((-0.45, 1, 0)), 0.036, METAL, 'ShinL', sides=8, gid=-9)
+        self.disc(q, m, 0.124, METAL, 'Chest', sides=14)
         # wire spectacles pushed up on the forehead: two round rims, the bridge, arms back past the tufts
         up = unit((0, -0.5, 0.86))
         nn = unit(np.cross((1, 0, 0), up))
@@ -456,6 +462,8 @@ class Owl(NightOwl):
         front = np.maximum(tx.smooth(0.0, 0.1, P[:, 1] + 0.05 * n2), ctx.w('ShinL', 'ShinR', 'FootL', 'FootR')) * trunk
         col = tx.mix(full(umber) * (1 + 0.14 * n1)[:, None], tawny * 0.85, front)
         col = tx.mix(col, tx.mix(buff, cream, 0.3), ctx.w('FootL', 'FootR') * (0.75 + 0.25 * np.sin(P[:, 1] * 150)))
+        nape = body * ctx.w('Head') * tx.smooth(0.0, -0.08, rel[:, 1])  # what shows between the nape's feathers is down, not a dark gap
+        col = tx.mix(col, tx.mix(tawny, umber, 0.3), nape * 0.8)
         col = np.where(body[:, None], tx.mix(col * 0.68, col * 1.08, np.clip(0.2 + self.scale, 0, 1)), col)
 
         # the back: tawny edges, a wide dark heart along the shaft, thin bars out of it
@@ -469,9 +477,18 @@ class Owl(NightOwl):
         # the scapulars' pale outer half: two braces down the back
         brace = is_(BODY) & (root == 2)
         fcol = np.where(brace[:, None], tx.mix(fcol, tx.mix(cream, buff, 0.4), tx.smooth(0.15, 0.35, ax) * tx.smooth(0.15, 0.4, t) * (1 - 0.8 * bars * tx.smooth(0.75, 0.9, t)) * 0.85), fcol)
+        # the rump's band: cream right across the back, dark above and below it, as one more bar of the wings
+        rump = (is_(BODY) | body & (trunk > 0.5)) & (P[:, 1] < 0.02) & ((root != 2) | (np.abs(P[:, 0]) < 0.3))
+        z = P[:, 2] + 0.012 * n2 + 0.02 * ax
+        band = tx.smooth(self.RUMP[0] - 0.012, self.RUMP[0] + 0.012, z) * tx.smooth(self.RUMP[1] + 0.012, self.RUMP[1] - 0.012, z)
+        edge = tx.smooth(self.RUMP[0] - 0.09, self.RUMP[0] - 0.05, z) * tx.smooth(self.RUMP[1] + 0.09, self.RUMP[1] + 0.05, z)
+        fcol = np.where(body[:, None], col, fcol)
+        fcol = tx.mix(fcol, tx.mix(full(bark), umber, 0.3), rump * edge * 0.85)
+        fcol = tx.mix(fcol, tx.mix(cream, buff, 0.25), rump * band * 0.95)
+        col = np.where(body[:, None], fcol, col)
         # crown and nape: dark streaks on tawny
         hc = tx.mix(full(tawny * 1.02), buff, tx.smooth(0.55, 1.0, t) * 0.5)
-        hc = tx.mix(hc, bark, tx.smooth(0.55, 0.3, ax + 0.25 * t) * 0.95)
+        hc = tx.mix(hc, bark, tx.smooth(0.42, 0.18, ax + 0.25 * t) * 0.85)
         fcol = np.where(is_(HEAD)[:, None], hc, fcol)
         # coverts: dark, a cream drop on the end of each: rows of spots along the wing
         great = is_(COV) & (root == 0)
@@ -497,7 +514,7 @@ class Owl(NightOwl):
         fcol = np.where(is_(UNDER)[:, None], tx.mix(tx.mix(full(buff), cream, 0.3) * 1.05, umber, fine * 0.35), fcol)
         # flight and tail feathers: the bars, dark and cream, unbroken across the wing
         fl = is_(PRIM, SEC, TAIL)
-        phase = np.where(cls == TAIL, d / (self.BAR * 0.62), d / self.BAR) + 0.012 * np.sin(half * 150) + 0.06 * ax
+        phase = np.where(cls == TAIL, d / (self.BAR * 0.85), d / self.BAR) + 0.012 * np.sin(half * 150) + 0.06 * ax
         saw = np.abs(np.modf(phase + 0.12)[0] - 0.5) * 2  # 1 mid-dark .. 0 mid-pale
         dark = tx.smooth(0.4, 0.52, saw + 0.05 * n2)
         light = tx.mix(full(buff), cream, 0.3)
@@ -519,6 +536,9 @@ class Owl(NightOwl):
         plume = tx.mix(plume, umber, tx.smooth(0.12, 0.04, ax) * 0.35)
         horn = tx.mix(full(tx.mix(tawny, buff, 0.4)), cream, tx.smooth(0.5, 0.95, ax) * 0.6)  # pale edges: they show on a dark ground
         horn = tx.mix(horn, bark, np.maximum(tx.smooth(0.42, 0.22, ax + 0.12 * n2), tx.smooth(0.72, 0.9, t)) * 0.95)
+        rear = tx.mix(full(tx.mix(tawny, buff, 0.6)), cream, tx.smooth(0.35, 0.9, ax) * 0.55)  # their backs are pale: two horns, not one dark spike
+        rear = tx.mix(rear, umber, np.maximum(tx.smooth(0.16, 0.06, ax) * 0.6, tx.smooth(0.76, 0.94, t) * 0.85))
+        horn = np.where(bk[:, None], rear, horn)
         fcol = np.where(bw[:, None], np.where(tuft[:, None], horn, plume), fcol)
         # shaft, barbs, splits; a dark line at each feather's root sets it off the one above
         fcol = tx.mix(fcol, tx.mix(fcol, buff, 0.5), tx.smooth(0.08, 0.03, ax) * tx.smooth(1.0, 0.7, t) * 0.45 * ~bk * ~self.soft)
@@ -606,17 +626,17 @@ class Owl(NightOwl):
         br = tx.mix(br, h('#5A3A1C'), tx.smooth(0.25, 0.6, n4 + 0.5 * n3) * 0.35)
         wire = np.abs(gid + 6) < 0.5
         br = tx.mix(br, h('#FFE09A'), wire * 0.35)
-        # the badge: an open book under a star; the leg's plate: one stroke
+        # the badge: an open book under a star
         bad = np.abs(gid + 7) < 0.5
         inn = bad & (gv < 0.76)
         br = np.where(inn[:, None], full('#243A5A') * (1 + 0.15 * n3)[:, None], br)
-        book = (np.abs(gu) < 0.46) & (np.abs(t + 0.14 - 0.12 * np.abs(np.sin(np.abs(gu) * 5))) < 0.17) & (np.abs(gu) > 0.03)
-        sy = t - 0.34
-        star = np.minimum(np.abs(gu) + 3.2 * np.abs(sy), np.abs(sy) + 3.2 * np.abs(gu)) < 0.24
-        br = tx.mix(br, h('#F6E3B0'), inn * (book | star) * 0.95)
-        plate = (np.abs(gid + 9) < 0.5) & (gv < 0.76)
-        br = tx.mix(br, h('#4A2E14'), plate * (np.abs(gu) < 0.12) * (np.abs(t) < 0.45) * 0.9)
-        put(ctx.part == METAL, br, np.where((bad | wire)[:, None], np.maximum(shade, 0.85), shade))
+        gx = np.abs(gu)
+        mid = -0.14 + 0.1 * np.sin(np.clip(gx / 0.56, 0, 1) * math.pi) - 0.05 * gx  # the pages' curve
+        book = (gx < 0.56) & (np.abs(t - mid) < 0.23) & (gx > 0.035)
+        sy = t - 0.42
+        star = np.minimum(gx + 3 * np.abs(sy), np.abs(sy) + 3 * gx) < 0.24
+        br = tx.mix(br, h('#FFF6DC'), inn * (book | star))
+        put(ctx.part == METAL, br, np.where((bad | wire)[:, None], np.maximum(shade, 0.92), shade))
         paper = full('#EADBB2') * (1 + 0.12 * n3)[:, None]
         paper = tx.mix(paper, h('#8A6A3E'), tx.smooth(0.92, 1.0, gv) * 0.6 + tx.smooth(0.1, 0.0, np.abs(gu - 0.5) * 6) * 0.4)
         paper = tx.mix(paper, h('#B0342A'), tx.smooth(0.14, 0.11, np.abs(gv - 0.6)) * 0.95)

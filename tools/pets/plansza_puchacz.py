@@ -89,7 +89,7 @@ def main():
             perch(arm, SPEC)
             if shut:
                 blink(arm)
-            tile('powieki ' + ('zamkniete' if shut else 'otwarte'), around(c, 2.7, 12, 4), c, px, px)
+            tile('powieki ' + ('zamkniete' if shut else 'otwarte'), around(c, 3.2, 12, 4), c, px, px)
         c = (0, 0, 1.0)
         for yaw in (120, 180):
             perch(arm, SPEC)
@@ -99,8 +99,8 @@ def main():
         scene(a.samples)
         _, arm = load(a.glb)
         perch(arm, SPEC)
-        for lab, c, yaw, pitch, dist in (('glowa', (0, 0.1, 1.5), 25, 3, 2.7), ('futeral na zwoj', (0, 0.1, 0.92), 8, 4, 2.4),
-                                         ('obraczka', (-0.12, 0.1, 0.28), -28, 8, 1.7), ('odznaka na plecach', (0, -0.1, 1.05), 172, 22, 3.0)):
+        for lab, c, yaw, pitch, dist in (('glowa', (0, 0.1, 1.5), 25, 3, 3.1), ('futeral na zwoj', (0, 0.1, 0.92), 8, 4, 2.4),
+                                         ('pedzle uszu z tylu', (0, 0, 1.6), 200, 15, 3.0), ('odznaka na plecach', (0, -0.1, 1.05), 172, 22, 3.0)):
             tile(lab, around(c, dist, yaw, pitch), c, px, px)
         pose(arm, frames('flyfast')[0])
         floor(hide=True)
@@ -149,8 +149,8 @@ def main():
             for o in [o for o in objs if o.parent is None]:
                 o.matrix_world = Matrix.Translation((x, 0, 0)) @ o.matrix_world
         c = (0, 0, 1.0)
-        tile('z przodu: Nocna Sowa | nowa Sowa | dzis w grze', around(c, 13, 0, 8), c, px * 3, int(px * 1.1))
-        tile('z tylu z gory: dzis w grze | nowa Sowa | Nocna Sowa', around(c, 13, 180, 35), c, px * 3, int(px * 1.1))
+        tile('z przodu: Nocna Sowa | Sowa v3 | Sowa v2', around(c, 13, 0, 8), c, px * 3, int(px * 1.1))
+        tile('z tylu z gory: Sowa v2 | Sowa v3 | Nocna Sowa', around(c, 13, 180, 35), c, px * 3, int(px * 1.1))
         sheet(tiles, 1, a.title, a.out, labels)
 
 
