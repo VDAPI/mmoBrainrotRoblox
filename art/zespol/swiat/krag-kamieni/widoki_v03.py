@@ -23,13 +23,15 @@ def opt(name, default):
 
 # name: (eye, looked at, angle of view, the player's place), world studs
 VIEWS = {
-    '1_wejscie': ((2.0, -186.0, 17.0), (-3.0, -40.0, 38.0), 66, (0.5, -160.0)),
-    '2_plac': ((1.0, -45.0, 27.0), (0.0, 30.0, 33.0), 80, (4.0, -23.0)),
+    '1_wejscie': ((2.0, -190.0, 19.0), (-3.0, -40.0, 30.0), 70, (0.5, -164.0)),
+    '2_plac': ((1.0, -47.0, 29.0), (0.0, 30.0, 33.0), 88, (5.0, -22.0)),
     '3_legowisko': ((6.0, -14.0, 24.0), (-44.0, 8.0, 24.0), 74, (-10.0, -8.0)),
-    '4_z_gory': ((62.0, -150.0, 118.0), (-2.0, -14.0, 16.0), 56, (0.0, -20.0)),
+    '4_z_gory': ((78.0, -170.0, 125.0), (-2.0, -4.0, 26.0), 58, (0.0, -20.0)),
     '5_schody': ((-6.0, -98.0, 24.0), (0.0, -20.0, 38.0), 72, (-6.0, -76.0)),
     '6_kamien': ((4.0, -4.0, 20.0), (0.0, 36.0, 26.0), 70, (4.0, 8.0)),
     '7_ryslica': ((4.0, -164.0, 11.0), (-15.0, -147.0, 11.0), 60, (-4.0, -151.0)),
+    '11_lapy': ((-12.0, -128.0, 14.0), (13.0, -145.0, 9.0), 70, (1.0, -140.0)),
+    '12_leze': ((-20.0, 8.0, 21.0), (-46.0, 10.0, 21.0), 72, (-32.0, 5.0)),
     '8_zbocze': ((120.0, 30.0, 30.0), (20.0, 10.0, 26.0), 66, (84.0, 20.0)),
     '9_z_daleka': ((-250.0, -300.0, 30.0), (0.0, 0.0, 40.0), 40, (-230.0, -280.0)),
     '10_z_kregu': ((-6.0, 14.0, 26.0), (20.0, -40.0, 27.0), 80, (2.0, -4.0)),
@@ -55,6 +57,15 @@ def main():
             bpy.data.objects.remove(o)
         elif o.parent is None:
             o.parent = root
+    if '--cull' in sys.argv:        # (back faces unseen, as in Roblox)
+        for m in {m for o in sc.objects if o.type == 'MESH' for m in o.data.materials}:
+            t = m.node_tree
+            b = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED')
+            q, v = t.nodes.new('ShaderNodeNewGeometry'), t.nodes.new('ShaderNodeMath')
+            v.operation = 'SUBTRACT'
+            v.inputs[0].default_value = 1
+            t.links.new(q.outputs['Backfacing'], v.inputs[1])
+            t.links.new(v.outputs[0], b.inputs['Alpha'])
     root.scale = (s, s, s)
     pg.dressing(sc, d.get('dressing') or [])
     g = pg.Ground(d)
@@ -63,9 +74,9 @@ def main():
     pg.see_through(sc, d['model'])
     # the lamps the game lights (the model's data)
     geo = open(os.path.join(ROOT, 'src/shared/Data/WorldModels/Models', d['model'] + '.luau')).read()
-    for x, y, z, r in re.findall(r'p = \{ ([-\d.]+), ([-\d.]+), ([-\d.]+) \}, range = ([\d.]+)', geo):
+    for x, y, z, r, b, c in re.findall(r'p = \{ ([-\d.]+), ([-\d.]+), ([-\d.]+) \}, range = ([\d.]+), brightness = ([\d.]+), color = "(#\w+)"', geo):
         lamp = bpy.data.lights.new('lamp', 'POINT')
-        lamp.energy, lamp.color, lamp.shadow_soft_size = 40.0 * float(r), (1.0, 0.62, 0.3), 0.5
+        lamp.energy, lamp.color, lamp.shadow_soft_size = 36.0 * float(r) * float(b), pg.srgb(c)[:3], 0.5
         o = bpy.data.objects.new('lamp', lamp)
         o.location = (float(x) * s, float(y) * s, float(z) * s + 1.5)
         sc.collection.objects.link(o)

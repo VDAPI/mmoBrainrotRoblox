@@ -229,7 +229,7 @@ def runs(numbers):
 
 
 # the Whispering Circle's lanterns (krag-kamieni/build_v03.py prints them: LIGHTS)
-KRAG_LAMPS = [(-8.6, 9.4, 10.1), (8.6, 9.8, 10.1), (5.3, -91.5, 5.9), (-11.1, -79.0, 7.5), (1.0, -67.5, 8.7), (-11.1, -56.5, 10.3),
+KRAG_LAMPS = [(-8.6, 9.4, 10.1), (8.6, 9.8, 10.1), (7.8, -104.5, 5.2), (-11.1, -79.0, 7.5), (1.0, -67.5, 8.7), (-11.1, -56.5, 10.3),
               (5.2, -45.0, 11.2), (-7.0, -32.6, 13.7)]
 
 SPECS = {
@@ -388,7 +388,7 @@ SPECS = {
     'world_whisper_circle_01': {
         'art': 'krag-kamieni/v03.glb', 'source': 'swiat.krag-kamieni v03',
         'rename': prefixed('krag'),
-        'relief': {'names': ['krag_trawa', 'krag_ziemia'], 'step': 2.5, 'down': 0.4, 'skirt': 2},
+        'relief': {'names': ['krag_trawa', 'krag_ziemia'], 'step': 2.5, 'down': 0.15, 'skirt': 2},
         'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'k_rysa': 'SmoothPlastic', 'plyta': 'Cobblestone', 'plyta2': 'Cobblestone',
                  'plyta_c': 'Slate', 'glog2': 'Grass', 'trawa_s': 'Grass', 'ziemia2': 'Ground', 'kora2': 'Wood', 'slom': 'Grass', 'drewno': 'Wood',
                  'sznur': 'Fabric', 'kosc': 'SmoothPlastic', 'mrok': 'SmoothPlastic', 'woda': 'Glass'},

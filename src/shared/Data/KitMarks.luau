@@ -9,14 +9,12 @@ local marks: { [string]: { number } } = {
 	city_fencepicket_04b = { 0, -0.4, 0 },
 	city_fencewattle_04 = { 0, -0.4, 0 },
 	city_grave_fence_04 = { 0, -0.21, 0 },
-	city_market_priceboard_01 = { 0, -1.5, 0 },
 	city_ramppaving_01 = { 0, 0.7, 0 },
 	city_rampsill_01 = { 0, 0.49, 0.115 },
 	city_retain_banner_01 = { 0, -5.875, -0.678 },
 	city_retain_niche_01 = { 0, -5.25, -2.212 },
 	city_rynek_floor_01 = { 2, 0.583, -5.374 },
 	city_rynek_floor_02 = { 0, 0.583, 0 },
-	city_rynek_floor_03 = { -6, 0.583, -1.672 },
 	city_shopsign_antlers_01 = { 0, 1.072, -1.474 },
 	city_shopsign_anvil_01 = { 0, 1.062, -1.474 },
 	city_shopsign_beer_01 = { 0, 0.993, -1.474 },
@@ -31,7 +29,6 @@ local marks: { [string]: { number } } = {
 	world_lava_citadel_gate_01 = { 2.657, -46.803, -187.068 },
 	world_lava_citadel_keep_01 = { 0.302, -91.564, 112.79 },
 	world_lava_citadel_yard_01 = { -1.817, -35.596, -124.981 },
-	world_whisper_circle_01 = { 2.07, -21.374, -36.309 },
 }
 
 return marks

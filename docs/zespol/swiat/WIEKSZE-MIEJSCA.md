@@ -164,6 +164,7 @@ zaspa wchodzi w dziurę (`holes`), podziel dziurę: dziury są cięte po padach.
 | `crab_cove` | 1,46 bez zmian | 33,4 (elita na łasze) / 18,1 (plac) | 6 → 16 | 27 → 27 |
 | `whisper_circle` | 1 → 1,5 | 12,8 → 18,0; w samym kręgu ok. 30 od środka do kamieni | 26 → 38 | – |
 
+- Krąg Szeptów od v03 modelu (2026-12-26): zagłębiony plac w kręgu 26,4, największe koło obok alei 38,5, brama 25; bez `pads`, ziemię niesie `relief`.
 - Grobowce od v02 modelu (2026-12-26): droga na poziomie ziemi, bez dziury i bez zaspy na alei; plac 23,7, Elita 24,8, wejście
   30, plac do Elity 36.
 - Grobowce v01: zaspa po zachodniej stronie końca alei (mur, cokół złamanego strażnika, niski gruz) i niska po wschodniej.

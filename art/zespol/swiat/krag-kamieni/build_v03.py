@@ -164,7 +164,7 @@ PAL = {
     'ziemia': '#66573F', 'ziemia2': '#75664A', 'kora': '#4A3A2C', 'kora2': '#5E4C3A', 'metal': '#1E1E22',
     'glog': '#35522F', 'glog2': '#4C6E3E', 'kwiat_b': '#E6DCCB', 'kwiat_r': '#CF9AA2', 'kwiat_f': '#9A7BC4',
     'slom': '#A08C56', 'drewno': '#8A7350', 'sznur': '#B9A57C', 'kosc': '#CFC6AE', 'mrok': '#23262B',
-    'wosk': '#E9DFC6', 'ogien': '#FFB35C', 'runa': '#4E8FB3', 'woda': '#3C5F6B',
+    'wosk': '#E9DFC6', 'ogien': '#FFB35C', 'runa': '#34798A', 'woda': '#3C5F6B',
 }
 EMIT = {'ogien': 2.2, 'runa': 0.7}
 ROUGH = {'metal': 0.45}
@@ -298,6 +298,8 @@ def grass_of(x, y, z, nz):
     if nz < 0.86 and n2(x, y, 0.33, 2.0) > -0.35:
         return 'trawa_s'
     v = n2(x, y, 0.17, 0.4) + 0.35 * n2(x, y, 0.6, 1.0)
+    # paler towards its rim, as the open hill is
+    v -= 1.5 * smooth((min(math.hypot(x, y) - 41, 60 if y > -40 else abs(x - way_x(y)) * 1.6 - 11)) / 9)
     return 'trawa2' if v > 0.48 else 'trawa3' if v < -0.5 else 'trawa'
 
 
@@ -349,8 +351,14 @@ def hill():
         face(m, P, (0, 0, 1))
 
 
+def ccw(poly):
+    a = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]))
+    return poly if a > 0 else poly[::-1]
+
+
 def slab(m, poly, top, deep=0.5, inset=0.05):
     """a flagstone or a step: its top and its sides (the underside lies in the ground); poly counter-clockwise"""
+    poly = ccw(poly)
     c = sum((Vector((x, y, 0)) for x, y in poly), Vector()) / len(poly)
     up, lo = [], []
     for x, y in poly:
@@ -363,6 +371,26 @@ def slab(m, poly, top, deep=0.5, inset=0.05):
     n = len(U)
     for i in range(n):
         b.faces.new((D[i], D[(i + 1) % n], U[(i + 1) % n], U[i]))
+
+
+def block(m, poly, top, deep, ch, green=None):
+    """a hewn block with worn edges: chamfered round its top; `green`: moss on the top"""
+    poly = ccw(poly)
+    c = sum((Vector((x, y, 0)) for x, y in poly), Vector()) / len(poly)
+    U, S_, D = [], [], []
+    for x, y in poly:
+        z = top(x, y)
+        v = c - Vector((x, y, 0))
+        v = v / max(v.length, 0.01)
+        U.append(Vector((x + v.x * ch * 1.5, y + v.y * ch * 1.5, z)))
+        S_.append(Vector((x, y, z - ch)))
+        D.append(Vector((x, y, z - deep)))
+    face(green or m, U)
+    n = len(U)
+    for i in range(n):
+        j = (i + 1) % n
+        face(m, (S_[i], S_[j], U[j], U[i]))
+        face(m, (D[i], D[j], S_[j], S_[i]))
 
 
 def flag(m, x, y, rx, ry, yaw, rr, top, n=5, deep=0.45):
@@ -394,24 +422,27 @@ def floor():
         r += 2.02
         k += 1
     # the two ledges round it: long worn blocks, some gone, some sunk
-    for rad, z, n, seed in ((16.55, FOOT_1, 17, 1), (19.75, FOOT_2, 20, 2)):
+    for rad, z, seed in ((16.6, FOOT_1, 1), (19.8, FOOT_2, 2)):
         r2 = random.Random(seed)
-        for i in range(n):
-            a0, a1 = math.tau * (i + 0.03) / n, math.tau * (i + 0.97) / n
+        a_ = -math.pi / 2 + 0.31
+        while a_ < 1.5 * math.pi - 0.34:
+            w = r2.uniform(2.6, 5.6) / rad
+            a0, a1 = a_, min(a_ + w, 1.5 * math.pi - 0.28)
             am = (a0 + a1) / 2
-            gate = abs(math.atan2(math.sin(am + math.pi / 2), math.cos(am + math.pi / 2)))
-            if r2.random() < 0.16 or (gate > 2.7):
+            a_ = a1 + r2.uniform(0.02, 0.07) / 2
+            if a1 - a0 < 0.1 or r2.random() < 0.13:
                 continue
             k_ = 1 + 0.03 * math.sin(3 * am + 1) + 0.018 * math.sin(5 * am)
-            d = r2.uniform(-0.12, 0.1)
+            d, o, tw = r2.uniform(-0.20, 0.10), r2.uniform(-0.25, 0.2), r2.uniform(-0.25, 0.25)
             P = []
-            for a, q in ((a0, 0.95), (am, 1.0), (a1, 0.95), (a1, -0.8), (am, -0.95), (a0, -0.8)):
-                q2 = rad * k_ + q * r2.uniform(0.85, 1.05)
+            for t, q in ((0.0, -0.45), (0.08, -0.85), (0.5, -1.02), (0.92, -0.85), (1.0, -0.4), (0.97, 0.8), (0.5, 0.95), (0.03, 0.8)):
+                q2 = rad * k_ + o + tw * (t - 0.5) + q * r2.uniform(0.82, 1.08)
+                a = a0 + (a1 - a0) * t
                 P.append((BOWL[0] + q2 * math.cos(a), BOWL[1] + q2 * math.sin(a)))
-            P = P[::-1]
-            tilt = r2.uniform(-0.015, 0.015)
-            slab(r2.choice(('plyta', 'plyta2', 'k_mid')), P, lambda x, y: z + d + tilt * (x + y), 1.5, 0.05)
+            tx, ty = r2.uniform(-0.03, 0.03), r2.uniform(-0.03, 0.03)
             cx, cy = BOWL[0] + rad * k_ * math.cos(am), BOWL[1] + rad * k_ * math.sin(am)
+            block(r2.choice(('plyta2', 'k_mid', 'k_mid', 'k_dark')), P, lambda x, y: z + d + tx * (x - cx) + ty * (y - cy), 1.5, 0.22,
+                  'mech' if r2.random() < 0.3 else None)
             solid_box(cx, cy, 0.85, rad * math.sin((a1 - a0) / 2) * 0.96, z - 1.4, z + d, math.degrees(am) % 180)
 
 
@@ -500,25 +531,25 @@ def stone_fn(h, prof, seed, slope=0.0, ribs=0.12, freq=1.9, holes=(), pockets=()
 
 def paint(kind='stone', seed=0, base='k_mid', green=1.0, glow=(), foot=1.8, light=0.0):
     """material of a facet from where it is, how it lies and how deep it sits"""
-    def f(w, n, tone, l):
+    def f(w, n, tone, l, area=0.5, foot_moss=None):
         for gx, gy, gz, rx, ry, rzz in glow:
             if ((l[0] - gx) / rx) ** 2 + ((l[1] - gy) / ry) ** 2 + ((l[2] - gz) / rzz) ** 2 < 1:
                 return 'runa'
         ns = float(rz.noise(np.array(w), 0.33, seed)) + 0.25 * float(rz.noise(np.array(w), 1.3, seed + 5))
         if n[2] + 0.30 * ns * green > 0.62 + 0.2 * (1 - green) and n[2] > 0.3:
             return 'mech2' if ns > 0.75 else 'mech'
-        if l[2] - foot < 0.9 + 1.9 * ns * green and n[2] > -0.3 and ns > 0.05:
+        if foot_moss:
             return 'mech'
         for gx, gy, gz, rx, ry, rzz in glow:
             if ((l[0] - gx) / rx) ** 2 + ((l[1] - gy) / (ry * 3.2)) ** 2 + ((l[2] - gz) / rzz) ** 2 < 3.4:
                 return 'k_rysa'
         if tone < 0.62 or n[2] < -0.45:
             return 'k_dark'
-        if base != 'k_dark' and ns > 0.95 and n[0] + n[1] * 0.4 < 0.35:
+        if base != 'k_dark' and ns > 0.8 and area < 0.7:
             return 'porost'
-        if tone > 1.2 + light or (base == 'k_light' and ns > -0.45):
+        if tone > 1.2 + light or (base == 'k_light' and (ns > -0.45 or area > 1.6)):
             return 'k_light'
-        if ns < -0.78:
+        if ns < -0.78 and area < 1.6:
             return 'k_dark' if base != 'k_dark' else 'k_mid'
         return base if base != 'k_light' else 'k_mid'
     return f
@@ -527,11 +558,20 @@ def paint(kind='stone', seed=0, base='k_mid', green=1.0, glow=(), foot=1.8, ligh
 STONES = []      # (name, x, y, breadth) for the plants round them
 
 
-def carve(fn, lo, hi, step, tris, M, col, solid=4.0, zmin=0.6, cut=None):
+def carve(fn, lo, hi, step, tris, M, col, solid=4.0, moss_to=None, cut=None):
     """the solid `fn` as facets in the scene, each in the material col(...) picks; its collision as boxes by height
     (`solid` high each), in the plan frame of M"""
     S = rz.Shape(fn, lo, hi, step, tris)
+    low = None
+    if moss_to is not None:
+        # moss climbs from the foot to a ragged line, cut into the facets
+        W = np.array([tuple(M @ Vector(p)) for p in S.v])
+        g = S.v[:, 2] - moss_to - 0.7 - 1.7 * rz.noise(W * np.array([1, 1, 0.2]), 0.55, 3) - 0.5 * rz.noise(W, 1.5, 4)
+        S.v, S.f, low, _ = rz.split(S.v, S.f, g, 0.35)
+        S.v, S.f = np.array(S.v), np.array(S.f)
     m, n, tone = S.tone(0.8)
+    ab, ac = S.v[S.f[:, 1]] - S.v[S.f[:, 0]], S.v[S.f[:, 2]] - S.v[S.f[:, 0]]
+    size = np.linalg.norm(np.cross(ab, ac), axis=1) / 2
     R3 = M.to_3x3()
     for i, t in enumerate(S.f):
         P = [M @ Vector(S.v[k]) for k in t]
@@ -539,7 +579,7 @@ def carve(fn, lo, hi, step, tris, M, col, solid=4.0, zmin=0.6, cut=None):
             continue
         w = M @ Vector(m[i])
         nn = (R3 @ Vector(n[i])).normalized()
-        k = col(tuple(w), tuple(nn), float(tone[i]), tuple(m[i]))
+        k = col(tuple(w), tuple(nn), float(tone[i]), tuple(m[i]), float(size[i]), low is not None and bool(low[i]))
         b = bm(k)
         b.faces.new([b.verts.new(p) for p in P])
     if solid:
@@ -560,7 +600,7 @@ def carve(fn, lo, hi, step, tris, M, col, solid=4.0, zmin=0.6, cut=None):
             Q = U[(U[:, 2] >= a - 0.01) & (U[:, 2] <= b_ + 0.01)]
             if len(Q) < 6:
                 continue
-            (u0, v0), (u1, v1) = np.percentile(Q[:, :2], 3, 0), np.percentile(Q[:, :2], 97, 0)
+            (u0, v0), (u1, v1) = np.percentile(Q[:, :2], 3 if solid > 2 else 7, 0), np.percentile(Q[:, :2], 97 if solid > 2 else 93, 0)
             cu, cv = (u0 + u1) / 2, (v0 + v1) / 2
             solid_box(cu * c - cv * s, cu * s + cv * c, max(0.4, (u1 - u0) / 2 + 0.15), max(0.4, (v1 - v0) / 2 + 0.15), a, b_, math.degrees(yaw) % 180)
     return S
@@ -569,6 +609,18 @@ def carve(fn, lo, hi, step, tris, M, col, solid=4.0, zmin=0.6, cut=None):
 def bvh_of(S, M):
     from mathutils.bvhtree import BVHTree
     return BVHTree.FromPolygons([M @ Vector(p) for p in S.v], [tuple(int(i) for i in t) for t in S.f])
+
+
+def bvh_all(mats):
+    from mathutils.bvhtree import BVHTree
+    V, F = [], []
+    for m in mats:
+        b = bm(m)
+        b.verts.index_update()
+        k = len(V)
+        V += [v.co.copy() for v in b.verts]
+        F += [[k + v.index for v in f.verts] for f in b.faces]
+    return BVHTree.FromPolygons(V, F)
 
 
 def groove(tree, M, line, cx, cz, scale, side, wide=0.3, m='k_rysa', lift=0.07):
@@ -615,7 +667,7 @@ def put(name, x, y, yaw, h, prof, seed, tris, base='k_mid', holes=(), pockets=()
     wx = max(abs(q[3]) + q[1] for q in prof) + 1.0
     y0, y1 = min(q[4] - q[2] for q in prof) - 1.0, max(q[4] + q[2] for q in prof) + 1.0
     glow = [deep(prof, h, a, b, s, d, rx, rq) for a, b, rx, rq, s, d in pockets]
-    S = carve(fn, (-wx, y0, 0.0), (wx, y1, h + 1.6 + abs(slope) * wx), step, tris, M, paint(seed=seed, base=base, green=green, glow=glow, foot=sink), solid)
+    S = carve(fn, (-wx, y0, 0.0), (wx, y1, h + 1.6 + abs(slope) * wx), step, tris, M, paint(seed=seed, base=base, green=green, glow=glow, foot=sink), solid, moss_to=sink if h > 6 else None)
     STONES.append((name, x, y, prof[0][1]))
     for gx, gy, gz, *_ in glow:
         s = 1 if gy > 0 else -1
@@ -735,8 +787,8 @@ def twins():
     hl, hr = 29.0, 34.0
     pl = [(0, 6.2, 4.2, -1.2, 0), (0.2, 5.7, 3.8, -1.0, 0), (0.45, 5.2, 3.5, -1.3, 0), (0.7, 4.6, 3.1, -1.9, 0), (0.88, 4.0, 2.8, -2.6, 0), (1, 3.2, 2.3, -3.1, 0)]
     pr = [(0, 6.4, 4.4, 1.2, 0), (0.2, 6.0, 4.0, 1.0, 0), (0.45, 5.4, 3.6, 1.4, 0), (0.7, 4.8, 3.2, 2.2, 0), (0.88, 4.0, 2.8, 3.1, 0), (1, 2.8, 2.2, 3.8, 0)]
-    SL, ML = put('twinL', x - 7.6, y, 0.10, hl, pl, 61, 640, holes=((-1.7, 20.2, 1.0, 1.9),), pockets=((-1.0, 11.2, 1.2, 1.7, -1, 2.0),), slope=-0.55, sink=2.2, chips=5, ribs=0.2, step=0.6, freq=1.6, crown=0.3)
-    SR, MR = put('twinR', x + 7.8, y + 0.2, -0.08, hr, pr, 62, 760, 'k_light', holes=((2.3, 25.4, 1.35, 2.3), (0.6, 17.6, 0.8, 1.2)), slope=0.6, sink=2.2, chips=5, ribs=0.2, step=0.6, freq=1.6, crown=0.3)
+    SL, ML = put('twinL', x - 6.9, y + 0.4, 0.10, hl, pl, 61, 640, holes=((-1.7, 20.2, 1.0, 1.9),), pockets=((-1.0, 11.2, 1.2, 1.7, -1, 2.0),), slope=-0.55, sink=2.2, chips=5, ribs=0.2, step=0.6, freq=1.6, crown=0.3)
+    SR, MR = put('twinR', x + 7.0, y + 0.5, -0.08, hr, pr, 62, 760, 'k_light', holes=((2.3, 25.4, 1.35, 2.3), (0.6, 17.6, 0.8, 1.2)), slope=0.6, sink=2.2, chips=5, ribs=0.2, step=0.6, freq=1.6, crown=0.3)
     t = bvh_of(SR, MR)
     groove(t, MR, spiral(3.0, 34), 1.2, 10.6, 3.1, -1, 0.42)
     t = bvh_of(SL, ML)
@@ -781,7 +833,7 @@ def den():
     gz = ground(bx, by)
     rr = random.Random(85)
     n = 14
-    rim = [(bx + 2.5 * k_ * math.cos(math.tau * i / n), by + 2.9 * k_ * math.sin(math.tau * i / n)) for i, k_ in ((i, rr.uniform(0.88, 1.1)) for i in range(n))]
+    rim = [(bx + 2.5 * k_ * math.cos(math.tau * i / n), by + 2.9 * k_ * math.sin(math.tau * i / n)) for i, k_ in ((i, rr.uniform(1.1, 1.35)) for i in range(n))]
     O = [Vector((px, py, ground(px, py) - 0.1)) for px, py in rim]
     I = [Vector((bx + (px - bx) * 0.8, by + (py - by) * 0.8, gz + 0.62 + rr.uniform(-0.12, 0.15))) for px, py in rim]
     C = [Vector((bx + (px - bx) * 0.45, by + (py - by) * 0.45, gz + 0.3)) for px, py in rim]
@@ -790,9 +842,10 @@ def den():
             j = (i + 1) % n
             face('slom' if (i + (A is O)) % 3 else 'zdzblo2', (A[i], A[j], B[j], B[i]), (0, 0, 1))
     face('slom', C, (0, 0, 1))
-    for i in range(16):
+    for i in range(34):
         an = rr.uniform(0, math.tau)
-        p = Vector((bx + 2.1 * math.cos(an), by + 2.4 * math.sin(an), gz + 0.55))
+        k_ = rr.uniform(0.5, 1.15)
+        p = Vector((bx + 2.5 * k_ * math.cos(an), by + 2.9 * k_ * math.sin(an), gz + 0.6 - 0.25 * abs(k_ - 0.95)))
         q = p + Vector((math.cos(an + 0.8) * 1.2, math.sin(an + 0.8) * 1.2, rr.uniform(-0.1, 0.5)))
         s = Vector((0.07, 0.05, 0))
         for f in ((p - s, p + s, q), (q, p + s, p - s)):
@@ -803,8 +856,21 @@ def den():
         c.z = ground(c.x, c.y) + 0.17
         e = Vector((math.cos(1 + i), math.sin(1 + i), 0)) * L_ / 2
         tube('kosc', [c - e * 1.1, c - e * 0.8, c + e * 0.8, c + e * 1.1], (0.2, 0.1, 0.1, 0.2), 5, i)
-    # claw marks on the upright, towards the bed
-    LIGHTS_NONE = None
+    # her claws' marks on the upright, towards the bed
+    v = Vector((bx - ux, by - uy, 0)).normalized()
+    q = Vector((-v.y, v.x, 0))
+    Su = bvh_all(('k_dark', 'k_mid', 'mech'))
+    for k in range(4):
+        row = []
+        for i in range(5):
+            o = Vector((ux, uy, ground(ux, uy) + 5.6 - 0.62 * i)) + q * (0.42 * (k - 1.5) + 0.13 * i)
+            h = Su.ray_cast(o + v * 4.2, -v, 6)
+            if h[0] is None:
+                break
+            w = 0.10 * math.sin(math.pi * (i + 0.4) / 5)
+            row.append((h[0] + v * 0.06 - q * w, h[0] + v * 0.06 + q * w))
+        for A, B in zip(row, row[1:]):
+            face('mrok', (A[0], A[1], B[1], B[0]), v)
     return bx, by
 
 
@@ -841,12 +907,12 @@ def fallen():
         M = Matrix(((X.x, Y.x, Zx.x, o.x), (X.y, Y.y, Zx.y, o.y), (X.z, Y.z, Zx.z, o.z), (0, 0, 0, 1)))
         prof = [(0, w * 0.95, t, 0, 0), (0.5, w, t * 0.95, 0, 0), (1, w * (0.85 if k < 2 else 0.6), t * 0.85, 0, 0)]
         fn = stone_fn(L, prof, 92 + k, slope=(0.3, -0.3, 0.4)[k], ribs=0.16, holes=((0.2, 3.6, 0.8, 1.0),) if k == 1 else ())
-        carve(fn, (-w - 1, -t - 1, 0), (w + 1, t + 1, L + 2), 0.45, (230, 220, 150)[k], M, paint(seed=92 + k, foot=-20), 2.4)
+        carve(fn, (-w - 1, -t - 1, 0), (w + 1, t + 1, L + 2), 0.45, (230, 220, 150)[k], M, paint(seed=92 + k, foot=-20), 1.3)
 
 
 # ---------------------------------------------------------------- the hawthorn
 def bark(seed):
-    def f(w, n, tone, l):
+    def f(w, n, tone, l, *_):
         ns = float(rz.noise(np.array(w) * np.array([1, 1, 0.35]), 0.9, seed))
         if n[2] > 0.62 and ns > 0.1 and w[2] < 26:
             return 'mech'
@@ -859,9 +925,9 @@ def hawthorn():
     X, Y = KING
     g0 = TOP
     # the trunk: two legs over a dark hollow, twisted into one between the Twins, roots poured down to the offering stone
-    legs = [[(-2.7, Y - 3.6, g0 - 0.8), (-2.1, Y - 2.2, g0 + 3.2), (-0.8, Y - 0.6, g0 + 8.5), (0.6, Y + 0.2, g0 + 15), (-0.4, Y - 0.2, g0 + 21), (0.8, Y, g0 + 26.5)],
-            [(2.8, Y - 3.2, g0 - 0.8), (2.2, Y - 2.0, g0 + 3.4), (0.9, Y - 0.5, g0 + 8.5), (-0.6, Y - 0.4, g0 + 15), (0.7, Y + 0.3, g0 + 21), (-0.7, Y, g0 + 27)]]
-    lr = [(1.7, 1.45, 1.6, 1.5, 1.25, 1.0), (1.6, 1.4, 1.6, 1.45, 1.3, 1.0)]
+    legs = [[(-2.7, Y - 4.4, g0 - 0.8), (-2.3, Y - 3.2, g0 + 3.2), (-0.9, Y - 2.2, g0 + 8.5), (0.9, Y - 1.6, g0 + 14), (-0.8, Y - 1.2, g0 + 19), (-3.4, Y - 0.6, g0 + 24.5), (-4.2, Y, g0 + 30)],
+            [(2.8, Y - 4.2, g0 - 0.8), (2.4, Y - 3.0, g0 + 3.4), (1.2, Y - 2.4, g0 + 8.5), (-0.9, Y - 1.8, g0 + 14), (1.6, Y - 1.4, g0 + 19), (3.6, Y - 1.0, g0 + 25), (3.0, Y - 0.2, g0 + 31)]]
+    lr = [(1.9, 1.6, 1.9, 1.75, 1.5, 1.35, 1.0), (1.8, 1.6, 1.85, 1.8, 1.55, 1.4, 1.0)]
     roots = [([(-2.6, Y - 3.4), (-5.4, Y - 6.2), (-7.6, Y - 9.8), (-9.4, Y - 13.4)], 1.05), ([(2.7, Y - 3.2), (5.6, Y - 6.0), (7.4, Y - 9.4), (10.0, Y - 12.6)], 1.05),
              ([(-3.0, Y - 3.0), (-6.4, Y - 4.4), (-10.4, Y - 4.8), (-13.4, Y - 6.6)], 0.9), ([(3.2, Y - 3.0), (7.0, Y - 4.2), (11.0, Y - 4.4), (13.8, Y - 6.4)], 0.9),
              ([(-1.6, Y - 3.4), (-3.2, Y - 5.8), (-4.0, Y - 8.2)], 0.8), ([(1.7, Y - 3.4), (3.6, Y - 6.2), (4.2, Y - 8.4)], 0.8)]
@@ -870,25 +936,35 @@ def hawthorn():
         n = len(P)
         R3.append(([(x, y, max(ground(x, y), ledge(x, y)) + (1.6 * (1 - i / (n - 1)) ** 2 + 0.25 if i < n - 1 else -0.35)) for i, (x, y) in enumerate(P)], [r * (1.15 - 0.72 * i / (n - 1)) for i in range(n)]))
 
+    # and the wood that grips the stones: arms laid across their faces
+    for sg, pts, r in ((-1, [(1.6, -3.0, 5.6), (4.2, -4.0, 5.2), (7.4, -4.25, 3.4), (10.6, -4.4, 1.2), (12.6, -5.0, -0.5)], 0.95),
+                       (-1, [(0.4, -2.2, 14.6), (3.2, -3.2, 15.8), (6.0, -3.5, 16.0), (8.3, -3.1, 17.4), (8.9, -0.6, 18.3), (8.7, 1.8, 18.2)], 0.85),   # (in through the stone's eye)
+                       (-1, [(5.4, -3.6, 16.0), (6.6, -3.7, 13.2), (6.0, -3.9, 10.6), (7.4, -4.0, 8.2)], 0.5),
+                       (1, [(0.8, -2.6, 9.4), (3.6, -3.7, 9.2), (5.0, -4.0, 6.4), (4.8, -4.3, 3.0), (6.4, -5.0, -0.4)], 0.95),
+                       (1, [(0.8, -1.9, 18.2), (4.0, -3.1, 19.6), (7.6, -3.4, 21.0), (11.0, -3.0, 20.0), (12.6, -2.2, 17.0)], 0.75)):
+        n = len(pts)
+        R3.append(([(sg * a, Y + 0.4 + b, g0 + c) for a, b, c in pts], [r * (1.1 - 0.7 * i / (n - 1)) for i in range(n)]))
+
     def fn(P):
         f = rz.smin(rz.chain(P, legs[0], lr[0], 0.5), rz.chain(P, legs[1], lr[1], 0.5), 0.7)
+        f = rz.smin(f, rz.cone(P, (1.3, Y - 2.0, g0 + 9), (-1.5, Y - 1.4, g0 + 22), 2.3, 1.7), 0.8)
         for p, r in R3:
             f = rz.smin(f, rz.chain(P, p, r, 0.3), 0.7)
         a = np.arctan2(P[..., 1] - Y, P[..., 0])
         return f + 0.16 * np.sin(5 * a + P[..., 2] * 0.55) * (P[..., 2] > g0 + 1) + 0.12 * rz.noise(P, 0.8, 4)
-    carve(fn, (-15, Y - 15, FLOOR - 1), (15, Y + 3.5, g0 + 28), 0.42, 1750, Matrix(), bark(3), None)
+    carve(fn, (-15, Y - 15, FLOOR - 1), (15, Y + 3.5, g0 + 32), 0.42, 1950, Matrix(), bark(3), None)
     solid_cyl(0, Y - 0.6, 3.2, g0 - 1, g0 + 26)
     for s in (-1, 1):
         solid_box(s * 2.7, Y - 3.0, 1.3, 1.6, g0 - 1, g0 + 6)
     # the whispering hollow between its roots: dark rock, the cold light far in
     hull('mrok', [(x, y, z) for x in (-2.6, 2.6) for y in (Y - 1.4, Y + 1.5) for z in (g0 - 1, g0 + 6.8)])
-    P = [(1.25, 0.5), (0.7, 1.9), (0.35, 3.5), (-0.4, 3.9), (-0.8, 2.4), (-1.3, 1.3), (-0.6, 0.35)]
+    P = [(0.75, 0.9), (0.5, 1.9), (0.1, 2.7), (-0.35, 2.3), (-0.75, 1.4), (-0.35, 0.8)]
     face('runa', [(x, Y - 1.47, g0 + 0.5 + z) for x, z in P], (0, -1, 0))
     BLUE.append(((0.0, Y - 4.4, g0 + 2.6), 120, 14))
     # the boughs, drawn out by the west wind
     ends = []
-    T = [Vector(legs[0][-1]), Vector(legs[1][-1]), Vector((0, Y, g0 + 22))]
-    for k, (src, a, l, up) in enumerate(((0, 0.05, 13.5, 4.8), (0, -0.75, 10.5, 3.8), (0, 0.85, 10.0, 4.4), (1, 2.75, 9.0, 4.2), (1, -2.35, 8.6, 3.4), (1, 1.75, 7.0, 7.2), (2, -0.35, 12.0, 6.0), (2, -2.9, 9.6, 5.4), (1, -1.5, 7.6, 6.2))):
+    T = [Vector(legs[1][-1]), Vector(legs[0][-1]), Vector((0.6, Y - 1.2, g0 + 23))]
+    for k, (src, a, l, up) in enumerate(((0, 0.05, 15.5, 1.8), (0, -0.75, 12.0, 0.6), (0, 0.85, 11.5, 2.0), (1, 2.75, 12.5, 0.8), (1, -2.35, 11.0, 0.2), (1, 1.75, 8.0, 3.6), (2, -0.95, 12.5, 7.4), (2, -2.3, 11.5, 6.4))):
         s0 = T[src]
         d = Vector((math.cos(a), math.sin(a) * 0.8, 0))
         q = Vector((-d.y, d.x, 0)) * (1 if k % 2 else -1)
@@ -901,7 +977,7 @@ def hawthorn():
     for i, e in enumerate(ends):
         s = 1.0 if i % 2 == 0 else 0.72
         pads.append(((e.x + 0.8, e.y, e.z + 0.9 * s), (6.4 * s * rr.uniform(0.9, 1.12), 5.4 * s * rr.uniform(0.9, 1.1), 2.7 * s * rr.uniform(0.9, 1.15))))
-    pads += [((1.8, Y, g0 + 36.5), (7.2, 5.6, 2.7)), ((-3.4, Y + 0.6, g0 + 34.4), (5.6, 5.0, 2.3)), ((7.6, Y + 0.8, g0 + 34.8), (6.0, 4.8, 2.2)), ((3.6, Y - 0.5, g0 + 39.0), (4.6, 3.8, 2.0))]
+    pads += [((-0.2, Y - 1.0, g0 + 34.0), (7.0, 6.4, 2.8)), ((1.8, Y, g0 + 36.5), (7.2, 5.6, 2.7)), ((-3.4, Y + 0.6, g0 + 34.4), (5.6, 5.0, 2.3)), ((7.6, Y + 0.8, g0 + 34.8), (6.0, 4.8, 2.2)), ((3.6, Y - 0.5, g0 + 39.0), (4.6, 3.8, 2.0))]
 
     def leaves(P):
         f = None
@@ -914,12 +990,12 @@ def hawthorn():
     lo = [min(c[i] - r[i] for c, r in pads) - 1 for i in range(3)]
     hi = [max(c[i] + r[i] for c, r in pads) + 1 for i in range(3)]
 
-    def leaf(w, n, tone, l):
+    def leaf(w, n, tone, l, *_):
         ns = float(rz.noise(np.array(w), 0.5, 2)) + 0.55 * float(rz.noise(np.array(w), 1.4, 7))
-        if ns + 0.28 * n[2] > 0.38:
+        if ns + 0.12 * n[2] > 0.14:
             return 'kwiat_r' if ns > 1.0 else 'kwiat_b'
         return 'glog2' if n[2] > 0.15 and ns > -0.5 else 'glog'
-    carve(leaves, lo, hi, 0.62, 2900, Matrix(), leaf, None)
+    carve(leaves, lo, hi, 0.68, 2350, Matrix(), leaf, None)
 
 
 # ---------------------------------------------------------------- the offering stone
@@ -964,7 +1040,7 @@ def offering():
         return f
     M = mtx((x, y, FLOOR - 0.2), (0, 0, 0.03))
 
-    def col(w, n, tone, l):
+    def col(w, n, tone, l, *_):
         ns = float(rz.noise(np.array(w), 0.8, 5))
         if (l[0] - 3.7) ** 2 / 2.4 + (l[1] + 0.2) ** 2 / 2.0 < 0.62 and n[2] > 0.3 and l[2] < top - 0.12:
             return 'woda'
@@ -972,7 +1048,7 @@ def offering():
             return 'mech'
         if l[2] < 0.9 + 0.5 * ns:
             return 'mech' if ns > 0.2 else 'k_dark'
-        return 'k_dark' if tone < 0.7 else 'k_light' if n[2] > 0.5 or ns > 0.1 else 'k_mid'
+        return 'k_light' if n[2] > 0.75 else 'k_dark' if tone < 0.7 else 'k_light' if n[2] > 0.5 or ns > 0.1 else 'k_mid'
     S = carve(fn, (-8, -4.4, 0), (8, 4.4, 4), 0.36, 620, M, col, None)
     solid_box(x, y, 6.7, 3.0, FLOOR - 1, FLOOR + top - 0.2, 1.7)
     # a spiral cut in its top
@@ -1017,8 +1093,8 @@ def lynx_fn(P, broken=False):
         f = rz.smin(f, c(P, (0, -0.7, 5.2), (0, -1.2, 6.6), 1.35, 1.15), 0.4)
         f = rz.smin(f, lynx_head(P - np.array([0, -1.45, 7.1])), 0.35)
     else:
-        f = rz.smax(f, P[..., 2] - 4.4 - 0.35 * P[..., 0] + 0.3 * P[..., 1], 0.15)
-    return f + 0.07 * np.sin(P[..., 2] * 4.0) + 0.09 * rz.noise(P, 0.9, 2)
+        f = rz.smax(f, P[..., 2] - 5.3 - 0.45 * P[..., 0] + 0.10 * P[..., 1], 0.15)
+    return f + 0.02 * np.sin(P[..., 2] * 4.0) + 0.07 * rz.noise(P, 0.9, 2)
 
 
 def lynx_head(P):
@@ -1027,19 +1103,22 @@ def lynx_head(P):
     f = b_(P, (0, 0, 0), (1.35, 1.25, 1.2))
     f = rz.smin(f, b_(P, (0, -1.15, -0.35), (0.72, 0.7, 0.55)), 0.3)                     # muzzle
     f = rz.smin(f, c(Q, (0.95, -0.1, -0.35), (1.75, 0.15, -1.15), 0.75, 0.14), 0.25)     # the ruff's points
-    f = rz.smin(f, c(Q, (0.72, 0.1, 0.85), (1.2, 0.2, 2.1), 0.52, 0.10), 0.15)           # ears
-    f = np.minimum(f, c(Q, (1.2, 0.2, 2.0), (1.36, 0.26, 2.65), 0.17, 0.09))               # and their tufts
+    f = rz.smin(f, c(Q, (0.72, 0.1, 0.85), (1.18, 0.2, 1.85), 0.62, 0.12), 0.15)           # ears
+    f = np.minimum(f, c(Q, (1.18, 0.2, 1.75), (1.34, 0.26, 2.4), 0.17, 0.09))               # and their tufts
     f = rz.smax(f, -b_(Q, (0.58, -1.12, 0.22), (0.34, 0.42, 0.20)), 0.08)                # eyes
     return rz.smin(f, c(Q, (0.2, -1.2, 0.62), (0.98, -0.72, 0.72), 0.14, 0.16), 0.1)     # brows
 
 
-def lynx_paint(seed):
-    base = paint(seed=seed, base='k_mid', green=0.8, foot=-3)
+EYE = {5: (-2.2, 7.32), 6: (-99, 0), 7: (-0.75, 0.22)}
 
-    def f(w, n, tone, l):
-        if tone < 0.55 and l[2] > 6.6 and l[1] < -2.0:
+
+def lynx_paint(seed):
+    base = paint(seed=seed, base='k_mid', green=0.5, foot=-3)
+
+    def f(w, n, tone, l, *_):
+        if (abs(l[0]) - 0.66) ** 2 + ((l[2] - EYE[seed][1]) * 1.5) ** 2 < 0.055 and l[1] < EYE[seed][0]:
             return 'mrok'
-        return base(w, n, tone, l)
+        return base(w, n, tone, l, 9.0)
     return f
 
 
@@ -1056,12 +1135,12 @@ def lynxes():
         k = 1.12
         M = mtx((x, y, z + 1.2), (0, 0, yaw)) @ Matrix.Scale(k, 4)
         if s < 0:
-            carve(lynx_fn, (-3.4, -3.8, -0.1), (3.4, 5.0, 10.6), 0.2, 1200, M, lynx_paint(5), 3.5)
+            carve(lynx_fn, (-3.4, -3.8, -0.1), (3.4, 5.0, 10.6), 0.2, 1400, M, lynx_paint(5), 3.5)
         else:
-            carve(lambda P: lynx_fn(P, True), (-3.4, -3.8, -0.1), (3.4, 5.0, 6.2), 0.24, 420, M, lynx_paint(6), 3.5)
-            hx, hy = way_x(-103.0) + 8.4, -103.6
-            M = mtx((hx, hy, ground(hx, hy) + 0.75), (0.25, -0.75, -0.5)) @ Matrix.Scale(k, 4)
-            carve(lynx_head, (-2.6, -2.3, -2.0), (2.6, 1.9, 3.4), 0.2, 460, M, lynx_paint(7), None, cut=lambda P: all(p.z < ground(p.x, p.y) - 0.35 for p in P))
+            carve(lambda P: lynx_fn(P, True), (-3.4, -3.8, -0.1), (3.4, 5.0, 7.6), 0.24, 480, M, lynx_paint(6), 3.5)
+            hx, hy = way_x(-90.0) + 7.6, -91.8
+            M = mtx((hx, hy, ground(hx, hy) + 0.95), (0, 0, -0.75)) @ Matrix.Rotation(1.05, 4, 'Y') @ Matrix.Scale(1.2, 4)
+            carve(lynx_head, (-2.6, -2.3, -2.0), (2.6, 1.9, 3.4), 0.2, 520, M, lynx_paint(7), None, cut=lambda P: all(p.z < ground(p.x, p.y) - 0.35 for p in P))
             solid_cyl(hx, hy, 1.5, ground(hx, hy) - 0.5, ground(hx, hy) + 1.9)
 
 
@@ -1090,7 +1169,7 @@ def way_stones():
     dz = ground(x - 1.0, y + 3) - ground(x + 1.0, y - 3)
     M = mtx((x + 1.2, y - 3.6, ground(x + 1.2, y - 3.6) + 0.55), (0, 0, 0.3)) @ Matrix.Rotation(-math.pi / 2 + math.atan2(dz, 6.3), 4, 'X')
     carve(stone_fn(7.6, [(0, 1.7, 1.2, 0, 0), (0.5, 1.6, 1.1, 0, 0), (1, 1.0, 0.9, 0, 0)], 215, slope=0.5, rough=0.2), (-2.6, -2.2, 0), (2.6, 2.2, 9), 0.36, 150, M, paint(seed=215, foot=-20), 2.4)
-    for k, (y, s) in enumerate(((-91.5, 1), (-79.0, -1), (-67.5, 1), (-56.5, -1), (-45.0, 1), (-32.6, -1))):
+    for k, (y, s) in enumerate(((-104.5, 1), (-79.0, -1), (-67.5, 1), (-56.5, -1), (-45.0, 1), (-32.6, -1))):
         x = way_x(y) + s * (6.6 if y < -34 else 7.0)
         z = ground(x, y)
         rr = random.Random(500 + k)
@@ -1130,21 +1209,28 @@ def outcrops():
         low = ground((r + d) * math.cos(a), (r + d) * math.sin(a))
         rr = random.Random(700 + k)
         z0 = min(g, low) - 1.2
-        T = [(rr.uniform(-0.8, 0.8), 0.0, w, d, h * 0.36), (rr.uniform(-1.6, 1.6), -0.9, w * 0.82, d * 0.85, h * 0.68), (rr.uniform(-2.2, 2.2), -1.7, w * 0.52, d * 0.62, h)]
+        cuts = []
+        for j in range(5):
+            nn = np.array([rr.uniform(-1, 1), rr.uniform(-0.3, 1), rr.uniform(0.0, 0.8)])
+            nn /= np.linalg.norm(nn)
+            cuts.append((nn, float(abs(nn[0]) * w + abs(nn[1]) * d + nn[2] * h) * rr.uniform(0.66, 0.78)))
+        T = [(rr.uniform(-0.8, 0.8), 0.0, w, d, h * 0.36), (rr.choice((-1, 1)) * rr.uniform(1.4, 2.6), -0.9, w * 0.66, d * 0.85, h * rr.uniform(0.58, 0.74)), (rr.choice((-1, 1)) * rr.uniform(1.8, 3.2), -1.7, w * 0.42, d * 0.62, h)]
 
         def fn(P):
             f = None
             for cx, cy, hw, hd, top in T:
                 q = np.stack([P[..., 0] - cx, P[..., 1] - cy, P[..., 2] - top / 2], -1)
-                e = rz.slab(q, (hw, hd, top / 2), 0.7) + 0.35 * np.sin(np.arctan2(q[..., 1], q[..., 0]) * 5 + cx)
+                e = rz.slab(q, (hw, hd, top / 2), 0.7) + 0.16 * np.sin(np.arctan2(q[..., 1], q[..., 0]) * 5 + cx)
                 f = e if f is None else np.minimum(f, e)
-            f = f + 0.2 * np.sin(P[..., 2] * 2.7) + 0.34 * rz.noise(P, 0.45, 70 + k)
+            for nn, lim in cuts:
+                f = rz.smax(f, P @ nn - lim, 0.12)
+            f = f + 0.07 * np.sin(P[..., 2] * 2.7) + 0.2 * rz.noise(P, 0.35, 70 + k)
             if hollow:
                 f = rz.smax(f, -rz.ball(P, (0.4, d * 0.95, h * 0.26), (w * 0.52, d * 0.8, h * 0.30)), 0.3)
             return f
         M = mtx((x, y, z0), (0, 0, a - math.pi / 2))
         glow = [(0.4, d * 0.22, h * 0.24, w * 0.2, 0.8, h * 0.12)] if hollow and k in (0, 4) else ()
-        carve(fn, (-w - 2, -d - 2.4, 0), (w + 2, d + 1.4, h + 1), 0.55, 300 if hollow else 230, M, paint(seed=70 + k, green=1.15, foot=1.5, glow=glow), 2.6,
+        carve(fn, (-w - 2, -d - 2.4, 0), (w + 2, d + 1.4, h + 1), 0.55, 300 if hollow else 230, M, paint(seed=70 + k, green=1.15, foot=1.5, glow=glow), 1.35,
               cut=lambda P: all(p.z < ground(p.x, p.y) - 0.7 for p in P))
 
 
@@ -1233,12 +1319,6 @@ def meadow(bed):
             continue
         s = rr.uniform(0.18, 0.34)
         face('kwiat_b' if k % 4 else 'kwiat_r', [(x + s * math.cos(q + a), y + s * math.sin(q + a), FLOOR + 0.27) for q in (0, 1.3, 2.6, 3.9, 5.1)], (0, 0, 1))
-
-
-def claws():
-    """her claws' marks on the Little Gate's stone by the way in and on the den's upright"""
-    for (name, x, y, w), side in ((next(s for s in STONES if s[0] == 'leanU'), 1),):
-        pass
 
 
 def build_scene():
