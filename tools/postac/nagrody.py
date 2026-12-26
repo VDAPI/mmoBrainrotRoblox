@@ -4,6 +4,9 @@ out, one new colour map and one small new rigid ornament. The outfits and their 
     python -I tools/postac/nagrody.py maps  --out DIR [--only a,b]        DIR/<id>_mapa.png (alpha = the dyed cloth), <id>.json
     python -I tools/postac/nagrody.py sheet --out DIR [--only a,b]        DIR/<id>_arkusz.png: man and woman, at rest, running, 1x
     python -I tools/postac/nagrody.py pair  --out DIR [--only a,b]        DIR/obok_<id>.png: the source outfit | the reward
+    python -I tools/postac/nagrody.py pairs --out DIR --name N [--only a,b]  the `pair` sheets of DIR on one
+    python -I tools/postac/nagrody.py draft --out DIR [--woman]           DIR/szkic_<id>.png: a quick look while painting
+    python -I tools/postac/nagrody.py pack  --maps DIR --out DIR          the files for the game (kb_<look>.fbx, maps, json)
     python -I tools/postac/nagrody.py board --out DIR --only a,b          DIR/zestaw.png: front and back of each
 `--src` = the folder of the rounds (R02..R13 with the sources' GLB and maps). Renders and models stay out of the repo.
 
@@ -293,6 +296,7 @@ class Paint:
         self.x, self.y, self.z = (self.P[..., k] for k in range(3))
         self.m = np.zeros((SIZE, SIZE))
         self.back = step(0.05, 0.35, self.N[..., 1])
+        self.even = np.zeros((SIZE, SIZE))  # where the source's relief goes: the normal map there is flat (an own map)
 
     def swap(self, layers, pairs, g=1.0, reach=0.035, light=0.25):
         """The painted cloths of these layers in new colours: pairs (its old shades, the new colour or None = as it is[, contrast]);
@@ -341,9 +345,17 @@ class Paint:
         """Darker or lighter, still the same cloth."""
         self.c = self.c * (1 + (k - 1) * np.clip(mask, 0, 1))[..., None]
 
-    def heal(self, layers, box):
-        """An old crest taken off: the cloth in the box (x0, x1, z0, z1 on the back) from its surroundings."""
-        area = self.pl.of(*layers) & (self.N[..., 1] > 0.05)
+    def flat(self, layers, box, side="back"):
+        """No relief of the source in the box (its new paint would show the old crest in the light)."""
+        x0, x1, z0, z1 = box
+        face = self.N[..., 1] if side == "back" else -self.N[..., 1]
+        area = self.pl.of(*layers) & (face > 0.05) & (self.x > x0) & (self.x < x1) & (self.z > z0) & (self.z < z1)
+        self.even = np.maximum(self.even, area)
+
+    def heal(self, layers, box, side="back"):
+        """An old crest taken off, its relief too: the cloth in the box (x0, x1, z0, z1 on that side) from its surroundings."""
+        self.flat(layers, box, side)
+        area = self.pl.of(*layers) & ((self.N[..., 1] if side == "back" else -self.N[..., 1]) > 0.05)
         x0, x1, z0, z1 = box
         inside = area & (self.x > x0) & (self.x < x1) & (self.z > z0) & (self.z < z1)
         if not inside.any():
@@ -454,6 +466,32 @@ class Ornament:
                 e = v0 if i == 0 else v1
                 self.face(ring, tile, [(0.5 + 0.5 * np.cos(q), min(max(e, 0.02), 0.98)) for q in np.arange(sides) * 2 * np.pi / sides])
 
+    def block(self, base, axis, long, r, sides, tile, turn=0.0, cut=0.35, flat=0.8, lean=(1.0, 0.0)):
+        """A block of volcanic glass: an uneven prism along `axis`, widest at a third, its top broken off on the slant
+        (`cut` of its length, the low side towards `lean`)."""
+        d = Vector(axis).normalized()
+        a = d.cross(Vector((0, 1, 0))).normalized()
+        b = d.cross(a)
+        rng = np.random.default_rng(int(1000 * (long + r)))
+        k = [1 + 0.28 * (rng.random() - 0.5) for _ in range(sides)]
+        q = [turn + 2 * np.pi * (i + 0.3 * (rng.random() - 0.5)) / sides for i in range(sides)]
+        rings = []
+        for t, w in ((0.0, 0.85), (0.33, 1.12), (0.86, 0.66)):
+            ring = []
+            for i in range(sides):
+                x, y = np.cos(q[i]) * r * k[i] * w, np.sin(q[i]) * r * k[i] * w * flat
+                down = cut * long * (0.5 + 0.5 * (x * lean[0] + y * lean[1]) / r) if t > 0.5 else 0
+                ring.append(Vector(base) + a * x + b * y + d * (long * t - down))
+            rings.append(ring)
+        for i, (v0, v1) in enumerate(((0.0, 0.33), (0.33, 0.86))):
+            for j in range(sides):
+                n = (j + 1) % sides
+                f = [rings[i][j], rings[i][n], rings[i + 1][n], rings[i + 1][j]]
+                self.face(f, tile, [(j / sides, v0), ((j + 1) / sides, v0), ((j + 1) / sides, v1), (j / sides, v1)])
+        top = sum(rings[2], Vector()) / sides + d * long * 0.05
+        for j in range(sides):
+            self.face([rings[2][j], rings[2][(j + 1) % sides], top], tile, [(0.05, 0.9), (0.15, 0.9), (0.1, 0.99)])
+
     def shard(self, base, tip, r, tile, sides=4, twist=0.4, waist=0.45, wide=1.15, flat=0.7, v0=0.0, v1=1.0):
         """A crystal or a blade: from `base` a little wider at `waist`, to a point."""
         a, b = Vector(base), Vector(tip)
@@ -509,6 +547,15 @@ class Ornament:
         ob = bpy.data.objects.new(name, me)
         bpy.context.scene.collection.objects.link(ob)
         return ob
+
+
+# metal, roughness of the ornaments' swatches by name (a cfg's "gloss" goes before)
+MATTER = {
+    "ostrze": (0.55, 0.45), "zar": (0.0, 0.9), "obsydian": (0.1, 0.18), "braz": (0.85, 0.4), "wosk": (0.0, 0.5), "plomien": (0.0, 0.9),
+    "skora": (0.0, 0.35), "glowa": (0.0, 0.35), "oko": (0.0, 0.12), "kora": (0.0, 0.9), "lisc": (0.0, 0.7), "lod": (0.05, 0.15),
+    "srebro": (0.9, 0.32), "mosiadz": (0.9, 0.3), "rog": (0.0, 0.35), "kociol": (0.85, 0.42), "futro": (0.0, 0.95), "kiel": (0.0, 0.4),
+    "gwiazda": (0.7, 0.3),
+}
 
 
 class Worn:
@@ -611,11 +658,39 @@ def make_map(rid, cfg, src, out):
     tint = D.tint_of(cloth)
     m = p.m[..., None]
     c = np.clip(c / (1 - m + m * tint), 0, 1)  # what the game multiplies back
+    # the normal map: the source's, or an own one without the old crests' relief (and none under the ornament)
+    was = D.image(f["normal"])
+    none = np.array([128, 128, 255]) / 255
+    gone = (np.abs(was - none).max(-1) > 0.08) & (p.even > 0.5)
+    own = int(gone.sum()) > 250
+    normal = os.path.join(out, f"{rid}_normal.png")
+    if own:
+        k = np.clip(smooth(p.even, 1), 0, 1)
+        for x, y, w, h in rects.values():
+            k[y:y + h, x:x + w] = 1
+        k = k[..., None]
+        Image.fromarray(np.round((was * (1 - k) + none * k) * 255).astype(np.uint8)).save(normal, optimize=True)
+    elif os.path.exists(normal):
+        os.remove(normal)
+    shiny = float((p.metal[(p.even > 0.5) & place.on] > 0.35).mean()) if p.even.any() else 0.0
+    # the ornament's metal and roughness: a value a swatch, a quarter of the size
+    q = 4
+    gloss = [np.full((SIZE // q, SIZE // q), v, np.uint8) for v in (0, 178)]
+    for name, (x, y, w, h) in rects.items():
+        for g, v in zip(gloss, cfg.get("gloss", {}).get(name) or MATTER.get(name, (0.0, 0.75))):
+            g[y // q:-(-(y + h) // q), x // q:-(-(x + w) // q)] = round(255 * v)
+    for g, n in zip(gloss, ("metal", "rough")):
+        Image.fromarray(g, "L").save(os.path.join(out, f"{rid}_ozdoba_{n}.png"), optimize=True)
     a = np.maximum(np.round(p.m * 255), D.ALPHA_MIN)
     im = np.dstack([np.round(D.srgb(c) * 255), a]).astype(np.uint8)
     Image.fromarray(im, "RGBA").save(os.path.join(out, f"{rid}_mapa.png"), optimize=True)
     tri = lambda o: sum(len(q.vertices) - 2 for q in o.data.polygons)  # noqa: E731
-    info = {"base": cfg["base"], "off": cfg["off"], "cloth": cloth, "rects": rects, "part": orn.part, "ozdoba": orn.tris(),
+    lo, hi = np.min(orn.v, 0), np.max(orn.v, 0)
+    at = sizes("OutfitsB.luau")[orn.part][0]
+    mid = [(-lo[0] - hi[0]) / 2, (lo[2] + hi[2]) / 2, (lo[1] + hi[1]) / 2]
+    info = {"look": cfg["look"], "base": cfg["base"], "off": cfg["off"], "cloth": cloth, "rects": rects, "part": orn.part,
+            "offset": [round(float(m - c), 4) for m, c in zip(mid, at)], "size": [round(float(v), 4) for v in (hi - lo)[[0, 2, 1]]],
+            "normal": own, "metal_pod_wzorem": round(shiny, 3), "ozdoba": orn.tris(),
             "trojkaty": sum(map(tri, worn.values())) + orn.tris(), "farbowane": round(float(main.sum() / place.on.sum()), 3)}
     with open(os.path.join(out, f"{rid}.json"), "w") as fh:
         json.dump({**info, "mesh": [orn.v, orn.f, orn.sharp]}, fh)
@@ -757,6 +832,10 @@ def figure(rid, cfg, src, maps, woman, reward=True):
     info = json.load(open(os.path.join(maps, f"{rid}.json")))
     path = os.path.join(maps, f"{rid}_atlas.png")
     img = bpy.data.images.load(path)
+    own = None
+    if info.get("normal"):
+        own = bpy.data.images.load(os.path.join(maps, f"{rid}_normal.png"))
+        own.colorspace_settings.name = "Non-Color"
     for name, ob in layers.items():
         ob.hide_render = name in cfg["off"]
         for slot in ob.material_slots:
@@ -764,10 +843,19 @@ def figure(rid, cfg, src, maps, woman, reward=True):
                 links = n.outputs["Color"].links if n.type == "TEX_IMAGE" else ()
                 if links and links[0].to_socket.name in ("Base Color", "A"):
                     n.image = img
+                elif own and links and links[0].to_node.type == "NORMAL_MAP":
+                    n.image = own
     orn = Ornament(info["part"])
     orn.v, orn.f, orn.sharp = info["mesh"]
     ob = orn.build(info["rects"])
-    scena.wear(ob, scena.material("ozdoba", "#808080", path, rough=0.5, one_sided=True))
+    mat = scena.wear(ob, scena.material("ozdoba", "#808080", path, rough=0.5, one_sided=True)).material_slots[0].material
+    for n, socket in (("metal", "Metallic"), ("rough", "Roughness")):
+        p = os.path.join(maps, f"{rid}_ozdoba_{n}.png")
+        if os.path.exists(p):
+            t = mat.node_tree.nodes.new("ShaderNodeTexImage")
+            t.image = bpy.data.images.load(p)
+            t.image.colorspace_settings.name = "Non-Color"
+            mat.node_tree.links.new(t.outputs["Color"], mat.node_tree.nodes["Principled BSDF"].inputs[socket])
     if woman:
         on_woman(ob, orn.part)
     g = ob.vertex_groups.new(name=orn.part)
@@ -873,10 +961,74 @@ def row_of(rid, cfg, a, reward, views, woman=False, size=(W, H)):
     return [shot(az) for az in views]
 
 
+def cmd_pack(a, outfits):
+    """What goes to the game, by the outfit's `look`: <look>/ with its maps and kb_<look>.fbx (the ornament in body B's space
+    with the kit's markers and the maps on it, by roblox_b's exporter) and <look>.json."""
+    import shutil
+
+    import roblox_b
+    for rid in a.only:
+        info = json.load(open(os.path.join(a.maps, f"{rid}.json")))
+        look, to = info["look"], os.path.join(a.out, info["look"])
+        if not re.fullmatch("[a-z_]+", look):
+            raise SystemExit(f"{rid}: {look} has a character import_dyes does not read")
+        shutil.rmtree(to, ignore_errors=True)
+        os.makedirs(to)
+        maps = {k: os.path.join(to, f"{look}_{n}.png") for k, n in (("color", "color"), ("metal", "ozdoba_metal"), ("rough", "ozdoba_rough"), ("normal", "normal"))}
+        for k, n in (("color", "mapa"), ("metal", "ozdoba_metal"), ("rough", "ozdoba_rough"), ("normal", "normal")):
+            if k == "normal" and not info["normal"]:
+                maps.pop(k)
+                continue
+            shutil.copyfile(os.path.join(a.maps, f"{rid}_{n}.png"), maps[k])
+        Image.open(maps["color"]).getchannel("A").save(os.path.join(to, f"{look}_maska.png"), optimize=True)
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        orn = Ornament(info["part"])
+        orn.v, orn.f, orn.sharp = info["mesh"]
+        ob = orn.build(info["rects"], ob_name(look, info["part"]))
+        scena.wear(ob, roblox_b.outfit_material(look, maps))
+        objs = [ob, *roblox_b.markers(f"kb_{look}")]
+        for o in objs:
+            o.data.name = o.name
+        path = roblox_b.fbx(os.path.join(to, f"kb_{look}.fbx"), objs, ob)
+        # read back: the same box, the same markers
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.import_scene.fbx(filepath=path)
+        bpy.context.view_layer.update()
+        got = {o.name: [o.matrix_world @ v.co for v in o.data.vertices] for o in bpy.data.objects if o.type == "MESH"}
+        lo, hi = roblox_b.box(got[ob_name(look, info["part"])])
+        size = [hi.x - lo.x, hi.z - lo.z, hi.y - lo.y]
+        off = max(abs(p - q) for p, q in zip(size, info["size"]))
+        fwd = sum(got[f"kb_{look}__fwd"], Vector()) / 8
+        if off > 0.002 or (fwd - Vector((0, -2, 0))).length > 0.002 or len(got) != 4:
+            raise SystemExit(f"{look}: the file reads back differently ({off}, {tuple(fwd)}, {list(got)})")
+        out = {"id": rid, "look": look, "name": outfits[rid]["name"], "base": info["base"], "off": [roblox_b.ascii_name(n) for n in info["off"]],
+               "cloth": info["cloth"], "dye": True, "source_hair": outfits[rid].get("source_hair"),
+               "ornament": {"kit": f"kb_{look}", "piece": ob_name(look, info["part"]), "part": info["part"], "offset": info["offset"], "size": info["size"],
+                            "triangles": info["ozdoba"]},
+               "own_normal": info["normal"], "triangles": info["trojkaty"], "files": sorted(os.listdir(to))}
+        with open(os.path.join(to, f"{look}.json"), "w", encoding="utf-8") as fh:
+            json.dump(out, fh, ensure_ascii=False, indent=1)
+        print("FBX", look, os.path.getsize(path) // 1024, "KB", info["ozdoba"], info["trojkaty"], "normal" if info["normal"] else "", flush=True)
+
+
+def ob_name(look, part):
+    return f"lb_{look}_ozdoba__{part}"
+
+
+def cmd_pairs(a, outfits):
+    """The pairs of `pair` on one sheet, two in a row."""
+    ims = [Image.open(os.path.join(a.out, f"obok_{rid}.png")) for rid in a.only]
+    w, h = ims[0].size
+    sheet = Image.new("RGB", (2 * w + 20, -(-len(ims) // 2) * (h + 10)), "#20242A")
+    for n, im in enumerate(ims):
+        sheet.paste(im, (n % 2 * (w + 20), n // 2 * (h + 10)))
+    sheet.save(os.path.join(a.out, a.name + ".png"))
+
+
 def cmd_pair(a, outfits):
     for rid in a.only:
         cfg = outfits[rid]
-        ims = row_of(rid, cfg, a, False, (28, 160)) + row_of(rid, cfg, a, True, (28, 160))
+        ims = row_of(rid, cfg, a, False, (28, 180)) + row_of(rid, cfg, a, True, (28, 180))
         sheet = Image.new("RGB", (4 * W + 12, H + 40), "#20242A")
         d = ImageDraw.Draw(sheet)
         for i, im in enumerate(ims):
@@ -885,6 +1037,22 @@ def cmd_pair(a, outfits):
         d.text((2 * W + 22, 8), "nagroda: " + cfg["name"], "#FFFFFF", font(20))
         sheet.save(os.path.join(a.out, f"obok_{rid}.png"))
         print("OBOK", rid, flush=True)
+
+
+def cmd_draft(a, outfits):
+    """A quick look while painting: front, side, back and the run, few samples; every other one on the woman."""
+    for rid in a.only:
+        woman = a.woman
+        arm = figure(rid, outfits[rid], a.src, a.maps or a.out, woman)
+        studio((400, 560), 10)
+        ims = [shot(az, 8, 11.6) for az in (12, 90, 180)]
+        pose(arm, "run")
+        ims.append(shot(155, 8, 11.6))
+        sheet = Image.new("RGB", (400 * len(ims), 560))
+        for i, im in enumerate(ims):
+            sheet.paste(im, (400 * i, 0))
+        label(sheet, rid).save(os.path.join(a.out, f"szkic_{rid}.png"))
+        print("SZKIC", rid, flush=True)
 
 
 def cmd_board(a, outfits):
@@ -909,7 +1077,8 @@ def main():
     import nagrody_stroje
     outfits = nagrody_stroje.OUTFITS
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["maps", "sheet", "pair", "board"])
+    ap.add_argument("cmd", choices=["maps", "sheet", "pair", "board", "draft", "pack", "pairs"])
+    ap.add_argument("--woman", action="store_true")
     ap.add_argument("--src", default="/mnt/project-files/zespol/postac")
     ap.add_argument("--maps")
     ap.add_argument("--out", required=True)
@@ -921,7 +1090,7 @@ def main():
         for rid in a.only:
             make_map(rid, outfits[rid], a.src, a.out)
     else:
-        {"sheet": cmd_sheet, "pair": cmd_pair, "board": cmd_board}[a.cmd](a, outfits)
+        {"sheet": cmd_sheet, "pair": cmd_pair, "board": cmd_board, "draft": cmd_draft, "pack": cmd_pack, "pairs": cmd_pairs}[a.cmd](a, outfits)
 
 
 if __name__ == "__main__":

@@ -2,11 +2,14 @@
 
 base: the source outfit (roblox_b.OUTFITS), off: its layers left out, paint(p): the colours (nagrody.Paint), ornament(worn):
 (nagrody.Ornament, {swatch: (w, h, painter)}). Colours are painted ones; "*" before a colour = the cloth a dye changes.
+look: the name of its files in Assets.BodyB (kb_<look>, dye_<look>): small letters only, as tools/studio/import_dyes.luau reads.
 Axes: +Y the back, +X the figure's left, Z up."""
 
 import math
 
 import numpy as np
+
+from PIL import Image, ImageDraw
 
 import barwniki as D
 from nagrody import Ornament, cells, fbm, grid, noise, smooth, step
@@ -106,18 +109,9 @@ def ashen_warrior(p):
     far = np.hypot(p.x * 0.9, p.z - 1.12)
     cracks(p, chest * p.back * step(0.80, 0.40, far), 2.7, 0.075, 3)
     cracks(p, p.pl.of("L3_Naramienniki").astype(float) * step(0.44, 0.60, fbm(p.P, 1.7, 9)), 3.4, 0.055, 5)
-
-    def hammer(d, w, h):  # the smith's hammer over sparks, in soot
-        ink = "#2A2320"
-        line(d, [(0.5, 0.34), (0.5, 0.92)], w, h, ink, 0.09)
-        poly(d, [(0.22, 0.12), (0.70, 0.12), (0.84, 0.20), (0.84, 0.27), (0.70, 0.35), (0.22, 0.35)], w, h, ink)
-        line(d, [(0.30, 0.17), (0.66, 0.17)], w, h, "#A85A26", 0.022)
-        for x, y, r in ((0.16, 0.50, 0.020), (0.28, 0.60, 0.028), (0.36, 0.48, 0.018), (0.66, 0.50, 0.026), (0.78, 0.60, 0.020), (0.72, 0.72, 0.024), (0.24, 0.76, 0.018)):
-            d.ellipse(((x - r) * w, y * h - r * w, (x + r) * w, y * h + r * w), fill="#D8641E")
     soot = p.pl.of("L2_Szata").astype(float)
     p.shade(0.50, soot * step(0.42, 0.68, fbm(p.P * (2.2, 2.2, 0.5), 2.4, 13, 4)))
     p.shade(0.55, soot * step(0.10, 0.34, p.z))
-    p.crest(["L2_Szata"], (-0.36, 0.36, -0.80, 0.02), hammer, 0.4)
     burnt_hem(p, ["L2_Szata"], -0.92, 0.22, 3.2, 1, 0.04)
     ash_dust(p, ["L6_Buty", "L2_Szata"], 0.35)
 
@@ -125,12 +119,23 @@ def ashen_warrior(p):
 def blades(worn):
     """Five broken blades of slag iron fanned behind the shoulders, still glowing at the tips."""
     o = Ornament()
-    c = worn.back(0, 1.12, 0.03)
+    c = np.array(worn.back(0, 1.12, 0.0))
     for a, long, wide in ((-62, 1.10, 0.115), (-32, 1.42, 0.135), (0, 0.98, 0.12), (32, 1.62, 0.14), (62, 1.22, 0.115)):
         q = math.radians(a)
-        d = np.array([math.sin(q), 0.10, math.cos(q)])
+        d = np.array([math.sin(q), 0.0, math.cos(q)])
         side = np.array([math.cos(q), 0, -math.sin(q)])
-        base = np.array(c) + d * 0.16 + (0, 0.05, 0)
+        base = c + d * 0.16 + (0, 0.06, 0)
+        # each blade leans in as far as the plates (and the hair above them) let it: no gap seen from the side
+        lean = -0.30
+        for t in np.linspace(0.2, 1.0, 12):
+            for s in (-0.8, 0, 0.8):
+                x, _, z = base + d * long * t + side * wide * s
+                w = worn.back(x, z)
+                y = w[1] if w is not None else -1.0
+                if z > 1.95 and abs(x) < 0.62:
+                    y = max(y, 0.60)
+                lean = max(lean, (y + 0.045 - base[1]) / (long * t))
+        d[1] = min(lean, 0.12)
         mid, tip = base + d * long * 0.72, base + d * long
         t = 0.034
         y = np.array([0, t, 0])
@@ -153,7 +158,7 @@ def blades(worn):
                     q3, u3 = q3[::-1], u3[::-1]
                 o.face(q3, "ostrze", u3)
     # the boss that holds them: a ring of eight with an ember in it
-    b = np.array(c)
+    b = c + (0, 0.02, 0)
     ring = [[b + (math.cos(k * math.pi / 4) * r, h, math.sin(k * math.pi / 4) * r) for k in range(8)] for r, h in
             ((0.27, 0.0), (0.25, 0.12), (0.17, 0.14), (0.0, 0.10))]
     for i in range(3):
@@ -192,7 +197,7 @@ def ashen_mage(p):
 
     def mountain(d, w, h):
         for k, (x, y, r) in enumerate(((0.50, 0.30, 0.085), (0.43, 0.235, 0.075), (0.545, 0.20, 0.085), (0.47, 0.145, 0.065), (0.57, 0.115, 0.05))):
-            d.ellipse(((x - r) * w, y * h - r * w, (x + r) * w, y * h + r * w), fill=("#6E625E", "#5E5452", "#76685F", "#5A504E", "#6A5E5A")[k])
+            d.ellipse(((x - r) * w, y * h - r * w, (x + r) * w, y * h + r * w), fill="#5C514D")
         ridge = [(0.10, 0.74), (0.19, 0.655), (0.25, 0.64), (0.35, 0.49), (0.385, 0.475), (0.43, 0.365), (0.57, 0.365), (0.615, 0.45), (0.66, 0.48),
                  (0.74, 0.60), (0.80, 0.62), (0.90, 0.74), (0.72, 0.70), (0.60, 0.78), (0.50, 0.72), (0.36, 0.79), (0.24, 0.71)]
         poly(d, ridge, w, h, "#0C0A0A")
@@ -209,43 +214,43 @@ def ashen_mage(p):
     p.crest(["L5_Peleryna"], box, mountain, 0.3)
     burnt_hem(p, ["L2_Szata"], -1.42, 0.14, 4.0, 2, 0.028)
     cracks(p, p.pl.of("L2_Szata") * step(-0.5, -1.3, p.z) * 0.9, 2.6, 0.035, 6, 0.12)
+    # the glass grows out of the left shoulder: its fire runs down the chest and thins out over the heart
+    far = np.hypot((p.x - 0.62) * 0.95, p.z - 1.52) + 0.25 * (fbm(p.P, 2.6, 21) - 0.5)
+    chest = p.pl.of("L2_Szata") * step(0.0, 0.25, -p.N[..., 1]) * step(0.45, 0.62, p.z)
+    p.shade(0.55, chest * step(1.05, 0.35, far))
+    cracks(p, chest * step(1.12, 0.72, far), 3.0, 0.075, 23, 0.26)
     ash_dust(p, ["L5_Peleryna", "L2_Szata"], 0.22, colour="#6E6662")
 
 
 def obsidian(worn):
-    """Black glass grown out of the left shoulder, embers in its roots; two small splinters on the right one."""
+    """One great broken block of black glass grown out of the left shoulder, embers in its root; the right one is bare."""
     o = Ornament()
     o.sharp = 12
-    for x, y, lean, tilt, long, r, tw in ((0.70, 0.18, 0.42, 0.30, 0.98, 0.135, 0.3), (0.92, 0.10, 0.85, 0.10, 0.80, 0.115, 1.1),
-                                          (0.52, 0.32, 0.12, 0.45, 0.78, 0.105, 0.9), (0.80, 0.36, 0.60, 0.75, 0.68, 0.10, 0.1),
-                                          (0.99, -0.12, 0.95, -0.22, 0.56, 0.09, 0.6), (0.66, -0.04, 0.25, -0.10, 0.44, 0.08, 1.4),
-                                          (0.96, 0.26, 1.15, 0.45, 0.50, 0.075, 0.5),
-                                          (-0.80, 0.16, -0.55, 0.28, 0.46, 0.085, 0.2), (-0.62, 0.28, -0.20, 0.45, 0.34, 0.07, 1.0),
-                                          (-0.94, 0.05, -0.95, 0.05, 0.32, 0.06, 0.7)):
-        at = worn.top(x, y, -0.09)
-        while at is None or at[2] < 1.40:  # past the shoulder's edge: a step in, not down on the skirt
+    for x, y, axis, long, r, sides, turn, cut in ((0.80, 0.10, (0.36, 0.12, 1.0), 1.60, 0.35, 6, 0.3, 0.42),
+                                                  (0.70, 0.42, (0.16, 0.55, 1.0), 0.86, 0.20, 5, 0.9, 0.40),
+                                                  (1.10, -0.10, (0.95, -0.25, 1.0), 0.66, 0.17, 5, 0.1, 0.45)):
+        at = worn.top(x, y, -0.16)
+        while at is None or at[2] < 1.30:
             x *= 0.94
-            at = worn.top(x, y, -0.09)
-        at = np.array(at)
-        d = np.array([lean, tilt, 1.0])
-        d /= np.linalg.norm(d)
-        o.shard(at, at + d * long, r, "obsydian", 5, tw, 0.35, 1.2, 0.8)
+            at = worn.top(x, y, -0.16)
+        o.block(at, axis, long, r, sides, "obsydian", turn, cut, 0.85, (0.8, -0.6))
 
     def glass(w, h):
         u, v, q = grid(w, h)
-        facet = np.array([0.55, 1.5, 0.8, 0.4, 1.1])[np.clip((u * 5).astype(int), 0, 4)]
-        streak = fbm(q * (10, 2.5, 1), 1.0, 5, 3)
-        c = L("#2B2830") * (facet * (0.6 + 0.9 * streak))[..., None]
-        c = c + L("#8FA0B8") * (0.35 * step(0.045, 0.0, np.abs((u * 5) % 1 - 0.04)) * step(0.15, 0.5, v))[..., None]
-        root = step(0.42, 0.0, v + 0.30 * (fbm(q * (9, 5, 1), 1.0, 9) - 0.5))
+        facet = np.array([0.45, 1.7, 0.75, 0.35, 1.25, 0.9])[np.clip((u * 6).astype(int), 0, 5)]
+        streak = fbm(q * (8, 2.0, 1), 1.0, 5, 3)
+        c = L("#2A2730") * (facet * (0.6 + 0.8 * streak))[..., None]
+        c = c + L("#A8B8D0") * (0.40 * step(0.05, 0.0, np.abs((u * 6) % 1 - 0.05)) * step(0.12, 0.4, v))[..., None]
+        c = np.where((v > 0.88)[..., None], L("#4E4C5C") * (0.7 + 0.6 * streak)[..., None], c)
+        root = step(0.36, 0.0, v + 0.26 * (fbm(q * (9, 5, 1), 1.0, 9) - 0.5))
         c = c * (1 - root[..., None]) + glow_ramp(0.2 + 0.8 * root) * root[..., None]
-        vein = step(0.035, 0.0, np.abs(fbm(q * (6, 3, 1), 1.0, 12) - 0.5)) * step(0.75, 0.35, v)
+        vein = step(0.030, 0.0, np.abs(fbm(q * (5, 2.6, 1), 1.0, 12) - 0.5)) * step(0.70, 0.30, v)
         return c * (1 - vein[..., None]) + L(EMBER) * vein[..., None]
-    return o, {"obsydian": (80, 112, glass)}
+    return o, {"obsydian": (96, 128, glass)}
 
 
 def ashen_cleric(p):
-    p.heal(["L3_Wierzch"], (-0.62, 0.62, 0.15, 1.62))
+    p.heal(["L3_Wierzch"], (-0.80, 0.80, -0.35, 1.66))
     p.swap(["L1_Alba", "L2_Szata"], [("#A4A096 #CAC0A8 #CCC7BB #A29D91 #D4CEBF #B7AD95 #908978", "*#716C68"), ("#B59654", "#A8662E"),
                                      ("#2C434F #39494D", "#33292A")], g=1.15)
     p.swap(["L3_Wierzch"], [("#CFC3A9 #84835D", "#4E4745"), ("#172329 #2D4450", "#6A2A18"), ("#C2A75B #725D33", "#B06A2E")], g=1.1)
@@ -255,16 +260,10 @@ def ashen_cleric(p):
 
     def flame(d, w, h):
         cx, cy, k = 0.5, 0.52, w / h
-        for r, col in ((0.36, "#B06A2E"), (0.315, "#2A2322")):
+        for r, col in ((0.40, "#B06A2E"), (0.355, "#2A2322")):
             d.ellipse(((cx - r) * w, cy * h - r * w, (cx + r) * w, cy * h + r * w), fill=col)
-        for q in range(16):
-            a = q * math.pi / 8
-            r0, r1, s = 0.375, 0.47 if q % 2 else 0.43, 0.055
-            pts = [(cx + math.cos(a - s) * r0, cy + math.sin(a - s) * r0 * k), (cx + math.cos(a) * r1, cy + math.sin(a) * r1 * k),
-                   (cx + math.cos(a + s) * r0, cy + math.sin(a + s) * r0 * k)]
-            poly(d, pts, w, h, "#B06A2E")
-        for r, col in ((0.15, "#C23A0E"), (0.115, "#FF7A22"), (0.065, "#FFD27A")):
-            pts = [(cx + (x - cx), cy + 0.075 + (y - cy) * k) for x, y in flame_shape(cx, cy, r)]
+        for r, col in ((0.19, "#C23A0E"), (0.145, "#FF7A22"), (0.082, "#FFD27A")):
+            pts = [(cx + (x - cx), cy + 0.085 + (y - cy) * k) for x, y in flame_shape(cx, cy, r)]
             poly(d, pts, w, h, col)
         line(d, [(0.30, 0.60), (0.36, 0.70), (0.50, 0.735), (0.64, 0.70), (0.70, 0.60)], w, h, "#D8A05A", 0.035)
     p.crest(["L3_Wierzch"], box, flame, 0.35)
@@ -281,7 +280,7 @@ def candles(worn):
         a = math.radians(-78 + 19.5 * k)
         x, y = 0.98 * math.sin(a), 0.10 + 0.74 * math.cos(a)
         pts.append((x, y, 1.86 + 0.05 * math.cos(a)))
-    o.tube(pts, 0.05, 5, "braz", 0.8, up=(0, 0, 1), v1=1)
+    o.tube(pts, 0.05, 4, "braz", 0.8, up=(0, 0, 1), v1=1)
     for k, (tall, lit) in enumerate(((0.30, 1), (0.50, 1), (0.24, 0), (0.12, 0), (0.18, 1), (0.42, 0), (0.34, 1))):
         a = math.radians(-72 + 24 * k)
         x, y = 0.98 * math.sin(a), 0.10 + 0.74 * math.cos(a)
@@ -291,6 +290,14 @@ def candles(worn):
         if lit:
             f = z + 0.05 + tall
             o.tube([(x, y, f), (x, y, f + 0.075), (x + 0.02, y, f + 0.24)], [0.018, 0.055, 0], 5, "plomien", caps=False)
+    # the old sun on the breast is under a round copper with a flame on it
+    c = np.array(worn.front(0, 1.10, 0.10))
+    ring = [[c + (math.cos(q) * r, y, math.sin(q) * r) for q in np.arange(10) * math.pi / 5] for r, y in ((0.215, 0.05), (0.20, -0.03), (0.165, -0.01))]
+    for i in range(2):
+        for k in range(10):
+            j = (k + 1) % 10
+            o.face([ring[i][k], ring[i][j], ring[i + 1][j], ring[i + 1][k]], "braz", [(0, 0.5), (1, 0.5), (1, 0.97), (0, 0.97)])
+    o.face(ring[2], "medal", [(0.5 + 0.5 * math.cos(q), 0.5 + 0.5 * math.sin(q)) for q in np.arange(10) * math.pi / 5])
     # two brackets down to the shoulder blades
     for s in (1, -1):
         q = worn.back(0.42 * s, 1.42, 0.02)
@@ -306,13 +313,20 @@ def candles(worn):
     def fire(w, h):
         u, v, _ = grid(w, h)
         return glow_ramp(0.60 + 0.5 * step(0.55, 0.0, v) + 0.12)
-    return o, {"braz": (48, 48, swatch("#A8662E", 0.35, 1.7, 6, 1, rim=0.5)), "wosk": (32, 48, wax), "plomien": (24, 40, fire)}
+
+    def medal(w, h):
+        im = Image.new("RGB", (w * 4, h * 4), "#241C1A")
+        q = ImageDraw.Draw(im)
+        for r, col in ((0.24, "#C23A0E"), (0.18, "#FF7A22"), (0.10, "#FFD27A")):
+            poly(q, flame_shape(0.5, 0.63, r), w * 4, h * 4, col)
+        return D.lin(np.asarray(im.resize((w, h), Image.LANCZOS)) / 255.0)
+    return o, {"medal": (48, 48, medal), "braz": (48, 48, swatch("#A8662E", 0.35, 1.7, 6, 1, rim=0.5)), "wosk": (32, 48, wax), "plomien": (24, 40, fire)}
 
 
 def ashen_hunter(p):
     p.heal(["Peleryna"], (-1.2, 1.2, 0.0, 1.5))
-    p.swap(["Peleryna"], [("#1E273A #171E2D #0F131D", "#241C1A"), ("#696D72", "#5A3A28"), ("#652F23", "#7A3A1C")], g=0.8)
-    p.swap(["Kaftan", "Koszula"], [("#413045 #291E2C #110C15", "*#7E3B22"), ("#923D2A", "#C8702E"), ("#241C17", "#4A3024"),
+    p.swap(["Peleryna"], [("#1E273A #171E2D #0F131D", "#241C1A"), ("#696D72", "#5A3A28"), ("#652F23", "#2A1C18")], g=0.8)  # the lining shows in a run: as dark as the hide
+    p.swap(["Kaftan", "Koszula"], [("#413045 #291E2C #110C15", "*#6A3220"), ("#923D2A", "#A05A26"), ("#241C17", "#4A3024"),
                                    ("#9398A0 #66625B #77736A", "#A08A70")], g=0.95)
     p.swap(["Kubrak", "Karwasze", "Pas", "Buty"], [("#3F322A #302520 #352F2A #3A2D24 #0F0C0C #171211", "#452A1E"), ("#7C5C40 #B68962 #513F34", "#7A4A26"),
                                                    ("#8B8275 #4B4F55 #61646B", "#8A7A6A"), ("#505166", "#B8582A")])
@@ -327,8 +341,8 @@ def ashen_hunter(p):
     blot = (0.16 + 0.24 * low) * (0.7 + 0.5 * who) - d - 0.22 * (fbm(p.P, 7.0, 3) - 0.5)
     on = cape * (who > 0.45 - 0.35 * low)
     p.lay("#8A2A0C", on * step(-0.06, 0.0, blot))
-    p.lay("#F0701C", on * step(0.0, 0.05, blot))
-    p.lay("#FFB648", on * step(0.12, 0.22, blot) * 0.7)
+    p.lay("#C25A18", on * step(0.0, 0.05, blot))
+    p.lay("#DE9238", on * step(0.12, 0.22, blot) * 0.6)
     p.shade(0.72, cape * step(0.10, 0.0, e) * step(0.0, 0.05, blot))
     ash_dust(p, ["Buty", "Spodnie"], 0.35)
 
@@ -337,34 +351,50 @@ def salamander(worn):
     """A black and orange salamander asleep over the left shoulder, its tail down the back."""
     o = Ornament()
     o.sharp = 70
-    line_ = [worn.front(0.58, 1.38, 0.13), worn.front(0.62, 1.60, 0.15), worn.top(0.62, -0.10, 0.13), worn.top(0.60, 0.18, 0.17),
-             worn.back(0.54, 1.52, 0.19), worn.back(0.42, 1.24, 0.20), worn.back(0.24, 0.96, 0.18), worn.back(0.04, 0.72, 0.15),
-             worn.back(-0.18, 0.52, 0.13), worn.back(-0.42, 0.42, 0.11), worn.back(-0.60, 0.52, 0.09), worn.back(-0.60, 0.70, 0.07)]
+    line_ = [worn.front(0.56, 1.36, 0.17), worn.front(0.60, 1.58, 0.19), worn.top(0.62, -0.10, 0.15), worn.top(0.60, 0.18, 0.17),
+worn.back(0.57, 1.50, 0.17), worn.back(0.52, 1.22, 0.17), worn.back(0.44, 0.95, 0.15), worn.back(0.42, 0.68, 0.13),
+             worn.back(0.54, 0.46, 0.11), worn.back(0.76, 0.38, 0.10), worn.back(0.95, 0.50, 0.08), worn.back(0.96, 0.70, 0.06)]
     pts = [np.array(q) for q in line_]
     for _ in range(2):
         pts = [pts[0]] + [(a + 2 * b + c) / 4 for a, b, c in zip(pts, pts[1:], pts[2:])] + [pts[-1]]
     pts = [q + (0, 0.03 if i > 3 else 0, 0.02) for i, q in enumerate(pts)]
-    r = [0.125, 0.14, 0.135, 0.18, 0.205, 0.195, 0.165, 0.13, 0.10, 0.075, 0.05, 0.0]
+    r = [0.150, 0.155, 0.160, 0.19, 0.205, 0.195, 0.165, 0.13, 0.10, 0.075, 0.05, 0.0]
     o.tube(pts, r, 8, "skora", 0.85, up=(1, 0, 0), v0=0.12, v1=1.0)
-    # the head: a flat wedge past the first point
+    # the head: broad and flat, asleep on the breast, a bulging eye on either side of the crown
     a, b = pts[0], pts[1]
-    d = (a - b) / np.linalg.norm(a - b)
-    o.tube([a, a + d * 0.12, a + d * 0.25, a + d * 0.33], [0.112, 0.15, 0.115, 0.045], 8, "skora", 0.62, up=(1, 0, 0), v0=0.12, v1=0.0)
-    side = np.array([1.0, 0, 0])
+    d = np.array([-0.22, 0.0, -1.0])
+    d /= np.linalg.norm(d)
+    side = np.array([-d[2], 0, d[0]]) * -1
+    a = a + (0, -0.02, 0)
+    where = lambda t: worn.front(*(a + d * t)[[0, 2]], 0.0)[1]  # noqa: E731
+    line_ = [a] + [np.array([*(a + d * t)[:1], where(t) - lift, (a + d * t)[2]]) for t, lift in ((0.10, 0.15), (0.26, 0.13), (0.42, 0.11), (0.58, 0.09), (0.68, 0.08))]
+    line_[1][1] = min(line_[1][1], a[1] + 0.03)
+    rings = []
+    for q, (wide, high) in zip(line_, ((0.150, 0.15), (0.165, 0.135), (0.250, 0.13), (0.225, 0.105), (0.175, 0.080), (0.085, 0.05))):
+        rings.append([q + side * wide * math.sin(k * math.pi / 5) + np.array([0, -high * math.cos(k * math.pi / 5), 0]) for k in range(10)])
+    for i in range(5):
+        for k in range(10):
+            j = (k + 1) % 10
+            uv = [(k / 10, 1 - i / 5), ((k + 1) / 10, 1 - i / 5), ((k + 1) / 10, 1 - (i + 1) / 5), (k / 10, 1 - (i + 1) / 5)]
+            f = [rings[i][k], rings[i][j], rings[i + 1][j], rings[i + 1][k]]
+            n, out = np.cross(f[1] - f[0], f[2] - f[0]), (f[0] + f[2]) / 2 - (line_[i] + line_[i + 1]) / 2
+            o.face(*((f, "glowa", uv) if n @ out > 0 else (f[::-1], "glowa", uv[::-1])))
+    o.face(rings[5][::-1] if np.cross(rings[5][1] - rings[5][0], rings[5][2] - rings[5][0]) @ d < 0 else rings[5], "glowa", [(0.25, 0.02)] * 10)
     for s in (1, -1):
-        e = a + d * 0.17 + side * 0.105 * s + np.array([0, -0.075, 0.02])
-        o.tube([e - (0, 0, 0.035), e, e + (0, -0.012, 0.035)], [0.012, 0.042, 0.012], 5, "oko")
+        e = line_[2] + side * 0.165 * s + np.array([0, -0.085, 0.03])
+        o.tube([e + (0, 0.05, 0), e + (0, -0.03, 0), e + (0, -0.065, 0)], [0.070, 0.060, 0.0], 7, "oko", up=(0, 0, 1), caps=False)
+    side = np.array([1.0, 0, 0])
     for i, s, t in ((2, 1, (0.26, -0.10, -0.16)), (2, -1, (-0.20, -0.16, -0.06)), (6, 1, (0.20, 0.0, -0.20)), (6, -1, (-0.24, 0.0, 0.06))):
         at = pts[i] + side * 0.13 * s
         elbow = at + np.array(t) * 0.6 + (0, 0.05 if i == 6 else 0, 0.05)
         toe = at + np.array(t) * 1.25 + (0, -0.05 if i == 6 else 0, -0.03)
         o.tube([at, elbow, toe], [0.06, 0.045, 0.05], 5, "skora", v0=0.42, v1=0.55)
         for k in (-1, 0, 1):
-            o.tube([toe, toe + np.array(t) * 0.30 + np.array([0.06 * k * (0 if abs(t[0]) > 0.2 else 1), 0, 0.06 * k])], [0.03, 0], 3, "oko", caps=False)
+            o.tube([toe, toe + np.array(t) * 0.30 + np.array([0.06 * k * (0 if abs(t[0]) > 0.2 else 1), 0, 0.06 * k])], [0.035, 0], 3, "skora", caps=False, v0=0.42, v1=0.5)
 
     def hide(w, h):
         u, v, q = grid(w, h)
-        c = L("#EE7A1E") * (0.75 + 0.55 * fbm(q * (8, 20, 1), 1.0, 2))[..., None] * (1.15 - 0.35 * v)[..., None]
+        c = L("#B85E1A") * (0.75 + 0.55 * fbm(q * (8, 20, 1), 1.0, 2))[..., None] * (1.15 - 0.35 * v)[..., None]
         ring = np.stack([np.cos(u * 2 * np.pi) * 0.42, np.sin(u * 2 * np.pi) * 0.42, v * 2.8], -1)
         d, _, who = cells(ring, 2.4, 4, 0.95)
         k = (step(-0.03, 0.03, 0.34 + 0.12 * who - d) * (who > 0.12))[..., None]
@@ -372,8 +402,21 @@ def salamander(worn):
 
     def eye(w, h):
         u, v, _ = grid(w, h)
-        return L("#120E0C") * (0.6 + 2.5 * step(0.6, 0.9, v))[..., None]
-    return o, {"skora": (96, 160, hide), "oko": (12, 12, eye)}
+        c = L("#0E0A08") * np.ones((w * h, 1)).reshape(h, w, 1)
+        c = np.where((v < 0.35)[..., None], L("#D88A34"), c)  # the lid's rim
+        return np.where(((v > 0.6) & (v < 0.8) & (np.abs(u - 0.75) < 0.08))[..., None], L("#F4E8D0"), c)
+
+    def face(w, h):  # u round the head (0 = its top), v from the snout to the neck
+        u, v, q = grid(w, h)
+        top = np.minimum(u, 1 - u) * 2
+        c = L("#C4661E") * (0.8 + 0.45 * fbm(np.stack([np.cos(u * 6.283), np.sin(u * 6.283), v * 3], -1), 2.0, 2))[..., None]
+        dot = lambda t, y, r: step(0.02, -0.02, np.hypot((top - t) * 1.1, (v - y) * 0.75) - r)  # noqa: E731
+        crown = np.maximum(dot(0.0, 0.80, 0.15 + 0.03 * np.sin(v * 25)), dot(0.0, 0.46, 0.07))
+        crown = np.maximum(crown, step(0.03, 0.015, np.hypot(top - 0.12, (v - 0.10) * 0.8)))  # nostrils
+        mouth = step(0.035, 0.015, np.abs(top - 0.48)) * step(0.72, 0.62, v)
+        k = np.maximum(crown, mouth)[..., None]
+        return c * (1 - k) + L("#17110F") * k
+    return o, {"skora": (96, 160, hide), "glowa": (96, 64, face), "oko": (16, 16, eye)}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -383,7 +426,7 @@ def salamander(worn):
 BARK, MOSS, LICHEN = "#4A3A2A", "#5E7232", "#9BA36A"
 
 
-def mossy(p, layers, amount=0.8, top=0.9, low=None, seed=1):
+def mossy(p, layers, amount=0.8, top=0.9, low=None, seed=1, colour=MOSS):
     """Moss that has grown on the shoulders and in blots, lichen on it; `low`: also up from this height."""
     on = p.pl.of(*layers).astype(float)
     n = fbm(p.P, 4.5, seed, 4)
@@ -392,7 +435,7 @@ def mossy(p, layers, amount=0.8, top=0.9, low=None, seed=1):
         k = np.maximum(k, step(low + 0.35, low - 0.15, p.z + 0.9 * (n - 0.5)))
     k = on * amount * step(0.35, 0.6, k + 0.5 * (n - 0.5))
     grain = 0.55 + 0.9 * fbm(p.P, 26, seed + 3, 2)
-    p.lay(L(MOSS) * grain[..., None], k)
+    p.lay(L(colour) * grain[..., None], k)
     d, _, who = cells(p.P, 7, seed + 1)
     p.lay(LICHEN, k * (who > 0.8) * step(0.26, 0.16, d) * 0.8)
 
@@ -432,13 +475,13 @@ def tree(ink):
 
 
 def wood_warrior(p):
-    p.heal(["L3_Komza"], (-0.55, 0.55, -0.1, 1.5))
-    p.swap(["L3_Komza"], [("#6B6853", "*#46572F"), ("#1E2941 #1E232D #102143", "#4A3423"), ("#A8874A #726446", "#8A7A44")], g=1.0)
+    p.heal(["L3_Komza"], (-0.70, 0.70, -0.1, 1.6))
+    p.swap(["L3_Komza"], [("#6B6853", "*#28473A"), ("#1E2941 #1E232D #102143", "#1C3029"), ("#A8874A #726446", "#8A7A44")], g=1.0)
     p.swap(["L1_Przeszywanica"], [("#181F2E #1A2234 #1E283D", "#33301F"), ("#322B24 #433B31", "#4A3B28")])
     p.swap(["L2_Kolczuga", "L5_Zbroja", "L5_Ozdoby"], [("#292B2D #393C40 #4A4D53", "#3B3E36"), ("#5D6368 #868D93 #AFB5BB", "#7C8274"), ("#826433 #987F49", "#7E6A3C"),
                                                        ("#2E2016 #654630", "#4A3626"), ("#8B3A28", "#6E7A34")])
     p.swap(["L4_Pas", "L6_Buty"], [("#553A26 #2E2017 #5A3D28 #271A11", "#46331F"), ("#866948 #D3CA7A #7A563C", "#7E6A44")])
-    p.crest(["L3_Komza"], (-0.62, 0.62, -0.10, 1.42), tree("#DAD6A2"), 0.2)
+    p.crest(["L3_Komza"], (-0.93, 0.93, 0.43, 1.88), tree("#DAD6A2"), 0.15)
     mossy(p, ["L5_Zbroja", "L3_Komza"], 0.85, 1.35, None, 2)
     mossy(p, ["L3_Komza"], 0.7, 9, -0.75, 5)
 
@@ -461,13 +504,17 @@ def branch(worn):
 
 
 def wood_mage(p):
-    p.heal(["L3_Plaszcz"], (-0.4, 0.4, 0.75, 1.62))
+    p.heal(["L3_Plaszcz"], (-0.75, 0.75, 0.70, 1.62))
     p.swap(["L3_Plaszcz"], [("#55798F #1D253D #0E1736", "#3E4F28"), ("#8EA9B9", "#5C6C38"), ("#B1B7BC #646A72", "#9A9A72")], g=0.9)
     p.swap(["L2_Szata"], [("#37294A #2D223D #1D243F", "*#22361F"), ("#7A808F #C2C8CE #514F66", "#A8A67C")], g=1.0)
     p.swap(["L1_Spodnia"], [("#8E9BA3 #818D95 #768793", "#6A5A42"), ("#242943", "#2C261C"), ("#3B5C72 #476477", "#7E6A3C")])
     p.swap(["L4_Pas", "L5_Ozdoby", "L6_Buty"], [("#23202D #383143 #1C1923 #18161E", "#33271C"), ("#666B70 #8C9094 #606367", "#7A7254"), ("#3D7A95 #3C627B #7DA1B1 #688E9E", "#C08A34"),
                                                 ("#C7D0D6 #B2B7BD", "#B9B38C"), ("#693D1F #71593C #6F4E27", "#5E4428")])
     mossy(p, ["L3_Plaszcz"], 0.55, 1.2, None, 3)
+
+    box = p.pl.of("L3_Plaszcz") * p.back * step(0.90, 0.70, np.abs(p.x)) * step(0.62, 0.80, p.z) * step(1.66, 1.50, p.z) * step(0.10, 0.02, p.metal)
+    y = D.lum(p.c)  # where the source's star was: the cape's own green again
+    p.lay(L("#34482A") * np.clip(y / max(np.median(y[box > 0.5]), 1e-4), 0.5, 1.7)[..., None], box)
 
     def moons(d, w, h):  # the three moons: waxing, full, waning
         k, ink = w / h, "#DCD6B4"
@@ -478,7 +525,7 @@ def wood_mage(p):
             poly(d, a + b, w, h, ink)
         for r, col in ((0.165, ink), (0.125, "#2C3A1E"), (0.07, "#D8A03A")):
             d.ellipse(((0.5 - r) * w, 0.5 * h - r * w, (0.5 + r) * w, 0.5 * h + r * w), fill=col)
-    p.crest(["L3_Plaszcz"], (-0.56, 0.56, 0.74, 1.42), moons, 0.3)
+    p.crest(["L3_Plaszcz"], (-0.84, 0.84, 0.58, 1.58), moons, 0.25)
 
 
 def twigs(worn):
@@ -486,7 +533,8 @@ def twigs(worn):
     o = Ornament()
     for s in (1, -1):
         a = np.array(worn.top(0.78 * s, 0.22, -0.06))
-        q = [a, a + (0.14 * s, 0.10, 0.30), a + (0.05 * s, 0.22, 0.62), a + (0.20 * s, 0.26, 0.92), a + (0.02 * s, 0.26, 1.20 + 0.12 * s)]
+        turn = lambda x, y, z: a + (s * (x * 0.94 + z * 0.342), y, z * 0.94 - x * 0.342)  # noqa: E731,B023  20 degrees outwards
+        q = [a, turn(0.14, 0.10, 0.30), turn(0.05, 0.22, 0.62), turn(0.20, 0.26, 0.92), turn(0.02, 0.26, 1.20 + 0.12 * s)]
         o.tube(q, [0.10, 0.08, 0.065, 0.045, 0], 6, "kora", caps=False)
         for i, d, long in ((1, (0.9 * s, 0.1, 0.5), 0.36), (2, (-0.75 * s, 0.1, 0.65), 0.40), (3, (0.8 * s, 0, 0.6), 0.34)):
             d = np.array(d)
@@ -505,12 +553,12 @@ def twigs(worn):
 
 
 def wood_cleric(p):
-    p.swap(["L2_Habit"], [("#4C3D2E #624F3B #2F261C", "*#4C5F36"), ("#817257 #A0947B #D3C4A3", "#A8A070")], g=0.95)
-    p.swap(["L6_Kaptur"], [("#705F4A #524132", "#6E5236"), ("#43392D", "#4A3624"), ("#45596C #525656 #4E5861", "#8E9A4E")], g=1.0)
+    p.swap(["L2_Habit"], [("#4C3D2E #624F3B #2F261C", "*#6E735C"), ("#817257 #A0947B #D3C4A3", "#A8A070")], g=0.95)
+    p.swap(["L6_Kaptur"], [("#705F4A #524132", "#6E5236"), ("#43392D", "#4A3624"), ("#45596C #525656 #4E5861", "#8C8862")], g=1.0)
     p.swap(["L1_Spodnia"], [("#8D836D #7E725F #9D9178 #BCAF91", "#9A9272"), ("#5D523F", "#5A5236")])
-    p.swap(["L3_Pas", "L4_Torba", "L5_Ozdoby", "L7_Sandaly"], [("#4C647B #2E3B48", "#7E8A3E"), ("#39281D #6A4831 #513926 #261B12", "#4A3320"), ("#8D7958 #AA926A", "#8E7A4A")])
-    mossy(p, ["L2_Habit"], 0.75, 9, -1.0, 4)
-    mossy(p, ["L6_Kaptur"], 0.6, 1.55, None, 6)
+    p.swap(["L3_Pas", "L4_Torba", "L5_Ozdoby", "L7_Sandaly"], [("#4C647B #2E3B48", "#8A8658"), ("#39281D #6A4831 #513926 #261B12", "#4A3320"), ("#8D7958 #AA926A", "#8E7A4A")])
+    mossy(p, ["L2_Habit"], 0.75, 9, -1.0, 4, "#5C6636")
+    mossy(p, ["L6_Kaptur"], 0.6, 1.55, None, 6, "#5C6636")
 
 
 def shrine(worn):
@@ -518,8 +566,8 @@ def shrine(worn):
     o = Ornament()
     o.sharp = 20
     z0, z1, zt, w = -0.10, 0.56, 0.90, 0.35
-    y0 = max((worn.back(x, z) or (0, 0.6, 0))[1] for x in (-0.3, 0, 0.3) for z in (0.05, 0.35, 0.65, 0.9)) - 0.03
-    y1 = y0 + 0.34
+    y0 = max((worn.back(x, z) or (0, 0.5, 0))[1] for x in np.linspace(-0.27, 0.27, 9) for z in np.linspace(0.02, 0.52, 9)) - 0.045
+    y1 = y0 + 0.30
 
     def quad(a, b, c, d, tile, uv=((0, 0), (1, 0), (1, 1), (0, 1))):
         o.face([a, b, c, d], tile, uv)
@@ -577,58 +625,71 @@ def shrine(worn):
 
 
 def wood_hunter(p):
-    p.swap(["Kaftan"], [("#BCA174", "*#66743E"), ("#2C2520 #79674D", "#4A4428"), ("#2B375D #525665", "#2E3A22"), ("#713021", "#A88A3A")], g=0.9)
+    p.swap(["Kaftan"], [("#BCA174", "*#74633C"), ("#2C2520 #79674D", "#4A3E28"), ("#2B375D #525665", "#33301F"), ("#713021", "#B08A3A")], g=0.9)
     p.swap(["Kamizelka"], [("#956D4A #74553A", "#4A3826"), ("#433225 #211813", "#2E2218"), ("#BEB191", "#8E9A5A")], g=1.0)
-    p.swap(["Pas", "Szarfy"], [("#795B37 #4E3629", "#5A4026"), ("#797161", "#8A8458"), ("#151A30 #1F2845", "#2E3A22"), ("#703824 #783323 #451C14", "#7E8A34"), ("#8E6732", "#A88A3A")])
-    p.swap(["Buty", "Spodnie"], [("#C3B595 #8E836C", "#7A7452"), ("#72563F #35312D", "#46331F"), ("#2D3957 #111624 #1C2439", "#2C3322"), ("#96472F", "#7E8A34")])
-
-    def deer(d, w, h):  # a stag's head from the front
-        ink = "#D0C892"
-        poly(d, [(0.40, 0.56), (0.50, 0.53), (0.60, 0.56), (0.575, 0.74), (0.54, 0.88), (0.50, 0.92), (0.46, 0.88), (0.425, 0.74)], w, h, ink)
-        for s in (1, -1):
-            x = lambda t: 0.5 + s * t  # noqa: E731
-            poly(d, [(x(0.09), 0.58), (x(0.25), 0.53), (x(0.12), 0.655)], w, h, ink)
-            line(d, [(x(0.05), 0.55), (x(0.12), 0.44), (x(0.27), 0.33), (x(0.30), 0.18), (x(0.25), 0.08)], w, h, ink, 0.036)
-            line(d, [(x(0.14), 0.42), (x(0.10), 0.28)], w, h, ink, 0.030)
-            line(d, [(x(0.27), 0.33), (x(0.41), 0.26)], w, h, ink, 0.030)
-            line(d, [(x(0.295), 0.22), (x(0.19), 0.17)], w, h, ink, 0.026)
-    p.crest(["Kamizelka"], (-0.60, 0.60, 0.42, 1.62), deer, 0.35)
+    p.swap(["Pas", "Szarfy"], [("#795B37 #4E3629", "#5A4026"), ("#797161", "#8A8458"), ("#151A30 #1F2845", "#33301F"), ("#703824 #783323 #451C14", "#6E7634"), ("#8E6732", "#A88A3A")])
+    p.swap(["Buty", "Spodnie"], [("#C3B595 #8E836C", "#7A7452"), ("#72563F #35312D", "#46331F"), ("#2D3957 #111624 #1C2439", "#332E22"), ("#96472F", "#8A7A38")])
 
 
 def leaves(worn):
-    """A mantle of oak leaves in two rows over the shoulders and the back, acorns on its cord."""
+    """A short cape of great oak leaves in rows like scales, green at its point and gold at the neck, acorns on its cord."""
     o = Ornament()
     rng = np.random.default_rng(3)
-    for row, (n, up, long, out) in enumerate(((17, 0.0, 0.46, 0.05), (14, 0.11, 0.40, 0.09))):
-        for k in range(n):
-            a = math.radians(-112 + 224 * (k + 0.5 * row) / (n - 1) + rng.uniform(-4, 4))
-            d = np.array([math.sin(a), math.cos(a), 0])
-            b = np.array([0.0, 0.05, 1.74 + up + 0.05 * math.cos(a)]) + d * (0.66 - 0.08 * row, 0.44 - 0.04 * row, 0)
-            size = long * rng.uniform(1.0, 1.45)
-            side = np.array([math.cos(a), -math.sin(a), rng.uniform(-0.25, 0.25)])
-            tip = b + d * (0.24 + out) * size / long + (0, 0, -size * rng.uniform(0.75, 0.95)) + side * rng.uniform(-0.06, 0.06)
-            o.leaf(b, tip, side, size * 0.30, ("lisc", "jasny", "zloty")[int(rng.integers(0, 6)) % 3 if row else int(rng.integers(0, 2))], 0.10, d)
-    ring = [(0.60 * math.sin(math.radians(q)), 0.05 + 0.41 * math.cos(math.radians(q)), 1.86 + 0.04 * math.cos(math.radians(q))) for q in range(-120, 121, 24)]
-    o.tube(ring, 0.035, 5, "sznur", up=(0, 0, 1), v1=1)
-    for s in (-0.14, 0.0, 0.15):
-        c = np.array(ring[5]) + (s, 0.10, -0.05)
-        o.tube([c + (0, 0, 0.05), c - (0, 0, 0.02), c - (0, 0, 0.12), c - (0, 0, 0.17)], [0.05, 0.065, 0.05, 0], 6, "zoladz", caps=True)
+
+    def leaf(b, tip, side, out, wide, tile, two=False):
+        """Lobed: two halves folded on the midrib, `out` the way its middle stands off the body."""
+        b, tip, side, out = (np.array(q, float) for q in (b, tip, side, out))
+        at = lambda t, x, h: b + (tip - b) * t + side * x * wide + out * h  # noqa: E731
+        for s in (1, -1):
+            f = [at(0, 0, 0), at(0.26, 0.62 * s, 0.01), at(0.42, 0.50 * s, 0.015), at(0.64, 1.0 * s, 0.0), at(0.80, 0.52 * s, 0.01), at(1, 0, 0), at(0.5, 0, 0.055)]
+            uv = [(0.5 + 0.5 * x * s, t) for t, x in ((0, 0), (0.26, 0.62), (0.42, 0.50), (0.64, 1.0), (0.80, 0.52), (1, 0), (0.5, 0))]
+            for i, j, k in ((0, 1, 6), (1, 2, 6), (2, 3, 6), (3, 4, 6), (4, 5, 6)):
+                q, u = [f[i], f[j], f[k]], [uv[i], uv[j], uv[k]]
+                if np.cross(q[1] - q[0], q[2] - q[0]) @ out < 0:
+                    q, u = q[::-1], u[::-1]
+                (o.both if two and i in (2, 3) else o.face)(q, tile, u)
+    # the back, from its point up
+    rows = ((0.62, 0.16, "ciemny", 2), (0.90, 0.46, "ciemny", 3), (1.16, 0.70, "lisc", 4), (1.40, 0.84, "lisc", 5), (1.62, 0.80, "jasny", 6), (1.80, 0.58, "zloty", 5))
+    for k, (z, half, tile, n) in enumerate(rows):
+        for i in range(n):
+            x = half * (2 * i / (n - 1) - 1) + rng.uniform(-0.03, 0.03)
+            top = min(z + rng.uniform(-0.03, 0.03), 1.80)
+            lean = x * 0.16
+            long = 0.54 + rng.uniform(-0.03, 0.05)
+            y = max(q[1] for q in (worn.back(x, min(top, 1.70)), worn.back(x * 0.95, min(top, 1.70)), worn.back(x * 0.5, 1.5)) if q is not None)
+            low = worn.back(x + lean, top - long)
+            y1 = max(low[1] if low is not None else 0, y - 0.10)
+            leaf((x, y + 0.01 + 0.008 * k, top), (x + lean, y1 + 0.075 + 0.008 * k, top - long), (1, 0, rng.uniform(-0.2, 0.2)), (0, 1, 0.15), 0.165, tile, k == 0)
+    # over the shoulders to the breast
+    for a, r, tile in [(q * s, r, t) for s in (1, -1) for q, r, t in ((80, 0.0, "jasny"), (112, 0.0, "jasny"), (142, 0.0, "lisc"), (92, -0.10, "zloty"), (126, -0.10, "zloty"))]:
+        q = math.radians(a)
+        d = np.array([math.sin(q), math.cos(q), 0])
+        b = np.array([0, 0.0, 1.86 if r else 1.80]) + d * (0.56 + r, 0.36 + r / 2, 0)
+        tip = b + d * (0.38, 0.32, 0)
+        h = worn.top(tip[0], tip[1], 0.05)
+        tip[2] = max(1.34, min(h[2] if h is not None else 1.4, b[2] - 0.12))
+        leaf(b, tip, (math.cos(q), -math.sin(q), 0), d * 0.5 + (0, 0, 0.85), 0.16, tile)
+    ring = [(0.52 * math.sin(math.radians(q)), 0.02 + 0.36 * math.cos(math.radians(q)), 1.90) for q in range(-150, 151, 30)]
+    o.tube(ring, 0.04, 4, "sznur", up=(0, 0, 1), v1=1)
+    for x in (-0.13, 0.13):
+        c = np.array([x, 0.50, 1.76])
+        o.tube([c + (0, -0.06, 0.13), c + (0, 0, 0.03), c - (0, 0, 0.08), c - (0, 0, 0.16)], [0.03, 0.08, 0.065, 0], 6, "zoladz", caps=False)
 
     def oak(colour, vein):
         def f(w, h):
             u, v, q = grid(w, h)
             d = np.abs(u - 0.5)
-            c = L(colour) * (0.65 + 0.7 * fbm(q * (7, 7, 1), 1.0, 2))[..., None] * (0.7 + 0.6 * v)[..., None]
-            c = c * (1 - 0.55 * step(0.20, 0.45, d * (1 + 0.5 * np.sin(v * 22))))[..., None]
+            c = L(colour) * (0.75 + 0.5 * fbm(q * (7, 7, 1), 1.0, 2))[..., None] * (0.50 + 0.75 * v)[..., None]
+            c = c * (1 + 0.35 * step(0.34, 0.5, d))[..., None]
             k = np.maximum(step(0.05, 0.015, d), 0.5 * step(0.12, 0.0, np.abs(((v - d * 0.9) * 5) % 1 - 0.5)))[..., None]
             return c * (1 - 0.6 * k) + L(vein) * 0.6 * k
         return f
 
     def acorn(w, h):
         u, v, q = grid(w, h)
-        return np.where((v < 0.35)[..., None], L("#4E3A22"), L("#A87A3A")) * (0.7 + 0.6 * fbm(q * (9, 9, 1), 1.0, 1))[..., None]
-    return o, {"lisc": (32, 48, oak("#4E6A2A", "#9AA85A")), "jasny": (32, 48, oak("#71853A", "#B8C078")), "zloty": (32, 48, oak("#A07E2E", "#D8C070")),
-               "sznur": (16, 48, swatch("#7A5E3A")), "zoladz": (16, 16, acorn)}
+        return np.where((v < 0.4)[..., None], L("#4E3A22"), L("#B4843E")) * (0.7 + 0.6 * fbm(q * (9, 9, 1), 1.0, 1))[..., None]
+    return o, {"ciemny": (32, 48, oak("#3E5A2C", "#8E9C58")), "lisc": (32, 48, oak("#5E7432", "#A8B068")), "jasny": (32, 48, oak("#94913A", "#CCC47C")),
+               "zloty": (32, 48, oak("#C08A2E", "#E8CC78")), "sznur": (16, 48, swatch("#7A5E3A")), "zoladz": (16, 16, acorn)}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -672,18 +733,18 @@ def snowflake(worn):
     """A six-armed snowflake of ice on the shoulder blades, icicles under the arms of the cross-piece."""
     o = Ornament()
     o.sharp = 15
-    c = np.array(worn.back(0, 1.20, 0.12))
+    c = np.array(worn.back(0, 1.18, 0.07))
     for q in range(6):
         a = q * math.pi / 3 + math.pi / 6
         d, e = np.array([math.cos(a), 0, math.sin(a)]), np.array([-math.sin(a), 0, math.cos(a)])
-        o.tube([c + d * 0.05, c + d * 0.48, c + d * 0.78], [0.055, 0.075, 0], 4, "lod", 0.7, caps=False)
-        for t in (0.30, 0.52):
+        o.tube([c + d * 0.04, c + d * 0.38, c + d * 0.62], [0.045, 0.06, 0], 4, "lod", 0.7, caps=False)
+        for t in (0.24, 0.42):
             for s in (1, -1):
                 v = d * 0.5 + e * 0.87 * s
                 b = c + d * t
-                o.tube([b, b + v * 0.13, b + v * (0.30 if t < 0.4 else 0.22)], [0.03, 0.045, 0], 4, "lod", 0.7, caps=False)
-    o.tube([c - (0, 0.04, 0), c + (0, 0.08, 0), c + (0, 0.14, 0)], [0.15, 0.12, 0], 6, "lod", caps=False)
-    for s in (1, -1):
+                o.tube([b, b + v * 0.10, b + v * (0.24 if t < 0.3 else 0.18)], [0.025, 0.036, 0], 4, "lod", 0.7, caps=False)
+    o.tube([c - (0, 0.04, 0), c + (0, 0.08, 0), c + (0, 0.14, 0)], [0.12, 0.10, 0], 6, "lod", caps=False)
+    for s in (1,):  # on the left shoulder alone: a gift stays plainer than a bought outfit
         for x, long in ((0.98, 0.42), (1.12, 0.62), (1.25, 0.36)):
             t = worn.top(x * s, 0.10, -0.03)
             if t is not None:
@@ -698,17 +759,19 @@ def snowflake(worn):
     return o, {"lod": (48, 64, ice)}
 
 
-def howling(d, w, h):
-    """A wolf howling before the moon."""
-    r, ink = 0.43, "#10101A"
-    d.ellipse(((0.52 - r) * w, 0.47 * h - r * w, (0.52 + r) * w, 0.47 * h + r * w), fill="#DCDCEA")
-    for x, y, q in ((0.68, 0.34, 0.05), (0.80, 0.50, 0.035), (0.30, 0.62, 0.05), (0.62, 0.20, 0.03)):
-        d.ellipse(((x - q) * w, y * h - q * w, (x + q) * w, y * h + q * w), fill="#B8B8CC")
-    poly(d, [(0.245, 0.185), (0.285, 0.135), (0.40, 0.235), (0.475, 0.285), (0.52, 0.275), (0.66, 0.215), (0.605, 0.355), (0.665, 0.44), (0.72, 0.53), (0.79, 0.60),
-             (0.765, 0.66), (0.83, 0.75), (0.80, 0.79), (0.85, 0.91), (0.76, 0.865), (0.72, 0.96), (0.63, 0.87), (0.56, 0.98), (0.49, 0.875), (0.40, 0.95),
-             (0.385, 0.83), (0.31, 0.79), (0.37, 0.70), (0.325, 0.63), (0.395, 0.57), (0.375, 0.485), (0.415, 0.425), (0.35, 0.365), (0.25, 0.315), (0.20, 0.262),
-             (0.235, 0.245), (0.34, 0.275), (0.30, 0.215)], w, h, ink)
-    line(d, [(0.425, 0.292), (0.468, 0.318)], w, h, "#E8C878", 0.014)
+def wolf_head(d, w, h):
+    """A wolf's head in profile before the full moon: one clean dark shape."""
+    r, ink = 0.47, "#12121E"
+    d.ellipse(((0.5 - r) * w, 0.5 * h - r * w, (0.5 + r) * w, 0.5 * h + r * w), fill="#E4E4F0")
+    for x, y, q in ((0.24, 0.27, 0.055), (0.36, 0.17, 0.035), (0.17, 0.72, 0.045), (0.85, 0.36, 0.035)):
+        d.ellipse(((x - q) * w, y * h - q * w, (x + q) * w, y * h + q * w), fill="#C4C4D6")
+    rim = [(0.5 + r * math.cos(a), 0.5 + r * math.sin(a)) for a in np.linspace(0.62, 1.95, 14)]
+    head = [(0.135, 0.520), (0.150, 0.470), (0.200, 0.455), (0.330, 0.415), (0.395, 0.345), (0.445, 0.300), (0.470, 0.115), (0.560, 0.235), (0.610, 0.250), (0.690, 0.120),
+            (0.715, 0.315), (0.775, 0.420), (0.755, 0.450), (0.840, 0.560), (0.810, 0.590), (0.880, 0.700)]
+    throat = [(0.335, 0.850), (0.400, 0.830), (0.335, 0.750), (0.410, 0.725), (0.350, 0.655), (0.330, 0.620), (0.215, 0.605), (0.185, 0.575), (0.300, 0.555), (0.300, 0.545), (0.165, 0.555)]
+    poly(d, head + rim + throat, w, h, ink)
+    poly(d, [(0.375, 0.420), (0.440, 0.395), (0.420, 0.435)], w, h, "#F0C050")
+    line(d, [(0.495, 0.190), (0.520, 0.275)], w, h, "#4A4A64", 0.012)
 
 
 def alpha(p):
@@ -716,7 +779,8 @@ def alpha(p):
     p.swap(["L3_Peleryna"], [("#2D2A2B #4A4546", "*#24243A"), ("#6F2B30 #501F23 #280F12", "#5C5C78"), ("#8A6C40", "#7C7C98")], g=0.9)
     p.swap(["L2_Mundur"], [("#2F2C2C #3A2E1D", "#26263A"), ("#65262B #4E1E21 #4F2C27", "#5A5A76"), ("#88693D", "#C8C8D8")], g=1.0)
     p.swap(["L5_Ozdoby", "L1_Spodnie", "L6_Buty"], [("#532023 #732C31 #351518 #552325", "#4A4A64"), ("#6C5530 #B18C4F #B38E50 #765835", "#BFC0D0"), ("#434040 #545150 #2B2726 #312C2A", "#2C2A38"), ("#776F69", "#8A8A9C")])
-    p.crest(["L3_Peleryna"], (-1.0, 1.0, -0.95, 1.05), howling, 0.25)
+    p.flat(["L3_Peleryna"], (-1.0, 1.0, -0.65, 1.45))
+    p.crest(["L3_Peleryna"], (-1.02, 1.02, -0.62, 1.42), wolf_head, 0.10)
 
 
 def fur(colour, tip, seed=3):
@@ -740,19 +804,19 @@ def fangs(worn):
     rng = np.random.default_rng(5)
     at = lambda q: np.array([0.90 * math.sin(q), 0.06 + 0.60 * math.cos(q), 1.80 + 0.07 * math.cos(q)])  # noqa: E731
     pts = [at(math.radians(-118 + 236 * k / 14)) for k in range(15)]
-    o.tube(pts, [0.0 if k in (0, 14) else 0.15 + 0.05 * rng.random() for k in range(15)], 7, "futro", up=(0, 0, 1), caps=False, v1=1)
-    for k in range(40):
-        q = math.radians(rng.uniform(-105, 105))
-        d = np.array([math.sin(q), math.cos(q), rng.uniform(-0.9, 0.5)])
+    o.tube(pts, [0.0 if k in (0, 14) else 0.225 + 0.05 * rng.random() for k in range(15)], 7, "futro", up=(0, 0, 1), caps=False, v1=1)
+    for k in range(80):
+        q = math.radians(-106 + 212 * (k + rng.random()) / 80)
+        d = np.array([math.sin(q), math.cos(q), (-0.75, 0.15, 0.95)[k % 3] + rng.uniform(-0.2, 0.2)])
         d /= np.linalg.norm(d)
-        b = at(q) + d * 0.10
-        o.leaf(b, b + d * 0.17 + (0, 0, -rng.uniform(0.16, 0.30)), (math.cos(q), -math.sin(q), 0), rng.uniform(0.05, 0.08), "kosmyk", 0.04, d)
-    for k, long in enumerate((0.36, 0.50, 0.66, 0.50, 0.40, 0.40, 0.50, 0.66, 0.50, 0.36)):
-        q = math.radians(-99 + 22 * k)
+        b = at(q) + d * 0.185
+        o.leaf(b, b + d * 0.16 + (0, 0, -rng.uniform(0.18, 0.34)), (math.cos(q), -math.sin(q), 0), rng.uniform(0.07, 0.11), "kosmyk", 0.05, d)
+    for k, long in enumerate((0.46, 0.66, 0.50, 0.50, 0.66, 0.46)):
+        q = math.radians((-96, -66, -36, 36, 66, 96)[k])
         d = np.array([math.sin(q), math.cos(q), 0])
-        b = at(q) + (0, 0, 0.08)
-        o.tube([b, b + d * long * 0.45 + (0, 0, long * 0.35), b + d * long * 0.50 + (0, 0, long * 0.95)], [0.10, 0.07, 0], 5, "kiel", caps=False)
-    return o, {"futro": (48, 96, fur("#3E3E52", "#A4A4BC")), "kosmyk": (24, 48, fur("#4E4E66", "#C4C4D6")), "kiel": (24, 48, ivory)}
+        b = at(q) + (0, 0, 0.12)
+        o.tube([b, b + d * long * 0.45 + (0, 0, long * 0.35), b + d * long * 0.50 + (0, 0, long * 0.95)], [0.115, 0.085, 0], 5, "kiel", caps=False)
+    return o, {"futro": (48, 96, fur("#74748C", "#C8C8DA")), "kosmyk": (24, 48, fur("#9090A8", "#ECECF6")), "kiel": (24, 48, ivory)}
 
 
 def paw(d, x, y, r, w, h, a, ink):
@@ -772,30 +836,45 @@ def tracker(p):
     p.swap(["L3_Plaszcz", "L4_Peleryna"], [("#374748 #495B5C #535B55 #5A655F", "*#4E4C60"), ("#86673B #816438 #A37E47 #947951 #988366", "#8A7A9E"), ("#737365 #C6AC7F #BE9E69", "#B4A8C4")], g=0.95)
     p.swap(["L1_Spodnia", "L2_Kamizelka", "L7_Buty"], [("#46372B #3A2E24 #302116 #3C2A1E #1E1610", "#3A3038"), ("#A0957B #938971 #C4B796", "#A09AAC"), ("#60422B #82663F #62503F", "#5A4A56")])
 
-    def trail(d, w, h):  # a wolf's trail going up the back
-        for i in range(7):
-            y = 0.94 - 0.135 * i
-            x = 0.5 + (0.10 if i % 2 else -0.10) + 0.09 * math.sin(i * 1.1)
-            paw(d, x, y, 0.072, w, h, 0.25 * math.cos(i * 1.1), "#D2CAE2")
-    p.crest(["L3_Plaszcz", "L4_Peleryna"], (-0.85, 0.85, -1.55, 1.62), trail, 0.35)
+    def print_(d, w, h):  # one great paw, claws and all
+        ink = "#DCD4EE"
+        paw(d, 0.5, 0.55, 0.50, w, h, 0.0, ink)
+        for x, y in ((0.19, 0.225), (0.385, 0.03), (0.615, 0.03), (0.81, 0.225)):
+            poly(d, [(x - 0.035, y + 0.06), (x + (x - 0.5) * 0.12, y - 0.03), (x + 0.035, y + 0.06)], w, h, ink)
+    p.flat(["L3_Plaszcz"], (-0.60, 0.60, -0.45, 0.86))
+    p.crest(["L3_Plaszcz"], (-0.60, 0.60, -0.36, 0.84), print_, 0.2)
 
 
 def horn(worn):
-    """A long hunting horn with silver bands across the back, a wolf's tail tied to its strap."""
+    """A great dark hunting horn with silver bands slung across the shoulder blades."""
     o = Ornament()
-    c = np.array(worn.back(0.0, 1.05, 0.10))
-    pts = [c + (-0.78, 0.10, 0.62), c + (-0.60, 0.13, 0.42), c + (-0.32, 0.14, 0.14), c + (0.0, 0.12, -0.10), c + (0.34, 0.08, -0.20), c + (0.68, 0.04, -0.12), c + (0.92, 0.0, 0.08)]
-    r = [0.035, 0.05, 0.075, 0.10, 0.13, 0.165, 0.215]
-    o.tube(pts, r, 9, "rog", 1.0, up=(0, 1, 0), caps=False)
+    r = [0.0, 0.05, 0.075, 0.105, 0.14, 0.18, 0.235]
+    flat = [(-0.98, 1.86), (-0.80, 1.60), (-0.50, 1.36), (-0.14, 1.20), (0.26, 1.16), (0.64, 1.26), (0.96, 1.50)]
+    y = [max(worn.back(x * 0.9, min(z, 1.5))[1] for _ in (0,)) + q * 0.9 for (x, z), q in zip(flat, r)]
+    y = [y[1]] + [max(y[i], (y[i - 1] + y[i + 1]) / 2) for i in range(1, 6)] + [y[5] + 0.05]
+    pts = [np.array([x, v, z]) for (x, z), v in zip(flat, y)]
+    o.tube(pts[1:], r[1:], 10, "rog", 1.0, up=(0, 1, 0), caps=False)
     d = (pts[6] - pts[5]) / np.linalg.norm(pts[6] - pts[5])
-    o.tube([pts[6], pts[6] - d * 0.18], [0.215, 0.0], 9, "ciemno", up=(0, 1, 0), caps=False)
-    for i, k in ((1, 1.45), (3, 1.22), (5, 1.13)):
-        t = (pts[i + 1] - pts[i - 1]) / np.linalg.norm(pts[i + 1] - pts[i - 1])
-        o.tube([pts[i] - t * 0.045, pts[i] + t * 0.045], r[i] * k, 9, "srebro", up=(0, 1, 0))
-    a = pts[1]
-    o.tube([a + (0, 0.02, -0.03), a + (-0.03, 0.05, -0.30), a + (0.02, 0.05, -0.62), a + (0.05, 0.02, -0.98)], [0.04, 0.12, 0.14, 0], 7, "futro", caps=False)
-    return o, {"rog": (48, 96, swatch("#C9B48E", 0.45, 1.2, 1, 3, (3, 9))), "ciemno": (8, 8, swatch("#1A1418")), "srebro": (32, 16, swatch("#B4B4C4", 0.6, 1.4, 6, 1, rim=0.6)),
-               "futro": (48, 80, fur("#5E5A6E", "#D8D4E4"))}
+    o.tube([pts[6], pts[6] - d * 0.20], [0.235, 0.0], 10, "ciemno", up=(0, 1, 0), caps=False)
+    o.tube([pts[1] + (0.02, 0, -0.02), pts[1] + (-0.10, 0, 0.13), pts[1] + (-0.12, 0, 0.18)], [0.075, 0.045, 0.075], 7, "srebro", up=(0, 1, 0))
+    for i, k, half in ((2, 1.28, 0.05), (3, 1.22, 0.06), (5, 1.14, 0.07), (6, 1.10, 0.055)):
+        t = pts[min(i + 1, 6)] - pts[i - 1]
+        t /= np.linalg.norm(t)
+        o.tube([pts[i] - t * half * 1.4, pts[i], pts[i] + t * half * 0.6], [r[i] * k * 0.93, r[i] * k, r[i] * k], 10, "srebro", up=(0, 1, 0), caps=i != 6)
+    for i, x in ((2, -0.42), (5, 0.42)):  # its strap goes up under the scarf
+        q = [pts[i] + (0, 0.0, r[i]), None, None]
+        for k, z in ((1, 1.62), (2, 1.80)):
+            b = worn.back(x, z, 0.02)
+            q[k] = np.array([x, b[1] if b is not None else 0.4, z])
+        o.tube(q, 0.05, 4, "rzemien", 0.4, up=(1, 0, 0), caps=False)
+
+    def dark(w, h):
+        u, v, q = grid(w, h)
+        n = fbm(q * (4, 12, 1), 1.0, 3, 3)
+        c = L("#2A2024") * (0.6 + 0.9 * n)[..., None]
+        return c + L("#7A6A72") * (0.35 * step(0.16, 0.0, np.abs((u * 2) % 1 - 0.5)) * n)[..., None]
+    return o, {"rog": (48, 96, dark), "ciemno": (8, 8, swatch("#120E12")), "srebro": (32, 16, swatch("#D4D8E8", 0.7, 1.3, 6, 1, rim=0.5)),
+               "rzemien": (16, 32, swatch("#3A2A2C", 0.5, 1.4, 5, 1))}
 
 
 def wolfnight(p):
@@ -810,77 +889,78 @@ def wolfnight(p):
     p.c = p.c * (1 + 0.6 * on * step(0.55, 0.0, np.abs(p.x)) * step(-0.9, 1.4, p.z))[..., None]
     d, _, who = cells(p.P * (1, 0.6, 1), 5.5, 3)
     p.lay("#EEF0FF", on * (who > 0.62) * step(0.10, 0.05, d))
+    d, _, who = cells(p.P * (1, 0.5, 1), 2.6, 8)
+    p.lay("#F4F4FF", on * (who > 0.45) * step(0.13, 0.09, d))
 
 
 def crescent(worn):
-    """A silver crescent moon standing behind the shoulders, three stars hung from its horns."""
+    """A silver crescent moon upright and flat on the pelt, three stars between its horns."""
     o = Ornament()
     o.sharp = 30
-    c = np.array(worn.back(0, 1.45, 0.16)) + (0, 0.04, 0.20)
-    n = 13
-    R = 0.80
-    pts = []
+    y = max(worn.back(x, z)[1] for x in (-0.6, -0.3, 0, 0.2) for z in (0.4, 0.8, 1.2, 1.5) if worn.back(x, z) is not None) + 0.02
+    c = np.array([0.02, y, 0.98])
+    n, R = 13, 0.74
+    rim = []
     for k in range(n):
-        a = math.radians(-215 + 250 * k / (n - 1))
-        t = 0.215 * math.sin(math.pi * k / (n - 1)) ** 0.8
-        pts.append((c + np.array([math.cos(a) * (R - t), 0, math.sin(a) * (R - t)]), t))
-    o.tube([q for q, _ in pts], [max(t, 0) if 0 < i < n - 1 else 0 for i, (_, t) in enumerate(pts)], 6, "srebro", 1.0, up=(0, 1, 0), caps=False)
-    for v in range(len(o.v)):  # flattened: a cast plate, not a ring
-        x, y, z = o.v[v]
-        o.v[v] = (x, c[1] + (y - c[1]) * 0.42, z)
-    for k, long, r in ((0, 0.20, 0.10), (n - 1, 0.32, 0.13)):
-        top = pts[k][0]
-        o.tube([top + (0, 0, 0.02), top - (0, 0, long)], 0.012, 3, "srebro")
-        s = top - (0, 0, long + r)
-        for sg in (1, -1):
-            for q in range(8):
-                a, b = q * math.pi / 4, (q + 1) * math.pi / 4
-                ra, rb = (r, r * 0.42) if q % 2 == 0 else (r * 0.42, r)
-                f = [s + (0, 0.035 * sg, 0), s + (math.sin(a) * ra, 0, math.cos(a) * ra), s + (math.sin(b) * rb, 0, math.cos(b) * rb)]
-                o.face(f if sg > 0 else f[::-1], "srebro", [(0.5, 0.9), (0.2, 0.5), (0.8, 0.5)])
+        a = math.radians(58 + 244 * k / (n - 1))
+        t = 0.36 * math.sin(math.pi * k / (n - 1)) ** 0.75
+        u = np.array([math.cos(a), 0, math.sin(a)])
+        rim.append((c + u * R, c + u * (R - t * 0.45) + (0, 0.075 if t else 0, 0), c + u * (R - t)))
+    for k in range(n - 1):
+        (a0, m0, b0), (a1, m1, b1) = rim[k], rim[k + 1]
+        for q, uv in (([a0, a1, m1, m0], ((0, 0), (0, 1), (0.5, 1), (0.5, 0))), ([m0, m1, b1, b0], ((0.5, 0), (0.5, 1), (1, 1), (1, 0)))):
+            v = [(x, (k + z) / (n - 1)) for x, z in uv]
+            f = [q[0], q[1], q[2]] if np.linalg.norm(q[0] - q[3]) < 1e-6 else [q[0], q[2], q[3]] if np.linalg.norm(q[1] - q[2]) < 1e-6 else q
+            v = [v[0], v[1], v[2]] if len(f) == 3 and f[1] is q[1] else [v[0], v[2], v[3]] if len(f) == 3 else v
+            flip = np.cross(f[1] - f[0], f[2] - f[0])[1] < 0
+            o.face(f[::-1] if flip else f, "srebro", v[::-1] if flip else v)
+        for p, q in ((a0, a1), (b0, b1)):  # its edge, down into the fur
+            deep = np.array([0, -0.10, 0])
+            f = [p, q, q + deep, p + deep]
+            away = (p + q) / 2 - (m0 + m1) / 2
+            if np.linalg.norm(p - q) > 1e-6:
+                flip = np.cross(f[1] - f[0], f[2] - f[0]) @ away < 0
+                o.face(f[::-1] if flip else f, "srebro", [(0, 0), (0.1, 0), (0.1, 0.1), (0, 0.1)])
+    for x, z, r in ((0.34, 1.32, 0.17), (0.52, 0.86, 0.22), (0.24, 0.62, 0.12)):
+        s = np.array([x, worn.back(x, z)[1] + 0.09, z])
+        ring = [s + (math.sin(q * math.pi / 5) * (r if q % 2 == 0 else r * 0.45), -0.05, math.cos(q * math.pi / 5) * (r if q % 2 == 0 else r * 0.45)) for q in range(10)]
+        for q in range(10):
+            o.face([s, ring[q], ring[(q + 1) % 10]], "gwiazda", [(0.5, 0.9), (0.2, 0.3), (0.8, 0.3)])
+            deep = np.array([0, -0.10, 0])
+            o.face([ring[q], ring[q] + deep, ring[(q + 1) % 10] + deep, ring[(q + 1) % 10]], "gwiazda", [(0, 0.2), (0, 0), (1, 0), (1, 0.2)])
 
     def silver(w, h):
         u, v, q = grid(w, h)
         d, _, who = cells(q * (5, 12, 1), 1.0, 4)
-        c_ = L("#C4C8DC") * (0.55 + 0.55 * np.abs(np.sin(u * 2 * math.pi)) + 0.35 * fbm(q * (4, 14, 1), 1.0, 2))[..., None]
+        c_ = L("#CDD2E8") * (0.80 + 0.25 * step(0.35, 0.5, u) + 0.35 * fbm(q * (4, 14, 1), 1.0, 2))[..., None]
         return c_ * (1 - 0.35 * step(0.30, 0.22, d) * (who > 0.5))[..., None]
-    return o, {"srebro": (48, 112, silver)}
+    return o, {"srebro": (48, 112, silver), "gwiazda": (24, 24, swatch("#F2F0E0", 0.85, 1.15, 4, 2))}
 
 
 def herald(p):
-    p.swap(["L2_Dublet"], [("#275846 #1B3C30 #344532", "*#243870"), ("#C5A871 #9B773C #5B5B39", "#DDB452")], g=0.95)
-    p.swap(["L3_Bufy", "L1_Spodnia"], [("#9F885B #CDAE75 #786744 #98743C #C59C68", "#D8B45A"), ("#1F4637 #072924 #0F261F #1D4134 #4B5D50", "#22356A"), ("#C4BEAC #95896D", "#D8DCEA")], g=0.95)
+    p.swap(["L2_Dublet"], [("#275846 #1B3C30 #344532", "*#243870"), ("#C5A871 #9B773C #5B5B39", "#D2A540", 0.6)], g=0.95)
+    p.swap(["L3_Bufy", "L1_Spodnia"], [("#9F885B #CDAE75 #786744 #98743C #C59C68", "#DCD2B8", 0.8), ("#1F4637 #072924 #0F261F #1D4134 #4B5D50", "#22356A"), ("#C4BEAC #95896D", "#D8DCEA")], g=0.95)
     p.swap(["L5_Pas", "L6_Ozdoby", "L7_Buty"], [("#291A12 #1F130D #482E20 #2D1D14 #6A4A29", "#3A2A1E"), ("#9B8459 #9E793E #957A46 #CCA860 #D9C686 #755529 #BB924C", "#E0B850"),
                                                 ("#713621 #7A3323", "#A83A32"), ("#206247", "#2E4A8E")])
-
-    def crown(d, w, h):
-        g = "#F0C85A"
-        poly(d, [(0.14, 0.72), (0.08, 0.30), (0.27, 0.50), (0.36, 0.20), (0.46, 0.46), (0.50, 0.10), (0.54, 0.46), (0.64, 0.20), (0.73, 0.50), (0.92, 0.30), (0.86, 0.72)], w, h, g)
-        poly(d, [(0.14, 0.77), (0.86, 0.77), (0.84, 0.90), (0.16, 0.90)], w, h, g)
-        for x, y in ((0.08, 0.27), (0.36, 0.17), (0.50, 0.07), (0.64, 0.17), (0.92, 0.27)):
-            d.ellipse(((x - 0.04) * w, y * h - 0.04 * w, (x + 0.04) * w, y * h + 0.04 * w), fill=g)
-        for x, c in ((0.30, "#A83A32"), (0.5, "#2E4A8E"), (0.70, "#A83A32")):
-            d.ellipse(((x - 0.035) * w, 0.835 * h - 0.035 * w, (x + 0.035) * w, 0.835 * h + 0.035 * w), fill=c)
-    p.crest(["L2_Dublet"], (-0.38, 0.38, 0.86, 1.52), crown, 0.25)
 
 
 def trumpet(worn):
     """A long brass trumpet slung across the back, its bell over the right shoulder, the royal pennant hanging from it."""
     o = Ornament()
-    c = np.array(worn.back(0, 1.0, 0.22))
-    a, b = c + (0.72, -0.05, -0.80), c + (-0.98, 0.10, 1.22)
+    c = np.array([0, max(worn.back(x, 1.4)[1] for x in (-0.5, 0, 0.5)) + 0.10, 1.42])
+    a, b = c + (0.98, 0.04, -0.12), c + (-1.12, 0.10, 0.62)
     d = (b - a) / np.linalg.norm(b - a)
     long = np.linalg.norm(b - a)
     at = lambda t: a + d * long * t  # noqa: E731
     o.tube([at(0), at(0.03), at(0.05), at(0.78), at(0.90), at(0.97), at(1.0)], [0.07, 0.055, 0.032, 0.040, 0.085, 0.17, 0.25], 9, "mosiadz", caps=False)
     o.tube([at(1.0), at(0.90)], [0.24, 0.0], 9, "ciemno", caps=False)
-    for t in (0.22, 0.50, 0.76):
+    for t in (0.19, 0.465, 0.74):
         o.tube([at(t) - d * 0.04, at(t) + d * 0.04], 0.065, 8, "mosiadz")
     # the pennant between two rings, three folds, a swallowtail
-    p0, p1, drop = at(0.36), at(0.80), 1.10
+    p0, p1, drop = at(0.22), at(0.71), 1.36
     n = 5
     top = [p0 + (p1 - p0) * i / (n - 1) + (0, 0.035 * (-1) ** i, 0) for i in range(n)]
-    cut = [0.0, 0.14, 0.32, 0.14, 0.0]
+    cut = [0.0, 0.13, 0.26, 0.13, 0.0]
     low = [np.array([q[0] - 0.05, q[1] + 0.05 * (-1) ** i, q[2] - drop + cut[i]]) for i, q in enumerate(top)]
     for q in low:  # clear of the coat's skirt
         q[1] = max([q[1]] + [r[1] + 0.06 for z in (0, 0.25, 0.5, 0.75) for r in [worn.back(q[0], q[2] + z)] if r is not None])
@@ -890,19 +970,22 @@ def trumpet(worn):
         o.both(f, "proporzec", uv)
 
     def flag(w, h):
-        from PIL import Image, ImageDraw
-        im = Image.new("RGB", (w * 4, h * 4), "#EDE4CC")
+        g, W, H = "#F0C65A", w * 4, h * 4
+        im = Image.new("RGB", (W, H), "#8E2430")
         q = ImageDraw.Draw(im)
-        W, H = w * 4, h * 4
-        q.rectangle((0, 0, W, H * 0.06), fill="#E8C25A")
-        q.rectangle((0, 0, W * 0.07, H), fill="#E8C25A")
-        q.rectangle((W * 0.93, 0, W, H), fill="#E8C25A")
-        poly(q, [(0.24, 0.52), (0.20, 0.28), (0.36, 0.40), (0.50, 0.20), (0.64, 0.40), (0.80, 0.28), (0.76, 0.52)], W, H, "#26407E")
-        poly(q, [(0.0, 1.0), (0.0, 0.94), (0.5, 0.62), (1.0, 0.94), (1.0, 1.0), (0.5, 0.70)], W, H, "#E8C25A")
+        for box in ((0, 0, W, H * 0.05), (0, 0, W * 0.06, H), (W * 0.94, 0, W, H)):
+            q.rectangle(box, fill=g)
+        poly(q, [(0.0, 1.0), (0.0, 0.94), (0.5, 0.75), (1.0, 0.94), (1.0, 1.0), (0.5, 0.81)], W, H, g)
+        pt = lambda x, y: (x, 0.14 + 0.46 * y)  # noqa: E731
+        poly(q, [pt(*k) for k in ((0.20, 0.72), (0.13, 0.22), (0.31, 0.46), (0.38, 0.12), (0.46, 0.44), (0.50, 0.02), (0.54, 0.44), (0.62, 0.12), (0.69, 0.46), (0.87, 0.22), (0.80, 0.72))], W, H, g)
+        poly(q, [pt(*k) for k in ((0.20, 0.79), (0.80, 0.79), (0.78, 0.98), (0.22, 0.98))], W, H, g)
+        for x, y in ((0.13, 0.20), (0.38, 0.10), (0.50, 0.0), (0.62, 0.10), (0.87, 0.20)):
+            x, y = pt(x, y)
+            q.ellipse(((x - 0.04) * W, y * H - 0.04 * W, (x + 0.04) * W, y * H + 0.04 * W), fill=g)
         im = im.resize((w, h), Image.LANCZOS)
         u, v, _ = grid(w, h)
-        return D.lin(np.asarray(im) / 255.0) * (0.85 + 0.25 * np.sin(u * 4 * math.pi))[..., None]
-    return o, {"mosiadz": (48, 96, swatch("#D8A544", 0.45, 1.5, 2, 3, (8, 2), 0.3)), "ciemno": (8, 8, swatch("#3A2A14")), "proporzec": (80, 112, flag)}
+        return D.lin(np.asarray(im) / 255.0) * (0.90 + 0.16 * np.sin(u * 4 * math.pi))[..., None]
+    return o, {"mosiadz": (48, 96, swatch("#D8A544", 0.45, 1.5, 2, 3, (8, 2), 0.3)), "ciemno": (8, 8, swatch("#3A2A14")), "proporzec": (112, 144, flag)}
 
 
 def wayfarer(p):
@@ -930,51 +1013,63 @@ def wayfarer(p):
                     line(d, [(px - dx, py - dy), (px + dx, py + dy)], w, h, "#E0D2AC", 0.008)
     p.crest(["L2_Szata"], (-0.95, 0.95, -1.05, 0.95), patches, 0.5)
 
+    def rose(d, w, h):  # the Academy's badge is a traveller's compass now
+        d.rectangle((0, 0, w, h), fill="#5A4630")
+        d.ellipse((w * 0.14, h * 0.5 - w * 0.36, w * 0.86, h * 0.5 + w * 0.36), fill="#D8C8A0")
+        for k in range(4):
+            a = k * math.pi / 2
+            at = lambda q, r: (0.5 + math.sin(q) * r, 0.5 - math.cos(q) * r * w / h)  # noqa: E731,B023
+            poly(d, [at(a, 0.33), at(a + 0.8, 0.09), (0.5, 0.5), at(a - 0.8, 0.09)], w, h, "#8A3A2A" if k == 0 else "#4A3A2A")
+    p.flat(["L5_Ozdoby"], (0.40, 0.80, 1.05, 1.60), "front")
+    p.crest(["L5_Ozdoby"], (0.45, 0.72, 1.14, 1.46), rose, 0.2, side="front")
+
 
 def bedroll(worn):
-    """A rolled blanket strapped over the shoulders, a dented kettle hanging from it."""
+    """A fat rolled blanket strapped over the shoulders, a copper kettle swinging under it."""
     o = Ornament()
     o.sharp = 50
-    c = np.array(worn.back(0, 1.28, 0.19))
-    x = np.linspace(-0.88, 0.88, 7)
-    o.tube([c + (v, 0.03 - 0.10 * abs(v), 0.02 * math.sin(v * 4)) for v in x], [0.19, 0.205, 0.195, 0.21, 0.20, 0.205, 0.19], 9, "koc", up=(0, 0, 1), v1=1)
-    for v in (-0.46, 0.46):
-        o.tube([c + (v - 0.05, 0.03 - 0.10 * abs(v), 0), c + (v + 0.05, 0.03 - 0.10 * abs(v), 0)], 0.235, 9, "rzemien", up=(0, 0, 1))
+    c = np.array(worn.back(0, 1.30, 0.23))
+    x = np.linspace(-0.96, 0.96, 7)
+    bend = lambda v: 0.03 - 0.12 * abs(v)  # noqa: E731
+    o.tube([c + (v, bend(v), 0.02 * math.sin(v * 4)) for v in x], [0.265, 0.285, 0.275, 0.295, 0.28, 0.285, 0.265], 10, "koc", up=(0, 0, 1), v1=1)
+    for v in (-0.52, 0.52):
+        o.tube([c + (v - 0.06, bend(v), 0), c + (v + 0.06, bend(v), 0)], 0.32, 10, "rzemien", up=(0, 0, 1), caps=False)
         q = worn.top(v, 0.05, 0.03)
-        o.tube([c + (v, 0.0, 0.20), (v, 0.30, q[2] + 0.04), (v * 0.95, 0.0, q[2] + 0.02)], [0.05, 0.05, 0.03], 4, "rzemien", 0.4, up=(1, 0, 0))
-    k = c + (-0.40, 0.16, -0.50)
-    o.tube([k - (0, 0, 0.16), k - (0, 0, 0.10), k + (0, 0, 0.06), k + (0, 0, 0.13), k + (0, 0, 0.17)], [0.10, 0.165, 0.17, 0.11, 0.05], 9, "kociol")
+        o.tube([c + (v, 0.0, 0.28), (v, 0.30, q[2] + 0.05), (v * 0.95, 0.0, q[2] + 0.02)], [0.055, 0.055, 0.03], 4, "rzemien", 0.4, up=(1, 0, 0))
+    k = c + (-0.12, 0.06, -0.74)
+    o.tube([k - (0, 0, 0.23), k - (0, 0, 0.15), k + (0, 0, 0.05), k + (0, 0, 0.17), k + (0, 0, 0.21)], [0.15, 0.25, 0.245, 0.14, 0.12], 10, "kociol")
+    o.tube([k + (0, 0, 0.21), k + (0, 0, 0.27)], [0.03, 0.045], 5, "kociol")
     for s in (1, -1):
-        o.tube([k + (0.15 * s, 0, 0.05), k + (0.11 * s, 0, 0.24), k + (0, 0, 0.33)], 0.015, 4, "kociol", caps=False)
-    o.tube([k + (0, 0, 0.33), k + (0, -0.02, 0.48)], 0.018, 4, "rzemien")
-    o.tube([k + (-0.14, 0.02, 0.0), k + (-0.24, 0.03, 0.05), k + (-0.27, 0.03, 0.13)], [0.045, 0.03, 0.025], 5, "kociol")
+        o.tube([k + (0.22 * s, 0, 0.09), k + (0.17 * s, 0, 0.30), k + (0, 0, 0.40)], 0.022, 4, "zelazo", caps=False)
+    o.tube([k + (0, 0, 0.39), k + (0.0, -0.03, 0.52)], 0.025, 4, "rzemien", caps=False)
+    o.tube([k + (-0.19, 0.02, -0.06), k + (-0.34, 0.03, 0.05), k + (-0.40, 0.03, 0.19)], [0.075, 0.045, 0.04], 6, "kociol")
 
     def blanket(w, h):
         u, v, q = grid(w, h)
         s = (v * 7) % 1
         c_ = np.where((np.abs(s - 0.5) < 0.13)[..., None], L("#8A3A2A"), np.where((np.abs(s - 0.5) < 0.22)[..., None], L("#D8C8A8"), L("#6E7A6A")))
         return c_ * (0.65 + 0.7 * fbm(q * (6, 40, 1), 1.0, 2))[..., None]
-    return o, {"koc": (64, 112, blanket), "rzemien": (24, 24, swatch("#5A3E26", 0.5, 1.4, 5, 1, rim=0.5)), "kociol": (48, 48, swatch("#6E6A64", 0.45, 1.5, 4, 3, rim=0.3))}
+    return o, {"koc": (64, 112, blanket), "rzemien": (24, 24, swatch("#5A3E26", 0.5, 1.4, 5, 1, rim=0.5)), "kociol": (48, 48, swatch("#C07840", 0.65, 1.4, 4, 3, rim=0.2)), "zelazo": (8, 8, swatch("#3A3634"))}
 
 
 OUTFITS = {
-    "outfit_warrior_ashen": {"name": "Zahartowany w Popiele", "base": "zelazny_lord", "off": ["L7_Helm", "L5_Peleryna"],
+    "outfit_warrior_ashen": {"look": "nag_popiol_wojownik", "name": "Zahartowany w Popiele", "base": "zelazny_lord", "off": ["L7_Helm", "L5_Peleryna"],
                              "paint": ashen_warrior, "ornament": blades, "source_hair": "none"},
-    "outfit_mage_ashen": {"name": "Popielny Arcymag", "base": "czarnoksieznik", "off": ["L3_Ciernie", "L4_Piora"],
+    "outfit_mage_ashen": {"look": "nag_popiol_mag", "name": "Popielny Arcymag", "base": "czarnoksieznik", "off": ["L3_Ciernie", "L4_Piora"],
                           "paint": ashen_mage, "ornament": obsidian, "shade": 0.25},
-    "outfit_cleric_ashen": {"name": "Popielny Kapłan", "base": "kaplan_switu", "off": ["L5_Aureola"], "paint": ashen_cleric, "ornament": candles},
-    "outfit_hunter_ashen": {"name": "Łowca Salamander", "base": "lowca_nocy", "off": ["Kusza", "Chusta"], "paint": ashen_hunter,
+    "outfit_cleric_ashen": {"look": "nag_popiol_kaplan", "name": "Popielny Kapłan", "base": "kaplan_switu", "off": ["L5_Aureola"], "paint": ashen_cleric, "ornament": candles},
+    "outfit_hunter_ashen": {"look": "nag_popiol_lowca", "name": "Łowca Salamander", "base": "lowca_nocy", "off": ["Kusza", "Chusta"], "paint": ashen_hunter,
                             "ornament": salamander},
-    "outfit_warrior_duskwood": {"name": "Strażnik Boru", "base": "zakon_lampy", "off": ["L5_Drzewce", "L5_Latarnia"], "paint": wood_warrior, "ornament": branch},
-    "outfit_mage_duskwood": {"name": "Wiedźmi Strój Boru", "base": "mag_szronu", "off": ["L5_Krysztaly"], "paint": wood_mage, "ornament": twigs},
-    "outfit_cleric_duskwood": {"name": "Opiekun Kapliczek", "base": "pielgrzym", "off": ["L5_Kij"], "paint": wood_cleric, "ornament": shrine},
-    "outfit_hunter_duskwood": {"name": "Leśny Strzelec", "base": "wydmowy_biegacz", "off": ["Zawoj", "Luk", "Szarfy"], "paint": wood_hunter, "ornament": leaves,
+    "outfit_warrior_duskwood": {"look": "nag_bor_wojownik", "name": "Strażnik Boru", "base": "zakon_lampy", "off": ["L5_Drzewce", "L5_Latarnia"], "paint": wood_warrior, "ornament": branch},
+    "outfit_mage_duskwood": {"look": "nag_bor_mag", "name": "Wiedźmi Strój Boru", "base": "mag_szronu", "off": ["L5_Krysztaly"], "paint": wood_mage, "ornament": twigs},
+    "outfit_cleric_duskwood": {"look": "nag_bor_kaplan", "name": "Opiekun Kapliczek", "base": "pielgrzym", "off": ["L5_Kij", "L4_Torba"], "paint": wood_cleric, "ornament": shrine},
+    "outfit_hunter_duskwood": {"look": "nag_bor_lowca", "name": "Leśny Strzelec", "base": "wydmowy_biegacz", "off": ["Zawoj", "Luk", "Szarfy"], "paint": wood_hunter, "ornament": leaves,
                                "source_hair": "none"},
-    "outfit_s1_frostwarden": {"name": "Strażnik Szronu", "base": "pan_choragwi", "off": ["L7_Choragiew"], "paint": frostwarden, "ornament": snowflake},
-    "outfit_s2_alpha": {"name": "Strój Alfy", "base": "wladca_nocy", "off": ["L4_Kolnierz"], "paint": alpha, "ornament": fangs},
-    "outfit_s2_tracker": {"name": "Płaszcz Tropiciela", "base": "wedrowiec", "off": ["L5_Bagaz", "L6_Kapelusz"], "paint": tracker, "ornament": horn, "source_hair": "none"},
-    "outfit_s2_wolfnight": {"name": "Peleryna Wilczej Nocy", "base": "wilcza_skora", "off": ["L4_Leb", "L6_Kolczan"], "paint": wolfnight, "ornament": crescent},
-    "outfit_vip_herald": {"name": "Strój Herolda", "base": "szlachcic", "off": ["L4_Kolnierz"], "paint": herald, "ornament": trumpet},
-    "outfit_wayfarer": {"name": "Płaszcz Wędrowca", "base": "uczen_akademii", "off": ["L5_Pioro", "L4_Torba"], "paint": wayfarer, "ornament": bedroll,
+    "outfit_s1_frostwarden": {"look": "nag_szron", "name": "Strażnik Szronu", "base": "pan_choragwi", "off": ["L7_Choragiew"], "paint": frostwarden, "ornament": snowflake},
+    "outfit_s2_alpha": {"look": "nag_alfa", "name": "Strój Alfy", "base": "wladca_nocy", "off": ["L4_Kolnierz"], "paint": alpha, "ornament": fangs},
+    "outfit_s2_tracker": {"look": "nag_tropiciel", "name": "Płaszcz Tropiciela", "base": "wedrowiec", "off": ["L5_Bagaz", "L6_Kapelusz"], "paint": tracker, "ornament": horn, "source_hair": "none"},
+    "outfit_s2_wolfnight": {"look": "nag_wilcza_noc", "name": "Peleryna Wilczej Nocy", "base": "wilcza_skora", "off": ["L4_Leb", "L6_Kolczan"], "paint": wolfnight, "ornament": crescent},
+    "outfit_vip_herald": {"look": "nag_herold", "name": "Strój Herolda", "base": "szlachcic", "off": ["L4_Kolnierz"], "paint": herald, "ornament": trumpet},
+    "outfit_wayfarer": {"look": "nag_wedrowiec", "name": "Płaszcz Wędrowca", "base": "uczen_akademii", "off": ["L5_Pioro", "L4_Torba"], "paint": wayfarer, "ornament": bedroll,
                         "extract": {"L4_Torba": {"from": "L4_Pas", "box": ((-0.15, 0.55, 0.35), (1.6, 1.6, 3.25))}}},
 }
