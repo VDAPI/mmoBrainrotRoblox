@@ -7028,13 +7028,15 @@ def hold_mound(x, y, a, b, h, z=-0.5):
 
 
 def hold_scene(spec):
-    """The art's layout: the matrices of its repeated groups by name and part, the pen's slabs (`mega` calls)."""
+    """The art's layout: the matrices of its repeated groups by name and part, the pen's boulders and rails, the places of
+    the things along the lower court's edges."""
     ns = art_namespace(spec['art_build'])
-    rec = record_steps(ns, ['mega'], lambda n: n['build_scene']())
+    rec = record_steps(ns, ['pen_stone', 'pen_rail'], lambda n: n['build_scene']())
+    rec.update({k: ns[k] for k in ('SHIELD', 'SLEDGE', 'BONES', 'BLOCKS')})
     for items in ns['BM'].values():
         for bm in items.values():
             bm.free()
-    return ns['INST'], rec['mega']
+    return ns['INST'], rec
 
 
 def hold_bowl(M):
@@ -7047,7 +7049,7 @@ def hold_collision(objs, spec):
     gatehouse with its passage open and the two doors as they stand; the forge, the pen's slabs, the bowls, the drifts in
     the court in steps, the ice against the walls; the rock shoulders from their mesh. No collision: the king's face,
     horns, banners, nests, flames, flagstones, arms on the wall."""
-    inst, mega = hold_scene(spec)
+    inst, art = hold_scene(spec)
     walk, out = 48.0, []
     for name, extra in (('mur_a', [box((-6.0, 6.0), (-17.0, -9.0), (0, 18.0)), box((-5.0, 4.0), (-12.8, -9.0), (18.0, 34.0))]),
                         ('mur_b', [box((-13.5, 3.5), (-13.0, -9.0), (0, 18.0))])):
@@ -7091,10 +7093,13 @@ def hold_collision(objs, spec):
     f = (X - 15.5, Y - 9.0, 0.25)
     out += [cyl(f[:2], 4.0, (2.0, 7.6)), frame_box(f, (-8.0, 5.4), (-2.4, 2.4), (7.6, 12.0)),
             frame_box(f, (3.1, 12.1), (-8.9, -3.9), (2.0, 6.8)), frame_box((X - 13.0, Y + 13.0, 0.1), (-8, 8), (-3.4, 3.4), (2.0, 7.4))]
-    for a, _, XF in mega:
+    for a, _, _ in art['pen_stone']:
         x, y, w, d, h, rz = a[:6]
-        if abs(x + 84) < 26 and abs(y + 54) < 31 and XF.translation.length < 1e-6:
-            out.append(rotated_box(round(x, 2), round(y, 2), w / 2, d / 2, (0, round(h - 0.2, 1)), round(math.degrees(rz), 2)))
+        out.append(rotated_box(round(x, 2), round(y, 2), w / 2, d / 2, (0, round(h - 0.2, 1)), round(math.degrees(rz), 2)))
+    for a, _, _ in art['pen_rail']:
+        out.append(seg_box(a[0], a[1], 2.0, (0, 12.0)))
+    # the pen's gate: its post, the hurdle swung out on it
+    out += [cyl((-56.4, -72.2), 1.9, (0, 19.0)), seg_box((-54.8, -71.1), (-48.4, -83.6), 1.6, (0, 14.4))]
     for s in (-1, 1):
         for e in (0, 1):
             out.append(cyl((-62.0 + e * 5, -54.0 + s * (15.8 - e * 1.4)), 1.7, (0, 14.0)))
@@ -7109,8 +7114,12 @@ def hold_collision(objs, spec):
             box((97.0, 107.0), (-36.2, -31.8), (2.8, 16.2)), box((97.0, 107.0), (-18.2, -13.8), (2.8, 16.2)), box((104.6, 110.0), (-36.0, -14.0), (2.8, 28.0))]
     for x, y in ((90.5, -40.0), (94.0, -8.5)):
         out += [cyl((x, y), 3.5, (0, 7.0)), cyl((x, y), 4.6, (7.0, 9.4))]
-    out += [box((59.2, 84.8), (-5.4, -1.0), (0, 18.0)), box((52.8, 55.2), (-15.0, -0.4), (0, 16.0))]
-    out += [cyl((-76.8, -19.2), 1.9, (0, 6.0)), cyl((-75.8, -15.6), 1.9, (4.0, 13.0))]
+    out += [box((59.2, 84.8), (-5.4, -1.0), (0, 18.0)), box((52.8, 55.2), (-15.0, -0.4), (0, 16.0)), box((52.8, 53.8), (-34.0, -17.0), (0, 14.4))]
+    out += [cyl((-76.5, -15.5), 1.9, (0, 6.0)), cyl((-75.6, -12.4), 1.9, (4.0, 13.0))]
+    # along the court's edges: the split shield, the sledge, the bones, the fallen stones
+    out += [frame_box(art['SHIELD'], (-7.6, 7.6), (-0.8, 3.4), (0, 7.0)), frame_box(art['SHIELD'], (-7.0, 7.6), (-9.6, -0.8), (0, 2.4)),
+            frame_box(art['SLEDGE'], (-8.2, 9.8), (-4.8, 4.8), (0, 9.0)), cyl(art['BONES'][:2], 8.0, (0, 2.4)), cyl(art['BONES'][:2], 5.0, (2.4, 6.0))]
+    out += [frame_box((x, y, rz), (-6.6 * k, 6.6 * k), (-4.4 * k, 4.4 * k), (0, 6.6 * k)) for x, y, rz, _, k in art['BLOCKS']]
     out += storey_boxes(objs, {'names': ['twierdza_turnie'], 'step': 4.0, 'tol': 5.0, 'high': (40.0, 14.0), 'zmin': 1.6, 'foot': 30.0})
     return out
 
@@ -7161,6 +7170,7 @@ def hold_keep_collision(objs, spec):
     # the frozen stream a stud up, the lower falls into the outer court, the upper falls down the keep
     out += [box(x, y, (up, up + 1.0)) for x, y in (((-63, -37), (-1, 12)), ((-61, -34), (12, 26)), ((-58, -31), (26, 38)), ((-55, -27), (38, 47)))]
     out += [box((-66, -37), (-11, -1), (0, 12.0)), box((-65, -38), (-7.5, -1), (12.0, up + 1.0)), box((-63, -39), (-20, -11), (0, 0.9)),
+            box((-66, -39), (-14.0, -11), (0.9, 4.0)), box((-56, -25), (42.6, 45.0), (up, up + 3.0)),
             box((-59, -20), (45.0, 54), (up, 80.0))]
     # the keep
     for s in (-1, 1):
@@ -7184,7 +7194,7 @@ def hold_keep_collision(objs, spec):
 
 
 HOLD_MATS = dict(PREPARED_MATS, kam='Slate', kam2='Slate', kam3='Slate', plyta='Slate', plyta2='Slate', lod='Ice', lod2='Ice', lod3='Ice',
-                 lod_g='Ice', snieg='Snow', snieg2='Snow', kora='Wood', drewno='Wood', sloj='Wood', metal='Metal', kosc='SmoothPlastic',
+                 lod_g='Ice', snieg='Snow', snieg2='Snow', slad='Snow', kora='Wood', drewno='Wood', sloj='Wood', metal='Metal', kosc='SmoothPlastic',
                  futro='Fabric', baner='Fabric', znak='Fabric', zar='Neon', ogien='Neon', ogien2='Neon', okno='Neon', zimny='Neon')
 HOLD_HEARTH = 72.0  # the hearth in the terrace wall, by the champion's seat
 HOLD_GLOW = ['twierdza_zar', 'twierdza_ogien', 'twierdza_ogien2', 'twierdza_okno', 'twierdza_zimny', 'twierdza_znak']
@@ -7197,7 +7207,8 @@ PREPARED['world_giants_hold_01'] = {
     'art_build': 'twierdza-olbrzymow/build_v03.py', 'drop': ['world_giants_hold_01__ref'], 'mats': HOLD_MATS, 'shadowless': HOLD_GLOW,
     'lights': [fire(p, 45, 2.0, '#FF8033') for p in ((-31, -169, 30), (31, -169, 30), (-46, -99, 30), (50, -101, 30))] + [
         fire((74, -58, 12), 30, 1.8, '#FF8033'),
-        fire((HOLD_HEARTH, -9, 8), 34, 2.2, '#FF8033'), fire((90, -36, 16), 32, 1.8, '#FF8033'), fire((91, -11, 16), 32, 1.8, '#FF8033')],
+        fire((HOLD_HEARTH, -9, 8), 34, 2.2, '#FF8033'), fire((90, -36, 16), 32, 1.8, '#FF8033'), fire((91, -11, 16), 32, 1.8, '#FF8033'),
+        fire((57, -26, 16), 30, 1.6, '#FF8033'), fire((-55, -71, 24), 40, 1.8, '#FF8033')],
     'fx': [{'kind': 'smoke', 'p': (93.0, -58.0, 66.0), 'color': '#6E7480'}],
     'collide_fn': hold_collision,
 }

@@ -6,8 +6,13 @@ Układ, obrys murów, początek, przejścia, place i kotwice z v02 (opis niżej)
   (to znak sąsiedniej Lodowej Warowni). Lodowa korona zostaje tylko na głowie króla. Na donżonie i dwóch przednich basztach płoną ognie.
 - **Żebra wielkiej bestii** (3 pary, do 95 st.) nad schodami i górnym dziedzińcem, jedno złamane; prowadzą do czaszki i paleniska.
 - **Miejsce Elity** (73, −25): krąg z klinów i znak twierdzy, tron z czaszką barana i futrem, dwa ognie, palenisko w murze tarasu, tarcza.
-- Topór olbrzyma (52 st.) oparty o taras, starte schody ze śniegiem w kątach, większy ogień w sali tronowej.
-- `v03_a.glb` 30 399 i `v03_b.glb` 26 349 trójkątów. Zagroda, gniazda i miejsce Elity są w pliku b (limit pliku a), ich kolizje w a.
+- Poprawki po ocenie 87: topór (53 st.) naprawdę leży trzonkiem na pękniętej krawędzi tarasu; zagroda z pochylonych głazów, pni wiązanych do
+  kłów i otwartej furty z ogniem na słupie, słoma i wydeptana ścieżka; na brzegach dziedzińca rozłupana tarcza, sanie, kości, spadłe bloki;
+  lód w murze blady i spękany, z soplami, lodospady mają stopy; palenisko i piec kuźni mają głębię, polana i żar; na tronie prawdziwa skóra;
+  na murze rampy płaskorzeźba króla, dwie pochodnie i czaszka barana; konsole pod galerią baszty (ciemny blok nad tronem) z trzech kamieni.
+- Światła w grze: dodane (57, −26, 16) i (−55, −71, 24). Kolor `futro` #74675E, nowy `slad` #A3AEC2 (Snow).
+- Topór olbrzyma oparty o taras, starte schody ze śniegiem w kątach, większy ogień w sali tronowej.
+- `v03_a.glb` 30 520 i `v03_b.glb` 30 814 trójkątów. Zagroda, gniazda i miejsce Elity są w pliku b (limit pliku a), ich kolizje w a.
 - Budowa: `build_v03.py --ter teren_v02.csv --exposure 0.75 --shots 523467` (czyta `build_v02.py` i `build.py`, więc zostają), `montage_v03.py`.
 
 ---

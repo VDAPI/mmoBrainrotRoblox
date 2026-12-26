@@ -843,6 +843,6 @@ Potem tools/studio/sort_imports.luau i zapis miejsca.
 CO WGRAĆ (2026-12-26, Twierdza Lodowych Olbrzymów v03: podmiana, OBA pliki razem)
 
 Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world (bez dzielenia i skalowania, jeden wspólny początek):
-  world_giants_hold_01.glb       mury i baszty z surowych głazów, brama z głową króla, dolny dziedziniec; 30 399 trójkątów, 23 siatki
-  world_giants_hold_keep_01.glb  donżon, żebra bestii nad schodami, siedzisko czempiona i palenisko Elity, zagroda; 26 349 trójkątów, 24 siatki
+  world_giants_hold_01.glb       mury i baszty z surowych głazów, brama z głową króla, dolny dziedziniec; 30 520 trójkątów, 23 siatki
+  world_giants_hold_keep_01.glb  donżon, żebra bestii nad schodami, siedzisko czempiona i palenisko Elity, zagroda, rzeczy olbrzymów na brzegach dziedzińca; 30 814 trójkątów, 25 siatek
 Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i światła w kodzie są już z v03, więc kod i pliki wchodzą razem.
