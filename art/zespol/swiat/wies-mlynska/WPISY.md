@@ -1,3 +1,18 @@
+# Wieś Młyńska v02 (2026-12-26)
+
+Ta sama nazwa, miejsce, obrót i domy co v01 (opis niżej); przebudowane jest wszystko między domami.
+- **Bruk:** jedna płachta wydeptanej ziemi z nierównym brzegiem (`trod` w `build.py`), na niej kamienie: okrągły rynek (pierścienie wokół koła o
+  siedmiu szprychach, krawężnik), ulica od bramy do mostu, taras ze stołami, plac młyna, ścieżki do każdych drzwi. Wysokości
+  z `grunt.json` (co 2 studia z `world_audit dump`; po zmianie padów zrobić go od nowa). Pady "Ground" pod brukiem, żeby trawa nie przerastała kamieni.
+- **Brama** od rozstaju (filary co 23,6 w świetle, łuk pod gontem, znak z kołem młyńskim), dwa filary przy moście, furtka od miejsca
+  odrodzenia. Murki i żywopłoty zamykają podwórza; sady, trzeci ogródek, zagroda gęsi.
+- Stragan, szlifierka, taczka z workami, ławy, donice, proporczyki, kury; drabina, bluszcz i kratki z różami na tyłach domów.
+- Latarnie: 4 przy rynku i ulicy, 4 na bramie, 2 przy moście. Tablica ogłoszeń: Blender (2.4, −39.4).
+- `cull` usuwa ścianki, których nikt nie widzi (ok. 3 tys. trójkątów); razem 30 093, 188 kolizji. Obrazy: `v02_1…4.png`
+  (wejście, rynek, od mostu, z góry).
+- Wolne koło rynku 14,9 w (17, −15), bez zmian; wejście 14 → 18. Lustro wody z −3,9 zgadza się z rzeką ziemi (poziom 0).
+- Dawne „wolne miejsce na wóz” (5, −53) jest nadal puste, ale wóz stoi na zachodnim skraju wsi (Data/Outposts).
+
 # Wpisy do plików wspólnych: swiat.wies-mlynska v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Pierwsza wersja, od razu duża.

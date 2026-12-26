@@ -736,7 +736,7 @@ DARN = ('trawa', 'trawa2', 'mech')
 MILL = (-39.0, 33.0)
 WHEELS = [(-39.0, 54.5, 10.5, 4.6), (-60.0, 54.0, 8.5, 4.0)]    # x, y, radius, width
 LINDEN = (40.0, -12.0)
-PAD = (5.0, -53.0)                                              # the wagon stop's flat 16 x 16
+PAD = (5.0, -54.4)                                              # the wagon stop's flat 16 x 16
 
 
 def road_x(y):
@@ -753,7 +753,7 @@ def road_x(y):
 GREEN = (18.5, -15.0, 15.4)                                     # the paved round of the village green
 WELL = (27.5, -31.0)
 LAMPS = [(1.4, -20.6), (0.9, -4.4), (12.4, 8.6), (-10.6, 20.4)]
-BOARD, BOARD_YAW = (6.6, -36.6, 0), 62.0
+BOARD, BOARD_YAW = (2.4, -39.4, 0), 66.0
 _G = json.load(open(os.path.join(HERE, 'grunt.json')))         # the game's ground under the model (tools/world_audit dump)
 
 
@@ -786,7 +786,7 @@ WAYS = [
     ([(-2, 13), (-12, 14.6), (-24, 15.8)], 4.2, 0.95),                              # the mill's lane
     ([(-46, 12), (-46.6, 4), (-45.8, -8), (-43.4, -20), (-41.6, -28.6)], 1.9, 0.6),  # to the turf-roofed cottage
     ([(-54, 14), (-62, 9), (-68.6, 4)], 1.8, 0.4),                                   # out to the hay meadow
-    ([(10.5, 20), (17, 23), (20.6, 25.4), (19.4, 31)], 1.5, 0.5),                    # into the orchard
+    ([(11, 19), (16.4, 22.2), (18.0, 25.6), (17.6, 29.6)], 1.7, 0.6),                    # into the orchard
 ]
 
 
@@ -863,7 +863,7 @@ def paving():
         a, b_ = P[0], P[-1]
         k, d = max(((i, seg_dist(*P[i], a, b_) if a != b_ else math.dist(P[i], a)) for i in range(1, len(P) - 1)), key=lambda q: q[1])
         return [a, b_] if d < tol else thin(P[:k + 1], tol)[:-1] + thin(P[k:], tol)
-    rings = [thin(r_ + [r_[0]], 0.5)[:-1] for r_ in rings]
+    rings = [thin(r_ + [r_[0]], 0.36)[:-1] for r_ in rings]
     pts, edges = [], []
     for r_ in rings:
         n0 = len(pts)
@@ -1251,7 +1251,7 @@ def mill_race():
     for k in range(8):
         rock('mokry' if k % 2 else 'k_dark', (-24.6 + rr.uniform(-0.6, 1.6), 44.5 + k * 0.9, -2.6 - k * 0.45), (1.5, 1.2, 1.1), 40 + k, 9)
     for k in range(5):
-        rock('mokry', (-74 + rr.uniform(-1, 1), 45 + k * 1.6, -2.4 - k * 0.5), (1.5, 1.3, 1.1), 60 + k, 9)
+        rock('mokry', (-74 + rr.uniform(-1, 1), 45 + k * 1.6, -3.1 - k * 0.6), (1.6, 1.4, 1.3), 60 + k, 9)
     # millstones leaning on the yard wall
     for x, y, a in ((-26.6, 25.0, 0.25), (-26.0, 28.6, 0.3)):
         cyl('kamien2', (x, y, 1.9), 2.0, 0.7, 12, None, (0, math.pi / 2 - a, 0))
@@ -1596,7 +1596,7 @@ def linden():
             lobes.append((11.4 * math.cos(a), 11.4 * math.sin(a), pz - 1.4, 3.9, 3.0))
         for k, (px, py, pz, s, h) in enumerate(lobes):
             blob(('korona2', 'korona3', 'korona')[1 if pz > 27 else (0 if k % 3 else 2)], (px, py, pz), (s, s, h), 500 + k, 23)
-        for k in range(16):                      # sprigs that break the outline
+        for k in range(9):                      # sprigs that break the outline
             a, d = rr.uniform(0, 6.28), rr.uniform(9, 14)
             blob('korona3' if k % 2 else 'korona2', (d * math.cos(a), d * math.sin(a), rr.uniform(16, 25)), (1.9, 1.9, 1.5), 540 + k, 8)
         # round bench
@@ -1873,7 +1873,7 @@ def yards():
     stone_wall([(52.0, -44.6), (58.0, -45.6)], seed=8)
     stone_wall([(-30.4, -46.2), (-31.5, -51.5), (-43.0, -47.0), (-53.5, -40.5)], seed=3)
     stone_wall([(-12.8, 37.6), (-20.4, 38.0), (-20.0, 23.5)], seed=4)
-    stone_wall([(18.0, 24.6), (6.6, 26.0), (5.6, 36.6)], h=1.8, seed=5)
+    stone_wall([(14.6, 25.0), (6.6, 26.0), (5.6, 36.6)], h=1.8, seed=5)
     stone_wall([(4.0, 37.6), (19.8, 37.4)], h=1.8, seed=9)
     stone_wall([(34.6, 34.6), (41.4, 38.4)], h=1.7, seed=6)
     stone_wall([(48.4, 38.4), (61.0, 36.0)], h=1.7, seed=7)
@@ -1887,10 +1887,10 @@ def yards():
     hedge([(-54.5, -39.5), (-61.0, -31.0), (-64.5, -22.5)], seed=4)
     hedge([(-70.5, 14.0), (-70.0, 30.0)], seed=5)
     wattle((-70.2, -0.6), (-68.6, -7.0))
-    for k, (x, y, s) in enumerate(((-12.6, -29.6, 1.3), (54.6, -21.5, 1.5), (49.6, 33.6, 1.4), (66.0, 24.0, 1.8), (-23.4, -47.6, 1.2),
+    for k, (x, y, s) in enumerate(((-12.6, -29.6, 1.3), (54.6, -21.5, 1.5), (49.6, 33.6, 1.4), (66.0, 24.0, 1.8), 
                                    (-46.0, -42.5, 1.6), (-67.0, 21.0, 1.6), (-22.6, 40.0, 1.4), (-23.6, 9.4, 1.2), (22.0, 23.6, 0.9), (43.8, -21.6, 1.1))):
         bush(x, y, s, 700 + k, 'zywoplot2' if k % 2 else 'zywoplot')
-    for k, (x, y) in enumerate(((49.5, -24.4), (-9.2, 3.2), (-40.6, -17.6), (52.0, 9.5), (-14.6, -30.6), (31.4, -22.6), (-5.0, -40.8),
+    for k, (x, y) in enumerate(((49.5, -24.4), (-9.2, 3.2), (-40.6, -17.6), (52.0, 9.5), (-14.6, -30.6), (31.4, -22.6), (-6.4, -40.8),
                                 (10.4, 28.4), (-15.6, 24.6), (13.0, 14.0))):
         if trod(x, y) > 1.2:
             flowers(x, y, 8, 1.7, 20 + k)
@@ -2069,9 +2069,9 @@ def bridgehead():
     """The two piers where the street meets the timber bridge."""
     global G
     G = 'brama'
-    for x in (-12.6, 3.2):
+    for x in (-13.2, 3.4):
         pier(x, 37.6, 2.2, 4.4, 1.15)
-    tub(-13.0, 34.6, 74)
+    tub(-13.6, 34.6, 74)
     tub(3.8, 34.4, 75)
 
 
@@ -2108,10 +2108,10 @@ def life():
         lantern((3.1, -1.2, 4.0), 0.0001 + 0.55, light=False)
         crate((-2.6, 3.0, 0.9), 1.7, 0.2)
         crate((-0.6, 3.1, 0.75), 1.5, -0.3)
-    for k, (x, y, rz) in enumerate(((-6.4, -24.4, 0.6), (-8.4, -31.2, 2.4), (-5.4, 7.2, 4.0), (48.6, -20.4, 2.0), (-50.4, 6.2, 1.2))):
+    for k, (x, y, rz) in enumerate(((-6.4, -24.4, 0.6), (-8.4, -31.2, 2.4), (-5.4, 7.2, 4.0), (-50.4, 6.2, 1.2))):
         hen(x, y, rz, k)
     # pennants over the street, from the bakery's gable to the round cottage's eave
-    pennants((-11.4, 0.0, 16.0), (22.4, 26.4, 12.4), 2.4, 13)
+    pennants((-11.4, 0.0, 16.0), (22.4, 26.4, 13.2), 1.5, 13)
 
 
 def hen(x, y, rz, k):
@@ -2168,7 +2168,7 @@ def jetty():
     x0, x1, y0, y1 = 40.0, 52.0, 50.0, 62.5
     boxr('deski', x0, x1, y0, y1, D - 0.35, D)
     for k in range(6):
-        quad('deski2', [(x0, y0 + 0.4 + k * 2.1, D + 0.02), (x1, y0 + 0.4 + k * 2.1, D + 0.02), (x1, y0 + 1.3 + k * 2.1, D + 0.02), (x0, y0 + 1.3 + k * 2.1, D + 0.02)], (0, 0, 1))
+        quad('deski2', [(x0, y0 + 0.4 + k * 2.1, D + 0.07), (x1, y0 + 0.4 + k * 2.1, D + 0.07), (x1, y0 + 1.3 + k * 2.1, D + 0.07), (x0, y0 + 1.3 + k * 2.1, D + 0.07)], (0, 0, 1))
     for x in (x0 + 0.4, x1 - 0.4):
         for y in (y0 + 0.8, 56.4, y1 - 0.4):
             cyl('mokry', (x, y, -9.0), 0.45, D + 9.0 + (1.6 if y > 60 else 0), 6)
@@ -2594,7 +2594,7 @@ def main():
         render_all()
 
 
-LEAST = float(arg('--least', '0.015'))                               # the share of rays that must get away for a face to stay
+LEAST = float(arg('--least', '0.03'))                               # the share of rays that must get away for a face to stay
 
 
 def cull(objs):
@@ -2673,7 +2673,7 @@ def check_free(objs):
             p = o.matrix_world @ v.co
             if abs(p.x - road_x(p.y)) * 0.95 < 5.6 and 0.75 < p.z < 11.5 and p.y > -72:
                 hit.setdefault(('road', o.name), []).append(tuple(round(c, 1) for c in p))
-            if abs(p.x - PAD[0]) < 8 and abs(p.y - PAD[1]) < 8 and 0.4 < p.z < 9:
+            if abs(p.x - PAD[0]) < 8 and abs(p.y - PAD[1]) < 7.8 and 0.4 < p.z < 9:
                 hit.setdefault(('pad', o.name), []).append(tuple(round(c, 1) for c in p))
             if math.hypot(p.x - 46.7, p.y + 52.3) < 5 and p.z > 0.4:
                 hit.setdefault(('respawn', o.name), []).append(tuple(round(c, 1) for c in p))

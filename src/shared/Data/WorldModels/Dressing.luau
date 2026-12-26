@@ -59,7 +59,7 @@ local DRESSING: { Dressing } = {
 		place = "mill_village",
 		set = "wild",
 		pieces = {
-			{ piece = "wozek", at = { 39.4, -36 }, yaw = 285 },
+			{ piece = "wozek", at = { 41.5, -35 }, yaw = 285 },
 			{ piece = "towary", at = { -9.8, 8.1 }, yaw = 320 },
 			{ piece = "stol", at = { -38.1, 0.3 }, yaw = 320 },
 		},
