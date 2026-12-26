@@ -6,8 +6,8 @@
 return {
 	model = "world_rabbit_glade_01",
 	box = { min = { -66.41, -67.65, -5 }, max = { 68.9, 67.62, 70.22 } },
-	tris = 31705,
-	meshMax = 2814,
+	tris = 31809,
+	meshMax = 2872,
 	colors = {
 		["krolik_brzoza"] = "#EDE8DC",
 		["krolik_brzoza2"] = "#3C3936",
