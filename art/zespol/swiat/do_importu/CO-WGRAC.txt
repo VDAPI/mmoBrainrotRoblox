@@ -827,3 +827,10 @@ CO WGRAĆ (2026-12-26, Grobowce Pustyni v02: podmiana)
 Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world:
   world_desert_tombs_01.glb      wielka fasada w skale, kolosy, droga strażników, arena Elity, trzy grobowce; 30 088 trójkątów, 36 siatek
 Potem tools/studio/sort_imports.luau i zapis miejsca.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, Wioska Trolli v03: podmiana)
+
+Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world:
+  world_troll_village_01.glb     sześć różnych chat, wielki totem, brama z kłów, tron Elity na brzegu; 30 751 trójkątów, 45 siatek
+Potem tools/studio/sort_imports.luau i zapis miejsca.

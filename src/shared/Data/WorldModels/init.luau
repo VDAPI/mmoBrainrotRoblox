@@ -644,7 +644,7 @@ local PLACEMENTS: { Placement } = {
 		pads = {
 			-- the terrain 0.45 under the model's own trodden mud: the island, the plaza, the way in, the Elite's bank
 			{ x = 0, y = -3, rIn = 21, rOut = 27, h = 1.0, material = "Mud" },
-			{ x = -0.5, y = -38.6, rIn = 21, rOut = 27, h = 0.95, material = "Mud" },
+			{ x = -0.5, y = -38.6, rIn = 20.5, rOut = 24, h = 0.95, material = "Mud" },
 			{ x = -33.6, y = -45.8, rIn = 19, rOut = 27, h = 0.9, material = "Mud" },
 			{ x = 0, y = -58.5, rIn = 9, rOut = 14, h = 0.85, material = "Mud" },
 		},
@@ -661,7 +661,9 @@ local PLACEMENTS: { Placement } = {
 			{ x = -17, y = -66, rx = 9, ry = 5.5, depth = 1.2, edge = 0.4, water = 0 },
 		},
 		deck = 4.1, -- the entrance boardwalk and the first logs of its two branches: walked floors
-		clear = 62,
+		-- the village, and (v03) the chief's seat and the ring of tusks round the Elite's bank
+		clears = { { 0, -2, 68 }, { -36, -50, 25 } },
+		keep = { { -36, -50, 24 } },
 		persistent = false,
 		replacesBuilds = { "trollVillage" },
 		sites = { "trollVillage" },

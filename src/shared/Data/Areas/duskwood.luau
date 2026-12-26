@@ -409,6 +409,7 @@ local data: Types.MapAreas = {
 		{ x = 444, z = -106, r = 36 },
 		{ x = 441, z = -33, r = 18 },
 		{ x = 698, z = 662, r = 104 }, -- R08: the village's model (Data/WorldModels troll_village), its middle
+		{ x = 734.98, z = 580.68, r = 34.8 }, -- 2026-12-26: its chief's seat and ring of tusks (its `keep`)
 		{ x = SITES.swampJetty.x, z = SITES.swampJetty.z, r = 26 },
 		{ x = SITES.stiltVillage.x, z = SITES.stiltVillage.z, r = 40 },
 		-- 2026-12-24: the witches' mud island: the hut, the plaza, the Elite's circle, the spit (Data/WorldModels witch_hut)

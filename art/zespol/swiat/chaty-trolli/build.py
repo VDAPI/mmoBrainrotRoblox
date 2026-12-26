@@ -45,7 +45,7 @@ MATS = {
     'kaluza': ('#2A3330', 0.4, 0, 'SmoothPlastic', 'Kaluza'),  # standing water in the mud
     'kamien': ('#827D72', 0.93, 0, 'Slate', 'Kamien'),
     'kamien2': ('#5E5B55', 0.95, 0, 'Slate', 'Kamien2'),
-    'kosc': ('#D9CBA6', 0.8, 0, 'SmoothPlastic', 'Kosc'),
+    'kosc': ('#D2C39C', 0.8, 0, 'SmoothPlastic', 'Kosc'),
     'kosc2': ('#AD966B', 0.85, 0, 'SmoothPlastic', 'Kosc2'),   # antler, old bone
     'skorupa': ('#7E6A34', 0.7, 0, 'Slate', 'Skorupa'),    # the giant turtle's shell
     'skorupa2': ('#5A5A32', 0.7, 0, 'Slate', 'Skorupa2'),
@@ -314,6 +314,7 @@ def antler(part, base, out, up, size, seed):
         p = P[int(i)].lerp(P[min(int(i) + 1, 6)], i - int(i))
         tip = p + up * size * rr.uniform(0.35, 0.55) + out * size * rr.uniform(-0.1, 0.18)
         tube(part, 'kosc2', [p, p.lerp(tip, 0.5) + out * size * 0.05, tip], lambda t: size * (0.06 * (1 - t) + 0.02), n=4 if size > 7 else 3)
+    return P
 
 
 def fungus(part, c, n, seed, scale=1.0, lit=True):
@@ -322,7 +323,7 @@ def fungus(part, c, n, seed, scale=1.0, lit=True):
     for k in range(n):
         p = c + V((rr.uniform(-1.2, 1.2), rr.uniform(-1.2, 1.2), 0)) * scale
         h = rr.uniform(0.6, 1.8) * scale
-        log(part, p - V((0, 0, 0.2)), p + V((0, 0, h)), 0.16 * scale, mat='grzyb_n', end='grzyb_n', n=4, rng=rr)
+        log(part, p - V((0, 0, 0.8)), p + V((0, 0, h)), 0.16 * scale, mat='grzyb_n', end='grzyb_n', n=4, rng=rr)
         lathe(part, [(0.05, 0.0), (0.8 * scale * rr.uniform(0.8, 1.2), 0.15), (0.01, 0.6 * scale)],
               p + V((0, 0, h - 0.1)), 5, lambda i: 'grzyb')
     if lit:
@@ -349,16 +350,18 @@ def canoe(part, c, yaw, L=13.0, Wd=3.2, Hd=1.8):
         inner.append(ri)
     for i in range(nu):
         for j in range(nv):
-            poly(part, 'kora2', [outer[i][j], outer[i + 1][j], outer[i + 1][j + 1], outer[i][j + 1]][::-1])
-            poly(part, 'czolo', [inner[i][j], inner[i + 1][j], inner[i + 1][j + 1], inner[i][j + 1]])
+            poly(part, 'kora2', [outer[i][j], outer[i + 1][j], outer[i + 1][j + 1], outer[i][j + 1]])
+            poly(part, 'czolo', [inner[i][j], inner[i + 1][j], inner[i + 1][j + 1], inner[i][j + 1]][::-1])
     for i in range(nu):
         for j in (0, nv):
             f4 = [outer[i][j], outer[i + 1][j], inner[i + 1][j], inner[i][j]]
-            poly(part, 'kora', f4 if j == 0 else f4[::-1])
+            poly(part, 'kora', f4[::-1] if j == 0 else f4)
     for i in (0, nu):
-        for j in range(nv):
-            f4 = [outer[i][j], outer[i][j + 1], inner[i][j + 1], inner[i][j]]
-            poly(part, 'kora', f4 if i == 0 else f4[::-1])
+        # a closed stem: the board outside, inside, and its top edge
+        d = 1 if i == 0 else -1
+        poly(part, 'kora', outer[i][::d])
+        poly(part, 'czolo', inner[i][::-d])
+        poly(part, 'kora', [outer[i][0], inner[i][0], inner[i][nv], outer[i][nv]][::-d])
     # paddle lying across
     tube(part, 'kladka', [c - f * 3.0 + s * 1.0 + V((0, 0, 0.1)), c + f * 2.4 - s * 0.6 + V((0, 0, 0.2))],
          lambda t: 0.16, n=4)
@@ -573,7 +576,7 @@ def reeds(c, n, seed, high=3.4):
         if k % 4 == 0:
             q = p + lean * 0.4 + Z * h * 0.98
             tube('Rosliny', 'lisc', [p - Z, q], lambda t: 0.07, n=3)
-            log('Rosliny', q, q + Z * 0.9, 0.2, mat='skora3', end='skora3', n=4, rng=rr)
+            log('Rosliny', q - Z * 0.25, q + Z * 0.7, 0.2, mat='skora3', end='skora3', n=4, rng=rr)
 
 
 def lily(x, y, r, seed):
@@ -675,7 +678,7 @@ def footprint(x, y, yaw, z, s=1.0):
 
 def ground():
     mud_pad('Wyspa', (0.0, -3.0), 25.0, 16.5, 1.0, MUD, n=30, cyls=((-11, -3, 13.5), (0, -3, 16.0), (11, -3, 13.5)))
-    mud_pad('Wyspa', (PLAZA[0], -38.6), 19.5, 18.2, 2.0, MUD - 0.06, cyls=((PLAZA[0], -38.6, 18.2),))
+    mud_pad('Wyspa', (PLAZA[0], -38.6), 19.5, 18.2, 2.0, MUD - 0.06, cyls=((PLAZA[0], -38.6, 18.2), (8.6, -50.0, 7.0), (-8.6, -50.0, 7.0)))
     mud_pad('Wyspa', (-33.6, -45.8), 17.6, 15.6, 5.0, MUD - 0.12, cyls=((-33.6, -45.8, 16.2),))
     mud_pad('Wyspa', (0.0, -58.5), 10.6, 6.5, 7.0, MUD - 0.18, n=16, cyls=((-4.5, -58.5, 6.0), (4.5, -58.5, 6.0)))
     p, i, e = MUD - 0.06, MUD, MUD - 0.12
@@ -684,7 +687,7 @@ def ground():
                                                 (11, -11.5, 2.2, 1.3, i, 30), (-19.0, -3.0, 1.9, 1.3, i, 80))):
         puddle(x, y, rx, ry, 40 + k, z, yaw=yaw)
     for k, (x, y, yaw) in enumerate(((-9, -36, 75), (-12.6, -37.8, 80), (-16, -38.2, 95), (-20.2, -40.2, 85), (-23.4, -43.2, 100),
-                                     (-27.4, -44.2, 95), (8, -34, -30), (9.6, -31, -20), (13, -9, -70), (-10.5, -21, 15), (-9.0, -17.4, 8))):
+                                     (-27.4, -44.2, 95), (8, -34, -30), (9.6, -31, -20), (-10.5, -21, 15), (-9.0, -17.4, 8))):
         footprint(x, y, yaw, (MUD if y > -21 else p) if x > -20 else e, 0.95)
 
 
@@ -733,7 +736,7 @@ def boardwalk(part, pts, w, seed, post=7.5, solid=True, sunk=False, tall=0.4, br
         if sunk:
             continue
         for sg in (-1, 1):
-            o = s * sg * (w / 2 - 0.9) - Z * 1.42
+            o = s * sg * (w / 2 - 0.9) - Z * 1.25
             log(part, a + o - f * 0.5, b + o + f * 0.5, 0.62, mat='belki', n=4, rng=rr)
         m = max(1, round(L / post))
         for i in range(m + 1):
@@ -792,8 +795,8 @@ def torch(base, h, seed, solid=True):
 
 def build_torches():
     for k, (x, y, z, h) in enumerate(((-11.6, -52.0, MUD, 4.6), (11.6, -52.0, MUD, 4.8), (-7.2, 17.0, A_F, 4.4), (17.0, -24.5, 0.4, 5.6),
-                                      (-20.4, -21.6, 0.6, 5.4), (-30.2, 1.4, B_F, 4.2), (32.6, -8.8, C_F, 4.0), (-22.4, 28.2, D_F, 4.0),
-                                      (27.6, 23.0, E_F, 4.0), (-34.6, -22.8, F_F, 3.8))):
+                                      (-20.4, -21.6, 0.6, 5.4), (-30.8, -0.4, B_F, 4.2), (32.6, -8.8, C_F, 4.0), (-20.9, 30.7, D_F, 4.0),
+                                      (30.7, 21.0, E_F, 4.0), (-33.3, -19.4, F_F, 3.8))):
         torch((x, y, z), h, 600 + k)
 
 
@@ -1057,7 +1060,7 @@ def hat_tower():
                  n=(15, 13, 11, 9, 7)[i], th=1.0, rag=1.0 - 0.15 * i, under=(r * 0.8, 10.6) if i == 0 else (rs[i] * 0.55, cs[i][2] + 0.6))
         tube(N, 'strzecha2', [V(cs[5]) + V((-0.3, 0.8, 0.1)), V((4.9, -12.6, 24.0)), V((5.3, -13.6, 22.2))], lambda t: 0.62 * (1 - t) + 0.14, n=5)
         chime(N, (5.3, -13.6, 22.4), 1.4, 214, strands=3)
-        for k in range(9):   # a fringe of tusks under the eaves
+        for k in range(8):   # a fringe of tusks under the eaves
             a = TAU * (k + 0.5) / 9 + 0.3
             p = V((11.4 * math.cos(a), 11.4 * math.sin(a), 9.6))
             tube(N, 'kosc', [p + Z * 0.4, p + V((0.4 * math.cos(a), 0.4 * math.sin(a), -1.4)), p + V((-0.2 * math.cos(a), -0.2 * math.sin(a), -2.8))],
@@ -1212,7 +1215,7 @@ def hide_tent():
                 continue
             rock(N, (r * 1.03 * math.cos(a), r * 1.03 * math.sin(a), 0.3), (1.1, 0.9, 0.75), 420 + k, top=None, side=('kamien', 'muszla', 'kamien2')[k % 3], sub=0)
         disc(N, (6.6, 1.6, 4.0), (0.85, 0.2, 0.5), 1.9, 430, mat='rdza')
-        patch(N, (-5.6, 3.0, 5.0), (-0.8, 0.45, 0.5), 4.2, 3.6, 'szmata', 431)
+        patch(N, (-5.0, 2.8, 4.9), (-0.8, 0.45, 0.5), 4.2, 3.6, 'szmata', 431)
         chime(N, (0.0, -r - 1.5, 8.4), 1.2, 432, strands=3)
         smoke(apex + Z * 2)
         scyl(0, 0, r * 0.93, 0.0, 5.0)
@@ -1288,9 +1291,8 @@ def shell_hut():
             poly(N, 'spod', [S(TAU * k / m, 0.0) * 1.0 for k in range(m)][::-1])
         # the turtle's own skull over the door
         with at(0, -r - 3.4, 8.4, lean=(-14, 0), scale=1.25):
-            lathe(N, [(0.6, -2.0), (1.5, -1.0), (1.75, 0.3), (1.3, 1.5), (0.5, 2.1)], (0, 0, 0), 8, lambda i: 'kosc' if i % 2 else 'kosc2', scale=(1, 0.85, 1),
+            lathe(N, [(0.6, -2.0), (1.5, -1.0), (1.75, 0.3), (1.3, 1.5), (0.55, 2.1), (0.01, 2.2)], (0, 0, 0), 8, lambda i: 'kosc' if i % 2 else 'kosc2', scale=(1, 0.85, 1),
                   rot=Matrix.Rotation(math.radians(90), 4, 'X'))
-            face(N, 'kosc2', [V((-0.6, -2.2, -0.4)), V((0.6, -2.2, -0.4)), V((0.5, -2.3, 0.3)), V((-0.5, -2.3, 0.3))], (0, -1, 0))
             for sx in (-1, 1):
                 rock(N, (sx * 1.15, -0.9, 0.55), (0.42, 0.5, 0.42), 460 + sx, top=None, side='oczodol', sub=0)
         log(N, (0, -r - 4.0, 7.6), (0, -r + 2.0, 8.2), 0.6, mat='kora2', n=5)
@@ -1367,7 +1369,7 @@ def scrap_shack():
             face(N, 'kora2', [V((sx * X, -Y, H - 1)), V((sx * X, Y, H - 1)), V((sx * X, -1.6, H + 5.6))], (sx, 0, 0))
         hull(N, (0.2, -Y - 3.4, 8.5), 4, 13.0, 4.4, 1.7, (14, 3))
         for sx in (-1, 1):
-            log(N, (sx * 4.8, -Y - 4.2, -0.4), (sx * 4.6, -Y - 4.0, 8.5), 0.5, mat='szary', n=5, rng=rr)
+            log(N, (sx * 4.8, -Y - 4.4, -7.6), (sx * 4.6, -Y - 4.0, 8.7), 0.55, mat='szary', n=5, rng=rr)
         log(N, (3.0, 1.0, H + 2.0), (3.4, 1.2, H + 8.2), 0.75, mat='rdza', end='oczodol', n=7, rng=rr)
         smoke((3.4, 1.2, H + 8.8))
         sbox(0.6, 0, X + 0.6, Y + 0.6, 0.0, H + 3.0)
@@ -1409,7 +1411,7 @@ def sunken_hut():
         disc(N, (4.9, -Y - 1.1, 4.4), (0, -1, 0.1), 1.5, 555)
         # a hole in the thatch, ribs showing; fungus grows round it
         for k in range(3):
-            fungus(N, (-3.5 + k * 3.4, -Y - 1.0, z + 1.2 + 0.2 * k), 1 + k % 2, 556 + k, 0.8, lit=False)
+            fungus(N, (-3.5 + k * 3.4, -Y - 1.0, z + 0.35 + 0.2 * k), 1 + k % 2, 556 + k, 0.8, lit=False)
     c, s = math.cos(math.radians(-66)), math.sin(math.radians(-66))
     SOLIDS.append(('box', (G_C.x - 7.6, G_C.x + 7.6), (G_C.y - 6.4, G_C.y + 6.4), (-3.0, 12.0), -66.0))
     for k, (x, y) in enumerate(((44.5, -27.0), (30.6, -29.0), (45.5, -38.5))):   # stilts it slid off
@@ -1469,13 +1471,15 @@ def build_totem():
     top = P[6] + Z * 0.9
     ay = math.radians(yaw)
     ex, ey = V((math.cos(ay), math.sin(ay), 0)), V((-math.sin(ay), math.cos(ay), 0))
+    tips = []
     for sg in (-1, 1):
-        antler(N, top + ex * sg * 1.0, ex * sg + V((0, 0, 0.15)) + ey * -0.1, Z + ex * sg * 0.12, 12.5, 790 + sg)
+        A = antler(N, top + ex * sg * 1.0, ex * sg + V((0, 0, 0.15)) + ey * -0.1, Z + ex * sg * 0.12, 12.5, 790 + sg)
+        tips.append(A[4])
         antler(N, top + ex * sg * 0.6 + ey * 0.8, ex * sg * 0.6 + ey * 0.8 + V((0, 0, 0.3)), Z, 7.5, 794 + sg)
         antler(N, P[3] + ex * sg * 2.4, ex * sg + ey * -0.25 + V((0, 0, 0.1)), Z, 6.6, 797 + sg)
         antler(N, P[1] + ex * sg * 3.2, ex * sg + ey * -0.35, Z, 5.0, 800 + sg)
-    chime(N, top + ex * 9.2 + Z * 9.2, 2.6, 805, strands=3)
-    chime(N, top - ex * 9.2 + Z * 9.2, 3.4, 806, strands=3)
+    chime(N, tips[1] - Z * 0.4, 2.8, 805, strands=3)
+    chime(N, tips[0] - Z * 0.4, 3.6, 806, strands=3)
     fungus('Grzyby', c + V((4.6, -3.8, 0.0)), 4, 74)
     fungus('Grzyby', c + V((-4.6, -2.4, 0.0)), 3, 75)
     # offerings at its feet
@@ -1525,7 +1529,7 @@ def build_cauldron():
             a = TAU * k / 3 + 0.9
             log(N, (2.6 * math.cos(a), 2.6 * math.sin(a), 0.4), (3.0 * math.cos(a), 3.0 * math.sin(a), -1.2), 0.55, mat='metal', end='metal', n=5)
         for s in (-1, 1):
-            tube(N, 'metal', [V((s * (5.3 + 1.0 * math.sin(t * math.pi)), 1.4 * math.cos(t * math.pi), 4.4)) for t in [i / 5 for i in range(6)]], lambda t: 0.25, n=4)
+            tube(N, 'metal', [V((s * (4.8 + 1.4 * math.sin(t * math.pi)), 1.4 * math.cos(t * math.pi), 4.4)) for t in [i / 5 for i in range(6)]], lambda t: 0.25, n=4)
         patch(N, (0.8, -5.0, 2.9), (0.16, -1, -0.1), 2.2, 1.8, 'rdza', 361, th=0.12, stitch=False, n=6)
         patch(N, (-4.4, -2.4, 3.3), (-0.88, -0.48, -0.05), 1.7, 1.5, 'rdza', 362, th=0.12, stitch=False, n=5)
         for k in range(4):
@@ -1612,7 +1616,7 @@ def build_elite():
             FIRES.append(tuple(world((sx * 7.4, -1.0, 2.9))))
             scyl(sx * 7.4, -1.0, 1.7, 0.0, 3.0)
         # skulls and a cup on the steps, the chief's club against the seat
-        rock(N, (-3.4, -2.2, 1.6), (0.8, 0.7, 0.65), 1310, top=None, side='kosc', sub=0)
+        rock(N, (-3.3, -1.7, 1.45), (0.8, 0.7, 0.65), 1310, top=None, side='kosc', sub=0)
         rock(N, (3.6, -1.6, 1.6), (0.7, 0.8, 0.6), 1311, top=None, side='kosc2', sub=0)
         log(N, (3.0, -0.6, 1.2), (2.5, 1.2, 6.2), 0.25, mat='kora2', r2=0.85, n=6, rng=rr)
         for q in range(5):
@@ -1702,7 +1706,7 @@ def build_bones():
     s = V((-f.y, f.x, 0))
     sp = [c + f * (k * 2.7 - 8) + Z * (8.4 - 0.11 * (k - 2.5) ** 2 - 0.25 * k) for k in range(7)]
     for k, p in enumerate(sp):
-        rock(N, p, (1.45, 1.0, 0.95), 800 + k, top=None, side='kosc2' if k % 2 else 'kosc', sub=0, rot=yaw + 0.01)
+        rock(N, p, (1.95, 1.0, 0.95), 800 + k, top=None, side='kosc2' if k % 2 else 'kosc', sub=0, rot=yaw + 0.01)
         tube(N, 'kosc', [p + Z * 0.5, p + Z * 2.0 - f * 0.5], lambda t: 0.42 - 0.25 * t, n=4)
     for k, p in enumerate(sp[:6]):
         for sg in (-1, 1):
@@ -1750,9 +1754,9 @@ def build_props():
         a = TAU * k / 5 + 0.9
         o = V((math.cos(a), math.sin(a), 0))
         tube(N, 'kosc', [h + o * 2.2 - Z * 0.4, h + o * 3.2 + Z * 1.0, h + o * 2.9 + Z * 2.6], lambda t: 0.32 * (1 - t) + 0.08, n=4)
-    for k in range(6):
+    for k in range(4):
         a = rr.uniform(0, TAU)
-        rock(N, h + V((2.9 * math.cos(a), 2.7 * math.sin(a), 0.1)), (0.32, 0.3, 0.16), 24 + k, top=None, side='zloto', sub=0)
+        rock(N, h + V((2.6 * math.cos(a), 2.4 * math.sin(a), 0.0)), (0.36, 0.34, 0.2), 24 + k, top=None, side='zloto', sub=0)
     scyl(h.x, h.y, 2.7, 0.0, 3.6)
     # the spit: a whole giant fish over the coals
     N = 'Rozen'
@@ -1783,8 +1787,8 @@ def build_props():
         both(N, 'pletwa', [t0, t0 + V((-0.3 * L, 0, 0.28 * L)), t0 - V((0.15 * L, 0, 0)), t0 + V((-0.3 * L, 0, -0.28 * L))])
         sbox(0, 0, 4.2, 2.6, 0.0, 4.4)
     # a dugout drawn up at the gate's pool, eel traps and crab pots along the water, a net on stakes
-    canoe('Lodz', (21.0, -50.6, 0.75), 0.5, L=14.0, Wd=3.8, Hd=2.0)
-    SOLIDS.append(('box', (14.4, 27.6), (-52.4, -48.8), (-1.2, 1.2), math.degrees(0.5)))
+    canoe('Lodz', (17.4, -51.8, 1.25), 1.0, L=12.0, Wd=3.6, Hd=2.0)
+    SOLIDS.append(('box', (11.8, 23.0), (-53.5, -50.1), (-1.2, 1.5), math.degrees(1.0)))
     for k, (m, ax) in enumerate((((20.6, -37.4, 0.7), (0.9, 0.5, -0.2)), ((33.6, 12.4, 0.3), (0.9, 0.2, -0.25)), ((-13.5, 12.6, 0.9), (-0.7, 0.7, -0.22)))):
         eel_trap('Wiersze', m, ax, 4.6, 90 + k)
     for k, (x, y, z, s) in enumerate(((19.2, -33.6, 0.4, 1.0), (17.8, -36.6, 0.8, 0.85), (-18.6, 7.2, 1.0, 1.1))):
@@ -1817,7 +1821,7 @@ def build_props():
     N = 'Korzenie'
     for k, (a, b, hi, r) in enumerate((((-24.6, -19.6, 0.8), (-29.0, -14.6, -1.8), 1.8, 0.8), ((-25.5, 3.5, 0.9), (-30.5, 7.0, -1.8), 1.5, 0.7), ((22.6, 4.2, 0.9), (28.0, 7.4, -1.8), 2.2, 0.9),
                                        ((20.6, 8.6, 0.8), (22.6, 13.8, -1.8), 1.6, 0.7), ((-9.0, 12.4, 1.0), (-8.6, 18.0, -1.8), 1.7, 0.75), ((8.6, 12.2, 1.0), (11.8, 17.2, -1.8), 1.9, 0.8),
-                                       ((20.6, -13.2, 0.8), (25.8, -11.0, -1.8), 1.7, 0.8), ((-17.4, -54.6, 0.9), (-17.2, -60.4, -1.8), 1.4, 0.7), ((17.4, -47.0, 0.9), (19.6, -54.0, -1.8), 1.5, 0.8),
+                                       ((20.6, -13.2, 0.8), (25.8, -11.0, -1.8), 1.7, 0.8), ((-17.4, -54.6, 0.9), (-17.2, -60.4, -1.8), 1.4, 0.7),
                                        ((-49.0, -38.0, 0.8), (-54.0, -34.4, -1.8), 1.6, 0.8), ((-20.0, -8.8, 0.9), (-27.0, -8.0, -1.8), 1.8, 0.8))):
         root(N, a, b, hi, r, 1450 + k)
         if k % 3 == 0:
@@ -1827,7 +1831,7 @@ def build_props():
             log(N, (-4.2, 0, 0), (4.4, 0.5, 0.2), 0.95, mat='szary', n=6, r2=0.6, seg=2, bend=0.6, rng=rr)
             log(N, (1.4, 0.2, 0.4), (2.8, 1.9, 2.6), 0.4, mat='szary', n=5, r2=0.12, rng=rr)
     for k, (x, y, n) in enumerate(((-26.6, 10.6, 7), (-24.0, -17.0, 6), (26.5, 1.5, 7), (23.6, 15.0, 7), (-20.0, 20.4, 6), (20.0, -15.6, 6), (31.0, -14.6, 7), (28.4, -26.8, 6), (-15.8, -60.2, 7), (17.4, -56.8, 7),
-                                   (-51.0, -28.0, 6), (12.0, 15.4, 5), (24.6, -45.6, 5))):
+                                   (-51.0, -28.0, 6), (24.6, -45.6, 5))):
         reeds((x, y, -0.4), n, 1500 + k, 4.2)
     for k, (x, y) in enumerate(((-24.6, 14.0), (-31.6, -9.0), (-26.0, -13.2), (27.0, 4.6), (30.4, 9.6), (25.0, 9.4), (22.8, -18.2), (30.6, -19.0), (29.4, -23.4), (21.6, -47.6), (25.6, -55.0),
                                 (-13.2, -61.6), (-10.8, -63.4), (13.4, -60.0), (16.6, 21.0), (-15.0, 20.6), (35.4, 14.6), (33.0, -25.0), (-38.4, 17.6), (-47.6, -9.0), (19.0, 18.6), (-20.6, 23.4), (36.6, -20.6))):
