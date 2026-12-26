@@ -644,7 +644,7 @@ def hill():
     face('trawa2', (rim[-1], mid[-1], mid[0], rim[0]), (math.cos(A0 + 1.6), math.sin(A0 + 1.6), 1))
     # pale rock faces peeping out of the banks
     G = 'skalki'
-    for i, (kind, phi, t, s, n) in enumerate(((0, 303, 0.30, 4.7, 5), (0, 222, 0.34, 4.4, 5), (0, 120, 0.4, 3.4, 2), (1, 330, 0.36, 4.3, 5), (1, 74, 0.40, 4.4, 5),
+    for i, (kind, phi, t, s, n) in enumerate(((0, 303, 0.30, 4.7, 5), (0, 222, 0.34, 4.4, 5), (0, 120, 0.4, 3.4, 2), (1, 335, 0.36, 4.3, 5), (1, 74, 0.40, 4.4, 5),
                                               (1, 180, 0.36, 4.6, 2), (2, 440, 0.42, 4.4, 4), (2, 592, 0.4, 4.0, 2))):
         # an outcrop: one great block, lower ones broken off beside it, a shelf at its foot
         sg = -1 if i % 2 else 1

@@ -4571,7 +4571,7 @@ def near_path(points, margin):
 # pine on the crest, the pack's trodden plaza between grassy banks, two leaning stones as its gate. The origin is the
 # plaza's bowl at the ground's level, the way in at -Y.
 WOLF_MATS = {'drewno_j': 'WoodPlanks', 'siersc': 'Fabric', 'siersc2': 'Fabric', 'sloma2': 'Grass',
-             'wygon': 'Grass', 'wygon2': 'Ground', 'oko': 'Neon'}
+             'wygon': 'Grass', 'wygon2': 'Ground', 'oko': 'Neon', 'skala_j': 'Slate'}
 
 
 def wolf_collision(objs, spec):
@@ -4593,7 +4593,8 @@ def wolf_collision(objs, spec):
     out += [box((20.0, 32.0), (30.0, 36.0), (0.0, 18.0)), box((13.0, 20.0), (30.0, 35.0), (0.0, 18.0)),
             box((21.0, 25.0), (28.5, 31.0), (0.0, 16.0))]
     # v03: the pits round the split and the snapped fangs
-    out += [box((9.5, 15.0), (26.6, 30.5), (0.0, 23.2)), box((23.0, 28.0), (44.0, 49.0), (0.0, 14.0)), box((21.0, 25.0), (27.4, 28.6), (0.0, 19.0))]
+    out += [box((9.5, 15.0), (26.6, 30.5), (0.0, 23.2)), box((23.0, 28.0), (44.0, 49.0), (0.0, 14.0)), box((21.0, 25.0), (27.4, 28.6), (0.0, 19.0)),
+            box((-1.5, 4.5), (19.5, 26.0), (0.0, 9.5))]  # the last: the gap behind the skull's boulder
     for (x, y, h) in ((-55.5, -9.0, 9.0), (56.5, -16.0, 7.0), (-38.0, -38.5, 7.5), (29.0, -44.0, 8.0), (60.5, -3.0, 8.0),
                       (-60.5, 12.0, 8.0), (-22.5, -53.5, 8.0), (23.0, -52.5, 8.0)):
         z = top_at(grass, x, y) or 0.0
@@ -4602,7 +4603,7 @@ def wolf_collision(objs, spec):
     lx, ly = 5.9, 10.8
     out += [box((lx - 4.5, lx - 0.4), (ly - 5.4, ly - 3.2), (-0.5, 1.2)), box((lx - 2.7, lx + 1.5), (ly - 4.2, ly - 1.6), (-0.5, 1.98)),
             box((lx - 3.7, lx + 2.7), (ly - 1.9, ly + 2.4), (-0.5, 2.76)), box((lx + 2.7, lx + 4.8), (ly - 1.7, ly + 2.0), (-0.5, 2.35)),
-            cyl((lx - 2.0, ly + 3.4), 1.8, (-0.5, 5.2)), box((lx + 1.2, lx + 5.8), (ly + 1.4, ly + 3.6), (-0.5, 9.0))]
+            cyl((lx - 2.0, ly + 4.0), 2.0, (-0.5, 6.2)), box((lx + 1.2, lx + 5.8), (ly + 1.4, ly + 3.6), (-0.5, 9.0))]
     a, b = (31.5, -22.5), (41.5, -25.5)
     za, zb = top_at(grass, *a), top_at(grass, *b)
     out.append(seg_box(a, b, 1.0, (round(min(za, zb) - 0.5, 1), round(max(za, zb) + 1.6, 1))))
