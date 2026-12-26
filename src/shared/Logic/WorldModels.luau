@@ -275,6 +275,7 @@ function WorldModels.scaledPlacement(p: Placement): Placement
 		for i, item in p.pieces do
 			local copy = table.clone(item)
 			copy.at = times(item.at, s)
+			copy.sink = opt(item.sink, s)
 			pieces[i] = copy
 		end
 		out.pieces = pieces
