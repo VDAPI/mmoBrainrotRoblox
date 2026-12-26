@@ -1,6 +1,6 @@
 # Wpisy do plików wspólnych: swiat.martwa-oaza v02 (2026-12-26)
 
-Przebudowa siedziby hien (`dead_oasis`): `build_v02.py` → `v02.glb`, 30 281 trójkątów (v01: 27 746), 14 obiektów, po konwersji 64 siatki, największa 2 663 trójkąty.
+Przebudowa siedziby hien (`dead_oasis`): `build_v02.py` → `v02.glb`, 30 264 trójkąty (v01: 27 746), 14 obiektów, po konwersji 64 siatki, największa 2 663 trójkąty.
 W świecie (skala 1,42) 187 × 189 × 91 studów (v01: wysokość 30). Obrazy w skali świata: `v02_1_wejscie.png`, `v02_2_plac.png`, `v02_3_elita.png`,
 `v02_4_z_gory.png` (robi je `widoki_v02.py`).
 
@@ -9,6 +9,10 @@ W świecie (skala 1,42) 187 × 189 × 91 studów (v01: wysokość 30). Obrazy w 
 Kolos to duch wody: płetwy uszne i grzebień, rybie oczy, skrzela, łuski, ogon z płetwą na cokole, fale u rąbka szaty. **Niebieska tafla za murem postoju to
 prawdziwy ostatni staw oazy** (`lakes[1]` w `Data/Areas/ashen`, (−560, 612), r 24: gorące źródło z pomostem, sekretem i parą), zostaje; obrazy robi się teraz ze zrzutu z `margin=70`,
 żeby było go widać w całości.
+
+**Druga runda krytyki:** żebro nie wychodzi już przez kciuk dłoni (`spikes` w skrypcie sprawdza każde stojące żebro), z ramienia kolosa zniknęły ciemne pręty wiszące
+przed pasem, a pęknięcie zaczyna się pod pasem. Rogate czaszki mają oczodoły na wierzchu kości z łukiem brwiowym, wielka także kość policzkową i linię żuchwy.
+Przy czerwonej markizie trzy skrzynie mniej: jedna duża, jedna mała i jedna rozbita, z wiekiem opartym o bok.
 
 **Historia:** kolos Matki Wód wylewał wodę z dzbana do oazy. Dzban jest suchy: z wargi wiszą nacieki wapienne, pod nim stoi ułamany słup skamieniałego
 wodospadu, wapienne misy schodzą do ostatniej kałuży. Na brzegu czekają w rzędzie puste dzbany. Oazę zajęły hieny.

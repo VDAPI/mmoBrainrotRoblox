@@ -23,6 +23,8 @@ for _a, _b in (("beam('metal', (-3.6, 0, 5.2), (-3.6, 0, 6.3), 0.12)", "beam('me
                ("(24.5, -26.0, 1.0), 2.6", "(24.5, -26.0, 0.9), 2.6"),                       # the barrel down on the sand
                ("(33.0, -14.0), (25.0, -33.0)", "(33.0, -14.0), (36.5, -43.5)"),              # a jar out of the ox's ribs
                ("(27.5, -44.5, 4.0, 2.0, 0.2)", "(25.6, -45.8, 1.8, 1.2, 0.9)"),
+               # by the red awning: fewer crates, a large one, a small one and an open one (awning_collapsed)
+               ("(36.0, -38.0, 1.8, 1.2),", ""), ("(57.0, -42.0, 2.2, 0.3), (59.0, -40.0, 1.6, 0.8), (44.0, -42.0, 2.0, 2.0),", "(57.0, -42.0, 2.6, 0.3),"),
                ("step = 2.7", "step = 3.0"), ("for k in range(26):", "for k in range(16):")):
     assert _src.count(_a) == 1, _a
     _src = _src.replace(_a, _b)
@@ -248,6 +250,56 @@ def crate(c, s=2.4, rz=0.0, rot=None, m='deski'):
         hull('belki', [(sx * (h + 0.07), sy * (h + 0.07), sz * (h + 0.05) + dz) for sx in (-1, 1) for sy in (-1, 1) for dz in (0, -sz * 0.36)], M)
     for sx in (-1, 1):                                       # a brace across two faces
         beam('belki', M @ Vector((sx * (h + 0.02), -h * 0.8, -h * 0.7)), M @ Vector((sx * (h + 0.02), h * 0.8, h * 0.7)), 0.14, 0.3, 0.0)
+
+
+def open_crate(c, s, rz):
+    """A crate broken into: no lid (it leans on the side), the front's planks snapped, straw-dark inside. `c`: on the ground."""
+    h, t = s / 2, 0.14
+    with place(c, rz=rz):
+        boxr('kora', -h + t, h - t, -h + t, h - t, -0.1, 0.16)
+        for sx in (-1, 1):
+            boxr('deski', *sorted((sx * h, sx * (h - t))), -h, h, -0.1, s * 0.96)
+            for sy in (-1, 1):
+                boxr('belki', *sorted((sx * (h + 0.07), sx * (h - 0.26))), *sorted((sy * (h + 0.07), sy * (h - 0.26))), -0.1, s * (1.04 if sy > 0 or sx > 0 else 0.72))
+        boxr('deski', -h + t, h - t, h - t, h, -0.1, s * 0.94)
+        w = (s - 2 * t) / 4
+        for k, (a, b_) in enumerate(((0.62, 0.5), (0.3, 0.42), (0.36, 0.2), (0.74, 0.86))):         # the front, snapped
+            x = -h + t + k * w
+            hull('deski', [(x + dx, y, z) for y in (-h + 0.02, -h + t) for dx, z in ((0.02, -0.1), (w - 0.02, -0.1), (0.02, a * s), (w - 0.02, b_ * s))])
+        with place((h + 0.62, 0.1, h * 0.86), ry=-0.42):                                              # the lid
+            boxr('belki', -0.09, 0.09, -h - 0.05, h + 0.05, -h * 1.02, h * 1.02)
+
+
+def skull(c, s=1.0, rz=0.0, horns=True, seed=0, tilt=0.0, big=False):
+    """A horned grazer's skull (v01's shape): on each cheek a socket a fifth of the skull long, open to the outside under a jutting
+    brow, two nostrils; `big`: also a cheekbone, the jaw's line and the notch behind it."""
+    with place(c, rz=rz, rx=tilt), scaled(s):
+        hull('kosc', [(sx * x, y, z) for sx in (-1, 1) for x, y, z in ((0.7, -0.6, 0), (0.75, 0.6, 0), (0.65, -0.4, 0.95), (0.6, 0.55, 0.9), (0.3, -2.0, 0.05), (0.25, -1.9, 0.45))])
+        for sx in (-1, 1):
+            lo0, lo1, hi0, hi1 = (Vector((sx * x, y, z)) for x, y, z in ((0.7, -0.6, 0), (0.3, -2.0, 0.05), (0.65, -0.4, 0.95), (0.25, -1.9, 0.45)))
+            n = ((lo1 - lo0).cross(hi0 - lo0)).normalized()
+            n = n if n.x * sx > 0 else -n
+
+            def on(u, v, d):                                  # u: from the cheek to the nose, v: up the face, d: out of it
+                return lo0.lerp(lo1, u).lerp(hi0.lerp(hi1, u), v) + n * d
+
+            def plate(m, uv, d):                              # (a skin over the bone: its back is never seen)
+                q = [on(u, v, d) for u, v in uv]
+                poly(m, q if (q[1] - q[0]).cross(q[2] - q[0]).dot(n) > 0 else q[::-1])
+            plate('oczodol', ((0.02, 0.62), (0.06, 0.84), (0.2, 0.92), (0.34, 0.84), (0.38, 0.64), (0.28, 0.46), (0.1, 0.45)), 0.035)
+            hull('kosc2', [on(u, v, d) for u, v, d in ((-0.03, 0.8, 0.0), (0.05, 0.86, 0.13), (0.2, 0.93, 0.17), (0.36, 0.86, 0.12), (0.44, 0.72, 0.0), (0.02, 1.0, 0.03), (0.2, 1.06, 0.06), (0.4, 1.0, 0.02))])            # the brow
+            if big:
+                hull('kosc2', [on(u, v, d) for u, v, d in ((-0.02, 0.42, 0.0), (-0.02, 0.24, 0.0), (0.12, 0.39, 0.1), (0.12, 0.27, 0.1), (0.36, 0.44, 0.07), (0.36, 0.33, 0.07), (0.6, 0.5, -0.01),
+                                                           (0.1, 0.33, -0.1), (0.5, 0.45, -0.1))])         # the cheekbone
+                plate('oczodol', ((0.0, 0.14), (0.12, 0.24), (0.4, 0.27), (0.94, 0.3), (0.94, 0.25), (0.4, 0.18), (0.14, 0.08)), 0.03)       # the jaw's line, wide behind
+            box('oczodol', (sx * 0.1, -1.95, 0.28), (0.12, 0.1, 0.14))
+            if horns:
+                p0 = Vector((sx * 0.6, 0.3, 0.8))
+                p1 = p0 + Vector((sx * 1.0, 0.5, 0.5))
+                p2 = p1 + Vector((sx * 0.6, 0.9, -0.2))
+                limb('kosc2', p0, p1, 0.26, 0.2, 5)
+                limb('kosc2', p1, p2, 0.2, 0.13, 5)
+                limb('kosc2', p2, p2 + Vector((sx * -0.2, 0.7, -0.4)), 0.13, 0.0, 4)
 
 
 def thorn_bush(c, s, seed):
@@ -581,12 +633,10 @@ def figure():
         low = min(range(24), key=lambda q: jar_pt(s, 5.3, q * math.pi / 12).z) * math.pi / 12
         path = [jar_pt(s, 5.35, low + a) for a in (1.25 - 0.06 * k, 0.95, 0.65, 0.38 + 0.06 * abs(k - 1.5))]
         tube('pias_j', path, [0.66, 0.64, 0.58, 0.42], 5)
-    # her right arm: broken off at the elbow, raw stone and its iron pins in the break
+    # her right arm: broken off at the elbow, raw stone in the break
     tube('pias', [(-7.0, 0.2, 32.0), (-9.6, -1.2, 28.2), (-9.9, -2.8, 25.8)], [2.5, 2.65, 2.55], 9)
     hull('pias_c', [(-9.9 + 2.25 * math.cos(a) * k_, -2.9 + 2.05 * math.sin(a) * k_, 25.9 - 1.1 * (1 - k_) * 3 - rr.uniform(0.0, 0.9))
                     for a in [i * 0.785 for i in range(8)] for k_ in (1.0, 0.5)])
-    beam('metal', (-9.4, -3.0, 25.6), (-9.2, -3.4, 23.0), 0.28)
-    beam('metal', (-10.6, -2.6, 25.6), (-10.9, -2.8, 23.6), 0.28)
     # the robe's hem breaks in waves on the plinth: crests curling one after another, over the front and the sides
     for k in range(13):
         a = math.pi * (0.99 + 1.02 * k / 12)
@@ -629,7 +679,7 @@ def figure():
 
     def to_axis(p):
         return Vector((-p.x, -(p.y - 0.3), 0.0))
-    for w, line in ((0.75, ((-2.95, 25.0), (-2.6, 22.4), (-2.72, 20.0), (-2.4, 17.6), (-2.5, 15.2), (-2.1, 12.4), (-2.22, 10.0), (-1.85, 7.0), (-1.95, 4.4), (-1.7, 0.5))),
+    for w, line in ((0.75, ((-2.6, 22.8), (-2.72, 20.0), (-2.4, 17.6), (-2.5, 15.2), (-2.1, 12.4), (-2.22, 10.0), (-1.85, 7.0), (-1.95, 4.4), (-1.7, 0.5))),
                     (0.5, ((-2.1, 12.4), (-1.8, 13.6), (-1.62, 12.6), (-1.35, 13.4))), (0.45, ((-2.5, 15.2), (-2.85, 13.4), (-2.75, 11.6), (-3.0, 9.6))),
                     (0.55, ((-0.35, 13.0), (-0.55, 10.4), (-0.35, 7.6), (-0.6, 4.4), (-0.45, 1.0)))):
         scar(robe, [on(a, z) for a, z in line], to_axis, w)
@@ -709,8 +759,16 @@ def bone(x, y, L, rz, s=1.0, z=0.12, tilt=0.0, m='kosc'):
 def rib(x, y, rz, s=1.0, z=0.0, lean=0.0):
     """A rib standing in the ground, bent over."""
     with place((x, y, z), rz=rz, rx=lean):
+        b = BM.setdefault(G, {}).setdefault('kosc', bmesh.new())
+        was = set(b.faces)
         tube('kosc', [(0, 0, -0.5 * s), (0.5 * s, 0, 1.6 * s), (0.3 * s, 0, 3.2 * s), (-0.7 * s, 0, 4.4 * s), (-2.0 * s, 0, 4.8 * s)],
              [0.34 * s, 0.32 * s, 0.27 * s, 0.2 * s, 0.05 * s], 5, 0.7)
+        new = [f for f in b.faces if f not in was]
+        RIBS.append((XF @ Vector((0, 0, 0)), [v.co.copy() for f in new for v in f.verts],
+                     [tuple(range(q, q + len(f.verts))) for f, q in zip(new, [sum(len(e.verts) for e in new[:i]) for i in range(len(new))])]))
+
+
+RIBS = []
 
 
 def bone_yard(x, y, r, n, seed, big=1.0):
@@ -864,9 +922,9 @@ def seat():
         skull((4.3, -1.3, 0.5), 0.95, -0.5, True, 6, tilt=0.1)
         bone(-0.6, -2.4, 2.2, 0.4, 1.3, 0.2)
         bone(1.6, -2.7, 1.8, -0.5, 1.2, 0.2, m='kosc2')
-        for x, s, r in ((-7.0, 1.25, 0.0), (-8.4, 1.0, 0.2)):       # ribs planted either side, bent in
-            rib(-x + 0.6, 1.2, 0.0 + r, s)
-            rib(x + 0.6, 1.2, math.pi - r, s)
+        for x, s, r in ((7.6, 1.25, 0.0), (9.0, 1.0, 0.2)):         # ribs planted either side, bent in
+            rib(x, 1.2, r, s)
+        rib(-9.0, -0.9, math.pi + 0.5, 0.95)                        # on this side one, its point short of the thumb
 
 
 def pack():
@@ -943,7 +1001,7 @@ def beast():
                 R_ = [0.3, 0.34, 0.32, 0.27, 0.2]
                 tube('kosc' if i % 2 else 'kosc2', Q[:3] if cut_ else Q, R_[:3] if cut_ else R_, 5, 0.7)
         hx, hy, s = 11.2, -0.7, 2.1
-        skull((hx, hy, 0.0), s, 1.5, False, 1, tilt=0.06)
+        skull((hx, hy, 0.0), s, 1.5, False, 1, tilt=0.06, big=True)
         with place((hx, hy, 0.0), rz=1.5, rx=0.06):                  # its horns, out from the brow and forward, clear of the neck
             for sx in (-1, 1):
                 tube('kosc2', [(sx * 0.5 * s, 0.25 * s, 0.75 * s), (sx * 1.15 * s, 0.2 * s, 0.95 * s), (sx * 1.7 * s, -0.25 * s, 1.25 * s), (sx * 1.8 * s, -0.95 * s, 1.75 * s)],
@@ -1168,8 +1226,8 @@ def awning_collapsed(c, rz):
             z = 0.16 + 5.6 * max(0.0, 1 - u * 1.9) * (0.7 + 0.3 * (1 - v))
             return max(z, lump.get((i, j), 0.0)) + (0.12 if (i + j) % 2 and i < 6 else 0.0)
         canvas_sheet(-W / 2 + 0.4, W / 2 + 1.5, -D / 2, D / 2, hf, 8, 5, ('p_rdza', 'p_krem'))
-        crate((5.0, -2.55, 1.05), 1.6, 0.12)
-        crate((0.4, -5.9, 1.05), 2.2, 0.3)
+        crate((5.0, -2.55, 1.0), 1.5, 0.12)
+        open_crate((0.4, -6.1, 0.0), 2.6, 0.3)
         ash_drift((W / 2 + 2.9, 1.6, 0), 2.6, 2.0, 0.8, 1.57, 88, 'popiol3')
         for k in range(3):
             beam('lina', (-W / 2 + 0.6, -D / 2 + 0.3, 5.6), (-W / 2 - 2.6 + k * 0.3, -D / 2 - 2.6 + k * 2.4, -0.1), 0.05)
@@ -1459,6 +1517,26 @@ def build_scene():
     caravan_solids()
 
 
+def spikes():
+    """No rib may come out through another body (one did, through the hand's thumb): each rib's skin against all but the ground."""
+    from mathutils.bvhtree import BVHTree
+    V, F = [], []
+    for g, by in BM.items():
+        for m, b in by.items():
+            if m in ('kosc', 'kosc2', 'kopiec', 'kopiec2', 'udep0', 'udep', 'udep2', 'popiol3', 'popiol'):
+                continue
+            for f in b.faces:
+                F.append(tuple(range(len(V), len(V) + len(f.verts))))
+                V += [v.co.copy() for v in f.verts]
+    world = BVHTree.FromPolygons(V, F)
+    bad = []
+    for at, v, f in RIBS:
+        if BVHTree.FromPolygons(v, f).overlap(world):
+            bad.append(tuple(round(q, 1) for q in at))
+    assert not bad, ('ribs through something', bad)
+    print('RIBS clear', len(RIBS))
+
+
 def unseen():
     """Faces nobody can see: wholly under the ground (in the basin: under its bed), or an underside lying on it."""
     n = 0
@@ -1485,6 +1563,7 @@ def main():
     global G
     bpy.ops.wm.read_factory_settings(use_empty=True)
     build_scene()
+    spikes()
     unseen()
     sc = bpy.context.scene
     model = bpy.data.collections.new('martwa_oaza')

@@ -6,7 +6,7 @@
 return {
 	model = "world_dead_oasis_01",
 	box = { min = { -67.61, -62.33, -4.41 }, max = { 63.83, 70.92, 59.62 } },
-	tris = 30281,
+	tris = 30264,
 	meshMax = 2663,
 	colors = {
 		["oaza_bazalt"] = "#3E3D44",
