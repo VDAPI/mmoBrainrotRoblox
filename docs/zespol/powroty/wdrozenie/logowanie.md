@@ -9,7 +9,7 @@ Gałąź `powroty/logowanie`. Raport audytu: `docs/zespol/powroty/audyt/logowani
   dawniej; skrzynia klasowa na 7/14/21/28. Po polu 28 nowy kalendarz (`account.login.cycle` + 1).
 - **Kosmetyki kamieni milowych (tylko wygląd).** 14: nowy tytuł „Wierny Wędrowiec” (`title_faithful`, `obtain.login`,
   `rarity = "rare"`); 21: ślad z puli `trail_spark`/`trail_mist`; 28: kosmetyk cyklu z puli istniejących wyglądów
-  (`outfit_shadow`, `frame_runic`, `outfit_ranger`, `levelup_runes`, `aura_frost`, `frame_thorns`), rotacja co cykl.
+  (`outfit_lc_shade_night`, `frame_runic`, `outfit_lc_wanderer_indigo`, `levelup_runes`, `aura_frost`, `frame_thorns`), rotacja co cykl.
   Posiadany ustępuje następnemu z puli, którego konto nie ma; wszystkie posiadane: esencja jak zapas skrzyni.
 - **Płomień = jedna seria dni (`Logic/DayStreak`, `account.dayStreak`).** Złoto pola +10% od 3 dni pod rząd, +20% od
   7. Przerwa gasi tylko płomień. Jedynym miejscem, które zapisuje serię, jest `LoginRewardService.TouchStreak`

@@ -382,10 +382,11 @@ T.describe("S97 mount skins and premium mounts", function()
 
 	T.it("equips a mount skin like any cosmetic", function()
 		T.expect((Premium.canEquip("mountskin", "mountskin_dapple", { mountskin_dapple = true }))).toBe(true)
-		T.expect({ Premium.canEquip("mountskin", "outfit_ranger", { outfit_ranger = true }) }).toEqual({
-			false,
-			"error.badRequest",
-		})
+		T.expect({ Premium.canEquip("mountskin", "outfit_lc_wanderer_indigo", { outfit_lc_wanderer_indigo = true }) })
+			.toEqual({
+				false,
+				"error.badRequest",
+			})
 		T.expect((Premium.canEquip("mountskin", nil, {}))).toBe(true)
 	end)
 
@@ -720,19 +721,20 @@ end)
 -- S132 (DESIGN-17 §9a): class outfits in the wardrobe: bought by any account, worn only by their class.
 T.describe("Class outfits (S132)", function()
 	T.it("an outfit needs the active character's class", function()
-		local owned = { outfit_warrior_vanguard = true, outfit_ranger = true }
-		T.expect({ Premium.canEquip("outfit", "outfit_warrior_vanguard", owned, "Warrior") }).toEqual({ true, nil })
-		T.expect({ Premium.canEquip("outfit", "outfit_warrior_vanguard", owned, "Mage") }).toEqual({
+		local owned = { outfit_warrior_bannerlord = true, outfit_lc_wanderer_indigo = true }
+		T.expect({ Premium.canEquip("outfit", "outfit_warrior_bannerlord", owned, "Warrior") }).toEqual({ true, nil })
+		T.expect({ Premium.canEquip("outfit", "outfit_warrior_bannerlord", owned, "Mage") }).toEqual({
 			false,
 			"wardrobe.error.otherClass",
 		})
 		for _, classId in { "Warrior", "Cleric", "Hunter", "Mage" } do
-			T.expect({ classId, Premium.canEquip("outfit", "outfit_ranger", owned, classId) })
+			T.expect({ classId, Premium.canEquip("outfit", "outfit_lc_wanderer_indigo", owned, classId) })
 				.toEqual({ classId, true })
 		end
-		T.expect({ Premium.canEquip("outfit", "outfit_ranger", owned) }).toEqual({ false, "error.wrongPhase" })
+		T.expect({ Premium.canEquip("outfit", "outfit_lc_wanderer_indigo", owned) })
+			.toEqual({ false, "error.wrongPhase" })
 		T.expect({ Premium.canEquip("outfit", nil, {}, "Mage") }).toEqual({ true, nil })
-		T.expect({ Premium.canEquip("outfit", "outfit_mage_ember", {}, "Mage") })
+		T.expect({ Premium.canEquip("outfit", "outfit_mage_warlock", {}, "Mage") })
 			.toEqual({ false, "premium.error.notOwned" })
 		T.expect({ Premium.canEquip("aura", "aura_gold", { aura_gold = true }) }).toEqual({ true, nil })
 	end)
@@ -745,8 +747,8 @@ T.describe("Class outfits (S132)", function()
 			"premium.error.notForSale",
 		})
 		-- buying does not depend on the class played (the account may have characters of every class)
-		T.expect({ Premium.canBuyCosmetic("outfit_mage_ember", {}, 700) }).toEqual({ true, nil })
-		T.expect({ Premium.canBuyCosmetic("outfit_mage_ember", {}, 699) }).toEqual({ false, "premium.error.shards" })
+		T.expect({ Premium.canBuyCosmetic("outfit_mage_warlock", {}, 600) }).toEqual({ true, nil })
+		T.expect({ Premium.canBuyCosmetic("outfit_mage_warlock", {}, 599) }).toEqual({ false, "premium.error.shards" })
 		for _, def in Cosmetics.list do
 			if def.class ~= nil then
 				T.expect({ def.id, pl[def.nameKey] ~= nil, en[def.nameKey] ~= nil }).toEqual({ def.id, true, true })

@@ -9304,3 +9304,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-26 (Lodowa Grota 4): duża płaska ściana `glow_m` w `boatden` jest z lodu, nie z Neonu (w grze świeciła jednolitym cyjanem). Neon tylko na małych i wąskich kształtach.
 - 2026-12-26 (stroje z nagród na ciele B, K03): 14 strojów to kroje strojów płatnych z własną mapą i ozdobą (`Data/RewardOutfits`); id i źródła bez zmian. `BodyB.ready` czeka na ozdobę i mapę, do tego czasu
   strój wygląda jak dotychczasowy zestaw, nigdy jak strój płatny. Barwniki działają od razu, bo mapa ma maskę głównego sukna. Nagroda maga nazywa się teraz „Mag Popielisk” (Ashlands Mage), bo Popielny Arcymag to strój ze sklepu.
+- 2026-12-26 (stare stroje usunięte, K03): 64 stroje starego ciała blokowego (dotąd `retiring`) wyszły z gry; faza testów, więc bez zwrotu. Migracja 15 (`Logic/RetiredOutfits`, lista wypisana, nie „każde nieznane id”) zdejmuje je z konta i z zapisanych wyglądów.
+  Kalendarz logowania, pole 28: Strój Tropiciela i Płaszcz Cienia zastąpione strojami Wędrowiec Zmierzchu i Cień (po 500). Każdy strój na sprzedaż ma teraz ciało B (pilnuje tego test).

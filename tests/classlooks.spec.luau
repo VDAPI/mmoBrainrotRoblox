@@ -312,16 +312,18 @@ T.describe("Class looks: resolve (S132)", function()
 
 	T.it("5b. an own class outfit replaces colours and garments, another class's is ignored", function()
 		local base = CharacterLook.resolve(input("Mage"))
-		local ember = CharacterLook.resolve(input("Mage", { outfitId = "outfit_mage_ember" }))
-		local def = Cosmetics.get("outfit_mage_ember") :: Cosmetics.Def
+		local ember = CharacterLook.resolve(input("Mage", { outfitId = "outfit_mage_warlock" }))
+		local def = Cosmetics.get("outfit_mage_warlock") :: Cosmetics.Def
 		T.expect(ember.body.UpperTorso).toBe((def.outfit :: any).colors.main)
-		T.expect(names(ember).glow_seams).toBe(true)
-		T.expect(names(base).glow_seams).toBeNil()
-		local other = CharacterLook.resolve(input("Mage", { outfitId = "outfit_warrior_crimson" }))
+		for _, garment in (def.outfit :: any).garments do
+			T.expect({ garment.g, names(ember)[garment.g] }).toEqual({ garment.g, true })
+		end
+		T.expect(ember.body.UpperTorso ~= base.body.UpperTorso).toBe(true)
+		local other = CharacterLook.resolve(input("Mage", { outfitId = "outfit_warrior_bannerlord" }))
 		T.expect(other).toEqual(base)
-		local shared = CharacterLook.resolve(input("Mage", { outfitId = "outfit_ranger" }))
-		T.expect(shared.body.UpperTorso).toBe((Cosmetics.get("outfit_ranger") :: any).color)
-		T.expect(names(shared).cape).toBe(true)
+		local shared = CharacterLook.resolve(input("Mage", { outfitId = "outfit_lc_wanderer_indigo" }))
+		T.expect(shared.body.UpperTorso).toBe((Cosmetics.get("outfit_lc_wanderer_indigo") :: any).color)
+		T.expect(names(shared).robe_skirt).toBe(true)
 	end)
 
 	T.it("5c. the lure keeps the outfit cape and adds its parts to the budget", function()
@@ -341,7 +343,8 @@ T.describe("Class looks: resolve (S132)", function()
 		T.expect(dyed.body.UpperTorso).toBe(main)
 		T.expect(dyed.body.LowerTorso).toBe(second)
 		T.expect(plain.body.UpperTorso).toBe(colors.main)
-		local outfit = CharacterLook.resolve(input("Hunter", { outfitId = "outfit_hunter_tracker", dye = "dye_azure" }))
+		local outfit =
+			CharacterLook.resolve(input("Hunter", { outfitId = "outfit_hunter_wolfpelt", dye = "dye_azure" }))
 		T.expect(outfit.body.UpperTorso).toBe((Cosmetics.get("dye_azure") :: any).dye.main)
 		-- without a dye (or with something that is not a dye) nothing changes
 		T.expect(CharacterLook.resolve(input("Warrior", { dye = "aura_gold" }))).toEqual(plain)
@@ -355,7 +358,7 @@ T.describe("Class looks: resolve (S132)", function()
 		T.expect({ bare.face, bare.hair, bare.skin }).toEqual({ nil, nil, nil })
 		-- a worn outfit, its dye and a given spec stay saved for the switch back, nothing of them is drawn
 		local dressed = CharacterLook.resolve(
-			input("Cleric", { robloxAvatar = true, outfitId = "outfit_cleric_dawn", dye = "dye_azure" })
+			input("Cleric", { robloxAvatar = true, outfitId = "outfit_cleric_dawnguard", dye = "dye_azure" })
 		)
 		T.expect(#dressed.garments).toBe(0)
 		T.expect(next(dressed.body)).toBeNil()
@@ -366,8 +369,8 @@ T.describe("Class looks: resolve (S132)", function()
 		local given = CharacterLook.resolve(input("Cleric", { robloxAvatar = true, spec = procedural("Cleric") }))
 		T.expect(#given.garments).toBe(0)
 		-- the same outfit in the class look is drawn
-		local class = CharacterLook.resolve(input("Cleric", { outfitId = "outfit_cleric_dawn" }))
-		T.expect(names(class).holy_symbol).toBe(true)
+		local class = CharacterLook.resolve(input("Cleric", { outfitId = "outfit_cleric_dawnguard" }))
+		T.expect(#class.garments > 0).toBe(true)
 	end)
 
 	T.it("5f. the catalog key: stable with every id 0, changed by a catalog id; the input is never changed", function()
@@ -388,12 +391,12 @@ T.describe("Class looks: resolve (S132)", function()
 		T.expect(withIds.shirt).toBe(777)
 		T.expect(withIds.pieces < class.pieces).toBe(true)
 		local look = { face = "face_young", skin = "skin_2", hair = "hair_braid_dark" }
-		local i = input("Cleric", { look = look, outfitId = "outfit_cleric_dawn", dye = "dye_gold", lure = true })
+		local i = input("Cleric", { look = look, outfitId = "outfit_cleric_dawnguard", dye = "dye_gold", lure = true })
 		local before = deepCopy(i)
-		local beforeData = deepCopy((Cosmetics.get("outfit_cleric_dawn") :: any).outfit)
+		local beforeData = deepCopy((Cosmetics.get("outfit_cleric_dawnguard") :: any).outfit)
 		CharacterLook.resolve(i)
 		T.expect(i).toEqual(before)
-		T.expect((Cosmetics.get("outfit_cleric_dawn") :: any).outfit).toEqual(beforeData)
+		T.expect((Cosmetics.get("outfit_cleric_dawnguard") :: any).outfit).toEqual(beforeData)
 	end)
 end)
 
@@ -496,8 +499,8 @@ end)
 
 T.describe("Class looks: outfits of the classes (S132)", function()
 	-- owner 2026-12-16 (postac R02, R03, R04): three outfits on body B per class make 10 for shards; R05 (2026-12-17):
-	-- one more per class; K02 (2026-12-26): women's, two of the Warrior and one of every other class
-	T.it("8. per class 12 or 13 for shards and 2 earned; quest and boss outfits point at real ones", function()
+	-- one more per class; K02 (2026-12-26): women's, two of the Warrior and one of every other class; the old block-body ones left the game the same day
+	T.it("8. per class 6 or 7 for shards and 2 earned; quest and boss outfits point at real ones", function()
 		for _, classId in Classes.order do
 			local sold, earned = 0, 0
 			for _, def in classOutfits(classId) do
@@ -508,7 +511,7 @@ T.describe("Class looks: outfits of the classes (S132)", function()
 					earned += 1
 				end
 			end
-			T.expect({ classId, sold, earned }).toEqual({ classId, if classId == "Warrior" then 13 else 12, 2 })
+			T.expect({ classId, sold, earned }).toEqual({ classId, if classId == "Hunter" then 6 else 7, 2 })
 			local lower = string.lower(classId)
 			T.expect(CharacterLook.questOutfits(QUEST, classId)).toEqual({ `outfit_{lower}_duskwood` })
 			T.expect(CharacterLook.bossWinOutfits("azgor", classId)).toEqual({ `outfit_{lower}_ashen` })
@@ -553,9 +556,10 @@ T.describe("Class looks: outfits of the classes (S132)", function()
 	end)
 
 	T.it("9. saved looks: the class outfit only on its class, never in equipped", function()
-		local owned = { outfit_warrior_vanguard = true, outfit_ranger = true, aura_gold = true, dye_crimson = true }
+		local owned =
+			{ outfit_warrior_bannerlord = true, outfit_lc_wanderer_indigo = true, aura_gold = true, dye_crimson = true }
 		local set: any = {
-			equipped = { outfit = "outfit_warrior_vanguard", aura = "aura_gold", dye = "dye_crimson" },
+			equipped = { outfit = "outfit_warrior_bannerlord", aura = "aura_gold", dye = "dye_crimson" },
 			class = "Warrior",
 		}
 		local looks, pet, outfit = Premium.applySet(set, "Mage", owned, {})
@@ -563,18 +567,18 @@ T.describe("Class looks: outfits of the classes (S132)", function()
 		T.expect(looks).toEqual({ aura = "aura_gold", dye = "dye_crimson" })
 		T.expect(pet).toBeNil()
 		local _, _, warrior = Premium.applySet(set, "Warrior", owned, {})
-		T.expect(warrior).toBe("outfit_warrior_vanguard")
-		local old: any = { equipped = { outfit = "outfit_ranger" } }
+		T.expect(warrior).toBe("outfit_warrior_bannerlord")
+		local old: any = { equipped = { outfit = "outfit_lc_wanderer_indigo" } }
 		for _, classId in Classes.order do
 			local l, _, o = Premium.applySet(old, classId, owned, {})
-			T.expect({ classId, o, l.outfit }).toEqual({ classId, "outfit_ranger", nil })
+			T.expect({ classId, o, l.outfit }).toEqual({ classId, "outfit_lc_wanderer_indigo", nil })
 		end
 		local _, _, notOwned = Premium.applySet(old, "Mage", {}, {})
 		T.expect(notOwned).toBeNil()
-		local cosmetics = { equipped = { aura = "aura_gold" }, classOutfits = { Mage = "outfit_mage_ember" } }
+		local cosmetics = { equipped = { aura = "aura_gold" }, classOutfits = { Mage = "outfit_mage_warlock" } }
 		local snap = Premium.snapshotOutfit(cosmetics, { equipped = "pet_fox" }, "Mage")
 		T.expect(snap)
-			.toEqual({ equipped = { aura = "aura_gold", outfit = "outfit_mage_ember" }, pet = "pet_fox", class = "Mage" })
+			.toEqual({ equipped = { aura = "aura_gold", outfit = "outfit_mage_warlock" }, pet = "pet_fox", class = "Mage" })
 		T.expect(cosmetics.equipped.outfit).toBeNil()
 		T.expect(Premium.snapshotOutfit(cosmetics, { equipped = nil })).toEqual({ equipped = { aura = "aura_gold" } })
 		bothLanguages("wardrobe.set.class")

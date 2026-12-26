@@ -6,9 +6,6 @@
 export type Entry = { hinge: { number }, side: string, amp: number, folds: { number }, face: number? }
 
 return table.freeze({
-	ldread_cape = { hinge = { 0, 1.243, 0.735 }, side = "back", amp = 1, folds = { -0.447, -1.597 }, face = 0.711 },
-	lmonk_rope0 = { hinge = { -0.28, -0.426, -0.688 }, side = "front", amp = 0.6, folds = {}, face = -0.666 },
-	lmonk_rope1 = { hinge = { -0.4, -0.426, -0.688 }, side = "front", amp = 0.6, folds = {}, face = -0.666 },
 	lnightlord_cape = { hinge = { 0, 1.273, 0.68 }, side = "back", amp = 1, folds = { -0.447, -1.647 }, face = 0.656 },
 	lnightlord_capelining = {
 		hinge = { 0, 1.273, 0.68 },

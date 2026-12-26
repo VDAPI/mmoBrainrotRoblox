@@ -290,7 +290,7 @@ end)
 
 T.describe("Cosmetics 2: dye and level-up (S123)", function()
 	T.it("a dye recolours the worn outfit", function()
-		local royal = Cosmetics.get("outfit_royal")
+		local royal = Cosmetics.get("outfit_lc_nightlord_black")
 		local azure = Cosmetics.get("dye_azure")
 		T.expect({ CosmeticRules.dyed(royal, azure) }).toEqual({ "#1F4E8C", "#D8D2C0" })
 		local half: any = { id = "dye_half", kind = "dye", dye = { main = "#101010" } }

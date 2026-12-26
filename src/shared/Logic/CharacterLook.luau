@@ -37,8 +37,6 @@ CharacterLook.GARMENTS = table.freeze({
 	-- the outfits before S132 (Data/Cosmetics `parts`)
 	hood = g("head", 2, "main", true), -- owner 2026-10-21: a round hood and its tail
 	crown = g("head", 1, "second"),
-	halo = g("head", 1, "second"),
-	horns = g("head", 2, "second"),
 	mask = g("face", 1, "second"),
 	cape = g("back", 1, "second"),
 	pauldrons = g("shoulders", 2, "second"),
@@ -64,7 +62,6 @@ CharacterLook.GARMENTS = table.freeze({
 	fur_collar = g("shoulders", 1, "second"),
 	spectacles = g("face", 2, "metal"),
 	wreath = g("head", 1, "second"),
-	frost_crystals = g("shoulders", 2, "trim"),
 	glow_seams = g("chest", 2, "trim"),
 	ember_arrows = g("back", 1, "trim"),
 	amulet = g("chest", 1, "trim"),

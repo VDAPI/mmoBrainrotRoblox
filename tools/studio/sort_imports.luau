@@ -49,7 +49,7 @@
 --                     tools/layered; an Accessory whose MeshPart "Handle" keeps the WrapLayer and the attachment, made
 --                     here from the imported model)
 -- Import 3D names the root of every .glb "Scene" (and wraps each piece in a "<piece>_Node" Model): such a model is
--- named after its marker part (`ClericOracle__ref` -> kit_cleric_oracle, `NpcGuard__ref` -> npc_guard,
+-- named after its marker part (`ClericWarden__ref` -> kit_cleric_warden, `NpcGuard__ref` -> npc_guard,
 -- `pet_cat__ref` -> pet_cat) or, for an effect, after its only MeshPart (fx_*). A model of the same name already in
 -- the folder is replaced; scripts inside are removed. 2026-12-24: also takes a model inserted as an asset
 -- (InsertService, the Asset Manager) instead of Import 3D: its PackageLinks go first, at any depth, so nothing in Assets
@@ -346,7 +346,7 @@ local function route(name: string): string?
 	return nil
 end
 
--- "ClericOracle" -> "cleric_oracle"
+-- "ClericWarden" -> "cleric_warden"
 local function snake(camel: string): string
 	return string.lower((string.gsub(camel, "(%l)(%u)", "%1_%2")))
 end

@@ -87,30 +87,6 @@
   ],
   "role": "gold"
  },
- "fold_cleric_oracle-co_panel_f_0": {
-  "attach": "LowerTorso",
-  "role": "cloth"
- },
- "fold_cleric_oracle-co_panel_f_1": {
-  "attach": "LowerTorso",
-  "fold": [
-   -1.95,
-   -1.0963
-  ],
-  "role": "cloth"
- },
- "fold_cleric_oracle-co_panel_f_det_0": {
-  "attach": "LowerTorso",
-  "role": "gold"
- },
- "fold_cleric_oracle-co_panel_f_det_1": {
-  "attach": "LowerTorso",
-  "fold": [
-   -1.95,
-   -1.0963
-  ],
-  "role": "gold"
- },
  "fold_cleric_templar-ct_cape_0": {
   "attach": "UpperTorso",
   "role": "cloth"
@@ -234,34 +210,6 @@
    -0.9258
   ],
   "role": "gold"
- },
- "fold_hunter_ranger-hr_cloak_0": {
-  "attach": "UpperTorso",
-  "role": "cloth3"
- },
- "fold_hunter_ranger-hr_cloak_1": {
-  "attach": "UpperTorso",
-  "fold": [
-   -0.45,
-   0.8045
-  ],
-  "role": "cloth3"
- },
- "fold_hunter_ranger-hr_cloak_2": {
-  "attach": "UpperTorso",
-  "fold": [
-   -1.65,
-   0.966
-  ],
-  "role": "cloth3"
- },
- "fold_hunter_ranger-hr_cloak_det_2": {
-  "attach": "UpperTorso",
-  "fold": [
-   -1.65,
-   0.966
-  ],
-  "role": "cloth"
  },
  "fold_hunter_scout-hx_halfcape_0": {
   "attach": "UpperTorso",
@@ -1178,58 +1126,6 @@
    -0.992
   ],
   "role": "gold"
- },
- "fur_berserk-back": {
-  "attach": "UpperTorso",
-  "role": "fur"
- },
- "fur_berserk-back2": {
-  "attach": "UpperTorso",
-  "role": "fur"
- },
- "fur_berserk-back2_dark": {
-  "attach": "UpperTorso",
-  "role": "furdark"
- },
- "fur_berserk-back2_light": {
-  "attach": "UpperTorso",
-  "role": "furlight"
- },
- "fur_berserk-back_dark": {
-  "attach": "UpperTorso",
-  "role": "furdark"
- },
- "fur_berserk-back_light": {
-  "attach": "UpperTorso",
-  "role": "furlight"
- },
- "fur_berserk-front": {
-  "attach": "UpperTorso",
-  "role": "fur"
- },
- "fur_berserk-front_dark": {
-  "attach": "UpperTorso",
-  "role": "furdark"
- },
- "fur_berserk-front_light": {
-  "attach": "UpperTorso",
-  "role": "furlight"
- },
- "fur_berserk-pelt_dark": {
-  "attach": "UpperTorso",
-  "role": "furdark"
- },
- "fur_berserk-ruff": {
-  "attach": "UpperTorso",
-  "role": "fur"
- },
- "fur_berserk-thong": {
-  "attach": "UpperTorso",
-  "role": "darkleather"
- },
- "fur_berserk-toggle": {
-  "attach": "UpperTorso",
-  "role": "dark"
  },
  "fur_mail-back": {
   "attach": "UpperTorso",

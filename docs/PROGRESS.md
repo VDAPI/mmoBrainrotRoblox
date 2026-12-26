@@ -120,6 +120,8 @@
   `Vfx/TrailFx`), migotanie na zboczu, szwy pasów, kwiaty i zjawy głową do góry, bloom.
 - **Dopasowanie efektów broni (postac, 2026-12-25):** nieobejrzane w Studio na modelach z kuźni: rant tarczy, cząstki na rancie i kuli, wstęgi 7 zwykłych
   efektów z jasną linią, bloom. Wstęga efektów z bryłami na sztylecie dalej przechodzi przy hełmie. Sztyletu i krótkiego miecza nie ma jeszcze wśród broni.
+- **14 strojów z nagród na ciele B (K03, 2026-12-26):** w kodzie; paczka `garderoba/do_importu/K03-stroje-nagrody` czeka na wgranie, do tego czasu stary wygląd z zestawów.
+  Kafelki pokazują stare obrazy (trzeba nowego arkusza `<id>_b`). Fryzury przy ozdobach dobrane z pomiaru, nieobejrzane w Studio.
 - **Stroje męskie i kobiece (postac, 2026-12-25):** kod w grze, wyłączony (`Config.SexSwitch` = false), do czasu kobiecych strojów i ich modeli.
 - **Podpisy 6 efektów broni (postac, 2026-12-24):** w kodzie; do importu 6 plików `wfx_*.glb` (`garderoba/do_importu/efekty-broni`),
   do wgrania `mist.png` (puste ID w `Data/VfxTextures`, zapas `dust`) i ikony w `ui_shop_11.png` (`R16-obrazy`). Do tego czasu stary wygląd.

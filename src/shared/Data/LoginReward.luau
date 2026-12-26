@@ -58,7 +58,14 @@ local MILESTONES: { [number]: Milestone } = {
 	[14] = { cosmetic = "title_faithful", tag = "title" },
 	[21] = { pool = { "trail_spark", "trail_mist" }, tag = "trail" },
 	[28] = {
-		pool = { "outfit_shadow", "frame_runic", "outfit_ranger", "levelup_runes", "aura_frost", "frame_thorns" },
+		pool = {
+			"outfit_lc_shade_night",
+			"frame_runic",
+			"outfit_lc_wanderer_indigo",
+			"levelup_runes",
+			"aura_frost",
+			"frame_thorns",
+		},
 		tag = "cosmetic",
 	},
 }
