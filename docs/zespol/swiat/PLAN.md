@@ -439,9 +439,9 @@ w `Data/WorldModels`): do gry wchodzą dopiero po ocenie. Tabela modeli, wypisyw
 <!-- prepared: leze-bazyliszka -->
 - **Leże Bazyliszka** (`world_basilisk_lair_01`, Spalone Pustkowia, Szlak Popiołu): (118, -246), obrót 203, poziom 1.4 na
   miejscu starej jamy (jama i zimna szczelina zasypane tylko w otwartym świecie). Zastępuje build `basiliskDen` i trzy
-  skamieniałe woły wokół niego. Miejsce `basiliskDen` i krąg (78) przesunięte, kotwica `ash_basilisk_den` stoi przed paszczą
-  (114.9, -253.4), lustro patrzy w paszczę (`basiliskJaw`). Droga od starej drogi królewskiej (166.8, -131) do wejścia.
-  Lewym ramieniem wchodzi się rampą na punkt widokowy (18), prawe tarasy to skoki po 3.4.
+  skamieniałe woły wokół niego. Miejsce `basiliskDen` i krąg (80) przesunięte, kotwica `ash_basilisk_den` stoi przed paszczą
+  (97.2, -275.2), lustro patrzy w paszczę (`basiliskJaw`). Droga od starej drogi królewskiej (166.8, -131) do wejścia.
+  Model v02 (2026-12-26): podwórze stada za bramą, scena Elity na dwóch stopniach, schody wzdłuż lewego muru, tarasy po prawej.
 <!-- (end leze-bazyliszka) -->
 
 <!-- prepared: rowniny-salamander -->
@@ -502,7 +502,7 @@ Skala w `Data/WorldModels`, koła w studach (największe / drugie); opis metody:
 | Miejsce | Skala | Przed | Po | Elita |
 |---|---|---|---|---|
 | Spalone Ruiny | 1,7 | 14 / 14 | 25,5 / 19,4 | Elita (ognisty chochlik) na targu |
-| Leże Bazyliszka | 1,4 | 18 / 16 | 26,1 / 21,4 | Elita przed paszczą |
+| Leże Bazyliszka | 1,4 | 18 / 16 | 26,1 / 21,4; model v02 (2026-12-26): stado 31,3, Elita 25,6 | Elita na scenie przed paszczą |
 | Równiny Salamander | 1,2 | 20 / 14 | 24,3 / 19,0 | Elita na zachód od placu |
 | Gniazda Skorpionów | 1,25 | 21 / 16 | 26,1 / 19,2 | Elita przy wschodnich norach |
 | Turnie Wywern | 1,33 | 19 / 16 | 24,2 / 19,0 | Elita II `ashen_bonenest` przeniesiona |

@@ -1,3 +1,25 @@
+# Wpisy do plików wspólnych: swiat.leze-bazyliszka v02
+
+Przebudowa z 2026-12-26. Nazwa, miejsce (118, −246), obrót 203 i skala 1,4 bez zmian. Wpisy w kodzie są już zrobione na
+gałęzi `swiat/bazyliszek-v2`. Niżej, pod kreską, zostaje opis v01 (historia: układ, koła i kolizje są tam nieaktualne).
+
+- Plik `v02.glb`, **30 136 trójkątów**, 46 siatek w grze (największa 3 660), 545 części kolizji. Świat: 173 × 201, wys. 83.
+- **Jedna siatka sześciokątów** (`HEX` 2,3) na podłogę, stopnie, tarasy i mury. Poziomy sceny: 0,3 / 0,7 / 1,1 / 1,49.
+- **Podwórze stada** (0, −37), r 21 w sztuce, za bramą. **Scena Elity** (0, 7,5), r 17,4, na dwóch stopniach, z obrzeżem z kikutów.
+- Wolne koła w świecie, tą samą miarą: stado 22,0 → **31,3** (1,42×), Elita 24,5 → **25,6**; wejście 41 → 36 szer.
+- Głowa węża: rzędy łusek, brwi, rogi, rozwidlony język; ciało na lewym murze, ogon wokół wieży bramy (−27, −60).
+- Posągi: tarczownik, miecznik i włócznik, jeden rozbity, wywerna z podniesionym skrzydłem. Suchy kamień, bez krwi.
+- Wylinka z maską głowy przewieszona przez kolumny prawego muru. Gniazdo z 5 jajami przy scenie.
+- Kolizje: lista `SOLIDS` w `build.py`, zestaw czyta ją przez `art_scene_solids`. Podłogę też niesie model.
+- Dwa pudełka `fill` usunięte (audyt bez `TRAP`). Zostały 4 pojedyncze stopnie `STEP` na skok: końce języka i prawa brama.
+- Teren: płaskie koło r 103, `avoid` 110, `clear` 80. Kotwica `ash_basilisk_den` (97,2, −275,2) między językiem a kłami,
+  `basiliskJaw` (92,8, −305,3).
+- Słabe strony: wylinka ma kolizję z pudełek, więc na jej załamaniach postać miejscami wchodzi w nią do 4,5 studa (333 studów²
+  zagłębień w całym modelu); kratki przy gnieździe i pod ramieniem wywerny stoją trochę ponad rysunkiem. W Studio nieoglądane.
+- Rendery `v02_1…5` w skali świata: wejście, podwórze, scena, z góry, wywerna. Czerwona postać (5 st.) nie jest w GLB.
+
+---
+
 # Wpisy do plików wspólnych: swiat.leze-bazyliszka v01
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. Dom bazyliszków na Szlaku Popiołu

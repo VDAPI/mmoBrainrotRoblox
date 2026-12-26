@@ -1114,7 +1114,7 @@ def nest():
         a = 2 * math.pi * i / 12 + 0.1
         low = abs((math.degrees(a) - 205 + 180) % 360 - 180) < 36
         c, s = math.cos(a), math.sin(a)
-        for r, h, k in ((7.2, 0.95, 1.9), (5.9, 1.2, 2.3 if low else 3.2)):
+        for r, h, k in ((7.2, 0.9, 1.6), (5.9, 1.1, 1.9 if low else 2.95)):
             SOLIDS.append(('box', (x0 + r * c - h, x0 + r * c + h), (y0 + r * s - 1.95, y0 + r * s + 1.95), (-0.5, z0 + k), math.degrees(a)))
     scyl(x0, y0, 5.2, -0.5, z0 + 0.6)
     G = 'jaja'
