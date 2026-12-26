@@ -45,6 +45,9 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
   heads (`head`; no cap in the middle, a cap's fan smears one row of the texture), ribbons with two sides (`strip`, `bow`).
   Also `disc_uv` + `lay_umbel` / `lay_poppy` / `lay_cornflower` (a flower's picture is a square seen from above, `p.disc` = x, y of every
   point: no rows, three times the pixels of a wound strip), `lay_wicker` (stakes and withies), `lay_linen`, `lay_twine`, `lay_stalks`.
+- `kon_gladiator.py`: the arena champion's set on that base and the merchant's cloth. Taken: round shield on crossed javelins over the tail dock,
+  strips with brass tips on the haunches. Anything upright behind the cantle goes through every cape in the gallop; over the dock,
+  tilted 44 degrees and bound to the tail, it stays clear and in sight.
 - `kon_pogromca.py`: the dragonslayer set on that base; the pattern of a signature. A new species needs its own shells (axes
   and angle ranges in `HorseSet.__init__`).
 
