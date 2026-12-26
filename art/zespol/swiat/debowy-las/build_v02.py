@@ -610,7 +610,7 @@ def boar_stone():
     z0 = 0.55
     with place((bx, by, z0), rz=rz):
         with scaled(sc):
-            T = sculpt(f, (-6, -16.6, -1.2), (6, 13, 15.4), 0.36, 1120, paint)
+            T = sculpt(f, (-6, -16.6, -1.2), (6, 13, 15.4), 0.36, 1040, paint)
 
             def on(x, y, z, dx, dy=0.0, dz=0.0):
                 h = T.ray_cast(Vector((x, y, z)), Vector((dx, dy, dz)).normalized())
@@ -711,7 +711,7 @@ def ground():
         elif e < 1.2 and c.z < 6:
             m = 'bloto' if k > -0.2 else 'ziemia'
         elif water < 2.6 and c.z < 8:
-            m = 'ziemia'
+            m = 'skala2' if y > 25.5 else 'ziemia'
         elif ways_d(x, y, ('earth',)) < -0.6 and c.z > 8.5:
             m = 'sciezka2'
         elif slope > 0.42:
@@ -737,7 +737,7 @@ def ground():
         a0, a1 = math.tau * i / n, math.tau * (i + 1) / n
         P = [(edge_r(a) * math.cos(a), CY + edge_r(a) * math.sin(a)) for a in (a0, a1)]
         z = [ground_z(*p) for p in P]
-        face('ziemia', [(*P[0], z[0]), (*P[1], z[1]), (*P[1], -5), (*P[0], -5)], (math.cos(a0), math.sin(a0), 0))
+        face('skala2' if max(z) > 2.0 else 'ziemia', [(*P[0], z[0]), (*P[1], z[1]), (*P[1], -5), (*P[0], -5)], (math.cos(a0), math.sin(a0), 0))
 
 
 # ---------------------------------------------------------------- the knolls' cliffs
@@ -838,7 +838,9 @@ def cliffs():
                 if ti == 0 and h > 18 and rr.random() < 0.3 and wd > 6:
                     zt += rr.uniform(1.5, 3.2)                 # a few crests over the top
                 zb = min(ground_z(x + math.cos(a + d) * e, y + math.sin(a + d) * e) for d, e in ((0, 0), (0, 3.5), (1.1, 5), (-1.1, 5))) - 0.8
-                if zt - zb < 1.8 or edge_k(x, y) > 0.985 or rr.random() < 0.1 * ti * (2.2 if G == 'klify_t' else 1):
+                if edge_k(x, y) > 0.9:
+                    zb = min(zb, -2.0)                          # the outer ones stand on the meadow
+                if zt - zb < 1.8 or edge_k(x, y) > (1.03 if ki in (3, 5) and ti == 0 else 0.985) or rr.random() < 0.1 * ti * (2.2 if G == 'klify_t' else 1):
                     continue
                 if path_d(x, y, BROOK)[0] < 5.4 or way_free(x, y, 4) or wallow_e(x, y) < 1.3 or math.hypot(x - BOAR[0], y - BOAR[1]) < 12 or abs(x - OAK[0]) < 11.5 and y < 44:
                     continue
@@ -853,9 +855,9 @@ def cliffs():
     hull('skala2', [(x, y, z) for x in (38, 48) for y in (29.6, 34) for z in (-1, 9)] + [(x, y, 17.75) for x in (38.4, 47.6) for y in (30.3, 34)] + [(43, 29.2, 13), (41, 29.0, 5)])
     for g in ('klify_l', 'klify_p', 'klify_t'):
         G = g
-        cracks(18 if g != 'klify_t' else 10, len(g) + ord(g[-1]))
+        cracks(14 if g != 'klify_t' else 10, len(g) + ord(g[-1]))
     G = 'glazy'
-    for i, (x, y, r) in enumerate(((-19, 3, 2.3), (-21.5, 6.5, 1.5), (20, 34, 2.8), (23, 37, 1.8), (50.6, 19.5, 2.2), (24.5, 21.5, 1.6), (-30, 25, 2.6), (-15, 41, 1.9),
+    for i, (x, y, r) in enumerate(((-19, 3, 2.3), (-21.5, 6.5, 1.5), (20, 34, 2.8), (23, 37, 1.8), (24.5, 21.5, 1.6), (-30, 25, 2.6), (-15, 41, 1.9),
                                    (-24, -61, 1.6), (-28, -57, 2.4), (-31.5, -55, 1.4), (-59, -16, 1.8), (62, -20, 1.6), (49, 5.5, 2.1), (-36, -31, 2.0), (39.5, -31, 2.4), (43, -28.5, 1.4), (-40, -23, 2.2), (-42.5, -1.5, 1.7))):
         z = ground_z(x, y)
         q = random.Random(460 + i)
@@ -961,7 +963,7 @@ def scores(x, y, r, z, a0, seed, n=3, L=2.6):
     def on(a, h):
         o = Vector((math.cos(a), math.sin(a), 0))
         q = T.ray_cast(Vector((x, y, h)) + o * (r * 2 + 3), -o)
-        return q[0] + o * 0.07 if q[0] else Vector((x, y, h)) + o * r
+        return q[0] + o * 0.1 if q[0] else Vector((x, y, h)) + o * r
     for k in range(n):
         ak = a0 + (k - (n - 1) / 2) * 0.75 + rr.uniform(-0.1, 0.1)
         zz, l_ = z + rr.uniform(-0.5, 0.5), L * rr.uniform(0.8, 1.1)
@@ -1165,7 +1167,7 @@ def grandfather():
         shelf(ox, oy, gf_r(a, z, 0) - 0.4, a, z, s, 330 + int(z))
     # moss climbing the shady foot
     G = 'dziadek'
-    for k, (a, z, w, h) in enumerate(((-2.3, 1.5, 3.2, 4.5), (-0.55, 1.2, 3.0, 3.6), (0.3, 2.0, 3.4, 5.2), (2.9, 2.2, 3.5, 5.5), (1.0, 1.5, 3.0, 4.5), (-2.75, 1.0, 2.6, 3.0))):
+    for k, (a, z, w, h) in enumerate(()):
         pts = []
         for da, dz in ((-1, 0), (1, 0), (-0.75, 0.6), (0.8, 0.5), (0.1, 1.0)):
             for d in (-0.6, 0.45):
@@ -1378,11 +1380,11 @@ def water():
         for i in range(len(Q) - 1):
             face(m, (L[i], R[i], R[i + 1], L[i + 1]), out)
     # the fall: over the lip, down in one bowed sheet, into the pool
-    fall = [(43.0, 34.5, 18.6), (43.0, 31.0, 18.3), (43.0, 28.9, 17.9), (42.95, 27.7, 16.2), (42.9, 26.9, 11.5), (42.85, 26.5, 6.0), (42.8, 26.3, -0.4)]
+    fall = [(42.0, 34.5, 18.6), (42.0, 31.0, 18.3), (42.0, 28.9, 17.9), (41.95, 27.7, 16.2), (41.9, 26.9, 11.5), (41.85, 26.5, 6.0), (41.8, 26.3, -0.4)]
     ribbon(fall, [2.0, 2.1, 2.2, 2.1, 1.9, 2.1, 2.5], 'woda', (0, -1, 1))
     q = random.Random(4)
     for k in range(6):
-        x = 41.4 + k * 0.62
+        x = 40.4 + k * 0.62
         a, b_ = 17.0 - 2.4 * (k % 3), (1.2, 5.5, 0.4)[k % 3]
         z = [a, a * 0.62 + b_ * 0.38, b_]
 
@@ -1396,11 +1398,11 @@ def water():
     face('woda', pool, (0, 0, 1))
     for k in range(7):                      # where it strikes: a low heap of foam, rings running out
         a = math.pi * (1 + k / 6)
-        rock('piana', (42.8 + 2.5 * math.cos(a), 26.0 + 1.1 * math.sin(a), 0.32), (0.8, 0.6, 0.34), 75 + k, 8)
+        rock('piana', (41.8 + 2.5 * math.cos(a), 26.0 + 1.1 * math.sin(a), 0.32), (0.8, 0.6, 0.34), 75 + k, 8)
     for r_, d in ((3.6, 0.10), (4.9, 0.08)):
         for k in range(5):
             a0 = math.pi * (1.12 + 0.155 * k)
-            pp = [(42.8 + r_ * math.cos(a) * 1.1, 25.8 + r_ * math.sin(a) * 0.8, 0.36) for a in (a0, a0 + 0.17, a0 + 0.34)]
+            pp = [(41.8 + r_ * math.cos(a) * 1.1, 25.8 + r_ * math.sin(a) * 0.8, 0.36) for a in (a0, a0 + 0.17, a0 + 0.34)]
             ribbon(pp, [0.03, d * 1.6, 0.03], 'piana', (0, 0, 1))
     G = 'glazy'
     for k, (x, y, q_) in enumerate(((49.2, 24.4, 1.7), (49.4, 16.2, 1.2), (36.0, 25.0, 1.8), (41.2, 13.6, 1.0), (49.0, 9.6, 1.1), (41.8, 8.6, 0.9), (46.6, 3.4, 1.2))):
@@ -1683,13 +1685,13 @@ def small():
     global G
     rr = random.Random(9)
     G = 'zoledzie'
-    for i, (x, y, n, s) in enumerate(((-24.5, -7.0, 7, 0.52), (17.0, 3.0, 6, 0.5), (-17.8, -4.6, 5, 0.46), (13.5, -36.5, 4, 0.45))):
+    for i, (x, y, n, s) in enumerate(((-24.5, -7.0, 7, 0.52), (17.0, 3.0, 6, 0.5), (-17.8, -4.6, 5, 0.46))):
         acorn_heap(x, y, n, s, 20 + i)
     G = 'pnie'
     for i, (x, y, h, r, a) in enumerate(((19.5, -36.5, 10.5, 1.5, 2.4), (-19, -38, 8.5, 1.45, 0.7), (-22, -1.5, 6.5, 1.3, -0.9))):
         snag(x, y, h, r, a, 70 + i)
     G = 'krzaki'
-    for i, (x, y, a, s) in enumerate(((-26.0, -33.5, 0.6, 2.0), (30, -35.5, 2.9, 1.8), (46, -27, 0.4, 1.9), (-24, -53, 1.6, 1.7), (-13.5, -51.5, 1.4, 1.6), (17, 20, 1.2, 1.7), (31.5, -61, 0.4, 1.6))):
+    for i, (x, y, a, s) in enumerate(((-26.0, -33.5, 0.6, 2.0), (30, -35.5, 2.9, 1.8), (46, -27, 0.4, 1.9), (-24, -53, 1.6, 1.7), (-13.5, -51.5, 1.4, 1.6), (17, 20, 1.2, 1.7))):
         trampled(x, y, a, s, 50 + i)
 
     def fit(x, y):
@@ -1718,7 +1720,7 @@ def small():
             n += 1
     G = 'dzwonki'
     for i, (x, y, rx, ry, a, n) in enumerate(((-14, -58, 7, 3.2, 0.5, 46), (-24, -44.5, 5.5, 2.6, 0.2, 26), (13, -42.5, 4, 2.4, 1.1, 20), (30.5, -40, 5, 2.4, 0.4, 24), (-41, -25, 4, 3, 1.2, 16), (-20.5, 9.5, 5.5, 2.6, 1.0, 30),
-                                              (17.5, 27.5, 5, 2.4, 0.6, 22), (-49, -42, 4.5, 3, 0.8, 16), (47, 36, 4, 3, 0.5, 14), (-51, 6, 4, 3, 0.5, 14), (-30, 21, 5, 2.4, 0.9, 20), (38, -58, 4.5, 2.6, 0.3, 18))):
+                                              (17.5, 27.5, 5, 2.4, 0.6, 22), (-49, -42, 4.5, 3, 0.8, 16), (47, 36, 4, 3, 0.5, 14), (-51, 6, 4, 3, 0.5, 14), (-30, 21, 5, 2.4, 0.9, 20), (38, -56, 4.0, 2.2, 0.3, 14))):
         bluebells(x, y, rx, ry, a, n, 1900 + i)
 
 

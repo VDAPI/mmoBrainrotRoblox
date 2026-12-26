@@ -4879,7 +4879,7 @@ def dab_cap(x, y, _g=[]):
     if 37.0 < x < 50.0 and 18.0 < y < 34.0 or -15.0 < x < 13.0 and 33.0 < y < 45.0:
         return round(max(-2.2, min(_g[0](x + r * math.cos(k * math.pi / 4), y + r * math.sin(k * math.pi / 4))
                                    for r in (0.0, 1.4, 2.8) for k in range(8))), 2)
-    return round(_g[0](x, y) - 0.7, 2) if 43.0 < x < 51.0 and -8.0 < y < 3.0 else None
+    return round(_g[0](x, y) - 0.9, 2) if 41.0 < x < 53.0 and -8.0 < y < 7.0 else None
 
 
 def dab_collision(objs, spec):
@@ -4935,7 +4935,7 @@ PREPARED['world_old_oakwood_01'] = {
     'relief': {'names': ['dab_grunt_p', 'dab_grunt_t'], 'least': -3.4, 'cap': dab_cap},
     'transparent': {'dab_woda': 0.25, 'dab_woda_b': 0.1, 'dab_piana': 0.2},
     'shadowless': ['dab_woda', 'dab_woda_b', 'dab_piana', 'dab_ogien', 'dab_slad', 'dab_slad_m', 'dab_slad_b', 'dab_szpara'],
-    'lights': [light((20.4, -61.4, 4.9), 18, 1.2, '#FF9E4D')],
+    'lights': [light((20.4, -61.4, 4.5), 18, 1.2, '#FF9E4D')],
     'collide_fn': dab_collision,
 }
 # (end debowy-las)
