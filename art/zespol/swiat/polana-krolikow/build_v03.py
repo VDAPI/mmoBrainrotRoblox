@@ -1101,9 +1101,8 @@ def mouth(x, y, r, a, seed, earth=False, deep=0.42):
 
 DOORS = [  # bank, degrees along the path, height on it, radius; the small ones are lookouts and side doors without a ring
     (0, 299, 0.32, 2.6), (0, 243, 0.42, 1.8), (0, 202, 0.4, 2.2), (0, 158, 0.42, 1.7),
-    (1, 36, 0.44, 2.7), (1, 118, 0.42, 2.4), (1, 212, 0.45, 2.2), (1, 276, 0.40, 2.8),
-    (2, 405, 0.42, 2.2), (2, 480, 0.45, 1.9),
-    (1, 250, 0.50, 1.0)]
+    (1, 36, 0.44, 2.7), (1, 118, 0.42, 2.4), (1, 212, 0.45, 2.2), (1, 264, 0.40, 2.6),
+    (2, 405, 0.42, 2.2), (2, 480, 0.45, 1.9)]
 
 
 def doors():
@@ -1174,7 +1173,7 @@ def roots():
         u = Vector((-n.y, n.x, 0)).normalized()
         v = n.cross(u)
         v = -v if v.z < 0 else v
-        for sg in (-1, 1) if (kind, phi) in ((1, 276), (0, 299), (1, 36)) else (1,):   # two roots, crossing over the door
+        for sg in (-1, 1) if (kind, phi) in ((1, 264), (0, 299), (1, 36)) else (1,):   # two roots, crossing over the door
             P = []
             for a, k in ((-0.50, 1.62), (0.05, 1.50), (0.65, 1.52), (1.30, 1.62), (1.85, 1.95)):
                 P.append(on_hill(p + (u * sg * math.cos(a) + v * math.sin(a)) * r * k * 0.98, n, 0.10 * r + (0.25 if sg > 0 and a > 1 else 0) - (0.55 if a < -0.4 or a > 1.8 else 0)))
@@ -1263,9 +1262,9 @@ def front(M):
             blade(('trawa2', 'trawa3')[k], q + d * (1.1 + e) + t * w * rr.uniform(-0.6, 0.6) + Vector((0, 0, -0.5)), Vector((0, 0, -1)) + d * 0.15, rr.uniform(1.0, 2.4), 0.24, t)
         ph += w * rr.uniform(2.1, 2.9)
     G = 'korzenie'                          # the root running in
-    P = [ledge(343, 1) - o * 1.2 + Vector((0, 0, -0.5)), at(8.0, 18.2, 0.45), at(6.6, 15.6, 0.55), at(5.4, 13.6, 0.7)]
+    P = [ledge(343, 1) - o * 2.8 + Vector((0, 0, -2.4)), at(8.2, 18.4, 0.15), at(6.6, 15.6, 0.55), at(5.4, 13.6, 0.7)]
     P += [m + s * 4.5 + o * 0.35 + Vector((0, 0, 11.4)), m + s * 4.75 - o * 2.2 + Vector((0, 0, 8.2)), m + s * 5.3 - o * 4.2 + Vector((0, 0, 4.4)), m + s * 5.6 - o * 5.4 + Vector((0, 0, -0.4))]
-    tube(P, [1.0, 1.15, 1.1, 1.0, 0.9, 0.72, 0.55, 0.42], 4, 2990, M, 0.08)
+    tube(P, [0.7, 1.05, 1.1, 1.0, 0.9, 0.72, 0.55, 0.42], 4, 2990, M, 0.08)
     tube([P[2], at(3.2, 15.4, 0.35), at(0.6, 15.7, 0.25), at(-1.8, 15.2, -0.15)], [0.6, 0.46, 0.32, 0.12], 3, 2991, M, 0.06)
 
 

@@ -1,6 +1,6 @@
 # swiat.polana-krolikow v03 (2026-12-26, po krytyce 83)
 
-`build_v03.py` → `v03.glb`, **31 685 trójkątów**, 36 obiektów, 62 siatki w grze. Obrazy: `widoki_v03.py` → `v03_1_wejscie.png` … `v03_4_z_gory.png`.
+`build_v03.py` → `v03.glb`, **31 897 trójkątów**, 37 obiektów, 63 siatki w grze. Obrazy: `widoki_v03.py` → `v03_1_wejscie.png` … `v03_4_z_gory.png`.
 - Nory są wkopane w kopiec: w skarpie jest wycięty otwór (`cut`), płaskie dno, nierówna ziemna warga, brew z darni i zwisająca
   trawa; najmniejsze nie mają pierścienia. Zamiast 28 nor na kopcu jest 16, na małych kopcach 5 (`mouth`: darniowy daszek wchodzący w stok).
 - Ziemia przed norami leży na stoku (raycast), nic nie wystaje w powietrze; kopczyk pod marchwią Króla też idzie po stoku.
@@ -8,6 +8,14 @@
 - Nad wielką norą: okap z darni, dwie rany w ziemi, gruby korzeń wchodzący do środka.
 - Król Królików: nogi z korzeni wchodzą w ziemię z rozłożonymi palcami, nad norą korona z plecionki: siedem zębów ze stokrotkami, małe marchwie.
 - Koła (świat) bez zmian: 31,8 / 20,0, plac 29,1, Elita 19,6, wejście 33, plac do Elity 18.
+
+Poprawki v03 po czwartej krytyce (80), koła i drogi bez zmian (Elita 19,6, plac 29,1, wejście 33, plac do Elity 18):
+- Kopiec: skarpy to luźna siatka z wybrzuszeniami i okapami (`SWELLS`), prawdziwymi wgłębieniami gołej ziemi (`HOLLOWS`),
+  nierównym brzegiem darni (`LIPS`), krzakami (`bushes`) i warstwową skałą (`CRAGS`); korzenie wychodzą z ziemi, rozwidlają się i wracają (`ROOTS`).
+- Wodospad: nora w skarpie (`SPOUT`), trzy różne tafle i boczna strużka (`sheet`), nieregularna piana; potok kończy okrągły staw z trzciną (`POOL`).
+- Wielka nora: pod podłogą jest ziemia modelu, więc teren gry już jej nie przebija; druga latarnia oświetla marchew.
+- Dwór: drzwi Króla ok. 7 × 8 studów, siedzisko z krzywych korzeni, złamany łuk z prawej, niskie rzeczy na skraju koła (`low`).
+- Kolizje biorą skarpy z `build_v03.py` (`bank`, `lip_of`); kopczyk w przerwie płotu przy (60, −45) jest pełny.
 
 Poprawki v03 po trzeciej krytyce (84), koła i drogi bez zmian (Elita 19,6, plac 29,1, wejście 33, plac do Elity 18):
 - Wielka marchew (`giant`): zwężona ku ziemi, ciemne rowki, u Króla lekko pochylona, pęknięte ramię, kopczyk ziemi i pięć korzeni u nasady.
