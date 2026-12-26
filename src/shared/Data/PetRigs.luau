@@ -48,6 +48,9 @@ export type Rig = {
 	map: QuadRigs.Rig?, -- quad: the bone roles
 	sit: { [string]: number }?, -- quad: QuadPose controls of the sit (added with the sit's weight)
 	sitAfter: number?, -- quad: seconds standing before it sits
+	-- quad with hanging ears (postac.pet_ogar 2026-12-26): how far they fly back and out in a run and how much they beat
+	-- with its bounds (radians); a trot lifts them a part of it
+	earFly: { back: number, out: number, beat: number }?,
 	lids: Lids,
 	blink: number, -- radians the lids turn to close
 	ground: { Grounded }?, -- chains kept out of the ground (a walker's tail, a frog's legs)
@@ -57,8 +60,8 @@ export type Rig = {
 	glowRange: number?, -- studs its light reaches, else GLOW.range
 	sparkle: boolean?, -- sparkles round the body in the look's glow colour (PetRigs.GLOW)
 	-- the rig of the model this one replaced under the same name, worn while that one is still imported: it is the older
-	-- one when `bone` stands lower than `below` times the height of the Hips (PetRigs.fit)
-	before: { bone: string, below: number, rig: Rig }?,
+	-- one when `bone` stands lower than `below`, or higher than `above`, times the height of the Hips (PetRigs.fit)
+	before: { bone: string, below: number?, above: number?, rig: Rig }?,
 }
 
 local PetRigs = {}
@@ -237,6 +240,21 @@ local function cat(): Rig
 	return rig
 end
 
+-- The first hound, the bare beagle of 2026-12-11 (rig dump pet_hound_first.json): its tail stands up; until the
+-- tracker's hound is imported in its place it moves as it did, its ears a little freer.
+local FIRST_HOUND: Rig = {
+	kind = "quad",
+	scale = 1.5,
+	style = "canine",
+	map = quadMap(),
+	sit = sitPose({ -54, -15, -4, -2, -2 }, { 19, 30, 30, 27, 25 }, 45, -35),
+	sitAfter = 6,
+	ground = tailGround({ 0, 0.09, -0.009 }, 0.03),
+	earFly = { back = rad(38), out = rad(30), beat = rad(16) },
+	lids = lids(0.968, 0.251),
+	blink = QUAD_BLINK,
+}
+
 local RIGS: { [string]: Rig } = {
 	pet_fox = {
 		kind = "quad",
@@ -260,14 +278,18 @@ local RIGS: { [string]: Rig } = {
 		lids = lids(0.941, 0.339),
 		blink = QUAD_BLINK,
 	},
+	-- postac.pet_ogar 2026-12-26: the tracker's hound (tools/pets/spec_hound.py): the first one's skeleton, its tail
+	-- carried low behind it, clear of the back
 	pet_hound = {
 		kind = "quad",
 		scale = 1.5,
-		style = "canine",
+		style = "hound",
 		map = quadMap(),
-		sit = sitPose({ -54, -15, -4, -2, -2 }, { 19, 30, 30, 27, 25 }, 45, -35),
+		sit = sitPose({ -13, -2, 2, -6, 15 }, { 14, 18, 18, 16, 14 }, 45, -35),
 		sitAfter = 6,
-		ground = tailGround({ 0, 0.09, -0.009 }, 0.03),
+		ground = tailGround({ 0, 0.0765, 0.063 }, 0.1),
+		earFly = { back = rad(38), out = rad(30), beat = rad(16) },
+		before = { bone = "Tail5", above = 1.6, rig = FIRST_HOUND },
 		lids = lids(0.968, 0.251),
 		blink = QUAD_BLINK,
 	},
@@ -391,8 +413,11 @@ function PetRigs.fit(model: string, bones: { [string]: any }): Rig?
 	local before = if rig then rig.before else nil
 	if before then
 		local bone, hips = bones[before.bone], bones.Hips
-		if bone and hips and bone.pos[2] < before.below * hips.pos[2] then
-			return before.rig
+		if bone and hips then
+			local at = bone.pos[2] / hips.pos[2]
+			if at < (before.below or -math.huge) or at > (before.above or math.huge) then
+				return before.rig
+			end
 		end
 	end
 	return rig

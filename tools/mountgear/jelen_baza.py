@@ -417,9 +417,9 @@ def run(make, styles, gear, title, old, variant, **cfg):
     LW.grey_tack = B.red_tack
     LW.setup(title=title, old=old, **{**VIEWS, **dict(style="horse", saddle=(0, 3.6, 0.2)), **cfg})
     MG.reset()
-    if a.only == "patches" and os.path.exists(StagSet.PATCHES):
-        os.remove(StagSet.PATCHES)
     h = make(a.variant)
+    if a.only == "patches" and os.path.exists(h.PATCHES):  # (a set may keep a list of its own)
+        os.remove(h.PATCHES)
     st = h.build()
     st.density = G.pack(st.pieces, L.ATLAS, 4, mode="guillotine")
     baked = L.Baked(st, gear)

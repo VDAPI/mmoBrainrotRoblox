@@ -19026,3 +19026,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `tools/postac/glowa` (`rzezba.py`: `plump`, `block`, `square`, `socket`, `mouth_dz`; `twarze.short`; `dopasowanie.settle`; `malarz.py`: `form_k`,
   `fold_line`), `Data/HeadB.faces`, `art/zespol/kreator/do_importu`: `face_b_heads.glb`, `face_b_heads_k.glb`, `face_b_beards.glb`. Podgląd:
   `zespol/kreator/K01/podglad_5_*.png` w plikach projektu. Nieobejrzane w Studio.
+
+## 2026-12-26 postac R24: Smok Burzy, Rząd Pierwszej Wiosny, Ogar, Sowa
+- `art/mounts/gear` i `art/pets` (4 GLB), `tools/mountgear` (`smok_baza.py`, `smok_burza.py`; `jelen_wiosna.py` na `jelen_baza.py`, łaty `jelen_wiosna_laty.json`; zasady w `README.md`: Drake sets, Stag sets), `tools/pets` (`spec_hound.py`, `spec_owl.py`),
+  `tools/anim/rigs`, `Data/Cosmetics` (iskry Smoka Burzy), `Data/PetRigs` (`earFly`, `before` z progiem `above`), `Data/PetModels.FALLBACK`, `Data/QuadStyles` (`hound`), `Logic/PetMotion`, testy `petrigs.spec`, `petmesh.spec`. Ikony w osobnym kroku.
+- Szkielety sprawdzone przed scaleniem: Smok Burzy ma kości Vaelgratha, Pierwsza Wiosna Morvane'a. Paczka poza repo: `garderoba/do_importu/R24-smok-wiosna-ogar-sowa`, `CO-WGRAC-R24.txt`. Bez Studio.
