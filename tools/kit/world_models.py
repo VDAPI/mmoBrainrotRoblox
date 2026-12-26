@@ -4138,156 +4138,14 @@ def record_steps(ns, names, steps):
 
 
 def quarry_collision(objs, spec):
-    """The quarry by WPISY v02 (stare-wyrobisko/build.py --ver v02): every cut face's segment as the art builds it
-    (seg_hull: from its face, the first bedding layer's, back to the next tier, up to its top layer's lower end); the
-    rock cliff and the grassy rim per rim segment (from the cliff's face to the outer edge, up to the cliff's top);
-    the four overhanging shelves, the spur's five rock columns, the rim's tors; the adit's portal, the upright and the
-    overturned carts, the block heaps, the saw table, the worker's hut, the lantern posts, the trees' trunks; the
-    timber ramp (and its landing onto the first terrace), the scaffolds' decks; the climbable trusses of the seven
-    ladders and of the scaffolds' ladders (WPISY: TrussPart under every ladder). The floor is the terrain."""
-    ns = art_namespace(spec['art_build'], ('--ver', 'v02'))
-    RXS, RYS, HS, NT, A0, A1 = ns['RXS'], ns['RYS'], ns['HS'], ns['NT'], ns['A0'], ns['A1']
-    ROX, ROY, RIM_IN = ns['ROX'], ns['ROY'], ns['RIM_IN']
-    fall, ep, frame_at = ns['fall'], ns['ep'], ns['frame_at']
-
-    def steps(n):
-        n['walls']()
-        n['moss']()
-        n['floor']()
-        n['rubble']()
-        n['cut_blocks']()
-        n['saw_table']((-24.0, -2.0, 0.0), math.radians(70))
-        ax, ay, arz = n['adit']()
-        n['track'](ax, ay, arz)
-        n['scaffold'](128.0, 0, 4, (4.0, HS[0]))
-        n['scaffold'](112.0, 1, 3, (4.0, HS[1] - HS[0]))
-        n['scaffold'](142.0, 2, 3, (4.0, HS[2] - HS[1]))
-        n['spur'](167.0, 1901)
-        n['overhang'](140.0, 8.0, 6.5, 12.0, 1902)
-        n['overhang'](98.0, 6.0, 7.0, 9.0, 1904)
-        n['overhang'](18.0, 5.5, 6.5, 8.0, 1903)
-        n['waterfall']()
-        n['timber_ramp'](10.0, 44.0)
-        n['ladders']()
-        n['hut']()
-        n['lantern_posts']()
-        n['greenery']()
-    rec = record_steps(ns, ['seg_hull', 'overhang', 'block_heap', 'cart', 'tree'], steps)
-    out = []
-    # the cut faces: one box per segment (its bedding layers stacked)
-    segs = {}
-    for a, k, _ in rec['seg_hull']:
-        m, rin0, rin1, rout_x, rout_y, a0, a1, z0, zt0, zt1, kk = a[:11]
-        segs.setdefault((kk, round(a0, 4)), []).append((rin0, rout_x, rout_y, a0, a1, z0, zt0, zt1))
-    for (kk, _), layers in sorted(segs.items()):
-        rin, rout_x, rout_y, a0, a1 = layers[0][:5]
-        top = max(min(l[6], l[7]) for l in layers)
-        if top < 0.5:
-            continue
-        pts = []
-        for a_ in (a0, a1):
-            for (rx, ry) in ((RXS[kk] + rin, RYS[kk] + rin), (rout_x, rout_y)):
-                x, y = ep(rx, ry, a_)
-                pts += [Vector((x, y, -1.0)), Vector((x, y, top))]
-        b = fitted_box(pts)
-        b['x'] = (round(b['x'][0], 2), round(b['x'][1], 2))
-        b['y'] = (round(b['y'][0], 2), round(b['y'][1], 2))
-        b['z'] = (-1.0, round(top, 1))
-        out.append(b)
-    # the rock cliff (tier 4, 32 -> 44) and the rim over it: per rim segment from the cliff's face to the outer edge
-    k = NT - 1
-    n = int(math.radians(A1 - A0) * RXS[NT] / 5.0)
-    for i in range(n):
-        a0 = A0 + (A1 - A0) * i / n
-        a1 = A0 + (A1 - A0) * (i + 1) / n
-        top = HS[k] * min(fall(a0), fall(a1))
-        if top < 0.5:
-            continue
-        pts = []
-        for a_ in (a0, a1):
-            for (rx, ry) in ((RXS[k] + 0.4, RYS[k] + 0.4), (ROX, ROY)):
-                x, y = ep(rx, ry, a_)
-                pts += [Vector((x, y, -1.0)), Vector((x, y, top))]
-        b = fitted_box(pts)
-        b['x'] = (round(b['x'][0], 2), round(b['x'][1], 2))
-        b['y'] = (round(b['y'][0], 2), round(b['y'][1], 2))
-        b['z'] = (-1.0, round(top, 1))
-        out.append(b)
-    # the overhanging shelves (walked under: their underside over the top ledge)
-    for a, kw, _ in rec['overhang']:
-        ang, jut, zb, w = a[:4]
-        x, y, rz = frame_at(RXS[k], RYS[k], ang)
-        f = fall(ang)
-        h = (HS[k] - HS[k - 1] - zb) * f + 0.4
-        z0 = HS[k - 1] * f + zb
-        out.append(frame_box((x, y, rz), (-w * 0.42, w * 0.42), (-jut * 0.95, 1.0), (round(z0 - 0.4, 1), z0 + h)))
-    # the spur's rock columns (spur(167)), leaning back on the wall
-    fs = frame_at(RXS[0], RYS[0], 167.0)
-    for (cx, cy, hx, hy, hh, lean) in ((0.0, -1.0, 4.2, 4.0, 18.5, 1.2), (-2.8, -5.0, 3.0, 3.0, 12.0, 0.9),
-                                       (2.6, -5.6, 2.8, 2.6, 9.5, 0.8), (-0.4, -8.6, 2.6, 2.0, 5.0, 0.5),
-                                       (3.6, 0.2, 2.4, 2.6, 14.0, 1.0)):
-        out.append(frame_box(fs, (cx - hx * 0.9, cx + hx * 0.9), (cy - hy * 0.9, cy + hy * 0.9 + lean * 0.5),
-                             (-0.8, hh - 1.2)))
-    # the rim's tors
-    for (a_, d, s_) in ((-8, 3.0, 2.2), (22, 5.0, 3.2), (48, 2.0, 2.6), (96, 4.5, 3.6), (118, 1.8, 2.4), (146, 5.5, 3.0),
-                        (172, 2.5, 2.8), (196, 4.0, 2.2), (70, 7.0, 2.0)):
-        x, y = ep(RXS[NT] + d, RYS[NT] + d, a_)
-        z = ns['ground_z'](x, y)
-        out.append(cyl((round(x, 2), round(y, 2)), round(s_ * 1.3, 2), (round(z - 0.5, 1), round(z + s_ * 1.1, 1))))
-    # the adit's portal (its brow, the boarded mouth, the lantern posts) at the face of tier 0
-    fa = frame_at(RXS[0], RYS[0], ns['ADIT_A'])
-    out.append(frame_box(fa, (-6.5, 6.5), (-3.6, 3.0), (-0.5, 7.4)))
-    for sx in (-1, 1):
-        p = frame_pt(fa, sx * 5.0, -4.8)
-        out.append(cyl((round(p[0], 2), round(p[1], 2)), 0.45, (-0.5, 4.2)))
-    # the carts (the upright one in the mouth, the overturned one past the rails' end)
-    for a, kw, XF in rec['cart']:
-        c = XF @ Vector(a[0])
-        out.append(cyl((round(c.x, 2), round(c.y, 2)), 1.9, (-0.5, 2.6)))
-    # the block heaps (rows of 2.6-stud blocks, 1.6 high each)
-    for a, kw, _ in rec['block_heap']:
-        c, rz, rows = a[0], a[1], a[2]
-        w = max(rows) * 2.6 / 2 + 0.1
-        out.append(frame_box((c[0], c[1], rz), (-w, w), (-1.9, 1.9), (c[2] - 0.5, c[2] + 1.6 * len(rows))))
-    # the saw table with the half-sawn block on it
-    out.append(frame_box((-24.0, -2.0, math.radians(70)), (-3.6, 3.6), (-2.0, 2.0), (0.0, 5.0)))
-    # the worker's hut (walls under the eaves; its roof over them)
-    out.append(frame_box((41.0, -27.0, math.radians(-120)), (-5.4, 5.4), (-4.4, 4.4), (-0.5, 7.5)))
-    # the lantern posts
-    for (x, y) in ((-8.5, -47.0), (6.5, -36.0), (-32.0, -14.0), (31.0, 6.0), (-12.0, 26.0)):
-        out.append(cyl((x, y), 0.55, (-0.5, 4.3)))
-    # the trees' trunks (birches and the others on the floor, the ledges and the rim)
-    for a, kw, _ in rec['tree']:
-        c, h = a[0], a[1]
-        out.append(cyl((round(c[0], 2), round(c[1], 2)), 0.6, (round(c[2] - 0.5, 1), round(c[2] + h * 0.6, 1))))
-    # the timber ramp along the north-east face (floor -> first terrace) and its landing onto the ledge
-    x0, y0 = ep(RXS[0] - 3.2, RYS[0] - 3.2, 10.0)
-    x1, y1 = ep(RXS[0] - 1.2, RYS[0] - 1.2, 44.0)
-    z1 = HS[0] * fall(44.0) + 0.1
-    out.append(ramp_between((x0, y0), (x1, y1), 2.3, 0.15, z1, -0.5))
-    dx, dy = x1 - x0, y1 - y0
-    L = math.hypot(dx, dy)
-    ux, uy = dx / L, dy / L
-    out.append(seg_box((x1, y1), (x1 + ux * 2.4, y1 + uy * 2.4), 2.3, (round(z1 - 1.0, 2), round(z1, 2))))
-    # the scaffolds (scaffold(a, k, nb, decks)): their decks and the climbable trusses of their ladders
-    for (ang, k_, nb, decks) in ((128.0, 0, 4, (4.0, HS[0])), (112.0, 1, 3, (4.0, HS[1] - HS[0])),
-                                 (142.0, 2, 3, (4.0, HS[2] - HS[1]))):
-        x, y, rz = frame_at(RXS[k_], RYS[k_], ang)
-        base = HS[k_ - 1] * fall(ang) if k_ else 0.0
-        f = (x, y, rz)
-        W = nb * 4.2
-        for d in decks:
-            out.append(frame_box(f, (-W / 2 - 0.3, W / 2 + 0.3), (-4.0, -0.55), (base + d - 0.6, base + d + 0.12)))
-        zs = [0.0] + list(decks)
-        for j in range(len(decks)):
-            lx = (-W / 2 + 1.4) if j % 2 == 0 else (W / 2 - 1.4)
-            out.append(truss(f, lx, -5.1, base + zs[j], base + zs[j + 1] + 1.0))
-    # the seven ladders onto the terraces (ladders(): at angle a against tier k's face)
-    for ang, k_ in ((104, 3), (160, 3), (30, 2), (78, 2), (68, 1), (14, 3), (122, 4)):
-        x, y, rz = frame_at(RXS[k_], RYS[k_], ang)
-        base = HS[k_ - 1] * fall(ang) if k_ else 0.0
-        top = HS[k_] * fall(ang)
-        out.append(truss((x, y, rz), 0.0, -1.05, base, top + 1.1))
+    """The quarry v03: what its build_v03.py lists as solid while it builds (SOLIDS: every bench a box a column, the wild
+    rock, the slide and the sledge ramp as ramps, the adit's frames and boards, the wheelhouse, the dens' fronts, the
+    foreman's seat ...), its ladders and the scaffold's as climbable trusses. The floor is the terrain."""
+    ns = art_namespace(spec['art_build'])
+    ns['build_scene']()
+    out = art_solids({'SOLIDS': [c for c in ns['SOLIDS'] if c[0] != 'truss']})
+    for _, (x0, x1), (y0, y1), z, yaw in [c for c in ns['SOLIDS'] if c[0] == 'truss']:
+        out.append(truss(((x0 + x1) / 2, (y0 + y1) / 2, math.radians(yaw)), 0.0, 0.0, round(z[0], 2), round(z[1], 2)))
     return out
 
 
@@ -4447,23 +4305,30 @@ R13_MATS = dict(R11_MAT, **R12_MAT)
 R13_MATS.update(R13_MAT)
 
 R13 = {
-    # Szepczące Łąki, the Old Quarry v02 (meadows_diggings' landmark): a horseshoe of four sheer cut-stone terraces
-    # (8 / 16 / 24 / 32) under a natural rock cliff to ~44 and the grassy rim (to 49), open to the west road; four
-    # overhanging shelves, the rock spur, the spring falling into a pool and trickling down the faces, three
-    # scaffolds, the timber ramp and seven ladders, the boarded adit with its rails and carts, block heaps, the broken
-    # saw table, the worker's hut, lanterns, grass, flowers and birches. The origin is the floor at the mouth line's
-    # middle (the horseshoe's centre at (0, 8)).
+    # Szepczące Łąki, the Old Quarry v03 (meadows_diggings' landmark, 2026-12-26): the bowl cut in sectors (the overgrown
+    # benches, the spring's fall into its basin, the great face over the adit, the bay with the covered treadwheel and its
+    # sledge ramp, the kobolds' dens, the slide of rubble), the adit's lit mouth under its shingled canopy, the rails, the
+    # stone yard, the overseer's hut, the foreman's court (the Elite) west of the way in. The origin is the floor at the
+    # mouth line's middle (the horseshoe's centre at (0, 8)).
     'world_old_quarry_01': {
-        'art': 'stare-wyrobisko/v02.glb', 'source': 'swiat.stare-wyrobisko v02', 'prefix': 'wyrob',
-        'art_build': 'stare-wyrobisko/build.py',
+        'art': 'stare-wyrobisko/v03.glb', 'source': 'swiat.stare-wyrobisko v03', 'prefix': 'wyrob',
+        'art_build': 'stare-wyrobisko/build_v03.py',
         'drop': ['world_old_quarry_01__ref'],
-        'mats': R13_MATS,
-        'transparent': {'wyrob_woda': 0.2, 'wyrob_woda2': 0.2, 'wyrob_woda3': 0.2},
-        'shadowless': ['wyrob_woda', 'wyrob_woda2', 'wyrob_woda3', 'wyrob_ogien', 'wyrob_okno'],
-        'lights': [lamp(p, 14, 1.2) for p in [(-0.7, 32.5, 3.9), (9.3, 31.4, 3.9), (-19.3, 27.3, 9.9), (-12.0, 37.2, 18.0),
-                                              (-32.5, 32.0, 26.0), (28.9, 9.7, 3.7), (33.7, -25.3, 4.0),
-                                              (-8.5, -47.0, 4.2), (6.5, -36.0, 4.2), (-32.0, -14.0, 4.2),
-                                              (31.0, 6.0, 4.2), (-12.0, 26.0, 4.2)]],
+        'mats': dict(R13_MATS, **{
+            'wap1': 'Limestone', 'wap2': 'Limestone', 'wap3': 'Limestone', 'wap_c': 'SmoothPlastic', 'zyla': 'Sandstone', 'polka': 'Slate',
+            'skala2': 'Slate', 'mokra': 'Slate', 'glab': 'Slate', 'kurz': 'Ground', 'zwir': 'Ground', 'zwir2': 'Ground', 'koleina': 'Ground',
+            'kaluza': 'Glass', 'piana': 'SmoothPlastic', 'lata1': 'Fabric', 'lata2': 'Fabric', 'lata3': 'Fabric', 'lata4': 'Fabric'}),
+        'transparent': {'wyrob_woda': 0.2, 'wyrob_woda3': 0.15, 'wyrob_kaluza': 0.2, 'wyrob_piana': 0.1},
+        'shadowless': ['wyrob_woda', 'wyrob_piana', 'wyrob_woda3', 'wyrob_kaluza', 'wyrob_ogien', 'wyrob_okno', 'wyrob_koleina', 'wyrob_kurz',
+                       'wyrob_zwir', 'wyrob_ziemia', 'wyrob_wap_c'],
+        'lights': [light((5.7, 43.7, 4.5), 26, 1.8),                                       # deep in the adit
+                   light((4.0, 29.4, 15.4), 18, 1.2, lamp=False),                          # its canopy's candles
+                   light((-21.7, 34.5, 19.0), 22, 1.4)] + [                                # the wheelhouse
+            lamp(p, 16, 1.2) for p in [(-1.4, 33.7, 8.5), (10.3, 32.4, 8.5), (-9.5, 34.0, 1.8), (16.9, 29.8, 1.8), (5.1, 42.1, 16.8),
+                                       (-33.5, 25.4, 8.3), (37.5, 15.8, 8.1), (37.3, -22.1, 2.5), (-15.5, -31.7, 7.4), (15.7, -31.7, 7.4),
+                                       (23.8, 2.8, 5.0)]] + [
+            light((-59.4, -53.2, 3.3), 18, 1.4), light((-59.6, -46.4, 3.3), 18, 1.4)],     # the foreman's candles
+        'fx': [{'kind': 'smoke', 'p': (39.6, -29.0, 14.8), 'color': '#8C8C8C'}],
         'collide_fn': quarry_collision,
     },
     # Mroczna Puszcza, the Cave Cliff (the Wolf Den's mouth, duskwood_den): a dark slate cliff curving round a rocky

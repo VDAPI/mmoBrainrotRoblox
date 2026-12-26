@@ -1450,11 +1450,14 @@ table.insert(PLACEMENTS, {
 	ground = { samples = { { 0, 0 }, { 0, -30 }, { -20, 10 }, { 20, 10 }, { 0, 25 } }, sink = -0.12 }, -- (its turf at 0: over the ground, 2026-12-24)
 	-- the terrain is shaped for it (the pit's floor, the rim's ground, the hill behind; Data/Terrain/meadows)
 	pads = {},
-	clear = 80,
+	clear = 90, -- (v03: out to the foreman's seat, Blender (-65, -50))
 	persistent = false,
-	-- Logic/MeadowsGen/Quarry: the scaffolds, rails, heaps, lanterns, the winch and the first tunnel (the model's adit)
+	-- Logic/MeadowsGen/Quarry: the scaffolds, rails, heaps, lanterns, the winch and the three tunnels (v03: the model's adit
+	-- and the kobolds' doors at both its shoulders)
 	replacesBuilds = {
 		"QuarryTunnel_1",
+		"QuarryTunnel_2",
+		"QuarryTunnel_3",
 		"QuarryScaffold_1",
 		"QuarryScaffold_2",
 		"QuarryScaffold_3",
@@ -1477,10 +1480,11 @@ table.insert(PLACEMENTS, {
 	camp = {
 		area = "meadows_diggings",
 		kind = "koboldMiner",
-		plaza = { { 1, -10, 14 } }, -- the floor's open middle (Data/MeadowsGrounds: the kobolds' camp group)
+		plaza = { { 1, -10, 19 } }, -- the floor's open middle (Data/MeadowsGrounds: the kobolds' camp group)
 		gate = { 0, -30 }, -- between the horseshoe's ends
 		door = { -1, -66 }, -- on the model's road, at the ramp's foot (Data/Terrain/meadows ramps)
-		-- (2026-12-23: not enlarged, its pit is cut to the model: Data/Terrain/meadows quarry; the Elite left of the way in)
+		-- (2026-12-23: not enlarged, its pit is cut to the model: Data/Terrain/meadows quarry; the Elite left of the way in, in v03
+		-- the foreman's court)
 		elite = { x = -34, y = -49, r = 20.5, variant = "elite" },
 	},
 })
