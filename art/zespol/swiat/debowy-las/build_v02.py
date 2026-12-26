@@ -706,7 +706,9 @@ def ground():
         w = trod(x, y)
         k = math.sin(x * 0.10 + 0.7) + math.sin(y * 0.115 - 0.4) + 0.5 * math.sin(x * 0.23 - y * 0.19) + rr.uniform(-0.3, 0.3)
         water = min(path_d(x, y, BROOK)[0], path_d(x, y, OUT)[0])
-        if e < 1.0:
+        if abs(x - FX) < 7 and 24.5 < y < 35 and c.z < 17:
+            m = 'skala2'                      # wet rock in the fall's niche
+        elif e < 1.0:
             m = 'bloto2' if e < 0.7 or k > 0.4 else 'bloto'
         elif e < 1.2 and c.z < 6:
             m = 'bloto' if k > -0.2 else 'ziemia'
