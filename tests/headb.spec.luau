@@ -117,18 +117,9 @@ describe("Head B: hair under headwear", function()
 	end)
 
 	it("draws another hairstyle, or none, where an outfit has no room for the chosen one (OUTFIT_STYLES)", function()
-		-- outfits made in another branch (postac K02): off this list once they are in Data/OutfitsB
-		local pending = {
-			"zelazna_pani",
-			"wiedzma_ksiezyca",
-			"strazniczka_plomienia",
-			"lowczyni_jelenia",
-			"dama_dworu",
-			"pani_nocy",
-		}
 		local known = ClassLooks.hairById
 		for outfit, rule in HeadB.OUTFIT_STYLES do
-			local there = OutfitsB.outfits[outfit] ~= nil or table.find(pending, outfit) ~= nil
+			local there = OutfitsB.outfits[outfit] ~= nil
 			expect(`{outfit} {there}`).toBe(`{outfit} true`)
 			for _, list in { rule.only or {}, rule.never or {} } do
 				for _, id in list do

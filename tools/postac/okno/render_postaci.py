@@ -45,10 +45,22 @@ GLB = {
     "wladca_nocy": "R13/wladca_nocy/v3", "wedrowiec_zmierzchu": "R13/wedrowiec_zmierzchu/v3",
     "gwiezdna_suknia": "R13/gwiezdna_suknia/v7",
 }
+# K02, women's outfits: on the woman's body (cialo_k.Warp) with a woman's face and a hairstyle that goes with the collar or hat
+WOMEN = {
+    "zelazna_pani": ("K02/zelazna_pani/v3", "face_k_vera", "hair_k_chignon", "#2E2422"),
+    "tarczowniczka": ("K02/tarczowniczka/v4", "face_k_runa", "hair_k_twinbraids", "#C49A5A"),
+    "wiedzma_ksiezyca": ("K02/wiedzma_ksiezyca/v4", "face_k_sana", "hair_k_lowpony", "#2E2830"),
+    "strazniczka_plomienia": ("K02/strazniczka_plomienia/v4", "face_k_mila", "hair_k_crown", "#8A4A2A"),
+    "lowczyni_jelenia": ("K02/lowczyni_jelenia/v3", "face_k_runa", "hair_k_sidebraid", "#6E3E2C"),
+    "mieszczka": ("K02/mieszczka/v3", "face_k_mila", "hair_k_crown", "#C49A5A"),
+    "dama_dworu": ("K02/dama_dworu/v3", "face_k_vera", "hair_k_chignon", "#6E3E2C"),
+    "pani_nocy": ("K02/pani_nocy/v3", "face_k_sana", "hair_k_crown", "#2A2226"),
+}
+GLB.update({k: v[0] for k, v in WOMEN.items()})
 FROM_FBX = ("straznik_bramy", "astrolog")
 HIDES_HAIR = {"wyrocznia", "wydmowy_biegacz", "zelazny_lord", "mieszczanin", "wedrowiec", "pogromca", "gwiezdny_mag", "cien",
               "wedrowiec_zmierzchu"}
-TALL = {"gwiezdny_mag": 1.0}  # studs of hat over the usual picture: the camera steps back and up
+TALL = {"gwiezdny_mag": 1.0, "wiedzma_ksiezyca": 1.0, "lowczyni_jelenia": 0.8}  # studs of hat over the usual picture: the camera steps back and up
 HAIR, FACE, HAIR_HEX, SKIN = "hair_short", "calm", "#6A4428", "#DDB08C"
 YAW = {"przod": 0, "34": -38, "tyl": 180, "gest": -25}  # gest: 3/4 with the greeting's raised arm (the Gestures tab)
 HEAD_Z = 2.54  # centre of the head on body B (1.2 studs, as the kits)
@@ -87,6 +99,35 @@ def head(with_hair, face):
             ob.matrix_world = m
         else:
             bpy.data.objects.remove(ob)
+
+
+def woman(name):
+    """The outfit's GLB warped onto the woman's body, with a head of the creator's (tools/postac/glowa) instead of the block one."""
+    postac = os.path.dirname(HERE)
+    sys.path[:0] = [postac, os.path.join(postac, "glowa")]
+    import importlib
+
+    import cialo_k
+    import rzezba
+    import scena
+    import twarze
+    import wlosy
+
+    _, look, hair, color = WOMEN[name]
+    body(name)
+    bpy.context.view_layer.update()
+    warp = cialo_k.Warp("k3")
+    for o in [o for o in bpy.data.objects if o.type == "MESH"]:
+        for mod in o.modifiers:
+            mod.show_viewport = mod.show_render = False
+        warp.mesh(o, o.name.split(".")[0][5:] if o.name.startswith("Body_") else None)
+        o.hide_render = o.name.startswith("Body_Head")
+    shape = rzezba.Sculpt(twarze.FACES[look][0])
+    obs = list(scena.head(shape, twarze.FACES[look][1], SKIN, "#5E7A46").values())
+    obs.append(scena.brows(shape, "brows_k1", color))
+    obs += wlosy.to_blender(importlib.import_module(f"fryzury.{hair}").build(), hair, color).values()
+    for o in obs:
+        o.matrix_world = Matrix.Translation((0, 0, scena.HEAD_AT)) @ Matrix.Rotation(math.pi, 4, "Z")
 
 
 def load(name):
@@ -218,8 +259,11 @@ def main():
     face = face_png()
     for name in ids or list(GLB) + list(FROM_FBX):
         fb.clear()
-        load(name)
-        head(name not in HIDES_HAIR, face)
+        if name in WOMEN:
+            woman(name)
+        else:
+            load(name)
+            head(name not in HIDES_HAIR, face)
         cam = scene(res)
         for view in views:
             yaw = math.radians(YAW[view])

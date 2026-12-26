@@ -277,7 +277,7 @@ HeadB.OUTFIT_STYLES = table.freeze({
 	-- the women's own outfits (K02)
 	zelazna_pani = { swap = { hair_k_waves = "hair_k_chignon", hair_k_curls = "hair_k_crown" } },
 	wiedzma_ksiezyca = {
-		swap = { hair_k_highpony = "hair_k_lowpony", hair_k_curls = "hair_k_bob", hair_k_halfup = "hair_k_bob" },
+		swap = { hair_k_highpony = "hair_k_lowpony", hair_k_curls = "hair_k_bob", hair_k_halfup = "hair_k_lowpony" },
 	},
 	strazniczka_plomienia = { swap = { hair_k_curls = "hair_k_waves" } },
 	lowczyni_jelenia = { swap = { hair_k_highpony = "hair_k_lowpony" } },
@@ -285,7 +285,7 @@ HeadB.OUTFIT_STYLES = table.freeze({
 		swap = { hair_k_curls = "hair_k_crown", hair_k_waves = "hair_k_chignon", hair_k_fringe = "hair_k_chignon" },
 	},
 	pani_nocy = {
-		swap = { hair_k_curls = "hair_k_crown", hair_k_fringe = "hair_k_chignon", hair_k_waves = "hair_k_crown" },
+		swap = { hair_k_curls = "hair_k_bob", hair_k_fringe = "hair_k_bob", hair_k_waves = "hair_k_crown" },
 	},
 } :: { [string]: HairRule })
 

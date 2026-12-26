@@ -191,6 +191,7 @@
   bufy i kołnierz Szlachcica a długie fryzury, długa broń na plecach a tuba Wędrowca, buty Mieszczanina i Szlachcica
   (3–7 punktów poza klatką, do 0,25), Neony girlandy przy suwakach. Brak: barwienia (maski gotowe w rundzie), sezonowość.
 
+- **8 kobiecych strojów (K02, 2026-12-26):** w kodzie, czekają na import (`garderoba/do_importu/K02-kobiece-stroje`, `CO-WGRAC-K02.txt`) i na id arkusza `ui_shop_12.png`.
 - **4 stroje R05 na ciele B (postac R05, 2026-12-17):** Żelazny Lord, Uczeń Akademii, Tropiciel, Pielgrzym
   w kodzie; paczka `do_wgrania/postac-R05` (`LISTA.md`, import po jednym stroju) czeka na wgranie. Nieobejrzane w
   Studio: kołysanie ogona kaptura Pielgrzyma (łańcuch HoodTail+HoodTailEnd jako jedna część, bez zgięcia w węźle),

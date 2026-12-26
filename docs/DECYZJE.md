@@ -9292,3 +9292,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 
 - 2026-12-25 (fryzury pod strojami): strój, który przebija fryzurę kołnierzem, kapturem albo ozdobą, rysuje w jej miejsce inną tej samej płci (`HeadB.OUTFIT_STYLES.swap`), zamiast zostawiać łysą głowę. Zapisany wybór i kolor bez zmian; w kreatorze i oknie „Wygląd” zakładki twarzy, włosów, brody i dodatków pokazują wybraną fryzurę.
 - 2026-12-25 (Popielny Arcymag): włosy rysowane w całości (było `low`, łysy czubek); długie fryzury i koki zamieniane na takie, które mieszczą się w kołnierzu.
+- 2026-12-26 (K02, stroje tylko dla kobiet): 8 nowych strojów (`BODY = "f"`), 5 z nich to pary męskich w tej samej cenie. Wgrywa się obie wersje, `lb_`/`kb_` i `lbk_`/`kbk_`, jak przy Gwiezdnej Sukni, bo gotowość i wygląd stroju idą z pierwszej.
+- 2026-12-26 (kafelki K02): do wgrania `ui_shop_12.png` nowy strój pokazuje obraz podobnego stroju (`UiArt.STAND_IN`), światła znak. Welony Wyroczni są odsunięte od siebie tylko w kobiecym kroju, męskie pliki bez zmian.

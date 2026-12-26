@@ -998,6 +998,7 @@ local OUTFIT_KITS: { [string]: string } = {
 	outfit_mage_autumn = "kit_mage_druid",
 	-- R05: the fallbacks until body B is in the place (apart from the same class kit's colours)
 	outfit_b_zelazny_lord = "kit_warrior_dark",
+	outfit_b_zelazna_pani = "kit_warrior_dark",
 	outfit_b_tropiciel = "kit_hunter_scout",
 }
 
@@ -1762,6 +1763,71 @@ classOutfit("outfit_b_pielgrzym", "Cleric", 1200, "⊙", {
 	wear("sash", "second"),
 	wear("holy_symbol", "trim"),
 }, { bodyB = "pielgrzym" })
+-- Postac K02 (2026-12-26): women's outfits (BODY, PAIRS below); the pair of a man's outfit has his price.
+classOutfit("outfit_b_zelazna_pani", "Warrior", 1800, "⇔", {
+	main = "#4B1420",
+	second = "#4A4F57",
+	trim = "#A8874A",
+	leather = "#3A2A22",
+	metal = "#565D68",
+	gilt = "#8A6838",
+}, {
+	wear("breastplate", "metal"),
+	wear("plate_pauldrons", "metal"),
+	wear("gauntlets", "metal"),
+	wear("greaves", "metal"),
+	wear("belt", "leather"),
+	wear("cape", "main"),
+}, { bodyB = "zelazna_pani" })
+classOutfit("outfit_b_tarczowniczka", "Warrior", 1500, "┳", {
+	main = "#5F7280",
+	second = "#8F877A",
+	trim = "#A2442F",
+	leather = "#4A3022",
+	metal = "#7F8EA0",
+	gilt = "#C07A34",
+}, {
+	wear("breastplate", "metal"),
+	wear("fur_collar", "second"),
+	wear("greaves", "leather"),
+	wear("belt", "leather"),
+	wear("cape", "second"),
+}, { bodyB = "tarczowniczka" })
+classOutfit("outfit_b_wiedzma_ksiezyca", "Mage", 1500, "◐", {
+	main = "#7C8674",
+	second = "#7A6A94",
+	trim = "#C9CED6",
+	leather = "#4A3322",
+	metal = "#C9CED6",
+}, {
+	wear("robe_skirt", "main"),
+	wear("shoulder_mantle", "second"),
+	wear("sash", "trim"),
+}, { bodyB = "wiedzma_ksiezyca" })
+classOutfit("outfit_b_strazniczka_plomienia", "Cleric", 1600, "▲", {
+	main = "#A2442F",
+	second = "#E2D3B0",
+	trim = "#E0A03C",
+	leather = "#4A3022",
+	metal = "#B08A4A",
+	gilt = "#FFB35C",
+}, {
+	wear("robe_skirt", "second"),
+	wear("cape", "main"),
+	wear("sash", "trim"),
+}, { bodyB = "strazniczka_plomienia" })
+classOutfit("outfit_b_lowczyni_jelenia", "Hunter", 1500, "♧", {
+	main = "#54432F",
+	second = "#A9743C",
+	trim = "#9E2F22",
+	leather = "#4A3022",
+	metal = "#D8CCAC",
+}, {
+	wear("leather_vest", "leather"),
+	wear("fur_collar", "second"),
+	wear("belt", "leather"),
+	wear("boots", "leather"),
+}, { bodyB = "lowczyni_jelenia" })
 
 -- Owner 2026-12-12 (the outfit pattern sheet: "zrób je porządnie ... na każdą profesję ze wzorca do kupna w garderobie"):
 -- own designs in the sheet's styles, every class may wear each (class nil), themed so every class has its own choice
@@ -1877,6 +1943,23 @@ sheetOutfit("outfit_b_zimowe_swieto", "kit_lc_winter", 1600, "✽", {
 	gilt = "#B08A4A",
 	fur = "#5A4434",
 }, ROBE_BODY, WINTER_GEAR, "zimowe_swieto")
+-- K02 (2026-12-26): the women's halves of the Burgher and the Nobleman (the Night Lord's is with his kit below)
+sheetOutfit("outfit_b_mieszczka", "kit_lc_rose", 1300, "≫", {
+	main = "#294A54",
+	second = "#C08A3C",
+	trim = "#D8CCAC",
+	leather = "#4A3022",
+	metal = "#B08A4A",
+	gilt = "#B08A4A",
+}, ROBE_BODY, GOWN_GEAR, "mieszczka")
+sheetOutfit("outfit_b_dama_dworu", "kit_lc_rose", 1500, "❖", {
+	main = "#285A48",
+	second = "#DDBE82",
+	trim = "#E8E2D2",
+	leather = "#4A3022",
+	metal = "#8A7A5A",
+	gilt = "#C0924A",
+}, ROBE_BODY, GOWN_GEAR, "dama_dworu")
 
 -- plate (kit_lc_plate)
 sheetOutfit("outfit_lc_plate_azure", "kit_lc_plate", 1200, "⬢", {
@@ -2143,6 +2226,14 @@ sheetOutfit("outfit_lc_nightlord_black", "kit_lc_nightlord", 600, "◐", {
 	metal = "#8A8A94",
 	gilt = "#D4B25A",
 }, ROBE_BODY, NIGHTLORD_GEAR, "wladca_nocy")
+sheetOutfit("outfit_b_pani_nocy", "kit_lc_nightlord", 600, "◐", {
+	main = "#36343B",
+	second = "#8A1424",
+	trim = "#C9CED6",
+	leather = "#2A1E18",
+	metal = "#C9CED6",
+	gilt = "#C9CED6",
+}, ROBE_BODY, NIGHTLORD_GEAR, "pani_nocy")
 sheetOutfit("outfit_lc_nightlord_ash", "kit_lc_nightlord", 1300, "◐", {
 	main = "#3A3A42",
 	second = "#1E1E24",
@@ -2525,10 +2616,23 @@ local BODY: { [string]: Sex } = {
 	outfit_lc_tailcoat_count = "m",
 	outfit_lc_nightlord_black = "m",
 	outfit_lc_rose_starry = "f",
+	outfit_b_zelazna_pani = "f",
+	outfit_b_tarczowniczka = "f",
+	outfit_b_wiedzma_ksiezyca = "f",
+	outfit_b_strazniczka_plomienia = "f",
+	outfit_b_lowczyni_jelenia = "f",
+	outfit_b_mieszczka = "f",
+	outfit_b_dama_dworu = "f",
+	outfit_b_pani_nocy = "f",
 }
 -- man's outfit -> woman's outfit
 local PAIRS: { [string]: string } = {
 	outfit_lc_tailcoat_count = "outfit_lc_rose_starry",
+	outfit_b_zelazny_lord = "outfit_b_zelazna_pani",
+	outfit_b_najemnik_polnocy = "outfit_b_tarczowniczka",
+	outfit_b_mieszczanin = "outfit_b_mieszczka",
+	outfit_b_szlachcic = "outfit_b_dama_dworu",
+	outfit_lc_nightlord_black = "outfit_b_pani_nocy",
 }
 
 local byId: { [string]: Def } = {}
