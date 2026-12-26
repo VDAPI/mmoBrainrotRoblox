@@ -44,6 +44,7 @@ WorldModelWriter.FOLDER = "WorldModels"
 local VOXEL = 4
 local RAY_TOP = 1200
 local RAY_DEPTH = 2400
+local BATCH = 40 -- collision pieces joining the world between two pauses
 
 local bases: { [string]: number } = {} -- placement id -> base height (world y), measured once
 
@@ -270,6 +271,7 @@ end
 -- Paints the placed model, hides its marker, its shadowless meshes; tags the spinning ones.
 local function dress(id: string, geo: WorldModels.Geo, frame: CFrame, model: Model)
 	KitAssets.paintNamed(model, geo.colors, {}, geo.transparent)
+	Steps.pause()
 	local build = `WorldModel_{id}`
 	local spins: { WorldModels.Spin } = geo.spin or {}
 	-- each turning group is its own "sail" for the client: its parts and its axle share a Build name
@@ -436,12 +438,26 @@ local function placeOne(entry: any, root: Instance, parent: Instance): Model?
 	end
 	placed:SetAttribute("WorldModel", p.id)
 	dress(p.id, geo, frame, placed)
+	Steps.pause()
 	placed.Parent = parent
+	Steps.pause()
 	if #geo.collide > 0 then
 		local walls = Instance.new("Folder")
 		walls.Name = `WorldModelCollision_{p.id}`
 		TownModels.collide(geo :: any, frame, walls)
+		-- 2026-12-26: up to 720 pieces: into the world a batch at a time, a step between them
+		local pieces = walls:GetChildren()
+		for _, piece in pieces do
+			piece.Parent = nil
+		end
 		walls.Parent = parent
+		for i, piece in pieces do
+			if i % BATCH == 0 then
+				Steps.pause()
+			end
+			piece.Parent = walls
+		end
+		Steps.pause()
 	end
 	removeReplaced(root, p)
 	return placed
