@@ -838,3 +838,11 @@ CO WGRAĆ (2026-12-26, Wioska Trolli v03: podmiana)
 Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world:
   world_troll_village_01.glb     sześć różnych chat, wielki totem, brama z kłów, szeroki tron Elity na brzegu (poprawka po krytyce 85); 31 540 trójkątów, 47 siatek
 Potem tools/studio/sort_imports.luau i zapis miejsca.
+
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, Twierdza Lodowych Olbrzymów v03: podmiana, OBA pliki razem)
+
+Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world (bez dzielenia i skalowania, jeden wspólny początek):
+  world_giants_hold_01.glb       mury i baszty z surowych głazów, brama z głową króla, dolny dziedziniec; 30 399 trójkątów, 23 siatki
+  world_giants_hold_keep_01.glb  donżon, żebra bestii nad schodami, siedzisko czempiona i palenisko Elity, zagroda; 26 349 trójkątów, 24 siatki
+Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i światła w kodzie są już z v03, więc kod i pliki wchodzą razem.

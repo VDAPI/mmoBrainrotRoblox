@@ -259,6 +259,8 @@ _gate = gate
 
 def gate():
     _gate()
+    group('brama_glowa')                # the frown: no dark slot between the brows
+    hull('kam', [(sx * 1.7, GY - 1 + y, z) for sx in (-1, 1) for y, z in ((-8, 84), (-17.6, 86), (-15.8, 92.5), (-8, 97.5), (-13.6, 97.4))])
     # the doors anew: fewer studs, planks of whole trunks, frost at the foot
     drop('brama_wrota')
     group('brama_wrota')
@@ -564,9 +566,9 @@ def dress():
 
 SHOTS = [
     ((-196.0, -374.0, 22.0), (-8.0, -30.0, 70.0), 30, 'PERSP'),      # (1) the approach
-    ((3.0, -108.0, 9.0), (-1.0, 10.0, 46.0), 19, 'PERSP'),         # (2) the plaza: stair, ribs, hearth
+    ((6.0, -104.0, 9.0), (-1.0, 10.0, 40.0), 18, 'PERSP'),         # (2) the plaza: stair, ribs, hearth
     ((56.0, -30.0, 10.5), (100.0, -23.5, 14.0), 18, 'PERSP'),       # (3) the Elite's place: the champion's seat
-    ((-235.0, -355.0, 330.0), (4.0, 10.0, 52.0), 32, 'PERSP'),     # (4) from above
+    ((-70.0, -330.0, 400.0), (6.0, -8.0, 30.0), 33, 'PERSP'),     # (4) from above
     ((4.0, -232.0, 8.4), (0.0, -136.0, 58.0), 19, 'PERSP'),        # (5) the way in
     ((92.0, -34.0, 8.0), (52.0, -8.0, 9.0), 19, 'PERSP'),          # (6) the Elite's place back to the hearth and the ramp
     ((0.0, -80.0, 10.0), (-85.0, -20.0, 22.0), 20, 'PERSP'),       # (7) the pen, the great axe
@@ -579,7 +581,12 @@ _cs = context_scene
 
 
 def context_scene():
+    real = globals()['giant']
+    # (two of the giants of v02's pictures stood before the cameras)
+    globals()['giant'] = lambda x, y, *a, **k: None if (x, y) in ((4, -176), (27, -56)) else real(x, y, *a, **k)
     _cs()
+    globals()['giant'] = real
+    giant(24, -176, 0, -0.3)
     figure(3.0, -90, 0, 0.0)
     figure(66, -28, 0.3, -1.3)
     figure(80, -18, 0.3, 0.6)
