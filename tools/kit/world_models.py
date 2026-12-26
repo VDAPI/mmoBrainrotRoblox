@@ -4917,13 +4917,25 @@ def dab_collision(objs, spec):
                                                          (-22.0, -1.5, 1.5, 6.0))]
     # the wallow and its banks, where the terrain's coarse voxels lie well under the drawn mud: a floor in small steps
     low, inside, side = ns['ground_z'], ns['wallow_e'], 2.5
+    tops = {}
     for i in range(6, 23):
         for j in range(-11, 5):
             x, y = (i + 0.5) * side, (j + 0.5) * side
-            if inside(x, y) < 1.5:
+            if inside(x, y) < (1.5 if x > 41.0 else 0.85):
                 z = min(low(x + a * side / 2, y + b * side / 2) for a in (-1, 0, 1) for b in (-1, 0, 1)) - 0.1
                 if z < 5.0:
-                    out.append(box((i * side, (i + 1) * side), (j * side, (j + 1) * side), (-4.0, round(max(z, -1.7), 2))))
+                    tops[i, j] = max(-1.7, round(math.floor(z / 0.5) * 0.5, 1))
+    while tops:                                           # equal neighbours joined
+        i, j = min(tops)
+        z, w, h = tops[i, j], 1, 1
+        while tops.get((i, j + h)) == z:
+            h += 1
+        while all(tops.get((i + w, j + k)) == z for k in range(h)):
+            w += 1
+        for a in range(w):
+            for k in range(h):
+                del tops[i + a, j + k]
+        out.append(box((i * side, (i + w) * side), (j * side, (j + h) * side), (-4.0, z)))
     out += [cyl((x, y), r, (-3.0, -0.75)) for x, y, r in ((28.5, -14.0, 2.6), (39.5, -6.5, 2.2), (33.5, -4.0, 1.6), (37.5, -17.0, 1.9))]
     # the Stone Boar with its tusks and the slab it stands on
     out += solid_boxes(objs, {'names': ['dab_dzik'], 'step': 1.5, 'tol': 1.2, 'zmin': 1.2, 'foot': 3.0, 'ground': grass})
