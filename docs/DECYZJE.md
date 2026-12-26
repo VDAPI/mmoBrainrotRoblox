@@ -9322,3 +9322,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   kopniak obiema tylnymi nogami usunięty, także z umiejętności `leap`). Modele podmienione 23.12 (`swap_rigs`) nie miały
   sprawdzonego obrotu, a import FBX obracał późniejsze modele o 180°: serwer na starcie czyta kości przodu i tyłu
   (`Data/MonsterFronts`, `World/MonsterFronts`) i obraca tylko model stojący tyłem. Bez przeglądu w Studio.
+
+## 2026-12-26 postac: twarze D (krótsze i szersze)
+- Właściciel: „Twarze wydają się zbyt kościste”, potem „nadal są takie spiczaste, dziwnie wertykalnie”; z wersji C i D wybrał D. Wszystkie
+  12 twarzy: krótki, szeroki dół, szeroki okrągły podbródek, bez kości policzkowych i domalowanych cieni, oczy trochę większe
+  (`tools/postac/glowa/twarze.py: short`). Nowa twarz = wiersz w `FACES` / `FACES_K`, kształt dokłada `short`.
+- Brody i ozdoby dalej rzeźbi się na pierwszym kształcie (`dopasowanie.CAST`), a eksport i podglądy przenoszą je na nowe twarze
+  (`dopasowanie.settled`). Fryzury i obrazy malunków bez zmian.

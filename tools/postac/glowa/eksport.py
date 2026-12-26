@@ -123,7 +123,7 @@ def kit_meshes(name, kit, cut):
                 add(f"{name}-{role}_{end}", *part, mat)
 
 
-def heads(faces=twarze.MEN, women=False):
+def heads(faces=twarze.ALL_MEN, women=False):
     for face, (shape, look) in faces.items():
         s = rz.Sculpt(shape)
         obs = scena.head(s, look)
@@ -153,14 +153,14 @@ def beards():
     for i in ids("zarost"):
         m = importlib.import_module(f"zarost.{i}")
         if hasattr(m, "build_face"):  # a see-through mesh for every face, lying where that face lies (not moved)
-            for face in twarze.MEN:
+            for face in twarze.ALL_MEN:
                 v, n, uv, f = m.build_face(face)
                 add(f"{i}_{face}-hairdark", v, n, uv, f, paint(i, m.texture(), rough=0.8))
         else:
-            kit_meshes(i, m.build(), False)
+            kit_meshes(i, dopasowanie.settled(i, m.build()), False)
     if os.path.isdir(os.path.join(HERE, "detale")):
         for i in ids("detale"):
-            kit_meshes(i, importlib.import_module(f"detale.{i}").build(), False)
+            kit_meshes(i, dopasowanie.settled(i, importlib.import_module(f"detale.{i}").build()), False)
 
 
 def markers(model):

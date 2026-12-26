@@ -51,19 +51,19 @@ export type FaceShifts = { brow: Shift, mouth: Shift, chin: Shift }
 -- How far each face's features stand from the ones the brows, the facial hair and the details were made on, and how wide
 -- its jaw is: generated from the sculpted faces (tools/postac/glowa/eksport.py, headb_faces.luau).
 HeadB.faces = table.freeze({
-	face_calm = { brow = { 0.003, -0.001, 1 }, mouth = { 0, 0, 1 }, chin = { 0, -0.002, 1.01 } },
-	face_stern = { brow = { 0.013, -0.004, 1 }, mouth = { 0, 0, 1 }, chin = { -0.003, -0.012, 1.03 } },
-	face_young = { brow = { -0.008, 0.003, 1 }, mouth = { 0, 0, 1 }, chin = { 0.004, 0.019, 0.977 } },
-	face_weary = { brow = { 0.007, -0.003, 1 }, mouth = { -0.001, 0.001, 1 }, chin = { -0.005, -0.016, 0.966 } },
-	face_scarred = { brow = { 0, 0, 1 }, mouth = { 0, 0.001, 1 }, chin = { -0.001, -0.001, 1.003 } },
-	face_bearded = { brow = { 0.005, -0.002, 1 }, mouth = { 0.002, -0.005, 1 }, chin = { 0.004, 0.004, 1.028 } },
-	face_freckled = { brow = { -0.005, 0.002, 1 }, mouth = { 0.001, -0.002, 1 }, chin = { 0.004, 0.009, 0.993 } },
-	face_sharp = { brow = { -0.003, 0.001, 1 }, mouth = { -0.001, 0.003, 1 }, chin = { -0.003, -0.003, 0.947 } },
+	face_calm = { brow = { 0.001, 0, 1 }, mouth = { 0, 0, 1 }, chin = { 0.001, -0.001, 1.003 } },
+	face_stern = { brow = { 0.006, -0.002, 1 }, mouth = { 0, -0.001, 1 }, chin = { 0.001, -0.004, 1.011 } },
+	face_young = { brow = { -0.004, 0.003, 1 }, mouth = { 0, 0.001, 1 }, chin = { 0, 0.006, 0.989 } },
+	face_weary = { brow = { 0.003, -0.001, 1 }, mouth = { -0.001, 0, 1 }, chin = { 0.001, -0.005, 0.994 } },
+	face_scarred = { brow = { 0, 0.001, 1 }, mouth = { 0, 0, 1 }, chin = { 0, 0, 1.001 } },
+	face_bearded = { brow = { 0.002, 0, 1 }, mouth = { 0.001, -0.001, 1 }, chin = { 0.001, 0.001, 1.008 } },
+	face_freckled = { brow = { -0.003, 0.002, 1 }, mouth = { 0.001, 0, 1 }, chin = { 0.001, 0.003, 0.996 } },
+	face_sharp = { brow = { -0.002, 0.001, 1 }, mouth = { -0.001, 0.001, 1 }, chin = { 0, 0, 0.986 } },
 	-- the women's (owner 2026-12-25)
-	face_k_mila = { brow = { -0.008, 0.002, 1 }, mouth = { 0.008, 0.003, 1 }, chin = { 0.008, -0.006, 0.973 } },
-	face_k_vera = { brow = { -0.006, 0.002, 1 }, mouth = { 0.005, 0.005, 1 }, chin = { 0.005, -0.008, 0.979 } },
-	face_k_runa = { brow = { -0.006, 0.002, 1 }, mouth = { 0.008, -0.003, 1 }, chin = { 0.007, -0.003, 0.995 } },
-	face_k_sana = { brow = { -0.005, 0.001, 1 }, mouth = { 0.004, 0.004, 1 }, chin = { 0.005, -0.019, 0.931 } },
+	face_k_mila = { brow = { -0.005, 0.002, 1 }, mouth = { 0.007, 0.006, 1 }, chin = { -0.003, 0.006, 0.977 } },
+	face_k_vera = { brow = { -0.004, 0.002, 1 }, mouth = { 0.006, 0.005, 1 }, chin = { -0.004, 0.004, 0.98 } },
+	face_k_runa = { brow = { -0.004, 0.002, 1 }, mouth = { 0.006, 0.002, 1 }, chin = { -0.003, 0.007, 0.982 } },
+	face_k_sana = { brow = { -0.004, 0.002, 1 }, mouth = { 0.005, 0.004, 1 }, chin = { -0.004, 0.001, 0.975 } },
 } :: { [string]: FaceShifts })
 
 -- Choices with a mesh of its own for every face (`<id>_<face>`), lying where that face lies: never moved. The stubble

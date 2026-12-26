@@ -54,7 +54,7 @@ def grids():
         for f, (shape, _) in twarze.MEN.items():
             v, n, uv, q, _ = rz.head_grid(rz.Sculpt(shape))
             data |= {f + ".v": v, f + ".n": n, f + ".uv": uv, f + ".q": np.array(q),
-                     f + ".fit": np.array(dopasowanie.fit(f)[0]["chin"])}
+                     f + ".fit": np.array(dopasowanie.fit(f, True)[0]["chin"])}
         tmp = f"{path}.{os.getpid()}.npz"
         np.savez(tmp, **data)
         os.replace(tmp, path)

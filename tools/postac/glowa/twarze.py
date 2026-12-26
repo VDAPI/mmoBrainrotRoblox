@@ -4,6 +4,8 @@ The ids are the saved ones; the men and women keep the names the creator gives t
 Robin, Harva, Adelis). Each face has one thing you know it by.
 """
 
+from dataclasses import replace
+
 from rzezba import variant as V
 
 ROSE, WINE, BARE, PEACH = (176, 78, 74), (142, 44, 52), (150, 78, 66), (190, 96, 78)
@@ -97,7 +99,31 @@ FACES_K = {
                     dict(lash=0.75, lashes=0, lid=0.65, blush=0.16, contour=0.10, bow=0.8, lip_k=0.60, lips=MAUVE,
                          smile=0.010, folds=0.24, crow=0.70, forehead=0.20, bags=0.36, nose_ink=0.50, line_k=0.90)),
 }
-MEN = dict(FACES)  # beards, eye ornaments and the paints' clear zone are cut to these
+MEN = dict(FACES)  # the narrow first shapes: beards and eye ornaments are cut to these, then settled (dopasowanie)
+
+
+def short(shape, look, woman=False):
+    """The face the game shows (owner 2026-12-26: "zbyt kosciste", "spiczaste, dziwnie wertykalnie"; version D): the same
+    character on a short, wide lower face with a broad round chin, no bones, no painted hollows, eyes a little bigger."""
+    s, w = shape, woman
+    e = 0.62 if w else 0.42  # how much bigger the eyes get
+    return replace(
+        s, plump=0.06 if w else 0.01, block=0.80 if w else 1.05, square=0.0 if w else 0.075, oval=0.0, taper=0.0,
+        socket=0.68, chin_soft=0.06, jaw=s.jaw * 0.6 + (0.0 if w else 0.020), cheek=min(s.cheek, 0.004) * 0.6 - 0.022,
+        cheek_full=max(s.cheek_full * 0.4, 0) + (0.010 if w else 0.0), chin_w=s.chin_w * 0.6 + (0.062 if w else 0.084),
+        chin_z=s.chin_z * 0.35 - 0.066, chin_y=-0.010 if w else 0.004, mouth_dz=0.020,
+        mound=s.mound + (0.004 if w else -0.006), nose_y=s.nose_y + 0.004, nose_bridge=s.nose_bridge * 0.5,
+        nose_len=s.nose_len * 0.5 - 0.018, nose_k=s.nose_k * 0.95, ridge_k=s.ridge_k * 0.84, brow=s.brow * 0.6 - 0.003,
+        eye_w=min(s.eye_w * (1 + 0.17 * e), 0.272), eye_top=s.eye_top * (1 + 0.30 * e), eye_bot=s.eye_bot * (1 + 0.22 * e),
+        iris=s.iris * (1 + 0.30 * e), eye_dx=0.008, look_z=s.look_z + 0.003, mouth_w=s.mouth_w + 0.014, lips=s.lips + 0.003,
+    ), dict(look, form_k=0.55, folds=look.get("folds", 0) * 0.7, fold_line=0.15, bags=look.get("bags", 0) * 0.6,
+            forehead=look.get("forehead", 0) * 0.4, contour=0, crow=look.get("crow", 0) * 0.5,
+            smile=look.get("smile", 0.004) + 0.003, nose_ink=look.get("nose_ink", 1.0) * 0.8)
+
+
+FACES = {k: short(*f) for k, f in MEN.items()}
+FACES_K = {k: short(*f, woman=True) for k, f in FACES_K.items()}
+ALL_MEN = dict(FACES)
 FACES.update(FACES_K)
 BROWS.update({"face_k_mila": "brows_k1", "face_k_vera": "brows_k2",
               "face_k_runa": "brows_k3", "face_k_sana": "brows_k4"})

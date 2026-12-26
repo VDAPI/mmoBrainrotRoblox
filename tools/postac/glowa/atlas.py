@@ -166,7 +166,7 @@ def meshes(name, face):
         v, nor, uv, q = module.build_face(face)
         return [], [scena.wear(scena.mesh(name, v, q, nor, uv), module.material(WHITE))]
     own, tinted = [], []
-    for role, ob in wlosy.to_blender(module.build(), name, WHITE).items():
+    for role, ob in wlosy.to_blender(dopasowanie.settled(name, module.build()), name, WHITE).items():
         if kind != "hair":
             ob.data.transform(Matrix(dopasowanie.matrix(face, dopasowanie.feature_of(name))))
         (tinted if role.startswith("hair") else own).append(ob)

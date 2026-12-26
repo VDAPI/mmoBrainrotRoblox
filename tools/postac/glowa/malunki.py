@@ -47,13 +47,13 @@ def clear_zone():
     p = malarz.Paint()
     ax = np.abs(p.X)
     m = np.zeros_like(p.a, bool)
-    for f, _ in twarze.MEN.values():
+    for f, _ in twarze.ALL_MEN.values():
         s = rz.Sculpt(f)
         x, up, lo = s.lids(np.linspace(0, 1, 60))
         m |= (ax > x[0]) & (ax < x[-1]) & (p.Z < np.interp(ax, x, up) + 0.006) & (p.Z > np.interp(ax, x, lo))
         w = 0.105 + f.mouth_w
         env = np.sqrt(np.clip(1 - (ax / w) ** 2, 0, 1))
-        m |= (ax < w) & (np.abs(p.Z - rz.MOUTH_Z + 0.004) < 0.004 + (0.040 + 1.1 * f.lips) * env)
+        m |= (ax < w) & (np.abs(p.Z - rz.MOUTH_Z - f.mouth_dz + 0.004) < 0.004 + (0.040 + 1.1 * f.lips) * env)
         nz = rz.NOSE_Z - f.nose_len
         m |= ((ax - 0.026 - 0.5 * f.nose_w) / 0.022) ** 2 + ((p.Z - nz + 0.034) / 0.014) ** 2 < 1
     return distance_transform_edt(~m) * p.px
