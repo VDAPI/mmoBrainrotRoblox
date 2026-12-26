@@ -165,6 +165,10 @@
 - **Warg Najeźdźcy, Mroźny Warg, Cienisty Warg (postac R21, 2026-12-25):** w kodzie, 3 modele czekają na import
   (`garderoba/do_importu/R21-wargi`), do tego czasu stare. Ikony w `ui_shop_12.png` (bez id, jeszcze nie wgrywać). Nieobejrzane w
   Studio: czy import sam ustawia maskę świecenia run Cienistego Warga (`EmissiveMaskContent`), strzemiona w galopie, lód i księżyc a peleryny.
+- **Rząd Gladiatora, Czaprak straży latarń, Lisek, Kotek (postac R23, 2026-12-26):** w kodzie, 4 modele czekają na import
+  (`garderoba/do_importu/R23-zbroje-zwierzaki`), do tego czasu stare; ikony stare. Nieobejrzane w Studio: maska świecenia latarń (`EmissiveMaskContent`),
+  strzemiona w galopie, latarnie a peleryny, siad i ruch Kotka. Popielata maść Czapraka nie działa (`Mounts.coatTint` tylko przyciemnia).
+  **`mountskin_ivory` (R22) ma szkielet konia, a w `Data/Cosmetics.MOUNT_OF` wciąż jest na gryfie (`mount_royal`)**: do rozstrzygnięcia.
 - **Nowy Smoczek (postac R15, 2026-12-24):** w kodzie, model `pet_drake` czeka na import (`R15-zwierzaki`); do tego czasu stary Smoczek bez zmian,
   bez dymka. Ikona w sklepie nadal stara. Nieobejrzane w Studio: dymek w świecie i w podglądzie, powieki, skrzydła w ciasnych miejscach.
 - **Gwiezdna Suknia na ciele B (postac R15, 2026-12-24):** 600, w kodzie; paczka `garderoba/do_importu/R15-stroje` czeka na wgranie, razem z
