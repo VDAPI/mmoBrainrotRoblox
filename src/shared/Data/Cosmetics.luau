@@ -1832,9 +1832,9 @@ local MOUNT_OF: { [string]: string } = {
 	mountskin_cinder = "mount_azgor",
 	mountskin_shade = "mount_morvane",
 	mountskin_spring = "mount_morvane",
-	mountskin_lantern = "mount_morvane",
+	mountskin_lantern = "mount_horse",
 	mountskin_s1_frost = "mount_vaelgrath",
-	mountskin_ivory = "mount_royal",
+	mountskin_ivory = "mount_horse",
 }
 local function mountSkin(
 	id: string,
@@ -1895,7 +1895,7 @@ local OLD_FX: { [string]: { any } } = {
 		{ bone = "tripo::Spine_3", kind = "wisp", color = "#5CFF9D" },
 	},
 	mountskin_spring = { { bone = "tripo::Head_1", kind = "petals", color = "#F49AC2" } },
-	mountskin_lantern = { { bone = "tripo::Head_1", kind = "light", color = "#FFC24A" } },
+	mountskin_lantern = { { bone = "tripo::Head_1", kind = "light", color = "#7FB8FF" } },
 	-- the pack's lantern, behind the saddle on the right: the nearest bone that does not swing with the leg
 	mountskin_dapple = { { bone = "tripo::1_Right_Limb_0", kind = "light", color = "#FFBA6E" } },
 	mountskin_s1_frost = { { bone = "tripo::Spine_2", kind = "frost", color = "#BFEFFF" } },

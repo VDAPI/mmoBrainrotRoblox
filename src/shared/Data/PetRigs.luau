@@ -56,6 +56,9 @@ export type Rig = {
 	glowAt: { number }?, -- where its light and sparkles are (model frame, scale 1), else GLOW.at of its height
 	glowRange: number?, -- studs its light reaches, else GLOW.range
 	sparkle: boolean?, -- sparkles round the body in the look's glow colour (PetRigs.GLOW)
+	-- the rig of the model this one replaced under the same name, worn while that one is still imported: it is the older
+	-- one when `bone` stands lower than `below` times the height of the Hips (PetRigs.fit)
+	before: { bone: string, below: number, rig: Rig }?,
 }
 
 local PetRigs = {}
@@ -199,6 +202,41 @@ local function pup(): Rig
 	return rig
 end
 
+-- The first cat, the bare tabby of 2026-12-11 (rig dump pet_cat_first.json): until the witch's cat is imported in its
+-- place it moves just as it did.
+local FIRST_CAT: Rig = {
+	kind = "quad",
+	scale = 1.4,
+	style = "canine",
+	map = quadMap(),
+	sit = sitPose({ -16, -36, -60, -66, -63 }, { 61, 40, 30, 21, 18 }, 52, -33),
+	sitAfter = 5,
+	ground = tailGround({ 0, 0.095, -0.076 }, 0.03),
+	lids = lids(0.972, 0.234),
+	blink = QUAD_BLINK,
+}
+
+-- The witch's cat (postac.pet_kot, 2026-12-26; tools/pets/spec_cat.py): planted, level paws like the wolf's in a cat's
+-- own style; its tail stands as a question mark and is laid down as one in the sit.
+local CAT_TOES = { front = { 0, -0.0095, -0.0808 }, hind = { 0, -0.0095, -0.0807 } }
+local function cat(): Rig
+	local rig = wolf()
+	for leg, joints in (rig.map :: QuadRigs.Rig).legs do
+		joints[#joints].tip = if string.sub(leg, 1, 1) == "F" then CAT_TOES.front else CAT_TOES.hind
+	end
+	rig.scale = 1.4
+	rig.room = nil
+	rig.style = "housecat"
+	rig.sitAfter = 5
+	local sit = sitPose({ -82, 36, -2, -4, 0 }, { 4, 4, -11, -2, 2 }, -30, -30)
+	sit.bpitch, sit.by = rad(34), 0.11 -- a cat sits up straight
+	rig.sit = sit
+	rig.ground = tailGround({ 0.1779, -0.0219, -0.0143 }, 0.075)
+	rig.lids = lids(0.972, 0.234)
+	rig.before = { bone = "Tail5", below = 2, rig = FIRST_CAT }
+	return rig
+end
+
 local RIGS: { [string]: Rig } = {
 	pet_fox = {
 		kind = "quad",
@@ -233,17 +271,7 @@ local RIGS: { [string]: Rig } = {
 		lids = lids(0.968, 0.251),
 		blink = QUAD_BLINK,
 	},
-	pet_cat = {
-		kind = "quad",
-		scale = 1.4,
-		style = "canine",
-		map = quadMap(),
-		sit = sitPose({ -16, -36, -60, -66, -63 }, { 61, 40, 30, 21, 18 }, 52, -33),
-		sitAfter = 5,
-		ground = tailGround({ 0, 0.095, -0.076 }, 0.03),
-		lids = lids(0.972, 0.234),
-		blink = QUAD_BLINK,
-	},
+	pet_cat = cat(),
 	-- postac.pet_wilk 2026-12-23: the wolves of the season passes
 	pet_wolf_ice = wolf(),
 	pet_wolf_dusk = wolf(),
@@ -355,6 +383,19 @@ PetRigs.MOTION = table.freeze({
 
 function PetRigs.get(model: string): Rig?
 	return RIGS[model]
+end
+
+-- The rig for the skeleton that is really there (joints in the model frame): the replaced model's while it is imported.
+function PetRigs.fit(model: string, bones: { [string]: any }): Rig?
+	local rig = RIGS[model]
+	local before = if rig then rig.before else nil
+	if before then
+		local bone, hips = bones[before.bone], bones.Hips
+		if bone and hips and bone.pos[2] < before.below * hips.pos[2] then
+			return before.rig
+		end
+	end
+	return rig
 end
 
 function PetRigs.models(): { string }
