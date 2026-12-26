@@ -1,3 +1,26 @@
+# Wpisy: swiat.twierdza-olbrzymow v03 (2026-12-26, już w grze: Data/WorldModels, tools/kit/world_models.py)
+
+Układ, obrys murów, początek, przejścia, place i kotwice z v02 (opis niżej). Zmienione po ocenie krytyka 83:
+- **Mur cyklopowy** zamiast równych skrzynek: krzywe warstwy, pochylone spoiny, bloki od chaty do wozu, wystające półki ze śniegiem,
+  wyłomy zatkane pniami w żelaznych obręczach. Baszty, mury i donżon mają na szczycie nierówne głazy i kły; równe blanki i lodowe korony znikły
+  (to znak sąsiedniej Lodowej Warowni). Lodowa korona zostaje tylko na głowie króla. Na donżonie i dwóch przednich basztach płoną ognie.
+- **Żebra wielkiej bestii** (3 pary, do 95 st.) nad schodami i górnym dziedzińcem, jedno złamane; prowadzą do czaszki i paleniska.
+- **Miejsce Elity** (73, −25): krąg z klinów i znak twierdzy, tron z czaszką barana i futrem, dwa ognie, palenisko w murze tarasu, tarcza.
+- Poprawki po ocenie 87: topór (53 st.) naprawdę leży trzonkiem na pękniętej krawędzi tarasu; zagroda z pochylonych głazów, pni wiązanych do
+  kłów i otwartej furty z ogniem na słupie, słoma i wydeptana ścieżka; na brzegach dziedzińca rozłupana tarcza, sanie, kości, spadłe bloki;
+  lód w murze blady i spękany, z soplami, lodospady mają stopy; palenisko i piec kuźni mają głębię, polana i żar; na tronie prawdziwa skóra;
+  na murze rampy płaskorzeźba króla, dwie pochodnie i czaszka barana; konsole pod galerią baszty (ciemny blok nad tronem) z trzech kamieni.
+- Poprawki po ocenie 90: galerie baszt leżą 0,25 nad gankiem murów (były w jednej płaszczyźnie i migotały), rozsunięte też inne pary
+  powierzchni; `sprawdz_plaszczyzny.py v03_a.glb v03_b.glb` szuka takich miejsc w obu plikach naraz (ma być 0). Dolny znak na tronie króla to
+  dłoń olbrzyma, nie „M”; futro czempiona leży płasko na siedzisku i jednej poręczy; płaskorzeźba króla to jedna twarz w płytkich stopniach;
+  przy zagrodzie drugi ogień, stóg siana, żłób, zaspy pod murami, ślady sań i butów.
+- Światła w grze: dodane (57, −26, 16) i (−55, −71, 24), (−63, −36, 21). Kolor `futro` #74675E, nowy `slad` #A3AEC2 (Snow).
+- Topór olbrzyma oparty o taras, starte schody ze śniegiem w kątach, większy ogień w sali tronowej.
+- `v03_a.glb` 30 518 i `v03_b.glb` 31 081 trójkątów. Zagroda, gniazda i miejsce Elity są w pliku b (limit pliku a), ich kolizje w a.
+- Budowa: `build_v03.py --ter teren_v02.csv --exposure 0.75 --shots 523467` (czyta `build_v02.py` i `build.py`, więc zostają), `montage_v03.py`.
+
+---
+
 # Wpisy do plików wspólnych: swiat.twierdza-olbrzymow v02
 
 Nie edytowałem plików wspólnych; poniżej to, co trzeba dopisać przy wstawianiu do gry. v02 to nowy projekt od zera (v01 dostała

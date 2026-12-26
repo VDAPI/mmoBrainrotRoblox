@@ -7071,13 +7071,16 @@ def hold_mound(x, y, a, b, h, z=-0.5):
 
 
 def hold_scene(spec):
-    """The art's layout: the matrices of its repeated groups by name and part, the pen's slabs (`mega` calls)."""
+    """The art's layout: the matrices of its repeated groups by name and part, the pen's boulders and rails, the places of
+    the things along the lower court's edges."""
     ns = art_namespace(spec['art_build'])
-    rec = record_steps(ns, ['mega'], lambda n: n['build_scene']())
+    rec = record_steps(ns, ['pen_stone', 'pen_rail'], lambda n: n['build_scene']())
+    rec.update({k: ns[k] for k in ('SHIELD', 'SLEDGE', 'BONES', 'BLOCKS', 'HAY', 'TROUGH', 'DRIFTS')})
+    rec['PAN'] = ns['pen_at'](ns['PEN_FIRE'])
     for items in ns['BM'].values():
         for bm in items.values():
             bm.free()
-    return ns['INST'], rec['mega']
+    return ns['INST'], rec
 
 
 def hold_bowl(M):
@@ -7090,23 +7093,25 @@ def hold_collision(objs, spec):
     gatehouse with its passage open and the two doors as they stand; the forge, the pen's slabs, the bowls, the drifts in
     the court in steps, the ice against the walls; the rock shoulders from their mesh. No collision: the king's face,
     horns, banners, nests, flames, flagstones, arms on the wall."""
-    inst, mega = hold_scene(spec)
+    inst, art = hold_scene(spec)
     walk, out = 48.0, []
-    for name, extra in (('mur_a', [box((-6.0, 6.0), (-17.0, -9.0), (0, 18.0)), box((-5.0, 5.0), (-13.5, -9.0), (18.0, 32.0))]),
-                        ('mur_b', [box((-12.0, 10.0), (-13.0, -9.0), (0, 18.0))])):
+    for name, extra in (('mur_a', [box((-6.0, 6.0), (-17.0, -9.0), (0, 18.0)), box((-5.0, 4.0), (-12.8, -9.0), (18.0, 34.0))]),
+                        ('mur_b', [box((-13.5, 3.5), (-13.0, -9.0), (0, 18.0))])):
         v = 0 if name == 'mur_a' else 1
         body = [box((-15, 15), (-9.0, 6.6), (0, 46.4)), box((-15, 15), (-9.4, 7.8), (46.4, walk)),
                 box((-15, 15), (-9.4, -4.0), (walk, 52.6)), ramp((-15, 15), (-19.6, -11.8), (0.0, 4.6), 0.0),
                 box((-15, 15), (-11.8, -9.0), (0, 5.0))]
-        body += [box((x - 4.3, x + 4.3), (-9.5, -4.4), (52.6, 62.0 + 1.5 * ((i + v) % 2))) for i, x in enumerate((-7.6, 7.6))]
+        # (v03: the stones set on end along the walk, each of its own height)
+        body += [box((x - w / 2, x + w / 2), (-9.3, -4.5), (52.6, 52.6 + h)) for x, w, h in zip(
+            (-11.0, -3.2, 5.2, 12.2), (7.2, 6.8, 8.2, 5.0), ((11.5, 7.0, 14.0, 9.0), (7.0, 13.0, 6.0, 9.5))[v])]
         for _, M in inst[name]:
             out += [hold_put(M, c) for c in body + extra]
     gallery = []
     for k in range(8):
         a = math.radians(-9.5 + 25 * k)
         c = (20.6 * math.cos(a), 20.6 * math.sin(a))
-        gallery.append(rotated_box(c[0], c[1], 5.0, 5.7, (45.4, walk), round(math.degrees(a), 2)))
-    for _, M in inst['baszta']:
+        gallery.append(rotated_box(c[0], c[1], 5.0, 5.7, (45.4, walk + 0.25), round(math.degrees(a), 2)))
+    for _, M in inst['baszta'] + inst['baszta_b']:
         out += [hold_put(M, c) for c in hold_tower(18.5, 15.0, 84.0, 0.0, walk) + gallery]
     for _, M in inst['brama_baszta']:
         out += [hold_put(M, c) for c in hold_tower(20.5, 17.0, 92.0, 0.0, walk)]
@@ -7132,18 +7137,39 @@ def hold_collision(objs, spec):
     f = (X - 15.5, Y - 9.0, 0.25)
     out += [cyl(f[:2], 4.0, (2.0, 7.6)), frame_box(f, (-8.0, 5.4), (-2.4, 2.4), (7.6, 12.0)),
             frame_box(f, (3.1, 12.1), (-8.9, -3.9), (2.0, 6.8)), frame_box((X - 13.0, Y + 13.0, 0.1), (-8, 8), (-3.4, 3.4), (2.0, 7.4))]
-    for a, _, XF in mega:
+    for a, _, _ in art['pen_stone']:
         x, y, w, d, h, rz = a[:6]
-        if abs(x + 84) < 26 and abs(y + 54) < 31 and XF.translation.length < 1e-6:
-            out.append(rotated_box(round(x, 2), round(y, 2), w / 2, d / 2, (0, round(h - 0.2, 1)), round(math.degrees(rz), 2)))
+        out.append(rotated_box(round(x, 2), round(y, 2), w / 2, d / 2, (0, round(h - 0.2, 1)), round(math.degrees(rz), 2)))
+    for a, _, _ in art['pen_rail']:
+        out.append(seg_box(a[0], a[1], 2.0, (0, 12.0)))
+    # the pen's gate: its post, the hurdle swung out on it
+    out += [cyl((-56.4, -72.2), 1.9, (0, 19.0)), seg_box((-54.8, -71.1), (-48.4, -83.6), 1.6, (0, 14.4))]
     for s in (-1, 1):
         for e in (0, 1):
             out.append(cyl((-62.0 + e * 5, -54.0 + s * (15.8 - e * 1.4)), 1.7, (0, 14.0)))
     for x, y, r, h in ((-96, -72, 8, 9.4), (-90, -76, 6, 5.8)):
         out += [cyl((x, y), round(r * q, 2), (0, round(h * t, 1))) for q, t in ((0.96, 0.5), (0.72, 0.8), (0.4, 0.98))]
     out.append(box((-104, -98), (-58, -38), (0, 4.5)))
-    for d in ((-98, -96, 15, 10, 7), (95, -98, 16, 10, 7), (-60, -104, 14, 6, 4), (62, -104, 13, 6, 4), (-104, -8, 10, 9, 6), (96, -8, 10, 8, 6)):
+    for d in ((-98, -96, 15, 10, 7), (95, -98, 16, 10, 7), (-60, -104, 14, 6, 4), (62, -104, 13, 6, 4), (-104, -8, 10, 9, 6)):
         out += hold_mound(*d)
+    # the champion's place (its meshes are in the keep's file): the dais, the seat between its arms, the stones of the back,
+    # the two fires, the hearth in the terrace wall, the shield on the ramp's wall; the axe on the terrace by its haft
+    out += [box((93.2, 110.0), (-37.4, -12.6), (0, 2.8)), box((98.0, 108.0), (-32.4, -17.6), (2.8, 11.6)),
+            box((97.0, 107.0), (-36.2, -31.8), (2.8, 16.2)), box((97.0, 107.0), (-18.2, -13.8), (2.8, 16.2)), box((104.6, 110.0), (-36.0, -14.0), (2.8, 28.0))]
+    for x, y in ((90.5, -40.0), (94.0, -8.5)):
+        out += [cyl((x, y), 3.5, (0, 7.0)), cyl((x, y), 4.6, (7.0, 9.4))]
+    out += [box((59.2, 84.8), (-5.4, -1.0), (0, 18.0)), box((52.8, 55.2), (-15.0, -0.4), (0, 16.0)), box((52.8, 53.8), (-34.0, -17.0), (0, 14.4))]
+    out += [cyl((-76.5, -15.5), 1.9, (0, 6.0)), cyl((-75.6, -12.4), 1.9, (4.0, 13.0))]
+    # along the court's edges: the split shield, the sledge, the bones, the fallen stones
+    out += [frame_box(art['SHIELD'], (-7.6, 7.6), (-0.8, 3.4), (0, 7.0)), frame_box(art['SHIELD'], (-7.0, 7.6), (-9.6, -0.8), (0, 2.4)),
+            frame_box(art['SLEDGE'], (-8.2, 9.8), (-4.8, 4.8), (0, 9.0)), cyl(art['BONES'][:2], 8.0, (0, 2.4)), cyl(art['BONES'][:2], 5.0, (2.4, 6.0))]
+    out += [frame_box((x, y, rz), (-6.6 * k, 6.6 * k), (-4.4 * k, 4.4 * k), (0, 6.6 * k)) for x, y, rz, _, k in art['BLOCKS']]
+    # the pen's side: the pan on its boulder, the hay by the gate, the manger, the drifts at the walls' feet as steps
+    x, y, r, h = art['HAY']
+    out += [cyl(art['PAN'], 2.8, (12.4, 17.0)), cyl((x, y), round(r * 0.85, 2), (0, round(h * 0.45, 1))), cyl((x, y), round(r * 0.5, 2), (0, round(h * 0.85, 1))),
+            frame_box(art['TROUGH'], (-8.2, 8.2), (-2.9, 2.9), (0, 4.7))]
+    for x, y, a, hw, q, h in art['DRIFTS']:
+        out += [frame_box((x, y, a + math.pi / 2), (-hw * u, hw * u), (-q * v, 1.0), (0, round(h * t, 1))) for u, v, t in ((0.8, 0.6, 0.38), (0.6, 0.3, 0.7))]
     out += storey_boxes(objs, {'names': ['twierdza_turnie'], 'step': 4.0, 'tol': 5.0, 'high': (40.0, 14.0), 'zmin': 1.6, 'foot': 30.0})
     return out
 
@@ -7179,6 +7205,10 @@ def hold_keep_collision(objs, spec):
     for part, M in inst['misa']:
         if part == 'b':
             out += hold_bowl(M)
+    # the great beast's ribs: each one's foot and the shaft over it
+    for x, y, z in ((32.0, -8.0, up + 3), (31.0, 26.0, up), (33.0, 40.0, up)):
+        for s in (-1, 1):
+            out += [cyl((s * x, y), 3.3, (z, z + 6)), cyl((s * (x + 2.8), y - 0.5), 3.5, (z + 6, z + 17))]
     # the giants' table 15 up and their benches 8 up, walked under
     tx, ty = 74.0, 30.0
     out.append(box((tx - 6.8, tx + 6.8), (ty - 18, ty + 18), (up + 13, up + 15.2)))
@@ -7190,6 +7220,7 @@ def hold_keep_collision(objs, spec):
     # the frozen stream a stud up, the lower falls into the outer court, the upper falls down the keep
     out += [box(x, y, (up, up + 1.0)) for x, y in (((-63, -37), (-1, 12)), ((-61, -34), (12, 26)), ((-58, -31), (26, 38)), ((-55, -27), (38, 47)))]
     out += [box((-66, -37), (-11, -1), (0, 12.0)), box((-65, -38), (-7.5, -1), (12.0, up + 1.0)), box((-63, -39), (-20, -11), (0, 0.9)),
+            box((-66, -39), (-14.0, -11), (0.9, 4.0)), box((-56, -25), (42.6, 45.0), (up, up + 3.0)),
             box((-59, -20), (45.0, 54), (up, 80.0))]
     # the keep
     for s in (-1, 1):
@@ -7213,29 +7244,32 @@ def hold_keep_collision(objs, spec):
 
 
 HOLD_MATS = dict(PREPARED_MATS, kam='Slate', kam2='Slate', kam3='Slate', plyta='Slate', plyta2='Slate', lod='Ice', lod2='Ice', lod3='Ice',
-                 lod_g='Ice', snieg='Snow', snieg2='Snow', kora='Wood', drewno='Wood', sloj='Wood', metal='Metal', kosc='SmoothPlastic',
+                 lod_g='Ice', snieg='Snow', snieg2='Snow', slad='Snow', kora='Wood', drewno='Wood', sloj='Wood', metal='Metal', kosc='SmoothPlastic',
                  futro='Fabric', baner='Fabric', znak='Fabric', zar='Neon', ogien='Neon', ogien2='Neon', okno='Neon', zimny='Neon')
+HOLD_HEARTH = 72.0  # the hearth in the terrace wall, by the champion's seat
 HOLD_GLOW = ['twierdza_zar', 'twierdza_ogien', 'twierdza_ogien2', 'twierdza_okno', 'twierdza_zimny', 'twierdza_znak']
 PREPARED['world_giants_hold_01'] = {
     # Lodowe Szczyty, the Frost Giants' Hold (frostpeak_pass, 78-86), the first of two files at one origin: a horseshoe of
     # curtain walls 293 x 298 with their walk at 48, six towers, the gatehouse as the giant king's head (its passage 34
     # wide, the doors half open), the outer court with the plaza, the forge and the mammoths' pen. The origin is on the
     # way in at the outer court's level, 136 inside the gate's face; the way in at -Y.
-    'art': 'twierdza-olbrzymow/v02_a.glb', 'source': 'swiat.twierdza-olbrzymow v02', 'prefix': 'twierdza',
-    'art_build': 'twierdza-olbrzymow/build_v02.py', 'drop': ['world_giants_hold_01__ref'], 'mats': HOLD_MATS, 'shadowless': HOLD_GLOW,
+    'art': 'twierdza-olbrzymow/v03_a.glb', 'source': 'swiat.twierdza-olbrzymow v03', 'prefix': 'twierdza',
+    'art_build': 'twierdza-olbrzymow/build_v03.py', 'drop': ['world_giants_hold_01__ref'], 'mats': HOLD_MATS, 'shadowless': HOLD_GLOW,
     'lights': [fire(p, 45, 2.0, '#FF8033') for p in ((-31, -169, 30), (31, -169, 30), (-46, -99, 30), (50, -101, 30))] + [
-        fire((74, -58, 12), 30, 1.8, '#FF8033')],
+        fire((74, -58, 12), 30, 1.8, '#FF8033'),
+        fire((HOLD_HEARTH, -9, 8), 34, 2.2, '#FF8033'), fire((90, -36, 16), 32, 1.8, '#FF8033'), fire((91, -11, 16), 32, 1.8, '#FF8033'),
+        fire((57, -26, 16), 30, 1.6, '#FF8033'), fire((-55, -71, 24), 40, 1.8, '#FF8033'), fire((-63, -36, 21), 34, 1.6, '#FF8033')],
     'fx': [{'kind': 'smoke', 'p': (93.0, -58.0, 66.0), 'color': '#6E7480'}],
     'collide_fn': hold_collision,
 }
 PREPARED['world_giants_hold_keep_01'] = {
     # the second file: the upper court at 24 with the giants' stair, the players' ramps up to it and on to the wall
     # walks, the table, the frozen falls, the keep (185, its crown of ice 208) round the open throne hall
-    'art': 'twierdza-olbrzymow/v02_b.glb', 'source': 'swiat.twierdza-olbrzymow v02', 'prefix': 'twierdza',
-    'art_build': 'twierdza-olbrzymow/build_v02.py', 'drop': ['world_giants_hold_keep_01__ref'], 'mats': HOLD_MATS, 'shadowless': HOLD_GLOW,
+    'art': 'twierdza-olbrzymow/v03_b.glb', 'source': 'swiat.twierdza-olbrzymow v03', 'prefix': 'twierdza',
+    'art_build': 'twierdza-olbrzymow/build_v03.py', 'drop': ['world_giants_hold_keep_01__ref'], 'mats': HOLD_MATS, 'shadowless': HOLD_GLOW,
     'lights': [fire(p, 40, 1.6, '#FF8033') for p in ((-20, 45, 54), (20, 45, 54))] + [
         light(p, 40, 1.6, '#66CCFF', lamp=False) for p in ((-32, -30, 57), (32, -30, 57))] + [
-        fire((3, 83, 33), 50, 2.2, '#FF8033'), fire((0, 98, 64), 50, 1.2, '#FF8033'),
+        fire((3, 83, 33), 50, 2.2, '#FF8033'), fire((0, 98, 64), 50, 1.2, '#FF8033'), fire((4, 100, 205), 60, 1.6, '#FF8033'),
         light((-40, 40, 62), 55, 1.8, '#59ADFF', lamp=False), light((-50, -18, 16), 30, 1.4, '#59ADFF', lamp=False),
         light((-36, 56, 136), 55, 1.4, '#59ADFF', lamp=False)],
     'collide_fn': hold_keep_collision,
