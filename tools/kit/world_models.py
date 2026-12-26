@@ -4788,8 +4788,9 @@ def toad_collision(objs, spec):
     root = [(31.4, 31.4, 0.3), (28.5, 30.9, 2.9), (25.0, 30.4, 4.8), (20.0, 30.4, 7.2), (16.6, 29.6, 9.0)]
     out = solid_boxes(objs, {'names': ['mokradel_pien'], 'step': 2.0, 'tol': 2.0, 'zmin': 1.6, 'foot': 4.0,
                              'ground': grass})
-    out += solid_boxes(objs, {'names': ['mokradel_glowa'], 'step': 2.0, 'tol': 1.6, 'zmin': 1.0, 'foot': 1.6, 'fuse': 4.0,
+    head = solid_boxes(objs, {'names': ['mokradel_glowa'], 'step': 2.0, 'tol': 1.6, 'zmin': 1.0, 'foot': 1.6, 'fuse': 4.0,
                               'ground': grass, 'keep_out': toad_gape})
+    out += [dict(b, z=(-3.2, b['z'][1])) if b['z'][0] < 1.0 else b for b in head]  # (its forelegs down to the pond's bed)
     out += solid_boxes(objs, {'names': ['mokradel_korzenie'], 'step': 2.0, 'tol': 1.5, 'zmin': 1.0, 'foot': 4.0,
                               'ground': grass, 'paths': ((root, 1.3),)})
     out += walk_path(root, 1.4)

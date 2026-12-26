@@ -1951,6 +1951,7 @@ table.insert(PLACEMENTS, {
 	pads = { { x = 0, y = 0, rIn = 60, rOut = 72, h = -0.4, material = "Grass" } },
 	-- the mire, and the snarers' gear round the Elite's wallow (the model's own since v02)
 	clears = { { 0, 0, 78 }, { 52, -52, 30 } },
+	keep = { { 51.3, -47.8, 35.6 } },
 	persistent = false,
 	replacesBuilds = { "Ground_toadstools_meadows_toadmire_1" },
 	sites = { "toadHall" },

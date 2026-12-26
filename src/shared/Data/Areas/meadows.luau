@@ -145,6 +145,8 @@ local function avoidSpots(): { Types.Circle }
 		{ x = 716, z = 300, r = 96 }, -- the Bears' Ravine's model (Data/WorldModels bear_ravine), the bowl round the waterfall
 		-- prepared: toad_mire
 		{ x = SITES.toadHall.x, z = SITES.toadHall.z, r = 90 },
+		-- the snarers' gear round its Elite's wallow (2026-12-26, the model's v02: `keep`)
+		WorldModels.keepOff("toad_mire")[1],
 		-- prepared: old_oakwood
 		{ x = SITES.wallow.x, z = SITES.wallow.z, r = 108 }, -- the Old Oakwood (Data/WorldModels old_oakwood)
 		-- prepared: rabbit_glade

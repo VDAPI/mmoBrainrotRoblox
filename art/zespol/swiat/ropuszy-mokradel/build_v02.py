@@ -1,23 +1,15 @@
-"""Ropuszy Mokradel v01 (swiat.ropuszy-mokradel): the Toads' Mire on Zabie Oczko in Szepczace Laki (lvl 4-8).
+"""Ropuszy Mokradel v02 (swiat.ropuszy-mokradel): the Toads' Mire on the Whispering Meadows (lvl 5-8), reworked 2026-12-26.
 
-A lush boggy hollow. A shallow horseshoe pond (wadeable, 1.3 deep) bends round a dry grassy island, the toads' plaza;
-giant lily pads lie over it as stepping stones to the landmark: an enormous half-sunken mossy tree stump (~38 studs),
-hollow, open at the front and at the broken top, the Toad King's hall with a mossy seat and softly glowing mushrooms.
-Shelf mushrooms wind up its outside like steps to the low edge of the break. Four leaning willows trail their curtains
-over the water. A crooked plank footbridge winds from the island to the hall's porch, a frog-catcher's abandoned punt
-rots in the reeds with its net, creel and lantern. Two giant red toadstools flank the way in. Cattails, water lilies,
-frogspawn, fireflies. No crosses, no hanging arms: every lantern stands ON its post.
+A murky horseshoe pond bends round the toads' trodden island. Over it squats the landmark: an ancient toad of mossy stone
+grown into the foot of a hollow stump, heavy-lidded amber eyes, its gape the way into the Toad King's hall (a seat of mud
+and lily leaves). Two half-sunken stone toads flank the way in. What says "toads": webbed prints, frogspawn, the remains
+of their meals. East of the way in the Elite's wallow, the snarers' gear round it (lean-to, net rack, cages, hoop net).
+The big shapes are distance fields cut into facets (sculpt); v01 is build.py.
 
-Units: 1 Blender unit = 1 stud. Origin = the footprint's middle, z 0 = the map's height 0 (the water at -1 = the pond
-level of the Meadows). The approach comes from -Y, the stump is at +Y. Blender Z up, the GLB is Y up (game: x, z, -y).
-One object per element group (mokradel_<group>), each with its own material slots, object origin = bottom centre; the
-1-stud marker cube `world_toad_mire_01__ref` sits at the scene origin.
+Units: 1 Blender unit = 1 stud (the game places it at scale 1.15: a player is 4.35 here). Origin = the ground's level, the
+pond at -1 = the lake's level. The way in at -Y. One object per element group (mokradel_<group>), material slots by key.
 
-    /tmp/bpyenv/bin/python build.py --ver v01 [--no-render] [--samples 24] [--shots 1234] [--scale 100] [--out DIR]
-
-Renders (Cycles, 1 thread): <ver>_1 3/4 game camera, <ver>_2 low 3/4 from the other side, <ver>_3 top-down footprint,
-<ver>_4 player eye on the approach path. Ground outside the outline, trees, ridges, toads and the figure are
-render-only. Montage: python3 montage.py v01 "<tris>"
+    /tmp/bpyenv/bin/python build_v02.py --ver v02 [--no-render] [--samples 24] [--shots 1234] [--out DIR]
 """
 import math
 import os
@@ -1227,7 +1219,8 @@ def ground():
         s = shore(c.x, c.y)
         k = math.sin(c.x * 0.09 + 0.7) + math.sin(c.y * 0.12 - 0.4) + rr.uniform(-0.55, 0.55)
         e = edge(c.x, c.y)
-        w = mud(c.x, c.y) * (0.45 + 0.55 * smooth((0.99 - e) / 0.09)) + rr.uniform(-0.13, 0.13)
+        thin = smooth((0.985 - e) / 0.2)          # the way frays into the meadow at the turf's rim, no cut end
+        w = mud(c.x, c.y) * (0.12 + 0.88 * thin) + rr.uniform(-0.13, 0.13) * (1 + 1.6 * (1 - thin))
         if s > 1.6:
             m = 'dno'
         elif s > -0.35:
