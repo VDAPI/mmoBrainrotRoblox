@@ -4,7 +4,7 @@ up beside the rider's shoulder; from each hangs a tall lantern with cold blue gl
 lanterns, only the last one lit ("the last light" of the quest). Small things: a rope ladder rolled up behind the saddle, a coil of rope, an oil
 can, a wick trimmer in its sheath, spare wicks, the watchman's bell, his knitted scarf, a small lamp on the horse's brow, soot on the iron.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_latarnia.py --variant v2 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I kon_latarnia.py --variant v3 --out DIR [--only sheet,close,...] [--fast]
 
 Glass glows by the emissive map only (`write_glow` -> `_emisja.png`, in the GLB too). Saddle, girth, stirrups: kon_baza.py; the cloth over the
 old stirrup: kon_kupiec.Merchant.skirt; embroidery threads: kon_herold.stitched.
@@ -29,8 +29,9 @@ NAVY, NAVY_D, NAVY_L = "#1E2742", "#101626", "#333D5C"
 SILVER, SILVER_D, SILVER_E = "#B4BAC4", "#6C7480", "#DDE2E8"
 BLUE, BLUE_L, BLUE_D = "#5AA4FF", "#BFE0FF", "#1B4C9C"
 TACK, WORN = "#29221F", "#6F5A4A"
-SLATE = "#4B5364"  # the scarf
-VARIANT = "v2"
+SLATE = "#363D4E"  # the scarf
+THREAD, THREAD_D = "#8D9197", "#5C6169"  # embroidery: old silver
+VARIANT = "v3"
 for _s, _p in (("silver", (0.42, 0.62, 0.0, 0.0)), ("lampglass", (0.34, 0.0, 0.0, 0.0)), ("pewter", (0.46, 0.70, 0.0, 0.0))):
     if _s not in K.SLOTS:
         K.SLOTS.append(_s)
@@ -52,7 +53,7 @@ def lay_lamppane(cv):
     cv.img = np.broadcast_to(P.hexf(BLUE_D), cv.img.shape).copy()
     q = np.hypot(t / 0.42, (v - 0.42) / 0.50)
     cv.img = L.mix(cv.img, BLUE, 1 - smooth(0.55, 1.20, q + 0.08 * n))
-    w = 0.20 * np.clip(np.sin(np.clip((v - 0.12) / 0.66, 0, 1) * math.pi) ** 0.7 * (1.25 - 0.75 * v), 0, 1)
+    w = 0.20 * np.clip(np.clip(np.sin(np.clip((v - 0.12) / 0.66, 0, 1) * math.pi), 0, 1) ** 0.7 * (1.25 - 0.75 * v), 0, 1)
     f = 1 - smooth(w * 0.55, w * 1.25 + 0.02, np.abs(t))
     cv.img = L.mix(cv.img, BLUE_L, f * smooth(0.10, 0.16, v) * smooth(0.80, 0.74, v) * 0.85)
     cv.mul(1 - 0.35 * smooth(0.80, 1.0, v + 0.1 * n))
@@ -80,16 +81,40 @@ def lay_iron(seed=1, soot=0.0, bands=()):
     return f
 
 
+def rust(cv, k):
+    """Rust in patches where `k` allows it: brown bloom, orange in its middle, rough."""
+    n = 0.65 * noise(cv, 0.09, 31) + 0.5 * noise(cv, 0.022, 32)
+    q = smooth(0.02, 0.40, n + 0.55 * k - 0.30) * smooth(0.0, 0.3, k)
+    cv.img = L.mix(cv.img, "#3E2A20", q * 0.75)
+    cv.img = L.mix(cv.img, "#63402B", smooth(0.35, 0.75, n + 0.55 * k - 0.30) * smooth(0.0, 0.3, k) * 0.45)
+    cv.hgt = cv.hgt + 0.5 * q * noise(cv, 0.014, 33)
+
+
+def lay_rusty(cv):
+    """The yoke and its cuffs: rust creeps in from the edges, where the wet cloth lies."""
+    e = np.minimum(np.minimum(cv.V, 1 - cv.V) * cv.H, 0.2) / 0.2
+    rust(cv, 0.80 - 0.50 * smooth(0.0, 0.6, e))
+
+
+def lay_collar_iron(cv):
+    """A forged collar on the pole: hammer flats round it, its crown rubbed bright, dark in the grooves."""
+    lay_iron(12)(cv)
+    v = cv.V
+    cv.mul(1 - 0.45 * np.exp(-((v - 0.30) / 0.05) ** 2) - 0.45 * np.exp(-((v - 0.70) / 0.05) ** 2))
+    cv.img = L.mix(cv.img, "#9AA1A9", np.exp(-((v - 0.5) / 0.10) ** 2) * 0.45)
+
+
 def lay_pole(cv):
-    """The pole: a square bar twisted in two places, smooth between; its ridges bright, soot near the lantern's end (V 1)."""
+    """The pole: a square bar twisted in two places, smooth between; soot near the lantern's end (V 1), rust near the yoke."""
     lay_iron(3)(cv)
     v = cv.V
     on = np.clip(smooth(0.30, 0.33, v) * smooth(0.52, 0.49, v) + smooth(0.02, 0.05, v) * smooth(0.14, 0.11, v), 0, 1)
     t = np.modf(cv.sv / 0.115 + cv.U + 50)[0]
     s = np.sin(math.pi * t)
-    cv.mul(1 + on * (0.75 * s - 0.55))
-    cv.img = L.mix(cv.img, SILVER, on * np.clip(s * 3 - 2.35, 0, 1) * 0.75)
-    cv.hgt = cv.hgt + on * 1.5 * s
+    cv.mul(1 + on * (0.32 * s - 0.24))
+    cv.img = L.mix(cv.img, "#7C848D", on * np.clip(s * 3 - 2.35, 0, 1) * 0.35)
+    cv.hgt = cv.hgt + on * 1.2 * s
+    rust(cv, smooth(0.11, 0.0, v) * 0.9)
     cv.img = L.mix(cv.img, "#0E0E10", smooth(0.90, 1.0, v) * 0.6)
 
 
@@ -113,7 +138,7 @@ def lay_wool(cv, x, y, seed=1):
 
 
 def lamp_tile(lit, w=300, h=440):
-    """An embroidered lantern: ring, hood, six-sided cage, foot. Lit: pale glass and rays round it; dark otherwise."""
+    """An embroidered lantern: ring, hood, two posts, foot. Lit: pale glass and rays round it; else dull glass and a cold black wick."""
     im = Image.new("RGBA", (w * 2, h * 2), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     at = lambda x, y: ((0.5 + x) * 2 * w, (1 - y) * 2 * h)  # noqa: E731
@@ -129,20 +154,44 @@ def lamp_tile(lit, w=300, h=440):
             c = np.array([0, 0.42 / asp])
             q = [c + u * r0 + n, c + u * r1, c + u * r0 - n]
             poly(BLUE, *[(x, y * asp) for x, y in q])
-    line = SILVER_E
+    line = THREAD
     d.ellipse((*at(-0.075, 0.965), *at(0.075, 0.865)), outline=px(line), width=int(0.030 * 2 * w))
     poly(line, (-0.055, 0.87), (0.055, 0.87), (0.075, 0.80), (0.27, 0.695), (0.27, 0.655), (-0.27, 0.655), (-0.27, 0.695), (-0.075, 0.80))
     poly(line, (-0.215, 0.665), (0.215, 0.665), (0.175, 0.215), (-0.175, 0.215))
-    gl = BLUE if lit else "#0E1529"
-    for a, b in ((-0.165, -0.065), (-0.035, 0.035), (0.065, 0.165)):
-        poly(gl, (a, 0.63), (b, 0.63), (b * 0.80, 0.25), (a * 0.80, 0.25))
+    poly(THREAD_D, (-0.27, 0.672), (0.27, 0.672), (0.27, 0.655), (-0.27, 0.655))
+    poly(BLUE if lit else "#232B3E", (-0.168, 0.63), (0.168, 0.63), (0.134, 0.25), (-0.134, 0.25))
     if lit:
-        poly(BLUE_L, (0, 0.61), (0.045, 0.42), (0.03, 0.29), (-0.03, 0.29), (-0.045, 0.42))
-        for s in (-1, 1):
-            poly(BLUE_L, (s * 0.115, 0.56), (s * 0.140, 0.42), (s * 0.115, 0.30), (s * 0.09, 0.42))
+        poly(BLUE_L, (0, 0.61), (0.060, 0.42), (0.04, 0.29), (-0.04, 0.29), (-0.060, 0.42))
+        for x in (-1, 1):
+            poly(THREAD, (x * 0.103, 0.63), (x * 0.120, 0.63), (x * 0.096, 0.25), (x * 0.080, 0.25))
+    else:
+        poly("#36415A", (-0.150, 0.61), (-0.105, 0.61), (-0.090, 0.40), (-0.125, 0.40))  # a cold gleam on the glass
+        ink = "#07080C"
+        poly(ink, (-0.080, 0.25), (0.080, 0.25), (0.055, 0.315), (-0.055, 0.315))
+        poly(ink, (-0.022, 0.31), (0.022, 0.31), (0.024, 0.41), (0.056, 0.475), (0.028, 0.495), (-0.016, 0.43))
     poly(line, (-0.235, 0.225), (0.235, 0.225), (0.265, 0.155), (-0.265, 0.155))
     poly(line, (-0.20, 0.158), (0.20, 0.158), (0.20, 0.110), (-0.20, 0.110))
     return np.asarray(im.resize((w, h), Image.LANCZOS), np.float32) / 255
+
+
+def satin(cv, rgb, a, x, y, across, up=0.9):
+    """Satin stitch with a direction: threads run along y, or along x where `across` is 1; every thread its own tone, the seam between two
+    directions dark, one dark couching thread round the figure."""
+    sh = np.clip(L.K.blur(a.astype(np.float32), cv.ppu * 0.016) * 1.7, 0, 1) * (1 - a)
+    cv.mul(1 - 0.45 * sh)
+    n = noise(cv, 0.03, 71)
+    th = np.zeros(a.shape)
+    for q, k in ((x + 0.10 * y, 1 - across), (y + 0.10 * x, across)):
+        t = q / 0.031 + 0.25 * n
+        tone = np.modf(np.abs(np.sin(np.floor(t) * 12.9898) * 43758.5453))[0]
+        th = th + k * (0.70 * np.sin(math.pi * (t - np.floor(t))) + 0.30 * tone)
+    st = 0.70 + 0.42 * th
+    soft = L.K.blur(a.astype(np.float32), cv.ppu * 0.014)
+    st = st * (0.72 + 0.28 * smooth(0.55, 0.95, soft))
+    seam = 4 * across * (1 - across)
+    st = st * (1 - 0.30 * seam)
+    cv.img = cv.img * (1 - a[..., None]) + np.clip(rgb * st[..., None], 0, 1) * a[..., None]
+    cv.hgt = cv.hgt * (1 - 0.7 * a) + up * 1.1 * soft + 0.45 * a * th
 
 
 def lay_hem(cv, d, s, band=0.17):
@@ -153,10 +202,10 @@ def lay_hem(cv, d, s, band=0.17):
     y = (d - band * 0.26) / (band * 0.56)  # 0 the flame's foot .. 1 its tip
     w = 0.034 * np.clip(np.sin(np.clip(y, 0, 1) ** 0.62 * math.pi), 0, 1)
     f = (1 - smooth(w - 0.004, w + 0.004, np.abs(x))) * (y > 0.02) * (y < 0.98)
-    stitched(cv, np.broadcast_to(P.hexf(SILVER), cv.img.shape), f, d, s, 0.8)
+    stitched(cv, np.broadcast_to(P.hexf(THREAD), cv.img.shape), f, d, s, 0.8)
     for o in (0.022, band - 0.006):
         c = np.exp(-((d - o) / 0.0125) ** 2)
-        cv.img = L.mix(cv.img, SILVER_E, np.clip(c * 1.15, 0, 1) * (0.68 + 0.25 * np.sin((s + d) / 0.020 * 2 * math.pi)))
+        cv.img = L.mix(cv.img, "#9DA2A8", np.clip(c * 1.15, 0, 1) * (0.68 + 0.25 * np.sin((s + d) / 0.020 * 2 * math.pi)))
         cv.hgt = cv.hgt + 0.9 * c
 
 
@@ -171,7 +220,7 @@ def lay_blanket(cv):
     lay_hem(cv, d, s)
     side = np.minimum(s, M.read(cv, M.right))
     e = np.exp(-((side - 0.022) / 0.0125) ** 2)
-    cv.img = L.mix(cv.img, SILVER, e * 0.8)
+    cv.img = L.mix(cv.img, THREAD, e * 0.8)
     A = np.stack([M.read(cv, k) for k in (M.X, M.Y, M.Z)], -1)
     tot = float(M.along[-2].max())
     halo = np.zeros(cv.U.shape)
@@ -197,7 +246,8 @@ def lay_blanket(cv):
             halo = np.exp(-(r / 0.26) ** 2) * (r < 0.6)
             cv.img = L.mix(cv.img, "#3C6CC0", halo * 0.75)
         rgb = q[..., :3] / np.maximum(q[..., 3:], 1e-3)
-        stitched(cv, rgb, q[..., 3], y, x, 0.9)
+        t = y / h + 0.47  # (the hood and the foot are sewn across, posts and glass upright)
+        satin(cv, rgb, q[..., 3], x, y, np.maximum(smooth(0.645, 0.665, t), smooth(0.235, 0.215, t)))
         if lit:
             glow(cv, q[..., 3] * smooth(0.10, 0.28, rgb[..., 2] - rgb[..., 0]) * 0.75 + 0.10 * halo)
 
@@ -223,6 +273,14 @@ def lay_knit(cv):
     k = np.sin(math.pi * s) ** 0.7 * (0.55 + 0.45 * np.sin(math.pi * np.modf(x * 2 + 50)[0]))
     cv.mul(0.70 + 0.42 * k + 0.10 * n)
     cv.hgt = cv.hgt + 1.1 * k
+
+
+def lay_folds(cv):
+    """The scarf's long folds: U runs across it, its ends are the turned-in edges; dark in the creases between the ridges `scarf` models, pale on their crowns."""
+    lay_knit(cv)
+    f = 0.5 - 0.5 * np.cos(np.clip((cv.U - 0.14) / 0.72, 0, 1) * 4 * math.pi + 0.9 * np.sin(cv.V * 9) + 0.5 * noise(cv, 0.12, 6))
+    cv.mul(0.62 + 0.50 * f)
+    cv.img = L.mix(cv.img, "#59627A", np.clip(f - 0.72, 0, 1) * 0.7)
 
 
 def lay_scarfend(cv):
@@ -285,20 +343,21 @@ def lampsign(d, at):
 def lampsign_cut(d, at):
     def fill(*q):
         d.polygon([at(*p) for p in q], fill=255)
-    for a, b in ((0.325, 0.435), (0.460, 0.540), (0.565, 0.675)):
-        k = lambda x: 0.5 + (x - 0.5) * 0.80  # noqa: E731
-        fill((a, 0.62), (b, 0.62), (k(b), 0.22), (k(a), 0.22))
+    k = lambda x: 0.5 + (x - 0.5) * 0.80  # noqa: E731
+    fill((0.335, 0.62), (0.665, 0.62), (k(0.665), 0.22), (k(0.335), 0.22))
+    for q in (((0.425, 0.21), (0.575, 0.21), (0.545, 0.29), (0.455, 0.29)), ((0.480, 0.28), (0.520, 0.28), (0.525, 0.39), (0.560, 0.46), (0.530, 0.48), (0.483, 0.41))):
+        d.polygon([at(*p) for p in q], fill=0)
     d.line([at(0.24, 0.655), at(0.76, 0.655)], fill=255, width=int(0.012 * at.s))
 
 
 def styles():
-    st = base_styles(NAVY, NAVY_L, motif=lambda front: lay_tooled(front, lampsign, lampsign_cut, box=(-0.29, 0.13, 0.10, 0.80), raised="#A9B0BA", ground="#0F0D0D"))
+    st = base_styles(NAVY, NAVY_L, motif=lambda front: lay_tooled(front, lampsign, lampsign_cut, box=(-0.29, 0.13, 0.10, 0.80), raised="#8A9097", ground="#0F0D0D"))
     for k in ("flap-1", "flap1", "flap", "knee", "leathers", "hanger", "strap"):
         st[k]["col"] = TACK
     for sd in (-1, 1):
         st[f"flap{sd}"]["layers"][-1] = lay_light_rim(0.085, WORN)
     st["seat"]["col"], st["padded"]["col"] = "#332B29", "#26304E"
-    st["cantle"] = leather("#2C2422", 31, layers=[lay_tooled(1, lampsign, lampsign_cut, box=(-0.17, 0.17, 0.10, 0.88), raised="#A9B0BA", ground="#0F0D0D"),
+    st["cantle"] = leather("#2C2422", 31, layers=[lay_tooled(1, lampsign, lampsign_cut, box=(-0.17, 0.17, 0.10, 0.88), raised="#8A9097", ground="#0F0D0D"),
                                                   lay_light_rim(0.055, WORN)], stitch=False, rub=0.12)
     st["pommel"] = leather("#2C2422", 33, layers=[lay_light_rim(0.055, WORN)], stitch=False, rub=0.15)
     st["bowrim"]["col"] = "#1D1918"
@@ -309,9 +368,12 @@ def styles():
         st[f"rug{sd}"] = cloth(NAVY, [lay_front(sd), lay_road_dust(0.16, col="#6B6A66"), ZL.lay_wear(0.12, 0.10)], **dict(plain, fold_amount=0.42))
     st["rug"] = cloth("#141B31", [], **plain)
     st["rugc"] = cloth(NAVY, [lay_blanket, ZL.lay_wear(0.10, 0.10)], **dict(plain, fold_amount=0.30))
-    st["scarf"] = cloth(SLATE, [lay_knit], **plain)
+    st["scarf"] = cloth(SLATE, [lay_folds], **plain)
+    st["knot"] = cloth(SLATE, [lay_knit], **plain)
     st["scarfend"] = cloth(SLATE, [lay_scarfend], **plain)
     st["pole"] = cloth("#43484F", [lay_pole], **plain)
+    st["rusty"] = cloth("#3A3E45", [lay_iron(17), lay_rusty], **plain)
+    st["collar"] = cloth("#4A5058", [lay_collar_iron], **plain)
     st["iron"] = cloth("#3A3E45", [lay_iron(7)], **plain)
     st["ironlamp"] = cloth("#40454D", [lay_iron(8, soot=0.0, bands=(0.5,))], **plain)
     st["hood"] = cloth("#40454D", [lay_iron(9, soot=0.45, bands=(0.10,))], **plain)
@@ -330,6 +392,10 @@ def styles():
 
 
 # ---------------------------------------------------------------------------------------------------------- the set
+POLE3 = ((1.20, 3.03, 0.66), (1.48, 2.95, 0.80), (1.74, 3.08, 0.95), (1.87, 3.46, 1.04), (1.78, 3.90, 1.08), (1.56, 4.36, 1.09), (1.42, 4.88, 1.08),
+         (1.36, 5.42, 1.06), (1.41, 5.84, 1.06), (1.59, 6.05, 1.07), (1.78, 5.97, 1.08), (1.86, 5.80, 1.08), (1.81, 5.65, 1.08), (1.70, 5.65, 1.07), (1.66, 5.76, 1.06), (1.73, 5.82, 1.06))
+
+
 class Lantern(Merchant):
     CANTLE, POMMEL, BOW_SLOT = (3.94, 0.54, 9), (3.94, 0.40, 10), "hide"
     # the pole of the right side from the yoke's end on the hip to the tip of the crook. It passes under and outside the widest cape
@@ -337,9 +403,11 @@ class Lantern(Merchant):
     POLES = {"v1a": ((1.20, 3.03, 0.66), (1.52, 2.98, 0.74), (1.80, 3.16, 0.80), (1.95, 3.55, 0.84), (1.84, 3.98, 0.87), (1.62, 4.42, 0.88), (1.51, 4.92, 0.88),
                      (1.50, 5.42, 0.87), (1.57, 5.84, 0.88), (1.77, 6.07, 0.90), (1.97, 5.99, 0.92), (2.04, 5.80, 0.93),
                      (1.98, 5.65, 0.93), (1.86, 5.65, 0.92), (1.82, 5.76, 0.91), (1.89, 5.82, 0.91)),
+             # v3: farther back, where the capes are narrow, and 0.24 a side closer in
+             "v3": POLE3,
              "v1b": ((1.20, 3.03, 0.66), (1.42, 3.02, 0.95), (1.55, 3.25, 1.30), (1.60, 3.62, 1.58), (1.63, 3.98, 1.72), (1.70, 4.18, 1.82), (1.80, 4.16, 1.92),
                      (1.86, 4.02, 1.96), (1.82, 3.90, 1.96), (1.73, 3.90, 1.95), (1.71, 3.98, 1.94))}
-    LAMP = 1.12
+    LAMP = 1.05
 
     # ------------------------------------------------------------------------------------------------ the poles
     def spline(self, pts, n):
@@ -353,7 +421,7 @@ class Lantern(Merchant):
         st, b = self.st, self.b_iron
         t = np.linspace(-0.80, 0.80, 13)
         P0, N = self.cr(np.array([0.225, 0.290])[:, None], t[None], 0.105)
-        st.plate("yoke", P0, "blackiron", "iron", b, "Jarzmo", N, thick=0.045, dens=0.9)
+        st.plate("yoke", P0, "blackiron", "rusty", b, "Jarzmo", N, thick=0.045, dens=0.9)
         for i, q in enumerate(np.linspace(-0.66, 0.66, 8)):
             p, n = self.cr(0.258, q, 0.105)
             self.lathe(f"rivet{i}", p, ((-0.01, 0.036), (0.012, 0.032), (0.028, 0.014)), "silver", "silver", b, "Jarzmo", 6, axis=n, caps=(None, 0.031), share="rivet", inside=p - n)
@@ -363,7 +431,7 @@ class Lantern(Merchant):
             path = self.spline(np.vstack([hip, np.array(self.POLES.get(VARIANT, self.POLES["v1a"])) + V(0, 0, 0.05)]), 400)
             k = np.concatenate([np.linspace(0, 0.84, 28), np.linspace(0.84, 1, 15)[1:]])  # (denser round the curl)
             path = path[(k * 399).round().astype(int)]
-            rad = np.interp(k, (0, 0.80, 0.90, 1.0), (0.062, 0.060, 0.044, 0.024))
+            rad = np.interp(k, (0, 0.80, 0.90, 1.0), (0.056, 0.053, 0.040, 0.022))
             t = unit(np.gradient(path, axis=0))
             w = unit(np.cross(t, V(0, 0, 1)))  # (one steady frame: `Set.tube` picks its own at every point and tears in the curl)
             c = np.cross(w, t)
@@ -373,11 +441,11 @@ class Lantern(Merchant):
             st.pieces[-1].tube_path = [L.vec(p) for p in path * m]
             # the cuff on the hip, a bolt through it, a knob on the crook's crown
             a = unit(path[1] - path[0])
-            self.lathe(f"cuff{sd}", (path[0] + a * 0.06) * m, ((-0.11, 0.07), (-0.10, 0.095), (0.07, 0.085), (0.09, 0.060)), "blackiron", "iron", b, "Jarzmo", 8, axis=a * m,
+            self.lathe(f"cuff{sd}", (path[0] + a * 0.06) * m, ((-0.11, 0.07), (-0.10, 0.095), (0.07, 0.085), (0.09, 0.060)), "blackiron", "rusty", b, "Jarzmo", 8, axis=a * m,
                        share="cuff")
-            for i, q in enumerate((7, 15)):
+            for i, q in enumerate((4, 10, 17)):
                 a = unit(path[q + 1] - path[q - 1])
-                self.lathe(f"ring{sd}{i}", path[q] * m, ((-0.045, 0.064), (-0.03, 0.092), (0.03, 0.092), (0.045, 0.064)), "silver", "silver", b, "Latarnie", 7, axis=a * m, share="ring")
+                self.lathe(f"ring{sd}{i}", path[q] * m, ((-0.085, 0.056), (-0.070, 0.078), (-0.030, 0.074), (-0.022, 0.095), (0.022, 0.095), (0.030, 0.074), (0.070, 0.078), (0.085, 0.056)), "blackiron", "collar", b, "Latarnie", 7, axis=a * m, share="ring")
             i = 32 + int(np.argmin(path[32:, 1]))  # the lowest place of the curl: the ring rides there
             hook = path[i] - V(0, 0.02, 0)
             foot = self.lamp(sd, hook, b)
@@ -548,30 +616,42 @@ class Lantern(Merchant):
         w = unit(np.cross(V(1, 0, 0), u))
         w = w * np.sign(-w[2])
         hair = L.BVHTree.FromPolygons([L.Vector(q) for q in m.pos.tolist()], L.face_mask(m, (m.vgroup != "tail") & ~self.rein & ~self.hidden).tolist())
-        n = 30
+        n, wide = 30, np.linspace(-0.42, 0.72, 20)
         th = np.linspace(0, 2 * math.pi, n + 1)[:-1]
         d = u[None] * np.cos(th)[:, None] + V(1, 0, 0)[None] * np.sin(th)[:, None]
-        r0 = np.array([2.4 - min(hair.ray_cast(L.Vector((O + w * o + q * 2.4).tolist()), L.Vector((-q).tolist()), 2.4)[3] or 2.0 for o in (-0.10, 0, 0.10)) for q in d])
-        k = np.array([0.25, 0.5, 0.25])
-        for _ in range(2):
-            r0 = np.maximum(r0, np.convolve(np.pad(r0, 1, mode="wrap"), k, "valid"))
-        path = O + d * (r0 + 0.080)[:, None] + w * (0.26 * np.sin(th) ** 2)[:, None]
-        half = 0.165 + 0.035 * np.sin(th * 3 + 1)
-        ring = np.linspace(0, 2 * math.pi, 11)[:-1]
-        fold = lambda i, a: 1 - 0.26 * math.exp(-((a - 0.62 * math.sin(th[i] * 2 + 0.7)) / 0.30) ** 2) + 0.10 * math.sin(th[i] * 5 + a)  # noqa: E731  (two turns laid side by side, the line between them wanders)
-        rows = np.array([[path[i] + d[i] * math.cos(a) * 0.105 * fold(i, a if a < 3.2 else a - 2 * math.pi) + w * math.sin(a) * half[i] for a in ring] for i in range(n)])
-        i0 = int(np.argmin(np.abs(th - math.radians(202))))  # (its seam lies under the knot)
-        rows = np.concatenate([rows[i0:], rows[:i0 + 1]])
+        # the coat's (and the mane's) distance from the loop's middle, for every step round the neck and across the cloth
+        R0 = np.array([[2.4 - min(hair.ray_cast(L.Vector((O + w * o + q * 2.4).tolist()), L.Vector((-q).tolist()), 2.4)[3] or 2.0 for o in (a - 0.04, a + 0.04)) for a in wide] for q in d])
+        k, raw = np.array([0.25, 0.5, 0.25]), R0
+        for _ in range(2):  # (cloth bridges the hollows, but lies on what stands out)
+            R0 = np.maximum(R0, np.stack([np.convolve(np.pad(c, 1, mode="wrap"), k, "valid") for c in R0.T], 1))
+            R0 = np.maximum(R0, np.stack([np.convolve(np.pad(c, 1, mode="edge"), k, "valid") for c in R0]))
         bind = L.surface_bind(st, self.neck_skin | self.chest_skin, 14)
-        st.grid("scarf", rows, "felt", "scarf", bind, "Szal", closed=True, uv="norm", inside=path[0], dens=0.9)
-        st.pieces[-1].tube_path = [L.vec(p) for p in [*path[i0:], *path[:i0 + 1]]]
-        st.pieces[-1].turned = np.tile(np.cos(ring) < 0.4, n + 1)  # (its inner side lies in the coat on purpose)
+        i0 = int(np.argmin(np.abs(th - math.radians(202))))  # (its seam lies under the knot)
+        lean = 0.26 * np.sin(th) ** 2 + 0.085 * np.clip(np.cos(th), 0, 1)  # (forward on the crest too: clear of the rider's belly)
+        # two turns of a flat folded cloth; the second crosses over the first on the breast and the crest. Across: two ridges and a crease
+        cut = ((-0.98, -0.060), (-1.0, 0.016), (-0.62, 0.066), (-0.02, 0.030), (0.58, 0.070), (1.0, 0.018), (0.98, -0.060))
+        for t, (mid, half, lift) in enumerate(((lean - 0.075 + 0.030 * np.sin(2 * th), 0.150 + 0.020 * np.sin(3 * th + 1), 0 * th),
+                                               (lean + 0.115 + 0.085 * np.cos(th + 0.5), 0.125 + 0.020 * np.sin(2 * th + 2), 0.020 + 0.022 * np.cos(2 * th + 0.4)))):
+            rows = []
+            for i in range(n):
+                o = np.array([mid[i] + q * half[i] for q, _ in cut])
+                hgt = np.array([y + (lift[i] if y > 0 else 0) + (0.012 * math.sin(th[i] * 5 + q * 2 + t) if y > 0.02 else 0) for q, y in cut])
+                far = np.where(hgt < 0, np.minimum(np.interp(o, wide, raw[i]), np.interp(o, wide, R0[i])), np.interp(o, wide, R0[i]))
+                rows.append(O + d[i] * (far + hgt)[:, None] + w * o[:, None])
+            rows = np.array(rows)
+            c = rows[:, 3] - d * 0.6  # (deep in the neck: every face looks out of it)
+            if t == 0:
+                path = rows[:, 3]
+            rows, c = np.concatenate([rows[i0:], rows[:i0 + 1]]), np.concatenate([c[i0:], c[:i0 + 1]])
+            st.grid(f"scarf{t}", rows, "felt", "scarf", bind, "Szal", closed=False, uv="norm", inside=c[0], dens=0.9)
+            st.pieces[-1].tube_path = [L.vec(p) for p in c]
+            st.pieces[-1].turned = np.tile(np.array([y <= 0.02 for _, y in cut]), n + 1)  # (its inner side lies in the coat on purpose)
         i = i0
         c, out = path[i] + d[i] * 0.07, d[i]
         out = unit(out * [1, 0.2, 1])
         bb = self.rigid(c, self.chest_skin)
         x = unit(np.cross(V(0, 1, 0), out))
-        self.lathe("knot", c, ((-0.115, 0.05), (-0.07, 0.105), (0.05, 0.110), (0.115, 0.055)), "felt", "scarf", bb, "Szal", 8, caps=(-0.13, 0.13), dens=1.0, axis=unit(x + V(0, 0.35, 0)))
+        self.lathe("knot", c, ((-0.095, 0.045), (-0.055, 0.085), (0.045, 0.090), (0.095, 0.045)), "felt", "knot", bb, "Szal", 8, caps=(-0.105, 0.105), dens=1.0, axis=unit(x + V(0, 0.35, 0)))
         for j, (dx, ln) in enumerate(((-0.075, 0.44), (0.085, 0.56))):
             mid = [c + x * (dx + 0.10 * (1 - q) * np.sign(dx)) + V(0, -ln * (1 - q) - 0.03, 0) + out * (0.02 + 0.03 * j + 0.05 * math.sin(math.pi * (1 - q))) for q in (0.0, 0.25, 0.5, 0.75, 1.0)]
             for y, p in enumerate(mid):  # clear of the breast collar
@@ -683,4 +763,4 @@ if __name__ == "__main__":
         _settle(clash, frames, **kw)
         tuck_rug(clash.b, Lantern.last)
     L.settle = settle
-    run(Lantern, styles, "gear_mountskin_lantern", "Czaprak strazy latarn", "art/mounts/gear/gear_mountskin_lantern.glb", "v2", **CFG)
+    run(Lantern, styles, "gear_mountskin_lantern", "Czaprak strazy latarn", "art/mounts/gear/gear_mountskin_lantern.glb", "v3", **CFG)
