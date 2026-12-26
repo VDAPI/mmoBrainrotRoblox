@@ -4873,10 +4873,11 @@ def dab_open(x, y, lo, hi):
 
 def dab_cap(x, y, _g=[]):
     """The terrain kept under the drawn floor where, between the relief's points, it stood out of it: in the fall's niche
-    and by its pool, on the slope behind the arch (there the lowest floor round the point), on the wallow's far bank."""
+    and by its pool, on the slopes behind the arch and over the wallow (there the lowest floor round the point), on its far bank."""
     if not _g:
         _g.append(art_namespace('debowy-las/build_v02.py')['ground_z'])
-    if 37.0 < x < 50.0 and 18.0 < y < 34.0 or -15.0 < x < 13.0 and 33.0 < y < 45.0:
+    if (37.0 < x < 50.0 and 18.0 < y < 34.0 or -15.0 < x < 13.0 and 33.0 < y < 45.0 or -29.0 < x < -17.0 and 30.0 < y < 41.0
+            or 46.0 < x < 54.0 and 0.0 < y < 9.0):
         return round(max(-2.2, min(_g[0](x + r * math.cos(k * math.pi / 4), y + r * math.sin(k * math.pi / 4))
                                    for r in (0.0, 1.4, 2.8) for k in range(8))), 2)
     return round(_g[0](x, y) - 0.9, 2) if 41.0 < x < 53.0 and -8.0 < y < 7.0 else None
@@ -4885,6 +4886,7 @@ def dab_cap(x, y, _g=[]):
 def dab_collision(objs, spec):
     """The knolls' cliffs, the great trunk with its roots and the den as they stand (solid_boxes: arch and hollow open),
     the walked roots and logs, the climb up the right-hand root and the nine brackets, the trunks, the woodpile."""
+    ns = art_namespace('debowy-las/build_v02.py')
     grass = ray_trees(objs, ['dab_grunt_p', 'dab_grunt_t'])
     climb = [(23.0, 27.0, 0.4), (20.0, 25.0, 3.2), (17.0, 23.6, 4.3), (14.0, 21.8, 5.9), (11.6, 20.6, 7.4)]
     paths = tuple((p, h) for h, p in DAB_ROOTS + DAB_EARTH)
@@ -4910,9 +4912,19 @@ def dab_collision(objs, spec):
                            (round(hi - 0.9, 1), round(hi, 1))))
     out += [cyl((x, y), 2.3, (z - 1.0, z + h)) for x, y, z, h in (
         (-51.7, -40.7, 9.0, 16.0), (-56.6, 11.2, 17.0, 17.0), (-36.4, 51.6, 25.0, 16.0), (8.4, 58.9, 31.0, 16.0),
-        (49.1, 44.5, 20.0, 18.0), (55.5, -44.0, 11.0, 15.0))]
+        (47.1, 43.0, 20.0, 18.0), (55.5, -44.0, 11.0, 15.0))]
     out += [cyl((x, y), r, (-1.0, h)) for x, y, r, h in ((19.5, -36.5, 1.7, 9.5), (-19.0, -38.0, 1.6, 7.7),
                                                          (-22.0, -1.5, 1.5, 6.0))]
+    # the wallow and its banks, where the terrain's coarse voxels lie well under the drawn mud: a floor in small steps
+    low, inside, side = ns['ground_z'], ns['wallow_e'], 2.5
+    for i in range(6, 23):
+        for j in range(-11, 5):
+            x, y = (i + 0.5) * side, (j + 0.5) * side
+            if inside(x, y) < 1.5:
+                z = min(low(x + a * side / 2, y + b * side / 2) for a in (-1, 0, 1) for b in (-1, 0, 1)) - 0.1
+                if z < 5.0:
+                    out.append(box((i * side, (i + 1) * side), (j * side, (j + 1) * side), (-4.0, round(max(z, -1.7), 2))))
+    out += [cyl((x, y), r, (-3.0, -0.75)) for x, y, r in ((28.5, -14.0, 2.6), (39.5, -6.5, 2.2), (33.5, -4.0, 1.6), (37.5, -17.0, 1.9))]
     # the Stone Boar with its tusks and the slab it stands on
     out += solid_boxes(objs, {'names': ['dab_dzik'], 'step': 1.5, 'tol': 1.2, 'zmin': 1.2, 'foot': 3.0, 'ground': grass})
     out.append(seg_box((28.4, 6.8), (34.1, 14.7), 4.6, (-2.6, 0.6)))

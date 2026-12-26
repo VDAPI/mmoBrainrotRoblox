@@ -989,6 +989,8 @@ def oak(x, y, z, h, seed, tone, bend=(0, 0), score=None):
     for k in range(5):
         a = seed + math.tau * k / 5 + rr.uniform(-0.25, 0.25)
         L = r * rr.uniform(2.3, 3.4)
+        while L > r * 1.4 and ground_z(x + math.cos(a) * (L + 1.2), y + math.sin(a) * (L + 1.2)) < z - 0.5:       # (it stays on the knoll's top)
+            L -= 0.25
         gx, gy = x + math.cos(a) * L, y + math.sin(a) * L
         limb('korzen2' if k % 2 else 'korzen', (x + math.cos(a) * r * 0.6, y + math.sin(a) * r * 0.6, z + h * 0.075), (gx, gy, max(ground_z(gx, gy), z - 3) - 0.5), r * 0.62, r * 0.2, 5)
     top = P[-1]
@@ -1010,7 +1012,7 @@ def knoll_oaks():
     global G
     for i, (x, y, z, h, seed, tone, bend, score) in enumerate((
             (-51.5, -40.5, 9, 35, 11, 0, (-1.5, -2.0), -0.3), (-56, 11, 17, 36, 12, 1, (-3.0, 1.0), -0.6), (-36, 51, 25, 35, 13, 3, (-2, 3), None),
-            (8, 58.5, 31, 34, 14, 0, (2, 2), None), (48.5, 44, 20, 38, 15, 2, (3, 2.5), -2.2), (55, -43.5, 11, 33, 16, 3, (2.5, -2.5), 2.6))):
+            (8, 58.5, 31, 34, 14, 0, (2, 2), None), (46.5, 42.5, 20, 38, 15, 2, (3, 2.5), -2.2), (55, -43.5, 11, 33, 16, 3, (2.5, -2.5), 2.6))):
         G = 'deby_l' if i < 3 else 'deby_p'
         oak(x, y, z, h, seed, tone, bend, score)
 
