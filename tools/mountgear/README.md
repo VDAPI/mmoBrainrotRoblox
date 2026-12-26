@@ -301,3 +301,29 @@ The facts of the animal are in the head of `warg_baza.py`; discs, buckles and `s
 13. Taken by the raider set (`warg_najezdzca.py`): round shield on a chain, sheath of weapons, two files of rump plates, broad war strips. Reusable from it:
    `rag` (a cloth band of two real sides, closed at both ends, no `tube_path`: with one half of its faces turned inward), `chainrun` (real links along a path),
    `fc` (the head's surface for a browplate), `rides` (boards with a rider).
+
+### Drake sets (base `smok_baza.py`, boards `lew_board.py`, first set `smok_obsydian.py`)
+
+      python -I smok_obsydian.py --variant v2 --out DIR [--prev OLD.glb] [--only raw,... | tris | measure | quick,check,sheet,ride,close,rider,player,before,capes,gallop,feet,icon] [--fast]
+
+The facts of the animal are in the head of `smok_baza.py`; bows, seat rim, stirrups and `skin_of` come from `warg_baza.py`, buckles and discs from `lew_baza.py`.
+1. **The drake has no wings** and never flies (QuadRigs: "the wingless frost drake"): no wing bones, no glide pose, nothing to test. A storm or
+   rider set that wants wings has to bring them as gear.
+2. **What shows from behind is the tail**: it falls at 45 degrees toward the camera and no cape reaches past z 2.95. Stand things on it nearly plumb
+   (`RIDGE`: lean 0.05-0.2): leaned back they are seen end-on and turn into lumps. Turn them left and right by 0.6 and stand them 0.5 studs apart: their
+   points then break the outline of the tail, the only thing that still reads at 35 studs (upright ones 0.4 apart were a dark stripe). Second free place: outside |x| 1.3 at the haunches (`hips`), below y 3.4 (Straznik Lasu's cloak).
+3. **Dark on dark disappears.** Black blades on black plates over the whole tail (v1, first draft) read as noise; on a strap 0.4 wide, with the ice-white
+   spikes left bare beside it, they read at 35 studs. The body is bright blue, spikes white: black, gold, dark red stand out, silver and blue do not.
+4. Surfaces: `tl(s, f)` back and tail in one piece *over* the white spikes (s = studs along the spine, `along(s)` = its axis), `cr` croup, `br` barrel,
+   `sh` sides, `nk` neck all round, `ch` breast, `fc` face, `tp` the old saddle from above, `limb(sd, front)` shins (each leg has its own place: the
+   drake stands in a stride). Weights for the tail: `b_spine`, rigid things on it `L.point_bind(st, p, self.back, 60)`.
+5. The base takes the old brown saddle in: the seat lies on it (`tp`), over both lips; both bows stand just outside them. `CANTLE` (rise, lean) up to
+   0.26 / 8 clears every cape. On the back, z 1.3-2.2, nothing higher than 0.1 (`SCUTES`): blades there cut Zelazny Lord's cape. The girth covers the old strap and its rings.
+6. `reins()`: a ring on each cheek behind the mouth (`REIN["bit"]`: y, z; higher than 4.5 it sits round the eye), a strap along the neck to the pommel;
+   head, neck and saddle each move their part.
+   `fit` keeps the drawn shape of the pieces in `FIRM` (bows, torc, blades) and moves the rest by 0.08 at most: more bent the breast plate over the torc.
+7. A set subclasses `DrakeSet`, writes `signature` and `styles()` on `base_styles(hide, hide_d, hide_l, rub, metal, stitch)`; the drake's hide against
+   the set's own colours is the first thing to look at (`--only raw,quick`: six small views without the fit).
+8. Reusable from `smok_obsydian.py`: `blade` (a knapped blade, flat facets, two broad halves), `socket`, `lay_flakes` (volcanic glass), `pour` / `lay_mend` /
+   `lay_frame` (gold in a crack or on a rim, tagged as metal), `maps` + `finish` (tags "glass" and "gold" into the MR map).
+   Taken: obsidian ridge, blades at the hips, torc with two knobs, split chamfron, crown of shards on the flap, shards along the cantle.
