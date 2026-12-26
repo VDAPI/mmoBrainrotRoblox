@@ -1,8 +1,8 @@
 """The snow fox (pet_snowfox, the season s1 pet; postac.pet_sniezny_lis, 2026-12-26): an arctic fox on the red fox's body
 (`FoxBody`), but another animal: a round head on a short blunt muzzle, small round ears, a trunk that is all winter coat,
 a ruff in rows, thick furred legs and a tail as thick as the trunk. White that is never flat: every tuft is cold
-blue-grey at its root. It wears a woollen scarf of the frozen north: deep blue with a woven light pattern, its end lined
-with fur and flying behind, held by a brass snowflake.
+blue-grey at its root. It wears a woollen scarf of the frozen north: blue, two broad cream bands on its end lined with white
+fur; the end lies on the back (no bone of its own) and falls over the left flank; a brass snowflake holds it.
 
 Same skeleton as before (Data/PetRigs fits as it is). Budget: 8000 triangles, atlas 1024.
   python build.py snowfox --out DIR   (SNOWFOX_VARIANT = a | b, the two first tries)"""
@@ -12,11 +12,16 @@ import os
 
 import numpy as np
 
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
 import creature as cr
+import petkit as pk
 import sdf
 import texel as tx
-from quad import V, side
+from quad import V, seg_dist, side
 from spec_fox import FoxBody
+from spec_pup import SnowPup
 from spec_wolf import CLOTH, LOCK, METAL, UP, unit
 
 
@@ -31,11 +36,12 @@ class SnowFox(FoxBody):
                  shin=(0.077, 0.06), hock=(0.056, 0.058))
     PAWS = (0.073, 0.092, 0.044)
     TAIL_R = [0.095, 0.165, 0.205, 0.205, 0.115, 0.045]
-    TAIL_ROWS = ((0.45, 6, 0.24, 0.16, 0.18), (1.0, 8, 0.31, 0.2, 0.26), (1.55, 9, 0.34, 0.225, 0.32),
-                 (2.1, 10, 0.36, 0.235, 0.33), (2.65, 10, 0.35, 0.23, 0.3), (3.15, 9, 0.34, 0.21, 0.16),
-                 (3.6, 8, 0.32, 0.185, 0.05), (4.05, 6, 0.3, 0.15, 0.0))
+    TAIL_ROWS = ((0.45, 6, 0.32, 0.25, 0.08), (1.1, 7, 0.46, 0.33, 0.05), (1.75, 8, 0.52, 0.36, 0.06),
+                 (2.4, 8, 0.54, 0.36, -0.05), (3.05, 8, 0.5, 0.33, -0.17), (3.7, 7, 0.42, 0.27, -0.16))  # few, broad
     TAIL_UNDER = 0.66
-    TIP_TUFTS = (7, 0.39, 0.15)
+    TIP_TUFTS = (6, 0.39, 0.19)
+    CALM = 0.35  # how much of the coat's painted light and shade is taken back (the coat's own colour kept)
+    SOFT = 0.6  # how far a tuft's normals on the trunk and the tail turn to the skin's under it: no glitter from afar
     # the head: round, a short muzzle, small round ears far apart
     EYE_R = 0.04
     EYE_AT = (0.092, 0.14, 0.006)
@@ -102,10 +108,54 @@ class SnowFox(FoxBody):
 
     # -------------------------------------------------------------------------------------------------- the coat
 
+    BARE = ((-0.1, 2), (-0.24, 6), (-0.43, 62), (-0.43, -62), (-0.2, 70), (-0.2, -72), (0.12, 4), (-0.02, 74), (-0.02, -76))
+
+    def under(self, y, a):
+        return (y, a) in self.BARE  # (fewer, broader tufts on the back)
+
+    def lock(self, base, flow, length, width, lift=0.25, thick=0.45, curl=0.0, seed=0, wisps=0.42):
+        if self.brushing:
+            thick, curl, wisps = 0.3, curl * 0.5, 0
+        elif 120 <= seed < 150:
+            length, width, lift, wisps = length * 1.2, width * 1.4, lift * 0.8, 0
+        super().lock(base, flow, length, width, lift, thick, curl, seed, wisps)
+
+    def blade(self, base, f, n, length, width, lift, thick, curl, fine=True):
+        """As the wolf's; a tuft that would grow under the scarf's end or over it is left out or cut short."""
+        if self.trail is not None:
+            free = 1.0
+            for t in np.linspace(0, 1, 9):
+                q = base + f * length * t
+                near = min((seg_dist(q[None], a, b)[1][0] - 0.5 * w for a, b, w in self.trail))
+                if near < 0.0:
+                    free = t
+                    break
+            if free < 0.5:
+                return
+            length *= free
+        super().blade(base, f, n, length, width, lift, thick, curl, fine)
+
+    brushing = False
+    trail = None  # the scarf's end while the coat grows: (a, b, width) along it
+
+    def brush(self):
+        self.brushing = True
+        super().brush()
+        self.brushing = False
+
     def coat(self):
+        pts = [self.surface(c, d) for c, d in self.lying()]
+        self.trail = [(a, b, w) for a, b, w in zip(pts, pts[1:], self.END_W)] if self.VARIANT == 'a' else None
         super().coat()
+        self.trail = None
         for s in (-1, 1):
             j = self.leg(s)
+            # the cheeks before the fan, the backs of the legs: no smooth head and paws beside a shaggy trunk
+            for i, (y, z, ln) in enumerate(((0.03, 0.03, 0.12), (0.05, -0.02, 0.15), (0.06, -0.065, 0.15), (0.055, -0.105, 0.12))):
+                self.fluff(self.H + V((0, y, z)), (s, 0.1, -0.15 * i), (s * 0.35, -1, -0.25 - 0.3 * i), ln, 0.1, 0.34, seed=180 + i, wisps=0)
+            for i, (a, b, t, ln, w) in enumerate((('elbow', 'wrist', 0.1, 0.17, 0.115), ('elbow', 'wrist', 0.5, 0.15, 0.1),
+                                                  ('wrist', 'fball', 0.0, 0.1, 0.085), ('hock', 'hball', 0.12, 0.12, 0.09))):
+                self.fluff(j[a] + (j[b] - j[a]) * t, (s * (0.45 if i % 2 else 0.1), -1, 0), (s * 0.15, -0.55, -1), ln, w, 0.34, seed=186 + i, wisps=0)
             # the haunch: long hair from the croup to the knee, no bare round thigh
             for i, (dy, dz, ln) in enumerate(((0.13, 0.04, 0.2), (0.02, 0.09, 0.2), (0.1, -0.1, 0.18), (-0.04, -0.02, 0.19))):
                 self.fluff(j['hip'] + V((-s * 0.02, dy, dz)), (s, 0.1, 0), (0, -0.85, -0.9), ln, 0.125, 0.14, seed=140 + i,
@@ -125,11 +175,76 @@ class SnowFox(FoxBody):
         less = lambda a: 1.0 - 0.3 * max(-math.cos(math.radians(a)), 0)  # noqa: E731  (short on the breast: no skirt)
         self.ring(sp[3] + V((0, 0.03, 0.02)), unit(nx + V((0, 1.2, 0))), 14, 0.3, 0.2, flow, 0.44, 13, arc=(-140, 140), scale=less)
         self.ring(sp[4] + V((0, 0.0, 0.03)), nx, 15, 0.3, 0.2, flow, 0.62, 3, scale=less)
-        self.ring(sp[5] + (sp[6] - sp[5]) * 0.5, nx, 11, 0.16, 0.12, flow, 0.5, 7)
+        self.ring(sp[5] + (sp[6] - sp[5]) * 0.5, nx, 11, 0.16, 0.12, flow, 0.5, 7, scale=lambda a: 0.66 if abs(a) < 110 else 0.85)  # (not through the scarf)
         for i, x in enumerate((-0.05, 0.05, 0.0)):  # the throat, down into the scarf
             self.fluff((x, 0.55, 0.95 - 0.02 * i), (x * 2, 1, -0.45), (x, -0.1, -1), 0.17, 0.12, 0.3, seed=170 + i, wisps=0)
 
+    def skin(self, pet, bone, part, w):
+        """And the tufts' normals turned toward the skin's: a tuft reads by its outline and paint, not by a glitter."""
+        out = super().skin(pet, bone, part, w)
+        me = pet.data
+        co = pk.coords(pet)
+        faces = [tuple(p.vertices) for p in me.polygons if part[p.vertices[0]] == cr.PART_BODY]
+        tree = BVHTree.FromPolygons([tuple(c) for c in co], faces)
+        vn = np.empty(len(co) * 3)
+        me.vertex_normals.foreach_get('vector', vn)
+        vn = vn.reshape(-1, 3)
+        to = np.zeros((len(co), 3))
+        for i in np.nonzero((part == LOCK) & (co[:, 1] < 0.45))[0]:
+            q, _, f, _ = tree.find_nearest(Vector(co[i]))
+            m = vn[list(faces[f])].mean(axis=0)
+            to[i] = m
+        n = np.empty(len(me.loops) * 3)
+        me.corner_normals.foreach_get('vector', n)
+        n = n.reshape(-1, 3)
+        v = np.empty(len(me.loops), dtype=np.int64)
+        me.loops.foreach_get('vertex_index', v)
+        fn = np.empty(len(me.polygons) * 3)
+        me.polygons.foreach_get('normal', fn)
+        fn = np.repeat(fn.reshape(-1, 3), 3, axis=0)
+        k = self.SOFT * tx.smooth(0.05, 0.5, (fn * to[v]).sum(axis=1))  # (a face that looks down at the skin keeps its own)
+        n = n * (1 - k)[:, None] + to[v] * k[:, None]
+        n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]
+        me.normals_split_custom_set([tuple(x) for x in n])
+        return out
+
+    def own_uv(self, bm, uvl):
+        """And the folded skin round the eyes face by face: as one island it lay over itself (a dark blot on the brow)."""
+        super().own_uv(bm, uvl)
+        part = bm.verts.layers.int['part']
+        faces = [f for f in bm.faces if f.verts[0][part] == cr.PART_BODY]
+        flat = lambda q: abs(sum(q[i].x * q[i - 1].y - q[i - 1].x * q[i].y for i in range(len(q)))) / 2  # noqa: E731
+        k = float(np.median([math.sqrt(flat([l[uvl].uv for l in f.loops]) / max(f.calc_area(), 1e-9)) for f in faces]))
+        for f in faces:
+            c = V(f.calc_center_median())
+            if min(np.linalg.norm(c - self.eyeball(s)) for s in (-1, 1)) > 0.085:
+                continue
+            n = unit(f.normal)
+            u = unit(np.cross(n, (0.13, 0.31, 0.94)))
+            w = np.cross(n, u)
+            for l in f.loops:
+                q = V(l.vert.co) - c
+                l[uvl].uv = (k * (q @ u) + 3 * f.index, k * (q @ w))
+
     # -------------------------------------------------------------------------------------------------- the scarf
+
+    # (0.02-0.034 studs over the skin through the motion)
+    LIE = ((0.37, 40), (0.3, 26), (0.21, 13), (0.11, 1), (0.005, -10), (-0.1, -21), (-0.195, -33), (-0.275, -47), (-0.335, -62))
+    END_W = (0.19, 0.215, 0.235, 0.245, 0.25, 0.255, 0.26, 0.26, 0.26)
+
+    def lying(self):
+        """Where the long end lies: (inside point, direction), from under the wrap over the withers down the left flank."""
+        sp = V(self.SPINE)
+        return [(V((0, y, np.interp(y, sp[:, 1], sp[:, 2]) - 0.01)), V((math.sin(math.radians(a)), 0, math.cos(math.radians(a))))) for y, a in self.LIE]
+
+    def from_end(self):
+        """The last laid piece's `gu` counted back from its end (below 0: a free end of the scarf, with the bands)."""
+        at = self.parts[-1][0].data.attributes['gu']
+        gu = np.empty(len(at.data), dtype=np.float32)
+        at.data.foreach_get('value', gu)
+        at.data.foreach_set('value', gu - gu.max() - 1e-3)
+
+    cloth = SnowPup.cloth
 
     def wrap(self, base, tilt, count, rad, off, sag, seed, flat_=0.7):
         """One loose wrap of the scarf: a thick soft roll round the neck -> (path, normals)."""
@@ -160,6 +275,7 @@ class SnowFox(FoxBody):
         norm = np.stack([np.interp(t, at, N[:, k]) for k in range(3)], axis=1)
         w = np.interp(t, at, W)
         self.band('fly', curve, norm, w, 0.024, CLOTH, back=True)
+        self.from_end()
         d = unit(curve[-1] - curve[-2])
         n = unit(norm[-1] - d * (norm[-1] @ d))
         self.hem(curve[-1], d, n, w[-1], seed)
@@ -212,16 +328,15 @@ class SnowFox(FoxBody):
         sp = [V(p) for p in self.SPINE]
         self.trim_gids = []
         if self.VARIANT == 'a':  # high, under the cheeks: pinned at the right shoulder, one long end in the wind
-            path, ups = self.wrap(sp[5] + V((0, -0.03, -0.03)), 0.1, 18, 0.088, 0.02, 0.03, 3)
+            path, ups = self.wrap(sp[5] + V((0, -0.03, -0.02)), 0.1, 18, 0.084, 0.0, 0.008, 3)
             k = 4  # (80 degrees to the right)
-            c = path[k] + ups[k] * 0.055 + V((0, 0.0, 0.0))
-            r = path[k - 1]
-            self.flying([r + V((0.0, 0.0, 0.03)), (0.17, 0.39, 1.11), (0.17, 0.24, 1.16), (0.12, 0.08, 1.11), (0.03, -0.08, 1.04),
-                         (-0.09, -0.24, 1.02), (-0.19, -0.4, 1.09), (-0.27, -0.56, 1.1)],
-                        [ups[k - 1], (0.5, 0.1, 0.9), (0.4, 0, 1), (0.25, 0.1, 1), (0.3, 0.1, 1), (0.45, -0.1, 1), (0.6, -0.1, 1), (0.5, 0.15, 1)],
-                        [0.13, 0.19, 0.225, 0.24, 0.245, 0.25, 0.255, 0.255], 5)
-            self.flying([path[k] + V((0.01, -0.02, -0.02)), path[k] + V((0.075, -0.07, -0.11)), path[k] + V((0.085, -0.13, -0.2)),
-                         path[k] + V((0.1, -0.2, -0.27))], [ups[k], (1, 0, 0.35), (1, 0.1, 0.2), (1, 0.1, 0.3)], [0.11, 0.15, 0.17, 0.175], 6)
+            c = path[k] + ups[k] * 0.055
+            row, mid, nrm = self.cloth('lie', self.lying(), self.END_W, 0.028, 0.02)
+            self.from_end()
+            d = unit(mid[-1] - mid[-2])
+            self.hem(mid[-1] + nrm[-1] * 0.026, d, nrm[-1], self.END_W[-1], 5)
+            self.flying([path[k] + V((0.01, -0.02, -0.02)), path[k] + V((0.05, -0.06, -0.11)), path[k] + V((0.055, -0.11, -0.2)),
+                         path[k] + V((0.06, -0.17, -0.27))], [ups[k], (1, 0, 0.35), (1, 0.1, 0.2), (1, 0.1, 0.3)], [0.11, 0.15, 0.17, 0.175], 6)
             self.snowflake(c + ups[k] * 0.03, ups[k], UP, 0.1, self.rigid())
         else:  # low on the breast like a cowl: pinned in front, both ends thrown back over the withers
             path, ups = self.wrap(sp[4] + (sp[5] - sp[4]) * 0.35, 0.0, 20, 0.1, 0.03, 0.05, 3)
@@ -257,7 +372,10 @@ class SnowFox(FoxBody):
         # how blue the roots are (the fox's own field: its white tip)
         self.tip = np.where(locks, 0.25 + 0.55 * np.maximum(tail, ruff), 0.75 * tail + 0.35 * ruff)
         self.tip = self.tip * (1 - 0.6 * hm) * (1 - 0.55 * point)
+        self.tip = self.tip * (1 - self.CALM)
         self.white = np.full(ctx.n, 0.75)
+        self.field = col.copy()
+        self.end = tail * tx.smooth(0.7, 0.8, ts)
         self.black = np.zeros(ctx.n)
         return col
 
@@ -270,9 +388,17 @@ class SnowFox(FoxBody):
         self.clump = self.clump * (1 - 0.95 * self.head_mask(ctx))  # (blots on a white face read as dirt)
         return super().paint(ctx)
 
-    WOOL = ('#1F3A6B', '#101F40', '#D9DDD6', '#5D86B4')  # deep blue, its shade, undyed wool, ice blue
+    def calm(self, ctx, col):
+        """The coat's light and shade drawn together, the tail's point plain white."""
+        m = np.where(ctx.part == LOCK, 1.0, (ctx.part == cr.PART_BODY) * (1 - self.head_mask(ctx)))
+        col[:] = tx.mix(col, self.field, m * self.CALM)
+        col[:] = tx.mix(col, tx.hexc(self.PALE), np.where((ctx.part == LOCK) | (ctx.part == cr.PART_BODY), self.end, 0) * 0.85)
+
+    WOOL = ('#294C88', '#101F40', '#F1EAD6', '#5F8AC0')  # blue, its shade, cream wool, ice blue
+    BANDS = ((0.15, 0.266), (0.345, 0.461))  # the cream bands of a free end: from its end back (0.15 studs in the game)
 
     def paint_gear(self, ctx, col, ao):
+        self.calm(ctx, col)
         h = tx.hexc
         P = ctx.P
         gu, gv, rnd = ctx.f['gu'], ctx.f['gv'], ctx.f['rnd']
@@ -280,38 +406,30 @@ class SnowFox(FoxBody):
         n4 = tx.fbm(P, 9.0, 2, seed=2)
         shade = (0.35 + 0.65 * ao)[:, None]
         m = ctx.part == CLOTH
-        fly = np.abs(rnd) < 2.5
+        fly = gu >= 0  # (below 0: a free end, plain with two broad bands)
         # thick yarn: columns of V stitches
         row, rib = gu * 60, gv * 15
         v = np.abs(np.modf(np.abs(rib))[0] - 0.5) * 2
         stitch = np.abs(np.modf(np.abs(row + 0.5 * v))[0] - 0.5) * 2
         k = tx.smooth(0.05, 0.55, stitch) * tx.smooth(1.0, 0.72, v)
         wool = np.tile(h(self.WOOL[0]), (ctx.n, 1))
-        # the woven pattern, repeating along: a zigzag between two lines, then a row of lozenges, plain blue between
-        L = 0.3
-        s = np.mod(gu + 0.05, L)
-        zig = np.abs(np.mod(gv * 5, 1) - 0.5) * 2  # 0..1..0 across
-        light = tx.smooth(0.011, 0.007, np.abs(s - 0.045 - 0.032 * zig))
-        light = np.maximum(light, tx.smooth(0.009, 0.005, np.abs(s - 0.02)))
-        light = np.maximum(light, tx.smooth(0.009, 0.005, np.abs(s - 0.105)))
-        loz = np.abs(s - 0.2) / 0.04 + zig
-        light = np.maximum(light, tx.smooth(1.0, 0.85, loz) * tx.smooth(0.3, 0.45, loz))
-        light = np.maximum(light, tx.smooth(0.2, 0.1, loz))
-        ice = np.maximum(tx.smooth(0.008, 0.005, np.abs(s - 0.148)), tx.smooth(0.008, 0.005, np.abs(s - 0.252)))
-        wool = tx.mix(wool, h(self.WOOL[3]), ice * fly * 0.8)
-        wool = tx.mix(wool, h(self.WOOL[2]), light * fly * 0.95)
-        wool = tx.mix(wool * 0.5, wool * 1.08, k)
+        # the wrap: one quiet row of small ice-blue lozenges round it, nothing that swarms from afar
+        zig = np.abs(np.mod(gu / 0.1, 1) - 0.5) * 2 + np.abs(gv - 0.5) / 0.075
+        wool = tx.mix(wool, h(self.WOOL[3]), tx.smooth(0.8, 0.65, zig) * fly * 0.8)
+        for a, b in self.BANDS:
+            wool = tx.mix(wool, h(self.WOOL[2]), (gu < 0) * tx.smooth(a - 0.004, a + 0.004, -gu) * tx.smooth(b + 0.004, b - 0.004, -gu))
+        wool = tx.mix(wool * 0.66, wool * 1.08, k)
         wool = tx.mix(wool, wool * 1.25, tx.smooth(0.2, 0.7, n3) * 0.35)
         wool = wool * (1 + 0.16 * n4)[:, None]
         col[m] = (wool * shade)[m]
         m = ctx.part == METAL
         col[m] = (self.brass(ctx, n3, n4) * (0.3 + 0.7 * shade))[m]
-        # the fur trim: a warmer, darker pelt than the fox's own white
+        # the fur trim: almost white, a little warmer than the fox
         cuff = (ctx.part == CLOTH) & (gu > self.PELT - 0.5)
         m = np.isin(np.round(ctx.f['gid']), self.trim_gids) & (ctx.part == LOCK) | cuff
         hair = tx.vnoise(np.stack([gv * 60 + n3, (gu - self.PELT) * 14, 0 * gu], axis=1))
         lk = np.where(cuff, np.clip(0.42 + 0.35 * hair + 0.12 * n3, 0, 1), ctx.f['lk'])
-        fur = tx.mix(np.tile(h('#6E6A6A'), (ctx.n, 1)), h('#D8D0C0'), tx.smooth(0.05, 0.75, lk + 0.2 * self.strand))
+        fur = tx.mix(np.tile(h('#C3C7CF'), (ctx.n, 1)), h('#FBF8F0'), tx.smooth(0.05, 0.75, lk + 0.2 * self.strand))
         fur = fur * (1 + 0.2 * (rnd - 0.5) + 0.15 * self.strand)[:, None]
         fur = np.where(cuff[:, None], fur * 1.1, fur)
         col[m] = (fur * (0.4 + 0.6 * shade))[m]
