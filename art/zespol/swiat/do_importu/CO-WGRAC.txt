@@ -887,5 +887,12 @@ Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i światła w kodz
 CO WGRAĆ (2026-12-26, Zgniły Gaj v02: podmiana)
 
 Nowy model zastępuje tę samą nazwę, więc najpierw usunąć stary z Kit.world (bez dzielenia i skalowania, jeden wspólny początek):
-  world_rotting_grove_01.glb   Matka Gaju ze szlamem z ust, niecka Elity między jej dłońmi, wóz, studnia i broń pochłonięte przez gaj; 30 777 trójkątów, 47 siatek
+  world_rotting_grove_01.glb   Matka Gaju ze szlamem z ust, niecka Elity między jej dłońmi, wóz, studnia i broń pochłonięte przez gaj; 30 789 trójkątów, 47 siatek
 Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i światła w kodzie są już z v02, więc kod i plik wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-26, Gniazda Skorpionów v02 i Stary Dębowy Las v02: dwie podmiany, razem ze Zgniłym Gajem wyżej)
+
+Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world (bez dzielenia i skalowania, jeden wspólny początek):
+  world_scorpion_nests_01.glb   wielka zrzucona skorupa skorpiona nad placem, wieże z norami, krąg Elity; 29 978 trójkątów, 47 siatek
+  world_old_oakwood_01.glb      Kamienny Dzik nad błotem, dąb z przejściem w pniu, barłóg pod korzeniami; 30 005 trójkątów, 57 siatek
+Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje i światła w kodzie są już z nowych modeli, więc kod i pliki wchodzą razem.
