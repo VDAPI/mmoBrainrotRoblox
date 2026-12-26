@@ -19017,3 +19017,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-26 miasto: boczne wejścia Sukiennic
 - Środkowe łuki obu długich boków hali otwarte (5 studów), kolizja ganku skryptorium też. `tools/kit/town_models.py` (`open`, `keep_open`), `Data/Town/Models/city_clothhall_01`, `city_scriptorium_01`, `tests/clothhall.spec.luau` (przejście postaci przez każde wejście). Bez importu, bez Studio.
+## 2026-12-26: Król Królików bije przodem
+- `src/shared/Data/MonsterStyles/Hare.luau`, `src/shared/Data/MonsterFronts.luau`, `src/server/World/MonsterFronts.luau`,
+  `src/server/init.server.luau`, `tests/monsterassets.spec.luau`. Log serwera `[MonsterFronts] turned to the front: …` mówi,
+  które modele stały tyłem.

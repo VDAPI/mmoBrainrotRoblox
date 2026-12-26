@@ -1,7 +1,11 @@
 --!strict
 -- W26: variants reuse the imported model of their base (Data/MonsterAssetVariants): every base is a real look the
 -- variant inherits, no chains, and the look of a variant resolves to its base's model in its own colour.
+local fs = require("@lune/fs")
+local serde = require("@lune/serde")
+
 local T = require("./Test")
+local MonsterFronts = require("../src/shared/Data/MonsterFronts")
 local MonsterAssets = require("../src/shared/Data/MonsterAssets")
 local MonsterAssetVariants = require("../src/shared/Data/MonsterAssetVariants")
 local MonsterLooks = require("../src/shared/Data/MonsterLooks")
@@ -45,5 +49,17 @@ T.describe("MonsterAssetVariants", function()
 		T.expect(MonsterLooks.assetModel("snowLeopard")).toBe("lynx")
 		T.expect(MonsterLooks.assetModel("blackBear")).toBe("brownBear")
 		T.expect(MonsterLooks.assetModel("wolf")).toBe("wolf")
+	end)
+end)
+
+T.describe("MonsterFronts", function()
+	T.it("the front bone lies well ahead (-Z) of the back one in the skeleton each model was made with", function()
+		for id, pair in MonsterFronts do
+			local z: { [string]: number } = {}
+			for _, bone in serde.decode("json", fs.readFile(`tools/anim/rigs/{id}_v2.json`)).bones do
+				z[bone.name] = bone.head[3]
+			end
+			T.expect({ id, z[pair.back] - z[pair.front] > 0.8 }).toEqual({ id, true })
+		end
 	end)
 end)

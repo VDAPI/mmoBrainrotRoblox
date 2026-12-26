@@ -24,4 +24,12 @@ if kept then
 else
 	warn(`[ServerOnly] {saved}`)
 end
+-- 2026-12-26: the monster models that stand backward in the place face forward before a player gets them
+local MonsterFronts = require(script:WaitForChild("World"):WaitForChild("MonsterFronts")) :: any
+local faced, turnedModels = pcall(MonsterFronts.apply)
+if not faced then
+	warn(`[MonsterFronts] {turnedModels}`)
+elseif #turnedModels > 0 then
+	print(`[MonsterFronts] turned to the front: {table.concat(turnedModels, ", ")}`)
+end
 Loader.load(script:WaitForChild("Services"), "Server")
