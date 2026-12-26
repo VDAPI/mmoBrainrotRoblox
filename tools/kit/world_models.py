@@ -225,6 +225,10 @@ def runs(numbers):
     return out
 
 
+# the Whispering Circle's lanterns (krag-kamieni/build_v03.py prints them: LIGHTS)
+KRAG_LAMPS = [(-8.6, 9.4, 10.1), (8.6, 9.8, 10.1), (7.8, -104.5, 5.2), (-11.1, -79.0, 7.5), (1.0, -67.5, 8.7), (-11.1, -56.5, 10.3),
+              (5.2, -45.0, 11.2), (-7.0, -32.6, 13.7)]
+
 SPECS = {
     # Szepczące Łąki: the post windmill on its knoll; the sails turn about the hub (WPISY: glTF (0, 30.1, 7.6))
     'world_windmill_01': {
@@ -362,28 +366,22 @@ SPECS = {
         'collide': [],
         'collide_fn': lambda objs, spec: art_scene_solids('chata-wiedzmy/build.py'),
     },
-    # Dolina Młyńska, Wilcze Wzgórza: the Whispering Circle on its hill's top (Data/Lands/millvale). The hill is its own: the
-    # model sinks so its plateau (8 .. 8.9) lies on it and what lies past r 34 (its own slope, the path's foot and
-    # lantern) stays out; the stones collide box by box, the gate (trilith) keeps its 5-stud passage.
+    # Dolina Młyńska, Wilcze Wzgórza: the Whispering Circle on its hill (Data/Lands/millvale), v03. The hilltop, its sunken
+    # middle, its sides and the way's ridge are the terrain (Geo.relief) under the art's own ground; every stone, rock, step
+    # ledge and statue collides by the boxes the art lists while it carves them (SOLIDS: by height, in the stone's own turn).
     'world_whisper_circle_01': {
-        'art': 'krag-kamieni/v02.glb', 'source': 'swiat.krag-kamieni v02',
+        'art': 'krag-kamieni/v03.glb', 'source': 'swiat.krag-kamieni v03',
         'rename': prefixed('krag'),
-        # the hilltop with its bank and the avenue's bed down the hill: the terrain follows both
-        'relief': {'names': ['krag_trawa', 'krag_ziemia'], 'step': 2.5, 'down': 0.2, 'skirt': 2},
-        'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'plyta': 'Cobblestone', 'plyta2': 'Cobblestone',
-                 'plyta3': 'Cobblestone', 'glog2': 'Grass'},
-        'transparent': {'krag_runa': 0.2},
-        'shadowless': ['krag_zdzblo', 'krag_zdzblo2', 'krag_kwiat_b', 'krag_kwiat_f', 'krag_kwiat_r', 'krag_kwiat_z',
-                       'krag_wstazka_c', 'krag_wstazka_n', 'krag_wstazka_z', 'krag_runa', 'krag_porost', 'krag_ogien'],
-        'lights': [light(p, 18, 1.1) for p in ((4.0, 4.3, 13.6), (-5.9, 2.2, 10.1), (-3.3, -105.0, 6.7), (4.1, -94.0, 5.6),
-                                              (-9.6, -78.5, 7.6), (-1.7, -64.0, 9.2), (-7.9, -50.5, 12.0), (5.6, -31.5, 11.8),
-                                              (-5.6, -31.5, 11.8))] + [
-            light(p, 8, 0.6) for p in ((-4.4, 3.0, 14.5), (12.3, -16.2, 9.6), (19.2, -6.8, 9.6), (-0.4, 20.4, 9.6), (-12.4, 16.2, 9.6))] + [
-            light((-0.7, 17.4, 20.8), 16, 0.8, '#99CCFF', lamp=True),  # before the Whispering Stone
-            light((0.0, -26.9, 21.9), 14, 0.6, '#99CCFF', lamp=True),  # under the gate's lintel
-            light((0.2, 6.1, 15.6), 14, 0.9, '#99CCFF', lamp=True)],  # the stone in the hawthorn
+        'relief': {'names': ['krag_trawa', 'krag_ziemia'], 'step': 2.5, 'down': 0.15, 'skirt': 2},
+        'mats': {'k_dark': 'Slate', 'k_light': 'Slate', 'k_mid': 'Slate', 'k_rysa': 'SmoothPlastic', 'plyta': 'Cobblestone', 'plyta2': 'Cobblestone',
+                 'plyta_c': 'Slate', 'glog2': 'Grass', 'trawa_s': 'Grass', 'ziemia2': 'Ground', 'kora2': 'Wood', 'slom': 'Grass', 'drewno': 'Wood',
+                 'sznur': 'Fabric', 'kosc': 'SmoothPlastic', 'mrok': 'SmoothPlastic', 'woda': 'Glass'},
+        'shadowless': ['krag_zdzblo', 'krag_zdzblo2', 'krag_kwiat_f', 'krag_k_rysa', 'krag_runa', 'krag_ogien', 'krag_mrok'],
+        'lights': [light(p, 18, 1.1) for p in KRAG_LAMPS] + [light((-3.8, 11.0, 12.9), 9, 0.7)] + [  # (the offering's candles)
+            light(p, r, b, '#8FC4E8', lamp=True) for p, r, b in (  # the cold light in the hollows: under the hawthorn, the rain bowl,
+                ((0.0, 21.2, 13.6), 16, 1.0), ((3.7, 12.2, 12.8), 10, 0.6), ((-10.8, -30.4, 21.0), 10, 0.6), ((14.0, 22.4, 16.4), 11, 0.6))],
         'collide': [],
-        'collide_fn': lambda objs, spec: circle_collision(objs, spec),
+        'collide_fn': lambda objs, spec: art_scene_solids('krag-kamieni/build_v03.py'),
     },
     # Lodowe Szczyty: the Ice Watch (v02), the order's ruined fortress on the knoll; the gate (17 x 14.5 under the
     # portcullis) faces -Y, the patrol road's square runs round it, the courtyard (y 13 .. 27) is the defenders' camp.
@@ -799,20 +797,6 @@ def fitted_box(pts, z0=None):
     bx, by = cx + mu * math.cos(a) - mv * math.sin(a), cy + mu * math.sin(a) + mv * math.cos(a)
     zs = [p.z for p in pts]
     return rotated_box(bx, by, (u1 - u0) / 2, (v1 - v0) / 2, (min(zs) if z0 is None else z0, max(zs)), deg)
-
-
-def circle_collision(objs, spec):
-    """The Whispering Circle v02 (krag-kamieni/build.py): a fitted box round every stone of the ring, the gate and the
-    avenue (2 studs and more every way), the tall ones only over the waist's width; the art's own list (SOLIDS): the dais's
-    two steps, the altar's slab, the hawthorn's trunks, the lantern stones."""
-    ns = art_namespace('krag-kamieni/build.py')
-    ns['build_scene']()
-    out = art_solids(ns)
-    for b in island_collision(objs, {'keys': ['krag_k_dark', 'krag_k_light', 'krag_k_mid'], 'min': 1.9}):
-        cx, cy = sum(b['x']) / 2, sum(b['y']) / 2
-        if math.hypot(cx, cy - 8.5) > 9.0:  # (on the dais: the altar's and the tree's own)
-            out.append(b)
-    return out
 
 
 def art_scene_solids(rel):

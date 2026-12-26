@@ -223,7 +223,7 @@ local areas: AreaTypes.MapAreas = {
 			profile = "exp", -- S33: wolf packs on open hills
 			arrive = { x = -377, z = 81 },
 			landmark = { x = SITES.stonecircle.x, z = SITES.stonecircle.z },
-			foe = { x = -591, z = -448 }, -- before the ring's gate (inside, the altar leaves a circle of 14)
+			foe = { x = -613, z = -421 }, -- on the ring's sunken floor, a circle of 26 round it (v03; before: outside the gate)
 			decor = "hills",
 		},
 		{
@@ -479,7 +479,8 @@ local shape: ShapeTypes.Shape = {
 	-- the first studs of both gate roads hold the seam's height (the city's cutting meets them at y 10)
 	ramps = {
 		{ w = 22, pts = { { 100, -800, 10 }, { 100, -760, 9.6 }, { 98, -700 } } },
-		-- the Whispering Circle's avenue from its gate down to the saddle (as the model's own steps fall)
+		-- the Whispering Circle's way from its gate down to the saddle (the ridge under it; the steps lie on the model's own
+		-- ground, Geo.relief)
 		{
 			w = 20,
 			pts = {

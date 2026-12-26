@@ -1,3 +1,25 @@
+# swiat.krag-kamieni v03 (2026-12-26): Krąg Szeptów od nowa
+
+Po ocenie 70 (mały ołtarz i głóg, pusta tarcza, brak podejścia, mech jak deski). `build_v03.py` (samodzielny), zdjęcia `widoki_v03.py`,
+`v03_*.png`. **30 128 trójkątów** (v02: 25 240), 35 siatek `krag_<materiał>` (największa poniżej 6 000), obrys w grze 161 x 239.
+Kto tu mieszka: Strażniczka Kręgu, stara rysica z zadania `side_stoneCircle` brata Anzelma („starsza niż kapliczka”).
+
+- **Krąg olbrzymów** wyrzeźbionych przez wiatr, każdy inny (świat, nad szczytem wzgórza): Wielka Brama (nadproże 46 długie, prześwit 25),
+  Mała Brama z drewnianymi piszczałkami, Harfa ze szczelinami, Grzywacz pochylony nad placem, Przysadzisty, Bliźniaki (40 i 48, największy kamień
+  rozdarty przez głóg), Flet, Pochylone Nadproże nad legowiskiem, Leżący w trzech kawałkach na zboczu. Otwory są na wylot, w ślepych
+  jamach nikłe zimne światło (`krag_runa`). Zamiast świecących znaków stare rowki: spirale i linie wiatru.
+- **Głóg** w kwiatach wyrasta między Bliźniakami, obejmuje je konarami, a jeden przechodzi przez oko kamienia; szczyt 78 nad podstawą modelu.
+- **Zagłębiony plac** (3,5 poniżej kręgu): bruk z wielką spiralą, dwa kamienne progi, pod korzeniami kamień ofiarny 20 x 9.
+- **Podejście**: trzy biegi wydeptanych stopni szerokości ok. 14 między mniejszymi kamieniami, na dole Kamienna Rysica i jej rozbita siostra.
+- **Legowisko**: posłanie z trawy pod nadprożem, ślady pazurów na słupie, tropy od wejścia. Na zboczach siedem skał z półkami i wnękami.
+- **Teren**: wzgórze, plac i grzbiet alei to siatka modelu (`krag_trawa*`, `krag_ziemia*`), teren gry idzie za nią (`relief`), więc `pads` są puste.
+  Brzeg siatki dochodzi do gołego wzgórza z `teren_v03.json`; po zmianie `Lands/millvale`:
+  `lune run art/zespol/swiat/krag-kamieni/teren_v03.luau > art/zespol/swiat/krag-kamieni/teren_v03.json`, potem `build_v03.py`.
+- **Kolizje**: `SOLIDS` z `build_v03.py`, pudełka warstwami wysokości z tej samej bryły co siatka. Rysica z zadania (`foe`) stoi teraz na placu, nie przed bramą.
+- Koła (świat): plac w kręgu 26,4 (wcześniej 14), największe obok alei 38,5 (27,3), dalej 30,0 (25,9) i 23,0.
+
+---
+
 # Wpisy do plików wspólnych: swiat.krag-kamieni v02 (Krąg Szeptów)
 
 v02 (2026-12-24, po ocenie krytyka 70: za mały ołtarz i głóg, pusta płaska tarcza, brak podejścia, mech jak deski).
