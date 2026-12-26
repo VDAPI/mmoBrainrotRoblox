@@ -48,17 +48,17 @@ PREFIX = 'mokradel_'
 
 PAL = {
     # turf, moss, mud (the turf's rim takes the meadow's own green)
-    'trawa': '#5A6E38', 'trawa2': '#4B5E33', 'trawa3': '#687A3E', 'skraj': '#6A8445', 'mech': '#4F6330', 'mech2': '#6A7A38',
+    'trawa': '#5A6E38', 'trawa2': '#4B5E33', 'trawa3': '#62743B', 'skraj': '#6A8445', 'mech': '#4F6330', 'mech2': '#6A7A38',
     'wygon': '#63613A', 'bloto': '#59493A', 'bloto2': '#463A2D', 'bloto3': '#665640', 'bloto_c': '#3E3226', 'dno': '#2F3426',
     # water and what floats on it
     'woda': '#33483A', 'woda2': '#4C5A40', 'woda3': '#263A34', 'kaluza': '#39443A', 'rzesa': '#6D7B35', 'rzesa2': '#586A30',
     'lisc_w': '#48602F', 'lisc_w2': '#587038', 'lisc_z': '#7F8148', 'lisc_s': '#34452A', 'platek_r': '#9A6B80', 'platek_b': '#C6BFA8',
     'srodek': '#B98F35', 'skrzek': '#A9B79A', 'kropka': '#22261F', 'ikra': '#A6B75A',
     # the stone toads
-    'skora': '#66674F', 'skora2': '#777658', 'skora_c': '#4B4D3E', 'gardlo': '#7D7859', 'paszcza': '#5B4036', 'bursztyn': '#B57A24',
+    'skora': '#66674F', 'skora2': '#777658', 'skora_c': '#4B4D3E', 'gardlo': '#7D7859', 'paszcza': '#744D3E', 'bursztyn': '#94661F',
     'zrenica': '#17130F',
     # the stump, willows, timber
-    'kora': '#4E4335', 'kora2': '#5E5140', 'kora_c': '#372F25', 'drewno_w': '#604D3A', 'drewno_w2': '#5A4632', 'slom': '#8E7A54',
+    'kora': '#4E4335', 'kora2': '#5E5140', 'kora_c': '#372F25', 'drewno_w': '#6B5641', 'drewno_w2': '#5A4632', 'slom': '#8E7A54',
     'wierzba': '#51473A', 'wierzba2': '#5E5344', 'wit': '#6B7A3C', 'wit2': '#596A33', 'wit3': '#7D8848', 'deska': '#75664F',
     'deska2': '#625541', 'belka': '#463A2D', 'belka2': '#5C4B38', 'lina': '#9A8963',
     # reeds, flowers
@@ -416,6 +416,14 @@ def stump_p(a, z, dr=0.0, inner=False):
     return Vector((SX + LEAN[0] * z + r * math.cos(a), SY + LEAN[1] * z + r * math.sin(a), z))
 
 
+def jamb(P):
+    """The doorway's cut wood, always looking into the doorway."""
+    P = [Vector(p) for p in P]
+    c = sum(P, Vector()) / 4
+    n = (P[1] - P[0]).cross(P[2] - P[0])
+    poly('drewno_w2', P if n.dot(Vector((SX, SY - 12, 3.0)) - c) > 0 else P[::-1])
+
+
 def stump():
     global G
     G = 'pien'
@@ -443,11 +451,11 @@ def stump():
         for k in range(nr - 1):
             if door(i, k):
                 for (q, e) in (((i, k), (i, k + 1)), ) if not door((i - 1) % NC, k) else ():
-                    poly('drewno_w2', [O[q[0]][q[1]], O[e[0]][e[1]], I[e[0]][e[1]], I[q[0]][q[1]]])
+                    jamb([O[q[0]][q[1]], O[e[0]][e[1]], I[e[0]][e[1]], I[q[0]][q[1]]])
                 if not door(j, k):
-                    poly('drewno_w2', [O[j][k + 1], O[j][k], I[j][k], I[j][k + 1]])
+                    jamb([O[j][k + 1], O[j][k], I[j][k], I[j][k + 1]])
                 if not door(i, k + 1):
-                    poly('drewno_w2', [O[i][k + 1], O[j][k + 1], I[j][k + 1], I[i][k + 1]])
+                    jamb([O[i][k + 1], O[j][k + 1], I[j][k + 1], I[i][k + 1]])
                 continue
             groove = math.sin(7 * (ang[i] + 0.08) + 0.5)
             m = 'kora_c' if groove < -0.45 else 'kora' if groove < 0.5 else 'kora2'
@@ -866,7 +874,7 @@ def greenery():
             return False
         t = top(T, x, y, 14)
         return t is None or t < gz(x, y) + 0.05
-    for g, want in (('trawy', 78), ('kwiaty', 16)):
+    for g, want in (('trawy', 70), ('kwiaty', 16)):
         G = g
         n = tries = 0
         while n < want and tries < 9000:
@@ -1059,6 +1067,7 @@ def great_toad():
             d = su(d, ell(u, Y, Z, (s * 14.0, 14.5, 3.4), (4.6, 5.2, 6.4)), 2.2)            # jowls
             d = su(d, ell(u, Y, Z, (s * 9.6, 11.6, 16.2), (4.4, 4.1, 3.7)), 1.2)            # brows
             d = su(d, ell(u, Y, Z, (s * 12.5, 19.5, 12.5), (4.6, 5.0, 3.2)), 1.5)           # the glands behind the eyes
+            d = su(d, ell(u, Y, Z, (s * 13.4, 20.5, 4.5), (3.6, 5.6, 7.0)), 1.6)            # the neck, closed onto the stump
             d = su(d, cap(u, Y, Z, (s * 16.5, 17.5, 5.5), (s * 21.6, 16.0, 4.6), 3.6, 2.7), 1.6)
             d = su(d, cap(u, Y, Z, (s * 21.6, 16.0, 4.6), (s * 21.2, 10.8, -0.6), 2.5, 1.7), 1.0)
             for q in range(4):                                                               # webbed toes in the shallows
@@ -1112,9 +1121,9 @@ def great_toad():
         h = H.ray_cast(Vector((SX + u, -4, z + 0.9)), Vector((0, 1, 0)))
         if h[0] is None:
             continue
-        p, L, w = h[0] + Vector((0, 0.35, 0.3)), (3.4, 1.5, 0.8, 2.0, 0.7, 1.5, 1.0, 2.9, 1.7)[k], (0.8, 0.5, 0.9, 0.6, 1.0, 0.6, 1.1, 0.7, 0.5)[k]
+        p, L, w = h[0] + Vector((0, 0.35, 0.3)), (2.3, 1.2, 0.8, 1.6, 0.6, 1.1, 0.8, 1.7, 1.2)[k], (1.1, 0.8, 1.3, 0.9, 1.4, 0.9, 1.5, 1.2, 0.8)[k]
         hull('mech' if k % 3 else 'mech2', [p + Vector((-w, -0.45, 0)), p + Vector((w, -0.45, 0)), p + Vector((-w, 0.3, 0)), p + Vector((w, 0.3, 0)),
-                                             p + Vector((-w * 0.6, -0.5, -L * 0.55)), p + Vector((w * 0.6, -0.5, -L * 0.55)), p + Vector((0.1, -0.2, -L))])
+                                             p + Vector((-w * 0.6, -0.5, -L * 0.55)), p + Vector((w * 0.6, -0.5, -L * 0.55)), p + Vector((-w * 0.45, -0.25, -L)), p + Vector((w * 0.2, -0.25, -L * 0.86))])
 
 
 def stone_toad(x, y, rz, s, seed, tilt=(0.0, 0.0), sink=0.8, want=760):
@@ -1199,7 +1208,7 @@ def ground():
 
     def near_mud(x, y):
         return min(math.hypot(x - PX, y - PY) - 13.5, math.hypot(x - EL[0], y - EL[1]) - 20, dseg(x, y, WAY) - 6.5, dseg(x, y, LURE) - 5.5) < 0
-    for st, fine in ((5.8, False), (2.4, True)):
+    for st, fine in ((5.8, False), (2.6, True)):
         for i in range(-36, 37):
             for j in range(-40, 41):
                 x = i * st + (j % 2) * st / 2 + rr.uniform(-0.2, 0.2) * st
@@ -1368,18 +1377,20 @@ def boulders():
             lx, ly = rr.uniform(-0.12, 0.12) * H_, rr.uniform(-0.02, 0.1) * H_
             sl, sd = rr.uniform(0.15, 0.42), rr.uniform(0, 6.28)
             pts, topp = [], []
-            for i in range(7):
-                a = i * math.tau / 7 + rr.uniform(-0.25, 0.25)
+            m = 6 if q else 7
+            for i in range(m):
+                a = i * math.tau / m + rr.uniform(-0.38, 0.38)
                 u, v = math.cos(a) * sx * w, math.sin(a) * sy * w
-                pts.append((cx + u * 1.12, cy + v * 1.12, z))
-                pts.append((cx + u + lx * 0.5, cy + v + ly * 0.5, z + H_ * rr.uniform(0.42, 0.62)))
-                t = Vector((cx + u * 0.7 + lx, cy + v * 0.7 + ly, z + H_ - sl * (u * 0.7 * math.cos(sd) + v * 0.7 * math.sin(sd)) - (0 if i % 2 else 0.5)))
+                pts.append((cx + u * 1.2, cy + v * 1.2, z))
+                e = rr.uniform(0.92, 1.18)
+                pts.append((cx + u * e + lx * 0.5, cy + v * e + ly * 0.5, z + H_ * rr.uniform(0.3, 0.68)))
+                e = rr.uniform(0.42, 0.86)
+                t = Vector((cx + u * e + lx, cy + v * e + ly, z + H_ * (1.0 if i % 2 else rr.uniform(0.8, 0.96)) - sl * 1.5 * (u * e * math.cos(sd) + v * e * math.sin(sd))))
                 pts.append(t)
                 topp.append(t)
             hull(('skala', 'skala2', 'skala_c')[(k + q) % 3], pts)
-            m = Vector((cx + lx, cy + ly, z + H_))
-            hull('mech2' if (k + q) % 3 == 0 else 'mech', [m + (t - m) * 1.07 - Vector((0, 0, 0.35)) for t in topp] + [m + (t - m) * 0.7 + Vector((0, 0, 0.45)) for t in topp]
-                 + [m + (t - m) * 1.16 - Vector((0, 0, rr.uniform(1.0, 2.4))) for t in topp[::3]])
+            m = sum(topp, Vector()) / len(topp)
+            hull('mech2' if (k + q) % 3 == 0 else 'mech', [m + (t - m) * 1.05 - Vector((0, 0, 0.5 if i % 2 else rr.uniform(0.8, 2.2))) for i, t in enumerate(topp)] + [m + (t - m) * 0.72 + Vector((0, 0, 0.4)) for t in topp])
     for k, (x, y, s) in enumerate(((-54, -27, 2.4), (58.5, -8, 2.6), (-23, -37, 1.6), (-60, 26, 2.3), (57, 23, 2.2), (-22, 38, 1.9), (-36, -50.5, 2.0), (54.5, -20.5, 1.6))):
         z = max(gz(x, y), WAT)
         rock('skala' if k % 2 else 'skala2', (x, y, z + 0.3 * s), (s * 1.25, s, s * 0.85), 120 + k, 16)

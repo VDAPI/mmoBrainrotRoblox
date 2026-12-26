@@ -1937,7 +1937,7 @@ GEO.world_toad_mire_01 = require("@self/Models/world_toad_mire_01") :: any
 table.insert(PLACEMENTS, {
 	id = "toad_mire",
 	-- 2026-12-23 (owner: no room in the places): the toads on their island, the Elite II of the Snarers' Camp on the dry
-	-- meadow right of the way in (Data/Areas/meadows lairs)
+	-- meadow right of the way in (Data/Areas/meadows lairs), since v02 of the model (2026-12-26) in their trodden wallow
 	scale = 1.15,
 	-- a ledge under the water between the lily pads of the way to the hall: too high a step from the bed at this size
 	fill = { { kind = "box", x = { -9, 3 }, y = { -3, 6 }, z = { -2.4, -1.4 } } },
@@ -1949,7 +1949,8 @@ table.insert(PLACEMENTS, {
 	ground = { y = 0 },
 	-- just under the edge of the mire's grass (inside it the ground follows the grass and the pond's bed: Geo.relief)
 	pads = { { x = 0, y = 0, rIn = 60, rOut = 72, h = -0.4, material = "Grass" } },
-	clear = 78,
+	-- the mire, and the snarers' gear round the Elite's wallow (the model's own since v02)
+	clears = { { 0, 0, 78 }, { 52, -52, 30 } },
 	persistent = false,
 	replacesBuilds = { "Ground_toadstools_meadows_toadmire_1" },
 	sites = { "toadHall" },
