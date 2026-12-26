@@ -4936,6 +4936,8 @@ def dab_collision(objs, spec):
             for k in range(h):
                 del tops[i + a, j + k]
         out.append(box((i * side, (i + w) * side), (j * side, (j + h) * side), (-4.0, z)))
+    out += [box(x, (-5.2, -2.8), (-4.0, z)) for x, z in (((50.4, 51.5), -0.2), ((51.5, 52.5), 0.8), ((52.5, 54.0), 1.7))]
+    out.append(box((46.5, 51.0), (6.0, 9.0), (-3.0, 3.5)))  # the rock's foot east of the brook
     out += [cyl((x, y), r, (-3.0, -0.75)) for x, y, r in ((28.5, -14.0, 2.6), (39.5, -6.5, 2.2), (33.5, -4.0, 1.6), (37.5, -17.0, 1.9))]
     # the Stone Boar with its tusks and the slab it stands on
     out += solid_boxes(objs, {'names': ['dab_dzik'], 'step': 1.5, 'tol': 1.2, 'zmin': 1.2, 'foot': 3.0, 'ground': grass})
