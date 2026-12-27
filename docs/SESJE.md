@@ -19066,3 +19066,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## 2026-12-27 Myszka w oknach w pierwszej osobie
 - `Controllers/WindowManager.luau` (`CursorRelease`): okna i pytania zwalniają kursor. Bez Studio.
 - `Screens/NpcDialog.luau`, `Screens/QuestDialog.luau`: stopka rozmowy jako równa para przycisków.
+
+## 2026-12-27 Wytwarzanie: wszystkie rzadkości na jednej liście
+- `BlacksmithWindow/Craft` (nagłówki rzadkości zamiast pigułek, liczby złota i materiałów zmieniają się bez przebudowy listy, zakładka „slot.ring” = „Pierścień”), `GearLayout.CRAFT.header` zamiast `strip`, klucze `smith.empty.legendary` / `.mythic` usunięte. Bez Studio.

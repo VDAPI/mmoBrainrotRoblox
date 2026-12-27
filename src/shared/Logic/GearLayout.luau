@@ -298,7 +298,6 @@ export type SmithCraft = {
 	x: number,
 	text: number,
 	name: number,
-	strip: number, -- 2026-12-11: the rarity pills' strip above the list (0: the footer's rarity button instead)
 }
 
 GearLayout.CRAFT = table.freeze({
@@ -316,16 +315,13 @@ GearLayout.CRAFT = table.freeze({
 	chipIcon = 22,
 	chipText = 64, -- 2026-12-11: the widest "have/need" a chip takes (chips size to their text)
 	chipGap = 8,
-	-- owner 2026-12-11: the rarity pills' strip between the slot tabs and the list
-	strip = 36,
+	-- owner 2026-12-27: every rarity in one list, a header of this height over each one's rows
+	header = 26,
 })
 
 function GearLayout.smithCraft(area: Size): SmithCraft
 	local C = GearLayout.CRAFT
-	-- owner 2026-12-11: the rarity pills' strip when two compact rows still fit under it (else the footer's button)
-	local below = area.h - GearLayout.tabsTop()
-	local strip = if below - C.strip >= 2 * C.compactRow + C.gap then C.strip else 0
-	local list = rect(0, GearLayout.tabsTop() + strip, area.w, area.h)
+	local list = rect(0, GearLayout.tabsTop(), area.w, area.h)
 	local h = list.bottom - list.top
 	local compact = h < 2 * C.row + C.gap
 	local row = if compact then C.compactRow else C.row
@@ -342,7 +338,6 @@ function GearLayout.smithCraft(area: Size): SmithCraft
 		x = x,
 		text = text,
 		name = text - C.gold - C.edge,
-		strip = strip,
 	}
 end
 

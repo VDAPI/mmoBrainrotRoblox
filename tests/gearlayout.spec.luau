@@ -598,7 +598,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		for _, case in cases("blacksmith", GearLayout.tabsTop(true), true) do
 			local c = GearLayout.smithCraft(case.area)
 			check(case, { list = c.list })
-			T.expect({ case.name, c.list.top }).toEqual({ case.name, GearLayout.tabsTop() + c.strip })
+			T.expect({ case.name, c.list.top }).toEqual({ case.name, GearLayout.tabsTop() })
 			-- HUD R02 (owner 2026-12-15: smaller windows, the list scrolls): 4 rows on PC in the L window (was 5)
 			T.expect({ case.name, c.rows >= (if case.touch then 2 else 4) }).toEqual({ case.name, true })
 			local h = c.list.bottom - c.list.top
@@ -640,7 +640,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				"Size = UDim2.new(1, -(L.x + right), 0, L.row - 2 * top - 28),",
 				"Position = UDim2.new(1, -C.edge, 0.5, 0),",
 				"Size = UDim2.fromOffset(C.forge, if L.compact then GearLayout.TOUCH else C.button),",
-				-- 2026-12-11: the list under the rarity strip (smithCraft's list.top)
+				-- the list under the slot tabs (smithCraft's list.top)
 				"return UDim2.fromOffset(0, use(layout).list.top)",
 				"Padding = UDim.new(0, GearLayout.CRAFT.gap),",
 				"PaddingRight = UDim.new(0, GearLayout.CRAFT.inset)",
