@@ -93,7 +93,7 @@ Liczbę zdań sprawdza tylko w (i); „jedno zdanie” przy toaście i powitaniu
   - **Prowadź** (en *Lead*): strzałka, romb i ścieżka do JEDNEGO questa (`Logic/QuestFocus` lead). Nie „Idź ▶”,
     „Pokaż drogę”, „Strzałka do…” ani samo „→” w tekście. **Idź** zostaje tylko dla auto-chodzenia z mapy, a **Mapa**
     tylko otwiera mapę.
-  - **Śledź** (en *Follow*): wpis w tropicielu; fabuła zawsze, do tego najwyżej 3 inne (telefon 1).
+  - Panel „Cele” (2026-12-27): każdy wzięty quest ma w nim jedną linię, bez „Śledź” i bez wyboru; kroki po rozwinięciu.
   - **Teraz** (en *Now*): linia bieżącego kroku; jej treść to zdanie celu `quest.<id>.goal` (do 60 znaków).
   - **Ogłoszenia** (en *Notices*): dzienne i tygodniowe z tablicy, zakładki **Dziś** / **Tydzień**.
   - **Zlecenia łowieckie**, skrót **Łowy** (en *Hunting contracts* / *Hunts*); nie mylić z „Samodzielnymi Łowami”.

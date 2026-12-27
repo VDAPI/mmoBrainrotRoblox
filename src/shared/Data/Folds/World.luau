@@ -12,10 +12,15 @@ local folds: { [string]: boolean | { pc: boolean, phone: boolean } } = {
 	-- the hunting contracts' block over the board's tabs (QuestBoard)
 	boardHunt = { pc = true, phone = false },
 	-- the quest journal (QuestJournal, Q-dziennik): the quests to take on this map under "Teraz", the side quests and
-	-- the hunting contracts to take (folded: the list is about what is under way)
-	journalNearby = false,
-	journalSideOffers = false,
-	journalHuntOffers = false,
+	-- the hunting contracts to take. Owner 2026-12-27: what can be taken now stands open, what comes later (a higher
+	-- level, an earlier quest first) is folded everywhere, the conversation with an NPC too (npcLater)
+	journalNearby = true,
+	journalSideOffers = true,
+	journalHuntOffers = true,
+	journalSideLater = false,
+	journalBossLater = false,
+	journalHuntLater = false,
+	npcLater = false,
 	-- the world map (WorldMap): the band legend over the map (folded, it is one "Legenda" line) and an NPC card's
 	-- shop list
 	mapShop = false,

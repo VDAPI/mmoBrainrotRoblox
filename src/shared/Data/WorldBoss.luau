@@ -141,7 +141,7 @@ return table.freeze({
 		named = table.freeze({
 			chance = 0.04,
 			step = 0.01,
-			pityAt = 30,
+			pityAt = 15, -- 2026-12-27: 30 -> 15 with a boss every other day (~30 days)
 			byClass = table.freeze({
 				Warrior = table.freeze({ "unique_hrimvald_axe", "unique_hrimvald_helm" }),
 				Hunter = table.freeze({ "unique_hrimvald_bow", "unique_hrimvald_mantle", "unique_hrimvald_ring" }),

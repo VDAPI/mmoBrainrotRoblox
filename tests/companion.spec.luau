@@ -272,6 +272,53 @@ describe("Companion.step: follow (S101b T7)", function()
 	end)
 end)
 
+describe("Companion with meet (owner 2026-12-27: Mira goes only where the real one stands)", function()
+	local MEET = { x = 200, z = 0 }
+
+	it("portal: Mira joins in the city and may walk on over the Meadows to her own place", function()
+		local def = assert((assert(Quests.Main.get("portal")) :: any).companion, "companion")
+		expect(Companion.walksOn(def, "city")).toBe(true)
+		expect(Companion.walksOn(def, "meadows")).toBe(true)
+		expect(Companion.walksOn(def, "duskwood")).toBe(false)
+		expect(Companion.meetOf(def, "city")).toBeNil()
+		expect(Companion.meetOf(def, "meadows") ~= nil).toBe(true)
+		-- any other companion keeps to its one map
+		expect(Companion.walksOn(FOLLOW.companion, "city")).toBe(false)
+		expect(Companion.meetOf(FOLLOW.companion, "meadows")).toBeNil()
+	end)
+
+	it("follows while the place is far, then walks up to it and goes there", function()
+		local s = followState()
+		local a: any
+		s, a =
+			Companion.step(s, input({ player = { x = 50, z = 0 }, figure = { x = 30, z = 0 }, now = 1, meet = MEET }))
+		expect(a.kind).toBe("walk")
+		expect(s.phase ~= "meet").toBe(true)
+		local near = { x = MEET.x - C.meetDist + 1, z = 0 }
+		s, a = Companion.step(s, input({ player = near, figure = { x = near.x - 8, z = 0 }, now = 2, meet = MEET }))
+		expect(s.phase).toBe("meet")
+		expect(a.kind).toBe("walk")
+		expect(a.to.x > near.x).toBe(true)
+		-- the player turning away does not call it back
+		s, a = Companion.step(
+			s,
+			input({ player = { x = 100, z = 0 }, figure = { x = MEET.x - C.meetReach, z = 0 }, now = 3, meet = MEET })
+		)
+		expect(a.kind).toBe("despawn")
+		expect(s.phase).toBe("arrived")
+	end)
+
+	it("never keeps the player waiting: blocked on the way it goes after meetSeconds", function()
+		local s = followState()
+		local a: any
+		local far = { x = MEET.x - 40, z = 0 }
+		s, a = Companion.step(s, input({ player = MEET, figure = far, now = 1, meet = MEET }))
+		expect(a.kind).toBe("walk")
+		s, a = Companion.step(s, input({ player = MEET, figure = far, now = 1 + C.meetSeconds, meet = MEET }))
+		expect(a.kind).toBe("despawn")
+	end)
+end)
+
 describe("Companion.step: lead (S101b T7)", function()
 	it("the route is the start, the waypoints and the goal", function()
 		local objective = Companion.escortOf(LEAD)

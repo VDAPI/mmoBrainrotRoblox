@@ -1049,7 +1049,7 @@ zegara; areny i turnieje nigdy) na płaskowyżu Lodowej Strażnicy (Lodowe Szczy
 Olbrzymów. **Zbiórka między serwerami:** od 15 min przed startem do odejścia bossa publiczne serwery świata mówią sobie
 (MessagingService), ilu mają graczy z poziomem nagrody; „Dołącz do walki” (karta na mapie, panel HUD) zapisuje postać
 i przenosi ją na serwer z największą ich liczbą (do 25, potem następny), prosto do przedsionka kurhanu; w Studio nic
-nie przenosi. Panel pokazuje „W kręgu: 8 / ~10”, Minutniki stałą linię „👑 Hrimvald wt 19:00 · Szczęście 12/30”, karta
+nie przenosi. Panel pokazuje „W kręgu: 8 / ~10”, Minutniki stałą linię „👑 Hrimvald wt 19:00 · Szczęście 12/15”, karta
 na mapie przedmioty Hrimvalda dla klasy i licznik szczęścia. Ogłoszenia 30, 10 i 2 minuty przed i przy pojawieniu się; walka na
 otwartym świecie dla 10–20 graczy z ciosami do unikania, wspólnym ciosem, trzema piętnami naraz i zaklęciem do
 przerwania (zasady §16); **HP bossa zależy od liczby walczących** (audyt lochy R01 P3: 5 = 45%, 10 = 63%, 20 = 100%,

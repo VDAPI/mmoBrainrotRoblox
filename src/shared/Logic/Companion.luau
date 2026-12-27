@@ -31,7 +31,7 @@ export type Point = NavPath.Point
 export type Flat = { x: number, z: number }
 export type Kind = "main" | "side"
 export type Want = { quest: string, kind: Kind, def: CompanionDef, objective: number }
-export type Phase = "join" | "follow" | "lead" | "wait" | "arrived" | "back"
+export type Phase = "join" | "follow" | "lead" | "wait" | "meet" | "arrived" | "back"
 
 export type State = {
 	mode: "follow" | "lead",
@@ -71,6 +71,7 @@ export type Input = {
 	inCombat: boolean,
 	now: number,
 	finished: boolean?, -- every objective of `during` is done while the quest is still active (the follow end)
+	meet: Flat?, -- follow, owner 2026-12-27: the NPC's own place on this map: with the player near it, it goes there
 	more: boolean?, -- lead: an objective of `during` after the escort is still open (it stays on as a follower)
 	-- Q-zasadzki (lead): `hold` = an ambush fight runs (it stands, never fails or arrives on its own); `ambushNode` =
 	-- the route node of the next ambush not won (it stops there: action "ambush"); `smooth` = no jumps in front of a
@@ -317,6 +318,24 @@ function Companion.fromOf(def: CompanionDef): Flat?
 	return nil
 end
 
+-- Whether the companion walks on map `mapId`: its own one, with `meet` also the one its NPC stands on.
+function Companion.walksOn(def: CompanionDef, mapId: string): boolean
+	if def.map == mapId then
+		return true
+	end
+	local npc = if def.meet then Npcs.get(def.npc) else nil
+	return npc ~= nil and npc.map == mapId
+end
+
+-- The NPC's own place on map `mapId`, where a companion with `meet` ends its walk; nil elsewhere.
+function Companion.meetOf(def: CompanionDef, mapId: string): Flat?
+	local npc = if def.meet then Npcs.get(def.npc) else nil
+	if npc and npc.map == mapId then
+		return { x = npc.position.x, z = npc.position.z }
+	end
+	return nil
+end
+
 -- The way a leading companion walks: start, the escort's `via`, the goal (flat points); empty for `follow`.
 function Companion.route(def: CompanionDef, objective: Objective?, start: Flat): { Point }
 	if def.mode ~= "lead" or not objective then
@@ -478,6 +497,29 @@ end
 -- `checkpoints`, else the start); the figure goes (action "reset") and comes back when the player does.
 function Companion.fail(state: State): (State, Action)
 	return goBack(copy(state))
+end
+
+-- Owner 2026-12-27 ("let her vanish at the place where the real one stands"): the player came near the NPC's own place
+-- (`meet`): the companion walks up to it and goes there (at the latest after meetSeconds). The placed NPC is hidden for
+-- this player while the figure is there (NpcController), so the two are never seen at once.
+local function stepMeet(s: State, input: Input, meet: Flat, figure: Flat?): (State, Action)
+	local c = Config.Companion
+	if s.phase ~= "meet" then
+		s.phase = "meet"
+		s.arrivedAt = input.now
+	end
+	if
+		not figure
+		or distance(figure, meet) <= c.meetReach
+		or input.now - (s.arrivedAt or input.now) >= c.meetSeconds
+	then
+		s.phase = "arrived"
+		s.walking = false
+		return s, act("despawn")
+	end
+	s.walking = true
+	-- a step before the spot: the placed NPC's body stands on it
+	return s, act("walk", Companion.toward(meet, figure, c.meetReach / 2))
 end
 
 local function stepFollow(s: State, input: Input, figure: Flat, dt: number): (State, Action)
@@ -771,6 +813,10 @@ function Companion.step(state: State, input: Input): (State, Action)
 	if s.mode == "lead" then
 		return stepLead(s, input, input.figure, dt)
 	end
+	local meet = input.meet
+	if meet and input.alive and (s.phase == "meet" or distance(input.player, meet) <= c.meetDist) then
+		return stepMeet(s, input, meet, input.figure)
+	end
 	if not input.figure then
 		return s, act("stand")
 	end
@@ -873,6 +919,9 @@ function Companion.validate(list: { any }?): { string }
 			end
 		elseif #escorts > 0 then
 			bad("follow with an escort objective")
+		end
+		if def.meet and (def.mode ~= "follow" or (Npcs.get(def.npc) and (Npcs.get(def.npc) :: any).map == def.map)) then
+			bad("meet is for a follower whose NPC stands on another map")
 		end
 		if Companion.fromOf(def) == nil then
 			bad(`no start: {def.npc} does not stand on {def.map} and there is no from`)

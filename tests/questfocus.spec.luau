@@ -1,8 +1,7 @@
 --!strict
--- Q-fundament (docs/zespol/questy/R01/SPOJNE.md §4): Logic/QuestFocus, "Prowadź" = exactly one led quest, "Śledź" =
--- the story plus at most 3 others (phone 1), old saves without the field read as the old default.
+-- Q-fundament (docs/zespol/questy/R01/SPOJNE.md §4): Logic/QuestFocus, "Prowadź" = exactly one led quest, the tracker =
+-- every quest under way (2026-12-27), old saves without the field (or with the old follow list) read as the default.
 
-local Config = require("../src/shared/Config")
 local QuestFocus = require("../src/shared/Logic/QuestFocus")
 local Quests = require("../src/shared/Data/Quests")
 local Test = require("./Test")
@@ -71,24 +70,15 @@ describe("QuestFocus keys", function()
 end)
 
 describe("QuestFocus.read: old and broken saves", function()
-	it("a save without the field is the old default: the story led, nothing else followed", function()
+	it("a save without the field leads to the story; junk and the old follow list are dropped", function()
 		local saved = QuestFocus.read(nil)
 		expect(saved.lead).toBeNil()
-		expect(#saved.follow).toBe(0)
 		expect(QuestFocus.write(saved)).toBeNil()
-		local q = quests(true, { SIDE[1] })
-		expect(QuestFocus.lead(saved, q)).toBe("main")
-		expect(QuestFocus.tracker(saved, q)).toEqual({ "main" })
-	end)
-
-	it("drops junk, duplicates, the story and keys past the limit", function()
-		local saved = QuestFocus.read({
-			lead = "side:noSuchQuest",
-			follow = { "main", side(SIDE[1]), side(SIDE[1]), 7, "junk", side(SIDE[2]), side(SIDE[3]), side(SIDE[4]) },
+		expect(QuestFocus.lead(saved, quests(true, { SIDE[1] }))).toBe("main")
+		expect(QuestFocus.read({ lead = "side:noSuchQuest", follow = { side(SIDE[1]) } }).lead).toBeNil()
+		expect(QuestFocus.write(QuestFocus.read({ lead = side(SIDE[1]), follow = { side(SIDE[2]) } }))).toEqual({
+			lead = side(SIDE[1]),
 		})
-		expect(saved.lead).toBeNil()
-		expect(saved.follow).toEqual({ side(SIDE[1]), side(SIDE[2]), side(SIDE[3]) })
-		expect(#QuestFocus.read({ follow = "x" }).follow).toBe(0)
 	end)
 end)
 
@@ -130,71 +120,33 @@ describe("QuestFocus: Prowadź = one quest", function()
 	end)
 end)
 
-describe("QuestFocus: Śledź = the story plus up to 3", function()
-	it("follows at most followMax quests besides the story", function()
-		expect(QuestFocus.FOLLOW_MAX).toBe(Config.Quest.followMax)
-		expect(Config.Quest.followMax).toBe(3)
-		expect(Config.Quest.followPhone).toBe(1)
-		local q = quests(true, SIDE)
-		local saved = QuestFocus.read(nil)
-		for i = 1, 3 do
-			local ok, _, nextSaved = QuestFocus.setFollow(saved, side(SIDE[i]), true, q)
-			expect(ok).toBe(true)
-			saved = nextSaved
-		end
-		local ok, err = QuestFocus.setFollow(saved, side(SIDE[4]), true, q)
-		expect(ok).toBe(false)
-		expect(err).toBe("quest.focus.full")
-		-- following one again changes nothing; the story is always followed
-		local again, _, same = QuestFocus.setFollow(saved, side(SIDE[2]), true, q)
-		expect(again).toBe(true)
-		expect(same.follow).toEqual(saved.follow)
-		expect(QuestFocus.isFollowed(saved, q, "main")).toBe(true)
-		-- stop following one, then another fits
-		local _, _, fewer = QuestFocus.setFollow(saved, side(SIDE[2]), false, q)
-		expect(fewer.follow).toEqual({ side(SIDE[1]), side(SIDE[3]) })
-		local okMore, _, more = QuestFocus.setFollow(fewer, side(SIDE[4]), true, q)
-		expect(okMore).toBe(true)
-		expect(#more.follow).toBe(3)
-	end)
-
-	it("frees the place of a quest that ended", function()
-		local saved = QuestFocus.read({ follow = { side(SIDE[1]), side(SIDE[2]), side(SIDE[3]) } })
-		local q = quests(true, { SIDE[2], SIDE[3], SIDE[4] })
-		expect(QuestFocus.followed(saved, q)).toEqual({ side(SIDE[2]), side(SIDE[3]) })
-		local ok, _, after = QuestFocus.setFollow(saved, side(SIDE[4]), true, q)
-		expect(ok).toBe(true)
-		expect(after.follow).toEqual({ side(SIDE[2]), side(SIDE[3]), side(SIDE[4]) })
-	end)
-
-	it("refuses to follow a quest that is not under way", function()
-		local ok, err = QuestFocus.setFollow(QuestFocus.read(nil), side(SIDE[1]), true, quests(true, {}))
-		expect(ok).toBe(false)
-		expect(err).toBe("quest.focus.inactive")
-	end)
-end)
-
 describe("QuestFocus.tracker", function()
-	it("shows the story, the led quest, then the followed ones; fewer on a phone", function()
-		local q = quests(true, SIDE)
-		local saved =
-			QuestFocus.read({ lead = side(SIDE[5]), follow = { side(SIDE[1]), side(SIDE[2]), side(SIDE[3]) } })
-		expect(QuestFocus.tracker(saved, q)).toEqual({ "main", side(SIDE[5]), side(SIDE[1]), side(SIDE[2]) })
-		expect(QuestFocus.tracker(saved, q, true)).toEqual({ "main", side(SIDE[5]) })
-		local followedOnly = QuestFocus.read({ follow = { side(SIDE[1]), side(SIDE[2]) } })
-		expect(QuestFocus.tracker(followedOnly, q, true)).toEqual({ "main", side(SIDE[1]) })
-		expect(#QuestFocus.tracker(saved, q) <= Config.Quest.trackerRows).toBe(true)
+	it("shows every quest under way: the story, the led one, the rest from the highest level down", function()
+		local q = quests(true, SIDE, { CONTRACT_A.level, CONTRACT_B.level })
+		local list = QuestFocus.tracker(side(SIDE[5]), q)
+		expect(#list).toBe(1 + #SIDE + 2)
+		expect(list[1]).toBe("main")
+		expect(list[2]).toBe(side(SIDE[5]))
+		local last = math.huge
+		for i = 3, 1 + #SIDE do
+			local ref = assert(QuestFocus.parse(list[i]), "a quest")
+			local level = (Quests.npcQuest(ref.id :: string) :: any).level
+			expect(level <= last).toBe(true)
+			last = level
+		end
+		expect(list[#list - 1]).toBe(`contract:{CONTRACT_B.id}`)
+		expect(list[#list]).toBe(`contract:{CONTRACT_A.id}`)
 	end)
 
-	it("leaves the story out while no story quest is accepted", function()
-		local saved = QuestFocus.read({ follow = { side(SIDE[1]) } })
-		expect(QuestFocus.tracker(saved, quests(false, { SIDE[1] }))).toEqual({ side(SIDE[1]) })
-		expect(QuestFocus.tracker(QuestFocus.read(nil), quests(false, {}))).toEqual({})
+	it("a quest taken later never pushes an earlier one out", function()
+		local one = QuestFocus.tracker(side(SIDE[1]), quests(true, { SIDE[1] }))
+		local two = QuestFocus.tracker(side(SIDE[2]), quests(true, { SIDE[1], SIDE[2] }))
+		expect(one).toEqual({ "main", side(SIDE[1]) })
+		expect(two).toEqual({ "main", side(SIDE[2]), side(SIDE[1]) })
 	end)
 
-	it("a followed quest that is also led shows once", function()
-		local q = quests(true, { SIDE[1] })
-		local saved = QuestFocus.read({ lead = side(SIDE[1]), follow = { side(SIDE[1]) } })
-		expect(QuestFocus.tracker(saved, q)).toEqual({ "main", side(SIDE[1]) })
+	it("leaves the story out while none is accepted and a led quest that ended", function()
+		expect(QuestFocus.tracker(side(SIDE[2]), quests(false, { SIDE[1] }))).toEqual({ side(SIDE[1]) })
+		expect(QuestFocus.tracker(nil, quests(false, {}))).toEqual({})
 	end)
 end)

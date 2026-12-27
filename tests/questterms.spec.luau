@@ -94,6 +94,20 @@ describe("QuestGoal.now", function()
 		expect(line.index).toBe(2)
 	end)
 
+	it("a quest of several steps names the step the player is at (2026-12-27)", function()
+		local list = QuestRows.build(objectives, { 8, 0 }, "elder", label)
+		local line = QuestGoal.step(QuestGoal.now(list, "Hunt the wolves", "Return to: Elder"), list)
+		expect(line.text).toBe("talk")
+		expect(line.progress).toBe("1/2")
+		-- one step: the goal's sentence stays, and so does "Return to"
+		local one = QuestRows.build({ objectives[1] }, { 3 }, "elder", label)
+		expect(QuestGoal.step(QuestGoal.now(one, "Hunt the wolves", ""), one).text).toBe("Hunt the wolves")
+		local done = QuestRows.build(objectives, { 8, 1 }, "elder", label)
+		expect(QuestGoal.step(QuestGoal.now(done, "Hunt the wolves", "Return to: Elder"), done).text).toBe(
+			"Return to: Elder"
+		)
+	end)
+
 	it("falls back to the current step's own text without a goal", function()
 		local list = QuestRows.build(objectives, { 3, 0 }, "elder", label)
 		local line = QuestGoal.now(list, nil, "")

@@ -394,8 +394,6 @@ describe("textcaps T2: universal rules", function()
 			end
 		end
 		fail(problems, "the tracker sends the player to the journal")
-		expect(pl["tracker.contracts.more"]).toBe("+{n} w Questach") -- the locative of "Questy"
-		expect(string.find(en["tracker.contracts.more"], en["window.quests.title"], 1, true) ~= nil).toBe(true)
 	end)
 
 	-- Seams 2026-11-11 (UI-ZASADY §3): players who play together are a "grupa" with a "lider", as the party's window,

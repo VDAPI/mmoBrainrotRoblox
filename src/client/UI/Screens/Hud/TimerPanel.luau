@@ -2,7 +2,7 @@
 -- Timers panel (owner 2026-12-10: "a separate window for the quests and for the timers, do not mix them in one
 -- window"). Everything that counts down left the quest tracker (Hud/QuestTracker) for this panel of the HUD column:
 -- the Elite II respawn timers (Hud/Elite2Timer). Powroty 2026-12-15 (audit C1): the daily and weekly contracts left it
--- for their own line (Hud/DailyPanel) and the "Zlecenia dnia" window; only real timers stay here. It shows
+-- for the journal ("Ogłoszenia") and the notice board; only real timers stay here. It shows
 -- only while one of them has something to say. Like the event panels it is moved by its tab and scaled by its corner
 -- (UI/HudDrag, HudLayout "timers"), its header folds it on the account (Section.state "hudTimers", Data/Folds/Hud)
 -- and its groups keep the tracker's group folds (Logic/TrackerFold "e2", "feast", "tourney").
@@ -12,7 +12,7 @@
 -- medallion, no glyph in the title) and its groups are thin captions (PanelHeader.caption: one level of folding), not
 -- a second row of panel headers.
 -- Audit lochy R01 P3 (owner 2026-12-15): a character of the world boss's reward level always has his one line
--- ("worldboss", no rows): "👑 Hrimvald" with the next start ("18:00", "now" during the fight) and the luck ("Luck 12/30",
+-- ("worldboss", no rows): "👑 Hrimvald" with the next start ("Tue 19:00", "now" during the fight) and the luck ("Luck 12/15",
 -- rewarded fights without one of his items, Data/WorldBoss.reward.named.pityAt).
 -- 2026-12-15 turniej_wdr (audit P3, the tournament seen all week): the group "tourney": "⚜ Turniej · sob 20:00" with
 -- the time to the start (the player's own clock), under it "✓ Zapisany (60–79)" with the signups of the bracket

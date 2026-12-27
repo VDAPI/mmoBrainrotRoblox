@@ -12,7 +12,7 @@ local PreviewStand = {}
 export type Kind = "foot" | "leg" | "arm"
 
 -- What of the body touches the ground, R15 and R6. The arms may dip a little: a hand leaned on the ground bends.
-PreviewStand.PARTS = table.freeze({
+local PARTS: { [string]: Kind } = {
 	LeftFoot = "foot",
 	RightFoot = "foot",
 	["Left Leg"] = "foot",
@@ -28,7 +28,8 @@ PreviewStand.PARTS = table.freeze({
 	RightHand = "arm",
 	LeftLowerArm = "arm",
 	RightLowerArm = "arm",
-}) :: { [string]: Kind }
+}
+PreviewStand.PARTS = PARTS
 
 PreviewStand.DIP = 0.25 -- studs a hand may go under the ground before it lifts the body
 PreviewStand.SOLE_MAX = 0.25 -- studs a boot's sole may reach under the foot; more is a spur or a cloth, not a sole

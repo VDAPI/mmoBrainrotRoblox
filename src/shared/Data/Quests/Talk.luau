@@ -124,6 +124,12 @@ function Talk.joinAt(def: CompanionDef, at: string): CompanionDef
 	return def
 end
 
+-- Owner 2026-12-27: a follower who walks with the player all the way to where the NPC itself stands (another map).
+function Talk.toMeet(def: CompanionDef): CompanionDef
+	def.meet = true
+	return def
+end
+
 -- Q-zasadzki (2026-12-16): an escort with ambushes on the way (`wagon`: a covered wagon rolls behind the companion).
 function Talk.ambushed(escort: Objective, ambush: { QuestAmbush }, wagon: boolean?): Objective
 	local out = table.clone(escort)

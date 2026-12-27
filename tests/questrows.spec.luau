@@ -204,7 +204,7 @@ describe("QuestRows.oneLine", function()
 		local src = fs.readFile("src/client/UI/Screens/Hud/QuestTracker.luau")
 		expect(string.find(src, "QuestRows.oneLine(full, row.have, row.need)", 1, true) ~= nil).toBe(true)
 		-- Q-cele: the count may carry " · in the area N" after it
-		expect(string.find(src, 'part("Count", count .. liveOf(use, row), false)', 1, true) ~= nil).toBe(true)
+		expect(string.find(src, "return count .. liveOf(u, row)", 1, true) ~= nil).toBe(true)
 		expect(string.find(src, "QuestRows.short(", 1, true) == nil).toBe(true)
 	end)
 end)
@@ -226,14 +226,14 @@ describe("QuestRows journal", function()
 		end
 	end)
 
-	it("sorts ready first, then led, followed, under way, offers; the hardest boss never on top", function()
+	it("sorts ready first, then led, under way, offers; the hardest boss never on top", function()
 		local list = {
 			{ key = "offer:hard", level = 40, active = false },
 			{ key = "offer:near", level = 12, active = false },
 			{ key = "offer:low", level = 3, active = false },
 			{ key = "offer:next", level = 16, active = false },
 			{ key = "side:a", level = 10, active = true },
-			{ key = "side:b", level = 14, active = true, followed = true },
+			{ key = "side:b", level = 14, active = true },
 			{ key = "main", level = 13, active = true, led = true },
 			{ key = "contract:c", level = 5, active = true, ready = true },
 		}

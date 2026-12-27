@@ -258,7 +258,7 @@ function PreviewRig.start(model: Model, ground: number?): Rig?
 		for name, kind in PreviewStand.PARTS do
 			local part = model:FindFirstChild(name)
 			if part and part:IsA("BasePart") then
-				table.insert(contacts, { part = part, kind = kind, sole = 0 })
+				table.insert(contacts, { part = part, kind = kind :: PreviewStand.Kind, sole = 0 })
 			end
 		end
 		apply({}, nil, 0)
