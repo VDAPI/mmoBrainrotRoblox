@@ -83,6 +83,7 @@ type Disc = {
 	to: number,
 	alpha: number,
 	spin: number,
+	hold: number, -- the share of its life before it fades
 }
 
 type Source = {
@@ -305,7 +306,8 @@ function PreviewFx.start(
 		life: number,
 		alpha: number,
 		spin: number,
-		light: number?
+		light: number?,
+		hold: number?
 	)
 		local image = imageOf(key)
 		if not image then
@@ -332,6 +334,7 @@ function PreviewFx.start(
 			to = to,
 			alpha = alpha,
 			spin = spin,
+			hold = hold or 0.6,
 		})
 	end
 
@@ -605,7 +608,8 @@ function PreviewFx.start(
 				life,
 				l.alpha[1],
 				math.rad(l.spin or 0),
-				l.light
+				l.light,
+				l.hold
 			)
 			return
 		end
@@ -805,7 +809,7 @@ function PreviewFx.start(
 				d.part.Size = Vector3.new(diameter, THIN, diameter)
 				d.part.CFrame = CFrame.new(d.at) * CFrame.Angles(0, d.spin * (clock - d.born), 0)
 				local fadeIn = if t < 0.15 then 1 - t / 0.15 else 0
-				local fade = if t > 0.6 then (t - 0.6) / 0.4 else 0
+				local fade = if t > d.hold then (t - d.hold) / (1 - d.hold) else 0
 				d.decal.Transparency = d.alpha + (1 - d.alpha) * math.max(fade, fadeIn)
 			end
 		end

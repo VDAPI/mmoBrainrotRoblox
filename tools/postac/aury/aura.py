@@ -137,7 +137,8 @@ class Aura:
     def fade(self, l, u, preview):
         a, b = l["alpha"]
         if l.get("flat"):
-            keys = [(0, 1), (0.15, a), (0.6, a), (1, 1)] if preview else [(0, 1), (0.15, a), (1, b)]
+            hold = l.get("hold")
+            keys = [(0, 1), (0.15, a)] + ([(hold or 0.6, a)] if hold or preview else []) + [(1, 1 if preview else b)]
         elif preview:
             keys = [(0, a), (l.get("hold") or 0, a), (1, b)]
         else:

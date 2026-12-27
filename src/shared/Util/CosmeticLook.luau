@@ -267,11 +267,15 @@ local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, nam
 	})
 	if l.flat then
 		e.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
-		e.Transparency = NumberSequence.new({
+		local fade = {
 			NumberSequenceKeypoint.new(0, 1),
 			NumberSequenceKeypoint.new(0.15, l.alpha[1]),
 			NumberSequenceKeypoint.new(1, l.alpha[2]),
-		})
+		}
+		if l.hold then
+			table.insert(fade, 3, NumberSequenceKeypoint.new(l.hold, l.alpha[1]))
+		end
+		e.Transparency = NumberSequence.new(fade)
 	else
 		local fade = {
 			NumberSequenceKeypoint.new(0, math.min(1, l.alpha[1] + 0.4)),
