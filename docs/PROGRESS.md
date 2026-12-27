@@ -124,6 +124,7 @@
   efektów z jasną linią, bloom. Wstęga efektów z bryłami na sztylecie dalej przechodzi przy hełmie. Sztyletu i krótkiego miecza nie ma jeszcze wśród broni.
 - **14 strojów z nagród na ciele B (K03, 2026-12-26):** w kodzie; paczka `garderoba/do_importu/K03-stroje-nagrody` jest w Studio, nieobejrzana w grze.
 - **Kobiecy krój 3 nagród (K04, 2026-12-27):** w kodzie i w Studio, nieobejrzany w grze.
+- **Stroje z Grimroka i Vaelgratha (K05, 2026-12-27):** 8 strojów w kodzie, czekają na import `kb_nag_wodz_*`, `kb_nag_smok_*` i arkusz `ui_shop_15` (do tego czasu zestaw klasy i zastępcze kafelki). W grze nieobejrzane; po imporcie dopisać id arkusza i odcisk w `tests/uiart.spec`.
 - **Popiół Azgora i lew Azgora (R26, 2026-12-27):** w kodzie i w Studio (zapis 949), nieobejrzane w galopie. Lew wgrany drugą drogą (`mount_azgor_wagi.glb`, wagi piersi przybliżone). Przed publikacją usunąć `ServerStorage.KopiaLwa`; zrzucić od nowa `art/mounts/dump/mount_azgor.txt`.
   Kafelki pokazują stare obrazy (trzeba nowego arkusza `<id>_b`). Fryzury przy ozdobach dobrane z pomiaru, nieobejrzane w Studio.
 - **Stroje męskie i kobiece (postac, 2026-12-25):** kod w grze, wyłączony (`Config.SexSwitch` = false), do czasu kobiecych strojów i ich modeli.

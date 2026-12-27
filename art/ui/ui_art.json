@@ -4842,6 +4842,12 @@
    "i": 737,
    "src": "tylko_2d/kosmetyki/outfit_cleric_duskwood_b.png"
   },
+  "kosmetyki/outfit_cleric_frostpeak_b": {
+   "atlas": "shop",
+   "h": "e1479d796710",
+   "i": 896,
+   "src": "tylko_2d/kosmetyki/outfit_cleric_frostpeak_b.png"
+  },
   "kosmetyki/outfit_cleric_inquisitor": {
    "atlas": "shop",
    "h": "71294d307b51",
@@ -4853,6 +4859,12 @@
    "h": "9d7799f5b6ec",
    "i": 513,
    "src": "tylko_2d/kosmetyki/outfit_cleric_inquisitor_b.png"
+  },
+  "kosmetyki/outfit_cleric_meadows_b": {
+   "atlas": "shop",
+   "h": "fe04c2127c17",
+   "i": 897,
+   "src": "tylko_2d/kosmetyki/outfit_cleric_meadows_b.png"
   },
   "kosmetyki/outfit_hunter_ashen": {
    "atlas": "shop",
@@ -4877,6 +4889,18 @@
    "h": "54a9d1b0e849",
    "i": 738,
    "src": "tylko_2d/kosmetyki/outfit_hunter_duskwood_b.png"
+  },
+  "kosmetyki/outfit_hunter_frostpeak_b": {
+   "atlas": "shop",
+   "h": "4fd57a93a679",
+   "i": 898,
+   "src": "tylko_2d/kosmetyki/outfit_hunter_frostpeak_b.png"
+  },
+  "kosmetyki/outfit_hunter_meadows_b": {
+   "atlas": "shop",
+   "h": "c27bdd110506",
+   "i": 899,
+   "src": "tylko_2d/kosmetyki/outfit_hunter_meadows_b.png"
   },
   "kosmetyki/outfit_hunter_wolfpelt": {
    "atlas": "shop",
@@ -4998,6 +5022,18 @@
    "i": 736,
    "src": "tylko_2d/kosmetyki/outfit_mage_duskwood_b.png"
   },
+  "kosmetyki/outfit_mage_frostpeak_b": {
+   "atlas": "shop",
+   "h": "668cde638bde",
+   "i": 900,
+   "src": "tylko_2d/kosmetyki/outfit_mage_frostpeak_b.png"
+  },
+  "kosmetyki/outfit_mage_meadows_b": {
+   "atlas": "shop",
+   "h": "391f7c74e0fe",
+   "i": 901,
+   "src": "tylko_2d/kosmetyki/outfit_mage_meadows_b.png"
+  },
   "kosmetyki/outfit_mage_warlock": {
    "atlas": "shop",
    "h": "6ed1604e5e4a",
@@ -5087,6 +5123,18 @@
    "h": "67b946d71938",
    "i": 735,
    "src": "tylko_2d/kosmetyki/outfit_warrior_duskwood_b.png"
+  },
+  "kosmetyki/outfit_warrior_frostpeak_b": {
+   "atlas": "shop",
+   "h": "a2ba7da70acf",
+   "i": 902,
+   "src": "tylko_2d/kosmetyki/outfit_warrior_frostpeak_b.png"
+  },
+  "kosmetyki/outfit_warrior_meadows_b": {
+   "atlas": "shop",
+   "h": "57b81dc0e46c",
+   "i": 903,
+   "src": "tylko_2d/kosmetyki/outfit_warrior_meadows_b.png"
   },
   "kosmetyki/outfit_wayfarer": {
    "atlas": "shop",
@@ -9122,6 +9170,7 @@
   "ui_shop_12.png": "612da39f6a8d",
   "ui_shop_13.png": "f166c3911b76",
   "ui_shop_14.png": "45661bdd5213",
+  "ui_shop_15.png": "cc8e06c10b74",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "7ecdaa730f85",
